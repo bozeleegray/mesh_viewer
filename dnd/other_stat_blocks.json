@@ -1,0 +1,222 @@
+{
+"monsters": [
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"necrotic",
+"psychic"
+],
+"edition": "Monster Manual 2014",
+"hp": 58,
+"immunity": [
+"cold",
+"necrotic",
+"poison"
+],
+"name": "Banshee",
+"resistance": [
+"acid",
+"bludgeoning",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "Monster Manual 2014",
+"hp": 11,
+"immunity": [],
+"name": "Bullywug",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "Monster Manual 2014",
+"hp": 14,
+"immunity": [],
+"name": "Faerie Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "Monster Manual 2014",
+"hp": 18,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Jackalwere",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "Monster Manual 2014",
+"hp": 27,
+"immunity": [
+"poison"
+],
+"name": "Mud Mephit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "Monster Manual 2014",
+"hp": 11,
+"immunity": [],
+"name": "Needle Blight",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "Monster Manual 2014",
+"hp": 36,
+"immunity": [
+"poison"
+],
+"name": "Scarecrow",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "Monster Manual 2014",
+"hp": 22,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Smoke Mephit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "Monster Manual 2014",
+"hp": 13,
+"immunity": [],
+"name": "Troglodyte",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "Monster Manual 2014",
+"hp": 26,
+"immunity": [],
+"name": "Vine Blight",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"bludgeoning"
+],
+"edition": "Monster Manual 2014",
+"hp": 58,
+"immunity": [
+"poison"
+],
+"name": "Water Weird",
+"resistance": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "Monster Manual 2014",
+"hp": 51,
+"immunity": [
+"cold"
+],
+"name": "Yeti",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "Monster Manual 2014",
+"hp": 93,
+"immunity": [
+"cold",
+"fire"
+],
+"name": "Young Remorhaz",
+"resistance": [],
+"vulnerability": []
+}
+],
+"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1)."
+}

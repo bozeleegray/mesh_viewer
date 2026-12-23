@@ -41,17 +41,27 @@ sys.path[:0] = [HERE, SRC]
 import extra_tags as extra  # noqa: E402
 import tagging  # noqa: E402
 
-with open(os.path.join(HERE, "srd_monsters.json"), encoding="utf-8") as _f:
-    SRD = json.load(_f)["monsters"]  # one stat block per name and edition
+# One stat block per name and edition: the SRD first, then hand-entered numbers for creatures outside it.
+SRD = []
+for _name in ("srd_monsters.json", "other_stat_blocks.json"):
+    with open(os.path.join(HERE, _name), encoding="utf-8") as _f:
+        SRD += json.load(_f)["monsters"]
+EDITIONS = list(dict.fromkeys(b["edition"] for b in SRD))  # 5.1, 5.2, Monster Manual 2014
+
+
+def block_label(block):
+    """'Wolf (SRD 5.1)', 'Yeti (Monster Manual 2014)'."""
+    e = block["edition"]
+    return f"{block['name']} ({'SRD ' + e if e[0].isdigit() else e})"
 
 
 def srd_block(wanted, hp):
-    """The stat block named `wanted` with `hp` hit points, SRD 5.1 tried first, or None.
+    """The stat block named `wanted` with `hp` hit points, SRD 5.1 tried first, then 5.2, then the others, or None.
 
     Shapechangers are listed once per form ("Werewolf, Human Form", "Werewolf, Wolf Form") and some names carry
     a gloss ("Deep Gnome (Svirfneblin)"): those count as the name, and the forms are merged."""
     w = wanted.lower()
-    for edition in ("5.1", "5.2"):
+    for edition in EDITIONS:
         forms = [b for b in SRD if b["edition"] == edition and
                  (b["name"].lower() == w or b["name"].lower().startswith((w + ", ", w + " (")))]
         if forms and all(b["hp"] == hp for b in forms):
@@ -236,14 +246,14 @@ def stats(key, name, hp_table, warnings):
     if block is None:
         warnings.append(key)
         return cols, None
-    cols.update(armor_class=block["ac"], challenge=block["cr"], stat_block=f"{block['name']} (SRD {block['edition']})")
+    cols.update(armor_class=block["ac"], challenge=block["cr"], stat_block=block_label(block))
     return cols, block
 
 
 def tag_stats(ix, item, block):
     if block:
         for field, facet in DAMAGE_FACETS:
-            ix.tag(item, facet, block[field], f"srd_monsters.json: {block['name']} (SRD {block['edition']})")
+            ix.tag(item, facet, block[field], f"stat block: {block_label(block)}")
 
 
 def environments(key):
@@ -419,10 +429,11 @@ def main():
     for kind, n in db.execute("SELECT kind, count(*) FROM items GROUP BY kind ORDER BY kind"):
         print(f"{n:5d} {kind}")
     n_hp, n_block = db.execute("SELECT count(hp), count(stat_block) FROM items WHERE superseded_by IS NULL").fetchone()
-    print(f"{n_hp:5d} with hit points, {n_block} of them with an SRD stat block (AC, CR, damage types)")
+    print(f"{n_hp:5d} with hit points, {n_block} of them with a stat block (AC, CR, damage types)")
     if warnings:
-        print(f"{len(warnings):5d} with hit points but no SRD stat block of that name and those hit points, so no AC, "
-              f"CR or damage tags (set one in extra_tags.STAT_BLOCKS if it is in the SRD): {', '.join(sorted(warnings))}")
+        print(f"{len(warnings):5d} with hit points but no stat block of that name and those hit points, so no AC, CR "
+              f"or damage tags (name one in extra_tags.STAT_BLOCKS, or add its numbers to other_stat_blocks.json): "
+              f"{', '.join(sorted(warnings))}")
     print(f"{db.execute('SELECT count(*) FROM tags').fetchone()[0]:5d} tags, "
           f"{db.execute('SELECT count(*) FROM item_tags').fetchone()[0]} links")
     bad = db.execute("SELECT id, 'no environment' FROM items WHERE id NOT IN (SELECT id FROM tagged WHERE facet = 'environment') "

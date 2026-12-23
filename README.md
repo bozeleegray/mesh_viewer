@@ -117,7 +117,10 @@ The catalog sorts by hit points, challenge rating or armor class (Sort, above th
 come last. The stat blocks are a snapshot in `dnd/srd_monsters.json`, written by `python3 tools/fetch_srd.py` from
 [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT). It contains material from the System Reference
 Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under
-[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
+[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Creatures outside the SRD (13: banshee, bullywug, faerie dragon, jackalwere,
+mud and smoke mephits, needle and vine blights, scarecrow, troglodyte, water weird, yeti, young remorhaz) take their
+numbers from `dnd/other_stat_blocks.json`, entered by hand from the Monster Manual (2014): hit points, AC, CR and damage
+types only, no stat-block text. A block there is used only where its hit points equal the engraved ones.
 
     sqlite3 dnd/catalog.sqlite "SELECT name, hp, challenge FROM items WHERE id IN (SELECT id FROM tagged WHERE facet = 'immunity' AND value = 'fire') ORDER BY hp DESC"
 
@@ -194,6 +197,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB 
     dnd/catalog.sqlite   D&D index with the sources, map files, fonts and previews packed in
     dnd/build_index.py   builds it from a Personal checkout; dnd/extra_tags.py adds tags missing there
     dnd/srd_monsters.json  SRD stat-block numbers (AC, CR, damage types); tools/fetch_srd.py refreshes it
+    dnd/other_stat_blocks.json  the same numbers, by hand, for creatures outside the SRD
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from a revision of Personal
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
