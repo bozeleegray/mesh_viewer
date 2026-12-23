@@ -1,27 +1,52 @@
 #!/usr/bin/env python3
-"""Build dnd/catalog.sqlite: every D&D figure, hero, building, prop and map, cross-referenced by tags.
+"""Build dnd/catalog.sqlite: every D&D figure, hero, building, prop and map, cross-referenced by tags,
+together with everything mesh_viewer needs to show and build them (the Python sources, map files, fonts and
+preview pictures). The one file is all a copy of mesh_viewer needs.
 
-    python3 dnd/build_index.py            # rebuild the index
-    python3 dnd/build_index.py --check    # exit 1 if an item has no environment or no preview
+    python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (a Personal checkout)
+    python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no preview
 
-Standard library only; the Python sources are parsed, never imported. The file is replaced on every run.
-Personal data (campaigns, your own tags) is kept elsewhere, in ~/.mesh_viewer_dnd.sqlite, so it survives.
+Normally run by tools/import_dnd.sh. The Python sources are parsed, never imported. Needs Pillow (with WebP) to
+shrink the previews; without it they are stored as they are, which makes the file several times larger.
+The file is replaced on every run. Personal data (campaigns, your own tags) is kept elsewhere, in
+~/.mesh_viewer_dnd.sqlite, so it survives.
 """
+import argparse
 import ast
 import functools
+import io
 import importlib.util
 import os
 import re
 import sqlite3
 import sys
+import zlib
 
 sys.dont_write_bytecode = True
-ROOT = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))
+_args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+_args.add_argument("--src", required=True, help="folder holding dnd-minis/ and dnd-maps/")
+_args.add_argument("--out", default=os.path.join(HERE, "catalog.sqlite"))
+_args.add_argument("--commit", default="", help="Personal commit the sources come from")
+_args.add_argument("--check", action="store_true")
+ARGS = _args.parse_args()
+ROOT = os.path.abspath(ARGS.src)  # source tree; every path stored in the index is relative to it
 SRC = os.path.join(ROOT, "dnd-minis", "src")
-sys.path[:0] = [ROOT, SRC]
+if not os.path.isdir(SRC):
+    sys.exit(f"{SRC} not found: --src must name a folder holding dnd-minis/ and dnd-maps/")
+sys.path[:0] = [HERE, SRC]
 
 import extra_tags as extra  # noqa: E402
 import tagging  # noqa: E402
+
+# Previews are shown at most 1100 px wide (src/previews.rs); 960 px WebP keeps the file well below GitHub's
+# 100 MB limit for a single file.
+PREVIEW_PX = 960
+PREVIEW_QUALITY = 75
+# What the programs read when they build (src/engine.rs unpacks these): folder or file, relative to ROOT.
+BUILD_FILES = ["dnd-minis/src", "dnd-maps/src", "dnd-maps/maps", "dnd-maps/footprints.yaml",
+               "dnd-minis/stl-export/fonts/DejaVuSans.ttf", "dnd-minis/stl-export/fonts/DejaVuSans-Bold.ttf",
+               "dnd-minis/stl-export/fonts/LICENSE-DejaVu"]
 
 SCHEMA = """
 CREATE TABLE items (
@@ -58,6 +83,13 @@ CREATE VIEW tagged AS
     SELECT i.id, i.name, i.kind, t.facet, t.value, it.source
     FROM items i JOIN item_tags it ON it.item_id = i.id JOIN tags t ON t.id = it.tag_id;
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE files (                  -- sources the build unpacks, and the preview pictures
+    path TEXT PRIMARY KEY,            -- relative to the source tree, as items.source and items.preview
+    kind TEXT NOT NULL,               -- source | preview
+    zlib INTEGER NOT NULL,            -- 1: data is zlib-compressed
+    size INTEGER NOT NULL,            -- bytes after decompression
+    data BLOB NOT NULL
+) WITHOUT ROWID;
 """
 
 # "<word> folklore / myth / legend" in the first sentences of a description -> origin tag
@@ -244,8 +276,53 @@ def add_maps(ix):
                           (item, row[0]))
 
 
+def pack_sources(db):
+    paths = []
+    for rel in BUILD_FILES:
+        full = os.path.join(ROOT, rel)
+        if os.path.isfile(full):
+            paths.append(rel)
+            continue
+        for d, dirs, files in os.walk(full):
+            dirs[:] = sorted(x for x in dirs if x != "__pycache__" and not x.startswith("."))
+            paths += [os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/")
+                      for f in sorted(files) if not f.startswith(".") and not f.endswith(".pyc")]
+    total = 0
+    for rel in paths:
+        with open(os.path.join(ROOT, rel), "rb") as f:
+            data = f.read()
+        packed = zlib.compress(data, 9)
+        total += len(packed)
+        db.execute("INSERT INTO files VALUES (?, 'source', 1, ?, ?)", (rel, len(data), packed))
+    print(f"{len(paths):5d} source files, {total / 1e6:.1f} MB packed")
+
+
+def pack_previews(db):
+    try:
+        from PIL import Image, features
+        shrink = features.check("webp")
+    except ImportError:
+        shrink = False
+    if not shrink:
+        print("warning: Pillow with WebP not found; previews are stored at full size", file=sys.stderr)
+    total = 0
+    rows = db.execute("SELECT DISTINCT preview FROM items WHERE preview IS NOT NULL ORDER BY 1").fetchall()
+    for (rel,) in rows:
+        with open(os.path.join(ROOT, rel), "rb") as f:
+            data = f.read()
+        if shrink:
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+            im.thumbnail((PREVIEW_PX, PREVIEW_PX), Image.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=PREVIEW_QUALITY, method=6)
+            data = buf.getvalue()
+        total += len(data)
+        db.execute("INSERT INTO files VALUES (?, 'preview', 0, ?, ?)", (rel, len(data), data))
+    print(f"{len(rows):5d} previews, {total / 1e6:.1f} MB")
+
+
 def main():
-    path = os.path.join(ROOT, "catalog.sqlite")
+    path = os.path.abspath(ARGS.out)
     tmp = path + ".new"
     if os.path.exists(tmp):
         os.remove(tmp)
@@ -256,11 +333,9 @@ def main():
     add_heroes(ix)
     add_village(ix)
     add_maps(ix)
-    commit = ""
-    if first("SOURCE_COMMIT"):
-        with open(os.path.join(ROOT, "SOURCE_COMMIT")) as f:
-            commit = f.read().strip()
-    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "1"), ("personal_commit", commit)])
+    pack_sources(db)
+    pack_previews(db)
+    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "2"), ("personal_commit", ARGS.commit)])
     db.commit()
     db.execute("VACUUM")
     for kind, n in db.execute("SELECT kind, count(*) FROM items GROUP BY kind ORDER BY kind"):
@@ -273,8 +348,8 @@ def main():
         print(f"{item}: {what}")
     db.close()
     os.replace(tmp, path)
-    print(f"wrote {os.path.relpath(path)}")
-    return 1 if bad and "--check" in sys.argv else 0
+    print(f"wrote {path} ({os.path.getsize(path) / 1e6:.1f} MB)")
+    return 1 if bad and ARGS.check else 0
 
 
 if __name__ == "__main__":

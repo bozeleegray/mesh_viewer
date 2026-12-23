@@ -113,14 +113,17 @@ pub struct CatalogUi {
     python_rx: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
     pub animate: bool,
     requests: Vec<Request>,
+    /// Source file shown in its own window: (path in the index, text).
+    source_view: Option<(String, String)>,
 }
 
 impl CatalogUi {
     pub fn new(catalog: Catalog) -> CatalogUi {
         let campaign = catalog.campaigns.first().map(|c| c.id);
+        let previews = Previews::new(&catalog.index);
         CatalogUi {
             catalog,
-            previews: Previews::new(),
+            previews,
             filter: Filter::default(),
             campaign,
             shown: Vec::new(),
@@ -138,6 +141,7 @@ impl CatalogUi {
             python_rx: None,
             animate: true,
             requests: Vec::new(),
+            source_view: None,
         }
     }
 
@@ -262,6 +266,7 @@ impl CatalogUi {
         self.export_dialog(ctx);
         self.setup_window(ctx);
         self.export_window(ctx);
+        self.source_window(ctx);
     }
 
     fn campaign_box(&mut self, ui: &mut egui::Ui) {
@@ -630,8 +635,12 @@ impl CatalogUi {
         egui::CollapsingHeader::new("Description").default_open(false).show(ui, |ui| ui.label(&item.description));
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(&item.source).small().weak());
-            if ui.small_button("Show file").clicked() {
-                self.requests.push(Request::Reveal(self.catalog.root.join(&item.source)));
+            if ui.small_button("Show source").clicked() {
+                let path = item.source.clone();
+                match crate::catalog::open_index(&self.catalog.index).and_then(|db| crate::catalog::read_file(&db, &path)) {
+                    Ok(bytes) => self.source_view = Some((path, String::from_utf8_lossy(&bytes).into_owned())),
+                    Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
+                }
             }
         });
     }
@@ -807,7 +816,7 @@ impl CatalogUi {
         };
         let out = expand_home(&dlg.folder);
         let job = Job {
-            root: self.catalog.root.clone(),
+            index: self.catalog.index.clone(),
             out: out.clone(),
             print_quality: dlg.print_quality,
             fdm: dlg.fdm,
@@ -855,6 +864,30 @@ impl CatalogUi {
         });
         if close {
             self.setup = None;
+        }
+    }
+
+    /// Read-only view of a source file packed into the index.
+    fn source_window(&mut self, ctx: &egui::Context) {
+        let Some((path, text)) = &self.source_view else { return };
+        let mut open = true;
+        egui::Window::new(path.rsplit('/').next().unwrap_or(path))
+            .id(egui::Id::new("dnd_source_view"))
+            .open(&mut open)
+            .default_size([720.0, 560.0])
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(path).small().weak());
+                    if ui.small_button("Copy").clicked() {
+                        ui.output_mut(|o| o.copied_text = text.clone());
+                    }
+                });
+                egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                    ui.add(egui::TextEdit::multiline(&mut text.as_str()).code_editor().desired_width(f32::INFINITY));
+                });
+            });
+        if !open {
+            self.source_view = None;
         }
     }
 

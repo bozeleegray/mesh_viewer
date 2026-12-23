@@ -25,9 +25,9 @@ pub struct Config {
     pub hide_thumbnails: bool,
     #[serde(default)]
     pub no_animations: bool,
-    /// `dnd` folder of the D&D catalog, once it was chosen by hand.
-    #[serde(default)]
-    pub dnd_root: Option<PathBuf>,
+    /// The D&D catalog file (`catalog.sqlite`, or older: its folder), once it was chosen by hand.
+    #[serde(default, alias = "dnd_root")]
+    pub dnd_index: Option<PathBuf>,
 }
 
 impl Config {
@@ -78,6 +78,8 @@ pub enum Action {
     CopyText(String),
     ClearThumbnailCache,
     OpenCatalog,
+    /// Choose another catalog file and open it.
+    ChooseCatalog,
 }
 
 pub struct Status {
@@ -254,11 +256,11 @@ impl App {
         if self.catalog.is_some() {
             return;
         }
-        let root = catalog::find_root(self.config.dnd_root.as_deref()).or_else(|| {
-            let dir = rfd::FileDialog::new().set_title("Choose the \"dnd\" folder (it holds catalog.sqlite)").pick_folder()?;
-            self.config.dnd_root = Some(dir.clone());
+        let root = catalog::find_index(self.config.dnd_index.as_deref()).or_else(|| {
+            let file = pick_catalog_file()?;
+            self.config.dnd_index = Some(file.clone());
             self.config.save();
-            Some(dir)
+            Some(file)
         });
         let user = catalog::user_db_path();
         let (Some(root), Some(user)) = (root, user) else {
@@ -485,6 +487,15 @@ impl App {
     fn run(&mut self, action: Action) {
         match action {
             Action::OpenCatalog => self.open_catalog(),
+            Action::ChooseCatalog => {
+                if let Some(file) = pick_catalog_file() {
+                    self.config.dnd_index = Some(file);
+                    self.config.save();
+                    self.catalog = None;
+                    self.show_catalog = true;
+                    self.open_catalog();
+                }
+            }
             Action::OpenFolderDialog => {
                 let mut dlg = rfd::FileDialog::new().set_title("Open a folder of models");
                 if let Some(lib) = &self.library {
@@ -775,4 +786,12 @@ fn copy_to_clipboard(text: &str) -> Result<()> {
     child.stdin.take().unwrap().write_all(text.as_bytes())?;
     child.wait()?;
     Ok(())
+}
+
+/// Asks for a D&D catalog file (`catalog.sqlite`, made by tools/import_dnd.sh).
+fn pick_catalog_file() -> Option<PathBuf> {
+    rfd::FileDialog::new()
+        .set_title("Choose the D&D catalog file (catalog.sqlite)")
+        .add_filter("D&D catalog", &["sqlite", "db"])
+        .pick_file()
 }
