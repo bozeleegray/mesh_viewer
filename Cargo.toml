@@ -13,6 +13,11 @@ anyhow = "1"
 serde = { version = "1", features = ["derive"] }   # tag file and settings
 serde_json = "1"
 png = "0.17"              # thumbnail cache
+rusqlite = { version = "0.32", features = ["bundled"] }   # D&D catalog and campaigns; SQLite is compiled in
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }   # catalog previews
+
+[target."cfg(unix)".dependencies]
+libc = "0.2"   # stop a build and everything it started
 
 [profile.release]
 opt-level = 3

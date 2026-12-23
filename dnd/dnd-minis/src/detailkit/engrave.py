@@ -1,0 +1,464 @@
+"""Identification engraving on the underside of a detailed model's base.
+
+Each base gets the figure's name and, where a stat block applies, its hit points, cut 0.4 mm into
+the bottom face and mirrored so that it reads correctly when the miniature is turned over.
+
+Hit points come from the System Reference Document monster data published by 5e-bits/5e-database
+(src/2014/en/5e-SRD-Monsters.json for SRD 5.1, src/2024/en/5e-SRD-Monsters.json for SRD 5.2):
+  1. a stat block with the figure's exact name in SRD 5.1;
+  2. otherwise a stat block with the exact name in SRD 5.2 (Goblin Boss, Guard Captain);
+  3. otherwise the SRD 5.1 stat block whose description covers the figure (the stat-block name is
+     engraved in parentheses, e.g. "HP 4 (Commoner)": the SRD 5.1 Commoner covers "peasants, serfs,
+     slaves, servants, pilgrims, merchants, artisans, and hermits").
+Player characters have no fixed hit points and are marked "Player character". Figures with no SRD
+stat block and no clear stand-in (Green Ooze, Twig Blight, Hooded Stranger) carry the name only.
+"""
+import numpy as np
+from manifold3d import CrossSection, JoinType, Manifold
+
+from . import config
+from .bases import base_dims
+from .fonts import truetype
+
+DEPTH = 0.4  # engraving depth into the base bottom (mm)
+
+# key -> second line. None: name only.
+HP = {
+    # monsters, SRD 5.1 exact name
+    "giant_spider": "HP 26", "wolf": "HP 11", "dire_wolf": "HP 37", "giant_rat": "HP 7", "boar": "HP 11",
+    "giant_bat": "HP 22", "owlbear": "HP 59", "ogre": "HP 59", "young_dragon": "HP 136", "ghost": "HP 45",
+    "bandit_captain": "HP 65", "zombie": "HP 22", "cultist": "HP 9", "bugbear": "HP 27", "mimic": "HP 58",
+    "giant_frog": "HP 18", "giant_crab": "HP 13", "giant_centipede": "HP 4", "giant_snake": "HP 11",
+    "rust_monster": "HP 27", "stirge": "HP 2", "cockatrice": "HP 27", "gnoll": "HP 22", "lizardfolk": "HP 22", "imp": "HP 10", "ghoul": "HP 22", "darkmantle": "HP 22", "violet_fungus": "HP 18", "animated_armor": "HP 33", "gargoyle": "HP 52", "bullywug": "HP 11", "hobgoblin": "HP 11", "sahuagin": "HP 22", "satyr": "HP 31", "grick": "HP 27", "death_dog": "HP 39", "quasit": "HP 7", "wererat": "HP 33", "flying_sword": "HP 17", "shadow": "HP 16", "will_o_wisp": "HP 22", "gelatinous_cube": "HP 84", "werewolf": "HP 58", "worg": "HP 26", "reef_shark": "HP 22", "brown_bear": "HP 34", "panther": "HP 13", "mastiff": "HP 5", "swarm_of_rats": "HP 24", "giant_goat": "HP 19", "hyena": "HP 5", "pseudodragon": "HP 7", "harpy": "HP 38", "troglodyte": "HP 13",
+    "rug_of_smothering": "HP 33", "giant_octopus": "HP 52", "giant_scorpion": "HP 52", "crocodile": "HP 19",
+    "giant_wasp": "HP 13", "lemure": "HP 13", "constrictor_snake": "HP 13", "ankheg": "HP 39",
+    "giant_lizard": "HP 19", "giant_badger": "HP 13", "giant_fire_beetle": "HP 4", "giant_weasel": "HP 9",
+    "hell_hound": "HP 45", "jackal": "HP 3",
+    "blink_dog": "HP 22",
+    "minotaur": "HP 76",
+    "mummy": "HP 58",
+    "magma_mephit": "HP 22",
+    "shambling_mound": "HP 136",
+    "basilisk": "HP 52",
+    "dorotabo": "Folklore",
+    "manticore": "HP 68",
+    "gibbering_mouther": "HP 67",
+    "otyugh": "HP 114",
+    "roper": "HP 93",
+    "bulette": "HP 94",
+    "wyvern": "HP 110",
+    "ettin": "HP 85",
+    "chimera": "HP 114",
+    "hydra": "HP 172",
+    "treant": "HP 138",
+    "gorgon": "HP 114",
+    "wight": "HP 45",
+    "medusa": "HP 127",
+    "green_hag": "HP 82",
+    "troll": "HP 84",
+    "amanojaku": "Folklore",
+    "lich": "HP 135",
+    "salamander": "HP 90",
+    "shuten_doji": "Folklore",
+    "flesh_golem": "HP 93",
+    "yamata_no_orochi": "Myth",
+    "griffon": "HP 59",
+    "fujin": "Myth",
+    "vampire": "HP 144",
+    "chuul": "HP 93",
+    "satori": "Folklore",
+    "xorn": "HP 73",
+    "raijin": "Myth",
+    "ice_mephit": "HP 21",
+    "uwan": "Folklore",
+    "stone_golem": "HP 178",
+    "keukegen": "Folklore",
+    "spirit_naga": "HP 75",
+    "yamajijii": "Folklore",
+    "rakshasa": "HP 110",
+    "bakeneko": "Folklore",
+    "barbed_devil": "HP 110",
+    "bake_kani": "Folklore",
+    "oni": "HP 110",
+    "nuribotoke": "Folklore",
+    "hezrou": "HP 136",
+    "akashita": "Folklore",
+    "vrock": "HP 104",
+    "shojo": "Folklore",
+    "dretch": "HP 18",
+    "nure_onna": "Folklore",
+    "bearded_devil": "HP 52",
+    "kubikajiri": "Folklore",
+    "cloaker": "HP 78",
+    "ippon_datara": "Folklore",
+    "djinni": "HP 161",
+    "mujina": "Folklore",
+    "efreeti": "HP 200",
+    "jinmenju": "Folklore",
+    "iron_golem": "HP 210",
+    "ubagabi": "Folklore",
+    "androsphinx": "HP 199",
+    "hihi": "Folklore",
+    "couatl": "HP 97",
+    "okiku": "Folklore",
+    "ettercap": "HP 44",
+    "yanari": "Folklore",
+    "merrow": "HP 45",
+    "hone_onna": "Folklore",
+    "weretiger": "HP 120",
+    "night_hag": "HP 112",
+    "shiro_uneri": "Folklore",
+    "wraith": "HP 67",
+    "mummy_lord": "HP 97",
+    "tsuchinoko": "Folklore",
+    "glabrezu": "HP 157",
+    "nalfeshnee": "HP 184",
+    "hyosube": "Folklore",
+    "marilith": "HP 189",
+    "chain_devil": "HP 85",
+    "tenjoname": "Folklore",
+    "bone_devil": "HP 142",
+    "horned_devil": "HP 178",
+    "katawaguruma": "Folklore",
+    "clay_golem": "HP 133",
+    "erinyes": "HP 153",
+    "onamazu": "Folklore",
+    "ice_devil": "HP 180",
+    "aboleth": "HP 135",
+    "drider": "HP 123",
+    "lamia": "HP 97",
+    "yeti": "HP 51",
+    "water_weird": "HP 58",
+    "dryad": "HP 22",
+    "shield_guardian": "HP 142",
+    "young_remorhaz": "HP 93",
+    "wereboar": "HP 78",
+    "pit_fiend": "HP 300",
+    "deva": "HP 136",
+    "sea_hag": "HP 52",
+    "minotaur_skeleton": "HP 67",
+    "doppelganger": "HP 52",
+    "vampire_spawn": "HP 82",
+    "ogre_zombie": "HP 85",
+    "specter": "HP 22",
+    "sprite": "HP 2",
+    "planetar": "HP 200",
+    "incubus": "HP 66",
+    "magmin": "HP 9",
+    "winter_wolf": "HP 75",
+    "ghast": "HP 36",
+    "banshee": "HP 58",
+    "phase_spider": "HP 32",
+    "guardian_naga": "HP 127",
+    "scarecrow": "HP 36",
+    "werebear": "HP 135",
+    "steam_mephit": "HP 21",
+    "dust_mephit": "HP 17",
+    "gynosphinx": "HP 136",
+    "nightmare": "HP 68",
+    "centaur": "HP 45",
+    "unicorn": "HP 67",
+    "pegasus": "HP 59",
+    "hippogriff": "HP 19",
+    "smoke_mephit": "HP 22",
+    "mud_mephit": "HP 27",
+    "young_red_dragon": "HP 178",
+    "young_blue_dragon": "HP 152",
+    "young_black_dragon": "HP 127",
+    "young_white_dragon": "HP 133",
+    "young_brass_dragon": "HP 110",
+    "young_bronze_dragon": "HP 142",
+    "young_copper_dragon": "HP 119",
+    "young_gold_dragon": "HP 178",
+    "young_silver_dragon": "HP 168",
+    "warhorse_skeleton": "HP 22",
+    "azer": "HP 39",
+    "vine_blight": "HP 26",
+    "solar": "HP 243",
+    "black_pudding": "HP 85",
+    "duergar": "HP 26",
+    "invisible_stalker": "HP 104",
+    "drow": "HP 13",
+    "needle_blight": "HP 11",
+    "red_dragon_wyrmling": "HP 75",
+    "green_dragon_wyrmling": "HP 38",
+    "blue_dragon_wyrmling": "HP 52",
+    "black_dragon_wyrmling": "HP 33",
+    "white_dragon_wyrmling": "HP 32",
+    "brass_dragon_wyrmling": "HP 16",
+    "bronze_dragon_wyrmling": "HP 32",
+    "copper_dragon_wyrmling": "HP 22",
+    "gold_dragon_wyrmling": "HP 60",
+    "silver_dragon_wyrmling": "HP 45",
+    "merfolk": "HP 11",
+    "kyokotsu": "Folklore",
+    "shrieker": "HP 13",
+    "deep_gnome": "HP 16",
+    "kosode_no_te": "Folklore",
+    "ochre_jelly": "HP 45",
+    "grimlock": "HP 11",
+    "biwa_bokuboku": "Folklore",
+    "homunculus": "HP 5",
+    "awakened_shrub": "HP 10",
+    "omukade": "Folklore",
+    "half_red_dragon_veteran": "HP 65",
+    "gray_ooze": "HP 22",
+    "sagari": "Folklore",
+    "jackalwere": "HP 18",
+    "kudan": "Folklore",
+    "faerie_dragon": "HP 14",
+    "swarm_of_bats": "HP 22",
+    "wendigo": "Folklore",
+    "hyakume": "Folklore",
+    "death_knight": "Undead knight",
+    "headless_horseman": "Folklore",
+    "krampus": "Folklore",
+    "kasha": "Folklore",
+    "bone_golem": "Construct",
+    "goblin_shaman": "Goblin caster",
+    "kappa": "Folklore",
+    "hitotsume_kozo": "Folklore",
+    "draugr": "Folklore",
+    "tenome": "Folklore",
+    "tengu": "Folklore",
+    "ittan_momen": "Folklore",
+    "nuckelavee": "Folklore",
+    "shokera": "Folklore",
+    "skeleton_mage": "Undead caster",
+    "kuchisake_onna": "Folklore",
+    "redcap": "Folklore",
+    "abura_sumashi": "Folklore",
+    "leshy": "Folklore",
+    "kodama": "Folklore",
+    "kasa_obake": "Folklore",
+    "chochin_obake": "Folklore",
+    "clockwork_soldier": "Construct",
+    "plague_zombie": "Undead",
+    "namahage": "Folklore",
+    "kitsune": "Folklore",
+    "nurikabe": "Folklore",
+    "tatzelwurm": "Folklore",
+    "sunakake_baba": "Folklore",
+    "wolpertinger": "Folklore",
+    "onyudo": "Folklore",
+    "rusalka": "Folklore",
+    "jorogumo": "Folklore",
+    "amphisbaena": "Myth",
+    "kiyohime": "Folklore",
+    "lamassu": "Myth",
+    "shisa": "Folklore",
+    "cerberus": "Myth",
+    "inugami": "Folklore",
+    "kelpie": "Folklore",
+    "sazae_oni": "Folklore",
+    "siren": "Myth",
+    "amabie": "Folklore",
+    "vodyanoy": "Folklore",
+    "tofu_kozo": "Folklore",
+    "bog_mummy": "Undead",
+    "konaki_jiji": "Folklore",
+    "orc_shaman": "Orc caster",
+    "nue": "Folklore",
+    "bakezori": "Folklore",
+    "jiangshi": "Undead",
+    "azukiarai": "Folklore",
+    "hippocampus": "Myth",
+    "qilin": "Myth",
+    "okubi": "Folklore",
+    "girtablilu": "Myth",
+    "ubume": "Folklore",
+    "baku": "Folklore",
+    "yuki_onna": "Folklore",
+    "ao_andon": "Folklore",
+    "topiary_lion": "Construct",
+    "jersey_devil": "Folklore",
+    "gaki": "Folklore",
+    "chupacabra": "Cryptid",
+    "mothman": "Cryptid",
+    "nurarihyon": "Folklore",
+    "bean_nighe": "Folklore",
+    "black_shuck": "Folklore",
+    "zashiki_warashi": "Folklore",
+    "domovoi": "Folklore",
+    "mikoshi_nyudo": "Folklore",
+    "kobold_sorcerer": "Kobold caster",
+    "enenra": "Folklore",
+    "peryton": "Myth",
+    "gremlin": "Folklore",
+    "kamikiri": "Folklore",
+    "ammit": "Myth",
+    "tikbalang": "Folklore",
+    "oboroguruma": "Folklore",
+    "gashadokuro": "Undead",
+    "rokurokubi": "Folklore",
+    "tsurube_otoshi": "Folklore",
+    "tsuchigumo": "Folklore",
+    "ushi_oni": "Folklore",
+    "nekomata": "Folklore",
+    "mokumokuren": "Folklore",
+    "nopperabo": "Folklore",
+    "nuppeppo": "Folklore",
+    "umibozu": "Folklore",
+    "wanyudo": "Folklore",
+    "mapinguari": "Folklore",
+    "nemean_lion": "Myth",
+    "yamauba": "Folklore",
+    "kamaitachi": "Folklore",
+    "akaname": "Folklore",
+    "bake_kujira": "Undead",
+    "wulver": "Folklore",
+    "tesso": "Folklore",
+    "ahool": "Cryptid",
+    "selkie": "Folklore",
+    "ningyo": "Folklore",
+    "puca": "Folklore",
+    "yamabiko": "Folklore",
+    "firebird": "Folklore",
+    "yatagarasu": "Myth",
+    "thunderbird": "Myth",
+    "raiju": "Folklore",
+    "bunyip": "Folklore",
+    "basan": "Folklore",
+    "bakunawa": "Myth",
+    "grootslang": "Cryptid",
+    "kijimuna": "Folklore",
+    "mari_lwyd": "Folklore",
+    "kurobozu": "Folklore",
+    "ahuizotl": "Folklore",
+    "hoko": "Folklore",
+    "manananggal": "Folklore",
+    "futakuchi_onna": "Folklore",
+    "saber_toothed_tiger": "HP 52",
+    "axe_beak": "HP 19",
+    "giant_owl": "HP 19",
+    "allosaurus": "HP 51",
+    "gladiator": "HP 112",
+    "pteranodon": "HP 13",
+    "rhinoceros": "HP 45",
+    "bake_danuki": "Folklore",
+    "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",
+    # monsters, SRD 5.1 stat block of the base creature
+    "bandit_dagger": "HP 11 (Bandit)", "bandit_crossbow": "HP 11 (Bandit)",
+    "skeleton_warrior": "HP 13 (Skeleton)", "skeleton_archer": "HP 13 (Skeleton)",
+    "orc_warrior": "HP 15 (Orc)", "kobold_spear": "HP 5 (Kobold)", "kobold_dagger": "HP 5 (Kobold)",
+    "goblin_scimitar": "HP 7 (Goblin)", "goblin_archer": "HP 7 (Goblin)",
+    # SRD 5.2 exact name
+    "goblin_boss": "HP 21", "guard_captain": "HP 75",
+    # villagers, SRD 5.1 stand-in stat blocks
+    "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
+    "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
+    "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
+    "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
+    "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
+    "wizard_mentor": "HP 40 (Mage)",
+    # player characters
+    "human_fighter": "Player character", "elf_wizard": "Player character", "dwarf_cleric": "Player character",
+    "dwarf_fighter": "Player character", "halfling_rogue": "Player character",
+    "half_elf_sorcerer": "Player character", "human_druid": "Player character", "tabaxi_rogue": "Player character",
+    # no SRD stat block
+    "ooze": None, "twig_blight": None, "hooded_stranger": None,
+    "flameskull": None,  # no SRD stat block
+}
+
+
+def label_lines(key, name):
+    """(name, hp_line or None) for a model key."""
+    return name, HP.get(key)
+
+
+def _glyphs(text, px):
+    """Filled outline of one line of text as polygons in font pixels (y up, baseline at 0)."""
+    from PIL import Image, ImageDraw
+    from skimage import measure
+    font = truetype(px, bold=True)
+    x0, y0, x1, y1 = ImageDraw.Draw(Image.new("L", (8, 8))).textbbox((0, 0), text, font=font)
+    pad = 4
+    img = Image.new("L", (x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), 0)
+    ImageDraw.Draw(img).text((pad - x0, pad - y0), text, fill=255, font=font)
+    a = np.pad(np.asarray(img, dtype=float) / 255.0, 1)
+    ascent = font.getmetrics()[0]
+    polys = []
+    for c in measure.find_contours(a, 0.5):
+        if len(c) < 4:
+            continue
+        x = c[:, 1] - 1 - pad + x0
+        y = ascent - (c[:, 0] - 1 - pad + y0)
+        polys.append(np.stack([x, y], 1))
+    if hasattr(CrossSection, "even_odd"):
+        return CrossSection.even_odd(polys), font
+    from manifold3d import FillRule  # manifold3d < 4 has no even_odd()
+    return CrossSection(polys, FillRule.EvenOdd), font
+
+
+def _layout(lines, em_mm, px=160):
+    """Centered block of lines (font em = em_mm) as a CrossSection in mm, reading normally from above."""
+    s = em_mm / px
+    pitch = 1.22 * em_mm
+    out = CrossSection()
+    n = len(lines)
+    for i, t in enumerate(lines):
+        cs, font = _glyphs(t, px)
+        cs = cs.scale((s, s))
+        b = cs.bounds()  # (xmin, ymin, xmax, ymax)
+        cap = 0.73 * em_mm
+        y = (n - 1) / 2.0 * pitch - i * pitch - cap / 2.0
+        out = out + cs.translate((-(b[0] + b[2]) / 2.0, y))
+    return out
+
+
+def _fits(cs, rmax):
+    pts = np.concatenate([np.asarray(p) for p in cs.to_polygons()])
+    return float(np.sqrt((pts ** 2).sum(1)).max()) <= rmax
+
+
+def _wrap(words, n):
+    """Split words into n lines with the longest line as short as possible (by characters)."""
+    if n == 1 or len(words) < n:
+        return [" ".join(words)]
+    best = None
+    import itertools
+    for cuts in itertools.combinations(range(1, len(words)), n - 1):
+        parts = [" ".join(words[a:b]) for a, b in zip((0,) + cuts, cuts + (len(words),))]
+        w = max(len(p) for p in parts)
+        if best is None or w < best[0]:
+            best = (w, parts)
+    return best[1]
+
+
+def engraving_section(key, name, diam):
+    """2-D engraving outline in base coordinates, mirrored to read from below."""
+    R, _, _ = base_dims(diam)
+    rmax = R - 1.1
+    em = 2.6 if diam <= 30 else 4.4
+    title, hp = label_lines(key, name)
+    best = None
+    tails = [[]]
+    if hp:
+        tails = [[hp]]
+        if " (" in hp:  # "HP 4 (Commoner)" -> "HP 4" / "(Commoner)"
+            a, b = hp.split(" (", 1)
+            tails.append([a, "(" + b])
+        elif " " in hp and not hp.startswith("HP"):
+            tails.append(hp.split(" ", 1))
+    for n, tail in [(n, t) for n in (1, 2, 3) for t in tails]:
+        lines = _wrap(title.split(), n) + tail
+        for k in np.linspace(1.0, 0.6, 17):
+            cs = _layout(lines, em * k)
+            if _fits(cs.offset(0.1, JoinType.Round), rmax):
+                if best is None or k > best[0]:
+                    best = (k, cs)
+                break
+    if best is None:
+        raise ValueError(f"engraving for {key!r} does not fit a {diam} mm base")
+    cs = best[1]
+    grow = 0.15 if config.FDM else 0.08  # widen strokes toward the minimum feature size
+    cs = cs.offset(grow, JoinType.Round).simplify(0.005)
+    # Viewed from below (looking up +Z with +Y up), the viewer's right is -X: mirror X.
+    return cs.mirror((1.0, 0.0))
+
+
+def engrave(m, key, name, diam):
+    """Cut the identification text DEPTH mm into the base bottom (z = 0)."""
+    cs = engraving_section(key, name, diam)
+    cutter = Manifold.extrude(cs, DEPTH + 0.1).translate((0.0, 0.0, -0.1))
+    return m - cutter

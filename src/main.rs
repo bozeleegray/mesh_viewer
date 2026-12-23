@@ -4,10 +4,15 @@
 //! A folder opens as the library; a file is loaded directly. With no argument
 //! the most recently used library folder is reopened.
 
+mod anim;
 mod app;
+mod catalog;
+mod catalog_ui;
+mod engine;
 mod library;
 mod loader;
 mod model;
+mod previews;
 mod stl;
 mod threemf;
 mod thumbs;
@@ -72,6 +77,7 @@ fn main() {
             app.on_loaded(path, result);
         }
         let status_showing = app.tick_status();
+        let catalog_busy = app.tick_catalog();
 
         gui.update(
             &mut frame_input.events,
@@ -114,7 +120,7 @@ fn main() {
         } else {
             quiet_frames = 0;
         }
-        let busy = app.loader.pending.is_some() || status_showing || app.thumbs.busy();
+        let busy = app.loader.pending.is_some() || status_showing || app.thumbs.busy() || catalog_busy || app.splash.active();
         FrameOutput {
             wait_next_event: quiet_frames > 10 && !busy,
             ..Default::default()

@@ -318,6 +318,18 @@ impl Library {
         self.save_tags()
     }
 
+    /// Adds different tags to different files and saves once.
+    pub fn add_tags(&mut self, list: &[(PathBuf, Vec<String>)]) -> Result<()> {
+        for (path, tags) in list {
+            let Some(rel) = self.rel_path(path) else { continue };
+            for tag in tags.iter().filter_map(|t| self.normalize_tag(t)).collect::<Vec<_>>() {
+                self.tags.entry(rel.clone()).or_default().insert(tag);
+            }
+        }
+        self.generation += 1;
+        self.save_tags()
+    }
+
     pub fn remove_tag(&mut self, paths: &[PathBuf], tag: &str) -> Result<()> {
         for p in paths {
             if let Some(rel) = self.rel_path(p) {
