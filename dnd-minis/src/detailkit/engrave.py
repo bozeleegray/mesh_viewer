@@ -358,6 +358,23 @@ HP = {
     "human_fighter": "Player character", "elf_wizard": "Player character", "dwarf_cleric": "Player character",
     "dwarf_fighter": "Player character", "halfling_rogue": "Player character",
     "half_elf_sorcerer": "Player character", "human_druid": "Player character", "tabaxi_rogue": "Player character",
+    # candy realm (#481), SRD 5.1 stand-ins chosen for play
+    "candy_confectioner": "HP 4 (Commoner)",
+    "candy_gumball_seer": "HP 27 (Priest)",
+    "candy_gingerbread_guard": "HP 11 (Guard)",
+    "candy_gingerbread_scout": "HP 16 (Scout)",
+    "candy_corn_gremlin": "HP 7 (Goblin)",
+    "candy_jelly_bean_swarm": "HP 24 (Swarm of Rats)",
+    "candy_cupcake_mimic": "HP 58 (Mimic)",
+    "candy_licorice_serpent": "HP 13 (Constrictor Snake)",
+    "candy_gummy_bear": "HP 34 (Brown Bear)",
+    "candy_jawbreaker_beetle": "HP 39 (Ankheg)",
+    "candy_taffy_ooze": "HP 45 (Ochre Jelly)",
+    "candy_spun_sugar_wraith": "HP 67 (Wraith)",
+    "candy_rock_candy_elemental": "HP 126 (Earth Elemental)",
+    "candy_marshmallow_golem": "HP 133 (Clay Golem)",
+    "candy_bitter_baroness": "HP 40 (Mage)",
+    "candy_caramel_dragon": "HP 119 (Young Copper Dragon)",
     # no SRD stat block
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block

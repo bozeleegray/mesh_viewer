@@ -717,6 +717,36 @@ Black Bear (`black_bear`, new monster, 25 mm, HP 19 SRD 5.1): a black bear clamb
 
 Plague Doctor (`plague_doctor`, new NPC, 25 mm, HP 4 as Commoner, the townsfolk stand-in): a beak-masked physician halted on a cobbled street, a crook-topped staff planted in the right hand with a smoking censer slung from the crook, the left hand holding up a round-bellied flask of physic, the mask turned toward it. The mask has a long down-curved beak with a stitched seam and breathing holes, rimmed glass eyes and a strap round the leather hood, under a wavy wide-brimmed hat with a buckled band. Long buttoned coat with a front vent over the boots, shoulder cape, standing collar and gauntlets; belt with three stoppered vials and a pouch, a satchel with a physician's cross on the left hip. Base: a rat sitting up to watch, a skull and a dropped herb bundle. FDM: shallower vent showing only the boot toes, hem run down to the cobbles, plain chains, no beak stitches. Validation: print 485,772 triangles (thin fraction 0.31%), FDM 461,598 (0.73%), both PASS, watertight, single body; `fdm_thin_audit.py`: 0 unprintable, 0 fragile. Resin: tilt 30 degrees back; supports under the hat brim, beak tip, flask, censer, cape hem and the base underside. FDM: supports under the same overhangs.
 
+## Candy realm (#481)
+Sixteen figures for a candy-themed campaign: an original setting with its own names, characters and shapes, not based on
+any board game or candy brand. Shared parts are in `src/detailed/candy.py`; each figure is `src/detailed/<key>.py`.
+The hit points engraved under the base are those of an SRD 5.1 stand-in stat block, chosen for play. In the
+catalog, filter by theme *candy*. Large figures stand on 50 mm bases, the others on 25 mm.
+
+    python build_detail.py candy_confectioner candy_gumball_seer candy_gingerbread_guard ...
+
+All sixteen pass at print quality in both targets, resin and `--fdm`. In the FDM build `candy.stout` makes rods, claws,
+ears and blades at least 1.16 mm thick, so points come out blunter; pleats and hollows with thin walls are left out.
+
+| Key | Figure | Size | Role | Engraved |
+|---|---|---|---|---|
+| `candy_confectioner` | Master Confectioner | M | quest giver | HP 4 (Commoner) |
+| `candy_gumball_seer` | Gumball Seer | M | oracle, ally | HP 27 (Priest) |
+| `candy_gingerbread_guard` | Gingerbread Guard | M | soldier | HP 11 (Guard) |
+| `candy_gingerbread_scout` | Gingerbread Scout | M | archer | HP 16 (Scout) |
+| `candy_corn_gremlin` | Candy Corn Gremlin | S | minion | HP 7 (Goblin) |
+| `candy_jelly_bean_swarm` | Jelly Bean Swarm | M | swarm | HP 24 (Swarm of Rats) |
+| `candy_cupcake_mimic` | Cupcake Mimic | M | ambusher | HP 58 (Mimic) |
+| `candy_licorice_serpent` | Licorice Serpent | L | constrictor | HP 13 (Constrictor Snake) |
+| `candy_gummy_bear` | Gummy Bear | L | brute | HP 34 (Brown Bear) |
+| `candy_jawbreaker_beetle` | Jawbreaker Beetle | L | armored brute | HP 39 (Ankheg) |
+| `candy_taffy_ooze` | Taffy Ooze | L | engulfer | HP 45 (Ochre Jelly) |
+| `candy_spun_sugar_wraith` | Spun-Sugar Wraith | M | life drainer | HP 67 (Wraith) |
+| `candy_rock_candy_elemental` | Rock Candy Elemental | L | brute | HP 126 (Earth Elemental) |
+| `candy_marshmallow_golem` | Toasted Marshmallow Golem | L | guardian | HP 133 (Clay Golem) |
+| `candy_bitter_baroness` | Baroness Bittersweet | M | villain | HP 40 (Mage) |
+| `candy_caramel_dragon` | Caramel Dragon | L | boss | HP 119 (Young Copper Dragon) |
+
 ## Printing notes
 General (resin): print upright on the base with the base tilted 30-45 degrees, supports on the underside of the base
 and under arms, weapon heads, shield rims and cloak hems. Hollowing is not needed at this size. FDM
