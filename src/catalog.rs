@@ -643,6 +643,11 @@ mod tests {
         // Shapechanger forms merge: the werewolf bites (piercing) and claws (slashing).
         let were = &c.items[c.index_of("detail:werewolf").unwrap()];
         assert!(were.has("damage", "piercing") && were.has("damage", "slashing"));
+        // Not in the SRD: numbers from other_stat_blocks.json.
+        let yeti = &c.items[c.index_of("detail:yeti").unwrap()];
+        assert_eq!((yeti.hp, yeti.armor_class, yeti.challenge), (Some(51), Some(12), Some(3.0)));
+        assert!(yeti.has("immunity", "cold") && yeti.has("damage", "cold"));
+        assert!(c.items.iter().all(|it| it.hp.is_none() || it.stat_block.is_some()), "every figure with hit points has a stat block");
 
         let mut f = Filter::default();
         f.toggle("immunity", "fire");
