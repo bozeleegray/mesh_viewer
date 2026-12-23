@@ -32,7 +32,7 @@ from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Func, Noise3, O
 from detailed.giant_crab import _chela, _seg
 from detailed.undead import Tube, spline
 
-META = {"name": "Bake-kani", "diam": 25.0, "size": "M", "height": 13.0, "color": (150, 60, 40)}
+META = {"name": "Bake-kani", "diam": 25.0, "size": "M", "height": 14.0, "color": (150, 60, 40)}
 TAGS = {"category": "monster", "race": "bake_kani", "creature_type": "monstrosity", "role": "riddling monster",
         "weapons": [], "gear": ["kesa", "tokko", "candle stand", "shoji frame"], "armor": "none",
         "features": ["giant crab", "carapace", "raised pincers", "serrated chelae", "eye stalks",
