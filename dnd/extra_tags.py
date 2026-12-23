@@ -128,3 +128,8 @@ MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
     "cave_sea": "coast caves water", "river_ford": "grassland forest water",
     "trail_forest_ambush": "forest", "village_rustic": "urban",
 }
+
+# key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block
+# that is neither the figure's name nor a stand-in named in parentheses. Picked by the hit points engraved.
+STAT_BLOCKS = {
+}
