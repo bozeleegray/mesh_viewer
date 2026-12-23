@@ -134,7 +134,7 @@ CREATE TABLE files (                  -- sources the build unpacks, and the prev
 """
 
 # "<word> folklore / myth / legend" in the first sentences of a description -> origin tag
-ORIGIN = re.compile(r"\b(Japanese|Okinawan|Chinese|Slavic|Greek|Norse|Scottish|Irish|Alpine|Bavarian|Philippine|Egyptian|"
+ORIGIN = re.compile(r"\b(Japanese|Okinawan|Chinese|Slavic|Greek|Norse|Germanic|Scottish|Irish|Alpine|Bavarian|Philippine|Egyptian|"
                     r"Mesopotamian|Amazonian|Australian|Aztec|South African|East Anglian|Orkney|Shetland|Latin American)\b")
 FUNGUS = re.compile(r"fung|mushroom|toadstool", re.I)
 

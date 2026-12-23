@@ -317,7 +317,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## forest (120)
+## forest (122)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -384,6 +384,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
 | Leshy | `leshy` | monster | L | repo |
+| Lindworm | `lindworm` | monster | L | repo |
 | Lion | `lion` | monster | L | srd |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Manticore | `manticore` | monster | L | srd |
@@ -391,6 +392,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Needle Blight | `needle_blight` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Nixie | `nixie` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -1252,7 +1254,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (118)
+## urban (119)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1376,7 +1378,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (54)
+## water (55)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1414,6 +1416,7 @@ Figures tagged `any` are listed once, at the end.
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
+| Nixie | `nixie` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
