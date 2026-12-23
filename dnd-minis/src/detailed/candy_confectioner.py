@@ -52,11 +52,11 @@ def build(seed=4823):
         det.append(("add", cd.Ring(w, J[("wrist", sx)] - J[("elbow", sx)], 1.0 * s, 0.42), 0.12))  # rolled sleeve
     pel = J["pelvis"]
     ops.append(("add", Ellipsoid(pel + cd.V(0, -1.4, 2.4), (4.4, 3.9, 3.9)), 1.2))
-    dr = Dress((0, 0.4, 0), 4.2, 3.7, pel[2] + 1.6, H + 6.8, flare=0.13, folds=(0.22, 12), hem_amp=0.2, bead=0.32, seed=seed)
+    dr = Dress((0, 0.4, 0), 4.2, 3.7, pel[2] + 1.6, H + 6.8, flare=0.13, folds=(0.22, 12), hem_amp=0.2, bead=config.fdm_pick(0.32, 0.56), seed=seed)
     ops.append(("add", dr, 0.5))
     ops += apron_ops(dr, 2.9, pel[2] + 1.4, H + 7.6, -0.8, t=0.42)
     bib = pel + cd.V(0, -1.4, 2.4)
-    ops += [("add", cd.Ring(pel + cd.V(0, -0.5, 1.2), (0, 0.12, 1.0), 4.35, 0.42), 0.12)]  # apron string
+    ops += [("add", cd.Ring(pel + cd.V(0, -0.5, 1.2), (0, 0.12, 1.0), 4.35, config.fdm_pick(0.42, 0.6)), 0.12)]  # apron string
     M = _basis((0, 0, 1), (0, -1, 0))
     ops += [("add", Box((0, -4.9, H + 10.6), (1.6, 0.55, 1.2), 0.25), 0.1), ("sub", Cone((-1.3, -5.5, H + 11.5), (1.3, -5.5, H + 11.5), 0.17), 0.05)]
     for z in (0.4, 2.2, 4.0):  # double row of buttons on the belly
@@ -86,6 +86,7 @@ def build(seed=4823):
         det.append(("add", Tube(catmull([q + d * 1.9, q + d * 3.0 + up * 1.9, q + d * 2.5 + up * 3.7, q + d * 0.5 + up * 4.3], 5), np.interp(np.linspace(0, 1, 16), (0, 0.4, 1), (0.6, 1.15, 0.9))), 0.18))
     det.append(("add", Ellipsoid(b0 + up * 4.6, (2.7, 2.7, 2.1), B), 0.3))
     # ladle in the right hand
+    n0 = len(det)
     hr = J[("hand", -1)]
     ax = _n((-0.1, -0.16, 1.0))
     fb, fd = fist_ops(hr, ax, (-1.0, 0.3, 0), s=s, rh=0.5)
@@ -93,7 +94,7 @@ def build(seed=4823):
     e = hr + ax * 6.4
     det += [("add", Cone(hr - ax * 4.4, e, config.r_haft(0.5)), 0.05), ("add", Sphere(hr - ax * 4.6, 0.75), 0.08)]
     bc = e + cd.V(1.0, -1.3, 0.0)
-    det += [("add", Sphere(bc, 2.0), 0.2), ("sub", Ellipsoid(bc + cd.UP * 1.9, (1.75, 1.75, 1.5)), 0.08), ("add", Ellipsoid(bc + cd.UP * 0.55, (1.55, 1.55, 0.6)), 0.1)]
+    det += [("add", Sphere(bc, 2.0), 0.2), ("sub", Ellipsoid(bc + cd.UP * 1.9, (config.fdm_pick(1.75, 1.3),) * 2 + (1.5,)), 0.08), ("add", Ellipsoid(bc + cd.UP * 0.55, (1.55, 1.55, 0.6)), 0.1)]
     for a, L in ((-2.2, 3.0), (-1.1, 1.8), (2.6, 1.5)):  # caramel running over the lip
         q = bc + cd.V(1.85 * math.cos(a), 1.85 * math.sin(a), 0.5)
         det += [("add", Tube([q - cd.V(0.5 * math.cos(a), 0.5 * math.sin(a), -0.1), q, q - cd.UP * L], [0.55, 0.52, 0.38]), 0.15), ("add", Sphere(q - cd.UP * L, 0.56), 0.12)]
@@ -104,14 +105,15 @@ def build(seed=4823):
     det += [("add", cd.Marshmallow(tc, (0.03, 0.03, 1.0), 3.9, 0.5, 0.25), 0.2), ("add", cd.Ring(tc + cd.UP * 0.4, (0.03, 0.03, 1.0), 3.65, 0.42), 0.08)]
     t = tc + cd.UP * 0.4
     det += [cd.gumdrop(t + cd.V(-1.7, -1.0, 0), 0.95, seed=1), cd.gumdrop(t + cd.V(1.9, 0.8, 0), 0.95, seed=2), ("add", Box(t + cd.V(-1.4, 1.6, 0.6), (0.85, 0.85, 0.8), 0.2), 0.05),
-            ("add", Sphere(t + cd.V(1.4, -1.6, 0.7), 1.0), 0.05), ("add", cd.TwistTube([t + cd.V(1.2, -1.4, 1.3), t + cd.V(1.3, -1.3, 2.1), t + cd.V(1.0, -1.0, 2.7)], 0.4, n=3, amp=0.1, pitch=2.0), 0.05),
+            ("add", Sphere(t + cd.V(1.4, -1.6, 0.7), 1.0), 0.05), ("add", cd.TwistTube([t + cd.V(1.2, -1.4, 1.3), t + cd.V(1.3, -1.3, 2.1), t + cd.V(1.0, -1.0, 2.7)], config.fdm_pick(0.4, 0.62), n=3, amp=0.1, pitch=2.0), 0.05),
             ("add", Cone(t + cd.V(0.1, 0.2, 0), t + cd.V(0.1, 0.2, 1.1), 1.0, 1.25), 0.05), ("add", Ellipsoid(t + cd.V(0.1, 0.2, 1.5), (1.4, 1.4, 0.8)), 0.05), ("add", Sphere(t + cd.V(0.1, 0.2, 2.5), 0.55), 0.08)]
     INFO["crown"] = float(J["crown"][2] - H)
+    cd.stout(det[n0:])
     f = cd.figure_field(ops + det, H, 0.106)
     # sack of sugar cubes
     G = H + 0.4
     ground = [cd.frosting(H, R_top, seed), ("add", Ellipsoid((7.0, 5.4, G + 1.7), (2.5, 2.3, 2.7)), 0.0), ("add", Cone((7.0, 5.4, G + 3.8), (7.2, 5.5, G + 5.4), 1.0, 1.6), 0.3), ("add", cd.Ring((7.0, 5.4, G + 4.1), (0.1, 0, 1), 1.15, 0.36), 0.05),
-              ("sub", Sphere((7.3, 5.5, G + 6.4), 1.3), 0.1)]
+              ("sub", Sphere((7.3, 5.5, G + config.fdm_pick(6.4, 7.5)), 1.3), 0.1)]
     for x, y, a in ((8.6, 1.6, 20), (7.0, 0.2, 55), (9.4, -0.6, 70)):
         ground.append(("add", Box((x, y, G + 0.85), (0.72, 0.72, 0.72), 0.12, rot_matrix(0, 0, a)), 0.04))
     ground += cd.sprinkle_ops(H, R_top, 24, seed, [(-2.8, -1, 2.8), (2.8, 0.4, 2.8), (7, 5.4, 3.3), (8.2, 0.4, 2.4)])

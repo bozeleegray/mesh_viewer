@@ -721,6 +721,9 @@ catalog, filter by theme *candy*. Large figures stand on 50 mm bases, the others
 
     python build_detail.py candy_confectioner candy_gumball_seer candy_gingerbread_guard ...
 
+All sixteen pass at print quality in both targets, resin and `--fdm`. In the FDM build `candy.stout` makes rods, claws,
+ears and blades at least 1.16 mm thick, so points come out blunter; pleats and hollows with thin walls are left out.
+
 | Key | Figure | Size | Role | Engraved |
 |---|---|---|---|---|
 | `candy_confectioner` | Master Confectioner | M | quest giver | HP 4 (Commoner) |

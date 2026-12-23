@@ -20,7 +20,8 @@ from scipy.spatial import cKDTree
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Func, Noise3, Prim, Sphere, field_from_ops, smax, smin
-from detailed.canine import _basis, _n
+from detailed.canine import FlatCone, _basis, _n
+from detailed.human import Blade
 from detailed.undead import Tube
 
 UP = np.array([0, 0, 1.0])
@@ -293,6 +294,28 @@ class Mint(Func):
 
 def cane_ops(ctrl, r=0.78, n=3, pitch=4.2):
     return [("add", TwistTube(ctrl, max(r, config.r_haft(0.5)), n=n, amp=0.2, pitch=pitch), 0.05)]
+
+
+def stout(ops, r=0.58):
+    """FDM build: added rods, claws, blades and ears at least 2 r thick. No change on resin."""
+    if not config.FDM:
+        return ops
+    for op, p, _k in ops:
+        if op != "add":
+            continue
+        if isinstance(p, Tube):
+            for c in p.segs:
+                c.ra, c.rb = max(c.ra, r), max(c.rb, r)
+            p.lo, p.hi = (g([getattr(c, "bbox")()[i] for c in p.segs], 0) for i, g in enumerate((np.min, np.max)))
+        elif isinstance(p, Cone):
+            p.ra, p.rb = max(p.ra, r), max(p.rb, r)
+        elif isinstance(p, Ring):
+            p.r = max(p.r, 0.9 * r)
+        elif isinstance(p, FlatCone):
+            p.t, p.r1 = max(p.t, 2 * r), max(p.r1, r)
+        elif isinstance(p, Blade):
+            p.t, p.hw = max(p.t, 2 * r), np.maximum(p.hw, r)
+    return ops
 
 
 # ------------------------------------------------------------------ ground

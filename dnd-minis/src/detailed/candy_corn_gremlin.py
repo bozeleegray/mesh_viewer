@@ -84,7 +84,7 @@ def build(seed=4813):
     y0 = hr + fd * 3.6
     for sg in (-1, 1):
         ops.append(("add", Tube([y0, y0 + sd * sg * 0.95 + fd * 0.5, y0 + sd * sg * 1.0 + fd * 3.4], [0.5, 0.48, 0.2]), 0.06))
-    f = cd.figure_field(ops, H, 0.085)
+    f = cd.figure_field(cd.stout(ops), H, 0.085)
     ground = [cd.frosting(H, R_top, seed)]
     spots = [(-7.0, 2.6, 0.4), (-5.2, 5.8, 2.2), (0.2, 7.8, 4.0), (7.8, -1.4, 5.4), (4.6, -7.6, 1.0), (-0.6, -8.4, 3.0)]
     for x, y, a in spots:

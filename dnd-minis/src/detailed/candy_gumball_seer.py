@@ -58,7 +58,7 @@ def build(seed=4824):
         ops.append(("add", Tube([c + (o * math.cos(a) + cd.UP * math.sin(a)) * 5.65 for a in np.linspace(-1.1, 1.25, 15)], [rf(0.42)] * 15), 0.05))
     ops += [("add", Ellipsoid(Z(0, 0.2, 27.9), (3.1, 3.1, 1.1)), 0.05), ("add", cd.Ring(Z(0, 0.2, 27.6), (0, 0, 1.0), 2.95, 0.46), 0.06), ("add", Sphere(Z(0, 0.2, 29.5), 0.95), 0.2), ("add", Cone(Z(0, 0.2, 29.8), Z(0, 0.2, 31.6), 0.55, 0.3), 0.15)]
     # coin plate, turning key, chute with a gumball in it
-    ops += [("add", Box(Z(0, -2.9, 13.3), (2.0, 1.1, 2.3), 0.35), 0.08), ("add", cd.Marshmallow(Z(0, -4.0, 14.0), (0, 1.0, 0), 1.35, 0.42, 0.18), 0.05), ("sub", Box(Z(1.1, -4.0, 15.1), (0.16, 0.5, 0.5), 0.03), 0.03),
+    ops += [("add", Box(Z(0, -2.9, 13.3), (2.0, 1.1, 2.3), 0.35), 0.08), ("add", cd.Marshmallow(Z(0, -4.0, 14.0), (0, 1.0, 0), 1.35, config.fdm_pick(0.42, 0.58), 0.18), 0.05), ("sub", Box(Z(1.1, -4.0, 15.1), (0.16, 0.5, 0.5), 0.03), 0.03),
             ("add", Cone(Z(-0.95, -4.65, 13.7), Z(0.95, -4.65, 14.3), 0.46), 0.08), ("add", Sphere(Z(0, -4.6, 14.0), 0.55), 0.08),
             ("add", Box(Z(0, -4.4, 10.3), (1.45, 1.2, 1.15), 0.3), 0.15), ("sub", Ellipsoid(Z(0, -5.7, 10.6), (0.95, 1.1, 0.8)), 0.1), ("add", Sphere(Z(0, -5.25, 10.15), 0.72), 0.05)]
     # shawl: a mantle over the shoulders, open in front, with a knotted fringe
@@ -68,7 +68,7 @@ def build(seed=4824):
         q, a = np.sqrt(x * x + y * y), np.arctan2(x, -y)
         r = 3.3 + 0.66 * np.clip(16.9 - z, 0, 6) + 0.16 * np.sin(10 * a)
         lo = 12.2 - 1.5 * np.abs(np.sin(a / 2)) ** 2
-        d = smax(np.maximum(np.abs(q - r) - 0.48, z - 16.9), lo - z, 0.3)
+        d = smax(np.maximum(np.abs(q - r) - config.fdm_pick(0.48, 0.74), z - 16.9), lo - z, 0.3)
         return 0.85 * smax(d, (0.62 - np.abs(a)) * q, 0.3)
     ops.append(("add", Func(mantle, (-8, -7.5, H + 10), (8, 8.5, H + 17.6)), 0.15))
     for a in np.linspace(0.72, 2 * math.pi - 0.72, 24):
@@ -97,11 +97,11 @@ def build(seed=4824):
     for i in range(3):
         q = h + cd.V(0, -0.5, 0.65 - 0.65 * i)
         ops.append(("add", Tube([q + cd.V(-1.05, 0.5, 0), q + cd.V(-0.4, -0.7, 0), q + cd.V(0.85, -0.4, 0)], [0.42] * 3), 0.05))
-    f = cd.figure_field(ops, H, 0.120)
+    f = cd.figure_field(cd.stout(ops), H, 0.120)
     ground = [cd.frosting(H, R_top, seed)]
     balls = [(-6.8, 5.2, 1.3), (-4.6, 7.8, 1.3), (-7.6, 7.0 - 5.4, 1.1), (8.2, -4.0, 1.3), (6.6, 6.4, 1.2)]
     ground += [("add", Sphere((x, y, H + 0.5 + 0.8 * r), r), 0.08) for x, y, r in balls]
     coins = [(2.4, -9.0), (4.4, -7.9), (-1.2, -9.6)]
-    ground += [("add", cd.Marshmallow((x, y, H + 0.95), (0.12, 0.1 * i, 1.0), 1.05, 0.34, 0.12), 0.04) for i, (x, y) in enumerate(coins)]
+    ground += [("add", cd.Marshmallow((x, y, H + 0.95), (0.12, 0.1 * i, 1.0), 1.05, config.fdm_pick(0.34, 0.56), 0.12), 0.04) for i, (x, y) in enumerate(coins)]
     ground += cd.sprinkle_ops(H, R_top, 18, seed, [(0, 0.4, 7.4), (h[0], h[1], 1.6)] + [(x, y, r + 1) for x, y, r in balls] + [(x, y, 2.0) for x, y in coins])
     return cd.assemble(D, seed, [f], ground, 0.123)

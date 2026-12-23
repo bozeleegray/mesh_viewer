@@ -50,7 +50,7 @@ def build(seed=4820):
         for u, L in ((0.45, 4.6), (0.7, 5.6), (0.92, 4.2)):
             p = q[1] + (q[2] - q[1]) * u if u > 0.5 else q[0] + (q[1] - q[0]) * 2 * u
             ops.append(("add", Tube(catmull([p, p + cd.V(sx * 0.4, 0.7, -0.5 * L), p + cd.V(sx * 0.1, 1.9, -L)], 5), np.linspace(1.25, 0.42, 11)), 0.6))
-    f = cd.figure_field(ops, H, 0.106, pad=4.0, ground=True)
+    f = cd.figure_field(cd.stout(ops), H, 0.106, pad=4.0, ground=True)
     # fibers: fine ridges winding up the body, broken by noise
     n1, n2 = Noise3(1.6, seed), Noise3(0.6, seed + 1)
     idx = np.nonzero(np.abs(f.d) < 0.9)
@@ -65,6 +65,7 @@ def build(seed=4820):
     P = lambda *q: hc + R @ np.array(q, float)  # noqa: E731
     late = [("sub", Ellipsoid(P(0, -3.0, -0.3), (2.15, 2.8, 2.9), R), 0.35), ("add", Ellipsoid(P(0, -0.6, -0.4), (1.7, 1.1, 2.3), R), 0.3)]
     rim = [P(2.35 * math.cos(t), -2.6 - 0.35 * math.sin(t), -0.3 + 3.1 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 25)]
+    fl = config.fdm_pick(1.0, 0.86)  # thicker fingertips stay inside the base
     late.append(("add", Tube(rim, [0.62 + 0.12 * math.sin(3 * t) for t in np.linspace(0, 2 * math.pi, 25)]), 0.35))
     for sx in (-1, 1):
         late.append(("add", Ellipsoid(P(sx * 0.75, -1.75, 0.35), (0.5, 0.5, 0.34), R @ rot_matrix(0, sx * 22, 0)), 0.05))
@@ -76,7 +77,7 @@ def build(seed=4820):
         for j, t in enumerate((-0.8, -0.25, 0.3, 0.85)):
             d = _n(fw + sd * t * 0.75)
             k0 = hd + fw * 1.5 + sd * t * 0.8
-            late.append(("add", Tube([k0, k0 + d * 1.7 + up * 0.45, k0 + d * 3.0 - up * 0.1, k0 + d * 3.8 - up * 1.0], [0.5, 0.42, 0.36, _tip(0.15)]), 0.12))
+            late.append(("add", Tube([k0, k0 + d * 1.7 + up * 0.45, k0 + d * 3.0 * fl - up * 0.1, k0 + d * 3.8 * fl - up * 1.0], [0.5, 0.42, 0.36, _tip(0.15)]), 0.12))
         t0 = hd + fw * 1.0 - sd * sx * 0.6
         late.append(("add", Tube([t0, t0 + up * 1.0 + fw * 0.8, t0 + up * 1.1 + fw * 2.0], [0.48, 0.4, _tip(0.2)]), 0.12))
     for q, r0 in (([Z(0.6, 4.4, 29.4), Z(1.6, 6.2, 30.0), Z(2.0, 7.4, 28.6), Z(1.2, 7.4, 27.6)], 0.95), ([Z(-3.4, 2.6, 13.0), Z(-6.2, 4.4, 13.4), Z(-7.2, 4.0, 15.4), Z(-6.0, 3.6, 16.2)], 1.0),
@@ -92,7 +93,7 @@ def build(seed=4820):
         d = (q - (1.35 + 0.265 * np.clip(z, 0, 12) + 0.32 * ph)) * 0.9
         return smax(d, z - 9.6 - 0.25 * np.sin(3 * a_), 0.3)
     late.append(("add", Func(cone, (-5, -3.6, H - 0.8), (5, 6.4, H + 10.2)), 0.08))
-    f.apply_ops(late)
+    f.apply_ops(cd.stout(late))
     ground = [cd.frosting(H, R_top, seed), ("add", Ellipsoid(Z(0, 1.4, 0.4), (4.8, 4.6, 2.3)), 0.6)]
     ground += [("add", Tube([Z(4.0 * math.cos(t) * (1 - t / 26), 1.4 + 3.9 * math.sin(t) * (1 - t / 26), 1.0 + 0.09 * t) for t in np.linspace(0, 12.5, 60)], [0.75] * 60), 0.2)]
     ground += cd.sprinkle_ops(H, R_top, 26, seed, [(0, 1.4, 5.6)])

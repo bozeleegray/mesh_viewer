@@ -50,7 +50,7 @@ def build(seed=4825):
     for sx in (-1, 1):
         ops += arm_ops(J, sx, sleeve=0.82, bare_forearm=True)
         ops += [("add", Ellipsoid(J[("sh", sx)] + cd.V(sx * 0.3, 0, 0.1), (1.9, 1.8, 1.75)), 0.3)]  # puffed sleeve
-        for a in np.linspace(0, 2 * math.pi, 9)[:-1]:
+        for a in [] if config.FDM else np.linspace(0, 2 * math.pi, 9)[:-1]:  # pleats; the lands are too thin for FDM
             o = cd.V(0, math.cos(a), math.sin(a))
             det.append(("sub", Cone(J[("sh", sx)] + cd.V(sx * 2.1, 0, 0.1) + o * 0.5, J[("sh", sx)] + cd.V(sx * 0.4, 0, 0.1) + o * 1.95, 0.13), 0.1))
     ops.append(("add", Ellipsoid(C(0, -1.3, 0.7), (2.35, 1.35, 1.25), Rc), 0.5))
@@ -72,7 +72,10 @@ def build(seed=4825):
         b = nk + o * 1.25
         nr = _n(o - d * (o @ d))
         ops.append(("add", Blade([b - d * 0.8, b + d * L * 0.55, b + d * L], [0.95, 1.05, 0.32], 1.1, nr), 0.12))
-    ops.append(("add", Tube([nk + Rc @ np.array([1.75 * math.sin(a), 1.2 * math.cos(a), -0.1]) for a in np.linspace(-1.9, 1.9, 13)], [0.62] * 13), 0.25))
+    ops.append(("add", Tube([nk + Rc @ np.array([1.75 * math.sin(a), 1.2 * math.cos(a), -0.1]) for a in np.linspace(-1.9, 1.9, 13)], [config.fdm_pick(0.62, 0.95)] * 13), 0.25))
+    cd.stout(ops[-10:])
+    if config.FDM:  # fill the gaps between the roots of the splinters
+        ops.append(("add", Tube([nk + Rc @ np.array([1.5 * math.sin(a), 1.05 * math.cos(a), 0.9]) for a in np.linspace(-1.5, 1.5, 9)], [0.8] * 9), 0.3))
     # head: sharp cheeks, thin arched brows, piled hair
     hb, hd, P = head_ops(J, hair=None, jaw=0.86)
     R, hs = J["Rh"], J["hs"]
@@ -95,7 +98,9 @@ def build(seed=4825):
         nr = R @ _n(np.array([math.sin(x), -math.cos(x), 0.2]))
         ops.append(("add", Blade([b - d * 0.4, b + d * 1.2, b + d * (3.4 if i == 2 else 2.4 + 0.3 * (i % 2))], [0.66, 0.66, 0.3], 0.95, nr - d * (nr @ d)), 0.1))
     ops.append(("add", Tube([P((2.05 * math.sin(a), 0.35 - 2.15 * math.cos(a), 1.2)) for a in np.linspace(-1.5, 1.5, 11)], [0.42] * 11), 0.1))
+    cd.stout(ops[-14:])
     # whisk scepter
+    n0 = len(det)
     hr = J[("hand", -1)]
     ax = _n((-0.05, -0.05, 1.0))
     fb, fd = fist_ops(hr, ax, (-1.0, 0.3, 0), s=0.86, rh=0.5)
@@ -111,7 +116,8 @@ def build(seed=4825):
         det.append(("add", Tube(lp, [rf(0.36)] * len(lp)), 0.06))
     pod = top + ax * 4.0
     det += [("add", Ellipsoid(pod, (1.15, 1.15, 2.2)), 0.05), ("add", Cone(top + ax * 0.3, pod, 0.42), 0.1)]
-    det += [("sub", Tube([pod + cd.V(1.1 * math.cos(a) * math.cos(v), 1.1 * math.sin(a) * math.cos(v), 2.15 * math.sin(v)) for v in np.linspace(-1.2, 1.2, 7)], [0.14] * 7), 0.05) for a in np.arange(8) * math.pi / 4]
+    det += [("sub", Tube([pod + cd.V(1.1 * math.cos(a) * math.cos(v), 1.1 * math.sin(a) * math.cos(v), 2.15 * math.sin(v)) for v in np.linspace(-1.2, 1.2, 7)], [0.14] * 7), 0.05) for a in np.arange(0 if config.FDM else 8) * math.pi / 4]
+    cd.stout(det[n0:])
     # the truffle
     hl = J[("hand", 1)]
     det += open_hand_ops(hl, (0.35, -1.0, 0.1), (0, 0, 1.0), s=0.95)
@@ -121,7 +127,8 @@ def build(seed=4825):
     INFO["crown"] = float(J["crown"][2] - H)
     f = cd.figure_field(ops + det, H, 0.107)
     ground = [cd.frosting(H, R_top, seed)]
-    ground += [("add", Ellipsoid((x, y, H + 0.55), (a, b, 0.62)), 0.5) for x, y, a, b in ((0, 0.5, 9.4, 9.0), (-6.4, -5.4, 3.6, 2.6), (6.8, 5.4, 3.0, 3.0), (3.0, -8.4, 2.4, 1.8))]
+    u = config.fdm_pick(1.0, 0.88)  # FDM: the puddles end inside the base top, without a thin lip
+    ground += [("add", Ellipsoid((x * u, y * u, H + 0.55), (a * u, b * u, 0.62)), 0.5) for x, y, a, b in ((0, 0.5, 9.4, 9.0), (-6.4, -5.4, 3.6, 2.6), (6.8, 5.4, 3.0, 3.0), (3.0, -8.4, 2.4, 1.8))]
     for x, y, a in ((8.4, -3.8, 15), (-8.8, 3.6, 50)):
         ground += [("add", Box((x, y, H + 1.25), (1.35, 1.35, 0.55), 0.15, rot_matrix(6, 5, a)), 0.05), ("add", Box((x, y, H + 1.85), (0.85, 0.85, 0.3), 0.15, rot_matrix(6, 5, a)), 0.08)]
     for x, y, a in ((-3.4, -9.2, 0.4), (6.0, -7.4, 2.0), (-6.4, 7.6, 1.1)):

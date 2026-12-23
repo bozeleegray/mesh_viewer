@@ -83,12 +83,12 @@ def build(seed=4812):
             ("add", Cone(bow + aim * 1.4, bow + aim * 2.9, 0.75, 0.14), 0.05), mitt(bow, 1.2), mitt(draw, 1.15)]
     # waffle-cone quiver on the back
     qa, qd = ck.pt(2.6, 9.6, 0.9, 1), _n(R @ np.array([-0.42, 0.1, 1.0]))
-    ops.append(("add", waffle_cone(qa, qd, 8.0, 0.8, 2.1), 0.15))
+    ops.append(("add", waffle_cone(qa, qd, 8.0, 0.8, 2.1, config.fdm_pick(0.75, 1.15)), 0.15))
     for i, (u, w) in enumerate(((0.8, 0.2), (-0.7, 0.5), (0.0, -0.8), (0.1, 0.9))):
         s0 = qa + qd * 4.4 + R @ np.array([u, w, 0]) * 0.8
         e = s0 + qd * (5.6 + 0.5 * i)
         ops += [("add", Cone(s0, e, config.r_haft(0.45)), 0.05), ("add", Cone(e - qd * 0.9, e, 0.7, 0.5), 0.05)]
-    f = cd.figure_field(ops, H, 0.098)
+    f = cd.figure_field(cd.stout(ops), H, 0.098)
     foot = [(float(v[0]), float(v[1]), 3.2) for v in (ck.pt(-3.1, 1, 0), ck.pt(3.1, 1, 0))]
     ground = [cd.frosting(H, R_top, seed), ("add", cd.Mint((-6.2, 4.6, H + 0.9), (0.2, -0.1, 1.0), 2.2, 1.2, n=6, relief=0.24), 0.05)]
     ground += cd.sprinkle_ops(H, R_top, 26, seed, foot + [(-6.2, 4.6, 3.1)])

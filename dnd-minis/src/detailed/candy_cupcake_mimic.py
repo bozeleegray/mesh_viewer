@@ -96,7 +96,7 @@ def build(seed=4815):
     # wafer stick in the frosting
     w0, wd = P(3.0, 2.2, 5.0), _n(Rj @ np.array([0.5, 0.25, 1.0]))
     ops.append(("add", cd.TwistTube([w0, w0 + wd * 3.2, w0 + wd * 6.4], 0.95, n=2, amp=0.14, pitch=1.8), 0.05))
-    ops.append(("sub", Cone(w0 + wd * 5.6, w0 + wd * 7.5, 0.42), 0.03))
-    f = cd.figure_field(ops, H, 0.116)
+    ops.append(("sub", Cone(w0 + wd * config.fdm_pick(5.6, 7.0), w0 + wd * 7.5, 0.42), 0.03))  # its wall is too thin for FDM
+    f = cd.figure_field(cd.stout(ops), H, 0.116)
     ground = [cd.frosting(H, R_top, seed, height=0.5)] + cd.sprinkle_ops(H, R_top, 16, seed, [(0, cy, 7.2), (-3, -8.6, 2.4), (-7, -5.8, 2.2)], 0.5)
     return cd.assemble(D, seed, [f], ground, 0.109)
