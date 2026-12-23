@@ -1,12 +1,13 @@
 //! Preview pictures of the D&D catalog, decoded on worker threads.
 //!
-//! The pictures in `dnd/` are sheets with four views (2 x 2, or 4 in a row)
-//! under a title line; lists show only the three-quarter view cut from them.
+//! The pictures, packed into the index file, are sheets with four views (2 x 2,
+//! or 4 in a row) under a title line; lists show only the three-quarter view cut
+//! from them.
 
 use anyhow::{Context as _, Result};
 use image::imageops::FilterType;
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Arc, Condvar, Mutex};
 use three_d::egui;
@@ -22,7 +23,8 @@ pub enum Kind {
     Sheet,
 }
 
-type Key = (PathBuf, Kind);
+/// (path of the picture inside the index, kind)
+type Key = (String, Kind);
 
 #[derive(Default)]
 struct State {
@@ -40,13 +42,16 @@ pub struct Previews {
 }
 
 impl Previews {
-    pub fn new() -> Previews {
+    /// Pictures from the index file `index`.
+    pub fn new(index: &Path) -> Previews {
         let shared: Arc<(Mutex<State>, Condvar)> = Arc::default();
         let (tx, results) = channel();
         let workers = std::thread::available_parallelism().map(|n| n.get() / 2).unwrap_or(2).clamp(1, 4);
         for _ in 0..workers {
-            let (shared, tx) = (shared.clone(), tx.clone());
-            std::thread::spawn(move || loop {
+            let (shared, tx, index) = (shared.clone(), tx.clone(), index.to_path_buf());
+            std::thread::spawn(move || {
+                let db = crate::catalog::open_index(&index);
+                loop {
                 let key = {
                     let mut st = shared.0.lock().unwrap();
                     while st.queue.is_empty() {
@@ -56,9 +61,14 @@ impl Previews {
                     st.in_flight.insert(key.clone());
                     key
                 };
-                let image = load(&key.0, key.1);
+                let image = match &db {
+                    Ok(db) => crate::catalog::read_file(db, &key.0).and_then(|bytes| load(&bytes, key.1)),
+                    Err(e) => Err(anyhow::anyhow!("{e:#}")),
+                };
+                let image = image.with_context(|| key.0.clone());
                 if tx.send((key, image)).is_err() {
                     return;
+                }
                 }
             });
         }
@@ -66,8 +76,8 @@ impl Previews {
     }
 
     /// The picture if it is there; otherwise it is requested.
-    pub fn get(&mut self, path: &Path, kind: Kind) -> Option<egui::TextureHandle> {
-        let key = (path.to_path_buf(), kind);
+    pub fn get(&mut self, path: &str, kind: Kind) -> Option<egui::TextureHandle> {
+        let key = (path.to_string(), kind);
         if let Some((texture, used)) = self.ready.get_mut(&key) {
             *used = self.frame;
             return texture.clone();
@@ -83,7 +93,7 @@ impl Previews {
         while let Ok((key, image)) = self.results.try_recv() {
             self.shared.0.lock().unwrap().in_flight.remove(&key);
             let texture = match image {
-                Ok(image) => Some(ctx.load_texture(key.0.display().to_string(), image, egui::TextureOptions::LINEAR)),
+                Ok(image) => Some(ctx.load_texture(key.0.clone(), image, egui::TextureOptions::LINEAR)),
                 Err(e) => {
                     eprintln!("preview failed: {e:#}");
                     None
@@ -127,8 +137,8 @@ fn three_quarter(w: u32, h: u32) -> Option<(u32, u32, u32)> {
     }
 }
 
-fn load(path: &Path, kind: Kind) -> Result<egui::ColorImage> {
-    let mut img = image::open(path).with_context(|| path.display().to_string())?;
+fn load(bytes: &[u8], kind: Kind) -> Result<egui::ColorImage> {
+    let mut img = image::load_from_memory(bytes)?;
     let px = match kind {
         Kind::Card => {
             if let Some((x, y, s)) = three_quarter(img.width(), img.height()) {
@@ -162,7 +172,9 @@ mod tests {
         assert_eq!(three_quarter(1280, 1350), Some((640, 70, 640)));
         assert_eq!(three_quarter(4000, 1092), Some((1000, 92, 1000)));
         assert_eq!(three_quarter(960, 720), None);
-        let wolf = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd/dnd-minis/previews/detail/wolf.jpg");
+        let index = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE);
+        let db = crate::catalog::open_index(&index).unwrap();
+        let wolf = crate::catalog::read_file(&db, "dnd-minis/previews/detail/wolf.jpg").unwrap();
         assert_eq!(load(&wolf, Kind::Card).unwrap().size, [CARD_PX as usize; 2]);
     }
 }

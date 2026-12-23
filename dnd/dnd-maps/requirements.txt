@@ -1,6 +1,0 @@
-reportlab
-pikepdf
-pyyaml
-numpy
-pillow
-shapely

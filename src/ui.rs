@@ -66,6 +66,10 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.actions.push(Action::OpenFileDialog);
                     ui.close_menu();
                 }
+                if ui.button("Open D&D catalog file…").on_hover_text("A catalog.sqlite made by tools/import_dnd.sh").clicked() {
+                    app.actions.push(Action::ChooseCatalog);
+                    ui.close_menu();
+                }
                 let recent: Vec<PathBuf> = app.config.recent_libraries.clone();
                 if !recent.is_empty() {
                     ui.menu_button("Recent folders", |ui| {

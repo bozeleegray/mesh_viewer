@@ -1,12 +1,12 @@
-//! Builds 3D files from the Python sources in `dnd/` and reports progress.
+//! Builds 3D files from the Python sources packed into the index file and reports progress.
 //!
 //! Finding or creating a Python environment follows `dnd-minis/stl-export`, and
 //! shares its environment folder, so one set-up serves both programs.
 //!
-//! The Python programs write to fixed paths next to their source. To leave the
-//! library untouched, each worker gets a private copy of the sources in a
-//! temporary folder, builds one item at a time there, and moves the result to
-//! the output folder as soon as it is ready.
+//! The Python programs write to fixed paths next to their source. Each worker
+//! gets a private copy of the sources, unpacked from the index into a temporary
+//! folder, builds one item at a time there, and moves the result to the output
+//! folder as soon as it is ready.
 
 use std::collections::VecDeque;
 use std::env;
@@ -281,8 +281,8 @@ pub struct Task {
 
 #[derive(Clone, Debug)]
 pub struct Job {
-    /// The `dnd` folder.
-    pub root: PathBuf,
+    /// The index file (`catalog.sqlite`), which holds the sources.
+    pub index: PathBuf,
     pub out: PathBuf,
     /// false: quick, coarse meshes.
     pub print_quality: bool,
@@ -356,15 +356,18 @@ fn export(job: &Job, python: &str, tx: &Sender<Event>, cancel: &AtomicBool) -> R
     fs::create_dir_all(&job.out).map_err(|e| format!("cannot create {}: {e}", job.out.display()))?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let work = env::temp_dir().join(format!("mesh-viewer-export-{}-{stamp}", std::process::id()));
+    let sources = crate::catalog::open_index(&job.index)
+        .and_then(|db| crate::catalog::read_files(&db, "source"))
+        .map_err(|e| format!("could not read the sources from {}: {e:#}", job.index.display()))?;
     let queue: Mutex<VecDeque<usize>> = Mutex::new((0..job.tasks.len()).collect());
     let workers = job.workers.clamp(1, 16).min(job.tasks.len().max(1));
 
     let result = std::thread::scope(|s| {
         let handles: Vec<_> = (0..workers)
             .map(|w| {
-                let (tx, queue, dir) = (tx.clone(), &queue, work.join(w.to_string()));
+                let (tx, queue, dir, sources) = (tx.clone(), &queue, work.join(w.to_string()), &sources);
                 s.spawn(move || -> Result<(), String> {
-                    stage(&job.root, &dir).map_err(|e| format!("could not copy the sources to {}: {e}", dir.display()))?;
+                    stage(sources, &dir).map_err(|e| format!("could not unpack the sources to {}: {e}", dir.display()))?;
                     while !cancel.load(Ordering::Relaxed) {
                         let Some(i) = queue.lock().unwrap().pop_front() else { break };
                         let _ = tx.send(Event::Started(i));
@@ -398,32 +401,22 @@ fn export(job: &Job, python: &str, tx: &Sender<Event>, cancel: &AtomicBool) -> R
     result
 }
 
-/// Private copy of everything the programs read, without previews and built files.
-fn stage(root: &Path, dir: &Path) -> io::Result<()> {
-    let keep = |p: &Path| p.file_name().is_some_and(|n| n != "__pycache__");
-    copy_tree(&root.join("dnd-minis/src"), &dir.join("dnd-minis/src"), &keep)?;
-    copy_tree(&root.join("dnd-maps/src"), &dir.join("dnd-maps/src"), &keep)?;
-    copy_tree(&root.join("dnd-maps/maps"), &dir.join("dnd-maps/maps"), &keep)?;
-    fs::copy(root.join("dnd-maps/footprints.yaml"), dir.join("dnd-maps/footprints.yaml"))?;
-    for font in FONTS {
-        fs::copy(root.join("dnd-minis/stl-export/fonts").join(font), dir.join("dnd-minis/src").join(font))?;
+/// Private copy of everything the programs read: the packed sources, each at its path.
+fn stage(sources: &[(String, Vec<u8>)], dir: &Path) -> io::Result<()> {
+    for (rel, data) in sources {
+        // Paths come from the index: refuse anything that would leave the work folder.
+        let rel = Path::new(rel);
+        if rel.components().any(|c| !matches!(c, std::path::Component::Normal(_))) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, format!("bad path in the index: {}", rel.display())));
+        }
+        let dest = dir.join(rel);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(dest, data)?;
     }
-    Ok(())
-}
-
-fn copy_tree(from: &Path, to: &Path, keep: &dyn Fn(&Path) -> bool) -> io::Result<()> {
-    fs::create_dir_all(to)?;
-    for e in fs::read_dir(from)? {
-        let e = e?;
-        let (p, dest) = (e.path(), to.join(e.file_name()));
-        if !keep(&p) {
-            continue;
-        }
-        if e.file_type()?.is_dir() {
-            copy_tree(&p, &dest, keep)?;
-        } else {
-            fs::copy(&p, &dest)?;
-        }
+    for font in FONTS {
+        fs::copy(dir.join("dnd-minis/stl-export/fonts").join(font), dir.join("dnd-minis/src").join(font))?;
     }
     Ok(())
 }
@@ -596,8 +589,8 @@ mod tests {
 
     fn run(tasks: Vec<Task>, name: &str) -> (PathBuf, Vec<(usize, Outcome, Vec<PathBuf>)>, Result<(), String>) {
         let out = env::temp_dir().join(format!("mesh_viewer_export_test_{}_{name}", std::process::id()));
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd");
-        let job = Job { root, out: out.clone(), print_quality: false, fdm: false, workers: 3, tasks };
+        let index = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE);
+        let job = Job { index, out: out.clone(), print_quality: false, fdm: false, workers: 3, tasks };
         let running = start_export(job);
         let mut done = Vec::new();
         loop {
