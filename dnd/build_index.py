@@ -39,6 +39,7 @@ if not os.path.isdir(SRC):
 sys.path[:0] = [HERE, SRC]
 
 import extra_tags as extra  # noqa: E402
+import origins  # noqa: E402
 import tagging  # noqa: E402
 
 # One stat block per name and edition: the SRD first, then hand-entered numbers for creatures outside it.
@@ -133,7 +134,7 @@ CREATE TABLE files (                  -- sources the build unpacks, and the prev
 """
 
 # "<word> folklore / myth / legend" in the first sentences of a description -> origin tag
-ORIGIN = re.compile(r"\b(Japanese|Okinawan|Chinese|Slavic|Greek|Norse|Scottish|Irish|Alpine|Bavarian|Philippine|Egyptian|"
+ORIGIN = re.compile(r"\b(Japanese|Okinawan|Chinese|Slavic|Greek|Norse|Germanic|Scottish|Irish|Alpine|Bavarian|Philippine|Egyptian|"
                     r"Mesopotamian|Amazonian|Australian|Aztec|South African|East Anglian|Orkney|Shetland|Latin American)\b")
 FUNGUS = re.compile(r"fung|mushroom|toadstool", re.I)
 
@@ -269,6 +270,32 @@ def environments(key):
     return "", []
 
 
+def add_origins(ix, item, key, intro):
+    """Origins named in the figure's description, then those of origins.py. A local one (Orkney) becomes a region."""
+    for place in (x.lower() for x in ORIGIN.findall(intro)):
+        ix.tag(item, "origin", origins.MERGED.get(place, place), "description")
+        if place in origins.MERGED:
+            ix.tag(item, "region", place, "description")
+    for article, (found, keys) in origins.ORIGINS.items():
+        if key in keys.split():
+            ix.tag(item, "origin", found.split(", "), f"origins.py: {article}")
+
+
+def check_origins(db):
+    """Figures per origin, each creature once: goblin_archer and goblin_boss are both a goblin."""
+    known = {k for (k,) in db.execute("SELECT key FROM items")}
+    for article, (_, keys) in origins.ORIGINS.items():
+        for k in set(keys.split()) - known:
+            print(f"warning: origins.py names {k} ({article}), which is not in the index", file=sys.stderr)
+    creatures = {}
+    for origin, key in db.execute("SELECT t.value, i.key FROM tagged t JOIN items i USING (id) WHERE t.facet = 'origin' "
+                                  "AND i.kind = 'monster' AND i.superseded_by IS NULL"):
+        same = next((keys.split()[0] for keys in origins.VARIANTS if key in keys.split()), key)
+        creatures.setdefault(origin, set()).add(same)
+    print("monsters per origin:", ", ".join(f"{o} {len(c)}/{origins.GOAL.get(o, origins.GOAL_OTHER)}"
+                                            for o, c in sorted(creatures.items())))
+
+
 def add_figures(ix, warnings):
     records = tagging.figure_records(SRC)
     hp_table = engraved_hp()
@@ -293,7 +320,7 @@ def add_figures(ix, warnings):
         src, envs = environments(key)
         ix.tag(item, "environment", envs, src)
         intro = desc[:400]
-        ix.tag(item, "origin", ORIGIN.findall(intro), "description")
+        add_origins(ix, item, key, intro)
         if "yokai" in intro.lower():
             ix.tag(item, "origin", "japanese", "description")
         if FUNGUS.search(f"{r['name']} {r['race']}") or (r["creature_type"] == "plant" and FUNGUS.search(intro)):
@@ -430,6 +457,7 @@ def main():
         print(f"{n:5d} {kind}")
     n_hp, n_block = db.execute("SELECT count(hp), count(stat_block) FROM items WHERE superseded_by IS NULL").fetchone()
     print(f"{n_hp:5d} with hit points, {n_block} of them with a stat block (AC, CR, damage types)")
+    check_origins(db)
     if warnings:
         print(f"{len(warnings):5d} with hit points but no stat block of that name and those hit points, so no AC, CR "
               f"or damage tags (name one in extra_tags.STAT_BLOCKS, or add its numbers to other_stat_blocks.json): "
