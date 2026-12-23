@@ -1,0 +1,40 @@
+{
+  "schema": "dnd-minis-figure-tags/1",
+  "id": "catalog:tabaxi_storm_cleric_lightning",
+  "script": "catalog",
+  "key": "tabaxi_storm_cleric_lightning",
+  "name": "Tabaxi Storm Cleric (calling lightning)",
+  "category": "hero",
+  "race": "tabaxi",
+  "creature_type": "humanoid",
+  "role": "cleric",
+  "size": "M",
+  "base_mm": 25.0,
+  "height_mm": null,
+  "armor": "mixed",
+  "pose": "casting",
+  "weapons": [],
+  "gear": [
+    "holy symbol",
+    "tabard"
+  ],
+  "features": [
+    "cloak",
+    "tail",
+    "fur",
+    "claws",
+    "pointed ears",
+    "open mouth",
+    "lightning"
+  ],
+  "source": "src/catalog.py",
+  "build": {
+    "file": "tabaxi_storm_cleric_lightning_fdm.stl",
+    "quality": "print",
+    "fdm": true,
+    "triangles": 405232,
+    "generated_utc": "2026-12-17T01:14:38Z",
+    "git_commit": "851f4c4",
+    "stamped_after_build": true
+  }
+}
