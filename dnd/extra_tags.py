@@ -1,6 +1,6 @@
 """Tags for items that dnd-minis/src/environments.py does not cover yet. Used by build_index.py.
 
-An entry in dnd-minis/src/environments.py always wins over one here, so an entry becomes unused once Personal
+An entry in dnd-minis/src/environments.py always wins over one here, so an entry becomes unused once that file
 has its own. The vocabulary and the merging rules (tundra -> arctic, hill -> hills, ...) are those of that file.
 
 SRD    environment lists of the same creature in github.com/open5e/open5e-api (data/v1/wotc-srd/Monster.json and

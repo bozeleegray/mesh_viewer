@@ -775,7 +775,12 @@ fn copy_to_clipboard(text: &str) -> Result<()> {
     #[cfg(target_os = "macos")]
     let mut cmd = Command::new("pbcopy");
     #[cfg(target_os = "windows")]
-    let mut cmd = Command::new("clip");
+    let mut cmd = {
+        use std::os::windows::process::CommandExt;
+        let mut c = Command::new("clip");
+        c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW: no console flash
+        c
+    };
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     let mut cmd = {
         let mut c = Command::new("xclip");

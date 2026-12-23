@@ -3,7 +3,7 @@
 together with everything mesh_viewer needs to show and build them (the Python sources, map files, fonts and
 preview pictures). The one file is all a copy of mesh_viewer needs.
 
-    python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (a Personal checkout)
+    python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (this repository)
     python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no preview
 
 Normally run by tools/import_dnd.sh. The Python sources are parsed, never imported. Needs Pillow (with WebP) to
@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 _args.add_argument("--src", required=True, help="folder holding dnd-minis/ and dnd-maps/")
 _args.add_argument("--out", default=os.path.join(HERE, "catalog.sqlite"))
-_args.add_argument("--commit", default="", help="Personal commit the sources come from")
+_args.add_argument("--commit", default="", help="commit the sources come from")
 _args.add_argument("--check", action="store_true")
 _args.add_argument("--no-files", action="store_true", help="index only, without sources and previews (quick test)")
 ARGS = _args.parse_args()
@@ -450,7 +450,7 @@ def main():
     if not ARGS.no_files:
         pack_sources(db)
         pack_previews(db)
-    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "3"), ("personal_commit", ARGS.commit)])
+    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "3"), ("source_commit", ARGS.commit)])
     db.commit()
     db.execute("VACUUM")
     for kind, n in db.execute("SELECT kind, count(*) FROM items GROUP BY kind ORDER BY kind"):

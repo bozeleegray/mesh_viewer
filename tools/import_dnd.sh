@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Build dnd/catalog.sqlite from a revision of the Personal repository: the index, the Python sources, map files,
-# fonts and preview pictures, all in that one file.   tools/import_dnd.sh [PATH_TO_PERSONAL] [REVISION]
-# Nothing else is copied into this repository: change the D&D sources in Personal, then run this again.
+# Rebuild dnd/catalog.sqlite from dnd-minis/ and dnd-maps/ as committed in this repository: the index, the Python
+# sources, map files, fonts and preview pictures, all in that one file.   tools/import_dnd.sh [REVISION] [--check]
+# Commit changes to the sources first: files that are not in REVISION (default HEAD) are left out.
 # Pillow with WebP is needed to shrink the previews (PYTHON selects the interpreter).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-src="$(cd "${1:-$here/../Personal}" && pwd)"
-rev="${2:-HEAD}"
+rev=HEAD
+if [[ $# -gt 0 && "$1" != -* ]]; then rev="$1"; shift; fi
+commit="$(git -C "$here" rev-parse --verify "$rev^{commit}")"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-git -C "$src" archive "$rev" dnd-minis dnd-maps | tar -x -C "$tmp"
-"${PYTHON:-python3}" "$here/dnd/build_index.py" --src "$tmp" --commit "$(git -C "$src" rev-parse "$rev")" "${@:3}"
+git -C "$here" archive "$commit" dnd-minis dnd-maps | tar -x -C "$tmp"
+"${PYTHON:-python3}" "$here/dnd/build_index.py" --src "$tmp" --commit "$commit" "$@"
