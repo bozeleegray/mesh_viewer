@@ -14,7 +14,8 @@ Sources
             young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer from kobold, skeleton mage from
             skeleton).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
-- assigned  no source: heroes are "any", townsfolk NPCs are "urban". Change freely.
+- assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
+            "feywild" plus where each figure would lie in wait. Change freely.
 - +user     includes an environment the owner asked for (arctic wolf, Underdark crab).
 """
 ENVIRONMENTS = {
@@ -47,6 +48,22 @@ ENVIRONMENTS = {
     "bulette": ("srd", ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins",
         "urban"]),
     "bullywug": ("repo", ["swamp", "water"]),
+    "candy_bitter_baroness": ("assigned", ["feywild", "urban"]),
+    "candy_caramel_dragon": ("assigned", ["feywild", "mountain"]),
+    "candy_confectioner": ("assigned", ["urban", "feywild"]),
+    "candy_corn_gremlin": ("assigned", ["feywild", "forest", "grassland"]),
+    "candy_cupcake_mimic": ("assigned", ["feywild", "urban"]),
+    "candy_gingerbread_guard": ("assigned", ["feywild", "urban"]),
+    "candy_gingerbread_scout": ("assigned", ["feywild", "forest"]),
+    "candy_gumball_seer": ("assigned", ["feywild", "grassland"]),
+    "candy_gummy_bear": ("assigned", ["feywild", "forest"]),
+    "candy_jawbreaker_beetle": ("assigned", ["caves", "feywild", "hills"]),
+    "candy_jelly_bean_swarm": ("assigned", ["feywild", "urban"]),
+    "candy_licorice_serpent": ("assigned", ["feywild", "forest", "swamp"]),
+    "candy_marshmallow_golem": ("assigned", ["feywild", "hills"]),
+    "candy_rock_candy_elemental": ("assigned", ["caves", "feywild", "mountain"]),
+    "candy_spun_sugar_wraith": ("assigned", ["feywild", "ruins"]),
+    "candy_taffy_ooze": ("assigned", ["feywild", "swamp"]),
     "chain_devil": ("srd", ["nine-hells"]),
     "child": ("assigned", ["urban"]),
     "chimera": ("srd", ["arctic", "desert", "feywild", "forest", "grassland", "hills", "mountain", "sewer",

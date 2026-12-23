@@ -86,7 +86,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (65)
+## caves (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -124,6 +124,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
+| Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -140,6 +141,7 @@ Figures tagged `any` are listed once, at the end.
 | Onamazu | `onamazu` | monster | M | repo |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
@@ -283,41 +285,57 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (29)
+## feywild (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
+| Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
+| Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
+| Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Drider | `drider` | monster | L | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Gingerbread Guard | `candy_gingerbread_guard` | monster | M | assigned |
+| Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
+| Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
+| Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Satyr | `satyr` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
+| Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
+| Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
+| Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Unicorn | `unicorn` | monster | L | srd |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
+| Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (122)
+## forest (126)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -335,6 +353,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -362,6 +381,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -372,6 +392,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -384,6 +405,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
 | Leshy | `leshy` | monster | L | repo |
+| Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lindworm | `lindworm` | monster | L | repo |
 | Lion | `lion` | monster | L | srd |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
@@ -444,7 +466,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (83)
+## grassland (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -459,6 +481,7 @@ Figures tagged `any` are listed once, at the end.
 | Boar | `boar` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Chupacabra | `chupacabra` | monster | M | repo |
@@ -529,10 +552,11 @@ Figures tagged `any` are listed once, at the end.
 | Worg | `worg` | monster | L | srd |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (73)
+## hills (75)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -574,6 +598,7 @@ Figures tagged `any` are listed once, at the end.
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hyena | `hyena` | monster | M | srd |
+| Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -594,6 +619,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr | `satyr` | monster | M | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
@@ -704,7 +730,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (97)
+## mountain (99)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -719,6 +745,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
@@ -776,6 +803,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
+| Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
 | Satori | `satori` | monster | M | repo |
 | Shuten-doji | `shuten_doji` | monster | M | repo |
@@ -890,7 +918,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (74)
+## ruins (75)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -962,6 +990,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
+| Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troll | `troll` | monster | L | srd |
 | Vampire | `vampire` | monster | M | srd |
@@ -1036,7 +1065,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (57)
+## swamp (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1074,6 +1103,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Mud Mephit | `mud_mephit` | monster | S | repo |
@@ -1089,6 +1119,7 @@ Figures tagged `any` are listed once, at the end.
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
@@ -1254,7 +1285,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (119)
+## urban (124)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1268,11 +1299,13 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Bulette | `bulette` | monster | L | srd |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Couatl | `couatl` | monster | M | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Futakuchi-onna | `futakuchi_onna` | monster | M | repo |
@@ -1285,6 +1318,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
+| Gingerbread Guard | `candy_gingerbread_guard` | monster | M | assigned |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -1293,6 +1327,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
+| Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Kamikiri | `kamikiri` | monster | S | repo |
 | Kasha | `kasha` | monster | L | repo |
 | Katawaguruma | `katawaguruma` | monster | M | repo |
@@ -1367,6 +1402,7 @@ Figures tagged `any` are listed once, at the end.
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
 | Hunter | `hunter` | npc | M | assigned |
 | Innkeeper | `innkeeper` | npc | M | assigned |
+| Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
