@@ -1,0 +1,10518 @@
+{
+"monsters": [
+{
+"ac": 17,
+"cr": 10,
+"deals": [
+"acid",
+"bludgeoning",
+"psychic"
+],
+"edition": "5.1",
+"hp": 135,
+"immunity": [],
+"name": "Aboleth",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 9,
+"immunity": [],
+"name": "Acolyte",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 14,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 195,
+"immunity": [
+"acid"
+],
+"name": "Adult Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 225,
+"immunity": [
+"lightning"
+],
+"name": "Adult Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 172,
+"immunity": [
+"fire"
+],
+"name": "Adult Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 15,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 212,
+"immunity": [
+"lightning"
+],
+"name": "Adult Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 14,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 184,
+"immunity": [
+"acid"
+],
+"name": "Adult Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 17,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 256,
+"immunity": [
+"fire"
+],
+"name": "Adult Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 15,
+"deals": [
+"bludgeoning",
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 207,
+"immunity": [
+"poison"
+],
+"name": "Adult Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 17,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 256,
+"immunity": [
+"fire"
+],
+"name": "Adult Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 243,
+"immunity": [
+"cold"
+],
+"name": "Adult Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 200,
+"immunity": [
+"cold"
+],
+"name": "Adult White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 90,
+"immunity": [
+"poison"
+],
+"name": "Air Elemental",
+"resistance": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 21,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 367,
+"immunity": [
+"acid"
+],
+"name": "Ancient Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 23,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 481,
+"immunity": [
+"lightning"
+],
+"name": "Ancient Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 20,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 297,
+"immunity": [
+"fire"
+],
+"name": "Ancient Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 22,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 444,
+"immunity": [
+"lightning"
+],
+"name": "Ancient Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 21,
+"cr": 21,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 350,
+"immunity": [
+"acid"
+],
+"name": "Ancient Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 24,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 546,
+"immunity": [
+"fire"
+],
+"name": "Ancient Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 21,
+"cr": 22,
+"deals": [
+"bludgeoning",
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 385,
+"immunity": [
+"poison"
+],
+"name": "Ancient Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 24,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 546,
+"immunity": [
+"fire"
+],
+"name": "Ancient Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 23,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 487,
+"immunity": [
+"cold"
+],
+"name": "Ancient Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 20,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 333,
+"immunity": [
+"cold"
+],
+"name": "Ancient White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 17,
+"deals": [
+"slashing",
+"thunder"
+],
+"edition": "5.1",
+"hp": 199,
+"immunity": [
+"bludgeoning",
+"piercing",
+"psychic",
+"slashing"
+],
+"name": "Androsphinx",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Animated Armor",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.1",
+"hp": 39,
+"immunity": [],
+"name": "Ankheg",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Ape",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 12,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 99,
+"immunity": [],
+"name": "Archmage",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 78,
+"immunity": [],
+"name": "Assassin",
+"resistance": [
+"poison"
+],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 10,
+"immunity": [],
+"name": "Awakened Shrub",
+"resistance": [
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 59,
+"immunity": [],
+"name": "Awakened Tree",
+"resistance": [
+"bludgeoning",
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Axe Beak",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"fire"
+],
+"edition": "5.1",
+"hp": 39,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Azer",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 3,
+"immunity": [],
+"name": "Baboon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 3,
+"immunity": [],
+"name": "Badger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 19,
+"deals": [
+"fire",
+"lightning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 262,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Balor",
+"resistance": [
+"bludgeoning",
+"cold",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Bandit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 65,
+"immunity": [],
+"name": "Bandit Captain",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 110,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Barbed Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Basilisk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Bat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Bearded Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"acid",
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 168,
+"immunity": [
+"lightning"
+],
+"name": "Behir",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 67,
+"immunity": [],
+"name": "Berserker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Black Bear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"acid",
+"piercing"
+],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"acid"
+],
+"name": "Black Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 7,
+"cr": 4,
+"deals": [
+"acid",
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 85,
+"immunity": [
+"acid",
+"cold",
+"lightning",
+"slashing"
+],
+"name": "Black Pudding",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Blink Dog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [],
+"name": "Blood Hawk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"lightning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [
+"lightning"
+],
+"name": "Blue Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Boar",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 9,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 142,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Bone Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 16,
+"immunity": [
+"fire"
+],
+"name": "Brass Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"lightning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 32,
+"immunity": [
+"lightning"
+],
+"name": "Bronze Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 34,
+"immunity": [],
+"name": "Brown Bear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Bugbear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 94,
+"immunity": [],
+"name": "Bulette",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 15,
+"immunity": [],
+"name": "Camel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Cat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [],
+"name": "Centaur",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 8,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 85,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Chain Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 114,
+"immunity": [],
+"name": "Chimera",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 4,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 93,
+"immunity": [
+"poison"
+],
+"name": "Chuul",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 9,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 133,
+"immunity": [
+"acid",
+"bludgeoning",
+"piercing",
+"poison",
+"psychic",
+"slashing"
+],
+"name": "Clay Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 8,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 78,
+"immunity": [],
+"name": "Cloaker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 200,
+"immunity": [],
+"name": "Cloud Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Cockatrice",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 4,
+"immunity": [],
+"name": "Commoner",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Constrictor Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"acid",
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"acid"
+],
+"name": "Copper Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 4,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 97,
+"immunity": [
+"bludgeoning",
+"piercing",
+"psychic",
+"slashing"
+],
+"name": "Couatl",
+"resistance": [
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Crab",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Crocodile",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Cult Fanatic",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 9,
+"immunity": [],
+"name": "Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Darkmantle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 39,
+"immunity": [],
+"name": "Death Dog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 16,
+"immunity": [],
+"name": "Deep Gnome (Svirfneblin)",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 4,
+"immunity": [],
+"name": "Deer",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 10,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [],
+"name": "Deva",
+"resistance": [
+"bludgeoning",
+"piercing",
+"radiant",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 37,
+"immunity": [],
+"name": "Dire Wolf",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"lightning",
+"slashing",
+"thunder"
+],
+"edition": "5.1",
+"hp": 161,
+"immunity": [
+"lightning",
+"thunder"
+],
+"name": "Djinni",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Doppelganger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Draft Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 17,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 341,
+"immunity": [],
+"name": "Dragon Turtle",
+"resistance": [
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 18,
+"immunity": [
+"poison"
+],
+"name": "Dretch",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 6,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 123,
+"immunity": [],
+"name": "Drider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Drow",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Druid",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Dryad",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 26,
+"immunity": [],
+"name": "Duergar",
+"resistance": [
+"poison"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 17,
+"immunity": [
+"poison"
+],
+"name": "Dust Mephit",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 3,
+"immunity": [],
+"name": "Eagle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 126,
+"immunity": [
+"poison"
+],
+"name": "Earth Elemental",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": [
+"thunder"
+]
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.1",
+"hp": 200,
+"immunity": [
+"fire"
+],
+"name": "Efreeti",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 76,
+"immunity": [],
+"name": "Elephant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Elk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 12,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 153,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Erinyes",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 44,
+"immunity": [],
+"name": "Ettercap",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 85,
+"immunity": [],
+"name": "Ettin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"fire"
+],
+"edition": "5.1",
+"hp": 102,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Fire Elemental",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 162,
+"immunity": [
+"fire"
+],
+"name": "Fire Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 93,
+"immunity": [
+"bludgeoning",
+"lightning",
+"piercing",
+"poison",
+"slashing"
+],
+"name": "Flesh Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.125,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [],
+"name": "Flying Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 17,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Flying Sword",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Frog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 138,
+"immunity": [
+"cold"
+],
+"name": "Frost Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [
+"poison"
+],
+"name": "Gargoyle",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 6,
+"cr": 2,
+"deals": [
+"acid"
+],
+"edition": "5.1",
+"hp": 84,
+"immunity": [],
+"name": "Gelatinous Cube",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 36,
+"immunity": [
+"poison"
+],
+"name": "Ghast",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 4,
+"deals": [
+"necrotic"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [
+"cold",
+"necrotic",
+"poison"
+],
+"name": "Ghost",
+"resistance": [
+"acid",
+"bludgeoning",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"poison"
+],
+"name": "Ghoul",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 7,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 157,
+"immunity": [],
+"name": "Giant Ape",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Giant Badger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Giant Bat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 42,
+"immunity": [],
+"name": "Giant Boar",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 4,
+"immunity": [],
+"name": "Giant Centipede",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 60,
+"immunity": [],
+"name": "Giant Constrictor Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Giant Crab",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 85,
+"immunity": [],
+"name": "Giant Crocodile",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 26,
+"immunity": [],
+"name": "Giant Eagle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 42,
+"immunity": [],
+"name": "Giant Elk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 4,
+"immunity": [],
+"name": "Giant Fire Beetle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 18,
+"immunity": [],
+"name": "Giant Frog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Giant Goat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [],
+"name": "Giant Hyena",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Giant Lizard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Giant Octopus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Giant Owl",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Giant Poisonous Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [],
+"name": "Giant Rat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [],
+"name": "Giant Rat (Diseased)",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Giant Scorpion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 16,
+"immunity": [],
+"name": "Giant Sea Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 126,
+"immunity": [],
+"name": "Giant Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 26,
+"immunity": [],
+"name": "Giant Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 39,
+"immunity": [],
+"name": "Giant Toad",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Giant Vulture",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Giant Wasp",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 9,
+"immunity": [],
+"name": "Giant Weasel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Giant Wolf Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 67,
+"immunity": [],
+"name": "Gibbering Mouther",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 9,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 157,
+"immunity": [
+"poison"
+],
+"name": "Glabrezu",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 112,
+"immunity": [],
+"name": "Gladiator",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Gnoll",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 4,
+"immunity": [],
+"name": "Goat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [],
+"name": "Goblin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 60,
+"immunity": [
+"fire"
+],
+"name": "Gold Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 114,
+"immunity": [],
+"name": "Gorgon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 0.5,
+"deals": [
+"acid",
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Gray Ooze",
+"resistance": [
+"acid",
+"cold",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 38,
+"immunity": [
+"poison"
+],
+"name": "Green Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 82,
+"immunity": [],
+"name": "Green Hag",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Grick",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 59,
+"immunity": [],
+"name": "Griffon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Grimlock",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Guard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 127,
+"immunity": [
+"poison"
+],
+"name": "Guardian Naga",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [
+"psychic"
+],
+"name": "Gynosphinx",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 5,
+"deals": [
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 65,
+"immunity": [],
+"name": "Half-Red Dragon Veteran",
+"resistance": [
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 38,
+"immunity": [],
+"name": "Harpy",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Hawk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [
+"fire"
+],
+"name": "Hell Hound",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 8,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [
+"poison"
+],
+"name": "Hezrou",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 105,
+"immunity": [],
+"name": "Hill Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Hippogriff",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 0.5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Hobgoblin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [
+"poison"
+],
+"name": "Homunculus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 11,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 178,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Horned Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [],
+"name": "Hunter Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 172,
+"immunity": [],
+"name": "Hydra",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [],
+"name": "Hyena",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 14,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 180,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Ice Devil",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.1",
+"hp": 21,
+"immunity": [
+"cold",
+"poison"
+],
+"name": "Ice Mephit",
+"resistance": [],
+"vulnerability": [
+"bludgeoning",
+"fire"
+]
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 10,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Imp",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 104,
+"immunity": [
+"poison"
+],
+"name": "Invisible Stalker",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 210,
+"immunity": [
+"bludgeoning",
+"fire",
+"piercing",
+"poison",
+"psychic",
+"slashing"
+],
+"name": "Iron Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 3,
+"immunity": [],
+"name": "Jackal",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 90,
+"immunity": [],
+"name": "Killer Whale",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Knight",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [],
+"name": "Kobold",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 23,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 472,
+"immunity": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"name": "Kraken",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 97,
+"immunity": [],
+"name": "Lamia",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 7,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Lemure",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 21,
+"deals": [
+"cold",
+"necrotic"
+],
+"edition": "5.1",
+"hp": 135,
+"immunity": [
+"bludgeoning",
+"piercing",
+"poison",
+"slashing"
+],
+"name": "Lich",
+"resistance": [
+"cold",
+"lightning",
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 26,
+"immunity": [],
+"name": "Lion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Lizard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Lizardfolk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 6,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 40,
+"immunity": [],
+"name": "Mage",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Magma Mephit",
+"resistance": [],
+"vulnerability": [
+"cold"
+]
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"fire"
+],
+"edition": "5.1",
+"hp": 9,
+"immunity": [
+"fire"
+],
+"name": "Magmin",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 6,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 126,
+"immunity": [],
+"name": "Mammoth",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 68,
+"immunity": [],
+"name": "Manticore",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 189,
+"immunity": [
+"poison"
+],
+"name": "Marilith",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [],
+"name": "Mastiff",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 6,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.1",
+"hp": 127,
+"immunity": [],
+"name": "Medusa",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Merfolk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [],
+"name": "Merrow",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [
+"acid"
+],
+"name": "Mimic",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 76,
+"immunity": [],
+"name": "Minotaur",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 67,
+"immunity": [
+"poison"
+],
+"name": "Minotaur Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 10,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Mule",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"necrotic"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Mummy",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 17,
+"cr": 15,
+"deals": [
+"bludgeoning",
+"necrotic"
+],
+"edition": "5.1",
+"hp": 97,
+"immunity": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"poison",
+"slashing"
+],
+"name": "Mummy Lord",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 184,
+"immunity": [
+"poison"
+],
+"name": "Nalfeshnee",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 112,
+"immunity": [],
+"name": "Night Hag",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"fire"
+],
+"edition": "5.1",
+"hp": 68,
+"immunity": [
+"fire"
+],
+"name": "Nightmare",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 9,
+"immunity": [],
+"name": "Noble",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 2,
+"deals": [
+"acid",
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [
+"lightning",
+"slashing"
+],
+"name": "Ochre Jelly",
+"resistance": [
+"acid"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 3,
+"immunity": [],
+"name": "Octopus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 59,
+"immunity": [],
+"name": "Ogre",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 85,
+"immunity": [
+"poison"
+],
+"name": "Ogre Zombie",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 7,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 110,
+"immunity": [],
+"name": "Oni",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 15,
+"immunity": [],
+"name": "Orc",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 114,
+"immunity": [],
+"name": "Otyugh",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Owl",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 59,
+"immunity": [],
+"name": "Owlbear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Panther",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 59,
+"immunity": [],
+"name": "Pegasus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 32,
+"immunity": [],
+"name": "Phase Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 20,
+"deals": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 300,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Pit Fiend",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"radiant",
+"slashing"
+],
+"edition": "5.1",
+"hp": 200,
+"immunity": [],
+"name": "Planetar",
+"resistance": [
+"bludgeoning",
+"piercing",
+"radiant",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 68,
+"immunity": [],
+"name": "Plesiosaurus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Poisonous Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 42,
+"immunity": [],
+"name": "Polar Bear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Pony",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Priest",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [],
+"name": "Pseudodragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 15,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 247,
+"immunity": [],
+"name": "Purple Worm",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 7,
+"immunity": [
+"poison"
+],
+"name": "Quasit",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Quipper",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 110,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Rakshasa",
+"resistance": [],
+"vulnerability": [
+"piercing"
+]
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Rat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Raven",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 4,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 75,
+"immunity": [
+"fire"
+],
+"name": "Red Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Reef Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 195,
+"immunity": [
+"cold",
+"fire"
+],
+"name": "Remorhaz",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [],
+"name": "Rhinoceros",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Riding Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 11,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 248,
+"immunity": [],
+"name": "Roc",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 93,
+"immunity": [],
+"name": "Roper",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Rug of Smothering",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Rust Monster",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Saber-Toothed Tiger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Sahuagin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing"
+],
+"edition": "5.1",
+"hp": 90,
+"immunity": [
+"fire"
+],
+"name": "Salamander",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": [
+"cold"
+]
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 31,
+"immunity": [],
+"name": "Satyr",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Scorpion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 16,
+"immunity": [],
+"name": "Scout",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 52,
+"immunity": [],
+"name": "Sea Hag",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Sea Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"necrotic"
+],
+"edition": "5.1",
+"hp": 16,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Shadow",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": [
+"radiant"
+]
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [
+"lightning"
+],
+"name": "Shambling Mound",
+"resistance": [
+"cold",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 142,
+"immunity": [
+"poison"
+],
+"name": "Shield Guardian",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 5,
+"cr": 0,
+"deals": [],
+"edition": "5.1",
+"hp": 13,
+"immunity": [],
+"name": "Shrieker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [
+"cold"
+],
+"name": "Silver Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 13,
+"immunity": [
+"poison"
+],
+"name": "Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 21,
+"cr": 21,
+"deals": [
+"fire",
+"piercing",
+"radiant",
+"slashing"
+],
+"edition": "5.1",
+"hp": 243,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Solar",
+"resistance": [
+"bludgeoning",
+"piercing",
+"radiant",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"necrotic"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Specter",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 75,
+"immunity": [
+"poison"
+],
+"name": "Spirit Naga",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Sprite",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 27,
+"immunity": [],
+"name": "Spy",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.1",
+"hp": 21,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Steam Mephit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 2,
+"immunity": [],
+"name": "Stirge",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 126,
+"immunity": [],
+"name": "Stone Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 10,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 178,
+"immunity": [
+"bludgeoning",
+"piercing",
+"poison",
+"psychic",
+"slashing"
+],
+"name": "Stone Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"bludgeoning",
+"lightning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 230,
+"immunity": [
+"lightning",
+"thunder"
+],
+"name": "Storm Giant",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "5.1",
+"hp": 66,
+"immunity": [],
+"name": "Succubus/Incubus",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"poison",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Bats",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Beetles",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Centipedes",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Insects",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 36,
+"immunity": [],
+"name": "Swarm of Poisonous Snakes",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 28,
+"immunity": [],
+"name": "Swarm of Quippers",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 24,
+"immunity": [],
+"name": "Swarm of Rats",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 24,
+"immunity": [],
+"name": "Swarm of Ravens",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Spiders",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [],
+"name": "Swarm of Wasps",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 25,
+"cr": 30,
+"deals": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 676,
+"immunity": [
+"bludgeoning",
+"fire",
+"piercing",
+"poison",
+"slashing"
+],
+"name": "Tarrasque",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 32,
+"immunity": [],
+"name": "Thug",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 37,
+"immunity": [],
+"name": "Tiger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 9,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 138,
+"immunity": [],
+"name": "Treant",
+"resistance": [
+"bludgeoning",
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Tribal Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 95,
+"immunity": [],
+"name": "Triceratops",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 84,
+"immunity": [],
+"name": "Troll",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 8,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [],
+"name": "Tyrannosaurus Rex",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.1",
+"hp": 67,
+"immunity": [
+"poison"
+],
+"name": "Unicorn",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"bludgeoning",
+"necrotic",
+"piercing"
+],
+"edition": "5.1",
+"hp": 144,
+"immunity": [],
+"name": "Vampire, Vampire Form",
+"resistance": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"necrotic",
+"piercing"
+],
+"edition": "5.1",
+"hp": 144,
+"immunity": [],
+"name": "Vampire, Bat Form",
+"resistance": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [],
+"edition": "5.1",
+"hp": 144,
+"immunity": [],
+"name": "Vampire, Mist Form",
+"resistance": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 82,
+"immunity": [],
+"name": "Vampire Spawn",
+"resistance": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [],
+"name": "Veteran",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 5,
+"cr": 0.25,
+"deals": [
+"necrotic"
+],
+"edition": "5.1",
+"hp": 18,
+"immunity": [],
+"name": "Violet Fungus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 6,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 104,
+"immunity": [
+"poison"
+],
+"name": "Vrock",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 5,
+"immunity": [],
+"name": "Vulture",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 19,
+"immunity": [],
+"name": "Warhorse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"poison"
+],
+"name": "Warhorse Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 114,
+"immunity": [
+"poison"
+],
+"name": "Water Elemental",
+"resistance": [
+"acid",
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 1,
+"immunity": [],
+"name": "Weasel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 135,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werebear, Bear Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 135,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werebear, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 135,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werebear, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 4,
+"deals": [
+"slashing"
+],
+"edition": "5.1",
+"hp": 78,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wereboar, Boar Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 4,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 78,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wereboar, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 4,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.1",
+"hp": 78,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wereboar, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wererat, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wererat, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 33,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Wererat, Rat Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 120,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Weretiger, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 120,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Weretiger, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 120,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Weretiger, Tiger Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werewolf, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werewolf, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 58,
+"immunity": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"name": "Werewolf, Wolf Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 2,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.1",
+"hp": 32,
+"immunity": [
+"cold"
+],
+"name": "White Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 45,
+"immunity": [
+"poison"
+],
+"name": "Wight",
+"resistance": [
+"bludgeoning",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 2,
+"deals": [
+"lightning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"lightning",
+"poison"
+],
+"name": "Will-o'-Wisp",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"necrotic",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.1",
+"hp": 75,
+"immunity": [
+"cold"
+],
+"name": "Winter Wolf",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 11,
+"immunity": [],
+"name": "Wolf",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.1",
+"hp": 26,
+"immunity": [],
+"name": "Worg",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"necrotic"
+],
+"edition": "5.1",
+"hp": 67,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Wraith",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 6,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 110,
+"immunity": [],
+"name": "Wyvern",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 73,
+"immunity": [],
+"name": "Xorn",
+"resistance": [
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 7,
+"deals": [
+"acid",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 127,
+"immunity": [
+"acid"
+],
+"name": "Young Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 152,
+"immunity": [
+"lightning"
+],
+"name": "Young Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 110,
+"immunity": [
+"fire"
+],
+"name": "Young Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 8,
+"deals": [
+"lightning",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 142,
+"immunity": [
+"lightning"
+],
+"name": "Young Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"acid",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 119,
+"immunity": [
+"acid"
+],
+"name": "Young Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 178,
+"immunity": [
+"fire"
+],
+"name": "Young Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 8,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.1",
+"hp": 136,
+"immunity": [
+"poison"
+],
+"name": "Young Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 178,
+"immunity": [
+"fire"
+],
+"name": "Young Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 168,
+"immunity": [
+"cold"
+],
+"name": "Young Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.1",
+"hp": 133,
+"immunity": [
+"cold"
+],
+"name": "Young White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.1",
+"hp": 22,
+"immunity": [
+"poison"
+],
+"name": "Zombie",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 10,
+"deals": [
+"acid",
+"bludgeoning",
+"psychic"
+],
+"edition": "5.2",
+"hp": 150,
+"immunity": [],
+"name": "Aboleth",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"thunder"
+],
+"edition": "5.2",
+"hp": 90,
+"immunity": [
+"poison",
+"thunder"
+],
+"name": "Air Elemental",
+"resistance": [
+"bludgeoning",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 33,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Animated Armor",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 14,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Animated Flying Sword",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 27,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Animated Rug of Smothering",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Ankheg",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 8,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [],
+"name": "Assassin",
+"resistance": [
+"poison"
+],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 10,
+"immunity": [],
+"name": "Awakened Shrub",
+"resistance": [
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 59,
+"immunity": [],
+"name": "Awakened Tree",
+"resistance": [
+"bludgeoning",
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Axe Beak",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"fire"
+],
+"edition": "5.2",
+"hp": 39,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Azer Sentinel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 19,
+"deals": [
+"fire",
+"force",
+"lightning"
+],
+"edition": "5.2",
+"hp": 287,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Balor",
+"resistance": [
+"cold",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Bandit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Bandit Captain",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 110,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Barbed Devil",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Basilisk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 58,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Bearded Devil",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"bludgeoning",
+"lightning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 168,
+"immunity": [
+"lightning"
+],
+"name": "Behir",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 67,
+"immunity": [],
+"name": "Berserker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.2",
+"hp": 33,
+"immunity": [
+"acid"
+],
+"name": "Black Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 7,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.2",
+"hp": 127,
+"immunity": [
+"acid"
+],
+"name": "Young Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 14,
+"deals": [
+"acid",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 195,
+"immunity": [
+"acid"
+],
+"name": "Adult Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 21,
+"deals": [
+"acid",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 367,
+"immunity": [
+"acid"
+],
+"name": "Ancient Black Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 7,
+"cr": 4,
+"deals": [
+"acid"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [
+"acid",
+"cold",
+"lightning",
+"slashing"
+],
+"name": "Black Pudding",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Blink Dog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 65,
+"immunity": [
+"lightning"
+],
+"name": "Blue Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 152,
+"immunity": [
+"lightning"
+],
+"name": "Young Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 212,
+"immunity": [
+"lightning"
+],
+"name": "Adult Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 23,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 481,
+"immunity": [
+"lightning"
+],
+"name": "Ancient Blue Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 9,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 161,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Bone Devil",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 1,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [
+"fire"
+],
+"name": "Brass Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 110,
+"immunity": [
+"fire"
+],
+"name": "Young Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 172,
+"immunity": [
+"fire"
+],
+"name": "Adult Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 20,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 332,
+"immunity": [
+"fire"
+],
+"name": "Ancient Brass Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 39,
+"immunity": [
+"lightning"
+],
+"name": "Bronze Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 8,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 142,
+"immunity": [
+"lightning"
+],
+"name": "Young Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 15,
+"deals": [
+"lightning",
+"slashing",
+"thunder"
+],
+"edition": "5.2",
+"hp": 212,
+"immunity": [
+"lightning"
+],
+"name": "Adult Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 22,
+"deals": [
+"lightning",
+"slashing",
+"thunder"
+],
+"edition": "5.2",
+"hp": 444,
+"immunity": [
+"lightning"
+],
+"name": "Ancient Bronze Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 65,
+"immunity": [],
+"name": "Bugbear Stalker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 33,
+"immunity": [],
+"name": "Bugbear Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 94,
+"immunity": [],
+"name": "Bulette",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Centaur Trooper",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 85,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Chain Devil",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 114,
+"immunity": [],
+"name": "Chimera",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 4,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 76,
+"immunity": [
+"poison"
+],
+"name": "Chuul",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 9,
+"deals": [
+"acid",
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 123,
+"immunity": [
+"acid",
+"poison",
+"psychic"
+],
+"name": "Clay Golem",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 8,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 91,
+"immunity": [],
+"name": "Cloaker",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"thunder"
+],
+"edition": "5.2",
+"hp": 200,
+"immunity": [],
+"name": "Cloud Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Cockatrice",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 4,
+"immunity": [],
+"name": "Commoner",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [
+"acid"
+],
+"name": "Copper Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"acid",
+"slashing"
+],
+"edition": "5.2",
+"hp": 119,
+"immunity": [
+"acid"
+],
+"name": "Young Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 14,
+"deals": [
+"acid",
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 184,
+"immunity": [
+"acid"
+],
+"name": "Adult Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 21,
+"cr": 21,
+"deals": [
+"acid",
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 367,
+"immunity": [
+"acid"
+],
+"name": "Ancient Copper Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 4,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [
+"psychic",
+"radiant"
+],
+"name": "Couatl",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"necrotic"
+],
+"edition": "5.2",
+"hp": 49,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Swarm of Crawling Claws",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [],
+"name": "Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"necrotic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 44,
+"immunity": [],
+"name": "Cultist Fanatic",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Darkmantle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 39,
+"immunity": [],
+"name": "Death Dog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 10,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 229,
+"immunity": [],
+"name": "Deva",
+"resistance": [
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"lightning",
+"slashing",
+"thunder"
+],
+"edition": "5.2",
+"hp": 218,
+"immunity": [
+"lightning",
+"thunder"
+],
+"name": "Djinni",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Doppelganger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 17,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing"
+],
+"edition": "5.2",
+"hp": 356,
+"immunity": [],
+"name": "Dragon Turtle",
+"resistance": [
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 18,
+"immunity": [
+"poison"
+],
+"name": "Dretch",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 6,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 123,
+"immunity": [],
+"name": "Drider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"poison",
+"radiant"
+],
+"edition": "5.2",
+"hp": 44,
+"immunity": [],
+"name": "Druid",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Dryad",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 147,
+"immunity": [
+"poison"
+],
+"name": "Earth Elemental",
+"resistance": [],
+"vulnerability": [
+"thunder"
+]
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 212,
+"immunity": [
+"fire"
+],
+"name": "Efreeti",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 12,
+"deals": [
+"force",
+"necrotic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 178,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Erinyes",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 44,
+"immunity": [],
+"name": "Ettercap",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 85,
+"immunity": [],
+"name": "Ettin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"cold",
+"fire"
+],
+"edition": "5.2",
+"hp": 93,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Fire Elemental",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 162,
+"immunity": [
+"fire"
+],
+"name": "Fire Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"lightning"
+],
+"edition": "5.2",
+"hp": 127,
+"immunity": [
+"lightning",
+"poison"
+],
+"name": "Flesh Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"cold",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 149,
+"immunity": [
+"cold"
+],
+"name": "Frost Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 5,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Shrieker Fungus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 5,
+"cr": 0.25,
+"deals": [
+"necrotic"
+],
+"edition": "5.2",
+"hp": 18,
+"immunity": [],
+"name": "Violet Fungus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 67,
+"immunity": [
+"poison"
+],
+"name": "Gargoyle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 6,
+"cr": 2,
+"deals": [
+"acid"
+],
+"edition": "5.2",
+"hp": 63,
+"immunity": [
+"acid"
+],
+"name": "Gelatinous Cube",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 36,
+"immunity": [
+"poison"
+],
+"name": "Ghast",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 4,
+"deals": [
+"force",
+"necrotic",
+"psychic"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Ghost",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [
+"poison"
+],
+"name": "Ghoul",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 2,
+"deals": [
+"piercing",
+"radiant"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Gibbering Mouther",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 189,
+"immunity": [
+"poison"
+],
+"name": "Glabrezu",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 112,
+"immunity": [],
+"name": "Gladiator",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 27,
+"immunity": [],
+"name": "Gnoll Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 7,
+"immunity": [],
+"name": "Goblin Minion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 10,
+"immunity": [],
+"name": "Goblin Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 21,
+"immunity": [],
+"name": "Goblin Boss",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [
+"fire"
+],
+"name": "Gold Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 178,
+"immunity": [
+"fire"
+],
+"name": "Young Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 17,
+"deals": [
+"fire",
+"force",
+"slashing"
+],
+"edition": "5.2",
+"hp": 243,
+"immunity": [
+"fire"
+],
+"name": "Adult Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 24,
+"deals": [
+"fire",
+"force",
+"slashing"
+],
+"edition": "5.2",
+"hp": 546,
+"immunity": [
+"fire"
+],
+"name": "Ancient Gold Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 114,
+"immunity": [],
+"name": "Gorgon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 0.5,
+"deals": [
+"acid"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Gray Ooze",
+"resistance": [
+"acid",
+"cold",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 38,
+"immunity": [
+"poison"
+],
+"name": "Green Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 8,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 136,
+"immunity": [
+"poison"
+],
+"name": "Young Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 15,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 207,
+"immunity": [
+"poison"
+],
+"name": "Adult Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 21,
+"cr": 22,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 402,
+"immunity": [
+"poison"
+],
+"name": "Ancient Green Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 82,
+"immunity": [],
+"name": "Green Hag",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 54,
+"immunity": [],
+"name": "Grick",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 59,
+"immunity": [],
+"name": "Griffon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"psychic"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Grimlock",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 136,
+"immunity": [
+"poison"
+],
+"name": "Guardian Naga",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Guard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 75,
+"immunity": [],
+"name": "Guard Captain",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 105,
+"immunity": [],
+"name": "Half-Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 38,
+"immunity": [],
+"name": "Harpy",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.2",
+"hp": 58,
+"immunity": [
+"fire"
+],
+"name": "Hell Hound",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 8,
+"deals": [
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 157,
+"immunity": [
+"poison"
+],
+"name": "Hezrou",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 105,
+"immunity": [],
+"name": "Hill Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 26,
+"immunity": [],
+"name": "Hippogriff",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 0.5,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Hobgoblin Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 58,
+"immunity": [],
+"name": "Hobgoblin Captain",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 4,
+"immunity": [
+"poison"
+],
+"name": "Homunculus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 11,
+"deals": [
+"fire",
+"necrotic",
+"piercing"
+],
+"edition": "5.2",
+"hp": 199,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Horned Devil",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 8,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 184,
+"immunity": [],
+"name": "Hydra",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 14,
+"deals": [
+"bludgeoning",
+"cold",
+"piercing"
+],
+"edition": "5.2",
+"hp": 228,
+"immunity": [
+"cold",
+"fire",
+"poison"
+],
+"name": "Ice Devil",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 21,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Imp",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"psychic"
+],
+"edition": "5.2",
+"hp": 66,
+"immunity": [],
+"name": "Incubus",
+"resistance": [
+"cold",
+"fire",
+"poison",
+"psychic"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"force",
+"thunder"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [
+"poison"
+],
+"name": "Invisible Stalker",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 16,
+"deals": [
+"fire",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 252,
+"immunity": [
+"fire",
+"poison",
+"psychic"
+],
+"name": "Iron Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 3,
+"deals": [
+"piercing",
+"radiant",
+"slashing"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Knight",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 7,
+"immunity": [],
+"name": "Kobold Warrior",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 23,
+"deals": [
+"acid",
+"bludgeoning",
+"lightning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 481,
+"immunity": [
+"cold",
+"lightning"
+],
+"name": "Kraken",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 4,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [],
+"name": "Lamia",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 0,
+"deals": [
+"poison"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Lemure",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 21,
+"deals": [
+"cold",
+"force",
+"necrotic"
+],
+"edition": "5.2",
+"hp": 315,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Lich",
+"resistance": [
+"cold",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 6,
+"deals": [
+"force"
+],
+"edition": "5.2",
+"hp": 81,
+"immunity": [],
+"name": "Mage",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 12,
+"deals": [
+"force"
+],
+"edition": "5.2",
+"hp": 170,
+"immunity": [
+"psychic"
+],
+"name": "Archmage",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"fire"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [
+"fire"
+],
+"name": "Magmin",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [],
+"name": "Manticore",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"necrotic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 220,
+"immunity": [
+"poison"
+],
+"name": "Marilith",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 6,
+"deals": [
+"piercing",
+"poison",
+"slashing"
+],
+"edition": "5.2",
+"hp": 127,
+"immunity": [],
+"name": "Medusa",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 17,
+"immunity": [
+"poison"
+],
+"name": "Dust Mephit",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 21,
+"immunity": [
+"cold",
+"poison"
+],
+"name": "Ice Mephit",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 18,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Magma Mephit",
+"resistance": [],
+"vulnerability": [
+"cold"
+]
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 17,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Steam Mephit",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.125,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Merfolk Skirmisher",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Merrow",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"acid",
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 58,
+"immunity": [
+"acid"
+],
+"name": "Mimic",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 85,
+"immunity": [],
+"name": "Minotaur of Baphomet",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"necrotic"
+],
+"edition": "5.2",
+"hp": 58,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Mummy",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 17,
+"cr": 15,
+"deals": [
+"bludgeoning",
+"necrotic",
+"psychic"
+],
+"edition": "5.2",
+"hp": 187,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Mummy Lord",
+"resistance": [],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"force",
+"slashing"
+],
+"edition": "5.2",
+"hp": 184,
+"immunity": [
+"poison"
+],
+"name": "Nalfeshnee",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 112,
+"immunity": [],
+"name": "Night Hag",
+"resistance": [
+"cold",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"fire"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [
+"fire"
+],
+"name": "Nightmare",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [],
+"name": "Noble",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 2,
+"deals": [
+"acid"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [
+"lightning",
+"slashing"
+],
+"name": "Ochre Jelly",
+"resistance": [
+"acid"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [],
+"name": "Ogre",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"necrotic",
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 119,
+"immunity": [],
+"name": "Oni",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 104,
+"immunity": [],
+"name": "Otyugh",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 59,
+"immunity": [],
+"name": "Owlbear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 59,
+"immunity": [],
+"name": "Pegasus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Phase Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 33,
+"immunity": [],
+"name": "Pirate",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 84,
+"immunity": [],
+"name": "Pirate Captain",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 21,
+"cr": 20,
+"deals": [
+"fire",
+"force",
+"necrotic",
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 337,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Pit Fiend",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"radiant",
+"slashing"
+],
+"edition": "5.2",
+"hp": 262,
+"immunity": [],
+"name": "Planetar",
+"resistance": [
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Priest Acolyte",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 38,
+"immunity": [],
+"name": "Priest",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.25,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 10,
+"immunity": [],
+"name": "Pseudodragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 15,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 247,
+"immunity": [],
+"name": "Purple Worm",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 25,
+"immunity": [
+"poison"
+],
+"name": "Quasit",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 13,
+"deals": [
+"necrotic",
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 221,
+"immunity": [],
+"name": "Rakshasa",
+"resistance": [],
+"vulnerability": [
+"piercing"
+]
+},
+{
+"ac": 17,
+"cr": 4,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 75,
+"immunity": [
+"fire"
+],
+"name": "Red Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 178,
+"immunity": [
+"fire"
+],
+"name": "Young Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 17,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 256,
+"immunity": [
+"fire"
+],
+"name": "Adult Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 24,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "5.2",
+"hp": 507,
+"immunity": [
+"fire"
+],
+"name": "Ancient Red Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"fire",
+"piercing"
+],
+"edition": "5.2",
+"hp": 195,
+"immunity": [
+"cold",
+"fire"
+],
+"name": "Remorhaz",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 11,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 248,
+"immunity": [],
+"name": "Roc",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 93,
+"immunity": [],
+"name": "Roper",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 33,
+"immunity": [],
+"name": "Rust Monster",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Sahuagin Warrior",
+"resistance": [
+"acid",
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"fire",
+"piercing"
+],
+"edition": "5.2",
+"hp": 90,
+"immunity": [
+"fire"
+],
+"name": "Salamander",
+"resistance": [],
+"vulnerability": [
+"cold"
+]
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"psychic"
+],
+"edition": "5.2",
+"hp": 31,
+"immunity": [],
+"name": "Satyr",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 16,
+"immunity": [],
+"name": "Scout",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Sea Hag",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"necrotic"
+],
+"edition": "5.2",
+"hp": 27,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Shadow",
+"resistance": [
+"acid",
+"cold",
+"fire",
+"lightning",
+"thunder"
+],
+"vulnerability": [
+"radiant"
+]
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"lightning"
+],
+"edition": "5.2",
+"hp": 110,
+"immunity": [
+"lightning"
+],
+"name": "Shambling Mound",
+"resistance": [
+"cold",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"bludgeoning",
+"force"
+],
+"edition": "5.2",
+"hp": 142,
+"immunity": [
+"poison"
+],
+"name": "Shield Guardian",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 2,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [
+"cold"
+],
+"name": "Silver Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 9,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 168,
+"immunity": [
+"cold"
+],
+"name": "Young Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 16,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 216,
+"immunity": [
+"cold"
+],
+"name": "Adult Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 22,
+"cr": 23,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 468,
+"immunity": [
+"cold"
+],
+"name": "Ancient Silver Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [
+"poison"
+],
+"name": "Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [
+"poison"
+],
+"name": "Warhorse Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [
+"poison"
+],
+"name": "Minotaur Skeleton",
+"resistance": [],
+"vulnerability": [
+"bludgeoning"
+]
+},
+{
+"ac": 21,
+"cr": 21,
+"deals": [
+"piercing",
+"radiant",
+"slashing"
+],
+"edition": "5.2",
+"hp": 297,
+"immunity": [
+"poison",
+"radiant"
+],
+"name": "Solar",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"force",
+"necrotic"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Specter",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing",
+"thunder"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"radiant",
+"slashing"
+],
+"edition": "5.2",
+"hp": 24,
+"immunity": [],
+"name": "Sphinx of Wonder",
+"resistance": [
+"necrotic",
+"psychic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 11,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "5.2",
+"hp": 170,
+"immunity": [
+"psychic"
+],
+"name": "Sphinx of Lore",
+"resistance": [
+"necrotic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 17,
+"deals": [
+"slashing",
+"thunder"
+],
+"edition": "5.2",
+"hp": 199,
+"immunity": [
+"psychic"
+],
+"name": "Sphinx of Valor",
+"resistance": [
+"necrotic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 8,
+"deals": [
+"necrotic",
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 135,
+"immunity": [
+"poison"
+],
+"name": "Spirit Naga",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 10,
+"immunity": [],
+"name": "Sprite",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 27,
+"immunity": [],
+"name": "Spy",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"necrotic",
+"piercing"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Stirge",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 7,
+"deals": [
+"bludgeoning",
+"force"
+],
+"edition": "5.2",
+"hp": 126,
+"immunity": [],
+"name": "Stone Giant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 10,
+"deals": [
+"bludgeoning",
+"force"
+],
+"edition": "5.2",
+"hp": 220,
+"immunity": [
+"poison",
+"psychic"
+],
+"name": "Stone Golem",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"lightning",
+"slashing"
+],
+"edition": "5.2",
+"hp": 230,
+"immunity": [
+"lightning",
+"thunder"
+],
+"name": "Storm Giant",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"psychic"
+],
+"edition": "5.2",
+"hp": 71,
+"immunity": [],
+"name": "Succubus",
+"resistance": [
+"cold",
+"fire",
+"poison",
+"psychic"
+],
+"vulnerability": []
+},
+{
+"ac": 25,
+"cr": 30,
+"deals": [
+"bludgeoning",
+"piercing",
+"slashing",
+"thunder"
+],
+"edition": "5.2",
+"hp": 697,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Tarrasque",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 32,
+"immunity": [],
+"name": "Tough",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 4,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 82,
+"immunity": [],
+"name": "Tough Boss",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 9,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 138,
+"immunity": [],
+"name": "Treant",
+"resistance": [
+"bludgeoning",
+"piercing"
+],
+"vulnerability": [
+"fire"
+]
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 94,
+"immunity": [],
+"name": "Troll",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 14,
+"immunity": [],
+"name": "Troll Limb",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [
+"poison"
+],
+"name": "Unicorn",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"necrotic",
+"piercing"
+],
+"edition": "5.2",
+"hp": 65,
+"immunity": [],
+"name": "Vampire Familiar",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 5,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 90,
+"immunity": [],
+"name": "Vampire Spawn",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"bludgeoning",
+"necrotic",
+"piercing"
+],
+"edition": "5.2",
+"hp": 195,
+"immunity": [],
+"name": "Vampire, Vampire Form",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [
+"necrotic",
+"piercing"
+],
+"edition": "5.2",
+"hp": 195,
+"immunity": [],
+"name": "Vampire, Bat Form",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 13,
+"deals": [],
+"edition": "5.2",
+"hp": 195,
+"immunity": [],
+"name": "Vampire, Mist Form",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 6,
+"deals": [
+"piercing",
+"poison",
+"thunder"
+],
+"edition": "5.2",
+"hp": 152,
+"immunity": [
+"poison"
+],
+"name": "Vrock",
+"resistance": [
+"cold",
+"fire",
+"lightning"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [],
+"name": "Warrior Infantry",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 65,
+"immunity": [],
+"name": "Warrior Veteran",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 114,
+"immunity": [
+"poison"
+],
+"name": "Water Elemental",
+"resistance": [
+"acid",
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 135,
+"immunity": [],
+"name": "Werebear, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 135,
+"immunity": [],
+"name": "Werebear, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 135,
+"immunity": [],
+"name": "Werebear, Bear Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [],
+"name": "Wereboar, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [],
+"name": "Wereboar, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 97,
+"immunity": [],
+"name": "Wereboar, Boar Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [],
+"name": "Wererat, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [],
+"name": "Wererat, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [],
+"name": "Wererat, Rat Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 120,
+"immunity": [],
+"name": "Weretiger, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 120,
+"immunity": [],
+"name": "Weretiger, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 120,
+"immunity": [],
+"name": "Weretiger, Tiger Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 71,
+"immunity": [],
+"name": "Werewolf, Human Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 71,
+"immunity": [],
+"name": "Werewolf, Hybrid Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 71,
+"immunity": [],
+"name": "Werewolf, Wolf Form",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 2,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 32,
+"immunity": [
+"cold"
+],
+"name": "White Dragon Wyrmling",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 123,
+"immunity": [
+"cold"
+],
+"name": "Young White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 13,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 200,
+"immunity": [
+"cold"
+],
+"name": "Adult White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 20,
+"deals": [
+"cold",
+"slashing"
+],
+"edition": "5.2",
+"hp": 333,
+"immunity": [
+"cold"
+],
+"name": "Ancient White Dragon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 3,
+"deals": [
+"necrotic",
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 82,
+"immunity": [
+"poison"
+],
+"name": "Wight",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 2,
+"deals": [
+"force",
+"lightning"
+],
+"edition": "5.2",
+"hp": 27,
+"immunity": [
+"lightning",
+"poison"
+],
+"name": "Will-o\u2019-Wisp",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"necrotic",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 3,
+"deals": [
+"cold",
+"piercing"
+],
+"edition": "5.2",
+"hp": 75,
+"immunity": [
+"cold"
+],
+"name": "Winter Wolf",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 26,
+"immunity": [],
+"name": "Worg",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"force",
+"necrotic"
+],
+"edition": "5.2",
+"hp": 67,
+"immunity": [
+"necrotic",
+"poison"
+],
+"name": "Wraith",
+"resistance": [
+"acid",
+"bludgeoning",
+"cold",
+"fire",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 127,
+"immunity": [],
+"name": "Wyvern",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 19,
+"cr": 5,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 84,
+"immunity": [
+"poison"
+],
+"name": "Xorn",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 15,
+"immunity": [
+"poison"
+],
+"name": "Zombie",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 8,
+"cr": 2,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 85,
+"immunity": [
+"poison"
+],
+"name": "Ogre Zombie",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 51,
+"immunity": [],
+"name": "Allosaurus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [],
+"name": "Ankylosaurus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Ape",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 90,
+"immunity": [],
+"name": "Archelon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 3,
+"immunity": [],
+"name": "Baboon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Badger",
+"resistance": [
+"poison"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Bat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Black Bear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 7,
+"immunity": [],
+"name": "Blood Hawk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Boar",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Brown Bear",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 17,
+"immunity": [],
+"name": "Camel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 2,
+"immunity": [],
+"name": "Cat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Constrictor Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 3,
+"immunity": [],
+"name": "Crab",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Crocodile",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 4,
+"immunity": [],
+"name": "Deer",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Dire Wolf",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 15,
+"immunity": [],
+"name": "Draft Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 4,
+"immunity": [],
+"name": "Eagle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 76,
+"immunity": [],
+"name": "Elephant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Elk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.125,
+"deals": [
+"poison"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Flying Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Frog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 7,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 168,
+"immunity": [],
+"name": "Giant Ape",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 15,
+"immunity": [],
+"name": "Giant Badger",
+"resistance": [
+"poison"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Giant Bat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 42,
+"immunity": [],
+"name": "Giant Boar",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [],
+"name": "Giant Centipede",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 60,
+"immunity": [],
+"name": "Giant Constrictor Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Giant Crab",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 85,
+"immunity": [],
+"name": "Giant Crocodile",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"radiant",
+"slashing"
+],
+"edition": "5.2",
+"hp": 26,
+"immunity": [],
+"name": "Giant Eagle",
+"resistance": [
+"necrotic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"bludgeoning",
+"radiant"
+],
+"edition": "5.2",
+"hp": 42,
+"immunity": [],
+"name": "Giant Elk",
+"resistance": [
+"necrotic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 4,
+"immunity": [],
+"name": "Giant Fire Beetle",
+"resistance": [
+"fire"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"acid",
+"piercing"
+],
+"edition": "5.2",
+"hp": 18,
+"immunity": [],
+"name": "Giant Frog",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Giant Goat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Giant Hyena",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Giant Lizard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Giant Octopus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Giant Owl",
+"resistance": [
+"necrotic",
+"radiant"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 7,
+"immunity": [],
+"name": "Giant Rat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 15,
+"cr": 3,
+"deals": [
+"bludgeoning",
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Giant Scorpion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 16,
+"immunity": [],
+"name": "Giant Seahorse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 92,
+"immunity": [],
+"name": "Giant Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 1,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 26,
+"immunity": [],
+"name": "Giant Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 1,
+"deals": [
+"acid",
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 39,
+"immunity": [],
+"name": "Giant Toad",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 0.25,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Giant Venomous Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 25,
+"immunity": [],
+"name": "Giant Vulture",
+"resistance": [
+"necrotic"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.5,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Giant Wasp",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 9,
+"immunity": [],
+"name": "Giant Weasel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Giant Wolf Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 4,
+"immunity": [],
+"name": "Goat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Hawk",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 4,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 82,
+"immunity": [],
+"name": "Hippopotamus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Hunter Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Hyena",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 3,
+"immunity": [],
+"name": "Jackal",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 90,
+"immunity": [],
+"name": "Killer Whale",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Lion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 2,
+"immunity": [],
+"name": "Lizard",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 6,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 126,
+"immunity": [],
+"name": "Mammoth",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Mastiff",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.125,
+"deals": [],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Mule",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Owl",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Panther",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Piranha",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 68,
+"immunity": [],
+"name": "Plesiosaurus",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 42,
+"immunity": [],
+"name": "Polar Bear",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.125,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Pony",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Pteranodon",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Rat",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 2,
+"immunity": [],
+"name": "Raven",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 22,
+"immunity": [],
+"name": "Reef Shark",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 45,
+"immunity": [],
+"name": "Rhinoceros",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.25,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 13,
+"immunity": [],
+"name": "Riding Horse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 2,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 52,
+"immunity": [],
+"name": "Saber-Toothed Tiger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0,
+"deals": [
+"poison"
+],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Scorpion",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Seahorse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0,
+"deals": [
+"poison"
+],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Spider",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Swarm of Bats",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"poison"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Swarm of Insects",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 28,
+"immunity": [],
+"name": "Swarm of Piranhas",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 14,
+"immunity": [],
+"name": "Swarm of Rats",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Swarm of Ravens",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 2,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 36,
+"immunity": [],
+"name": "Swarm of Venomous Snakes",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"slashing"
+],
+"edition": "5.2",
+"hp": 30,
+"immunity": [],
+"name": "Tiger",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 5,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 114,
+"immunity": [],
+"name": "Triceratops",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 8,
+"deals": [
+"bludgeoning",
+"piercing"
+],
+"edition": "5.2",
+"hp": 136,
+"immunity": [],
+"name": "Tyrannosaurus Rex",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.125,
+"deals": [
+"piercing",
+"poison"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Venomous Snake",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 10,
+"cr": 0,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 5,
+"immunity": [],
+"name": "Vulture",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 11,
+"cr": 0.5,
+"deals": [
+"bludgeoning"
+],
+"edition": "5.2",
+"hp": 19,
+"immunity": [],
+"name": "Warhorse",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 0,
+"deals": [],
+"edition": "5.2",
+"hp": 1,
+"immunity": [],
+"name": "Weasel",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 0.25,
+"deals": [
+"piercing"
+],
+"edition": "5.2",
+"hp": 11,
+"immunity": [],
+"name": "Wolf",
+"resistance": [],
+"vulnerability": []
+}
+],
+"source": "5e-bits/5e-database src/{2014,2024}/en/5e-SRD-Monsters.json (MIT); System Reference Document 5.1 and 5.2 by Wizards of the Coast LLC, CC-BY-4.0"
+}

@@ -2,7 +2,7 @@
 //! (right), the campaign tools and the export windows.
 
 use crate::anim;
-use crate::catalog::{Catalog, Filter, Item, ANY, USER_FACET};
+use crate::catalog::{challenge_text, Catalog, Filter, Item, SortBy, ANY, USER_FACET};
 use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::previews::{Kind, Previews};
 use crate::ui::{group_digits, tag_color};
@@ -17,7 +17,7 @@ const CARD_H: f32 = 186.0;
 const GOLD: Color32 = Color32::from_rgb(232, 190, 96);
 
 /// (facet, heading, open at first)
-const FACETS: [(&str, &str, bool); 13] = [
+const FACETS: [(&str, &str, bool); 17] = [
     ("environment", "Environment", true),
     ("kind", "Kind", true),
     ("theme", "Theme", true),
@@ -31,6 +31,11 @@ const FACETS: [(&str, &str, bool); 13] = [
     ("armor", "Armor", false),
     ("weapons", "Weapons", false),
     ("gear", "Gear", false),
+    // from the SRD stat block (build_index.py)
+    ("damage", "Damage dealt", false),
+    ("resistance", "Resists", false),
+    ("immunity", "Immune to", false),
+    ("vulnerability", "Vulnerable to", false),
 ];
 /// Longer lists are cut to their most common values; the search box finds the rest.
 const MAX_CHIPS: usize = 60;
@@ -98,7 +103,7 @@ pub struct CatalogUi {
     filter: Filter,
     campaign: Option<i64>,
     shown: Vec<usize>,
-    shown_key: Option<(u64, Filter, Option<i64>)>,
+    shown_key: Option<(u64, Filter, Option<i64>, SortBy, bool)>,
     counts: Vec<Vec<(String, usize)>>,
     selected: BTreeSet<usize>,
     focus: Option<usize>,
@@ -115,6 +120,8 @@ pub struct CatalogUi {
     requests: Vec<Request>,
     /// Source file shown in its own window: (path in the index, text).
     source_view: Option<(String, String)>,
+    sort_by: SortBy,
+    sort_desc: bool,
 }
 
 impl CatalogUi {
@@ -142,6 +149,8 @@ impl CatalogUi {
             animate: true,
             requests: Vec::new(),
             source_view: None,
+            sort_by: SortBy::Name,
+            sort_desc: false,
         }
     }
 
@@ -228,9 +237,10 @@ impl CatalogUi {
     }
 
     fn refresh(&mut self) {
-        let key = (self.catalog.generation, self.filter.clone(), self.campaign);
+        let key = (self.catalog.generation, self.filter.clone(), self.campaign, self.sort_by, self.sort_desc);
         if self.shown_key.as_ref() != Some(&key) {
             self.shown = self.catalog.filtered(&self.filter, self.campaign);
+            self.catalog.sort(&mut self.shown, self.sort_by, self.sort_desc);
             self.counts =
                 FACETS.iter().map(|(f, _, _)| self.catalog.facet_counts(f, &self.filter, self.campaign)).collect();
             self.shown_key = Some(key);
@@ -400,6 +410,23 @@ impl CatalogUi {
                 self.filter.text.clear();
             }
             ui.separator();
+            egui::ComboBox::from_id_source("dnd_sort")
+                .selected_text(format!("Sort: {}", self.sort_by.label()))
+                .show_ui(ui, |ui| {
+                    for by in SortBy::ALL {
+                        // Numbers read best largest first; names A to Z.
+                        if ui.selectable_value(&mut self.sort_by, by, by.label()).clicked() {
+                            self.sort_desc = by != SortBy::Name;
+                        }
+                    }
+                })
+                .response
+                .on_hover_text("Items without the value (folklore figures, heroes, buildings) come last");
+            let arrow = if self.sort_desc { "⬇" } else { "⬆" };
+            if ui.button(arrow).on_hover_text(if self.sort_desc { "Descending" } else { "Ascending" }).clicked() {
+                self.sort_desc = !self.sort_desc;
+            }
+            ui.separator();
             if ui.button("Select all shown").clicked() {
                 self.selected = self.shown.iter().copied().collect();
             }
@@ -505,13 +532,21 @@ impl CatalogUi {
         let name = p.layout_job(job);
         p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 5.0), name, ui.visuals().text_color());
         let sub = item.values("creature_type").next().or(item.values("set").next()).map_or(item.kind.clone(), |t| format!("{} · {t}", item.kind));
-        p.text(
-            egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0),
-            egui::Align2::LEFT_TOP,
-            sub,
-            egui::FontId::proportional(10.5),
-            ui.visuals().weak_text_color(),
-        );
+        let stat = match self.sort_by {
+            SortBy::Challenge => item.challenge.map(|c| format!("CR {}", challenge_text(c))),
+            SortBy::ArmorClass => item.armor_class.map(|a| format!("AC {a}")),
+            SortBy::Name | SortBy::HitPoints => item.hp.map(|h| format!("HP {h}")),
+        };
+        let stat_w = stat.as_ref().map_or(0.0, |t| {
+            let g = p.layout_no_wrap(t.clone(), egui::FontId::proportional(10.5), GOLD);
+            let w = g.size().x;
+            p.galley(egui::pos2(rect.right() - 6.0 - w, pic.bottom() + 21.0), g, GOLD);
+            w + 6.0
+        });
+        let mut sub_job = egui::text::LayoutJob::simple_singleline(sub, egui::FontId::proportional(10.5), ui.visuals().weak_text_color());
+        sub_job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0 - stat_w);
+        let sub = p.layout_job(sub_job);
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0), sub, ui.visuals().weak_text_color());
         if let Some(n) = self.catalog.campaign(self.campaign).and_then(|c| c.items.get(&item.id)) {
             let badge = egui::Rect::from_min_size(egui::pos2(pic.right() - 32.0, pic.top() + 4.0), egui::vec2(28.0, 18.0));
             p.rect_filled(badge, 9.0, GOLD);
@@ -542,6 +577,9 @@ impl CatalogUi {
         let id = item.id.clone();
         ui.heading(&item.name);
         ui.label(RichText::new(facts(item)).weak());
+        if let Some(line) = stat_line(item) {
+            ui.label(RichText::new(line).strong());
+        }
         if let Some(t) = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Sheet)) {
             let [w, h] = t.size();
             let width = ui.available_width();
@@ -1034,6 +1072,20 @@ fn write_print_list(e: &Export) -> std::io::Result<()> {
         text += &format!("{},{},{status},{}\n", quote(&e.tasks[i].name), e.quantities[i], quote(&files.join("; ")));
     }
     std::fs::write(e.out.join("print_list.csv"), text)
+}
+
+/// "HP 11  ·  AC 13  ·  CR 1/4  ·  Wolf (SRD 5.1)", or the reason there are no hit points.
+fn stat_line(item: &Item) -> Option<String> {
+    let Some(hp) = item.hp else { return item.hp_note.clone() };
+    let mut v = vec![format!("HP {hp}")];
+    if let Some(ac) = item.armor_class {
+        v.push(format!("AC {ac}"));
+    }
+    if let Some(cr) = item.challenge {
+        v.push(format!("CR {}", challenge_text(cr)));
+    }
+    v.push(item.stat_block.clone().unwrap_or_else(|| "no SRD stat block".into()));
+    Some(v.join("  ·  "))
 }
 
 fn facts(item: &Item) -> String {

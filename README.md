@@ -100,12 +100,26 @@ View → Animations switches off the start-up and export animations. A click or 
 
 | Table / view | Content |
 |---|---|
-| `items` | one row per buildable item: name, kind, size, base, source file, preview, description |
+| `items` | one row per buildable item: name, kind, size, base, source file, preview, description; `hp`, `armor_class`, `challenge`, `stat_block`, and `hp_note` where there are no hit points |
 | `tags`, `item_tags` | facet and value (environment, creature_type, race, role, weapons, origin, theme, set, ...) and where each link comes from |
 | `tagged` | view joining the three |
 | `map_items` | what each battle map places on the table |
 | `files` | the packed files: `source` (Python sources, map files, fonts; zlib-compressed) and `preview` (WebP, at most 960 px), keyed by the paths in `items.source` and `items.preview` |
-| `meta` | `schema` (2) and `personal_commit`, the revision the sources come from |
+| `meta` | `schema` (3) and `personal_commit`, the revision the sources come from |
+
+**Hit points and damage.** `hp` is the standard number engraved under the base, from the table in
+`dnd-minis/src/detailkit/engrave.py` in `Personal` (SRD hit points, or a stand-in such as "HP 4 (Commoner)").
+Figures without one keep that table's label in `hp_note`: Folklore, Myth, Player character (every race and class
+hero), ... Armor class, challenge rating and the tag facets `damage` (types its attacks deal), `resistance`,
+`immunity` and `vulnerability` come from the SRD stat block with that name (the stand-in, else the figure's name,
+else `STAT_BLOCKS` in `dnd/extra_tags.py`) in the edition that has those hit points; shapechanger forms are merged.
+The catalog sorts by hit points, challenge rating or armor class (Sort, above the grid); items without the value
+come last. The stat blocks are a snapshot in `dnd/srd_monsters.json`, written by `python3 tools/fetch_srd.py` from
+[5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT). It contains material from the System Reference
+Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under
+[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
+
+    sqlite3 dnd/catalog.sqlite "SELECT name, hp, challenge FROM items WHERE id IN (SELECT id FROM tagged WHERE facet = 'immunity' AND value = 'fire') ORDER BY hp DESC"
 
 Environment tags come from `dnd-minis/src/environments.py` in `Personal`. Items missing there are covered by
 `dnd/extra_tags.py`: SRD lists from Open5e where the creature has one, otherwise read from the figure's own
@@ -179,8 +193,9 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB 
     src/threemf.rs   3MF loader
     dnd/catalog.sqlite   D&D index with the sources, map files, fonts and previews packed in
     dnd/build_index.py   builds it from a Personal checkout; dnd/extra_tags.py adds tags missing there
+    dnd/srd_monsters.json  SRD stat-block numbers (AC, CR, damage types); tools/fetch_srd.py refreshes it
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from a revision of Personal
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
-`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, every item's source and preview packed in the index; stopping a build).
+`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags and sorting, every item's source and preview packed in the index; stopping a build).
 `MESH_VIEWER_PYTHON=<python> cargo test -- --ignored` also builds one item of each type from the Python sources.

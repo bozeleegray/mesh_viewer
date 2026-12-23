@@ -16,6 +16,7 @@ import ast
 import functools
 import io
 import importlib.util
+import json
 import os
 import re
 import sqlite3
@@ -29,6 +30,7 @@ _args.add_argument("--src", required=True, help="folder holding dnd-minis/ and d
 _args.add_argument("--out", default=os.path.join(HERE, "catalog.sqlite"))
 _args.add_argument("--commit", default="", help="Personal commit the sources come from")
 _args.add_argument("--check", action="store_true")
+_args.add_argument("--no-files", action="store_true", help="index only, without sources and previews (quick test)")
 ARGS = _args.parse_args()
 ROOT = os.path.abspath(ARGS.src)  # source tree; every path stored in the index is relative to it
 SRC = os.path.join(ROOT, "dnd-minis", "src")
@@ -38,6 +40,29 @@ sys.path[:0] = [HERE, SRC]
 
 import extra_tags as extra  # noqa: E402
 import tagging  # noqa: E402
+
+with open(os.path.join(HERE, "srd_monsters.json"), encoding="utf-8") as _f:
+    SRD = json.load(_f)["monsters"]  # one stat block per name and edition
+
+
+def srd_block(wanted, hp):
+    """The stat block named `wanted` with `hp` hit points, SRD 5.1 tried first, or None.
+
+    Shapechangers are listed once per form ("Werewolf, Human Form", "Werewolf, Wolf Form") and some names carry
+    a gloss ("Deep Gnome (Svirfneblin)"): those count as the name, and the forms are merged."""
+    w = wanted.lower()
+    for edition in ("5.1", "5.2"):
+        forms = [b for b in SRD if b["edition"] == edition and
+                 (b["name"].lower() == w or b["name"].lower().startswith((w + ", ", w + " (")))]
+        if forms and all(b["hp"] == hp for b in forms):
+            merged = dict(forms[0], name=wanted if len(forms) > 1 else forms[0]["name"])
+            for field, _ in DAMAGE_FACETS:
+                merged[field] = sorted({v for b in forms for v in b[field]})
+            return merged
+    return None
+# Tag facets filled from the stat block: SRD list -> facet.
+DAMAGE_FACETS = (("deals", "damage"), ("resistance", "resistance"), ("immunity", "immunity"),
+                 ("vulnerability", "vulnerability"))
 
 # Previews are shown at most 1100 px wide (src/previews.rs); 960 px WebP keeps the file well below GitHub's
 # 100 MB limit for a single file.
@@ -63,7 +88,12 @@ CREATE TABLE items (
     source        TEXT NOT NULL,      -- Python or YAML file, relative to dnd/
     preview       TEXT,               -- image, relative to dnd/
     description   TEXT,
-    superseded_by TEXT REFERENCES items(id)   -- baseline figure that has a detailed version
+    superseded_by TEXT REFERENCES items(id),  -- baseline figure that has a detailed version
+    hp            INTEGER,            -- standard hit points, as engraved under the base (detailkit/engrave.py)
+    hp_note       TEXT,               -- why there are none: Folklore, Myth, Player character, ...
+    armor_class   INTEGER,            -- from stat_block
+    challenge     REAL,               -- challenge rating, from stat_block
+    stat_block    TEXT                -- SRD stat block the numbers and damage tags come from: "Wolf (SRD 5.1)"
 );
 CREATE TABLE tags (id INTEGER PRIMARY KEY, facet TEXT NOT NULL, value TEXT NOT NULL, UNIQUE (facet, value));
 CREATE TABLE item_tags (
@@ -175,6 +205,47 @@ class Index:
             self.db.execute("INSERT OR IGNORE INTO item_tags VALUES (?, ?, ?)", (item, self.tag_ids[facet, v], source))
 
 
+def engraved_hp():
+    """key -> second line under the base: "HP 11", "HP 4 (Commoner)", "Folklore", "Player character" or None."""
+    tree = parse(os.path.join(SRC, "detailkit", "engrave.py"))
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "HP" for t in n.targets):
+            return ast.literal_eval(n.value)
+    print("warning: detailkit/engrave.py has no HP table", file=sys.stderr)
+    return {}
+
+
+HP_LINE = re.compile(r"HP (\d+)(?: \((.+)\))?$")
+
+
+def stats(key, name, hp_table, warnings):
+    """Columns hp, hp_note, armor_class, challenge, stat_block, and the stat block (or None) for its damage tags.
+
+    The hit points are the engraved ones. The stat block is the one engrave.py names (the stand-in in
+    parentheses, else the figure's name, else extra_tags.STAT_BLOCKS), in whichever SRD edition has those
+    hit points; without one the figure keeps its hit points but gets no AC, CR or damage tags."""
+    cols = dict(hp=None, hp_note=None, armor_class=None, challenge=None, stat_block=None)
+    line = hp_table.get(key)
+    m = HP_LINE.match(line or "")
+    if not m:
+        cols["hp_note"] = line
+        return cols, None
+    cols["hp"] = int(m.group(1))
+    wanted = extra.STAT_BLOCKS.get(key) or m.group(2) or name
+    block = srd_block(wanted, cols["hp"])
+    if block is None:
+        warnings.append(key)
+        return cols, None
+    cols.update(armor_class=block["ac"], challenge=block["cr"], stat_block=f"{block['name']} (SRD {block['edition']})")
+    return cols, block
+
+
+def tag_stats(ix, item, block):
+    if block:
+        for field, facet in DAMAGE_FACETS:
+            ix.tag(item, facet, block[field], f"srd_monsters.json: {block['name']} (SRD {block['edition']})")
+
+
 def environments(key):
     """(source, [environments]) of a figure."""
     if key in tagging.ENVIRONMENTS:
@@ -188,8 +259,9 @@ def environments(key):
     return "", []
 
 
-def add_figures(ix):
+def add_figures(ix, warnings):
     records = tagging.figure_records(SRC)
+    hp_table = engraved_hp()
     detailed = {r["key"] for r in records if r["script"] == "detail"}
     for r in records:
         key, item = r["key"], r["id"]
@@ -200,9 +272,12 @@ def add_figures(ix):
         else:
             desc, preview = "Baseline figure from catalog.py.", first(f"{base}/views/{key}.png")
         newer = f"detail:{key}" if r["script"] == "catalog" and key in detailed else None
+        # A baseline figure with a detailed version warns through that version only.
+        cols, block = stats(key, r["name"], hp_table, [] if newer else warnings)
         ix.item(id=item, script=r["script"], key=key, name=r["name"], kind=r["category"] or "monster", size=r["size"],
                 base_mm=r["base_mm"], height_mm=r["height_mm"], source=source, preview=preview,
-                description=desc, superseded_by=newer)
+                description=desc, superseded_by=newer, **cols)
+        tag_stats(ix, item, block)
         for facet in ("creature_type", "race", "role", "armor", "pose", "weapons", "gear", "features"):
             ix.tag(item, facet, r[facet], "TAGS")
         src, envs = environments(key)
@@ -226,7 +301,8 @@ def add_heroes(ix):
             key = f"{r}_{c}"
             item = f"heroes:{key}"
             ix.item(id=item, script="heroes", key=key, name=f"{race} {cls}", kind="hero", source=rsrc,
-                    preview=first(f"dnd-minis/previews/heroes/{r}/{key}.jpg"), description=docstring(rsrc))
+                    preview=first(f"dnd-minis/previews/heroes/{r}/{key}.jpg"), description=docstring(rsrc),
+                    hp_note="Player character")
             ix.tag(item, "race", race, "roster.py")
             ix.tag(item, "role", cls, "roster.py")
             ix.tag(item, "environment", "any", "heroes are usable everywhere (as in environments.py)")
@@ -329,17 +405,24 @@ def main():
     db = sqlite3.connect(tmp)
     db.executescript(SCHEMA)
     ix = Index(db)
-    add_figures(ix)
+    warnings = []
+    add_figures(ix, warnings)
     add_heroes(ix)
     add_village(ix)
     add_maps(ix)
-    pack_sources(db)
-    pack_previews(db)
-    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "2"), ("personal_commit", ARGS.commit)])
+    if not ARGS.no_files:
+        pack_sources(db)
+        pack_previews(db)
+    db.executemany("INSERT INTO meta VALUES (?, ?)", [("schema", "3"), ("personal_commit", ARGS.commit)])
     db.commit()
     db.execute("VACUUM")
     for kind, n in db.execute("SELECT kind, count(*) FROM items GROUP BY kind ORDER BY kind"):
         print(f"{n:5d} {kind}")
+    n_hp, n_block = db.execute("SELECT count(hp), count(stat_block) FROM items WHERE superseded_by IS NULL").fetchone()
+    print(f"{n_hp:5d} with hit points, {n_block} of them with an SRD stat block (AC, CR, damage types)")
+    if warnings:
+        print(f"{len(warnings):5d} with hit points but no SRD stat block of that name and those hit points, so no AC, "
+              f"CR or damage tags (set one in extra_tags.STAT_BLOCKS if it is in the SRD): {', '.join(sorted(warnings))}")
     print(f"{db.execute('SELECT count(*) FROM tags').fetchone()[0]:5d} tags, "
           f"{db.execute('SELECT count(*) FROM item_tags').fetchone()[0]} links")
     bad = db.execute("SELECT id, 'no environment' FROM items WHERE id NOT IN (SELECT id FROM tagged WHERE facet = 'environment') "

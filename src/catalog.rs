@@ -37,9 +37,59 @@ pub struct Item {
     pub description: String,
     /// A baseline figure for which a detailed one exists.
     pub superseded: bool,
+    /// Standard hit points, as engraved under the base.
+    pub hp: Option<i64>,
+    /// Why there are no hit points: Folklore, Myth, Player character, ...
+    pub hp_note: Option<String>,
+    pub armor_class: Option<i64>,
+    /// Challenge rating (0.125 = 1/8).
+    pub challenge: Option<f64>,
+    /// SRD stat block that AC, CR and the damage tags come from, e.g. "Wolf (SRD 5.1)".
+    pub stat_block: Option<String>,
     /// (facet, value). Kind and size are included as facets.
     pub tags: BTreeSet<(String, String)>,
     search: String,
+}
+
+/// Challenge rating as printed in stat blocks: 1/8, 1/4, 1/2, 1, 2, ...
+pub fn challenge_text(cr: f64) -> String {
+    match cr {
+        c if (c - 0.125).abs() < 1e-6 => "1/8".into(),
+        c if (c - 0.25).abs() < 1e-6 => "1/4".into(),
+        c if (c - 0.5).abs() < 1e-6 => "1/2".into(),
+        c => format!("{c:.0}"),
+    }
+}
+
+/// Order of the catalog grid.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SortBy {
+    Name,
+    HitPoints,
+    Challenge,
+    ArmorClass,
+}
+
+impl SortBy {
+    pub const ALL: [SortBy; 4] = [SortBy::Name, SortBy::HitPoints, SortBy::Challenge, SortBy::ArmorClass];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            SortBy::Name => "Name",
+            SortBy::HitPoints => "Hit points",
+            SortBy::Challenge => "Challenge rating",
+            SortBy::ArmorClass => "Armor class",
+        }
+    }
+
+    fn value(self, it: &Item) -> Option<f64> {
+        match self {
+            SortBy::Name => None,
+            SortBy::HitPoints => it.hp.map(|v| v as f64),
+            SortBy::Challenge => it.challenge,
+            SortBy::ArmorClass => it.armor_class.map(|v| v as f64),
+        }
+    }
 }
 
 impl Item {
@@ -212,8 +262,8 @@ impl Catalog {
         let path = index;
         let db = open_index(path)?;
         let schema: Option<String> = db.query_row("SELECT value FROM meta WHERE key = 'schema'", [], |r| r.get(0)).ok();
-        if schema.as_deref() != Some("2") {
-            bail!("{} is an older index without the sources and previews in it (rebuild it with tools/import_dnd.sh)", path.display());
+        if schema.as_deref() != Some("3") {
+            bail!("{} is an older index, without hit points or without the sources and previews in it (rebuild it with tools/import_dnd.sh)", path.display());
         }
         let mut items = load_items(&db).with_context(|| {
             format!("cannot read {} (rebuild it with tools/import_dnd.sh)", path.display())
@@ -288,6 +338,25 @@ impl Catalog {
     pub fn filtered(&self, filter: &Filter, campaign: Option<i64>) -> Vec<usize> {
         let campaign = self.campaign(campaign);
         (0..self.items.len()).filter(|&i| filter.passes(&self.items[i], campaign, None)).collect()
+    }
+
+    /// Puts `list` in the order `by`; `descending` reverses it. Items without the value go last, in name
+    /// order; ties keep name order (the order of `items`).
+    pub fn sort(&self, list: &mut [usize], by: SortBy, descending: bool) {
+        list.sort_by(|&a, &b| {
+            let (x, y) = (by.value(&self.items[a]), by.value(&self.items[b]));
+            let ord = match (x, y) {
+                (Some(x), Some(y)) => {
+                    let o = x.total_cmp(&y);
+                    if descending { o.reverse() } else { o }
+                }
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => std::cmp::Ordering::Equal,
+            };
+            let ord = if by == SortBy::Name && descending { b.cmp(&a) } else { ord.then(a.cmp(&b)) };
+            ord
+        });
     }
 
     /// Values of a facet with the number of items each would show, given the other filters.
@@ -459,7 +528,7 @@ impl Catalog {
 fn load_items(db: &Connection) -> Result<Vec<Item>> {
     let mut stmt = db.prepare(
         "SELECT id, script, key, name, kind, size, base_mm, height_mm, grid_w, grid_h, source, preview, description,
-                superseded_by IS NOT NULL
+                superseded_by IS NOT NULL, hp, hp_note, armor_class, challenge, stat_block
          FROM items
          -- the 900 race and class combinations last, or they bury everything else
          ORDER BY kind = 'hero' AND script = 'heroes', name COLLATE NOCASE, id",
@@ -489,6 +558,11 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
             preview: r.get(11)?,
             description: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
             superseded: r.get(13)?,
+            hp: r.get(14)?,
+            hp_note: r.get(15)?,
+            armor_class: r.get(16)?,
+            challenge: r.get(17)?,
+            stat_block: r.get(18)?,
             tags,
             search: String::new(),
         })
@@ -554,6 +628,38 @@ mod tests {
         let sources = read_files(&db, "source").unwrap();
         assert!(sources.iter().any(|(p, _)| p == "dnd-minis/src/build_detail.py"));
         assert!(sources.iter().any(|(p, _)| p == "dnd-minis/stl-export/fonts/DejaVuSans-Bold.ttf"));
+        let _ = std::fs::remove_file(user);
+    }
+
+    #[test]
+    fn hit_points_damage_and_sorting() {
+        let (c, user) = open("stats");
+        let wolf = &c.items[c.index_of("detail:wolf").unwrap()];
+        assert_eq!((wolf.hp, wolf.armor_class, wolf.challenge), (Some(11), Some(13), Some(0.25)));
+        assert_eq!(wolf.stat_block.as_deref(), Some("Wolf (SRD 5.1)"));
+        assert!(wolf.has("damage", "piercing"));
+        let hero = &c.items[c.index_of("heroes:elf_wizard").unwrap()];
+        assert_eq!((hero.hp, hero.hp_note.as_deref()), (None, Some("Player character")));
+        // Shapechanger forms merge: the werewolf bites (piercing) and claws (slashing).
+        let were = &c.items[c.index_of("detail:werewolf").unwrap()];
+        assert!(were.has("damage", "piercing") && were.has("damage", "slashing"));
+
+        let mut f = Filter::default();
+        f.toggle("immunity", "fire");
+        let shown = c.filtered(&f, None);
+        assert!(!shown.is_empty() && shown.iter().all(|&i| c.items[i].has("immunity", "fire")));
+
+        let mut list = c.filtered(&Filter::default(), None);
+        c.sort(&mut list, SortBy::HitPoints, true);
+        let hp: Vec<Option<i64>> = list.iter().map(|&i| c.items[i].hp).collect();
+        let known = hp.iter().take_while(|h| h.is_some()).count();
+        assert!(known > 200 && hp[known..].iter().all(|h| h.is_none()), "items without hit points go last");
+        assert!(hp[..known].windows(2).all(|w| w[0] >= w[1]));
+        c.sort(&mut list, SortBy::HitPoints, false);
+        assert!(list.iter().map(|&i| c.items[i].hp).take(known).collect::<Vec<_>>().windows(2).all(|w| w[0] <= w[1]));
+        assert!(c.items[*list.last().unwrap()].hp.is_none(), "also last when ascending");
+        assert_eq!(challenge_text(0.125), "1/8");
+        assert_eq!(challenge_text(21.0), "21");
         let _ = std::fs::remove_file(user);
     }
 
