@@ -20,6 +20,7 @@ Sources
 """
 ENVIRONMENTS = {
     "aboleth": ("srd", ["caves", "plane-of-water", "sewer", "underdark", "water"]),
+    "mind_flayer": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
     "animated_armor": ("srd", ["laboratory", "ruins", "temple"]),
@@ -38,6 +39,7 @@ ENVIRONMENTS = {
     "bearded_devil": ("srd", ["nine-hells"]),
     "beggar": ("assigned", ["urban"]),
     "blacksmith": ("assigned", ["urban"]),
+    "beholder": ("repo", ["caves", "underdark"]),
     "black_bear": ("srd", ["forest", "mountain"]),
     "blink_dog": ("srd", ["feywild", "forest", "grassland", "jungle"]),
     "boar": ("srd", ["forest", "grassland", "hills"]),
@@ -77,6 +79,7 @@ ENVIRONMENTS = {
     "crocodile": ("srd", ["swamp", "urban", "water"]),
     "cultist": ("srd", ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"]),
     "darkmantle": ("srd", ["caves", "shadowfell", "underdark"]),
+    "demogorgon": ("repo", ["abyss"]),
     "death_dog": ("srd", ["abyss", "desert", "grassland", "nine-hells", "shadowfell"]),
     "deva": ("srd", ["astral-plane", "temple"]),
     "dire_wolf": ("srd", ["arctic", "feywild", "forest", "grassland", "hills", "mountain"]),
@@ -144,6 +147,7 @@ ENVIRONMENTS = {
     "goblin_scimitar": ("srd", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "gorgon": ("srd", ["desert", "forest", "grassland", "hills", "plane-of-earth"]),
+    "fisherman": ("assigned", ["coast", "urban", "water"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),

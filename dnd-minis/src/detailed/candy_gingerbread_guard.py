@@ -21,7 +21,7 @@ from detailed.folk import Torus
 
 META = {"name": "Gingerbread Guard", "diam": 25.0, "size": "M", "height": 28.0, "color": (168, 112, 66)}
 TAGS = {"category": "monster", "race": "gingerbread folk", "creature_type": "construct", "role": "guard",
-        "weapons": ["candy-cane bill"], "gear": ["peppermint shield", "walnut helmet"], "armor": "shield",
+        "weapons": ["candy-cane bill"], "gear": ["peppermint shield", "walnut helmet"], "armor": "none",
         "features": ["biscuit body", "piped icing", "gumdrop buttons", "bite mark"], "pose": "striding behind its shield"}
 TOP = 25.4
 

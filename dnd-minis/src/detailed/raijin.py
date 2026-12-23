@@ -36,8 +36,8 @@ TAGS = {"category": "monster", "race": "raijin", "creature_type": "celestial", "
         "weapons": ["drumsticks"], "gear": ["taiko drums", "sash"],
         "armor": "none",
         "features": ["ring of drums", "mitsudomoe drum heads", "demon-like god", "forked lightning", "cloud",
-                     "flame-like mane", "sash knot", "pairs with Fujin"],
-        "pose": "striding on a cloud, drumsticks raised, inside a ring of drums, turned toward Fujin"}
+                     "flame-like mane", "sash knot", "pairs with fujin"],
+        "pose": "striding on a cloud, drumsticks raised, inside a ring of drums, turned toward fujin"}
 HEAD_TOP = None
 YAW = -12.0  # turned toward the viewer's left, where the Fujin stands
 

@@ -23,7 +23,7 @@ from detailed.young_dragon import catmull, limb_tube
 
 META = {"name": "Jawbreaker Beetle", "diam": 50.0, "size": "L", "height": 22.0, "color": (112, 156, 188)}
 TAGS = {"category": "monster", "race": "jawbreaker beetle", "creature_type": "beast", "role": "armored brute",
-        "weapons": ["mandibles", "horn"], "gear": ["shell shards"], "armor": "shell",
+        "weapons": ["mandibles", "horn"], "gear": ["shell shards"], "armor": "none",
         "features": ["layered sugar shell", "crater", "horn", "six legs"], "pose": "advancing, jaws open"}
 
 

@@ -23,8 +23,8 @@ from detailed.young_dragon import catmull
 
 META = {"name": "Toasted Marshmallow Golem", "diam": 50.0, "size": "L", "height": 34.0, "color": (222, 200, 168)}
 TAGS = {"category": "monster", "race": "marshmallow golem", "creature_type": "construct", "role": "guardian",
-        "weapons": ["burning skewer", "slam"], "gear": ["skewer", "campfire"], "armor": "chocolate and cracker plates",
-        "features": ["stacked marshmallows", "toasted crust", "melted strings"], "pose": "striding, burning skewer raised"}
+        "weapons": ["burning skewer", "slam"], "gear": ["skewer", "campfire"], "armor": "plate",
+        "features": ["stacked marshmallows", "toasted crust", "melted strings", "chocolate and cracker plates"], "pose": "striding, burning skewer raised"}
 
 
 def slab_ops(c, M, w, h, t, nx, nz, dots=False):

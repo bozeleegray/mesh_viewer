@@ -115,6 +115,7 @@ HP = {
     "nalfeshnee": "HP 184",
     "hyosube": "Folklore",
     "marilith": "HP 189",
+    "demogorgon": "Demon prince",
     "chain_devil": "HP 85",
     "tenjoname": "Folklore",
     "bone_devil": "HP 142",
@@ -347,7 +348,7 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
-    "gravedigger": "HP 4 (Commoner)",
+    "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
@@ -378,6 +379,8 @@ HP = {
     # no SRD stat block
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
+    "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
+    "beholder": None,  # no SRD stat block
 }
 
 

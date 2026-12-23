@@ -40,7 +40,7 @@ TAGS = {"category": "monster", "race": "yamata_no_orochi", "creature_type": "dra
         "weapons": [], "gear": ["sake vats"], "armor": "none",
         "features": ["eight heads", "eight tails", "scales", "belly scutes", "ridge plates", "inflamed belly",
                      "moss and trees on its back", "cypress trees", "sake vats", "heads drinking sake",
-                     "Susanoo with sword"],
+                     "susanoo with sword"],
         "pose": "coiled on a hillside, five heads drinking from the sake vats, three reared"}
 HEAD_TOP = None
 CC = np.array([0.0, 3.0])  # coil centre (x, y)

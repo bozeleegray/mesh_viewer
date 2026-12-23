@@ -21,7 +21,7 @@ from detailed.canine import _n
 
 META = {"name": "Rock Candy Elemental", "diam": 50.0, "size": "L", "height": 33.0, "color": (120, 170, 204)}
 TAGS = {"category": "monster", "race": "rock candy elemental", "creature_type": "elemental", "role": "brute",
-        "weapons": ["crystal fists"], "gear": ["swizzle sticks"], "armor": "crystal", "features": ["sugar crystals", "oversized fists", "sticks"],
+        "weapons": ["crystal fists"], "gear": ["swizzle sticks"], "armor": "none", "features": ["sugar crystals", "oversized fists", "sticks"],
         "pose": "stepping into a punch"}
 
 
