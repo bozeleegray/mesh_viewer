@@ -312,6 +312,8 @@ HP = {
     "selkie": "Folklore",
     "ningyo": "Folklore",
     "puca": "Folklore",
+    "lindworm": "Folklore",
+    "nixie": "Folklore",
     "yamabiko": "Folklore",
     "firebird": "Folklore",
     "yatagarasu": "Myth",

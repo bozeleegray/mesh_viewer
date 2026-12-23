@@ -1,0 +1,103 @@
+"""Folklore origins of figures whose own description does not name one. Used by build_index.py (facet "origin").
+
+ORIGINS   article -> (origins, figure keys). The article is the page of the English Wikipedia (dump of 2023-11-01,
+          huggingface.co/datasets/wikimedia/wikipedia; pages missing there read online on 2026-12-23) that places the creature in those traditions; it becomes the
+          source of the tag ("theoi.com, ..." is that site instead). A figure can have several origins and several articles.
+          Left out: figures that only share a word with a creature of folklore, color variants of dragons, and
+          traditions an article mentions only for a comparison or in heraldry.
+MERGED    local origin found in a description -> the origin it is filed under. The local name is kept as a "region"
+          tag, so searching for "orkney" still finds the nuckelavee.
+"""
+
+MERGED = {
+    "alpine": "germanic", "bavarian": "germanic", "orkney": "scottish", "shetland": "scottish",
+    "east anglian": "britannic", "okinawan": "japanese", "amazonian": "latin american", "aztec": "latin american",
+    "south african": "african",
+}
+
+GOBLINS = "goblin_scimitar goblin_archer goblin_boss goblin_shaman"
+KOBOLDS = "kobold_spear kobold_dagger kobold_sorcerer"
+ORCS = "orc_warrior orc_shaman"
+
+# Several figures of one creature; build_index.py counts them once against the goals below.
+VARIANTS = [GOBLINS, KOBOLDS, ORCS, "gynosphinx androsphinx", "vampire vampire_spawn", "minotaur minotaur_skeleton",
+            "mummy mummy_lord"]
+
+# Wanted monsters per origin (issue #9).
+GOAL_OTHER = 10
+GOAL = dict.fromkeys(("germanic", "norse", "scottish", "irish", "greek", "roman", "britannic"), 21)
+
+ORIGINS = {
+    # Greek and Roman
+    "Medusa": ("greek, roman", "medusa"),
+    "Chimera (mythology)": ("greek, roman", "chimera"),
+    "Lernaean Hydra": ("greek, roman", "hydra"),
+    "Harpy": ("greek, roman", "harpy"),
+    "Faun": ("greek, roman", "satyr"),
+    "Lamia": ("greek, roman", "lamia"),
+    "theoi.com, Minotauros": ("greek, roman", "minotaur minotaur_skeleton"),  # Ovid, Virgil
+    "Lapiths": ("greek", "centaur"),              # the Centauromachy
+    "Dryad": ("greek", "dryad"),
+    "Griffin": ("greek, roman", "griffon"),
+    "Basilisk": ("greek, roman", "basilisk"),
+    "Manticore": ("greek, roman", "manticore"),           # Ctesias; Pliny
+    "Catoblepas": ("greek, roman", "gorgon"),             # the bull with the deadly breath: Aelian; Pliny
+    "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
+    "Triton (mythology)": ("greek, roman", "merfolk"),
+    "Strix (mythology)": ("greek, roman", "stirge"),
+    "Lycaon (king of Arcadia)": ("greek, roman", "werewolf"),
+    "Amphisbaena": ("greek, roman", "amphisbaena"),       # Lucan, Pliny
+    "Siren (mythology)": ("greek, roman", "siren"),
+    "Hippocampus (mythology)": ("greek, roman", "hippocampus"),
+    "Cerberus": ("roman", "cerberus"),                   # Virgil, Horace
+    "Erinyes": ("greek, roman", "erinyes"),              # the Furies
+    "Pegasus": ("greek, roman", "pegasus"),
+    "Lemures": ("roman", "lemure"),
+    "Sphinx": ("greek, egyptian", "gynosphinx androsphinx"),
+    # Norse and Germanic
+    "Troll": ("norse", "troll"),
+    "Barrow-wight": ("norse", "wight"),
+    "Dwarf (folklore)": ("norse, germanic", "duergar"),
+    "Dökkálfar and Ljósálfar": ("norse", "drow"),
+    "Warg": ("norse", "worg"),
+    "Garmr": ("norse", "hell_hound"),
+    "Mare (folklore)": ("norse, germanic, slavic", "night_hag"),
+    "Merman": ("norse", "merfolk"),
+    "Germanic dragon": ("norse, germanic", "young_dragon"),
+    "Kobold": ("germanic", KOBOLDS),
+    "Doppelgänger": ("germanic", "doppelganger"),
+    "Homunculus": ("germanic", "homunculus"),            # Paracelsus
+    "Elemental": ("germanic", "salamander air_elemental water_elemental deep_gnome"),  # sylph, undine, gnome
+    "Imp": ("germanic", "imp"),
+    "Incubus": ("germanic", "incubus"),                  # the alp
+    "Jötunn": ("norse, germanic", "ettin"),
+    "Headless Horseman": ("germanic, scottish", "headless_horseman"),
+    "Mermaid": ("germanic, britannic, scottish", "merfolk"),
+    # Britain and Ireland
+    "Goblin": ("britannic, scottish, irish", GOBLINS),
+    "Hobgoblin": ("britannic, scottish", "hobgoblin"),    # Scottish: the bauchan
+    "Bugbear": ("britannic", "bugbear"),
+    "Cockatrice": ("britannic", "cockatrice"),
+    "Wyvern": ("britannic", "wyvern"),
+    "Pixie": ("britannic", "sprite"),
+    "Fairy": ("irish, scottish", "sprite"),
+    "Gremlin": ("britannic", "gremlin"),
+    "Black dog (folklore)": ("britannic", "hell_hound"),
+    "Welsh Dragon": ("britannic", "young_red_dragon"),
+    "Orc": ("britannic", ORCS),                          # orcneas in Beowulf
+    "Mari Lwyd": ("britannic", "mari_lwyd"),
+    "Redcap": ("britannic", "redcap"),
+    "Púca": ("britannic", "puca"),                       # pwca, bucca, puck
+    "Night hag": ("britannic", "night_hag"),
+    "Will-o'-the-wisp": ("britannic, scottish, irish, germanic", "will_o_wisp"),
+    "Trow (folklore)": ("scottish", "drow"),
+    "Kelpie": ("irish", "kelpie"),
+    "Dullahan": ("irish", "headless_horseman"),
+    "Banshee": ("irish", "banshee"),
+    "Merrow": ("irish", "merrow merfolk"),
+    # Elsewhere
+    "Upiór": ("slavic", "vampire vampire_spawn"),
+    "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
+    "Lamassu": ("mesopotamian", "lamassu"),
+    "Quetzalcoatl": ("latin american", "couatl"),
+}

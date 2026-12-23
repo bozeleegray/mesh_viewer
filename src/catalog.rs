@@ -669,6 +669,24 @@ mod tests {
     }
 
     #[test]
+    fn folklore_origins() {
+        let (c, user) = open("origins");
+        let has = |id: &str, facet: &str, v: &str| c.items[c.index_of(id).unwrap()].has(facet, v);
+        assert!(has("detail:medusa", "origin", "greek") && has("detail:medusa", "origin", "roman"));
+        assert!(has("detail:couatl", "origin", "latin american"));
+        // A local origin is filed under a larger one and stays findable as a region.
+        assert!(has("detail:nuckelavee", "origin", "scottish") && has("detail:nuckelavee", "region", "orkney"));
+        assert!(!has("detail:nuckelavee", "origin", "orkney"));
+        for origin in ["greek", "roman"] {
+            let mut f = Filter::default();
+            f.toggle("origin", origin);
+            f.toggle("kind", "monster");
+            assert!(c.filtered(&f, None).len() >= 21, "{origin}");
+        }
+        let _ = std::fs::remove_file(user);
+    }
+
+    #[test]
     fn campaigns_and_tags_persist() {
         let (mut c, user) = open("campaign");
         let id = c.create_campaign("Frozen  North").unwrap();
