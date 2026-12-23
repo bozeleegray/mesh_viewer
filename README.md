@@ -135,13 +135,18 @@ Environment tags come from `dnd-minis/src/environments.py`. Items missing there 
 `dnd/extra_tags.py`: SRD lists from Open5e where the creature has one, otherwise read from the figure's own
 description. `item_tags.source` tells them apart.
 
+Origin tags (folklore origin) come from the figure's own description and from `dnd/origins.py`, which names the article
+each one rests on. Origins of a single district are filed under a larger one (Orkney and Shetland under Scottish, Alpine
+and Bavarian under Germanic, ...) and kept as a `region` tag. The build prints the number of monsters per origin against
+the goal in that file: 21 for Germanic, Norse, Scottish, Irish, Greek, Roman and Britannic, 10 for the others.
+
 The figures, buildings and maps are made in `dnd-minis/` and `dnd-maps/`; see the README in each. To bring changes there into
 the catalog, commit them and run `tools/import_dnd.sh`. It packs the committed sources (`HEAD`, or the revision
 given) into `dnd/catalog.sqlite`. Issue numbers in sources written before the move are those of the `Personal`
 repository; the issues moved here name their old number. Pillow with WebP support is needed to shrink
 the previews (`PYTHON=<interpreter>` picks one); without it the file grows several times larger. Adding `--check`
 (`tools/import_dnd.sh --check`) exits with an error if an item still needs an environment or
-a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB for 1,594 items.
+a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB for 1,596 items.
 
 ## Controls
 
@@ -204,6 +209,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB 
     src/threemf.rs   3MF loader
     dnd/catalog.sqlite   D&D index with the sources, map files, fonts and previews packed in
     dnd/build_index.py   builds it; dnd/extra_tags.py adds tags missing there
+    dnd/origins.py       folklore origins and the article each rests on
     dnd/srd_monsters.json  SRD stat-block numbers (AC, CR, damage types); tools/fetch_srd.py refreshes it
     dnd/other_stat_blocks.json  the same numbers, by hand, for creatures outside the SRD
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from dnd-minis/ and dnd-maps/
@@ -213,5 +219,5 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 58 MB 
     dnd-maps/            Python sources and previews of the battle maps
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
-`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags and sorting, every item's source and preview packed in the index; stopping a build).
+`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
 `MESH_VIEWER_PYTHON=<python> cargo test -- --ignored` also builds one item of each type from the Python sources.
