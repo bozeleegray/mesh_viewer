@@ -79,6 +79,8 @@ fn main() {
         let status_showing = app.tick_status();
         let catalog_busy = app.tick_catalog();
 
+        // Esc that only ends typing or closes a list must not also leave the catalog.
+        let egui_takes_esc = gui.context().wants_keyboard_input() || gui.context().memory(|m| m.any_popup_open());
         gui.update(
             &mut frame_input.events,
             frame_input.accumulated_time,
@@ -88,7 +90,7 @@ fn main() {
         );
         let egui_wants_keyboard = gui.context().wants_keyboard_input();
 
-        app.handle_input(&frame_input.events, egui_wants_keyboard);
+        app.handle_input(&frame_input.events, egui_wants_keyboard, egui_takes_esc);
         app.process_actions();
         app.sync_gpu();
 

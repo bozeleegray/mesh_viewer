@@ -310,6 +310,7 @@ impl App {
                 self.cursor = None;
                 self.filtered_key = None;
                 self.show_library = true;
+                self.show_catalog = false;
             }
             Err(e) => self.error(format!("{e:#}")),
         }
@@ -501,6 +502,7 @@ impl App {
                     dlg = dlg.set_directory(&lib.root);
                 }
                 if let Some(path) = dlg.pick_file() {
+                    self.show_catalog = false;
                     self.loader.request(&path);
                 }
             }
@@ -515,8 +517,12 @@ impl App {
             }
             Action::Load(path) => self.loader.request(&path),
             Action::Navigate(d) => self.navigate(d),
-            Action::Fit => self.fit(),
+            Action::Fit => {
+                self.show_catalog = false;
+                self.fit();
+            }
             Action::Preset(p) => {
+                self.show_catalog = false;
                 self.orbit.set_preset(p);
                 self.fit();
             }
@@ -624,7 +630,7 @@ impl App {
     }
 
     /// Mouse and keyboard events egui did not use.
-    pub fn handle_input(&mut self, events: &[Event], egui_wants_keyboard: bool) {
+    pub fn handle_input(&mut self, events: &[Event], egui_wants_keyboard: bool, egui_takes_esc: bool) {
         if self.splash.active() {
             return;
         }
@@ -633,8 +639,14 @@ impl App {
             let leave = |e: &Event| {
                 matches!(e, Event::KeyPress { kind: Key::D, modifiers, handled: false } if !modifiers.command && !modifiers.ctrl)
             };
+            let esc = |e: &Event| matches!(e, Event::KeyPress { kind: Key::Escape, .. });
             if !egui_wants_keyboard && events.iter().any(leave) {
                 self.show_catalog = false;
+            } else if !egui_takes_esc && events.iter().any(esc) {
+                // An open dialog closes first; the next Esc leaves.
+                if !self.close_dialogs() {
+                    self.show_catalog = false;
+                }
             }
             return;
         }
@@ -665,6 +677,16 @@ impl App {
                 _ => {}
             }
         }
+    }
+
+    /// Returns true if one was open.
+    fn close_dialogs(&mut self) -> bool {
+        let open = self.show_help || self.move_dialog.is_some() || self.rename_dialog.is_some() || self.tag_rename_dialog.is_some();
+        self.move_dialog = None;
+        self.rename_dialog = None;
+        self.tag_rename_dialog = None;
+        self.show_help = false;
+        open
     }
 
     fn key(&mut self, key: Key, m: Modifiers) {
@@ -729,10 +751,7 @@ impl App {
             Key::L => self.show_library = !self.show_library,
             Key::V => self.show_view_panel = !self.show_view_panel,
             Key::Escape => {
-                self.move_dialog = None;
-                self.rename_dialog = None;
-                self.tag_rename_dialog = None;
-                self.show_help = false;
+                self.close_dialogs();
             }
             _ => {}
         }

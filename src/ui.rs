@@ -119,10 +119,12 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
             }
 
             ui.separator();
-            if ui.toggle_value(&mut app.show_catalog, "🎲 D&D catalog").changed() && app.show_catalog {
+            ui.selectable_value(&mut app.show_catalog, false, "3D viewer").on_hover_text("Esc or D returns from the catalog");
+            if ui.selectable_value(&mut app.show_catalog, true, "🎲 D&D catalog").on_hover_text("D").changed() {
                 app.actions.push(Action::OpenCatalog);
             }
             if !app.show_catalog {
+                ui.separator();
                 ui.toggle_value(&mut app.show_library, "📂 Library");
                 ui.toggle_value(&mut app.show_view_panel, "👁 View tools");
             }
@@ -1323,7 +1325,8 @@ fn help_window(ctx: &egui::Context, app: &mut App) {
                 ("G / A / X", "Grid / axes / size box"),
                 ("B", "Dark / light background"),
                 ("L / V", "Library / view tools panel"),
-                ("D", "D&D catalog"),
+                ("D", "D&D catalog / back to the 3D viewer"),
+                ("Esc", "Close a dialog, or leave the catalog"),
                 ("⌘O / O", "Open folder / open file"),
                 ("⌘F", "Filter the library"),
                 ("⌘A", "Select every listed model"),
