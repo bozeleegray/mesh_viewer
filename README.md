@@ -63,7 +63,7 @@ The last library folders are remembered in `~/.mesh_viewer.json`.
 
 🎲 in the top bar (or `D`) opens an index of everything the Python sources in `dnd/` can build: monsters, NPCs,
 every race and class combination, buildings, props and battle maps. The sources were copied from the `Personal`
-repository.
+repository. **3D viewer** in the top bar, `Esc` or `D` goes back; opening a folder or file does too.
 
 1. **Create a campaign** (top left).
 2. **Filter by tags.** Groups combine: environment *arctic* + kind *monster*. Within a group, "any of" shows arctic
@@ -112,7 +112,8 @@ lists new items that still need an environment.
 
 | Input                          | Action                                         |
 |--------------------------------|------------------------------------------------|
-| D                              | D&D catalog                                    |
+| D                              | D&D catalog / back to the 3D viewer            |
+| Esc                            | Close a dialog, or leave the catalog           |
 | Left drag                      | Rotate                                         |
 | Right / middle drag, ⇧ drag    | Pan                                            |
 | Scroll                         | Zoom toward the cursor                         |
