@@ -1,0 +1,119 @@
+"""Mesh validation: status, watertight, single body, minimum wall thickness, footprint, size."""
+import numpy as np
+import trimesh
+from manifold3d import Error
+
+from . import config
+
+TRI_LIMITS = {"S": (150_000, 500_000), "M": (150_000, 500_000), "L": (300_000, 900_000),
+              "building": (2_000, 900_000), "prop": (200, 500_000)}
+
+
+def to_trimesh(m):
+    mesh = m.to_mesh()
+    v = np.asarray(mesh.vert_properties)[:, :3].astype(np.float64)
+    f = np.asarray(mesh.tri_verts).astype(np.int64)
+    return trimesh.Trimesh(vertices=v, faces=f, process=False)
+
+
+def wall_thickness(m, tm, n=1500, seed=0, reach=20.0, cone=25.0, k=6, skip_below_z=None):
+    """Shape-diameter thickness: for random surface samples, the median length of k + 1 inward
+    rays (one along the inward normal, k spread on a cone of half-angle `cone` degrees).
+    The median ignores rays that only graze an adjacent relief step or groove corner, while a
+    genuinely thin plate or rod gives short rays in every direction. Uses Manifold's ray cast.
+    skip_below_z: sample only the surface above this height (the engraved text on the base underside
+    is relief on a solid base, not free-standing walls); n samples are still returned, so the count
+    on the figure does not depend on the area below (#350)."""
+    if skip_below_z is None:
+        pts, fi = trimesh.sample.sample_surface(tm, n, seed=seed)
+    else:
+        # Sample only faces that reach above skip_below_z, oversample, then keep the first n points
+        # above it, so the sample count and its spread over the figure do not depend on how much
+        # area lies below (the engraving changes that area; #350).
+        fidx = np.nonzero(tm.vertices[tm.faces][:, :, 2].max(axis=1) >= skip_below_z)[0]
+        sub = trimesh.Trimesh(vertices=tm.vertices, faces=tm.faces[fidx], process=False)
+        pts, sfi = trimesh.sample.sample_surface(sub, 2 * n, seed=seed)
+        keep = np.nonzero(pts[:, 2] >= skip_below_z)[0][:n]
+        pts, fi = pts[keep], fidx[sfi[keep]]
+    nrm = tm.face_normals[fi]
+    out = []
+    c, s_ = np.cos(np.radians(cone)), np.sin(np.radians(cone))
+    for p, nv in zip(pts, nrm):
+        d0 = -nv
+        a = np.cross(d0, [1.0, 0, 0] if abs(d0[0]) < 0.9 else [0, 1.0, 0])
+        a /= np.linalg.norm(a)
+        b = np.cross(d0, a)
+        dirs = [d0] + [c * d0 + s_ * (np.cos(t) * a + np.sin(t) * b) for t in np.linspace(0, 2 * np.pi, k, endpoint=False)]
+        o = p - nv * 1e-3
+        ds = []
+        for dv in dirs:
+            hits = m.ray_cast(tuple(map(float, o)), tuple(map(float, o + dv * reach)))
+            ds.append(float(np.linalg.norm(np.asarray(hits[0].position) - o)) if hits else reach)
+        out.append(float(np.median(ds)))
+    return np.asarray(out)
+
+
+def surface_split(tm, z):
+    """(area of faces whose centroid is at or above z, downward-projected area of faces below z).
+    Below z only downward-facing area is counted, projected onto the XY plane: engraving the
+    underside adds vertical groove walls and moves floors up, neither of which changes it."""
+    cz = tm.triangles_center[:, 2]
+    up = cz >= z
+    a = tm.area_faces
+    nz = tm.face_normals[:, 2]
+    return float(a[up].sum()), float((a[~up] * np.clip(-nz[~up], 0.0, None)).sum())
+
+
+def validate(m, footprint_radius=None, size_class="M", min_feature=None, thin_tolerance=0.01,
+             footprint_box=None, skip_below_z=None):
+    """Returns (ok, report dict). footprint_radius: max XY distance from the origin.
+    footprint_box: (xmin, xmax, ymin, ymax) alternative for square footprints.
+    Draft quality is a preview, not a print file: as the triangle range is not enforced there, the
+    thin-sample tolerance is doubled, because coarser voxels and circle segments put more samples on
+    facet corners and groove lips (#83). Print quality keeps the full limit."""
+    mf = config.min_feature() if min_feature is None else min_feature
+    st = m.status()
+    rep = {"status": getattr(st, "name", str(st)), "tris": m.num_tri()}
+    parts = m.decompose()
+    rep["bodies"] = len(parts)
+    tm = to_trimesh(m)
+    rep["watertight"] = bool(tm.is_watertight)
+    rep["stl_mb"] = round((84 + 50 * len(tm.faces)) / 1e6, 1)
+    v = tm.vertices
+    if footprint_radius is not None:
+        rep["footprint_r"] = round(float(np.sqrt(v[:, 0] ** 2 + v[:, 1] ** 2).max()), 2)
+    if footprint_box is not None:
+        rep["footprint_xy"] = [round(float(x), 2) for x in (v[:, 0].min(), v[:, 0].max(), v[:, 1].min(), v[:, 1].max())]
+    if skip_below_z is None:
+        th = wall_thickness(m, tm)
+        thin = float(np.mean(th < 0.9 * mf)) if len(th) else 1.0
+    else:
+        # Fixed sample count on the figure, so the engraving cannot change it (#350). The thin
+        # fraction is then taken over the whole surface, with the base underside counted as solid:
+        # its downward-projected area equals the base disc whether engraved or not. That keeps the
+        # pre-engraving meaning of the tolerance (underside in the denominator).
+        th = wall_thickness(m, tm, n=3000, skip_below_z=skip_below_z)
+        a_fig, a_under = surface_split(tm, skip_below_z)
+        rep["thin_frac_figure"] = round(float(np.mean(th < 0.9 * mf)), 4) if len(th) else 1.0
+        thin = rep["thin_frac_figure"] * a_fig / (a_fig + a_under)
+    rep["thick_p1"] = round(float(np.percentile(th, 1)), 2) if len(th) else 0.0
+    rep["thin_frac"] = round(thin, 4)
+    lo, hi = tm.bounds
+    rep["size"] = [round(float(x), 1) for x in hi - lo]
+    lo_t, hi_t = TRI_LIMITS[size_class]
+    checks = {
+        "status": st == Error.NoError,
+        "watertight": rep["watertight"],
+        "single_body": rep["bodies"] == 1,
+        "thickness": thin <= thin_tolerance * (2.0 if config.QUALITY == "draft" else 1.0),
+        "tri_range": config.QUALITY == "draft" or lo_t <= rep["tris"] <= hi_t,
+        "stl_size": rep["stl_mb"] <= 50.0,
+    }
+    if footprint_radius is not None:
+        checks["footprint"] = rep["footprint_r"] <= footprint_radius + 0.05
+    if footprint_box is not None:
+        x0, x1, y0, y1 = footprint_box
+        fx = rep["footprint_xy"]
+        checks["footprint"] = fx[0] >= x0 - 0.05 and fx[1] <= x1 + 0.05 and fx[2] >= y0 - 0.05 and fx[3] <= y1 + 0.05
+    rep["checks"] = checks
+    return all(checks.values()), rep

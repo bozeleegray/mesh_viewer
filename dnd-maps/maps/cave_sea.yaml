@@ -1,0 +1,318 @@
+# Sea Caves (issue #421). Grid: columns A..AT, rows 1..34. Continuous grid
+# positions [x, y] are in squares (x east, y south; square C4 has its centre
+# at [2.5, 3.5]). The landscape is drawn free-form; a square takes the kind
+# of the smooth shape that holds its centre (layer 21 shows the exact
+# squares). Rows 1-5: cliff top. Row 6: cliff edge (impassable), cut by a
+# 1-square stair at O6. Rows 7-14 west: the beach. The Gullhead headland
+# (solid rock) holds three caves linked by passages; the sea lies south and
+# east. Layer 23 shows high water: the beach floods to row 10 and the low
+# cave passages fill. Layer 24 shows low water: a sand causeway leads to
+# Chapel Rock and the reef dries (#914).
+key: cave_sea
+title: The Gullhead Sea Caves
+subtitle: Tidal caves under the Gullhead, where smugglers land their cargo between the tides
+set: dnd-maps - Adventure maps
+version: "2.0"
+date: "2026-12-22"
+issue: 421
+base: grass
+rules_overlay: true
+
+terrain:
+  # ---- the sea (deep, swim) under everything south and east
+  - {kind: water_deep, name: sea, render: sea,
+     poly: [[-1.5, 13.0], [20.0, 12.5], [47.5, 8.0], [47.5, 35.5], [-1.5, 35.5]]}
+  # ---- sandy shallows off the beach and around the foot of the headland (difficult)
+  - {kind: water_shallow, name: shallows, render: surf,
+     poly: [[-1.5, 12.0], [24.0, 12.0], [24.6, 19.6], [21.0, 19.2], [17.0, 18.6], [12.0, 19.4], [7.0, 18.6],
+            [2.0, 19.2], [-1.5, 18.8]]}
+  - {kind: water_shallow, name: headland shallows, render: surf,
+     blobs: [{center: [23.6, 21.6], radius: [1.6, 1.4]}, {center: [26.5, 23.6], radius: [1.8, 1.2]},
+             {center: [33.5, 24.0], radius: [2.0, 1.2]}, {center: [38.5, 24.0], radius: [2.2, 1.2]},
+             {center: [42.8, 22.8], radius: [2.0, 1.3]}, {center: [45.4, 20.6], radius: [1.2, 1.6]},
+             {center: [46.0, 13.0], radius: [1.2, 1.6]}]}
+  # ---- offshore (#914): reef awash (difficult), kelp forest (deep, swim, lightly obscured), sea stacks
+  - {kind: reef, name: reef, render: reef,
+     blobs: [{center: [4.0, 21.6], radius: [2.4, 1.0]}, {center: [9.2, 22.6], radius: [1.8, 0.9]},
+             {center: [21.4, 21.4], radius: [1.3, 0.8]}]}
+  - {kind: kelp, name: kelp forest, render: kelp, drift: 0.4,
+     blobs: [{center: [24.0, 30.0], radius: [2.4, 1.7]}, {center: [28.6, 32.2], radius: [2.6, 1.4]},
+             {center: [33.0, 30.6], radius: [1.8, 1.2]}]}
+  - {kind: water_shallow, name: causeway, render: sandbar, width: 2.4, width_var: 0.15,
+     curve: [[12.6, 14.6], [13.6, 18.0], [15.0, 21.4], [16.8, 24.2], [18.6, 26.4]]}
+  - {kind: beach_rocks, name: chapel rock foot, render: beach_rocks,
+     blobs: [{center: [19.6, 28.4], radius: [3.4, 2.6], irregular: 0.15}]}
+  - {kind: grass, name: Chapel Rock,
+     blobs: [{center: [19.8, 28.2], radius: [2.7, 2.0], irregular: 0.15}]}
+  - {kind: rock_wall, name: west stack, render: stack, blobs: [{center: [3.2, 26.0], radius: [1.0, 0.85]}]}
+  - {kind: rock_wall, name: kelp stack, render: stack, blobs: [{center: [26.2, 26.4], radius: [1.0, 0.85]}]}
+  - {kind: rock_wall, name: south stack, render: stack, blobs: [{center: [31.0, 29.3], radius: [0.8, 0.75]}]}
+  # ---- the beach (sand, normal ground), rows 7-14 in the west half
+  - {kind: sand, name: beach, render: beach, wrack: 2.0,
+     poly: [[-1.5, 5.4], [21.6, 5.4], [22.6, 8.0], [23.4, 11.0], [23.8, 13.6], [21.0, 14.7], [17.0, 14.1],
+            [13.0, 15.0], [9.0, 14.5], [5.0, 15.2], [1.0, 14.6], [-1.5, 15.0]]}
+  # ---- rock pools and weed-slick rocks on the beach (difficult)
+  - {kind: rock_pool, name: rock pools, render: rock_pool,
+     blobs: [{center: [4.6, 11.6], radius: [1.3, 0.85]}, {center: [9.8, 9.3], radius: [0.9, 0.7]},
+             {center: [16.6, 11.8], radius: [1.5, 0.9]}, {center: [19.8, 8.7], radius: [0.8, 0.65]}]}
+  - {kind: beach_rocks, name: beach rocks, render: beach_rocks,
+     blobs: [{center: [1.8, 8.2], radius: [1.3, 1.0]}, {center: [12.6, 12.8], radius: [1.0, 0.7]},
+             {center: [21.6, 10.6], radius: [0.9, 1.4]}, {center: [6.8, 13.8], radius: [1.1, 0.6]}]}
+  # ---- the cliff top (grass) and its paths
+  - {kind: grass, name: cliff top,
+     poly: [[-1.5, -1.5], [47.5, -1.5], [47.5, 4.75], [21.0, 4.75], [10.0, 4.95], [-1.5, 4.9]]}
+  - {kind: trail, name: coast path, width: 1.5,
+     curve: [[-1.5, 2.4], [4.0, 2.7], [9.0, 2.9], [14.5, 2.9], [20.0, 2.6], [27.0, 2.2], [34.0, 2.3], [40.0, 2.9],
+             [47.5, 2.5]]}
+  - {kind: trail, name: stair path, width: 1.2,
+     curve: [[13.4, 2.9], [14.2, 3.6], [14.5, 4.6]]}
+  # ---- row 6: the cliff edge, a 40 ft drop to the beach (impassable)
+  - {kind: rock_wall, name: cliff, render: cliff,
+     top: [[-1.5, 4.95], [5.0, 4.92], [10.0, 5.02], [15.0, 4.96], [21.3, 4.85]],
+     poly: [[-1.5, 4.95], [21.4, 4.85], [21.8, 6.3], [16.0, 6.2], [10.0, 6.28], [4.0, 6.15], [-1.5, 6.25]]}
+  # ---- the Gullhead: solid rock holding the caves (impassable)
+  - {kind: rock_wall, name: headland, render: headland, top: cliff top, face: 0.8,
+     poly: [[21.0, 5.0], [34.0, 4.98], [47.6, 5.0], [47.6, 11.2], [45.8, 11.8], [44.8, 13.2], [44.6, 15.0], [44.7, 19.0],
+            [44.0, 21.4], [41.5, 22.8], [37.5, 23.2], [33.0, 23.0], [29.5, 23.6], [26.0, 22.8], [23.4, 21.0],
+            [22.4, 18.0], [23.0, 15.5], [23.4, 13.8], [22.8, 11.0], [22.3, 8.0], [21.6, 6.2]]}
+  # ---- the caves (cave floor, normal ground)
+  - {kind: stone_floor, name: Great Cave, render: cave_floor, edge: 0.3,
+     poly: [[24.2, 12.3], [28.0, 11.9], [32.5, 12.1], [34.1, 13.5], [34.3, 17.0], [33.7, 19.9], [30.5, 20.5],
+            [27.0, 20.3], [24.4, 19.7], [23.9, 16.0]]}
+  - {kind: stone_floor, name: "Smugglers' Dock", render: cave_floor, edge: 0.3,
+     poly: [[36.1, 14.1], [40.0, 13.8], [43.7, 14.2], [44.3, 17.0], [43.9, 19.8], [40.0, 20.4], [36.4, 19.9],
+            [35.9, 17.0]]}
+  - {kind: stone_floor, name: Dry Gallery, render: cave_floor, edge: 0.3,
+     poly: [[35.2, 6.3], [38.5, 6.05], [40.9, 6.6], [41.1, 9.0], [40.7, 10.9], [37.5, 11.2], [35.1, 10.7],
+            [34.8, 8.5]]}
+  - {kind: stone_floor, name: Drowned Grotto, render: cave_floor, edge: 0.3,
+     poly: [[25.0, 7.0], [27.5, 6.6], [29.4, 7.4], [29.7, 9.4], [28.6, 10.7], [26.0, 10.6], [24.7, 9.4]]}
+  # passages (1-2 squares wide)
+  - {kind: stone_floor, name: beach passage, render: cave_floor, width: 1.9, width_var: 0.25, edge: 0.3,
+     curve: [[22.7, 12.4], [23.6, 13.0], [24.6, 13.6], [25.6, 14.2]]}
+  - {kind: stone_floor, name: low passage, render: cave_floor, width: 1.7, width_var: 0.25, edge: 0.3,
+     curve: [[33.0, 16.6], [34.2, 15.8], [35.2, 15.9], [36.2, 15.3], [37.2, 15.2]]}
+  - {kind: stone_floor, name: gallery steps, render: cave_floor, width: 1.6, width_var: 0.2, edge: 0.3,
+     curve: [[32.0, 13.4], [33.2, 12.7], [34.0, 11.6], [35.0, 11.0], [36.2, 9.8]]}
+  - {kind: stone_floor, name: chimney, render: cave_floor, width: 1.3, width_var: 0.2, edge: 0.25,
+     curve: [[39.4, 14.8], [39.9, 13.6], [39.6, 12.4], [39.9, 11.2], [39.4, 10.2]]}
+  # cave water: the Great Cave channel (shallow edges, deep middle) to the cave mouth,
+  # and the dock basin open to the sea on the east
+  - {kind: water_shallow, name: cave mouth, render: cave_water, edge: 0.3,
+     poly: [[29.0, 15.2], [30.6, 15.1], [31.7, 16.4], [32.2, 18.6], [31.9, 20.8], [31.4, 22.9], [30.0, 23.3],
+            [28.2, 23.1], [27.2, 21.4], [27.4, 19.0], [27.6, 16.8]]}
+  - {kind: water_deep, name: cave channel, render: cave_water, width: 2.0, width_var: 0.25, edge: 0.25,
+     within: cave mouth, curve: [[29.4, 16.4], [29.9, 18.0], [29.6, 20.0], [29.8, 22.2], [29.6, 23.6]]}
+  - {kind: water_deep, name: grotto pool, render: cave_water, edge: 0.25,
+     poly: [[26.2, 8.6], [28.2, 8.4], [28.9, 9.6], [28.2, 10.5], [26.4, 10.4], [25.8, 9.6]]}
+  - {kind: water_deep, name: dock basin, render: cave_water, edge: 0.3,
+     poly: [[37.0, 16.4], [38.6, 16.15], [40.0, 16.3], [41.8, 16.05], [43.6, 16.2], [45.3, 15.6], [45.3, 19.9],
+            [43.8, 19.4], [42.0, 19.8], [40.0, 19.5], [38.2, 19.7], [36.9, 19.1], [36.6, 17.6]]}
+
+spot_heights:
+  - {at: D2, text: "+40"}
+  - {at: AQ3, text: "+45"}
+  - {at: K8, text: "+3"}
+  - {at: AC13, text: "+2"}
+  - {at: AQ15, text: "+5"}
+  - {at: AM9, text: "+14"}
+  - {at: AH12, text: "+8"}
+  - {at: T29, text: "+12"}
+  - {at: Z8, text: "+3"}
+soundings:
+  - {at: [10.0, 25.0], text: "18 ft"}
+  - {at: [24.0, 29.5], text: "24 ft"}
+  - {at: [38.0, 28.5], text: "30 ft"}
+  - {at: [10.0, 17.2], text: "2 ft"}
+  - {at: [29.7, 21.6], text: "8 ft"}
+  - {at: [41.8, 18.8], text: "10 ft"}
+  - {at: [27.4, 9.7], text: "15 ft"}
+  - {at: [38.0, 24.6], text: "16 ft"}
+  - {at: [28.4, 30.2], text: "22 ft"}
+  - {at: [14.8, 19.8], text: "1 ft"}
+current:              # the flood tide runs into the cave mouth and along the shore
+  - [[29.2, 28.0], [29.3, 24.8]]
+  - [[16.0, 22.0], [21.5, 21.0]]
+  - [[46.0, 24.5], [46.0, 20.5]]
+
+wildlife:
+  - {type: fish, at: [14.0, 27.5], rot: 0.3, n: 4}
+  - {type: fish, at: [36.0, 30.0], rot: -0.2, n: 3}
+  - {type: fish, at: [42.0, 18.3], rot: 0, n: 2}
+
+features:
+  - {name: cut stair, type: cliff_stair, rect: O6-O6, passable: true, down: s, steps: 9, overhang: 0.45}
+  - {name: dock, type: dock, rect: AN17-AN19, passable: true}
+  - {name: dock crates west, type: crate, cells: [AM15], blocks: false, cover: half}
+  - {name: dock crates east, type: crate, cells: [AO15], blocks: false, cover: half}
+  - {name: dock barrels, type: barrels, cells: [AN15], cover: half}
+  - {name: dock lantern, type: lantern, cells: [AN19], decor: true}
+  - {name: blowhole, type: blowhole, cells: [AA16], center: [26.5, 15.6], radius: 0.36}
+  - {name: hoist, type: hoist, rect: E5-E7}
+  - {name: sea chapel, type: ruin_shack, rect: S28-U29, cover: half, door: n, barrier: false}
+  - {name: cutter, type: ship, rect: AI27-AP28, passable: true, solid: [AN27], cover: half,
+     center: [38.0, 27.0], angle: 0, length: 9.0, beam: 3.0, hatch: 0.4, masts: [[39.5, 26.5]],
+     lanterns: [[34.6, 27.0]], anchor: [45.4, 25.0]}
+  - {name: wreck, type: wreck, rect: H16-J16, difficult: true, cover: half, center: [8.6, 16.1], angle: -18,
+     length: 3.4, beam: 1.15}
+
+dressing:
+  - {prop: rowboat, at: [41.3, 18.0], rot: 180}
+  - {prop: sacks, at: [42.6, 14.9], on_road: true}
+  - {prop: jars, at: [37.0, 19.3]}
+  - {prop: lumber_stack, at: [25.4, 13.3], rot: 20, on_road: true}
+  - {prop: campfire_pit, at: [26.0, 17.6], on_road: true}
+  - {prop: bones, at: [39.6, 7.3], on_road: true}
+  - {prop: bones, at: [36.0, 9.8], rot: 120, on_road: true}
+  - {prop: rocks, at: [3.0, 3.6]}
+  - {prop: rocks, at: [30.5, 4.0]}
+  - {prop: rocks, at: [43.6, 4.1]}
+  - {prop: flower_patch, at: [7.0, 4.0], r: 0.5}
+  - {prop: flower_patch, at: [24.0, 4.0], r: 0.6}
+  - {prop: flower_patch, at: [37.6, 3.9], r: 0.5}
+  - {prop: signpost, at: [12.6, 2.1], rot: 20, on_road: true}
+
+trees:
+  placement: free
+  density: {grass: 0.05}
+  conifer_share: 0.5
+  spacing: 0.9
+  radius: [0.5, 0.85]
+  clear: [B1-F4, M1-Q5, AJ1-AN5, A5-AT5]
+
+lighting:
+  dark: {areas: [Great Cave, "Smugglers' Dock", Dry Gallery, Drowned Grotto, beach passage, low passage, gallery steps,
+                 chimney]}
+  dim: {areas: [cave mouth, dock basin, kelp forest], minus: [Great Cave, "Smugglers' Dock"]}
+  note: "The caves and the Drowned Grotto are dark; the cave mouth, the dock basin and the kelp forest are dim. The beach and the cliff top are in daylight. Lanterns burn at the end of the smugglers' dock and at the stern of the cutter."
+light:
+  pools:
+    - {center: [39.5, 18.6], radius: 2.2, alpha: 0.3}
+  vignette: 0.45
+
+tide:
+  flood:
+    - {poly: [[-1.5, 9.2], [4.0, 9.0], [9.0, 9.4], [14.0, 9.0], [19.0, 9.3], [22.4, 9.6], [23.5, 12.0], [24.2, 16.0],
+              [-1.5, 17.0]], edge: 0.25}
+    - {area: beach passage}
+    - {area: Great Cave}
+    - {area: low passage}
+    - {area: causeway}
+  labels:
+    - {text: "High water", at: [6.0, 8.6], size: 14}
+    - {text: "Great Cave floods", at: [27.2, 15.0], size: 12}
+    - {text: "Causeway under 6 ft of water", at: [18.2, 21.0], size: 11, angle: -60}
+
+low_tide:
+  expose:
+    - {poly: [[-1.5, 14.4], [22.0, 14.4], [22.2, 17.0], [17.0, 17.6], [10.0, 18.1], [3.0, 17.4], [-1.5, 17.8]],
+       edge: 0.25}
+    - {area: causeway}
+    - {area: reef}
+  labels:
+    - {text: "Low water", at: [5.0, 16.6], size: 14}
+    - {text: "Causeway dry", at: [12.4, 20.6], size: 12, angle: -62}
+
+labels:
+  - {text: The Grey Sound, at: [11.0, 26.4], size: 26}
+  - {text: Gullhead, at: [32.2, 8.2], size: 18}
+  - {text: "(solid rock)", at: [32.2, 9.2], size: 11}
+  - {text: Drowned Grotto, at: [27.2, 6.0], size: 12}
+  - {text: Blowhole, at: [26.5, 14.4], size: 10}
+  - {text: Hoist, at: [6.4, 4.4], size: 10}
+  - {text: Chapel Rock, at: [19.6, 31.6], size: 14}
+  - {text: Causeway, at: [16.6, 23.0], size: 11, angle: -58}
+  - {text: Reef, at: [4.0, 23.4], size: 11}
+  - {text: Kelp forest, at: [24.0, 32.6], size: 11}
+  - {text: "The Cormorant (smugglers' cutter)", at: [38.0, 25.1], size: 12}
+  - {text: Great Cave, at: [26.4, 19.2], size: 14}
+  - {text: "Smugglers' Dock", at: [40.2, 21.2], size: 14}
+  - {text: Dry Gallery, at: [38.0, 6.9], size: 13}
+  - {text: Cave mouth, at: [32.6, 22.4], size: 11}
+  - {text: Cut stair, at: [16.8, 6.8], size: 11}
+  - {text: "Cliff edge: 40 ft drop", at: [11.0, 4.3], size: 12}
+  - {text: Rock pools, at: [16.6, 10.3], size: 11}
+  - {text: Wreck of the Merrow, at: [8.6, 18.1], size: 11}
+  - {text: Coast path, at: [26.0, 1.4], size: 12}
+  - {text: to Kelpwick, at: [2.6, 1.4], size: 11}
+  - {text: to the Lighthouse, at: [43.0, 1.4], size: 11}
+  - {text: steps up, at: [33.2, 11.2], size: 10, angle: 40}
+
+layout:
+  cartouche: B29-N33
+  scale: AL30-AS34
+
+beginner:
+  callouts:
+    - {near: B9-H10, text: "At high tide (layer 23 Tide - high water) the sea rises to row 10 on the beach and floods the low cave passages and the Great Cave floor."}
+    - {near: O6, text: "The cliff stair is 1 square wide: one creature at a time."}
+    - {near: AB21-AE23, text: "Shallow water is difficult terrain; deep water means swimming."}
+    - {near: D11-F12, text: "Rock pools and weed-slick rocks are difficult terrain."}
+    - {near: N17-R22, text: "At low tide (layer 24 Tide - low water) a sand causeway leads to Chapel Rock. When the tide turns it floods first: shallow, then 6 ft deep."}
+    - {near: X29-AD33, text: "Kelp is deep water that lightly obscures swimmers in it."}
+    - {near: AI27-AP28, text: "The cutter's deck is normal ground; the mast blocks its square and the rails give half cover."}
+    - {near: E5-E7, text: "The hoist rope climbs the 40 ft cliff: a Strength (Athletics) check, or haul cargo with the winch."}
+
+secrets:
+  - {id: S1, at: AL7, wire: [AL7, AL4],
+     text: "Hidden passage: a narrow rock chimney climbs from the back of the Dry Gallery to a gorse-covered hatch on the cliff top at AL4. DC 15 Wisdom (Perception) to find either end."}
+  - {id: T1, at: AN18, cells: [AN18],
+     text: "Collapsing dock plank: a creature that steps on AN18 must succeed on a DC 12 Dexterity saving throw or fall into the 10 ft deep basin. The smugglers step over it."}
+  - {id: S2, at: T28,
+     text: "Under the chapel altar: the smugglers' ledger (buyers, dates, a bribed harbor official) and a sealed pact with the sea hag. Reachable on foot only at low water."}
+  - {id: S3, at: AD17, wire: [AD17, AB10],
+     text: "Submerged tunnel, 15 ft long, from the north end of the cave channel to the Drowned Grotto pool. Swimmers must hold their breath; at high water the current runs inward (advantage on the swim check going in, disadvantage coming out)."}
+  - {id: T2, at: AA16, cells: [AA16],
+     text: "Blowhole: from mid tide upward, on initiative count 20 of every second round, water blasts from AA16. Creatures within 10 ft make a DC 13 Strength saving throw or are pushed 10 ft and knocked prone; at high water the blast reaches the cliff top as a plume of spray visible for miles."}
+  - {id: T3, at: E6, cells: [E6],
+     text: "The hoist rope is frayed at the pulley. A creature climbing it rolls a d6 at the halfway point: on a 1 it parts (fall 20 ft onto sand). The smugglers only lower cargo with it."}
+
+encounters:
+  - {key: bandit_crossbow, at: AL15}
+  - {key: bandit_crossbow, at: AP15}
+  - {key: bandit_dagger, at: AN16}
+  - {key: bandit_dagger, at: AK16}
+  - {key: bandit_dagger, at: AQ16}
+  - {key: giant_crab, at: G12}
+  - {key: giant_crab, at: L10}
+  - {key: giant_crab, at: T13}
+  - {key: ghost, at: AL9}
+  - {key: bandit_crossbow, at: AB3}
+  - {key: bandit_captain, at: AK27}
+  - {key: bandit_dagger, at: AO28}
+  - {key: sea_hag, at: AA8}
+  - {key: reef_shark, at: Y30}
+  - {key: reef_shark, at: AC32}
+  - {key: sahuagin, at: E22}
+  - {key: sahuagin, at: J23}
+  - {key: sahuagin, at: V22}
+party:
+  - {id: P, at: D3}
+encounter_text: >-
+  Three groups want the Gullhead, and none trusts the others. TIDE CLOCK: the map shows mid tide. Every 10
+  minutes, or every 5 combat rounds if the DM prefers pressure, the tide moves one stage: low water (layer 24:
+  causeway and reef dry, sahuagin ashore), mid tide (the base map), high water (layer 23: beach to row 10, the
+  low passages, the Great Cave floor and the causeway under water). THE SMUGGLERS: Captain Ysolde Brack (bandit
+  captain) waits on the cutter Cormorant with one cutthroat. Her crew unloads at the dock (two crossbows behind
+  the crates, three cutthroats) and a lookout with a crossbow watches the coast path. If the lookout sees the
+  party, she fires a shot into the air; the dock crew douse the lantern and hold the low passage, and Brack
+  rows in by the cave mouth in 3 rounds. THE SAHUAGIN: a raiding party hunts the reef. At low water they come
+  ashore for the crabs and anyone on the causeway. They hate the smugglers, who poison their kelp with bilge,
+  and a party that offers them the cutter can turn them loose on the crew. Two reef sharks circle the kelp
+  forest and come to blood in the water within 2 rounds. THE DEAD AND THE BARGAIN: the ghost in the Dry Gallery
+  is Brack's former quartermaster, drowned on her orders. She wants her bones (AN8) carried up the hidden
+  passage S1 to the cliff top, and she knows about the ledger under the chapel altar (S2). The sea hag in the
+  Drowned Grotto, reached only through the submerged tunnel S3, sold Brack safe passage through the reef for
+  that soul. If the bones leave the caves, the hag stops guarding the cutter and comes for whoever carries them.
+  Giant crabs keep to the beach rock pools whatever the tide.
+
+routes:
+  - {name: cliff top to the beach, width: 1, kinds: [grass, trail, sand, rock_pool, beach_rocks],
+     features: [cut stair], from: D3, to: N10}
+  - {name: beach to the Great Cave, width: 1, kinds: [sand, rock_pool, beach_rocks, stone_floor], from: N10,
+     to: AA15}
+  - {name: Great Cave to the dock, width: 1, kinds: [stone_floor], from: AA14, to: AN16}
+  - {name: Great Cave to the Dry Gallery, width: 1, kinds: [stone_floor], from: AA14, to: AL9}
+  - {name: dock to the Dry Gallery, width: 1, kinds: [stone_floor], from: AN16, to: AN10}
+  - {name: beach to Chapel Rock, width: 1, kinds: [sand, water_shallow, grass, beach_rocks, rock_pool],
+     from: N10, to: T27}

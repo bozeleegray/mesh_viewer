@@ -6,6 +6,7 @@ description = "STL / 3MF viewer with transparency, view tools and a tagged model
 
 [dependencies]
 three-d = { version = "0.17", features = ["egui-gui"] }   # OpenGL renderer, window, egui GUI
+winit = "0.28"            # window icon; the version three-d uses
 zip = { version = "0.6", default-features = false, features = ["deflate"] }
 roxmltree = "0.19"        # XML parser for 3MF model files
 rfd = "0.14"              # native "Open file" dialog
@@ -19,6 +20,9 @@ flate2 = "1"              # sources packed into dnd/catalog.sqlite
 
 [target."cfg(unix)".dependencies]
 libc = "0.2"   # stop a build and everything it started
+
+[build-dependencies]
+winresource = "0.1"   # icon of the Windows .exe
 
 [profile.release]
 opt-level = 3

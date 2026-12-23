@@ -1,0 +1,153 @@
+# dnd-maps: layered plotter battle maps
+
+Layered (Optional Content Group) PDF battle maps for a 42 in roll plotter, compatible with the
+`dnd-minis` printed figures and buildings. Specification: issue #399; map set: issue #423.
+
+## Sheet and grid
+- ARCH E, 36 x 48 in landscape (3456 x 2592 pt). Plot at **100 %** (no fit-to-page); the 100 mm and
+  4 in scale-check bars on layer 15 confirm the scale.
+- 1 in grid (25.4 mm): a 25 mm base fits one square or one hex, a Large 50 mm base fills 2 x 2.
+- Playable area 46 x 34 squares, columns A..AT, rows 1..34, 1 in border; nothing but crop marks
+  (layer 20) within 0.5 in of the sheet edge.
+- `--paper roll42` builds a 42 x 60 in page with the same 46 x 34 grid centred (wider border); ARCH E
+  is the acceptance target.
+
+## Layers
+The layers of #399 (01 Terrain - full color ... 20 Print aids), plus toolkit layer
+`21 Rules - grid-exact edges` (off by default; #469) and `22 Building interiors` (on by default
+since #475; #471). 01/02 form a radio group; 18/19 (DM) are off and never printed by default. Map-specific layers
+would be numbered 23+. Numbers 16 (Legend) and 17 (Beginner guide) are retired (#708): see below.
+
+## Reference sheets (#708)
+The plotted map carries only table content (terrain, grid, title cartouche, scale bar and scale-check
+bars, DM markers on 18/19). Everything a reader consults rather than plays on is printed on US Letter
+portrait sheets built by `src/sheets.py` alongside each map:
+- `pdf/<key>_player_sheet.pdf`: legend, lighting key and note, the general beginner guide, and the
+  map's tips (`beginner: callouts: [{near: <cell or region>, text}]`), each with its grid reference.
+- `pdf/<key>_dm_sheet.pdf`: secrets and traps with their squares, `encounter_text`, the figure roster
+  with start squares, and party start points. Keep it away from players.
+The YAML keys `layout.legend`, `lighting.legend`, `beginner.general`, `dm_notes` and
+`encounter_notes` (on-map box positions) are no longer used.
+
+## Structures and interiors (#471)
+`src/structures.py` draws built things in the same hand-inked style as the terrain of #469
+(`maplib/style.py`): on layer 01 it paints paved squares (irregular flagstones with a darker edge wash, #472), palisade stakes, hedges and crop rows (before
+trees and the vignette); layer 04 draws each footprint with a door step; layer 05 draws hipped roofs
+textured as thatch, shingle or stone, with chimneys and special tops for wells, stalls, windmills,
+towers, bridges and gates; layer 22 draws a floor plan inside each footprint (stone or timber walls,
+door gaps, plank or flagstone floor, furniture chosen from the building key). Props on layer 03
+(bridges, lanterns, barrels, crates) use the same ink-and-shadow style.
+Since #475 layer 04 is an outline with corner ticks (no fill) so the interiors show through, and
+roofs and interiors cast shadows whose length follows building height (tower and windmill longest,
+stalls and wells shortest), with a contact shadow at the wall base and occlusion along inner walls.
+
+## Set dressing (#475)
+`src/dressing.py` places small props so a map reads as lived in. With `auto_dressing: true` in the
+map YAML it draws worn dirt paths from each door to the nearest road (layer 01), yard props chosen by
+building type (woodpiles, laundry lines, kitchen gardens, beehives, chickens, troughs, hay ...;
+layer 03) and a seeded scatter of flowers, rocks and stumps. A `dressing:` list adds hand-placed set
+pieces: `{prop: <name>, at: [gx, gy] | <cell>, rot: <deg>, ...prop options}`. Props live in
+`src/props_village.py` and `src/props_nature.py` (`PROPS` dicts). Auto props never touch blocked,
+door or marker squares or roads; `check_pdf.py` fails a hand-placed prop on such a square
+unless it carries `on_road: true` (roads, cobbles) or `over_blocked: true` (water, deliberate overlap).
+
+## Natural terrain (#469)
+Terrain art is drawn with natural, noise-displaced edges, ground texture, relief shading, clustered
+trees of varied size with shadows, flow lines and ruts. The **rules raster** is separate: a square is
+water, trail, bank etc. when its centre lies inside the smooth (un-noised) shape, so drawn edges no
+longer follow grid lines exactly. Layer 03 marks every difficult square with a corner triangle, and
+layer 21 outlines the exact squares of difficult terrain (brown dashed), water (blue dashed) and
+blocked terrain (solid, trees crossed).
+
+YAML terrain shapes, in continuous grid positions `[x, y]` (squares; x east, y south; square C4 has
+its centre at `[2.5, 3.5]`):
+- `curve: [[x, y], ...]` with `width` (and optional `width_var`): spline path (trails, streams).
+- `poly: [[x, y], ...]`: closed spline outline (ridges, clearings, ponds).
+- `blobs: [{center: [x, y], radius: r or [rx, ry]}]`: irregular patches.
+- `band_of: <area name>` with `width`: band inside another area (a bank around a ridge).
+- `elevation: [{terrain: <area name>, height, bank}]` for contours and shading of a natural area.
+Cell forms (`rect`, `rects`, `ring`, `path`, `cells`) still work and get natural edges for natural
+kinds (`ORGANIC` in `mapdata.py`); built kinds such as cobbles, palisades and fields stay crisp.
+
+## Free-form landscapes (#417)
+The grid is an overlay: it measures distance and carries the rules, while the landscape is drawn
+free-form. `river_ford` is built this way; the same keys work for any map.
+- `trees: {placement: free, spacing, radius: [min, max], density: {...}}`: trees at off-grid positions
+  (dart throwing, spacing scaled by crown size, groves from low-frequency noise). Crowns overlap into
+  woods; for the rules a tree blocks only the square that holds its trunk. Without `placement: free`
+  the one-tree-per-square placement is unchanged.
+- `rules_overlay: true`: difficult-terrain corner triangles move from layer 03 to layer 21, and grid-placed
+  ford stepping stones are not drawn; the legend and beginner guide on the player sheet say so.
+- `within: <area name>` clips a natural shape to another (a ford or deep channel inside the river).
+- `render:` on a terrain area selects free-form art in `src/wild.py`: `river` (sandy, pebbled shallows,
+  cut banks where the channel meets the shore), `channel` (soft-edged deep water, flow lines), `ford`
+  (an irregular shoal wider than the rules band, riffles, cobbles), `gravel`, `reeds`, `mud`, `paved`
+  (an overgrown old road with kerbs), `hill` and `slope` (a grassy rise and its turf bank).
+- New terrain kinds: `reeds` (difficult, lightly obscured) and `gravel` (normal ground).
+- Layer 03 features `stone_bridge` (`broken: n|s`, piers with cutwaters), `masonry`, `ruin_shack`,
+  `statue_head`, `waystone`, `weir`; `current:` flow arrows; `wildlife:` (heron, fish).
+- Layer 06 `soundings:` (water depth labels); layer 07 `lighting: {fog: true}` adds fog banks.
+- `pieces:` optional printed pieces: dashed footprint on layer 04, top on layer 05; `check_pdf.py` checks
+  the size against `footprints.yaml`.
+- Detail-only dnd-minis figures (for example `lizardfolk`, `giant_frog`) take their base size from the
+  model's `META["diam"]`.
+
+## Sea caves and coast (#421)
+`src/coast.py` adds coast art selected with `render:` on a terrain area: `sea` (open water with swell lines
+and whitecaps, darker offshore), `surf` (sandy shallows), `beach` (wet sand, ripples, wrack line, foam lace;
+`wrack:` sets the high-water distance), `rock_pool` and `beach_rocks` (new kinds, both difficult), `cliff`
+(a face band below the `top:` edge points), `headland` (solid rock with cliff faces where it meets water or
+beach; `top:` names the cliff-top area that gets no face), `cave_floor` (all cave floors and passages draw as
+one complex with an inked wall line) and `cave_water`. Layer 03 features: `cliff_stair`, `dock`, `wreck`.
+Layer 07 zones also take `areas:` (named terrain) and `minus:`.
+Map-specific layers: `layers_for(model)` in `layers.py` appends a layer numbered 23+ when the map YAML has
+its key. `tide:` adds `23 Tide - high water` (off by default): `flood:` lists `poly`, `curve` or
+`area: <name>` shapes, drawn as water with a dashed high-water line, plus optional `labels`. Maps with a tide
+layer also get a fourth preview, `previews/<key>_tide.png`. `low_tide:` adds `24 Tide - low water` (off): `expose:` takes the same
+shapes and draws them as wet sand with a dashed low-water line (preview `<key>_lowtide.png`). Offshore
+renders (#914): `reef` and `kelp` (new kinds: reef awash, difficult; kelp, deep water and lightly
+obscured), `stack` (sea stack on a `rock_wall` area) and `sandbar` (a causeway under shallow water).
+Features `ship` (deck passable; masts listed in `solid`, a key any feature may carry for blocking
+squares inside a passable footprint), `blowhole` and `hoist`; `ruin_shack` takes `barrier: false`. (#421 asked for the tide on layer 21, which is
+the toolkit rules layer since #469, so it is 23.)
+
+## Build and check
+```
+pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
+cd dnd-maps/src
+python build_maps.py --previews trail_forest_ambush   # all maps if no key is given
+python check_pdf.py trail_forest_ambush
+```
+Outputs: `pdf/<key>.pdf`, `pdf/<key>_player_sheet.pdf`, `pdf/<key>_dm_sheet.pdf` (git-ignored),
+`previews/<key>_player.png`, `_dm.png`, `_hex_lowink.png` (20 dpi) and `_player_sheet.png`,
+`_dm_sheet.png` (page 1, 50 dpi). Rebuilds are byte-stable: all randomness is seeded from the map key.
+
+`check_pdf.py` verifies page size, layer names/order/defaults, the radio group, DM print state, the
+scale-check bars (measured from the PDF content stream, 100.0 mm +/- 0.1 mm), an empty plotter margin
+on every layer but 20, and from the YAML: footprint sizes (`footprints.yaml`), encounter keys and
+base sizes (read from `dnd-minis/src/catalog.py` and `minilib.py`), free 2 x 2 blocks for Large
+markers, route widths on a cell-occupancy raster, and that both reference sheets exist with US Letter
+pages.
+
+## Files
+- `src/maplib/` - grid geometry (`grid.py`), palette, halo text, vector symbol library.
+- `src/mapdata.py` - YAML loader, terrain kinds, tree placement, movement raster, roster/prop registries.
+- `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
+  `src/sheets.py` - Letter player and DM reference sheets.
+- `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
+- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76 so far).
+- Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
+  `bridge` (plank deck, use with `passable: true`) and `lantern`.
+
+## Maps
+| Key | Issue | Status |
+|---|---|---|
+| `trail_forest_ambush` | #411 | built, checks pass |
+| `village_rustic` | #402 | built, checks pass |
+| `river_ford` | #417 | built, checks pass |
+| `cave_sea` | #421 | built, checks pass |
+
+## Manual checks still to do (once)
+- Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid
+  (expected 254.0 mm); place a 25 mm base in a square and a hex and a 50 mm base on a 2 x 2 block.
+- Open a PDF in Adobe Acrobat Reader and in a browser (pdf.js) and confirm the layers toggle.

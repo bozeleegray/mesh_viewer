@@ -1,0 +1,16 @@
+[package]
+name = "stl-export"
+version = "0.1.0"
+edition = "2021"
+description = "Window and CLI that run the dnd-minis Python build scripts and collect the chosen STLs into a folder"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "links", "persistence", "wayland", "x11"] }
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 2

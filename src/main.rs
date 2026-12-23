@@ -4,6 +4,9 @@
 //! A folder opens as the library; a file is loaded directly. With no argument
 //! the most recently used library folder is reopened.
 
+// Windows: no terminal window next to the program.
+#![cfg_attr(not(test), windows_subsystem = "windows")]
+
 mod anim;
 mod app;
 mod catalog;
@@ -23,16 +26,47 @@ use app::App;
 use std::path::PathBuf;
 use three_d::*;
 
+/// A maximized window as `three_d::Window::new` makes it, plus the program icon.
+fn open_window() -> anyhow::Result<Window> {
+    use winit::{dpi::LogicalSize, event_loop::EventLoop, window::WindowBuilder};
+    let events = EventLoop::new();
+    let icon = window_icon();
+    let builder = WindowBuilder::new()
+        .with_title("Mesh Viewer")
+        .with_min_inner_size(LogicalSize::new(800, 500))
+        .with_maximized(true)
+        .with_window_icon(icon.clone());
+    #[cfg(windows)]
+    let builder = winit::platform::windows::WindowBuilderExtWindows::with_taskbar_icon(builder, icon);
+    let window = builder.build(&events)?;
+    window.focus_window();
+    Ok(Window::from_winit_window(window, events, SurfaceSettings::default(), true)?)
+}
+
+/// Title bar and taskbar icon (Windows, X11). macOS takes it from the app bundle, tools/make_macos_app.sh.
+fn window_icon() -> Option<winit::window::Icon> {
+    let img = image::load_from_memory(include_bytes!("../assets/icon.png")).ok()?.into_rgba8();
+    let (w, h) = img.dimensions();
+    winit::window::Icon::from_rgba(img.into_raw(), w, h).ok()
+}
+
+#[cfg(test)]
+#[test]
+fn window_icon_loads() {
+    assert!(window_icon().is_some());
+}
+
 fn main() {
     let arg = std::env::args_os().nth(1).map(PathBuf::from);
 
-    let window = Window::new(WindowSettings {
-        title: "Mesh Viewer".to_string(),
-        min_size: (800, 500),
-        max_size: None,
-        ..Default::default()
-    })
-    .expect("failed to create window (is an OpenGL 3.3 capable driver available?)");
+    let window = open_window().unwrap_or_else(|e| {
+        let text = format!("Could not open the window: {e}\n\nMesh Viewer needs a graphics driver with OpenGL 3.3.");
+        eprintln!("{text}");
+        // Without a terminal, this message is the only sign of what went wrong.
+        #[cfg(any(windows, target_os = "macos"))]
+        rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("Mesh Viewer").set_description(text).show();
+        std::process::exit(1)
+    });
     let context = window.gl();
     let mut gui = GUI::new(&context);
 
