@@ -247,6 +247,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "nalfeshnee": "detailed.nalfeshnee",
           "hyosube": "detailed.hyosube",
           "marilith": "detailed.marilith",
+          "demogorgon": "detailed.demogorgon",
           "chain_devil": "detailed.chain_devil",
           "tenjoname": "detailed.tenjoname",
           "bone_devil": "detailed.bone_devil",

@@ -115,6 +115,7 @@ HP = {
     "nalfeshnee": "HP 184",
     "hyosube": "Folklore",
     "marilith": "HP 189",
+    "demogorgon": "Demon prince",
     "chain_devil": "HP 85",
     "tenjoname": "Folklore",
     "bone_devil": "HP 142",

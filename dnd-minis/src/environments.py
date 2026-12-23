@@ -60,6 +60,7 @@ ENVIRONMENTS = {
     "crocodile": ("srd", ["swamp", "urban", "water"]),
     "cultist": ("srd", ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"]),
     "darkmantle": ("srd", ["caves", "shadowfell", "underdark"]),
+    "demogorgon": ("repo", ["abyss"]),
     "death_dog": ("srd", ["abyss", "desert", "grassland", "nine-hells", "shadowfell"]),
     "deva": ("srd", ["astral-plane", "temple"]),
     "dire_wolf": ("srd", ["arctic", "feywild", "forest", "grassland", "hills", "mountain"]),
