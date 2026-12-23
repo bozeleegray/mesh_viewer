@@ -1,5 +1,8 @@
 //! Application state and the actions the UI and keyboard trigger.
 
+use crate::anim::Splash;
+use crate::catalog::{self, Catalog};
+use crate::catalog_ui::{CatalogUi, Request};
 use crate::library::{reveal_in_file_manager, Filter, Library};
 use crate::loader::{LoadedModel, Loader};
 use crate::thumbs::Thumbnails;
@@ -20,6 +23,11 @@ pub struct Config {
     pub recent_libraries: Vec<PathBuf>,
     #[serde(default)]
     pub hide_thumbnails: bool,
+    #[serde(default)]
+    pub no_animations: bool,
+    /// `dnd` folder of the D&D catalog, once it was chosen by hand.
+    #[serde(default)]
+    pub dnd_root: Option<PathBuf>,
 }
 
 impl Config {
@@ -69,6 +77,7 @@ pub enum Action {
     Reveal(PathBuf),
     CopyText(String),
     ClearThumbnailCache,
+    OpenCatalog,
 }
 
 pub struct Status {
@@ -147,6 +156,11 @@ pub struct App {
     drag: Option<MouseButton>,
     drag_pans: bool,
 
+    /// Loaded when it is first opened.
+    pub catalog: Option<CatalogUi>,
+    pub show_catalog: bool,
+    pub splash: Splash,
+
     pub show_library: bool,
     pub show_view_panel: bool,
     pub show_help: bool,
@@ -159,9 +173,13 @@ pub struct App {
 
 impl App {
     pub fn new(context: Context, viewport: Viewport) -> App {
+        let config = Config::load();
         App {
             context,
-            config: Config::load(),
+            catalog: None,
+            show_catalog: false,
+            splash: Splash::new(!config.no_animations),
+            config,
             library: None,
             filter: Filter::default(),
             filtered: Vec::new(),
@@ -228,6 +246,55 @@ impl App {
             }
         }
         self.status.is_some()
+    }
+
+    // ----- D&D catalog ----------------------------------------------------
+
+    fn open_catalog(&mut self) {
+        if self.catalog.is_some() {
+            return;
+        }
+        let root = catalog::find_root(self.config.dnd_root.as_deref()).or_else(|| {
+            let dir = rfd::FileDialog::new().set_title("Choose the \"dnd\" folder (it holds catalog.sqlite)").pick_folder()?;
+            self.config.dnd_root = Some(dir.clone());
+            self.config.save();
+            Some(dir)
+        });
+        let user = catalog::user_db_path();
+        let (Some(root), Some(user)) = (root, user) else {
+            self.show_catalog = false;
+            return;
+        };
+        match Catalog::open(&root, &user) {
+            Ok(c) => self.catalog = Some(CatalogUi::new(c)),
+            Err(e) => {
+                self.show_catalog = false;
+                self.error(format!("{e:#}"));
+            }
+        }
+    }
+
+    /// Progress of exports and requests of the catalog screen. Returns true while it is busy.
+    pub fn tick_catalog(&mut self) -> bool {
+        let Some(cat) = &mut self.catalog else { return false };
+        cat.animate = !self.config.no_animations;
+        for r in cat.poll() {
+            match r {
+                Request::Info(t) => self.info(t),
+                Request::Error(t) => self.error(t),
+                Request::Reveal(p) => reveal_in_file_manager(&p),
+                Request::OpenExport { folder, tags } => {
+                    self.show_catalog = false;
+                    self.open_library(&folder);
+                    if let Some(Err(e)) = self.library.as_mut().map(|lib| lib.add_tags(&tags)) {
+                        self.error(format!("{e:#}"));
+                    }
+                    // The library lists canonical paths; steps to its first model.
+                    self.navigate(1);
+                }
+            }
+        }
+        self.catalog.as_ref().is_some_and(|c| c.busy())
     }
 
     // ----- library & selection -------------------------------------------
@@ -416,6 +483,7 @@ impl App {
 
     fn run(&mut self, action: Action) {
         match action {
+            Action::OpenCatalog => self.open_catalog(),
             Action::OpenFolderDialog => {
                 let mut dlg = rfd::FileDialog::new().set_title("Open a folder of models");
                 if let Some(lib) = &self.library {
@@ -557,6 +625,19 @@ impl App {
 
     /// Mouse and keyboard events egui did not use.
     pub fn handle_input(&mut self, events: &[Event], egui_wants_keyboard: bool) {
+        if self.splash.active() {
+            return;
+        }
+        if self.show_catalog {
+            // No 3D view: only the keys that leave the catalog.
+            let leave = |e: &Event| {
+                matches!(e, Event::KeyPress { kind: Key::D, modifiers, handled: false } if !modifiers.command && !modifiers.ctrl)
+            };
+            if !egui_wants_keyboard && events.iter().any(leave) {
+                self.show_catalog = false;
+            }
+            return;
+        }
         for event in events {
             match *event {
                 Event::MousePress { button, position, modifiers, handled: false } if self.in_viewport(position) => {
@@ -640,6 +721,10 @@ impl App {
             Key::X => s.show_bbox = !s.show_bbox,
             Key::B => {
                 s.background = if s.is_dark() { [217, 219, 224] } else { [31, 33, 38] };
+            }
+            Key::D => {
+                self.show_catalog = true;
+                self.actions.push(Action::OpenCatalog);
             }
             Key::L => self.show_library = !self.show_library,
             Key::V => self.show_view_panel = !self.show_view_panel,

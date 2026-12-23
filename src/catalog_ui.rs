@@ -1,0 +1,1070 @@
+//! The D&D catalog screen: tag filters (left), picture grid (middle), details
+//! (right), the campaign tools and the export windows.
+
+use crate::anim;
+use crate::catalog::{Catalog, Filter, Item, ANY, USER_FACET};
+use crate::engine::{self, Event, Job, Outcome, Running, Task};
+use crate::previews::{Kind, Previews};
+use crate::ui::{group_digits, tag_color};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+use three_d::egui;
+use three_d::egui::{Color32, RichText};
+
+const CARD_W: f32 = 148.0;
+const CARD_H: f32 = 186.0;
+const GOLD: Color32 = Color32::from_rgb(232, 190, 96);
+
+/// (facet, heading, open at first)
+const FACETS: [(&str, &str, bool); 13] = [
+    ("environment", "Environment", true),
+    ("kind", "Kind", true),
+    ("theme", "Theme", true),
+    ("creature_type", "Creature type", true),
+    (USER_FACET, "Your tags", true),
+    ("role", "Role / class", false),
+    ("race", "Race", false),
+    ("origin", "Folklore origin", false),
+    ("set", "Building set", false),
+    ("size", "Size", false),
+    ("armor", "Armor", false),
+    ("weapons", "Weapons", false),
+    ("gear", "Gear", false),
+];
+/// Longer lists are cut to their most common values; the search box finds the rest.
+const MAX_CHIPS: usize = 60;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Scope {
+    Selection,
+    Campaign,
+}
+
+struct ExportDialog {
+    scope: Scope,
+    folder: String,
+    print_quality: bool,
+    fdm: bool,
+    workers: usize,
+}
+
+#[derive(Clone, PartialEq)]
+enum State {
+    Waiting,
+    Working(Instant),
+    Done(Outcome),
+}
+
+struct Export {
+    /// None after it ended.
+    running: Option<Running>,
+    tasks: Vec<Task>,
+    states: Vec<State>,
+    files: Vec<Vec<PathBuf>>,
+    quantities: Vec<u32>,
+    out: PathBuf,
+    label: String,
+    log: Vec<String>,
+    begun: Instant,
+    ended: Option<(Instant, Result<(), String>)>,
+    visible: bool,
+}
+
+impl Export {
+    fn done(&self) -> usize {
+        self.states.iter().filter(|s| matches!(s, State::Done(_))).count()
+    }
+}
+
+struct Setup {
+    running: Option<Running>,
+    log: Vec<String>,
+    result: Option<Result<(), String>>,
+}
+
+/// What the screen asks the application to do.
+pub enum Request {
+    Info(String),
+    Error(String),
+    /// Show an export folder in the viewer, with catalog tags for its files.
+    OpenExport { folder: PathBuf, tags: Vec<(PathBuf, Vec<String>)> },
+    Reveal(PathBuf),
+}
+
+pub struct CatalogUi {
+    pub catalog: Catalog,
+    previews: Previews,
+    filter: Filter,
+    campaign: Option<i64>,
+    shown: Vec<usize>,
+    shown_key: Option<(u64, Filter, Option<i64>)>,
+    counts: Vec<Vec<(String, usize)>>,
+    selected: BTreeSet<usize>,
+    focus: Option<usize>,
+    new_campaign: String,
+    confirm_delete: bool,
+    tag_input: String,
+    dialog: Option<ExportDialog>,
+    export: Option<Export>,
+    setup: Option<Setup>,
+    /// Result of looking for Python, filled by a background thread.
+    python: Option<Result<String, String>>,
+    python_rx: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
+    pub animate: bool,
+    requests: Vec<Request>,
+}
+
+impl CatalogUi {
+    pub fn new(catalog: Catalog) -> CatalogUi {
+        let campaign = catalog.campaigns.first().map(|c| c.id);
+        CatalogUi {
+            catalog,
+            previews: Previews::new(),
+            filter: Filter::default(),
+            campaign,
+            shown: Vec::new(),
+            shown_key: None,
+            counts: Vec::new(),
+            selected: BTreeSet::new(),
+            focus: None,
+            new_campaign: String::new(),
+            confirm_delete: false,
+            tag_input: String::new(),
+            dialog: None,
+            export: None,
+            setup: None,
+            python: None,
+            python_rx: None,
+            animate: true,
+            requests: Vec::new(),
+        }
+    }
+
+    /// True while something changes without input.
+    pub fn busy(&self) -> bool {
+        let export = self.export.as_ref().is_some_and(|e| {
+            e.running.is_some() || (e.visible && self.animate && e.ended.as_ref().is_some_and(|(t, _)| t.elapsed().as_secs() < 20))
+        });
+        export
+            || self.setup.as_ref().is_some_and(|s| s.running.is_some())
+            || self.python_rx.is_some()
+            || self.previews.busy()
+    }
+
+    /// "3 / 12" while an export runs, for the top bar.
+    pub fn export_status(&self) -> Option<String> {
+        let e = self.export.as_ref().filter(|e| e.running.is_some())?;
+        Some(format!("Exporting {} / {}", e.done(), e.tasks.len()))
+    }
+
+    pub fn show_export(&mut self) {
+        if let Some(e) = &mut self.export {
+            e.visible = true;
+        }
+    }
+
+    /// Takes in progress reports. Runs every frame, also while the catalog is hidden.
+    pub fn poll(&mut self) -> Vec<Request> {
+        if let Some(rx) = &self.python_rx {
+            if let Ok(r) = rx.try_recv() {
+                self.python = Some(r);
+                self.python_rx = None;
+            }
+        }
+        if let Some(s) = &mut self.setup {
+            let mut end = None;
+            for ev in s.running.iter().flat_map(|r| r.events.try_iter()) {
+                match ev {
+                    Event::Log(l) => s.log.push(l),
+                    Event::Finished(r) => end = Some(r),
+                    _ => {}
+                }
+            }
+            if let Some(r) = end {
+                s.running = None;
+                s.result = Some(r);
+                self.python = None; // look again
+            }
+        }
+        self.poll_export();
+        std::mem::take(&mut self.requests)
+    }
+
+    fn poll_export(&mut self) {
+        let Some(e) = &mut self.export else { return };
+        let mut end = None;
+        for ev in e.running.iter().flat_map(|r| r.events.try_iter()) {
+            match ev {
+                Event::Log(l) => e.log.push(l),
+                Event::Started(i) => e.states[i] = State::Working(Instant::now()),
+                Event::Done(i, outcome, files) => {
+                    e.states[i] = State::Done(outcome);
+                    e.files[i] = files;
+                }
+                Event::Finished(r) => end = Some(r),
+            }
+        }
+        if let Some(result) = end {
+            e.running = None;
+            e.ended = Some((Instant::now(), result));
+            e.visible = true;
+            if e.files.iter().any(|f| !f.is_empty()) {
+                if let Err(err) = write_print_list(e) {
+                    self.requests.push(Request::Error(format!("could not write the print list: {err}")));
+                }
+            }
+        }
+    }
+
+    fn check(&mut self, r: anyhow::Result<()>) {
+        if let Err(e) = r {
+            self.requests.push(Request::Error(format!("{e:#}")));
+        }
+    }
+
+    fn refresh(&mut self) {
+        let key = (self.catalog.generation, self.filter.clone(), self.campaign);
+        if self.shown_key.as_ref() != Some(&key) {
+            self.shown = self.catalog.filtered(&self.filter, self.campaign);
+            self.counts =
+                FACETS.iter().map(|(f, _, _)| self.catalog.facet_counts(f, &self.filter, self.campaign)).collect();
+            self.shown_key = Some(key);
+        }
+    }
+
+    fn ids(&self, items: impl IntoIterator<Item = usize>) -> Vec<String> {
+        items.into_iter().map(|i| self.catalog.items[i].id.clone()).collect()
+    }
+
+    // ----- layout ---------------------------------------------------------
+
+    pub fn draw(&mut self, ctx: &egui::Context) {
+        self.refresh();
+        egui::SidePanel::left("dnd_filters").default_width(300.0).width_range(220.0..=480.0).show(ctx, |ui| {
+            self.campaign_box(ui);
+            ui.separator();
+            egui::ScrollArea::vertical().id_source("dnd_filter_scroll").auto_shrink([false, false]).show(ui, |ui| self.filters(ui));
+        });
+        egui::SidePanel::right("dnd_details").default_width(340.0).width_range(260.0..=700.0).show(ctx, |ui| {
+            egui::ScrollArea::vertical().id_source("dnd_detail_scroll").auto_shrink([false, false]).show(ui, |ui| self.details(ui));
+        });
+        egui::CentralPanel::default().show(ctx, |ui| {
+            self.toolbar(ui);
+            ui.separator();
+            self.grid(ui);
+        });
+        self.previews.end_frame(ctx);
+    }
+
+    /// Windows that may also be open above the 3D view.
+    pub fn draw_windows(&mut self, ctx: &egui::Context) {
+        self.export_dialog(ctx);
+        self.setup_window(ctx);
+        self.export_window(ctx);
+    }
+
+    fn campaign_box(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Campaign").strong());
+            let current = self.catalog.campaign(self.campaign).map_or("none".to_string(), |c| c.name.clone());
+            let before = self.campaign;
+            egui::ComboBox::from_id_source("campaign").selected_text(current).width(ui.available_width() - 64.0).show_ui(ui, |ui| {
+                for c in &self.catalog.campaigns {
+                    ui.selectable_value(&mut self.campaign, Some(c.id), format!("{} ({})", c.name, c.items.len()));
+                }
+            });
+            if self.campaign != before {
+                self.confirm_delete = false;
+            }
+            if ui.add_enabled(self.campaign.is_some(), egui::Button::new("🗑").small()).on_hover_text("Delete this campaign list").clicked() {
+                self.confirm_delete = true;
+            }
+        });
+        if self.confirm_delete {
+            if let Some(id) = self.campaign {
+                ui.horizontal(|ui| {
+                    ui.label("Delete this list?");
+                    if ui.button("Delete").clicked() {
+                        let r = self.catalog.delete_campaign(id);
+                        self.check(r);
+                        self.campaign = self.catalog.campaigns.first().map(|c| c.id);
+                        self.filter.campaign_only = false;
+                        self.confirm_delete = false;
+                    }
+                    if ui.button("Keep").clicked() {
+                        self.confirm_delete = false;
+                    }
+                });
+            }
+        }
+        ui.horizontal(|ui| {
+            let edit = egui::TextEdit::singleline(&mut self.new_campaign).hint_text("New campaign name").desired_width(ui.available_width() - 80.0);
+            let resp = ui.add(edit);
+            let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if ui.add_enabled(!self.new_campaign.trim().is_empty(), egui::Button::new("Create")).clicked() || enter {
+                match self.catalog.create_campaign(&self.new_campaign) {
+                    Ok(id) => {
+                        self.campaign = Some(id);
+                        self.new_campaign.clear();
+                    }
+                    Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
+                }
+            }
+        });
+        let n = self.catalog.campaign(self.campaign).map_or(0, |c| c.items.len());
+        ui.add_enabled(self.campaign.is_some(), egui::Checkbox::new(&mut self.filter.campaign_only, format!("Show only this campaign ({n})")));
+    }
+
+    fn filters(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.filter.text)
+                    .hint_text("🔍 Name or any tag, e.g. wolf arctic")
+                    .desired_width(ui.available_width() - 48.0),
+            );
+            if ui.add_enabled(!self.filter.text.is_empty(), egui::Button::new("✖").small()).clicked() {
+                self.filter.text.clear();
+            }
+        });
+        ui.horizontal(|ui| {
+            ui.label("Tags in a group:");
+            ui.selectable_value(&mut self.filter.match_all, false, "any of").on_hover_text("arctic or forest");
+            ui.selectable_value(&mut self.filter.match_all, true, "all of").on_hover_text("arctic and forest");
+        });
+        ui.checkbox(&mut self.filter.include_any, "Include items that fit everywhere")
+            .on_hover_text("Heroes and most props have the environment \"any\".");
+        ui.checkbox(&mut self.filter.show_baseline, "Show baseline versions")
+            .on_hover_text("Older, simpler figures that have a detailed version.");
+
+        // Filters chosen from the details pane may belong to a facet without its own section.
+        let extra: Vec<(String, String)> = self
+            .filter
+            .facets
+            .iter()
+            .filter(|(f, _)| !FACETS.iter().any(|(k, _, _)| k == f))
+            .flat_map(|(f, vs)| vs.iter().map(move |v| (f.clone(), v.clone())))
+            .collect();
+        if !extra.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                for (f, v) in extra {
+                    if chip(ui, &format!("{}: {v}  ✖", f.replace('_', " ")), &v, true).clicked() {
+                        self.filter.toggle(&f, &v);
+                    }
+                }
+            });
+        }
+
+        for (i, (facet, title, open)) in FACETS.iter().enumerate() {
+            let mut list = self.counts[i].clone();
+            if list.is_empty() {
+                continue;
+            }
+            let on = self.filter.facets.get(*facet).map_or(0, |s| s.len());
+            let heading = if on > 0 { format!("{title}  ({on} on)") } else { title.to_string() };
+            egui::CollapsingHeader::new(RichText::new(heading).strong()).id_source(facet).default_open(*open).show(ui, |ui| {
+                let total = list.len();
+                if total > MAX_CHIPS {
+                    list.sort_by_key(|(v, n)| (!self.filter.is_on(facet, v), std::cmp::Reverse(*n)));
+                    list.truncate(MAX_CHIPS);
+                    list.sort();
+                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+                    for (v, n) in &list {
+                        if chip(ui, &format!("{v} {n}"), v, self.filter.is_on(facet, v)).clicked() {
+                            self.filter.toggle(facet, v);
+                        }
+                    }
+                });
+                if total > MAX_CHIPS {
+                    ui.label(RichText::new(format!("{} more: use the search box", total - MAX_CHIPS)).weak().small());
+                }
+            });
+        }
+    }
+
+    fn toolbar(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            let total = self.catalog.items.len();
+            ui.label(RichText::new(format!("{} of {}", group_digits(self.shown.len()), group_digits(total))).strong());
+            let filtered = !self.filter.facets.is_empty() || !self.filter.text.is_empty();
+            if ui.add_enabled(filtered, egui::Button::new("Clear filters")).clicked() {
+                self.filter.facets.clear();
+                self.filter.text.clear();
+            }
+            ui.separator();
+            if ui.button("Select all shown").clicked() {
+                self.selected = self.shown.iter().copied().collect();
+            }
+            if ui.add_enabled(!self.selected.is_empty(), egui::Button::new("Select none")).clicked() {
+                self.selected.clear();
+            }
+            ui.label(format!("{} selected", self.selected.len()));
+            ui.separator();
+            let can_add = self.campaign.is_some() && !self.selected.is_empty();
+            if ui
+                .add_enabled(can_add, egui::Button::new("➕ Add to campaign"))
+                .on_hover_text("A battle map also adds the figures and buildings it uses.")
+                .on_disabled_hover_text("Create a campaign on the left and select items first.")
+                .clicked()
+            {
+                let ids = self.ids(self.selected.iter().copied());
+                match self.catalog.add_to_campaign(self.campaign.unwrap(), &ids) {
+                    Ok(n) => self.requests.push(Request::Info(format!("{n} item(s) added"))),
+                    Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
+                }
+            }
+            let campaign_items = self.catalog.campaign(self.campaign).map_or(0, |c| c.items.len());
+            let ready = !self.selected.is_empty() || campaign_items > 0;
+            let idle = self.export.as_ref().map_or(true, |e| e.running.is_none());
+            if ui
+                .add_enabled(ready && idle, egui::Button::new(RichText::new("⚒ Create 3D files…").strong()))
+                .on_disabled_hover_text(if idle { "Select items or fill a campaign first." } else { "An export is running." })
+                .clicked()
+            {
+                self.open_dialog(if self.selected.is_empty() { Scope::Campaign } else { Scope::Selection });
+            }
+            if self.export.as_ref().is_some_and(|e| !e.visible) && ui.button("Show export").clicked() {
+                self.show_export();
+            }
+        });
+    }
+
+    fn grid(&mut self, ui: &mut egui::Ui) {
+        if self.shown.is_empty() {
+            ui.add_space(20.0);
+            ui.vertical_centered(|ui| ui.label(RichText::new("Nothing matches these filters.").weak()));
+            return;
+        }
+        let gap = 8.0;
+        ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
+        let bar = ui.spacing().scroll.bar_width + 8.0;
+        let columns = (((ui.available_width() - bar + gap) / (CARD_W + gap)) as usize).max(1);
+        let rows = self.shown.len().div_ceil(columns);
+        let modifiers = ui.input(|i| i.modifiers);
+        egui::ScrollArea::vertical().id_source("dnd_grid").auto_shrink([false, false]).show_rows(ui, CARD_H, rows, |ui, range| {
+            for row in range {
+                ui.horizontal(|ui| {
+                    for pos in row * columns..((row + 1) * columns).min(self.shown.len()) {
+                        let i = self.shown[pos];
+                        let resp = self.card(ui, i);
+                        if resp.clicked() {
+                            if modifiers.command {
+                                if !self.selected.remove(&i) {
+                                    self.selected.insert(i);
+                                }
+                            } else if modifiers.shift {
+                                let from = self.focus.and_then(|f| self.shown.iter().position(|&s| s == f)).unwrap_or(pos);
+                                self.selected.extend(self.shown[from.min(pos)..=from.max(pos)].iter().copied());
+                            } else {
+                                self.selected = BTreeSet::from([i]);
+                            }
+                            if !modifiers.shift {
+                                self.focus = Some(i);
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    fn card(&mut self, ui: &mut egui::Ui, i: usize) -> egui::Response {
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(CARD_W, CARD_H), egui::Sense::click());
+        if !ui.is_rect_visible(rect) {
+            return resp;
+        }
+        let item = &self.catalog.items[i];
+        let texture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        let selected = self.selected.contains(&i);
+        let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
+        let bg = if resp.hovered() { ui.visuals().widgets.hovered.weak_bg_fill } else { ui.visuals().extreme_bg_color };
+        p.rect_filled(rect, 6.0, bg);
+        let pic = egui::Rect::from_min_size(rect.min + egui::vec2(4.0, 4.0), egui::vec2(CARD_W - 8.0, CARD_W - 8.0));
+        match texture {
+            Some(t) => {
+                let [w, h] = t.size();
+                let scale = pic.width() / w.max(h) as f32;
+                let r = egui::Rect::from_center_size(pic.center(), egui::vec2(w as f32, h as f32) * scale);
+                p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
+            }
+            None => {
+                p.text(pic.center(), egui::Align2::CENTER_CENTER, "…", egui::FontId::proportional(20.0), ui.visuals().weak_text_color());
+            }
+        }
+        let font = egui::FontId::proportional(12.5);
+        let mut job = egui::text::LayoutJob::simple_singleline(item.name.clone(), font, ui.visuals().text_color());
+        job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0);
+        let name = p.layout_job(job);
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 5.0), name, ui.visuals().text_color());
+        let sub = item.values("creature_type").next().or(item.values("set").next()).map_or(item.kind.clone(), |t| format!("{} · {t}", item.kind));
+        p.text(
+            egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0),
+            egui::Align2::LEFT_TOP,
+            sub,
+            egui::FontId::proportional(10.5),
+            ui.visuals().weak_text_color(),
+        );
+        if let Some(n) = self.catalog.campaign(self.campaign).and_then(|c| c.items.get(&item.id)) {
+            let badge = egui::Rect::from_min_size(egui::pos2(pic.right() - 32.0, pic.top() + 4.0), egui::vec2(28.0, 18.0));
+            p.rect_filled(badge, 9.0, GOLD);
+            p.text(badge.center(), egui::Align2::CENTER_CENTER, format!("×{n}"), egui::FontId::proportional(12.0), Color32::BLACK);
+        }
+        if selected {
+            p.rect_stroke(rect.shrink(1.0), 6.0, egui::Stroke::new(2.5_f32, ui.visuals().selection.stroke.color));
+        }
+        resp
+    }
+
+    fn details(&mut self, ui: &mut egui::Ui) {
+        ui.add_space(4.0);
+        if self.selected.len() > 1 {
+            ui.heading(format!("{} selected", self.selected.len()));
+            ui.label("Tags typed below go to every selected item.");
+            self.tag_box(ui);
+            return;
+        }
+        let Some(i) = self.focus.filter(|i| self.selected.is_empty() || self.selected.contains(i)) else {
+            ui.heading("D&D catalog");
+            ui.label("Click a picture for details. ⌘/Ctrl-click and Shift-click select several.");
+            ui.add_space(6.0);
+            ui.label("To prepare a campaign: create it on the left, filter by environment, select what you want, add it, then create the 3D files.");
+            return;
+        };
+        let item = &self.catalog.items[i];
+        let id = item.id.clone();
+        ui.heading(&item.name);
+        ui.label(RichText::new(facts(item)).weak());
+        if let Some(t) = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Sheet)) {
+            let [w, h] = t.size();
+            let width = ui.available_width();
+            ui.image((t.id(), egui::vec2(width, width * h as f32 / w as f32)));
+        }
+
+        if let Some(c) = self.campaign {
+            let have = self.catalog.campaign(Some(c)).and_then(|c| c.items.get(&id).copied()).unwrap_or(0);
+            let mut n = have;
+            ui.horizontal(|ui| {
+                ui.label("Copies in this campaign");
+                if ui.small_button("−").clicked() {
+                    n = n.saturating_sub(1);
+                }
+                ui.add(egui::DragValue::new(&mut n).clamp_range(0..=99));
+                if ui.small_button("+").clicked() {
+                    n = (n + 1).min(99);
+                }
+            });
+            if n != have {
+                let r = self.catalog.set_quantities(c, &[(id.clone(), n)]);
+                self.check(r);
+            }
+        }
+
+        ui.add_space(4.0);
+        ui.label(RichText::new("Tags").strong());
+        ui.label(RichText::new("Click: filter. Right-click: remove.").weak().small());
+        let tags: Vec<(String, String)> = self.catalog.items[i].tags.iter().cloned().collect();
+        let mut remove = None;
+        let mut start = 0;
+        while start < tags.len() {
+            let facet = &tags[start].0;
+            let end = start + tags[start..].iter().take_while(|t| &t.0 == facet).count();
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(4.0, 3.0);
+                ui.label(RichText::new(facet.replace('_', " ")).small().weak());
+                for (f, v) in &tags[start..end] {
+                    let resp = chip(ui, v, v, self.filter.is_on(f, v));
+                    if resp.clicked() {
+                        self.filter.toggle(f, v);
+                    }
+                    if f != "kind" && f != "size" {
+                        resp.context_menu(|ui| {
+                            if ui.button(format!("Remove \"{v}\" from this item")).clicked() {
+                                remove = Some((f.clone(), v.clone()));
+                                ui.close_menu();
+                            }
+                        });
+                    }
+                }
+            });
+            start = end;
+        }
+        if let Some((f, v)) = remove {
+            let r = self.catalog.remove_tag(&[id.clone()], &f, &v);
+            self.check(r);
+        }
+        self.tag_box(ui);
+
+        // Cross references between maps and what stands on them.
+        let mut go = None;
+        let maps = self.catalog.maps_using(&id);
+        if !maps.is_empty() {
+            ui.add_space(4.0);
+            ui.label(RichText::new("Used on maps").strong());
+            for m in maps {
+                if ui.link(&self.catalog.items[m].name).clicked() {
+                    go = Some(m);
+                }
+            }
+        }
+        if let Some(list) = self.catalog.map_items.get(&id) {
+            ui.add_space(4.0);
+            ui.label(RichText::new("On this map").strong());
+            for (other, n) in list {
+                if let Some(o) = self.catalog.index_of(other) {
+                    if ui.link(format!("{n} × {}", self.catalog.items[o].name)).clicked() {
+                        go = Some(o);
+                    }
+                }
+            }
+        }
+        if let Some(o) = go {
+            self.focus = Some(o);
+            self.selected = BTreeSet::from([o]);
+        }
+
+        let item = &self.catalog.items[i];
+        ui.add_space(4.0);
+        egui::CollapsingHeader::new("Description").default_open(false).show(ui, |ui| ui.label(&item.description));
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(&item.source).small().weak());
+            if ui.small_button("Show file").clicked() {
+                self.requests.push(Request::Reveal(self.catalog.root.join(&item.source)));
+            }
+        });
+    }
+
+    fn tag_box(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            let resp = ui.add(
+                egui::TextEdit::singleline(&mut self.tag_input)
+                    .hint_text("boss   or   environment:arctic")
+                    .desired_width(ui.available_width() - 84.0),
+            );
+            let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if (ui.button("Add tag").clicked() || enter) && !self.tag_input.trim().is_empty() {
+                let ids = self.ids(self.selected.iter().copied().chain(self.focus.filter(|_| self.selected.is_empty())));
+                let r = self.catalog.add_tag(&ids, &self.tag_input);
+                if r.is_ok() {
+                    self.tag_input.clear();
+                }
+                self.check(r);
+            }
+        });
+    }
+
+    // ----- export ---------------------------------------------------------
+
+    fn open_dialog(&mut self, scope: Scope) {
+        let (print_quality, fdm, workers) = self
+            .dialog
+            .as_ref()
+            .map_or((true, false, default_workers()), |d| (d.print_quality, d.fdm, d.workers));
+        self.dialog = Some(ExportDialog { scope, folder: self.default_folder(scope), print_quality, fdm, workers });
+    }
+
+    fn default_folder(&self, scope: Scope) -> String {
+        let name = match (scope, self.catalog.campaign(self.campaign)) {
+            (Scope::Campaign, Some(c)) => safe_name(&c.name),
+            _ => "Selection".into(),
+        };
+        engine::home().join("DnD exports").join(name).display().to_string()
+    }
+
+    /// (item index, copies) of what the dialog would build.
+    fn scope_items(&self, scope: Scope) -> Vec<(usize, u32)> {
+        let campaign = self.catalog.campaign(self.campaign);
+        match scope {
+            Scope::Selection => {
+                let copies = |i: usize| campaign.and_then(|c| c.items.get(&self.catalog.items[i].id)).copied().unwrap_or(1);
+                self.selected.iter().map(|&i| (i, copies(i))).collect()
+            }
+            Scope::Campaign => campaign
+                .map(|c| c.items.iter().filter_map(|(id, n)| Some((self.catalog.index_of(id)?, *n))).collect())
+                .unwrap_or_default(),
+        }
+    }
+
+    fn export_dialog(&mut self, ctx: &egui::Context) {
+        let Some(mut dlg) = self.dialog.take() else { return };
+        if self.python.is_none() && self.python_rx.is_none() {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(engine::find_python(false));
+            });
+            self.python_rx = Some(rx);
+        }
+        let counts = [Scope::Selection, Scope::Campaign].map(|s| self.scope_items(s).len());
+        let (mut open, mut start, mut close, mut setup) = (true, false, false, false);
+        egui::Window::new("Create 3D files")
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                ui.set_width(460.0);
+                egui::Grid::new("export_grid").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
+                    ui.label("Build");
+                    ui.horizontal(|ui| {
+                        let before = dlg.scope;
+                        ui.add_enabled_ui(counts[0] > 0, |ui| {
+                            ui.radio_value(&mut dlg.scope, Scope::Selection, format!("selected items ({})", counts[0]))
+                        });
+                        ui.add_enabled_ui(counts[1] > 0, |ui| {
+                            ui.radio_value(&mut dlg.scope, Scope::Campaign, format!("whole campaign ({})", counts[1]))
+                        });
+                        if dlg.scope != before && dlg.folder == self.default_folder(before) {
+                            dlg.folder = self.default_folder(dlg.scope);
+                        }
+                    });
+                    ui.end_row();
+                    ui.label("Quality");
+                    ui.horizontal(|ui| {
+                        ui.radio_value(&mut dlg.print_quality, false, "Draft (quick preview)");
+                        ui.radio_value(&mut dlg.print_quality, true, "Print (full detail, slow)");
+                    });
+                    ui.end_row();
+                    ui.label("Printer");
+                    ui.horizontal(|ui| {
+                        ui.radio_value(&mut dlg.fdm, false, "Resin");
+                        ui.radio_value(&mut dlg.fdm, true, "Filament (FDM)")
+                            .on_hover_text("Thin parts are thickened to at least 1.0 mm.");
+                    });
+                    ui.end_row();
+                    ui.label("At the same time");
+                    ui.add(egui::Slider::new(&mut dlg.workers, 1..=8).text("items"))
+                        .on_hover_text("More is faster but needs more memory.");
+                    ui.end_row();
+                    ui.label("Folder");
+                    ui.horizontal(|ui| {
+                        ui.add(egui::TextEdit::singleline(&mut dlg.folder).desired_width(260.0));
+                        if ui.button("Browse…").clicked() {
+                            if let Some(p) = rfd::FileDialog::new().set_title("Folder for the 3D files").pick_folder() {
+                                dlg.folder = p.display().to_string();
+                            }
+                        }
+                    });
+                    ui.end_row();
+                });
+                ui.label(RichText::new("Files of the same name in that folder are replaced. Battle maps are written as PDF.").weak().small());
+                ui.add_space(6.0);
+                let ready = match &self.python {
+                    None => {
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label("Looking for Python…");
+                        });
+                        false
+                    }
+                    Some(Ok(p)) => {
+                        ui.label(RichText::new(format!("Python: {p}")).weak().small());
+                        true
+                    }
+                    Some(Err(e)) => {
+                        ui.label(RichText::new(format!("Python is not ready: {e}")).color(Color32::from_rgb(255, 150, 100)));
+                        if ui.button("Set up Python").on_hover_text("Downloads the 3D packages into their own folder (a few minutes, once).").clicked() {
+                            setup = true;
+                        }
+                        false
+                    }
+                };
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    let n = counts[(dlg.scope == Scope::Campaign) as usize];
+                    let go = ready && n > 0 && !dlg.folder.trim().is_empty();
+                    if ui.add_enabled(go, egui::Button::new(RichText::new(format!("⚒ Create {n} item(s)")).strong())).clicked() {
+                        start = true;
+                    }
+                    if ui.button("Cancel").clicked() {
+                        close = true;
+                    }
+                });
+            });
+        if setup {
+            self.setup = Some(Setup { running: Some(engine::start_python_setup()), log: Vec::new(), result: None });
+        }
+        if start {
+            self.start(&dlg);
+        } else if open && !close {
+            self.dialog = Some(dlg);
+        }
+    }
+
+    fn start(&mut self, dlg: &ExportDialog) {
+        let items = self.scope_items(dlg.scope);
+        let tasks: Vec<Task> = items
+            .iter()
+            .map(|&(i, _)| {
+                let it = &self.catalog.items[i];
+                Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone() }
+            })
+            .collect();
+        let label = match (dlg.scope, self.catalog.campaign(self.campaign)) {
+            (Scope::Campaign, Some(c)) => c.name.clone(),
+            _ => "Selection".into(),
+        };
+        let out = expand_home(&dlg.folder);
+        let job = Job {
+            root: self.catalog.root.clone(),
+            out: out.clone(),
+            print_quality: dlg.print_quality,
+            fdm: dlg.fdm,
+            workers: dlg.workers,
+            tasks: tasks.clone(),
+        };
+        let n = tasks.len();
+        self.export = Some(Export {
+            running: Some(engine::start_export(job)),
+            tasks,
+            states: vec![State::Waiting; n],
+            files: vec![Vec::new(); n],
+            quantities: items.iter().map(|&(_, q)| q).collect(),
+            out,
+            label,
+            log: Vec::new(),
+            begun: Instant::now(),
+            ended: None,
+            visible: true,
+        });
+    }
+
+    fn setup_window(&mut self, ctx: &egui::Context) {
+        let Some(s) = &mut self.setup else { return };
+        let mut close = false;
+        egui::Window::new("Setting up Python").collapsible(false).default_width(520.0).show(ctx, |ui| {
+            match &s.result {
+                None => {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label("Downloading and installing the 3D packages…");
+                    });
+                }
+                Some(Ok(())) => {
+                    ui.label("Python is ready.");
+                }
+                Some(Err(e)) => {
+                    ui.label(RichText::new(e).color(Color32::from_rgb(255, 150, 100)));
+                }
+            }
+            log_view(ui, &s.log);
+            if ui.button(if s.running.is_some() { "Cancel" } else { "Close" }).clicked() {
+                close = true; // dropping the handle stops the work
+            }
+        });
+        if close {
+            self.setup = None;
+        }
+    }
+
+    fn export_window(&mut self, ctx: &egui::Context) {
+        let Some(e) = self.export.as_mut().filter(|e| e.visible) else { return };
+        let (total, done) = (e.tasks.len(), e.done());
+        let count = |o: fn(&Outcome) -> bool| e.states.iter().filter(|s| matches!(s, State::Done(x) if o(x))).count();
+        let failed = count(|o| matches!(o, Outcome::Failed(_)));
+        let flagged = count(|o| *o == Outcome::Flagged);
+        let (mut hide, mut cancel, mut open_export, mut reveal) = (false, false, false, false);
+        egui::Window::new(format!("Creating 3D files: {}", e.label))
+            .id(egui::Id::new("export_window"))
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                ui.set_width(560.0);
+                let good = matches!(&e.ended, Some((_, Ok(())))) && failed < total;
+                if self.animate && (e.running.is_some() || good) {
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(560.0, 260.0), egui::Sense::hover());
+                    let finished = e.ended.as_ref().map(|(t, _)| t.elapsed().as_secs_f32());
+                    anim::draw_printer(ui.painter(), rect, e.begun.elapsed().as_secs_f32(), finished);
+                }
+                ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} of {total}")).fill(Color32::from_rgb(176, 62, 48)));
+                match &e.ended {
+                    None => {
+                        let secs = e.begun.elapsed().as_secs();
+                        let mut text = format!("{} elapsed", clock(secs));
+                        if done > 0 {
+                            let left = secs as f64 / done as f64 * (total - done) as f64;
+                            text += &format!(", about {} left", clock(left as u64));
+                        }
+                        ui.label(text);
+                    }
+                    Some((_, Err(err))) => {
+                        ui.label(RichText::new(format!("Stopped: {err}. {} item(s) were finished.", done - failed)).color(Color32::from_rgb(255, 150, 100)));
+                    }
+                    Some((_, Ok(()))) => {
+                        let files: usize = e.files.iter().map(Vec::len).sum();
+                        ui.label(RichText::new(format!("{} of {total} built, {files} file(s).", total - failed)).strong());
+                    }
+                }
+                if flagged > 0 {
+                    ui.label(format!("{flagged} built, but did not pass the printability check: inspect before printing."));
+                }
+
+                egui::ScrollArea::vertical().id_source("export_items").max_height(130.0).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    // Working first, then problems, then waiting, then finished.
+                    let mut order: Vec<usize> = (0..total).collect();
+                    order.sort_by_key(|&i| match &e.states[i] {
+                        State::Working(_) => 0,
+                        State::Done(Outcome::Failed(_)) => 1,
+                        State::Done(Outcome::Flagged) => 2,
+                        State::Waiting => 3,
+                        State::Done(Outcome::Built) => 4,
+                    });
+                    for i in order {
+                        let (mark, text, color) = match &e.states[i] {
+                            State::Waiting => ("·", "waiting".to_string(), ui.visuals().weak_text_color()),
+                            State::Working(t) if e.running.is_some() => ("⚒", clock(t.elapsed().as_secs()), GOLD),
+                            State::Working(_) => ("·", "not finished".into(), ui.visuals().weak_text_color()),
+                            State::Done(Outcome::Built) => ("✔", format!("{} file(s)", e.files[i].len()), Color32::from_rgb(120, 200, 130)),
+                            State::Done(Outcome::Flagged) => ("⚠", "check before printing".into(), Color32::from_rgb(240, 180, 90)),
+                            State::Done(Outcome::Failed(why)) => ("✖", why.clone(), Color32::from_rgb(255, 120, 110)),
+                        };
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(mark).color(color));
+                            ui.label(&e.tasks[i].name);
+                            ui.add(egui::Label::new(RichText::new(text).color(color).small()).truncate(true));
+                        });
+                    }
+                });
+                egui::CollapsingHeader::new("Log").id_source("export_log").show(ui, |ui| log_view(ui, &e.log));
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    if e.running.is_some() {
+                        if ui.button("Hide (keeps working)").clicked() {
+                            hide = true;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            cancel = true;
+                        }
+                    } else {
+                        let any_stl = e.files.iter().flatten().any(|f| f.extension().is_some_and(|x| x == "stl"));
+                        if ui.add_enabled(any_stl, egui::Button::new(RichText::new("Open in viewer").strong())).clicked() {
+                            open_export = true;
+                        }
+                        if ui.add_enabled(e.out.is_dir(), egui::Button::new("Show folder")).clicked() {
+                            reveal = true;
+                        }
+                        if ui.button("Close").clicked() {
+                            hide = true;
+                        }
+                    }
+                });
+            });
+        if cancel {
+            if let Some(r) = &e.running {
+                r.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+        }
+        if reveal {
+            self.requests.push(Request::Reveal(e.out.clone()));
+        }
+        if open_export {
+            let mut tags = Vec::new();
+            for (task, files) in e.tasks.iter().zip(&e.files) {
+                let Some(i) = self.catalog.index_of(&task.item_id) else { continue };
+                let list = library_tags(&self.catalog.items[i]);
+                tags.extend(files.iter().map(|f| (f.clone(), list.clone())));
+            }
+            self.requests.push(Request::OpenExport { folder: e.out.clone(), tags });
+            hide = true;
+        }
+        if hide {
+            e.visible = false;
+        }
+    }
+}
+
+/// Tags an exported file gets in the viewer's own library.
+fn library_tags(item: &Item) -> Vec<String> {
+    ["environment", "kind", "creature_type", "race", "theme", "set", USER_FACET]
+        .iter()
+        .flat_map(|f| item.values(f))
+        .filter(|v| *v != ANY)
+        .map(String::from)
+        .collect()
+}
+
+fn write_print_list(e: &Export) -> std::io::Result<()> {
+    let quote = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
+    let mut text = String::from("name,copies,status,files\n");
+    for i in 0..e.tasks.len() {
+        let status = match &e.states[i] {
+            State::Done(Outcome::Built) => "built",
+            State::Done(Outcome::Flagged) => "check before printing",
+            State::Done(Outcome::Failed(_)) => "failed",
+            _ => "not built",
+        };
+        let files: Vec<String> =
+            e.files[i].iter().map(|f| f.strip_prefix(&e.out).unwrap_or(f).display().to_string()).collect();
+        text += &format!("{},{},{status},{}\n", quote(&e.tasks[i].name), e.quantities[i], quote(&files.join("; ")));
+    }
+    std::fs::write(e.out.join("print_list.csv"), text)
+}
+
+fn facts(item: &Item) -> String {
+    let mut v = vec![item.kind.clone()];
+    if let Some(b) = item.base_mm {
+        v.push(format!("{b:.0} mm base"));
+    }
+    if let Some(h) = item.height_mm {
+        v.push(format!("{h:.0} mm tall"));
+    }
+    if let Some((w, h)) = item.grid {
+        v.push(format!("{w} × {h} squares"));
+    }
+    if item.superseded {
+        v.push("baseline version".into());
+    }
+    v.join("  ·  ")
+}
+
+fn chip(ui: &mut egui::Ui, text: &str, tag: &str, on: bool) -> egui::Response {
+    let base = tag_color(tag);
+    let fill = if on { base } else { base.gamma_multiply(0.35) };
+    let mut b = egui::Button::new(RichText::new(text).color(Color32::WHITE).small()).fill(fill).rounding(8.0);
+    if on {
+        b = b.stroke(egui::Stroke::new(1.0_f32, Color32::WHITE));
+    }
+    ui.add(b)
+}
+
+fn log_view(ui: &mut egui::Ui, log: &[String]) {
+    let tail = &log[log.len().saturating_sub(300)..];
+    egui::ScrollArea::vertical().id_source("log_scroll").max_height(140.0).stick_to_bottom(true).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        for l in tail {
+            ui.label(RichText::new(l).monospace().small());
+        }
+    });
+}
+
+fn clock(secs: u64) -> String {
+    if secs >= 3600 {
+        format!("{} h {:02} min", secs / 3600, secs % 3600 / 60)
+    } else if secs >= 60 {
+        format!("{} min {:02} s", secs / 60, secs % 60)
+    } else {
+        format!("{secs} s")
+    }
+}
+
+fn default_workers() -> usize {
+    std::thread::available_parallelism().map(|n| n.get() / 2).unwrap_or(2).clamp(1, 4)
+}
+
+/// A folder name that every system accepts.
+fn safe_name(s: &str) -> String {
+    let s: String = s.chars().map(|c| if c.is_alphanumeric() || " -_'".contains(c) { c } else { '_' }).collect();
+    let s = s.trim().to_string();
+    if s.is_empty() { "Campaign".into() } else { s }
+}
+
+fn expand_home(s: &str) -> PathBuf {
+    let s = s.trim();
+    match s.strip_prefix("~/").or_else(|| s.strip_prefix("~\\")) {
+        Some(rest) => engine::home().join(rest),
+        None => Path::new(s).to_path_buf(),
+    }
+}

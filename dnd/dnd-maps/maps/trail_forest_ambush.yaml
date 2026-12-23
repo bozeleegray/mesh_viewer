@@ -1,0 +1,117 @@
+# Forest Trail Ambush (issue #411). Grid: columns A..AT, rows 1..34; regions
+# are inclusive corners "C4-H9". Natural shapes use continuous grid
+# positions [x, y] in squares (x east from the west edge, y south from the
+# north edge; square C4 has its centre at [2.5, 3.5]). A square belongs to a
+# shape when its centre lies inside the smooth shape; the drawn edge adds
+# natural noise. Layer 21 shows the exact squares.
+key: trail_forest_ambush
+title: Forest Trail Ambush
+subtitle: A woodland road where a goblin band waits on a ridge
+set: dnd-maps - Adventure maps
+version: "1.1"
+date: "2026-12-14"
+issue: 411
+base: forest_floor
+
+terrain:
+  - {kind: grass, name: clearing,
+     poly: [[37.0, 23.0], [39.6, 22.6], [41.9, 23.5], [42.7, 25.9], [42.3, 28.3], [40.4, 29.5],
+            [37.9, 29.3], [36.2, 27.8], [36.0, 25.0]]}
+  # ridge: an irregular plateau inside P6-AF14 with a 1-square steep bank
+  - {kind: ridge_top, name: ridge,
+     poly: [[16.4, 6.2], [18.3, 5.3], [20.4, 5.8], [22.6, 5.1], [25.0, 5.7], [27.4, 5.2], [29.6, 5.6],
+            [31.4, 6.9], [31.0, 8.9], [31.7, 10.6], [31.2, 12.4], [31.6, 13.4], [29.6, 14.0], [27.7, 13.5],
+            [25.4, 14.1], [23.0, 13.6], [20.6, 14.2], [18.2, 13.7], [16.1, 13.9], [15.2, 12.2], [15.8, 10.4],
+            [15.2, 8.6]]}
+  - {kind: bank, name: ridge bank, band_of: ridge, width: 1}
+  - {kind: undergrowth, name: undergrowth,
+     blobs: [{center: [18.6, 9.0], radius: [1.7, 1.4]}, {center: [24.2, 8.5], radius: [1.6, 1.0]},
+             {center: [28.7, 11.2], radius: [1.5, 1.2]}]}
+  # trail: enters the west edge on rows 20-21, bends north-east past the
+  # snare (T19), climbs under the fallen tree, runs below the ridge over the
+  # ford, and leaves the east edge on rows 12-13
+  - {kind: trail, name: trail, width: 2.2,
+     curve: [[-1.5, 20.0], [4.0, 20.1], [8.0, 20.3], [12.0, 19.9], [16.0, 19.0], [20.0, 18.7], [23.5, 19.0],
+             [25.8, 18.3], [26.4, 16.9], [27.6, 15.9], [31.0, 15.4], [34.0, 15.5], [37.0, 15.2], [39.5, 13.8],
+             [42.0, 12.4], [47.5, 12.0]]}
+  - {kind: stream, name: stream, width: 2.1, width_var: 0.18,
+     curve: [[36.0, -1.5], [35.6, 2.0], [34.4, 4.6], [33.5, 7.5], [34.2, 10.5], [33.7, 13.5], [34.0, 15.5],
+             [34.4, 17.5], [33.6, 20.0], [32.9, 23.0], [33.6, 26.0], [32.7, 29.0], [33.2, 32.0], [32.6, 35.5]]}
+
+elevation:
+  - {terrain: ridge, height: 10, bank: 1, label: "Ridge +10 ft"}
+spot_heights:
+  - {at: X11, text: "+10"}
+  - {at: R17, text: "0"}
+  - {at: AH21, text: "-2"}
+  - {at: AN26, text: "0"}
+
+features:
+  - {name: fallen tree, type: log, rect: Y18-AB18, difficult: true, cover: half,
+     from: [24.05, 17.6], to: [27.95, 17.4]}
+  - {name: cart, type: cart, cells: [H21], blocks: true, cover: three-quarters, prop: cart}
+  - {name: barrels, type: barrels, cells: [I22], blocks: true, prop: barrels}
+  - {name: log footbridge, type: footbridge, rect: AG18-AJ18, passable: true}
+  - {name: stone ring, type: stone_ring, rect: AL25-AO28, center: [39.0, 26.0], radius: 1.55}
+
+trees:
+  density: {forest_floor: 0.95, ridge_top: 0.4}
+  conifer_share: 0.25
+  fixed: [AQ10, AQ15]
+  clear: [AK24-AP29, X17-AC17, I19-L19, AF17-AF18, AK17-AK18]
+
+routes:
+  - {name: trail, width: 1, kinds: [trail], from: A20, to: AT12}
+  - {name: footbridge crossing, width: 1, kinds: [trail], features: [log footbridge], from: AG18, to: AJ18}
+
+labels:
+  - {text: Old Forest Road, at: [3.6, 20.0], size: 16}
+  - {text: "to the village", at: [2.2, 21.7], size: 11}
+  - {text: "to the hills", at: [44.0, 10.6], size: 11}
+  - {text: "Ridge (+10 ft)", at: [23.5, 6.9], size: 16}
+  - {text: Mossy Brook, at: [33.9, 9.0], size: 14, angle: 84}
+  - {text: Ford, at: [34.0, 15.0], size: 12}
+  - {text: Log footbridge, at: [34.0, 18.75], size: 10}
+  - {text: Fallen tree, at: [25.2, 16.9], size: 10}
+  - {text: Abandoned cart, at: [7.5, 21.9], size: 10}
+  - {text: Stone-ring clearing, at: [39.0, 23.7], size: 14}
+
+lighting:
+  dim: {kinds: [forest_floor, ridge_top, undergrowth, bank]}
+  note: "Dusk: dim light everywhere under the trees; the trail, brook and clearing are in bright light (sunset)."
+
+layout:
+  cartouche: B31-O33
+  scale: AM2-AT6
+
+beginner:
+  callouts:
+    - {near: B24-H25, text: "Trees give half cover; the cart gives three-quarters cover."}
+    - {near: S2-Z3, text: "The ridge is high ground: climbing the bank costs extra movement."}
+    - {near: AK18-AR19, text: "Wading the stream is difficult terrain."}
+
+secrets:
+  - {id: T1, at: T19, text: "Snare trap on the trail: DC 12 Wisdom (Perception) to spot; DC 12 Dexterity save or restrained (escape DC 12)."}
+  - {id: T2, cells: [AQ12, AQ13], at: AQ12, wire: [AQ10, AQ15],
+     text: "Trip-wire bell line strung between two trees across the trail: DC 13 Perception to spot; ringing it alerts the goblins on the ridge."}
+  - {id: S1, at: AN26, text: "Goblin loot cache under a loose stone in the ring: 23 gp, a silver locket, 2 potions of healing."}
+
+encounters:
+  - {key: goblin_archer, at: U13}
+  - {key: goblin_archer, at: Y12}
+  - {key: goblin_archer, at: AC13}
+  - {key: goblin_boss, at: X10}
+  - {key: goblin_scimitar, at: Y17}
+  - {key: goblin_scimitar, at: AB17}
+  - {key: goblin_scimitar, at: S9}
+  - {key: goblin_scimitar, at: AC11}
+  - {key: wolf, at: AL25}
+  - {key: wolf, at: AO28}
+party:
+  - {id: P, at: A20}
+encounter_text: >-
+  Goblin ambush (medium for four level-1 characters). Archers shoot from the ridge
+  top with half cover from the bank; two scimitar goblins wait behind the fallen
+  tree and two in the undergrowth. The boss signals the attack when the party
+  reaches the fallen tree or rings the bell line (T2). The wolves in the clearing
+  join at the end of round 2 if they hear fighting.

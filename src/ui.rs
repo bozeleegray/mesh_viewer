@@ -17,6 +17,15 @@ const ROW_H_THUMB: f32 = 58.0;
 pub fn draw(ctx: &egui::Context, app: &mut App) {
     app.thumbs.poll(ctx);
     top_bar(ctx, app);
+    if app.show_catalog {
+        if let Some(cat) = &mut app.catalog {
+            cat.draw(ctx);
+            cat.draw_windows(ctx);
+        }
+        dialogs(ctx, app);
+        app.splash.draw(ctx);
+        return;
+    }
     if app.show_library {
         library_panel(ctx, app);
     }
@@ -34,7 +43,11 @@ pub fn draw(ctx: &egui::Context, app: &mut App) {
     app.viewport3d = Viewport { x, y, width: w, height: h };
 
     viewport_overlay(ctx, app, r);
+    if let Some(cat) = &mut app.catalog {
+        cat.draw_windows(ctx);
+    }
     dialogs(ctx, app);
+    app.splash.draw(ctx);
 }
 
 // ---------------------------------------------------------------------------
@@ -78,6 +91,15 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                 }
             });
             ui.menu_button("View", |ui| {
+                if ui.checkbox(&mut app.show_catalog, "D&D catalog   D").changed() && app.show_catalog {
+                    app.actions.push(Action::OpenCatalog);
+                }
+                let mut animate = !app.config.no_animations;
+                if ui.checkbox(&mut animate, "Animations").on_hover_text("At start-up and while 3D files are created").changed() {
+                    app.config.no_animations = !animate;
+                    app.config.save();
+                }
+                ui.separator();
                 ui.checkbox(&mut app.show_library, "Library panel   L");
                 ui.checkbox(&mut app.show_view_panel, "View tools panel   V");
                 ui.separator();
@@ -97,8 +119,21 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
             }
 
             ui.separator();
-            ui.toggle_value(&mut app.show_library, "📂 Library");
-            ui.toggle_value(&mut app.show_view_panel, "👁 View tools");
+            if ui.toggle_value(&mut app.show_catalog, "🎲 D&D catalog").changed() && app.show_catalog {
+                app.actions.push(Action::OpenCatalog);
+            }
+            if !app.show_catalog {
+                ui.toggle_value(&mut app.show_library, "📂 Library");
+                ui.toggle_value(&mut app.show_view_panel, "👁 View tools");
+            }
+            if let Some(cat) = &mut app.catalog {
+                if let Some(text) = cat.export_status() {
+                    ui.spinner();
+                    if ui.link(text).clicked() {
+                        cat.show_export();
+                    }
+                }
+            }
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if let Some(s) = &app.status {
@@ -131,7 +166,7 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
 // Library panel
 // ---------------------------------------------------------------------------
 
-fn tag_color(tag: &str) -> Color32 {
+pub fn tag_color(tag: &str) -> Color32 {
     let mut h: u32 = 2166136261;
     for b in tag.to_lowercase().bytes() {
         h = (h ^ b as u32).wrapping_mul(16777619);
@@ -213,7 +248,7 @@ fn library_header(ui: &mut egui::Ui, app: &mut App) {
     ui.horizontal(|ui| {
         let edit = egui::TextEdit::singleline(&mut app.filter.text)
             .hint_text("🔍 Filter by name, folder or tag   (#tag = tags only)")
-            .desired_width(ui.available_width() - 24.0);
+            .desired_width(ui.available_width() - 48.0);
         let resp = ui.add(edit);
         if app.focus_filter {
             resp.request_focus();
@@ -249,7 +284,7 @@ fn library_header(ui: &mut egui::Ui, app: &mut App) {
         let current = app.filter.folder.clone().unwrap_or_else(|| "All folders".to_string());
         egui::ComboBox::from_id_source("folder_filter")
             .selected_text(current)
-            .width(ui.available_width() - 8.0)
+            .width(ui.available_width() - 28.0)
             .show_ui(ui, |ui| {
                 ui.selectable_value(&mut app.filter.folder, None, "All folders");
                 for f in folders.iter().filter(|f| !f.is_empty()) {
@@ -1288,6 +1323,7 @@ fn help_window(ctx: &egui::Context, app: &mut App) {
                 ("G / A / X", "Grid / axes / size box"),
                 ("B", "Dark / light background"),
                 ("L / V", "Library / view tools panel"),
+                ("D", "D&D catalog"),
                 ("⌘O / O", "Open folder / open file"),
                 ("⌘F", "Filter the library"),
                 ("⌘A", "Select every listed model"),
