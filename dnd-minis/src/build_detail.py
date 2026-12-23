@@ -120,6 +120,8 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "ahool": "detailed.ahool",
           "selkie": "detailed.selkie",
           "puca": "detailed.puca",
+          "lindworm": "detailed.lindworm",
+          "nixie": "detailed.nixie",
           "firebird": "detailed.firebird",
           "thunderbird": "detailed.thunderbird",
           "bunyip": "detailed.bunyip",
