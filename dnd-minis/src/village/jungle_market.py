@@ -77,7 +77,7 @@ def thatch_roof(B, zw, rng, over=2.6, pitch=50.0, wall=WALL, hc=3.2, gap=0.35):
 # ------------------------------------------------------------------ cane walls
 def cane_cuts(L, z0, z1, skip=()):
     """Cutters: V-grooves between upright canes (face-local). skip: (u, half width) stretches left plain at openings."""
-    p, d = fdm_pick(2.1, 3.0), 0.4
+    p, d = fdm_pick(2.1, 4.0), 0.4
     n = max(1, int(round(L / p)))
     return U([hull([(u + a, y, z) for z in (z0, z1) for a, y in ((-d - 0.3, -0.3), (d + 0.3, -0.3), (0, d))]) for u in -L / 2 + L / n * np.arange(1, n) if all(abs(u - c) > w for c, w in skip)])
 
@@ -130,7 +130,8 @@ def feather(L, W, t):
 def feather_shield(u, z, r, kind, y0=-1.5):
     """Round shield hung on a face (face-local): domed disc, rim, device, and a fringe of feathers below."""
     t = fdm_pick(1.0, 1.3)
-    m = [cyl_y(u, z, r, y0 + 0.5, 0.4, 36), cyl_y(u, z, r, y0, 0.4, 36) - cyl_y(u, z, r - fdm_pick(0.7, 1.1), y0 - 1, 0.5, 36)]
+    yb = 0.7                                                          # rooted under the grooves of a cane wall
+    m = [cyl_y(u, z, r, y0 + fdm_pick(0.5, 0.35), yb, 36), cyl_y(u, z, r, y0, yb, 36) - cyl_y(u, z, r - fdm_pick(0.7, 1.1), y0 - 1, yb + 0.1, 36)]
     k = r * 0.56
     if kind == 0:
         m.append(sun_disk(u, z, k * 1.15, y0 - 0.1, 0.2))
@@ -140,7 +141,7 @@ def feather_shield(u, z, r, kind, y0=-1.5):
         m += [cyl_y(u, z, k, y0 - 0.1, 0.2, 24) - cyl_y(u, z, k * 0.45, y0 - 1, y0 + 0.5, 16)]
     else:
         m.append(jaguar_mask(u, z, k * 0.95, y0 - 0.1, 0.2))
-    m += [feather(r * 1.25, r * 0.55, t).rotate((0, 180 + a, 0)).translate((u - 0.9 * r * math.sin(math.radians(a)), 0.35 - t / 2, z - 0.8 * r * math.cos(math.radians(a)))) for a in (-34, -11, 11, 34)]
+    m += [feather(r * 1.25, r * fdm_pick(0.55, 0.75), t).rotate((0, 180 + a, 0)).translate((u - 0.9 * r * math.sin(math.radians(a)), 0.35 - t / 2, z - 0.8 * r * math.cos(math.radians(a)))) for a in fdm_pick((-34, -11, 11, 34), (-32, 0, 32))]
     return U(m)
 
 
@@ -150,7 +151,7 @@ def headdress(x, y, z, s=1.0, h=11.0):
     zc = z + h + 2.6 * s
     m = [lathe([(0, -0.3), (3.4 * s, -0.3), (3.4 * s, 0.9), (2.4 * s, 1.9), (1.2, 2.6), (1.2, h - 1.2), (2.3 * s, h), (2.3 * s, h + 0.8), (0, h + 0.8)], x, y, z, 28)]
     m += [ball(x, y, zc, 2.5 * s, (1, 1, 1.15), 24), cyl(x, y, zc + 0.2 * s, 2.9 * s, 1.7, 28), jaguar_mask(x, zc + 1.0, 2.0 * s, y - 3.7 * s, y - 1.5)]
-    for q, L, W, yy in ((9, 9.6 * s, 2.3 * s, 0.9), (8, 6.4 * s, 2.0 * s, -0.5)) if s > 0.8 else ((5, 9.6 * s, 3.2 * s, 0.7), (4, 6.0 * s, 3.0 * s, -0.4)):
+    for q, L, W, yy in ((9, 9.6 * s, 2.3 * s, 0.9), (8, 6.4 * s, 2.0 * s, -0.5)):
         m += [feather(L, W, t).rotate((0, a, 0)).translate((x + 2.0 * s * math.sin(math.radians(a)), y + yy, zc + 1.2 * s + 1.6 * s * math.cos(math.radians(a)))) for a in np.linspace(-58, 58, q)]
     m += [ball(x + q * 2.9 * s, y - 0.3, zc - 0.2, fdm_pick(0.8, 0.95), (1, 1, 1.2), 14) for q in (-1, 1)]
     return U(m)
@@ -234,6 +235,11 @@ def folded(x, y, z, w, d, n):
         a, b, c = w / 2 - 0.15 * (k % 2), d / 2 - 0.15 * (k % 2), z + k * h
         out.append(hull([(x + s * (a - e), y + q * (b - e), c + g) for s in (-1, 1) for q in (-1, 1) for e, g in ((0.3, -0.1), (0, 0.3), (0, h - 0.3), (0.3, h))]))
     return U(out)
+
+
+def small(plant, *a):
+    """A small plant; left out in FDM mode, where its leaf tips would be under the minimum."""
+    return Manifold() if config.FDM else plant(*a)
 
 
 def _moss(sf, area, n, rng, depth=0.2):
@@ -353,7 +359,7 @@ def market(seed=130):
             U([sun_disk(0, PH + 14.0, 5.0, -0.9, 0.4).rotate((0, 0, 180)).translate((0, SD - 0.4, 0))]),
             U([serpent_band(-7.4, 7.4, PH + 4.8, 4.6, -0.9, 0.4).rotate((0, 0, 180)).translate((0, SD - 0.4, 0))])]
     back[0] = back[0] + U([step_fret(u, PH + 7.0, 1.7, -0.7, 0.4, 1 if u > 0 else -1).rotate((0, 0, 180)).translate((0, SD - 0.4, 0)) for u in (-5.0, 5.0)])
-    XC, YS = 24.4, 12.9
+    XC, YS = 24.5, 13.5                                               # post feet leave 25.5 mm clear both ways
     N = lambda m, x: m.translate((x, YS, 0))
     S = lambda m, x: m.rotate((0, 0, 180)).translate((x, -YS, 0))
     m = [plate, N(U(a + [back[0]]), -XC), N(U(b + [back[1]]), XC), S(U(c + [back[2]]), -XC), _marker(XC, -17.0, rng)]
@@ -362,14 +368,14 @@ def market(seed=130):
     m = U(m)
     sf = Surface(m)
     gr = [_moss(sf, P, fdm_pick(1500, 900), rng), broadleaf(XC + 9.6, -10.6, PH, 3.4, rng, 5), fern(XC - 8.6, -15.4, PH, 3.0, rng, 7),
-          fern(0.0, 22.0, PH, 3.6, rng), broadleaf(5.0, 23.0, PH, 2.6, rng, 5), broadleaf(-4.6, 22.6, PH, 3.0, rng, 5), broadleaf(-9.0, -21.6, PH, 3.0, rng, 5), fern(-4.0, -22.4, PH, 2.8, rng, 7),
+          fern(0.0, 22.0, PH, 3.6, rng), broadleaf(5.0, 23.0, PH, 2.6, rng, 5), small(broadleaf, -4.6, 22.6, PH, 3.0, rng, 5), broadleaf(-9.0, -21.6, PH, 3.0, rng, 5), small(fern, -4.0, -22.4, PH, 2.8, rng, 7), 
           vine(sf, [(-33, PH + 1), (-31, PH + 8), (-33.6, PH + 16), (-32, zb)], rng, 180), vine(sf, [(17, PH + 1), (19, PH + 9), (16, PH + 18)], rng, 180), 
           vine(sf, [(XC - 3, PH + 1), (XC - 2.6, PH + 8), (XC - 3.0, PH + 16), (XC - 1.6, PH + 22)], rng, 0),
           litter(sf, [(-36, 36, -23, -20), (-36, 36, 20, 23), (-10, 10, -20, 20)], fdm_pick(24, 14), rng)]
     out = {"plaza": U([m] + gr) ^ box(-38.0, 38.0, -25.3, 25.3, 0, 200)}
     for k, (x, y0) in {"fruit": (-XC, YS), "feathers": (XC, YS), "pottery": (-XC, -YS - SD)}.items():
         B = (x - SW / 2, x + SW / 2, y0, y0 + SD)
-        r = thatch_roof(B, ZS, rng, 2.5, 50.0)
+        r = thatch_roof(B, ZS, rng, 2.2, 50.0)
         sr = Surface(r)
         r = U([r, vine(sr, [(x - 10, y0 - 1), (x - 6, y0 + 1.6), (x - 3, y0 + 0.4), (x + 1, y0 + 2.0)], rng, None), vine(sr, [(x + 1, y0 + 11), (x + 4, y0 + 8.4), (x + 8, y0 + 9.6)], rng, None)])
         out["roof_" + k] = r ^ box(-38.0, 38.0, -25.3, 25.3, ZS, 200)
@@ -411,12 +417,12 @@ def cacao_house(seed=131):
     house = cane_house(B, ZF, ZW, rng, ("front", 0.0), wins)
     base = U([D(U([plate, pl] + st), [path, flags(*inset(I, 0.3), ZF, rng, 5.6)]), house])
     # outside: cacao trees on the wall faces, pods over the door, masks
-    x = [on_side(jaguar_mask(0, ZF + 34.2 - 0.6, 1.9, -1.9, 0.4), "front", B)]
+    x = [on_side(jaguar_mask(0, ZF + 33.6, 1.9, -1.9, 0.4), "front", B)]
     x += [on_side(pod_relief(q * 10.6, ZF + z, 2.3, q * a), "front", B) for q in (-1, 1) for z, a in ((13.0, 14), (19.0, -14), (25.0, 14))]
     x += [on_side(rod((q * 10.6, 0.0, ZF + 9.4), (q * 10.6, 0.0, ZF + 29.0), 0.9, 12), "front", B) for q in (-1, 1)]
-    x += [on_side(sun_disk(-9.2, ZF + 21.0, 4.2, -1.1, 0.4), "back", B), on_side(sun_disk(9.2, ZF + 21.0, 4.2, -1.1, 0.4), "back", B)]
+    x += [on_side(sun_disk(-9.2, ZF + 21.0, 4.2, -1.1, 0.8), "back", B), on_side(sun_disk(9.2, ZF + 21.0, 4.2, -1.1, 0.8), "back", B)]
     x += [on_side(cacao_tree(-6.0, ZF + 9.0, 22.0, rng), "right", B), on_side(jaguar_mask(0.8, ZF + 21.0, 3.0, -1.4, 0.4), "left", B)]
-    x += [on_side(serpent_band(a, b, ZF + 30.2 - 0.6, 3.6, -0.9, 0.4, f), s, B) for s, a, b, f in (("left", -14.0, -1.0, 1), ("left", 1.0, 14.0, -1), ("back", -12.0, -1.0, 1), ("back", 1.0, 12.0, -1))]
+    x += [on_side(serpent_band(a, b, ZF + 29.6, 3.6, -0.9, 0.8, f), s, B) for s, a, b, f in (("left", -14.0, -1.0, 1), ("left", 1.0, 14.0, -1), ("back", -12.0, -1.0, 1), ("back", 1.0, 12.0, -1))]
     # inside: griddle on a stone hearth, grinding stones, frothing jars, stores
     hx, hy = I[0] + 7.0, I[3] - 7.0
     f = [lathe([(0, -0.3), (6.6, -0.3), (6.6, 0.8), (6.2, 1.2), (0, 1.2)], hx, hy, ZF, 32), comal(hx, hy, ZF + 1.2, 4.6)]
@@ -427,9 +433,9 @@ def cacao_house(seed=131):
     f += [jar(T[0] + 2.4, 0.4, zt, 1.9, 5.0), jar(T[0] + 2.4, 5.0, zt, 1.9, 5.0), jar(T[0] + 2.6, 9.6, zt, 1.6, 3.8)]
     rr = fdm_pick(0.6, 0.75)
     f += [cyl(T[0] + 2.4, 5.0, zt + 4.0, rr, 6.4, 12), ball(T[0] + 2.4, 5.0, zt + 10.2, rr + 0.45, seg=12)]    # frothing stick
-    f += [lathe([(0, -0.1), (0.9, -0.1), (1.2, 2.0), (0, 2.0)], T[0] + 0.9 + 0.2, y, zt, 14) for y in (2.7, 7.4)]
+    f += [lathe([(0, -0.1), (0.9, -0.1), (1.2, 2.0), (0, 2.0)], T[0] + 1.1, y, zt, 14) for y in (2.7, 7.4)]
     f += [ball(T[0] + 2.4, 0.4, zt + 5.0, 1.0, (1, 1, 0.8), 12), ball(T[0] + 2.6, 9.6, zt + 3.8, 0.85, (1, 1, 0.8), 12)]
-    f += [basket(I[1] - 3.2, I[3] - 3.2, ZF, 2.6, 4.0, "pods"), basket(I[1] - 3.0, -7.4, ZF, 2.4, 3.4, "pods"), jar(xc, I[3] - 2.6, ZF, 2.0, 5.4), jar(xc + 4.6, I[3] - 2.4, ZF, 1.7, 4.2), stool(-9.0, -5.6 + 3.4, ZF, 3.4, 1.6)]
+    f += [basket(I[1] - 3.2, I[3] - 3.2, ZF, 2.6, 4.0, "pods"), basket(I[1] - 3.0, -7.4, ZF, 2.4, 3.4, "pods"), jar(xc, I[3] - 2.6, ZF, 2.0, 5.4), jar(xc + 4.6, I[3] - 2.4, ZF, 1.7, 4.2), stool(-9.0, -2.2, ZF, 3.4, 1.6)]
     f += [on_side(U([sun_disk(-9.6, ZF + 27.0, 3.4, -0.9, 0.4), jaguar_mask(9.4, ZF + 26.0, 2.6, -1.2, 0.4)]).mirror((0, 1, 0)), s, I) for s in ("back",)]
     f += [on_side(U([pod_relief(u, ZF + 24.4, 1.8) for u in (-8.0, -4.6, -1.2)] + [rod((-10.0, 0.0, ZF + 27.2), (1.0, 0.0, ZF + 27.2), 0.8, 12)]).mirror((0, 1, 0)), "right", I),
           on_side(U([step_fret(u, ZF + 26.0, 2.2, -0.8, 0.4, 1 if u > 0 else -1) for u in (-1.8, 3.4)]).mirror((0, 1, 0)), "left", I)]
@@ -441,7 +447,7 @@ def cacao_house(seed=131):
     gr = [vine(sb, [(-19.6, ZF + 1), (-20.6, ZF + 10), (-19.4, ZF + 20), (-20.6, ZF + 31)], rng, 0), vine(sb, [(-2, PH + 1), (0, ZF + 8), (-3, ZF + 18), (0, ZF + 32)], rng, 180),
           root(sb, [(16.6, PH + 1), (14.4, ZF + 9), (17.0, ZF + 20), (15.0, ZF + 32)], 180, 1.6, 0.8), vine(sb, [(-9, PH + 1), (-6, ZF + 6), (-8, ZF + 11)], rng, -90), vine(sb, [(-16, PH + 1), (-18, ZF + 10), (-15.4, ZF + 22), (-17, ZF + 31)], rng, -90),
           vine(sb, [(18.6, PH + 1), (19.8, ZF + 12), (18.0, ZF + 24)], rng, 90),
-          fern(-20.6, -20.4, PH + 0.2, 4.0, rng), broadleaf(-15.6, -20.6, PH + 0.2, 3.8, rng, 5), broadleaf(4.4, -20.8, PH + 0.2, 3.8, rng, 5), broadleaf(11.6, 21.6, PH + 0.1, 3.0, rng, 5), litter(sy, [(-24, -13, -24.4, -16.4), (1, 24.4, -24.4, -22.6), (10.6, 24, 9.6, 24)], 14, rng)]
+          small(fern, -20.6, -20.4, PH + 0.2, 4.0, rng), broadleaf(-15.6, -20.6, PH + 0.2, 3.8, rng, 5), broadleaf(4.4, -20.8, PH + 0.2, 3.8, rng, 5), small(broadleaf, 11.6, 21.6, PH + 0.1, 3.0, rng, 5), litter(sy, [(-24, -13, -24.4, -16.4), (1, 24.4, -24.4, -22.6), (10.6, 24, 9.6, 24)], fdm_pick(14, 4), rng)]
     base = U([base] + gr) ^ box(-25.3, 25.3, -25.3, 25.3, 0, 200)
     roof = thatch_roof(B, ZW, rng, 2.8, 50.0)
     sr = Surface(roof)
@@ -474,7 +480,7 @@ def _aviary(x, y, rng, r=5.4, h=12.0):
     for z in (z0 + 0.4, z0 + h - 0.6):
         m.append(cyl(x, y, z, r + b + 0.15, 1.1, 40) - cyl(x, y, z - 1, r - b - 0.15, 3, 40))
     m += [lathe([(0, -1.2), (1.6, -0.6), (1.6, 0.4), (0.8, 1.2), (0.7, 2.0), (1.1, 2.7), (0, 3.6)], x, y, za, 20)]
-    zp = z0 + 4.6
+    zp = z0 + 2.4
     m += [cyl_x(y, zp, 0.75, x - r, x + r, 12), cyl(x, y, z0 - 0.2, 0.9, zp - z0 + 0.2, 12), parrot(x - 2.3, y, zp + 0.3, -18, 1.0), parrot(x + 2.3, y, zp + 0.3, 22, 0.95), bowl(x, y - 2.9, z0, 1.2, 1.0)]
     m += [cyl(*polar(x, y, r + 0.9, a), PH + 1.6, 0.7, 1.0, 12) for a in range(0, 360, 30)]
     return U(m)
@@ -486,15 +492,15 @@ def _trays(R, z, rng):
     nx = 4
     w = (R[1] - R[0]) / nx
     e = fdm_pick(0.55, 0.65)
-    m.append(box(*R, z - 0.1, z + 1.3) - U([box(R[0] + i * w + e, R[0] + (i + 1) * w - e, a, b, z, z + 3) for i in range(nx) for a, b in ((R[2] + 2 * e, (R[2] + R[3]) / 2 - e), ((R[2] + R[3]) / 2 + e, R[3] - 2 * e))]))
+    m.append(box(*R, z - 0.1, z + 1.3) - U([box(R[0] + i * w + (e if i else 2 * e), R[0] + (i + 1) * w - (e if i < nx - 1 else 2 * e), a, b, z, z + 3) for i in range(nx) for a, b in ((R[2] + 2 * e, (R[2] + R[3]) / 2 - e), ((R[2] + R[3]) / 2 + e, R[3] - 2 * e))]))
     d = (R[3] - R[2]) / 2 - 3 * e
     t = fdm_pick(1.0, 1.3)
     for i in range(nx):
         for j in range(2):
             cx, cy = R[0] + (i + 0.5) * w, (R[2] * (0.75 - 0.5 * j) + R[3] * (0.25 + 0.5 * j))
-            k = 1 + (i + j) % fdm_pick(3, 2)                                       # one broad, two slim or three short feathers a tray
+            k = 1 if config.FDM else 1 + (i + j) % 3                                       # one broad, two slim or three short feathers a tray (FDM: one)
             ww = (w - 2 * e - 0.3) / k
-            m += [feather(d * 0.92, min(ww * 0.95, 2.6), t).rotate((-90, 0, 0)).translate((cx + (q - (k - 1) / 2) * ww, cy - d * 0.45, z + 0.45)) for q in range(k)]
+            m += [feather(d * 0.92, min(ww * 0.95, fdm_pick(2.6, 2.2 + 0.4 * ((i + j) % 2))), t).rotate((-90, 0, 0)).translate((cx + (q - (k - 1) / 2) * ww, cy - d * 0.45, z + 0.45)) for q in range(k)]
     return U(m)
 
 
@@ -513,8 +519,8 @@ def feather_worker(seed=132):
     # shields: a row on the front wall and one on the back wall inside
     x = [on_side(feather_shield(q * u, ZF + 23.0, 3.1, k), "front", B) for q, u, k in ((-1, 17.0, 1), (-1, 10.8, 0), (1, 10.8, 3), (1, 17.0, 2))]
     x += [on_side(lash(11.4, ZF + 27.4, 0.9, 0.8).translate((q * 13.9, 0, 0)), "front", B) for q in (-1, 1)]
-    x += [on_side(jaguar_mask(0, ZF + 33.6, 1.9, -1.9, 0.4), "front", B), on_side(sun_disk(0, ZF + 22.0, 5.6, -1.2, 0.4), "back", B)]
-    x += [on_side(serpent_band(a, b, ZF + 29.6, 3.6, -0.9, 0.4, f), "back", B) for a, b, f in ((-18.0, -6.4, 1), (6.4, 18.0, -1))]
+    x += [on_side(jaguar_mask(0, ZF + 33.6, 1.9, -1.9, 0.4), "front", B), on_side(sun_disk(0, ZF + 22.0, 5.6, -1.2, 0.8), "back", B)]
+    x += [on_side(serpent_band(a, b, ZF + 29.6, 3.6, -0.9, 0.8, f), "back", B) for a, b, f in ((-18.0, -6.4, 1), (6.4, 18.0, -1))]
     t = fdm_pick(1.1, 1.35)
     fan = lambda u, z: U([feather(5.4, 1.8, t).rotate((0, a, 0)).translate((u, -0.2, z)) for a in (-50, -25, 0, 25, 50)] + [ball(u, -0.4, z, 1.4, seg=14)])
     x += [on_side(fan(u, ZF + 22.0), s, B) for s in ("left", "right") for u in (-8.4, 8.4)] + [on_side(step_fret(0, ZF + 29.6, 1.7, -0.8, 0.4), s, B) for s in ("left", "right")]
@@ -522,7 +528,7 @@ def feather_worker(seed=132):
     f += [on_side(U([feather_shield(u, ZF + 23.6, 2.8, k)]).mirror((0, 1, 0)), "front", I) for u, k in ((-15.0, 2), (15.0, 3), (-9.0 - 0.3, 1), (9.3, 0))]
     T = (-8.0, 8.0, 6.6, 14.4)
     f += [_trays(T, ZF + 7.6, rng), stool(0, 3.4, ZF, 4.4, 1.9), stool(-6.0, 3.6, ZF, 4.4, 1.7)]
-    f += [headdress(14.4, 13.2, ZF, 0.62, 7.0), basket(-15.6, 15.4, ZF, 2.5, 3.8, "feathers"), basket(-16.2, 9.4, ZF, 2.1, 3.2, "feathers"), jar(-10.6, 16.6, ZF, 1.8, 4.6),
+    f += [basket(14.8, 14.6, ZF, 2.8, 4.4, "feathers"), basket(-15.6, 15.4, ZF, 2.5, 3.8, "feathers"), basket(-16.2, 9.4, ZF, 2.1, 3.2, "feathers"), jar(-10.6, 16.6, ZF, 1.8, 4.6),
           folded(-15.8, -0.2, ZF, 4.8, 3.8, 5), brazier(16.2, 1.0, ZF - 0.1, 4.4, 2.0), jar(11.8, -0.4, ZF, 1.5, 3.4), jar(16.2, 6.2, ZF, 1.7, 4.0)]
     f += [on_side(U([fan(u, ZF + 21.6) for u in (-7.2, 7.2)]).mirror((0, 1, 0)), s, I) for s in ("left", "right")]
     yard = [_aviary(-16.4, -16.6, rng), headdress(16.2, -15.6, PH, 0.86, 10.0), jar(8.4, -20.8, PH, 1.8, 4.6), basket(9.0, -13.0, PH, 1.9, 2.8, "feathers")]
@@ -533,7 +539,7 @@ def feather_worker(seed=132):
     gr = [vine(sb, [(-20.6, ZF + 1), (-19.4, ZF + 8), (-20.8, ZF + 16)], rng, 0), vine(sb, [(8.4, ZF + 1), (11, ZF + 6), (8.6, ZF + 12), (12, ZF + 16)], rng, 0), vine(sb, [(-19, PH + 1), (-17, ZF + 10), (-19.4, ZF + 20), (-18, ZF + 28)], rng, 180),
           root(sb, [(4, PH + 1), (7, ZF + 10), (4.8, ZF + 14), (6.8, ZF + 32)], 180, 1.6, 0.8), vine(sb, [(-5, PH + 1), (-3, ZF + 7), (-6, ZF + 14)], rng, 180), vine(sb, [(17, PH + 1), (19, ZF + 10), (17, ZF + 22)], rng, 180),
           vine(sb, [(4, PH + 1), (7, ZF + 8), (4.6, ZF + 13)], rng, 90), vine(sb, [(-12, PH + 1), (-10, ZF + 9), (-12, ZF + 18)], rng, 90), vine(sb, [(-4, PH + 1), (-7, ZF + 8), (-4.6, ZF + 14)], rng, -90), vine(sb, [(11, PH + 1), (12, ZF + 9), (10.4, ZF + 18)], rng, -90),
-          fern(-8.4, -20.8, PH + 0.1, 3.0, rng, 7), broadleaf(21.6, -21.6, PH + 0.2, 3.2, rng, 5), broadleaf(10.4, -23.0, PH + 0.2, 2.2, rng, 5), fern(22.0, -9.6, PH + 0.2, 2.8, rng, 7), litter(sy, [(-24, 24, -24.4, -8)], 16, rng)]
+          small(fern, -8.4, -20.8, PH + 0.1, 3.0, rng, 7), broadleaf(21.6, -21.6, PH + 0.2, 3.2, rng, 5), small(broadleaf, 10.4, -23.0, PH + 0.2, 2.2, rng, 5), small(fern, 22.0, -9.6, PH + 0.2, 2.8, rng, 7), litter(sy, [(-24, 24, -24.4, -8)], fdm_pick(8, 4), rng)]
     base = U([base] + gr) ^ box(-25.3, 25.3, -25.3, 25.3, 0, 200)
     roof = thatch_roof(B, ZW, rng, 2.8, 50.0)
     sr = Surface(roof)
