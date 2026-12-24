@@ -352,6 +352,7 @@ HP = {
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "purple_worm": "HP 247",
+    "remorhaz": "HP 195",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
