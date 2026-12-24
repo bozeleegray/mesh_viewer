@@ -350,6 +350,7 @@ HP = {
     "zmey": "Folklore",
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
+    "hook_horror": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",

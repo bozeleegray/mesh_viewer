@@ -89,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (78)
+## caves (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -130,6 +130,7 @@ Figures tagged `any` are listed once, at the end.
 | Grootslang | `grootslang` | monster | L | repo |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hook Horror | `hook_horror` | monster | L | repo |
 | Hydra | `hydra` | monster | L | srd |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
@@ -1341,7 +1342,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (77)
+## underdark (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1387,6 +1388,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
