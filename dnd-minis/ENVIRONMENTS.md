@@ -89,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (78)
+## caves (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -169,6 +169,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
+| Umber Hulk | `umber_hulk` | monster | L | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
@@ -1341,7 +1342,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (77)
+## underdark (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1417,6 +1418,7 @@ Figures tagged `any` are listed once, at the end.
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
+| Umber Hulk | `umber_hulk` | monster | L | repo |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wight | `wight` | monster | M | srd |
