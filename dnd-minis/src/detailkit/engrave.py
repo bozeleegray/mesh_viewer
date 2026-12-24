@@ -347,6 +347,7 @@ HP = {
     "grendel": "Folklore",
     "abhartach": "Folklore",
     "oillipheist": "Folklore",
+    "balor": "Folklore",
     "leprechaun": "Folklore",
     "knocker": "Folklore",
     "dobhar_chu": "Folklore",

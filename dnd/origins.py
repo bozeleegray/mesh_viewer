@@ -108,6 +108,7 @@ ORIGINS = {
     "Leprechaun": ("irish", "leprechaun"),
     "Abhartach": ("irish", "abhartach"),
     "Oilliphéist": ("irish", "oillipheist"),
+    "Balor": ("irish", "balor"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
