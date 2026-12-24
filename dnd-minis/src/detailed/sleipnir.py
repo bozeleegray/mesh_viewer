@@ -32,7 +32,7 @@ from detailed.canine import _n
 from detailed.folk import Torus
 
 META = {"name": "Sleipnir", "diam": 50.0, "size": "L", "height": 30.0, "color": (150, 150, 148)}
-TAGS = {"category": "monster", "race": "sleipnir", "creature_type": "celestial", "role": "steed of Odin",
+TAGS = {"category": "monster", "race": "sleipnir", "creature_type": "celestial", "role": "steed of odin",
         "weapons": ["hooves"], "gear": ["saddle", "bridle", "saddle cloth"], "armor": "none",
         "features": ["eight legs", "grey horse", "flying mane", "runes on teeth"],
         "pose": "striding at a fast walk on eight legs"}
