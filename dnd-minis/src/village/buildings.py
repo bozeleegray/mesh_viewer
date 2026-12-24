@@ -1162,3 +1162,18 @@ BUILDINGS.update(filled(UD_MARKET))
 from village.ud_deepworks import UD_DEEPWORKS  # noqa: E402
 
 BUILDINGS.update(filled(UD_DEEPWORKS))
+
+# Underdark Cavern City (#99), batch 5: Cavern Gatehouse (#111), Cavern Wall (#112), Watch Spire (#113)
+from village.ud_defense import UD_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(UD_DEFENSE))
+
+# Underdark Cavern City (#99), batch 6: Chasm Web Bridge (#114), Natural Stone Span (#115), Underground Lake Dock (#116)
+from village.ud_crossings import UD_CROSSINGS  # noqa: E402
+
+BUILDINGS.update(filled(UD_CROSSINGS))
+
+# Underdark Cavern City (#99), batch 7: Cave Lizard Stable (#117), Prison Pits (#118), Crystal Garden (#119)
+from village.ud_outskirts import UD_OUTSKIRTS  # noqa: E402
+
+BUILDINGS.update(filled(UD_OUTSKIRTS))

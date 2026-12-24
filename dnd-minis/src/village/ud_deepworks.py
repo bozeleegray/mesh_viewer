@@ -580,8 +580,8 @@ def deep_barracks(seed=110):
     ht = [frustum((hx - 4.6, hx + 4.6, hy - 4.6, hy + 4.6), zf - 0.5, (hx - 4.2, hx + 4.2, hy - 4.2, hy + 4.2), zf + 1.2), box(hx - 3.5, hx + 3.5, hy - 3.5, hy + 3.5, zf, zf + 1.9), box(hx - 3.9, hx + 3.9, hy - 2.2, hy - 0.9, zf, zf + 2.6), box(hx - 3.9, hx + 3.9, hy + 0.9, hy + 2.2, zf, zf + 2.6)]
     ht += [ball(hx + a, hy + c, zf + 2.6, 0.7, seg=10) for a in (-2.8, 2.8) for c in (-1.55, 1.55)] + [box(hx - 0.8, hx + 0.8, hy - 3.4, hy - 2.1, zf + 1.8, zf + 2.9)]
     bx, by = 24.0, 6.0
-    bz = [lathe([(0, -0.5), (4.0, -0.5), (4.0, 1.0), (2.0, 2.4), (1.6, 4.4), (3.8, 6.6), (3.8, 8.0), (0, 8.0)], bx, by, zf, 8), crystals(bx, by, zf + 7.9, 6, 9.0, rng, 1.5, 2.2)]
-    bz += [turn(hull([(a, y, z) for a in (-0.7, 0.7) for y, z in ((-3.9, zf + 5.6), (-2.6, zf + 5.6), (-4.6, zf + 8.0), (-3.2, zf + 8.0), (-3.9, zf + 11.0))]), bx, by, q) for q in (0, 90, 180, 270)]
+    bz = [lathe([(0, -0.5), (4.0, -0.5), (4.0, 1.0), (2.6, 2.4), (2.4, 4.4), (3.9, 6.4), (3.8, 8.0), (0, 8.0)], bx, by, zf, 8), crystals(bx, by, zf + 7.9, 6, 9.0, rng, 1.5, 2.2)]
+    bz += [turn(hull([(a, y, z) for a in (-0.9, 0.9) for y, z in ((-3.9, zf + 5.4), (-2.4, zf + 5.4), (-4.9, zf + 8.0), (-3.0, zf + 8.0), (-4.7, zf + 10.6), (-3.3, zf + 10.6))]), bx, by, q) for q in (0, 90, 180, 270)]
     roof = U([slab] + par + ht + bz)
     return {"base": base, "roof": roof ^ lim}
 
