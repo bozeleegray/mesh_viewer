@@ -86,15 +86,16 @@ def step_pyramid(seed=121):
     fr = [on_side(corbel_frame(0, dz, dw, dh, 0, 1.0, 1.0, 2.2), "front", s0)]
     jo = [on_side(course_joints(side_len(s, s0), ZT + 3.4, ZW - 4.6, rng, 4.8, 7.5), s, s0) for s in ("front", "right", "back", "left")]
     jo += [on_side(course_joints(side_len(s, s1), ZT, ZW - 1, rng, 4.8, 7.5).mirror((0, 1, 0)), s, s1) for s in ("right", "back", "left")]
-    win = [on_side(corbel(u, ZT + 14.0, 3.4, 9.0, -4, 6, top=1.6, n=2), s, s0) for s in ("left", "right") for u in (0.0,)]
+    win = [on_side(corbel(u, ZT + 14.0, 3.4, 9.0, -4, 6, top=1.6, n=fdm_pick(2, 1)), s, s0) for s in ("left", "right") for u in (0.0,)]
     wfr = [on_side(corbel_frame(0, ZT + 14.0, 3.4, 9.0, 0, 1.0, 0.8, 1.8, sill=True), s, s0) for s in ("left", "right")]
-    for z in (ZW + 2.0, ZW + 4.4):                                    # roof courses
+    dd = fdm_pick(0.45, 0.6)
+    for z in (ZW + 1.8, ZW + 4.2):                                    # roof courses: a step cut into the slope, so no knife edge
         q = inset(s0, -1.5 + 7.1 * (z - ZW) / 7.0)
-        jo.append(box(-30, 30, -30, 30, z - 0.25, z + 0.25) - box(*inset(q, 0.45), z - 1, z + 1))
+        jo.append(box(-30, 30, -30, 30, z, z + dd + 0.6) - box(*inset(q, dd * 7.1 / 7.0), z - 1, z + dd + 1))
     sanc = D(U([D(U(san), jo)] + fr + wfr), inside + win + [on_side(corbel(0, dz - 1, dw, dh + 1, -6, 6), "front", s0)])
     e0 = inset(s0, -1.5)
     zf = ZW - 1.45
-    orn = [on_side(step_fret(u, zf, 1.3, -0.7, 0.4, 1 if u > 0 else -1), s, e0) for s in ("front", "back", "left", "right") for u in (-10.2, -6.1, 6.1, 10.2)]
+    orn = [on_side(step_fret(u, zf, fdm_pick(1.3, 1.6), -0.7, 0.4, 1 if u > 0 else -1), s, e0) for s in ("front", "back", "left", "right") for u in (-10.2, -6.1, 6.1, 10.2)]
     orn += [on_side(jaguar_mask(0, zf + 0.3, 2.5, -1.4, 0.4), s, e0) for s in ("front", "back", "left", "right")]
     orn += [on_side(sun_disk(0, ZT + 17.0, 6.6, -1.1, 0.4), "back", s0)]
     orn += [on_side(serpent_band(-8.6, 8.6, ZT + 6.4, 4.0, -0.9, 0.4), s, s0) for s in ("left", "right")]
