@@ -3,7 +3,7 @@ Sylvan and to choose its own friends. It crouches on a broken, dead tree stump o
 has just taken, mantling: both wings spread wide and swept down and forward like a cloak, so the
 outer primaries touch the forest floor on either side. Its round head is turned toward the viewer.
 
-Built in the 25 mm frame and scaled x1.85 onto the 50 mm base (as the Thunderbird and Axe Beak are):
+Built in the 25 mm frame and scaled x1.85 onto the 50 mm base (as the Axe Beak is):
 - Body: a broad, barrel-chested owl body leaning forward over its catch, with fine feather-tip scallops
   on the back and arm coverts, smooth flight-feather vanes, and soft, broken barring across the breast.
 - Head: a large round head turned 28 degrees to its right, with a dished facial disc (one shallow bowl
