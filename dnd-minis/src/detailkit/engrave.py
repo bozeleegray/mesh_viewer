@@ -346,7 +346,7 @@ HP = {
     "blue_men_of_the_minch": "Folklore",
     "baobhan_sith": "Folklore",
     "baba_yaga": "Folklore",
-    "intellect_devourer": None,  # no SRD stat block
+    "likho": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
@@ -440,6 +440,7 @@ HP = {
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
+    "intellect_devourer": None,  # no SRD stat block
     "beholder": None,  # no SRD stat block
 }
 
