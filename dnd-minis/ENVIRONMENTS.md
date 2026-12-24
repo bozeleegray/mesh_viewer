@@ -88,7 +88,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (71)
+## caves (72)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -130,6 +130,7 @@ Figures tagged `any` are listed once, at the end.
 | Hydra | `hydra` | monster | L | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -299,7 +300,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (47)
+## feywild (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -328,6 +329,7 @@ Figures tagged `any` are listed once, at the end.
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
@@ -351,7 +353,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (132)
+## forest (133)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -424,6 +426,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lindworm | `lindworm` | monster | L | repo |
@@ -488,7 +491,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (91)
+## grassland (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -549,6 +552,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kudan | `kudan` | monster | M | repo |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -584,7 +588,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (85)
+## hills (87)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -635,10 +639,12 @@ Figures tagged `any` are listed once, at the end.
 | Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
@@ -769,7 +775,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (108)
+## mountain (109)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -823,6 +829,7 @@ Figures tagged `any` are listed once, at the end.
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
 | Jinmenju | `jinmenju` | monster | M | repo |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |

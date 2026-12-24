@@ -351,6 +351,8 @@ ENVIRONMENTS = {
     "cailleach": ("repo", ["arctic", "hills", "mountain"]),
     "sluagh": ("repo", ["hills", "grassland", "ruins", "shadowfell"]),
     "brownie": ("repo", ["urban", "hills", "grassland"]),
+    "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
+    "knocker": ("repo", ["caves", "mountain", "hills"]),
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
