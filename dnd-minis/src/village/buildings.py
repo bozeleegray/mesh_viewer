@@ -1202,3 +1202,8 @@ BUILDINGS.update(filled(JUNGLE_MARKET))
 from village.jungle_water import JUNGLE_WATER  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_WATER))
+
+# Jungle Temple City (#120), batch 6: Jungle Watch Platform (#137)
+from village.jungle_defense import JUNGLE_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_DEFENSE))
