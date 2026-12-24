@@ -346,6 +346,7 @@ HP = {
     "blue_men_of_the_minch": "Folklore",
     "baobhan_sith": "Folklore",
     "baba_yaga": "Folklore",
+    "intellect_devourer": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
