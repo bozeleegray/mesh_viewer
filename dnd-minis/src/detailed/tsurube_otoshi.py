@@ -4,10 +4,14 @@ falling into a well, onto travellers passing beneath, to snatch them up or eat t
 crooked pine branch by its long, twisted hair, swinging down toward the road with a wild-eyed grin full of
 teeth. A traveller's straw hat lies dropped on the roots below.
 
-Built directly as one signed-distance field in the 25 mm frame: a gnarled pine trunk with plated bark,
-buttress roots and a crooked branch with needle tufts; a big head (brow, wild eyes, bulbous nose, wide
-grinning mouth with teeth, ears, jowls) on a rope of hair locks twisted round each other and the branch;
-a few loose locks flying.
+Built directly as one signed-distance field in the 25 mm frame: a gnarled pine trunk with pine-plate bark,
+buttress roots, a crooked branch and layered needle pads; a huge head hanging low and tilted (knotted brows,
+forehead wrinkles, bulging eyes with heavy lids and crow's feet, a bulbous nose, big ears, nasolabial folds,
+jowls, a wide deep grin with teeth and a lolling tongue) under a draped mass of hair, on an uneven rope of nine
+hair locks twisted loosely round each other and the branch, with stray strands; a dropped straw hat with a
+chin cord.
+
+FDM: every surface grows by 0.2 mm.
 
 Base (earth): a forest road under the tree.
 
