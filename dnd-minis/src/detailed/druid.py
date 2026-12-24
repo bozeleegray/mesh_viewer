@@ -10,6 +10,9 @@ Rope belt with a knot and frayed ends, a leather pouch and an herb bundle on the
 over the shoulders, hood down and rolled on the back, covered in overlapping leaves in four rows with
 feathers along the bottom row, fastened at the throat by a wooden toggle. Earth base.
 
+Realism pass: torso extras (trapezius, neck), muscled arms, legs and a naturalistic head with ears from the
+bandit kit (detailed/bandit_kit.py), as on the Human Monk; the old nose, cheekbone and eye edits are dropped.
+
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is his left side.
 """
 import math
@@ -21,8 +24,9 @@ from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Sphere
 from detailed.biped import grad, lerp, rope_ops, tube
 from detailed.canine import _basis, _n
+from detailed import bandit_kit as kit
 from detailed.folk import Dress, Torus, bare_foot_ops, cloth_noise, herb_bundle_ops
-from detailed.human import (Blade, Diff, Inter, Plane, Union, arm_ops, fist_ops, head_ops, leg_ops, open_hand_ops,
+from detailed.human import (Blade, Diff, Inter, Plane, Union, fist_ops, open_hand_ops,
                             solve_pose, surface_ring, torso_ops)
 from detailed.wizard_mentor import Crystal
 
@@ -206,18 +210,18 @@ def build(seed=32):
     rng = np.random.default_rng(seed)
     Pc = lambda q: J["chest"] + Rc @ (np.asarray(q, float) * s)
     # ---- body, head
+    # realism pass: the bandit kit's torso extras (trapezius, neck), muscled arms and naturalistic head
+    # with ears, as on the monk; the kit head has its own nose, cheekbones, sockets, lids and lips, so
+    # the druid's old nose, cheekbone and eye edits are dropped and only the weathering stays
     ops = torso_ops(J, belly=0.1, chest_mul=0.95)
+    ops += kit.torso_extra_ops(J)
     for sx in (-1, 1):
-        ops += arm_ops(J, sx, sleeve=1.0, bare_forearm=True)
-    hb, hd, P = head_ops(J, hair=None, jaw=1.0)
+        ops += kit.arm_ops(J, sx, sleeve=1.0, bare_forearm=True)
+    hb, hd, P = kit.head_ops(J, ears=True, hair=None, jaw=1.0)
     E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * hs, Rh)
-    face = [("add", Cone(P((0, -2.2, 0.25)), P((0, -2.7, -0.85)), 0.25 * hs, 0.32 * hs), 0.15),  # straight nose
-            ("add", Sphere(P((0, -2.72, -0.9)), 0.3 * hs), 0.12)]
+    face = []
     for sx in (-1, 1):
-        face.append(("add", E((sx * 1.0, -1.65, -0.5), (0.6, 0.5, 0.4)), 0.3))  # defined cheekbones
-        face.append(("sub", E((sx * 0.85, -1.75, -1.05), (0.5, 0.4, 0.35)), 0.3))  # hollow under them
-        face.append(("sub", Sphere(P((sx * 0.62, -2.17, 0.0)), 0.38 * hs), 0.12))  # deeper eyes
-        face.append(("add", E((sx * 0.62, -2.03, 0.16), (0.34, 0.17, 0.1)), 0.06))
+        face.append(("sub", E((sx * 0.85, -1.75, -1.05), (0.5, 0.4, 0.35)), 0.3))  # hollow under the cheekbones
         for a in (-25, 5, 32):  # crow's feet
             d = np.array([sx * math.cos(math.radians(a)), 0.3, math.sin(math.radians(a))])
             p0 = np.array([sx * 1.02, -1.92, -0.02])
@@ -279,7 +283,7 @@ def build(seed=32):
     f.apply(Func(slit, (kn[0] - 2, kn[1] - 6, zb - 1.5), (kn[0] + 3, kn[1] + 3, zk + 0.5)), "sub", 0.1)
     # legs below the robe, bare skin
     for sx in (-1, 1):
-        for op, q, k in leg_ops(J, sx, trouser=1.0):
+        for op, q, k in kit.leg_ops(J, sx, trouser=1.0):
             f.apply(q, op, k)
         body, det = bare_foot_ops(J[("ankle", sx)], J[("toe", sx)], g, s=s)
         for op, q, k in body + det:

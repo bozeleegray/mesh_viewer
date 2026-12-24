@@ -1212,3 +1212,8 @@ BUILDINGS.update(filled(JUNGLE_DEFENSE))
 from village.steppe_tents import STEPPE_TENTS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_TENTS))
+
+# Steppe Nomad Camp (#162), batch 2: Rolling Tent Wagon (#166), Supply Cart Circle (#167)
+from village.steppe_wagons import STEPPE_WAGONS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_WAGONS))

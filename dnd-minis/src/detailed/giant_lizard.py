@@ -5,14 +5,16 @@ hind legs still on the ground behind and the long tail curving round the base.
 Body: one seamless form swept along a Catmull-Rom spline with a section that changes along it
 (the Crocodile's technique with a monitor's proportions): a narrow pointed head with a long neck,
 a deep body, narrow hips and a long whip tail. Head: a lidded eye on each side under a brow ridge,
-an ear opening behind, nostrils near the snout tip, a lip line, a loose throat with a fold, and a
-long forked tongue. Skin: beaded scales (a fine noise), a low dorsal crest of small conical scales
+an ear opening behind, raised nostril rims near the snout tip, the mouth hanging slightly open (the
+lower jaw turned down about the gape corner; shut on FDM), a loose throat with a fold, and a forked
+tongue out of the mouth. Skin: beaded scales (a fine noise), a low dorsal crest of small conical scales
 along the spine, ocelli (a raised ring round a dot) in bands across the back and tail, and a double crest
 along the tail root. A heavy belly, lateral skin folds along the flanks, hip bones and a flattened tail tip.
 
-Legs: sprawling, muscular, each an upper leg held out sideways, a bent elbow or knee and a short
-lower leg to a foot with five long splayed toes and hooked claws; the forefeet grip the top of the
-boulder, the hind feet the ground.
+Legs: sprawling, muscular, each an upper leg held out sideways, a bent elbow or knee with a bony
+point and wrinkled skin either side (resin), and a short lower leg to a foot with five long splayed
+toes and hooked claws; the forefeet grip the boulder, each toe arched to a raised knuckle and its
+last joint curled down over the edge with the claw hooked into the stone; the hind feet are flat on the ground.
 
 Base (rocky): the bedded boulder, a raided nest (two whole eggs and a broken one) and pebbles.
 
@@ -119,6 +121,7 @@ def build(seed=19):
         ops.append(("add", Ellipsoid(pts[ih] + Rhp[:, 0] * sx * 1.4 + Rhp[:, 2] * 0.9, (1.0, 1.6, 0.8), Rhp), 0.8))  # hip bone
     # ---- legs
     legs = []
+    joints = []
     for ui, front in ((0.23, True), (0.44, False)):
         i = int(ui * (len(pts) - 1))
         Rm = frame_at(tang[i])
@@ -138,14 +141,43 @@ def build(seed=19):
             ops.append(("add", Ellipsoid(hip + out * r0 * 0.5 + np.array([0, 0, 0.35]), (r0 * 1.35, r0 * 1.15, r0 * 1.0),
                                          frame_at(np.array([out[1], -out[0], 0.0]) * sx + 1e-6)), 1.2))
             ops.append(("add", Cone(hip, knee, r0, r0 * 0.66), 0.9))
-            ops.append(("add", Sphere(knee + np.array([0, 0, 0.1]), r0 * 0.64), 0.6))
+            ops.append(("add", Sphere(knee + np.array([0, 0, 0.1]), r0 * 0.64), 0.35))
+            # detail pass: a clear elbow (pointing back) or knee (pointing forward): a bony point
+            # standing out of the joint instead of a ball blended smooth
+            pt_dir = _n(fwd * (1.0 if front else -1.0) + np.array([0, 0, 0.35]) + side_x * sx * 0.2)
+            ops.append(("add", Ellipsoid(knee + pt_dir * r0 * 0.5, (r0 * 0.36, r0 * 0.36, r0 * 0.3)), 0.25))
             ops.append(("add", Cone(knee, ankle, r0 * 0.64, r0 * 0.4), 0.6))
             mid = knee + (ankle - knee) * 0.3
             ops.append(("add", Ellipsoid(mid, (r0 * 0.62, r0 * 0.62, r0 * 0.75), frame_at(ankle - knee)), 0.6))  # forearm / calf
             legs.append((ankle, gz, sx, front, side_x, fwd))
+            joints.append((hip, knee, ankle, r0))
     tip = pts[0] - _n(tang[0]) * 0.0
     td = -_n(tang[0])  # forward out of the mouth
     f = field_from_ops(ops, h, pad=3.4)  # pad covers the tongue
+    # ---- detail pass: the mouth hangs slightly open. Everything below the lip plane in front of
+    # the gape corner is turned down 14 degrees about a hinge through the corner (the field is
+    # resampled at the rotated points), so both jaws keep their full thickness and the gap opens
+    # toward the snout tip.
+    ig = int(0.095 * (len(pts) - 1))
+    Rg = frame_at(tang[ig])
+    gx, gfw, gz_ = Rg[:, 0], -Rg[:, 1], Rg[:, 2]  # side, forward (toward the snout), up
+    pg = pts[ig] - gz_ * 0.3 * profile(u[ig])[1]
+    Lh = float(np.dot(pts[0] - pg, gfw)) + 1.2
+    gape = math.radians(config.fdm_pick(14.0, 0.0))  # FDM: jaws split at the lip go under 1 mm, so it stays shut
+    w0 = f._window(pg - Lh - 1.0, pg + Lh + 1.0)
+    i0, i1 = w0
+    sl = tuple(slice(a, b) for a, b in zip(i0, i1))
+    X, Y, Z = np.broadcast_arrays(*f.grid(i0, i1))
+    Q = np.stack([X - pg[0], Y - pg[1], Z - pg[2]], -1)
+    lf, lz = Q @ gfw, Q @ gz_
+    d0 = f.d[sl].copy()
+    upper = np.where(lf > 0, np.maximum(d0, -lz), d0)
+    sf = lf * math.cos(gape) - lz * math.sin(gape)  # the rotated-back (source) point
+    sz = lf * math.sin(gape) + lz * math.cos(gape)
+    src = pg + sf[..., None] * gfw + sz[..., None] * gz_ + (Q @ gx)[..., None] * gx
+    dl = f.sample(src.reshape(-1, 3)).reshape(sf.shape)
+    lower = np.maximum(np.maximum(dl, sz), -sf)
+    f.d[sl] = np.minimum(upper, lower).astype(np.float32)
     # ---- skin (realism pass): beaded scales laid out in rows that follow the body (bumps on a grid of
     # arc-round-the-body by length-along-the-body coordinates, offset every other row), finer on
     # the head and toward the tail tip, with a faint noise so no two beads match
@@ -166,6 +198,22 @@ def build(seed=19):
         bead = np.clip(1.0 - (fa * fa + fc * fc) * 3.2, 0.0, 1.0)  # domed bead, a groove between
         nz = n1(P[:, 0], P[:, 1], P[:, 2])
         f.d[band] = (f.d[band] - 0.05 * bead + 0.025 + 0.03 * nz).astype(np.float32)
+    # ---- detail pass: wrinkled skin at the elbows and knees: shallow grooves ringing the limb
+    # either side of the joint, each laid on the limb's measured surface radius
+    for hip, knee, ankle, r0 in ([] if config.FDM else joints):  # FDM: the ridges between grooves fall under 1 mm
+        for a_, b_, ts in ((hip, knee, (0.72, 0.84)), (knee, ankle, (0.12, 0.22, 0.32))):
+            ax = _n(b_ - a_)
+            perp = _n(np.cross(ax, (0, 0, 1.0)))
+            for t_ in ts:
+                c = a_ + (b_ - a_) * t_
+                rs = []
+                for v in (perp, -perp, _n(np.cross(ax, perp))):
+                    sp = f.surface_point(c, v, t_max=r0 * 1.6)
+                    if sp is not None:
+                        rs.append(float(np.dot(sp - c, v)))
+                if not rs:
+                    continue
+                f.sub(Torus(c, ax, float(np.median(rs)) + 0.05, config.fdm_pick(0.12, 0.16)), k=0.05)
     # ---- feet: five long splayed toes with hooked claws
     for ankle, gz, sx, front, side_x, fwd in legs:
         sole = np.array([ankle[0], ankle[1], gz + 0.4])
@@ -175,6 +223,20 @@ def build(seed=19):
             a = math.radians(-60 + 120 * k / 4)
             d = _n(np.array([base_dir[0] * math.cos(a) - base_dir[1] * math.sin(a), base_dir[0] * math.sin(a) + base_dir[1] * math.cos(a), 0]))
             tl = 1.6 + 0.9 * math.sin(math.pi * k / 4)
+            if front:
+                # detail pass: the forefeet grip the rock. Each toe arches up to a raised knuckle,
+                # then the last joint curls down over the edge and the claw hooks into the stone.
+                p1 = sole + d * tl * 0.8
+                p1[2] = ground_z(p1[0], p1[1], H) + 0.6
+                f.add(Cone(sole, p1, rh(0.45), rh(0.36)), k=0.2)
+                f.add(Sphere(p1, rh(0.38)), k=0.1)  # knuckle
+                p2 = p1 + d * 0.7
+                p2[2] = ground_z(p2[0], p2[1], H) + 0.15
+                f.add(Cone(p1, p2, rh(0.34), rh(0.28)), k=0.08)
+                p3 = p2 + d * 0.25
+                p3[2] = ground_z(p3[0], p3[1], H) - 0.45
+                f.add(Cone(p2, p3, rh(0.26), rf(0.14)), k=0.05)  # claw hooked into the rock
+                continue
             p1 = sole + d * tl
             p1[2] = ground_z(p1[0], p1[1], H) + 0.3
             f.add(Cone(sole, p1, rh(0.45), rh(0.32)), k=0.2)
@@ -194,19 +256,13 @@ def build(seed=19):
         ia = int(0.11 * (len(pts) - 1))
         ra = frame_at(tang[ia])
         f.sub(Ellipsoid(pts[ia] + ra[:, 0] * sx * (profile(u[ia])[0] - 0.1), (0.3, 0.5, 0.45), ra), k=0.05)  # ear
-        lip = []
-        for i in range(1, int(0.085 * (len(pts) - 1)), 2):
-            Ri = frame_at(tang[i])
-            wi, hi = profile(u[i])
-            lip.append(pts[i] + Ri[:, 0] * sx * (wi - 0.05) - Ri[:, 2] * 0.35 * hi)
-        for p0, p1 in zip(lip[:-1], lip[1:]):
-            f.sub(Cone(p0, p1, config.fdm_pick(0.12, 0.2)), k=0.02)
-    t0 = pts[0] + td * 0.2 - hz * 0.2
-    # tongue (realism pass): shorter and drooping in a curve, the two fork tines tapering to points
-    # (it read as a straight rod with knobbed ends, lengthening the snout into a pencil)
-    t1 = t0 + td * 1.0 - hz * 0.45
-    tm = t0 + td * 0.55 - hz * 0.1
-    f.add(Cone(t0, tm, rh(0.3), rh(0.28)), k=0.1)
+    # tongue (realism pass): shorter and drooping in a curve, the two fork tines tapering to points.
+    # Detail pass: it now comes out of the open mouth, rooted inside the gape.
+    mid = gfw * math.cos(gape / 2) - gz_ * math.sin(gape / 2)
+    t0 = pg + mid * (Lh * 0.55) - gz_ * 0.1
+    tm = pg + mid * (Lh - 0.6) - gz_ * 0.15
+    t1 = tm + td * 1.0 - hz * 0.4
+    f.add(Cone(t0, tm, rh(0.32), rh(0.3)), k=0.1)
     f.add(Cone(tm, t1, rh(0.28), rh(0.26)), k=0.1)
     for sx in (-1, 1):
         f.add(Cone(t1, t1 + td * 0.55 + hx * sx * 0.35 - hz * 0.2, rh(0.24), rf(0.1)), k=0.06)
