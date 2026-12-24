@@ -162,7 +162,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (42)
+## coast (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -172,6 +172,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Djinni | `djinni` | monster | L | srd |
+| Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Griffon | `griffon` | monster | L | srd |
@@ -1460,7 +1461,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (59)
+## water (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1481,6 +1482,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
+| Each-uisge | `each_uisge` | monster | L | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Giant Crab | `giant_crab` | monster | M | srd+user |

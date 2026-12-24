@@ -24,6 +24,7 @@ ENVIRONMENTS = {
     "hulder": ("repo", ["forest", "hills"]),
     "jormungandr": ("repo", ["water", "coast"]),
     "kraken": ("repo", ["water", "coast"]),
+    "each_uisge": ("repo", ["water", "coast"]),
     "fachan": ("repo", ["mountain", "hills"]),
     "mind_flayer": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
