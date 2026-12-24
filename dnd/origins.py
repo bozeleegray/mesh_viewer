@@ -105,6 +105,7 @@ ORIGINS = {
     "Sluagh": ("scottish, irish", "sluagh"),
     "Shellycoat": ("scottish, britannic", "shellycoat"),
     "Brownie (folklore)": ("scottish", "brownie"),
+    "Baobhan sith": ("scottish", "baobhan_sith"),
     "Leprechaun": ("irish", "leprechaun"),
     "Abhartach": ("irish", "abhartach"),
     "Oilliphéist": ("irish", "oillipheist"),

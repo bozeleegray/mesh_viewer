@@ -343,6 +343,7 @@ HP = {
     "sluagh": "Folklore",
     "shellycoat": "Folklore",
     "brownie": "Folklore",
+    "baobhan_sith": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
