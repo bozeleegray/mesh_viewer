@@ -34,7 +34,7 @@ from detailed.undead import Tube
 SCALE = 1.85
 META = {"name": "Anzû", "diam": 50.0, "size": "L", "height": 34.0, "color": (96, 82, 64)}
 TAGS = {"category": "monster", "race": "anzu", "creature_type": "monstrosity", "role": "storm bird",
-        "weapons": ["bite", "talons"], "gear": ["Tablet of Destinies"], "armor": "none",
+        "weapons": ["bite", "talons"], "gear": ["tablet of destinies"], "armor": "none",
         "features": ["lion head", "eagle body", "wings", "mane", "talons", "fan tail"], "pose": "perched on a crag, wings raised, roaring"}
 HEAD_TOP = None
 

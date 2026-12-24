@@ -31,7 +31,7 @@ from detailed.kobold import catmull
 SCALE = 1.9
 META = {"name": "Apep", "diam": 50.0, "size": "L", "height": 24.0, "color": (96, 84, 70)}
 TAGS = {"category": "monster", "race": "apep", "creature_type": "monstrosity", "role": "serpent of chaos",
-        "weapons": ["bite"], "gear": ["knives", "skull"], "armor": "scales",
+        "weapons": ["bite"], "gear": ["knives", "skull"], "armor": "scale",
         "features": ["serpent", "coils", "fangs", "open mouth", "stabbed with knives"], "pose": "coiled, head reared to strike"}
 FIG_TOP = None
 KNIVES = (0.14, 0.27, 0.41, 0.55, 0.68)  # positions along the body (fraction of its length)

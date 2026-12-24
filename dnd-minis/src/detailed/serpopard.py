@@ -29,7 +29,7 @@ META = {"name": "Serpopard", "diam": 50.0, "size": "L", "height": 30.0, "color":
 TAGS = {"category": "monster", "race": "serpopard", "creature_type": "monstrosity", "role": "predator",
         "weapons": ["bite", "claws"], "gear": [], "armor": "none",
         "features": ["leopard body", "serpentine neck", "feline head", "tail tuft"],
-        "pose": "stalking, neck reared in an S"}
+        "pose": "stalking, neck reared in an s-curve"}
 HEAD_TOP = None
 
 

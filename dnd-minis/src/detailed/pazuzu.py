@@ -33,7 +33,7 @@ from detailed.undead import Tube
 
 META = {"name": "Pazuzu", "diam": 25.0, "size": "M", "height": 30.0, "color": (120, 104, 84)}
 TAGS = {"category": "monster", "race": "pazuzu", "creature_type": "fiend", "role": "king of the wind demons",
-        "weapons": ["claws", "bite", "sting"], "gear": [], "armor": "scales",
+        "weapons": ["claws", "bite", "sting"], "gear": [], "armor": "scale",
         "features": ["gazelle horns", "dog muzzle", "bulging eyes", "four wings", "talons", "scorpion tail", "scales"],
         "pose": "standing, right hand raised, left hand down"}
 HEAD_TOP = None
