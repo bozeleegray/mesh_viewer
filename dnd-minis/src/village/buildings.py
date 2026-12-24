@@ -1187,3 +1187,8 @@ BUILDINGS.update(filled(JUNGLE_PYRAMID))
 from village.jungle_ceremonial import JUNGLE_CEREMONIAL  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_CEREMONIAL))
+
+# Jungle Temple City (#120), batch 3: Thatched Pole House (#127), Clan Longhouse (#128), Canopy Shelter (#129)
+from village.jungle_homes import JUNGLE_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_HOMES))
