@@ -342,6 +342,7 @@ HP = {
     "cailleach": "Folklore",
     "sluagh": "Folklore",
     "brownie": "Folklore",
+    "barghest": "Folklore",
     "leprechaun": "Folklore",
     "knocker": "Folklore",
     "dobhar_chu": "Folklore",
