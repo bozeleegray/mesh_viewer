@@ -130,6 +130,8 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "set_animal": "detailed.set_animal",
           "bennu": "detailed.bennu",
           "serpopard": "detailed.serpopard",
+          "pazuzu": "detailed.pazuzu",
+          "lamashtu": "detailed.lamashtu",
           "firebird": "detailed.firebird",
           "candy_confectioner": "detailed.candy_confectioner",
           "candy_gumball_seer": "detailed.candy_gumball_seer",

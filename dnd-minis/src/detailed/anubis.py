@@ -6,7 +6,7 @@ the crook of his left arm against the chest.
 Body on the human kit (`human.solve_pose`, `torso_ops`, `arm_ops`, `leg_ops`) upright and slender, with
 bare feet (`folk.bare_foot_ops`). Head: the Jackalwere's jackal skull (`jackalwere.py`: domed cranium,
 long tapering muzzle, nose pad, almond eyes under a sharp brow, tall cupped ears), here with the mouth
-closed and a short throat ruff. Shared with the Sobek (`sobek.py`) through `god_build`:
+closed and a short throat ruff. Body built by `myth_kit.figure_build`; shared with the Sobek (`sobek.py`) through `god_build`:
 - A pleated linen kilt (shendyt) under a sash belt, a broad collar of three bead rows, arm bands and
   wristlets.
 - The was-sceptre: a straight shaft with a forked foot on the ground and an angled animal-head top.
@@ -23,11 +23,12 @@ import math
 import numpy as np
 
 from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Sphere, field_from_ops
+from detailkit.bases import base_dims
+from detailkit.sdf import Box, Cone, Ellipsoid, Sphere
 from detailed.canine import FlatCone, _n
-from detailed.folk import Torus, bare_foot_ops
-from detailed.human import arm_ops, fist_ops, leg_ops, solve_pose, torso_ops
+from detailed.folk import Torus
+from detailed.human import fist_ops
+from detailed.myth_kit import figure_build
 from detailed.undead import Tube
 
 META = {"name": "Anubis", "diam": 25.0, "size": "M", "height": 30.0, "color": (62, 58, 54)}
@@ -93,47 +94,18 @@ def was_sceptre(f, hand, ground_z):
     f.add(Cone(top + hd * 0.2, top + np.array([0, 0.25, 0.9]), config.r_feature(0.24), config.r_feature(0.2)), k=0.05)  # ear
 
 
-def god_build(head_fn, seed, left="crook", left_item=None, head_extra=None, ground_ops=None, base_style="flagstone"):
-    """Build an Egyptian god on the human kit. head_fn(J) -> (body, det, P, crown); left_item(f, J);
-    head_extra(f, J, P); ground_ops(H, rng) -> list of ops. Returns (manifold, head-top height)."""
-    D = 25.0
-    R, H, R_top = base_dims(D)
-    Z = lambda z: H + z  # noqa: E731
-    rng = np.random.default_rng(seed)
-    rf = config.r_feature
-    J = solve_pose(god_pose(Z, left))
-    s, Rc, Rp = J["s"], J["Rc"], J["Rp"]
-    ops = torso_ops(J, belly=-0.4, chest_mul=1.02)
-    det = []
-    for sx in (-1, 1):
-        ops += arm_ops(J, sx, sleeve=0.9, bare_forearm=True)
-        ops += leg_ops(J, sx, trouser=0.94)
-        fb, fd = bare_foot_ops(J[("ankle", sx)], J[("toe", sx)], H - 0.05, s=0.95)
-        ops += fb
-        det += fd
-    hb, hd, P, crown = head_fn(J)
-    ops += hb
-    det += hd
-    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, Z(36.0)), config.vox(0.08))
-    f.apply_ops(ops)
-    X, Y, Zg = f.grid()
-    skin = Noise3(1.8, seed)
-    band = np.abs(f.d) < 0.4
-    Xb, Yb, Zb = (np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Zg))
-    f.d[band] = (f.d[band] + 0.04 * skin(Xb, Yb, Zb)).astype(np.float32)
-    for op, q, k in det:
-        f.apply(q, op, k)
-    if head_extra is not None:
-        head_extra(f, J, P)
-    # ---- right hand: the was-sceptre
+def _sceptre_hand(f, J, P):
     hr = J[("hand", -1)]
-    fb, fd = fist_ops(hr, (0, 0, 1.0), (-1.0, 0.3, 0.0), s=s, rh=config.r_haft(0.32))
+    fb, fd = fist_ops(hr, (0, 0, 1.0), (-1.0, 0.3, 0.0), s=J["s"], rh=config.r_haft(0.32))
     for op, q, k in fb + fd:
         f.apply(q, op, k)
-    was_sceptre(f, hr, H - 0.1)
-    if left_item is not None:
-        left_item(f, J)
-    # ---- kilt, sash, broad collar, arm bands
+    was_sceptre(f, hr, base_dims(25.0)[1] - 0.1)
+
+
+def kilt_collar(f, J, P):
+    """Pleated linen kilt under a sash belt with a knot, a broad collar of three bead rows, arm bands, wristlets."""
+    s, Rc, Rp = J["s"], J["Rc"], J["Rp"]
+    rf = config.r_feature
     pel = J["pelvis"]
     upp = Rp @ np.array([0, 0, 1.0])
     for j in range(18):  # pleated kilt from flat pleat panels, the front panel longer
@@ -152,24 +124,19 @@ def god_build(head_fn, seed, left="crook", left_item=None, head_extra=None, grou
         sh, el, wr = J[("sh", sx)], J[("elbow", sx)], J[("wrist", sx)]
         f.add(Torus(sh + (el - sh) * 0.5, _n(el - sh), 1.0 * s, rf(0.28)), k=0.05)  # arm band
         f.add(Torus(wr - (wr - el) * 0.15, _n(wr - el), 0.72 * s, rf(0.32)), k=0.05)  # wristlet
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    f.d = np.maximum(f.d, np.sqrt(np.broadcast_to(X, f.d.shape) ** 2 + np.broadcast_to(Y, f.d.shape) ** 2) - (R_top - 0.25)).astype(np.float32)
-    top = float(crown[2] - H)
-    m_fig = f.to_manifold()
-    parts = m_fig.decompose()
-    if len(parts) > 1:
-        print("pieces", len(parts), sorted(round(p.volume(), 2) for p in parts)[-4:])
-        m_fig = max(parts, key=lambda q: q.volume())
-    base, _ = textured_base(D, base_style, seed=seed)
-    gops = ground_ops(H, rng) if ground_ops is not None else []
-    if gops:
-        ground = field_from_ops(gops, config.vox(0.08), pad=0.6)
-        Xg, Yg, Zg = ground.grid()
-        ground.d = np.maximum(ground.d, (H - 0.6) - np.broadcast_to(Zg, ground.d.shape)).astype(np.float32)
-        ground.d = np.maximum(ground.d, np.sqrt(Xg ** 2 + Yg ** 2) - (R_top - 0.3)).astype(np.float32)
-        base = base + ground.to_manifold()
-    return base + m_fig, top
+
+
+def god_build(head_fn, seed, left="crook", left_item=None, head_extra=None, ground_ops=None, base_style="flagstone"):
+    """An Egyptian god on the human kit (`myth_kit.figure_build`). head_fn(J) -> (body, det, P, crown);
+    left_item(f, J); head_extra(f, J, P); ground_ops(H, rng) -> list of ops. Returns (manifold, head-top height)."""
+    H = base_dims(25.0)[1]
+    extras = ([head_extra] if head_extra is not None else []) + [_sceptre_hand]
+    if left_item is not None:
+        extras.append(lambda f, J, P: left_item(f, J))
+    extras.append(kilt_collar)
+    m, top, _ = figure_build(god_pose(lambda z: H + z, left), head_fn, seed, extras=extras, ground_ops=ground_ops,
+                             base_style=base_style)
+    return m, top
 
 
 def _flail(f, J):
