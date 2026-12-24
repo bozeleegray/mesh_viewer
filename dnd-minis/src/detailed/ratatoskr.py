@@ -29,9 +29,9 @@ from detailed.young_dragon import arclen, catmull
 
 META = {"name": "Ratatoskr", "diam": 25.0, "size": "S", "height": 21.0, "color": (168, 96, 58)}
 TAGS = {"category": "monster", "race": "ratatoskr", "creature_type": "beast", "role": "messenger of the world tree",
-        "weapons": ["bite"], "gear": [], "armor": "fur",
+        "weapons": ["bite"], "gear": [], "armor": "none",
         "features": ["squirrel", "bushy tail", "ear tufts", "small horn", "world tree trunk", "roots", "eagle feather"],
-        "pose": "running head-first down the trunk of Yggdrasil"}
+        "pose": "running head-first down the trunk of yggdrasil"}
 HEAD_TOP = None
 
 AXIS_Y = 2.5  # the trunk stands a little behind the centre
@@ -53,7 +53,9 @@ def trunk_ops(H, seed):
         furrow = np.abs(np.sin(th * 6.5 + 1.5 * nA(X, Y, Z * 0.45) + 0.08 * z))
         d = rho - trunk_r(z) + 0.55 * np.clip(1.0 - furrow / 0.55, 0, 1) - 0.18 + 0.16 * nB(X, Y, Z * 0.35)
         # the break: a ragged, sloping surface of torn grain, not a saw cut
-        ragged = 17.4 + 0.9 * np.sin(th + 2.0) + 1.3 * nB(X * 0.6, Y * 0.6, 0 * Z) + 0.7 * np.abs(np.sin(dx * 2.6 + nA(X, Y, 0 * Z)))
+        # (FDM: broader, lower teeth, as the fine ones come out thinner than 1 mm)
+        q, amp, comb = config.fdm_pick((0.6, 1.3, 2.6), (0.35, 0.9, 1.3))
+        ragged = 17.4 + 0.9 * np.sin(th + 2.0) + amp * nB(X * q, Y * q, 0 * Z) + 0.7 * np.abs(np.sin(dx * comb + nA(X, Y, 0 * Z)))
         return np.maximum(d, np.maximum((H - 1.0) - Z, (z - ragged) * 0.6))
 
     ops = [("add", Func(body, (-7.8, AXIS_Y - 7.8, H - 1.0), (7.8, AXIS_Y + 7.8, H + 19.8)), 0.0)]

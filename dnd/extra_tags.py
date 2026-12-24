@@ -115,6 +115,7 @@ BUILDING_SETS = {
     "arctic": ("arctic", "arctic"), "coast": ("coastal", "coast"), "desert": ("desert", "desert"),
     "forest": ("forest", "forest"), "mtn": ("mountain", "mountain"), "swamp": ("swamp", "swamp"),
     "capital": ("capital", "urban"), "jp": ("japanese", "urban"), "rustic": ("rustic", "urban"),
+    "jungle": ("jungle", "jungle urban"), "ud": ("underdark", "underdark urban"),  # Jungle Temple City, Underdark Cavern City
     "": ("rustic", "urban"),
 }
 # Added when the word occurs in the display name of a building.

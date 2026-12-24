@@ -3,8 +3,8 @@ hooked over the stump's rim, head lifted and nose raised, sniffing the air.
 
 Built on the Brown Bear's method (`brown_bear.py`: one seamless body swept along a Catmull-Rom spline
 with a changing section, directional lock fur from `bodyfur`) but as a black bear, not a small grizzly:
-no shoulder hump (the back runs level and the rump stands as high as the shoulders), a longer, leggier,
-slimmer build, a straight "Roman" facial profile without the dished stop, a longer, narrower muzzle,
+no shoulder hump (the back runs level and the rump stands as high as the shoulders), a long body slung
+low and deep on short, thick legs, a straight "Roman" facial profile without the dished stop, a longer, narrower muzzle,
 and larger, upright, rounder-tipped ears set high. The coat is short and glossy (shallow, close locks)
 with a slightly fuller ruff behind the jaw. Claws are short and strongly hooked for climbing: the paw
 on the stump grips its rim with them; the other three paws stand flat (plantigrade hind feet, heel down).
@@ -41,8 +41,9 @@ TAGS = {"category": "monster", "race": "black bear", "creature_type": "beast", "
         "features": ["glossy fur", "upright ears", "straight muzzle", "climbing claws"],
         "pose": "clambering onto a stump, nose raised sniffing"}
 # nose to tail at Brown-Bear scale (ground at z = 0): head lifted, back level, rump as high as the withers
-CTRL = [(-1.0, -16.4, 17.4), (-0.8, -14.6, 16.4), (-0.5, -12.2, 15.3), (-0.2, -8.8, 13.6), (0.0, -4.2, 12.9),
-        (0.0, 0.8, 12.6), (0.0, 5.6, 13.0), (0.0, 9.4, 12.8), (0.0, 11.8, 11.2)]
+# (realism pass: the whole body sits 1.4 lower on shorter legs and the muzzle is 1.0 shorter)
+CTRL = [(-1.0, -15.4, 16.0), (-0.8, -13.9, 15.1), (-0.5, -11.8, 14.0), (-0.2, -8.8, 12.3), (0.0, -4.2, 11.5),
+        (0.0, 0.8, 11.2), (0.0, 5.6, 11.6), (0.0, 9.4, 11.4), (0.0, 11.8, 9.9)]
 OY = 2.2  # the bear stands this far back of centre (model scale) so nose and stump sit inside the base
 TOP = None
 
@@ -83,8 +84,8 @@ def catmull(ctrl, n=300):
 def profile(u):
     """(half width, half height) along the body: a long, narrow muzzle running straight into the skull
     (no stop), a slimmer neck and barrel than the Brown Bear's, a rounded rump."""
-    k = np.array([(0.0, 1.6, 1.35), (0.05, 1.75, 1.5), (0.1, 2.05, 1.8), (0.15, 2.8, 2.5), (0.21, 3.0, 2.8),
-                  (0.3, 3.3, 3.5), (0.45, 4.0, 4.0), (0.65, 4.1, 3.9), (0.82, 4.1, 3.9), (0.95, 3.1, 2.9), (1.0, 1.6, 1.5)])
+    k = np.array([(0.0, 1.7, 1.45), (0.05, 1.95, 1.65), (0.1, 2.4, 2.0), (0.15, 3.1, 2.7), (0.21, 3.25, 3.0),
+                  (0.3, 3.5, 3.8), (0.45, 4.2, 4.4), (0.65, 4.3, 4.3), (0.82, 4.2, 4.1), (0.95, 3.2, 3.0), (1.0, 1.6, 1.5)])
     return float(np.interp(u, k[:, 0], k[:, 1])), float(np.interp(u, k[:, 0], k[:, 2]))
 
 
@@ -122,35 +123,35 @@ def _build(seed):
         Rm = frame_at(tang[i])
         ops.append(("add", Ellipsoid(pts[i], (w, np.linalg.norm(tang[i]) * 1.8 + 0.4, hh), Rm), 0.8))
     ops.append(("add", Ellipsoid(pts[-1] + np.array([0, 1.1, 0.3]), (0.9, 0.8, 0.8)), 0.4))  # stub tail
-    ops.append(("add", Ellipsoid((0, -6.8, H + 10.0), (2.6, 3.6, 2.0)), 1.2))  # brisket
-    ops.append(("add", Ellipsoid((0, 3.8, H + 10.6), (2.8, 4.2, 1.6)), 1.2))  # belly, tucked up
-    ops.append(("add", Ellipsoid((0, 7.0, H + 14.6), (3.0, 3.0, 1.5)), 1.3))  # high rump
+    ops.append(("add", Ellipsoid((0, -6.8, H + 8.2), (2.8, 3.6, 2.2)), 1.2))  # deep brisket
+    ops.append(("add", Ellipsoid((0, 2.6, H + 8.0), (3.2, 5.0, 2.0)), 1.3))  # belly, full and low
+    ops.append(("add", Ellipsoid((0, 7.0, H + 13.2), (3.0, 3.0, 1.5)), 1.3))  # rump as high as the withers
     # ---- head: a straight profile from the nose up over the forehead, a modest crown, full cheeks and
     # a ruff of longer hair behind the jaw
     ih = int(0.13 * N)
     Rh = frame_at(tang[ih])
     hx, hy, hz = Rh[:, 0], Rh[:, 1], Rh[:, 2]
-    ops.append(("add", Ellipsoid(pts[ih] + hz * 1.0 + hy * 1.0, (2.3, 2.0, 1.3), Rh), 0.9))  # crown, low
+    ops.append(("add", Ellipsoid(pts[ih] + hz * 1.0 + hy * 1.0, (2.7, 2.1, 1.4), Rh), 0.9))  # crown: broad, low
     for sx in (-1, 1):
-        ops.append(("add", Ellipsoid(pts[ih] + hx * sx * 1.9 - hz * 0.5 + hy * 0.8, (1.2, 1.7, 1.4), Rh), 0.8))  # cheek
+        ops.append(("add", Ellipsoid(pts[ih] + hx * sx * 1.9 - hz * 0.5 + hy * 0.8, (1.45, 1.8, 1.5), Rh), 0.8))  # full cheek
         ops.append(("add", Ellipsoid(pts[int(0.22 * N)] + hx * sx * 2.4 - hz * 1.0, (1.4, 1.6, 2.0), Rh), 0.9))  # ruff
     im = int(0.04 * N)
-    ops.append(("add", Ellipsoid(pts[im] + hz * 0.3, (1.25, 2.6, 0.9), Rh), 0.5))  # straight muzzle bridge
+    ops.append(("add", Ellipsoid(pts[im] + hz * 0.3, (1.4, 2.4, 1.0), Rh), 0.6))  # straight muzzle bridge, blunter
     # ---- legs: longer and slimmer than the Brown Bear's; the right forepaw reaches up onto the stump
     paws = []
     legsegs = []
     for y, front in ((-6.4, True), (8.2, False)):
         for sx in (-1, 1):
-            sh = np.array([sx * 3.0, y, H + (11.2 if front else 11.8)])
+            sh = np.array([sx * 3.1, y, H + (9.8 if front else 10.4)])
             raised = front and sx == -1
             if front:
                 if raised:
-                    el = np.array([-4.6, y - 1.4, H + 7.6])
+                    el = np.array([-4.6, y - 1.4, H + 6.8])
                     pw = np.array([STUMP_C[0] + 0.6, STUMP_C[1] + 1.7, H + STUMP_TOP + 1.05])
                 else:
-                    el = np.array([sx * 3.7, y + 0.6, H + 6.4])  # elbow tucked back
+                    el = np.array([sx * 3.7, y + 0.6, H + 5.4])  # elbow tucked back
                     pw = np.array([sx * 3.8, y - 1.2, H + 1.3])
-                r0 = 2.35
+                r0 = 2.55
                 ops.append(("add", Ellipsoid(sh + np.array([sx * 0.25, 0.0, 0.0]), (2.7, 2.9, 3.1)), 1.2))
                 ops.append(("add", Sphere(el + np.array([sx * 0.2, 0.7, 0.2]), r0 * 0.7), 0.5))  # point of the elbow
                 ops.append(("add", Cone(sh, el, r0, r0 * 0.8), 1.1))
@@ -161,12 +162,12 @@ def _build(seed):
                 ops.append(("add", Ellipsoid(pw + np.array([0, -1.0, -0.25]), (1.9, 2.3, 1.05), Rp), 0.5))  # paw
                 legsegs += [(sh, el, r0), (el, pw, r0 * 0.75)]
             else:
-                kn = np.array([sx * 3.7, y - 1.8, H + 6.8])
-                heel = np.array([sx * 3.8, y + 1.8, H + 2.0])
+                kn = np.array([sx * 3.8, y - 1.3, H + 5.9])
+                heel = np.array([sx * 3.85, y + 1.5, H + 1.9])
                 pw = np.array([sx * 3.9, y - 0.9, H + 1.2])
                 ops.append(("add", Ellipsoid(sh + np.array([sx * 0.25, 0.6, 0.0]), (2.8, 3.6, 3.4)), 1.2))  # haunch
-                ops.append(("add", Cone(sh, kn, 2.8, 2.0), 1.0))
-                ops.append(("add", Cone(kn, heel, 1.9, 1.25), 0.6))
+                ops.append(("add", Cone(sh, kn, 3.0, 2.2), 1.0))
+                ops.append(("add", Cone(kn, heel, 2.1, 1.4), 0.7))
                 ops.append(("add", Sphere(heel + np.array([0, 0.3, -0.1]), 1.25), 0.4))  # heel
                 ops.append(("add", Ellipsoid((sx * 3.85, y + 0.6, H + 0.9), (1.8, 3.0, 0.95)), 0.5))  # plantigrade sole
                 ops.append(("add", Ellipsoid(pw + np.array([0, -1.0, -0.3]), (1.9, 1.5, 0.95)), 0.4))  # toes
@@ -176,15 +177,15 @@ def _build(seed):
     # ---- coat: short, glossy, close; a little fuller over the ruff and the backs of the legs
     regions = spline_regions(pts, u, profile, [
         (0.0, 0.11, 0.4, 0.6, 0.05),    # muzzle: velvet
-        (0.11, 0.2, 0.6, 1.0, 0.1),     # skull
-        (0.2, 0.34, 1.05, 2.1, 0.24),   # neck ruff
-        (0.34, 0.72, 1.0, 1.8, 0.18),   # back and flanks
-        (0.72, 1.0, 0.95, 1.6, 0.18),   # rump
+        (0.11, 0.2, 0.55, 0.9, 0.07),   # skull
+        (0.2, 0.34, 0.95, 2.0, 0.17),   # neck ruff
+        (0.34, 0.72, 0.8, 1.7, 0.11),   # back and flanks: short, glossy
+        (0.72, 1.0, 0.8, 1.5, 0.11),    # rump
     ], seed, pieces=3, droop=0.5)
-    regions += limb_regions(legsegs, seed + 50, 0.95, 1.8, 0.17)
+    regions += limb_regions(legsegs, seed + 50, 0.8, 1.6, 0.12)
     regions += limb_regions([(pw + np.array([0, 0, 1.4]), pw + np.array([0, -1.4, -0.2]), 1.4) for pw, *_ in paws],
                             seed + 70, 0.35, 0.5, 0.04)
-    body_fur = LockFur([], (0, 0.9, -0.45), 1.0, 1.7, 0.16, seed + 90)
+    body_fur = LockFur([], (0, 0.9, -0.45), 0.8, 1.6, 0.11, seed + 90)
     nose = pts[0] - hy * 0.25 + hz * 0.45
     quiet = [(pts[0], pts[im], 1.1)]
     fur_pass(f, regions, body_fur, quiet=quiet, band=1.0)
@@ -211,10 +212,11 @@ def _build(seed):
         f.sub(Sphere(e, 0.5), k=0.15)
         f.add(Sphere(e + hy * 0.12, 0.38), k=0.05)  # eye
         f.add(Ellipsoid(e + hz * 0.45, (0.8, 0.5, 0.28), Rh), k=0.3)  # light brow (no heavy ridge)
-        ea = pts[int(0.19 * N)] + hx * sx * 2.2 + hz * 2.9
-        Re = Rh @ rot_matrix(-12, sx * 18, 0)
-        f.add(Ellipsoid(ea, (1.05, config.fdm_pick(0.72, 0.95), 1.35), Re), k=0.3)  # tall, rounded ear
-        f.sub(Ellipsoid(ea - hy * 0.62 + hz * 0.15, (0.55, 0.28, 0.8), Re), k=0.1)  # shallow ear cup
+        ea = pts[int(0.19 * N)] + hx * sx * 2.35 + hz * 3.25
+        Re = Rh @ rot_matrix(-8, sx * 16, 0)
+        f.add(Ellipsoid(ea - hz * 0.6, (1.0, 0.95, 0.8), Re), k=0.4)  # ear base, furred into the crown
+        f.add(Ellipsoid(ea, (1.3, config.fdm_pick(0.75, 0.95), 1.6), Re), k=0.3)  # tall, upright, round-tipped ear
+        f.sub(Ellipsoid(ea - hy * 0.68 + hz * 0.2, (0.75, 0.3, 1.05), Re), k=0.1)  # ear cup, open to the front
     f.add(Ellipsoid(nose + hz * 0.05 + hy * 0.15, (1.0, 0.7, 0.75), Rh @ rot_matrix(25, 0, 0)), k=0.35)  # nose pad, tipped up
     for sx in (-1, 1):
         f.sub(Ellipsoid(nose - hy * 0.55 + hx * sx * 0.42 + hz * 0.05, (0.24, 0.16, 0.17), Rh), k=0.05)  # nostril

@@ -96,7 +96,8 @@ def pail(f, c, top):
         return np.maximum(r - (r0 + (r1 - r0) * t) + groove, np.maximum(bot[2] - Z, Z - c[2]))
 
     f.add(Func(body, bot - (2.0, 2.0, 0.2), c + (2.0, 2.0, 0.2)), k=0.05)
-    f.sub(Cone(c - up * 1.1, c + up * 0.6, r1 - 0.62, r1 - 0.5), k=0.05)  # open top with milk inside
+    wall = config.fdm_pick(0.5, 1.05)
+    f.sub(Cone(c - up * 1.1, c + up * 0.6, r1 - wall - 0.12, r1 - wall), k=0.05)  # open top with milk inside
     for z in (0.55, hgt - 0.8):
         f.add(Torus(bot + up * z, up, r0 + (r1 - r0) * z / hgt + 0.02, rf(0.22)), k=0.03)
     f.add(Torus(c, up, r1 - 0.2, rf(0.28)), k=0.03)
@@ -127,13 +128,14 @@ def hollow_back(f, cx, y0, z0, z1, seed):
     zs = np.linspace(z0 - 0.8, z1 + 0.8, 40)
     yb = back_profile(f, cx, zs, y0)
     nz = Noise3(0.7, seed + 3)
+    pitch, land = config.fdm_pick((0.95, 0.55), (1.7, 0.8))  # FDM: fewer, broader ribs
 
     def cav(X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
         wob = 0.18 * nz(X, Y * 0.3, Z)
         q = np.sqrt(((X - cx) / a) ** 2 + ((Z - zc) / b) ** 2)
         depth = 1.2 * np.clip(1.0 - q ** 4, 0.0, 1.0) ** 0.5
-        ridge = 0.42 * np.clip(1.0 - np.abs(np.sin(math.pi * (X - cx) / 0.95 + 1.6 * nz(X * 0.4, 0 * Y, Z * 0.45))) / 0.55,
+        ridge = 0.42 * np.clip(1.0 - np.abs(np.sin(math.pi * (X - cx) / pitch + 1.6 * nz(X * 0.4, 0 * Y, Z * 0.45))) / land,
                                0.0, 1.0)  # vertical ribs of sound wood left standing
         floor = np.interp(Z, zs, yb) - depth + ridge * (depth > 0.3) + 0.14 * nz(X * 2.2, Y * 2.2, Z * 1.1)
         return np.maximum((q - 1.0) * a + wob, floor - Y)
