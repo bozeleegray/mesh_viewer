@@ -76,8 +76,9 @@ def ankh(f, J):
     c = hl + np.array([0.15, 0, -0.5])
     f.add(Torus(c, (1.0, 0, 0), 0.75, rf(0.26)), k=0.05)  # loop, through the fist
     cb = c + np.array([0.15, 0, -1.05])
-    f.add(Box(cb, np.array([0.28, 1.25, 0.3]), 0.1), k=0.05)  # crossbar
-    f.add(Box(cb + np.array([0, 0, -1.4]), np.array([0.28, 0.32, 1.35]), 0.1), k=0.05)  # shaft
+    w = config.fdm_pick(0.28, 0.55)  # FDM: crossbar and shaft at least 1.1 mm thick
+    f.add(Box(cb, np.array([w, 1.25, config.fdm_pick(0.3, 0.55)]), 0.1), k=0.05)  # crossbar
+    f.add(Box(cb + np.array([0, 0, -1.4]), np.array([w, config.fdm_pick(0.32, 0.55), 1.35]), 0.1), k=0.05)  # shaft
 
 
 def reeds(H, rng):
