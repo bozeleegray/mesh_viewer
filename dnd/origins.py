@@ -95,6 +95,7 @@ ORIGINS = {
     "Dullahan": ("irish", "headless_horseman"),
     "Banshee": ("irish", "banshee"),
     "Merrow": ("irish", "merrow merfolk"),
+    "Cù-sìth": ("scottish, irish", "cu_sith"),
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
