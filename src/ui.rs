@@ -142,25 +142,39 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
             }
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // The right-hand texts are truncated to the free width (the full text shows on hover)
+                // so that in a narrow window they are not drawn over the buttons on the left (#4).
+                // The status message takes at most half of it while a model name is shown beside it.
+                let model_text = app.loader.pending.is_some() || app.model.is_some();
                 if let Some(s) = &app.status {
                     let color = if s.error { Color32::from_rgb(255, 110, 100) } else { ui.visuals().weak_text_color() };
-                    ui.label(RichText::new(&s.text).color(color));
+                    let max_width = (ui.available_width() * if model_text { 0.5 } else { 1.0 }).max(0.0);
+                    ui.scope(|ui| {
+                        ui.set_max_width(max_width);
+                        ui.add(egui::Label::new(RichText::new(&s.text).color(color)).truncate(true));
+                    });
                 }
                 if let Some(p) = &app.loader.pending {
                     ui.spinner();
-                    ui.label(format!(
-                        "Loading {}…",
-                        p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
-                    ));
-                } else if let Some(m) = &app.model {
-                    ui.label(
-                        RichText::new(format!(
-                            "{}  ·  {} parts  ·  {} triangles",
-                            m.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
-                            m.parts.len(),
-                            group_digits(m.triangles)
+                    ui.add(
+                        egui::Label::new(format!(
+                            "Loading {}…",
+                            p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
                         ))
-                        .strong(),
+                        .truncate(true),
+                    );
+                } else if let Some(m) = &app.model {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(format!(
+                                "{}  ·  {} parts  ·  {} triangles",
+                                m.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+                                m.parts.len(),
+                                group_digits(m.triangles)
+                            ))
+                            .strong(),
+                        )
+                        .truncate(true),
                     );
                 }
             });
