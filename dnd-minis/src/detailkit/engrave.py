@@ -344,6 +344,7 @@ HP = {
     "shellycoat": "Folklore",
     "brownie": "Folklore",
     "baobhan_sith": "Folklore",
+    "baba_yaga": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
