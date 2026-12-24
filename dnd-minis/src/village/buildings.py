@@ -1223,6 +1223,11 @@ from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_RUINS))
 
+# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179)
+from village.steppe_crafts import STEPPE_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_CRAFTS))
+
 # Steppe Nomad Camp (#162), batch 3: Horse Lines (#168), Horse Corral (#175), Saddler's Tent (#176)
 from village.steppe_horses import STEPPE_HORSES  # noqa: E402
 
