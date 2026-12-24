@@ -7,9 +7,9 @@ small longship between them while the other arms thrash the sea.
 Built here:
 - Mantle, head, eyes and sucker cups after the Giant Octopus (`giant_octopus.py`, whose spline is reused), half
   submerged; the back roughened into rock-like lumps draped with seaweed fronds.
-- Two raised arms that each wind once round the longship; five more arms arching through the sea, tips curled.
-- Longship: double-ended hull with strakes, curled prow, shields, mast, yard and furled sail, tilted, sagging
-  and cracked across.
+- Two raised arms that each coil more than once round the longship; five more arms arching through the sea, tips curled.
+- Longship: double-ended hull with keel and strakes, curled prow knob, tall stern post, shields, one mast with
+  yard and furled sail, tilted, sagging and cracked across.
 - Sea from `jormungandr.py` (after the Bakunawa), with foam rings and splashes where the arms enter it.
 
 Base (rocky): the swapped-in 50 mm ground, under the sea.
@@ -26,12 +26,13 @@ from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Func, Noise3, Sphere, rot_matrix
 from detailed.canine import FlatCone, _n
+from detailed.faerie_dragon import _FlatEllipse
 from detailed.folk import Torus
 from detailed.giant_octopus import catmull
 from detailed.jormungandr import sea_field
 from detailed.undead import Tube
 
-META = {"name": "Kraken", "diam": 50.0, "size": "L", "height": 31.6, "color": (122, 84, 92)}
+META = {"name": "Kraken", "diam": 50.0, "size": "L", "height": 32.0, "color": (122, 84, 92)}
 TAGS = {"category": "monster", "race": "kraken", "creature_type": "monstrosity", "role": "ship-sinker of the deep",
         "weapons": ["tentacles", "beak"], "gear": [], "armor": "hide",
         "features": ["giant octopus", "skerry-like back", "seaweed growths", "tentacles raised high",
@@ -39,8 +40,8 @@ TAGS = {"category": "monster", "race": "kraken", "creature_type": "monstrosity",
         "pose": "surfacing and crushing a longship in two raised arms"}
 HEAD_TOP = None
 ZV = np.array([0.0, 0.0, 1.0])
-HALF = 8.8  # half length of the hull
-CRACK = -1.7  # where the hull is broken (ship-local x)
+HALF = 10.0  # half length of the hull
+CRACK = -2.17  # where the hull is broken (ship-local x)
 
 
 # ------------------------------------------------------------------ longship
@@ -49,15 +50,17 @@ def gunwale(x):
 
 
 def keel(x):
-    return -2.8 + 2.5 * np.clip(np.abs(x) / HALF, 0, 1) ** 4
+    return -3.4 + 3.4 * np.clip(np.abs(x) / HALF, 0, 1) ** 2.6
 
 
 def beam(x):
-    return 2.55 * np.clip(1.0 - (x / HALF) ** 2, 0.04, 1.0) ** 0.6
+    return 2.9 * np.clip(1.0 - (x / HALF) ** 2, 0.04, 1.0) ** 0.6
 
 
 def sag(x):
-    return 1.3 * np.clip(1.0 - np.abs(x - CRACK) / 5.8, 0, 1)
+    """Each half droops as a straight piece (about 10 degrees) toward the break."""
+    run = np.where(x > CRACK, HALF - CRACK, HALF + CRACK)
+    return 1.6 * np.clip(1.0 - np.abs(x - CRACK) / run, 0, 1)
 
 
 class Ship:
@@ -85,7 +88,7 @@ def hull_fn(x, y, z):
     dep = g - k
     e = (np.sqrt((y / b) ** 2 + (np.minimum(z - g, 0) / dep) ** 2) - 1.0) * np.minimum(b, dep)
     d = np.maximum(np.maximum(e, z - g), np.abs(x) - HALF)
-    hold = np.maximum(np.maximum(np.abs(y) - (b - 0.85), (g - 0.75) - z), np.abs(x) - (HALF - 1.6))
+    hold = np.maximum(np.maximum(np.abs(y) - (b - 0.85), (g - 0.55) - z), np.abs(x) - (HALF - 1.6))
     d = np.maximum(d, -hold)
     for q in (0.27, 0.52, 0.76):  # strake seams
         zz = g - q * dep
@@ -98,45 +101,37 @@ def hull_fn(x, y, z):
 def ship_parts(f, S):
     rf = config.r_feature
     f.add(S.func(hull_fn), k=0.0)
-    # keel and gunwale rails
-    xs = np.linspace(-HALF + 0.3, HALF - 0.3, 27)
-    for y_of, z_of, rad in ((lambda x: 0.0, keel, 0.35), (beam, gunwale, 0.32), (lambda x: -beam(x), gunwale, 0.32)):
-        pts = [S.w(x, y_of(x) * 0.93, z_of(x)) for x in xs]
+    # curved keel and gunwale rails
+    xs = np.linspace(-HALF + 0.3, HALF - 0.3, 31)
+    for y_of, z_of, rad in ((lambda x: 0.0, keel, 0.45), (beam, gunwale, 0.34), (lambda x: -beam(x), gunwale, 0.34)):
+        pts = [S.w(x, y_of(x) * 0.95, z_of(x)) for x in xs]
         f.add(Tube(pts, [rf(rad)] * len(pts), exact=True), k=0.1)
-    # stem and stern posts, the prow (+x) ending in a curl
-    prow = [(HALF - 1.0, 0, 0.6), (HALF + 0.2, 0, 2.2), (HALF + 0.5, 0, 4.0)]
-    cc = np.array([HALF - 0.55, 4.1])
-    for th in np.linspace(0.45, 4.9, 12):
-        rr = 1.15 * (1 - th / 11.0)
+    # tall stem and stern posts, the prow (+x) ending in a curled dragon-head knob
+    g = float(gunwale(HALF))
+    prow = [(HALF - 1.5, 0, g - 1.4), (HALF - 0.1, 0, g + 0.3), (HALF + 0.5, 0, g + 2.0)]
+    cc = np.array([HALF - 0.55, g + 2.3])
+    for th in np.linspace(0.3, 3.9, 9):
+        rr = 1.15 * (1 - th / 14.0)
         prow.append((cc[0] + rr * math.cos(th), 0, cc[1] + rr * math.sin(th)))
-    for path, r0 in ((prow, 0.55), ([(-HALF + 1.0, 0, 0.6), (-HALF - 0.2, 0, 2.3), (-HALF - 0.5, 0, 4.0), (-HALF + 0.1, 0, 5.0)], 0.55)):
-        pts = catmull([S.w(*q) for q in path], per=5)
-        f.add(Tube(pts, list(np.linspace(rf(r0), rf(0.32), len(pts))), exact=True), k=0.2)
-    # round shields along both gunwales
-    for x in np.arange(-6.0, 6.3, 1.5):
-        if abs(x - CRACK) < 0.9:
-            continue
-        for s in (-1, 1):
-            y = s * (beam(x) + 0.12)
-            c = S.w(x, y, gunwale(x) - 0.3)
-            n = S.R @ np.array([0, s, 0.0])
-            f.add(Ellipsoid(c, (0.72, config.fdm_pick(0.36, 0.55), 0.72), S.R), k=0.03)
-            f.add(Sphere(c + n * 0.28, config.fdm_pick(0.3, 0.42)), k=0.03)
-    # mast, yard and furled sail
-    top = S.w(0.6, 0, 7.6)
-    f.add(Cone(S.w(0.6, 0, -1.2), top, config.r_haft(0.6), config.r_haft(0.5)), k=0.2)
-    ya = np.array([math.cos(math.radians(28)), -math.sin(math.radians(28)), 0])
-    yc = np.array([0.6, -0.35, 6.3])
-    e0, e1 = S.w(*(yc - ya * 4.2)), S.w(*(yc + ya * 4.2))
-    f.add(Cone(e0, e1, config.r_haft(0.45), config.r_haft(0.45)), k=0.15)
-    for i in range(7):
-        t = -2.7 + 0.9 * i
-        f.add(Ellipsoid(S.w(*(yc + ya * t + np.array([0, 0, -0.55]))), (0.78, 0.75, 0.82), S.R), k=0.3)
-    for t in (-2.25, -0.45, 1.35):  # lashings
-        q = yc + ya * t + np.array([0, 0, -0.45])
-        f.add(Torus(S.w(*q), S.R @ ya, 0.75, config.fdm_pick(0.26, 0.45)), k=0.05)
-    for x, y in ((HALF - 1.2, 0), (-HALF + 1.2, 0)):  # stays
-        f.add(Cone(S.w(x, y, gunwale(x) - 0.4), top, config.r_haft(0.4), config.r_haft(0.4)), k=0.1)
+    stern = [(-HALF + 1.5, 0, g - 1.4), (-HALF + 0.1, 0, g + 0.3), (-HALF - 0.5, 0, g + 2.0), (-HALF - 0.1, 0, g + 3.4)]
+    for path in (prow, stern):
+        pts = catmull([S.w(*q) for q in path], per=6)
+        f.add(Tube(pts, list(np.linspace(rf(0.75), rf(0.45), len(pts))), exact=True), k=0.2)
+    f.add(Sphere(S.w(*prow[-1]), 0.65), k=0.15)
+    # seven round shields a side, hung over the outside of the gunwale
+    for x in 1.45 * np.arange(-3, 4):
+        for sd in (-1, 1):
+            c = S.w(x, sd * (beam(x) + 0.28), gunwale(x) - 0.3)
+            n = S.R @ np.array([0, sd, 0.0])
+            f.add(_FlatEllipse(c, S.R[:, 0], S.R[:, 2], n, 0.7, 0.7, config.fdm_pick(0.32, 0.5)), k=0.03)
+            f.add(Sphere(c + n * 0.3, config.fdm_pick(0.3, 0.42)), k=0.03)
+    # one straight mast, a yard across it and the furled sail bundled along the yard
+    f.add(Cone(S.w(0.5, 0, -1.2), S.w(0.5, 0, 8.3), config.r_haft(0.55), config.r_haft(0.5)), k=0.2)
+    ya = np.array([math.cos(math.radians(22)), -math.sin(math.radians(22)), 0])
+    yc = np.array([0.5, -0.3, 7.0])
+    f.add(Cone(S.w(*(yc - ya * 4.6)), S.w(*(yc + ya * 4.6)), config.r_haft(0.45), config.r_haft(0.45)), k=0.15)
+    for t in np.linspace(-3.6, 3.6, 10):
+        f.add(Ellipsoid(S.w(*(yc + ya * t + np.array([0, 0, -0.85 - 0.2 * math.cos(t * 5.2)]))), (0.62, 0.9, 1.15), S.R), k=0.15)
 
 
 def crack_ship(f, S):
@@ -167,24 +162,25 @@ def curl_tip(p, d, rad, turns=8):
 
 
 def raised_arm(sx, S, H, W):
-    """Arm from the sea up to the ship, once round the hull at local x = sx * 5.4, tip curling above."""
-    x0 = sx * 5.9
-    mid = lambda x: np.array([x, 0.0, -0.7])  # noqa: E731
-    ctrl = [np.array([sx * 7.0, 1.0, W - 3.0]), np.array([sx * 13.0, -3.0, W + 0.5]),
-            np.array([sx * 15.8, -6.5, H + 9.0]), np.array([sx * 13.6, -8.4, H + (15.5 if sx > 0 else 12.5)])]
+    """One tapering arm from the sea up to the ship, coiled 1.25 turns round the hull (from under the keel near
+    the end, inward), leaving over the deck side to end in a curled tip."""
+    ctrl = [np.array([sx * 7.0, 1.0, W - 3.0]), np.array([sx * 13.5, -1.0, W + 0.5]),
+            np.array([sx * 15.5, -3.0, H + 8.0]), np.array([sx * 12.5, -3.2, H + (15.5 if sx > 0 else 10.5)])]
     n_lead = len(ctrl)
-    for k in range(11):  # helix: from the outer side under the keel, up the front, over the deck, down the back
-        th = math.radians(-105 + k * 40.0)
-        x = x0 + sx * 0.55 - sx * 1.1 * k / 10.0
-        q = mid(x) + np.array([0, -math.cos(th) * 2.75, math.sin(th) * 2.6])
+    for k in range(15):  # 1.2 turns: in from behind, under the keel, up across the front, over the deck to the back
+        u = k / 14.0
+        th = math.radians(-200 + 430 * u)
+        x = sx * (8.6 - 3.4 * u)
+        g, kl = float(gunwale(x)), float(keel(x))
+        q = (x, -math.cos(th) * (float(beam(x)) + 0.75), (g + kl) / 2 + math.sin(th) * ((g - kl) / 2 + 0.75))
         ctrl.append(S.w(*q))
     n_hel = len(ctrl)
     end = ctrl[-1]
-    top = np.array([sx * (12.0 if sx > 0 else 13.0), end[1] + 0.6, H + (30.2 if sx > 0 else 28.4)])
-    ctrl += [np.array([sx * 11.0, end[1] + 1.2, (end[2] + top[2]) / 2]), top]
-    d = np.array([-sx, 0, 0.0])
-    for k, (dx, dz) in enumerate(((1.8, 0.5), (3.0, -0.6), (3.0, -2.0), (2.0, -2.6), (1.3, -1.9), (1.8, -1.3))):
-        ctrl.append(top + d * dx + ZV * dz + np.array([0, -0.25 * k, 0]))
+    top = np.array([sx * (13.5 if sx > 0 else 13.5), -5.4, H + (30.4 if sx > 0 else 26.5)])
+    ctrl += [np.array([sx * (9.5 if sx > 0 else 10.0), end[1] + 1.0, end[2] + 2.6]), top]
+    d = np.array([sx, 0, 0.0])
+    for k, (dx, dz) in enumerate(((1.7, 0.5), (3.0, -0.5), (3.0, -1.9), (2.0, -2.5), (1.3, -1.8), (1.8, -1.3))):
+        ctrl.append(top + d * dx + ZV * dz + np.array([0, -0.2 * k, 0]))
     per = 9
     pts = catmull(ctrl, per=per)
     return pts, (n_lead - 1) * per, (n_hel - 1) * per
@@ -258,7 +254,6 @@ def build(seed=2089):
     for sx in (-1, 1):
         ec = np.array([sx * 3.9, -2.9, W + 3.1])
         f.add(Ellipsoid(ec, (2.3, 2.1, 2.3)), k=0.8)
-        f.add(Ellipsoid(ec + (sx * 0.1, -0.3, 1.85), (2.4, 1.6, 0.8), rot_matrix(-10, sx * 14, 0)), k=0.5)  # brow
         eyes.append(ec)
     # ---- seaweed fronds draped from the lumps down to the water
     t_weed = config.fdm_pick(0.65, 1.05)
@@ -287,28 +282,35 @@ def build(seed=2089):
                 sg = 1 if i % 8 == 2 else -1
                 tip = p + side * sg * 1.2 + _n(q - p) * 0.9 + n * 0.1
                 f.add(FlatCone(p, tip, 0.35, rf(0.25), t_weed, side=_n(np.cross(tip - p, n)), rr=0.3 * t_weed), k=0.08)
-    # ---- eyes: bulb, ringed fold and slit pupil
+    # ---- eyes: a bulging eyeball under a heavy lid, with a horizontal slit pupil
     for sx, ec in zip((-1, 1), eyes):
-        o = _n(np.array([sx * 0.5, -0.85, 0.12]))
-        uo = _n(np.cross(o, ZV))
-        vo = np.cross(uo, o)
+        o = _n(np.array([sx * 0.45, -0.88, 0.1]))
+        uo = _n(np.cross(ZV, o))
+        vo = np.cross(o, uo)
+        Re = np.stack([uo, o, vo], 1)
         p = f.surface_point(ec, o, t_max=5.0)
         if p is None:
             continue
-        q = p + o * 0.25
-        f.add(Sphere(q - o * 0.95, 1.35), k=0.1)
-        f.add(Torus(p - o * 0.05, o, 1.45, config.fdm_pick(0.34, 0.5)), k=0.2)
-        Rp = np.stack([np.cross(ZV, o), ZV, o], 1)
-        f.sub(Box(q + o * 0.42, (0.85, config.fdm_pick(0.23, 0.33), 0.35), 0.1, Rp), k=0.05)
+        c = p - o * 0.45
+        f.add(Sphere(c, 1.75), k=0.15)
+        tilt = math.radians(16 * sx)  # lid slants down toward the middle
+        lv = _n(vo * math.cos(tilt) - uo * math.sin(tilt) - o * 0.55)  # lid drawn back off the front
+
+        def lid(X, Y, Z, c=c, lv=lv):
+            px, py, pz = X - c[0], Y - c[1], Z - c[2]
+            r = np.sqrt(px * px + py * py + pz * pz)
+            return np.maximum(r - 2.15, 0.6 - (px * lv[0] + py * lv[1] + pz * lv[2]))
+        f.add(Func(lid, c - 2.4, c + 2.4), k=0.15)
+        f.sub(Box(c + o * 1.75 - vo * 0.15, (1.15, 0.6, config.fdm_pick(0.34, 0.45)), 0.12, Re), k=0.08)
     # ---- the longship and the two arms that crush it
-    S = Ship((0.0, -8.0, H + 20.5), rot_matrix(12, -27, 0))
+    S = Ship((0.0, -8.0, H + 20.0), rot_matrix(5, -26, 13))
     ship_parts(f, S)
     crack_ship(f, S)
     tubes = []
     for sx in (-1, 1):
         pts, i0, i1 = raised_arm(sx, S, H, W)
         r, s = radii(pts, 2.5, config.r_haft(0.55))
-        r = np.interp(s / s[-1], [0, 0.25, 0.45, 0.72, 1.0], [2.4, 1.8, 1.1, 0.85, config.r_haft(0.5)])
+        r = np.interp(s, [0, s[i0] * 0.6, s[i0], s[i1], s[-1]], [2.4, 1.85, 1.3, 1.0, config.r_haft(0.5)])
         add_arm(f, pts, r)
 
         def inward(i, sx=sx, pts=pts, i0=i0, i1=i1):
