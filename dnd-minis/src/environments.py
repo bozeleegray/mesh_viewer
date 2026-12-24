@@ -353,6 +353,7 @@ ENVIRONMENTS = {
     "shellycoat": ("repo", ["water", "hills", "feywild"]),
     "brownie": ("repo", ["urban", "hills", "grassland"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
+    "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
     "knocker": ("repo", ["caves", "mountain", "hills"]),
     "chupacabra": ("repo", ["grassland"]),

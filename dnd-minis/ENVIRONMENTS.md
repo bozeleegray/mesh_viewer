@@ -492,7 +492,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (93)
+## grassland (94)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -538,6 +538,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -1126,7 +1127,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (59)
+## swamp (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1158,6 +1159,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1364,7 +1366,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (133)
+## urban (134)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1407,6 +1409,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
