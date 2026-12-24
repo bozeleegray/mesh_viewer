@@ -1218,6 +1218,11 @@ from village.steppe_wagons import STEPPE_WAGONS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_WAGONS))
 
+# Jungle Temple City (#120), batch 7: Overgrown Lost Temple (#139), Colossal Stone Head (#140)
+from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_RUINS))
+
 # Steppe Nomad Camp (#162), batch 3: Horse Lines (#168), Horse Corral (#175), Saddler's Tent (#176)
 from village.steppe_horses import STEPPE_HORSES  # noqa: E402
 
