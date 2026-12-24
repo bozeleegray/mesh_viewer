@@ -135,6 +135,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "kusarikku": "detailed.kusarikku",
           "mushhushshu": "detailed.mushhushshu",
           "bull_of_heaven": "detailed.bull_of_heaven",
+          "anzu": "detailed.anzu",
           "firebird": "detailed.firebird",
           "candy_confectioner": "detailed.candy_confectioner",
           "candy_gumball_seer": "detailed.candy_gumball_seer",
