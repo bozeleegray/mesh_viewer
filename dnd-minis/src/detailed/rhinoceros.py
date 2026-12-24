@@ -7,14 +7,15 @@ Built in the 25 mm frame and scaled x1.8 onto the 50 mm base (as the Allosaurus 
   hump, the back line dipping behind the withers and rising again to a round rump.
 - Hide: the rhino's plated look. Deep skin folds cut across the body behind the shoulder, in front of
   the hip and round the neck, each with a raised lip on its front edge, so the hide reads as overlapping
-  plates. Over that, a pebbled and cracked hide texture, and ring wrinkles round the legs and the neck.
+  plates. Over that, thick, smooth hide with a fine grain and a network of shallow creases, sagging creases low
+  on the flanks, and broken, sagging wrinkles round the legs and the neck.
 - Head: long and low, pitched down for the charge. A long, curved front horn rises from the nose and
   sweeps forward and up; a short second horn stands behind it. The horns are grooved lengthwise like
   matted fibre. A pointed, hooked upper lip, nostrils, a mouth line, small deep-set eyes under heavy
-  brows, and two tubular ears turned forward.
+  brows, and two leaf-shaped, cupped ears with pointed tips, turned forward.
 - Legs: short, columnar legs at a trot (left fore and right hind forward, the others pushing off), with
   heavy shoulders and thighs, thick wrinkled knees and hocks, and round three-toed feet with broad nails.
-- Tail: short, raised in the charge and curling down, ending in a flat, grooved tassel.
+- Tail: short, carried out behind in the charge, ending in a flat, grooved tassel.
 - An oxpecker rides on its shoulders.
 
 Base (earth): a dry plain with tufts of dry grass, clods of earth thrown up behind the pushing hind
@@ -72,16 +73,20 @@ def _head(f, q, fwd, rf):
         f.add(Sphere(P(sx * 1.05, 0.33, 1.85), 0.24), k=0.03)                     # small eye, deep set
         f.sub(Ellipsoid(P(sx * 0.62, -0.05, 4.95), (0.2, 0.3, 0.26), M @ rot_matrix(0, sx * 25, 0)), k=0.05)  # nostril
         f.sub(Cone(P(sx * 0.78, -0.85, 4.6), P(sx * 1.08, -0.95, 2.6), 0.09), k=0.05)  # mouth line
-        # tubular ear: root on the crown, a funnel opening turned forward and out, a hair fringe
-        e0 = P(sx * 1.0, 1.3, -0.1)
-        e1 = P(sx * 1.85, 2.55, -0.55)
+        # ear: a long oval, leaf-shaped shell on a short stalk, rolled into a cup that opens forward and out;
+        # thin-walled, with its pointed tip turned up
+        e0 = P(sx * 0.95, 1.25, -0.1)
+        e1 = P(sx * 1.45, 2.05, -0.35)
         ax = _n(e1 - e0)
-        op = _n(fwd * 0.75 + side * sx * 0.55 + up * 0.15)
-        f.add(Ellipsoid(e0, (0.5, 0.45, 0.5), M), k=0.3)
-        f.add(Cone(e0, e1, 0.42, 0.62), k=0.2)                                     # funnel widening to the rim
-        f.add(Ellipsoid(e1 + ax * 0.1, (0.62, 0.62, 0.32), _R(ax)), k=0.12)        # rounded rim
-        f.sub(Ellipsoid(e1 + op * 0.3 + ax * 0.05, (0.4, 0.4, 0.75), _R(_n(op + ax))), k=0.08)  # deep opening
-        f.add(Cone(e1 + ax * 0.2, e1 + ax * 0.75 - op * 0.1, config.fdm_pick(0.22, 0.32), rf(0.08)), k=0.06)  # hair fringe at the tip
+        op = _n(fwd * 0.8 + side * sx * 0.5)
+        op = _n(op - ax * (op @ ax))
+        Re = _R(ax, up=op)                                                            # columns: x, op, ax
+        f.add(Ellipsoid(e0, (0.45, 0.42, 0.45), M), k=0.3)
+        f.add(Cone(e0, e1, 0.36, 0.42), k=0.2)                                        # stalk
+        ec = e1 + ax * 0.55
+        f.add(Ellipsoid(ec, (0.6, 0.42, 0.95), Re), k=0.15)                           # the shell
+        f.add(Cone(ec + ax * 0.6, ec + ax * 1.15 - op * 0.1, 0.34, rf(0.12)), k=0.2)   # pointed tip
+        f.sub(Ellipsoid(ec + op * 0.3 + ax * 0.15, (0.42, 0.3, 0.85), Re), k=0.08)     # the cup, open to the front
     # horns: the long front horn sweeps up and forward off the nose, the short rear horn behind it
     tr = config.fdm_pick(0.16, 0.26)
     fh = spline([P(0, 0.7, 4.0), P(0, 1.9, 4.25), P(0, 3.1, 4.0), P(0, 4.05, 3.4)], 5)
@@ -124,11 +129,11 @@ def _bird(f, c, yaw, s=1.0):
     R = _R(d)
     f.add(Ellipsoid(c + up * 0.25, np.array((0.38, 0.4, 0.62)) * s, R @ rot_matrix(-15, 0, 0)), k=0.12)   # body
     hc = c + d * 0.55 + up * 0.7
-    f.add(Sphere(hc, 0.3 * s), k=0.12)                                                         # head
+    f.add(Sphere(hc, 0.27 * s), k=0.2)                                                         # head
     f.add(Cone(hc + d * 0.2, hc + d * 0.62 - up * 0.06, config.fdm_pick(0.13, 0.2) * s, config.r_feature(0.06)), k=0.04)  # beak
     f.add(Ellipsoid(c - d * 0.75 + up * 0.05, (config.fdm_pick(0.22, 0.3) * s, config.fdm_pick(0.14, 0.25), 0.5 * s), R), k=0.08)  # tail
     for sx in (-1, 1):
-        f.add(Ellipsoid(c + sd * sx * 0.3 + up * 0.3 - d * 0.1, np.array((0.12, 0.3, 0.5)) * s, R), k=0.06)  # folded wings
+        f.add(Ellipsoid(c + sd * sx * 0.27 + up * 0.28 - d * 0.25, np.array((0.1, 0.26, 0.62)) * s, R @ rot_matrix(-10, 0, 0)), k=0.12)  # folded wings
         f.sub(Sphere(hc + sd * sx * 0.27 + d * 0.06 + up * 0.06, 0.07 * s), k=0.02)              # eye
 
 
@@ -169,12 +174,13 @@ def build(seed=2203):
     for J, r, toe, mus in legs.values():
         _leg(f, J, r, toe, rf, mus)
     # ---------------------------------------------------------------- tail: raised, curling down, flat tassel
-    tq = spline([(0, 8.7, Z(9.0)), (0.1, 9.6, Z(9.7)), (0.25, 10.3, Z(9.3)), (0.35, 10.45, Z(8.4))], 5)
+    tq = spline([(0, 8.7, Z(9.0)), (0.1, 9.7, Z(9.6)), (0.25, 10.6, Z(9.7)), (0.4, 11.3, Z(9.2))], 5)
     nt = len(tq)
     tr0, tr1 = 0.55, config.fdm_pick(0.3, 0.42)
     f.add(Tube(tq, [tr0 + (tr1 - tr0) * i / (nt - 1) for i in range(nt)]), k=0.35)
     tt = np.asarray(tq[-1])
-    f.add(Ellipsoid(tt + np.array([0, 0.05, -0.55]), (config.fdm_pick(0.22, 0.34), 0.42, 0.7)), k=0.1)
+    td = _n(np.asarray(tq[-1]) - np.asarray(tq[-3]))
+    f.add(Ellipsoid(tt + td * 0.45, (config.fdm_pick(0.22, 0.34), 0.36, 0.6), _R(td) @ rot_matrix(0, 0, 0)), k=0.12)  # tassel, in line with the tail
     if not config.FDM:
         for o in (-0.15, 0.15):
             f.sub(Cone(tt + np.array([0.3, o, -0.3]), tt + np.array([0.3, o, -1.1]), 0.06), k=0.02)
@@ -197,13 +203,21 @@ def build(seed=2203):
             fold = fold * (Yb < -4.5) * (Yb > -8.2)
         tex += fold
     sn = Noise3(0.32, seed)
-    cn = Noise3(0.75, seed + 3)
-    pebble = 0.035 * sn(Xb, Yb, Zb)
-    crack = 0.035 * np.exp(-(cn(Xb, Yb, Zb) / 0.1) ** 2)          # thin cracks along the zero set of a noise
-    tex += np.where(on_body, pebble + crack, 0.4 * pebble)
+    fn = Noise3(0.16, seed + 5)
+    cn = Noise3(0.5, seed + 3)
+    cn2 = Noise3(0.28, seed + 7)
+    # thick hide is smooth at a distance: a faint fine grain, a network of shallow creases (the zero sets of
+    # two noises, the finer one fainter), and no large lumps
+    pebble = 0.012 * fn(Xb, Yb, Zb) + 0.008 * sn(Xb, Yb, Zb)
+    crack = (0.03 * np.exp(-(cn(Xb, Yb, Zb) / 0.07) ** 2)
+             + 0.018 * np.exp(-(cn2(Xb, Yb, Zb) / 0.06) ** 2))
+    # sagging skin: long, shallow, roughly horizontal creases low on the flanks and belly, where the hide hangs
+    sag = 0.03 * np.clip(np.sin(zr * 5.0 + 1.5 * sn(Xb * 0.5, Yb * 0.5, Zb)), 0, 1) ** 3 * ((zr > 3.4) & (zr < 6.0))
+    tex += np.where(on_body, pebble + crack + sag, pebble)
     # ring wrinkles round the legs (below the body) and the neck
     legs_band = zr < 4.0
-    tex += np.where(legs_band, 0.045 * np.clip(np.sin(Zb * 7.5 + 0.6 * sn(Xb, Yb, Zb)), 0, 1) ** 2, 0.0)
+    wr = np.clip(np.sin(Zb * 7.0 + 2.0 * sn(Xb, Yb, Zb) + 0.35 * Xb), 0, 1) ** 3
+    tex += np.where(legs_band, 0.035 * wr * np.clip(0.6 + cn(Xb * 1.7, Yb * 1.7, Zb), 0, 1) + crack * 0.6, 0.0)
     neck_band = (Yb < -5.0) & (Yb > -8.0) & (zr > 4.0)
     tex += np.where(neck_band, 0.04 * np.clip(np.sin(Yb * 8.0 + Zb * 2.0), 0, 1) ** 2, 0.0)
     # lengthwise fibrous grooves on the horns
@@ -238,19 +252,20 @@ def build(seed=2203):
     # ---------------------------------------------------------------- ground: dry grass, clods, broken spear, stones
     rng = np.random.default_rng(seed)
     gops = []
-    bl = config.fdm_pick(0.21, 0.32)
+    bl = config.fdm_pick(0.19, 0.32)
+    tipr = max(config.min_feature() / 2.0 / SCALE, 0.08)                           # true-scale minimum at the tip
     for (cx, cy, n) in ((-8.6, -6.4, 11), (9.2, 1.0, 10), (-9.6, 4.6, 9), (6.6, -9.4, 9), (-3.6, 11.4, 8)):
         c = np.array([cx, cy, H + 0.1])
         gops.append(("add", Ellipsoid(c, (0.65, 0.65, 0.25)), 0.15))            # tuft root
-        for j in range(n):
-            a = 2 * math.pi * j / n + rng.uniform(-0.3, 0.3)
-            ln = rng.uniform(1.8, 2.8)
+        for j in range(int(n * 1.5)):
+            a = 2 * math.pi * j / int(n * 1.5) + rng.uniform(-0.3, 0.3)
+            ln = rng.uniform(2.0, 3.4)
             lean = rng.uniform(0.35, 0.75)
             d = np.array([math.cos(a) * lean, math.sin(a) * lean, 1.0])
             p0 = c + np.array([math.cos(a) * 0.3, math.sin(a) * 0.3, 0.1])
             p1 = p0 + _n(d) * ln * 0.55
             p2 = p1 + _n(d + np.array([math.cos(a), math.sin(a), -0.4]) * 0.6) * ln * 0.45
-            gops.append(("add", Tube([p0, p1, p2], [bl + 0.05, bl * 0.9, rf(0.08)]), 0.04))  # dry grass blade, drooping
+            gops.append(("add", Tube([p0, p1, p2], [bl + 0.04, max(bl * 0.85, tipr), tipr]), 0.03))  # dry grass blade, drooping to a fine tip
     for _ in range(10):                                                          # clods behind the pushing hind foot
         a, r = rng.uniform(-0.8, 0.8), rng.uniform(1.4, 3.6)
         cx, cy = 2.4 + r * math.sin(a), 8.3 + r * math.cos(a) * 0.8

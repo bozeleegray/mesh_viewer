@@ -4,10 +4,10 @@ has just taken, mantling: both wings spread wide and swept down and forward like
 outer primaries touch the forest floor on either side. Its round head is turned toward the viewer.
 
 Built in the 25 mm frame and scaled x1.85 onto the 50 mm base (as the Thunderbird and Axe Beak are):
-- Body: a broad, barrel-chested owl body leaning forward over its catch, with a scale-feather texture
-  on the back and wings and horizontal barring across the breast.
+- Body: a broad, barrel-chested owl body leaning forward over its catch, with fine feather-tip scallops
+  on the back and arm coverts, smooth flight-feather vanes, and soft, broken barring across the breast.
 - Head: a large round head turned 28 degrees to its right, with a dished facial disc (one shallow bowl
-  round each eye) framed by a raised ruff, a central ridge between the eyes, big round eyes with a
+  round each eye) framed by a continuous raised ruff with radiating disc feathers, a central ridge between the eyes, big round eyes with a
   sunken pupil under heavy brows, a small hooked beak, and two feathered ear tufts.
 - Wings: mantling. Each arm (shoulder, elbow, wrist, hand) is raised and swept out and forward; seven
   secondaries hang from the forearm and nine primaries fan from the hand down to the ground, under
@@ -63,23 +63,27 @@ def _wing(f, sx, sh, ground, rf):
         t = i / 6
         root = el + (wr - el) * t
         d = _n(np.array([sx * (0.1 + 0.25 * t), -0.25 - 0.2 * t, -1.0]))
-        L = 3.6 + 0.6 * t
+        L = 3.9 + 0.7 * t
         nrm = _n(np.cross(d, span)) * sx
-        f.add(Band(root + d * L * 0.5 + nrm * 0.05 * i, nrm, L * 0.5, 0.62, hh, side=d), k=0.06)
+        f.add(Band(root + d * L * 0.5 + nrm * 0.05 * i, nrm, L * 0.5, 0.78, hh, side=d), k=0.06)
     for i in range(3):                                                       # tertials by the body
         root = sh + (el - sh) * (0.3 + 0.3 * i)
         d = _n(np.array([sx * 0.15, 0.1, -1.0]))
         nrm = _n(np.cross(d, span)) * sx
         f.add(Band(root + d * 1.6, nrm, 1.7, 0.6, hh, side=d), k=0.2)
-    for i in range(9):                                                       # primaries fanned to the ground
-        t = i / 8
-        root = hd + (wr - hd) * t * 0.85
-        d = _n(np.array([sx * (0.5 - 0.2 * t), -0.75 + 1.05 * t, -1.0]))   # fanned from forward to back
+    for i in range(10):                                                      # primaries fanned to the ground
+        t = i / 9
+        root = hd + (wr - hd) * t * 0.9
+        # fan from forward (outermost) round to the back; a broad, rounded owl wingtip, not a spike
+        d = _n(np.array([sx * (0.55 - 0.3 * t), -1.0 + 1.5 * t, -1.0 + 0.15 * t]))
         reach = (root[2] - (ground - 0.25)) / max(-d[2], 0.3)
-        L = reach if i < 5 else min(reach, 5.6 - 1.4 * t)
+        # the longest primaries (2nd to 5th from the outside) reach the floor; the outermost is a little
+        # shorter and the inner ones step back up, so the tip of the wing is rounded and the trailing edge stepped
+        L = reach if 1 <= i <= 4 else min(reach, (5.4 if i == 0 else 6.2 - 1.5 * t))
         nrm = _n(np.cross(d, span)) * sx
-        f.add(Band(root + d * L * 0.5 - nrm * 0.05 * i, nrm, L * 0.5, 0.68, hh, side=d), k=0.08)
-        f.add(Cone(root, root + d * L * 0.85, rf(0.16), rf(0.1)), k=0.04)  # rachis, stiffens the vane
+        w = 0.82 + 0.22 * t                                                  # inner primaries are broader
+        f.add(Band(root + d * L * 0.5 - nrm * 0.07 * i, nrm, L * 0.5, w, hh, side=d), k=0.08)
+        f.add(Cone(root, root + d * L * 0.85, rf(0.15), rf(0.09)), k=0.04)  # rachis, stiffens the vane
     for (a, b, off, w) in ((sh, el, 0.9, 1.2), (el, wr, 1.0, 1.15), (wr, hd, 0.8, 1.0),   # coverts
                            (sh, el, 1.9, 0.9), (el, wr, 2.0, 0.9)):
         d = _n(np.array([sx * 0.15, -0.3, -1.0]))
@@ -163,19 +167,31 @@ def build(seed=1937):
     f.add(Ellipsoid(hc, (1.8, 1.55, 1.5), turn), k=0.7)
     for sx in (-1, 1):
         f.sub(Ellipsoid(L(sx * 0.68, -1.6, 0.05), (0.78, 0.45, 0.85), turn), k=0.3)  # facial disc: a bowl round each eye
-    for j in range(22):                                                         # ruff framing the disc
-        a = 2 * math.pi * j / 22
-        if math.sin(a) < -0.75:
-            continue                                                            # open under the beak
-        f.add(Sphere(L(1.42 * math.cos(a), -1.05 + 0.25 * abs(math.cos(a)), 0.05 + 1.12 * math.sin(a)), 0.24), k=0.18)
+    for sx in (-1, 1):                                                         # ruff framing the disc: one soft rim
+        rim = [L(sx * 1.42 * math.cos(a), -1.05 + 0.25 * abs(math.cos(a)), 0.05 + 1.12 * math.sin(a))
+               for a in np.linspace(math.radians(90), math.radians(-128), 14)]
+        f.add(Tube(spline(rim, 4), [0.26] * len(spline(rim, 4))), k=0.2)
+    disc = []
+    for sx in (-1, 1):                                                         # radiating disc feathers round each eye
+        for j in range(14):
+            a = 2 * math.pi * j / 14
+            c0 = L(sx * 0.68 + 0.5 * math.cos(a), -1.55, 0.05 + 0.55 * math.sin(a))
+            c1 = L(sx * 0.68 + 0.82 * math.cos(a), -1.3, 0.05 + 0.85 * math.sin(a))
+            disc.append(Cone(c0, c1, rf(0.07), rf(0.05)))
+    for c in disc:
+        f.add(c, k=0.05)
     f.add(Ellipsoid(L(0, -1.45, 0.25), (0.26, 0.3, 0.7), turn), k=0.2)          # ridge between the eyes
     for sx in (-1, 1):
         f.add(Sphere(L(sx * 0.66, -1.28, 0.12), 0.43), k=0.04)                  # eye
         f.sub(Sphere(L(sx * 0.66, -1.78, 0.12), 0.2), k=0.03)                   # sunken pupil
-        f.add(Ellipsoid(L(sx * 0.66, -1.3, 0.56), (0.55, 0.38, 0.16), turn @ rot_matrix(-10, sx * 12, 0)), k=0.08)  # brow
-        for j in range(3):                                                      # ear tuft: three feathers fused
-            b = L(sx * (0.8 + 0.18 * j), -0.45 + 0.3 * j, 1.0)
-            f.add(Cone(b, L(sx * (1.35 + 0.12 * j), -0.1 + 0.35 * j, 2.2 - 0.3 * j), 0.34, rf(0.13)), k=0.2)
+        f.add(Ellipsoid(L(sx * 0.66, -1.3, 0.56), (0.55, 0.38, 0.16), turn @ rot_matrix(-10, -sx * 14, 0)), k=0.08)  # brow, raised to the outer corner
+        for j in range(3):                                                      # ear tuft: three flat feathers, fanned
+            b = L(sx * (0.75 + 0.2 * j), -0.5 + 0.28 * j, 0.95)
+            tip = L(sx * (1.45 + 0.1 * j), -0.25 + 0.4 * j, 2.25 - 0.32 * j)
+            ax = _n(tip - b)
+            nrm = _n(np.cross(ax, turn @ np.array([1.0, 0.0, 0.0])))
+            Lt = float(np.linalg.norm(tip - b))
+            f.add(Band(0.5 * (b + tip), nrm, Lt * 0.55, 0.3 - 0.04 * j, config.fdm_pick(0.14, 0.3), side=ax), k=0.15)
     f.add(Cone(L(0, -1.55, -0.2), L(0, -1.95, -0.45), 0.3, 0.18), k=0.08)       # beak
     f.add(Cone(L(0, -1.95, -0.45), L(0, -1.85, -0.9), 0.18, rf(0.1)), k=0.05)   # hooked tip
     # ---------------------------------------------------------------- legs and talons
@@ -202,15 +218,22 @@ def build(seed=1937):
     X, Y, Zg = f.grid()
     band = np.abs(f.d) < 0.2
     Xb, Yb, Zb = (np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Zg))
-    v = Zb * 3.2 + Yb * 0.8
+    # overlapping feather-tip scallops, finer than before and only on the body, the arm coverts and the
+    # back; the flight feathers keep their smooth vanes with a faint lengthwise grain
+    v = Zb * 4.2 + Yb * 0.8
     row = np.floor(v)
-    u = Xb * 3.2 + 0.5 * (row % 2)
+    u = Xb * 4.2 + 0.5 * (row % 2)
     sd = np.clip(np.sqrt((u - np.floor(u) - 0.5) ** 2 + (v - row - 0.3) ** 2), 0, 0.6)
     owl = (Zb > CR + 0.9) & (np.hypot(Xb - hc[0], Yb - hc[1]) + 0.0 * Zb < 9.0)
+    body = (np.abs(Xb) < 2.6) | (Zb > CR + 4.3)                              # body, head, and the arm with its coverts
     breast = owl & (Yb < bc[1] - 0.6) & (np.abs(Xb) < 2.0) & (Zb < hc[2] - 1.3)
     head = (Xb - hc[0]) ** 2 + (Yb - hc[1]) ** 2 + (Zb - hc[2]) ** 2 < 2.4 ** 2
-    bars = 0.045 * np.abs(np.sin(Zb * 7.5 + 0.6 * sn(Xb, Yb, Zb)))
-    tex = np.where(breast, bars, np.where(head, 0.03 * sn(Xb * 3, Yb * 3, Zb * 3), 0.12 * sd ** 2 + 0.02 * sn(Xb, Yb, Zb)))
+    # breast: soft, broken bars over a fine scallop, not continuous rings round the body
+    brk = np.clip(0.5 + sn(Xb * 2.5, Yb * 2.5, Zb * 2.5), 0, 1)
+    bars = 0.022 * np.abs(np.sin(Zb * 9.0 + 2.2 * sn(Xb * 1.5, Yb, Zb) + 0.8 * Xb)) * brk + 0.05 * sd ** 2
+    vane = 0.012 * np.sin((Xb + Yb) * 14.0 + 3.0 * sn(Xb, Yb, Zb))
+    tex = np.where(breast, bars, np.where(head, 0.03 * sn(Xb * 3, Yb * 3, Zb * 3),
+                   np.where(body, 0.08 * sd ** 2 + 0.02 * sn(Xb, Yb, Zb), vane)))
     f.d[band] = (f.d[band] + np.where(owl, tex, 0.0)).astype(np.float32)
     HEAD_TOP = float((hc[2] + 2.2 - H) * SCALE)
     # ---------------------------------------------------------------- clip, mesh, scale onto the 50 mm base
