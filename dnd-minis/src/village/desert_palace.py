@@ -17,6 +17,10 @@ The governor's palace behind its garden, 4x3 squares (101.6 x 76.2 mm), two prin
            groove that seats on the wall-top lip, carrying the great dome on a drum with blind niches
            and a finial (hollowed from below by a 45-degree cavity).
 
+Detail pass (#52, Personal#614): a pishtaq frame round the hall doorway rising above the roof line,
+with a recessed inscription band; battered tower bases; lattice screens in the balcony doors; wall
+rugs and lamps in the hall.
+
 Frame: front = -Y, z up; everything inside 101.6 x 76.2 mm.
 """
 import math
@@ -29,7 +33,7 @@ from detailkit.config import fdm_pick
 from village.capital_fountain import ripples
 from village.desert_civic import FL, PH, T, _adobe, _arcade_wall, _door, _roof_lid, _vigas
 from village.desert_kit import (cushion, date_palm, dome, dome_cavity, drum_dome, flagstones, pointed_lattice,
-                                rring_lip, rug, sand_plate)
+                                rring_lip, rug, sand_plate, wall_lamp, wall_rug)
 from village.vkit import D, U, box, cyl, pointed_shape
 
 G = 25.4
@@ -49,7 +53,7 @@ ZFL = PH + FL
 def hall(rng):
     zf = ZFL
     zb = H_ZT - 4.0
-    front = [_door(0.0, zf, 12.0, 31.0), (None, _vigas([-14.8, -8.8, 9.2, 15.2], zb))]
+    front = [_door(0.0, zf, 12.0, 31.0), (None, _vigas([-14.8, 15.2], zb)), (None, pishtaq(zf))]
     side = [pointed_lattice(0.0, zf + 12.0, 6.0, 12.0), (None, _vigas([-8.8, -2.8, 3.2, 9.2], zb))]
     back = [(None, _vigas([-14.8, -8.8, -2.8, 3.2, 9.2, 15.2], zb))]
     shell = _adobe(H_HX, H_HY, H_R, H_ZT, {"front": front, "left": side, "right": side, "back": back}, rng)
@@ -73,6 +77,12 @@ def hall(rng):
         parts.append(cyl(x, y, zd - 0.01, 0.8, 3.2, config.seg(16)))
         parts.append(cyl(x, y, zd + 3.0, 1.0, 1.6, config.seg(24), r2=2.0))
         parts.append(Manifold.sphere(1.6, config.seg(16)).scale((1, 1, 0.5)).translate((x, y, zd + 4.6)))
+    # wall rugs flanking the seat and either side of the door, and wall lamps on the back wall
+    yo = -H_HY + T
+    if not config.FDM:  # (FDM: the kit rug's 0.4 mm border reads as a thin wall)
+        parts += [wall_rug(s * 8.6, yi1, zf + 9.0, 5.0, 8.0, sgn=-1) for s in (-1, 1)]
+        parts += [wall_rug(s * 12.6, yo, zf + 8.0, 4.6, 7.4, sgn=1) for s in (-1, 1)]
+    parts += [wall_lamp(s * 13.6, yi1, zf + 15.0, sgn=-1) for s in (-1, 1)]
     # rugs and floor cushions for petitioners
     parts.append(rug(-5.0, 5.0, -H_HY + T + 2.0, yi1 - 10.5, zf))
     for s in (-1, 1):
@@ -80,6 +90,44 @@ def hall(rng):
         for y in (-3.0, 1.5):
             parts.append(cushion(s * 10.5, y, zf + 0.3, sx=4.0, sy=3.0, h=1.6))
     return U(parts).translate((HC[0], HC[1], 0))
+
+
+def pishtaq(zf):
+    """Face-local raised frame (pishtaq) round the hall's doorway, matching the gateway, with a carved
+    inscription band across its head: a recessed panel carrying a running line of raised strokes,
+    dots and loops (an invented script)."""
+    pr = fdm_pick(1.6, 2.0)  # (the slab above the wall top stays >= 0.8 mm / 1.2 mm behind the panel)
+    # the frame rises 3.5 mm above the wall top, as a pishtaq stands above its roof line; above the
+    # wall top it stands 0.3 mm off the face so the roof lid still drops straight into place
+    z1 = H_ZT + 3.5
+    outer = U([box(-10.0, 10.0, -pr, 0.2, zf - 0.01, H_ZT), box(-10.0, 10.0, -pr, -0.3, H_ZT - 0.01, z1)])
+    frame = outer - box(-8.0, 8.0, -pr - 1, 1, zf - 1, zf + 32.6)
+    zb0, zb1 = zf + 32.9, z1 - 0.5
+    panel = box(-9.2, 9.2, -pr - 1, -pr + fdm_pick(0.5, 0.5), zb0, zb1)
+    frame = frame - panel
+    rng = np.random.default_rng(458)
+    sw = fdm_pick(0.6, 1.0)
+    marks = []
+    u = -8.6
+    while u < 8.2 and not config.FDM:  # FDM: a plain recessed band
+        k = rng.integers(0, 3)
+        h = zb1 - zb0 - 0.4
+        if k == 0:    # an upright stroke
+            marks.append(box(u, u + sw, -pr + 0.1, -pr + 0.6, zb0 + 0.2, zb0 + 0.2 + h))
+            u += sw + 0.5
+        elif k == 1:  # a low stroke with a dot above
+            marks.append(box(u, u + 1.6, -pr + 0.1, -pr + 0.6, zb0 + 0.2, zb0 + 0.2 + sw))
+            if h > 2 * sw + 0.3:
+                marks.append(box(u + 0.5, u + 0.5 + sw, -pr + 0.1, -pr + 0.6, zb1 - 0.2 - sw, zb1 - 0.2))
+            u += 2.1
+        else:         # a loop: a little ring
+            r = min(h / 2, 0.9)
+            ring = (Manifold.cylinder(0.5, r, r, config.seg(16)).rotate((90, 0, 0))
+                    - Manifold.cylinder(0.6, max(r - sw, 0.05), max(r - sw, 0.05), config.seg(16)).rotate((90, 0, 0)).translate((0, 0.05, 0)))
+            marks.append(ring.translate((u + r, -pr + 0.6, zb0 + 0.2 + r)) if r - sw > 0.1 else
+                         box(u, u + sw, -pr + 0.1, -pr + 0.6, zb0 + 0.2, zb0 + 0.2 + h))
+            u += 2 * r + 0.6
+    return U([frame] + marks)
 
 
 def hall_roof(rng):
@@ -92,9 +140,14 @@ def hall_roof(rng):
 # ------------------------------------------------------------------ towers
 def tower(x, y, rng):
     sg = config.seg(64)
-    body = cyl(x, y, 0.0, TR + 0.6, 2.0, sg, r2=TR) + cyl(x, y, 1.99, TR, TZ - 2.0, sg)
+    # a battered lower storey: the wall leans in from TR + 1.1 at the ground to TR at the first string course
+    zbat = PH + 8.0
+    rs = lambda z: TR + 1.1 * max(0.0, 1.0 - z / zbat)  # noqa: E731
+    body = cyl(x, y, 0.0, TR + 1.1, zbat, sg, r2=TR) + cyl(x, y, zbat - 0.01, TR, TZ - zbat, sg)
     gw = fdm_pick(0.4, 0.6)
-    cuts = [cyl(x, y, z, TR + 1, gw, sg) - cyl(x, y, z - 1, TR - fdm_pick(0.3, 0.45), gw + 2, sg) for z in np.arange(PH + 3.2, TZ - 2.0, 3.2)]
+    gd = fdm_pick(0.3, 0.45)
+    cuts = [cyl(x, y, z, rs(z) + 1, gw, sg) - cyl(x, y, z - 1, rs(z + gw) - gd, gw + 2, sg) for z in np.arange(PH + 3.2, TZ - 2.0, 3.2)
+            if z >= zbat or not config.FDM]  # FDM: no courses on the batter (the sloped lip went thin)
     body = D(body, cuts)
     # arrow-slit windows on the three non-garden sides, two storeys
     sw = fdm_pick(0.8, 1.2)
@@ -119,13 +172,15 @@ def tower(x, y, rng):
         posts.append(cyl(px, py, zb + 0.99, pr, rail_h - 0.98, config.seg(12)))
         posts.append(Manifold.sphere(pr + 0.25, config.seg(12)).translate((px, py, zb + 2.4)))
     rail = (cyl(x, y, zb + rail_h, rb - 0.1, fdm_pick(0.8, 1.1), sg) - cyl(x, y, zb + rail_h - 1, rb - 1.3, 3, sg)) ^ sector
-    door = pointed_shape(0.0, zb + 1.0, 3.4, 9.0, -1.0, 0.8).translate((0, -TR, 0)).translate((x, y, 0))
+    dcut, dadd = pointed_lattice(0.0, zb + 1.0, 3.4, 9.0)  # the balcony door, closed by a lattice screen
+    door = dcut.translate((x, y - TR, 0))
+    door_screen = dadd.translate((x, y - TR, 0))
     # top: crenellated parapet ring and a small dome
     zt = TZ
     par = cyl(x, y, zt - 0.01, TR + 0.6, 2.4, sg) - cyl(x, y, zt - 1, TR - 1.0, 5, sg)
     merl = [box(-1.2, 1.2, -TR - 0.7, -TR + 1.1, zt + 2.39, zt + 4.2).rotate((0, 0, 45 * k)).translate((x, y, 0)) for k in range(8)]
     top = dome(x, y, zt - 0.4, TR - 1.6, drum=1.2)
-    return U([D(body, [door]), corbel, slab, rail, par, top] + posts + merl)
+    return U([D(body, [door]), door_screen, corbel, slab, rail, par, top] + posts + merl)
 
 
 # ------------------------------------------------------------------ garden

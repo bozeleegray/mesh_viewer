@@ -19,8 +19,13 @@ Conventions: millimetres, Z up, the wyvern faces -Y, x > 0 is its left side.
 Detail pass: a plainer head than the dragon's (the webbed frills and skull-crest fins left off); the
 lance laid across the top of the boulder, snapped, with its vamplate, a splintered break and the torn
 pennon draped over the rock (it read as a pole stuck in the rock); voxel 0.13 -> 0.14 (866k
-triangles and 43 MB, near both caps). The head still faces straight ahead and the wing claws do not
-reach the boulder.
+triangles and 43 MB, near both caps).
+
+Second detail pass (#62): the head turns 22 degrees toward its left, to the viewer. The kit's horn
+growth rings were full discs cut across each horn, which severed the tip once the head was off the
+voxel grid; here they are replaced by shallow ring grooves (tori, resin only) cut into the horn's
+surface, and the turned head is a single body with nothing dropped. The wing claws still do not reach
+the boulder (the wings are raised; reaching it needs the wing re-posed in the kit).
 """
 import math
 
@@ -32,6 +37,7 @@ from detailkit.sdf import Box, Cone, Ellipsoid, Field, Sphere, rot_matrix
 from detailed.canine import FlatCone, _n, _tip
 from detailed.undead import Tube, tube_chunks
 from detailed import young_dragon as yd
+from detailed.folk import Torus
 
 META = {"name": "Wyvern", "diam": 50.0, "size": "L", "height": 40.0, "color": (110, 118, 92)}
 TAGS = {"category": "monster", "race": "wyvern", "creature_type": "dragon", "role": "flying predator",
@@ -39,6 +45,7 @@ TAGS = {"category": "monster", "race": "wyvern", "creature_type": "dragon", "rol
         "features": ["wings", "stinger", "horns", "open mouth", "scales", "spines", "claws"],
         "pose": "rearing, wings spread, tail arched to sting"}
 HEAD_TOP = None
+HEAD_YAW = 22.0  # degrees: the head turns toward its left, to the viewer
 ARC_C = (0.0, 10.5, 19.0)  # centre of the tail's arc (y, z relative to the base top)
 
 
@@ -101,12 +108,25 @@ def build(seed=110):
             ("add", Ellipsoid((0, 3.7, H + 11.6), (3.5, 3.3, 3.2), rot_matrix(40, 0, 0)), 1.2),  # hips
             ("add", Ellipsoid((0, -3.6, H + 24.0), (2.2, 2.2, 2.8), rot_matrix(-5, 0, 0)), 1.2)]  # throat
     head_c = np.array([0.0, -7.1, H + 33.6])
-    head_R = rot_matrix(10, 0, 0)
+    head_R = rot_matrix(10, 0, HEAD_YAW)
     hb, hd, info = yd.head_ops(head_c, head_R, jaw_open=34.0)
     ops += hb
     # a wyvern's head is plainer than a dragon's: the webbed frills behind and under the jaw and the
     # skull crest fins are left off, keeping the horns, the cheek spikes and the bare fin rays
-    det += [(op, p_, k_) for op, p_, k_ in hd if not isinstance(p_, FlatCone)]
+    # The kit's horn growth rings are full discs cut across the horn: they sever the tip as soon as the
+    # head is turned off the voxel grid (#62). They are replaced by shallow ring grooves (tori) cut
+    # into the horn's surface, so the head can turn.
+    def _ring_disc(op, p_):
+        return op == "sub" and isinstance(p_, Ellipsoid) and abs(p_.rad[2] - 0.08) < 1e-6
+    det += [(op, p_, k_) for op, p_, k_ in hd if not isinstance(p_, FlatCone) and not _ring_disc(op, p_)]
+    if not config.FDM:
+        for b0, b1, b2 in info["horns"]:
+            for t in (0.16, 0.28, 0.4, 0.52):
+                q = (1 - t) ** 2 * b0 + 2 * (1 - t) * t * b1 + t * t * b2
+                t2 = t + 0.01
+                q2 = (1 - t2) ** 2 * b0 + 2 * (1 - t2) * t2 * b1 + t2 * t2 * b2
+                r_h = 0.82 + (_tip(0.14) - 0.82) * t
+                det.append(("sub", Torus(q, _n(q2 - q), r_h + 0.02, 0.1), 0.04))
     ops.append(("add", Tube(yd.catmull([P[0], head_c + head_R @ np.array([0, 1.4, -0.4])], 4),
                             list(np.linspace(r[0], 1.75, 5)), exact=True), 0.7))
     for sx in (-1, 1):
