@@ -209,13 +209,14 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (71)
+## desert (75)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amphisbaena | `amphisbaena` | monster | M | repo |
 | Androsphinx | `androsphinx` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
+| Apep | `apep` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -271,10 +272,13 @@ Figures tagged `any` are listed once, at the end.
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Pazuzu | `pazuzu` | monster | M | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
+| Serpopard | `serpopard` | monster | L | repo |
+| Set animal | `set_animal` | monster | M | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -342,7 +346,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (129)
+## forest (130)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -406,6 +410,7 @@ Figures tagged `any` are listed once, at the end.
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hoko | `hoko` | monster | M | repo |
 | Hulder | `hulder` | monster | M | repo |
+| Humbaba | `humbaba` | monster | L | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
@@ -568,7 +573,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (76)
+## hills (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -630,6 +635,7 @@ Figures tagged `any` are listed once, at the end.
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
+| Serpopard | `serpopard` | monster | L | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
@@ -743,12 +749,13 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (102)
+## mountain (103)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
 | Air Elemental | `air_elemental` | monster | L | srd |
+| Anzû | `anzu` | monster | L | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -1145,14 +1152,16 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (38)
+## temple (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amanojaku | `amanojaku` | monster | S | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Animated Armor | `animated_armor` | monster | M | srd |
+| Anubis | `anubis` | monster | M | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
+| Bennu | `bennu` | monster | M | repo |
 | Biwa-bokuboku | `biwa_bokuboku` | monster | M | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
@@ -1169,17 +1178,22 @@ Figures tagged `any` are listed once, at the end.
 | Kasa-obake | `kasa_obake` | monster | S | repo |
 | Kitsune | `kitsune` | monster | S | repo |
 | Kiyohime | `kiyohime` | monster | L | repo |
+| Kusarikku | `kusarikku` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
+| Medjed | `medjed` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
+| Mušḫuššu | `mushhushshu` | monster | L | repo |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Okubi | `okubi` | monster | M | repo |
 | Planetar | `planetar` | monster | L | srd |
+| Set animal | `set_animal` | monster | M | repo |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
+| Sobek | `sobek` | monster | M | repo |
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
@@ -1188,11 +1202,12 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (37)
+## tomb (39)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ammit | `ammit` | monster | L | repo |
+| Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
 | Black Shuck | `black_shuck` | monster | L | repo |
 | Bone Golem | `bone_golem` | monster | L | repo |
@@ -1215,6 +1230,7 @@ Figures tagged `any` are listed once, at the end.
 | Kasha | `kasha` | monster | L | repo |
 | Kubikajiri | `kubikajiri` | monster | M | repo |
 | Lich | `lich` | monster | M | srd |
+| Medjed | `medjed` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
@@ -1304,7 +1320,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (125)
+## urban (129)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1320,6 +1336,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Bulette | `bulette` | monster | L | srd |
+| Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Couatl | `couatl` | monster | M | srd |
 | Crocodile | `crocodile` | monster | L | srd |
@@ -1359,7 +1376,9 @@ Figures tagged `any` are listed once, at the end.
 | Kuchisake-onna | `kuchisake_onna` | monster | M | repo |
 | Kudan | `kudan` | monster | M | repo |
 | Kurobozu | `kurobozu` | monster | M | repo |
+| Kusarikku | `kusarikku` | monster | M | repo |
 | Kyokotsu | `kyokotsu` | monster | M | repo |
+| Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Mastiff | `mastiff` | monster | M | srd |
@@ -1369,6 +1388,7 @@ Figures tagged `any` are listed once, at the end.
 | Mokumokuren | `mokumokuren` | monster | M | repo |
 | Mothman | `mothman` | monster | L | repo |
 | Mujina | `mujina` | monster | S | repo |
+| Mušḫuššu | `mushhushshu` | monster | L | repo |
 | Namahage | `namahage` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nopperabo | `nopperabo` | monster | M | repo |
@@ -1434,7 +1454,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (58)
+## water (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1487,6 +1507,7 @@ Figures tagged `any` are listed once, at the end.
 | Selkie | `selkie` | monster | M | repo |
 | Shojo | `shojo` | monster | M | repo |
 | Siren | `siren` | monster | M | repo |
+| Sobek | `sobek` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
