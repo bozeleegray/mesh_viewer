@@ -1140,3 +1140,8 @@ BUILDINGS.update(DESERT_PALACE)
 from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
+
+# Underdark Cavern City (#99), batch 1: Stalagmite House (#100), Fungus Farm (#101), Noble House Spire (#102)
+from village.ud_homes import UD_HOMES  # noqa: E402
+
+BUILDINGS.update(UD_HOMES)
