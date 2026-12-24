@@ -95,7 +95,7 @@ def frame_at(t):
 
 def make_horns(ops, crown):
     """Two spiral horns from the crown: adds their ops, returns [(points, radii)] for the growth rings.
-    Module-level so a figure built on this goat can swap the horns (xiezhi.py)."""
+    Module-level so a figure built on this goat can swap the horns."""
     horn_pts = []
     for sx in (-1, 1):
         root = crown + np.array([sx * 0.9, 0, 0])
