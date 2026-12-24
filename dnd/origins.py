@@ -101,6 +101,7 @@ ORIGINS = {
     "Cat-sìth": ("scottish, irish", "cat_sith"),
     "Cailleach": ("scottish, irish", "cailleach"),
     "Sluagh": ("scottish, irish", "sluagh"),
+    "Shellycoat": ("scottish, britannic", "shellycoat"),
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

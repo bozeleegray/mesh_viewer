@@ -299,7 +299,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (47)
+## feywild (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -338,6 +338,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr | `satyr` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -583,7 +584,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (83)
+## hills (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -651,6 +652,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
@@ -1478,7 +1480,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (61)
+## water (62)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1531,6 +1533,7 @@ Figures tagged `any` are listed once, at the end.
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Selkie | `selkie` | monster | M | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Shojo | `shojo` | monster | M | repo |
 | Siren | `siren` | monster | M | repo |
 | Sobek | `sobek` | monster | M | repo |
