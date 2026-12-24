@@ -341,6 +341,7 @@ ENVIRONMENTS = {
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
+    "cu_sith": ("repo", ["feywild", "hills"]),
     "death_knight": ("repo", ["ruins", "tomb"]),
     "deep_gnome": ("srd", ["caves", "underdark"]),
     "domovoi": ("repo", ["urban"]),

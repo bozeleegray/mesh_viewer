@@ -296,7 +296,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (45)
+## feywild (46)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -307,6 +307,7 @@ Figures tagged `any` are listed once, at the end.
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
+| Cu-sith | `cu_sith` | monster | L | repo |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Drider | `drider` | monster | L | srd |
@@ -573,7 +574,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (77)
+## hills (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -590,6 +591,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |

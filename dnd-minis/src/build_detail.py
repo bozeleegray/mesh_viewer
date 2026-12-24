@@ -123,6 +123,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "puca": "detailed.puca",
           "lindworm": "detailed.lindworm",
           "nixie": "detailed.nixie",
+          "cu_sith": "detailed.cu_sith",
           "fenrir": "detailed.fenrir",
           "jormungandr": "detailed.jormungandr",
           "nidhogg": "detailed.nidhogg",
