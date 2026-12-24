@@ -38,9 +38,10 @@ from village.vkit import CLEAR, G, D, U, box, cyl, cyl_y
 
 
 # ------------------------------------------------------------------ ground
-def jungle_plate(nx, ny, seed, flat=(), ops=(), rough=0.8, margin=0.2, dips=()):
+def jungle_plate(nx, ny, seed, flat=(), ops=(), rough=0.8, margin=0.2, dips=(), h=0.3):
     """Forest floor of nx x ny squares. flat: areas level at PH, (x, y, r) discs or (x0, x1, y0, y1)
-    rectangles. ops: extra SDF ops in the same mesh. dips: (x, y, rx, ry, depth) shallow pools or ruts."""
+    rectangles. ops: extra SDF ops in the same mesh. dips: (x, y, rx, ry, depth) shallow pools or ruts.
+    h: voxel edge of the mesh (finer for carved ops such as a face)."""
     hx, hy = nx * G / 2 - margin, ny * G / 2 - margin
     n1, n2 = Noise3(6.0, seed), Noise3(2.4, seed + 1)
 
@@ -61,7 +62,7 @@ def jungle_plate(nx, ny, seed, flat=(), ops=(), rough=0.8, margin=0.2, dips=()):
         ed = np.minimum(hx - np.abs(X), hy - np.abs(Y))
         return np.maximum(np.maximum((Z - h) * 0.8, (Z - (PH - 0.8) - ed) * 0.7), -ed)
     allops = [("add", Func(fn, (-hx, -hy, -1.0), (hx, hy, PH + 2.0)), 0.0)] + list(ops)
-    return rock(allops) ^ box(-hx, hx, -hy, hy, 0.0, 400.0)
+    return rock(allops, h) ^ box(-hx, hx, -hy, hy, 0.0, 400.0)
 
 
 # ------------------------------------------------------------------ overgrowth
