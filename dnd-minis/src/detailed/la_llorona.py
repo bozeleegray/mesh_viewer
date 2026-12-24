@@ -17,7 +17,8 @@ Body on the human kit (`human.solve_pose`, `torso_ops`, `arm_ops`, `head_ops`), 
 Base (earth): the river, a smooth water surface over most of the base with ripple rings spreading from
 her hem, and the bank behind her with reeds and stones.
 
-FDM: the whole figure grows 0.12 mm, and the hair locks, reeds and the veil's hem are thicker.
+FDM: the whole figure grows 0.12 mm; the hair locks, reeds and the veil's hem are thicker and the reed
+blades splay less.
 
 Folklore ghost (no SRD statistics).
 
@@ -165,7 +166,8 @@ def build(seed=1550):
             d = np.array([math.cos(a), math.sin(a), 0.0])
             hh = hgt * rng.uniform(0.7, 1.0)
             b = np.array([x, y, H + 0.3]) + d * 0.3
-            gops.append(("add", Tube([b, b + d * 0.6 + np.array([0, 0, hh * 0.55]), b + d * 1.8 + np.array([0, 0, hh])],
+            sp = config.fdm_pick(1.0, 0.55)  # FDM: the blades splay less, so none stands out as a lone sliver
+            gops.append(("add", Tube([b, b + d * 0.6 * sp + np.array([0, 0, hh * 0.55]), b + d * 1.8 * sp + np.array([0, 0, hh])],
                                      [config.fdm_pick(0.46, 0.7), config.fdm_pick(0.4, 0.64), config.fdm_pick(0.33, 0.58)]), 0.1))
         if hgt > 6.8:  # a cattail on its stem
             t = np.array([x, y, H + hgt + 1.2])
