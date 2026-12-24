@@ -1207,3 +1207,8 @@ BUILDINGS.update(filled(JUNGLE_WATER))
 from village.jungle_defense import JUNGLE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_DEFENSE))
+
+# Steppe Nomad Camp (#162), batch 1: Family Felt Tent (#163), Herder's Small Tent (#164), Khan's Great Tent (#165)
+from village.steppe_tents import STEPPE_TENTS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_TENTS))
