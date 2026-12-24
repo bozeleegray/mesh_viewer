@@ -14,6 +14,13 @@ short lower leg and a webbed foot flat on the mud with clawed toes (five front, 
 Base (packed earth, a riverbank): a pool of still water at the front, a clump of reeds, a broken
 spear shaft and pebbles.
 
+Detail pass (#56, Personal#650): the tail crest is now upright, laterally flat plates, each a keel plate
+rising to a blunt, back-raked point, taller toward the hips, so it reads in profile; the reeds are
+curved stems rooted in muddy tussocks, every other one with a cattail head and spike; the broken spear
+has a socket, a two-turn binding, a leaf-shaped blade with a midrib and a splintered break. The lateral
+fold now sits inside the flank (it barely touched it and left hairline tunnels under it), and the belly
+panel scores are shallower (they cut under the fold and left a thin flap).
+
 Engraved HP 19 (SRD 5.1 Crocodile).
 
 Conventions: millimetres, Z up, the crocodile faces -Y, x > 0 is its left side.
@@ -26,7 +33,7 @@ from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from manifold3d import Manifold
 
-from detailkit.sdf import Cone, Ellipsoid, Noise3, Sphere, field_from_ops, rot_matrix
+from detailkit.sdf import Box, Cone, Ellipsoid, Noise3, Sphere, field_from_ops, rot_matrix
 from detailed.canine import _n
 
 META = {"name": "Crocodile", "diam": 50.0, "size": "L", "height": 10.0, "color": (118, 128, 96)}
@@ -244,7 +251,7 @@ def build(seed=19):
             i = at(sv)
             w, hh = profile(u[i])
             Rm = frame_at(tang[i])
-            fold.append(pts[i] + Rm[:, 0] * sx * (w * 0.96) + np.array([0, 0, -0.3 * hh]))
+            fold.append(pts[i] + Rm[:, 0] * sx * (w * 0.9) + np.array([0, 0, -0.3 * hh]))
         _chain(f, fold, config.fdm_pick(0.3, 0.45), op="add", k=0.3)
         if config.FDM:  # FDM: the fold alone; the panel grooves leave slivers under the 1.0 mm minimum
             continue
@@ -252,8 +259,9 @@ def build(seed=19):
             i = at(sv + 0.78)
             w, hh = profile(u[i])
             Rm = frame_at(tang[i])
-            a = pts[i] + Rm[:, 0] * sx * (w * 0.95) + np.array([0, 0, -0.55 * hh])
-            b = pts[i] + Rm[:, 0] * sx * (w * 0.8) + np.array([0, 0, -1.0 * hh])
+            # a shallow score between belly panels (it cut under the lateral fold and left a thin flap)
+            a = pts[i] + Rm[:, 0] * sx * (w * 1.02) + np.array([0, 0, -0.62 * hh])
+            b = pts[i] + Rm[:, 0] * sx * (w * 0.9) + np.array([0, 0, -1.0 * hh])
             f.sub(Cone(a, b, config.fdm_pick(0.3, 0.5)), k=0.03)
         _chain(f, [pts[at(sv)] + frame_at(tang[at(sv)])[:, 0] * sx * (profile(u[at(sv)])[0] * 0.9) + np.array([0, 0, -0.82 * profile(u[at(sv)])[1]])
                    for sv in np.arange(17.0, 35.0, 1.0)], config.fdm_pick(0.3, 0.5))
@@ -263,13 +271,16 @@ def build(seed=19):
         i = at(sv)
         w, hh = profile(u[i])
         Rm = frame_at(tang[i])
-        ht = 1.55 * (1.12 - u[i]) + 0.35
+        ht = 2.3 * (1.12 - u[i]) + 0.55
         xs = (-w * 0.5, w * 0.5) if u[i] < 0.8 else (0.0,)
         for x in xs:
             q = _top(f, pts[i] + Rm[:, 0] * x, H)
             if q is None:
                 continue
-            f.add(Ellipsoid(q + np.array([0, 0, ht * 0.45]), (th, 0.55, ht * 0.6), Rm), k=0.15)
+            # an upright, laterally flat crest scale: a broad keel plate rising to a blunt, back-raked point
+            f.add(Ellipsoid(q + np.array([0, 0, ht * 0.3]), (th, 0.6, ht * 0.45), Rm), k=0.15)
+            f.add(Cone(q + np.array([0, 0, ht * 0.35]), q + np.array([0, 0, ht * 0.95]) + Rm[:, 1] * 0.25,
+                       config.fdm_pick(0.46, 0.55), 0.42 if not config.FDM else 0.5), k=0.12)
     Zg = f.grid()[2]
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
     m_body = f.to_manifold()
@@ -280,14 +291,31 @@ def build(seed=19):
     gops = []
     rng = np.random.default_rng(seed)
     for (x, y, n) in ((14.0, 4.0, 6), (10.6, 17.0, 4)):
+        gops.append(("add", Ellipsoid((x, y, T), (2.0, 1.8, 0.6)), 0.3))  # a muddy tussock at the root
         for k in range(n):
             a = 2 * math.pi * k / n + rng.uniform(-0.3, 0.3)
             b = np.array([x + 0.7 * math.cos(a), y + 0.7 * math.sin(a), T])
             ht = rng.uniform(5.0, 10.0)
-            gops.append(("add", Cone(b, b + np.array([1.0 * math.cos(a), 1.0 * math.sin(a), ht]), rh(0.5), rh(0.3)), 0.1))
+            lean = np.array([math.cos(a), math.sin(a), 0.0])
+            mid = b + lean * 0.4 + np.array([0, 0, ht * 0.55])
+            top = b + lean * 1.3 + np.array([0, 0, ht])
+            gops.append(("add", Cone(b, mid, rh(0.55), rh(0.45)), 0.1))
+            gops.append(("add", Cone(mid, top, rh(0.45), rh(0.36)), 0.05))
+            if k % 2 == 0:  # a cattail head with its spike
+                gops.append(("add", Ellipsoid(top + lean * 0.12 + np.array([0, 0, 1.0]), (0.75, 0.75, 1.35)), 0.1))
+                gops.append(("add", Cone(top + np.array([0, 0, 2.2]), top + np.array([0, 0, 3.2]), rh(0.4), rh(0.3)), 0.05))
     sp0, sp1 = np.array([-18.0, -3.5, T + 0.45]), np.array([-12.6, -10.2, T + 0.45])
     gops.append(("add", Cone(sp0, sp1, rh(0.45)), 0.05))  # broken shaft
-    gops.append(("add", Cone(sp1, sp1 + _n(sp1 - sp0) * 2.4, config.fdm_pick(0.6, 0.7), rf(0.2)), 0.05))  # head
+    sd = _n(sp1 - sp0)
+    sw = np.array([-sd[1], sd[0], 0.0])
+    gops.append(("add", Cone(sp1 - sd * 0.6, sp1 + sd * 0.2, 0.62, 0.55), 0.05))  # socket
+    for t in (-0.45, -0.15):
+        gops.append(("add", Cone(sp1 + sd * t + sw * 0.6, sp1 + sd * t - sw * 0.6, 0.36 if not config.FDM else 0.45), 0.03))  # binding
+    blade = Ellipsoid(sp1 + sd * 1.8, (1.1, 1.9, config.fdm_pick(0.38, 0.5)), np.stack([sw, sd, (0, 0, 1.0)], 1))
+    gops.append(("add", blade, 0.08))  # leaf-shaped blade
+    gops.append(("add", Cone(sp1 + sd * 0.3, sp1 + sd * 3.4, config.fdm_pick(0.42, 0.55), rf(0.3)), 0.06))  # midrib
+    for t in (-2.2, -0.9):  # the splintered break at the shaft's far end
+        gops.append(("add", Cone(sp0, sp0 + sd * t * 0.5 + sw * 0.25 * t, rh(0.3), rf(0.3)), 0.03))
     for (x, y, r) in [(18.0, -6.0, 0.9), (-16.0, -2.0, 0.7), (3.0, 20.0, 0.8), (-20.0, -10.0, 0.6)]:
         gops.append(("add", Ellipsoid((x, y, H), (r, r * 0.85, r * 0.6), rot_matrix(0, 0, x * 13)), 0.2))
     gf = field_from_ops(gops, config.vox(0.1), pad=0.6)
