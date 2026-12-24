@@ -165,12 +165,13 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (43)
+## coast (44)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amabie | `amabie` | monster | M | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -193,6 +194,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
 | Sahuagin | `sahuagin` | monster | M | srd |
@@ -496,6 +498,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -591,12 +594,14 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (88)
+## hills (89)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -653,6 +658,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owlbear | `owlbear` | monster | L | srd |
@@ -780,7 +786,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (109)
+## mountain (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -788,6 +794,7 @@ Figures tagged `any` are listed once, at the end.
 | Air Elemental | `air_elemental` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1090,10 +1097,11 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (32)
+## shadowfell (33)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1172,6 +1180,7 @@ Figures tagged `any` are listed once, at the end.
 | Mud Mephit | `mud_mephit` | monster | S | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
@@ -1244,10 +1253,11 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (42)
+## tomb (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
@@ -1554,6 +1564,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Rusalka | `rusalka` | monster | M | repo |
