@@ -102,6 +102,7 @@ ORIGINS = {
     "Cailleach": ("scottish, irish", "cailleach"),
     "Sluagh": ("scottish, irish", "sluagh"),
     "Shellycoat": ("scottish, britannic", "shellycoat"),
+    "Brownie (folklore)": ("scottish", "brownie"),
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

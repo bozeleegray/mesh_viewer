@@ -342,6 +342,7 @@ HP = {
     "cailleach": "Folklore",
     "sluagh": "Folklore",
     "shellycoat": "Folklore",
+    "brownie": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
