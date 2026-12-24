@@ -165,12 +165,13 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (43)
+## coast (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amabie | `amabie` | monster | M | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -193,6 +194,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
 | Sahuagin | `sahuagin` | monster | M | srd |
@@ -300,7 +302,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (48)
+## feywild (49)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -340,6 +342,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr | `satyr` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -491,10 +494,11 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (93)
+## grassland (95)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -537,6 +541,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -589,12 +594,14 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (88)
+## hills (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -651,6 +658,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owlbear | `owlbear` | monster | L | srd |
@@ -662,6 +670,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
@@ -777,7 +786,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (109)
+## mountain (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -785,6 +794,7 @@ Figures tagged `any` are listed once, at the end.
 | Air Elemental | `air_elemental` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1087,10 +1097,11 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (32)
+## shadowfell (33)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1124,7 +1135,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (59)
+## swamp (61)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1156,6 +1167,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1168,6 +1180,7 @@ Figures tagged `any` are listed once, at the end.
 | Mud Mephit | `mud_mephit` | monster | S | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
@@ -1240,10 +1253,11 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (42)
+## tomb (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
@@ -1362,7 +1376,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (133)
+## urban (134)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1405,6 +1419,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
@@ -1500,7 +1515,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (64)
+## water (66)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1549,6 +1564,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Rusalka | `rusalka` | monster | M | repo |
@@ -1556,6 +1572,7 @@ Figures tagged `any` are listed once, at the end.
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Selkie | `selkie` | monster | M | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Shojo | `shojo` | monster | M | repo |
 | Siren | `siren` | monster | M | repo |
 | Sobek | `sobek` | monster | M | repo |

@@ -15,6 +15,10 @@ An open-air bath under a small waterfall, 2x2 squares (50.8 x 50.8 mm), two prin
            with raised midribs, a fascia band at the eaves, a ridge roll with a leaf cluster at each
            end, and four socket blocks underneath that take the post pins.
 
+Detail pass (#51): bedding grooves, joints, moss cushions, vines and ferns on the cliff; a deck strip and
+a ladle by the pool; woven bamboo lattice windows in the front screens; a deeper FDM fascia under the
+eave-row shingles.
+
 Frame: front = -Y, z up; everything inside 50.8 x 50.8 mm.
 """
 import math
@@ -48,6 +52,7 @@ def ellipse_cyl(cx, cy, rx, ry, z0, z1):
 def cliff(rng):
     """Stacked boulders along the back edge, highest behind the waterfall notch."""
     parts = []
+    tops = []
     for k in range(24):
         x = rng.uniform(-H + 4, H - 4)
         y = rng.uniform(CLIFF_Y + 3.0, H - 3.5)
@@ -56,6 +61,7 @@ def cliff(rng):
         r = rng.uniform(4.5, 7.5)
         b = Manifold.sphere(1.0, config.seg(24)).scale((r * rng.uniform(1.0, 1.4), r * rng.uniform(0.8, 1.0), r * rng.uniform(0.7, 0.9)))
         parts.append(Manifold.batch_hull([b.translate((x, y, z)), box(x - r, x + r, y - r * 0.8, y + r * 0.8, PH - 0.3, PH)]))
+        tops.append((x, y, z, r))
     # a continuous rock face so nothing overhangs the plate: a battered wall behind the boulders
     face = Manifold.batch_hull([box(-H, H, CLIFF_Y + 2.5, H, PH - 0.3, PH), box(-H + 3, H - 3, CLIFF_Y + 6.0, H - 3.0, 18.0, 18.01),
                                 box(-8.0, 8.0, CLIFF_Y + 7.5, H - 7.0, 31.0, 31.01)])
@@ -63,7 +69,58 @@ def cliff(rng):
     # notch and channel at the top for the stream
     notch = box(-3.8, 3.8, CLIFF_Y - 1, H - 6.0, 31.5, 60)
     rock = D(rock, [notch])
+    # bedding: shallow horizontal grooves across the cut rock face (not behind the fall), and a few
+    # vertical joints cracking down between them
+    gw, gd = fdm_pick(0.5, 0.7), fdm_pick(0.5, 0.6)
+    cuts = []
+    for z in np.arange(PH + 4.5, 31.0, 3.8):
+        wob = rng.uniform(-0.6, 0.6)
+        for xa, xb in ((-H - 1, -5.2), (5.2, H + 1)):
+            cuts.append(box(xa, xb, CLIFF_Y - 1, CLIFF_Y + gd, z + wob, z + wob + gw).rotate((0, rng.uniform(-3, 3), 0)))
+    for x in (-15.5, -10.0, 9.0, 14.5, 19.0):
+        z0 = rng.uniform(PH + 3.0, 14.0)
+        cuts.append(box(x - gw / 2, x + gw / 2, CLIFF_Y - 1, CLIFF_Y + gd, z0, z0 + rng.uniform(6.0, 11.0)).rotate((0, rng.uniform(-8, 8), 0), ))
+    rock = D(rock, cuts)
+    # moss cushions on the boulder tops (only where they show above the front of the rock)
+    moss = []
+    for x, y, z, r in tops:
+        if z + 0.6 * r > 12.0:
+            mr = r * rng.uniform(0.45, 0.65)
+            moss.append(Manifold.sphere(1.0, config.seg(20)).scale((mr * 1.2, mr, mr * 0.45))
+                        .translate((x, y, z + r * 0.62)))
+    rock = U([rock] + moss) ^ box(-H, H, CLIFF_Y, H, PH - 0.3, 60)
     return rock
+
+
+def vines_and_ferns(rng):
+    """Vines trailing down the rock face either side of the fall, and fern clumps at the cliff foot."""
+    parts = []
+    vr = fdm_pick(0.45, 0.6)
+    lt = fdm_pick(0.7, 1.0)
+    for x0, L in ((-5.4, 17.0), (5.6, 13.0), (11.5, 11.0)):
+        y = CLIFF_Y - vr * 0.3  # half sunk in the face
+        z0 = 31.0 if abs(x0) < 7 else 24.0
+        pts = [(x0 + 0.7 * math.sin(t * 2.6 + x0), y, z0 - L * t) for t in np.linspace(0, 1, 9)]
+        for a, b in zip(pts[:-1], pts[1:]):
+            parts.append(rod(a, b, vr, config.seg(10)))
+        for k, q in enumerate(pts[1::1]):  # leaves alternating either side, lying against the rock
+            sgn = 1 if k % 2 else -1
+            leaf = Manifold.sphere(1.0, config.seg(12)).scale((1.0, lt / 2, 0.6)).rotate((0, sgn * 35, 0))
+            parts.append(leaf.translate((q[0] + sgn * 0.9, y - 0.1, q[2] + 0.2)))
+    for cx in (-10.5, 10.5):  # ferns: fans of arching fronds at the cliff foot
+        cy = CLIFF_Y - 1.2
+        for k in range(6):
+            a = math.radians(-160 + 140 * k / 5) if cx < 0 else math.radians(-20 - 140 * k / 5)
+            d = np.array([math.cos(a), math.sin(a), 0.0])
+            P = [np.array([cx, cy, PH + 0.2]) + d * (3.4 * t) + np.array([0, 0, 3.2 * math.sin(math.pi * 0.8 * t)])
+                 for t in np.linspace(0, 1, 6)]
+            for i, (p0, p1) in enumerate(zip(P[:-1], P[1:])):
+                w = 0.9 * (1 - i / 6) + 0.35
+                blade = Manifold.sphere(1.0, config.seg(12)).scale((w, lt / 2, 1.0))
+                ang = math.degrees(math.atan2(d[1], d[0]))
+                parts.append(Manifold.batch_hull([blade.rotate((0, 0, ang + 90)).translate(tuple(p0)),
+                                                  blade.rotate((0, 0, ang + 90)).translate(tuple(p1))]))
+    return U(parts)
 
 
 def waterfall(rng):
@@ -100,7 +157,19 @@ def pool(rng):
                       .translate((x, y, ZW - 0.3)))
     steps = [Manifold.sphere(1.0, config.seg(20)).scale((2.6, 2.0, 0.9)).translate((x, y, z))
              for x, y, z in ((-4.0, -ry - 3.2, PH + 0.4), (-3.0, -ry - 0.6, ZW + 0.1))]
-    return U([basin] + stones + steps)
+    # a timber deck strip along the left side of the pool, on two bearers, its boards butted
+    dx0, dx1, dy0, dy1 = -SX + 1.4, -rx - 1.6, -3.5, 6.0
+    deck = box(dx0, dx1, dy0, dy1, PH + 0.8, PH + 1.9)
+    gaps = [box(dx0 - 1, dx1 + 1, y - 0.15, y + 0.15, PH + 1.6, PH + 2.0) for y in np.arange(dy0 + 1.6, dy1 - 0.5, 1.6)]
+    deck = D(deck, gaps) if not config.FDM else deck
+    bearers = [box(dx0 + 0.3, dx1 - 0.3, y - 0.6, y + 0.6, PH - 0.3, PH + 0.81) for y in (dy0 + 1.0, dy1 - 1.0)]
+    # a wooden ladle resting across a rim rock on the right
+    lx, ly = rx + 2.6, -1.5
+    lrock = Manifold.sphere(1.0, config.seg(20)).scale((2.2, 1.9, 1.4)).translate((lx, ly, PH + 0.3))
+    bowl = (Manifold.sphere(1.2, config.seg(20)) - Manifold.sphere(0.9 if not config.FDM else 0.7, config.seg(20)).translate((0, 0, 0.35))) ^ box(-2, 2, -2, 2, -2, 0.35)
+    bowl = bowl.translate((lx - 0.6, ly - 1.0, PH + 2.1))
+    handle = rod((lx - 0.2, ly - 0.2, PH + 2.2), (lx + 1.4, ly + 3.4, PH + 1.6), fdm_pick(0.4, 0.55), config.seg(10))
+    return U([basin] + stones + steps + [deck] + bearers + [lrock, bowl, handle])
 
 
 # ------------------------------------------------------------------ screens and pavilion
@@ -136,8 +205,18 @@ def pavilion(rng):
         parts.append(screen_y(PY0, CLIFF_Y + 3.0, s * (SX - 0.7), PH - 0.3, zt, s))
         parts.append(post(s * PX, CLIFF_Y - 0.8, rng))
     # front screens either side of the doorway, lintel beam over the doorway
+    bw = fdm_pick(0.7, 1.0)
     for xa, xb in ((-PX, -6.0), (6.0, PX)):
-        parts.append(screen_x(xa, xb, PY0, PH - 0.3, zt))
+        scr = screen_x(xa, xb, PY0, PH - 0.3, zt)
+        # an upper window of woven bamboo lattice: horizontal and vertical canes, alternately proud
+        wx0, wx1, wz0, wz1 = min(xa, xb) + 2.6, max(xa, xb) - 2.6, PH + 14.0, zt - 2.0
+        scr = D(scr, [box(wx0, wx1, PY0 - 2, PY0 + 2, wz0, wz1)])
+        canes = [box(wx0 - 0.2, wx1 + 0.2, PY0 - 0.3, PY0 + 0.3 + bw * 0.4, z - bw / 2, z + bw / 2)
+                 for z in np.arange(wz0 + 1.4, wz1 - 0.6, 1.9)]
+        canes += [box(x - bw / 2, x + bw / 2, PY0 - 0.3 - bw * 0.4, PY0 + 0.3, wz0 - 0.2, wz1 + 0.2)
+                  for x in np.arange(wx0 + 1.4, wx1 - 0.6, 1.9)]
+        frame = box(wx0 - 0.9, wx1 + 0.9, PY0 - 0.95, PY0 + 0.95, wz0 - 0.9, wz1 + 0.9) - box(wx0, wx1, PY0 - 2, PY0 + 2, wz0, wz1)
+        parts += [scr, frame] + canes
     parts.append(box(-PX, PX, PY0 - 1.0, PY0 + 1.0, ZE - 2.0, ZE))
     parts.append(box(-PX, PX, PY1 - 1.0, PY1 + 1.0, ZE - 2.0, ZE))
     for s in (-1, 1):
@@ -164,7 +243,7 @@ def bath(seed=327):
     rng = np.random.default_rng(seed)
     keep = [(x, y, 3.0) for x in (-PX, PX) for y in (PY0, PY1)] + [(0, 0, 16.0)]
     plate = _moss_plate(H, H, rng, keep)
-    parts = [plate, cliff(rng), waterfall(rng), pool(rng), pavilion(rng)]
+    parts = [plate, cliff(rng), waterfall(rng), pool(rng), pavilion(rng), vines_and_ferns(rng)]
     return U(parts) ^ box(-H, H, -H, H, -1, 100)          # roots trimmed at the plate edge
 
 
@@ -179,7 +258,8 @@ def roof(rng):
     th = 2.4
     inner = outer.translate((0, 0, -th))
     shell = (outer - inner) ^ box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, zb, zb + d + 1)
-    fas = box(x0, x1, y0, y1, zb, zb + 1.2) - box(x0 + 2.0, x1 - 2.0, y0 + 2.0, y1 - 2.0, zb - 1, zb + 2)
+    fh, fi = fdm_pick(1.2, 2.0), fdm_pick(2.0, 2.8)  # FDM: a deeper fascia backs the eave-row shingle tips (#612)
+    fas = box(x0, x1, y0, y1, zb, zb + fh) - box(x0 + fi, x1 - fi, y0 + fi, y1 - fi, zb - 1, zb + 3)
     parts = [shell, fas]
     # leaf shingles in rows, bottom row first, on all four slopes
     L, Wd = 3.6, 2.6

@@ -84,6 +84,7 @@ ORIGINS = {
     "Gremlin": ("britannic", "gremlin"),
     "Black dog (folklore)": ("britannic", "hell_hound"),
     "Barghest": ("britannic", "barghest"),
+    "Grendel": ("britannic", "grendel"),                 # Beowulf
     "Welsh Dragon": ("britannic", "young_red_dragon"),
     "Orc": ("britannic", ORCS),                          # orcneas in Beowulf
     "Mari Lwyd": ("britannic", "mari_lwyd"),
@@ -102,8 +103,12 @@ ORIGINS = {
     "Cat-sìth": ("scottish, irish", "cat_sith"),
     "Cailleach": ("scottish, irish", "cailleach"),
     "Sluagh": ("scottish, irish", "sluagh"),
+    "Shellycoat": ("scottish, britannic", "shellycoat"),
     "Brownie (folklore)": ("scottish", "brownie"),
     "Leprechaun": ("irish", "leprechaun"),
+    "Abhartach": ("irish", "abhartach"),
+    "Oilliphéist": ("irish", "oillipheist"),
+    "Balor": ("irish", "balor"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
