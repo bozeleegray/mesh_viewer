@@ -303,10 +303,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (49)
+## feywild (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
@@ -595,7 +596,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (92)
+## hills (94)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -606,6 +607,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
@@ -642,6 +644,7 @@ Figures tagged `any` are listed once, at the end.
 | Gorgon | `gorgon` | monster | L | srd |
 | Green Hag | `green_hag` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
+| Grindylow | `grindylow` | monster | S | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -787,7 +790,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (110)
+## mountain (111)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -799,6 +802,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Bear | `black_bear` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
@@ -1136,7 +1140,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (61)
+## swamp (62)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1169,6 +1173,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
+| Grindylow | `grindylow` | monster | S | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1516,7 +1521,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (67)
+## water (68)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1549,6 +1554,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
+| Grindylow | `grindylow` | monster | S | repo |
 | Hippocampus | `hippocampus` | monster | L | repo |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
