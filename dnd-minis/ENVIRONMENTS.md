@@ -165,12 +165,13 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (44)
+## coast (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amabie | `amabie` | monster | M | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -493,10 +494,11 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (94)
+## grassland (95)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -592,12 +594,14 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (90)
+## hills (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -782,7 +786,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (109)
+## mountain (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -790,6 +794,7 @@ Figures tagged `any` are listed once, at the end.
 | Air Elemental | `air_elemental` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
+| Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1092,10 +1097,11 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (32)
+## shadowfell (33)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1247,10 +1253,11 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (42)
+## tomb (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
