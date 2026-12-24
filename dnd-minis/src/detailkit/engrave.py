@@ -348,9 +348,11 @@ HP = {
     "baba_yaga": "Folklore",
     "likho": "Folklore",
     "zmey": "Folklore",
+    "kapre": "Folklore",
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
+    "purple_worm": "HP 247",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
