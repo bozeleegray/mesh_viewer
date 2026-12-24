@@ -488,7 +488,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (91)
+## grassland (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -499,6 +499,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
 | Brownie | `brownie` | monster | S | repo |
@@ -584,7 +585,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (85)
+## hills (86)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -593,6 +594,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
@@ -1231,13 +1233,14 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (41)
+## tomb (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
+| Barghest | `barghest` | monster | L | repo |
 | Black Shuck | `black_shuck` | monster | L | repo |
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
@@ -1352,7 +1355,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (132)
+## urban (133)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1366,6 +1369,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |

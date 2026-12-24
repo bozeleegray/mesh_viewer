@@ -83,6 +83,7 @@ ORIGINS = {
     "Fairy": ("irish, scottish", "sprite"),
     "Gremlin": ("britannic", "gremlin"),
     "Black dog (folklore)": ("britannic", "hell_hound"),
+    "Barghest": ("britannic", "barghest"),
     "Welsh Dragon": ("britannic", "young_red_dragon"),
     "Orc": ("britannic", ORCS),                          # orcneas in Beowulf
     "Mari Lwyd": ("britannic", "mari_lwyd"),
