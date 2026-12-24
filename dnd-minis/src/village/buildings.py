@@ -1223,10 +1223,20 @@ from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_RUINS))
 
+# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179)
+from village.steppe_crafts import STEPPE_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_CRAFTS))
+
 # Steppe Nomad Camp (#162), batch 3: Horse Lines (#168), Horse Corral (#175), Saddler's Tent (#176)
 from village.steppe_horses import STEPPE_HORSES  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_HORSES))
+
+# Steppe Nomad Camp (#162), batch 5: Sky Cairn Shrine (#181), Sky Shaman's Tent (#182), Chieftain's Burial Mound (#183)
+from village.steppe_spirit import STEPPE_SPIRIT  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_SPIRIT))
 
 # Steppe Nomad Camp (#162), batch 6: Festival Ring (#184), Caravan Trade Tent (#185), Camp Kitchen (#186)
 from village.steppe_gathering import STEPPE_GATHERING  # noqa: E402
