@@ -86,7 +86,7 @@ def main(argv=None):
                 imgs = []
                 for hidden in opened:
                     rest = compose([m for pn, m in pieces.items() if pn not in hidden])
-                    lab = "without " + " + ".join(hidden)
+                    lab = ("without " + " + ".join(hidden)) if hidden else "high view"     # () = nothing lifted, for open scenery
                     imgs += render_views(rest, size=1024, color=(184, 172, 152), el=getattr(fn, "open_el", 55.0),
                                          views=((f"{lab}, from SE", -35.0), (f"{lab}, from SW", 35.0)))
                 image_sheet(imgs, f"{name}: interior", os.path.join(pdir, f"{k}_open{suffix}.jpg"),
