@@ -1213,6 +1213,11 @@ from village.steppe_tents import STEPPE_TENTS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_TENTS))
 
+# Steppe Nomad Camp (#162), batch 2: Rolling Tent Wagon (#166), Supply Cart Circle (#167)
+from village.steppe_wagons import STEPPE_WAGONS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_WAGONS))
+
 # Steppe Nomad Camp (#162), batch 3: Horse Lines (#168), Horse Corral (#175), Saddler's Tent (#176)
 from village.steppe_horses import STEPPE_HORSES  # noqa: E402
 

@@ -44,10 +44,11 @@ class Podomere(Func):
     r_a at 0.12, r_m at t_m, r_b at 0.9, r_b * rim at the end (a slight flare: the rim the next segment is
     tucked into). Section: an ellipse, its `up` half axis scaled by flat. keels: number of lengthwise ridges
     (evenly round the section, the first on top), keel_amp their height (mm); they fade out near both
-    ends."""
+    ends. square: the section's exponent (2 an ellipse; 3 to 4 a rounded square, as a scorpion's tail)."""
 
     def __init__(self, a, b, r_a, r_m, r_b, t_m=0.5, up=(0, 0, 1.0), flat=1.0, neck=0.72, rim=1.06,
-                 keels=0, keel_amp=0.0, keel_phase=0.0):
+                 keels=0, keel_amp=0.0, keel_phase=0.0, square=2.0):
+        self.square = float(square)  # section exponent: 2 an ellipse, higher a rounded square
         self.a, self.b = np.asarray(a, float), np.asarray(b, float)
         self.L = float(np.linalg.norm(self.b - self.a))
         self.d = _n(self.b - self.a)
@@ -69,7 +70,11 @@ class Podomere(Func):
         v = px * up[0] + py * up[1] + pz * up[2]
         t = np.clip(s / self.L, 0.0, 1.0)
         r = np.interp(t, self.ts, self.rs)
-        e = np.sqrt(u * u + (v / self.flat) ** 2)
+        if self.square == 2.0:
+            e = np.sqrt(u * u + (v / self.flat) ** 2)
+        else:
+            q = self.square
+            e = (np.abs(u) ** q + np.abs(v / self.flat) ** q) ** (1.0 / q)
         if self.keels and self.ka > 0:
             th = np.arctan2(u, v / self.flat)
             ridge = np.maximum(np.cos(self.keels * th - self.kph), 0.0) ** 6
@@ -81,7 +86,7 @@ class Podomere(Func):
 
 
 def jointed_ops(ops, pts, prof, up=(0, 0, 1.0), flat=1.0, k_base=0.3, k_rest=0.04, membrane=0.8, keels=0,
-                keel_amp=0.0, sockets=True):
+                keel_amp=0.0, sockets=True, square=2.0, keel_phase=0.0):
     """Jointed limb through the joint points pts. prof: per segment (r_a, r_m, r_b, t_m). The first
     segment (coxa) is blended into the body with k_base; the rest are one hard union blended with k_rest.
     up: a fixed vector, or a callable i -> vector (the dorsal side of segment i). Returns the podomeres."""
@@ -94,7 +99,8 @@ def jointed_ops(ops, pts, prof, up=(0, 0, 1.0), flat=1.0, k_base=0.3, k_rest=0.0
         kl = keels[i] if isinstance(keels, (list, tuple)) else keels
         segs.append(Podomere(pts[i], pts[i + 1], config.r_haft(ra) if i == n - 1 else ra, rm,
                              config.r_haft(rb) if i == n - 1 else rb, tm, up=u, flat=fl,
-                             neck=0.72 if i else 1.0, keels=kl, keel_amp=keel_amp))
+                             neck=0.72 if i else 1.0, keels=kl, keel_amp=keel_amp, square=square,
+                             keel_phase=keel_phase))
     parts = list(segs[1:])
     if sockets:
         for i in range(1, n):  # articular membrane: narrower than the rim and the next base
