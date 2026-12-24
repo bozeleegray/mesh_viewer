@@ -27,6 +27,15 @@ softer belly that shows as the pleural membrane. The metasoma segments lengthen 
 (segment V longest) and carry dorsal keels; a bulbous vesicle, a long down-curved aculeus and a
 subaculear tubercle. Chelae: a swollen, keeled manus and two curved fingers with denticle rows.
 
+Detail pass (#55, Personal#648): shorter, thicker legs (femur 3.2, patella 2.5, tibia 3.1 mm at the
+front pair, was 4.2/2.9/3.5) with a rake that changes from pair to pair (the front femora rise steeply,
+the back ones lie lower and trail); a granular manus and a raised condyle at the movable finger's hinge;
+a ring of articular membrane at each tail joint and granules along the tail's dorsal keels (resin); a
+granular vesicle; a sagging pleural fold along each side of the mesosoma. Base: wind ripples in three
+drifts, a round shield half sunk on its rim (boss, rivets, iron rim, plank seams), a desiccated shrub of
+forking, leafless twigs, and a larger curved dagger with finials on the guard, a wire-bound grip and a
+round pommel.
+
 Engraved HP 52 (SRD 5.1 Giant Scorpion).
 
 Conventions: millimetres, Z up, the scorpion faces -Y, x > 0 is its left side.
@@ -37,7 +46,8 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Noise3, Sphere, field_from_ops, rot_matrix
+from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Func, Noise3, Sphere, field_from_ops, rot_matrix
+from detailed.folk import Torus
 from detailed.arthro import Podomere, jointed_ops
 from detailed.canine import _n
 from detailed.giant_spider import _limb_points
@@ -104,6 +114,9 @@ def build(seed=52):
         ter.append((y, w))
         ops.append(("add", _gran(Ellipsoid((0, y, z0 + 0.2 - 0.05 * i), (w, 1.32, hz)), seed + 2 + i, gamp), 0.35))
     ops.append(("add", Ellipsoid((0, 5.6, z0 - 0.55), (4.6, 8.0, 1.25)), 1.0))  # belly / pleural membrane
+    for sx in (-1, 1):  # the pleural fold: a soft, sagging roll of membrane between tergites and sternites
+        ops.append(("add", Cone((sx * 4.7, -0.9, z0 - 0.45), (sx * 5.3, 6.0, z0 - 0.6), 0.55, 0.6), 0.4))
+        ops.append(("add", Cone((sx * 5.3, 6.0, z0 - 0.6), (sx * 3.4, 11.6, z0 - 0.35), 0.6, 0.45), 0.4))
     # ---- metasoma: five keeled segments, each longer than the last, arching up and forward; the
     # dorsal side (outside of the arch) carries the paired keels
     tail = _tail_points((0, 12.4, z0 + 0.2), (28, 68, 102, 138, 172), (2.9, 3.3, 3.7, 4.1, 4.9))
@@ -122,7 +135,7 @@ def build(seed=52):
     d5 = _n(tail[5] - tail[4])
     up5 = dorsal(4)
     tc = tail[5] + d5 * 2.1
-    ops.append(("add", Ellipsoid(tc, (1.95, 1.85, 2.5), np.stack([np.cross(up5, d5), up5, d5], 1)), 0.45))  # vesicle
+    ops.append(("add", _gran(Ellipsoid(tc, (1.95, 1.85, 2.5), np.stack([np.cross(up5, d5), up5, d5], 1)), seed + 30, 0.06), 0.45))  # vesicle
     a0 = tc + d5 * 2.0 - up5 * 0.45
     a1 = a0 + d5 * 1.9 - up5 * 0.4
     a2 = a1 + d5 * 0.4 - up5 * 2.1
@@ -141,7 +154,7 @@ def build(seed=52):
         m1 = m0 + hax * 4.0
         man = Podomere(m0, m1, 1.05, 2.5, 1.5, 0.5, up=(0, 0, 1.0), flat=0.72, neck=0.8, rim=1.0,
                        keels=config.fdm_pick(5, 0), keel_amp=config.fdm_pick(0.14, 0.0))
-        ops.append(("add", man, 0.25))
+        ops.append(("add", _gran(man, seed + 20 + sx, 0.07), 0.25))
         ops.append(("add", Sphere(pp[-1], 0.75), 0.15))
         side_in = np.array([-sx * 1.0, 0, 0])
         side_in = _n(side_in - hax * (side_in @ hax))
@@ -158,14 +171,15 @@ def build(seed=52):
     # back pair back; trochanter, femur up to a high knee, patella, tibia, basitarsus and tarsus
     legs = []
     for sx in (1, -1):
-        for j, (yh, yaw, ys) in enumerate(((-7.2, -52, -6), (-5.6, -18, -3), (-4.0, 16, 4), (-2.4, 44, 6))):
+        for j, (yh, yaw, ys, fe, pe) in enumerate(((-7.2, -56, -10, 44, 2), (-5.6, -22, -5, 40, -2),
+                                                   (-4.0, 18, 6, 36, -6), (-2.4, 50, 9, 32, -10))):
             s = 1.0 + 0.1 * j
             pts = _limb_points((sx * 3.1, yh, z0 - 0.7), sx, yaw, ys,
-                               [1.1, 4.2 * s, 2.9 * s, 3.5 * s, 2.4 * s, 1.5 * s], [12, 38, -4, -52], H + 0.5,
+                               [1.1, 3.2 * s, 2.5 * s, 3.1 * s, 2.2 * s, 1.4 * s], [12, fe, pe, -52], H + 0.5,
                                tar_rel=30.0) if sx > 0 else None
             if sx < 0:  # mirror of the left leg (x -> -x)
                 pts = [p * np.array([-1.0, 1, 1]) for p in legs[j][0]]
-            prof = [(0.95, 1.0, 0.9, 0.5), (0.82, 0.95, 0.8, 0.45), (0.78, 0.86, 0.72, 0.5), (0.7, 0.76, 0.6, 0.5),
+            prof = [(0.95, 1.0, 0.9, 0.5), (0.9, 1.08, 0.86, 0.45), (0.84, 0.94, 0.78, 0.5), (0.74, 0.8, 0.64, 0.5),
                     (0.55, 0.58, 0.5, 0.5), (0.47, 0.5, 0.45, 0.5)]
             jointed_ops(ops, pts, prof, flat=[1.0, 0.75, 0.82, 0.82, 0.9, 1.0], k_base=0.35,
                         keels=[0, 2, 2, 2, 0, 0] if not config.FDM else 0, keel_amp=0.09)
@@ -212,6 +226,23 @@ def build(seed=52):
                 base = a + (b - a) * t
                 ln = _n(np.array([0, 0, -1.0]) - d * d[2] + d * 0.6)
                 f.add(Cone(base, base + ln * 0.75, rf(0.12), rf(0.08)), k=0.02)
+    for fx, mv, sx, side_in in claws:  # the hinge knuckle of the movable finger: a raised condyle
+        f.add(Sphere(mv[0] - side_in * 0.35 + np.array([0, 0, 0.35]), 0.72), k=0.25)
+    for i in range(1, 5):  # tail joints: a pale, wrinkled articular membrane ring between segments
+        d = _n(tail[i + 1] - tail[i - 1])
+        f.add(Torus(tail[i], d, radii[i][0] * 0.78, config.fdm_pick(0.32, 0.5)), k=0.12)
+    if not config.FDM:  # granules along the tail's dorsal keels
+        for i in range(5):
+            a, b = tail[i], tail[i + 1]
+            d = _n(b - a)
+            up = dorsal(i)
+            sd = _n(np.cross(d, up))
+            for cs in (-0.45, 0.45):
+                for t in np.linspace(0.22, 0.82, 4):
+                    o = a + (b - a) * t
+                    p = f.surface_point(o, _n(up + sd * cs), t_max=4.0)
+                    if p is not None:
+                        f.add(Sphere(p, 0.3), k=0.06)
     for fx, mv, sx, side_in in claws:  # denticle rows along the cutting edges
         for (p0, p1, p2), sgn in ((fx, -1), (mv, 1)):
             for t in np.linspace(0.12, 0.85, 7):
@@ -229,18 +260,63 @@ def build(seed=52):
         gops += rib_ops((-14.0 + 1.4 * i, 13.0 + 0.2 * i, T), rot_matrix(0, 90, 70), 3.2, 0.1, 2.4, r=0.4)
     gops.append(("add", Cone((-14.6, 12.0, T + 0.2), (-9.4, 14.2, T + 0.2), 0.55), 0.1))  # spine
     gops += bone_ops((10.0, 14.0, T + 0.4), (16.0, 9.0, T + 0.4), r=0.55, knob=0.9)
-    dc = np.array([12.0, -16.0, T + 0.45])  # curved dagger
+    dc = np.array([13.0, -15.5, T + 0.5])  # curved dagger (a scimitar-like khanjar), 1.5x
     prev = None
-    for t in np.linspace(0, 1, 8):
-        q = dc + np.array([-4.5 * t, 1.4 * t * t, 0])
+    for t in np.linspace(0, 1, 10):
+        q = dc + np.array([-6.8 * t, 2.1 * t * t, 0])
         if prev is not None:
-            gops.append(("add", Box((prev + q) / 2, (0.45 * (1.2 - t) + 0.25, np.linalg.norm(q - prev) / 2 + 0.1, config.fdm_pick(0.3, 0.5)), 0.08,
+            gops.append(("add", Box((prev + q) / 2, (0.65 * (1.2 - t) + 0.35, np.linalg.norm(q - prev) / 2 + 0.1, config.fdm_pick(0.35, 0.5)), 0.1,
                                     np.stack([np.cross((0, 0, 1.0), _n(q - prev)), _n(q - prev), (0, 0, 1.0)], 1)), 0.05))
         prev = q
-    gops.append(("add", Cone(dc + (0.2, -1.4, 0), dc + (-0.2, 1.4, 0), 0.4), 0.05))  # guard
-    gops.append(("add", Cone(dc + (0.3, 0, 0), dc + (2.6, -0.2, 0), 0.45, 0.42), 0.05))  # grip
-    gops.append(("add", Sphere(dc + (2.9, -0.2, 0), 0.6), 0.05))  # pommel
-    for (x, y, r) in [(-18.0, -8.0, 0.9), (4.0, 20.0, 0.7), (19.0, 2.0, 0.8), (-6.0, -20.0, 0.6), (-19.0, 4.0, 0.7)]:
+    gops.append(("add", Cone(dc + (0.3, -2.0, 0), dc + (-0.3, 2.0, 0), 0.55), 0.05))  # guard
+    for e in ((0.3, -2.0, 0), (-0.3, 2.0, 0)):
+        gops.append(("add", Sphere(dc + e, 0.75), 0.05))  # guard finials
+    gops.append(("add", Cone(dc + (0.4, 0, 0), dc + (3.8, -0.3, 0), 0.62, 0.58), 0.05))  # grip
+    for t in (0.3, 0.55, 0.8):
+        gops.append(("add", Torus(dc + np.array([0.4 + 3.4 * t, -0.3 * t, 0]), (1.0, -0.09, 0), 0.62, 0.3), 0.03))  # grip wire
+    gops.append(("add", Sphere(dc + (4.3, -0.35, 0), 0.85), 0.05))  # pommel
+    # a round shield half sunk in the sand, tipped up on its rim: boss, rim and planks
+    sc = np.array([-16.5, -5.0, H + 1.6])
+    sn = _n(np.array([0.55, -0.15, 0.82]))
+    gops.append(("add", Ellipsoid(sc, (4.6, 4.6, config.fdm_pick(0.6, 0.85)), _frame(sn)), 0.1))
+    gops.append(("add", Torus(sc + sn * 0.3, sn, 4.25, 0.5), 0.1))  # iron rim
+    gops.append(("add", Sphere(sc + sn * 0.35, 1.25), 0.25))  # boss
+    for k in range(6):  # rivets round the boss
+        a = k * math.pi / 3
+        fr = _frame(sn)
+        q = sc + sn * 0.55 + fr[:, 0] * 1.9 * math.cos(a) + fr[:, 1] * 1.9 * math.sin(a)
+        gops.append(("add", Sphere(q, 0.32), 0.05))
+    if not config.FDM:
+        fr = _frame(sn)
+        for o in (-2.2, -0.9, 0.9, 2.2):  # plank seams
+            gops.append(("sub", Cone(sc + sn * 0.6 + fr[:, 0] * o + fr[:, 1] * 3.8, sc + sn * 0.6 + fr[:, 0] * o - fr[:, 1] * 3.8, 0.12), 0.04))
+    # a desiccated shrub: a gnarled stump with forking, leafless twigs
+    rng = np.random.default_rng(seed)
+    st = np.array([17.0, -4.5, H])
+
+    def twig(a, d, L, r, depth):
+        b = a + d * L
+        gops.append(("add", Cone(a, b, config.r_haft(r), config.r_haft(r * 0.75)), 0.08))
+        if depth > 0:
+            for sgn in (-1, 1):
+                nd = _n(d + np.array([rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), 0.1]) + sgn * _n(np.cross(d, (0.3, 0.2, 1.0))) * 0.7)
+                twig(b, nd, L * 0.7, r * 0.78, depth - 1)
+    gops.append(("add", Ellipsoid(st + (0, 0, 0.3), (1.4, 1.2, 0.9)), 0.2))  # root crown
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        twig(st + (0, 0, 0.6), _n(np.array([math.cos(a) * 0.6, math.sin(a) * 0.6, 1.0])), 2.6, 0.62, 2)
+    # wind ripples in the sand: low parallel crests in two drifts
+    for (cx, cy, R, ang) in ((-5.0, -12.5, 7.5, 20.0), (8.0, 6.5, 7.0, 35.0), (-14.5, 8.5, 5.0, 25.0)):
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+
+        def rip(X, Y, Z, cx=cx, cy=cy, R=R, ca=ca, sa=sa):
+            r2 = ((X - cx) ** 2 + (Y - cy) ** 2) / (R * R)
+            w = np.clip(1.0 - r2, 0.0, 1.0)
+            u = (X - cx) * ca + (Y - cy) * sa
+            crest = 0.5 + 0.5 * np.sin(u * 2 * math.pi / 1.6)
+            return np.maximum(Z - (H - 0.3 + w * (0.3 + 0.38 * crest ** 2)), (np.sqrt(r2) - 1.0) * R)
+        gops.append(("add", Func(rip, (cx - R, cy - R, H - 0.5), (cx + R, cy + R, H + 0.5)), 0.2))
+    for (x, y, r) in [(-12.0, -11.0, 0.9), (4.0, 20.0, 0.7), (19.0, 2.0, 0.8), (-6.0, -20.0, 0.6), (-19.0, 4.0, 0.7)]:
         gops.append(("add", Ellipsoid((x, y, H), (r, r * 0.85, r * 0.6), rot_matrix(0, 0, x * 13)), 0.2))
     gf = field_from_ops(gops, config.vox(0.1), pad=0.6)
     gf.d = np.maximum(gf.d, (H - 0.6) - np.broadcast_to(gf.grid()[2], gf.d.shape)).astype(np.float32)
