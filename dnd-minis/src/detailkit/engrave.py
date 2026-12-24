@@ -341,6 +341,7 @@ HP = {
     "cat_sith": "Folklore",
     "cailleach": "Folklore",
     "sluagh": "Folklore",
+    "brownie": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
