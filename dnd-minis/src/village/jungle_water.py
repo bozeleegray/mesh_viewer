@@ -1,4 +1,4 @@
-"""Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133), River Canoe Landing (#135); Liana Bridge (#134) in progress.
+"""Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133), Liana Bridge (#134), River Canoe Landing (#135).
 
 A collapsed limestone sinkhole: a layered rim round a pool, a stair down the inner wall, roots hanging over the edge to
 the water and a masonry offering platform. The rock is one SDF mesh; every wall stands on the plate. Units mm, Z up, front = -Y."""
@@ -289,14 +289,14 @@ def rope_bridge(seed=134):
     sf = Surface(U([base] + posts))
     ov = []
     for s in (-1, 1):
-        for ang in (0, 180):
+        for ang in fdm_pick((0, 180), ()):                            # FDM: no creepers on the faces at the tile edge
             f = 1 if ang == 0 else -1                                 # face-local u is +x seen from the front, -x from the back
             for u0, ph in ((s * 24.4, 0.0), (s * 34.4, 1.0)):
                 ov.append(vine(sf, [(f * (u0 + 0.8 * math.sin(z * 0.5 + ph)), z) for z in np.arange(ZD - 2.8, ZL + 0.4, -2.2)], rng, ang))
         ov.append(root(sf, [(s * (XA - 0.4), -7.0), (s * (XA - 2.4), -6.0), (s * (XA - 5.0), -4.4), (s * (XA - 8.0), -2.6)], None, 1.5, 0.75))
         ov.append(root(sf, [(s * (XA - 0.4), 7.6), (s * (XA - 3.0), 8.2), (s * (XA - 6.4), 9.4)], None, 1.3, 0.7))
         for x, y, kind, L in fdm_pick(((15.6, -6.6, 1, 4.0), (18.4, 2.4, 0, 3.6), (14.0, 8.8, 1, 3.4), (12.4, -1.6, 0, 3.0), (19.4, -10.2, 0, 3.4), (11.2, 5.4, 1, 3.0)),
-                                      ((15.6, -6.6, 1, 4.0), (14.0, 8.8, 1, 3.4))):
+                                      ()):                            # FDM: no plants on the ledged slopes
             h = sf.down([(s * x, -s * y)])[0]
             if h:
                 ov.append((fern if kind or config.FDM else broadleaf)(*h[0], L, rng))
@@ -503,6 +503,5 @@ canoe_landing.open_el = 50.0
 
 
 JUNGLE_WATER = {"jungle_sacred_pool": ("Sacred Sinkhole", (3, 3), sacred_pool),
+                "jungle_rope_bridge": ("Liana Bridge", (3, 1), rope_bridge),
                 "jungle_canoe_landing": ("River Canoe Landing", (3, 1), canoe_landing)}
-# rope_bridge (#134) is not registered yet: resin validation and the FDM thin audit pass, but the --fdm wall-thickness
-# check still reports 1.3-2.0 % thin samples (limit 1 %), mostly where ferns meet the ravine slopes and on the heads.
