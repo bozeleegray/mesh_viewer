@@ -488,7 +488,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (90)
+## grassland (91)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -501,6 +501,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
 | Cadejo | `cadejo` | monster | L | repo |
@@ -583,7 +584,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (83)
+## hills (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -595,6 +596,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
+| Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
 | Cadejo | `cadejo` | monster | L | repo |
@@ -1349,7 +1351,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (131)
+## urban (132)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1364,6 +1366,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
+| Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
