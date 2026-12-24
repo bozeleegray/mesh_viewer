@@ -299,7 +299,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (47)
+## feywild (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -328,6 +328,7 @@ Figures tagged `any` are listed once, at the end.
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
@@ -351,7 +352,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (132)
+## forest (133)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -424,6 +425,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lindworm | `lindworm` | monster | L | repo |
@@ -488,7 +490,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (91)
+## grassland (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -549,6 +551,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kudan | `kudan` | monster | M | repo |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -584,7 +587,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (85)
+## hills (86)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -639,6 +642,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
