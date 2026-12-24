@@ -93,6 +93,33 @@ def frame_at(t):
     return np.stack([x, t, z], 1)
 
 
+def make_horns(ops, crown):
+    """Two spiral horns from the crown: adds their ops, returns [(points, radii)] for the growth rings.
+    Module-level so a figure built on this goat can swap the horns (xiezhi.py)."""
+    horn_pts = []
+    for sx in (-1, 1):
+        root = crown + np.array([sx * 0.9, 0, 0])
+        hp = []
+        n_hat = _n(np.array([sx * 0.8, 0.0, 0.6]))  # spiral plane tilted outward from the head
+        r0 = 3.8
+        C = root + np.array([0, r0, 0])
+        for t in np.linspace(0, 1, 36):
+            a = 1.4 * math.pi * t
+            r = r0 * math.exp(-0.2 * a)
+            hp.append(C + r * (-math.cos(a) * np.array([0, 1.0, 0]) + math.sin(a) * n_hat) + np.array([sx * 0.45 * a, 0, 0]))
+        radii = [1.7 * (1 - 0.8 * t) ** 1.1 + 0.14 for t in np.linspace(0, 1, 36)]  # heavier at the base
+        for i in range(len(hp) - 1):
+            ops.append(("add", Cone(hp[i], hp[i + 1], radii[i], radii[i + 1]), 0.2))
+            # triangular section: a keel along the front (outer) edge of the curl and a flat inner face
+            ax_ = _n(hp[i + 1] - hp[i])
+            out = _n(np.cross(ax_, np.array([sx * 1.0, 0, 0])) * -1.0)
+            out = _n(out - ax_ * (out @ ax_))
+            ops.append(("add", Cone(hp[i] + out * radii[i] * 0.55, hp[i + 1] + out * radii[i + 1] * 0.55,
+                                    radii[i] * 0.55, radii[i + 1] * 0.55), 0.15))
+        horn_pts.append((hp, radii))
+    return horn_pts
+
+
 def build(seed=19):
     D = META["diam"]
     R_b, H, R_top = base_dims(D)
@@ -172,29 +199,9 @@ def build(seed=19):
         ops += bezier_tube_ops(q0, q1, q2, rh(0.62), rh(0.34), n=7, k=0.45)
         beard.append((q0, q1, q2))
     # horns: tapering tubes along a logarithmic spiral, back and outward from the crown
-    horn_pts = []
     ih = int(0.12 * (len(pts) - 1))
     crown = pts[ih] + np.array([0, 0.4, 1.8])
-    for sx in (-1, 1):
-        root = crown + np.array([sx * 0.9, 0, 0])
-        hp = []
-        n_hat = _n(np.array([sx * 0.8, 0.0, 0.6]))  # spiral plane tilted outward from the head
-        r0 = 3.8
-        C = root + np.array([0, r0, 0])
-        for t in np.linspace(0, 1, 36):
-            a = 1.4 * math.pi * t
-            r = r0 * math.exp(-0.2 * a)
-            hp.append(C + r * (-math.cos(a) * np.array([0, 1.0, 0]) + math.sin(a) * n_hat) + np.array([sx * 0.45 * a, 0, 0]))
-        radii = [1.7 * (1 - 0.8 * t) ** 1.1 + 0.14 for t in np.linspace(0, 1, 36)]  # heavier at the base
-        for i in range(len(hp) - 1):
-            ops.append(("add", Cone(hp[i], hp[i + 1], radii[i], radii[i + 1]), 0.2))
-            # triangular section: a keel along the front (outer) edge of the curl and a flat inner face
-            ax_ = _n(hp[i + 1] - hp[i])
-            out = _n(np.cross(ax_, np.array([sx * 1.0, 0, 0])) * -1.0)
-            out = _n(out - ax_ * (out @ ax_))
-            ops.append(("add", Cone(hp[i] + out * radii[i] * 0.55, hp[i + 1] + out * radii[i + 1] * 0.55,
-                                    radii[i] * 0.55, radii[i + 1] * 0.55), 0.15))
-        horn_pts.append((hp, radii))
+    horn_pts = make_horns(ops, crown)
     f = field_from_ops(ops, h, pad=2.2)
     # ---- coat (realism pass): long shaggy hair as grooves that run along the body and down the
     # legs (detailed/spinefur.py; the old world-aligned streaks drew contour rings round the body),
