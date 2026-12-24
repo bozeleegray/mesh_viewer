@@ -111,6 +111,7 @@ ORIGINS = {
     "Abhartach": ("irish", "abhartach"),
     "Oilliphéist": ("irish", "oillipheist"),
     "Balor": ("irish", "balor"),
+    "Fear gorta": ("irish", "fear_gorta"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
     # Elsewhere

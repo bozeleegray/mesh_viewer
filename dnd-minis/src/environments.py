@@ -359,6 +359,7 @@ ENVIRONMENTS = {
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
     "oillipheist": ("repo", ["water", "swamp", "hills", "coast"]),
     "balor": ("repo", ["coast", "hills", "mountain"]),
+    "fear_gorta": ("repo", ["grassland", "hills", "urban", "shadowfell"]),
     "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
     "knocker": ("repo", ["caves", "mountain", "hills"]),
     "grindylow": ("repo", ["water", "swamp", "hills"]),

@@ -350,6 +350,7 @@ HP = {
     "abhartach": "Folklore",
     "oillipheist": "Folklore",
     "balor": "Folklore",
+    "fear_gorta": "Folklore",
     "leprechaun": "Folklore",
     "knocker": "Folklore",
     "grindylow": "Folklore",
