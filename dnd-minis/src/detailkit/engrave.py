@@ -333,6 +333,7 @@ HP = {
     "cu_sith": "Folklore",
     "each_uisge": "Folklore",
     "cat_sith": "Folklore",
+    "cailleach": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
     "nidhogg": "Myth",

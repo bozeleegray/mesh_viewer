@@ -99,6 +99,7 @@ ORIGINS = {
     "Merrow": ("irish", "merrow merfolk"),
     "Cù-sìth": ("scottish, irish", "cu_sith"),
     "Cat-sìth": ("scottish, irish", "cat_sith"),
+    "Cailleach": ("scottish, irish", "cailleach"),
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
