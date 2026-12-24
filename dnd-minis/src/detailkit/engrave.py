@@ -347,6 +347,7 @@ HP = {
     "baobhan_sith": "Folklore",
     "baba_yaga": "Folklore",
     "zmey": "Folklore",
+    "likho": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",

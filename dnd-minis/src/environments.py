@@ -356,6 +356,7 @@ ENVIRONMENTS = {
     "baobhan_sith": ("repo", ["hills", "mountain", "feywild"]),
     "baba_yaga": ("repo", ["forest", "feywild", "shadowfell"]),
     "zmey": ("repo", ["mountain", "hills", "forest"]),
+    "likho": ("repo", ["forest", "feywild", "shadowfell"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
