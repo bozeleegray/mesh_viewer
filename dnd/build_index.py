@@ -175,11 +175,14 @@ def list_village():
         sys.stdout.close()
         sys.argv, sys.stdout = argv, out
     funcs = {}  # function name -> file, to point at the module that draws the building
+    roster_keys = {}  # file -> keys of its top-level dicts, to settle a function name defined in several files
     for f in sorted(os.listdir(os.path.join(SRC, "village"))):
         if f.endswith(".py"):
             for n in parse(os.path.join(SRC, "village", f)).body:
                 if isinstance(n, ast.FunctionDef):
                     funcs.setdefault(n.name, []).append(f)
+                elif isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict):
+                    roster_keys.setdefault(f, set()).update(const(k) for k in n.value.keys if k is not None)
     seen = set()
     for var, rel, group in (("BUILDINGS", "village/buildings.py", "building"), ("PROPS", "village/props.py", "prop")):
         for key, v in lm.find_dict(parse(os.path.join(SRC, rel)), var, rel):
@@ -188,6 +191,8 @@ def list_village():
             seen.add(key)
             w, h = (const(e) for e in v.elts[1].elts)
             files = funcs.get(getattr(v.elts[2], "id", ""), [])
+            if len(files) > 1:
+                files = [f for f in files if key in roster_keys.get(f, ())] or files
             src = f"village/{files[0]}" if len(files) == 1 else rel
             yield group, key, const(v.elts[0]), w, h, f"dnd-minis/src/{src}"
 
