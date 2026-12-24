@@ -3,7 +3,7 @@
   thatch_roof, kerb       palm-thatch hip roof on a rectangle of walls or beams, and the kerb that centers it. The roof
                           is hollow at its own pitch, so it prints upright without supports.
   cane_house              pole-and-cane walls on a jointed stone plinth, with a corbelled door and windows.
-  feather, feather_shield, headdress, parrot, comal, metate      goods and furnishings.
+  feather, feather_shield, headdress, parrot, comal, pod      goods and furnishings.
 
 Units mm, Z up, front = -Y."""
 import math
@@ -14,7 +14,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_pick
 from village.jungle_kit import (PH, Surface, bowl, brazier, broadleaf, corbel, corbel_frame, course_joints, fern, flags, frustum, hull, inset,
-                                jaguar_mask, jar, jungle_plate, leaf, litter, on_side, root, serpent_band, side_len, step_fret, sun_disk, vine)
+                                jaguar_mask, jar, jungle_plate, leaf, litter, metate, on_side, root, serpent_band, side_len, step_fret, sun_disk, vine)
 from village.ud_kit import ball, lathe, polar, stool, turn
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, rod
 
@@ -177,15 +177,6 @@ def comal(x, y, z, r=4.6, seg=32):
     q = fdm_pick(0.55, 0.75)
     m += [ball(*polar(x, y, d, a), z + 4.4, q, (1, 1.3, 0.9), 10) for d, k in ((0, 1), (1.5, 5), (2.7, 9)) for a in np.arange(k) * 360 / k]
     return U(m)
-
-
-def metate(x, y, z, ang=0.0):
-    """Grinding stone: dished sloped slab on three legs, a two-handed roller, ground paste."""
-    m = [hull([(a, b, c + (0.16 * b)) for a in (-2.2, 2.2) for b in (-3.6, 3.6) for c in (2.4, 3.9)])]
-    m += [hull([(a, b, c + 0.16 * b) for a in sorted((s * 1.4, s * 2.2)) for b in (-3.6, 3.6) for c in (3.8, 4.5)]) for s in (-1, 1)]
-    m += [hull([(a + p, b + q, c) for p in (-0.7, 0.7) for q in (-0.7, 0.7) for c in (-0.3, 2.9)]) for a, b in ((-1.3, 2.7), (1.3, 2.7), (0, -2.6))]
-    m += [cyl_x(0.3, 5.0, 0.95, -3.2, 3.2, 16), ball(0, -2.1, 3.6, 1.1, (1, 1, 0.7), 12)]
-    return turn(U(m).translate((0, 0, z)), x, y, ang)
 
 
 def pod(x, y, z, L=3.4, r=1.1, ang=0.0):
