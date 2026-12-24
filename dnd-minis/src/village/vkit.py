@@ -265,7 +265,8 @@ def opening_dress(o, style, t=T):
 
 # ------------------------------------------------------------------ face textures
 def stone_texture(L, z0, z1, rng, parity=0, course=(3.0, 3.8), length=(4.0, 7.5), gap=0.35, proud=(0.15, 0.4),
-                  quoins=True):
+                  quoins=True, least=0.0):
+    """Coursed stones; `least` > 0 merges end stones shorter than that into their neighbors (no slivers)."""
     stones = []
     z = z0
     row = 0
@@ -277,6 +278,10 @@ def stone_texture(L, z0, z1, rng, parity=0, course=(3.0, 3.8), length=(4.0, 7.5)
         x = -L / 2 + q - rng.uniform(0, length[0])
         while x < L / 2 - q:
             ln = rng.uniform(*length)
+            if least:
+                ln = max(ln, -L / 2 + q + least - x)
+                if L / 2 - q - x - ln < least:
+                    ln = L / 2 - q - x
             xa, xb = max(x, -L / 2 + q), min(x + ln, L / 2 - q)
             if xb - xa > 1.2:
                 p = rng.uniform(*proud)

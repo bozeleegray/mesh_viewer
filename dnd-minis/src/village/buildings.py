@@ -1140,3 +1140,45 @@ BUILDINGS.update(DESERT_PALACE)
 from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
+
+# Underdark Cavern City (#99), batch 1: Stalagmite House (#100), Fungus Farm (#101), Noble House Spire (#102)
+from village.ud_homes import UD_HOMES  # noqa: E402
+
+BUILDINGS.update(UD_HOMES)
+
+from village.ud_kit import filled  # noqa: E402
+
+# Underdark Cavern City (#99), batch 2: Spider Temple (#103), Sorcerers' Academy (#104)
+from village.ud_temple import UD_TEMPLE  # noqa: E402
+
+BUILDINGS.update(filled(UD_TEMPLE))
+
+# Underdark Cavern City (#99), batch 3: Cavern Bazaar (#105), Spider-Silk Weaver (#106), Glowcap Tavern (#107)
+from village.ud_market import UD_MARKET  # noqa: E402
+
+BUILDINGS.update(filled(UD_MARKET))
+
+# Underdark Cavern City (#99), batch 4: Magma Forge (#108), Ore Lift and Crusher (#109), Deep-Dwarf Barracks (#110)
+from village.ud_deepworks import UD_DEEPWORKS  # noqa: E402
+
+BUILDINGS.update(filled(UD_DEEPWORKS))
+
+# Underdark Cavern City (#99), batch 5: Cavern Gatehouse (#111), Cavern Wall (#112), Watch Spire (#113)
+from village.ud_defense import UD_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(UD_DEFENSE))
+
+# Underdark Cavern City (#99), batch 6: Chasm Web Bridge (#114), Natural Stone Span (#115), Underground Lake Dock (#116)
+from village.ud_crossings import UD_CROSSINGS  # noqa: E402
+
+BUILDINGS.update(filled(UD_CROSSINGS))
+
+# Underdark Cavern City (#99), batch 7: Cave Lizard Stable (#117), Prison Pits (#118), Crystal Garden (#119)
+from village.ud_outskirts import UD_OUTSKIRTS  # noqa: E402
+
+BUILDINGS.update(filled(UD_OUTSKIRTS))
+
+# Jungle Temple City (#120), batch 1: Step Pyramid (#121), Sun Altar Platform (#122), Star Observatory (#123)
+from village.jungle_pyramid import JUNGLE_PYRAMID  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_PYRAMID))
