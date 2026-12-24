@@ -589,7 +589,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (88)
+## hills (89)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -634,6 +634,7 @@ Figures tagged `any` are listed once, at the end.
 | Gorgon | `gorgon` | monster | L | srd |
 | Green Hag | `green_hag` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
+| Grindylow | `grindylow` | monster | S | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -1124,7 +1125,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (59)
+## swamp (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1156,6 +1157,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grindylow | `grindylow` | monster | S | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1500,7 +1502,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (64)
+## water (65)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1532,6 +1534,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
+| Grindylow | `grindylow` | monster | S | repo |
 | Hippocampus | `hippocampus` | monster | L | repo |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |

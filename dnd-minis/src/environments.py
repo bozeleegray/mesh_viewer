@@ -354,6 +354,7 @@ ENVIRONMENTS = {
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
     "knocker": ("repo", ["caves", "mountain", "hills"]),
+    "grindylow": ("repo", ["water", "swamp", "hills"]),
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
