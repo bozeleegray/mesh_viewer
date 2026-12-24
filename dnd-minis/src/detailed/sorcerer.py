@@ -4,8 +4,9 @@ Pose: left foot forward and turned out, right foot back, weight forward, chest a
 the casting side. The right arm is thrown out forward with an open, spread hand; from its palm a round,
 jagged lightning bolt strikes the floor (three forks, a few crackle sparks at the palm, a scorch burst
 at the strike point); the left hand holds a short carved wand pointing forward-down. Head: a young
-half-elf face with short pointed ears and long hair blown up, back and sideways by the magic, its lowest
-clumps resting on the upper back. Robe: a folded under-robe and a slightly larger open outer coat with
+half-elf face with short pointed ears and long hair blown up, back and sideways by the magic: 34 tapered,
+flattened locks over the crown all streaming the same way, hugging the scalp and lifting at their pointed
+tips (they were round tousled clumps), and 11 broad locks down the back, the lowest resting on the upper back. Robe: a folded under-robe and a slightly larger open outer coat with
 a rolled edge whose hem is swept back and sideways by the wind, a stiff standing collar open in front,
 billowing sleeves with hollow, turned cuffs and long drapes, a sash with a knot and two wind-blown
 tails. An arcane ring with twelve raised runes is fused to the hem and held on the floor by three
@@ -22,7 +23,7 @@ from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Sphere
 from detailed.biped import grad, lerp, tube
 from detailed.canine import _basis, _n
-from detailed.folk import Dress, Torus, cloth_noise, hair_clumps
+from detailed.folk import Dress, Torus, cloth_noise
 from detailed import bandit_kit as kit
 from detailed.human import (add_strap, arm_ops, fist_ops, head_ops, open_hand_ops, solve_pose, surface_ring,
                             torso_ops)
@@ -87,6 +88,48 @@ def wedge_w(Z, z_waist, z_top, z_hem):
 
 
 # ------------------------------------------------------------------ model
+def swept_hair(P, Rh, hs, rng, n=34):
+    """Hair blown by the spell (detail pass): a scalp cap, then n tapered, flattened locks rooted over
+    the crown and sides, all streaming the same way (up, back and toward +x, away from the casting hand)
+    and lifting toward their tips, each lock a chain of flat ellipsoids lying on the one beneath, so the
+    hair reads as a wind-swept mass of pointed locks instead of round clumps. Local head frame:
+    P maps local -> world, hs is the head scale."""
+    cc, cr = np.array([0, 0.2, 0.1]), np.array([1.95, 2.25, 2.25])
+    rf = config.r_feature
+    ops = [("add", Ellipsoid(P(cc + np.array([0, 0.2, 0.2])), cr * 1.03 * hs, Rh), 0.25 * hs)]  # scalp cap
+    wind = _n(np.array([0.45, 0.8, 0.6]))
+    th0, th1 = config.fdm_pick(0.42, 0.6), config.fdm_pick(0.31, 0.52)
+    k = tries = 0
+    while k < n and tries < 40 * n:
+        tries += 1
+        u = _n(rng.normal(size=3))
+        if u[2] < -0.05 or (u[1] < -0.35 and u[2] < 0.6) or (abs(u[0]) > 0.8 and u[2] < 0.25):
+            continue  # keep the face and ears clear
+        root = cc + u * cr * 0.98
+        nrm = _n(u / cr)
+        L = float(rng.uniform(1.4, 2.2)) * (1.15 if u[1] > 0.2 else 1.0)
+        dv = wind + rng.normal(0, 0.08, 3)
+        dv = _n(dv - nrm * (dv @ nrm) * 0.7)
+        pts, nrms = [], []
+        for t in np.linspace(0.0, 1.0, 6):
+            q = root + dv * L * t
+            v = (q - cc) / cr
+            r = float(np.linalg.norm(v))
+            q = cc + (q - cc) / r * (1.04 + 0.28 * t ** 3)  # hugging the scalp, only the tip lifting off
+            pts.append(q)
+            nrms.append(_n((q - cc) / cr))
+        for j in range(len(pts)):
+            a_, b_ = pts[max(j - 1, 0)], pts[min(j + 1, len(pts) - 1)]
+            tg = Rh @ _n(b_ - a_)
+            tt = j / (len(pts) - 1)
+            w = max(0.62 * (1 - tt) + 0.2 * tt, rf(0.3) / hs)
+            th = th0 + (th1 - th0) * tt
+            seg = float(np.linalg.norm(b_ - a_)) / 2 * hs
+            ops.append(("add", Ellipsoid(P(pts[j]), (w * hs, th, seg * 0.8 + 0.2), _basis(tg, Rh @ nrms[j])), 0.12))
+        k += 1
+    return ops
+
+
 def build(seed=31):
     D = META["diam"]
     R_b, H, R_top = base_dims(D)
@@ -113,7 +156,7 @@ def build(seed=31):
         top = P((sx * 1.99, 0.2, 0.28))
         tip = top + Rh @ np.array([sx * 0.15, 0.3, 0.0]) + up_h * 0.6
         face.append(("add", Cone(top - up_h * 0.25, tip, rf(0.3), rf(0.2)), 0.1))
-    hair = hair_clumps(P, hs, rng, n=40, whorl=(0.0, 0.6, 2.3), fringe=False, length=(1.0, 1.6), r0=0.4, lift=0.05)
+    hair = swept_hair(P, Rh, hs, rng)
     hair.append(("add", Ellipsoid(P((0, 0.9, -1.2)), np.array([1.8, 1.3, 1.9]) * hs, Rh), 0.5))  # nape
     waist = pel + Rp @ (np.array([0, 0, 1.3]) * s)
     cx, cy = pel[0], pel[1] - 0.05

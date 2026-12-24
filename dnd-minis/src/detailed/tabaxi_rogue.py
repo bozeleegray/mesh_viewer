@@ -13,6 +13,9 @@ chest fur, a leather vest open at the front with a stitched edge and hanging str
 with a square buckle, a pouch and an empty curved scabbard. Furred forearms and hands with claws, tabby
 stripes, and a raised, curling, furred tail. Flagstone base.
 
+Realism pass: muscled arms and legs from the bandit kit (detailed/bandit_kit.py), slimmed for a lithe build
+(arms sleeve=0.84, legs trouser=0.82), under the shirt and trousers; the cat head and long feet are unchanged.
+
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
 import math
@@ -24,6 +27,7 @@ from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Prim, Sphere, rot_matrix
 from detailed.biped import grad, lerp, limb_ops, tube
 from detailed.canine import FlatCone, FurRegion, _basis, _n, fur_pass
+from detailed import bandit_kit as kit
 from detailed.folk import Torus
 from detailed.human import (Blade, Diff, add_strap, dagger_ops, fist_ops, grip_wrap, sleeve_folds, solve_pose,
                             surface_ring, torso_ops)
@@ -320,17 +324,17 @@ def build(seed=33):
         fw = _n(np.array([0.1 * sx, -1.0, 0.0]))
         ball = np.array([hk[0] + fw[0] * 1.9, hk[1] + fw[1] * 1.9, g + 0.5])
         legs[sx] = (hp, kn, hk, ball, fw)
-        skin += limb_ops([hp, kn, hk, ball], [1.0 * s, 0.75 * s, 0.5 * s, 0.45 * s], k=0.5)
-        skin.append(("add", Ellipsoid(lerp(hp, kn, 0.4), np.array([1.1, 1.25, 2.6]) * s, _basis(kn - hp, (0, -1, 0))), 0.5))  # thigh
-        skin.append(("add", Ellipsoid(lerp(kn, hk, 0.35), np.array([0.65, 0.75, 1.9]) * s, _basis(hk - kn, (0, -1, 0))), 0.4))  # calf
+        # realism pass: the bandit kit's muscled leg (quadriceps, hamstrings, kneecap, calf, Achilles)
+        # from the hip to the raised hock, slimmed for a lithe cat; the long foot stays a tapered limb
+        skin += kit.leg_ops(J, sx, trouser=0.82)
+        skin += limb_ops([hk, ball], [0.5 * s, 0.45 * s], k=0.4)
     # arms
     rh_c, lh_c = J[("hand", -1)], J[("hand", 1)]
     for sx in (-1, 1):
         sh, el, wr, hd = J[("sh", sx)], J[("elbow", sx)], J[("wrist", sx)], J[("hand", sx)]
-        skin.append(("add", Cone(sh, el, 0.75 * s, 0.62 * s), 0.5))
-        skin.append(("add", Sphere(el, 0.62 * s), 0.3))
-        skin.append(("add", Cone(el, wr, 0.62 * s, 0.45 * s), 0.35))
-        skin.append(("add", Ellipsoid(lerp(el, wr, 0.3), np.array([0.6, 0.6, 1.2]) * s, _basis(wr - el, (0, 0, 1))), 0.35))  # forearm
+        # realism pass: the bandit kit's arm (deltoid heads, biceps, triceps, olecranon, forearm groups,
+        # flattened wrist) in place of plain cones, slimmed (sleeve < 1) for a lithe build
+        skin += kit.arm_ops(J, sx, sleeve=0.84, bare_forearm=False)
         skin.append(("add", Cone(wr, hd, 0.45 * s, 0.42 * s), 0.2))
     # sword hand direction and the length that keeps the tip inside the base
     yaw, elev = math.radians(30), math.radians(22)

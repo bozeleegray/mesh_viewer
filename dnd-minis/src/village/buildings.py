@@ -1223,6 +1223,11 @@ from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_RUINS))
 
+# Steppe Nomad Camp (#162), batch 3: Horse Lines (#168), Horse Corral (#175), Saddler's Tent (#176)
+from village.steppe_horses import STEPPE_HORSES  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_HORSES))
+
 # Steppe Nomad Camp (#162), batch 5: Sky Cairn Shrine (#181), Sky Shaman's Tent (#182), Chieftain's Burial Mound (#183)
 from village.steppe_spirit import STEPPE_SPIRIT  # noqa: E402
 
