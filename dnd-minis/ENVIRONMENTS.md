@@ -766,7 +766,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (105)
+## mountain (108)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -785,6 +785,7 @@ Figures tagged `any` are listed once, at the end.
 | Cailleach | `cailleach` | monster | M | repo |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
+| Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -830,6 +831,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Medusa | `medusa` | monster | M | srd |
 | Nekomata | `nekomata` | monster | M | repo |
+| Nian | `nian` | monster | L | repo |
 | Nue | `nue` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Omukade | `omukade` | monster | M | repo |
@@ -864,6 +866,7 @@ Figures tagged `any` are listed once, at the end.
 | Werebear | `werebear` | monster | M | srd |
 | White Dragon Wyrmling | `white_dragon_wyrmling` | monster | M | srd |
 | Wyvern | `wyvern` | monster | L | srd |
+| Xiezhi | `xiezhi` | monster | L | repo |
 | Yama-jijii | `yamajijii` | monster | M | repo |
 | Yamabiko | `yamabiko` | monster | S | repo |
 | Yamauba | `yamauba` | monster | M | repo |
@@ -1173,7 +1176,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (46)
+## temple (47)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1218,13 +1221,14 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
+| Taotie | `taotie` | monster | L | repo |
 | Tesso | `tesso` | monster | M | repo |
 | Tzitzimitl | `tzitzimitl` | monster | M | repo |
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (39)
+## tomb (41)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1248,6 +1252,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Headless Horseman | `headless_horseman` | monster | L | repo |
 | Hone-onna | `hone_onna` | monster | M | repo |
+| Huli jing | `huli_jing` | monster | M | repo |
 | Jiangshi | `jiangshi` | monster | M | repo |
 | Kasha | `kasha` | monster | L | repo |
 | Kubikajiri | `kubikajiri` | monster | M | repo |
@@ -1257,6 +1262,7 @@ Figures tagged `any` are listed once, at the end.
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
+| Pixiu | `pixiu` | monster | M | repo |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -1343,7 +1349,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (130)
+## urban (131)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1414,6 +1420,7 @@ Figures tagged `any` are listed once, at the end.
 | Mujina | `mujina` | monster | S | repo |
 | Mušḫuššu | `mushhushshu` | monster | L | repo |
 | Namahage | `namahage` | monster | M | repo |
+| Nian | `nian` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nopperabo | `nopperabo` | monster | M | repo |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
@@ -1478,7 +1485,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (61)
+## water (63)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1495,6 +1502,7 @@ Figures tagged `any` are listed once, at the end.
 | Bullywug | `bullywug` | monster | M | repo |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
+| Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
@@ -1519,6 +1527,7 @@ Figures tagged `any` are listed once, at the end.
 | La Llorona | `la_llorona` | monster | M | repo |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
+| Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nixie | `nixie` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
