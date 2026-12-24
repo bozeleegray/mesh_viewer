@@ -1182,3 +1182,8 @@ BUILDINGS.update(filled(UD_OUTSKIRTS))
 from village.jungle_pyramid import JUNGLE_PYRAMID  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_PYRAMID))
+
+# Jungle Temple City (#120), batch 2: Ball Court (#124), Ruler's Palace (#125), Trophy Skull Rack (#126)
+from village.jungle_ceremonial import JUNGLE_CEREMONIAL  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_CEREMONIAL))
