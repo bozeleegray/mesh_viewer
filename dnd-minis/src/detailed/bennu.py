@@ -90,8 +90,9 @@ def build(seed=8383):
     hc = np.array([0, -1.9, B + 14.9])
     f.add(Ellipsoid(hc, (0.6, 0.95, 0.62)), k=0.3)
     bk0, bk1 = hc + np.array([0, -0.7, -0.05]), hc + np.array([0, -4.0, -0.55])
-    f.add(Cone(bk0, bk1, 0.34, rf(0.12)), k=0.15)  # dagger beak
-    f.sub(Cone(bk0 + np.array([0, -0.4, -0.12]), bk1 + np.array([0, 0.5, 0.03]), 0.045), k=0.02)  # bill line
+    f.add(Cone(bk0, bk1, config.fdm_pick(0.34, 0.55), rf(0.12)), k=0.15)  # dagger beak
+    if not config.FDM:  # bill line (0.09 mm; on FDM it only hollows the beak)
+        f.sub(Cone(bk0 + np.array([0, -0.4, -0.12]), bk1 + np.array([0, 0.5, 0.03]), 0.045), k=0.02)
     noise = Noise3(1.2, seed)
     X, Y, Zg = f.grid()
     for sx in (-1, 1):

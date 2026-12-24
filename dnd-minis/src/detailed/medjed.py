@@ -125,8 +125,9 @@ def build(seed=1717):
     jc = np.array([7.4, -7.0, H])
     g.add(Ellipsoid(jc + np.array([0, 0, 1.7]), (1.9, 1.9, 1.9)), k=0.0)
     g.add(Cone(jc + np.array([0, 0, 3.0]), jc + np.array([0, 0, 3.8]), 0.85, 0.75), k=0.3)
-    g.add(Torus(jc + np.array([0, 0, 3.85]), (0, 0, 1.0), 0.85, 0.3), k=0.1)
-    g.sub(Cone(jc + np.array([0, 0, 3.4]), jc + np.array([0, 0, 4.6]), 0.45, 0.5), k=0.05)
+    g.add(Torus(jc + np.array([0, 0, 3.85]), (0, 0, 1.0), 0.85, config.fdm_pick(0.3, 0.45)), k=0.1)  # rolled rim
+    mouth = ((3.4, 0.45, 0.5) if not config.FDM else (3.7, 0.3, 0.35))  # FDM: rim wall about 1 mm
+    g.sub(Cone(jc + np.array([0, 0, mouth[0]]), jc + np.array([0, 0, 4.6]), mouth[1], mouth[2]), k=0.05)
     g.add(Torus(jc + np.array([0, 0, 3.15]), (0, 0, 1.0), 1.0, rf(0.22)), k=0.05)  # cord
     g.d = np.maximum(g.d, (H - 0.6) - np.broadcast_to(g.grid()[2], g.d.shape)).astype(np.float32)
     base, _ = textured_base(D, "flagstone", seed=seed)

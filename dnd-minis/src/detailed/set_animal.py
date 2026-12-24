@@ -40,11 +40,12 @@ def build(seed=6161):
     f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, pt + 18.0), config.vox(0.08))
     # ---- plinth with cornice and roll moulding
     f.add(Box((0, 0.6, H + 1.3), np.array([3.9, 6.6, 1.5]), 0.15), k=0.0)
-    f.add(Box((0, 0.6, pt - 0.35), np.array([4.3, 7.0, 0.35]), 0.12), k=0.1)
+    hc = config.fdm_pick(0.35, 0.55)  # cornice half-height (FDM: 1.1 mm slab)
+    f.add(Box((0, 0.6, pt - hc), np.array([4.3, 7.0, hc]), 0.12), k=0.1)
     for sx in (-1, 1):
-        f.add(Cone((sx * 3.95, -6.2, pt - 0.95), (sx * 3.95, 7.4, pt - 0.95), 0.25, 0.25), k=0.08)
+        f.add(Cone((sx * 3.95, -6.2, pt - 0.95 - hc + 0.35), (sx * 3.95, 7.4, pt - 0.95 - hc + 0.35), config.fdm_pick(0.25, 0.45), config.fdm_pick(0.25, 0.45)), k=0.08)
     for sy in (-1, 1):
-        f.add(Cone((-3.95, 0.6 + sy * 6.6, pt - 0.95), (3.95, 0.6 + sy * 6.6, pt - 0.95), 0.25, 0.25), k=0.08)
+        f.add(Cone((-3.95, 0.6 + sy * 6.6, pt - 0.95 - hc + 0.35), (3.95, 0.6 + sy * 6.6, pt - 0.95 - hc + 0.35), config.fdm_pick(0.25, 0.45), config.fdm_pick(0.25, 0.45)), k=0.08)
     # ---- body
     ops = [("add", Ellipsoid(P(0, 2.9, 2.1), (2.3, 2.7, 2.2)), 0.0),  # haunches
            ("add", Cone(P(0, 2.4, 3.0), P(0, -0.9, 7.2), 1.95, 1.75), 0.9),  # back
@@ -60,7 +61,7 @@ def build(seed=6161):
     c = P(0, -1.9, 12.7)
     ops += [("add", Ellipsoid(c, (1.0, 1.3, 1.0)), 0.5),
             ("add", Tube([c + np.array([0, -0.9, 0.05]), c + np.array([0, -2.5, -0.15]), c + np.array([0, -3.7, -0.6]),
-                          c + np.array([0, -4.3, -1.25])], [0.72, 0.52, 0.43, 0.36]), 0.35)]  # long, down-curved snout
+                          c + np.array([0, -4.3, -1.25])], [0.72, 0.52, rf(0.43), rf(0.36)]), 0.35)]  # long, down-curved snout
     f.apply_ops(ops)
     X, Y, Zg = f.grid()
     sm = Noise3(1.6, seed)
@@ -76,7 +77,7 @@ def build(seed=6161):
         t = config.fdm_pick(0.5, 1.0)
         e0 = c + np.array([sx * 0.55, 0.2, 0.7])
         M = rot_matrix(0, sx * 6, 0)
-        f.add(Box(e0 + M @ np.array([0, 0, 1.4]), np.array([t / 2, 0.32, 1.4]), 0.1, M), k=0.25)
+        f.add(Box(e0 + M @ np.array([0, 0, 1.4]), np.array([t / 2, config.fdm_pick(0.32, 0.55), 1.4]), 0.1, M), k=0.25)
         f.add(Box(e0 + M @ np.array([0, -0.05, 3.0]), np.array([t / 2, 0.62, 0.42]), 0.12, M), k=0.15)
     f.sub(Cone(c + np.array([0, -4.25, -1.4]), c + np.array([0, -1.6, -0.55]), 0.05), k=0.03)  # mouth line
     # ---- stiff tail, forked at the tip

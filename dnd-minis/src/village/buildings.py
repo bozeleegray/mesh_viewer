@@ -1198,7 +1198,7 @@ from village.jungle_market import JUNGLE_MARKET  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_MARKET))
 
-# Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133)
+# Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133), Liana Bridge (#134), River Canoe Landing (#135)
 from village.jungle_water import JUNGLE_WATER  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_WATER))
