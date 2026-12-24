@@ -1227,3 +1227,8 @@ BUILDINGS.update(filled(JUNGLE_RUINS))
 from village.steppe_horses import STEPPE_HORSES  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_HORSES))
+
+# Steppe Nomad Camp (#162), batch 6: Festival Ring (#184), Caravan Trade Tent (#185), Camp Kitchen (#186)
+from village.steppe_gathering import STEPPE_GATHERING  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_GATHERING))
