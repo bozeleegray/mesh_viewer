@@ -84,6 +84,7 @@ ORIGINS = {
     "Gremlin": ("britannic", "gremlin"),
     "Black dog (folklore)": ("britannic", "hell_hound"),
     "Barghest": ("britannic", "barghest"),
+    "Grendel": ("britannic", "grendel"),                 # Beowulf
     "Welsh Dragon": ("britannic", "young_red_dragon"),
     "Orc": ("britannic", ORCS),                          # orcneas in Beowulf
     "Mari Lwyd": ("britannic", "mari_lwyd"),
