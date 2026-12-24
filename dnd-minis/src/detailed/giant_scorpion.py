@@ -36,6 +36,10 @@ drifts, a round shield half sunk on its rim (boss, rivets, iron rim, plank seams
 forking, leafless twigs, and a larger curved dagger with finials on the guard, a wire-bound grip and a
 round pommel.
 
+Detail pass 2 (#55): the tail segments are rounded squares in section (`square` in detailed/arthro.py),
+with the keels along the corners. Underneath: five sternite plates with grooves between them and spiracle
+slits, the genital operculum, and a pair of pectines (a spine with a row of teeth; the spine alone on FDM).
+
 Engraved HP 52 (SRD 5.1 Giant Scorpion).
 
 Conventions: millimetres, Z up, the scorpion faces -Y, x > 0 is its left side.
@@ -129,8 +133,10 @@ def build(seed=52):
         o = 0.5 * (a + b) - curl_c
         return _n(o - d * (o @ d))
     prof = [(ra, rm, rb, 0.55) for ra, rm, rb in radii]
+    # detail pass 2: the segments are rounded squares in section, as a real scorpion's, with the
+    # four keels running along the corners
     jointed_ops(ops, tail, prof, up=dorsal, flat=0.88, k_base=0.6, k_rest=0.05,
-                keels=config.fdm_pick(4, 0), keel_amp=config.fdm_pick(0.16, 0.0))
+                keels=config.fdm_pick(4, 0), keel_amp=config.fdm_pick(0.16, 0.0), square=3.4, keel_phase=math.pi)
     # telson: a bulbous vesicle and a long curved aculeus with a small tubercle under its base
     d5 = _n(tail[5] - tail[4])
     up5 = dorsal(4)
@@ -213,6 +219,45 @@ def build(seed=52):
                 b = f.surface_point((xk, y + 0.85, z0), (0, 0, 1), t_max=6.0)
                 if a is not None and b is not None:
                     f.add(Cone(a, b, 0.17 if xk else 0.2), k=0.08)
+    # ---- detail pass 2: the underside. Five sternite plates under mesosoma segments III-VII, separated
+    # by grooves, each of the first four with a pair of spiracle slits; the genital operculum behind the
+    # last coxae; and the pectines, a pair of comb organs spreading out and back from behind it, each a
+    # jointed spine with a row of teeth along its rear edge.
+    bot = lambda x, y: f.surface_point((x, y, z0), (0, 0, -1), t_max=4.0)  # the belly's underside
+    st_y = [3.2, 5.2, 7.2, 9.2, 11.0]
+    for j, y in enumerate(st_y):
+        w = (3.6, 3.9, 3.9, 3.6, 2.6)[j]
+        p = bot(0.0, y)
+        if p is None:
+            continue
+        f.add(Ellipsoid(p + (0, 0, 0.12), (w, 0.95, 0.28)), k=0.25)  # plate
+        if j < 4:
+            if not config.FDM:
+                for sx in (-1, 1):  # spiracles: short oblique slits
+                    q = bot(sx * w * 0.6, y)
+                    if q is not None:
+                        f.sub(Ellipsoid(q, (0.42, 0.14, 0.2), rot_matrix(0, 0, sx * 25)), k=0.03)
+            g = [bot(x, y + 1.0) for x in np.linspace(-w * 0.9, w * 0.9, 7)]
+            g = [q for q in g if q is not None]
+            for a_, b_ in zip(g[:-1], g[1:]):
+                f.sub(Cone(a_, b_, config.fdm_pick(0.16, 0.3)), k=0.05)  # groove between plates
+    po = bot(0.0, 0.2)
+    if po is not None:
+        f.add(Ellipsoid(po + (0, 0, 0.05), (1.0, 0.6, 0.25)), k=0.15)  # genital operculum
+        for sx in (-1, 1):
+            r0 = po + (sx * 0.5, 0.9, -0.05)
+            r1 = r0 + (sx * 2.6, 1.0, 0.1)
+            sp = config.fdm_pick(0.26, 0.5)
+            f.add(Cone(r0, r1, sp, sp * 0.85), k=0.1)  # the pecten's spine
+            if config.FDM:
+                continue  # FDM: the spine alone, the teeth are under 1 mm
+            dd = _n(r1 - r0)
+            back = _n(np.cross(dd, (0, 0, sx * 1.0)))
+            if back[1] < 0:
+                back = -back
+            for t in np.linspace(0.12, 0.95, 8):
+                c = r0 + (r1 - r0) * t
+                f.add(Cone(c, c + back * 0.75 + np.array([0, 0, -0.05]), rf(0.17), rf(0.12)), k=0.02)  # teeth
     for pts, sx in legs:  # pedal spurs at the basitarsus / tarsus joint, a few macrosetae on the tibia
         q = pts[-2]
         dt = _n(pts[-1] - pts[-2])
