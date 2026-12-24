@@ -1,5 +1,6 @@
-"""Fenrir, Large, 50 mm base: the monstrous wolf of Norse mythology, bound by the gods with the fetter Gleipnir,
-smooth and soft as a silken ribbon yet unbreakable. He strains back against the fetter, a sword wedged upright
+"""Fenrir, Large, 50 mm base: the monstrous wolf of Norse mythology, son of Loki, bound by the gods with the
+fetter Gleipnir, which the dwarves made from six impossible things, smooth and soft as a silken ribbon yet
+unbreakable. When it was laid on him he bit off the hand of Tyr. He strains back against the fetter, a sword wedged upright
 in his gaping jaws, hilt against the lower jaw and point against the palate, and the slaver running from his
 mouth spreads into a stream across the ground (the river Ván).
 
@@ -11,8 +12,11 @@ Built here:
 - Gleipnir: a flat ribbon round the neck and round both forelegs, one taut strand running down to the ground,
   where it becomes the round cord Gelgja through the holed slab Gjöll and under the boulder Thviti.
 - The river Ván: a strand of slaver from the lower jaw and a smooth meandering stream running off the base.
+- Læðingr and Drómi, the two iron chains he broke before Gleipnir (from #945), lie burst on the ground, one
+  on each side, each with a torn-open link beside its end. They are bedded into the ground so that no thin
+  wedge of air is left under the links.
 
-Base (rocky): the slab, the boulder, loose stones and the stream.
+Base (rocky): the island Lyngvi, with the slab, the boulder, loose stones, the stream and the burst chains.
 
 Folklore creature (no SRD statistics).
 
@@ -27,6 +31,7 @@ from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Noise3, Sphere, field_from_ops, frame, rot_matrix
 from detailed.biped import rays_points, strap
 from detailed.bugbear import LockFur, first_hit
+from detailed.chain_devil import Link, chain
 from detailed.canine import _n, fur_pass, surface_details
 from detailed.dire_wolf import ear_ops, foreleg_ops, head_ops, hindleg_ops, lerp
 from detailed.parts import bezier_tube_ops
@@ -34,8 +39,8 @@ from detailed.wolf import paw_ops
 
 META = {"name": "Fenrir", "diam": 50.0, "size": "L", "height": 30.8, "color": (112, 104, 98)}
 TAGS = {"category": "monster", "race": "fenrir", "creature_type": "monstrosity", "role": "bound world-wolf",
-        "weapons": ["bite", "claws"], "gear": ["fetter Gleipnir", "sword gag"], "armor": "fur",
-        "features": ["giant wolf", "silk-ribbon fetter", "sword in jaws", "slaver stream", "anchor stones"],
+        "weapons": ["bite", "claws"], "gear": ["silk-ribbon fetter", "sword gag", "broken chains"], "armor": "none",
+        "features": ["giant wolf", "silk-ribbon fetter", "sword in jaws", "slaver stream", "anchor stones", "burst chains"],
         "pose": "straining back against its fetter, jaws gagged open by a sword"}
 HEAD_TOP = None
 JAW = 56.0
@@ -270,8 +275,28 @@ def build(seed=2071):
     d = np.maximum(d2[:, :, None], np.maximum(Z - surf[:, :, None], (H - 0.6) - Z))
     wf.d = np.broadcast_to(d, wf.d.shape).astype(np.float32).copy()
     river = wf.to_manifold()
+    # Drómi (right, x < 0) and Læðingr (left, x > 0): heavy iron chains lying slack, each with a burst link
+    cf = Field((-R_top, -R_top, H - 0.8), (R_top, R_top, H + 5.0), config.vox(0.11))
+    size = config.fdm_pick(2.0, 2.2)
+    wire = rf(0.2) * size
+    zc = H + wire * 0.45  # bedded into the ground
+    for cpts, burst in (([(-9.0, -3.0), (-12.0, 2.0), (-11.5, 8.0), (-8.0, 13.0)], (-13.0, -6.5)),
+                        ([(8.0, 6.5), (10.0, 10.5), (9.5, 16.5), (7.5, 20.0)], (13.0, 8.0))):
+        CP = [np.array([x, y, zc]) for x, y in cpts]
+        chain(cf, CP, size=size, k=0.03)
+        b = np.array([burst[0], burst[1], zc])
+        lk = Link(b, _n(CP[0] - b), np.array([0, 0, 1.0]), (wire + config.fdm_pick(0.22, 0.26)) * size,
+                  config.fdm_pick(0.42, 0.5) * size, wire)
+        cf.add(lk, k=0.0)
+        cf.sub(Sphere(b + _n(CP[0] - b) * (lk.hl + lk.r), 0.9 * size * 0.5), k=0.05)  # torn open toward the chain
+    cf.d = np.maximum(cf.d, (H - 0.6) - np.broadcast_to(cf.grid()[2], cf.d.shape)).astype(np.float32)
+    chains = cf.to_manifold()
     base, _ = textured_base(D, "rocky", seed=seed)
-    return base + ground + river + strand + slaver + m_body
+    out = base + ground + river + strand + slaver + chains + m_body
+    parts = out.decompose()
+    if len(parts) > 1:  # drop any crumb that does not touch the figure or the base
+        out = max(parts, key=lambda q: q.volume())
+    return out
 
 
 def first_hit_up(f, start, goal):
