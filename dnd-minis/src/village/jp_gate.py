@@ -7,8 +7,12 @@ and top sweep upward toward the ends cap the posts; a lower tie beam passes thro
 lintel. The ground plate is raked gravel with a flagstone path through the gate. The `jp_gate_rope`
 variant adds a sagging twisted straw rope slung between the posts below the tie beam, with four
 zigzag paper streamers and two tassels. One piece each. Original design; not a copy of a specific
-structure."""
+structure.
+Detail pass (#50): the rope is a two-strand shimenawa, fattest in the middle; flared, bound straw tassels;
+square-ended streamer tips.
+"""
 import numpy as np
+from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
@@ -137,29 +141,36 @@ def _rope(rng):
     rr = config.r_haft(0.75)
     x0, x1 = -PX + PR0 - 0.3, PX - PR0 + 0.3
     za, sag = ZN - 1.6, 2.4
-    n = 28
-    xs = np.linspace(x0, x1, n)
-    zs = za - sag * (1 - (2 * (xs - x0) / (x1 - x0) - 1) ** 2)
-    pts = [np.array([x, -0.2, z]) for x, z in zip(xs, zs)]
-    parts = [rod(a, b, rr, seg=10) for a, b in zip(pts[:-1], pts[1:])]
-    # twist: a helical strand of small beads wound round the rope
-    nb = 0 if config.FDM else 46          # FDM: plain rope, the beads would be sub-line relief
-    for i in range(nb):
-        u = (i + 0.5) / nb
-        x = x0 + u * (x1 - x0)
-        z = za - sag * (1 - (2 * u - 1) ** 2)
-        ph = i * 1.25
-        off = rr * 0.75
-        parts.append(cyl(x, -0.2 + off * np.cos(ph), z + off * np.sin(ph) - 0.35, rr * 0.55, 0.7, 10))
+    # a shimenawa: two strands of straw twisted round each other, fattest in the middle and tapering
+    # toward the posts (#50: the old helix of beads read as studs on a plain rope)
+    n = 120
+    us = np.linspace(0.0, 1.0, n)
+    axis = [np.array([x0 + u * (x1 - x0), -0.2, za - sag * (1 - (2 * u - 1) ** 2)]) for u in us]
+    R0, R1 = fdm_pick(0.85, 1.0), fdm_pick(1.45, 1.6)
+    Rs = [R0 + (R1 - R0) * (1 - (2 * u - 1) ** 2) for u in us]
+    parts = [rod(a, b, 0.5 * (ra + rb) * 0.55, seg=10) for a, b, ra, rb in zip(axis[:-1:4], axis[4::4], Rs[:-1:4], Rs[4::4])]
+    parts += [Manifold.sphere(R * 0.55, 10).translate(tuple(q)) for q, R in zip(axis[::4], Rs[::4])]
+    turns = (x1 - x0) / fdm_pick(2.6, 4.2)
+    for ph0 in (0.0, np.pi):
+        pts, rads = [], []
+        for u, c, R in zip(us, axis, Rs):
+            ph = ph0 + 2 * np.pi * turns * u
+            pts.append(c + np.array([0.0, np.cos(ph), np.sin(ph)]) * R * fdm_pick(0.45, 0.38))
+            rads.append(max(R * 0.6, fdm_pick(0.3, 0.5)))
+        parts += [rod(a, b, 0.5 * (ra + rb), seg=10) for a, b, ra, rb in zip(pts[:-1:2], pts[2::2], rads[:-1:2], rads[2::2])]
+        # a ball at every joint, so the chain of short cylinders reads as one smooth strand (no lips)
+        parts += [Manifold.sphere(r, 10).translate(tuple(q)) for q, r in zip(pts[::2], rads[::2])]
+    rr = R1 * 0.6
     # wrap knots where the rope meets the posts
     for x in (x0 + 0.4, x1 - 0.4):
-        parts.append(cyl(x, -0.2, za - 1.2, rr + 0.35, 2.4, 16))
+        parts.append(cyl(x, -0.2, za - 1.2, R0 + 0.45, 2.4, 16))
     # zigzag paper streamers hanging from the rope
     th = fdm_min(0.6, 1.3)
     w = fdm_pick(1.4, 1.8)
     for xc in (-7.5, -2.5, 2.5, 7.5):
         u = (xc - x0) / (x1 - x0)
-        zt = za - sag * (1 - (2 * u - 1) ** 2) - rr + 0.2
+        R = R0 + (R1 - R0) * (1 - (2 * u - 1) ** 2)
+        zt = za - sag * (1 - (2 * u - 1) ** 2) - R * 0.8 + 0.2
         steps, sh = 4, 2.1
         poly_l, poly_r = [], []
         for k in range(steps + 1):
@@ -167,13 +178,25 @@ def _rope(rng):
             z = zt - k * sh
             poly_l.append((xc + dx - w / 2, z))
             poly_r.append((xc + dx + w / 2, z))
+        # a short vertical drop at the tip, so its corners are square, not a thin acute wedge
+        poly_l.append((poly_l[-1][0], poly_l[-1][1] - 0.9))
+        poly_r.append((poly_r[-1][0], poly_r[-1][1] - 0.9))
         poly = poly_r + poly_l[::-1]
         parts.append(_xz(poly, -0.2 - th / 2, -0.2 + th / 2))
     # straw tassels hanging between the streamers
     for xc in (-5.0, 0.0, 5.0):
         u = (xc - x0) / (x1 - x0)
         zt = za - sag * (1 - (2 * u - 1) ** 2)
-        parts.append(cyl(xc, -0.2, zt - 3.6, config.r_haft(0.55), 3.4, 10, r2=config.r_haft(0.75)))
+        # a straw tassel (fusa): bound tight under the rope, then flaring into loose straw
+        R = R0 + (R1 - R0) * (1 - (2 * u - 1) ** 2)
+        ztop = zt - R * 0.6
+        tas = cyl(xc, -0.2, ztop - 4.2, fdm_pick(1.05, 1.2), 4.2, 16, r2=config.r_haft(0.55))
+        if not config.FDM:  # straw grooves down the flare
+            gr = [box(-0.13, 0.13, 0.75, 1.4, ztop - 4.4, ztop - 1.0).rotate((0, 0, 60 * k + 15)).translate((xc, -0.2, 0)) for k in range(6)]
+            tas = D(tas, gr)
+        parts.append(tas)
+        if not config.FDM:  # binding (on FDM a 0.7 mm band is a thin lip)
+            parts.append(cyl(xc, -0.2, ztop - 1.3, config.r_haft(0.55) + 0.3, 0.7, 16))
     return U(parts)
 
 
