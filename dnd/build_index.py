@@ -164,7 +164,7 @@ def first(*candidates):
 
 
 def list_village():
-    """(group, key, name, w, h, source) from the rosters, following `BUILDINGS.update(SET)` imports."""
+    """(group, key, name, w, h, source) from the rosters, following `BUILDINGS.update(SET)` and `BUILDINGS.update(filled(SET))` imports."""
     spec = importlib.util.spec_from_file_location("lm", os.path.join(ROOT, "dnd-minis", "stl-export", "src", "list_models.py"))
     lm = importlib.util.module_from_spec(spec)
     argv, out = sys.argv, sys.stdout

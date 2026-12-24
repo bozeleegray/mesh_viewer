@@ -1,4 +1,4 @@
-"""Jungle Temple City (#120): shared set kit. Work in progress: batch 1 does not pass the --fdm thickness check yet (#121-#123).
+"""Jungle Temple City (#120): shared set kit.
 
   jungle_plate            forest-floor ground plate (SDF): lumpy soil, level areas for buildings and paths.
   Surface                 ray caster on a finished solid, so overgrowth follows whatever it grows on.
@@ -13,6 +13,11 @@
   sun_disk, jaguar_mask, serpent_band, step_fret     carved motifs in face-local relief (original designs).
   serpent_head            balustrade-foot serpent head.
   brazier, bowl, jar      furnishings.
+
+FDM (--fdm): leaves, fronds and blades are at least 1.2 to 1.6 mm thick and fern fronds have blunt notches; jars get a
+plain collar instead of a flared lip, bands and mouth; small jaguar masks (under 3.2) keep a closed snarl without spots;
+corbel courses are at least 0.8 mm; hooks whose bars would be under 1 mm become studs; ring_joints are V-shaped;
+sun-disk rays have blunter tips and the brows are at least 1.2 mm tall.
 
 Face-local frame: u along +X, outward -Y, face plane y = 0. Units mm, Z up, front = -Y."""
 import math
@@ -130,7 +135,7 @@ def leaf(p, n, d, L=3.2, W=2.0, h=None):
         d = np.cross(n, (1.0, 0.3, 0.2))
     d /= np.linalg.norm(d)
     s = np.cross(n, d)
-    h = h or fdm_pick(0.85, 1.05)
+    h = h or fdm_pick(0.85, 1.3)
     q = lambda a, b, c: tuple(np.asarray(p, float) + a * L * d + b * W * s + c * n)
     rim = [(0.62, 0.0), (0.22, 0.42), (-0.12, 0.5), (-0.38, 0.22), (-0.38, -0.22), (-0.12, -0.5), (0.22, -0.42)]
     return hull([q(a * 0.9, b * 0.9, -0.9) for a, b in rim] + [q(a, b, h * 0.45) for a, b in rim] + [q(-0.3, 0, h), q(0.3, 0, h)])
@@ -207,7 +212,7 @@ def _blade(L, W, t, el, droop):
 
 def broadleaf(x, y, z, L, rng, n=6, W=None, el=52.0):
     """Clump of broad pointed leaves on short stems, inner ones steeper."""
-    t = fdm_pick(0.9, 1.15)
+    t = fdm_pick(0.9, 1.6)
     W = W or L * 0.5
     out = [lathe([(0, -0.8), (1.5, -0.8), (1.3, 0.4), (0.9, 1.2), (0, 1.2)], x, y, z, 12)]
     a0 = rng.uniform(0, 360)
@@ -220,17 +225,24 @@ def broadleaf(x, y, z, L, rng, n=6, W=None, el=52.0):
 
 def fern(x, y, z, L, rng, n=8):
     """Fern crown: narrow arching fronds with stepped edges round a scaly heart."""
-    t = fdm_pick(0.9, 1.1)
+    t = fdm_pick(0.9, 1.2)
     out = [ball(x, y, z + 0.5, 1.4, (1, 1, 1.1), 10)]
     a0 = rng.uniform(0, 360)
     for k in range(n):
         g, el = L * rng.uniform(0.85, 1.1), math.radians(56 if k % 2 else 48)
         fr, p, a = [], np.zeros(3), el
+        if config.FDM:                                                # shared node sections (no steps between segments), blunt notches
+            W0 = [max(t * 0.6, g * (0.17 - 0.03 * i)) for i in range(4)]
+            W1 = [max(t * 0.5, g * (0.09 - 0.02 * i)) for i in range(4)]
+            WN = [max(W1[min(j, 3)], W1[max(j - 1, 0)], 0.75 * max(W0[min(j, 3)], W0[max(j - 1, 0)])) for j in range(5)]
+            AN = [el] + [el - 0.24 * j + 0.12 for j in range(1, 4)] + [el - 0.24 * 3]
+            VN = [t / max(math.cos(e), 0.45) for e in AN]
         for i in range(4):
             q = p + g * 0.27 * np.array([0, math.cos(a), math.sin(a)])
             w0, w1 = max(t * 0.6, g * (0.17 - 0.03 * i)), max(t * 0.5, g * (0.09 - 0.02 * i))
             v = t / max(math.cos(a), 0.45)
-            fr.append(hull([(s * w, *(c[1:] + (0, dz))) for c, w in ((p, w1), (p * 0.55 + q * 0.45, w0), (q, w1)) for s in (-1, 1) for dz in (-v / 2, v / 2)]))
+            sec = ((p, w1, v), (p * 0.55 + q * 0.45, w0, v), (q, w1, v)) if not config.FDM else ((p, WN[i], VN[i]), (p * 0.55 + q * 0.45, w0, v), (q, WN[i + 1], VN[i + 1]))
+            fr.append(hull([(s * w, *(c[1:] + (0, dz))) for c, w, vv in sec for s in (-1, 1) for dz in (-vv / 2, vv / 2)]))
             p, a = q, a - 0.24
         out.append(U(fr).rotate((0, 0, a0 + 360 * k / n)).translate((x, y, z + 0.6)))
     return U(out)
@@ -294,6 +306,13 @@ def ring_joints(x, y, r, z0, z1, rng, course=4.4, n=14, dep=0.35):
     g = fdm_pick(0.35, 0.55)
     k = max(1, int(round((z1 - z0) / course)))
     zs = np.linspace(z0, z1, k + 1)
+    if config.FDM:                                                    # FDM: V joints, as in course_joints
+        d = max(dep, 0.45)
+        out = [lathe([(r - d, z), (r + 2, z - 2 - d), (r + 2, z + 2 + d)], x, y, 0, 96) for z in zs[1:-1]]
+        for i, (a, b) in enumerate(zip(zs[:-1], zs[1:])):
+            for j in range(n):
+                out.append(turn(hull([(e, q, zz) for zz in (a, b) for q, e in ((-r + d, 0.0), (-r - 2, -2 - d), (-r - 2, 2 + d))]), x, y, 360 / n * (j + 0.5 * (i % 2)) + rng.uniform(-3, 3)))
+        return U(out)
     out = [cyl(x, y, z - g / 2, r + 2, g, config.seg(96)) - cyl(x, y, z - g, r - dep, 2 * g, config.seg(96)) for z in zs[1:-1]]
     for i, (a, b) in enumerate(zip(zs[:-1], zs[1:])):
         for j in range(n):
@@ -336,7 +355,8 @@ def tier(r, z0, z1, motif="stud", rng=None, skip=(), talud=0.4, sides=("front", 
             for i in range(k):
                 u = c + (i + 0.5) * (d - c) / k
                 q = (zb - za) / 2
-                if motif == "fret" or (motif == "mixed" and i % 2):
+                fret = motif == "fret" or (motif == "mixed" and i % 2)
+                if fret and 0.76 * q / 0.8 * 0.98 >= fdm_pick(0.0, 1.05):   # FDM: hooks with bars under 1 mm become studs
                     p = step_fret(u, (za + zb) / 2, q / 0.8 * 0.98, 0.1, 1.0, 1 if u > 0 else -1)
                 else:
                     p = cyl_y(u, (za + zb) / 2, q * 0.86, 0.1, 1.0, 20)
@@ -365,6 +385,8 @@ def corbel(u, z0, w, h, y0, y1, grow=0.0, n=4, top=None):
     """Corbelled opening: jambs, then n courses stepping in (2 up for 1.2 in at least) under a flat capstone."""
     a = w / 2 + grow
     top = (top if top is not None else w * 0.3) / 2 + grow * 0.6
+    if config.FDM:                                                    # FDM: no courses narrower than 0.8 mm
+        n = max(1, min(n, int((a - top) / 0.8)))
     dx = (a - top) / n
     dz = max(1.35 * dx, 1.2)
     zj = z0 + h - n * dz
@@ -397,12 +419,14 @@ def sun_disk(u, z, r, y0, y1, rays=16):
         wd = r * (0.13 if k % 2 == 0 else 0.1)
         wd = max(wd, wm)
         c, s = math.cos(a), math.sin(a)
-        m.append(hull([(u + q * c - e * s, y, z + q * s + e * c) for y in (y0 + 0.5, y1) for q, e in ((r * 0.6, wd * 1.2), (r * 0.6, -wd * 1.2), (l, wd * 0.72), (l, -wd * 0.72))]))
+        wt = wd * fdm_pick(0.72, 0.95)                                # FDM: blunter tips
+        m.append(hull([(u + q * c - e * s, y, z + q * s + e * c) for y in (y0 + 0.5, y1) for q, e in ((r * 0.6, wd * 1.2), (r * 0.6, -wd * 1.2), (l, wt), (l, -wt))]))
     m.append(cyl_y(u, z, r * 0.74, y0, y1, config.seg(48)) - cyl_y(u, z, r * 0.74 - max(fdm_pick(0.75, 1.1), r * 0.1), y0 - 1, y1 + 1, config.seg(48)))
     if r < fdm_pick(3.2, 5.6):                                        # small suns: a plain boss for the face
         return U(m + [ball(u, y0 + 0.5, z, r * 0.36, (1, 0.8, 1), 16)])
     f = max(r * 0.075, fdm_pick(0.45, 0.6))
-    e = [hull([(u + s * a * r, y, z + b * r) for y in (y0 - 0.2, y1) for a, b in ((0.1, 0.2), (0.42, 0.26), (0.42, 0.36), (0.1, 0.34))]) for s in (-1, 1)]        # brows
+    bt = max(0.0, fdm_pick(0.0, 1.2) / r - 0.1)                       # FDM: brows at least 1.2 mm tall
+    e = [hull([(u + s * a * r, y, z + b * r) for y in (y0 - 0.2, y1) for a, b in ((0.1, 0.2), (0.42, 0.26), (0.42, 0.36 + bt), (0.1, 0.34 + bt))]) for s in (-1, 1)]        # brows
     e += [cyl_y(u + s * r * 0.26, z + r * 0.06, f * 1.3, y0 - 0.2, y1, 14) for s in (-1, 1)]
     e += [hull([(u + a * r, y, z + b * r) for y in (y0 - 0.4, y1) for a, b in ((-0.07, 0.24), (0.07, 0.24), (0.13, -0.16), (-0.13, -0.16))])]
     e += [box(u - r * 0.26, u + r * 0.26, y0 - 0.1, y1, z - r * 0.42, z - r * 0.42 + 2 * f)]
@@ -411,7 +435,8 @@ def sun_disk(u, z, r, y0, y1, rays=16):
 
 def jaguar_mask(u, z, s, y0, y1):
     """Jaguar face, about 2 s wide: round ears, heavy brow, spotted cheeks, open snarl with fangs."""
-    m = [hull([(u + a * s, y, z + b * s) for y in (y0 + 0.5, y1) for a, b in ((-0.9, 0.55), (0.9, 0.55), (1.0, -0.1), (0.6, -0.9), (-0.6, -0.9), (-1.0, -0.1))])]
+    cb = -0.76 - max(0.14, fdm_pick(0.0, 1.2) / s)                    # chin under the snarl: at least 1.2 mm in FDM
+    m = [hull([(u + a * s, y, z + b * s) for y in (y0 + 0.5, y1) for a, b in ((-0.9, 0.55), (0.9, 0.55), (1.0, -0.1), (0.6, cb), (-0.6, cb), (-1.0, -0.1))])]
     m += [cyl_y(u + q * s * 0.78, z + s * 0.72, s * 0.33, y0 + 0.4, y1, 18) for q in (-1, 1)]
     if 0.2 * s > fdm_pick(0.6, 1.05):
         m = [D(U(m), [cyl_y(u + q * s * 0.78, z + s * 0.74, s * 0.13, y0 - 1, y0 + 0.9, 12) for q in (-1, 1)])]
@@ -419,11 +444,12 @@ def jaguar_mask(u, z, s, y0, y1):
     m += [hull([(u + q * a * s, y, z + b * s) for y in (y0, y1) for a, b in ((0.14, 0.22 + bh), (0.8, 0.46 + bh), (0.8, 0.26 - bh), (0.14, 0.0 - bh))]) for q in (-1, 1)]                 # brows
     m += [hull([(u + a * s, y, z + b * s) for y, k in ((y0 - 0.5, 1.0), (y1, 1.1)) for a, b in ((-0.3 * k, 0.05), (0.3 * k, 0.05), (0.42 * k, -0.36), (-0.42 * k, -0.36))])]          # muzzle
     m += [ball(u + q * s * 0.44, y0 + 0.3, z + s * 0.02, max(0.55, s * 0.13), (1, 1, 1), 12) for q in (-1, 1)]                                              # eyes
-    m += [ball(u + q * a * s, y0 + 0.5, z + b * s, max(fdm_pick(0.5, 0.65), s * 0.1), (1, 0.8, 1), 10) for q in (-1, 1) for a, b in ((0.76, -0.2), (0.62, -0.52))]
+    small = config.FDM and s < 3.2                                    # FDM: small masks keep a closed snarl and no spots
+    m += [] if small else [ball(u + q * a * s, y0 + 0.5, z + b * s, max(fdm_pick(0.5, 0.65), s * 0.1), (1, 0.8, 1), 10) for q in (-1, 1) for a, b in ((0.76, -0.2), (0.62, -0.52))]
     mouth = hull([(u + a * s, y, z + b * s) for y in (y0 - 2, y0 + 1.0) for a, b in ((-0.44, -0.44), (0.44, -0.44), (0.34, -0.76), (-0.34, -0.76))])
     fw = max(0.13 * s, fdm_pick(0.5, 0.65))
     fang = [hull([(u + q * 0.3 * s + a * fw, y, z + b * s) for y in (y0 + 0.1, y1) for a, b in ((-1, -0.4), (1, -0.4), (0.8, -0.78), (-0.8, -0.78))]) for q in (-1, 1)]
-    return U([D(U(m), [mouth])] + (fang if s > fdm_pick(1.6, 3.0) else []))
+    return U([U(m) if small else D(U(m), [mouth])] + (fang if s > fdm_pick(1.6, 3.0) else []))
 
 
 def serpent_band(u0, u1, z, h, y0, y1, flip=1):
@@ -459,7 +485,7 @@ def serpent_head(x, y, z, s=1.0, ang=0.0):
 # ------------------------------------------------------------------ furnishings
 def bowl(x, y, z, r=2.0, h=1.7, fill="fruit"):
     """Offering bowl heaped with fruit or maize dough balls."""
-    m = [lathe([(0, -0.3), (r * 0.62, -0.3), (r * 0.6, 0.3), (r, h * 0.6), (r, h), (0, h)], x, y, z, 20)]
+    m = [lathe([(0, -0.3), (r * 0.62, -0.3), (r * 0.6, 0.3), (r, h * fdm_pick(0.6, 0.35)), (r, h), (0, h)], x, y, z, 20)]
     q = max(r * 0.42, fdm_pick(0.6, 0.75))
     m += [ball(x + 0.48 * r * math.cos(a), y + 0.48 * r * math.sin(a), z + h + q * 0.25, q, seg=10) for a in np.arange(4) * math.pi / 2 + 0.4] + [ball(x, y, z + h + q * 0.95, q, seg=10)]
     return U(m)
@@ -467,8 +493,10 @@ def bowl(x, y, z, r=2.0, h=1.7, fill="fruit"):
 
 def jar(x, y, z, r=2.0, h=5.0):
     """Painted jar: round belly, two carved bands, thick lip."""
+    if config.FDM:                                                    # straight collar: no flared lip, bands or mouth thinner than 1 mm
+        return lathe([(0, -0.3), (r * 0.6, -0.3), (r * 0.95, h * 0.28), (r, h * 0.45), (r * 0.85, h * 0.68), (r * 0.62, max(h * 0.72, h - 1.2)), (r * 0.62, h), (0, h)], x, y, z, 24)
     m = lathe([(0, -0.3), (r * 0.6, -0.3), (r * 0.95, h * 0.28), (r, h * 0.45), (r * 0.85, h * 0.68), (r * 0.55, h * 0.8), (r * 0.6, h * 0.9), (r * 0.78, h), (0, h)], x, y, z, 24)
-    return D(m, [cyl(x, y, z + h * c, r * 2, 0.35, 24) - cyl(x, y, z + h * c - 1, r - 0.25, 3, 24) for c in ((0.34, 0.56) if h * 0.22 > fdm_pick(1.0, 1.45) else (0.42,))] + [lathe([(0, 0), (r * 0.3, 0), (r * 0.42, 1.3), (0, 1.3)], x, y, z + h - 1.0, 14)])
+    return D(m, [cyl(x, y, z + h * c, r * 2, 0.35, 24) - cyl(x, y, z + h * c - 1, r - 0.25, 3, 24) for c in ((0.34, 0.56) if h * 0.22 > 1.0 else (0.42,))] + [lathe([(0, 0), (r * 0.3, 0), (r * 0.42, 1.3), (0, 1.3)], x, y, z + h - 1.0, 14)])
 
 
 def brazier(x, y, z, h=7.0, r=2.8, rng=None):
