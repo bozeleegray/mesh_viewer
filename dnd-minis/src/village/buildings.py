@@ -1145,3 +1145,20 @@ BUILDINGS.update(RUIN_HOUSES)
 from village.ud_homes import UD_HOMES  # noqa: E402
 
 BUILDINGS.update(UD_HOMES)
+
+from village.ud_kit import filled  # noqa: E402
+
+# Underdark Cavern City (#99), batch 2: Spider Temple (#103), Sorcerers' Academy (#104)
+from village.ud_temple import UD_TEMPLE  # noqa: E402
+
+BUILDINGS.update(filled(UD_TEMPLE))
+
+# Underdark Cavern City (#99), batch 3: Cavern Bazaar (#105), Spider-Silk Weaver (#106), Glowcap Tavern (#107)
+from village.ud_market import UD_MARKET  # noqa: E402
+
+BUILDINGS.update(filled(UD_MARKET))
+
+# Underdark Cavern City (#99), batch 4: Magma Forge (#108), Ore Lift and Crusher (#109), Deep-Dwarf Barracks (#110)
+from village.ud_deepworks import UD_DEEPWORKS  # noqa: E402
+
+BUILDINGS.update(filled(UD_DEEPWORKS))

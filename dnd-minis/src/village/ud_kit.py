@@ -14,10 +14,12 @@
 
 Angles for things on round walls: degrees about the wall axis, 0 = front (-Y), positive towards +X.
 Units mm, Z up, front = -Y."""
+import functools
 import math
 
 import numpy as np
-from manifold3d import CrossSection, Manifold
+import trimesh
+from manifold3d import Error, Manifold, Mesh, CrossSection
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
@@ -463,3 +465,25 @@ def glow_lamp(x, y, z, h=11.0):
         pts = [(a, b, z + q) for (a, b), q in zip(p, zs)]
         claws += [Manifold.batch_hull([ball(*pts[i], rl, seg=12), ball(*pts[i + 1], rl, seg=12)]) for i in range(2)]
     return U([post, c] + claws)
+
+
+# ------------------------------------------------------------------ registration
+def filled(table):
+    """Wrap every builder of a BUILDINGS table so that sealed voids inside its pieces are filled: on a resin printer
+    they would trap liquid."""
+    def fill(m):
+        w = m.to_mesh()
+        t = trimesh.Trimesh(w.vert_properties[:, :3], w.tri_verts, process=False)
+        lab = trimesh.graph.connected_component_labels(t.face_adjacency, node_count=len(t.faces))
+        vol = np.bincount(lab, np.einsum("ij,ij->i", t.triangles[:, 0], np.cross(t.triangles[:, 1], t.triangles[:, 2])))
+        if (vol > 0).all():
+            return m
+        r = Manifold(Mesh(vert_properties=w.vert_properties[:, :3], tri_verts=w.tri_verts[(vol > 0)[lab]]))
+        return r if r.status() == Error.NoError else m
+
+    def wrap(f):
+        @functools.wraps(f)
+        def g(*a, **k):
+            return {n: fill(m) for n, m in f(*a, **k).items()}
+        return g
+    return {key: (title, size, wrap(f)) for key, (title, size, f) in table.items()}
