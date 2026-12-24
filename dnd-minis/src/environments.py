@@ -352,6 +352,7 @@ ENVIRONMENTS = {
     "sluagh": ("repo", ["hills", "grassland", "ruins", "shadowfell"]),
     "shellycoat": ("repo", ["water", "hills", "feywild"]),
     "brownie": ("repo", ["urban", "hills", "grassland"]),
+    "blue_men_of_the_minch": ("repo", ["water", "coast"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
