@@ -88,7 +88,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (70)
+## caves (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -100,6 +100,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Camazotz | `camazotz` | monster | M | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Darkmantle | `darkmantle` | monster | M | srd |
@@ -350,7 +351,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (130)
+## forest (132)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -375,6 +376,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Curupira | `curupira` | monster | S | repo |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
@@ -446,6 +448,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
 | Rusalka | `rusalka` | monster | M | repo |
+| Saci | `saci` | monster | S | repo |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
@@ -485,7 +488,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (88)
+## grassland (90)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -500,6 +503,7 @@ Figures tagged `any` are listed once, at the end.
 | Boar | `boar` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
@@ -558,6 +562,7 @@ Figures tagged `any` are listed once, at the end.
 | Qilin | `qilin` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
+| Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
 | Sleipnir | `sleipnir` | monster | L | repo |
@@ -578,7 +583,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (82)
+## hills (83)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -592,6 +597,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cadejo | `cadejo` | monster | L | repo |
 | Cailleach | `cailleach` | monster | M | repo |
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
@@ -665,7 +671,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (59)
+## jungle (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -683,6 +689,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
 | Ettercap | `ettercap` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -1166,7 +1173,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (45)
+## temple (46)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1212,6 +1219,7 @@ Figures tagged `any` are listed once, at the end.
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
 | Tesso | `tesso` | monster | M | repo |
+| Tzitzimitl | `tzitzimitl` | monster | M | repo |
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
@@ -1260,7 +1268,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (69)
+## underdark (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1268,6 +1276,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Camazotz | `camazotz` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
@@ -1334,7 +1343,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (129)
+## urban (130)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1392,6 +1401,7 @@ Figures tagged `any` are listed once, at the end.
 | Kurobozu | `kurobozu` | monster | M | repo |
 | Kusarikku | `kusarikku` | monster | M | repo |
 | Kyokotsu | `kyokotsu` | monster | M | repo |
+| La Llorona | `la_llorona` | monster | M | repo |
 | Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
@@ -1468,7 +1478,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (60)
+## water (61)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1506,6 +1516,7 @@ Figures tagged `any` are listed once, at the end.
 | Kappa | `kappa` | monster | S | repo |
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
+| La Llorona | `la_llorona` | monster | M | repo |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
