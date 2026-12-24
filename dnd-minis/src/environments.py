@@ -364,6 +364,7 @@ ENVIRONMENTS = {
     "baba_yaga": ("repo", ["forest", "feywild", "shadowfell"]),
     "likho": ("repo", ["forest", "feywild", "shadowfell"]),
     "zmey": ("repo", ["mountain", "hills", "forest"]),
+    "kapre": ("repo", ["forest", "jungle"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
