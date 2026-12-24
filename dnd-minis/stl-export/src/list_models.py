@@ -23,8 +23,9 @@ def const(node):
 
 
 def find_dict(tree, var, rel):
-    """Entries of `var = {...}` plus any `var.update(NAME)` where NAME comes from a
-    `from pkg.mod import NAME` (absolute or relative). Unresolvable names are skipped.
+    """Entries of `var = {...}` plus any `var.update(NAME)` or `var.update(wrapper(NAME))` (such as
+    `filled(UD_TEMPLE)`, which keeps the keys) where NAME comes from a `from pkg.mod import NAME`
+    (absolute or relative). Unresolvable names are skipped.
     A repeated key counts once, with its last value, as in Python."""
     pkg = os.path.dirname(rel)
     imports = {}
@@ -44,9 +45,12 @@ def find_dict(tree, var, rel):
             out += [(const(k), v) for k, v in zip(n.value.keys, n.value.values) if const(k) is not None]
         elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call):
             f = n.value.func
+            arg = n.value.args[0] if n.value.args else None
+            if isinstance(arg, ast.Call) and len(arg.args) == 1:
+                arg = arg.args[0]  # BUILDINGS.update(filled(UD_TEMPLE))
             if isinstance(f, ast.Attribute) and f.attr == "update" and isinstance(f.value, ast.Name) \
-                    and f.value.id == var and n.value.args and isinstance(n.value.args[0], ast.Name):
-                target = imports.get(n.value.args[0].id)
+                    and f.value.id == var and isinstance(arg, ast.Name):
+                target = imports.get(arg.id)
                 if target is None:
                     continue
                 try:
