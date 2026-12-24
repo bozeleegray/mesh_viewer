@@ -110,6 +110,7 @@ ORIGINS = {
     "Oilliphéist": ("irish", "oillipheist"),
     "Balor": ("irish", "balor"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
+    "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
