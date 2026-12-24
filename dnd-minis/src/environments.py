@@ -354,6 +354,7 @@ ENVIRONMENTS = {
     "brownie": ("repo", ["urban", "hills", "grassland"]),
     "blue_men_of_the_minch": ("repo", ["water", "coast"]),
     "baobhan_sith": ("repo", ["hills", "mountain", "feywild"]),
+    "baba_yaga": ("repo", ["forest", "feywild", "shadowfell"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),

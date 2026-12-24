@@ -303,10 +303,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (50)
+## feywild (51)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Blink Dog | `blink_dog` | monster | M | srd |
@@ -358,13 +359,14 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (133)
+## forest (134)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baba Yaga | `baba_yaga` | monster | M | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1104,11 +1106,12 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (34)
+## shadowfell (35)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abhartach | `abhartach` | monster | M | repo |
+| Baba Yaga | `baba_yaga` | monster | M | repo |
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
