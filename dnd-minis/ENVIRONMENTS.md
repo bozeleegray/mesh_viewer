@@ -89,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (79)
+## caves (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -154,6 +154,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Purple Worm | `purple_worm` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
@@ -370,7 +371,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (138)
+## forest (139)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -440,6 +441,7 @@ Figures tagged `any` are listed once, at the end.
 | Humbaba | `humbaba` | monster | L | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
+| Kapre | `kapre` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -719,7 +721,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (62)
+## jungle (63)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -758,6 +760,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Kapre | `kapre` | monster | L | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -1342,7 +1345,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (78)
+## underdark (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1406,6 +1409,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Purple Worm | `purple_worm` | monster | L | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
