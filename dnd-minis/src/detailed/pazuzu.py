@@ -125,7 +125,7 @@ def build(seed=9191):
     H = base_dims(25.0)[1]
     skin = crust_fn(seed, amp=0.05, crack=0.04, cell=0.36)
     m, HEAD_TOP, _ = figure_build(pose(lambda z: H + z), head, seed, feet=lambda J, g: talon_feet(J, g, s=1.45), extras=[hands],
-                                  ground_ops=stones, base_style="rocky", skin_fn=skin, z_top=36.0, body_extra=body_extra)
+                                  ground_ops=stones, base_style="rocky", skin_fn=skin, z_top=36.0, h=0.086, body_extra=body_extra)
     return m
 
 
