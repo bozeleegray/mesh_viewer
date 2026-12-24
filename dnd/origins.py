@@ -102,6 +102,7 @@ ORIGINS = {
     "Cailleach": ("scottish, irish", "cailleach"),
     "Sluagh": ("scottish, irish", "sluagh"),
     "Brownie (folklore)": ("scottish", "brownie"),
+    "Leprechaun": ("irish", "leprechaun"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
