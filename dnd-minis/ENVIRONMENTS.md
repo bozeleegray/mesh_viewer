@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (41)
+## arctic (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
+| Cailleach | `cailleach` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Draugr | `draugr` | monster | M | repo |
@@ -87,7 +88,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (70)
+## caves (72)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -99,6 +100,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Camazotz | `camazotz` | monster | M | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Darkmantle | `darkmantle` | monster | M | srd |
@@ -128,6 +130,7 @@ Figures tagged `any` are listed once, at the end.
 | Hydra | `hydra` | monster | L | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -162,7 +165,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (42)
+## coast (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -172,6 +175,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Djinni | `djinni` | monster | L | srd |
+| Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Griffon | `griffon` | monster | L | srd |
@@ -296,7 +300,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (47)
+## feywild (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -325,6 +329,7 @@ Figures tagged `any` are listed once, at the end.
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
@@ -348,7 +353,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (130)
+## forest (133)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -373,6 +378,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Curupira | `curupira` | monster | S | repo |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
@@ -420,6 +426,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lindworm | `lindworm` | monster | L | repo |
@@ -444,6 +451,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
 | Rusalka | `rusalka` | monster | M | repo |
+| Saci | `saci` | monster | S | repo |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
@@ -483,7 +491,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (87)
+## grassland (93)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -494,10 +502,13 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
@@ -542,6 +553,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kudan | `kudan` | monster | M | repo |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -556,9 +568,11 @@ Figures tagged `any` are listed once, at the end.
 | Qilin | `qilin` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
+| Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
 | Sleipnir | `sleipnir` | monster | L | repo |
+| Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
@@ -575,7 +589,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (79)
+## hills (88)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -584,11 +598,15 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
+| Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cadejo | `cadejo` | monster | L | repo |
+| Cailleach | `cailleach` | monster | M | repo |
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -596,8 +614,10 @@ Figures tagged `any` are listed once, at the end.
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fachan | `fachan` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -621,10 +641,12 @@ Figures tagged `any` are listed once, at the end.
 | Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
+| Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
@@ -640,6 +662,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
+| Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
@@ -659,7 +682,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (59)
+## jungle (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -677,6 +700,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
 | Ettercap | `ettercap` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -753,7 +777,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (103)
+## mountain (109)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -769,14 +793,17 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cailleach | `cailleach` | monster | M | repo |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
+| Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fachan | `fachan` | monster | M | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Fujin | `fujin` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
@@ -804,6 +831,7 @@ Figures tagged `any` are listed once, at the end.
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
 | Jinmenju | `jinmenju` | monster | M | repo |
+| Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -815,6 +843,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Medusa | `medusa` | monster | M | srd |
 | Nekomata | `nekomata` | monster | M | repo |
+| Nian | `nian` | monster | L | repo |
 | Nue | `nue` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Omukade | `omukade` | monster | M | repo |
@@ -849,6 +878,7 @@ Figures tagged `any` are listed once, at the end.
 | Werebear | `werebear` | monster | M | srd |
 | White Dragon Wyrmling | `white_dragon_wyrmling` | monster | M | srd |
 | Wyvern | `wyvern` | monster | L | srd |
+| Xiezhi | `xiezhi` | monster | L | repo |
 | Yama-jijii | `yamajijii` | monster | M | repo |
 | Yamabiko | `yamabiko` | monster | S | repo |
 | Yamauba | `yamauba` | monster | M | repo |
@@ -945,7 +975,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (75)
+## ruins (76)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1015,6 +1045,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
+| Sluagh | `sluagh` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -1056,7 +1087,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (31)
+## shadowfell (32)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1084,6 +1115,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
+| Sluagh | `sluagh` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Vampire | `vampire` | monster | M | srd |
@@ -1156,7 +1188,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (45)
+## temple (47)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1201,18 +1233,21 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
+| Taotie | `taotie` | monster | L | repo |
 | Tesso | `tesso` | monster | M | repo |
+| Tzitzimitl | `tzitzimitl` | monster | M | repo |
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (39)
+## tomb (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
+| Barghest | `barghest` | monster | L | repo |
 | Black Shuck | `black_shuck` | monster | L | repo |
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
@@ -1230,6 +1265,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Headless Horseman | `headless_horseman` | monster | L | repo |
 | Hone-onna | `hone_onna` | monster | M | repo |
+| Huli jing | `huli_jing` | monster | M | repo |
 | Jiangshi | `jiangshi` | monster | M | repo |
 | Kasha | `kasha` | monster | L | repo |
 | Kubikajiri | `kubikajiri` | monster | M | repo |
@@ -1239,6 +1275,7 @@ Figures tagged `any` are listed once, at the end.
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
+| Pixiu | `pixiu` | monster | M | repo |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -1250,7 +1287,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (69)
+## underdark (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1258,6 +1295,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Camazotz | `camazotz` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
@@ -1324,7 +1362,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (129)
+## urban (133)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1338,7 +1376,9 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
+| Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
@@ -1382,6 +1422,7 @@ Figures tagged `any` are listed once, at the end.
 | Kurobozu | `kurobozu` | monster | M | repo |
 | Kusarikku | `kusarikku` | monster | M | repo |
 | Kyokotsu | `kyokotsu` | monster | M | repo |
+| La Llorona | `la_llorona` | monster | M | repo |
 | Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
@@ -1394,6 +1435,7 @@ Figures tagged `any` are listed once, at the end.
 | Mujina | `mujina` | monster | S | repo |
 | Mušḫuššu | `mushhushshu` | monster | L | repo |
 | Namahage | `namahage` | monster | M | repo |
+| Nian | `nian` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nopperabo | `nopperabo` | monster | M | repo |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
@@ -1458,7 +1500,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (59)
+## water (64)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1475,10 +1517,13 @@ Figures tagged `any` are listed once, at the end.
 | Bullywug | `bullywug` | monster | M | repo |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
+| Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
+| Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Dorotabo | `dorotabo` | monster | M | repo |
+| Each-uisge | `each_uisge` | monster | L | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
@@ -1495,8 +1540,10 @@ Figures tagged `any` are listed once, at the end.
 | Kappa | `kappa` | monster | S | repo |
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
+| La Llorona | `la_llorona` | monster | M | repo |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
+| Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nixie | `nixie` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |

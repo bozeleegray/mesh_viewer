@@ -1198,7 +1198,17 @@ from village.jungle_market import JUNGLE_MARKET  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_MARKET))
 
-# Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133)
+# Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133), Liana Bridge (#134), River Canoe Landing (#135)
 from village.jungle_water import JUNGLE_WATER  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_WATER))
+
+# Jungle Temple City (#120), batch 6: Jaguar Gate (#136), Jungle Watch Platform (#137), Spirit-Healer's Hut (#138)
+from village.jungle_defense import JUNGLE_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_DEFENSE))
+
+# Steppe Nomad Camp (#162), batch 1: Family Felt Tent (#163), Herder's Small Tent (#164), Khan's Great Tent (#165)
+from village.steppe_tents import STEPPE_TENTS  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_TENTS))

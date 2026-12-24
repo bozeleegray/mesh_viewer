@@ -641,3 +641,68 @@ def metate(x, y, z, ang=0.0, L=7.0):
     legs = [lathe([(0, -0.2), (1.0, -0.2), (0.8, 1.6), (0, 1.6)], q, w, 0, 12) for q, w in ((-L / 2 + 1.2, -1.4), (L / 2 - 1.2, -1.4), (0, 1.6))]
     mano = Manifold.batch_hull([ball(-L / 2 + 0.6, 0.2, 2.7, 0.85, seg=12), ball(L / 2 - 0.6, 0.2, 2.7, 0.85, seg=12)])
     return U([s] + legs + [mano]).rotate((0, 0, ang)).translate((x, y, z))
+
+
+# ------------------------------------------------------------------ batch 5: cables and heads
+def liana(pts, r=None, strands=2, pitch=3.6, step=0.45, seg=8):
+    """Twisted liana cable through 3D points: `strands` strands twisted round the path, about 2 r thick. Each strand is
+    at least 1.0 mm thick in FDM mode and the strands overlap, so the cable is one body."""
+    r = r or fdm_pick(0.95, 1.1)
+    rs = max(0.6 * r, fdm_pick(0.45, 0.55))
+    off = max(r - rs, 0.2)
+    P = np.array(_dense([tuple(map(float, p)) for p in pts], step))
+    T = np.gradient(P, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
+    S = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    out = []
+    for k in range(strands):
+        Q = []
+        for p, t, s in zip(P, T, S):
+            e1 = np.cross(t, (0.0, 0.0, 1.0) if abs(t[2]) < 0.9 else (1.0, 0.0, 0.0))
+            e1 /= np.linalg.norm(e1)
+            e2 = np.cross(t, e1)
+            a = 2 * math.pi * (s / pitch + k / strands)
+            Q.append(tuple(p + off * (math.cos(a) * e1 + math.sin(a) * e2)))
+        out.append(_tube(Q, [rs] * len(Q), seg))
+    return U(out)
+
+
+def stone_head(x, y, z, s=4.0, ang=0.0):
+    """Carved stone head (original design) with its chin at z, face to local -Y (turned by ang), about 2.2 s wide and
+    2.4 s tall: broad flat face, helmet with a studded forehead band and ear flaps with spools, heavy brows, sunken
+    almond eyes, a broad nose and thick lips."""
+    fy = -0.84 * s                                                    # face plane
+    bh = max(0.2, fdm_pick(0.65, 1.1) / s)                            # brow height, at least 1.1 mm in FDM
+    bt = max(1.52, 1.34 + bh)                                         # brow top: the brow stays clear of the eyes
+    m = [ball(0, 0, 1.15 * s, s, (0.98, 0.9, 1.18), 40) ^ box(-2 * s, 2 * s, fy, 2 * s, -s, 3 * s)]
+    cap = ball(0, 0.04 * s, 1.2 * s, s, (1.06, 0.98, 1.16), 40) ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 1.62 * s, 3 * s)
+    m.append(Manifold.batch_hull([cap, m[0] ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 1.3 * s, 1.63 * s)]))                         # helmet, rim chamfered
+    m.append(box(-0.94 * s, 0.94 * s, fy - 0.18 * s, 0, 1.52 * s, 1.92 * s) ^ ball(0, 0, 1.2 * s, s, (1.08, 1.06, 1.2), 40))   # forehead band
+    rs = max(0.11 * s, fdm_pick(0.4, 0.55))
+    m += [ball(u * s, -0.95 * s + 0.08 * abs(u) * s, 1.72 * s, rs, (1, 0.8, 1), 12) for u in (-0.32, 0.0, 0.32)]
+    for q in (-1, 1):
+        m.append(hull([(q * a * s, b * s, c * s) for a in (0.8, 1.13) for b, c in ((-0.46, 1.5), (0.4, 1.5), (0.36, 0.62), (-0.2, 0.44), (-0.46, 0.62))]))   # ear flap
+        m.append(Manifold.cylinder(max(0.14 * s, fdm_pick(0.6, 1.0)), 0.26 * s, 0.26 * s, config.seg(24)).rotate((0, 90 * q, 0)).translate((q * 1.11 * s, -0.04 * s, 1.0 * s)))  # spool
+        m.append(hull([(q * a * s, y_, b * s) for y_ in (fy - 0.22 * s, fy + 0.1) for a, b in ((0.08, bt - bh), (0.8, bt - bh), (0.8, bt), (0.08, bt))]))     # brow
+    nose = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.12, 0.05, 1.38), (0.12, -0.12, 1.3), (0.36, -0.4, 0.8), (0.38, 0.05, 0.72), (0.2, -0.36, 0.7))]
+    m.append(hull(nose))
+    up = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.48, 0.08, 0.56), (0.36, -0.24, 0.64), (0.06, -0.3, 0.68), (0.3, -0.22, 0.5), (0.44, 0.08, 0.48))]
+    lo = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.42, 0.08, 0.48), (0.3, -0.24, 0.48), (0.06, -0.28, 0.46), (0.24, -0.2, 0.28), (0.36, 0.08, 0.26))]
+    parted = not config.FDM and s >= 4.5
+    m += [hull(up), hull(lo)] if parted else [hull(up + lo)]                                                                     # lips
+    m.append(hull([(q * a * s, b * s, c * s) for q in (-1, 1) for a, b, c in ((0.62, -0.84, 0.1), (0.66, -0.84, 1.05), (0.92, -0.2, 0.3), (0.95, -0.2, 1.05), (0.6, 0.4, 0.0), (0.7, 0.4, 0.9))]))   # jaw: a flat lower face
+    m.append(ball(0, fy + 0.2 * s, 0.2 * s, 0.32 * s, (1.3, 0.8, 0.7), 20))                                                     # chin
+    m.append(Manifold.batch_hull([m[0] ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 0.25 * s, 0.5 * s), box(-0.75 * s, 0.75 * s, -0.7 * s, 0.7 * s, -0.3 * s, -0.29 * s)]))   # neck
+    g = fdm_pick(0.35, 0.55)
+    cut = [] if not parted else [box(-0.42 * s, 0.42 * s, fy - s, fy + 0.15 * s, 0.49 * s - g / 2, 0.49 * s + g / 2)]          # lips parted (closed in FDM and on small heads)
+    if not config.FDM:                                                # FDM: raised almond eyes instead of sunken ones with pupils
+        cut += [ball(q * 0.4 * s, fy, 1.18 * s, 0.26 * s, (1.3, 0.75, 0.55), 20) for q in (-1, 1)]                               # sunken eyes
+    else:
+        m_eyes = [ball(q * 0.4 * s, fy, 1.18 * s, 0.24 * s, (1.3, 0.6, 0.6), 20) for q in (-1, 1)]
+    if 0.09 * s > fdm_pick(0.3, 0.5) and not config.FDM:
+        cut += [ball(q * 0.21 * s, fy - 0.37 * s, 0.74 * s, 0.09 * s, seg=10) for q in (-1, 1)]                                  # nostrils
+    head = D(U(m), cut)
+    if config.FDM:
+        return turn(U([head] + m_eyes), x, y, ang).translate((0, 0, z))
+    head = U([head] + [ball(q * 0.4 * s, fy + 0.16 * s, 1.18 * s, max(0.1 * s, fdm_pick(0.35, 0.5)), (1.1, 0.8, 1.0), 12) for q in (-1, 1)])   # pupils
+    return turn(head, x, y, ang).translate((0, 0, z))

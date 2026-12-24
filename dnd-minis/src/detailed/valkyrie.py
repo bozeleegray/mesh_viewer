@@ -32,6 +32,7 @@ from detailed.human import (Blade, Inter, Plane, add_strap, arm_ops, boot_ops, f
 from detailed.human_fighter import helm_ops
 from detailed.parts import sword_ops
 from detailed.tailor import mail_texture
+from detailed.undead import Tube
 
 META = {"name": "Valkyrie", "diam": 25.0, "size": "M", "height": 24.7, "color": (176, 172, 166)}
 TAGS = {"category": "monster", "race": "valkyrie", "creature_type": "celestial", "role": "chooser of the slain",
@@ -101,7 +102,7 @@ def feather(f, x, z, length, hw, zt, y0, t, lift, splay=0.0):
     w = _n(np.cross(n, d))
     n = np.cross(d, w)
     L = float(np.linalg.norm(b - a))
-    tf = config.fdm_pick(0.42, 0.58)
+    tf = config.fdm_pick(0.42, 0.75)
     R = np.stack([w, n, d], 1)
     f.add(Ellipsoid((a + b) / 2, (hw, tf, L * 0.54), R), k=0.04)
     f.sub(Cone(a + d * 0.2 + n * (tf + 0.05), b - d * 0.9 + n * (tf + 0.03), 0.1, 0.08), k=0.03)  # shaft
@@ -253,7 +254,7 @@ def build(seed=2113):
             near &= ~((t > 0.66) & (np.linalg.norm(X - sh - np.outer(t, ab), axis=1) < 1.6))
         return ok & near
 
-    mail_texture(f, in_mail, (pel[0], pel[1], 0), up, (0, 1.0, 0), config.fdm_pick(0.8, 1.3), config.fdm_pick(0.11, 0.16))
+    mail_texture(f, in_mail, (pel[0], pel[1], 0), up, (0, 1.0, 0), config.fdm_pick(0.8, 1.3), config.fdm_pick(0.11, 0.1))
     f.add(Torus(J["neck"] - up * 0.7 * s, _n(up - fwd * 0.3), 1.3 * s, rf(0.3)), k=0.08)  # neck edge
     waist = pel + up * 1.6 * s
     ring = surface_ring(f, waist, up, fwd, 0.3, n=44, out=0.08)
@@ -268,6 +269,11 @@ def build(seed=2113):
     zb = H + 4.6
     t = config.fdm_pick(0.95, 1.25)
     f.add(Cloak(zt, zb, y0, t), k=0.2)
+    if config.FDM:  # a cord along each side edge, where the slanting sheet would end in a thin wedge
+        for sx in (-1, 1):
+            zz = np.linspace(zt - 0.4, zb + 0.6, 12)
+            xx = sx * (cloak_hw(zz, zt) - 0.35)
+            f.add(Tube(list(np.stack([xx, cloak_y(xx, zz, zt, y0), zz], 1)), [0.75] * len(zz)), k=0.1)
     for sx in (-1, 1):  # over the shoulders, with a clasp at each
         sh = J[("sh", sx)]
         back = np.array([sx * 2.7, cloak_y(sx * 2.7, zt - 0.4, zt, y0), zt - 0.4])

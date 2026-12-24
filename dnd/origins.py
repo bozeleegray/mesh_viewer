@@ -83,6 +83,7 @@ ORIGINS = {
     "Fairy": ("irish, scottish", "sprite"),
     "Gremlin": ("britannic", "gremlin"),
     "Black dog (folklore)": ("britannic", "hell_hound"),
+    "Barghest": ("britannic", "barghest"),
     "Welsh Dragon": ("britannic", "young_red_dragon"),
     "Orc": ("britannic", ORCS),                          # orcneas in Beowulf
     "Mari Lwyd": ("britannic", "mari_lwyd"),
@@ -91,12 +92,19 @@ ORIGINS = {
     "Night hag": ("britannic", "night_hag"),
     "Will-o'-the-wisp": ("britannic, scottish, irish, germanic", "will_o_wisp"),
     "Trow (folklore)": ("scottish", "drow"),
+    "Each-uisge": ("scottish, irish", "each_uisge"),
+    "Fachan": ("scottish, irish", "fachan"),
     "Kelpie": ("irish", "kelpie"),
     "Dullahan": ("irish", "headless_horseman"),
     "Banshee": ("irish", "banshee"),
     "Merrow": ("irish", "merrow merfolk"),
     "Cù-sìth": ("scottish, irish", "cu_sith"),
     "Cat-sìth": ("scottish, irish", "cat_sith"),
+    "Cailleach": ("scottish, irish", "cailleach"),
+    "Sluagh": ("scottish, irish", "sluagh"),
+    "Brownie (folklore)": ("scottish", "brownie"),
+    "Leprechaun": ("irish", "leprechaun"),
+    "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
