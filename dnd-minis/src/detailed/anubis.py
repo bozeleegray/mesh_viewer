@@ -112,7 +112,8 @@ def kilt_collar(f, J, P):
         a = 2 * math.pi * j / 18
         d = Rp @ np.array([math.cos(a), math.sin(a), 0])
         drop = 3.4 + 0.6 * max(0.0, -math.sin(a))
-        f.add(Cone(pel + upp * 0.5 + d * 2.5 * s, pel - upp * drop + d * 3.05 * s, 0.5, 0.42), k=0.25)
+        f.add(Cone(pel + upp * 0.5 + d * 2.5 * s, pel - upp * drop + d * 3.05 * s, config.fdm_pick(0.5, 0.62),
+                   config.fdm_pick(0.42, 0.58)), k=0.25)  # FDM: hem >= 1.1 mm thick
     f.add(Torus(pel + upp * 0.7, upp, 2.6 * s, rf(0.42)), k=0.15)  # sash
     f.add(Box(pel + upp * 0.4 + Rp @ np.array([0, -2.7 * s, 0]), np.array([0.45, 0.25, 0.7]), 0.12, Rp), k=0.08)  # knot
     nk = J["neck"]
