@@ -219,6 +219,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "will_o_wisp": "detailed.will_o_wisp",
           "shadow": "detailed.shadow",
           "flying_sword": "detailed.flying_sword",
+          "animated_broom": "detailed.animated_broom",
           "rug_of_smothering": "detailed.rug_of_smothering",
           "giant_octopus": "detailed.giant_octopus",
           "giant_scorpion": "detailed.giant_scorpion",

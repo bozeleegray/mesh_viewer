@@ -1428,11 +1428,12 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (135)
+## urban (136)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Akaname | `akaname` | monster | S | repo |
+| Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
 | Bake-danuki | `bake_danuki` | monster | M | repo |
