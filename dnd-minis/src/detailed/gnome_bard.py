@@ -7,7 +7,8 @@ moustache, small pointed ears; a soft floppy cap with a band round the brow, the
 right, and a long feather rising from the band on the left side, sweeping back and curling at the tip
 (barbs grooved on both faces).
 
-Body: a doublet with a row of buttons down the front, a short flared skirt below the belt, puffed upper
+Body: a doublet with a raised placket down the front carrying a row of buttons, quilted panes either side
+(seams down the chest), padded wings round the armholes and a peascod point over the belt, a short flared skirt below the belt, puffed upper
 sleeves with slashes showing puffs of the shirt beneath, fitted forearms with turned cuffs; a short cape
 over the shoulders, fastened at each shoulder; hose and long pointed shoes with curled-up toes.
 
@@ -296,11 +297,31 @@ def build(seed=28):
         f.add(Cone(wr - af * 0.75 * s, wr - af * 0.05, 0.72 * s, 0.86 * s), k=0.05)  # turned cuff
         f.add(Torus(wr - af * 0.05, af, 0.84 * s, rf(0.14)), k=0.04)
     cloth_noise(f, J, seed, amp=0.03, cell=1.0, keep_clear=[(J["head"], 3.2 * hs), (L.c, 4.0)])
+    # ---- detail pass: the doublet. A raised placket down the front (the buttons sit on it), quilted
+    # panes either side of it (seams running down the chest and belly, resin), a padded roll ("wing")
+    # round each armhole, and a peascod point dipping over the belt at the front
+    pl = [f.surface_point(Pc((0, 0, zz)), fwd_c, t_max=6.0) for zz in np.linspace(-1.9, 2.1, 11)]
+    pl = [q for q in pl if q is not None]
+    for a_, b_ in zip(pl[:-1], pl[1:]):
+        f.add(Cone(a_, b_, config.fdm_pick(0.34, 0.5)), k=0.12)  # placket
+    if not config.FDM:
+        for xx in (-2.0, -1.1, 1.1, 2.0):
+            d0 = _n(fwd_c + Rc @ np.array([xx * 0.22, 0, 0]))
+            sm_ = [f.surface_point(Pc((xx * 0.45, 0, zz)), d0, t_max=6.0) for zz in np.linspace(-1.7, 1.9, 9)]
+            sm_ = [q for q in sm_ if q is not None]
+            for a_, b_ in zip(sm_[:-1], sm_[1:]):
+                f.sub(Cone(a_, b_, 0.11), k=0.06)  # quilting seam
+    for sx in (-1, 1):
+        sh_, el_ = J[("sh", sx)], J[("elbow", sx)]
+        f.add(Torus(lerp(sh_, el_, 0.08) + up_c * 0.15 * s, _n(el_ - sh_), 1.2 * s, config.fdm_pick(0.32, 0.5)), k=0.15)  # wing
+    qp = f.surface_point(Pp((0, 0, 1.3)), Rp @ np.array([0, -1.0, 0]), t_max=6.0)
+    if qp is not None:
+        f.add(Ellipsoid(qp - fwd_c * 0.1 - up_c * 0.2, np.array([0.9, 0.45, 0.8]) * s, Rc), k=0.3)  # peascod point
     # ---- buttons down the doublet front, belt with buckle
     for zz in np.linspace(-1.4, 1.6, 5):
         q = f.surface_point(Pc((0, 0, zz)), fwd_c, t_max=6.0)
         if q is not None:
-            f.add(Sphere(q + grad(f, q) * 0.06, rf(0.28)), k=0.03)
+            f.add(Sphere(q + grad(f, q) * 0.06, rf(0.3)), k=0.03)
     belt = surface_ring(f, waist, Rp @ np.array([0, 0, 1.0]), Rp @ np.array([0, -1.0, 0]), 0.3, n=40, out=0.05)
     add_strap(f, belt, waist, config.fdm_pick(0.62, 1.05), config.fdm_min(0.3, 1.0), k=0.08)
     if belt:

@@ -165,7 +165,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (45)
+## coast (46)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -175,6 +175,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Djinni | `djinni` | monster | L | srd |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
@@ -1524,7 +1525,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (67)
+## water (68)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1537,6 +1538,7 @@ Figures tagged `any` are listed once, at the end.
 | Bakunawa | `bakunawa` | monster | L | repo |
 | Bean-nighe | `bean_nighe` | monster | M | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Bronze Dragon Wyrmling | `bronze_dragon_wyrmling` | monster | M | srd |
 | Bullywug | `bullywug` | monster | M | repo |
 | Bunyip | `bunyip` | monster | L | repo |
