@@ -347,9 +347,14 @@ HP = {
     "baobhan_sith": "Folklore",
     "baba_yaga": "Folklore",
     "likho": "Folklore",
+    "zmey": "Folklore",
+    "intellect_devourer": None,  # no SRD stat block
+    "nothic": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
+    # SRD 5.2 exact name (no such stat block in SRD 5.1)
+    "troll_limb": "HP 14", "bugbear_stalker": "HP 65",
     "oillipheist": "Folklore",
     "balor": "Folklore",
     "fear_gorta": "Folklore",
@@ -441,6 +446,7 @@ HP = {
     "flameskull": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
     "beholder": None,  # no SRD stat block
+    "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
 }
 
 

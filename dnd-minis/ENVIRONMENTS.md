@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (42)
+## arctic (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -61,6 +61,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Wendigo | `wendigo` | monster | M | repo |
 | Werebear | `werebear` | monster | M | srd |
 | White Dragon Wyrmling | `white_dragon_wyrmling` | monster | M | srd |
@@ -88,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (72)
+## caves (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -106,6 +107,7 @@ Figures tagged `any` are listed once, at the end.
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Flumph | `flumph` | monster | S | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -122,12 +124,14 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
 | Grootslang | `grootslang` | monster | L | repo |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
+| Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
 | Knocker | `knocker` | monster | S | repo |
@@ -142,12 +146,14 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Onamazu | `onamazu` | monster | M | repo |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Piercer | `piercer` | monster | M | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
@@ -161,6 +167,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
@@ -216,7 +223,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (75)
+## desert (76)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +238,7 @@ Figures tagged `any` are listed once, at the end.
 | Blue Dragon Wyrmling | `blue_dragon_wyrmling` | monster | M | srd |
 | Brass Dragon Wyrmling | `brass_dragon_wyrmling` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -303,7 +311,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (52)
+## feywild (53)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -353,6 +361,7 @@ Figures tagged `any` are listed once, at the end.
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Unicorn | `unicorn` | monster | L | srd |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
@@ -360,7 +369,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (135)
+## forest (138)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -378,6 +387,7 @@ Figures tagged `any` are listed once, at the end.
 | Boar | `boar` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
@@ -475,6 +485,7 @@ Figures tagged `any` are listed once, at the end.
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Tsurube-otoshi | `tsurube_otoshi` | monster | M | repo |
 | Twig Blight | `twig_blight` | monster | S | repo |
 | Unicorn | `unicorn` | monster | L | srd |
@@ -495,12 +506,13 @@ Figures tagged `any` are listed once, at the end.
 | Yama-jijii | `yamajijii` | monster | M | repo |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Young Green Dragon | `young_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (96)
+## grassland (98)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -517,6 +529,7 @@ Figures tagged `any` are listed once, at the end.
 | Boar | `boar` | monster | M | srd |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
@@ -588,6 +601,7 @@ Figures tagged `any` are listed once, at the end.
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
 | Wanyudo | `wanyudo` | monster | M | repo |
@@ -601,7 +615,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (95)
+## hills (98)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -619,6 +633,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Cadejo | `cadejo` | monster | L | repo |
 | Cailleach | `cailleach` | monster | M | repo |
@@ -686,6 +701,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
@@ -697,11 +713,12 @@ Figures tagged `any` are listed once, at the end.
 | Yamata no Orochi | `yamata_no_orochi` | monster | L | repo |
 | Young Copper Dragon | `young_copper_dragon` | monster | L | srd |
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (60)
+## jungle (62)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -715,6 +732,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
@@ -761,6 +779,7 @@ Figures tagged `any` are listed once, at the end.
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Unicorn | `unicorn` | monster | L | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
@@ -796,7 +815,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (111)
+## mountain (114)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -813,6 +832,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Bear | `black_bear` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Cailleach | `cailleach` | monster | M | repo |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
@@ -891,6 +911,7 @@ Figures tagged `any` are listed once, at the end.
 | Tengu | `tengu` | monster | M | repo |
 | Thunderbird | `thunderbird` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
@@ -908,6 +929,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -996,7 +1018,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (76)
+## ruins (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1072,6 +1094,7 @@ Figures tagged `any` are listed once, at the end.
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Vine Blight | `vine_blight` | monster | M | repo |
@@ -1149,7 +1172,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (62)
+## swamp (64)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1161,6 +1184,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Dragon Wyrmling | `black_dragon_wyrmling` | monster | M | srd |
 | Bog Mummy | `bog_mummy` | monster | M | repo |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bullywug | `bullywug` | monster | M | repo |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
@@ -1209,6 +1233,7 @@ Figures tagged `any` are listed once, at the end.
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Vodyanoy | `vodyanoy` | monster | M | repo |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -1316,7 +1341,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (70)
+## underdark (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1324,6 +1349,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
+| Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Camazotz | `camazotz` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
@@ -1336,6 +1362,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar | `duergar` | monster | M | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Flumph | `flumph` | monster | S | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -1355,10 +1382,12 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
+| Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -1367,6 +1396,7 @@ Figures tagged `any` are listed once, at the end.
 | Mind Flayer | `mind_flayer` | monster | M | repo |
 | Minotaur | `minotaur` | monster | L | srd |
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
+| Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
@@ -1374,6 +1404,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Piercer | `piercer` | monster | M | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
@@ -1385,6 +1416,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
+| Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wight | `wight` | monster | M | srd |

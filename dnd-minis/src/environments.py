@@ -12,7 +12,7 @@ Sources
             is stored as "any" alone. Environments with no counterpart here (volcano) are dropped.
 - variant   copied from the base creature (goblin boss and goblin shaman from goblin, guard captain from guard,
             young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer from kobold, skeleton mage from
-            skeleton).
+            skeleton, bugbear stalker from bugbear, troll limb from troll).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
 - assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
             "feywild" plus where each figure would lie in wait. Change freely.
@@ -27,6 +27,9 @@ ENVIRONMENTS = {
     "each_uisge": ("repo", ["water", "coast"]),
     "fachan": ("repo", ["mountain", "hills"]),
     "mind_flayer": ("repo", ["caves", "underdark"]),
+    "piercer": ("repo", ["caves", "underdark"]),
+    "grell": ("repo", ["caves", "underdark"]),
+    "flumph": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
     "animated_armor": ("srd", ["laboratory", "ruins", "temple"]),
@@ -52,6 +55,8 @@ ENVIRONMENTS = {
     "bone_devil": ("srd", ["nine-hells"]),
     "brown_bear": ("srd", ["arctic", "feywild", "forest", "hills", "mountain"]),
     "bugbear": ("srd", ["desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp",
+        "underdark"]),
+    "bugbear_stalker": ("variant", ["desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp",
         "underdark"]),
     "bulette": ("srd", ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins",
         "urban"]),
@@ -271,6 +276,8 @@ ENVIRONMENTS = {
     "troglodyte": ("repo", ["caves", "underdark"]),
     "troll": ("srd", ["arctic", "caves", "feywild", "forest", "grassland", "hills", "jungle", "mountain",
         "ruins", "swamp", "underdark"]),
+    "troll_limb": ("variant", ["arctic", "caves", "feywild", "forest", "grassland", "hills", "jungle", "mountain",
+        "ruins", "swamp", "underdark"]),
     "twig_blight": ("repo", ["forest"]),
     "valkyrie": ("repo", ["mountain", "grassland"]),
     "vampire": ("srd", ["forest", "hills", "mountain", "ruins", "shadowfell", "tomb", "urban"]),
@@ -356,6 +363,9 @@ ENVIRONMENTS = {
     "baobhan_sith": ("repo", ["hills", "mountain", "feywild"]),
     "baba_yaga": ("repo", ["forest", "feywild", "shadowfell"]),
     "likho": ("repo", ["forest", "feywild", "shadowfell"]),
+    "zmey": ("repo", ["mountain", "hills", "forest"]),
+    "intellect_devourer": ("repo", ["caves", "underdark"]),
+    "nothic": ("repo", ["caves", "underdark"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
