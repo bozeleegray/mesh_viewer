@@ -117,7 +117,7 @@ View → Animations switches off the start-up and export animations. A click or 
 **Hit points and damage.** `hp` is the standard number engraved under the base, from the table in
 `dnd-minis/src/detailkit/engrave.py` (SRD hit points, or a stand-in such as "HP 4 (Commoner)").
 Figures without one keep that table's label in `hp_note`: Folklore, Myth, Player character (every race and class
-hero), ... Armor class, challenge rating and the tag facets `damage` (types its attacks deal), `resistance`,
+hero), ..., or "No SRD stat block" where the base carries the name only. Armor class, challenge rating and the tag facets `damage` (types its attacks deal), `resistance`,
 `immunity` and `vulnerability` come from the SRD stat block with that name (the stand-in, else the figure's name,
 else `STAT_BLOCKS` in `dnd/extra_tags.py`) in the edition that has those hit points; shapechanger forms are merged.
 The catalog sorts by hit points, challenge rating or armor class (Sort, above the grid); items without the value
