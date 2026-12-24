@@ -485,7 +485,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (87)
+## grassland (88)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -561,6 +561,7 @@ Figures tagged `any` are listed once, at the end.
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
 | Sleipnir | `sleipnir` | monster | L | repo |
+| Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
@@ -577,7 +578,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (81)
+## hills (82)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -644,6 +645,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
+| Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
@@ -951,7 +953,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (75)
+## ruins (76)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1021,6 +1023,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
+| Sluagh | `sluagh` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -1062,7 +1065,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (31)
+## shadowfell (32)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1090,6 +1093,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
+| Sluagh | `sluagh` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Vampire | `vampire` | monster | M | srd |
