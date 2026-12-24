@@ -109,6 +109,7 @@ ORIGINS = {
     "Abhartach": ("irish", "abhartach"),
     "Oilliphéist": ("irish", "oillipheist"),
     "Balor": ("irish", "balor"),
+    "Fear gorta": ("irish", "fear_gorta"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
