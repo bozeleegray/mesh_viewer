@@ -1207,3 +1207,8 @@ BUILDINGS.update(filled(JUNGLE_WATER))
 from village.jungle_defense import JUNGLE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_DEFENSE))
+
+# Jungle Temple City (#120), batch 7: Colossal Stone Head (#140)
+from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_RUINS))
