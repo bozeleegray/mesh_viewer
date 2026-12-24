@@ -1,4 +1,4 @@
-"""Jungle Temple City (#120), batch 6: Jungle Watch Platform (#137), Spirit-Healer's Hut (#138).
+"""Jungle Temple City (#120), batch 6: Jaguar Gate (#136), Jungle Watch Platform (#137), Spirit-Healer's Hut (#138).
 
 Units mm, Z up, front = -Y."""
 import math
@@ -10,8 +10,10 @@ from detailkit.config import fdm_pick
 from manifold3d import Manifold
 
 from village.jungle_homes import _door_cut, _door_frame, _slab
-from village.jungle_kit import (CLEAR, Surface, bowl, brazier, broadleaf, fern, flags, hull, jaguar_mask, jar, jungle_plate, leaf, litter, palm_thatch,
-                                pole_daub_wall, root, rpath, stone_head, sun_disk, vine)
+from village.jungle_kit import (CLEAR, Surface, bowl, brazier, broadleaf, corbel, corbel_frame, course_joints, fern, flags, hull, inset, jaguar_mask, jar,
+                                jungle_plate, leaf, litter, on_side, palm_thatch, pole_daub_wall, root, rpath, serpent_band, side_len, step_fret, stone_head,
+                                sun_disk, tier, vine)
+from village.vkit_join import dogbone_clip, dogbone_socket
 from village.stilts import cross_brace, lashing, plank_platform
 from village.ud_kit import PH, ball, lathe, polar
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, rod
@@ -196,5 +198,66 @@ healer_hut.open_view = (("roof",),)
 healer_hut.open_el = 72.0                                            # steep views over the tall wall
 
 
-JUNGLE_DEFENSE = {"jungle_watch_platform": ("Jungle Watch Platform", (1, 1), watch_platform),
+
+# ------------------------------------------------------------------ Jaguar Gate
+def jaguar_gate(seed=136):
+    """Jaguar Gate (#136), 3x1. Pieces: gate (plate, gate block whose front is a jaguar face with the corbelled passage
+    as its open jaws, two guard ledges, wall sockets at both ends), clip (dog-bone clip for the wall joint)."""
+    rng = np.random.default_rng(seed)
+    hx, hy = 1.5 * 25.4 - 0.2, 0.5 * 25.4 - 0.2
+    XG, YG, ZG = 17.0, 9.4, PH + 52.0                                 # gate block half length, half depth, top
+    W, HP = 16.0, 34.0                                                # passage width and height
+    ZL = PH + 16.0                                                    # guard ledge top
+    plate = jungle_plate(3, 1, seed, flat=[(-hx, hx, -hy, hy)])
+    R = (-XG, XG, -YG, YG)
+    blk = box(*R, PH - 0.4, ZG)
+    cut = [on_side(course_joints(side_len(q, R), PH + 0.5, ZG - 3.0, rng, 4.4, 7.0), q, R) for q in ("back",)]
+    cut.append(corbel(0, PH, W, HP, -YG - 2, YG + 2, n=4))
+    cut.append(flags(*inset(R, 0.6), ZG, rng, 5.0))
+    frame = corbel_frame(0, PH, W, HP, YG, YG, 0.8, 2.0, rng).rotate((0, 0, 180))          # plain surround on the back
+    cor = hull([(x, y, z) for z, e in ((ZG - 2.6, 0.0), (ZG - 1.6, -1.0), (ZG, -1.0)) for r in (inset(R, e),) for x in r[:2] for y in r[2:]])
+    gate = D(U([blk, cor, frame]), cut + [corbel(0, PH, W, HP, -YG - 4, YG + 4, n=4)])
+    # jaguar face on the front: brow over the jaws, eyes, ears on the top corners, muzzle, fangs at the jaw corners
+    yf = -YG
+    tip = fdm_pick(0.0, 0.55)                                         # FDM: blunt fang tips
+    face = []
+    face.append(hull([(x, y, z) for x in (-XG + 1.0, XG - 1.0) for y, z in ((yf + 0.2, PH + HP + 2.0), (yf - 1.6, PH + HP + 3.0), (yf - 1.6, PH + HP + 5.4), (yf + 0.2, PH + HP + 6.4))]))   # upper lip
+    for q in (-1, 1):
+        face.append(hull([(q * a, y, z) for y in (yf + 0.2, yf - 1.8) for a, z in ((2.0, ZG - 8.0), (13.0, ZG - 5.4), (13.0, ZG - 3.6), (2.0, ZG - 5.6))]))     # brows
+        face.append(ball(q * 7.6, yf + 0.2, ZG - 9.6, 2.6, (1.2, 0.7, 0.8), 24))                                                       # eyes
+        face.append(ball(q * 7.6, yf - 1.4, ZG - 9.6, 1.0, (1.0, 0.8, 1.3), 14))                                                       # pupils
+        face.append(cyl_y(q * (XG - 3.4), ZG - 0.6, 3.6, yf - 0.8, YG - 2.0, 32) ^ box(-40, 40, -20, 20, ZG - 2.0, ZG + 4.0))         # ears
+        face.append(cyl_y(q * (XG - 3.4), ZG - 0.4, 1.6, yf - 1.4, yf + 0.4, 24) ^ box(-40, 40, -20, 20, ZG - 1.0, ZG + 4.0))
+        for k, (u, h) in enumerate(((W / 2 + 0.2, 7.0), (W / 2 - 1.6, 4.6))):                                                          # upper fangs on the jamb edges
+            fw = 1.4 if k == 0 else 1.0
+            face.append(hull([(q * (u + e), y, z) for y in (yf + 0.6, yf - 1.2) for e, z in ((-fw, PH + HP - 2.0 - 1.0 * k), (fw, PH + HP - 2.0 - 1.0 * k), (-tip, PH + HP - 2.0 - h), (tip, PH + HP - 2.0 - h))]))
+        face.append(hull([(q * (W / 2 + 0.2 + e), y, z) for y in (yf + 0.6, yf - 1.2) for e, z in ((-1.4, PH + 1.2), (1.4, PH + 1.2), (-tip, PH + 6.6), (tip, PH + 6.6))]))   # lower fangs
+        for x, z in ((12.4, PH + 22.0), (14.0, PH + 15.0), (12.0, PH + 9.0), (14.4, PH + 28.0), (11.6, PH + 32.0), (13.6, PH + 38.0)):                    # rosette spots on the cheeks
+            face.append(D(cyl_y(q * x, z, 1.6, yf - 0.6, yf + 0.2, 24), [] if config.FDM else [cyl_y(q * x, z, 0.75, yf - 1.0, yf - 0.1, 16)]))   # FDM: solid spots
+    face.append(hull([(a, y, z) for y in (yf + 0.2, yf - 2.6) for a, z in ((-3.4, PH + HP + 6.0), (3.4, PH + HP + 6.0), (2.0, PH + HP + 9.6), (-2.0, PH + HP + 9.6), (-1.2, ZG - 8.4), (1.2, ZG - 8.4))]))   # muzzle
+    face.append(hull([(x, y, z) for x in (-W / 2 - 3.0, W / 2 + 3.0) for y, z in ((yf - 1.6, PH - 0.3), (yf - 1.6, PH + 0.9), (yf + 0.2, PH + 0.9), (yf + 0.2, PH - 0.3))]))           # lower lip sill
+    # guard ledges either side: a sloped-and-panelled platform reached by a narrow stair at the back
+    wings = []
+    for q in (-1, 1):
+        r = (XG - 0.4, hx, -hy, hy) if q > 0 else (-hx, -XG + 0.4, -hy, hy)
+        wings.append(tier(r, PH - 0.4, ZL, "mixed", rng, sides=("front", "back", "right" if q > 0 else "left")))
+        x0 = q * (XG + 2.0)
+        wings.append(hull([(x0 + q * e, y, z) for e in (0.0, 4.0) for y, z in ((hy - 1.6, ZL + 3.4), (hy - 1.6, ZL + 0.0), (-hy + 1.6, ZL + 0.0), (-hy + 1.6, ZL + 3.4))]) ^ box(-40, 40, -20, 20, 0, 200))   # parapet against the gate
+    socks = [dogbone_socket((hx + 0.2, 0.0, 0), ZL), dogbone_socket((-hx - 0.2, 0.0, 180), ZL)]
+    m = D(U([plate, gate] + face + wings), socks + ([] if config.FDM else [flags(XG + 2.0 + 4.2, hx - 1.0, -hy + 1.4, hy - 1.4, ZL, rng, 4.4), flags(-hx + 1.0, -XG - 6.2, -hy + 1.4, hy - 1.4, ZL, rng, 4.4)]))
+    # overgrowth
+    sf = Surface(m)
+    ov = [vine(sf, [(-XG + 2.0 + 0.8 * math.sin(z), z) for z in np.arange(ZG - 4.0, PH + 6.0, -2.4)], rng, 180),
+          vine(sf, [(XG - 2.4 + 0.8 * math.sin(z), z) for z in np.arange(ZG - 3.0, PH + 8.0, -2.4)], rng, 180),
+          root(sf, [(-XG + 3.0, ZG + 1.0), (-XG + 2.0, ZG - 6.0), (-XG + 3.2, ZG - 14.0)], 180, 1.4, 0.75),
+          ]
+    if not config.FDM:                                                # FDM: plants too fine on the narrow ledges
+        ov += [fern(-hx + 3.4, -hy + 3.6, ZL, 3.2, rng), fern(hx - 3.4, hy - 3.6, ZL, 3.2, rng), broadleaf(XG + 3.0, -hy + 2.4, PH + 0.1, 2.6, rng, 5)]
+    gate = U([m] + ov) ^ box(-hx, hx, -hy, hy, 0, 200)
+    return {"gate": gate, "clip": dogbone_clip(27.6, 0.0, ZL + 0.01, 0)}                # spare clip shown lying on the ledge
+
+
+
+JUNGLE_DEFENSE = {"jungle_stone_gate": ("Jaguar Gate", (3, 1), jaguar_gate),
+                  "jungle_watch_platform": ("Jungle Watch Platform", (1, 1), watch_platform),
                   "jungle_shaman_hut": ("Spirit-Healer's Hut", (2, 2), healer_hut)}
