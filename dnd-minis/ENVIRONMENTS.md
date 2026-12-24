@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (41)
+## arctic (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -33,6 +33,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Brown Bear | `brown_bear` | monster | L | srd |
+| Cailleach | `cailleach` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Draugr | `draugr` | monster | M | repo |
@@ -575,7 +576,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (79)
+## hills (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -589,6 +590,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cailleach | `cailleach` | monster | M | repo |
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -753,7 +755,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (103)
+## mountain (104)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -769,6 +771,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cailleach | `cailleach` | monster | M | repo |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |

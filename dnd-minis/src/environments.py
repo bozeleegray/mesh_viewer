@@ -339,6 +339,7 @@ ENVIRONMENTS = {
     "cerberus": ("repo", ["nine-hells", "tomb"]),
     "chochin_obake": ("repo", ["urban"]),
     "cat_sith": ("repo", ["feywild", "hills"]),
+    "cailleach": ("repo", ["arctic", "hills", "mountain"]),
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
