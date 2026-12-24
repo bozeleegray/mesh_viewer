@@ -1177,3 +1177,8 @@ BUILDINGS.update(filled(UD_CROSSINGS))
 from village.ud_outskirts import UD_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(UD_OUTSKIRTS))
+
+# Jungle Temple City (#120), batch 1: Step Pyramid (#121), Sun Altar Platform (#122), Star Observatory (#123)
+from village.jungle_pyramid import JUNGLE_PYRAMID  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_PYRAMID))
