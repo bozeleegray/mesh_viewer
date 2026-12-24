@@ -296,7 +296,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (46)
+## feywild (47)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -305,6 +305,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
+| Cat-sith | `cat_sith` | monster | M | repo |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
@@ -574,7 +575,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (78)
+## hills (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -588,6 +589,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Cat-sith | `cat_sith` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |

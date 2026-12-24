@@ -96,6 +96,7 @@ ORIGINS = {
     "Banshee": ("irish", "banshee"),
     "Merrow": ("irish", "merrow merfolk"),
     "Cù-sìth": ("scottish, irish", "cu_sith"),
+    "Cat-sìth": ("scottish, irish", "cat_sith"),
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
