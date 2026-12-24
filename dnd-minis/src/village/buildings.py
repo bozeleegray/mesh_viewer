@@ -1192,3 +1192,13 @@ BUILDINGS.update(filled(JUNGLE_CEREMONIAL))
 from village.jungle_homes import JUNGLE_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_HOMES))
+
+# Jungle Temple City (#120), batch 4: Plaza Market (#130), Cacao House (#131), Featherworker's Workshop (#132)
+from village.jungle_market import JUNGLE_MARKET  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_MARKET))
+
+# Jungle Temple City (#120), batch 5: Sacred Sinkhole (#133)
+from village.jungle_water import JUNGLE_WATER  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_WATER))
