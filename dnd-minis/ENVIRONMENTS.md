@@ -575,7 +575,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (79)
+## hills (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -598,6 +598,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fachan | `fachan` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -753,7 +754,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (103)
+## mountain (104)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -777,6 +778,7 @@ Figures tagged `any` are listed once, at the end.
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fachan | `fachan` | monster | M | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Fujin | `fujin` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
