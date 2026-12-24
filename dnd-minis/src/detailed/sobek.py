@@ -20,7 +20,7 @@ import math
 import numpy as np
 
 from detailkit import config
-from detailkit.sdf import Box, Cone, Ellipsoid, Sphere
+from detailkit.sdf import Box, Cone, Ellipsoid
 from detailed import lizardfolk
 from detailed.anubis import god_build
 from detailed.canine import FlatCone, _n
@@ -49,7 +49,6 @@ def croc_head(J):
 def crown(f, J, P):
     lizardfolk.head_details(f, HEAD[0], J["Rh"])
     rf = config.r_feature
-    up = J["Rh"] @ np.array([0, 0, 1.0])
     fw = J["Rh"] @ np.array([0, -1.0, 0])
     f.add(Cone(P((0, 0.7, 0.9)), P((0, 0.7, 2.0)), 1.15, 1.0), k=0.2)  # drum
     for sx in (-1, 1):  # ram horns, waved, sideways

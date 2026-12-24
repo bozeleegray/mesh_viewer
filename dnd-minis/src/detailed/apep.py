@@ -86,7 +86,6 @@ def build(seed=4711):
     R50, H50, R_top50 = base_dims(50.0)
     _, H, R_top = base_dims(25.0)
     rng = np.random.default_rng(seed)
-    empty = lambda D, kind, seed=0: (None, H)  # noqa: E731
 
     class _Base:
         def __add__(self, other):

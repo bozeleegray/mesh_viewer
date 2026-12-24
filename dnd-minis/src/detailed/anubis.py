@@ -24,7 +24,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Sphere, field_from_ops, rot_matrix
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Sphere, field_from_ops
 from detailed.canine import FlatCone, _n
 from detailed.folk import Torus, bare_foot_ops
 from detailed.human import arm_ops, fist_ops, leg_ops, solve_pose, torso_ops

@@ -23,7 +23,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Sphere, rot_matrix
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, rot_matrix
 from detailed.canine import _n
 from detailed.folk import Torus, bare_foot_ops
 from detailed.undead import Tube
