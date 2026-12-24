@@ -89,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (78)
+## caves (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -99,6 +99,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
+| Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Camazotz | `camazotz` | monster | M | repo |
@@ -1341,11 +1342,12 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (77)
+## underdark (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
+| Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
