@@ -365,6 +365,7 @@ ENVIRONMENTS = {
     "likho": ("repo", ["forest", "feywild", "shadowfell"]),
     "zmey": ("repo", ["mountain", "hills", "forest"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
+    "nothic": ("repo", ["caves", "underdark"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
