@@ -32,7 +32,7 @@ META = {"name": "Níðhöggr", "diam": 50.0, "size": "L", "height": 14.2, "color
 TAGS = {"category": "monster", "race": "nidhogg", "creature_type": "dragon", "role": "corpse-gnawer under the world tree",
         "weapons": ["bite", "claws"], "gear": [], "armor": "scale",
         "features": ["dragon", "feathered wings", "gnawing a root", "world tree root", "skulls", "bones", "back spines"],
-        "pose": "crouched under an arched root of Yggdrasil, gnawing it"}
+        "pose": "crouched under an arched root of yggdrasil, gnawing it"}
 HEAD_TOP = None
 
 UP = np.array([0.0, 0.0, 1.0])
@@ -56,7 +56,7 @@ class _Placed(Func):
 
 
 def _place(ops, c, R, s, grow=0.0):
-    return [(op, _Placed(p, np.asarray(c, float), np.asarray(R, float), s, grow), k * s) for op, p, k in ops]
+    return [(op, _Placed(p, np.asarray(c, float), np.asarray(R, float), s, grow if op == "add" else 0.0), k * s) for op, p, k in ops]
 
 
 def _clip(f, z):
@@ -183,9 +183,10 @@ def dragon(H, R_top, seed):
     # hind legs (the Young Dragon's, smaller and turned to the body's heading)
     for sx in (-1, 1):
         b, d = yd.hind_leg(sx, 0.0)
+        g = config.fdm_pick(0.0, 0.1)  # the kit's minimum toe and claw widths shrink with the 0.88 scale
         c = np.array([Hp[0], Hp[1], H]) - Ry @ np.array([0.0, 2.8 * 0.88, 0.0])
-        ops += _place(b, c, Ry, 0.88)
-        det += _place(d, c, Ry, 0.88)
+        ops += _place(b, c, Ry, 0.88, grow=g)
+        det += _place(d, c, Ry, 0.88, grow=g)
     # forelegs, the right forefoot planted on a skull
     skull_paw = None
     for sx in (-1, 1):
@@ -214,7 +215,7 @@ def dragon(H, R_top, seed):
                       ((-0.04, 0.6, 0.8), (-0.92, 0.3, -0.25)))
         Rw = _turn(span, back) @ _turn((sx * 6.1, 0.1, 7.0), (0.0, 1.0, -0.3)).T
         w = feather_wing_ops(sx, np.zeros(3))
-        wings += _place(w, root, Rw, 1.3, grow=config.fdm_pick(0.26, 0.3))  # thick enough to print
+        wings += _place(w, root, Rw, 1.3, grow=config.fdm_pick(0.26, 0.38))  # thick enough to print
         ops.append(("add", Ellipsoid(root, (2.2, 2.6, 1.9), Ry), 1.0))
     f = field_from_ops(ops + wings, config.vox(config.fdm_pick(0.14, 0.145)), pad=2.0)
     body = Field(f.lo, f.lo + f.h * (f.n - 1), f.h)

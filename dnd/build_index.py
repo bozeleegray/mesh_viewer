@@ -222,7 +222,8 @@ class Index:
 
 
 def engraved_hp():
-    """key -> second line under the base: "HP 11", "HP 4 (Commoner)", "Folklore", "Player character" or None."""
+    """key -> second line under the base: "HP 11", "HP 4 (Commoner)", "Folklore", "Player character",
+    or None for a figure known to have no SRD stat block, which carries its name only."""
     tree = parse(os.path.join(SRC, "detailkit", "engrave.py"))
     for n in tree.body:
         if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "HP" for t in n.targets):
@@ -244,7 +245,9 @@ def stats(key, name, hp_table, warnings):
     line = hp_table.get(key)
     m = HP_LINE.match(line or "")
     if not m:
-        cols["hp_note"] = line
+        if line is None and key not in hp_table:
+            print(f"warning: {key} is missing from the HP table of detailkit/engrave.py", file=sys.stderr)
+        cols["hp_note"] = line or ("No SRD stat block" if key in hp_table else None)
         return cols, None
     cols["hp"] = int(m.group(1))
     wanted = extra.STAT_BLOCKS.get(key) or m.group(2) or name
