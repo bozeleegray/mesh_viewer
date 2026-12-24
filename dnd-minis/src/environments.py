@@ -366,6 +366,7 @@ ENVIRONMENTS = {
     "zmey": ("repo", ["mountain", "hills", "forest"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
+    "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
