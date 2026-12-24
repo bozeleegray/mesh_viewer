@@ -13,6 +13,10 @@
   sun_disk, jaguar_mask, serpent_band, step_fret     carved motifs in face-local relief (original designs).
   serpent_head            balustrade-foot serpent head.
   brazier, bowl, jar      furnishings.
+  rring, rpath            rounded-rectangle (or stadium) outlines and samples round them.
+  palm_thatch             steep sawtooth palm-thatch roof over a rounded plan, with the matching wall-top kerb.
+  pole_daub_wall          pole-and-daub wall: daub with fallen patches, bare poles under the eave, pole ribs inside.
+  three_stone_hearth, metate    hearth and grinding stone.
 
 FDM (--fdm): leaves, fronds and blades are at least 1.2 to 1.6 mm thick and fern fronds have blunt notches; jars get a
 plain collar instead of a flared lip, bands and mouth; small jaguar masks (under 3.2) keep a closed snarl without spots;
@@ -30,7 +34,7 @@ from detailkit.config import fdm_pick
 from detailkit.sdf import Func, Noise3
 from village.ud_deepworks import frustum, hull, inset, on_side, side_len  # noqa: F401  (part of this kit's interface)
 from village.ud_kit import PH, ball, lathe, polar, rock, turn
-from village.vkit import G, D, U, box, cyl, cyl_y
+from village.vkit import CLEAR, G, D, U, box, cyl, cyl_y
 
 
 # ------------------------------------------------------------------ ground
@@ -508,3 +512,132 @@ def brazier(x, y, z, h=7.0, r=2.8, rng=None):
         qx, qy = polar(x, y, d * r * 1.35, a + 50)
         m.append(Manifold.batch_hull([ball(px, py, z + h + 0.7, 1.15, seg=10), ball((px + qx) / 2, (py + qy) / 2, z + h + 0.7 + f * 0.5, 1.0, seg=10), ball(qx * 0.4 + px * 0.6, qy * 0.4 + py * 0.6, z + h + 0.7 + f, fdm_pick(0.45, 0.6), seg=8)]))
     return U(m)
+
+
+# ------------------------------------------------------------------ pole-and-thatch dwellings (batch 3)
+def rring(cx, cy, ax, ay, d, z, k=8):
+    """Points at height z of the plan outline offset by d from the core rectangle |x| <= ax, |y| <= ay (centred on
+    (cx, cy)): a rounded rectangle for d > 0 (a stadium when ay = 0), the shrunk rectangle for d < 0."""
+    if d <= 0:
+        bx, by = max(ax + d, 0.0), max(ay + d, 0.0)
+        return [(cx + sx * bx, cy + sy * by, z) for sx in (-1, 1) for sy in (-1, 1)]
+    out = []
+    for sx, sy, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for i in range(k + 1):
+            a = math.radians(a0 + 90 * i / k)
+            out.append((cx + sx * ax + d * math.cos(a), cy + sy * ay + d * math.sin(a), z))
+    return out
+
+
+def rpath(cx, cy, ax, ay, d, step):
+    """(x, y, nx, ny) samples about `step` apart round the outline rring(..., d), with outward normals."""
+    segs = []
+    for (sx, sy, a0) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        segs.append(("arc", sx * ax, sy * ay, a0))
+    out = []
+    for i, (_, x0, y0, a0) in enumerate(segs):
+        n = max(1, int(round(d * math.pi / 2 / step)))
+        for j in range(n):
+            a = math.radians(a0 + 90 * j / n)
+            out.append((cx + x0 + d * math.cos(a), cy + y0 + d * math.sin(a), math.cos(a), math.sin(a)))
+        a1 = math.radians(a0 + 90)
+        nx, ny = math.cos(a1), math.sin(a1)
+        _, x1, y1, _ = segs[(i + 1) % 4]
+        L = math.hypot(x1 - x0, y1 - y0)
+        m = int(L // step)
+        for j in range(m):
+            t = (j + 0.5) / m
+            out.append((cx + x0 + (x1 - x0) * t + d * nx, cy + y0 + (y1 - y0) * t + d * ny, nx, ny))
+    return out
+
+
+def _slab(cx, cy, ax, ay, d, z0, z1, k=8):
+    return hull(rring(cx, cy, ax, ay, d, z0, k) + rring(cx, cy, ax, ay, d, z1, k))
+
+
+def palm_thatch(cx, cy, ax, ay, ri, zw, H, rng, wall=3.0, oe=3.0, course=3.2, top=None, fronds=0.0):
+    """Steep palm-thatch roof over a wall whose inner face is rring(..., ri) and whose top is at zw (wall >= 2.8 thick).
+    Returns (roof, kerb, info). kerb: ring to add on the wall top (1.4 wide, upright to 1.0 mm, then a 45-degree
+    chamfer); the roof's hollow fits over it and then keeps narrowing at 45 degrees, so the roof centres itself and
+    prints upright. The eave soffit rises at 45 degrees from the wall face; the roof is laid in sawtooth courses whose
+    butts are bevelled underneath at 45 degrees and end in a short upright drip face. H: eave to ridge. top: outline offset at the
+    ridge (default: a 1 mm ridge round the core, or a blunt point over a square core). fronds: spacing of palm leaflets laid
+    down-slope on each course (0 = none)."""
+    g = CLEAR + 0.1
+    ro = ri + wall
+    kb = 1.4
+    kerb = U([_slab(cx, cy, ax, ay, ri + kb, zw - 0.01, zw + 1.0), hull(rring(cx, cy, ax, ay, ri + kb, zw + 0.99) + rring(cx, cy, ax, ay, ri + kb - 0.4, zw + 1.4))]) \
+        - _slab(cx, cy, ax, ay, ri, zw - 1, zw + 2)
+    rh = ri + kb + g
+    ze, re = zw + oe, ro + oe
+    rt = top if top is not None else (1.0 - min(ax, ay))
+    zr = ze + H
+    a, dr = 0.9, fdm_pick(0.5, 0.8)                                   # butt overhang, upright drip face
+    S = lambda z: re - a + (rt - re) * (z - ze) / H                   # thatch under the butts; the butts reach out to re
+    core = hull((rring(cx, cy, ax, ay, ro, zw) if oe > 0 else []) + rring(cx, cy, ax, ay, S(ze), ze) + rring(cx, cy, ax, ay, rt, zr))
+    n = max(2, int(round(H / fdm_pick(course, course + 0.6))))
+    zs = [ze + H * i / n for i in range(n + 1)]
+    crs = []
+    for z0, z1 in zip(zs[:-2], zs[1:-1]):                             # 45-degree bevel, drip face, then up to the next course
+        crs.append(hull(rring(cx, cy, ax, ay, S(z0), z0) + rring(cx, cy, ax, ay, S(z0) + a, z0 + a) + rring(cx, cy, ax, ay, S(z0) + a, z0 + a + dr) +
+                        rring(cx, cy, ax, ay, S(z1), z1)))
+    cut = []
+    hol = U([_slab(cx, cy, ax, ay, rh, zw - 1.0, zw + 1.0), hull(rring(cx, cy, ax, ay, rh, zw + 0.99) + rring(cx, cy, ax, ay, -min(ax, ay) + 0.0, zw + 1.0 + rh + min(ax, ay)))])
+    lv = []
+    if fronds:
+        for z0, z1 in zip(zs[:-2], zs[1:-1]):
+            dR, dZ = S(z0) + a - S(z1), z1 - (z0 + a + dr)
+            rm, zm = (S(z0) + a + S(z1)) / 2 - 0.15, (z0 + a + dr + z1) / 2
+            if rm <= 0.6:
+                continue
+            k = math.hypot(dR, dZ)
+            for x, y, nx, ny in rpath(cx, cy, ax, ay, rm, fronds):
+                n = (nx * dZ / k, ny * dZ / k, dR / k)
+                d = (nx * dR + rng.normal(0, 0.15), ny * dR + rng.normal(0, 0.15), -dZ)
+                lv.append(leaf((x - nx * 0.08 * dR, y - ny * 0.08 * dR, zm + 0.12 * dZ), n, d, k * 0.7, fdm_pick(1.9, 2.3)))
+    roof = D(U([core] + crs + lv), cut + [hol])
+    info = {"ze": ze, "zr": zr, "re": re, "S": S, "a": a, "zs": zs}
+    return roof, kerb, info
+
+
+def pole_daub_wall(cx, cy, ax, ay, ri, ro, z0, z1, rng, band=7.0, keep=None):
+    """Pole-and-daub wall between outlines ri and ro from z0 to z1: smooth daub with fallen patches below, a band of
+    bare upright poles under the eave, pole ribs on the inner face. keep(x, y): False where no rib groove may go (doors)."""
+    m = _slab(cx, cy, ax, ay, ro, z0, z1) - _slab(cx, cy, ax, ay, ri, z0 - 1, z1 + 1)
+    rp = fdm_pick(0.75, 0.85)
+    zb = z1 - band
+    cuts = [_slab(cx, cy, ax, ay, ro + 2, zb, z1 + 1) - _slab(cx, cy, ax, ay, ro - 2 * rp + 0.2, zb - 1, z1 + 2)]
+    poles = [cyl(x - nx * rp, y - ny * rp, zb - 0.5, rp, z1 - zb + 0.5, 12) for x, y, nx, ny in rpath(cx, cy, ax, ay, ro, 2 * rp + fdm_pick(0.35, 0.5))]
+    for x, y, nx, ny in rpath(cx, cy, ax, ay, ri, fdm_pick(2.4, 3.0)):  # pole ribs inside: grooves between them
+        if keep is not None and not keep(x, y):
+            continue
+        g = fdm_pick(0.4, 0.55)
+        cuts.append(hull([(x + nx * e - ny * w, y + ny * e + nx * w, z) for e in (-1.0, 0.35) for w in (-g / 2, g / 2) for z in (z0 + 0.4, z1 - 0.6)]))
+    pts = rpath(cx, cy, ax, ay, ro, 9.0)
+    for i in rng.choice(len(pts), size=min(5, len(pts)), replace=False):  # daub fallen away in patches
+        x, y, nx, ny = pts[i]
+        zc = rng.uniform(z0 + 4, zb - 4)
+        w, h = rng.uniform(2.4, 3.6), rng.uniform(2.2, 3.4)
+        cuts.append(hull([(x + nx * e - ny * u * w, y + ny * e + nx * u * w, zc + v * h) for e in (-0.5, 1.0)
+                          for u, v in ((-1, 0), (-0.5, 0.8), (0.6, 0.9), (1, 0.1), (0.4, -0.8), (-0.6, -0.7))]))
+    return U([D(m, cuts)] + poles)
+
+
+def three_stone_hearth(x, y, z, r=3.2, rng=None):
+    """Three hearth stones round a bed of ash and embers, a clay griddle resting on them."""
+    rng = rng or np.random.default_rng(3)
+    m = [cyl(x, y, z - 0.3, r * 0.95, 0.75, 24)]
+    a0 = rng.uniform(0, 120)
+    m += [ball(*polar(x, y, r * 0.78, a0 + 120 * k), z + 0.9, 1.25, (1.1, 1.0, 1.0), 14) for k in range(3)]
+    m += [ball(x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), z + 0.3, fdm_pick(0.55, 0.7), seg=8) for _ in range(4)]
+    m.append(lathe([(0, 0), (r * 0.9, 0), (r * 0.95, 0.7), (r * 0.85, 1.4), (0, 1.2)], x, y, z + 2.0, 28))   # griddle
+    return U(m)
+
+
+def metate(x, y, z, ang=0.0, L=7.0):
+    """Grinding stone on three stubby legs with its hand stone lying on it, rising towards the back."""
+    s = hull([(a, b, c) for a, b, c in ((-L / 2, -2.4, 1.6), (L / 2, -2.4, 1.6), (-L / 2, 2.4, 2.4), (L / 2, 2.4, 2.4),
+                                         (-L / 2 + 0.5, -2.0, 0.2), (L / 2 - 0.5, -2.0, 0.2), (-L / 2 + 0.5, 2.0, 0.8), (L / 2 - 0.5, 2.0, 0.8))])
+    legs = [lathe([(0, -0.2), (1.0, -0.2), (0.8, 1.6), (0, 1.6)], q, w, 0, 12) for q, w in ((-L / 2 + 1.2, -1.4), (L / 2 - 1.2, -1.4), (0, 1.6))]
+    mano = Manifold.batch_hull([ball(-L / 2 + 0.6, 0.2, 2.7, 0.85, seg=12), ball(L / 2 - 0.6, 0.2, 2.7, 0.85, seg=12)])
+    return U([s] + legs + [mano]).rotate((0, 0, ang)).translate((x, y, z))
