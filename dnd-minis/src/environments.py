@@ -113,6 +113,7 @@ ENVIRONMENTS = {
     "farmer": ("assigned", ["urban"]),
     "fire_elemental": ("srd", ["laboratory", "plane-of-fire"]),
     "flameskull": ("repo", ["tomb"]),
+    "demilich": ("repo", ["tomb"]),
     "flesh_golem": ("srd", ["any"]),
     "flying_sword": ("srd", ["laboratory", "ruins"]),
     "gargoyle": ("srd", ["hills", "laboratory", "mountain", "plane-of-earth", "ruins", "temple", "tomb",
