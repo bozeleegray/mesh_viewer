@@ -87,7 +87,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (69)
+## caves (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -139,6 +139,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Onamazu | `onamazu` | monster | M | repo |
@@ -161,7 +162,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (40)
+## coast (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -175,10 +176,12 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Jörmungandr | `jormungandr` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Kraken | `kraken` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
@@ -343,7 +346,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (127)
+## forest (130)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -374,6 +377,7 @@ Figures tagged `any` are listed once, at the end.
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
+| Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -405,6 +409,7 @@ Figures tagged `any` are listed once, at the end.
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hoko | `hoko` | monster | M | repo |
+| Hulder | `hulder` | monster | M | repo |
 | Humbaba | `humbaba` | monster | L | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
@@ -435,6 +440,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Ratatoskr | `ratatoskr` | monster | S | repo |
 | Rusalka | `rusalka` | monster | M | repo |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
@@ -475,7 +481,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (85)
+## grassland (87)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -550,10 +556,12 @@ Figures tagged `any` are listed once, at the end.
 | Rhinoceros | `rhinoceros` | monster | L | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
+| Sleipnir | `sleipnir` | monster | L | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
+| Valkyrie | `valkyrie` | monster | M | repo |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
@@ -565,7 +573,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (76)
+## hills (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -606,6 +614,7 @@ Figures tagged `any` are listed once, at the end.
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -740,7 +749,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (100)
+## mountain (103)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -764,6 +773,7 @@ Figures tagged `any` are listed once, at the end.
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fenrir | `fenrir` | monster | L | repo |
 | Fujin | `fujin` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -819,6 +829,7 @@ Figures tagged `any` are listed once, at the end.
 | Satori | `satori` | monster | M | repo |
 | Shuten-doji | `shuten_doji` | monster | M | repo |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
+| Sleipnir | `sleipnir` | monster | L | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
@@ -828,6 +839,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll | `troll` | monster | L | srd |
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
+| Valkyrie | `valkyrie` | monster | M | repo |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
@@ -1234,7 +1246,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (68)
+## underdark (69)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1284,6 +1296,7 @@ Figures tagged `any` are listed once, at the end.
 | Mind Flayer | `mind_flayer` | monster | M | repo |
 | Minotaur | `minotaur` | monster | L | srd |
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
+| Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -1441,7 +1454,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (57)
+## water (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1474,8 +1487,10 @@ Figures tagged `any` are listed once, at the end.
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
 | Jorogumo | `jorogumo` | monster | L | repo |
+| Jörmungandr | `jormungandr` | monster | L | repo |
 | Kappa | `kappa` | monster | S | repo |
 | Kelpie | `kelpie` | monster | L | repo |
+| Kraken | `kraken` | monster | L | repo |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
