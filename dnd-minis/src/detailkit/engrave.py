@@ -350,6 +350,8 @@ HP = {
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
+    # SRD 5.2 exact name (no such stat block in SRD 5.1)
+    "troll_limb": "HP 14", "bugbear_stalker": "HP 65",
     "oillipheist": "Folklore",
     "balor": "Folklore",
     "fear_gorta": "Folklore",

@@ -261,6 +261,8 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "medusa": "detailed.medusa",
           "green_hag": "detailed.green_hag",
           "troll": "detailed.troll",
+          "troll_limb": "detailed.troll_limb",
+          "bugbear_stalker": "detailed.bugbear_stalker",
           "amanojaku": "detailed.amanojaku",
           "lich": "detailed.lich",
           "salamander": "detailed.salamander",
