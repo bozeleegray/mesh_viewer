@@ -514,7 +514,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (98)
+## grassland (99)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -602,6 +602,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
+| Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
@@ -720,7 +721,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (63)
+## jungle (64)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -781,6 +782,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
+| Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Unicorn | `unicorn` | monster | L | srd |
