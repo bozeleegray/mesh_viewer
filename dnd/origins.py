@@ -102,6 +102,7 @@ ORIGINS = {
     "Cat-sìth": ("scottish, irish", "cat_sith"),
     "Cailleach": ("scottish, irish", "cailleach"),
     "Sluagh": ("scottish, irish", "sluagh"),
+    "Shellycoat": ("scottish, britannic", "shellycoat"),
     "Brownie (folklore)": ("scottish", "brownie"),
     "Leprechaun": ("irish", "leprechaun"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit

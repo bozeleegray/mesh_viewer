@@ -341,6 +341,7 @@ HP = {
     "cat_sith": "Folklore",
     "cailleach": "Folklore",
     "sluagh": "Folklore",
+    "shellycoat": "Folklore",
     "brownie": "Folklore",
     "barghest": "Folklore",
     "leprechaun": "Folklore",

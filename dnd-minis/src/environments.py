@@ -350,6 +350,7 @@ ENVIRONMENTS = {
     "cat_sith": ("repo", ["feywild", "hills"]),
     "cailleach": ("repo", ["arctic", "hills", "mountain"]),
     "sluagh": ("repo", ["hills", "grassland", "ruins", "shadowfell"]),
+    "shellycoat": ("repo", ["water", "hills", "feywild"]),
     "brownie": ("repo", ["urban", "hills", "grassland"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
