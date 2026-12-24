@@ -143,6 +143,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "zmey": "detailed.zmey",
           "intellect_devourer": "detailed.intellect_devourer",
           "nothic": "detailed.nothic",
+          "dragon_turtle": "detailed.dragon_turtle",
           "leprechaun": "detailed.leprechaun",
           "knocker": "detailed.knocker",
           "fachan": "detailed.fachan",
