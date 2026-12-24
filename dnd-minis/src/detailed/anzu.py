@@ -1,6 +1,6 @@
 """Anzû, Large, 50 mm base: the storm bird of Mesopotamian myth (Sumerian Imdugud), a giant eagle with the head of
 a lion, which stole the Tablet of Destinies from Enlil and fled to the mountains. It stands on its crag as on the
-copper relief from Tell al-'Ubaid (British Museum 1919,1011.4874): front on, wings spread, each foot clamped on the
+copper relief from Tell al-'Ubaid (British Museum, museum number 114308): front on, wings spread, each foot clamped on the
 haunches of a stag.
 
 Detail pass: rebuilt at full size (it was a small ringed barrel of a body, scaled up from the 25 mm frame).
@@ -28,7 +28,7 @@ from scipy.ndimage import gaussian_filter
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Ellipsoid, Field, Func, Noise3, Sphere, rot_matrix, smax
+from detailkit.sdf import Ellipsoid, Field, Func, Noise3, Sphere, rot_matrix, smax
 from detailed.canine import FlatCone, _basis, _n
 from detailed.undead import Tube, spline
 
@@ -115,7 +115,7 @@ def _crag(f, H, seed):
     for i, (x, y, r, h, lx, ly) in enumerate((
             (0.6, 9.6, 5.4, 7.3, -6, 2), (-6.4, 10.2, 4.4, 4.9, -5, -8), (7.4, 10.0, 4.6, 5.4, -6, 8), (-12.6, 8.0, 3.6, 3.6, -4, -10),
             (13.4, 7.6, 3.4, 3.2, -4, 10), (0.4, 15.6, 4.2, 3.6, -12, 0), (-8.6, 15.0, 3.0, 2.4, -10, -6), (9.4, 15.0, 2.8, 2.8, -10, 6),
-            (0.3, -7.0, 2.9, 5.6, 4, 0))):
+            (0.3, -6.7, 3.3, 5.8, 0, 0))):
         f.add(_block((x, y), H, r, h, (lx, ly), seed + 7 * i + 3, sides=5 + i % 3, slope=0.28), k=0.08)
     for _ in range(30):
         a, rr = rng.uniform(0, 2 * math.pi), rng.uniform(13.5, 21.8)
@@ -199,7 +199,7 @@ def _stag(f, sx, H, seed):
     cuts, locks = [], []
     if not config.FDM:
         for i, x in enumerate(np.arange(2.2, 12.4, 0.62)):
-            for j in range(9):
+            for j in range(14):
                 a = math.radians(-100 + 24 * j + 12 * (i % 2) + rng.uniform(-5, 5))  # round the barrel, belly to back
                 tp = f.surface_point(P(x, -0.9, 3.0), (0, -math.cos(a), math.sin(a)), t_max=4.5)
                 if tp is None or tp[2] < z0 + 0.8:
@@ -286,12 +286,13 @@ def _wing(f, sx, H, rng):
                 ops.append(("add", _feather(p + N * face * off * k - d * 0.15, d - N * face * 0.05, N * face + side * 0.14 * face,
                                             L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.45),
                                             lift=0.12, barbs=0.09, point=5.0), 0.04))
-        for j in range(26):  # marginal coverts rolling over the leading edge
-            s = 0.05 + 0.93 * j / 26
-            p, d, N, L = frame_at(s)
-            for u, l_ in ((0.55, 2.5), (-0.35, 2.3)):
+        for u, n in ((-0.45, 16), (0.2, 17), (0.78, 16)):  # marginal coverts, shingled over the leading edge and laid round it
+            for j in range(n):
+                s = 0.02 + 0.95 * (j + 0.5 * (n == 17)) / n
+                p, d, N, L = frame_at(s)
                 o = _n(N * face * math.sqrt(1 - u * u) - d * u)
-                ops.append(("add", _feather(p + o * (rad(s) - 0.16), d + o * 0.04, o, l_, 0.86, 0.3, lift=0.05, point=3.0), 0.05))
+                ops.append(("add", _feather(p + o * (rad(s) - 0.12), d - o * float(d @ o) + o * 0.06, o, 2.0 if u < 0.7 else 1.8, 0.86 - 0.12 * s, 0.34,
+                                            lift=-0.25, point=2.6), 0.05))
     f.apply_ops(ops)
 
 
@@ -324,13 +325,13 @@ def _foot(f, hc, c0, ank, sx, up0, s=1.12):
         ops.append(("add", _limb([e + g * 0.1, e + d * 0.9 + g * 0.55, e + d * 1.9 + g * 0.4, e + d * 2.7 - g * 0.7], [0.5 * s, 0.44 * s, fp(0.38, 0.52), fp(0.26, 0.5)], 5), 0.04))
         if not config.FDM:  # scutes over the toe
             D_ = np.array(spline(Q, 4))
-            for i in range(1, len(D_) - 1):
+            for i in range(5, len(D_) - 1, 2):
                 dd = _n(D_[i + 1] - D_[i - 1])
                 gg = _n(np.interp(i / (len(D_) - 1), [0, 1], [0, 1]) * path[-1][1] + (1 - i / (len(D_) - 1)) * up0)
                 gg = _n(gg - dd * float(gg @ dd))
                 lt = np.cross(dd, gg)
                 rr = float(np.interp(i / (len(D_) - 1), np.linspace(0, 1, len(rs)), rs)) * 1.04
-                late.append(("sub", _limb([D_[i] + (gg * math.cos(b) + lt * math.sin(b)) * rr - dd * 0.14 * math.cos(b) for b in np.linspace(-1.1, 1.1, 5)], [0.1] * 5, 2), 0.05))
+                late.append(("sub", _limb([D_[i] + (gg * math.cos(b) + lt * math.sin(b)) * rr - dd * 0.14 * math.cos(b) for b in np.linspace(-1.1, 1.1, 5)], [0.13] * 5, 2), 0.08))
     f.apply_ops(ops)
     if not config.FDM:  # scutes across shank and toes
         cuts = late
@@ -361,7 +362,7 @@ def _head(f, hc, HM, s, rng):
     ops = [("add", E((0, 0.2, 0.15), (1.4, 1.4, 1.25)), 0.3 * k), ("add", E((0, -0.7, 0.55), (1.0, 0.7, 0.6)), 0.35 * k),
            ("add", T([(0, -0.8, 0.45), (0, -1.6, 0.2), (0, -2.25, 0.02)], [0.72, 0.62, 0.52]), 0.3 * k)]  # broad nose bridge
     for x in (-1, 1):
-        ops += [("add", E((x * 1.05, -0.45, -0.22), (0.62, 0.95, 0.66)), 0.45 * k), ("add", E((x * 0.46, -2.0, -0.32), (0.56, 0.6, 0.42)), 0.18 * k)]
+        ops += [("add", E((x * 0.9, -0.55, -0.32), (0.55, 0.95, 0.55)), 0.5 * k), ("add", E((x * 0.46, -2.0, -0.32), (0.56, 0.6, 0.42)), 0.18 * k)]
     ops += [("sub", E((0, -1.75, -1.12), (0.68, 1.35, 0.5), rot_matrix(17, 0, 0)), 0.12 * k),
             ("add", Ellipsoid(L(*J(0, -1.15, -0.95)), np.array([0.78, 1.15, 0.36]) * s, HM @ Rj), 0.25 * k),
             ("add", Ellipsoid(L(*J(0, -1.95, -0.98)), np.array([0.5, 0.42, 0.42]) * s, HM @ Rj), 0.18 * k),
@@ -370,18 +371,17 @@ def _head(f, hc, HM, s, rng):
     ops += [("add", E((0, -2.5, 0.06), (0.5, 0.2, 0.2)), 0.08 * k), ("add", E((0, -2.52, -0.12), (0.24, 0.18, 0.2)), 0.08 * k), ("sub", T([(0, -2.62, -0.2), (0, -2.52, -0.55)], [0.055, 0.055], 2), 0.04 * k)]
     for x in (-1, 1):
         ops += [("sub", E((x * 0.27, -2.7, 0.0), (0.14, 0.13, 0.08)), 0.03 * k),
-                ("sub", E((x * 0.72, -1.38, 0.3), (0.42, 0.4, 0.27), rot_matrix(0, -x * 22, 0)), 0.1 * k),
-                ("add", Sphere(L(x * 0.72, -1.17, 0.29), 0.31 * s), 0.02 * k),
-                ("add", T([(x * 0.22, -1.62, 0.44), (x * 0.65, -1.45, 0.66), (x * 1.18, -0.95, 0.92)], [0.22, 0.32, 0.26]), 0.28 * k),  # brow, angled in
-                ("add", T([(x * 0.42, -1.72, 0.06), (x * 0.78, -1.42, 0.0), (x * 1.08, -1.05, 0.2)], [0.12, 0.13, 0.12]), 0.06 * k),  # lower lid
+                ("sub", E((x * 0.72, -1.5, 0.3), (0.42, 0.5, 0.3), rot_matrix(0, -x * 22, 0)), 0.12 * k),
+                ("add", Sphere(L(x * 0.68, -1.12, 0.28), 0.34 * s), 0.02 * k),
+                ("add", T([(x * 0.24, -1.62, 0.52), (x * 0.62, -1.36, 0.76), (x * 1.02, -0.9, 0.86)], [0.2, 0.26, 0.2]), 0.22 * k),  # brow, angled in
+                ("add", T([(x * 0.4, -1.6, 0.06), (x * 0.74, -1.36, -0.06), (x * 1.04, -0.98, 0.16)], [0.12, 0.13, 0.12]), 0.06 * k),  # lower lid
                 ("add", T([(x * 0.62, -2.28, -0.42), (x * 0.86, -1.7, -0.52), (x * 0.92, -1.05, -0.75), (x * 0.82, -0.75, -1.2)], [0.15, 0.17, 0.17, 0.15]), 0.07 * k),  # lip
                 ("add", T([J(x * 0.6, -0.9, -0.68), J(x * 0.52, -1.55, -0.66), J(x * 0.3, -2.1, -0.68)], [0.15, 0.15, 0.14]), 0.07 * k),
                 ("add", T([(x * 0.4, -2.12, -0.55), (x * 0.4, -2.2, -0.95), (x * 0.36, -2.1, -1.3)], [0.18, 0.16, fp(0.11, 0.2)]), 0.04 * k),  # canines
                 ("add", T([J(x * 0.36, -1.98, -0.72), J(x * 0.37, -2.08, -0.38), J(x * 0.35, -2.02, -0.05)], [0.18, 0.15, fp(0.11, 0.2)]), 0.04 * k)]
         if not config.FDM:
-            for j in range(3):  # snarl folds from the nose to the cheek, whisker pits
-                ops.append(("sub", T([(x * 0.16, -1.72 - 0.17 * j, 0.62 - 0.1 * j), (x * 0.5, -1.72 - 0.17 * j, 0.3 - 0.1 * j)], [0.06, 0.06], 2), 0.05 * k))
-                ops += [("sub", Sphere(L(x * (0.74 + 0.06 * i), -2.42 + 0.22 * i, -0.18 - 0.13 * j), 0.045 * s), 0.03 * k) for i in range(3)]
+            for j in range(2):  # soft folds of the snarl either side of the bridge
+                ops.append(("sub", T([(x * 0.2, -1.8 - 0.26 * j, 0.68 - 0.1 * j), (x * 0.52, -1.72 - 0.26 * j, 0.4 - 0.12 * j)], [0.09, 0.09], 2), 0.3 * k))
             for j in range(3):  # cheek teeth
                 ops.append(("add", T([(x * 0.55, -1.75 + 0.32 * j, -0.58), (x * 0.55, -1.75 + 0.32 * j, -0.88)], [0.15, 0.09], 2), 0.03 * k))
     for j in range(4):  # incisors
@@ -390,11 +390,11 @@ def _head(f, hc, HM, s, rng):
     f.apply_ops(ops)
     det = []
     for x in (-1, 1):
-        det.append(("sub", Sphere(L(x * 0.74, -1.5, 0.27), 0.09 * s), 0.02 * k))
-        for j in range(8):  # short locks framing the face
-            a = math.radians(-82 + 24 * j)
-            det.append(("add", _lock(L(x * 1.32 * math.cos(a), -0.05, 0.05 + 1.3 * math.sin(a)), HM @ np.array([x * 0.9 * math.cos(a), 0.55, 0.8 * math.sin(a) - 0.1]),
-                                     HM @ np.array([0, 0.7, -0.4]), 2.7, 0.78), 0.14))
+        det.append(("sub", Sphere(L(x * 0.71, -1.49, 0.27), 0.095 * s), 0.02 * k))
+        for j in range(11):  # short locks framing the face
+            a = math.radians(-84 + 17 * j)
+            det.append(("add", _lock(L(x * 1.34 * math.cos(a), -0.3 + 0.25 * max(0, math.sin(a)), 0.02 + 1.26 * math.sin(a)), HM @ np.array([x * 0.9 * math.cos(a), 0.55, 0.8 * math.sin(a) - 0.1]),
+                                     HM @ np.array([0, 0.9, -0.4]), 2.6, 0.58), 0.1))
         b0, tip = L(x * 1.0, 0.15, 0.9), L(x * 1.78, 0.35, 1.6)  # round ears
         op = HM @ _n(np.array([x * 0.35, -0.9, 0.2]))
         t = fp(1.0, 1.25)
@@ -414,12 +414,12 @@ def build(seed=1919):
     P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
     f = Field((-25.0, -23.2, H - 0.6), (25.0, 23.2, H + 39.5), config.vox(0.155))
     _crag(f, H, seed)
-    out_ = _n(np.array([0, -0.9, 0.44]))  # the tablet leans back on the block in front
+    out_ = _n(np.array([0, -0.83, 0.56]))  # the tablet leans back on the block in front
     upv = _n(np.cross(out_, (1.0, 0, 0)))
     upv = upv if upv[2] > 0 else -upv
     acr = np.cross(upv, out_)
     roll = math.radians(-7)
-    _tablet(f, P(0.2, -11.6, 4.0), np.stack([acr * math.cos(roll) + upv * math.sin(roll), upv * math.cos(roll) - acr * math.sin(roll), out_], 1))
+    _tablet(f, P(0.2, -11.3, 3.75), np.stack([acr * math.cos(roll) + upv * math.sin(roll), upv * math.cos(roll) - acr * math.sin(roll), out_], 1))
     for sx in (-1, 1):
         _stag(f, sx, H, seed + sx)
     # ---- body, also alone in b, where feather roots are found
@@ -490,9 +490,6 @@ def build(seed=1919):
     for sx, hp, kn, an in legs:
         shingle(hp, kn, 2.6, _n(kn - hp) + _n(an - kn) * 0.7, 1.15, 2.3, 0.74, skip=lambda q, sx=sx: q[0] * sx < 1.2)
         shingle(kn, kn + (an - kn) * 0.75, 1.6, _n(an - kn), 0.85, 2.1, 0.62, lift=0.3)
-        for i in range(1, 12, 2):  # shoulder, out to the elbow
-            q = arm[sx][i]
-            shingle(q, q + (arm[sx][i + 1] - q) * 0.3, 2.1 if i < 15 else 1.5, (sx * 0.25, 0.1, -1.0), 3.0, 2.1 - 0.02 * i, 0.68 - 0.004 * i, t_max=3.4)
     # ---- mane: rings of locks from the nape forward, so the front ones lie on top
     s = 1.95
     HM = rot_matrix(3, 0, -12)
@@ -502,10 +499,10 @@ def build(seed=1919):
     f.apply_ops(mass)
     locks = []
     for i, z in enumerate(np.linspace(23.4, 29.6, 6)):  # down the throat and breast, the upper rows on top
-        for x in np.linspace(-3.6, 3.6, 8) + (0.26 if i % 2 else -0.26):
+        for x in np.linspace(-3.7, 3.7, 10) + (0.2 if i % 2 else -0.2):
             p = b.surface_point(P(0.55 * x, 0.0, z), (0.2 * x, -1.0, 0), t_max=7.0)
             if p is not None:
-                locks.append(_lock(p + (0, 0.3, 0), (0.12 * x, -0.25, -1.0), (rng.uniform(-0.45, 0.45), 0.35, -0.2), rng.uniform(2.9, 3.8), 0.78))
+                locks.append(_lock(p + (0, 0.3, 0), (0.12 * x, -0.25, -1.0), (rng.uniform(-0.45, 0.45), 0.35, -0.2), rng.uniform(2.9, 3.8), 0.66))
     rings = 7
     for i in range(rings - 1, -1, -1):
         q = i / (rings - 1)
@@ -513,7 +510,7 @@ def build(seed=1919):
         axm = _n((HM @ np.array([0, 1.0, 0])) * (1 - q) + np.array([0, 0.35, -0.95]) * q)
         uu = _n(np.cross((1.0, 0, 0), axm))
         vv = np.cross(axm, uu)
-        n = 17 + i % 2
+        n = 23 + i % 2
         for j in range(n):
             a = 2 * math.pi * (j + 0.5 * (i % 2)) / n + rng.uniform(-0.08, 0.08)
             rd = uu * math.cos(a) + vv * math.sin(a)
@@ -521,10 +518,10 @@ def build(seed=1919):
             if p is None or (rd[1] < -0.4 and i > 1):
                 continue
             low = max(0.0, -rd[2])
-            d = axm * (0.45 + 0.35 * q - 0.3 * low) + rd * (0.95 - 0.6 * q) + np.array([0, 0, -0.1 - 0.7 * low - 0.3 * q])
-            locks.append(_lock(p - rd * 0.6, d, HM @ np.array([rng.uniform(-0.4, 0.4), 0.7, -0.7]), (3.6 + 0.6 * q + 0.8 * low) * rng.uniform(0.85, 1.15), 0.92 * rng.uniform(0.85, 1.1)))
+            d = axm * (0.45 + 0.35 * q - 0.3 * low) + rd * (0.85 - 0.5 * q) + np.array([0, 0, -0.1 - 0.7 * low - 0.3 * q])
+            locks.append(_lock(p - rd * 0.6, d, HM @ np.array([rng.uniform(-0.5, 0.5), 1.3, -1.7]), (3.9 + 0.6 * q + 0.8 * low) * rng.uniform(0.8, 1.2), 0.76 * rng.uniform(0.85, 1.15)))
     for q in locks:
-        f.add(q, k=0.15)
+        f.add(q, k=0.1)
     _head(f, hc, HM, s, rng)
     if config.FDM:
         # round the knife edges a 0.4 mm nozzle cannot draw, and thicken everything
