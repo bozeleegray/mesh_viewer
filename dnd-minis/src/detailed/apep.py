@@ -95,7 +95,7 @@ def build(seed=4711):
     try:
         gs.body_path, gs._rattle = body_path, tail_tip
         gs.textured_base = lambda D, kind, seed=0: (_Base(), H)
-        fig = gs.build(seed)
+        fig = gs.build_coil(seed)
     finally:
         gs.body_path, gs._rattle, gs.textured_base = orig[:3]
         gs.META.clear()
