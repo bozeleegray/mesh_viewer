@@ -331,6 +331,7 @@ HP = {
     "nixie": "Folklore",
     "fachan": "Folklore",
     "cu_sith": "Folklore",
+    "cat_sith": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
     "nidhogg": "Myth",
