@@ -91,6 +91,7 @@ ORIGINS = {
     "Night hag": ("britannic", "night_hag"),
     "Will-o'-the-wisp": ("britannic, scottish, irish, germanic", "will_o_wisp"),
     "Trow (folklore)": ("scottish", "drow"),
+    "Each-uisge": ("scottish, irish", "each_uisge"),
     "Kelpie": ("irish", "kelpie"),
     "Dullahan": ("irish", "headless_horseman"),
     "Banshee": ("irish", "banshee"),
