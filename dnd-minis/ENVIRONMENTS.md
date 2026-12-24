@@ -88,7 +88,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (72)
+## caves (75)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -106,6 +106,7 @@ Figures tagged `any` are listed once, at the end.
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Flumph | `flumph` | monster | S | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -122,6 +123,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
 | Grootslang | `grootslang` | monster | L | repo |
@@ -148,6 +150,7 @@ Figures tagged `any` are listed once, at the end.
 | Onamazu | `onamazu` | monster | M | repo |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Piercer | `piercer` | monster | M | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
@@ -1313,7 +1316,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (70)
+## underdark (73)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1333,6 +1336,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar | `duergar` | monster | M | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Flumph | `flumph` | monster | S | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -1352,6 +1356,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
+| Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
@@ -1371,6 +1376,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Piercer | `piercer` | monster | M | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
