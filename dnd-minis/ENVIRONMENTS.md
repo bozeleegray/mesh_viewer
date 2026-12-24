@@ -301,7 +301,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (48)
+## feywild (49)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -341,6 +341,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr | `satyr` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -492,7 +493,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (93)
+## grassland (94)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -538,6 +539,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -590,7 +592,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (89)
+## hills (90)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -664,6 +666,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
@@ -1127,7 +1130,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (59)
+## swamp (60)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1159,6 +1162,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1365,7 +1369,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (133)
+## urban (134)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1408,6 +1412,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
+| Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
@@ -1503,7 +1508,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (64)
+## water (65)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1559,6 +1564,7 @@ Figures tagged `any` are listed once, at the end.
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Selkie | `selkie` | monster | M | repo |
+| Shellycoat | `shellycoat` | monster | S | repo |
 | Shojo | `shojo` | monster | M | repo |
 | Siren | `siren` | monster | M | repo |
 | Sobek | `sobek` | monster | M | repo |

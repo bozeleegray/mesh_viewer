@@ -6,7 +6,14 @@ deep-set eye hollows under a heavy brow of wind and a wide howling mouth, with t
 round it. Two gust arms curl out of the upper funnel, one reaching forward to its right, one
 sweeping back to its left, each ending in a tight curl. Debris caught in the wind: pebbles, leaves
 and a snapped branch carried round in the bands. Base: rocky ground with spiral dust ridges and
-pebbles. Engraved HP 90 (SRD 5.1 Air Elemental)."""
+pebbles. Engraved HP 90 (SRD 5.1 Air Elemental).
+
+Detail pass (#61, Personal#679): most of the issue (the sculpted face with brow, sockets and howling
+mouth, breath ribbons, the spiralling crown lip with streaks, the shield and cart-wheel debris) was
+already in place. The gust arms are now flat sheets of wind (half-thickness 0.62 mm, was 1.0) that thin
+toward the curl, and they fray into five flat streaks each (were three round tubes) peeling off their
+edges. Voxel 0.14 -> 0.145 (891k triangles, near the 900k cap), and the body is clipped to the base
+footprint."""
 import math
 
 import numpy as np
@@ -27,7 +34,7 @@ TOP = 40.0  # funnel height above the ground plane (mm)
 def build(seed=61):
     D = META["diam"]
     R, H, _ = base_dims(D)
-    h = config.vox(0.14)
+    h = config.vox(0.145)  # (0.14 sat at 891k triangles, near the 900k cap)
     g = H + 0.1
     z1 = g + TOP
 
@@ -82,14 +89,16 @@ def build(seed=61):
     for arm, w0 in ((arm_r, 3.4), (arm_l, 3.2)):
         d = np.asarray(arm[2]) - np.asarray(arm[0])
         nrm = _n(np.cross(d, (0, 0, 1.0)))  # thickness across the plane of the curl
-        ops += ribbon_ops(arm, w0 * 1.1, 0.9, 1.0, 0.5, nrm, n=6, k=0.9, ease=1.1)
-        # frayed streaks splitting off along the arm and trailing below it
-        for j, (dw, dz) in enumerate(((1.0, -1.6), (-1.1, -1.2), (0.2, -2.6))):
-            base_i = 1 + (j % 2)
-            pts = [np.asarray(arm[base_i]) * 0.97,
-                   np.asarray(arm[base_i + 1]) + nrm * dw + (0, 0, dz),
-                   np.asarray(arm[base_i + 2]) + nrm * dw * 1.6 + (0, 0, dz * 1.4)]
-            ops += tube_ops(pts, 1.1, config.r_haft(0.5), n=6, k=0.5, ease=0.8)
+        # a flat sheet of wind (it read as a uniform tube), thinning toward the curl
+        ops += ribbon_ops(arm, w0 * 1.15, 0.9, config.fdm_pick(0.62, 0.7), 0.4, nrm, n=6, k=0.9, ease=1.1)
+        # the sheet frays into flat streaks that peel off its edges and trail below and behind it
+        for j, (dw, dz, ln) in enumerate(((1.0, -1.6, 1.0), (-1.1, -1.2, 1.0), (0.2, -2.6, 1.2), (0.6, 1.8, 0.8),
+                                          (-0.5, -0.4, 1.3))):
+            base_i = 1 + (j % 3)
+            a0 = np.asarray(arm[base_i]) * 0.97
+            a1 = np.asarray(arm[base_i + 1]) + nrm * dw + (0, 0, dz)
+            a2 = a0 + (a1 - a0) * (1.0 + 0.45 * ln) + nrm * dw * 0.8 + (0, 0, dz * 0.6)
+            ops += ribbon_ops([a0, a1, a2], 1.0, 0.45, config.fdm_pick(0.38, 0.5), 0.34, nrm, n=8, k=0.5, ease=0.8)
     # ---- brow and cheeks of the face
     fc = np.array([cx * 0.8, -1.2 * 0.6, face_z])
     rf = float(radius(np.array(face_z)))
@@ -177,6 +186,8 @@ def build(seed=61):
         f.add(Cone(wc, wc + 3.2 * (math.cos(a) * wu + math.sin(a) * wv), config.r_haft(0.45)), k=0.15)
     Z = f.grid()[2]
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
+    X, Y, _ = f.grid()
+    f.d = np.maximum(f.d, np.sqrt(X ** 2 + Y ** 2) - (R - 0.3)).astype(np.float32)  # inside the footprint
     m_body = f.to_manifold()
     # ---- ground: spiral dust ridges round the foot and scattered pebbles
     gops = []
