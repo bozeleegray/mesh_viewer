@@ -7,13 +7,14 @@ Body: one seamless form swept along a Catmull-Rom spline with a section that cha
 a deep body, narrow hips and a long whip tail. Head: a lidded eye on each side under a brow ridge,
 an ear opening behind, nostrils near the snout tip, a lip line, a loose throat with a fold, and a
 long forked tongue. Skin: beaded scales (a fine noise), a low dorsal crest of small conical scales
-along the spine, and rows of raised rosettes across the back (the banded pattern).
+along the spine, ocelli (a raised ring round a dot) in bands across the back and tail, and a double crest
+along the tail root. A heavy belly, lateral skin folds along the flanks, hip bones and a flattened tail tip.
 
 Legs: sprawling, muscular, each an upper leg held out sideways, a bent elbow or knee and a short
 lower leg to a foot with five long splayed toes and hooked claws; the forefeet grip the top of the
 boulder, the hind feet the ground.
 
-Base (rocky): the boulder, a dead bird (feathered wing and legs) and pebbles.
+Base (rocky): the bedded boulder, a raided nest (two whole eggs and a broken one) and pebbles.
 
 Engraved HP 19 (SRD 5.1 Giant Lizard).
 
@@ -27,13 +28,14 @@ from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Cone, Displace, Ellipsoid, Noise3, Sphere, field_from_ops, rot_matrix
 from detailed.canine import _n
+from detailed.folk import Torus
 from detailed.spinefur import spine_coords
 
 META = {"name": "Giant Lizard", "diam": 50.0, "size": "L", "height": 14.0, "color": (126, 120, 92)}
 TAGS = {"category": "monster", "race": "giant lizard", "creature_type": "beast", "role": "mount",
         "weapons": ["bite"], "gear": ["boulder"], "armor": "none",
         "features": ["beaded scales", "forked tongue", "dorsal crest", "claws", "long tail"], "pose": "climbing a boulder"}
-ROCK = ((-1.0, -10.0, -1.4), (8.4, 7.2, 8.0))
+ROCK = ((-1.0, -10.0, -1.6), (9.0, 7.8, 8.3))
 CTRL = [(-2.0, -19.8, 8.0), (-1.6, -15.8, 9.0), (-1.0, -12.2, 9.6), (-0.5, -8.4, 9.3), (0.0, -3.4, 7.2),
         (0.5, 1.6, 3.8), (0.0, 5.6, 2.2), (-3.6, 10.4, 1.45), (-9.0, 12.4, 1.15), (-14.0, 10.0, 1.0),
         (-17.4, 5.0, 0.9), (-18.0, 0.0, 0.85)]
@@ -60,9 +62,9 @@ def profile(u):
     """Half-width and half-height at u (0 snout tip, 1 tail tip)."""
     # realism pass: a blunter, deeper monitor snout (no pencil tip), the jowls swelling behind the eye
     # and a thick neck that runs straight into the shoulders
-    k = np.array([(0.0, 1.0, 0.72), (0.03, 1.45, 1.0), (0.07, 1.95, 1.4), (0.1, 2.15, 1.55), (0.13, 1.85, 1.5), (0.19, 2.2, 1.75),
-                  (0.28, 3.4, 2.3), (0.36, 3.5, 2.3), (0.45, 2.6, 1.9), (0.52, 2.0, 1.6), (0.7, 1.3, 1.15),
-                  (0.86, 0.8, 0.75), (1.0, 0.36, 0.36)])
+    k = np.array([(0.0, 1.05, 0.78), (0.03, 1.55, 1.1), (0.07, 2.1, 1.6), (0.1, 2.35, 1.8), (0.13, 2.0, 1.7), (0.19, 2.25, 1.8),
+                  (0.28, 3.4, 2.45), (0.36, 3.55, 2.5), (0.45, 2.6, 2.0), (0.52, 2.0, 1.65), (0.7, 1.2, 1.2),
+                  (0.86, 0.6, 0.85), (1.0, 0.3, 0.5)])  # detail pass: heavier jaw, deeper belly, flattened tail tip
     return float(np.interp(u, k[:, 0], k[:, 1])), float(np.interp(u, k[:, 0], k[:, 2]))
 
 
@@ -96,6 +98,25 @@ def build(seed=19):
     # throat: a loose fold under the neck
     ith = int(0.12 * (len(pts) - 1))
     ops.append(("add", Ellipsoid(pts[ith] - frame_at(tang[ith])[:, 2] * 1.3, (1.3, 2.0, 0.9), frame_at(tang[ith])), 0.6))
+    # belly resting low and heavy between the legs
+    for ub in (0.3, 0.36, 0.42):
+        ib = int(ub * (len(pts) - 1))
+        Rb = frame_at(tang[ib])
+        wb, hb = profile(ub)
+        ops.append(("add", Ellipsoid(pts[ib] - Rb[:, 2] * hb * 0.55, (wb * 0.85, 2.4, hb * 0.6), Rb), 0.9))
+    # lateral skin folds along the flanks between the legs, and the hip line
+    for sx in (-1, 1):
+        fold = []
+        for uf in np.linspace(0.25, 0.43, 7):
+            i_ = int(uf * (len(pts) - 1))
+            Rf = frame_at(tang[i_])
+            wf, hf = profile(uf)
+            fold.append(pts[i_] + Rf[:, 0] * sx * wf * 0.93 - Rf[:, 2] * hf * 0.25)
+        for a_, b_ in zip(fold[:-1], fold[1:]):
+            ops.append(("add", Cone(a_, b_, 0.42), 0.35))
+        ih = int(0.46 * (len(pts) - 1))
+        Rhp = frame_at(tang[ih])
+        ops.append(("add", Ellipsoid(pts[ih] + Rhp[:, 0] * sx * 1.4 + Rhp[:, 2] * 0.9, (1.0, 1.6, 0.8), Rhp), 0.8))  # hip bone
     # ---- legs
     legs = []
     for ui, front in ((0.23, True), (0.44, False)):
@@ -189,42 +210,66 @@ def build(seed=19):
     f.add(Cone(tm, t1, rh(0.28), rh(0.26)), k=0.1)
     for sx in (-1, 1):
         f.add(Cone(t1, t1 + td * 0.55 + hx * sx * 0.35 - hz * 0.2, rh(0.24), rf(0.1)), k=0.06)
-    # ---- dorsal crest and rosette bands
+    # raised nostril rims near the snout tip (cut nostrils left islands in resin)
+    i_n = int(0.012 * (len(pts) - 1))
+    Rn = frame_at(tang[i_n])
+    wn, hn = profile(u[i_n])
+    for sx in (-1, 1):
+        nc = pts[i_n] + Rn[:, 0] * sx * wn * 0.55 + Rn[:, 2] * hn * 0.7
+        f.add(Torus(nc, _n(Rn[:, 0] * sx * 0.6 + Rn[:, 2] - Rn[:, 1] * 0.3), 0.32, config.fdm_pick(0.17, 0.25)), k=0.06)
+    # ---- dorsal crest, double crest on the tail root, and ocelli bands
     for i in range(int(0.13 * len(pts)), int(0.7 * len(pts)), 4):
         Rm = frame_at(tang[i])
-        o = pts[i] + Rm[:, 2] * 6.0
-        p = f.surface_point(o, -Rm[:, 2], t_max=8.0)
+        o = pts[i]
+        p = f.surface_point(o, Rm[:, 2], t_max=8.0)
         if p is None:
             continue
         ht = 0.6 * (1.0 - abs(u[i] - 0.33) * 1.4)
         if ht > 0.15:
             f.add(Cone(p - Rm[:, 2] * 0.1, p + Rm[:, 2] * ht - Rm[:, 1] * 0.1, config.fdm_pick(0.32, 0.5), rf(0.12)), k=0.08)
-    for i in range(int(0.2 * len(pts)), int(0.62 * len(pts)), 14):
+    for i in range(int(0.5 * len(pts)), int(0.66 * len(pts)), 4):  # double crest near the tail root
+        Rm = frame_at(tang[i])
+        for sx in (-1, 1):
+            o = pts[i] + Rm[:, 0] * sx * 0.45
+            p = f.surface_point(o, Rm[:, 2], t_max=8.0)
+            if p is None:
+                continue
+            ht = 1.2 * (1.0 - (u[i] - 0.5) / 0.2)
+            f.add(Cone(p - Rm[:, 2] * 0.1, p + (Rm[:, 2] + Rm[:, 0] * sx * 0.25) * ht - Rm[:, 1] * 0.15, config.fdm_pick(0.34, 0.5), rf(0.12)), k=0.08)
+    for i in range(int(0.25 * len(pts)), int(0.82 * len(pts)), 24):  # ocelli: a raised ring round a dot, in bands across back and tail
         Rm = frame_at(tang[i])
         w, hh = profile(u[i])
-        for x in np.linspace(-w * 0.7, w * 0.7, 4):
-            o = pts[i] + Rm[:, 0] * x + Rm[:, 2] * 6.0
-            p = f.surface_point(o, -Rm[:, 2], t_max=8.0)
-            if p is not None:
-                f.add(Ellipsoid(p, (0.5, 0.5, config.fdm_pick(0.18, 0.3)), Rm), k=0.1)
+        nb = 3 if u[i] < 0.5 else 2
+        for x in np.linspace(-w * 0.72, w * 0.72, nb):
+            o = pts[i] + Rm[:, 0] * x * 0.8
+            p = f.surface_point(o, Rm[:, 2], t_max=8.0)
+            if p is None:
+                continue
+            nrm = _n(p - (pts[i] - Rm[:, 2] * 0.2 * hh))
+            rr = config.fdm_pick(0.6, 0.7) * (1.0 if u[i] < 0.6 else 0.75)
+            f.add(Torus(p - nrm * 0.12, nrm, rr, config.fdm_pick(0.3, 0.34)), k=0.1)
+            f.add(Sphere(p - nrm * 0.1, config.fdm_pick(0.36, 0.4)), k=0.1)
     Zg = f.grid()[2]
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
     TOP = float(f.surface_point(pts[int(0.2 * len(pts))], (0, 0, 1), t_max=6.0)[2] - H)
     m_body = f.to_manifold()
-    # ---- boulder, dead bird, pebbles
+    # ---- boulder, raided nest, pebbles
     (cx, cy, cz), rad = ROCK
-    gops = [("add", Displace(Ellipsoid((cx, cy, H + cz), rad), (lambda n: (lambda X, Y, Z: 0.4 * n(X, Y, Z)))(Noise3(2.2, seed)), 0.5), 0.0)]
-    bc = np.array([14.0, -8.0, H + 0.9])  # dead bird: body, folded wing with feather ridges, legs
-    gops.append(("add", Ellipsoid(bc, (1.6, 2.4, 1.0), rot_matrix(0, 0, 30)), 0.0))
-    gops.append(("add", Sphere(bc + rot_matrix(0, 0, 30) @ np.array([0, -2.6, 0.2]), 0.9), 0.3))  # head
-    gops.append(("add", Cone(bc + rot_matrix(0, 0, 30) @ np.array([0, -3.4, 0.2]), bc + rot_matrix(0, 0, 30) @ np.array([0, -4.4, 0.0]), 0.35, 0.12), 0.05))  # beak
-    for k in range(5):  # spread wing feathers
-        a = math.radians(-20 + 14 * k)
-        d = rot_matrix(0, 0, 30) @ np.array([math.cos(a), math.sin(a), 0])
-        gops.append(("add", Ellipsoid(bc + d * 2.6 + np.array([0, 0, -0.3]), (2.0, 0.45, config.fdm_pick(0.3, 0.5)), rot_matrix(0, 0, 30 + math.degrees(a))), 0.2))
-    for sx in (-1, 1):
-        lp = bc + rot_matrix(0, 0, 30) @ np.array([sx * 0.6, 2.0, 0.4])
-        gops.append(("add", Cone(lp, lp + rot_matrix(0, 0, 30) @ np.array([sx * 0.4, 1.8, 0.6]), rh(0.25)), 0.05))
+    nrock = Noise3(2.2, seed)
+    strata = lambda X, Y, Z: 0.35 * nrock(X, Y, Z) + 0.28 * np.clip(np.sin((Z + 0.35 * nrock(X * 0.5, Y * 0.5, Z)) * 2.4) * 2.0 - 0.4, -1, 1)
+    gops = [("add", Displace(Ellipsoid((cx, cy, H + cz), rad), strata, 0.65), 0.0)]  # bedded boulder: ledges between strata
+    # a raided nest of eggs: a ring of twigs, two whole eggs and a broken one with its shell halves
+    nc = np.array([14.0, -7.0, H + 0.35])
+    twig = (lambda n: (lambda X, Y, Z: 0.18 * n(X * 3, Y * 3, Z * 3)))(Noise3(0.8, seed + 3))
+    gops.append(("add", Displace(Torus(nc, (0, 0, 1.0), 2.4, 0.75), twig, 0.2), 0.3))
+    gops.append(("add", Ellipsoid(nc + np.array([0, 0, -0.1]), (2.2, 2.2, 0.45)), 0.3))  # nest floor
+    for (dx, dy, rz) in ((-0.8, 0.5, 20), (0.7, 0.4, -30)):
+        gops.append(("add", Ellipsoid(nc + np.array([dx, dy, 0.85]), (0.85, 1.2, 0.8), rot_matrix(70, 0, rz)), 0.1))  # whole eggs
+    sh = nc + np.array([0.1, -1.0, 0.7])
+    gops.append(("add", Ellipsoid(sh, (0.95, 0.95, 0.75)), 0.05))  # broken egg: a cup of shell
+    gops.append(("sub", Ellipsoid(sh + np.array([0, 0, 0.75]), (0.7, 0.7, 0.85)), 0.05))
+    gops.append(("add", Ellipsoid(sh + np.array([2.6, -1.5, -0.25]), (0.85, 0.85, 0.55), rot_matrix(160, 0, 0)), 0.05))  # cast-off cap
+    gops.append(("sub", Ellipsoid(sh + np.array([2.6, -1.5, 0.35]), (0.6, 0.6, 0.6)), 0.05))
     for (x, y, r) in [(16.0, 6.0, 0.9), (-15.0, -10.0, 0.8), (6.0, 18.0, 0.7), (-5.0, 19.0, 0.6)]:
         gops.append(("add", Ellipsoid((x, y, H), (r, r * 0.85, r * 0.6), rot_matrix(0, 0, x * 13)), 0.2))
     gf = field_from_ops(gops, config.vox(0.11), pad=0.6)

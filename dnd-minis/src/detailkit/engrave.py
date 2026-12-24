@@ -343,6 +343,7 @@ HP = {
     "sluagh": "Folklore",
     "brownie": "Folklore",
     "leprechaun": "Folklore",
+    "knocker": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
