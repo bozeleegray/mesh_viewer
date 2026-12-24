@@ -4,14 +4,15 @@ inscribed plinth.
 Detail pass: a figure of its own after the gate statues of Khorsabad, no longer the Horse kit with a bare neck, a
 small head and the Gynosphinx's wings.
 - Body: a heavy bull with shoulder, forearm and thigh muscles, engraved ribs, cloven hooves with dewclaws, and
-  the statues' five legs: two forelegs side by side from the front, a fourth and fifth striding from its left.
+  the statues' five legs: two forelegs side by side from the front, a third behind them, so that it strides
+  when seen from its left.
 - Fleece: rows of spiral curls on the breast, along the belly, the spine and the haunches; a plaited, tufted tail.
 - Wings: upright and swept back, three tiers of separate feathers with quills and barbs, scales over the shoulder.
 - Head: joined brows, lidded almond eyes, a curved nose, a moustache and a faint smile; a squared beard of plaits
   and curl rows; hair falling to a roll of curls on each shoulder; bull's ears with pendants; a tall crown with
   three pairs of horns, a band of rosettes and a row of feathers on top.
 
-Base (flagstone): a plinth with two lines of cuneiform round it and one broken corner, a clay tablet, an offering
+Base (flagstone): a plinth with a line of cuneiform round it and one broken corner, a clay tablet, an offering
 bowl and a fallen block carved with a rosette.
 
 Mythological guardian (no SRD statistics).
@@ -49,7 +50,7 @@ class Curl(Func):
     def __init__(self, c, n, r, turn=1, phase=0.0, flat=0.62):
         c, M = np.asarray(c, float), _basis(n, (0.05, 0.1, 1.0))
         core = Ellipsoid(c, (r, r, r * flat), M)
-        amp, pitch = config.fdm_pick(0.17, 0.1) * min(1.0, r / 0.7), r * 0.62
+        amp, pitch = config.fdm_pick(0.17, 0.1) * min(1.0, r / 0.7), r * 0.72
 
         def fn(X, Y, Z):
             d = [X - c[0], Y - c[1], Z - c[2]]
@@ -87,10 +88,10 @@ class Feather(Func):
                     c = e < best
                     best, l = np.where(c, e, best), np.where(c, acc[i] + q * sl[i], l)
             tipl = 1.5 * w
-            hw = w * (0.72 + 0.28 * np.clip(l / (0.5 * L), 0, 1)) * np.sqrt(np.clip(1 - (np.clip(l - (L - tipl), 0, None) / tipl) ** 2, 0.02, 1))
+            hw = w * (0.72 + 0.28 * np.clip(l / (0.5 * L), 0, 1)) * np.sqrt(np.clip(1 - (np.clip(l - (L - tipl), 0, None) / tipl) ** 2, 0.0, 1))
             saw = ((l - 0.9 * best) / 0.62) % 1.0
-            th = t * (1 - 0.35 * (best / w) ** 2) + 0.15 * np.exp(-(best / 0.17) ** 2) - barb * saw * (best > 0.2)
-            return smax(best - hw, np.abs(n - off) - th, 0.12) * 0.85
+            th = t * (1 - 0.22 * (best / w) ** 2) + 0.15 * np.exp(-(best / 0.17) ** 2) - barb * saw * np.clip((best - 0.12) / 0.15, 0, 1) * np.clip((hw - best) / 0.25, 0, 1)
+            return smax(best - hw, np.abs(n - off) - th, 0.22) * 0.85
         C = np.concatenate([o + Q[:, :1] * M[:, 0] + Q[:, 1:] * M[:, 1] + M[:, 2] * (off + s) for s in (-t - 0.2, t + 0.2)])
         super().__init__(fn, C.min(0) - w, C.max(0) + w)
 
@@ -105,7 +106,7 @@ def _hoof(c, r=1.5, ht=2.1):
         y = Y - c[1] - 0.55 * q
         k = np.sqrt((x / (r * (1 - 0.2 * q))) ** 2 + (y / (r * (1.18 - 0.36 * q))) ** 2)
         d = smax((k - 1) * r * 0.85, np.maximum(z - ht, -z - 0.3), 0.35)
-        ring = 0.07 * np.clip(np.cos(2 * np.pi * z / 0.75), 0, 1)
+        ring = 0.03 * np.cos(2 * np.pi * z / 0.62)
         slit = np.maximum(np.abs(x) - (0.13 + 0.12 * (1 - q)), y + 0.1)
         return smax(d + ring, -slit, 0.15) * 0.85
     e = np.array([r * 1.1, r * 1.5, 0])
@@ -130,17 +131,18 @@ def _rosette(c, n, r, up=(0, 0, 1), petals=8, h=0.34):
 def _cuneiform(g, o, ux, uz, n, width, rows, rng, s=1.0):
     """Rows of wedges pressed into the plane through o (centre) with axes ux, uz and normal n."""
     o, ux, uz, n = (np.asarray(q, float) for q in (o, ux, uz, n))
+    gap, depth = config.fdm_pick(1.0, 1.75), config.fdm_pick(0.6, 0.36)  # FDM: wider lands, shallower cuts
     for z in rows:
         x = -width / 2 + 0.4 * s
-        while x < width / 2 - 0.5 * s:
+        while x < width / 2 - 0.5 * s * gap ** 2:
             kind = rng.integers(0, 4)
             for dx, dz, ang in ([(0, 0.0, -90)], [(0, 0.05, -90), (0.62, 0.05, -90)], [(0.1, 0.25, 0), (0.1, -0.3, 0)],
                                 [(0, 0.3, -45), (0.5, 0.05, -90)])[kind]:
                 a = math.radians(ang)
                 d = ux * math.cos(a) + uz * math.sin(a)
-                p = o + ux * (x + dx * s) + uz * (z + dz * s) - d * 0.42 * s
-                g.sub(FlatCone(p, p + d * 0.85 * s, 0.24 * s, 0.09 * s, 0.6, side=np.cross(n, d), rr=0.02), k=0.03)
-            x += (0.95, 1.5, 1.35, 1.4)[kind] * s
+                p = o + ux * (x + dx * s * gap) + uz * (z + dz * s) - d * 0.42 * s
+                g.sub(FlatCone(p, p + d * 0.85 * s, 0.24 * s, 0.09 * s, depth, side=np.cross(n, d), rr=0.02), k=0.03)
+            x += (0.95, 1.5, 1.35, 1.4)[kind] * s * gap
 
 
 def _base_props(H, R_top, seed):
@@ -157,19 +159,28 @@ def _base_props(H, R_top, seed):
     for c, e, r in (((-9.4, -18.6, 0.6), (1.4, 1.0, 0.75), (14, -10, 33)), ((-11.8, -17.2, 0.4), (0.8, 0.65, 0.5), (-10, 12, 70)),
                     ((-7.4, -20.6, 0.35), (0.6, 0.8, 0.45), (8, 14, 15))):
         g.add(Box(P(*c), e, 0.12, rot_matrix(*r)), k=0.05)
-    rows = config.fdm_pick((0.52, -0.55), (0.0,))
-    cs = config.fdm_pick(0.82, 1.5)
+    rows, cs = (0.0,), 1.3
     for sx in (-1, 1):
         y0 = 1.6 if sx < 0 else 0.4
         _cuneiform(g, P(sx * hx, y0, PT / 2), (0, sx, 0), (0, 0, 1), (sx, 0, 0), 32.0 - (2.4 if sx < 0 else 0), rows, rng, cs)
     _cuneiform(g, P(1.4, 0.4 - hy, PT / 2), (1, 0, 0), (0, 0, 1), (0, -1, 0), 11.4, rows, rng, cs)
     _cuneiform(g, P(0, 0.4 + hy, PT / 2), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 14.0, rows, rng, cs)
+    for z in config.fdm_pick((PT / 2 - 0.86, PT / 2 + 0.86), ()):  # rules above and below the line (too close for FDM)
+        q = [P(-hx, 0.4 - hy, z), P(hx, 0.4 - hy, z), P(hx, 0.4 + hy, z), P(-hx, 0.4 + hy, z)]
+        for i in range(4):
+            g.sub(_limb([q[i], q[(i + 1) % 4]], [0.13, 0.13], 1), k=0.05)
+    bd = config.fdm_pick(0.9, 1.7)
+    q = [P(x, y, PT) for x, y in ((bd - hx, 0.4 + bd - hy), (hx - bd, 0.4 + bd - hy), (hx - bd, 0.4 + hy - bd), (bd - hx, 0.4 + hy - bd))]
+    for i in range(4):  # incised border on top
+        g.sub(_limb([q[i], q[(i + 1) % 4]], [config.fdm_pick(0.2, 0.16)] * 2, 1), k=0.06)
+    for x, y, z, e in ((hx, 7.4, PT, 0.55), (-hx, -3.0, PT, 0.6), (hx, 17.9, PT, 0.9), (-hx, 11.0, PT, 0.45), (2.6, 0.4 - hy, PT, 0.5)):  # chips
+        g.sub(Ellipsoid(P(x, y, z), (e, e * 1.5, e * 0.7), rot_matrix(0, 20, 30 * x)), k=0.08)
     # fallen block with a rosette, on its left
     M = rot_matrix(0, 14, 24)
     bc = P(14.6, -9.6, 1.5)
     g.add(Box(bc, (3.5, 3.5, 1.5), 0.2, M))
-    g.sub(Box(bc + M @ np.array([0, 0, 1.6]), (2.95, 2.95, 0.42), 0.1, M), k=0.05)
-    g.add(_rosette(bc + M @ np.array([0, 0, 1.1]), M[:, 2], 2.6, up=M[:, 1], petals=10, h=0.5), k=0.03)
+    g.sub(Box(bc + M @ np.array([0, 0, 1.6]), (config.fdm_pick(2.95, 2.5), config.fdm_pick(2.95, 2.5), 0.42), 0.1, M), k=0.05)
+    g.add(_rosette(bc + M @ np.array([0, 0, 1.1]), M[:, 2], config.fdm_pick(2.6, 2.3), up=M[:, 1], petals=10, h=0.5), k=0.03)
     fn = M @ _n(np.array([0.8, 0.7, 0.35]))
     fp = bc + M @ np.array([2.6, 2.6, 0.8])
     g.sub(Func(lambda X, Y, Z: -((X - fp[0]) * fn[0] + (Y - fp[1]) * fn[1] + (Z - fp[2]) * fn[2] + 0.4 * n1(X, Y, Z)) * 0.8, fp - 3.2, fp + 3.2), k=0.05)
@@ -179,7 +190,7 @@ def _base_props(H, R_top, seed):
     T = rot_matrix(0, -58, 0) @ rot_matrix(0, 0, 90)
     tc = P(-9.6, -5.4, 2.05)
     g.add(Box(tc, (2.1, 2.9, 0.62), 0.45, T), k=0.05)
-    _cuneiform(g, tc + T[:, 2] * 0.62, T[:, 0], T[:, 1], T[:, 2], 3.7, config.fdm_pick((1.9, 0.65, -0.6, -1.85), (1.2, -1.1)), rng, config.fdm_pick(0.85, 1.4))
+    _cuneiform(g, tc + T[:, 2] * 0.62, T[:, 0], T[:, 1], T[:, 2], 3.7, config.fdm_pick((1.9, 0.65, -0.6, -1.85), (1.1, -1.0)), rng, config.fdm_pick(0.85, 1.2))
     # offering bowl with dates
     bw = P(-13.6, 5.6, 0.0)
     g.add(_limb([bw + (0, 0, 0.2), bw + (0, 0, 0.9)], [1.4, 1.0], 2), k=0.2)
@@ -211,7 +222,7 @@ def _fleece(f, rows, r, k=0.1):
 
 def _body(H):
     P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
-    f = Field((-8.0, -17.0, H + PT - 0.4), (8.0, 19.0, H + 31.0), config.vox(0.14))
+    f = Field((-8.0, -17.0, H + PT - 0.4), (8.0, 19.0, H + 31.0), config.vox(0.15))
     ops = [("add", Ellipsoid(P(0, -2.2, 17.4), (4.9, 7.4, 5.7)), 0.0),  # rib cage
            ("add", Ellipsoid(P(0, 4.4, 17.2), (4.6, 7.0, 5.0)), 2.0),  # belly
            ("add", Ellipsoid(P(0, 10.2, 18.2), (4.4, 4.4, 4.7)), 1.8),  # rump
@@ -252,7 +263,7 @@ def _body(H):
         ops += [("add", Ellipsoid(fl + (0, -0.1, 0), (1.25, 1.3, 1.0)), 0.3), ("add", _limb([fl, hf + (0, 0.35, 1.5)], [1.1, 1.1], 2), 0.3)]
     f.apply_ops(ops)
     for hf, fl in hooves:
-        f.sub(Torus(hf + (0, 0.45, 2.15), (0, 0, 1.0), 1.42, 0.16), k=0.1)
+        f.sub(Torus(hf + (0, 0.45, 2.15), (0, 0, 1.0), 1.5, 0.13), k=0.12)
         f.add(_hoof(hf), k=0.08)
         for q in (-1, 1):
             f.add(Ellipsoid(fl + (q * 0.55, 1.15, -0.1), (0.42, 0.45, 0.6)), k=0.12)  # dewclaws
@@ -274,10 +285,17 @@ def _body(H):
         rows.append([(P(x * 0.8, -7.4, z), (0.13 * x, -1.0, 0)) for x in (np.arange(n) - (n - 1) / 2) * st])
     for sx in (-1, 1):  # along the belly
         for i in range(2):
-            rows.append([(P(0, y, 16.4), (sx * (0.55 + 0.42 * i), 0, -1.0)) for y in np.arange(-0.6 + 0.5 * st * i, 7.0, st)])
+            rows.append([(P(0, y, 16.4), (sx * (0.55 + 0.42 * i), 0, -1.0)) for y in np.arange(-0.6 + 0.5 * st * i, 5.0, st)])
         rows.append([(P(0, 10.0, z), (sx * 0.62, 1.0, 0)) for z in np.arange(13.0, 21.5, st)])  # back of the haunch
     for i in range(3):  # spine
-        rows.append([(P(0, y, 18.6), (0.27 * (i - 1), 0, 1.0)) for y in np.arange(-2.0 + 0.5 * st * (i % 2), 13.5, st)])
+        rows.append([(P(0, y, 18.6), (0.27 * (i - 1), 0, 1.0)) for y in np.arange(0.6 + 0.5 * st * (i % 2), 13.5, st)])
+    cr = np.array(spline([P(0, -8.6, 28.6), P(0, -7.0, 25.8), P(0, -5.0, 22.8), P(0, -1.6, 19.6)], 8))
+    al = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(cr, axis=0), axis=1))])
+    for i, a in enumerate(np.arange(0.0, al[-1], st * 0.8)):  # crest, from the hair to the withers
+        o = np.array([np.interp(a, al, cr[:, k]) for k in range(3)])
+        q = a / al[-1]
+        n = 5 - i % 2
+        rows.append([(o - (0, 0.4, 0.8), (math.sin(t), 0.95 * (1 - q) * math.cos(t) + 0.1, (0.35 + 0.65 * q) * math.cos(t))) for t in (np.arange(n) - (n - 1) / 2) * 0.4])
     _fleece(f, rows, r)
     # ---- tail: a plait down the back of the right leg, ending in a tuft of curls
     tl = np.array(spline([P(0, 13.6, 20.6), P(-0.3, 15.9, 19.6), P(-1.2, 16.6, 16.0), P(-2.2, 16.3, 12.0), P(-2.8, 15.9, 9.4)], 8))
@@ -331,33 +349,38 @@ def _wing(H, sx):
     # leading edge and the shoulder pad under the scales
     W = lambda u, v, w=0.0: o + M @ np.array([u, v, w])  # noqa: E731
     f.add(_limb([W(0.2, -2.6), W(-0.5, 1.2), W(0.4, 5.2), W(2.2, 9.4), W(4.6, 14.2)], [1.7, 1.75, 1.35, 0.95, 0.6]), k=0.3)
-    f.add(Ellipsoid(W(0.8, 0.4), (2.9, 3.7, 1.7), M), k=0.5)
+    f.add(Ellipsoid(W(0.8, 0.4), (3.3, 4.0, 1.7), M), k=0.6)
     sc = []
-    for i in range(6):
-        for j in range(5):
-            u, v = 3.0 - 1.02 * i, -2.3 + 1.3 * j + 0.65 * (i % 2)
+    for i in range(7):
+        for j in range(6):
+            u, v = 3.7 - 1.0 * i, -3.1 + 1.36 * j + 0.68 * (i % 2)
             for side in (-1, 1):
                 p = f.surface_point(W(u, v), n * side, t_max=3.0)
-                if p is not None and math.hypot(u - 0.8, v - 0.4) < 3.7:
+                if p is not None and math.hypot(u - 0.8, 0.86 * (v - 0.4)) < 3.5:
                     sc.append((p, side))
     for p, side in sc:  # overlapping scales, tips to the back
-        nn = _n(n * side * 1.0 - e1 * 0.32)
-        f.add(Ellipsoid(p, (0.98, 0.72, 0.34), np.stack([_n(np.cross(e2, nn)), e2, nn], 1)), k=0.03)
+        nn = _n(n * side * 1.0 - e1 * 0.3)
+        f.add(Ellipsoid(p, (1.42, 0.86, 0.36), np.stack([_n(np.cross(e2, nn)), e2, nn], 1)), k=0.03)
     if config.FDM:
         f.d -= 0.05
     return f.to_manifold()
 
 
+def CW():
+    """Width of a plait or curl in the beard and hair."""
+    return config.fdm_pick(1.08, 1.3)
+
+
 def _relief(u, v, plait, s=1.0):
     """Hair relief height over (u across, v down): wavy plaits, or rows of spiral curls. plait: 0..1 mask."""
-    cw = config.fdm_pick(0.95, 1.25) * s
+    cw = CW() * s
     q = (u / cw) % 1.0 - 0.5
     twist = np.abs(((v / (0.8 * s) + np.abs(q) * 1.1) % 1.0) - 0.5) * 2
     pl = 0.3 * np.sqrt(np.clip(1 - (q / 0.5) ** 2, 0, 1)) - 0.13 * (1 - twist)
     rv = (v / cw) % 1.0 - 0.5
     rho = np.sqrt(q * q + rv * rv) * cw
     sg = np.where((np.floor(u / cw) % 2) == 0, 1.0, -1.0)
-    cu = 0.42 * np.sqrt(np.clip(1 - (rho / (0.52 * cw)) ** 2, 0, 1)) - 0.13 * (0.5 - 0.5 * np.cos(2 * np.pi * rho / (0.33 * cw) + sg * np.arctan2(rv, q)))
+    cu = 0.42 * np.sqrt(np.clip(1 - (rho / (0.52 * cw)) ** 2, 0, 1)) - 0.13 * (0.5 - 0.5 * np.cos(2 * np.pi * rho / (0.46 * cw) + sg * np.arctan2(rv, q)))
     return np.where(plait > 0.5, pl, cu)
 
 
@@ -377,8 +400,8 @@ def _head(H, hc):
     for sx in (-1, 1):
         ops += [("add", E((sx * 0.45, -3.62, -1.08), (0.36, 0.42, 0.32)), 0.1),  # nostril wings
                 ("add", E((sx * 1.2, -2.98, 0.1), (0.74, 0.52, 0.44), rot_matrix(0, sx * -5, 0)), 0.03),  # eyeball
-                ("add", _limb([L(sx * 0.42, -3.3, 0.0), L(sx * 1.15, -3.56, 0.5), L(sx * 2.05, -2.9, 0.14)], [rf(0.17)] * 3), 0.06),  # lids
-                ("add", _limb([L(sx * 0.42, -3.3, 0.0), L(sx * 1.2, -3.46, -0.36), L(sx * 2.05, -2.9, 0.14)], [rf(0.15)] * 3), 0.06),
+                ("add", _limb([L(sx * 0.42, -3.3, 0.0), L(sx * 1.15, -3.56, 0.5), L(sx * 2.05, -2.9, 0.14)], [config.fdm_pick(0.3, 0.27)] * 3), 0.06),  # lids
+                ("add", _limb([L(sx * 0.42, -3.3, 0.0), L(sx * 1.2, -3.46, -0.36), L(sx * 2.05, -2.9, 0.14)], [config.fdm_pick(0.3, 0.23)] * 3), 0.06),
                 ("add", _limb([L(0, -3.55, 0.95), L(sx * 0.95, -3.5, 1.32), L(sx * 1.85, -3.0, 1.12), L(sx * 2.45, -2.3, 0.6)], [0.3, 0.36, 0.32, 0.25]), 0.08),  # joined brows
                 ("add", _limb([L(0, -4.0, -1.62), L(sx * 0.8, -3.95, -1.78), L(sx * 1.6, -3.5, -2.1), L(sx * 1.95, -3.3, -1.75)], [0.36, 0.4, 0.34, 0.24]), 0.08)]  # moustache
     ops += [("add", _limb([L(-0.8, -3.75, -2.2), L(0, -4.0, -2.3), L(0.8, -3.75, -2.2)], [0.18, 0.32, 0.18]), 0.05)]  # lower lip
@@ -387,21 +410,22 @@ def _head(H, hc):
         f.sub(Sphere(L(sx * 1.17, -3.62, 0.12), 0.2), k=0.04)  # pupil
 
     # squared beard: plaits, two rows of curls, plaits, three rows of curls
-    cw = config.fdm_pick(0.95, 1.25)
+    cw = CW()
+    nb = config.fdm_pick(7, 6)  # rows in the beard
 
     def beard(X, Y, Z):
         x, y, z = X - hc[0], Y - hc[1], Z - hc[2]
         v = -z - 2.75
         hwid = 2.75 - 0.05 * v
         yf = -3.55 - 0.1 * v + 0.07 * x * x
-        core = smax(np.maximum(np.abs(x) - hwid, np.maximum(yf - y, y + 0.6)), np.maximum(-v, v - 8 * cw), 0.45)
+        core = smax(np.abs(x) - hwid, np.maximum(yf - y, y + 0.6), 0.5)
         vb = v / cw
-        mask = ((vb < 1) | ((vb > 3) & (vb < 5))) * 1.0
+        mask = ((vb < 1) | ((vb > 2) & (vb < 4))) * 1.0
         side = np.abs(x) > hwid - 0.1
         rel = _relief(np.where(side, y, x), v, mask)
         step = 0.16 * (mask < 0.5)
-        return (core - rel - step + 0.15) * 0.75
-    f.add(Func(beard, hc + (-3.6, -5.6, -2.75 - 8 * cw - 0.5), hc + (3.6, -0.2, -2.3)), k=0.08)
+        return smax(core - rel - step + 0.15, np.maximum(-v, v - nb * cw), 0.3) * 0.75
+    f.add(Func(beard, hc + (-3.6, -5.6, -2.75 - nb * cw - 0.5), hc + (3.6, -0.2, -2.3)), k=0.08)
     for sx in (-1, 1):  # curls up the cheeks to the ears
         for j, (x, y, z) in enumerate(((1.75, -3.05, -2.95), (2.35, -2.35, -2.35), (2.6, -1.75, -1.45), (2.75, -1.35, -0.5), (0.75, -3.8, -3.0))):
             f.add(Curl(L(sx * x, y, z), (sx * x, -2.6 if j in (0, 4) else -1.2, 0), config.fdm_pick(0.6, 0.72), sx, j), k=0.05)
@@ -415,8 +439,8 @@ def _head(H, hc):
         k = np.sqrt((x / ax) ** 2 + (yy / ay) ** 2)
         th = np.arctan2(x, yy)
         core = (k - 1) * np.minimum(ax, ay)
-        d = smax(core, np.maximum(z - 1.8, -z - 8.2), 0.5)
-        return (np.maximum(d - _relief(th * 3.9, -z, (z > -8.2 + 3.05 * cw) * 1.0) + 0.1, -y - 1.05)) * 0.72
+        d = core - _relief(th * 3.9, -z - 8.2, (z > -8.2 + 3 * cw) * 1.0) + 0.1
+        return np.maximum(smax(d, np.maximum(z - 1.8, -z - 8.2), 0.3), -y - 1.05) * 0.72
     f.add(Func(hair, hc + (-5.6, -1.2, -8.8), hc + (5.6, 5.6, 2.2)), k=0.06)
     for sx in (-1, 1):  # bull's ears with pendants
         b0, tip = L(sx * 2.9, -0.7, 0.35), L(sx * 6.0, -1.25, -0.35)
