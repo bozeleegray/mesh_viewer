@@ -19,7 +19,7 @@ from scipy.spatial import cKDTree
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Func, Noise3, OpList, Sphere, rot_matrix, smax, smin
+from detailkit.sdf import Displace, Ellipsoid, Field, Func, Noise3, OpList, Sphere, rot_matrix, smax, smin
 from detailed.undead import HardUnion, Tube, skull_ops, spline
 
 META = {"name": "Giant Centipede", "diam": 25.0, "size": "M", "height": 14.7, "color": (156, 84, 44)}
@@ -253,18 +253,29 @@ def _log(H, seed):
     return ops
 
 
-def _leaf(ops, det, c, yaw, ln, tilt):
-    """Curled dead leaf with a midrib and side veins."""
-    M = rot_matrix(tilt, 8, yaw)
-    slabs = []
-    for t in np.linspace(-1, 1, 9):
-        w = 0.62 * ln * math.sqrt(max(0.0, 1 - t * t)) ** 1.2 * (1 - 0.2 * t) * 0.62 + 0.16
-        slabs.append(Ellipsoid(c + M @ np.array([0, t * ln * 0.55, 0.18 * t * t]), (w, ln * 0.13 + 0.12, config.fdm_pick(0.32, 0.52)), M))
-    ops.add(HardUnion(slabs), 0.05)
-    ops.add(_limb([c + M @ np.array([0, -0.8 * ln, 0.15]), c + M @ np.array([0, 0, 0.26]), c + M @ np.array([0, 0.5 * ln, 0.3])], [0.24, 0.2, 0.14]), 0.05)
-    for t in (-0.25, 0.05, 0.3):
-        for sx in (-1, 1):
-            det.sub(Cone(c + M @ np.array([sx * 0.12, t * ln, 0.42]), c + M @ np.array([sx * 0.4 * ln * 0.7, t * ln + 0.3, 0.38]), 0.09), 0.04)
+class Leaf(Func):
+    """Pointed leaf blade from p along d (its upper face towards up): bowed, cupped along the midrib, with a raised
+    rib and side veins cut into the blade."""
+
+    def __init__(self, p, d, up, ln, wide=0.3):
+        p, d = np.asarray(p, float), _n(d)
+        n = _n(np.asarray(up, float) - d * (np.asarray(up, float) @ d))
+        s = np.cross(d, n)
+        th = config.fdm_pick(0.36, 0.56)
+
+        def fn(X, Y, Z):
+            v = [X - p[0], Y - p[1], Z - p[2]]
+            a, b, t = (v[0] * e[0] + v[1] * e[1] + v[2] * e[2] for e in (s, n, d))
+            u = np.clip(t / ln, 0, 1)
+            w = ln * wide * (np.sin(np.pi * u ** 0.8) ** 0.8 + 0.12 * (1 - u))
+            aa = np.abs(a)
+            mid = ln * (0.05 * np.sin(np.pi * u) - 0.09 * u * u) + 0.22 * aa
+            vein = 0.07 * np.clip(1 - np.abs(np.sin((t - 0.9 * aa) * 4.6 / ln ** 0.5)) / 0.35, 0, 1) * (aa > 0.12)
+            rib = 0.13 * np.exp(-(aa / 0.14) ** 2)
+            face = np.abs(b - mid) - th + (vein - rib) * (b > mid)
+            edge = np.maximum(aa - w, np.maximum(-t - 0.3, t - ln))
+            return smax(face, edge, 0.12) * 0.8
+        super().__init__(fn, np.minimum(p, p + d * ln) - ln * 0.45 - 0.5, np.maximum(p, p + d * ln) + ln * 0.45 + 0.5)
 
 
 def build(seed=31):
@@ -278,16 +289,17 @@ def build(seed=31):
     _legs(ops, sp, H, seed)
     f.apply_ops(ops.ops)
     _head(f, sp, seed)
-    ops, det = OpList(), OpList()
+    ops = OpList()
     ops.ops += _log(H, seed)
     sk, _ = skull_ops(np.array([2.2, -7.4, H + 1.35]), rot_matrix(-10, 9, 24), 0.74, jaw_open=4.0)
     ops.ops += sk
     fine = Noise3(0.5, seed + 2)
     for x, y, q in ((-1.6, -4.6, 0.8), (-2.6, -4.0, 0.5), (-3.0, 1.4, 0.7), (4.7, 8.9, 0.75), (-9.0, 5.0, 0.7), (-8.0, 6.4, 0.45), (4.6, -9.6, 0.5)):
         ops.add(Displace(Ellipsoid((x, y, H + 0.3), (q * 1.25, q, q * 0.8), rot_matrix(8, 0, x * 25)), lambda X, Y, Z: 0.1 * fine(X, Y, Z), 0.12), 0.08)
-    for c, yaw, ln, tilt in (((-0.4, -8.8, H + 0.55), 70, 1.7, 6), ((1.0, -4.2, H + 0.5), -30, 1.5, -6), ((-2.4, 9.8, H + 0.5), 100, 1.4, 5), ((8.2, 6.2, H + 0.6), 20, 1.7, 8)):
-        _leaf(ops, det, np.array(c), yaw, ln, tilt)
-    f.apply_ops(ops.ops + det.ops)
+    for c, yaw, ln, tilt in (((0.2, -9.0, H + 0.5), 195, 1.7, 1), ((1.0, -4.2, H + 0.5), -30, 1.5, -6), ((-3.6, 9.4, H + 0.5), 12, 1.5, 1), ((9.0, 5.0, H + 0.5), 145, 1.7, 1)):
+        t = math.radians(yaw)
+        ops.add(Leaf(np.array(c), (math.cos(t), math.sin(t), 0.02 * tilt), (0.1, 0.1, 1.0), ln * 1.5), 0.05)
+    f.apply_ops(ops.ops)
     f.d -= config.fdm_pick(0.03, 0.08)  # grow thin edges over the minimum feature
     X, Y, Z = f.grid()
     f.d = np.maximum(f.d, (H - 0.5) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
