@@ -140,6 +140,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "baobhan_sith": "detailed.baobhan_sith",
           "baba_yaga": "detailed.baba_yaga",
           "likho": "detailed.likho",
+          "zmey": "detailed.zmey",
           "leprechaun": "detailed.leprechaun",
           "knocker": "detailed.knocker",
           "fachan": "detailed.fachan",

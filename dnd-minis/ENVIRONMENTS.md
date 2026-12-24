@@ -367,7 +367,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (137)
+## forest (138)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -504,6 +504,7 @@ Figures tagged `any` are listed once, at the end.
 | Yama-jijii | `yamajijii` | monster | M | repo |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Young Green Dragon | `young_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -612,7 +613,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (97)
+## hills (98)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -710,6 +711,7 @@ Figures tagged `any` are listed once, at the end.
 | Yamata no Orochi | `yamata_no_orochi` | monster | L | repo |
 | Young Copper Dragon | `young_copper_dragon` | monster | L | srd |
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -811,7 +813,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (113)
+## mountain (114)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -925,6 +927,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
+| Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
