@@ -348,6 +348,7 @@ HP = {
     "baba_yaga": "Folklore",
     "likho": "Folklore",
     "zmey": "Folklore",
+    "intellect_devourer": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
