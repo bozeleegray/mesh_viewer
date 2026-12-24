@@ -8,9 +8,13 @@ import numpy as np
 from detailkit import config
 from detailkit.config import fdm_pick
 from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Func, Local, Noise3, rot_matrix
-from village.jungle_kit import Surface, _blade, bloom, jungle_plate, litter, vine
+from manifold3d import Manifold
+
+from village.jungle_ceremonial import skull_relief
+from village.jungle_kit import (Surface, _blade, bloom, corbel, corbel_frame, course_joints, flags, frustum, hull, inset, jaguar_mask, jungle_plate,
+                                leaf, litter, on_side, root, serpent_band, side_len, stair, step_fret, stone_head, sun_disk, tier, vine)
 from village.ud_kit import PH, ball, lathe, rock
-from village.vkit import U, box
+from village.vkit import CLEAR, D, U, box, cyl, cyl_x, cyl_y
 
 
 # ------------------------------------------------------------------ SDF helpers
@@ -209,4 +213,289 @@ def stone_colossus(seed=140):
     return {"head": U([m] + ov) ^ box(-H, H, -H, H, 0, 200)}
 
 
-JUNGLE_RUINS = {"jungle_stone_head": ("Colossal Stone Head", (1, 1), stone_colossus)}
+# ------------------------------------------------------------------ Overgrown Lost Temple
+SIDES = ("front", "right", "back", "left")
+
+
+def ashlar(x, y, z, L=8.0, W=4.4, H=4.4, ang=0.0, tilt=(0.0, 0.0), rng=None, face=None):
+    """Fallen block, bottom centre at (x, y, z): chamfered edges, a chipped corner; face: carved relief (face-local,
+    on its -Y face) or None. tilt: (about X, about Y) in degrees; the block is sunk so its lowest corner meets z."""
+    c = fdm_pick(0.6, 0.8)
+    m = hull([(a, b, z) for a, b, zz in ((L / 2 - c, W / 2, (0, H)), (L / 2, W / 2 - c, (c, H - c)), (L / 2 - c, W / 2 - c, (-0.01, H + 0.01)))
+              for a in (-a, a) for b in (-b, b) for z in zz])
+    if face is not None:
+        m = U([m, face.translate((0, -W / 2, 0))])
+    if rng is not None:                                               # a corner knocked off
+        q = (rng.choice((-1, 1)) * L / 2, rng.choice((-1, 1)) * W / 2, H)
+        m = m - ball(*q, rng.uniform(1.4, 2.0), (1.2, 1.0, 0.9), 12)
+    m = m.rotate((tilt[0], tilt[1], 0))
+    z0 = m.bounding_box()[2]
+    return m.rotate((0, 0, ang)).translate((x, y, z - z0 - 0.4))
+
+
+def _litter(sf, areas, n, rng, zmax):
+    """n fallen leaves on any surface below zmax inside the rectangles (x0, x1, y0, y1)."""
+    A = np.array([(a[1] - a[0]) * (a[3] - a[2]) for a in areas])
+    xy = [(rng.uniform(a[0], a[1]), rng.uniform(a[2], a[3])) for a in (areas[rng.choice(len(areas), p=A / A.sum())] for _ in range(n))]
+    out = []
+    for h in sf.down(xy):
+        if h and h[1][2] > 0.8 and h[0][2] < zmax:
+            g = rng.uniform(2.6, 3.6)
+            out.append(leaf(h[0], h[1], (rng.normal(), rng.normal(), 0), g, g * rng.uniform(0.5, 0.7)))
+    return U(out)
+
+
+def idol(x, y, z, rng):
+    """Cracked seated idol (original design) on its plinth top z, facing -Y: crossed legs, hands on the knees holding
+    a bowl, broad chest with a collar, stone head with a sun halo behind. A crack splits it from the crown down the
+    chest; the left forearm has broken off (it lies on the floor beside the plinth)."""
+    m = [hull([(q * a, b, c) for q in (-1, 1) for a, b, c in ((4.6, -2.6, 0), (4.6, 1.8, 0), (4.0, -2.8, 2.4), (4.0, 1.8, 2.6))])]   # crossed legs
+    m += [ball(q * 2.6, -2.2, 1.8, 1.6, (1.4, 1.0, 0.8), 16) for q in (-1, 1)]                                                         # knees
+    m.append(hull([(q * a, b, c) for q in (-1, 1) for a, b, c in ((2.8, -1.4, 2.0), (2.8, 1.6, 2.0), (3.4, -1.2, 7.6), (3.4, 1.6, 7.6), (2.2, -0.6, 8.6), (2.2, 1.2, 8.6))]))  # torso
+    m.append(hull([(q * a, b, c) for q in (-1, 1) for a, b, c in ((3.0, -1.6, 6.8), (3.0, -1.0, 8.2), (1.2, -2.0, 6.0))]))                # collar
+    m += [Manifold.batch_hull([ball(3.6, 0.2, 7.4, 1.1, seg=14), ball(3.9, -1.0, 4.4, 0.95, seg=12), ball(3.0, -2.4, 2.9, 0.85, seg=12)])]   # right arm
+    m += [Manifold.batch_hull([ball(-3.6, 0.2, 7.4, 1.1, seg=14), ball(-3.8, -0.6, 5.4, 0.95, seg=12)])]                                    # left arm, broken at the elbow
+    m.append(lathe([(0, 0), (1.6, 0), (2.0, 1.2), (1.6, 1.2), (0, 0.6)], 0, -2.6, 2.4, 20))                                                  # bowl in the lap
+    m.append(stone_head(0, 0.2, 8.2, fdm_pick(3.0, 3.2), 0))
+    halo = sun_disk(0, 11.6, 5.4, -0.6, 1.2).translate((0, 2.7, 0))
+    body = U(m + [halo])
+    g = fdm_pick(0.6, 1.0)
+    crack = U([hull([(a + e, yy, c) for a, c in seg for e in (-g / 2, g / 2) for yy in (-6, 1.0)]) for seg in
+               (((0.6, 17.6), (-0.4, 14.0)), ((-0.4, 14.0), (0.9, 11.2)), ((0.9, 11.2), (0.2, 8.0)), ((0.2, 8.0), (1.0, 5.4)))])
+    body = D(body, [crack])
+    return body.translate((x, y, z))
+
+
+def treasure(x, y, z, rng, w=5.6):
+    """Hoard on a niche floor at z: a heap of coins with a lidded chest behind and a goblet."""
+    t = fdm_pick(0.7, 1.0)
+    m = [lathe([(0, 0), (w * 0.5, 0), (w * 0.3, 1.2), (0, 2.0)], x, y, z - 0.1, 24)]
+    for k in range(9):
+        a, r = rng.uniform(0, 2 * math.pi), rng.uniform(0.6, w * 0.42)
+        zz = z + 2.0 * (1 - r / (w * 0.5)) - 0.25
+        m.append(cyl(x + r * math.cos(a), y + r * math.sin(a), zz, fdm_pick(0.85, 1.0), t, 14).rotate((0, 0, 0)))
+    cx, cy = x, y + w * 0.25
+    m += [box(cx - 2.2, cx + 2.2, cy - 0.6, cy + 1.4, z - 0.1, z + 2.2), hull([(cx + q * 2.3, cy + b, z + c) for q in (-1, 1) for b, c in ((-0.7, 2.1), (1.5, 2.1), (-0.3, 3.0), (1.1, 3.0))])]
+    m += [box(cx + q - 0.3, cx + q + 0.3, cy - 0.8, cy + 1.5, z - 0.1, z + 3.0) for q in (-1.3, 1.3)]                     # iron bands
+    m.append(lathe([(0, 0), (0.9, 0), (0.5, 0.4), (0.45, 1.4), (1.0, 2.2), (1.1, 3.0), (0.6, 3.0), (0, 2.6)], x + w * 0.42, y - 0.6, z - 0.1, 16))   # goblet
+    return U(m)
+
+
+def fig_tree(x0, y0, x1, y1, z1, ground, seed):
+    """SDF ops of a strangler fig: a bole of eight root strands twisting round each other and fused, flaring at the foot
+    (each strand ends on the ground below it, ground(x, y) = z), leaning from (x0, y0) to (x1, y1, z1); three limbs,
+    each ending in a crown of leafy puffs. Returns (ops, crown centres)."""
+    rng = np.random.default_rng(seed)
+    nb = Noise3(1.4, seed)
+    z0 = ground(x0, y0)
+    ops = []
+    ax = lambda t: np.array((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t))
+    for k in range(8):
+        a0 = 2 * math.pi * k / 8 + rng.uniform(-0.25, 0.25)
+        P = []
+        tw = rng.uniform(1.6, 2.4)
+        for t in np.concatenate([[0.0, 0.06], np.linspace(0.14, 1, 14)]):
+            r = 2.0 + 5.4 * (1 - t) ** 2.6 + 0.35 * math.sin(9 * t + k)
+            a = a0 + tw * t
+            q = ax(t) + (r * math.cos(a), r * math.sin(a), 0.0)
+            if t == 0:
+                q[2] = ground(q[0], q[1]) - 0.5
+            P.append(q)
+        rs = np.concatenate([[1.5, 1.8], np.linspace(1.9, 1.3, 14) * rng.uniform(0.85, 1.1)])
+        ops += [("add", Cone(p, q, ra, rb), 0.8) for p, q, ra, rb in zip(P[:-1], P[1:], rs[:-1], rs[1:])]
+    ops.append(("add", Cone(ax(0.1), ax(1.0), 2.4, 2.0), 1.0))
+    top = ax(1.0)
+    crowns = []
+    for d, el, L in (((1.0, 0.25), 30, 6.4), ((0.15, 1.0), 62, 9.0), ((-0.6, -0.2), 34, 8.4)):
+        d = np.array((*d, 0.0)) / np.linalg.norm(d)
+        e = math.radians(el)
+        end = top + L * (math.cos(e) * d + (0, 0, math.sin(e)))
+        mid = top + 0.5 * L * (math.cos(e) * d + (0, 0, math.sin(e))) + (0, 0, 0.8)
+        ops += [("add", Cone(top - (0, 0, 2.0), mid, 2.2, 1.7), 0.9), ("add", Cone(mid, end, 1.7, 1.3), 0.7)]
+        crowns.append(end)
+    for c, f in zip(crowns, (0.85, 1.1, 0.95)):
+        for j in range(6):
+            q = c + rng.normal(0, 2.0, 3) * (1, 1, 0.45) + (0, 0, 2.6)
+            ops.append(("add", Displace(Ellipsoid(q, np.array((4.4, 4.0, 3.0)) * f * rng.uniform(0.8, 1.1)), lambda X, Y, Z: 0.6 * nb(X, Y, Z), 0.7), 1.4))
+    return ops, crowns
+
+
+def lost_temple(seed=139):
+    """Overgrown Lost Temple (#139), 3x3. Pieces: base (plate, stepped platform with a stair, vaulted sanctuary with a
+    corbelled door; the right half of the roof has fallen in, its blocks lie on the floor and the terrace; cracked idol
+    at the back, trapped treasure niche with a pressure slab, a strangler fig grown through the broken back-right corner,
+    its roots over the walls and the doorway), roof (the surviving left half of the vault, broken off in steps)."""
+    rng = np.random.default_rng(seed)
+    HX = 37.9
+    R0 = (-34.0, 34.0, -27.0, 31.0)                                   # platform
+    ZF = PH + 8.0                                                     # terrace and floor (tall enough for carved tier panels)
+    B = (-27.0, 27.0, -8.0, 24.0)                                     # sanctuary walls, outside
+    I = inset(B, 3.0)                                                 # 3 mm walls: room for the kerb and the roof's rim
+    ZW = ZF + 36.0                                                    # wall top
+    ZR = ZW + 17.5                                                    # roof top
+    XK = 2.0                                                          # the roof (and its kerb) reaches at least this far right
+    dw, dh = 13.0, 32.0                                               # door
+    sk = 7.0 + 2.4 + 1.2
+    plate = jungle_plate(3, 3, seed, flat=[inset(R0, -0.3), (-11.5, 11.5, -37.4, -26.0)])
+    plat = tier(R0, PH, ZF, "fret", rng, {"front": (-sk, sk)})
+    st = stair(0, 14.0, -35.4, PH, -23.6, ZF, 5, up=1.3)
+    walls = box(*B, ZF - 0.3, ZW)
+    KB = inset(I, -1.6)
+    kerb = (U([box(*KB, ZW - 0.01, ZW + 1.0), frustum(KB, ZW + 0.99, inset(I, -1.2), ZW + 1.4)]) - box(*I, ZW - 1, ZW + 2)) ^ box(-40, XK, -40, 40, 0, 100)
+    jo = [on_side(course_joints(side_len(q, B), ZF, ZW, rng, 4.5, 8.0), q, B) for q in SIDES]
+    jo += [on_side(course_joints(side_len(q, I) - 2.0, ZF, ZW - 0.4, rng, 4.5, 7.5).mirror((0, 1, 0)), q, I) for q in SIDES]
+    jo += [flags(*q, ZF, rng, 6.0) for q in ((-33.4, -27.6, -26.4, 30.4), (27.6, 33.4, -26.4, 30.4), (-27.6, 27.6, 24.6, 30.4), (-27.6, 27.6, -26.4, -8.6))]
+    # the ruin: wall tops broken down in steps towards the fallen right half and the back-right corner
+    brk = []
+    for x0, x1, z in ((9.0, 14.0, ZW - 2.2), (14.0, 20.0, ZW - 4.5), (20.0, 28.0, ZW - 7.0)):      # front wall
+        brk.append(box(x0, x1, B[2] - 1, B[2] + 3.1, z, ZW + 2))
+    for y0, y1, z in ((-9.0, -2.0, ZW - 7.0), (-2.0, 6.0, ZW - 9.5), (6.0, 13.0, ZW - 7.0), (13.0, 25.0, ZW - 11.0), (17.0, 20.0, ZW - 14.0)):   # right wall
+        brk.append(box(B[1] - 3.1, B[1] + 1, y0, y1, z, ZW + 2))
+    for x0, x1, z in ((11.0, 16.0, ZW - 2.2), (16.0, 22.0, ZW - 6.6), (22.0, 28.0, ZW - 11.0)):                       # back wall
+        brk.append(box(x0, x1, B[3] - 3.1, B[3] + 1, z, ZW + 2))
+    for x, y, z in ((12.0, B[2], ZW - 2.2), (18.0, B[2], ZW - 4.5), (B[1], 8.0, ZW - 7.0), (20.0, B[3], ZW - 6.6), (B[1], -4.0, ZW - 7.0)):
+        brk.append(box(x - 2.0, x + 2.0, y - 2, y + 2, z - 2.25, z + 0.1))                       # single blocks missing from the top course (ending on a step: no fins)
+    fr = [on_side(corbel_frame(0, ZF, dw, dh, 0, 1.0, 1.0, 2.0), "front", B)]
+    cu = [on_side(corbel(0, ZF, dw, dh, -1.6, 3.4), "front", B)]
+    for q, u in (("left", 11.0), ("back", 14.0)):                     # small corbelled windows under the surviving roof
+        fr.append(on_side(corbel_frame(u, ZF + 16.0, 4.0, 10.0, 0, 1.0, 0.8, 1.8, sill=True), q, B))
+        cu.append(on_side(corbel(u, ZF + 16.0, 4.0, 10.0, -2, 4), q, B))
+    # treasure niche: a shrine block against the left wall, its corbelled niche facing the room; dart holes either side
+    bx = (I[0] - 0.1, I[0] + 6.0, 1.0, 14.0)
+    zb = ZF + 21.0
+    shrine = U([box(*bx, ZF - 0.2, zb - 3.0), frustum(bx, zb - 3.01, (bx[0], bx[1] - 3.0, bx[2] + 3.0, bx[3] - 3.0), zb)])
+    shrine = U([shrine, on_side(_cornice(side_len("right", bx), ZF + 15.6, 0.6, 1.2), "right", bx)])
+    nc = [on_side(corbel(0, ZF + 4.0, 7.0, 10.0, -1, 4.2), "right", bx)]
+    rd = fdm_pick(0.5, 0.65)
+    nc += [cyl_x(y, z, rd, bx[1] - 1.8, bx[1] + 1, 10) for y in (bx[2] + 1.6, bx[3] - 1.6) for z in (ZF + 6.0, ZF + 9.0, ZF + 12.0)]
+    # pressure slab on the floor before the niche: a raised flag in a gap, a warning skull carved on it
+    px, py = -14.4, 7.5
+    ps = 3.2
+    slab_gap = box(px - ps - 0.6, px + ps + 0.6, py - ps - 0.6, py + ps + 0.6, ZF - 0.7, ZF + 1)
+    floor_cut = flags(*inset(I, 0.3), ZF, rng, 6.5) - box(px - ps - 1.6, px + ps + 1.6, py - ps - 1.6, py + ps + 1.6, 0, 100) - box(*bx, 0, 100)
+    slab = box(px - ps, px + ps, py - ps, py + ps, ZF - 0.7, ZF + 0.4)
+    slab = U([slab, skull_relief(0, 0, 2.4, -0.5, 0.4).rotate((-90, 0, 0)).translate((px, py, ZF + 0.4))])
+    room = box(*I, ZF, ZW + 2)
+    base = D(U([plate, plat, st] + [D(U([walls]), jo)] + fr + [kerb]), cu + brk + [room, floor_cut, slab_gap])
+    base = D(U([base, shrine, slab]), nc)
+    # carving: masks and frets on the walls, a serpent band along the back
+    cv = [on_side(jaguar_mask(u, ZF + 31.6, 2.6, -1.4, 0.4), "front", B) for u in (-19.0, -12.0)]
+    cv += [on_side(step_fret(u, ZF + 31.8, fdm_pick(1.6, 1.7), -0.8, 0.4, 1 if k % 2 else -1), "front", B) for k, u in enumerate((-24.0, -15.5, 12.5))]
+    cv += [on_side(serpent_band(4.0, 24.0, ZF + 31.0, 4.2, -0.9, 0.4, 1), "back", B), on_side(sun_disk(0, ZF + 31.0, 3.6, -1.0, 0.4), "left", B)]
+    base = U([base] + cv)
+    # idol at the back under the surviving roof, its broken forearm on the floor
+    xi, yi = -4.0, I[3] - 3.4
+    pl = (xi - 5.6, xi + 5.6, yi - 3.6, I[3] + 0.1)
+    plinth = U([box(*pl, ZF - 0.2, ZF + 3.6), on_side(_cornice(side_len("front", pl), ZF + 2.4, 0.5, 1.2), "front", pl)] +
+               [on_side(step_fret(u, ZF + 1.4, fdm_pick(1.1, 1.3), -0.6, 0.4, 1 if u > 0 else -1), "front", pl) for u in (-3.4, 3.4)])
+    fall = [plinth, idol(xi, yi - 0.4, ZF + 3.6, rng), Manifold.batch_hull([ball(xi - 7.6, yi - 5.0, ZF + 0.8, 0.95, seg=12), ball(xi - 9.8, yi - 6.4, ZF + 0.8, 0.85, seg=12)])]
+    # treasure in the niche
+    fall.append(treasure(0, 0, 0, rng).rotate((0, 0, 90)).translate((bx[1] - 2.1, (bx[2] + bx[3]) / 2, ZF + 4.0)))
+    # fallen roof: blocks heaped in the right half of the room, a vault stone leaning on the right wall, blocks on the terrace
+    blocks = [(12.0, 4.0, 20, (0, 0)), (17.6, 8.6, -14, (0, 8)), (15.0, -1.4, 35, (12, 0)), (20.0, 15.6, 70, (0, 0)), (9.6, 13.0, -40, (-10, 6)),
+              (19.6, -0.4, 5, (0, -18))]
+    for x, y, a, t in blocks:
+        fall.append(ashlar(x, y, ZF, 8.0, 4.4, 4.4, a, t, rng))
+    fall.append(ashlar(16.0, 4.4, ZF + 4.2, 7.0, 4.4, 4.0, 60, (6, 0), rng))                                        # one on the heap
+    fall.append(ashlar(14.0, 10.6, ZF + 0.0, 9.0, 4.4, 3.6, 10, (0, 0), rng, step_fret(0, 1.8, 1.3, -0.6, 0.4)))   # a fallen frieze block
+    fall += [ashlar(-22.0, -17.0, ZF, 8.0, 4.4, 4.4, 25, (0, 0), rng), ashlar(20.0, -16.6, ZF, 8.0, 4.4, 4.4, -30, (8, 0), rng),
+             ashlar(26.6, -21.4, ZF, 7.0, 4.4, 4.0, 80, (0, 10), rng), ashlar(-28.6, 4.0, ZF, 7.0, 4.4, 4.0, 85, (0, 0), rng)]
+    lean = ashlar(0, 0, 0, 10.0, 5.0, 3.6, 0, (0, 0), rng).rotate((0, -62, 0))                                    # leaning on the right wall
+    lb = lean.bounding_box()
+    fall.append(lean.translate((I[1] + 0.3 - lb[3], -2.6, ZF - 0.3 - lb[2])))
+    base = U([base] + fall)
+    # strangler fig: foot on the terrace behind the back-right corner, leaning in over the broken corner
+    gz = lambda x, y: ZF if (R0[0] + 0.6 < x < R0[1] - 0.6 and R0[2] + 0.6 < y < R0[3] - 0.6) else PH
+    tops, crowns = fig_tree(29.2, 27.2, 26.0, 25.0, ZW + 3.0, gz, seed + 5)
+    fig = rock(tops, 0.32) ^ box(-HX, HX, -HX, HX, PH - 1.0, 200)
+    sb = Surface(base)                                                # roots follow the walls, not the fig's crown
+    # roots: over the broken corner into the room and across the floor; down the right and back walls; along the right
+    # wall top and across the front wall, over the lintel and down beside the door
+    gr = [root(sb, [(25.4, 22.4), (21.0, 20.0), (17.0, 15.0), (12.6, 9.0), (11.0, 1.0), (13.0, -4.0)], None, 1.6, 0.8),
+          root(sb, [(25.4, 18.6), (22.4, 17.6), (22.6, 12.0), (23.0, 4.0), (22.4, -3.6)], None, 1.4, 0.8),
+          root(sb, [(22.6, ZW - 12.0), (21.0, ZF + 18.0), (23.4, ZF + 10.0), (20.0, ZF + 0.6), (16.0, ZF + 0.4)], 90, 1.7, 0.9),
+          root(sb, [(14.6, ZW - 12.0), (12.0, ZF + 18.0), (14.0, ZF + 10.0), (10.4, ZF + 0.6)], 90, 1.4, 0.8),
+          root(sb, [(-25.0, ZW - 12.0), (-21.0, ZF + 22.0), (-23.6, ZF + 12.0), (-19.0, ZF + 0.6)], 180, 1.7, 0.9),
+          root(sb, [(-17.0, ZW - 8.0), (-14.6, ZF + 18.0), (-16.6, ZF + 8.0), (-13.0, ZF + 0.5)], 180, 1.3, 0.8),
+          root(sb, [(25.6, 20.0), (25.6, 10.0), (25.4, 2.0), (25.6, -6.6)], None, 1.5, 0.85),
+          root(sb, [(26.6, ZF + 26.0), (20.0, ZF + 27.6), (14.0, ZF + 29.6), (9.0, ZF + 31.0), (3.0, ZF + 34.6), (-3.0, ZF + 34.6), (-8.6, ZF + 29.0),
+                    (-9.4, ZF + 19.0), (-10.4, ZF + 9.0), (-11.6, ZF + 0.5)], 0, 1.9, 1.0),
+          root(sb, [(6.0, ZF + 34.6), (8.6, ZF + 27.0), (9.2, ZF + 16.0), (9.8, ZF + 6.0), (11.4, ZF + 0.5)], 0, 1.4, 0.8),
+          root(sb, [(26.4, ZF + 26.0), (25.6, ZF + 16.0), (26.4, ZF + 6.0), (25.0, ZF + 0.5)], 0, 1.3, 0.8)]
+    sf = Surface(U([base, fig]))
+    # leaves on the crown puffs; vines on the surviving walls; plants and litter
+    for c in crowns:
+        for j in range(10):
+            h = sf.cast([c + rng.normal(0, 2.4, 3) * (1, 1, 0.4) + (0, 0, 12.0)], (0, 0, -1))[0]
+            if h and h[0][2] > ZW:
+                gr.append(leaf(h[0], h[1], (rng.normal(), rng.normal(), 0.2), rng.uniform(2.8, 3.6), 2.0))
+    gr += [vine(sb, [(-26.0, ZF + 1), (-24.0, ZF + 10), (-25.6, ZF + 20), (-23.4, ZF + 32)], rng, 0),
+           vine(sb, [(-13.0, ZF + 1), (-14.2, ZF + 8), (-12.4, ZF + 15)], rng, 0),
+           vine(sb, [(-4.0, ZF + 1), (-1.0, ZF + 12), (-4.6, ZF + 22), (-2.0, ZF + 33)], rng, -90),
+           vine(sb, [(-18.0, ZF + 1), (-14.6, ZF + 12), (-19.0, ZF + 22), (-15.0, ZF + 33)], rng, -90),
+           vine(sb, [(6.0, ZF + 1), (2.0, ZF + 12), (6.4, ZF + 24), (3.0, ZF + 34)], rng, 180),
+           vine(sb, [(-30.0, -24.0), (-30.6, -10.0), (-29.6, 4.0), (-30.6, 18.0)], rng, None),
+           vine(sb, [(-6.0, 27.6), (6.0, 28.4), (16.0, 27.4)], rng, None)]
+    gr.append(moss(sb, [(-20.0, -20.0), (14.0, 6.0), (17.6, 9.0), (-31.0, 26.0), (31.0, -12.0), (12.0, -6.4)], rng, r=(0.7, 1.05)))
+    gr.append(litter(sb, [(-37, 37, -37.4, -36.0), (-37, -12.6, -36, -28), (12.6, 37, -36, -28), (-37, -35, -28, 37), (35, 37, -28, 37), (-33, 33, 31.6, 37)], 34, rng))
+    gr.append(_litter(sb, [(-26, -12, -25, -10), (12, 26, -25, -10), (-21, -8, -3.4, 18), (6, 20, -3.4, 18)], 16, rng, ZF + 2.2))
+    gr += [tuft(-35.0, -34.6, PH + 0.2, 3.4, rng), tuft(35.0, -34.0, PH + 0.2, 3.2, rng), tuft(-35.2, 34.8, PH + 0.2, 3.4, rng),
+           tuft(-30.6, -22.6, ZF + 0.1, 3.0, rng), tuft(30.4, 9.0, ZF + 0.1, 3.0, rng)]
+    base = U([base, fig] + gr) ^ box(-HX, HX, -HX, HX, 0, 200)
+    # ------------------------------------------------ roof: the surviving left half of the vault, broken in steps
+    g = CLEAR + 0.1
+    RB = inset(B, -1.2)
+    roof = [frustum(B, ZW, RB, ZW + 1.2), box(*RB, ZW + 1.19, ZR - 2.0), frustum(RB, ZR - 2.01, inset(RB, -0.8), ZR - 1.2), box(*inset(RB, -0.8), ZR - 1.21, ZR)]
+    h0 = inset(I, -1.6 - g)
+    Dv = (h0[3] - h0[2]) / 2 - 0.6
+    vault = [box(*h0, ZW - 1.0, ZW + 1.0), frustum(h0, ZW + 0.99, inset(h0, Dv), ZW + 1.0 + Dv)]
+    yc = (B[2] + B[3]) / 2
+    rj = [flags(RB[0] + 1.2, 12.0, RB[2] + 1.2, yc - 3.0, ZR, rng, 6.0), flags(RB[0] + 1.2, 12.0, yc + 3.0, RB[3] - 1.2, ZR, rng, 6.0)]
+    roof = D(U(roof), vault + rj)
+    fz = []
+    zc = ZW + 8.6
+    for q in ("front", "back", "left"):
+        Ls = side_len(q, RB)
+        fz += [on_side(_cornice(Ls, ZW + 3.0, 0.6, 1.0, True), q, RB), on_side(_cornice(Ls - 0.1, ZR - 3.9, 0.4, 0.6, True), q, RB)]
+        us = (-21.0, -12.0, -3.0) if q != "left" else (-8.0, 0.0, 8.0)
+        for k, u in enumerate(us):
+            u = -u if q == "back" else u
+            if k == 1:
+                fz.append(on_side(jaguar_mask(u, zc, 3.2, -0.9, 0.4), q, RB))
+            else:
+                fz.append(on_side(step_fret(u, zc, fdm_pick(2.4, 2.7), -0.8, 0.4, 1 if k == 0 else -1), q, RB))
+        pegs = [u for u in np.arange(-Ls / 2 + 2.0, Ls / 2 - 1.5, 3.0) if q == "left" or (u if q == "front" else -u) < XK]
+        fz += [on_side(cyl_y(u, ZR - 5.0, fdm_pick(0.55, 0.65), -0.6, 0.4, 12), q, RB) for u in pegs]
+    roof = U([roof] + fz)
+    # broken edge: over the hollow the vault has sheared off in one face (a stepped face would leave knife edges
+    # against the 45-degree soffit); over the front and back walls the solid
+    # courses survive further, each ending left of the one below (no overhangs)
+    cut = [box(4.6, 60, h0[2], h0[3], ZW - 0.5, ZR + 2)]
+    for yb0, yb1, x0 in ((-20, h0[2], 8.8), (h0[3], 40, 10.6)):
+        xb = rng.uniform(x0 - 1.2, x0)
+        for za in np.arange(ZW, ZR + 1, 3.5):
+            cut.append(box(xb, 60, yb0, yb1, za - (0.5 if za == ZW else 0.0), za + 3.51))
+            xb = max(xb - rng.uniform(0.6, 1.8), XK + 1.6)
+    roof = D(roof, cut)
+    sr = Surface(roof)
+    gro = [vine(sr, [(-26.0, ZW + 2), (-24.6, ZW + 7), (-26.4, ZW + 12), (-25.0, ZR)], rng, 0), vine(sr, [(-8.0, ZW + 2), (-10.0, ZW + 8), (-7.0, ZW + 14)], rng, 0),
+           vine(sr, [(2.0, ZW + 2), (4.0, ZW + 8), (1.6, ZW + 14)], rng, -90),
+           vine(sr, [(-24.0, 0.0), (-18.0, 6.0), (-10.0, 3.0), (-2.0, 8.0)], rng, None),
+           moss(sr, [(-20.0, 4.0), (-6.0, 18.0), (2.0, 0.0), (-14.0, 12.0)], rng, r=(0.7, 1.0))]
+    roof = U([roof] + gro) ^ box(-HX, HX, -HX, HX, ZW, 200)
+    return {"base": base, "roof": roof}
+
+
+lost_temple.open_view = (("roof",),)
+lost_temple.open_el = 62.0
+
+
+def _cornice(L, z, p, h, bevel=False):
+    """Face-local moulding u in (-L/2, L/2): projects p beyond the face, h tall above z, 45-degree soffit; bevel: its
+    top slopes back to the face at 45 degrees too, so it has no thin ledge."""
+    top = ((-p, z + h), (0.3, z + h + p + 0.3)) if bevel else ((-p, z + h), (0.3, z + h))
+    return hull([(u, y, q) for u in (-L / 2, L / 2) for y, q in ((0.3, z - p), (-p, z)) + top])
+
+
+JUNGLE_RUINS = {"jungle_lost_temple": ("Overgrown Lost Temple", (3, 3), lost_temple),
+                "jungle_stone_head": ("Colossal Stone Head", (1, 1), stone_colossus)}
