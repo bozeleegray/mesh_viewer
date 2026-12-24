@@ -304,7 +304,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (51)
+## feywild (52)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -337,6 +337,7 @@ Figures tagged `any` are listed once, at the end.
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
+| Likho | `likho` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Owlbear | `owlbear` | monster | L | srd |
@@ -360,7 +361,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (134)
+## forest (135)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -437,6 +438,7 @@ Figures tagged `any` are listed once, at the end.
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
+| Likho | `likho` | monster | M | repo |
 | Lindworm | `lindworm` | monster | L | repo |
 | Lion | `lion` | monster | L | srd |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
@@ -1107,7 +1109,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (35)
+## shadowfell (36)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1128,6 +1130,7 @@ Figures tagged `any` are listed once, at the end.
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
 | Lich | `lich` | monster | M | srd |
+| Likho | `likho` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Night Hag | `night_hag` | monster | M | srd |

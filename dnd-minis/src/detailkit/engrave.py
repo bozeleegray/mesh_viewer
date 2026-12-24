@@ -45,6 +45,7 @@ HP = {
     "gibbering_mouther": "HP 67",
     "otyugh": "HP 114",
     "roper": "HP 93",
+    "nothic": None,  # no SRD stat block
     "bulette": "HP 94",
     "wyvern": "HP 110",
     "ettin": "HP 85",
@@ -346,7 +347,7 @@ HP = {
     "blue_men_of_the_minch": "Folklore",
     "baobhan_sith": "Folklore",
     "baba_yaga": "Folklore",
-    "nothic": None,  # no SRD stat block
+    "likho": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
