@@ -496,6 +496,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -591,10 +592,11 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (88)
+## hills (89)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -1090,10 +1092,11 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (32)
+## shadowfell (33)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Darkmantle | `darkmantle` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1244,10 +1247,11 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (42)
+## tomb (43)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abhartach | `abhartach` | monster | M | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |

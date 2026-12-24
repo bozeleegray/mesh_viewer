@@ -345,6 +345,7 @@ HP = {
     "brownie": "Folklore",
     "barghest": "Folklore",
     "grendel": "Folklore",
+    "abhartach": "Folklore",
     "leprechaun": "Folklore",
     "knocker": "Folklore",
     "dobhar_chu": "Folklore",
