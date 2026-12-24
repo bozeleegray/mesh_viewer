@@ -330,6 +330,7 @@ HP = {
     "lindworm": "Folklore",
     "nixie": "Folklore",
     "cu_sith": "Folklore",
+    "cat_sith": "Folklore",
     "fenrir": "Myth",
     "jormungandr": "Myth",
     "nidhogg": "Myth",
