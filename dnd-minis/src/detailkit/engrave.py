@@ -329,6 +329,7 @@ HP = {
     "puca": "Folklore",
     "lindworm": "Folklore",
     "nixie": "Folklore",
+    "fachan": "Folklore",
     "cu_sith": "Folklore",
     "cat_sith": "Folklore",
     "cailleach": "Folklore",
