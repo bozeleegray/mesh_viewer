@@ -583,7 +583,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (83)
+## hills (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -606,6 +606,7 @@ Figures tagged `any` are listed once, at the end.
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
@@ -1478,7 +1479,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (61)
+## water (62)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1498,6 +1499,7 @@ Figures tagged `any` are listed once, at the end.
 | Chuul | `chuul` | monster | L | srd |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
+| Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
