@@ -165,7 +165,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (44)
+## coast (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -494,7 +494,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (94)
+## grassland (95)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -594,7 +594,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (89)
+## hills (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1135,7 +1135,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (60)
+## swamp (61)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1515,7 +1515,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (65)
+## water (66)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
