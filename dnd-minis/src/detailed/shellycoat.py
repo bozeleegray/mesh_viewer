@@ -42,7 +42,7 @@ from detailed.undead import Tube, spline
 
 META = {"name": "Shellycoat", "diam": 25.0, "size": "S", "height": 21.0, "color": (150, 138, 118)}
 TAGS = {"category": "monster", "race": "shellycoat", "creature_type": "fey", "role": "trickster",
-        "weapons": ["claws"], "gear": ["coat of shells", "hood"], "armor": "shells",
+        "weapons": ["claws"], "gear": ["coat of shells", "hood"], "armor": "scale",
         "features": ["coat of shells", "scallop shells", "mussel shells", "limpets", "long nose", "river weed hair",
                      "long fingers", "burn", "dropped lantern"],
         "pose": "knee-deep in a burn, one hand cupped to its mouth calling, the other beckoning"}

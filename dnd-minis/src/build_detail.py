@@ -136,6 +136,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "sluagh": "detailed.sluagh",
           "shellycoat": "detailed.shellycoat",
           "fachan": "detailed.fachan",
+          "dobhar_chu": "detailed.dobhar_chu",
           "fenrir": "detailed.fenrir",
           "jormungandr": "detailed.jormungandr",
           "nidhogg": "detailed.nidhogg",
