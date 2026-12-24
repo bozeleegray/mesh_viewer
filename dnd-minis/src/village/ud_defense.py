@@ -196,7 +196,7 @@ def cavern_gate(seed=111):
         st += [box(x0, x1, 2.4, HY - 0.6, WALK - 0.3, WALK + 1.7), box(*sorted((s * 14.0, s * 17.0)), 2.4, HY - 0.6, WALK - 0.3, WALK + 3.4)]
     gate = D(U([body] + arch + back), decks + bcut)
     par += _merlons([(34.6, -10.0, 11.5), (-34.6, -10.0, 9.5), (12.0, -10.0, 16.5), (-12.0, -10.0, 18.0)], seed)
-    gate = D(U([gate] + par), [_flags(-37.9, -14.6, yf - 0.6, HY, WALK, 1), _flags(14.6, 37.9, yf - 0.6, HY, WALK, 2), _flags(-14.6, 14.6, yf - 0.6, HY, ZT, 3)])
+    gate = D(U([gate] + par), [_flags(-37.9, -14.6, yf - 0.6, HY, WALK, 1), _flags(14.6, 37.9, yf - 0.6, HY, WALK, 2), _flags(-14.6, 14.6, yf - 0.6, HY, ZT, 3) - box(-9.4, 9.4, -3.4, 9.8, ZT - 2, ZT + 5)])
     # windlass frame behind the slot
     r = fdm_pick(1.0, 1.1)
     wl = []
@@ -207,7 +207,7 @@ def cavern_gate(seed=111):
     gate = D(gate, [pointed_shape(0, PH, W, HP, -30, 30)] + slot + holes)
     faces = [guard_face(s * 23.8, yf + 1.1, 5.4, seed + s) for s in (-1, 1)]
     keystone = [hull([(q, y, z) for y, dz in ((-HY, 0), (yf + 2, 0)) for q, z in ((-1.6, 32.6), (1.6, 32.6), (-2.6, 36.4), (2.6, 36.4))]) - pointed_shape(0, PH, W, HP, -30, 30)]
-    grow = [crystals(-15.4, -10.6, PH, 4, 7, rng, 1.0, 1.5), fungi(17.0, -10.4, PH, rng, 3, 0.9, 2.6), bracket(37.0, -2.0, 18, 2.0, 90), bracket(37.0, 1.6, 13.5, 1.6, 90), bracket(-36.8, 1.0, 21, 2.0, -90)]
+    grow = [crystals(-15.4, -10.6, PH, 4, 7, rng, 1.0, 1.5), toadstool(17.4, -10.1, PH, 5.2, 2.2), bracket(37.0, -2.0, 18, 2.0, 90), bracket(37.0, 1.6, 13.5, 1.6, 90), bracket(-36.8, 1.0, 21, 2.0, -90)]
     gate = D(U([gate] + st + wl + faces + binn + keystone + grow), [dogbone_socket((38.1, 1.6, 0), WALK), dogbone_socket((-38.1, 1.6, 180), WALK)]) ^ lim
     # portcullis: strapped grid with pointed feet, built in its slot, half raised
     up = 14.0
