@@ -143,6 +143,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "barghest": "detailed.barghest",
           "grendel": "detailed.grendel",
           "abhartach": "detailed.abhartach",
+          "oillipheist": "detailed.oillipheist",
           "fenrir": "detailed.fenrir",
           "jormungandr": "detailed.jormungandr",
           "nidhogg": "detailed.nidhogg",

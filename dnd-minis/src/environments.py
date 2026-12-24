@@ -355,6 +355,7 @@ ENVIRONMENTS = {
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),
+    "oillipheist": ("repo", ["water", "swamp", "hills", "coast"]),
     "leprechaun": ("repo", ["feywild", "hills", "grassland", "forest"]),
     "knocker": ("repo", ["caves", "mountain", "hills"]),
     "chupacabra": ("repo", ["grassland"]),

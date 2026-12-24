@@ -165,7 +165,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (43)
+## coast (44)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -193,6 +193,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
 | Sahuagin | `sahuagin` | monster | M | srd |
@@ -655,6 +656,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owlbear | `owlbear` | monster | L | srd |
@@ -1175,6 +1177,7 @@ Figures tagged `any` are listed once, at the end.
 | Mud Mephit | `mud_mephit` | monster | S | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
@@ -1558,6 +1561,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
+| Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Rusalka | `rusalka` | monster | M | repo |

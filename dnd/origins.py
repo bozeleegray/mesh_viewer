@@ -107,6 +107,7 @@ ORIGINS = {
     "Brownie (folklore)": ("scottish", "brownie"),
     "Leprechaun": ("irish", "leprechaun"),
     "Abhartach": ("irish", "abhartach"),
+    "Oilliphéist": ("irish", "oillipheist"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
