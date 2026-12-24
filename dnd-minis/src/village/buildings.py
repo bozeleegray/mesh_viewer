@@ -1212,3 +1212,8 @@ BUILDINGS.update(filled(JUNGLE_DEFENSE))
 from village.steppe_tents import STEPPE_TENTS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_TENTS))
+
+# Jungle Temple City (#120), batch 7: Overgrown Lost Temple (#139), Colossal Stone Head (#140)
+from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
+
+BUILDINGS.update(filled(JUNGLE_RUINS))
