@@ -4,8 +4,7 @@ body swinging in an S-curve, the head turned toward the viewer and the tail swee
 Body: one seamless form swept along a Catmull-Rom spline with a flattened section that changes
 along it: a long tapering snout, a broad flat skull with raised eye sockets and slit-pupilled eyes
 on top, a nostril dome at the tip, a thick neck, a broad belly-low body, heavy hips and a tail
-that is taller than wide toward its tip. Jaws: a wavy lip line along each side with interlocking
-teeth showing above and below it. Back: rows of raised oval osteoderms (scutes) in a grid over the
+that is taller than wide toward its tip. Jaws: open, with teeth along both edges (detail pass 2). Back: rows of raised oval osteoderms (scutes) in a grid over the
 neck and back, two keeled rows down the tail that merge into a single crest of triangular plates.
 
 Legs: splayed sprawling legs, each an upper leg held out sideways, an elbow or knee bent down, a
@@ -20,6 +19,10 @@ curved stems rooted in muddy tussocks, every other one with a cattail head and s
 has a socket, a two-turn binding, a leaf-shaped blade with a midrib and a splintered break. The lateral
 fold now sits inside the flank (it barely touched it and left hairline tunnels under it), and the belly
 panel scores are shallower (they cut under the fold and left a thin flap).
+
+Detail pass 2 (#56): the jaws gape. The skull and upper jaw are lifted 18 degrees about a hinge at the
+back of the skull, the lower jaw rests its chin on the mud, conical teeth line both jaw edges, and the
+mouth floor has a shallow trough with a tongue pad. The elbows and knees sit lower.
 
 Engraved HP 19 (SRD 5.1 Crocodile).
 
@@ -38,6 +41,7 @@ from detailed.canine import _n
 
 META = {"name": "Crocodile", "diam": 50.0, "size": "L", "height": 10.0, "color": (118, 128, 96)}
 BODY_TOP = None
+GAPE = 18.0  # detail pass 2: how far the upper jaw is lifted, degrees
 TAGS = {"category": "monster", "race": "crocodile", "creature_type": "beast", "role": "ambusher",
         "weapons": ["bite"], "gear": ["spear"], "armor": "none",
         "features": ["scutes", "teeth", "tail crest", "slit pupils", "sprawling legs"], "pose": "crawling"}
@@ -124,7 +128,8 @@ def build(seed=19):
         side_x, fwd = Rm[:, 0], Rm[:, 1]  # fwd points toward the tail (spline runs snout -> tail)
         for sx in (-1, 1):
             hip = pts[i] + side_x * sx * profile(ui)[0] * 0.75
-            knee = hip + side_x * sx * 3.5 + np.array([0, 0, -0.9]) + fwd * (-0.8 if front else 0.9)
+            # detail pass 2: the elbows and knees drop lower, the limb angling down from the body wall
+            knee = hip + side_x * sx * 3.3 + np.array([0, 0, -1.7]) + fwd * (-0.8 if front else 0.9)
             ankle = knee + side_x * sx * 1.2 + np.array([0, 0, -(knee[2] - H - 0.8)]) + fwd * (-1.4 if front else 0.6)
             r0 = 1.55 if front else 2.05
             ops.append(("add", Cone(hip, knee, r0, r0 * 0.7), 0.6))
@@ -159,32 +164,86 @@ def build(seed=19):
             f.add(Cone(t1, t1 + d * 0.7 + np.array([0, 0, -0.15]), rh(0.3), rf(0.15)), k=0.05)  # claw
         if not config.FDM:  # webbing between the toes
             f.add(Ellipsoid(sole + base_dir * 1.1, (1.6, 1.6, 0.3)), k=0.2)
+    # ---- detail pass 2: the jaws gape. Everything above the lip plane in front of the hinge at the
+    # back of the skull is turned up about a crosswise axis through it (the field is resampled at the
+    # rotated points), so the skull and upper jaw lift as a crocodile's do and both jaws keep their
+    # full depth. U() carries a point on the upper jaw to where it now sits.
+    ig = int(0.2 * (len(pts) - 1))
+    Rg = frame_at(tang[ig])
+    gx, gfw, gz = Rg[:, 0], -Rg[:, 1], Rg[:, 2]  # crosswise, toward the snout, up
+    pg = pts[ig] - np.array([0, 0, 0.25 * profile(u[ig])[1]]) - gz * 0.08 * profile(u[ig])[1]
+    gape = math.radians(config.fdm_pick(GAPE, GAPE))
+    ca, sa = math.cos(gape), math.sin(gape)
+
+    def U(p):
+        q = np.asarray(p, float) - pg
+        lf, lz = q @ gfw, q @ gz
+        return pg + gx * (q @ gx) + gfw * (lf * ca - lz * sa) + gz * (lf * sa + lz * ca)
+
+    i0, i1 = f._window(pg - 16.0, pg + 16.0)
+    sl = tuple(slice(a, b) for a, b in zip(i0, i1))
+    Xw, Yw, Zw = np.broadcast_arrays(*f.grid(i0, i1))
+    Q = np.stack([Xw - pg[0], Yw - pg[1], Zw - pg[2]], -1)
+    lf, lz = Q @ gfw, Q @ gz
+    d0 = f.d[sl].copy()
+    lower = np.where(lf > 0, np.maximum(d0, lz), d0)
+    sf, sz = lf * ca + lz * sa, -lf * sa + lz * ca  # the point before it was turned up
+    src = pg + sf[..., None] * gfw + sz[..., None] * gz + (Q @ gx)[..., None] * gx
+    du = f.sample(src.reshape(-1, 3)).reshape(sf.shape)
+    upper = np.maximum(np.maximum(du, -sz), -sf)
+    f.d[sl] = np.minimum(lower, upper).astype(np.float32)
+    # the fleshy gape corner closing the angle at the hinge
+    wg = profile(u[ig])[0]
+    f.add(Ellipsoid(pg + gfw * 0.9 + gz * 0.2, (wg * 0.75, 1.4, 0.75), Rg), k=0.5)
+    # a deeper lower jaw (it was the thin bottom slice of the snout): its chin rests on the mud
+    for i in range(0, ig - 2, 2):
+        w, hh = profile(u[i])
+        c = pts[i] - np.array([0, 0, 0.25 * hh])
+        c = c + gz * float((pg - c) @ gz)
+        f.add(Ellipsoid(c - gz * 0.95, (w * 0.9, 1.0, 0.95), frame_at(tang[i])), k=0.4)
+    # the floor of the mouth: a shallow trough between the lower jaw's edges, and a tongue pad in it
+    for i in range(6, ig - 4, 3):
+        w, hh = profile(u[i])
+        c = pts[i] - np.array([0, 0, 0.25 * hh])
+        c = c + gz * float((pg - c) @ gz)
+        f.sub(Ellipsoid(c + gz * 0.3, (w * 0.5, 1.2, 0.4), frame_at(tang[i])), k=0.15)
+    it = int(0.13 * (len(pts) - 1))
+    ct = pts[it] - np.array([0, 0, 0.25 * profile(u[it])[1]])
+    ct = ct + gz * float((pg - ct) @ gz)
+    f.add(Ellipsoid(ct - gz * 0.05, (profile(u[it])[0] * 0.45, 2.6, 0.35), frame_at(tang[it])), k=0.2)
     # ---- head details: eyes, nostrils, jawline and teeth
     ih = int(0.15 * (len(pts) - 1))
     Rh = frame_at(tang[ih])
     hx, hy = Rh[:, 0], Rh[:, 1]
     for sx in (-1, 1):
-        eb = pts[ih] + hx * sx * 1.4 + np.array([0, 0, 1.45])
+        eb = U(pts[ih] + hx * sx * 1.4 + np.array([0, 0, 1.45]))
         f.add(Sphere(eb, 0.95), k=0.3)  # raised orbit
-        top = eb + np.array([0, 0, 0.6]) - hy * 0.25
+        top = eb + gz * 0.6 - hy * 0.25
         f.add(Sphere(top, 0.55), k=0.1)  # eye
-        f.sub(Ellipsoid(top + np.array([0, 0, 0.5]), (config.fdm_pick(0.12, 0.2), 0.45, 0.12), Rh), k=0.02)  # slit pupil
-    nt_ = pts[4] + np.array([0, 0, 0.75])
+        f.sub(Ellipsoid(top + gz * 0.5, (config.fdm_pick(0.12, 0.2), 0.45, 0.12), Rh), k=0.02)  # slit pupil
+    nt_ = U(pts[4] + np.array([0, 0, 0.75]))
     f.add(Ellipsoid(nt_, (1.0, 0.9, 0.5), Rh), k=0.3)  # nostril dome
     for sx in (-1, 1):
-        f.sub(Sphere(nt_ + hx * sx * 0.35 + np.array([0, 0, 0.45]), 0.22), k=0.03)
-    i_end = int(0.2 * (len(pts) - 1))
-    for i in range(3, i_end, 2):  # wavy lip groove and teeth along both sides
+        f.sub(Sphere(nt_ + hx * sx * 0.35 + gz * 0.45, 0.22), k=0.03)
+    # teeth along both jaw edges, now bared: conical, the upper row hanging from the lifted jaw, the
+    # lower row standing up from the lower jaw, staggered so they would interlock
+    gdn = U(pg - gz) - U(pg)
+    for i in range(3, ig - 3, 2):
+        if i % 4 == 1 and i % 8 != 1:
+            continue  # spaced teeth: a gap after each upper tooth
         w, hh = profile(u[i])
         Rm = frame_at(tang[i])
+        c = pts[i] - np.array([0, 0, 0.25 * hh])
+        c = c + gz * float((pg - c) @ gz)  # on the lip plane
         for sx in (-1, 1):
-            q = pts[i] + Rm[:, 0] * sx * (w - 0.05) + np.array([0, 0, -0.35 * hh + 0.25 * math.sin(i * 0.35)])
-            q2 = pts[i + 2] + frame_at(tang[i + 2])[:, 0] * sx * (profile(u[i + 2])[0] - 0.05) + np.array([0, 0, -0.35 * profile(u[i + 2])[1] + 0.25 * math.sin((i + 2) * 0.35)])
-            f.sub(Cone(q, q2, config.fdm_pick(0.15, 0.22)), k=0.03)
+            e = c + Rm[:, 0] * sx * max(w * 0.8 - 0.25, 0.5)
+            L = 0.4 + 0.25 * min(1.0, i / (ig * 0.6))
             if i % 4 == 3:
-                up = (i // 4) % 2
-                tq = q + Rm[:, 0] * sx * 0.15
-                f.add(Cone(tq, tq + np.array([0, 0, 0.55 if up else -0.55]) + Rm[:, 0] * sx * 0.1, rf(0.2), rf(0.08)), k=0.03)
+                tq = U(e) - gdn * 0.15
+                f.add(Cone(tq, tq + gdn * L, rf(0.3), rf(0.1)), k=0.05)
+            else:
+                tq = e - gz * 0.15
+                f.add(Cone(tq, tq + gz * L, rf(0.3), rf(0.1)), k=0.05)
     # ---- head: bony preorbital ridges, the enlarged fourth lower tooth, sensory pits on the jaws
     for sx in (-1, 1):
         rp = [_top(f, pts[ih] + hx * sx * (0.9 + 0.15 * t) - hy * (1.2 + 4.2 * t), H) for t in np.linspace(0, 1, 7)]
@@ -199,8 +258,8 @@ def build(seed=19):
             for i in range(6, int(0.14 * (len(pts) - 1)), 3):
                 w, hh = profile(u[i])
                 Rm = frame_at(tang[i])
-                for zz in (-0.05, 0.2):
-                    f.sub(Sphere(pts[i] + Rm[:, 0] * sx * (w + 0.3) + np.array([0, 0, zz * hh + 0.07 * (i % 2)]), 0.4), k=0.02)
+                # one row, on the lifted upper jaw and kept off its lower edge (pits there left thin lips)
+                f.sub(Sphere(U(pts[i] + Rm[:, 0] * sx * (w + 0.3) + np.array([0, 0, 0.3 * hh + 0.07 * (i % 2)])), 0.4), k=0.02)
     # ---- osteoderms: a nuchal cluster on the neck, then a shield of keeled, squared scutes in
     # transverse rows over the back, separated by grooves; two rows of upright crest scales down the
     # tail merging into a single crest
