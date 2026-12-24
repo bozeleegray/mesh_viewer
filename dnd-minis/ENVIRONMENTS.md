@@ -88,7 +88,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (72)
+## caves (73)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -142,6 +142,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
@@ -1313,7 +1314,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (70)
+## underdark (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1364,6 +1365,7 @@ Figures tagged `any` are listed once, at the end.
 | Mind Flayer | `mind_flayer` | monster | M | repo |
 | Minotaur | `minotaur` | monster | L | srd |
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
+| Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
