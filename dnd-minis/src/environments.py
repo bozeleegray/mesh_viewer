@@ -338,6 +338,7 @@ ENVIRONMENTS = {
     "dust_mephit": ("srd", ["desert", "mountain", "plane-of-air", "plane-of-earth"]),
     "enenra": ("repo", ["forest"]),
     "faerie_dragon": ("repo", ["feywild", "forest"]),
+    "fenrir": ("repo", ["arctic", "mountain"]),
     "firebird": ("repo", ["forest", "grassland"]),
     "fujin": ("repo", ["mountain", "plane-of-air"]),
     "futakuchi_onna": ("repo", ["urban"]),

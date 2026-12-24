@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (41)
+## arctic (42)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Draugr | `draugr` | monster | M | repo |
+| Fenrir | `fenrir` | monster | L | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -734,7 +735,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (99)
+## mountain (100)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -757,6 +758,7 @@ Figures tagged `any` are listed once, at the end.
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fenrir | `fenrir` | monster | L | repo |
 | Fujin | `fujin` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
