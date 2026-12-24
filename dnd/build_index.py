@@ -323,6 +323,8 @@ def add_figures(ix, warnings):
         add_origins(ix, item, key, intro)
         if "yokai" in intro.lower():
             ix.tag(item, "origin", "japanese", "description")
+        if key.startswith("candy_"):
+            ix.tag(item, "theme", "candy", "key prefix")
         if FUNGUS.search(f"{r['name']} {r['race']}") or (r["creature_type"] == "plant" and FUNGUS.search(intro)):
             ix.tag(item, "theme", "mushroom", "name or description")
 

@@ -14,11 +14,13 @@ Sources
             young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer from kobold, skeleton mage from
             skeleton).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
-- assigned  no source: heroes are "any", townsfolk NPCs are "urban". Change freely.
+- assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
+            "feywild" plus where each figure would lie in wait. Change freely.
 - +user     includes an environment the owner asked for (arctic wolf, Underdark crab).
 """
 ENVIRONMENTS = {
     "aboleth": ("srd", ["caves", "plane-of-water", "sewer", "underdark", "water"]),
+    "mind_flayer": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
     "animated_armor": ("srd", ["laboratory", "ruins", "temple"]),
@@ -37,6 +39,7 @@ ENVIRONMENTS = {
     "bearded_devil": ("srd", ["nine-hells"]),
     "beggar": ("assigned", ["urban"]),
     "blacksmith": ("assigned", ["urban"]),
+    "beholder": ("repo", ["caves", "underdark"]),
     "black_bear": ("srd", ["forest", "mountain"]),
     "blink_dog": ("srd", ["feywild", "forest", "grassland", "jungle"]),
     "boar": ("srd", ["forest", "grassland", "hills"]),
@@ -47,6 +50,22 @@ ENVIRONMENTS = {
     "bulette": ("srd", ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins",
         "urban"]),
     "bullywug": ("repo", ["swamp", "water"]),
+    "candy_bitter_baroness": ("assigned", ["feywild", "urban"]),
+    "candy_caramel_dragon": ("assigned", ["feywild", "mountain"]),
+    "candy_confectioner": ("assigned", ["urban", "feywild"]),
+    "candy_corn_gremlin": ("assigned", ["feywild", "forest", "grassland"]),
+    "candy_cupcake_mimic": ("assigned", ["feywild", "urban"]),
+    "candy_gingerbread_guard": ("assigned", ["feywild", "urban"]),
+    "candy_gingerbread_scout": ("assigned", ["feywild", "forest"]),
+    "candy_gumball_seer": ("assigned", ["feywild", "grassland"]),
+    "candy_gummy_bear": ("assigned", ["feywild", "forest"]),
+    "candy_jawbreaker_beetle": ("assigned", ["caves", "feywild", "hills"]),
+    "candy_jelly_bean_swarm": ("assigned", ["feywild", "urban"]),
+    "candy_licorice_serpent": ("assigned", ["feywild", "forest", "swamp"]),
+    "candy_marshmallow_golem": ("assigned", ["feywild", "hills"]),
+    "candy_rock_candy_elemental": ("assigned", ["caves", "feywild", "mountain"]),
+    "candy_spun_sugar_wraith": ("assigned", ["feywild", "ruins"]),
+    "candy_taffy_ooze": ("assigned", ["feywild", "swamp"]),
     "chain_devil": ("srd", ["nine-hells"]),
     "child": ("assigned", ["urban"]),
     "chimera": ("srd", ["arctic", "desert", "feywild", "forest", "grassland", "hills", "mountain", "sewer",
@@ -60,6 +79,7 @@ ENVIRONMENTS = {
     "crocodile": ("srd", ["swamp", "urban", "water"]),
     "cultist": ("srd", ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"]),
     "darkmantle": ("srd", ["caves", "shadowfell", "underdark"]),
+    "demogorgon": ("repo", ["abyss"]),
     "death_dog": ("srd", ["abyss", "desert", "grassland", "nine-hells", "shadowfell"]),
     "deva": ("srd", ["astral-plane", "temple"]),
     "dire_wolf": ("srd", ["arctic", "feywild", "forest", "grassland", "hills", "mountain"]),
@@ -127,6 +147,7 @@ ENVIRONMENTS = {
     "goblin_scimitar": ("srd", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "gorgon": ("srd", ["desert", "forest", "grassland", "hills", "plane-of-earth"]),
+    "fisherman": ("assigned", ["coast", "urban", "water"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),
