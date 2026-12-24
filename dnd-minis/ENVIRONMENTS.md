@@ -617,7 +617,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (98)
+## hills (99)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -651,6 +651,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -818,7 +819,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (114)
+## mountain (115)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -850,6 +851,7 @@ Figures tagged `any` are listed once, at the end.
 | Fachan | `fachan` | monster | M | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Fujin | `fujin` | monster | M | repo |
+| Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -972,7 +974,7 @@ Figures tagged `any` are listed once, at the end.
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Raijin | `raijin` | monster | M | repo |
 
-## plane-of-earth (16)
+## plane-of-earth (17)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -980,6 +982,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette | `bulette` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
+| Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
