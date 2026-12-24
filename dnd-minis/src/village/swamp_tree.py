@@ -2,7 +2,7 @@
 
 A round wattle hut built round the trunk of a great swamp cypress. The base print carries the water plate,
 the trunk (flared foot, buttress roots, fibrous bark ridges), cypress knees standing out of the water, five
-braced log piles, and a spiral ladder of pegs driven into the trunk and tied by a hand rope, winding up to a
+braced log piles, four forked limbs that grow out of the trunk and cradle the hut floor, and a spiral ladder of pegs driven into the trunk and tied by a hand rope, winding up to a
 trapdoor in the hut floor. The hut (round plank platform with a woven round wall, doorway, two barred
 windows and furnishings) is a separate print that slides down over the trunk onto the pile-top pins. The
 conical reed-thatch roof slides over the trunk onto the wall top (locating lip ring) and has a bound
@@ -22,6 +22,8 @@ from village.stilts import _pin, cross_brace, footing, round_pile
 from village.swamp import WATER, _jar, _reed_mat, _sack, lily_pad, reeds, water_plate
 from village.swamp_tower import socket
 from village.swamp_walks import _deck, _rope
+from village.vkit_organic import cradle, woven_wall as round_wattle
+from village.vkit_terrain import engrave_key
 
 TC = (-7.8, 8.8)          # trunk axis
 Z_T = 84.0                # trunk top (crown seat)
@@ -75,32 +77,6 @@ def _knee(x, y, h, r, rng):
     return U([k, top, bump])
 
 
-def _sector(r, a0, a1, z0, z1):
-    """Wedge (pie slice) of radius r between angles a0 and a1 (radians), centred on the hut axis."""
-    n = max(2, int(math.ceil((a1 - a0) / 0.2)))
-    pts = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for a in np.linspace(a0, a1, n + 1)]
-    return Manifold.extrude(CrossSection([pts]), z1 - z0).translate((0, 0, z0))
-
-
-def round_wattle(R, z0, z1, n_stakes):
-    """Woven-reed texture round a round wall of outer radius R: vertical stakes, and horizontal withies
-    passing alternately in front of and behind them, rows offset by one stake."""
-    seg = config.seg(128)
-    h = fdm_pick(1.0, 1.2)
-    pitch = h + 0.14
-    rows = list(np.arange(z0 + 0.1, z1 - h, pitch))
-    ann = lambda ro, za, zb: cyl(0, 0, za, ro, zb - za, seg) - cyl(0, 0, za - 1, R - 0.6, zb - za + 2, seg)
-    lo = U([ann(R + 0.15, z, z + h) for z in rows])
-    hi = [U([ann(R + 0.45, z, z + h) for z in rows[p::2]]) for p in (0, 1)]
-    da = 2 * math.pi / n_stakes
-    wedges = [U([_sector(R + 2, j * da, (j + 1) * da, z0 - 1, z1 + 1) for j in range(p, n_stakes, 2)]) for p in (0, 1)]
-    weave = U([lo, hi[0] ^ wedges[0], hi[1] ^ wedges[1]])
-    sr = fdm_pick(0.55, 0.65)
-    stakes = [cyl((R + 0.2) * math.cos(j * da), (R + 0.2) * math.sin(j * da), z0, sr, z1 - z0, config.seg(12))
-              for j in range(n_stakes)]
-    return U([weave] + stakes)
-
-
 def tree_hut(seed=303):
     """Cypress Tree Hut (2x2). Pieces: base, hut, roof, crown."""
     rng = np.random.default_rng(seed)
@@ -119,6 +95,8 @@ def tree_hut(seed=303):
     braces = [cross_brace(pile_xy[0], pile_xy[1], 5.0, 16.0, pr), cross_brace(pile_xy[1], pile_xy[2], 5.0, 16.0, pr),
               cross_brace(pile_xy[2], pile_xy[3], 5.0, 16.0, pr, lash=False)]
     trunk = _trunk(rng)
+    # four limbs cradle the platform between the piles, clear of the pegs and the trapdoor
+    limbs = cradle(TC[0], TC[1], trunk_r, z_p, (-42.0, -98.0, 82.0, 152.0), 12.0, rng.spawn(1)[0], r=1.6)
     roots = _roots(rng, (20.0, 85.0, 150.0, 205.0, 260.0, 320.0))
     knees = []
     for (x, y, h, r) in ((-20.0, -14.0, 5.5, 1.9), (-12.0, -20.0, 4.0, 1.6), (8.0, -8.0, 6.5, 2.1), (19.5, 1.0, 4.5, 1.7),
@@ -144,9 +122,9 @@ def tree_hut(seed=303):
             lily_pad(-9.0, -14.0, 2.4, rng), lily_pad(10.0, -20.5, 2.0, rng), lily_pad(20.5, 12.0, 2.0, rng),
             lily_pad(-21.5, 7.0, 1.8, rng)]
     hx_ = G - 0.05
-    base = U([plate] + piles + feet + braces + [trunk, roots] + knees + pegs + rope + deco) ^ \
+    base = U([plate] + piles + feet + braces + [trunk, limbs, roots] + knees + pegs + rope + deco) ^ \
         box(-hx_, hx_, -hx_, hx_, -1, Z_T + 5)
-    base = U([base, _pin(TC[0], TC[1], Z_T)])
+    base = engrave_key(U([base, _pin(TC[0], TC[1], Z_T)]), "swamp_tree_hut", 2 * G, 2 * G)
 
     # ---- hut: round platform, round woven wall, doorway, windows, trapdoor, furnishings
     deck, zt = _deck([(-Rp, Rp, -Rp, Rp, "y", {"x0", "x1", "y0", "y1"})], rng, z=z_p, sockets=pile_xy)

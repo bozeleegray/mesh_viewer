@@ -24,6 +24,7 @@ from village.desert_kit import (adobe_door, bench, canale, cs_rect, cs_rrect, cu
 from village.mtn_terrace import basket, sack
 from village.stilts import ladder
 from village.vkit import FLOOR, G, T, D, U, box, cyl, opening_cut
+from village.vkit_terrain import engrave_key
 
 PAR = 4.5         # parapet height above the deck top
 
@@ -103,7 +104,7 @@ def adobe_house(seed=273):
                    np.random.default_rng(seed + 3), 40 if config.QUALITY == "print" else 15)
     keep = box(-half, half, -half, half, 0, 200)
     house = U([base, body, lad, grit] + yard) ^ keep
-    return {"house": house, "roof": roof}
+    return {"house": engrave_key(house, "desert_adobe_house", 2 * half, 2 * half), "roof": roof}
 
 
 adobe_house.open_view = (("roof",),)

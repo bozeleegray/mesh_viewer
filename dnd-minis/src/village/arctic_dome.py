@@ -20,6 +20,7 @@ from village.arctic_kit import SP, flat_rod, fur, snow_cap, snow_plate, stitch_s
 from village.desert_kit import dome_cavity, lip_dims, lip_gap, ring_lip, xprism
 from village.desert_water import _course_grooves
 from village.vkit import D, U, box, cyl, cyl_x, rod
+from village.vkit_terrain import engrave_key
 
 G = 25.4
 
@@ -252,6 +253,7 @@ def snow_dome(seed=189):
     yard = [_sled(-17.0, -19.6, rot=8.0), _block_stack(15.4, 19.6, rot=-40.0)]   # detail pass
     base = U([plate, house, lip, _interior(rng), wb] + drifts + yard)
     base = base ^ box(-G, G, -G, G, 0, 200)
+    base = engrave_key(base, "arctic_snow_dome", 2 * G, 2 * G)
     return {"base": base, "dome": _dome(rng) ^ box(-G, G, -G, G, 0, 200)}
 
 

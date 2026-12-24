@@ -26,8 +26,10 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import CLEAR, G, T, D, U, bevel_plate, box, cyl, cyl_y, rod
+from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_y, rod
 from village.stilts import _pin, ladder, lashing
+from village.vkit_organic import bark_trunk as _bark_trunk, buttress_roots as _roots, chain as _chain, leaf_spray as _leaf_spray
+from village.vkit_terrain import moss_plate as _kit_moss_plate
 from village.swamp_tower import socket
 from village.swamp_walks import _deck
 
@@ -37,35 +39,10 @@ HP = G / 2 - 0.2         # plate half-width
 
 # ------------------------------------------------------------------ shared helpers
 def moss_plate(rng, keep_out=()):
-    """1x1 plate with a 45-degree top bevel, moss tufts and (resin) fallen leaves. keep_out: [(x, y, r)]
-    discs left clear for stalks, trunks and paths."""
-    plate = bevel_plate(-HP, HP, -HP, HP, PH, 0.6)
-
-    def free(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < HP - r - 0.8 \
-            and abs(y) < HP - r - 0.8
-
-    tufts = []
-    for _ in range(60):
-        x, y = rng.uniform(-HP, HP, 2)
-        r = float(rng.uniform(1.0, 2.0))
-        if not free(x, y, r):
-            continue
-        tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= 16:
-            break
-    leaves = []
-    if not config.FDM:
-        for _ in range(40):
-            x, y = rng.uniform(-HP, HP, 2)
-            if not free(x, y, 1.6):
-                continue
-            a = float(rng.uniform(0, 180))
-            leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.6, 0.8, 0.35))
-                          .rotate((0, 0, a)).translate((x, y, PH - 0.05)))
-            if len(leaves) >= 10:
-                break
-    return U([plate] + tufts + leaves)
+    """1x1 moss plate (vkit_terrain.moss_plate). keep_out: [(x, y, r)] discs left clear for stalks, trunks
+    and paths."""
+    return _kit_moss_plate(HP, HP, rng, keep_out, n_tuft=16, n_leaf=10, tries=(60, 40), r_tuft=2.0, leaf_clear=1.6,
+                           leaf_size=(1.6, 0.8))
 
 
 def toadstool(x, y, z, h, rc, rs=None):
@@ -77,69 +54,6 @@ def toadstool(x, y, z, h, rc, rs=None):
     prof = [(0.0, -0.3), (rs * 1.15, -0.3), (rs, h * 0.5), (rs, h), (rc, rim), (rc, rim + 0.5),
             (rc * 0.8, rim + rc * 0.45), (rc * 0.4, rim + rc * 0.68), (0.0, rim + rc * 0.72)]
     return Manifold.revolve(CrossSection([prof]), config.seg(24)).translate((x, y, z))
-
-
-def _chain(pts, r, seg=None):
-    """Rods through a polyline with spheres at the joints. r: one radius or one per point."""
-    rs = [r] * len(pts) if np.isscalar(r) else list(r)
-    s = seg or config.seg(20)
-    parts = []
-    for (p, q, ra, rb) in zip(pts[:-1], pts[1:], rs[:-1], rs[1:]):
-        parts.append(Manifold.batch_hull([Manifold.sphere(ra, s).translate(tuple(p)),
-                                          Manifold.sphere(rb, s).translate(tuple(q))]))
-    return U(parts)
-
-
-def _bark_trunk(x, y, z0, z1, r_of_z, rng, n_ridge=12, z_ridge=None):
-    """Revolved trunk at (x, y) from z0 to z1 with radius r_of_z(z) and (resin and FDM) lengthwise bark
-    ridges standing 0.4 mm proud."""
-    zs = np.linspace(z0, z1, 24)
-    prof = [(0.0, z0)] + [(float(r_of_z(z)), float(z)) for z in zs] + [(0.0, z1)]
-    body = Manifold.revolve(CrossSection([prof]), config.seg(48)).translate((x, y, 0))
-    rr = config.r_haft(0.55)
-    zr0, zr1 = z_ridge if z_ridge else (z0 + 0.5, z1 - 1.0)
-    ridges = []
-    for k in range(n_ridge):
-        a = 2 * math.pi * (k + rng.uniform(-0.25, 0.25)) / n_ridge
-        za = zr0 + rng.uniform(0.0, 2.0)
-        zb = zr1 - rng.uniform(0.0, 4.0)
-        if zb - za < 4.0:
-            continue
-        pts = []
-        for z in np.linspace(za, zb, 10):
-            r = r_of_z(z) + 0.4 - rr
-            aa = a + 0.05 * math.sin(z * 0.2 + k)
-            pts.append((x + r * math.cos(aa), y + r * math.sin(aa), z))
-        ridges.append(_chain(pts, rr, config.seg(12)))
-    return U([body] + ridges)
-
-
-def _roots(x, y, r0, angles, rng, z_top=7.0, reach=6.0):
-    """Buttress roots: each a hull from a bulge on the trunk foot down to a flattened tip on the plate."""
-    out = []
-    for a in angles:
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        L = r0 + reach * rng.uniform(0.85, 1.1)
-        inner = Manifold.sphere(1.7, config.seg(16)).translate((x + (r0 - 0.6) * c, y + (r0 - 0.6) * s, z_top))
-        mid = Manifold.sphere(1.0, config.seg(16)).scale((1.9, 1.9, 1.3)).translate(
-            (x + (r0 + 0.45 * (L - r0)) * c, y + (r0 + 0.45 * (L - r0)) * s, PH + 1.0))
-        tip = Manifold.sphere(1.0, config.seg(16)).scale((1.3, 1.3, 0.8)).translate((x + L * c, y + L * s, PH - 0.1))
-        out += [Manifold.batch_hull([inner, mid]), Manifold.batch_hull([mid, tip])]
-    return U(out)
-
-
-def _leaf_spray(p, d, rng, n=5, size=1.9):
-    """Leaves round a branch point p: flattened ellipsoids 1.0 mm (resin) / 1.2 mm (FDM) thick, tilted so
-    no face looks straight down."""
-    t = fdm_pick(1.0, 1.2)
-    out = []
-    for k in range(n):
-        a = float(d + rng.uniform(-70, 70))
-        tilt = float(rng.uniform(25, 40))
-        off = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0]) * size * 0.9
-        leaf = Manifold.sphere(1.0, config.seg(16)).scale((size, size * 0.5, t / 2))
-        out.append(leaf.rotate((0, -tilt, a)).translate(tuple(np.asarray(p, float) + off + (0, 0, rng.uniform(-0.5, 0.8)))))
-    return U(out)
 
 
 # ------------------------------------------------------------------ Mushroom House (#331)

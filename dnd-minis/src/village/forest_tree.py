@@ -15,7 +15,7 @@
   any trunk joint, with a round living-wood house on it. Pieces:
     platform - deck (keyed socket under the trunk axis), the trunk rising through the house two
                modules (72 mm) to another spigot, so trunk modules and the crown stack above the roof;
-               a hatch in the floor over the top stair tread; curved walls with living-wood ribs.
+               a hatch in the floor over the top stair tread; curved walls of woven living branches.
     roof     - an oblique cone of overlapping leaf shingles from the eave ring to a collar round the
                trunk; lifts off over the trunk (lift any modules above the roof first).
   The trunk stands TP = 15 mm behind the platform centre, so the floor in front of it clears a 25 mm
@@ -34,10 +34,12 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import CLEAR, G, T, D, U, bevel_plate, box, cyl, cyl_y, rod
+from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_y, rod
 from village.stilts import PIN_H, SOCKET_EXTRA, pin_r
 from village.swamp_walks import _rope
 from village.forest_small import PH, _bark_trunk, _chain, _leaf_spray, _roots, toadstool
+from village.vkit_organic import leaf_plate, living_wall
+from village.vkit_terrain import moss_plate
 
 SEC = 36.0                 # trunk module height
 RT = 9.0                   # trunk radius (bark ridges stand 0.4 mm proud of it)
@@ -62,39 +64,8 @@ BX_PIN = 34.5              # connector pins on the bridge, from the bridge centr
 
 # ------------------------------------------------------------------ shared helpers
 def _plate(h, rng, keep_out=(), n_tuft=40, n_leaf=26):
-    """Square moss plate of half-width h with a 45-degree top bevel, moss tufts and (resin) leaf litter.
-    keep_out: [(x, y, r)] discs left clear."""
-    plate = bevel_plate(-h, h, -h, h, PH, 0.6)
-
-    def free(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < h - r - 0.8 \
-            and abs(y) < h - r - 0.8
-
-    tufts, leaves = [], []
-    for _ in range(400):
-        x, y = rng.uniform(-h, h, 2)
-        r = float(rng.uniform(1.0, 2.2))
-        if free(x, y, r):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= n_tuft:
-            break
-    if not config.FDM:
-        for _ in range(400):
-            x, y = rng.uniform(-h, h, 2)
-            if free(x, y, 1.6):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.6, 0.8, 0.35))
-                              .rotate((0, 0, a)).translate((x, y, PH - 0.05)))
-            if len(leaves) >= n_leaf:
-                break
-    return U([plate] + tufts + leaves)
-
-
-def leaf_plate(R, p, L, W, t):
-    """Flat elliptic leaf plate L x W (half-axes) and t thick, with square edges, laid in the frame whose
-    columns R are (length, width, normal), centred on point p (half sunk when p is on a surface)."""
-    lf = Manifold.cylinder(t, 1.0, 1.0, config.seg(16)).scale((L, W, 1.0)).translate((0, 0, -t / 2))
-    return lf.transform(np.hstack([R, np.asarray(p, float).reshape(3, 1)]))
+    """Square moss plate of half-width h (vkit_terrain.moss_plate)."""
+    return moss_plate(h, h, rng, keep_out, n_tuft=n_tuft, n_leaf=n_leaf, tries=400, leaf_clear=1.6, leaf_size=(1.6, 0.8))
 
 
 def _frame(a_deg, el_deg):
@@ -329,19 +300,12 @@ def platform_house(seed=316):
     wall = cyl(cx, cy, FT - 0.3, RW, z_w - FT + 0.3, s) - cyl(cx, cy, FT - 1.0, RW - T, 100, s)
     a_door, a_win = -90.0, (-15.0, 195.0)
     z_win = FT + 20.0
-    ribs = []
-    for i in range(18):
-        a = 360.0 * i / 18 + 7.0
-        if abs(((a - a_door + 180) % 360) - 180) < 24 or any(abs(((a - w + 180) % 360) - 180) < 12 for w in a_win):
-            continue
-        pts = []
-        for z in np.linspace(FT + 0.6, z_w - 1.5, 9):
-            aa = math.radians(a + 2.2 * math.sin(z * 0.16 + i))
-            pts.append((cx + (RW + 0.15) * math.cos(aa), cy + (RW + 0.15) * math.sin(aa), z))
-        ribs.append(_chain(pts, 1.05, config.seg(16)))
-        ar = math.radians(a)
-        ribs.append(Manifold.sphere(1.0, config.seg(16)).scale((2.0, 2.0, 1.2)).translate(
-            (cx + (RW + 0.6) * math.cos(ar), cy + (RW + 0.6) * math.sin(ar), FT + 0.4)))
+    def in_opening(a, z):         # leave the shoots out of the doorway and round the two windows
+        u = RW * math.sin(math.radians(a - a_door))
+        if math.cos(math.radians(a - a_door)) > 0 and math.hypot(u, max(0.0, z - (FT + 24.0))) < 8.3:
+            return True
+        return any(math.hypot(math.radians(((a - w + 180) % 360) - 180) * RW, z - z_win) < 5.2 for w in a_win)
+    ribs = [living_wall(HC, RW, FT + 0.6, z_w - 1.5, skip=in_opening)]
     top_band = _ring_arc(HC, RW + 0.2, z_w - 1.3, 1.0, 0.0, 360.0, step=5.0)
     # door: arched 14 x 31 mm at the front, with a living-wood arch frame
     dw, dh = 7.0, 31.0

@@ -32,6 +32,7 @@ from detailkit.sdf import Box, Displace, Ellipsoid, field_from_ops, rot_matrix
 from village.mountain import rune_band
 from village.mtn_mine import _crag, _gravel
 from village.vkit import G, D, U, box, cyl, cyl_x, cyl_y, prism, rod
+from village.vkit_terrain import engrave_key, rock_face_ops
 
 EX = G - 0.3                 # end faces (flat, butt joins)
 EY = G / 2 - 0.4             # front / back edges
@@ -75,13 +76,8 @@ def rock(seed):
     A = 2.1
     yb0 = YW + 2.0                                     # rough face: noise brings it forward to ~YW
     ops = [("add", Displace(Box((0, 0, (ZG - 0.3) / 2), (EX + 1, EY + 1, (ZG - 0.3) / 2)), grav, 0.5), 0.0),
-           ("add", Box((0, 0, 0.6), (EX + 1, EY + 1, 0.6)), 0.0),
-           ("add", Displace(Box((0, (yb0 + EY + 1) / 2, ZT / 2), (EX + 1, (EY + 1 - yb0) / 2, ZT / 2), r=2.0), crag, A), 1.5)]
-    for k in range(5):  # skyline crags, set back so they never overhang the dressed face
-        x = -20.0 + k * 10.0 + rng.uniform(-2.0, 2.0)
-        ops.append(("add", Displace(Ellipsoid((x, rng.uniform(8.5, 10.0), ZT - 1.0),
-                                              (rng.uniform(5.0, 6.5), 4.0, rng.uniform(4.5, 7.5)),
-                                              rot_matrix(rng.uniform(-12, 12), rng.uniform(-10, 10), 0)), crag, A), 2.0))
+           ("add", Box((0, 0, 0.6), (EX + 1, EY + 1, 0.6)), 0.0)]
+    ops += rock_face_ops(EX + 1, yb0, EY + 1, ZT, crag, rng, crest_y=(8.5, 10.0))   # cliff and skyline crags
     # the spur the flight is cut from: one block per tread, standing a little above it, then the landing
     yf = -9.0
     for i in range(1, N + 2):
@@ -310,7 +306,7 @@ def cliff_stair(seed=182):
     m = D(m, [niche_cut(), tool_marks(rng), tread_wear(rng), landing_flags(rng), lintel_band()])
     m = U([m, bench(), handrail(), lantern_bracket(), waymarker()])
     m = m - dowel_sockets()
-    return {"stair": m ^ box(-EX, EX, -EY, EY, 0, 200)}
+    return {"stair": engrave_key(m ^ box(-EX, EX, -EY, EY, 0, 200), "mtn_cliff_stair", 2 * G, G)}
 
 
 MTN_CLIFF_STAIR = {

@@ -10,49 +10,10 @@ from manifold3d import Manifold
 from detailkit import config
 from village.vkit_masonry import log_texture as _log_wall_texture
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import CLEAR, G, T, D, U, bevel_plate, box, cyl, cyl_x, gable_roof, on_face, prism, rod
+from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, gable_roof, on_face, prism, rod
 from village.stilts import cross_brace, footing, handrail, ladder, plank_platform, round_pile
+from village.vkit_terrain import WATER, water_plate
 
-WATER = 2.4   # water surface height of the base plate
-
-
-# ------------------------------------------------------------------ base plate
-def water_plate(nx, ny, rng, piles=(), bank=None):
-    """Water base plate of nx x ny grid squares, surface at WATER: bevelled plate, ripple rings
-    round each pile (plan points, radius r) and drifting ripple ridges. bank: (x, y, rx, ry) mud bank
-    raised above the water. Returns (plate, bank_height_fn)."""
-    hx, hy = nx * G / 2 - 0.2, ny * G / 2 - 0.2
-    plate = bevel_plate(-hx, hx, -hy, hy, WATER)
-    rh = fdm_min(0.25, 0.45)
-    rw = fdm_min(0.7, 1.1)
-    adds = []
-    for (px, py, pr) in piles:
-        for k, dr in enumerate((1.6, 3.4)):
-            r0 = pr + dr + rng.uniform(-0.2, 0.2)
-            adds.append(cyl(px, py, WATER - 0.1, r0 + rw / 2, rh + 0.1, config.seg(48))
-                        - cyl(px, py, WATER - 1, r0 - rw / 2, 3, config.seg(48)))
-    for _ in range(int(nx * ny * 3)):
-        ln = rng.uniform(5, 11)
-        x, y = rng.uniform(-hx + 6, hx - 6), rng.uniform(-hy + 6, hy - 6)
-        adds.append(Manifold.cylinder(ln, rw / 2, rw / 2, 12).rotate((0, 90, 0)).scale((1, 1, rh / (rw / 2)))
-                    .translate((-ln / 2, 0, 0)).rotate((0, 0, float(rng.uniform(-25, 25))))
-                    .translate((x, y, WATER - 0.05)))
-    ripples = U(adds) ^ box(-hx + 0.8, hx - 0.8, -hy + 0.8, hy - 0.8, 0, 10)
-    parts = [plate, ripples]
-    if bank is not None:
-        bx, by, rx, ry = bank
-        lumps = [Manifold.sphere(1.0, config.seg(48)).scale((rx, ry, 2.6)).translate((bx, by, WATER - 0.4))]
-        for _ in range(7):
-            a = rng.uniform(0, 2 * math.pi)
-            lumps.append(Manifold.sphere(1.0, config.seg(32)).scale((rx * 0.45, ry * 0.45, rng.uniform(1.4, 2.2)))
-                         .translate((bx + rx * 0.6 * math.cos(a), by + ry * 0.6 * math.sin(a), WATER - 0.3)))
-        mud = U(lumps) ^ box(-hx, hx, -hy, hy, 0.5, 20)
-        if not config.FDM:  # footprints / pocks in the mud
-            pocks = [Manifold.sphere(0.6, 12).scale((1.4, 1, 0.6)).translate((bx + rng.uniform(-rx, rx) * 0.6,
-                     by + rng.uniform(-ry, ry) * 0.6, WATER + 1.6)) for _ in range(8)]
-            mud = D(mud, pocks)
-        parts.append(mud)
-    return U(parts)
 
 
 def reeds(cx, cy, n, rng, z=WATER, spread=3.0, h=(7.0, 12.0)):

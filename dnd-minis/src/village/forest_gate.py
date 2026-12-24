@@ -21,11 +21,12 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import D, U, bevel_plate, box, cyl, prism, rod
+from village.vkit import D, U, box, cyl, prism, rod
 from village.forest_moonwell import _leaf
 from village.forest_small import _bark_trunk, _chain, _leaf_spray, _roots, toadstool
 from village.stilts import _pin, lashing
 from village.swamp_walks import _deck
+from village.vkit_terrain import moss_plate
 
 PH = 2.0
 TX = 21.0
@@ -41,30 +42,8 @@ def _tr(z):
 
 
 def _plate(hx, hy, rng, keep_out, n_tufts, n_leaves):
-    """Moss plate with 45-degree top bevel, tufts and (resin) fallen leaves (copy of
-    forest_moonwell._moss_plate with separate half-widths)."""
-    plate = bevel_plate(-hx, hx, -hy, hy, PH, 0.6)
-
-    def keep(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < hx - r - 0.8 and abs(y) < hy - r - 0.8
-    tufts, leaves = [], []
-    for _ in range(900):
-        if len(tufts) >= n_tufts:
-            break
-        x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-        r = float(rng.uniform(1.0, 2.2))
-        if keep(x, y, r):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-    if not config.FDM:
-        for _ in range(900):
-            if len(leaves) >= n_leaves:
-                break
-            x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-            if keep(x, y, 1.8):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.7, 0.85, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, PH - 0.05)))
-    return U([plate] + tufts + leaves)
+    """Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate)."""
+    return moss_plate(hx, hy, rng, keep_out, n_tuft=n_tufts, n_leaf=n_leaves, tries=900)
 
 
 # ------------------------------------------------------------------ hedge
