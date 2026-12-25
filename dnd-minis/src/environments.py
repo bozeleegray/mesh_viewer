@@ -528,7 +528,7 @@ ENVIRONMENTS = {
     "mapinguari": ("repo", ["jungle"]),
     "medjed": ("repo", ["temple", "tomb"]),
     "merfolk": ("srd", ["coast", "desert", "water"]),
-    "merfolk_wavebender": ("assigned", ["coast", "water", "plane-of-water"]),
+    "merfolk_wavebender_crest": ("assigned", ["coast", "water", "plane-of-water"]),
     "mikoshi_nyudo": ("repo", ["urban"]),
     "mokumokuren": ("repo", ["ruins", "urban"]),
     "mothman": ("repo", ["urban"]),

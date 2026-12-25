@@ -1,4 +1,4 @@
-"""Merfolk Wavebender (#1143), Medium, 25 mm base: a merfolk mage conducting the sea with open hands.
+"""Merfolk Wavebender (Crest), an alternate pose (#1143), Medium, 25 mm base: a merfolk mage conducting the sea with open hands.
 
 The tail comes down in front, coils once round on the water and lifts its fluke at the back. A stream of water
 leaves the sea by the right hand, climbs behind the back and breaks in a foaming crest over the raised left palm;
@@ -27,7 +27,7 @@ from detailed.human import arm_ops, head_ops, open_hand_ops, solve_pose, torso_o
 from detailed.imp import Panel
 from detailed.membrane import polyline
 
-META = {"name": "Merfolk Wavebender", "diam": 25.0, "size": "M", "height": 27.6, "color": (74, 140, 146)}
+META = {"name": "Merfolk Wavebender (Crest)", "diam": 25.0, "size": "M", "height": 27.6, "color": (74, 140, 146)}
 TAGS = {"category": "monster", "race": "merfolk", "creature_type": "elemental", "role": "mage",
         "weapons": ["water magic"], "gear": ["coral circlet", "pearl necklace"], "armor": "mixed",
         "features": ["fish tail", "scales", "fin ears", "forearm fins", "long hair", "conjured wave"],
