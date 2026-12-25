@@ -332,6 +332,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "barlgura": "detailed.barlgura",
           "fomorian": "detailed.fomorian",
           "yochlol": "detailed.yochlol",
+          "gas_spore_fungus": "detailed.gas_spore_fungus",
           "ultroloth": "detailed.ultroloth",
           "akashita": "detailed.akashita",
           "vrock": "detailed.vrock",
