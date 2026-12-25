@@ -19,7 +19,6 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
-from manifold3d import Manifold, OpType
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 from skimage.draw import line, polygon
@@ -322,15 +321,17 @@ def head_ops(H, rng):
             a = math.radians(-60 + 34 * i)
             o = np.array([s * math.cos(a), 0, math.sin(a)])
             d.append(("add", lock(P(*(np.array([s * 1.95, -0.7, 0.35]) + o * 1.75)), R @ (o + (0, 0.25, 0)), 2.1, 0.55, R @ np.cross(o, (0, 1.0, 0)), R @ (o * 0.3 + np.array([0, 1.0, -0.4])), t=0.42), 0.12))
-        d.append(("add", cord([P(s * 0.25, -3.35, 1.0), P(s * 1.3, -3.45, 1.95), P(s * 2.7, -2.9, 2.35), P(s * 3.9, -1.5, 2.2)], [0.45, 0.6, 0.6, 0.4]), 0.2))  # scowling brow
+        for i in range(6):  # scowling brow: a ridge of locks swept up and out over the eyes
+            u = i / 5
+            d.append(("add", lock(P(s * (0.3 + 3.0 * u), -3.0 + 1.5 * u * u, 1.55 + 1.05 * u), R @ np.array([s * (0.55 + 0.3 * u), -0.75 + 0.5 * u, 0.55]), 2.3, 0.6, R @ np.array([s * 0.6, 0, -0.8]), R @ np.array([s * 0.9, 0.6, 0.25]), t=0.5), 0.14))
     for ring, (z, rad, n) in enumerate(((-0.6, 3.3, 11), (1.2, 3.2, 10), (2.5, 2.1, 7))):  # fur down the back of the head
         for i in range(n):
             b = math.radians(-12 + 204 * (i + 0.5 * (ring % 2)) / (n - 0.5))
             o = np.array([math.cos(b), math.sin(b), 0])
             d.append(("add", lock(P(o[0] * rad, 0.2 + o[1] * rad * 0.82, z), R @ (o * 0.8 + (0, 0, 0.1)), 3.3 * rng.uniform(0.85, 1.15), 0.68, R @ np.array([-o[1], o[0], 0]), R @ (o * 0.3 + np.array([0, 0, -1.0])), t=0.42, wob=rng.uniform(-0.12, 0.12)), 0.13))
     a = np.linspace(0, 2 * math.pi * 1.35, 16)  # coiled proboscis
-    rr = 1.25 - 0.62 * a / a[-1]
-    d.append(("add", cord([P(0, -3.0, -1.7)] + [P(0, -4.0 - r * math.sin(t), -3.0 + r * math.cos(t)) for t, r in zip(a, rr)], [0.42] + [0.4 - 0.004 * i for i in range(16)]), 0.05))
+    rr = 1.4 - 0.62 * a / a[-1]
+    d.append(("add", cord([P(0, -2.8, -1.9)] + [P(0, -5.0 - r * math.sin(t), -3.2 + r * math.cos(t)) for t, r in zip(a, rr)], [0.5] + [0.44 - 0.004 * i for i in range(16)]), 0.05))
     for i, x in enumerate((-1.2, -0.4, 0.4, 1.2)):  # crest between the antennae
         d.append(("add", lock(P(x, -1.6 + 0.2 * abs(x), 2.5), R @ np.array([x * 0.2, -0.3, 1.0]), 2.9, 0.55, R @ np.array([1.0, 0, 0]), R @ np.array([x * 0.2, 1.0, 0.0]), t=0.45, wob=0.1 * (-1) ** i), 0.12))
     return f, d, float(P(0, 0.2, 3.1)[2])
@@ -355,10 +356,11 @@ def moth(p, n, up, r=1.0):
     v = _n(np.asarray(up, float) - n * (n @ np.asarray(up, float)))
     M = np.stack([np.cross(v, n), v, n], 1)
     P = lambda *q: np.asarray(p, float) + r * (M @ np.asarray(q, float))  # noqa: E731
+    t = config.fdm_pick(0.32, 0.6)  # half thickness of the wings
     ops = [("add", Ellipsoid(P(0, 0, 0.35), r * np.array([0.36, 1.1, 0.42]), M), 0.03)]
     for s in (-1, 1):
-        ops.append(("add", Ellipsoid(P(s * 0.85, -0.05, 0.12), r * np.array([1.05, 0.62, 0.32]), M @ rot_matrix(0, s * 12, s * 24)), 0.05))
-        ops.append(("add", Ellipsoid(P(s * 0.6, -0.75, 0.05), r * np.array([0.75, 0.55, 0.3]), M @ rot_matrix(0, s * 10, -s * 25)), 0.05))
+        ops.append(("add", Ellipsoid(P(s * 0.85, -0.05, 0.12), r * np.array([1.05, 0.62, t]), M @ rot_matrix(0, s * 12, s * 24)), 0.05))
+        ops.append(("add", Ellipsoid(P(s * 0.6, -0.75, 0.05), r * np.array([0.75, 0.55, t]), M @ rot_matrix(0, s * 10, -s * 25)), 0.05))
     return ops
 
 
@@ -378,6 +380,7 @@ def bridge_ops(H):
         ops.append(("add", Box((x, 0, B - 1.7), (0.35, 1.45, 1.6), 0.05), 0.05))
     # torn ends: jagged bites
     for x, z, y, r in ((x0, B, -1.4, 0.9), (x0 - 0.2, B - 1.6, 0, 1.3), (x0, B - 3.2, 1.2, 1.0), (x0, B, 1.6, 1.2), (x1, B, 1.5, 1.2), (x1 + 0.2, B - 0.2, -0.9, 0.7), (x1, B - 3.3, 1.4, 0.9)):
+        r *= config.fdm_pick(1.0, 0.6)
         ops.append(("sub", Ellipsoid((x, y, z), (r * 1.5, r * 0.7, r)), 0.05))
     top = B - 3.4
     for px in POSTS:  # laced columns on concrete footings
@@ -438,7 +441,12 @@ def slab_ops(H):
     c, M = SLAB_C + (0, 0, H), SLAB_R
     P = lambda *q: c + M @ np.asarray(q, float)  # noqa: E731
     n1, n2 = Noise3(2.6, 11), Noise3(0.9, 12)
-    ops = [("add", Displace(Box(c, (8.8, 5.6, 1.2), 0.15, M), lambda X, Y, Z: 0.75 * n1(X, Y, 0.35 * Z) * _edge(X, Y, Z, c, M) + 0.05 * n2(X, Y, Z), 0.85), 0.0)]
+    tall = Box(P(0, 0, -1.4), (8.8, 5.6, 6.0), 0.15, M)  # broken on its sides only, then cut off flat at the top
+
+    def slab(X, Y, Z):
+        w = (X - c[0]) * M[0, 2] + (Y - c[1]) * M[1, 2] + (Z - c[2]) * M[2, 2]
+        return np.maximum(tall(X, Y, Z) + 0.75 * n1(X, Y, 0.35 * Z), w - 1.2 + 0.05 * n2(X, Y, Z))
+    ops = [("add", Func(slab, c - (11.5, 9.5, 3.0), c + (11.5, 9.5, 4.0)), 0.0)]
     ops.append(("add", Box(P(-0.4, -4.1, 1.5), (7.6, 0.9, 0.75), 0.18, M), 0.0))  # kerb
     for x in (-4.4, 0.0, 4.4):
         ops.append(("sub", Box(P(x, -4.1, 2.1), (0.16, 1.2, 0.6), 0.0, M), 0.05))
@@ -450,12 +458,6 @@ def slab_ops(H):
     for y, dz in ((-1.8, 0.5), (0.4, -0.1), (2.4, 0.7)):  # bent reinforcing bars
         ops.append(("add", cord([P(7.6, y, 0.1), P(9.4, y, 0.1), P(10.8, y + 0.3, 0.3 + dz), P(11.6, y + 0.6, 1.2 + dz)], [r] * 4), 0.05))
     return ops
-
-
-def _edge(X, Y, Z, c, M):
-    """1 on the sides of the slab, 0 on its top."""
-    w = (X - c[0]) * M[0, 2] + (Y - c[1]) * M[1, 2] + (Z - c[2]) * M[2, 2]
-    return 1 - _smoothstep(0.7, 1.15, w)
 
 
 def lamp_ops(H):
