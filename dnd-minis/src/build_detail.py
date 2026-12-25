@@ -507,7 +507,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "tarrasque": "detailed.tarrasque",
           "awakened_tree": "detailed.awakened_tree",
           "ankylosaurus": "detailed.ankylosaurus",
-          "tyrannosaurus_rex": "detailed.tyrannosaurus_rex",
+          "plesiosaurus": "detailed.plesiosaurus",
           "displacer_beast": "detailed.displacer_beast",
           "assassin": "detailed.assassin",
           "cloud_giant": "detailed.cloud_giant",

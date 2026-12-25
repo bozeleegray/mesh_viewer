@@ -155,7 +155,7 @@ ENVIRONMENTS = {
     "ratatoskr": ("repo", ["forest"]),
     "rhinoceros": ("repo", ["grassland"]),
     "triceratops": ("repo", ["grassland", "jungle"]),
-    "tyrannosaurus_rex": ("repo", ["grassland", "jungle"]),
+    "plesiosaurus": ("repo", ["water", "coast"]),
     "mammoth": ("repo", ["arctic", "grassland"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),

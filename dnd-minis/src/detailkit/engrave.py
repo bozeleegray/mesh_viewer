@@ -427,7 +427,7 @@ HP = {
     "mammoth": "HP 126",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
-    "tyrannosaurus_rex": "HP 136",  # SRD 5.2 (SRD 5.1 has the same)
+    "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
     "assassin": "HP 97",  # SRD 5.2
     "cloud_giant": "HP 200",  # SRD 5.2 (SRD 5.1 has the same)
     "bake_danuki": "Folklore",
