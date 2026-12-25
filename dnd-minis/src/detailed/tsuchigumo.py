@@ -4,7 +4,7 @@ cut it open, the skulls of the people it had eaten poured out of its belly. Here
 over the last one who came for it, skulls already rolling out of the cut in its side.
 
 Detail pass (modelled from scratch; it was the Phase Spider's smooth body with a small mask on the front):
-- Body and legs: swept forms (`Swept`) in pointed, lapped tufts of fur (`fur_height`), cut by smooth tiger
+- Body and legs: swept forms (`Swept`) in tiers of pointed locks of fur (`fur_tiers`), with smooth tiger
   stripes that run to points down the abdomen and ring the legs; spines on the shanks, paired claws.
 - Head: an oni's, large enough to read at arm's length: knotted brow, glaring eyes with six small spider's
   eyes above them, flared nose, roaring mouth with tusks and a tongue, ringed horns, a mane and a beard, and
@@ -20,17 +20,19 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
+from manifold3d import Manifold, OpType
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Noise3, Sphere, frame, rot_matrix
 from detailed.canine import _n, _smoothstep
 from detailed.folk import Torus
-from detailed.loft import Loft, cord, lock, no_specks
+from detailed.loft import Loft, lock, no_specks
+from detailed.loft import cord as _cord
 from detailed.mushhushshu import Swept
 from detailed.parts import skull_ops
 
-META = {"name": "Tsuchigumo", "diam": 50.0, "size": "L", "height": 22.0, "color": (112, 84, 62)}
+META = {"name": "Tsuchigumo", "diam": 50.0, "size": "L", "height": 22.0, "color": (158, 122, 88)}
 TAGS = {"category": "monster", "race": "tsuchigumo", "creature_type": "monstrosity", "role": "ambusher",
         "weapons": ["bite", "legs", "tusks"], "gear": ["kabuto", "katana"], "armor": "none",
         "features": ["spider body", "oni face", "horns", "tusks", "mane", "striped legs", "webs", "skulls"],
@@ -46,32 +48,33 @@ LEGS = [(1, -4.6, 18.6, -11.4, 16.5), (1, -2.4, 22.0, -2.6, 17.5), (1, -0.4, 20.
         (-1, -4.6, -19.6, -9.6, 16.8), (-1, -2.4, -22.2, 1.0, 17.5), (-1, -0.4, -18.4, 11.6, 17.4)]
 
 
-def fur_height(t, th, n_round):
-    """Relief 0..1 of overlapping pointed tufts, n_round to the circumference, points toward +t."""
-    dth = 2 * math.pi / n_round
-    dt = dth * 1.05
-    k0 = np.floor(t / dt)
-    h = np.zeros_like(t)
-    done = np.zeros(t.shape, bool)
-    for back in (2, 1, 0):
-        k = k0 - back
-        x = (t - k * dt) / (2.7 * dt)
-        off = 0.5 * np.mod(k, 2) + 0.16 * np.sin(k * 2.4)
-        q = th / dth - off
-        cell = np.round(q)
-        y = q - cell + 0.16 * x * np.sin(cell * 3.1 + k * 1.7)
-        m = (np.abs(y) < 0.6 * np.clip(1 - x, 0, 1) ** 0.62) & ~done
-        h[m] = (0.15 + 0.85 * x[m]) * (1 - 0.8 * np.abs(y[m])) + 0.1 * np.cos(y[m] * 21)
-        done |= m
-    return h
+def cord(pts, rs):
+    """`loft.cord`, never thinner than 1.1 mm on FDM."""
+    return _cord(pts, [config.fdm_pick(r, max(r, 0.55)) for r in rs])
+
+
+def fur_tiers(p, th, n_round, gap):
+    """Relief 0..1 of one tier of pointed locks per unit of p, n_round locks to the circumference, points toward
+    +p; `gap` (0..1) is the part of the tier left bare between the points and the next roots: the stripe."""
+    k = np.floor(p)
+    x = p - k
+    q = n_round * th / (2 * math.pi) + 0.5 * np.mod(k, 2)
+    cell = np.round(q)
+    v = q - cell + 0.2 * x * np.sin(cell * 2.7 + k * 1.9)  # locks lean a little to either side
+    y = np.abs(v)
+    end = (1 - gap) * (1 - 0.4 * np.clip(y / 0.5, 0, 1) ** 1.2) * (0.92 + 0.08 * np.sin(cell * 4.3 + k))
+    u = x / np.maximum(end, 0.05)
+    strands = config.fdm_pick(0.1, 0.0) * np.cos(v * 6 * math.pi)
+    h = (0.12 + 0.88 * np.clip(u, 0, 1)) * (1 - 0.55 * np.clip(y / 0.5, 0, 1.1) ** 1.6 + strands)
+    return h * _smoothstep(0.0, config.fdm_pick(0.2, 0.3), 1.08 - u)
 
 
 class Furred(Swept):
-    """Swept form in tufts of fur with smooth stripes sunk between them. stripe(s, th, P) is 0..1."""
+    """Swept form in tiers of fur with smooth stripes between them. tiers(s, th) gives (tier coordinate, gap)."""
 
-    def __init__(self, rows, dorsal, n_round, amp, stripe):
+    def __init__(self, rows, dorsal, n_round, amp, tiers):
         super().__init__(rows, dorsal)
-        self.n_round, self.amp, self.stripe = n_round, amp, stripe
+        self.n_round, self.amp, self.tiers = n_round, amp, tiers
         self.pad = amp
 
     def __call__(self, X, Y, Z):
@@ -80,25 +83,24 @@ class Furred(Swept):
         d, j, th = self.coords(P)
         near = np.abs(d) < 1.2
         j, th = j[near], th[near]
-        q = ((P[near] - self.c[j]) * self.T[j]).sum(1)
-        w = self.stripe(self.s[j], th, P[near])
-        t = self.t[j] + q / self.r[j].mean(1)
-        d[near] -= self.amp * (fur_height(t, th, self.n_round) * (1 - w) - 0.35 * w)
+        s = self.s[j] + ((P[near] - self.c[j]) * self.T[j]).sum(1)
+        p, gap = self.tiers(s, th)
+        d[near] -= self.amp * fur_tiers(p, th, self.n_round, gap)
         return d.reshape(X.shape)
 
 
-def _abdomen_stripes(noise):
-    def fn(s, th, P):
-        a = np.abs(th)
-        ph = s / 2.75 + 0.22 * a ** 1.5 + 0.1 * noise(P[:, 0], P[:, 1], P[:, 2])
-        w = 0.27 * np.clip(1 - a / (2.3 + 0.35 * np.sin(np.floor(ph) * 2.2)), 0, 1) ** 0.7
-        return _smoothstep(-0.05, 0.05, w - np.abs(np.mod(ph, 1) - 0.5)) * (w > 0.01)
-    return fn
+def abdomen_tiers(s, th):
+    a = np.abs(th)  # stripes run to points down the sides and lean back
+    p = s / 2.55 - 0.16 * a ** 1.5
+    return p, 0.5 * np.clip(1 - a / (2.0 + 0.4 * np.sin(np.floor(p) * 2.2)), 0, 1) ** 0.6
 
 
-def _leg_stripes(s, th, P):
-    p = np.mod(s / 2.5 + 0.1 * np.cos(th * 2), 1.0)
-    return _smoothstep(-0.06, 0.06, 0.2 - np.abs(p - 0.5))
+def leg_tiers(s, th):
+    return s / 2.3, np.full_like(s, 0.36)
+
+
+def body_tiers(s, th):
+    return s / 1.7, np.full_like(s, 0.05)
 
 
 def leg_ops(pts, H, spines=True):
@@ -107,10 +109,10 @@ def leg_ops(pts, H, spines=True):
     r = np.array([1.75, 1.45, 1.55, 1.2, 1.38, 1.2, 1.0, 0.78, 0.55])
     chord = pts[-1] - pts[0]
     dorsal = _n(np.cross((0, 0, 1.0), (chord[0], chord[1], 0)))
-    leg = Furred([(*p, a, a, a) for p, a in zip(pts, r)], dorsal, 8, 0.2, _leg_stripes)
+    leg = Furred([(*p, a, a, a) for p, a in zip(pts, r)], dorsal, config.fdm_pick(6, 5), 0.32, leg_tiers)
     ops = [("add", leg, 0.5)]
     n = len(leg.c)
-    rs = config.r_feature(0.3)
+    rs = config.fdm_pick(0.3, 0.52)
     if spines:
         for u, a in ((0.40, 20), (0.52, -25), (0.60, 25), (0.68, -25), (0.76, 25), (0.30, -20)):
             i = int(u * n)
@@ -149,19 +151,19 @@ def head_ops(C, R):
         b += [("add", E((s * 2.5, -1.7, -0.5), (1.15, 1.1, 0.8)), 0.45), ("add", E((s * 2.45, -0.1, -2.6), (0.85, 1.5, 2.0)), 0.5)]
     b.append(("sub", E((0, -2.6, -2.65), (2.0, 2.7, 1.15), rot_matrix(6, 0, 0)), 0.25))  # roaring mouth
     for s in (-1, 1):
-        b.append(("sub", Sphere(P(s * 1.42, -3.35, 0.62), 1.0), 0.2))
-        b.append(("add", Sphere(P(s * 1.42, -2.72, 0.55), 0.92), 0.0))
-        b.append(("add", cord([P(s * 0.3, -3.75, 0.95), P(s * 1.3, -3.75, 1.55), P(s * 2.5, -2.95, 2.2), P(s * 3.3, -1.7, 2.9)], [0.72, 0.78, 0.68, 0.4]), 0.22))
-        b.append(("add", cord([P(s * 0.6, -3.35, -0.25), P(s * 1.4, -3.4, -0.4), P(s * 2.4, -2.7, 0.1)], [0.36, 0.42, 0.36]), 0.15))  # lower lid
+        b.append(("sub", Sphere(P(s * 1.5, -3.5, 0.8), 1.12), 0.15))
+        b.append(("add", Sphere(P(s * 1.5, -2.9, 0.75), 0.95), 0.0))
+        b.append(("add", cord([P(s * 0.35, -3.7, 1.25), P(s * 1.3, -3.55, 2.05), P(s * 2.5, -2.75, 2.85), P(s * 3.3, -1.5, 3.5)], [0.62, 0.66, 0.58, 0.38]), 0.22))
+        b.append(("add", cord([P(s * 0.7, -3.4, -0.2), P(s * 1.5, -3.4, -0.45), P(s * 2.5, -2.7, 0.05)], [0.3, 0.34, 0.3]), 0.15))  # lower lid
         b.append(("add", cord([P(s * 0.9, -3.6, -0.75), P(s * 1.9, -3.2, -1.3), P(s * 2.5, -2.3, -2.6)], [0.42, 0.45, 0.35]), 0.2))  # snarl fold
         b.append(("add", E((s * 0.85, -3.95, -0.6), (0.6, 0.62, 0.5)), 0.2))
-        b.append(("add", cord([P(s * 0.3, -3.3, 2.0), P(s * 1.1, -3.05, 2.6), P(s * 2.1, -2.1, 3.1)], [0.3, 0.34, 0.3]), 0.18))  # forehead furrow
+        b.append(("add", cord([P(s * 0.2, -3.2, 2.25), P(s * 0.9, -2.85, 2.95), P(s * 1.7, -2.0, 3.5)], [0.28, 0.32, 0.28]), 0.18))  # forehead furrow
     b.append(("add", E((0, -3.8, -0.25), (0.75, 1.0, 0.85)), 0.25))
     for z in (0.62, 1.15):
         b.append(("add", E((0, -3.85, z), (0.75, 0.42, 0.22)), 0.1))  # knotted root of the nose
     for s in (-1, 1):
         b.append(("sub", Sphere(P(s * 0.6, -4.5, -0.85), 0.3), 0.08))
-        b.append(("sub", Sphere(P(s * 1.3, -3.72, 0.5), 0.3), 0.05))  # pupils
+        b.append(("sub", Sphere(P(s * 1.42, -3.95, 0.72), 0.36), 0.04))  # pupils
     d = []
     for s in (-1, 1):  # horns, ears, tusks, spider's fangs, small eyes
         hp = [P(s * 1.9, -1.3, 3.2), P(s * 2.9, -1.4, 4.9), P(s * 3.5, -1.0, 6.7), P(s * 3.2, -0.9, 8.3), P(s * 2.5, -1.2, 9.5)]
@@ -177,12 +179,12 @@ def head_ops(C, R):
         d.append(("add", cord([P(s * 1.05, -3.2, -1.3), P(s * 1.1, -3.6, -2.0), P(s * 1.05, -3.6, -2.75)], [0.46, 0.4, rf(0.24)]), 0.06))
         fang = cord([P(s * 2.7, -0.9, -3.4), P(s * 3.7, -2.7, -3.6), P(s * 3.3, -4.5, -4.6), P(s * 2.1, -5.3, -5.7)], [1.05, 0.95, 0.68, rf(0.3)])
         d.append(("add", fang, 0.3))
-        for x, y, z, r in ((0.5, -3.0, 3.05, 0.36), (1.15, -2.45, 3.45, 0.32), (0.42, -2.35, 3.7, 0.3)):
+        for x, y, z, r in ((0.42, -2.55, 3.3, 0.38), (1.0, -1.85, 3.85, 0.34), (0.38, -1.75, 4.0, 0.32)):
             d.append(("add", Sphere(P(s * x, y, z), config.fdm_pick(r, r + 0.08)), 0.02))
     for x in (-0.55, 0.0, 0.55):
-        d.append(("add", Cone(P(x, -3.4, -1.35), P(x, -3.6, -1.95), 0.3, rf(0.24)), 0.04))
+        d.append(("add", Cone(P(x, -3.4, -1.35), P(x, -3.6, -1.95), config.fdm_pick(0.3, 0.52), rf(0.24)), 0.04))
     for x in (-1.0, -0.36, 0.36, 1.0):
-        d.append(("add", Cone(P(x, -3.55 + 0.25 * x * x, -3.75), P(x, -3.75 + 0.25 * x * x, -3.05), 0.32, rf(0.24)), 0.04))
+        d.append(("add", Cone(P(x, -3.55 + 0.25 * x * x, -3.75), P(x, -3.75 + 0.25 * x * x, -3.05), config.fdm_pick(0.32, 0.52), rf(0.24)), 0.04))
     d.append(("add", Loft([(*P(0, 0.2, -3.4), 0.9, 0.4, 0.5), (*P(0.05, -2.2, -3.3), 0.85, 0.38, 0.45), (*P(0.2, -4.2, -3.7), 0.78, 0.36, 0.4),
                            (*P(0.4, -5.0, -4.9), 0.62, 0.34, 0.36), (*P(0.4, -5.0, -6.1), 0.4, 0.32, 0.32)], (0, -0.6, 1)), 0.12))
     m = []
@@ -203,24 +205,23 @@ SKULLS = [  # x, y, z, yaw, pitch, roll: in the wound, falling, heaped
     (6.0, 9.2, 13.0, 75, 10, 15), (6.3, 11.8, 12.0, 100, -15, -20), (6.6, 10.4, 10.4, 60, 25, 10), (7.7, 12.4, 9.8, 120, 20, 30),
     (8.0, 11.0, 8.3, 80, -20, 40), (8.9, 12.9, 7.4, 60, 15, -30), (9.2, 11.4, 6.1, 95, 10, 5), (9.4, 13.8, 5.2, 130, -20, 20), (10.6, 12.2, 4.3, 70, 10, -15),
     (8.4, 12.0, 3.6, 40, 0, 0), (9.2, 15.2, 3.2, 150, 10, 10), (11.8, 13.9, 2.9, 95, -5, 20), (12.4, 11.6, 1.6, 60, 0, -10), (8.0, 14.0, 1.6, 0, 0, 0), (7.2, 16.4, 1.4, 160, 5, 15),
-    (10.0, 17.6, 1.4, 140, -10, 0), (12.6, 16.2, 1.4, 110, 10, 25), (14.6, 14.0, 1.3, 80, 0, -20), (10.6, 14.6, 1.5, 0, 0, 0), (10.4, 11.6, 1.6, 30, 0, 0), (15.0, 16.8, 1.2, 60, 35, 60), (8.6, 20.4, 1.2, 170, -20, 30)]
+    (10.0, 17.6, 1.4, 140, -10, 0), (12.6, 16.2, 1.4, 110, 10, 25), (14.6, 14.0, 1.3, 80, 0, -20), (10.6, 14.6, 1.5, 0, 0, 0), (10.4, 11.6, 1.6, 30, 0, 0), (14.6, 16.6, 1.3, 95, 0, 12), (8.6, 20.4, 1.2, 170, -20, 30)]
 
 
 def skulls(H):
-    ops = []
+    ops = [("add", Ellipsoid((8.4, 14.9, H + 0.2), (2.6, 2.7, 1.9)), 0.0)]  # core of the heap, so that no pocket is sealed under it
     for x, y, z, yaw, pit, rol in SKULLS:
-        ops += skull_ops((x, y, H + z), yaw, pit, rol, scale=0.66)
+        ops += skull_ops((x, y, H + z), yaw, pit, rol, scale=config.fdm_pick(0.7, 0.78))
     return ops
 
 
 def beast(H, seed):
     global TOP
-    f = Field((-24.4, -24.0, H - 0.9), (24.4, 24.0, H + 24.8), config.vox(0.125))
-    noise = Noise3(1.6, seed)
+    f = Field((-24.4, -24.0, H - 0.9), (24.4, 24.0, H + 24.8), config.vox(config.fdm_pick(0.125, 0.128)))
     Zv = lambda p: np.asarray(p, float) + (0, 0, H)  # noqa: E731
-    ops = [("add", Furred([(x, y, z + H, a, b, c) for x, y, z, a, b, c in ABDOMEN], (0, 0, 1), 34, 0.32, _abdomen_stripes(noise)), 0.0),
+    ops = [("add", Furred([(x, y, z + H, a, b, c) for x, y, z, a, b, c in ABDOMEN], (0, 0, 1), config.fdm_pick(24, 16), config.fdm_pick(0.46, 0.4), abdomen_tiers), 0.0),
            ("add", Furred([(0, y, z + H, a, b, c) for y, z, a, b, c in ((-8.5, 11.6, 2.8, 2.3, 2.6), (-5.6, 10.8, 4.0, 2.7, 3.0), (-2.4, 10.4, 4.1, 2.7, 2.9), (0.4, 10.4, 2.9, 2.1, 2.3), (2.2, 11.2, 1.5, 1.3, 1.3))],
-                          (0, 0, 1), 20, 0.26, lambda s, th, P: 0 * s), 0.5)]
+                          (0, 0, 1), config.fdm_pick(16, 11), 0.36, body_tiers), 0.5)]
     f.apply_ops(ops)
     legs = []
     for lg in LEGS:
@@ -238,10 +239,18 @@ def beast(H, seed):
     # the cut: a deep slot down the left side with curled lips
     cut = np.array([(5.4, 7.6, 16.4), (6.9, 9.0, 14.2), (7.0, 10.6, 12.0), (6.2, 12.2, 9.9), (4.6, 13.4, 8.6)])
     f.apply_ops([("sub", cord([Zv(p) for p in cut], [0.35, 1.5, 1.9, 1.6, 0.4]), 0.25)])
+    skin = Swept([(x, y, z + H, a, b, c) for x, y, z, a, b, c in ABDOMEN], (0, 0, 1))
+
+    def on_skin(p):  # move p radially to the abdomen's surface
+        o = np.array([0.0, p[1], 14.0 + H])
+        d = _n(Zv(p) - o)
+        ts = np.linspace(2.0, 9.0, 141)
+        q = o + ts[:, None] * d
+        return q[int(np.argmin(np.abs(skin.coords(q)[0])))]
     lips = []
     for sgn in (-1, 1):
         w = np.array([0.1, 1.5, 1.9, 1.6, 0.1])[:, None] * sgn * np.array([0.0, 0.83, 0.55])
-        lips.append(("add", cord([Zv(p + o) for p, o in zip(cut, w)], [0.4, 0.55, 0.62, 0.55, 0.4]), 0.25))
+        lips.append(("add", cord([on_skin(p + o) for p, o in zip(cut, w)], [0.4, 0.55, 0.62, 0.55, 0.4]), 0.25))
     f.apply_ops(lips + skulls(H))
     C, R = Zv(HEAD), rot_matrix(-6, 0, 7)
     flesh, mane, det = head_ops(C, R)
@@ -254,16 +263,13 @@ def beast(H, seed):
     f.fill_voids()
     TOP = HEAD[2] + 3.9
     m = f.to_manifold()
-    parts = m.decompose()
-    if len(parts) > 1:
-        print("pieces", len(parts), sorted(round(p.volume(), 2) for p in parts)[-5:])
-        m = max(parts, key=lambda q: q.volume())
-    return m
+    # skulls at the edge of the heap touch only the floor: keep them, drop loose crumbs
+    return Manifold.batch_boolean([q for q in m.decompose() if q.volume() > 2.0], OpType.Add)
 
 
 def web_ops(H, rng):
     """A torn orb web lying over the floor, as raised threads."""
-    r = config.fdm_pick(0.3, 0.5)
+    r = config.fdm_pick(0.32, 0.56)
     c, n = np.array([-1.0, 1.0]), 17
     ang = np.sort(2 * math.pi * (np.arange(n) + rng.uniform(-0.25, 0.25, n)) / n)
     pt = lambda a, q: np.array([c[0] + q * math.cos(a), c[1] + q * math.sin(a), H + 0.36])  # noqa: E731
@@ -292,11 +298,11 @@ def kabuto(c, M):
         q = [P(2.68 * math.cos(a) * math.cos(e), 2.88 * math.sin(a) * math.cos(e), 0.8 + 2.48 * math.sin(e)) for e in np.linspace(0.05, 1.35, 6)]
         ops.append(("add", cord(q, [config.fdm_pick(0.17, 0.3)] * 6), 0.04))
     ops.append(("add", Torus(P(0, 0, 3.2), M[:, 2], 0.5, 0.28), 0.05))
-    ops.append(("add", Ellipsoid(P(0, -2.9, 0.6), (2.0, 1.0, 0.36), M @ rot_matrix(18, 0, 0)), 0.1))
+    ops.append(("add", Ellipsoid(P(0, -2.9, 0.6), (2.0, 1.0, config.fdm_pick(0.42, 0.62)), M @ rot_matrix(18, 0, 0)), 0.1))
     ops.append(("add", Sphere(P(0, -2.95, 1.5), 0.62), 0.05))
     r = config.r_haft(0.4)
     for s in (-1, 1):
-        ops.append(("add", Ellipsoid(P(s * 2.75, -1.9, 0.9), (0.95, 0.4, 0.8), M @ rot_matrix(0, 0, -s * 25)), 0.1))
+        ops.append(("add", Ellipsoid(P(s * 2.75, -1.9, 0.9), (0.95, config.fdm_pick(0.42, 0.6), 0.8), M @ rot_matrix(0, 0, -s * 25)), 0.1))
         ops.append(("add", cord([P(s * 0.2, -2.9, 1.5), P(s * 1.3, -3.2, 2.5), P(s * 1.9, -3.2, 4.0), P(s * 1.5, -3.1, 5.6)], [0.5, 0.52, 0.48, r]), 0.05))
     return ops
 
@@ -307,9 +313,9 @@ def katana(p, d, side):
     v = np.cross(w, u)
     M = np.stack([u, v, w], 1)
     P = lambda *q: p + M @ np.asarray(q, float)  # noqa: E731
-    t = config.fdm_pick(0.36, 0.52)
+    t = config.fdm_pick(0.36, 0.56)
     ops = [("add", Loft([(*P(0, -0.35, -1.0), t, 0.75, 0.75), (*P(0, 0, 3.0), t, 0.75, 0.75), (*P(0, -0.1, 6.6), t, 0.75, 0.75)], v, blade=True), 0.0),
-           ("add", Ellipsoid(P(0, 0, 6.7), (1.35, 1.35, 0.42), M), 0.05), ("add", Cone(P(0, 0, 6.7), P(0, 0.25, 11.0), 0.6, 0.55), 0.05), ("add", Sphere(P(0, 0.25, 11.0), 0.66), 0.05)]
+           ("add", Ellipsoid(P(0, 0, 6.7), (1.35, 1.35, config.fdm_pick(0.44, 0.62)), M), 0.05), ("add", Cone(P(0, 0, 6.7), P(0, 0.25, 11.0), 0.6, 0.55), 0.05), ("add", Sphere(P(0, 0.25, 11.0), 0.66), 0.05)]
     for i in range(6):  # crossed wrapping
         z = 7.5 + 0.62 * i
         ops.append(("add", Torus(P(0, 0.05 * i, z), M @ _n((0, 0.55 * (-1) ** i, 1)), 0.55, 0.2), 0.03))
@@ -334,10 +340,10 @@ def cocoon(H):
             q.append(c2 + S2 * math.sin(math.radians(a)) * r2[0] + U2 * math.cos(math.radians(a)) * (r2[1] if abs(a) < 90 else r2[2]))
         ops.append(("add", cord(q, [r] * 13), 0.06))
     f0 = np.array([-4.7, 0, 1.45])  # face: brow, nose, cheeks, open mouth, eye hollows
-    ops += [("add", E(f0 + (0.0, 0, 0.1), (1.05, 0.85, 0.55)), 0.25), ("add", E(f0 + (-0.05, 0, 0.6), (0.42, 0.24, 0.32)), 0.1), ("add", E(f0 + (-0.55, 0, 0.45), (0.2, 0.75, 0.25)), 0.12)]
+    ops += [("add", E(f0 + (0.0, 0, 0.1), (1.25, 1.0, 0.6)), 0.25), ("add", E(f0 + (-0.05, 0, 0.6), (0.5, 0.28, 0.42)), 0.1), ("add", E(f0 + (-0.6, 0, 0.55), (0.24, 0.85, 0.28)), 0.12)]
     for s in (-1, 1):
-        ops.append(("sub", Sphere(P(*(f0 + (-0.22, s * 0.42, 0.72))), 0.28), 0.08))
-    ops.append(("sub", Ellipsoid(P(*(f0 + (0.62, 0, 0.62))), (0.3, 0.32, 0.4), M), 0.08))
+        ops.append(("sub", Sphere(P(*(f0 + (-0.2, s * 0.48, 0.82))), 0.36), 0.08))
+    ops.append(("sub", Ellipsoid(P(*(f0 + (0.78, 0, 0.7))), (0.34, 0.4, 0.5), M), 0.08))
     rf = config.r_feature
     w = [P(-1.4, -1.6, 0.6), P(-1.0, -2.3, 1.8), P(-1.1, -2.4, 3.3)]  # forearm and clawing hand
     ops.append(("add", cord(w, [0.62, 0.55, 0.48]), 0.15))
@@ -352,7 +358,7 @@ def ground(H, seed):
     rng = np.random.default_rng(seed)
     ops = web_ops(H, rng)
     rock = Noise3(1.3, seed + 3)
-    st = [(-12.6, 18.4, 2.4, 11.5), (-9.4, 20.2, 1.6, 6.2), (-15.6, 16.0, 1.5, 5.0), (-4.6, 21.4, 1.2, 3.0), (1.6, 21.8, 1.5, 1.9), (17.0, 11.0, 1.3, 1.6), (-21.8, -5.0, 1.0, 1.9), (21.8, 2.6, 1.1, 1.8), (-17.6, -14.6, 1.2, 1.7), (15.6, -15.6, 1.5, 1.8)]
+    st = [(-12.4, 17.6, 2.2, 11.5), (-9.2, 19.6, 1.5, 6.2), (-15.6, 15.4, 1.3, 5.0), (-4.6, 20.9, 1.1, 3.0), (1.6, 21.8, 1.5, 1.9), (17.0, 11.0, 1.3, 1.6), (-21.8, -5.0, 1.0, 1.9), (21.8, 2.6, 1.1, 1.8), (-17.6, -14.6, 1.2, 1.7), (15.6, -15.6, 1.5, 1.8)]
     f = Field((-24.4, -24.4, H - 0.9), (24.4, 24.4, H + 15.0), config.vox(0.125))
     for x, y, r, z in st:  # stalagmites: stacked, dripped drums
         n = max(3, int(z / 1.3))
@@ -361,7 +367,7 @@ def ground(H, seed):
         L = cord(q, rr)
         f.add(Displace(L, lambda X, Y, Z: 0.22 * rock(X, Y, Z * 0.6), 0.25), 0.4)
     r = config.r_haft(0.42)
-    top = np.array([-12.6, 18.4, H + 10.6])
+    top = np.array([-12.4, 17.6, H + 10.6])
     f.apply_ops(ops)
     ex = [("add", cord([np.array([0.0, 20.6, H + 13.9]), np.array([-6.2, 20.4, H + 10.6]), top], [0.6, r, 0.6]), 0.2)]
     for e in ((-20.4, 11.0), (-6.0, 22.6)):
@@ -379,7 +385,9 @@ def build(seed=1032):
     D = META["diam"]
     _, H, _ = base_dims(D)
     base, _ = textured_base(D, "rocky", seed=seed)
-    return no_specks(base + ground(H, seed) + beast(H, seed), n=400)
+    # merge the flat runs of voxel facets, far below print resolution; the round base keeps its own facets
+    slim = lambda m: m.simplify(0.01) if config.QUALITY == "print" else m  # noqa: E731
+    return no_specks(base + slim(ground(H, seed)) + slim(beast(H, seed)), n=400)
 
 
 def measure_height(m):
