@@ -202,7 +202,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (55)
+## coast (56)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
@@ -355,10 +356,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (56)
+## feywild (57)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
@@ -416,12 +418,13 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (149)
+## forest (150)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -1289,10 +1292,11 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (66)
+## swamp (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -1723,7 +1727,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (77)
+## water (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1772,6 +1776,7 @@ Figures tagged `any` are listed once, at the end.
 | Longgui | `longgui` | monster | L | repo |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
