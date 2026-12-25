@@ -210,6 +210,26 @@ def blob_points(center, radius, rng, n=9, irregular=0.25):
              cy + ry * (1 + rng.uniform(-irregular, irregular)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
+def wall_band(points, width):
+    """Band of `width` along straight segments (mitred corners, square ends)."""
+    return fix(LineString(points).buffer(width / 2.0, cap_style=2, join_style=2))
+
+
+def arc_points(center, r, a0, a1, step=5.0):
+    """Points on a circle from angle a0 to a1 (degrees, clockwise from east on the map)."""
+    n = max(2, int(abs(a1 - a0) / step) + 1)
+    return [(center[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / (n - 1))),
+             center[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / (n - 1)))) for k in range(n)]
+
+
+def arc_band(center, radii, a0, a1):
+    """Ring sector between two radii; a full disc if the inner radius is 0."""
+    r0, r1 = radii
+    if r0 <= 0:
+        return Point(center).buffer(r1, resolution=32)
+    return fix(Polygon(arc_points(center, r1, a0, a1) + arc_points(center, r0, a1, a0)))
+
+
 def cells_in(geom):
     """Squares whose centre lies inside `geom`."""
     pg = prep(geom)
