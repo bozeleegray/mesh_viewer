@@ -180,7 +180,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (49)
+## coast (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Pirate Captain | `pirate_captain` | npc | M | repo |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1453,7 +1454,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (137)
+## urban (138)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1587,6 +1588,7 @@ Figures tagged `any` are listed once, at the end.
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
+| Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1595,7 +1597,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (71)
+## water (72)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1670,6 +1672,7 @@ Figures tagged `any` are listed once, at the end.
 | Water Weird | `water_weird` | monster | L | repo |
 | Wulver | `wulver` | monster | M | repo |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Pirate Captain | `pirate_captain` | npc | M | repo |
 
 ## any (23)
 
