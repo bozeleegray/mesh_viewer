@@ -51,6 +51,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "grick": "detailed.grick",
           "jackalwere": "detailed.jackalwere",
           "faerie_dragon": "detailed.faerie_dragon",
+          "swarm_of_crawling_claws": "detailed.swarm_of_crawling_claws",
           "swarm_of_bats": "detailed.swarm_of_bats",
           "wendigo": "detailed.wendigo",
           "death_knight": "detailed.death_knight",

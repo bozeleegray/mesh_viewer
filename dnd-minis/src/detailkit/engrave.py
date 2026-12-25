@@ -231,6 +231,7 @@ HP = {
     "jackalwere": "HP 18",
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
+    "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "swarm_of_bats": "HP 22",
     "wendigo": "Folklore",
     "hyakume": "Folklore",

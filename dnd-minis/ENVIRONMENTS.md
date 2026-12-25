@@ -855,7 +855,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 
-## laboratory (27)
+## laboratory (28)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -885,6 +885,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
+| Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
 ## mountain (124)
@@ -1112,7 +1113,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (83)
+## ruins (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1191,6 +1192,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
+| Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -1232,7 +1234,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 
-## shadowfell (38)
+## shadowfell (39)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1269,6 +1271,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
@@ -1399,7 +1402,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (48)
+## tomb (49)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1448,6 +1451,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
@@ -1552,7 +1556,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (144)
+## urban (145)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1658,6 +1662,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
