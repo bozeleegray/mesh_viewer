@@ -7,8 +7,8 @@ Detail pass: sculpted from scratch (it was the Horse kit at a trot with the Grif
 - Wings: full-sized and raised, on a muscled arm that grows out of the shoulder; slotted primaries, secondaries,
   three rows of coverts on both faces and small feathers rolled over the leading edge.
 - Mane and tail: wind-blown locks. The tail falls to the rock behind and braces the figure.
-- Base: ledged rock split by the blow, a crescent hoofprint, the water leaping up to the right forehoof and falling
-  into a rippled pool, and the Muses' lyre with a sprig of laurel.
+- Base: ledged rock split by the blow, a crescent hoofprint, the water surging up to the right forehoof out of a
+  double splash crown in a rippled pool, and the Muses' lyre with a sprig of laurel.
 
 Engraved HP 59 (SRD 5.1 Pegasus).
 
@@ -81,13 +81,13 @@ def _wing(f, sx, g, rng):
                 ops.append(("add", _feather(p + N * face * off * k - d * 0.15, d - N * face * 0.05, N * face + side * 0.14 * face,
                                             L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.45),
                                             lift=0.12, barbs=0.09, point=5.0), 0.04))
-        for j in range(26):  # marginal coverts rolling over the leading edge
-            s = 0.07 + 0.91 * j / 26
+        for j in range(30):  # marginal coverts rolling over the leading edge
+            s = 0.02 + 0.96 * j / 30
             p, d, N, L = frame_at(s)
             r = float(np.interp(s, R_SX, R_V))
-            for u, l_ in ((0.62, 1.5), (-0.25, 1.7)):
+            for u, l_ in ((0.93, 1.6), (0.62, 1.7), (0.2, 1.8), (-0.25, 1.8)):
                 o = _n(N * face * math.sqrt(1 - u * u) - d * u)
-                ops.append(("add", _feather(p + o * (r - 0.16), d + o * 0.05, o, l_, 0.66, 0.3, lift=0.05), 0.05))
+                ops.append(("add", _feather(p + o * (r + 0.02) - d * 0.3, d + o * 0.12, o, l_, 0.78, 0.32, lift=0.1, barbs=0.06, point=3.5), 0.03))
     f.apply_ops(ops)
 
 
@@ -129,20 +129,24 @@ def _horse(f, g):
     E(B(0, 3.6, -7.0), (2.9, 1.7, 3.4), BM, 1.0)  # croup
     E(B(0, 4.0, 5.2), (1.7, 1.7, 3.8), BM, 1.4)  # withers
     for sx in (-1, 1):
-        E(B(sx * 1.45, -3.0, 9.0), (1.65, 2.5, 1.9), BM, 0.45)  # breast, parted down the middle
+        E(B(sx * 1.35, -2.2, 8.6), (1.75, 3.0, 1.9), BM, 0.8)  # breast, parted down the middle
         ops.append(("add", _limb([B(sx * 2.0, 3.4, 5.0), B(sx * 3.5, 0.6, 6.6), B(sx * 3.0, -2.6, 8.4)], [1.4, 1.9, 1.5]), 0.7))  # shoulder blade
         E(B(sx * 3.3, -2.4, 5.4), (1.35, 2.5, 1.9), BM @ rot_matrix(0, 0, 0), 0.6)  # triceps
         E(B(sx * 2.6, 2.4, -2.6), (1.5, 1.7, 3.6), BM, 0.9)  # loin
         E(B(sx * 3.5, 1.4, -5.6), (1.6, 2.4, 2.6), BM, 0.7)  # gluteal
+    for sx in (-1, 1):  # a trace of ribs behind the girth
+        for a in (2.4, 1.0, -0.4, -1.8):
+            ops.append(("sub", _limb([B(sx * 4.45, 1.6, a), B(sx * 4.75, -0.6, a - 0.3), B(sx * 4.2, -2.8, a - 1.0)], [0.22, 0.3, 0.2]), 0.5))
     # ---- hind legs: both planted, the right one half a step ahead
     hooves = []
     for sx, dy in ((1, 0.9), (-1, -0.9)):
         x = sx * 2.9
-        hj, st, hk = S(x * 1.0, 5.6, 16.0), S(sx * 3.7, 1.5 + dy * 0.4, 11.6), S(x, 7.6 + dy, 7.9)
+        hj, st, hk = S(x * 1.0, 5.6, 16.0), S(sx * 3.5, 2.3 + dy * 0.4, 12.6), S(x, 7.6 + dy, 7.9)
         fl, so = S(x, 6.0 + dy, 2.5), S(x, 5.0 + dy, 0.0)
-        ops += [("add", _limb([hj, (hj + st) / 2 + (sx * 0.3, 0.6, 0), st], [3.4, 2.9, 1.9]), 0.8),  # thigh
+        ops += [("add", _limb([hj, (hj + st) / 2 + (sx * 0.3, 0.6, 0), st], [3.4, 2.7, 1.65]), 1.1),  # thigh
+                ("add", _limb([st + (0, 0.2, 0.3), S(sx * 3.0, 0.4, 15.6), S(sx * 2.4, -1.0, 18.6)], [1.3, 1.2, 1.0]), 1.3),  # fold of the flank
                 ("add", _limb([hj + (0, 2.0, -0.4), S(x, 7.2, 12.6), S(x, 6.6 + dy * 0.7, 9.8)], [2.2, 1.8, 0.95]), 0.6),  # hamstrings
-                ("add", _limb([st, st * 0.6 + hk * 0.4, hk], [1.8, 1.55, 0.95]), 0.45),  # gaskin
+                ("add", _limb([st, st * 0.6 + hk * 0.4, hk], [1.6, 1.6, 0.95]), 0.6),  # gaskin
                 ("add", _limb([S(x, 7.0 + dy * 0.7, 10.6), hk + (0, 1.05, 0.55)], [0.7, 0.62]), 0.25),  # Achilles tendon
                 ("add", Ellipsoid(hk + (0, 0.25, 0.1), (1.0, 1.3, 1.2)), 0.3),
                 ("add", _limb([hk, fl], [0.86, 0.72]), 0.3),
@@ -150,7 +154,7 @@ def _horse(f, g):
                 ("add", Sphere(fl, 0.98), 0.25), ("add", _limb([fl, so + (0, 0.35, 1.3)], [0.82, 0.86]), 0.2)]
         hf, _ = _hoof(so, np.array([0, 0, 1.0]), np.array([0, -1.0, 0]), 1.25)
         hooves.append((hf, fl, np.array([0, 0.15, -1.0])))
-        E(st + (sx * 0.1, -0.35, 0.1), (1.35, 1.2, 1.4), None, 0.4)  # kneecap
+        E(st + (sx * 0.1, -0.5, 0.2), (0.95, 0.9, 1.2), None, 0.6)  # kneecap
     # ---- forelegs: left folded, right striking down at the spring
     legs = {1: ((2.6, -13.4, 26.8), (2.5, -12.3, 22.0), (2.5, -10.7, 20.3), (0, -0.55, -0.85)),
             -1: ((-2.6, -13.2, 22.6), (-2.5, -15.7, 18.6), (-2.4, -16.4, 16.1), (0, -1, 0.1))}
@@ -189,22 +193,23 @@ def _horse(f, g):
     up = up if up[1] < 0 or up[2] > 0 else -up
     hR = np.stack([side, -fwd, up], 1)
     P = lambda t, x=0.0, z=0.0: poll + fwd * L * t + side * x + up * z  # noqa: E731
-    jaw = rot_matrix(13, 0, 0)  # the lower jaw drops about the cheek
+    jaw = rot_matrix(7, 0, 0)  # the lower jaw drops about the cheek
     J = lambda t, x=0.0, z=0.0: P(0.2, 0, -1.2) + hR @ (jaw @ np.array([x, -(t - 0.2) * L, z + 1.2]))  # noqa: E731
     E(P(0.12, 0, 0.0), (1.75, 1.95, 1.65), hR, 0.7)
-    ops += [("add", _limb([P(0.12, 0, 0.55), P(0.45, 0, 0.55), P(0.74, 0, 0.18), P(0.92, 0, -0.05)], [1.5, 1.2, 1.0, 1.0]), 0.5),
-            ("add", _limb([J(0.34, 0, -1.7), J(0.6, 0, -1.55), J(0.86, 0, -1.3)], [0.95, 0.72, 0.72]), 0.25),
-            ("add", Ellipsoid(J(0.93, 0, -1.3), (0.8, 0.75, 0.68), hR), 0.2)]
+    ops += [("add", _limb([P(0.12, 0, 0.55), P(0.45, 0, 0.55), P(0.74, 0, 0.18), P(0.92, 0, -0.05)], [1.55, 1.3, 1.12, 1.12]), 0.5),
+            ("add", _limb([J(0.3, 0, -1.6), J(0.6, 0, -1.4), J(0.86, 0, -1.2)], [1.25, 0.95, 0.82]), 0.35),
+            ("add", Ellipsoid(J(0.92, 0, -1.2), (0.92, 0.85, 0.76), hR), 0.2),
+            ("add", _limb([P(0.3, 0, -0.6), P(0.6, 0, -0.75)], [1.2, 0.72]), 0.3)]  # the mouth ends in front of the cheek
     for sx in (-1, 1):
         ops += [("add", Ellipsoid(P(0.25, sx * 0.95, -1.05), (0.85, 1.9, 1.75), hR), 0.3),  # cheek
                 ("add", _limb([P(0.28, sx * 1.25, 0.05), P(0.55, sx * 0.98, -0.1)], [0.42, 0.28]), 0.2),  # facial crest
-                ("add", _limb([P(0.13, sx * 1.35, 1.0), P(0.21, sx * 1.62, 0.95), P(0.3, sx * 1.4, 0.62)], [0.42, 0.45, 0.32]), 0.15),  # brow
-                ("add", Ellipsoid(P(0.225, sx * 1.52, 0.42), (0.42, 0.62, 0.5), hR), 0.05),  # eye
+                ("add", _limb([P(0.13, sx * 1.35, 1.15), P(0.21, sx * 1.5, 1.2), P(0.31, sx * 1.35, 0.85)], [0.38, 0.4, 0.3]), 0.15),  # brow
+                ("add", Ellipsoid(P(0.225, sx * 1.56, 0.42), (0.46, 0.64, 0.52), hR), 0.05),  # eye
                 ("add", Ellipsoid(P(0.9, sx * 0.62, 0.2), (0.55, 0.75, 0.7), hR), 0.2),
-                ("sub", Ellipsoid(P(0.945, sx * 1.02, 0.28), (0.4, 0.42, 0.36), hR @ rot_matrix(25, 0, 0)), 0.1)]  # nostril
-        er = hR @ rot_matrix(24, sx * 14, sx * 24)  # ears pricked and cupped
-        ec, t = P(-0.03, sx * 1.0, 2.2), fp(0.44, 0.62)
-        ops += [("add", Ellipsoid(ec, (0.76, t, 1.75), er), 0.25),
+                ("sub", Ellipsoid(P(0.92, sx * 1.12, 0.3), (0.36, 0.42, 0.34), hR @ rot_matrix(25, 0, 0)), 0.1)]  # nostril
+        er = hR @ rot_matrix(-34, sx * 12, sx * 24)  # ears pricked and cupped
+        ec, t = P(-0.13, sx * 1.0, 2.1), fp(0.46, 0.62)
+        ops += [("add", Ellipsoid(ec, (0.78, t, 1.9), er), 0.25),
                 ("sub", Ellipsoid(ec + er @ np.array([0, -t, 0.15]), (0.42, t * 0.75, 1.15), er), 0.08)]
     f.apply_ops(ops)
     for hf, _, _ in hooves:
@@ -252,8 +257,8 @@ def _hair(f, info, g, rng):
         L = rng.uniform(0.9, 1.0) if j % 4 else 1.0
         pts = [dock + (u * 0.5, -0.8, v * 0.5), dock + (u * 0.9, 1.7, 1.2 + v * 0.8), dock + (u * 1.7 + 0.2, 4.6 + v * 1.3, 0.0 + v * 0.7),
                dock + (u * 2.4 + 0.9 + w, 6.4 + v * 1.9, -4.4), dock + (u * 2.4 + 0.4 - w, 6.0 + v * 2.0, -9.0),
-               dock + (u * 2.5 + 1.2 + w, 5.6 + v * 1.8, -12.8 * L), dock + (u * 3.0 + 2.6, 6.8 + v * 2.0, -16.4 * L)]
-        f.add(_lock(pts, 0.8, belly=0.3), k=0.16)
+               dock + (u * 2.5 + 1.2 + w, 5.6 + v * 1.8, -13.6 * L), dock + (u * 3.0 + 2.6, 6.4 + v * 2.0, -19.6 * L)]
+        f.add(_lock(pts, 0.8, belly=0.3, n=10), k=0.16)
     # ---- feathering at the fetlocks
     for _, fl, dn in info["hooves"]:
         s_ = np.array([1.0, 0, 0])
@@ -262,7 +267,7 @@ def _hair(f, info, g, rng):
         for j in range(7):
             a = math.radians(-96 + 32 * j)
             o = bk * math.cos(a) + s_ * math.sin(a)
-            f.add(_lock([fl + o * 0.6 - dn * 0.3, fl + o * 1.1 + dn * 0.6, fl + o * (1.35 + 0.12 * (j % 2)) + dn * (1.5 + 0.25 * (j % 2))], 0.46, n=4), k=0.14)
+            f.add(_lock([fl + o * 0.55 - dn * 0.6, fl + o * 0.95 + dn * 0.4, fl + o * 1.12 + dn * (1.35 + 0.3 * (j % 2))], 0.44, n=4), k=0.14)
 
 
 # ---------------------------------------------------------------- the spring on Helicon
@@ -273,8 +278,17 @@ def _rock(f, H, seed):
     rng = np.random.default_rng(seed)
     for i, (x, y, r, h, lx, ly) in enumerate((
             (0.0, 6.4, 6.6, LEDGE + 0.2, 0, 0), (7.6, 9.2, 4.0, 2.6, -5, 8), (-7.6, 8.4, 4.2, 3.4, -4, -7), (0.5, 14.6, 5.0, 2.4, -6, 0), (-3.4, 0.4, 3.6, 2.4, 5, -4),
-            (4.0, -0.4, 3.6, 2.0, 6, 5), (-5.6, -9.6, 2.6, 4.2, -5, -12), (2.6, -9.4, 2.4, 3.4, -6, 12), (-1.6, -8.2, 2.4, 4.4, -8, 0), (-13.4, 4.4, 2.8, 2.0, 2, -10), (13.6, 5.0, 2.6, 1.6, 0, 10))):
+            (4.0, -0.4, 3.6, 2.0, 6, 5), (-5.6, -9.6, 2.6, 4.2, -5, -12), (2.6, -9.4, 2.4, 3.4, -6, 12), (-1.6, -8.2, 2.4, 4.4, -8, 0), (-13.4, 4.4, 2.8, 2.0, 2, -10), (13.6, 5.0, 2.6, 1.6, 0, 10), (15.6, -1.4, 2.5, 3.6, 4, 0))):
         f.add(_shard((x, y), H, r, h, (lx, ly), seed + 7 * i, sides=5 + i % 3, slope=0.02 if i == 0 else 0.22), k=0.08)
+    f.add(_shard((-13.0, -4.2), H, 4.0, 2.3, (0, 0), seed + 91, sides=7, slope=0.02), k=0.05)
+    top = f.surface_point((-13.0, -4.2, H - 0.3), (0, 0, 1), t_max=6)[2]
+
+    def shoe(X, Y, Z):  # the print of a hoof: a crescent sunk in the slab, open behind
+        x, y = X + 13.0, Y + 4.4
+        a = np.arctan2(np.abs(x), -y)
+        ring = np.abs(np.hypot(x, y * 0.9) - 1.75) - (0.62 - 0.22 * np.clip(a / 2.4, 0, 1))
+        return smax(smax(ring, (a - 2.35) * 1.6, 0.2), (top - 0.75) - Z, 0.1) * 0.85
+    f.sub(Func(shoe, (-16.0, -7.4, top - 1.0), (-10.0, -1.4, top + 1.0)), k=0.12)
     for _ in range(18):
         a, rr = rng.uniform(-0.3, math.pi + 0.3), rng.uniform(13.5, 21.5)
         s = rng.uniform(0.5, 1.2)
@@ -295,30 +309,42 @@ def _water(f, H, R_top, hoof, rng, seed):
     f.add(Func(pool, (-20, -24, H - 1), (20, 0, H + 1.4)), k=0.12)
     a, b = np.array([c[0], c[1], H + 0.2]), hoof + (0.0, 0.1, 0.3)
     w = b - a
-    for j in range(7):  # the leaping column: strands wound round each other
-        ph = 2 * math.pi * j / 7
-        pts = []
-        for t in np.linspace(0, 1, 9):
-            rr = 2.0 * (1 - t) ** 1.5 + 0.75 + 0.35 * math.sin(math.pi * t)
-            an = ph + 2.6 * t
-            pts.append(a + w * t + np.array([math.cos(an), math.sin(an), 0]) * rr * (1 - 0.25 * (t > 0.9)))
-        Q = np.array(spline(pts, 5))
-        f.add(Tube(Q, np.interp(np.linspace(0, 1, len(Q)), [0, 0.3, 1], [1.1, 0.85, 0.55]), exact=True), k=0.35)
-    f.add(_limb([a, a + w * 0.5, b], [2.2, 1.0, 0.7]), k=0.4)
-    for j in range(13):  # sheets thrown off the column, curling over
-        an = 2 * math.pi * (j + rng.uniform(-0.25, 0.25)) / 13
-        d = np.array([math.cos(an), math.sin(an), 0])
-        z, L = rng.uniform(1.0, 7.5), rng.uniform(3.0, 5.0)
-        q = a + w * (z / w[2]) + d * 0.8
-        hh = rng.uniform(2.4, 4.2)
-        end = q + d * L + (0, 0, hh * 0.35)
-        f.add(_limb([q, q + d * L * 0.35 + (0, 0, hh * 0.85), q + d * L * 0.75 + (0, 0, hh), end], [0.95, 0.72, 0.55, fp(0.42, 0.52)], 6), k=0.35)
-        f.add(Sphere(end, fp(0.62, 0.7)), k=0.15)
-    for j in range(11):  # the crown of the splash where it breaks the pool
-        an = 2 * math.pi * j / 11 + 0.2
-        d = np.array([math.cos(an), math.sin(an), 0])
-        q = a + d * 2.9
-        f.add(_limb([q, q + d * 0.7 + (0, 0, 1.4), q + d * 1.6 + (0, 0, 2.1 + 0.5 * (j % 2))], [0.8, 0.6, fp(0.42, 0.52)], 5), k=0.3)
+    span = float(w[2])
+
+    def surge(X, Y, Z):  # one body of water, wide where it breaks out, drawn thin, swelling under the hoof
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        t = np.clip((Z - a[2]) / span, 0, 1)
+        x, y = X - a[0] - w[0] * t ** 1.4, Y - a[1] - w[1] * t ** 1.4
+        r, an = np.hypot(x, y), np.arctan2(y, x)
+        rad = 1.15 + 2.9 * (1 - t) ** 3.2 + 0.55 * np.clip((t - 0.7) / 0.3, 0, 1) ** 2
+        flute = np.abs(np.sin(2.5 * an + 5.0 * t + 0.6 * np.sin(2 * an + 9 * t)))  # sharp furrows between rounded cords
+        return smax(r - rad * (0.76 + 0.34 * flute ** 0.7), np.maximum(a[2] - 1 - Z, Z - b[2]), 0.3) * 0.7
+    f.add(Func(surge, (a[0] - 5, b[1] - 3, H - 0.5), (a[0] + 5, a[1] + 5, b[2] + 0.3)), k=0.35)
+    th = fp(0.36, 0.56)
+
+    def crown(o, r0, flare, hgt, n, ph, amp):
+        """A sheet of water thrown up and out in a ring: flaring wall, lobed rim, a drop on every point."""
+        lobe = lambda an: 0.5 + 0.5 * np.cos(n * an + ph + 0.5 * np.sin(2 * an + ph))  # noqa: E731
+        rim = lambda an: hgt * (1 + 0.16 * np.sin(an + ph)) + amp * lobe(an) ** 1.6  # noqa: E731
+
+        def fn(X, Y, Z):
+            X, Y, Z = np.broadcast_arrays(X, Y, Z)
+            x, y, z = X - o[0], Y - o[1], Z - o[2]
+            an = np.arctan2(y, x)
+            q = np.clip(z / hgt, 0, 2)
+            wall = np.abs(np.hypot(x, y) - (r0 + flare * q ** 1.5) - 0.12 * np.cos(n * an + ph)) * 0.8 - th * (1.35 - 0.3 * np.minimum(q, 1))
+            return smax(wall, np.maximum(-z - 0.6, z - rim(an)), 0.3) * 0.8
+        e = r0 + flare * 2.9 + 1
+        f.add(Func(fn, o - (e, e, 0.6), o + (e, e, (hgt + amp) * 1.2 + 0.3)), k=0.3)
+        for an in np.linspace(0, 2 * math.pi, 720, endpoint=False):
+            l0, l1, l2 = lobe(an - 0.0088), lobe(an), lobe(an + 0.0088)
+            if l1 > l0 and l1 >= l2:
+                z = float(rim(an))
+                rr = r0 + flare * (z / hgt) ** 1.5 + 0.12
+                f.add(Sphere(o + np.array([math.cos(an) * rr, math.sin(an) * rr, z - 0.1]), fp(0.56, 0.68)), k=0.25)
+    crown(a + (0, 0, 0.3), 4.5, 1.0, 1.7, 9, 0.4, 1.5)
+    crown(a + (0, 0, 0.4), 2.7, 0.8, 3.4, 6, 1.9, 1.7)
+    crown(b - (0, 0, 2.0), 1.15, 1.15, 1.7, 7, 0.9, 1.1)
 
 
 def _lyre(f, H, o, R):
@@ -339,11 +365,11 @@ def _lyre(f, H, o, R):
 def _laurel(f, pts, rng):
     Q = np.array(spline([np.asarray(p, float) for p in pts], 5))
     f.add(Tube(Q, np.full(len(Q), config.r_feature(0.34)), exact=True), k=0.05)
-    for i in range(1, len(Q), 2):
+    for i in range(1, len(Q), 3):
         T = _n(Q[i] - Q[i - 1])
         for sx in (-1, 1):
             s_ = _n(np.cross(T, (0, 0, 1.0))) * sx
-            f.add(_feather(Q[i], T * 0.7 + s_ * 0.8 + (0, 0, 0.25), (0, 0, 1.0), 1.9, 0.55, config.fdm_pick(0.32, 0.5), lift=0.15, point=2.2), k=0.05)
+            f.add(_feather(Q[i], T * 1.0 + s_ * 0.75 + (0, 0, 0.3), (0, 0, 1.0), 2.7, 0.72, config.fdm_pick(0.32, 0.5), lift=0.15, point=2.2), k=0.05)
 
 
 def build(seed=1543):
