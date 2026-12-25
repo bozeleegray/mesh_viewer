@@ -11,8 +11,8 @@ Sources
             every environment but v1 did not (lizardfolk, quasit), only v1 is used. A list that contains "Any"
             is stored as "any" alone. Environments with no counterpart here (volcano) are dropped.
 - variant   copied from the base creature (goblin boss and goblin shaman from goblin, guard captain from guard,
-            young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer from kobold, skeleton mage from
-            skeleton, bugbear stalker from bugbear, troll limb from troll).
+            young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer and winged kobold from
+            kobold, skeleton mage from skeleton, bugbear stalker from bugbear, troll limb from troll).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
 - assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
             "feywild" plus where each figure would lie in wait. Change freely.
@@ -114,6 +114,10 @@ ENVIRONMENTS = {
     "fire_elemental": ("srd", ["laboratory", "plane-of-fire"]),
     "flameskull": ("repo", ["tomb"]),
     "demilich": ("repo", ["tomb"]),
+    "bone_naga": ("repo", ["ruins", "temple", "tomb"]),
+    "helmed_horror": ("repo", ["laboratory", "ruins"]),
+    "winged_kobold": ("variant", ["arctic", "caves", "coast", "desert", "forest", "grassland",
+        "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"]),
     "animated_broom": ("repo", ["urban"]),
     "flesh_golem": ("srd", ["any"]),
     "flying_sword": ("srd", ["laboratory", "ruins"]),

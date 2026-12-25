@@ -463,6 +463,9 @@ HP = {
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
     "demilich": None,  # no SRD stat block
+    "bone_naga": None,  # no SRD stat block
+    "helmed_horror": None,  # no SRD stat block
+    "winged_kobold": None,  # no SRD stat block
     "animated_broom": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
     "beholder": None,  # no SRD stat block
