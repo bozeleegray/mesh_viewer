@@ -83,11 +83,13 @@ HP = {
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
     "marid": None,  # no SRD stat block
+    "shadow_demon": None,  # no SRD stat block
     "bake_kani": "Folklore",
     "oni": "HP 110",
     "nuribotoke": "Folklore",
     "hezrou": "HP 136",
     "chasme": None,  # no SRD stat block
+    "barlgura": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
