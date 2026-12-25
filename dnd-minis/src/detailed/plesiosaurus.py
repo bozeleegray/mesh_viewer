@@ -34,7 +34,7 @@ TAGS = {"category": "monster", "race": "plesiosaurus", "creature_type": "beast",
         "weapons": ["bite"], "gear": [], "armor": "none",
         "features": ["marine reptile", "long neck", "flippers", "needle teeth", "fish in jaws", "tail", "waves", "foam",
                      "rock", "ammonite shell"],
-        "pose": "surfacing in a swell, neck raised in an S-curve, a fish held across its jaws"}
+        "pose": "surfacing in a swell, neck arched high, a fish held across its jaws"}
 HEAD_TOP = None
 BODY = np.array([1.0, 5.6, 5.0])  # centre of the barrel above the base top
 
