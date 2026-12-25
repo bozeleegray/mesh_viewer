@@ -430,6 +430,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "ningyo": "detailed.ningyo",
           "kyokotsu": "detailed.kyokotsu",
           "shrieker": "detailed.shrieker",
+          "myconid_sovereign": "detailed.myconid_sovereign",
           "deep_gnome": "detailed.deep_gnome",
           "kosode_no_te": "detailed.kosode_no_te",
           "ochre_jelly": "detailed.ochre_jelly",

@@ -29,6 +29,7 @@ ENVIRONMENTS = {
     "mind_flayer": ("repo", ["caves", "underdark"]),
     "piercer": ("repo", ["caves", "underdark"]),
     "grell": ("repo", ["caves", "underdark"]),
+    "myconid_sovereign": ("repo", ["caves", "underdark"]),
     "flumph": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
