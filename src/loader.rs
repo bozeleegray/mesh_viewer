@@ -32,7 +32,51 @@ pub struct LoadedModel {
     pub elapsed: Duration,
 }
 
+/// Every STL file below `dir`, in name order.
+pub fn stl_files(dir: &Path) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            v.extend(stl_files(&p));
+        } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("stl")) {
+            v.push(p);
+        }
+    }
+    v.sort();
+    v
+}
+
+/// The pieces in a folder as one scene. Each file has its own origin, so they are put side by side.
+fn load_pieces(dir: &Path) -> Result<Scene> {
+    const GAP: f32 = 6.0;
+    let mut scene = Scene::default();
+    let mut x = 0.0;
+    for file in stl_files(dir) {
+        let mut parts = stl::load(&file)?.parts;
+        let xs = || parts.iter().flat_map(|p| &p.positions).map(|v| v[0]);
+        let (lo, hi) = (xs().fold(f32::INFINITY, f32::min), xs().fold(f32::NEG_INFINITY, f32::max));
+        if lo > hi {
+            continue; // no triangles
+        }
+        let name = file.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        for p in &mut parts {
+            p.name = name.clone();
+            p.positions.iter_mut().for_each(|v| v[0] += x - lo);
+        }
+        x += hi - lo + GAP;
+        scene.parts.append(&mut parts);
+    }
+    if scene.parts.is_empty() {
+        bail!("no STL file with triangles in {}", dir.display());
+    }
+    Ok(scene)
+}
+
 pub fn load_scene(path: &Path) -> Result<Scene> {
+    if path.is_dir() {
+        return load_pieces(path);
+    }
     let ext = path
         .extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
@@ -160,5 +204,32 @@ impl Loader {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pieces_stand_side_by_side() {
+        let dir = std::env::temp_dir().join(format!("mesh_viewer_pieces_{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("sub")).unwrap();
+        assert!(load_scene(&dir).is_err(), "an empty folder is no model");
+        let stl = |x: f32| format!("solid a\nfacet normal 0 0 1\nouter loop\nvertex {x} 0 0\nvertex {} 0 0\nvertex {x} 1 0\nendloop\nendfacet\nendsolid a\n", x + 10.0);
+        std::fs::write(dir.join("roof.stl"), stl(-5.0)).unwrap();
+        std::fs::write(dir.join("sub/walls.STL"), stl(-5.0)).unwrap();
+        std::fs::write(dir.join("notes.txt"), "x").unwrap();
+        let scene = load_scene(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        let spans: Vec<(String, f32, f32)> = scene
+            .parts
+            .iter()
+            .map(|p| {
+                let xs = p.positions.iter().map(|v| v[0]);
+                (p.name.clone(), xs.clone().fold(f32::INFINITY, f32::min), xs.fold(f32::NEG_INFINITY, f32::max))
+            })
+            .collect();
+        assert_eq!(spans, [("roof".into(), 0.0, 10.0), ("walls".into(), 16.0, 26.0)]);
     }
 }

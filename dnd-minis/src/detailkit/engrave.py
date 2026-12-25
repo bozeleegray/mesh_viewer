@@ -108,6 +108,7 @@ HP = {
     "ultroloth": None,  # no SRD stat block
     "poltergeist": None,  # no SRD stat block
     "cambion": None,  # no SRD stat block
+    "cockatrice_regent": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
@@ -220,7 +221,8 @@ HP = {
     "gold_dragon_wyrmling": "HP 60",
     "silver_dragon_wyrmling": "HP 45",
     "merfolk": "HP 11",
-    "merfolk_wavebender": "HP 97",
+    "merfolk_wavebender": None,  # no SRD stat block
+    "merfolk_wavebender_breaker": "HP 97",
     "kyokotsu": "Folklore",
     "shrieker": "HP 13",
     "deep_gnome": "HP 16",
@@ -395,6 +397,7 @@ HP = {
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
+    "arch_hag": None,  # no SRD stat block
     "roc": "HP 248",
     "purple_worm": "HP 247",
     "carrion_crawler": None,  # no SRD stat block
