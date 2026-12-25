@@ -268,8 +268,8 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "environment": ["jungle"],
-#     "features": ["bat wings", "claws", "fangs", "fur", "monkey face"],
-#     "pose": ["perched on a branch, wings spread, shrieking"],
+#     "features": ["bat wings", "claws", "fangs", "fish", "fur", "monkey face"],
+#     "pose": ["perched on a branch, wings spread, shrieking, clutching a fish"],
 #     "race": ["ahool"],
 #     "role": ["predator"],
 #     "weapons": ["bite", "claws"]}}
