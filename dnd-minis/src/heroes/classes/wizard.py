@@ -289,3 +289,8 @@ class Wizard(ClassKit):
 
 
 KIT = Wizard()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/wizard.py", "class": {"key": "wizard", "name": "Wizard"}}
+# ///

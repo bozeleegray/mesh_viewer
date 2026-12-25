@@ -491,3 +491,22 @@ def build(seed=4141):
 def measure_height(m):
     """Top of the head above the base top (the scales stand a little higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ammit.py",
+#  "items": [
+#   {"id": "detail:ammit", "name": "Ammit", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/ammit.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["temple", "tomb"],
+#     "features": ["crocodile head", "headcloth", "hieroglyphs", "hippo hindquarters", "mane", "teeth"],
+#     "gear": ["canopic jars", "scales of judgment"],
+#     "origin": ["egyptian"],
+#     "pose": ["jaws agape beside the scales, a paw on a condemned heart"],
+#     "race": ["ammit"],
+#     "role": ["devourer"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

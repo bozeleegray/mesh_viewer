@@ -471,3 +471,14 @@ grand_inn.open_el = 60.0
 CAPITAL_GRAND_INN = {
     "capital_grand_inn": ("Grand Inn", (3, 2), grand_inn),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_grand_inn.py",
+#  "items": [
+#   {"id": "village:capital_grand_inn", "name": "Grand Inn", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_grand_inn.jpg", "function": "grand_inn",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

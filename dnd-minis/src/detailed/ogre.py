@@ -676,3 +676,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ogre.py",
+#  "items": [
+#   {"id": "detail:ogre", "name": "Ogre", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ogre.jpg", "hp": 59, "armor_class": 11, "challenge": 2.0, "stat_block": "Ogre (SRD 5.1)", "engraved": "HP 59",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["arctic", "caves", "coast", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark"],
+#     "features": ["hide flaps", "muscular", "scars", "tusks"],
+#     "gear": ["belt", "bones", "skulls"],
+#     "pose": ["lumbering"],
+#     "race": ["ogre"],
+#     "role": ["brute"],
+#     "weapons": ["greatclub"]}}
+#  ]}
+# ///

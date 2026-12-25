@@ -183,3 +183,22 @@ def build(seed=1031):
 def measure_height(m):
     """Top of the coat collar above the base top (lantern and sabre excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/headless_horseman.py",
+#  "items": [
+#   {"id": "detail:headless_horseman", "name": "Headless Horseman", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/headless_horseman.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["headless", "jack-o'-lantern", "mounted"],
+#     "gear": ["cape", "coat", "horse", "saddle"],
+#     "origin": ["germanic", "irish", "scottish"],
+#     "pose": ["mounted, lantern raised, sabre levelled"],
+#     "race": ["headless horseman"],
+#     "role": ["rider"],
+#     "weapons": ["jack-o'-lantern", "sabre"]}}
+#  ]}
+# ///

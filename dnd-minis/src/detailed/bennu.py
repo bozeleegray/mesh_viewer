@@ -264,3 +264,22 @@ def build(seed=8383):
 def measure_height(m):
     """Top of the head above the base top (sun disc excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bennu.py",
+#  "items": [
+#   {"id": "detail:bennu", "name": "Bennu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/bennu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple"],
+#     "features": ["folded wings", "heron", "layered plumage", "long beak", "long legs", "two-feathered crest"],
+#     "gear": ["benben stone", "sun disc"],
+#     "origin": ["egyptian"],
+#     "pose": ["standing on the benben stone"],
+#     "race": ["bennu"],
+#     "role": ["sun bird"],
+#     "weapons": ["beak"]}}
+#  ]}
+# ///

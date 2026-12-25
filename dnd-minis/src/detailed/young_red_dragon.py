@@ -30,3 +30,23 @@ def build(seed=7401):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_red_dragon.py",
+#  "items": [
+#   {"id": "detail:young_red_dragon", "name": "Young Red Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_red_dragon.jpg", "hp": 178, "armor_class": 18, "challenge": 10.0, "stat_block": "Young Red Dragon (SRD 5.1)", "engraved": "HP 178",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["fire", "piercing", "slashing"],
+#     "environment": ["hills", "mountain"],
+#     "features": ["cheek horns", "claws", "head spikes", "horn crown", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["fire"],
+#     "origin": ["britannic"],
+#     "pose": ["rearing"],
+#     "race": ["young red dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

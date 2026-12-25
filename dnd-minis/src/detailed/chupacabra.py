@@ -454,3 +454,21 @@ def build(seed=1995):
 def measure_height(m):
     """Top of the skull above the base top (quills excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chupacabra.py",
+#  "items": [
+#   {"id": "detail:chupacabra", "name": "Chupacabra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/chupacabra.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["grassland"],
+#     "features": ["big eyes", "cactus", "claws", "dead goat", "digitigrade legs", "fangs", "fence", "quills", "tail"],
+#     "origin": ["latin american"],
+#     "pose": ["crouched over a drained goat, one claw raised"],
+#     "race": ["chupacabra"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -860,3 +860,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hobgoblin.py",
+#  "items": [
+#   {"id": "detail:hobgoblin", "name": "Hobgoblin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hobgoblin.jpg", "hp": 11, "armor_class": 18, "challenge": 0.5, "stat_block": "Hobgoblin (SRD 5.1)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"],
+#     "features": ["boots", "greaves", "helm", "lamellar", "pauldron", "tusks", "vambraces"],
+#     "gear": ["belt", "pouch", "tower shield", "war banner"],
+#     "origin": ["britannic", "scottish"],
+#     "pose": ["wide stance"],
+#     "race": ["hobgoblin"],
+#     "role": ["soldier"],
+#     "weapons": ["longsword"]}}
+#  ]}
+# ///

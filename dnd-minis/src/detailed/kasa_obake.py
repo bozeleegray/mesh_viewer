@@ -289,3 +289,22 @@ def build(seed=100):
 def measure_height(m):
     """Top of the canopy tip above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kasa_obake.py",
+#  "items": [
+#   {"id": "detail:kasa_obake", "name": "Kasa-obake", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/kasa_obake.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["temple"],
+#     "features": ["grin", "long tongue", "one eye", "one leg", "umbrella"],
+#     "gear": ["geta"],
+#     "origin": ["japanese"],
+#     "pose": ["landing from a hop"],
+#     "race": ["kasa-obake"],
+#     "role": ["trickster"],
+#     "weapons": ["tongue"]}}
+#  ]}
+# ///

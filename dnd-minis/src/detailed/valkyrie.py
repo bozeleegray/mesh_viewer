@@ -348,3 +348,22 @@ def build(seed=2113):
 def measure_height(m):
     """Top of the helm above the base top (spear excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/valkyrie.py",
+#  "items": [
+#   {"id": "detail:valkyrie", "name": "Valkyrie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.7, "preview": "dnd-minis/previews/detail/valkyrie.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["mail"],
+#     "creature_type": ["celestial"],
+#     "environment": ["grassland", "mountain"],
+#     "features": ["battlefield", "braided hair", "helmet", "mail coat", "swan-feather cloak"],
+#     "gear": ["helmet", "round shield", "swan-feather cloak"],
+#     "origin": ["norse"],
+#     "pose": ["standing with spear raised and shield on arm, looking down"],
+#     "race": ["valkyrie"],
+#     "role": ["chooser of the slain"],
+#     "weapons": ["spear"]}}
+#  ]}
+# ///

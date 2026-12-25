@@ -444,3 +444,22 @@ def build(seed=1521):
 def measure_height(m):
     """Tips of the ears above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tikbalang.py",
+#  "items": [
+#   {"id": "detail:tikbalang", "name": "Tikbalang", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/tikbalang.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["balete tree", "hooves", "horse head", "long limbs", "mane spines", "salakot"],
+#     "gear": ["amulet", "cigar"],
+#     "origin": ["philippine"],
+#     "pose": ["perched on a root with its knees at its shoulders, beckoning"],
+#     "race": ["tikbalang"],
+#     "role": ["trickster"],
+#     "weapons": ["claws", "hooves"]}}
+#  ]}
+# ///

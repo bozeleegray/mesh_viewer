@@ -21,8 +21,11 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import embedded  # noqa: E402
 from detailkit import config  # noqa: E402
 from heroes.roster import CLASSES, RACES  # noqa: E402
+
+embedded.add_heroes(RACES, CLASSES)  # a file imported on its own is in no roster
 
 PREVIEW_SIZE = 640
 

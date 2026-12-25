@@ -504,3 +504,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ghost.py",
+#  "items": [
+#   {"id": "detail:ghost", "name": "Ghost", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/ghost.jpg", "hp": 45, "armor_class": 11, "challenge": 4.0, "stat_block": "Ghost (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["arctic", "desert", "ethereal-plane", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban", "water"],
+#     "features": ["bones", "claws", "ethereal", "eyes glowing", "hood", "shroud"],
+#     "immunity": ["cold", "necrotic", "poison"],
+#     "pose": ["gliding"],
+#     "race": ["ghost"],
+#     "resistance": ["acid", "bludgeoning", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["spirit"]}}
+#  ]}
+# ///

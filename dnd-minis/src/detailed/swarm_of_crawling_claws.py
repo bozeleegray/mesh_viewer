@@ -244,3 +244,24 @@ def build(seed=1051):
     if len(parts) > 1:
         print("pieces", [(round(p.volume(), 2), [round(c, 1) for c in p.bounding_box()]) for p in parts])
     return max(parts, key=lambda q: q.volume())
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/swarm_of_crawling_claws.py",
+#  "items": [
+#   {"id": "detail:swarm_of_crawling_claws", "name": "Swarm of Crawling Claws", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "preview": "dnd-minis/previews/detail/swarm_of_crawling_claws.jpg", "hp": 49, "armor_class": 12, "challenge": 3.0, "stat_block": "Swarm of Crawling Claws (SRD 5.2)", "engraved": "HP 49",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["laboratory", "ruins", "shadowfell", "tomb", "urban"],
+#     "features": ["climbing", "exposed bone", "severed hands", "swarm", "wrist stumps"],
+#     "gear": ["headstone", "purse", "shovel"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["pouring out of a robbed grave and up its headstone"],
+#     "race": ["swarm of crawling claws"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["swarm"],
+#     "weapons": ["claws", "dagger"]}}
+#  ]}
+# ///

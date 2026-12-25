@@ -416,3 +416,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/rat.py",
+#  "items": [
+#   {"id": "detail:giant_rat", "name": "Giant Rat", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 9.0, "preview": "dnd-minis/previews/detail/giant_rat.jpg", "hp": 7, "armor_class": 12, "challenge": 0.125, "stat_block": "Giant Rat (SRD 5.1)", "engraved": "HP 7",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "forest", "ruins", "sewer", "swamp", "underdark", "urban"],
+#     "features": ["claws", "fur", "snarl", "tail", "whiskers"],
+#     "pose": ["crouching"],
+#     "race": ["giant rat"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

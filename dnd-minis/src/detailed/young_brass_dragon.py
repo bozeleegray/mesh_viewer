@@ -30,3 +30,22 @@ def build(seed=7405):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_brass_dragon.py",
+#  "items": [
+#   {"id": "detail:young_brass_dragon", "name": "Young Brass Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_brass_dragon.jpg", "hp": 110, "armor_class": 17, "challenge": 6.0, "stat_block": "Young Brass Dragon (SRD 5.1)", "engraved": "HP 110",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["fire", "piercing", "slashing"],
+#     "environment": ["any"],
+#     "features": ["chin ridge", "claws", "head plate", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["fire"],
+#     "pose": ["rearing"],
+#     "race": ["young brass dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

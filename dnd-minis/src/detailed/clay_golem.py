@@ -312,3 +312,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/clay_golem.py",
+#  "items": [
+#   {"id": "detail:clay_golem", "name": "Clay Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/clay_golem.jpg", "hp": 133, "armor_class": 14, "challenge": 9.0, "stat_block": "Clay Golem (SRD 5.1)", "engraved": "HP 133",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["any"],
+#     "features": ["clay body", "cracks", "crude face", "sigil tablets", "thumb gouges"],
+#     "immunity": ["acid", "bludgeoning", "piercing", "poison", "psychic", "slashing"],
+#     "pose": ["double-fist overhead slam"],
+#     "race": ["clay golem"],
+#     "role": ["brute"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

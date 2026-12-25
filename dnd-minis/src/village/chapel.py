@@ -343,3 +343,14 @@ def chapel(seed=157):
 
 
 CHAPEL = {"rustic_chapel": ("Wayside Chapel", (2, 3), chapel)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/chapel.py",
+#  "items": [
+#   {"id": "village:rustic_chapel", "name": "Wayside Chapel", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/rustic_chapel.jpg", "function": "chapel",
+#    "tags": {
+#     "environment": ["temple", "urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

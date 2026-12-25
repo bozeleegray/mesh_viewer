@@ -394,3 +394,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), FIG_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/quasit.py",
+#  "items": [
+#   {"id": "detail:quasit", "name": "Quasit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/quasit.jpg", "hp": 7, "armor_class": 13, "challenge": 1.0, "stat_block": "Quasit (SRD 5.1)", "engraved": "HP 7",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing"],
+#     "environment": ["abyss"],
+#     "features": ["barbed tail", "claws", "dorsal ridge", "fangs", "horns", "pointed ears", "tail", "tongue", "warts"],
+#     "gear": ["coins", "dagger", "skull"],
+#     "immunity": ["poison"],
+#     "pose": ["crouching, hands braced"],
+#     "race": ["quasit"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

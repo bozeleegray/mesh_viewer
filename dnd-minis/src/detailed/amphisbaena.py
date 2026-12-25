@@ -241,3 +241,21 @@ def build(seed=331):
 def measure_height(m):
     """Top of the higher head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/amphisbaena.py",
+#  "items": [
+#   {"id": "detail:amphisbaena", "name": "Amphisbaena", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/amphisbaena.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "ruins"],
+#     "features": ["fangs", "scales", "serpent body", "two heads"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["wound round a column, both heads rearing"],
+#     "race": ["amphisbaena"],
+#     "role": ["ambusher"],
+#     "weapons": ["bites", "venom"]}}
+#  ]}
+# ///

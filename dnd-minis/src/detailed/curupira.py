@@ -206,3 +206,20 @@ def build(seed=1560):
 def measure_height(m):
     """Top of the skull above the base top (mane and ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/curupira.py",
+#  "items": [
+#   {"id": "detail:curupira", "name": "Curupira", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/curupira.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["axe", "backward feet", "enormous ears", "footprints", "red hair", "shaggy hair", "stump", "teeth", "tobacco"],
+#     "origin": ["latin american"],
+#     "pose": ["striding, hand raised, beckoning"],
+#     "race": ["curupira"],
+#     "role": ["forest guardian"]}}
+#  ]}
+# ///

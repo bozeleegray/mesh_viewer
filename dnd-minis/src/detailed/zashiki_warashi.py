@@ -232,3 +232,21 @@ def build(seed=3535):
 def measure_height(m):
     """Top of the child's head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/zashiki_warashi.py",
+#  "items": [
+#   {"id": "detail:zashiki_warashi", "name": "Zashiki-warashi", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/zashiki_warashi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["bobbed hair", "child", "kimono", "toys"],
+#     "gear": ["kendama", "pinwheel", "spinning top", "temari ball"],
+#     "origin": ["japanese"],
+#     "pose": ["bouncing a temari ball on the tatami"],
+#     "race": ["zashiki_warashi"],
+#     "role": ["house spirit"]}}
+#  ]}
+# ///

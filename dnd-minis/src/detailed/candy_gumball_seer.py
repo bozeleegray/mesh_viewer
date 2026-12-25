@@ -105,3 +105,22 @@ def build(seed=4824):
     ground += [("add", cd.Marshmallow((x, y, H + 0.95), (0.12, 0.1 * i, 1.0), 1.05, config.fdm_pick(0.34, 0.56), 0.12), 0.04) for i, (x, y) in enumerate(coins)]
     ground += cd.sprinkle_ops(H, R_top, 18, seed, [(0, 0.4, 7.4), (h[0], h[1], 1.6)] + [(x, y, r + 1) for x, y, r in balls] + [(x, y, 2.0) for x, y in coins])
     return cd.assemble(D, seed, [f], ground, 0.123)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_gumball_seer.py",
+#  "items": [
+#   {"id": "detail:candy_gumball_seer", "name": "Gumball Seer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/candy_gumball_seer.jpg", "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)", "engraved": "HP 27 (Priest)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["feywild", "grassland"],
+#     "features": ["brass arms", "glass globe head", "gumball eyes"],
+#     "gear": ["cane", "coin slot", "gumballs", "shawl"],
+#     "pose": ["holding up a gumball to read it"],
+#     "race": ["automaton"],
+#     "role": ["oracle"],
+#     "theme": ["candy"]}}
+#  ]}
+# ///

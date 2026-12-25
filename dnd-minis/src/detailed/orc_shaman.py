@@ -189,3 +189,22 @@ def build(seed=4040):
 def measure_height(m):
     """Top of the head above the base top (headdress and staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/orc_shaman.py",
+#  "items": [
+#   {"id": "detail:orc_shaman", "name": "Orc Shaman", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/orc_shaman.jpg", "hp_note": "Orc caster", "engraved": "Orc caster",
+#    "tags": {
+#     "armor": ["hide"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["arctic", "forest", "grassland", "hills", "mountain", "swamp", "underdark"],
+#     "features": ["flames", "horns headdress", "pointed ears", "tusks"],
+#     "gear": ["bone headdress", "necklace", "pouches", "wolf pelt"],
+#     "origin": ["britannic"],
+#     "pose": ["standing, hand raised with fire"],
+#     "race": ["orc"],
+#     "role": ["caster"],
+#     "weapons": ["spirit-fire", "totem staff"]}}
+#  ]}
+# ///

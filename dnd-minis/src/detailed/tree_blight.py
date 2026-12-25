@@ -263,3 +263,20 @@ def build(seed=1048):
 def measure_height(m):
     """Top of the highest branch above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tree_blight.py",
+#  "items": [
+#   {"id": "detail:tree_blight", "name": "Tree Blight", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/tree_blight.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["forest"],
+#     "features": ["bare hooked crown", "bones in the branches", "seized skeleton", "six roots", "splintered maw"],
+#     "pose": ["hauling itself forward, lifting a skeleton to its maw"],
+#     "race": ["blight"],
+#     "role": ["devourer"],
+#     "weapons": ["branches", "gnashing maw", "grasping roots"]}}
+#  ]}
+# ///

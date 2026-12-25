@@ -187,3 +187,8 @@ class Ranger(ClassKit):
 
 
 KIT = Ranger()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/ranger.py", "class": {"key": "ranger", "name": "Ranger"}}
+# ///

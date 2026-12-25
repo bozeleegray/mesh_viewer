@@ -311,3 +311,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mastiff.py",
+#  "items": [
+#   {"id": "detail:mastiff", "name": "Mastiff", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/mastiff.jpg", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Mastiff (SRD 5.1)", "engraved": "HP 5",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["forest", "hills", "urban"],
+#     "features": ["claws", "dewlap", "drop ears", "hackles", "heavy jowls", "short muzzle"],
+#     "gear": ["bones", "collar", "leash", "pebbles"],
+#     "pose": ["standing guard, head low, growling"],
+#     "race": ["mastiff"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

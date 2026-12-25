@@ -343,3 +343,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/merrow.py",
+#  "items": [
+#   {"id": "detail:merrow", "name": "Merrow", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/merrow.jpg", "hp": 45, "armor_class": 13, "challenge": 2.0, "stat_block": "Merrow (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["coast", "desert", "swamp", "water"],
+#     "features": ["barnacles", "fins", "fish tail", "gills", "seaweed", "tusks", "webbed claws"],
+#     "gear": ["harpoon", "rope"],
+#     "origin": ["irish"],
+#     "pose": ["surging from the surf, harpoon raised to throw"],
+#     "race": ["merrow"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws", "harpoon"]}}
+#  ]}
+# ///

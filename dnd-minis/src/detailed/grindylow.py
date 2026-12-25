@@ -273,3 +273,22 @@ def build(seed=1731):
 def measure_height(m):
     """Top of the skull or ear fins above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grindylow.py",
+#  "items": [
+#   {"id": "detail:grindylow", "name": "Grindylow", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/grindylow.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["hills", "swamp", "water"],
+#     "features": ["bulging eyes", "fin ears", "gaunt", "long arms", "needle teeth", "weed hair"],
+#     "gear": ["toy boat"],
+#     "origin": ["britannic"],
+#     "pose": ["rising from a pond, reaching"],
+#     "race": ["grindylow"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

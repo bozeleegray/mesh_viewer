@@ -614,3 +614,22 @@ SWAMP_WORKS = {
     "swamp_ferry": ("Ferry Landing", (2, 1), swamp_ferry),
     "swamp_bog_forge": ("Bog-Iron Forge", (2, 2), swamp_bog_forge),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_works.py",
+#  "items": [
+#   {"id": "village:swamp_bog_forge", "name": "Bog-Iron Forge", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_bog_forge.jpg", "function": "swamp_bog_forge",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_ferry", "name": "Ferry Landing", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_ferry.jpg", "function": "swamp_ferry",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_pens", "name": "Eel and Frog Pens", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_pens.jpg", "function": "swamp_pens",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

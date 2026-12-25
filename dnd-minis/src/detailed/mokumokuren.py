@@ -186,3 +186,20 @@ def build(seed=9001):
 def measure_height(m):
     """Top of the eave tiles above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mokumokuren.py",
+#  "items": [
+#   {"id": "detail:mokumokuren", "name": "Mokumokuren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/mokumokuren.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["ruins", "urban"],
+#     "features": ["haunted house", "many eyes", "shoji screen", "torn paper", "tsukumogami"],
+#     "origin": ["japanese"],
+#     "pose": ["eyes staring from every pane of a ruined screen"],
+#     "race": ["mokumokuren"],
+#     "role": ["watcher"]}}
+#  ]}
+# ///

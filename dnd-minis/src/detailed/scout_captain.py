@@ -47,3 +47,21 @@ def measure_height(m):
     """Highest point of the figure (the hat and plume rise above the crown) above the base top."""
     _R, H, _ = base_dims(META["diam"])
     return float(m.bounding_box()[5] - H)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/scout_captain.py",
+#  "items": [
+#   {"id": "detail:scout_captain", "name": "Scout Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/scout_captain.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["forest", "urban"],
+#     "features": ["beard", "boots", "fringe", "fur", "plume", "scar", "tricorn hat"],
+#     "gear": ["arrows", "belt", "fox tail", "hunting horn", "pouch", "quiver"],
+#     "pose": ["stalking"],
+#     "race": ["human"],
+#     "role": ["scout captain"],
+#     "weapons": ["knife", "shortbow"]}}
+#  ]}
+# ///

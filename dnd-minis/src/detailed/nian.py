@@ -262,3 +262,21 @@ def build(seed=1411):
 def measure_height(m):
     """Top of the shoulders above the base top (the horns excluded)."""
     return lion.TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nian.py",
+#  "items": [
+#   {"id": "detail:nian", "name": "Nian", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/nian.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain", "urban", "water"],
+#     "features": ["fangs", "firecrackers", "flat face", "mane", "prominent incisors", "red lantern", "two horns"],
+#     "origin": ["chinese"],
+#     "pose": ["stalking, paw raised, flinching from firecrackers"],
+#     "race": ["nian"],
+#     "role": ["devourer"],
+#     "weapons": ["bite", "claws", "horns"]}}
+#  ]}
+# ///

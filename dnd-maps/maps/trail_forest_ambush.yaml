@@ -115,3 +115,13 @@ encounter_text: >-
   tree and two in the undergrowth. The boss signals the attack when the party
   reaches the fallen tree or rings the bell line (T2). The wolves in the clearing
   join at the end of round 2 if they hear fighting.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/trail_forest_ambush.yaml",
+#  "items": [
+#   {"id": "maps:trail_forest_ambush", "name": "Forest Trail Ambush", "kind": "map", "preview": "dnd-maps/previews/trail_forest_ambush_player.png", "description": "A woodland road where a goblin band waits on a ridge", "uses": {"detail:goblin_archer": 3, "detail:goblin_boss": 1, "detail:goblin_scimitar": 4, "detail:wolf": 2},
+#    "tags": {
+#     "environment": ["forest"]}}
+#  ]}
+# ///

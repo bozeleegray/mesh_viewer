@@ -247,3 +247,22 @@ def build(seed=2141):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/baobhan_sith.py",
+#  "items": [
+#   {"id": "detail:baobhan_sith", "name": "Baobhan Sith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/baobhan_sith.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "hills", "mountain"],
+#     "features": ["campfire", "deer hooves", "heather", "hoofprints", "long fingernails", "long hair"],
+#     "gear": ["circlet", "girdle", "green gown"],
+#     "origin": ["scottish"],
+#     "pose": ["dancing, arm raised, beckoning"],
+#     "race": ["baobhan sith"],
+#     "role": ["seductress"],
+#     "weapons": ["fingernails"]}}
+#  ]}
+# ///

@@ -320,3 +320,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/erinyes.py",
+#  "items": [
+#   {"id": "detail:erinyes", "name": "Erinyes", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/erinyes.jpg", "hp": 153, "armor_class": 18, "challenge": 12.0, "stat_block": "Erinyes (SRD 5.1)", "engraved": "HP 153",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "poison", "slashing"],
+#     "environment": ["nine-hells"],
+#     "features": ["feathered wings", "long hair", "plate armour", "small horns"],
+#     "gear": ["rope"],
+#     "immunity": ["fire", "poison"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["striding, sword raised"],
+#     "race": ["erinyes"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["avenger"],
+#     "weapons": ["longsword", "rope of entanglement"]}}
+#  ]}
+# ///

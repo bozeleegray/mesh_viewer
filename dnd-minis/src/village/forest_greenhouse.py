@@ -353,3 +353,14 @@ forest_greenhouse.open_view = (("roof",),)
 FOREST_GREENHOUSE = {
     "forest_greenhouse": ("Herb Greenhouse", (2, 2), forest_greenhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_greenhouse.py",
+#  "items": [
+#   {"id": "village:forest_greenhouse", "name": "Herb Greenhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_greenhouse.jpg", "function": "forest_greenhouse",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

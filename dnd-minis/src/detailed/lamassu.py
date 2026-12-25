@@ -501,3 +501,22 @@ def build(seed=705):
 def measure_height(m):
     """Top of the head above the base top (crown and wings excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lamassu.py",
+#  "items": [
+#   {"id": "detail:lamassu", "name": "Lamassu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/lamassu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple", "urban"],
+#     "features": ["cuneiform plinth", "curled beard", "feathered wings", "five legs", "horned crown", "human head"],
+#     "gear": ["horned crown"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["standing guard"],
+#     "race": ["lamassu"],
+#     "role": ["guardian"],
+#     "weapons": ["hooves"]}}
+#  ]}
+# ///

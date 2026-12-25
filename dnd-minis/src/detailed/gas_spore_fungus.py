@@ -302,3 +302,22 @@ def build(seed=1055):
     if len(parts) > 1:
         print("pieces", [(round(p.volume(), 2), [round(c, 1) for c in p.bounding_box()]) for p in parts])
     return max(parts, key=lambda q: q.volume())
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gas_spore_fungus.py",
+#  "items": [
+#   {"id": "detail:gas_spore_fungus", "name": "Gas Spore Fungus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 53.6, "preview": "dnd-minis/previews/detail/gas_spore_fungus.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["false eye", "gas bag", "gill mouth", "mycelium", "toadstool eyestalks", "young gas spores"],
+#     "gear": ["skeleton", "sword"],
+#     "pose": ["drifting, rooted in the ribs of a dead adventurer"],
+#     "race": ["gas spore"],
+#     "role": ["beholder mimic"],
+#     "theme": ["mushroom"],
+#     "weapons": ["tendrils"]}}
+#  ]}
+# ///

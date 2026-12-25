@@ -318,3 +318,21 @@ def build(seed=7777):
 def measure_height(m):
     """Top of the raised claws above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bake_kani.py",
+#  "items": [
+#   {"id": "detail:bake_kani", "name": "Bake-kani", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/bake_kani.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain", "ruins", "temple"],
+#     "features": ["broken veranda", "carapace", "eye stalks", "fallen shoji", "giant crab", "patchwork monk's kesa", "raised pincers", "serrated chelae"],
+#     "gear": ["candle stand", "kesa", "shoji frame", "tokko"],
+#     "origin": ["japanese"],
+#     "pose": ["rearing over a veranda with claws raised"],
+#     "race": ["bake_kani"],
+#     "role": ["riddling monster"]}}
+#  ]}
+# ///

@@ -592,3 +592,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mimic.py",
+#  "items": [
+#   {"id": "detail:mimic", "name": "Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.5, "preview": "dnd-minis/previews/detail/mimic.jpg", "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["acid", "bludgeoning", "piercing"],
+#     "environment": ["caves", "desert", "laboratory", "ruins", "underdark", "urban"],
+#     "features": ["claws", "open mouth", "spilled coins", "teeth", "tongue"],
+#     "immunity": ["acid"],
+#     "pose": ["gaping"],
+#     "race": ["mimic"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

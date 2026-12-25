@@ -464,3 +464,21 @@ def build(seed=6161):
 def measure_height(m):
     """Top of the poll above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hippocampus.py",
+#  "items": [
+#   {"id": "detail:hippocampus", "name": "Hippocampus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/hippocampus.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "environment": ["water"],
+#     "features": ["amphora", "fish tail", "forked fluke", "scales", "starfish", "waves", "webbed fin crest"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["rearing out of a breaking wave, forelegs striking, tail swept round the base"],
+#     "race": ["hippocampus"],
+#     "role": ["steed"],
+#     "weapons": ["bite", "hooves"]}}
+#  ]}
+# ///

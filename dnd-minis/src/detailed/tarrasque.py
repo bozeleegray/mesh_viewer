@@ -481,3 +481,23 @@ def build(seed=697):
 def measure_height(m):
     """Crown of the skull above the base top (horns and carapace spikes excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tarrasque.py",
+#  "items": [
+#   {"id": "detail:tarrasque", "name": "Tarrasque", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/tarrasque.jpg", "hp": 697, "armor_class": 25, "challenge": 30.0, "stat_block": "Tarrasque (SRD 5.2)", "engraved": "HP 697",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning", "piercing", "slashing", "thunder"],
+#     "environment": ["urban"],
+#     "features": ["belly plates", "crushed houses", "forward-curving horns", "gaping jaws", "rubble", "ruined town", "scaly hide", "spiked carapace", "spiked tail", "tower", "town wall", "tusk-like teeth"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["striding through a walled town, jaws agape, one hand on a tower, the other raised to strike"],
+#     "race": ["tarrasque"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["titanic destroyer"],
+#     "weapons": ["bite", "claws", "horns", "tail"]}}
+#  ]}
+# ///

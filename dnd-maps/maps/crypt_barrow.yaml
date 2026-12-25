@@ -194,3 +194,13 @@ routes:
   - {name: north-west tomb over the rubble, width: 1, kinds: [stone_floor], from: AT17, to: S13}
   - {name: south tomb, width: 2, kinds: [stone_floor], from: AT17, to: AA27}
   - {name: south-west tomb, width: 1, kinds: [stone_floor], from: AT17, to: S27}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/crypt_barrow.yaml",
+#  "items": [
+#   {"id": "maps:crypt_barrow", "name": "Barrow Mound and Crypt", "kind": "map", "preview": "dnd-maps/previews/crypt_barrow_player.png", "description": "A ring of old stones, a door in the hill, and the dead who were sealed behind it", "uses": {"detail:ghost": 1, "detail:skeleton_archer": 2, "detail:skeleton_warrior": 4, "detail:zombie": 3},
+#    "tags": {
+#     "environment": ["grassland", "tomb"]}}
+#  ]}
+# ///

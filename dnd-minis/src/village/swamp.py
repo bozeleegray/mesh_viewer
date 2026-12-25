@@ -588,3 +588,26 @@ SWAMP = {
     "swamp_storehouse": ("Stilt Storehouse", (1, 1), stilt_storehouse),
     "swamp_smokehouse": ("Swamp Smokehouse", (1, 1), swamp_smokehouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp.py",
+#  "items": [
+#   {"id": "village:swamp_longhouse", "name": "Stilt Longhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_longhouse.jpg", "function": "stilt_longhouse",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_smokehouse", "name": "Swamp Smokehouse", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_smokehouse.jpg", "function": "swamp_smokehouse",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_stilt_hut", "name": "Stilt Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_stilt_hut.jpg", "function": "stilt_hut",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_storehouse", "name": "Stilt Storehouse", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_storehouse.jpg", "function": "stilt_storehouse",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

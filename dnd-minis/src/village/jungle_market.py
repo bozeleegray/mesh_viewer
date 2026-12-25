@@ -556,3 +556,22 @@ JUNGLE_MARKET = {
     "jungle_cacao_house": ("Cacao House", (2, 2), cacao_house),
     "jungle_feather_worker": ("Featherworker's Workshop", (2, 2), feather_worker),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_market.py",
+#  "items": [
+#   {"id": "village:jungle_cacao_house", "name": "Cacao House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_cacao_house.jpg", "function": "cacao_house",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_feather_worker", "name": "Featherworker's Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_feather_worker.jpg", "function": "feather_worker",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_market", "name": "Plaza Market", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_market.jpg", "function": "market",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

@@ -312,3 +312,8 @@ def circlet(f, hero, J2, P2):
 
 
 KIT = Druid()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/druid.py", "class": {"key": "druid", "name": "Druid"}}
+# ///

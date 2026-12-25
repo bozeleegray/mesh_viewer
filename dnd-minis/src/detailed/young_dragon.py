@@ -494,3 +494,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_dragon.py",
+#  "items": [
+#   {"id": "detail:young_dragon", "name": "Young Green Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_dragon.jpg", "hp": 136, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Green Dragon (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["piercing", "poison", "slashing"],
+#     "environment": ["forest"],
+#     "features": ["claws", "horns", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["poison"],
+#     "origin": ["germanic", "norse"],
+#     "pose": ["rearing"],
+#     "race": ["young green dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

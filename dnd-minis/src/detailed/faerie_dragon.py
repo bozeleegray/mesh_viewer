@@ -377,3 +377,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), FIG_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/faerie_dragon.py",
+#  "items": [
+#   {"id": "detail:faerie_dragon", "name": "Faerie Dragon", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/faerie_dragon.jpg", "hp": 14, "armor_class": 15, "challenge": 2.0, "stat_block": "Faerie Dragon (Monster Manual 2014)", "engraved": "HP 14",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "forest"],
+#     "features": ["butterfly wings", "claws", "digitigrade", "fangs", "frill", "horns", "scales", "spines", "tail"],
+#     "gear": ["flowers", "stone", "toadstools"],
+#     "pose": ["perched, forefeet on a stone, wings spread"],
+#     "race": ["faerie dragon"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

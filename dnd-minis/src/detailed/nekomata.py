@@ -312,3 +312,22 @@ def build(seed=1777):
 def measure_height(m):
     """Top of the arched back above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nekomata.py",
+#  "items": [
+#   {"id": "detail:nekomata", "name": "Nekomata", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/nekomata.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["fangs", "ghost-fire", "snarl", "two tails"],
+#     "gear": ["bell collar", "lantern"],
+#     "origin": ["japanese"],
+#     "pose": ["back arched, paw raised, tails up"],
+#     "race": ["nekomata"],
+#     "role": ["trickster"],
+#     "weapons": ["bite", "claws", "ghost-fire"]}}
+#  ]}
+# ///

@@ -30,3 +30,22 @@ def build(seed=7409):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_silver_dragon.py",
+#  "items": [
+#   {"id": "detail:young_silver_dragon", "name": "Young Silver Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_silver_dragon.jpg", "hp": 168, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Silver Dragon (SRD 5.1)", "engraved": "HP 168",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["cold", "piercing", "slashing"],
+#     "environment": ["mountain", "urban"],
+#     "features": ["chin frill", "claws", "head frill", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["cold"],
+#     "pose": ["rearing"],
+#     "race": ["young silver dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

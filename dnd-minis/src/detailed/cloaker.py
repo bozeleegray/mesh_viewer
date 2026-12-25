@@ -414,3 +414,22 @@ def build(seed=7878):
 def measure_height(m):
     """Top of the head between the wing peaks, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cloaker.py",
+#  "items": [
+#   {"id": "detail:cloaker", "name": "Cloaker", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/cloaker.jpg", "hp": 78, "armor_class": 14, "challenge": 8.0, "stat_block": "Cloaker (SRD 5.1)", "engraved": "HP 78",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["caves", "laboratory", "sewer", "underdark"],
+#     "features": ["claws", "cloak body", "eye-spots", "fangs", "head lobes", "skeleton", "stalagmites", "whip tail"],
+#     "gear": ["lantern", "sword"],
+#     "pose": ["rearing with its mantle spread to engulf"],
+#     "race": ["cloaker"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "tail"]}}
+#  ]}
+# ///

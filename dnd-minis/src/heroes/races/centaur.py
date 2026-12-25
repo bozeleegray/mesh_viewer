@@ -27,3 +27,8 @@ class Centaur(TaurKit):
 
 
 KIT = Centaur()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/centaur.py", "race": {"key": "centaur", "name": "Centaur"}}
+# ///

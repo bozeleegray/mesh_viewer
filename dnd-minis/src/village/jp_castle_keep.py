@@ -413,3 +413,15 @@ jp_castle_keep.open_view = (("top",), ("top", "tier2"), ("top", "tier2", "tier1"
 JP_CASTLE_KEEP = {
     "jp_castle_keep": ("Castle Keep", (3, 3), jp_castle_keep),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_castle_keep.py",
+#  "items": [
+#   {"id": "village:jp_castle_keep", "name": "Castle Keep", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_castle_keep.jpg", "function": "jp_castle_keep",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

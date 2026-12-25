@@ -79,3 +79,23 @@ def build(seed=54):
 def measure_height(m):
     """Crown of the head (horns excluded) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kobold_spear.py",
+#  "items": [
+#   {"id": "detail:kobold_spear", "name": "Kobold (spear)", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/kobold_spear.jpg", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)", "engraved": "HP 5 (Kobold)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["arctic", "caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"],
+#     "features": ["claws", "digitigrade", "horns", "loincloth", "scales", "spines", "tail"],
+#     "gear": ["bone fetish", "necklace", "rope belt"],
+#     "origin": ["germanic"],
+#     "pose": ["guard stance"],
+#     "race": ["kobold"],
+#     "role": ["warrior"],
+#     "weapons": ["spear"]}}
+#  ]}
+# ///

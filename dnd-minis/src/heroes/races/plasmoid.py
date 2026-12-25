@@ -67,3 +67,8 @@ class Plasmoid(RaceKit):
 
 
 KIT = Plasmoid()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/plasmoid.py", "race": {"key": "plasmoid", "name": "Plasmoid"}}
+# ///

@@ -248,3 +248,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/incubus.py",
+#  "items": [
+#   {"id": "detail:incubus", "name": "Incubus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/incubus.jpg", "hp": 66, "armor_class": 15, "challenge": 4.0, "stat_block": "Incubus (SRD 5.2)", "engraved": "HP 66",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["psychic"],
+#     "environment": ["any"],
+#     "features": ["bat wings", "noble dress", "small horns", "tail"],
+#     "gear": ["cane", "frock coat", "goblet"],
+#     "origin": ["germanic"],
+#     "pose": ["strolling, goblet offered"],
+#     "race": ["incubus"],
+#     "resistance": ["cold", "fire", "poison", "psychic"],
+#     "role": ["tempter"],
+#     "weapons": ["charm", "claws"]}}
+#  ]}
+# ///

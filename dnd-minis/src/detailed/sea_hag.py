@@ -280,3 +280,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sea_hag.py",
+#  "items": [
+#   {"id": "detail:sea_hag", "name": "Sea Hag", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/sea_hag.jpg", "hp": 52, "armor_class": 14, "challenge": 2.0, "stat_block": "Sea Hag (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["slashing"],
+#     "environment": ["coast", "desert", "feywild", "plane-of-water", "water"],
+#     "features": ["barnacles", "bulging eyes", "fin crest", "gills", "kelp hair", "webbed claws"],
+#     "gear": ["fishing net", "shells", "staff"],
+#     "pose": ["hunched on a rock, claw raised"],
+#     "race": ["sea hag"],
+#     "role": ["witch"],
+#     "weapons": ["claws", "dreadful gaze", "staff"]}}
+#  ]}
+# ///

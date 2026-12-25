@@ -330,3 +330,21 @@ def _disc(c, R, X, Y, Z, r, hz):
 def measure_height(m):
     """Top of the body above the base top (eyestalks excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/spectator.py",
+#  "items": [
+#   {"id": "detail:spectator", "name": "Spectator", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.8, "preview": "dnd-minis/previews/detail/spectator.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["ruins", "underdark"],
+#     "features": ["barbels", "central eye", "floating", "four eyestalks", "side fins", "underbite tusks"],
+#     "gear": ["coins", "dagger", "goblet", "treasure chest"],
+#     "pose": ["hovering over a locked chest, eyes turned to every quarter"],
+#     "race": ["beholder"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "eye rays"]}}
+#  ]}
+# ///

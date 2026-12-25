@@ -463,3 +463,21 @@ def build(seed=1907):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/thunderbird.py",
+#  "items": [
+#   {"id": "detail:thunderbird", "name": "Thunderbird", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/thunderbird.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["mountain"],
+#     "features": ["crag", "feathered wings", "giant eagle", "lightning"],
+#     "origin": ["native american"],
+#     "pose": ["landing on a crag, wings raised, a lightning bolt in one foot"],
+#     "race": ["thunderbird"],
+#     "role": ["storm"],
+#     "weapons": ["beak", "lightning", "talons"]}}
+#  ]}
+# ///

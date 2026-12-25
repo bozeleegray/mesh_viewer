@@ -176,3 +176,21 @@ def build(seed=5959):
 def measure_height(m):
     """Top of the cloth dragon's coil above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shiro_uneri.py",
+#  "items": [
+#   {"id": "detail:shiro_uneri", "name": "Shiro-uneri", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/shiro_uneri.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["urban"],
+#     "features": ["button eyes", "cloth dragon", "frayed rag"],
+#     "gear": ["broom", "bucket", "dustpan"],
+#     "origin": ["japanese"],
+#     "pose": ["coiling up out of a cleaning bucket"],
+#     "race": ["shiro_uneri"],
+#     "role": ["tsukumogami"]}}
+#  ]}
+# ///

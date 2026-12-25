@@ -331,3 +331,14 @@ swamp_tavern.open_el = 70.0
 SWAMP_TAVERN = {
     "swamp_tavern": ("Leaning Tavern", (3, 2), swamp_tavern),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_tavern.py",
+#  "items": [
+#   {"id": "village:swamp_tavern", "name": "Leaning Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_tavern.jpg", "function": "swamp_tavern",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

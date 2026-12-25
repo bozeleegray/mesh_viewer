@@ -198,3 +198,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/intellect_devourer.py",
+#  "items": [
+#   {"id": "detail:intellect_devourer", "name": "Intellect Devourer", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/intellect_devourer.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["cave base", "exposed brain", "four clawed legs", "opened skull", "stalagmites"],
+#     "pose": ["stalking, one forepaw hooked over an opened skull"],
+#     "race": ["intellect devourer"],
+#     "role": ["body thief"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

@@ -607,3 +607,18 @@ tent_wagon.open_view = (("roof",),)
 tent_wagon.open_el = 72.0
 cart_train.open_view = ((),)
 cart_train.open_el = 60.0
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/steppe_wagons.py",
+#  "items": [
+#   {"id": "village:steppe_cart_train", "name": "Supply Cart Circle", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_cart_train.jpg", "function": "cart_train",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_tent_wagon", "name": "Rolling Tent Wagon", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_tent_wagon.jpg", "function": "tent_wagon",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

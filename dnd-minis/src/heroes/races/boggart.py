@@ -33,3 +33,8 @@ class Boggart(Goblin):
 
 
 KIT = Boggart()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/boggart.py", "race": {"key": "boggart", "name": "Boggart"}}
+# ///

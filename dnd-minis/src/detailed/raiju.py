@@ -247,3 +247,20 @@ def build(seed=4141):
 def measure_height(m):
     """Top of the lightning tail or the ears, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/raiju.py",
+#  "items": [
+#   {"id": "detail:raiju", "name": "Raiju", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/raiju.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["forest"],
+#     "features": ["bristling fur", "lightning body", "split stump", "zigzag tail"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched snarling on a lightning-split stump"],
+#     "race": ["raiju"],
+#     "role": ["storm beast"]}}
+#  ]}
+# ///

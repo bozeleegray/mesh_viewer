@@ -361,3 +361,21 @@ def _coin(X, Y, Z, c, n, r=0.95, t=0.46):
 def measure_height(m):
     """Top of the skull, without the horns or the trident, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mezzoloth.py",
+#  "items": [
+#   {"id": "detail:mezzoloth", "name": "Mezzoloth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/mezzoloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss", "nine-hells"],
+#     "features": ["antennae", "beetle carapace", "clawed feet", "faceted eyes", "four arms", "mandibles"],
+#     "gear": ["coin purse"],
+#     "pose": ["standing with a grounded trident, one claw raised, dangling a purse"],
+#     "race": ["mezzoloth"],
+#     "role": ["soldier"],
+#     "weapons": ["claws", "trident"]}}
+#  ]}
+# ///

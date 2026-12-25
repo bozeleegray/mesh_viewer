@@ -234,3 +234,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/flameskull.py",
+#  "items": [
+#   {"id": "detail:flameskull", "name": "Flameskull", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/flameskull.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["flames", "floating", "glowing eyes", "open jaw", "skull"],
+#     "gear": ["bones", "candles", "spellbook", "tomb slab"],
+#     "pose": ["hovering on a column of fire, cackling"],
+#     "race": ["flameskull"],
+#     "role": ["spellcaster"],
+#     "weapons": ["fire ray"]}}
+#  ]}
+# ///

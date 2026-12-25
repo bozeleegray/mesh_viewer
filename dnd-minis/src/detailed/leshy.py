@@ -184,3 +184,22 @@ def build(seed=5151):
 def measure_height(m):
     """Top of the head above the base top (antlers excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/leshy.py",
+#  "items": [
+#   {"id": "detail:leshy", "name": "Leshy", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/leshy.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest"],
+#     "features": ["antlers", "bark skin", "glowing eyes", "leaves", "moss beard", "root feet"],
+#     "gear": ["owl"],
+#     "origin": ["slavic"],
+#     "pose": ["striding, leaning on staff"],
+#     "race": ["leshy"],
+#     "role": ["guardian"],
+#     "weapons": ["branch staff", "claws"]}}
+#  ]}
+# ///

@@ -145,3 +145,21 @@ def build(seed=361):
 def measure_height(m):
     """Top of the head above the base top (cap point excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bog_mummy.py",
+#  "items": [
+#   {"id": "detail:bog_mummy", "name": "Bog Mummy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/bog_mummy.jpg", "hp_note": "Undead", "engraved": "Undead",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["swamp"],
+#     "features": ["leathery skin", "noose", "ribs", "shrivelled"],
+#     "gear": ["noose", "sheepskin cap"],
+#     "pose": ["rising from a bog, reaching"],
+#     "race": ["bog mummy"],
+#     "role": ["brute"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

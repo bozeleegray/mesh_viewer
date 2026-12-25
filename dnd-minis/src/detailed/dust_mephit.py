@@ -218,3 +218,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dust_mephit.py",
+#  "items": [
+#   {"id": "detail:dust_mephit", "name": "Dust Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/dust_mephit.jpg", "hp": 17, "armor_class": 12, "challenge": 0.5, "stat_block": "Dust Mephit (SRD 5.1)", "engraved": "HP 17",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["slashing"],
+#     "environment": ["desert", "mountain", "plane-of-air", "plane-of-earth"],
+#     "features": ["claws", "cracked skin", "dust devil", "horns", "open jaw", "skull", "wings"],
+#     "gear": ["desert boulder"],
+#     "immunity": ["poison"],
+#     "pose": ["standing on a boulder, wings spread, a fistful of swirling dust raised"],
+#     "race": ["mephit"],
+#     "role": ["trickster"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["blinding breath", "claws"]}}
+#  ]}
+# ///

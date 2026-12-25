@@ -193,3 +193,22 @@ def build(seed=4141):
 def measure_height(m):
     """Top of the mask's horns above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/namahage.py",
+#  "items": [
+#   {"id": "detail:namahage", "name": "Namahage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/namahage.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["arctic", "urban"],
+#     "features": ["fangs", "horns", "ogre mask", "straw cape"],
+#     "gear": ["wooden bucket"],
+#     "origin": ["japanese"],
+#     "pose": ["striding through snow, knife raised, bucket in hand"],
+#     "race": ["namahage"],
+#     "role": ["ogre visitor"],
+#     "weapons": ["deba knife"]}}
+#  ]}
+# ///

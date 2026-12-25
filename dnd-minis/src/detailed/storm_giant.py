@@ -470,3 +470,24 @@ def build(seed=1163):
 def measure_height(m):
     """Top of the crown above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/storm_giant.py",
+#  "items": [
+#   {"id": "detail:storm_giant", "name": "Storm Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/storm_giant.jpg", "hp": 230, "armor_class": 16, "challenge": 13.0, "stat_block": "Storm Giant (SRD 5.1)", "engraved": "HP 230",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning", "lightning", "slashing"],
+#     "environment": ["coast", "water"],
+#     "features": ["breaking wave", "fishing boat", "lightning", "sea rock", "streaming beard", "streaming hair"],
+#     "gear": ["belt", "bracers", "cape", "crown", "greaves", "shoulder plates"],
+#     "immunity": ["lightning", "thunder"],
+#     "pose": ["standing on a rock, thunderbolt raised in the right hand, left hand on a planted greatsword"],
+#     "race": ["storm giant"],
+#     "resistance": ["cold"],
+#     "role": ["sea king"],
+#     "weapons": ["greatsword", "thunderbolt"]}}
+#  ]}
+# ///

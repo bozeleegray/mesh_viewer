@@ -251,3 +251,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/each_uisge.py",
+#  "items": [
+#   {"id": "detail:each_uisge", "name": "Each-uisge", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/each_uisge.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "water"],
+#     "features": ["barnacles", "bladderwrack mane", "breaking wave", "kelp tail", "torn plaid", "water horse"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["surging out of a breaking wave, reared, forelegs striking"],
+#     "race": ["each-uisge"],
+#     "role": ["lure"],
+#     "weapons": ["bite", "hooves"]}}
+#  ]}
+# ///

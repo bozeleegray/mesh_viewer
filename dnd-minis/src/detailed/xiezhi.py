@@ -361,3 +361,21 @@ def build(seed=1719):
 def measure_height(m):
     """Top of the back above the base top (the horn excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/xiezhi.py",
+#  "items": [
+#   {"id": "detail:xiezhi", "name": "Xiezhi", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/xiezhi.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["mountain"],
+#     "features": ["beard", "cloven hooves", "coins", "curled mane", "official's cap", "scales", "single horn"],
+#     "origin": ["chinese"],
+#     "pose": ["stamping, horn lowered"],
+#     "race": ["xiezhi"],
+#     "role": ["judge"],
+#     "weapons": ["horn", "ram"]}}
+#  ]}
+# ///

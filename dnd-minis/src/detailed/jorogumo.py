@@ -259,3 +259,21 @@ def build(seed=4004):
 def measure_height(m):
     """Top of the dead trees above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jorogumo.py",
+#  "items": [
+#   {"id": "detail:jorogumo", "name": "Jorogumo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/jorogumo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "water"],
+#     "features": ["kimono", "orb web", "spider body", "woman's torso", "wrapped victim"],
+#     "gear": ["web"],
+#     "origin": ["japanese"],
+#     "pose": ["rearing on eight legs before her web, beckoning"],
+#     "race": ["jorogumo"],
+#     "role": ["seducer"]}}
+#  ]}
+# ///

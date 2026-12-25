@@ -216,3 +216,20 @@ def build(seed=2121):
 def measure_height(m):
     """Top of the camphor tree above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hoko.py",
+#  "items": [
+#   {"id": "detail:hoko", "name": "Hoko", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/hoko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest"],
+#     "features": ["ancient camphor tree", "human face", "shimenawa rope", "tailless dog body"],
+#     "origin": ["japanese"],
+#     "pose": ["stepping out from between the buttress roots of its tree"],
+#     "race": ["hoko"],
+#     "role": ["tree spirit"]}}
+#  ]}
+# ///

@@ -264,3 +264,21 @@ def build(seed=10505):
 def measure_height(m):
     """Top of its ears above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bakeneko.py",
+#  "items": [
+#   {"id": "detail:bakeneko", "name": "Bakeneko", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/bakeneko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["beckoning paw", "calico fur", "cat on hind legs", "dancing", "onibi ghost flame", "toppled andon lamp", "towel on head"],
+#     "gear": ["folding fan", "polka-dot tenugui"],
+#     "origin": ["japanese"],
+#     "pose": ["dancing on its hind legs with a towel on its head"],
+#     "race": ["bakeneko"],
+#     "role": ["monster cat"]}}
+#  ]}
+# ///

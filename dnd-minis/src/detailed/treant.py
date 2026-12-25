@@ -288,3 +288,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/treant.py",
+#  "items": [
+#   {"id": "detail:treant", "name": "Treant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "preview": "dnd-minis/previews/detail/treant.jpg", "hp": 138, "armor_class": 16, "challenge": 9.0, "stat_block": "Treant (SRD 5.1)", "engraved": "HP 138",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "jungle", "swamp"],
+#     "features": ["bark face", "branch arms", "leafy crown", "moss beard", "root feet"],
+#     "gear": ["bird's nest"],
+#     "pose": ["striding forward, right branch raised"],
+#     "race": ["treant"],
+#     "resistance": ["bludgeoning", "piercing"],
+#     "role": ["guardian"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

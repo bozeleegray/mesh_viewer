@@ -113,3 +113,21 @@ def build(seed=4747):
 def measure_height(m):
     """Top of the shoulders above the base top."""
     return lion.TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/topiary_lion.py",
+#  "items": [
+#   {"id": "detail:topiary_lion", "name": "Topiary Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/topiary_lion.jpg", "hp_note": "Construct", "engraved": "Construct",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["urban"],
+#     "features": ["clipped mane", "garden", "leafy hedge body"],
+#     "gear": ["shears", "urn"],
+#     "pose": ["stalking, paw raised"],
+#     "race": ["topiary lion"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

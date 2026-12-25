@@ -371,3 +371,22 @@ JUNGLE_CEREMONIAL = {
     "jungle_palace": ("Ruler's Palace", (3, 2), palace),
     "jungle_skull_rack": ("Trophy Skull Rack", (2, 1), skull_rack),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_ceremonial.py",
+#  "items": [
+#   {"id": "village:jungle_ball_court", "name": "Ball Court", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_ball_court.jpg", "function": "ball_court",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_palace", "name": "Ruler's Palace", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_palace.jpg", "function": "palace",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_skull_rack", "name": "Trophy Skull Rack", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_skull_rack.jpg", "function": "skull_rack",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

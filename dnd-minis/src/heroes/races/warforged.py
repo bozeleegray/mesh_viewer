@@ -78,3 +78,8 @@ class Warforged(RaceKit):
 
 
 KIT = Warforged()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/warforged.py", "race": {"key": "warforged", "name": "Warforged"}}
+# ///

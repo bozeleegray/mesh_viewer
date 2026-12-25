@@ -179,3 +179,22 @@ def build(seed=1942):
 def measure_height(m):
     """Top of the head above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gremlin.py",
+#  "items": [
+#   {"id": "detail:gremlin", "name": "Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gremlin.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["laboratory"],
+#     "features": ["bat ears", "claws", "goggles", "grin", "needle teeth", "tail"],
+#     "gear": ["bolts", "goggles", "spanner"],
+#     "origin": ["britannic"],
+#     "pose": ["squatting on an engine cylinder"],
+#     "race": ["gremlin"],
+#     "role": ["saboteur"],
+#     "weapons": ["claws", "spanner"]}}
+#  ]}
+# ///

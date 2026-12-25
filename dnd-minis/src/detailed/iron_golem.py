@@ -324,3 +324,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/iron_golem.py",
+#  "items": [
+#   {"id": "detail:iron_golem", "name": "Iron Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/iron_golem.jpg", "hp": 210, "armor_class": 20, "challenge": 16.0, "stat_block": "Iron Golem (SRD 5.1)", "engraved": "HP 210",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning", "poison", "slashing"],
+#     "environment": ["any"],
+#     "features": ["glowing visor", "horned great helm", "iron plates", "poison vapour", "rivets", "vent grille"],
+#     "gear": ["anvil", "forge", "greatsword", "quench barrel"],
+#     "immunity": ["bludgeoning", "fire", "piercing", "poison", "psychic", "slashing"],
+#     "pose": ["advancing, greatsword point down"],
+#     "race": ["iron golem"],
+#     "role": ["brute"],
+#     "weapons": ["greatsword", "poison breath", "slam"]}}
+#  ]}
+# ///

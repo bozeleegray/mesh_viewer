@@ -286,3 +286,22 @@ JUNGLE_HOMES = {
     "jungle_long_house": ("Clan Longhouse", (3, 2), longhouse),
     "jungle_tree_shelter": ("Canopy Shelter", (1, 1), canopy_shelter),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_homes.py",
+#  "items": [
+#   {"id": "village:jungle_long_house", "name": "Clan Longhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_long_house.jpg", "function": "longhouse",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_thatch_house", "name": "Thatched Pole House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_thatch_house.jpg", "function": "pole_house",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_tree_shelter", "name": "Canopy Shelter", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_tree_shelter.jpg", "function": "canopy_shelter",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

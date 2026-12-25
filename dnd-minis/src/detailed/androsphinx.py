@@ -393,3 +393,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/androsphinx.py",
+#  "items": [
+#   {"id": "detail:androsphinx", "name": "Androsphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/androsphinx.jpg", "hp": 199, "armor_class": 17, "challenge": 17.0, "stat_block": "Androsphinx (SRD 5.1)", "engraved": "HP 199",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["slashing", "thunder"],
+#     "environment": ["desert", "ruins"],
+#     "features": ["beard", "feathered wings", "human head", "lion body", "mane"],
+#     "gear": ["nemes headdress", "obelisk", "uraeus"],
+#     "immunity": ["bludgeoning", "piercing", "psychic", "slashing"],
+#     "origin": ["egyptian", "greek"],
+#     "pose": ["crouched watchful, forepaw raised"],
+#     "race": ["sphinx"],
+#     "role": ["guardian"],
+#     "weapons": ["claws", "roar", "spells"]}}
+#  ]}
+# ///

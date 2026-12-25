@@ -209,3 +209,21 @@ def build(seed=7351):
 def measure_height(m):
     """Top of the raised hands or the head, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hitotsume_kozo.py",
+#  "items": [
+#   {"id": "detail:hitotsume_kozo", "name": "Hitotsume-kozo", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/hitotsume_kozo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["temple"],
+#     "features": ["child", "long tongue", "shaven head", "single eye"],
+#     "gear": ["geta", "kimono", "temple broom"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on geta, hands up to spook, tongue out"],
+#     "race": ["hitotsume-kozo"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

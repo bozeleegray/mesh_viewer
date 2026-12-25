@@ -193,3 +193,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/animated_broom.py",
+#  "items": [
+#   {"id": "detail:animated_broom", "name": "Animated Broom", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/animated_broom.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["urban"],
+#     "features": ["animated object", "dust", "hovering", "mouse", "runes", "twigs"],
+#     "gear": ["bucket", "crock"],
+#     "pose": ["rearing up and swinging its handle"],
+#     "race": ["animated broom"],
+#     "role": ["guardian"],
+#     "weapons": ["broomstick"]}}
+#  ]}
+# ///

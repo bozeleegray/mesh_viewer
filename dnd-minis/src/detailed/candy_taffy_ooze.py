@@ -89,3 +89,25 @@ def build(seed=4819):
     ground += cd.wrapped_ops(Z(-0.4, -14.6, 2.6), (0.9, -0.3, 0.25), 1.9)
     ground += cd.sprinkle_ops(H, R_top, 50, seed, [(0, 0.6, 16.4)], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.125)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_taffy_ooze.py",
+#  "items": [
+#   {"id": "detail:candy_taffy_ooze", "name": "Taffy Ooze", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/candy_taffy_ooze.jpg", "hp": 45, "armor_class": 8, "challenge": 2.0, "stat_block": "Ochre Jelly (SRD 5.1)", "engraved": "HP 45 (Ochre Jelly)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["acid", "bludgeoning"],
+#     "environment": ["feywild", "swamp"],
+#     "features": ["pulled strands", "ropes", "stringing maw"],
+#     "gear": ["cart wheel", "helmet", "wrapped sweet"],
+#     "immunity": ["lightning", "slashing"],
+#     "pose": ["rearing up and folding over its prey"],
+#     "race": ["taffy ooze"],
+#     "resistance": ["acid"],
+#     "role": ["engulfer"],
+#     "theme": ["candy"],
+#     "weapons": ["sticky pseudopods"]}}
+#  ]}
+# ///

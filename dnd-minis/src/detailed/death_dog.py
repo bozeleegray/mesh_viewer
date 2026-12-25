@@ -300,3 +300,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/death_dog.py",
+#  "items": [
+#   {"id": "detail:death_dog", "name": "Death Dog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/death_dog.jpg", "hp": 39, "armor_class": 12, "challenge": 1.0, "stat_block": "Death Dog (SRD 5.1)", "engraved": "HP 39",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["abyss", "desert", "grassland", "nine-hells", "shadowfell"],
+#     "features": ["claws", "hackles", "mange", "scars", "snarl", "tail", "torn ear", "two heads", "visible ribs"],
+#     "gear": ["bones", "iron collar", "pebbles"],
+#     "pose": ["braced, both heads snarling"],
+#     "race": ["death dog"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

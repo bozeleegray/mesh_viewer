@@ -142,3 +142,13 @@ routes:
   - {name: sump to the gallery, width: 2, rects: [V28-Z30, AA28-AE29, AD25-AG26, AD27-AE27, AH23-AO26], from: Y29, to: AK24}
   - {name: grotto to the hall, width: 2, kinds: [stone_floor, stalagmites, water_shallow, wet_rock], from: AH9, to: AA13}
   - {name: hall to the sump, width: 2, kinds: [stone_floor, stalagmites, water_shallow], from: V20, to: W27}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/cave_limestone.yaml",
+#  "items": [
+#   {"id": "maps:cave_limestone", "name": "Limestone Caves", "kind": "map", "preview": "dnd-maps/previews/cave_limestone_player.png", "description": "Follow the stream far enough and it stops being the only thing that moves", "uses": {"detail:giant_bat": 3, "detail:giant_spider": 1, "detail:kobold_dagger": 2, "detail:kobold_spear": 2, "detail:ooze": 1},
+#    "tags": {
+#     "environment": ["caves", "water"]}}
+#  ]}
+# ///

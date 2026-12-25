@@ -474,3 +474,23 @@ def build(seed=1100):
 def measure_height(m):
     """Crown of the skull above the base top (the hood and the sword rise above it)."""
     return INFO.get("crown")
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/assassin.py",
+#  "items": [
+#   {"id": "detail:assassin", "name": "Assassin", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/assassin.jpg", "hp": 97, "armor_class": 16, "challenge": 8.0, "stat_block": "Assassin (SRD 5.2)", "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "poison"],
+#     "environment": ["desert", "forest", "jungle", "sewer", "urban"],
+#     "features": ["brick gable", "chimney", "tiled roof", "wind-blown cloak"],
+#     "gear": ["bandolier", "belt pouch", "bolt case", "climbing rope", "cloak", "hood", "mask", "poison vials"],
+#     "pose": ["crouched astride a roof ridge, crossbow levelled, shortsword raised behind"],
+#     "race": ["human"],
+#     "resistance": ["poison"],
+#     "role": ["assassin"],
+#     "weapons": ["light crossbow", "shortsword", "throwing knives"]}}
+#  ]}
+# ///

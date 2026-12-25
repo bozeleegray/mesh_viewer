@@ -82,3 +82,8 @@ class Kobold(RaceKit):
 
 KIT = Kobold()
 KIT.tail = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/kobold.py", "race": {"key": "kobold", "name": "Kobold"}}
+# ///

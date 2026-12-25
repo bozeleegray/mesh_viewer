@@ -371,3 +371,21 @@ def build(seed=8787):
 def measure_height(m):
     """Top of its head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hihi.py",
+#  "items": [
+#   {"id": "detail:hihi", "name": "Hihi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/hihi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain", "temple"],
+#     "features": ["bared teeth and fangs", "bell rope", "flipped lip laugh", "giant baboon", "hokora shrine with chigi", "knuckled hands", "layered shaggy coat", "long muzzle", "moss", "offering box", "shaggy mane", "stone lantern", "stone steps"],
+#     "gear": ["shide streamers", "shimenawa rope"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on shrine steps, laughing"],
+#     "race": ["hihi"],
+#     "role": ["giant baboon"]}}
+#  ]}
+# ///

@@ -68,3 +68,8 @@ class Grung(RaceKit):
 
 
 KIT = Grung()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/grung.py", "race": {"key": "grung", "name": "Grung"}}
+# ///

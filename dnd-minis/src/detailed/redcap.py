@@ -183,3 +183,22 @@ def build(seed=1313):
 def measure_height(m):
     """Top of the head above the base top (ears and the staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/redcap.py",
+#  "items": [
+#   {"id": "detail:redcap", "name": "Redcap", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/redcap.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["fey"],
+#     "environment": ["ruins"],
+#     "features": ["fangs", "hooked nose", "pointed ears", "warts"],
+#     "gear": ["dagger", "iron boots", "jerkin", "pointed cap"],
+#     "origin": ["britannic", "scottish"],
+#     "pose": ["striding, pike levelled"],
+#     "race": ["redcap"],
+#     "role": ["brute"],
+#     "weapons": ["pike"]}}
+#  ]}
+# ///

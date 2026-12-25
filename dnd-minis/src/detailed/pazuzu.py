@@ -524,3 +524,22 @@ def build(seed=9191):
 def measure_height(m):
     """Top of the skull above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/pazuzu.py",
+#  "items": [
+#   {"id": "detail:pazuzu", "name": "Pazuzu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/pazuzu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["fiend"],
+#     "environment": ["desert"],
+#     "features": ["beard", "bulging eyes", "dog muzzle", "four wings", "gazelle horns", "locusts", "ruined wall", "scales", "scorpion tail", "talons"],
+#     "gear": ["amulet tablet", "girdle"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["standing on a ruined wall, right hand raised, left hand down, wings spread"],
+#     "race": ["pazuzu"],
+#     "role": ["king of the wind demons"],
+#     "weapons": ["bite", "claws", "sting"]}}
+#  ]}
+# ///

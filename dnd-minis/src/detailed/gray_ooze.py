@@ -207,3 +207,23 @@ def build(seed=2203):
 def measure_height(m):
     """Top of the mound above the base top (pseudopod excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gray_ooze.py",
+#  "items": [
+#   {"id": "detail:gray_ooze", "name": "Gray Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gray_ooze.jpg", "hp": 22, "armor_class": 8, "challenge": 0.5, "stat_block": "Gray Ooze (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["acid", "bludgeoning"],
+#     "environment": ["caves", "mountain", "plane-of-earth", "ruins", "sewer", "underdark", "water"],
+#     "features": ["amoeboid", "blisters", "pseudopod", "stone camouflage"],
+#     "gear": ["corroded breastplate", "corroded sword", "skull"],
+#     "pose": ["welling from a crack, pseudopod rearing"],
+#     "race": ["gray ooze"],
+#     "resistance": ["acid", "cold", "fire"],
+#     "role": ["lurker"],
+#     "weapons": ["acid", "pseudopod"]}}
+#  ]}
+# ///

@@ -210,3 +210,14 @@ mtn_tomb.open_view = (("door",),)
 MTN_TOMB = {
     "mtn_tomb": ("Ancestral Tomb Entrance", (2, 2), mtn_tomb),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_tomb.py",
+#  "items": [
+#   {"id": "village:mtn_tomb", "name": "Ancestral Tomb Entrance", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_tomb.jpg", "function": "mtn_tomb",
+#    "tags": {
+#     "environment": ["mountain", "tomb"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

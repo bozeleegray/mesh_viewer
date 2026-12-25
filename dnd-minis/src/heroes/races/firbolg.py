@@ -58,3 +58,8 @@ class Firbolg(RaceKit):
 
 
 KIT = Firbolg()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/firbolg.py", "race": {"key": "firbolg", "name": "Firbolg"}}
+# ///

@@ -215,3 +215,21 @@ def build(seed=2727):
 def measure_height(m):
     """Top of the rat's ears above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tesso.py",
+#  "items": [
+#   {"id": "detail:tesso", "name": "Tesso", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/tesso.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["temple"],
+#     "features": ["giant rat", "iron teeth", "rat swarm", "torn sutras"],
+#     "gear": ["rosary"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on a heap of sutra scrolls gnawing one"],
+#     "race": ["tesso"],
+#     "role": ["vengeful spirit"]}}
+#  ]}
+# ///
