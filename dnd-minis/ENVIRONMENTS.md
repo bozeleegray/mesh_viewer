@@ -237,7 +237,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (77)
+## desert (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -262,6 +262,7 @@ Figures tagged `any` are listed once, at the end.
 | Djinni | `djinni` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
+| Fire Giant | `fire_giant` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -842,7 +843,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (118)
+## mountain (119)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -873,6 +874,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fenrir | `fenrir` | monster | L | repo |
+| Fire Giant | `fire_giant` | monster | L | srd |
 | Frost Giant | `frost_giant` | monster | L | srd |
 | Fujin | `fujin` | monster | M | repo |
 | Galeb Duhr | `galeb_duhr` | monster | M | repo |
@@ -1022,13 +1024,14 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
 
-## plane-of-fire (10)
+## plane-of-fire (11)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Azer | `azer` | monster | M | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Fire Elemental | `fire_elemental` | monster | L | srd |
+| Fire Giant | `fire_giant` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
@@ -1378,7 +1381,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (84)
+## underdark (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1402,6 +1405,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar | `duergar` | monster | M | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Fire Giant | `fire_giant` | monster | L | srd |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Flumph | `flumph` | monster | S | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
@@ -1467,7 +1471,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (141)
+## urban (142)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1497,6 +1501,7 @@ Figures tagged `any` are listed once, at the end.
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Fire Giant | `fire_giant` | monster | L | srd |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Futakuchi-onna | `futakuchi_onna` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
