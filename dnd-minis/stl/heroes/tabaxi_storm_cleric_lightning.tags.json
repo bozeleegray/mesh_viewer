@@ -27,14 +27,18 @@
     "open mouth",
     "lightning"
   ],
+  "environments": [
+    "any"
+  ],
   "source": "src/catalog.py",
   "build": {
     "file": "tabaxi_storm_cleric_lightning.stl",
     "quality": "print",
     "fdm": false,
-    "triangles": 424828,
-    "generated_utc": "2026-12-17T01:14:38Z",
-    "git_commit": "851f4c4",
-    "stamped_after_build": true
+    "triangles": 413108,
+    "generated_utc": "2026-12-25T13:37:59Z",
+    "git_commit": "d24df8e",
+    "base_texture": "flagstone",
+    "header_stamped": true
   }
 }
