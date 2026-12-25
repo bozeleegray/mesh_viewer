@@ -191,7 +191,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (53)
+## coast (54)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1677,7 +1677,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (74)
+## water (75)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
