@@ -90,7 +90,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (80)
+## caves (81)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ Figures tagged `any` are listed once, at the end.
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
-| Darkmantle | `darkmantle` | monster | M | srd |
+| Darkmantle | `darkmantle` | monster | S | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Flumph | `flumph` | monster | S | repo |
@@ -132,6 +132,7 @@ Figures tagged `any` are listed once, at the end.
 | Grootslang | `grootslang` | monster | L | repo |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hook Horror | `hook_horror` | monster | L | repo |
 | Hydra | `hydra` | monster | L | srd |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
@@ -1146,7 +1147,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Abhartach | `abhartach` | monster | M | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
-| Darkmantle | `darkmantle` | monster | M | srd |
+| Darkmantle | `darkmantle` | monster | S | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -1351,7 +1352,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (79)
+## underdark (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1365,7 +1366,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
-| Darkmantle | `darkmantle` | monster | M | srd |
+| Darkmantle | `darkmantle` | monster | S | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drider | `drider` | monster | L | srd |
@@ -1398,6 +1399,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -1435,7 +1437,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (136)
+## urban (137)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
