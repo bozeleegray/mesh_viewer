@@ -37,7 +37,7 @@ from detailed.nemean_lion import _limb, _lock
 from detailed.undead import skull_ops, spline
 from detailed.wolf import paw_ops
 
-META = {"name": "Cerberus", "diam": 50.0, "size": "L", "height": 32.0, "color": (92, 82, 80)}
+META = {"name": "Cerberus", "diam": 50.0, "size": "L", "height": 30.7, "color": (128, 114, 108)}
 TAGS = {"category": "monster", "race": "cerberus", "creature_type": "monstrosity", "role": "guardian",
         "weapons": ["bites", "serpent tail"], "gear": ["iron collars", "broken chain"], "armor": "none",
         "features": ["three heads", "serpent tail", "mane of snakes", "snarl", "claws", "broken gate", "honey-cake"],
@@ -207,9 +207,9 @@ def _ground(H, R_top, seed):
 
     def lintel(X, Y, Z):  # stump of the lintel, broken off toward the middle, a taenia along the top
         x, y, z = X - lx[0], Y - lx[1], Z - lx[2]
-        band = 0.3 * (np.abs(z - 1.05) < 0.3)
+        band = config.fdm_pick(0.3, 0.2) * (np.abs(z - 1.05) < config.fdm_pick(0.3, 0.5))
         d = np.maximum(np.maximum(np.abs(y) - 2.1 - band, np.abs(z) - 1.55), x - 4.3)
-        d = np.maximum(d, (-x - 3.4 - 0.8 * z + 0.9 * crust(X, Y, Z)) * 0.7)
+        d = smax(d, (-x - 3.4 - config.fdm_pick(0.8, 0.25) * z + config.fdm_pick(0.9, 0.45) * crust(X, Y, Z)) * 0.7, config.fdm_pick(0.0, 0.8))
         return d * 0.8
     g.add(Func(lintel, lx - (6.2, 2.6, 1.8), lx + (4.6, 2.6, 1.8)), k=0.03)
     # leaf still hanging on the left column; the other torn down, lying across the step on the left
@@ -290,6 +290,20 @@ def _coin(X, Y, Z, c, M):
     return np.maximum(r - 0.95, np.abs(w) - 0.33 - 0.1 * (np.abs(r - 0.78) < 0.14) - 0.12 * (r < 0.38))
 
 
+def _fewer_teeth(ops):
+    """FDM: at the 1 mm minimum the small teeth merge into a clot, so only the fangs and every other cheek tooth stay."""
+    out, n = [], 0
+    for op, p, k in ops:
+        if op == "add" and isinstance(p, Sphere) and p.r <= 0.5:
+            continue  # incisors
+        if op == "add" and isinstance(p, Cone) and p.ra >= 0.5 and np.linalg.norm(p.b - p.a) < 0.9:
+            n += 1
+            if n % 6 not in (1, 0):  # upper and lower of each side alternate; keep the rearmost and foremost
+                continue
+        out.append((op, p, k))
+    return out
+
+
 def build(seed=1773):
     global HEAD_TOP
     D = META["diam"]
@@ -328,7 +342,9 @@ def build(seed=1773):
         if i != 1:
             info["scar"] = []
         ops += hb
-        det += hd
+        if config.FDM:  # close the thin web of the palate at the back of the mouth
+            ops.append(("add", Ellipsoid(hc + SH * (hR @ np.array([0, -2.3, -1.05])), np.array([0.65, 1.1, 0.5]) * SH, hR), 0.25 * SH))
+        det += _fewer_teeth(hd) if config.FDM else hd
         infos.append(info)
         nk.append(N)
     for c, front, sx, s in paws:
@@ -391,21 +407,22 @@ def build(seed=1773):
     chain0 = None
     for i, N in enumerate(nk):
         ax = _n(N[2] - N[1])
-        o = N[1] + (N[2] - N[1]) * 0.42
+        o = N[1] + (N[2] - N[1]) * 0.35
         uu = _n(np.cross((0, 0, 1.0), ax))
         vv = np.cross(ax, uu)
+        f.add(Ellipsoid(o, (3.3, 3.3, 1.9), _basis(ax, uu)), k=0.5)  # the neck fills its collar
         ring = []
         for a in np.linspace(0, 2 * math.pi, 36, endpoint=False):
             rd = uu * math.cos(a) + vv * math.sin(a)
             p = first_hit(f, o, rd, t_max=7.0)
             if p is not None:
                 ring.append((p, rd))
-        rr = np.array([np.linalg.norm(p - o) for p, _ in ring])
-        rr = np.minimum(rr, np.median(rr) * 1.12)
-        rr = np.array([np.mean([rr[(j + q) % len(rr)] for q in range(-3, 4)]) for j in range(len(rr))])  # hammered round
+        rr = np.minimum([np.linalg.norm(p - o) for p, _ in ring], 3.2)  # no wider than the neck, even where it meets the shoulders
+        lo = np.array([min(rr[(j + q) % len(rr)] for q in range(-2, 3)) for j in range(len(rr))])  # ignore locks standing out
+        rr = np.array([np.mean([lo[(j + q) % len(rr)] for q in range(-3, 4)]) for j in range(len(rr))]) + 0.25  # hammered round
         ring = [(o + rd * (r + 0.1), rd) for (_p, rd), r in zip(ring, rr)]
         for (a, na), (b, _nb) in zip(ring, ring[1:] + ring[:1]):  # leather lining, so the iron never stands off the neck
-            f.add(Box((a + b) / 2 - na * 1.1, (0.6, 1.2, np.linalg.norm(b - a) * 0.7), 0.1, _basis(b - a, na)), k=0.12)
+            f.add(Box((a + b) / 2 - na * 1.6, (0.7, 1.7, np.linalg.norm(b - a) * 0.7), 0.1, _basis(b - a, na)), k=0.12)
         strap(f, ring, 1.7, config.fdm_pick(0.75, 1.0), closed=True, k=0.05)
         for p, rd in ring[::4]:
             f.add(Cone(p + rd * 0.3, p + rd * 1.45, 0.62, config.fdm_pick(0.2, 0.5)), k=0.06)  # spikes
