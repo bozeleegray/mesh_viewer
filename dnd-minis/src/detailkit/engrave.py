@@ -100,6 +100,7 @@ HP = {
     "barlgura": None,  # no SRD stat block
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
+    "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
