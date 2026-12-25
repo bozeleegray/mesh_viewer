@@ -55,3 +55,8 @@ class Triton(SeaElf):
 
 
 KIT = Triton()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/triton.py", "race": {"key": "triton", "name": "Triton"}}
+# ///

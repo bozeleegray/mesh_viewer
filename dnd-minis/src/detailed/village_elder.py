@@ -405,3 +405,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/village_elder.py",
+#  "items": [
+#   {"id": "detail:village_elder", "name": "Village Elder", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/village_elder.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["urban"],
+#     "features": ["bald", "beard", "hunched", "moustache", "robe"],
+#     "gear": ["charm", "crook", "rope belt"],
+#     "pose": ["stooped"],
+#     "race": ["human"],
+#     "role": ["elder"]}}
+#  ]}
+# ///

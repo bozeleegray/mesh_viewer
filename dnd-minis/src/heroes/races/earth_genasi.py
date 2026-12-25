@@ -42,3 +42,8 @@ class EarthGenasi(RaceKit):
 
 
 KIT = EarthGenasi()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/earth_genasi.py", "race": {"key": "earth_genasi", "name": "Earth Genasi"}}
+# ///

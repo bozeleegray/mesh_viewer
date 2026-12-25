@@ -368,3 +368,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), FIG_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/pseudodragon.py",
+#  "items": [
+#   {"id": "detail:pseudodragon", "name": "Pseudodragon", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/pseudodragon.jpg", "hp": 7, "armor_class": 13, "challenge": 0.25, "stat_block": "Pseudodragon (SRD 5.1)", "engraved": "HP 7",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["piercing"],
+#     "environment": ["coast", "desert", "forest", "hills", "jungle", "mountain", "swamp", "urban"],
+#     "features": ["claws", "digitigrade", "fangs", "frill", "horns", "scales", "spines", "stinger", "tail", "wings"],
+#     "gear": ["coins", "gemstone", "stone"],
+#     "pose": ["perched, forefeet on a stone, head cocked"],
+#     "race": ["pseudodragon"],
+#     "role": ["familiar"]}}
+#  ]}
+# ///

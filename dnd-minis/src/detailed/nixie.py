@@ -164,3 +164,22 @@ def build(seed=2062):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nixie.py",
+#  "items": [
+#   {"id": "detail:nixie", "name": "Nixie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/nixie.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "water"],
+#     "features": ["beard", "brook", "long wet hair", "reeds", "water lily"],
+#     "gear": ["bow", "fiddle", "trousers"],
+#     "origin": ["germanic", "norse"],
+#     "pose": ["seated on a boulder, playing the fiddle"],
+#     "race": ["nixie"],
+#     "role": ["lure"],
+#     "weapons": ["enchanted music"]}}
+#  ]}
+# ///

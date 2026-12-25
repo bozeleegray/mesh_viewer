@@ -254,3 +254,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/horned_devil.py",
+#  "items": [
+#   {"id": "detail:horned_devil", "name": "Horned Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/horned_devil.jpg", "hp": 178, "armor_class": 18, "challenge": 11.0, "stat_block": "Horned Devil (SRD 5.1)", "engraved": "HP 178",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["nine-hells"],
+#     "features": ["barbed tail", "bat wings", "bony plates", "great horns", "leathery hide", "tusks"],
+#     "gear": ["fork"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["lunging fork thrust"],
+#     "race": ["horned devil"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["claws", "fork", "tail"]}}
+#  ]}
+# ///

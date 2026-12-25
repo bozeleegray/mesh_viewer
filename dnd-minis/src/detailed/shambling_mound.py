@@ -289,3 +289,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shambling_mound.py",
+#  "items": [
+#   {"id": "detail:shambling_mound", "name": "Shambling Mound", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/shambling_mound.jpg", "hp": 136, "armor_class": 15, "challenge": 5.0, "stat_block": "Shambling Mound (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["feywild", "forest", "jungle", "swamp"],
+#     "features": ["fungi", "maw", "moss", "swamp base", "tendrils", "vines"],
+#     "gear": ["boot", "engulfed sword", "skull"],
+#     "immunity": ["lightning"],
+#     "pose": ["hunched forward, right arm raised to strike, left arm dragging"],
+#     "race": ["shambling mound"],
+#     "resistance": ["cold", "fire"],
+#     "role": ["ambusher"],
+#     "weapons": ["engulf", "slam"]}}
+#  ]}
+# ///

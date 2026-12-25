@@ -302,3 +302,22 @@ def build(seed=10101):
 def measure_height(m):
     """Top of the drum ring above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/raijin.py",
+#  "items": [
+#   {"id": "detail:raijin", "name": "Raijin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/raijin.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["mountain", "plane-of-air"],
+#     "features": ["cloud", "demon-like god", "flame-like mane", "forked lightning", "mitsudomoe drum heads", "pairs with fujin", "ring of drums", "sash knot"],
+#     "gear": ["sash", "taiko drums"],
+#     "origin": ["japanese"],
+#     "pose": ["striding on a cloud, drumsticks raised, inside a ring of drums, turned toward fujin"],
+#     "race": ["raijin"],
+#     "role": ["thunder god"],
+#     "weapons": ["drumsticks"]}}
+#  ]}
+# ///

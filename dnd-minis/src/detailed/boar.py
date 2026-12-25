@@ -465,3 +465,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/boar.py",
+#  "items": [
+#   {"id": "detail:boar", "name": "Boar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/boar.jpg", "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Boar (SRD 5.1)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["slashing"],
+#     "environment": ["forest", "grassland", "hills"],
+#     "features": ["fur", "hooves", "mane", "tail", "tusks"],
+#     "pose": ["charging"],
+#     "race": ["boar"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

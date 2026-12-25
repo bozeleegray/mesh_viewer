@@ -552,3 +552,22 @@ def build(seed=1070):
 def measure_height(m):
     """Crown of the skull above the base top (the hat rises above it)."""
     return INFO.get("crown")
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/pirate_captain.py",
+#  "items": [
+#   {"id": "detail:pirate_captain", "name": "Pirate Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/pirate_captain.jpg", "hp": 84, "armor_class": 17, "challenge": 6.0, "stat_block": "Pirate Captain (SRD 5.2)", "engraved": "HP 84",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["coast", "urban", "water"],
+#     "features": ["braided beard", "epaulettes", "parrot", "peg leg", "round shot", "ship's deck", "skull and crossbones"],
+#     "gear": ["baldric", "belt", "bicorne hat", "eye patch", "long coat", "powder keg", "sash"],
+#     "pose": ["left boot on a powder keg, rapier raised, pistol levelled"],
+#     "race": ["human"],
+#     "role": ["pirate captain"],
+#     "weapons": ["pistol", "rapier"]}}
+#  ]}
+# ///

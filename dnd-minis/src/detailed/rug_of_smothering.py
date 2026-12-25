@@ -353,3 +353,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/rug_of_smothering.py",
+#  "items": [
+#   {"id": "detail:rug_of_smothering", "name": "Rug of Smothering", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/rug_of_smothering.jpg", "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Rug of Smothering (SRD 5.1)", "engraved": "HP 33",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["laboratory", "ruins"],
+#     "features": ["animated object", "fringe", "rearing", "woven pattern"],
+#     "gear": ["coins", "dagger", "goblet", "lantern"],
+#     "immunity": ["poison", "psychic"],
+#     "pose": ["rearing"],
+#     "race": ["rug of smothering"],
+#     "role": ["ambusher"]}}
+#  ]}
+# ///

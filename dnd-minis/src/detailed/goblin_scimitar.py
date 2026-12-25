@@ -805,3 +805,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/goblin_scimitar.py",
+#  "items": [
+#   {"id": "detail:goblin_scimitar", "name": "Goblin (scimitar)", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/goblin_scimitar.jpg", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
+#    "tags": {
+#     "armor": ["hide"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"],
+#     "features": ["fangs", "hunched", "pointed ears", "warts"],
+#     "gear": ["belt", "pauldron", "pouch", "round shield", "sack"],
+#     "origin": ["britannic", "irish", "scottish"],
+#     "pose": ["crouching"],
+#     "race": ["goblin"],
+#     "role": ["warrior"],
+#     "weapons": ["scimitar"]}}
+#  ]}
+# ///

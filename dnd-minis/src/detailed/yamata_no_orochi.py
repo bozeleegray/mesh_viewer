@@ -392,3 +392,21 @@ def build(seed=9797):
 def measure_height(m):
     """Top of the tallest head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yamata_no_orochi.py",
+#  "items": [
+#   {"id": "detail:yamata_no_orochi", "name": "Yamata no Orochi", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/yamata_no_orochi.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "environment": ["hills"],
+#     "features": ["belly scutes", "cypress trees", "eight heads", "eight tails", "heads drinking sake", "inflamed belly", "moss and trees on its back", "ridge plates", "sake vats", "scales", "susanoo with sword"],
+#     "gear": ["sake vats"],
+#     "origin": ["japanese"],
+#     "pose": ["coiled on a hillside, five heads drinking from the sake vats, three reared"],
+#     "race": ["yamata_no_orochi"],
+#     "role": ["great serpent"]}}
+#  ]}
+# ///

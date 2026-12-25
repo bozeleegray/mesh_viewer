@@ -579,3 +579,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/elf_wizard.py",
+#  "items": [
+#   {"id": "detail:elf_wizard", "name": "Elf Wizard", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/elf_wizard.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["long hair", "magic effect", "mantle", "pointed ears", "robe", "wizard hat"],
+#     "gear": ["crystal", "crystals", "leaves", "orb", "pouch", "sash", "spell book"],
+#     "pose": ["standing"],
+#     "race": ["elf"],
+#     "role": ["wizard"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

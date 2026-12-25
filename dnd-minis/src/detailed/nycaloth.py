@@ -394,3 +394,21 @@ def build(seed=1148):
 def measure_height(m):
     """Top of the skull, without the horns, wings or axe, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nycaloth.py",
+#  "items": [
+#   {"id": "detail:nycaloth", "name": "Nycaloth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/nycaloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss", "nine-hells"],
+#     "features": ["bat wings", "digitigrade", "fangs", "four arms", "horns", "scales", "spines", "tail"],
+#     "gear": ["broken merlon", "fallen standard", "greataxe", "shield"],
+#     "pose": ["landing on a broken battlement, axe swung overhead"],
+#     "race": ["nycaloth"],
+#     "role": ["mercenary shock trooper"],
+#     "weapons": ["claws", "greataxe"]}}
+#  ]}
+# ///

@@ -324,3 +324,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gynosphinx.py",
+#  "items": [
+#   {"id": "detail:gynosphinx", "name": "Gynosphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/gynosphinx.jpg", "hp": 136, "armor_class": 17, "challenge": 11.0, "stat_block": "Gynosphinx (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["slashing"],
+#     "environment": ["desert", "ruins"],
+#     "features": ["braided hair", "feathered wings", "human head", "lion body"],
+#     "gear": ["circlet", "obelisk", "uraeus"],
+#     "immunity": ["psychic"],
+#     "origin": ["egyptian", "greek"],
+#     "pose": ["crouched watchful, forepaw raised"],
+#     "race": ["sphinx"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["guardian"],
+#     "weapons": ["claws", "spells"]}}
+#  ]}
+# ///

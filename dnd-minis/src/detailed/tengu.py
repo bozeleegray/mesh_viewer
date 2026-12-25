@@ -181,3 +181,22 @@ def build(seed=4447):
 def measure_height(m):
     """Top of the head above the base top (cap, wings and staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tengu.py",
+#  "items": [
+#   {"id": "detail:tengu", "name": "Tengu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/tengu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["padded"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["beak", "crow head", "feathered wings"],
+#     "gear": ["cap", "geta", "robes"],
+#     "origin": ["japanese"],
+#     "pose": ["standing, fan raised, staff planted"],
+#     "race": ["tengu"],
+#     "role": ["trickster"],
+#     "weapons": ["feather fan", "ringed staff"]}}
+#  ]}
+# ///

@@ -809,3 +809,22 @@ COAST_HARBOR = {
     "coast_lighthouse": ("Lighthouse", (2, 2), coast_lighthouse),
     "coast_quay": ("Stone Quay", (3, 1), coast_quay),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/coast_harbor.py",
+#  "items": [
+#   {"id": "village:coast_harbormaster", "name": "Harbor Master's Office", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_harbormaster.jpg", "function": "coast_harbormaster",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_lighthouse", "name": "Lighthouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_lighthouse.jpg", "function": "coast_lighthouse",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_quay", "name": "Stone Quay", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_quay.jpg", "function": "coast_quay",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}}
+#  ]}
+# ///

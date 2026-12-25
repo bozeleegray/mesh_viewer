@@ -178,3 +178,20 @@ def build(seed=7373):
 def measure_height(m):
     """Top of the wall's ridge above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/uwan.py",
+#  "items": [
+#   {"id": "detail:uwan", "name": "Uwan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/uwan.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["temple", "urban"],
+#     "features": ["blackened teeth", "bursting from a wall", "clawed hands", "roaring mouth"],
+#     "origin": ["japanese"],
+#     "pose": ["bursting half out of a temple wall, roaring"],
+#     "race": ["uwan"],
+#     "role": ["shouting yokai"]}}
+#  ]}
+# ///

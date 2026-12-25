@@ -612,3 +612,22 @@ def build(seed=5353):
 def measure_height(m):
     """Crown of the head above the base top (cap excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/girtablilu_warden.py",
+#  "items": [
+#   {"id": "detail:girtablilu_warden", "name": "Girtablilu Warden", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/girtablilu_warden.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "mountain"],
+#     "features": ["beard", "fleece kilt", "horned cap", "scorpion body", "segmented tail", "sting"],
+#     "gear": ["arm bands", "belt", "boundary stone", "horned cap", "quiver"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["mounting a rock at full draw, tail arched to strike"],
+#     "race": ["scorpion-man"],
+#     "role": ["guardian"],
+#     "weapons": ["bow", "sting"]}}
+#  ]}
+# ///

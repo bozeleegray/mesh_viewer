@@ -223,3 +223,20 @@ def build(seed=4545):
 def measure_height(m):
     """Top of the well frame above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kyokotsu.py",
+#  "items": [
+#   {"id": "detail:kyokotsu", "name": "Kyokotsu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/kyokotsu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "urban"],
+#     "features": ["burial robe", "old well", "skeleton", "wild white hair"],
+#     "origin": ["japanese"],
+#     "pose": ["hauling itself out of a well, hands on the rim"],
+#     "race": ["kyokotsu"],
+#     "role": ["skeletal ghost"]}}
+#  ]}
+# ///

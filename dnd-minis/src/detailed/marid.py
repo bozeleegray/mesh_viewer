@@ -320,3 +320,21 @@ def build(seed=1142):
 def measure_height(m):
     """Top of the skull, without the fin, circlet or trident, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/marid.py",
+#  "items": [
+#   {"id": "detail:marid", "name": "Marid", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/marid.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["coast", "plane-of-water", "water"],
+#     "features": ["beard", "breaking wave", "fin ears", "head fin", "scales", "waterspout tail"],
+#     "gear": ["chest", "circlet", "pearl necklace", "ship's wheel", "trident"],
+#     "pose": ["trident planted, holding up a globe of water"],
+#     "race": ["marid"],
+#     "role": ["noble"],
+#     "weapons": ["trident", "water globe"]}}
+#  ]}
+# ///

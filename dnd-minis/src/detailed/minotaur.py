@@ -447,3 +447,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/minotaur.py",
+#  "items": [
+#   {"id": "detail:minotaur", "name": "Minotaur", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "preview": "dnd-minis/previews/detail/minotaur.jpg", "hp": 76, "armor_class": 14, "challenge": 3.0, "stat_block": "Minotaur (SRD 5.1)", "engraved": "HP 76",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss", "caves", "plane-of-earth", "underdark"],
+#     "features": ["bull head", "hooves", "horns", "muscular", "nose ring", "tail"],
+#     "gear": ["belt", "hide kilt", "nose ring"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["standing its ground, bellowing, axe planted"],
+#     "race": ["minotaur"],
+#     "role": ["brute"],
+#     "weapons": ["greataxe"]}}
+#  ]}
+# ///

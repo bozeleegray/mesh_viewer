@@ -85,3 +85,8 @@ class Hadozee(RaceKit):
 
 KIT = Hadozee()
 KIT.tail = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/hadozee.py", "race": {"key": "hadozee", "name": "Hadozee"}}
+# ///

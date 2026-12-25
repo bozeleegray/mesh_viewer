@@ -648,3 +648,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/goblin_boss.py",
+#  "items": [
+#   {"id": "detail:goblin_boss", "name": "Goblin Boss", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/goblin_boss.jpg", "hp": 21, "armor_class": 17, "challenge": 1.0, "stat_block": "Goblin Boss (SRD 5.2)", "engraved": "HP 21",
+#    "tags": {
+#     "armor": ["mail"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"],
+#     "features": ["cape", "fangs", "fur", "helm", "horns", "pointed ears", "scars"],
+#     "gear": ["belt", "necklace", "pouch", "round shield"],
+#     "origin": ["britannic", "irish", "scottish"],
+#     "pose": ["commanding stance"],
+#     "race": ["goblin"],
+#     "role": ["boss"],
+#     "weapons": ["scimitar"]}}
+#  ]}
+# ///

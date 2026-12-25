@@ -188,3 +188,20 @@ def build(seed=3333):
 def measure_height(m):
     """Top of its smoke head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/enenra.py",
+#  "items": [
+#   {"id": "detail:enenra", "name": "Enenra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/enenra.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["forest"],
+#     "features": ["bonfire", "human form", "made of smoke"],
+#     "origin": ["japanese"],
+#     "pose": ["rising from a bonfire, arms reaching out"],
+#     "race": ["enenra"],
+#     "role": ["smoke spirit"]}}
+#  ]}
+# ///

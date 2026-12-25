@@ -414,3 +414,22 @@ def build(seed=9595):
 def measure_height(m):
     """Top of his horns above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shuten_doji.py",
+#  "items": [
+#   {"id": "detail:shuten_doji", "name": "Shuten-doji", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/shuten_doji.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["mountain"],
+#     "features": ["curved horns", "defeated samurai's kabuto", "five horns", "muscular chest", "oni king", "patterned robe", "red face", "sake"],
+#     "gear": ["sake cask", "sake dish", "samurai helmet"],
+#     "origin": ["japanese"],
+#     "pose": ["seated cross-legged, raising a sake dish"],
+#     "race": ["shuten_doji"],
+#     "role": ["oni king"],
+#     "weapons": ["kanabo"]}}
+#  ]}
+# ///

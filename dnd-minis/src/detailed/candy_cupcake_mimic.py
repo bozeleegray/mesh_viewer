@@ -100,3 +100,24 @@ def build(seed=4815):
     f = cd.figure_field(cd.stout(ops), H, 0.116)
     ground = [cd.frosting(H, R_top, seed, height=0.5)] + cd.sprinkle_ops(H, R_top, 16, seed, [(0, cy, 7.2), (-3, -8.6, 2.4), (-7, -5.8, 2.2)], 0.5)
     return cd.assemble(D, seed, [f], ground, 0.109)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_cupcake_mimic.py",
+#  "items": [
+#   {"id": "detail:candy_cupcake_mimic", "name": "Cupcake Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/candy_cupcake_mimic.jpg", "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58 (Mimic)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["acid", "bludgeoning", "piercing"],
+#     "environment": ["feywild", "urban"],
+#     "features": ["cherry eye", "fangs", "long tongue", "paper case", "piped frosting"],
+#     "gear": ["wafer stick"],
+#     "immunity": ["acid"],
+#     "pose": ["lunging, jaws open"],
+#     "race": ["cupcake mimic"],
+#     "role": ["ambusher"],
+#     "theme": ["candy"],
+#     "weapons": ["bite", "sticky pseudopods"]}}
+#  ]}
+# ///

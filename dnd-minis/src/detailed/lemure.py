@@ -341,3 +341,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lemure.py",
+#  "items": [
+#   {"id": "detail:lemure", "name": "Lemure", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/lemure.jpg", "hp": 13, "armor_class": 7, "challenge": 0.0, "stat_block": "Lemure (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["nine-hells"],
+#     "features": ["claws", "devil", "drips", "folds", "melting flesh"],
+#     "gear": ["bone", "chain", "helmet"],
+#     "immunity": ["fire", "poison"],
+#     "origin": ["roman"],
+#     "pose": ["dragging forward"],
+#     "race": ["lemure"],
+#     "resistance": ["cold"],
+#     "role": ["horde"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

@@ -246,3 +246,20 @@ def build(seed=4949):
 def measure_height(m):
     """Top of the highest flame above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kasha.py",
+#  "items": [
+#   {"id": "detail:kasha", "name": "Kasha", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/kasha.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["tomb", "urban"],
+#     "features": ["burning tail", "coffin", "fangs", "fire cat", "flames"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched snarling on a barrel coffin, wreathed in flame"],
+#     "race": ["kasha"],
+#     "role": ["corpse thief"]}}
+#  ]}
+# ///

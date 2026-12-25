@@ -334,3 +334,21 @@ def build(seed=1170):
 def measure_height(m):
     """Top of the skull above the base top (collar and whip excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ultroloth.py",
+#  "items": [
+#   {"id": "detail:ultroloth", "name": "Ultroloth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 32.6, "preview": "dnd-minis/previews/detail/ultroloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss", "nine-hells"],
+#     "features": ["featureless face", "hovering", "huge eyes", "quicksilver whip", "standing collar", "tall skull"],
+#     "gear": ["cloak", "coins", "helmet", "robes", "shield", "sword", "tabard"],
+#     "pose": ["hovering, whip looped round it, left palm raised"],
+#     "race": ["yugoloth"],
+#     "role": ["yugoloth general"],
+#     "weapons": ["spells", "whip"]}}
+#  ]}
+# ///

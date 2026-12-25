@@ -312,3 +312,14 @@ def cliff_stair(seed=182):
 MTN_CLIFF_STAIR = {
     "mtn_cliff_stair": ("Cliff Stair and Landing", (2, 1), cliff_stair),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_cliff_stair.py",
+#  "items": [
+#   {"id": "village:mtn_cliff_stair", "name": "Cliff Stair and Landing", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/mtn_cliff_stair.jpg", "function": "cliff_stair",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

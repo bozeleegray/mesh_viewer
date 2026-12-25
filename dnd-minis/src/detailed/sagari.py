@@ -188,3 +188,20 @@ def build(seed=5353):
 def measure_height(m):
     """Top of the tree's canopy above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sagari.py",
+#  "items": [
+#   {"id": "detail:sagari", "name": "Sagari", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/sagari.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland"],
+#     "features": ["enoki tree", "hanging horse head", "screaming"],
+#     "origin": ["japanese"],
+#     "pose": ["dangling from a tree branch by its mane"],
+#     "race": ["sagari"],
+#     "role": ["roadside spirit"]}}
+#  ]}
+# ///

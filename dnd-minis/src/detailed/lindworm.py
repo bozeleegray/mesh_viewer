@@ -454,3 +454,22 @@ def build(seed=2061):
 def measure_height(m):
     """Crown of the skull above the base top (horns and mane excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lindworm.py",
+#  "items": [
+#   {"id": "detail:lindworm", "name": "Lindworm", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/lindworm.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["forest"],
+#     "features": ["back spines", "coins", "crown", "forked tongue", "goblet", "horns", "mane", "runestone", "saucer eyes", "serpent body", "treasure chest", "two legs", "wingless"],
+#     "gear": ["runestone", "treasure hoard"],
+#     "origin": ["germanic", "norse"],
+#     "pose": ["coiled round its hoard and leaning out over a runestone, jaws open"],
+#     "race": ["lindworm"],
+#     "role": ["hoard guardian"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

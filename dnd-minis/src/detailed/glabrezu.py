@@ -295,3 +295,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/glabrezu.py",
+#  "items": [
+#   {"id": "detail:glabrezu", "name": "Glabrezu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/glabrezu.jpg", "hp": 157, "armor_class": 17, "challenge": 9.0, "stat_block": "Glabrezu (SRD 5.1)", "engraved": "HP 157",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["abyss"],
+#     "features": ["canine head", "digitigrade legs", "fangs", "four arms", "hide plates", "horns", "serrated pincers", "spines"],
+#     "immunity": ["poison"],
+#     "pose": ["pincers raised, small hands casting"],
+#     "race": ["glabrezu"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["claws", "pincers", "spells"]}}
+#  ]}
+# ///

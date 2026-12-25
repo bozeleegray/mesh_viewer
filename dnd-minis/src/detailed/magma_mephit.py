@@ -257,3 +257,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/magma_mephit.py",
+#  "items": [
+#   {"id": "detail:magma_mephit", "name": "Magma Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/magma_mephit.jpg", "hp": 22, "armor_class": 11, "challenge": 0.5, "stat_block": "Magma Mephit (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["fire", "slashing"],
+#     "environment": ["caves", "mountain", "plane-of-earth", "plane-of-fire", "underdark"],
+#     "features": ["claws", "cracked crust", "dripping magma", "flame crown", "horns", "open jaw", "wings"],
+#     "gear": ["lava rock"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["standing on a boulder, wings spread, hurling magma"],
+#     "race": ["mephit"],
+#     "role": ["trickster"],
+#     "vulnerability": ["cold"],
+#     "weapons": ["fire breath", "magma glob"]}}
+#  ]}
+# ///

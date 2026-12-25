@@ -246,3 +246,23 @@ def build(seed=1627):
 def measure_height(m):
     """Top of the crest above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/black_pudding.py",
+#  "items": [
+#   {"id": "detail:black_pudding", "name": "Black Pudding", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/black_pudding.jpg", "hp": 85, "armor_class": 7, "challenge": 4.0, "stat_block": "Black Pudding (SRD 5.1)", "engraved": "HP 85",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["acid", "bludgeoning"],
+#     "environment": ["caves", "ruins", "sewer", "underdark", "water"],
+#     "features": ["budding blob", "corrosive slime", "pseudopods", "sunken bones"],
+#     "gear": ["bones", "dissolved helm", "shield", "sword"],
+#     "immunity": ["acid", "cold", "lightning", "slashing"],
+#     "pose": ["rearing like a breaking wave"],
+#     "race": ["black pudding"],
+#     "role": ["lurker"],
+#     "weapons": ["acid", "pseudopod"]}}
+#  ]}
+# ///

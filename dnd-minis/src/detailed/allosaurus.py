@@ -291,3 +291,21 @@ H_G = 0.0
 def measure_height(m):
     """Top of the hips / lacrimal horns above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/allosaurus.py",
+#  "items": [
+#   {"id": "detail:allosaurus", "name": "Allosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.4, "preview": "dnd-minis/previews/detail/allosaurus.jpg", "hp": 51, "armor_class": 13, "challenge": 2.0, "stat_block": "Allosaurus (SRD 5.2)", "engraved": "HP 51",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["grassland", "jungle"],
+#     "features": ["bones", "clawed arms", "cycad ferns", "dinosaur", "dorsal scutes", "lacrimal horns", "open jaws", "rib cage", "scales", "stones", "teeth", "theropod"],
+#     "pose": ["striding charge, head low with jaws gaping, tail raised and swung to one side"],
+#     "race": ["allosaurus"],
+#     "role": ["beast"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

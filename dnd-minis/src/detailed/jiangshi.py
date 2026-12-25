@@ -494,3 +494,22 @@ def build(seed=2828):
 def measure_height(m):
     """Crown of the head above the base top (hat excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jiangshi.py",
+#  "items": [
+#   {"id": "detail:jiangshi", "name": "Jiangshi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/jiangshi.jpg", "hp_note": "Undead", "engraved": "Undead",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["fangs", "gravestone", "long nails", "outstretched arms", "paper talisman", "queue braid", "rank badge"],
+#     "gear": ["bell", "coffin", "coin sword", "court beads", "official's hat", "robe", "talisman"],
+#     "origin": ["chinese"],
+#     "pose": ["hopping out of its coffin, feet together, arms held straight out"],
+#     "race": ["jiangshi"],
+#     "role": ["revenant"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

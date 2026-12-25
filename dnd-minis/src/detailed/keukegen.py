@@ -201,3 +201,20 @@ def build(seed=10303):
 def measure_height(m):
     """Top of the raised floor above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/keukegen.py",
+#  "items": [
+#   {"id": "detail:keukegen", "name": "Keukegen", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/keukegen.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["ball of hair", "centipede", "cobwebs", "crawlspace", "mushrooms", "step stone", "two eyes", "veranda"],
+#     "origin": ["japanese"],
+#     "pose": ["shuffling out from under a raised floor"],
+#     "race": ["keukegen"],
+#     "role": ["sickness bringer"]}}
+#  ]}
+# ///

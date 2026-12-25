@@ -283,3 +283,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/xorn.py",
+#  "items": [
+#   {"id": "detail:xorn", "name": "Xorn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/xorn.jpg", "hp": 73, "armor_class": 19, "challenge": 5.0, "stat_block": "Xorn (SRD 5.1)", "engraved": "HP 73",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["underdark"],
+#     "features": ["crown mouth", "emerging from stone", "stony hide", "three arms", "three eyes"],
+#     "gear": ["gem"],
+#     "pose": ["rising from the floor, arms reaching"],
+#     "race": ["xorn"],
+#     "resistance": ["piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

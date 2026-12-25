@@ -8,6 +8,12 @@ from . import config
 TRI_LIMITS = {"S": (150_000, 500_000), "M": (150_000, 500_000), "L": (300_000, 900_000),
               "building": (2_000, 900_000), "prop": (200, 500_000)}
 
+# Second look at a thin fraction near the tolerance (#1410). A model that is exactly at a 1% tolerance has a chance
+# of about 1 in 1,000 to give less than 0.3% or more than 2% in 1,500 samples (Poisson, mean 15). The standard
+# error at 1% is 0.26% with 1,500 samples and 0.06% with 30,000.
+NEAR_LIMIT = (0.3, 2.0)         # times the tolerance
+REFINED_SAMPLES = 30_000
+
 
 def to_trimesh(m):
     mesh = m.to_mesh()
@@ -36,21 +42,34 @@ def wall_thickness(m, tm, n=1500, seed=0, reach=20.0, cone=25.0, k=6, skip_below
         keep = np.nonzero(pts[:, 2] >= skip_below_z)[0][:n]
         pts, fi = pts[keep], fidx[sfi[keep]]
     nrm = tm.face_normals[fi]
-    out = []
     c, s_ = np.cos(np.radians(cone)), np.sin(np.radians(cone))
-    for p, nv in zip(pts, nrm):
-        d0 = -nv
-        a = np.cross(d0, [1.0, 0, 0] if abs(d0[0]) < 0.9 else [0, 1.0, 0])
-        a /= np.linalg.norm(a)
-        b = np.cross(d0, a)
-        dirs = [d0] + [c * d0 + s_ * (np.cos(t) * a + np.sin(t) * b) for t in np.linspace(0, 2 * np.pi, k, endpoint=False)]
-        o = p - nv * 1e-3
-        ds = []
-        for dv in dirs:
-            hits = m.ray_cast(tuple(map(float, o)), tuple(map(float, o + dv * reach)))
-            ds.append(float(np.linalg.norm(np.asarray(hits[0].position) - o)) if hits else reach)
-        out.append(float(np.median(ds)))
-    return np.asarray(out)
+    d0 = -nrm
+    a = np.cross(d0, np.where(np.abs(d0[:, :1]) < 0.9, [[1.0, 0, 0]], [[0, 1.0, 0]]))
+    a /= np.linalg.norm(a, axis=1, keepdims=True)
+    b = np.cross(d0, a)
+    dirs = [d0] + [c * d0 + s_ * (np.cos(t) * a + np.sin(t) * b) for t in np.linspace(0, 2 * np.pi, k, endpoint=False)]
+    o = pts - nrm * 1e-3
+    ends = o[:, None] + np.stack(dirs, axis=1) * reach      # (samples, k + 1, 3); a ray without a hit counts as `reach`
+    hit = ends.copy()
+    for i, (start, rays) in enumerate(zip(o.tolist(), ends.tolist())):
+        for j, end in enumerate(rays):
+            hits = m.ray_cast(start, end)
+            if hits:
+                hit[i, j] = hits[0].position
+    return np.median(np.linalg.norm(hit - o[:, None], axis=2), axis=1)
+
+
+def thin_fraction(m, tm, limit, tolerance, n=1500, skip_below_z=None, share=1.0):
+    """(thin fraction, thickness samples): the fraction of `share` of the surface that is thinner than `limit` mm.
+    n random samples settle a model that is far from the tolerance. Near it, the answer would depend on
+    where they land (0.6-2.0% for one piece over 20 seeds, against a limit of 1%), so the model is measured
+    again with REFINED_SAMPLES (#1410)."""
+    th = wall_thickness(m, tm, n=n, skip_below_z=skip_below_z)
+    thin = share * float(np.mean(th < limit)) if len(th) else 1.0
+    if NEAR_LIMIT[0] * tolerance <= thin <= NEAR_LIMIT[1] * tolerance:
+        th = wall_thickness(m, tm, n=REFINED_SAMPLES, skip_below_z=skip_below_z)
+        thin = share * float(np.mean(th < limit))
+    return thin, th
 
 
 def surface_split(tm, z):
@@ -87,23 +106,23 @@ def validate(m, footprint_radius=None, size_class="M", min_feature=None, thin_to
         rep["footprint_r"] = round(float(np.sqrt(v[:, 0] ** 2 + v[:, 1] ** 2).max()), 2)
     if footprint_box is not None:
         rep["footprint_xy"] = [round(float(x), 2) for x in (v[:, 0].min(), v[:, 0].max(), v[:, 1].min(), v[:, 1].max())]
+    tol = thin_tolerance * (2.0 if config.QUALITY == "draft" else 1.0)
     if plain is not None:
-        th = wall_thickness(plain, to_trimesh(plain))
-        thin = float(np.mean(th < 0.9 * mf)) if len(th) else 1.0
+        thin, th = thin_fraction(plain, to_trimesh(plain), 0.9 * mf, tol)
     elif skip_below_z is None:
-        th = wall_thickness(m, tm)
-        thin = float(np.mean(th < 0.9 * mf)) if len(th) else 1.0
+        thin, th = thin_fraction(m, tm, 0.9 * mf, tol)
     else:
         # Fixed sample count on the figure, so the engraving cannot change it (#350). The thin
         # fraction is then taken over the whole surface, with the base underside counted as solid:
         # its downward-projected area equals the base disc whether engraved or not. That keeps the
         # pre-engraving meaning of the tolerance (underside in the denominator).
-        th = wall_thickness(m, tm, n=3000, skip_below_z=skip_below_z)
         a_fig, a_under = surface_split(tm, skip_below_z)
+        share = a_fig / (a_fig + a_under)
+        thin, th = thin_fraction(m, tm, 0.9 * mf, tol, n=3000, skip_below_z=skip_below_z, share=share)
         rep["thin_frac_figure"] = round(float(np.mean(th < 0.9 * mf)), 4) if len(th) else 1.0
-        thin = rep["thin_frac_figure"] * a_fig / (a_fig + a_under)
     rep["thick_p1"] = round(float(np.percentile(th, 1)), 2) if len(th) else 0.0
     rep["thin_frac"] = round(thin, 4)
+    rep["thin_samples"] = len(th)
     lo, hi = tm.bounds
     rep["size"] = [round(float(x), 1) for x in hi - lo]
     lo_t, hi_t = TRI_LIMITS[size_class]
@@ -111,7 +130,7 @@ def validate(m, footprint_radius=None, size_class="M", min_feature=None, thin_to
         "status": st == Error.NoError,
         "watertight": rep["watertight"],
         "single_body": rep["bodies"] == 1,
-        "thickness": thin <= thin_tolerance * (2.0 if config.QUALITY == "draft" else 1.0),
+        "thickness": thin <= tol,
         "tri_range": config.QUALITY == "draft" or lo_t <= rep["tris"] <= hi_t,
         "stl_size": rep["stl_mb"] <= 50.0,
     }

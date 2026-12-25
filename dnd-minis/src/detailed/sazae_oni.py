@@ -289,3 +289,20 @@ def build(seed=7711):
 def measure_height(m):
     """Top of the shell's apex or the eye stalks, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sazae_oni.py",
+#  "items": [
+#   {"id": "detail:sazae_oni", "name": "Sazae-oni", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/sazae_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["clawed arms", "eye stalks", "fanged mouth", "spines", "turban shell"],
+#     "origin": ["japanese"],
+#     "pose": ["rearing out of its shell on a sea rock"],
+#     "race": ["sazae-oni"],
+#     "role": ["deceiver"]}}
+#  ]}
+# ///

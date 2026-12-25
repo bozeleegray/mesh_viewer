@@ -494,3 +494,21 @@ def build(seed=1153):
 def measure_height(m):
     """Top of the monkey's skull above the base top (the snake is higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nue.py",
+#  "items": [
+#   {"id": "detail:nue", "name": "Nue", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/nue.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain"],
+#     "features": ["arrow", "demon end-tile", "fangs", "monkey face", "shaggy", "snake tail", "storm cloud", "tiger stripes", "tiled roof"],
+#     "origin": ["japanese"],
+#     "pose": ["stalking over a roof ridge, snake tail rearing over the back"],
+#     "race": ["nue"],
+#     "role": ["omen"],
+#     "weapons": ["bite", "claws", "snake bite"]}}
+#  ]}
+# ///

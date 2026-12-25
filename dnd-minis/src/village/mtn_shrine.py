@@ -397,3 +397,14 @@ shrine.open_view = (("roof",),)
 SHRINE = {
     "mtn_shrine": ("Mountain Shrine", (2, 2), shrine),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_shrine.py",
+#  "items": [
+#   {"id": "village:mtn_shrine", "name": "Mountain Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_shrine.jpg", "function": "shrine",
+#    "tags": {
+#     "environment": ["mountain", "temple"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

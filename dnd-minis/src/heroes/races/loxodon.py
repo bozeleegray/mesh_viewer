@@ -70,3 +70,8 @@ class Loxodon(RaceKit):
 
 
 KIT = Loxodon()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/loxodon.py", "race": {"key": "loxodon", "name": "Loxodon"}}
+# ///

@@ -285,3 +285,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/flying_sword.py",
+#  "items": [
+#   {"id": "detail:flying_sword", "name": "Flying Sword", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/flying_sword.jpg", "hp": 17, "armor_class": 17, "challenge": 0.25, "stat_block": "Flying Sword (SRD 5.1)", "engraved": "HP 17",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["slashing"],
+#     "environment": ["laboratory", "ruins"],
+#     "features": ["animated object", "arcane ribbon", "hovering", "rune circle"],
+#     "gear": ["coins", "scabbard", "sword knot"],
+#     "immunity": ["poison", "psychic"],
+#     "pose": ["mid-slash"],
+#     "race": ["flying sword"],
+#     "role": ["guardian"],
+#     "weapons": ["longsword"]}}
+#  ]}
+# ///

@@ -36,10 +36,11 @@ Figures tagged `any` are listed once, at the end.
 | Vrock | `vrock` | monster | L | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## arctic (49)
+## arctic (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -267,7 +268,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (83)
+## desert (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -284,6 +285,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
@@ -424,7 +426,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (152)
+## forest (154)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -447,6 +449,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
@@ -470,6 +473,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Bat | `giant_bat` | monster | M | srd |
 | Giant Frog | `giant_frog` | monster | M | srd |
@@ -581,7 +585,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (107)
+## grassland (109)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -600,6 +604,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
@@ -620,6 +625,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -693,7 +699,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (105)
+## hills (107)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -713,6 +719,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cadejo | `cadejo` | monster | L | repo |
 | Cailleach | `cailleach` | monster | M | repo |
 | Cat-sith | `cat_sith` | monster | M | repo |
@@ -735,6 +742,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
@@ -803,7 +811,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (69)
+## jungle (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -829,6 +837,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettercap | `ettercap` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -910,10 +919,11 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (127)
+## mountain (129)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
 | Air Elemental | `air_elemental` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
@@ -929,6 +939,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cailleach | `cailleach` | monster | M | repo |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
@@ -1084,12 +1095,13 @@ Figures tagged `any` are listed once, at the end.
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Raijin | `raijin` | monster | M | repo |
 
-## plane-of-earth (20)
+## plane-of-earth (21)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Basilisk | `basilisk` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Dao | `dao` | monster | L | assigned |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
@@ -1139,7 +1151,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (88)
+## ruins (89)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1154,6 +1166,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
@@ -1311,7 +1324,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (69)
+## swamp (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1337,6 +1350,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -1598,7 +1612,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (149)
+## urban (150)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1618,6 +1632,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
+| Bulette Pup | `bulette_pup` | monster | M | variant |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |

@@ -50,3 +50,8 @@ class Aasimar(RaceKit):
 
 
 KIT = Aasimar()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/aasimar.py", "race": {"key": "aasimar", "name": "Aasimar"}}
+# ///

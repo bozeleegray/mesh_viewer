@@ -297,3 +297,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/troll.py",
+#  "items": [
+#   {"id": "detail:troll", "name": "Troll", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/troll.jpg", "hp": 84, "armor_class": 15, "challenge": 5.0, "stat_block": "Troll (SRD 5.1)", "engraved": "HP 84",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "caves", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "swamp", "underdark"],
+#     "features": ["fangs", "long arms", "long nose", "regeneration", "severed hand", "warty hide"],
+#     "origin": ["norse"],
+#     "pose": ["lunging crouch, claws raised"],
+#     "race": ["troll"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

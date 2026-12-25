@@ -233,3 +233,21 @@ def build(seed=4243):
 def measure_height(m):
     """Top of the bald head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/azukiarai.py",
+#  "items": [
+#   {"id": "detail:azukiarai", "name": "Azukiarai", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/azukiarai.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["water"],
+#     "features": ["bald head", "big grin", "old man", "squatting"],
+#     "gear": ["azuki beans", "bamboo sieve"],
+#     "origin": ["japanese"],
+#     "pose": ["squatting on a stream bank washing beans in a sieve"],
+#     "race": ["azukiarai"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

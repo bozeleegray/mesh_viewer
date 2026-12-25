@@ -75,3 +75,8 @@ class Autognome(RaceKit):
 
 
 KIT = Autognome()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/autognome.py", "race": {"key": "autognome", "name": "Autognome"}}
+# ///

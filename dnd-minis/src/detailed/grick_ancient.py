@@ -355,3 +355,21 @@ def build(seed=1136):
 def measure_height(m):
     """Top of the crown plates above the base top (horns and tentacles excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grick_ancient.py",
+#  "items": [
+#   {"id": "detail:grick_ancient", "name": "Grick Ancient", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.3, "preview": "dnd-minis/previews/detail/grick_ancient.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "forest", "ruins", "underdark"],
+#     "features": ["beak", "broken pillar", "embedded weapons", "horn crest", "skeleton", "stony crags", "tentacles", "worm body"],
+#     "gear": ["helm", "spear", "sword"],
+#     "pose": ["wound round a broken pillar, rearing over its top with tentacles spread"],
+#     "race": ["grick"],
+#     "role": ["hunter"],
+#     "weapons": ["beak", "tentacles"]}}
+#  ]}
+# ///

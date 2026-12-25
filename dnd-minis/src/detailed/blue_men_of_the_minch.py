@@ -260,3 +260,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/blue_men_of_the_minch.py",
+#  "items": [
+#   {"id": "detail:blue_men_of_the_minch", "name": "Blue Man of the Minch", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/blue_men_of_the_minch.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "water"],
+#     "features": ["barrel", "blue skin", "breaking wave", "grey beard", "long wet hair", "oar", "sinking boat", "waist-deep in the sea", "water spiral"],
+#     "gear": ["kelp"],
+#     "origin": ["scottish"],
+#     "pose": ["rising waist-deep from a swell, one hand on a sinking boat's gunwale, the other raised to call the storm"],
+#     "race": ["blue man of the minch"],
+#     "role": ["storm caller"]}}
+#  ]}
+# ///

@@ -205,3 +205,22 @@ def build(seed=4343):
 def measure_height(m):
     """Top of the street lamp above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kuchisake_onna.py",
+#  "items": [
+#   {"id": "detail:kuchisake_onna", "name": "Kuchisake-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/kuchisake_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["long black hair", "long coat", "slit mouth"],
+#     "gear": ["surgical mask"],
+#     "origin": ["japanese"],
+#     "pose": ["standing under a street lamp, mask pulled down, shears held out"],
+#     "race": ["kuchisake_onna"],
+#     "role": ["vengeful ghost"],
+#     "weapons": ["shears"]}}
+#  ]}
+# ///

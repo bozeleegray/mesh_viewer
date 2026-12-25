@@ -261,11 +261,12 @@ def observatory(rng):
 def spire(rng):
     seg = config.seg(128)
     h = 34.0
-    cone = slate_cone(0, 0, ZO, R + 1.6, h, rng, finial=False)
+    cone = slate_cone(0, 0, ZO, R + 1.6, h, rng, row=3.2, finial=False)
     cav = cyl(0, 0, ZO - 1, RI + CLEAR, 1 + 2.2, seg) + Manifold.cylinder(RI + CLEAR, RI + CLEAR, 0.0, seg).translate((0, 0, ZO + 2.2 - 0.01))
     m = cone - cav
     top = ZO + fdm_pick(0.9, 1.2) + h
-    collar = cyl(0, 0, top - 2.5, 1.0, 2.0, 24) + Manifold.cylinder(0.8, 1.0, 1.5, 24).translate((0, 0, top - 0.6))
+    collar = cyl(0, 0, top - 2.5, 1.0, 2.0, 24) + Manifold.cylinder(0.5, 1.0, 1.5, 24).translate((0, 0, top - 0.6)) + \
+        cyl(0, 0, top - 0.11, 1.5, 0.6, 24)               # square rim, not a knife edge (#1410)
     cr = 2.0
     crystal = Manifold.batch_hull([cyl(0, 0, top + 0.2, 0.7, 0.01, 6), cyl(0, 0, top + 0.2 + 2.6, cr, 0.01, 6),
                                    cyl(0, 0, top + 0.2 + 7.0, 0.6, 0.01, 6)])
@@ -284,3 +285,14 @@ mage_tower.open_el = 60.0
 CAPITAL_MAGE_TOWER = {
     "capital_mage_tower": ("Academy Mage Tower", (2, 2), mage_tower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_mage_tower.py",
+#  "items": [
+#   {"id": "village:capital_mage_tower", "name": "Academy Mage Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_mage_tower.jpg", "function": "mage_tower",
+#    "tags": {
+#     "environment": ["laboratory", "urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

@@ -512,3 +512,22 @@ def build(seed=1919):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/anzu.py",
+#  "items": [
+#   {"id": "detail:anzu", "name": "Anzû", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/anzu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain"],
+#     "features": ["crag", "eagle body", "fan tail", "lion head", "mane", "stags", "talons", "wings"],
+#     "gear": ["tablet of destinies"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["standing on two stags, wings spread, roaring"],
+#     "race": ["anzu"],
+#     "role": ["storm bird"],
+#     "weapons": ["bite", "talons"]}}
+#  ]}
+# ///

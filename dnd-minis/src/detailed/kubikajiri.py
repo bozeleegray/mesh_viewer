@@ -287,3 +287,20 @@ def build(seed=11111):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kubikajiri.py",
+#  "items": [
+#   {"id": "detail:kubikajiri", "name": "Kubikajiri", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/kubikajiri.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["gaunt ghoul", "gnawing a skull", "graveyard", "inscribed grave marker", "lank tangled hair", "stone lantern", "torn burial kimono"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on a dug-up grave gnawing a skull"],
+#     "race": ["kubikajiri"],
+#     "role": ["graveyard ghoul"]}}
+#  ]}
+# ///

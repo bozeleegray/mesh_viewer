@@ -406,3 +406,20 @@ def build(seed=1499):
 def measure_height(m):
     """Top of the head above the base top (antlers and wings excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/peryton.py",
+#  "items": [
+#   {"id": "detail:peryton", "name": "Peryton", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/peryton.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain"],
+#     "features": ["antlers", "cloven hooves", "fan tail", "feathered wings", "human shadow", "mane", "stag head", "talons"],
+#     "pose": ["rearing on a ledge, wings raised, bellowing"],
+#     "race": ["peryton"],
+#     "role": ["predator"],
+#     "weapons": ["antlers", "hooves", "talons"]}}
+#  ]}
+# ///

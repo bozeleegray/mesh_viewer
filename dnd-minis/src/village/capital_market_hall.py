@@ -206,3 +206,14 @@ market_hall.open_el = 58.0
 CAPITAL_MARKET_HALL = {
     "capital_market_hall": ("Market Hall", (3, 2), market_hall),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_market_hall.py",
+#  "items": [
+#   {"id": "village:capital_market_hall", "name": "Market Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_market_hall.jpg", "function": "market_hall",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

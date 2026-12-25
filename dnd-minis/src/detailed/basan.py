@@ -232,3 +232,20 @@ def build(seed=1919):
 def measure_height(m):
     """Top of the bamboo culms above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/basan.py",
+#  "items": [
+#   {"id": "detail:basan", "name": "Basan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/basan.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["forest"],
+#     "features": ["crest and wattles", "ghost fire breath", "giant rooster", "sickle tail"],
+#     "origin": ["japanese"],
+#     "pose": ["wings flared, neck stretched, breathing a ribbon of flame"],
+#     "race": ["basan"],
+#     "role": ["fire breather"]}}
+#  ]}
+# ///

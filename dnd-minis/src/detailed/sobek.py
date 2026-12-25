@@ -455,3 +455,22 @@ def build(seed=7303):
 def measure_height(m):
     """Top of the skull above the base top (crown excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sobek.py",
+#  "items": [
+#   {"id": "detail:sobek", "name": "Sobek", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/sobek.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple", "water"],
+#     "features": ["crocodile head", "plumes", "ram horns", "sun disc", "teeth"],
+#     "gear": ["ankh", "broad collar", "crown", "kilt"],
+#     "origin": ["egyptian"],
+#     "pose": ["striding, sceptre planted, ankh held out"],
+#     "race": ["sobek"],
+#     "role": ["river god"],
+#     "weapons": ["bite", "was-sceptre"]}}
+#  ]}
+# ///

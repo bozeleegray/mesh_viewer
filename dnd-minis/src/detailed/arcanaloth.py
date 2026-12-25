@@ -404,3 +404,21 @@ def build(seed=1098):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/arcanaloth.py",
+#  "items": [
+#   {"id": "detail:arcanaloth", "name": "Arcanaloth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.4, "preview": "dnd-minis/previews/detail/arcanaloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss", "nine-hells"],
+#     "features": ["bell sleeves", "bushy tail", "claws", "fangs", "jackal head", "tall ears"],
+#     "gear": ["amulet", "books", "ledger", "quill", "robes", "scrolls"],
+#     "pose": ["writing in an open ledger, looking up"],
+#     "race": ["yugoloth"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "spells"]}}
+#  ]}
+# ///

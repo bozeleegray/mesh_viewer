@@ -533,3 +533,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mayor.py",
+#  "items": [
+#   {"id": "detail:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/mayor.jpg", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["urban"],
+#     "features": ["cap", "coat", "fur", "garters", "moustache", "plump", "short hair", "wrinkles"],
+#     "gear": ["belt", "chain of office", "inkwell", "purse", "quill", "scroll"],
+#     "pose": ["standing"],
+#     "race": ["human"],
+#     "role": ["mayor"]}}
+#  ]}
+# ///

@@ -205,3 +205,22 @@ def build(seed=6161):
 def measure_height(m):
     """Top of the raised head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tsuchinoko.py",
+#  "items": [
+#   {"id": "detail:tsuchinoko", "name": "Tsuchinoko", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/tsuchinoko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "environment": ["grassland", "mountain"],
+#     "features": ["fat snake", "grinning head", "thin tail"],
+#     "gear": ["sake bottle"],
+#     "origin": ["japanese"],
+#     "pose": ["draped over a stump, head raised"],
+#     "race": ["tsuchinoko"],
+#     "role": ["cryptid"],
+#     "weapons": ["fangs"]}}
+#  ]}
+# ///

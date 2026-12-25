@@ -284,3 +284,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wraith.py",
+#  "items": [
+#   {"id": "detail:wraith", "name": "Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/wraith.jpg", "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67",
+#    "tags": {
+#     "armor": ["mail"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["underdark"],
+#     "features": ["burning eyes", "claws", "hood", "shadow wisps", "tatters"],
+#     "gear": ["grave goods", "hood", "longsword", "pauldrons"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["drifting, sword levelled"],
+#     "race": ["wraith"],
+#     "resistance": ["acid", "bludgeoning", "cold", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["soldier"],
+#     "weapons": ["life drain", "longsword"]}}
+#  ]}
+# ///

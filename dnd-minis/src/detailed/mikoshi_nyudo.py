@@ -197,3 +197,21 @@ def build(seed=6262):
 def measure_height(m):
     """Top of the arching neck above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mikoshi_nyudo.py",
+#  "items": [
+#   {"id": "detail:mikoshi_nyudo", "name": "Mikoshi-nyudo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/mikoshi_nyudo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["bald monk", "leering grin", "peers over fences", "stretching neck"],
+#     "gear": ["kesa"],
+#     "origin": ["japanese"],
+#     "pose": ["behind a bamboo fence, neck arching over to leer down"],
+#     "race": ["mikoshi-nyudo"],
+#     "role": ["omen"]}}
+#  ]}
+# ///

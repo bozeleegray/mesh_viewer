@@ -281,3 +281,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chuul.py",
+#  "items": [
+#   {"id": "detail:chuul", "name": "Chuul", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/chuul.jpg", "hp": 93, "armor_class": 16, "challenge": 4.0, "stat_block": "Chuul (SRD 5.1)", "engraved": "HP 93",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["caves", "plane-of-water", "underdark", "water"],
+#     "features": ["carapace", "many legs", "pincers", "segmented tail", "tentacles"],
+#     "immunity": ["poison"],
+#     "pose": ["rearing, pincers raised"],
+#     "race": ["chuul"],
+#     "role": ["brute"],
+#     "weapons": ["pincers", "tentacles"]}}
+#  ]}
+# ///

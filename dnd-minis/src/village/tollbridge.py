@@ -379,3 +379,14 @@ toll_bridge.open_view = (("roof",),)
 TOLL_BRIDGE = {
     "rustic_toll_bridge": ("Toll Bridge", (3, 1), toll_bridge),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/tollbridge.py",
+#  "items": [
+#   {"id": "village:rustic_toll_bridge", "name": "Toll Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_toll_bridge.jpg", "function": "toll_bridge",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

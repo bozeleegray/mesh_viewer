@@ -94,3 +94,23 @@ def build(seed=4818):
     ground += cd.sprinkle_ops(H, R_top, 70, seed, [(0, 4, 9.5), (15.8, 7.4, 3), (9.4, -19.4, 3), (-9.8, -19.2, 3), (-19.6, 6.6, 3)]
                               + [(sx * x, y, 3.0) for sx in (-1, 1) for x, y in ((14.6, -15.2), (18.0, -1.6), (14.6, 15.4))], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.125)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_jawbreaker_beetle.py",
+#  "items": [
+#   {"id": "detail:candy_jawbreaker_beetle", "name": "Jawbreaker Beetle", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/candy_jawbreaker_beetle.jpg", "hp": 39, "armor_class": 14, "challenge": 2.0, "stat_block": "Ankheg (SRD 5.1)", "engraved": "HP 39 (Ankheg)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["acid", "slashing"],
+#     "environment": ["caves", "feywild", "hills"],
+#     "features": ["crater", "horn", "layered sugar shell", "six legs"],
+#     "gear": ["shell shards"],
+#     "pose": ["advancing, jaws open"],
+#     "race": ["jawbreaker beetle"],
+#     "role": ["armored brute"],
+#     "theme": ["candy"],
+#     "weapons": ["horn", "mandibles"]}}
+#  ]}
+# ///

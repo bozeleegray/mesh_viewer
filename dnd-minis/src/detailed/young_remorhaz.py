@@ -235,3 +235,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_remorhaz.py",
+#  "items": [
+#   {"id": "detail:young_remorhaz", "name": "Young Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/young_remorhaz.jpg", "hp": 93, "armor_class": 14, "challenge": 5.0, "stat_block": "Young Remorhaz (Monster Manual 2014)", "engraved": "HP 93",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["antennae", "heat fins", "mandibles", "many legs", "segmented body"],
+#     "immunity": ["cold", "fire"],
+#     "pose": ["reared out of the ice, jaws gaping"],
+#     "race": ["remorhaz"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

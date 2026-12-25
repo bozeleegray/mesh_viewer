@@ -840,3 +840,22 @@ trade_tent.open_view = (("roof",),)
 cook_camp.open_view = ((),)
 wrestling_ring.open_el = trade_tent.open_el = 62.0
 cook_camp.open_el = 45.0
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/steppe_gathering.py",
+#  "items": [
+#   {"id": "village:steppe_cook_camp", "name": "Camp Kitchen", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_cook_camp.jpg", "function": "cook_camp",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_trade_tent", "name": "Caravan Trade Tent", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_trade_tent.jpg", "function": "trade_tent",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_wrestling_ring", "name": "Festival Ring", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/steppe_wrestling_ring.jpg", "function": "wrestling_ring",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

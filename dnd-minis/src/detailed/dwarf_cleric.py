@@ -612,3 +612,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dwarf_cleric.py",
+#  "items": [
+#   {"id": "detail:dwarf_cleric", "name": "Dwarf Cleric", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/dwarf_cleric.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["beard", "boots", "braids", "greaves", "helm", "horns", "moustache", "nasal"],
+#     "gear": ["belt", "chain", "heater shield", "holy symbol", "prayer book", "tabard"],
+#     "pose": ["broad stance"],
+#     "race": ["dwarf"],
+#     "role": ["cleric"],
+#     "weapons": ["mace"]}}
+#  ]}
+# ///

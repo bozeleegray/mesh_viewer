@@ -190,3 +190,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/winter_wolf.py",
+#  "items": [
+#   {"id": "detail:winter_wolf", "name": "Winter Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/winter_wolf.jpg", "hp": 75, "armor_class": 13, "challenge": 3.0, "stat_block": "Winter Wolf (SRD 5.1)", "engraved": "HP 75",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["cold", "piercing"],
+#     "environment": ["arctic"],
+#     "features": ["fangs", "frost breath", "icicles", "shaggy fur"],
+#     "immunity": ["cold"],
+#     "pose": ["stalking, breathing frost"],
+#     "race": ["winter wolf"],
+#     "role": ["hunter"],
+#     "weapons": ["bite", "cold breath"]}}
+#  ]}
+# ///

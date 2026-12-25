@@ -249,3 +249,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/huli_jing.py",
+#  "items": [
+#   {"id": "detail:huli_jing", "name": "Huli jing", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/huli_jing.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["tomb"],
+#     "features": ["big dipper", "branching tails", "fox", "grave stele", "nine tails", "pointed ears", "skull"],
+#     "gear": ["skull"],
+#     "origin": ["chinese"],
+#     "pose": ["standing on hind legs, skull on head, paws together, face to the sky"],
+#     "race": ["huli jing"],
+#     "role": ["shapeshifter"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -296,3 +296,26 @@ UD_DEFENSE = {
     "ud_cavern_wall_corner": ("Cavern Wall, corner", (1, 1), cavern_corner),
     "ud_watch_stalactite": ("Watch Spire", (1, 1), watch_stalactite),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_defense.py",
+#  "items": [
+#   {"id": "village:ud_cavern_gate", "name": "Cavern Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_cavern_gate.jpg", "function": "cavern_gate",
+#    "tags": {
+#     "environment": ["caves", "underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_cavern_wall", "name": "Cavern Wall, straight", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_cavern_wall.jpg", "function": "cavern_wall",
+#    "tags": {
+#     "environment": ["caves", "underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_cavern_wall_corner", "name": "Cavern Wall, corner", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_cavern_wall_corner.jpg", "function": "cavern_corner",
+#    "tags": {
+#     "environment": ["caves", "underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_watch_stalactite", "name": "Watch Spire", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_watch_stalactite.jpg", "function": "watch_stalactite",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

@@ -164,3 +164,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/invisible_stalker.py",
+#  "items": [
+#   {"id": "detail:invisible_stalker", "name": "Invisible Stalker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/invisible_stalker.jpg", "hp": 104, "armor_class": 14, "challenge": 6.0, "stat_block": "Invisible Stalker (SRD 5.1)", "engraved": "HP 104",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["grassland", "laboratory", "plane-of-air", "swamp", "temple", "urban"],
+#     "features": ["invisible", "swirling currents", "whirlwind legs", "wind body"],
+#     "immunity": ["poison"],
+#     "pose": ["lunging, hands reaching"],
+#     "race": ["invisible stalker"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["hunter"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

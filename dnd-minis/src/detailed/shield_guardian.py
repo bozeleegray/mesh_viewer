@@ -320,3 +320,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shield_guardian.py",
+#  "items": [
+#   {"id": "detail:shield_guardian", "name": "Shield Guardian", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/shield_guardian.jpg", "hp": 142, "armor_class": 17, "challenge": 7.0, "stat_block": "Shield Guardian (SRD 5.1)", "engraved": "HP 142",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["laboratory", "ruins", "temple", "tomb", "urban"],
+#     "features": ["amulet socket", "bronze bands", "domed helm", "gears", "timber body"],
+#     "gear": ["amulet", "tower shield"],
+#     "immunity": ["poison"],
+#     "pose": ["guarding, shield braced"],
+#     "race": ["shield guardian"],
+#     "role": ["bodyguard"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

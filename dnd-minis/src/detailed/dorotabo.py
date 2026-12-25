@@ -297,3 +297,20 @@ def build(seed=9191):
 def measure_height(m):
     """Top of the dorotabo's head or the scarecrow hat above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dorotabo.py",
+#  "items": [
+#   {"id": "detail:dorotabo", "name": "Dorotabo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/dorotabo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland", "water"],
+#     "features": ["earth dyke", "kasa hat", "made of mud", "mud drips", "one eye", "rice paddy", "rice plants", "scarecrow", "straw mino cape", "three fingers"],
+#     "origin": ["japanese"],
+#     "pose": ["rising waist-deep from the mud, arms reaching"],
+#     "race": ["dorotabo"],
+#     "role": ["mud ghost"]}}
+#  ]}
+# ///

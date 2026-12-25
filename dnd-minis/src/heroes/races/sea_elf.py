@@ -82,3 +82,8 @@ class SeaElf(RaceKit):
 
 
 KIT = SeaElf()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/sea_elf.py", "race": {"key": "sea_elf", "name": "Sea Elf"}}
+# ///

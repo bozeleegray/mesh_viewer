@@ -144,3 +144,21 @@ def build(seed=1212):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nopperabo.py",
+#  "items": [
+#   {"id": "detail:nopperabo", "name": "Nopperabo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/nopperabo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["faceless", "lantern", "topknot"],
+#     "gear": ["kimono", "lantern", "obi"],
+#     "origin": ["japanese"],
+#     "pose": ["standing, hand raised, blank face"],
+#     "race": ["nopperabo"],
+#     "role": ["spirit"]}}
+#  ]}
+# ///

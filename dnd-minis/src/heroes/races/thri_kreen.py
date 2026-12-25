@@ -81,3 +81,8 @@ class ThriKreen(RaceKit):
 
 
 KIT = ThriKreen()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/thri_kreen.py", "race": {"key": "thri_kreen", "name": "Thri-kreen"}}
+# ///

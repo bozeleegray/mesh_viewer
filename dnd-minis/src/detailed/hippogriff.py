@@ -290,3 +290,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hippogriff.py",
+#  "items": [
+#   {"id": "detail:hippogriff", "name": "Hippogriff", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hippogriff.jpg", "hp": 19, "armor_class": 11, "challenge": 1.0, "stat_block": "Hippogriff (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["forest", "grassland", "hills", "mountain", "plane-of-air"],
+#     "features": ["eagle head", "feathered wings", "hooked beak", "hooves", "horse hindquarters", "horse tail", "talons"],
+#     "gear": ["fence post"],
+#     "pose": ["rearing, wings raised"],
+#     "race": ["hippogriff"],
+#     "role": ["flying mount"],
+#     "weapons": ["beak", "talons"]}}
+#  ]}
+# ///

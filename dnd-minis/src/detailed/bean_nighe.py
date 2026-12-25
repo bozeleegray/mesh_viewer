@@ -526,3 +526,21 @@ def build(seed=1745):
 def measure_height(m):
     """Top of the hood above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bean_nighe.py",
+#  "items": [
+#   {"id": "detail:bean_nighe", "name": "Bean-nighe", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/bean_nighe.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["water"],
+#     "features": ["hood", "hooked nose", "lank hair", "single tooth", "stream", "webbed feet"],
+#     "gear": ["hooded plaid", "shirt", "shroud", "wash tub", "washing beetle"],
+#     "origin": ["scottish"],
+#     "pose": ["kneeling at a stream, wringing a shroud"],
+#     "race": ["bean-nighe"],
+#     "role": ["omen"]}}
+#  ]}
+# ///

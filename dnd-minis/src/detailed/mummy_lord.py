@@ -374,3 +374,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mummy_lord.py",
+#  "items": [
+#   {"id": "detail:mummy_lord", "name": "Mummy Lord", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/mummy_lord.jpg", "hp": 97, "armor_class": 17, "challenge": 15.0, "stat_block": "Mummy Lord (SRD 5.1)", "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning", "necrotic"],
+#     "environment": ["desert", "ruins", "shadowfell", "temple", "tomb"],
+#     "features": ["crown", "glaring eye", "linen wraps", "long claws", "rotted mouth", "royal beard"],
+#     "gear": ["bead collar", "canopic jar", "double crown", "gold bands", "nemes headcloth", "sarcophagus", "scarab pectoral", "scepter", "shendyt apron"],
+#     "immunity": ["bludgeoning", "necrotic", "piercing", "poison", "slashing"],
+#     "origin": ["egyptian"],
+#     "pose": ["risen, claw reaching, scepter planted"],
+#     "race": ["mummy lord"],
+#     "role": ["tomb ruler"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["claws", "curse", "scepter"]}}
+#  ]}
+# ///

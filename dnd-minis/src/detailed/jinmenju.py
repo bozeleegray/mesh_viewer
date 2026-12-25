@@ -334,3 +334,20 @@ def build(seed=8585):
 def measure_height(m):
     """Top of the canopy above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jinmenju.py",
+#  "items": [
+#   {"id": "detail:jinmenju", "name": "Jinmenju", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/jinmenju.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["mountain"],
+#     "features": ["calyx", "fallen fruit", "flowers", "gnarled tree", "human-faced fruit", "laugh lines", "laughing", "leaf sprays", "valley stream"],
+#     "origin": ["chinese", "japanese"],
+#     "pose": ["spreading its boughs hung with laughing faces over a valley stream"],
+#     "race": ["jinmenju"],
+#     "role": ["laughing tree"]}}
+#  ]}
+# ///

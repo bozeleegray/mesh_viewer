@@ -45,3 +45,8 @@ class Shifter(RaceKit):
 
 
 KIT = Shifter()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/shifter.py", "race": {"key": "shifter", "name": "Shifter"}}
+# ///

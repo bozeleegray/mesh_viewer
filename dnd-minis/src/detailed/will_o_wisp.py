@@ -259,3 +259,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/will_o_wisp.py",
+#  "items": [
+#   {"id": "detail:will_o_wisp", "name": "Will-o'-Wisp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/will_o_wisp.jpg", "hp": 22, "armor_class": 19, "challenge": 2.0, "stat_block": "Will-o'-Wisp (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["lightning"],
+#     "environment": ["forest", "swamp", "urban"],
+#     "features": ["face", "flame licks", "glowing orb", "hovering", "mist"],
+#     "gear": ["lantern", "walking staff"],
+#     "immunity": ["lightning", "poison"],
+#     "origin": ["britannic", "germanic", "irish", "scottish"],
+#     "pose": ["hovering"],
+#     "race": ["will-o'-wisp"],
+#     "resistance": ["acid", "bludgeoning", "cold", "fire", "necrotic", "piercing", "slashing", "thunder"],
+#     "role": ["lurer"]}}
+#  ]}
+# ///

@@ -755,3 +755,22 @@ ARCTIC_HALLS = {
 great_dome.open_view = (("dome",),)
 turf_longhouse.open_view = (("roof",),)
 bone_hut.open_view = (("cover",),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_halls.py",
+#  "items": [
+#   {"id": "village:arctic_bone_hut", "name": "Whalebone Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_bone_hut.jpg", "function": "bone_hut",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_great_dome", "name": "Communal Snow Dome", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/arctic_great_dome.jpg", "function": "great_dome",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_turf_longhouse", "name": "Turf Longhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_turf_longhouse.jpg", "function": "turf_longhouse",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

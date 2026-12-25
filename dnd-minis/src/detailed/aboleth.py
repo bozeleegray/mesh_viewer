@@ -298,3 +298,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/aboleth.py",
+#  "items": [
+#   {"id": "detail:aboleth", "name": "Aboleth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/aboleth.jpg", "hp": 135, "armor_class": 17, "challenge": 10.0, "stat_block": "Aboleth (SRD 5.1)", "engraved": "HP 135",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "damage": ["acid", "bludgeoning", "psychic"],
+#     "environment": ["caves", "plane-of-water", "sewer", "underdark", "water"],
+#     "features": ["eel body", "fins", "gills", "slime", "tentacles", "three eyes"],
+#     "pose": ["reared from a pool, tentacles lashing"],
+#     "race": ["aboleth"],
+#     "role": ["mastermind"],
+#     "weapons": ["tail", "tentacles"]}}
+#  ]}
+# ///

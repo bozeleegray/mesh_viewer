@@ -170,3 +170,8 @@ class Monk(ClassKit):
 
 
 KIT = Monk()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/monk.py", "class": {"key": "monk", "name": "Monk"}}
+# ///

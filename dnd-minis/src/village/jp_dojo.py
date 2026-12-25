@@ -338,3 +338,15 @@ jp_dojo.open_el = 66.0                 # #563: steeper, so the props along the w
 JP_DOJO = {
     "jp_dojo": ("Training Hall", (3, 2), jp_dojo),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_dojo.py",
+#  "items": [
+#   {"id": "village:jp_dojo", "name": "Training Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_dojo.jpg", "function": "jp_dojo",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

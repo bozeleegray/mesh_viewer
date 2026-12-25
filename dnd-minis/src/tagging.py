@@ -21,6 +21,7 @@ import os
 import struct
 import subprocess
 
+import embedded
 from environments import ENVIRONMENTS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,10 +108,11 @@ def environments(key):
 
 
 def figure_records(src=HERE):
-    """Every figure of catalog.py and build_detail.py, in roster order."""
+    """Every figure of catalog.py and build_detail.py, in roster order. Listed modules that are not there are left out:
+    a catalog that files were imported into one by one can hold a roster that is newer than the rest."""
     src = os.path.abspath(src)
     out = []
-    models = _detail_models(src)
+    models = {k: m for k, m in _detail_models(src).items() if os.path.isfile(_module_path(src, m))}
     bases = _literal(_parse(os.path.join(src, "minilib.py")), "BASES") or {}
     cat_tree = _parse(os.path.join(src, "catalog.py"))
     cat_tags = _literal(cat_tree, "CATALOG_TAGS") or {}
@@ -139,6 +141,12 @@ def record(script, key, src=HERE):
     for r in figure_records(src):
         if r["script"] == script and r["key"] == key:
             return r
+    found = embedded.find(script, key, "detailed") if script == "detail" and src == HERE else None
+    if found:  # in no roster: a file imported on its own
+        meta, tags = _module_info(src, found[0])
+        rec = _record(script, key, meta.get("name", key), meta.get("size", ""), meta.get("diam"), meta.get("height"), tags,
+                      _rel(src, _module_path(src, found[0])))
+        return dict(rec, environments=rec["environments"] or found[1]["tags"].get("environment", []))
     raise KeyError(f"{script}:{key}")
 
 

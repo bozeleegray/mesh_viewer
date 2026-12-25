@@ -264,3 +264,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/barghest.py",
+#  "items": [
+#   {"id": "detail:barghest", "name": "Barghest", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/barghest.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["grassland", "hills", "tomb", "urban"],
+#     "features": ["black dog", "churchyard", "claws", "fangs", "fur", "giant dog", "gravestone", "hackles", "lantern", "saucer eyes", "shaggy coat"],
+#     "origin": ["britannic"],
+#     "pose": ["forepaws up on a fallen gravestone, head low, glaring"],
+#     "race": ["barghest"],
+#     "role": ["death omen"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

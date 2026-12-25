@@ -66,3 +66,8 @@ class Tabaxi(RaceKit):
 
 KIT = Tabaxi()
 KIT.tail = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/tabaxi.py", "race": {"key": "tabaxi", "name": "Tabaxi"}}
+# ///

@@ -160,3 +160,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grimlock.py",
+#  "items": [
+#   {"id": "detail:grimlock", "name": "Grimlock", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/grimlock.jpg", "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Grimlock (SRD 5.1)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["caves", "plane-of-earth", "ruins", "sewer", "shadowfell", "tomb", "underdark"],
+#     "features": ["claws", "eyeless", "flared nostrils", "gray skin", "jagged teeth"],
+#     "gear": ["loincloth", "tooth necklace"],
+#     "pose": ["hunched stalk, club raised"],
+#     "race": ["grimlock"],
+#     "role": ["brute"],
+#     "weapons": ["spiked bone club"]}}
+#  ]}
+# ///

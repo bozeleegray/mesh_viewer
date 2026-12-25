@@ -30,3 +30,22 @@ def build(seed=7408):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_gold_dragon.py",
+#  "items": [
+#   {"id": "detail:young_gold_dragon", "name": "Young Gold Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_gold_dragon.jpg", "hp": 178, "armor_class": 18, "challenge": 10.0, "stat_block": "Young Gold Dragon (SRD 5.1)", "engraved": "HP 178",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["fire", "piercing", "slashing"],
+#     "environment": ["forest", "grassland"],
+#     "features": ["claws", "frills", "open mouth", "scales", "spines", "swept horns", "tail", "whiskers", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["fire"],
+#     "pose": ["rearing"],
+#     "race": ["young gold dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///
