@@ -383,6 +383,7 @@ ENVIRONMENTS = {
     "nothic": ("repo", ["caves", "underdark"]),
     "behir": ("repo", ["caves", "underdark"]),
     "umber_hulk": ("repo", ["caves", "underdark"]),
+    "displacer_beast": ("repo", ["forest", "feywild"]),
     "dragon_turtle": ("repo", ["water", "coast"]),
     "hook_horror": ("repo", ["caves", "underdark"]),
     "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),

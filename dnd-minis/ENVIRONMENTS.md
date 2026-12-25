@@ -328,7 +328,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (53)
+## feywild (54)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -345,6 +345,7 @@ Figures tagged `any` are listed once, at the end.
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Displacer Beast | `displacer_beast` | monster | L | repo |
 | Drider | `drider` | monster | L | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Giant Spider | `giant_spider` | monster | L | srd |
@@ -386,7 +387,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (142)
+## forest (143)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -417,6 +418,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Displacer Beast | `displacer_beast` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
 | Enenra | `enenra` | monster | M | repo |
