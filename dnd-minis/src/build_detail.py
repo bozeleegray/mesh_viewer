@@ -322,6 +322,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "bakeneko": "detailed.bakeneko",
           "barbed_devil": "detailed.barbed_devil",
           "spined_devil": "detailed.spined_devil",
+          "shadow_demon": "detailed.shadow_demon",
           "bake_kani": "detailed.bake_kani",
           "oni": "detailed.oni",
           "nuribotoke": "detailed.nuribotoke",

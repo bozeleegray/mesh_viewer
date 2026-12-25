@@ -82,6 +82,7 @@ HP = {
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
+    "shadow_demon": None,  # no SRD stat block
     "bake_kani": "Folklore",
     "oni": "HP 110",
     "nuribotoke": "Folklore",

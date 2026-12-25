@@ -284,6 +284,7 @@ ENVIRONMENTS = {
     "sleipnir": ("repo", ["grassland", "mountain"]),
     "specter": ("srd", ["ruins", "shadowfell", "tomb", "underdark", "urban"]),
     "spined_devil": ("assigned", ["nine-hells"]),
+    "shadow_demon": ("assigned", ["abyss"]),
     "spirit_naga": ("srd", ["astral-plane", "caves", "desert", "forest", "jungle", "mountain", "ruins",
         "temple", "underdark"]),
     "sprite": ("srd", ["feywild", "forest", "swamp"]),
