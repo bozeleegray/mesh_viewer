@@ -373,6 +373,7 @@ HP = {
     "carrion_crawler": None,  # no SRD stat block
     "remorhaz": "HP 195",
     "balor_demon": "HP 287",
+    "goristro": None,  # no SRD stat block
     "galeb_duhr": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",

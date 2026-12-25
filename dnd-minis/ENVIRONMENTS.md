@@ -18,6 +18,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Glabrezu | `glabrezu` | monster | L | srd |
 | Gnoll | `gnoll` | monster | M | srd |
+| Goristro | `goristro` | monster | L | repo |
 | Hezrou | `hezrou` | monster | L | srd |
 | Lamia | `lamia` | monster | L | srd |
 | Marilith | `marilith` | monster | L | srd |
