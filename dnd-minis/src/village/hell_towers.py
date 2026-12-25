@@ -586,15 +586,16 @@ def summoning_circle(z):
     """Cutter: two rings, a seven-pointed star, marks between the rings and an eye in the middle, 0.5 mm deep."""
     lw = fdm_pick(0.65, 0.75)
     ring = lambda r, w: cyl(0, 0, z - 0.5, r + w / 2, 1.5, config.seg(96)) - cyl(0, 0, z - 1, r - w / 2, 3, config.seg(96))
-    m = [ring(10.2, lw), ring(7.3, lw), ring(2.6, lw)]
+    ri = fdm_pick(7.3, 8.0)                             # FDM: clear of the star, so no small islands stay between them
+    m = [ring(10.2, lw), ring(ri, lw), ring(2.6, lw)]
     p = [pol(7.3, 90 + 360 * k / 7) for k in range(7)]
     star = [Manifold.batch_hull([cyl(*p[k], z - 0.5, lw / 2, 1.5, 12), cyl(*p[(k + 2) % 7], z - 0.5, lw / 2, 1.5, 12)]) for k in range(7)]
     m.append(U(star) - cyl(0, 0, z - 1, 2.6, 3, 48))
     m += [cyl(*q, z - 0.5, fdm_pick(0.95, 1.4), 1.5, 24) for q in p]          # a round cup at each point of the star
     m.append(cyl(0, 0, z - 0.5, 1.2, 1.5, 32) if config.FDM else (cyl(0, -1.4, z - 0.5, 2.2, 1.5, 32) ^ cyl(0, 1.4, z - 0.5, 2.2, 1.5, 32)) - cyl(0, 0, z - 1, 0.4, 3, 12))
     for k in range(7):                                 # bars, forks and paired dots in turn, midway between the points
-        if k in (0, 3, 6) or (config.FDM and k % 2):
-            g = box(-0.45, 0.45, 7.3, 10.2, z - 0.5, z + 1)
+        if k in (0, 3, 6) or config.FDM:
+            g = box(-0.45, 0.45, ri, 10.2, z - 0.5, z + 1)
         elif k % 2:
             g = U([cyl(q * 0.95, 8.75, z - 0.5, 0.5, 1.5, 16) for q in (-1, 1)])
         else:
@@ -615,7 +616,7 @@ def pillar(sx, sy, z, rng):
         m.append(horn([(x + dx * 1.2, y + dy * 1.2, z + 21.6), (x + dx * 6.4, y + dy * 6.4, z + 22.0), (x + dx * 5.2, y + dy * 5.2, z + 29.5)], 1.3, fdm_pick(0.45, 0.6), 10))
     m.append(flame(x, y, z + 22.2, 6.0, 1.6, rng, 4))
     for f in range(4):
-        m.append(glyph(f + 2 * (sx + sy), 2.4, 2.4, -0.35, 0.2, fdm_pick(0.55, 0.7)).translate((0, -2.05, z + 0.35)).rotate((0, 0, 90 * f)).translate((x, y, 0)))
+        m.append(glyph(f + 2 * (sx + sy), 2.4, 2.4, -0.35, 0.2, fdm_pick(0.55, 0.92)).translate((0, -2.05, z + 0.35)).rotate((0, 0, 90 * f)).translate((x, y, 0)))
     return U(m)
 
 
@@ -750,13 +751,13 @@ def rd_lip(z, gap=None):
         - Manifold.cylinder(LIP + 0.6, r + 0.6, r - LIP, config.seg(96)).translate((0, 0, z - LIP - 0.81))
     lip = cyl(0, 0, z - 0.01, r, 1.8, config.seg(96)) - cyl(0, 0, z - 1, r - LIP, 9, config.seg(96))
     m = led + lip
-    return m if gap is None else m - sector(3.0, r + 0.02, gap[0] - 4, gap[1] + 4, z - 9, z + 9)
+    return m if gap is None else m - sector(3.0, r + 0.02, gap[0] - 5.5, gap[1] + 5.5, z - 9, z + 9)
 
 
 def rd_groove(z, gap=None):
     r = float(spire_r(z)) - T
     m = cyl(0, 0, z - 1, r + CLEAR, 3.1, config.seg(96)) - cyl(0, 0, z - 2, r - LIP - CLEAR, 9, config.seg(96))
-    return m if gap is None else m - sector(3.0, 30.0, gap[0] - 2.5, gap[1] + 2.5, z - 9, z + 9)
+    return m if gap is None else m - sector(3.0, 30.0, gap[0] - 4, gap[1] + 4, z - 9, z + 9)
 
 
 def bone_stair(z0, z1, a0, sweep, n, ri, ro):
@@ -791,7 +792,7 @@ def cage(x, y, z, L, r):
     zh = z - 0.45 * L
     m.append(cyl(x, y, zh - 0.55, r + 0.35, 1.1, 32) - cyl(x, y, zh - 2, r - 0.75, 4, 32))
     out = math.degrees(math.atan2(y, x))
-    m += [skull(x, y, z - L + 2.3, 3.0, out + 90), limb([(x - 1.4, y - 1.0, z - L + 1.3), (x + 1.4, y + 1.0, z - L + 1.3)], 0.6, 10)]
+    m += [skull(x, y, z - L + 2.3, fdm_pick(3.0, 3.4), out + 90), limb([(x - 1.4, y - 1.0, z - L + 1.3), (x + 1.4, y + 1.0, z - L + 1.3)], 0.6, 10)]
     return U(m)
 
 
