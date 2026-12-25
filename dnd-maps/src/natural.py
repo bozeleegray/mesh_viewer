@@ -122,6 +122,13 @@ def art(m):
             g = O.union([O.poly_outline(O.blob_points(b["center"], b["radius"], rng_for(m.key, "blob%d%s" % (i, k)),
                                                       9, b.get("irregular", 0.2)), rng, amp, 1.5)
                          for k, b in enumerate(bl)])
+        elif "line" in spec:                       # built walls stay straight (#46)
+            g = O.wall_band(spec["line"], float(spec.get("art_width", 1.0)))
+        elif "outline" in spec:
+            g = O.fix(Polygon(spec["outline"]))
+        elif "arc" in spec:
+            a = spec["arc"]
+            g = O.arc_band(a["center"], a["radii"], a.get("from", 0), a.get("to", 360))
         elif "band_of" in spec:
             base = named[spec["band_of"]]
             g = O.fix(base.difference(base.buffer(-float(spec.get("width", 1)))))

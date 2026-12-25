@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (91)
+## caves (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -179,6 +179,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
@@ -416,7 +417,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (149)
+## forest (150)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -567,6 +568,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1024,7 +1026,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## nine-hells (21)
+## nine-hells (22)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1032,6 +1034,7 @@ Figures tagged `any` are listed once, at the end.
 | Barbed Devil | `barbed_devil` | monster | M | srd |
 | Bearded Devil | `bearded_devil` | monster | M | srd |
 | Bone Devil | `bone_devil` | monster | L | srd |
+| Cambion | `cambion` | monster | M | assigned |
 | Cerberus | `cerberus` | monster | L | repo |
 | Chain Devil | `chain_devil` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
@@ -1120,7 +1123,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (85)
+## ruins (86)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1187,6 +1190,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Redcap | `redcap` | monster | S | repo |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Scarecrow | `scarecrow` | monster | M | repo |
@@ -1210,7 +1214,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## sewer (27)
+## sewer (28)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1238,6 +1242,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
@@ -1411,7 +1416,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (49)
+## tomb (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1453,6 +1458,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Pixiu | `pixiu` | monster | M | repo |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -1465,7 +1471,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (96)
+## underdark (97)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1542,6 +1548,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
@@ -1566,7 +1573,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (145)
+## urban (148)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1587,6 +1594,7 @@ Figures tagged `any` are listed once, at the end.
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
+| Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Couatl | `couatl` | monster | M | srd |
@@ -1657,6 +1665,7 @@ Figures tagged `any` are listed once, at the end.
 | Oni | `oni` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
@@ -1709,6 +1718,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |

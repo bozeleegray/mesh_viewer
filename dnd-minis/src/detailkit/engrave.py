@@ -86,6 +86,7 @@ HP = {
     "rakshasa": "HP 110",
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
+    "scout_captain": None,  # no SRD stat block
     "nycaloth": None,  # no SRD stat block
     "jar_jinni": None,  # folklore, no SRD stat block
     "bakeneko": "Folklore",
@@ -105,6 +106,8 @@ HP = {
     "gas_spore_fungus": None,  # no SRD stat block
     "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
+    "poltergeist": None,  # no SRD stat block
+    "cambion": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
@@ -229,6 +232,7 @@ HP = {
     "omukade": "Folklore",
     "half_red_dragon_veteran": "HP 65",
     "gray_ooze": "HP 22",
+    "psychic_gray_ooze": "HP 37",
     "sagari": "Folklore",
     "jackalwere": "HP 18",
     "kudan": "Folklore",

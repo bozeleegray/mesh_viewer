@@ -17,6 +17,7 @@ from maplib import organic as O
 from maplib import style as ST
 from maplib.grid import cell, region, rng_for
 from maplib.palette import C
+from mapdata import TERRAIN
 from structures import _barrel, _crate, shape, xf, lrect
 from wild import _poly_pts
 
@@ -552,11 +553,15 @@ def draw_elevation(cv, ctx):
 def light_zones(m):
     """(bright, dim, dark) geometry for `lighting: {lights: [{at, bright, dim}]}`
     (radii in squares). Features with `blocks_sight: true` cast shadows and are
-    dark inside; everything outside the dim radius is dark."""
+    dark inside, and terrain kinds with `sight` (standing walls) cast shadows too.
+    Everything outside the dim radius is dark or, with `ambient: dim` (dusk), dim;
+    `dark_areas:` names terrain areas that are dark either way."""
+    L = m.d["lighting"]
     everywhere = box(-2, -2, 48, 36)
     bright, lit = Polygon(), Polygon()
     walls = [_rect(f) for f in m.features if f.get("blocks_sight")]
-    for lt in m.d["lighting"]["lights"]:
+    walls += [(c, r, c + 1, r + 1) for (c, r), k in sorted(m.kind.items()) if TERRAIN[k].get("sight")]
+    for lt in L["lights"]:
         lx, ly = lt["at"]
         shade = Polygon()
         for x0, y0, x1, y1 in walls:
@@ -566,12 +571,19 @@ def light_zones(m):
         full = O.fix(Point(lx, ly).buffer(float(lt["dim"]), resolution=48).difference(shade))
         lit = O.fix(lit.union(full))
         bright = O.fix(bright.union(full.intersection(Point(lx, ly).buffer(float(lt["bright"]), resolution=48))))
+    if L.get("ambient") == "dim":
+        dark = O.union([N.named_art(m, nm) for nm in L.get("dark_areas", [])])
+        bright = O.fix(bright.difference(dark))
+        return bright, O.fix(everywhere.difference(bright).difference(dark)), dark
     return bright, O.fix(lit.difference(bright)), O.fix(everywhere.difference(lit))
 
 
 def draw_light(cv, ctx, hatch):
     """Night view: hatched dim and dark zones over a blue tint, warm firelight."""
     bright, dim, dark = light_zones(ctx.m)
+    if ctx.m.d["lighting"].get("ambient") == "dim":
+        import ruin
+        ruin.draw_dusk(cv, ctx)
     for g, a, style, sp, lw in ((dim, 0.24, "diag", 0.25, 0.7), (dark, 0.5, "diag_dense", 0.12, 0.6)):
         ST.fill(cv, ctx, g, NIGHT, a)
         hatch(cv, ctx, N.gpath(cv, ctx, g), style, Color(0.08, 0.08, 0.18), lw=lw, spacing=sp)
