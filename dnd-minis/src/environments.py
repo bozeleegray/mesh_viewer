@@ -377,6 +377,7 @@ ENVIRONMENTS = {
     "kapre": ("repo", ["forest", "jungle"]),
     "frost_giant": ("srd", ["arctic", "mountain"]),
     "fire_giant": ("srd", ["desert", "mountain", "plane-of-fire", "underdark", "urban"]),
+    "stone_giant": ("repo", ["caves", "mountain", "underdark"]),
     "pirate_captain": ("repo", ["coast", "urban", "water"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),

@@ -94,7 +94,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (83)
+## caves (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -172,6 +172,7 @@ Figures tagged `any` are listed once, at the end.
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troglodyte | `troglodyte` | monster | M | repo |
@@ -843,7 +844,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (119)
+## mountain (120)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -939,6 +940,7 @@ Figures tagged `any` are listed once, at the end.
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Tatzelwurm | `tatzelwurm` | monster | M | repo |
 | Tengu | `tengu` | monster | M | repo |
@@ -1381,7 +1383,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (85)
+## underdark (86)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1460,6 +1462,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
