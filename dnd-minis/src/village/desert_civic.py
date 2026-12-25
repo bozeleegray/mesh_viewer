@@ -586,7 +586,7 @@ def desert_oasis_well(seed=281):
              + [cyl(x, y, 0, 4.0, 10) for x, y in ((-18.5, 18.0), (-16.5, -14.5), (18.5, 18.0), (-12.5, -20.0), (13.0, -20.5), (15.5, -18.0))]
              + [cyl(wx + sx * cp, wy + sy * cp, 0, 2.6, 10) for sx in (-1, 1) for sy in (-1, 1)])
     plate = ripple_plate(hp, rng, keep, pebbles=16)
-    base = U([plate] + parts) ^ box(-G + 0.05, G - 0.05, -G + 0.05, G - 0.05, -1, 200)
+    base = U([plate] + parts) ^ box(-G + 0.05, G - 0.05, -G + 0.05, G - 0.05, 0, 200)
     return {"base": base}
 
 

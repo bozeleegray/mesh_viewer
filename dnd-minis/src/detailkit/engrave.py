@@ -351,6 +351,7 @@ HP = {
     "zmey": "Folklore",
     "kapre": "Folklore",
     "frost_giant": "HP 149",  # SRD 5.2
+    "pirate_captain": "HP 84",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "behir": "HP 168",
@@ -361,6 +362,7 @@ HP = {
     "purple_worm": "HP 247",
     "carrion_crawler": None,  # no SRD stat block
     "remorhaz": "HP 195",
+    "balor_demon": "HP 287",
     "galeb_duhr": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
@@ -411,7 +413,10 @@ HP = {
     "gladiator": "HP 112",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
+    "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
+    "mammoth": "HP 126",
+    "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "bake_danuki": "Folklore",
     "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",
     # monsters, SRD 5.1 stat block of the base creature
