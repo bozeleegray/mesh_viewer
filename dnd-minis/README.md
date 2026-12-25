@@ -1208,6 +1208,15 @@ python build_village.py jp_temple_hall     # Temple Main Hall (#235): walls (pla
 python build_village.py jp_pagoda          # Three-Storey Pagoda (#236): ground (plate, platform, ground storey), tier1, tier2 and top, src/village/jp_pagoda.py; also writes sheets with the tiers lifted off
 ```
 
+Every village building carries its key engraved 0.4 mm into the underside of each piece that stands on the ground
+(mesh_viewer#1240). `buildings.py` wraps the whole `BUILDINGS` table in `vkit_terrain.engraved`, which finds the
+place nearest the middle of the underside where the key fits with the largest letters (up to a 4.4 mm font, split
+in two lines or turned along Y if that helps), so a new building needs no code for it. A builder may still place its
+own key with `engrave_key`. The one exception is the Sky Bridge (`forest_sky_bridge`): its 1.6 mm end plates are too
+thin. `build_village.py` also fails a ground piece that stands on nubs below its plate instead of a flat underside
+(`underside`, `contact_mm2` in the report; mesh_viewer#1239); a piece with locating pins below is listed in the
+`on_pins` attribute of its builder.
+
 | Path | Purpose |
 |---|---|
 | `src/detailkit/sdf.py` | Signed-distance voxel modelling (smooth union/subtraction, noise displacement) meshed by marching cubes into a Manifold. Apply part lists with `Field.apply_ops` / `field_from_ops` (see *Blend windows* below) |

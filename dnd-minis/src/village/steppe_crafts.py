@@ -104,7 +104,7 @@ def _sinew(x, y, z, L, rng):
     """Hank of sinew hung over a rail: a knot, a binding and a brush of strands."""
     sr = fdm_pick(0.4, 0.55)
     parts = [_ring(1.0, sr, "x").translate((x, y, z)), cyl(x, y, z - 2.6, 0.85, 1.0, 12),
-             cyl(x, y, z - 1.8, 0.65, 1.2, 12)]
+             cyl(x, y, z - 1.8, 0.65, 1.35, 12)]   # runs up into the rail, not just touching its underside
     for k in range(6):
         a = 2 * math.pi * k / 6
         parts.append(rod((x + 0.4 * math.cos(a), y + 0.4 * math.sin(a), z - 2.0),
@@ -147,7 +147,8 @@ def _glue_hearth(x, y, z, rng):
     for a in (30.0, 150.0, 270.0):
         parts.append(Manifold.sphere(0.8, 12).translate((x + 1.2 * math.cos(math.radians(a)), y + 1.2 * math.sin(math.radians(a)), z + 0.7)))
     zp = z + 1.1
-    pot = _loft([(0, 1.1, 1.1), (1.2, 1.9, 1.9), (2.3, 1.75, 1.75), (3.0, 1.35, 1.35), (3.5, 1.65, 1.65), (4.0, 1.7, 1.7)], 28)
+    # starts 0.2 mm into the embers: at their exact height the pot would only touch them along a line
+    pot = _loft([(-0.2, 1.05, 1.05), (1.2, 1.9, 1.9), (2.3, 1.75, 1.75), (3.0, 1.35, 1.35), (3.5, 1.65, 1.65), (4.0, 1.7, 1.7)], 28)
     if not config.FDM:
         pot = pot - cyl(0, 0, 3.3, 1.05, 2, 20)
     parts.append(pot.translate((x, y, zp)))

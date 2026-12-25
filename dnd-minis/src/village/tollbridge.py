@@ -364,7 +364,7 @@ def toll_bridge(seed=164):
     yo = YH - 0.9
     extras = [_ivy(ab_x0 + 1.5, ab_x1 - 1.0, -YH + 0.7, 0.4, ZD - 1.0, np.random.default_rng(seed + 5)),
               _post_lamp(-0.2, -yo, ZD + 13.0), _crow(13.4, yo - fdm_pick(0.15, 0.4), ZD + 13.3, rot=180.0)]
-    bridge = U([abut, hut, deck, ramp, rails, barrier] + bents + extras)
+    bridge = U([abut, hut, deck, ramp, rails, barrier] + bents + extras) ^ box(-50, 50, -50, 50, 0, 200)
 
     # ---- roof
     roof, _ = gable_roof(w, d, hw, np.random.default_rng(seed + 1), pitch=50, kind="shingle", oe=1.7, og=2.0,

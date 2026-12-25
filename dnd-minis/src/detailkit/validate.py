@@ -65,9 +65,12 @@ def surface_split(tm, z):
 
 
 def validate(m, footprint_radius=None, size_class="M", min_feature=None, thin_tolerance=0.01,
-             footprint_box=None, skip_below_z=None):
+             footprint_box=None, skip_below_z=None, plain=None):
     """Returns (ok, report dict). footprint_radius: max XY distance from the origin.
     footprint_box: (xmin, xmax, ymin, ymax) alternative for square footprints.
+    plain: the same model before its key was engraved. Wall thickness is then measured on it, so that the
+    engraving does not move the random samples and tip a model that is close to the tolerance; every other
+    check is made on m.
     Draft quality is a preview, not a print file: as the triangle range is not enforced there, the
     thin-sample tolerance is doubled, because coarser voxels and circle segments put more samples on
     facet corners and groove lips (#83). Print quality keeps the full limit."""
@@ -84,7 +87,10 @@ def validate(m, footprint_radius=None, size_class="M", min_feature=None, thin_to
         rep["footprint_r"] = round(float(np.sqrt(v[:, 0] ** 2 + v[:, 1] ** 2).max()), 2)
     if footprint_box is not None:
         rep["footprint_xy"] = [round(float(x), 2) for x in (v[:, 0].min(), v[:, 0].max(), v[:, 1].min(), v[:, 1].max())]
-    if skip_below_z is None:
+    if plain is not None:
+        th = wall_thickness(plain, to_trimesh(plain))
+        thin = float(np.mean(th < 0.9 * mf)) if len(th) else 1.0
+    elif skip_below_z is None:
         th = wall_thickness(m, tm)
         thin = float(np.mean(th < 0.9 * mf)) if len(th) else 1.0
     else:

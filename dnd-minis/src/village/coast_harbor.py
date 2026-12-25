@@ -611,7 +611,8 @@ def _lh_tower(rng):
               box(-dw / 2 - 2, dw / 2 + 2, -LH_R0 - 5, -LH_R0, -1, 20)])
     plate = shingle_plate(G - 0.2, G - 0.2, rng, keep)
     extra = _lh_dressing()
-    return U([plate, body, rocks, pots, coil, extra] + treads + casks)
+    # the corbel of the lowest stair tread would reach through the plate: keep the underside flat
+    return U([plate, body, rocks, pots, coil, extra] + treads + casks) ^ box(-G, G, -G, G, 0, 200)
 
 
 def _lh_dressing():

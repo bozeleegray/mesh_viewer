@@ -340,7 +340,7 @@ def forest_moonwell(seed=320):
     keep_out += [(0.0, -20.0, 4.5), (-7.0, 18.0, 4.0)] + [(12.5, 21.5, 2.5), (-21.5, 9.5, 2.0), (22.3, -9.5, 2.0), (-13.5, -22.5, 2.0)]
     plate = _moss_plate(rng, keep_out)
     hx = G - 0.05
-    base = U([plate, pool, path, bowl, b1, b2] + knot + [charm] + stones + shrooms) ^ box(-hx, hx, -hx, hx, -1, 100)
+    base = U([plate, pool, path, bowl, b1, b2] + knot + [charm] + stones + shrooms) ^ box(-hx, hx, -hx, hx, 0, 100)
     return {"base": base}
 
 

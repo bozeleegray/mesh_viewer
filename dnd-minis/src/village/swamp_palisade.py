@@ -104,7 +104,7 @@ def _segment(seed, skulls):
             parts.append(sk.translate((0, 0, -3.0 * k)).rotate((t, 0, 0)).translate((x, ty, tz)))
     parts += [reeds(-9.0, -10.0, 4, rng, spread=1.0, h=(5.0, 8.0)), reeds(9.5, 8.5, 4, rng, spread=1.0, h=(5.0, 8.0)),
               lily_pad(-3.5, -10.5, 1.6, rng), lily_pad(4.5, 9.5, 1.5, rng)]
-    return U(parts) ^ box(-HX, HX, -HX, HX, -1, 100)
+    return U(parts) ^ box(-HX, HX, -HX, HX, 0, 100)
 
 
 def palisade_gate(seed=309):
