@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (46)
+## arctic (47)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -53,6 +53,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Krampus | `krampus` | monster | M | repo |
+| Mammoth | `mammoth` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Medusa | `medusa` | monster | M | srd |
@@ -525,7 +526,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (100)
+## grassland (101)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -593,6 +594,7 @@ Figures tagged `any` are listed once, at the end.
 | Lamia | `lamia` | monster | L | srd |
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Lion | `lion` | monster | L | srd |
+| Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Nurikabe | `nurikabe` | monster | L | repo |

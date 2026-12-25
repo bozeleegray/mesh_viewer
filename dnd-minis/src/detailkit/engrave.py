@@ -412,6 +412,7 @@ HP = {
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "triceratops": "HP 114",
+    "mammoth": "HP 126",
     "bake_danuki": "Folklore",
     "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",
     # monsters, SRD 5.1 stat block of the base creature
