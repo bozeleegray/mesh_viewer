@@ -11,8 +11,8 @@ Sources
             every environment but v1 did not (lizardfolk, quasit), only v1 is used. A list that contains "Any"
             is stored as "any" alone. Environments with no counterpart here (volcano) are dropped.
 - variant   copied from the base creature (goblin boss and goblin shaman from goblin, guard captain from guard,
-            young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer from kobold, skeleton mage from
-            skeleton, bugbear stalker from bugbear, troll limb from troll).
+            young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer and winged kobold from
+            kobold, skeleton mage from skeleton, bugbear stalker from bugbear, troll limb from troll).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
 - assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
             "feywild" plus where each figure would lie in wait. Change freely.
@@ -29,6 +29,7 @@ ENVIRONMENTS = {
     "mind_flayer": ("repo", ["caves", "underdark"]),
     "piercer": ("repo", ["caves", "underdark"]),
     "grell": ("repo", ["caves", "underdark"]),
+    "myconid_sovereign": ("repo", ["caves", "underdark"]),
     "flumph": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
@@ -49,6 +50,8 @@ ENVIRONMENTS = {
     "beggar": ("assigned", ["urban"]),
     "blacksmith": ("assigned", ["urban"]),
     "beholder": ("repo", ["caves", "underdark"]),
+    "beholder_zombie": ("repo", ["tomb", "shadowfell", "underdark", "urban"]),
+    "spectator": ("repo", ["ruins", "underdark"]),
     "black_bear": ("srd", ["forest", "mountain"]),
     "blink_dog": ("srd", ["feywild", "forest", "grassland", "jungle"]),
     "boar": ("srd", ["forest", "grassland", "hills"]),
@@ -110,10 +113,17 @@ ENVIRONMENTS = {
     "erinyes": ("srd", ["nine-hells"]),
     "ettercap": ("srd", ["forest", "jungle", "swamp"]),
     "ettin": ("srd", ["hills", "mountain", "ruins", "underdark"]),
+    "hill_giant": ("srd", ["feywild", "forest", "hills", "mountain", "plane-of-earth", "ruins"]),
     "farmer": ("assigned", ["urban"]),
     "fire_elemental": ("srd", ["laboratory", "plane-of-fire"]),
     "flameskull": ("repo", ["tomb"]),
+    "flaming_skeleton": ("repo", ["tomb", "shadowfell", "underdark", "urban"]),
     "demilich": ("repo", ["tomb"]),
+    "death_tyrant": ("repo", ["ruins", "tomb", "underdark"]),
+    "bone_naga": ("repo", ["ruins", "temple", "tomb"]),
+    "helmed_horror": ("repo", ["laboratory", "ruins"]),
+    "winged_kobold": ("variant", ["arctic", "caves", "coast", "desert", "forest", "grassland",
+        "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"]),
     "animated_broom": ("repo", ["urban"]),
     "flesh_golem": ("srd", ["any"]),
     "flying_sword": ("srd", ["laboratory", "ruins"]),
@@ -148,6 +158,9 @@ ENVIRONMENTS = {
     "mammoth": ("repo", ["arctic", "grassland"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),
+    "ankylosaurus": ("repo", ["forest", "jungle"]),
+    "assassin": ("srd", ["desert", "forest", "jungle", "sewer", "urban"]),
+    "cloud_giant": ("srd", ["mountain", "plane-of-air"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),
@@ -246,6 +259,8 @@ ENVIRONMENTS = {
     "priestess": ("assigned", ["urban"]),
     "pseudodragon": ("srd", ["coast", "desert", "forest", "hills", "jungle", "mountain", "swamp", "urban"]),
     "quasit": ("srd", ["abyss"]),
+    "arcanaloth": ("assigned", ["abyss", "nine-hells"]),
+    "mezzoloth": ("assigned", ["abyss", "nine-hells"]),
     "rakshasa": ("srd", ["abyss", "desert", "forest", "grassland", "hills", "jungle", "nine-hells", "swamp",
         "urban"]),
     "reef_shark": ("srd", ["water"]),
@@ -332,6 +347,7 @@ ENVIRONMENTS = {
     "ao_andon": ("repo", ["urban"]),
     "apep": ("repo", ["desert"]),
     "awakened_shrub": ("srd", ["forest", "jungle", "laboratory", "swamp"]),
+    "tree_blight": ("repo", ["forest"]),
     "axe_beak": ("srd", ["forest", "grassland", "hills", "jungle", "swamp"]),
     "azer": ("srd", ["caves", "plane-of-fire"]),
     "azukiarai": ("repo", ["water"]),
@@ -372,11 +388,15 @@ ENVIRONMENTS = {
     "zmey": ("repo", ["mountain", "hills", "forest"]),
     "kapre": ("repo", ["forest", "jungle"]),
     "frost_giant": ("srd", ["arctic", "mountain"]),
+    "fire_giant": ("srd", ["desert", "mountain", "plane-of-fire", "underdark", "urban"]),
+    "stone_giant": ("repo", ["caves", "mountain", "underdark"]),
+    "storm_giant": ("repo", ["coast", "water"]),
     "pirate_captain": ("repo", ["coast", "urban", "water"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
     "behir": ("repo", ["caves", "underdark"]),
     "umber_hulk": ("repo", ["caves", "underdark"]),
+    "displacer_beast": ("repo", ["forest", "feywild"]),
     "dragon_turtle": ("repo", ["water", "coast"]),
     "hook_horror": ("repo", ["caves", "underdark"]),
     "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),

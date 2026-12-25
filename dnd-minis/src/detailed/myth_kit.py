@@ -1,4 +1,4 @@
-"""Kit for the upright myth figures of #172 (Anubis, Sobek, Pazuzu, Lamashtu, Kusarikku, Humbaba): one
+"""Kit for the upright myth figures of #172 (Anubis, Sobek, Pazuzu, Lamashtu, Kusarikku): one
 builder for a human-kit body with a swapped head and feet, plus parts several of them share: a placed
 (rotated, scaled) primitive, a pair of feathered wings, eagle talons and a scorpion's tail.
 

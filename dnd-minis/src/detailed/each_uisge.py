@@ -4,7 +4,7 @@ A rider who mounts it is stuck fast to its hide; the horse plunges into the dept
 the liver washes ashore. Here it surges out of a breaking sea wave toward the shingle, forequarters reared,
 forelegs striking, with a mane of bladderwrack and a torn plaid from its last rider still stuck to its flank.
 
-Body on the Horse kit (`horse.horse_ops`, as for the Kelpie and the Nightmare), pitched up 24 degrees about
+Body on the Horse kit (`horse.horse_ops`, as for the Nightmare), pitched up 24 degrees about
 the hips (`Pitched`, a rotation wrapper round every primitive) and sunk so that the hindquarters are in the
 sea. The Kelpie stands on a loch shore with drips and wet weed; this figure is at sea, reared, with
 bladderwrack (fronds with air bladders), barnacle and limpet clusters, and the plaid.

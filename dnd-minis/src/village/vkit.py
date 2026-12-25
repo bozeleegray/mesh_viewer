@@ -28,6 +28,36 @@ def clean(m, min_vol=0.5):
     return U(keep) if keep else m
 
 
+def shared_edges(m):
+    """End points (n, 2, 3) of the edges that more than two faces share once equal vertices are merged, as every
+    program that reads the STL does: there two parts, or two hollows, meet exactly along a line (#1279)."""
+    mesh = m.to_mesh()
+    v, inv = np.unique(np.asarray(mesh.vert_properties)[:, :3].astype(np.float32), axis=0, return_inverse=True)
+    f = inv.reshape(-1)[np.asarray(mesh.tri_verts).astype(np.int64)]
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    key, n = np.unique(e[:, 0] * len(v) + e[:, 1], return_counts=True)
+    key = key[n > 2]
+    return v[np.stack([key // len(v), key % len(v)], axis=1)].astype(float)
+
+
+def weld(m, r=0.15, rounds=4):
+    """Overlap the parts of a piece that only touch along a line, by a bead of radius r along each contact (#1279).
+    Such a contact is open to a slicer's choice of outlines, and it can print as a gap or as a false layer. A piece in
+    several bodies is returned as it is: a bead must not hide a loose part from the single-body check."""
+    if len(m.decompose()) > 1:
+        return m
+    x0, y0, z0, x1, y1, z1 = m.bounding_box()
+    for k in range(rounds):
+        edges = shared_edges(m)
+        if not len(edges):
+            break
+        # turned at odd angles, and a little larger each round, so that no bead brings a new exact contact
+        ball = Manifold.sphere(r * (1 + 0.13 * k), 8).rotate((17.0 + 9 * k, 31.0, 47.0))
+        beads = [Manifold.batch_hull([ball.translate(tuple(a)), ball.translate(tuple(b))]) for a, b in edges]
+        m = m + (U(beads) ^ box(x0, x1, y0, y1, z0, z1))
+    return m
+
+
 def U(parts):
     parts = [p for p in parts if p is not None and not p.is_empty()]
     if not parts:

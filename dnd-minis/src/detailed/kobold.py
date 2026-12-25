@@ -31,6 +31,7 @@ they are.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
+import copy
 import math
 
 import numpy as np
@@ -416,10 +417,15 @@ def kobold_skin(f, vent, dors, w_fine, w_plate, w_limb, Mt, origin, Mh, head_c, 
     f.d[idx] = (f.d[idx] + disp).astype(np.float32)
 
 
-def dorsal_spines(f, dors, s0, s1, seed):
+def dorsal_spines(f, dors, s0, s1, seed, rooted=False):
     """Small recurved spines along the dorsal midline from s0 to s1 on the BodyLine `dors`: tallest over
     the shoulders, shrinking down the back and along the tail, each laterally flattened, standing out
-    along the surface normal and raked back. FDM: low rounded keels."""
+    along the surface normal and raked back. FDM: low rounded keels. rooted: find each spine's foot on the bare
+    body. Without it a foot can land on the spine before it, and the row then climbs off the tail (#1310)."""
+    body = f
+    if rooted:
+        body = copy.copy(f)
+        body.d = f.d.copy()
     rng = np.random.default_rng(seed + 11)
     s = s0
     j = 0
@@ -428,9 +434,9 @@ def dorsal_spines(f, dors, s0, s1, seed):
         hh = float(np.interp(u, [0, 0.12, 0.3, 0.5, 0.75, 1.0], [0.3, 0.5, 0.5, 0.38, 0.26, 0.18])) * (1 + 0.12 * math.sin(j * 2.3))
         i = int(np.clip(np.searchsorted(dors.s, s), 0, len(dors.s) - 1))
         p, tg, ow = dors.P[i], dors.T[i], dors.F[i]
-        q = f.surface_point(p, ow, t_max=3.5)
+        q = body.surface_point(p, ow, t_max=3.5)
         if q is not None:
-            nq = grad(f, q)
+            nq = grad(body, q)
             ow = _n(nq - tg * (nq @ tg))
             if config.FDM:
                 f.add(Ellipsoid(q - ow * 0.08, (0.48, 0.34 + 0.4 * hh, 0.58), np.stack([np.cross(ow, tg), ow, tg], 1)), k=0.15)
@@ -865,12 +871,13 @@ def crude_dagger(f, c, axis, flat, blade=3.0, seed=0):
 # ------------------------------------------------------------------ figure
 def build_figure(pose, gear, seed):
     """pose: dict of joint positions (z above the base top). gear(f, ctx) adds weapons and clothing.
-    pose["scale"] (default 1.0) scales the finished figure about the centre of the base top."""
+    pose["scale"] (default 1.0) scales the finished figure about the centre of the base top. pose["ground"] (default 0)
+    is the height the feet stand at, for a figure on a rock that gear() builds; pose["vox"] the voxel size."""
     D = 25.0
     R_b, H, R_top = base_dims(D)
-    h = config.vox(0.07)
+    h = config.vox(pose.get("vox", 0.07))
     Z = lambda q: np.array([q[0], q[1], H + q[2]], float)
-    g = H + 0.05
+    g = H + 0.05 + pose.get("ground", 0.0)
     ops = []
     lean = rot_matrix(pose["lean"], 0, 0)
     pc = Z(pose["pelvis"])
@@ -932,6 +939,8 @@ def build_figure(pose, gear, seed):
     lo[:2] = np.minimum(lo[:2], -R_top)
     hi[:2] = np.maximum(hi[:2], R_top)
     hi[2] = max(hi[2], H + pose.get("z_top", 24.0))
+    if "ground" in pose:  # room for the rock below the feet
+        lo[2] = min(lo[2], H - 1.0)
     f = Field(lo, hi, h)
     f.apply_ops(ops)
     # ---- graded scales
@@ -976,7 +985,7 @@ def build_figure(pose, gear, seed):
         f.apply(p, op, k)
     # ---- crest: small recurved spines from the nape down the spine and most of the tail, shrinking aft
     s_nape = float(dors.s[dors.tree.query(neck1)[1]])
-    dorsal_spines(f, dors, s_nape - 0.2, dors.L * 0.82, seed)
+    dorsal_spines(f, dors, s_nape - 0.2, dors.L * 0.82, seed, rooted=pose.get("rooted_spines", False))
     ctx = {"Z": Z, "H": H, "tor": tor, "lean": lean, "pc": pc, "arms": arms, "sh": sh, "head_c": head_c, "head_R": head_R,
            "neck0": neck0, "neck1": neck1}
     gear(f, ctx)
