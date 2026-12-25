@@ -489,6 +489,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "mammoth": "detailed.mammoth",
           "tarrasque": "detailed.tarrasque",
           "awakened_tree": "detailed.awakened_tree",
+          "modron_monodrone": "detailed.modron_monodrone",
           "swarm_of_rats": "detailed.swarm_of_rats",
           "air_elemental": "detailed.air_elemental", "earth_elemental": "detailed.earth_elemental",
           "fire_elemental": "detailed.fire_elemental", "water_elemental": "detailed.water_elemental",
