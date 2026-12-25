@@ -32,3 +32,5 @@ rustic_farmyard: {w: 2, h: 1, issue: 163}
 rustic_toll_bridge: {w: 3, h: 1, issue: 164}
 rustic_brewhouse: {w: 2, h: 2, issue: 165}
 rustic_palisade_gate: {w: 3, h: 1, issue: 166}
+# Mountain Stone Town set (#14)
+mtn_mine_entrance: {w: 2, h: 2, issue: 350}
