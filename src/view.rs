@@ -46,6 +46,9 @@ impl RenderMode {
     }
 }
 
+/// Background of the 3D view that goes with the panels.
+pub const DARK_BACKGROUND: [u8; 3] = [30, 25, 22];
+
 /// Display settings that stay the same when another model is opened.
 pub struct ViewSettings {
     /// X-ray: every part is drawn at most `xray_alpha` opaque.
@@ -72,7 +75,7 @@ impl Default for ViewSettings {
             xray_alpha: 0.35,
             visibility: Visibility::All,
             render_mode: RenderMode::Shaded,
-            background: [31, 33, 38],
+            background: DARK_BACKGROUND,
             show_grid: true,
             show_axes: false,
             show_bbox: false,

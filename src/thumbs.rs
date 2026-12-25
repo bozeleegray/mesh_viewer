@@ -158,6 +158,11 @@ impl Thumbnails {
 }
 
 fn cache_dir() -> Option<PathBuf> {
+    cache_root().map(|d| d.join("thumbs"))
+}
+
+/// The program's folder in the user's cache folder.
+pub fn cache_root() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").map(PathBuf::from);
     let base = if cfg!(target_os = "macos") {
         home?.join("Library/Caches")
@@ -166,7 +171,7 @@ fn cache_dir() -> Option<PathBuf> {
     } else {
         std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from).or_else(|| home.map(|h| h.join(".cache")))?
     };
-    Some(base.join("mesh_viewer").join("thumbs"))
+    Some(base.join("mesh_viewer"))
 }
 
 /// FNV-1a over name, size and modification time: stable across runs and
