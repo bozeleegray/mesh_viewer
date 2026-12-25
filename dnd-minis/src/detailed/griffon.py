@@ -1,21 +1,19 @@
-"""Griffon, Large, 50 mm base: an eagle-headed, eagle-winged lion rearing to strike on a rocky eyrie,
-great feathered wings raised half open, the left foreleg lifted with its talons spread, the hooked beak
-open in a scream.
+"""Griffon, Large, 50 mm base: the eagle-headed, eagle-winged lion of Greek and Persian story, screaming from its crag
+over a nest it guards. Griffins were said to line their nests with gold and to fight the one-eyed Arimaspians who came
+to steal it (Herodotus, Pliny); this thief has left a helmet with a single eye-hole, a pickaxe and a sack behind.
 
-Body, hind legs, paws and tail on the Manticore / Lion kit (`lion.skeleton`, `wolf` legs, scaled x1.9
-onto the 50 mm base). Head: an eagle's: a domed crown, a heavy brow over the eyes, a cere, a long
-hooked upper beak with the lower mandible dropped wide on a curled tongue, and swept-back crest
-feathers; a ruff of hackles round the neck and chest with a layered scallop texture, and overlapping
-feathers over the chest, forequarters and forelegs that give way to lion fur at the waist. Forelegs end
-in eagle feet: scutes down the front of the shin, a scaly pad, three two-jointed forward toes and a hind
-toe, each with a big hooked talon (the right planted, the left raised and spread). Hind paws with splayed
-clawed toes. Wings: feathered, raised high, on an arm of humerus, forearm and hand bones; nine staggered
-primaries and seven secondaries (constant-thickness feather slabs, `mummy.Band`, with shafts on both
-faces), rows of greater and lesser coverts on both faces, marginal coverts over the arm. Lion tail
-ending in a brush of locks curling down together.
+Detail pass: sculpted from scratch (it was the Lion kit with a small head, thin wings and a clawed tail).
+- Head: a full-sized eagle's: deep hooked beak wide open on a curled tongue, cere and nostrils, heavy brows, pointed
+  griffin ears, crown feathers.
+- Fore half: neck hackles and breast feathers laid down the form, feathered thighs, bare scaled shanks, big talons;
+  the right foot grips the crag, the left strikes.
+- Hind half: lion haunches, hocks and paws under short fur, and a tufted tail.
+- Wings: raised, on a muscled arm; slotted primaries, secondaries, three rows of coverts on both faces and small
+  feathers rolled over the leading edge.
+- Base: ledged crag, a twig nest with two eggs, a hatching chick and gold, and the thief's gear.
 
-Base (rocky): the eyrie ledge: a boulder, a woven nest of crossing twigs with two eggs, a gnawed bone,
-tufts of flat grass blades, pebbles and two dropped feathers.
+`eagle_head_ops`, `talon_ops` and `feather_wing_ops` are the first version's small parts. This figure no longer uses
+them; the Vrock, Couatl, Solar, Nalfeshnee, Nidhogg, Mushhushshu and `myth_kit` do.
 
 Engraved HP 59 (SRD 5.1 Griffon).
 
@@ -24,28 +22,37 @@ Conventions: millimetres, Z up, the griffon faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
+import trimesh
+from manifold3d import Manifold, Mesh
+from scipy.ndimage import gaussian_filter
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Noise3, Sphere, field_from_ops, rot_matrix
-from detailed.bugbear import _seg_ell
-from detailed.canine import _n
-from detailed.parts import bezier_tube_ops
-from detailed.lion import skeleton
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Sphere, rot_matrix, smax
+from detailkit.validate import to_trimesh
+from detailed.canine import FlatCone, _n
+from detailed.kelpie import Loft
 from detailed.mummy import Band
-from detailed.wolf import foreleg_ops, hindleg_ops, paw_ops
+from detailed.thunderbird import _feather, _grad, _limb, _shard
+from detailed.undead import Tube, spline
+from detailed.wolf import paw_ops
 
-SCALE = 1.9
-META = {"name": "Griffon", "diam": 50.0, "size": "L", "height": 34.0, "color": (168, 128, 84)}
+META = {"name": "Griffon", "diam": 50.0, "size": "L", "height": 34.0, "color": (186, 146, 98)}
 TAGS = {"category": "monster", "race": "griffon", "creature_type": "monstrosity", "role": "flying predator",
-        "weapons": ["beak", "talons"], "gear": ["nest", "egg"], "armor": "none",
-        "features": ["feathered wings", "eagle head", "hooked beak", "talons", "tufted tail"], "pose": "rearing to strike, wings raised"}
+        "weapons": ["beak", "talons"], "gear": ["nest", "egg", "gold", "pickaxe", "helmet"], "armor": "none",
+        "features": ["feathered wings", "eagle head", "hooked beak", "talons", "tufted tail", "hatchling", "crag"],
+        "pose": "screaming on a crag, one talon raised, wings raised"}
+HEAD_TOP = None
+LEDGE = 2.4   # rock under the hind paws
+PERCH = 6.4   # rock under the right talon
+
+
+# ---------------------------------------------------------------- first-version parts, used by other figures
 def rs(r):
     """Radius for a feature built at the 25 mm scale and printed at x1.9: at least the minimum feature after scaling."""
     return max(r, config.fdm_pick(0.16, 0.27))
-
-
-TAIL = [(0.0, 7.2, 9.0), (0.3, 9.4, 9.4), (0.8, 11.0, 8.6), (1.4, 11.6, 7.0), (2.0, 11.0, 5.8)]  # swept out behind in a curl
 
 
 def eagle_head_ops(c, R):
@@ -144,220 +151,455 @@ def feather_wing_ops(sx, sh):
         m = (a + b) / 2 + back * 0.45
         ops.append(("add", Band(m, nrm, float(np.linalg.norm(b - a)) * 0.6, 0.75, hh + 0.12, side=_n(b - a)), 0.3))
     return ops
-TOP = None
 
 
-def catmull(ctrl, n=200):
-    P = np.asarray(ctrl, float)
-    C = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
-    pts = []
-    for i in range(1, len(C) - 2):
-        p0, p1, p2, p3 = C[i - 1], C[i], C[i + 1], C[i + 2]
-        for t in np.linspace(0, 1, 30, endpoint=False):
-            t2, t3 = t * t, t * t * t
-            pts.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
-    pts.append(P[-1])
-    pts = np.asarray(pts)
-    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
-    si = np.linspace(0, s[-1], n)
-    return np.stack([np.interp(si, s, pts[:, k]) for k in range(3)], 1), si / s[-1]
+# ---------------------------------------------------------------- wings
+# stations along the left arm: shoulder, elbow, wrist, end of the hand, above the base top
+W_P = np.array([(2.8, -2.4, 21.8), (7.8, 1.8, 25.4), (12.4, -0.8, 32.8), (14.8, 1.0, 38.6)])
+W_S = np.array([0.0, 0.30, 0.64, 1.0])
+D_S = np.array([0.0, 0.16, 0.30, 0.48, 0.64, 0.80, 0.92, 1.0])
+D_V = np.array([(0.30, 0.80, -0.52), (0.42, 0.80, -0.42), (0.52, 0.78, -0.30), (0.60, 0.74, -0.08), (0.62, 0.68, 0.24),
+                (0.52, 0.55, 0.62), (0.38, 0.40, 0.82), (0.22, 0.24, 0.94)])
+D_L = np.array([7.0, 9.0, 10.4, 10.8, 11.0, 11.8, 12.2, 11.6])
+R_SX = np.array([0, 0.12, 0.3, 0.42, 0.64, 0.8, 1.0])
+R_V = np.array([2.5, 2.0, 1.4, 1.55, 1.25, 0.95, 0.6])
+
+
+def _wing(f, sx, H, rng, arm_only=False):
+    """One raised wing. The feathers of both faces are laid on a blade that runs back and out from the arm.
+    arm_only: return the op of the bare arm instead."""
+    turn = rot_matrix(0, 0, 0) if sx > 0 else rot_matrix(0, 3, 3)  # the wings are not a mirrored pair
+    M = np.array([sx, 1.0, 1.0])
+    root = W_P[0]
+    line = np.array(spline(list(W_P), 12))
+    ls = np.interp(np.linspace(0, 1, len(line)), [0, 1 / 3, 2 / 3, 1], W_S)
+    at = lambda T, s, S: np.array([np.interp(s, S, T[:, i]) for i in range(3)])  # noqa: E731
+    rad = lambda s: float(np.interp(s, R_SX, R_V))  # noqa: E731
+
+    def frame_at(s):
+        p = root + turn @ (at(line, s, ls) - root)
+        N = _n((1 - s) * np.array([0.72, -0.62, -0.30]) + s * np.array([0.52, -0.84, 0.02]))  # outer (ventral) face
+        d = at(D_V, s, D_S)
+        d = _n(d - N * float(d @ N))
+        return (p + (0, 0, H)) * M, (turn @ d) * M, (turn @ N) * M, float(np.interp(s, D_S, D_L))
+    fine = np.linspace(0, 1, 60)
+    ops = [("add", Tube([frame_at(s)[0] for s in fine], [rad(s) for s in fine], exact=True), 0.7)]
+    if arm_only:
+        return ops[0]
+    t = config.fdm_pick(0.45, 0.76)
+    for i, s in enumerate(list(np.linspace(0.05, 0.62, 14)) + list(np.linspace(0.67, 1.0, 8))):
+        p, d, N, L = frame_at(s)
+        prim = i >= 14  # broad fingered primaries, an eagle's
+        side = np.cross(d, N) * sx
+        ops.append(("add", _feather(p, d, N + side * 0.16, L * (1 + rng.uniform(-0.03, 0.03)), 1.12 if prim else 1.24, t, lift=1.2 if prim else 0.5,
+                                    sweep=(-0.8 if prim else 0.25) * sx, barbs=0.13, point=3.0 if prim else 6.0), 0.03))
+    for face in (1, -1):
+        for frac, off, n, w in ((0.54, 0.42, 20, 1.08), (0.36, 0.74, 22, 0.95), (0.21, 1.0, 24, 0.84)):
+            for j in range(n):
+                s = 0.03 + 0.95 * (j + 0.5 * (n == 22)) / n
+                p, d, N, L = frame_at(s)
+                k = float(np.interp(s, [0, 0.8, 1.0], [1.0, 1.0, 0.72]))
+                side = np.cross(d, N) * sx
+                ops.append(("add", _feather(p + N * face * off * k - d * 0.15, d - N * face * 0.05, N * face + side * 0.14 * face,
+                                            L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.39, 0.52),
+                                            lift=0.12, barbs=0.09, point=4.0), 0.04))
+        for j in range(26):  # marginal coverts rolling over the leading edge
+            s = 0.02 + 0.96 * j / 26
+            p, d, N, L = frame_at(s)
+            for u, l_ in ((0.93, 1.7), (0.62, 1.8), (0.2, 1.9), (-0.25, 1.9)):
+                o = _n(N * face * math.sqrt(1 - u * u) - d * u)
+                ops.append(("add", _feather(p + o * (rad(s) + 0.02) - d * 0.3, d + o * 0.12, o, l_, 0.86, config.fdm_pick(0.32, 0.55),
+                                            lift=config.fdm_pick(0.1, 0.0), barbs=0.06, point=3.0), 0.03))
+    f.apply_ops(ops)
+
+
+# ---------------------------------------------------------------- body
+def _body(H):
+    """Ops of the bare body, and the limb joints. Everything here is later feathered or furred."""
+    P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
+    up = (0, 0, 1.0)
+    trunk = Loft([(P(0, 12.4, 13.4), 1.7, 2.0, up), (P(0, 10.4, 13.8), 3.1, 3.5, up), (P(0, 6.8, 14.5), 3.6, 3.9, up), (P(0, 2.8, 15.8), 3.25, 3.5, up),
+                  (P(0, -0.8, 17.4), 3.95, 4.7, up), (P(0, -4.0, 18.8), 4.0, 5.0, up), (P(0, -6.4, 19.6), 3.0, 3.8, up), (P(0, -7.8, 20.0), 1.6, 2.0, up)])
+    neck = Loft([(P(0, -2.8, 20.6), 3.2, 4.3, (0, 0.8, 1)), (P(0, -4.6, 24.2), 2.85, 3.6, (0, 1, 0.7)), (P(0.2, -6.0, 27.6), 2.5, 2.9, (0, 1, 0.5)),
+                 (P(0.4, -7.2, 30.4), 2.3, 2.5, (0, 1, 0.4))])
+    ops = [("add", trunk, 0.0), ("add", neck, 1.8)]
+    J = {"trunk": trunk, "neck": neck}
+    E = lambda c, r, *rot: Ellipsoid(P(*c), r, rot_matrix(*rot))  # noqa: E731
+    for sx in (-1, 1):
+        ops += [("add", E((sx * 2.4, -2.6, 20.6), (1.6, 3.0, 2.2), 20, 0, 0), 1.2),       # shoulder blade under the wing
+                ("add", E((sx * 1.7, -6.6, 18.4), (1.9, 1.9, 3.0), -14, 0, 0), 0.9)]      # breast
+        dy = -1.1 if sx > 0 else 0.9
+        hip, kn = P(sx * 2.5, 8.4, 13.4), P(sx * 4.3, 3.7 + dy, 9.6)
+        hk, so = P(sx * 4.0, 11.0 + dy, 6.6), P(sx * 4.1, 8.4 + dy, LEDGE)
+        ops += [("add", _limb([hip, (hip + kn) / 2 + (sx * 0.5, 0.5, 0.2), kn], [3.3, 2.9, 1.75]), 1.0),
+                ("add", _limb([hip + (sx * 0.4, 2.0, -0.8), P(sx * 3.8, 9.8 + dy * 0.5, 10.4), P(sx * 4.1, 9.6 + dy, 8.4)], [2.3, 1.7, 0.9]), 0.7),  # hamstrings
+                ("add", _limb([kn + (0, 0.4, 0.8), P(sx * 3.4, 2.6, 12.4), P(sx * 2.4, 1.6, 14.4)], [1.4, 1.2, 1.0]), 1.1),  # fold of the flank
+                ("add", Ellipsoid(kn + (sx * 0.1, -0.5, 0.1), (1.15, 1.0, 1.3)), 0.5),
+                ("add", _limb([kn, kn * 0.55 + hk * 0.45 + (0, 0.2, 0), hk], [1.75, 1.5, 0.95]), 0.6),
+                ("add", _limb([kn * 0.4 + hk * 0.6 + (0, 1.0, 1.1), hk + (0, 0.7, 0.4)], [0.7, 0.62], 3), 0.35),  # Achilles tendon
+                ("add", Ellipsoid(hk + (0, 0.35, 0.1), (1.0, 1.15, 1.1)), 0.3),
+                ("add", _limb([hk, so + (0, 1.1, 1.7)], [0.95, 1.05], 3), 0.35)]
+        ops.append(("add", Ellipsoid(so + (0, 0.9, 1.0), (1.2, 1.35, 1.0)), 0.5))
+        J["paw", sx] = so
+    # forelegs: right planted on the perch, left struck out
+    for sx, el, ank in ((-1, P(-4.0, -2.8, 14.2), P(-3.9, -6.6, 12.0)), (1, P(4.3, -5.0, 15.2), P(4.5, -9.6, 17.0))):
+        sh = P(sx * 2.9, -3.8, 18.2)
+        ops += [("add", _limb([sh, (sh + el) / 2 + (sx * 0.4, 0, 0), el], [2.7, 2.5, 1.9]), 0.9), ("add", _limb([el, (el + ank) / 2, ank], [1.9, 1.65, 1.0]), 0.5)]
+        J["arm", sx] = (sh, el, ank)
+    return ops, J
+
+
+def _foot(f, ank, c, n, U, s=1.0, spread=48, grip=0.0):
+    """Eagle's foot: shank from ank to the pad c, three toes and a hind toe round the palm normal n, U the way the middle toe points."""
+    fp = config.fdm_pick
+    n = _n(n)
+    U = _n(np.asarray(U, float) - n * float(np.dot(U, n)))
+    S = np.cross(n, U)
+    ops, cuts = [("add", _limb([ank, (ank + c) / 2, c - n * 0.5 * s], [1.0 * s, 0.86 * s, 1.0 * s]), 0.2), ("add", Sphere(c - n * 0.1 * s, 1.1 * s), 0.3)], []
+    for a, ln in ((-spread, 0.94), (0, 1.08), (spread, 0.94), (180, 0.74)):
+        d = U * math.cos(math.radians(a)) + S * math.sin(math.radians(a))
+        q = lambda u, v: c + (d * u * ln + n * v) * s  # noqa: E731
+        T = [q(0.3, 0), q(1.4, -0.5 + 0.1 * grip), q(2.5, -0.05 + 0.5 * grip), q(3.4, 0.2 + 1.0 * grip)]
+        r = [0.85, 0.72, 0.66, 0.62]
+        ops += [("add", _limb(T, [x * s for x in r], 5), 0.18), ("add", Sphere(T[1], 0.82 * s), 0.18), ("add", Sphere(T[2], 0.76 * s), 0.18), ("add", Sphere(T[3], 0.7 * s), 0.12)]
+        e = _n(d + n * grip * 0.7)
+        t = T[3]
+        ops.append(("add", _limb([t - n * 0.12 * s, t + (e * 0.9 - n * 0.28) * s, t + (e * 1.75 + n * 0.2) * s, t + (e * 2.15 + n * 1.25) * s],
+                                 [0.56 * s, 0.5 * s, fp(0.4, 0.52), fp(0.27, 0.5)], 5), 0.04))
+        if not config.FDM:  # scutes over the toe
+            Q = np.array(spline(T, 4))
+            for i in range(2, len(Q) - 1, 2):
+                dd = _n(Q[i + 1] - Q[i - 1])
+                g = _n(-n + dd * float(n @ dd))
+                lt = np.cross(dd, g)
+                rr = float(np.interp(i / (len(Q) - 1), np.linspace(0, 1, 4), r)) * s + 0.08
+                cuts.append(("sub", _limb([Q[i] + (g * math.cos(b) + lt * math.sin(b)) * rr for b in np.linspace(-1.1, 1.1, 5)], [0.13] * 5, 2), 0.08))
+    if not config.FDM:  # scutes round the front of the shank
+        ax = _n(c - ank)
+        fr = _n(U - ax * float(U @ ax)) if abs(float(U @ ax)) < 0.8 else _n(-n + ax * float(n @ ax))
+        lt = np.cross(ax, fr)
+        L = float(np.linalg.norm(c - ank))
+        for v in np.arange(0.7, L - 0.9, 0.62):
+            rr = float(np.interp(v / L, [0, 0.5, 1], [1.0, 0.86, 1.0])) * s + 0.04
+            cuts.append(("sub", _limb([ank + ax * (v - 0.15 * math.cos(b)) + (fr * math.cos(b) + lt * math.sin(b)) * rr for b in np.linspace(-1.5, 1.5, 7)], [0.12] * 7, 2), 0.06))
+    f.apply_ops(ops)
+    f.apply_ops(cuts)
+
+
+def _plumage(f, b, J, H, rng):
+    """Feathers over neck, breast, shoulders and thighs, longest where they give way to the lion's coat."""
+    t_ = config.fdm_pick(0.36, 0.45)
+
+    def flow(p):  # down the neck and breast, turning back along the ribs
+        w = float(np.clip((p[1] + 5.6) / 4.5, 0, 1)) * float(np.clip((H + 25 - p[2]) / 4, 0.25, 1))
+        return np.array([0, 0.28 + 0.72 * w, -1 + 0.72 * w])
+
+    def shingle(axis, rad, pitch, L, w, lift, fl, skip=None, t_max=7.0, k=0.05):
+        A = np.array(spline(axis, 12))
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))])
+        n = max(2, int(s[-1] / pitch))
+        for i in range(n + 1):
+            q = s[-1] * i / n
+            o = np.array([np.interp(q, s, A[:, c]) for c in range(3)])
+            T = _n(np.array([np.interp(min(q + 0.2, s[-1]), s, A[:, c]) - np.interp(max(q - 0.2, 0), s, A[:, c]) for c in range(3)]))
+            u = _n(np.cross(T, (1.0, 0.05, 0)))
+            v = np.cross(T, u)
+            m = max(6, int(2 * math.pi * rad / (w * 1.5)))
+            for j in range(m):
+                a = 2 * math.pi * (j + 0.5 * (i % 2) + rng.uniform(-0.1, 0.1)) / m
+                tp = b.surface_point(o, u * math.cos(a) + v * math.sin(a), t_max=t_max)
+                if tp is None or (skip is not None and skip(tp)):
+                    continue
+                g = _grad(b, tp)
+                d = np.asarray(fl(tp) if callable(fl) else fl, float)
+                d = d - g * float(d @ g)
+                if np.linalg.norm(d) < 0.2:
+                    continue
+                f.add(_feather(tp - g * 0.16, _n(d) + g * 0.08, g, L * rng.uniform(0.88, 1.12), w, t_, lift=lift, barbs=config.fdm_pick(0.07, 0.0), point=2.4), k=k)
+    P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
+    edge = lambda q: q[1] > 1.3 + 0.8 * math.sin(2.2 * q[2]) or abs(q[0]) > 5.6  # noqa: E731  the ragged seam with the lion
+    shingle([P(0, 1.6, 16.6), P(0, -1.0, 17.6), P(0, -4.0, 18.8), P(0, -6.0, 19.6)], 4.4, 1.25, 2.7, 0.92, 0.2, flow, skip=edge)
+    shingle([P(0, -4.4, 19.6), P(0, -4.8, 23.0), P(0.2, -6.0, 27.2), P(0.4, -7.0, 30.0)], 3.4, 1.05, 3.1, 0.84, 0.35, flow, skip=lambda q: abs(q[0]) > 5.6, t_max=5.8)
+    for sx in (-1, 1):  # scapulars, over the root of the wing
+        shingle([P(sx * 2.4, -2.6, 21.2), P(sx * 5.4, -0.2, 23.6)], 2.4, 1.1, 2.6, 0.86, 0.15, (sx * 0.35, 1.0, -0.55), t_max=4.0)
+    for sx in (-1, 1):
+        sh, el, ank = J["arm", sx]
+        shingle([sh, el], 2.4, 1.2, 2.6, 0.86, 0.2, _n(el - sh) + _n(ank - el) * 0.6, skip=lambda q, sx=sx: q[0] * sx < 2.0, t_max=4.0)
+        shingle([el, (el + ank) / 2, ank + (el - ank) * 0.12], 1.6, 0.95, 2.4, 0.7, 0.25, _n(ank - el), t_max=3.4)
+
+
+def _fur(f, b, H, rng):
+    """Short strokes of lion's coat behind the feathers: back along the trunk, down the legs."""
+    if config.FDM:
+        return
+    tm = to_trimesh(b.to_manifold())
+    pts, fi = trimesh.sample.sample_surface_even(tm, 1500, seed=5)
+    cuts = []
+    for p, g in zip(pts, tm.face_normals[fi]):
+        if p[1] < 1.6 or p[2] < H + 5.4:
+            continue
+        low = float(np.clip((H + 13.0 - p[2]) / 4, 0, 1))
+        d = np.array([0, 1.0 - 0.7 * low, -0.45 - 0.6 * low]) + rng.uniform(-0.18, 0.18, 3)
+        d = d - g * float(d @ g)
+        if np.linalg.norm(d) < 0.3:
+            continue
+        d = _n(d) * rng.uniform(0.6, 0.95)
+        cuts.append(("sub", _limb([p - d + g * 0.12, p + g * 0.03, p + d + g * 0.12], [0.1, 0.17, 0.1], 2), 0.12))
+    f.apply_ops(cuts)
+
+
+def _lock(pts, r, tip):
+    Q = np.array(spline([np.asarray(p, float) for p in pts], 6))
+    t = np.linspace(0, 1, len(Q))
+    return Tube(Q, r * (0.8 + 0.35 * np.sin(math.pi * t)) * (1 - t ** 3) + tip * t ** 3, exact=True)
+
+
+def _tail(f, H, rng):
+    P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
+    C = [P(0, 11.4, 14.2), P(0.4, 14.6, 13.6), P(1.6, 17.6, 11.4), P(4.2, 19.6, 10.8), P(6.8, 19.4, 13.2), P(7.4, 18.4, 16.4)]
+    f.add(_limb(C, [1.5, 1.05, 0.9, 0.82, 0.78, 0.8], 10), k=0.6)
+    e, d = C[-1], _n(np.array([-0.15, -0.45, 1.0]))
+    u = _n(np.cross(d, (1.0, 0, 0)))
+    v = np.cross(d, u)
+    f.add(Ellipsoid(e + d * 1.4, (1.0, 1.0, 2.0), np.stack([u, v, d], 1)), k=0.3)
+    for i in range(18):  # the tuft: a flame of locks, the outer ones shorter
+        a = 2.4 * i
+        o = u * math.cos(a) + v * math.sin(a)
+        r = 0.25 + 0.75 * (i / 17)
+        L = (5.4 - 2.0 * r) * rng.uniform(0.92, 1.08)
+        a0 = e - d * (0.9 * r) + o * 0.45 * r
+        f.add(_lock([a0, a0 + d * L * 0.35 + o * 1.15 * r, a0 + d * L * 0.7 + o * 1.3 * r, a0 + d * L + o * 1.35 * r + (-0.6, -0.5, 0)], 0.58, config.fdm_pick(0.31, 0.5)), k=0.1)
+
+
+# ---------------------------------------------------------------- head
+def _head(f, hc, HM, s, rng):
+    """The screaming eagle's head; local -Y is forward."""
+    fp = config.fdm_pick
+    L = lambda x, y, z: hc + s * (HM @ np.array([x, y, z], float))  # noqa: E731
+    V = lambda x, y, z: HM @ np.array([x, y, z], float)  # noqa: E731
+    E = lambda q, r, *rot: Ellipsoid(L(*q), np.asarray(r, float) * s, HM @ rot_matrix(*rot) if rot else HM)  # noqa: E731
+    T = lambda pts, rr, n=5: _limb([L(*q) for q in pts], [r * s for r in rr], n)  # noqa: E731
+    B = lambda rows: Loft([(L(*c), a * s, d * s, V(*h)) for c, a, d, h in rows])  # noqa: E731
+    ops = [("add", E((0, 0.35, 0.25), (2.1, 2.7, 2.05)), 0.6), ("add", E((0, -1.2, 0.55), (1.65, 1.7, 1.45)), 0.6)]
+    for x in (-1, 1):
+        ops += [("add", E((x * 1.15, -0.5, -0.75), (0.95, 1.6, 1.0)), 0.5)]  # cheek
+    f.apply_ops(ops)
+    # feathers of crown, cheek and nape, all swept back
+    b = Field(hc - 6 * s, hc + 6 * s, config.vox(0.25))
+    b.apply_ops(ops)
+    for i, (pol, m) in enumerate(((34, 7), (52, 11), (70, 14), (88, 16), (106, 17), (124, 16), (142, 12))):
+        for j in range(m):
+            a = 2 * math.pi * (j + 0.5 * (i % 2)) / m
+            d0 = np.array([math.sin(math.radians(pol)) * math.sin(a), -math.cos(math.radians(pol)), math.sin(math.radians(pol)) * math.cos(a)])
+            if pol < 60 and d0[2] < 0.35:
+                continue  # leave the face and gape bare
+            if pol < 80 and d0[2] < 0.1:
+                continue
+            p = b.surface_point(L(0, -0.2, 0.2), V(*d0), t_max=5 * s)
+            if p is None:
+                continue
+            q = HM.T @ (p - hc) / s
+            if q[1] < 0.15 and -0.75 < q[2] < 1.55 and abs(q[0]) > 0.7:
+                continue  # the eye
+            g = _grad(b, p)
+            fl = V(0, 1.0, -0.12)
+            fl = fl - g * float(fl @ g)
+            f.add(_feather(p - g * 0.15, _n(fl) + g * 0.1, g, (1.7 + 0.45 * i) * rng.uniform(0.9, 1.15), 0.68 + 0.03 * i, fp(0.36, 0.45), lift=0.25, barbs=fp(0.06, 0), point=2.2), k=0.05)
+    det = [("add", B([((0, -1.5, 0.45), 1.35, 1.2, (0, 0, 1)), ((0, -2.7, 0.55), 1.2, 1.12, (0, 0, 1)), ((0, -3.9, 0.35), 0.92, 1.0, (0, -0.3, 1)),
+                      ((0, -4.85, -0.3), 0.66, 0.8, (0, -0.8, 0.7)), ((0, -5.2, -1.25), 0.46, 0.52, (0, -1, 0.1)), ((0, -5.12, -2.1), fp(0.27, 0.42), fp(0.27, 0.42), (0, -1, 0))]), 0.2),
+           ("add", E((0, -2.35, 0.65), (1.28, 0.55, 1.18), -12, 0, 0), 0.12),  # cere
+           # lower mandible, dropped wide, a scoop with a tongue in it
+           ("add", B([((0, -0.9, -1.35), 1.15, 0.75, (0, 0, 1)), ((0, -2.1, -2.15), 0.95, 0.6, (0, -0.4, 1)), ((0, -3.2, -2.85), 0.72, 0.5, (0, -0.4, 1)),
+                      ((0, -4.05, -3.2), fp(0.4, 0.5), fp(0.34, 0.46), (0, -0.3, 1))]), 0.3),
+           ("sub", T([(0, -1.5, -0.95), (0, -2.6, -1.55), (0, -4.6, -2.0)], [0.62, 0.72, 0.8]), 0.1),
+           ("add", T([(0, -1.2, -1.35), (0, -2.2, -1.85), (0, -3.0, -2.1), (0, -3.5, -1.75)], [0.42, 0.42, 0.36, fp(0.26, 0.4)]), 0.08)]
+    for x in (-1, 1):
+        det += [("sub", E((x * 1.12, -2.45, 0.85), (0.24, 0.32, 0.2), 25, 0, 0), 0.05),  # nostril
+                ("add", T([(x * 1.02, -3.0, -0.42), (x * 1.18, -1.9, -0.5), (x * 1.28, -0.95, -0.95), (x * 1.12, -1.35, -1.55), (x * 0.92, -2.4, -2.1)], [0.2, 0.26, 0.3, 0.26, 0.2]), 0.1),  # fleshy gape
+                ("sub", E((x * 1.85, -1.4, 0.68), (0.42, 0.95, 0.7)), 0.3),  # socket
+                ("add", Sphere(L(x * 1.38, -1.4, 0.62), 0.68 * s), 0.03),
+                ("sub", Sphere(L(x * 2.06, -1.55, 0.6), 0.22 * s), 0.04),  # pupil
+                ("add", T([(x * 0.72, -2.55, 1.18), (x * 1.45, -1.95, 1.4), (x * 2.0, -0.9, 1.7), (x * 2.05, 0.2, 1.85)], [0.32, 0.42, 0.4, 0.3]), 0.15)]  # brow shelf
+        b0, tip = L(x * 1.35, 0.8, 1.75), L(x * 2.5, 2.2, 5.0)  # pointed ears, cupped to the front
+        op = _n(V(x * 0.45, -0.85, 0.25))
+        th = fp(0.85, 1.15)
+        det += [("add", FlatCone(b0, tip, 1.45 * s, fp(0.33, 0.52), th, side=np.cross(op, tip - b0), rr=0.28), 0.25),
+                ("sub", _limb([b0 + (tip - b0) * 0.15 + op * 0.62, b0 + (tip - b0) * 0.45 + op * 0.6, b0 + (tip - b0) * 0.82 + op * 0.52], [0.85, 0.62, 0.2], 3), 0.1)]
+    f.apply_ops(det)
+
+
+# ---------------------------------------------------------------- the crag, the nest, the thief's gear
+def _rock(f, H, seed):
+    rng = np.random.default_rng(seed)
+    for i, (x, y, r, h, lx, ly, sl) in enumerate((
+            (0.0, 9.0, 7.8, LEDGE + 0.1, 0, 0, 0.02), (-3.9, -8.2, 4.3, PERCH, 0, 0, 0.02), (-3.0, -2.6, 4.2, 4.2, 4, -4, 0.2), (2.6, -4.0, 3.8, 3.0, -4, 6, 0.2),
+            (-8.6, -4.2, 3.4, 3.4, 0, -9, 0.25), (-9.6, 7.0, 4.0, 3.6, -4, -7, 0.25), (9.4, 7.4, 3.8, 3.0, -4, 9, 0.25), (1.6, 16.6, 4.6, 3.6, -8, 0, 0.25),
+            (-14.6, 1.4, 2.8, 2.2, 2, -10, 0.25), (15.4, 3.2, 2.8, 2.0, 0, 10, 0.25), (-8.6, 14.6, 3.0, 2.0, -8, -6, 0.25), (9.6, 14.8, 2.8, 1.8, -8, 6, 0.25))):
+        f.add(_shard((x, y), H, r, h, (lx, ly), seed + 7 * i, sides=5 + i % 3, slope=sl), k=0.2)
+    for _ in range(26):
+        a, rr = rng.uniform(-0.5, math.pi + 0.5), rng.uniform(14.5, 21.8)
+        s = rng.uniform(0.5, 1.2)
+        f.add(_shard((rr * math.cos(a), rr * math.sin(a)), H - 0.1, s, s * rng.uniform(0.7, 1.2), rng.uniform(-14, 14, 2), int(rng.integers(1e6)), sides=5), k=0.15)
+
+
+def _coin(f, c, rng, r=1.05):
+    n = _n(np.array([rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), 1.0]))
+    M = np.stack([_n(np.cross(n, (0, 1.0, 0))), _n(np.cross(np.cross(n, (0, 1.0, 0)), n)), n], 1)
+
+    def fn(X, Y, Z):
+        d = [X - c[0], Y - c[1], Z - c[2]]
+        x, y, z = (M[0, i] * d[0] + M[1, i] * d[1] + M[2, i] * d[2] for i in range(3))
+        q = np.hypot(x, y)
+        return smax(q - r, np.abs(z) - 0.5 + 0.12 * np.clip((r - 0.26 - q) / 0.12, 0, 1), 0.08) * 0.9
+    f.add(Func(fn, np.asarray(c) - r - 0.2, np.asarray(c) + r + 0.2), k=0.03)
+
+
+def _nest(f, H, c, rng):
+    """A bowl of crossed twigs with two eggs, a hatching chick and gold."""
+    fp = config.fdm_pick
+    O = np.array([c[0], c[1], H])
+
+    def bowl(X, Y, Z):
+        q = np.hypot(X - O[0], Y - O[1])
+        rim = np.hypot(q - 4.1, (Z - O[2] - 0.8) * 0.8) - 1.15
+        return np.minimum(rim, np.maximum(q - 4.4, Z - O[2] - 0.85)) * 0.9
+    f.add(Func(bowl, O - (5.8, 5.8, 0.6), O + (5.8, 5.8, 2.6)), k=0.2)
+    for i in range(110):  # twigs lie along the ring, every one tilted a little across its neighbours
+        a = 2.399 * i
+        lay = i / 110
+        r = 4.3 + (rng.uniform(0.7, 1.15) if i % 3 else rng.uniform(-0.9, 0.3)) * (1 - 0.35 * lay)
+        z = 0.35 + 2.4 * lay
+        m = O + (r * math.cos(a), r * math.sin(a), z)
+        t = _n(np.array([-math.sin(a), math.cos(a), 0]) + np.array([math.cos(a), math.sin(a), 0]) * rng.uniform(-0.3, 0.4) + (0, 0, rng.uniform(-0.3, 0.3)))
+        L = rng.uniform(1.7, 2.7)
+        bow = -np.array([math.cos(a), math.sin(a), 0]) * 0.45
+        w = fp(rng.uniform(0.31, 0.42), 0.54)
+        f.add(_limb([m - t * L + bow, m, m + t * L + bow], [w, w * 1.1, w * 0.9], 3), k=0.04)
+    for x, y, tl, tw in ((-1.9, 0.9, 22, 10), (0.6, 2.0, -18, -24)):
+        M = rot_matrix(tl, tw, 0)
+
+        def egg(X, Y, Z, M=M, p=O + (x, y, 2.0)):
+            d = [X - p[0], Y - p[1], Z - p[2]]
+            u, v, w = (M[0, i] * d[0] + M[1, i] * d[1] + M[2, i] * d[2] for i in range(3))
+            k = 1.5 * (1 - 0.13 * np.clip(w / 1.95, -1, 1))
+            return (np.sqrt((u / k) ** 2 + (v / k) ** 2 + (w / 1.95) ** 2) - 1) * 1.3
+        f.add(Func(egg, O + (x - 2.2, y - 2.2, -0.2), O + (x + 2.2, y + 2.2, 4.2)), k=0.04)
+    # the chick: big head, open beak, out of a broken shell
+    e = O + (0.7, -1.2, 1.6)
+
+    def shell(X, Y, Z):
+        dx, dy, dz = X - e[0], Y - e[1], Z - e[2]
+        an = np.arctan2(dy, dx)
+        jag = 0.75 + 0.4 * (2 * np.abs((an * 7 / (2 * math.pi)) % 1 - 0.5) - 0.5) * 2
+        return smax((np.sqrt((dx / 1.7) ** 2 + (dy / 1.7) ** 2 + (dz / 1.95) ** 2) - 1) * 1.6, dz - jag, 0.06) * 0.85
+    f.add(Func(shell, e - 2.1, e + 2.1), k=0.03)
+    h = e + (0, -0.2, 2.5)
+    d = _n(np.array([-0.3, -0.85, 0.3]))
+    sd = _n(np.cross(d, (0, 0, 1.0)))
+    up = np.cross(sd, d)
+    f.apply_ops([("add", _limb([e, h], [1.2, 1.1], 3), 0.05), ("add", Sphere(h, 1.6), 0.25),
+                 ("add", _limb([h + d * 1.1 + up * 0.25, h + d * 2.2 + up * 0.45, h + d * 2.9 - up * 0.15], [0.8, 0.56, fp(0.32, 0.48)], 3), 0.1),
+                 ("add", _limb([h + d * 0.9 - up * 0.6, h + d * 2.0 - up * 1.35], [0.62, fp(0.36, 0.48)], 3), 0.1)])
+    for x in (-1, 1):
+        f.add(Sphere(h + d * 0.95 + up * 0.45 + sd * x * 0.98, 0.52), k=0.02)
+        f.sub(Sphere(h + d * 1.3 + up * 0.5 + sd * x * 1.38, 0.2), k=0.03)
+        f.add(_limb([h + up * 1.2 + sd * x * 0.8 - d * 0.4, h + up * 1.9 + sd * x * 1.15 - d * 1.0], [0.5, fp(0.32, 0.48)], 3), k=0.15)
+    for x, y, z in ((2.4, 0.4, 1.5), (-0.8, -2.0, 1.4), (2.6, -1.2, 1.7), (-2.4, -1.0, 1.6)):
+        _coin(f, O + (x, y, z), rng)
+
+
+def _thief(f, H, rng):
+    """What the gold thief left: a helmet with one eye-hole, a pickaxe, a burst sack of coins."""
+    fp = config.fdm_pick
+    P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
+    # helmet, on the ground, facing the viewer
+    c, M = P(-9.4, -15.6, 1.6), rot_matrix(8, -10, -14)
+    Q = lambda x, y, z: c + M @ np.array([x, y, z], float)  # noqa: E731
+    ring = lambda z, r, w: ("add", _limb([Q(r * math.sin(a), -r * math.cos(a), z) for a in np.linspace(0, 2 * math.pi, 17)], [w] * 17, 2), 0.05)  # noqa: E731
+    f.apply_ops([("add", Ellipsoid(Q(0, 0, 0), (2.35, 2.5, 2.7), M), 0.0), ("sub", Box(Q(0, 0, -3.3), (4, 4, 2), 0, M), 0.05),
+                 ("add", _limb([Q(0, 0, 2.3), Q(0, 0, 3.7)], [0.75, fp(0.36, 0.5)], 3), 0.35), ring(-0.95, 2.36, 0.34),
+                 ("add", _limb([Q(0, -2.1, 1.35), Q(0, -1.4, 2.15), Q(0, 0, 2.75), Q(0, 2.3, 1.3)], [0.36] * 5, 5), 0.06),
+                 ("add", Ellipsoid(Q(0, -2.3, 0.45), (1.35, 0.6, 1.0), M), 0.1), ("sub", Ellipsoid(Q(0, -2.85, 0.45), (0.95, 1.5, 0.6), M), 0.05)])
+    # pickaxe, leaning on the perch
+    a, b = P(-15.2, -9.2, 0.5), P(-8.6, -7.0, 7.4)
+    d = _n(b - a)
+    side = _n(np.cross(d, (0.35, -1.0, 0)))
+    f.add(_limb([a, b + d * 0.8], [config.r_haft(0.5)] * 2, 3), k=0.05)
+    f.add(Ellipsoid(b, (0.85, 0.85, 0.85)), k=0.05)
+    f.add(_limb([b - side * 3.6 - d * 1.3, b - side * 1.8 - d * 0.35, b, b + side * 1.8 - d * 0.35, b + side * 3.6 - d * 1.3], [fp(0.32, 0.52), 0.62, 0.78, 0.62, fp(0.32, 0.52)], 5), k=0.08)
+    # sack, burst at the mouth
+    s = P(-15.2, -4.6, 1.3)
+    f.apply_ops([("add", Ellipsoid(s, (2.6, 2.4, 1.8)), 0.0), ("add", Ellipsoid(s + (0.8, 0.9, 0.7), (1.7, 1.6, 1.6)), 0.7),
+                 ("add", _limb([s + (-0.4, -1.6, 0.3), s + (-0.7, -2.3, 0.0)], [1.15, 0.95], 3), 0.4), ("add", Ellipsoid(s + (-1.0, -3.3, -0.3), (2.0, 1.3, 1.05), rot_matrix(0, 8, 14)), 0.25),
+                 ("sub", Ellipsoid(s + (-1.2, -4.35, 0.0), (1.25, 0.75, 0.4), rot_matrix(0, 8, 14)), 0.08)])
+    for i in range(6):  # creases running to the neck
+        t = math.radians(-65 + 26 * i)
+        f.sub(_limb([s + (2.55 * math.sin(t), -0.2, 1.95 * math.cos(t)), s + (1.35 * math.sin(t) - 0.4, -1.7, 1.35 * math.cos(t) + 0.3)], [0.18, 0.26], 3), k=0.2)
+    for x, y, z in ((-16.2, -8.0, 0.55), (-14.6, -7.8, 0.6), (-13.6, -11.4, 0.5), (-15.8, -11.6, 0.5), (-12.0, -12.6, 0.5), (-4.8, -17.6, 0.5), (-2.6, -15.6, 0.5), (0.2, -18.4, 0.5), (3.0, -15.2, 0.5)):
+        _coin(f, P(x, y, z), rng)
+    f.add(_feather(P(-3.6, -20.2, 0.62), (1.0, 0.18, 0.02), (0, -0.1, 1.0), 6.6, 0.95, fp(0.46, 0.55), lift=0.4, sweep=0.7, barbs=0.12, point=3.0), k=0.04)
+
+
+def _solid(m):
+    """m without the pockets sealed inside it (between the rock and the base plate): they would trap resin."""
+    tm = to_trimesh(m)
+    n, lab = connected_components(coo_matrix((np.ones(len(tm.edges)), tm.edges.T), shape=(len(tm.vertices),) * 2), directed=False)
+    fl = lab[tm.faces[:, 0]]
+    a, b, c = (tm.vertices[tm.faces[:, i]] for i in range(3))
+    vol = np.bincount(fl, np.einsum("ij,ij->i", a, np.cross(b, c)) / 6, minlength=n)
+    keep = tm.faces[vol[fl] > 0]
+    return Manifold(Mesh(vert_properties=np.ascontiguousarray(tm.vertices, np.float32), tri_verts=np.ascontiguousarray(keep, np.uint32)))
 
 
 def build(seed=1468):
-    global TOP
-    D = 25.0
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.08, 0.09))
-    rh, rf = config.r_haft, config.r_feature
-    g = H + 0.15
-    S = skeleton(g)
-    ops, det = [], []
-    # ---- torso: deep chest, heavy shoulders, straight back, slim loin, rounded haunches
-    ops += [("add", Ellipsoid((0, -1.0, g + 8.5), (2.25, 3.6, 2.4), rot_matrix(-3, 0, 0)), 0.0),  # ribcage
-            ("add", Ellipsoid((0, -3.6, g + 7.8), (1.9, 1.7, 2.2)), 0.9),  # deep chest
-            ("add", Ellipsoid((0, -4.5, g + 8.4), (1.4, 1.1, 1.5)), 0.6),  # point of the chest
-            ("add", Ellipsoid((0, 2.6, g + 8.9), (1.75, 2.6, 1.75)), 0.9),  # slim loin
-            ("add", Ellipsoid((0, 5.6, g + 9.0), (2.0, 2.0, 1.9), rot_matrix(-8, 0, 0)), 0.9)]  # rump
-    for sx in (-1, 1):
-        ops.append(("add", Ellipsoid((sx * 1.4, -3.0, g + 9.4), (0.8, 1.5, 1.8), rot_matrix(-30, sx * 10, 0)), 1.0))  # shoulder blade
-        ops.append(("add", Ellipsoid((sx * 1.15, -2.9, g + 10.3), (0.55, 1.1, 0.4), rot_matrix(-20, 0, 0)), 0.9))  # blade tip, standing up in the stalk
-        ops.append(("add", Ellipsoid((sx * 1.75, -3.3, g + 7.2), (0.9, 1.3, 1.7), rot_matrix(20, 0, 0)), 0.6))  # deltoid / triceps mass
-        ops.append(("add", Ellipsoid((sx * 1.45, 5.2, g + 7.2), (1.15, 2.4, 2.4), rot_matrix(22, 0, 0)), 0.8))  # haunch
-    # ---- neck, carried low and forward
-    ops.append(("add", Cone((0, -3.8, g + 9.2), (0.25, -6.3, g + 8.4), 1.75, 1.35), 0.8))
-    ops.append(("add", Ellipsoid((0.1, -5.0, g + 8.7), (1.6, 1.6, 1.5)), 0.7))
-    # ---- legs
-    for key in ("rf", "lf"):
-        J = S[key]
-        ops += foreleg_ops(J)
-        sh, el, wr = (np.asarray(p, float) for p in J[:3])
-        fwd = _n(np.cross((1, 0, 0), _n(wr - el)))
-        if fwd[1] > 0:
-            fwd = -fwd
-        ops.append(("add", _seg_ell(el, wr, 0.3, (1.0, 1.05, 1.5), off=fwd * 0.15, up=fwd), 0.4))  # big cat forearm
-        ops.append(("add", Cone(el, wr, 0.95, 0.72), 0.35))  # heavy wrist and lower forearm
-    for key in ("lh", "rh"):
-        ops += hindleg_ops(S[key])
-        hp, st = np.asarray(S[key][0], float), np.asarray(S[key][1], float)
-        ops.append(("add", _seg_ell(hp, st, 0.55, (1.15, 1.3, 1.8)), 0.6))  # thick thigh
-    paws = [("lh", (0, -1, 0), (0, 0, 1), False, 1, False, 1.1), ("rh", (0, -1, 0), (0, 0, 1), False, -1, False, 1.1)]
-    for key in ("rf", "lf"):  # scutes down the front of the eagle shins
-        wr_, ft_ = np.asarray(S[key][2], float), np.asarray(S[key][3], float)
-        ax_ = _n(ft_ - wr_)
-        fw_ = _n(np.array([0, -1.0, 0]) - ax_ * (ax_ @ np.array([0, -1.0, 0])))
-        Rs = np.stack([_n(np.cross(fw_, ax_)), fw_, ax_], 1)
-        for t_ in np.linspace(-0.2, 1.0, 6):
-            det.append(("add", Ellipsoid(wr_ + (ft_ - wr_) * t_ + fw_ * 0.45, (0.42, 0.2, 0.24), Rs), 0.04))
-    for key, sxp in (("lh", 1), ("rh", -1)):  # hind toes splayed forward of the paw, with claws
-        ft_ = np.array(S[key][-1], float)
-        c0 = np.array([ft_[0], ft_[1] - 0.2, g - 0.1])
-        for a_ in (-1.5, -0.5, 0.5, 1.5):
-            tq = c0 + np.array([a_ * 0.42, -0.95 - 0.12 * (1.5 - abs(a_)), 0.3])
-            det.append(("add", Ellipsoid(tq, (0.28, 0.36, 0.26)), 0.12))
-            det.append(("add", Cone(tq + np.array([0, -0.25, 0.0]), tq + np.array([0, -0.65, -0.12]), rs(0.12), rs(0.09)), 0.04))
-    rfoot = np.array(S["rf"][-1], float)
-    ops += talon_ops(np.array([rfoot[0], rfoot[1] - 0.2, g + 0.45]), (0, -1, 0), False)
-    ops += talon_ops(np.array(S["lf"][-1], float) + np.array([0, -0.2, -0.1]), (0.1, -1, 0), True)
-    for key, f_, u_, front, side, pads, sc in paws:
-        foot = np.array(S[key][-1], float)
-        c = foot + np.array([0, 0.45, -0.35]) if key == "lf" else np.array([foot[0], foot[1] - 0.2, g - 0.1])
-        b, d = paw_ops(c, f_, u_, s=sc, front=front, side=side, pads=pads)
-        ops += b
-        det += d
-    # ---- tail: long and thick, nearly even to a rounded tip
-    tpts, tu = catmull([(x, y, g + z) for x, y, z in TAIL])
-    tr = lambda q: 0.8 - 0.42 * q  # tapering to the tuft
-    for i in range(len(tpts) - 1):
-        ops.append(("add", Cone(tpts[i], tpts[i + 1], rh(tr(tu[i])), rh(tr(tu[i + 1]))), 0.15 if i else 0.6))
-    ops.append(("add", Sphere(tpts[-1], rh(tr(1.0))), 0.1))
-    # ---- head
-    hc, hR = S["head_c"], S["head_R"]
-    ops += eagle_head_ops(hc, hR)
-    hd, he = [], []
-    # ---- ruff of hackles round the neck and over the chest
-    P = lambda q: hc + hR @ np.asarray(q, float)  # noqa: E731
-    ops += [("add", Ellipsoid(P((0, 1.3, -0.2)), (1.9, 1.9, 1.9), hR), 0.8),
-            ("add", Ellipsoid((0, -4.6, g + 8.0), (2.0, 2.0, 2.2)), 0.8),
-            ("add", Ellipsoid((0, -3.6, g + 6.4), (1.4, 2.2, 1.1)), 0.7)]  # chest feathers
-    # ---- feathered wings rooted over the shoulder blades, raised half open
-    wing_ops = []
-    for sx in (-1, 1):
-        wing_ops += feather_wing_ops(sx, np.array([sx * 1.1, -2.6, g + 10.4]))
-    ops += [("add", Ellipsoid((sx * 1.2, -2.5, g + 10.2), (0.8, 1.0, 0.7)), 0.5) for sx in (-1, 1)]  # wing roots
-    f = field_from_ops(ops + wing_ops, h, pad=1.4)
-    Xm, Ym, Zm = f.grid()
-    mc = np.asarray(hc, float)
-    near = np.abs(f.d) < 0.6
-    near &= (np.broadcast_to(Ym, f.d.shape) < -1.0) & (np.broadcast_to(Ym, f.d.shape) > -7.0)
-    near &= np.broadcast_to(Zm, f.d.shape) > g + 5.0
-    Xs, Ys, Zs = (np.broadcast_to(A, f.d.shape)[near] for A in (Xm, Ym, Zm))
-    ang = np.arctan2(Zs - (mc[2] + 0.3), Xs - mc[0])
-    rad = np.hypot(Zs - (mc[2] + 0.3), Xs - mc[0])
-    locks = 0.09 * np.abs(np.sin(9.0 * ang + 1.6 * Ys)) * np.clip(rad / 3.0, 0, 1)  # layered hackle scallops
-    f.d[near] = (f.d[near] + locks).astype(np.float32)
-    # ---- coat: short and sleek, fine streaks (resin) over a faint ripple
-    X, Y, Z = f.grid()
-    band = np.abs(f.d) < 0.5
-    Xb, Yb, Zb = (np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Z))
-    n1, n2 = Noise3(1.6, seed), Noise3(0.45, seed + 1)
-    disp = config.fdm_pick(0.035, 0.05) * n1(Xb, Yb, Zb)
-    wf = np.clip((-0.6 - Yb) / 1.6, 0.0, 1.0) * np.clip((Zb - (g + 0.6)) / 0.6, 0.0, 1.0)  # feathered forequarters
-    if not config.FDM:
-        disp = disp + (1 - wf) * 0.008 * np.sin(26.0 * (Xb * 0.55 + Zb * 0.85) + 2.5 * n2(Xb, Yb * 0.3, Zb))
-    a_ = (g + 13.0 - Zb) / 0.42
-    row_ = np.floor(a_)
-    b_ = (Xb + 0.5 * Yb) / 0.5 + 0.5 * row_
-    fb_ = b_ - np.floor(b_) - 0.5
-    saw_ = a_ + 1.2 * fb_ * fb_
-    saw_ = saw_ - np.floor(saw_)
-    disp = disp + wf * config.fdm_pick(0.055, 0.07) * (0.45 - saw_ ** 1.3)  # overlapping feathers, free edges down
-    f.d[band] = (f.d[band] + disp).astype(np.float32)
-    for op, p, k in det + hd + he:
-        f.apply(p, op, k)
-    for op, p, k in wing_ops:  # wings over the coat, so the membranes stay smooth
-        f.apply(p, op, k)
-    # ---- tail tuft
-    tip = tpts[-1]
-    td = _n(tpts[-1] - tpts[-6])
-    f.add(Ellipsoid(tip + td * 0.45, (0.62, 0.62, 0.62)), k=0.3)
-    rngs = np.random.default_rng(seed + 3)
-    curl_d = _n(np.cross(td, np.array([1.0, 0, 0])))
-    if curl_d[2] > 0:
-        curl_d = -curl_d
-    for j in range(11):  # locks of the tuft, bundled like a brush and curling down together
-        d = _n(td + rngs.normal(size=3) * 0.18)
-        st_ = tip + td * 0.35 + rngs.normal(size=3) * 0.16
-        ln = rngs.uniform(1.6, 2.4)
-        cv = curl_d * rngs.uniform(0.5, 0.9) + rngs.normal(size=3) * 0.12
-        f.apply_ops(bezier_tube_ops(st_, st_ + d * ln * 0.55 + cv * 0.3, st_ + d * ln * 0.85 + cv * ln * 0.5,
-                                    rs(0.3), rs(0.12), n=6, k=0.1))
-    # keep everything above the ground plane
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    top = f.surface_point((-1.25, -2.85, g + 9.0), (0, 0, 1), t_max=4.0)
-    TOP = float((top[2] - H) * SCALE) if top is not None else None
-    m_body = f.to_manifold()
-    # ---- rocky ledge: a slab, a gnawed bone, grass tufts, pebbles
-    T = H + 0.1
-    gops = [("add", Ellipsoid((-6.6, 6.2, H + 0.4), (3.0, 2.2, 1.6), rot_matrix(0, 8, 30)), 0.2),  # weathered boulder
-            ("add", Ellipsoid((-8.2, 3.6, H + 0.2), (1.6, 1.3, 1.1), rot_matrix(0, -10, 60)), 0.4),
-            ("add", Ellipsoid((-5.0, 8.8, H + 0.1), (1.3, 1.1, 0.8), rot_matrix(0, 0, 10)), 0.35),
-            ("sub", Ellipsoid((-4.6, 4.8, H + 2.4), (2.0, 2.0, 0.9), rot_matrix(0, 30, 30)), 0.2),  # fractured face
-            ("sub", Cone((-9.4, 5.0, H + 2.2), (-5.0, 8.6, H + 1.6), 0.16), 0.05)]  # crack
-    bc = np.array([-6.2, -6.6, T + 0.45])  # gnawed bone
-    ba = _n(np.array([1.0, -0.5, 0.0]))
-    gops.append(("add", Cone(bc - ba * 1.8, bc + ba * 1.8, rh(0.36), rh(0.32)), 0.1))
-    for e in (-1, 1):
-        for o in (-1, 1):
-            gops.append(("add", Sphere(bc + ba * e * 1.9 + np.array([-ba[1], ba[0], 0]) * o * 0.3, rh(0.42)), 0.15))
+    global HEAD_TOP
+    D = META["diam"]
+    R, H, R_top = base_dims(D)
     rng = np.random.default_rng(seed)
-    bt = config.fdm_pick(0.17, 0.27)
-    for cx, cy in ((7.5, -6.0), (-9.0, -1.5), (4.0, -9.4)):  # tufts of flat grass blades arching over
-        for _ in range(12):
-            a, r = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.5)
-            p0 = np.array([cx + r * math.cos(a), cy + r * math.sin(a), H - 0.2])
-            lean = rng.uniform(25, 55)
-            ln = rng.uniform(1.3, 2.1)
-            dh = np.array([math.cos(a), math.sin(a), 0.0])
-            for k_ in range(7):
-                t0 = k_ / 7
-                q = p0 + dh * ln * math.sin(math.radians(lean)) * t0 ** 1.4 + np.array([0, 0, ln * math.cos(math.radians(lean)) * t0 * (1.3 - 0.5 * t0) + 0.15])
-                w_ = 0.3 * (1 - 0.65 * t0) + bt * 0.5
-                gops.append(("add", Ellipsoid(q, (w_, bt, 0.36), rot_matrix(0, 0, math.degrees(a) + 90) @ rot_matrix(lean * t0, 0, 0)), 0.06))
-    for (x, y, r) in [(9.4, 1.0, 0.7), (-2.0, -10.2, 0.6), (2.6, 10.4, 0.55)]:
-        gops.append(("add", Ellipsoid((x, y, H), (r, r * 0.85, r * 0.6), rot_matrix(0, 0, x * 13)), 0.2))
-    nc = np.array([5.6, 6.6, H + 0.35])  # nest of sticks with an egg
-    for j in range(26):  # a woven rim of crossing twigs, some poking out
-        a = 2 * math.pi * j / 26 + rng.uniform(-0.15, 0.15)
-        rr_ = rng.uniform(1.7, 2.3)
-        p0 = nc + np.array([rr_ * math.cos(a), rr_ * math.sin(a), 0.12 + 0.28 * (j % 3) / 2])
-        tw = rng.uniform(-0.6, 0.6)
-        d = _n(np.array([-math.sin(a) + tw * math.cos(a), math.cos(a) + tw * math.sin(a), rng.uniform(-0.25, 0.25)]))
-        ln = rng.uniform(0.9, 1.6)
-        gops.append(("add", Cone(p0 - d * ln, p0 + d * ln, rs(0.2), rs(0.16)), 0.05))
-    gops.append(("add", Ellipsoid(nc + np.array([0, 0, -0.1]), (1.8, 1.8, 0.4)), 0.3))
-    for eo, ea in (((0.45, 0.25, 0.42), 20), ((-0.55, -0.2, 0.38), -35)):  # two eggs nestled in the bowl
-        gops.append(("add", Ellipsoid(nc + np.array(eo), (0.72, 0.55, 0.55), rot_matrix(0, 75, ea)), 0.08))
-    for (x, y, a) in ((-8.8, 0.8, 30), (7.6, -4.8, -50)):  # dropped feathers
-        d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0])
-        gops.append(("add", Band(np.array([x, y, H + 0.15]), (0, 0, 1), 1.4, 0.45, 0.14, side=d), 0.05))
-        gops.append(("add", Cone(np.array([x, y, H + 0.25]) - d * 1.9, np.array([x, y, H + 0.25]) + d * 1.2, rf(0.22)), 0.03))
-    gf = field_from_ops(gops, config.vox(0.08), pad=0.6)
-    gf.d = np.maximum(gf.d, (H - 0.6) - np.broadcast_to(gf.grid()[2], gf.d.shape)).astype(np.float32)
-    fig = (gf.to_manifold() + m_body).scale((SCALE, SCALE, SCALE))
-    R50, H50, _ = base_dims(META["diam"])
-    fig = fig.translate((0.0, 0.0, H50 - SCALE * H))
-    base, _ = textured_base(META["diam"], "rocky", seed=seed)
-    return base + fig
+    P = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
+    f = Field((-24.6, -24.6, H - 0.6), (24.6, 24.6, H + 54.0), config.vox(0.155))
+    _rock(f, H, seed)
+    f.d = gaussian_filter(np.clip(f.d, -1.5, 1.5), 0.8)  # weathered: no knife edges on the ledges
+    f.d[f.d > 1.4] = 1e3
+    ops, J = _body(H)
+    b = Field((-9, -14, H + 3), (9, 16, H + 34), config.vox(0.25))  # the bare body, where feather roots are found
+    ops += [_wing(None, sx, H, rng, arm_only=True) for sx in (-1, 1)]
+    b.apply_ops(ops)
+    f.apply_ops(ops)
+    _fur(f, b, H, rng)
+    _tail(f, H, rng)
+    late = []
+    for sx in (-1, 1):
+        body, det = paw_ops(J["paw", sx] + (0, 0, 0.05), (sx * 0.12, -1.0, 0), (0, 0, 1.0), s=1.95, front=False, side=sx)
+        f.apply_ops([(o, q, 0.35 if i == 0 else k) for i, (o, q, k) in enumerate(body)])
+        late += det
+    f.apply_ops(late)
+    _plumage(f, b, J, H, rng)
+    _foot(f, J["arm", -1][2], P(-3.9, -8.0, PERCH + 0.75), (0, 0, -1.0), (-0.1, -1.0, 0), 1.12)
+    _foot(f, J["arm", 1][2], P(4.8, -14.2, 16.4), (0.1, -0.86, -0.5), (0.1, -0.5, 0.86), 1.12, spread=52, grip=0.55)
+    for sx in (1, -1):
+        _wing(f, sx, H, rng)
+    hc = P(0.5, -8.0, 31.6)
+    _head(f, hc, rot_matrix(5, 0, 16), 1.12, rng)
+    _nest(f, H, (12.4, -11.2), rng)
+    _thief(f, H, rng)
+    if config.FDM:  # round the knife edges a 0.4 mm nozzle cannot draw, and thicken everything
+        f.d = gaussian_filter(np.clip(f.d, -1.0, 1.0), 0.8) - 0.1
+    X, Y, Z = f.grid()
+    f.d = np.maximum(f.d, (H - 0.55) - Z).astype(np.float32)
+    f.d = np.maximum(f.d, np.sqrt(X ** 2 + Y ** 2) - np.where(Z < H + 5, R_top - 0.3, R - 0.35)).astype(np.float32)
+    f.fill_voids()
+    HEAD_TOP = float(hc[2] + 2.3 * 1.12 - H)
+    base, _ = textured_base(D, "rocky", seed=seed)
+    out = base
+    for q in f.to_manifold().decompose():  # scree stands on the plate by itself; anything else loose is a sliver
+        if q.bounding_box()[2] < H - 0.05:
+            out = out + q
+        elif q.volume() > 0.05:
+            print("loose piece", round(q.volume(), 2), [round(float(t), 1) for t in q.bounding_box()])
+    return _solid(out)
 
 
 def measure_height(m):
-    """Top of the shoulder blades above the base top (wings, head and tail excluded)."""
-    return TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+    """Top of the crown above the base top (ears and wings excluded)."""
+    return HEAD_TOP
