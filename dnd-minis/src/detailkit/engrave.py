@@ -86,6 +86,7 @@ HP = {
     "rakshasa": "HP 110",
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
+    "scout_captain": None,  # no SRD stat block
     "nycaloth": None,  # no SRD stat block
     "jar_jinni": None,  # folklore, no SRD stat block
     "bakeneko": "Folklore",

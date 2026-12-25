@@ -536,7 +536,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "goblin_scimitar": "detailed.goblin_scimitar", "goblin_archer": "detailed.goblin_archer",
           "beggar": "detailed.beggar",
           "child": "detailed.child",
-          "herbalist": "detailed.herbalist", "hunter": "detailed.hunter",
+          "herbalist": "detailed.herbalist", "hunter": "detailed.hunter", "scout_captain": "detailed.scout_captain",
           "hooded_stranger": "detailed.hooded_stranger", "wizard_mentor": "detailed.wizard_mentor",
           "mayor": "detailed.mayor",
           "town_guard_halberd": "detailed.town_guard_halberd", "guard_captain": "detailed.guard_captain",
