@@ -20,6 +20,7 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
+from scipy.ndimage import label
 from scipy.spatial import cKDTree
 
 from detailkit import config
@@ -447,6 +448,9 @@ def build(seed=6161):
         lim = rr - (R_top - 0.25)
         f.d[:, :, k] = np.maximum(np.maximum(f.d[:, :, k], (H - 0.6) - z), lim)
     f.d[f.d == 0] = 1e-4
+    air, n_air = label(f.d >= 0)  # fill the specks of air sealed in where foam, scales and body meet
+    if n_air > 1:
+        f.d[(air > 0) & (air != air[0, 0, -1])] = -0.02
     HEAD_TOP = float(T(0, 0.5, 1.5)[2] - H)
     m = f.to_manifold()
     parts = m.decompose()
