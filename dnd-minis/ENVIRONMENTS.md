@@ -348,7 +348,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (55)
+## feywild (56)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -365,6 +365,7 @@ Figures tagged `any` are listed once, at the end.
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
 | Drider | `drider` | monster | L | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -408,7 +409,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (146)
+## forest (147)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -439,6 +440,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
@@ -559,7 +561,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (104)
+## grassland (105)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -587,6 +589,7 @@ Figures tagged `any` are listed once, at the end.
 | Couatl | `couatl` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dire Worg | `dire_worg` | monster | L | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -668,7 +671,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (102)
+## hills (103)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -697,6 +700,7 @@ Figures tagged `any` are listed once, at the end.
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
+| Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Ettin | `ettin` | monster | L | srd |
@@ -1772,7 +1776,7 @@ Figures tagged `any` are listed once, at the end.
 | Fisherman | `fisherman` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 
-## any (23)
+## any (24)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1797,5 +1801,6 @@ Figures tagged `any` are listed once, at the end.
 | Incubus | `incubus` | monster | M | srd |
 | Iron Golem | `iron_golem` | monster | L | srd |
 | Stone Golem | `stone_golem` | monster | L | srd |
+| Succubus | `succubus` | monster | M | srd |
 | Warhorse Skeleton | `warhorse_skeleton` | monster | L | srd |
 | Young Brass Dragon | `young_brass_dragon` | monster | L | srd |

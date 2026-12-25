@@ -164,6 +164,8 @@ HP = {
     "sprite": "HP 2",
     "planetar": "HP 200",
     "incubus": "HP 66",
+    "succubus": "HP 71",  # SRD 5.2
+    "dire_worg": None,  # no SRD stat block
     "magmin": "HP 9",
     "winter_wolf": "HP 75",
     "ghast": "HP 36",
