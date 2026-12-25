@@ -6,7 +6,8 @@
     python build_village.py --fdm
 
 Each printable piece goes to ../stl/village/<key>_<piece>.stl (git-ignored), moved so it
-rests on Z = 0 in its print orientation (the assembled orientation). Four-view sheets of the
+rests on Z = 0 in its print orientation (the assembled orientation). A piece that stands on the ground must
+do so on a flat underside: parts below the plate fail the "underside" check. Four-view sheets of the
 assembled model go to ../previews/village/<key>.jpg. Exit status 1 if any piece fails.
 """
 import argparse
@@ -26,7 +27,7 @@ from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 from village.buildings import BUILDINGS, G  # noqa: E402
 from village.vkit import clean  # noqa: E402
-from village.vkit_terrain import ENGRAVED  # noqa: E402
+from village.vkit_terrain import ENGRAVED, PLAIN  # noqa: E402
 from detailkit.engrave import DEPTH as ENGRAVE_DEPTH  # noqa: E402
 from village.props import PROPS  # noqa: E402
 
@@ -45,6 +46,14 @@ def compose(parts):
         n += len(v)
     return Manifold(Mesh(vert_properties=np.ascontiguousarray(np.vstack(vs), np.float32),
                          tri_verts=np.ascontiguousarray(np.vstack(fs), np.uint32)))
+
+
+def flat_underside(m):
+    """True if m stands on its underside and not on a few nubs below it (#1239): the area in contact at the lowest
+    0.01 mm is at least half of the cross-section 0.6 mm higher up. Returns (ok, contact area in mm2)."""
+    z0 = m.bounding_box()[2]
+    contact = m.slice(z0 + 0.01).area()
+    return contact >= 0.5 * m.slice(z0 + 0.6).area(), round(contact, 1)
 
 
 def main(argv=None):
@@ -71,7 +80,11 @@ def main(argv=None):
             # the key engraved under a base piece is relief on a solid base, not thin walls: measure above it,
             # as build_detail.py does
             skip = ENGRAVE_DEPTH + 0.1 if k in ENGRAVED and abs(z0) < 0.01 else None
-            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip)
+            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip,
+                               plain=clean(PLAIN[k, pn]) if (k, pn) in PLAIN else None)
+            if cls == "building" and z0 < 0.005 and pn not in getattr(fn, "on_pins", ()):   # on_pins: locating pins below
+                rep["checks"]["underside"], rep["contact_mm2"] = flat_underside(m)
+                ok = ok and rep["checks"]["underside"]
             tris += rep["tris"]
             out = os.path.join(HERE, "..", "stl", "village", f"{k}_{pn}{suffix}.stl")
             os.makedirs(os.path.dirname(out), exist_ok=True)

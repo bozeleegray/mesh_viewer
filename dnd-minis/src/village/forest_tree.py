@@ -477,6 +477,9 @@ def sky_bridge(seed=318):
     return {"bridge": bridge}
 
 
+sky_bridge.on_pins = ("bridge",)     # locating pins below the end plates, for the platforms' holes
+
+
 FOREST_TREE = {
     "forest_great_trunk": ("Great Tree Trunk", (2, 2), great_trunk),
     "forest_platform_house": ("Treetop Platform House", (3, 3), platform_house),

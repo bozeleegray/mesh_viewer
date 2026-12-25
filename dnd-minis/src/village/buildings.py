@@ -1242,3 +1242,8 @@ BUILDINGS.update(filled(STEPPE_SPIRIT))
 from village.steppe_gathering import STEPPE_GATHERING  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_GATHERING))
+
+# Model key under every ground piece that does not carry one yet (#1240). Keep this last.
+from village.vkit_terrain import engraved  # noqa: E402
+
+BUILDINGS.update(engraved(BUILDINGS))
