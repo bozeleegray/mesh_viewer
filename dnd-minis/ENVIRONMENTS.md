@@ -994,7 +994,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## nine-hells (18)
+## nine-hells (19)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1016,6 +1016,7 @@ Figures tagged `any` are listed once, at the end.
 | Nightmare | `nightmare` | monster | L | srd |
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Spined Devil | `spined_devil` | monster | S | assigned |
 
 ## plane-of-air (10)
 
