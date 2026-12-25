@@ -219,6 +219,7 @@ ENVIRONMENTS = {
     "human_fighter": ("assigned", ["any"]),
     "human_monk": ("assigned", ["any"]),
     "hunter": ("assigned", ["urban"]),
+    "scout_captain": ("assigned", ["urban", "forest"]),
     "hydra": ("srd", ["caves", "plane-of-water", "swamp", "water"]),
     "hyena": ("srd", ["desert", "forest", "grassland", "hills", "ruins", "shadowfell"]),
     "ice_devil": ("srd", ["nine-hells"]),
