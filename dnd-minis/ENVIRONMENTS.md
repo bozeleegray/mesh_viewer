@@ -326,7 +326,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (53)
+## feywild (54)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -355,6 +355,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Leprechaun | `leprechaun` | monster | S | repo |
@@ -384,7 +385,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (140)
+## forest (141)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -448,6 +449,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hoko | `hoko` | monster | M | repo |
@@ -635,7 +637,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (100)
+## hills (101)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -689,6 +691,7 @@ Figures tagged `any` are listed once, at the end.
 | Grindylow | `grindylow` | monster | S | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hulder | `hulder` | monster | M | repo |
@@ -839,7 +842,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (118)
+## mountain (119)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -893,6 +896,7 @@ Figures tagged `any` are listed once, at the end.
 | Harpy | `harpy` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hihi | `hihi` | monster | M | repo |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
@@ -997,7 +1001,7 @@ Figures tagged `any` are listed once, at the end.
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Raijin | `raijin` | monster | M | repo |
 
-## plane-of-earth (17)
+## plane-of-earth (18)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1011,6 +1015,7 @@ Figures tagged `any` are listed once, at the end.
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -1047,7 +1052,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (77)
+## ruins (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1091,6 +1096,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gynosphinx | `gynosphinx` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Hill Giant | `hill_giant` | monster | L | srd |
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
 | Jackalwere | `jackalwere` | monster | M | repo |

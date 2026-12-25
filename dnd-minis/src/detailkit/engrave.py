@@ -351,6 +351,7 @@ HP = {
     "zmey": "Folklore",
     "kapre": "Folklore",
     "frost_giant": "HP 149",  # SRD 5.2
+    "hill_giant": "HP 105",  # SRD 5.1 and 5.2
     "pirate_captain": "HP 84",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
