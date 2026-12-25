@@ -10,6 +10,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Arcanaloth | `arcanaloth` | monster | M | assigned |
 | Balor | `balor_demon` | monster | L | srd |
+| Barlgura | `barlgura` | monster | L | assigned |
 | Chasme | `chasme` | monster | L | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Demogorgon | `demogorgon` | monster | L | repo |
