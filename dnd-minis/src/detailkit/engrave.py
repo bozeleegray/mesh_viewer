@@ -101,7 +101,7 @@ HP = {
     "barlgura": None,  # no SRD stat block
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
-    "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
+    "gas_spore_fungus": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
@@ -229,6 +229,7 @@ HP = {
     "jackalwere": "HP 18",
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
+    "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "swarm_of_bats": "HP 22",
     "wendigo": "Folklore",
     "hyakume": "Folklore",
