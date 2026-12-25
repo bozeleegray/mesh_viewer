@@ -384,11 +384,12 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (140)
+## forest (141)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
+| Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -740,12 +741,13 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (64)
+## jungle (65)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ahool | `ahool` | monster | L | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
+| Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
