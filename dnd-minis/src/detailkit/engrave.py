@@ -87,6 +87,7 @@ HP = {
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
     "nycaloth": None,  # no SRD stat block
+    "jar_jinni": None,  # folklore, no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
@@ -231,6 +232,7 @@ HP = {
     "jackalwere": "HP 18",
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
+    "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "swarm_of_bats": "HP 22",
     "wendigo": "Folklore",
     "hyakume": "Folklore",
@@ -297,6 +299,7 @@ HP = {
     "taotie": "Myth",
     "okubi": "Folklore",
     "girtablilu": "Myth",
+    "girtablilu_warden": "Myth",
     "ubume": "Folklore",
     "baku": "Folklore",
     "yuki_onna": "Folklore",
@@ -506,6 +509,7 @@ HP = {
     "winged_kobold": None,  # no SRD stat block
     "animated_broom": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
+    "mind_flayer_arcanist": None,  # no SRD stat block
     "beholder": None,  # no SRD stat block
     "beholder_zombie": None,  # no SRD stat block
     "spectator": None,  # no SRD stat block
