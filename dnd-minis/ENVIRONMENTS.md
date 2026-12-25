@@ -82,7 +82,7 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 
-## astral-plane (11)
+## astral-plane (12)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -92,6 +92,7 @@ Figures tagged `any` are listed once, at the end.
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
+| Modron Monodrone | `modron_monodrone` | monster | M | assigned |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Planetar | `planetar` | monster | L | srd |
@@ -835,7 +836,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 
-## laboratory (26)
+## laboratory (27)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -861,6 +862,7 @@ Figures tagged `any` are listed once, at the end.
 | Lich | `lich` | monster | M | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
+| Modron Monodrone | `modron_monodrone` | monster | M | assigned |
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |

@@ -506,6 +506,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "mammoth": "detailed.mammoth",
           "tarrasque": "detailed.tarrasque",
           "awakened_tree": "detailed.awakened_tree",
+          "modron_monodrone": "detailed.modron_monodrone",
           "ankylosaurus": "detailed.ankylosaurus",
           "displacer_beast": "detailed.displacer_beast",
           "assassin": "detailed.assassin",
