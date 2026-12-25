@@ -383,6 +383,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "ice_devil": "detailed.ice_devil",
           "aboleth": "detailed.aboleth",
           "mind_flayer": "detailed.mind_flayer",
+          "mind_flayer_arcanist": "detailed.mind_flayer_arcanist",
           "drider": "detailed.drider",
           "jorogumo": "detailed.jorogumo",
           "lamia": "detailed.lamia",

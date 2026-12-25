@@ -506,6 +506,7 @@ HP = {
     "winged_kobold": None,  # no SRD stat block
     "animated_broom": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
+    "mind_flayer_arcanist": None,  # no SRD stat block
     "beholder": None,  # no SRD stat block
     "beholder_zombie": None,  # no SRD stat block
     "spectator": None,  # no SRD stat block

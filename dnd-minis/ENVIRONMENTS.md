@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (89)
+## caves (90)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -165,6 +165,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
+| Mind Flayer Arcanist | `mind_flayer_arcanist` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
@@ -1451,7 +1452,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (94)
+## underdark (95)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1514,6 +1515,7 @@ Figures tagged `any` are listed once, at the end.
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
+| Mind Flayer Arcanist | `mind_flayer_arcanist` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |

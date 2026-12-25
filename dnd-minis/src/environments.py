@@ -27,6 +27,7 @@ ENVIRONMENTS = {
     "each_uisge": ("repo", ["water", "coast"]),
     "fachan": ("repo", ["mountain", "hills"]),
     "mind_flayer": ("repo", ["caves", "underdark"]),
+    "mind_flayer_arcanist": ("assigned", ["caves", "underdark"]),
     "piercer": ("repo", ["caves", "underdark"]),
     "grell": ("repo", ["caves", "underdark"]),
     "myconid_sovereign": ("repo", ["caves", "underdark"]),
