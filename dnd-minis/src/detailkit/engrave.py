@@ -82,6 +82,7 @@ HP = {
     "oni": "HP 110",
     "nuribotoke": "Folklore",
     "hezrou": "HP 136",
+    "chasme": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
