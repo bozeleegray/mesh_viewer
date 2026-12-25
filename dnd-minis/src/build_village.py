@@ -7,8 +7,10 @@
 
 Each printable piece goes to ../stl/village/<key>_<piece>.stl (git-ignored), moved so it
 rests on Z = 0 in its print orientation (the assembled orientation). A piece that stands on the ground must
-do so on a flat underside: parts below the plate fail the "underside" check. Four-view sheets of the
-assembled model go to ../previews/village/<key>.jpg. Exit status 1 if any piece fails.
+do so on a flat underside: parts below the plate fail the "underside" check. Parts that only touch along a line
+are overlapped by a small bead (vkit.weld), and an edge left with more than two faces fails the "shared_edges"
+check (mesh_viewer#1279). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
+Exit status 1 if any piece fails.
 """
 import argparse
 import json
@@ -26,7 +28,7 @@ from detailkit import config  # noqa: E402
 from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 from village.buildings import BUILDINGS, G  # noqa: E402
-from village.vkit import clean  # noqa: E402
+from village.vkit import clean, shared_edges, weld  # noqa: E402
 from village.vkit_terrain import ENGRAVED, PLAIN  # noqa: E402
 from detailkit.engrave import DEPTH as ENGRAVE_DEPTH  # noqa: E402
 from village.props import PROPS  # noqa: E402
@@ -72,7 +74,8 @@ def main(argv=None):
     for k in keys:
         name, (nx, ny), fn, cls = catalog[k]
         t = time.time()
-        pieces = {pn: clean(m) for pn, m in fn().items()}
+        raw = {pn: clean(m) for pn, m in fn().items()}
+        pieces = {pn: weld(m) for pn, m in raw.items()}
         fx, fy = nx * G / 2, ny * G / 2
         tris = 0
         for pn, m in pieces.items():
@@ -80,15 +83,21 @@ def main(argv=None):
             # the key engraved under a base piece is relief on a solid base, not thin walls: measure above it,
             # as build_detail.py does
             skip = ENGRAVE_DEPTH + 0.1 if k in ENGRAVED and abs(z0) < 0.01 else None
-            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip,
-                               plain=clean(PLAIN[k, pn]) if (k, pn) in PLAIN else None)
+            # walls are measured before the key is cut and the contacts are welded: neither changes a wall, but both
+            # move the random samples
+            plain = clean(PLAIN[k, pn]) if (k, pn) in PLAIN else raw[pn] if skip is None else None
+            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip, plain=plain)
             if cls == "building" and z0 < 0.005 and pn not in getattr(fn, "on_pins", ()):   # on_pins: locating pins below
                 rep["checks"]["underside"], rep["contact_mm2"] = flat_underside(m)
                 ok = ok and rep["checks"]["underside"]
+            m = m.translate((0, 0, -z0))
+            rep["shared_edges"] = len(shared_edges(m))      # counted where the piece is exported: moving it rounds it anew
+            rep["checks"]["shared_edges"] = rep["shared_edges"] == 0
+            ok = ok and rep["checks"]["shared_edges"]
             tris += rep["tris"]
             out = os.path.join(HERE, "..", "stl", "village", f"{k}_{pn}{suffix}.stl")
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            to_trimesh(m.translate((0, 0, -z0))).export(out)
+            to_trimesh(m).export(out)
             print(f"{k}/{pn}: {'PASS' if ok else 'FAIL'} {json.dumps(rep)}")
             if not ok:
                 failed.append(f"{k}/{pn}")
