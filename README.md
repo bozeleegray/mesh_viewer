@@ -150,7 +150,7 @@ given) into `dnd/catalog.sqlite`. Issue numbers in sources written before the mo
 repository; the issues moved here name their old number. Pillow with WebP support is needed to shrink
 the previews (`PYTHON=<interpreter>` picks one); without it the file grows several times larger. Adding `--check`
 (`tools/import_dnd.sh --check`) exits with an error if an item still needs an environment or
-a preview. The file stays below GitHub's 100 MB limit for one file: about 65 MB for 1,740 items.
+a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB for 1,783 items.
 
 ## Controls
 
