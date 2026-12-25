@@ -102,7 +102,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (86)
+## caves (87)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -123,6 +123,7 @@ Figures tagged `any` are listed once, at the end.
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Flumph | `flumph` | monster | S | repo |
+| Fomorian | `fomorian` | monster | L | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -1435,7 +1436,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (90)
+## underdark (91)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1463,6 +1464,7 @@ Figures tagged `any` are listed once, at the end.
 | Fire Giant | `fire_giant` | monster | L | srd |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Flumph | `flumph` | monster | S | repo |
+| Fomorian | `fomorian` | monster | L | assigned |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
