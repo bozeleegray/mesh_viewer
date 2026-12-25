@@ -16,7 +16,8 @@ Detail pass (modelled from scratch; it was the shared human figure under lumpy n
 
 Folklore creature (no SRD statistics).
 
-FDM: surfaces grow by 0.12 mm, and lock tips, claws and teeth are blunter.
+FDM: surfaces grow by 0.2 mm, lock tips, claws and teeth are blunter, and the tapping
+cuts are fewer and wider apart.
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
@@ -27,19 +28,20 @@ import numpy as np
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Func, Local, Noise3, OpList, Sphere, rot_matrix, smax
-from detailed.barlgura import GROW, _coat, _horn, _tip, lock
+from detailed.barlgura import _coat, _horn, _tip, lock
 from detailed.canine import _n
 from detailed.folk import Torus
-from detailed.loft import Loft, cord, muscle
+from detailed.loft import Loft, cord, muscle, no_specks
 from detailed.undead import Tube, ik, spline
 
-META = {"name": "Mapinguari", "diam": 50.0, "size": "L", "height": 35.0, "color": (128, 92, 62)}
+META = {"name": "Mapinguari", "diam": 50.0, "size": "L", "height": 37.0, "color": (128, 92, 62)}
 TAGS = {"category": "monster", "race": "mapinguari", "creature_type": "monstrosity", "role": "brute",
         "weapons": ["claws", "bite"], "gear": ["straw hat", "machete", "latex cup"], "armor": "none",
         "features": ["one eye", "belly mouth", "shaggy hair", "huge claws", "backward feet", "long tongue", "tail",
                      "rubber tree"],
         "pose": "reared up, one hand hooked round a tree, the other raised to strike"}
 HEAD_TOP = None
+GROW = 0.2  # the FDM field grows by this much (mm)
 UP = np.array([0, 0, 1.0])
 BX = -3.0  # the beast stands a little to its right of the centre, the tree on its left
 MOUTH_Z, MOUTH_W, MOUTH_H = 16.6, 4.7, 6.2  # belly mouth: height of its centre, half width, half height
@@ -141,8 +143,8 @@ def _base_props(f, H, nz, rng):
     # ---- the rubber tree
     f.add(_tree(H, nz), 0.15)
     gw = config.fdm_pick(0.34, 0.5)
-    for i in range(6):  # tapping cuts: half spirals sloping down to a channel, cut one under another
-        z = 11.4 + 1.55 * i
+    for i in range(config.fdm_pick(6, 4)):  # tapping cuts: half spirals sloping down to a channel, cut one under another
+        z = 11.4 + config.fdm_pick(1.55, 2.4) * i
         f.sub(Tube([_trunk_pt(H, a, z + (a + 150) * 0.026, 0.12) for a in np.linspace(-150, -52, 14)], [gw] * 14), 0.08)
     f.sub(Tube([_trunk_pt(H, -152, z, 0.1) for z in np.linspace(10.2, 19.6, 8)], [gw] * 8), 0.08)
     sp = _trunk_pt(H, -152, 9.6, 0.2)  # spout and cup
@@ -166,7 +168,7 @@ def _base_props(f, H, nz, rng):
         M = np.stack([_n(np.cross(sd, o)), _perp(o, sd), sd], 1)
         f.add(Ellipsoid(p + sd * 1.3, (0.95, 0.42, 1.5), M), 0.12)
     # ---- mud with the tracks: they point the way it came from
-    f.add(Displace(Ellipsoid(P(-4.5, 13.0, -0.2), (17.5, 8.6, 1.15)), lambda X, Y, Z: 0.14 * nz(X * 0.7, Y * 0.7, Z * 0.7), 0.2), 0.3)
+    f.add(Displace(Ellipsoid(P(-3.6, 12.6, -0.2), (16.0, 8.2, 1.15)), lambda X, Y, Z: 0.14 * nz(X * 0.7, Y * 0.7, Z * 0.7), 0.2), 0.3)
     for x, y, yaw in ((-14.4, 13.0, 14), (6.2, 17.4, -12)):
         a = math.radians(yaw)
         d, s = np.array([-math.sin(a), math.cos(a), 0]), np.array([math.cos(a), math.sin(a), 0])
@@ -185,19 +187,20 @@ def _base_props(f, H, nz, rng):
     f.sub(S.ell((0.5, -0.3, 3.3), (1.8, 1.0, 1.25), rot_matrix(0, 0, 30)), 0.25)
     # ---- machete
     M = rot_matrix(0, 0, 28)
-    C = Local(P(-8.6, -18.4, 0.75), M)
+    C = Local(P(-6.4, -16.6, 0.62), M)
     bl = config.fdm_pick(0.42, 0.52)
 
     def blade(X, Y, Z):
         q = np.stack(np.broadcast_arrays(X - C.c[0], Y - C.c[1], Z - C.c[2]), -1) @ M
         u, v, w = q[..., 0], q[..., 1], q[..., 2]
-        hw = 0.85 + 0.09 * (u + 4)
-        tip = 0.8 * (u - 4.2) + 0.6 * (v + 0.3)
-        return smax(smax(np.abs(v) - hw, np.abs(w) - bl, 0.25), smax(tip, -4.4 - u, 0.1), 0.25)
+        v = v - 0.022 * (u + 4.4) ** 2  # the blade sweeps up to its point
+        hw = 0.75 + 0.1 * (u + 4)
+        tip = 0.75 * (u - 4.4) + 0.66 * (v - 0.2)
+        return smax(smax(np.abs(v) - hw, np.abs(w) - bl * np.clip(1.0 - 0.3 * (np.abs(v) - 0.2), 0.75, 1.0), 0.25), smax(tip, -4.4 - u, 0.1), 0.25)
     f.add(Func(blade, C.c - 6.5, C.c + 6.5), 0.06)
-    f.add(C.cone((-4.2, 0, 0), (-7.0, -0.35, 0), 0.62, 0.72), 0.08)
-    for u in (-5.0, -6.0):
-        f.add(C.sphere((u, -0.1, 0.45), 0.36), 0.03)
+    f.add(C.cone((-4.2, 0, 0), (-7.2, -0.35, 0.1), 0.62, 0.8), 0.08)
+    for u in (-5.0, -6.2):  # rivets
+        f.add(C.sphere((u, -0.15, 0.5), 0.4), 0.03)
     # ---- leaves and a bromeliad
     for x, y, yaw, L, w, ri in ((13.4, -14.4, 60, 7.4, 1.9, 0.45), (-15.8, -12.0, 118, 7.6, 2.0, 0.5), (19.2, -7.2, 100, 6.2, 1.7, 0.45),
                                 (-20.4, 1.0, 80, 6.6, 1.8, 0.45), (-9.4, 19.6, 160, 6.0, 1.6, 0.45)):
@@ -353,7 +356,7 @@ def build(seed=1540):
 
     # ---- arms: left hooked round the trunk, right raised
     arms = {}
-    wL, wR = P(9.4, -2.2, 27.4), P(-16.6, -6.2, 32.6)
+    wL, wR = P(9.4, -2.2, 27.4), P(-15.4, -4.8, 32.8)
     for sx, sh, wr, pole in ((1, chest + [7.0, -0.2, 2.6], wL, (0.35, -0.7, -1.0)), (-1, chest + [-7.0, -0.2, 2.8], wR, (-0.8, 0.5, -0.9))):
         el = ik(sh, wr, 8.6, 9.4, pole)
         arms[sx] = (sh, el, wr)
@@ -402,7 +405,7 @@ def build(seed=1540):
         _coat(f, snap, rng, el - v * 1.0, wr - v * 0.6, 5, 13, hang, 4.8, 0.95, 4.4, droop=0.9)
         hip, kn, an = legs[sx]
         _coat(f, snap, rng, hip + _n(kn - hip) * 1.0, kn, 4, 14, _n(kn - hip) * 0.3 - UP * 0.8, 4.6, 0.95, 5.2, lambda t, d: d @ inn > 0.75)
-        _coat(f, snap, rng, kn + (an - kn) * 0.05, an - (an - kn) * 0.3, 3, 13, an - kn, 3.2, 0.9, 4.2)
+        _coat(f, snap, rng, kn + (an - kn) * 0.05, an - (an - kn) * 0.3, 3, 13, an - kn, 3.2, 0.9, 4.2, lambda t, d: t > 0.4 and d[1] < -0.2)  # the heel stays bare
     _coat(f, snap, rng, tail[2], tail[-2], 6, 12, tail[-1] - tail[4], 4.2, 0.9, 5.0, lambda t, d: d[2] < -0.45, droop=0.35)
     _coat(f, snap, rng, hc + [0, 2.6, 0.4], chest + [0, 1.6, 5.0], 4, 18, (0, 1.0, -0.4), 5.6, 1.0, 7.5, lambda t, d: d[2] < -0.5, droop=0.5, lift=0.45)
 
@@ -443,14 +446,14 @@ def build(seed=1540):
     Zf = np.broadcast_to(Z, f.d.shape)
     rad = np.broadcast_to(np.sqrt(X ** 2 + Y ** 2), f.d.shape)
     f.d = np.maximum(f.d, (H - 0.6) - Zf).astype(np.float32)
-    f.d = np.where(Zf < H + 0.4, np.maximum(f.d, rad - (R_top - 0.2)), f.d).astype(np.float32)
+    f.d = np.where(Zf < H + 1.3, np.maximum(f.d, rad - (R_top - 0.3)), f.d).astype(np.float32)
     f.d = np.maximum(f.d, rad - (R_b - 0.05)).astype(np.float32)
     f.fill_voids()
     base, _ = textured_base(D, "earth", seed=seed)
     parts = (base + f.to_manifold()).decompose()
     if len(parts) > 1:
         print("pieces", [(round(p.volume(), 2), [round(c, 1) for c in p.bounding_box()]) for p in parts])
-    return max(parts, key=lambda q: q.volume())
+    return no_specks(max(parts, key=lambda q: q.volume()), n=400)
 
 
 def measure_height(m):
