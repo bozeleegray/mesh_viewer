@@ -33,7 +33,7 @@ from detailed.unicorn import _curve, _tube
 META = {"name": "Kelpie", "diam": 50.0, "size": "L", "height": 33.0, "color": (62, 84, 88)}
 TAGS = {"category": "monster", "race": "kelpie", "creature_type": "fey", "role": "lure",
         "weapons": ["bite", "hooves"], "gear": ["bridle"], "armor": "none",
-        "features": ["weed mane", "weed tail", "reversed hooves", "torn bridle", "Pictish stone"],
+        "features": ["weed mane", "weed tail", "reversed hooves", "torn bridle", "pictish stone"],
         "pose": "stepping out of a loch, foreleg raised"}
 HEAD_TOP = None
 WATER = 2.3  # loch surface above the base top
