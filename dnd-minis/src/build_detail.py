@@ -472,7 +472,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "awakened_shrub": "detailed.awakened_shrub",
           "omukade": "detailed.omukade",
           "half_red_dragon_veteran": "detailed.half_red_dragon_veteran",
-          "gray_ooze": "detailed.gray_ooze",
+          "gray_ooze": "detailed.gray_ooze", "psychic_gray_ooze": "detailed.psychic_gray_ooze",
           "sagari": "detailed.sagari",
           "kudan": "detailed.kudan",
           "hitotsume_kozo": "detailed.hitotsume_kozo",

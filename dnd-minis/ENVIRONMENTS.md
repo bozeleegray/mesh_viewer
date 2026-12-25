@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (90)
+## caves (91)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -178,6 +178,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
@@ -1205,7 +1206,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## sewer (27)
+## sewer (28)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1233,6 +1234,7 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
@@ -1459,7 +1461,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (95)
+## underdark (96)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1535,6 +1537,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Piercer | `piercer` | monster | M | repo |
+| Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
