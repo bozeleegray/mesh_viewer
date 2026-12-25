@@ -141,3 +141,13 @@ routes:
   - {name: along the wash to the east edge, width: 2, kinds: [sand], from: U20, to: AT19}
   - {name: wash to the temple hall, width: 2, kinds: [sand, stone_floor], from: Z17, to: AI11}
   - {name: rope ladder to the ledge, width: 1, kinds: [sand], features: [rope ladder], from: AB22, to: AK27}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/canyon_desert.yaml",
+#  "items": [
+#   {"id": "maps:canyon_desert", "name": "Desert Canyon Ruins", "kind": "map", "preview": "dnd-maps/previews/canyon_desert_player.png", "description": "A crack in the cliffs, a dry river, and a temple that has kept its door open", "uses": {"detail:cockatrice": 1, "detail:giant_centipede": 2, "detail:giant_snake": 1, "detail:gnoll": 4},
+#    "tags": {
+#     "environment": ["desert", "ruins", "tomb"]}}
+#  ]}
+# ///

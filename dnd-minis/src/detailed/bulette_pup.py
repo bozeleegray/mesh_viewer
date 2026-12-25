@@ -234,3 +234,21 @@ def build(seed=3307):
 def measure_height(m):
     """Top of the skull above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bulette_pup.py",
+#  "items": [
+#   {"id": "detail:bulette_pup", "name": "Bulette Pup", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/bulette_pup.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins", "urban"],
+#     "features": ["armour plates", "burrow", "digging claws", "low dorsal crest", "oversized head", "stolen boot"],
+#     "gear": ["boot"],
+#     "pose": ["play bow, forequarters down, a boot in its jaws"],
+#     "race": ["bulette"],
+#     "role": ["burrowing predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

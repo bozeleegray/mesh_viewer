@@ -156,3 +156,13 @@ routes:
   - {name: east bank over the outflow, width: 2, kinds: [stone_floor, stream], from: AB10, to: AB28}
   - {name: island path to the roost, width: 2, rects: [AK19-AR20, AO15-AR18], from: AL20, to: AP17}
   - {name: landing stage to the tower, width: 1, kinds: [stone_floor], features: [landing stage], from: AM22, to: AL15}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/underworld_chasm.yaml",
+#  "items": [
+#   {"id": "maps:underworld_chasm", "name": "Underworld: Chasm and Black Lake", "kind": "map", "preview": "dnd-maps/previews/underworld_chasm_player.png", "description": "One stone arch, one rope bridge, and something large asleep on the island", "uses": {"detail:ghost": 1, "detail:giant_crab": 2, "detail:giant_frog": 2, "detail:young_dragon": 1},
+#    "tags": {
+#     "environment": ["caves", "underdark", "water"]}}
+#  ]}
+# ///

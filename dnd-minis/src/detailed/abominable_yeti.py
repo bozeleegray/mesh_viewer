@@ -362,3 +362,20 @@ def _spike(a, b, r, tip, spin):
 def measure_height(m):
     """Top of the skull between the horns above the base top (raised arm and block excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/abominable_yeti.py",
+#  "items": [
+#   {"id": "detail:abominable_yeti", "name": "Abominable Yeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/abominable_yeti.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["claws", "frozen breath", "helmet", "horns", "ice shelf", "icicles", "shaggy fur", "sword", "tusks"],
+#     "pose": ["stooped on one fist, an ice block raised to throw"],
+#     "race": ["yeti"],
+#     "role": ["brute"],
+#     "weapons": ["claws", "cold breath", "ice block"]}}
+#  ]}
+# ///

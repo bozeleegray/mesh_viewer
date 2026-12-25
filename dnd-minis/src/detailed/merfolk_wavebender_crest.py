@@ -372,3 +372,21 @@ def build(seed=1143):
 def measure_height(m):
     """Top of the hair, without the circlet or the wave, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/merfolk_wavebender_crest.py",
+#  "items": [
+#   {"id": "detail:merfolk_wavebender_crest", "name": "Merfolk Wavebender (Crest)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.6, "preview": "dnd-minis/previews/detail/merfolk_wavebender_crest.jpg", "hp": 97, "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["elemental"],
+#     "environment": ["coast", "plane-of-water", "water"],
+#     "features": ["conjured wave", "fin ears", "fish tail", "forearm fins", "long hair", "scales"],
+#     "gear": ["coral circlet", "pearl necklace"],
+#     "pose": ["coiled on the sea, bending a wave overhead"],
+#     "race": ["merfolk"],
+#     "role": ["mage"],
+#     "weapons": ["water magic"]}}
+#  ]}
+# ///

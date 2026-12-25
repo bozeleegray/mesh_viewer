@@ -332,3 +332,21 @@ def build(seed=1132):
 def measure_height(m):
     """Top of the head above the base top (staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ghast_gravecaller.py",
+#  "items": [
+#   {"id": "detail:ghast_gravecaller", "name": "Ghast Gravecaller", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/ghast_gravecaller.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "mountain", "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"],
+#     "features": ["bloated belly", "claws", "grave-fire", "long tongue", "open mouth", "pointed ears", "rising corpse", "rot"],
+#     "gear": ["grave bell", "headstone", "rope", "shroud", "skull"],
+#     "pose": ["casting, staff planted"],
+#     "race": ["ghast"],
+#     "role": ["caster"],
+#     "weapons": ["bite", "bone staff", "claws"]}}
+#  ]}
+# ///
