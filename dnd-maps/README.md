@@ -22,7 +22,7 @@ would be numbered 23+. Numbers 16 (Legend) and 17 (Beginner guide) are retired (
 The plotted map carries only table content (terrain, grid, title cartouche, scale bar and scale-check
 bars, DM markers on 18/19). Everything a reader consults rather than plays on is printed on US Letter
 portrait sheets built by `src/sheets.py` alongside each map:
-- `pdf/<key>_player_sheet.pdf`: legend, lighting key and note, the general beginner guide, and the
+- `pdf/<key>_player_sheet.pdf`: legend (only entries the map uses, #1407), lighting key and note, the general beginner guide, and the
   map's tips (`beginner: callouts: [{near: <cell or region>, text}]`), each with its grid reference.
 - `pdf/<key>_dm_sheet.pdf`: secrets and traps with their squares, `encounter_text`, the figure roster
   with start squares, and party start points. Keep it away from players.
@@ -157,7 +157,7 @@ A false wall stays a blocked rock square, so the player view and layer 21 give n
 `src/chasm.py` adds rock, open floors cut into it, and drops. Terrain renders (`render:`):
 - Rock (on a `rock_wall` rect that covers the sheet, listed first): `cavern_rock`, `mesa` (banded sandstone;
   `levels: {ft: distance}` puts height lines on layer 06) and `alp` (mountain rock, snow toward the north).
-- Floors: `cavern`, `canyon`, `pass_road`, `scree`, `snow_chute`. All floor areas of a map draw as one surface. Rock rises
+- Floors: `cavern_floor`, `canyon`, `pass_road`, `scree`, `snow_chute`. All floor areas of a map draw as one surface. Rock rises
   from its edge; on `pass_road` maps it rises on the north side and drops away on the south side. `shelf: true` marks a
   ledge in a cliff face, whose north side drops.
 - `abyss` (on `chasm`; `bottom: void|river|rocks`, `depth:` text at the `depth_at:` points on layer 06), `lip_ledge` (list it before the
@@ -172,6 +172,25 @@ Dressing props: `glowcaps`, `cactus`, `scrub`, `ox_skull`, `cairn`, `cold_brazie
 `contours: [{ft, line | ring}]` draws hand-placed contours on layer 06. `lighting: {squall: [[x, y, rx, ry]]}` adds driven snow
 to layer 07 and the preview `previews/<key>_squall.png`. `reveal: [regions]` on a secret outlines squares on layer 18 that the player view
 does not show (a hidden room, a sunken causeway). `tag:` on a `pieces:` entry replaces the word "optional"; `""` leaves it out.
+
+## Caves, mines and the underworld (#40, #41, #42)
+`src/under.py` adds underground art. `underground: limestone|mine|fungal` selects the tones and switches the map to
+cave rules: put one `rock_wall` area with `render: deep_rock` over the sheet first; every square that later areas open
+draws as one complex with an inked wall line, and layer 07 is dark by default.
+- Terrain renders: `cavern` (floors; cell areas and curves join without inner edges), `dark_water` (`water_shallow` and
+  `water_deep` together), `wet_rock`, `stalagmites`, `rockfall` (on `rubble`), `lichen`, `spores`, `glow_pool`,
+  `crevasse` (on `chasm`; `depth:`, `depth_at:` for layer 06), `shrine_floor` and `mountainside` (turf outside a mine).
+- New terrain kinds: `stalagmites` (half cover, difficult), `wet_rock`, `sponge` and `spore_field` (difficult), `lichen`
+  (normal ground).
+- Layer 03 features: `column`, `rope_drop` (a step down to the south; `fall:` and `fall_foot:` for a waterfall), `webs`,
+  `guano`, `rails` (`line:`, `stop: true`, `under: <rockfall area>`), `minecart`, `timbers`, `mine_shaft` (`ladder:`),
+  `ore_vein`, `ore_heap`, `office`, `giant_mushroom` (the footprint is the stalk, the cap is art), `natural_bridge`,
+  `shrine_altar`. The printed piece `mtn_mine_entrance` has its own roof and interior; a door with `open: true` leaves a
+  gap without a leaf or step.
+- `lighting: {lights: [{at: [x, y] | area: <name>, bright, dim, color}], dim: {areas: [...]}}`: radii in squares, measured
+  from the edge of an `area`; rock and `blocks_sight` features stop light. Adds the preview `previews/<key>_dark.png`.
+- `dm:` secrets take `tunnel: [[x, y], ...]`, a hidden one-square corridor drawn on layer 18 only. `difficult_note:` names
+  the difficult terrain of the map in the beginner guide. `bare: true` on a `render: wall` area leaves out the turf.
 
 ## Build and check
 ```
@@ -214,6 +233,9 @@ pages.
 | `pass_mountain` | #39 (this repository) | built, checks pass |
 | `underworld_chasm` | #43 (this repository) | built, checks pass |
 | `canyon_desert` | #47 (this repository) | built, checks pass |
+| `cave_limestone` | #40 (this repository) | built, checks pass |
+| `mine_abandoned` | #41 (this repository) | built, checks pass |
+| `underworld_fungal` | #42 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

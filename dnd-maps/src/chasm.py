@@ -1,7 +1,7 @@
 """Cliffs, chasms and canyons (#39, #43, #47). Terrain renders:
 
   rock    `cavern_rock` (underground rock), `mesa` (banded sandstone), `alp` (mountain rock, snow higher up)
-  floors  `cavern`, `canyon`, `pass_road`, `scree`, `snow_chute`: every such area of a map draws as one
+  floors  `cavern_floor`, `canyon`, `pass_road`, `scree`, `snow_chute`: every such area of a map draws as one
           surface; rock walls rise from its edge or cliffs drop from it
   others  `isle`, `temple_floor`, `abyss`, `lip_ledge`, `black_lake`, `lake_rim`, `quicksand`, `flood_channel`
 
@@ -30,7 +30,7 @@ from maplib.palette import C
 H = HexColor
 WHITE = Color(1, 1, 1)
 FRAME = box(-1.5, -1.5, 47.5, 35.5)
-FLOORS = ("cavern", "canyon", "pass_road", "scree", "snow_chute")
+FLOORS = ("cavern_floor", "canyon", "pass_road", "scree", "snow_chute")
 RENDERS = FLOORS + ("cavern_rock", "mesa", "alp", "isle", "temple_floor", "abyss", "lip_ledge", "black_lake",
                     "lake_rim", "quicksand", "flood_channel")
 FEATURES = ("rock_bridge", "rope_bridge", "arch_bridge", "raft", "roost", "rock_column", "stalagmites", "temple_front",
@@ -38,7 +38,7 @@ FEATURES = ("rock_bridge", "rope_bridge", "arch_bridge", "raft", "roost", "rock_
 
 # base, light, dark of each kind of ground; `rock` and `rock_light` are its cliffs
 THEME = {
-    "cavern": dict(base=H("#a3a1a9"), light=H("#c2c2c8"), dark=H("#6a6673"), rock=H("#6f6b78"), rock_light=H("#a5a2ac")),
+    "cavern_floor": dict(base=H("#a3a1a9"), light=H("#c2c2c8"), dark=H("#6a6673"), rock=H("#6f6b78"), rock_light=H("#a5a2ac")),
     "canyon": dict(base=H("#e8ca8f"), light=H("#f6e4b6"), dark=H("#bd9058"), rock=H("#b8743f"), rock_light=H("#e0a368")),
     "pass": dict(base=H("#cbb994"), light=H("#e3d8bc"), dark=H("#927e60"), rock=H("#8b8680"), rock_light=H("#c4c0b8")),
 }
@@ -56,7 +56,7 @@ GOLD = [H("#e0b84c"), H("#c99a32"), H("#f0d070")]
 # ------------------------------------------------------------ helpers
 def _theme(m):
     r = {sp.get("render") for _, _, sp in m.areas}
-    return THEME["cavern" if "cavern" in r else "canyon" if "canyon" in r else "pass"]
+    return THEME["cavern_floor" if "cavern_floor" in r else "canyon" if "canyon" in r else "pass"]
 
 
 def floor_geom(m):
@@ -399,7 +399,7 @@ def _isle(cv, ctx, g, spec, rng, lowink):
     """Rock island standing out of the lake."""
     if lowink:
         return N.stroke_geom(cv, ctx, g, C["ink"], 1.6)
-    th = THEME["cavern"]
+    th = THEME["cavern_floor"]
     ST.soft_shadow(cv, ctx, g, 0.4, 0.55, 0.7, 0.6, 6, H("#050a0e"))
     _faces(cv, ctx, g, "out", 0.55, rng, th["rock"], th["rock_light"])
     _ground(cv, ctx, g, dict(th, base=H("#b0aba6"), light=H("#d0cbc2")), rng, False)
@@ -484,7 +484,7 @@ def _lip(cv, ctx, g, spec, rng, lowink):
     """Shelf one step below the floor, along the lip of the chasm."""
     if lowink:
         return _hatched(cv, ctx, g, "diag", 0.35, dash=(5, 3))
-    th = THEME["cavern"]
+    th = THEME["cavern_floor"]
     ST.fill(cv, ctx, g, _mix(th["base"], th["dark"], 0.55))
     _blobs(cv, ctx, g, g.area * 4, rng, (0.2, 0.45), [(th["light"], 0.16), (H("#3a3644"), 0.2)])
     cv.saveState()
@@ -603,7 +603,7 @@ def _rock_bridge(cv, ctx, f, rng):
         up.append((x, ym - w - 0.07 * n1(x)))
         dn.append((x, ym + w + 0.07 * n2(x)))
     g = O.fix(Polygon(up + dn[::-1]))
-    th = THEME["cavern"]
+    th = THEME["cavern_floor"]
     gap = O.union([a for _, a, sp, _i in N.art(ctx.m) if sp.get("render") == "abyss"])
     cv.saveState()
     _clip(cv, ctx, gap)                                     # sides and shadow only over the drop
@@ -757,7 +757,7 @@ def _stalagmites(cv, ctx, f, rng):
     for c, r in sorted(ctx.m.feature_cells[f["name"]]):
         for dx, dy, big in ((0.3, 0.32, 1), (0.72, 0.6, 1), (0.25, 0.78, 0), (0.75, 0.2, 0)):
             pts.append((r + dy + rng.uniform(-0.1, 0.1), c + dx + rng.uniform(-0.1, 0.1), rng.uniform(0.15, 0.22) if big else 0.09))
-    th = THEME["cavern"]
+    th = THEME["cavern_floor"]
     for y, x, r in sorted(pts):
         ST.fill(cv, ctx, Polygon([(x - r * 0.7, y + r * 0.7), (x + r * 0.7, y - r * 0.7), (x + r * 3.2, y + r * 3.6)]), ST.SHADOW, 0.35)
         for k, col in enumerate((th["rock"], th["rock_light"], WHITE)):
