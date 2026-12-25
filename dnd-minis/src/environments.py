@@ -98,6 +98,7 @@ ENVIRONMENTS = {
     "deva": ("srd", ["astral-plane", "temple"]),
     "dire_wolf": ("srd", ["arctic", "feywild", "forest", "grassland", "hills", "mountain"]),
     "djinni": ("srd", ["coast", "desert", "plane-of-air"]),
+    "marid": ("assigned", ["coast", "water", "plane-of-water"]),
     "doppelganger": ("srd", ["caves", "forest", "grassland", "hills", "laboratory", "ruins", "sewer",
         "shadowfell", "underdark", "urban"]),
     "dragonborn_paladin": ("assigned", ["any"]),
