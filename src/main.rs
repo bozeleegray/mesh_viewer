@@ -12,11 +12,13 @@ mod app;
 mod catalog;
 mod catalog_ui;
 mod engine;
+mod figure_view;
 mod library;
 mod loader;
 mod model;
 mod previews;
 mod stl;
+mod theme;
 mod threemf;
 mod thumbs;
 mod ui;
@@ -69,6 +71,7 @@ fn main() {
     });
     let context = window.gl();
     let mut gui = GUI::new(&context);
+    theme::install(gui.context());
 
     let mut app = App::new(context.clone(), window.viewport());
 

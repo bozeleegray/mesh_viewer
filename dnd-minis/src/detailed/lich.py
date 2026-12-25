@@ -16,6 +16,9 @@ lightning.
 Base (flagstone): a ritual circle (a raised double ring with rune bars), three candle stubs with
 drips, a tome lying open and a scatter of bones and a skull.
 
+Detail pass: the conjured orb is larger and pushed out in front of the bodice so it reads from the front and
+3/4 views, with its energy bands and forked lightning scaled to match.
+
 Engraved HP 135 (SRD 5.1 Lich).
 
 Conventions: millimetres, Z up, the lich faces -Y, x > 0 is its left side.
@@ -205,20 +208,22 @@ def build(seed=1351):
         d = np.array([math.cos(a), math.sin(a), 0])
         f.apply_ops(bezier_tube_ops(stop + ax * 2.2 + d * 0.4, gem + d * 1.0, gem + ax * 1.0, rf(0.24), rf(0.24), n=6, k=0.03))
     # ---- the conjured orb wound with bands of energy, cupped over the left palm
-    oc = J[("hand", 1)] + np.array([0.3, -0.4, 2.0])
-    f.add(Sphere(oc, 1.25), k=0.3)
+    # Detail pass: the orb is pushed out in front of the bodice and enlarged so it reads from the front
+    # and 3/4 views; the bands and the lightning are scaled to match.
+    oc = J[("hand", 1)] + np.array([0.6, -1.4, 2.4])
+    f.add(Sphere(oc, 1.6), k=0.3)
     for j in range(3):
         n = _n(rng.normal(size=3))
-        f.add(Torus(oc, n, 1.55, rr(0.3)), k=0.15)
-    for j in range(5):  # jagged, forked lightning crackling off the orb
+        f.add(Torus(oc, n, 2.0, rr(0.34)), k=0.15)
+    for j in range(7):  # jagged, forked lightning crackling off the orb
         d = _n(rng.normal(size=3) + np.array([0, 0, 0.6]))
-        p_ = oc + d * 1.1
+        p_ = oc + d * 1.4
         for k_ in range(4):
-            q_ = p_ + d * 0.55 + _n(np.cross(d, rng.normal(size=3))) * 0.35
-            f.add(Cone(p_, q_, rr(0.34), rr(0.33)), k=0.03)
+            q_ = p_ + d * 0.7 + _n(np.cross(d, rng.normal(size=3))) * 0.45
+            f.add(Cone(p_, q_, rr(0.38), rr(0.36)), k=0.03)
             if k_ == 1:  # a fork
-                fq = q_ + _n(d + _n(rng.normal(size=3)) * 0.9) * 0.7
-                f.add(Cone(q_, fq, rr(0.33), rr(0.32)), k=0.03)
+                fq = q_ + _n(d + _n(rng.normal(size=3)) * 0.9) * 0.9
+                f.add(Cone(q_, fq, rr(0.36), rr(0.34)), k=0.03)
             p_ = q_
     f.add(Cone(oc, J[("hand", 1)], rr(0.4)), k=0.2)  # the stalk of power from the palm
     Zg = f.grid()[2]

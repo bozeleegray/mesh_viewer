@@ -202,7 +202,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (55)
+## coast (56)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
@@ -262,7 +263,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (81)
+## desert (82)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -281,6 +282,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette | `bulette` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
@@ -355,10 +357,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (56)
+## feywild (57)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
@@ -416,12 +419,13 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (149)
+## forest (150)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -442,6 +446,7 @@ Figures tagged `any` are listed once, at the end.
 | Centaur | `centaur` | monster | L | srd |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
@@ -570,7 +575,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (105)
+## grassland (106)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -595,6 +600,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Chupacabra | `chupacabra` | monster | M | repo |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -680,7 +686,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (103)
+## hills (104)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -705,6 +711,7 @@ Figures tagged `any` are listed once, at the end.
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
@@ -788,7 +795,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (68)
+## jungle (69)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -805,6 +812,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
@@ -894,7 +902,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (125)
+## mountain (126)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -919,6 +927,7 @@ Figures tagged `any` are listed once, at the end.
 | Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Cloud Giant | `cloud_giant` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -1121,7 +1130,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (86)
+## ruins (87)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1137,6 +1146,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1289,10 +1299,11 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (66)
+## swamp (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -1306,6 +1317,7 @@ Figures tagged `any` are listed once, at the end.
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
+| Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Ettercap | `ettercap` | monster | M | srd |
@@ -1723,7 +1735,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (77)
+## water (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1772,6 +1784,7 @@ Figures tagged `any` are listed once, at the end.
 | Longgui | `longgui` | monster | L | repo |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
