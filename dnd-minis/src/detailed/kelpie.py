@@ -10,7 +10,7 @@ Built here (detail pass; the Horse kit is no longer used):
 - Weed: `drape` lets every strand fall under gravity over the skin, so mane, forelock, tail and reins lie on the
   body and hang free where the body ends. The tail trails into the loch and fans out on the surface.
 - Base: one height field: a pebbled bank sloping under the water, ripples spreading from each leg and from the tail.
-- Props: a Pictish stone (crescent and V-rod, double disc), bulrushes, lily pads, a lost boot.
+- Props: a Pictish stone (crescent and V-rod, mirror and comb), bulrushes, lily pads, a lost boot.
 
 Folklore creature (no SRD statistics).
 
@@ -23,7 +23,7 @@ from scipy.ndimage import label
 from scipy.spatial import cKDTree
 
 from detailkit import config
-from detailkit.bases import _voronoi_height, base_dims, textured_base
+from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Noise2, Noise3, Sphere, frame, rot_matrix, smin
 from detailed.canine import _n
 from detailed.hippocampus import _step, head_ops
@@ -49,7 +49,8 @@ class Loft(Func):
         self.a, self.b = ab[:, 0], ab[:, 1]
         k = np.arange(len(self.P)) / n
         T = np.gradient(self.P, axis=0)
-        self.T = T / np.linalg.norm(T, axis=1)[:, None]
+        self.ds = np.linalg.norm(T, axis=1)
+        self.T = T / self.ds[:, None]
         hint = np.stack([np.interp(k, range(len(rows)), [r[3][j] for r in rows]) for j in range(3)], 1)
         D = hint - self.T * (hint * self.T).sum(1)[:, None]
         self.D = D / np.linalg.norm(D, axis=1)[:, None]
@@ -62,11 +63,15 @@ class Loft(Func):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
         Q = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
         _, i = self.tree.query(Q, workers=-1)
-        q = Q - self.P[i]
-        u, v, w = ((q * A[i]).sum(1) for A in (self.U, self.D, self.T))
-        end = (i == 0) | (i == len(self.P) - 1)
-        w = np.where(end, w, 0.0)
-        a, b = self.a[i], self.b[i]
+        n = len(self.P) - 1
+        k = np.clip(i + ((Q - self.P[i]) * self.T[i]).sum(1) / self.ds[i], 0, n)  # between samples, or the skin steps
+        j = np.minimum(k.astype(int), n - 1)
+        t = k - j
+        mix = lambda A: A[j] * (1 - t)[:, None] + A[j + 1] * t[:, None]  # noqa: E731
+        q = Q - mix(self.P)
+        u, v, w = ((q * mix(A)).sum(1) for A in (self.U, self.D, self.T))
+        w = np.where((k <= 0) | (k >= n), w, 0.0)
+        a, b = self.a[j] * (1 - t) + self.a[j + 1] * t, self.b[j] * (1 - t) + self.b[j + 1] * t
         c = np.minimum(a, b)
         k0 = np.sqrt((u / a) ** 2 + (v / b) ** 2 + (w / c) ** 2)
         k1 = np.sqrt((u / a ** 2) ** 2 + (v / b ** 2) ** 2 + (w / c ** 2) ** 2) + 1e-6
@@ -81,7 +86,7 @@ class Loft(Func):
 def body(W):
     """Trunk, neck and muscles. W places a point given above the base top."""
     up, bk = (0, 0, 1.0), (0, 1.0, 0.5)
-    trunk = Loft([(W(0, 13.6, 19.2), 1.7, 2.7, up), (W(0, 12.2, 18.9), 3.0, 4.2, up), (W(0, 9.4, 18.5), 4.1, 5.1, up),
+    trunk = Loft([(W(0, 12.8, 18.8), 2.5, 4.0, up), (W(0, 11.8, 18.8), 3.1, 4.5, up), (W(0, 9.4, 18.5), 4.1, 5.1, up),
                   (W(0, 5.4, 18.2), 3.95, 4.7, up), (W(0, 1.2, 17.6), 4.2, 5.0, up), (W(0, -2.6, 17.8), 4.05, 5.6, up),
                   (W(0, -5.6, 18.1), 3.5, 5.6, up), (W(0, -8.2, 18.0), 2.6, 4.4, up), (W(0, -9.8, 17.8), 1.4, 2.6, up)])
     neck = Loft([(W(0, -3.6, 18.6), 2.6, 5.0, (0, 0.5, 1)), (W(0, -6.4, 21.6), 2.35, 4.7, (0, 0.8, 1)),
@@ -98,8 +103,8 @@ def body(W):
             ("add", _tube([W(x * 1.3 + 1.0, -13.0, 31.0), W(x * 1.75 + 0.5, -11.6, 27.4), W(x * 1.95, -10.6, 23.0), W(x * 1.7, -9.6, 18.4)], 0.5, 0.75), 0.6),  # neck strap
             ("add", E((x * 2.6, 9.0, 20.6), (1.5, 3.6, 2.4), 14, 0, 0), 1.1),      # croup
             ("add", E((x * 3.35, 5.7, 21.2), (0.6, 1.1, 0.8)), 1.1),               # point of the hip
-            ("add", E((x * 3.0, 7.6, 16.4), (1.6, 2.6, 4.4), -22, 0, 0), 0.9),     # thigh
-            ("add", E((x * 2.6, 10.6, 16.4), (1.45, 2.0, 4.0), 24, 0, 0), 1.0),    # hamstring
+            ("add", E((x * 3.0, 7.6, 16.4), (1.6, 2.6, 4.4), -22, 0, 0), 1.5),     # thigh
+            ("add", E((x * 2.4, 11.4, 17.0), (1.6, 2.5, 3.6), 14, 0, 0), 1.6),    # hamstring
             ("sub", E((x * 5.1, 4.3, 17.2), (0.9, 1.0, 2.6), -20, 0, 0), 1.0)]     # hollow of the flank
         for j in range(6):  # ribs, faint, under a wet coat
             y = -1.0 + j * 0.95
@@ -174,77 +179,81 @@ def drape(skin, p, d, L, wave=(0.0, 0.0), lie=0.2, cling=1.1, step=0.4, fall=0.3
     return np.array(out)
 
 
-def strand(f, Q, r0, r1, k=0.14, drip=False, leaves=0.0, side=1.0):
+def strand(f, skin, Q, r0, r1, k=0.14, drip=False, leaves=0.0, side=1.0):
     """Lay a tube along Q, optionally with pondweed leaves down both edges and a drop at the end."""
     t = np.linspace(0, 1, len(Q))
     f.add(Tube(Q, r0 + (r1 - r0) * t + 0.1 * np.sin(math.pi * t), exact=True), k=k)
     if drip:
         f.add(Ellipsoid(Q[-1] - (0, 0, 0.25), (r1 + 0.14, r1 + 0.14, r1 + 0.42)), k=0.12)
-    if leaves:
-        for i in range(3, len(Q) - 1, 3):
+    if leaves:  # narrow blades lying flat on the hide, alternating down the strand
+        for i in range(4, len(Q) - 1, 5):
             d = _n(Q[i + 1] - Q[i - 1])
-            o = np.cross(d, (1.0, 0, 0)) if abs(d[0]) < 0.8 else np.cross(d, (0, 1.0, 0))
+            g = np.array([skin.sample([Q[i] + e])[0] - skin.sample([Q[i] - e])[0] for e in np.eye(3) * 0.2])
+            g = _n(g) if np.linalg.norm(g) > 1e-3 else np.array([1.0, 0, 0])
             side = -side
-            a = _n(d + _n(o) * side * 0.9)
-            u, v, w = frame(a, (1.0, 0, 0))
-            f.add(Ellipsoid(Q[i] + a * leaves * 0.8, (0.52, config.fdm_pick(0.34, 0.52), leaves), np.stack([u, v, w], 1)), k=0.1)
+            a = _n(d + _n(np.cross(g, d)) * side * 0.55)
+            o = _n(np.cross(g, a))
+            f.add(Ellipsoid(Q[i] + a * leaves * 0.85, (0.55, config.fdm_pick(0.34, 0.52), leaves), np.stack([o, np.cross(a, o), a], 1)), k=0.12)
 
 
 def weed(f, skin, neck, T, W, rng):
     """Mane, forelock, strands over the back, fetlock feathering and tail."""
     r0, r1 = config.fdm_pick(0.5, 0.58), config.fdm_pick(0.31, 0.5)
-    for j in range(19):  # mane: locks of three strands down both sides of the crest
-        t = 0.2 + 0.74 * j / 18
+    for j in range(15):  # mane: locks of three strands down both sides of the crest
+        t = 0.2 + 0.79 * j / 14
         i = int(t * (len(neck.P) - 1))
         for sx in (1, -1):
             if sx < 0 and j % 3 == 2:
                 continue
             root = neck.at(t, sx * 0.12, -0.1)
             L = (8.6 if sx > 0 else 6.8) + 2.2 * math.sin(math.pi * t) + rng.uniform(-1.2, 1.4)
-            ph, amp = rng.uniform(0, 6.28), rng.uniform(0.18, 0.4)
+            ph, amp = rng.uniform(0, 6.28), rng.uniform(0.3, 0.6)
+            hi = 0.12 + 0.3 * (j % 2)  # alternate locks lie over their neighbours
             for m in range(3):
                 Q = drape(skin, root + neck.T[i] * (m - 1) * 0.42, neck.U[i] * sx + neck.D[i] * 0.35 - neck.T[i] * 0.25,
-                          L * (1.0, 0.8, 1.12)[m], (amp, ph + 0.9 * m), lie=0.22 + 0.12 * (m == 1))
-                strand(f, Q, r0, r1, drip=m == 2, leaves=0.95 if (m == 2 and j % 3 == 0) else 0.0)
+                          L * (1.0, 0.8, 1.12)[m], (amp, ph + 0.9 * m), lie=hi + 0.14 * (m == 1))
+                strand(f, skin, Q, r0, r1, k=0.07, drip=m == 2, leaves=1.1 if (m == 2 and j % 4 == 1) else 0.0)
     for j, x in enumerate((-0.75, -0.3, 0.2, 0.7)):  # forelock
         Q = drape(skin, T(x * 0.5, -0.1, 1.5), T(x * 1.6, 4.0, 0) - T(0, 0, 0), (4.6, 6.0, 5.2, 4.2)[j], (0.25, 1.7 * j), lie=0.18, fall=0.12)
-        strand(f, Q, r0 * 0.95, r1)
-    for y, x, L, a in ((-1.6, 1, 8.5, 0.2), (0.3, -1, 7.5, -0.1), (2.4, 1, 10.0, 0.35), (3.4, -1, 9.0, 0.2), (7.6, 1, 8.0, -0.3), (8.4, -1, 8.6, 0.1)):
+        strand(f, skin, Q, r0 * 0.95, r1)
+    for y, x, L, a in ((-0.6, 1, 8.5, 0.2), (0.6, -1, 8.5, 0.1), (3.6, 1, 9.5, 0.5), (9.0, -1, 8.6, 0.2)):
         c = skin.surface_point(W(0, y, 19.0), (0, 0, 1.0), t_max=9.0)  # pondweed trailing over the back
         for m in range(2):
-            Q = drape(skin, c + (-x * 0.8, m * 0.6, -0.1), (x, a + 0.25 * m, 0.0), L * (1, 0.7)[m], (0.3, y + 2 * m), lie=0.18)
-            strand(f, Q, r0 * 0.85, r1, leaves=1.05 if m == 0 else 0.85, drip=True)
+            Q = drape(skin, c + (-x * 0.8, m * 0.6, -0.1), (x, a + 0.25 * m, 0.0), L * (1, 0.7)[m], (0.16, y + 2 * m), lie=0.18)
+            strand(f, skin, Q, r0 * 0.85, r1, leaves=1.1 if m == 0 else 0.0, drip=True)
     for key, P in LEGS.items():  # wet feathering behind and beside the fetlocks
         fl, ho = W(*P[2]), W(*P[3])
         ax = _n(ho - fl)
-        bk = _n(np.cross((1.0, 0, 0), ax))
-        bk = bk if bk[1] > 0 or (key == ("fore", 1) and bk[2] > 0) else -bk
-        for j in range(7):
-            b = math.radians(-108 + 36 * j)
-            o = bk * math.cos(b) + np.array([1.0, 0, 0]) * math.sin(b)
-            f.add(_tube([fl + o * 0.55 - ax * 0.7, fl + o * 1.05 + ax * 0.3, fl + o * 1.35 + ax * (1.1 + 0.4 * (j % 2)) + (0, 0, -0.2)], 0.48, r1), k=0.16)
+        fr = _n(np.cross(ax, (1.0, 0, 0)))  # the foot is turned round, so its feathering is in front
+        fr = -fr if (fr[1] > 0 if key != ("fore", 1) else fr[1] > 0 and fr[2] < 0) else fr
+        for j in range(9):
+            b = math.radians(-100 + 25 * j)
+            o = fr * math.cos(b) + np.array([1.0, 0, 0]) * math.sin(b)
+            f.add(_tube([fl + o * 0.5 - ax * 0.8, fl + o * 0.92 + ax * 0.1, fl + o * 0.98 + ax * (0.85 + 0.35 * (j % 2))], 0.42, r1), k=0.12)
     # tail: a core with weed ropes round it, falling into the loch and fanning out on the water
-    core = _curve([W(0, 13.4, 20.6), W(0.1, 15.8, 21.4), W(0.5, 18.0, 19.6), W(0.9, 19.0, 15.0), W(1.2, 19.0, 9.6), W(1.4, 18.6, 5.0), W(1.5, 18.6, WATER)], 6)
-    f.add(Tube(core, np.linspace(1.0, 0.85, len(core)), exact=True), k=0.4)
+    core = _curve([W(0, 12.8, 20.8), W(0.1, 15.2, 21.6), W(0.7, 17.4, 20.0), W(1.9, 18.4, 15.8), W(2.6, 18.2, 10.6), W(2.0, 18.6, 6.0), W(1.6, 19.0, WATER)], 6)
     n = len(core)
-    for j in range(13):
-        a0 = 2 * math.pi * j / 13
-        ph = rng.uniform(0, 6.28)
+    f.add(Tube(core, np.interp(np.arange(n) / n, [0, 0.35, 0.8, 1], [1.05, 0.9, 1.1, 0.9]), exact=True), k=0.4)
+    for j in range(15):
+        a0 = 2 * math.pi * j / 15
+        ph, amp = rng.uniform(0, 6.28), rng.uniform(0.25, 0.6)
         Q = []
-        for i in range(2, n - 4):
+        for i in range(2, n - 3):
             q = i / n
             u, v, _ = frame(core[min(i + 1, n - 1)] - core[i - 1], (1.0, 0, 0))
-            a, R = a0 + 0.9 * q + 0.35 * math.sin(ph + 5 * q), 0.55 + 1.25 * q
-            Q.append(core[i] + (u * math.cos(a) + v * math.sin(a)) * R)
+            a, R = a0 + 1.5 * q + amp * math.sin(ph + 6 * q), 0.5 + 1.9 * q ** 1.5 + 0.35 * math.sin(2 * ph + 7 * q) * q
+            Q.append(core[i] + (u * math.cos(a) * 1.35 + v * math.sin(a) * 0.8) * R)
         e = Q[-1]
-        th = math.radians(90 + (e[0] - core[-1][0]) * -17 + rng.uniform(-6, 6))  # where it comes to lie on the water
-        away = 1 if math.cos(th) < 0 else -1
-        for q in (0.35, 0.7, 1.0):
-            t_ = th + away * q * rng.uniform(0.2, 0.5)
-            R = 19.6 + 1.3 * q * math.sin(ph)
-            Q.append(np.array([R * math.cos(t_), R * math.sin(t_), W(0, 0, WATER + 0.18)[2]]) * (0.35 + 0.65 * q, 1, 1) + (0.65 * (1 - q) * e[0], 0, 0))
-        Q = _curve(Q, 3)
-        strand(f, Q, r0 * 1.05, r1 * 1.1, k=0.18, leaves=0.95 if j % 4 == 0 else 0.0)
+        if j % 4 == 3:  # some locks end above the water, dripping
+            strand(f, skin, _curve(Q[:-2 - j % 3], 2), r0, r1, k=0.16, drip=True)
+            continue
+        th = math.atan2(e[1], e[0])
+        sg = 1 if e[0] < core[-1][0] else -1
+        reach = rng.uniform(0.22, 0.62)
+        for q in (0.25, 0.5, 0.75, 1.0):  # the rest fan out on the loch, curling with the ripples
+            R = min(float(np.hypot(e[0], e[1])) + 0.4, 20.4) * (1 - 0.12 * q * (j % 3)) + 0.55 * math.sin(ph + 5.5 * q)
+            Q.append(np.array([R * math.cos(th + sg * q * reach), R * math.sin(th + sg * q * reach), W(0, 0, WATER + 0.15)[2]]))
+        strand(f, skin, _curve(Q, 3), r0 * 1.05, r1 * 1.1, k=0.16)
 
 
 def bridle(f, skin, neck, T, hR, W):
@@ -278,8 +287,17 @@ def bridle(f, skin, neck, T, hR, W):
         else:
             Q = drape(skin, c - hR[:, 2] * 0.8, (0, 0, -1.0), 6.0, (0.3, 1.0))
         f.add(Tube(Q, [r * 1.12] * len(Q), exact=True), k=0.08)
-        for s in (-1, 1):  # torn end
-            f.add(Cone(Q[-1], Q[-1] + (0.1, s * 0.45, -0.8), r * 1.05, r), k=0.05)
+
+
+def pebbles(X, Y, cell, seed, relief):
+    """Heights of closely packed, water-rounded stones."""
+    g = np.arange(-26.0, 26.0 + cell, cell)
+    rng = np.random.default_rng(seed)
+    C = np.array([(x, y) for x in g for y in g]) + rng.uniform(-0.42, 0.42, (len(g) ** 2, 2)) * cell
+    d, i = cKDTree(C).query(np.stack([X.ravel(), Y.ravel()], 1), k=2, workers=-1)
+    e = np.clip((d[:, 1] ** 2 - d[:, 0] ** 2) / (1.5 * cell ** 2), 0, 1)
+    dome = np.sqrt(1 - (1 - e) ** 2.4)
+    return ((dome - 0.75) * relief + rng.uniform(-0.18, 0.22, len(C))[i[:, 0]] * np.minimum(3 * e, 1)).reshape(X.shape)
 
 
 def ground(H, seed):
@@ -296,13 +314,13 @@ def ground(H, seed):
         r = np.sqrt(X ** 2 + Y ** 2)
         b = bank(X, Y)
         dry = _step(WATER - 0.2, WATER + 0.25, b)
-        peb = _voronoi_height(X, Y, 1.75, seed + 4, joint=0.9, relief=0.55) + 0.35 * _voronoi_height(X, Y, 0.85, seed + 5, joint=0.4, relief=0.3)
+        peb = pebbles(X, Y, 1.9, seed + 4, 0.75)
         wat = WATER + 0.16 * n3(X, Y) + 0.1 * np.sin(1.3 * Y + 1.4 * n1(X, Y) + 0.2 * X) + 0.05 * n2(X, Y)
         for x0, y0, w in src:  # rings spreading from the legs and the tail
             d = np.hypot(X - x0, Y - y0)
             wat = wat + w * 0.26 * np.sin(2 * math.pi * d / 1.55) * np.exp(-d / 5.0) * _step(0.6, 1.4, d)
         wat = wat + 0.32 * np.exp(-((b - WATER + 0.03) / 0.13) ** 2) * (0.75 + 0.4 * n2(X, Y))  # the lip of water on the shingle
-        top = np.where(dry > 0, np.maximum(wat, (b - 0.35 + peb) * dry + wat * (1 - dry)), wat)
+        top = np.where(dry > 0, np.maximum(wat, (b + peb) * dry + wat * (1 - dry)), wat)
         rim = np.clip((r - 20.6) / (23.3 - 20.6), 0, 1)
         return H + top * np.sqrt(np.clip(1 - 0.92 * rim ** 2.4, 0, 1))
     return z
@@ -332,17 +350,18 @@ def props(H, z, rng):
             dx, dv = x1 - x0, v1 - v0
             t = np.clip(((x - x0) * dx + (v - v0) * dv) / (dx * dx + dv * dv), 0, 1)
             return np.hypot(x - x0 - t * dx, v - v0 - t * dv)
-        for sx in (-1, 1):  # double disc
-            r = np.hypot(x - sx * 1.2, v - 2.5)
-            ln = np.minimum(ln, np.minimum(np.abs(r - 0.85), np.abs(r - 0.1)))
-        ln = np.minimum(ln, np.where(np.hypot(np.abs(x) - 1.2, v - 2.5) > 0.85, np.maximum(np.abs(np.abs(v - 2.5) - 0.25), np.abs(x) - 0.6), 9))
-        ro, ri = np.hypot(x, v + 1.1), np.hypot(x, v + 2.3)  # crescent
+        cv = v - 2.9
+        ro, ri = np.hypot(x, cv + 1.1), np.hypot(x, cv + 2.3)  # crescent
         ln = np.minimum(ln, np.where(ri > 1.75, np.abs(ro - 1.8), 9))
         ln = np.minimum(ln, np.where(ro < 1.8, np.abs(ri - 1.75), 9))
         for sx in (-1, 1):  # V-rod
-            ln = np.minimum(ln, seg(0, -2.6, sx * 2.0, 0.9))
-            ln = np.minimum(ln, seg(sx * 2.0, 0.9, sx * 1.35, 0.75))
-        cut = np.clip(1 - (ln - g) / 0.16, 0, 1) * (y < 0)
+            ln = np.minimum(ln, seg(0, 0.1, sx * 1.7, 3.2))
+        ln = np.minimum(ln, np.abs(np.hypot(x + 1.0, v + 1.6) - 0.7))  # mirror and its handle
+        ln = np.minimum(ln, seg(-1.0, -2.3, -1.0, -3.3))
+        ln = np.minimum(ln, seg(0.4, -1.1, 1.7, -1.1))  # comb
+        for x0 in (0.4, 1.05, 1.7):
+            ln = np.minimum(ln, seg(x0, -1.1, x0, -2.9))
+        cut = np.clip(1 - (ln - g) / 0.16, 0, 1) * (y < 0) * np.clip((-0.4 - edge) / 0.2, 0, 1)
         return (d + 0.3 * cut) * 0.8
     ops.append(("add", Func(stone, c - 7.0, c + 7.0), 0.2))
     for x, y, r in ((-14.9, -9.0, 1.0), (-10.6, -12.4, 0.8), (-12.8, -13.2, 1.1), (-9.6, -10.2, 0.6)):  # packing stones
@@ -351,20 +370,20 @@ def props(H, z, rng):
     for x, y, r in ((6.4, -18.6, 1.3), (-4.8, -18.2, 1.0), (17.0, -7.6, 1.6), (18.6, -4.6, 1.0), (-19.3, -3.4, 1.4), (8.6, -4.6, 0.9), (2.4, -20.0, 0.8), (-8.0, -4.0, 0.8)):
         ops.append(("add", Ellipsoid(at(x, y, 0.0), (r * 1.25, r, r * 0.75), rot_matrix(rng.uniform(-12, 12), rng.uniform(-12, 12), rng.uniform(0, 180))), 0.15))
     # ---- bulrushes
-    for j, (x, y, L, a) in enumerate(((-16.8, 2.4, 13.5, 0.3), (-18.2, 4.4, 11.0, 0.9), (-15.6, 5.0, 12.0, -0.6), (-17.0, 6.8, 9.6, 1.5))):
+    for j, (x, y, L, a) in enumerate(((-16.4, 1.6, 13.0, 0.3), (-18.4, 4.0, 10.6, 0.9), (-14.6, 4.8, 11.6, -0.6), (-16.8, 7.6, 9.0, 1.5))):
         b = at(x, y, -0.6)
         t = b + np.array([-0.9 * math.cos(a), 0.9 * math.sin(a), L])
         ops.append(("add", _tube([b, (b + t) / 2 + (0.35, 0, 0), t], config.fdm_pick(0.48, 0.6), config.fdm_pick(0.4, 0.55)), 0.25))
         d = _n(t - b)
         ops.append(("add", Cone(t - d * 3.6, t - d * 1.3, 0.88, 0.84), 0.06))
-    for j in range(13):  # leaf blades, bent over at the tips
+    for j in range(9):  # leaf blades, bent over at the tips
         a = 2.4 * j
-        b = at(-16.9 + 1.7 * math.cos(a), 4.6 + 2.2 * math.sin(a), -0.5)
+        b = at(-16.6 + 2.3 * math.cos(a), 4.6 + 3.2 * math.sin(a), -0.5)
         o = np.array([math.cos(a), math.sin(a), 0]) * rng.uniform(0.6, 1.0)
         if np.hypot(*(b + o * 2.0)[:2]) > 21.8:
             o = -o * 0.5
         L = rng.uniform(5.0, 9.0)
-        ops.append(("add", _tube([b, b + o * 0.35 + (0, 0, L * 0.55), b + o * 1.1 + (0, 0, L * 0.95), b + o * 2.0 + (0, 0, L * 0.92)], 0.56, max(rf(0.32), config.fdm_pick(0.32, 0.5)), belly=0.1), 0.2))
+        ops.append(("add", _tube([b, b + o * 0.35 + (0, 0, L * 0.55), b + o * 1.1 + (0, 0, L * 0.95), b + o * 1.7 + (0, 0, L * 1.2)], 0.46, max(rf(0.32), config.fdm_pick(0.32, 0.5)), belly=0.1), 0.2))
     # ---- lily pads, one in flower
     for x, y, r, a in ((13.2, 9.6, 2.5, 0.4), (17.6, 5.6, 2.1, 2.0), (16.6, 11.6, 1.7, 3.6), (-9.0, 15.8, 2.2, 5.0), (-12.8, 12.8, 1.8, 1.0)):
         p = np.array([x, y, H + WATER + 0.25])
@@ -374,28 +393,29 @@ def props(H, z, rng):
             q = np.hypot(u, v)
             ph = np.arctan2(v, u) - a
             ph = np.abs((ph + math.pi) % (2 * math.pi) - math.pi)
-            top = 0.16 + 0.3 * np.clip((q - r * 0.72) / (r * 0.28), 0, 1) ** 2 - 0.09 * (np.abs(((ph * 9 / math.pi) % 1) - 0.5) > 0.4) * (q > 0.3)
+            top = 0.16 + 0.3 * np.clip((q - r * 0.72) / (r * 0.28), 0, 1) ** 2 - 0.14 * np.clip(1 - np.abs(((ph * 4.5 / math.pi) % 1) - 0.5) * q * 0.7 / 0.16, 0, 1) * (q < r * 0.8)
             notch = (0.24 - ph) * q
             return np.maximum(np.maximum(q - r, w - top), np.maximum(-0.7 - w, notch)) * 0.8
         ops.append(("add", Func(pad, p - r - 0.8, p + r + 0.8), 0.05))
     p = np.array([14.6, 12.9, H + WATER + 0.5])
     ops.append(("add", Sphere(p + (0, 0, 0.35), 0.6), 0.1))
-    for ring, (n, tilt, L) in enumerate(((8, 32, 1.25), (6, 62, 1.1))):
+    for ring, (n, tilt, L) in enumerate(config.fdm_pick(((8, 32, 1.25), (6, 62, 1.1)), ((6, 30, 1.35), (3, 66, 1.1)))):
         for j in range(n):
             a, b = 2 * math.pi * (j + 0.5 * ring) / n, math.radians(tilt)
             d = np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
-            ops.append(("add", Ellipsoid(p + d * L * 0.85, (0.46, 0.33, L * 0.9), np.stack(frame(d), 1)), 0.06))
+            ops.append(("add", Ellipsoid(p + d * L * 0.85, (config.fdm_pick(0.46, 0.62), config.fdm_pick(0.33, 0.56), L * 0.9), np.stack(frame(d), 1)), 0.06))
     # ---- a rider's boot, lost on the shingle
-    q = at(11.6, -13.4, 1.0)
-    B = rot_matrix(0, 74, 0)
-    B = rot_matrix(0, 0, -38) @ B
+    q = at(11.4, -13.6, 1.05)
+    B = rot_matrix(0, 0, 38) @ rot_matrix(-6, -9, 0)
     P = lambda a, b, c_: q + B @ np.array([a, b, c_], float)  # noqa: E731
-    ops += [("add", Cone(P(0, 1.1, 0.4), P(0, 1.2, 4.6), 1.05, 1.35), 0.1), ("add", Ellipsoid(P(0, 0.2, 0.1), (1.0, 1.7, 0.95), B), 0.4),
-            ("add", Ellipsoid(P(0, -1.6, -0.15), (1.05, 1.6, 0.8), B), 0.4), ("sub", Box(P(0, 0, 6.6), (3, 3, 1.2), 0, B), 0.05),
-            ("sub", Cone(P(0, 1.2, 3.2), P(0, 1.2, 6.0), 0.65, 0.9), 0.06),
-            ("add", Box(P(0, -0.75, -1.0), (1.05, 2.45, 0.3), 0.25, B), 0.04), ("add", Box(P(0, 1.35, -1.35), (0.9, 0.75, 0.5), 0.15, B), 0.04)]
+    ops += [("add", Cone(P(0, 1.2, 0.2), P(0, 1.3, 4.6), 1.0, 1.3), 0.1), ("add", Ellipsoid(P(0, 0.0, 0.15), (0.95, 1.7, 0.95), B), 0.4),
+            ("add", Ellipsoid(P(0, -1.6, -0.1), (1.02, 1.5, 0.75), B), 0.4), ("sub", Box(P(0, 1.2, 6.7), (3, 3, 1.3), 0, B), 0.05),
+            ("sub", Cone(P(0, 1.3, config.fdm_pick(2.8, 4.7)), P(0, 1.3, 6.0), 0.55, config.fdm_pick(0.8, 0.62)), 0.06),
+            ("add", Ellipsoid(P(0, -0.35, -0.75), (1.18, 2.8, 0.38), B), 0.04), ("add", Box(P(0, 1.35, -1.2), (0.95, 0.75, 0.6), 0.15, B), 0.05)]
+    for j in range(3):  # creases at the ankle
+        ops.append(("sub", _tube([P(-1.2, 0.3, 1.3 + 0.5 * j), P(0, -0.15, 0.95 + 0.5 * j), P(1.2, 0.3, 1.3 + 0.5 * j)], 0.12, 0.12), 0.12))
     an = np.linspace(0, 2 * math.pi, 17)
-    ops.append(("add", Tube([P(1.38 * math.cos(t), 1.2 + 1.38 * math.sin(t), 4.6) for t in an], [rf(0.3)] * 17), 0.06))  # turned-down top
+    ops.append(("add", Tube([P(1.3 * math.cos(t), 1.3 + 1.3 * math.sin(t), 4.9) for t in an], [rf(0.3)] * 17), 0.06))  # turned-down top
     return ops
 
 

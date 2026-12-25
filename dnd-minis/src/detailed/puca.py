@@ -3,7 +3,7 @@ horse with a long wild mane and glowing eyes, which carries unwary riders on a t
 Samhain it spoils the last of the blackberries. It rears on a hilltop beside a standing stone, one hoof
 pawing, head tossed, with a pair of curling goat horns showing its true nature.
 
-Body on the Horse kit (`horse.horse_ops`, as for the Nightmare and the Kelpie), sleek. Additions:
+Body on the Horse kit (`horse.horse_ops`, as for the Nightmare), sleek. Additions:
 - Mane and tail: a long, wild, wind-tossed mane of thick strands along the crest, a forelock over the
   eyes, and a long, flowing tail.
 - Horns: a pair of ridged goat horns curling back and out from the poll.
