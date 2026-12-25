@@ -28,7 +28,8 @@ from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 import tagging  # noqa: E402
 
-MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wolf": "detailed.wolf",
+MODELS = {"poltergeist": "detailed.poltergeist",
+          "ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wolf": "detailed.wolf",
           "dire_wolf": "detailed.dire_wolf", "giant_rat": "detailed.rat", "boar": "detailed.boar",
           "giant_bat": "detailed.giant_bat", "owlbear": "detailed.owlbear", "ogre": "detailed.ogre",
           "young_dragon": "detailed.young_dragon", "ghost": "detailed.ghost",
@@ -339,6 +340,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "gas_spore_fungus": "detailed.gas_spore_fungus",
           "grick_ancient": "detailed.grick_ancient",
           "ultroloth": "detailed.ultroloth",
+          "cambion": "detailed.cambion",
           "akashita": "detailed.akashita",
           "vrock": "detailed.vrock",
           "shojo": "detailed.shojo",
@@ -473,7 +475,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "awakened_shrub": "detailed.awakened_shrub",
           "omukade": "detailed.omukade",
           "half_red_dragon_veteran": "detailed.half_red_dragon_veteran",
-          "gray_ooze": "detailed.gray_ooze",
+          "gray_ooze": "detailed.gray_ooze", "psychic_gray_ooze": "detailed.psychic_gray_ooze",
           "sagari": "detailed.sagari",
           "kudan": "detailed.kudan",
           "hitotsume_kozo": "detailed.hitotsume_kozo",
@@ -537,7 +539,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "goblin_scimitar": "detailed.goblin_scimitar", "goblin_archer": "detailed.goblin_archer",
           "beggar": "detailed.beggar",
           "child": "detailed.child",
-          "herbalist": "detailed.herbalist", "hunter": "detailed.hunter",
+          "herbalist": "detailed.herbalist", "hunter": "detailed.hunter", "scout_captain": "detailed.scout_captain",
           "hooded_stranger": "detailed.hooded_stranger", "wizard_mentor": "detailed.wizard_mentor",
           "mayor": "detailed.mayor",
           "town_guard_halberd": "detailed.town_guard_halberd", "guard_captain": "detailed.guard_captain",
