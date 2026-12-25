@@ -1,11 +1,13 @@
 //! The D&D catalog screen: tag filters (left), picture grid (middle), details
-//! (right), the campaign tools and the export windows.
+//! and the basket (right), the campaign tools and the export windows.
 
 use crate::anim;
 use crate::catalog::{challenge_text, Catalog, Filter, Item, SortBy, ANY, USER_FACET};
 use crate::engine::{self, Event, Job, Outcome, Running, Task};
+use crate::figure_view::{self, Answer, FigureView};
 use crate::previews::{Kind, Previews};
-use crate::ui::{group_digits, tag_color};
+use crate::theme::{self, chip, display_font, BAD, BLOOD, BRIGHT, CRIMSON, GOLD, PARCHMENT, QUILL, QUILL_WEAK};
+use crate::ui::group_digits;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -14,7 +16,8 @@ use three_d::egui::{Color32, RichText};
 
 const CARD_W: f32 = 148.0;
 const CARD_H: f32 = 186.0;
-const GOLD: Color32 = Color32::from_rgb(232, 190, 96);
+const BASKET_ROW_H: f32 = 40.0;
+const MAX_COPIES: u32 = 99;
 
 /// (facet, heading, open at first)
 const FACETS: [(&str, &str, bool); 17] = [
@@ -42,6 +45,7 @@ const MAX_CHIPS: usize = 60;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Scope {
+    Basket,
     Selection,
     Campaign,
 }
@@ -110,6 +114,10 @@ pub enum Request {
     /// Show an export folder in the viewer, with catalog tags for its files.
     OpenExport { folder: PathBuf, tags: Vec<(PathBuf, Vec<String>)> },
     Reveal(PathBuf),
+    /// Leave the catalog for the 3D view.
+    ShowViewer,
+    /// Open a built item; `switch`: also leave the catalog.
+    ShowModel { path: PathBuf, name: String, switch: bool },
 }
 
 pub struct CatalogUi {
@@ -124,12 +132,17 @@ pub struct CatalogUi {
     focus: Option<usize>,
     new_campaign: String,
     confirm_delete: bool,
+    confirm_empty: bool,
     tag_input: String,
     dialog: Option<ExportDialog>,
     export: Option<Export>,
     setup: Option<Setup>,
+    /// The item being built for the 3D view.
+    figure: Option<FigureView>,
     /// Result of looking for Python, filled by a background thread.
     python: Option<Result<String, String>>,
+    /// Whether it was looked for with the packages for battle maps.
+    python_maps: bool,
     python_rx: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
     pub animate: bool,
     requests: Vec<Request>,
@@ -155,11 +168,14 @@ impl CatalogUi {
             focus: None,
             new_campaign: String::new(),
             confirm_delete: false,
+            confirm_empty: false,
             tag_input: String::new(),
             dialog: None,
             export: None,
             setup: None,
+            figure: None,
             python: None,
+            python_maps: false,
             python_rx: None,
             animate: true,
             requests: Vec::new(),
@@ -176,13 +192,16 @@ impl CatalogUi {
         });
         export
             || self.setup.as_ref().is_some_and(|s| s.running.is_some())
+            || self.figure.as_ref().is_some_and(|f| f.busy())
             || self.python_rx.is_some()
             || self.previews.busy()
     }
 
-    /// True while an export or the Python set-up runs.
+    /// True while an export, a draft or the Python set-up runs.
     pub fn working(&self) -> bool {
-        self.export.as_ref().is_some_and(|e| e.running.is_some()) || self.setup.as_ref().is_some_and(|s| s.running.is_some())
+        self.export.as_ref().is_some_and(|e| e.running.is_some())
+            || self.setup.as_ref().is_some_and(|s| s.running.is_some())
+            || self.figure.as_ref().is_some_and(|f| f.busy())
     }
 
     /// "3 / 12" while an export runs, for the top bar.
@@ -216,8 +235,18 @@ impl CatalogUi {
             }
             if let Some(r) = end {
                 s.running = None;
+                let ready = r.is_ok();
                 s.result = Some(r);
                 self.python = None; // look again
+                if let Some(i) = self.figure.as_ref().filter(|f| ready && f.needs_python()).map(|f| f.item) {
+                    self.figure = Some(FigureView::start(&self.catalog, i));
+                }
+            }
+        }
+        if let Some(f) = &mut self.figure {
+            if let Some(path) = f.poll() {
+                self.requests.push(Request::ShowModel { path, name: f.name.clone(), switch: false });
+                self.figure = None;
             }
         }
         self.poll_export();
@@ -275,12 +304,15 @@ impl CatalogUi {
 
     pub fn draw(&mut self, ctx: &egui::Context) {
         self.refresh();
-        egui::SidePanel::left("dnd_filters").default_width(300.0).width_range(220.0..=480.0).show(ctx, |ui| {
+        // Narrow side panels in a narrow window, or nothing is left for the pictures.
+        let width = ctx.screen_rect().width();
+        egui::SidePanel::left("dnd_filters").default_width((width * 0.22).clamp(220.0, 310.0)).width_range(220.0..=480.0).show(ctx, |ui| {
             self.campaign_box(ui);
             ui.separator();
             egui::ScrollArea::vertical().id_source("dnd_filter_scroll").auto_shrink([false, false]).show(ui, |ui| self.filters(ui));
         });
-        egui::SidePanel::right("dnd_details").default_width(340.0).width_range(260.0..=700.0).show(ctx, |ui| {
+        egui::SidePanel::right("dnd_details").default_width((width * 0.26).clamp(240.0, 360.0)).width_range(240.0..=700.0).show(ctx, |ui| {
+            self.basket(ui);
             egui::ScrollArea::vertical().id_source("dnd_detail_scroll").auto_shrink([false, false]).show(ui, |ui| self.details(ui));
         });
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -288,21 +320,22 @@ impl CatalogUi {
             ui.separator();
             self.grid(ui);
         });
-        self.previews.end_frame(ctx);
     }
 
-    /// Windows that may also be open above the 3D view.
+    /// Windows that may also be open above the 3D view. Call every frame, after `draw`.
     pub fn draw_windows(&mut self, ctx: &egui::Context) {
+        self.figure_window(ctx);
         self.export_dialog(ctx);
         self.setup_window(ctx);
         self.export_window(ctx);
         self.source_window(ctx);
+        self.previews.end_frame(ctx);
     }
 
     fn campaign_box(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Campaign").strong());
+            ui.label(theme::section("Campaign"));
             let current = self.catalog.campaign(self.campaign).map_or("none".to_string(), |c| c.name.clone());
             let before = self.campaign;
             egui::ComboBox::from_id_source("campaign").selected_text(current).width(ui.available_width() - 64.0).show_ui(ui, |ui| {
@@ -350,6 +383,15 @@ impl CatalogUi {
         });
         let n = self.catalog.campaign(self.campaign).map_or(0, |c| c.items.len());
         ui.add_enabled(self.campaign.is_some(), egui::Checkbox::new(&mut self.filter.campaign_only, format!("Show only this campaign ({n})")));
+        if n > 0 {
+            ui.horizontal(|ui| {
+                self.create_button(ui, Scope::Campaign, egui::Button::new("⚒ Create 3D files…"));
+                if ui.button("🎒 To basket").on_hover_text("Put everything in this campaign into the basket").clicked() {
+                    let items = self.catalog.campaign(self.campaign).map_or(Vec::new(), |c| c.items.clone().into_iter().collect());
+                    self.put_in_basket(items);
+                }
+            });
+        }
     }
 
     fn filters(&mut self, ui: &mut egui::Ui) {
@@ -398,7 +440,7 @@ impl CatalogUi {
             }
             let on = self.filter.facets.get(*facet).map_or(0, |s| s.len());
             let heading = if on > 0 { format!("{title}  ({on} on)") } else { title.to_string() };
-            egui::CollapsingHeader::new(RichText::new(heading).strong()).id_source(facet).default_open(*open).show(ui, |ui| {
+            egui::CollapsingHeader::new(theme::section(heading)).id_source(facet).default_open(*open).show(ui, |ui| {
                 let total = list.len();
                 if total > MAX_CHIPS {
                     list.sort_by_key(|(v, n)| (!self.filter.is_on(facet, v), std::cmp::Reverse(*n)));
@@ -446,18 +488,31 @@ impl CatalogUi {
             if ui.button(arrow).on_hover_text(if self.sort_desc { "Descending" } else { "Ascending" }).clicked() {
                 self.sort_desc = !self.sort_desc;
             }
-            ui.separator();
+            if self.export.as_ref().is_some_and(|e| !e.visible) && ui.button("Show export").clicked() {
+                self.show_export();
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label(format!("{} selected", group_digits(self.selected.len())));
             if ui.button("Select all shown").clicked() {
                 self.selected = self.shown.iter().copied().collect();
             }
             if ui.add_enabled(!self.selected.is_empty(), egui::Button::new("Select none")).clicked() {
                 self.selected.clear();
             }
-            ui.label(format!("{} selected", self.selected.len()));
             ui.separator();
+            if ui
+                .add_enabled(!self.selected.is_empty(), egui::Button::new("🎒 Add to basket"))
+                .on_hover_text("The basket keeps its items while you change filters and select others.")
+                .on_disabled_hover_text("Select items first, or press + on a picture.")
+                .clicked()
+            {
+                let items = self.ids(self.selected.iter().copied()).into_iter().map(|id| (id, 1)).collect();
+                self.put_in_basket(items);
+            }
             let can_add = self.campaign.is_some() && !self.selected.is_empty();
             if ui
-                .add_enabled(can_add, egui::Button::new("➕ Add to campaign"))
+                .add_enabled(can_add, egui::Button::new("📜 Add to campaign"))
                 .on_hover_text("A battle map also adds the figures and buildings it uses.")
                 .on_disabled_hover_text("Create a campaign on the left and select items first.")
                 .clicked()
@@ -468,20 +523,161 @@ impl CatalogUi {
                     Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
                 }
             }
-            let campaign_items = self.catalog.campaign(self.campaign).map_or(0, |c| c.items.len());
-            let ready = !self.selected.is_empty() || campaign_items > 0;
-            let idle = self.export.as_ref().map_or(true, |e| e.running.is_none());
-            if ui
-                .add_enabled(ready && idle, egui::Button::new(RichText::new("⚒ Create 3D files…").strong()))
-                .on_disabled_hover_text(if idle { "Select items or fill a campaign first." } else { "An export is running." })
-                .clicked()
-            {
-                self.open_dialog(if self.selected.is_empty() { Scope::Campaign } else { Scope::Selection });
-            }
-            if self.export.as_ref().is_some_and(|e| !e.visible) && ui.button("Show export").clicked() {
-                self.show_export();
-            }
         });
+    }
+
+    /// Opens the export window for `scope`.
+    fn create_button(&mut self, ui: &mut egui::Ui, scope: Scope, button: egui::Button) {
+        let idle = self.export.as_ref().map_or(true, |e| e.running.is_none());
+        if ui.add_enabled(idle, button).on_disabled_hover_text("An export is running.").clicked() {
+            self.open_dialog(scope);
+        }
+    }
+
+    // ----- basket ---------------------------------------------------------
+
+    fn put_in_basket(&mut self, items: Vec<(String, u32)>) {
+        match self.catalog.add_to_basket(items) {
+            Ok(0) => self.requests.push(Request::Info("Already in the basket".into())),
+            Ok(n) => self.requests.push(Request::Info(format!("{n} item(s) put into the basket"))),
+            Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
+        }
+    }
+
+    /// Lower part of the right panel.
+    fn basket(&mut self, ui: &mut egui::Ui) {
+        let list = self.catalog.basket_items();
+        let height = ui.available_height();
+        egui::TopBottomPanel::bottom("dnd_basket")
+            .resizable(true)
+            .default_height(height * 0.38)
+            .height_range(110.0..=(height * 0.75).max(120.0))
+            .show_inside(ui, |ui| {
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.label(theme::section("🎒 Basket"));
+                    if list.is_empty() {
+                        return;
+                    }
+                    let copies: u32 = list.iter().map(|(_, n)| n).sum();
+                    ui.label(RichText::new(format!("{} · {}", count(list.len(), "item", "items"), count(copies as usize, "copy", "copies"))).weak());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if self.confirm_empty {
+                            if ui.small_button("Keep").clicked() {
+                                self.confirm_empty = false;
+                            }
+                            if ui.small_button("Empty it").clicked() {
+                                self.confirm_empty = false;
+                                let r = self.catalog.clear_basket();
+                                self.check(r);
+                            }
+                        } else if ui.small_button("🗑").on_hover_text("Empty the basket").clicked() {
+                            self.confirm_empty = true;
+                        }
+                    });
+                });
+                if list.is_empty() {
+                    self.confirm_empty = false;
+                    ui.label("Collect figures, heroes, buildings, props and maps here, then create all their 3D files at once.");
+                    ui.label(RichText::new("Press + on a picture, or select several and choose \"Add to basket\". Filters and searches do not change the basket.").weak());
+                    ui.allocate_space(ui.available_size()); // keep the height
+                    return;
+                }
+                egui::TopBottomPanel::bottom("dnd_basket_buttons").show_separator_line(false).show_inside(ui, |ui| {
+                    ui.add_space(2.0);
+                    let text = format!("⚒ Create 3D files ({})…", group_digits(list.len()));
+                    ui.vertical_centered_justified(|ui| {
+                        self.create_button(ui, Scope::Basket, theme::primary(text).min_size(egui::vec2(0.0, 30.0)));
+                    });
+                    if let Some(c) = self.campaign {
+                        let name = self.catalog.campaign(self.campaign).map_or(String::new(), |c| c.name.clone());
+                        let add = ui.vertical_centered_justified(|ui| ui.button(format!("📜 Add all to {name}"))).inner;
+                        if add.clicked() {
+                            match self.catalog.basket_to_campaign(c) {
+                                Ok(n) => self.requests.push(Request::Info(format!("{n} item(s) added to {name}"))),
+                                Err(e) => self.requests.push(Request::Error(format!("{e:#}"))),
+                            }
+                        }
+                    }
+                });
+                egui::ScrollArea::vertical().id_source("dnd_basket_list").auto_shrink([false, false]).show_rows(ui, BASKET_ROW_H, list.len(), |ui, range| {
+                    for &(i, n) in &list[range] {
+                        self.basket_row(ui, i, n);
+                    }
+                });
+            });
+    }
+
+    fn basket_row(&mut self, ui: &mut egui::Ui, i: usize, n: u32) {
+        let item = &self.catalog.items[i];
+        let (id, name, kind) = (item.id.clone(), item.name.clone(), item.kind.clone());
+        let picture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        let mut copies = n;
+        let row = egui::vec2(ui.available_width(), BASKET_ROW_H);
+        ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.set_min_height(BASKET_ROW_H);
+            if ui.small_button("✖").on_hover_text("Take out of the basket").clicked() {
+                copies = 0;
+            }
+            stepper(ui, &mut copies, 1);
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                let (pic, _) = ui.allocate_exact_size(egui::Vec2::splat(BASKET_ROW_H - 4.0), egui::Sense::hover());
+                ui.painter().rect_filled(pic, 3.0, PARCHMENT);
+                if let Some(t) = picture {
+                    egui::Image::new((t.id(), pic.size())).tint(PARCHMENT).paint_at(ui, pic);
+                }
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 0.0;
+                    ui.add_space(1.0);
+                    let label = egui::Label::new(RichText::new(name).color(BRIGHT)).truncate(true).sense(egui::Sense::click());
+                    if ui.add(label).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        self.focus = Some(i);
+                        self.selected = BTreeSet::from([i]);
+                    }
+                    ui.label(RichText::new(kind).weak().small());
+                });
+            });
+        });
+        if copies != n {
+            let r = self.catalog.set_basket(&[(id, copies)]);
+            self.check(r);
+        }
+    }
+
+    // ----- 3D view --------------------------------------------------------
+
+    /// Shows an item in the 3D view; the first time, a draft of it is built.
+    fn view_item(&mut self, i: usize) {
+        let item = &self.catalog.items[i];
+        if item.script == "maps" {
+            self.requests.push(Request::Info("A battle map is a sheet to print: it has no 3D model".into()));
+            return;
+        }
+        if let Some(path) = figure_view::cached(&self.catalog.index, item) {
+            self.figure = None;
+            self.requests.push(Request::ShowModel { path, name: item.name.clone(), switch: true });
+            return;
+        }
+        // A click while the same item is being built must not start it again.
+        if !self.figure.as_ref().is_some_and(|f| f.item == i && f.busy()) {
+            self.figure = Some(FigureView::start(&self.catalog, i));
+        }
+        self.requests.push(Request::ShowViewer);
+    }
+
+    fn figure_window(&mut self, ctx: &egui::Context) {
+        let Some(f) = &self.figure else { return };
+        let picture = self.catalog.items[f.item].preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        match f.window(ctx, picture) {
+            Answer::Nothing => {}
+            Answer::Close => self.figure = None,
+            Answer::SetUpPython if self.setup.is_none() => self.start_setup(),
+            Answer::SetUpPython => {}
+        }
+    }
+
+    fn start_setup(&mut self) {
+        self.setup = Some(Setup { running: Some(engine::start_python_setup()), log: Vec::new(), result: None });
     }
 
     fn grid(&mut self, ui: &mut egui::Ui) {
@@ -502,7 +698,15 @@ impl CatalogUi {
                     for pos in row * columns..((row + 1) * columns).min(self.shown.len()) {
                         let i = self.shown[pos];
                         let resp = self.card(ui, i);
-                        if resp.clicked() {
+                        let on_plus = ui.input(|i| i.pointer.interact_pos()).is_some_and(|p| plus_rect(resp.rect).contains(p));
+                        if on_plus && resp.clicked() {
+                            let id = self.catalog.items[i].id.clone();
+                            let n = self.catalog.basket.get(&id).copied().unwrap_or(0);
+                            let r = self.catalog.set_basket(&[(id, (n + 1).min(MAX_COPIES))]);
+                            self.check(r);
+                        } else if resp.double_clicked() && !modifiers.any() {
+                            self.view_item(i);
+                        } else if resp.clicked() {
                             if modifiers.command {
                                 if !self.selected.remove(&i) {
                                     self.selected.insert(i);
@@ -532,25 +736,25 @@ impl CatalogUi {
         let texture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
         let selected = self.selected.contains(&i);
         let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
-        let bg = if resp.hovered() { ui.visuals().widgets.hovered.weak_bg_fill } else { ui.visuals().extreme_bg_color };
-        p.rect_filled(rect, 6.0, bg);
+        p.rect_filled(rect, 4.0, PARCHMENT);
         let pic = egui::Rect::from_min_size(rect.min + egui::vec2(4.0, 4.0), egui::vec2(CARD_W - 8.0, CARD_W - 8.0));
         match texture {
             Some(t) => {
                 let [w, h] = t.size();
                 let scale = pic.width() / w.max(h) as f32;
                 let r = egui::Rect::from_center_size(pic.center(), egui::vec2(w as f32, h as f32) * scale);
-                p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
+                p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), PARCHMENT);
             }
             None => {
-                p.text(pic.center(), egui::Align2::CENTER_CENTER, "…", egui::FontId::proportional(20.0), ui.visuals().weak_text_color());
+                p.text(pic.center(), egui::Align2::CENTER_CENTER, "…", egui::FontId::proportional(20.0), QUILL_WEAK);
             }
         }
-        let font = egui::FontId::proportional(12.5);
-        let mut job = egui::text::LayoutJob::simple_singleline(item.name.clone(), font, ui.visuals().text_color());
+        p.hline(pic.x_range(), pic.bottom() + 1.0, egui::Stroke::new(1.0_f32, BLOOD));
+        let font = egui::FontId::proportional(15.0);
+        let mut job = egui::text::LayoutJob::simple_singleline(item.name.clone(), font, BLOOD);
         job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0);
         let name = p.layout_job(job);
-        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 5.0), name, ui.visuals().text_color());
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 3.0), name, BLOOD);
         let sub = item.values("creature_type").next().or(item.values("set").next()).map_or(item.kind.clone(), |t| format!("{} · {t}", item.kind));
         let stat = match self.sort_by {
             SortBy::Challenge => item.challenge.map(|c| format!("CR {}", challenge_text(c))),
@@ -558,22 +762,39 @@ impl CatalogUi {
             SortBy::Name | SortBy::HitPoints => item.hp.map(|h| format!("HP {h}")),
         };
         let stat_w = stat.as_ref().map_or(0.0, |t| {
-            let g = p.layout_no_wrap(t.clone(), egui::FontId::proportional(10.5), GOLD);
+            let g = p.layout_no_wrap(t.clone(), egui::FontId::proportional(12.5), QUILL);
             let w = g.size().x;
-            p.galley(egui::pos2(rect.right() - 6.0 - w, pic.bottom() + 21.0), g, GOLD);
+            p.galley(egui::pos2(rect.right() - 6.0 - w, pic.bottom() + 21.0), g, QUILL);
             w + 6.0
         });
-        let mut sub_job = egui::text::LayoutJob::simple_singleline(sub, egui::FontId::proportional(10.5), ui.visuals().weak_text_color());
+        let mut sub_job = egui::text::LayoutJob::simple_singleline(sub, egui::FontId::proportional(12.5), QUILL_WEAK);
         sub_job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0 - stat_w);
         let sub = p.layout_job(sub_job);
-        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0), sub, ui.visuals().weak_text_color());
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0), sub, QUILL_WEAK);
         if let Some(n) = self.catalog.campaign(self.campaign).and_then(|c| c.items.get(&item.id)) {
             let badge = egui::Rect::from_min_size(egui::pos2(pic.right() - 32.0, pic.top() + 4.0), egui::vec2(28.0, 18.0));
-            p.rect_filled(badge, 9.0, GOLD);
+            p.rect(badge, 4.0, GOLD, egui::Stroke::new(1.0_f32, BLOOD));
             p.text(badge.center(), egui::Align2::CENTER_CENTER, format!("×{n}"), egui::FontId::proportional(12.0), Color32::BLACK);
         }
+        // Top left: into the basket, or how many are in it.
+        let plus = plus_rect(rect);
+        let over = resp.hovered() && ui.input(|i| i.pointer.hover_pos()).is_some_and(|pos| plus.contains(pos));
+        let copies = self.catalog.basket.get(&item.id);
+        let (fill, ink) = match (over, copies) {
+            (true, _) | (_, Some(_)) => (CRIMSON, BRIGHT),
+            _ => (Color32::from_rgb(214, 196, 158), QUILL),
+        };
+        p.rect(plus, 4.0, fill, egui::Stroke::new(1.0_f32, if over { GOLD } else { fill }));
+        let text = copies.map_or("+".to_string(), |n| format!("🎒{n}"));
+        p.text(plus.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(if copies.is_some() { 13.0 } else { 18.0 }), ink);
         if selected {
-            p.rect_stroke(rect.shrink(1.0), 6.0, egui::Stroke::new(2.5_f32, ui.visuals().selection.stroke.color));
+            p.rect_stroke(rect.shrink(1.5), 4.0, egui::Stroke::new(3.0_f32, CRIMSON));
+            p.rect_stroke(rect.shrink(0.5), 4.0, egui::Stroke::new(1.0_f32, GOLD));
+        } else if resp.hovered() {
+            p.rect_stroke(rect.shrink(1.0), 4.0, egui::Stroke::new(2.0_f32, GOLD));
+        }
+        if over {
+            return resp.on_hover_text("Put one into the basket");
         }
         resp
     }
@@ -588,45 +809,46 @@ impl CatalogUi {
         }
         let Some(i) = self.focus.filter(|i| self.selected.is_empty() || self.selected.contains(i)) else {
             ui.heading("D&D catalog");
-            ui.label("Click a picture for details. ⌘/Ctrl-click and Shift-click select several.");
+            theme::rule(ui, GOLD);
+            ui.label("Click a picture for details, double-click it for the 3D view. ⌘/Ctrl-click and Shift-click select several.");
             ui.add_space(6.0);
-            ui.label("To prepare a campaign: create it on the left, filter by environment, select what you want, add it, then create the 3D files.");
+            ui.label("Press + to put an item into the basket below. A campaign, on the left, is a list to keep: use one for each adventure.");
             return;
         };
         let item = &self.catalog.items[i];
         let id = item.id.clone();
-        ui.heading(&item.name);
-        ui.label(RichText::new(facts(item)).weak());
-        if let Some(line) = stat_line(item) {
-            ui.label(RichText::new(line).strong());
-        }
-        if let Some(t) = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Sheet)) {
-            let [w, h] = t.size();
-            let width = ui.available_width();
-            ui.image((t.id(), egui::vec2(width, width * h as f32 / w as f32)));
+        let picture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Sheet));
+        theme::parchment(ui, |ui| stat_block(ui, item, picture));
+        ui.add_space(2.0);
+        if item.script != "maps" && ui.button("👁 View in 3D").on_hover_text("Or double-click the picture").clicked() {
+            self.view_item(i);
         }
 
-        if let Some(c) = self.campaign {
-            let have = self.catalog.campaign(Some(c)).and_then(|c| c.items.get(&id).copied()).unwrap_or(0);
-            let mut n = have;
-            ui.horizontal(|ui| {
-                ui.label("Copies in this campaign");
-                if ui.small_button("−").clicked() {
-                    n = n.saturating_sub(1);
-                }
-                ui.add(egui::DragValue::new(&mut n).clamp_range(0..=99));
-                if ui.small_button("+").clicked() {
-                    n = (n + 1).min(99);
-                }
-            });
-            if n != have {
-                let r = self.catalog.set_quantities(c, &[(id.clone(), n)]);
-                self.check(r);
+        let in_basket = self.catalog.basket.get(&id).copied().unwrap_or(0);
+        let campaign = self.catalog.campaign(self.campaign).map(|c| (c.id, c.name.clone(), c.items.get(&id).copied().unwrap_or(0)));
+        let mut basket_n = in_basket;
+        let mut campaign_n = campaign.as_ref().map_or(0, |c| c.2);
+        egui::Grid::new("dnd_copies").num_columns(2).show(ui, |ui| {
+            ui.label("Copies in the basket");
+            ui.horizontal(|ui| stepper(ui, &mut basket_n, 0));
+            ui.end_row();
+            if let Some((_, name, _)) = &campaign {
+                ui.label(format!("Copies in {name}"));
+                ui.horizontal(|ui| stepper(ui, &mut campaign_n, 0));
+                ui.end_row();
             }
+        });
+        if basket_n != in_basket {
+            let r = self.catalog.set_basket(&[(id.clone(), basket_n)]);
+            self.check(r);
+        }
+        if let Some((c, _, _)) = campaign.filter(|c| c.2 != campaign_n) {
+            let r = self.catalog.set_quantities(c, &[(id.clone(), campaign_n)]);
+            self.check(r);
         }
 
         ui.add_space(4.0);
-        ui.label(RichText::new("Tags").strong());
+        ui.label(theme::section("Tags"));
         ui.label(RichText::new("Click: filter. Right-click: remove.").weak().small());
         let tags: Vec<(String, String)> = self.catalog.items[i].tags.iter().cloned().collect();
         let mut remove = None;
@@ -665,16 +887,18 @@ impl CatalogUi {
         let maps = self.catalog.maps_using(&id);
         if !maps.is_empty() {
             ui.add_space(4.0);
-            ui.label(RichText::new("Used on maps").strong());
+            ui.label(theme::section("Used on maps"));
             for m in maps {
                 if ui.link(&self.catalog.items[m].name).clicked() {
                     go = Some(m);
                 }
             }
         }
+        let mut all = false;
         if let Some(list) = self.catalog.map_items.get(&id) {
             ui.add_space(4.0);
-            ui.label(RichText::new("On this map").strong());
+            ui.label(theme::section("On this map"));
+            all = ui.button("🎒 Put the map and all of these into the basket").clicked();
             for (other, n) in list {
                 if let Some(o) = self.catalog.index_of(other) {
                     if ui.link(format!("{n} × {}", self.catalog.items[o].name)).clicked() {
@@ -683,6 +907,10 @@ impl CatalogUi {
                 }
             }
         }
+        if all {
+            let items = self.catalog.with_map_items(&id);
+            self.put_in_basket(items);
+        }
         if let Some(o) = go {
             self.focus = Some(o);
             self.selected = BTreeSet::from([o]);
@@ -690,7 +918,7 @@ impl CatalogUi {
 
         let item = &self.catalog.items[i];
         ui.add_space(4.0);
-        egui::CollapsingHeader::new("Description").default_open(false).show(ui, |ui| ui.label(&item.description));
+        egui::CollapsingHeader::new(theme::section("Description")).default_open(false).show(ui, |ui| ui.label(&item.description));
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(&item.source).small().weak());
             if ui.small_button("Show source").clicked() {
@@ -735,6 +963,7 @@ impl CatalogUi {
     fn default_folder(&self, scope: Scope) -> String {
         let name = match (scope, self.catalog.campaign(self.campaign)) {
             (Scope::Campaign, Some(c)) => safe_name(&c.name),
+            (Scope::Basket, _) => "Basket".into(),
             _ => "Selection".into(),
         };
         engine::home().join("DnD exports").join(name).display().to_string()
@@ -744,6 +973,7 @@ impl CatalogUi {
     fn scope_items(&self, scope: Scope) -> Vec<(usize, u32)> {
         let campaign = self.catalog.campaign(self.campaign);
         match scope {
+            Scope::Basket => self.catalog.basket_items(),
             Scope::Selection => {
                 let copies = |i: usize| campaign.and_then(|c| c.items.get(&self.catalog.items[i].id)).copied().unwrap_or(1);
                 self.selected.iter().map(|&i| (i, copies(i))).collect()
@@ -756,14 +986,22 @@ impl CatalogUi {
 
     fn export_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut dlg) = self.dialog.take() else { return };
+        // One map without its packages would stop the whole batch.
+        let maps = self.scope_items(dlg.scope).iter().any(|&(i, _)| self.catalog.items[i].script == "maps");
+        if maps != self.python_maps {
+            self.python_maps = maps;
+            self.python = None;
+            self.python_rx = None;
+        }
         if self.python.is_none() && self.python_rx.is_none() {
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
-                let _ = tx.send(engine::find_python(false));
+                let _ = tx.send(engine::find_python(maps));
             });
             self.python_rx = Some(rx);
         }
-        let counts = [Scope::Selection, Scope::Campaign].map(|s| self.scope_items(s).len());
+        let scopes = [(Scope::Basket, "basket"), (Scope::Selection, "selected"), (Scope::Campaign, "whole campaign")];
+        let counts = scopes.map(|(s, _)| self.scope_items(s).len());
         let (mut open, mut start, mut close, mut setup) = (true, false, false, false);
         egui::Window::new("Create 3D files")
             .open(&mut open)
@@ -776,12 +1014,9 @@ impl CatalogUi {
                     ui.label("Build");
                     ui.horizontal(|ui| {
                         let before = dlg.scope;
-                        ui.add_enabled_ui(counts[0] > 0, |ui| {
-                            ui.radio_value(&mut dlg.scope, Scope::Selection, format!("selected items ({})", counts[0]))
-                        });
-                        ui.add_enabled_ui(counts[1] > 0, |ui| {
-                            ui.radio_value(&mut dlg.scope, Scope::Campaign, format!("whole campaign ({})", counts[1]))
-                        });
+                        for ((scope, label), n) in scopes.into_iter().zip(counts) {
+                            ui.add_enabled_ui(n > 0, |ui| ui.radio_value(&mut dlg.scope, scope, format!("{label} ({n})")));
+                        }
                         if dlg.scope != before && dlg.folder == self.default_folder(before) {
                             dlg.folder = self.default_folder(dlg.scope);
                         }
@@ -840,7 +1075,7 @@ impl CatalogUi {
                         true
                     }
                     Some(Err(e)) => {
-                        ui.label(RichText::new(format!("Python is not ready: {e}")).color(Color32::from_rgb(255, 150, 100)));
+                        ui.label(RichText::new(format!("Python is not ready: {e}")).color(BAD));
                         if ui.button("Set up Python").on_hover_text("Downloads the 3D packages into their own folder (a few minutes, once).").clicked() {
                             setup = true;
                         }
@@ -849,9 +1084,9 @@ impl CatalogUi {
                 };
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    let n = counts[(dlg.scope == Scope::Campaign) as usize];
+                    let n = scopes.iter().position(|(s, _)| *s == dlg.scope).map_or(0, |i| counts[i]);
                     let go = ready && n > 0 && !dlg.folder.trim().is_empty();
-                    if ui.add_enabled(go, egui::Button::new(RichText::new(format!("⚒ Create {n} item(s)")).strong())).clicked() {
+                    if ui.add_enabled(go, theme::primary(format!("⚒ Create {n} item(s)"))).clicked() {
                         start = true;
                     }
                     if ui.button("Cancel").clicked() {
@@ -860,7 +1095,7 @@ impl CatalogUi {
                 });
             });
         if setup {
-            self.setup = Some(Setup { running: Some(engine::start_python_setup()), log: Vec::new(), result: None });
+            self.start_setup();
         }
         if start {
             self.start(&dlg);
@@ -883,6 +1118,7 @@ impl CatalogUi {
             .collect();
         let label = match (dlg.scope, self.catalog.campaign(self.campaign)) {
             (Scope::Campaign, Some(c)) => c.name.clone(),
+            (Scope::Basket, _) => "Basket".into(),
             _ => "Selection".into(),
         };
         let out = expand_home(&dlg.folder);
@@ -926,7 +1162,7 @@ impl CatalogUi {
                     ui.label("Python is ready.");
                 }
                 Some(Err(e)) => {
-                    ui.label(RichText::new(e).color(Color32::from_rgb(255, 150, 100)));
+                    ui.label(RichText::new(e).color(BAD));
                 }
             }
             log_view(ui, &s.log);
@@ -983,7 +1219,7 @@ impl CatalogUi {
                     let finished = e.ended.as_ref().map(|(t, _)| t.elapsed().as_secs_f32());
                     anim::draw_printer(ui.painter(), rect, e.begun.elapsed().as_secs_f32(), finished);
                 }
-                ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} of {total}")).fill(Color32::from_rgb(176, 62, 48)));
+                ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} of {total}")).fill(CRIMSON));
                 match &e.ended {
                     None => {
                         let secs = e.begun.elapsed().as_secs();
@@ -995,7 +1231,7 @@ impl CatalogUi {
                         ui.label(text);
                     }
                     Some((_, Err(err))) => {
-                        ui.label(RichText::new(format!("Stopped: {err}. {} item(s) were finished.", done - failed)).color(Color32::from_rgb(255, 150, 100)));
+                        ui.label(RichText::new(format!("Stopped: {err}. {} item(s) were finished.", done - failed)).color(BAD));
                     }
                     Some((_, Ok(()))) => {
                         let files: usize = e.files.iter().map(Vec::len).sum();
@@ -1022,9 +1258,9 @@ impl CatalogUi {
                             State::Waiting => ("·", "waiting".to_string(), ui.visuals().weak_text_color()),
                             State::Working(t) if e.running.is_some() => ("⚒", clock(t.elapsed().as_secs()), GOLD),
                             State::Working(_) => ("·", "not finished".into(), ui.visuals().weak_text_color()),
-                            State::Done(Outcome::Built) => ("✔", format!("{} file(s)", e.files[i].len()), Color32::from_rgb(120, 200, 130)),
-                            State::Done(Outcome::Flagged) => ("⚠", "check before printing".into(), Color32::from_rgb(240, 180, 90)),
-                            State::Done(Outcome::Failed(why)) => ("✖", why.clone(), Color32::from_rgb(255, 120, 110)),
+                            State::Done(Outcome::Built) => ("✔", format!("{} file(s)", e.files[i].len()), theme::GOOD),
+                            State::Done(Outcome::Flagged) => ("⚠", "check before printing".into(), theme::WARN),
+                            State::Done(Outcome::Failed(why)) => ("✖", why.clone(), BAD),
                         };
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(mark).color(color));
@@ -1045,7 +1281,7 @@ impl CatalogUi {
                         }
                     } else {
                         let any_stl = e.files.iter().flatten().any(|f| f.extension().is_some_and(|x| x == "stl"));
-                        if ui.add_enabled(any_stl, egui::Button::new(RichText::new("Open in viewer").strong())).clicked() {
+                        if ui.add_enabled(any_stl, theme::primary("Open in viewer")).clicked() {
                             open_export = true;
                         }
                         if ui.add_enabled(e.out.is_dir(), egui::Button::new("Show folder")).clicked() {
@@ -1108,18 +1344,64 @@ fn write_print_list(e: &Export) -> std::io::Result<()> {
     std::fs::write(e.out.join("print_list.csv"), text)
 }
 
-/// "HP 11  ·  AC 13  ·  CR 1/4  ·  Wolf (SRD 5.1)", or the reason there are no hit points.
-fn stat_line(item: &Item) -> Option<String> {
-    let Some(hp) = item.hp else { return item.hp_note.clone() };
-    let mut v = vec![format!("HP {hp}")];
+/// The button at the top left of a card that puts it into the basket.
+fn plus_rect(card: egui::Rect) -> egui::Rect {
+    egui::Rect::from_min_size(card.min + egui::vec2(6.0, 6.0), egui::vec2(38.0, 24.0))
+}
+
+/// − [n] + for a number of copies.
+fn stepper(ui: &mut egui::Ui, n: &mut u32, min: u32) {
+    let value = egui::DragValue::new(n).clamp_range(min..=MAX_COPIES);
+    let minus_first = ui.layout().main_dir() == egui::Direction::LeftToRight;
+    let (first, last) = if minus_first { ("−", "+") } else { ("+", "−") };
+    let a = ui.small_button(first).clicked();
+    ui.add(value);
+    let b = ui.small_button(last).clicked();
+    let (less, more) = if minus_first { (a, b) } else { (b, a) };
+    if less {
+        *n = n.saturating_sub(1).max(min);
+    }
+    if more {
+        *n = (*n + 1).min(MAX_COPIES);
+    }
+}
+
+/// Name, facts, picture and the numbers, laid out as in a rule book.
+fn stat_block(ui: &mut egui::Ui, item: &Item, picture: Option<egui::TextureHandle>) {
+    ui.spacing_mut().item_spacing.y = 3.0;
+    ui.label(RichText::new(&item.name).font(display_font(20.0)).color(BLOOD));
+    ui.label(RichText::new(facts(item)).italics());
+    theme::rule(ui, BLOOD);
+    let mut line = |name: &str, value: String| {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            ui.label(RichText::new(name).font(display_font(13.0)).color(BLOOD));
+            ui.label(value);
+        });
+    };
     if let Some(ac) = item.armor_class {
-        v.push(format!("AC {ac}"));
+        line("Armor Class", ac.to_string());
+    }
+    if let Some(hp) = item.hp {
+        line("Hit Points", hp.to_string());
     }
     if let Some(cr) = item.challenge {
-        v.push(format!("CR {}", challenge_text(cr)));
+        line("Challenge", challenge_text(cr));
     }
-    v.push(item.stat_block.clone().unwrap_or_else(|| "no SRD stat block".into()));
-    Some(v.join("  ·  "))
+    match (item.hp, &item.stat_block, &item.hp_note) {
+        (Some(_), Some(source), _) => line("Stat block", source.clone()),
+        (Some(_), None, _) => line("Stat block", "none in the SRD".into()),
+        (None, _, Some(note)) => line("Stat block", format!("none ({note})")),
+        (None, _, None) => {}
+    }
+    if item.hp.is_some() || item.hp_note.is_some() {
+        theme::rule(ui, BLOOD);
+    }
+    if let Some(t) = picture {
+        let [w, h] = t.size();
+        let width = ui.available_width();
+        ui.add(egui::Image::new((t.id(), egui::vec2(width, width * h as f32 / w as f32))).tint(PARCHMENT));
+    }
 }
 
 fn facts(item: &Item) -> String {
@@ -1139,16 +1421,6 @@ fn facts(item: &Item) -> String {
     v.join("  ·  ")
 }
 
-fn chip(ui: &mut egui::Ui, text: &str, tag: &str, on: bool) -> egui::Response {
-    let base = tag_color(tag);
-    let fill = if on { base } else { base.gamma_multiply(0.35) };
-    let mut b = egui::Button::new(RichText::new(text).color(Color32::WHITE).small()).fill(fill).rounding(8.0);
-    if on {
-        b = b.stroke(egui::Stroke::new(1.0_f32, Color32::WHITE));
-    }
-    ui.add(b)
-}
-
 fn log_view(ui: &mut egui::Ui, log: &[String]) {
     let tail = &log[log.len().saturating_sub(300)..];
     egui::ScrollArea::vertical().id_source("log_scroll").max_height(140.0).stick_to_bottom(true).show(ui, |ui| {
@@ -1157,6 +1429,11 @@ fn log_view(ui: &mut egui::Ui, log: &[String]) {
             ui.label(RichText::new(l).monospace().small());
         }
     });
+}
+
+/// "1 item", "1,234 items"
+fn count(n: usize, one: &str, many: &str) -> String {
+    format!("{} {}", group_digits(n), if n == 1 { one } else { many })
 }
 
 fn clock(secs: u64) -> String {

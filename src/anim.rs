@@ -1,15 +1,14 @@
 //! Animations: the start-up die, and the printer shown while files are built.
 //! Everything is drawn with egui shapes; nothing is loaded from disk.
 
+use crate::theme::{GOLD, INK};
 use std::time::Instant;
 use three_d::egui;
 use three_d::egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Shape, Stroke};
 
 type V3 = [f32; 3];
 
-const GOLD: Color32 = Color32::from_rgb(232, 190, 96);
 const EMBER: Color32 = Color32::from_rgb(255, 140, 60);
-const INK: Color32 = Color32::from_rgb(17, 18, 24);
 
 /// Length of the start-up animation in seconds; a click or a key ends it early.
 const SPLASH_S: f32 = 2.4;

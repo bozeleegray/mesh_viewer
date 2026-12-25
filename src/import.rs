@@ -267,6 +267,14 @@ fn block(text: &str, name: &str) -> Result<Option<Block>> {
     Ok(Some(block))
 }
 
+/// A source file without its embedded block.
+fn code(data: &[u8]) -> &[u8] {
+    let start = b"\n# /// mesh_viewer";
+    let end = data.windows(start.len()).position(|w| w == start).unwrap_or(data.len());
+    let last = data[..end].iter().rposition(|b| !b.is_ascii_whitespace());
+    &data[..last.map_or(0, |i| i + 1)]
+}
+
 /// The docstring of a Python module on one line, as `build_index.py` stores it.
 fn docstring(text: &str) -> String {
     let mut rest = text.trim_start_matches('\u{feff}').trim_start();
@@ -308,7 +316,7 @@ fn imports(rel: &str, text: &str) -> Vec<Import> {
     let mut lines = text.lines();
     while let Some(line) = lines.next() {
         let line = line.trim_start();
-        let code = |l: &str| l.split('#').next().unwrap_or("").to_string();
+        let bare = |l: &str| l.split('#').next().unwrap_or("").to_string();
         let words = |s: &str| -> Vec<String> {
             s.split(',')
                 .filter_map(|n| n.trim_matches(|c: char| c.is_whitespace() || "()\\;".contains(c)).split_whitespace().next())
@@ -316,17 +324,17 @@ fn imports(rel: &str, text: &str) -> Vec<Import> {
                 .collect()
         };
         if let Some(rest) = line.strip_prefix("from ") {
-            let mut rest = code(rest);
+            let mut rest = bare(rest);
             while (rest.contains('(') && !rest.contains(')')) || rest.trim_end().ends_with('\\') {
                 rest = rest.trim_end().trim_end_matches('\\').to_string();
                 let Some(next) = lines.next() else { break };
-                rest.push_str(&code(next));
+                rest.push_str(&bare(next));
             }
             if let Some((module, names)) = rest.split_once(" import ") {
                 out.push(Import { module: module_path(rel, module.trim()), names: words(names) });
             }
         } else if let Some(rest) = line.strip_prefix("import ") {
-            out.extend(words(&code(rest)).iter().map(|m| Import { module: module_path(rel, m), names: Vec::new() }));
+            out.extend(words(&bare(rest)).iter().map(|m| Import { module: module_path(rel, m), names: Vec::new() }));
         }
     }
     out
@@ -546,8 +554,8 @@ fn import(paths: &[PathBuf], catalog: &Path, base: Option<&Path>, progress: &(dy
     let mut changed: BTreeMap<&str, Mark> = BTreeMap::new();
     for (rel, s) in &found {
         let m = mark(&s.data);
-        // A file that came along and is the same in the catalog it was copied from is left alone.
-        let same = old_mark(rel)? == Some(m) || !s.chosen && read_file(&db, rel).is_ok_and(|d| d == s.data);
+        // A file that only came along is left alone if its code is the same: its items were not asked for.
+        let same = old_mark(rel)? == Some(m) || !s.chosen && read_file(&db, rel).is_ok_and(|d| code(&d) == code(&s.data));
         if !same {
             changed.insert(rel, m);
         }
@@ -858,6 +866,8 @@ mod tests {
         // Changed tags replace the old ones; the next figure joins the first.
         d.write("tree/dnd-minis/src/detailed/newt.py", &figure("newt", "Great Newt", "caves", ""));
         d.run(&[newt]).unwrap();
+        // Of the files that come along, only changed code counts.
+        d.write("tree/dnd-minis/src/detailkit/config.py", "\n\n# /// mesh_viewer\n# {\"path\": \"dnd-minis/src/detailkit/config.py\"}\n# ///\n");
         let s = d.run(&[d.0.join("tree/dnd-minis/src/detailed/toad.py")]).unwrap();
         assert_eq!(s.files, 1, "only the toad is new: {s:?}");
         let c = d.open();

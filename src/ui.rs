@@ -3,6 +3,7 @@
 
 use crate::app::{Action, App, MoveDialog, RenameDialog, TagRenameDialog};
 use crate::library::{format_age, format_size, Format, SortKey};
+use crate::theme::{self, tag_color, BRIGHT, GOLD};
 use crate::thumbs::{Thumb, THUMB_PX};
 use crate::view::{is_shown, RenderMode, ViewPreset, Visibility};
 use std::collections::BTreeSet;
@@ -57,6 +58,8 @@ pub fn draw(ctx: &egui::Context, app: &mut App) {
 fn top_bar(ctx: &egui::Context, app: &mut App) {
     egui::TopBottomPanel::top("top").show(ctx, |ui| {
         egui::menu::bar(ui, |ui| {
+            ui.label(theme::section("Mesh Viewer"));
+            ui.separator();
             ui.menu_button("File", |ui| {
                 if ui.button("Open folder…   ⌘O").clicked() {
                     app.actions.push(Action::OpenFolderDialog);
@@ -100,8 +103,8 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.actions.push(Action::Refresh);
                     ui.close_menu();
                 }
-                if ui.button("Clear thumbnail cache").clicked() {
-                    app.actions.push(Action::ClearThumbnailCache);
+                if ui.button("Clear cache").on_hover_text("Thumbnails, and the drafts of catalog items shown in 3D").clicked() {
+                    app.actions.push(Action::ClearCache);
                     ui.close_menu();
                 }
             });
@@ -158,7 +161,7 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                 // The status message takes at most half of it while a model name is shown beside it.
                 let model_text = app.loader.pending.is_some() || app.model.is_some();
                 if let Some(s) = &app.status {
-                    let color = if s.error { Color32::from_rgb(255, 110, 100) } else { ui.visuals().weak_text_color() };
+                    let color = if s.error { theme::BAD } else { ui.visuals().weak_text_color() };
                     let max_width = (ui.available_width() * if model_text { 0.5 } else { 1.0 }).max(0.0);
                     ui.scope(|ui| {
                         ui.set_max_width(max_width);
@@ -170,7 +173,7 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     ui.add(
                         egui::Label::new(format!(
                             "Loading {}…",
-                            p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+                            app.model_name(p)
                         ))
                         .truncate(true),
                     );
@@ -178,9 +181,10 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     ui.add(
                         egui::Label::new(
                             RichText::new(format!(
-                                "{}  ·  {} parts  ·  {} triangles",
-                                m.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+                                "{}  ·  {} part{}  ·  {} triangles",
+                                app.model_name(&m.path),
                                 m.parts.len(),
+                                if m.parts.len() == 1 { "" } else { "s" },
                                 group_digits(m.triangles)
                             ))
                             .strong(),
@@ -197,22 +201,8 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
 // Library panel
 // ---------------------------------------------------------------------------
 
-pub fn tag_color(tag: &str) -> Color32 {
-    let mut h: u32 = 2166136261;
-    for b in tag.to_lowercase().bytes() {
-        h = (h ^ b as u32).wrapping_mul(16777619);
-    }
-    let hue = (h % 360) as f32 / 360.0;
-    egui::ecolor::Hsva::new(hue, 0.55, 0.50, 1.0).into()
-}
-
 fn tag_chip(ui: &mut egui::Ui, tag: &str, selected: bool, suffix: &str) -> egui::Response {
-    let base = tag_color(tag);
-    let fill = if selected { base } else { base.gamma_multiply(0.35) };
-    let text = RichText::new(format!("{tag}{suffix}")).color(Color32::WHITE).small();
-    let button = egui::Button::new(text).fill(fill).rounding(8.0);
-    let button = if selected { button.stroke(egui::Stroke::new(1.0_f32, Color32::WHITE)) } else { button };
-    ui.add(button)
+    theme::chip(ui, &format!("{tag}{suffix}"), tag, selected)
 }
 
 fn library_panel(ctx: &egui::Context, app: &mut App) {
@@ -231,7 +221,7 @@ fn library_panel(ctx: &egui::Context, app: &mut App) {
                 }
                 if !app.config.recent_libraries.is_empty() {
                     ui.add_space(10.0);
-                    ui.label(RichText::new("Recent").strong());
+                    ui.label(theme::section("Recent"));
                     for p in app.config.recent_libraries.clone() {
                         if ui.link(p.display().to_string()).clicked() {
                             app.actions.push(Action::OpenLibrary(p));
@@ -264,7 +254,7 @@ fn library_header(ui: &mut egui::Ui, app: &mut App) {
     let total = lib.entries.len();
 
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format!("📂 {name}")).strong()).on_hover_text(root);
+        ui.label(theme::section(name)).on_hover_text(root);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if ui.small_button("🔄").on_hover_text("Rescan folder").clicked() {
                 app.actions.push(Action::Refresh);
@@ -351,7 +341,7 @@ fn library_header(ui: &mut egui::Ui, app: &mut App) {
 
     // Tag filter chips.
     if !tag_counts.is_empty() {
-        egui::CollapsingHeader::new(RichText::new(format!("Tags ({})", tag_counts.len())))
+        egui::CollapsingHeader::new(theme::section(format!("Tags ({})", tag_counts.len())))
             .id_source("tag_filter")
             .default_open(true)
             .show(ui, |ui| {
@@ -396,7 +386,7 @@ fn library_header(ui: &mut egui::Ui, app: &mut App) {
     app.refresh_filtered();
     ui.horizontal(|ui| {
         let shown = app.filtered.len();
-        let text = if shown == total { format!("{total} models") } else { format!("{shown} of {total} models") };
+        let text = if shown == total { format!("{total} model{}", if total == 1 { "" } else { "s" }) } else { format!("{shown} of {total} models") };
         ui.label(RichText::new(text).weak());
         let active = app.filter.tags.len() + app.filter.untagged_only as usize + app.filter.folder.is_some() as usize
             + (!app.filter.text.is_empty()) as usize
@@ -556,15 +546,15 @@ fn list_row(
     }
     let text_color = if selected { visuals.selection.stroke.color } else { visuals.text_color() };
     let weak = visuals.weak_text_color();
-    let font = egui::FontId::proportional(13.0);
-    let small = egui::FontId::proportional(10.5);
-    let current_color = Color32::from_rgb(90, 180, 255);
+    let font = egui::FontId::proportional(15.0);
+    let small = egui::FontId::proportional(12.5);
+    let current_color = GOLD;
 
     let Some(thumb) = thumb else {
         // Compact row: name, dim folder, tag pills on the right.
         let mut right = rect.right() - 4.0;
         for tag in row.tags.iter().rev() {
-            let galley = painter.layout_no_wrap(tag.clone(), small.clone(), Color32::WHITE);
+            let galley = painter.layout_no_wrap(tag.clone(), small.clone(), BRIGHT);
             let w = galley.size().x + 10.0;
             if right - w < rect.left() + 90.0 {
                 let more = painter.layout_no_wrap("…".into(), small.clone(), weak);
@@ -574,7 +564,7 @@ fn list_row(
             }
             let pill = egui::Rect::from_min_size(egui::pos2(right - w, rect.center().y - 7.5), egui::vec2(w, 15.0));
             painter.rect_filled(pill, 7.5, tag_color(tag));
-            painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, Color32::WHITE);
+            painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, BRIGHT);
             right = pill.left() - 3.0;
         }
         let mut x = rect.left() + 4.0;
@@ -601,8 +591,7 @@ fn list_row(
     }
     let side = rect.height() - 6.0;
     let tr = egui::Rect::from_min_size(egui::pos2(rect.left() + 6.0, rect.top() + 3.0), egui::vec2(side, side));
-    let tile = if visuals.dark_mode { Color32::from_gray(62) } else { Color32::from_gray(232) };
-    painter.rect_filled(tr, 4.0, tile);
+    painter.rect_filled(tr, 4.0, theme::TILE);
     match thumb {
         Some(Thumb::Ready(tex)) => {
             let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
@@ -630,7 +619,7 @@ fn list_row(
     let mut px = x;
     let cy = top + 45.0;
     for tag in &row.tags {
-        let galley = painter.layout_no_wrap(tag.clone(), small.clone(), Color32::WHITE);
+        let galley = painter.layout_no_wrap(tag.clone(), small.clone(), BRIGHT);
         let w = galley.size().x + 10.0;
         if px + w > clip.right() {
             painter.text(egui::pos2(px, cy), egui::Align2::LEFT_CENTER, "…", small.clone(), weak);
@@ -638,7 +627,7 @@ fn list_row(
         }
         let pill = egui::Rect::from_min_size(egui::pos2(px, cy - 7.5), egui::vec2(w, 15.0));
         painter.rect_filled(pill, 7.5, tag_color(tag));
-        painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, Color32::WHITE);
+        painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, BRIGHT);
         px = pill.right() + 3.0;
     }
     resp
@@ -726,7 +715,7 @@ fn details(ui: &mut egui::Ui, app: &mut App) {
         ui.label(RichText::new("Select a model to see its details and tags.").weak());
         ui.add_space(4.0);
         ui.label(
-            RichText::new("↑/↓ step through the list · ⌘-click / ⇧-click select several · right-click for actions · ⌘F filter")
+            RichText::new("↑/↓ step through the list · ⌘/Ctrl-click, Shift-click select several · right-click for actions · ⌘F filter")
                 .weak()
                 .small(),
         );
@@ -870,8 +859,9 @@ fn view_panel(ctx: &egui::Context, app: &mut App) {
 }
 
 fn camera_section(ui: &mut egui::Ui, app: &mut App) {
-    egui::CollapsingHeader::new(RichText::new("Camera").strong()).default_open(true).show(ui, |ui| {
+    egui::CollapsingHeader::new(theme::section("Camera")).default_open(true).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
             for preset in ViewPreset::ALL {
                 if ui.button(preset.label()).on_hover_text(format!("Key {}", preset.key())).clicked() {
                     app.actions.push(Action::Preset(preset));
@@ -890,7 +880,7 @@ fn camera_section(ui: &mut egui::Ui, app: &mut App) {
         );
         ui.checkbox(&mut app.settings.keep_orientation, "Keep view direction when switching models");
         ui.label(
-            RichText::new("Left drag: rotate · Right/middle or ⇧ drag: pan · Scroll: zoom at cursor")
+            RichText::new("Left drag: rotate · Right/middle or Shift+drag: pan · Scroll: zoom at cursor")
                 .weak()
                 .small(),
         );
@@ -898,7 +888,7 @@ fn camera_section(ui: &mut egui::Ui, app: &mut App) {
 }
 
 fn display_section(ui: &mut egui::Ui, app: &mut App) {
-    egui::CollapsingHeader::new(RichText::new("Display").strong()).default_open(true).show(ui, |ui| {
+    egui::CollapsingHeader::new(theme::section("Display")).default_open(true).show(ui, |ui| {
         ui.horizontal(|ui| {
             for mode in [RenderMode::Shaded, RenderMode::ShadedEdges, RenderMode::Wireframe] {
                 ui.selectable_value(&mut app.settings.render_mode, mode, mode.label());
@@ -920,7 +910,7 @@ fn display_section(ui: &mut egui::Ui, app: &mut App) {
                 app.settings.background = [c.r(), c.g(), c.b()];
                 app.overlays_dirty = true;
             }
-            for (label, rgb) in [("Dark", [31, 33, 38]), ("Grey", [110, 113, 120]), ("Light", [217, 219, 224]), ("White", [255, 255, 255])] {
+            for (label, rgb) in [("Dark", crate::view::DARK_BACKGROUND), ("Gray", [110, 113, 120]), ("Light", [217, 219, 224]), ("White", [255, 255, 255])] {
                 if ui.small_button(label).clicked() {
                     app.settings.background = rgb;
                     app.overlays_dirty = true;
@@ -933,7 +923,7 @@ fn display_section(ui: &mut egui::Ui, app: &mut App) {
 }
 
 fn transparency_section(ui: &mut egui::Ui, app: &mut App) {
-    egui::CollapsingHeader::new(RichText::new("Transparency & layout").strong()).default_open(true).show(ui, |ui| {
+    egui::CollapsingHeader::new(theme::section("Transparency & layout")).default_open(true).show(ui, |ui| {
         let mut dirty = false;
         ui.horizontal(|ui| {
             dirty |= ui.checkbox(&mut app.settings.xray, "X-ray").on_hover_text("See through every part (T)").changed();
@@ -969,7 +959,7 @@ fn transparency_section(ui: &mut egui::Ui, app: &mut App) {
                 .text("Explode")
                 .custom_formatter(|v, _| format!("{:.0}%", v * 100.0)),
         )
-        .on_hover_text("Push parts away from the model centre");
+        .on_hover_text("Push parts away from the model center");
         if resp.changed() {
             app.transforms_dirty = true;
         }
@@ -985,7 +975,7 @@ fn parts_section(ui: &mut egui::Ui, app: &mut App) {
     let mut overlays = false;
     let unit = (model.size().magnitude() / 200.0).max(0.001);
 
-    egui::CollapsingHeader::new(RichText::new(format!("Parts ({})", model.parts.len())).strong())
+    egui::CollapsingHeader::new(theme::section(format!("Parts ({})", model.parts.len())))
         .default_open(true)
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -997,7 +987,7 @@ fn parts_section(ui: &mut egui::Ui, app: &mut App) {
                     model.parts.iter_mut().for_each(|p| p.visible = false);
                     overlays = true;
                 }
-                if ui.small_button("Reset colours").clicked() {
+                if ui.small_button("Reset colors").clicked() {
                     model.parts.iter_mut().for_each(|p| p.color = p.file_color);
                     materials = true;
                 }
@@ -1007,7 +997,7 @@ fn parts_section(ui: &mut egui::Ui, app: &mut App) {
                     transforms = true;
                 }
             });
-            ui.label(RichText::new("Click ▸ for opacity, colour and position").weak().small());
+            ui.label(RichText::new("Open a part for opacity, color and position").weak().small());
 
             let mut solo: Option<usize> = None;
             let settings = &app.settings;
@@ -1341,7 +1331,7 @@ fn help_window(ctx: &egui::Context, app: &mut App) {
         egui::Grid::new("help").striped(true).show(ui, |ui| {
             for (k, v) in [
                 ("Left drag", "Rotate"),
-                ("Right / middle drag, ⇧ drag", "Pan"),
+                ("Right / middle drag, Shift+drag", "Pan"),
                 ("Scroll", "Zoom toward the cursor"),
                 ("↑ / ↓  (or K / J)", "Previous / next model in the list"),
                 ("← / →", "Turn the model 15°"),
@@ -1354,12 +1344,13 @@ fn help_window(ctx: &egui::Context, app: &mut App) {
                 ("G / A / X", "Grid / axes / size box"),
                 ("B", "Dark / light background"),
                 ("L / V", "Library / view tools panel"),
+                ("Double-click in the catalog", "Show that item in the 3D viewer"),
                 ("D", "D&D catalog / back to the 3D viewer"),
                 ("Esc", "Close a dialog, or leave the catalog"),
                 ("⌘O / O", "Open folder / open file"),
                 ("⌘F", "Filter the library"),
                 ("⌘A", "Select every listed model"),
-                ("⌘-click / ⇧-click", "Add to selection / select a range"),
+                ("⌘/Ctrl-click, Shift-click", "Add to selection / select a range"),
             ] {
                 ui.label(RichText::new(k).strong());
                 ui.label(v);

@@ -3,11 +3,12 @@
 use crate::anim::Splash;
 use crate::catalog::{self, Catalog};
 use crate::catalog_ui::{CatalogUi, Request};
+use crate::figure_view;
 use crate::import;
 use crate::library::{reveal_in_file_manager, Filter, Library};
 use crate::loader::{LoadedModel, Loader};
 use crate::thumbs::Thumbnails;
-use crate::view::{ModelView, OrbitCamera, Overlays, ViewPreset, ViewSettings};
+use crate::view::{DARK_BACKGROUND, ModelView, OrbitCamera, Overlays, ViewPreset, ViewSettings};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -77,7 +78,8 @@ pub enum Action {
     Rename(PathBuf, String),
     Reveal(PathBuf),
     CopyText(String),
-    ClearThumbnailCache,
+    /// Thumbnails and the drafts of catalog items.
+    ClearCache,
     OpenCatalog,
     /// Choose another catalog file and open it.
     ChooseCatalog,
@@ -167,6 +169,8 @@ pub struct App {
     pub show_catalog: bool,
     /// Runs while D&D source files are imported.
     pub importing: Option<std::sync::mpsc::Receiver<import::Event>>,
+    /// Path and name of the catalog item opened last: its file name says little.
+    pub figure: Option<(PathBuf, String)>,
     pub splash: Splash,
 
     pub show_library: bool,
@@ -187,6 +191,7 @@ impl App {
             catalog: None,
             show_catalog: false,
             importing: None,
+            figure: None,
             splash: Splash::new(!config.no_animations),
             config,
             library: None,
@@ -304,7 +309,7 @@ impl App {
     /// Progress of an import; opens the catalog when it is done. Returns true while it runs.
     pub fn tick_import(&mut self) -> bool {
         let Some(events) = &self.importing else { return false };
-        // The catalog is opened again afterwards, which would stop an export or a Python set-up.
+        // The catalog is opened again afterwards, which would stop an export, a draft or a Python set-up.
         if self.catalog.as_ref().is_some_and(|c| c.working()) {
             return true;
         }
@@ -358,6 +363,18 @@ impl App {
                 Request::Info(t) => self.info(t),
                 Request::Error(t) => self.error(t),
                 Request::Reveal(p) => reveal_in_file_manager(&p),
+                Request::ShowViewer => self.show_catalog = false,
+                Request::ShowModel { path, name, switch } => {
+                    if switch {
+                        self.show_catalog = false;
+                    } else if self.show_catalog {
+                        self.info(format!("{name} is ready in the 3D viewer"));
+                    }
+                    self.selection.clear();
+                    self.cursor = None;
+                    self.loader.request(&path);
+                    self.figure = Some((path, name));
+                }
                 Request::OpenExport { folder, tags } => {
                     self.show_catalog = false;
                     self.open_library(&folder);
@@ -487,6 +504,14 @@ impl App {
     }
 
     // ----- models ---------------------------------------------------------
+
+    /// How a model is called in the window.
+    pub fn model_name(&self, path: &Path) -> String {
+        match &self.figure {
+            Some((p, name)) if p == path => format!("{name} (draft)"),
+            _ => path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+        }
+    }
 
     pub fn on_loaded(&mut self, path: PathBuf, result: Result<LoadedModel>) {
         match result {
@@ -697,9 +722,9 @@ impl App {
                 Ok(()) => self.info("Copied to clipboard"),
                 Err(e) => self.error(format!("could not copy: {e:#}")),
             },
-            Action::ClearThumbnailCache => match self.thumbs.clear_cache() {
-                Ok(n) => self.info(format!("Deleted {n} cached thumbnails; they will be redrawn")),
-                Err(e) => self.error(format!("could not clear the thumbnail cache: {e:#}")),
+            Action::ClearCache => match self.thumbs.clear_cache().and_then(|n| Ok((n, figure_view::clear_cache()?))) {
+                Ok((n, m)) => self.info(format!("Deleted {n} thumbnails and {m} catalog drafts; they are made again when needed")),
+                Err(e) => self.error(format!("could not clear the cache: {e:#}")),
             },
         }
     }
@@ -840,7 +865,7 @@ impl App {
             Key::A => s.show_axes = !s.show_axes,
             Key::X => s.show_bbox = !s.show_bbox,
             Key::B => {
-                s.background = if s.is_dark() { [217, 219, 224] } else { [31, 33, 38] };
+                s.background = if s.is_dark() { [217, 219, 224] } else { DARK_BACKGROUND };
             }
             Key::D => {
                 self.show_catalog = true;

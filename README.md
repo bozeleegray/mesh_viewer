@@ -24,12 +24,12 @@ To start it without a terminal window:
 * **Library (left).** Open a parent folder; every `.stl` / `.3mf` in it and its subfolders
   is listed (hidden folders are skipped). Filter by text, folder, format and tags; sort by
   name, folder, size or date. Click a model to open it, ↑/↓ to step through the list.
-  ⌘-click / ⇧-click select several. Right-click, or use the details pane at the bottom, to
+  ⌘/Ctrl-click and Shift-click select several. Right-click, or use the details pane at the bottom, to
   tag, move, rename, show in Finder or copy the path.
 * **View tools (right).** Camera presets, fit, orthographic/perspective, field of view;
   shaded / shaded + edges / wireframe; grid (with spacing), axes, size box with dimensions;
-  background colour, light and ambient levels; X-ray with opacity slider; show
-  all / transparent only / opaque only; explode slider. Per part: show/hide, solo, colour,
+  background color, light and ambient levels; X-ray with opacity slider; show
+  all / transparent only / opaque only; explode slider. Per part: show/hide, solo, color,
   opacity, and X/Y/Z offset to move it out of the way.
 * **Top bar.** File menu (open folder, open file, recent folders, rescan), panel toggles,
   help, and the current model's name, part count and triangle count.
@@ -45,8 +45,8 @@ background threads with a small software renderer (rows on screen first, then a 
 either side) and cached as PNG files in `~/Library/Caches/mesh_viewer/thumbs` (macOS),
 `~/.cache/mesh_viewer/thumbs` (Linux) or `%LOCALAPPDATA%\mesh_viewer\thumbs` (Windows).
 The cache key is the file name, size and modification time, so moving or renaming a folder
-does not redraw its previews, and editing a model does. File → Clear thumbnail cache
-deletes them all.
+does not redraw its previews, and editing a model does. File → Clear cache
+deletes them all, and the drafts of catalog items (see below).
 
 ## Tags
 
@@ -73,27 +73,40 @@ every race and class combination, buildings, props and battle maps. Everything t
 `dnd/catalog.sqlite`: the index, the Python sources (`dnd-minis/` and `dnd-maps/`), map files, fonts and preview
 pictures. To give someone the catalog, give them that file; they open it with **File → Open D&D catalog file…**. **3D viewer** in the top bar, `Esc` or `D` goes back; opening a folder or file does too.
 
-1. **Create a campaign** (top left).
-2. **Filter by tags.** Groups combine: environment *arctic* + kind *monster*. Within a group, "any of" shows arctic
+1. **Filter by tags.** Groups combine: environment *arctic* + kind *monster*. Within a group, "any of" shows arctic
    or forest, "all of" shows what lives in both. The search box matches names and every tag. Heroes and most props fit
    everywhere (environment `any`) and are hidden by an environment filter unless "Include items that fit everywhere"
    is ticked.
-3. **Select** (click, ⌘/Ctrl-click, Shift-click, "Select all shown") and **Add to campaign**. A battle map also adds the
-   figures and buildings it uses, in the numbers it uses. Set the number of copies in the details pane.
-4. **Create 3D files…** runs the Python sources and writes STL files (PDF for maps) to a folder. *Draft* is a quick
+2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
+   3D viewer. The first time, a draft of it is built, which takes a few seconds and needs Python (below); after that it
+   opens at once. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
+   sheets to print and have no 3D model.
+3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
+   "Select all shown") and choose **Add to basket**. Filters, searches and selections do not change the basket, so
+   figures, heroes, buildings, props and maps from different searches can be mixed. Set the copies there or in the details
+   pane. The basket is kept until you empty it, also when the program is closed. A battle map goes in alone; "Put the map
+   and all of these into the basket" in its details also takes the figures and buildings it uses.
+4. **Create 3D files…** in the basket builds everything in it in one go. It runs the Python sources and writes STL files (PDF for maps) to a folder. *Draft* is a quick
    look; *Print* is full detail and takes much longer. Several items are built at the same time. The export can be hidden
    while it works, or cancelled; finished files are kept. `print_list.csv` in the folder lists the copies, the
    files and the items that failed or should be checked. "Open in viewer" opens the folder as a library, with the
    environment, kind and creature tags set.
+
+**Campaigns** (top left) are named lists to keep, one for each adventure. "Add to campaign" puts the selected items into the
+open one; a battle map brings the figures and buildings it uses, in the numbers it uses. "Add all to …" copies the basket
+into the campaign, "To basket" the campaign into the basket, and "Create 3D files…" below the campaign builds it directly.
 
 **Under the base.** Every figure has its name engraved under its base, wrapped to stay readable. The export window
 offers hit points (on at first), armor class and challenge rating besides. They are engraved where the figure has a
 stat block and the base has room: the last ones are left out if the text would become too small, and the log says so.
 
 Click a tag in the details pane to filter by it; right-click to remove it from the item. Add your own as `boss` or
-`environment:arctic`. Campaigns and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
+`environment:arctic`. Campaigns, the basket and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
 
-**Python.** Python 3.9 or newer with the 3D packages is needed only to create files. If none is found, "Set up Python"
+**Drafts for the 3D viewer** are kept in the `figures` folder next to the thumbnails, and made again when the catalog file
+changes.
+
+**Python.** Python 3.9 or newer with the 3D packages is needed only to create files and to view items in 3D. If none is found, "Set up Python"
 installs them into a separate folder, shared with `stl-export`. `MESH_VIEWER_PYTHON` selects a certain interpreter,
 `MESH_VIEWER_DND` a certain catalog file (or the folder holding `catalog.sqlite`). Otherwise the file chosen last is
 used, then `dnd/catalog.sqlite` above the current folder or the program. To build, the sources are unpacked from the
@@ -101,6 +114,29 @@ file into a temporary folder, which is removed afterwards. **Show source** in th
 Python file.
 
 View → Animations switches off the start-up and export animations. A click or key skips the start-up one.
+
+### Importing files
+
+New and changed figures do not need a new `catalog.sqlite`. Every figure, race, class, building and map file carries its
+own catalog entry (name, size, hit points, AC, CR and all tags) in a comment block at its end, and the program reads that:
+
+* **File → Import D&D files…** adds one or more `.py` or `.yaml` files. Everything already in the catalog stays; an item
+  that is there already is updated.
+* **File → Import D&D folder…** adds every such file in a folder. Choose the folder that holds `dnd-minis` and `dnd-maps`
+  to import everything (about a minute the first time, because the pictures are made smaller; later only what changed).
+
+A file chosen in its place in the source tree brings its picture and any changed shared modules it needs. A file on its
+own (a download, for example) can lie anywhere; its picture is taken from beside it if it is called as in the block
+(`wolf.jpg`), and the program says so if it needs a module the catalog does not have. A race file adds that race in every
+class, a class file that class in every race. Import only files you trust: they are programs, and run when you create 3D files.
+
+Imports go to `~/.mesh_viewer_catalog.sqlite`, which starts as a copy of the catalog in use, or empty if there is none, and
+is used from then on (unless `MESH_VIEWER_DND` is set). To go back, use File → Open D&D catalog file…; to start over,
+delete it. A file deleted from the source tree stays in the catalog.
+
+`tools/embed_tags.sh` writes the blocks, from the rosters and tag tables described below. Run it after adding an item or
+changing its tags and commit the result; `tools/embed_tags.sh --check` tells whether a block is missing or out of date.
+The format is described in `dnd-minis/src/embedded.py`.
 
 ### The index
 
@@ -148,7 +184,7 @@ the old file in place, if a figure loses an origin or region it has in `dnd/cata
 `dnd/origins.py`, or pass `--allow-lost-origins` if the tag was wrong.
 
 The figures, buildings and maps are made in `dnd-minis/` and `dnd-maps/`; see the README in each. To bring changes there into
-the catalog, commit them and run `tools/import_dnd.sh`. It packs the committed sources (`HEAD`, or the revision
+your catalog, import them (above). To rebuild the shared file, commit them and run `tools/import_dnd.sh`. It packs the committed sources (`HEAD`, or the revision
 given) into `dnd/catalog.sqlite`. Issue numbers in sources written before the move are those of the `Personal`
 repository; the issues moved here name their old number. Pillow with WebP support is needed to shrink
 the previews (`PYTHON=<interpreter>` picks one); without it the file grows several times larger. Adding `--check`
@@ -204,6 +240,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB 
     src/ui.rs        egui panels and dialogs
     src/catalog.rs   D&D index, filters, campaigns, own tags (SQLite)
     src/catalog_ui.rs  catalog screen, export windows
+    src/import.rs    imports D&D source files with embedded tags into a catalog of your own
     src/engine.rs    finds Python, runs the sources in dnd/, reports progress
     src/previews.rs  catalog pictures
     src/anim.rs      start-up and export animations
@@ -215,10 +252,12 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB 
     src/stl.rs       STL loader
     src/threemf.rs   3MF loader
     dnd/catalog.sqlite   D&D index with the sources, map files, fonts and previews packed in
+    dnd/schema.sql       its tables
     dnd/build_index.py   builds it; dnd/extra_tags.py adds tags missing there
     dnd/origins.py       folklore origins and the article each rests on
     dnd/srd_monsters.json  SRD stat-block numbers (AC, CR, damage types); tools/fetch_srd.py refreshes it
     dnd/other_stat_blocks.json  the same numbers, by hand, for creatures outside the SRD
+    tools/embed_tags.sh  writes the tags of every item into its source file, for File → Import
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from dnd-minis/ and dnd-maps/
     tools/make_icon.py   draws assets/icon.png, .ico and .icns; build.rs puts the .ico into the Windows .exe
     tools/make_macos_app.sh  builds Mesh Viewer.app
