@@ -379,6 +379,7 @@ ENVIRONMENTS = {
     "purple_worm": ("repo", ["caves", "underdark"]),
     "carrion_crawler": ("repo", ["underdark", "caves", "urban"]),
     "remorhaz": ("srd", ["arctic", "mountain"]),
+    "balor_demon": ("srd", ["abyss"]),
     "galeb_duhr": ("repo", ["mountain", "hills", "plane-of-earth"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),

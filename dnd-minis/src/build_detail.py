@@ -154,6 +154,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "purple_worm": "detailed.purple_worm",
           "carrion_crawler": "detailed.carrion_crawler",
           "remorhaz": "detailed.remorhaz",
+          "balor_demon": "detailed.balor_demon",
           "galeb_duhr": "detailed.galeb_duhr",
           "leprechaun": "detailed.leprechaun",
           "knocker": "detailed.knocker",
