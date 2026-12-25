@@ -349,6 +349,7 @@ HP = {
     "likho": "Folklore",
     "zmey": "Folklore",
     "kapre": "Folklore",
+    "frost_giant": "HP 149",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
