@@ -191,7 +191,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (52)
+## coast (53)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -224,6 +224,7 @@ Figures tagged `any` are listed once, at the end.
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
+| Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
 | Roc | `roc` | monster | L | srd |
@@ -1674,7 +1675,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (73)
+## water (74)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1729,6 +1730,7 @@ Figures tagged `any` are listed once, at the end.
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
+| Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Rusalka | `rusalka` | monster | M | repo |

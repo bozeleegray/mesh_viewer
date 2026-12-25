@@ -510,6 +510,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "awakened_tree": "detailed.awakened_tree",
           "modron_monodrone": "detailed.modron_monodrone",
           "ankylosaurus": "detailed.ankylosaurus",
+          "plesiosaurus": "detailed.plesiosaurus",
           "displacer_beast": "detailed.displacer_beast",
           "assassin": "detailed.assassin",
           "cloud_giant": "detailed.cloud_giant",
