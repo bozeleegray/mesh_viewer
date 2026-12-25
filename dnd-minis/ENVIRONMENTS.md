@@ -89,7 +89,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (79)
+## caves (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -102,6 +102,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Camazotz | `camazotz` | monster | M | repo |
+| Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Darkmantle | `darkmantle` | monster | M | srd |
@@ -173,7 +174,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (47)
+## coast (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -185,6 +186,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Djinni | `djinni` | monster | L | srd |
+| Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -1345,7 +1347,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (78)
+## underdark (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1355,6 +1357,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Camazotz | `camazotz` | monster | M | repo |
+| Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
@@ -1428,7 +1431,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (135)
+## urban (136)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1447,6 +1450,7 @@ Figures tagged `any` are listed once, at the end.
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
+| Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Couatl | `couatl` | monster | M | srd |
 | Crocodile | `crocodile` | monster | L | srd |
@@ -1568,7 +1572,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (69)
+## water (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1592,6 +1596,7 @@ Figures tagged `any` are listed once, at the end.
 | Crocodile | `crocodile` | monster | L | srd |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Dorotabo | `dorotabo` | monster | M | repo |
+| Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
