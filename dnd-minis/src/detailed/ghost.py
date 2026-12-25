@@ -201,6 +201,33 @@ def mist_ops(H):
     return ops
 
 
+class Grave(Func):
+    """Broken grave marker standing on the crypt floor behind the ghost: a rounded-top slab
+    (local x across, z up from the base top) with its upper right corner snapped off on a slant.
+    The bottom sinks 0.6 mm into the base so it fuses with the flagstones."""
+
+    def __init__(self, cx, cy, H, w=1.7, t=0.55, top=5.6):
+        self.cx, self.cy, self.H = float(cx), float(cy), float(H)
+        self.w, self.t, self.top = float(w), float(t), float(top)
+        R = self.w + 0.6
+        lo = np.array([self.cx - R, self.cy - self.t - 1.0, self.H - 1.2])
+        hi = np.array([self.cx + R, self.cy + self.t + 1.0, self.H + self.top + self.w + 1.0])
+        super().__init__(self._d, lo, hi)
+
+    def _d(self, X, Y, Z):
+        x = X - self.cx
+        y = np.abs(Y - self.cy) - self.t  # thickness
+        z = Z - self.H  # height above the base top
+        zt = self.top
+        slab = np.maximum(np.abs(x) - self.w, -0.6 - z)  # straight sides down to the flagstones
+        arch = np.sqrt(x * x + (z - zt) ** 2) - self.w  # rounded shoulders
+        d2 = np.where(z > zt, arch, slab)
+        # snap the upper right corner off on a slant, leaving a jagged break
+        corner = 0.7 * (x - self.w * 0.9) + 0.7 * (z - (zt - 0.4))
+        d2 = np.maximum(d2, corner)
+        return np.maximum(d2, y)
+
+
 # ------------------------------------------------------------------ upper body
 def torso_ops(H):
     """Gaunt, stooped frame under the shroud."""
@@ -445,7 +472,8 @@ def build(seed=65):
     for sx, ci in cuffs:
         hands += hand_ops(sx, ci["cuff"], ci["d"])
     face = face_ops(hinfo["c"], hinfo["R"])
-    allops = ops + tatters + mist + hands + face
+    grave = [("add", Grave(-7.0, -4.0, H), 0.3)]  # broken marker at the rear left of the crypt floor
+    allops = ops + tatters + mist + hands + face + grave
     los, his = zip(*[p.bbox() for op, p, _k in allops if op == "add"])
     lo, hi = np.min(los, 0) - 1.0, np.max(his, 0) + 1.0
     lo[2] = max(lo[2], H - 1.0)
@@ -454,7 +482,7 @@ def build(seed=65):
     drape_folds(f, H, hinfo, cuffs)
     f.apply_ops(tatters)
     cloth_pass(f, H, seed)
-    for op, p, k in face + hands:
+    for op, p, k in face + hands + grave:
         f.apply(p, op, k)
     Zg = f.grid()[2]
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
