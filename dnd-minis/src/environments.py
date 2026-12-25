@@ -269,7 +269,6 @@ ENVIRONMENTS = {
     "quasit": ("srd", ["abyss"]),
     "arcanaloth": ("assigned", ["abyss", "nine-hells"]),
     "mezzoloth": ("assigned", ["abyss", "nine-hells"]),
-    "nycaloth": ("assigned", ["abyss", "nine-hells"]),
     "rakshasa": ("srd", ["abyss", "desert", "forest", "grassland", "hills", "jungle", "nine-hells", "swamp",
         "urban"]),
     "reef_shark": ("srd", ["water"]),
