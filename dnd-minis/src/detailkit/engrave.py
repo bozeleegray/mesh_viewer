@@ -93,6 +93,7 @@ HP = {
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
     "marid": None,  # no SRD stat block
+    "merfolk_wavebender_crest": "HP 97",
     "dao": None,  # no SRD stat block
     "shadow_demon": None,  # no SRD stat block
     "bake_kani": "Folklore",
