@@ -417,15 +417,13 @@ def kobold_skin(f, vent, dors, w_fine, w_plate, w_limb, Mt, origin, Mh, head_c, 
     f.d[idx] = (f.d[idx] + disp).astype(np.float32)
 
 
-def dorsal_spines(f, dors, s0, s1, seed, rooted=False):
+def dorsal_spines(f, dors, s0, s1, seed):
     """Small recurved spines along the dorsal midline from s0 to s1 on the BodyLine `dors`: tallest over
     the shoulders, shrinking down the back and along the tail, each laterally flattened, standing out
-    along the surface normal and raked back. FDM: low rounded keels. rooted: find each spine's foot on the bare
-    body. Without it a foot can land on the spine before it, and the row then climbs off the tail (#1310)."""
-    body = f
-    if rooted:
-        body = copy.copy(f)
-        body.d = f.d.copy()
+    along the surface normal and raked back. FDM: low rounded keels. Each spine's foot is found on a copy of
+    the bare body: on `f` it can land on the spine before it, and the row then climbs off the tail (#1310)."""
+    body = copy.copy(f)
+    body.d = f.d.copy()
     rng = np.random.default_rng(seed + 11)
     s = s0
     j = 0
@@ -985,7 +983,7 @@ def build_figure(pose, gear, seed):
         f.apply(p, op, k)
     # ---- crest: small recurved spines from the nape down the spine and most of the tail, shrinking aft
     s_nape = float(dors.s[dors.tree.query(neck1)[1]])
-    dorsal_spines(f, dors, s_nape - 0.2, dors.L * 0.82, seed, rooted=pose.get("rooted_spines", False))
+    dorsal_spines(f, dors, s_nape - 0.2, dors.L * 0.82, seed)
     ctx = {"Z": Z, "H": H, "tor": tor, "lean": lean, "pc": pc, "arms": arms, "sh": sh, "head_c": head_c, "head_R": head_R,
            "neck0": neck0, "neck1": neck1}
     gear(f, ctx)

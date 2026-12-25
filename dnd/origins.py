@@ -4,7 +4,8 @@ ORIGINS   article -> (origins, figure keys). The article is the page of the Engl
           huggingface.co/datasets/wikimedia/wikipedia; pages missing there read online on 2026-12-23) that places the creature in those traditions; it becomes the
           source of the tag ("theoi.com, ..." is that site instead). A figure can have several origins and several articles.
           Left out: figures that only share a word with a creature of folklore, color variants of dragons, and
-          traditions an article mentions only for a comparison or in heraldry.
+          traditions an article mentions only for a comparison or in heraldry. Also left out: the peryton, which
+          Borges invented for his Book of Imaginary Beings ("Peryton").
 MERGED    local origin found in a description -> the origin it is filed under. The local name is kept as a "region"
           tag, so searching for "orkney" still finds the nuckelavee.
 """
@@ -119,6 +120,16 @@ ORIGINS = {
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
     "Lamassu": ("mesopotamian", "lamassu"),
     "Quetzalcoatl": ("latin american", "couatl"),
+    # Added for #1354; articles found through a web search of en.wikipedia.org on 2026-12-25
+    "Konaki-jiji": ("japanese", "konaki_jiji"),
+    "Yamata no Orochi": ("japanese", "yamata_no_orochi"),
+    "Banchō Sarayashiki": ("japanese", "okiku"),
+    "Hyōsube": ("japanese", "hyosube"),
+    "Kiyohime": ("japanese", "kiyohime"),
+    "Namahage": ("japanese", "namahage"),
+    "Wendigo": ("native american", "wendigo"),            # Algonquian-speaking peoples
+    "Thunderbird (mythology)": ("native american", "thunderbird"),
+    "Jersey Devil": ("american", "jersey_devil"),         # New Jersey, colonial era
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),
