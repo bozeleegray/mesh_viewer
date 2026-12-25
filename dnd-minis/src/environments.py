@@ -201,6 +201,7 @@ ENVIRONMENTS = {
     "herbalist": ("assigned", ["urban"]),
     "hezrou": ("srd", ["abyss"]),
     "chasme": ("assigned", ["abyss"]),
+    "barlgura": ("assigned", ["abyss"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
     "horned_devil": ("srd", ["nine-hells"]),

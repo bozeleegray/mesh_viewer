@@ -88,6 +88,7 @@ HP = {
     "nuribotoke": "Folklore",
     "hezrou": "HP 136",
     "chasme": None,  # no SRD stat block
+    "barlgura": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
