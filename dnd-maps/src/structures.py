@@ -227,6 +227,8 @@ def footprints(cv, ctx):
             off = int(d.get("offset", 0)) + 0.5
             side = d["side"]
             gx, gy = {"n": (c0 + off, r0), "s": (c0 + off, r0 + h), "w": (c0, r0 + off), "e": (c0 + w, r0 + off)}[side]
+            if d.get("open"):              # an opening without a door leaf or step
+                continue
             # door step slab just outside the wall
             dx, dy = {"n": (0, -1), "s": (0, 1), "w": (-1, 0), "e": (1, 0)}[side]
             hw, dp = 0.3, 0.14
@@ -238,11 +240,19 @@ def footprints(cv, ctx):
             S.door(cv, *ctx.P(gx, gy), s, horizontal=side in "ns")
 
 
+def _mine_entrance(cv, ctx, b, top):
+    import under
+    under.mine_entrance(cv, ctx, b, top)
+
+
 # ------------------------------------------------------------ layer 05 roofs
 def roofs(cv, ctx):
     rng = ctx.rng("roofs-style")
     s = ctx.s
     for b in ctx.m.buildings:
+        if b["key"] == "mtn_mine_entrance":
+            _mine_entrance(cv, ctx, b, top=True)
+            continue
         c0, r0, w, h = _bldg(ctx, b)
         kind = _kind(b["key"])
         x0, y1 = ctx.P(c0 + 0.04, r0 + 0.04)
@@ -677,6 +687,9 @@ def interiors(cv, ctx):
     s = ctx.s
     for i, b in enumerate(ctx.m.buildings):
         rng = rng_for(ctx.m.key, "interior%d" % i)
+        if b["key"] == "mtn_mine_entrance":
+            _mine_entrance(cv, ctx, b, top=False)
+            continue
         c0, r0, w, h = _bldg(ctx, b)
         kind = _kind(b["key"])
         x0, y1 = ctx.P(c0 + 0.04, r0 + 0.04)

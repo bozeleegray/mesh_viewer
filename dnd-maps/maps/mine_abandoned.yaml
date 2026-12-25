@@ -1,0 +1,175 @@
+# Abandoned Mine (issue #41). Grid: columns A..AT, rows 1..34; regions are
+# inclusive corners "C4-H9"; `line` points are continuous grid positions [x, y] in
+# squares (x east, y south). The printed mtn_mine_entrance stands at the south edge
+# (W33-X34) in a strip of open mountainside; the adit runs north from it.
+# Its track centre is 8 mm east of the middle of the piece, so the rails run on x = 23.31.
+key: mine_abandoned
+title: Abandoned Mine
+subtitle: The ore ran out, the miners left, and the lamps in the hall are lit again
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 41
+base: rock_wall
+underground: mine
+
+terrain:
+  - {kind: rock_wall, name: rock, render: deep_rock, rect: A1-AT32}
+  - {kind: grass, name: mountainside, render: mountainside, rect: A33-AT34}
+  # adit and galleries (2 wide)
+  - {kind: stone_floor, name: main adit, render: cavern, rect: W20-X32}
+  - {kind: stone_floor, name: west gallery, render: cavern, rects: [M25-V26, K18-L26]}
+  - {kind: stone_floor, name: east gallery, render: cavern, rects: [Y25-AD26, AC24-AD24]}
+  - {kind: stone_floor, name: timbered way, render: cavern, rect: P16-R17}
+  - {kind: stone_floor, name: ore gallery, render: cavern, rects: [Y9-Z13, Y8-AE9]}
+  - {kind: stone_floor, name: stope way, render: cavern, rect: H10-I14}
+  # chambers
+  - {kind: stone_floor, name: loading hall, render: cavern, rect: S14-Z19}
+  - {kind: stone_floor, name: timbered gallery, render: cavern, rect: D15-O17}
+  - {kind: stone_floor, name: ore vein chamber, render: cavern, rect: AF4-AM11, minus: [AF4, AM4, AM11, AI6-AJ7, AF11]}
+  - {kind: stone_floor, name: flooded gallery, render: cavern, rect: AE22-AN25, minus: [AN22, AE22]}
+  - {kind: stone_floor, name: collapsed stope, render: cavern, rect: F4-M9, minus: [F4, M4, L4, M5, F9, M9]}
+  - {kind: stone_floor, name: foremans office, render: cavern, rects: [AC15-AF18, AA16-AB16]}
+  # side drifts (1 wide)
+  - {kind: stone_floor, name: south drift, render: cavern, rect: P27-P31}
+  - {kind: stone_floor, name: west drift, render: cavern, rects: [E18-E22, F22-H22]}
+  - {kind: stone_floor, name: north drift, render: cavern, rects: [R8-X8, R4-R7]}
+  - {kind: stone_floor, name: water drift, render: cavern, rect: AI12-AI21}
+  # shafts stand in pockets beside the junctions
+  - {kind: stone_floor, name: adit shaft, render: cavern, rect: Y27-Z28}
+  - {kind: stone_floor, name: ladder shaft, render: cavern, rect: AA10-AB11}
+  # rubble and water
+  - {kind: rubble, name: gallery collapse, render: rockfall, rect: L20-L23}
+  - {kind: rubble, name: stope collapse, render: rockfall, rects: [J4-K5, K6-M8, J7-L9]}
+  - {kind: water_shallow, name: flood, render: dark_water, rect: AG22-AN25, minus: [AN22]}
+  - {kind: water_deep, name: flooded sump, render: dark_water, rect: AJ23-AK24}
+
+spot_heights:
+  - {at: W31, text: "0"}
+  - {at: W21, text: "+5"}
+  - {at: S15, text: "+5"}
+  - {at: D16, text: "+5"}
+  - {at: AF9, text: "+10"}
+  - {at: AF24, text: "-5"}
+
+buildings:
+  - {key: mtn_mine_entrance, issue: 350, col: W, row: 33, w: 2, h: 2, rot: 0, doors: [{side: n, offset: 1, open: true}, {side: s, offset: 1, open: true}]}
+
+features:
+  - {name: adit mouth, type: opening, rect: X33-X34, passable: true}
+  # tracks first, so carts and timbers lie over them
+  - {name: rails north, type: rails, cells: [], line: [[23.31, 32.0], [23.31, 14.9], [25.0, 12.8], [25.0, 8.0], [33.2, 8.0]], stop: true}
+  - {name: rails west, type: rails, cells: [], line: [[23.31, 20.6], [23.31, 18.4], [21.0, 16.0], [4.4, 16.0]], stop: true}
+  - {name: rails low west, type: rails, cells: [], line: [[23.31, 22.6], [23.31, 25.0], [11.0, 25.0], [11.0, 18.3]], under: gallery collapse}
+  - {name: rails low east, type: rails, cells: [], line: [[23.31, 27.6], [23.31, 25.0], [28.4, 25.0], [30.8, 24.0], [32.6, 23.9]]}
+  - {name: adit pit, type: mine_shaft, rect: Y27-Z28, depth: 30, blocks: true}
+  - {name: ladder pit, type: mine_shaft, rect: AA10-AB11, depth: 30, ladder: true, blocks: true}
+  - {name: timbers adit, type: timbers, cells: [], line: [[23, 30.5], [23, 21.5]], span: 2}
+  - {name: timbers low west, type: timbers, cells: [], line: [[20.5, 25], [14.5, 25]], span: 2}
+  - {name: timbers low west rise, type: timbers, cells: [], line: [[11, 23.6], [11, 18.6]], span: 2}
+  - {name: timbers low east, type: timbers, cells: [], line: [[26.4, 25], [28.0, 25]], span: 2}
+  - {name: timbers ore, type: timbers, cells: [], line: [[25, 12.4], [25, 10.0]], span: 2}
+  - {name: timbers ore level, type: timbers, cells: [], line: [[28.4, 8], [30.6, 8]], span: 2}
+  - {name: timbers stope way, type: timbers, cells: [], line: [[8, 13.2], [8, 9.8]], span: 2}
+  - {name: timbers gallery, type: timbers, cells: [], line: [[3.8, 15.5], [16.6, 15.5]], span: 3}
+  - {name: ore in the chamber, type: ore_vein, cells: [], line: [[31.4, 3.0], [32.5, 2.75], [35.5, 2.72], [37.8, 2.9], [39.3, 4.2], [39.28, 9.8], [38.0, 11.25], [35.8, 11.3]]}
+  - {name: ore in the pillar, type: ore_vein, cells: [], line: [[34.4, 5.4], [35.6, 5.4], [35.6, 6.6], [34.4, 6.6], [34.4, 5.4]]}
+  - {name: ore in the drift, type: ore_vein, cells: [], line: [[16.7, 2.7], [18.3, 2.7]]}
+  - {name: ore in the south drift, type: ore_vein, cells: [], line: [[14.75, 31.2], [16.25, 31.2]]}
+  - {name: ore heaps, type: ore_heap, cells: [], heaps: [[18.7, 18.4, 0.5], [19.7, 18.6, 0.35], [37.6, 4.6, 0.45], [32.0, 9.7, 0.4]]}
+  - {name: minecart, type: minecart, cells: [X17], at: [23.31, 16.5], angle: 90, cover: half, difficult: true}
+  - {name: office, type: office, rect: AC15-AF18}
+  - {name: crates, type: crate, cells: [S14]}
+  - {name: crates 2, type: crate, cells: [T14]}
+  - {name: barrels, type: barrels, cells: [Z19]}
+  - {name: lantern west, type: lantern, cells: [U14]}
+  - {name: lantern east, type: lantern, cells: [Z17]}
+
+trees: {}
+
+dressing:
+  - {prop: sacks, at: [18.5, 14.6], on_road: true, n: 3}
+  - {prop: bedroll, at: [19.4, 14.9], rot: 70, on_road: true}
+  - {prop: bones, at: [6.6, 7.6], on_road: true, rot: 30}
+  - {prop: bones, at: [8.5, 4.6], on_road: true, rot: 140}
+  - {prop: bones, at: [15.5, 30.6], on_road: true}
+  - {prop: bones, at: [7.5, 21.5], on_road: true, rot: 200}
+  - {prop: woodpile, at: [12.6, 14.5], on_road: true}
+  - {prop: woodpile, at: [5.5, 14.6], on_road: true, rot: 5}
+
+labels:
+  - {text: Main adit, at: [20.2, 29.6], size: 17}
+  - {text: Loading Hall, at: [21.0, 12.4], size: 24}
+  - {text: Timbered Gallery, at: [12.6, 13.4], size: 22}
+  - {text: Ore Vein Chamber, at: [35.0, 1.9], size: 22}
+  - {text: Flooded Gallery, at: [38.4, 20.4], size: 22}
+  - {text: Collapsed Stope, at: [8.8, 2.3], size: 22}
+  - {text: "Foreman's Office", at: [30.0, 13.4], size: 16}
+  - {text: Shaft, at: [27.4, 27.0], size: 15}
+  - {text: Shaft, at: [29.0, 10.4], size: 15}
+  - {text: Cave-in, at: [13.4, 21.6], size: 15}
+  - {text: Mountainside, at: [6.0, 33.4], size: 15}
+
+lighting:
+  lights:
+    - {at: [20.5, 13.5], bright: 3, dim: 6}
+    - {at: [25.5, 16.5], bright: 3, dim: 6}
+  note: "The mine is dark. The kobolds keep two lanterns in the Loading Hall (squares U14 and Z17): bright light for 3 squares (dashed ring) and dim light for 3 more. Outside, on the mountainside, it is day."
+
+layout:
+  cartouche: A28-N32
+  scale: AM27-AT31
+
+beginner:
+  callouts:
+    - {near: X17, text: "Rails are normal terrain; the minecart can be ridden or pushed. It gives half cover."}
+    - {near: Y27-Z28, text: "Shafts are 30 ft deep - do not walk into the black squares."}
+    - {near: AA10-AB11, text: "This shaft has a ladder. Each foot climbed costs 1 extra foot of movement."}
+    - {near: L20-L23, text: "Rubble is difficult terrain. One clear square is left beside it."}
+    - {near: AJ23-AK24, text: "The dark part of the water is deep: you have to swim."}
+    - {near: D15-O17, text: "Timber supports stand every 3 squares. Walk under them freely - but leave the cracked ones alone."}
+
+secrets:
+  - {id: T1, cells: [J15, J16, J17], at: J16, text: "Weak supports in the Timbered Gallery (the sets at columns G, J and M): DC 12 Intelligence (Investigation) or Wisdom (Perception) to see the split posts. Hitting a post (AC 15, 10 hit points), a thunder effect or a DC 13 Strength check brings down the roof for 1 square on each side of the set: DC 13 Dexterity save, 3d6 bludgeoning, half on a success. Those squares become rubble (difficult terrain). The DM can collapse any other timber set in the mine in the same way."}
+  - {id: T2, cells: [X18, X19, X20, X21, X22, X23, X24, X25, X26, X27, X28, X29, X30, X31, X32], at: X20, text: "Runaway minecart: the loaded cart in the Loading Hall (square X17) is held by a wedge on a cord. A kobold, or a tripwire at square X20 (DC 13 Wisdom (Perception)), pulls it out and the cart runs down the adit along column X to the entrance in one turn. Everyone in column X makes a DC 13 Dexterity save or takes 2d10 bludgeoning and is knocked prone; column W is safe."}
+  - {id: S1, at: AF17, text: "Hidden ore cache under the planks of the Foreman's Office (square AF17): DC 14 Intelligence (Investigation) to notice that the boards have been lifted. Inside: 12 lumps of silver ore worth 10 gp each, a bag with 85 gp of unpaid wages and the foreman's true plan of the mine, which marks the weak supports (T1)."}
+
+encounters:
+  - {key: kobold_spear, at: T16}
+  - {key: kobold_spear, at: V18}
+  - {key: kobold_spear, at: Y15}
+  - {key: kobold_dagger, at: V15}
+  - {key: kobold_dagger, at: T18}
+  - {key: kobold_dagger, at: Y18}
+  - {key: giant_rat, at: P30}
+  - {key: giant_rat, at: G22}
+  - {key: giant_rat, at: R6}
+  - {key: giant_rat, at: AI16}
+  - {key: rust_monster, at: AK9}
+  - {key: skeleton_warrior, at: G6}
+  - {key: skeleton_warrior, at: I6}
+party:
+  - {id: P, at: W32}
+encounter_text: >-
+  Six kobolds hold the Loading Hall. Their lanterns can be seen from the adit, and at the first sign of
+  intruders one of them pulls the wedge from the minecart (T2). One giant rat nests in each side drift and
+  comes out to the smell of food or blood. The rust monster grazes on the seams of the Ore Vein Chamber; it
+  ignores people without metal and follows the rails when it is hungry. Two skeleton warriors, miners who
+  never got out, stand in the clear end of the Collapsed Stope and attack whoever enters it. The two
+  shafts are 30 ft deep (3d6 bludgeoning for a fall); a short crawl joins them at the bottom, so the ladder
+  at AA10-AB11 is the way out for anyone who falls into the pit by the adit.
+
+routes:
+  - {name: adit to the loading hall, width: 2, kinds: [stone_floor], from: W32, to: W18}
+  - {name: way in through the printed entrance, width: 1, rects: [X20-X34], from: X34, to: X20}
+  - {name: west gallery past the cave-in, width: 1, rects: [M25-V26, K18-K26, L24-L26, W25-X26], from: W25, to: K18}
+  - {name: west gallery over the rubble, width: 2, kinds: [stone_floor, rubble], from: W25, to: K17}
+  - {name: loading hall to the timbered gallery, width: 2, kinds: [stone_floor], from: S16, to: D16}
+  - {name: loading hall to the ore vein chamber, width: 2, kinds: [stone_floor], from: Y14, to: AG9}
+  - {name: timbered gallery to the stope, width: 2, kinds: [stone_floor, rubble], from: H15, to: G7}
+  - {name: adit to the flooded gallery, width: 2, kinds: [stone_floor, water_shallow], from: X25, to: AG24}
+  - {name: office door, width: 1, kinds: [stone_floor], from: Z16, to: AD17}
+  - {name: ore vein chamber to the flooded gallery, width: 1, kinds: [stone_floor, water_shallow], from: AI11, to: AI22}
+  - {name: north drift, width: 1, kinds: [stone_floor], from: Y8, to: R4}
+  - {name: west drift, width: 1, kinds: [stone_floor], from: E17, to: H22}
+  - {name: south drift, width: 1, kinds: [stone_floor], from: P26, to: P31}

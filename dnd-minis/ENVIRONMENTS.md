@@ -205,7 +205,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (56)
+## coast (57)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -235,6 +235,7 @@ Figures tagged `any` are listed once, at the end.
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
+| Merfolk Wavebender (Breaker) | `merfolk_wavebender_breaker` | monster | M | variant |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
@@ -1751,7 +1752,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (78)
+## water (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1801,6 +1802,7 @@ Figures tagged `any` are listed once, at the end.
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
+| Merfolk Wavebender (Breaker) | `merfolk_wavebender_breaker` | monster | M | variant |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |

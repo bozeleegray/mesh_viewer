@@ -534,6 +534,7 @@ ENVIRONMENTS = {
     "medjed": ("repo", ["temple", "tomb"]),
     "merfolk": ("srd", ["coast", "desert", "water"]),
     "merfolk_wavebender": ("assigned", ["coast", "water"]),
+    "merfolk_wavebender_breaker": ("variant", ["coast", "water"]),
     "mikoshi_nyudo": ("repo", ["urban"]),
     "mokumokuren": ("repo", ["ruins", "urban"]),
     "mothman": ("repo", ["urban"]),
