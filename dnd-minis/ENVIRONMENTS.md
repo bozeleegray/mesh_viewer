@@ -202,7 +202,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (55)
+## coast (56)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
@@ -1107,7 +1108,7 @@ Figures tagged `any` are listed once, at the end.
 | Smoke Mephit | `smoke_mephit` | monster | S | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 
-## plane-of-water (9)
+## plane-of-water (10)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1117,6 +1118,7 @@ Figures tagged `any` are listed once, at the end.
 | Hydra | `hydra` | monster | L | srd |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Marid | `marid` | monster | L | assigned |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -1723,7 +1725,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (77)
+## water (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1772,6 +1774,7 @@ Figures tagged `any` are listed once, at the end.
 | Longgui | `longgui` | monster | L | repo |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
+| Merfolk Wavebender | `merfolk_wavebender` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
