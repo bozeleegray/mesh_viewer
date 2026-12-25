@@ -100,6 +100,7 @@ HP = {
     "barlgura": None,  # no SRD stat block
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
+    "ultroloth": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
