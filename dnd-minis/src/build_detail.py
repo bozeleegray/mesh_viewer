@@ -148,6 +148,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "frost_giant": "detailed.frost_giant",
           "fire_giant": "detailed.fire_giant",
           "stone_giant": "detailed.stone_giant",
+          "storm_giant": "detailed.storm_giant",
           "pirate_captain": "detailed.pirate_captain",
           "intellect_devourer": "detailed.intellect_devourer",
           "nothic": "detailed.nothic",

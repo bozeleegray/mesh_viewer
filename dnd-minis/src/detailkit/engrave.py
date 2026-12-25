@@ -354,6 +354,7 @@ HP = {
     "frost_giant": "HP 149",  # SRD 5.2
     "fire_giant": "HP 162",  # SRD 5.2
     "stone_giant": "HP 126",  # SRD 5.2
+    "storm_giant": "HP 230",  # SRD 5.2
     "pirate_captain": "HP 84",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
