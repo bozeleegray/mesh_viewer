@@ -170,9 +170,9 @@ def four_view_sheet(m, title, path, size=1024, color=(176, 168, 156), note=None)
 
 
 def image_sheet(views, title, path, size=1024, note=None):
-    """2x2 sheet of four (label, image) views of side `size`."""
+    """Sheet of (label, image) views of side `size`, two in a row; at least two rows."""
     top = 70
-    sheet = Image.new("RGB", (2 * size, 2 * size + top), (255, 255, 255))
+    sheet = Image.new("RGB", (2 * size, max(2, (len(views) + 1) // 2) * size + top), (255, 255, 255))
     d = ImageDraw.Draw(sheet)
     d.text((20, 16), title + (f"   ({note})" if note else ""), fill=(20, 20, 20), font=_font(34))
     for i, (label, img) in enumerate(views):
