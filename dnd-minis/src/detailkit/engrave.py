@@ -360,6 +360,7 @@ HP = {
     "roc": "HP 248",
     "purple_worm": "HP 247",
     "carrion_crawler": None,  # no SRD stat block
+    "remorhaz": "HP 195",
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",

@@ -378,6 +378,7 @@ ENVIRONMENTS = {
     "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
     "carrion_crawler": ("repo", ["underdark", "caves", "urban"]),
+    "remorhaz": ("srd", ["arctic", "mountain"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
     "abhartach": ("repo", ["hills", "grassland", "tomb", "shadowfell"]),

@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (45)
+## arctic (46)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -60,6 +60,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
@@ -832,7 +833,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (116)
+## mountain (117)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -916,6 +917,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
+| Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
