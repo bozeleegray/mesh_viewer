@@ -195,3 +195,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/warhorse_skeleton.py",
+#  "items": [
+#   {"id": "detail:warhorse_skeleton", "name": "Warhorse Skeleton", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/warhorse_skeleton.jpg", "hp": 22, "armor_class": 13, "challenge": 0.5, "stat_block": "Warhorse Skeleton (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["any"],
+#     "features": ["horse skull", "ribcage", "rusted barding", "skeleton"],
+#     "gear": ["barding", "chanfron", "saddle"],
+#     "immunity": ["poison"],
+#     "pose": ["striding, foreleg raised"],
+#     "race": ["warhorse skeleton"],
+#     "role": ["mount"],
+#     "vulnerability": ["bludgeoning"],
+#     "weapons": ["hooves"]}}
+#  ]}
+# ///

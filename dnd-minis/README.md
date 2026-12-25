@@ -100,6 +100,8 @@ python figtags.py stamp ~/Desktop/stl     # tag existing STLs that have no sidec
 python figtags.py index ~/Desktop/stl     # figures_index.json and figures_index.csv for that folder
 python figtags.py check
 ```
+- **Embedded tags.** Each file ends with a comment block holding its catalog entry, so that mesh_viewer can import it on
+  its own. Run `tools/embed_tags.sh` (repository root) after adding a figure or changing its tags. Format: `src/embedded.py`.
 - **Environments.** `src/environments.py` tags each figure for campaign settings; the sorted lists are in
   [ENVIRONMENTS.md](ENVIRONMENTS.md). Filter with `--where environment=arctic`.
   The four committed Tabaxi Storm Cleric STLs in `stl/heroes/` have sidecars; their headers were left unstamped

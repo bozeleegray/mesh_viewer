@@ -288,3 +288,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hyena.py",
+#  "items": [
+#   {"id": "detail:hyena", "name": "Hyena", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/hyena.jpg", "hp": 5, "armor_class": 11, "challenge": 0.0, "stat_block": "Hyena (SRD 5.1)", "engraved": "HP 5",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "ruins", "shadowfell"],
+#     "features": ["claws", "mane", "open jaws", "rounded ears", "sloping back", "spotted coat", "tail tuft"],
+#     "gear": ["bones", "carcass", "pebbles"],
+#     "pose": ["standing over a carcass, paw on a bone, cackling"],
+#     "race": ["hyena"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

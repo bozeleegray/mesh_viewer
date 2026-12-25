@@ -24,3 +24,22 @@ def build(seed=7501):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/red_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:red_dragon_wyrmling", "name": "Red Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/red_dragon_wyrmling.jpg", "hp": 75, "armor_class": 17, "challenge": 4.0, "stat_block": "Red Dragon Wyrmling (SRD 5.1)", "engraved": "HP 75",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["mountain"],
+#     "features": ["cheek horns", "claws", "horn crown", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["fire"],
+#     "pose": ["rearing"],
+#     "race": ["red dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

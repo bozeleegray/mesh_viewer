@@ -41,3 +41,8 @@ class HalfElf(RaceKit):
 
 
 KIT = HalfElf()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/half_elf.py", "race": {"key": "half_elf", "name": "Half-Elf"}}
+# ///

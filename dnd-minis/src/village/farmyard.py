@@ -287,3 +287,14 @@ farmyard.open_view = (("lid",),)
 FARMYARD = {
     "rustic_farmyard": ("Coop and Pigsty", (2, 1), farmyard),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/farmyard.py",
+#  "items": [
+#   {"id": "village:rustic_farmyard", "name": "Coop and Pigsty", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_farmyard.jpg", "function": "farmyard",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

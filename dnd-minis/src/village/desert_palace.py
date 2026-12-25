@@ -271,3 +271,14 @@ palace.open_el = 60.0
 DESERT_PALACE = {
     "desert_palace": ("Governor's Palace", (4, 3), palace),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/desert_palace.py",
+#  "items": [
+#   {"id": "village:desert_palace", "name": "Governor's Palace", "kind": "building", "grid_w": 4, "grid_h": 3, "preview": "dnd-minis/previews/village/desert_palace.jpg", "function": "palace",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}}
+#  ]}
+# ///

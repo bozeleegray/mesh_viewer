@@ -449,3 +449,22 @@ def build(seed=6767):
 def measure_height(m):
     """Crown of the skull above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mushhushshu.py",
+#  "items": [
+#   {"id": "detail:mushhushshu", "name": "Mušḫuššu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/mushhushshu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["temple", "urban"],
+#     "features": ["curled crest", "eagle hind legs", "forked tongue", "horns", "lion forelegs", "long neck", "raised tail"],
+#     "gear": ["glazed brick wall", "stamped brick"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["striding, neck and tail raised"],
+#     "race": ["mushhushshu"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "claws", "talons"]}}
+#  ]}
+# ///

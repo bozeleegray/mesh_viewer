@@ -257,3 +257,18 @@ FOREST_GATE = {
     "forest_living_gate": ("Living Tree Gatehouse", (3, 1), forest_living_gate),
     "forest_hedge_wall": ("Hedge Wall Segment", (1, 1), forest_hedge_wall),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_gate.py",
+#  "items": [
+#   {"id": "village:forest_hedge_wall", "name": "Hedge Wall Segment", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_hedge_wall.jpg", "function": "forest_hedge_wall",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}},
+#   {"id": "village:forest_living_gate", "name": "Living Tree Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_living_gate.jpg", "function": "forest_living_gate",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

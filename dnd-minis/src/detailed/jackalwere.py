@@ -173,3 +173,23 @@ def build(seed=2917):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jackalwere.py",
+#  "items": [
+#   {"id": "detail:jackalwere", "name": "Jackalwere", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/jackalwere.jpg", "hp": 18, "armor_class": 12, "challenge": 0.5, "stat_block": "Jackalwere (Monster Manual 2014)", "engraved": "HP 18",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["desert", "ruins"],
+#     "features": ["claws", "fangs", "fur", "jackal head", "shapechanger", "tall ears"],
+#     "gear": ["beaded collar", "kilt", "sash"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["prowling, scimitar low"],
+#     "race": ["jackalwere"],
+#     "role": ["skirmisher"],
+#     "weapons": ["bite", "scimitar"]}}
+#  ]}
+# ///

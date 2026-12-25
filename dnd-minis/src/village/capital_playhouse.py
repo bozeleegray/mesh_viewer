@@ -455,3 +455,14 @@ playhouse.open_el = 60.0
 CAPITAL_PLAYHOUSE = {
     "capital_playhouse": ("Playhouse", (3, 3), playhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_playhouse.py",
+#  "items": [
+#   {"id": "village:capital_playhouse", "name": "Playhouse", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/capital_playhouse.jpg", "function": "playhouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

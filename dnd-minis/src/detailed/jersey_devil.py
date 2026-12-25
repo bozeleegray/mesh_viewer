@@ -189,3 +189,22 @@ def build(seed=1735):
 def measure_height(m):
     """Top of the head above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jersey_devil.py",
+#  "items": [
+#   {"id": "detail:jersey_devil", "name": "Jersey Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/jersey_devil.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["forest"],
+#     "features": ["bat wings", "forked tail", "goat legs", "hooves", "horns", "horse head"],
+#     "gear": ["lantern"],
+#     "origin": ["american"],
+#     "pose": ["crouched on a stump, wings spread, shrieking"],
+#     "race": ["jersey devil"],
+#     "role": ["skulker"],
+#     "weapons": ["bite", "claws", "hooves"]}}
+#  ]}
+# ///

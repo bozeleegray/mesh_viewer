@@ -236,3 +236,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/manticore.py",
+#  "items": [
+#   {"id": "detail:manticore", "name": "Manticore", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/manticore.jpg", "hp": 68, "armor_class": 14, "challenge": 3.0, "stat_block": "Manticore (SRD 5.1)", "engraved": "HP 68",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain"],
+#     "features": ["bat wings", "fangs", "mane", "snarl", "spiked tail"],
+#     "gear": ["broken shield", "spent spikes"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["stalking low, tail cocked over its back"],
+#     "race": ["manticore"],
+#     "role": ["flying predator"],
+#     "weapons": ["bite", "claws", "tail spikes"]}}
+#  ]}
+# ///

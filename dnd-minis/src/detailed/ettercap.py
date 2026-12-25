@@ -295,3 +295,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ettercap.py",
+#  "items": [
+#   {"id": "detail:ettercap", "name": "Ettercap", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/ettercap.jpg", "hp": 44, "armor_class": 13, "challenge": 2.0, "stat_block": "Ettercap (SRD 5.1)", "engraved": "HP 44",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "poison", "slashing"],
+#     "environment": ["forest", "jungle", "swamp"],
+#     "features": ["eight eyes", "mandibles", "spider abdomen", "spines", "webs"],
+#     "gear": ["cocoon", "web"],
+#     "pose": ["crouched, claws raised"],
+#     "race": ["ettercap"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "claws", "web"]}}
+#  ]}
+# ///

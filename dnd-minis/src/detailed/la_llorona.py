@@ -184,3 +184,21 @@ def build(seed=1550):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/la_llorona.py",
+#  "items": [
+#   {"id": "detail:la_llorona", "name": "La Llorona", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/la_llorona.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban", "water"],
+#     "features": ["long hair", "reeds", "river", "veil", "wailing", "wet dress"],
+#     "gear": ["dress", "veil"],
+#     "origin": ["latin american"],
+#     "pose": ["wading, hand to face, reaching out"],
+#     "race": ["la llorona"],
+#     "role": ["ghost"]}}
+#  ]}
+# ///

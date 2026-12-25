@@ -219,3 +219,23 @@ def build(seed=1507):
 def measure_height(m):
     """Top of the skull above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tzitzimitl.py",
+#  "items": [
+#   {"id": "detail:tzitzimitl", "name": "Tzitzimitl", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/tzitzimitl.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["temple"],
+#     "features": ["claws", "fire drill", "skeleton", "skirt", "skull and crossbones"],
+#     "gear": ["skirt"],
+#     "origin": ["latin american"],
+#     "pose": ["striding, clawed hands raised, jaws gaping"],
+#     "race": ["tzitzimitl"],
+#     "region": ["aztec"],
+#     "role": ["star demon"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

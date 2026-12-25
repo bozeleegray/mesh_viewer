@@ -312,3 +312,21 @@ def build(seed=1001):
 def measure_height(m):
     """Top of the horns above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ao_andon.py",
+#  "items": [
+#   {"id": "detail:ao_andon", "name": "Ao-andon", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/ao_andon.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["blackened teeth", "horns", "long nails", "white kimono", "wild hair"],
+#     "gear": ["andon lamp", "candles"],
+#     "origin": ["japanese"],
+#     "pose": ["standing by an andon lamp, one clawed hand reaching out"],
+#     "race": ["ao-andon"],
+#     "role": ["haunt"]}}
+#  ]}
+# ///

@@ -188,3 +188,22 @@ def build(seed=2525):
 def measure_height(m):
     """Top of her hair above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yamauba.py",
+#  "items": [
+#   {"id": "detail:yamauba", "name": "Yamauba", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/yamauba.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["clawed hands", "ragged kimono", "splitting grin", "wild white hair"],
+#     "gear": ["lantern", "staff", "whetstone"],
+#     "origin": ["japanese"],
+#     "pose": ["hunched on a mountain path, knife raised, lantern on a staff"],
+#     "race": ["yamauba"],
+#     "role": ["mountain hag"],
+#     "weapons": ["carving knife"]}}
+#  ]}
+# ///

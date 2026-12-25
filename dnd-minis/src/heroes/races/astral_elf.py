@@ -48,3 +48,8 @@ class AstralElf(RaceKit):
 
 
 KIT = AstralElf()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/astral_elf.py", "race": {"key": "astral_elf", "name": "Astral Elf"}}
+# ///

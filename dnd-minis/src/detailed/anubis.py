@@ -187,3 +187,22 @@ def build(seed=7301):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/anubis.py",
+#  "items": [
+#   {"id": "detail:anubis", "name": "Anubis", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/anubis.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple", "tomb"],
+#     "features": ["black", "jackal head", "tall ears"],
+#     "gear": ["arm bands", "broad collar", "flail", "kilt"],
+#     "origin": ["egyptian"],
+#     "pose": ["striding, sceptre planted, flail in the crook of the arm"],
+#     "race": ["anubis"],
+#     "role": ["guardian of the dead"],
+#     "weapons": ["was-sceptre"]}}
+#  ]}
+# ///

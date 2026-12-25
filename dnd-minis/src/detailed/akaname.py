@@ -161,3 +161,22 @@ def build(seed=1942):
 def measure_height(m):
     """Top of the head above the base top (hair excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/akaname.py",
+#  "items": [
+#   {"id": "detail:akaname", "name": "Akaname", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/akaname.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["big eyes", "claws", "long tongue", "spiky hair"],
+#     "gear": ["bathtub", "bucket", "ladle"],
+#     "origin": ["japanese"],
+#     "pose": ["squatting on a tub rim, tongue out"],
+#     "race": ["akaname"],
+#     "role": ["pest"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

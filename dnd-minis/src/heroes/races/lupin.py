@@ -57,3 +57,8 @@ class Lupin(BeastHeaded):
 
 KIT = Lupin()
 KIT.tail_pts = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/lupin.py", "race": {"key": "lupin", "name": "Lupin"}}
+# ///

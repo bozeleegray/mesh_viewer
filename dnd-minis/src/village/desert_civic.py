@@ -595,3 +595,22 @@ DESERT_CIVIC = {
     "desert_temple": ("Domed Temple", (3, 3), desert_temple),
     "desert_oasis_well": ("Oasis Well", (2, 2), desert_oasis_well),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/desert_civic.py",
+#  "items": [
+#   {"id": "village:desert_bathhouse", "name": "Domed Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_bathhouse.jpg", "function": "desert_bathhouse",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}},
+#   {"id": "village:desert_oasis_well", "name": "Oasis Well", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_oasis_well.jpg", "function": "desert_oasis_well",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}},
+#   {"id": "village:desert_temple", "name": "Domed Temple", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/desert_temple.jpg", "function": "desert_temple",
+#    "tags": {
+#     "environment": ["desert", "temple"],
+#     "set": ["desert"]}}
+#  ]}
+# ///

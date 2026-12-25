@@ -261,3 +261,26 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/salamander.py",
+#  "items": [
+#   {"id": "detail:salamander", "name": "Salamander", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/salamander.jpg", "hp": 90, "armor_class": 15, "challenge": 5.0, "stat_block": "Salamander (SRD 5.1)", "engraved": "HP 90",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning", "fire", "piercing"],
+#     "environment": ["caves", "plane-of-fire", "underdark"],
+#     "features": ["claws", "fangs", "flames", "frill", "serpent tail", "spines"],
+#     "gear": ["spear"],
+#     "immunity": ["fire"],
+#     "origin": ["germanic"],
+#     "pose": ["lunging with a spear, tail coiled"],
+#     "race": ["salamander"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["skirmisher"],
+#     "vulnerability": ["cold"],
+#     "weapons": ["spear", "tail"]}}
+#  ]}
+# ///

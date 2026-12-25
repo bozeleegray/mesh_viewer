@@ -275,3 +275,21 @@ def frame_r(z):
 def measure_height(m):
     """Top of the raised hands or the head, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/konaki_jiji.py",
+#  "items": [
+#   {"id": "detail:konaki_jiji", "name": "Konaki-jiji", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/konaki_jiji.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["baby fat creases", "crying", "grows heavy", "infant body", "liver spots", "old man's face", "sagging jowls"],
+#     "gear": ["bib", "furoshiki bundle", "stone"],
+#     "origin": ["japanese"],
+#     "pose": ["sitting on a mountain path, arms up to be lifted, wailing"],
+#     "race": ["konaki-jiji"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

@@ -573,3 +573,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/halfling_rogue.py",
+#  "items": [
+#   {"id": "detail:halfling_rogue", "name": "Halfling Rogue", "kind": "hero", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/halfling_rogue.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["barefoot", "cape", "cloak", "hood", "pointed ears", "short hair"],
+#     "gear": ["bandolier", "belt pouches"],
+#     "pose": ["crouching"],
+#     "race": ["halfling"],
+#     "role": ["rogue"],
+#     "weapons": ["dagger", "throwing knife"]}}
+#  ]}
+# ///

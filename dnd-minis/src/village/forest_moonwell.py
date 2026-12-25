@@ -347,3 +347,14 @@ def forest_moonwell(seed=320):
 FOREST_MOONWELL = {
     "forest_moonwell": ("Moonwell Shrine", (2, 2), forest_moonwell),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_moonwell.py",
+#  "items": [
+#   {"id": "village:forest_moonwell", "name": "Moonwell Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_moonwell.jpg", "function": "forest_moonwell",
+#    "tags": {
+#     "environment": ["forest", "temple"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

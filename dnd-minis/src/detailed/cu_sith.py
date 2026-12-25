@@ -512,3 +512,21 @@ def build(seed=5309):
 def measure_height(m):
     """Top of the skull above the base top (forelock, ears and nose excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cu_sith.py",
+#  "items": [
+#   {"id": "detail:cu_sith", "name": "Cu-sith", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "preview": "dnd-minis/previews/detail/cu_sith.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "hills"],
+#     "features": ["claws", "coiled tail", "fairy mound", "fangs", "fur", "giant hound", "huge paws", "milk pail", "plaited tail", "shaggy coat", "standing stone"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["forepaws up on the door of a fairy mound, head thrown back, baying"],
+#     "race": ["cu-sith"],
+#     "role": ["fairy hound"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

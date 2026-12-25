@@ -333,3 +333,14 @@ brewhouse.open_view = (("roof",),)
 BREWHOUSE = {
     "rustic_brewhouse": ("Brewhouse", (2, 2), brewhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/brewhouse.py",
+#  "items": [
+#   {"id": "village:rustic_brewhouse", "name": "Brewhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_brewhouse.jpg", "function": "brewhouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

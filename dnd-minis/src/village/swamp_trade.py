@@ -226,3 +226,14 @@ trading_post.open_view = (("roof",),)
 TRADE = {
     "swamp_trading_post": ("Swamp Trading Post", (3, 2), trading_post),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_trade.py",
+#  "items": [
+#   {"id": "village:swamp_trading_post", "name": "Swamp Trading Post", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_trading_post.jpg", "function": "trading_post",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

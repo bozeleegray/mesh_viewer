@@ -276,3 +276,20 @@ def build(seed=1139):
 def measure_height(m):
     """Top of the skull, without the crest or the raised hook, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hook_horror.py",
+#  "items": [
+#   {"id": "detail:hook_horror", "name": "Hook Horror", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/hook_horror.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["back spines", "beetle carapace", "clawed feet", "faceted eyes", "hooked arms", "vulture beak"],
+#     "pose": ["stalking forward, one hook raised, the other sunk in a stalagmite"],
+#     "race": ["hook horror"],
+#     "role": ["ambusher"],
+#     "weapons": ["beak", "hooks"]}}
+#  ]}
+# ///

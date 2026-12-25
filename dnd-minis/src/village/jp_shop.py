@@ -282,3 +282,15 @@ jp_shop.open_view = (("roof",), ("roof", "upper"))
 JP_SHOP = {
     "jp_shop": ("Shop with Curtains", (2, 2), jp_shop),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_shop.py",
+#  "items": [
+#   {"id": "village:jp_shop", "name": "Shop with Curtains", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_shop.jpg", "function": "jp_shop",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

@@ -433,3 +433,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mind_flayer.py",
+#  "items": [
+#   {"id": "detail:mind_flayer", "name": "Mind Flayer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/mind_flayer.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["bulbous cranium", "face tentacles", "high collar", "psionic blast", "pupil-less eyes", "three-fingered hands", "veined skin", "victim remains"],
+#     "gear": ["brooch", "collar", "robes", "skull"],
+#     "pose": ["standing, psionic blast from the raised hand, skull cradled in the other"],
+#     "race": ["mind flayer"],
+#     "role": ["spellcaster"],
+#     "weapons": ["psionics", "tentacles"]}}
+#  ]}
+# ///

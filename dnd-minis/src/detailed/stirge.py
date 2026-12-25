@@ -394,3 +394,23 @@ FIG_TOP = None
 
 def measure_height(m):
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/stirge.py",
+#  "items": [
+#   {"id": "detail:stirge", "name": "Stirge", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.1, "preview": "dnd-minis/previews/detail/stirge.jpg", "hp": 2, "armor_class": 14, "challenge": 0.125, "stat_block": "Stirge (SRD 5.1)", "engraved": "HP 2",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp", "underdark", "urban"],
+#     "features": ["bat wings", "compound eyes", "proboscis", "six legs", "swollen abdomen"],
+#     "gear": ["blood pool", "dead rat", "tree stump"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["perched, feeding"],
+#     "race": ["stirge"],
+#     "role": ["predator"],
+#     "weapons": ["proboscis"]}}
+#  ]}
+# ///

@@ -222,3 +222,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/steam_mephit.py",
+#  "items": [
+#   {"id": "detail:steam_mephit", "name": "Steam Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/steam_mephit.jpg", "hp": 21, "armor_class": 10, "challenge": 0.25, "stat_block": "Steam Mephit (SRD 5.1)", "engraved": "HP 21",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["fire", "slashing"],
+#     "environment": ["caves", "forest", "jungle", "plane-of-fire", "plane-of-water", "urban", "water"],
+#     "features": ["claws", "horns", "hot spring", "open jaw", "steam plumes", "wings"],
+#     "gear": ["hot spring"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["standing on a boulder, wings spread, a ball of steam in its raised claws"],
+#     "race": ["mephit"],
+#     "role": ["trickster"],
+#     "weapons": ["claws", "steam breath"]}}
+#  ]}
+# ///

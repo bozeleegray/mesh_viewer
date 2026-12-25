@@ -270,3 +270,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/water_weird.py",
+#  "items": [
+#   {"id": "detail:water_weird", "name": "Water Weird", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/water_weird.jpg", "hp": 58, "armor_class": 13, "challenge": 3.0, "stat_block": "Water Weird (Monster Manual 2014)", "engraved": "HP 58",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["temple", "water"],
+#     "features": ["fountain", "serpent form", "spray fins", "water body"],
+#     "gear": ["fountain"],
+#     "immunity": ["poison"],
+#     "pose": ["rearing from a fountain"],
+#     "race": ["water weird"],
+#     "resistance": ["bludgeoning", "fire", "piercing", "slashing"],
+#     "role": ["guardian"],
+#     "weapons": ["constrict"]}}
+#  ]}
+# ///

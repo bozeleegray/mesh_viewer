@@ -490,3 +490,22 @@ def build(seed=2701):
 def measure_height(m):
     """Top of the sou'wester above the base top."""
     return CROWN
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fisherman.py",
+#  "items": [
+#   {"id": "detail:fisherman", "name": "Fisherman", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/fisherman.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["coast", "urban", "water"],
+#     "features": ["beard", "bollard", "dock", "gull", "oilskin coat", "scarf", "sea boots", "sou'wester"],
+#     "gear": ["creel", "fish", "pipe", "rope"],
+#     "pose": ["standing, holding up a fish"],
+#     "race": ["human"],
+#     "role": ["fisherman"],
+#     "weapons": ["boat hook", "knife"]}}
+#  ]}
+# ///

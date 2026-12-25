@@ -237,3 +237,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/phase_spider.py",
+#  "items": [
+#   {"id": "detail:phase_spider", "name": "Phase Spider", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/phase_spider.jpg", "hp": 32, "armor_class": 13, "challenge": 3.0, "stat_block": "Phase Spider (SRD 5.1)", "engraved": "HP 32",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["astral-plane", "caves", "ethereal-plane", "feywild", "forest", "grassland", "hills", "mountain", "ruins", "shadowfell", "underdark", "urban"],
+#     "features": ["eight legs", "ethereal rift", "fangs", "many eyes"],
+#     "pose": ["lunging out of a rift"],
+#     "race": ["phase spider"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

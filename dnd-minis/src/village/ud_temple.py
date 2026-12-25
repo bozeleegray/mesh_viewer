@@ -289,3 +289,18 @@ UD_TEMPLE = {
     "ud_spider_temple": ("Spider Temple", (3, 3), spider_temple),
     "ud_academy": ("Sorcerers' Academy", (3, 2), academy),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_temple.py",
+#  "items": [
+#   {"id": "village:ud_academy", "name": "Sorcerers' Academy", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_academy.jpg", "function": "academy",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_spider_temple", "name": "Spider Temple", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/ud_spider_temple.jpg", "function": "spider_temple",
+#    "tags": {
+#     "environment": ["temple", "underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

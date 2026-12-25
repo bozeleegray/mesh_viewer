@@ -139,3 +139,23 @@ def build(seed=4825):
 def measure_height(m):
     """Crown of the head above the base top (hair excluded)."""
     return INFO["crown"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_bitter_baroness.py",
+#  "items": [
+#   {"id": "detail:candy_bitter_baroness", "name": "Baroness Bittersweet", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/candy_bitter_baroness.jpg", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "urban"],
+#     "features": ["chocolate-coated gown", "piped hair", "shard collar"],
+#     "gear": ["cocoa pod", "crown", "gown"],
+#     "pose": ["offering a truffle, scepter in hand"],
+#     "race": ["human"],
+#     "role": ["villain"],
+#     "theme": ["candy"],
+#     "weapons": ["poisoned truffle", "whisk scepter"]}}
+#  ]}
+# ///

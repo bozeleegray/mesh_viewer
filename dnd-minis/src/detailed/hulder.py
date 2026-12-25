@@ -321,3 +321,21 @@ def build(seed=2111):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hulder.py",
+#  "items": [
+#   {"id": "detail:hulder", "name": "Hulder", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.4, "preview": "dnd-minis/previews/detail/hulder.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "hills"],
+#     "features": ["apron", "beckoning", "cow's tail", "hollow back like a tree", "long hair", "long skirt"],
+#     "gear": ["milk pail"],
+#     "origin": ["norse"],
+#     "pose": ["standing, beckoning, pail on one arm"],
+#     "race": ["hulder"],
+#     "role": ["forest temptress"]}}
+#  ]}
+# ///

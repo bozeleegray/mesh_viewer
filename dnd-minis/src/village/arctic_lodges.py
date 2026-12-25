@@ -866,3 +866,22 @@ ARCTIC_LODGES = {
 log_cabin.open_view = (("roof",),)
 watchtower.open_view = (("platform",), ("platform", "stage"))
 shaman_lodge.open_view = (("dome",),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_lodges.py",
+#  "items": [
+#   {"id": "village:arctic_log_cabin", "name": "Log Cabin", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_log_cabin.jpg", "function": "log_cabin",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_shaman_lodge", "name": "Shaman's Lodge", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_shaman_lodge.jpg", "function": "shaman_lodge",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_watchtower", "name": "Ice and Stone Watchtower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_watchtower.jpg", "function": "watchtower",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

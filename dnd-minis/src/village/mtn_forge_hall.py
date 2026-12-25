@@ -260,3 +260,14 @@ forge_hall.open_view = (("roof",),)
 FORGE_HALL = {
     "mtn_forge_hall": ("Forge Hall", (3, 2), forge_hall),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_forge_hall.py",
+#  "items": [
+#   {"id": "village:mtn_forge_hall", "name": "Forge Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_forge_hall.jpg", "function": "forge_hall",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

@@ -497,3 +497,22 @@ ARCTIC_STORES = {
 }
 
 meat_cache.open_view = (("roof",),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_stores.py",
+#  "items": [
+#   {"id": "village:arctic_fish_racks", "name": "Fish Drying Racks", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_fish_racks.jpg", "function": "fish_racks",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_ice_shelter", "name": "Ice-Fishing Shelter", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_ice_shelter.jpg", "function": "ice_shelter",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_meat_cache", "name": "Raised Meat Cache", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_meat_cache.jpg", "function": "meat_cache",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

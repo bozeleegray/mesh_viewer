@@ -271,3 +271,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/couatl.py",
+#  "items": [
+#   {"id": "detail:couatl", "name": "Couatl", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/couatl.jpg", "hp": 97, "armor_class": 19, "challenge": 4.0, "stat_block": "Couatl (SRD 5.1)", "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["astral-plane", "desert", "forest", "grassland", "jungle", "urban"],
+#     "features": ["coils", "fangs", "feathered wings", "plume crest", "serpent body"],
+#     "gear": ["offering bowl"],
+#     "immunity": ["bludgeoning", "piercing", "psychic", "slashing"],
+#     "origin": ["latin american"],
+#     "pose": ["rearing from its coils, wings spread"],
+#     "race": ["couatl"],
+#     "resistance": ["radiant"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "constrict"]}}
+#  ]}
+# ///

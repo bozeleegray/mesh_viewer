@@ -348,3 +348,21 @@ def build(seed=1117):
 def measure_height(m):
     """Top of the skull, without the crystal crest or the maul, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dao.py",
+#  "items": [
+#   {"id": "detail:dao", "name": "Dao", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/dao.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["caves", "mountain", "plane-of-earth", "underdark"],
+#     "features": ["boulder column body", "braided beard", "crystal crest", "crystals", "fissured skin", "tusks"],
+#     "gear": ["earrings", "gem belt", "jeweled collar", "maul", "ore cart", "pickaxe"],
+#     "pose": ["bursting from the ground, maul drawn back in both fists"],
+#     "race": ["dao"],
+#     "role": ["slaver noble"],
+#     "weapons": ["maul"]}}
+#  ]}
+# ///

@@ -175,3 +175,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/merfolk.py",
+#  "items": [
+#   {"id": "detail:merfolk", "name": "Merfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/merfolk.jpg", "hp": 11, "armor_class": 11, "challenge": 0.125, "stat_block": "Merfolk (SRD 5.1)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["coast", "desert", "water"],
+#     "features": ["fin ears", "fish tail", "fluke", "long hair", "scales"],
+#     "gear": ["kelp sash", "shell necklace"],
+#     "origin": ["britannic", "germanic", "greek", "irish", "norse", "roman", "scottish"],
+#     "pose": ["rising from the surf, trident upright"],
+#     "race": ["merfolk"],
+#     "role": ["warrior"],
+#     "weapons": ["trident"]}}
+#  ]}
+# ///

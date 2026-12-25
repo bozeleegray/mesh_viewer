@@ -532,3 +532,22 @@ DESERT_WORKS = {
     "desert_dye_pits": ("Dye Pits", (3, 2), desert_dye_pits),
     "desert_camel_corral": ("Camel Stable", (3, 2), desert_camel_corral),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/desert_works.py",
+#  "items": [
+#   {"id": "village:desert_camel_corral", "name": "Camel Stable", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_camel_corral.jpg", "function": "desert_camel_corral",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}},
+#   {"id": "village:desert_dye_pits", "name": "Dye Pits", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_dye_pits.jpg", "function": "desert_dye_pits",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}},
+#   {"id": "village:desert_pottery", "name": "Pottery Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_pottery.jpg", "function": "desert_pottery",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}}
+#  ]}
+# ///

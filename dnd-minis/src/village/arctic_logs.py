@@ -545,3 +545,22 @@ ARCTIC_LOGS = {
 kennel.open_view = (("shed_roof",),)
 smokehouse.open_view = (("roof",),)
 trading_post.open_view = (("roof", "porch_roof"),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_logs.py",
+#  "items": [
+#   {"id": "village:arctic_kennel", "name": "Sled Kennel and Shed", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_kennel.jpg", "function": "kennel",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_smokehouse", "name": "Smokehouse", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_smokehouse.jpg", "function": "smokehouse",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_trading_post", "name": "Trading Post", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_trading_post.jpg", "function": "trading_post",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

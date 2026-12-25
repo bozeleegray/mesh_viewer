@@ -285,3 +285,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dire_wolf.py",
+#  "items": [
+#   {"id": "detail:dire_wolf", "name": "Dire Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/dire_wolf.jpg", "hp": 37, "armor_class": 14, "challenge": 1.0, "stat_block": "Dire Wolf (SRD 5.1)", "engraved": "HP 37",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["arctic", "feywild", "forest", "grassland", "hills", "mountain"],
+#     "features": ["claws", "fur", "scars", "snarl", "tail"],
+#     "gear": ["boulder"],
+#     "pose": ["lunging"],
+#     "race": ["dire wolf"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

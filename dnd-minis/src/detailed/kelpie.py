@@ -462,3 +462,22 @@ def build(seed=1802):
 def measure_height(m):
     """Top of the poll above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kelpie.py",
+#  "items": [
+#   {"id": "detail:kelpie", "name": "Kelpie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/kelpie.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["water"],
+#     "features": ["pictish stone", "reversed hooves", "torn bridle", "weed mane", "weed tail"],
+#     "gear": ["bridle"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["stepping out of a loch, foreleg raised"],
+#     "race": ["kelpie"],
+#     "role": ["lure"],
+#     "weapons": ["bite", "hooves"]}}
+#  ]}
+# ///

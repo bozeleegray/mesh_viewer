@@ -41,3 +41,8 @@ class Human(RaceKit):
 
 
 KIT = Human()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/human.py", "race": {"key": "human", "name": "Human"}}
+# ///

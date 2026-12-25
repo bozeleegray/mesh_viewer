@@ -371,3 +371,14 @@ mead_hall.open_el = 72.0
 MEAD_HALL = {
     "mtn_mead_hall": ("Mead Hall", (3, 2), mead_hall),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_mead_hall.py",
+#  "items": [
+#   {"id": "village:mtn_mead_hall", "name": "Mead Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_mead_hall.jpg", "function": "mead_hall",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

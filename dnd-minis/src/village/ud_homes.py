@@ -370,3 +370,23 @@ UD_HOMES = {
     "ud_fungus_farm": ("Fungus Farm", (3, 2), fungus_farm),
     "ud_noble_house": ("Noble House Spire", (3, 3), noble_house),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_homes.py",
+#  "items": [
+#   {"id": "village:ud_fungus_farm", "name": "Fungus Farm", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_fungus_farm.jpg", "function": "fungus_farm",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"],
+#     "theme": ["mushroom"]}},
+#   {"id": "village:ud_noble_house", "name": "Noble House Spire", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/ud_noble_house.jpg", "function": "noble_house",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_stalagmite_house", "name": "Stalagmite House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_stalagmite_house.jpg", "function": "stalagmite_house",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

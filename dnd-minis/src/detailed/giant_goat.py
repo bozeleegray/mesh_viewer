@@ -338,3 +338,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_goat.py",
+#  "items": [
+#   {"id": "detail:giant_goat", "name": "Giant Goat", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/giant_goat.jpg", "hp": 19, "armor_class": 11, "challenge": 0.5, "stat_block": "Giant Goat (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["grassland", "hills", "mountain"],
+#     "features": ["beard", "cloven hooves", "shaggy coat", "spiral horns"],
+#     "pose": ["head lowered to charge"],
+#     "race": ["giant goat"],
+#     "role": ["charger"],
+#     "weapons": ["ram"]}}
+#  ]}
+# ///

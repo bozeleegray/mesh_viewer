@@ -30,3 +30,22 @@ def build(seed=7402):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_blue_dragon.py",
+#  "items": [
+#   {"id": "detail:young_blue_dragon", "name": "Young Blue Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_blue_dragon.jpg", "hp": 152, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Blue Dragon (SRD 5.1)", "engraved": "HP 152",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["lightning", "piercing", "slashing"],
+#     "environment": ["coast", "desert"],
+#     "features": ["claws", "frilled ears", "open mouth", "scales", "snout horn", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["lightning"],
+#     "pose": ["rearing"],
+#     "race": ["young blue dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

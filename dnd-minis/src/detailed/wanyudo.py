@@ -215,3 +215,20 @@ def build(seed=2741):
 def measure_height(m):
     """Top of the highest flame above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wanyudo.py",
+#  "items": [
+#   {"id": "detail:wanyudo", "name": "Wanyudo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/wanyudo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland"],
+#     "features": ["burning wheel", "flames", "head at the hub", "roaring face"],
+#     "origin": ["japanese"],
+#     "pose": ["rolling across the road, flames streaming back"],
+#     "race": ["wanyudo"],
+#     "role": ["soul thief"]}}
+#  ]}
+# ///

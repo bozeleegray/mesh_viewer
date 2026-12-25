@@ -281,3 +281,21 @@ def build(seed=9999):
 def measure_height(m):
     """Top of the wind bag above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fujin.py",
+#  "items": [
+#   {"id": "detail:fujin", "name": "Fujin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/fujin.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["mountain", "plane-of-air"],
+#     "features": ["cloud", "cloud scrolls", "demon-like god", "flying scarf", "tiger stripes", "wind bag", "wind-blown hair"],
+#     "gear": ["scarf", "tiger-skin loincloth", "wind bag"],
+#     "origin": ["japanese"],
+#     "pose": ["lunging forward on a cloud, wind bag arcing overhead, one fist high and one low"],
+#     "race": ["fujin"],
+#     "role": ["wind god"]}}
+#  ]}
+# ///

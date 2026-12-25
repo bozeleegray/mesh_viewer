@@ -494,3 +494,21 @@ def build(seed=1115):
 def measure_height(m):
     """Top of the comb above the base (the raised wings are higher)."""
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cockatrice_regent.py",
+#  "items": [
+#   {"id": "detail:cockatrice_regent", "name": "Cockatrice Regent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/cockatrice_regent.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "swamp"],
+#     "features": ["beak", "claws", "crown comb", "feathers", "scales", "serpent tail", "spurs", "wattles", "wings"],
+#     "gear": ["petrified warrior", "shield"],
+#     "pose": ["one foot on a petrified warrior, wings raised, beak agape"],
+#     "race": ["cockatrice"],
+#     "role": ["monster"],
+#     "weapons": ["beak", "talons"]}}
+#  ]}
+# ///

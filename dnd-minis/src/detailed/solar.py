@@ -191,3 +191,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/solar.py",
+#  "items": [
+#   {"id": "detail:solar", "name": "Solar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/solar.jpg", "hp": 243, "armor_class": 21, "challenge": 21.0, "stat_block": "Solar (SRD 5.1)", "engraved": "HP 243",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["celestial"],
+#     "damage": ["fire", "piercing", "radiant", "slashing"],
+#     "environment": ["astral-plane", "temple"],
+#     "features": ["breastplate", "feathered wings", "greatsword", "halo", "long hair", "robe"],
+#     "gear": ["greatsword", "halo"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["greatsword raised overhead"],
+#     "race": ["solar"],
+#     "resistance": ["bludgeoning", "piercing", "radiant", "slashing"],
+#     "role": ["champion"],
+#     "weapons": ["greatsword"]}}
+#  ]}
+# ///

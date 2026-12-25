@@ -376,3 +376,20 @@ def _disc(L, z0, r, t):
 def measure_height(m):
     """Top of the humped back, without bristles or wings, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chasme.py",
+#  "items": [
+#   {"id": "detail:chasme", "name": "Chasme", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/chasme.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss"],
+#     "features": ["bloated abdomen", "broken wall", "faceted eyes", "four legs", "hooked arms", "horned proboscis", "sleeping sentry", "wings"],
+#     "pose": ["climbing head down off a broken wall over a sleeping sentry"],
+#     "race": ["chasme"],
+#     "role": ["flyer"],
+#     "weapons": ["claws", "proboscis"]}}
+#  ]}
+# ///

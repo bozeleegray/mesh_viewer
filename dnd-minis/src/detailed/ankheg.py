@@ -294,3 +294,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ankheg.py",
+#  "items": [
+#   {"id": "detail:ankheg", "name": "Ankheg", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/ankheg.jpg", "hp": 39, "armor_class": 14, "challenge": 2.0, "stat_block": "Ankheg (SRD 5.1)", "engraved": "HP 39",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["acid", "slashing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "urban"],
+#     "features": ["antennae", "burrowing", "carapace", "compound eyes", "mandibles", "six legs"],
+#     "gear": ["fence post", "pitchfork"],
+#     "pose": ["bursting from the ground"],
+#     "race": ["ankheg"],
+#     "role": ["burrower"],
+#     "weapons": ["acid", "mandibles"]}}
+#  ]}
+# ///

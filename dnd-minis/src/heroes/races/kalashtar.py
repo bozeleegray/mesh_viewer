@@ -54,3 +54,8 @@ class Kalashtar(RaceKit):
 
 
 KIT = Kalashtar()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/kalashtar.py", "race": {"key": "kalashtar", "name": "Kalashtar"}}
+# ///

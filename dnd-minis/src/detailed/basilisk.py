@@ -261,3 +261,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/basilisk.py",
+#  "items": [
+#   {"id": "detail:basilisk", "name": "Basilisk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 10.0, "preview": "dnd-minis/previews/detail/basilisk.jpg", "hp": 52, "armor_class": 12, "challenge": 3.0, "stat_block": "Basilisk (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "poison"],
+#     "environment": ["caves", "desert", "forest", "hills", "jungle", "mountain", "plane-of-earth", "ruins"],
+#     "features": ["beaded scales", "bulging eyes", "eight legs", "fangs", "horns", "long tail", "spine crest"],
+#     "gear": ["petrified arm", "petrified shield"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["reared forequarters, staring"],
+#     "race": ["basilisk"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "petrifying gaze"]}}
+#  ]}
+# ///

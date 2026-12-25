@@ -379,3 +379,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_scorpion.py",
+#  "items": [
+#   {"id": "detail:giant_scorpion", "name": "Giant Scorpion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/giant_scorpion.jpg", "hp": 52, "armor_class": 15, "challenge": 3.0, "stat_block": "Giant Scorpion (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["desert", "forest", "jungle", "shadowfell"],
+#     "features": ["carapace", "eight legs", "pincers", "segmented tail", "stinger"],
+#     "gear": ["bones", "dagger"],
+#     "pose": ["sting raised"],
+#     "race": ["giant scorpion"],
+#     "role": ["predator"],
+#     "weapons": ["pincers", "sting"]}}
+#  ]}
+# ///

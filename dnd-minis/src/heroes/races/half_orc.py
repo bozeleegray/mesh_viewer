@@ -49,3 +49,8 @@ class HalfOrc(RaceKit):
 
 
 KIT = HalfOrc()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/half_orc.py", "race": {"key": "half_orc", "name": "Half-Orc"}}
+# ///

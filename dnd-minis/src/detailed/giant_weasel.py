@@ -278,3 +278,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_weasel.py",
+#  "items": [
+#   {"id": "detail:giant_weasel", "name": "Giant Weasel", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/giant_weasel.jpg", "hp": 9, "armor_class": 13, "challenge": 0.125, "stat_block": "Giant Weasel (SRD 5.1)", "engraved": "HP 9",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "forest", "grassland", "hills"],
+#     "features": ["long tail", "pale belly", "sleek fur", "whiskers"],
+#     "gear": ["egg", "leaves", "nest"],
+#     "pose": ["bounding, head raised"],
+#     "race": ["giant weasel"],
+#     "role": ["hunter"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

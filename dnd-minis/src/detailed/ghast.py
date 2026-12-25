@@ -218,3 +218,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ghast.py",
+#  "items": [
+#   {"id": "detail:ghast", "name": "Ghast", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/ghast.jpg", "hp": 36, "armor_class": 13, "challenge": 2.0, "stat_block": "Ghast (SRD 5.1)", "engraved": "HP 36",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "mountain", "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"],
+#     "features": ["bloated belly", "claws", "fangs", "long tongue", "sores"],
+#     "immunity": ["poison"],
+#     "pose": ["loping on all fours"],
+#     "race": ["ghast"],
+#     "resistance": ["necrotic"],
+#     "role": ["ghoul-lord"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -487,3 +487,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hunter.py",
+#  "items": [
+#   {"id": "detail:hunter", "name": "Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/hunter.jpg", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["urban"],
+#     "features": ["beard", "boots", "feather", "fringe", "fur", "hood", "scar"],
+#     "gear": ["arrows", "bracer", "fox tail", "hunting horn", "pouch", "quiver", "rabbits"],
+#     "pose": ["stalking"],
+#     "race": ["human"],
+#     "role": ["hunter"],
+#     "weapons": ["knife", "shortbow"]}}
+#  ]}
+# ///

@@ -183,3 +183,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/piercer.py",
+#  "items": [
+#   {"id": "detail:piercer", "name": "Piercer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/piercer.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["cave base", "fanged mouth", "single eye", "stalactite shell"],
+#     "gear": ["shield", "spear"],
+#     "pose": ["driven point-first into the floor"],
+#     "race": ["piercer"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "drop"]}}
+#  ]}
+# ///

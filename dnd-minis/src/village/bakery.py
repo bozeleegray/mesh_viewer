@@ -286,3 +286,14 @@ bakery.open_el = 72.0
 BAKERY = {
     "rustic_bakery": ("Bakery", (2, 2), bakery),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/bakery.py",
+#  "items": [
+#   {"id": "village:rustic_bakery", "name": "Bakery", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_bakery.jpg", "function": "bakery",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

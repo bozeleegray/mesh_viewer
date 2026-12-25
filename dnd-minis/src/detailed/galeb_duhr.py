@@ -280,3 +280,20 @@ def build(seed=1131):
 def measure_height(m):
     """Top of the boulder (without the pine) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/galeb_duhr.py",
+#  "items": [
+#   {"id": "detail:galeb_duhr", "name": "Galeb Duhr", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.7, "preview": "dnd-minis/previews/detail/galeb_duhr.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["hills", "mountain", "plane-of-earth"],
+#     "features": ["boulder body", "moss beard", "pine sapling", "waking boulder"],
+#     "pose": ["beckoning, hand on a waking boulder"],
+#     "race": ["galeb duhr"],
+#     "role": ["stone guardian"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

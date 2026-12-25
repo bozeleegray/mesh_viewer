@@ -384,3 +384,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_bat.py",
+#  "items": [
+#   {"id": "detail:giant_bat", "name": "Giant Bat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/giant_bat.jpg", "hp": 22, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Bat (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "forest", "underdark"],
+#     "features": ["claws", "fangs", "fur", "open mouth", "tail", "wings"],
+#     "gear": ["stalagmite"],
+#     "pose": ["swooping"],
+#     "race": ["giant bat"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

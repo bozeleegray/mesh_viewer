@@ -88,3 +88,8 @@ class Tortle(RaceKit):
 
 
 KIT = Tortle()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/tortle.py", "race": {"key": "tortle", "name": "Tortle"}}
+# ///

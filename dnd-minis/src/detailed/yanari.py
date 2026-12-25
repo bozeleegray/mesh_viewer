@@ -350,3 +350,22 @@ def build(seed=8989):
 def measure_height(m):
     """Top of the beams above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yanari.py",
+#  "items": [
+#   {"id": "detail:yanari", "name": "Yanari", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/yanari.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["urban"],
+#     "features": ["doorway", "falling dust", "horns", "house corner", "plaster cracks", "swarm of tiny oni", "tiger-stripe loincloths", "tusks", "veranda step", "wild hair", "window"],
+#     "gear": ["folding screen", "rice bowl", "shutter", "sliding door", "teakettle"],
+#     "origin": ["japanese"],
+#     "pose": ["swarming over a house corner, shaking it"],
+#     "race": ["yanari"],
+#     "role": ["house rattler swarm"],
+#     "weapons": ["mallet"]}}
+#  ]}
+# ///

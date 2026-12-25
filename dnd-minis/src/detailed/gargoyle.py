@@ -822,3 +822,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gargoyle.py",
+#  "items": [
+#   {"id": "detail:gargoyle", "name": "Gargoyle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/gargoyle.jpg", "hp": 52, "armor_class": 15, "challenge": 2.0, "stat_block": "Gargoyle (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["hills", "laboratory", "mountain", "plane-of-earth", "ruins", "temple", "tomb", "underdark", "urban"],
+#     "features": ["claws", "digitigrade", "fangs", "horns", "hunched", "pointed ears", "snarl", "spade tail", "tail", "tusks", "wings"],
+#     "gear": ["merlon", "rubble", "skull"],
+#     "immunity": ["poison"],
+#     "pose": ["crouching"],
+#     "race": ["gargoyle"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

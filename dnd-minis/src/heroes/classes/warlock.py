@@ -213,3 +213,8 @@ class Warlock(ClassKit):
 
 
 KIT = Warlock()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/warlock.py", "class": {"key": "warlock", "name": "Warlock"}}
+# ///

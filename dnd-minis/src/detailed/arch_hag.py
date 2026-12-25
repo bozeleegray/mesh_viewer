@@ -259,3 +259,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/arch_hag.py",
+#  "items": [
+#   {"id": "detail:arch_hag", "name": "Arch-hag", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/arch_hag.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "forest", "swamp"],
+#     "features": ["antler crown", "clawed hand", "long hair", "moss gown", "pointed ears", "thorns"],
+#     "gear": ["moss mantle", "seed-pod staff", "tatters", "thorn crown"],
+#     "pose": ["standing tall, staff planted, free hand raised in a binding gesture"],
+#     "race": ["arch-hag"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "staff"]}}
+#  ]}
+# ///

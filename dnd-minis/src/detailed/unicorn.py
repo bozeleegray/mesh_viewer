@@ -288,3 +288,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/unicorn.py",
+#  "items": [
+#   {"id": "detail:unicorn", "name": "Unicorn", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/unicorn.jpg", "hp": 67, "armor_class": 12, "challenge": 5.0, "stat_block": "Unicorn (SRD 5.1)", "engraved": "HP 67",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["feywild", "forest", "jungle"],
+#     "features": ["cloven hooves", "feathered fetlocks", "flowing mane", "goat beard", "horse", "lion tail", "spiral horn"],
+#     "immunity": ["poison"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["stepping, foreleg raised, head high"],
+#     "race": ["unicorn"],
+#     "role": ["guardian"],
+#     "weapons": ["hooves", "horn"]}}
+#  ]}
+# ///

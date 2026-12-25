@@ -419,3 +419,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/violet_fungus.py",
+#  "items": [
+#   {"id": "detail:violet_fungus", "name": "Violet Fungus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/violet_fungus.jpg", "hp": 18, "armor_class": 5, "challenge": 0.25, "stat_block": "Violet Fungus (SRD 5.1)", "engraved": "HP 18",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["necrotic"],
+#     "environment": ["caves", "forest", "swamp", "underdark"],
+#     "features": ["mushroom cap", "stalk", "tendrils"],
+#     "gear": ["bone", "rusted helm", "skull"],
+#     "pose": ["leaning"],
+#     "race": ["violet fungus"],
+#     "role": ["monster"],
+#     "theme": ["mushroom"]}}
+#  ]}
+# ///

@@ -214,3 +214,14 @@ def beacon(seed=181):
 MTN_BEACON = {
     "mtn_beacon": ("Beacon Tower", (1, 1), beacon),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_beacon.py",
+#  "items": [
+#   {"id": "village:mtn_beacon", "name": "Beacon Tower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/mtn_beacon.jpg", "function": "beacon",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

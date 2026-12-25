@@ -345,3 +345,14 @@ forest_lantern_market.open_view = (("awning_l", "awning_c", "awning_r"), ("awnin
 FOREST_MARKET = {
     "forest_lantern_market": ("Lantern Market Platform", (3, 2), forest_lantern_market),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_market.py",
+#  "items": [
+#   {"id": "village:forest_lantern_market", "name": "Lantern Market Platform", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_lantern_market.jpg", "function": "forest_lantern_market",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

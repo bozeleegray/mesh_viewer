@@ -95,3 +95,22 @@ def build(seed=5454):
 def measure_height(m):
     """Crown of the head (horns excluded) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kobold_sorcerer.py",
+#  "items": [
+#   {"id": "detail:kobold_sorcerer", "name": "Kobold Sorcerer", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/kobold_sorcerer.jpg", "hp_note": "Kobold caster", "engraved": "Kobold caster",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["arctic", "caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"],
+#     "features": ["claws", "digitigrade", "flames", "horns", "scales", "spines", "tail"],
+#     "gear": ["bone necklace", "crystal staff", "mantle", "rope belt"],
+#     "origin": ["germanic"],
+#     "pose": ["crouched, staff planted, spell raised"],
+#     "race": ["kobold"],
+#     "role": ["caster"],
+#     "weapons": ["fire", "staff"]}}
+#  ]}
+# ///

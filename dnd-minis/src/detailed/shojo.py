@@ -271,3 +271,21 @@ def build(seed=10909):
 def measure_height(m):
     """Top of its head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shojo.py",
+#  "items": [
+#   {"id": "detail:shojo", "name": "Shojo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/shojo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "water"],
+#     "features": ["ape-like", "curling waves", "furred face", "karaori kimono", "long arms", "long red hair", "sake", "wind-swept mane"],
+#     "gear": ["fan", "sake jar", "sake ladle"],
+#     "origin": ["japanese"],
+#     "pose": ["dancing on a rock with a sake ladle"],
+#     "race": ["shojo"],
+#     "role": ["sea sprite"]}}
+#  ]}
+# ///

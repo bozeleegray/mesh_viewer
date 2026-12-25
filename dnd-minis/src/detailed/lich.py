@@ -274,3 +274,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lich.py",
+#  "items": [
+#   {"id": "detail:lich", "name": "Lich", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/lich.jpg", "hp": 135, "armor_class": 17, "challenge": 21.0, "stat_block": "Lich (SRD 5.1)", "engraved": "HP 135",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["cold", "necrotic"],
+#     "environment": ["laboratory", "ruins", "shadowfell", "tomb"],
+#     "features": ["glowing eyes", "high collar", "ritual circle", "skeletal hands", "skull"],
+#     "gear": ["candles", "crown", "phylactery", "robes", "staff", "tome"],
+#     "immunity": ["bludgeoning", "piercing", "poison", "slashing"],
+#     "pose": ["conjuring an orb, staff in hand"],
+#     "race": ["lich"],
+#     "resistance": ["cold", "lightning", "necrotic"],
+#     "role": ["spellcaster"],
+#     "weapons": ["spells", "staff"]}}
+#  ]}
+# ///

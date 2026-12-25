@@ -312,3 +312,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/flesh_golem.py",
+#  "items": [
+#   {"id": "detail:flesh_golem", "name": "Flesh Golem", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/flesh_golem.jpg", "hp": 93, "armor_class": 9, "challenge": 5.0, "stat_block": "Flesh Golem (SRD 5.1)", "engraved": "HP 93",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["any"],
+#     "features": ["hunched", "mismatched limbs", "riveted plate", "stitches"],
+#     "gear": ["chain", "iron plate", "manacle", "staples"],
+#     "immunity": ["bludgeoning", "lightning", "piercing", "poison", "slashing"],
+#     "pose": ["lurching forward"],
+#     "race": ["flesh golem"],
+#     "role": ["brute"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

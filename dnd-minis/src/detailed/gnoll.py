@@ -624,3 +624,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gnoll.py",
+#  "items": [
+#   {"id": "detail:gnoll", "name": "Gnoll", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/gnoll.jpg", "hp": 22, "armor_class": 15, "challenge": 0.5, "stat_block": "Gnoll (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["abyss", "desert", "forest", "grassland", "hills", "jungle", "mountain", "urban"],
+#     "features": ["claws", "digitigrade", "fur", "loincloth", "mane", "open mouth", "spots", "tail"],
+#     "gear": ["bone", "necklace", "rope", "skull"],
+#     "pose": ["stalking"],
+#     "race": ["gnoll"],
+#     "role": ["raider"],
+#     "weapons": ["spear"]}}
+#  ]}
+# ///

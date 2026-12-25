@@ -18,3 +18,8 @@ class Kenku(AvianKit):
 
 
 KIT = Kenku()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/kenku.py", "race": {"key": "kenku", "name": "Kenku"}}
+# ///

@@ -611,3 +611,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/beholder.py",
+#  "items": [
+#   {"id": "detail:beholder", "name": "Beholder", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/beholder.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["central eye", "chitin plates", "eye ray", "fanged maw", "floating", "ten eyestalks"],
+#     "gear": ["bones", "coins", "shield", "sword", "treasure chest"],
+#     "pose": ["hovering over its hoard, firing a disintegration ray"],
+#     "race": ["beholder"],
+#     "role": ["tyrant"],
+#     "weapons": ["bite", "eye rays"]}}
+#  ]}
+# ///

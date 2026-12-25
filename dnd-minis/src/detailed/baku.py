@@ -468,3 +468,22 @@ def build(seed=8181):
 def measure_height(m):
     """Top of the skull above the base top (mane and tail excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/baku.py",
+#  "items": [
+#   {"id": "detail:baku", "name": "Baku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/baku.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["urban"],
+#     "features": ["curled mane", "fan ears", "flame tufts", "nightmare spirit", "ox tail", "tatami", "tiger stripes", "trunk", "tusks"],
+#     "gear": ["candle stand", "folding fan", "pillow", "quilt"],
+#     "origin": ["chinese", "japanese"],
+#     "pose": ["one paw on the quilt, drawing a nightmare out of a pillow with its trunk"],
+#     "race": ["baku"],
+#     "role": ["guardian"],
+#     "weapons": ["claws", "tusks"]}}
+#  ]}
+# ///

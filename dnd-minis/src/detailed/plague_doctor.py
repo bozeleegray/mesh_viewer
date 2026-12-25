@@ -433,3 +433,22 @@ def build(seed=2512):
 def measure_height(m):
     """Top of the hat above the base top (the staff's crook excluded)."""
     return CROWN
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/plague_doctor.py",
+#  "items": [
+#   {"id": "detail:plague_doctor", "name": "Plague Doctor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/plague_doctor.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["urban"],
+#     "features": ["beaked mask", "gauntlets", "long coat", "shoulder cape", "wide-brimmed hat"],
+#     "gear": ["censer", "flask", "pouch", "satchel", "vials"],
+#     "pose": ["standing, holding up a flask"],
+#     "race": ["human"],
+#     "role": ["healer"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

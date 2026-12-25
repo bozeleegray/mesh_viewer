@@ -316,3 +316,13 @@ routes:
   - {name: dock to the Dry Gallery, width: 1, kinds: [stone_floor], from: AN16, to: AN10}
   - {name: beach to Chapel Rock, width: 1, kinds: [sand, water_shallow, grass, beach_rocks, rock_pool],
      from: N10, to: T27}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/cave_sea.yaml",
+#  "items": [
+#   {"id": "maps:cave_sea", "name": "The Gullhead Sea Caves", "kind": "map", "preview": "dnd-maps/previews/cave_sea_player.png", "description": "Tidal caves under the Gullhead, where smugglers land their cargo between the tides", "uses": {"detail:bandit_captain": 1, "detail:bandit_crossbow": 3, "detail:bandit_dagger": 4, "detail:ghost": 1, "detail:giant_crab": 3, "detail:reef_shark": 2, "detail:sahuagin": 3, "detail:sea_hag": 1},
+#    "tags": {
+#     "environment": ["caves", "coast", "water"]}}
+#  ]}
+# ///

@@ -54,3 +54,8 @@ class Satyr(RaceKit):
 
 
 KIT = Satyr()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/satyr.py", "race": {"key": "satyr", "name": "Satyr"}}
+# ///

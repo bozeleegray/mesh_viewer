@@ -421,3 +421,15 @@ jp_samurai_residence.open_view = (("gate_roof", "house_roof"),)
 JP_SAMURAI_RESIDENCE = {
     "jp_samurai_residence": ("Warrior's Residence", (3, 3), jp_samurai_residence),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_samurai_residence.py",
+#  "items": [
+#   {"id": "village:jp_samurai_residence", "name": "Warrior's Residence", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_samurai_residence.jpg", "function": "jp_samurai_residence",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

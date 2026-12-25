@@ -296,3 +296,14 @@ lift_station.open_view = (("roof",),)
 MTN_LIFT_STATION = {
     "mtn_lift_station": ("Rope Lift Station", (2, 2), lift_station),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_lift_station.py",
+#  "items": [
+#   {"id": "village:mtn_lift_station", "name": "Rope Lift Station", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_lift_station.jpg", "function": "lift_station",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

@@ -162,3 +162,22 @@ def build(seed=4848):
 def measure_height(m):
     """Top of the head above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kusarikku.py",
+#  "items": [
+#   {"id": "detail:kusarikku", "name": "Kusarikku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/kusarikku.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple", "urban"],
+#     "features": ["beard", "bull ears", "bull horns", "bull legs", "hooves", "tail"],
+#     "gear": ["arm bands", "belt"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["walking upright, lance planted"],
+#     "race": ["kusarikku"],
+#     "role": ["guardian"],
+#     "weapons": ["lance"]}}
+#  ]}
+# ///

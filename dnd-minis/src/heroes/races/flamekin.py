@@ -53,3 +53,8 @@ class Flamekin(RaceKit):
 
 
 KIT = Flamekin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/flamekin.py", "race": {"key": "flamekin", "name": "Flamekin"}}
+# ///

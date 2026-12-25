@@ -344,3 +344,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_lizard.py",
+#  "items": [
+#   {"id": "detail:giant_lizard", "name": "Giant Lizard", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/giant_lizard.jpg", "hp": 19, "armor_class": 12, "challenge": 0.25, "stat_block": "Giant Lizard (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["coast", "desert", "forest", "grassland", "jungle", "ruins", "swamp", "underdark"],
+#     "features": ["beaded scales", "claws", "dorsal crest", "forked tongue", "long tail"],
+#     "gear": ["boulder"],
+#     "pose": ["climbing a boulder"],
+#     "race": ["giant lizard"],
+#     "role": ["mount"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

@@ -173,3 +173,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/scarecrow.py",
+#  "items": [
+#   {"id": "detail:scarecrow", "name": "Scarecrow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/scarecrow.jpg", "hp": 36, "armor_class": 11, "challenge": 1.0, "stat_block": "Scarecrow (Monster Manual 2014)", "engraved": "HP 36",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["slashing"],
+#     "environment": ["grassland", "ruins"],
+#     "features": ["crow", "patched coat", "pumpkin head", "sickle claws", "straw"],
+#     "gear": ["hat", "pole"],
+#     "immunity": ["poison"],
+#     "pose": ["stepping off its pole, claw raised"],
+#     "race": ["scarecrow"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["horror"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["sickle claws"]}}
+#  ]}
+# ///

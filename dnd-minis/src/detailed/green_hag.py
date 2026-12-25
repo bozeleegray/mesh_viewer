@@ -256,3 +256,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/green_hag.py",
+#  "items": [
+#   {"id": "detail:green_hag", "name": "Green Hag", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/green_hag.jpg", "hp": 82, "armor_class": 17, "challenge": 3.0, "stat_block": "Green Hag (SRD 5.1)", "engraved": "HP 82",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["slashing"],
+#     "environment": ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp", "urban"],
+#     "features": ["cauldron", "hooked nose", "hunched", "lank hair", "long claws", "warts"],
+#     "gear": ["cauldron", "charms", "rags", "shawl", "skull staff"],
+#     "pose": ["stooping over a cauldron, leaning on a staff"],
+#     "race": ["green hag"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "staff"]}}
+#  ]}
+# ///

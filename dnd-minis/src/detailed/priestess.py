@@ -506,3 +506,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/priestess.py",
+#  "items": [
+#   {"id": "detail:priestess", "name": "Village Priestess", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/priestess.jpg", "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)", "engraved": "HP 27 (Priest)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["urban"],
+#     "features": ["robe", "stole", "veil", "wimple"],
+#     "gear": ["candlestick", "cord girdle", "holy book", "holy symbol", "offering bowl"],
+#     "pose": ["standing"],
+#     "race": ["human"],
+#     "role": ["priest"]}}
+#  ]}
+# ///

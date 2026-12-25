@@ -200,3 +200,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dretch.py",
+#  "items": [
+#   {"id": "detail:dretch", "name": "Dretch", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/dretch.jpg", "hp": 18, "armor_class": 11, "challenge": 0.25, "stat_block": "Dretch (SRD 5.1)", "engraved": "HP 18",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss"],
+#     "features": ["fangs", "fetid cloud", "pot belly", "ragged ears", "warts"],
+#     "immunity": ["poison"],
+#     "pose": ["shambling, claw dragging"],
+#     "race": ["dretch"],
+#     "resistance": ["cold", "fire", "lightning"],
+#     "role": ["minion"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

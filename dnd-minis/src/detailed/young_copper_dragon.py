@@ -30,3 +30,22 @@ def build(seed=7407):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_copper_dragon.py",
+#  "items": [
+#   {"id": "detail:young_copper_dragon", "name": "Young Copper Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_copper_dragon.jpg", "hp": 119, "armor_class": 17, "challenge": 7.0, "stat_block": "Young Copper Dragon (SRD 5.1)", "engraved": "HP 119",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["acid", "piercing", "slashing"],
+#     "environment": ["hills"],
+#     "features": ["claws", "heavy brow", "open mouth", "scales", "segmented horns", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["acid"],
+#     "pose": ["rearing"],
+#     "race": ["young copper dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

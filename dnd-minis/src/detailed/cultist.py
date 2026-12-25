@@ -739,3 +739,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cultist.py",
+#  "items": [
+#   {"id": "detail:cultist", "name": "Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/cultist.jpg", "hp": 9, "armor_class": 12, "challenge": 0.125, "stat_block": "Cultist (SRD 5.1)", "engraved": "HP 9",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["slashing"],
+#     "environment": ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"],
+#     "features": ["hood", "robe"],
+#     "gear": ["amulet", "book", "rope belt"],
+#     "pose": ["standing"],
+#     "race": ["human"],
+#     "role": ["cultist"],
+#     "weapons": ["sickle"]}}
+#  ]}
+# ///

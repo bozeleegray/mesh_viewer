@@ -412,3 +412,23 @@ def build(seed=71):
 def measure_height(m):
     """Crown of the head above the base top (horns and wings excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/succubus.py",
+#  "items": [
+#   {"id": "detail:succubus", "name": "Succubus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.5, "preview": "dnd-minis/previews/detail/succubus.jpg", "hp": 71, "armor_class": 15, "challenge": 4.0, "stat_block": "Succubus (SRD 5.2)", "engraved": "HP 71",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["psychic"],
+#     "environment": ["any"],
+#     "features": ["barbed tail", "bat wings", "curved horns", "long hair", "rose petals", "standing collar", "steps"],
+#     "gear": ["girdle", "goblet", "gown", "helmet", "mask", "sword"],
+#     "pose": ["standing on a stair, mask lowered in one hand, the other beckoning"],
+#     "race": ["succubus"],
+#     "resistance": ["cold", "fire", "poison", "psychic"],
+#     "role": ["tempter"],
+#     "weapons": ["charm", "claws"]}}
+#  ]}
+# ///

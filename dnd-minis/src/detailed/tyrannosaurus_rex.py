@@ -348,3 +348,21 @@ def build(seed=1093):
 def measure_height(m):
     """Top of the skull above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tyrannosaurus_rex.py",
+#  "items": [
+#   {"id": "detail:tyrannosaurus_rex", "name": "Tyrannosaurus Rex", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/tyrannosaurus_rex.jpg", "hp": 136, "armor_class": 13, "challenge": 8.0, "stat_block": "Tyrannosaurus Rex (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["grassland", "jungle"],
+#     "features": ["bristle mane", "ferns", "horned brows", "horned skull", "huge jaws", "rib bones", "scaly hide", "scarred snout", "tail", "tiny two-clawed arms"],
+#     "pose": ["striding, one foot on a horned skull, head turned to its left with open jaws"],
+#     "race": ["tyrannosaurus rex"],
+#     "role": ["apex predator"],
+#     "weapons": ["bite", "tail"]}}
+#  ]}
+# ///

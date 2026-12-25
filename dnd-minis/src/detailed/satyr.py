@@ -489,3 +489,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t, INFO)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/satyr.py",
+#  "items": [
+#   {"id": "detail:satyr", "name": "Satyr", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/satyr.jpg", "hp": 31, "armor_class": 14, "challenge": 0.5, "stat_block": "Satyr (SRD 5.1)", "engraved": "HP 31",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["feywild", "forest", "hills", "jungle"],
+#     "features": ["curly hair", "fur", "goat legs", "goatee", "hooves", "horns", "musical instrument", "pointed ears", "tail"],
+#     "gear": ["acorn", "baldric", "ivy wreath", "panpipes", "scabbard", "toadstools", "tree stump", "wineskin"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["dancing, playing panpipes"],
+#     "race": ["satyr"],
+#     "role": ["reveller"],
+#     "weapons": ["shortsword"]}}
+#  ]}
+# ///
