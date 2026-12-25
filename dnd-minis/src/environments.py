@@ -206,6 +206,7 @@ ENVIRONMENTS = {
     "barlgura": ("assigned", ["abyss"]),
     "fomorian": ("assigned", ["caves", "underdark"]),
     "yochlol": ("assigned", ["abyss", "underdark"]),
+    "gas_spore_fungus": ("assigned", ["caves", "underdark"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
     "horned_devil": ("srd", ["nine-hells"]),
