@@ -28,7 +28,8 @@ from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 import tagging  # noqa: E402
 
-MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wolf": "detailed.wolf",
+MODELS = {"poltergeist": "detailed.poltergeist",
+          "ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wolf": "detailed.wolf",
           "dire_wolf": "detailed.dire_wolf", "giant_rat": "detailed.rat", "boar": "detailed.boar",
           "giant_bat": "detailed.giant_bat", "owlbear": "detailed.owlbear", "ogre": "detailed.ogre",
           "young_dragon": "detailed.young_dragon", "ghost": "detailed.ghost",

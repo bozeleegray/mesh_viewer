@@ -210,6 +210,7 @@ ENVIRONMENTS = {
     "yochlol": ("assigned", ["abyss", "underdark"]),
     "gas_spore_fungus": ("assigned", ["caves", "underdark"]),
     "ultroloth": ("assigned", ["abyss", "nine-hells"]),
+    "poltergeist": ("assigned", ["ruins", "tomb", "urban"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
     "horned_devil": ("srd", ["nine-hells"]),
