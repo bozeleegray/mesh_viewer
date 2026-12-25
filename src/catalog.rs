@@ -678,10 +678,10 @@ mod tests {
         let mut f = Filter::default();
         f.toggle("theme", "mushroom");
         f.toggle("environment", "underdark");
-        let fungi = ["detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus", "village:ud_fungus_farm"];
-        assert_eq!(keys(&c, &f), fungi.map(String::from).into());
+        let fungi = ["detail:gas_spore_fungus", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus", "village:ud_fungus_farm"];
+        assert_eq!(keys(&c, &f), fungi.iter().map(|s| s.to_string()).collect());
         f.include_any = true; // heroes are "any" but not mushrooms
-        assert_eq!(keys(&c, &f).len(), 4);
+        assert_eq!(keys(&c, &f).len(), fungi.len());
         for facet in ["environment", "kind"] {
             for (v, n) in c.facet_counts(facet, &Filter::default(), None) {
                 let mut f = Filter::default();

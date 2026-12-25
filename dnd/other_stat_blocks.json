@@ -216,7 +216,41 @@
 "name": "Young Remorhaz",
 "resistance": [],
 "vulnerability": []
+},
+{
+"ac": 14,
+"cr": 6,
+"deals": [
+"cold"
+],
+"edition": "Monster Manual 2024",
+"hp": 97,
+"immunity": [],
+"name": "Merfolk Wavebender",
+"resistance": [
+"cold"
+],
+"vulnerability": []
+},
+{
+"ac": 9,
+"cr": 1,
+"deals": [
+"acid",
+"psychic"
+],
+"edition": "Monster Manual 2024",
+"hp": 37,
+"immunity": [],
+"name": "Psychic Gray Ooze",
+"resistance": [
+"acid",
+"cold",
+"fire",
+"psychic"
+],
+"vulnerability": []
 }
 ],
-"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1)."
+"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014, or 2024 where the edition says so) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1). Merfolk Wavebender and Psychic Gray Ooze: Monster Manual (2024), as listed on aidedd.org."
 }

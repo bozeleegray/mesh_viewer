@@ -135,4 +135,5 @@ MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
 # key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block
 # that is neither the figure's name nor a stand-in named in parentheses. Picked by the hit points engraved.
 STAT_BLOCKS = {
+    "merfolk_wavebender_breaker": "Merfolk Wavebender",
 }
