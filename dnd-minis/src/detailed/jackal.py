@@ -259,3 +259,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jackal.py",
+#  "items": [
+#   {"id": "detail:jackal", "name": "Jackal", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/jackal.jpg", "hp": 3, "armor_class": 12, "challenge": 0.0, "stat_block": "Jackal (SRD 5.1)", "engraved": "HP 3",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "grassland", "ruins", "shadowfell"],
+#     "features": ["bushy tail", "claws", "dark saddle", "lean build", "open jaws", "pointed ears"],
+#     "gear": ["bones", "pebbles"],
+#     "pose": ["trotting, head up, yipping, one paw lifted"],
+#     "race": ["jackal"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

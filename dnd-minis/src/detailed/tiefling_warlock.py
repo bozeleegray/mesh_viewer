@@ -507,3 +507,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tiefling_warlock.py",
+#  "items": [
+#   {"id": "detail:tiefling_warlock", "name": "Tiefling Warlock", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/tiefling_warlock.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["boots", "cape", "coat", "horns", "long hair", "magic effect", "pointed ears", "tail"],
+#     "gear": ["orb", "pact tome"],
+#     "pose": ["standing"],
+#     "race": ["tiefling"],
+#     "role": ["warlock"]}}
+#  ]}
+# ///

@@ -311,3 +311,22 @@ def first_hit_up(f, start, goal):
 def measure_height(m):
     """Crown of the head above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fenrir.py",
+#  "items": [
+#   {"id": "detail:fenrir", "name": "Fenrir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.8, "preview": "dnd-minis/previews/detail/fenrir.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["forest", "mountain"],
+#     "features": ["anchor stones", "burst chains", "giant wolf", "silk-ribbon fetter", "slaver stream", "sword in jaws"],
+#     "gear": ["broken chains", "silk-ribbon fetter", "sword gag"],
+#     "origin": ["norse"],
+#     "pose": ["straining back against its fetter, jaws gagged open by a sword"],
+#     "race": ["fenrir"],
+#     "role": ["bound world-wolf"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

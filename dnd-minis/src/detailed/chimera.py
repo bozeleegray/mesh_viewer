@@ -312,3 +312,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chimera.py",
+#  "items": [
+#   {"id": "detail:chimera", "name": "Chimera", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/chimera.jpg", "hp": 114, "armor_class": 14, "challenge": 6.0, "stat_block": "Chimera (SRD 5.1)", "engraved": "HP 114",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning", "fire", "piercing", "slashing"],
+#     "environment": ["arctic", "desert", "feywild", "forest", "grassland", "hills", "mountain", "sewer", "swamp", "underdark", "water"],
+#     "features": ["bat wings", "dragon head", "goat head", "lion head", "mane", "ram horns", "three heads"],
+#     "gear": ["charred shield"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["stalking low, dragon head reared over the back"],
+#     "race": ["chimera"],
+#     "role": ["flying predator"],
+#     "weapons": ["bite", "claws", "fire breath", "horns"]}}
+#  ]}
+# ///

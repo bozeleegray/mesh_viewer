@@ -446,3 +446,22 @@ def build(seed=2667):
 def measure_height(m):
     """Top of the hat above the base top."""
     return CROWN
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gravedigger.py",
+#  "items": [
+#   {"id": "detail:gravedigger", "name": "Gravedigger", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.5, "preview": "dnd-minis/previews/detail/gravedigger.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["tomb", "urban"],
+#     "features": ["beard", "headstone", "patched coat", "raven", "scarf", "slouch hat"],
+#     "gear": ["keys", "lantern", "rope"],
+#     "pose": ["standing stooped, holding up a lantern"],
+#     "race": ["human"],
+#     "role": ["commoner"],
+#     "weapons": ["spade"]}}
+#  ]}
+# ///

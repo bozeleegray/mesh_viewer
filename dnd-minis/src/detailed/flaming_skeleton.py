@@ -228,3 +228,21 @@ def _r(r):
 def measure_height(m):
     """Crown of the skull, without the flames, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/flaming_skeleton.py",
+#  "items": [
+#   {"id": "detail:flaming_skeleton", "name": "Flaming Skeleton", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/flaming_skeleton.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["burning bones", "fireball", "flaming skull", "furnace rib cage"],
+#     "gear": ["charred kilt", "rope belt"],
+#     "pose": ["striding, scepter raised, about to hurl a fireball"],
+#     "race": ["skeleton"],
+#     "role": ["fire thrower"],
+#     "weapons": ["flame scepter", "hurled flame"]}}
+#  ]}
+# ///

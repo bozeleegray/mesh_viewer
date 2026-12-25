@@ -39,3 +39,8 @@ class Vedalken(RaceKit):
 
 
 KIT = Vedalken()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/vedalken.py", "race": {"key": "vedalken", "name": "Vedalken"}}
+# ///

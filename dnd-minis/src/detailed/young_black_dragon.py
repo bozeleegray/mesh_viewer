@@ -30,3 +30,22 @@ def build(seed=7403):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_black_dragon.py",
+#  "items": [
+#   {"id": "detail:young_black_dragon", "name": "Young Black Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_black_dragon.jpg", "hp": 127, "armor_class": 18, "challenge": 7.0, "stat_block": "Young Black Dragon (SRD 5.1)", "engraved": "HP 127",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["acid", "piercing", "slashing"],
+#     "environment": ["swamp"],
+#     "features": ["claws", "forward-curving horns", "open mouth", "scales", "skull-like face", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["acid"],
+#     "pose": ["rearing"],
+#     "race": ["young black dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

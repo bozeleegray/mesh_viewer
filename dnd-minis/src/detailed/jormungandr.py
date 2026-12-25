@@ -158,3 +158,21 @@ def build(seed=2083):
 def measure_height(m):
     """Crown of the skull above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jormungandr.py",
+#  "items": [
+#   {"id": "detail:jormungandr", "name": "Jörmungandr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.3, "preview": "dnd-minis/previews/detail/jormungandr.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["biting own tail", "dorsal fin crest", "horns", "ring of coils", "sea serpent", "venom drops", "waves"],
+#     "origin": ["norse"],
+#     "pose": ["coiled in a ring through the sea, biting its own tail"],
+#     "race": ["jormungandr"],
+#     "role": ["world serpent"],
+#     "weapons": ["bite", "venom"]}}
+#  ]}
+# ///

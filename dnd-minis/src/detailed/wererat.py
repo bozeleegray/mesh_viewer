@@ -277,3 +277,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wererat.py",
+#  "items": [
+#   {"id": "detail:wererat", "name": "Wererat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/wererat.jpg", "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Wererat (SRD 5.1)", "engraved": "HP 33",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "feywild", "forest", "ruins", "sewer", "shadowfell", "urban"],
+#     "features": ["claws", "digitigrade", "fur", "incisors", "lycanthrope", "ragged clothes", "rat head", "snarl", "tail", "whiskers"],
+#     "gear": ["belt", "bone", "cheese", "coins", "pouch"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["creeping, sword in guard"],
+#     "race": ["wererat"],
+#     "role": ["skulker"],
+#     "weapons": ["shortsword"]}}
+#  ]}
+# ///

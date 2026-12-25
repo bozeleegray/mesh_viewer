@@ -238,3 +238,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hell_hound.py",
+#  "items": [
+#   {"id": "detail:hell_hound", "name": "Hell Hound", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/hell_hound.jpg", "hp": 45, "armor_class": 15, "challenge": 3.0, "stat_block": "Hell Hound (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["astral-plane", "desert", "laboratory", "mountain", "nine-hells", "plane-of-fire", "shadowfell", "underdark"],
+#     "features": ["brow horns", "claws", "fire breath", "flame tail", "flaming hackles", "heavy build", "open jaws"],
+#     "gear": ["bones", "lava rock"],
+#     "immunity": ["fire"],
+#     "origin": ["britannic", "norse"],
+#     "pose": ["braced four-square, head low, breathing fire"],
+#     "race": ["hell hound"],
+#     "role": ["fire-breathing hound"],
+#     "weapons": ["fire breath"]}}
+#  ]}
+# ///

@@ -189,3 +189,15 @@ jp_fishing_hut.open_view = (("roof",),)
 JP_FISHING_HUT = {
     "jp_fishing_hut": ("Fishing Hut and Net Racks", (2, 1), jp_fishing_hut),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_fishing_hut.py",
+#  "items": [
+#   {"id": "village:jp_fishing_hut", "name": "Fishing Hut and Net Racks", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_fishing_hut.jpg", "function": "jp_fishing_hut",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

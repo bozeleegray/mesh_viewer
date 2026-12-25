@@ -186,3 +186,21 @@ def build(seed=1917):
 def measure_height(m):
     """Top of the head above the base top (the cap excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/saci.py",
+#  "items": [
+#   {"id": "detail:saci", "name": "Saci", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/saci.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "grassland"],
+#     "features": ["bottle", "dust devil", "holes in palms", "one leg", "pipe", "red cap"],
+#     "gear": ["pipe", "red cap", "short trousers"],
+#     "origin": ["latin american"],
+#     "pose": ["hopping on one leg in a whirlwind, hand raised"],
+#     "race": ["saci"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

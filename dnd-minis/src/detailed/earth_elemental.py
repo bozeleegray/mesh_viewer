@@ -256,3 +256,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/earth_elemental.py",
+#  "items": [
+#   {"id": "detail:earth_elemental", "name": "Earth Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/earth_elemental.jpg", "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["laboratory", "plane-of-earth", "underdark"],
+#     "features": ["crystals", "gem eyes", "no legs", "rock body"],
+#     "immunity": ["poison"],
+#     "pose": ["smashing"],
+#     "race": ["earth elemental"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "vulnerability": ["thunder"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

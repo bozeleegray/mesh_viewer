@@ -200,3 +200,22 @@ def build(seed=1717):
 def measure_height(m):
     """Top of the dome above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/medjed.py",
+#  "items": [
+#   {"id": "detail:medjed", "name": "Medjed", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/medjed.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["temple", "tomb"],
+#     "features": ["dome body", "human feet", "shroud", "two eyes"],
+#     "gear": ["broken oil jar", "knotted belt"],
+#     "origin": ["egyptian"],
+#     "pose": ["standing, gaze striking the floor"],
+#     "race": ["medjed"],
+#     "role": ["smiter"],
+#     "weapons": ["gaze"]}}
+#  ]}
+# ///

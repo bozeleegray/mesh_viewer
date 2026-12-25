@@ -325,3 +325,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/vampire_spawn.py",
+#  "items": [
+#   {"id": "detail:vampire_spawn", "name": "Vampire Spawn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/vampire_spawn.jpg", "hp": 82, "armor_class": 15, "challenge": 5.0, "stat_block": "Vampire Spawn (SRD 5.1)", "engraved": "HP 82",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic", "piercing", "slashing"],
+#     "environment": ["forest", "hills", "mountain", "ruins", "shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["claws", "fangs", "gaunt", "pointed ears", "rags"],
+#     "gear": ["coffin"],
+#     "origin": ["slavic"],
+#     "pose": ["feral crouch on a coffin lid"],
+#     "race": ["vampire spawn"],
+#     "resistance": ["bludgeoning", "necrotic", "piercing", "slashing"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -242,3 +242,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/saber_toothed_tiger.py",
+#  "items": [
+#   {"id": "detail:saber_toothed_tiger", "name": "Saber-Toothed Tiger", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/saber_toothed_tiger.jpg", "hp": 52, "armor_class": 12, "challenge": 2.0, "stat_block": "Saber-Toothed Tiger (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["bobbed tail", "cheek ruff", "roar", "sabers", "stripes"],
+#     "gear": ["bones"],
+#     "pose": ["standing over a kill, head up, roaring"],
+#     "race": ["saber-toothed tiger"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

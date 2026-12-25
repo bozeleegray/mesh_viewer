@@ -59,3 +59,8 @@ class Bariaur(TaurKit):
 
 
 KIT = Bariaur()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/bariaur.py", "race": {"key": "bariaur", "name": "Bariaur"}}
+# ///

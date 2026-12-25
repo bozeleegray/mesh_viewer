@@ -272,3 +272,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/human_monk.py",
+#  "items": [
+#   {"id": "detail:human_monk", "name": "Human Monk", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/human_monk.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["bald", "barefoot", "gi"],
+#     "gear": ["bandage wraps", "sash"],
+#     "pose": ["horse stance"],
+#     "race": ["human"],
+#     "role": ["monk"]}}
+#  ]}
+# ///

@@ -227,3 +227,21 @@ def build(seed=2727):
 def measure_height(m):
     """Top of the pine's crown above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sunakake_baba.py",
+#  "items": [
+#   {"id": "detail:sunakake_baba", "name": "Sunakake-baba", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/sunakake_baba.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "temple"],
+#     "features": ["lurks in trees", "old woman", "throws sand", "wild white hair"],
+#     "gear": ["sand bag"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on a pine branch, flinging sand down onto the path"],
+#     "race": ["sunakake-baba"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

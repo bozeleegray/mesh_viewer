@@ -761,3 +761,22 @@ horse_lines.open_view = ((),)
 corral.open_view = ((),)
 saddler.open_view = (("roof",),)
 horse_lines.open_el = corral.open_el = saddler.open_el = 62.0
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/steppe_horses.py",
+#  "items": [
+#   {"id": "village:steppe_corral", "name": "Horse Corral", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/steppe_corral.jpg", "function": "corral",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_horse_lines", "name": "Horse Lines", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_horse_lines.jpg", "function": "horse_lines",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_saddler", "name": "Saddler's Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_saddler.jpg", "function": "saddler",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

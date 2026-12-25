@@ -46,3 +46,8 @@ class Orc(RaceKit):
 
 
 KIT = Orc()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/orc.py", "race": {"key": "orc", "name": "Orc"}}
+# ///

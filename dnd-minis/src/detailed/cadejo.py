@@ -266,3 +266,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cadejo.py",
+#  "items": [
+#   {"id": "detail:cadejo", "name": "Cadejo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/cadejo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["grassland", "hills"],
+#     "features": ["chain", "cross", "ember eyes", "fangs", "fur", "giant dog", "goat hooves", "road", "shaggy coat"],
+#     "gear": ["chain"],
+#     "origin": ["latin american"],
+#     "pose": ["stalking, head low, jaws parted"],
+#     "race": ["cadejo"],
+#     "role": ["night spirit"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

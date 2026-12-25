@@ -67,3 +67,8 @@ class Gnome(RaceKit):
 
 
 KIT = Gnome()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/gnome.py", "race": {"key": "gnome", "name": "Gnome"}}
+# ///

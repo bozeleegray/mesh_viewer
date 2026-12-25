@@ -175,3 +175,21 @@ def build(seed=3033):
 def measure_height(m):
     """Top of the hood above the base top (staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/skeleton_mage.py",
+#  "items": [
+#   {"id": "detail:skeleton_mage", "name": "Skeleton Mage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/skeleton_mage.jpg", "hp_note": "Undead caster", "engraved": "Undead caster",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "shadowfell", "temple", "tomb", "urban"],
+#     "features": ["bones", "eye lights", "skull", "tattered robes"],
+#     "gear": ["candles", "grimoire", "robes"],
+#     "pose": ["casting, staff raised"],
+#     "race": ["skeleton"],
+#     "role": ["caster"],
+#     "weapons": ["bone staff", "necrotic fire"]}}
+#  ]}
+# ///

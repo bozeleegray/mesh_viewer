@@ -290,3 +290,8 @@ class Sorcerer(ClassKit):
 
 
 KIT = Sorcerer()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/sorcerer.py", "class": {"key": "sorcerer", "name": "Sorcerer"}}
+# ///

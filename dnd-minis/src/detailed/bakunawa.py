@@ -546,3 +546,21 @@ def build(seed=2043):
 def measure_height(m):
     """Crown of the head above the base top (horns and wings excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bakunawa.py",
+#  "items": [
+#   {"id": "detail:bakunawa", "name": "Bakunawa", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/bakunawa.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["water"],
+#     "features": ["fins", "horns", "moon", "outrigger boat", "sea serpent", "waves", "whiskers", "wings"],
+#     "origin": ["philippine"],
+#     "pose": ["reared out of the sea with the moon in its jaws"],
+#     "race": ["bakunawa"],
+#     "role": ["devourer"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

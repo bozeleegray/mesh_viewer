@@ -473,3 +473,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t, INFO)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/harpy.py",
+#  "items": [
+#   {"id": "detail:harpy", "name": "Harpy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/harpy.jpg", "hp": 38, "armor_class": 11, "challenge": 1.0, "stat_block": "Harpy (SRD 5.1)", "engraved": "HP 38",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning", "slashing"],
+#     "environment": ["arctic", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp"],
+#     "features": ["bird legs", "claws", "feathers", "long hair", "singing", "tail feathers", "talons", "wings"],
+#     "gear": ["bones", "feathers", "rock", "skull"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["perched, wings raised, singing"],
+#     "race": ["harpy"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

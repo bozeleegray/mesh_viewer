@@ -256,3 +256,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/blink_dog.py",
+#  "items": [
+#   {"id": "detail:blink_dog", "name": "Blink Dog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/blink_dog.jpg", "hp": 22, "armor_class": 13, "challenge": 0.25, "stat_block": "Blink Dog (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "forest", "grassland", "jungle"],
+#     "features": ["claws", "fur", "pricked ears", "sparkles", "tail", "teleport swirl"],
+#     "pose": ["standing alert, head raised, blinking in"],
+#     "race": ["blink dog"],
+#     "role": ["teleporting hound"]}}
+#  ]}
+# ///

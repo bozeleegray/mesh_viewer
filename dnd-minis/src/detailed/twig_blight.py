@@ -333,3 +333,21 @@ def build(seed=71):
 
 def measure_height(m):
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/twig_blight.py",
+#  "items": [
+#   {"id": "detail:twig_blight", "name": "Twig Blight", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.7, "preview": "dnd-minis/previews/detail/twig_blight.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["forest"],
+#     "features": ["bark", "claws", "root feet", "twigs"],
+#     "gear": ["leaves", "toadstools", "tree stump"],
+#     "pose": ["lunging, one claw raised"],
+#     "race": ["twig blight"],
+#     "role": ["ambusher"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

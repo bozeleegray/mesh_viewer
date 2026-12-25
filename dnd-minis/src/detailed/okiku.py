@@ -238,3 +238,21 @@ def build(seed=11717):
 def measure_height(m):
     """Top of her head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/okiku.py",
+#  "items": [
+#   {"id": "detail:okiku", "name": "Okiku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/okiku.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["counting plates", "ghost", "long wet hair", "well"],
+#     "gear": ["plates"],
+#     "origin": ["japanese"],
+#     "pose": ["rising from a well counting plates"],
+#     "race": ["okiku"],
+#     "role": ["ghost"]}}
+#  ]}
+# ///

@@ -312,3 +312,20 @@ def build(seed=1171):
 def measure_height(m):
     """Top of the head plates, without the raised claws, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/umber_hulk.py",
+#  "items": [
+#   {"id": "detail:umber_hulk", "name": "Umber Hulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/umber_hulk.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["digging claws", "domed shell", "four eyes", "hooked mandibles", "mouth feelers", "plated limbs"],
+#     "pose": ["wading out of burst rock, right claws raised, left claws raking low"],
+#     "race": ["umber hulk"],
+#     "role": ["burrower"],
+#     "weapons": ["claws", "gaze", "mandibles"]}}
+#  ]}
+# ///

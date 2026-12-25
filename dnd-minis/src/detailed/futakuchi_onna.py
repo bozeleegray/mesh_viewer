@@ -276,3 +276,21 @@ def build(seed=8807):
 def measure_height(m):
     """Top of the hair bun above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/futakuchi_onna.py",
+#  "items": [
+#   {"id": "detail:futakuchi_onna", "name": "Futakuchi-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/futakuchi_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["demure face", "hair tentacles", "second mouth at the back of the head"],
+#     "gear": ["kimono", "rice balls"],
+#     "origin": ["japanese"],
+#     "pose": ["standing with hands folded while her hair feeds the mouth behind"],
+#     "race": ["futakuchi-onna"],
+#     "role": ["devourer"]}}
+#  ]}
+# ///

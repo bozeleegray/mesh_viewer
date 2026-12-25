@@ -784,3 +784,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/imp.py",
+#  "items": [
+#   {"id": "detail:imp", "name": "Imp", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/imp.jpg", "hp": 10, "armor_class": 13, "challenge": 1.0, "stat_block": "Imp (SRD 5.1)", "engraved": "HP 10",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing"],
+#     "environment": ["nine-hells"],
+#     "features": ["claws", "digitigrade", "fangs", "flames", "horns", "pointed ears", "spade tail", "tail", "wings"],
+#     "gear": ["books", "candle", "skull"],
+#     "immunity": ["fire", "poison"],
+#     "origin": ["germanic"],
+#     "pose": ["crouching"],
+#     "race": ["imp"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

@@ -388,3 +388,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/weretiger.py",
+#  "items": [
+#   {"id": "detail:weretiger", "name": "Weretiger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/weretiger.jpg", "hp": 120, "armor_class": 12, "challenge": 4.0, "stat_block": "Weretiger (SRD 5.1)", "engraved": "HP 120",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["forest", "grassland", "jungle"],
+#     "features": ["claws", "fangs", "lycanthrope", "stripes", "tail", "tiger head"],
+#     "gear": ["breeches", "broken bow", "torn sash"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["crouched to spring"],
+#     "race": ["weretiger"],
+#     "role": ["hunter"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

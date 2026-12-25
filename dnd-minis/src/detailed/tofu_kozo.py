@@ -223,3 +223,21 @@ def build(seed=8181):
 def measure_height(m):
     """Top of the straw hat's crown above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tofu_kozo.py",
+#  "items": [
+#   {"id": "detail:tofu_kozo", "name": "Tofu-kozo", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/tofu_kozo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["child", "huge straw hat", "tofu with a maple-leaf stamp"],
+#     "gear": ["geta", "straw hat", "tofu tray"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on a wet path, offering a tray of tofu"],
+#     "race": ["tofu-kozo"],
+#     "role": ["harmless follower"]}}
+#  ]}
+# ///

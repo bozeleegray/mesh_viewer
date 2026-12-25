@@ -422,3 +422,21 @@ def build(seed=5151):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/omukade.py",
+#  "items": [
+#   {"id": "detail:omukade", "name": "Omukade", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.7, "preview": "dnd-minis/previews/detail/omukade.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain"],
+#     "features": ["antennae", "armoured segments", "arrow wound", "bridge", "carapace", "giant centipede", "lake", "many legs", "mountain", "pines", "torii", "venomous forcipules"],
+#     "origin": ["japanese"],
+#     "pose": ["wound round a mountain, reared over the summit"],
+#     "race": ["omukade"],
+#     "role": ["giant centipede"],
+#     "weapons": ["bite", "venom claws"]}}
+#  ]}
+# ///

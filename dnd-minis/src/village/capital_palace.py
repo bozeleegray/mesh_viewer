@@ -448,3 +448,14 @@ palace.open_view = (("roof", "tower_roof_fl", "tower_roof_fr", "tower_roof_bl", 
 palace.open_el = 60.0
 
 CAPITAL_PALACE = {"capital_palace": ("Royal Palace Keep", (4, 4), palace)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_palace.py",
+#  "items": [
+#   {"id": "village:capital_palace", "name": "Royal Palace Keep", "kind": "building", "grid_w": 4, "grid_h": 4, "preview": "dnd-minis/previews/village/capital_palace.jpg", "function": "palace",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

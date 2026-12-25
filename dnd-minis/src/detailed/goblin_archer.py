@@ -455,3 +455,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/goblin_archer.py",
+#  "items": [
+#   {"id": "detail:goblin_archer", "name": "Goblin Archer", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/goblin_archer.jpg", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"],
+#     "features": ["cowl", "fangs", "pointed ears", "warts"],
+#     "gear": ["arrows", "bracer", "quiver"],
+#     "origin": ["britannic", "irish", "scottish"],
+#     "pose": ["aiming"],
+#     "race": ["goblin"],
+#     "role": ["archer"],
+#     "weapons": ["bow"]}}
+#  ]}
+# ///

@@ -62,3 +62,8 @@ class Fairy(RaceKit):
 
 
 KIT = Fairy()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/fairy.py", "race": {"key": "fairy", "name": "Fairy"}}
+# ///

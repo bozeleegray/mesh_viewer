@@ -283,3 +283,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/werewolf.py",
+#  "items": [
+#   {"id": "detail:werewolf", "name": "Werewolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/werewolf.jpg", "hp": 58, "armor_class": 11, "challenge": 3.0, "stat_block": "Werewolf (SRD 5.1)", "engraved": "HP 58",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["forest", "hills"],
+#     "features": ["claws", "digitigrade", "fangs", "fur", "lycanthrope", "mane", "ragged clothes", "snarl", "tail", "wolf head"],
+#     "gear": ["bone", "branch", "manacles", "rope belt"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["rearing, both claws raised"],
+#     "race": ["werewolf"],
+#     "role": ["brute"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

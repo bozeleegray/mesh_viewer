@@ -312,3 +312,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gladiator.py",
+#  "items": [
+#   {"id": "detail:gladiator", "name": "Gladiator", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/gladiator.jpg", "hp": 112, "armor_class": 16, "challenge": 5.0, "stat_block": "Gladiator (SRD 5.1)", "engraved": "HP 112",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["desert", "urban"],
+#     "features": ["beard", "muscular", "pteruges", "sandals", "studs"],
+#     "gear": ["belt", "crested helmet", "greave", "manica", "practice sword", "shoulder guard"],
+#     "pose": ["lunging, spear drawn back"],
+#     "race": ["human"],
+#     "role": ["gladiator"],
+#     "weapons": ["shield", "spear"]}}
+#  ]}
+# ///

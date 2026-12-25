@@ -37,3 +37,8 @@ class Dhampir(RaceKit):
 
 
 KIT = Dhampir()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/dhampir.py", "race": {"key": "dhampir", "name": "Dhampir"}}
+# ///

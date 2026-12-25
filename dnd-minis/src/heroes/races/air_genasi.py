@@ -48,3 +48,8 @@ class AirGenasi(RaceKit):
 
 
 KIT = AirGenasi()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/air_genasi.py", "race": {"key": "air_genasi", "name": "Air Genasi"}}
+# ///

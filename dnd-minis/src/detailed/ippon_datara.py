@@ -331,3 +331,22 @@ def build(seed=8383):
 def measure_height(m):
     """Top of the raised hammer above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ippon_datara.py",
+#  "items": [
+#   {"id": "detail:ippon_datara", "name": "Ippon-datara", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/ippon_datara.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["burn scars", "forge", "muscled arms", "one huge eye", "one leg", "scars", "slag run", "star-burst sparks", "tuyeres"],
+#     "gear": ["anvil", "foot-bellows", "leather apron", "tatara furnace", "tongs"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on one leg, hammer raised over the anvil"],
+#     "race": ["ippon_datara"],
+#     "role": ["smith spirit"],
+#     "weapons": ["cross-peen sledge hammer"]}}
+#  ]}
+# ///

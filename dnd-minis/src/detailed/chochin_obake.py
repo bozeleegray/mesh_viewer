@@ -370,3 +370,21 @@ def build(seed=4417):
 def measure_height(m):
     """Top of the bent bamboo pole above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chochin_obake.py",
+#  "items": [
+#   {"id": "detail:chochin_obake", "name": "Chochin-obake", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/chochin_obake.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["long tongue", "one great eye", "paper lantern", "split mouth", "squinting eye", "tsukumogami"],
+#     "gear": ["bamboo pole", "candle"],
+#     "origin": ["japanese"],
+#     "pose": ["hanging from a bent pole, tongue lolling to the ground"],
+#     "race": ["chochin-obake"],
+#     "role": ["haunt"]}}
+#  ]}
+# ///

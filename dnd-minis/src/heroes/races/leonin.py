@@ -52,3 +52,8 @@ class Leonin(BeastHeaded):
 
 KIT = Leonin()
 KIT.tail_pts = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/leonin.py", "race": {"key": "leonin", "name": "Leonin"}}
+# ///

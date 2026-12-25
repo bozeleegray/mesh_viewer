@@ -528,3 +528,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cockatrice.py",
+#  "items": [
+#   {"id": "detail:cockatrice", "name": "Cockatrice", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/cockatrice.jpg", "hp": 27, "armor_class": 11, "challenge": 0.5, "stat_block": "Cockatrice (SRD 5.1)", "engraved": "HP 27",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "swamp"],
+#     "features": ["beak", "claws", "feathers", "scales", "tail", "wings"],
+#     "gear": ["eggshell", "pebbles", "petrified rat"],
+#     "origin": ["britannic"],
+#     "pose": ["hissing"],
+#     "race": ["cockatrice"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

@@ -199,3 +199,20 @@ def build(seed=3307):
 def measure_height(m):
     """Top of the waving hand or the sole, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bakezori.py",
+#  "items": [
+#   {"id": "detail:bakezori", "name": "Bakezori", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/bakezori.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["urban"],
+#     "features": ["single eye", "straw sandal", "thin legs", "tsukumogami", "two teeth"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on end, singing, one arm waving"],
+#     "race": ["bakezori"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

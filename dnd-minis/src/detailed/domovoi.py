@@ -165,3 +165,22 @@ def build(seed=1147):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/domovoi.py",
+#  "items": [
+#   {"id": "detail:domovoi", "name": "Domovoi", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/domovoi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["bushy brows", "long beard", "pointed ears", "shaggy hair"],
+#     "gear": ["bast shoes", "bread", "broom", "milk bowl"],
+#     "origin": ["slavic"],
+#     "pose": ["standing, leaning on a broom"],
+#     "race": ["domovoi"],
+#     "role": ["guardian"],
+#     "weapons": ["broom"]}}
+#  ]}
+# ///

@@ -230,3 +230,20 @@ def build(seed=5454):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gaki.py",
+#  "items": [
+#   {"id": "detail:gaki", "name": "Gaki", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gaki.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["loincloth", "needle-thin neck", "skeletal limbs", "swollen belly", "tiny mouth"],
+#     "origin": ["japanese"],
+#     "pose": ["kneeling over a spilled offering bowl, clawing at the rice"],
+#     "race": ["gaki"],
+#     "role": ["hungry ghost"]}}
+#  ]}
+# ///

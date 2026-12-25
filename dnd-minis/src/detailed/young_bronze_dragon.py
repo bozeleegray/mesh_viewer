@@ -30,3 +30,22 @@ def build(seed=7406):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return yd.HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/young_bronze_dragon.py",
+#  "items": [
+#   {"id": "detail:young_bronze_dragon", "name": "Young Bronze Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_bronze_dragon.jpg", "hp": 142, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Bronze Dragon (SRD 5.1)", "engraved": "HP 142",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["lightning", "piercing", "slashing"],
+#     "environment": ["coast", "desert"],
+#     "features": ["claws", "jaw tendrils", "open mouth", "ridged frill", "scales", "spines", "swept horns", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["lightning"],
+#     "pose": ["rearing"],
+#     "race": ["young bronze dragon"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

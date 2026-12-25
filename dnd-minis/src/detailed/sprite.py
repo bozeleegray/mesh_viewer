@@ -251,3 +251,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sprite.py",
+#  "items": [
+#   {"id": "detail:sprite", "name": "Sprite", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/sprite.jpg", "hp": 2, "armor_class": 15, "challenge": 0.25, "stat_block": "Sprite (SRD 5.1)", "engraved": "HP 2",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["fey"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["feywild", "forest", "swamp"],
+#     "features": ["dragonfly wings", "leaf clothes", "pointed ears", "tiny"],
+#     "gear": ["leaf cap", "quiver", "shortbow"],
+#     "origin": ["britannic", "irish", "scottish"],
+#     "pose": ["bow drawn on a toadstool"],
+#     "race": ["sprite"],
+#     "role": ["archer"],
+#     "weapons": ["longsword", "shortbow"]}}
+#  ]}
+# ///

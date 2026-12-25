@@ -324,3 +324,22 @@ def build(seed=1212):
 def measure_height(m):
     """Top of the shoulders above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nemean_lion.py",
+#  "items": [
+#   {"id": "detail:nemean_lion", "name": "Nemean Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/nemean_lion.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves"],
+#     "features": ["broken weapons", "den", "impenetrable hide", "mane", "roar"],
+#     "gear": ["broken weapons"],
+#     "origin": ["greek"],
+#     "pose": ["roaring on the rocks"],
+#     "race": ["nemean lion"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

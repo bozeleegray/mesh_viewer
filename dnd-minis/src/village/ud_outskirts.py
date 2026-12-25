@@ -363,3 +363,22 @@ UD_OUTSKIRTS = {
     "ud_prison_pits": ("Prison Pits", (2, 2), prison_pits),
     "ud_crystal_garden": ("Crystal Garden", (2, 2), crystal_garden),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_outskirts.py",
+#  "items": [
+#   {"id": "village:ud_beast_pens", "name": "Cave Lizard Stable", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_beast_pens.jpg", "function": "beast_pens",
+#    "tags": {
+#     "environment": ["caves", "underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_crystal_garden", "name": "Crystal Garden", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_crystal_garden.jpg", "function": "crystal_garden",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_prison_pits", "name": "Prison Pits", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_prison_pits.jpg", "function": "prison_pits",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

@@ -25,11 +25,13 @@ ROAD_KINDS = {"road", "cobbles", "trail", "stone_floor"}
 def _props():
     out = {}
     import camp
+    import chasm
     import props_nature
     import props_village
     out.update(props_village.PROPS)
     out.update(props_nature.PROPS)
     out.update(camp.PROPS)
+    out.update(chasm.PROPS)
     out["barrels"] = _barrels
     return out
 

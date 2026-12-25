@@ -154,3 +154,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/needle_blight.py",
+#  "items": [
+#   {"id": "detail:needle_blight", "name": "Needle Blight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/needle_blight.jpg", "hp": 11, "armor_class": 12, "challenge": 0.25, "stat_block": "Needle Blight (Monster Manual 2014)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["piercing"],
+#     "environment": ["forest"],
+#     "features": ["bark", "knothole eyes", "needles", "root feet"],
+#     "pose": ["stooped stalk, arms hanging"],
+#     "race": ["needle blight"],
+#     "role": ["skirmisher"],
+#     "weapons": ["claws", "needles"]}}
+#  ]}
+# ///

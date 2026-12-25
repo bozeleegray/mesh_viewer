@@ -1,0 +1,143 @@
+# Desert Canyon Ruins (issue #47). Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9". Natural
+# shapes use continuous grid positions [x, y] in squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# The slot canyon enters from the west edge (columns A-T) and opens into the wash, which runs to the east edge.
+key: canyon_desert
+title: Desert Canyon Ruins
+subtitle: A crack in the cliffs, a dry river, and a temple that has kept its door open
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 47
+base: sand
+
+terrain:
+  - {kind: rock_wall, name: cliffs, render: mesa, levels: {20: 1.2, 40: 4.5, 60: 7.4}, rect: A1-AT34}
+  # slot canyon: 1 square wide at D18-F18 and L18-N18, 2 elsewhere
+  - {kind: sand, name: slot, render: canyon, edge: 0.1,
+     rects: [A17-C18, D18-F18, F16-G18, H16-J17, J17-K18, L18-N18, N18-O20, P19-U20]}
+  - {kind: sand, name: wash, render: canyon, edge: 0.22,
+     poly: [[19.6, 19.0], [21.4, 16.0], [24.6, 13.8], [28.6, 12.95], [34.0, 12.95], [39.4, 12.95], [43.0, 13.4], [47.5, 12.7],
+            [47.5, 23.5], [43.0, 24.2], [38.0, 23.8], [32.0, 24.2], [27.0, 24.1], [23.4, 23.0], [20.9, 21.4]]}
+  - {kind: sand, name: ledge, render: canyon, shelf: true, edge: 0.08, rects: [Y27-AL27, AK28-AL28]}
+  - {kind: stone_floor, name: temple hall, render: temple_floor, rects: [AF7-AK12, AH13-AI13]}
+  - {kind: sand, name: flood channel, render: flood_channel, width: 3.0, edge: 0.25,
+     curve: [[19.0, 19.2], [22.0, 19.0], [26.0, 20.2], [30.5, 20.4], [35.0, 19.0], [39.5, 20.3], [44.0, 19.4], [48.5, 19.8]]}
+  - {kind: quicksand, name: quicksand west, render: quicksand, rect: X21-Y22}
+  - {kind: quicksand, name: quicksand middle, render: quicksand, rect: AI21-AJ22}
+  - {kind: quicksand, name: quicksand east, render: quicksand, rect: AP16-AQ17}
+
+spot_heights:
+  - {at: B17, text: "0"}
+  - {at: AC20, text: "0"}
+  - {at: AG10, text: "Hall 0"}
+  - {at: AE27, text: "Ledge +20"}
+  - {at: J5, text: "Cliff top +60"}
+  - {at: AA31, text: "Cliff top +60"}
+
+features:
+  - {name: temple front, type: temple_front, rect: AD13-AM13, door: [33, 35]}
+  - {name: west king, type: colossus, cells: [AE14], blocks: true, cover: three-quarters}
+  - {name: east king, type: colossus, cells: [AL14], blocks: true, cover: three-quarters}
+  - {name: fallen column 1, type: fallen_column, rect: AC16-AC18, difficult: true, cover: half}
+  - {name: fallen column 2, type: fallen_column, rect: AJ16-AL16, difficult: true, cover: half}
+  - {name: fallen column 3, type: fallen_column, rect: AF18-AH18, difficult: true, cover: half}
+  - {name: altar, type: altar, rect: AH7-AI8}
+  - {name: rope ladder, type: rope_ladder, rect: AB25-AB26, passable: true}
+  - {name: gnoll fire, type: fire_pit, cells: [AN15], blocks: true}
+  - {name: cockatrice nest, type: nest, cells: [], center: [37.0, 27.6], radius: 0.42}
+
+dressing:
+  - {prop: cactus, at: [23.6, 16.0], on_road: true}
+  - {prop: cactus, at: [41.6, 22.9], on_road: true}
+  - {prop: cactus, at: [28.0, 22.9], on_road: true}
+  - {prop: cactus, at: [44.6, 14.4], on_road: true}
+  - {prop: cactus, at: [6.4, 10.6], over_blocked: true}
+  - {prop: cactus, at: [17.4, 8.4], over_blocked: true}
+  - {prop: cactus, at: [12.4, 26.6], over_blocked: true}
+  - {prop: cactus, at: [21.4, 30.6], over_blocked: true}
+  - {prop: scrub, at: [25.6, 15.4], on_road: true}
+  - {prop: scrub, at: [32.6, 23.1], on_road: true}
+  - {prop: scrub, at: [22.4, 21.6], on_road: true}
+  - {prop: scrub, at: [42.6, 14.6], on_road: true}
+  - {prop: scrub, at: [44.4, 22.4], on_road: true}
+  - {prop: scrub, at: [36.4, 22.8], on_road: true}
+  - {prop: scrub, at: [4.4, 24.4], over_blocked: true}
+  - {prop: scrub, at: [15.4, 29.4], over_blocked: true}
+  - {prop: scrub, at: [25.4, 6.4], over_blocked: true}
+  - {prop: scrub, at: [43.4, 6.4], over_blocked: true}
+  - {prop: ox_skull, at: [29.8, 17.4], on_road: true, rot: 25}
+  - {prop: ox_skull, at: [1.6, 16.6], on_road: true, rot: -30}
+  - {prop: bones, at: [24.6, 19.4], on_road: true}
+  - {prop: bones, at: [43.6, 16.6], on_road: true, rot: 60}
+  - {prop: bones, at: [9.6, 16.6], on_road: true}
+  - {prop: bones, at: [33.4, 10.4], on_road: true, rot: 120}
+  - {prop: cairn, at: [16.5, 19.4], on_road: true}
+  - {prop: rocks, at: [30.6, 15.6], on_road: true, n: 5}
+  - {prop: rocks, at: [35.6, 17.4], on_road: true, n: 4}
+  - {prop: rocks, at: [39.6, 23.0], on_road: true, n: 4}
+  - {prop: bedroll, at: [38.4, 15.4], on_road: true, rot: 20}
+  - {prop: bedroll, at: [40.6, 13.9], on_road: true, rot: 80}
+  - {prop: cold_brazier, at: [31.5, 6.5], on_road: true}
+  - {prop: cold_brazier, at: [36.5, 6.5], on_road: true}
+  - {prop: jars, at: [31.5, 11.5], on_road: true, n: 5}
+  - {prop: jars, at: [36.5, 11.4], on_road: true, n: 4}
+
+labels:
+  - {text: Slot canyon, at: [9.6, 14.4], size: 16}
+  - {text: The dry wash, at: [31.4, 21.9], size: 20}
+  - {text: Temple hall, at: [34.0, 9.4], size: 15}
+  - {text: The two kings, at: [34.0, 14.8], size: 12}
+  - {text: Quicksand, at: [24.0, 22.4], size: 11}
+  - {text: Quicksand, at: [35.0, 22.4], size: 11}
+  - {text: Quicksand, at: [42.0, 17.4], size: 11}
+  - {text: Rope ladder, at: [29.3, 25.4], size: 11}
+  - {text: Upper ledge, at: [32.0, 27.6], size: 12}
+
+lighting:
+  tint: true
+  dim: {rects: [A17-C18, D18-F18, F16-G18, H16-J17, J17-K18, L18-N18, N18-O20, P19-S20]}
+  dark: {areas: [temple hall]}
+  note: "The wash and the ledge are in full sun. The slot canyon is in shade (dim light); the temple hall (AF7-AK12) is dark, and its braziers are cold."
+
+layout:
+  cartouche: B2-O5
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: D18-N18, text: "The slot canyon is 1 square wide in places: only one creature at a time."}
+    - {near: X21-Y22, text: "Quicksand is dangerous; the marked patches are hazards."}
+    - {near: AC16-AC18, text: "Fallen columns give half cover."}
+    - {near: AB25-AB26, text: "The rope ladder climbs 20 ft to the ledge. The ledge is 1 square wide."}
+    - {near: AF20, text: "The arrows show the way water runs here after rain, from the slot toward the east edge."}
+
+secrets:
+  - {id: T1, cells: [AH12, AI12], at: AH12, text: "Pressure plate just inside the temple entrance (squares AH12-AI12): DC 14 Wisdom (Perception) to see the sunken flags. Stepping on it drops a stone portcullis in AH13-AI13: DC 13 Dexterity save or 2d6 bludgeoning, and the hall is shut. DC 18 Strength (Athletics) lifts it, two may work together; the release is a bronze ring behind the altar."}
+  - {id: S1, at: AL10, reveal: [AL10, AM9-AO11], text: "Hidden chamber behind the facade (AM9-AO11), reached through a pivoting slab at AL10: DC 15 Intelligence (Investigation) in the hall, or follow the draft that stirs a flame. It holds the grave goods of the two kings: 180 gp in old coin, a pair of gold bracelets (75 gp each) and a scroll case. The player map shows solid rock here."}
+  - {id: T2, at: U20, text: "Flash-flood timer. On round 6 (or when you choose) thunder rolls in the west; on round 8 water leaves the slot. It moves 6 squares each round along the arrows and fills the slot and the flood channel for 5 rounds: DC 14 Strength save or 2d10 bludgeoning, pushed 4 squares east and prone; half damage and no push on a success. The ledge, the temple hall and the sand along both cliffs stay dry."}
+
+encounters:
+  - {key: gnoll, at: AA16}
+  - {key: gnoll, at: AD21}
+  - {key: gnoll, at: AO16}
+  - {key: gnoll, at: AN19}
+  - {key: giant_snake, at: AH10}
+  - {key: giant_centipede, at: I17}
+  - {key: giant_centipede, at: M18}
+  - {key: cockatrice, at: AJ27}
+party:
+  - {id: P, at: A18}
+encounter_text: >-
+  The giant centipedes cling to the walls of the slot at I17 and M18, 10 ft up, and drop on the second creature to
+  pass. Two gnolls watch the mouth of the slot from the fallen columns, two more keep the fire at AN15. They know
+  where the quicksand lies and shove enemies into it (a creature that enters a patch sinks 1 ft each turn and is
+  restrained; DC 12 Strength (Athletics) to get out, with advantage if someone pulls). The giant snake lies in the
+  dark of the temple hall and takes no side. The cockatrice nests at the east end of the ledge and attacks anyone
+  who climbs past AH27.
+
+routes:
+  - {name: slot canyon, width: 1, kinds: [sand], from: A18, to: P20}
+  - {name: slot mouth into the wash, width: 2, kinds: [sand], from: P20, to: Z17}
+  - {name: along the wash to the east edge, width: 2, kinds: [sand], from: U20, to: AT19}
+  - {name: wash to the temple hall, width: 2, kinds: [sand, stone_floor], from: Z17, to: AI11}
+  - {name: rope ladder to the ledge, width: 1, kinds: [sand], features: [rope ladder], from: AB22, to: AK27}

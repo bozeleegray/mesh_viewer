@@ -235,3 +235,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shrieker.py",
+#  "items": [
+#   {"id": "detail:shrieker", "name": "Shrieker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/shrieker.jpg", "hp": 13, "armor_class": 5, "challenge": 0.0, "stat_block": "Shrieker (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["caves", "forest", "swamp", "underdark"],
+#     "features": ["fungus", "gills", "mouth slit", "mushroom cap", "skull", "toadstools"],
+#     "pose": ["shrieking"],
+#     "race": ["shrieker"],
+#     "role": ["alarm"],
+#     "theme": ["mushroom"]}}
+#  ]}
+# ///

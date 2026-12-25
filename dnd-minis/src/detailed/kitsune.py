@@ -378,3 +378,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kitsune.py",
+#  "items": [
+#   {"id": "detail:kitsune", "name": "Kitsune", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/kitsune.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland", "temple"],
+#     "features": ["claws", "foxfire", "nine tails", "open jaws", "pointed ears"],
+#     "gear": ["star ball"],
+#     "origin": ["japanese"],
+#     "pose": ["sitting, paw on the star ball, tails fanned"],
+#     "race": ["kitsune"],
+#     "role": ["trickster"],
+#     "weapons": ["bite", "foxfire"]}}
+#  ]}
+# ///

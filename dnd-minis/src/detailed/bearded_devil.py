@@ -256,3 +256,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bearded_devil.py",
+#  "items": [
+#   {"id": "detail:bearded_devil", "name": "Bearded Devil", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/bearded_devil.jpg", "hp": 52, "armor_class": 13, "challenge": 3.0, "stat_block": "Bearded Devil (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["nine-hells"],
+#     "features": ["barbed tail", "horns", "needle teeth", "spines", "tentacle beard"],
+#     "gear": ["glaive"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["striding, glaive levelled"],
+#     "race": ["bearded devil"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["soldier"],
+#     "weapons": ["beard", "claws", "glaive"]}}
+#  ]}
+# ///

@@ -67,3 +67,8 @@ class Githyanki(RaceKit):
 
 
 KIT = Githyanki()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/githyanki.py", "race": {"key": "githyanki", "name": "Githyanki"}}
+# ///

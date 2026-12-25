@@ -350,3 +350,21 @@ def build(seed=1088):
 def measure_height(m):
     """Top of the skull between the ears, above the base top (the lifted muzzle is higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hippopotamus.py",
+#  "items": [
+#   {"id": "detail:hippopotamus", "name": "Hippopotamus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/hippopotamus.jpg", "hp": 82, "armor_class": 14, "challenge": 4.0, "stat_block": "Hippopotamus (SRD 5.2)", "engraved": "HP 82",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["grassland", "swamp", "water"],
+#     "features": ["barrel body", "broken canoe", "bulrushes", "gaping jaws", "lily pads", "scars", "terrapin on its back", "thick hide", "tusks", "water"],
+#     "pose": ["charging through the shallows with its jaws wide open, one forefoot through a canoe"],
+#     "race": ["hippopotamus"],
+#     "role": ["territorial bull"],
+#     "weapons": ["bite", "trample", "tusks"]}}
+#  ]}
+# ///

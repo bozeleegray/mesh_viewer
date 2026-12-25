@@ -311,3 +311,22 @@ def build(seed=2079):
 def measure_height(m):
     """Ear tips above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sleipnir.py",
+#  "items": [
+#   {"id": "detail:sleipnir", "name": "Sleipnir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/sleipnir.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["grassland", "mountain"],
+#     "features": ["eight legs", "flying mane", "grey horse", "runes on teeth"],
+#     "gear": ["bridle", "saddle", "saddle cloth"],
+#     "origin": ["norse"],
+#     "pose": ["striding at a fast walk on eight legs"],
+#     "race": ["sleipnir"],
+#     "role": ["steed of odin"],
+#     "weapons": ["hooves"]}}
+#  ]}
+# ///

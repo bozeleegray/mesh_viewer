@@ -205,3 +205,15 @@ jp_teahouse.open_view = (("roof",),)
 JP_TEAHOUSE = {
     "jp_teahouse": ("Teahouse", (2, 2), jp_teahouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_teahouse.py",
+#  "items": [
+#   {"id": "village:jp_teahouse", "name": "Teahouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_teahouse.jpg", "function": "jp_teahouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

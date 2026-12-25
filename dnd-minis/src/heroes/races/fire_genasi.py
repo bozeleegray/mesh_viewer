@@ -30,3 +30,8 @@ class FireGenasi(RaceKit):
 
 
 KIT = FireGenasi()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/fire_genasi.py", "race": {"key": "fire_genasi", "name": "Fire Genasi"}}
+# ///

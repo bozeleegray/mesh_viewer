@@ -169,3 +169,23 @@ def build(seed=1984):
 def measure_height(m):
     """Top of the head above the base top (sword and horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/half_red_dragon_veteran.py",
+#  "items": [
+#   {"id": "detail:half_red_dragon_veteran", "name": "Half-Red Dragon Veteran", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/half_red_dragon_veteran.jpg", "hp": 65, "armor_class": 18, "challenge": 5.0, "stat_block": "Half-Red Dragon Veteran (SRD 5.1)", "engraved": "HP 65",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["fire", "piercing", "slashing"],
+#     "environment": ["desert", "hills", "mountain", "plane-of-fire", "ruins", "urban"],
+#     "features": ["fangs", "flames", "head spines", "horns", "scales"],
+#     "gear": ["crossbow bolts"],
+#     "pose": ["striding, sword raised to cut"],
+#     "race": ["half-dragon"],
+#     "resistance": ["fire"],
+#     "role": ["warrior"],
+#     "weapons": ["fire breath", "longsword"]}}
+#  ]}
+# ///

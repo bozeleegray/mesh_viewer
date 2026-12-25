@@ -419,3 +419,25 @@ def build(seed=1102):
 def measure_height(m):
     """Crown of the skull above the base top (horns, fire, wings and blade excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/balor_demon.py",
+#  "items": [
+#   {"id": "detail:balor_demon", "name": "Balor", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "preview": "dnd-minis/previews/detail/balor_demon.jpg", "hp": 287, "armor_class": 19, "challenge": 19.0, "stat_block": "Balor (SRD 5.2)", "engraved": "HP 287",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["fire", "force", "lightning"],
+#     "environment": ["abyss"],
+#     "features": ["bat wings", "cracked lava hide", "fangs", "flames", "hooves", "horns", "tail"],
+#     "gear": ["sword", "whip"],
+#     "immunity": ["fire", "poison"],
+#     "origin": ["irish"],
+#     "pose": ["striding, wings raised, blade high, whip trailing across the ground"],
+#     "race": ["balor"],
+#     "resistance": ["cold", "lightning"],
+#     "role": ["demon general"],
+#     "weapons": ["flame whip", "lightning blade"]}}
+#  ]}
+# ///

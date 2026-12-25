@@ -98,3 +98,23 @@ def build(seed=4812):
 def measure_height(m):
     """Top of the biscuit head above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_gingerbread_scout.py",
+#  "items": [
+#   {"id": "detail:candy_gingerbread_scout", "name": "Gingerbread Scout", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/candy_gingerbread_scout.jpg", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "forest"],
+#     "features": ["biscuit body", "gumdrop buttons", "missing eye", "piped icing"],
+#     "gear": ["headband", "pretzel arrows", "waffle-cone quiver"],
+#     "pose": ["drawing its bow"],
+#     "race": ["gingerbread folk"],
+#     "role": ["archer"],
+#     "theme": ["candy"],
+#     "weapons": ["licorice bow"]}}
+#  ]}
+# ///

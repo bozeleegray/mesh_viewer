@@ -388,3 +388,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gelatinous_cube.py",
+#  "items": [
+#   {"id": "detail:gelatinous_cube", "name": "Gelatinous Cube", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/gelatinous_cube.jpg", "hp": 84, "armor_class": 6, "challenge": 2.0, "stat_block": "Gelatinous Cube (SRD 5.1)", "engraved": "HP 84",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["acid"],
+#     "environment": ["caves", "plane-of-water", "ruins", "sewer", "underdark", "water"],
+#     "features": ["acid-etched trail", "bubbles", "drips", "engulfed items", "slime puddle"],
+#     "gear": ["boot", "coins", "dagger", "femur", "helmet", "ribs", "shield", "skull", "torch"],
+#     "pose": ["sliding"],
+#     "race": ["gelatinous cube"],
+#     "role": ["monster"],
+#     "weapons": ["sword"]}}
+#  ]}
+# ///

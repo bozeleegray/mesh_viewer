@@ -354,3 +354,26 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mummy.py",
+#  "items": [
+#   {"id": "detail:mummy", "name": "Mummy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/mummy.jpg", "hp": 58, "armor_class": 11, "challenge": 3.0, "stat_block": "Mummy (SRD 5.1)", "engraved": "HP 58",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning", "necrotic"],
+#     "environment": ["desert", "ruins", "shadowfell", "temple", "tomb"],
+#     "features": ["bandages", "claws", "exposed jaw", "glowing eye", "trailing wraps"],
+#     "gear": ["bead collar", "canopic jar", "scarab amulet"],
+#     "immunity": ["necrotic", "poison"],
+#     "origin": ["egyptian"],
+#     "pose": ["lurching forward, reaching"],
+#     "race": ["mummy"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["tomb guardian"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

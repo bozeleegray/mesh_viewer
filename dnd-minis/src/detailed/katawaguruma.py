@@ -159,3 +159,20 @@ def build(seed=6767):
 def measure_height(m):
     """Top of the rim flames above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/katawaguruma.py",
+#  "items": [
+#   {"id": "detail:katawaguruma", "name": "Katawaguruma", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/katawaguruma.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["flaming wheel", "streaming hair", "wailing woman"],
+#     "origin": ["japanese"],
+#     "pose": ["rolling down a lane, the woman crouched on the hub"],
+#     "race": ["katawaguruma"],
+#     "role": ["burning wheel"]}}
+#  ]}
+# ///

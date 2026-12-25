@@ -280,3 +280,22 @@ JUNGLE_PYRAMID = {
     "jungle_sun_altar": ("Sun Altar Platform", (2, 2), sun_altar),
     "jungle_observatory": ("Star Observatory", (2, 2), observatory),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_pyramid.py",
+#  "items": [
+#   {"id": "village:jungle_observatory", "name": "Star Observatory", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_observatory.jpg", "function": "observatory",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_step_pyramid", "name": "Step Pyramid", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jungle_step_pyramid.jpg", "function": "step_pyramid",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_sun_altar", "name": "Sun Altar Platform", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_sun_altar.jpg", "function": "sun_altar",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

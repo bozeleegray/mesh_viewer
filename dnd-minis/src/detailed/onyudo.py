@@ -251,3 +251,22 @@ def build(seed=9393):
 def measure_height(m):
     """Top of the staff finial or the head, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/onyudo.py",
+#  "items": [
+#   {"id": "detail:onyudo", "name": "Onyudo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/onyudo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["mountain"],
+#     "features": ["bald head", "giant monk", "mist", "tiny traveller"],
+#     "gear": ["kesa stole"],
+#     "origin": ["japanese"],
+#     "pose": ["towering over a traveller, leaning down, staff in hand"],
+#     "race": ["onyudo"],
+#     "role": ["omen"],
+#     "weapons": ["shakujo staff"]}}
+#  ]}
+# ///

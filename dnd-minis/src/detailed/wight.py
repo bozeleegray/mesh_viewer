@@ -238,3 +238,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wight.py",
+#  "items": [
+#   {"id": "detail:wight", "name": "Wight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/wight.jpg", "hp": 45, "armor_class": 14, "challenge": 3.0, "stat_block": "Wight (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic", "piercing", "slashing"],
+#     "environment": ["swamp", "underdark", "urban"],
+#     "features": ["breastplate", "claws", "gaunt face", "glowing eyes", "mail skirt", "tattered cloak"],
+#     "gear": ["burial urn", "circlet", "cloak"],
+#     "immunity": ["poison"],
+#     "origin": ["norse"],
+#     "pose": ["striding, sword raised overhead, hand clawing forward"],
+#     "race": ["wight"],
+#     "resistance": ["bludgeoning", "necrotic", "piercing", "slashing"],
+#     "role": ["barrow lord"],
+#     "weapons": ["life drain", "longsword"]}}
+#  ]}
+# ///

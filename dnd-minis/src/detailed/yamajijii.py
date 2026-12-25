@@ -218,3 +218,21 @@ def build(seed=7575):
 def measure_height(m):
     """Top of the snowy pine above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yamajijii.py",
+#  "items": [
+#   {"id": "detail:yamajijii", "name": "Yama-jijii", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/yamajijii.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["arctic", "forest", "mountain"],
+#     "features": ["long white beard", "matted hair", "one great eye", "one leg", "snow kicked up", "snow-laden pine"],
+#     "gear": ["firewood bundle", "walking branch"],
+#     "origin": ["japanese"],
+#     "pose": ["mid-hop on one leg, foot off the snow, leaning on a branch"],
+#     "race": ["yamajijii"],
+#     "role": ["mountain hermit"]}}
+#  ]}
+# ///

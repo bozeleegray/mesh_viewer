@@ -229,3 +229,15 @@ jp_checkpoint.open_view = (("roof",),)
 JP_CHECKPOINT = {
     "jp_checkpoint": ("Road Checkpoint", (3, 1), jp_checkpoint),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_checkpoint.py",
+#  "items": [
+#   {"id": "village:jp_checkpoint", "name": "Road Checkpoint", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_checkpoint.jpg", "function": "jp_checkpoint",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

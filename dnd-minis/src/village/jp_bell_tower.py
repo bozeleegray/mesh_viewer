@@ -173,3 +173,15 @@ jp_bell_tower.open_view = (("roof",), ("roof", "bell"))
 JP_BELL_TOWER = {
     "jp_bell_tower": ("Temple Bell Tower", (1, 1), jp_bell_tower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_bell_tower.py",
+#  "items": [
+#   {"id": "village:jp_bell_tower", "name": "Temple Bell Tower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_bell_tower.jpg", "function": "jp_bell_tower",
+#    "tags": {
+#     "environment": ["temple", "urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

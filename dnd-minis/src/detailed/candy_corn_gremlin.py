@@ -96,3 +96,23 @@ def build(seed=4813):
 def measure_height(m):
     """Tip of the kernel above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_corn_gremlin.py",
+#  "items": [
+#   {"id": "detail:candy_corn_gremlin", "name": "Candy Corn Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "preview": "dnd-minis/previews/detail/candy_corn_gremlin.jpg", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["feywild", "forest", "grassland"],
+#     "features": ["candy corn body", "long ears", "sharp teeth", "wide grin"],
+#     "gear": ["candy corn"],
+#     "pose": ["leaping forward, fork raised"],
+#     "race": ["candy corn gremlin"],
+#     "role": ["minion"],
+#     "theme": ["candy"],
+#     "weapons": ["claws", "pastry fork"]}}
+#  ]}
+# ///

@@ -407,3 +407,22 @@ def build(seed=480):
 def measure_height(m):
     """Top of the head above the base top (diadem excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/siren.py",
+#  "items": [
+#   {"id": "detail:siren", "name": "Siren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/siren.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["bird body", "fanned tail", "feathered wings", "human head", "long hair", "shipwreck", "talons"],
+#     "gear": ["bracelets", "diadem", "lyre", "plectrum"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["standing on a reef, head back in song, playing a lyre, wings half raised"],
+#     "race": ["siren"],
+#     "role": ["lure"],
+#     "weapons": ["song", "talons"]}}
+#  ]}
+# ///

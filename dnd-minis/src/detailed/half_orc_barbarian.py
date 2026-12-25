@@ -366,3 +366,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/half_orc_barbarian.py",
+#  "items": [
+#   {"id": "detail:half_orc_barbarian", "name": "Half-Orc Barbarian", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/half_orc_barbarian.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["boots", "loincloth", "mohawk", "muscular", "scars", "tusks"],
+#     "gear": ["belt", "forearm wraps"],
+#     "pose": ["mid-swing"],
+#     "race": ["half-orc"],
+#     "role": ["barbarian"],
+#     "weapons": ["greataxe"]}}
+#  ]}
+# ///

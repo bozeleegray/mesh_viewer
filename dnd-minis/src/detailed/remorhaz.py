@@ -403,3 +403,23 @@ def build(seed=1155):
 def measure_height(m):
     """Crown of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/remorhaz.py",
+#  "items": [
+#   {"id": "detail:remorhaz", "name": "Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/remorhaz.jpg", "hp": 195, "armor_class": 17, "challenge": 11.0, "stat_block": "Remorhaz (SRD 5.1)", "engraved": "HP 195",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["head frill", "heat blades", "horns", "mandibles", "many legs", "segmented body"],
+#     "gear": ["giant's shield", "great axe"],
+#     "immunity": ["cold", "fire"],
+#     "pose": ["coiled on melting ice, front reared, frill spread and jaws open"],
+#     "race": ["remorhaz"],
+#     "role": ["burrowing devourer"],
+#     "weapons": ["bite", "mandibles"]}}
+#  ]}
+# ///

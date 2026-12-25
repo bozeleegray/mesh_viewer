@@ -61,3 +61,8 @@ class SimicHybrid(SeaElf):
 
 
 KIT = SimicHybrid()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/simic_hybrid.py", "race": {"key": "simic_hybrid", "name": "Simic Hybrid"}}
+# ///

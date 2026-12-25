@@ -71,3 +71,8 @@ class Locathah(SeaElf):
 
 
 KIT = Locathah()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/locathah.py", "race": {"key": "locathah", "name": "Locathah"}}
+# ///

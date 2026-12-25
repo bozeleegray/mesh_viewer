@@ -425,3 +425,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gnome_bard.py",
+#  "items": [
+#   {"id": "detail:gnome_bard", "name": "Gnome Bard", "kind": "hero", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/gnome_bard.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["beard", "cap", "cape", "moustache", "pointed ears"],
+#     "gear": ["lute"],
+#     "pose": ["playing music"],
+#     "race": ["gnome"],
+#     "role": ["bard"]}}
+#  ]}
+# ///

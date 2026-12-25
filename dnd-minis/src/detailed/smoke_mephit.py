@@ -217,3 +217,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/smoke_mephit.py",
+#  "items": [
+#   {"id": "detail:smoke_mephit", "name": "Smoke Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/smoke_mephit.jpg", "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Smoke Mephit (Monster Manual 2014)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["slashing"],
+#     "environment": ["plane-of-fire"],
+#     "features": ["campfire", "claws", "horns", "open jaw", "smoke plumes", "smoke ring", "wings"],
+#     "gear": ["campfire"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["standing on a boulder, wings spread, blowing a smoke ring"],
+#     "race": ["mephit"],
+#     "role": ["trickster"],
+#     "weapons": ["cinder breath", "claws"]}}
+#  ]}
+# ///

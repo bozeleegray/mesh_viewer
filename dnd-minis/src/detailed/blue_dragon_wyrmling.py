@@ -24,3 +24,22 @@ def build(seed=7503):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/blue_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:blue_dragon_wyrmling", "name": "Blue Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/blue_dragon_wyrmling.jpg", "hp": 52, "armor_class": 17, "challenge": 3.0, "stat_block": "Blue Dragon Wyrmling (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["lightning", "piercing"],
+#     "environment": ["desert"],
+#     "features": ["claws", "frilled ears", "open mouth", "scales", "snout horn", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["lightning"],
+#     "pose": ["rearing"],
+#     "race": ["blue dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

@@ -47,3 +47,8 @@ class Kithkin(RaceKit):
 
 
 KIT = Kithkin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/kithkin.py", "race": {"key": "kithkin", "name": "Kithkin"}}
+# ///

@@ -259,3 +259,22 @@ def build(seed=1650):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/umibozu.py",
+#  "items": [
+#   {"id": "detail:umibozu", "name": "Umibozu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/umibozu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["water"],
+#     "features": ["boat", "boatman", "giant bald head", "glowing eyes", "grasping hand", "sea"],
+#     "gear": ["ladle"],
+#     "origin": ["japanese"],
+#     "pose": ["rising from the sea, dragging a boat under"],
+#     "race": ["umibozu"],
+#     "role": ["omen"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

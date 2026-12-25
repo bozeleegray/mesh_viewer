@@ -242,3 +242,21 @@ def build(seed=2099):
 def measure_height(m):
     """Top of the trunk above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ratatoskr.py",
+#  "items": [
+#   {"id": "detail:ratatoskr", "name": "Ratatoskr", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/ratatoskr.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "environment": ["forest"],
+#     "features": ["bushy tail", "eagle feather", "ear tufts", "roots", "small horn", "squirrel", "world tree trunk"],
+#     "origin": ["norse"],
+#     "pose": ["running head-first down the trunk of yggdrasil"],
+#     "race": ["ratatoskr"],
+#     "role": ["messenger of the world tree"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

@@ -528,3 +528,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/skeleton_warrior.py",
+#  "items": [
+#   {"id": "detail:skeleton_warrior", "name": "Skeleton Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/skeleton_warrior.jpg", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)", "engraved": "HP 13 (Skeleton)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["piercing"],
+#     "environment": ["ruins", "shadowfell", "temple", "tomb", "urban"],
+#     "features": ["bones", "loincloth"],
+#     "gear": ["round shield"],
+#     "immunity": ["poison"],
+#     "pose": ["guard stance"],
+#     "race": ["skeleton"],
+#     "role": ["warrior"],
+#     "vulnerability": ["bludgeoning"],
+#     "weapons": ["arming sword"]}}
+#  ]}
+# ///

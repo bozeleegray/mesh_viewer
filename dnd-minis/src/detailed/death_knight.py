@@ -159,3 +159,21 @@ def build(seed=4013):
 def measure_height(m):
     """Top of the helm above the base top (crown spikes excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/death_knight.py",
+#  "items": [
+#   {"id": "detail:death_knight", "name": "Death Knight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/death_knight.jpg", "hp_note": "Undead knight", "engraved": "Undead knight",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "tomb"],
+#     "features": ["burning eyes", "spiked helm", "tattered cape"],
+#     "gear": ["cape", "great helm"],
+#     "pose": ["standing, hands on planted sword"],
+#     "race": ["death knight"],
+#     "role": ["warrior"],
+#     "weapons": ["greatsword"]}}
+#  ]}
+# ///

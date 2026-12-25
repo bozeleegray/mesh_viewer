@@ -217,3 +217,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/air_elemental.py",
+#  "items": [
+#   {"id": "detail:air_elemental", "name": "Air Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/air_elemental.jpg", "hp": 90, "armor_class": 15, "challenge": 5.0, "stat_block": "Air Elemental (SRD 5.1)", "engraved": "HP 90",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["laboratory", "mountain", "plane-of-air"],
+#     "features": ["debris", "face", "no legs", "whirlwind"],
+#     "immunity": ["poison"],
+#     "origin": ["germanic"],
+#     "pose": ["whirling"],
+#     "race": ["air elemental"],
+#     "resistance": ["bludgeoning", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["brute"]}}
+#  ]}
+# ///

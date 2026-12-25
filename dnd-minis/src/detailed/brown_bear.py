@@ -326,3 +326,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/brown_bear.py",
+#  "items": [
+#   {"id": "detail:brown_bear", "name": "Brown Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/brown_bear.jpg", "hp": 34, "armor_class": 11, "challenge": 1.0, "stat_block": "Brown Bear (SRD 5.1)", "engraved": "HP 34",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "feywild", "forest", "hills", "mountain"],
+#     "features": ["claws", "roar", "shaggy fur", "shoulder hump"],
+#     "gear": ["fish", "log"],
+#     "pose": ["on all fours, swiping"],
+#     "race": ["brown bear"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

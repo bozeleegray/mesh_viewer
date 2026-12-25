@@ -45,3 +45,8 @@ class Kender(RaceKit):
 
 
 KIT = Kender()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/kender.py", "race": {"key": "kender", "name": "Kender"}}
+# ///

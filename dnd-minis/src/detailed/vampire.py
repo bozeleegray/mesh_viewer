@@ -247,3 +247,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/vampire.py",
+#  "items": [
+#   {"id": "detail:vampire", "name": "Vampire", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/vampire.jpg", "hp": 144, "armor_class": 16, "challenge": 13.0, "stat_block": "Vampire (SRD 5.1)", "engraved": "HP 144",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning", "necrotic", "piercing"],
+#     "environment": ["forest", "hills", "mountain", "ruins", "shadowfell", "tomb", "urban"],
+#     "features": ["claws", "fangs", "high collar", "pointed ears", "widow's peak"],
+#     "gear": ["boots", "brooch", "cape", "coat", "coffin lid", "goblet"],
+#     "origin": ["slavic"],
+#     "pose": ["cape flung out, claw reaching"],
+#     "race": ["vampire"],
+#     "resistance": ["bludgeoning", "necrotic", "piercing", "slashing"],
+#     "role": ["noble"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

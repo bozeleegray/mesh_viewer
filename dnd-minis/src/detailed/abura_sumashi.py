@@ -274,3 +274,21 @@ def build(seed=3131):
 def measure_height(m):
     """Top of the potato head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/abura_sumashi.py",
+#  "items": [
+#   {"id": "detail:abura_sumashi", "name": "Abura-sumashi", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/abura_sumashi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["inscription", "lichen", "pebbles", "potato head", "sly grin", "spilled oil", "sprouting eyes", "stone pass marker", "straw cape", "teeth"],
+#     "gear": ["oil jar", "straw raincoat", "straw-rope tie"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on a mountain pass clutching a jar of lamp oil"],
+#     "race": ["abura-sumashi"],
+#     "role": ["thief"]}}
+#  ]}
+# ///

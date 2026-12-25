@@ -432,3 +432,21 @@ def temple(H, R_top, seed):
 def measure_height(m):
     """Top of the skull above the base top (spurs excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bone_naga.py",
+#  "items": [
+#   {"id": "detail:bone_naga", "name": "Bone Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/bone_naga.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "temple", "tomb"],
+#     "features": ["bones", "coils", "fangs", "ribs", "serpent body", "skeletal hood"],
+#     "gear": ["binding collar", "candles", "chain", "stele"],
+#     "pose": ["rearing from its coils, jaws open"],
+#     "race": ["naga"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "spells"]}}
+#  ]}
+# ///

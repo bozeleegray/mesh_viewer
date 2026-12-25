@@ -249,3 +249,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gorgon.py",
+#  "items": [
+#   {"id": "detail:gorgon", "name": "Gorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/gorgon.jpg", "hp": 114, "armor_class": 19, "challenge": 5.0, "stat_block": "Gorgon (SRD 5.1)", "engraved": "HP 114",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "plane-of-earth"],
+#     "features": ["cloven hooves", "horns", "iron plates", "petrifying breath", "rivets", "tail tuft"],
+#     "gear": ["petrified goat"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["head lowered, breathing vapour"],
+#     "race": ["gorgon"],
+#     "role": ["brute"],
+#     "weapons": ["gore", "hooves", "petrifying breath"]}}
+#  ]}
+# ///

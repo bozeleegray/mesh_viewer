@@ -292,3 +292,20 @@ def build(seed=11515):
 def measure_height(m):
     """Top of the fireball's flames above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ubagabi.py",
+#  "items": [
+#   {"id": "detail:ubagabi", "name": "Ubagabi", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/ubagabi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["temple"],
+#     "features": ["dropped paper lantern", "fireball", "flame trail", "fleeing villager", "offering box", "old woman's face", "shrine lantern", "shrine steps", "stolen oil"],
+#     "origin": ["japanese"],
+#     "pose": ["flaring up beside a stone lantern"],
+#     "race": ["ubagabi"],
+#     "role": ["fire ghost"]}}
+#  ]}
+# ///

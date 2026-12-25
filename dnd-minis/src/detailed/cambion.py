@@ -205,3 +205,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cambion.py",
+#  "items": [
+#   {"id": "detail:cambion", "name": "Cambion", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/cambion.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["nine-hells", "urban"],
+#     "features": ["bare chest", "bat wings", "curled horns", "fangs", "pointed ears", "spade tail"],
+#     "gear": ["sword"],
+#     "pose": ["striding, sword low in the right fist, left palm raised"],
+#     "race": ["cambion"],
+#     "role": ["mercenary"],
+#     "weapons": ["claws", "greatsword", "tail"]}}
+#  ]}
+# ///

@@ -239,3 +239,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gibbering_mouther.py",
+#  "items": [
+#   {"id": "detail:gibbering_mouther", "name": "Gibbering Mouther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gibbering_mouther.jpg", "hp": 67, "armor_class": 9, "challenge": 2.0, "stat_block": "Gibbering Mouther (SRD 5.1)", "engraved": "HP 67",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "damage": ["piercing"],
+#     "environment": ["astral-plane", "caves", "laboratory", "sewer", "underdark"],
+#     "features": ["eye stalks", "eyes", "mouths", "pseudopods", "slime puddle", "teeth", "tongues"],
+#     "gear": ["dropped dagger"],
+#     "pose": ["slumped mass crawling forward"],
+#     "race": ["gibbering mouther"],
+#     "role": ["horror"],
+#     "weapons": ["bites", "blinding spittle"]}}
+#  ]}
+# ///

@@ -39,3 +39,8 @@ class Bugbear(RaceKit):
 
 
 KIT = Bugbear()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/bugbear.py", "race": {"key": "bugbear", "name": "Bugbear"}}
+# ///

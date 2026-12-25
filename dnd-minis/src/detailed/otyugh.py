@@ -277,3 +277,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/otyugh.py",
+#  "items": [
+#   {"id": "detail:otyugh", "name": "Otyugh", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/otyugh.jpg", "hp": 114, "armor_class": 14, "challenge": 5.0, "stat_block": "Otyugh (SRD 5.1)", "engraved": "HP 114",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["caves", "laboratory", "ruins", "sewer", "swamp", "underdark"],
+#     "features": ["eye stalk", "maw", "spiked tentacles", "teeth", "three legs", "warts"],
+#     "gear": ["bones", "refuse", "skull"],
+#     "pose": ["squatting in refuse, tentacle raised"],
+#     "race": ["otyugh"],
+#     "role": ["scavenger"],
+#     "weapons": ["bite", "tentacles"]}}
+#  ]}
+# ///

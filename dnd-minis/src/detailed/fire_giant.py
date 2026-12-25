@@ -491,3 +491,23 @@ def build(seed=1126):
 def measure_height(m):
     """Top of the crown's points above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fire_giant.py",
+#  "items": [
+#   {"id": "detail:fire_giant", "name": "Fire Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/fire_giant.jpg", "hp": 162, "armor_class": 18, "challenge": 9.0, "stat_block": "Fire Giant (SRD 5.1)", "engraved": "HP 162",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning", "slashing"],
+#     "environment": ["desert", "mountain", "plane-of-fire", "underdark", "urban"],
+#     "features": ["anvil", "basalt columns", "beard of flames", "burning hair", "burning sword", "knight's helm", "lava", "layered pauldrons", "tassets"],
+#     "gear": ["anvil", "belt", "gauntlets", "iron crown"],
+#     "immunity": ["fire"],
+#     "pose": ["striding, burning greatsword raised at his right side, throwing hammer low in the left hand"],
+#     "race": ["fire giant"],
+#     "role": ["smith-warlord"],
+#     "weapons": ["greatsword", "throwing hammer"]}}
+#  ]}
+# ///

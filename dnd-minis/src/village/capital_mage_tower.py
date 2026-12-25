@@ -285,3 +285,14 @@ mage_tower.open_el = 60.0
 CAPITAL_MAGE_TOWER = {
     "capital_mage_tower": ("Academy Mage Tower", (2, 2), mage_tower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_mage_tower.py",
+#  "items": [
+#   {"id": "village:capital_mage_tower", "name": "Academy Mage Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_mage_tower.jpg", "function": "mage_tower",
+#    "tags": {
+#     "environment": ["laboratory", "urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

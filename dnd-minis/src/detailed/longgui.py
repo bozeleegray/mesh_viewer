@@ -382,3 +382,21 @@ def build(seed=1124):
 def measure_height(m):
     """Crown of the skull, without the antlers, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/longgui.py",
+#  "items": [
+#   {"id": "detail:longgui", "name": "Longgui", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/longgui.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["dragon"],
+#     "environment": ["coast", "water"],
+#     "features": ["antlers", "barbels", "barnacles", "beak", "beard", "bow wave", "fishing boat", "scales", "scutes", "sea", "shell", "shell spines", "webbed feet"],
+#     "origin": ["chinese"],
+#     "pose": ["surging out of the sea with one foot on a fishing boat, neck reared, jaws open"],
+#     "race": ["longgui"],
+#     "role": ["sea beast"],
+#     "weapons": ["bite", "claws", "tail"]}}
+#  ]}
+# ///

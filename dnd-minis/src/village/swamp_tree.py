@@ -242,3 +242,14 @@ tree_hut.open_view = (("crown", "roof"), ("crown", "roof", "hut"))
 TREE = {
     "swamp_tree_hut": ("Cypress Tree Hut", (2, 2), tree_hut),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_tree.py",
+#  "items": [
+#   {"id": "village:swamp_tree_hut", "name": "Cypress Tree Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_tree_hut.jpg", "function": "tree_hut",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///
