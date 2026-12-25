@@ -139,8 +139,8 @@ def _lock(p0, d0, L, w, side, bend, t=0.34, n=11, wob=0.1):
     """A lock of hair: a flat blade from p0 leaving along d0 and falling toward `bend`, L long, w its half width
     near the root. `side` is the direction it is broad in."""
     p0, d0, bend, side = np.asarray(p0, float), _n(d0), _n(bend), _n(side)
-    t = max(t, config.fdm_pick(0.3, 0.48))
-    tip = config.fdm_pick(0.2, 0.4)
+    t = max(t, config.fdm_pick(0.32, 0.5))
+    tip = config.fdm_pick(0.29, 0.48)
     rows = []
     for u in np.linspace(0, 1, 8):
         p = p0 + L * (d0 * (u - 0.45 * u * u) + bend * 0.6 * u * u) + side * L * wob * math.sin(2 * math.pi * u * 0.95)
@@ -182,11 +182,11 @@ def _hand(f, wrist, fwd, back, s, thumb, curl, splay=1.0, rmin=0.3, nails=True):
         nr = up * math.cos(q) + d * math.sin(q)
         r = r0 * (1.1 if th else 1.0)
         for j in range(3):
-            f.add(Cone(pts[j], pts[j + 1], r * (1 - 0.06 * j), r * (0.94 - 0.06 * j)), k=0.12 * s)
+            f.add(Cone(pts[j], pts[j + 1], r * (1 - 0.07 * j), r * (0.93 - 0.07 * j)), k=0.12 * s)
         if not th:
             f.add(Cone(P(x * 0.55, 0.9, 0.42), pts[0] + up * 0.1 * s, 0.2 * s, 0.3 * s), k=0.22 * s)  # tendon
-        for j, b in ((0, 1.2), (1, 1.16), (2, 1.08)):  # knuckles
-            f.add(Sphere(pts[j] + up * 0.1 * s, max(r * b, 0)), k=0.1 * s)
+        for j, b in ((0, 1.06), (1, 0.98), (2, 0.9)):  # knuckles
+            f.add(Sphere(pts[j] + up * 0.05 * s, r * b), k=0.3 * s)
         if nails and s > 0.75:
             v = _n(pts[3] - pts[2])
             c = pts[3] - v * 0.1 * s + nr * r * 0.8
@@ -203,7 +203,7 @@ class _Shore:
     def __init__(self, R_top, seed, pads):
         self.R, self.pads = R_top - 0.2, pads
         self.n1, self.n2, self.n3 = Noise2(3.4, seed), Noise2(1.1, seed + 1), Noise2(0.5, seed + 2)
-        self.rings = ((6.6, -5.3, 1.5), (8.2, 1.6, 1.1), (-5.2, -8.6, 0.8))
+        self.rings = ((8.0, -4.9, 1.5), (8.2, 1.6, 1.1), (-6.9, -7.0, 1.6))
 
     def bank(self, x, y):
         """1 at the water line, less on the bank."""
@@ -215,11 +215,12 @@ class _Shore:
         h = 2.15 + 0.35 * self.n1(x, y)
         ledge = 0.5
         h = 0.45 * h + 0.55 * ledge * (np.floor(h / ledge) + _smoothstep(0.55, 1.0, h / ledge % 1.0))  # worn strata
-        h = h + 0.1 * self.n2(x, y) + 0.06 * self.n3(x, y) - 0.16 * np.exp(-(self.n1(2 * x + 9, 2 * y) / 0.05) ** 2)
+        h = h + 0.1 * self.n2(x, y) + 0.06 * self.n3(x, y) - 0.14 * np.exp(-(self.n1(2 * x + 9, 2 * y) / 0.1) ** 2)
         for px, py, pr in self.pads:
             w = _smoothstep(pr + 0.7, pr, np.hypot(x - px, y - py))
             h = h * (1 - w) + 2.15 * w
-        wat = WATER + 0.07 * self.n1(0.8 * x + 5, 1.9 * y)
+        h = 0.7 + (h - 0.7) * _smoothstep(self.R + 0.3, self.R - 2.6, np.hypot(x, y))  # bank worn down toward the rim
+        wat = WATER + 0.13 * self.n1(0.9 * x + 5, 2.2 * y)
         for cx, cy, r0 in self.rings:
             s = np.hypot(x - cx, y - cy)
             wat = wat + 0.15 * np.cos(2 * np.pi * (s - r0) / 1.05) * np.exp(-((s - r0) / 1.7) ** 2)
@@ -227,7 +228,7 @@ class _Shore:
         w = _smoothstep(1.05, 0.93, q)
         h = h * w + wat * (1 - w)
         r = np.hypot(x, y)
-        w = _smoothstep(self.R + 0.05, self.R - 1.5, r) ** 0.6
+        w = _smoothstep(self.R + 0.05, self.R - 1.5, r) ** 0.8
         return h * w - 0.15 * (1 - w)
 
     def at(self, x, y):
@@ -264,39 +265,41 @@ def _head(f, L):
         f.add(L.ell((sx * 0.5, -3.35, -0.26), (0.55, 0.72, 0.5)), k=0.2)  # whisker pad
     # mouth: hollow between the jaws, lips, gums and teeth
     f.sub(Loft([row(-0.75, -0.95, 0.72, 0.3, 0.35), row(-1.9, -1.25, 0.75, 0.5, 0.55), row(-3.2, -1.5, 0.75, 0.75, 0.75), row(-4.6, -1.75, 0.8, 0.9, 0.9)], up, n=14), k=0.12)
-    t0 = config.fdm_pick(0.2, 0.36)
-    f.add(Loft([row(-0.9, -1.55, 0.45, 0.25, 0.35), row(-2.0, -1.95, 0.5, 0.26, 0.4), row(-3.0, -2.25, 0.46, 0.26, 0.3), row(-3.75, -2.75, 0.36, 0.24, 0.24)], up, n=12), k=0.08)  # tongue
+    t0, t1 = config.fdm_pick((0.25, 0.35), (0.42, 0.5))  # tooth tip and root
+    f.add(Loft([row(-0.9, -1.55, 0.45, 0.25, 0.35), row(-2.0, -1.95, 0.5, 0.26, 0.4), row(-3.0, -2.25, 0.46, 0.26, 0.3), row(-3.75, -2.75, 0.42, 0.3, 0.3)], up, n=12), k=0.08)  # tongue
     for sx in (-1, 1):
-        f.add(L.cone((sx * 0.55, -3.55, -0.45), (sx * 0.58, -3.6, -1.55), 0.3, t0 * 0.7), k=0.06)  # fangs
-        f.add(L.cone((sx * 0.52, -2.85, -2.35), (sx * 0.58, -3.1, -1.5), 0.28, t0 * 0.7), k=0.06)
-        for j in range(config.fdm_pick(3, 2)):
-            y = -2.75 + 0.6 * j
-            f.add(L.cone((sx * (0.76 + 0.06 * j), y, -0.45), (sx * (0.74 + 0.06 * j), y - 0.05, -0.98 + 0.06 * j), 0.27, t0 * 0.8), k=0.05)
-            f.add(L.cone((sx * (0.66 + 0.09 * j), y + 0.45, -2.1 + 0.32 * j), (sx * (0.68 + 0.09 * j), y + 0.35, -1.6 + 0.3 * j), 0.25, t0 * 0.8), k=0.05)
+        f.add(L.cone((sx * 0.55, -3.55, -0.45), (sx * 0.58, -3.6, -1.55), t1 + 0.03, t0), k=0.06)  # fangs
+        f.add(L.cone((sx * 0.52, -2.85, -2.35), (sx * 0.58, -3.1, -1.5), t1, t0), k=0.06)
+        for j in range(3):
+            y = -2.75 + config.fdm_pick(0.6, 0.72) * j
+            f.add(L.cone((sx * (0.76 + 0.06 * j), y, -0.45), (sx * (0.74 + 0.06 * j), y - 0.05, -0.98 + 0.06 * j), t1 - 0.02, t0), k=0.05)
+            f.add(L.cone((sx * (0.66 + 0.09 * j), y + 0.45, -2.1 + 0.32 * j), (sx * (0.68 + 0.09 * j), y + 0.35, -1.6 + 0.3 * j), t1 - 0.02, t0), k=0.05)
         # snarl creases up the muzzle
         for j in range(2):
             f.sub(_cord([P((sx * 0.3, -2.5 + 0.55 * j, 0.68 + 0.1 * j)), P((sx * 0.72, -2.65 + 0.55 * j, 0.42 + 0.1 * j)), P((sx * 1.0, -2.45 + 0.5 * j, -0.05))], [0.09, 0.13, 0.08]), k=0.12)
         # eye under a heavy brow
         e = np.array([sx * 0.88, -1.5, 0.62])
         f.sub(L.ell(e + (sx * 0.1, -0.1, 0), (0.52, 0.58, 0.45)), k=0.2)
-        f.add(L.sphere(e, 0.46), k=0.0)
+        f.add(L.sphere(e, 0.49), k=0.0)
         a = _n(np.array([sx * 0.62, -0.8, 0.25]))
-        f.sub(L.sphere(e + a * 0.47, 0.17), k=0.06)
+        f.sub(L.sphere(e + a * 0.56, 0.19), k=0.05)
         f.add(_cord([P(e + q) for q in ((-sx * 0.42, -0.42, 0.12), (-sx * 0.05, -0.38, 0.42), (sx * 0.42, 0.0, 0.42), (sx * 0.5, 0.45, 0.1))], [0.17, 0.24, 0.24, 0.16]), k=0.1)
-        f.add(_cord([P(e + q) for q in ((-sx * 0.36, -0.42, -0.2), (sx * 0.1, -0.4, -0.42), (sx * 0.5, 0.05, -0.28))], [0.13, 0.17, 0.13]), k=0.1)
+        f.add(_cord([P(e + q) for q in ((-sx * 0.38, -0.36, -0.28), (sx * 0.1, -0.3, -0.5), (sx * 0.5, 0.05, -0.36))], [0.13, 0.17, 0.13]), k=0.1)
         # small pointed ears, laid half back
-        b, tip = np.array([sx * 1.1, 0.35, 0.75]), np.array([sx * 2.05, 1.35, 2.75])
+        b, tip = np.array([sx * 1.1, 0.35, 0.75]), np.array([sx * 1.95, 1.2, 2.45])
         ax, op = _n(tip - b), _n(np.array([sx * 0.5, -1.0, 0.25]))
         op = _n(op - ax * (op @ ax))
         wd, ln = np.cross(ax, op), np.linalg.norm(tip - b)
-        th = config.fdm_pick(0.29, 0.44)
+        th = config.fdm_pick(0.35, 0.54)
         f.add(Loft([(*P(b + ax * ln * t), th * L.s, w * L.s, w * L.s) for t, w in ((-0.05, 0.7), (0.3, 0.85), (0.6, 0.62), (1.0, max(th, 0.3)))], L.R @ wd, n=12, blade=True), k=0.15)
-        f.sub(Loft([(*P(b + ax * ln * t + op * (th + 0.2)), 0.26, w, w) for t, w in ((0.12, 0.42), (0.4, 0.45), (0.8, 0.27))], L.R @ wd, n=8, blade=True), k=0.1)
-        # wet whiskers, swept back along the cheek
-        if not config.FDM:
-            for j in range(3):
-                w0 = np.array([sx * 0.85, -3.2 + 0.2 * j, -0.05 - 0.22 * j])
-                f.add(_cord([P(w0), P(w0 + (sx * 0.62, 0.35, 0.05 - 0.05 * j)), P(w0 + (sx * 1.0, 1.15, -0.12 - 0.2 * j))], [0.24, 0.22, 0.18]), k=0.06)
+        f.sub(Loft([(*P(b + ax * ln * t + op * (th + 0.27)), 0.26, w, w) for t, w in ((0.12, 0.42), (0.4, 0.45), (0.8, 0.27))], L.R @ wd, n=8, blade=True), k=0.1)
+        # wet coat on the crown and cheeks, clumped into a ruff behind the jaw
+        for q, d, l, w in (((0.35, -0.75, 1.02), (0.1, 1, 0.3), 1.5, 0.4), ((0.55, 0.2, 1.0), (0.2, 1, 0.3), 1.6, 0.42), ((1.45, -0.55, 0.05), (0.3, 1, -0.1), 1.5, 0.4),
+                           ((1.5, 0.1, -0.35), (0.35, 1, -0.3), 1.6, 0.42), ((1.55, -0.5, -0.65), (0.3, 1, -0.5), 1.5, 0.4), ((1.35, -0.2, -1.2), (0.25, 1, -0.7), 1.5, 0.42),
+                           ((1.05, -0.9, -1.75), (0.2, 1, -0.6), 1.3, 0.36), ((0.4, -0.6, -2.0), (0.1, 1, -0.5), 1.4, 0.4)):
+            q, d = P((sx * q[0], q[1], q[2])), L.R @ _n((sx * d[0], d[1], d[2]))
+            o = _n(q - P((0, -0.2, -0.3)))
+            f.add(_lock(q - o * 0.1, d, l, w, np.cross(d, o), d - 0.15 * o, t=0.25, n=7, wob=0.05 * sx), k=0.1)
     f.add(L.ell((0, -4.0, 0.14), (0.5, 0.36, 0.34)), k=0.06)  # nose
     for sx in (-1, 1):
         f.sub(L.sphere((sx * 0.26, -4.32, 0.1), 0.14), k=0.05)
@@ -315,10 +318,13 @@ def _tlaloc(f, V, x, y, z, turn):
         u, v, w = (M[0, i] * d[0] + M[1, i] * d[1] + M[2, i] * d[2] for i in range(3))
         q = np.maximum(b(X, Y, Z), (u * 0.75 + w - 3.35 + 0.35 * n1(X, Y, Z)) * 0.75)  # one corner broken off
         q = q + 0.07 * n1(X, Y, Z) + 0.04 * n2(X, Y, Z)
-        # back: stepped fret
-        s = np.abs(np.abs(u) - 0.55 - 0.5 * np.floor((w + 2.0) / 0.9).clip(0, 2)) - 0.14
-        return q + 0.22 * _smoothstep(0.12, 0.0, s) * (v > 1.0) * (np.abs(w) < 2.0)
+        return q
     f.add(Func(fn, L.c - 3.9, L.c + 3.9), k=0.15)
+    for sx, sz in ((-1, 1), (1, -1)):  # back: a pair of interlocked step-frets
+        path = ((1.7, -1.9), (1.7, 1.5), (0.55, 1.5), (0.55, 0.1), (1.1, 0.1), (1.1, 0.75))
+        path = [L.p((sx * (u - 0.05), 1.4, sz * w - 0.15)) for u, w in path]
+        for p, q in zip(path[:-1], path[1:]):
+            f.sub(Cone(p, q, 0.24), k=0.04)
     y0 = -1.35
     rg = config.fdm_pick(0.23, 0.34)
     for sx in (-1, 1):
@@ -335,7 +341,7 @@ def _tlaloc(f, V, x, y, z, turn):
 def _fish(f, V, x, y):
     """A fish leaping clear, joined to the water by its splash."""
     C = [V(x + 0.2, y + 1.3, 0.9), V(x, y + 0.7, 2.6), V(x - 0.1, y - 0.5, 4.0), V(x - 0.2, y - 2.0, 4.5), V(x - 0.25, y - 3.1, 4.1)]
-    B = Loft([(*C[0], 0.36, 0.42, 0.42), (*C[1], 0.55, 0.75, 0.75), (*C[2], 0.72, 1.0, 1.05), (*C[3], 0.68, 0.85, 0.9), (*C[4], 0.38, 0.4, 0.42)], (0, 0.75, 0.66), n=20)
+    B = Loft([(*C[0], 0.5, 0.52, 0.52), (*C[1], 0.55, 0.75, 0.75), (*C[2], 0.72, 1.0, 1.05), (*C[3], 0.68, 0.85, 0.9), (*C[4], 0.48, 0.48, 0.48)], (0, 0.75, 0.66), n=20)
     f.add(B, k=0.1)
     for sx in (-1, 1):
         f.add(Sphere(B.surf(0.86, 62, sx, -0.1), 0.24), k=0.03)
@@ -357,22 +363,23 @@ def _fish(f, V, x, y):
 
 def _frog(f, L):
     """A frog squatting in the frame L, facing -y."""
+    r = config.fdm_pick(0.32, 0.5)
     f.add(L.ell((0, 0.2, 0.75), (0.95, 1.25, 0.72), rot_matrix(-24, 0, 0)), k=0.1)
     f.add(L.ell((0, -0.95, 1.2), (0.85, 0.75, 0.5), rot_matrix(-6, 0, 0)), k=0.25)
     f.sub(_cord([L.p(q) for q in ((-0.86, -0.75, 1.08), (-0.6, -1.4, 1.08), (0, -1.72, 1.1), (0.6, -1.4, 1.08), (0.86, -0.75, 1.08))], [0.1] * 5), k=0.05)
     for sx in (-1, 1):
         f.add(L.sphere((sx * 0.52, -0.95, 1.62), 0.32), k=0.1)
         f.add(L.ell((sx * 0.95, 0.75, 0.5), (0.45, 0.85, 0.5), rot_matrix(25, 0, sx * 12)), k=0.1)
-        f.add(L.cone((sx * 1.15, 1.0, 0.25), (sx * 1.35, -0.3, 0.2), 0.3, 0.27), k=0.08)
-        f.add(L.cone((sx * 0.75, -0.6, 0.85), (sx * 1.0, -1.1, 0.2), 0.3, 0.27), k=0.08)
-        for d in (-0.35, 0, 0.35):
-            f.add(L.cone((sx * 1.0, -1.1, 0.18), (sx * 1.0 + d, -1.6, 0.12), 0.22, 0.2), k=0.05)
+        f.add(L.cone((sx * 1.15, 1.0, 0.25), (sx * 1.35, -0.3, 0.2), r, r), k=0.08)
+        f.add(L.cone((sx * 0.75, -0.6, 0.85), (sx * 1.0, -1.1, 0.2), r, r), k=0.08)
+        for d in config.fdm_pick((-0.45, 0, 0.45), (0,)):
+            f.add(L.cone((sx * 1.0, -1.1, 0.18), (sx * 1.0 + d, -1.6, 0.12), r, r), k=0.05)
 
 
 def _drip(f, p, l=0.9):
     """A drop of water hanging from p."""
-    f.add(Cone(p, p - np.array([0, 0, l]), 0.24, 0.2), k=0.1)
-    f.add(Sphere(p - np.array([0, 0, l]), 0.33), k=0.12)
+    f.add(Cone(p, p - np.array([0, 0, l]), 0.29, 0.29), k=0.1)
+    f.add(Sphere(p - np.array([0, 0, l]), 0.36), k=0.12)
 
 
 def build(seed=2131):
@@ -381,12 +388,12 @@ def build(seed=2131):
     R, H, R_top = base_dims(D)
     rng = np.random.default_rng(seed)
     V = lambda x, y, z: np.array([x, y, H + z], float)  # noqa: E731
-    f = Field((-R_top, -R_top, H - 0.6), (R_top, R_top, H + 20.5), config.vox(config.fdm_pick(0.078, 0.082)))
+    f = Field((-R, -R, H - 0.6), (R, R, H + 20.5), config.vox(config.fdm_pick(0.078, 0.082)))
     land = _Shore(R_top, seed, [(2.9, 3.4, 1.4), (-2.6, 4.0, 1.4)])
     f.add(Func(lambda X, Y, Z: (Z - H - land.top(X, Y)) * 0.75, (-R_top, -R_top, H - 0.6), (R_top, R_top, H + 3.6)), k=0.0)
     f.add(_rock(V(2.6, -4.9, 1.0), (2.3, 1.9, 1.35), 5), k=0.12)  # what its fore-hands grip
     f.add(_rock(V(-2.2, -5.6, 1.0), (2.3, 1.9, 1.35), 8), k=0.12)
-    for x, y, z, r, s in ((5.1, 0.4, 0.9, 1.5, 1), (4.7, 4.8, 1.2, 1.4, 2), (-5.9, -4.3, 1.2, 1.7, 3), (0.2, -7.0, 0.5, 0.9, 4), (4.9, -2.4, 0.6, 0.9, 6), (2.8, 9.0, 0.9, 1.3, 9), (-9.3, -1.6, 0.9, 1.1, 11)):
+    for x, y, z, r, s in ((5.1, 0.4, 0.9, 1.5, 1), (4.7, 4.8, 1.2, 1.4, 2), (-6.4, -3.2, 1.3, 1.5, 3), (0.2, -7.0, 0.5, 0.9, 4), (4.9, -2.4, 0.6, 0.9, 6), (2.8, 9.0, 0.9, 1.3, 9), (-9.3, -1.6, 0.9, 1.1, 11)):
         f.add(_rock(V(x, y, z), (r, r * 0.85, r * 0.75), s), k=0.1)
 
     # ---- trunk: haunches high, chest sunk between the shoulders, neck stretched out over the water
@@ -406,7 +413,7 @@ def build(seed=2131):
         f.add(_ell(kn + (0, 0.5, 0), hk, 0.8, 1.05, 0.5), k=0.35)
         f.add(Sphere(hk, 0.62), k=0.2)
         f.add(Cone(hk, an, 0.55, 0.5), k=0.2)
-        _hand(f, an, (sx * 0.2, -1.0, -0.12), (0, 0, 1.0), 0.6, sx * -1, (4, 14, 26), splay=1.6, rmin=config.fdm_pick(0.3, 0.42), nails=False)
+        _hand(f, an, (sx * 0.2, -1.0, -0.12), (0, 0, 1.0), 0.6, sx * -1, (4, 14, 26), splay=1.6, rmin=config.fdm_pick(0.33, 0.47), nails=False)
         sh, el = V(sx * 1.75, -2.5, 6.3), V(sx * 3.3, -0.9, 4.6)
         wr = V(sx * 2.7, -4.0 - (0.5 if sx < 0 else 0), 2.75)
         f.add(_ell(V(sx * 1.0, -0.8, 7.5), sh + (0, 0, -0.4), 0.75, 1.3, 0.62), k=0.4)  # raised shoulder blade
@@ -414,17 +421,20 @@ def build(seed=2131):
         f.add(Sphere(el, 0.72), k=0.3)
         f.add(Cone(el, wr, 0.8, 0.52), k=0.3)
         f.add(_ell(el, el + (wr - el) * 0.65, 0.78, 0.95, 0.6), k=0.3)
-        _hand(f, wr, (sx * 0.05, -1.0, -0.22), (0, -0.15, 1.0), 0.68, sx * -1, (6, 38, 38), splay=1.5, rmin=config.fdm_pick(0.3, 0.42), nails=False)
+        _hand(f, wr, (sx * 0.05, -1.0, -0.22), (0, -0.15, 1.0), 0.68, sx * -1, (6, 38, 38), splay=1.5, rmin=config.fdm_pick(0.33, 0.47), nails=False)
         legs[sx] = (hip, kn, hk, sh, el, wr)
     # ---- tail and its hand
-    tl = Loft([(*V(0.5, 6.0, 7.3), 1.15, 1.15, 1.15), (*V(0.6, 8.0, 8.2), 1.0, 1.0, 1.0), (*V(0.4, 9.4, 10.6), 0.9, 0.9, 0.9), (*V(-0.3, 9.0, 13.8), 0.82, 0.82, 0.82),
+    tl = Loft([(*V(0.5, 6.0, 7.3), 1.15, 1.15, 1.15), (*V(0.6, 7.6, 8.3), 1.0, 1.0, 1.0), (*V(0.4, 8.7, 10.7), 0.9, 0.9, 0.9), (*V(-0.3, 8.5, 13.8), 0.82, 0.82, 0.82),
                (*V(-0.9, 6.6, 16.4), 0.75, 0.75, 0.75), (*V(-0.7, 3.4, 17.2), 0.7, 0.7, 0.7), (*V(0.0, 1.0, 16.7), 0.72, 0.68, 0.68)], (1.0, 0, 0), n=34)
     f.add(tl, k=0.5)
     wr = V(0.15, 0.6, 16.55)
-    tips = _hand(f, wr, (0.2, -1.0, -0.12), (0.0, -0.25, 1.0), 0.98, 1, (6, 34, 30), splay=1.35, rmin=config.fdm_pick(0.4, 0.53))
+    tips = _hand(f, wr, (0.2, -1.0, -0.12), (0.0, -0.25, 1.0), 0.98, 1, (4, 40, 40), splay=1.45, rmin=config.fdm_pick(0.4, 0.53))
 
     # ---- wet coat: rows of pointed locks lying back along the body
     down = np.array([0, 0, -1.0])
+    sleek = Field(f.lo, f.lo, f.h)  # the body before the coat
+    sleek.n, sleek.d = f.n, f.d.copy()
+
     def coat(lf, rows, angs, L, w, lift, fall, back=-1.0, k=0.1):
         for i, t in enumerate(rows):
             for a in angs:
@@ -439,20 +449,23 @@ def build(seed=2131):
     coat(neck, np.linspace(0.92, 0.2, 6), np.arange(24, 170, 27), 1.8, 0.48, 0.3, 0.5)
     for sx in (-1, 1):
         hip, kn, hk, sh, el, wr_ = legs[sx]
-        for a, b, r0, r1, n, L in ((hip, kn, 1.5, 0.95, 5, 1.7), (kn, hk, 0.9, 0.6, 5, 1.3), (sh, el, 1.15, 0.75, 4, 1.4), (el, wr_, 0.75, 0.5, 5, 1.2)):
+        for a, b, r0, r1, n, L in ((hip + (0, 0.5, 0.4), kn, 1.5, 0.95, 6, 1.7), (kn, hk, 0.9, 0.6, 5, 1.3), (sh, el, 1.15, 0.75, 4, 1.4), (el, wr_, 0.75, 0.5, 5, 1.2)):
             w = _n(b - a)
             u = _n(np.cross(w, (0, 0, 1.0)))
             v = np.cross(u, w)
             for i in range(n):
                 t = (i + 0.4) / n
-                for j in range(7):
-                    q = 2 * math.pi * (j + 0.5 * (i % 2)) / 7
+                for j in range(9):
+                    q = 2 * math.pi * (j + 0.5 * (i % 2)) / 9
                     o = u * math.cos(q) + v * math.sin(q)
                     if o[0] * sx < -0.35:  # inside of the leg stays sleek
                         continue
                     r = r0 + (r1 - r0) * t
+                    c = a + (b - a) * t
+                    p = sleek.surface_point(c, o, 2.6)
+                    p = c + o * r if p is None else p
                     d = _n(w + o * 0.2 + down * 0.15)
-                    f.add(_lock(a + (b - a) * t + o * (r - 0.1), d, L * rng.uniform(0.8, 1.2), 0.42, np.cross(d, o), _n(w + down * 0.5 - 0.1 * o), t=0.25, n=6, wob=0.05), k=0.1)
+                    f.add(_lock(p - o * 0.12, d, L * rng.uniform(0.8, 1.2), 0.42, np.cross(d, o), _n(w + down * 0.5 - 0.1 * o), t=0.25, n=6, wob=0.05), k=0.1)
     for i, t in enumerate(np.linspace(0.06, 0.86, 21)):  # tail
         c, T, U, S, r = tl.at(t)
         for j in range(6):
@@ -461,7 +474,7 @@ def build(seed=2131):
             d = _n(T + o * 0.28)
             f.add(_lock(c + o * (r[0] - 0.12), d, 1.6 * rng.uniform(0.85, 1.2), 0.42, np.cross(d, o), _n(T + down * 0.25 + o * 0.05), t=0.27, n=6, wob=0.05), k=0.1)
     # spines: the wet clumps standing along the back and up the tail root
-    for lf, ts, L0 in ((neck, np.linspace(0.85, 0.25, 4), 2.0), (barrel, np.linspace(0.78, 0.12, 9), 2.5), (tl, np.linspace(0.12, 0.4, 5), 2.0)):
+    for lf, ts, L0 in ((neck, np.linspace(0.85, 0.25, 4), 2.0), (barrel, np.linspace(0.78, 0.12, 9), 2.5), (tl, np.linspace(0.12, 0.4, 5), 1.7)):
         for i, t in enumerate(ts):
             c, T, U, S, r = lf.at(t)
             bk = T if lf is tl else -T
@@ -474,7 +487,7 @@ def build(seed=2131):
 
     # ---- the shore's company
     _tlaloc(f, V, -6.2, 6.0, land.at(-6.2, 6.0) + 2.2, 24)
-    ax, ay = 6.6, -5.3  # the drowned man's arm
+    ax, ay = 8.0, -4.9  # the drowned man's arm
     w0, w1 = V(ax + 0.6, ay - 0.5, -0.3), V(ax - 0.1, ay + 0.1, 3.9)
     f.add(Cone(w0, w1, 0.95, 0.66), k=0.35)
     f.add(_ell(w0 + (0, 0, 0.4), w0 + (w1 - w0) * 0.75, 0.98, 1.02, 0.6), k=0.3)
@@ -487,19 +500,20 @@ def build(seed=2131):
             f.add(Sphere(c + (u * math.cos(q) + v * math.sin(q)) * 0.76, 0.29), k=0.04)
     _hand(f, w1, (-0.28, 0.12, 1.0), (0.75, -0.65, 0), 0.72, -1, (-6, 26, 30), splay=1.7, rmin=config.fdm_pick(0.31, 0.45), nails=False)
     _fish(f, V, 8.0, 2.2)
-    f.add(_rock(V(-5.2, -8.4, 0.6), (1.75, 1.5, 0.75), 21), k=0.12)
-    _frog(f, Local(V(-5.2, -8.2, 1.15), rot_matrix(0, 0, 35), 0.85))
+    f.add(_rock(V(-6.9, -7.0, 0.7), (1.7, 1.5, 0.75), 21), k=0.12)
+    _frog(f, Local(V(-6.9, -6.9, 1.25), rot_matrix(0, 0, 25), 0.95))
     # reeds
-    for x, y, h, lean in ((6.3, 7.3, 8.6, 0.5), (7.3, 6.5, 6.6, 1.0), (5.3, 8.4, 7.2, 0.0)):
+    for x, y, h, lean in ((6.1, 7.1, 8.6, 0.2), (7.3, 6.1, 6.6, 0.3), (5.1, 8.1, 7.2, 0.0)):
         a, b = V(x, y, 0.2), V(x + lean, y + 0.4, h)
-        f.add(Cone(a, b, config.r_haft(0.36), config.r_haft(0.32)), k=0.1)
+        f.add(Cone(a, b, config.fdm_pick(0.45, 0.58), config.fdm_pick(0.45, 0.55)), k=0.1)
         d = _n(b - a)
-        f.add(Cone(b - d * 2.2, b - d * 0.5, 0.62, 0.56), k=0.05)
+        f.add(Cone(b - d * 2.2, b - d * 0.5, 0.72, 0.66), k=0.05)
     for i in range(9):
         q = 2.4 * i
         o = np.array([math.cos(q), math.sin(q), 0])
-        p = V(6.4, 7.2, 0.4) + o * (0.5 + 0.12 * i)
-        f.add(_lock(p, o * 0.25 + (0, 0, 1.0), rng.uniform(4.0, 6.2), 0.42, (-o[1], o[0], 0), o * 0.9 + (0, 0, 0.6), t=0.33, n=9, wob=0.02), k=0.08)
+        p = V(6.2, 7.0, 0.4) + o * (0.5 + 0.1 * i)
+        o = o - np.array([0.65, 0.7, 0]) * max(0.0, 1.05 * (0.65 * o[0] + 0.7 * o[1]))  # lean in from the rim
+        f.add(_lock(p, o * 0.25 + (0, 0, 1.0), rng.uniform(4.0, 6.2), 0.42, (-o[1], o[0], 0), o * 0.9 + (0, 0, 0.6), t=config.fdm_pick(0.35, 0.56), n=9, wob=0.02), k=0.08)
 
     HL = Local(V(0.55, -6.5, 7.35), rot_matrix(0, 0, 14) @ rot_matrix(8, 0, 0) @ rot_matrix(0, 5, 0), 1.02)
     _head(f, HL)
@@ -508,7 +522,11 @@ def build(seed=2131):
         _drip(f, tips[1] + (0, 0, -0.2), 0.8)
         _drip(f, tips[3] + (0, 0, -0.2), 0.6)
 
+    f.d -= config.fdm_pick(0.0, 0.085)
     X, Y, Zg = f.grid()
+    over = (f.d < 0) & (np.hypot(X, Y) > R - 0.25) & (Zg > H + 1.0)
+    if over.any():
+        print("ahuizotl: cut off at the base radius:", int(over.sum()), "voxels")
     f.d = np.maximum(f.d, np.maximum((H - 0.55) - Zg, np.where(Zg < H + 1.0, np.hypot(X, Y) - (R_top - 0.2), -9.0))).astype(np.float32)
     f.d = np.maximum(f.d, np.hypot(X, Y) - (R - 0.25)).astype(np.float32)
     f.d[f.d == 0] = 1e-4
@@ -520,7 +538,7 @@ def build(seed=2131):
     if len(parts) > 1:
         print("ahuizotl: loose parts", [(round(p.volume(), 2), [round(v, 1) for v in p.bounding_box()]) for p in parts[1:]])
         m = parts[0]
-    return bevel_base(D) + m
+    return bevel_base(D) + m.simplify(0.006)  # merge the flat facets; keeps within the Medium triangle range
 
 
 def measure_height(m):
