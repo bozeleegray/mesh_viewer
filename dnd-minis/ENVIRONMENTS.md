@@ -358,7 +358,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (57)
+## feywild (58)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -401,6 +401,7 @@ Figures tagged `any` are listed once, at the end.
 | Owlbear | `owlbear` | monster | L | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Satyr | `satyr` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
@@ -420,7 +421,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (151)
+## forest (152)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -525,6 +526,7 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -687,7 +689,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (104)
+## hills (105)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -766,6 +768,7 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -796,7 +799,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (69)
+## jungle (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -849,6 +852,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
+| Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
@@ -903,7 +907,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (126)
+## mountain (127)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -991,6 +995,7 @@ Figures tagged `any` are listed once, at the end.
 | Pegasus | `pegasus` | monster | L | srd |
 | Peryton | `peryton` | monster | L | repo |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
