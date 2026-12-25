@@ -110,6 +110,7 @@ HP = {
     "poltergeist": None,  # no SRD stat block
     "cambion": None,  # no SRD stat block
     "cockatrice_regent": None,  # no SRD stat block
+    "ghast_gravecaller": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
