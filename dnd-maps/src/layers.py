@@ -16,6 +16,7 @@ import structures as style
 import wild
 import coast
 import camp
+import crypt
 from mapdata import TERRAIN, building_nw, roster
 
 # (number, name, default_on, never_print). Numbers 16 (Legend) and 17
@@ -282,6 +283,8 @@ def layer_details(cv, ctx):
             coast.draw_feature(cv, ctx, f)
         elif t in camp.FEATURES:
             camp.draw_feature(cv, ctx, f)
+        elif t in crypt.FEATURES:
+            crypt.draw_feature(cv, ctx, f)
     import dressing
     dressing.draw_items(cv, ctx)
     wild.draw_current(cv, ctx)
@@ -428,6 +431,8 @@ def layer_lighting(cv, ctx):
             geom = rect_geom if geom is None else natural.O.fix(geom.union(rect_geom))
         if geom is None or geom.is_empty:
             continue
+        if L.get("tint"):                  # shade the zones as well as hatching them (#45)
+            natural.fill_geom(cv, ctx, geom, camp.NIGHT, 0.25 if zone == "dim" else 0.55)
         path = natural.gpath(cv, ctx, geom)
         _hatch(cv, ctx, path, style, Color(0.2, 0.2, 0.3), lw=lw, spacing=sp)
     if L.get("lights"):                    # night view with cast shadows (#44)
@@ -657,6 +662,7 @@ def legend_items(cv, ctx):
         items.append(("Current: swimmers drift downstream", lambda x, y: _legend_current(cv, x, y, s)))
     items += coast.legend_items(cv, ctx, _legend_sq)
     items += camp.legend_items(cv, ctx, _legend_sq)
+    items += crypt.legend_items(cv, ctx, _legend_sq)
     return items
 
 

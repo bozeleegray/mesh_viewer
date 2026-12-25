@@ -1,0 +1,196 @@
+# Barrow Mound and Crypt (issue #45). Grid: columns A..AT, rows 1..34; regions
+# are inclusive corners "C4-H9". Natural shapes use continuous grid positions
+# [x, y] in squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# Two scenes share the sheet and its north: columns A-M are the hill outside,
+# column N is a carved band, columns O-AT are the crypt below. The mound's door
+# faces east, so the way in below starts at the EAST edge (A on both scenes)
+# and the rooms run west from there to the sanctum.
+key: crypt_barrow
+title: Barrow Mound and Crypt
+subtitle: A ring of old stones, a door in the hill, and the dead who were sealed behind it
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 45
+base: grass
+
+terrain:
+  # ---- outside (A-M)
+  # one area per thicket: shrubs are scattered over the bounds of a whole area
+  - {kind: undergrowth, name: brambles west, blobs: [{center: [1.2, 29.6], radius: [1.5, 1.2]}]}
+  - {kind: undergrowth, name: brambles north, blobs: [{center: [11.0, 3.4], radius: [1.3, 1.2]}]}
+  - {kind: undergrowth, name: brambles south, blobs: [{center: [4.4, 31.4], radius: [1.3, 0.8]}]}
+  - {kind: trail, name: barrow path, width: 2.3,
+     curve: [[9.4, 35.6], [9.2, 32.0], [9.7, 28.4], [9.8, 25.0], [10.4, 21.8], [11.0, 19.2], [10.7, 17.5], [9.2, 17.0]]}
+  - {kind: grass, name: mound, render: mound, edge: 0.12, gap: [9.8, 17.0, 1.9],
+     poly: [[6.0, 10.6], [8.4, 11.7], [9.7, 14.2], [10.0, 17.0], [9.5, 20.0], [8.2, 22.4], [6.0, 23.4], [3.8, 22.5],
+            [2.5, 20.0], [2.2, 17.0], [2.6, 14.0], [3.9, 11.6]]}
+  # ---- the dividing band, then the crypt cut out of solid ground
+  - {kind: rock_wall, name: earth, render: crypt_rock, rect: O1-AT34}
+  - {kind: rock_wall, name: band, render: carved_band, rect: N1-N34}
+  - {kind: stone_floor, name: entrance steps, render: crypt_floor, rect: AS17-AT18}
+  - {kind: stone_floor, name: entrance passage, render: crypt_floor, rect: AO17-AR18}
+  - {kind: stone_floor, name: antechamber, render: crypt_floor, rect: AI15-AN20}
+  - {kind: stone_floor, name: gallery, render: crypt_floor, rect: AG17-AH18}
+  - {kind: stone_floor, name: burial hall, render: crypt_floor, rect: W14-AF21}
+  - {kind: stone_floor, name: sanctum threshold, render: crypt_floor, rect: V17-V18}
+  - {kind: stone_floor, name: sanctum, render: crypt_floor, rect: P15-U20}
+  - {kind: stone_floor, name: north-east tomb, render: crypt_floor, rects: [AI5-AL9, AK10-AK14]}
+  - {kind: stone_floor, name: south-east tomb, render: crypt_floor, rects: [AK24-AN27, AL21-AL23]}
+  - {kind: stone_floor, name: north tomb, render: crypt_floor, rects: [AD8-AF10, AE11-AE13]}
+  - {kind: stone_floor, name: north-west tomb, render: crypt_floor, rects: [Q9-T13, X11-X13, U11-W11]}
+  - {kind: stone_floor, name: south tomb, render: crypt_floor, rects: [Y26-AC29, AA22-AB25]}
+  - {kind: stone_floor, name: south-west tomb, render: crypt_floor, rects: [R26-T28, W22-W27, U27-V27]}
+
+elevation:
+  - {terrain: mound, height: 15, bank: 3.3, label: "Mound +15 ft"}
+
+spot_heights:
+  - {at: J30, text: "0"}
+  - {at: B7, text: "0"}
+  - {at: AT18, text: "0"}
+  - {at: AN17, text: "-10"}
+  - {at: AD18, text: "-10"}
+  - {at: P19, text: "-10"}
+
+features:
+  # outside
+  - {name: barrow door, type: barrow_door, rect: I16-J19, solid: [I16, J16, I19, J19]}
+  - {name: stone 1, type: standing_stone, cells: [G7], blocks: true, cover: three-quarters, facing: 0}
+  - {name: stone 2, type: standing_stone, cells: [I8], blocks: true, cover: three-quarters, facing: 43}
+  - {name: stone 3, type: standing_stone, cells: [K11], blocks: true, cover: three-quarters, facing: 68}
+  - {name: stone 4, type: standing_stone, cells: [L15], blocks: true, cover: three-quarters, facing: 83}
+  - {name: stone 5, type: standing_stone, cells: [M22], blocks: true, cover: three-quarters, facing: 97}
+  - {name: stone 6, type: standing_stone, cells: [L26], blocks: true, cover: three-quarters, facing: 112}
+  - {name: stone 7, type: standing_stone, cells: [G28], blocks: true, cover: three-quarters, facing: 172}
+  - {name: fallen stone, type: standing_stone, rect: C27-D27, fallen: true, facing: 6, difficult: true, cover: half}
+  - {name: stone 8, type: standing_stone, cells: [B24], blocks: true, cover: three-quarters, facing: 68}
+  - {name: stone 9, type: standing_stone, cells: [A20], blocks: true, cover: three-quarters, facing: 83}
+  - {name: stone 10, type: standing_stone, cells: [A15], blocks: true, cover: three-quarters, facing: 97}
+  - {name: stone 11, type: standing_stone, cells: [B11], blocks: true, cover: three-quarters, facing: 112}
+  - {name: stone 12, type: standing_stone, cells: [D8], blocks: true, cover: three-quarters, facing: 137}
+  # inside
+  - {name: way down, type: crypt_steps, rect: AS17-AT18, down: w}
+  - {name: triple spiral, type: floor_spiral, center: [27, 17], radius: 0.92}
+  - {name: pillar 1, type: pillar, cells: [X16], blocks: true, cover: three-quarters}
+  - {name: pillar 2, type: pillar, cells: [Z16], blocks: true, cover: three-quarters}
+  - {name: pillar 3, type: pillar, cells: [AC16], blocks: true, cover: three-quarters}
+  - {name: pillar 4, type: pillar, cells: [AE16], blocks: true, cover: three-quarters}
+  - {name: pillar 5, type: pillar, cells: [X19], blocks: true, cover: three-quarters}
+  - {name: pillar 6, type: pillar, cells: [Z19], blocks: true, cover: three-quarters}
+  - {name: pillar 7, type: pillar, cells: [AC19], blocks: true, cover: three-quarters}
+  - {name: pillar 8, type: pillar, cells: [AE19], blocks: true, cover: three-quarters}
+  - {name: hall coffin north, type: sarcophagus, rect: AA14-AB14, lid: effigy, head: w, difficult: true, cover: half}
+  - {name: hall coffin south-west, type: sarcophagus, rect: Y21-Z21, lid: effigy, head: w, difficult: true, cover: half}
+  - {name: hall coffin south-east, type: sarcophagus, rect: AC21-AD21, lid: broken, head: e, difficult: true, cover: half}
+  - {name: north-east coffin 1, type: sarcophagus, rect: AI5-AI6, lid: broken, head: n, difficult: true, cover: half}
+  - {name: north-east coffin 2, type: sarcophagus, rect: AL5-AL6, lid: spiral, head: n, difficult: true, cover: half}
+  - {name: north coffin, type: sarcophagus, rect: AE8-AF8, lid: effigy, head: e, difficult: true, cover: half}
+  - {name: north-west coffin 1, type: sarcophagus, rect: Q10-Q11, lid: spiral, head: n, difficult: true, cover: half}
+  - {name: north-west coffin 2, type: sarcophagus, rect: S9-T9, lid: effigy, head: w, difficult: true, cover: half}
+  - {name: south coffin 1, type: sarcophagus, rect: Y27-Y28, lid: effigy, head: s, difficult: true, cover: half}
+  - {name: south coffin 2, type: sarcophagus, rect: AC27-AC28, lid: broken, head: s, difficult: true, cover: half}
+  - {name: south-east coffin, type: sarcophagus, rect: AN25-AN26, lid: broken, head: s, difficult: true, cover: half}
+  - {name: south-west coffin, type: sarcophagus, rect: R27-R28, lid: spiral, head: n, difficult: true, cover: half}
+  - {name: fallen roof, type: cave_in, cells: [V11, W11], difficult: true}
+  - {name: sealed door, type: sealed_door, rect: V17-V18, blocks: true}
+  - {name: grave dais, type: dais, rect: R17-S18}
+
+trees:
+  placement: free
+  density: {grass: 0.0}
+  radius: [0.75, 1.1]
+  conifer_share: 0.0
+  fixed_at: [[0.9, 1.4], [2.9, 0.7], [1.6, 3.6], [11.7, 0.8], [0.7, 32.6], [2.6, 33.4], [11.8, 33.2]]
+
+dressing:
+  - {prop: signpost, at: [11.5, 30.5], rot: -8}
+  - {prop: bones, at: [7.5, 30.6], rot: 20}
+  - {prop: rocks, at: [4.4, 5.4]}
+  - {prop: flower_patch, at: [8.6, 4.6], r: 0.45}
+  - {prop: flower_patch, at: [3.4, 25.4], r: 0.4}
+  - {prop: flower_patch, at: [11.5, 12.5], r: 0.35}
+  - {prop: stump, at: [6.4, 2.4]}
+  - {prop: jars, at: [39.5, 14.5], on_road: true}
+  - {prop: jars, at: [34.5, 19.5], on_road: true, n: 4}
+  - {prop: bones, at: [39.5, 19.5], on_road: true, rot: 200}
+  - {prop: bones, at: [35.5, 8.5], on_road: true, rot: 60}
+  - {prop: bones, at: [18.5, 25.5], on_road: true, rot: 130}
+  - {prop: jars, at: [29.5, 9.5], on_road: true}
+  - {prop: jars, at: [16.5, 12.5], on_road: true, n: 4}
+  - {prop: bones, at: [36.5, 26.5], on_road: true, rot: 15}
+  - {prop: jars, at: [26.5, 28.5], on_road: true}
+  - {prop: jars, at: [15.5, 19.5], on_road: true}
+  - {prop: jars, at: [15.5, 14.5], on_road: true, n: 4}
+
+labels:
+  - {text: "A - the barrow door", at: [5.6, 16.8], size: 14}
+  - {text: "(leads to A at the east edge)", at: [5.6, 17.2], size: 11}
+  - {text: The old stones, at: [6.4, 8.6], size: 14}
+  - {text: Barrow path, at: [7.0, 32.6], size: 12}
+  - {text: Fallen stone, at: [3.0, 28.2], size: 10}
+  - {text: "A - in from the mound", at: [43.4, 15.2], size: 13}
+  - {text: Steps down 10 ft, at: [44.0, 18.6], size: 10}
+  - {text: Antechamber, at: [38.8, 13.2], size: 14}
+  - {text: Burial hall, at: [27.0, 12.4], size: 16}
+  - {text: Inner sanctum, at: [18.0, 20.65], size: 14}
+  - {text: Sealed door, at: [21.5, 15.4], size: 11}
+  - {text: Fallen roof, at: [21.5, 9.6], size: 11}
+
+lighting:
+  tint: true
+  dim: {rects: [AS17-AT18]}
+  dark: {areas: [entrance passage, antechamber, gallery, burial hall, sanctum threshold, sanctum, north-east tomb,
+                 south-east tomb, north tomb, north-west tomb, south tomb, south-west tomb]}
+  note: "Outside the mound is daylight. Daylight reaches only the entrance steps (dim, squares AS17-AT18); every other room of the crypt is dark, so bring a light."
+
+layout:
+  cartouche: P2-AC5
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: I17-J18, text: "This door is the way into the crypt. Move your figure from here to the steps marked A at the east edge of the map (AS17-AT18). North is the same on both halves."}
+    - {near: P5-AT29, text: "Inside the crypt is dark (layer 07)."}
+    - {near: AA14-AB14, text: "Sarcophagi give half cover. Climbing over one is difficult terrain."}
+    - {near: X16-AE19, text: "Pillars block their square and give three-quarters cover."}
+    - {near: V11-W11, text: "The roof has come down here: the rubble is difficult terrain."}
+    - {near: V17-V18, text: "This stone door is sealed. Look for a way to open it, or a way round."}
+
+secrets:
+  - {id: T1, cells: [AQ17, AQ18], at: AQ17, text: "Pressure plate across the entrance passage (squares AQ17-AQ18): DC 14 Wisdom (Perception) to spot the raised slab. Stepping on it fires darts from holes in both walls: +6 to hit, 1d4 piercing each, two darts at everyone in the passage. A wedge under the slab (DC 13 with thieves' tools) stops it."}
+  - {id: S1, at: S14, text: "False wall between the north-west tomb and the sanctum (square S14), a thin slab painted as stone: DC 15 Intelligence (Investigation), or a light held close shows a draft. It pivots inward and opens a way 1 square wide past the sealed door. The player map shows solid wall here."}
+  - {id: T2, cells: [R17, S17, R18, S18], at: S18, text: "Cursed grave goods on the dais (squares R17-S18): torc, sword, shield, bowl and 120 gp in old coins. Whoever carries any of it out of the sanctum makes a DC 13 Wisdom save or is cursed: disadvantage on attack rolls against undead until the goods are returned or remove curse is cast. Taking anything also wakes the ghost."}
+
+encounters:
+  - {key: skeleton_warrior, at: AA16}
+  - {key: skeleton_warrior, at: AB19}
+  - {key: skeleton_warrior, at: AD15}
+  - {key: skeleton_warrior, at: Y20}
+  - {key: skeleton_archer, at: W15}
+  - {key: skeleton_archer, at: W20}
+  - {key: zombie, at: AJ7}
+  - {key: zombie, at: AL25}
+  - {key: zombie, at: AA27}
+  - {key: ghost, at: Q17}
+party:
+  - {id: P, at: J32}
+encounter_text: >-
+  Four skeleton warriors stand among the pillars of the burial hall, with two skeleton archers on the
+  far (west) side. They do not move until someone passes the gallery (AG17-AH18) or strikes a light in
+  the hall. One zombie lies in each of the north-east, south-east and south tombs and rises when its
+  tomb is entered or its coffin touched. The ghost keeps the sanctum and does not leave it. The door
+  at V17-V18 is sealed with wax and bronze straps: DC 20 Strength (Athletics) forces it, which wakes
+  the whole crypt; the false wall (S1) is the quiet way in. Until one of them is opened, nothing can
+  reach the sanctum.
+
+routes:
+  - {name: barrow path, width: 2, kinds: [trail], from: J33, to: K22}
+  - {name: path to the barrow door, width: 2, rects: [I17-J18, J17-L23], from: K22, to: I17}
+  - {name: entrance to burial hall, width: 2, kinds: [stone_floor], from: AT17, to: W17}
+  - {name: north-east tomb, width: 1, kinds: [stone_floor], from: AT17, to: AJ8}
+  - {name: south-east tomb, width: 1, kinds: [stone_floor], from: AT17, to: AL26}
+  - {name: north tomb, width: 1, kinds: [stone_floor], from: AT17, to: AE10}
+  - {name: north-west tomb over the rubble, width: 1, kinds: [stone_floor], from: AT17, to: S13}
+  - {name: south tomb, width: 2, kinds: [stone_floor], from: AT17, to: AA27}
+  - {name: south-west tomb, width: 1, kinds: [stone_floor], from: AT17, to: S27}
