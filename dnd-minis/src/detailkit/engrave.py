@@ -78,6 +78,7 @@ HP = {
     "yamajijii": "Folklore",
     "rakshasa": "HP 110",
     "arcanaloth": None,  # no SRD stat block
+    "mezzoloth": None,  # no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "bake_kani": "Folklore",

@@ -317,6 +317,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "yamajijii": "detailed.yamajijii",
           "rakshasa": "detailed.rakshasa",
           "arcanaloth": "detailed.arcanaloth",
+          "mezzoloth": "detailed.mezzoloth",
           "bakeneko": "detailed.bakeneko",
           "barbed_devil": "detailed.barbed_devil",
           "bake_kani": "detailed.bake_kani",
