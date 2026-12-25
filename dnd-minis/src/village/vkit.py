@@ -7,7 +7,9 @@ the wall (0 = outer surface, t = inner surface), z = up. Units mm, Z up, front =
 import math
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, OpType
+from manifold3d import CrossSection, Manifold, Mesh64, OpType
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from detailkit import config
 
@@ -19,6 +21,44 @@ CYC = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)  # (a, b, e) -> (e, a, 
 
 
 # ------------------------------------------------------------------ basics
+def shells(m):
+    """[(signed volume, faces)] of every connected surface of m, and its vertices. A solid's outer surface has a
+    positive volume; a closed cavity inside it is a surface of its own with a negative one."""
+    mesh = m.to_mesh64()
+    v, f = np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts).astype(np.int64)
+    if not len(f):
+        return [], v
+    i, j = np.concatenate([f[:, 0], f[:, 1]]), np.concatenate([f[:, 1], f[:, 2]])
+    n, lab = connected_components(coo_matrix((np.ones(len(i), np.int8), (i, j)), shape=(len(v), len(v))), directed=False)
+    lab = lab[f[:, 0]]
+    # volumes from the middle of the piece, so that a small cavity far from the origin keeps its digits
+    a, b, c = (v[f[:, k]] - v.mean(axis=0) for k in range(3))
+    vol = np.bincount(lab, np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0, minlength=n)
+    order = np.argsort(lab, kind="stable")
+    cuts = np.cumsum(np.bincount(lab, minlength=n))[:-1]
+    return [(float(vol[k]), f[g]) for k, g in enumerate(np.split(order, cuts)) if len(g)], v
+
+
+def voids(m):
+    """Volumes (mm3) of the sealed cavities in m, largest first (#1318). They count as part of the body around them, so
+    neither the single-body nor the watertight check sees them, and resin inside one cannot drain."""
+    return sorted((-w for w, _ in shells(m)[0] if w < 0), reverse=True)
+
+
+def fill_voids(m):
+    """m with every sealed cavity made solid (#1318). The outer surface stays as it is."""
+    parts, v = shells(m)
+    if all(w >= 0 for w, _ in parts):
+        return m
+    out = []
+    for w, f in parts:
+        if w > 0:
+            used, inv = np.unique(f, return_inverse=True)
+            out.append(Manifold(Mesh64(vert_properties=np.ascontiguousarray(v[used]),
+                                       tri_verts=np.ascontiguousarray(inv.reshape(-1, 3).astype(np.uint64)))))
+    return U(out)      # a loose part inside a cavity joins the solid around it
+
+
 def clean(m, min_vol=0.5):
     """Drop zero-volume slivers that coplanar booleans can leave behind."""
     parts = m.decompose()

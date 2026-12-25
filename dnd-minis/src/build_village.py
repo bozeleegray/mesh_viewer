@@ -9,7 +9,8 @@ Each printable piece goes to ../stl/village/<key>_<piece>.stl (git-ignored), mov
 rests on Z = 0 in its print orientation (the assembled orientation). A piece that stands on the ground must
 do so on a flat underside: parts below the plate fail the "underside" check. Parts that only touch along a line
 are overlapped by a small bead (vkit.weld), and an edge left with more than two faces fails the "shared_edges"
-check (mesh_viewer#1279). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
+check (mesh_viewer#1279). Sealed cavities are filled (vkit.fill_voids), and any that is left fails the "voids"
+check (mesh_viewer#1318). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
 Exit status 1 if any piece fails.
 """
 import argparse
@@ -28,7 +29,7 @@ from detailkit import config  # noqa: E402
 from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 from village.buildings import BUILDINGS, G  # noqa: E402
-from village.vkit import clean, shared_edges, weld  # noqa: E402
+from village.vkit import clean, fill_voids, shared_edges, voids, weld  # noqa: E402
 from village.vkit_terrain import ENGRAVED, PLAIN  # noqa: E402
 from detailkit.engrave import DEPTH as ENGRAVE_DEPTH  # noqa: E402
 from village.props import PROPS  # noqa: E402
@@ -75,7 +76,8 @@ def main(argv=None):
         name, (nx, ny), fn, cls = catalog[k]
         t = time.time()
         raw = {pn: clean(m) for pn, m in fn().items()}
-        pieces = {pn: weld(m) for pn, m in raw.items()}
+        welded = {pn: weld(m) for pn, m in raw.items()}
+        pieces = {pn: fill_voids(m) for pn, m in welded.items()}
         fx, fy = nx * G / 2, ny * G / 2
         tris = 0
         for pn, m in pieces.items():
@@ -83,8 +85,8 @@ def main(argv=None):
             # the key engraved under a base piece is relief on a solid base, not thin walls: measure above it,
             # as build_detail.py does
             skip = ENGRAVE_DEPTH + 0.1 if k in ENGRAVED and abs(z0) < 0.01 else None
-            # walls are measured before the key is cut and the contacts are welded: neither changes a wall, but both
-            # move the random samples
+            # walls are measured before the key is cut, the contacts are welded and the cavities are filled: the first
+            # two change no wall and the last only removes thin ones, but all three move the random samples
             plain = clean(PLAIN[k, pn]) if (k, pn) in PLAIN else raw[pn] if skip is None else None
             ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip, plain=plain)
             if cls == "building" and z0 < 0.005 and pn not in getattr(fn, "on_pins", ()):   # on_pins: locating pins below
@@ -93,7 +95,11 @@ def main(argv=None):
             m = m.translate((0, 0, -z0))
             rep["shared_edges"] = len(shared_edges(m))      # counted where the piece is exported: moving it rounds it anew
             rep["checks"]["shared_edges"] = rep["shared_edges"] == 0
-            ok = ok and rep["checks"]["shared_edges"]
+            filled = voids(welded[pn])
+            rep["voids_filled"], rep["void_mm3"] = len(filled), round(sum(filled), 2)
+            rep["voids"] = len(voids(m))
+            rep["checks"]["voids"] = rep["voids"] == 0
+            ok = ok and rep["checks"]["shared_edges"] and rep["checks"]["voids"]
             tris += rep["tris"]
             out = os.path.join(HERE, "..", "stl", "village", f"{k}_{pn}{suffix}.stl")
             os.makedirs(os.path.dirname(out), exist_ok=True)
