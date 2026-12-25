@@ -381,7 +381,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (139)
+## forest (140)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -497,6 +497,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
+| Tree Blight | `tree_blight` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tsurube-otoshi | `tsurube_otoshi` | monster | M | repo |
@@ -1155,16 +1156,18 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## shadowfell (36)
+## shadowfell (38)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abhartach | `abhartach` | monster | M | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
+| Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -1317,7 +1320,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (44)
+## tomb (46)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1326,6 +1329,7 @@ Figures tagged `any` are listed once, at the end.
 | Anubis | `anubis` | monster | M | repo |
 | Banshee | `banshee` | monster | M | repo |
 | Barghest | `barghest` | monster | L | repo |
+| Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Black Shuck | `black_shuck` | monster | L | repo |
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
@@ -1333,6 +1337,7 @@ Figures tagged `any` are listed once, at the end.
 | Demilich | `demilich` | monster | S | repo |
 | Draugr | `draugr` | monster | M | repo |
 | Flameskull | `flameskull` | monster | S | repo |
+| Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Gaki | `gaki` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gashadokuro | `gashadokuro` | monster | L | repo |
@@ -1366,13 +1371,14 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (82)
+## underdark (84)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
 | Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
+| Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
@@ -1389,6 +1395,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar | `duergar` | monster | M | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
+| Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Flumph | `flumph` | monster | S | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
@@ -1453,7 +1460,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (137)
+## urban (139)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1470,6 +1477,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
+| Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
@@ -1482,6 +1490,7 @@ Figures tagged `any` are listed once, at the end.
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Futakuchi-onna | `futakuchi_onna` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
