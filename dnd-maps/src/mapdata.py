@@ -64,6 +64,13 @@ TERRAIN = {
     "basalt": dict(fill="basalt", hatch=None, difficult=False, blocked=False, smooth=False),
     "lava": dict(fill="lava", hatch="waves2", difficult=False, blocked=True, smooth=True),
     "citadel_wall": dict(fill="basalt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    # underground kinds (#40, #42): dripstone fields (half cover), slick pool rims, spongy fungus mat,
+    # firm lichen paths and the spore field (a hazard on spongy ground)
+    "stalagmites": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=False),
+    "wet_rock": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=False),
+    "sponge": dict(fill="fungus_glow", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "lichen": dict(fill="moss", hatch=None, difficult=False, blocked=False, smooth=True),
+    "spore_field": dict(fill="fungus_glow", hatch="dots", difficult=True, blocked=False, smooth=True),
 }
 
 

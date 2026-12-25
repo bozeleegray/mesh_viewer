@@ -15,14 +15,15 @@ Layered (Optional Content Group) PDF battle maps for a 42 in roll plotter, compa
 ## Layers
 The layers of #399 (01 Terrain - full color ... 20 Print aids), plus toolkit layer
 `21 Rules - grid-exact edges` (off by default; #469) and `22 Building interiors` (on by default
-since #475; #471). 01/02 form a radio group; 18/19 (DM) are off and never printed by default. Map-specific layers
+since #475; #471). Layer 22 is painted straight after layer 04, so roofs, grid, labels, building keys and DM markers
+stay on top of the interiors (#1457). 01/02 form a radio group; 18/19 (DM) are off and never printed by default. Map-specific layers
 would be numbered 23+. Numbers 16 (Legend) and 17 (Beginner guide) are retired (#708): see below.
 
 ## Reference sheets (#708)
 The plotted map carries only table content (terrain, grid, title cartouche, scale bar and scale-check
 bars, DM markers on 18/19). Everything a reader consults rather than plays on is printed on US Letter
 portrait sheets built by `src/sheets.py` alongside each map:
-- `pdf/<key>_player_sheet.pdf`: legend, lighting key and note, the general beginner guide, and the
+- `pdf/<key>_player_sheet.pdf`: legend (only entries the map uses, #1407), lighting key and note, the general beginner guide, and the
   map's tips (`beginner: callouts: [{near: <cell or region>, text}]`), each with its grid reference.
 - `pdf/<key>_dm_sheet.pdf`: secrets and traps with their squares, `encounter_text`, the figure roster
   with start squares, and party start points. Keep it away from players.
@@ -153,6 +154,42 @@ adds the preview `previews/<key>_dark.png` (layer 07 on).
 
 A false wall stays a blocked rock square, so the player view and layer 21 give nothing away; layer 18 marks it.
 
+## Caves, mines and the underworld (#40, #41, #42)
+`src/under.py` adds underground art. `underground: limestone|mine|fungal` selects the tones and switches the map to
+cave rules: put one `rock_wall` area with `render: deep_rock` over the sheet first; every square that later areas open
+draws as one complex with an inked wall line, and layer 07 is dark by default.
+- Terrain renders: `cavern` (floors; cell areas and curves join without inner edges), `dark_water` (`water_shallow` and
+  `water_deep` together), `wet_rock`, `stalagmites`, `rockfall` (on `rubble`), `lichen`, `spores`, `glow_pool`,
+  `crevasse` (on `chasm`; `depth:`, `depth_at:` for layer 06), `shrine_floor` and `mountainside` (turf outside a mine).
+- New terrain kinds: `stalagmites` (half cover, difficult), `wet_rock`, `sponge` and `spore_field` (difficult), `lichen`
+  (normal ground).
+- Layer 03 features: `column`, `rope_drop` (a step down to the south; `fall:` and `fall_foot:` for a waterfall), `webs`,
+  `guano`, `rails` (`line:`, `stop: true`, `under: <rockfall area>`), `minecart`, `timbers`, `mine_shaft` (`ladder:`),
+  `ore_vein`, `ore_heap`, `office`, `giant_mushroom` (the footprint is the stalk, the cap is art), `natural_bridge`,
+  `shrine_altar`. The printed piece `mtn_mine_entrance` has its own roof and interior; a door with `open: true` leaves a
+  gap without a leaf or step.
+- `lighting: {lights: [{at: [x, y] | area: <name>, bright, dim, color}], dim: {areas: [...]}}`: radii in squares, measured
+  from the edge of an `area`; rock and `blocks_sight` features stop light. Adds the preview `previews/<key>_dark.png`.
+- `dm:` secrets take `tunnel: [[x, y], ...]`, a hidden one-square corridor drawn on layer 18 only. `difficult_note:` names
+  the difficult terrain of the map in the beginner guide. `bare: true` on a `render: wall` area leaves out the turf.
+
+## Infernal Citadel (#1447)
+`src/infernal.py` adds the art of the Infernal Citadel set (#229): `base: ash` with these terrain renders:
+- `basalt_floor` (on `basalt`; paved court, roads and causeway), `basalt_bank` (on `bank`; edge of a raised terrace),
+  `lava_flow` (on `lava`), `ash_drift` (on `ash_drift`), `basalt_columns` (on `rock_wall`), `citadel_wall` (on
+  `citadel_wall`; a ring one square thick at the size of the `hell_wall` modules).
+- New terrain kinds: `ash` and `basalt` (normal ground), `ash_drift` (difficult), `lava` (blocks movement except on a
+  bridge or causeway) and `citadel_wall` (blocks movement and sight).
+- Layer 03 features: `glow_crack` (`at: [[x, y], ...]`), `avenue` (`rect`), `infernal_circle` (`center`, `radius`) and
+  `basalt_steps` (`rect`, `down: n|s|e|w`).
+- Dressing props: `hell_brazier`, `hanging_cage`, `iron_spikes`, `chain_posts`, `skull_heap`, `hell_banner`,
+  `steam_vent` and `ingots`.
+
+Every `hell_*` building key has its own roof (layer 05) and floor plan (layer 22) in `PLANS`. The plans of #230-#232
+follow the finished models; the others follow the text of their issues and are to be compared with the models later.
+Building keys: `solid: true` marks scenery and wall modules without a door, `front: n|s|e|w` turns such a piece, and
+`out: nw|ne|sw|se` is the outer corner of a corner module.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -177,7 +214,7 @@ pages.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
-- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76 so far).
+- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, mine entrance #350).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -191,6 +228,10 @@ pages.
 | `camp_bandit` | #44 (this repository) | built, checks pass |
 | `ruin_watchtower` | #46 (this repository) | built, checks pass |
 | `crypt_barrow` | #45 (this repository) | built, checks pass |
+| `cave_limestone` | #40 (this repository) | built, checks pass |
+| `mine_abandoned` | #41 (this repository) | built, checks pass |
+| `underworld_fungal` | #42 (this repository) | built, checks pass |
+| `village_infernal` | #1447 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

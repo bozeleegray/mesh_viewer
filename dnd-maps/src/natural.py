@@ -335,15 +335,17 @@ def draw_terrain(cv, ctx, lowink):
 
 
 def _bushes_in(cv, ctx, g, rng):
-    """Fill an undergrowth area with small inked shrubs."""
+    """Fill an undergrowth area with small inked shrubs. Each polygon is sampled in its own
+    bounds, so blobs that lie far apart fill as densely as a single one (#1421)."""
     from shapely.prepared import prep
-    pg = prep(g)
-    minx, miny, maxx, maxy = g.bounds
     pts = []
-    for _ in range(int(g.area * 6)):
-        x, y = rng.uniform(minx, maxx), rng.uniform(miny, maxy)
-        if pg.contains(Point(x, y)):
-            pts.append((y, x, rng.uniform(0.22, 0.36)))
+    for poly in O.polygons(g):
+        pg = prep(poly)
+        minx, miny, maxx, maxy = poly.bounds
+        for _ in range(int(poly.area * 6)):
+            x, y = rng.uniform(minx, maxx), rng.uniform(miny, maxy)
+            if pg.contains(Point(x, y)):
+                pts.append((y, x, rng.uniform(0.22, 0.36)))
     for y, x, r in sorted(pts):
         ST.crown(cv, ctx, x, y, r, rng, base=C["undergrowth"], trunk=False)
 

@@ -50,7 +50,10 @@ def preview(pdf_path, key, model=None):
         views["tide"] = DEFAULT_ON | {23}          # high-water view (#421)
     if any(k == 24 for k, *_ in table):
         views["lowtide"] = DEFAULT_ON | {24}       # low-water view (#914)
-    if model is not None and (model.d.get("lighting") or {}).get("lights"):
+    under = model is not None and model.d.get("underground")
+    if under:
+        views["dark"] = DEFAULT_ON | {7}           # caves with only their own light (#40, #41, #42)
+    elif model is not None and (model.d.get("lighting") or {}).get("lights"):
         if model.d["lighting"].get("ambient") == "dim":
             views["dusk"] = DEFAULT_ON | {7}       # dusk view (#46)
         else:

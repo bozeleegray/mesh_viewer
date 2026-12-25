@@ -19,6 +19,7 @@ import camp
 import ruin
 import crypt
 import infernal
+import under
 from mapdata import TERRAIN, building_nw, roster
 
 # (number, name, default_on, never_print). Numbers 16 (Legend) and 17
@@ -291,6 +292,8 @@ def layer_details(cv, ctx):
             crypt.draw_feature(cv, ctx, f)
         elif t in infernal.FEATURES:
             infernal.draw_feature(cv, ctx, f)
+        elif t in under.FEATURES:
+            under.draw_feature(cv, ctx, f)
     import dressing
     dressing.draw_items(cv, ctx)
     wild.draw_current(cv, ctx)
@@ -355,6 +358,7 @@ def layer_elevation(cv, ctx):
     wild.draw_elevation(cv, ctx, _arrow)
     camp.draw_elevation(cv, ctx)
     ruin.draw_elevation(cv, ctx, _arrow)
+    under.draw_elevation(cv, ctx, _arrow)
     for e in m.d.get("elevation", []):
         if "area" not in e:
             continue
@@ -416,6 +420,10 @@ def layer_lighting(cv, ctx):
         return
     cv.saveState()
     _clip_play(cv, ctx)
+    if m.d.get("underground"):             # dark by default, rock stops light (#40, #41, #42)
+        under.draw_dark(cv, ctx, _hatch)
+        cv.restoreState()
+        return
     for zone, style, sp, lw in (("dim", "diag", 0.25, 0.7), ("dark", "diag_dense", 0.09, 0.9)):
         spec = L.get(zone)
         if not spec:
@@ -630,6 +638,30 @@ def layer_scale(cv, ctx):
 
 
 # ------------------------------------------------------------ legend (reference sheet)
+# Features drawn as steps; `wagon` is the large form of `cart` (#44).
+STAIR_TYPES = {"cliff_stair", "broken_stair", "crypt_steps"}
+CART_TYPES = {"cart", "wagon"}
+
+
+def _legend_shows(m):
+    """Which of the general legend entries the map needs (#1407)."""
+    used = set(m.kind.values())
+    types = {f["type"] for f in m.features}
+    return {
+        "door": any(b.get("doors") for b in m.buildings),
+        "stairs": bool(types & STAIR_TYPES),
+        "difficult": bool(m.difficult()),
+        "shallow": bool(used & {"stream", "water_shallow"}),
+        "deep": "water_deep" in used,
+        "tree": bool(m.trees),
+        "log": "log" in types,
+        "cart": bool(types & CART_TYPES),
+        "bank": "bank" in used,
+        "light": bool(m.d.get("lighting")),
+        "secret": True,                    # always listed: leaving it out would tell players there is none
+    }
+
+
 def legend_items(cv, ctx):
     """[(label, draw(x, y))] for the map's legend; each icon is centred on
     (x, y) and sized from ctx.s. Drawn on the player reference sheet."""
@@ -637,22 +669,28 @@ def legend_items(cv, ctx):
     rng = ctx.rng("legend")
     overlay = ctx.m.d.get("rules_overlay", False)
     diff_label = "Difficult terrain (exact squares: layer 21)" if overlay else "Difficult terrain"
-    items = [
-        ("Door", lambda x, y: S.door(cv, x, y, s)),
-        ("Secret door (DM)", lambda x, y: S.secret_door(cv, x, y, s)),
-        ("Stairs", lambda x, y: S.stairs(cv, x, y, s, w=0.5, h=0.5)),
-        (diff_label, lambda x, y: (_legend_sq(cv, x, y, s, C["forest_floor"]),
-                                            S.difficult_mark(cv, x - 0.25 * s, y + 0.25 * s, s))),
-        ("Shallow water (difficult)", lambda x, y: _legend_sq(cv, x, y, s, C["water_shallow"])),
-        ("Deep water (swim)", lambda x, y: _legend_sq(cv, x, y, s, C["water_deep"])),
-        ("Tree: blocks its square, half cover", lambda x, y: S.tree_canopy(cv, x, y, s * 0.6, rng)),
-        ("Half cover (log, low wall)", lambda x, y: S.log(cv, x - 0.3 * s, y, x + 0.3 * s, y, s, rng, width=0.3)),
-        ("Three-quarters cover (cart)", lambda x, y: S.cart(cv, x, y, s * 0.8, rng)),
-        ("Steep bank (high side up)", lambda x, y: _legend_bank(cv, x, y, s)),
-        ("Dim light / darkness (layer 07)", lambda x, y: _legend_light(cv, ctx, x, y, s)),
-        ("Trap or secret (DM layer)", lambda x, y: _marker(cv, x, y, "T", C["dm_red"], 0.18 * s)),
-    ]
+    shows = _legend_shows(ctx.m)
+    items = [(label, draw) for key, label, draw in (
+        ("door", "Door", lambda x, y: S.door(cv, x, y, s)),
+        ("stairs", "Stairs", lambda x, y: S.stairs(cv, x, y, s, w=0.5, h=0.5)),
+        ("difficult", diff_label, lambda x, y: (_legend_sq(cv, x, y, s, C["forest_floor"]),
+                                                S.difficult_mark(cv, x - 0.25 * s, y + 0.25 * s, s))),
+        ("shallow", "Shallow water (difficult)", lambda x, y: _legend_sq(cv, x, y, s, C["water_shallow"])),
+        ("deep", "Deep water (swim)", lambda x, y: _legend_sq(cv, x, y, s, C["water_deep"])),
+        ("tree", "Tree: blocks its square, half cover", lambda x, y: S.tree_canopy(cv, x, y, s * 0.6, rng)),
+        ("log", "Half cover (log, low wall)",
+         lambda x, y: S.log(cv, x - 0.3 * s, y, x + 0.3 * s, y, s, rng, width=0.3)),
+        ("cart", "Three-quarters cover (cart)", lambda x, y: S.cart(cv, x, y, s * 0.8, rng)),
+        ("bank", "Steep bank (high side up)", lambda x, y: _legend_bank(cv, x, y, s)),
+        ("light", "Dim light / darkness (layer 07)", lambda x, y: _legend_light(cv, ctx, x, y, s)),
+        ("secret", "Trap or secret (DM layer)", lambda x, y: _marker(cv, x, y, "T", C["dm_red"], 0.18 * s)),
+    ) if shows[key]]
     used = set(ctx.m.kind.values())
+    if ctx.m.d.get("underground"):         # caves: only the surface entries the map can use (see #1407)
+        keep = ["Difficult", "Dim light", "Trap or secret", "Secret door"]
+        keep += ["Shallow water"] if any(sp.get("render") == "dark_water" for _, _, sp in ctx.m.areas) else []
+        keep += ["Deep water"] if "water_deep" in used else []
+        items = [it for it in items if it[0].startswith(tuple(keep))]
     if "palisade" in used:
         items.append(("Palisade: blocks movement", lambda x, y: _legend_sq(cv, x, y, s, C["wood_dark"])))
     if "hedge" in used:
@@ -673,6 +711,7 @@ def legend_items(cv, ctx):
     items += ruin.legend_items(cv, ctx, _legend_sq)
     items += crypt.legend_items(cv, ctx, _legend_sq)
     items += infernal.legend_items(cv, ctx, _legend_sq)
+    items += under.legend_items(cv, ctx, _legend_sq)
     return items
 
 
@@ -754,8 +793,9 @@ def guide_for(model):
     """General beginner guide, adjusted for maps with a rules overlay."""
     if not model.d.get("rules_overlay"):
         return list(GENERAL_GUIDE)
+    kinds = model.d.get("difficult_note", "mud, reeds, shallows")
     return [(h, t.replace("Difficult terrain (small corner triangle) costs",
-                          "Difficult terrain (mud, reeds, shallows; layer 21 marks the exact squares) costs"))
+                          "Difficult terrain (%s; layer 21 marks the exact squares) costs" % kinds))
             for h, t in GENERAL_GUIDE]
 
 
@@ -771,6 +811,10 @@ def layer_dm_secrets(cv, ctx):
             cv.setDash(6, 4)
             cv.line(*a, *b)
             cv.setDash()
+        if sc.get("tunnel"):               # hidden passage: [x, y] centre line, drawn one square wide
+            path = natural.O.curve_polygon(sc["tunnel"], 1.0)
+            natural.fill_geom(cv, ctx, path, C["dm_red"], 0.16)
+            natural.stroke_geom(cv, ctx, path, C["dm_red"], 1.8, dash=(7, 4))
         x, y = ctx.cc(sc["at"])
         _marker(cv, x, y, sc["id"], C["dm_red"], 0.24 * s)
 
