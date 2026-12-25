@@ -31,6 +31,7 @@ Figures tagged `any` are listed once, at the end.
 | Quasit | `quasit` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Shadow Demon | `shadow_demon` | monster | M | assigned |
+| Ultroloth | `ultroloth` | monster | M | assigned |
 | Vrock | `vrock` | monster | L | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
@@ -1037,6 +1038,7 @@ Figures tagged `any` are listed once, at the end.
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Spined Devil | `spined_devil` | monster | S | assigned |
+| Ultroloth | `ultroloth` | monster | M | assigned |
 
 ## plane-of-air (10)
 

@@ -1,0 +1,157 @@
+# Bandit Camp (issue #44). Grid: columns A..AT, rows 1..34; regions are
+# inclusive corners "C4-H9". Natural shapes use continuous grid positions
+# [x, y] in squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# A forest clearing ringed by a waist-high stake palisade with two openings:
+# west (rows 17-18, the trail) and south (columns V-W, the escape trail).
+key: camp_bandit
+title: Bandit Camp
+subtitle: A stolen cart, a locked pen and a ring of sharpened stakes in the deep woods
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 44
+base: forest_floor
+
+terrain:
+  # clearing: about 26 x 20 squares inside the stakes' outer edge
+  - {kind: grass, name: clearing,
+     poly: [[9.2, 12.0], [10.4, 8.2], [14.0, 6.3], [19.0, 6.2], [24.0, 5.8], [29.5, 6.2], [34.0, 6.9],
+            [36.4, 10.0], [36.7, 14.5], [36.5, 19.5], [36.2, 24.0], [35.2, 27.0], [32.0, 27.8], [28.0, 28.0], [23.0, 28.0],
+            [17.0, 27.8], [12.2, 27.3], [9.6, 24.0], [9.0, 18.0]]}
+  # thickets in the woods (difficult; cover for a stealthy approach)
+  - {kind: undergrowth, name: thickets,
+     blobs: [{center: [6.0, 11.0], radius: [1.8, 1.3]}, {center: [5.4, 24.6], radius: [2.0, 1.4]},
+             {center: [27.6, 30.9], radius: [1.9, 1.2]}, {center: [39.9, 12.6], radius: [1.5, 2.0]},
+             {center: [40.4, 24.0], radius: [1.8, 1.5]}, {center: [22.6, 3.2], radius: [2.4, 1.1]}]}
+  # the west trail (2 wide), the escape trail (1 wide, by the south opening) and the ground
+  # trampled bare round the fire; `render: packed` draws the three as one patch of dirt
+  - {kind: trail, name: west trail, render: packed, width: 2.25, edge: 0.22,
+     curve: [[-1.5, 17.2], [2.0, 17.3], [5.0, 16.8], [8.0, 16.9], [11.0, 17.0], [14.5, 17.0], [18.0, 16.8],
+             [20.5, 16.6]]}
+  - {kind: trail, name: trampled ground, render: packed, edge: 0.3,
+     poly: [[18.4, 14.2], [22.4, 13.1], [26.6, 14.0], [29.4, 15.4], [28.8, 17.6], [26.4, 19.6], [22.8, 20.4],
+            [19.6, 19.3], [18.0, 17.2]]}
+  - {kind: trail, name: escape trail, render: packed, width: 1.15,
+     curve: [[22.5, 19.4], [22.4, 22.5], [22.4, 25.5], [22.5, 28.0], [22.7, 30.0], [23.4, 32.0], [23.5, 35.5]]}
+  # stake palisade, 1 wide: north arc from the west opening round to the
+  # south opening, then the south-west arc
+  - {kind: stakes, name: palisade north, render: stakes, width: 1.4, inside: [23, 17],
+     curve: [[10.4, 15.95], [10.4, 12.0], [11.4, 8.9], [14.6, 7.5], [19.0, 7.4], [24.0, 7.3], [29.0, 7.4],
+             [33.2, 8.1], [35.3, 10.8], [35.5, 15.0], [35.5, 20.0], [35.0, 23.8], [32.6, 26.0], [28.0, 26.6],
+             [23.05, 26.6]]}
+  - {kind: stakes, name: palisade south-west, render: stakes, width: 1.4, inside: [23, 17],
+     curve: [[20.95, 26.6], [17.0, 26.6], [13.0, 26.0], [10.9, 23.6], [10.4, 20.8], [10.4, 18.05]]}
+
+spot_heights:
+  - {at: N15, text: "+10"}
+  - {at: V20, text: "0"}
+  - {at: H18, text: "0"}
+  - {at: W30, text: "-2"}
+
+features:
+  - {name: campfire, type: fire_pit, cells: [W17], blocks: true}
+  - {name: seat north, type: log, rect: V15-X15, difficult: true, cover: half, from: [21.3, 14.5], to: [23.7, 14.4]}
+  - {name: seat south, type: log, rect: V19-X19, difficult: true, cover: half, from: [21.4, 18.6], to: [23.6, 18.7]}
+  - {name: lookout, type: lookout, rect: M14-N15, ladder: e, ladder_at: 1.5, height: 10, cover: half}
+  - {name: captain's tent, type: tent, rect: AE15-AH17, door: w, canvas: red, furnish: captain, blocks_sight: true}
+  - {name: long tent west, type: tent, rect: Q9-S11, door: s, furnish: crew, blocks_sight: true}
+  - {name: long tent east, type: tent, rect: X9-Z11, door: s, furnish: crew, blocks_sight: true}
+  - {name: small tent north, type: tent, rect: AD10-AE11, door: s, canvas: hide, furnish: crew, blocks_sight: true}
+  - {name: small tent south, type: tent, rect: Y23-Z24, door: n, canvas: hide, furnish: crew, blocks_sight: true}
+  - {name: stores tent, type: tent, rect: N23-O24, door: n, canvas: hide, furnish: stores, blocks_sight: true}
+  - {name: stolen cart, type: wagon, rect: R20-S22, blocks: true, cover: three-quarters}
+  - {name: horse line, type: horse_line, rect: AB24-AG24}
+  - {name: captive pen, type: pen, rect: AF20-AH22, door: w}
+
+trees:
+  placement: free
+  density: {forest_floor: 1.0, undergrowth: 0.25}
+  conifer_share: 0.3
+  spacing: 0.74
+  radius: [0.8, 1.4]
+  tries: 11
+  fixed_at: [[20.4, 29.5], [25.6, 29.6]]        # the trip-wire trees (T2)
+  clear: [A17-J19, V28-X31, W32-Y34]
+
+dressing:
+  - {prop: weapon_rack, at: [18.6, 12.5], rot: 8}
+  - {prop: woodpile, at: [25.6, 14.6], rot: -20, on_road: true}
+  - {prop: archery_target, at: [13.4, 10.0], rot: 40}
+  - {prop: training_dummy, at: [14.9, 10.6]}
+  - {prop: laundry_line, at: [21.4, 9.6], rot: 78, length: 1.7}
+  - {prop: barrels, at: [16.5, 23.4]}
+  - {prop: sacks, at: [12.6, 23.0]}
+  - {prop: stump, at: [27.6, 11.6]}
+  - {prop: stump, at: [32.6, 12.4]}
+  - {prop: hay_bale, at: [33.6, 24.3], rot: 15}
+  - {prop: trough, at: [29.6, 22.4], rot: 4}
+  - {prop: bones, at: [30.4, 25.4]}
+  - {prop: signpost, at: [4.5, 15.5], rot: 12}
+  - {prop: rocks, at: [16.0, 13.4]}
+  - {prop: rocks, at: [27.4, 21.6]}
+  - {prop: flower_patch, at: [33.6, 9.6], r: 0.5}
+  - {prop: flower_patch, at: [12.4, 20.4], r: 0.4}
+  - {prop: flower_patch, at: [18.6, 25.0], r: 0.5}
+
+labels:
+  - {text: West trail, at: [4.6, 18.9], size: 14}
+  - {text: "to the King's Road", at: [2.6, 19.8], size: 11}
+  - {text: Escape trail, at: [24.7, 31.4], size: 12, angle: -80}
+  - {text: "Lookout (+10 ft)", at: [14.0, 12.7], size: 12}
+  - {text: "Captain's tent", at: [32.0, 13.7], size: 14}
+  - {text: Campfire, at: [22.5, 17.4], size: 10}
+  - {text: Stolen cart, at: [18.0, 23.4], size: 11}
+  - {text: Horse line, at: [30.0, 22.95], size: 11}
+  - {text: Captive pen, at: [32.5, 18.7], size: 12}
+  - {text: Stake palisade, at: [23.0, 6.3], size: 12}
+  - {text: Stores, at: [14.0, 24.4], size: 10}
+
+lighting:
+  lights: [{at: [22.5, 16.5], bright: 4, dim: 8}]
+  note: "Night: the campfire is the only light. Bright light reaches 4 squares (20 ft, dashed ring), dim light 4 squares more. Tents throw shadows and are dark inside; everything else is dark."
+
+layout:
+  cartouche: B31-O33
+  scale: AM2-AT6
+
+beginner:
+  callouts:
+    - {near: K8-AJ27, text: "The palisade gives half cover; tents block sight."}
+    - {near: M14-N15, text: "The lookout is 10 ft up: ranged attackers there have the high ground."}
+    - {near: K17-K18, text: "The stakes are difficult terrain to cross; the two openings, west and south, are not."}
+    - {near: R20-S22, text: "The stolen cart gives three-quarters cover."}
+
+secrets:
+  - {id: T1, cells: [K17, K18], at: K18, text: "Pit trap across the west opening (squares K17-K18), under woven branches and dirt: DC 12 Wisdom (Perception) to spot; DC 12 Dexterity save or fall 10 ft for 1d6 bludgeoning. The bandits step along the stakes at either side."}
+  - {id: T2, cells: [V30, W30, X30, Y30], at: W30, wire: [U30, Z30], text: "Trip-wire alarm across the escape trail, tied to pots in the southern trees: DC 13 Wisdom (Perception) to spot; tripping it wakes the camp."}
+  - {id: S1, at: AH15, text: "Loot chest under the captain's cot, locked (DC 13 with thieves' tools; the captain wears the key, which also opens the pen): 85 gp, 140 sp, the cart owner's ledger and 1 potion of healing."}
+
+encounters:
+  - {key: bandit_dagger, at: M18}
+  - {key: bandit_dagger, at: U16}
+  - {key: bandit_dagger, at: Y18}
+  - {key: bandit_dagger, at: T21}
+  - {key: bandit_crossbow, at: M14}
+  - {key: bandit_crossbow, at: AA13}
+  - {key: bandit_crossbow, at: X25}
+  - {key: bandit_captain, at: AF16}
+  - {key: wolf, at: AC25}
+  - {key: wolf, at: AF25}
+  - {key: farmer, at: AG21}
+party:
+  - {id: P, at: A18}
+encounter_text: >-
+  Seven bandits (CR 1/8 each), two wolves (CR 1/4 each) and their captain (CR 2) hold the
+  camp. The farmer in the pen is a captive, not an enemy: the owner of the stolen cart.
+  The crossbowman on the lookout (half cover from the rail) watches the west trail and
+  sounds the horn at the first sight of strangers. The captain stays in the tent until
+  the horn, the alarm (T2) or fighting; then the captain cuts the wolves loose and, below
+  half hit points, runs for the south opening. By night (layer 07) everyone outside the
+  firelight is unseen without darkvision, and the forest side of the stakes is dark.
+
+routes:
+  - {name: west trail, width: 2, kinds: [trail], from: A17, to: U17}
+  - {name: escape trail, width: 1, kinds: [trail], from: W21, to: X34}
+  - {name: west opening, width: 2, rect: J17-M18, from: J17, to: L17}
+  - {name: south opening, width: 2, rect: V26-W28, from: V26, to: V27}
+  - {name: "fire to captain's tent", width: 1, rect: W16-AH18, from: X16, to: AF16}
