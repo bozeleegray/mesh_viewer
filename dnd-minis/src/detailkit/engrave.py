@@ -12,7 +12,12 @@ Hit points come from the System Reference Document monster data published by 5e-
      slaves, servants, pilgrims, merchants, artisans, and hermits").
 Player characters have no fixed hit points and are marked "Player character". Figures with no SRD
 stat block and no clear stand-in (Green Ooze, Twig Blight, Hooded Stranger) carry the name only.
+
+The caller may add more stats ("AC 13", "CR 1/4"; the viewer's export window offers them). They are left out,
+with a line in the output, where the base has no room for them.
 """
+import functools
+
 import numpy as np
 from manifold3d import CrossSection, JoinType, Manifold
 
@@ -21,6 +26,8 @@ from .bases import base_dims
 from .fonts import truetype
 
 DEPTH = 0.4  # engraving depth into the base bottom (mm)
+MIN_SCALE = 0.6  # smallest text, relative to _em()
+MIN_STAT_SCALE = 0.7  # optional stats must not push the text below this
 
 # key -> second line. None: name only.
 HP = {
@@ -497,11 +504,7 @@ HP = {
 }
 
 
-def label_lines(key, name):
-    """(name, hp_line or None) for a model key."""
-    return name, HP.get(key)
-
-
+@functools.lru_cache(maxsize=256)
 def _glyphs(text, px):
     """Filled outline of one line of text as polygons in font pixels (y up, baseline at 0)."""
     from PIL import Image, ImageDraw
@@ -542,9 +545,11 @@ def _layout(lines, em_mm, px=160):
     return out
 
 
-def _fits(cs, rmax):
-    pts = np.concatenate([np.asarray(p) for p in cs.to_polygons()])
-    return float(np.sqrt((pts ** 2).sum(1)).max()) <= rmax
+def _scale(lines, em, rmax):
+    """Largest text scale (1.0 down to MIN_SCALE) at which the lines stay within rmax of the center; None if none does."""
+    pts = np.concatenate([np.asarray(p) for p in _layout(lines, em).to_polygons()])
+    r = float(np.sqrt((pts ** 2).sum(1)).max())
+    return next((float(k) for k in np.linspace(1.0, MIN_SCALE, 17) if r * k + 0.1 <= rmax), None)
 
 
 def _wrap(words, n):
@@ -561,40 +566,78 @@ def _wrap(words, n):
     return best[1]
 
 
-def engraving_section(key, name, diam):
+def _tails(key, stats, hp):
+    """Ways to break what follows the name into lines: hit points, the other stats, then the stand-in or note."""
+    line = HP.get(key) or ""
+    note = []
+    if line.startswith("HP"):
+        line, _, block = line.partition(" (")  # "HP 4 (Commoner)" -> "HP 4" and "(Commoner)"
+        items = ([line] if hp else []) + list(stats)
+        note = ["(" + block] if block and items else []
+    else:  # "Folklore", "Player character"
+        items = list(stats)
+        note = [line] if line else []
+    out = []
+    for n in range(1, len(items) + 1):
+        size = -(-len(items) // n)
+        rows = ["  ".join(items[i:i + size]) for i in range(0, len(items), size)]
+        if rows + note not in out:
+            if note and note[0][0] == "(":
+                out.append(rows[:-1] + [f"{rows[-1]} {note[0]}"])
+            out.append(rows + note)
+    if not items:
+        out.append(note)
+        if note and " " in note[0]:
+            out.append(note[0].split(" ", 1))
+    return out
+
+
+def label_layout(key, name, diam, stats=(), hp=True):
+    """(lines, text scale, stats left out) for the underside of a base.
+
+    The name is always there. stats ("AC 13", "CR 1/4") are added in order of importance as long as the text
+    stays at MIN_STAT_SCALE or larger; the last ones are left out first."""
+    rmax = base_dims(diam)[0] - 1.1
+    em = _em(diam)
+    words = name.split()
+    for n_stats in range(len(stats), -1, -1):
+        best = None
+        for n in range(1, min(4, len(words)) + 1):
+            for tail in _tails(key, stats[:n_stats], hp):
+                lines = _wrap(words, n) + tail
+                k = _scale(lines, em, rmax)
+                if k is not None and (best is None or k > best[1]):
+                    best = (lines, k)
+        if best and (n_stats == 0 or best[1] >= MIN_STAT_SCALE):
+            return best[0], best[1], list(stats[n_stats:])
+    raise ValueError(f"engraving for {key!r} does not fit a {diam} mm base")
+
+
+def _em(diam):
+    return 2.6 if diam <= 30 else 4.4
+
+
+def engraving_section(key, name, diam, stats=(), hp=True):
     """2-D engraving outline in base coordinates, mirrored to read from below."""
-    R, _, _ = base_dims(diam)
-    rmax = R - 1.1
-    em = 2.6 if diam <= 30 else 4.4
-    title, hp = label_lines(key, name)
-    best = None
-    tails = [[]]
-    if hp:
-        tails = [[hp]]
-        if " (" in hp:  # "HP 4 (Commoner)" -> "HP 4" / "(Commoner)"
-            a, b = hp.split(" (", 1)
-            tails.append([a, "(" + b])
-        elif " " in hp and not hp.startswith("HP"):
-            tails.append(hp.split(" ", 1))
-    for n, tail in [(n, t) for n in (1, 2, 3) for t in tails]:
-        lines = _wrap(title.split(), n) + tail
-        for k in np.linspace(1.0, 0.6, 17):
-            cs = _layout(lines, em * k)
-            if _fits(cs.offset(0.1, JoinType.Round), rmax):
-                if best is None or k > best[0]:
-                    best = (k, cs)
-                break
-    if best is None:
-        raise ValueError(f"engraving for {key!r} does not fit a {diam} mm base")
-    cs = best[1]
+    lines, k, left_out = label_layout(key, name, diam, stats, hp)
+    if left_out:
+        print(f"{key}: no room under the base for {', '.join(left_out)}", flush=True)
+    cs = _layout(lines, _em(diam) * k)
     grow = 0.15 if config.FDM else 0.08  # widen strokes toward the minimum feature size
     cs = cs.offset(grow, JoinType.Round).simplify(0.005)
     # Viewed from below (looking up +Z with +Y up), the viewer's right is -X: mirror X.
     return cs.mirror((1.0, 0.0))
 
 
-def engrave(m, key, name, diam):
+def engrave(m, key, name, diam, stats=(), hp=True):
     """Cut the identification text DEPTH mm into the base bottom (z = 0)."""
-    cs = engraving_section(key, name, diam)
+    cs = engraving_section(key, name, diam, stats, hp)
     cutter = Manifold.extrude(cs, DEPTH + 0.1).translate((0.0, 0.0, -0.1))
     return m - cutter
+
+
+def add_arguments(ap):
+    """Command-line options of the build programs for the text under the base."""
+    ap.add_argument("--no-hp", action="store_true", help="leave the hit points out of the text under the base")
+    ap.add_argument("--stat", action="append", default=[], metavar="TEXT",
+                    help='one more stat under the base if there is room, such as "AC 13"; repeatable, for a single figure')

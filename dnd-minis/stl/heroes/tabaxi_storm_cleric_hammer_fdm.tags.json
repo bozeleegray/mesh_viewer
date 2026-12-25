@@ -28,14 +28,18 @@
     "claws",
     "pointed ears"
   ],
+  "environments": [
+    "any"
+  ],
   "source": "src/catalog.py",
   "build": {
     "file": "tabaxi_storm_cleric_hammer_fdm.stl",
     "quality": "print",
     "fdm": true,
-    "triangles": 390158,
-    "generated_utc": "2026-12-17T01:14:37Z",
-    "git_commit": "851f4c4",
-    "stamped_after_build": true
+    "triangles": 390880,
+    "generated_utc": "2026-12-25T13:37:54Z",
+    "git_commit": "d24df8e",
+    "base_texture": "flagstone",
+    "header_stamped": true
   }
 }

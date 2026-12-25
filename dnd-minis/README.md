@@ -22,7 +22,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 - `--fdm`: FDM-safe minimum features (1.0 mm walls): figure surfaces grow by 0.2 mm (`FDM_GROW` in `src/humanoid.py`), writes `<key>_fdm.stl`
 - `--views`: also write 4-view sheets to `previews/views/<key>.png`
 - `--no-validate` skips the printability checks; `--jobs N` builds in N processes; exit code 1 on validation failure
-- Bases are textured per category (flagstone / cobble / rocky) and the model name is engraved underneath.
+- Bases are textured per category (flagstone / cobble / rocky) and the model name is engraved underneath, with the hit points where there is a stat block (`src/detailkit/engrave.py`). `--no-hp` leaves them out; `--stat "AC 13"` (repeatable, one figure at a time) adds a stat if the base has room.
 
 ## Layout
 | Path | Purpose |
@@ -31,7 +31,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 | `src/surface.py` | Surface-detail library: fur, coat spots, scales, chainmail, quilting, cloth folds, wood grain, grip wrap |
 | `src/props.py` | Weapons and props kit (fullers, guards, wrapped grips, pommels, shields with rim/rivets/boss, bows, staves) |
 | `src/quality.py` | Draft/print/FDM quality settings (voxel size, segments, triangle budgets) |
-| `src/bases.py` | Textured, name-engraved bases built from SDFs |
+| `src/bases.py` | Textured bases built from SDFs |
 | `src/sdf.py` | Signed-distance modeling kernel and narrow-band mesher |
 | `src/validate.py` | Printability checks (manifold, footprint, wall thickness, triangle range) |
 | `src/humanoid.py` | Parametric humanoid: races, poses, heads, hair, hats, outfits, held items |

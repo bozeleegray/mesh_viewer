@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 
 from detailkit import config  # noqa: E402
 from detailkit.bases import base_dims  # noqa: E402
-from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, engrave  # noqa: E402
+from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, add_arguments, engrave  # noqa: E402
 from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 import tagging  # noqa: E402
@@ -548,9 +548,12 @@ def main(argv=None):
     ap.add_argument("--quality", default="print", choices=["draft", "print"])
     ap.add_argument("--fdm", action="store_true")
     ap.add_argument("--no-render", action="store_true")
+    add_arguments(ap)
     a = ap.parse_args(argv)
     config.set_mode(a.quality, a.fdm)
     keys = a.keys or list(MODELS)
+    if a.stat and len(keys) != 1:
+        ap.error("--stat needs exactly one figure")
     suffix = ("_fdm" if a.fdm else "") + ("_draft" if a.quality == "draft" else "")
     failed = []
     for k in keys:
@@ -561,7 +564,7 @@ def main(argv=None):
         zmin = m.bounding_box()[2]
         if abs(zmin) > 1e-3:
             raise RuntimeError(f"{k}: base bottom at z={zmin:.3f}, expected 0")
-        m = engrave(m, k, meta["name"], meta["diam"])  # name and hit points under the base
+        m = engrave(m, k, meta["name"], meta["diam"], a.stat, not a.no_hp)  # text under the base
         R, H, _ = base_dims(meta["diam"])
         ok, rep = validate(m, footprint_radius=R, size_class=meta["size"], skip_below_z=ENGRAVE_DEPTH + 0.1)
         zmax = m.bounding_box()[5]

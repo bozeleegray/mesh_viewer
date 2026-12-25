@@ -277,6 +277,8 @@ pub struct Task {
     pub script: String,
     pub key: String,
     pub name: String,
+    /// Stats besides the hit points to engrave under the base if it has room, most important first: "AC 13".
+    pub stats: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -288,6 +290,8 @@ pub struct Job {
     pub print_quality: bool,
     /// Thicken thin parts to at least 1.0 mm for filament printers.
     pub fdm: bool,
+    /// Engrave the hit points under the base of figures that have them.
+    pub hit_points: bool,
     /// Items built at the same time.
     pub workers: usize,
     pub tasks: Vec<Task>,
@@ -441,6 +445,12 @@ fn task_args(job: &Job, t: &Task) -> Result<Vec<String>, String> {
     if t.script == "heroes" {
         a.push("--keep-stl".into());
     }
+    if matches!(t.script.as_str(), "catalog" | "detail") {
+        if !job.hit_points {
+            a.push("--no-hp".into());
+        }
+        a.extend(t.stats.iter().map(|s| format!("--stat={s}")));
+    }
     a.push(t.key.clone());
     Ok(a)
 }
@@ -584,13 +594,13 @@ mod tests {
     use super::*;
 
     fn task(script: &str, key: &str) -> Task {
-        Task { item_id: format!("{script}:{key}"), script: script.into(), key: key.into(), name: key.into() }
+        Task { item_id: format!("{script}:{key}"), script: script.into(), key: key.into(), name: key.into(), stats: Vec::new() }
     }
 
     fn run(tasks: Vec<Task>, name: &str) -> (PathBuf, Vec<(usize, Outcome, Vec<PathBuf>)>, Result<(), String>) {
         let out = env::temp_dir().join(format!("mesh_viewer_export_test_{}_{name}", std::process::id()));
         let index = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE);
-        let job = Job { index, out: out.clone(), print_quality: false, fdm: false, workers: 3, tasks };
+        let job = Job { index, out: out.clone(), print_quality: false, fdm: false, hit_points: true, workers: 3, tasks };
         let running = start_export(job);
         let mut done = Vec::new();
         loop {
@@ -604,6 +614,21 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn stats_go_to_figures_only() {
+        let mut job = Job {
+            index: PathBuf::new(), out: PathBuf::new(), print_quality: true, fdm: false, hit_points: false, workers: 1, tasks: Vec::new(),
+        };
+        let mut t = task("detail", "wolf");
+        t.stats = vec!["AC 13".into(), "CR 1/4".into()];
+        assert_eq!(task_args(&job, &t).unwrap()[4..], ["--no-render", "--no-hp", "--stat=AC 13", "--stat=CR 1/4", "wolf"]);
+        t.script = "village".into();
+        assert_eq!(task_args(&job, &t).unwrap()[4..], ["--no-render", "wolf"]);
+        job.hit_points = true;
+        t.script = "catalog".into();
+        assert_eq!(task_args(&job, &t).unwrap()[4..], ["--stat=AC 13", "--stat=CR 1/4", "wolf"]);
     }
 
     /// Needs Python with the 3D packages: cargo test -- --ignored
