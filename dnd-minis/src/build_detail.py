@@ -512,6 +512,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "triceratops": "detailed.triceratops",
           "tyrannosaurus_rex": "detailed.tyrannosaurus_rex",
           "mammoth": "detailed.mammoth",
+          "hippopotamus": "detailed.hippopotamus",
           "tarrasque": "detailed.tarrasque",
           "awakened_tree": "detailed.awakened_tree",
           "modron_monodrone": "detailed.modron_monodrone",

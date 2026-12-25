@@ -558,7 +558,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (103)
+## grassland (104)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -611,6 +611,7 @@ Figures tagged `any` are listed once, at the end.
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
+| Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hyena | `hyena` | monster | M | srd |
 | Hyosube | `hyosube` | monster | S | repo |
@@ -1264,7 +1265,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (65)
+## swamp (66)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1300,6 +1301,7 @@ Figures tagged `any` are listed once, at the end.
 | Grendel | `grendel` | monster | L | repo |
 | Grindylow | `grindylow` | monster | S | repo |
 | Harpy | `harpy` | monster | M | srd |
+| Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -1687,7 +1689,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (75)
+## water (76)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1723,6 +1725,7 @@ Figures tagged `any` are listed once, at the end.
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grindylow | `grindylow` | monster | S | repo |
 | Hippocampus | `hippocampus` | monster | L | repo |
+| Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
 | Jorogumo | `jorogumo` | monster | L | repo |
