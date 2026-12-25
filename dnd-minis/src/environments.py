@@ -150,6 +150,7 @@ ENVIRONMENTS = {
     "mammoth": ("repo", ["arctic", "grassland"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),
+    "ankylosaurus": ("repo", ["forest", "jungle"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),
