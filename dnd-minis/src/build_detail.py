@@ -144,6 +144,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "zmey": "detailed.zmey",
           "kapre": "detailed.kapre",
           "frost_giant": "detailed.frost_giant",
+          "pirate_captain": "detailed.pirate_captain",
           "intellect_devourer": "detailed.intellect_devourer",
           "nothic": "detailed.nothic",
           "behir": "detailed.behir",
