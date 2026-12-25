@@ -549,7 +549,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (102)
+## grassland (103)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -643,6 +643,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
+| Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Wereboar | `wereboar` | monster | M | srd |
@@ -763,7 +764,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (67)
+## jungle (68)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -828,6 +829,7 @@ Figures tagged `any` are listed once, at the end.
 | Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
+| Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Unicorn | `unicorn` | monster | L | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
