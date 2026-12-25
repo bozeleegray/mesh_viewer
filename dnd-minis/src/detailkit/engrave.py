@@ -412,6 +412,7 @@ HP = {
     "gladiator": "HP 112",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
+    "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
     "mammoth": "HP 126",
     "bake_danuki": "Folklore",
