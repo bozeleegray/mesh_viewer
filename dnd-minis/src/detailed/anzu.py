@@ -2,8 +2,8 @@
 who stole the Tablet of Destinies from Enlil. It perches on a mountain crag with its great wings raised
 and spread, roaring, one taloned foot clamped on the stolen tablet.
 
-Built in the 25 mm frame and scaled x1.85 onto the 50 mm base, on the Thunderbird's layout
-(`thunderbird.py`: crag of stacked boulders, deep-chested eagle body with a scale-feather texture,
+Built in the 25 mm frame and scaled x1.85 onto the 50 mm base, on the Thunderbird's first layout
+(before its detail pass: crag of stacked boulders, deep-chested eagle body with a scale-feather texture,
 raised wings from the Gynosphinx's kit, a broad fan tail braced on the stone, gripping talons). Changes:
 - Head: the Panther's feline head (`panther.head_ops`: rounded cranium, short muzzle, whisker pads,
   nose leather, almond eyes under heavy brows) with the jaws open in a roar, framed by a ruff of mane

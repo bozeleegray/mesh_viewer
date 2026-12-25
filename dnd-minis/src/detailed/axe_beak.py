@@ -3,7 +3,7 @@ huge, deep, hatchet-shaped beak. It charges across short grass in mid-stride: th
 forward, the right pushing off on its toes behind, its long neck thrust forward and low, the beak
 gaping in a hiss, and its stubby vestigial wings flared out from the shoulders in threat.
 
-Built in the 25 mm frame and scaled x1.85 onto the 50 mm base (as the Thunderbird is):
+Built in the 25 mm frame and scaled x1.85 onto the 50 mm base:
 - Body: a deep, egg-shaped body tilted nose-up with a scale-feather texture, two rows of shaggy
   plumes hanging from the belly and thighs, and a short fan of tail plumes cocked up behind.
 - Neck and head: a long, thick S-neck to a small head with a brow ridge over a round eye and a

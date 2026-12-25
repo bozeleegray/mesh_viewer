@@ -4,7 +4,7 @@ it is in the temple texts: a great snake coiled on the desert floor, stabbed wit
 its head with the jaws open.
 
 Built on the Giant Poisonous Snake (`giant_snake.py`) in its 25 mm frame and scaled x1.9 onto the 50 mm
-base (as the Thunderbird is). Changes:
+base. Changes:
 - Body: a longer, heavier serpent: one and a half turns of flat coil spiralling inward round the base,
   the neck rising from the middle in an S. The keeled scales, ventral scutes and viper head with
   fangs, slit pupils and supraocular plates come from the snake, the gape a little narrower.
