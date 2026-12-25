@@ -119,4 +119,7 @@ ORIGINS = {
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
     "Lamassu": ("mesopotamian", "lamassu"),
     "Quetzalcoatl": ("latin american", "couatl"),
+    # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
+    "description at 36f5a08, Greek myth": ("greek", "cerberus"),
+    "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),
 }
