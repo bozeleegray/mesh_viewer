@@ -479,6 +479,7 @@ HP = {
     "beholder": None,  # no SRD stat block
     "beholder_zombie": None,  # no SRD stat block
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
+    "myconid_sovereign": None,  # no SRD stat block
 }
 
 
