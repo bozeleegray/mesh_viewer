@@ -456,6 +456,7 @@ ENVIRONMENTS = {
     "gaki": ("repo", ["tomb"]),
     "gashadokuro": ("repo", ["grassland", "tomb"]),
     "girtablilu": ("repo", ["desert", "mountain"]),
+    "girtablilu_warden": ("variant", ["desert", "mountain"]),
     "goblin_shaman": ("variant", ["arctic", "caves", "desert", "feywild", "forest", "grassland",
         "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "gold_dragon_wyrmling": ("srd", ["astral-plane", "grassland", "ruins", "water"]),

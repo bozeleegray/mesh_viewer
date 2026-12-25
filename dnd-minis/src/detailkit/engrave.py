@@ -299,6 +299,7 @@ HP = {
     "taotie": "Myth",
     "okubi": "Folklore",
     "girtablilu": "Myth",
+    "girtablilu_warden": "Myth",
     "ubume": "Folklore",
     "baku": "Folklore",
     "yuki_onna": "Folklore",

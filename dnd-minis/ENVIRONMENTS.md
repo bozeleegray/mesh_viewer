@@ -260,7 +260,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (80)
+## desert (81)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -294,6 +294,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
+| Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -889,7 +890,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (124)
+## mountain (125)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -933,6 +934,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
+| Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |

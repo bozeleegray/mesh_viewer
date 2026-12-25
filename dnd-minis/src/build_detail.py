@@ -100,6 +100,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "chinese_dragon": "detailed.chinese_dragon",
           "taotie": "detailed.taotie",
           "girtablilu": "detailed.girtablilu",
+          "girtablilu_warden": "detailed.girtablilu_warden",
           "baku": "detailed.baku",
           "yuki_onna": "detailed.yuki_onna",
           "topiary_lion": "detailed.topiary_lion",
