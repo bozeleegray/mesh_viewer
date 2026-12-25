@@ -1263,6 +1263,11 @@ from village.steppe_defense import STEPPE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_DEFENSE))
 
+# Infernal Citadel (#229), batch 2: Bone Spire (#233), Summoning Tower (#235), Infernal Obelisk (#236)
+from village.hell_towers import HELL_TOWERS  # noqa: E402
+
+BUILDINGS.update(filled(HELL_TOWERS))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
