@@ -94,6 +94,7 @@ HP = {
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
     "marid": None,  # no SRD stat block
+    "merfolk_wavebender_crest": "HP 97",
     "dao": None,  # no SRD stat block
     "shadow_demon": None,  # no SRD stat block
     "bake_kani": "Folklore",
@@ -110,6 +111,7 @@ HP = {
     "poltergeist": None,  # no SRD stat block
     "cambion": None,  # no SRD stat block
     "cockatrice_regent": None,  # no SRD stat block
+    "ghast_gravecaller": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
