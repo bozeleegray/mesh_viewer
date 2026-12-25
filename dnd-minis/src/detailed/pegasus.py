@@ -17,10 +17,11 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
+from scipy.ndimage import label
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Noise2, Sphere, rot_matrix, smax
+from detailkit.sdf import Box, Ellipsoid, Field, Func, Noise2, Sphere, rot_matrix, smax
 from detailed.canine import _n
 from detailed.thunderbird import _feather, _limb, _shard
 from detailed.undead import Tube, spline
@@ -63,7 +64,7 @@ def _wing(f, sx, g, rng):
         return (p + (0, 0, g)) * M, (turn @ d) * M, (turn @ N) * M, float(np.interp(s, D_S, D_L))
     fine = np.linspace(0, 1, 60)
     ops = [("add", Tube([frame_at(s)[0] for s in fine], np.interp(fine, R_SX, R_V), exact=True), 0.7)]
-    t = config.fdm_pick(0.42, 0.68)
+    t = config.fdm_pick(0.42, 0.76)
     for i, s in enumerate(list(np.linspace(0.05, 0.62, 15)) + list(np.linspace(0.66, 1.0, 10))):
         p, d, N, L = frame_at(s)
         prim = i >= 15
@@ -79,7 +80,7 @@ def _wing(f, sx, g, rng):
                 k = float(np.interp(s, [0, 0.8, 1.0], [1.0, 1.0, 0.72]))
                 side = np.cross(d, N) * sx
                 ops.append(("add", _feather(p + N * face * off * k - d * 0.15, d - N * face * 0.05, N * face + side * 0.14 * face,
-                                            L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.45),
+                                            L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.52),
                                             lift=0.12, barbs=0.09, point=5.0), 0.04))
         for j in range(30):  # marginal coverts rolling over the leading edge
             s = 0.02 + 0.96 * j / 30
@@ -87,7 +88,7 @@ def _wing(f, sx, g, rng):
             r = float(np.interp(s, R_SX, R_V))
             for u, l_ in ((0.93, 1.6), (0.62, 1.7), (0.2, 1.8), (-0.25, 1.8)):
                 o = _n(N * face * math.sqrt(1 - u * u) - d * u)
-                ops.append(("add", _feather(p + o * (r + 0.02) - d * 0.3, d + o * 0.12, o, l_, 0.78, 0.32, lift=0.1, barbs=0.06, point=3.5), 0.03))
+                ops.append(("add", _feather(p + o * (r + 0.02) - d * 0.3, d + o * 0.12, o, l_, 0.78, config.fdm_pick(0.32, 0.55), lift=config.fdm_pick(0.1, 0.0), barbs=0.06, point=3.5), 0.03))
     f.apply_ops(ops)
 
 
@@ -259,6 +260,8 @@ def _hair(f, info, g, rng):
                dock + (u * 2.4 + 0.9 + w, 6.4 + v * 1.9, -4.4), dock + (u * 2.4 + 0.4 - w, 6.0 + v * 2.0, -9.0),
                dock + (u * 2.5 + 1.2 + w, 5.6 + v * 1.8, -13.6 * L), dock + (u * 3.0 + 2.6, 6.4 + v * 2.0, -19.6 * L)]
         f.add(_lock(pts, 0.8, belly=0.3, n=10), k=0.16)
+    f.add(_limb([dock + (0, 1.5, 0.8), dock + (0.2, 4.6, -0.4), dock + (0.9, 6.4, -4.4), dock + (0.5, 6.0, -9.0), dock + (1.4, 5.8, -14.0), dock + (2.4, 6.3, -18.6)],
+                [1.0, 1.5, 1.9, 1.9, 1.7, 1.5]), k=0.2)  # solid core, so no hollows are sealed between the locks
     # ---- feathering at the fetlocks
     for _, fl, dn in info["hooves"]:
         s_ = np.array([1.0, 0, 0])
@@ -320,7 +323,7 @@ def _water(f, H, R_top, hoof, rng, seed):
         flute = np.abs(np.sin(2.5 * an + 5.0 * t + 0.6 * np.sin(2 * an + 9 * t)))  # sharp furrows between rounded cords
         return smax(r - rad * (0.76 + 0.34 * flute ** 0.7), np.maximum(a[2] - 1 - Z, Z - b[2]), 0.3) * 0.7
     f.add(Func(surge, (a[0] - 5, b[1] - 3, H - 0.5), (a[0] + 5, a[1] + 5, b[2] + 0.3)), k=0.35)
-    th = fp(0.36, 0.56)
+    th = fp(0.36, 0.66)
 
     def crown(o, r0, flare, hgt, n, ph, amp):
         """A sheet of water thrown up and out in a ring: flaring wall, lobed rim, a drop on every point."""
@@ -369,7 +372,7 @@ def _laurel(f, pts, rng):
         T = _n(Q[i] - Q[i - 1])
         for sx in (-1, 1):
             s_ = _n(np.cross(T, (0, 0, 1.0))) * sx
-            f.add(_feather(Q[i], T * 1.0 + s_ * 0.75 + (0, 0, 0.3), (0, 0, 1.0), 2.7, 0.72, config.fdm_pick(0.32, 0.5), lift=0.15, point=2.2), k=0.05)
+            f.add(_feather(Q[i], T * 1.0 + s_ * 0.75 + (0, 0, 0.3), (0, 0, 1.0), 2.7, 0.72, config.fdm_pick(0.32, 0.62), lift=0.15, point=2.2), k=0.05)
 
 
 def build(seed=1543):
@@ -390,6 +393,9 @@ def build(seed=1543):
     X, Y, Z = f.grid()
     f.d = np.maximum(f.d, (H - 0.55) - Z).astype(np.float32)
     f.d = np.maximum(f.d, np.sqrt(X ** 2 + Y ** 2) - np.where(Z < H + 1.6, R_top - 0.2, R - 0.35)).astype(np.float32)
+    air, n = label(f.d > 0)  # fill hollows sealed inside the figure: they would trap resin
+    if n > 1:
+        f.d[(air > 0) & (air != air[0, 0, -1])] = -0.05
     HEAD_TOP = float(info["poll"][2] + 1.6 - H)
     m = f.to_manifold()
     base, _ = textured_base(D, "rocky", seed=seed)
