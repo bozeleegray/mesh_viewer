@@ -330,6 +330,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "chasme": "detailed.chasme",
           "barlgura": "detailed.barlgura",
           "fomorian": "detailed.fomorian",
+          "yochlol": "detailed.yochlol",
           "akashita": "detailed.akashita",
           "vrock": "detailed.vrock",
           "shojo": "detailed.shojo",
