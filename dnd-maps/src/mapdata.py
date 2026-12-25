@@ -58,6 +58,10 @@ TERRAIN = {
     # reef: rocks awash in the surf (difficult); kelp: deep water, swim, lightly obscured (#914)
     "reef": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=True),
     "kelp": dict(fill="water_deep", hatch="waves2", difficult=True, blocked=False, smooth=True, swim=True),
+    # mountain and desert kinds (#39, #47): loose stone, loose snow and quicksand are difficult
+    "scree": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "loose_snow": dict(fill="snow", hatch=None, difficult=True, blocked=False, smooth=True),
+    "quicksand": dict(fill="mud", hatch="dots", difficult=True, blocked=False, smooth=True),
 }
 
 
@@ -68,6 +72,7 @@ ORGANIC = {
     "undergrowth": 0.35, "mud": 0.3, "sand": 0.3, "snow": 0.3, "bank": 0.18, "ridge_top": 0.2,
     "forest_floor": 0.3, "field": 0.04, "hedge": 0.08, "reeds": 0.3, "gravel": 0.25,
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
+    "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
 }
 
 

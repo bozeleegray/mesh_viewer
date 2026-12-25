@@ -57,6 +57,8 @@ def preview(pdf_path, key, model=None):
             views["night"] = DEFAULT_ON | {5, 7}   # firelight view, tents closed (#44)
     if model is not None and (model.d.get("lighting") or {}).get("tint"):
         views["dark"] = DEFAULT_ON | {7}           # unlit interior (#45)
+    if model is not None and (model.d.get("lighting") or {}).get("squall"):
+        views["squall"] = DEFAULT_ON | {7}         # snow squall over the pass (#39)
     with tempfile.TemporaryDirectory() as td:
         for view, nums in views.items():
             tmp = os.path.join(td, "%s.pdf" % view)

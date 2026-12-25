@@ -153,6 +153,26 @@ adds the preview `previews/<key>_dark.png` (layer 07 on).
 
 A false wall stays a blocked rock square, so the player view and layer 21 give nothing away; layer 18 marks it.
 
+## Cliffs, chasms and canyons (#39, #43, #47)
+`src/chasm.py` adds rock, open floors cut into it, and drops. Terrain renders (`render:`):
+- Rock (on a `rock_wall` rect that covers the sheet, listed first): `cavern_rock`, `mesa` (banded sandstone;
+  `levels: {ft: distance}` puts height lines on layer 06) and `alp` (mountain rock, snow toward the north).
+- Floors: `cavern`, `canyon`, `pass_road`, `scree`, `snow_chute`. All floor areas of a map draw as one surface. Rock rises
+  from its edge; on `pass_road` maps it rises on the north side and drops away on the south side. `shelf: true` marks a
+  ledge in a cliff face, whose north side drops.
+- `abyss` (on `chasm`; `bottom: void|river|rocks`, `depth:` text at the `depth_at:` points on layer 06), `lip_ledge` (list it before the
+  chasm, which cuts its open side), `isle`, `temple_floor`, `black_lake`, `lake_rim` (areas with the same `join:` name
+  merge), `quicksand`, `flood_channel` (a `curve` with flow arrows).
+
+New kinds: `scree`, `loose_snow` and `quicksand` (all difficult). `edge:` now also sets the art noise of areas given as cells.
+Layer 03 features: `rock_bridge` and `rope_bridge` (east-west), `arch_bridge` and `rope_ladder` (north-south), `raft`, `roost`,
+`rock_column`, `stalagmites`, `temple_front` (`door: [x0, x1]`), `colossus`, `altar`, `fallen_column`, `beacon`, `waterfall`.
+Dressing props: `glowcaps`, `cactus`, `scrub`, `ox_skull`, `cairn`, `cold_brazier`.
+
+`contours: [{ft, line | ring}]` draws hand-placed contours on layer 06. `lighting: {squall: [[x, y, rx, ry]]}` adds driven snow
+to layer 07 and the preview `previews/<key>_squall.png`. `reveal: [regions]` on a secret outlines squares on layer 18 that the player view
+does not show (a hidden room, a sunken causeway). `tag:` on a `pieces:` entry replaces the word "optional"; `""` leaves it out.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -191,6 +211,9 @@ pages.
 | `camp_bandit` | #44 (this repository) | built, checks pass |
 | `ruin_watchtower` | #46 (this repository) | built, checks pass |
 | `crypt_barrow` | #45 (this repository) | built, checks pass |
+| `pass_mountain` | #39 (this repository) | built, checks pass |
+| `underworld_chasm` | #43 (this repository) | built, checks pass |
+| `canyon_desert` | #47 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

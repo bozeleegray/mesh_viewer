@@ -32,3 +32,7 @@ rustic_farmyard: {w: 2, h: 1, issue: 163}
 rustic_toll_bridge: {w: 3, h: 1, issue: 164}
 rustic_brewhouse: {w: 2, h: 2, issue: 165}
 rustic_palisade_gate: {w: 3, h: 1, issue: 166}
+# Mountain Stone Town pieces used by pass_mountain (#14)
+mtn_stone_bridge: {w: 3, h: 1, issue: 353}
+mtn_gatehouse: {w: 3, h: 2, issue: 354}
+mtn_beacon: {w: 1, h: 1, issue: 361}

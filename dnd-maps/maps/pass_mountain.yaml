@@ -1,0 +1,171 @@
+# Mountain Pass (issue #39). Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9". Natural shapes
+# use continuous grid positions [x, y] in squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# The road climbs 10 ft at each of four switchbacks, from the south edge (0 ft) to the saddle (+40 ft).
+key: pass_mountain
+title: Mountain Pass
+subtitle: Four turns of the old road, one bridge, and an ogre who thinks he owns the top
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 39
+base: snow
+
+terrain:
+  - {kind: rock_wall, name: mountainside, render: alp, rect: A1-AT34}
+  # ---- the road (2 wide); squared pads at the turns let a 2 x 2 base through
+  - {kind: stone_floor, name: road start, render: pass_road, width: 2.3, edge: 0.1,
+     curve: [[6.0, 36.0], [6.0, 33.0], [6.0, 30.4], [6.8, 28.0], [9.0, 27.0], [13.0, 27.0], [18.0, 27.0], [23.4, 27.0]]}
+  - {kind: stone_floor, name: south turn, render: pass_road, edge: 0.12, rect: F27-H30}
+  - {kind: stone_floor, name: bridge foot, render: pass_road, edge: 0.12, rect: W25-Y28}
+  - {kind: stone_floor, name: bridge head, render: pass_road, edge: 0.12, rect: W19-Z21}
+  - {kind: stone_floor, name: road second leg, render: pass_road, width: 2.3, edge: 0.1,
+     curve: [[24.0, 19.0], [19.0, 19.0], [13.0, 19.0], [6.6, 19.0]]}
+  - {kind: stone_floor, name: west turn, render: pass_road, edge: 0.12, rect: F14-H20}
+  - {kind: stone_floor, name: road third leg, render: pass_road, width: 2.3, edge: 0.1,
+     curve: [[6.6, 14.0], [12.0, 14.0], [18.0, 14.0], [23.6, 14.0]]}
+  - {kind: stone_floor, name: waystation ground, render: pass_road, edge: 0.12, rect: S9-V13}
+  - {kind: stone_floor, name: waystation turn, render: pass_road, edge: 0.12, rect: W6-X15}
+  - {kind: stone_floor, name: road fourth leg, render: pass_road, width: 2.25, edge: 0.08,
+     curve: [[23.6, 6.0], [18.0, 6.0], [13.0, 6.0], [9.4, 6.0]]}
+  - {kind: stone_floor, name: upper turn, render: pass_road, edge: 0.12, rect: I3-K7}
+  - {kind: stone_floor, name: road last leg, render: pass_road, width: 2.25, edge: 0.08,
+     curve: [[9.4, 3.0], [14.0, 3.0], [19.0, 3.0], [25.0, 3.0]]}
+  # ---- the saddle and the way north
+  - {kind: stone_floor, name: saddle, render: pass_road, edge: 0.16, rects: [Y1-AA2, Y3-AE4, Z5-AE6]}
+  - {kind: stone_floor, name: north road, render: pass_road, edge: 0.12, rect: AB1-AC3}
+  # ---- the ogre's side: shelf, alcove, narrow ledge and the way down to the scree
+  - {kind: stone_floor, name: shelf, render: pass_road, edge: 0.14, rects: [AD6-AF9, AF8-AS9]}
+  - {kind: stone_floor, name: ogre alcove, render: pass_road, edge: 0.16, rect: AN4-AQ7}
+  - {kind: stone_floor, name: east path, render: pass_road, edge: 0.12, rect: AR8-AS14}
+  - {kind: stone_floor, name: narrow ledge, render: pass_road, edge: 0.06, rect: AK14-AR14}
+  - {kind: stone_floor, name: ledge foot, render: pass_road, edge: 0.14, rect: AI13-AJ15}
+  - {kind: scree, name: scree slope, render: scree, edge: 0.2,
+     poly: [[26.0, 15.4], [28.0, 15.0], [32.0, 14.9], [36.0, 14.9], [36.1, 18.0], [36.0, 21.9], [33.6, 22.2], [31.0, 21.6],
+            [28.0, 21.2], [25.9, 21.1], [25.8, 18.0]]}
+  - {kind: loose_snow, name: avalanche chute, render: snow_chute, edge: 0.22, rect: AG1-AI12}
+  # ---- the drops
+  - {kind: chasm, name: gorge, render: abyss, bottom: river, wall: 0.8, depth: "40 ft deep", depth_at: [[20.0, 22.5], [28.4, 22.5]], edge: 0.12,
+     rect: R22-AF24}
+  - {kind: chasm, name: ledge drop, render: abyss, bottom: rocks, wall: 0.9, depth: "40 ft drop", depth_at: [[40.0, 16.2]], edge: 0.12,
+     rect: AK15-AT18}
+  # ---- the waystation: 4 x 4 of broken wall, open to the south-east
+  - {kind: wall_low, name: waystation wall north, render: wall, width: 1.0, art_width: 0.85, line: [[18.5, 10.0], [18.5, 8.5], [21.5, 8.5], [21.5, 10.0]]}
+  - {kind: wall_low, name: waystation wall south, render: wall, width: 1.0, art_width: 0.85, line: [[18.5, 10.0], [18.5, 11.5], [20.0, 11.5]]}
+
+contours:
+  - {ft: 10, line: [[-1, 22.6], [8, 21.4], [16, 20.9], [22, 21.0], [28, 21.8], [34, 22.6], [37, 20.0], [47, 19.2]]}
+  - {ft: 20, line: [[-1, 17.4], [4, 16.6], [10, 16.4], [18, 16.2], [24.6, 16.6], [27, 19.0], [32, 19.4], [36, 19.0], [40, 18.3], [47, 18.4]]}
+  - {ft: 30, line: [[-1, 9.6], [8, 8.4], [15, 7.5], [22, 8.0], [25, 9.2], [27, 14.6], [30, 17.2], [35, 17.0], [37.5, 14.7], [47, 14.8]]}
+  - {ft: 40, line: [[-1, 5.4], [7, 5.0], [11, 4.6], [17, 4.5], [23, 4.6], [25, 7.4], [28, 11.6], [31, 14.4], [34.8, 15.4], [37, 14.2], [47, 14.3]]}
+
+spot_heights:
+  - {at: F32, text: "0"}
+  - {at: M20, text: "+10"}
+  - {at: M15, text: "+20"}
+  - {at: M7, text: "+30"}
+  - {at: AC5, text: "Saddle +40"}
+  - {at: AP7, text: "Alcove +40"}
+  - {at: AN14, text: "Ledge +40"}
+  - {at: Y20, text: "+10"}
+
+pieces:
+  - {key: mtn_stone_bridge, issue: 353, col: X, row: 22, w: 3, h: 1, rot: 90, tag: "", note: "The road crosses the gorge here"}
+  - {key: mtn_beacon, issue: 361, col: AA, row: 3, w: 1, h: 1, tag: "", note: "On the saddle"}
+  - {key: mtn_gatehouse, issue: 354, col: AA, row: 1, w: 3, h: 2, note: "Optional: across the road at the north edge"}
+
+features:
+  - {name: stone bridge, type: arch_bridge, rect: X22-X24, passable: true}
+  - {name: beacon, type: beacon, cells: [AA3], blocks: true, cover: three-quarters}
+  - {name: ogre bed, type: nest, cells: [], center: [41.9, 4.2], radius: 0.8}
+  - {name: orc fire, type: fire_pit, cells: [V12], blocks: true}
+
+trees:
+  placement: free
+  density: {rock_wall: 0.55}
+  conifer_share: 3.0
+  spacing: 0.95
+  radius: [0.55, 0.95]
+  clear: [A1-AT21, J30-Y34, AL29-AT34, P22-AH25]
+
+dressing:
+  - {prop: signpost, at: [7.6, 32.4], over_blocked: true, rot: 10}
+  - {prop: cairn, at: [5.5, 13.6], on_road: true}
+  - {prop: cairn, at: [8.5, 2.6], on_road: true}
+  - {prop: cairn, at: [30.5, 2.6], on_road: true}
+  - {prop: cairn, at: [24.5, 27.5], on_road: true}
+  - {prop: bedroll, at: [20.5, 9.5], on_road: true, rot: 10}
+  - {prop: barrels, at: [19.5, 10.5], on_road: true}
+  - {prop: weapon_rack, at: [23.4, 9.6], on_road: true, rot: 90}
+  - {prop: sacks, at: [19.5, 12.5], on_road: true}
+  - {prop: bones, at: [39.6, 5.6], on_road: true}
+  - {prop: bones, at: [40.6, 3.6], on_road: true, rot: 70}
+  - {prop: bones, at: [38.4, 8.4], on_road: true, rot: 20}
+  - {prop: ox_skull, at: [43.6, 7.6], on_road: true, rot: 15}
+  - {prop: handcart, at: [13.4, 19.4], on_road: true, rot: 24}
+  - {prop: rocks, at: [37.4, 11.4], over_blocked: true, n: 6}
+  - {prop: rocks, at: [39.6, 11.8], over_blocked: true, n: 6}
+  - {prop: rocks, at: [41.4, 11.4], over_blocked: true, n: 6}
+  - {prop: rocks, at: [25.4, 20.4], on_road: true, n: 4}
+  - {prop: rocks, at: [17.4, 26.6], on_road: true, n: 3}
+  - {prop: rocks, at: [6.6, 17.4], on_road: true, n: 3}
+
+labels:
+  - {text: Pass road, at: [12.5, 28.7], size: 14}
+  - {text: The gorge, at: [28.4, 23.4], size: 14}
+  - {text: Stone bridge, at: [21.3, 24.6], size: 11}
+  - {text: Ruined waystation, at: [20.0, 7.7], size: 13}
+  - {text: The saddle, at: [28.4, 6.6], size: 16}
+  - {text: Beacon, at: [26.4, 3.5], size: 10}
+  - {text: Avalanche chute, at: [33.5, 4.6], size: 12, angle: 90}
+  - {text: Cave mouth, at: [41.0, 7.4], size: 12}
+  - {text: Narrow ledge, at: [40.0, 12.5], size: 13}
+  - {text: Scree slope, at: [31.0, 18.6], size: 15}
+
+lighting:
+  dim: {rects: [W1-AG9]}
+  dark: {rects: [AN4-AQ6]}
+  squall: [[27.6, 4.2, 6.2, 4.6]]
+  note: "Clear daylight by default. Layer 07 brings a snow squall over the saddle (W1-AG9): everything there is lightly obscured. The back of the ogre's cave (AN4-AQ6) is dark."
+
+layout:
+  cartouche: K31-X34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: AK14-AR14, text: "The ledge is 1 square wide: creatures cannot pass each other."}
+    - {near: AA16-AJ22, text: "Scree is difficult terrain and may cause a slide - ask your DM."}
+    - {near: F14-H20, text: "Each switchback is 10 ft higher (layer 06)."}
+    - {near: X22-X24, text: "The bridge is 1 square wide between its parapets. The gorge below is 40 ft deep."}
+    - {near: AG1-AI12, text: "The strip of loose snow is difficult terrain."}
+
+secrets:
+  - {id: T1, at: AN12, cells: [AN12], text: "Loose boulders above the ledge (AL12-AP12), held by one wedged log: DC 13 Wisdom (Perception) from the ledge. The ogre pulls the log from AS10, or a loud noise on the ledge shakes it free (DC 10 on a d20 each time). Creatures in AM14-AP14 make a DC 13 Dexterity save: 2d10 bludgeoning and pushed off the ledge (40 ft drop) on a failure, half damage and no push on a success."}
+  - {id: T2, at: AH3, cells: [AH3], text: "Avalanche trigger. Thunder, fire or a shout in the chute (AG1-AI12), or three or more creatures in it at once, releases the snow: everyone in the chute and at its foot (AI13-AJ15) makes a DC 14 Dexterity save or takes 3d6 bludgeoning, is carried to row 13 and is buried (restrained; DC 12 Strength (Athletics) to dig out). Afterwards the chute is bare rock and normal terrain."}
+  - {id: S1, at: R10, reveal: [R10, O9-Q11], text: "Hidden shelter behind the waystation (O9-Q11), closed by a slab at R10 that turns on a pin: DC 14 Intelligence (Investigation) at the west wall, or DC 12 Wisdom (Survival) to notice old soot. Inside: dry wood, six blankets, a week of trail food for four and a wardens' map that marks T1 and T2. The player map shows solid rock here."}
+
+encounters:
+  - {key: ogre, at: AO5}
+  - {key: orc_warrior, at: T10}
+  - {key: orc_warrior, at: U11}
+  - {key: orc_warrior, at: W10}
+  - {key: dire_wolf, at: AC5}
+party:
+  - {id: P, at: F34}
+encounter_text: >-
+  Three orc warriors hold the waystation and see anyone on the third leg of the road or on the bridge. They shoot
+  from behind the broken walls and fall back to the saddle if two of them drop. The dire wolf runs loose on the
+  saddle and comes at the first howl or horn. The ogre sleeps in its cave, takes a toll of food from the orcs and
+  walks the shelf to the saddle (2 squares wide all the way) when the fight reaches row 9 or anyone crosses the
+  narrow ledge. The scree and the ledge are the way round the orcs: a creature that takes the Dash action on the
+  scree makes a DC 11 Dexterity save or slides 2 squares south and falls prone.
+
+routes:
+  - {name: south edge to the bridge, width: 2, kinds: [stone_floor], from: G33, to: X27}
+  - {name: over the bridge, width: 1, kinds: [stone_floor], features: [stone bridge], from: G33, to: X20}
+  - {name: bridge to the saddle, width: 2, kinds: [stone_floor], from: X20, to: AC5}
+  - {name: saddle to the north edge, width: 2, kinds: [stone_floor], from: AC5, to: AC1}
+  - {name: ogre alcove to the saddle, width: 2, kinds: [stone_floor, loose_snow], from: AO5, to: AC5}
+  - {name: bridge head up the scree to the ledge foot, width: 2, kinds: [stone_floor, scree], from: X20, to: AJ15}
+  - {name: narrow ledge to the shelf, width: 1, kinds: [stone_floor], from: AJ14, to: AS9}
+  - {name: shelf and east path, width: 2, kinds: [stone_floor, loose_snow], from: AF9, to: AS13}
