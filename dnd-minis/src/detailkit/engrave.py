@@ -86,6 +86,7 @@ HP = {
     "rakshasa": "HP 110",
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
+    "nycaloth": None,  # no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
