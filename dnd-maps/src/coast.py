@@ -930,7 +930,8 @@ def legend_items(cv, ctx, sq):
     renders = {sp.get("render") for _, _, sp in ctx.m.areas}
     out = []
     if "sand" in used:
-        out.append(("Beach sand: normal ground", lambda x, y: sq(cv, x, y, s, C["sand"])))
+        out.append(("Beach sand: normal ground" if any(sp.get("render") == "beach" for _, _, sp in ctx.m.areas)
+                    else "Sand: normal ground", lambda x, y: sq(cv, x, y, s, C["sand"])))
     if "rock_pool" in used:
         out.append(("Rock pool: difficult terrain", lambda x, y: sq(cv, x, y, s, C["water_shallow"])))
     if "beach_rocks" in used:
