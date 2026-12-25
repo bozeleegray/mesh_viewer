@@ -1458,7 +1458,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (138)
+## urban (139)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
