@@ -242,7 +242,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (79)
+## desert (80)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -321,6 +321,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
+| Assassin | `assassin` | npc | M | srd |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -393,7 +394,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (145)
+## forest (146)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -539,6 +540,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Green Dragon | `young_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
+| Assassin | `assassin` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -757,7 +759,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (66)
+## jungle (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -827,6 +829,7 @@ Figures tagged `any` are listed once, at the end.
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
+| Assassin | `assassin` | npc | M | srd |
 
 ## laboratory (26)
 
@@ -859,7 +862,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (122)
+## mountain (123)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -882,6 +885,7 @@ Figures tagged `any` are listed once, at the end.
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
 | Chinese Dragon | `chinese_dragon` | monster | L | repo |
+| Cloud Giant | `cloud_giant` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -1007,11 +1011,12 @@ Figures tagged `any` are listed once, at the end.
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 
-## plane-of-air (9)
+## plane-of-air (10)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Air Elemental | `air_elemental` | monster | L | srd |
+| Cloud Giant | `cloud_giant` | monster | L | srd |
 | Djinni | `djinni` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Fujin | `fujin` | monster | M | repo |
@@ -1161,7 +1166,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## sewer (26)
+## sewer (27)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1191,6 +1196,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
+| Assassin | `assassin` | npc | M | srd |
 
 ## shadowfell (38)
 
@@ -1505,7 +1511,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (143)
+## urban (144)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1629,6 +1635,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
 | Zombie | `zombie` | monster | M | srd |
+| Assassin | `assassin` | npc | M | srd |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |

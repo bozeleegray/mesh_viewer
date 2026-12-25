@@ -502,6 +502,8 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "awakened_tree": "detailed.awakened_tree",
           "ankylosaurus": "detailed.ankylosaurus",
           "displacer_beast": "detailed.displacer_beast",
+          "assassin": "detailed.assassin",
+          "cloud_giant": "detailed.cloud_giant",
           "swarm_of_rats": "detailed.swarm_of_rats",
           "air_elemental": "detailed.air_elemental", "earth_elemental": "detailed.earth_elemental",
           "fire_elemental": "detailed.fire_elemental", "water_elemental": "detailed.water_elemental",
