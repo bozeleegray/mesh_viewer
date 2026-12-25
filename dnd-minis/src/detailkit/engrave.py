@@ -102,6 +102,7 @@ HP = {
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
     "gas_spore_fungus": None,  # no SRD stat block
+    "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
