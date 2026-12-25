@@ -50,7 +50,7 @@ def pose():
     el_l = np.array([3.3, -1.5, 9.2 + G])
     up = lambda rows: [(x, y, z + G) for x, y, z in rows]  # noqa: E731
     return {
-        "pelvis": (0, 0.45, 6.9 + G), "lean": 27.0, "scale": 1.12, "torso_len": 1.17, "ground": G, "vox": config.fdm_pick(0.082, 0.085), "rooted_spines": True,
+        "pelvis": (0, 0.45, 6.9 + G), "lean": 27.0, "scale": 1.12, "torso_len": 1.17, "ground": G, "vox": config.fdm_pick(0.082, 0.085),
         "head": (0.1, -3.95, 14.75 + G), "head_rot": (13.0, 0.0, 12.0),
         "legs": {1: up([(1.1, 0.45, 6.65), (1.75, -2.0, 4.5), (1.7, 0.4, 2.0), (1.75, -0.95, 0.45)]),
                  -1: up([(-1.1, 0.45, 6.65), (-1.8, -1.5, 4.3), (-1.8, 1.4, 2.1), (-1.85, 0.1, 0.45)])},

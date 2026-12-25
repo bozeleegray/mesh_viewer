@@ -6,6 +6,9 @@ preview pictures). The one file is all a copy of mesh_viewer needs.
     python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (this repository)
     python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no preview
 
+Exits with 1 and keeps the old file if a figure loses an origin or region tag it has in dnd/catalog.sqlite (a reworded
+description, #1376): add it to origins.py, or pass --allow-lost-origins if the tag was wrong.
+
 Normally run by tools/import_dnd.sh. The Python sources are parsed, never imported. Needs Pillow (with WebP) to
 shrink the previews; without it they are stored as they are, which makes the file several times larger.
 The file is replaced on every run. Personal data (campaigns, your own tags) is kept elsewhere, in
@@ -32,6 +35,8 @@ _args.add_argument("--out", default=os.path.join(HERE, "catalog.sqlite"))
 _args.add_argument("--commit", default="", help="commit the sources come from")
 _args.add_argument("--check", action="store_true")
 _args.add_argument("--no-files", action="store_true", help="index only, without sources and previews (quick test)")
+_args.add_argument("--allow-lost-origins", action="store_true",
+                   help="write the file even if figures lose origin or region tags they have in dnd/catalog.sqlite")
 ARGS = _args.parse_args()
 ROOT = os.path.abspath(ARGS.src)  # source tree; every path stored in the index is relative to it
 SRC = os.path.join(ROOT, "dnd-minis", "src")
@@ -305,6 +310,21 @@ def check_origins(db):
                                             for o, c in sorted(creatures.items())))
 
 
+def lost_origins(db, previous):
+    """(item, facet, value) of the origin and region tags in the catalog `previous` that items of `db` no longer have.
+    Items that are gone altogether do not count."""
+    if not os.path.isfile(previous):
+        return []
+    query = "SELECT id, facet, value FROM tagged WHERE facet IN ('origin', 'region')"
+    old = sqlite3.connect(previous)
+    try:
+        before = set(old.execute(query))
+    finally:
+        old.close()
+    items = {i for (i,) in db.execute("SELECT id FROM items")}
+    return sorted(t for t in before - set(db.execute(query)) if t[0] in items)
+
+
 def add_figures(ix, warnings):
     records = tagging.figure_records(SRC)
     hp_table = engraved_hp()
@@ -463,6 +483,16 @@ def main():
     add_heroes(ix)
     add_village(ix)
     add_maps(ix)
+    lost = lost_origins(db, os.path.join(HERE, "catalog.sqlite"))
+    for item, facet, value in lost:
+        print(f"{item}: lost {facet} '{value}'", file=sys.stderr)
+    if lost and not ARGS.allow_lost_origins:
+        db.close()
+        os.remove(tmp)
+        print(f"{len(lost)} origin or region tags of dnd/catalog.sqlite are lost, nothing written: add them to "
+              "dnd/origins.py (its article, or the description they were read from), or pass --allow-lost-origins",
+              file=sys.stderr)
+        return 1
     if not ARGS.no_files:
         pack_sources(db)
         pack_previews(db)
