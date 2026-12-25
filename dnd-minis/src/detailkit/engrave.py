@@ -422,6 +422,7 @@ HP = {
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
+    "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
