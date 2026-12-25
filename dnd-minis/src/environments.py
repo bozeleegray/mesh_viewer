@@ -49,6 +49,7 @@ ENVIRONMENTS = {
     "beggar": ("assigned", ["urban"]),
     "blacksmith": ("assigned", ["urban"]),
     "beholder": ("repo", ["caves", "underdark"]),
+    "spectator": ("repo", ["ruins", "underdark"]),
     "black_bear": ("srd", ["forest", "mountain"]),
     "blink_dog": ("srd", ["feywild", "forest", "grassland", "jungle"]),
     "boar": ("srd", ["forest", "grassland", "hills"]),

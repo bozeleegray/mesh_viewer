@@ -466,6 +466,7 @@ HP = {
     "animated_broom": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
     "beholder": None,  # no SRD stat block
+    "spectator": None,  # no SRD stat block
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
 }
 

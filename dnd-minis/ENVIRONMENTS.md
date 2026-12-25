@@ -1047,7 +1047,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (77)
+## ruins (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1118,6 +1118,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Sluagh | `sluagh` | monster | M | repo |
+| Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
@@ -1371,7 +1372,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (82)
+## underdark (83)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1444,6 +1445,7 @@ Figures tagged `any` are listed once, at the end.
 | Salamander | `salamander` | monster | L | srd |
 | Shadow | `shadow` | monster | M | srd |
 | Shrieker | `shrieker` | monster | M | srd |
+| Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
