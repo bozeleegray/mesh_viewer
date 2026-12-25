@@ -29,7 +29,7 @@ from detailed.folk import Torus
 from detailed.nemean_lion import _limb
 from detailed.undead import Tube
 
-META = {"name": "Chupacabra", "diam": 25.0, "size": "M", "height": 15.5, "color": (112, 116, 108)}
+META = {"name": "Chupacabra", "diam": 25.0, "size": "M", "height": 16.0, "color": (112, 116, 108)}
 TAGS = {"category": "monster", "race": "chupacabra", "creature_type": "monstrosity", "role": "predator",
         "weapons": ["claws", "bite"], "gear": [], "armor": "none",
         "features": ["quills", "big eyes", "fangs", "claws", "digitigrade legs", "tail", "dead goat", "fence", "cactus"],
@@ -41,10 +41,10 @@ def _ground(R_top, seed):
     """Trodden dirt as a height above the base top; three-toed tracks lead in from the front right."""
     n1, n2, n3 = Noise2(3.4, seed), Noise2(0.9, seed + 1), Noise2(0.35, seed + 2)
     R = R_top - 0.25
-    tracks = [(9.4, -4.0, 200), (7.4, -7.6, 215)]
+    tracks = [(9.0, -3.3, 205), (7.4, -7.6, 215)]
 
     def top(x, y):
-        z = 0.55 + 0.22 * n1(x, y) + 0.1 * n2(x, y) + 0.035 * n3(x, y)
+        z = 0.72 + 0.2 * n1(x, y) + 0.1 * n2(x, y) + 0.035 * n3(x, y)
         for cx, cy, a in tracks:
             w = 9.0
             for da in (-38, 0, 38):
@@ -52,7 +52,7 @@ def _ground(R_top, seed):
                 u = (x - cx) * math.cos(t) + (y - cy) * math.sin(t)
                 v = -(x - cx) * math.sin(t) + (y - cy) * math.cos(t)
                 w = np.minimum(w, np.hypot(v, u - np.clip(u, 0, 1.7)) + 0.07 * np.clip(u, 0, 2))
-            z = z - 0.42 * _smoothstep(0.42, 0.15, w) + 0.09 * np.exp(-((w - 0.58) / 0.16) ** 2)
+            z = z - 0.34 * _smoothstep(0.42, 0.15, w) + 0.06 * np.exp(-((w - 0.58) / 0.16) ** 2)
         e = _smoothstep(R + 0.1, R - 1.2, np.sqrt(x * x + y * y)) ** 0.7
         return (z + 0.3) * e - 0.3
     return top
@@ -74,7 +74,7 @@ def _claw(f, p, d, dn, ln):
     """Hooked claw from p along d, curling toward dn."""
     r = config.fdm_pick(0.36, 0.52)
     f.add(_limb([p - d * 0.3, p + d * 0.4 * ln + dn * 0.02, p + d * 0.8 * ln + dn * 0.22 * ln, p + d * ln + dn * 0.55 * ln],
-                [r, r, config.fdm_pick(0.29, 0.5), config.fdm_pick(0.17, 0.46)], 4), k=0.04)
+                [r, r, config.fdm_pick(0.31, 0.5), config.fdm_pick(0.25, 0.46)], 4), k=0.04)
 
 
 def _hand(f, c, M, L, fan, curl, claw=1.3, thumb=1):
@@ -141,6 +141,9 @@ def _head(f, c, M, s):
         ops += [("add", _limb([P(sx * 1.35, 0.1, -0.1), P(sx * 1.2, -0.3, -0.75), P(sx * 0.72, -0.9, -1.35)], [0.45, 0.5, 0.36], 4), 0.25),  # cheekbone, jaw muscle
                 ("add", _limb([P(sx * 0.2, -1.75, 0.45), P(sx * 0.95, -1.35, 1.05), P(sx * 1.6, -0.2, 1.35)], [0.3, 0.38, 0.3], 5), 0.25)]  # brow ridge
     f.apply_ops(ops)
+    X, Y, Z = f.grid()
+    o = P(0, 0.3, 0.7)
+    _pebble(f, 77, 0.03, 0.27, (X - o[0]) ** 2 + (Y - o[1]) ** 2 + (Z - o[2]) ** 2 < (2.5 * s) ** 2)
     f.sub(E((0, -2.05, -1.02), (0.74, 1.5, 0.36), rot_matrix(15, 0, 0)), k=0.12)  # gape
     for sx in (-1, 1):
         # eye: a great slanting almond with a rim
@@ -160,7 +163,7 @@ def _head(f, c, M, s):
         for i in range(3):  # wrinkles of the snarl
             f.sub(Tube([P(sx * 0.12, -2.2 + 0.36 * i, 0.42), P(sx * 0.6, -2.35 + 0.36 * i, 0.05)], [0.09, 0.07]), k=0.08)
     # teeth: two rows round the jaws, long fangs in front
-    r0, r1 = config.fdm_pick(0.2, 0.4), config.fdm_pick(0.11, 0.36)
+    r0, r1 = config.fdm_pick(0.23, 0.4), config.fdm_pick(0.16, 0.36)
     n = config.fdm_pick(4, 2)
     for sx in (-1, 1):
         for i in range(n):
@@ -172,14 +175,14 @@ def _head(f, c, M, s):
             f.add(_limb([lo - D(0, 0, 1) * 0.1, lo + D(0, 0.05, 1) * 0.52 * s], [r0, r1], 2), k=0.04)
     # tongue: hollow-pointed, out over the lower jaw
     f.add(_limb([P(0, -0.8, -1.05), P(0, -2.1, -1.35), P(0.05, -3.0, -1.75), P(0.22, -3.35, -2.5), P(0.3, -3.2, -3.15)],
-                [0.4, 0.38, 0.36, config.fdm_pick(0.31, 0.48), config.fdm_pick(0.2, 0.46)], 5), k=0.06)
+                [0.4, 0.38, 0.36, config.fdm_pick(0.31, 0.48), config.fdm_pick(0.27, 0.46)], 5), k=0.06)
     return P
 
 
 def _quills(f, line, rng):
     """Three ranks of quills along the back line [(point, outward), ...], ordered from the crown to the tail root."""
     n = len(line)
-    tip = config.fdm_pick(0.18, 0.47)
+    tip = config.fdm_pick(0.27, 0.47)
     for row, off in ((0, 0.0), (-1, 0.5), (1, 0.5)):
         for i in range(n):
             q = min(i + off, n - 1)
@@ -329,14 +332,14 @@ def _goat(g, P, top, seed):
     f.add(_limb([Q(-0.15, 0.5, 0.85), Q(-0.8, 0.35, 1.45), Q(-1.6, -0.1, 1.45)], [0.36, 0.48, config.fdm_pick(0.3, 0.48)], 5), k=0.1)  # ear
     for sd, tw in ((0.42, 0.55), (-0.42, -0.1)):  # horns
         p = [Q(0.15, 0.95, sd), Q(0.1, 1.9, sd + 0.3 * tw), Q(-0.55, 2.75, sd + 0.8 * tw), Q(-1.6, 3.1, sd + 1.3 * tw)]
-        r = [0.52, 0.48, 0.4, config.fdm_pick(0.24, 0.46)]
+        r = [0.52, 0.48, 0.4, config.fdm_pick(0.29, 0.46)]
         t = _limb(p, r, 6)
         f.add(t, k=0.08)
         S = _limb(p, r, 6).segs
         for s in S[2:-3:2]:  # growth rings
             f.add(Torus(s.a, _n(s.b - s.a), s.ra, 0.09), k=0.05)
     for i in range(3):  # beard
-        f.add(_limb([Q(1.75 - 0.25 * i, -1.0, 0.1 * i), Q(1.7 - 0.3 * i, -1.8, 0.05), Q(1.5 - 0.45 * i, -2.5 + 0.2 * i, -0.25)], [0.36, 0.34, config.fdm_pick(0.2, 0.46)], 4), k=0.1)
+        f.add(_limb([Q(1.75 - 0.25 * i, -1.0, 0.1 * i), Q(1.9 - 0.3 * i, -1.4, 0.05), Q(2.0 - 0.4 * i, -1.85, -0.25)], [0.36, 0.34, config.fdm_pick(0.27, 0.46)], 4), k=0.1)
     # collar and bell, thrown forward on the dirt; punctures
     a = _n(np.array([-1.0, 0.05, -0.12]))
     cc = P(-4.05, -5.15, 2.25)
@@ -352,11 +355,11 @@ def _goat(g, P, top, seed):
     f.add(_limb([P(-4.3, -6.5, 1.9), b - ax * 0.6], [0.36, 0.36], 3), k=0.06)
     f.add(_limb([b - ax * 0.55, b + ax * 0.2, b + ax * 0.8], [0.5, 0.68, 0.9], 4), k=0.05)
     f.sub(Sphere(b + ax * 1.75, 0.72), k=0.05)
-    for x in (-6.05, -6.85):
-        q = f.surface_point(P(x, -5.0, 2.0), (0, -0.8, 0.6), t_max=2.4)
+    for x, d in ((-6.8, (0, -0.5, 0.87)), (-6.7, (0, -1.0, 0.0))):  # the two fang marks, side by side
+        q = f.surface_point(P(x, -5.0, 2.0), d, t_max=2.4)
         if q is not None:
-            f.add(Sphere(q, 0.4), k=0.12)
-            f.sub(Sphere(q + _n(np.array([0, -0.8, 0.6])) * 0.38, 0.23), k=0.05)
+            f.add(Sphere(q, 0.38), k=0.12)
+            f.sub(Sphere(q + _n(d) * 0.36, 0.23), k=0.05)
     w = g._window(*[np.asarray(v) for v in (f.lo + 1e-6, f.lo + f.h * (f.n - 1) - 1e-6)])
     sl = tuple(slice(i, i + n) for i, n in zip(w[0], f.n))
     v = f.d[tuple(slice(0, s.stop - s.start) for s in (slice(*q.indices(m)) for q, m in zip(sl, g.d.shape)))]
@@ -377,7 +380,7 @@ def _split(a, b, w, t, seed, snap=0.0, up=(0, 0, 1.0)):
         x, y, z = np.broadcast_arrays(x, y, z)
         g = n1(x, y, 0.1 * z)
         side = smax(np.abs(x) - t - 0.1 * n2(x, y, 0.3 * z), np.abs(y) - w - 0.1 * n2(y, x, 0.3 * z + 9), 0.22) + 0.13 * g
-        end = np.maximum(-z, z - ln + snap * config.fdm_pick(1.0, 0.4) * (0.5 + 1.1 * n1(1.4 * x + 7, 1.4 * y, 0.0 * z)))
+        end = np.maximum(-z, z - ln + snap * config.fdm_pick(0.75, 0.4) * (0.5 + 1.1 * n1(1.4 * x + 7, 1.4 * y, 0.0 * z)))
         return smax(side, end, 0.1) * 0.75
     e = np.abs(B) @ np.array([t, w, ln / 2]) + 0.3
     return Func(fn, (a + b) / 2 - e, (a + b) / 2 + e)
