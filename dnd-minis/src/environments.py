@@ -99,6 +99,7 @@ ENVIRONMENTS = {
     "dire_wolf": ("srd", ["arctic", "feywild", "forest", "grassland", "hills", "mountain"]),
     "djinni": ("srd", ["coast", "desert", "plane-of-air"]),
     "marid": ("assigned", ["coast", "water", "plane-of-water"]),
+    "dao": ("assigned", ["caves", "mountain", "underdark", "plane-of-earth"]),
     "doppelganger": ("srd", ["caves", "forest", "grassland", "hills", "laboratory", "ruins", "sewer",
         "shadowfell", "underdark", "urban"]),
     "dragonborn_paladin": ("assigned", ["any"]),

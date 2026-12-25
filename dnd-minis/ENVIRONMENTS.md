@@ -119,6 +119,7 @@ Figures tagged `any` are listed once, at the end.
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
+| Dao | `dao` | monster | L | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -876,7 +877,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (123)
+## mountain (124)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -902,6 +903,7 @@ Figures tagged `any` are listed once, at the end.
 | Cloud Giant | `cloud_giant` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
@@ -1043,12 +1045,13 @@ Figures tagged `any` are listed once, at the end.
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Raijin | `raijin` | monster | M | repo |
 
-## plane-of-earth (19)
+## plane-of-earth (20)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Basilisk | `basilisk` | monster | M | srd |
 | Bulette | `bulette` | monster | L | srd |
+| Dao | `dao` | monster | L | assigned |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Galeb Duhr | `galeb_duhr` | monster | M | repo |
@@ -1452,6 +1455,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
+| Dao | `dao` | monster | L | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
