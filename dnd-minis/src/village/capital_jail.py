@@ -273,3 +273,14 @@ jail.open_el = 72.0                     # #1036: steeper, so the cells read
 CAPITAL_JAIL = {
     "capital_jail": ("City Jail", (2, 2), jail),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_jail.py",
+#  "items": [
+#   {"id": "village:capital_jail", "name": "City Jail", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_jail.jpg", "function": "jail",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

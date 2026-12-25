@@ -465,3 +465,14 @@ healer.open_el = 75.0   # walls hide the floor from the default 55-degree interi
 HEALER = {
     "rustic_apothecary": ("Healer's Cottage", (2, 2), healer),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/healer.py",
+#  "items": [
+#   {"id": "village:rustic_apothecary", "name": "Healer's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_apothecary.jpg", "function": "healer",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

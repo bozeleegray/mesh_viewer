@@ -229,3 +229,20 @@ def build(seed=3636):
 def measure_height(m):
     """Top of the raised tail fin above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ningyo.py",
+#  "items": [
+#   {"id": "detail:ningyo", "name": "Ningyo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/ningyo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["carp body", "caught by fishermen", "human face", "scales"],
+#     "origin": ["japanese"],
+#     "pose": ["half-beached on cove rocks, tail raised"],
+#     "race": ["ningyo"],
+#     "role": ["omen"]}}
+#  ]}
+# ///

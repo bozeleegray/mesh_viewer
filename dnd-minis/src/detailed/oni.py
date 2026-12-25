@@ -289,3 +289,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/oni.py",
+#  "items": [
+#   {"id": "detail:oni", "name": "Oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/oni.jpg", "hp": 110, "armor_class": 16, "challenge": 7.0, "stat_block": "Oni (SRD 5.1)", "engraved": "HP 110",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["giant"],
+#     "damage": ["slashing"],
+#     "environment": ["forest", "urban"],
+#     "features": ["fangs", "horns", "mane", "topknot", "tusks"],
+#     "gear": ["bracers", "glaive", "greaves", "sash", "stone lantern"],
+#     "pose": ["wide guard stance, glaive across"],
+#     "race": ["oni"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "glaive"]}}
+#  ]}
+# ///

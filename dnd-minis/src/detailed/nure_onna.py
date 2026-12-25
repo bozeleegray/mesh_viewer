@@ -377,3 +377,21 @@ def build(seed=8181):
 def measure_height(m):
     """Top of her head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nure_onna.py",
+#  "items": [
+#   {"id": "detail:nure_onna", "name": "Nure-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/nure_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["belly scutes", "dripping hair", "long forked tongue", "long wet clumped hair", "scale texture", "serpent body", "shore rock", "woman's head and torso"],
+#     "gear": ["bundle", "comb"],
+#     "origin": ["japanese"],
+#     "pose": ["coiled on a shore rock combing her hair, looking back over her shoulder"],
+#     "race": ["nure_onna"],
+#     "role": ["shore serpent"]}}
+#  ]}
+# ///

@@ -236,3 +236,24 @@ def build(seed=1721):
 def measure_height(m):
     """Top of the lower lobe above the base top (pseudopods excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ochre_jelly.py",
+#  "items": [
+#   {"id": "detail:ochre_jelly", "name": "Ochre Jelly", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/ochre_jelly.jpg", "hp": 45, "armor_class": 8, "challenge": 2.0, "stat_block": "Ochre Jelly (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["acid", "bludgeoning"],
+#     "environment": ["caves", "ruins", "sewer", "underdark", "water"],
+#     "features": ["amoeboid", "blisters", "drips", "pseudopods", "splitting"],
+#     "gear": ["bones", "dissolved shield", "lantern", "sword"],
+#     "immunity": ["lightning", "slashing"],
+#     "pose": ["flowing down stairs, dividing"],
+#     "race": ["ochre jelly"],
+#     "resistance": ["acid"],
+#     "role": ["lurker"],
+#     "weapons": ["acid", "pseudopod"]}}
+#  ]}
+# ///

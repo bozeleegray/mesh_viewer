@@ -284,3 +284,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grendel.py",
+#  "items": [
+#   {"id": "detail:grendel", "name": "Grendel", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/grendel.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["grassland", "swamp", "urban"],
+#     "features": ["dropped shield", "fangs", "glowing eyes", "hunched back", "mead bench", "mead hall", "shaggy pelt", "steel-like nails", "sword"],
+#     "origin": ["britannic"],
+#     "pose": ["lurching forward, one claw reaching, dragging a mead bench"],
+#     "race": ["grendel"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

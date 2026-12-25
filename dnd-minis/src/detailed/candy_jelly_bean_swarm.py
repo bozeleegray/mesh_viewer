@@ -85,3 +85,24 @@ def build(seed=4814):
     f.d = np.maximum(f.d, np.sqrt(X * X + Y * Y) - (D / 2 - 0.1)).astype(np.float32)
     ground = [cd.frosting(H, R_top, seed)] + cd.sprinkle_ops(H, R_top, 14, seed, [(0, 0.5, 8.6)])
     return cd.assemble(D, seed, [f], ground, 0.112)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_jelly_bean_swarm.py",
+#  "items": [
+#   {"id": "detail:candy_jelly_bean_swarm", "name": "Jelly Bean Swarm", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/candy_jelly_bean_swarm.jpg", "hp": 24, "armor_class": 10, "challenge": 0.25, "stat_block": "Swarm of Rats (SRD 5.1)", "engraved": "HP 24 (Swarm of Rats)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "urban"],
+#     "features": ["many bodies", "round eyes", "stubby legs"],
+#     "gear": ["boot", "spoon"],
+#     "pose": ["stampeding over one another"],
+#     "race": ["jelly bean"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["swarm"],
+#     "theme": ["candy"],
+#     "weapons": ["bites"]}}
+#  ]}
+# ///

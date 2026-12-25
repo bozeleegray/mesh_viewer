@@ -314,3 +314,21 @@ def build(seed=1092):
 def measure_height(m):
     """Top of the armour over the hips above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ankylosaurus.py",
+#  "items": [
+#   {"id": "detail:ankylosaurus", "name": "Ankylosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/ankylosaurus.jpg", "hp": 68, "armor_class": 15, "challenge": 3.0, "stat_block": "Ankylosaurus (SRD 5.2)", "engraved": "HP 68",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["beak", "fallen log", "ferns", "flank spikes", "horned skull", "keeled armor plates", "predator tracks", "scaly hide", "snapped tree", "tail club"],
+#     "pose": ["low and braced, head turned to its left, tail club smashed into a dead tree"],
+#     "race": ["ankylosaurus"],
+#     "role": ["armored grazer"],
+#     "weapons": ["tail club"]}}
+#  ]}
+# ///

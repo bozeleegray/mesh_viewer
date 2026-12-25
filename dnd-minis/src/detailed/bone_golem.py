@@ -172,3 +172,20 @@ def build(seed=6661):
 def measure_height(m):
     """Top of the skull above the base top (horns and the raised fist excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bone_golem.py",
+#  "items": [
+#   {"id": "detail:bone_golem", "name": "Bone Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 42.0, "preview": "dnd-minis/previews/detail/bone_golem.jpg", "hp_note": "Construct", "engraved": "Construct",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["tomb"],
+#     "features": ["bones", "horns", "rib cage", "skulls"],
+#     "pose": ["lurching, fist raised"],
+#     "race": ["bone golem"],
+#     "role": ["brute"],
+#     "weapons": ["claws", "fists"]}}
+#  ]}
+# ///

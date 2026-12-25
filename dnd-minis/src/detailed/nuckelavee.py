@@ -706,3 +706,22 @@ def build(seed=2207):
 def measure_height(m):
     """Top of the rider's head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nuckelavee.py",
+#  "items": [
+#   {"id": "detail:nuckelavee", "name": "Nuckelavee", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 41.0, "preview": "dnd-minis/previews/detail/nuckelavee.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["coast", "water"],
+#     "features": ["breaking wave", "fins", "fused rider", "kelp kiln", "kelp mane", "long arms", "one eye", "skinless"],
+#     "origin": ["scottish"],
+#     "pose": ["stalking out of the surf, reaching down"],
+#     "race": ["nuckelavee"],
+#     "region": ["orkney"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

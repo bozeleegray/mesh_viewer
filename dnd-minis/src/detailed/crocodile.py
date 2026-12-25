@@ -439,3 +439,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/crocodile.py",
+#  "items": [
+#   {"id": "detail:crocodile", "name": "Crocodile", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 10.0, "preview": "dnd-minis/previews/detail/crocodile.jpg", "hp": 19, "armor_class": 12, "challenge": 0.5, "stat_block": "Crocodile (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["swamp", "urban", "water"],
+#     "features": ["scutes", "slit pupils", "sprawling legs", "tail crest", "teeth"],
+#     "gear": ["spear"],
+#     "pose": ["crawling"],
+#     "race": ["crocodile"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

@@ -358,3 +358,14 @@ barracks.open_el = 62.0
 CAPITAL_BARRACKS = {
     "capital_barracks": ("City Barracks", (3, 2), barracks),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_barracks.py",
+#  "items": [
+#   {"id": "village:capital_barracks", "name": "City Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_barracks.jpg", "function": "barracks",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

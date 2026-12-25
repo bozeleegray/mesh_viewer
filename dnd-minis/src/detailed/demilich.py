@@ -306,3 +306,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/demilich.py",
+#  "items": [
+#   {"id": "detail:demilich", "name": "Demilich", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/demilich.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["dust", "floating", "gem eyes", "gem teeth", "open jaw", "sigils", "skull"],
+#     "gear": ["bones", "coins", "gems", "goblet", "reliquary"],
+#     "pose": ["hovering on a whirl of grave dust, howling"],
+#     "race": ["demilich"],
+#     "role": ["spellcaster"],
+#     "weapons": ["howl", "life drain"]}}
+#  ]}
+# ///

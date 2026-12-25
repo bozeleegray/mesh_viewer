@@ -183,3 +183,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/vine_blight.py",
+#  "items": [
+#   {"id": "detail:vine_blight", "name": "Vine Blight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/vine_blight.jpg", "hp": 26, "armor_class": 12, "challenge": 0.5, "stat_block": "Vine Blight (Monster Manual 2014)", "engraved": "HP 26",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "ruins"],
+#     "features": ["hollow hood", "leaves", "seed eyes", "vines", "whip arms"],
+#     "pose": ["shambling, vines lashing"],
+#     "race": ["vine blight"],
+#     "role": ["ambusher"],
+#     "weapons": ["constricting vines"]}}
+#  ]}
+# ///

@@ -303,3 +303,14 @@ cooper.open_view = (("roof",),)
 COOPER = {
     "rustic_cooper": ("Cooper's Shop", (2, 2), cooper),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/cooper.py",
+#  "items": [
+#   {"id": "village:rustic_cooper", "name": "Cooper's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_cooper.jpg", "function": "cooper",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

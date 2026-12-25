@@ -380,3 +380,21 @@ def build(seed=1212):
 def measure_height(m):
     """Top of the neck arch above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/rokurokubi.py",
+#  "items": [
+#   {"id": "detail:rokurokubi", "name": "Rokurokubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/rokurokubi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["lantern", "long neck", "long tongue", "shimada hair", "tatami"],
+#     "gear": ["comb", "folding fan", "hair pins", "kimono", "lantern", "obi", "sake flask"],
+#     "origin": ["japanese"],
+#     "pose": ["kneeling, neck arched over to a lantern"],
+#     "race": ["rokurokubi"],
+#     "role": ["spirit"]}}
+#  ]}
+# ///

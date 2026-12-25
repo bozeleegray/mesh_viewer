@@ -335,3 +335,22 @@ def build(seed=6161):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/set_animal.py",
+#  "items": [
+#   {"id": "detail:set_animal", "name": "Set animal", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/set_animal.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "temple"],
+#     "features": ["black", "canine body", "forked tail", "long curved snout", "square-topped ears"],
+#     "gear": ["broad collar", "plinth"],
+#     "origin": ["egyptian"],
+#     "pose": ["seated, snake underpaw"],
+#     "race": ["set animal"],
+#     "role": ["sacred beast"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

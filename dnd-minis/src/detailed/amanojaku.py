@@ -292,3 +292,21 @@ def build(seed=9393):
 def measure_height(m):
     """Top of the guardian's greave above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/amanojaku.py",
+#  "items": [
+#   {"id": "detail:amanojaku", "name": "Amanojaku", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/amanojaku.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["temple"],
+#     "features": ["carved lotus plinth", "fangs", "guardian's robe hem", "guardian's sword tip", "kusazuri armour skirt", "lamellar greave", "pinned underfoot", "shin guard", "small oni", "stuck-out tongue"],
+#     "origin": ["japanese"],
+#     "pose": ["pinned under a guardian's armoured foot, squirming"],
+#     "race": ["amanojaku"],
+#     "role": ["contrary imp"],
+#     "weapons": ["mallet"]}}
+#  ]}
+# ///

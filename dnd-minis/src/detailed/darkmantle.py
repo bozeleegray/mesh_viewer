@@ -352,3 +352,22 @@ FIG_TOP = None
 
 def measure_height(m):
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/darkmantle.py",
+#  "items": [
+#   {"id": "detail:darkmantle", "name": "Darkmantle", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.3, "preview": "dnd-minis/previews/detail/darkmantle.jpg", "hp": 22, "armor_class": 11, "challenge": 0.5, "stat_block": "Darkmantle (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["caves", "shadowfell", "underdark"],
+#     "features": ["beak", "stalactite mantle", "suckers", "webbed tentacles"],
+#     "gear": ["mushrooms", "stalagmites", "stone spire", "torch"],
+#     "pose": ["flared open, clinging to a spire"],
+#     "race": ["darkmantle"],
+#     "role": ["ambusher"],
+#     "weapons": ["beak", "tentacles"]}}
+#  ]}
+# ///

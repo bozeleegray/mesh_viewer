@@ -293,3 +293,21 @@ def build(seed=5656):
 def measure_height(m):
     """Top of the taller shisa's head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shisa.py",
+#  "items": [
+#   {"id": "detail:shisa", "name": "Shisa", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/shisa.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["coast", "urban"],
+#     "features": ["curly mane", "gateposts", "guardian pair", "open and closed mouths"],
+#     "origin": ["japanese"],
+#     "pose": ["seated on gateposts, one roaring, one silent"],
+#     "race": ["shisa"],
+#     "region": ["okinawan"],
+#     "role": ["guardian"]}}
+#  ]}
+# ///

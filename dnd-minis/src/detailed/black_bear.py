@@ -345,3 +345,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/black_bear.py",
+#  "items": [
+#   {"id": "detail:black_bear", "name": "Black Bear", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/black_bear.jpg", "hp": 19, "armor_class": 11, "challenge": 0.5, "stat_block": "Black Bear (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["forest", "mountain"],
+#     "features": ["climbing claws", "glossy fur", "straight muzzle", "upright ears"],
+#     "gear": ["honeycomb", "tree stump"],
+#     "pose": ["clambering onto a stump, nose raised sniffing"],
+#     "race": ["black bear"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

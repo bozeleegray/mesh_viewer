@@ -416,3 +416,21 @@ def build(seed=1861):
 def measure_height(m):
     """Top of the head above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/selkie.py",
+#  "items": [
+#   {"id": "detail:selkie", "name": "Selkie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/selkie.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "water"],
+#     "features": ["flippers", "long hair", "peeled sealskin", "seal face", "seal tail", "skerry"],
+#     "gear": ["sealskin", "shift"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["sitting up out of her sealskin on a rock, wringing out her hair"],
+#     "race": ["selkie"],
+#     "role": ["shapeshifter"]}}
+#  ]}
+# ///

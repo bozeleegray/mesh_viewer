@@ -251,3 +251,23 @@ def build(seed=3121):
 def measure_height(m):
     """Top of the swarm above the base top."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/swarm_of_bats.py",
+#  "items": [
+#   {"id": "detail:swarm_of_bats", "name": "Swarm of Bats", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/swarm_of_bats.jpg", "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Swarm of Bats (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["swarm"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "forest", "hills", "jungle", "mountain", "shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["fangs", "fur", "skull", "stalagmite", "swarm", "wings"],
+#     "gear": ["torch"],
+#     "pose": ["bursting off a stalagmite"],
+#     "race": ["bat"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["swarm"],
+#     "weapons": ["bites"]}}
+#  ]}
+# ///

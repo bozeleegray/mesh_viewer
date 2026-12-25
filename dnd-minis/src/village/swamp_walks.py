@@ -497,3 +497,34 @@ WALKS = {
     "swamp_rope_bridge": ("Rope Bridge", (3, 1), rope_bridge),
     "swamp_fishing_platform": ("Fishing Platform", (2, 2), fishing_platform),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_walks.py",
+#  "items": [
+#   {"id": "village:swamp_boardwalk", "name": "Boardwalk (straight)", "kind": "building", "grid_w": 1, "grid_h": 3, "preview": "dnd-minis/previews/village/swamp_boardwalk.jpg", "function": "boardwalk_straight",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_boardwalk_corner", "name": "Boardwalk (corner)", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_boardwalk_corner.jpg", "function": "boardwalk_corner",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_boardwalk_ramp", "name": "Boardwalk (ramp)", "kind": "building", "grid_w": 1, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_boardwalk_ramp.jpg", "function": "boardwalk_ramp",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_boardwalk_t", "name": "Boardwalk (T junction)", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_boardwalk_t.jpg", "function": "boardwalk_t",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_fishing_platform", "name": "Fishing Platform", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_fishing_platform.jpg", "function": "fishing_platform",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}},
+#   {"id": "village:swamp_rope_bridge", "name": "Rope Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_rope_bridge.jpg", "function": "rope_bridge",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

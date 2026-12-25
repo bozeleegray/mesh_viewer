@@ -364,3 +364,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/deep_gnome.py",
+#  "items": [
+#   {"id": "detail:deep_gnome", "name": "Deep Gnome", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/deep_gnome.jpg", "hp": 16, "armor_class": 15, "challenge": 0.5, "stat_block": "Deep Gnome (Svirfneblin) (SRD 5.1)", "engraved": "HP 16",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["bald", "crystals", "gray skin", "large ears", "large nose"],
+#     "gear": ["backpack", "belt", "crystal", "pouch"],
+#     "origin": ["germanic"],
+#     "pose": ["sneaking crouch, sniffing"],
+#     "race": ["deep gnome"],
+#     "role": ["scout"],
+#     "weapons": ["war pick"]}}
+#  ]}
+# ///

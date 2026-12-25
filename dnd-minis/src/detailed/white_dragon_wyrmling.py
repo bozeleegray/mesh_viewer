@@ -24,3 +24,22 @@ def build(seed=7505):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/white_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:white_dragon_wyrmling", "name": "White Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/white_dragon_wyrmling.jpg", "hp": 32, "armor_class": 16, "challenge": 2.0, "stat_block": "White Dragon Wyrmling (SRD 5.1)", "engraved": "HP 32",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["cold", "piercing"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["beaked snout", "claws", "crest frill", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["cold"],
+#     "pose": ["rearing"],
+#     "race": ["white dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

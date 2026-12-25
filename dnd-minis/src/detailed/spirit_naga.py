@@ -268,3 +268,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/spirit_naga.py",
+#  "items": [
+#   {"id": "detail:spirit_naga", "name": "Spirit Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/spirit_naga.jpg", "hp": 75, "armor_class": 15, "challenge": 8.0, "stat_block": "Spirit Naga (SRD 5.1)", "engraved": "HP 75",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["astral-plane", "caves", "desert", "forest", "jungle", "mountain", "ruins", "temple", "underdark"],
+#     "features": ["coils", "crest fins", "fangs", "human face", "serpent body"],
+#     "gear": ["altar", "orb"],
+#     "immunity": ["poison"],
+#     "pose": ["rearing from its coils"],
+#     "race": ["naga"],
+#     "role": ["spellcaster"],
+#     "weapons": ["bite", "spells"]}}
+#  ]}
+# ///

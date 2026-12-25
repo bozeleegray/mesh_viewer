@@ -400,3 +400,21 @@ def build(seed=1103):
 def measure_height(m):
     """Top of the crest of hair on the head above the base top; the raised hand is higher."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/barlgura.py",
+#  "items": [
+#   {"id": "detail:barlgura", "name": "Barlgura", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/barlgura.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss"],
+#     "features": ["claws", "fallen tree", "long arms", "roaring", "shaggy fur", "six fingers", "tusks"],
+#     "gear": ["broken spear", "kettle hat"],
+#     "pose": ["one hand clamped on a fallen tree, the other arm flung up to strike"],
+#     "race": ["barlgura"],
+#     "role": ["brute"],
+#     "weapons": ["claws", "tusks"]}}
+#  ]}
+# ///

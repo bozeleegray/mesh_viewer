@@ -663,3 +663,22 @@ def build(seed=5353):
 def measure_height(m):
     """Crown of the head above the base top (cap and horns excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/girtablilu.py",
+#  "items": [
+#   {"id": "detail:girtablilu", "name": "Girtablilu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/girtablilu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "mountain"],
+#     "features": ["beard", "eight legs", "horned cap", "pincers", "ruined gate", "scorpion body", "segmented tail", "sting", "sun disc"],
+#     "gear": ["arm bands", "belt", "horned cap", "quiver"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["drawing a bow from a crag, tail arched to strike"],
+#     "race": ["scorpion-man"],
+#     "role": ["guardian"],
+#     "weapons": ["bow", "pincers", "sting"]}}
+#  ]}
+# ///

@@ -379,3 +379,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/zmey.py",
+#  "items": [
+#   {"id": "detail:zmey", "name": "Zmey Gorynych", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/zmey.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["forest", "hills", "mountain"],
+#     "features": ["burning river", "claws", "horns", "log bridge", "open mouth", "scales", "spines", "tail", "three heads", "wings"],
+#     "gear": ["helmet", "shield", "sword"],
+#     "origin": ["slavic"],
+#     "pose": ["rearing over a broken bridge, one claw raised, three heads fanned out"],
+#     "race": ["zmey"],
+#     "role": ["three-headed dragon"],
+#     "weapons": ["bites", "claws", "fire breath"]}}
+#  ]}
+# ///

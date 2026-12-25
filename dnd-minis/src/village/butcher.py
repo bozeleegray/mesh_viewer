@@ -297,3 +297,14 @@ butcher.open_el = 72.0
 BUTCHER = {
     "rustic_butcher": ("Butcher's Shop", (2, 2), butcher),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/butcher.py",
+#  "items": [
+#   {"id": "village:rustic_butcher", "name": "Butcher's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_butcher.jpg", "function": "butcher",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

@@ -123,3 +123,22 @@ def build(seed=4823):
 def measure_height(m):
     """Crown of the head above the base top (hat excluded)."""
     return INFO["crown"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_confectioner.py",
+#  "items": [
+#   {"id": "detail:candy_confectioner", "name": "Master Confectioner", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/candy_confectioner.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["feywild", "urban"],
+#     "features": ["curled moustache", "stout", "tall pleated hat"],
+#     "gear": ["apron", "ladle", "toque", "tray of sweets"],
+#     "pose": ["raising a ladle, tray balanced on one hand"],
+#     "race": ["human"],
+#     "role": ["confectioner"],
+#     "theme": ["candy"]}}
+#  ]}
+# ///

@@ -193,3 +193,22 @@ def build(seed=707):
 def measure_height(m):
     """Top of the head above the base top (ears and the staff excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/goblin_shaman.py",
+#  "items": [
+#   {"id": "detail:goblin_shaman", "name": "Goblin Shaman", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/goblin_shaman.jpg", "hp_note": "Goblin caster", "engraved": "Goblin caster",
+#    "tags": {
+#     "armor": ["hide"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"],
+#     "features": ["claws", "fangs", "flames", "hooked nose", "pointed ears", "warts"],
+#     "gear": ["bone necklace", "cauldron", "feather mantle", "loincloth"],
+#     "origin": ["britannic", "irish", "scottish"],
+#     "pose": ["capering, staff raised"],
+#     "race": ["goblin"],
+#     "role": ["caster"],
+#     "weapons": ["staff", "witch-fire"]}}
+#  ]}
+# ///

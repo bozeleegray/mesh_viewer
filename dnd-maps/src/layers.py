@@ -18,6 +18,7 @@ import coast
 import camp
 import ruin
 import crypt
+import chasm
 import under
 from mapdata import TERRAIN, building_nw, roster
 
@@ -289,6 +290,8 @@ def layer_details(cv, ctx):
             ruin.draw_feature(cv, ctx, f)
         elif t in crypt.FEATURES:
             crypt.draw_feature(cv, ctx, f)
+        elif t in chasm.FEATURES:
+            chasm.draw_feature(cv, ctx, f)
         elif t in under.FEATURES:
             under.draw_feature(cv, ctx, f)
     import dressing
@@ -355,6 +358,7 @@ def layer_elevation(cv, ctx):
     wild.draw_elevation(cv, ctx, _arrow)
     camp.draw_elevation(cv, ctx)
     ruin.draw_elevation(cv, ctx, _arrow)
+    chasm.draw_elevation(cv, ctx)
     under.draw_elevation(cv, ctx, _arrow)
     for e in m.d.get("elevation", []):
         if "area" not in e:
@@ -452,6 +456,8 @@ def layer_lighting(cv, ctx):
         camp.draw_light(cv, ctx, _hatch)
     if L.get("fog"):
         wild.draw_fog(cv, ctx)
+    if L.get("squall"):                    # wind-driven snow (#39)
+        chasm.draw_squall(cv, ctx)
     cv.restoreState()
 
 
@@ -707,6 +713,7 @@ def legend_items(cv, ctx):
     items += camp.legend_items(cv, ctx, _legend_sq)
     items += ruin.legend_items(cv, ctx, _legend_sq)
     items += crypt.legend_items(cv, ctx, _legend_sq)
+    items += chasm.legend_items(cv, ctx, _legend_sq)
     items += under.legend_items(cv, ctx, _legend_sq)
     return items
 
@@ -800,6 +807,8 @@ def layer_dm_secrets(cv, ctx):
     m = ctx.m
     s = ctx.s
     for sc in m.secrets:
+        if sc.get("reveal"):               # squares the player view does not show (#47)
+            chasm.draw_reveal(cv, ctx, sc)
         if sc.get("wire"):
             a, b = ctx.cc(sc["wire"][0]), ctx.cc(sc["wire"][1])
             cv.setStrokeColor(C["dm_red"])

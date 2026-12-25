@@ -58,3 +58,8 @@ class Reborn(RaceKit):
 
 
 KIT = Reborn()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/reborn.py", "race": {"key": "reborn", "name": "Reborn"}}
+# ///

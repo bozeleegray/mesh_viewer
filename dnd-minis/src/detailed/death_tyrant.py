@@ -423,3 +423,21 @@ def _disc(T, X, Y, Z, z0, r, hy):
 def measure_height(m):
     """Top of the cranium above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/death_tyrant.py",
+#  "items": [
+#   {"id": "detail:death_tyrant", "name": "Death Tyrant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 51.5, "preview": "dnd-minis/previews/detail/death_tyrant.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "tomb", "underdark"],
+#     "features": ["burning central eye", "fangs", "floating", "giant skull", "grave mist", "rising skeleton", "ten vertebral eyestalks"],
+#     "gear": ["bones", "headstone"],
+#     "pose": ["hovering on a column of grave mist, roaring, raising the dead"],
+#     "race": ["beholder"],
+#     "role": ["tyrant"],
+#     "weapons": ["bite", "eye rays"]}}
+#  ]}
+# ///

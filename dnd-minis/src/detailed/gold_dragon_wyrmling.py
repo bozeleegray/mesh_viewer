@@ -24,3 +24,22 @@ def build(seed=7509):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/gold_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:gold_dragon_wyrmling", "name": "Gold Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/gold_dragon_wyrmling.jpg", "hp": 60, "armor_class": 17, "challenge": 3.0, "stat_block": "Gold Dragon Wyrmling (SRD 5.1)", "engraved": "HP 60",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["astral-plane", "grassland", "ruins", "water"],
+#     "features": ["claws", "frills", "open mouth", "scales", "spines", "swept horns", "tail", "whiskers", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["fire"],
+#     "pose": ["rearing"],
+#     "race": ["gold dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

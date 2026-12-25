@@ -283,3 +283,23 @@ def build(seed=2711):
 def measure_height(m):
     """Top of the head plates above the base top (tentacles excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grick.py",
+#  "items": [
+#   {"id": "detail:grick", "name": "Grick", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/grick.jpg", "hp": 27, "armor_class": 14, "challenge": 2.0, "stat_block": "Grick (SRD 5.1)", "engraved": "HP 27",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["caves", "forest", "mountain", "plane-of-earth", "ruins", "sewer", "tomb", "underdark"],
+#     "features": ["beak", "bones", "segments", "stalagmite", "stony plates", "tentacles", "worm body"],
+#     "gear": ["helm", "shortsword"],
+#     "pose": ["reared out of its coil, tentacles spread to strike"],
+#     "race": ["grick"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["ambusher"],
+#     "weapons": ["beak", "tentacles"]}}
+#  ]}
+# ///

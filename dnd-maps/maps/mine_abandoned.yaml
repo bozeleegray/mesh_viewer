@@ -173,3 +173,13 @@ routes:
   - {name: north drift, width: 1, kinds: [stone_floor], from: Y8, to: R4}
   - {name: west drift, width: 1, kinds: [stone_floor], from: E17, to: H22}
   - {name: south drift, width: 1, kinds: [stone_floor], from: P26, to: P31}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/mine_abandoned.yaml",
+#  "items": [
+#   {"id": "maps:mine_abandoned", "name": "Abandoned Mine", "kind": "map", "preview": "dnd-maps/previews/mine_abandoned_player.png", "description": "The ore ran out, the miners left, and the lamps in the hall are lit again", "uses": {"detail:giant_rat": 4, "detail:kobold_dagger": 3, "detail:kobold_spear": 3, "detail:rust_monster": 1, "detail:skeleton_warrior": 2, "village:mtn_mine_entrance": 1},
+#    "tags": {
+#     "environment": ["caves", "mountain"]}}
+#  ]}
+# ///

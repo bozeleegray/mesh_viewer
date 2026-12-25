@@ -53,6 +53,7 @@ HP = {
     "otyugh": "HP 114",
     "roper": "HP 93",
     "bulette": "HP 94",
+    "bulette_pup": None,  # no SRD stat block
     "wyvern": "HP 110",
     "ettin": "HP 85",
     "hill_giant": "HP 105",  # SRD 5.1 and 5.2
@@ -93,6 +94,7 @@ HP = {
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
     "marid": None,  # no SRD stat block
+    "merfolk_wavebender_crest": "HP 97",
     "dao": None,  # no SRD stat block
     "shadow_demon": None,  # no SRD stat block
     "bake_kani": "Folklore",
@@ -109,6 +111,7 @@ HP = {
     "poltergeist": None,  # no SRD stat block
     "cambion": None,  # no SRD stat block
     "cockatrice_regent": None,  # no SRD stat block
+    "ghast_gravecaller": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
@@ -156,6 +159,7 @@ HP = {
     "drider": "HP 123",
     "lamia": "HP 97",
     "yeti": "HP 51",
+    "abominable_yeti": None,  # no SRD stat block
     "water_weird": "HP 58",
     "dryad": "HP 22",
     "shield_guardian": "HP 142",
@@ -449,6 +453,7 @@ HP = {
     "futakuchi_onna": "Folklore",
     "saber_toothed_tiger": "HP 52",
     "axe_beak": "HP 19",
+    "giant_axe_beak": None,  # no SRD stat block
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
     "gladiator": "HP 112",

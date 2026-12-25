@@ -167,3 +167,22 @@ def build(seed=1554):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/camazotz.py",
+#  "items": [
+#   {"id": "detail:camazotz", "name": "Camazotz", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/camazotz.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["bat wings", "blowgun", "claws", "enormous ears", "fangs", "leaf nose", "severed head"],
+#     "gear": ["severed head"],
+#     "origin": ["latin american"],
+#     "pose": ["crouched, wings half raised, holding up a head"],
+#     "race": ["camazotz"],
+#     "role": ["death bat"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

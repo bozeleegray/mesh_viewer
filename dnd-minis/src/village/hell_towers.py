@@ -978,3 +978,22 @@ HELL_TOWERS = {
     "hell_summoning_tower": ("Summoning Tower", (2, 2), summoning_tower),
     "hell_obelisk": ("Infernal Obelisk", (1, 1), obelisk),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/hell_towers.py",
+#  "items": [
+#   {"id": "village:hell_bone_spire", "name": "Bone Spire", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_bone_spire.jpg", "function": "bone_spire",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:hell_obelisk", "name": "Infernal Obelisk", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_obelisk.jpg", "function": "obelisk",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:hell_summoning_tower", "name": "Summoning Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_summoning_tower.jpg", "function": "summoning_tower",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

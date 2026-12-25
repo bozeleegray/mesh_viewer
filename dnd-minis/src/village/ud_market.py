@@ -421,3 +421,22 @@ UD_MARKET = {
     "ud_silk_weaver": ("Spider-Silk Weaver", (2, 2), silk_weaver),
     "ud_inn": ("Glowcap Tavern", (3, 2), tavern),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_market.py",
+#  "items": [
+#   {"id": "village:ud_bazaar", "name": "Cavern Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_bazaar.jpg", "function": "bazaar",
+#    "tags": {
+#     "environment": ["caves", "underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_inn", "name": "Glowcap Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_inn.jpg", "function": "tavern",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_silk_weaver", "name": "Spider-Silk Weaver", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_silk_weaver.jpg", "function": "silk_weaver",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

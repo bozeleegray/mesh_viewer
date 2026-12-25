@@ -351,3 +351,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lion.py",
+#  "items": [
+#   {"id": "detail:lion", "name": "Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/lion.jpg", "hp": 26, "armor_class": 12, "challenge": 1.0, "stat_block": "Lion (SRD 5.1)", "engraved": "HP 26",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "mountain"],
+#     "features": ["fangs", "mane", "snarl", "tail tuft", "whiskers"],
+#     "gear": ["bone"],
+#     "pose": ["stalking low, paw raised"],
+#     "race": ["lion"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

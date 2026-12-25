@@ -17,3 +17,8 @@ class Owlin(AvianKit):
 
 
 KIT = Owlin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/owlin.py", "race": {"key": "owlin", "name": "Owlin"}}
+# ///

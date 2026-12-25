@@ -84,3 +84,8 @@ class Dwarf(RaceKit):
 
 
 KIT = Dwarf()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/dwarf.py", "race": {"key": "dwarf", "name": "Dwarf"}}
+# ///

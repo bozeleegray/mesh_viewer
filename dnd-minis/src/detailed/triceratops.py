@@ -367,3 +367,21 @@ def build(seed=1091):
 def measure_height(m):
     """Top of the frill above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/triceratops.py",
+#  "items": [
+#   {"id": "detail:triceratops", "name": "Triceratops", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/triceratops.jpg", "hp": 114, "armor_class": 14, "challenge": 5.0, "stat_block": "Triceratops (SRD 5.2)", "engraved": "HP 114",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["grassland", "jungle"],
+#     "features": ["bony frill", "fallen log", "ferns", "hatchling", "hooked beak", "nest with eggs", "predator tracks", "scaly hide", "tail", "three horns"],
+#     "pose": ["braced over its nest, head lowered to present horns and frill, one forefoot on a log"],
+#     "race": ["triceratops"],
+#     "role": ["nest guardian"],
+#     "weapons": ["gore", "horns"]}}
+#  ]}
+# ///

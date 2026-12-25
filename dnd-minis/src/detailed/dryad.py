@@ -314,3 +314,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dryad.py",
+#  "items": [
+#   {"id": "detail:dryad", "name": "Dryad", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/dryad.jpg", "hp": 22, "armor_class": 11, "challenge": 1.0, "stat_block": "Dryad (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["bark skin", "leaf gown", "leafy hair", "tree"],
+#     "origin": ["greek"],
+#     "pose": ["stepping from a tree, beckoning"],
+#     "race": ["dryad"],
+#     "role": ["enchanter"],
+#     "weapons": ["charm", "club"]}}
+#  ]}
+# ///

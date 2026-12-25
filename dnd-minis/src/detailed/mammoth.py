@@ -363,3 +363,21 @@ def build(seed=1088):
 def measure_height(m):
     """Top of the crown above the base top (the raised trunk is higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mammoth.py",
+#  "items": [
+#   {"id": "detail:mammoth", "name": "Mammoth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/mammoth.jpg", "hp": 126, "armor_class": 13, "challenge": 6.0, "stat_block": "Mammoth (SRD 5.1)", "engraved": "HP 126",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["arctic", "grassland"],
+#     "features": ["crushed sled", "curved tusks", "domed head", "ice crystals", "raised trunk", "shoulder hump", "snow", "spears in its hide", "woolly coat"],
+#     "pose": ["striding and trumpeting, trunk raised, one forefoot through a hunter's sled"],
+#     "race": ["mammoth"],
+#     "role": ["trampling bull"],
+#     "weapons": ["gore", "trample", "tusks"]}}
+#  ]}
+# ///

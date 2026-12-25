@@ -205,3 +205,20 @@ def build(seed=9127):
 def measure_height(m):
     """Top of the flies over the stink lines above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nuppeppo.py",
+#  "items": [
+#   {"id": "detail:nuppeppo", "name": "Nuppeppo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/nuppeppo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["temple", "tomb", "urban"],
+#     "features": ["lump of flesh", "sagging folds", "stench", "stubby limbs", "tiny face"],
+#     "origin": ["japanese"],
+#     "pose": ["waddling with stubby arms out"],
+#     "race": ["nuppeppo"],
+#     "role": ["wanderer"]}}
+#  ]}
+# ///

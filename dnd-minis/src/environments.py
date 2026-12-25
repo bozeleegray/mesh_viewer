@@ -12,7 +12,9 @@ Sources
             is stored as "any" alone. Environments with no counterpart here (volcano) are dropped.
 - variant   copied from the base creature (goblin boss and goblin shaman from goblin, guard captain from guard,
             young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer and winged kobold from
-            kobold, skeleton mage from skeleton, bugbear stalker from bugbear, troll limb from troll).
+            kobold, skeleton mage from skeleton, ghast gravecaller from ghast,
+            bugbear stalker from bugbear, troll limb from troll,
+            giant axe beak from axe beak, bulette pup from bulette, abominable yeti from yeti).
 - repo      taken from the figure's own base/scene description in this repository (no SRD list).
 - assigned  no source: heroes are "any", townsfolk NPCs are "urban", the candy realm (#481) is
             "feywild" plus where each figure would lie in wait. Change freely.
@@ -63,6 +65,8 @@ ENVIRONMENTS = {
     "bugbear_stalker": ("variant", ["desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp",
         "underdark"]),
     "bulette": ("srd", ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins",
+        "urban"]),
+    "bulette_pup": ("variant", ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins",
         "urban"]),
     "bullywug": ("repo", ["swamp", "water"]),
     "candy_bitter_baroness": ("assigned", ["feywild", "urban"]),
@@ -135,6 +139,8 @@ ENVIRONMENTS = {
     "gelatinous_cube": ("srd", ["caves", "plane-of-water", "ruins", "sewer", "underdark", "water"]),
     "ghast": ("srd", ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "mountain",
         "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"]),
+    "ghast_gravecaller": ("variant", ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills",
+        "mountain", "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"]),
     "ghost": ("srd", ["arctic", "desert", "ethereal-plane", "forest", "grassland", "hills", "jungle",
         "mountain", "ruins", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban", "water"]),
     "ghoul": ("srd", ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "jungle",
@@ -348,6 +354,7 @@ ENVIRONMENTS = {
     "wyvern": ("srd", ["hills", "mountain"]),
     "xorn": ("srd", ["underdark"]),
     "yeti": ("repo", ["arctic", "mountain"]),
+    "abominable_yeti": ("variant", ["arctic", "mountain"]),
     "young_dragon": ("srd", ["forest"]),
     "young_remorhaz": ("variant", ["arctic", "mountain"]),
     "zombie": ("srd", ["forest", "jungle", "urban"]),
@@ -373,6 +380,7 @@ ENVIRONMENTS = {
     "awakened_shrub": ("srd", ["forest", "jungle", "laboratory", "swamp"]),
     "tree_blight": ("repo", ["forest"]),
     "axe_beak": ("srd", ["forest", "grassland", "hills", "jungle", "swamp"]),
+    "giant_axe_beak": ("variant", ["forest", "grassland", "hills", "jungle", "swamp"]),
     "azer": ("srd", ["caves", "plane-of-fire"]),
     "azukiarai": ("repo", ["water"]),
     "bake_danuki": ("repo", ["urban"]),
@@ -530,6 +538,7 @@ ENVIRONMENTS = {
     "mapinguari": ("repo", ["jungle"]),
     "medjed": ("repo", ["temple", "tomb"]),
     "merfolk": ("srd", ["coast", "desert", "water"]),
+    "merfolk_wavebender_crest": ("variant", ["coast", "water", "plane-of-water"]),
     "merfolk_wavebender": ("assigned", ["coast", "water"]),
     "merfolk_wavebender_breaker": ("variant", ["coast", "water"]),
     "mikoshi_nyudo": ("repo", ["urban"]),

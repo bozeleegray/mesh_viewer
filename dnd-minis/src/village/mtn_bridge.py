@@ -299,3 +299,14 @@ def stone_bridge(seed=173):
 MTN_BRIDGE = {
     "mtn_stone_bridge": ("Stone Arch Bridge", (3, 1), stone_bridge),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_bridge.py",
+#  "items": [
+#   {"id": "village:mtn_stone_bridge", "name": "Stone Arch Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/mtn_stone_bridge.jpg", "function": "stone_bridge",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

@@ -447,3 +447,14 @@ longhouse.open_view = (("roof",),)
 MOUNTAIN = {
     "mtn_longhouse": ("Stone Longhouse", (3, 2), longhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mountain.py",
+#  "items": [
+#   {"id": "village:mtn_longhouse", "name": "Stone Longhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_longhouse.jpg", "function": "longhouse",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

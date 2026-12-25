@@ -454,3 +454,22 @@ COAST_SHORE = {
     "coast_stilt_house": ("Stilt House", (2, 2), coast_stilt_house),
     "coast_warehouse": ("Harbor Warehouse", (2, 3), coast_warehouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/coast_shore.py",
+#  "items": [
+#   {"id": "village:coast_sea_shrine", "name": "Sea Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_sea_shrine.jpg", "function": "coast_sea_shrine",
+#    "tags": {
+#     "environment": ["coast", "temple"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_stilt_house", "name": "Stilt House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_stilt_house.jpg", "function": "coast_stilt_house",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_warehouse", "name": "Harbor Warehouse", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/coast_warehouse.jpg", "function": "coast_warehouse",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}}
+#  ]}
+# ///

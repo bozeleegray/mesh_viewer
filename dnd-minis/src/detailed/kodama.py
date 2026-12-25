@@ -238,3 +238,20 @@ def build(seed=6203):
 def measure_height(m):
     """Top of the tallest kodama's head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kodama.py",
+#  "items": [
+#   {"id": "detail:kodama", "name": "Kodama", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/kodama.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest"],
+#     "features": ["cedar stump", "group of three", "hollow eyes", "round heads", "tilted head"],
+#     "origin": ["japanese"],
+#     "pose": ["one sitting on a cedar stump, one standing with head tilted, one peeking"],
+#     "race": ["kodama"],
+#     "role": ["tree spirit"]}}
+#  ]}
+# ///

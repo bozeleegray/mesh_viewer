@@ -335,3 +335,14 @@ def stable(seed=156):
 
 
 STABLE = {"rustic_stable": ("Stable", (3, 2), stable)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/stable.py",
+#  "items": [
+#   {"id": "village:rustic_stable", "name": "Stable", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_stable.jpg", "function": "stable",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

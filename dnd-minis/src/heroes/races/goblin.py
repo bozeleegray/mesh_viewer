@@ -93,3 +93,8 @@ class Goblin(RaceKit):
 
 
 KIT = Goblin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/goblin.py", "race": {"key": "goblin", "name": "Goblin"}}
+# ///

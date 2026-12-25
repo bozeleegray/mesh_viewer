@@ -275,3 +275,13 @@ encounter_text: >-
   along the outside of the stakes. The two spear guards hold the gate; the
   townsfolk flee to the temple. The party arrives over the toll bridge from the
   east. Two wolves prowl the east fields and join on round 3 if livestock panics.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_rustic.yaml",
+#  "items": [
+#   {"id": "maps:village_rustic", "name": "Rustic Town", "kind": "map", "preview": "dnd-maps/previews/village_rustic_player.png", "description": "A half-timbered river town on the old trade road", "uses": {"detail:blacksmith": 1, "detail:farmer": 1, "detail:goblin_archer": 2, "detail:goblin_boss": 1, "detail:goblin_scimitar": 4, "detail:innkeeper": 1, "detail:town_guard_spear": 2, "detail:village_elder": 1, "detail:wolf": 2, "village:cottage": 3, "village:forge": 1, "village:general_store": 1, "village:market_stall": 2, "village:rustic_apothecary": 1, "village:rustic_bakery": 1, "village:rustic_barn": 1, "village:rustic_brewhouse": 1, "village:rustic_butcher": 1, "village:rustic_carpenter": 1, "village:rustic_chapel": 1, "village:rustic_cooper": 1, "village:rustic_farmhouse": 1, "village:rustic_farmyard": 1, "village:rustic_granary": 1, "village:rustic_palisade_gate": 1, "village:rustic_pottery": 1, "village:rustic_stable": 1, "village:rustic_tannery": 1, "village:rustic_toll_bridge": 1, "village:rustic_village_hall": 1, "village:rustic_watermill": 1, "village:rustic_weaver": 1, "village:rustic_windmill": 1, "village:tavern": 1, "village:temple": 1, "village:watchtower": 1, "village:well": 1},
+#    "tags": {
+#     "environment": ["urban"]}}
+#  ]}
+# ///

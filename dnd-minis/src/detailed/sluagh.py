@@ -319,3 +319,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sluagh.py",
+#  "items": [
+#   {"id": "detail:sluagh", "name": "Sluagh", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/sluagh.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland", "hills", "ruins", "shadowfell"],
+#     "features": ["crow spirits", "crow wings", "emaciated", "faces of the dead", "flock of spirits", "ruined cottage", "skull face", "west window"],
+#     "gear": ["shroud"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["streaming up from the moor in a column of the host, claws hooked over a cottage wall by the west window"],
+#     "race": ["sluagh"],
+#     "role": ["host of the dead"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

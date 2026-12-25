@@ -303,3 +303,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/marilith.py",
+#  "items": [
+#   {"id": "detail:marilith", "name": "Marilith", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/marilith.jpg", "hp": 189, "armor_class": 18, "challenge": 16.0, "stat_block": "Marilith (SRD 5.1)", "engraved": "HP 189",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["fiend"],
+#     "damage": ["bludgeoning", "slashing"],
+#     "environment": ["abyss"],
+#     "features": ["crown", "horns", "serpent tail", "six arms"],
+#     "gear": ["breastplate", "crown", "faulds", "gorget", "scimitars"],
+#     "immunity": ["poison"],
+#     "pose": ["arms fanned in a whirling guard"],
+#     "race": ["marilith"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["general"],
+#     "weapons": ["six scimitars", "tail"]}}
+#  ]}
+# ///

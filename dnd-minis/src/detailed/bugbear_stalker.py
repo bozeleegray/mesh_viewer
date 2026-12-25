@@ -246,3 +246,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bugbear_stalker.py",
+#  "items": [
+#   {"id": "detail:bugbear_stalker", "name": "Bugbear Stalker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/bugbear_stalker.jpg", "hp": 65, "armor_class": 15, "challenge": 3.0, "stat_block": "Bugbear Stalker (SRD 5.2)", "engraved": "HP 65",
+#    "tags": {
+#     "armor": ["mail"],
+#     "creature_type": ["fey"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp", "underdark"],
+#     "features": ["claws", "fangs", "fur", "hunched", "long arms", "muscular"],
+#     "gear": ["baldric", "belt", "quiver"],
+#     "pose": ["stalking, reaching to grab"],
+#     "race": ["bugbear"],
+#     "role": ["ambusher"],
+#     "weapons": ["javelins", "morningstar"]}}
+#  ]}
+# ///

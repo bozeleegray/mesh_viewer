@@ -450,3 +450,22 @@ def build(seed=1501):
 def measure_height(m):
     """Top of the skull above the base top (mane flames excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nightmare.py",
+#  "items": [
+#   {"id": "detail:nightmare", "name": "Nightmare", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/nightmare.jpg", "hp": 68, "armor_class": 13, "challenge": 3.0, "stat_block": "Nightmare (SRD 5.1)", "engraved": "HP 68",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["bludgeoning", "fire"],
+#     "environment": ["abyss", "nine-hells", "shadowfell"],
+#     "features": ["burning hooves", "ember eyes", "fangs", "fiery mane", "fiery tail", "horse", "torn wing stumps"],
+#     "immunity": ["fire"],
+#     "pose": ["launching into a charge, screaming"],
+#     "race": ["nightmare"],
+#     "role": ["mount"],
+#     "weapons": ["fire", "hooves"]}}
+#  ]}
+# ///

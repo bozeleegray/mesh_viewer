@@ -227,3 +227,21 @@ def build(seed=6464):
 def measure_height(m):
     """Top of the head crest above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kamikiri.py",
+#  "items": [
+#   {"id": "detail:kamikiri", "name": "Kamikiri", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/kamikiri.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["bird beak", "cuts hair", "scissor hands", "thin body"],
+#     "origin": ["japanese"],
+#     "pose": ["standing mid-snip over a severed topknot"],
+#     "race": ["kamikiri"],
+#     "role": ["thief"],
+#     "weapons": ["scissor-blade hands"]}}
+#  ]}
+# ///

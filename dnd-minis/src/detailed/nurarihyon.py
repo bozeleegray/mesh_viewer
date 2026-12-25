@@ -229,3 +229,21 @@ def build(seed=3131):
 def measure_height(m):
     """Top of his gourd head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nurarihyon.py",
+#  "items": [
+#   {"id": "detail:nurarihyon", "name": "Nurarihyon", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/nurarihyon.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["gourd-shaped head", "haori jacket", "old gentleman"],
+#     "gear": ["kiseru pipe", "teacup", "teapot"],
+#     "origin": ["japanese"],
+#     "pose": ["seated cross-legged on a cushion, pipe and teacup in hand"],
+#     "race": ["nurarihyon"],
+#     "role": ["yokai lord"]}}
+#  ]}
+# ///

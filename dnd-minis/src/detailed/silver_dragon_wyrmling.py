@@ -24,3 +24,22 @@ def build(seed=7510):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/silver_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:silver_dragon_wyrmling", "name": "Silver Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/silver_dragon_wyrmling.jpg", "hp": 45, "armor_class": 17, "challenge": 2.0, "stat_block": "Silver Dragon Wyrmling (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["cold", "piercing"],
+#     "environment": ["feywild", "mountain"],
+#     "features": ["chin frill", "claws", "head frill", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["cold"],
+#     "pose": ["rearing"],
+#     "race": ["silver dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

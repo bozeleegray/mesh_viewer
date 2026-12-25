@@ -211,3 +211,22 @@ def build(seed=1779):
 def measure_height(m):
     """Top of the head above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tatzelwurm.py",
+#  "items": [
+#   {"id": "detail:tatzelwurm", "name": "Tatzelwurm", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/tatzelwurm.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["mountain"],
+#     "features": ["cat head", "fangs", "forelegs", "scales", "serpent body"],
+#     "origin": ["germanic"],
+#     "pose": ["rearing, hissing, paw raised"],
+#     "race": ["tatzelwurm"],
+#     "region": ["alpine"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -209,3 +209,21 @@ def build(seed=5757):
 def measure_height(m):
     """Top of her hair ornaments above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hone_onna.py",
+#  "items": [
+#   {"id": "detail:hone_onna", "name": "Hone-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/hone_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["tomb"],
+#     "features": ["fine kimono", "hair ornaments", "peony lantern", "skeleton"],
+#     "gear": ["peony lantern"],
+#     "origin": ["japanese"],
+#     "pose": ["walking through a graveyard carrying a lantern on a pole"],
+#     "race": ["hone_onna"],
+#     "role": ["ghost"]}}
+#  ]}
+# ///

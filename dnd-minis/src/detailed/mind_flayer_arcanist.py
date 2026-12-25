@@ -382,3 +382,21 @@ def build(seed=1145):
 def measure_height(m):
     """Top of the skull, without the collar, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mind_flayer_arcanist.py",
+#  "items": [
+#   {"id": "detail:mind_flayer_arcanist", "name": "Mind Flayer Arcanist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/mind_flayer_arcanist.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["blank eyes", "caged brain", "face tentacles", "high collar", "rune ring", "swollen skull"],
+#     "gear": ["candle", "cloak", "purse", "robe", "scroll", "spellbooks"],
+#     "pose": ["standing on a rock step, casting with a raised hand, staff in the other"],
+#     "race": ["mind flayer"],
+#     "role": ["wizard"],
+#     "weapons": ["staff", "tentacles"]}}
+#  ]}
+# ///

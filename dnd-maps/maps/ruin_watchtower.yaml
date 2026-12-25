@@ -194,3 +194,13 @@ routes:
   - {name: into the tower, width: 2, rect: V14-AB20, from: AA19, to: W16}
   - {name: den mouth, width: 2, rect: AK15-AT20, from: AM17, to: AT18}
   - {name: den to the breach, width: 2, rect: AF17-AT32, from: AS18, to: AF23}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/ruin_watchtower.yaml",
+#  "items": [
+#   {"id": "maps:ruin_watchtower", "name": "Ruined Hilltop Watchtower", "kind": "map", "preview": "dnd-maps/previews/ruin_watchtower_player.png", "description": "Goblins hold the walls the border wardens left, and something larger sleeps under the hill", "uses": {"detail:goblin_archer": 3, "detail:goblin_boss": 1, "detail:goblin_scimitar": 3, "detail:owlbear": 1, "detail:twig_blight": 3},
+#    "tags": {
+#     "environment": ["grassland", "hills", "ruins"]}}
+#  ]}
+# ///

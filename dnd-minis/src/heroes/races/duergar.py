@@ -39,3 +39,8 @@ class Duergar(Dwarf):
 
 
 KIT = Duergar()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/duergar.py", "race": {"key": "duergar", "name": "Duergar"}}
+# ///

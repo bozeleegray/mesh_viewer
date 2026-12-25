@@ -189,3 +189,14 @@ def _leaf(x0, x1, z0, rng):
 SWAMP_PALISADE = {
     "swamp_palisade_gate": ("Spiked Palisade Gate", (3, 1), palisade_gate),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_palisade.py",
+#  "items": [
+#   {"id": "village:swamp_palisade_gate", "name": "Spiked Palisade Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_palisade_gate.jpg", "function": "palisade_gate",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

@@ -544,3 +544,22 @@ def build(seed=2131):
 def measure_height(m):
     """Crown of the head above the base top (ears and tail hand excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ahuizotl.py",
+#  "items": [
+#   {"id": "detail:ahuizotl", "name": "Ahuizotl", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 9.0, "preview": "dnd-minis/previews/detail/ahuizotl.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["water"],
+#     "features": ["drowned victim", "fish", "frog", "lake edge", "monkey hands", "pricked ears", "tail hand", "tlaloc stone", "wet spiked fur"],
+#     "origin": ["latin american"],
+#     "pose": ["crouched at the water's edge, jaws open, tail hand raised to snatch"],
+#     "race": ["ahuizotl"],
+#     "region": ["aztec"],
+#     "role": ["lurker"],
+#     "weapons": ["bite", "tail hand"]}}
+#  ]}
+# ///

@@ -380,3 +380,21 @@ def build(seed=2089):
 def measure_height(m):
     """Top of the highest raised arm above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kraken.py",
+#  "items": [
+#   {"id": "detail:kraken", "name": "Kraken", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/kraken.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["hide"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["crushed longship", "giant octopus", "seaweed growths", "skerry-like back", "suckers", "tentacles raised high", "waves"],
+#     "origin": ["norse"],
+#     "pose": ["surfacing and crushing a longship in two raised arms"],
+#     "race": ["kraken"],
+#     "role": ["ship-sinker of the deep"],
+#     "weapons": ["beak", "tentacles"]}}
+#  ]}
+# ///

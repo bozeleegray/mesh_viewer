@@ -714,3 +714,22 @@ FOREST_CRAFTS = {
     "forest_elk_stables": ("Elk Stables", (3, 2), forest_elk_stables),
     "forest_overgrown_ruins": ("Overgrown Ruins", (2, 2), forest_overgrown_ruins),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_crafts.py",
+#  "items": [
+#   {"id": "village:forest_bowyer", "name": "Bowyer and Fletcher", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_bowyer.jpg", "function": "forest_bowyer",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}},
+#   {"id": "village:forest_elk_stables", "name": "Elk Stables", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_elk_stables.jpg", "function": "forest_elk_stables",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}},
+#   {"id": "village:forest_overgrown_ruins", "name": "Overgrown Ruins", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_overgrown_ruins.jpg", "function": "forest_overgrown_ruins",
+#    "tags": {
+#     "environment": ["forest", "ruins"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

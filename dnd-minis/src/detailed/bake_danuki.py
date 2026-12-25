@@ -191,3 +191,21 @@ def build(seed=2263):
 def measure_height(m):
     """Top of the leaf on the crown above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bake_danuki.py",
+#  "items": [
+#   {"id": "detail:bake_danuki", "name": "Bake-danuki", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/bake_danuki.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["leaf on head", "pot belly", "raccoon-dog mask", "ringed tail", "shapeshifter"],
+#     "gear": ["leaf", "ledger", "sake flask", "straw hat"],
+#     "origin": ["japanese"],
+#     "pose": ["standing upright, belly out, flask in hand"],
+#     "race": ["bake-danuki"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

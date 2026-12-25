@@ -346,3 +346,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/baba_yaga.py",
+#  "items": [
+#   {"id": "detail:baba_yaga", "name": "Baba Yaga", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/baba_yaga.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "forest", "shadowfell"],
+#     "features": ["bone fence", "chicken-leg footprints", "hooked nose", "iron teeth", "skull", "toadstools", "wart"],
+#     "gear": ["beads", "broom", "kerchief", "mortar", "shawl"],
+#     "origin": ["slavic"],
+#     "pose": ["riding her mortar, pestle swung overhead, sweeping her tracks with a broom"],
+#     "race": ["baba yaga"],
+#     "role": ["forest witch"],
+#     "weapons": ["pestle"]}}
+#  ]}
+# ///

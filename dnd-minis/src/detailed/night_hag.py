@@ -301,3 +301,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/night_hag.py",
+#  "items": [
+#   {"id": "detail:night_hag", "name": "Night Hag", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/night_hag.jpg", "hp": 112, "armor_class": 17, "challenge": 5.0, "stat_block": "Night Hag (SRD 5.1)", "engraved": "HP 112",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["slashing"],
+#     "environment": ["caves", "feywild", "forest", "jungle", "nine-hells", "ruins", "shadowfell", "swamp", "urban"],
+#     "features": ["hood", "hooked nose", "lank hair", "long claws", "ridged horns"],
+#     "gear": ["candles", "cobwebs", "heartstone", "hooded robe", "mirror", "skull staff", "soul bag"],
+#     "origin": ["britannic", "germanic", "norse", "slavic"],
+#     "pose": ["standing tall, holding up a heartstone"],
+#     "race": ["night hag"],
+#     "resistance": ["bludgeoning", "cold", "fire", "piercing", "slashing"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "staff"]}}
+#  ]}
+# ///

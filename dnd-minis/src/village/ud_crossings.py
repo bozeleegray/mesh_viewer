@@ -316,3 +316,22 @@ UD_CROSSINGS = {
     "ud_stone_span": ("Natural Stone Span", (3, 1), stone_span),
     "ud_lake_dock": ("Underground Lake Dock", (3, 2), lake_dock),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_crossings.py",
+#  "items": [
+#   {"id": "village:ud_lake_dock", "name": "Underground Lake Dock", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_lake_dock.jpg", "function": "lake_dock",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_stone_span", "name": "Natural Stone Span", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_stone_span.jpg", "function": "stone_span",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_web_bridge", "name": "Chasm Web Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/ud_web_bridge.jpg", "function": "web_bridge",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

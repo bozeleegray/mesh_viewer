@@ -258,3 +258,22 @@ PALISADE = {
     "rustic_palisade_straight": ("Palisade Segment (straight)", (2, 1), palisade_straight),
     "rustic_palisade_corner": ("Palisade Segment (corner)", (1, 1), palisade_corner),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/palisade.py",
+#  "items": [
+#   {"id": "village:rustic_palisade_corner", "name": "Palisade Segment (corner)", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_palisade_corner.jpg", "function": "palisade_corner",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_palisade_gate", "name": "Palisade Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_palisade_gate.jpg", "function": "palisade_gate",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_palisade_straight", "name": "Palisade Segment (straight)", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_palisade_straight.jpg", "function": "palisade_straight",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

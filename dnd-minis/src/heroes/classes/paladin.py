@@ -319,3 +319,8 @@ class Paladin(ClassKit):
 
 
 KIT = Paladin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/paladin.py", "class": {"key": "paladin", "name": "Paladin"}}
+# ///

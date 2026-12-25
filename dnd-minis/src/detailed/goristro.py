@@ -475,3 +475,21 @@ def build(seed=1134):
 def measure_height(m):
     """Top of the hump above the base top (raised fist, horns and bolts excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/goristro.py",
+#  "items": [
+#   {"id": "detail:goristro", "name": "Goristro", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/goristro.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss"],
+#     "features": ["ballista bolts", "broken wall", "bull head", "hooves", "horns", "hump", "scars", "shaggy mane", "tail"],
+#     "gear": ["armbands", "belt", "earrings", "horn bands", "loincloth", "nose ring"],
+#     "pose": ["breaking through a wall, left knuckles on the masonry, right fist raised"],
+#     "race": ["goristro"],
+#     "role": ["siege demon"],
+#     "weapons": ["fists", "horns"]}}
+#  ]}
+# ///

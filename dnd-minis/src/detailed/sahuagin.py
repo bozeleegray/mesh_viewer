@@ -794,3 +794,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sahuagin.py",
+#  "items": [
+#   {"id": "detail:sahuagin", "name": "Sahuagin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/sahuagin.jpg", "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Sahuagin (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["coast", "desert", "water"],
+#     "features": ["claws", "fins", "gills", "loincloth", "scars", "shark head", "tail", "teeth", "webbed feet", "webbed hands"],
+#     "gear": ["cockle shell", "coral", "kelp rope belt", "shark tooth necklace", "starfish"],
+#     "pose": ["snarling, claw raised"],
+#     "race": ["sahuagin"],
+#     "role": ["warrior"],
+#     "weapons": ["trident"]}}
+#  ]}
+# ///

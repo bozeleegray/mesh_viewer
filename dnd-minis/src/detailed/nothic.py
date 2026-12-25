@@ -257,3 +257,21 @@ def build(seed=1147):
 def measure_height(m):
     """Top of the skull, without the quills, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nothic.py",
+#  "items": [
+#   {"id": "detail:nothic", "name": "Nothic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/nothic.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["fanged mouth", "gaunt", "long arms", "quill crest", "single huge eye", "warty hide"],
+#     "gear": ["candle", "grimoire", "scroll"],
+#     "pose": ["crouched over an open grimoire, one clawed hand raised"],
+#     "race": ["nothic"],
+#     "role": ["lore seeker"],
+#     "weapons": ["claws", "gaze"]}}
+#  ]}
+# ///

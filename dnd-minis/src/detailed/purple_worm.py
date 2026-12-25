@@ -359,3 +359,22 @@ def build(seed=1154):
 def measure_height(m):
     """Top of the arched neck above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/purple_worm.py",
+#  "items": [
+#   {"id": "detail:purple_worm", "name": "Purple Worm", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/purple_worm.jpg", "hp": 247, "armor_class": 18, "challenge": 15.0, "stat_block": "Purple Worm (SRD 5.1)", "engraved": "HP 247",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["collar spikes", "eyeless", "rings of teeth", "segmented body", "three-lobed jaws", "venom stinger"],
+#     "gear": ["mine track", "pickaxe"],
+#     "pose": ["erupting through a mine floor, jaws spread over its prey"],
+#     "race": ["purple worm"],
+#     "role": ["burrowing devourer"],
+#     "weapons": ["bite", "tail stinger"]}}
+#  ]}
+# ///

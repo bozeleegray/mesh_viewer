@@ -512,3 +512,22 @@ def build(seed=3131):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/humbaba.py",
+#  "items": [
+#   {"id": "detail:humbaba", "name": "Humbaba", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/humbaba.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["forest"],
+#     "features": ["bull horns", "coiled gut face", "giant", "lion paws", "scaled hide", "snake-headed tail", "vulture talons"],
+#     "gear": ["belt", "fleece skirt"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["striding over a felled cedar, one paw raised to strike"],
+#     "race": ["humbaba"],
+#     "role": ["guardian of the forest"],
+#     "weapons": ["bite", "claws", "horns", "talons"]}}
+#  ]}
+# ///

@@ -353,3 +353,15 @@ def jp_lantern_garden(seed=249):
 JP_LANTERN_GARDEN = {
     "jp_lantern_garden": ("Stone Lantern Garden", (2, 2), jp_lantern_garden),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_lantern_garden.py",
+#  "items": [
+#   {"id": "village:jp_lantern_garden", "name": "Stone Lantern Garden", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_lantern_garden.jpg", "function": "jp_lantern_garden",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

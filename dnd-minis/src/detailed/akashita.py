@@ -340,3 +340,20 @@ def build(seed=7979):
 def measure_height(m):
     """Top of the storm cloud above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/akashita.py",
+#  "items": [
+#   {"id": "detail:akashita", "name": "Akashita", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/akashita.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland", "water"],
+#     "features": ["flooded rice paddies", "lightning bolt", "matted mane", "red tongue", "rice seedlings", "shaggy face", "sluice gate", "storm cloud", "thundercloud swirls"],
+#     "origin": ["japanese"],
+#     "pose": ["looming from a cloud over a sluice gate, tongue lolling"],
+#     "race": ["akashita"],
+#     "role": ["sluice guardian"]}}
+#  ]}
+# ///

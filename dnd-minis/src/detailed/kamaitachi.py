@@ -354,3 +354,22 @@ def build(seed=1890):
 def measure_height(m):
     """Top of the ears above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kamaitachi.py",
+#  "items": [
+#   {"id": "detail:kamaitachi", "name": "Kamaitachi", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.2, "preview": "dnd-minis/previews/detail/kamaitachi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland"],
+#     "features": ["bushy tail", "sickle blades", "weasel", "whirlwind"],
+#     "gear": ["salve jar", "severed staff", "straw hat"],
+#     "origin": ["japanese"],
+#     "pose": ["rearing out of a whirlwind"],
+#     "race": ["kamaitachi"],
+#     "role": ["skirmisher"],
+#     "weapons": ["bite", "sickle claws"]}}
+#  ]}
+# ///

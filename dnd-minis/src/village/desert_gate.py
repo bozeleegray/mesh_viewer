@@ -184,3 +184,14 @@ def desert_city_gate(seed=285):
 DESERT_GATE = {
     "desert_city_gate": ("City Gate", (3, 1), desert_city_gate),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/desert_gate.py",
+#  "items": [
+#   {"id": "village:desert_city_gate", "name": "City Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/desert_city_gate.jpg", "function": "desert_city_gate",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}}
+#  ]}
+# ///

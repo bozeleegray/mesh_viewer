@@ -376,3 +376,21 @@ def build(seed=1161):
 def measure_height(m):
     """Top of the skull, without the quills, wings or tail, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/spined_devil.py",
+#  "items": [
+#   {"id": "detail:spined_devil", "name": "Spined Devil", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/spined_devil.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["nine-hells"],
+#     "features": ["claws", "digitigrade", "fangs", "flames", "pointed ears", "spines", "tail", "wings"],
+#     "gear": ["shield"],
+#     "pose": ["perched on a crag, tail arched over the head"],
+#     "race": ["spined devil"],
+#     "role": ["scout"],
+#     "weapons": ["claws", "infernal fork", "tail spines"]}}
+#  ]}
+# ///

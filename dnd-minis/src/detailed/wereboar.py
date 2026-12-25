@@ -241,3 +241,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wereboar.py",
+#  "items": [
+#   {"id": "detail:wereboar", "name": "Wereboar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/wereboar.jpg", "hp": 78, "armor_class": 11, "challenge": 4.0, "stat_block": "Wereboar (SRD 5.1)", "engraved": "HP 78",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "slashing"],
+#     "environment": ["feywild", "forest", "grassland", "hills", "jungle", "shadowfell", "urban"],
+#     "features": ["boar head", "bristle mane", "hooves", "lycanthrope", "tusks"],
+#     "gear": ["maul", "rope belt"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["charging, maul over shoulder"],
+#     "race": ["wereboar"],
+#     "role": ["brute"],
+#     "weapons": ["maul", "tusks"]}}
+#  ]}
+# ///

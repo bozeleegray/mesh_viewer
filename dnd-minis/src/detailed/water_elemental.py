@@ -262,3 +262,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/water_elemental.py",
+#  "items": [
+#   {"id": "detail:water_elemental", "name": "Water Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.0, "preview": "dnd-minis/previews/detail/water_elemental.jpg", "hp": 114, "armor_class": 14, "challenge": 5.0, "stat_block": "Water Elemental (SRD 5.1)", "engraved": "HP 114",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["coast", "desert", "laboratory", "plane-of-water", "swamp", "water"],
+#     "features": ["bubbles", "no legs", "spray", "water body", "wave crest"],
+#     "immunity": ["poison"],
+#     "origin": ["germanic"],
+#     "pose": ["surging"],
+#     "race": ["water elemental"],
+#     "resistance": ["acid", "bludgeoning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

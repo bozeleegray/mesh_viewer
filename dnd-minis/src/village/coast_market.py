@@ -554,3 +554,22 @@ COAST_MARKET = {
     "coast_salt_works": ("Salt Works", (2, 2), coast_salt_works),
     "coast_tavern": ("Harbor Tavern", (3, 2), coast_tavern),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/coast_market.py",
+#  "items": [
+#   {"id": "village:coast_fish_market", "name": "Fish Market", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_fish_market.jpg", "function": "coast_fish_market",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_salt_works", "name": "Salt Works", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_salt_works.jpg", "function": "coast_salt_works",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_tavern", "name": "Harbor Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_tavern.jpg", "function": "coast_tavern",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}}
+#  ]}
+# ///

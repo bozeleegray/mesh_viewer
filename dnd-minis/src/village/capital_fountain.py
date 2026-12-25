@@ -237,3 +237,14 @@ def fountain(seed=225):
 CAPITAL_FOUNTAIN = {
     "capital_fountain": ("Fountain Plaza", (2, 2), fountain),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_fountain.py",
+#  "items": [
+#   {"id": "village:capital_fountain", "name": "Fountain Plaza", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_fountain.jpg", "function": "fountain",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

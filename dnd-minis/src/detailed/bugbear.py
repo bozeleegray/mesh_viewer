@@ -623,3 +623,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bugbear.py",
+#  "items": [
+#   {"id": "detail:bugbear", "name": "Bugbear", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/bugbear.jpg", "hp": 27, "armor_class": 16, "challenge": 1.0, "stat_block": "Bugbear (SRD 5.1)", "engraved": "HP 27",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "jungle", "mountain", "swamp", "underdark"],
+#     "features": ["claws", "fangs", "fur", "hunched", "loincloth", "muscular"],
+#     "gear": ["belt", "plank shield"],
+#     "origin": ["britannic"],
+#     "pose": ["creeping"],
+#     "race": ["bugbear"],
+#     "role": ["warrior"],
+#     "weapons": ["morningstar"]}}
+#  ]}
+# ///

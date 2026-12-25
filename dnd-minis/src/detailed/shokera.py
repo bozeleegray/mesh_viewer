@@ -197,3 +197,20 @@ def build(seed=6060):
 def measure_height(m):
     """Top of the creature's head tuft or haunches above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shokera.py",
+#  "items": [
+#   {"id": "detail:shokera", "name": "Shokera", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/shokera.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["long claws", "peers through skylights", "rooftop", "wide grin"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on a roof ridge, peering down through a skylight"],
+#     "race": ["shokera"],
+#     "role": ["peeper"]}}
+#  ]}
+# ///

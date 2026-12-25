@@ -535,3 +535,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/druid.py",
+#  "items": [
+#   {"id": "detail:human_druid", "name": "Human Druid", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/human_druid.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["barefoot", "beard", "braids", "robe"],
+#     "gear": ["crystal", "herb bundle", "pouch", "raven", "rope", "seedling"],
+#     "pose": ["standing"],
+#     "race": ["human"],
+#     "role": ["druid"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

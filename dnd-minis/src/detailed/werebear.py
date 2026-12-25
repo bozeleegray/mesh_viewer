@@ -207,3 +207,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/werebear.py",
+#  "items": [
+#   {"id": "detail:werebear", "name": "Werebear", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/werebear.jpg", "hp": 135, "armor_class": 11, "challenge": 5.0, "stat_block": "Werebear (SRD 5.1)", "engraved": "HP 135",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "feywild", "forest", "hills", "mountain", "shadowfell", "urban"],
+#     "features": ["bear head", "claws", "lycanthrope", "shaggy fur"],
+#     "gear": ["rope belt"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["rearing, roaring, claws raised"],
+#     "race": ["werebear"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

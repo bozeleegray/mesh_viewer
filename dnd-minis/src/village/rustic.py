@@ -1136,3 +1136,29 @@ RUSTIC = {
     "rustic_windmill": ("Windmill", (2, 2), windmill),
 }
 
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/rustic.py",
+#  "items": [
+#   {"id": "village:rustic_barn", "name": "Timber Barn", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/rustic_barn.jpg", "function": "barn",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_farmhouse", "name": "Farmhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_farmhouse.jpg", "function": "farmhouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_granary", "name": "Granary", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_granary.jpg", "function": "granary",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_watermill", "name": "Watermill", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_watermill.jpg", "function": "watermill",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:rustic_windmill", "name": "Windmill", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_windmill.jpg", "function": "windmill",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

@@ -1,0 +1,168 @@
+# Underworld: Chasm and Black Lake (issue #43). Grid: columns A..AT, rows 1..34; regions are inclusive corners
+# "C4-H9". Natural shapes use continuous grid positions [x, y] in squares (x east, y south; square C4 has its centre
+# at [2.5, 3.5]). The chasm runs north to south through columns S-X; the lake fills columns AE-AT, rows 4-30.
+key: underworld_chasm
+title: "Underworld: Chasm and Black Lake"
+subtitle: One stone arch, one rope bridge, and something large asleep on the island
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 43
+base: stone_floor
+
+terrain:
+  - {kind: rock_wall, name: rock, render: cavern_rock, rect: A1-AT34}
+  - {kind: stone_floor, name: cavern, render: cavern_floor, edge: 0.3,
+     poly: [[-1.5, 15.0], [1.4, 14.7], [3.8, 11.4], [5.6, 7.0], [9.0, 4.0], [13.0, 2.6], [18.0, 2.0], [25.0, 1.8], [32.0, 1.5],
+            [39.0, 1.7], [47.5, 1.4], [47.5, 31.6], [40.0, 31.4], [34.0, 31.4], [28.0, 32.4], [23.0, 31.8], [17.6, 29.9],
+            [11.0, 28.8], [6.6, 26.2], [4.0, 21.6], [1.6, 18.6], [-1.5, 18.3]]}
+  # the lake: a shallow rim one square wide, then deep water
+  - {kind: water_shallow, name: lake rim, render: lake_rim, join: shore, edge: 0.18,
+     poly: [[47.5, 2.8], [42.0, 3.1], [37.0, 3.0], [33.0, 4.2], [30.6, 7.5], [30.2, 12.0], [30.8, 17.0], [30.2, 22.0],
+            [31.2, 26.2], [35.0, 29.0], [40.0, 30.0], [47.5, 29.9]]}
+  - {kind: water_deep, name: black lake, render: black_lake, edge: 0.18,
+     poly: [[47.5, 3.9], [42.0, 4.2], [37.2, 4.2], [33.7, 5.3], [31.8, 8.0], [31.3, 12.0], [31.9, 17.0], [31.3, 22.0],
+            [32.3, 25.6], [35.5, 27.9], [40.0, 28.9], [47.5, 28.8]]}
+  - {kind: stream, name: outflow, render: lake_rim, join: shore, width: 1.5, edge: 0.14,
+     curve: [[31.2, 14.6], [29.0, 13.5], [26.6, 14.7], [23.2, 14.2]]}
+  - {kind: water_shallow, name: island rim, render: lake_rim, edge: 0.16,
+     poly: [[35.2, 12.6], [38.0, 12.1], [41.4, 12.1], [44.6, 12.4], [45.0, 15.0], [44.9, 18.2], [44.6, 20.7], [41.0, 21.0],
+            [38.0, 20.9], [35.3, 20.8], [35.0, 17.6], [35.0, 14.8]]}
+  - {kind: stone_floor, name: island, render: isle, edge: 0.12,
+     poly: [[36.0, 13.0], [38.0, 12.9], [41.0, 12.9], [43.9, 13.1], [44.1, 15.0], [44.1, 18.0], [43.8, 19.9], [41.0, 20.1],
+            [38.0, 20.1], [36.1, 19.9], [35.9, 17.0], [35.9, 15.0]]}
+  # the one-square ledges below the lip, then the chasm (4-6 wide), which cuts their open side
+  - {kind: stone_floor, name: west ledge, render: lip_ledge,
+     outline: [[18.1, 13.1], [18.6, 13.0], [19.8, 13.0], [19.8, 20.0], [18.4, 20.05], [18.05, 19.4], [17.95, 16.8]]}
+  - {kind: stone_floor, name: east ledge, render: lip_ledge,
+     outline: [[22.2, 17.0], [23.6, 16.95], [23.95, 17.6], [24.05, 20.6], [23.95, 23.4], [23.6, 24.0], [22.2, 24.0]]}
+  - {kind: chasm, name: chasm, render: abyss, bottom: void, depth: bottomless, depth_at: [[21.0, 6.0], [21.2, 17.4], [20.8, 29.4]], edge: 0.14,
+     poly: [[18.4, -1.5], [23.0, -1.5], [23.5, 4.0], [24.1, 9.5], [23.4, 14.0], [23.0, 18.0], [23.0, 24.0], [23.9, 26.0],
+            [23.2, 30.0], [23.0, 35.5], [18.6, 35.5], [18.2, 30.0], [17.9, 25.6], [18.9, 21.0], [19.0, 17.0], [18.9, 13.4],
+            [17.9, 9.6], [18.2, 4.0]]}
+  # the outpost
+  - {kind: wall_high, name: tower walls, render: wall, width: 1.0, art_width: 0.9,
+     line: [[38.0, 16.5], [36.5, 16.5], [36.5, 13.5], [39.5, 13.5], [39.5, 17.0]]}
+  - {kind: wall_low, name: outpost wall north, render: wall, width: 1.0, art_width: 0.85, line: [[40.0, 13.5], [43.0, 13.5]]}
+  - {kind: wall_low, name: outpost wall west, render: wall, width: 1.0, art_width: 0.85, line: [[36.0, 17.5], [38.0, 17.5]]}
+
+spot_heights:
+  - {at: M15, text: "0"}
+  - {at: AA10, text: "0"}
+  - {at: V10, text: "Stone bridge 0"}
+  - {at: S17, text: "Ledge -10"}
+  - {at: X21, text: "Ledge -10"}
+  - {at: AH8, text: "Water -5"}
+  - {at: AO20, text: "Island +5"}
+  - {at: AL15, text: "Tower +5"}
+
+features:
+  - {name: stone bridge, type: rock_bridge, rect: S10-X10, passable: true}
+  - {name: rope bridge, type: rope_bridge, rect: S26-X26, passable: true}
+  - {name: falls, type: waterfall, cells: [], from: [23.9, 14.3], to: [21.9, 14.1], width: 1.3}
+  - {name: landing stage, type: dock, rect: AM21-AN22, passable: true}
+  - {name: wrecked raft, type: raft, cells: [], center: [30.9, 10.4], angle: 74}
+  - {name: dragon roost, type: roost, rect: AO15-AR18}
+  - {name: column 1, type: rock_column, rect: G11-H12, blocks: true, cover: three-quarters}
+  - {name: column 2, type: rock_column, rect: L22-M23, blocks: true, cover: three-quarters}
+  - {name: column 3, type: rock_column, rect: AA5-AB6, blocks: true, cover: three-quarters}
+  - {name: column 4, type: rock_column, cells: [K7], blocks: true, cover: three-quarters}
+  - {name: column 5, type: rock_column, cells: [P18], blocks: true, cover: three-quarters}
+  - {name: column 6, type: rock_column, cells: [AB20], blocks: true, cover: three-quarters}
+  - {name: column 7, type: rock_column, cells: [Z29], blocks: true, cover: three-quarters}
+  - {name: column 8, type: rock_column, cells: [H23], blocks: true, cover: three-quarters}
+  - {name: stalagmites 1, type: stalagmites, cells: [N5, O5, O6, N6, M6], difficult: true, cover: half}
+  - {name: stalagmites 2, type: stalagmites, cells: [H19, I19, I20, J20], difficult: true, cover: half}
+  - {name: stalagmites 3, type: stalagmites, cells: [AA24, AB24, AB25], difficult: true, cover: half}
+  - {name: stalagmites 4, type: stalagmites, cells: [N26, O26, O27, P27], difficult: true, cover: half}
+  - {name: stalagmites 5, type: stalagmites, cells: [Z17, AA17, AA18], difficult: true, cover: half}
+
+dressing:
+  - {prop: glowcaps, at: [5.6, 13.3], on_road: true}
+  - {prop: glowcaps, at: [11.6, 4.9], on_road: true, n: 8}
+  - {prop: glowcaps, at: [14.6, 12.6], on_road: true, n: 5}
+  - {prop: glowcaps, at: [6.6, 24.4], on_road: true, n: 8}
+  - {prop: glowcaps, at: [13.8, 24.8], on_road: true, n: 5}
+  - {prop: glowcaps, at: [26.0, 3.2], on_road: true}
+  - {prop: glowcaps, at: [28.4, 8.6], on_road: true, n: 5}
+  - {prop: glowcaps, at: [25.4, 22.2], on_road: true, n: 7}
+  - {prop: glowcaps, at: [27.6, 30.6], on_road: true, n: 8}
+  - {prop: glowcaps, at: [35.4, 2.2], on_road: true, n: 5}
+  - {prop: bones, at: [9.4, 15.6], on_road: true}
+  - {prop: bones, at: [27.4, 26.6], on_road: true, rot: 50}
+  - {prop: cairn, at: [15.6, 8.4], on_road: true}
+  - {prop: cairn, at: [16.4, 24.4], on_road: true}
+  - {prop: rocks, at: [4.4, 18.8], on_road: true}
+  - {prop: rocks, at: [10.4, 10.4], on_road: true, n: 5}
+  - {prop: rocks, at: [25.4, 11.6], on_road: true, n: 4}
+  - {prop: rocks, at: [28.6, 20.8], on_road: true, n: 5}
+  - {prop: barrels, at: [36.6, 19.4], on_road: true}
+  - {prop: jars, at: [38.6, 15.6], on_road: true, n: 4}
+
+labels:
+  - {text: West tunnel, at: [2.4, 14.4], size: 12}
+  - {text: Stone bridge, at: [21.0, 8.5], size: 14}
+  - {text: Rope bridge, at: [21.0, 24.5], size: 14}
+  - {text: The chasm, at: [21.0, 20.4], size: 18, angle: 90}
+  - {text: The Black Lake, at: [39.0, 8.0], size: 22}
+  - {text: Ruined outpost, at: [38.0, 12.4], size: 14}
+  - {text: Roost, at: [42.0, 18.7], size: 13}
+  - {text: Landing stage, at: [39.0, 22.5], size: 11}
+  - {text: Wrecked raft, at: [28.7, 10.6], size: 11}
+  - {text: Outflow, at: [27.4, 12.8], size: 11}
+
+lighting:
+  tint: true
+  dark: {rects: [A1-AT34]}
+  note: "The whole cavern is dark (layer 07): bring a light or have darkvision. The glowing fungi mark places but shed no useful light."
+
+layout:
+  cartouche: B31-O34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: S5-X9, text: "The chasm is bottomless: falling in is fatal unless your DM says otherwise."}
+    - {near: S10-X10, text: "The stone bridge is 1 square wide."}
+    - {near: S26-X26, text: "The rope bridge is 1 square wide too, and it sways."}
+    - {near: AE11, text: "The lake is deep: swim or find the raft."}
+    - {near: S14-S20, text: "The ledges along the chasm are 1 square wide and 10 ft below the floor."}
+
+secrets:
+  - {id: T1, cells: [U10, V10], at: U10, text: "Weak section of the stone bridge (squares U10-V10): DC 14 Wisdom (Perception) or Intelligence (Investigation) to see the cracks. It holds one Medium creature; when a second steps on, or a Large one, it breaks at the end of that turn. Creatures on it make a DC 13 Dexterity save to reach the nearest intact square; on a failure they fall, but may catch the broken edge with a DC 15 Strength (Athletics) check. Afterwards the gap is 2 squares wide."}
+  - {id: S1, at: AH20, reveal: [AF22-AG22, AG21-AH21, AH20-AI20, AI19-AJ19], text: "Submerged causeway, 1 square wide, from the west shore (AE22) to the island (AK19), about 2 ft under the black water: DC 16 Wisdom (Perception) from the shore, or found by anyone who probes the water at AF22. Those squares are difficult terrain and need no swimming. The player map shows deep water here."}
+
+encounters:
+  - {key: young_dragon, at: AP16}
+  - {key: giant_crab, at: AD8}
+  - {key: giant_crab, at: AC24}
+  - {key: giant_frog, at: AD17}
+  - {key: giant_frog, at: AC27}
+  - {key: ghost, at: AL15}
+party:
+  - {id: P, at: A17}
+encounter_text: >-
+  The young dragon sleeps on the roost and wakes to loud noise at either bridge, to a light on the lake or to
+  anyone on the island. It flies, so the lake and the chasm do not hinder it; it lands on the roost or on the
+  path (AK19-AR20). The giant crabs and giant frogs hunt along the west shore and leave prey that crosses the
+  chasm alone. The ghost is the outpost's last captain. It keeps to the tower base, wants the dragon gone and
+  will name the causeway (S1) to those who hear it out. The raft needs an hour, rope and a DC 12 check with
+  carpenter's or woodcarver's tools; it then carries four Medium creatures.
+
+routes:
+  - {name: west tunnel to the stone bridge, width: 2, kinds: [stone_floor], from: B17, to: Q10}
+  - {name: over the stone bridge to the shore, width: 1, kinds: [stone_floor], features: [stone bridge], from: A17, to: AD9}
+  - {name: over the rope bridge to the shore, width: 1, kinds: [stone_floor], features: [rope bridge], from: A17, to: AC26}
+  - {name: east bank over the outflow, width: 2, kinds: [stone_floor, stream], from: AB10, to: AB28}
+  - {name: island path to the roost, width: 2, rects: [AK19-AR20, AO15-AR18], from: AL20, to: AP17}
+  - {name: landing stage to the tower, width: 1, kinds: [stone_floor], features: [landing stage], from: AM22, to: AL15}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/underworld_chasm.yaml",
+#  "items": [
+#   {"id": "maps:underworld_chasm", "name": "Underworld: Chasm and Black Lake", "kind": "map", "preview": "dnd-maps/previews/underworld_chasm_player.png", "description": "One stone arch, one rope bridge, and something large asleep on the island", "uses": {"detail:ghost": 1, "detail:giant_crab": 2, "detail:giant_frog": 2, "detail:young_dragon": 1},
+#    "tags": {
+#     "environment": ["caves", "underdark", "water"]}}
+#  ]}
+# ///

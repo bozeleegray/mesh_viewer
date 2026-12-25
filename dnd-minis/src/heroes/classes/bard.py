@@ -308,3 +308,8 @@ class Bard(ClassKit):
 
 
 KIT = Bard()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/bard.py", "class": {"key": "bard", "name": "Bard"}}
+# ///

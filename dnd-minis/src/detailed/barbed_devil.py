@@ -262,3 +262,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/barbed_devil.py",
+#  "items": [
+#   {"id": "detail:barbed_devil", "name": "Barbed Devil", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/barbed_devil.jpg", "hp": 110, "armor_class": 15, "challenge": 5.0, "stat_block": "Barbed Devil (SRD 5.1)", "engraved": "HP 110",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["fire", "piercing"],
+#     "environment": ["nine-hells"],
+#     "features": ["barbed tail", "barbs", "hellfire", "horns", "needle teeth", "spines"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["crouched stalk, claw raised"],
+#     "race": ["barbed devil"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["skirmisher"],
+#     "weapons": ["claws", "hellfire", "tail"]}}
+#  ]}
+# ///

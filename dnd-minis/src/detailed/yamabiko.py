@@ -181,3 +181,20 @@ def build(seed=8484):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yamabiko.py",
+#  "items": [
+#   {"id": "detail:yamabiko", "name": "Yamabiko", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/yamabiko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["mountain"],
+#     "features": ["big ears", "cupped hands", "echo spirit", "shaggy coat"],
+#     "origin": ["japanese"],
+#     "pose": ["squatting on a crag, hands cupped to its mouth, hollering"],
+#     "race": ["yamabiko"],
+#     "role": ["echo"]}}
+#  ]}
+# ///

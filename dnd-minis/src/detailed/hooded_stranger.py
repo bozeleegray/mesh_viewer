@@ -605,3 +605,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hooded_stranger.py",
+#  "items": [
+#   {"id": "detail:hooded_stranger", "name": "Hooded Stranger", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/hooded_stranger.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["urban"],
+#     "features": ["boots", "cloak", "hood", "scar", "stubble", "tunic"],
+#     "gear": ["brooch", "gloves", "pouch", "waterskin"],
+#     "pose": ["leaning"],
+#     "race": ["human"],
+#     "role": ["stranger"],
+#     "weapons": ["dagger", "staff", "sword"]}}
+#  ]}
+# ///

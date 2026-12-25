@@ -244,3 +244,14 @@ def watchtower(seed=305):
 TOWER = {
     "swamp_watchtower": ("Swamp Watchtower", (1, 1), watchtower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_tower.py",
+#  "items": [
+#   {"id": "village:swamp_watchtower", "name": "Swamp Watchtower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_watchtower.jpg", "function": "watchtower",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

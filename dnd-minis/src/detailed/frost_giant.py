@@ -560,3 +560,23 @@ def build(seed=1130):
 def measure_height(m):
     """Top of the helm above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/frost_giant.py",
+#  "items": [
+#   {"id": "detail:frost_giant", "name": "Frost Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/frost_giant.jpg", "hp": 149, "armor_class": 15, "challenge": 8.0, "stat_block": "Frost Giant (SRD 5.2)", "engraved": "HP 149",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["giant"],
+#     "damage": ["cold", "piercing", "slashing"],
+#     "environment": ["arctic", "mountain"],
+#     "features": ["braided beard", "broken shield", "fur boots", "fur mantle", "ice crystals", "snow", "sword"],
+#     "gear": ["belt", "bracers", "fur cloak", "horned helm", "war horn"],
+#     "immunity": ["cold"],
+#     "pose": ["one boot on a boulder, greataxe raised at his right side, left fist clenched"],
+#     "race": ["frost giant"],
+#     "role": ["raider"],
+#     "weapons": ["greataxe"]}}
+#  ]}
+# ///

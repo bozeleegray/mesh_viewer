@@ -58,3 +58,8 @@ class DeepGnome(RaceKit):
 
 
 KIT = DeepGnome()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/deep_gnome.py", "race": {"key": "deep_gnome", "name": "Deep Gnome"}}
+# ///

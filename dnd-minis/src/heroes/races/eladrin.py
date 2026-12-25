@@ -59,3 +59,8 @@ class Eladrin(RaceKit):
 
 
 KIT = Eladrin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/eladrin.py", "race": {"key": "eladrin", "name": "Eladrin"}}
+# ///

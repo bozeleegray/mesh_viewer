@@ -238,3 +238,21 @@ def build(seed=1173):
 def measure_height(m):
     """Top of the slime crown, without the raised tentacles, above the base top."""
     return 29.1
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yochlol.py",
+#  "items": [
+#   {"id": "detail:yochlol", "name": "Yochlol", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/yochlol.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss", "underdark"],
+#     "features": ["molten slime body", "single eye", "sinking drow face", "spider", "tentacles"],
+#     "gear": ["shrine stone"],
+#     "pose": ["rearing out of its puddle, tentacles raised, one coiled round a shrine stone"],
+#     "race": ["yochlol"],
+#     "role": ["handmaiden of the spider queen"],
+#     "weapons": ["tentacles"]}}
+#  ]}
+# ///

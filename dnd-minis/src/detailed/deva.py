@@ -314,3 +314,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/deva.py",
+#  "items": [
+#   {"id": "detail:deva", "name": "Deva", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/deva.jpg", "hp": 136, "armor_class": 17, "challenge": 10.0, "stat_block": "Deva (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "damage": ["bludgeoning", "radiant"],
+#     "environment": ["astral-plane", "temple"],
+#     "features": ["circlet", "feathered wings", "long hair", "robes"],
+#     "gear": ["circlet", "mace", "robes"],
+#     "pose": ["alighting, mace raised"],
+#     "race": ["deva"],
+#     "resistance": ["bludgeoning", "piercing", "radiant", "slashing"],
+#     "role": ["messenger"],
+#     "weapons": ["mace"]}}
+#  ]}
+# ///

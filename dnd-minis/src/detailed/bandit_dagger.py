@@ -311,3 +311,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bandit_dagger.py",
+#  "items": [
+#   {"id": "detail:bandit_dagger", "name": "Bandit (daggers)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/bandit_dagger.jpg", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)", "engraved": "HP 11 (Bandit)",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "laboratory", "mountain", "ruins", "sewer", "swamp", "urban"],
+#     "features": ["boots", "hood", "mask"],
+#     "gear": ["bandolier", "belt", "belt pouches"],
+#     "pose": ["crouching"],
+#     "race": ["human"],
+#     "role": ["bandit"],
+#     "weapons": ["dagger", "throwing knife"]}}
+#  ]}
+# ///

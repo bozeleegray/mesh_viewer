@@ -259,3 +259,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fire_elemental.py",
+#  "items": [
+#   {"id": "detail:fire_elemental", "name": "Fire Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/fire_elemental.jpg", "hp": 102, "armor_class": 13, "challenge": 5.0, "stat_block": "Fire Elemental (SRD 5.1)", "engraved": "HP 102",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["fire"],
+#     "environment": ["laboratory", "plane-of-fire"],
+#     "features": ["ember eyes", "flame body", "flame hair", "no legs"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["casting"],
+#     "race": ["fire elemental"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["fireball"]}}
+#  ]}
+# ///

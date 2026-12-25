@@ -399,3 +399,23 @@ def build(seed=1143):
 def measure_height(m):
     """Top of the head above the base top (crown, hand and wave excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/merfolk_wavebender_breaker.py",
+#  "items": [
+#   {"id": "detail:merfolk_wavebender_breaker", "name": "Merfolk Wavebender (Breaker)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/merfolk_wavebender_breaker.jpg", "hp": 97, "armor_class": 14, "challenge": 6.0, "stat_block": "Merfolk Wavebender (Monster Manual 2024)", "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["cold"],
+#     "environment": ["coast", "water"],
+#     "features": ["breaking wave", "fin ears", "fish tail", "fluke", "forearm fins", "long hair", "scales", "waterspout"],
+#     "gear": ["armlets", "coral crown", "pearl necklace", "shell top"],
+#     "pose": ["reared on a coiled tail, one hand raising a wave, the other thrust out over a waterspout"],
+#     "race": ["merfolk"],
+#     "resistance": ["cold"],
+#     "role": ["caster"],
+#     "weapons": ["water magic"]}}
+#  ]}
+# ///

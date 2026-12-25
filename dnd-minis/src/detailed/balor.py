@@ -325,3 +325,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/balor.py",
+#  "items": [
+#   {"id": "detail:balor", "name": "Balor", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/balor.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["coast", "hills", "mountain"],
+#     "features": ["blasted tree stump", "dropped shield", "eyelid handle", "forked beard", "long hair", "one great eye", "scorched ground"],
+#     "gear": ["bracers", "cloak", "kilt", "torc"],
+#     "origin": ["irish"],
+#     "pose": ["standing, hauling up the lid of the eye by its handle, spear grounded"],
+#     "race": ["fomorian"],
+#     "role": ["tyrant king"],
+#     "weapons": ["evil eye", "spear"]}}
+#  ]}
+# ///
