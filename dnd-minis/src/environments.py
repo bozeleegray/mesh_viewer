@@ -259,6 +259,7 @@ ENVIRONMENTS = {
     "priestess": ("assigned", ["urban"]),
     "pseudodragon": ("srd", ["coast", "desert", "forest", "hills", "jungle", "mountain", "swamp", "urban"]),
     "quasit": ("srd", ["abyss"]),
+    "arcanaloth": ("assigned", ["abyss", "nine-hells"]),
     "rakshasa": ("srd", ["abyss", "desert", "forest", "grassland", "hills", "jungle", "nine-hells", "swamp",
         "urban"]),
     "reef_shark": ("srd", ["water"]),
