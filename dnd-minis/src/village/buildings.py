@@ -1258,6 +1258,11 @@ from village.steppe_gathering import STEPPE_GATHERING  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_GATHERING))
 
+# Steppe Nomad Camp (#162), batch 7: Eagle Lookout (#188)
+from village.steppe_defense import STEPPE_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(STEPPE_DEFENSE))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
