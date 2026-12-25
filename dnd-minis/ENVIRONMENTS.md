@@ -1022,7 +1022,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## nine-hells (21)
+## nine-hells (22)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1030,6 +1030,7 @@ Figures tagged `any` are listed once, at the end.
 | Barbed Devil | `barbed_devil` | monster | M | srd |
 | Bearded Devil | `bearded_devil` | monster | M | srd |
 | Bone Devil | `bone_devil` | monster | L | srd |
+| Cambion | `cambion` | monster | M | assigned |
 | Cerberus | `cerberus` | monster | L | repo |
 | Chain Devil | `chain_devil` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
@@ -1586,6 +1587,7 @@ Figures tagged `any` are listed once, at the end.
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
+| Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Couatl | `couatl` | monster | M | srd |

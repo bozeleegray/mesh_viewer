@@ -212,6 +212,7 @@ ENVIRONMENTS = {
     "grick_ancient": ("assigned", ["caves", "forest", "ruins", "underdark"]),
     "ultroloth": ("assigned", ["abyss", "nine-hells"]),
     "poltergeist": ("assigned", ["ruins", "tomb", "urban"]),
+    "cambion": ("assigned", ["nine-hells", "urban"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
     "horned_devil": ("srd", ["nine-hells"]),
