@@ -89,7 +89,7 @@ def build(seed=361):
         f.sub(Ellipsoid(P((sx * 1.0, -1.6, -0.9)), np.array([0.35, 0.5, 0.6]) * hs, Rh), k=0.12)  # hollow cheeks
         f.add(Ellipsoid(P((sx * 0.6, -2.05, 0.0)), np.array([0.32, 0.12, 0.08]) * hs, Rh), k=0.04)  # closed lids
     f.sub(Box(P((0, -2.25, -1.5)), np.array([0.55, 0.3, 0.1]) * hs, 0.04, Rh), k=0.04)  # lips drawn back
-    cap = [P((0, 0.2, 1.4)), P((0.1, 0.6, 2.8)), P((0.4, 1.2, 3.8))]
+    cap = [P((0, 0.2, 1.4)), P((0.1, 0.6, 2.6)), P((0.3, 1.1, 3.4))]
     f.add(Tube(cap, [2.1 * hs, 1.3 * hs, rf(0.36)]), k=0.25)  # pointed sheepskin cap
     f.add(Torus(P((0, 0.1, 1.2)), Rh @ np.array([0, 0, 1.0]), 2.05 * hs, rf(0.36)), k=0.08)  # rolled edge
     for sx in (-1, 1):
@@ -97,12 +97,12 @@ def build(seed=361):
     # braided noose round the neck with a trailing end
     nk = J["neck"] - upc * 0.1
     for k_ in range(2):
-        ring = [nk + (sdc * math.cos(t) + fwd_c * math.sin(t)) * (1.05 * s + 0.12 * math.cos(3 * t + k_ * math.pi)) + upc * 0.12 * math.sin(3 * t + k_ * math.pi)
+        ring = [nk + (sdc * math.cos(t) + fwd_c * math.sin(t)) * (1.2 * s + 0.12 * math.cos(3 * t + k_ * math.pi)) + upc * (0.12 + 0.5 * k_) * math.sin(3 * t + k_ * math.pi)
                 for t in np.linspace(0, 2 * math.pi, 22)]
-        f.add(Tube(ring, [rf(0.26)] * len(ring)), k=0.04)
-    kn = nk + sdc * 0.9 + fwd_c * 0.5
-    f.add(Sphere(kn, 0.42), k=0.05)  # slip knot
-    f.add(Tube([kn, kn + np.array([0.3, -0.3, -1.6]), kn + np.array([0.4, -0.2, -3.2])], [rf(0.3), rf(0.28), rf(0.26)]), k=0.04)  # trailing end
+        f.add(Tube(ring, [rf(0.34)] * len(ring)), k=0.04)  # two-strand braid, thick enough to read at arm's length
+    kn = nk + sdc * 1.1 + fwd_c * 0.6
+    f.add(Sphere(kn, 0.5), k=0.05)  # slip knot
+    f.add(Tube([kn, kn + np.array([0.3, -0.3, -1.6]), kn + np.array([0.4, -0.2, -3.2])], [rf(0.34), rf(0.32), rf(0.3)]), k=0.04)  # trailing end
     # long fingers
     for sx in (-1, 1):
         ho = OpList()
