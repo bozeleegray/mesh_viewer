@@ -111,6 +111,19 @@ Features `ship` (deck passable; masts listed in `solid`, a key any feature may c
 squares inside a passable footprint), `blowhole` and `hoist`; `ruin_shack` takes `barrier: false`. (#421 asked for the tide on layer 21, which is
 the toolkit rules layer since #469, so it is 23.)
 
+## Camps and firelight (#44)
+`src/camp.py` adds camp art. Terrain kind `stakes` (half cover, difficult, does not block) with
+`render: stakes` draws a waist-high palisade along a `curve`, leaning away from the `inside:` point.
+`render: packed` on `trail` areas draws them as one patch of dirt without inner edges. Layer 03 features:
+- `tent` (`door: n|s|e|w`, `canvas: canvas|hide|red`, `furnish: crew|stores|captain`): cut open on layer 03, so
+  figures and DM markers inside stay visible; layer 05 closes the canvas.
+- `lookout` (`ladder:` side, `ladder_at:`, `height:`; outlined on layer 06), `wagon` (2 x 3, shafts north),
+  `horse_line`, `pen` (`door:` side of the locked gate), `fire_pit`; dressing prop `weapon_rack`.
+
+`lighting: {lights: [{at: [x, y], bright: r, dim: r}]}` (radii in squares) makes layer 07 a night view: bright
+and dim circles round each light, darkness elsewhere. Features with `blocks_sight: true` cast shadows and are dark
+inside. Such maps get a further preview, `previews/<key>_night.png` (layers 05 and 07 on).
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -146,6 +159,7 @@ pages.
 | `village_rustic` | #402 | built, checks pass |
 | `river_ford` | #417 | built, checks pass |
 | `cave_sea` | #421 | built, checks pass |
+| `camp_bandit` | #44 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

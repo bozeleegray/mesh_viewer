@@ -235,6 +235,14 @@ def draw_terrain(cv, ctx, lowink):
     for kind, g, spec, idx in art(m):
         if g is None or g.is_empty:
             continue
+        if spec.get("render") == "stakes":          # waist-high palisade (#44)
+            import camp
+            camp.draw_stakes(cv, ctx, g, spec, idx, lowink)
+            continue
+        if spec.get("render") == "packed":          # trails merged into trampled ground (#44)
+            import camp
+            camp.draw_packed(cv, ctx, idx, lowink)
+            continue
         if spec.get("render"):          # free-form river art (#417)
             import wild
             wild.draw_area(cv, ctx, kind, g, spec, idx, lowink)

@@ -42,6 +42,8 @@ TERRAIN = {
     "field": dict(fill="field", hatch="diag", difficult=False, blocked=False, smooth=False),
     "hedge": dict(fill="canopy_dark", hatch="dots", difficult=False, blocked=True, smooth=False),
     "palisade": dict(fill="wood_dark", hatch="cross", difficult=False, blocked=True, smooth=False),
+    # waist-high stakes (#44): half cover, difficult to cross, no block to movement or sight
+    "stakes": dict(fill="wood", hatch="cross", difficult=True, blocked=False, smooth=False),
     # river kinds (#417): reed beds are difficult and lightly obscure; gravel bars are normal ground
     "reeds": dict(fill="reed", hatch="dots", difficult=True, blocked=False, smooth=True),
     "gravel": dict(fill="gravel", hatch="dots", difficult=False, blocked=False, smooth=True),

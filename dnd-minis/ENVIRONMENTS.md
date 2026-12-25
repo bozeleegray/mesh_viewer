@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (89)
+## caves (90)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Flumph | `flumph` | monster | S | repo |
 | Fomorian | `fomorian` | monster | L | assigned |
+| Gas Spore Fungus | `gas_spore_fungus` | monster | L | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -1447,7 +1448,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (94)
+## underdark (95)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1478,6 +1479,7 @@ Figures tagged `any` are listed once, at the end.
 | Flumph | `flumph` | monster | S | repo |
 | Fomorian | `fomorian` | monster | L | assigned |
 | Gargoyle | `gargoyle` | monster | M | srd |
+| Gas Spore Fungus | `gas_spore_fungus` | monster | L | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
