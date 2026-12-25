@@ -486,7 +486,7 @@ def build(seed=2828):
     if config.QUALITY == "print":  # merge the flat runs of voxel facets, far below print resolution
         m = m.simplify(0.006)
     base, _ = textured_base(D, "earth", seed=seed)
-    out = no_specks(base + m, n=400)
+    out = no_specks(base + m, n=2500)  # also fills the pocket sealed between the earth and the base
     parts = out.decompose()
     return max(parts, key=lambda q: q.volume()) if len(parts) > 1 else out
 
