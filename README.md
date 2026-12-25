@@ -86,6 +86,10 @@ pictures. To give someone the catalog, give them that file; they open it with **
    files and the items that failed or should be checked. "Open in viewer" opens the folder as a library, with the
    environment, kind and creature tags set.
 
+**Under the base.** Every figure has its name engraved under its base, wrapped to stay readable. The export window
+offers hit points (on at first), armor class and challenge rating besides. They are engraved where the figure has a
+stat block and the base has room: the last ones are left out if the text would become too small, and the log says so.
+
 Click a tag in the details pane to filter by it; right-click to remove it from the item. Add your own as `boss` or
 `environment:arctic`. Campaigns and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
 

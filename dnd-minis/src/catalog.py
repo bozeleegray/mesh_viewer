@@ -16,6 +16,8 @@ import sys
 import time
 
 import creatures as C
+from detailkit import config
+from detailkit.engrave import add_arguments, engrave
 from humanoid import humanoid
 import quality
 import sdf
@@ -208,8 +210,9 @@ ROSTER = {
 DEFAULT_TEXTURE = {"heroes": "flagstone", "npcs": "cobble", "monsters": "rocky"}
 
 
-def build_one(key, mode, fdm, views, do_validate=True):
+def build_one(key, mode, fdm, views, do_validate=True, extra_stats=(), hp=True):
     quality.set_quality(mode, fdm)
+    config.set_mode(mode, fdm)  # stroke width of the engraving
     t0 = time.time()
     from render import four_view, render_manifold
     from validate import validate
@@ -225,6 +228,7 @@ def build_one(key, mode, fdm, views, do_validate=True):
         if r > lim:
             m = m.scale((lim / r,) * 3)
     m = on_base(m, size, texture=opts.get("texture", DEFAULT_TEXTURE[cat]), name=name)
+    m = engrave(m, key, name, BASES[size], extra_stats, hp)
     # Fill voids (robe/skirt cavities closed off by the base) and collapse sub-micron sliver edges, which
     # otherwise merge into non-manifold edges when an STL reader welds vertices.
     m0 = sdf.clean(m)
@@ -272,13 +276,16 @@ def main(argv=None):
     ap.add_argument("--no-validate", action="store_true")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("keys", nargs="*")
+    add_arguments(ap)
     args = ap.parse_args(argv)
     quality.set_quality(args.quality, args.fdm)
     keys = args.keys or list(ROSTER)
     bad = [k for k in keys if k not in ROSTER]
     if bad:
         sys.exit(f"unknown keys: {bad}")
-    jobs = [(k, args.quality, args.fdm, args.views, not args.no_validate) for k in keys]
+    if args.stat and len(keys) != 1:
+        ap.error("--stat needs exactly one figure")
+    jobs = [(k, args.quality, args.fdm, args.views, not args.no_validate, args.stat, not args.no_hp) for k in keys]
     if args.jobs > 1:
         pool = mp.Pool(args.jobs)
         it = pool.imap_unordered(_work, jobs)

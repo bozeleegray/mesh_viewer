@@ -51,7 +51,22 @@ struct ExportDialog {
     folder: String,
     print_quality: bool,
     fdm: bool,
+    engrave: Engrave,
     workers: usize,
+}
+
+/// Stats to engrave under the bases, besides the name.
+#[derive(Clone, Copy)]
+struct Engrave {
+    hit_points: bool,
+    armor_class: bool,
+    challenge: bool,
+}
+
+impl Default for Engrave {
+    fn default() -> Self {
+        Engrave { hit_points: true, armor_class: false, challenge: false }
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -705,11 +720,11 @@ impl CatalogUi {
     // ----- export ---------------------------------------------------------
 
     fn open_dialog(&mut self, scope: Scope) {
-        let (print_quality, fdm, workers) = self
+        let (print_quality, fdm, engrave, workers) = self
             .dialog
             .as_ref()
-            .map_or((true, false, default_workers()), |d| (d.print_quality, d.fdm, d.workers));
-        self.dialog = Some(ExportDialog { scope, folder: self.default_folder(scope), print_quality, fdm, workers });
+            .map_or((true, false, Engrave::default(), default_workers()), |d| (d.print_quality, d.fdm, d.engrave, d.workers));
+        self.dialog = Some(ExportDialog { scope, folder: self.default_folder(scope), print_quality, fdm, engrave, workers });
     }
 
     fn default_folder(&self, scope: Scope) -> String {
@@ -780,6 +795,16 @@ impl CatalogUi {
                             .on_hover_text("Thin parts are thickened to at least 1.0 mm.");
                     });
                     ui.end_row();
+                    ui.label("Under the base");
+                    ui.horizontal(|ui| {
+                        ui.add_enabled(false, egui::Checkbox::new(&mut true, "Name"))
+                            .on_disabled_hover_text("Always engraved under a figure.");
+                        ui.checkbox(&mut dlg.engrave.hit_points, "Hit points");
+                        let room = "Engraved where the figure has a stat block and its base has room. The log names what was left out.";
+                        ui.checkbox(&mut dlg.engrave.armor_class, "Armor class").on_hover_text(room);
+                        ui.checkbox(&mut dlg.engrave.challenge, "Challenge").on_hover_text(room);
+                    });
+                    ui.end_row();
                     ui.label("At the same time");
                     ui.add(egui::Slider::new(&mut dlg.workers, 1..=8).text("items"))
                         .on_hover_text("More is faster but needs more memory.");
@@ -845,7 +870,10 @@ impl CatalogUi {
             .iter()
             .map(|&(i, _)| {
                 let it = &self.catalog.items[i];
-                Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone() }
+                let ac = it.armor_class.filter(|_| dlg.engrave.armor_class).map(|v| format!("AC {v}"));
+                let cr = it.challenge.filter(|_| dlg.engrave.challenge).map(|v| format!("CR {}", challenge_text(v)));
+                let stats = ac.into_iter().chain(cr).collect();
+                Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats }
             })
             .collect();
         let label = match (dlg.scope, self.catalog.campaign(self.campaign)) {
@@ -858,6 +886,7 @@ impl CatalogUi {
             out: out.clone(),
             print_quality: dlg.print_quality,
             fdm: dlg.fdm,
+            hit_points: dlg.engrave.hit_points,
             workers: dlg.workers,
             tasks: tasks.clone(),
         };
