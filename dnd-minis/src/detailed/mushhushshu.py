@@ -27,7 +27,7 @@ from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Noise3, Prim, Sphere, frame, rot_matrix
 from detailed.canine import _n, _smoothstep, paw_ops
-from detailed.loft import cord, curve, lock, muscle
+from detailed.loft import cord, curve, lock, muscle, no_specks
 
 META = {"name": "Mušḫuššu", "diam": 50.0, "size": "L", "height": 32.0, "color": (70, 98, 140)}
 TAGS = {"category": "monster", "race": "mushhushshu", "creature_type": "dragon", "role": "guardian",
@@ -43,7 +43,8 @@ BODY = [(0, -13.6, 29.6, 1.15, 1.15, 1.15), (0, -12.6, 27.6, 1.2, 1.2, 1.25), (0
         (0, -1.0, 15.9, 2.75, 2.1, 3.5), (0, 3.2, 15.9, 2.45, 2.0, 2.6), (0, 7.2, 16.0, 2.45, 2.1, 2.3),
         (0, 10.4, 15.8, 1.95, 1.8, 1.9), (0.1, 13.4, 15.9, 1.4, 1.35, 1.35), (0.4, 16.4, 17.9, 1.15, 1.15, 1.15),
         (0.8, 18.1, 21.4, 1.0, 1.0, 1.0), (1.1, 18.2, 25.2, 0.88, 0.88, 0.88), (1.2, 16.6, 28.4, 0.78, 0.78, 0.78),
-        (1.1, 13.9, 29.4, 0.68, 0.68, 0.68), (1.0, 12.0, 27.9, 0.6, 0.6, 0.6), (0.9, 12.6, 26.2, 0.52, 0.52, 0.52)]
+        (1.1, 13.9, 29.4, 0.68, 0.68, 0.68), (1.0, 11.6, 27.9, 0.6, 0.6, 0.6), (0.9, 11.5, 26.0, 0.54, 0.54, 0.54),
+        (0.85, 13.0, 25.2, 0.46, 0.46, 0.46), (0.8, 14.1, 26.1, 0.38, 0.38, 0.38)]
 HEAD_C, HEAD_TILT, HEAD_S = (0, -14.2, 30.6), 9.0, 1.12
 # the side the beast's legs stand on: joints from the body to the foot, height above the base
 FORE = {1: [(2.1, -7.0, 16.0), (3.1, -5.9, 10.8), (3.2, -10.2, 5.0), (3.2, -11.3, 1.3)],
@@ -120,20 +121,20 @@ def head_ops(C, R, s):
     E = lambda q, rad, rr=None: Ellipsoid(P(q), np.asarray(rad, float) * s, R if rr is None else R @ rr)  # noqa: E731
     rf = config.r_feature
     hinge = np.array([0, 0.5, -0.55])
-    Rj = rot_matrix(17, 0, 0)
+    Rj = rot_matrix(11, 0, 0)
     J = lambda q: hinge + Rj @ (np.asarray(q, float) - hinge)  # noqa: E731
-    up = [(0, 1.3, 0.0, 1.15, 0.9, 0.8), (0, 0.2, 0.15, 1.6, 0.95, 0.75), (0, -1.5, 0.15, 1.4, 0.85, 0.55),
-          (0, -3.4, 0.0, 1.0, 0.6, 0.42), (0, -5.0, -0.12, 0.78, 0.5, 0.36), (0, -5.7, -0.2, 0.55, 0.36, 0.3)]
-    lo = [(0, 0.9, -0.7, 1.15, 0.4, 0.55), (0, -1.0, -0.72, 1.2, 0.3, 0.5), (0, -3.2, -0.72, 0.86, 0.26, 0.42),
-          (0, -5.1, -0.7, 0.55, 0.24, 0.34)]
+    up = [(0, 1.3, 0.0, 1.15, 0.9, 0.8), (0, 0.2, 0.15, 1.6, 0.95, 0.75), (0, -1.5, 0.15, 1.45, 0.9, 0.6),
+          (0, -3.0, 0.05, 1.15, 0.8, 0.5), (0, -4.3, -0.05, 1.0, 0.72, 0.45), (0, -5.0, -0.12, 0.78, 0.52, 0.4)]
+    lo = [(0, 0.9, -0.7, 1.15, 0.4, 0.55), (0, -1.0, -0.8, 1.25, 0.32, 0.62), (0, -2.9, -0.85, 1.0, 0.3, 0.58),
+          (0, -4.5, -0.8, 0.72, 0.28, 0.48)]
     tr = lambda rows, g=lambda q: q: [(*P(g(r[:3])), *(np.array(r[3:]) * s)) for r in rows]  # noqa: E731
     body = [("add", Swept(tr(up), R @ np.array([0, 0, 1.0])), 0.5), ("add", Swept(tr(lo, J), R @ Rj @ np.array([0, 0, 1.0])), 0.2)]
     det, eyes = [], []
     for sx in (-1, 1):
         body += [("add", E((sx * 1.1, 0.35, -0.35), (0.75, 1.15, 0.8), rot_matrix(0, 0, sx * 12)), 0.45),  # venom gland and jaw angle
                  ("add", E((sx * 0.85, -1.35, 0.8), (0.42, 1.25, 0.32), rot_matrix(-6, sx * 14, sx * 10)), 0.25),  # brow
-                 ("add", E((sx * 0.42, -5.0, 0.28), (0.3, 0.42, 0.24)), 0.2)]  # nostril
-        det.append(("sub", Sphere(P((sx * 0.52, -5.42, 0.34)), 0.15 * s), 0.05))
+                 ("add", E((sx * 0.5, -4.5, 0.42), (0.34, 0.5, 0.3)), 0.2)]  # nostril
+        det.append(("sub", Sphere(P((sx * 0.66, -4.92, 0.46)), 0.17 * s), 0.05))
         eyes.append((P((sx * 0.4, -1.55, 0.35)), R @ _n((sx * 1.0, -0.22, 0.16))))
         # straight upright horns, ringed at the foot
         a, b, c = (P((sx * x, y, z)) for x, y, z in ((0.62, 0.15, 0.7), (0.8, 0.45, 3.0), (0.72, 1.35, 5.5)))
@@ -143,14 +144,14 @@ def head_ops(C, R, s):
             u, v, w = frame(h[i + 1, :3] - h[i - 1, :3])
             det.append(("add", Ellipsoid(h[i, :3], (h[i, 3] + 0.13, h[i, 3] + 0.13, 0.15), np.stack([u, v, w], 1)), 0.06))
         # fangs
-        for y, L in ((-4.5, 0.62), (-3.7, 0.4)):
-            q = np.array([sx * (0.62 - 0.1 * (y + 3.7)) * 0.9, y, -0.3])
+        for y, L in ((-4.1, 0.75), (-3.3, 0.5), (-2.6, 0.4)):
+            q = np.array([sx * (0.86 + 0.12 * (y + 4.1)), y, -0.3])
             det.append(("add", Cone(P(q), P(q + (0, 0.05, -L)), rf(0.2), config.r_feature(0.1) * 0.6), 0.05))
     # forked tongue, out over the lower lip
-    tg = [P(J((0, -2.2, -0.45))), P(J((0, -4.8, -0.3))), P(J((0, -6.6, -0.45)))]
+    tg = [P(J((0, -2.2, -0.45))), P(J((0, -4.4, -0.35))), P(J((0, -6.0, -0.55)))]
     det.append(("add", cord(tg, [rf(0.36), rf(0.34), rf(0.3)]), 0.08))
     for sx in (-1, 1):
-        det.append(("add", cord([tg[2], P(J((sx * 0.4, -7.5, -0.4))), P(J((sx * 0.95, -8.2, 0.05)))], [rf(0.3), rf(0.27), rf(0.2)]), 0.06))
+        det.append(("add", cord([tg[2], P(J((sx * 0.4, -6.9, -0.5))), P(J((sx * 0.95, -7.6, -0.05)))], [rf(0.3), rf(0.27), rf(0.2)]), 0.06))
     return body, det, eyes, P((0, 0.0, 1.05))
 
 
@@ -205,7 +206,10 @@ def leg_parts(H):
         fores.append(lim)
         ops += [("add", muscle(sh + (sx * 0.35, 0.3, 1.0), el + (0, -0.3, 0.8), 1.5, 2.0), 0.8),  # shoulder and upper arm
                 ("add", lim, 0.6), ("add", Sphere(el + (0, 0.55, 0.1), 0.95), 0.5)]  # elbow
-        pb, pd = paw_ops(np.array([pw[0], pw[1] - 0.5, H - 0.05]), (sx * 0.06, -1.0, 0), (0, 0, 1.0), s=2.05, front=True, side=sx)
+        for i, (u, L) in enumerate(((0.0, 1.9), (0.22, 1.7), (0.45, 1.4))):  # feathering behind the elbow
+            q = el * (1 - u) + wr * u
+            det.append(("add", lock(q + (sx * 0.1, 0.85 - 0.1 * i, 0.3), (0, 0.8, -0.6), L, 0.5, (0, 0.5, 0.6), (0, 0.1, -1.0), t=0.4), 0.15))
+        pb, pd = paw_ops(np.array([pw[0], pw[1] - 1.15, H - 0.05]), (sx * 0.06, -1.0, 0), (0, 0, 1.0), s=1.85, front=False, side=sx)
         ops += pb
         det += pd
         hp, kn, hk, ft = Z(HIND[sx])
@@ -240,22 +244,44 @@ def skin(f, body, fores, hinds, H, seed):
     for i, q in enumerate(parts):
         m = own == i
         j, th = D[i][1][m], D[i][2][m]
-        if i < 3:
-            n = config.fdm_pick((18, 14, 14)[i], (14, 11, 11)[i])
+        if i < 5:
+            n = config.fdm_pick((18, 14, 14, 14, 14)[i], (14, 11, 11, 11, 11)[i])
             t = q.t[j] + ((P[m] - q.c[j]) * q.T[j]).sum(1) / q.r[j].mean(1)
             belly = np.zeros(len(j))
             fade = np.ones(len(j))
             if i == 0:
                 belly = _smoothstep(math.radians(128), math.radians(142), np.abs(th)) * _smoothstep(42.0, 38.0, q.s[j])
+            elif i > 2:  # the lion's forearm is furred, not scaled
+                fade = _smoothstep(H + 10.2, H + 11.6, P[m][:, 2])
             else:  # bare shank below the hock
                 fade = _smoothstep(H + 6.2, H + 7.2, P[m][:, 2])
             amp = np.clip(0.105 * q.r[j].mean(1), 0.13, 0.26) * config.fdm_pick(1.0, 1.15)
             disp[m] = -amp * fade * (scale_height(t, th, n, belly) - 0.45)
-        else:
-            Q = P[m]
-            hair = np.sin(th * 13 + 2.6 * Noise3(1.3, seed)(Q[:, 0], Q[:, 1], Q[:, 2]) + 0.6 * q.s[j])
-            disp[m] = config.fdm_pick(0.07, 0.05) * hair * _smoothstep(H + 1.8, H + 3.0, Q[:, 2])
+        if i > 2:  # short pointed tufts, lying down the leg in staggered rows
+            z = P[m][:, 2]
+            wob = 0.35 * Noise3(1.6, seed)(*P[m].T)
+            row = q.s[j] / 1.5 + wob
+            k = np.floor(row)
+            x = row - k
+            y = np.mod(th / (2 * math.pi) * 9 + 0.5 * np.mod(k, 2) + wob, 1.0) - 0.5
+            tuft = (0.25 + 0.75 * x) * np.clip(1 - np.abs(y) / (0.56 - 0.42 * x * x), 0, 1) ** 0.6
+            w = _smoothstep(H + 11.6, H + 10.2, z) * _smoothstep(H + 1.9, H + 2.8, z)
+            disp[m] -= config.fdm_pick(0.2, 0.17) * (tuft - 0.4) * w
     f.d[idx] = (f.d[idx] + disp).astype(np.float32)
+
+
+def skull_scales(f, skull, C, R):
+    """Small scales over the crown and cheeks, fading out toward the bare snout."""
+    idx = np.nonzero(np.abs(f.d) < 0.35)
+    P = f.lo + f.h * np.stack(idx, 1).astype(float)
+    L = (P - C) @ R / HEAD_S  # head frame: -y is forward
+    m = (L[:, 1] > -4.0) & (L[:, 1] < 2.2) & (np.abs(L[:, 0]) < 2.4) & (L[:, 2] > -1.6) & (L[:, 2] < 1.6)
+    idx, P, L = tuple(i[m] for i in idx), P[m], L[m]
+    _, j, th = skull.coords(P)
+    w = _smoothstep(-3.6, -1.6, L[:, 1]) * _smoothstep(2.2, 1.2, L[:, 1]) * _smoothstep(-1.5, -0.9, L[:, 2])
+    # the skull is swept from the nape to the snout: negate the length so the scale tips point back
+    h = scale_height(-skull.t[j], th, config.fdm_pick(17, 12), np.zeros(len(j)))
+    f.d[idx] = (f.d[idx] - config.fdm_pick(0.13, 0.15) * w * (h - 0.45)).astype(np.float32)
 
 
 def eyes_on(f, eyes):
@@ -287,11 +313,11 @@ def wall_top(y, course):
 
 def rosette(c, r, h):
     """Glazed rosette on the +x wall face: petals round a boss, in a ring."""
-    ops = [("add", Ellipsoid(c, (h * 1.25, r * 0.3, r * 0.3)), 0.03)]
-    for i in range(10):
-        a = 2 * math.pi * (i + 0.5) / 10
+    ops = [("add", Ellipsoid(c, (h * 1.3, r * 0.3, r * 0.3)), 0.03)]
+    for i in range(8):
+        a = 2 * math.pi * (i + 0.5) / 8
         d = np.array([0, math.cos(a), math.sin(a)])
-        ops.append(("add", Ellipsoid(c + d * r * 0.63, (h, r * 0.36, r * 0.165), np.stack([[1.0, 0, 0], d, np.cross([1.0, 0, 0], d)], 1)), 0.02))
+        ops.append(("add", Ellipsoid(c + d * r * 0.63, (h, r * 0.42, r * 0.245), np.stack([[1.0, 0, 0], d, np.cross([1.0, 0, 0], d)], 1)), 0.02))
     return ops
 
 
@@ -327,7 +353,7 @@ def wall(H, seed):
         y1 = 14.2
         f.add(Box((face, (-5.2 + y1) / 2, H + z), (config.fdm_pick(0.3, 0.45), (y1 + 5.2) / 2, config.fdm_pick(0.3, 0.5)), 0.12), 0.05)
     for y in np.arange(-3.4, 14.0, 4.1):
-        f.apply_ops(rosette(np.array([face, y, H + 3 * COURSE]), 1.5, config.fdm_pick(0.42, 0.55)))
+        f.apply_ops(rosette(np.array([face, y, H + 3 * COURSE]), 1.65, config.fdm_pick(0.42, 0.55)))
     # the spade of Marduk, his emblem, on a shaft
     sp = (6.3, H + 9.3 * COURSE)
     f.add(Cone((face, sp[0], sp[1] - 1.8), (face, sp[0], sp[1] + 0.4), 0.42, 0.42), 0.05)
@@ -399,6 +425,7 @@ def beast(seed=6767):
     C, R = np.array(HEAD_C, float) + (0, 0, H), rot_matrix(HEAD_TILT, 0, 0)
     hb, hd, eyes, crown = head_ops(C, R, HEAD_S)
     f.apply_ops(hb)
+    skull_scales(f, hb[0][1], C, R)
     eyes_on(f, eyes)
     f.apply_ops(crest_ops(body, H) + hd + det)
     Z = f.grid()[2]
@@ -416,7 +443,7 @@ def build(seed=6767):
     D = META["diam"]
     _, H, _ = base_dims(D)
     base, _ = textured_base(D, "flagstone", seed=seed)
-    return base + wall(H, seed) + rubble(H, seed) + beast(seed)
+    return no_specks(base + wall(H, seed) + rubble(H, seed) + beast(seed), n=400)
 
 
 def measure_height(m):
