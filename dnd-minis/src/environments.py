@@ -419,6 +419,7 @@ ENVIRONMENTS = {
     "displacer_beast": ("repo", ["forest", "feywild"]),
     "dragon_turtle": ("repo", ["water", "coast"]),
     "hook_horror": ("repo", ["caves", "underdark"]),
+    "arch_hag": ("repo", ["feywild", "forest", "swamp"]),
     "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
     "carrion_crawler": ("repo", ["underdark", "caves", "urban"]),

@@ -158,6 +158,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "umber_hulk": "detailed.umber_hulk",
           "dragon_turtle": "detailed.dragon_turtle",
           "hook_horror": "detailed.hook_horror",
+          "arch_hag": "detailed.arch_hag",
           "roc": "detailed.roc",
           "purple_worm": "detailed.purple_worm",
           "carrion_crawler": "detailed.carrion_crawler",

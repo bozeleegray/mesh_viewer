@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (90)
+## caves (91)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -354,10 +354,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (56)
+## feywild (57)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
@@ -415,12 +416,13 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (148)
+## forest (149)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -1118,7 +1120,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (84)
+## ruins (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1284,10 +1286,11 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (66)
+## swamp (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -1462,7 +1465,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (95)
+## underdark (96)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
