@@ -261,6 +261,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "blink_dog": "detailed.blink_dog",
           "flameskull": "detailed.flameskull",
           "demilich": "detailed.demilich",
+          "death_tyrant": "detailed.death_tyrant",
           "minotaur": "detailed.minotaur",
           "mummy": "detailed.mummy",
           "magma_mephit": "detailed.magma_mephit",

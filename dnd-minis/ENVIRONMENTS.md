@@ -1057,7 +1057,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (77)
+## ruins (78)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1074,6 +1074,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
+| Death Tyrant | `death_tyrant` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drider | `drider` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
@@ -1334,7 +1335,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (46)
+## tomb (47)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1348,6 +1349,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
 | Death Knight | `death_knight` | monster | M | repo |
+| Death Tyrant | `death_tyrant` | monster | L | repo |
 | Demilich | `demilich` | monster | S | repo |
 | Draugr | `draugr` | monster | M | repo |
 | Flameskull | `flameskull` | monster | S | repo |
@@ -1385,7 +1387,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (86)
+## underdark (87)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1402,6 +1404,7 @@ Figures tagged `any` are listed once, at the end.
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Darkmantle | `darkmantle` | monster | S | srd |
+| Death Tyrant | `death_tyrant` | monster | L | repo |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drider | `drider` | monster | L | srd |

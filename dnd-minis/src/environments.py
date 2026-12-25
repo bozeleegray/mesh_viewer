@@ -116,6 +116,7 @@ ENVIRONMENTS = {
     "flameskull": ("repo", ["tomb"]),
     "flaming_skeleton": ("repo", ["tomb", "shadowfell", "underdark", "urban"]),
     "demilich": ("repo", ["tomb"]),
+    "death_tyrant": ("repo", ["ruins", "tomb", "underdark"]),
     "animated_broom": ("repo", ["urban"]),
     "flesh_golem": ("srd", ["any"]),
     "flying_sword": ("srd", ["laboratory", "ruins"]),
