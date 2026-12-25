@@ -192,15 +192,16 @@ def _tub(x0, x1, y0, y1, z0, h):
     hp = fdm_pick(0.3, 0.4)
     hoops = [box(x0 - hp, x1 + hp, y0 - hp, y1 + hp, z, z + fdm_min(0.7, 1.0)) - box(x0 + fdm_pick(0.1, 0.7), x1 - fdm_pick(0.1, 0.7), y0 + fdm_pick(0.1, 0.7), y1 - fdm_pick(0.1, 0.7), z - 1, z + 2)
              for z in (z0 + 1.2, z0 + h - 2.0)]
-    rim = box(x0 - 0.4, x1 + 0.4, y0 - 0.4, y1 + 0.4, z0 + h, z0 + h + 0.8) - box(x0 + tw, x1 - tw, y0 + tw, y1 - tw, z0 + h - 1, z0 + h + 2)
+    rim = box(x0 - 0.4, x1 + 0.4, y0 - 0.4, y1 + 0.4, z0 + h, z0 + h + fdm_min(0.8, 1.2)) - box(x0 + tw, x1 - tw, y0 + tw, y1 - tw, z0 + h - 1, z0 + h + 2)
     water = box(x0 + tw - 0.05, x1 - tw + 0.05, y0 + tw - 0.05, y1 - tw + 0.05, z0 + 1.3, z0 + h - 1.0)
     step = box((x0 + x1) / 2 - 3.0, (x0 + x1) / 2 + 3.0, y0 - 2.6, y0 + 0.1, z0 - 0.1, z0 + h / 2)
     return U([tub, rim, water, step] + hoops)
 
 
 def _bucket(x, y, z0):
-    b = cyl(x, y, z0 - 0.1, 1.3, 2.4, config.seg(32), r2=1.5) - cyl(x, y, z0 + 0.8, fdm_pick(0.9, 0.6), 3, config.seg(24))
-    hoop = cyl(x, y, z0 + 1.6, 1.65, fdm_min(0.5, 1.0), config.seg(32))
+    r = fdm_pick(1.3, 1.6)                                       # FDM: 1.0 mm of wall round the hollow
+    b = cyl(x, y, z0 - 0.1, r, 2.4, config.seg(32), r2=r + 0.2) - cyl(x, y, z0 + 0.8, fdm_pick(0.9, 0.6), 3, config.seg(24))
+    hoop = cyl(x, y, z0 + 1.6 - fdm_pick(0, 0.3), r + 0.35, fdm_min(0.5, 1.0), config.seg(32))
     return b + hoop
 
 
@@ -219,7 +220,7 @@ def _interior(rng):
     parts += [_bucket(ix0 + 12.0, iy0 + 12.5, zf), _bucket(ix0 + 15.0, iy0 + 9.0, zf), _bucket(ix1 - 2.0, iy0 + 9.0, zf)]
     # trough along the right wall with a bamboo spout from the wall
     tx = ix1 - 2.0
-    trough = box(tx - 1.8, ix1 + 0.01, iy0 + 11.0, iy0 + 15.0, zf - 0.1, zf + 3.0) - box(tx - 1.0, ix1 - 0.6, iy0 + 11.8, iy0 + 14.2, zf + 1.6, zf + 4)
+    trough = box(tx - 1.8, ix1 + 0.01, iy0 + 11.0, iy0 + 15.0, zf - 0.1, zf + 3.0) - box(tx - 1.0, ix1 - fdm_min(0.6, 1.1), iy0 + 11.8, iy0 + 14.2, zf + 1.6, zf + 4)
     spout = rod((ix1 + 0.1, iy0 + 13.0, zf + 7.0), (tx - 0.2, iy0 + 13.0, zf + 5.2), config.r_haft(0.6), 12)
     parts += [trough, spout]
     # changing corner: shelf of baskets on the back-left wall and a bench

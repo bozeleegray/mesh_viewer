@@ -34,7 +34,9 @@ def _herb_bundle(x, y, z_top, L, rng):
     cord = rod((x, y, z_top + 0.3), (x, y, z_top - 1.2), config.r_haft(0.35))
     band = cyl(x, y, z_top - 2.0, fdm_pick(0.8, 0.9), 0.9, config.seg(16))
     zb = z_top - 1.4 - L
-    bunch = cyl(x, y, zb, fdm_pick(1.6, 1.8), L - 0.4, config.seg(20), r2=fdm_pick(0.6, 0.7))
+    bunch = cyl(x, y, zb, 1.6, L - 0.4, config.seg(20), r2=0.6)
+    if config.FDM:  # fuller, and drawn in at the bottom, so that its rim is not a sharp edge
+        bunch = cyl(x, y, zb, 1.3, 0.6, config.seg(20), r2=1.8) + cyl(x, y, zb + 0.6, 1.8, L - 1.0, config.seg(20), r2=0.7)
     parts = [cord, band, bunch]
     if not config.FDM:
         for a in rng.uniform(0, 2 * math.pi, 5):

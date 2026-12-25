@@ -48,6 +48,7 @@ HP = {
     "bulette": "HP 94",
     "wyvern": "HP 110",
     "ettin": "HP 85",
+    "hill_giant": "HP 105",  # SRD 5.1 and 5.2
     "chimera": "HP 114",
     "hydra": "HP 172",
     "treant": "HP 138",
@@ -76,6 +77,8 @@ HP = {
     "spirit_naga": "HP 75",
     "yamajijii": "Folklore",
     "rakshasa": "HP 110",
+    "arcanaloth": None,  # no SRD stat block
+    "mezzoloth": None,  # no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "bake_kani": "Folklore",
@@ -351,11 +354,15 @@ HP = {
     "zmey": "Folklore",
     "kapre": "Folklore",
     "frost_giant": "HP 149",  # SRD 5.2
+    "fire_giant": "HP 162",  # SRD 5.2
+    "stone_giant": "HP 126",  # SRD 5.2
+    "storm_giant": "HP 230",  # SRD 5.2
     "pirate_captain": "HP 84",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
+    "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
     "roc": "HP 248",
@@ -417,6 +424,9 @@ HP = {
     "triceratops": "HP 114",
     "mammoth": "HP 126",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
+    "ankylosaurus": "HP 68",
+    "assassin": "HP 97",  # SRD 5.2
+    "cloud_giant": "HP 200",  # SRD 5.2 (SRD 5.1 has the same)
     "bake_danuki": "Folklore",
     "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",
     # monsters, SRD 5.1 stat block of the base creature
@@ -462,11 +472,20 @@ HP = {
     # no SRD stat block
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
+    "flaming_skeleton": None,  # no SRD stat block
+    "tree_blight": None,  # no SRD stat block
     "demilich": None,  # no SRD stat block
+    "death_tyrant": None,  # no SRD stat block
+    "bone_naga": None,  # no SRD stat block
+    "helmed_horror": None,  # no SRD stat block
+    "winged_kobold": None,  # no SRD stat block
     "animated_broom": None,  # no SRD stat block
     "mind_flayer": None,  # no stat block in SRD 5.1 or SRD 5.2 (5e-bits/5e-database)
     "beholder": None,  # no SRD stat block
+    "beholder_zombie": None,  # no SRD stat block
+    "spectator": None,  # no SRD stat block
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
+    "myconid_sovereign": None,  # no SRD stat block
 }
 
 

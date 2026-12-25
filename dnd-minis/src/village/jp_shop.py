@@ -44,12 +44,13 @@ def _curtain(u0, u1, z_top, drop=11.0, panels=3):
     rod_ = cyl_x(-1.2 - th / 2, z_top + 0.4, config.r_haft(0.55), u0 - 1.2, u1 + 1.2)
     brackets = [box(u - 0.5, u + 0.5, -1.2 - th - 0.4, 0.05, z_top - 0.4, z_top + 1.2) for u in (u0 - 0.8, u1 + 0.8)]
     slit = fdm_pick(0.5, 0.8)
+    fw = fdm_min(0.6, 1.1)                                       # a fold is a rib: 0.6 mm is below the FDM minimum (#1280)
     pw = (u1 - u0 - (panels - 1) * slit) / panels
     parts = [rod_] + brackets
     for i in range(panels):
         a = u0 + i * (pw + slit)
         panel = box(a, a + pw, y0, -1.2, z_top - drop, z_top + 0.5)
-        folds = [box(x - 0.3, x + 0.3, y0 - fdm_pick(0.25, 0.4), y0 + 0.05, z_top - drop + 1.4, z_top - 0.6)
+        folds = [box(x - fw / 2, x + fw / 2, y0 - fdm_pick(0.25, 0.4), y0 + 0.05, z_top - drop + 1.4, z_top - 0.6)
                  for x in np.linspace(a + 1.0, a + pw - 1.0, 3)]
         hem = box(a, a + pw, y0 - fdm_pick(0.25, 0.4), y0 + 0.05, z_top - drop, z_top - drop + fdm_min(0.8, 1.1))
         parts += [panel, hem] + folds
