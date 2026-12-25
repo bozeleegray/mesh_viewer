@@ -105,7 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (91)
+## caves (92)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -416,7 +416,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (148)
+## forest (149)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -566,6 +566,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1120,7 +1121,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (85)
+## ruins (86)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1467,7 +1468,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (96)
+## underdark (97)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1569,7 +1570,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (146)
+## urban (148)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1714,6 +1715,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
