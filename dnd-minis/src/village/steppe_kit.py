@@ -43,12 +43,19 @@ def _pt(fr, x, y, z=0.0):
     return o + u * x + v * y + n * z
 
 
-def _relief(poly, fr, s, h):
-    """Polygon (x, y) scaled by s and centred, extruded h proud of the face frame fr (0.2 mm sunk)."""
+def _relief(poly, fr, s, h, blunt=False):
+    """Polygon (x, y) scaled by s and centred, extruded h proud of the face frame fr (0.2 mm sunk). The
+    outline may run either way round: it is turned counterclockwise, as CrossSection's positive fill rule
+    drops clockwise contours. blunt rounds off points narrower than 0.4 mm and thickens the outline."""
     pts = np.asarray(poly, float) * s
     pts -= (pts.min(0) + pts.max(0)) / 2
+    x, y = pts.T
+    if np.dot(x, np.roll(y, -1)) < np.dot(y, np.roll(x, -1)):
+        pts = pts[::-1]
     cs = CrossSection([[tuple(p) for p in pts]])
-    if config.FDM:
+    if blunt:
+        cs = cs.offset(-0.2, JoinType.Round, 2.0, 12).offset(fdm_pick(0.4, 0.55), JoinType.Round, 2.0, 12)
+    elif config.FDM:
         cs = cs.offset(0.2, JoinType.Round, 2.0, 12)
     m = Manifold.extrude(cs, h + 0.2).translate((0, 0, -0.2))
     o, u, v, n = fr
@@ -70,8 +77,8 @@ def horse_relief(fr, width, h=None):
 
 
 def eagle_relief(fr, width, h=None):
-    """Original spread-winged eagle silhouette, width mm across."""
-    return _relief(_EAGLE, fr, width / 13.8, h or fdm_pick(0.4, 0.6))
+    """Original spread-winged eagle silhouette, width mm across, its feather tips blunted to a printable width."""
+    return _relief(_EAGLE, fr, width / 13.8, h or fdm_pick(0.4, 0.6), blunt=True)
 
 
 def cloud_scroll(fr, width, turns=None):

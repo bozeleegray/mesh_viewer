@@ -1298,7 +1298,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (43)
+## tomb (44)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1311,6 +1311,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
 | Death Knight | `death_knight` | monster | M | repo |
+| Demilich | `demilich` | monster | S | repo |
 | Draugr | `draugr` | monster | M | repo |
 | Flameskull | `flameskull` | monster | S | repo |
 | Gaki | `gaki` | monster | M | repo |
@@ -1435,6 +1436,7 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Akaname | `akaname` | monster | S | repo |
+| Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
 | Bake-danuki | `bake_danuki` | monster | M | repo |

@@ -18,7 +18,7 @@ Units mm, Z up, front = -Y."""
 import math
 
 import numpy as np
-from manifold3d import CrossSection, JoinType, Manifold
+from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
@@ -26,7 +26,7 @@ from village.arctic_kit import flat_rod, stitch_seam
 from village.desert_kit import jar, lip_gap
 from village.forest_grove import PH, _coil_target
 from village.steppe_horses import _bucket, _clip, _lashing, _ring, _rope, _tub
-from village.steppe_kit import (_EAGLE, GP, bow, bowl, cloud_scroll, felt_roof, felt_rug, frame, grass_plate,
+from village.steppe_kit import (GP, bow, bowl, cloud_scroll, eagle_relief, felt_roof, felt_rug, frame, grass_plate,
                                 hearth_ring, horse_relief, low_table, pot_tripod, roof_profile, tent_wall)
 from village.steppe_tents import _tether
 from village.swamp_works import _stump_anvil
@@ -38,15 +38,6 @@ def _on(fr, m):
     """Place a local solid (x = u, y = v, z = n) on the face frame fr."""
     o, u, v, n = fr
     return m.transform(np.column_stack([u, v, n, o]))
-
-
-def _eagle(fr, width):
-    """Kit eagle silhouette, its feather tips blunted to a printable width. (The kit's eagle_relief comes
-    out empty: its outline runs clockwise, so the outline is reversed here.)"""
-    pts = np.asarray(_EAGLE[::-1], float) * width / 13.8
-    pts -= (pts.min(0) + pts.max(0)) / 2
-    cs = CrossSection([[tuple(p) for p in pts]]).offset(-0.2, JoinType.Round, 2.0, 12).offset(fdm_pick(0.4, 0.55), JoinType.Round, 2.0, 12)
-    return _on(fr, Manifold.extrude(cs, fdm_pick(0.6, 0.8)).translate((0, 0, -0.2)))
 
 
 def _loft(sections, sg=40):
@@ -260,7 +251,7 @@ def _screen(nodes, z, H, rng):
             f2 = frame(o + np.array([0, 0, H * 0.58]), np.asarray(fr[1]) * sgn, (0, 0, 1))
             m = motifs[k % len(motifs)]
             wd = L - 3.0
-            parts.append(cloud_scroll(f2, wd) if m == "cloud" else (_eagle if m == "eagle" else horse_relief)(f2, wd))
+            parts.append(cloud_scroll(f2, wd) if m == "cloud" else (eagle_relief if m == "eagle" else horse_relief)(f2, wd))
             q = fr[0] + fr[3] * (sgn * th / 2) + np.array([0, 0, H * 0.24])
             parts.append(stitch_seam(q + fr[1] * 1.6, q + fr[1] * (L - 1.6), fdm_pick(0.45, 0.6), 4, normal=fr[3] * sgn))
     return U(parts)
