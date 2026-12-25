@@ -602,9 +602,10 @@ mod tests {
         let mut f = Filter::default();
         f.toggle("theme", "mushroom");
         f.toggle("environment", "underdark");
-        assert_eq!(keys(&c, &f), BTreeSet::from(["detail:shrieker".into(), "detail:violet_fungus".into(), "village:ud_fungus_farm".into()]));
+        let fungi = ["detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus", "village:ud_fungus_farm"];
+        assert_eq!(keys(&c, &f), fungi.map(String::from).into());
         f.include_any = true; // heroes are "any" but not mushrooms
-        assert_eq!(keys(&c, &f).len(), 3);
+        assert_eq!(keys(&c, &f).len(), 4);
         for facet in ["environment", "kind"] {
             for (v, n) in c.facet_counts(facet, &Filter::default(), None) {
                 let mut f = Filter::default();

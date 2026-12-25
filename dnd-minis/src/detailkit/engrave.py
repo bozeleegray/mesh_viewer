@@ -364,6 +364,7 @@ HP = {
     "nothic": None,  # no SRD stat block
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
+    "modron_monodrone": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
@@ -372,6 +373,7 @@ HP = {
     "carrion_crawler": None,  # no SRD stat block
     "remorhaz": "HP 195",
     "balor_demon": "HP 287",
+    "goristro": None,  # no SRD stat block
     "galeb_duhr": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
@@ -424,9 +426,11 @@ HP = {
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
+    "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
+    "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
     "assassin": "HP 97",  # SRD 5.2
     "cloud_giant": "HP 200",  # SRD 5.2 (SRD 5.1 has the same)
     "bake_danuki": "Folklore",
