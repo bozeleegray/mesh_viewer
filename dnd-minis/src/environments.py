@@ -111,6 +111,7 @@ ENVIRONMENTS = {
     "erinyes": ("srd", ["nine-hells"]),
     "ettercap": ("srd", ["forest", "jungle", "swamp"]),
     "ettin": ("srd", ["hills", "mountain", "ruins", "underdark"]),
+    "hill_giant": ("srd", ["feywild", "forest", "hills", "mountain", "plane-of-earth", "ruins"]),
     "farmer": ("assigned", ["urban"]),
     "fire_elemental": ("srd", ["laboratory", "plane-of-fire"]),
     "flameskull": ("repo", ["tomb"]),

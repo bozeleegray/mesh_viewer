@@ -48,6 +48,7 @@ HP = {
     "bulette": "HP 94",
     "wyvern": "HP 110",
     "ettin": "HP 85",
+    "hill_giant": "HP 105",  # SRD 5.1 and 5.2
     "chimera": "HP 114",
     "hydra": "HP 172",
     "treant": "HP 138",

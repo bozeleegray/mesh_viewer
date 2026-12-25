@@ -279,6 +279,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "bulette": "detailed.bulette",
           "wyvern": "detailed.wyvern",
           "ettin": "detailed.ettin",
+          "hill_giant": "detailed.hill_giant",
           "onyudo": "detailed.onyudo",
           "chimera": "detailed.chimera",
           "hydra": "detailed.hydra",
