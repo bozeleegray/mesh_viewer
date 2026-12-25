@@ -213,6 +213,7 @@ ENVIRONMENTS = {
     "ultroloth": ("assigned", ["abyss", "nine-hells"]),
     "poltergeist": ("assigned", ["ruins", "tomb", "urban"]),
     "cambion": ("assigned", ["nine-hells", "urban"]),
+    "cockatrice_regent": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "swamp"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
     "horned_devil": ("srd", ["nine-hells"]),
