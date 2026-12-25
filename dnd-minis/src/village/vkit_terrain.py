@@ -10,8 +10,10 @@ moss_plate       moss tufts and (resin) fallen leaves
 gravel_plate     raked gravel, with rings raked round the features (rake_cuts for other plate shapes)
 rock_face        vertical rock face for cliff-cut buildings (crag, rock_face_ops for use in a larger SDF)
 engrave_key      the model key, cut 0.4 mm into the underside, reading correctly from below
+engraved         wraps a BUILDINGS table so that every ground piece without a key gets one where it fits
 
 Every plate has a flat underside at z = 0 and a 45-degree top bevel. Units mm, Z up, front = -Y."""
+import functools
 import math
 
 import numpy as np
@@ -29,6 +31,8 @@ MOSS = 2.0
 GRAVEL = 3.2
 STEP = 1.0         # depth step of deep water
 ENGRAVED = set()   # keys cut by engrave_key; build_village.py measures those pieces above the engraving
+MIN_EM = 1.8       # smallest letters (font em, mm) for an engraved key
+PLAIN = {}         # (key, piece): the piece before engraved() cut its key, for the wall-thickness check
 INSET = 0.2        # plates stop this far inside the grid line on each side
 TOP = {"water": WATER, "snow": SNOW, "sand": SAND, "moss": MOSS, "gravel": GRAVEL}
 
@@ -339,26 +343,115 @@ def rock_face(nx, h, seed, depth=9.0, key=None):
 
 
 # ------------------------------------------------------------------ engraving and entry point
+def _key_layouts(key, em):
+    """Ways to set the key: on one line, or split in two at an underscore."""
+    from detailkit import engrave
+    words = key.split("_")
+    options = [[key]] + [["_".join(words[:i]) + "_", "_".join(words[i:])] for i in range(1, len(words))]
+    return [engrave._layout(lines, em) for lines in options]
+
+
+def _cut_key(m, key, cs, k, at, turn=0.0):
+    """Cut the layout cs, scaled by k, turned by `turn` degrees and centred on `at`, into the underside."""
+    from detailkit import engrave
+    cs = cs.scale((k, k)).offset(0.15 if config.FDM else 0.08, JoinType.Round).simplify(0.005).mirror((1.0, 0.0))
+    ENGRAVED.add(key)
+    return m - Manifold.extrude(cs.rotate(turn), engrave.DEPTH + 0.1).translate((at[0], at[1], -0.1))
+
+
 def engrave_key(m, key, sx, sy, at=(0.0, 0.0), em=4.4):
     """Cut the model key 0.4 mm into the underside (z = 0) of m, centred on `at`, sized to fit sx x sy mm less
     a 2 mm margin all round. The key is split at an underscore when that allows larger letters. Reads
     correctly from below."""
-    from detailkit import engrave
-    words = key.split("_")
-    options = [[key]] + [["_".join(words[:i]) + "_", "_".join(words[i:])] for i in range(1, len(words))]
     best = None
-    for lines in options:
-        cs = engrave._layout(lines, em)
+    for cs in _key_layouts(key, em):
         x0, y0, x1, y1 = cs.bounds()
         k = min(1.0, (sx - 4.0) / (x1 - x0), (sy - 4.0) / (y1 - y0))
         if best is None or k > best[0] + 1e-6:
             best = (k, cs)
     k, cs = best
-    if k * em < 1.8:
+    if k * em < MIN_EM:
         raise ValueError(f"key {key!r} does not fit a {sx:.1f} x {sy:.1f} mm underside")
-    cs = cs.scale((k, k)).offset(0.15 if config.FDM else 0.08, JoinType.Round).simplify(0.005).mirror((1.0, 0.0))
-    ENGRAVED.add(key)
-    return m - Manifold.extrude(cs, engrave.DEPTH + 0.1).translate((at[0], at[1], -0.1))
+    return _cut_key(m, key, cs, k, at)
+
+
+def _solid_underside(m, margin=1.0, step=0.25):
+    """Raster of the underside (z = 0) that can take an engraving: solid from the bottom up to one minimum
+    feature above the engraving, and `margin` mm clear of every edge. Returns (mask[iy, ix], x0, y0, step)."""
+    from PIL import Image, ImageDraw
+    from detailkit import engrave
+    cs = m.slice(0.02) ^ m.slice(engrave.DEPTH) ^ m.slice(engrave.DEPTH + config.min_feature())
+    cs = cs.offset(-margin, JoinType.Round)
+    if cs.is_empty():
+        return None
+    x0, y0, x1, y1 = cs.bounds()
+    img = Image.new("1", (int((x1 - x0) / step) + 3, int((y1 - y0) / step) + 3), 0)
+    draw = ImageDraw.Draw(img)
+
+    def area(p):
+        return 0.5 * float(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]))
+    # largest outline first, so that a hole is cleared after its surround and an island filled after its hole
+    for p in sorted((np.asarray(q) for q in cs.to_polygons()), key=lambda q: -abs(area(q))):
+        draw.polygon([(float(x), float(y)) for x, y in (p - (x0, y0)) / step], fill=1 if area(p) > 0 else 0)
+    return np.asarray(img), x0, y0, step
+
+
+def engrave_where_fits(m, key, em=4.4):
+    """Cut the model key into the underside (z = 0) of m where it fits with the largest letters, as near to the
+    middle of the piece as possible; on a long narrow piece it may run along Y. m is returned unchanged if
+    letters of MIN_EM do not fit anywhere."""
+    raster = _solid_underside(m)
+    if raster is None:
+        return m
+    mask, x0, y0, step = raster
+    bx0, by0, _, bx1, by1, _ = m.bounding_box()
+    ys, xs = np.mgrid[:mask.shape[0], :mask.shape[1]]
+    dist = np.hypot(x0 + xs * step - (bx0 + bx1) / 2, y0 + ys * step - (by0 + by1) / 2)
+
+    def place(w, h):
+        """Raster cell nearest to the middle where a w x h mm rectangle is solid all over, or None."""
+        nx, ny = 2 * int(math.ceil(w / 2 / step)) + 1, 2 * int(math.ceil(h / 2 / step)) + 1
+        if ny > mask.shape[0] or nx > mask.shape[1]:
+            return None
+        c = np.pad(mask.astype(np.int64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+        full = c[ny:, nx:] - c[:-ny, nx:] - c[ny:, :-nx] + c[:-ny, :-nx] == nx * ny
+        if not full.any():
+            return None
+        d = np.where(full, dist[ny // 2:ny // 2 + full.shape[0], nx // 2:nx // 2 + full.shape[1]], np.inf)
+        iy, ix = np.unravel_index(int(d.argmin()), d.shape)
+        return x0 + (ix + nx // 2) * step, y0 + (iy + ny // 2) * step
+
+    layouts = _key_layouts(key, em)
+    for k in np.linspace(1.0, MIN_EM / em, 14):
+        for turn in (0.0, 90.0):
+            for cs in layouts:
+                a0, b0, a1, b1 = cs.bounds()
+                # the layout is centred across but not exactly up and down: allow for its larger half
+                w, h = (a1 - a0) * k, 2 * max(-b0, b1) * k
+                at = place(w, h) if turn == 0.0 else place(h, w)
+                if at is not None:
+                    return _cut_key(m, key, cs, k, at, turn)
+    return m
+
+
+def engraved(table):
+    """Wrap every builder of a BUILDINGS table so that each of its pieces that stands on z = 0 carries the
+    model key underneath. Builders that engrave their own key (engrave_key, terrain_plate) are left alone."""
+    def wrap(key, f):
+        @functools.wraps(f)
+        def g(*a, **k):
+            ENGRAVED.discard(key)
+            pieces = f(*a, **k)
+            if key in ENGRAVED:
+                return pieces
+            out = {}
+            for n, m in pieces.items():
+                out[n] = engrave_where_fits(m, key) if abs(m.bounding_box()[2]) < 0.005 else m
+                if out[n] is not m:
+                    PLAIN[key, n] = m
+            return out
+        return g
+    return {key: (title, size, wrap(key, f)) for key, (title, size, f) in table.items()}
 
 
 def terrain_plate(kind, nx, ny, rng, key=None, keep=(), **kw):

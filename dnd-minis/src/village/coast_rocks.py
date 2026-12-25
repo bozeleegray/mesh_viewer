@@ -193,7 +193,7 @@ def _bw_segment(rng, L=2 * G):
     flat on the same profile, so segments butt end to end in any number (and the head on the east)."""
     hx = L / 2
     water = _bw_water(L / G, rng, -hx + 0.2, hx - 0.2)
-    slab = box(-hx + 0.2, hx - 0.2, -G / 2 + 0.2, G / 2 - 0.2, -1, 40)
+    slab = box(-hx + 0.2, hx - 0.2, -G / 2 + 0.2, G / 2 - 0.2, 0, 40)
     core = _bw_core(-hx + 0.2, hx - 0.2)
     armour = _armour(-hx + 0.2, hx - 0.2, rng, keep=slab)
     body = D(U([core, armour]), _cap_stones(-hx + 3.0, hx - 0.5, rng))
@@ -213,7 +213,7 @@ def _bw_head(rng):
     core = _bw_core(x0, xc)
     cs = CrossSection([[(0.0, 0.0), (BW_YB, 0.0), (BW_YT + 0.6, BW_Z - 0.8), (BW_YT, BW_Z), (0.0, BW_Z)]])
     head = Manifold.revolve(cs, config.seg(64)).translate((xc, 0, 0)) ^ box(xc, h, -G, G, -1, 40)
-    keep = box(x0, h - 0.2, -h + 0.2, h - 0.2, -1, 40)
+    keep = box(x0, h - 0.2, -h + 0.2, h - 0.2, 0, 40)
     armour = _armour(x0, xc, rng, keep=keep, round_end=(xc, BW_YB))
     body = D(U([core, head, armour ^ keep]), _cap_stones(x0 + 2.5, xc - 4.0, rng))
     # swash round the head too
@@ -423,7 +423,7 @@ def coast_smugglers_cave(seed=271):
     top = D(U([top_rock, cap]), [groove])
     boat = rowing_boat(L=15.0, W=6.2, h=3.2, oars=False).rotate((0, 0, 90)).translate((-9.4, 7.0, WATER - 0.8))
     inside = [_landing_stage(rng), _contraband(rng), boat]
-    base = U([water, base_rock, lipm, _sea_rocks(rng)] + inside)
+    base = U([water, base_rock, lipm, _sea_rocks(rng)] + inside) ^ box(-G, G, -G, G, 0, 100)
     return {"base": base, "cliff": top}
 
 

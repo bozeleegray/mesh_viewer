@@ -223,7 +223,7 @@ def boardwalk_ramp(seed=2963):
     deco = [reeds(-8.0, -22.0, 5, rng, z=WATER + 1.2, spread=1.2, h=(5.0, 8.0)),
             reeds(8.5, -21.5, 4, rng, z=WATER + 1.2, spread=1.2, h=(5.0, 8.0))]
     hx, hy = G / 2 - 0.05, G - 0.05
-    ramp = U([plate, emb, slab] + bank + lumps + crib + cleats + rails + deco) ^ box(-hx, hx, -hy, hy, -1, 100)
+    ramp = U([plate, emb, slab] + bank + lumps + crib + cleats + rails + deco) ^ box(-hx, hx, -hy, hy, 0, 100)
     return {"ramp": ramp}
 
 
@@ -461,7 +461,7 @@ def fishing_platform(seed=299):
             lily_pad(12.0, -21.0, 2.0, rng), lily_pad(-22.5, -5.0, 1.8, rng), lily_pad(-8.0, 21.0, 2.2, rng),
             lily_pad(4.0, -10.0, 1.8, rng)]
     hx, hy = G - 0.05, G - 0.05
-    base = U([plate] + piles + feet + braces + [lad, trap] + ([] if config.FDM else [boat]) + weir + deco) ^ box(-hx, hx, -hy, hy, -1, 100)
+    base = U([plate] + piles + feet + braces + [lad, trap] + ([] if config.FDM else [boat]) + weir + deco) ^ box(-hx, hx, -hy, hy, 0, 100)
 
     # ---- platform: deck, shelter, rack and net, traps, props, rail
     plat, z_top = plank_platform(pw, pd, z_p, rng, joist_ys=tuple(y - pcy for y in ys_p), sockets=pile_xy, cx=pcx, cy=pcy)

@@ -165,7 +165,7 @@ def swamp_pens(seed=310):
             lily_pad(9.0, 22.0, 1.8, rng)]
     hx = G - 0.05
     base = U([plate] + piles + feet + braces + [lad] + pens + eels + pads + frogs + [lid] + stones + [rim_frog, trap, stake]
-             + deco) ^ box(-hx, hx, -hx, hx, -1, 100)
+             + deco) ^ box(-hx, hx, -hx, hx, 0, 100)
 
     # ---- feeding platform
     plat, z_top = plank_platform(pw, pd, z_p, rng, joist_ys=tuple(y - pcy for y in ys_p), sockets=pile_xy, cx=pcx, cy=pcy)
