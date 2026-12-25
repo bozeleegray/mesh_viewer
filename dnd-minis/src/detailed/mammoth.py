@@ -124,8 +124,8 @@ def head(L):
         # ear: a small thick leaf lying back along the neck
         R = rot_matrix(8, sg * 16, sg * 28)
         e = np.array([sg * 5.0, 1.0, -0.2])
-        a(L.ell(e, (0.8, 2.1, 3.0), R), 0.35)
-        cut(L.ell(e + (sg * 0.9, -0.3, 0.1), (0.62, 1.25, 2.1), R), 0.25)
+        a(L.ell(e, (fp(0.8, 1.0), 2.1, 3.0), R), 0.35)
+        cut(L.ell(e + (sg * fp(0.9, 1.25), -0.3, 0.1), (0.62, fp(1.25, 1.1), fp(2.1, 1.8)), R), 0.25)
         e = np.array([sg * 3.05, -3.0, 0.15])
         o, tg = _n((sg * 0.75, -0.66, 0.0)), _n((sg * 0.66, 0.75, 0.0))  # out of the head, along the eye
         a(L.sphere(e, 1.0), 0.5)
