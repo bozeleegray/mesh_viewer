@@ -258,6 +258,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "hell_hound": "detailed.hell_hound",
           "black_bear": "detailed.black_bear",
           "beholder": "detailed.beholder",
+          "spectator": "detailed.spectator",
           "kasha": "detailed.kasha",
           "blink_dog": "detailed.blink_dog",
           "flameskull": "detailed.flameskull",
