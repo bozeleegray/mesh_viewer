@@ -126,10 +126,10 @@ BUILDING_WORDS = {
 PROPS = {"gravestones": "tomb", "tree": "forest"}  # every other prop: "any"
 
 MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
-    "camp_bandit": "forest",
+    "camp_bandit": "forest", "cave_limestone": "caves water",
     "cave_sea": "coast caves water", "crypt_barrow": "grassland tomb",
-    "river_ford": "grassland forest water", "ruin_watchtower": "grassland hills ruins",
-    "trail_forest_ambush": "forest", "village_rustic": "urban",
+    "mine_abandoned": "caves mountain", "river_ford": "grassland forest water", "ruin_watchtower": "grassland hills ruins",
+    "trail_forest_ambush": "forest", "underworld_fungal": "underdark caves", "village_rustic": "urban",
 }
 
 # key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block

@@ -237,7 +237,8 @@ def _wall(cv, ctx, g, spec, rng, lowink):
     else:
         ST.soft_shadow(cv, ctx, g.buffer(-0.08), 0.13, 0.17, 0.22, 0.4, 5)
         ST.fill(cv, ctx, g.buffer(-0.1), H("#857c68"), 0.85)
-        ST.grass_blades(cv, ctx, g.buffer(-0.08), rng, outward=True, every=0.18)
+        if not spec.get("bare"):                    # `bare: true`: no turf round the wall (underground)
+            ST.grass_blades(cv, ctx, g.buffer(-0.08), rng, outward=True, every=0.18)
     tones = STONE_TONES if high else OLD_TONES
     # rubble core
     for _ in range(int(L * W * (13 if high else 9))):

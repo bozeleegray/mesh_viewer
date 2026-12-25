@@ -1,0 +1,144 @@
+# Limestone Caves (issue #40). Grid: columns A..AT, rows 1..34; regions are
+# inclusive corners "C4-H9". Curves use continuous grid positions [x, y] in
+# squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# Solid rock fills the sheet; every other square is open cave. A stream rises in
+# the Pool Grotto (north-east), crosses the Stalagmite Hall and goes over a 10 ft
+# drop into the Sump (south).
+key: cave_limestone
+title: Limestone Caves
+subtitle: Follow the stream far enough and it stops being the only thing that moves
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 40
+base: rock_wall
+underground: limestone
+
+terrain:
+  - {kind: rock_wall, name: rock, render: deep_rock, rect: A1-AT34}
+  # chambers
+  - {kind: stone_floor, name: entrance chamber, render: cavern, rect: A15-F19, minus: [F15, F19]}
+  - {kind: stone_floor, name: bat roost, render: cavern, rect: C4-H9, minus: [C4, H4, C9, H9]}
+  - {kind: stone_floor, name: stalagmite hall, render: cavern, rect: S13-AB20, minus: [S19-S20, AB20, X13]}
+  - {kind: stone_floor, name: pool grotto, render: cavern, rect: AG4-AM10, minus: [AG4, AM4, AM10]}
+  - {kind: stone_floor, name: spider gallery, render: cavern, rect: AH22-AO27, minus: [AH27, AO27, AL22]}
+  - {kind: stone_floor, name: sump, render: cavern, rect: V27-Z31, minus: [Z27, V31]}
+  # passages
+  - {kind: stone_floor, name: the squeeze, render: cavern, rects: [D12-D14, E10-E12]}
+  - {kind: stone_floor, name: west passage, render: cavern, rects: [G16-M17, L17-R18]}
+  - {kind: stone_floor, name: dripstone passage, render: cavern, rects: [I5-N7, L8-N11, M12-R14]}
+  - {kind: stone_floor, name: stream passage, render: cavern, rects: [AC8-AF10, AA10-AC12]}
+  - {kind: stone_floor, name: hall to gallery, render: cavern, rects: [AC17-AI18, AH19-AI21]}
+  - {kind: stone_floor, name: grotto to gallery, render: cavern, rects: [AK11-AL15, AM14-AM15, AN14-AO21]}
+  - {kind: stone_floor, name: the drop, render: cavern, rects: [U21-W23, V23-X26]}
+  - {kind: stone_floor, name: sump to gallery, render: cavern, rects: [AA28-AE29, AD25-AG26, AD27-AE27]}
+  # stalagmite fields (half cover, difficult), then water over them
+  - {kind: stalagmites, name: stalagmites north-west, render: stalagmites, rect: T14-W16, minus: [T16, W14, W16]}
+  - {kind: stalagmites, name: stalagmites south-east, render: stalagmites, rect: Y17-AA19, minus: [AA17, AA19]}
+  - {kind: stalagmites, name: stalagmites south-west, render: stalagmites, cells: [T19, T20, U20, U19]}
+  - {kind: stalagmites, name: stalagmites east, render: stalagmites, cells: [AA14, AB14, AB15]}
+  - {kind: wet_rock, name: slippery rim, render: wet_rock, rect: AH5-AL9}
+  - {kind: water_shallow, name: stream, render: dark_water, width: 1.4,
+     curve: [[34.4, 7.6], [32.4, 8.7], [30.2, 9.0], [28.2, 9.7], [27.0, 11.2], [26.4, 13.0], [25.4, 14.8], [24.2, 16.4],
+             [23.0, 18.2], [21.9, 20.0], [21.3, 21.6], [21.6, 23.2], [22.0, 24.8], [22.2, 26.4], [23.2, 28.4]]}
+  - {kind: water_shallow, name: sump pool, render: dark_water, rect: W28-Y31, minus: [W31]}
+  - {kind: water_deep, name: grotto pool, render: dark_water, rect: AI6-AK8}
+  - {kind: water_deep, name: the siphon, render: dark_water, rect: X29-Y30}
+
+spot_heights:
+  - {at: B17, text: "0"}
+  - {at: F6, text: "0 (ceiling 40)"}
+  - {at: Z15, text: "0"}
+  - {at: AG10, text: "+5"}
+  - {at: AM26, text: "0"}
+  - {at: V29, text: "-10"}
+  - {at: AC29, text: "-10"}
+  - {at: AF25, text: "-5"}
+
+features:
+  - {name: column west, type: column, cells: [U18], blocks: true, cover: three-quarters, blocks_sight: true}
+  - {name: column east, type: column, cells: [AA16], blocks: true, cover: three-quarters, blocks_sight: true}
+  - {name: column passage, type: column, cells: [L9], blocks: true, cover: three-quarters, blocks_sight: true}
+  - {name: rope drop, type: rope_drop, rect: V25-X25, drop: 10, fall: [20.85, 22.4], fall_foot: [21.4, 22.7], rope_at: 23.35, difficult: true}
+  - {name: spider webs, type: webs, cells: [],
+     webs: [[33.0, 21.0, 2.0, 5, 85], [40.9, 21.1, 2.1, 95, 175], [34.0, 27.0, 1.7, 270, 355], [40.0, 27.0, 1.9, 185, 265],
+            [36.9, 21.9, 1.3, 95, 180], [38.1, 21.9, 1.3, 0, 85]],
+     cocoons: [[39.3, 23.2, 0.75, 35], [35.4, 26.3, 0.7, -20], [38.3, 26.4, 0.5, 70]]}
+  - {name: guano, type: guano, cells: [], spots: [[4.6, 5.4, 0.8], [6.3, 6.9, 0.9], [3.7, 7.4, 0.6], [6.6, 4.8, 0.45]]}
+
+trees: {}
+
+dressing:
+  - {prop: bedroll, at: [1.5, 15.8], rot: 20, on_road: true}
+  - {prop: sacks, at: [4.4, 18.5], on_road: true, n: 3}
+  - {prop: bones, at: [35.5, 22.7], on_road: true, rot: 40}
+  - {prop: bones, at: [34.5, 24.6], on_road: true, rot: 160}
+  - {prop: bones, at: [39.5, 24.7], on_road: true, rot: 260}
+  - {prop: bones, at: [21.5, 27.6], on_road: true}
+  - {prop: bones, at: [12.5, 6.4], on_road: true, rot: 80}
+
+labels:
+  - {text: Way in, at: [1.6, 13.4], size: 16}
+  - {text: Entrance Chamber, at: [3.4, 20.0], size: 21}
+  - {text: The Squeeze, at: [1.7, 11.6], size: 15}
+  - {text: Bat Roost, at: [5.0, 2.4], size: 22}
+  - {text: Dripstone Passage, at: [15.6, 9.6], size: 16}
+  - {text: Stalagmite Hall, at: [22.2, 11.4], size: 24}
+  - {text: Pool Grotto, at: [35.6, 2.4], size: 22}
+  - {text: Slippery rim, at: [35.5, 8.6], size: 14}
+  - {text: "Spider Gallery", at: [36.8, 28.0], size: 22}
+  - {text: 10 ft drop, at: [25.3, 24.3], size: 15}
+  - {text: The Sump, at: [19.4, 29.4], size: 22}
+
+lighting:
+  dim: {areas: [entrance chamber]}
+  note: "Daylight reaches only the entrance chamber (dim light). Every other cave and passage is dark, so bring a light."
+
+layout:
+  cartouche: A29-N33
+  scale: AM29-AT33
+
+beginner:
+  callouts:
+    - {near: S13-AB20, text: "Caves are dark: without darkvision or a light, you cannot see far (layer 07)."}
+    - {near: D10-E14, text: "The Squeeze is 1 square wide; Large creatures cannot follow you through it."}
+    - {near: T14-W16, text: "Stalagmites give half cover. They are difficult terrain."}
+    - {near: AH5-AL9, text: "The rim of the pool is slippery and the pool is deep: you have to swim."}
+    - {near: V25-X25, text: "The floor drops 10 ft here. Climb the rope: each foot costs 1 extra foot of movement."}
+    - {near: AC8-X26, text: "The stream is shallow. You can wade it, but it is difficult terrain."}
+
+secrets:
+  - {id: S1, at: AM7, tunnel: [[39.0, 6.5], [42.4, 8.6], [43.4, 14.0], [43.2, 21.0], [42.0, 26.6], [37.6, 28.6], [31.0, 31.6], [26.0, 30.5]],
+     text: "Hidden kobold tunnel between the Pool Grotto (east wall, square AM7) and the Sump (east wall, square Z31): about 30 squares (150 ft) long, 1 square wide and 3 ft high. A Medium creature has to squeeze: every foot costs 1 extra foot. Each end is closed by a slab daubed with mud, DC 15 Wisdom (Perception) or Intelligence (Investigation) to find. The kobolds use it to come up behind intruders. The player map shows solid rock here."}
+  - {id: T1, cells: [D12, E12], at: E12, text: "Loose ceiling at the bend of the Squeeze (squares D12-E12): DC 13 Wisdom (Perception) to see fresh chips on the floor. A loud noise, a thunder effect or a failed DC 10 Dexterity (Stealth) check while passing brings it down: DC 13 Dexterity save in both squares, 2d6 bludgeoning, half on a success. The two squares are then rubble (difficult terrain) and every bat in the roost takes wing."}
+
+encounters:
+  - {key: giant_bat, at: D6}
+  - {key: giant_bat, at: G5}
+  - {key: giant_bat, at: F8}
+  - {key: giant_spider, at: AK24}
+  - {key: ooze, at: Z29}
+  - {key: kobold_spear, at: AH4}
+  - {key: kobold_spear, at: AM6}
+  - {key: kobold_dagger, at: AL4}
+  - {key: kobold_dagger, at: AJ10}
+party:
+  - {id: P, at: A17}
+encounter_text: >-
+  The three giant bats hang from the 40 ft ceiling of the Bat Roost and wake to light or noise there or
+  in the Squeeze. The giant spider sits still in its gallery and feels anything that touches a web; every
+  way out of the gallery is 2 squares wide, so it can hunt as far as the Stalagmite Hall. The ooze clings
+  to the wall of the Sump. Four kobolds work the Pool Grotto. When a fight turns against them, or when
+  they hear one in the hall, two slip away through their tunnel (S1), come out in the Sump and climb the
+  rope to attack from behind. A creature that ends its move on the slippery rim in a hurry (Dash) makes a
+  DC 10 Dexterity save or slides into the pool, which is 15 ft deep.
+
+routes:
+  - {name: entrance to the hall, width: 2, kinds: [stone_floor, stalagmites, water_shallow], from: A17, to: X18}
+  - {name: the squeeze, width: 1, rects: [D12-D14, E10-E12, D15, E9], from: D15, to: E9}
+  - {name: roost to the hall, width: 2, kinds: [stone_floor, stalagmites, water_shallow], from: G6, to: Y15}
+  - {name: hall to the gallery, width: 2, kinds: [stone_floor, stalagmites, water_shallow], from: Z17, to: AK24}
+  - {name: grotto to the gallery, width: 2, rects: [AH4-AL10, AK11-AL15, AM14-AM15, AN14-AO21, AH22-AO26], from: AK10, to: AK24}
+  - {name: sump to the gallery, width: 2, rects: [V28-Z30, AA28-AE29, AD25-AG26, AD27-AE27, AH23-AO26], from: Y29, to: AK24}
+  - {name: grotto to the hall, width: 2, kinds: [stone_floor, stalagmites, water_shallow, wet_rock], from: AH9, to: AA13}
+  - {name: hall to the sump, width: 2, kinds: [stone_floor, stalagmites, water_shallow], from: V20, to: W27}
