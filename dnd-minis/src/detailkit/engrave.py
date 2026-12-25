@@ -220,6 +220,7 @@ HP = {
     "gold_dragon_wyrmling": "HP 60",
     "silver_dragon_wyrmling": "HP 45",
     "merfolk": "HP 11",
+    "merfolk_wavebender": None,  # no SRD stat block
     "kyokotsu": "Folklore",
     "shrieker": "HP 13",
     "deep_gnome": "HP 16",
