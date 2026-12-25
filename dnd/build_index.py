@@ -22,6 +22,7 @@ import re
 import sqlite3
 import sys
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -428,9 +429,7 @@ def pack_previews(db):
         shrink = False
     if not shrink:
         print("warning: Pillow with WebP not found; previews are stored at full size", file=sys.stderr)
-    total = 0
-    rows = db.execute("SELECT DISTINCT preview FROM items WHERE preview IS NOT NULL ORDER BY 1").fetchall()
-    for (rel,) in rows:
+    def load(rel):
         with open(os.path.join(ROOT, rel), "rb") as f:
             data = f.read()
         if shrink:
@@ -439,8 +438,15 @@ def pack_previews(db):
             buf = io.BytesIO()
             im.save(buf, "WEBP", quality=PREVIEW_QUALITY, method=6)
             data = buf.getvalue()
-        total += len(data)
-        db.execute("INSERT INTO files VALUES (?, 'preview', 0, ?, ?)", (rel, len(data), data))
+        return data
+
+    total = 0
+    rows = db.execute("SELECT DISTINCT preview FROM items WHERE preview IS NOT NULL ORDER BY 1").fetchall()
+    # Pillow releases the GIL while it encodes, so threads are enough; map() keeps the order.
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        for (rel,), data in zip(rows, pool.map(load, [r for (r,) in rows])):
+            total += len(data)
+            db.execute("INSERT INTO files VALUES (?, 'preview', 0, ?, ?)", (rel, len(data), data))
     print(f"{len(rows):5d} previews, {total / 1e6:.1f} MB")
 
 
