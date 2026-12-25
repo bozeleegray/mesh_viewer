@@ -182,7 +182,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (50)
+## coast (51)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -226,6 +226,7 @@ Figures tagged `any` are listed once, at the end.
 | Shojo | `shojo` | monster | M | repo |
 | Siren | `siren` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
+| Storm Giant | `storm_giant` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Wulver | `wulver` | monster | M | repo |
@@ -1602,7 +1603,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (72)
+## water (73)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1669,6 +1670,7 @@ Figures tagged `any` are listed once, at the end.
 | Siren | `siren` | monster | M | repo |
 | Sobek | `sobek` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
+| Storm Giant | `storm_giant` | monster | L | repo |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |

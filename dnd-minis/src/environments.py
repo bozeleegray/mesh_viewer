@@ -372,6 +372,7 @@ ENVIRONMENTS = {
     "zmey": ("repo", ["mountain", "hills", "forest"]),
     "kapre": ("repo", ["forest", "jungle"]),
     "frost_giant": ("srd", ["arctic", "mountain"]),
+    "storm_giant": ("repo", ["coast", "water"]),
     "pirate_captain": ("repo", ["coast", "urban", "water"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
