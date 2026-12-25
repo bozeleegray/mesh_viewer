@@ -336,6 +336,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "cloaker": "detailed.cloaker",
           "ippon_datara": "detailed.ippon_datara",
           "djinni": "detailed.djinni",
+          "marid": "detailed.marid",
           "mujina": "detailed.mujina",
           "efreeti": "detailed.efreeti",
           "jinmenju": "detailed.jinmenju",

@@ -189,7 +189,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (52)
+## coast (53)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -215,6 +215,7 @@ Figures tagged `any` are listed once, at the end.
 | Kraken | `kraken` | monster | L | repo |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
+| Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Ningyo | `ningyo` | monster | M | repo |
@@ -1073,7 +1074,7 @@ Figures tagged `any` are listed once, at the end.
 | Smoke Mephit | `smoke_mephit` | monster | S | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 
-## plane-of-water (8)
+## plane-of-water (9)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1082,6 +1083,7 @@ Figures tagged `any` are listed once, at the end.
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
+| Marid | `marid` | monster | L | assigned |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -1669,7 +1671,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (73)
+## water (74)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1714,6 +1716,7 @@ Figures tagged `any` are listed once, at the end.
 | Kraken | `kraken` | monster | L | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Longgui | `longgui` | monster | L | repo |
+| Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |
