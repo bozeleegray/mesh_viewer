@@ -148,6 +148,8 @@ ENVIRONMENTS = {
     "mammoth": ("repo", ["arctic", "grassland"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),
+    "assassin": ("srd", ["desert", "forest", "jungle", "sewer", "urban"]),
+    "cloud_giant": ("srd", ["mountain", "plane-of-air"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),

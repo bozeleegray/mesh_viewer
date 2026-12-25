@@ -417,6 +417,8 @@ HP = {
     "triceratops": "HP 114",
     "mammoth": "HP 126",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
+    "assassin": "HP 97",  # SRD 5.2
+    "cloud_giant": "HP 200",  # SRD 5.2 (SRD 5.1 has the same)
     "bake_danuki": "Folklore",
     "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",
     # monsters, SRD 5.1 stat block of the base creature
