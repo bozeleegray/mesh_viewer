@@ -1,4 +1,4 @@
-"""Inugami, Medium, 25 mm base: the dog god of Shikoku and Kyushu. A dog was buried to the neck with food set just out
+"""Inugami, Medium, 25 mm base: the dog god of Japanese folklore (Shikoku and Kyushu). A dog was buried to the neck with food set just out
 of its reach; when it was mad with hunger its head was struck off, and the skull, shut up in a jar and prayed to, bound
 the dog's spirit to the family that did it. Here the jar has burst, and the first thing the spirit does is bring its paw
 down on the food it was starved in front of.

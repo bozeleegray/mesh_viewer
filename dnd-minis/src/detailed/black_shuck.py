@@ -1,4 +1,4 @@
-"""Black Shuck, Large, 50 mm base: the great black dog of East Anglia, on the day it is best remembered for. On 4 August
+"""Black Shuck, Large, 50 mm base: the great black dog of East Anglian folklore, on the day it is best remembered for. On 4 August
 1577 it broke into Holy Trinity, Blythburgh, in a thunderstorm, killed two of the congregation, brought the steeple
 down through the roof, and left its claw marks burnt into the church door. Here it stalks out over that door, head
 low and jaws open.

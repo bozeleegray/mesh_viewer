@@ -1,4 +1,4 @@
-"""Nue, Medium, 25 mm base: the chimera of the Tale of the Heike. Night after night a black cloud settled on the roof
+"""Nue, Medium, 25 mm base: the chimera of Japanese legend and the Tale of the Heike. Night after night a black cloud settled on the roof
 of the imperial palace and the emperor fell ill, until Minamoto no Yorimasa shot into it and brought this down: the face
 of a monkey, the body of a tanuki, the legs of a tiger and a living snake for a tail. Here it comes over the roof ridge
 out of its cloud, and Yorimasa's first arrow has missed.
