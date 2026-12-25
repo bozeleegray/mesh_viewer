@@ -985,15 +985,15 @@ HELL_TOWERS = {
 #  "items": [
 #   {"id": "village:hell_bone_spire", "name": "Bone Spire", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_bone_spire.jpg", "function": "bone_spire",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
 #   {"id": "village:hell_obelisk", "name": "Infernal Obelisk", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_obelisk.jpg", "function": "obelisk",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
 #   {"id": "village:hell_summoning_tower", "name": "Summoning Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_summoning_tower.jpg", "function": "summoning_tower",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}}
 #  ]}
 # ///
