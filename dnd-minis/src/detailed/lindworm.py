@@ -158,7 +158,7 @@ def head_ops(C, R):
         u, v, w = frame(look)
         M = R @ np.stack([u, v, w], 1)
         d += [("sub", Sphere(P(*(e + look * 0.75)), 1.3), 0.2), ("add", Sphere(P(*e), 1.32), 0.03), ("add", Torus(P(*(e + look * 0.72)), R @ look, 1.25, fp(0.3, 0.36)), 0.08),
-              ("sub", Ellipsoid(P(*(e + look * 1.35)), (0.2, 0.68, 0.36), M), 0.05)]
+              ("sub", Ellipsoid(P(*(e + look * 1.35)), (0.27, 0.86, 0.5), M), 0.05)]
         d.append(("add", cord([P(s * 1.0, -4.6, 1.5), P(s * 1.75, -3.6, 2.6), P(s * 2.6, -1.9, 3.15), P(s * 3.2, 0.0, 2.8), P(s * 3.7, 1.5, 2.6)], [0.4, 0.66, 0.74, 0.6, rf(0.3)]), 0.25))
         # ringed horns, swept back
         hp = [(s * 1.6, 1.0, 2.4), (s * 2.3, 2.8, 4.3), (s * 2.9, 5.4, 5.6), (s * 3.0, 8.0, 5.9), (s * 2.6, 10.0, 6.7)]
@@ -252,8 +252,8 @@ def stone_ops(H):
         z = Z - H
         e = np.sqrt((X / STONE_W) ** 2 + (np.maximum(z - STONE_Z, 0) / (STONE_TOP - STONE_Z)) ** 2)
         d = smax((e - 1) * 7.9, np.abs(Y - STONE_Y) - STONE_T, 1.3)
-        side = _smoothstep(0.86, 1.0, e)  # the carved face is dressed, the edges are not
-        return d + side * (0.45 * n1(X, Y, Z) + 0.12 * n2(X, Y, Z))
+        side = np.maximum(_smoothstep(0.86, 1.0, e), _smoothstep(STONE_Y - 0.5, STONE_Y + 1.5, Y))  # only the carved face is dressed
+        return d + side * (0.45 * n1(X, Y, Z) + 0.16 * n2(X, Y, Z))
 
     ops = [("add", Func(slab, (-8.8, STONE_Y - 3.4, H - 1.0), (8.8, STONE_Y + 3.4, H + 22.8)), 0.0)]
     face = STONE_Y - STONE_T
@@ -303,7 +303,7 @@ def chest_ops(c, M):
     P = lambda *q: c + M @ np.asarray(q, float)  # noqa: E731
     B = lambda q, e, r=0.1, rr=None: Box(P(*q), e, r, M if rr is None else M @ rr)  # noqa: E731
     fp = config.fdm_pick
-    ops = [("add", B((0, 0, 0), (3.1, 2.0, 1.6)), 0.0), ("sub", B((0, 0, 1.5), (2.55, 1.45, 1.0)), 0.0)]
+    ops = [("add", B((0, 0, 0), (3.1, 2.0, 1.6)), 0.0), ("sub", B((0, 0, 1.5), fp((2.4, 1.3, 1.0), (2.05, 1.0, 1.0))), 0.0)]
     for z in (-0.55, 0.45):  # plank seams
         for y in (-2.0, 2.0):
             ops.append(("sub", Cone(P(-3.2, y, z), P(3.2, y, z), 0.13), 0.02))
@@ -312,9 +312,9 @@ def chest_ops(c, M):
     hinge = np.array([0, 2.0, 1.6])
     L = lambda *q: hinge + Rl @ np.asarray(q, float)  # noqa: E731
     ops += [("add", Cyl(P(*L(-3.1, -2.0, 0)), P(*L(3.1, -2.0, 0)), 2.0, 2.0), 0.0), ("sub", B(L(0, -2.0, -1.1), (3.6, 2.4, 1.1), 0.0, Rl), 0.0),
-            ("sub", Cyl(P(*L(-2.5, -2.0, 0)), P(*L(2.5, -2.0, 0)), 1.4, 1.4), 0.03)]
+            ("sub", Cyl(P(*L(-2.5, -2.0, 0)), P(*L(2.5, -2.0, 0)), fp(1.3, 0.9), fp(1.3, 0.9)), 0.03)]
     for x in (-2.35, 0.0, 2.35):  # iron straps
-        ops += [("add", B((x, 0, -0.05), (fp(0.38, 0.5), 2.18, 1.7), 0.08), 0.0), ("sub", B((x, 0, 1.6), (0.6, 1.45, 1.0)), 0.0),
+        ops += [("add", B((x, 0, -0.05), (fp(0.38, 0.5), 2.18, 1.7), 0.08), 0.0), ("sub", B((x, 0, 1.6), (0.6, fp(1.3, 1.0), 1.0)), 0.0),
                 ("add", Torus(P(*L(x, -2.0, 0)), M[:, 0], 2.0, fp(0.27, 0.34)), 0.02)]
         for z in (-0.95, 0.0, 0.95):
             ops.append(("add", Sphere(P(x, -2.2, z), 0.24), 0.03))
@@ -331,7 +331,7 @@ def coin(c, n, r):
 
 
 def skull_ops(c, M):
-    """Skull in a spectacle helmet, tipped back on the coins; faces local -y."""
+    """Skull in a nasal helmet, resting on the coins; faces local -y."""
     P = lambda *q: c + M @ np.asarray(q, float)  # noqa: E731
     E = lambda q, rad: Ellipsoid(P(*q), rad, M)  # noqa: E731
     fp = config.fdm_pick
@@ -377,7 +377,7 @@ def hoard_ops(H, seed):
     c, ax = at(-1.2, -11.2, -0.1), _n((-0.25, -0.3, 1.0))
     g += [("add", Cyl(c - ax * 0.2, c + ax * 0.2, 1.05, 1.0), 0.05), ("add", Cone(c, c + ax * 1.7, 0.7, rf(0.4)), 0.15), ("add", Torus(c + ax * 1.5, ax, 0.42, 0.26), 0.05),
           ("add", Ellipsoid(c + ax * 3.1, (1.25, 1.25, 1.5), np.stack(frame(ax), 1)), 0.1), ("sub", Cyl(c + ax * 3.7, c + ax * 5.6, 1.6, 1.6), 0.0),
-          ("add", Torus(c + ax * 3.65, ax, 1.2, fp(0.27, 0.36)), 0.04), ("sub", Ellipsoid(c + ax * 3.7, (0.88, 0.88, 1.05), np.stack(frame(ax), 1)), 0.04)]
+          ("add", Torus(c + ax * 3.65, ax, 1.2, fp(0.27, 0.36)), 0.04), ("sub", Ellipsoid(c + ax * 3.7, fp((0.76, 0.76, 1.0), (0.62, 0.62, 0.9)), np.stack(frame(ax), 1)), 0.04)]
     for i in range(6):
         q = math.pi * i / 3
         u, v, _w = frame(ax)
@@ -386,10 +386,10 @@ def hoard_ops(H, seed):
     c, ax = at(3.4, -10.6, 0.45), _n((0.3, -0.5, 1.0))
     u, v, _w = frame(ax)
     g += [("add", Torus(c, ax, 1.5, 0.42), 0.05), ("add", Torus(c + ax * 0.55, ax, 1.52, 0.33), 0.05)]
-    for j in range(8):
-        o = u * math.cos(j * math.pi / 4) + v * math.sin(j * math.pi / 4)
+    for j in range(6):
+        o = u * math.cos(j * math.pi / 3) + v * math.sin(j * math.pi / 3)
         tall = j % 2 == 0
-        tip = c + o * 1.65 + ax * (1.9 if tall else 1.35)
+        tip = c + o * 1.7 + ax * (2.2 if tall else 1.6)
         g += [("add", Cone(c + o * 1.5 + ax * 0.5, tip, 0.44, rf(0.3)), 0.06), ("add", Sphere(tip, 0.4 if tall else 0.3), 0.04)]
         if tall:
             g.append(("add", Sphere(c + o * 1.95 + ax * 0.25, 0.3), 0.04))
@@ -407,7 +407,7 @@ def hoard_ops(H, seed):
         w = math.sqrt(2.4 ** 2 - k * k)
         g.append(("sub", Cone(c + n * 0.55 + u * k - v * w, c + n * 0.55 + u * k + v * w, 0.14), 0.02))
     g.append(("add", Ellipsoid(c + n * 0.4, (0.9, 0.9, 0.9)), 0.03))
-    g += skull_ops(at(1.6, -4.4, 1.6), rot_matrix(-14, 8, 16))
+    g += skull_ops(at(1.4, -5.0, 2.3), rot_matrix(-8, 8, 12))
     # forest floor: mossy stones, toadstools
     n2 = Noise3(0.7, seed + 2)
     for x, y, r in ((9.6, 19.0, 2.4), (12.6, 17.4, 1.6), (-9.6, 9.0, 2.4), (-11.6, 6.0, 1.5), (21.4, 6.6, 1.3)):
