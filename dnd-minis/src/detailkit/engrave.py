@@ -86,6 +86,7 @@ HP = {
     "rakshasa": "HP 110",
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
+    "nycaloth": None,  # no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
@@ -101,6 +102,7 @@ HP = {
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
     "gas_spore_fungus": None,  # no SRD stat block
+    "ultroloth": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
@@ -442,6 +444,7 @@ HP = {
     "triceratops": "HP 114",
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
+    "hippopotamus": "HP 82",
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
     "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
