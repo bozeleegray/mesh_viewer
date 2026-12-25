@@ -227,3 +227,21 @@ def build(seed=2212):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/axe_beak.py",
+#  "items": [
+#   {"id": "detail:axe_beak", "name": "Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/axe_beak.jpg", "hp": 19, "armor_class": 11, "challenge": 0.25, "stat_block": "Axe Beak (SRD 5.1)", "engraved": "HP 19",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["slashing"],
+#     "environment": ["forest", "grassland", "hills", "jungle", "swamp"],
+#     "features": ["axe beak", "feathers", "flightless bird", "grass", "long legs", "talons", "vestigial wings"],
+#     "pose": ["charging mid-stride, neck thrust forward, beak gaping"],
+#     "race": ["axe beak"],
+#     "role": ["beast"],
+#     "weapons": ["beak"]}}
+#  ]}
+# ///

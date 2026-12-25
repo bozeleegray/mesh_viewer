@@ -152,3 +152,13 @@ routes:
   - {name: over the west bridge, width: 1, kinds: [lichen], features: [bridge west], from: S23, to: S28}
   - {name: over the east bridge, width: 1, kinds: [lichen], features: [bridge east], from: AC24, to: AC28}
   - {name: south shore, width: 2, kinds: [lichen], from: S28, to: AB29}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/underworld_fungal.yaml",
+#  "items": [
+#   {"id": "maps:underworld_fungal", "name": "Underworld: Fungal Forest", "kind": "map", "preview": "dnd-maps/previews/underworld_fungal_player.png", "description": "Deep below the last mine, a forest that has never seen the sun gives light of its own", "uses": {"detail:cultist": 4, "detail:giant_centipede": 3, "detail:hooded_stranger": 1, "detail:ooze": 2},
+#    "tags": {
+#     "environment": ["caves", "underdark"]}}
+#  ]}
+# ///

@@ -285,3 +285,8 @@ class Rogue(ClassKit):
 
 
 KIT = Rogue()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/rogue.py", "class": {"key": "rogue", "name": "Rogue"}}
+# ///

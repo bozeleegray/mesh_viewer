@@ -325,3 +325,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/planetar.py",
+#  "items": [
+#   {"id": "detail:planetar", "name": "Planetar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/planetar.jpg", "hp": 200, "armor_class": 19, "challenge": 16.0, "stat_block": "Planetar (SRD 5.1)", "engraved": "HP 200",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["celestial"],
+#     "damage": ["radiant", "slashing"],
+#     "environment": ["astral-plane", "temple"],
+#     "features": ["bald", "feathered wings", "greatsword", "plate armour"],
+#     "gear": ["greatsword"],
+#     "pose": ["standing guard, sword planted"],
+#     "race": ["planetar"],
+#     "resistance": ["bludgeoning", "piercing", "radiant", "slashing"],
+#     "role": ["guardian"],
+#     "weapons": ["greatsword"]}}
+#  ]}
+# ///

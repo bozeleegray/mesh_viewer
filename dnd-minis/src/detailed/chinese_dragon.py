@@ -293,3 +293,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chinese_dragon.py",
+#  "items": [
+#   {"id": "detail:chinese_dragon", "name": "Chinese Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/chinese_dragon.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["mountain", "water"],
+#     "features": ["carp scales", "chimu", "clouds", "five claws", "flaming pearl", "serpentine body", "stag antlers", "whiskers"],
+#     "gear": ["flaming pearl"],
+#     "origin": ["chinese"],
+#     "pose": ["winding through clouds, pearl held up in one forefoot"],
+#     "race": ["chinese dragon"],
+#     "role": ["sky dragon"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

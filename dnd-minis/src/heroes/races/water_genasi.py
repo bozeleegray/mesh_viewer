@@ -50,3 +50,8 @@ class WaterGenasi(RaceKit):
 
 
 KIT = WaterGenasi()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/water_genasi.py", "race": {"key": "water_genasi", "name": "Water Genasi"}}
+# ///

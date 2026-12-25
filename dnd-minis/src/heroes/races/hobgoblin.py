@@ -26,3 +26,8 @@ class Hobgoblin(RaceKit):
 
 
 KIT = Hobgoblin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/hobgoblin.py", "race": {"key": "hobgoblin", "name": "Hobgoblin"}}
+# ///

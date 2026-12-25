@@ -163,3 +163,21 @@ def build(seed=1348):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/plague_zombie.py",
+#  "items": [
+#   {"id": "detail:plague_zombie", "name": "Plague Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/plague_zombie.jpg", "hp_note": "Undead", "engraved": "Undead",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["bloated", "buboes", "slack jaw", "sores"],
+#     "gear": ["burial wrap", "plague bell"],
+#     "pose": ["shambling, reaching"],
+#     "race": ["zombie"],
+#     "role": ["brute"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

@@ -736,3 +736,18 @@ CAPITAL_HOUSES = {
     "capital_townhouse": ("Grand Townhouse", (2, 2), townhouse),
     "capital_row_houses": ("Row-House Terrace", (3, 1), row_houses),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_houses.py",
+#  "items": [
+#   {"id": "village:capital_row_houses", "name": "Row-House Terrace", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/capital_row_houses.jpg", "function": "row_houses",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}},
+#   {"id": "village:capital_townhouse", "name": "Grand Townhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_townhouse.jpg", "function": "townhouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

@@ -603,3 +603,23 @@ def build(seed=1468):
 def measure_height(m):
     """Top of the crown above the base top (ears and wings excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/griffon.py",
+#  "items": [
+#   {"id": "detail:griffon", "name": "Griffon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/griffon.jpg", "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Griffon (SRD 5.1)", "engraved": "HP 59",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["arctic", "coast", "desert", "grassland", "hills", "mountain", "plane-of-air"],
+#     "features": ["crag", "eagle head", "feathered wings", "hatchling", "hooked beak", "talons", "tufted tail"],
+#     "gear": ["egg", "gold", "helmet", "nest", "pickaxe"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["screaming on a crag, one talon raised, wings raised"],
+#     "race": ["griffon"],
+#     "role": ["flying predator"],
+#     "weapons": ["beak", "talons"]}}
+#  ]}
+# ///

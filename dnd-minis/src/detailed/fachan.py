@@ -219,3 +219,22 @@ if __name__ == "__main__":
     t = time.time()
     mm = build()
     print(mm.status(), mm.num_tri(), len(mm.decompose()), mm.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fachan.py",
+#  "items": [
+#   {"id": "detail:fachan", "name": "Fachan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.5, "preview": "dnd-minis/previews/detail/fachan.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["hills", "mountain"],
+#     "features": ["feather tuft", "heather", "one arm from the chest", "one eye", "one leg", "shaggy hide", "shed feathers", "tusks"],
+#     "gear": ["feather mantle", "hide kilt"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["hopping on its one leg, club swung back over its head"],
+#     "race": ["fachan"],
+#     "role": ["glen guardian"],
+#     "weapons": ["spiked club"]}}
+#  ]}
+# ///

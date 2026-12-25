@@ -402,3 +402,22 @@ def build(seed=8888):
 def measure_height(m):
     """Top of the shoulders above the base top (wings, head and antler excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/pixiu.py",
+#  "items": [
+#   {"id": "detail:pixiu", "name": "Pixiu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/pixiu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["tomb"],
+#     "features": ["dragon head", "fangs", "forked tail", "gold", "protruding eyes", "single antler", "wings"],
+#     "gear": ["coin"],
+#     "origin": ["chinese"],
+#     "pose": ["chest out, head raised, paw on a silver ingot, coin in its jaws"],
+#     "race": ["pixiu"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

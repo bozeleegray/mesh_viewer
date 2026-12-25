@@ -55,5 +55,9 @@ hell_portal: {w: 2, h: 1, issue: 247}
 hell_lava_bridge: {w: 3, h: 1, issue: 248}
 hell_ash_hovels: {w: 2, h: 2, issue: 249}
 hell_fire_pit: {w: 2, h: 2, issue: 250}
+# Mountain Stone Town pieces used by pass_mountain (#14)
+mtn_stone_bridge: {w: 3, h: 1, issue: 353}
+mtn_gatehouse: {w: 3, h: 2, issue: 354}
+mtn_beacon: {w: 1, h: 1, issue: 361}
 # Mountain Stone Town set (#14)
 mtn_mine_entrance: {w: 2, h: 2, issue: 350}

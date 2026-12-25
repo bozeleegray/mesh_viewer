@@ -465,3 +465,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/owlbear.py",
+#  "items": [
+#   {"id": "detail:owlbear", "name": "Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/owlbear.jpg", "hp": 59, "armor_class": 13, "challenge": 3.0, "stat_block": "Owlbear (SRD 5.1)", "engraved": "HP 59",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["feywild", "forest", "hills", "jungle", "mountain"],
+#     "features": ["beak", "claws", "feathers", "fur", "open mouth"],
+#     "pose": ["rearing"],
+#     "race": ["owlbear"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

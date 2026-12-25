@@ -297,3 +297,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/specter.py",
+#  "items": [
+#   {"id": "detail:specter", "name": "Specter", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/specter.jpg", "hp": 22, "armor_class": 12, "challenge": 1.0, "stat_block": "Specter (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["ruins", "shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["floating hair", "hollow eyes", "incorporeal", "mist tail", "shroud"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["rising from a tomb, reaching"],
+#     "race": ["specter"],
+#     "resistance": ["acid", "bludgeoning", "cold", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["haunter"],
+#     "weapons": ["life drain"]}}
+#  ]}
+# ///

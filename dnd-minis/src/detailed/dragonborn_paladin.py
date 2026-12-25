@@ -470,3 +470,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dragonborn_paladin.py",
+#  "items": [
+#   {"id": "detail:dragonborn_paladin", "name": "Dragonborn Paladin", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/dragonborn_paladin.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["claws", "cloak", "horns", "pauldrons", "scales", "tail"],
+#     "gear": ["belt", "heater shield", "tabard"],
+#     "pose": ["saluting"],
+#     "race": ["dragonborn"],
+#     "role": ["paladin"],
+#     "weapons": ["longsword"]}}
+#  ]}
+# ///

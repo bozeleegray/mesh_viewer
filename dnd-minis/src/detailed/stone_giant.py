@@ -404,3 +404,22 @@ def _disc(X, Y, Zz, c, M, r, t):
 def measure_height(m):
     """Top of the head above the base top (the boulder rises higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/stone_giant.py",
+#  "items": [
+#   {"id": "detail:stone_giant", "name": "Stone Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/stone_giant.jpg", "hp": 126, "armor_class": 17, "challenge": 7.0, "stat_block": "Stone Giant (SRD 5.1)", "engraved": "HP 126",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["caves", "mountain", "underdark"],
+#     "features": ["bald head", "broken shield", "cairn", "carved standing stone", "fissured skin", "helmet", "stalagmites"],
+#     "gear": ["hide kilt", "pebble necklace", "rope belt"],
+#     "pose": ["wide stance, boulder raised over his head in both hands"],
+#     "race": ["stone giant"],
+#     "role": ["boulder thrower"],
+#     "weapons": ["boulder"]}}
+#  ]}
+# ///

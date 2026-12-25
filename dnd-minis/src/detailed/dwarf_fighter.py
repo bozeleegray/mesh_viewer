@@ -403,3 +403,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dwarf_fighter.py",
+#  "items": [
+#   {"id": "detail:dwarf_fighter", "name": "Dwarf Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/dwarf_fighter.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["beard", "boots", "greaves", "helm", "moustache", "nasal"],
+#     "gear": ["belt", "bracer", "round shield"],
+#     "pose": ["broad stance"],
+#     "race": ["dwarf"],
+#     "role": ["fighter"],
+#     "weapons": ["axe"]}}
+#  ]}
+# ///

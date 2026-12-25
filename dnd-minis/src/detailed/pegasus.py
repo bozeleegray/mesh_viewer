@@ -417,3 +417,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/pegasus.py",
+#  "items": [
+#   {"id": "detail:pegasus", "name": "Pegasus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/pegasus.jpg", "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Pegasus (SRD 5.1)", "engraved": "HP 59",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["astral-plane", "feywild", "forest", "grassland", "hills", "mountain"],
+#     "features": ["feathered wings", "flowing mane", "horse", "lyre", "spring"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["rearing over a spring, wings raised"],
+#     "race": ["pegasus"],
+#     "role": ["mount"],
+#     "weapons": ["hooves"]}}
+#  ]}
+# ///

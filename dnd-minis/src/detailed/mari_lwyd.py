@@ -485,3 +485,22 @@ def build(seed=2053):
 def measure_height(m):
     """Top of the ears above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mari_lwyd.py",
+#  "items": [
+#   {"id": "detail:mari_lwyd", "name": "Mari Lwyd", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/mari_lwyd.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["arctic", "urban"],
+#     "features": ["bauble eyes", "horse skull", "ribbons", "sheet", "skeletal hand", "snapping jaw"],
+#     "gear": ["bells", "holly", "lantern", "ribbons", "sheet"],
+#     "origin": ["britannic"],
+#     "pose": ["looming at a doorstep, jaw open, lantern raised"],
+#     "race": ["mari lwyd"],
+#     "role": ["night visitor"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

@@ -425,3 +425,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/troglodyte.py",
+#  "items": [
+#   {"id": "detail:troglodyte", "name": "Troglodyte", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/troglodyte.jpg", "hp": 13, "armor_class": 11, "challenge": 0.25, "stat_block": "Troglodyte (Monster Manual 2014)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing", "slashing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["claws", "crest", "fangs", "loincloth", "open mouth", "scales", "spines", "tail"],
+#     "gear": ["bones", "mushrooms", "necklace", "rope belt", "stalagmite"],
+#     "pose": ["hunched lunge, claw raised"],
+#     "race": ["troglodyte"],
+#     "role": ["brute"]}}
+#  ]}
+# ///

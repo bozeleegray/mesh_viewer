@@ -362,3 +362,21 @@ def build(seed=10707):
 def measure_height(m):
     """Top of the altar cabinet above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nuribotoke.py",
+#  "items": [
+#   {"id": "detail:nuribotoke", "name": "Nuribotoke", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/nuribotoke.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["black lacquer body", "butsudan altar", "dangling eyeballs", "gilded carvings", "pot belly", "scaled catfish tail", "tail fin fan", "veined optic stalks"],
+#     "gear": ["butsudan altar", "lotus pedestal buddha", "offerings"],
+#     "origin": ["japanese"],
+#     "pose": ["leaning far out of a household altar, eyes dangling"],
+#     "race": ["nuribotoke"],
+#     "role": ["altar yokai"]}}
+#  ]}
+# ///

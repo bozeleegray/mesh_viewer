@@ -565,3 +565,20 @@ def build(seed=1966):
 def measure_height(m):
     """Crown of the head above the base top (wings and antennae excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mothman.py",
+#  "items": [
+#   {"id": "detail:mothman", "name": "Mothman", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/mothman.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["urban"],
+#     "features": ["antennae", "eyespots", "fur ruff", "glowing eyes", "moth wings", "proboscis", "talons"],
+#     "pose": ["crouched on a bridge truss, one hand on a street lamp, wings spread"],
+#     "race": ["mothman"],
+#     "role": ["omen"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

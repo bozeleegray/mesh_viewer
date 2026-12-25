@@ -499,3 +499,18 @@ def _cornice(L, z, p, h, bevel=False):
 
 JUNGLE_RUINS = {"jungle_lost_temple": ("Overgrown Lost Temple", (3, 3), lost_temple),
                 "jungle_stone_head": ("Colossal Stone Head", (1, 1), stone_colossus)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_ruins.py",
+#  "items": [
+#   {"id": "village:jungle_lost_temple", "name": "Overgrown Lost Temple", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jungle_lost_temple.jpg", "function": "lost_temple",
+#    "tags": {
+#     "environment": ["jungle", "temple", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_stone_head", "name": "Colossal Stone Head", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_stone_head.jpg", "function": "stone_colossus",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

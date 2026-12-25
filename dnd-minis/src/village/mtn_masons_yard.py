@@ -525,3 +525,14 @@ masons_yard.open_view = (("shed_roof",),)
 MTN_MASONS_YARD = {
     "mtn_masons_yard": ("Stonemason's Yard", (2, 2), masons_yard),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_masons_yard.py",
+#  "items": [
+#   {"id": "village:mtn_masons_yard", "name": "Stonemason's Yard", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_masons_yard.jpg", "function": "masons_yard",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

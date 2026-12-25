@@ -767,3 +767,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/zombie.py",
+#  "items": [
+#   {"id": "detail:zombie", "name": "Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/zombie.jpg", "hp": 22, "armor_class": 8, "challenge": 0.25, "stat_block": "Zombie (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "jungle", "urban"],
+#     "features": ["barefoot", "claws", "hunched", "rags", "rot"],
+#     "immunity": ["poison"],
+#     "pose": ["shambling"],
+#     "race": ["zombie"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

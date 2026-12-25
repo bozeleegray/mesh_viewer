@@ -17,3 +17,8 @@ class Aarakocra(AvianKit):
 
 
 KIT = Aarakocra()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/aarakocra.py", "race": {"key": "aarakocra", "name": "Aarakocra"}}
+# ///

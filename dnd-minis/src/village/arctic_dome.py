@@ -449,3 +449,18 @@ ARCTIC_DOME = {
 
 snow_dome.open_view = (("dome",),)
 hide_tent.open_view = (("cover",),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_dome.py",
+#  "items": [
+#   {"id": "village:arctic_hide_tent", "name": "Hide Tent", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_hide_tent.jpg", "function": "hide_tent",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_snow_dome", "name": "Snow-Block Dome House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_snow_dome.jpg", "function": "snow_dome",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

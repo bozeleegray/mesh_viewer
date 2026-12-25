@@ -548,3 +548,21 @@ def circle(H, R_top):
 def measure_height(m):
     """Point of the helm above the base top (plume and sword are higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/helmed_horror.py",
+#  "items": [
+#   {"id": "detail:helmed_horror", "name": "Helmed Horror", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/helmed_horror.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "environment": ["laboratory", "ruins"],
+#     "features": ["flying", "helm", "magic effect", "runes"],
+#     "gear": ["cape", "glyph stones", "heater shield"],
+#     "pose": ["hovering, sword raised, shield up"],
+#     "race": ["helmed horror"],
+#     "role": ["guardian"],
+#     "weapons": ["longsword"]}}
+#  ]}
+# ///

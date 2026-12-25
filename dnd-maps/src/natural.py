@@ -92,8 +92,8 @@ def _extend(loop):
             for x, y in loop]
 
 
-def _cells_art(cells, kind, rng):
-    amp = ORGANIC.get(kind, 0.0)
+def _cells_art(cells, kind, rng, edge=None):
+    amp = ORGANIC.get(kind, 0.0) if edge is None else float(edge)
     geom = None
     for loop in cell_loops(cells):
         loop = _extend(loop)
@@ -133,7 +133,7 @@ def art(m):
             base = named[spec["band_of"]]
             g = O.fix(base.difference(base.buffer(-float(spec.get("width", 1)))))
         else:
-            g = _cells_art(cells, kind, rng)
+            g = _cells_art(cells, kind, rng, spec.get("edge"))
         if spec.get("within") and g is not None:
             g = O.fix(g.intersection(named[spec["within"]]))
         if spec.get("name"):

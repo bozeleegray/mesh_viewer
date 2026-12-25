@@ -391,3 +391,20 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), BODY_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_spider.py",
+#  "items": [
+#   {"id": "detail:giant_spider", "name": "Giant Spider", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/giant_spider.jpg", "hp": 26, "armor_class": 14, "challenge": 1.0, "stat_block": "Giant Spider (SRD 5.1)", "engraved": "HP 26",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "feywild", "forest", "jungle", "ruins", "shadowfell", "swamp", "underdark", "urban"],
+#     "features": ["fangs", "many legs"],
+#     "pose": ["crouching"],
+#     "race": ["giant spider"],
+#     "role": ["animal"]}}
+#  ]}
+# ///

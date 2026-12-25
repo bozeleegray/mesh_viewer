@@ -304,3 +304,21 @@ def build(seed=2203):
 def measure_height(m):
     """Top of the shoulder hump or the horn tip above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/rhinoceros.py",
+#  "items": [
+#   {"id": "detail:rhinoceros", "name": "Rhinoceros", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/rhinoceros.jpg", "hp": 45, "armor_class": 11, "challenge": 2.0, "stat_block": "Rhinoceros (SRD 5.1)", "engraved": "HP 45",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["grassland"],
+#     "features": ["broken spear", "dry grass", "earth clods", "hooves", "horns", "oxpecker", "skin folds", "stones", "tail", "wrinkled hide"],
+#     "pose": ["charging trot, head dropped low with the front horn forward, tail raised"],
+#     "race": ["rhinoceros"],
+#     "role": ["beast"],
+#     "weapons": ["gore", "horn"]}}
+#  ]}
+# ///

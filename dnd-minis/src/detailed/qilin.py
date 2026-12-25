@@ -668,3 +668,22 @@ def build(seed=7171):
 def measure_height(m):
     """Top of the skull above the base top (antlers and mane excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/qilin.py",
+#  "items": [
+#   {"id": "detail:qilin", "name": "Qilin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.9, "preview": "dnd-minis/previews/detail/qilin.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["grassland"],
+#     "features": ["antlers", "beard", "clouds", "cloven hooves", "dragon head", "flames", "lingzhi", "scales", "whiskers"],
+#     "gear": ["jade book"],
+#     "origin": ["chinese"],
+#     "pose": ["stepping over clouds, fore hoof raised, head turned"],
+#     "race": ["qilin"],
+#     "role": ["omen"],
+#     "weapons": ["antlers", "fire", "hooves"]}}
+#  ]}
+# ///

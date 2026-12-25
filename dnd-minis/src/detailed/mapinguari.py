@@ -459,3 +459,23 @@ def build(seed=1540):
 def measure_height(m):
     """Top of the head above the base top; the raised claws and the tree are higher."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mapinguari.py",
+#  "items": [
+#   {"id": "detail:mapinguari", "name": "Mapinguari", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 37.0, "preview": "dnd-minis/previews/detail/mapinguari.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["jungle"],
+#     "features": ["backward feet", "belly mouth", "huge claws", "long tongue", "one eye", "rubber tree", "shaggy hair", "tail"],
+#     "gear": ["latex cup", "machete", "straw hat"],
+#     "origin": ["latin american"],
+#     "pose": ["reared up, one hand hooked round a tree, the other raised to strike"],
+#     "race": ["mapinguari"],
+#     "region": ["amazonian"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

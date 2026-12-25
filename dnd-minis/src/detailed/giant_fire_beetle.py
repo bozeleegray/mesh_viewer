@@ -328,3 +328,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_fire_beetle.py",
+#  "items": [
+#   {"id": "detail:giant_fire_beetle", "name": "Giant Fire Beetle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 8.0, "preview": "dnd-minis/previews/detail/giant_fire_beetle.jpg", "hp": 4, "armor_class": 13, "challenge": 0.0, "stat_block": "Giant Fire Beetle (SRD 5.1)", "engraved": "HP 4",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["slashing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["antennae", "elytra", "glowing glands", "mandibles", "six legs"],
+#     "gear": ["candle", "cart wheel", "helmet", "ore", "pick head", "rail"],
+#     "pose": ["crawling"],
+#     "race": ["giant fire beetle"],
+#     "role": ["vermin"],
+#     "weapons": ["mandibles"]}}
+#  ]}
+# ///

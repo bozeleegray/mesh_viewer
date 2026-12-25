@@ -98,3 +98,25 @@ def build(seed=4820):
     ground += [("add", Tube([Z(4.0 * math.cos(t) * (1 - t / 26), 1.4 + 3.9 * math.sin(t) * (1 - t / 26), 1.0 + 0.09 * t) for t in np.linspace(0, 12.5, 60)], [0.75] * 60), 0.2)]
     ground += cd.sprinkle_ops(H, R_top, 26, seed, [(0, 1.4, 5.6)])
     return cd.assemble(D, seed, [f], ground, 0.106)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_spun_sugar_wraith.py",
+#  "items": [
+#   {"id": "detail:candy_spun_sugar_wraith", "name": "Spun-Sugar Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/candy_spun_sugar_wraith.jpg", "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67 (Wraith)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["feywild", "ruins"],
+#     "features": ["clawed hands", "cotton candy body", "ember eyes", "empty hood", "wisps"],
+#     "gear": ["paper cone"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["boiling out of its cone, one hand outstretched"],
+#     "race": ["spun-sugar wraith"],
+#     "resistance": ["acid", "bludgeoning", "cold", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["life drainer"],
+#     "theme": ["candy"],
+#     "weapons": ["draining touch"]}}
+#  ]}
+# ///

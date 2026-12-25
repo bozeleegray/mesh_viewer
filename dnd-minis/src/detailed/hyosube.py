@@ -192,3 +192,21 @@ def build(seed=6363):
 def measure_height(m):
     """Top of its bald head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hyosube.py",
+#  "items": [
+#   {"id": "detail:hyosube", "name": "Hyosube", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/hyosube.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland", "water"],
+#     "features": ["bald head", "laughing mouth", "long arms", "shaggy fur"],
+#     "gear": ["eggplants"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched in an eggplant patch, eating, laughing"],
+#     "race": ["hyosube"],
+#     "role": ["river imp"]}}
+#  ]}
+# ///

@@ -110,3 +110,23 @@ def build(seed=4811):
 def measure_height(m):
     """Top of the biscuit head above the base top (helmet excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_gingerbread_guard.py",
+#  "items": [
+#   {"id": "detail:candy_gingerbread_guard", "name": "Gingerbread Guard", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/candy_gingerbread_guard.jpg", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["piercing"],
+#     "environment": ["feywild", "urban"],
+#     "features": ["biscuit body", "bite mark", "gumdrop buttons", "piped icing"],
+#     "gear": ["peppermint shield", "walnut helmet"],
+#     "pose": ["striding behind its shield"],
+#     "race": ["gingerbread folk"],
+#     "role": ["guard"],
+#     "theme": ["candy"],
+#     "weapons": ["candy-cane bill"]}}
+#  ]}
+# ///

@@ -586,3 +586,21 @@ def build(seed=2626):
 def measure_height(m):
     """Top of the hump above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bull_of_heaven.py",
+#  "items": [
+#   {"id": "detail:bull_of_heaven", "name": "Bull of Heaven", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/bull_of_heaven.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["urban"],
+#     "features": ["breath", "chasm", "city wall", "cloven hooves", "curled coat", "horns", "hump", "tail tuft"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["stamping, head lowered, snorting a chasm open"],
+#     "race": ["bull of heaven"],
+#     "role": ["brute"],
+#     "weapons": ["breath", "gore", "hooves"]}}
+#  ]}
+# ///

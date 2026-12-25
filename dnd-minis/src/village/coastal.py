@@ -243,3 +243,22 @@ coast_smokehouse.open_el = 75.0
 COASTAL = {"coast_cottage": ("Fisherman's Cottage", (2, 2), coast_cottage),
            "coast_net_loft": ("Net Loft", (2, 1), coast_net_loft),
            "coast_smokehouse": ("Smokehouse", (2, 1), coast_smokehouse)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/coastal.py",
+#  "items": [
+#   {"id": "village:coast_cottage", "name": "Fisherman's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_cottage.jpg", "function": "coast_cottage",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_net_loft", "name": "Net Loft", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_net_loft.jpg", "function": "coast_net_loft",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}},
+#   {"id": "village:coast_smokehouse", "name": "Smokehouse", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_smokehouse.jpg", "function": "coast_smokehouse",
+#    "tags": {
+#     "environment": ["coast"],
+#     "set": ["coastal"]}}
+#  ]}
+# ///

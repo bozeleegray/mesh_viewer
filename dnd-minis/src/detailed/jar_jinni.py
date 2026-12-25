@@ -572,3 +572,21 @@ def build(seed=1001):
 def measure_height(m):
     """Top of the skull above the base top (head fin and anchor excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/jar_jinni.py",
+#  "items": [
+#   {"id": "detail:jar_jinni", "name": "Jinni of the Brass Jar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "preview": "dnd-minis/previews/detail/jar_jinni.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["coast", "water"],
+#     "features": ["fish", "globe of water", "head fin", "scales", "water beard", "waterspout body", "webbed ears"],
+#     "gear": ["bracers", "brass jar", "circlet", "fishing net", "shell clasp", "shell shoulder plates"],
+#     "pose": ["rising from an unsealed jar, right hand on an anchor held flukes up, left hand holding up a globe of water"],
+#     "race": ["jinni"],
+#     "role": ["freed prisoner"],
+#     "weapons": ["anchor"]}}
+#  ]}
+# ///

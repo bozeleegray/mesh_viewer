@@ -91,3 +91,23 @@ def build(seed=4817):
         ground.append(("add", cd.sugar(Box(Z(x, y, z), (e, e, e), 0.25, rot_matrix(0, 0, a)), seed), 0.05))
     ground += cd.sprinkle_ops(H, R_top, 60, seed, [(0, -2, 13), (-16.4, -7, 5), (15.6, 11, 3.2), (6, 9, 7), (-10.5, 4, 5)], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.12)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_gummy_bear.py",
+#  "items": [
+#   {"id": "detail:candy_gummy_bear", "name": "Gummy Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/candy_gummy_bear.jpg", "hp": 34, "armor_class": 11, "challenge": 1.0, "stat_block": "Brown Bear (SRD 5.1)", "engraved": "HP 34 (Brown Bear)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["ooze"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["feywild", "forest"],
+#     "features": ["drips", "gelatin body", "open jaws", "round ears"],
+#     "gear": ["skeletal hand", "swallowed shield", "swallowed sword"],
+#     "pose": ["rearing up to roar"],
+#     "race": ["gummy bear"],
+#     "role": ["brute"],
+#     "theme": ["candy"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

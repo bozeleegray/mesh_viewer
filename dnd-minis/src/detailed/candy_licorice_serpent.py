@@ -92,3 +92,23 @@ def build(seed=4816):
     ground += sweet_ops((18.6, -12.2, H + 2.0), 1.8, 15) + cd.wrapped_ops((7.4, -4.4, H + 1.9), (0.8, 0.5, 0.05), 1.7)
     ground += cd.sprinkle_ops(H, R_top, 60, seed, [(-3, 5, 5.5), (5.4, 5.6, 3), (18.6, -12.2, 3.4), (7.4, -4.4, 4)], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.126)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_licorice_serpent.py",
+#  "items": [
+#   {"id": "detail:candy_licorice_serpent", "name": "Licorice Serpent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/candy_licorice_serpent.jpg", "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Constrictor Snake (SRD 5.1)", "engraved": "HP 13 (Constrictor Snake)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["feywild", "forest", "swamp"],
+#     "features": ["fangs", "forked tongue", "twisted strands", "unraveled tail"],
+#     "gear": ["layered sweets"],
+#     "pose": ["rearing out of its coils to strike"],
+#     "race": ["licorice serpent"],
+#     "role": ["constrictor"],
+#     "theme": ["candy"],
+#     "weapons": ["bite", "constriction"]}}
+#  ]}
+# ///

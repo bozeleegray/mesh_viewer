@@ -388,3 +388,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/constrictor_snake.py",
+#  "items": [
+#   {"id": "detail:constrictor_snake", "name": "Constrictor Snake", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/constrictor_snake.jpg", "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Constrictor Snake (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["forest", "jungle", "swamp", "water"],
+#     "features": ["belly scutes", "coils", "fangs", "forked tongue", "saddle pattern", "scales"],
+#     "gear": ["column", "shield", "torch"],
+#     "pose": ["coiled round a column, reared"],
+#     "race": ["constrictor snake"],
+#     "role": ["grappler"],
+#     "weapons": ["bite", "constrict"]}}
+#  ]}
+# ///

@@ -351,3 +351,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/doppelganger.py",
+#  "items": [
+#   {"id": "detail:doppelganger", "name": "Doppelganger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/doppelganger.jpg", "hp": 52, "armor_class": 14, "challenge": 3.0, "stat_block": "Doppelganger (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["caves", "forest", "grassland", "hills", "laboratory", "ruins", "sewer", "shadowfell", "underdark", "urban"],
+#     "features": ["blank face", "half-transformed", "long claws", "shapeshifting"],
+#     "gear": ["cape", "dagger", "mirror"],
+#     "origin": ["germanic"],
+#     "pose": ["mid-transformation, by a mirror"],
+#     "race": ["doppelganger"],
+#     "role": ["infiltrator"],
+#     "weapons": ["claws", "dagger"]}}
+#  ]}
+# ///

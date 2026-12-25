@@ -217,3 +217,21 @@ def build(seed=1172):
 def measure_height(m):
     """Crown of the head (horns and wings excluded) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/winged_kobold.py",
+#  "items": [
+#   {"id": "detail:winged_kobold", "name": "Winged Kobold", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/winged_kobold.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "environment": ["arctic", "caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"],
+#     "features": ["claws", "digitigrade", "horns", "loincloth", "scales", "spines", "tail", "wings"],
+#     "gear": ["necklace", "rope belt", "sack of stones"],
+#     "pose": ["crouched on a crag, wings raised, rock ready to drop"],
+#     "race": ["kobold"],
+#     "role": ["skirmisher"],
+#     "weapons": ["dagger", "rock"]}}
+#  ]}
+# ///

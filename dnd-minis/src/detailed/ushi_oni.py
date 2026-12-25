@@ -264,3 +264,20 @@ def build(seed=5521):
 def measure_height(m):
     """Top of the horns or the abdomen, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ushi_oni.py",
+#  "items": [
+#   {"id": "detail:ushi_oni", "name": "Ushi-oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/ushi_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["coast", "water"],
+#     "features": ["eight legs", "fangs", "hair ruff", "horns", "ox head", "spider body"],
+#     "origin": ["japanese"],
+#     "pose": ["crouched on shore rocks, forelegs raised"],
+#     "race": ["ushi-oni"],
+#     "role": ["brute"]}}
+#  ]}
+# ///

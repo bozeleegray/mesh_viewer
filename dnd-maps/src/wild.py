@@ -157,6 +157,9 @@ def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     import infernal
     if spec["render"] in infernal.RENDERS:       # Infernal Citadel (#1447)
         return infernal.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import chasm
+    if spec["render"] in chasm.RENDERS:          # cliffs, chasms and canyons (#39, #43, #47)
+        return chasm.draw_area(cv, ctx, kind, g, spec, idx, lowink)
     import under
     if spec["render"] in under.RENDERS:          # caves, mine, fungal cavern (#40, #41, #42)
         return under.draw_area(cv, ctx, kind, g, spec, idx, lowink)
@@ -1088,12 +1091,16 @@ def draw_piece_footprints(cv, ctx):
             cv.line(cx, cy, cx + dx * q, cy)
             cv.line(cx, cy, cx, cy + dy * q)
         cv.restoreState()
-        halo_text(cv, (x0 + x1) / 2, (y0 + y1) / 2 - 4, "optional", size=10, align="center", angle=90)
+        if p.get("tag", "optional"):
+            halo_text(cv, (x0 + x1) / 2, (y0 + y1) / 2 - 4, p.get("tag", "optional"), size=10, align="center", angle=90)
 
 
 def draw_piece_tops(cv, ctx):
+    import chasm
     import structures
     for p in ctx.m.d.get("pieces", []):
+        if chasm.draw_piece_top(cv, ctx, p):
+            continue
         c0, r0, c1, r1 = _piece_rect(p)
         x0, y1 = ctx.P(c0, r0)
         x1, y0 = ctx.P(c1, r1)

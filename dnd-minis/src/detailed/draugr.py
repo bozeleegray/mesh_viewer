@@ -172,3 +172,22 @@ def build(seed=873):
 def measure_height(m):
     """Top of the helm above the base top (axe excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/draugr.py",
+#  "items": [
+#   {"id": "detail:draugr", "name": "Draugr", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/draugr.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["mail"],
+#     "creature_type": ["undead"],
+#     "environment": ["arctic", "tomb"],
+#     "features": ["beard", "frost", "glowing eyes", "withered"],
+#     "gear": ["mail hauberk", "nasal helm"],
+#     "origin": ["norse"],
+#     "pose": ["striding, axe raised"],
+#     "race": ["draugr"],
+#     "role": ["warrior"],
+#     "weapons": ["bearded axe", "round shield"]}}
+#  ]}
+# ///

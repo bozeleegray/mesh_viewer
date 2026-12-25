@@ -331,3 +331,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/stone_golem.py",
+#  "items": [
+#   {"id": "detail:stone_golem", "name": "Stone Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/stone_golem.jpg", "hp": 178, "armor_class": 17, "challenge": 10.0, "stat_block": "Stone Golem (SRD 5.1)", "engraved": "HP 178",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["any"],
+#     "features": ["eye slots", "pauldrons", "runes", "stone blocks"],
+#     "immunity": ["bludgeoning", "piercing", "poison", "psychic", "slashing"],
+#     "pose": ["striding, fist raised"],
+#     "race": ["stone golem"],
+#     "role": ["brute"],
+#     "weapons": ["slam"]}}
+#  ]}
+# ///

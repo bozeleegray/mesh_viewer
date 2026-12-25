@@ -298,3 +298,22 @@ def build(seed=1172):
 def measure_height(m):
     """Top of the head (the candle flame) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/knocker.py",
+#  "items": [
+#   {"id": "detail:knocker", "name": "Knocker", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/knocker.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["caves", "hills", "mountain"],
+#     "features": ["hooked nose", "long beard", "pointed ears", "wizened face"],
+#     "gear": ["belt pouch", "chisel", "miner's hat", "pasty", "pick", "tallow candle"],
+#     "origin": ["britannic"],
+#     "pose": ["hunched, chiselling the rock"],
+#     "race": ["knocker"],
+#     "role": ["trickster"],
+#     "weapons": ["hammer"]}}
+#  ]}
+# ///

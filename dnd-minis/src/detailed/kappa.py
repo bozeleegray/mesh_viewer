@@ -414,3 +414,22 @@ def build(seed=1713):
 def measure_height(m):
     """Lip of the head dish above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kappa.py",
+#  "items": [
+#   {"id": "detail:kappa", "name": "Kappa", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/kappa.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["water"],
+#     "features": ["beak", "cucumber basket", "head dish", "river", "turtle shell", "webbed feet", "webbed hands"],
+#     "gear": ["cucumber"],
+#     "origin": ["japanese"],
+#     "pose": ["sumo crouch on a boulder, a palm planted"],
+#     "race": ["kappa"],
+#     "role": ["trickster"],
+#     "weapons": ["beak", "claws"]}}
+#  ]}
+# ///

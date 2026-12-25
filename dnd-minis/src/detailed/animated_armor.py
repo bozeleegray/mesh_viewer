@@ -451,3 +451,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/animated_armor.py",
+#  "items": [
+#   {"id": "detail:animated_armor", "name": "Animated Armor", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/animated_armor.jpg", "hp": 33, "armor_class": 18, "challenge": 1.0, "stat_block": "Animated Armor (SRD 5.1)", "engraved": "HP 33",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["laboratory", "ruins", "temple"],
+#     "features": ["helm", "magic effect"],
+#     "gear": ["armor stand"],
+#     "immunity": ["poison", "psychic"],
+#     "pose": ["advancing"],
+#     "race": ["animated armor"],
+#     "role": ["guardian"],
+#     "weapons": ["longsword"]}}
+#  ]}
+# ///

@@ -1038,3 +1038,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lizardfolk.py",
+#  "items": [
+#   {"id": "detail:lizardfolk", "name": "Lizardfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/lizardfolk.jpg", "hp": 22, "armor_class": 13, "challenge": 0.5, "stat_block": "Lizardfolk (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["forest", "jungle", "swamp"],
+#     "features": ["claws", "crest", "loincloth", "scales", "tail"],
+#     "gear": ["fish skeleton", "necklace", "reed bed", "rope belt", "turtle shell shield"],
+#     "pose": ["striding"],
+#     "race": ["lizardfolk"],
+#     "role": ["warrior"],
+#     "weapons": ["club"]}}
+#  ]}
+# ///

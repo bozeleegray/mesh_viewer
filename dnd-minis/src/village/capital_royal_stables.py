@@ -411,3 +411,14 @@ royal_stables.open_el = 60.0
 CAPITAL_ROYAL_STABLES = {
     "capital_royal_stables": ("Royal Stables", (3, 2), royal_stables),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_royal_stables.py",
+#  "items": [
+#   {"id": "village:capital_royal_stables", "name": "Royal Stables", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_royal_stables.jpg", "function": "royal_stables",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

@@ -58,3 +58,8 @@ class Rimekin(RaceKit):
 
 
 KIT = Rimekin()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/rimekin.py", "race": {"key": "rimekin", "name": "Rimekin"}}
+# ///

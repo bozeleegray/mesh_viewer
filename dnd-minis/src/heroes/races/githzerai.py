@@ -42,3 +42,8 @@ class Githzerai(RaceKit):
 
 
 KIT = Githzerai()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/githzerai.py", "race": {"key": "githzerai", "name": "Githzerai"}}
+# ///

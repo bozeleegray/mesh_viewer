@@ -23,9 +23,10 @@ sys.path.insert(0, HERE)
 
 from detailkit import config  # noqa: E402
 from detailkit.bases import base_dims  # noqa: E402
-from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, add_arguments, engrave  # noqa: E402
+from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, HP, add_arguments, engrave  # noqa: E402
 from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
+import embedded  # noqa: E402
 import tagging  # noqa: E402
 
 MODELS = {"poltergeist": "detailed.poltergeist",
@@ -288,6 +289,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "grell": "detailed.grell",
           "flumph": "detailed.flumph",
           "bulette": "detailed.bulette",
+          "bulette_pup": "detailed.bulette_pup",
           "wyvern": "detailed.wyvern",
           "ettin": "detailed.ettin",
           "hill_giant": "detailed.hill_giant",
@@ -397,6 +399,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "lamia": "detailed.lamia",
           "kiyohime": "detailed.kiyohime",
           "yeti": "detailed.yeti",
+          "abominable_yeti": "detailed.abominable_yeti",
           "yamabiko": "detailed.yamabiko",
           "water_weird": "detailed.water_weird",
           "dryad": "detailed.dryad",
@@ -520,6 +523,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "futakuchi_onna": "detailed.futakuchi_onna",
           "saber_toothed_tiger": "detailed.saber_toothed_tiger",
           "axe_beak": "detailed.axe_beak",
+          "giant_axe_beak": "detailed.giant_axe_beak",
           "giant_owl": "detailed.giant_owl",
           "allosaurus": "detailed.allosaurus",
           "gladiator": "detailed.gladiator",
@@ -578,6 +582,7 @@ def main(argv=None):
     suffix = ("_fdm" if a.fdm else "") + ("_draft" if a.quality == "draft" else "")
     failed = []
     for k in keys:
+        embedded.add_figure(k, MODELS, HP)  # a file imported on its own is in no roster
         mod = importlib.import_module(MODELS[k])
         meta = mod.META
         t = time.time()

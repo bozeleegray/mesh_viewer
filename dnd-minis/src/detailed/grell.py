@@ -212,3 +212,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grell.py",
+#  "items": [
+#   {"id": "detail:grell", "name": "Grell", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/grell.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["barbs", "cave base", "exposed brain", "hooked beak", "skull", "ten tentacles"],
+#     "gear": ["helmet", "sword"],
+#     "pose": ["hovering, tentacles lashing"],
+#     "race": ["grell"],
+#     "role": ["ambusher"],
+#     "weapons": ["beak", "tentacles"]}}
+#  ]}
+# ///

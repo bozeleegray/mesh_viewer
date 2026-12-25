@@ -304,3 +304,20 @@ def build(seed=1105):
 def measure_height(m):
     """Top of the body, without the eyestalks, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/beholder_zombie.py",
+#  "items": [
+#   {"id": "detail:beholder_zombie", "name": "Beholder Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/beholder_zombie.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["clouded central eye", "dead eyestalks", "exposed brain", "exposed ribs", "hanging jaw", "trailing entrails"],
+#     "pose": ["dragging itself over the graves"],
+#     "race": ["beholder"],
+#     "role": ["rotting eye tyrant"],
+#     "weapons": ["bite", "eye rays"]}}
+#  ]}
+# ///

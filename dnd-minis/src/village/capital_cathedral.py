@@ -452,3 +452,14 @@ cathedral.open_view = (("nave_roof", "spire_l", "spire_r"), ("west_front", "nave
 cathedral.open_el = 60.0
 
 CAPITAL_CATHEDRAL = {"capital_cathedral": ("Cathedral", (4, 6), cathedral)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_cathedral.py",
+#  "items": [
+#   {"id": "village:capital_cathedral", "name": "Cathedral", "kind": "building", "grid_w": 4, "grid_h": 6, "preview": "dnd-minis/previews/village/capital_cathedral.jpg", "function": "cathedral",
+#    "tags": {
+#     "environment": ["temple", "urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

@@ -587,3 +587,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/demogorgon.py",
+#  "items": [
+#   {"id": "detail:demogorgon", "name": "Demogorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.0, "preview": "dnd-minis/previews/detail/demogorgon.jpg", "hp_note": "Demon prince", "engraved": "Demon prince",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss"],
+#     "features": ["fangs", "forked tail", "mane", "scales", "serpentine necks", "spines", "suckers", "tentacle arms", "two baboon heads", "webbed claws"],
+#     "gear": ["girdle", "loincloth", "neck torcs"],
+#     "pose": ["rearing, one tentacle raised to lash, the other coiled round a column"],
+#     "race": ["demogorgon"],
+#     "role": ["demon prince"],
+#     "weapons": ["bites", "tail", "tentacles"]}}
+#  ]}
+# ///

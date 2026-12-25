@@ -266,3 +266,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/rakshasa.py",
+#  "items": [
+#   {"id": "detail:rakshasa", "name": "Rakshasa", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/rakshasa.jpg", "hp": 110, "armor_class": 16, "challenge": 13.0, "stat_block": "Rakshasa (SRD 5.1)", "engraved": "HP 110",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["slashing"],
+#     "environment": ["abyss", "desert", "forest", "grassland", "hills", "jungle", "nine-hells", "swamp", "urban"],
+#     "features": ["fangs", "reversed hands", "stripes", "tiger head"],
+#     "gear": ["brazier", "cushion", "diadem", "robes", "sash"],
+#     "immunity": ["bludgeoning", "piercing", "slashing"],
+#     "pose": ["spellcasting gesture, dagger low"],
+#     "race": ["rakshasa"],
+#     "role": ["spellcaster"],
+#     "vulnerability": ["piercing"],
+#     "weapons": ["claws", "dagger", "spells"]}}
+#  ]}
+# ///

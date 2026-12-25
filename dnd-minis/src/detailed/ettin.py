@@ -870,3 +870,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ettin.py",
+#  "items": [
+#   {"id": "detail:ettin", "name": "Ettin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ettin.jpg", "hp": 85, "armor_class": 12, "challenge": 4.0, "stat_block": "Ettin (SRD 5.1)", "engraved": "HP 85",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["hills", "mountain", "ruins", "underdark"],
+#     "features": ["beard", "broken nose", "hairy", "hide flaps", "muscular", "scarred eye", "scars", "topknot", "tusks", "two heads"],
+#     "gear": ["belt", "bones", "fur mantle", "skulls"],
+#     "origin": ["germanic", "norse"],
+#     "pose": ["lumbering, heads turned apart"],
+#     "race": ["ettin"],
+#     "role": ["brute"],
+#     "weapons": ["greatclub", "morningstar"]}}
+#  ]}
+# ///

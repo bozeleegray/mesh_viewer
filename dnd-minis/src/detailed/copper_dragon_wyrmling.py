@@ -24,3 +24,22 @@ def build(seed=7508):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/copper_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:copper_dragon_wyrmling", "name": "Copper Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/copper_dragon_wyrmling.jpg", "hp": 22, "armor_class": 16, "challenge": 1.0, "stat_block": "Copper Dragon Wyrmling (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["acid", "piercing"],
+#     "environment": ["hills", "mountain"],
+#     "features": ["claws", "heavy brow", "open mouth", "scales", "segmented horns", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["acid"],
+#     "pose": ["rearing"],
+#     "race": ["copper dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

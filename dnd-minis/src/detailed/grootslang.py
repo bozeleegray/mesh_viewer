@@ -533,3 +533,22 @@ def build(seed=2047):
 def measure_height(m):
     """Crown of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/grootslang.py",
+#  "items": [
+#   {"id": "detail:grootslang", "name": "Grootslang", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/grootslang.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "desert"],
+#     "features": ["cave", "elephant head", "gems", "scales", "serpent body", "trunk", "tusks"],
+#     "origin": ["african"],
+#     "pose": ["coiled over a gem hoard, trunk raised trumpeting"],
+#     "race": ["grootslang"],
+#     "region": ["south african"],
+#     "role": ["hoard guardian"],
+#     "weapons": ["bite", "constrict", "tusks"]}}
+#  ]}
+# ///

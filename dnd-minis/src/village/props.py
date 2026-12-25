@@ -349,3 +349,46 @@ PROPS = {
     "signpost": ("Signpost", (1, 1), signpost),
     "rocks": ("Rocks", (1, 1), rocks),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/props.py",
+#  "items": [
+#   {"id": "village:barrels", "name": "Barrels", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/barrels.jpg", "function": "barrels",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:campfire", "name": "Campfire", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/campfire.jpg", "function": "campfire",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:cart", "name": "Hand Cart", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/cart.jpg", "function": "cart",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:chest", "name": "Treasure Chest", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/chest.jpg", "function": "chest",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:crates", "name": "Crate Stack", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/crates.jpg", "function": "crates",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:fence", "name": "Fence Segment", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/fence.jpg", "function": "fence",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:gravestones", "name": "Gravestones", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/gravestones.jpg", "function": "gravestones",
+#    "tags": {
+#     "environment": ["tomb"]}},
+#   {"id": "village:haystack", "name": "Haystack", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/haystack.jpg", "function": "haystack",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:rocks", "name": "Rocks", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/rocks.jpg", "function": "rocks",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:signpost", "name": "Signpost", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/signpost.jpg", "function": "signpost",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:stone_wall", "name": "Dry-Stone Wall Segment", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/stone_wall.jpg", "function": "stone_wall",
+#    "tags": {
+#     "environment": ["any"]}},
+#   {"id": "village:tree", "name": "Tree", "kind": "prop", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/tree.jpg", "function": "tree",
+#    "tags": {
+#     "environment": ["forest"]}}
+#  ]}
+# ///

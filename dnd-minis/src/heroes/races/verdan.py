@@ -36,3 +36,8 @@ class Verdan(RaceKit):
 
 
 KIT = Verdan()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/verdan.py", "race": {"key": "verdan", "name": "Verdan"}}
+# ///

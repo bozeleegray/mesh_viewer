@@ -193,3 +193,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/azer.py",
+#  "items": [
+#   {"id": "detail:azer", "name": "Azer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/azer.jpg", "hp": 39, "armor_class": 15, "challenge": 2.0, "stat_block": "Azer (SRD 5.1)", "engraved": "HP 39",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning", "fire"],
+#     "environment": ["caves", "plane-of-fire"],
+#     "features": ["bronze body", "flaming beard", "flaming hair", "riveted seams"],
+#     "gear": ["anvil", "belt", "shield"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["striding, hammer raised"],
+#     "race": ["azer"],
+#     "role": ["warrior"],
+#     "weapons": ["warhammer"]}}
+#  ]}
+# ///

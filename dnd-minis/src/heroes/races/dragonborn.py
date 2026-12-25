@@ -76,3 +76,8 @@ class Dragonborn(RaceKit):
 
 
 KIT = Dragonborn()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/dragonborn.py", "race": {"key": "dragonborn", "name": "Dragonborn"}}
+# ///

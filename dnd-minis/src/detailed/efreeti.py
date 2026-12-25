@@ -247,3 +247,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/efreeti.py",
+#  "items": [
+#   {"id": "detail:efreeti", "name": "Efreeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/efreeti.jpg", "hp": 200, "armor_class": 17, "challenge": 11.0, "stat_block": "Efreeti (SRD 5.1)", "engraved": "HP 200",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["fire", "slashing"],
+#     "environment": ["desert", "mountain", "plane-of-fire"],
+#     "features": ["beard", "fangs", "fire tail", "flame crest", "horns"],
+#     "gear": ["arm bands", "brazier", "chain belt", "coins", "scimitar"],
+#     "immunity": ["fire"],
+#     "pose": ["scimitar raised, fireball in hand"],
+#     "race": ["efreeti"],
+#     "role": ["noble"],
+#     "weapons": ["fireball", "scimitar"]}}
+#  ]}
+# ///

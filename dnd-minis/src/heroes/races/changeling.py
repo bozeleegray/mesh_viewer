@@ -48,3 +48,8 @@ class Changeling(RaceKit):
 
 
 KIT = Changeling()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/changeling.py", "race": {"key": "changeling", "name": "Changeling"}}
+# ///

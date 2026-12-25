@@ -543,3 +543,30 @@ HELL_CITADEL = {
     "hell_wall_corner": ("Citadel Wall, corner", (1, 1), wall_corner),
     "hell_wall_tower": ("Citadel Wall, tower", (1, 1), wall_tower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/hell_citadel.py",
+#  "items": [
+#   {"id": "village:hell_gatehouse", "name": "Fanged Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_gatehouse.jpg", "function": "gatehouse",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_throne_hall", "name": "Archdevil's Throne Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/hell_throne_hall.jpg", "function": "throne_hall",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_wall", "name": "Citadel Wall, straight", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall.jpg", "function": "wall_straight",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_wall_corner", "name": "Citadel Wall, corner", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall_corner.jpg", "function": "wall_corner",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_wall_tower", "name": "Citadel Wall, tower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall_tower.jpg", "function": "wall_tower",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}}
+#  ]}
+# ///

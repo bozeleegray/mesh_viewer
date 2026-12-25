@@ -470,3 +470,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/sorcerer.py",
+#  "items": [
+#   {"id": "detail:half_elf_sorcerer", "name": "Half-Elf Sorcerer", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.5, "preview": "dnd-minis/previews/detail/half_elf_sorcerer.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["coat", "lightning", "long hair", "magic effect", "pointed ears", "robe"],
+#     "gear": ["arcane ring", "sash"],
+#     "pose": ["casting"],
+#     "race": ["half-elf"],
+#     "role": ["sorcerer"],
+#     "weapons": ["wand"]}}
+#  ]}
+# ///

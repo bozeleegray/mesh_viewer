@@ -596,3 +596,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ghoul.py",
+#  "items": [
+#   {"id": "detail:ghoul", "name": "Ghoul", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/ghoul.jpg", "hp": 22, "armor_class": 12, "challenge": 1.0, "stat_block": "Ghoul (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"],
+#     "features": ["bald", "claws", "hunched", "loincloth", "open mouth", "pointed ears", "rot"],
+#     "gear": ["femur", "headstone", "rope", "skull"],
+#     "immunity": ["poison"],
+#     "pose": ["crouching"],
+#     "race": ["ghoul"],
+#     "role": ["monster"]}}
+#  ]}
+# ///

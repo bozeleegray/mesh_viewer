@@ -414,3 +414,23 @@ def build(seed=1124):
 def measure_height(m):
     """Crown of the skull, without the horns, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dragon_turtle.py",
+#  "items": [
+#   {"id": "detail:dragon_turtle", "name": "Dragon Turtle", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/dragon_turtle.jpg", "hp": 356, "armor_class": 20, "challenge": 17.0, "stat_block": "Dragon Turtle (SRD 5.2)", "engraved": "HP 356",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["bludgeoning", "fire", "piercing"],
+#     "environment": ["coast", "water"],
+#     "features": ["barbels", "finned tail", "hooked beak", "horns", "scales", "spiked shell", "webbed claws"],
+#     "gear": ["barrel", "mast", "shipwreck"],
+#     "pose": ["surfacing through a broken ship, head reared, one forepaw on the bow"],
+#     "race": ["dragon turtle"],
+#     "resistance": ["fire"],
+#     "role": ["ship breaker"],
+#     "weapons": ["bite", "claws", "steam breath"]}}
+#  ]}
+# ///

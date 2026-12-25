@@ -195,3 +195,14 @@ bathhouse.open_view = (("roof",),)
 MTN_BATHHOUSE = {
     "mtn_bathhouse": ("Hot Spring Bathhouse", (2, 3), bathhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_bathhouse.py",
+#  "items": [
+#   {"id": "village:mtn_bathhouse", "name": "Hot Spring Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/mtn_bathhouse.jpg", "function": "bathhouse",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

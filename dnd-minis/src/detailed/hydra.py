@@ -295,3 +295,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hydra.py",
+#  "items": [
+#   {"id": "detail:hydra", "name": "Hydra", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hydra.jpg", "hp": 172, "armor_class": 15, "challenge": 8.0, "stat_block": "Hydra (SRD 5.1)", "engraved": "HP 172",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "plane-of-water", "swamp", "water"],
+#     "features": ["beaded scales", "claws", "five heads", "marsh base", "serpentine necks", "tail"],
+#     "gear": ["skull", "sunken shield"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["wading forward, heads fanned out"],
+#     "race": ["hydra"],
+#     "role": ["brute"],
+#     "weapons": ["bites"]}}
+#  ]}
+# ///

@@ -307,3 +307,14 @@ terrace_store.open_view = (("roof",),)
 MTN_TERRACE = {
     "mtn_terrace_store": ("Terrace Farm Storehouse", (2, 2), terrace_store),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_terrace.py",
+#  "items": [
+#   {"id": "village:mtn_terrace_store", "name": "Terrace Farm Storehouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_terrace_store.jpg", "function": "terrace_store",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

@@ -234,3 +234,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bulette.py",
+#  "items": [
+#   {"id": "detail:bulette", "name": "Bulette", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/bulette.jpg", "hp": 94, "armor_class": 17, "challenge": 5.0, "stat_block": "Bulette (SRD 5.1)", "engraved": "HP 94",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["desert", "forest", "grassland", "hills", "mountain", "plane-of-earth", "ruins", "urban"],
+#     "features": ["armour plates", "digging claws", "dorsal crest", "erupting from the ground", "gaping jaws"],
+#     "gear": ["fence post"],
+#     "pose": ["bursting out of the ground, jaws to the sky"],
+#     "race": ["bulette"],
+#     "role": ["burrowing predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

@@ -54,3 +54,8 @@ class Elf(RaceKit):
 
 
 KIT = Elf()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/elf.py", "race": {"key": "elf", "name": "Elf"}}
+# ///

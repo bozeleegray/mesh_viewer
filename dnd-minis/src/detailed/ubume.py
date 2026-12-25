@@ -196,3 +196,21 @@ def build(seed=3737):
 def measure_height(m):
     """Top of her head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ubume.py",
+#  "items": [
+#   {"id": "detail:ubume", "name": "Ubume", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/ubume.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["water"],
+#     "features": ["burial kimono", "long loose hair", "river crossing", "triangular headband"],
+#     "gear": ["swaddled infant"],
+#     "origin": ["japanese"],
+#     "pose": ["standing in a stream holding out her baby"],
+#     "race": ["ubume"],
+#     "role": ["ghost"]}}
+#  ]}
+# ///

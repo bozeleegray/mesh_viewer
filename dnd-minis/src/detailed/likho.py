@@ -290,3 +290,22 @@ def build(seed=1313):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/likho.py",
+#  "items": [
+#   {"id": "detail:likho", "name": "Likho", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/likho.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "forest", "shadowfell"],
+#     "features": ["axe", "briar", "broken horseshoe", "crooked teeth", "gaunt", "lank hair", "long arms", "one eye", "severed hand", "tattered gown", "tree stump"],
+#     "gear": ["gown", "shawl"],
+#     "origin": ["slavic"],
+#     "pose": ["stooping forward, one long arm reaching out over a baited axe, the other crooked back"],
+#     "race": ["likho"],
+#     "role": ["bringer of misfortune"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

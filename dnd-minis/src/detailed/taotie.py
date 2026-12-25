@@ -431,3 +431,22 @@ def build(seed=6161):
 def measure_height(m):
     """Crown of the head above the base top (flanges and horns excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/taotie.py",
+#  "items": [
+#   {"id": "detail:taotie", "name": "Taotie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/taotie.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["aberration"],
+#     "environment": ["temple"],
+#     "features": ["bodiless head", "bronze", "central flange", "fangs", "half-swallowed victim", "no lower jaw", "raised eyes", "thunder pattern", "torn neck", "volute horns"],
+#     "gear": ["bell", "dagger-axe", "ding", "wine beaker"],
+#     "origin": ["chinese"],
+#     "pose": ["dragging itself forward on two forelegs, swallowing a man"],
+#     "race": ["taotie"],
+#     "role": ["devourer"],
+#     "weapons": ["bite", "claws", "horns"]}}
+#  ]}
+# ///

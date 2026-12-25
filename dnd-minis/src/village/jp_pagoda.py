@@ -309,3 +309,15 @@ jp_pagoda.open_view = (("top",), ("top", "tier2"), ("top", "tier2", "tier1"))
 JP_PAGODA = {
     "jp_pagoda": ("Three-Storey Pagoda", (2, 2), jp_pagoda),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_pagoda.py",
+#  "items": [
+#   {"id": "village:jp_pagoda", "name": "Three-Storey Pagoda", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_pagoda.jpg", "function": "jp_pagoda",
+#    "tags": {
+#     "environment": ["temple", "urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

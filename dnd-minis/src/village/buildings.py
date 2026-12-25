@@ -1268,7 +1268,51 @@ from village.hell_citadel import HELL_CITADEL  # noqa: E402
 
 BUILDINGS.update(filled(HELL_CITADEL))
 
+# Infernal Citadel (#229), batch 2: Bone Spire (#233), Summoning Tower (#235), Infernal Obelisk (#236)
+from village.hell_towers import HELL_TOWERS  # noqa: E402
+
+BUILDINGS.update(filled(HELL_TOWERS))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
 BUILDINGS.update(engraved(BUILDINGS))
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/buildings.py",
+#  "items": [
+#   {"id": "village:cottage", "name": "Thatched Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/cottage.jpg", "function": "cottage",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:forge", "name": "Blacksmith Forge", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forge.jpg", "function": "forge",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:general_store", "name": "General Store", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/general_store.jpg", "function": "store",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:market_stall", "name": "Market Stall", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/market_stall.jpg", "function": "market_stall",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:tavern", "name": "Tavern / Inn", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/tavern.jpg", "function": "tavern",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:temple", "name": "Temple / Shrine", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/temple.jpg", "function": "temple",
+#    "tags": {
+#     "environment": ["temple", "urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:watchtower", "name": "Watchtower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/watchtower.jpg", "function": "watchtower",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:well", "name": "Well", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/well.jpg", "function": "well",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

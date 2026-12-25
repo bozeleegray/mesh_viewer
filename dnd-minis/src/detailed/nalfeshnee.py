@@ -262,3 +262,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nalfeshnee.py",
+#  "items": [
+#   {"id": "detail:nalfeshnee", "name": "Nalfeshnee", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/nalfeshnee.jpg", "hp": 184, "armor_class": 18, "challenge": 13.0, "stat_block": "Nalfeshnee (SRD 5.1)", "engraved": "HP 184",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss"],
+#     "features": ["boar head", "bristles", "halo of light", "hooves", "mane", "obese", "small wings", "tusks"],
+#     "gear": ["broken cage", "judgment seat", "prisoner bones"],
+#     "immunity": ["poison"],
+#     "pose": ["lumbering, claws raised"],
+#     "race": ["nalfeshnee"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["spellcaster"],
+#     "weapons": ["claws", "spells", "tusks"]}}
+#  ]}
+# ///

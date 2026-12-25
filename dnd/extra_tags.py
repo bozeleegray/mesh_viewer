@@ -116,6 +116,7 @@ BUILDING_SETS = {
     "forest": ("forest", "forest"), "mtn": ("mountain", "mountain"), "swamp": ("swamp", "swamp"),
     "capital": ("capital", "urban"), "jp": ("japanese", "urban"), "rustic": ("rustic", "urban"),
     "jungle": ("jungle", "jungle urban"), "ud": ("underdark", "underdark urban"),  # Jungle Temple City, Underdark Cavern City
+    "hell": ("infernal", "nine-hells urban"),  # Infernal Citadel
     "": ("rustic", "urban"),
 }
 # Added when the word occurs in the display name of a building.
@@ -126,13 +127,16 @@ BUILDING_WORDS = {
 PROPS = {"gravestones": "tomb", "tree": "forest"}  # every other prop: "any"
 
 MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
-    "camp_bandit": "forest", "cave_limestone": "caves water",
+    "camp_bandit": "forest", "canyon_desert": "desert ruins tomb", "cave_limestone": "caves water",
     "cave_sea": "coast caves water", "crypt_barrow": "grassland tomb",
-    "mine_abandoned": "caves mountain", "river_ford": "grassland forest water", "ruin_watchtower": "grassland hills ruins",
-    "trail_forest_ambush": "forest", "underworld_fungal": "underdark caves", "village_rustic": "urban",
+    "mine_abandoned": "caves mountain", "river_ford": "grassland forest water", "pass_mountain": "arctic mountain",
+    "ruin_watchtower": "grassland hills ruins", "trail_forest_ambush": "forest",
+    "underworld_chasm": "underdark caves water", "underworld_fungal": "underdark caves", "village_rustic": "urban",
+    "village_infernal": "nine-hells urban",
 }
 
 # key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block
 # that is neither the figure's name nor a stand-in named in parentheses. Picked by the hit points engraved.
 STAT_BLOCKS = {
+    "merfolk_wavebender_breaker": "Merfolk Wavebender",
 }

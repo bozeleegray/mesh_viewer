@@ -236,3 +236,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/swarm_of_rats.py",
+#  "items": [
+#   {"id": "detail:swarm_of_rats", "name": "Swarm of Rats", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 8.0, "preview": "dnd-minis/previews/detail/swarm_of_rats.jpg", "hp": 24, "armor_class": 10, "challenge": 0.25, "stat_block": "Swarm of Rats (SRD 5.1)", "engraved": "HP 24",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "forest", "ruins", "sewer", "swamp", "urban"],
+#     "features": ["climbing", "swarm", "tails", "whiskers"],
+#     "gear": ["bone", "cheese", "grate"],
+#     "pose": ["pouring out of a drain"],
+#     "race": ["swarm of rats"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["swarm"],
+#     "weapons": ["bites"]}}
+#  ]}
+# ///

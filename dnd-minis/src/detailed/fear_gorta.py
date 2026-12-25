@@ -320,3 +320,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fear_gorta.py",
+#  "items": [
+#   {"id": "detail:fear_gorta", "name": "Fear Gorta", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/fear_gorta.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland", "hills", "shadowfell", "urban"],
+#     "features": ["bald", "bare feet", "basket", "beggar", "emaciated", "hungry grass", "lazy beds", "potato blight", "ribs", "skull face", "thin beard"],
+#     "gear": ["basket", "blackthorn stick", "frieze coat", "rope belt"],
+#     "origin": ["irish"],
+#     "pose": ["stooped over a blackthorn stick, holding out an empty hand to beg"],
+#     "race": ["fear gorta"],
+#     "role": ["famine phantom"],
+#     "weapons": ["blackthorn stick"]}}
+#  ]}
+# ///

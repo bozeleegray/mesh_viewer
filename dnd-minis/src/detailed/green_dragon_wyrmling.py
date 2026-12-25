@@ -24,3 +24,22 @@ def build(seed=7502):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/green_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:green_dragon_wyrmling", "name": "Green Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/green_dragon_wyrmling.jpg", "hp": 38, "armor_class": 17, "challenge": 2.0, "stat_block": "Green Dragon Wyrmling (SRD 5.1)", "engraved": "HP 38",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["piercing", "poison"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["claws", "crest", "frills", "horns", "open mouth", "scales", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["poison"],
+#     "pose": ["rearing"],
+#     "race": ["green dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

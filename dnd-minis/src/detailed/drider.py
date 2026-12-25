@@ -255,3 +255,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/drider.py",
+#  "items": [
+#   {"id": "detail:drider", "name": "Drider", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/drider.jpg", "hp": 123, "armor_class": 19, "challenge": 6.0, "stat_block": "Drider (SRD 5.1)", "engraved": "HP 123",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "poison", "slashing"],
+#     "environment": ["feywild", "ruins", "underdark"],
+#     "features": ["eight legs", "long hair", "pointed ears", "spider body", "webs"],
+#     "gear": ["scimitar"],
+#     "pose": ["rearing, blade drawn back"],
+#     "race": ["drider"],
+#     "role": ["skirmisher"],
+#     "weapons": ["bite", "scimitar"]}}
+#  ]}
+# ///

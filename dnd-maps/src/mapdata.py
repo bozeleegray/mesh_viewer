@@ -64,6 +64,10 @@ TERRAIN = {
     "basalt": dict(fill="basalt", hatch=None, difficult=False, blocked=False, smooth=False),
     "lava": dict(fill="lava", hatch="waves2", difficult=False, blocked=True, smooth=True),
     "citadel_wall": dict(fill="basalt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    # mountain and desert kinds (#39, #47): loose stone, loose snow and quicksand are difficult
+    "scree": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "loose_snow": dict(fill="snow", hatch=None, difficult=True, blocked=False, smooth=True),
+    "quicksand": dict(fill="mud", hatch="dots", difficult=True, blocked=False, smooth=True),
     # underground kinds (#40, #42): dripstone fields (half cover), slick pool rims, spongy fungus mat,
     # firm lichen paths and the spore field (a hazard on spongy ground)
     "stalagmites": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=False),
@@ -82,6 +86,7 @@ ORGANIC = {
     "forest_floor": 0.3, "field": 0.04, "hedge": 0.08, "reeds": 0.3, "gravel": 0.25,
     "ash_drift": 0.3, "lava": 0.16, "basalt": 0.0, "citadel_wall": 0.0,
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
+    "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
 }
 
 

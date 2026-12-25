@@ -219,3 +219,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hezrou.py",
+#  "items": [
+#   {"id": "detail:hezrou", "name": "Hezrou", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/hezrou.jpg", "hp": 136, "armor_class": 16, "challenge": 8.0, "stat_block": "Hezrou (SRD 5.1)", "engraved": "HP 136",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss"],
+#     "features": ["gaping jaws", "slime", "spines", "toad head", "warts", "webbed claws"],
+#     "immunity": ["poison"],
+#     "pose": ["hunched, claws spread"],
+#     "race": ["hezrou"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

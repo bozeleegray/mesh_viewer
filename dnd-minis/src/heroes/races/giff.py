@@ -47,3 +47,8 @@ class Giff(RaceKit):
 
 
 KIT = Giff()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/giff.py", "race": {"key": "giff", "name": "Giff"}}
+# ///

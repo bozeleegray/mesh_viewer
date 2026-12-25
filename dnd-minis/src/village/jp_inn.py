@@ -340,3 +340,15 @@ jp_inn.open_view = (("roof",), ("roof", "upper"))
 JP_INN = {
     "jp_inn": ("Inn", (3, 2), jp_inn),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_inn.py",
+#  "items": [
+#   {"id": "village:jp_inn", "name": "Inn", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_inn.jpg", "function": "jp_inn",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

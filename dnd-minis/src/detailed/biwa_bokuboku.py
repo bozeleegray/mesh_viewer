@@ -223,3 +223,21 @@ def build(seed=4949):
 def measure_height(m):
     """Top of the lute head's pegbox above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/biwa_bokuboku.py",
+#  "items": [
+#   {"id": "detail:biwa_bokuboku", "name": "Biwa-bokuboku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/biwa_bokuboku.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["temple"],
+#     "features": ["lute head", "monk's robes", "musician"],
+#     "gear": ["biwa", "plectrum", "staff", "straw hat"],
+#     "origin": ["japanese"],
+#     "pose": ["seated on a mat playing a biwa"],
+#     "race": ["biwa_bokuboku"],
+#     "role": ["tsukumogami"]}}
+#  ]}
+# ///

@@ -531,55 +531,90 @@ def _hip(F, u0, v0, u1, v1, rng, k=0.42, vents=()):
 
 
 def _f_bone(F, rng, top):
+    """Bone Spire as modelled (#233): a round flesh tower of 21 mm radius on a paved plate, eight winding ribs."""
     x, y = F.pt(1, 1)
-    F.solid(O.fix(Polygon([(x + (0.93 if k % 2 else 0.8) * math.cos(math.pi / 9 * k), y + (0.93 if k % 2 else 0.8) * math.sin(math.pi / 9 * k)) for k in range(18)])), FLESH, 1.2, 0.35)
+    _pave(F.cv, F.ctx, F.rect(0.02, 0.02, 1.98, 1.98), rng, 0.34)
+    for k in range(8):                                                # claws lying out from the foot
+        a = 22.5 + 45 * k
+        F.horn(1 + 0.86 * math.cos(math.radians(a)), 1 + 0.86 * math.sin(math.radians(a)), 0.24, a + 18, 0.05, BONE)
+    F.solid(O.fix(Polygon([(x + (0.84 if k % 2 else 0.77) * math.cos(math.pi / 8 * k), y + (0.84 if k % 2 else 0.77) * math.sin(math.pi / 8 * k)) for k in range(16)])), FLESH, 1.2, 0.35)
     if not top:
-        _pave(F.cv, F.ctx, F.disc(1, 1, 0.66), rng, 0.3)
-        _ink(F.cv, F.ctx, F.disc(1, 1, 0.66), 1.0)
-        for k in range(9):                                            # stair of ribs round the wall
-            a = math.radians(200 + 18 * k)
-            N.polyline(F.cv, F.ctx, [(x + 0.42 * math.cos(a), y + 0.42 * math.sin(a)), (x + 0.66 * math.cos(a), y + 0.66 * math.sin(a))], BONE, 5)
-        for u, v in ((0.75, 1.3), (1.3, 1.25), (1.25, 0.7)):          # hanging cocoons
-            F.solid(F.disc(u, v, 0.11), H("#c9a79a"), 0.7)
-        F.flat(F.rect(0.36, 1.55, 0.72, 1.9), FLOOR[2])
-    for k in range(9):                                                # spiral ribs
-        a0 = 2 * math.pi * k / 9
-        pts = [(x + (0.95 - t * (0.85 if top else 0.27)) * math.cos(a0 + t * 1.3), y + (0.95 - t * (0.85 if top else 0.27)) * math.sin(a0 + t * 1.3)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+        ins = F.disc(1, 1, 0.61)
+        _pave(F.cv, F.ctx, ins, rng, 0.26)
+        ST.edge_wash(F.cv, F.ctx, ins, STONE_DARK, 0.16, 0.4, 4)
+        _ink(F.cv, F.ctx, ins, 1.0)
+        for k in range(11):                                           # stair round the back wall
+            a0, a1 = (math.radians(F.ang(-190 + 17 * q)) for q in (k, k + 0.9))
+            F.flat(O.fix(Polygon([(x + r * math.cos(a), y + r * math.sin(a)) for r, a in ((0.6, a0), (0.6, a1), (0.42, a1), (0.42, a0))])), FLOOR[k % 3], 0.6)
+        F.flat(F.rect(0.76, 1.52, 1.24, 1.9), FLOOR[2])               # the mouth
+        for k in range(4):
+            F.horn(0.82 + 0.12 * k, 1.84, 0.12, -90, 0.035, BONE)
+    for k in range(8):                                                # spiral ribs
+        a0 = math.radians(F.ang(22.5 + 45 * k))
+        if not top and k == 1:                                        # would cross the mouth
+            continue
+        pts = [(x + (0.84 - t * (0.74 if top else 0.2)) * math.cos(a0 + t * (1.5 if top else 0.35)), y + (0.84 - t * (0.74 if top else 0.2)) * math.sin(a0 + t * (1.5 if top else 0.35))) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
         N.polyline(F.cv, F.ctx, pts, C["ink"], 6)
         N.polyline(F.cv, F.ctx, pts, BONE, 4.2)
     if top:
-        F.flat(F.disc(1, 1, 0.14), STONE_DARK)
+        F.flat(F.disc(1, 1, 0.1), STONE_DARK)
+        for k, (u, v) in enumerate(((0.2, 0.2), (1.8, 0.2), (1.8, 1.8), (0.2, 1.8))):      # cocoons and cages on claw arms
+            N.polyline(F.cv, F.ctx, [F.pt(1 + (u - 1) * 0.72, 1 + (v - 1) * 0.72), F.pt(u, v)], BONE, 3.4)
+            F.solid(F.disc(u, v, 0.1), H("#c9a79a") if k % 2 else IRON, 0.8, 0.12)
 
 
 def _f_summon(F, rng, top):
-    F.shell(rng, [("f", 0.5)], 0.14)
+    """Summoning Tower as modelled (#235): tower 33 mm square; the stair climbs the right side, the back and the left."""
+    _pave(F.cv, F.ctx, F.rect(0.02, 0.02, 1.98, 1.98), rng, 0.36)
+    a, b = 0.35, 1.65
+    n = 12
+    F.solid(F.rect(b - 0.02, 0.08, 1.92, b), STONE, 1.0, 0.1)
+    for k in range(n):                                                # right flight, up towards the back
+        v = b - (b - a) * k / n
+        F.flat(F.rect(b + 0.02, v - (b - a) / n, 1.9, v), FLOOR[k % 3], 0.5)
+    F.solid(F.rect(b + 0.02, 0.1, 1.9, a), FLOOR[1], 0.7, 0.05)
+    F.solid(F.rect(a, 0.1, b, a), STONE, 1.0, 0.1)
+    for k in range(n):                                                # back flight, up towards the left
+        u = b - (b - a) * k / n
+        F.flat(F.rect(u - (b - a) / n, 0.12, u, a - 0.02), FLOOR[k % 3], 0.5)
     if top:
-        F.solid(F.rect(0.08, 0.08, 1.92, 1.92), FLOOR[0], 1.4, 0.4)
-        for k in range(3):                                            # external stair
-            F.flat(F.rect(0.1 + 0.16 * k, 1.75, 0.26 + 0.16 * k, 1.92), FLOOR[k], 0.6)
-        x, y = F.pt(1, 0.98)
-        _circle(F.cv, F.ctx, {"center": (x, y), "radius": 0.68}, rng)
-    else:
-        F.flat(F.rect(0.25, 0.2, 1.75, 0.36), WOOD)                   # library
-        for k in range(11):
-            F.flat(F.rect(0.28 + 0.13 * k, 0.22, 0.38 + 0.13 * k, 0.34), rng.choice([CLOTH, H("#54606e"), PAPER, H("#6f6a3a")]), 0.3)
-        F.flat(F.rect(1.15, 1.05, 1.8, 1.8), H("#7d747b"), 0.9)       # binding cell
-        for k in range(5):
-            F.flat(F.rect(1.12, 1.1 + 0.15 * k, 1.18, 1.15 + 0.15 * k), IRON, 0.4)
-        F.mark(1, 1.5, 1.45, 0.2, LAVA_HOT, 1.6)
-        F.solid(F.rect(0.3, 0.65, 0.8, 0.9), WOOD)
-        F.flat(F.rect(0.42, 0.7, 0.62, 0.84), PAPER, 0.5)
-    for u, v in ((0.2, 0.2), (1.8, 0.2), (0.2, 1.8), (1.8, 1.8)):     # horned pillars
-        if top:
-            F.solid(F.disc(u, v, 0.13), STONE, 0.9, 0.12)
-            F.horn(u, v, 0.25, math.degrees(math.atan2(1 - v, 1 - u)), 0.05, BONE)
+        F.solid(F.rect(0.08, 0.1, a, a), FLOOR[1], 0.7, 0.2)
+        for k in range(n):                                            # left flight, up to the platform at the front
+            v = a + (b - a) * k / n
+            F.solid(F.rect(0.08, v, a, v + (b - a) / n), FLOOR[k % 3], 0.5, 0.0)
+        plat = F.rect(a, a, b, b)
+        F.solid(plat, STONE, 1.4, 0.4)
+        _pave(F.cv, F.ctx, F.rect(a + 0.07, a + 0.07, b - 0.07, b - 0.07), rng, 0.3)
+        x, y = F.pt(1, 1)
+        _circle(F.cv, F.ctx, {"center": (x, y), "radius": 0.46}, rng)
+        q = [(a + 0.09, a + 0.09), (b - 0.09, a + 0.09), (b - 0.09, b - 0.09), (a + 0.09, b - 0.09)]
+        for i in range(4):
+            F.chain(q[i], q[(i + 1) % 4])
+        for u, v in q:                                                # horned pillars
+            F.solid(F.disc(u, v, 0.1), STONE, 0.9, 0.12)
+            F.horn(u, v, 0.18, math.degrees(math.atan2(v - 1, u - 1)), 0.04, BONE)
+        return
+    F.solid(F.rect(a, a, b, b), STONE, 1.4, 0.2)
+    ins = F.rect(a + 0.13, a + 0.13, b - 0.13, b - 0.13)
+    _pave(F.cv, F.ctx, ins, rng, 0.28)
+    ST.edge_wash(F.cv, F.ctx, ins, STONE_DARK, 0.14, 0.4, 4)
+    _ink(F.cv, F.ctx, ins, 1.0)
+    F.flat(F.rect(0.76, b - 0.14, 1.24, b + 0.02), FLOOR[2])          # door
+    F.mark(1, 1, 0.72, 0.15, LAVA_HOT, 1.4)                           # binding cell at the back, behind bars
+    F.flat(F.rect(a + 0.13, 0.95, b - 0.13, 0.99), IRON, 0.5)
+    for k in range(9):
+        F.flat(F.disc(a + 0.2 + 0.1125 * k, 0.97, 0.03), IRON, 0.5)
+    for u in (0.8, 1.2):                                              # shackles on the back wall
+        F.flat(F.disc(u, a + 0.17, 0.035), IRON, 0.5)
+    for u, v, g in ((a, b, 100), (b, b, 80), (a, 0.75, 180), (a, 1.3, 180)):    # talon buttresses
+        F.horn(u, v, 0.26, g, 0.06, STONE)
 
 
 def _f_obelisk(F, rng, top):
     F.solid(F.rect(0.08, 0.08, 0.92, 0.92), STONE_LIGHT, 1.1, 0.1)
     for k in range(4):
         a = math.radians(45 + 90 * k)
-        F.skull(0.5 + 0.44 * math.cos(a), 0.5 + 0.4 * math.sin(a), 0.055)
+        F.horn(0.5 + 0.36 * math.cos(a), 0.5 + 0.36 * math.sin(a), 0.2, 45 + 90 * k, 0.05, STONE_DARK)      # claw horns of the die
     F.solid(F.rect(0.24, 0.24, 0.76, 0.76), STONE, 1.1, 0.4)
     x, y = F.pt(0.5, 0.5)
     q = [F.pt(u, v) for u, v in ((0.24, 0.24), (0.76, 0.24), (0.76, 0.76), (0.24, 0.76))]

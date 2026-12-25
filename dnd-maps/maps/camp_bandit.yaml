@@ -155,3 +155,13 @@ routes:
   - {name: west opening, width: 2, rect: J17-M18, from: J17, to: L17}
   - {name: south opening, width: 2, rect: V26-W28, from: V26, to: V27}
   - {name: "fire to captain's tent", width: 1, rect: W16-AH18, from: X16, to: AF16}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/camp_bandit.yaml",
+#  "items": [
+#   {"id": "maps:camp_bandit", "name": "Bandit Camp", "kind": "map", "preview": "dnd-maps/previews/camp_bandit_player.png", "description": "A stolen cart, a locked pen and a ring of sharpened stakes in the deep woods", "uses": {"detail:bandit_captain": 1, "detail:bandit_crossbow": 3, "detail:bandit_dagger": 4, "detail:farmer": 1, "detail:wolf": 2},
+#    "tags": {
+#     "environment": ["forest"]}}
+#  ]}
+# ///

@@ -84,3 +84,8 @@ class Lizardfolk(RaceKit):
 
 KIT = Lizardfolk()
 KIT.tail = None
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/lizardfolk.py", "race": {"key": "lizardfolk", "name": "Lizardfolk"}}
+# ///

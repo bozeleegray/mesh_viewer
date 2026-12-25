@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
 from manifold3d import Manifold, Mesh  # noqa: E402
 
+import embedded  # noqa: E402
 from detailkit import config  # noqa: E402
 from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
@@ -73,7 +74,8 @@ def main(argv=None):
     suffix = ("_fdm" if a.fdm else "") + ("_draft" if a.quality == "draft" else "")
     failed = []
     for k in keys:
-        name, (nx, ny), fn, cls = catalog[k]
+        # a file imported on its own is in no roster
+        name, (nx, ny), fn, cls = catalog.get(k) or embedded.building(k) or catalog[k]
         t = time.time()
         raw = {pn: clean(m) for pn, m in fn().items()}
         welded = {pn: weld(m) for pn, m in raw.items()}

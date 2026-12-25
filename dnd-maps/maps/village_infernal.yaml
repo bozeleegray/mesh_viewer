@@ -294,3 +294,13 @@ encounter_text: >-
   If the alarm slab T3 sounds, the horned devils close the avenue from both sides and the barracks turn out two
   rounds later. The pit fiend waits on the terrace and talks first. As a straight battle this is a fight for
   high-level characters: use the gate, one court or the terrace alone for a smaller one.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_infernal.yaml",
+#  "items": [
+#   {"id": "maps:village_infernal", "name": "Infernal Citadel", "kind": "map", "preview": "dnd-maps/previews/village_infernal_player.png", "description": "A devil's court of basalt and iron above a river of fire", "uses": {"detail:barbed_devil": 2, "detail:bearded_devil": 2, "detail:bone_devil": 1, "detail:chain_devil": 1, "detail:cultist": 2, "detail:hell_hound": 2, "detail:horned_devil": 2, "detail:ice_devil": 1, "detail:imp": 2, "detail:magma_mephit": 2, "detail:pit_fiend": 1, "detail:spined_devil": 2, "detail:succubus": 1, "detail:tiefling_warlock": 1, "village:hell_bone_spire": 1, "village:hell_gatehouse": 1, "village:hell_obelisk": 3, "village:hell_summoning_tower": 1, "village:hell_throne_hall": 1, "village:hell_wall": 4, "village:hell_wall_corner": 4, "village:hell_wall_tower": 7},
+#    "tags": {
+#     "environment": ["nine-hells", "urban"]}}
+#  ]}
+# ///

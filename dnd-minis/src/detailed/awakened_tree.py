@@ -320,3 +320,23 @@ def build(seed=1101):
         if q.volume() > 0.5:
             raise RuntimeError(f"detached piece of {q.volume():.2f} mm3 at {q.bounding_box()}")
     return parts[0]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/awakened_tree.py",
+#  "items": [
+#   {"id": "detail:awakened_tree", "name": "Awakened Tree", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/awakened_tree.jpg", "hp": 59, "armor_class": 13, "challenge": 2.0, "stat_block": "Awakened Tree (SRD 5.1)", "engraved": "HP 59",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest"],
+#     "features": ["axe stuck in the trunk", "bare crown", "bird's nest", "bracket fungus", "crawling roots", "cut logs", "hollow mouth with splinter teeth", "knothole eyes", "stump", "twisted trunk"],
+#     "pose": ["crawling forward on its roots, one bough raised to strike, the other reaching low"],
+#     "race": ["awakened tree"],
+#     "resistance": ["bludgeoning", "piercing"],
+#     "role": ["vengeful old oak"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["boughs", "slam"]}}
+#  ]}
+# ///

@@ -196,3 +196,22 @@ def build(seed=2207):
 def measure_height(m):
     """Crown of the hovering head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/manananggal.py",
+#  "items": [
+#   {"id": "detail:manananggal", "name": "Manananggal", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/manananggal.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["grassland"],
+#     "features": ["bat wings", "entrails", "long hair", "long tongue", "severed torso", "standing lower half"],
+#     "gear": ["wrap skirt"],
+#     "origin": ["philippine"],
+#     "pose": ["hovering above her own severed legs, wings raised, claws reaching"],
+#     "race": ["manananggal"],
+#     "role": ["predator"],
+#     "weapons": ["claws", "tongue"]}}
+#  ]}
+# ///

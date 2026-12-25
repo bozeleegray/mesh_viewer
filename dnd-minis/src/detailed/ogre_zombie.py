@@ -343,3 +343,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ogre_zombie.py",
+#  "items": [
+#   {"id": "detail:ogre_zombie", "name": "Ogre Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ogre_zombie.jpg", "hp": 85, "armor_class": 8, "challenge": 2.0, "stat_block": "Ogre Zombie (SRD 5.1)", "engraved": "HP 85",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["ruins", "shadowfell", "temple", "tomb"],
+#     "features": ["broken arm", "exposed ribs", "rotting", "slack jaw"],
+#     "gear": ["club", "loincloth"],
+#     "immunity": ["poison"],
+#     "pose": ["shambling, dragging a club"],
+#     "race": ["ogre zombie"],
+#     "role": ["brute"],
+#     "weapons": ["club"]}}
+#  ]}
+# ///

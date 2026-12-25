@@ -477,3 +477,22 @@ def build(seed=1773):
 def measure_height(m):
     """Crown of the middle head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cerberus.py",
+#  "items": [
+#   {"id": "detail:cerberus", "name": "Cerberus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.7, "preview": "dnd-minis/previews/detail/cerberus.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["nine-hells", "tomb"],
+#     "features": ["broken gate", "claws", "honey-cake", "mane of snakes", "serpent tail", "snarl", "three heads"],
+#     "gear": ["broken chain", "iron collars"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["planted before the gate, three heads fanned out and snarling"],
+#     "race": ["cerberus"],
+#     "role": ["guardian"],
+#     "weapons": ["bites", "serpent tail"]}}
+#  ]}
+# ///

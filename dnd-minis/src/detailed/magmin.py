@@ -212,3 +212,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/magmin.py",
+#  "items": [
+#   {"id": "detail:magmin", "name": "Magmin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/magmin.jpg", "hp": 9, "armor_class": 14, "challenge": 0.5, "stat_block": "Magmin (SRD 5.1)", "engraved": "HP 9",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["fire"],
+#     "environment": ["caves", "desert", "laboratory", "mountain", "plane-of-fire"],
+#     "features": ["cracked crust", "flame crown", "grin", "magma body"],
+#     "immunity": ["fire"],
+#     "pose": ["capering, flame raised"],
+#     "race": ["magmin"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["arsonist"],
+#     "weapons": ["ignited touch"]}}
+#  ]}
+# ///

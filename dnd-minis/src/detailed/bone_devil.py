@@ -306,3 +306,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bone_devil.py",
+#  "items": [
+#   {"id": "detail:bone_devil", "name": "Bone Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/bone_devil.jpg", "hp": 142, "armor_class": 19, "challenge": 9.0, "stat_block": "Bone Devil (SRD 5.1)", "engraved": "HP 142",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "poison", "slashing"],
+#     "environment": ["nine-hells"],
+#     "features": ["horns", "membrane wings", "ribs", "scorpion tail", "skeletal", "skull face"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["stalking, tail arched to strike"],
+#     "race": ["bone devil"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["enforcer"],
+#     "weapons": ["claws", "sting"]}}
+#  ]}
+# ///

@@ -75,3 +75,8 @@ class Tiefling(RaceKit):
 
 
 KIT = Tiefling()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/tiefling.py", "race": {"key": "tiefling", "name": "Tiefling"}}
+# ///

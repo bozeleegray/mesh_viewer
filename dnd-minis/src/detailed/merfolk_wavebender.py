@@ -350,3 +350,21 @@ def build(seed=1143):
 def measure_height(m):
     """Top of the skull above the base top (crown and water excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/merfolk_wavebender.py",
+#  "items": [
+#   {"id": "detail:merfolk_wavebender", "name": "Merfolk Wavebender", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/merfolk_wavebender.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "environment": ["coast", "water"],
+#     "features": ["fin ears", "fish tail", "fluke", "forearm fins", "long hair", "scales", "water magic"],
+#     "gear": ["coral crown", "pearl belt", "scale bodice", "shell necklace"],
+#     "pose": ["risen from the swell, sweeping a ribbon of water round her and over her raised hand"],
+#     "race": ["merfolk"],
+#     "role": ["caster"],
+#     "weapons": ["water ribbon"]}}
+#  ]}
+# ///

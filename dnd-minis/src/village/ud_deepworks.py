@@ -593,3 +593,22 @@ UD_DEEPWORKS = {
     "ud_ore_works": ("Ore Lift and Crusher", (2, 2), ore_works),
     "ud_deep_barracks": ("Deep-Dwarf Barracks", (3, 2), deep_barracks),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ud_deepworks.py",
+#  "items": [
+#   {"id": "village:ud_deep_barracks", "name": "Deep-Dwarf Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_deep_barracks.jpg", "function": "deep_barracks",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_lava_forge", "name": "Magma Forge", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_lava_forge.jpg", "function": "lava_forge",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}},
+#   {"id": "village:ud_ore_works", "name": "Ore Lift and Crusher", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ud_ore_works.jpg", "function": "ore_works",
+#    "tags": {
+#     "environment": ["underdark", "urban"],
+#     "set": ["underdark"]}}
+#  ]}
+# ///

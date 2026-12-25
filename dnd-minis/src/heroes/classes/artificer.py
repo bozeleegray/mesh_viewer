@@ -407,3 +407,8 @@ class Artificer(ClassKit):
 
 
 KIT = Artificer()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/artificer.py", "class": {"key": "artificer", "name": "Artificer"}}
+# ///

@@ -278,3 +278,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/chain_devil.py",
+#  "items": [
+#   {"id": "detail:chain_devil", "name": "Chain Devil", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/chain_devil.jpg", "hp": 85, "armor_class": 16, "challenge": 8.0, "stat_block": "Chain Devil (SRD 5.1)", "engraved": "HP 85",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["slashing"],
+#     "environment": ["nine-hells"],
+#     "features": ["barbed hooks", "chain-wrapped", "grimace", "lashing chains"],
+#     "gear": ["chains", "hooks", "iron ring", "manacle"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["striding, chains lashing"],
+#     "race": ["chain devil"],
+#     "resistance": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "role": ["tormentor"],
+#     "weapons": ["chains", "hooks"]}}
+#  ]}
+# ///

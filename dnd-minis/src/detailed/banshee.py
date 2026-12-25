@@ -231,3 +231,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/banshee.py",
+#  "items": [
+#   {"id": "detail:banshee", "name": "Banshee", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/banshee.jpg", "hp": 58, "armor_class": 12, "challenge": 4.0, "stat_block": "Banshee (Monster Manual 2014)", "engraved": "HP 58",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic", "psychic"],
+#     "environment": ["tomb"],
+#     "features": ["incorporeal", "pointed ears", "streaming hair", "torn gown", "wailing"],
+#     "gear": ["gown"],
+#     "immunity": ["cold", "necrotic", "poison"],
+#     "origin": ["irish"],
+#     "pose": ["wailing, hands to head"],
+#     "race": ["banshee"],
+#     "resistance": ["acid", "bludgeoning", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["haunter"],
+#     "weapons": ["corrupting touch", "wail"]}}
+#  ]}
+# ///

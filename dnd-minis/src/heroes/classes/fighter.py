@@ -204,3 +204,8 @@ class Fighter(ClassKit):
 
 
 KIT = Fighter()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/fighter.py", "class": {"key": "fighter", "name": "Fighter"}}
+# ///
