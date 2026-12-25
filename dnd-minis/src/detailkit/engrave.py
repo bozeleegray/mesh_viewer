@@ -87,6 +87,7 @@ HP = {
     "arcanaloth": None,  # no SRD stat block
     "mezzoloth": None,  # no SRD stat block
     "nycaloth": None,  # no SRD stat block
+    "jar_jinni": None,  # folklore, no SRD stat block
     "bakeneko": "Folklore",
     "barbed_devil": "HP 110",
     "spined_devil": None,  # no SRD stat block
@@ -298,6 +299,7 @@ HP = {
     "taotie": "Myth",
     "okubi": "Folklore",
     "girtablilu": "Myth",
+    "girtablilu_warden": "Myth",
     "ubume": "Folklore",
     "baku": "Folklore",
     "yuki_onna": "Folklore",
