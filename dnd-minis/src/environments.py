@@ -215,6 +215,7 @@ ENVIRONMENTS = {
     "grick_ancient": ("assigned", ["caves", "forest", "ruins", "underdark"]),
     "ultroloth": ("assigned", ["abyss", "nine-hells"]),
     "poltergeist": ("assigned", ["ruins", "tomb", "urban"]),
+    "brazen_gorgon": ("assigned", ["forest", "grassland", "hills", "nine-hells", "temple"]),
     "cambion": ("assigned", ["nine-hells", "urban"]),
     "cockatrice_regent": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "swamp"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
