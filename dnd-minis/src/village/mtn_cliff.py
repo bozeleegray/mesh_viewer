@@ -19,9 +19,10 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from detailkit.sdf import Box, Displace, Ellipsoid, Noise3, field_from_ops, rot_matrix
+from detailkit.sdf import Box, Displace, Ellipsoid, field_from_ops, rot_matrix
 from village.mountain import rune_band
 from village.vkit import CLEAR, FLOOR, G, D, U, box, rod, cyl, cyl_x, cyl_y, door_leaf, opening_cut, opening_dress
+from village.vkit_terrain import crag as _crag
 
 YF = -8.0          # dressed facade plane
 XF = 17.0          # half-width of the facade recess
@@ -34,20 +35,6 @@ UX = 17.0                              # upper room half-width
 def F(m):
     """Facade-local (x, y into the rock from the facade plane, z) -> world."""
     return m.translate((0, YF, 0))
-
-
-def _crag(seed):
-    """Stratified rock displacement, biased outward so the rock only bulges past the core (which
-    keeps the room walls thick): long horizontal beds, broad bulges, ridged cracks, fine grain."""
-    n1, n2, n3, n4 = Noise3(3.2, seed), Noise3(4.5, seed + 1), Noise3(0.9, seed + 2), Noise3(9.0, seed + 3)
-
-    def f(X, Y, Z):
-        beds = -0.95 * (n1(X * 0.3, Y * 0.3, Z * 1.2) + 1.0) / 2
-        bulge = -0.95 * (n4(X, Y, Z * 0.7) + 1.0) / 2
-        cracks = 0.5 * np.abs(n2(X, Y * 0.6, Z * 0.5))
-        grain = 0.14 * n3(X, Y, Z)
-        return beds + bulge + cracks + grain
-    return f
 
 
 def rock_mass(seed, top=84.0):

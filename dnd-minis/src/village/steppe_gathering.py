@@ -25,7 +25,7 @@ from village.arctic_kit import stitch_seam
 from village.coast_trade import _scales
 from village.desert_kit import jar, lip_dims, lip_gap, open_sack, rug_stack
 from village.steppe_horses import _bucket, _clip, _lashing, _post, _ring, _rope, _sag
-from village.steppe_kit import (_EAGLE, GP, _relief, bedroll, bowl, chest, cloud_scroll, felt_rug, frame, grass_plate,
+from village.steppe_kit import (GP, bedroll, bowl, chest, cloud_scroll, eagle_relief, felt_rug, frame, grass_plate,
                                 hearth_ring, horse_relief, low_table, roof_profile, rope_coil, saddle_blanket, standard)
 from village.steppe_wagons import _arrow_basket, _sack, arrow
 from village.vkit import CYC, G, T, U, box, cyl, cyl_x, cyl_y, rod
@@ -36,12 +36,6 @@ ZUP = (0, 0, 1)
 def _ell(c, r, seg=24):
     """Ellipsoid of semi-axes r centred on c."""
     return Manifold.sphere(1.0, config.seg(seg)).scale(tuple(r)).translate(tuple(c))
-
-
-def eagle_relief(fr, width, h=None):
-    """The kit's spread-eagle motif, its outline turned counterclockwise: as listed in the kit it runs
-    clockwise, which CrossSection's positive fill rule turns into an empty relief."""
-    return _relief(_EAGLE[::-1], fr, width / 13.8, h or fdm_pick(0.4, 0.6))
 
 
 # ================================================================== #184 Festival Ring
@@ -118,17 +112,16 @@ def _war_drum(x, y, z, ang=0.0):
     return U(parts).rotate((0, 0, ang)).translate((x, y, 0))
 
 
-def _banner_eagles(x, y, zt, bw, bh):
-    """Eagles on both faces of a kit banner bw x bh whose pole at (x, y) ends at zt."""
+def _banner_back_eagle(x, y, zt, bw, bh):
+    """Eagle on the back of a kit banner bw x bh whose pole at (x, y) ends at zt (the kit puts one on the front)."""
     bt = fdm_pick(0.9, 1.2)
-    xm, zm = x + 0.5 + bw / 2, zt - 7.0 - bh / 2 + 0.5
-    return U([eagle_relief(frame((xm, y + s * bt / 2, zm), (-s, 0, 0), ZUP), bw - 1.2) for s in (-1, 1)])
+    return eagle_relief(frame((x + 0.5 + bw / 2, y + bt / 2, zt - 7.0 - bh / 2 + 0.5), (-1, 0, 0), ZUP), bw - 1.2)
 
 
 def _banner_stand(x, y, z, h, ang, rng):
     """Kit standard with an eagle banner on a cross-foot weighted with stones; the banner flies
     along ang degrees."""
-    parts = [standard(0, 0, z, h, rng, banner=(9.0, 15.0)), _banner_eagles(0, 0, z + h, 9.0, 15.0), cyl(0, 0, z - 0.2, 1.7, 2.6, 20, r2=1.2)]
+    parts = [standard(0, 0, z, h, rng, banner=(9.0, 15.0)), _banner_back_eagle(0, 0, z + h, 9.0, 15.0), cyl(0, 0, z - 0.2, 1.7, 2.6, 20, r2=1.2)]
     if config.FDM:                                                                            # core that fuses the tassel strands
         parts.append(cyl(0, 0, z + h - 4.6, 2.15, 4.2, 20, r2=1.5))
     ft = fdm_pick(0.7, 0.8)

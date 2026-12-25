@@ -15,7 +15,7 @@ Detail pass: rebuilt at full size (it was a small ringed barrel of a body, scale
 
 Base (rocky): a crag of split, ledged blocks, and scree.
 
-Feathers and rock use the constructions of the Thunderbird's detail pass (#1243).
+The feathers are the Thunderbird's (`thunderbird._feather`); the rock is its shard, stretched for the ledge.
 
 Myth creature (no SRD statistics).
 
@@ -30,6 +30,7 @@ from detailkit import config
 from detailkit.bases import base_dims, textured_base
 from detailkit.sdf import Ellipsoid, Field, Func, Noise3, Sphere, rot_matrix, smax
 from detailed.canine import FlatCone, _basis, _n
+from detailed.thunderbird import _feather, _grad, _limb
 from detailed.undead import Tube, spline
 
 META = {"name": "Anzû", "diam": 50.0, "size": "L", "height": 34.0, "color": (150, 118, 78)}
@@ -39,35 +40,6 @@ TAGS = {"category": "monster", "race": "anzu", "creature_type": "monstrosity", "
         "pose": "standing on two stags, wings spread, roaring"}
 HEAD_TOP = None
 SLAB = 2.2  # height of the ledge the stags lie on
-
-
-def _limb(pts, rs, n=6):
-    Q = np.array(spline(pts, n))
-    return Tube(Q, np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(rs)), rs), exact=True)
-
-
-def _feather(p, d, nrm, L, w, t, lift=0.0, sweep=0.0, barbs=0.0, point=4.0):
-    """A feather from p along d, its face toward nrm. lift: how far the tip curls toward nrm; sweep: how far it
-    curves sideways; barbs: depth of the slanting grooves; point: higher is blunter."""
-    p, d = np.asarray(p, float), _n(d)
-    nrm = _n(np.asarray(nrm, float) - d * float(np.dot(nrm, d)))
-    x = np.cross(d, nrm)
-
-    def fn(X, Y, Z):
-        dx, dy, dz = X - p[0], Y - p[1], Z - p[2]
-        u, v, h = (dx * e[0] + dy * e[1] + dz * e[2] for e in (x, d, nrm))
-        q = np.clip(v / L, 0.0, 1.0)
-        u, h = u - sweep * q * q, h - lift * q * q
-        half = w * np.sqrt(np.clip(1.0 - q ** point, 0, 1)) * (0.6 + 0.4 * np.minimum(1.0, q * 3))
-        au = np.abs(u)
-        face = np.abs(h) - t * (1 - 0.25 * np.clip(au / w, 0, 1) ** 2) - 0.13 * np.clip(1 - au / 0.24, 0, 1)
-        if barbs:  # half as deep for FDM, where they would thin the blade
-            s = (v - 1.1 * au) / 0.85
-            face = face + config.fdm_pick(barbs, barbs * 0.5) * (1 - np.abs(2 * (s - np.floor(s)) - 1)) * np.clip((au - 0.2) / 0.2, 0, 1)
-        return smax(smax(au - half, np.maximum(-v, v - L), 0.1), face, 0.16) * 0.8
-    m = w + abs(sweep) + abs(lift) + t + 0.2
-    e = p + d * L
-    return Func(fn, np.minimum(p, e) - m, np.maximum(p, e) + m)
 
 
 def _block(c, H, r, h, lean, seed, sides=6, slope=0.25, sx=1.0):
@@ -101,11 +73,6 @@ def _block(c, H, r, h, lean, seed, sides=6, slope=0.25, sx=1.0):
         return (d + 0.2 * q + 0.08 * n2(X, Y, Z)) * 0.8
     e = r * 1.7 + 1.0 + h * 0.35
     return Func(fn, (c[0] - e * sx, c[1] - e, H - 1.0), (c[0] + e * sx, c[1] + e, H + h + r * slope + 1.5))
-
-
-def _grad(f, p, e=0.35):
-    I = np.eye(3) * e
-    return _n(np.array([float((f.sample([p + I[i]]) - f.sample([p - I[i]]))[0]) for i in range(3)]))
 
 
 def _crag(f, H, seed):

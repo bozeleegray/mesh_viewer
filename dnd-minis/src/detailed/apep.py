@@ -4,7 +4,7 @@ it is in the temple texts: a great snake coiled on the desert floor, stabbed wit
 its head with the jaws open.
 
 Built on the Giant Poisonous Snake (`giant_snake.py`) in its 25 mm frame and scaled x1.9 onto the 50 mm
-base (as the Thunderbird is). Changes:
+base. Changes:
 - Body: a longer, heavier serpent: one and a half turns of flat coil spiralling inward round the base,
   the neck rising from the middle in an S. The keeled scales, ventral scutes and viper head with
   fangs, slit pupils and supraocular plates come from the snake, the gape a little narrower.
@@ -95,7 +95,7 @@ def build(seed=4711):
     try:
         gs.body_path, gs._rattle = body_path, tail_tip
         gs.textured_base = lambda D, kind, seed=0: (_Base(), H)
-        fig = gs.build(seed)
+        fig = gs.build_coil(seed)
     finally:
         gs.body_path, gs._rattle, gs.textured_base = orig[:3]
         gs.META.clear()

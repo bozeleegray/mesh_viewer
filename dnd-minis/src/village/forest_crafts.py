@@ -30,49 +30,19 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import CLEAR, G, T, D, U, bevel_plate, box, cyl, cyl_x, cyl_y, lip_frame, prism, rod
+from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, cyl_y, lip_frame, prism, rod
 from village.forest_small import PH, _bark_trunk, _chain, toadstool
 from village.forest_moonwell import _leaf, _rock
+from village.vkit_organic import leaf_plate as _leaf_plate
+from village.vkit_terrain import moss_plate
 
 XZ = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)   # prism: (a, b, e) -> (a, -e, b)
 
 
 # ------------------------------------------------------------------ shared helpers
 def _moss_plate(hx, hy, rng, keep_out=(), keep_box=(), n_tuft=30, n_leaf=18):
-    """Plate (half-sizes hx, hy) with a 45-degree top bevel, moss tufts and (resin) fallen leaves, kept off
-    the discs keep_out [(x, y, r)] and boxes keep_box [(x0, x1, y0, y1)]."""
-    plate = bevel_plate(-hx, hx, -hy, hy, PH, 0.6)
-
-    def free(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and \
-            all(not (x0 - r < x < x1 + r and y0 - r < y < y1 + r) for x0, x1, y0, y1 in keep_box) and \
-            abs(x) < hx - r - 0.8 and abs(y) < hy - r - 0.8
-
-    tufts, leaves = [], []
-    for _ in range(600):
-        x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-        r = float(rng.uniform(1.0, 2.2))
-        if free(x, y, r):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= n_tuft:
-            break
-    if not config.FDM:
-        for _ in range(600):
-            x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-            if free(x, y, 1.8):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.7, 0.85, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, PH - 0.05)))
-            if len(leaves) >= n_leaf:
-                break
-    return U([plate] + tufts + leaves)
-
-
-def _leaf_plate(R, p, L, W, t):
-    """Flat elliptic leaf L x W (half-axes), t thick with square edges, in the frame whose columns R are
-    (length, width, normal), centred on p."""
-    lf = Manifold.cylinder(t, 1.0, 1.0, config.seg(16)).scale((L, W, 1.0)).translate((0, 0, -t / 2))
-    return lf.transform(np.hstack([R, np.asarray(p, float).reshape(3, 1)]))
+    """Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate), kept off the discs and boxes given."""
+    return moss_plate(hx, hy, rng, keep_out, keep_box, n_tuft=n_tuft, n_leaf=n_leaf)
 
 
 def _shingle_frame(sdir, u, lift_deg=12.0):

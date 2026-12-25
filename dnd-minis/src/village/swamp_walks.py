@@ -17,6 +17,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import CLEAR, G, D, U, box, cyl, cyl_x, prism, rod
+from village.vkit_terrain import channel_outline, engrave_key
 from village.stilts import PIN_H, SOCKET_EXTRA, cross_brace, footing, handrail, ladder, lashing, pin_r, plank_platform, round_pile
 from village.swamp import WATER, _jar, lily_pad, punt, reeds, water_plate
 
@@ -244,7 +245,8 @@ def rope_bridge(seed=297):
     ar = 1.4
     z_hand = z_deck + 9.5
 
-    plate = water_plate(3, 1, rng, piles=[(x, y, PR) for x, y in land_piles] + [(x, y, ar) for x, y in anchors])
+    plate = water_plate(3, 1, rng, piles=[(x, y, PR) for x, y in land_piles] + [(x, y, ar) for x, y in anchors],
+                        deep=[channel_outline(0.5, 17.0, -G, G, bend=2.5)])      # a channel 1 mm lower under the span
     piles = [round_pile(x, y, 0.6, Z_P + 0.5, PR, rng, pin=False) for x, y in land_piles]
     posts = [round_pile(x, y, 0.6, z_hand + 1.6, ar, rng, pin=False) for x, y in anchors]
     feet = [footing(x, y, WATER, PR, rng) for x, y in land_piles] + [footing(x, y, WATER, ar, rng) for x, y in anchors]
@@ -297,11 +299,11 @@ def rope_bridge(seed=297):
         ties.append(lashing(x, y, z_hand - 0.8, ar))
         ties.append(lashing(x, y, z_deck + 0.3, ar, turns=1))
     deco = [reeds(-12.0, 9.0, 4, rng, spread=1.0, h=(4.0, 6.0)), reeds(15.0, -9.5, 4, rng, spread=1.0, h=(4.0, 6.0)),
-            lily_pad(-4.0, -5.0, 2.0, rng), lily_pad(9.0, 6.0, 1.8, rng), lily_pad(-20.0, 3.0, 1.6, rng)]
+            lily_pad(-15.5, -6.0, 2.0, rng), lily_pad(16.0, 6.0, 1.8, rng), lily_pad(-20.0, 3.0, 1.6, rng)]
     hx, hy = 1.5 * G - 0.05, G / 2 - 0.05
     bridge = U([plate, landings] + piles + posts + feet + braces + caps + planks + foot + hands + susp + ties + deco) \
         ^ box(-hx, hx, -hy, hy, -1, 100)
-    return {"bridge": bridge}
+    return {"bridge": engrave_key(bridge, "swamp_rope_bridge", 3 * G, G)}
 
 
 # ------------------------------------------------------------------ Fishing Platform (#299)

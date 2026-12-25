@@ -1,354 +1,314 @@
-"""Giant Centipede: a cave centipede rearing over an old skull, forcipules spread.
+"""Giant Centipede, Medium, 25 mm base: the front of its body reared like a cobra's, venom claws spread, over the
+skull of an earlier meal.
 
-A flattened trunk armoured with 21 broad, flat, overlapping tergites (rounded-rectangular plates wider than
-tall, each hind edge lifted over the next, with a lateral flange and paired paramedian sulci) over narrow
-sternites, winding in an S across a rocky cave floor; the front third rears up over a half-buried human skull,
-two pairs of legs gripping its crown. A flat, rounded shield-shaped cephalic plate with an ocellus cluster on
-each side, thin tapering many-segmented antennae curving forward, and a pair of sickle-shaped forcipules
-(swollen bases, toothed inner edge) curving in under the head from a toothed coxosternum. One pair of thin,
-tapering, jointed legs per segment (coxa, femur, tibia, tarsus; swept sections pinched at the joints) splaying out and down, longer and more raked
-back toward the tail, and the elongated ultimate legs trailing behind. Loose pebbles and a shed leg on the base."""
+Detail pass:
+- Pose: the body curls in from the front left, round the back, and rears in the middle with its raised legs fanned
+  out to both sides. Head, venom claws and legs used to run together.
+- Body: built in the frame of its own spine (`_trunk`), with overlapping back plates that have raised hind lips,
+  rounded corners and paired furrows, over a softer flank and belly plates.
+- Legs: one pair to a segment, arched and jointed, walking in a wave; the last pair trails long and spined.
+- Head: a broad shield, eye clusters, long ringed antennae, and two heavy sickle-shaped venom claws.
+- Base: a rotten log with split bark, a hollow end and bracket fungi; a skull, leaves and stones on forest earth.
+
+Engraved with the name and hit points. Conventions: millimetres, Z up, faces -Y, x > 0 is its left side.
+"""
 import math
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Func, Noise3, OpList, Sphere, rot_matrix
-from detailed.imp import _Limb
-from detailed.kobold import catmull
-from detailed.undead import Tube
-from detailed.parts import skull_ops
+from detailkit.sdf import Displace, Ellipsoid, Field, Func, Noise3, OpList, Sphere, rot_matrix, smax, smin
+from detailed.undead import HardUnion, Tube, skull_ops, spline
 
-META = {"name": "Giant Centipede", "diam": 25.0, "size": "M", "height": 13.4, "color": (160, 92, 52)}
-TAGS = {"category": "monster", "race": "giant centipede", "creature_type": "beast", "role": "animal", "weapons": [],
-        "gear": ["skull", "pebbles"], "armor": "none", "features": ["pincers", "many legs"], "pose": "rearing"}
+META = {"name": "Giant Centipede", "diam": 25.0, "size": "M", "height": 14.7, "color": (156, 84, 44)}
+TAGS = {"category": "monster", "race": "giant centipede", "creature_type": "beast", "role": "ambusher",
+        "weapons": ["bite"], "gear": ["skull", "rotten log", "fungi", "leaves"], "armor": "none",
+        "features": ["many legs", "antennae", "segmented shell"], "pose": "rearing"}
+FIG_TOP = None
 
-N_SEG = 21
-
-
-def _rf(r):
-    return config.r_feature(r)
+# x, y, z above the base top, dorsal direction; tail first
+PATH = [((-4.6, -8.3, 1.45), (0, 0, 1)), ((-7.6, -4.6, 1.5), (0, 0, 1)), ((-7.7, 0.6, 1.5), (0, 0, 1)), ((-4.9, 5.4, 1.5), (0, 0, 1)),
+        ((0.3, 6.9, 1.6), (0, 0, 1)), ((3.7, 4.7, 1.9), (0, 0.2, 1)), ((3.4, 2.0, 3.4), (0, 0.8, 1)), ((2.0, 0.9, 6.0), (0, 1, 0.2)),
+        ((0.8, 0.5, 8.6), (0, 1, 0.1)), ((0.1, -0.9, 10.7), (0, 0.7, 0.8)), ((0.0, -3.0, 11.2), (0, 0.05, 1))]
+SEG = 1.72  # length of one body segment
 
 
 def _n(v):
     v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+    return v / (np.linalg.norm(v) + 1e-12)
 
 
-def _tube(ops, pts, r0, r1, k=0.08):
-    n = len(pts)
-    for i in range(n - 1):
-        ra = r0 + (r1 - r0) * i / (n - 1)
-        rb = r0 + (r1 - r0) * (i + 1) / (n - 1)
-        ops.add(Cone(pts[i], pts[i + 1], ra, rb), k)
+def _step(a, b, x):
+    q = np.clip((x - a) / (b - a), 0, 1)
+    return q * q * (3 - 2 * q)
 
 
-def _resample(path, n):
-    """n+1 points evenly spaced by arc length along a dense polyline."""
-    d = np.linalg.norm(np.diff(path, axis=0), axis=1)
-    s = np.concatenate([[0], np.cumsum(d)])
-    t = np.linspace(0, s[-1], n + 1)
-    return np.stack([np.interp(t, s, path[:, i]) for i in range(3)], 1)
+def _limb(pts, rs, n=5):
+    Q = np.array(spline([np.asarray(p, float) for p in pts], n))
+    return Tube(Q, np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(rs)), rs), exact=True)
 
 
-def _frames(pts):
-    """Parallel-transport frames (tangent, up, side) along a polyline, starting with up = +Z.
-    side = up x tangent points to the animal's left when the tangent points forward."""
-    T = [_n(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]) for i in range(len(pts))]
-    up = _n(np.array([0, 0, 1.0]) - np.dot([0, 0, 1.0], T[0]) * T[0])
-    U = [up]
-    for i in range(1, len(pts)):
-        u = U[-1] - np.dot(U[-1], T[i]) * T[i]
-        U.append(_n(u))
-    S = [np.cross(U[i], T[i]) for i in range(len(pts))]
-    return np.array(T), np.array(U), np.array(S)
+class _Spine:
+    """The body's centre line with its frames, sampled every 0.12 mm."""
+
+    def __init__(self, H):
+        P = np.array(spline([np.array(p) + (0, 0, H) for p, _u in PATH], 24))
+        k = np.linspace(0, len(PATH) - 1, len(P))
+        U = np.stack([np.interp(k, np.arange(len(PATH)), [u[i] for _p, u in PATH]) for i in range(3)], 1)
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        self.L = s[-1]
+        self.s = np.arange(0, self.L, 0.12)
+        self.P = np.stack([np.interp(self.s, s, P[:, i]) for i in range(3)], 1)
+        T = np.gradient(self.P, axis=0)
+        self.T = T / np.linalg.norm(T, axis=1, keepdims=True)
+        U = np.stack([np.interp(self.s, s, U[:, i]) for i in range(3)], 1)
+        U -= self.T * np.einsum("ij,ij->i", U, self.T)[:, None]
+        self.U = U / np.linalg.norm(U, axis=1, keepdims=True)
+        self.S = np.cross(self.T, self.U)
+        self.n = int(self.L / SEG)
+
+    def w(self, s):
+        """Half-width: narrow at the tail, full in the middle, slimmer at the neck."""
+        t = np.asarray(s, float) / self.L
+        return 1.32 + 0.62 * _step(0.0, 0.35, t) - 0.28 * _step(0.86, 1.0, t)
+
+    def at(self, s):
+        i = int(np.clip(round(s / 0.12), 0, len(self.s) - 1))
+        return self.P[i], self.T[i], self.U[i], self.S[i]
 
 
-def _lr(r):
-    """Leg/antenna radius: tapers to a 0.62 mm tip on resin, never under 1.0 mm diameter in FDM."""
-    return max(r, 0.5) if config.FDM else max(r, 0.31)
+def _trunk(f, sp, seed):
+    """Lays the trunk into the field f: every voxel near the spine is measured in the spine's own frame, and the
+    plates are cut from that frame's length (s), width (a) and height (b)."""
+    tree = cKDTree(sp.P)
+    q = 8  # coarse blocks first, so that only voxels near the body are searched
+    cs = [f.lo[i] + f.h * (np.arange(0, f.n[i], q) + q / 2) for i in range(3)]
+    G = np.stack(np.meshgrid(*cs, indexing="ij"), -1)
+    near = tree.query(G.reshape(-1, 3), distance_upper_bound=3.3 + f.h * q)[0].reshape(G.shape[:3]) < 1e6
+    mask = np.repeat(np.repeat(np.repeat(near, q, 0), q, 1), q, 2)[:f.n[0], :f.n[1], :f.n[2]]
+    idx = np.nonzero(mask)
+    X = f.lo + f.h * np.stack(idx, 1).astype(np.float64)
+    _, j = tree.query(X)
+    v = X - sp.P[j]
+    along = np.einsum("ij,ij->i", v, sp.T[j])
+    s = sp.s[j] + along
+    a, b = np.einsum("ij,ij->i", v, sp.S[j]), np.einsum("ij,ij->i", v, sp.U[j])
+    w = sp.w(s)
+    aa = np.abs(a)
+    nz = Noise3(0.55, seed)(X[:, 0], X[:, 1], X[:, 2])
+    ph = (s / SEG) % 1.0  # 0 at the hind edge of a plate, 1 at its front edge
+    # soft body: flanks pinched between the segments
+    pinch = 0.07 * np.cos(2 * np.pi * ph)
+    cw, ch = w * 0.76 - pinch, w * 0.52
+    e = np.sqrt((aa / cw) ** 2 + (b / ch) ** 2)
+    core = (e - 1) * np.minimum(cw, ch) * 0.9
+    # belly plates: a flat strip with a step at every joint
+    belly = smax(smax(-b - w * 0.56 - 0.05 * (ph - 0.5), aa - w * 0.5, 0.15), b, 0.1)
+    belly = np.maximum(belly, 0.10 - 0.5 * SEG * np.minimum(ph, 1 - ph))
+    # back plates: a bowed slab, its hind lip lifted over the next plate, corners rounded
+    lift = 0.36 * (1 - ph) ** 1.6 * _step(0.0, 0.15, ph)  # rises over 0.25 mm, or the lip meshes as saw teeth
+    wide = w * (1.03 - 0.17 * np.abs(2 * ph - 1) ** 3)
+    top = w * 0.60 * (1 - 0.55 * (aa / w) ** 2.2) + lift
+    top = top - 0.09 * np.exp(-((aa - 0.36 * w) / 0.13) ** 2) * _step(0.05, 0.2, ph) * _step(1.0, 0.88, ph)  # paired furrows
+    top = top + 0.05 * np.exp(-((ph - 0.09) / 0.06) ** 2) - 0.035 * nz * _step(0.1, 0.25, ph) * _step(1.0, 0.88, ph)
+    rim = 0.08 * np.exp(-((aa - wide + 0.16) / 0.12) ** 2)  # raised side margin
+    th = config.fdm_pick(0.62, 0.98)
+    plate = smax(smax(b - top - rim, top - th - b, 0.08), aa - wide, 0.16)
+    d = smin(np.minimum(plate, belly), core, 0.10) * 0.8
+    cap = np.where(s < 0.3, 0.3 - s, np.where(s > sp.L - 0.2, s - sp.L + 0.2, -9.0))
+    cap = np.where((j == 0) & (along < 0), -along, cap)
+    f.d[idx] = np.minimum(f.d[idx], smax(d, cap, 0.3)).astype(np.float32)
 
 
-class _Plate:
-    """Flat sclerite: a superellipse outline (half-width a, half-length b, exponent n) extruded to a slab of
-    half-thickness th, its top bowed by dome at the midline, edges rounded by rr. Local frame R = [side, up,
-    forward]; taper narrows the front (positive forward) end."""
-
-    def __init__(self, c, a, b, th, R, n=4.0, dome=0.0, rr=0.12, taper=0.0):
-        self.c, self.a, self.b, self.th, self.R = np.asarray(c, float), a, b, th, np.asarray(R, float)
-        self.n, self.dome, self.rr, self.taper = n, dome, rr, taper
-
-    def prim(self):
-        ext = np.abs(self.R) @ np.array([self.a, self.th + self.dome, self.b]) + 0.3
-        return Func(self, self.c - ext, self.c + ext)
-
-    def __call__(self, X, Y, Z):
-        dx, dy, dz = X - self.c[0], Y - self.c[1], Z - self.c[2]
-        R = self.R
-        lx = R[0, 0] * dx + R[1, 0] * dy + R[2, 0] * dz
-        ly = R[0, 1] * dx + R[1, 1] * dy + R[2, 1] * dz
-        lz = R[0, 2] * dx + R[1, 2] * dy + R[2, 2] * dz
-        a = self.a * (1.0 - self.taper * np.clip(lz / self.b, 0.0, 1.0))
-        q = ((np.abs(lx) / a) ** self.n + (np.abs(lz) / self.b) ** self.n) ** (1.0 / self.n)
-        d2 = (q - 1.0) * min(self.a, self.b) + self.rr
-        u = np.clip(np.abs(lx) / a, 0.0, 1.0)
-        dv = np.abs(ly - self.dome * (1.0 - u * u)) - self.th + self.rr
-        out = np.sqrt(np.maximum(d2, 0.0) ** 2 + np.maximum(dv, 0.0) ** 2)
-        return out + np.minimum(np.maximum(d2, dv), 0.0) - self.rr
+def _leg(ops, root, d1, d2, d3, lens, seed, r=0.5):
+    """Jointed leg: thick base, three segments that swell and pinch at the joints, and a claw."""
+    rt = config.fdm_pick(0.24, 0.5)
+    k = root + d1 * lens[0]
+    a = k + d2 * lens[1]
+    t = a + d3 * lens[2]
+    segs = []
+    for p, q, r0, r1 in ((root, k, r, r * 0.86), (k, a, r * 0.86, r * 0.7), (a, t, r * 0.7, rt)):
+        m = p + (q - p) * 0.4
+        r0, r1 = max(r0, rt), max(r1, rt)
+        segs.append(_limb([p, m, q], [r0 * 0.86, (0.65 * r0 + 0.35 * r1) * 1.2, r1 * 0.95], 3))
+    ops.add(HardUnion(segs), 0.06)
+    return t
 
 
-def _jointed(ops, pts, radii, k=0.05, flat=0.8):
-    """Chain of podomeres through pts with radii at each joint. Each podomere is a swept section, slightly
-    compressed (flat) across the plane of the leg, swelling a little in its proximal half and pinched at the
-    articulations, so the joints read as narrow hinges instead of ball knobs; the last one is drawn to a
-    tarsal claw."""
-    pts = [np.asarray(p, float) for p in pts]
-    pl = np.cross(pts[1] - pts[0], pts[-1] - pts[0])
-    pl = _n(pl) if np.linalg.norm(pl) > 1e-6 else np.array([0, 0, 1.0])
-    rmin = _lr(0.0)
-    n = len(pts) - 1
-    for i in range(n):
-        a, b = pts[i], pts[i + 1]
-        e = _n(b - a)
-        dv = np.cross(pl, e)
-        dv = _n(dv) if np.linalg.norm(dv) > 1e-6 else np.array([0, 0, 1.0])
-        ra, rb = _lr(radii[i]), _lr(radii[i + 1])
-        if i == n - 1:      # tarsus -> claw
-            tip = config.fdm_pick(0.24, 0.5)
-            prof = [(0.0, ra * flat, ra, 0.0), (0.6, max(rb * flat, rmin), rb, 0.0), (1.0, tip, tip, 0.0)]
-            ops.add(_Limb(a, b, dv, prof, rmin=tip), k)
-        else:
-            rm = 0.5 * (ra + rb) * 1.12
-            prof = [(0.0, max(ra * 0.9 * flat, rmin), ra * 0.9, 0.0), (0.4, max(rm * flat, rmin), rm, 0.0),
-                    (1.0, max(rb * 0.9 * flat, rmin), rb * 0.9, 0.0)]
-            ops.add(_Limb(a, b, dv, prof, rmin=rmin), k if i else 0.15)
+def _legs(ops, sp, H, seed):
+    zz = np.array([0, 0, 1.0])
+    R = 10.9
+    for i in range(1, sp.n):
+        s = (i + 0.45) * SEG
+        if s > sp.L - 1.9:
+            break
+        p, t, u, sd = sp.at(s)
+        w = float(sp.w(s))
+        for sx in (-1, 1):
+            side = sd * sx
+            root = p + side * w * 0.66 - u * 0.28 * w
+            up = _step(2.3, 5.0, p[2] - H)  # 0 on the ground, 1 on the reared part
+            wave = math.sin(i * 1.15 + (0.9 if sx > 0 else 0.0))
+            if up < 0.35:
+                out = _n(side * (1, 1, 0))
+                fw = _n(t * (1, 1, 0)) * (0.55 * wave - 0.25)
+                d = _n(out + fw)
+                ln = 1.0 + 0.18 * _step(0.4, 0.0, s / sp.L)
+                k = _n(d + zz * 0.62)
+                kp = root + k * 1.35 * ln
+                tip = root + d * 3.35 * ln
+                tip[:2] *= min(1.0, R / max(1e-6, np.linalg.norm(tip[:2])))
+                tip[2] = H + 0.32 + 0.35 * max(0.0, wave - 0.55)
+                an = kp + (tip - kp) * 0.45 + zz * 0.42
+                _leg(ops, root, k, _n(an - kp), _n(tip - an), (1.35 * ln, np.linalg.norm(an - kp), np.linalg.norm(tip - an)), i)
+            else:  # reared: fanned out sideways, hooked in at the ends
+                f = 0.25 * wave
+                k = _n(side + u * 0.32 + t * (0.25 + f))
+                _leg(ops, root, k, _n(side * 0.8 - u * 0.55 + t * (0.1 + f)), _n(side * 0.05 - u + t * (0.25 + f)), (1.5, 1.25, 1.25), i)
+    # last pair: long, spined, trailing
+    p, t, u, sd = sp.at(0.35)
+    for sx, pts in ((1, [(0, 0, 0), (1.5, -0.9, 0.9), (3.9, -1.4, 0.55), (6.0, -0.5, -0.75)]),
+                    (-1, [(0, 0, 0), (1.1, 0.2, 1.0), (3.0, 1.1, 0.6), (4.4, 2.6, -0.75)])):
+        q = [p + np.array(v) for v in pts]
+        for v in q:
+            v[:2] *= min(1.0, R / np.linalg.norm(v[:2]))
+        q[-1][2] = H + 0.4
+        ops.add(_limb(q, [0.62, 0.56, 0.46, config.fdm_pick(0.28, 0.52)], 8), 0.12)
+
+
+def _head(f, sp, seed):
+    p, t, u, sd = sp.P[-1], sp.T[-1], sp.U[-1], sp.S[-1]
+    t = _n(np.array([0.0, -1.0, -0.22]))
+    sd = np.array([1.0, 0, 0])
+    u = np.cross(sd, -t)
+    u = u if u[2] > 0 else -u
+    M = np.stack([sd, -t, u], 1)  # local -y forward, z up
+    c = p + t * 0.75 + u * 0.1
+    L = lambda x, y, z: c + M @ np.array([x, y, z], float)  # noqa: E731
+    E = lambda x, y, z, r, Q=None: Ellipsoid(L(x, y, z), r, M if Q is None else M @ Q)  # noqa: E731
+    ops = OpList()
+    ops.add(E(0, 0.1, 0.0, (1.55, 1.75, 0.72)), 0.2)  # shield
+    ops.add(E(0, -0.75, -0.02, (1.15, 1.15, 0.6)), 0.25)
+    ops.add(E(0, 0.25, -0.75, (1.75, 1.35, 0.62)), 0.12)  # base plate of the venom claws
+    ops.add(E(0, -1.1, -0.72, (0.72, 0.62, 0.34)), 0.15)  # toothed front of it
+    for sx in (-1, 1):
+        rt = config.fdm_pick(0.24, 0.52)
+        # venom claw: swollen base, elbow, long sickle that closes towards the middle
+        ops.add(_limb([L(sx * 1.35, 0.15, -0.85), L(sx * 2.2, -0.75, -0.95), L(sx * 2.45, -1.85, -1.1), L(sx * 1.95, -3.0, -1.35), L(sx * 0.85, -3.75, -1.6)],
+                      [0.85, 0.92, 0.74, 0.52, rt], 7), 0.12)
+        ops.add(_limb([L(sx * 2.05, -1.55, -1.0), L(sx * 1.45, -1.85, -1.05)], [0.42, rt * 1.1], 2), 0.08)
+        for q in (0.25, 0.62):
+            ops.add(_limb([L(sx * q, -1.35, -0.75), L(sx * q, -1.95, -0.8)], [0.27, rt], 2), 0.04)
+        # antenna, sweeping up and out, ringed
+        pts = [L(sx * 0.55, -1.25, 0.3), L(sx * 1.05, -2.4, 1.5), L(sx * 2.2, -3.0, 3.0), L(sx * 4.0, -2.8, 3.9), L(sx * 5.9, -1.8, 3.2)]
+        Q = np.array(spline(pts, 12))
+        k = np.linspace(0, 1, len(Q))
+        ra = np.maximum(0.44 - 0.14 * k, config.fdm_pick(0.3, 0.52)) + (0.05 * (np.arange(len(Q)) % 3 == 0) if not config.FDM else 0)
+        ops.add(Tube(Q, ra, exact=True), 0.1)
+        for x, y, z, r in ((1.22, -0.78, 0.22, 0.27), (1.4, -0.38, 0.2, 0.27), (1.08, -0.62, 0.45, 0.24), (1.28, -0.2, 0.42, 0.24)):
+            ops.add(Sphere(L(sx * x, y, z), config.fdm_pick(r, r + 0.1)), 0.03)
+        ops.sub(_limb([L(sx * 0.42, -0.9, 0.62), L(sx * 0.5, 0.2, 0.82), L(sx * 0.42, 1.2, 0.7)], [0.13, 0.15, 0.13], 4), 0.06)
+    f.apply_ops(ops.ops)
+
+
+def _log(H, seed):
+    """Rotten log: furrowed bark split from the wood, a hollow end with rings, a branch stub, bracket fungi."""
+    a, b = np.array([8.0, -6.6, H + 1.2]), np.array([7.6, 3.4, H + 1.35])
+    e = _n(b - a)
+    sd = _n(np.cross(e, (0, 0, 1.0)))
+    up = np.cross(sd, e)
+    L = float(np.linalg.norm(b - a))
+    nz, nb = Noise3(1.1, seed + 3), Noise3(3.0, seed + 4)
+
+    def fn(X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        dx, dy, dz = X - a[0], Y - a[1], Z - a[2]
+        s = dx * e[0] + dy * e[1] + dz * e[2]
+        u = dx * sd[0] + dy * sd[1] + dz * sd[2]
+        v = dx * up[0] + dy * up[1] + dz * up[2]
+        r, th = np.sqrt(u * u + v * v), np.arctan2(u, v)
+        n = nz(X, Y, Z)
+        R = 1.95 - 0.03 * s + 0.12 * nb(X, Y, Z)
+        ridge = np.abs(np.sin(5.5 * th + 1.3 * nz(s * 0.45, th * 0 + 3.1, th * 0) + 0.5 * n))
+        cross = np.abs(np.sin(1.6 * s + 2.2 * np.sin(5.5 * th) + n))
+        bark = 0.24 * (1 - ridge) ** 1.5 + 0.10 * (1 - cross) ** 4
+        # bark lost from a patch on top: bare, finely grained wood
+        patch = _step(0.10, 0.2, 1.0 - np.sqrt(((s - 6.4) / 2.0) ** 2 + ((th + 0.35) / 0.75) ** 2) + 0.18 * n)
+        skin = R - bark * (1 - patch) - patch * (0.3 + 0.045 * np.sin(17 * th + n))
+        d = r - skin
+        ends = np.maximum(-s + 0.35 * n + 0.2 * np.sin(4 * th), s - L + 0.12 * np.sin(4 * th) + 0.15 * n)
+        d = smax(d, ends, 0.12)
+        hole = smax(r - 1.05 - 0.15 * n - 0.05 * np.sin(9 * r), s - 1.9, 0.2)
+        return smax(d, -hole, 0.1) * 0.72
+    ops = [("add", Func(fn, np.minimum(a, b) - 2.7, np.maximum(a, b) + 2.7), 0.0)]
+    stub = a + e * 4.0 + up * 1.4 + sd * 0.3
+    ops.append(("add", _limb([stub, stub + up * 1.2 + sd * 0.2, stub + up * 1.9 + e * 0.5], [0.8, 0.62, 0.5]), 0.3))
+    for s, ang, r in ((1.6, -62, 1.05), (2.9, -78, 0.8), (2.3, -40, 0.7), (7.6, -70, 0.9)):  # brackets on the near side
+        w = up * math.cos(math.radians(ang)) + sd * math.sin(math.radians(ang)) * -1.0
+        q = a + e * s + w * 1.8
+        ops.append(("add", Ellipsoid(q + w * 0.25, (r, r * 0.95, 0.46), rot_matrix(0, 0, 0)), 0.05))
+        ops.append(("sub", Ellipsoid(q + w * 0.25 + (0, 0, 0.62), (r * 0.8, r * 0.78, 0.4), rot_matrix(0, 0, 0)), 0.1))
+    return ops
+
+
+class Leaf(Func):
+    """Pointed leaf blade from p along d (its upper face towards up): bowed, cupped along the midrib, with a raised
+    rib and side veins cut into the blade."""
+
+    def __init__(self, p, d, up, ln, wide=0.3):
+        p, d = np.asarray(p, float), _n(d)
+        n = _n(np.asarray(up, float) - d * (np.asarray(up, float) @ d))
+        s = np.cross(d, n)
+        th = config.fdm_pick(0.36, 0.56)
+
+        def fn(X, Y, Z):
+            v = [X - p[0], Y - p[1], Z - p[2]]
+            a, b, t = (v[0] * e[0] + v[1] * e[1] + v[2] * e[2] for e in (s, n, d))
+            u = np.clip(t / ln, 0, 1)
+            w = ln * wide * (np.sin(np.pi * u ** 0.8) ** 0.8 + 0.12 * (1 - u))
+            aa = np.abs(a)
+            mid = ln * (0.05 * np.sin(np.pi * u) - 0.09 * u * u) + 0.22 * aa
+            vein = 0.07 * np.clip(1 - np.abs(np.sin((t - 0.9 * aa) * 4.6 / ln ** 0.5)) / 0.35, 0, 1) * (aa > 0.12)
+            rib = 0.13 * np.exp(-(aa / 0.14) ** 2)
+            face = np.abs(b - mid) - th + (vein - rib) * (b > mid)
+            edge = np.maximum(aa - w, np.maximum(-t - 0.3, t - ln))
+            return smax(face, edge, 0.12) * 0.8
+        super().__init__(fn, np.minimum(p, p + d * ln) - ln * 0.45 - 0.5, np.maximum(p, p + d * ln) + ln * 0.45 + 0.5)
 
 
 def build(seed=31):
-    rng = np.random.default_rng(seed)
+    global FIG_TOP
     D = META["diam"]
     R, H, R_top = base_dims(D)
-    h = config.vox(0.08)
-    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, H + 14.0), h)
-    shell = Noise3(1.2, seed + 1)
-    fine = Noise3(0.45, seed + 2)
-
-    # --------------------------------------------------------------- body path (tail -> head)
-    skull_c = np.array([0.4, -3.4, H + 1.25])
-    ctrl = [(-5.6, 7.4, H + 0.95), (-1.4, 8.2, H + 0.95), (3.8, 6.8, H + 0.95), (6.4, 3.2, H + 0.95),
-            (5.4, -0.4, H + 1.05), (2.8, -0.6, H + 2.4), (1.0, -1.4, H + 5.6), (0.0, -2.8, H + 8.4),
-            (-0.5, -5.0, H + 9.8), (-0.7, -7.0, H + 9.4)]
-    dense = catmull(ctrl, 14)
-    P = _resample(dense, N_SEG)          # N_SEG+1 boundary points, P[0] = tail, P[-1] = head front
-    T, U, S = _frames(P)
-    C = 0.5 * (P[:-1] + P[1:])           # segment centres
-    TC, UC, SC = _frames(C)
-    seg_len = np.linalg.norm(P[1] - P[0])
-
-    def width(i):  # half-width of segment i (0 = tail)
-        t = i / (N_SEG - 1)
-        return 1.25 + 0.65 * math.sin(min(1.0, t * 1.25) * math.pi * 0.5) - 0.15 * max(0.0, t - 0.85) / 0.15
-
-    def tex(X, Y, Z):
-        return 0.03 * shell(X, Y, Z) + 0.015 * fine(X, Y, Z)
-
-    th = config.fdm_pick(0.36, 0.56)     # tergite half-thickness (flange >= 0.72 mm resin, 1.1 mm FDM)
-    tilt = math.radians(7)               # each plate's hind edge lifted to overlap the next plate behind
+    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, H + 15.5), config.vox(0.092))
+    sp = _Spine(H)
+    _trunk(f, sp, seed)
     ops = OpList()
-    # continuous flattened trunk under the plates (pleural membrane), so the plates sit on a smooth body
-    for i in range(N_SEG - 1):
-        w = width(i)
-        Rm = np.stack([SC[i], UC[i], TC[i]], 1)
-        ops.add(Ellipsoid(C[i] - UC[i] * 0.1, (w * 0.8, 0.62, seg_len * 0.95), Rm), 0.35)
-    for i in range(N_SEG - 1):
-        w = width(i)
-        c, t, u, s = C[i], TC[i], UC[i], SC[i]
-        # sternite: narrow flat ventral plate
-        Rm = np.stack([s, u, t], 1)
-        ops.add(_Plate(c - u * 0.52, w * 0.55, seg_len * 0.42, 0.22, Rm, n=3.0, rr=0.1).prim(), 0.12)
+    _legs(ops, sp, H, seed)
     f.apply_ops(ops.ops)
-
+    _head(f, sp, seed)
     ops = OpList()
-    for i in range(N_SEG - 1):  # last segment is the head
-        w = width(i) * 1.08
-        c, t, u, s = C[i], TC[i], UC[i], SC[i]
-        tp = t * math.cos(tilt) - u * math.sin(tilt)
-        up = u * math.cos(tilt) + t * math.sin(tilt)
-        Rm = np.stack([s, up, tp], 1)
-        # tergite: broad, flat, rounded-rectangular plate overhanging the trunk as a lateral flange
-        pl = _Plate(c + u * 0.38 + t * 0.1, w, seg_len * 0.6, th, Rm, n=3.6, dome=0.16, rr=0.14)
-        ops.add(Displace(pl.prim(), tex, 0.05), 0.03)
+    ops.ops += _log(H, seed)
+    sk, _ = skull_ops(np.array([2.2, -7.4, H + 1.35]), rot_matrix(-10, 9, 24), 0.74, jaw_open=4.0)
+    ops.ops += sk
+    fine = Noise3(0.5, seed + 2)
+    for x, y, q in ((-1.6, -4.6, 0.8), (-2.6, -4.0, 0.5), (-3.0, 1.4, 0.7), (4.7, 8.9, 0.75), (-9.0, 5.0, 0.7), (-8.0, 6.4, 0.45), (4.6, -9.6, 0.5)):
+        ops.add(Displace(Ellipsoid((x, y, H + 0.3), (q * 1.25, q, q * 0.8), rot_matrix(8, 0, x * 25)), lambda X, Y, Z: 0.1 * fine(X, Y, Z), 0.12), 0.08)
+    for c, yaw, ln, tilt in (((0.2, -9.0, H + 0.5), 195, 1.7, 1), ((1.0, -4.2, H + 0.5), -30, 1.5, -6), ((-3.6, 9.4, H + 0.5), 12, 1.5, 1), ((9.0, 5.0, H + 0.5), 145, 1.7, 1)):
+        t = math.radians(yaw)
+        ops.add(Leaf(np.array(c), (math.cos(t), math.sin(t), 0.02 * tilt), (0.1, 0.1, 1.0), ln * 1.5), 0.05)
     f.apply_ops(ops.ops)
-
-    # --------------------------------------------------------------- head, forcipules, antennae
-    ops = OpList()
-    hc = C[-1] + TC[-1] * 0.1
-    hT, hU, hS = TC[-1], UC[-1], SC[-1]
-    Rh = np.stack([hS, hU, hT], 1)
-    ops.add(Ellipsoid(hc - hU * 0.05, (1.15, 0.5, 1.0), Rh), 0.3)                       # head capsule
-    # cephalic plate: a flat, rounded shield, broadest behind, narrowing to a blunt front
-    ops.add(_Plate(hc + hU * 0.28, 1.6, 1.42, config.fdm_pick(0.34, 0.55), Rh, n=2.4, dome=0.14,
-                   rr=0.14, taper=0.28).prim(), 0.08)
-    # forcipular segment (coxosternum) under the head: a broad plate whose front edge carries the teeth
-    cox = hc - hU * 0.55 - hT * 0.2
-    ops.add(_Plate(cox, 1.35, 0.9, config.fdm_pick(0.3, 0.52), Rh, n=2.6, rr=0.12, taper=0.2).prim(), 0.15)
-    forc_tips = []
-    for sx in (-1, 1):
-        # trochanteroprefemur (swollen base) -> femur/tibia -> long sickle tarsungulum hooking inward,
-        # projecting well beyond the front of the head shield
-        b0 = cox + hS * sx * 0.75 + hT * 0.35
-        pts = [b0, b0 + hS * sx * 0.75 + hT * 0.85 - hU * 0.12,
-               b0 + hS * sx * 0.8 + hT * 1.75 - hU * 0.2,
-               b0 + hS * sx * 0.3 + hT * 2.5 - hU * 0.26,
-               b0 - hS * sx * 0.35 + hT * 2.75 - hU * 0.3]
-        path = catmull(pts, 4)
-        n = len(path)
-        # one seamless sickle: a swollen prefemur tapering steadily to a needle-sharp, dark-tipped fang
-        tipr = config.fdm_pick(0.2, 0.5)
-        rr = [max(tipr, 0.66 * (1 - (j / (n - 1)) ** 1.3) + tipr * (j / (n - 1)) ** 1.3
-                  + 0.08 * math.exp(-((j - 4) / 2.0) ** 2)) for j in range(n)]
-        if config.FDM:
-            rr = [max(r, 0.5) for r in rr]
-        ops.add(Tube(path, rr), 0.15)
-        forc_tips.append(path[-1])
-        # tarsungulum tooth on the inner edge at the base of the claw
-        tb = path[8] - hS * sx * 0.45 + hT * 0.1
-        ops.add(Cone(path[8], tb, config.fdm_pick(0.34, 0.5), _rf(0.3)), 0.05)
-    # antennae: thin, tapering, gently curved forward and out
-    antennae = []
-    for sx in (-1, 1):
-        a0 = hc + hT * 1.05 + hS * sx * 0.5 + hU * 0.3
-        pts = [a0, a0 + hT * 1.3 + hS * sx * 0.7 + hU * 0.9, a0 + hT * 2.5 + hS * sx * 1.9 + hU * 1.25,
-               a0 + hT * 3.3 + hS * sx * 3.2 + hU * 0.75]
-        path = catmull(pts, 10)
-        n = len(path)
-        # one seamless tapering flagellum; the annuli are alternate radii along it (a faint ringing, not beads)
-        rr = [_lr(0.38 - 0.1 * j / (n - 1)) + (0.015 if (j % 3 == 0 and not config.FDM) else 0.0) for j in range(n)]
-        ops.add(Tube(path, rr), 0.1)
-        antennae.append(path)
-    f.apply_ops(ops.ops)
-
-    # --------------------------------------------------------------- legs
-    ops = OpList()
-    ground = H + 0.3
-    leg_tips = []
-    zz = np.array([0, 0, 1.0])
-    for i in range(1, N_SEG - 1):
-        c, t, u, s = C[i], TC[i], UC[i], SC[i]
-        w = width(i)
-        raised = c[2] > H + 2.0
-        tt = i / (N_SEG - 2)
-        Ls = 0.82 + 0.42 * (1.0 - tt)          # legs lengthen toward the tail
-        for sx in (-1, 1):
-            side = s * sx
-            root = c + side * w * 0.72 - u * 0.3
-            if not raised:
-                # planted legs: out and down in a low arch, raked back progressively toward the tail
-                out = _n(side * np.array([1, 1, 0]) + 1e-6)
-                back = _n(-t * np.array([1, 1, 0]))
-                swing = 0.35 + 0.35 * (1.0 - tt) + 0.12 * math.sin(i * 1.7 + sx)    # gait variation
-                d = _n(out + back * swing)
-                coxa = root + d * 0.5 * Ls - zz * 0.05
-                knee = root + d * 1.8 * Ls + zz * 0.7
-                ankle = root + d * 3.0 * Ls + back * 0.3 * swing
-                ankle[2] = ground + 0.6
-                tip = root + d * 3.85 * Ls + back * 0.55 * swing
-                tip[2] = ground
-            else:
-                # raised legs reach toward the ventral side (the prey) and slightly down;
-                # the low pairs over the skull grip its crown
-                coxa = root + side * 0.45 - u * 0.15
-                knee = root + side * 1.5 - u * 0.35 + t * 0.45
-                ankle = knee + side * 0.45 - u * 1.0 + t * 0.45
-                tip = ankle - u * 0.8 + t * 0.35 - side * 0.25
-                if c[2] < H + 6.2 and np.linalg.norm((c - skull_c)[:2]) < 4.5:
-                    dd = _n(tip - skull_c + np.array([0, 0, 0.8]))
-                    tip = skull_c + dd * 1.85
-                    ankle = 0.5 * (knee + tip) + np.array([0, 0, 0.5])
-            tip[:2] *= min(1.0, (R_top - 0.8) / max(1e-6, np.linalg.norm(tip[:2])))
-            ankle[:2] *= min(1.0, (R_top - 1.1) / max(1e-6, np.linalg.norm(ankle[:2])))
-            # coxa / femur / tibia / tarsus with the tarsal claw at the tip
-            _jointed(ops, [root, coxa, knee, ankle, tip], [0.46, 0.38, 0.34, 0.32, 0.31])
-            leg_tips.append(tip)
-    # ultimate legs: much longer, thin, trailing straight back behind the tail, tips resting on the ground
-    c0, t0 = C[0], TC[0]
-    for sx in (-1, 1):
-        side = SC[0] * sx
-        root = c0 + side * width(0) * 0.6 - t0 * 0.45
-        pts = [root, root - t0 * 1.4 + side * 0.55 + zz * 0.4,
-               root - t0 * 3.0 + side * 1.0 + zz * 0.35,
-               root - t0 * 4.6 + side * 1.35 + zz * 0.05,
-               root - t0 * 6.0 + side * 1.55]
-        pts = np.array(pts)
-        pts[-1, 2] = ground + 0.02
-        pts[-2, 2] = max(pts[-2, 2], ground + 0.3)
-        rr = np.linalg.norm(pts[:, :2], axis=1, keepdims=True)
-        pts[:, :2] *= np.minimum(1.0, (R_top - 1.0) / np.maximum(rr, 1e-6))
-        _jointed(ops, list(pts), [0.46, 0.4, 0.36, 0.33, 0.31])
-    f.apply_ops(ops.ops)
-
-    # --------------------------------------------------------------- skull, pebbles, shed leg
-    ops = OpList()
-    for kind, prim, k in skull_ops(skull_c, yaw=-25, pitch=-12, roll=8, scale=0.9, jaw=False, decay_seed=seed):
-        (ops.add if kind == "add" else ops.sub)(prim, k)
-    for (x, y, r) in ((-8.4, -4.0, 0.9), (-7.4, -5.6, 0.6), (8.6, -6.0, 0.75), (-3.0, 4.0, 0.6), (3.6, 2.2, 0.5)):
-        ops.add(Displace(Ellipsoid((x, y, H + 0.15), (r * 1.25, r, r * 0.65), rot_matrix(0, 0, x * 25)),
-                         lambda X, Y, Z: 0.08 * fine(X, Y, Z), 0.1), 0.2)
-    # a shed (moulted) leg lying on the floor
-    sl = np.array([-6.2, -1.5, H + 0.35])
-    _tube(ops, np.array([sl, sl + np.array([1.4, -0.6, 0.15]), sl + np.array([2.6, -0.4, 0.0])]),
-          0.45, config.r_haft(0.45), 0.08)
-    f.apply_ops(ops.ops)
-
-    # --------------------------------------------------------------- surface details
-    ops = OpList()
-    gr = config.fdm_min(0.16, 0.4)
-    for i in range(N_SEG - 1):
-        c, t, u, s = C[i], TC[i], UC[i], SC[i]
-        w = width(i)
-        hh = 0.68 + 0.16 * w
-        # paramedian sulci: two shallow longitudinal grooves on each tergite
-        if not config.FDM:
-            for sx in (-1, 1):
-                line = [f.surface_point(c + s * sx * w * 0.34 + t * seg_len * a, u, 2.5)
-                        for a in np.linspace(-0.42, 0.5, 9)]
-                line = [p + u * 0.1 for p in line if p is not None]
-                for a, b in zip(line[:-1], line[1:]):
-                    ops.sub(Cone(a, b, 0.18), 0.06)
-    # ocelli: a cluster of four on each side of the head
-    for sx in (-1, 1):
-        base = hc + hS * sx * 1.2 + hT * 0.55 + hU * 0.15
-        for j, (a, b) in enumerate(((0, 0), (-0.38, 0.12), (-0.25, -0.28), (-0.65, -0.1))):
-            p = f.surface_point(hc, _n(base - hc + hT * a + hU * b), 2.5)
-            if p is not None:
-                ops.add(Sphere(p, config.fdm_pick(0.24, 0.42)), 0.04)
-    # antennal annuli: many short segments, each a slight swelling along the tapering flagellum
-    # toothed anterior margin of the coxosternum
-    for sx in (-1, 1):
-        for j in range(2):
-            p = cox + hT * 0.8 + hS * sx * (0.22 + 0.32 * j) - hU * 0.1
-            ops.add(Cone(p - hT * 0.25, p + hT * 0.3, config.fdm_pick(0.22, 0.4), _rf(0.3)), 0.05)
-    # tiny claws at the leg tips (resin): a slight bulb that reads as a tarsal spur
-    f.apply_ops(ops.ops)
-    fig = f.to_manifold()
-
-    global FIG_TOP
-    base, _ = textured_base(D, "rocky", seed=seed)
-    out = base + fig
+    f.d -= config.fdm_pick(0.03, 0.08)  # grow thin edges over the minimum feature
+    X, Y, Z = f.grid()
+    f.d = np.maximum(f.d, (H - 0.5) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
+    f.d = np.where(Z < H + 1.0, np.maximum(f.d, np.sqrt(X ** 2 + Y ** 2) - (R_top - 0.2)), f.d).astype(np.float32)
+    base, _ = textured_base(D, "earth", seed=seed)
+    out = base + f.to_manifold()
     FIG_TOP = out.bounding_box()[5] - H
     return out
 
 
-FIG_TOP = None
-
-
 def measure_height(m):
     return FIG_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
