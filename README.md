@@ -143,6 +143,9 @@ Origin tags (folklore origin) come from the figure's own description and from `d
 each one rests on. Origins of a single district are filed under a larger one (Orkney and Shetland under Scottish, Alpine
 and Bavarian under Germanic, ...) and kept as a `region` tag. The build prints the number of monsters per origin against
 the goal in that file: 21 for Germanic, Norse, Scottish, Irish, Greek, Roman and Britannic, 10 for the others.
+Rewording a description can drop the phrase a tag was read from. The build therefore stops with an error, and leaves
+the old file in place, if a figure loses an origin or region it has in `dnd/catalog.sqlite`: add it to
+`dnd/origins.py`, or pass `--allow-lost-origins` if the tag was wrong.
 
 The figures, buildings and maps are made in `dnd-minis/` and `dnd-maps/`; see the README in each. To bring changes there into
 the catalog, commit them and run `tools/import_dnd.sh`. It packs the committed sources (`HEAD`, or the revision

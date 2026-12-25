@@ -278,7 +278,8 @@ class Field:
         return map_coordinates(self.d, c, order=1, mode="nearest")
 
     def surface_point(self, origin, direction, t_max=40.0):
-        """First zero crossing walking outward from origin (inside) along direction."""
+        """Last zero crossing from inside to outside within t_max, walking from origin (inside) along direction: the
+        outermost surface, so a feature already added to the field is hit in place of the body under it. None if there is none."""
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
         ts = np.arange(0.0, t_max, self.h * 0.5)
