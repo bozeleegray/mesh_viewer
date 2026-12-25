@@ -466,6 +466,7 @@ ENVIRONMENTS = {
     "gold_dragon_wyrmling": ("srd", ["astral-plane", "grassland", "ruins", "water"]),
     "gray_ooze": ("srd", ["caves", "mountain", "plane-of-earth", "ruins", "sewer", "underdark",
         "water"]),
+    "psychic_gray_ooze": ("variant", ["caves", "sewer", "underdark"]),
     "green_dragon_wyrmling": ("srd", ["forest", "jungle"]),
     "gremlin": ("repo", ["laboratory"]),
     "grimlock": ("srd", ["caves", "plane-of-earth", "ruins", "sewer", "shadowfell", "tomb",

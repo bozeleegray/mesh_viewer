@@ -232,6 +232,7 @@ HP = {
     "omukade": "Folklore",
     "half_red_dragon_veteran": "HP 65",
     "gray_ooze": "HP 22",
+    "psychic_gray_ooze": "HP 37",
     "sagari": "Folklore",
     "jackalwere": "HP 18",
     "kudan": "Folklore",
