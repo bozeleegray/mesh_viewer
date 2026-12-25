@@ -148,6 +148,12 @@ def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     import coast
     if spec["render"] in coast.RENDERS:          # sea caves (#421)
         return coast.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import ruin
+    if spec["render"] in ruin.RENDERS:           # hilltop ruin (#46)
+        return ruin.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import crypt
+    if spec["render"] in crypt.RENDERS:          # barrow and crypt (#45)
+        return crypt.draw_area(cv, ctx, kind, g, spec, idx, lowink)
     rng = rng_for(ctx.m.key, "wild%d" % idx)
     fn = {"river": _river, "channel": _channel, "ford": _ford, "gravel": _gravel, "reeds": _reeds,
           "mud": _mud, "paved": _paved, "hill": _hill, "slope": _slope}[spec["render"]]

@@ -124,6 +124,35 @@ the toolkit rules layer since #469, so it is 23.)
 and dim circles round each light, darkness elsewhere. Features with `blocks_sight: true` cast shadows and are dark
 inside. Such maps get a further preview, `previews/<key>_night.png` (layers 05 and 07 on).
 
+## Hilltop ruins (#46)
+`src/ruin.py` adds ruin and hill art. New terrain kinds: `wall_high` (standing wall: three-quarters cover, blocks
+movement, casts shadows on layer 07), `wall_low` (broken wall: half cover, difficult, figures can stand on it) and
+`rubble` (difficult). New straight-edged shapes: `line: [[x, y], ...]` with `width` (rules squares) and `art_width`
+(drawn width), `outline: [[x, y], ...]`, and `arc: {center, radii: [inner, outer], from, to}` (degrees, clockwise from
+east; inner radius 0 gives a disc). A wall that crosses the grid diagonally needs `width: 1.45` (the default) to leave
+no gap between its squares. Renders: `tier` (a 5 ft step of a hill; `ft:` sets its tone and its contour label on layer
+06), `wall`, `rubble`, `yard`, `tower_floor`, `bramble`, `crag` and `den` (`mouth:` is the open side; layer 05 lays turf
+over it). Layer 03 features: `old_well`, `broken_stair`, `fallen_wall` (`slabs: [[x, y, length, width, angle], ...]`)
+and `nest`.
+
+`lighting: {ambient: dim}` with `lights:` turns the night view of layer 07 into dusk: dim light everywhere outside the
+bright circles, except in the terrain areas named in `dark_areas:`. The preview is then `previews/<key>_dusk.png`.
+
+## Barrows and crypts (#45)
+`src/crypt.py` adds two scenes on one sheet and crypt interiors. Terrain renders (`render:`):
+- `mound` (on `grass`): turfed barrow with a kerb of stones, left open at `gap: [x, y, r]`; pair it with an
+  `elevation: {terrain: ...}` entry for its contours.
+- `carved_band` (on a `rock_wall` rect one square wide): interlace strip that divides the sheet.
+- `crypt_rock` (on `rock_wall`): solid ground. `crypt_floor` (on `stone_floor` cell areas): flagstones with dressed
+  walls; all such areas draw as one complex, so rooms and passages join without inner edges.
+
+Layer 03 features: `barrow_door`, `standing_stone` (`facing:` degrees, `fallen: true`), `sarcophagus` (1 x 2,
+`lid: effigy|spiral|broken`, `head: n|s|e|w`), `pillar`, `sealed_door`, `dais`, `cave_in`, `crypt_steps` (`down: e|w`)
+and `floor_spiral`. `lighting: {tint: true}` shades the dim and dark zones of layer 07 as well as hatching them, and
+adds the preview `previews/<key>_dark.png` (layer 07 on).
+
+A false wall stays a blocked rock square, so the player view and layer 21 give nothing away; layer 18 marks it.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -160,6 +189,8 @@ pages.
 | `river_ford` | #417 | built, checks pass |
 | `cave_sea` | #421 | built, checks pass |
 | `camp_bandit` | #44 (this repository) | built, checks pass |
+| `ruin_watchtower` | #46 (this repository) | built, checks pass |
+| `crypt_barrow` | #45 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

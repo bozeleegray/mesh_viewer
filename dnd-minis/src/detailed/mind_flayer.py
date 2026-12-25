@@ -338,15 +338,15 @@ def build(seed=4096):
     for ph in (0.0, math.pi):
         pts = []
         for t in np.linspace(0, 1, 40):
-            a = ph + 2 * math.pi * 2.0 * t
-            rad = 0.25 + 1.15 * t
+            a = ph + 2 * math.pi * 1.5 * t
+            rad = 0.3 + 1.9 * t ** 0.8  # flares out faster, so the vortex reads from across a table
             pts.append(start + ax * 3.3 * t + (u * math.cos(a) + v * math.sin(a)) * rad)
-        f.add(Tube(pts, [rr(0.34)] * 40), k=0.08)
+        f.add(Tube(pts, [rr(0.44) * (0.8 + 0.4 * t) for t in np.linspace(0, 1, 40)]), k=0.08)
     f.add(Cone(pc, start + ax * 0.6, rr(0.42), rr(0.36)), k=0.15)  # the core from the palm
     front = start + ax * 3.3
     for j in range(6):  # sparks crackling off the helix front
         a = 2 * math.pi * j / 6 + 0.3
-        q = front + (u * math.cos(a) + v * math.sin(a)) * 1.4
+        q = front + (u * math.cos(a) + v * math.sin(a)) * 2.0
         f.add(Cone(q, q + _n(ax + (u * math.cos(a) + v * math.sin(a)) * 0.9) * 0.7, rr(0.3), rr(0.28)), k=0.03)
     # ---- clip to the base top and the base disk
     X, Y, Zg = f.grid()

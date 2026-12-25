@@ -1,0 +1,196 @@
+# Ruined Hilltop Watchtower (issue #46). Grid: columns A..AT, rows 1..34;
+# regions are inclusive corners "C4-H9". Natural shapes use continuous grid
+# positions [x, y] in squares (x east, y south; square C4 has its centre at
+# [2.5, 3.5]). A hill rises to +20 ft in the middle of the sheet. On top stands
+# a broken curtain wall round a 16 x 14 courtyard with a round tower, 8 squares
+# across. The tower fell south-east and broke the curtain there. The owlbear den
+# is a hollow in the crag at the hill's east foot.
+key: ruin_watchtower
+title: Ruined Hilltop Watchtower
+subtitle: Goblins hold the walls the border wardens left, and something larger sleeps under the hill
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 46
+base: grass
+
+terrain:
+  # woods in the corners of the sheet; the hill itself is bare
+  - {kind: forest_floor, name: north-west wood,
+     poly: [[-1.5, -1.5], [13.0, -1.5], [12.0, 1.6], [8.6, 4.0], [5.4, 7.6], [3.4, 12.0], [2.2, 17.0], [-1.5, 18.0]]}
+  - {kind: forest_floor, name: north-east wood,
+     poly: [[33.0, -1.5], [47.5, -1.5], [47.5, 13.6], [44.6, 12.4], [42.4, 9.0], [39.0, 5.6], [35.4, 2.6]]}
+  - {kind: forest_floor, name: south-east wood,
+     poly: [[47.5, 21.4], [44.8, 22.4], [42.4, 25.6], [38.6, 28.8], [33.6, 31.4], [31.0, 35.5], [47.5, 35.5]]}
+  - {kind: forest_floor, name: south wood,
+     poly: [[8.4, 35.5], [9.4, 32.6], [13.0, 31.6], [17.0, 32.8], [18.4, 35.5]]}
+  # the hill in 5 ft steps (contours of layer 06)
+  - {kind: grass, name: hill 5, render: tier, ft: 5, edge: 0.14,
+     poly: [[24.0, 1.3], [31.4, 2.0], [37.4, 5.0], [41.4, 9.6], [43.0, 15.4], [42.4, 21.6], [39.0, 26.8], [33.0, 30.6],
+            [25.0, 32.2], [16.6, 31.0], [10.2, 27.6], [6.2, 22.4], [5.2, 16.4], [7.0, 10.0], [11.2, 5.0], [17.0, 2.2]]}
+  - {kind: grass, name: hill 10, render: tier, ft: 10, edge: 0.14,
+     poly: [[24.0, 3.1], [30.6, 3.7], [35.8, 6.4], [39.0, 10.6], [40.2, 16.2], [39.4, 21.8], [36.2, 26.0], [31.2, 28.9],
+            [24.6, 30.2], [17.4, 29.2], [12.0, 26.4], [8.6, 21.8], [7.8, 16.4], [9.4, 10.6], [13.0, 6.4], [18.0, 3.9]]}
+  - {kind: grass, name: hill 15, render: tier, ft: 15, edge: 0.14,
+     poly: [[24.0, 5.1], [29.9, 5.5], [34.0, 7.9], [36.6, 11.6], [37.4, 16.6], [36.6, 21.8], [34.0, 25.2], [29.8, 27.3],
+            [24.2, 28.1], [18.0, 27.4], [13.8, 25.0], [11.2, 21.2], [10.6, 16.6], [11.8, 11.6], [14.6, 7.9], [18.8, 5.7]]}
+  - {kind: grass, name: hill 20, render: tier, ft: 20, edge: 0.14,
+     poly: [[24.0, 7.3], [29.4, 7.4], [32.6, 9.2], [34.4, 12.0], [34.8, 16.8], [34.4, 21.8], [32.4, 24.6], [29.2, 26.0],
+            [24.0, 26.3], [18.8, 26.0], [15.6, 24.6], [13.6, 21.8], [13.2, 16.8], [13.6, 12.0], [15.4, 9.2], [18.6, 7.4]]}
+  # rock breaking out of the east flank, and the den (5 x 5) hollowed into it
+  - {kind: rock_wall, name: crag, render: crag, edge: 0.22,
+     poly: [[35.7, 14.4], [37.2, 13.3], [40.0, 12.9], [42.6, 13.3], [44.1, 14.7], [44.3, 17.0], [44.2, 19.2], [43.0, 21.2],
+            [40.4, 22.2], [37.6, 22.1], [35.5, 20.9], [35.0, 17.4]]}
+  - {kind: stone_floor, name: den, render: den, edge: 0.1, mouth: [44.2, 17.0], open: 1.2,
+     poly: [[36.9, 15.4], [37.6, 14.85], [39.5, 14.75], [41.3, 14.85], [42.0, 15.4], [42.3, 15.85], [43.6, 15.85],
+            [44.9, 15.75], [44.9, 18.25], [43.6, 18.15], [42.3, 18.15], [42.1, 19.5], [41.3, 20.15], [39.5, 20.25],
+            [37.6, 20.15], [36.9, 19.6], [36.75, 17.5]]}
+  - {kind: trail, name: beast trail, width: 2.3, render: packed, curve: [[44.0, 17.0], [45.4, 17.1], [47.5, 17.7]]}
+  # the track (2 wide): from the south-west edge sunwise round the hill to the gate
+  - {kind: trail, name: track, render: packed, width: 2.4, edge: 0.14,
+     curve: [[-1.5, 30.0], [2.4, 29.4], [5.6, 27.2], [7.6, 23.8], [8.6, 19.6], [9.0, 15.2], [10.6, 10.8], [13.6, 7.2],
+             [17.8, 5.0], [23.0, 4.3], [28.4, 4.7], [32.4, 6.7], [34.7, 9.8], [34.8, 12.4], [33.4, 13.95], [31.0, 14.0]]}
+  # wider at the bends, so a Large base can turn on the track
+  - {kind: trail, name: north-west bend, render: packed, width: 2.95, art_width: 1.8, line: [[9.6, 13.0], [10.6, 10.8], [13.6, 7.2], [17.4, 5.1]]}
+  - {kind: trail, name: north-east bend, render: packed, width: 2.95, art_width: 1.8, line: [[28.6, 4.8], [32.4, 6.8], [34.6, 10.0]]}
+  - {kind: trail, name: foot bend, render: packed, width: 2.95, art_width: 1.8, line: [[2.6, 29.2], [5.6, 27.2], [7.5, 23.8]]}
+  # courtyard (16 x 14 inside the walls) and tower floor
+  - {kind: stone_floor, name: courtyard, render: yard,
+     outline: [[18.5, 9.5], [29.5, 9.5], [32.5, 12.5], [32.5, 21.0], [31.4, 22.6], [28.0, 24.5], [18.5, 24.5], [15.5, 21.5], [15.5, 12.5]]}
+  - {kind: trail, name: trampled ground, render: packed, edge: 0.2,
+     poly: [[32.2, 13.0], [30.0, 13.1], [27.9, 14.2], [26.7, 15.8], [27.0, 17.4], [28.8, 18.0], [30.5, 17.2], [31.3, 15.7], [32.2, 14.9]]}
+  - {kind: undergrowth, name: overgrowth, render: bramble, edge: 0.25,
+     blobs: [{center: [18.6, 21.6], radius: [2.0, 1.5]}, {center: [23.4, 21.9], radius: [2.1, 1.3]},
+             {center: [29.6, 11.6], radius: [1.7, 1.0]}, {center: [30.6, 18.9], radius: [1.3, 1.7]},
+             {center: [16.8, 13.9], radius: [0.9, 1.9]}]}
+  - {kind: stone_floor, name: tower floor, render: tower_floor, arc: {center: [22, 15], radii: [0, 3.2]}}
+  # rubble: the fall of the tower through the south-east corner, and the west breach
+  - {kind: rubble, name: tower fall, render: rubble,
+     poly: [[23.6, 16.0], [25.0, 15.9], [27.0, 17.6], [29.2, 19.4], [31.8, 21.0], [34.4, 22.6], [36.4, 25.2], [35.6, 27.6],
+            [33.0, 27.6], [30.0, 26.2], [28.0, 25.2], [27.4, 22.8], [26.0, 20.6], [23.8, 18.4], [22.9, 17.0]]}
+  - {kind: rubble, name: west breach rubble, render: rubble,
+     blobs: [{center: [15.2, 19.0], radius: [2.2, 1.45], irregular: 0.15}]}
+  - {kind: rubble, name: tower rubble, render: rubble, blobs: [{center: [23.1, 12.8], radius: [1.45, 0.9], irregular: 0.15}]}
+  # broken walls (3 ft): half cover, figures can climb and stand on them
+  - {kind: wall_low, name: north wall low, render: wall, line: [[27, 9.5], [22, 9.5]]}
+  - {kind: wall_low, name: west wall low, render: wall, line: [[15.5, 14], [15.5, 18]]}
+  - {kind: wall_low, name: south wall low, render: wall, line: [[20, 24.5], [26, 24.5]]}
+  - {kind: wall_low, name: east wall low, render: wall, line: [[32.5, 21], [32.5, 18]]}
+  - {kind: wall_low, name: tower wall low, render: wall, arc: {center: [22, 15], radii: [3.0, 4.0], from: 68, to: 122}}
+  # standing walls (8 ft and more): three-quarters cover, block movement
+  - {kind: wall_high, name: north-east wall, render: wall, line: [[32.5, 13], [32.5, 12.5], [29.5, 9.5], [27, 9.5]]}
+  - {kind: wall_high, name: north-west wall, render: wall, line: [[22, 9.5], [18.5, 9.5], [15.5, 12.5], [15.5, 14]]}
+  - {kind: wall_high, name: south-west wall, render: wall, line: [[15.5, 20], [15.5, 21.5], [18.5, 24.5], [20, 24.5]]}
+  - {kind: wall_high, name: south wall, render: wall, line: [[26, 24.5], [28, 24.5]]}
+  - {kind: wall_high, name: gate wall, render: wall, line: [[32.5, 18], [32.5, 15]]}
+  - {kind: wall_high, name: tower wall, render: wall, arc: {center: [22, 15], radii: [3.0, 4.0], from: 122, to: 382}}
+
+spot_heights:
+  - {at: B29, text: "0"}
+  - {at: AN18, text: "Den floor: 0"}
+  - {at: AB13, text: "+20"}
+  - {at: U14, text: "Stair head +30"}
+
+features:
+  - {name: goblin fire, type: fire_pit, cells: [AC17], blocks: true}
+  - {name: old well, type: old_well, cells: [R20], blocks: true, cover: half}
+  - {name: broken stair, type: broken_stair, cells: [T14, T15, T16, T17, U13, U14, U17], center: [22, 15], radii: [1.95, 3.0], from: 135, to: 235}
+  - {name: owlbear nest, type: nest, cells: [], center: [38.5, 17.6], radius: 1.25}
+  - {name: fallen tower wall, type: fallen_wall, cells: [],
+     slabs: [[27.4, 19.0, 1.9, 0.9, 40], [31.0, 22.7, 1.7, 0.8, 62], [34.4, 25.6, 1.5, 0.75, 20]]}
+
+trees:
+  placement: free
+  density: {forest_floor: 1.0, grass: 0.035}
+  conifer_share: 0.35
+  spacing: 0.76
+  radius: [0.75, 1.35]
+  tries: 10
+  clear: [M7-AJ27, AK9-AL12, AI13-AT23, A27-F33, G22-K27, H9-M22, K7-P9, N4-AI7, K17-O21, AG24-AL27, AH21-AT25]
+
+dressing:
+  - {prop: bedroll, at: [30.5, 15.4], rot: 70, on_road: true}
+  - {prop: bedroll, at: [27.4, 12.6], rot: 15, on_road: true}
+  - {prop: crude_tent, at: [28.6, 13.0], rot: -8, on_road: true}
+  - {prop: weapon_rack, at: [26.6, 11.3], rot: 4, on_road: true}
+  - {prop: barrels, at: [21.5, 17.2], on_road: true}
+  - {prop: sacks, at: [24.0, 14.0], on_road: true}
+  - {prop: bones, at: [30.4, 13.2], on_road: true}
+  - {prop: bones, at: [41.4, 19.2], on_road: true}
+  - {prop: bones, at: [41.5, 15.6], on_road: true}
+  - {prop: bones, at: [44.6, 18.8]}
+  - {prop: signpost, at: [2.5, 26.9], rot: 20}
+  - {prop: stump, at: [11.4, 30.4]}
+  - {prop: rocks, at: [12.4, 16.6]}
+  - {prop: rocks, at: [21.4, 29.6]}
+  - {prop: rocks, at: [38.6, 24.0]}
+  - {prop: flower_patch, at: [27.6, 28.8], r: 0.5}
+  - {prop: flower_patch, at: [15.6, 28.0], r: 0.5}
+  - {prop: flower_patch, at: [38.0, 8.6], r: 0.45}
+
+labels:
+  - {text: "Wardens' track", at: [4.2, 31.3], size: 14}
+  - {text: Watchtower, at: [22.0, 15.2], size: 14}
+  - {text: Courtyard, at: [22.6, 20.2], size: 14}
+  - {text: Old well, at: [18.9, 19.0], size: 10}
+  - {text: Gate, at: [32.6, 14.3], size: 12}
+  - {text: West breach, at: [12.3, 18.9], size: 11}
+  - {text: Fallen tower, at: [37.9, 26.6], size: 12}
+  - {text: Broken stair, at: [21.5, 13.8], size: 10}
+  - {text: Hollow under the crag, at: [39.6, 23.0], size: 12}
+
+lighting:
+  ambient: dim
+  dark_areas: [den]
+  lights: [{at: [28.5, 16.5], bright: 4, dim: 8}]
+  note: "Dusk: the whole hill lies in dim light. The goblins' campfire gives bright light for 4 squares (20 ft, dashed ring) where no standing wall shades it. The hollow under the crag is dark."
+
+layout:
+  cartouche: AG31-AT33
+  scale: AM2-AT6
+
+beginner:
+  callouts:
+    - {near: P10-AG25, text: "Broken walls give half or three-quarters cover depending on height - check the legend."}
+    - {near: Y17-AJ27, text: "Rubble and undergrowth are difficult terrain."}
+    - {near: AG14-AG15, text: "The gate is the only way into the courtyard that does not cross rubble or a broken wall. The track leads there in plain view of the walls."}
+    - {near: P10-AG25, text: "The hilltop is 20 ft above the meadow (layer 06 shows a contour every 5 ft)."}
+
+secrets:
+  - {id: S1, cells: [W13, X13], at: X13, text: "Cellar hatch under the rubble at the tower's north wall (squares W13-X13): DC 14 Wisdom (Perception) or Intelligence (Investigation) to notice the iron ring; 1 minute of digging clears it. A ladder leads 10 ft down to the wardens' cellar, 10 x 10 ft: 6 torches, 50 ft of rope, 65 gp in a sealed jar and a silvered dagger. Through a crack in its east wall comes slow, heavy breathing: the owlbear."}
+  - {id: T1, cells: [T14, U13], at: U13, text: "Collapsing stair: the last treads (squares T14 and U13) hang from the wall. DC 12 Intelligence (Investigation) or Wisdom (Perception) to see the cracks. A creature that steps on them makes a DC 12 Dexterity save or falls 10 ft for 1d6 bludgeoning; the noise wakes everyone on the hilltop. Goblins know to stop below them."}
+
+encounters:
+  - {key: goblin_archer, at: P16}
+  - {key: goblin_archer, at: Y10}
+  - {key: goblin_archer, at: X25}
+  - {key: goblin_scimitar, at: AB16}
+  - {key: goblin_scimitar, at: AE17}
+  - {key: goblin_scimitar, at: AB18}
+  - {key: goblin_boss, at: W16}
+  - {key: owlbear, at: AM17}
+  - {key: twig_blight, at: S22}
+  - {key: twig_blight, at: X22}
+  - {key: twig_blight, at: AE20}
+party:
+  - {id: P, at: A30}
+encounter_text: >-
+  Three goblin archers stand on the broken walls (half cover) and watch the track: west,
+  north and south. Three goblins with scimitars sit at the fire inside the gate, and
+  their boss holds the tower. The three twig blights in the undergrowth are no friends of
+  the goblins: they look like dead bushes and attack whoever comes within 2 squares,
+  goblins included. The owlbear sleeps in the hollow under the crag. It ignores fighting
+  on the hilltop until someone comes within 6 squares of the hollow, a horn is blown or
+  the stair collapses (T1); then it climbs by the south-east breach, where the rubble
+  gives it a way 2 squares wide. At dusk (layer 07) the slopes are dim: characters who
+  leave the track can try to reach the west breach unseen. To hide the hollow from the
+  players, show layer 05: it lays the turf back over it.
+
+routes:
+  - {name: track to the gate, width: 2, kinds: [trail], from: A30, to: AF14}
+  - {name: gate to the fire, width: 2, rect: Z13-AH19, from: AG14, to: AB16}
+  - {name: west breach, width: 2, rect: L18-T21, from: L19, to: R19}
+  - {name: south-east breach, width: 2, rect: Z18-AL29, from: Z19, to: AJ28}
+  - {name: into the tower, width: 2, rect: V14-AB20, from: AA19, to: W16}
+  - {name: den mouth, width: 2, rect: AK15-AT20, from: AM17, to: AT18}
+  - {name: den to the breach, width: 2, rect: AF17-AT32, from: AS18, to: AF23}

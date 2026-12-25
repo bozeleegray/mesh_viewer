@@ -44,6 +44,11 @@ TERRAIN = {
     "palisade": dict(fill="wood_dark", hatch="cross", difficult=False, blocked=True, smooth=False),
     # waist-high stakes (#44): half cover, difficult to cross, no block to movement or sight
     "stakes": dict(fill="wood", hatch="cross", difficult=True, blocked=False, smooth=False),
+    # ruin kinds (#46): standing wall (three-quarters cover, blocks), broken wall (half cover,
+    # difficult to climb over, figures can stand on it) and rubble. `sight`: casts shadows on layer 07.
+    "wall_high": dict(fill="stone", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    "wall_low": dict(fill="stone_dark", hatch="diag", difficult=True, blocked=False, smooth=False),
+    "rubble": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
     # river kinds (#417): reed beds are difficult and lightly obscure; gravel bars are normal ground
     "reeds": dict(fill="reed", hatch="dots", difficult=True, blocked=False, smooth=True),
     "gravel": dict(fill="gravel", hatch="dots", difficult=False, blocked=False, smooth=True),
@@ -62,7 +67,7 @@ ORGANIC = {
     "grass": 0.35, "trail": 0.16, "road": 0.12, "stream": 0.22, "water_shallow": 0.25, "water_deep": 0.25,
     "undergrowth": 0.35, "mud": 0.3, "sand": 0.3, "snow": 0.3, "bank": 0.18, "ridge_top": 0.2,
     "forest_floor": 0.3, "field": 0.04, "hedge": 0.08, "reeds": 0.3, "gravel": 0.25,
-    "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
+    "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
 }
 
 
@@ -130,7 +135,8 @@ def building_nw(b):
 def _geom_of(spec, named):
     """Smooth geometry (grid units) for natural area specs, else None:
     curve (spline path with width), poly (closed spline outline), blob(s),
-    band_of (band of `width` squares inside a named area)."""
+    band_of (band of `width` squares inside a named area), line (straight
+    wall segments with `width`), outline (straight-sided polygon), arc (ring sector or disc)."""
     g = _geom_raw(spec, named)
     if g is not None and spec.get("within"):
         g = O.fix(g.intersection(named[spec["within"]]))
@@ -147,6 +153,13 @@ def _geom_raw(spec, named):
         rng = rng_for(str(bl), "blob")
         return O.union([O.poly_outline(O.blob_points(b["center"], b["radius"], rng, 9, b.get("irregular", 0.2)))
                         for b in bl])
+    if "line" in spec:
+        return O.wall_band(spec["line"], float(spec.get("width", 1.45)))
+    if "outline" in spec:
+        return O.fix(O.Polygon(spec["outline"]))
+    if "arc" in spec:
+        a = spec["arc"]
+        return O.arc_band(a["center"], a["radii"], a.get("from", 0), a.get("to", 360))
     if "band_of" in spec:
         g = named[spec["band_of"]]
         if g is None:
