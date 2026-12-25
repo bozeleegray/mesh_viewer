@@ -509,6 +509,7 @@ ENVIRONMENTS = {
     "pegasus": ("srd", ["astral-plane", "feywild", "forest", "grassland", "hills", "mountain"]),
     "peryton": ("repo", ["mountain"]),
     "pixiu": ("repo", ["tomb"]),
+    "longgui": ("repo", ["water", "coast"]),
     "plague_zombie": ("repo", ["urban"]),
     "puca": ("repo", ["grassland", "hills"]),
     "qilin": ("repo", ["grassland"]),

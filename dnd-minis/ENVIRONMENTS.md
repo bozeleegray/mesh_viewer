@@ -179,7 +179,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (48)
+## coast (49)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -203,6 +203,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kraken | `kraken` | monster | L | repo |
+| Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
@@ -1589,7 +1590,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (70)
+## water (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1633,6 +1634,7 @@ Figures tagged `any` are listed once, at the end.
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
+| Longgui | `longgui` | monster | L | repo |
 | Merfolk | `merfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Nian | `nian` | monster | L | repo |

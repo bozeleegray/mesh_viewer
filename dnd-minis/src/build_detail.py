@@ -93,6 +93,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "huli_jing": "detailed.huli_jing",
           "xiezhi": "detailed.xiezhi",
           "pixiu": "detailed.pixiu",
+          "longgui": "detailed.longgui",
           "chinese_dragon": "detailed.chinese_dragon",
           "taotie": "detailed.taotie",
           "girtablilu": "detailed.girtablilu",

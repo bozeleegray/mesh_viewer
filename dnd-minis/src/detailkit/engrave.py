@@ -269,6 +269,7 @@ HP = {
     "huli_jing": "Myth",
     "xiezhi": "Myth",
     "pixiu": "Myth",
+    "longgui": "Myth",
     "chinese_dragon": "Myth",
     "taotie": "Myth",
     "okubi": "Folklore",
