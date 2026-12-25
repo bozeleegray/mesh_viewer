@@ -3,7 +3,7 @@ grass. It has a horse-like body sheathed in dragon scales, branching antlers, a 
 bearded face, flames licking from its mane, fetlocks and tail tuft, and it steps out across swirling
 cloud scrolls with one fore hoof raised.
 
-Body on the Horse kit (`horse.horse_ops`, as for the Nightmare and the Kelpie).
+Body on the Horse kit (`horse.horse_ops`, as for the Nightmare).
 - Scales: overlapping rounded scales carved over the neck, barrel and shoulders in offset rows.
 - Head: the horse head with a dragon's brow ridges, long trailing whiskers from the muzzle, a pointed
   goatee beard, and a pair of branching, three-tined antlers swept back from the poll.
