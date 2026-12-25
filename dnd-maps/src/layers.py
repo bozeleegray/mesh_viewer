@@ -15,6 +15,7 @@ import natural
 import structures as style
 import wild
 import coast
+import camp
 from mapdata import TERRAIN, building_nw, roster
 
 # (number, name, default_on, never_print). Numbers 16 (Legend) and 17
@@ -279,6 +280,8 @@ def layer_details(cv, ctx):
             wild.draw_feature(cv, ctx, f)
         elif t in coast.FEATURES:
             coast.draw_feature(cv, ctx, f)
+        elif t in camp.FEATURES:
+            camp.draw_feature(cv, ctx, f)
     import dressing
     dressing.draw_items(cv, ctx)
     wild.draw_current(cv, ctx)
@@ -317,6 +320,7 @@ def layer_footprints(cv, ctx):
 def layer_roofs(cv, ctx):
     style.roofs(cv, ctx)
     wild.draw_piece_tops(cv, ctx)
+    camp.draw_tops(cv, ctx)
 
 
 def layer_interiors(cv, ctx):
@@ -339,6 +343,7 @@ def layer_elevation(cv, ctx):
     _clip_play(cv, ctx)
     natural.draw_elevation_natural(cv, ctx, _arrow)
     wild.draw_elevation(cv, ctx, _arrow)
+    camp.draw_elevation(cv, ctx)
     for e in m.d.get("elevation", []):
         if "area" not in e:
             continue
@@ -425,6 +430,8 @@ def layer_lighting(cv, ctx):
             continue
         path = natural.gpath(cv, ctx, geom)
         _hatch(cv, ctx, path, style, Color(0.2, 0.2, 0.3), lw=lw, spacing=sp)
+    if L.get("lights"):                    # night view with cast shadows (#44)
+        camp.draw_light(cv, ctx, _hatch)
     if L.get("fog"):
         wild.draw_fog(cv, ctx)
     cv.restoreState()
@@ -649,6 +656,7 @@ def legend_items(cv, ctx):
     if ctx.m.d.get("current"):
         items.append(("Current: swimmers drift downstream", lambda x, y: _legend_current(cv, x, y, s)))
     items += coast.legend_items(cv, ctx, _legend_sq)
+    items += camp.legend_items(cv, ctx, _legend_sq)
     return items
 
 
