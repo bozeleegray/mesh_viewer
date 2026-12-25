@@ -367,6 +367,7 @@ ENVIRONMENTS = {
     "kapre": ("repo", ["forest", "jungle"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
+    "dragon_turtle": ("repo", ["water", "coast"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),
     "grendel": ("repo", ["urban", "swamp", "grassland"]),
