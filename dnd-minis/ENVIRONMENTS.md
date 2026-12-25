@@ -384,12 +384,13 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (139)
+## forest (140)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
+| Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
