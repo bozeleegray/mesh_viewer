@@ -210,3 +210,13 @@ routes:
   - {name: ford crossing, width: 2, kinds: [road, trail, mud], from: N1, to: M34}
   - {name: old bridge north, width: 2, kinds: [road, trail], features: [bridge north], from: N1, to: K15}
   - {name: old bridge south, width: 2, kinds: [road, trail], features: [bridge south], from: K19, to: M34}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/river_ford.yaml",
+#  "items": [
+#   {"id": "maps:river_ford", "name": "River Ford and Broken Bridge", "kind": "map", "preview": "dnd-maps/previews/river_ford_player.png", "description": "The old King's Road crosses the Silverrun, where the bridge has fallen and only the ford remains", "uses": {"detail:bandit_crossbow": 2, "detail:bandit_dagger": 2, "detail:giant_frog": 2, "detail:lizardfolk": 3, "village:rustic_toll_bridge": 1},
+#    "tags": {
+#     "environment": ["forest", "grassland", "water"]}}
+#  ]}
+# ///

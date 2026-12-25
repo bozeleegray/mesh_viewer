@@ -558,3 +558,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/human_fighter.py",
+#  "items": [
+#   {"id": "detail:human_fighter", "name": "Human Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/human_fighter.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["boots", "cloak", "helm", "mail coif", "pauldrons"],
+#     "gear": ["arrows", "pouch", "round shield"],
+#     "pose": ["guard stance"],
+#     "race": ["human"],
+#     "role": ["fighter"],
+#     "weapons": ["arming sword"]}}
+#  ]}
+# ///

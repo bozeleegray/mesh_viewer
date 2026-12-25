@@ -350,3 +350,21 @@ def build(seed=1170):
 def measure_height(m):
     """Top of the hat above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/leprechaun.py",
+#  "items": [
+#   {"id": "detail:leprechaun", "name": "Leprechaun", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/leprechaun.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "forest", "grassland", "hills"],
+#     "features": ["beard", "buckled shoes", "coat", "cocked hat", "hooked nose"],
+#     "gear": ["awl", "clay pipe", "cobbler's hammer", "crock of gold", "leather apron", "shoe"],
+#     "origin": ["irish"],
+#     "pose": ["seated on a stump, mending a shoe"],
+#     "race": ["leprechaun"],
+#     "role": ["trickster"]}}
+#  ]}
+# ///

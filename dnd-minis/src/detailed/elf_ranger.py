@@ -329,3 +329,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/elf_ranger.py",
+#  "items": [
+#   {"id": "detail:elf_ranger", "name": "Wood Elf Ranger", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/elf_ranger.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["boots", "brooch", "cloak", "hood", "pointed ears", "spaulders"],
+#     "gear": ["arrows", "belt", "bracer", "quiver"],
+#     "pose": ["low ready"],
+#     "race": ["elf"],
+#     "role": ["ranger"],
+#     "weapons": ["knife", "longbow"]}}
+#  ]}
+# ///

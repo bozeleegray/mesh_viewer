@@ -136,3 +136,20 @@ def build(seed=1927):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ahool.py",
+#  "items": [
+#   {"id": "detail:ahool", "name": "Ahool", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/ahool.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["jungle"],
+#     "features": ["bat wings", "claws", "fangs", "fur", "monkey face"],
+#     "pose": ["perched on a branch, wings spread, shrieking"],
+#     "race": ["ahool"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

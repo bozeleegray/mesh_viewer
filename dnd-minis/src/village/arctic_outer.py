@@ -557,3 +557,26 @@ ARCTIC_OUTER = {
 
 storehouse.open_view = (("roof",),)
 jetty.open_view = (("roof",),)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_outer.py",
+#  "items": [
+#   {"id": "village:arctic_cairn_shrine", "name": "Cairn Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_cairn_shrine.jpg", "function": "cairn_shrine",
+#    "tags": {
+#     "environment": ["arctic", "temple"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_jetty", "name": "Frozen Harbor Jetty", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_jetty.jpg", "function": "jetty",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_jetty_segment", "name": "Jetty Segment", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_jetty_segment.jpg", "function": "jetty_segment",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_storehouse", "name": "Half-Buried Storehouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/arctic_storehouse.jpg", "function": "storehouse",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

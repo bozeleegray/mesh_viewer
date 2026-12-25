@@ -230,3 +230,20 @@ def build(seed=6619):
 def measure_height(m):
     """Top of the pine's crown tuft above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tsurube_otoshi.py",
+#  "items": [
+#   {"id": "detail:tsurube_otoshi", "name": "Tsurube-otoshi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/tsurube_otoshi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["forest"],
+#     "features": ["giant head", "grinning teeth", "hangs by its hair", "lurks in trees"],
+#     "origin": ["japanese"],
+#     "pose": ["dropping from a pine branch on a rope of hair"],
+#     "race": ["tsurube-otoshi"],
+#     "role": ["ambusher"]}}
+#  ]}
+# ///

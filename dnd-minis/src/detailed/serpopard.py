@@ -274,3 +274,22 @@ def _figure(seed):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/serpopard.py",
+#  "items": [
+#   {"id": "detail:serpopard", "name": "Serpopard", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/serpopard.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert", "hills"],
+#     "features": ["feline head", "leopard rosettes", "ringed tail", "serpentine neck"],
+#     "gear": ["rope collar", "snapped leash"],
+#     "origin": ["egyptian", "mesopotamian"],
+#     "pose": ["stalking, neck reared in an s-curve"],
+#     "race": ["serpopard"],
+#     "role": ["predator"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

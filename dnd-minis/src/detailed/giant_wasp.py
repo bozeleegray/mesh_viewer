@@ -376,3 +376,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_wasp.py",
+#  "items": [
+#   {"id": "detail:giant_wasp", "name": "Giant Wasp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/giant_wasp.jpg", "hp": 13, "armor_class": 12, "challenge": 0.5, "stat_block": "Giant Wasp (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["forest", "grassland", "hills", "jungle", "urban"],
+#     "features": ["antennae", "banded abdomen", "compound eyes", "mandibles", "six legs", "sting", "wings"],
+#     "gear": ["nest fragment"],
+#     "pose": ["perched, wings raised"],
+#     "race": ["giant wasp"],
+#     "role": ["flyer"],
+#     "weapons": ["sting"]}}
+#  ]}
+# ///

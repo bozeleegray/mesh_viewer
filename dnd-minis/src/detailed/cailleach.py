@@ -233,3 +233,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cailleach.py",
+#  "items": [
+#   {"id": "detail:cailleach", "name": "Cailleach", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/cailleach.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["arctic", "hills", "mountain"],
+#     "features": ["blue face", "cairn", "frost", "frost-white hair", "hooked nose", "one eye", "red teeth"],
+#     "gear": ["apron of stones", "plaid shawl", "slachdan"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["striking the ground with her staff, frost spreading, apron of boulders held up"],
+#     "race": ["cailleach"],
+#     "role": ["winter hag"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

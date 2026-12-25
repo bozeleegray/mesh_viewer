@@ -566,3 +566,22 @@ def build(seed=4711):
 def measure_height(m):
     """Top of the reared head above the base top."""
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/apep.py",
+#  "items": [
+#   {"id": "detail:apep", "name": "Apep", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.5, "preview": "dnd-minis/previews/detail/apep.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["desert"],
+#     "features": ["coils", "fangs", "god with a spear", "horns", "open mouth", "serpent", "stabbed with knives", "water"],
+#     "gear": ["knives", "solar barque", "spear"],
+#     "origin": ["egyptian"],
+#     "pose": ["rearing over the barque it has caught"],
+#     "race": ["apep"],
+#     "role": ["serpent of chaos"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

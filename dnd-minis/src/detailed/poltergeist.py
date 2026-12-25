@@ -276,3 +276,21 @@ def build(seed=1151):
 def measure_height(m):
     """Crown of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/poltergeist.py",
+#  "items": [
+#   {"id": "detail:poltergeist", "name": "Poltergeist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/poltergeist.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["ruins", "tomb", "urban"],
+#     "features": ["claws", "ethereal", "hair"],
+#     "gear": ["book", "bottle", "candlestick", "chair", "plate"],
+#     "pose": ["hovering"],
+#     "race": ["ghost"],
+#     "role": ["spirit"],
+#     "weapons": ["knife"]}}
+#  ]}
+# ///

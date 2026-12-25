@@ -269,3 +269,21 @@ def build(seed=1171):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/brownie.py",
+#  "items": [
+#   {"id": "detail:brownie", "name": "Brownie", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/brownie.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland", "hills", "urban"],
+#     "features": ["bare feet", "broad ears", "noseless face", "shaggy hair", "wide grin"],
+#     "gear": ["bannock", "barley sheaf", "butter churn", "cream bowl", "straw rope belt"],
+#     "origin": ["scottish"],
+#     "pose": ["hunched, churning butter"],
+#     "race": ["brownie"],
+#     "role": ["helper"]}}
+#  ]}
+# ///

@@ -508,3 +508,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/skeleton_archer.py",
+#  "items": [
+#   {"id": "detail:skeleton_archer", "name": "Skeleton Archer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/skeleton_archer.jpg", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)", "engraved": "HP 13 (Skeleton)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["piercing"],
+#     "environment": ["ruins", "shadowfell", "temple", "tomb", "urban"],
+#     "features": ["bones", "hood", "rags"],
+#     "gear": ["arrows", "quiver", "rope belt"],
+#     "immunity": ["poison"],
+#     "pose": ["aiming"],
+#     "race": ["skeleton"],
+#     "role": ["archer"],
+#     "vulnerability": ["bludgeoning"],
+#     "weapons": ["bow"]}}
+#  ]}
+# ///

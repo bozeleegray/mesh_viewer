@@ -336,3 +336,18 @@ DESERT_TOWERS = {
     "desert_watchtower": ("Desert Watchtower", (1, 1), desert_watchtower),
     "desert_dovecote": ("Dovecote", (1, 1), desert_dovecote),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/desert_towers.py",
+#  "items": [
+#   {"id": "village:desert_dovecote", "name": "Dovecote", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/desert_dovecote.jpg", "function": "desert_dovecote",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}},
+#   {"id": "village:desert_watchtower", "name": "Desert Watchtower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/desert_watchtower.jpg", "function": "desert_watchtower",
+#    "tags": {
+#     "environment": ["desert"],
+#     "set": ["desert"]}}
+#  ]}
+# ///

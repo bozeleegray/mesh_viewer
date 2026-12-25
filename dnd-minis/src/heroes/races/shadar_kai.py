@@ -84,3 +84,8 @@ class ShadarKai(RaceKit):
 
 
 KIT = ShadarKai()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/shadar_kai.py", "race": {"key": "shadar_kai", "name": "Shadar-kai"}}
+# ///

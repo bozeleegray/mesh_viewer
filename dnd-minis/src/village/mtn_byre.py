@@ -322,3 +322,14 @@ goat_byre.open_view = (("roof",),)
 MTN_BYRE = {
     "mtn_goat_byre": ("Goat Byre", (2, 2), goat_byre),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_byre.py",
+#  "items": [
+#   {"id": "village:mtn_goat_byre", "name": "Goat Byre", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_goat_byre.jpg", "function": "goat_byre",
+#    "tags": {
+#     "environment": ["mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

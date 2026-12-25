@@ -574,3 +574,21 @@ def build(seed=3939):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/inugami.py",
+#  "items": [
+#   {"id": "detail:inugami", "name": "Inugami", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/inugami.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["temple"],
+#     "features": ["broken jar", "dog skull", "offering tray", "ofuda talisman", "raised hackles", "spectral hound", "spirit smoke", "starved", "straw rope"],
+#     "origin": ["japanese"],
+#     "pose": ["bursting out of a jar, one paw smashing the offering tray"],
+#     "race": ["inugami"],
+#     "role": ["familiar spirit"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

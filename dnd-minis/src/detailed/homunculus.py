@@ -774,3 +774,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/homunculus.py",
+#  "items": [
+#   {"id": "detail:homunculus", "name": "Homunculus", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/homunculus.jpg", "hp": 5, "armor_class": 13, "challenge": 0.0, "stat_block": "Homunculus (SRD 5.1)", "engraved": "HP 5",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "damage": ["piercing"],
+#     "environment": ["laboratory"],
+#     "features": ["claws", "clay skin", "digitigrade", "fangs", "pointed ears", "seams", "wings"],
+#     "gear": ["books", "candle", "flask", "mortar and pestle", "vial"],
+#     "immunity": ["poison"],
+#     "origin": ["germanic"],
+#     "pose": ["crouching"],
+#     "race": ["homunculus"],
+#     "role": ["familiar"]}}
+#  ]}
+# ///

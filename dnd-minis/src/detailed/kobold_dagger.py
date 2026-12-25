@@ -82,3 +82,23 @@ def build(seed=55):
 def measure_height(m):
     """Crown of the head (horns excluded) above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kobold_dagger.py",
+#  "items": [
+#   {"id": "detail:kobold_dagger", "name": "Kobold (dagger)", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/kobold_dagger.jpg", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)", "engraved": "HP 5 (Kobold)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["arctic", "caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark", "urban"],
+#     "features": ["claws", "digitigrade", "horns", "loincloth", "scales", "spines", "tail"],
+#     "gear": ["rope belt", "sheath"],
+#     "origin": ["germanic"],
+#     "pose": ["lunging"],
+#     "race": ["kobold"],
+#     "role": ["warrior"],
+#     "weapons": ["dagger"]}}
+#  ]}
+# ///

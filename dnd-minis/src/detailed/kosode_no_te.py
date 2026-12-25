@@ -200,3 +200,21 @@ def build(seed=4747):
 def measure_height(m):
     """Top of the rack's upturned ends above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kosode_no_te.py",
+#  "items": [
+#   {"id": "detail:kosode_no_te", "name": "Kosode-no-te", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/kosode_no_te.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["haunted kimono", "kimono rack", "skeletal hands"],
+#     "gear": ["kimono rack"],
+#     "origin": ["japanese"],
+#     "pose": ["hanging spread on its rack, hands reaching from the sleeves"],
+#     "race": ["kosode_no_te"],
+#     "role": ["tsukumogami"]}}
+#  ]}
+# ///

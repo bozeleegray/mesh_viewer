@@ -238,3 +238,21 @@ def build(seed=1159):
 def measure_height(m):
     """Top of the skull, without the horns or wings, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shadow_demon.py",
+#  "items": [
+#   {"id": "detail:shadow_demon", "name": "Shadow Demon", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/shadow_demon.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["abyss"],
+#     "features": ["claws", "digitigrade", "eye embers", "horns", "smoke", "tail", "wings", "wisps"],
+#     "gear": ["broken column", "broken sword", "lantern"],
+#     "pose": ["crouched on a broken column, reaching down to snuff a lantern"],
+#     "race": ["shadow demon"],
+#     "role": ["ambusher"],
+#     "weapons": ["claws", "fangs"]}}
+#  ]}
+# ///

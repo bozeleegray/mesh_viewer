@@ -32,3 +32,8 @@ class Duskling(RaceKit):
 
 
 KIT = Duskling()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/duskling.py", "race": {"key": "duskling", "name": "Duskling"}}
+# ///

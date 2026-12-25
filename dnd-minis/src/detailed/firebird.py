@@ -380,3 +380,22 @@ def build(seed=1902):
 def measure_height(m):
     """Top of the head above the base top (crest excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/firebird.py",
+#  "items": [
+#   {"id": "detail:firebird", "name": "Firebird", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/firebird.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["celestial"],
+#     "environment": ["forest", "grassland"],
+#     "features": ["apple tree", "crest", "feathered wings", "flame plumes", "golden apples", "long tail"],
+#     "gear": ["golden apples", "wicker basket"],
+#     "origin": ["slavic"],
+#     "pose": ["on an apple bough, wings raised, an apple in one foot, train sweeping to the ground"],
+#     "race": ["firebird"],
+#     "role": ["omen"],
+#     "weapons": ["fire", "talons"]}}
+#  ]}
+# ///

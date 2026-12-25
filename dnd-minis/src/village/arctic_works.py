@@ -681,3 +681,26 @@ ARCTIC_WORKS = {
     "arctic_ice_wall": ("Ice Wall Segment", (1, 1), ice_wall),
     "arctic_sauna": ("Sauna Hut", (2, 1), sauna),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/arctic_works.py",
+#  "items": [
+#   {"id": "village:arctic_boathouse", "name": "Kayak Boathouse", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_boathouse.jpg", "function": "boathouse",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_ice_gate", "name": "Ice Wall Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_ice_gate.jpg", "function": "ice_gate",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_ice_wall", "name": "Ice Wall Segment", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_ice_wall.jpg", "function": "ice_wall",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}},
+#   {"id": "village:arctic_sauna", "name": "Sauna Hut", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/arctic_sauna.jpg", "function": "sauna",
+#    "tags": {
+#     "environment": ["arctic"],
+#     "set": ["arctic"]}}
+#  ]}
+# ///

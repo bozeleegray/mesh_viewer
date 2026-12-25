@@ -245,3 +245,20 @@ def build(seed=8113):
 def measure_height(m):
     """Top of the coping ridge above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nurikabe.py",
+#  "items": [
+#   {"id": "detail:nurikabe", "name": "Nurikabe", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/nurikabe.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["construct"],
+#     "environment": ["grassland"],
+#     "features": ["cracked plaster", "heavy-lidded eyes", "living wall", "stubby arms", "tiled coping"],
+#     "origin": ["japanese"],
+#     "pose": ["standing across the road, hands planted to bar the way"],
+#     "race": ["nurikabe"],
+#     "role": ["blocker"]}}
+#  ]}
+# ///

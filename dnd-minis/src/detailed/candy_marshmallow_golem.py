@@ -116,3 +116,24 @@ def build(seed=4822):
     ground += slab_ops(Z(-16.4, 9.4, 1.7), np.stack([B[:, 0], B[:, 2], B[:, 1]], 1), 2.9, 2.9, 0.62, 3, 3, dots=True)
     ground += cd.sprinkle_ops(H, R_top, 56, seed, [(-5, -5, 5.5), (5, 5.2, 5.5), (fx, fy, 5.8), (-16.4, 9.4, 4.6), (-13.8, -8.6, 2.4)], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.127)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_marshmallow_golem.py",
+#  "items": [
+#   {"id": "detail:candy_marshmallow_golem", "name": "Toasted Marshmallow Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/candy_marshmallow_golem.jpg", "hp": 133, "armor_class": 14, "challenge": 9.0, "stat_block": "Clay Golem (SRD 5.1)", "engraved": "HP 133 (Clay Golem)",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["feywild", "hills"],
+#     "features": ["chocolate and cracker plates", "melted strings", "stacked marshmallows", "toasted crust"],
+#     "gear": ["campfire", "skewer"],
+#     "immunity": ["acid", "bludgeoning", "piercing", "poison", "psychic", "slashing"],
+#     "pose": ["striding, burning skewer raised"],
+#     "race": ["marshmallow golem"],
+#     "role": ["guardian"],
+#     "theme": ["candy"],
+#     "weapons": ["burning skewer", "slam"]}}
+#  ]}
+# ///

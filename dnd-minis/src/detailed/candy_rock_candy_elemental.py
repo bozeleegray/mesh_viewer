@@ -84,3 +84,26 @@ def build(seed=4821):
             ground.append(("add", cd.Crystal(Z(x, y, 0.2) + d * [1, 1, 0] * 2.2 * k, d, rng.uniform(0.85, 1.2) * k, (6.4 - 0.42 * i) * k, 0.3, i), 0.0))
     ground += cd.sprinkle_ops(H, R_top, 46, seed, [(x, y, 4.6 * k) for x, y, k in spots] + [(-5, -6, 6), (5.2, 7.4, 6)], 0.7)
     return cd.assemble(D, seed, [f], ground, 0.145)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_rock_candy_elemental.py",
+#  "items": [
+#   {"id": "detail:candy_rock_candy_elemental", "name": "Rock Candy Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/candy_rock_candy_elemental.jpg", "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126 (Earth Elemental)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["caves", "feywild", "mountain"],
+#     "features": ["oversized fists", "sticks", "sugar crystals"],
+#     "gear": ["swizzle sticks"],
+#     "immunity": ["poison"],
+#     "pose": ["stepping into a punch"],
+#     "race": ["rock candy elemental"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["brute"],
+#     "theme": ["candy"],
+#     "vulnerability": ["thunder"],
+#     "weapons": ["crystal fists"]}}
+#  ]}
+# ///

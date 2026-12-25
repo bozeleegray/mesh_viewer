@@ -57,3 +57,8 @@ class Hexblood(RaceKit):
 
 
 KIT = Hexblood()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/hexblood.py", "race": {"key": "hexblood", "name": "Hexblood"}}
+# ///

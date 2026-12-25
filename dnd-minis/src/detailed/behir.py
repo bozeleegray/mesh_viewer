@@ -395,3 +395,23 @@ def build(seed=1104):
 def measure_height(m):
     """Crown of the skull above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/behir.py",
+#  "items": [
+#   {"id": "detail:behir", "name": "Behir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/behir.jpg", "hp": 168, "armor_class": 17, "challenge": 11.0, "stat_block": "Behir (SRD 5.1)", "engraved": "HP 168",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["acid", "bludgeoning", "lightning", "piercing", "slashing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["back spines", "crocodilian head", "fulgurite", "serpent body", "stone column", "swept horns", "twelve legs"],
+#     "gear": ["helmet", "shield", "sword"],
+#     "immunity": ["lightning"],
+#     "pose": ["wound up a stone column, head thrust out with jaws open"],
+#     "race": ["behir"],
+#     "role": ["lightning-breathing ambusher"],
+#     "weapons": ["bite", "claws", "lightning breath"]}}
+#  ]}
+# ///

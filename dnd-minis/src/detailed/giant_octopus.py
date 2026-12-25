@@ -351,3 +351,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_octopus.py",
+#  "items": [
+#   {"id": "detail:giant_octopus", "name": "Giant Octopus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/giant_octopus.jpg", "hp": 52, "armor_class": 11, "challenge": 1.0, "stat_block": "Giant Octopus (SRD 5.1)", "engraved": "HP 52",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["water"],
+#     "features": ["mantle", "papillae", "siphon", "slit pupils", "suckers", "tentacles", "web"],
+#     "gear": ["amphora", "barnacles", "coins", "kelp", "plank", "shell"],
+#     "pose": ["reared arms"],
+#     "race": ["giant octopus"],
+#     "role": ["grappler"]}}
+#  ]}
+# ///

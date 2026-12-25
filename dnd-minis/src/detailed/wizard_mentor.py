@@ -907,3 +907,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wizard_mentor.py",
+#  "items": [
+#   {"id": "detail:wizard_mentor", "name": "Old Wizard", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/wizard_mentor.jpg", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["urban"],
+#     "features": ["beard", "hood", "long hair", "mantle", "moustache", "robe", "wizard hat"],
+#     "gear": ["book", "candle", "crystal", "potion", "pouch", "scroll", "scroll case"],
+#     "pose": ["leaning"],
+#     "race": ["human"],
+#     "role": ["wizard"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

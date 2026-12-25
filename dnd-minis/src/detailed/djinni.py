@@ -243,3 +243,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/djinni.py",
+#  "items": [
+#   {"id": "detail:djinni", "name": "Djinni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/djinni.jpg", "hp": 161, "armor_class": 17, "challenge": 11.0, "stat_block": "Djinni (SRD 5.1)", "engraved": "HP 161",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["lightning", "slashing", "thunder"],
+#     "environment": ["coast", "desert", "plane-of-air"],
+#     "features": ["beard", "jewel", "turban", "vortex tail"],
+#     "gear": ["arm bands", "lamp", "sash", "scimitar", "turban"],
+#     "immunity": ["lightning", "thunder"],
+#     "pose": ["scimitar raised, summoning a whirlwind"],
+#     "race": ["djinni"],
+#     "role": ["noble"],
+#     "weapons": ["scimitar", "whirlwind"]}}
+#  ]}
+# ///

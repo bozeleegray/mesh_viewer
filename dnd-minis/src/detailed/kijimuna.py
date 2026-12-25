@@ -198,3 +198,22 @@ def build(seed=2323):
 def measure_height(m):
     """Top of the banyan canopy above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kijimuna.py",
+#  "items": [
+#   {"id": "detail:kijimuna", "name": "Kijimuna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/kijimuna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "forest"],
+#     "features": ["aerial roots", "banyan tree", "child-sized", "wild red hair"],
+#     "gear": ["fish", "fishing rod"],
+#     "origin": ["japanese"],
+#     "pose": ["standing on banyan roots holding up a fish and a rod"],
+#     "race": ["kijimuna"],
+#     "region": ["okinawan"],
+#     "role": ["tree sprite"]}}
+#  ]}
+# ///

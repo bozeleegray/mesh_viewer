@@ -81,3 +81,8 @@ class Harengon(RaceKit):
 
 
 KIT = Harengon()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/harengon.py", "race": {"key": "harengon", "name": "Harengon"}}
+# ///

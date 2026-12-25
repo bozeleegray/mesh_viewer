@@ -299,3 +299,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lamia.py",
+#  "items": [
+#   {"id": "detail:lamia", "name": "Lamia", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/lamia.jpg", "hp": 97, "armor_class": 13, "challenge": 4.0, "stat_block": "Lamia (SRD 5.1)", "engraved": "HP 97",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss", "desert", "grassland", "hills"],
+#     "features": ["circlet", "lion body", "long hair", "tail", "woman's torso"],
+#     "gear": ["dagger", "jewellery", "sash"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["prowling, dagger raised, beckoning"],
+#     "race": ["lamia"],
+#     "role": ["deceiver"],
+#     "weapons": ["claws", "dagger"]}}
+#  ]}
+# ///

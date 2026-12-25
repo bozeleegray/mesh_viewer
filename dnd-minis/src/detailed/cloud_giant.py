@@ -547,3 +547,22 @@ def build(seed=1114):
 def measure_height(m):
     """Crown of the head above the base top (the circlet and the mace rise above it)."""
     return INFO.get("crown")
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cloud_giant.py",
+#  "items": [
+#   {"id": "detail:cloud_giant", "name": "Cloud Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "preview": "dnd-minis/previews/detail/cloud_giant.jpg", "hp": 200, "armor_class": 14, "challenge": 9.0, "stat_block": "Cloud Giant (SRD 5.1)", "engraved": "HP 200",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["mountain", "plane-of-air"],
+#     "features": ["broken column", "cloud bank", "flowing hair", "lightning", "marble steps", "thundercloud"],
+#     "gear": ["bracers", "cape", "circlet", "jewelled collar", "robe", "sandals"],
+#     "pose": ["coming down marble steps, mace raised at the right side, a thundercloud over the open left hand"],
+#     "race": ["cloud giant"],
+#     "role": ["brute"],
+#     "weapons": ["mace"]}}
+#  ]}
+# ///

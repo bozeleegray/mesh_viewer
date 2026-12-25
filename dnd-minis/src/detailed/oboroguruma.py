@@ -217,3 +217,20 @@ def build(seed=2929):
 def measure_height(m):
     """Top of the roof ridge above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/oboroguruma.py",
+#  "items": [
+#   {"id": "detail:oboroguruma", "name": "Oboroguruma", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/oboroguruma.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["giant face", "mist", "ox-cart", "spoked wheels"],
+#     "origin": ["japanese"],
+#     "pose": ["rolling out of the mist, face glaring from the cab"],
+#     "race": ["oboroguruma"],
+#     "role": ["phantom cart"]}}
+#  ]}
+# ///

@@ -156,3 +156,23 @@ def build(seed=1811):
 def measure_height(m):
     """Top of the foliage crown above the base top (raised branches excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/awakened_shrub.py",
+#  "items": [
+#   {"id": "detail:awakened_shrub", "name": "Awakened Shrub", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/awakened_shrub.jpg", "hp": 10, "armor_class": 9, "challenge": 0.0, "stat_block": "Awakened Shrub (SRD 5.1)", "engraved": "HP 10",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "damage": ["slashing"],
+#     "environment": ["forest", "jungle", "laboratory", "swamp"],
+#     "features": ["branches", "knothole face", "leaves", "root legs"],
+#     "pose": ["waddling forward, branches raised"],
+#     "race": ["awakened shrub"],
+#     "resistance": ["piercing"],
+#     "role": ["minion"],
+#     "vulnerability": ["fire"],
+#     "weapons": ["raking branches"]}}
+#  ]}
+# ///

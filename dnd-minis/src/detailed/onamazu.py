@@ -409,3 +409,20 @@ def build(seed=6969):
 def measure_height(m):
     """Top of the god's topknot above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/onamazu.py",
+#  "items": [
+#   {"id": "detail:onamazu", "name": "Onamazu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.7, "preview": "dnd-minis/previews/detail/onamazu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "water"],
+#     "features": ["barbels", "cracked earth", "giant catfish", "kashima god", "keystone", "ruined houses", "torii"],
+#     "origin": ["japanese"],
+#     "pose": ["bursting up through a town, pinned by the keystone, tail lashing"],
+#     "race": ["onamazu"],
+#     "role": ["earthquake bringer"]}}
+#  ]}
+# ///

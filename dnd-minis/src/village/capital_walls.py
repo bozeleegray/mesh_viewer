@@ -333,3 +333,22 @@ CAPITAL_WALLS = {
     "capital_curtain_wall": ("Curtain Wall", (3, 1), curtain_wall),
     "capital_wall_tower": ("Curtain Wall Tower", (2, 2), wall_tower),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/capital_walls.py",
+#  "items": [
+#   {"id": "village:capital_curtain_wall", "name": "Curtain Wall", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/capital_curtain_wall.jpg", "function": "curtain_wall",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}},
+#   {"id": "village:capital_gatehouse", "name": "Castle Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_gatehouse.jpg", "function": "gatehouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}},
+#   {"id": "village:capital_wall_tower", "name": "Curtain Wall Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_wall_tower.jpg", "function": "wall_tower",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["capital"]}}
+#  ]}
+# ///

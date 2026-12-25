@@ -386,3 +386,14 @@ def mine_entrance(seed=170):
 MINE = {
     "mtn_mine_entrance": ("Mine Entrance", (2, 2), mine_entrance),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/mtn_mine.py",
+#  "items": [
+#   {"id": "village:mtn_mine_entrance", "name": "Mine Entrance", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_mine_entrance.jpg", "function": "mine_entrance",
+#    "tags": {
+#     "environment": ["caves", "mountain"],
+#     "set": ["mountain"]}}
+#  ]}
+# ///

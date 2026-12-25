@@ -194,3 +194,23 @@ def build(seed=1205):
 def measure_height(m):
     """Top of the skull above the base top (horns excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/krampus.py",
+#  "items": [
+#   {"id": "detail:krampus", "name": "Krampus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/krampus.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["arctic", "mountain", "urban"],
+#     "features": ["claws", "fangs", "fur", "goat legs", "hooves", "horns", "long tongue"],
+#     "gear": ["basket", "chains", "sack"],
+#     "origin": ["germanic"],
+#     "pose": ["striding, switch raised"],
+#     "race": ["krampus"],
+#     "region": ["alpine"],
+#     "role": ["brute"],
+#     "weapons": ["birch switch", "chains"]}}
+#  ]}
+# ///

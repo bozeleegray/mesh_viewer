@@ -124,3 +124,24 @@ def build(seed=4826):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return INFO["top"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/candy_caramel_dragon.py",
+#  "items": [
+#   {"id": "detail:candy_caramel_dragon", "name": "Caramel Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/candy_caramel_dragon.jpg", "hp": 119, "armor_class": 17, "challenge": 7.0, "stat_block": "Young Copper Dragon (SRD 5.1)", "engraved": "HP 119 (Young Copper Dragon)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["acid", "piercing", "slashing"],
+#     "environment": ["feywild", "mountain"],
+#     "features": ["barley-sugar horns", "candy corn crest", "dripping hide", "open jaws", "wings"],
+#     "gear": ["nut cluster"],
+#     "immunity": ["acid"],
+#     "pose": ["rearing over a nut cluster"],
+#     "race": ["caramel dragon"],
+#     "role": ["boss"],
+#     "theme": ["candy"],
+#     "weapons": ["bite", "caramel breath", "claws"]}}
+#  ]}
+# ///

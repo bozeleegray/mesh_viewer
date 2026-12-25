@@ -463,3 +463,22 @@ def build(seed=1138):
 def measure_height(m):
     """Top of the head above the base top (the roots of the tree rise higher)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/hill_giant.py",
+#  "items": [
+#   {"id": "detail:hill_giant", "name": "Hill Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/hill_giant.jpg", "hp": 105, "armor_class": 13, "challenge": 5.0, "stat_block": "Hill Giant (SRD 5.1)", "engraved": "HP 105",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["feywild", "forest", "hills", "mountain", "plane-of-earth", "ruins"],
+#     "features": ["broken fence", "cask", "huge belly", "lank hair", "pitchfork", "pumpkins", "uprooted tree"],
+#     "gear": ["cooking pot", "hide kilt", "rope belt", "stolen haunch"],
+#     "pose": ["lumbering forward, tree over his right shoulder, haunch of meat in his left fist"],
+#     "race": ["hill giant"],
+#     "role": ["brute"],
+#     "weapons": ["tree club"]}}
+#  ]}
+# ///

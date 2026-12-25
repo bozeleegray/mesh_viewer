@@ -262,3 +262,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/dobhar_chu.py",
+#  "items": [
+#   {"id": "detail:dobhar_chu", "name": "Dobhar-chu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/dobhar_chu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["hills", "water"],
+#     "features": ["fangs", "giant otter", "lough", "reeds", "rudder tail", "sleek wet fur", "webbed paws", "whiskers"],
+#     "gear": ["linen", "washing beetle"],
+#     "origin": ["irish"],
+#     "pose": ["climbing out of the water onto a rock, head raised, jaws open"],
+#     "race": ["dobhar-chu"],
+#     "role": ["lake hunter"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

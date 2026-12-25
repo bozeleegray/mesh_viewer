@@ -363,3 +363,8 @@ class Cleric(ClassKit):
 
 
 KIT = Cleric()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/cleric.py", "class": {"key": "cleric", "name": "Cleric"}}
+# ///

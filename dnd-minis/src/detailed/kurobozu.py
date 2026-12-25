@@ -234,3 +234,21 @@ def build(seed=3838):
 def measure_height(m):
     """Top of the bowed head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kurobozu.py",
+#  "items": [
+#   {"id": "detail:kurobozu", "name": "Kurobozu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/kurobozu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["urban"],
+#     "features": ["black monk", "featureless head", "long tongue", "smoke body"],
+#     "gear": ["prayer beads"],
+#     "origin": ["japanese"],
+#     "pose": ["leaning over a sleeper on a futon, tongue reaching"],
+#     "race": ["kurobozu"],
+#     "role": ["breath thief"]}}
+#  ]}
+# ///

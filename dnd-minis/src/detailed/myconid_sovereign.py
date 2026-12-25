@@ -326,3 +326,22 @@ def build(seed=1068):
 def measure_height(m):
     """Top of the crown above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/myconid_sovereign.py",
+#  "items": [
+#   {"id": "detail:myconid_sovereign", "name": "Myconid Sovereign", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/myconid_sovereign.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["bracket fungi", "crown of young caps", "fungus", "gills", "mushroom cap", "skull", "spore plume", "toadstools", "torn veil", "two sprouts"],
+#     "gear": ["bell-cap lantern", "puffball"],
+#     "pose": ["striding, puffball raised in the right hand, staff in the left"],
+#     "race": ["myconid"],
+#     "role": ["circle leader"],
+#     "theme": ["mushroom"],
+#     "weapons": ["staff"]}}
+#  ]}
+# ///

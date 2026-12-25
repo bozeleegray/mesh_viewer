@@ -502,3 +502,15 @@ jp_townhouse.open_el = 68.0
 JP_TOWNHOUSE = {
     "jp_townhouse": ("Merchant Townhouse", (1, 3), jp_townhouse),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_townhouse.py",
+#  "items": [
+#   {"id": "village:jp_townhouse", "name": "Merchant Townhouse", "kind": "building", "grid_w": 1, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_townhouse.jpg", "function": "jp_townhouse",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

@@ -43,3 +43,8 @@ class Minotaur(BeastHeaded):
 
 
 KIT = Minotaur()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/minotaur.py", "race": {"key": "minotaur", "name": "Minotaur"}}
+# ///

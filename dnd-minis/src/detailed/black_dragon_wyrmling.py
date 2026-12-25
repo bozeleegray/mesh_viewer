@@ -24,3 +24,22 @@ def build(seed=7504):
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return head_top()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/black_dragon_wyrmling.py",
+#  "items": [
+#   {"id": "detail:black_dragon_wyrmling", "name": "Black Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/black_dragon_wyrmling.jpg", "hp": 33, "armor_class": 17, "challenge": 2.0, "stat_block": "Black Dragon Wyrmling (SRD 5.1)", "engraved": "HP 33",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["dragon"],
+#     "damage": ["acid", "piercing"],
+#     "environment": ["swamp"],
+#     "features": ["claws", "forward-curving horns", "open mouth", "scales", "skull-like face", "spines", "tail", "wings"],
+#     "gear": ["boulder"],
+#     "immunity": ["acid"],
+#     "pose": ["rearing"],
+#     "race": ["black dragon wyrmling"],
+#     "role": ["dragon"]}}
+#  ]}
+# ///

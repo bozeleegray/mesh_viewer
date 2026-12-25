@@ -377,3 +377,22 @@ def build(seed=47):
 
 def measure_height(m):
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_snake.py",
+#  "items": [
+#   {"id": "detail:giant_snake", "name": "Giant Poisonous Snake", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.7, "preview": "dnd-minis/previews/detail/giant_snake.jpg", "hp": 11, "armor_class": 14, "challenge": 0.25, "stat_block": "Giant Poisonous Snake (SRD 5.1)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "tomb", "underdark", "urban", "water"],
+#     "features": ["fangs", "forked tongue", "open mouth", "rattle", "scales"],
+#     "gear": ["boot", "prickly pear", "rocks"],
+#     "pose": ["coiled"],
+#     "race": ["giant poisonous snake"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

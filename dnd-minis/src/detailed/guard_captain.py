@@ -522,3 +522,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/guard_captain.py",
+#  "items": [
+#   {"id": "detail:guard_captain", "name": "Guard Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/guard_captain.jpg", "hp": 75, "armor_class": 18, "challenge": 4.0, "stat_block": "Guard Captain (SRD 5.2)", "engraved": "HP 75",
+#    "tags": {
+#     "armor": ["mixed"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["coast", "desert", "forest", "grassland", "hills", "mountain", "urban"],
+#     "features": ["beard", "boots", "cloak", "embroidery", "helm", "moustache", "scar"],
+#     "gear": ["belt", "lantern", "sash", "spurs"],
+#     "pose": ["standing"],
+#     "race": ["human"],
+#     "role": ["guard captain"],
+#     "weapons": ["dagger", "longsword"]}}
+#  ]}
+# ///

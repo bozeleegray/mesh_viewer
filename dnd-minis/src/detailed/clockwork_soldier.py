@@ -163,3 +163,21 @@ def build(seed=1885):
 def measure_height(m):
     """Top of the helmet dome above the base top (plume and halberd excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/clockwork_soldier.py",
+#  "items": [
+#   {"id": "detail:clockwork_soldier", "name": "Clockwork Soldier", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/clockwork_soldier.jpg", "hp_note": "Construct", "engraved": "Construct",
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "environment": ["laboratory"],
+#     "features": ["ball joints", "gears", "rivets", "winding key"],
+#     "gear": ["gears", "winding key"],
+#     "pose": ["marching, halberd shouldered"],
+#     "race": ["clockwork"],
+#     "role": ["guardian"],
+#     "weapons": ["halberd"]}}
+#  ]}
+# ///

@@ -331,3 +331,22 @@ def build(seed=5252):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/lamashtu.py",
+#  "items": [
+#   {"id": "detail:lamashtu", "name": "Lamashtu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/lamashtu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "environment": ["urban"],
+#     "features": ["donkey", "donkey ears", "hairy body", "lion head", "piglet", "puppy", "reed boat", "talons"],
+#     "gear": ["serpents"],
+#     "origin": ["mesopotamian"],
+#     "pose": ["kneeling on a donkey in a boat, a serpent raised in each hand"],
+#     "race": ["lamashtu"],
+#     "role": ["demoness"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

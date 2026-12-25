@@ -224,3 +224,8 @@ def small_greataxe(f, B, T, d, k, seed):
 
 
 KIT = Barbarian()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/classes/barbarian.py", "class": {"key": "barbarian", "name": "Barbarian"}}
+# ///

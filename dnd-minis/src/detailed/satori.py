@@ -170,3 +170,20 @@ def build(seed=7171):
 def measure_height(m):
     """Top of its head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/satori.py",
+#  "items": [
+#   {"id": "detail:satori", "name": "Satori", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/satori.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["forest", "mountain"],
+#     "features": ["knowing grin", "reads thoughts", "shaggy ape"],
+#     "origin": ["japanese"],
+#     "pose": ["squatting by a campfire, tapping its temple"],
+#     "race": ["satori"],
+#     "role": ["mind reader"]}}
+#  ]}
+# ///

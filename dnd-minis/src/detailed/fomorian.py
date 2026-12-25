@@ -518,3 +518,21 @@ def build(seed=1129):
 def measure_height(m):
     """Top of the skull above the base top; the club stands higher."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/fomorian.py",
+#  "items": [
+#   {"id": "detail:fomorian", "name": "Fomorian", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/fomorian.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["evil eye", "hunched back", "lantern", "miner's pickaxe", "mismatched arms", "spilled gems", "stalagmites", "torn ear", "warts"],
+#     "gear": ["hide kilt", "pouch", "rope belt", "skull trophy"],
+#     "pose": ["lumbering forward, greatclub raised, the other hand reaching out"],
+#     "race": ["fomorian"],
+#     "role": ["brute"],
+#     "weapons": ["evil eye", "greatclub"]}}
+#  ]}
+# ///

@@ -78,3 +78,8 @@ class Goliath(RaceKit):
 
 
 KIT = Goliath()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/goliath.py", "race": {"key": "goliath", "name": "Goliath"}}
+# ///

@@ -648,3 +648,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tabaxi_rogue.py",
+#  "items": [
+#   {"id": "detail:tabaxi_rogue", "name": "Tabaxi Rogue", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/tabaxi_rogue.jpg", "hp_note": "Player character", "engraved": "Player character",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "environment": ["any"],
+#     "features": ["bandana", "claws", "digitigrade", "fur", "stripes", "tail", "whiskers"],
+#     "gear": ["belt", "earring", "pouch", "scabbard"],
+#     "pose": ["lunging"],
+#     "race": ["tabaxi"],
+#     "role": ["rogue"],
+#     "weapons": ["dagger", "scimitar"]}}
+#  ]}
+# ///

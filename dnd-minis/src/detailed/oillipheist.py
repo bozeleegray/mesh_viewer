@@ -233,3 +233,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/oillipheist.py",
+#  "items": [
+#   {"id": "detail:oillipheist", "name": "Oilliphéist", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/oillipheist.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["coast", "hills", "swamp", "water"],
+#     "features": ["bristle mane", "cross-slab", "currach", "horns", "lake monster", "lough", "oar", "reeds", "ripples", "scales", "water serpent"],
+#     "origin": ["irish"],
+#     "pose": ["rearing out of the lough in an arch, head bent down over a smashed boat"],
+#     "race": ["oillipheist"],
+#     "role": ["lake serpent"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

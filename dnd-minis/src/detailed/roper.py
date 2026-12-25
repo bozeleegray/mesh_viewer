@@ -216,3 +216,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/roper.py",
+#  "items": [
+#   {"id": "detail:roper", "name": "Roper", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/roper.jpg", "hp": 93, "armor_class": 20, "challenge": 5.0, "stat_block": "Roper (SRD 5.1)", "engraved": "HP 93",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["cave base", "fanged mouth", "single eye", "stalagmite body", "tendrils"],
+#     "gear": ["coins", "lantern", "shield"],
+#     "pose": ["rearing, tendrils lashing"],
+#     "race": ["roper"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite", "tendrils"]}}
+#  ]}
+# ///

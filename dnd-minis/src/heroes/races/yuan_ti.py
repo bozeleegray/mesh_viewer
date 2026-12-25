@@ -51,3 +51,8 @@ class YuanTi(RaceKit):
 
 
 KIT = YuanTi()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/yuan_ti.py", "race": {"key": "yuan_ti", "name": "Yuan-ti"}}
+# ///

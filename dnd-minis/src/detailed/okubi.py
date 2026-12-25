@@ -478,3 +478,22 @@ def build(seed=7272):
 def measure_height(m):
     """Crown of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/okubi.py",
+#  "items": [
+#   {"id": "detail:okubi", "name": "Okubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/okubi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["temple"],
+#     "features": ["blackened teeth", "giant face", "pine", "scrolled clouds", "shrine gate", "staring eyes", "stone lantern", "traveller", "wild hair"],
+#     "gear": ["comb", "hair pins"],
+#     "origin": ["japanese"],
+#     "pose": ["leaning out of the clouds over a shrine gate, grinning"],
+#     "race": ["okubi"],
+#     "role": ["omen"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

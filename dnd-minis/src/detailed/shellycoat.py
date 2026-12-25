@@ -348,3 +348,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shellycoat.py",
+#  "items": [
+#   {"id": "detail:shellycoat", "name": "Shellycoat", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/shellycoat.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "hills", "water"],
+#     "features": ["burn", "coat of shells", "dropped lantern", "limpets", "long fingers", "long nose", "mussel shells", "river weed hair", "scallop shells"],
+#     "gear": ["coat of shells", "hood"],
+#     "origin": ["britannic", "scottish"],
+#     "pose": ["knee-deep in a burn, one hand cupped to its mouth calling, the other beckoning"],
+#     "race": ["shellycoat"],
+#     "role": ["trickster"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

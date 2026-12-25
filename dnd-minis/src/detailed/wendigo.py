@@ -441,3 +441,21 @@ def build(seed=3301):
 def measure_height(m):
     """Top of the skull above the base top (antlers excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wendigo.py",
+#  "items": [
+#   {"id": "detail:wendigo", "name": "Wendigo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/wendigo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["arctic", "forest"],
+#     "features": ["antlers", "claws", "dead tree", "deer skull", "digitigrade", "emaciated", "hooves", "mane", "ribs", "snow", "snowshoe"],
+#     "origin": ["native american"],
+#     "pose": ["leaning out from behind a dead tree, one clawed hand reaching"],
+#     "race": ["wendigo"],
+#     "role": ["hunter"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

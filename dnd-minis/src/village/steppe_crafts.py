@@ -617,3 +617,22 @@ bowyer.open_view = dairy_tent.open_view = (("roof",),)
 field_forge.open_view = ((),)
 bowyer.open_el = dairy_tent.open_el = 74.0
 field_forge.open_el = 45.0
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/steppe_crafts.py",
+#  "items": [
+#   {"id": "village:steppe_bowyer", "name": "Horn-Bow Maker", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_bowyer.jpg", "function": "bowyer",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_dairy_tent", "name": "Mare's Milk Dairy", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_dairy_tent.jpg", "function": "dairy_tent",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}},
+#   {"id": "village:steppe_field_forge", "name": "Field Forge", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_field_forge.jpg", "function": "field_forge",
+#    "tags": {
+#     "environment": ["urban"],
+#     "set": ["rustic"]}}
+#  ]}
+# ///

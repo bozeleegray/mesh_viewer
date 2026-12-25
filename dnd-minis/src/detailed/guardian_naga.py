@@ -222,3 +222,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/guardian_naga.py",
+#  "items": [
+#   {"id": "detail:guardian_naga", "name": "Guardian Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/guardian_naga.jpg", "hp": 127, "armor_class": 18, "challenge": 10.0, "stat_block": "Guardian Naga (SRD 5.1)", "engraved": "HP 127",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing"],
+#     "environment": ["astral-plane", "caves", "desert", "forest", "jungle", "mountain", "ruins", "temple"],
+#     "features": ["cobra hood", "human face", "serpent body", "venom spit"],
+#     "gear": ["treasure chest"],
+#     "immunity": ["poison"],
+#     "pose": ["coiled round a chest, reared, hissing"],
+#     "race": ["guardian naga"],
+#     "role": ["guardian"],
+#     "weapons": ["bite", "spit poison"]}}
+#  ]}
+# ///

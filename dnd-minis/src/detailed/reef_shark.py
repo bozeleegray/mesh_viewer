@@ -323,3 +323,21 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/reef_shark.py",
+#  "items": [
+#   {"id": "detail:reef_shark", "name": "Reef Shark", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/reef_shark.jpg", "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Reef Shark (SRD 5.1)", "engraved": "HP 22",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["water"],
+#     "features": ["coral", "fins", "fish", "gill slits", "splash", "teeth", "water"],
+#     "pose": ["breaching"],
+#     "race": ["reef shark"],
+#     "role": ["predator"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///

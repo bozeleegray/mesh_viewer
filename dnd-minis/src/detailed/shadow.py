@@ -280,3 +280,25 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/shadow.py",
+#  "items": [
+#   {"id": "detail:shadow", "name": "Shadow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/shadow.jpg", "hp": 16, "armor_class": 12, "challenge": 0.5, "stat_block": "Shadow (SRD 5.1)", "engraved": "HP 16",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "damage": ["necrotic"],
+#     "environment": ["caves", "ruins", "shadowfell", "tomb", "underdark", "urban"],
+#     "features": ["cast shadow", "claws", "eye embers", "faceless", "smoke", "wisps"],
+#     "gear": ["bones", "candle", "holy symbol"],
+#     "immunity": ["necrotic", "poison"],
+#     "pose": ["rising, reaching"],
+#     "race": ["shadow"],
+#     "resistance": ["acid", "bludgeoning", "cold", "fire", "lightning", "piercing", "slashing", "thunder"],
+#     "role": ["drainer"],
+#     "vulnerability": ["radiant"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

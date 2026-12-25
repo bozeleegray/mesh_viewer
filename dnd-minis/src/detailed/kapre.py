@@ -355,3 +355,22 @@ def build(seed=1731):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kapre.py",
+#  "items": [
+#   {"id": "detail:kapre", "name": "Kapre", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/kapre.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["giant"],
+#     "environment": ["forest", "jungle"],
+#     "features": ["aerial roots", "balete tree", "beard", "bolo knife", "giant cigar", "salakot hat", "shaggy hair", "wild mane"],
+#     "gear": ["belt", "cigar", "loincloth"],
+#     "origin": ["philippine"],
+#     "pose": ["seated on a root against a balete tree, smoking, one foot drawn up"],
+#     "race": ["kapre"],
+#     "role": ["tree-dwelling trickster"],
+#     "weapons": ["fists"]}}
+#  ]}
+# ///

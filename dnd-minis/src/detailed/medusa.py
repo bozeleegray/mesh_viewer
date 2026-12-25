@@ -294,3 +294,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/medusa.py",
+#  "items": [
+#   {"id": "detail:medusa", "name": "Medusa", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/medusa.jpg", "hp": 127, "armor_class": 15, "challenge": 6.0, "stat_block": "Medusa (SRD 5.1)", "engraved": "HP 127",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "damage": ["piercing", "poison"],
+#     "environment": ["arctic", "caves", "desert", "forest", "jungle", "mountain", "plane-of-earth", "urban"],
+#     "features": ["fangs", "petrifying gaze", "raised hand", "snake hair"],
+#     "gear": ["chiton", "petrified statue", "shawl"],
+#     "origin": ["greek", "roman"],
+#     "pose": ["standing, hand raised, bow held low"],
+#     "race": ["medusa"],
+#     "role": ["spellcaster"],
+#     "weapons": ["petrifying gaze", "shortbow", "snake bites"]}}
+#  ]}
+# ///

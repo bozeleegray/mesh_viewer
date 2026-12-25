@@ -188,3 +188,21 @@ def build(seed=6161):
 def measure_height(m):
     """Top of the raised fingers or the head, whichever is higher, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tenome.py",
+#  "items": [
+#   {"id": "detail:tenome", "name": "Tenome", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/tenome.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["undead"],
+#     "environment": ["grassland"],
+#     "features": ["eyeless face", "eyes in the palms", "gaunt", "tattered robe"],
+#     "gear": ["staff"],
+#     "origin": ["japanese"],
+#     "pose": ["stalking forward with both palms raised to see"],
+#     "race": ["tenome"],
+#     "role": ["avenger"]}}
+#  ]}
+# ///

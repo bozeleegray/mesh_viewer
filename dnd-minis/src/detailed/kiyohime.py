@@ -260,3 +260,21 @@ def build(seed=7007):
 def measure_height(m):
     """Top of the horns above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/kiyohime.py",
+#  "items": [
+#   {"id": "detail:kiyohime", "name": "Kiyohime", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/kiyohime.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["temple"],
+#     "features": ["coiled round a bell", "hannya face", "horns", "scales", "serpent body"],
+#     "gear": ["temple bell"],
+#     "origin": ["japanese"],
+#     "pose": ["coiled three times round a temple bell, rearing from its crown"],
+#     "race": ["kiyohime"],
+#     "role": ["avenger"]}}
+#  ]}
+# ///

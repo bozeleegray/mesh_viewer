@@ -337,3 +337,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ice_mephit.py",
+#  "items": [
+#   {"id": "detail:ice_mephit", "name": "Ice Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/ice_mephit.jpg", "hp": 21, "armor_class": 11, "challenge": 0.5, "stat_block": "Ice Mephit (SRD 5.1)", "engraved": "HP 21",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["elemental"],
+#     "damage": ["cold", "slashing"],
+#     "environment": ["arctic", "mountain", "plane-of-air", "plane-of-water"],
+#     "features": ["claws", "frost burst", "horns", "ice crown", "icicles", "open jaw", "wings"],
+#     "gear": ["ice boulder"],
+#     "immunity": ["cold", "poison"],
+#     "pose": ["standing on a boulder, wings spread, hurling an ice shard"],
+#     "race": ["mephit"],
+#     "role": ["trickster"],
+#     "vulnerability": ["bludgeoning", "fire"],
+#     "weapons": ["frost breath", "ice shard"]}}
+#  ]}
+# ///

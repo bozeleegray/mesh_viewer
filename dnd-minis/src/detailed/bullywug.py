@@ -710,3 +710,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/bullywug.py",
+#  "items": [
+#   {"id": "detail:bullywug", "name": "Bullywug", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/bullywug.jpg", "hp": 11, "armor_class": 15, "challenge": 0.25, "stat_block": "Bullywug (Monster Manual 2014)", "engraved": "HP 11",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning", "piercing"],
+#     "environment": ["swamp", "water"],
+#     "features": ["bulging eyes", "loincloth", "parotoid glands", "throat sac", "tympanum", "warts", "webbed feet", "wide mouth"],
+#     "gear": ["baldric", "bone charm", "hide shield", "lily pad", "reed bed", "rope belt", "scallop shell", "snail shell"],
+#     "pose": ["standing guard"],
+#     "race": ["bullywug"],
+#     "role": ["warrior"],
+#     "weapons": ["spear"]}}
+#  ]}
+# ///

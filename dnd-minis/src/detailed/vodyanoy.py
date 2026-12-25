@@ -573,3 +573,22 @@ def build(seed=1702):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/vodyanoy.py",
+#  "items": [
+#   {"id": "detail:vodyanoy", "name": "Vodyanoy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.1, "preview": "dnd-minis/previews/detail/vodyanoy.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["swamp", "water"],
+#     "features": ["catfish", "frog face", "mill-wheel", "warts", "webbed feet", "webbed hands", "weed beard"],
+#     "gear": ["coat", "pipe", "soul pots"],
+#     "origin": ["slavic"],
+#     "pose": ["seated on a sunken log, a hand on a soul pot"],
+#     "race": ["vodyanoy"],
+#     "role": ["lure"],
+#     "weapons": ["drowning grasp"]}}
+#  ]}
+# ///

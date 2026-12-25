@@ -282,3 +282,21 @@ def build(seed=11313):
 def measure_height(m):
     """Top of its straw hat above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/mujina.py",
+#  "items": [
+#   {"id": "detail:mujina", "name": "Mujina", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/mujina.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["badger", "fur", "half faceless", "kimono", "kimono pattern", "moat", "transformation", "water", "willow tree"],
+#     "gear": ["lantern", "obi", "straw hat"],
+#     "origin": ["japanese"],
+#     "pose": ["standing upright mid-transformation, lantern in paw"],
+#     "race": ["mujina"],
+#     "role": ["shape-shifter"]}}
+#  ]}
+# ///

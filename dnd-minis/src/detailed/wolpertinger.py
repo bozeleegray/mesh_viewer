@@ -228,3 +228,23 @@ def build(seed=1516):
 def measure_height(m):
     """Top of the head above the base top (ears and antlers excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wolpertinger.py",
+#  "items": [
+#   {"id": "detail:wolpertinger", "name": "Wolpertinger", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/wolpertinger.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["forest"],
+#     "features": ["antlers", "fangs", "fur", "long ears", "wings"],
+#     "gear": ["beer stein"],
+#     "origin": ["germanic"],
+#     "pose": ["sitting up on a stump, wings rising"],
+#     "race": ["wolpertinger"],
+#     "region": ["bavarian"],
+#     "role": ["trickster"],
+#     "weapons": ["antlers", "fangs"]}}
+#  ]}
+# ///

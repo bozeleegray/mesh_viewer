@@ -257,3 +257,21 @@ def build(seed=2093):
 def measure_height(m):
     """Crown of the skull above the base top (horns, wings and the root excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/nidhogg.py",
+#  "items": [
+#   {"id": "detail:nidhogg", "name": "Níðhöggr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 14.2, "preview": "dnd-minis/previews/detail/nidhogg.jpg", "hp_note": "Myth", "engraved": "Myth",
+#    "tags": {
+#     "armor": ["scale"],
+#     "creature_type": ["dragon"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["back spines", "bones", "dragon", "feathered wings", "gnawing a root", "skulls", "world tree root"],
+#     "origin": ["norse"],
+#     "pose": ["crouched under an arched root of yggdrasil, gnawing it"],
+#     "race": ["nidhogg"],
+#     "role": ["corpse-gnawer under the world tree"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

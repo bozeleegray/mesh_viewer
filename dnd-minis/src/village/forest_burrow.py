@@ -340,3 +340,14 @@ forest_burrow_home.open_view = (("hilltop",),)   # renders an extra "interior" s
 FOREST_BURROW = {
     "forest_burrow_home": ("Hillside Burrow Home", (2, 2), forest_burrow_home),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/forest_burrow.py",
+#  "items": [
+#   {"id": "village:forest_burrow_home", "name": "Hillside Burrow Home", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_burrow_home.jpg", "function": "forest_burrow_home",
+#    "tags": {
+#     "environment": ["forest"],
+#     "set": ["forest"]}}
+#  ]}
+# ///

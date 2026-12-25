@@ -161,3 +161,22 @@ def build(seed=1212):
 def measure_height(m):
     """Top of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/yuki_onna.py",
+#  "items": [
+#   {"id": "detail:yuki_onna", "name": "Yuki-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/yuki_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["arctic"],
+#     "features": ["frost breath", "ice crystals", "long hair", "snowdrift"],
+#     "gear": ["kimono", "obi"],
+#     "origin": ["japanese"],
+#     "pose": ["drifting, hand raised, breathing frost"],
+#     "race": ["yuki-onna"],
+#     "role": ["spirit"],
+#     "weapons": ["frost breath"]}}
+#  ]}
+# ///

@@ -649,3 +649,22 @@ def build(seed=1031):
 def measure_height(m):
     """Top of the skull above the base top (horns and ears excluded)."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/puca.py",
+#  "items": [
+#   {"id": "detail:puca", "name": "Puca", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/puca.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland", "hills"],
+#     "features": ["black horse", "blackberries", "boghole", "drowned rider", "goat beard", "goat horns", "grin", "hare ears", "ogham stone", "wild mane"],
+#     "gear": ["broken chain"],
+#     "origin": ["britannic", "irish"],
+#     "pose": ["bowing on one knee, head turned, grinning"],
+#     "race": ["puca"],
+#     "role": ["trickster"],
+#     "weapons": ["hooves", "horns"]}}
+#  ]}
+# ///

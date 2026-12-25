@@ -569,3 +569,23 @@ def build(seed=1880):
 def measure_height(m):
     """Top of the skull above the base top (ears excluded)."""
     return TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/wulver.py",
+#  "items": [
+#   {"id": "detail:wulver", "name": "Wulver", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/wulver.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["coast", "water"],
+#     "features": ["clawed feet", "fur", "gull", "pointed ears", "wolf head"],
+#     "gear": ["breeches", "creel", "fish", "fishing rod", "gutting knife"],
+#     "origin": ["scottish"],
+#     "pose": ["seated on a sea rock, landing a fish"],
+#     "race": ["wulver"],
+#     "region": ["shetland"],
+#     "role": ["hermit"],
+#     "weapons": ["claws"]}}
+#  ]}
+# ///

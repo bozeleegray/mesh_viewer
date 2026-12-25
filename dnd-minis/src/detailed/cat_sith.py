@@ -196,3 +196,22 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/cat_sith.py",
+#  "items": [
+#   {"id": "detail:cat_sith", "name": "Cat-sith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.5, "preview": "dnd-minis/previews/detail/cat_sith.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["feywild", "hills"],
+#     "features": ["arched back", "black cat", "bristling fur", "fangs", "hearthstone", "laid-back ears", "raised tail", "white breast spot"],
+#     "gear": ["saucer of milk"],
+#     "origin": ["irish", "scottish"],
+#     "pose": ["arched back, hair on end, hissing"],
+#     "race": ["cat-sith"],
+#     "role": ["fairy cat"],
+#     "weapons": ["bite", "claws"]}}
+#  ]}
+# ///

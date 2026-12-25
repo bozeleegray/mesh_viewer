@@ -293,3 +293,20 @@ def build(seed=5131):
 def measure_height(m):
     """Top of the rearing cloth above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ittan_momen.py",
+#  "items": [
+#   {"id": "detail:ittan_momen", "name": "Ittan-momen", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/ittan_momen.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["grassland"],
+#     "features": ["coils", "flying", "living cloth", "narrow eyes", "tsukumogami"],
+#     "origin": ["japanese"],
+#     "pose": ["coiled round a field post, rearing up with its free end curled over"],
+#     "race": ["ittan-momen"],
+#     "role": ["strangler"]}}
+#  ]}
+# ///

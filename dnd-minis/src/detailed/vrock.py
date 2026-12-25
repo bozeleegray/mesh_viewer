@@ -227,3 +227,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/vrock.py",
+#  "items": [
+#   {"id": "detail:vrock", "name": "Vrock", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/vrock.jpg", "hp": 104, "armor_class": 15, "challenge": 6.0, "stat_block": "Vrock (SRD 5.1)", "engraved": "HP 104",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["piercing", "slashing"],
+#     "environment": ["abyss"],
+#     "features": ["feather ruff", "feathered wings", "long neck", "talons", "vulture head"],
+#     "gear": ["bones", "broken spear"],
+#     "immunity": ["poison"],
+#     "pose": ["landing, wings raised"],
+#     "race": ["vrock"],
+#     "resistance": ["bludgeoning", "cold", "fire", "lightning", "piercing", "slashing"],
+#     "role": ["skirmisher"],
+#     "weapons": ["beak", "claws", "talons"]}}
+#  ]}
+# ///

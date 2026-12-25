@@ -81,3 +81,8 @@ class Halfling(RaceKit):
 
 
 KIT = Halfling()
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/heroes/races/halfling.py", "race": {"key": "halfling", "name": "Halfling"}}
+# ///

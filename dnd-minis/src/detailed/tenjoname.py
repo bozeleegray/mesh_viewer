@@ -178,3 +178,20 @@ def build(seed=6565):
 def measure_height(m):
     """Top of the ceiling boards above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/tenjoname.py",
+#  "items": [
+#   {"id": "detail:tenjoname", "name": "Tenjoname", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/tenjoname.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fey"],
+#     "environment": ["urban"],
+#     "features": ["enormous tongue", "tall gaunt body", "wild hair"],
+#     "origin": ["japanese"],
+#     "pose": ["stretched up licking a rafter beam"],
+#     "race": ["tenjoname"],
+#     "role": ["house yokai"]}}
+#  ]}
+# ///

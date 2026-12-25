@@ -261,3 +261,22 @@ def jaguar_gate(seed=136):
 JUNGLE_DEFENSE = {"jungle_stone_gate": ("Jaguar Gate", (3, 1), jaguar_gate),
                   "jungle_watch_platform": ("Jungle Watch Platform", (1, 1), watch_platform),
                   "jungle_shaman_hut": ("Spirit-Healer's Hut", (2, 2), healer_hut)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_defense.py",
+#  "items": [
+#   {"id": "village:jungle_shaman_hut", "name": "Spirit-Healer's Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jungle_shaman_hut.jpg", "function": "healer_hut",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_stone_gate", "name": "Jaguar Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_stone_gate.jpg", "function": "jaguar_gate",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_watch_platform", "name": "Jungle Watch Platform", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_watch_platform.jpg", "function": "watch_platform",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

@@ -270,3 +270,21 @@ def build(seed=1111):
 def measure_height(m):
     """Crown of the head above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/carrion_crawler.py",
+#  "items": [
+#   {"id": "detail:carrion_crawler", "name": "Carrion Crawler", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/carrion_crawler.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["caves", "underdark", "urban"],
+#     "features": ["eight tentacles", "eye stalks", "mandibles", "many legs", "segmented body"],
+#     "gear": ["bones", "broken sarcophagus"],
+#     "pose": ["reared up beside a broken sarcophagus, tentacles spread"],
+#     "race": ["carrion crawler"],
+#     "role": ["scavenger"],
+#     "weapons": ["bite", "tentacles"]}}
+#  ]}
+# ///

@@ -249,3 +249,15 @@ def jp_arched_bridge(seed=244):
 JP_ARCHED_BRIDGE = {
     "jp_arched_bridge": ("Arched Bridge", (3, 1), jp_arched_bridge),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jp_arched_bridge.py",
+#  "items": [
+#   {"id": "village:jp_arched_bridge", "name": "Arched Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_arched_bridge.jpg", "function": "jp_arched_bridge",
+#    "tags": {
+#     "environment": ["urban"],
+#     "origin": ["japanese"],
+#     "set": ["japanese"]}}
+#  ]}
+# ///

@@ -142,3 +142,14 @@ def punt_dock(seed=300):
 SWAMP_DOCK = {
     "swamp_punt_dock": ("Punt Dock", (3, 1), punt_dock),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/swamp_dock.py",
+#  "items": [
+#   {"id": "village:swamp_punt_dock", "name": "Punt Dock", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_punt_dock.jpg", "function": "punt_dock",
+#    "tags": {
+#     "environment": ["swamp"],
+#     "set": ["swamp"]}}
+#  ]}
+# ///

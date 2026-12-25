@@ -168,3 +168,23 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/drow.py",
+#  "items": [
+#   {"id": "detail:drow", "name": "Drow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/drow.jpg", "hp": 13, "armor_class": 15, "challenge": 0.25, "stat_block": "Drow (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["leather"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["underdark"],
+#     "features": ["dark elf", "hooded cloak", "long white hair", "pointed ears"],
+#     "gear": ["belt", "cloak"],
+#     "origin": ["norse", "scottish"],
+#     "pose": ["creeping crouch, crossbow levelled"],
+#     "race": ["drow"],
+#     "role": ["skirmisher"],
+#     "weapons": ["hand crossbow", "scimitar"]}}
+#  ]}
+# ///

@@ -311,3 +311,24 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/ice_devil.py",
+#  "items": [
+#   {"id": "detail:ice_devil", "name": "Ice Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ice_devil.jpg", "hp": 180, "armor_class": 18, "challenge": 14.0, "stat_block": "Ice Devil (SRD 5.1)", "engraved": "HP 180",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["fiend"],
+#     "damage": ["bludgeoning", "cold", "piercing", "slashing"],
+#     "environment": ["nine-hells"],
+#     "features": ["carapace", "compound eyes", "ice crystals", "insect head", "mandibles", "spiked tail"],
+#     "gear": ["ice spear"],
+#     "immunity": ["fire", "poison"],
+#     "pose": ["striding, spear levelled"],
+#     "race": ["ice devil"],
+#     "resistance": ["bludgeoning", "piercing", "slashing"],
+#     "role": ["commander"],
+#     "weapons": ["bite", "claws", "ice spear", "tail"]}}
+#  ]}
+# ///

@@ -381,3 +381,20 @@ def build(seed=1067):
         if q.volume() > 0.05:
             raise RuntimeError(f"detached piece of {q.volume():.2f} mm3 at {q.bounding_box()}")
     return parts[0]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/modron_monodrone.py",
+#  "items": [
+#   {"id": "detail:modron_monodrone", "name": "Modron Monodrone", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/modron_monodrone.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["plate"],
+#     "creature_type": ["construct"],
+#     "environment": ["astral-plane", "laboratory"],
+#     "features": ["ball joints", "meshing gears", "metal vane wings", "rivets", "single eye", "snail", "spherical body"],
+#     "pose": ["halted in mid-step with one foot raised over a snail, left palm up, javelin planted"],
+#     "race": ["modron"],
+#     "role": ["lowest-ranking clockwork soldier"],
+#     "weapons": ["javelin"]}}
+#  ]}
+# ///

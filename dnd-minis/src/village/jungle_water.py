@@ -505,3 +505,22 @@ canoe_landing.open_el = 50.0
 JUNGLE_WATER = {"jungle_sacred_pool": ("Sacred Sinkhole", (3, 3), sacred_pool),
                 "jungle_rope_bridge": ("Liana Bridge", (3, 1), rope_bridge),
                 "jungle_canoe_landing": ("River Canoe Landing", (3, 1), canoe_landing)}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/jungle_water.py",
+#  "items": [
+#   {"id": "village:jungle_canoe_landing", "name": "River Canoe Landing", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_canoe_landing.jpg", "function": "canoe_landing",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_rope_bridge", "name": "Liana Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jungle_rope_bridge.jpg", "function": "rope_bridge",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}},
+#   {"id": "village:jungle_sacred_pool", "name": "Sacred Sinkhole", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jungle_sacred_pool.jpg", "function": "sacred_pool",
+#    "tags": {
+#     "environment": ["jungle", "urban"],
+#     "set": ["jungle"]}}
+#  ]}
+# ///

@@ -312,3 +312,22 @@ def build(seed=31):
 
 def measure_height(m):
     return FIG_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_centipede.py",
+#  "items": [
+#   {"id": "detail:giant_centipede", "name": "Giant Centipede", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.7, "preview": "dnd-minis/previews/detail/giant_centipede.jpg", "hp": 4, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Centipede (SRD 5.1)", "engraved": "HP 4",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["caves", "ruins", "underdark", "urban"],
+#     "features": ["antennae", "many legs", "segmented shell"],
+#     "gear": ["fungi", "leaves", "rotten log", "skull"],
+#     "pose": ["rearing"],
+#     "race": ["giant centipede"],
+#     "role": ["ambusher"],
+#     "weapons": ["bite"]}}
+#  ]}
+# ///
