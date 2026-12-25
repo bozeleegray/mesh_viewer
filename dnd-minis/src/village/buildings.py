@@ -36,9 +36,24 @@ def cottage(seed=1):
              "back": [win(-10, w=8), win(10, w=8)]}
     body = walls(w, d, hw, faces, "timber", rng, plinth=6.0)
     body = body - floorboards(w, d, FLOOR)
-    body = U([body] + _cottage_interior(w, d))
+    body = U([body] + _cottage_interior(w, d) + _cottage_flowers(w, d, rng))
     roof, _ = gable_roof(w, d, hw, rng, pitch=50, kind="thatch", gable="timber", chimney=(12.0, 7.0, 6.0))
     return {"walls": body, "roof": roof}
+
+
+def _cottage_flowers(w, d, rng):
+    """Flower troughs under the sills of the back and right windows, each with a row of blossom
+    knobs (the cottage's bare walls were the plainest part of the set). The troughs overlap the
+    wall by 0.6 mm so they fuse to it, and stay inside the 50.8 mm footprint."""
+    h = w / 2
+    parts = []
+    for x in (-10.0, 10.0):  # back wall: troughs under the two back windows
+        parts.append(box(x - 5.0, x + 5.0, h - 0.6, h + 2.0, 12.4, 14.0 - 0.2))
+        parts += [cyl(x + dx, h + 1.0, 13.8, 0.9, 1.4, config.seg(12)) for dx in (-3.2, 0.0, 3.2)]
+    # right wall: one trough under the side window (u = 0, centred on y = 0)
+    parts.append(box(h - 0.6, h + 2.0, -5.0, 5.0, 12.4, 14.0 - 0.2))
+    parts += [cyl(h + 1.0, dy, 13.8, 0.9, 1.4, config.seg(12)) for dy in (-3.2, 0.0, 3.2)]
+    return parts
 
 
 def _cottage_interior(w, d):
