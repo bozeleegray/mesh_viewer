@@ -9,7 +9,10 @@ mouth, just a polished egg-shaped face under a neat topknot of hair. The right h
 before its chest as if just drawn down from the face.
 
 Base (flagstone): a roadside noodle stall's tall paper lantern on a pole, a bench, and a dropped bowl
-with chopsticks.
+with chopsticks, and a zori sandal kicked off on the stones.
+
+Detail pass: the lantern hangs from a tassel, and the base gains a dropped zori sandal. The face and hair stay
+smooth, as the legend requires (swept hair strands were tried and read as a crest, so they were left out).
 
 Folklore creature (no SRD statistics).
 
@@ -116,6 +119,8 @@ def build(seed=1212):
     gops.append(("add", Ellipsoid(lc, (1.1, 1.1, 1.5)), 0.0))  # paper lantern
     for t in (-0.8, 0.0, 0.8):
         gops.append(("add", Torus(lc + np.array([0, 0, t]), (0, 0, 1.0), 1.1 * math.sqrt(max(0.15, 1 - (t / 1.5) ** 2)), rf(0.14)), 0.02))
+    gops.append(("add", Cone(lc - np.array([0, 0, 1.4]), lc - np.array([0, 0, 2.6]), 0.2, 0.12), 0.03))  # tassel cord
+    gops.append(("add", Ellipsoid(lc - np.array([0, 0, 2.9]), (0.3, 0.3, 0.45)), 0.03))  # tassel bead
     gops.append(("add", Box(np.array([-6.0, 3.0, H + 2.2]), np.array([3.0, 1.1, 0.35]), 0.1, rot_matrix(0, 0, 15)), 0.05))  # bench top
     for sx in (-1, 1):
         q = np.array([-6.0, 3.0, H]) + rot_matrix(0, 0, 15) @ np.array([sx * 2.4, 0, 0])
@@ -125,6 +130,9 @@ def build(seed=1212):
     gops.append(("sub", Ellipsoid(bw + np.array([0, -0.4, 0.3]), (0.9, 0.9, 0.45), rot_matrix(60, 0, 0)), 0.05))
     for o in (-0.3, 0.3):
         gops.append(("add", Cone(np.array([0.6 + o, -6.4, H + 0.25]), np.array([3.4 + o, -8.2, H + 0.25]), 0.24, 0.2), 0.02))  # chopsticks
+    zo = np.array([-4.6, -5.4, H])  # dropped zori: flat sole, strap loop
+    gops.append(("add", Box(zo + np.array([0, 0, 0.35]), np.array([1.4, 0.55, 0.3]), 0.15, rot_matrix(0, 0, 25)), 0.05))
+    gops.append(("add", Torus(zo + np.array([0.2, 0.3, 0.8]), (0.4, 0.2, 1.0), 0.5, rf(0.12)), 0.03))  # thong
     ground = field_from_ops(gops, config.vox(0.08), pad=0.6)
     Xg, Yg, Zg = ground.grid()
     ground.d = np.maximum(ground.d, (H - 0.6) - np.broadcast_to(Zg, ground.d.shape)).astype(np.float32)
