@@ -41,7 +41,7 @@ Frame: x across, y along the road, z up; everything stays inside its footprint b
 import math
 
 import numpy as np
-from manifold3d import Manifold
+from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
@@ -115,7 +115,7 @@ def wall_tower(seed=213):
     seg = config.seg(96)
     body = U([cyl(0, 0, 0, RT, ZTT, seg), cyl(0, 0, 0, RT + 1.0, 4.0, seg),
               Manifold.cylinder(1.0, RT + 1.0, RT, seg).translate((0, 0, 4.0))])
-    body = D(body, round_ashlar(0, 0, RT, 5.0, ZTT, rng, block=9.0))
+    body = D(body, round_ashlar(0, 0, RT, 5.0, ZTT, rng, course=fdm_pick(3.5, 5.0), block=fdm_pick(9.0, 18.0)))
     stubs = [wall_run(-25.25, 0.0, -12.7, rng, sockets=(True, False), cornice=False),
              wall_run(0.0, 25.25, -12.7, rng, sockets=(False, True), cornice=False)]
     m = U([body] + stubs)
@@ -125,8 +125,12 @@ def wall_tower(seed=213):
     cuts += [c ^ fl for c in flag_joints(-RI, RI, -RI, RI, Z_WALK, rng, size=5.0)]
     for s in (1, -1):
         x0, x1 = sorted((s * 8.0, s * (RT + 1)))
+        # the front jamb is cut square to the curved wall, or it would end in a 60-degree edge (#1410)
+        yi = -math.sqrt(RI ** 2 - 8.0 ** 2)
+        q = (RT + 1.5) / RI
+        jamb = CrossSection([[(8.0, yi), (8.0, yi * q), (8.0 * q, yi * q)]]).extrude(40).translate((0, 0, Z_WALK - 1))
         cuts.append(box(x0, x1, -11.7 - 6, -11.7 + 6, Z_WALK, Z_WALK + 25) +
-                    cyl_x(-11.7, Z_WALK + 25, 6.0, x0, x1))
+                    cyl_x(-11.7, Z_WALK + 25, 6.0, x0, x1) - (jamb if s > 0 else jamb.mirror((1, 0, 0))))
     for a in (90, 30, 150):
         cuts.append(_loop_cut(RT - 1.0, 15.0, a))
         cuts.append(_loop_cut(RI - 0.5, Z_WALK + 10, a))
@@ -135,7 +139,7 @@ def wall_tower(seed=213):
     corn = U([Manifold.cylinder(1.2, RT, RT + 1.2, seg).translate((0, 0, ZTT - 5.2)),
               cyl(0, 0, ZTT - 4.0, RT + 1.2, 4.0, seg)])
     m = D(U([m, corn]), [chamber])
-    return {"tower": m, "roof": conical_roof(0, 0, RT + 1.2, ZTT, 30.0, RI, rows=fdm_pick(2.6, 4.0)),
+    return {"tower": m, "roof": conical_roof(0, 0, RT + 1.2, ZTT, 30.0, RI, rows=fdm_pick(3.2, 4.0)),
             "clip": dogbone(x=12.0, y=-11.7, z=Z_WALK + 0.01)}
 
 

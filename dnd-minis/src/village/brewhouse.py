@@ -38,7 +38,9 @@ def _louvred_cowl(h_post):
     for k in range(4):
         for i in range(3):
             zt = zt0 + i * pitch
-            slat = prism([(-1.8, zt), (-3.6, zt - 1.8), (-3.6, zt - 1.8 - v), (-1.8, zt - v)], -2.4, 2.4, A=A_XZY)
+            # lower outer edge cut square, not a 45-degree knife edge (#1410)
+            slat = prism([(-1.8, zt), (-3.6, zt - 1.8), (-3.6, zt - 1.0 - v), (-3.2, zt - 1.4 - v), (-1.8, zt - v)],
+                         -2.4, 2.4, A=A_XZY)
             parts.append(slat.rotate((0, 0, 90 * k)))
     parts.append(_hull(box(-3.3, 3.3, -3.3, 3.3, H - 0.2, H + 0.6), box(-0.6, 0.6, -0.6, 0.6, H + 1.6, H + 2.0)))
     return U(parts), H + 2.0
