@@ -12,7 +12,7 @@ Detail pass (modelled from scratch; it was tube legs, a bare bow and a blank box
 - Scorpion: seven overlapping back plates with beaded keels over a soft belly, a keeled, five-segment tail
   with a granular bulb and a hooked sting, two big toothed pincers, and eight jointed, keeled, clawed legs.
 - Base: a terraced crag; the broken pier of the gate in coursed brick with a stepped battlement and a
-  recessed niche; the sun god's disc (a four-pointed star and wavy rays) fallen against it; the skull,
+  recessed niche; the sun god's disc (a four-pointed star and wavy rays) propped among the rocks behind; the skull,
   broken spear and shield of an earlier traveller.
 
 Myth creature (no SRD statistics).
@@ -106,7 +106,7 @@ class Plates(Prim):
             rel = rel + 0.16 * bead * back
             for t0 in (0.0, 0.42, -0.42):
                 rel = rel + 0.22 * np.exp(-(((th - t0) * w) / 0.28) ** 2) * (0.55 + 0.45 * np.cos(f * 6 * math.pi)) * back * (1 - _smoothstep(0.84, 0.96, f))
-        return d - rel
+        return d - rel * _smoothstep(R[0, 0] - 0.2, R[0, 0] + 2.2, Y)
 
 
 class Keeled(Prim):
@@ -256,11 +256,11 @@ def tail_ops(H):
 
 def scorpion_ops(H):
     z = H + ZB
-    rows = [(-8.0, z - 0.3, 3.7, 1.9, 1.9), (-5.0, z, 4.7, 2.4, 2.4), (-1.0, z, 5.2, 2.6, 2.6), (3.0, z - 0.1, 5.5, 2.6, 2.7), (7.0, z - 0.2, 5.2, 2.5, 2.6), (10.5, z - 0.4, 4.1, 2.2, 2.3), (13.4, z - 0.6, 2.6, 1.9, 1.9)]
-    ops = [("add", Plates(rows, [-9.5, -0.8, 1.3, 3.4, 5.5, 7.6, 9.6, 11.6, 13.8]), 0.0)]
+    rows = [(-10.6, z - 0.3, 3.4, 1.5, 1.7), (-8.0, z - 0.1, 4.7, 2.0, 2.1), (-5.0, z, 5.0, 2.5, 2.4), (-1.0, z, 5.2, 2.6, 2.6), (3.0, z - 0.1, 5.5, 2.6, 2.7), (7.0, z - 0.2, 5.2, 2.5, 2.6), (10.5, z - 0.4, 4.1, 2.2, 2.3), (13.4, z - 0.6, 2.6, 1.9, 1.9)]
+    ops = [("add", Plates(rows, [-12.2, -0.8, 1.3, 3.4, 5.5, 7.6, 9.6, 11.6, 13.8]), 0.0)]
     for s in (-1, 1):
-        ops.append(("add", Ellipsoid((s * 1.5, -9.3, z - 1.2), (1.1, 1.5, 0.95)), 0.35))  # chelicerae
-        ops.append(("add", Cone((s * 1.5, -10.3, z - 1.4), (s * 0.8, -11.4, z - 2.2), 0.5, 0.32), 0.12))
+        ops.append(("add", Ellipsoid((s * 1.4, -11.6, z - 1.0), (1.1, 1.5, 0.95)), 0.35))  # chelicerae
+        ops.append(("add", Cone((s * 1.4, -12.7, z - 1.2), (s * 0.7, -13.8, z - 1.9), 0.5, 0.32), 0.12))
         ops.append(("add", Ellipsoid((s * 3.4, -1.6, z - 1.5), (1.9, 4.6, 1.5)), 0.7))
     return ops
 
@@ -282,9 +282,9 @@ SHOULDER = _n((0.93, -0.36, 0.0))  # toward his left
 FRONT = _n((-0.36, -0.93, 0.0))
 AIM = _n((0.85, -0.53, 0.05))
 RIGHT = _n((-0.53, -0.85, 0.0))
-WAIST = np.array([0.0, -5.6, 10.6])
-CHEST = np.array([0.1, -6.4, 17.6])
-HEAD = np.array([0.0, -7.3, 26.0])
+WAIST = np.array([0.0, -5.4, 12.3])
+CHEST = np.array([0.1, -6.2, 19.2])
+HEAD = np.array([0.0, -7.1, 27.6])
 
 
 def torso_ops(H):
@@ -295,7 +295,7 @@ def torso_ops(H):
     b = [("add", Loft([(*(W - (0, 0, 2.6)), 3.9, 3.0, 3.0), (*W, 3.5, 2.6, 2.6), (*(W * 0.55 + C * 0.45), 3.8, 2.7, 2.8), (*C, 4.9, 3.0, 3.1), (*(C + UP * 2.6), 4.3, 2.4, 2.7), (*(C + UP * 4.3), 2.3, 1.7, 1.9)], FRONT), 0.0)]
     b.append(("add", Cone(T(0, -0.3, 3.4), Z(HEAD) - (0, 0, 1.8), 1.75, 1.6), 0.7))
     sl, sr = T(5.3, 0.1, 2.3), T(-5.2, -0.5, 2.5)
-    hand = Z(HEAD) * (1, 1, 0) + RIGHT * 3.9 + UP * (H + 21.3) - AIM * 0.4
+    hand = Z(HEAD) * (1, 1, 0) + RIGHT * 3.9 + UP * (H + 22.9) - AIM * 0.4
     grip = hand + AIM * 14.0
     d = []
     for s in (-1, 1):
@@ -349,7 +349,7 @@ def dress_ops(H, T, W):
         ops += rosette(W + o + (0, 0, -0.45), _n(SHOULDER * math.sin(a) / 4.0 + FRONT * math.cos(a) / 3.1), 0.72, 6)
     # kilt: a flared cloth, two tiers of fringe that spill over the shell
     ops.append(("add", Loft([(*(W - (0, 0, 1.6)), 3.9, 3.0, 3.0), (*(W - (0, 0, 2.8)), 4.5, 3.6, 3.7), (*(W - (0, 0, 3.8)), 4.9, 4.0, 4.0)], FRONT, cap=0.2), 0.1))
-    for z, L, ra, rb, n in ((-2.9, 2.5, 4.6, 3.7, fp(30, 20)), (-1.8, 1.7, 4.1, 3.2, fp(26, 17))):
+    for z, L, ra, rb, n in ((-2.6, 1.9, 4.6, 3.7, fp(30, 20)), (-1.8, 1.7, 4.1, 3.2, fp(26, 17))):
         for i in range(n):
             a = 2 * math.pi * (i + 0.5 * (z < -3)) / n
             o = SHOULDER * math.sin(a) + FRONT * math.cos(a)
@@ -536,8 +536,8 @@ def gate_ops(H, g):
 def sun_ops(H, g):
     """Disc of the sun god leaning on the rocks: rim, four-pointed star, wavy rays between the points."""
     fp = config.fdm_pick
-    n = _n((0.42, -0.62, 0.66))
-    c = np.array([13.8, 14.2, H + float(g(13.8, 14.2)) + 3.0])
+    n = _n((0.34, 0.72, 0.62))
+    c = np.array([8.2, 15.4, H + float(g(8.2, 15.4)) + 3.7])
     u, v, w = frame(n)
     M = np.stack([u, v, w], 1)
     D = lambda a, r, h=0.0: c + (u * math.cos(a) + v * math.sin(a)) * r + w * h  # noqa: E731
@@ -553,8 +553,8 @@ def sun_ops(H, g):
     ops += [("add", Sphere(c + w * 0.3, 1.05), 0.05), ("add", Torus(c + w * 0.5, w, 1.35, fp(0.24, 0.4)), 0.03)]
     # the rock it leans on
     n3 = Noise3(2.2, 77)
-    for q, r in (((15.2, 16.4, 0.6), (3.0, 2.4, 4.6)), ((17.6, 12.6, 0.0), (1.9, 2.2, 3.2)), ((11.6, 18.4, 0.0), (2.4, 1.8, 3.2)), ((8.6, 20.2, 0.0), (1.4, 1.5, 1.6))):
-        b = Box(np.array(q) + (0, 0, H), r, 0.9, rot_matrix(16 - q[0], 26 - 2 * q[1], q[0] * 40))
+    for q, r in (((6.4, 11.4, 0.6), (3.0, 2.0, 4.2)), ((10.6, 12.6, 0.0), (1.8, 1.7, 3.0)), ((13.6, 16.0, 0.0), (1.7, 1.4, 1.7)), ((2.6, 15.6, 0.0), (1.6, 1.3, 1.6))):
+        b = Box(np.array(q) + (0, 0, H), r, 0.9, rot_matrix(10, -8, q[0] * 40))
         ops.append(("add", Func(lambda X, Y, Z, b=b: b(X, Y, Z) + 0.8 * n3(X, Y, Z) + 0.25 * np.abs(n3(X * 2.3, Y * 2.3, Z * 2.3)), *(v + o for v, o in zip(b.bbox(), (-0.8, 0.8)))), 0.15))
     return ops
 
@@ -612,6 +612,22 @@ def build(seed=5353):
     pinch = pincer_ops(H, 1, [(2.8, -7.4, 7.2), (5.6, -9.2, 7.8), (9.6, -6.9, 9.0), (12.4, -9.6, 7.4)], (-0.02, -1.0, -0.2), 0.7)
     pinch += pincer_ops(H, -1, [(-2.8, -7.4, 7.2), (-5.6, -9.6, 8.0), (-9.8, -8.0, 10.2), (-11.6, -10.8, 10.4)], (0.16, -1.0, 0.32), 1.0)
     fig.apply_ops(scorpion_ops(H) + leg_ops(H, crag) + pinch + tail_ops(H))
+    if not config.FDM:  # granular carapace
+        rng = np.random.default_rng(21)
+        for _ in range(70):
+            x, y = rng.uniform(-4.2, 4.2), rng.uniform(-11.0, -1.4)
+            q = fig.surface_point((x, y, H + ZB), UP, t_max=4.0)
+            if q is not None:
+                fig.add(Sphere(q - (0, 0, 0.08), rng.uniform(0.26, 0.42)), 0.12)
+    for s in (-1, 1):  # median eyes on their ridge, three small ones at each front corner
+        q = fig.surface_point((s * 0.62, -10.2, H + ZB), UP, t_max=4.0)
+        if q is not None:
+            fig.add(Ellipsoid(q, (0.62, 0.85, 0.45)), 0.25)
+            fig.add(Sphere(q + (s * 0.12, -0.15, 0.4), config.fdm_pick(0.42, 0.55)), 0.04)
+        for k in range(config.fdm_pick(3, 0)):
+            q = fig.surface_point((s * (2.2 + 0.42 * k), -11.0 + 0.55 * k, H + ZB), UP, t_max=4.0)
+            if q is not None:
+                fig.add(Sphere(q, 0.33), 0.04)
     mass, arms, det, (T, sl, sr, hand, grip, W) = torso_ops(H)
     man = Field(lo, hi, h)
     man.apply_ops(mass + arms + det)
@@ -628,6 +644,7 @@ def build(seed=5353):
         bow += b + d
     man.apply_ops(bow)
     f.d = np.minimum(np.minimum(f.d, fig.d), man.d)
+    f.d -= config.fdm_pick(0.0, 0.06)  # carry fringe, fingers and claw tips over the minimum wall
     del fig, man
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
     f.d = np.maximum(f.d, np.broadcast_to(np.sqrt(X ** 2 + Y ** 2) - (R_top - 0.25), f.d.shape)).astype(np.float32)
