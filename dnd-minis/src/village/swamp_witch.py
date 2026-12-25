@@ -55,10 +55,11 @@ def _skull(s=1.0, candle=True):
     face = Manifold.sphere(1.0, sg).scale((1.75, 1.4, 1.45)).translate((0, -1.0, 1.9))
     jaw = Manifold.sphere(1.0, sg).scale((1.35, 1.25, 1.0)).translate((0, -1.25, 1.0))
     sk = U([cran, face, jaw]) ^ box(-5, 5, -5, 5, 0.0, 10)
-    er = fdm_pick(0.62, 0.7)
-    cuts = [Manifold.sphere(er, config.seg(20)).scale((1.0, 1.1, 1.0)).translate((sx * 0.78, -2.25, 2.55)) for sx in (-1, 1)]
-    cuts.append(Manifold.sphere(fdm_pick(0.36, 0.5), config.seg(16)).scale((1.0, 1.4, 1.2)).translate((0, -2.35, 1.75)))
-    cuts.append(box(-1.05, 1.05, -3.5, -1.9, 1.05, 1.05 + fdm_pick(0.32, 0.5)))
+    # FDM: sockets further apart, a smaller nose hole and a lower, shallower mouth, so the bone between them is not a sliver
+    er, ex = fdm_pick((0.62, 0.78), (0.58, 0.98))
+    cuts = [Manifold.sphere(er, config.seg(20)).scale((1.0, 1.1, 1.0)).translate((sx * ex, -2.25, 2.55)) for sx in (-1, 1)]
+    cuts.append(Manifold.sphere(fdm_pick(0.36, 0.4), config.seg(16)).scale((1.0, 1.4, 1.2)).translate((0, -2.35, 1.75)))
+    cuts.append(box(-1.05, 1.05, -3.5, fdm_pick(-1.9, -2.1), fdm_pick(1.05, 0.5), fdm_pick(1.37, 0.9)))
     if not config.FDM:  # tooth notches along the upper row
         cuts += [box(x - 0.15, x + 0.15, -3.5, -2.0, 1.3, 1.7) for x in (-0.55, 0.0, 0.55)]
     sk = D(sk, cuts)
@@ -116,8 +117,10 @@ def _cauldron(x, y, z, r=4.2, rng=None):
     z_brew = zc + r * 0.25
     outer = Manifold.sphere(1.0, sg).scale((r, r, r * 0.88)).translate((x, y, zc))
     inner = Manifold.sphere(1.0, sg).scale((r - wt, r - wt, r * 0.88 - wt)).translate((x, y, zc))
-    pot = (outer ^ box(x - 2 * r, x + 2 * r, y - 2 * r, y + 2 * r, z, z_rim)) - (inner ^ box(x - 2 * r, x + 2 * r, y - 2 * r, y + 2 * r, z_brew, z_rim + 5))
     rim_r = math.sqrt(max(r * r * (1 - ((z_rim - zc) / (r * 0.88)) ** 2), 1.0))
+    if config.FDM:  # the thicker wall ends the hollow just below the rim: carry the mouth through, or a skin closes the pot (#1308)
+        inner += cyl(x, y, z_brew, rim_r - wt + 0.1, z_rim + 1 - z_brew, sg)
+    pot = (outer ^ box(x - 2 * r, x + 2 * r, y - 2 * r, y + 2 * r, z, z_rim)) - (inner ^ box(x - 2 * r, x + 2 * r, y - 2 * r, y + 2 * r, z_brew, z_rim + 5))
     rim = cyl(x, y, z_rim - 0.5, rim_r + 0.5, 1.0, sg) - cyl(x, y, z_rim - 1, rim_r - wt + 0.1, 3, sg)
     parts = [pot, rim]
     for a in (90.0, 210.0, 330.0):        # legs
@@ -151,9 +154,9 @@ def _black_cat(x, y, z, rot=0.0, s=1.0):
          _ell((0, -0.4 * s, 2.6 * s), (0.95 * s, 0.95 * s, 1.5 * s)),        # chest
          _ell((0, -0.7 * s, 4.25 * s), (0.95 * s, 0.9 * s, 0.85 * s)),       # head
          _ell((0, -1.45 * s, 4.05 * s), (0.42 * s, 0.4 * s, 0.32 * s))]      # muzzle
-    er = fdm_pick(0.32, 0.5) * s
+    er = fdm_pick(0.32 * s, 0.5)
     for sx in (-1, 1):
-        p.append(Manifold.cylinder(1.0 * s, er * 1.3, er * 0.3, config.seg(12)).rotate((-10, sx * 18, 0))
+        p.append(Manifold.cylinder(1.0 * s, er * 1.3, fdm_pick(er * 0.3, 0.55), config.seg(12)).rotate((-10, sx * 18, 0))
                  .translate((sx * 0.55 * s, -0.6 * s, 4.8 * s)))                # ears
         p.append(cyl(sx * 0.45 * s, -1.1 * s, 0.0, 0.38 * s, 2.0 * s, config.seg(12)))  # forelegs
     tr = fdm_pick(0.34, 0.5) * s
@@ -260,11 +263,11 @@ def swamp_witch_hut(seed=298):
     for a in (0.4, 2.5, 4.6):
         inner.append(rod((tx + 1.5 * math.cos(a), ty + 1.5 * math.sin(a), -0.1), (tx + 1.2 * math.cos(a), ty + 1.2 * math.sin(a), tz - ttop + 0.1), config.r_haft(0.45)))
     for sx in (-1, 1):  # the book, open, its pages bowed
-        inner.append(box(-0.95, 0.95, -0.7, 0.7, 0, fdm_pick(0.45, 0.7)).rotate((0, sx * 8, 0)).translate((tx - 0.6 + sx * 0.95, ty - 0.4, tz - 0.05)))
-    inner.append(cyl(tx + 1.0, ty + 1.0, tz - 0.05, 0.8, 1.2, config.seg(20), r2=0.95) - cyl(tx + 1.0, ty + 1.0, tz + 0.5, 0.5, 1.0, config.seg(20)))  # mortar
+        inner.append(box(-0.95, 0.95, -0.7, 0.7, fdm_pick(0, -0.4), fdm_pick(0.45, 0.7)).rotate((0, sx * 8, 0)).translate((tx - 0.6 + sx * 0.95, ty - 0.4, tz - 0.05)))
+    inner.append(cyl(tx + 1.0, ty + 1.0, tz - 0.05, 0.8, 1.2, config.seg(20), r2=0.95) - (cyl(tx + 1.0, ty + 1.0, tz + 0.5, 0.5, 1.0, config.seg(20)) if not config.FDM else Manifold()))  # mortar (FDM: filled, its wall is under 0.5 mm)
     inner.append(rod((tx + 1.0, ty + 1.0, tz + 0.5), (tx + 1.6, ty + 1.5, tz + 2.6), config.r_haft(0.4)))  # pestle
-    inner.append(cyl(tx - 1.4, ty + 1.2, tz - 0.05, 0.55, 1.6, config.seg(16)))  # candle stub
-    inner.append(Manifold.sphere(0.5, config.seg(12)).scale((1, 1, 1.6)).translate((tx - 1.4, ty + 1.2, tz + 2.2)))  # flame
+    inner.append(cyl(tx - 1.4, ty + 1.2, tz - 0.05, fdm_pick(0.55, 0.65), 1.6, config.seg(16)))  # candle stub
+    inner.append(Manifold.sphere(fdm_pick(0.5, 0.6), config.seg(12)).scale((1, 1, 1.6)).translate((tx - 1.4, ty + 1.2, tz + 2.2)))  # flame
     sx_, sy_ = tx - 2.6, ty - 2.4
     inner.append(cyl(sx_, sy_, 3.4, 1.4, fdm_pick(0.7, 1.0), config.seg(24)))
     for a in (0.3, 2.4, 4.5):

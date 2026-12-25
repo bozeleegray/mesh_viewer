@@ -290,6 +290,16 @@ class Field:
         t = ts[i] + (ts[i + 1] - ts[i]) * vals[i] / (vals[i] - vals[i + 1])
         return np.asarray(origin, float) + t * d
 
+    def fill_voids(self):
+        """Make every pocket of outside space that does not reach the edge of the grid solid (a sealed void traps
+        resin and prints as a thin skin over a hole). Returns the number of pockets filled."""
+        from scipy.ndimage import label
+        lab, n = label(self.d > 0)
+        edge = np.unique(np.concatenate([lab[i].ravel() for i in (0, -1)] + [lab[:, i].ravel() for i in (0, -1)] + [lab[:, :, i].ravel() for i in (0, -1)]))
+        inner = (lab > 0) & ~np.isin(lab, edge)
+        self.d[inner] = -0.5 * self.h
+        return n - int((edge > 0).sum())
+
     def to_manifold(self):
         d = np.pad(self.d, 1, constant_values=FAR)
         if d.min() >= 0:
