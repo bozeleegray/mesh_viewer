@@ -352,6 +352,7 @@ HP = {
     "frost_giant": "HP 149",  # SRD 5.2
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
+    "behir": "HP 168",
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
     "roc": "HP 248",

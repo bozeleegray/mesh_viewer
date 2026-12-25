@@ -371,6 +371,7 @@ ENVIRONMENTS = {
     "frost_giant": ("srd", ["arctic", "mountain"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
+    "behir": ("repo", ["caves", "underdark"]),
     "dragon_turtle": ("repo", ["water", "coast"]),
     "hook_horror": ("repo", ["caves", "underdark"]),
     "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),
