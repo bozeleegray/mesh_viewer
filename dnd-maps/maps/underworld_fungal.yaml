@@ -1,0 +1,154 @@
+# Underworld: Fungal Forest (issue #42). Grid: columns A..AT, rows 1..34; regions
+# are inclusive corners "C4-H9". Natural shapes use continuous grid positions
+# [x, y] in squares (x east, y south; square C4 has its centre at [2.5, 3.5]).
+# One huge cavern with tunnels out to the west, north (2 wide) and east (3 wide).
+# The spongy floor is difficult; lichen paths, 2 wide, are firm. The exact squares
+# of difficult ground are on layer 21 (rules_overlay), as they cover most of the map.
+key: underworld_fungal
+title: "Underworld: Fungal Forest"
+subtitle: Deep below the last mine, a forest that has never seen the sun gives light of its own
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-25"
+issue: 42
+base: rock_wall
+underground: fungal
+rules_overlay: true
+difficult_note: "spongy ground, pools, spore field, broken walls"
+
+terrain:
+  - {kind: rock_wall, name: rock, render: deep_rock, rect: A1-AT34}
+  - {kind: sponge, name: cavern, render: cavern,
+     poly: [[3.6, 12.0], [6.6, 5.4], [12.6, 2.5], [22.0, 2.1], [31.0, 2.6], [38.4, 3.4], [42.0, 7.6], [43.2, 14.0], [42.6, 21.0],
+            [40.8, 26.4], [36.4, 28.4], [34.0, 31.0], [27.0, 32.3], [19.4, 31.8], [15.6, 28.6], [9.0, 27.8], [4.2, 25.4], [2.6, 19.0]]}
+  # lichen paths (normal terrain) and the three tunnels
+  - {kind: lichen, name: west tunnel, render: lichen, rect: A17-D18}
+  - {kind: lichen, name: north tunnel, render: lichen, rect: V1-W4}
+  - {kind: lichen, name: east tunnel, render: lichen, rect: AQ13-AT15}
+  - {kind: lichen, name: west path, render: lichen, width: 2.7, curve: [[3.0, 17.0], [6.4, 16.8], [10.0, 16.0], [14.4, 16.8], [18.0, 16.2], [20.4, 16.0]]}
+  - {kind: lichen, name: north path, render: lichen, width: 2.7, curve: [[22.0, 3.4], [21.4, 6.2], [20.8, 8.4], [22.0, 11.0], [23.0, 13.4]]}
+  - {kind: lichen, name: east path, render: lichen, width: 2.7, curve: [[42.6, 13.6], [39.4, 14.2], [35.6, 15.2], [31.4, 14.4], [28.0, 15.4], [25.6, 16.0]]}
+  - {kind: lichen, name: south path, render: lichen, width: 2.6, curve: [[23.0, 18.6], [22.4, 20.4], [20.4, 21.8], [18.6, 23.2]]}
+  - {kind: lichen, name: south-east path, render: lichen, width: 3.0, curve: [[23.4, 18.6], [24.6, 20.6], [26.6, 22.2], [28.3, 24.4]]}
+  - {kind: lichen, name: south shore path, render: lichen, width: 3.0, curve: [[18.6, 26.6], [19.6, 28.6], [22.0, 30.6], [25.6, 31.0], [28.0, 29.4], [28.5, 27.4]]}
+  - {kind: lichen, name: bridge landings, render: lichen, rects: [R22-S23, S27-T28, AB24-AC25, AB28-AC29]}
+  # hazard and pools
+  - {kind: spore_field, name: spore field, render: spores, rect: M4-R11}
+  - {kind: water_shallow, name: west pool, render: glow_pool, rect: G9-J13}
+  - {kind: water_shallow, name: north-east pool, render: glow_pool, rect: AI6-AL9}
+  - {kind: water_shallow, name: south pool, render: glow_pool, rect: W27-Y29}
+  # the crevasse, wall to wall
+  - {kind: chasm, name: crevasse, render: crevasse, width: 1.75, width_var: 0.12, edge: 0.14, depth: 20,
+     curve: [[2.7, 23.5], [5.6, 23.8], [9.6, 24.5], [14.0, 25.5], [18.6, 24.8], [23.0, 24.9], [28.4, 25.9], [33.0, 25.0], [38.0, 24.1], [43.4, 23.4]],
+     depth_at: [[9.6, 24.5], [23.0, 24.9], [36.0, 24.5]]}
+  # ruined shrine, 6 x 6
+  - {kind: stone_floor, name: shrine floor, render: shrine_floor, rect: U14-Z19}
+  - {kind: wall_low, name: shrine wall north-west, render: wall, bare: true, width: 1.0, line: [[22, 13.5], [20.5, 13.5], [20.5, 15]]}
+  - {kind: wall_low, name: shrine wall north-east, render: wall, bare: true, width: 1.0, line: [[24, 13.5], [25.5, 13.5], [25.5, 15]]}
+  - {kind: wall_low, name: shrine wall south-west, render: wall, bare: true, width: 1.0, line: [[20.5, 17], [20.5, 18.5], [22, 18.5]]}
+  - {kind: wall_low, name: shrine wall south-east, render: wall, bare: true, width: 1.0, line: [[24, 18.5], [25.5, 18.5], [25.5, 17]]}
+
+spot_heights:
+  - {at: B18, text: "0"}
+  - {at: V5, text: "0"}
+  - {at: AR14, text: "0"}
+  - {at: V30, text: "0"}
+
+features:
+  - {name: bridge west, type: natural_bridge, rect: S24-S27, over: crevasse, passable: true}
+  - {name: bridge east, type: natural_bridge, rect: AC25-AC28, over: crevasse, passable: true, cracked: true}
+  - {name: altar, type: shrine_altar, rect: W16-X16, cover: half, difficult: true}
+  # stalks block their squares; caps hang over
+  - {name: stalk 1, type: giant_mushroom, rect: E20-G22, hue: violet, blocks: true, blocks_sight: true, hang: 0.9}
+  - {name: stalk 2, type: giant_mushroom, rect: AA5-AC7, hue: teal, blocks: true, blocks_sight: true, hang: 1.0}
+  - {name: stalk 3, type: giant_mushroom, rect: AE19-AG21, hue: rose, blocks: true, blocks_sight: true, hang: 0.9}
+  - {name: stalk 4, type: giant_mushroom, rect: AM18-AO20, hue: amber, blocks: true, blocks_sight: true, hang: 1.0}
+  - {name: stalk 5, type: giant_mushroom, rect: H5-I6, hue: amber, blocks: true, blocks_sight: true}
+  - {name: stalk 6, type: giant_mushroom, rect: K21-L22, hue: teal, blocks: true, blocks_sight: true}
+  - {name: stalk 7, type: giant_mushroom, rect: P20-Q21, hue: violet, blocks: true, blocks_sight: true}
+  - {name: stalk 8, type: giant_mushroom, rect: P13-Q14, hue: teal, blocks: true, blocks_sight: true, hang: 0.5}
+  - {name: stalk 9, type: giant_mushroom, rect: Z10-AA11, hue: violet, blocks: true, blocks_sight: true}
+  - {name: stalk 10, type: giant_mushroom, rect: AF10-AG11, hue: amber, blocks: true, blocks_sight: true}
+  - {name: stalk 11, type: giant_mushroom, rect: AN9-AO10, hue: violet, blocks: true, blocks_sight: true}
+  - {name: stalk 12, type: giant_mushroom, rect: AI20-AJ21, hue: teal, blocks: true, blocks_sight: true}
+  - {name: stalk 13, type: giant_mushroom, rect: AF28-AG29, hue: violet, blocks: true, blocks_sight: true}
+  - {name: stalk 14, type: giant_mushroom, rect: AE5-AF6, hue: rose, blocks: true, blocks_sight: true, hang: 0.6}
+  - {name: stalk 15, type: giant_mushroom, rect: L14-M15, hue: rose, blocks: true, blocks_sight: true, hang: 0.5}
+
+trees: {}
+
+dressing:
+  - {prop: bones, at: [15.5, 8.5], rot: 30}
+  - {prop: bones, at: [30.5, 28.6], rot: 110}
+  - {prop: bones, at: [8.5, 18.6], rot: 200}
+  - {prop: jars, at: [21.5, 17.6], on_road: true, n: 4}
+
+labels:
+  - {text: West tunnel, at: [1.9, 15.2], size: 16}
+  - {text: North tunnel, at: [24.6, 1.2], size: 16}
+  - {text: East tunnel, at: [44.2, 11.4], size: 16}
+  - {text: Ruined Shrine, at: [23.0, 19.6], size: 22}
+  - {text: Spore Field, at: [15.0, 7.0], size: 22}
+  - {text: Glow pool, at: [8.0, 10.6], size: 16}
+  - {text: Glow pool, at: [36.0, 7.0], size: 16}
+  - {text: Glow pool, at: [23.5, 27.6], size: 15}
+  - {text: The Crevasse, at: [12.4, 26.9], size: 17}
+  - {text: Lichen path, at: [36.0, 13.3], size: 14}
+
+lighting:
+  lights:
+    - {area: west pool, bright: 4, dim: 4, color: "#7ff5e6"}
+    - {area: north-east pool, bright: 4, dim: 4, color: "#7ff5e6"}
+    - {area: south pool, bright: 4, dim: 4, color: "#7ff5e6"}
+  note: "The three glow pools shed bright light for 4 squares (20 ft) from their edge (dashed line); the mushroom stalks and the rock cast shadows. Everywhere else the cavern is dark."
+
+layout:
+  cartouche: A30-N34
+  scale: AM29-AT33
+
+beginner:
+  callouts:
+    - {near: E17-T18, text: "Spongy ground is difficult terrain; the lichen paths are not."}
+    - {near: G9-J13, text: "Glowing pools light the area around them; elsewhere it is dark."}
+    - {near: M4-R11, text: "The spore field is dangerous - your DM will explain its effects."}
+    - {near: S24-S27, text: "The natural bridges are 1 square wide. The crevasse under them is 20 ft deep."}
+    - {near: AM18-AO20, text: "Only the pale stalk of a giant mushroom blocks your way. You can walk under its cap."}
+    - {near: U14-Z19, text: "The broken shrine walls give half cover. Climbing over them is difficult terrain."}
+
+secrets:
+  - {id: S1, at: Y18, text: "Buried idol in the south-east corner of the shrine (square Y18): DC 14 Wisdom (Perception) or Intelligence (Investigation) to notice that the slab has been lifted and laid again. Below it lies a fist-sized idol of black glass, worth 250 gp to a collector. The cultists have been digging in the wrong corner. While the idol is within the cavern, the hooded stranger knows the direction to whoever carries it."}
+  - {id: T1, cells: [O7, P7, O8, P8], at: O8, text: "Spore burst: the first creature to enter the spore field (squares M4-R11), and any creature that starts its turn there, disturbs the puffballs. DC 13 Constitution save or poisoned for 1 minute, repeating the save at the end of each turn; on a failure by 5 or more the creature is also blinded until its next turn. Fire in the field bursts all of it at once: 3d6 fire damage to everything inside, DC 13 Dexterity save for half, and the field is then ordinary spongy ground."}
+  - {id: T2, cells: [AC26, AC27], at: AC26, text: "Collapsing natural bridge (east, squares AC25-AC28): DC 13 Wisdom (Perception) or Intelligence (Investigation) to see the cracks. It carries one Medium creature at a time. When a second one steps on it, or a creature in armor heavier than 50 lb, it falls at the end of that turn: DC 13 Dexterity save to jump to the nearer side, or fall 20 ft for 2d6 bludgeoning. The west bridge (S24-S27) is sound."}
+
+encounters:
+  - {key: cultist, at: V16}
+  - {key: cultist, at: Y16}
+  - {key: cultist, at: V17}
+  - {key: cultist, at: X18}
+  - {key: hooded_stranger, at: W15}
+  - {key: giant_centipede, at: I21}
+  - {key: giant_centipede, at: AC9}
+  - {key: giant_centipede, at: AK18}
+  - {key: ooze, at: H11}
+  - {key: ooze, at: AJ7}
+party:
+  - {id: P, at: A17}
+encounter_text: >-
+  Four cultists search the ruined shrine for an idol (S1) under the eyes of a hooded stranger, who has
+  hired them and does not say why. They work by one hooded lantern and shut it when they hear someone, so layer 07
+  shows the shrine dark. The stranger leaves by the north tunnel when two cultists are down. The giant centipedes hunt
+  among the stalks on the spongy ground and keep off the lichen. An ooze lies in the west pool and
+  another in the north-east pool, both hard to tell from the glowing water (DC 14 Wisdom (Perception));
+  they attack whoever wades in or drinks. The south pool is safe: its water can be bottled and
+  sheds dim light for 1 square for a day.
+
+routes:
+  - {name: west path, width: 2, kinds: [lichen, stone_floor], from: A17, to: V16}
+  - {name: north path, width: 2, kinds: [lichen, stone_floor], from: V1, to: W14}
+  - {name: east path, width: 2, kinds: [lichen, stone_floor], from: AS14, to: Y16}
+  - {name: east tunnel, width: 3, rect: AO12-AT16, from: AS14, to: AP14}
+  - {name: shrine to the west bridge, width: 2, kinds: [lichen, stone_floor], from: W18, to: S23}
+  - {name: shrine to the east bridge, width: 2, kinds: [lichen, stone_floor], from: W18, to: AC24}
+  - {name: over the west bridge, width: 1, kinds: [lichen], features: [bridge west], from: S23, to: S28}
+  - {name: over the east bridge, width: 1, kinds: [lichen], features: [bridge east], from: AC24, to: AC28}
+  - {name: south shore, width: 2, kinds: [lichen], from: S28, to: AB29}

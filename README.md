@@ -24,12 +24,12 @@ To start it without a terminal window:
 * **Library (left).** Open a parent folder; every `.stl` / `.3mf` in it and its subfolders
   is listed (hidden folders are skipped). Filter by text, folder, format and tags; sort by
   name, folder, size or date. Click a model to open it, ↑/↓ to step through the list.
-  ⌘-click / ⇧-click select several. Right-click, or use the details pane at the bottom, to
+  ⌘/Ctrl-click and Shift-click select several. Right-click, or use the details pane at the bottom, to
   tag, move, rename, show in Finder or copy the path.
 * **View tools (right).** Camera presets, fit, orthographic/perspective, field of view;
   shaded / shaded + edges / wireframe; grid (with spacing), axes, size box with dimensions;
-  background colour, light and ambient levels; X-ray with opacity slider; show
-  all / transparent only / opaque only; explode slider. Per part: show/hide, solo, colour,
+  background color, light and ambient levels; X-ray with opacity slider; show
+  all / transparent only / opaque only; explode slider. Per part: show/hide, solo, color,
   opacity, and X/Y/Z offset to move it out of the way.
 * **Top bar.** File menu (open folder, open file, recent folders, rescan), panel toggles,
   help, and the current model's name, part count and triangle count.
@@ -45,8 +45,8 @@ background threads with a small software renderer (rows on screen first, then a 
 either side) and cached as PNG files in `~/Library/Caches/mesh_viewer/thumbs` (macOS),
 `~/.cache/mesh_viewer/thumbs` (Linux) or `%LOCALAPPDATA%\mesh_viewer\thumbs` (Windows).
 The cache key is the file name, size and modification time, so moving or renaming a folder
-does not redraw its previews, and editing a model does. File → Clear thumbnail cache
-deletes them all.
+does not redraw its previews, and editing a model does. File → Clear cache
+deletes them all, and the drafts of catalog items (see below).
 
 ## Tags
 
@@ -73,27 +73,40 @@ every race and class combination, buildings, props and battle maps. Everything t
 `dnd/catalog.sqlite`: the index, the Python sources (`dnd-minis/` and `dnd-maps/`), map files, fonts and preview
 pictures. To give someone the catalog, give them that file; they open it with **File → Open D&D catalog file…**. **3D viewer** in the top bar, `Esc` or `D` goes back; opening a folder or file does too.
 
-1. **Create a campaign** (top left).
-2. **Filter by tags.** Groups combine: environment *arctic* + kind *monster*. Within a group, "any of" shows arctic
+1. **Filter by tags.** Groups combine: environment *arctic* + kind *monster*. Within a group, "any of" shows arctic
    or forest, "all of" shows what lives in both. The search box matches names and every tag. Heroes and most props fit
    everywhere (environment `any`) and are hidden by an environment filter unless "Include items that fit everywhere"
    is ticked.
-3. **Select** (click, ⌘/Ctrl-click, Shift-click, "Select all shown") and **Add to campaign**. A battle map also adds the
-   figures and buildings it uses, in the numbers it uses. Set the number of copies in the details pane.
-4. **Create 3D files…** runs the Python sources and writes STL files (PDF for maps) to a folder. *Draft* is a quick
+2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
+   3D viewer. The first time, a draft of it is built, which takes a few seconds and needs Python (below); after that it
+   opens at once. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
+   sheets to print and have no 3D model.
+3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
+   "Select all shown") and choose **Add to basket**. Filters, searches and selections do not change the basket, so
+   figures, heroes, buildings, props and maps from different searches can be mixed. Set the copies there or in the details
+   pane. The basket is kept until you empty it, also when the program is closed. A battle map goes in alone; "Put the map
+   and all of these into the basket" in its details also takes the figures and buildings it uses.
+4. **Create 3D files…** in the basket builds everything in it in one go. It runs the Python sources and writes STL files (PDF for maps) to a folder. *Draft* is a quick
    look; *Print* is full detail and takes much longer. Several items are built at the same time. The export can be hidden
    while it works, or cancelled; finished files are kept. `print_list.csv` in the folder lists the copies, the
    files and the items that failed or should be checked. "Open in viewer" opens the folder as a library, with the
    environment, kind and creature tags set.
+
+**Campaigns** (top left) are named lists to keep, one for each adventure. "Add to campaign" puts the selected items into the
+open one; a battle map brings the figures and buildings it uses, in the numbers it uses. "Add all to …" copies the basket
+into the campaign, "To basket" the campaign into the basket, and "Create 3D files…" below the campaign builds it directly.
 
 **Under the base.** Every figure has its name engraved under its base, wrapped to stay readable. The export window
 offers hit points (on at first), armor class and challenge rating besides. They are engraved where the figure has a
 stat block and the base has room: the last ones are left out if the text would become too small, and the log says so.
 
 Click a tag in the details pane to filter by it; right-click to remove it from the item. Add your own as `boss` or
-`environment:arctic`. Campaigns and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
+`environment:arctic`. Campaigns, the basket and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
 
-**Python.** Python 3.9 or newer with the 3D packages is needed only to create files. If none is found, "Set up Python"
+**Drafts for the 3D viewer** are kept in the `figures` folder next to the thumbnails, and made again when the catalog file
+changes.
+
+**Python.** Python 3.9 or newer with the 3D packages is needed only to create files and to view items in 3D. If none is found, "Set up Python"
 installs them into a separate folder, shared with `stl-export`. `MESH_VIEWER_PYTHON` selects a certain interpreter,
 `MESH_VIEWER_DND` a certain catalog file (or the folder holding `catalog.sqlite`). Otherwise the file chosen last is
 used, then `dnd/catalog.sqlite` above the current folder or the program. To build, the sources are unpacked from the

@@ -8,7 +8,7 @@ current under a coral circlet; fin ears, forearm fins, a scallop-shell breastpla
 `Sweep` is a solid along a curve given by its cross-section in curve coordinates; the scaled tail and the
 grooved streams of water are both made with it.
 
-No SRD stat block, so the base is engraved with the name only.
+HP 97 is engraved under the base, as on the Breaker pose (2024 Monster Manual, by way of aidedd.org).
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
