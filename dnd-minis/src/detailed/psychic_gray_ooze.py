@@ -212,15 +212,17 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/psychic_gray_ooze.py",
 #  "items": [
-#   {"id": "detail:psychic_gray_ooze", "name": "Psychic Gray Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/psychic_gray_ooze.jpg", "hp": 37, "engraved": "HP 37",
+#   {"id": "detail:psychic_gray_ooze", "name": "Psychic Gray Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/psychic_gray_ooze.jpg", "hp": 37, "armor_class": 9, "challenge": 1.0, "stat_block": "Psychic Gray Ooze (Monster Manual 2024)", "engraved": "HP 37",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],
+#     "damage": ["acid", "psychic"],
 #     "environment": ["caves", "sewer", "underdark"],
 #     "features": ["amoeboid", "blisters", "brain-lobed tip", "pseudopod", "psionic rings", "stone camouflage"],
 #     "gear": ["corroded breastplate", "corroded sword", "skull"],
 #     "pose": ["welling from a crack, pseudopod rearing with psionic rings"],
 #     "race": ["psychic gray ooze"],
+#     "resistance": ["acid", "cold", "fire", "psychic"],
 #     "role": ["lurker"],
 #     "weapons": ["acid", "pseudopod", "psychic crush"]}}
 #  ]}

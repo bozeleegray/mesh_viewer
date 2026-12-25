@@ -309,3 +309,20 @@ def _shield(X, Y, Z, Q, side):
 def measure_height(m):
     """Top of the skull, without the crest, above the base top."""
     return HEAD_TOP
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/giant_axe_beak.py",
+#  "items": [
+#   {"id": "detail:giant_axe_beak", "name": "Giant Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/giant_axe_beak.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["forest", "grassland", "hills", "jungle", "swamp"],
+#     "features": ["axe beak", "chopped tree trunk", "feather crest", "flightless bird", "split shield", "talons", "vestigial wings"],
+#     "pose": ["standing tall, one foot on a chopped trunk, beak open"],
+#     "race": ["axe beak"],
+#     "role": ["brute"],
+#     "weapons": ["beak", "talons"]}}
+#  ]}
+# ///
