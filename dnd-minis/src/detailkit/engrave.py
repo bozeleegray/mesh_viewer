@@ -361,6 +361,7 @@ HP = {
     "purple_worm": "HP 247",
     "carrion_crawler": None,  # no SRD stat block
     "remorhaz": "HP 195",
+    "galeb_duhr": None,  # no SRD stat block
     "barghest": "Folklore",
     "grendel": "Folklore",
     "abhartach": "Folklore",
