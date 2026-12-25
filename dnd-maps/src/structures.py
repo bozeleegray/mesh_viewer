@@ -238,11 +238,22 @@ def footprints(cv, ctx):
             S.door(cv, *ctx.P(gx, gy), s, horizontal=side in "ns")
 
 
+def _infernal(cv, ctx, b, i, top):
+    """Draw building i with its Infernal Citadel plan (#1447) if it has one; True when drawn."""
+    import infernal
+    if b["key"] not in infernal.PLANS:
+        return False
+    infernal.draw_plan(cv, ctx, b, i, top)
+    return True
+
+
 # ------------------------------------------------------------ layer 05 roofs
 def roofs(cv, ctx):
     rng = ctx.rng("roofs-style")
     s = ctx.s
-    for b in ctx.m.buildings:
+    for i, b in enumerate(ctx.m.buildings):
+        if _infernal(cv, ctx, b, i, True):
+            continue
         c0, r0, w, h = _bldg(ctx, b)
         kind = _kind(b["key"])
         x0, y1 = ctx.P(c0 + 0.04, r0 + 0.04)
@@ -677,6 +688,8 @@ def interiors(cv, ctx):
     s = ctx.s
     for i, b in enumerate(ctx.m.buildings):
         rng = rng_for(ctx.m.key, "interior%d" % i)
+        if _infernal(cv, ctx, b, i, False):
+            continue
         c0, r0, w, h = _bldg(ctx, b)
         kind = _kind(b["key"])
         x0, y1 = ctx.P(c0 + 0.04, r0 + 0.04)

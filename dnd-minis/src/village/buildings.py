@@ -1263,6 +1263,11 @@ from village.steppe_defense import STEPPE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_DEFENSE))
 
+# Infernal Citadel (#229), batch 1: Fanged Gatehouse (#230), Citadel Wall Segments (#231), Archdevil's Throne Hall (#232)
+from village.hell_citadel import HELL_CITADEL  # noqa: E402
+
+BUILDINGS.update(filled(HELL_CITADEL))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
