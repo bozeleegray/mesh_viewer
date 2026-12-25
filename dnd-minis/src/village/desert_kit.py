@@ -300,13 +300,12 @@ def ext(cs, z0, z1):
 def ledge(room, z_top, width=LEDGE):
     """Deck ledge round the inside of a convex room outline: flush with the walls at its foot,
     `width` wide at its top (z_top), on a 45-degree underside."""
-    band = fdm_pick(0.0, 1.0)  # FDM: a vertical band under the top, so the ledge edge is not a knife edge
+    band = fdm_pick(0.6, 1.0)  # a vertical band under the top, so the ledge edge is not a knife edge (#1410)
     zt = z_top - band
     ring = ext(room, zt - width, z_top)
     core = Manifold.batch_hull([ext(room.offset(0.05), zt - width - 0.02, zt - width),
                                 ext(room.offset(-width), zt - 0.01, zt + 0.01)])
-    if band:
-        core = core + ext(room.offset(-width), zt - 0.01, z_top + 0.01)
+    core = core + ext(room.offset(-width), zt - 0.01, z_top + 0.01)
     return ring - core
 
 

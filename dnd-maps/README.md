@@ -22,7 +22,7 @@ would be numbered 23+. Numbers 16 (Legend) and 17 (Beginner guide) are retired (
 The plotted map carries only table content (terrain, grid, title cartouche, scale bar and scale-check
 bars, DM markers on 18/19). Everything a reader consults rather than plays on is printed on US Letter
 portrait sheets built by `src/sheets.py` alongside each map:
-- `pdf/<key>_player_sheet.pdf`: legend, lighting key and note, the general beginner guide, and the
+- `pdf/<key>_player_sheet.pdf`: legend (only entries the map uses, #1407), lighting key and note, the general beginner guide, and the
   map's tips (`beginner: callouts: [{near: <cell or region>, text}]`), each with its grid reference.
 - `pdf/<key>_dm_sheet.pdf`: secrets and traps with their squares, `encounter_text`, the figure roster
   with start squares, and party start points. Keep it away from players.

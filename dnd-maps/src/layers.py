@@ -635,6 +635,30 @@ def layer_scale(cv, ctx):
 
 
 # ------------------------------------------------------------ legend (reference sheet)
+# Features drawn as steps; `wagon` is the large form of `cart` (#44).
+STAIR_TYPES = {"cliff_stair", "broken_stair", "crypt_steps"}
+CART_TYPES = {"cart", "wagon"}
+
+
+def _legend_shows(m):
+    """Which of the general legend entries the map needs (#1407)."""
+    used = set(m.kind.values())
+    types = {f["type"] for f in m.features}
+    return {
+        "door": any(b.get("doors") for b in m.buildings),
+        "stairs": bool(types & STAIR_TYPES),
+        "difficult": bool(m.difficult()),
+        "shallow": bool(used & {"stream", "water_shallow"}),
+        "deep": "water_deep" in used,
+        "tree": bool(m.trees),
+        "log": "log" in types,
+        "cart": bool(types & CART_TYPES),
+        "bank": "bank" in used,
+        "light": bool(m.d.get("lighting")),
+        "secret": True,                    # always listed: leaving it out would tell players there is none
+    }
+
+
 def legend_items(cv, ctx):
     """[(label, draw(x, y))] for the map's legend; each icon is centred on
     (x, y) and sized from ctx.s. Drawn on the player reference sheet."""
@@ -642,21 +666,22 @@ def legend_items(cv, ctx):
     rng = ctx.rng("legend")
     overlay = ctx.m.d.get("rules_overlay", False)
     diff_label = "Difficult terrain (exact squares: layer 21)" if overlay else "Difficult terrain"
-    items = [
-        ("Door", lambda x, y: S.door(cv, x, y, s)),
-        ("Secret door (DM)", lambda x, y: S.secret_door(cv, x, y, s)),
-        ("Stairs", lambda x, y: S.stairs(cv, x, y, s, w=0.5, h=0.5)),
-        (diff_label, lambda x, y: (_legend_sq(cv, x, y, s, C["forest_floor"]),
-                                            S.difficult_mark(cv, x - 0.25 * s, y + 0.25 * s, s))),
-        ("Shallow water (difficult)", lambda x, y: _legend_sq(cv, x, y, s, C["water_shallow"])),
-        ("Deep water (swim)", lambda x, y: _legend_sq(cv, x, y, s, C["water_deep"])),
-        ("Tree: blocks its square, half cover", lambda x, y: S.tree_canopy(cv, x, y, s * 0.6, rng)),
-        ("Half cover (log, low wall)", lambda x, y: S.log(cv, x - 0.3 * s, y, x + 0.3 * s, y, s, rng, width=0.3)),
-        ("Three-quarters cover (cart)", lambda x, y: S.cart(cv, x, y, s * 0.8, rng)),
-        ("Steep bank (high side up)", lambda x, y: _legend_bank(cv, x, y, s)),
-        ("Dim light / darkness (layer 07)", lambda x, y: _legend_light(cv, ctx, x, y, s)),
-        ("Trap or secret (DM layer)", lambda x, y: _marker(cv, x, y, "T", C["dm_red"], 0.18 * s)),
-    ]
+    shows = _legend_shows(ctx.m)
+    items = [(label, draw) for key, label, draw in (
+        ("door", "Door", lambda x, y: S.door(cv, x, y, s)),
+        ("stairs", "Stairs", lambda x, y: S.stairs(cv, x, y, s, w=0.5, h=0.5)),
+        ("difficult", diff_label, lambda x, y: (_legend_sq(cv, x, y, s, C["forest_floor"]),
+                                                S.difficult_mark(cv, x - 0.25 * s, y + 0.25 * s, s))),
+        ("shallow", "Shallow water (difficult)", lambda x, y: _legend_sq(cv, x, y, s, C["water_shallow"])),
+        ("deep", "Deep water (swim)", lambda x, y: _legend_sq(cv, x, y, s, C["water_deep"])),
+        ("tree", "Tree: blocks its square, half cover", lambda x, y: S.tree_canopy(cv, x, y, s * 0.6, rng)),
+        ("log", "Half cover (log, low wall)",
+         lambda x, y: S.log(cv, x - 0.3 * s, y, x + 0.3 * s, y, s, rng, width=0.3)),
+        ("cart", "Three-quarters cover (cart)", lambda x, y: S.cart(cv, x, y, s * 0.8, rng)),
+        ("bank", "Steep bank (high side up)", lambda x, y: _legend_bank(cv, x, y, s)),
+        ("light", "Dim light / darkness (layer 07)", lambda x, y: _legend_light(cv, ctx, x, y, s)),
+        ("secret", "Trap or secret (DM layer)", lambda x, y: _marker(cv, x, y, "T", C["dm_red"], 0.18 * s)),
+    ) if shows[key]]
     used = set(ctx.m.kind.values())
     if ctx.m.d.get("underground"):         # caves: only the surface entries the map can use (see #1407)
         keep = ["Difficult", "Dim light", "Trap or secret", "Secret door"]
