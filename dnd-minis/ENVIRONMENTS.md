@@ -147,6 +147,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
+| Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Grimlock | `grimlock` | monster | M | srd |
 | Grootslang | `grootslang` | monster | L | repo |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
@@ -414,7 +415,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (147)
+## forest (148)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -478,6 +479,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Dragon Wyrmling | `green_dragon_wyrmling` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
+| Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
@@ -1158,6 +1160,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Green Ooze | `ooze` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
+| Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Grimlock | `grimlock` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gynosphinx | `gynosphinx` | monster | L | srd |
@@ -1511,6 +1514,7 @@ Figures tagged `any` are listed once, at the end.
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grell | `grell` | monster | M | repo |
 | Grick | `grick` | monster | M | srd |
+| Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |

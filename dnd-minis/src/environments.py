@@ -209,6 +209,7 @@ ENVIRONMENTS = {
     "fomorian": ("assigned", ["caves", "underdark"]),
     "yochlol": ("assigned", ["abyss", "underdark"]),
     "gas_spore_fungus": ("assigned", ["caves", "underdark"]),
+    "grick_ancient": ("assigned", ["caves", "forest", "ruins", "underdark"]),
     "ultroloth": ("assigned", ["abyss", "nine-hells"]),
     "hobgoblin": ("srd", ["caves", "desert", "forest", "grassland", "hills", "mountain", "underdark"]),
     "hooded_stranger": ("assigned", ["urban"]),
