@@ -5,6 +5,8 @@ preview pictures). The one file is all a copy of mesh_viewer needs.
 
     python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (this repository)
     python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no preview
+    python3 dnd/build_index.py --src . --embed            # write each file's tags into the file itself, no catalog.sqlite
+    python3 dnd/build_index.py --src . --embed --check    # exit 1 if a file's embedded tags are missing or out of date
 
 Exits with 1 and keeps the old file if a figure loses an origin or region tag it has in dnd/catalog.sqlite (a reworded
 description, #1376): add it to origins.py, or pass --allow-lost-origins if the tag was wrong.
@@ -34,6 +36,8 @@ _args.add_argument("--src", required=True, help="folder holding dnd-minis/ and d
 _args.add_argument("--out", default=os.path.join(HERE, "catalog.sqlite"))
 _args.add_argument("--commit", default="", help="commit the sources come from")
 _args.add_argument("--check", action="store_true")
+_args.add_argument("--embed", action="store_true",
+                   help="write the catalog entry of every item into its source file, for the viewer's File > Import")
 _args.add_argument("--no-files", action="store_true", help="index only, without sources and previews (quick test)")
 _args.add_argument("--allow-lost-origins", action="store_true",
                    help="write the file even if figures lose origin or region tags they have in dnd/catalog.sqlite")
@@ -44,6 +48,7 @@ if not os.path.isdir(SRC):
     sys.exit(f"{SRC} not found: --src must name a folder holding dnd-minis/ and dnd-maps/")
 sys.path[:0] = [HERE, SRC]
 
+import embedded  # noqa: E402
 import extra_tags as extra  # noqa: E402
 import origins  # noqa: E402
 import tagging  # noqa: E402
@@ -90,54 +95,8 @@ BUILD_FILES = ["dnd-minis/src", "dnd-maps/src", "dnd-maps/maps", "dnd-maps/footp
                "dnd-minis/stl-export/fonts/DejaVuSans.ttf", "dnd-minis/stl-export/fonts/DejaVuSans-Bold.ttf",
                "dnd-minis/stl-export/fonts/LICENSE-DejaVu"]
 
-SCHEMA = """
-CREATE TABLE items (
-    id            TEXT PRIMARY KEY,   -- <script>:<key>
-    script        TEXT NOT NULL,      -- catalog | detail | heroes | village | maps: what builds it
-    key           TEXT NOT NULL,
-    name          TEXT NOT NULL,
-    kind          TEXT NOT NULL,      -- monster | npc | hero | building | prop | map
-    size          TEXT,               -- S | M | L
-    base_mm       REAL,
-    height_mm     REAL,
-    grid_w        INTEGER,            -- footprint in 1 in squares (buildings, props)
-    grid_h        INTEGER,
-    source        TEXT NOT NULL,      -- Python or YAML file, relative to dnd/
-    preview       TEXT,               -- image, relative to dnd/
-    description   TEXT,
-    superseded_by TEXT REFERENCES items(id),  -- baseline figure that has a detailed version
-    hp            INTEGER,            -- standard hit points, as engraved under the base (detailkit/engrave.py)
-    hp_note       TEXT,               -- why there are none: Folklore, Myth, Player character, ...
-    armor_class   INTEGER,            -- from stat_block
-    challenge     REAL,               -- challenge rating, from stat_block
-    stat_block    TEXT                -- SRD stat block the numbers and damage tags come from: "Wolf (SRD 5.1)"
-);
-CREATE TABLE tags (id INTEGER PRIMARY KEY, facet TEXT NOT NULL, value TEXT NOT NULL, UNIQUE (facet, value));
-CREATE TABLE item_tags (
-    item_id TEXT NOT NULL REFERENCES items(id),
-    tag_id  INTEGER NOT NULL REFERENCES tags(id),
-    source  TEXT NOT NULL,            -- where the tag comes from
-    PRIMARY KEY (item_id, tag_id)
-) WITHOUT ROWID;
-CREATE INDEX item_tags_by_tag ON item_tags (tag_id, item_id);
-CREATE TABLE map_items (              -- what each battle map places on the table
-    map_id   TEXT NOT NULL REFERENCES items(id),
-    item_id  TEXT NOT NULL REFERENCES items(id),
-    quantity INTEGER NOT NULL,
-    PRIMARY KEY (map_id, item_id)
-) WITHOUT ROWID;
-CREATE VIEW tagged AS
-    SELECT i.id, i.name, i.kind, t.facet, t.value, it.source
-    FROM items i JOIN item_tags it ON it.item_id = i.id JOIN tags t ON t.id = it.tag_id;
-CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE files (                  -- sources the build unpacks, and the preview pictures
-    path TEXT PRIMARY KEY,            -- relative to the source tree, as items.source and items.preview
-    kind TEXT NOT NULL,               -- source | preview
-    zlib INTEGER NOT NULL,            -- 1: data is zlib-compressed
-    size INTEGER NOT NULL,            -- bytes after decompression
-    data BLOB NOT NULL
-) WITHOUT ROWID;
-"""
+with open(os.path.join(HERE, "schema.sql"), encoding="utf-8") as _f:  # shared with src/import.rs
+    SCHEMA = _f.read()
 
 # "<word> folklore / myth / legend" in the first sentences of a description -> origin tag
 ORIGIN = re.compile(r"\b(Japanese|Okinawan|Chinese|Slavic|Greek|Norse|Germanic|Scottish|Irish|Alpine|Bavarian|Philippine|Egyptian|"
@@ -170,7 +129,7 @@ def first(*candidates):
 
 
 def list_village():
-    """(group, key, name, w, h, source) from the rosters, following `BUILDINGS.update(SET)` and `BUILDINGS.update(filled(SET))` imports."""
+    """(group, key, name, w, h, source, function or None) from the rosters, following `BUILDINGS.update(SET)` and `BUILDINGS.update(filled(SET))` imports."""
     spec = importlib.util.spec_from_file_location("lm", os.path.join(ROOT, "dnd-minis", "stl-export", "src", "list_models.py"))
     lm = importlib.util.module_from_spec(spec)
     argv, out = sys.argv, sys.stdout
@@ -196,11 +155,12 @@ def list_village():
                 continue
             seen.add(key)
             w, h = (const(e) for e in v.elts[1].elts)
-            files = funcs.get(getattr(v.elts[2], "id", ""), [])
+            func = getattr(v.elts[2], "id", None)
+            files = funcs.get(func, [])
             if len(files) > 1:
                 files = [f for f in files if key in roster_keys.get(f, ())] or files
             src = f"village/{files[0]}" if len(files) == 1 else rel
-            yield group, key, const(v.elts[0]), w, h, f"dnd-minis/src/{src}"
+            yield group, key, const(v.elts[0]), w, h, f"dnd-minis/src/{src}", func if len(files) == 1 else None
 
 
 def yaml_field(text, field):
@@ -327,6 +287,9 @@ def lost_origins(db, previous):
 
 def add_figures(ix, warnings):
     records = tagging.figure_records(SRC)
+    gone = set(tagging._detail_models(SRC)) - {r["key"] for r in records if r["script"] == "detail"}
+    if gone:
+        sys.exit(f"build_detail.py lists figures whose module is missing: {', '.join(sorted(gone))}")
     hp_table = engraved_hp()
     detailed = {r["key"] for r in records if r["script"] == "detail"}
     for r in records:
@@ -377,7 +340,7 @@ def add_heroes(ix):
 
 
 def add_village(ix):
-    for kind, key, name, w, h, source in list_village():
+    for kind, key, name, w, h, source, _ in list_village():
         item = f"village:{key}"
         ix.item(id=item, script="village", key=key, name=name, kind=kind, grid_w=w, grid_h=h, source=source,
                 preview=first(f"dnd-minis/previews/village/{key}.jpg"), description=docstring(source))
@@ -470,7 +433,71 @@ def pack_previews(db):
     print(f"{len(rows):5d} previews, {total / 1e6:.1f} MB")
 
 
+def item_docs(db):
+    """source file -> what its embedded block says (format: dnd-minis/src/embedded.py)."""
+    docs = {}
+    tree = parse(os.path.join(SRC, "heroes", "roster.py"))
+    for what, folder, roster in (("race", "races", "RACES"), ("class", "classes", "CLASSES")):
+        for key, (name, mod) in tagging._literal(tree, roster).items():
+            path = f"dnd-minis/src/heroes/{folder}/{mod}.py"
+            if first(path):
+                docs[path] = {"path": path, what: {"key": key, "name": name}}
+    hp_table = engraved_hp()
+    functions = {key: func for _, key, *_, func in list_village()}
+    tags, uses = {}, {}
+    for item, facet, value in db.execute("SELECT id, facet, value FROM tagged ORDER BY id, facet, value"):
+        tags.setdefault(item, {}).setdefault(facet, []).append(value)
+    for item, other, n in db.execute("SELECT map_id, item_id, quantity FROM map_items ORDER BY 1, 2"):
+        uses.setdefault(item, {})[other] = n
+    db.row_factory = sqlite3.Row
+    # superseded_by is worked out by the reader, and a module's docstring is its items' description.
+    for row in db.execute("SELECT * FROM items WHERE script != 'heroes' ORDER BY source, id"):
+        entry = {k: row[k] for k in row.keys() if row[k] not in (None, "") and k not in ("script", "key", "source", "superseded_by")}
+        if row["script"] in ("detail", "village"):
+            entry.pop("description", None)
+        if row["script"] == "detail" and row["key"] in hp_table:
+            entry["engraved"] = hp_table[row["key"]]
+        if functions.get(row["key"]) and row["script"] == "village":
+            entry["function"] = functions[row["key"]]
+        if row["id"] in uses:
+            entry["uses"] = uses[row["id"]]
+        entry["tags"] = tags.get(row["id"], {})
+        docs.setdefault(row["source"], {"path": row["source"], "items": []})["items"].append(entry)
+    db.row_factory = None
+    return docs
+
+
+def embed(db):
+    """Writes the blocks. Returns 1 if --check found one that is missing or old."""
+    stale = []
+    for path, doc in item_docs(db).items():
+        full = os.path.join(ROOT, path)
+        with open(full, encoding="utf-8", newline="") as f:
+            old = f.read()
+        new = embedded.replace(old, doc)
+        if new != old:
+            stale.append(path)
+            if not ARGS.check:
+                with open(full, "w", encoding="utf-8", newline="") as f:
+                    f.write(new)
+    if ARGS.check:
+        for path in stale:
+            print(f"{path}: embedded tags missing or out of date (run tools/embed_tags.sh)")
+        return 1 if stale else 0
+    print(f"embedded tags written to {len(stale)} files")
+    return 0
+
+
 def main():
+    if ARGS.embed:
+        db = sqlite3.connect(":memory:")
+        db.executescript(SCHEMA)
+        ix = Index(db)
+        add_figures(ix, [])
+        add_heroes(ix)
+        add_village(ix)
+        add_maps(ix)
+        return embed(db)
     path = os.path.abspath(ARGS.out)
     tmp = path + ".new"
     if os.path.exists(tmp):

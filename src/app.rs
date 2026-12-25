@@ -3,6 +3,7 @@
 use crate::anim::Splash;
 use crate::catalog::{self, Catalog};
 use crate::catalog_ui::{CatalogUi, Request};
+use crate::import;
 use crate::library::{reveal_in_file_manager, Filter, Library};
 use crate::loader::{LoadedModel, Loader};
 use crate::thumbs::Thumbnails;
@@ -80,6 +81,9 @@ pub enum Action {
     OpenCatalog,
     /// Choose another catalog file and open it.
     ChooseCatalog,
+    /// Choose D&D source files, or a folder of them, and add them to the catalog.
+    ImportFiles,
+    ImportFolder,
 }
 
 pub struct Status {
@@ -161,6 +165,8 @@ pub struct App {
     /// Loaded when it is first opened.
     pub catalog: Option<CatalogUi>,
     pub show_catalog: bool,
+    /// Runs while D&D source files are imported.
+    pub importing: Option<std::sync::mpsc::Receiver<import::Event>>,
     pub splash: Splash,
 
     pub show_library: bool,
@@ -180,6 +186,7 @@ impl App {
             context,
             catalog: None,
             show_catalog: false,
+            importing: None,
             splash: Splash::new(!config.no_animations),
             config,
             library: None,
@@ -262,18 +269,84 @@ impl App {
             self.config.save();
             Some(file)
         });
-        let user = catalog::user_db_path();
-        let (Some(root), Some(user)) = (root, user) else {
+        match root {
+            Some(root) => self.load_catalog(&root),
+            None => self.show_catalog = false,
+        }
+    }
+
+    fn load_catalog(&mut self, root: &Path) {
+        let Some(user) = catalog::user_db_path() else {
             self.show_catalog = false;
             return;
         };
-        match Catalog::open(&root, &user) {
+        match Catalog::open(root, &user) {
             Ok(c) => self.catalog = Some(CatalogUi::new(c)),
             Err(e) => {
                 self.show_catalog = false;
                 self.error(format!("{e:#}"));
             }
         }
+    }
+
+    fn start_import(&mut self, paths: Vec<PathBuf>) {
+        let Some(target) = import::catalog_path() else {
+            self.error("no home folder to keep the imported catalog in");
+            return;
+        };
+        let base = match &self.catalog {
+            Some(c) => Some(c.catalog.index.clone()),
+            None => catalog::find_index(self.config.dnd_index.as_deref()),
+        };
+        self.importing = Some(import::start(paths, target, base));
+    }
+
+    /// Progress of an import; opens the catalog when it is done. Returns true while it runs.
+    pub fn tick_import(&mut self) -> bool {
+        let Some(events) = &self.importing else { return false };
+        // The catalog is opened again afterwards, which would stop an export or a Python set-up.
+        if self.catalog.as_ref().is_some_and(|c| c.working()) {
+            return true;
+        }
+        let mut result = None;
+        let mut progress = None;
+        loop {
+            use std::sync::mpsc::TryRecvError;
+            match events.try_recv() {
+                Ok(import::Event::Progress(t)) => progress = Some(t),
+                Ok(import::Event::Finished(r)) => result = Some(r),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    result.get_or_insert_with(|| Err(anyhow::anyhow!("it stopped unexpectedly")));
+                    break;
+                }
+            }
+        }
+        let Some(result) = result else {
+            if let Some(t) = progress {
+                self.info(t);
+            }
+            return true;
+        };
+        self.importing = None;
+        match result {
+            Ok(summary) => {
+                if let Some(target) = import::catalog_path() {
+                    self.config.dnd_index = Some(target.clone());
+                    self.config.save();
+                    self.catalog = None;
+                    self.show_catalog = true;
+                    self.load_catalog(&target);
+                }
+                if summary.has_problem() {
+                    self.error(summary.text());
+                } else {
+                    self.info(summary.text());
+                }
+            }
+            Err(e) => self.error(format!("import failed: {e:#}")),
+        }
+        true
     }
 
     /// Progress of exports and requests of the catalog screen. Returns true while it is busy.
@@ -494,6 +567,20 @@ impl App {
                     self.catalog = None;
                     self.show_catalog = true;
                     self.open_catalog();
+                }
+            }
+            Action::ImportFiles => {
+                let dlg = rfd::FileDialog::new()
+                    .set_title("Import D&D files (figures, heroes, buildings, maps)")
+                    .add_filter("D&D sources", &["py", "yaml"]);
+                if let Some(paths) = dlg.pick_files() {
+                    self.start_import(paths);
+                }
+            }
+            Action::ImportFolder => {
+                let dlg = rfd::FileDialog::new().set_title("Import a folder of D&D files (all: the one holding dnd-minis)");
+                if let Some(path) = dlg.pick_folder() {
+                    self.start_import(vec![path]);
                 }
             }
             Action::OpenFolderDialog => {

@@ -70,6 +70,17 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.actions.push(Action::ChooseCatalog);
                     ui.close_menu();
                 }
+                let idle = app.importing.is_none();
+                let hint = "Figures, heroes, buildings and maps with their tags in the file. They are added to your catalog; the rest of it stays.";
+                if ui.add_enabled(idle, egui::Button::new("Import D&D files…")).on_hover_text(hint).clicked() {
+                    app.actions.push(Action::ImportFiles);
+                    ui.close_menu();
+                }
+                let hint = "Every D&D source file in a folder. To import all, choose the folder that holds dnd-minis and dnd-maps.";
+                if ui.add_enabled(idle, egui::Button::new("Import D&D folder…")).on_hover_text(hint).clicked() {
+                    app.actions.push(Action::ImportFolder);
+                    ui.close_menu();
+                }
                 let recent: Vec<PathBuf> = app.config.recent_libraries.clone();
                 if !recent.is_empty() {
                     ui.menu_button("Recent folders", |ui| {

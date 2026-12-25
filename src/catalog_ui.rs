@@ -180,6 +180,11 @@ impl CatalogUi {
             || self.previews.busy()
     }
 
+    /// True while an export or the Python set-up runs.
+    pub fn working(&self) -> bool {
+        self.export.as_ref().is_some_and(|e| e.running.is_some()) || self.setup.as_ref().is_some_and(|s| s.running.is_some())
+    }
+
     /// "3 / 12" while an export runs, for the top bar.
     pub fn export_status(&self) -> Option<String> {
         let e = self.export.as_ref().filter(|e| e.running.is_some())?;

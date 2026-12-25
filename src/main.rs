@@ -12,6 +12,7 @@ mod app;
 mod catalog;
 mod catalog_ui;
 mod engine;
+mod import;
 mod library;
 mod loader;
 mod model;
@@ -111,7 +112,7 @@ fn main() {
             app.on_loaded(path, result);
         }
         let status_showing = app.tick_status();
-        let catalog_busy = app.tick_catalog();
+        let catalog_busy = app.tick_catalog() | app.tick_import();
 
         // Esc that only ends typing or closes a list must not also leave the catalog.
         let egui_takes_esc = gui.context().wants_keyboard_input() || gui.context().memory(|m| m.any_popup_open());
