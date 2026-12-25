@@ -22,7 +22,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Prim, Sphere, frame, rot_matrix
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Noise3, Prim, Sphere, frame, rot_matrix, smax
 from detailed.canine import _n, _smoothstep
 from detailed.chuul import Cyl
 from detailed.folk import Torus
@@ -137,8 +137,8 @@ class Robe(Prim):
             rel = np.where(slit, -0.2 * (1 - _smoothstep(0.05, 0.2, np.abs(x + 0.12))), rel)
             rel += 0.15 * _smoothstep(0.0, 0.1, z - z0) * (1 - _smoothstep(0.55, 0.7, z - z0))
         d = d - h - rel
-        hem = z0 + self.hem * (0.5 + 0.9 * self.jag(X, Y, 0 * Z))
-        return np.maximum(0.93 * d, np.maximum(hem - z, z - z1))
+        hem = z0 + self.hem * (0.5 + 0.9 * self.jag(X, Y, 0 * Z)) + (1.0 * np.exp(-(th / 0.75) ** 2) if self.style == "under" else 0)
+        return np.maximum(smax(0.93 * d, hem - z, config.fdm_pick(0.5, 0.9)), z - z1)
 
 
 def head_ops(C, R):
@@ -151,20 +151,20 @@ def head_ops(C, R):
         ops += [("add", E((s * 0.98, -1.2, -0.25), (0.5, 0.5, 0.34), rot_matrix(0, s * 20, 0)), 0.2),
                 ("sub", E((s * 1.18, -1.15, -1.05), (0.36, 0.55, 0.5)), 0.25),
                 ("sub", E((s * 0.62, -1.78, 0.28), (0.56, 0.55, 0.48)), 0.12), ("add", Sphere(P(s * 0.62, -1.45, 0.26), 0.4), 0.02),
-                ("add", cord([P(s * 0.18, -1.82, 0.5), P(s * 0.7, -1.82, 0.88), P(s * 1.3, -1.3, 0.8)], [0.22, 0.27, 0.2]), 0.1),
+                ("add", _cord([P(s * 0.18, -1.82, 0.5), P(s * 0.7, -1.82, 0.88), P(s * 1.3, -1.3, 0.8)], [0.22, 0.27, 0.2]), 0.1),
                 ("add", E((s * 1.62, 0.1, 0.0), (0.27, 0.5, 0.72), rot_matrix(12, 0, s * 20)), 0.1), ("sub", E((s * 1.86, -0.05, 0.05), (0.14, 0.25, 0.4)), 0.05)]
-    ops += [("add", Cone(P(0, -1.65, 0.5), P(0, -2.1, -0.3), 0.23, 0.34), 0.12), ("sub", E((0, -1.8, -1.22), (0.82, 0.8, 0.5)), 0.08)]
-    for x in (-0.18, 0.18):
+    ops += [("add", Cone(P(0, -1.65, 0.5), P(0, -2.1, -0.3), fp(0.25, 0.42), fp(0.36, 0.5)), 0.12), ("sub", E((0, -1.8, -1.22), (0.82, 0.8, 0.5)), 0.08)]
+    for x in fp((-0.18, 0.18), ()):
         ops.append(("add", Cone(P(x, -1.72, -0.75), P(x, -1.75, -1.12), 0.2, 0.17), 0.02))
-    for x in (-0.4, 0.0, 0.4):
+    for x in fp((-0.4, 0.0, 0.4), ()):
         ops.append(("add", Cone(P(x, -1.55, -1.75), P(x, -1.6, -1.42), 0.2, 0.16), 0.02))
     for s in (-1, 1):
-        ops.append(("add", Cone(P(s * 0.46, -1.62, -0.8), P(s * 0.44, -1.88, -1.6), 0.23, fp(0.12, 0.3)), 0.03))
+        ops.append(("add", Cone(P(s * 0.46, -1.62, -0.8), P(s * 0.44, -1.72, -1.6), fp(0.28, 0.45), fp(0.22, 0.4)), 0.03))
     # winter hat, set back on the skull
     Q, W = P(0, 0.05, 1.05), R @ rot_matrix(-6, 0, 0)
     q = lambda *v: Q + W @ np.asarray(v, float)  # noqa: E731
     ops += [("add", Cyl(q(0, 0, 0), q(0, 0, 0.5), 1.95, 2.05), 0.05), ("add", Cyl(q(0, 0, 0.3), q(0, 0, 1.75), 2.0, 2.62), 0.1),
-            ("sub", Cyl(q(0, 0, 0.95), q(0, 0, 2.3), 1.85, 2.3), 0.05), ("add", Torus(q(0, 0, 1.75), W[:, 2], 2.4, fp(0.27, 0.4)), 0.05),
+            ("sub", Cyl(q(0, 0, 1.15), q(0, 0, 2.3), fp(1.72, 1.35), fp(1.9, 1.45)), 0.05), ("add", Torus(q(0, 0, 1.75), W[:, 2], fp(2.4, 2.3), fp(0.3, 0.5)), 0.05),
             ("add", Ellipsoid(q(0, 0, 0.8), (1.95, 1.95, 1.65), W), 0.05)]
     n = fp(16, 10)
     for i in range(n):  # fur nap round the brim, silk fringe over the crown
@@ -176,14 +176,15 @@ def head_ops(C, R):
         ops.append(("sub", _cord([q(*(o * 2.28), 0.45), q(*(o * 2.78), 1.5)], [0.13, 0.15]), 0.08))
     ops += [("add", Cyl(q(0, 0, 2.3), q(0, 0, 2.75), 0.7, 0.55), 0.08), ("add", Sphere(q(0, 0, 3.1), 0.55), 0.06), ("add", Cone(q(0, 0, 3.4), q(0, 0, 4.1), 0.4, rf(0.28)), 0.05)]
     # peacock feather from the finial, out over the brim and down behind
-    ft = Loft([(*q(0.1, 0.3, 2.45), 0.32, 0.4, 0.4), (*q(0.5, 2.0, 2.5), 0.32, 0.45, 0.45), (*q(0.9, 3.6, 1.8), 0.32, 0.62, 0.62), (*q(1.2, 4.7, 0.6), 0.32, 0.95, 0.95), (*q(1.35, 5.2, -0.6), 0.3, 0.5, 0.5)], W[:, 0], blade=True, strand=fp(0.2, 0.0))
+    ff = fp(0.34, 0.5)
+    ft = Loft([(*q(0.1, 0.3, 2.45), ff, 0.45, 0.45), (*q(0.5, 2.0, 2.5), ff, 0.5, 0.5), (*q(0.9, 3.6, 1.8), ff, 0.66, 0.66), (*q(1.2, 4.7, 0.6), ff, 0.95, 0.95), (*q(1.35, 5.2, -0.6), ff, 0.55, 0.55)], W[:, 0], blade=True, strand=fp(0.2, 0.0))
     ops.append(("add", ft, 0.08))
     c, _t, U, S, _r = ft.at(0.74)
     for s in (-1, 1):
-        ops.append(("add", Torus(c + S * s * 0.36, S, 0.42, fp(0.13, 0.2)), 0.03))
+        ops.append(("add", Torus(c + S * s * (ff + 0.05), S, 0.42, fp(0.13, 0.2)), 0.03))
     # talisman, pasted on the brim, torn loose below
-    tal = Loft([(*P(-0.62, -2.62, 2.75), fp(0.25, 0.4), 0.78, 0.78), (*P(-0.62, -2.68, 1.6), fp(0.25, 0.4), 0.78, 0.78), (*P(-0.68, -2.62, 0.5), fp(0.25, 0.4), 0.78, 0.78), (*P(-0.95, -2.95, -0.7), fp(0.25, 0.4), 0.78, 0.78),
-                (*P(-1.45, -3.7, -1.6), fp(0.25, 0.4), 0.76, 0.76), (*P(-2.0, -4.6, -1.8), fp(0.23, 0.38), 0.7, 0.7)], R @ np.array([1.0, 0, 0]), blade=True)
+    tal = Loft([(*P(-0.62, -2.62, 2.75), fp(0.31, 0.48), 0.78, 0.78), (*P(-0.62, -2.68, 1.6), fp(0.31, 0.48), 0.78, 0.78), (*P(-0.68, -2.62, 0.5), fp(0.31, 0.48), 0.78, 0.78), (*P(-0.95, -2.95, -0.7), fp(0.31, 0.48), 0.78, 0.78),
+                (*P(-1.45, -3.7, -1.6), fp(0.31, 0.48), 0.76, 0.76), (*P(-2.0, -4.6, -1.8), fp(0.29, 0.45), 0.7, 0.7)], R @ np.array([1.0, 0, 0]), blade=True)
     ops.append(("add", tal, 0.03))
     g = fp(0.13, 0.19)
     def on(t, u):
@@ -208,7 +209,7 @@ def arm_ops(P, R, s):
     ops.append(("add", Loft([(*P(*(sh + (0, 0.3, 0))), 1.35, 1.35, 1.5), (*P(*(m + (0, 0, 0.05))), 1.35, 1.3, 1.9), (*P(*el), 1.45, 1.3, 2.7), (*P(*(el + (0, -1.0, 0.15))), 1.5, 1.3, 3.1)], up, cap=0.15), 0.4))
     f = _n(wr - el)
     e2 = el + f * 1.2
-    ops.append(("sub", Loft([(*P(*(e2 - f * 1.4 - (0, 0, 0.5))), 0.6, 0.6, 1.3), (*P(*(e2 + f * 0.9 - (0, 0, 0.3))), 1.0, 0.95, 2.35)], up, cap=0.2), 0.08))
+    ops.append(("sub", Loft([(*P(*(e2 - f * 1.4 - (0, 0, 0.5))), 0.5, 0.5, 1.2), (*P(*(e2 + f * 0.9 - (0, 0, 0.3))), fp(0.88, 0.6), 0.85, fp(2.25, 1.95))], up, cap=0.2), 0.08))
     for o in (-1, 1):  # folds hanging from the top of the arm, with grooves between them
         for i, y in enumerate((-0.7, 0.35, 1.4, 2.45)):
             q = [P(*(el + (o * 0.95, y + 0.2, 0.65))), P(*(el + (o * 1.42, y, -0.3))), P(*(el + (o * 1.3, y - 0.45, -1.75 + 0.33 * i)))]
@@ -227,13 +228,13 @@ def arm_ops(P, R, s):
     ops.append(("add", Ellipsoid(P(*H), (0.95, 1.1, 0.48), R), 0.12))
     for i, k in enumerate((-1.5, -0.5, 0.5, 1.5)):
         L = (1.5, 1.85, 1.8, 1.35)[i if s > 0 else 3 - i]
-        a = H + f * 0.75 + side * k * 0.47
-        d = _n(f + side * k * 0.17)
+        a = H + f * 0.75 + side * k * fp(0.47, 0.6)
+        d = _n(f + side * k * fp(0.17, 0.21))
         b = a + d * L * 0.55 + (0, 0, 0.28)
         c = a + d * L * 1.05 + (0, 0, 0.02)
-        ops.append(("add", cord([P(*a), P(*b), P(*c)], [0.36, 0.36, 0.3]), 0.06))
-        ops.append(("add", Sphere(P(*b), fp(0.4, 0.5)), 0.05))
-        ops.append(("add", cord([P(*(c + d * 0.05 + (0, 0, 0.08))), P(*(c + d * 0.85 + (0, 0, -0.12))), P(*(c + d * 1.4 + (0, 0, -0.7)))], [0.3, 0.3, rf(0.22)]), 0.03))
+        ops.append(("add", cord([P(*a), P(*b), P(*c)], [0.36, 0.36, 0.33]), 0.06))
+        ops.append(("add", Sphere(P(*b), fp(0.4, 0.6)), 0.05))
+        ops.append(("add", _cord([P(*(c + d * 0.05 + (0, 0, 0.08))), P(*(c + d * 0.85 + (0, 0, -0.12))), P(*(c + d * 1.4 + (0, 0, -0.7)))], [fp(0.31, 0.5), fp(0.31, 0.5), fp(0.3, 0.48)]), 0.03))
     a = H - side * s * 0.8 - f * 0.1
     b = a + (-s * 0.45, -0.85, -0.45)
     ops.append(("add", cord([P(*a), P(*b)], [0.4, 0.34]), 0.1))
@@ -252,19 +253,19 @@ def braid_ops(P):
     S /= np.linalg.norm(S, axis=1)[:, None]
     U = np.cross(S, T)
     taper = 1 - 0.3 * s / s[-1]
-    ops = [("add", _cord(q[::9], [fp(0.4, 0.58)] * len(q[::9])), 0.0)]
+    ops = [("add", _cord(q[::9], [fp(0.4, 0.46)] * len(q[::9])), 0.0)]
     for k in range(3):
         ph = 2 * math.pi * (s / 2.3 + k / 3)
-        c = q + S * (0.45 * taper * np.cos(ph))[:, None] + U * (0.27 * np.sin(2 * ph))[:, None]
-        ops.append(("add", _cord(c[::3], list((0.36 * taper)[::3])), 0.04))
+        c = q + S * (fp(0.45, 0.52) * taper * np.cos(ph))[:, None] + U * (0.27 * np.sin(2 * ph))[:, None]
+        ops.append(("add", _cord(c[::3], list((fp(0.36, 0.44) * taper)[::3])), 0.04))
     e, t = q[-1], T[-1]
     ops += [("add", Torus(e, t, 0.36, fp(0.22, 0.3)), 0.05)]
     v = S[-1]
     tip = e + t * 2.3 + U[-1] * 0.7
-    ops.append(("add", _cord([e, e + t * 0.9, e + t * 1.7 + U[-1] * 0.25, tip], [0.36, 0.62, 0.52, 0.3]), 0.08))
-    for a in np.linspace(0, 2 * math.pi, 7)[:-1]:
+    ops.append(("add", _cord([e, e + t * 0.9, e + t * 1.7 + U[-1] * 0.25, tip], [0.36, 0.62, 0.55, config.fdm_pick(0.32, 0.5)]), 0.08))
+    for a in np.linspace(0, 2 * math.pi, 7)[:config.fdm_pick(6, 0)]:
         o = v * math.cos(a) + U[-1] * math.sin(a)
-        ops.append(("sub", _cord([e + t * 0.45 + o * 0.62, e + t * 1.1 + o * 0.72, tip + o * 0.4], [0.1, 0.14, 0.12]), 0.06))
+        ops.append(("sub", _cord([e + t * 0.45 + o * 0.62, e + t * 1.1 + o * 0.72, e + t * 1.7 + U[-1] * 0.25 + o * 0.66], [0.1, 0.14, 0.1]), 0.06))
     return ops
 
 
@@ -307,7 +308,7 @@ def coffin_ops(H, L, seed):
         ops += [("add", Box(P(s * 7.05, 0, 2.2), (0.5, 3.05, 2.65), 0.25, M), 0.05), ("add", Cyl(P(s * 6.6, 0, 4.0), P(s * 7.5, 0, 4.0), 1.9, 1.9), 0.15)]
         N = M @ rot_matrix(0, 0, 90 * s)
         ops += shou_ops(lambda u, v, w, s=s, N=N: P(s * 7.58, 0, 2.9) + N @ np.array([u, -w, v]), None, 1.55)
-    ops.append(("sub", Box(P(0, 0, 4.4), (6.2, 1.95, 2.9), 0.3, M), 0.1))
+    ops.append(("sub", Box(P(0, 0, 4.4), (6.2, fp(1.9, 1.62), 2.9), 0.3, M), 0.1))
     for y in (-0.95, 0.35, 1.45):  # burial quilt, dented where it lay
         ops.append(("add", cord([P(x, y + 0.35 * math.sin(x * 1.1 + y), 1.55 + 0.25 * math.cos(x * 0.9 + 2 * y)) for x in np.linspace(-5.4, 5.4, 9)], [0.85, 0.75, 0.6, 0.7, 0.55, 0.65, 0.75, 0.6, 0.8]), 0.35))
     ops.append(("add", muscle_pillow(P, M), 0.15))
@@ -357,15 +358,15 @@ class Lumpy(Prim):
         return self.p.bbox()
 
     def __call__(self, X, Y, Z):
-        return self.p(X, Y, Z) - 0.28 * self.n(X, Y, Z) - 0.2 * self.n(2.7 * X, 2.7 * Y, 2.7 * Z)
+        return self.p(X, Y, Z) - 0.28 * self.n(X, Y, Z) - config.fdm_pick(0.2, 0.1) * self.n(2.7 * X, 2.7 * Y, 2.7 * Z)
 
 
 def coin(c, n, r, t):
     """Cash coin with a square hole."""
     u, v, w = frame(n)
     M = np.stack([u, v, w], 1)
-    return [("add", Cyl(c - w * t, c + w * t, r, r), 0.0), ("add", Torus(c + w * t * 0.8, w, r - 0.14, config.fdm_pick(0.13, 0.2)), 0.02),
-            ("sub", Box(c + w * t, (0.2, 0.2, t * 1.1), 0.0, M), 0.0)]
+    return [("add", Cyl(c - w * 0.75, c + w * t, r, r), 0.0), ("add", Torus(c + w * t * 0.8, w, r - 0.14, config.fdm_pick(0.15, 0.24)), 0.02),
+            ("sub", Box(c + w * t, (0.2, 0.2, t * 0.8), 0.0, M), 0.0)]
 
 
 def props(H):
@@ -374,7 +375,7 @@ def props(H):
     # gravestone, leaning, carved with two columns of writing
     c, R = np.array([8.1, -4.7, H]), rot_matrix(6, 7, 24)
     P = lambda *q: c + R @ np.asarray(q, float)  # noqa: E731
-    ops = [("add", Box(P(0, 0, 0.3), (2.2, 1.15, 0.85), 0.2, R), 0.0), ("add", Box(P(0, 0, 3.7), (1.65, 0.6, 3.5), 0.15, R), 0.05), ("add", Cyl(P(0, -0.6, 7.0), P(0, 0.6, 7.0), 1.65, 1.65), 0.05)]
+    ops = [("add", Box(P(0, 0, 0.3), (2.2, 1.15, 0.85), 0.2, R), 0.0), ("add", Box(P(0, 0, 3.7), (1.65, fp(0.6, 0.7), 3.5), 0.15, R), 0.05), ("add", Cyl(P(0, -0.6, 7.0), P(0, 0.6, 7.0), 1.65, 1.65), 0.05)]
     ops.append(("add", Lumpy(Ellipsoid((8.2, -4.4, H), (2.7, 1.9, 0.8)), Noise3(1.0, 5)), 0.2))
     for s in (-1, 1):
         ops.append(("add", _cord([P(s * 1.4, -0.62, z) for z in (1.4, 4.2, 7.0)], [fp(0.16, 0.24)] * 3), 0.03))
@@ -385,15 +386,14 @@ def props(H):
         k = fp(0.62, 0.75)
         z = 5.35 - i * 1.65
         for a, b, e, d in g:
-            ops.append(("sub", Cone(P(a * k, -0.68, z + b * k), P(e * k, -0.68, z + d * k), fp(0.17, 0.23)), 0.02))
-    ops.append(("sub", _cord([P(1.8, -0.7, 5.4), P(0.95, -0.72, 4.5), P(1.3, -0.7, 3.4), P(1.8, -0.7, 3.0)], [0.2, 0.17, 0.17, 0.2]), 0.03))
+            ops.append(("sub", Cone(P(a * k, -0.68, z + b * k), P(e * k, -0.68, z + d * k), fp(0.18, 0.31)), 0.02))
     ops.append(("sub", _cord([P(-1.8, 0.66, 6.2), P(-0.6, 0.68, 5.2), P(-0.2, 0.68, 4.0), P(0.9, 0.68, 3.2), P(1.8, 0.66, 3.0)], [0.22, 0.18, 0.2, 0.17, 0.2]), 0.03))
     for x, y, h, k in ((-1.6, 0.5, 2.6, 0.5), (1.5, 0.6, 7.7, 0.55), (-1.5, -0.6, 7.9, 0.4), (0.5, 0.75, 6.6, 0.45)):
         ops.append(("sub", Sphere(P(x, y, h), k), 0.1))
     # censer with three joss sticks
     c = np.array([-3.6, -8.3, H])
     z = lambda h: c + (0, 0, h)  # noqa: E731
-    ops += [("add", Ellipsoid(z(1.65), (1.6, 1.6, 1.15)), 0.0), ("add", Cyl(z(1.9), z(2.6), 1.3, 1.5), 0.15), ("add", Torus(z(2.6), (0, 0, 1.0), 1.35, 0.28), 0.05), ("sub", Cyl(z(2.35), z(3.2), 1.12, 1.15), 0.04), ("add", Torus(z(1.65), (0, 0, 1.0), 1.58, fp(0.16, 0.24)), 0.05)]
+    ops += [("add", Ellipsoid(z(1.65), (1.6, 1.6, 1.15)), 0.0), ("add", Cyl(z(1.9), z(2.6), 1.3, 1.5), 0.15), ("add", Torus(z(2.6), (0, 0, 1.0), 1.35, 0.28), 0.05), ("sub", Cyl(z(2.35), z(3.2), fp(0.92, 0.6), fp(0.92, 0.6)), 0.04), ("add", Torus(z(1.65), (0, 0, 1.0), 1.58, fp(0.16, 0.24)), 0.05)]
     for i in range(3):
         a = 2 * math.pi * i / 3 - math.pi / 2
         o = np.array([math.cos(a), math.sin(a), 0])
@@ -401,25 +401,25 @@ def props(H):
     for s in (-1, 1):
         ops.append(("add", cord([z(2.4) + (s * 1.35, 0, 0), z(2.9) + (s * 2.0, 0, 0), z(3.4) + (s * 1.75, 0, 0)], [0.36, 0.36, 0.33]), 0.08))
     for x, y, h, tx, ty in ((-0.5, 0.2, 5.2, -0.5, 0.1), (0.1, -0.3, 5.7, 0.05, -0.2), (0.5, 0.35, 4.4, 0.55, 0.2)):
-        ops.append(("add", Cone(z(2.0) + (x, y, 0), z(h) + (x + tx, y + ty, 0), config.r_haft(0.4) * 0.85), 0.08))
+        ops.append(("add", Cone(z(2.0) + (x, y, 0), z(h) + (x + tx, y + ty, 0), fp(0.38, 0.52)), 0.08))
         ops.append(("add", Sphere(z(h) + (x + tx, y + ty, 0), fp(0.45, 0.55)), 0.05))
-    # paper lantern on its side, ribbed, one side stove in
+    # paper lantern on its side, ribbed
     c, ax = np.array([-8.4, -4.4, H + 1.75]), _n((0.45, 0.9, 0.08))
     u, v, w = frame(ax)
     M = np.stack([u, v, w], 1)
-    ops += [("add", Ellipsoid(c, (1.95, 1.95, 1.9), M), 0.0), ("sub", Ellipsoid(c + (-0.9, -1.5, 1.3), (0.75, 0.75, 0.65)), 0.1)]
+    ops += [("add", Ellipsoid(c, (1.95, 1.95, 1.9), M), 0.0)]
     for t in np.arange(-1.35, 1.4, fp(0.45, 0.68)):
         ops.append(("add", Torus(c + w * t, w, 1.93 * math.sqrt(1 - (t / 1.92) ** 2), fp(0.15, 0.24)), 0.04))
     for s in (-1, 1):
         ops.append(("add", Cyl(c + w * s * 1.6, c + w * s * 2.15, 0.95, 0.85), 0.05))
-    ops.append(("add", cord([c - w * 2.1, c - w * 2.7 - (0, 0, 0.8), c - w * 3.4 + (0.5, 0, -1.45), c - w * 4.0 + (1.1, 0, -1.45)], [0.36, 0.36, 0.4, 0.55]), 0.08))
+    ops.append(("add", cord([c - w * 2.1, c - w * 2.7 - (0, 0, 0.8), c - w * 3.4 + (0.5, 0, -1.45)], [0.4, 0.42, 0.55]), 0.08))
     # coin sword: cash strung edge over edge on a grip
     a, b = np.array([-0.6, -6.0, H + 0.55]), np.array([6.0, -9.0, H + 0.55])
     d = _n(b - a)
     n = np.array([-d[1], d[0], 0.0])
     ops.append(("add", Cone(a, b, config.r_haft(0.42)), 0.0))
     for i in range(6):
-        ops += coin(a + d * (0.3 + 0.82 * i) + (0, 0, 0.18 + 0.07 * (i % 2)), _n((d[0] * -0.12, d[1] * -0.12, 1.0)), 0.72, fp(0.22, 0.34))
+        ops += coin(a + d * (0.3 + 0.82 * i) + (0, 0, 0.18 + 0.07 * (i % 2)), _n((d[0] * -0.12, d[1] * -0.12, 1.0)), fp(0.72, 0.85), fp(0.32, 0.5))
     g = a + d * 5.3
     ops.append(("add", cord([g - n * 1.35, g + (0, 0, 0.15), g + n * 1.35], [0.45, 0.42, 0.45]), 0.06))
     for t in (5.8, 6.25, 6.7):
@@ -427,10 +427,10 @@ def props(H):
     ops.append(("add", Sphere(b, 0.6), 0.05))
     # hand bell, dropped mouth down on its side
     c, ax = np.array([1.2, -9.7, H + 0.95]), _n((-0.75, 0.25, 0.22))
-    ops += [("add", Cone(c - ax * 0.9, c + ax * 0.6, 1.15, 0.75), 0.0), ("sub", Cone(c - ax * 2.6, c - ax * 0.6, 1.3, 0.55), 0.04), ("add", Torus(c - ax * 1.1, ax, 1.08, fp(0.2, 0.3)), 0.04), ("add", Cone(c + ax * 1.2, c + ax * 2.6, config.r_haft(0.4)), 0.08), ("add", Sphere(c + ax * 2.7, 0.55), 0.05)]
+    ops += [("add", Cone(c - ax * 0.9, c + ax * 0.6, 1.15, 0.75), 0.0), ("sub", Cone(c - ax * 2.6, c - ax * 0.7, fp(0.85, 0.6), fp(0.35, 0.25)), 0.04), ("add", Torus(c - ax * 1.1, ax, 1.08, fp(0.2, 0.3)), 0.04), ("add", Cone(c + ax * 1.2, c + ax * 2.6, config.r_haft(0.4)), 0.08), ("add", Sphere(c + ax * 2.7, 0.55), 0.05)]
     # grave money and cash strewn about
-    for x, y, nx, ny in ((-6.4, -7.6, 0.2, 0.1), (3.0, -5.2, -0.1, 0.2), (4.4, -4.6, 0.1, -0.2), (-1.6, -5.0, 0.15, 0.1), (-5.0, -5.6, -0.2, 0.1), (8.6, -7.8, 0.1, 0.1), (-9.6, 3.4, 0.2, 0.2), (0.4, -7.6, -0.2, 0.1)):
-        ops += coin(np.array([x, y, H + 0.42]), _n((nx, ny, 1.0)), 0.8, fp(0.24, 0.32))
+    for x, y, nx, ny in ((-6.4, -7.6, 0.2, 0.1), (3.0, -5.2, -0.1, 0.2), (4.4, -4.6, 0.1, -0.2), (-1.6, -5.0, 0.15, 0.1), (-5.0, -5.6, -0.2, 0.1), (7.2, -8.0, 0.1, 0.1), (-9.6, 3.4, 0.2, 0.2), (0.4, -7.6, -0.2, 0.1)):
+        ops += coin(np.array([x, y, H + 0.32]), _n((nx, ny, 1.0)), fp(0.8, 0.95), fp(0.34, 0.5))
     return ops
 
 
@@ -468,17 +468,18 @@ def build(seed=2828):
     C, R = np.array([0.0, 0.55, H + 3.1]), rot_matrix(3.5, 0, 0)
     P = lambda *q: C + R @ np.asarray(q, float)  # noqa: E731
     ops = boots_ops(L)
-    ops += [("add", Robe(C, R, UNDER, "under", seed + 1, 0.55), 0.05), ("add", Robe(C, R, COAT, "coat", seed + 2, 0.3), 0.03)]
+    ops += [("add", Robe(C, R, UNDER, "under", seed + 1, 0.55), 0.05), ("add", Robe(C, R, COAT, "coat", seed + 2, 0.3), config.fdm_pick(0.3, 0.6))]
     for s in (-1, 1):
         ops += arm_ops(P, R, s)
     for z in (12.2, 10.6, 9.0):  # toggles
-        ops.append(("add", cord([P(-0.75, -2.45 - (12.2 - z) * 0.12, z), P(0.5, -2.45 - (12.2 - z) * 0.12, z)], [0.27, 0.3]), 0.05))
+        ops.append(("add", _cord([P(-0.75, -2.45 - (12.2 - z) * 0.12, z), P(0.5, -2.45 - (12.2 - z) * 0.12, z)], [config.fdm_pick(0.27, 0.36), config.fdm_pick(0.3, 0.4)]), 0.05))
     ops += [("add", Cone(P(0, 0.0, 19.4), P(0, -0.3, 21.4), 1.0, 0.95), 0.1), ("add", Torus(P(0, -0.05, 20.05), R[:, 2], 1.1, 0.3), 0.06)]
     f.apply_ops(ops)
     f.apply_ops(bead_ops(f, P, R))
     Ch, Rh = P(0, -0.75, 22.3), R @ rot_matrix(-4, 0, 7)
     f.apply_ops(head_ops(Ch, Rh) + braid_ops(P))
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
+    f.d -= config.fdm_pick(0.03, 0.125)  # grow the thin parts to the print minimum
     f.fill_voids()
     HEAD_TOP = float((Ch + Rh @ np.array([0, 0.1, 2.25]))[2] - H)
     m = f.to_manifold()
