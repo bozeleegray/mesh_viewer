@@ -25,7 +25,7 @@ from skimage.draw import line, polygon
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Func, Noise2, Noise3, Prim, Sphere, frame, rot_matrix
+from detailkit.sdf import Box, Displace, Ellipsoid, Field, Func, Noise2, Noise3, Prim, Sphere, frame, rot_matrix
 from detailed.canine import _n, _smoothstep
 from detailed.folk import Torus
 from detailed.loft import curve, lock, no_specks
