@@ -25,7 +25,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (44)
+## arctic (45)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -60,6 +60,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -176,7 +177,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## coast (47)
+## coast (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -210,6 +211,7 @@ Figures tagged `any` are listed once, at the end.
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
+| Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
@@ -228,7 +230,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (76)
+## desert (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -295,6 +297,7 @@ Figures tagged `any` are listed once, at the end.
 | Pazuzu | `pazuzu` | monster | M | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
@@ -518,7 +521,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (99)
+## grassland (100)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -599,6 +602,7 @@ Figures tagged `any` are listed once, at the end.
 | Qilin | `qilin` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
+| Roc | `roc` | monster | L | srd |
 | Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
@@ -622,7 +626,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (98)
+## hills (99)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -700,6 +704,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
 | Shellycoat | `shellycoat` | monster | S | repo |
@@ -824,7 +829,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (115)
+## mountain (116)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -908,6 +913,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
+| Roc | `roc` | monster | L | srd |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
 | Satori | `satori` | monster | M | repo |
@@ -1579,7 +1585,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (69)
+## water (70)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1634,6 +1640,7 @@ Figures tagged `any` are listed once, at the end.
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
+| Roc | `roc` | monster | L | srd |
 | Rusalka | `rusalka` | monster | M | repo |
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |

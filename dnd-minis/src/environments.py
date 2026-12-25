@@ -373,6 +373,7 @@ ENVIRONMENTS = {
     "nothic": ("repo", ["caves", "underdark"]),
     "dragon_turtle": ("repo", ["water", "coast"]),
     "hook_horror": ("repo", ["caves", "underdark"]),
+    "roc": ("srd", ["arctic", "coast", "desert", "grassland", "hills", "mountain", "water"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
     "carrion_crawler": ("repo", ["underdark", "caves", "urban"]),
     "barghest": ("repo", ["urban", "hills", "grassland", "tomb"]),

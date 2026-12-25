@@ -147,6 +147,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "nothic": "detailed.nothic",
           "dragon_turtle": "detailed.dragon_turtle",
           "hook_horror": "detailed.hook_horror",
+          "roc": "detailed.roc",
           "purple_worm": "detailed.purple_worm",
           "carrion_crawler": "detailed.carrion_crawler",
           "leprechaun": "detailed.leprechaun",
