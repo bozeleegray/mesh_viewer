@@ -355,10 +355,11 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (56)
+## feywild (57)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
@@ -416,12 +417,13 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (149)
+## forest (150)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -1289,10 +1291,11 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (66)
+## swamp (67)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
