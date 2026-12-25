@@ -481,15 +481,15 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/yuki_onna.py",
 #  "items": [
-#   {"id": "detail:yuki_onna", "name": "Yuki-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/yuki_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:yuki_onna", "name": "Yuki-onna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/yuki_onna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["arctic"],
-#     "features": ["frost breath", "ice crystals", "long hair", "snowdrift"],
+#     "features": ["frost breath", "frozen traveller", "ice crystals", "long hair", "snowdrift", "stone lantern"],
 #     "gear": ["kimono", "obi"],
 #     "origin": ["japanese"],
-#     "pose": ["drifting, hand raised, breathing frost"],
+#     "pose": ["gliding, stooping over a frozen traveller, blowing frost off her palm"],
 #     "race": ["yuki-onna"],
 #     "role": ["spirit"],
 #     "weapons": ["frost breath"]}}

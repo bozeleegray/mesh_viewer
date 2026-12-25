@@ -169,3 +169,13 @@ routes:
   - {name: bridge head up the scree to the ledge foot, width: 2, kinds: [stone_floor, scree], from: X20, to: AJ15}
   - {name: narrow ledge to the shelf, width: 1, kinds: [stone_floor], from: AJ14, to: AS9}
   - {name: shelf and east path, width: 2, kinds: [stone_floor, loose_snow], from: AF9, to: AS13}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/pass_mountain.yaml",
+#  "items": [
+#   {"id": "maps:pass_mountain", "name": "Mountain Pass", "kind": "map", "preview": "dnd-maps/previews/pass_mountain_player.png", "description": "Four turns of the old road, one bridge, and an ogre who thinks he owns the top", "uses": {"detail:dire_wolf": 1, "detail:ogre": 1, "detail:orc_warrior": 3, "village:mtn_beacon": 1, "village:mtn_gatehouse": 1, "village:mtn_stone_bridge": 1},
+#    "tags": {
+#     "environment": ["arctic", "mountain"]}}
+#  ]}
+# ///
