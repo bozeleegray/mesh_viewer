@@ -48,14 +48,14 @@ def roof(x):
 def _hair(p0, d0, L, w, side, bend, t=0.29, n=8, wob=0.06):
     """A lock like loft.lock, at the smaller scale of a 25 mm figure: flat, S-curved, pointed."""
     p0, d0, bend, side = np.asarray(p0, float), _n(d0), _n(bend), _n(side)
-    t = max(t, config.fdm_pick(0.27, 0.4))
-    tip = config.fdm_pick(0.2, 0.36)
+    t = max(t, config.fdm_pick(0.33, 0.46))
+    tip = config.fdm_pick(0.27, 0.48)
     rows = []
     for u in np.linspace(0, 1, 6):
         p = p0 + L * (d0 * (u - 0.45 * u * u) + bend * 0.6 * u * u) + side * L * wob * math.sin(6.0 * u)
-        prof = (0.75 + 0.75 * u) if u < 0.35 else (1 - ((u - 0.35) / 0.65) ** 1.5)
+        prof = (0.8 + 0.8 * u) if u < 0.3 else (1.04 - 1.04 * ((u - 0.3) / 0.7) ** 1.25)
         hw = max(tip, w * prof)
-        rows.append((*p, max(tip, t * (1 - 0.35 * u * u)), hw, hw))
+        rows.append((*p, max(tip, t * (1 - 0.42 * u ** 3)), hw, hw))
     return Loft(rows, side, n=n, blade=True)
 
 
@@ -121,14 +121,14 @@ def _paw(f, wr, c, yaw, s=0.6, curl=0.0):
         f.add(Cone(r + UP * 0.95 * s, kn, 0.8 * s, 0.86 * s), k=0.1)
         f.add(Cone(kn, tip, 0.86 * s, 0.76 * s), k=0.06)
         cl = tip + d * 0.4 * s + UP * 0.22 * s
-        rt = config.fdm_pick(0.15, 0.32)
-        f.add(cord([cl, cl + d * 0.85 * s + UP * 0.05, cl + d * 1.4 * s - UP * 0.75 * s], [0.3, max(rt, 0.25), rt]), k=0.04)
+        rt = config.fdm_pick(0.22, 0.4)
+        f.add(cord([cl, cl + d * 0.85 * s + UP * 0.05, cl + d * 1.4 * s - UP * 0.75 * s], [0.36, max(rt, 0.33), rt]), k=0.04)
 
 
 def _head(f, L):
     """Snarling macaque in the frame L (x its left, -y toward the nose)."""
     P = L.p
-    tr = config.fdm_pick(0.13, 0.27)
+    tr = config.fdm_pick(0.18, 0.3)
     f.add(L.ell((0, 0.5, 0.55), (2.0, 2.0, 1.95)), k=0.5)  # cranium
     f.add(L.ell((0, -0.9, 0.0), (1.62, 1.0, 1.65)), k=0.35)  # bare face
     up = L.R[:, 2]
@@ -137,11 +137,11 @@ def _head(f, L):
     # lower jaw dropped wide
     J = Local(P((0, -0.35, -0.95)), L.R @ rot_matrix(40, 0, 0), L.s)
     jp = lambda y, z, w, a, b: (*J.p((0, y, z)), w * L.s, a * L.s, b * L.s)  # noqa: E731
-    f.add(Loft([jp(0.3, 0.0, 1.35, 0.4, 0.75), jp(-1.1, -0.15, 1.22, 0.36, 0.72), jp(-2.2, -0.15, 1.05, 0.36, 0.66), jp(-2.85, -0.1, 0.75, 0.32, 0.5)], up, n=12), k=0.3)
-    f.sub(J.ell((0, -1.4, 0.38), (0.78, 1.25, 0.36)), k=0.08)
+    f.add(Loft([jp(0.3, 0.0, 1.35, 0.4, 0.85), jp(-1.1, -0.15, 1.22, 0.36, 0.86), jp(-2.2, -0.15, 1.05, 0.36, 0.84), jp(-2.85, -0.1, 0.78, 0.32, 0.66)], up, n=12), k=0.3)
+    f.sub(J.ell((0, -1.4, 0.38), (0.74, 1.15, 0.2)), k=0.08)
     f.sub(L.ell((0, -1.9, -1.12), (0.78, 1.15, 0.3)), k=0.08)
     f.sub(L.cone((0, -0.7, -1.2), (0, -2.1, -1.6), 0.5, 0.62), k=0.12)
-    f.add(Loft([(*J.p(q), 0.24 * L.s, w * L.s, w * L.s) for q, w in (((0, -0.4, 0.05), 0.4), ((0, -1.3, 0.4), 0.52), ((0, -2.1, 0.5), 0.5), ((0, -2.6, 0.35), 0.32))], L.R[:, 0], n=12, blade=True), k=0.04)
+    f.add(Loft([(*J.p(q), 0.33 * L.s, w * L.s, w * L.s) for q, w in (((0, -0.4, 0.0), 0.42), ((0, -1.3, 0.26), 0.54), ((0, -2.1, 0.3), 0.52), ((0, -2.5, 0.22), 0.36))], L.R[:, 0], n=12, blade=True), k=0.04)
     # brow: one heavy bar, drawn down to the root of the nose
     f.add(cord([P(q) for q in ((-1.62, -1.15, 0.95), (-1.05, -1.8, 1.2), (-0.4, -2.05, 0.98), (0, -2.05, 0.8), (0.4, -2.05, 0.98), (1.05, -1.8, 1.2), (1.62, -1.15, 0.95))], [0.3, 0.4, 0.36, 0.28, 0.36, 0.4, 0.3]), k=0.15)
     f.add(L.cone((0, -1.85, 0.6), (0, -3.15, 0.12), 0.26, 0.34), k=0.15)  # bridge of the nose
@@ -151,11 +151,11 @@ def _head(f, L):
         # eye: socket, ball, pupil, lids and the pouch under it
         e = np.array([sx * 0.74, -1.62, 0.46])
         a = _n(np.array([sx * 0.22, -1.0, 0.02]))
-        f.sub(L.ell(e + a * 0.32, (0.52, 0.4, 0.42)), k=0.1)
-        f.add(L.sphere(e, 0.47), k=0.0)
-        f.sub(L.sphere(e + a * 0.5, 0.16), k=0.03)
-        f.add(cord([P(e + np.array(q)) for q in ((-sx * 0.5, -0.33, 0.02), (-sx * 0.1, -0.47, 0.3), (sx * 0.32, -0.3, 0.26), (sx * 0.55, 0.0, 0.0))], [0.13, 0.17, 0.17, 0.13]), k=0.04)
-        f.add(cord([P(e + np.array(q)) for q in ((-sx * 0.46, -0.38, -0.12), (0, -0.42, -0.36), (sx * 0.45, -0.18, -0.26))], [0.12, 0.15, 0.12]), k=0.04)
+        f.sub(L.ell(e + a * 0.34, (0.58, 0.42, 0.5)), k=0.1)
+        f.add(L.sphere(e + a * 0.04, 0.52), k=0.0)
+        f.sub(L.sphere(e + a * 0.6, 0.18), k=0.03)
+        f.add(cord([P(e + np.array(q)) for q in ((-sx * 0.5, -0.33, 0.02), (-sx * 0.1, -0.5, 0.4), (sx * 0.34, -0.33, 0.36), (sx * 0.55, 0.0, 0.0))], [0.13, 0.17, 0.17, 0.13]), k=0.04)
+        f.add(cord([P(e + np.array(q)) for q in ((-sx * 0.46, -0.38, -0.12), (0, -0.44, -0.44), (sx * 0.47, -0.2, -0.32))], [0.12, 0.15, 0.12]), k=0.04)
         # cheekbone and the snarl folds from nose to jaw
         f.add(L.cone((sx * 1.35, -0.95, 0.1), (sx * 0.9, -1.75, -0.12), 0.34, 0.26), k=0.2)
         for j in range(3):
@@ -163,13 +163,13 @@ def _head(f, L):
             f.sub(cord([P((sx * x, y + dy, z)) for x, dy, z in ((0.34, 0.0, 0.2 - 0.03 * j), (0.78, 0.12, 0.02), (1.06, 0.26, -0.32), (1.2, 0.4, -0.68))], [0.07, 0.12, 0.12, 0.06]), k=0.06)
         # lips curled back off the teeth
         f.add(cord([P(q) for q in ((sx * 1.18, -0.8, -1.12), (sx * 1.2, -1.6, -0.9), (sx * 1.12, -2.5, -0.92), (sx * 0.75, -3.2, -0.86), (0, -3.42, -0.8))], [0.2, 0.22, 0.22, 0.22, 0.2]), k=0.08)
-        f.add(cord([P((sx * 1.18, -0.8, -1.12))] + [J.p(q) for q in ((sx * 1.1, -1.2, 0.22), (sx * 0.98, -2.1, 0.22), (sx * 0.62, -2.78, 0.2), (0, -2.98, 0.18))], [0.2, 0.2, 0.19, 0.19, 0.18]), k=0.08)
+        f.add(cord([P((sx * 1.18, -0.8, -1.12))] + [J.p(q) for q in ((sx * 1.1, -1.2, 0.22), (sx * 0.98, -2.1, 0.22), (sx * 0.62, -2.78, 0.2), (0, -2.98, 0.18))], [0.25, 0.28, 0.28, 0.28, 0.28]), k=0.08)
         # nostril
         f.add(L.ell((sx * 0.3, -3.2, 0.0), (0.32, 0.28, 0.25)), k=0.08)
         f.sub(L.ell((sx * 0.29, -3.5, 0.0), (0.14, 0.2, 0.12), rot_matrix(0, sx * 25, 0)), k=0.03)
         # teeth: long canines, incisors, cheek teeth
-        f.add(cord([P((sx * 0.76, -2.92, -0.85)), P((sx * 0.8, -3.02, -1.45)), P((sx * 0.76, -2.85, -2.15))], [0.26, 0.22, tr]), k=0.03)
-        f.add(cord([J.p((sx * 0.58, -2.5, 0.15)), J.p((sx * 0.62, -2.6, 0.7)), J.p((sx * 0.6, -2.45, 1.2))], [0.24, 0.2, tr]), k=0.03)
+        f.add(cord([P((sx * 0.76, -2.92, -0.85)), P((sx * 0.8, -3.02, -1.45)), P((sx * 0.76, -2.85, -2.15))], [0.33, 0.3, tr]), k=0.03)
+        f.add(cord([J.p((sx * 0.58, -2.5, 0.15)), J.p((sx * 0.62, -2.6, 0.7)), J.p((sx * 0.6, -2.45, 1.2))], [0.31, 0.29, tr]), k=0.03)
         for x in (0.15, 0.44):
             f.add(L.cone((sx * x, -3.16, -0.85), (sx * x, -3.18, -1.28), 0.17, 0.14), k=0.02)
             f.add(J.cone((sx * x * 0.8, -2.68, 0.2), (sx * x * 0.8, -2.7, 0.55), 0.15, 0.13), k=0.02)
@@ -185,21 +185,22 @@ def _head(f, L):
 
 def _snake_head(f, L):
     """Viper head, jaws open, in the frame L (-y forward)."""
-    tr = config.fdm_pick(0.13, 0.27)
+    tr = config.fdm_pick(0.18, 0.3)
     up = L.R[:, 2]
     row = lambda Q, y, z, w, a, b: (*Q.p((0, y, z)), w * L.s, a * L.s, b * L.s)  # noqa: E731
     f.add(Loft([row(L, 0.7, 0.0, 0.75, 0.6, 0.6), row(L, -0.3, 0.05, 1.22, 0.7, 0.45), row(L, -1.2, 0.05, 1.05, 0.66, 0.32), row(L, -2.2, 0.0, 0.76, 0.5, 0.3), row(L, -2.75, -0.05, 0.5, 0.36, 0.26)], up, n=16), k=0.2)
     J = Local(L.p((0, 0.0, -0.3)), L.R @ rot_matrix(42, 0, 0), L.s)
-    f.add(Loft([row(J, 0.5, 0.0, 0.8, 0.3, 0.45), row(J, -0.8, -0.05, 0.92, 0.26, 0.34), row(J, -1.8, 0.0, 0.66, 0.26, 0.3), row(J, -2.4, 0.05, 0.42, 0.25, 0.26)], up, n=14), k=0.12)
-    f.sub(J.ell((0, -1.2, 0.3), (0.5, 0.95, 0.18)), k=0.05)
+    f.add(Loft([row(J, 0.5, 0.0, 0.8, 0.34, 0.5), row(J, -0.8, -0.05, 0.92, 0.32, 0.52), row(J, -1.8, 0.0, 0.66, 0.32, 0.48), row(J, -2.4, 0.05, 0.44, 0.3, 0.38)], up, n=14), k=0.12)
+    f.sub(J.ell((0, -1.2, 0.3), (0.5, 0.95, 0.12)), k=0.05)
     f.sub(L.ell((0, -1.4, -0.36), (0.55, 1.0, 0.14)), k=0.05)
-    f.add(cord([J.p(q) for q in ((0, -0.6, 0.1), (0, -1.6, 0.42), (0, -2.6, 0.5), (0, -3.1, 0.3))], [config.fdm_pick(0.24, 0.4)] * 4), k=0.04)
+    f.add(cord([J.p(q) for q in ((0, -0.6, 0.1), (0, -1.6, 0.42), (0, -2.6, 0.5), (0, -3.1, 0.3))], [config.fdm_pick(0.33, 0.48)] * 4), k=0.04)
     for sx in (-1, 1):
-        f.add(cord([L.p(q) for q in ((sx * 0.42, -1.95, 0.38), (sx * 0.72, -1.2, 0.56), (sx * 0.95, -0.4, 0.5))], [0.2, 0.27, 0.18]), k=0.08)  # brow
-        f.add(L.sphere((sx * 0.72, -1.3, 0.3), 0.28), k=0.0)
-        f.sub(L.sphere((sx * 0.99, -1.38, 0.3), 0.1), k=0.02)
+        f.add(cord([L.p(q) for q in ((sx * 0.42, -1.95, 0.38), (sx * 0.7, -1.25, 0.62), (sx * 0.95, -0.4, 0.5))], [0.18, 0.22, 0.18]), k=0.08)  # brow
+        f.sub(L.sphere((sx * 0.95, -1.3, 0.22), 0.36), k=0.06)
+        f.add(L.sphere((sx * 0.78, -1.28, 0.22), 0.33), k=0.0)
+        f.sub(L.ell((sx * 1.12, -1.32, 0.22), (0.12, 0.06, 0.2)), k=0.02)
         f.sub(L.sphere((sx * 0.3, -2.95, 0.12), 0.11), k=0.03)
-        f.add(cord([L.p((sx * 0.42, -2.2, -0.15)), L.p((sx * 0.45, -2.35, -0.7)), L.p((sx * 0.43, -2.1, -1.3))], [0.22, 0.19, tr]), k=0.03)
+        f.add(cord([L.p((sx * 0.42, -2.2, -0.15)), L.p((sx * 0.45, -2.35, -0.7)), L.p((sx * 0.43, -2.12, -1.25))], [0.3, 0.28, tr]), k=0.03)
         for j in range(5):  # plates over the crown
             f.add(L.ell((sx * (0.24 + 0.05 * (j % 2)), 0.3 - 0.52 * j, 0.68 - 0.02 * j * j), (0.25, 0.32, 0.1)), k=0.03)
 
@@ -214,9 +215,9 @@ def _onigawara(f, L):
     for sx in (-1, 1):
         f.add(L.cone((sx * 0.15, -0.8, 0.45), (sx * 0.85, -0.55, 0.85), 0.2, 0.24), k=0.06)
         f.add(L.sphere((sx * 0.46, -0.68, 0.36), 0.25), k=0.02)
-        f.add(cord([L.p(q) for q in ((sx * 0.55, -0.1, 1.2), (sx * 0.95, -0.2, 1.75), (sx * 0.8, -0.2, 2.35))], [0.34, 0.3, config.fdm_pick(0.22, 0.34)]), k=0.08)
+        f.add(cord([L.p(q) for q in ((sx * 0.55, -0.1, 1.2), (sx * 0.95, -0.2, 1.75), (sx * 0.8, -0.2, 2.35))], [0.36, 0.34, config.fdm_pick(0.33, 0.45)]), k=0.08)
         f.add(L.cone((sx * 0.42, -0.72, -0.4), (sx * 0.42, -0.85, -0.85), 0.2, 0.15), k=0.02)
-        f.add(cord([L.p(q) for q in ((sx * 0.9, -0.35, -0.8), (sx * 1.45, -0.3, -1.1), (sx * 1.75, -0.2, -0.65), (sx * 1.4, -0.3, -0.45))], [0.3, 0.3, 0.27, 0.27]), k=0.05)
+        f.add(cord([L.p(q) for q in ((sx * 0.9, -0.35, -0.8), (sx * 1.45, -0.3, -1.1), (sx * 1.75, -0.2, -0.65), (sx * 1.4, -0.3, -0.45))], [0.34, 0.34, 0.32, 0.32]), k=0.05)
 
 
 def _tiles(f, V, R_top, seed):
@@ -274,12 +275,12 @@ def _cloud(f, V, seed):
         o = np.array([math.cos(a), math.sin(a), 0])
         _scroll(f, V(*(o[:2] * rad), z), o + UP * 0.75, r, 1 if i % 2 else -1, rng.uniform(0, 1))
     # the arm of cloud it is stepping out of: up from behind on its right, along the flank
-    for pts, rs in (([V(-6.6, 8.2, 1.2), V(-7.0, 6.0, 3.2), V(-6.4, 3.4, 4.6), V(-6.6, 1.0, 5.0)], [1.35, 1.2, 0.9, 0.55]),
-                    ([V(-4.6, 9.2, 2.0), V(-5.2, 8.2, 4.2), V(-5.8, 6.4, 5.6), V(-6.8, 5.0, 6.2)], [1.2, 1.05, 0.75, 0.5]),
-                    ([V(6.4, 8.0, 1.2), V(7.0, 6.0, 2.8), V(7.4, 3.8, 3.4), V(7.6, 2.2, 3.2)], [1.25, 1.0, 0.75, 0.5])):
+    for pts, rs in (([V(-6.6, 8.2, 1.2), V(-7.0, 6.0, 3.2), V(-6.4, 3.4, 4.6), V(-6.6, 1.0, 5.0)], [1.5, 1.4, 1.25, 1.05]),
+                    ([V(-4.6, 9.2, 2.0), V(-5.2, 8.2, 4.2), V(-5.8, 6.4, 5.6), V(-6.8, 5.0, 6.2)], [1.4, 1.3, 1.15, 0.95]),
+                    ([V(6.4, 8.0, 1.2), V(7.0, 6.0, 2.8), V(7.4, 3.8, 3.4), V(7.6, 2.2, 3.2)], [1.4, 1.25, 1.05, 0.9])):
         f.add(cord(pts, rs), k=0.35)
-    for q, nrm, r, h in (((-6.9, 0.5, 5.2), (-1, -0.35, 0.3), 1.35, 1), ((-7.2, 4.6, 6.6), (-1, 0.1, 0.35), 1.45, -1), ((-7.4, 6.4, 3.4), (-1, 0.5, 0.2), 1.6, 1), ((-5.0, 9.2, 4.2), (-0.5, 1, 0.3), 1.6, -1),
-                         ((7.9, 1.6, 3.3), (1, -0.3, 0.4), 1.25, -1), ((7.6, 5.4, 2.9), (1, 0.4, 0.4), 1.55, 1)):
+    for q, nrm, r, h in (((-6.9, 1.0, 5.1), (-1, -0.35, 0.3), 1.6, 1), ((-7.1, 4.9, 6.5), (-1, 0.1, 0.35), 1.65, -1), ((-7.6, 5.6, 3.5), (-1, 0.4, 0.2), 1.7, 1), ((-5.3, 8.6, 4.3), (-0.6, 1, 0.3), 1.75, -1), ((-7.6, 2.9, 3.7), (-1, 0, 0.2), 1.3, -1),
+                         ((7.7, 2.3, 3.2), (1, -0.25, 0.4), 1.5, -1), ((7.7, 5.4, 3.0), (1, 0.4, 0.4), 1.75, 1)):
         _scroll(f, V(*q), nrm, r, h, 0.3)
 
 
@@ -296,19 +297,18 @@ def _arrow(f, V):
         o = s * math.cos(q) + np.cross(d, s) * math.sin(q)
         th = config.fdm_pick(0.23, 0.38)
         w = np.cross(d, o)
-        L = [(6.3, 0.35), (6.8, 0.75), (7.7, 0.95), (8.7, 0.95)]
-        f.add(Loft([(*(a + d * t + o * (r + 0.35 * h)), th, h, h) for t, h in L], o, n=10, blade=True), k=0.04)
-        for t in (7.0, 7.6, 8.2):
-            c = a + d * t + o * (r + 0.95)
-            f.sub(Cone(c - w * 0.4, c + o * 0.35 - d * 0.35 - w * 0.4, 0.05), k=0.03)
-            f.sub(Cone(c + w * 0.4, c + o * 0.35 - d * 0.35 + w * 0.4, 0.05), k=0.03)
-    for t in (5.9, 8.95):
+        L = [(5.7, 0.2), (6.4, 0.42), (7.4, 0.62), (8.5, 0.66), (8.75, 0.5)]
+        f.add(Loft([(*(a + d * t + o * (r + 0.4 * h)), th, h, h) for t, h in L], o, n=14, blade=True), k=0.05)
+        for t in np.arange(6.5, 8.6, 0.5):
+            c = a + d * t + o * (r + 0.1)
+            for sg in (-1, 1):
+                f.sub(Cone(c + w * sg * (th + 0.13), c + o * 1.1 + d * 0.55 + w * sg * (th + 0.1), 0.1), k=0.03)
+    for t in (5.5, 8.95):
         f.add(Cone(a + d * t, a + d * (t + 0.3), r + 0.12), k=0.03)
 
 
 def _stripes(f, bones, amp):
     """Tapered tiger stripes cut across the legs. bones: (a, b, radius, spacing, phase)."""
-    X, Y, Z = f.grid()
     for a, b, rad, sp, ph in bones:
         a, b = np.asarray(a, float), np.asarray(b, float)
         w = f._window(np.minimum(a, b) - rad - 0.4, np.maximum(a, b) + rad + 0.4)
@@ -322,9 +322,9 @@ def _stripes(f, bones, amp):
         t = v @ ax
         th = np.arctan2(v @ np.cross(s, ax), np.abs(v @ s))  # 0 at the side, +-90 degrees front and back
         rr = np.linalg.norm(v - t[:, None] * ax, axis=1)
-        q = (t + 0.32 * np.sin(2.0 * th + ph) + 0.25 * np.abs(th)) / sp + ph
+        q = (t + 0.2 * np.sin(2.6 * th + 1.1 * t + ph) + 0.3 * np.abs(th)) / sp + ph
         i = np.round(q)
-        half = (0.27 - 0.1 * (i % 2)) * np.clip(1.25 - np.abs(th - 0.5 * np.where(i % 2, 1, -1)) / 1.5, 0, 1)
+        half = (0.23 - 0.05 * (i % 2)) * np.clip(1.25 - np.abs(th - 0.55 * np.where(i % 2, 1, -1)) / 1.35, 0, 1)
         cut = _smoothstep(half + 0.06, half - 0.1, np.abs(q - i)) * (half > 0.04) * _smoothstep(rad + 0.3, rad, rr) * _smoothstep(-0.2, 0.3, t) * _smoothstep(L + 0.2, L - 0.3, t)
         d[near] += (amp * cut).astype(np.float32)
         f.d[sl] = d
@@ -381,7 +381,7 @@ def build(seed=1153):
     Q = [np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Zg)]
     al, ac = 0.6 * Q[1] - 0.8 * Q[2], 0.8 * Q[1] + 0.6 * Q[2]
     f.d[band] += (config.fdm_pick(0.06, 0.04) * Noise3(0.36, seed)(Q[0], 0.22 * al, ac)).astype(np.float32)
-    _stripes(f, bones, config.fdm_pick(0.2, 0.2))
+    _stripes(f, bones, config.fdm_pick(0.15, 0.15))
 
     # ---- the coat
     def tuft(o, nrm, flow, L, w, lift=0.35, t=0.29, droop=0.3, k=0.07):
@@ -411,18 +411,16 @@ def build(seed=1153):
             for ang in np.arange(8 + 8 * (i % 2), 176, 17):
                 o, nr, T = on(neck, t, ang, sx)
                 tuft(o, nr, -T + np.array([0, 0, -0.8 * math.sin(math.radians(ang))]), 2.1 + 0.5 * (ang > 120), 0.5, 0.45)
-    for sx in (-1, 1):  # where the coat gives way to the legs; elbow, breeches and hock feathers
-        sh, el, wr, _p = fore[sx]
-        hp, st, ho, _p = hind[sx]
-        for j in range(6):
-            tuft(sh + np.array([sx * 1.4, -1.5 + 0.62 * j, 0.9 - 0.1 * j]), np.array([sx, -0.3 + 0.12 * j, 0.2]), np.array([0, 0.6, -1.0]), 1.8, 0.46)
-            tuft(hp + np.array([sx * 1.5, -1.7 + 0.68 * j, 1.1]), np.array([sx, -0.2 + 0.1 * j, 0.3]), np.array([0, 0.6, -1.0]), 1.8, 0.46)
-        for j in range(4):
-            tuft(el + (wr - el) * (0.18 * j - 0.02) + np.array([0, 0.9, 0]), np.array([sx * 0.2, 1.0, 0]), np.array([0, 0.5, -1.0]), 1.6 - 0.15 * j, 0.42, 0.5)
-            for x in (-0.45, 0.45):
-                tuft(hp + (ho - hp) * (0.2 + 0.15 * j) + np.array([x, 1.6, 0.3]), np.array([x * 0.6, 1.0, 0]), np.array([0, 0.5, -1.0]), 1.8, 0.44, 0.4)
+    for sx in (-1, 1):  # where the coat gives way to the legs; breeches
+        sh, hp, ho = fore[sx][0], hind[sx][0], hind[sx][2]
+        for row in (0, 1):
+            for j in range(5):
+                y, z = 0.85 * (j + 0.5 * row), 0.75 * row + rng.uniform(-0.25, 0.25)
+                tuft(sh + np.array([sx * 1.4, -1.7 + y, 0.5 - 0.12 * j + z]), np.array([sx, -0.3 + 0.14 * j, 0.2]), np.array([0, 0.9, -0.9]), 1.9, 0.5, 0.2)
+                tuft(hp + np.array([sx * 1.5, -1.8 + y, 0.8 + z]), np.array([sx, -0.2 + 0.12 * j, 0.3]), np.array([0, 0.9, -0.9]), 1.9, 0.5, 0.2)
         for j in range(2):
-            tuft(ho + (st - ho) * (0.05 + 0.25 * j) + np.array([0, 0.6, 0.3]), np.array([0, 1.0, 0.1]), -UP, 1.3, 0.4, 0.45)
+            for x in (-0.6, 0.0, 0.6):
+                tuft(hp + (ho - hp) * (0.08 + 0.15 * j + 0.06 * (x == 0)) + np.array([x, 1.2, 0.3]), np.array([x * 0.6, 1.0, 0.1]), np.array([0, 0.1, -1.0]), 1.7, 0.52, 0.12, droop=0.0)
 
     # ---- the snake: up from the rump, over the back and out past the left shoulder
     w = lambda x, y, z, r: (*V(x, y, z), r, r, r)  # noqa: E731
@@ -446,7 +444,7 @@ def build(seed=1153):
     def face(g):
         st = np.random.default_rng(seed + 9)
         _head(g, HL)
-        for ring, (n, rx, rz, y, L, back) in enumerate(((16, 1.62, 1.72, -0.95, 1.5, 0.5), (18, 1.95, 2.0, -0.2, 2.0, 0.9), (18, 2.05, 2.05, 0.8, 2.3, 1.4))):
+        for ring, (n, rx, rz, y, L, back) in enumerate(((16, 1.62, 1.72, -0.95, 1.7, 0.7), (18, 1.95, 2.0, -0.2, 2.1, 1.3), (18, 2.05, 2.05, 0.8, 2.0, 2.6))):
             for j in range(n):  # ruff: rings of locks fanning back from the face
                 a = 2 * math.pi * (j + 0.5 * (ring % 2)) / n
                 c, s = math.cos(a), math.sin(a)
@@ -454,7 +452,7 @@ def build(seed=1153):
                     continue
                 e = np.array([c, 0, s])
                 d = _n(e * 0.9 + np.array([0, back, 0]))
-                g.add(_hair(HL.p((c * rx, y, 0.35 + s * rz)), HL.R @ d, L * st.uniform(0.85, 1.15), 0.45, HL.R @ np.array([-s, 0, c]), HL.R @ _n(e * 0.35 + np.array([0, 1.0, -0.25])),
+                g.add(_hair(HL.p((c * rx, y, 0.35 + s * rz)), HL.R @ d, L * st.uniform(0.85, 1.15), 0.52, HL.R @ np.array([-s, 0, c]), HL.R @ _n(e * 0.35 + np.array([0, 1.0, -0.4])),
                             wob=0.05 * st.choice((-1, 1))), k=0.06)
 
     boxes = ((HL, (-2.75, -4.1, -4.1), (2.75, -0.15, 2.55), face), (SL, (-1.6, -3.9, -3.0), (1.6, 0.3, 1.2), lambda g: _snake_head(g, SL)))
@@ -472,7 +470,7 @@ def build(seed=1153):
 
     if config.FDM:
         for q in [f] + [g for g, *_ in fine]:
-            q.d -= 0.05
+            q.d -= 0.07
     Xg, Yg, Zg = f.grid()
     f.d = np.maximum(f.d, np.maximum((H - 0.55) - Zg, np.where(Zg < H + 0.6, np.hypot(Xg, Yg) - (R_top - 0.15), -9.0))).astype(np.float32)
     f.d = np.maximum(f.d, np.hypot(Xg, Yg) - (R - 0.12)).astype(np.float32)
@@ -485,7 +483,7 @@ def build(seed=1153):
     for g, L, lo, hi in fine:
         box = lambda e: Manifold.cube([float(v) for v in (hi - lo) * L.s + 2 * e], True).transform(np.column_stack([L.R, L.p((lo + hi) / 2)]))  # noqa: B023,E731
         m = (m - box(-0.02)) + (g.to_manifold() ^ box(0.0))
-    m = no_specks(m)
+    m = no_specks(m).simplify(config.vox(0.005))
     parts = m.decompose()
     if len(parts) > 1:
         print("nue: loose parts", [(round(p.volume(), 2), [round(v, 1) for v in p.bounding_box()]) for p in sorted(parts, key=lambda p: -p.volume())[1:]])
