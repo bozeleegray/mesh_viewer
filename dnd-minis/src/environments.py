@@ -145,6 +145,7 @@ ENVIRONMENTS = {
     "ratatoskr": ("repo", ["forest"]),
     "rhinoceros": ("repo", ["grassland"]),
     "triceratops": ("repo", ["grassland", "jungle"]),
+    "tarrasque": ("repo", ["urban"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),

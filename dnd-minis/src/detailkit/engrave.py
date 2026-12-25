@@ -411,6 +411,7 @@ HP = {
     "gladiator": "HP 112",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
+    "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
     "bake_danuki": "Folklore",
     "air_elemental": "HP 90", "earth_elemental": "HP 126", "fire_elemental": "HP 102", "water_elemental": "HP 114",

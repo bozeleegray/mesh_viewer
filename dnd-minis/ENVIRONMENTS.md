@@ -1453,7 +1453,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (137)
+## urban (138)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1557,6 +1557,7 @@ Figures tagged `any` are listed once, at the end.
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
 | Tofu-kozo | `tofu_kozo` | monster | S | repo |
 | Topiary Lion | `topiary_lion` | monster | L | repo |
