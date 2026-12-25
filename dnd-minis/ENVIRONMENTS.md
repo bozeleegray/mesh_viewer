@@ -26,7 +26,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Vrock | `vrock` | monster | L | srd |
 
-## arctic (47)
+## arctic (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -70,6 +70,7 @@ Figures tagged `any` are listed once, at the end.
 | Wendigo | `wendigo` | monster | M | repo |
 | Werebear | `werebear` | monster | M | srd |
 | White Dragon Wyrmling | `white_dragon_wyrmling` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Winter Wolf | `winter_wolf` | monster | L | srd |
 | Wolf | `wolf` | monster | M | srd+user |
 | Yama-jijii | `yamajijii` | monster | M | repo |
@@ -94,7 +95,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (84)
+## caves (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -182,8 +183,9 @@ Figures tagged `any` are listed once, at the end.
 | Umber Hulk | `umber_hulk` | monster | L | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (50)
+## coast (51)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -229,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Stirge | `stirge` | monster | S | srd |
 | Ushi-oni | `ushi_oni` | monster | L | repo |
 | Water Elemental | `water_elemental` | monster | L | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wulver | `wulver` | monster | M | repo |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
@@ -238,7 +241,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (78)
+## desert (79)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -314,6 +317,7 @@ Figures tagged `any` are listed once, at the end.
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Gladiator | `gladiator` | npc | M | srd |
@@ -388,7 +392,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (144)
+## forest (145)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -525,6 +529,7 @@ Figures tagged `any` are listed once, at the end.
 | Weretiger | `weretiger` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wolf | `wolf` | monster | M | srd+user |
 | Wolpertinger | `wolpertinger` | monster | S | repo |
 | Worg | `worg` | monster | L | srd |
@@ -537,7 +542,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (101)
+## grassland (102)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -635,6 +640,7 @@ Figures tagged `any` are listed once, at the end.
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
@@ -643,7 +649,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (101)
+## hills (102)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -738,6 +744,7 @@ Figures tagged `any` are listed once, at the end.
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
 | Wyvern | `wyvern` | monster | L | srd |
@@ -749,7 +756,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (65)
+## jungle (66)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -817,9 +824,10 @@ Figures tagged `any` are listed once, at the end.
 | Unicorn | `unicorn` | monster | L | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 
-## laboratory (25)
+## laboratory (26)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -839,6 +847,7 @@ Figures tagged `any` are listed once, at the end.
 | Gibbering Mouther | `gibbering_mouther` | monster | M | srd |
 | Gremlin | `gremlin` | monster | S | repo |
 | Hell Hound | `hell_hound` | monster | M | srd |
+| Helmed Horror | `helmed_horror` | monster | M | repo |
 | Homunculus | `homunculus` | monster | S | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Lich | `lich` | monster | M | srd |
@@ -849,7 +858,7 @@ Figures tagged `any` are listed once, at the end.
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## mountain (121)
+## mountain (122)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -960,6 +969,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
 | White Dragon Wyrmling | `white_dragon_wyrmling` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wyvern | `wyvern` | monster | L | srd |
 | Xiezhi | `xiezhi` | monster | L | repo |
 | Yama-jijii | `yamajijii` | monster | M | repo |
@@ -1010,7 +1020,7 @@ Figures tagged `any` are listed once, at the end.
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Raijin | `raijin` | monster | M | repo |
 
-## plane-of-earth (18)
+## plane-of-earth (19)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1032,6 +1042,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Minotaur | `minotaur` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 
 ## plane-of-fire (11)
 
@@ -1062,7 +1073,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (79)
+## ruins (82)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1075,6 +1086,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cultist | `cultist` | monster | M | srd |
@@ -1107,6 +1119,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gynosphinx | `gynosphinx` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Helmed Horror | `helmed_horror` | monster | M | repo |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
@@ -1145,6 +1158,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Wererat | `wererat` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 
 ## sewer (26)
 
@@ -1220,7 +1234,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (64)
+## swamp (65)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1287,9 +1301,10 @@ Figures tagged `any` are listed once, at the end.
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Wight | `wight` | monster | M | srd |
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (47)
+## temple (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1300,6 +1315,7 @@ Figures tagged `any` are listed once, at the end.
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Bennu | `bennu` | monster | M | repo |
 | Biwa-bokuboku | `biwa_bokuboku` | monster | M | repo |
+| Bone Naga | `bone_naga` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
 | Gargoyle | `gargoyle` | monster | M | srd |
@@ -1341,7 +1357,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (47)
+## tomb (48)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1353,6 +1369,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Black Shuck | `black_shuck` | monster | L | repo |
 | Bone Golem | `bone_golem` | monster | L | repo |
+| Bone Naga | `bone_naga` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1393,7 +1410,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
-## underdark (87)
+## underdark (88)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1482,10 +1499,11 @@ Figures tagged `any` are listed once, at the end.
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wight | `wight` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 
-## urban (142)
+## urban (143)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1604,6 +1622,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Wight | `wight` | monster | M | srd |
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
+| Winged Kobold | `winged_kobold` | monster | S | variant |
 | Yanari | `yanari` | monster | M | repo |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
