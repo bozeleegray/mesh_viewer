@@ -200,7 +200,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (54)
+## coast (55)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -218,6 +218,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -1706,7 +1707,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (76)
+## water (77)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1745,6 +1746,7 @@ Figures tagged `any` are listed once, at the end.
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
+| Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jorogumo | `jorogumo` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
 | Kappa | `kappa` | monster | S | repo |

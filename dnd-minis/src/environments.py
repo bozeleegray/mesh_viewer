@@ -275,6 +275,7 @@ ENVIRONMENTS = {
     "arcanaloth": ("assigned", ["abyss", "nine-hells"]),
     "mezzoloth": ("assigned", ["abyss", "nine-hells"]),
     "nycaloth": ("assigned", ["abyss", "nine-hells"]),
+    "jar_jinni": ("repo", ["coast", "water"]),
     "rakshasa": ("srd", ["abyss", "desert", "forest", "grassland", "hills", "jungle", "nine-hells", "swamp",
         "urban"]),
     "reef_shark": ("srd", ["water"]),
