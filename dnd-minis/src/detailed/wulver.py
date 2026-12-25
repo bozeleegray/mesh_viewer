@@ -30,13 +30,13 @@ from detailed.folk import Torus
 from detailed.loft import Loft, lock, muscle, no_specks
 from detailed.loft import cord as _cord
 
-META = {"name": "Wulver", "diam": 25.0, "size": "M", "height": 21.0, "color": (120, 92, 66)}
+META = {"name": "Wulver", "diam": 25.0, "size": "M", "height": 21.0, "color": (146, 116, 88)}
 TAGS = {"category": "monster", "race": "wulver", "creature_type": "fey", "role": "hermit",
         "weapons": ["claws"], "gear": ["fishing rod", "fish", "breeches", "creel", "gutting knife"], "armor": "none",
         "features": ["wolf head", "fur", "pointed ears", "clawed feet", "gull"], "pose": "seated on a sea rock, landing a fish"}
 TOP = None
 CREEL = np.array([6.3, 6.3, 3.9])  # middle of its foot, above the base top
-FISH = np.array([-7.3, -7.3])
+FISH = np.array([-6.7, -6.6])
 
 
 def cord(pts, rs):
@@ -72,16 +72,17 @@ class Rock(Prim):
         big = self.n1(X, Y, Z)
         t = (Z + 0.16 * X - 0.1 * Y + 0.3 * big) / 1.15
         fr = t - np.floor(t)
-        bed = 0.3 * _smoothstep(0.0, 0.16, fr) * (1 - 0.55 * fr)  # undercut joint, then a rounded face
-        d = d + 0.16 - bed
+        bed = 0.27 * _smoothstep(0.0, 0.3, fr) * (1 - 0.5 * _smoothstep(0.55, 1.0, fr))  # undercut joint, then a rounded face
+        cap = _smoothstep(self.top - 1.3, self.top - 0.7, Z)  # no joint so near the top that it leaves a thin slab
+        d = d + 0.16 - bed * (1 - cap) - 0.2 * cap
         top = Z - self.top - 0.1 * big
         return np.maximum(d, top) + 0.1 * big + 0.05 * self.n2(X, Y, Z)
 
 
 def rocks(H):
     r = lambda x, y, a, b, top, seed: ("add", Rock((x, y, H + 0.5), (a, b, 12.0), H + top, seed), 0.15)  # noqa: E731
-    return [r(0.2, 4.6, 5.3, 4.9, 7.0, 3), r(-3.5, -2.9, 2.9, 2.9, 4.7, 8), r(6.3, 6.1, 3.7, 3.7, 3.9, 21), r(2.6, -0.7, 2.6, 1.9, 5.0, 5),
-            r(-6.8, 4.6, 2.7, 3.0, 3.4, 13), r(8.4, -3.0, 1.7, 1.9, 1.9, 31), r(-9.6, 0.6, 1.3, 1.5, 1.9, 41)]
+    return [r(0.2, 4.6, 5.3, 4.9, 7.0, 3), r(-3.5, -2.9, 2.9, 2.9, 4.7, 8), r(6.1, 6.0, 3.6, 3.6, 3.9, 21), r(2.6, -0.7, 2.6, 1.9, 5.0, 5),
+            r(-6.8, 4.6, 2.7, 3.0, 3.4, 13), r(7.9, -2.8, 1.6, 1.8, 2.1, 31), r(-8.9, 0.4, 1.3, 1.5, 2.1, 41)]
 
 
 def sea(f, H, seed):
@@ -95,8 +96,9 @@ def sea(f, H, seed):
     q = np.hypot(x - FISH[0], y - FISH[1])
     ring = np.exp(-(q / 3.4) ** 2)
     w = w * (1 - 0.35 * ring) + ring * (0.35 + 0.2 * np.cos(q * 2 * math.pi / 1.25))
-    lace = np.clip(1 - np.abs(n2(x, y)) / 0.4, 0, 1)
-    w = w + np.exp(-(np.maximum(dr, 0) / 0.75) ** 2) * (0.35 + 0.3 * lace) + 0.13 * lace * np.exp(-(np.maximum(dr, 0) / 2.2) ** 2)
+    lace = np.clip(1 - (n2(x, y) / 0.45) ** 2, 0, 1) ** 2  # rounded crests
+    w = w + np.exp(-(np.maximum(dr, 0) / 0.75) ** 2) * config.fdm_pick(1.0, 0.6) * (0.35 + 0.3 * lace) + config.fdm_pick(0.13, 0.08) * lace * np.exp(-(np.maximum(dr, 0) / 2.2) ** 2)
+    w = w * (1 - 0.55 * _smoothstep(9.6, 11.6, np.hypot(x, y)))  # falls away to the rim
     f.d = np.minimum(f.d, 0.8 * (Z - H - w)).astype(np.float32)
 
 
@@ -121,7 +123,7 @@ def shore_life(f, H):
         if not config.FDM:
             for t in np.linspace(0, 2 * math.pi, 9)[:-1]:
                 o = u * math.cos(t) + v * math.sin(t)
-                ops.append(("add", Cone(p + o * r * 1.02, p + n * r * 0.75, 0.12, 0.1), 0.05))
+                ops.append(("add", Cone(p + o * r * 0.9, p + n * r * 0.72, 0.16, 0.14), 0.08))
     for c, a, z, n in (((0.2, 4.6), 112, 2.0, 7), ((-3.5, -2.9), 215, 2.1, 6), ((6.3, 6.1), 20, 2.1, 6), ((2.6, -0.7), 325, 2.3, 5)):
         for _ in range(n):  # mussels
             p, d = hit(c, a + rng.uniform(-14, 14), z + rng.uniform(-0.5, 0.6))
@@ -130,14 +132,14 @@ def shore_life(f, H):
             up = _n(rng.normal(size=3) * 0.5 + (0, 0, 1.0))
             s = _n(np.cross(up, d))
             ops.append(("add", Ellipsoid(p, (fp(0.33, 0.45), 0.48, 0.8), np.stack([s, np.cross(up, s), up], 1)), 0.06))
-    for c, a, z, L in (((0.2, 4.6), 172, 3.6, 2.4), ((0.2, 4.6), 70, 6.0, 3.6), ((0.2, 4.6), 104, 6.2, 3.0), ((-3.5, -2.9), 268, 4.3, 2.8), ((-3.5, -2.9), 195, 4.0, 2.4), ((6.3, 6.1), 350, 3.3, 2.0),
-                       ((-6.8, 4.6), 150, 3.0, 2.2), ((8.4, -3.0), 300, 1.7, 1.2)):
+    for c, a, z, L in (((0.2, 4.6), 172, 3.6, 2.4), ((0.2, 4.6), 70, 6.0, 3.6), ((0.2, 4.6), 104, 6.2, 3.0), ((-3.5, -2.9), 195, 4.0, 2.4), ((6.3, 6.1), 350, 3.3, 2.0),
+                       ((-6.8, 4.6), 150, 3.0, 2.2), ((7.9, -2.8), 300, 1.9, 1.2)):
         for j in range(3):  # wrack: forked straps with paired bladders
             p, d = hit(c, a + (j - 1) * 13, z)
             if p is None:
                 continue
             s = _n(np.cross(d, (0, 0, 1.0)))
-            ops.append(("add", lock(p + (0, 0, 0.2), d * 0.5 + (0, 0, 0.1) + s * 0.4 * (j - 1), L * rng.uniform(0.8, 1.1), 0.5, s, (0, 0, -1.0), t=0.36, wob=0.12), 0.08))
+            ops.append(("add", lock(p + (0, 0, 0.2), d * 0.5 + (0, 0, 0.1) + s * 0.4 * (j - 1), L * rng.uniform(0.8, 1.1), 0.5, s, (0, 0, -1.0), t=config.fdm_pick(0.42, 0.54), wob=0.12), 0.12))
             for sg in (-1, 1):
                 q = p + d * 0.5 - (0, 0, 0.4 * L * (0.6 + 0.2 * j)) + s * sg * 0.32
                 ops.append(("add", Sphere(q, fp(0.34, 0.45)), 0.06))
@@ -247,7 +249,7 @@ def gull_ops(H):
 J = {"hip": {-1: (-1.6, 2.7, 8.5), 1: (1.6, 2.7, 8.4)}, "knee": {-1: (-3.5, -2.4, 10.7), 1: (3.4, -2.9, 8.7)},
      "ankle": {-1: (-3.3, -2.7, 5.5), 1: (3.9, -4.3, 3.6)}, "sh": {-1: (-3.6, 2.2, 15.4), 1: (3.6, 2.8, 15.3)},
      "el": {-1: (-5.9, 0.1, 12.6), 1: (6.0, 2.5, 11.7)}}
-ROD = [(4.3, -0.7, 10.2), (2.7, -1.7, 11.2), (-1.7, -4.0, 13.7), (-5.2, -5.8, 15.9), (-7.4, -6.9, 16.7), (-8.7, -7.5, 16.2), (-9.0, -7.7, 15.3)]
+ROD = [(4.3, -0.7, 10.2), (2.7, -1.7, 11.2), (-1.7, -4.0, 13.7), (-5.0, -5.6, 15.8), (-7.0, -6.6, 16.5), (-8.2, -7.1, 16.0), (-8.5, -7.3, 15.1)]
 HEAD, HROT = np.array([-0.25, 0.5, 19.0]), rot_matrix(13, 5, -24)
 
 
@@ -357,7 +359,7 @@ def breeches_ops(H):
             for i in range(10):
                 g = 2 * math.pi * i / 10
                 o = uu * math.cos(g) * 1.05 + vv * math.sin(g) * 0.92
-                ops.append(("add", Cone(c + o * 0.8 + n * 0.1, c + o * 1.2 - n * 0.22, fp(0.13, 0.2)), 0.02))
+                ops.append(("add", Cone(c + o * 0.8 + n * 0.1, c + o * 1.2 - n * 0.22, fp(0.19, 0.24)), 0.05))
     # rope belt, twisted, knotted in front
     c = a(0.05, 3.68, 10.05)
     for ph in (0, math.pi):
@@ -389,10 +391,10 @@ def head_ops(H):
     rf, fp = config.r_feature, config.fdm_pick
     up = V(0, 0, 1.0)
     m = [("add", E((0, 0.3, 0.35), (1.75, 1.95, 1.55)), 0.4), ("add", E((0, 1.2, -0.7), (1.6, 1.7, 1.8)), 0.6)]
-    d = [("add", Loft([(*P(0, -0.7, 0.0), 1.3, 1.0, 0.75), (*P(0, -1.9, -0.25), 0.95, 0.72, 0.5), (*P(0, -3.1, -0.42), 0.78, 0.6, 0.42), (*P(0, -4.0, -0.5), 0.68, 0.52, 0.4)], up, n=16, cap=0.7), 0.35),
+    d = [("add", Loft([(*P(0, -0.7, 0.0), 1.38, 1.05, 0.75), (*P(0, -1.9, -0.22), 1.06, 0.82, 0.52), (*P(0, -3.1, -0.38), 0.88, 0.7, 0.44), (*P(0, -4.0, -0.46), 0.76, 0.6, 0.4)], up, n=16, cap=0.7), 0.35),
          ("add", Loft([(*P(0, -0.2, -1.1), 1.15, 0.5, 0.6), (*P(0, -1.7, -1.12), 0.76, 0.42, 0.42), (*P(0, -3.45, -1.13), 0.52, 0.36, 0.34)], up, n=14, cap=0.8), 0.12)]
     # lip line, nose, nostrils
-    d += [("add", E((0, -4.45, -0.18), (0.56, 0.42, 0.42)), 0.08), ("sub", Cone(P(0, -4.95, -0.25), P(0, -4.75, -0.7), 0.08), 0.03)]
+    d += [("add", E((0, -4.45, -0.18), (0.62, 0.46, 0.48)), 0.08), ("sub", Cone(P(0, -4.95, -0.25), P(0, -4.75, -0.7), 0.08), 0.03)]
     for s in (-1, 1):
         d.append(("sub", E((s * 0.3, -4.86, -0.2), (0.13, 0.2, 0.15)), 0.03))
         lip = [P(s * 0.45, -4.45, -0.82), P(s * 0.74, -3.5, -0.86), P(s * 0.92, -2.2, -0.86), P(s * 1.2, -1.0, -0.72), P(s * 1.42, -0.45, -0.45)]
@@ -402,16 +404,16 @@ def head_ops(H):
         for y in (-3.2, -2.75, -2.3):  # whisker pits
             d.append(("sub", Sphere(P(s * 0.86, y, -0.25), 0.09), 0.03))
         # eye under a slanting brow
-        e = np.array([s * 0.98, -1.32, 0.5])
-        d += [("sub", E(e + (s * 0.12, -0.22, 0.02), (0.5, 0.42, 0.34), rot_matrix(0, -s * 22, 0)), 0.15), ("add", Sphere(P(*(e + (-s * 0.02, 0.06, 0))), 0.38), 0.02), ("sub", Sphere(P(*(e + (s * 0.1, -0.33, 0))), 0.11), 0.02)]
-        d.append(("add", _cord([P(s * 0.42, -1.75, 0.62), P(s * 0.85, -1.6, 0.98), P(s * 1.45, -1.0, 1.15), P(s * 1.75, -0.3, 1.0)], [0.24, 0.32, 0.32, 0.2]), 0.15))
-        d.append(("add", _cord([P(s * 0.5, -1.85, 0.35), P(s * 0.95, -1.7, 0.12), P(s * 1.45, -1.05, 0.32)], [0.16, 0.2, 0.16]), 0.1))
+        e = np.array([s * 1.02, -1.28, 0.72])
+        d += [("sub", E(e + (s * 0.12, -0.22, 0.02), (0.6, 0.45, 0.4), rot_matrix(0, -s * 22, 0)), 0.1), ("add", Sphere(P(*(e + (-s * 0.02, 0.0, 0))), 0.42), 0.02), ("sub", Sphere(P(*(e + (s * 0.1, -0.42, 0))), 0.14), 0.02)]
+        d.append(("add", _cord([P(s * 0.4, -1.6, 0.9), P(s * 0.85, -1.5, 1.3), P(s * 1.38, -0.88, 1.36), P(s * 1.62, -0.2, 1.1)], [0.22, 0.28, 0.32, 0.26]), 0.3))
+        d.append(("add", _cord([P(s * 0.5, -1.85, 0.5), P(s * 1.0, -1.6, 0.26), P(s * 1.55, -0.95, 0.5)], [0.14, 0.18, 0.16]), 0.1))
         # ears: broad blades, hollow in front
-        b, t = np.array([s * 1.15, 0.5, 1.5]), np.array([s * 1.95, 0.55, 4.3])
+        b, t = np.array([s * 1.15, 0.5, 1.5]), np.array([s * 1.9, 0.55, 3.55])
         side = V(1.0, -0.0, 0.0)
         ax = b * 0.55 + t * 0.45
-        d.append(("add", Loft([(*P(*b), 0.5, 0.95, 0.95), (*P(*ax), fp(0.42, 0.52), 0.85, 0.85), (*P(*(b * 0.2 + t * 0.8)), fp(0.36, 0.5), 0.5, 0.5), (*P(*t), rf(0.31), 0.32, 0.32)], side, n=12, blade=True), 0.2))
-        d.append(("sub", Loft([(*P(*(b + (s * 0.08, -0.62, 0.35))), 0.2, 0.5, 0.5), (*P(*(ax + (0, -0.55, 0))), 0.22, 0.48, 0.48), (*P(*(b * 0.25 + t * 0.75 + (0, -0.5, 0))), 0.12, 0.2, 0.2)], side, n=10, blade=True), 0.08))
+        d.append(("add", Loft([(*P(*b), 0.5, 1.05, 1.05), (*P(*ax), fp(0.42, 0.52), 1.0, 1.0), (*P(*(b * 0.2 + t * 0.8)), fp(0.36, 0.5), 0.56, 0.56), (*P(*t), rf(0.31), 0.32, 0.32)], side, n=12, blade=True), 0.2))
+        d.append(("sub", Loft([(*P(*(b + (s * 0.08, -0.62, 0.35))), 0.2, 0.6, 0.6), (*P(*(ax + (0, -0.55, 0))), 0.24, 0.62, 0.62), (*P(*(b * 0.25 + t * 0.75 + (0, -0.5, 0))), 0.12, 0.2, 0.2)], side, n=10, blade=True), 0.08))
         d.append(("add", lock(P(s * 0.85, -0.05, 1.6), V(s * 0.25, -0.2, 1.0), 1.3, 0.3, V(1, 0, 0), V(s * 0.3, 0.1, 1.0), t=0.3), 0.08))
         # cheek locks in three rows, sweeping back
         for y, a0, L in ((-0.35, 0, 1.7), (0.55, 8, 2.1), (1.5, 0, 2.4)):
@@ -423,6 +425,9 @@ def head_ops(H):
     d.append(("sub", Cone(P(0, -1.9, 0.62), P(0, -0.6, 1.72), 0.14, 0.2), 0.15))  # furrow of the brow
     for x, y, L in ((-0.6, 0.0, 1.5), (0.0, -0.2, 1.7), (0.6, 0.0, 1.5), (-0.35, 0.9, 1.9), (0.35, 0.9, 1.9)):
         d.append(("add", lock(P(x, y, 1.6), V(x * 0.2, 1.0, 0.45), L, 0.4, V(1, 0, 0), V(0, 0.8, -0.5), t=0.32), 0.1))
+    for z, L, n in ((1.1, 2.0, 5), (0.2, 2.1, 5), (-0.7, 2.2, 5)):
+        for x in np.linspace(-1.2, 1.2, n) + (0.25 if z == 0.2 else 0.0):
+            d.append(("add", lock(P(x, 2.05 - 0.28 * x * x + 0.25 * (1.1 - z), z), V(x * 0.3, 0.9, -0.25), L, 0.46, V(1, 0, 0), V(x * 0.1, 0.25, -1.0), t=0.34), 0.12))
     return m, d
 
 
@@ -446,16 +451,12 @@ def hair_ops(H):
         ops.append(("add", lock(a(x, 1.35 + 0.1 * abs(x) + 0.12 * (14.7 - z), z), (x * 0.2, -0.6, -0.6), L, 0.42, (1.0, 0, 0), (-x * 0.2, 0.05, -1.0), t=0.32), 0.12))
     for s in (-1, 1):
         sh, el = A(J["sh"][s], H), A(J["el"][s], H)
-        p, w, n = grip(H, s)
-        fa = _n(p + n * 1.35 - el)
-        out = _n(-fa + _n(el - sh) * 0.6)
-        side = _n(np.cross(fa, el - sh))
-        for k, (q, L) in enumerate(((0.0, 1.7), (0.9, 1.6), (1.8, 1.3))):
-            for e in (-1, 1):
-                ops.append(("add", lock(el + fa * q + side * e * 0.35 - _n(np.cross(side, fa)) * (0.4 if np.cross(side, fa)[2] > 0 else -0.4), out * 0.6 + (0, 0, -0.5), L, 0.38, np.cross(side, out), out * 0.7 + (0, 0, -0.8), t=0.32), 0.12))
+        out = _n((el - sh) + (el - grip(H, s)[0]))
+        for g in (-0.4, 0.4):  # point of the elbow
+            ops.append(("add", lock(el + (0, g, 0.35), out + (0, 0, 0.2), 1.25, 0.5, (0, 1.0, 0), (0, 0, -1.0), t=0.4, wob=0.05), 0.35))
         for g in (-50, 0, 50):  # tufts capping the shoulder
             t = math.radians(g)
-            ops.append(("add", lock(sh + (s * 1.05, -1.0 * math.sin(t), 0.75), (s * 0.8, -0.3 * math.sin(t), -0.3), 1.8, 0.45, (0, 1.0, 0), (s * 0.2, 0, -1.0), t=0.33), 0.15))
+            ops.append(("add", lock(sh + (s * 0.85, -1.0 * math.sin(t), 0.75), (s * 0.6, -0.3 * math.sin(t), -0.7), 1.5, 0.5, (0, 1.0, 0), (-s * 0.1, 0, -1.0), t=0.36), 0.35))
         an, kn = A(J["ankle"][s], H), A(J["knee"][s], H)
         for q in (0.55, 0.78):
             for e in (-1, 1):
@@ -498,7 +499,7 @@ def rod_ops(H):
     ops.append(("add", _cord([r[-1], (r[-1] + mouth) / 2 + (0.05, 0, 0), mouth - (0, 0, 0.3)], [config.fdm_pick(0.31, 0.5)] * 3), 0.05))
     x, y = FISH
     body = [mouth, (x - 0.35, y - 0.35, H + 5.2), (x + 0.15, y - 0.3, H + 3.6), (x + 0.45, y + 0.1, H + 2.2), (x + 0.4, y + 0.3, H + 0.9)]
-    ops += fish_ops(body, 1.12, (-0.75, -0.65, 0.0))
+    ops += fish_ops(body, 1.12, (1.0, -0.15, 0.0))
     rng = np.random.default_rng(8)
     for ring, (rad, L, m, lean) in enumerate(((0.95, 2.1, 7, 0.45), (1.45, 1.6, 10, 0.75))):
         for i in range(m):
@@ -519,6 +520,9 @@ def build(seed=1880):
     R, H, R_top = base_dims(D)
     f = Field((-R - 0.2, -R - 0.2, H - 0.8), (R + 0.2, R + 0.2, H + 24.5), config.vox(0.083))
     f.apply_ops(rocks(H))
+    X, Y, Z = f.grid()  # weather the outer rocks back from the rim, so the sea runs round them
+    edge = np.hypot(X, Y) - (R_top - 0.95) + 0.35 * Noise3(1.3, seed + 9)(X, Y, Z * 1.6)
+    f.d = np.maximum(f.d, edge).astype(np.float32)
     sea(f, H, seed)
     f.apply_ops(shore_life(f, H))
     f.apply_ops(creel_ops(H))
@@ -543,7 +547,7 @@ def build(seed=1880):
     f.d = np.minimum(f.d, g.d)
     del g
     if config.FDM:
-        f.d -= 0.05
+        f.d -= 0.09  # thicker all over
     X, Y, Z = f.grid()
     r = np.hypot(X, Y)
     f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
