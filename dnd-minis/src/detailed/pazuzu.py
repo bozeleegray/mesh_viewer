@@ -27,7 +27,7 @@ from scipy.ndimage import gaussian_filter
 
 from detailkit import config
 from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Box, Displace, Ellipsoid, Field, Func, Noise2, Noise3, Sphere, rot_matrix, smax
+from detailkit.sdf import Box, Displace, Ellipsoid, Field, Func, Noise2, Noise3, Sphere, rot_matrix
 from detailed.canine import FlatCone, _n
 from detailed.folk import Torus
 from detailed.thunderbird import _feather, _grad, _limb
