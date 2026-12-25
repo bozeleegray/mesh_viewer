@@ -9,69 +9,14 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import U, bevel_plate, box, rod
-
-SP = 2.0          # snow plate top height
-
-
-def _plate_boulder(x, y, r, zg, rng):
-    """Low lumpy boulder bedded in the plate: a hull of jittered flattened spheres."""
-    pts = [Manifold.sphere(r * rng.uniform(0.55, 0.8), config.seg(20)).scale((1, 1, 0.6)).translate(
-        (x + o[0], y + o[1], zg + 0.2 + o[2] * 0.5)) for o in rng.normal(0, r * 0.3, (5, 3))]
-    return Manifold.batch_hull(pts) ^ box(x - 3 * r, x + 3 * r, y - 3 * r, y + 3 * r, zg - 0.5, 100)
+from village.vkit import U, box, rod
+from village.vkit_terrain import SNOW as SP, snow_plate  # noqa: F401  (snow_plate is imported from here by the set)
 
 
 def snow_cap(x, y, z, rx, ry, h):
     """Flattened half-ellipsoid of snow lying on a surface at height z."""
     e = Manifold.sphere(1.0, config.seg(20)).scale((rx, ry, h))
     return e.translate((x, y, z)) ^ box(x - rx - 1, x + rx + 1, y - ry - 1, y + ry + 1, z - 0.2, z + h + 1)
-
-
-def snow_plate(hp, rng, keep_out, drifts=4, rocks=3, hy=None):
-    """Snow plate of half-size hp (z 0..SP; hy: half-size along Y if not square) with low drifts,
-    wind-carved sastrugi and snow-capped boulders, all kept off keep_out (a Manifold)."""
-    hx, hy = hp, hy or hp
-    parts = [bevel_plate(-hx, hx, -hy, hy, SP, 0.6)]
-    placed = 0
-    for _ in range(drifts):
-        a, b, c = rng.uniform(4, 7), rng.uniform(2.5, 4), rng.uniform(0.8, 1.4)
-        for _t in range(100):
-            x = rng.uniform(-hx + 0.8 + a, hx - 0.8 - a)
-            y = rng.uniform(-hy + 0.8 + a, hy - 0.8 - a)
-            m = Manifold.sphere(1, config.seg(32)).scale((a, b, c)).rotate((0, 0, rng.uniform(0, 180))).translate((x, y, SP - 0.2))
-            if (m ^ keep_out).is_empty():
-                parts.append(m)
-                break
-    wind = rng.uniform(0, 180)
-    w = fdm_min(0.8, 1.0)
-    sph = Manifold.sphere(1.0, config.seg(12))
-    n_s = int(rng.integers(6, 11))
-    for _ in range(n_s * 6):
-        if n_s <= 0:
-            break
-        L = rng.uniform(3, 6)
-        x, y = rng.uniform(-hx + 3, hx - 3), rng.uniform(-hy + 3, hy - 3)
-        ang = math.radians(wind + rng.uniform(-15, 15))
-        dx, dy = math.cos(ang) * (L / 2 - w / 2), math.sin(ang) * (L / 2 - w / 2)
-        e = sph.scale((w / 2, w / 2, fdm_pick(0.4, 0.9)))
-        r = Manifold.batch_hull([e.translate((x - dx, y - dy, SP - 0.1)), e.translate((x + dx, y + dy, SP - 0.1))])
-        if (r ^ keep_out).is_empty():
-            parts.append(r)
-            n_s -= 1
-    placed = 0
-    for _ in range(rocks * 60):
-        if placed >= rocks:
-            break
-        rr = rng.uniform(1.6, 2.4)
-        x, y = rng.uniform(-hx + 4, hx - 4), rng.uniform(-hy + 4, hy - 4)
-        rock = _plate_boulder(x, y, rr, SP, rng)
-        if rock.is_empty() or not (rock ^ keep_out).is_empty():
-            continue
-        parts.append(rock)
-        cap = Manifold.sphere(1.0, config.seg(20)).scale((rr * 0.7, rr * 0.7, rr * 0.4 * 0.7)).translate((x, y, SP + rr * 0.35))
-        parts.append(cap)
-        placed += 1
-    return U(parts)
 
 
 def flat_rod(p0, p1, hw, hh, normal):

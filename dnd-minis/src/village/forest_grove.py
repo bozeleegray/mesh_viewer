@@ -30,41 +30,20 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import CLEAR, G, T, D, U, bevel_plate, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, rod, \
+from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, rod, \
     shell
 from village.forest_small import _bark_trunk, _roots
 from village.forest_moonwell import _chain, _leaf, _offering_bowl, _rock, _standing_stone, _toadstool
+from village.vkit_organic import leaf_shingle as _leaf_shingle, leaf_shingle_cone
+from village.vkit_terrain import engrave_key, moss_plate
 
 PH = 2.0                 # moss plate height (top surface)
 
 
 # ------------------------------------------------------------------ shared helpers
 def _moss_plate(hx, hy, rng, keep_out, n_tufts=40, n_leaves=26):
-    """Plate (half-sizes hx, hy) with a 45-degree top bevel, moss tufts and (resin) fallen leaves, keeping
-    clear of keep_out discs [(x, y, r)]."""
-    plate = bevel_plate(-hx, hx, -hy, hy, PH, 0.6)
-
-    def free(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < hx - r - 0.8 \
-            and abs(y) < hy - r - 0.8
-    tufts, leaves = [], []
-    for _ in range(600):
-        x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-        r = float(rng.uniform(1.0, 2.2))
-        if free(x, y, r):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= n_tufts:
-            break
-    if not config.FDM:
-        for _ in range(600):
-            x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-            if free(x, y, 1.8):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.7, 0.85, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, PH - 0.05)))
-            if len(leaves) >= n_leaves:
-                break
-    return U([plate] + tufts + leaves)
+    """Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate) keeping clear of keep_out discs [(x, y, r)]."""
+    return moss_plate(hx, hy, rng, keep_out, n_tuft=n_tufts, n_leaf=n_leaves)
 
 
 def _lancet(w, h, z0, R=None, n=10):
@@ -93,21 +72,6 @@ def _radial_cut(w, h, z0, ang, r_ref, r0, r1):
     a = _lancet_prism(w * r0 / r_ref, h, z0, -r0 - 0.01, -r0)
     b = _lancet_prism(w * r1 / r_ref, h, z0, -r1, -r1 + 0.01)
     return Manifold.batch_hull([a, b]).rotate((0, 0, ang + 90.0))
-
-
-def _leaf_shingle(p, d, n, L, W, t, lift=8.0):
-    """Pointed leaf shingle lying on a surface: base at p, tip pointing along unit d (down-slope), face
-    normal n. Tip lifted by `lift` degrees off the surface; a raised midrib on top."""
-    sg = config.seg(16)
-    blade = Manifold.batch_hull([cyl(0, 0, -t / 2, 1.0, t, sg).scale((L * 0.42, W / 2, 1.0)).translate((L * 0.45, 0, 0)),
-                                 Manifold.sphere(t / 2, config.seg(12)).translate((L, 0, 0))])
-    rib = rod((0.6, 0, t / 2 - 0.15), (L * 0.85, 0, t / 2 - 0.15), fdm_pick(0.35, 0.5), config.seg(8))
-    lf = U([blade, rib]).rotate((0, -lift, 0))
-    d = np.asarray(d, float)
-    n = np.asarray(n, float)
-    y = np.cross(n, d)
-    M = np.hstack([np.stack([d, y, n], 1), np.asarray(p, float).reshape(3, 1)])
-    return lf.transform(M)
 
 
 def _leaf_cluster(c, rng, n=14, rad=4.0, size=(2.8, 3.8)):
@@ -288,7 +252,7 @@ def forest_council_hall(seed=319):
                _toadstool(33.0, 26.0, PH - 0.2, 2.4, 1.6), _toadstool(26.0, -33.0, PH - 0.2, 1.8, 1.3)]
     keep = [(0, 0, 37.5), (-33, -25, 3.0), (33, 26, 2.5), (26, -33, 2.0)]
     plate = _moss_plate(hx, hx, rng, keep, n_tufts=20, n_leaves=14)
-    base = U([plate, shell_, floor, sill, table] + pillars + thrones + path + shrooms) ^ box(-hx, hx, -hx, hx, -1, 200)
+    base = U([plate, shell_, floor, sill, table] + pillars + thrones + path + shrooms) ^ box(-hx, hx, -hx, hx, 0, 200)
 
     # ---- canopy: 45-degree cone of leaf shingles, ring lip inside the wall, bud finial
     P = math.radians(45.0)
@@ -308,35 +272,14 @@ def forest_council_hall(seed=319):
     lip = cyl(0, 0, z_e, r_hi, z_u(r_lo) - z_e + 1.5, sg) - cyl(0, 0, z_e - 1, r_lo, 80, sg)
     lip = lip - Manifold.revolve(CrossSection([[(0.0, z_u(0.0) + tv), (r_e + 5, z_u(r_e + 5) + tv), (r_e + 5, 200), (0, 200)]]),
                                  config.seg(128))
-    # leaf shingles in rows from the eave to the crown
-    L, Wd, t = 6.2, 3.8, fdm_pick(0.9, 1.3)
-    leaves = []
-    s_len = r_e / math.cos(P)
-    k = 0
-    s = 2.2
-    while s < s_len - 4.0:
-        r = r_e - (s + L * 0.8) * math.cos(P)
-        if r < 5.0:
-            break
-        n = max(5, int(2 * math.pi * r / (Wd * 0.82)))
-        off = 0.5 * (k % 2)
-        for j in range(n):
-            phi = 2 * math.pi * (j + off + rng.uniform(-0.08, 0.08)) / n
-            u = np.array([math.cos(phi), math.sin(phi), 0.0])
-            dvec = u * math.cos(P) + np.array([0, 0, -math.sin(P)])
-            nvec = u * math.sin(P) + np.array([0, 0, math.cos(P)])
-            p = np.array([r * math.cos(phi), r * math.sin(phi), z_u(r) + tv]) - 0.25 * nvec
-            Lk = L * float(rng.uniform(0.92, 1.08))
-            leaves.append(_leaf_shingle(p, dvec, nvec, Lk, Wd * float(rng.uniform(0.92, 1.08)), t))
-        s += 3.3
-        k += 1
+    leaves = leaf_shingle_cone(r_e, lambda r: z_u(r) + tv, rng, pitch=45.0)
     z_top = z_u(0.0) + tv
     bud = Manifold.sphere(1.0, config.seg(24)).scale((4.6, 4.6, 4.4)).translate((0, 0, z_top - 1.2))
     sprout = _chain([(0, 0, z_top + 1.5), (0.6, 0.3, z_top + 4.5), (1.8, 0.6, z_top + 6.5), (3.2, 0.4, z_top + 7.2)],
                     [1.1, 0.9, 0.75, 0.65], config.seg(12))
     sprout_leaves = [_leaf((1.0, 0.4, z_top + 4.0), 150.0, 30.0, 2.6), _leaf((2.4, 0.5, z_top + 6.8), 10.0, 30.0, 2.4)]
     canopy = U([cone, lip, bud, sprout] + leaves + sprout_leaves) ^ box(-hx, hx, -hx, hx, z_e - 0.01, 300)
-    return {"base": base, "canopy": canopy}
+    return {"base": engrave_key(base, "forest_council_hall", 3 * G, 3 * G), "canopy": canopy}
 
 
 forest_council_hall.open_view = (("canopy",),)

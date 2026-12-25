@@ -26,6 +26,8 @@ from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 from village.buildings import BUILDINGS, G  # noqa: E402
 from village.vkit import clean  # noqa: E402
+from village.vkit_terrain import ENGRAVED  # noqa: E402
+from detailkit.engrave import DEPTH as ENGRAVE_DEPTH  # noqa: E402
 from village.props import PROPS  # noqa: E402
 
 
@@ -65,9 +67,12 @@ def main(argv=None):
         fx, fy = nx * G / 2, ny * G / 2
         tris = 0
         for pn, m in pieces.items():
-            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls)
-            tris += rep["tris"]
             z0 = m.bounding_box()[2]
+            # the key engraved under a base piece is relief on a solid base, not thin walls: measure above it,
+            # as build_detail.py does
+            skip = ENGRAVE_DEPTH + 0.1 if k in ENGRAVED and abs(z0) < 0.01 else None
+            ok, rep = validate(m, footprint_box=(-fx, fx, -fy, fy), size_class=cls, skip_below_z=skip)
+            tris += rep["tris"]
             out = os.path.join(HERE, "..", "stl", "village", f"{k}_{pn}{suffix}.stl")
             os.makedirs(os.path.dirname(out), exist_ok=True)
             to_trimesh(m.translate((0, 0, -z0))).export(out)

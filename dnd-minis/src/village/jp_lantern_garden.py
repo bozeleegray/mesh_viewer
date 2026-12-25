@@ -15,6 +15,7 @@ from manifold3d import CrossSection, Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import G, D, U, bevel_plate, box, cyl, prism, rod
+from village.vkit_terrain import engrave_key, rake_cuts, rake_spec
 
 HP = G - 0.3                           # plate half size
 PH = 3.2                               # plate top
@@ -64,18 +65,11 @@ def _plate(rng):
     plate = bevel_plate(-HP, HP, -HP, HP, PH, 0.6)
     # pond basin and water surface
     plate = plate - _pond_solid(ZW, PH + 1)
-    gw, pitch, dep = fdm_pick((0.4, 1.1, 0.3), (0.8, 2.6, 0.3))
+    gw, pitch, dep = rake_spec()
     keep = [(LA[0], LA[1], 5.2), (PINE[0], PINE[1], 4.2), (-1.0, 19.0, 7.5), (-21.0, -1.0, 4.0)]
-    lines = [box(-HP + 1.6, HP - 1.6, y - gw / 2, y + gw / 2, PH - dep, PH + 0.1)
-             for y in np.arange(-HP + 2.0, HP - 1.6, pitch)]
-    clear = [cyl(x, y, PH - 1, r + pitch * 1.6, 2, 40) for x, y, r in keep]
-    clear.append(_pond_solid(PH - 1, PH + 1, grow=2.2))
-    clear.append(box(-3.4, 3.4, -HP, -6.0, PH - 1, PH + 1))           # stepping-stone strip
-    cuts = [D(U(lines), clear)]
-    for x, y, r in keep:
-        for k in (0, 1):
-            rr = r + 0.6 + k * pitch
-            cuts.append(cyl(x, y, PH - dep, rr + gw / 2, dep + 0.2, 40) - cyl(x, y, PH - dep - 0.1, rr - gw / 2, dep + 0.4, 40))
+    # FDM: the straight lines stop short of the line raked round the pond, which would leave slivers between them
+    clear = [_pond_solid(PH - 1, PH + 1, grow=fdm_pick(2.2, 4.6)), box(-3.4, 3.4, -HP, -6.0, PH - 1, PH + 1)]   # pond, stepping-stone strip
+    cuts = rake_cuts(-HP + 1.6, HP - 1.6, np.arange(-HP + 2.0, HP - 1.6, pitch), PH, keep, clear)
     # one rake line following the pond edge
     edge = _pond_solid(PH - dep, PH + 0.1, grow=2.2 + 0.6 + gw / 2) - _pond_solid(PH - dep - 0.1, PH + 0.2, grow=2.2 + 0.6 - gw / 2)
     cuts.append(edge)
@@ -353,7 +347,7 @@ def jp_lantern_garden(seed=249):
              _lantern_pedestal(*LA), _lantern_umbrella(*LB), _pine(*PINE, rng)]
     for x, y, rx, ry, h, yaw in ROCKS:
         parts.append(rock(x, y, PH, rx, ry, h, rng, yaw=yaw))
-    return {"garden": U(parts)}
+    return {"garden": engrave_key(U(parts), "jp_lantern_garden", 2 * G, 2 * G)}
 
 
 JP_LANTERN_GARDEN = {

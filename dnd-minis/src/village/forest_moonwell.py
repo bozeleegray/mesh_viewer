@@ -19,7 +19,9 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import G, D, U, bevel_plate, box, cyl, cyl_y, rod
+from village.vkit import G, D, U, box, cyl, cyl_y, rod
+from village.vkit_organic import chain as _chain, leaf as _leaf
+from village.vkit_terrain import moss_plate
 
 PH = 2.0                 # moss plate height (top surface)
 HP = G - 0.2             # plate half-width (2x2)
@@ -30,14 +32,6 @@ H_ARCH = 46.0            # bough apex above the plate
 
 
 # ------------------------------------------------------------------ helpers
-def _chain(pts, r, seg=None):
-    """Rods through a polyline with spheres at the joints. r: one radius or one per point."""
-    rs = [r] * len(pts) if np.isscalar(r) else list(r)
-    s = seg or config.seg(20)
-    return U([Manifold.batch_hull([Manifold.sphere(ra, s).translate(tuple(p)), Manifold.sphere(rb, s).translate(tuple(q))])
-              for p, q, ra, rb in zip(pts[:-1], pts[1:], rs[:-1], rs[1:])])
-
-
 def _toadstool(x, y, z, h, rc, rs=None):
     """Small mushroom: the cap underside rises at 45 degrees from the stalk to the rim."""
     rs = rs if rs is not None else config.r_haft(max(0.5, rc * 0.35))
@@ -46,18 +40,6 @@ def _toadstool(x, y, z, h, rc, rs=None):
     prof = [(0.0, -0.3), (rs * 1.15, -0.3), (rs, h * 0.5), (rs, h), (rc, rim), (rc, rim + 0.5),
             (rc * 0.8, rim + rc * 0.45), (rc * 0.4, rim + rc * 0.68), (0.0, rim + rc * 0.72)]
     return Manifold.revolve(CrossSection([prof]), config.seg(24)).translate((x, y, z))
-
-
-def _leaf(p, yaw, tilt, size, t=None):
-    """One leaf: an elliptic plate t thick (1.0 mm resin, 1.3 mm FDM) with square edges (a lens-shaped
-    leaf thins to nothing at its rim) and a low dome on top, pitched up by tilt degrees towards its tip
-    so no face looks straight down."""
-    t = t or fdm_pick(1.0, 1.3)
-    sg = config.seg(20)
-    plate = cyl(0, 0, -t / 2, 1.0, t, sg).scale((size, size * 0.48, 1.0))
-    dome = Manifold.sphere(1.0, config.seg(16)).scale((size * 0.8, size * 0.32, 0.35)).translate((0, 0, t / 2 - 0.1))
-    lf = U([plate, dome]).translate((size * 0.85, 0, 0))
-    return lf.rotate((0, -tilt, yaw)).translate(tuple(p))
 
 
 def _crescent_pts(r, w0, w1, n=9, a0=55.0, a1=305.0):
@@ -83,32 +65,9 @@ def _rock(x, y, z, rx, ry, h, rng, yaw=0.0):
     return r.rotate((0, 0, yaw)).translate((x, y, z))
 
 
-def _keep(x, y, r, keep_out):
-    return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < HP - r - 0.8 and abs(y) < HP - r - 0.8
-
-
 def _moss_plate(rng, keep_out):
-    """2x2 plate with a 45-degree top bevel, moss tufts and (resin) fallen leaves, keeping clear of keep_out
-    discs [(x, y, r)]."""
-    plate = bevel_plate(-HP, HP, -HP, HP, PH, 0.6)
-    tufts, leaves = [], []
-    for _ in range(300):
-        x, y = rng.uniform(-HP, HP, 2)
-        r = float(rng.uniform(1.0, 2.2))
-        if _keep(x, y, r, keep_out):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= 34:
-            break
-    if not config.FDM:
-        for _ in range(300):
-            x, y = rng.uniform(-HP, HP, 2)
-            if _keep(x, y, 1.8, keep_out):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.7, 0.85, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, PH - 0.05)))
-            if len(leaves) >= 22:
-                break
-    return U([plate] + tufts + leaves)
+    """2x2 moss plate (vkit_terrain.moss_plate) keeping clear of keep_out discs [(x, y, r)]."""
+    return moss_plate(HP, HP, rng, keep_out, n_tuft=34, n_leaf=22, tries=300)
 
 
 # ------------------------------------------------------------------ pool

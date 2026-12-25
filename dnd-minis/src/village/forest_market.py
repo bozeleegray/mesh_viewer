@@ -23,11 +23,12 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import D, U, bevel_plate, box, cyl, cyl_x, prism, rod
+from village.vkit import D, U, box, cyl, cyl_x, prism, rod
 from village.forest_moonwell import _leaf, _rock
 from village.forest_small import _bark_trunk, _chain, _roots, toadstool
 from village.stilts import PIN_H, SOCKET_EXTRA, _pin, ladder, lashing, pin_r
 from village.swamp_walks import _coil, _deck, _rope
+from village.vkit_terrain import moss_plate
 
 PH = 2.0                 # moss plate height (top surface)
 HX, HY = 37.3, 24.6      # deck half-sizes
@@ -43,32 +44,9 @@ FX, FY = 3 * 25.4 / 2 - 0.05, 2 * 25.4 / 2 - 0.05
 
 
 # ------------------------------------------------------------------ helpers
-def _keep(x, y, r, keep_out, hx, hy):
-    return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and abs(x) < hx - r - 0.8 and abs(y) < hy - r - 0.8
-
-
 def _plate(hx, hy, rng, keep_out):
-    """Moss plate with a 45-degree top bevel, moss tufts and (resin) fallen leaves, clear of keep_out
-    discs [(x, y, r)] (copy of forest_moonwell._moss_plate with separate half-widths)."""
-    plate = bevel_plate(-hx, hx, -hy, hy, PH, 0.6)
-    tufts, leaves = [], []
-    for _ in range(900):
-        x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-        r = float(rng.uniform(1.0, 2.2))
-        if _keep(x, y, r, keep_out, hx, hy):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, PH - 0.1)))
-        if len(tufts) >= 50:
-            break
-    if not config.FDM:
-        for _ in range(900):
-            x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-            if _keep(x, y, 1.8, keep_out, hx, hy):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((1.7, 0.85, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, PH - 0.05)))
-            if len(leaves) >= 30:
-                break
-    return U([plate] + tufts + leaves)
+    """Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate), clear of keep_out discs [(x, y, r)]."""
+    return moss_plate(hx, hy, rng, keep_out, n_tuft=50, n_leaf=30, tries=900)
 
 
 def _lantern(x, y, lz, r=1.0, h=3.6, cord=2.0):
