@@ -105,6 +105,7 @@ HP = {
     "gas_spore_fungus": None,  # no SRD stat block
     "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
+    "poltergeist": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",

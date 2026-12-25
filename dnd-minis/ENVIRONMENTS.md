@@ -1118,7 +1118,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (84)
+## ruins (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1185,6 +1185,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Redcap | `redcap` | monster | S | repo |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Scarecrow | `scarecrow` | monster | M | repo |
@@ -1408,7 +1409,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (49)
+## tomb (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1450,6 +1451,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Pixiu | `pixiu` | monster | M | repo |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -1563,7 +1565,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (145)
+## urban (146)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1654,6 +1656,7 @@ Figures tagged `any` are listed once, at the end.
 | Oni | `oni` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
+| Poltergeist | `poltergeist` | monster | M | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
