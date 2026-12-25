@@ -365,6 +365,7 @@ ENVIRONMENTS = {
     "likho": ("repo", ["forest", "feywild", "shadowfell"]),
     "zmey": ("repo", ["mountain", "hills", "forest"]),
     "kapre": ("repo", ["forest", "jungle"]),
+    "frost_giant": ("srd", ["arctic", "mountain"]),
     "intellect_devourer": ("repo", ["caves", "underdark"]),
     "nothic": ("repo", ["caves", "underdark"]),
     "purple_worm": ("repo", ["caves", "underdark"]),
