@@ -485,6 +485,7 @@ MODELS = {"ooze": "detailed.ooze", "giant_spider": "detailed.giant_spider", "wol
           "pteranodon": "detailed.pteranodon",
           "rhinoceros": "detailed.rhinoceros",
           "triceratops": "detailed.triceratops",
+          "mammoth": "detailed.mammoth",
           "swarm_of_rats": "detailed.swarm_of_rats",
           "air_elemental": "detailed.air_elemental", "earth_elemental": "detailed.earth_elemental",
           "fire_elemental": "detailed.fire_elemental", "water_elemental": "detailed.water_elemental",
