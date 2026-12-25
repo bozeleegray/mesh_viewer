@@ -21,6 +21,7 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import math
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
@@ -46,14 +47,14 @@ BODY = [(0, -8.2, 9.6, 3.0, 1.5, 1.5), (0, -6.4, 9.5, 4.3, 2.1, 2.2), (0, -3.6, 
 TAIL = [(0, 11.6, 7.2), (0.2, 15.4, 8.9), (0.7, 18.7, 12.7), (1.5, 20.2, 18.0), (2.4, 18.9, 24.0), (3.2, 14.3, 29.6)]
 VES, STING = (3.6, 10.5, 32.6), [(3.8, 8.0, 33.6), (3.9, 5.2, 33.7), (3.9, 2.9, 32.3), (3.8, 1.9, 29.8)]
 # legs: coxa, then knee, end of the patella, ankle and foot
-LEGS = {-1: [((-3.2, -6.6, 8.4), (-8.6, -10.8, 14.6), (-11.6, -13.4, 12.2), (-13.0, -15.0, 6.6), (-13.3, -15.6, 4.4)),
-             ((-4.0, -3.8, 7.6), (-11.4, -5.0, 13.4), (-15.2, -5.7, 10.0), (-18.4, -6.4, 2.6), (-20.0, -6.7, 0.7)),
-             ((-4.4, -1.0, 7.0), (-11.6, 1.7, 12.6), (-15.4, 3.2, 9.2), (-18.6, 4.4, 2.4), (-20.2, 5.0, 0.7)),
-             ((-4.4, 1.6, 6.6), (-10.0, 7.4, 11.6), (-12.8, 9.9, 8.2), (-15.6, 12.2, 2.3), (-16.8, 13.2, 0.7))],
-        1: [((3.2, -6.6, 8.4), (9.0, -9.4, 15.0), (12.4, -11.2, 12.8), (14.4, -12.6, 7.6), (15.0, -13.2, 5.6)),
-            ((4.0, -3.8, 7.6), (11.6, -4.0, 13.2), (15.4, -4.3, 9.8), (18.7, -4.6, 2.6), (20.4, -4.8, 0.7)),
-            ((4.4, -1.0, 7.0), (11.2, 2.9, 12.8), (14.8, 5.0, 9.4), (17.9, 6.9, 2.4), (19.3, 7.7, 0.7)),
-            ((4.4, 1.6, 6.6), (8.8, 8.3, 11.8), (11.2, 11.6, 8.4), (13.7, 14.7, 2.3), (14.6, 15.9, 0.7))]}
+LEGS = {-1: [((-3.2, -6.6, 8.4), (-8.6, -10.8, 14.6), (-11.6, -13.4, 12.2), (-13.0, -15.0, 6.6), (-13.3, -15.2, 3.75)),
+             ((-4.0, -3.8, 7.6), (-11.4, -5.0, 13.4), (-15.2, -5.7, 10.0), (-18.4, -6.4, 2.6), (-20.0, -6.7, 0.25)),
+             ((-4.4, -1.0, 7.0), (-11.6, 1.7, 12.6), (-15.4, 3.2, 9.2), (-18.6, 4.4, 2.4), (-20.2, 5.0, 0.25)),
+             ((-4.4, 1.6, 6.6), (-10.0, 7.4, 11.6), (-12.8, 9.9, 8.2), (-15.6, 12.2, 2.3), (-16.8, 13.2, 0.25))],
+        1: [((3.2, -6.6, 8.4), (9.0, -9.4, 15.0), (12.4, -11.2, 12.8), (14.4, -12.6, 7.6), (15.0, -13.0, 5.1)),
+            ((4.0, -3.8, 7.6), (11.6, -4.0, 13.2), (15.4, -4.3, 9.8), (18.7, -4.6, 2.6), (20.4, -4.8, 0.25)),
+            ((4.4, -1.0, 7.0), (11.2, 2.9, 12.8), (14.8, 5.0, 9.4), (17.9, 6.9, 2.4), (19.3, 7.7, 0.25)),
+            ((4.4, 1.6, 6.6), (8.8, 8.3, 11.8), (11.2, 11.6, 8.4), (13.7, 14.7, 2.3), (14.6, 15.9, 0.25))]}
 # archer: the shot runs from the nock N to the grip G
 NOCK, GRIP = np.array([-2.5, -6.0, 25.1]), np.array([1.7, -18.2, 24.4])
 AIM = _n(GRIP - NOCK)
@@ -70,12 +71,19 @@ def yaw_of(d):
     return math.degrees(math.atan2(d[0], -d[1]))
 
 
+def limb(ops, *a, **kw):
+    """`arthro.jointed_ops` with the radius of each segment on a smooth curve, not straight between five knots."""
+    for g in jointed_ops(ops, *a, **kw):
+        t = np.linspace(0, 1, 33)
+        g.ts, g.rs = t, PchipInterpolator(g.ts, g.rs)(t)
+
+
 class Plated(Swept):
     """The scorpion's trunk: a carapace, then n lapped tergites, granular and keeled, over pleated flanks."""
 
     def __init__(self, rows, n, seed):
         super().__init__(rows, (0, 0, 1.0))
-        self.n, self.pad, self.noise = n, 0.6, Noise3(0.42, seed)
+        self.n, self.pad, self.noise = n, 0.9, Noise3(0.6, seed)
         self.s0 = 6.0  # the carapace's rear edge
 
     def __call__(self, X, Y, Z):
@@ -92,8 +100,9 @@ class Plated(Swept):
         back = 1 - _smoothstep(1.32, 1.42, th)  # the plates end in a free edge on the flank
         x = np.abs(P[:, 0])
         keel = sum(np.clip(1 - np.abs(x - c) / 0.3, 0, 1) for c in (0.0, 1.9)) * _smoothstep(0.1, 0.35, p)
-        gran = np.clip(self.noise(P[:, 0], P[:, 1], P[:, 2]) * 1.6, 0, 1)
-        h = back * (0.18 + 0.42 * lip + config.fdm_pick(0.22, 0.26) * keel + config.fdm_pick(0.16, 0.0) * gran)
+        gran = _smoothstep(0.15, 0.5, self.noise(P[:, 0], P[:, 1], P[:, 2]))
+        gran *= np.clip(1.6 - 1.6 * p, 0, 1)  # smooth toward the lip
+        h = back * (0.1 + 0.62 * lip + config.fdm_pick(0.2, 0.26) * keel + config.fdm_pick(0.12, 0.0) * gran)
         side = _smoothstep(1.4, 1.5, th) * (1 - _smoothstep(2.0, 2.2, th))
         h = h + side * 0.13 * np.sin(q * 6 * math.pi)  # pleats of the membrane
         belly = _smoothstep(2.1, 2.25, th)
@@ -136,7 +145,9 @@ def scorpion_ops(H):
     for s in (-1, 1):  # side eyes in a row on the carapace's front corner; stubs of the palps
         for k in range(3):
             ops.append(("add", Sphere(Z((s * (3.3 + 0.35 * k), -7.7 + 0.75 * k, 10.7 + 0.05 * k)), 0.36), 0.05))
-        ops.append(("add", cord([Z((s * 1.4, -8.4, 8.8)), Z((s * 2.2, -10.4, 9.2)), Z((s * 1.6, -12.0, 8.2)), Z((s * 0.9, -12.5, 7.2))], [1.0, 0.95, 0.7, 0.4]), 0.25))
+        ops.append(("add", cord([Z((s * 1.3, -8.2, 8.9)), Z((s * 1.6, -9.8, 8.8)), Z((s * 1.5, -10.8, 8.3))], [1.05, 1.1, 0.85]), 0.25))
+        for dx, dz in ((0.45, 0.15), (-0.4, -0.35)):  # two short fingers to each jaw
+            ops.append(("add", cord([Z((s * 1.5, -10.6, 8.3)), Z((s * (1.5 + dx), -11.6, 7.9 + dz)), Z((s * (1.45 + dx * 0.4), -12.2, 7.1 + dz))], [0.6, 0.48, 0.32]), 0.08))
         # comb organs under the body
         ops.append(("add", cord([Z((s * 0.8, 2.0, 5.0)), Z((s * 3.0, 3.4, 4.4)), Z((s * 5.0, 5.4, 4.2))], [0.6, 0.6, 0.5]), 0.2))
     # legs
@@ -146,8 +157,8 @@ def scorpion_ops(H):
             c = a + (k - a) * 0.27 + (0, 0, -0.7)
             out = _n(((k - a)[0], (k - a)[1], 0))
             m = f + (t - f) * 0.45
-            jointed_ops(ops, [a, c, k, p, t, m, f], [(1.35, 1.4, 1.15, 0.5), (1.0, 1.5, 1.05, 0.42), (0.95, 1.2, 0.92, 0.45), (0.8, 0.95, 0.72, 0.35), (0.62, 0.66, 0.58, 0.5), (0.52, 0.56, 0.48, 0.5)],
-                        up=(0, 0, 1.0), flat=[1.0, 0.8, 0.82, 0.85, 0.95, 1.0], k_base=0.5, keels=fp([0, 4, 4, 2, 0, 0], 0), keel_amp=0.13)
+            limb(ops, [a, c, k, p, t, m, f], [(1.35, 1.4, 1.15, 0.5), (1.0, 1.5, 1.05, 0.42), (0.95, 1.2, 0.92, 0.45), (0.8, 0.95, 0.72, 0.35), (0.62, 0.66, 0.58, 0.5), (0.52, 0.56, 0.48, 0.5)],
+                        up=(0, 0, 1.0), flat=[1.0, 0.8, 0.82, 0.85, 0.95, 1.0], k_base=0.5, keels=fp([0, 4, 4, 2, 0, 0], 0), keel_amp=0.2)
             si = np.cross(out, (0, 0, 1.0))
             for q0, u in ((k, 0.75), (p, 0.6)):  # spurs over the knee and shin joints
                 ops.append(("add", Cone(q0 + (0, 0, u * 0.6), q0 + out * 0.8 + (0, 0, u * 1.75), 0.45, rf(0.28)), 0.12))
@@ -161,7 +172,7 @@ def scorpion_ops(H):
     T = [Z(q) for q in TAIL]
     dors = lambda i: np.cross((1.0, 0, 0), T[i + 1] - T[i]) * 1.0  # noqa: E731
     prof = [(2.0, 2.25, 2.0, 0.55), (1.9, 2.15, 1.95, 0.55), (1.85, 2.1, 1.85, 0.55), (1.75, 2.0, 1.75, 0.55), (1.65, 1.95, 1.6, 0.5)]
-    jointed_ops(ops, T, prof, up=dors, flat=0.94, k_base=0.6, k_rest=0.05, keels=4, keel_amp=fp(0.24, 0.26), square=3.2, keel_phase=math.pi, membrane=0.95)
+    limb(ops, T, prof, up=dors, flat=0.94, k_base=0.6, k_rest=0.05, keels=4, keel_amp=fp(0.24, 0.26), square=3.2, keel_phase=math.pi, membrane=0.95)
     for i in range(5):
         a, b = T[i], T[i + 1]
         d = _n(b - a)
@@ -174,6 +185,13 @@ def scorpion_ops(H):
             for u, h in ((0.24, 0.35), (0.42, 0.45), (0.6, 0.55), (0.79, 0.85)):
                 q = a + d * L * u + (o * 0.72 + si * sg * 0.72) * r * 0.98
                 ops.append(("add", Cone(q, q + (o * 0.8 + si * sg * 0.45) * h + d * h * 0.7, fp(0.4, 0.55), rf(0.28)), 0.1))
+        for sg in (-1, 1):  # granules along the two lower keels
+            for u in np.linspace(0.2, 0.84, fp(7, 4)):
+                q = a + d * L * u + (-o * 0.76 + si * sg * 0.76) * r * (0.9 + 0.12 * math.sin(math.pi * u))
+                ops.append(("add", Sphere(q, fp(0.36, 0.55)), 0.08))
+        if not config.FDM:
+            q = [a + d * L * u - o * r * 0.94 * (0.9 + 0.1 * math.sin(math.pi * u)) for u in (0.18, 0.5, 0.84)]
+            ops.append(("add", cord(q, [0.28, 0.34, 0.28]), 0.1))
     # sting
     V, S = Z(VES), [Z(q) for q in STING]
     d5 = _n(V - T[-1])
@@ -242,7 +260,7 @@ def torso_ops(H):
                 ("add", cord([P(s * 0.4, -1.5, 2.75), P(s * 2.0, -1.55, 3.05), P(s * 3.6, -0.6, 2.9)], [0.42, 0.4, 0.38]), 0.2),  # collarbone
                 ("sub", Sphere(P(s * 2.1, -2.75, 0.75), fp(0.12, 0.05)), 0.03), ("add", Sphere(P(s * 2.1, -2.62, 0.75), 0.24), 0.05)]
         for k in range(3):  # ribs under the arm, belly
-            ops.append(("add", cord([P(s * (3.3 - 0.15 * k), -0.6, -0.7 - 0.85 * k), P(s * (2.7 - 0.2 * k), -1.65, -1.25 - 0.85 * k)], [0.36, 0.3]), 0.25))
+            ops.append(("add", cord([P(s * (3.3 - 0.15 * k), -0.6, -0.7 - 0.85 * k), P(s * (2.7 - 0.2 * k), -1.65, -1.25 - 0.85 * k)], [0.3, 0.26]), 0.4))
             ops.append(("add", Ellipsoid(P(s * 0.78, -2.0 + 0.1 * k, -0.9 - 1.2 * k), (0.78, 0.5, 0.58), R), 0.14))
     # baldric from his right shoulder to the left hip, plaque on the chest
     path = [(-2.6, 0.6, 3.75), (-2.3, -1.3, 3.1), (-1.2, -2.75, 1.5), (0.6, -2.7, -0.7), (2.3, -1.75, -3.0), (3.0, 0.2, -3.6), (2.0, 2.2, -2.0), (0.0, 2.75, 0.8), (-1.8, 2.1, 3.0), (-2.6, 0.6, 3.75)]
@@ -276,23 +294,23 @@ def quiver_ops(P, R):
 
 
 def kilt_ops(H):
-    """Studded belt over three tiers of long fleece tufts, falling over the front of the carapace."""
+    """Studded belt over four tiers of fleece tufts, falling over the front of the carapace."""
     C = np.array([0, -4.1, H])
     rf = config.r_feature
-    ops = [("add", Loft([(0, -4.1, H + 13.4, 3.2, 2.7, 2.7), (0, -4.1, H + 11.8, 3.8, 3.5, 3.4), (0, -4.0, H + 9.8, 4.3, 4.2, 4.2)], (0, 1.0, 0), cap=0.3), 0.5)]
-    for tier, (z, a, b, n, L) in enumerate(((10.5, 4.1, 4.0, 20, 2.9), (11.9, 3.75, 3.4, 18, 2.8), (13.2, 3.3, 2.75, 16, 2.6))):
+    ops = [("add", Loft([(0, -4.1, H + 13.4, 3.0, 2.5, 2.5), (0, -4.1, H + 11.8, 3.5, 3.2, 3.1), (0, -4.0, H + 9.8, 4.0, 3.9, 3.9)], (0, 1.0, 0), cap=0.3), 0.5)]
+    for tier, (z, a, b, n, L) in enumerate(((9.9, 4.2, 4.1, 18, 2.3), (10.95, 3.95, 3.8, 17, 2.3), (12.0, 3.65, 3.4, 16, 2.3), (13.0, 3.3, 2.9, 15, 2.2))):
         for i in range(n):
             g = 2 * math.pi * (i + 0.5 * (tier % 2)) / n
             o = np.array([math.sin(g), -math.cos(g), 0])
             q = C + (o[0] * a, o[1] * b, z)
             side = np.array([math.cos(g), math.sin(g), 0])
-            ops.append(("add", lock(q, _n(o * 0.6 - (0, 0, 1.0)), L, 0.72, side, _n(o * 0.42 - (0, 0, 1.0)), t=0.5, wob=0.05 * (-1) ** i), 0.08))
+            ops.append(("add", lock(q, _n(o * 0.6 - (0, 0, 1.0)), L, 0.7, side, _n(o * 0.75 - (0, 0, 0.8)), t=0.55, wob=0.0), 0.03))
     B = lambda g, z, k=0.0: C + (math.sin(g) * (3.3 + k), -math.cos(g) * (2.75 + k), z)  # noqa: E731
     for z in (13.3, 14.7):
         ops.append(("add", cord([B(g, z) for g in np.linspace(0, 2 * math.pi, 21)], [0.36] * 21), 0.08))
     ops.append(("add", Loft([(0, -4.1, H + 13.2, 3.25, 2.7, 2.7), (0, -4.1, H + 14.8, 3.2, 2.65, 2.65)], (0, 1.0, 0), cap=0.1), 0.1))
     for i in range(14):
-        ops.append(("add", Sphere(B(2 * math.pi * i / 14, 14.0, 0.05), rf(0.45)), 0.05))
+        ops.append(("add", Sphere(B(2 * math.pi * i / 14, 14.0, 0.25), 0.55), 0.05))
     # sash end hanging in front, fringed
     ops.append(("add", Loft([(0.6, -7.0, H + 13.6, 0.4, 0.8, 0.8), (0.8, -8.1, H + 11.6, 0.42, 0.95, 0.95), (0.9, -9.0, H + 9.0, 0.42, 1.1, 1.1)], (1.0, 0, 0), blade=True), 0.1))
     for k in (-0.75, 0.0, 0.75):
@@ -478,8 +496,8 @@ def post_ops(a, b):
         x, y = sum(q[k] * u[k] for k in range(3)), sum(q[k] * v[k] for k in range(3))
         th = np.arctan2(y, x)
         rr = np.sqrt(x * x + y * y)
-        frac = 0.9 * np.abs(np.mod(th * 2.4 + 0.6 * np.sin(5 * th), 2.0) - 1.0)
-        return np.maximum(rr - r - 0.09 * np.sin(9 * th + 0.5 * np.sin(s * 0.9)), np.maximum(frac * 1.6 - s, s - L))
+        frac = 0.9 * np.abs(np.mod(th * 9 / (2 * math.pi) + 0.5, 1.0) * 2 - 1) * (0.8 + 0.3 * np.sin(2 * th)) * np.clip(rr / 0.8, 0, 1)
+        return np.maximum(rr - r - 0.09 * np.sin(9 * th + 0.5 * np.sin(s * 0.9)), np.maximum((frac * 1.8 - s) * 0.5, s - L))
     lo, hi = np.minimum(a, b) - r - 0.2, np.maximum(a, b) + r + 0.2
     ops = [("add", Func(wood, lo, hi), 0.0), ("add", Sphere(b, 0.9), 0.2)]
     for s, w in ((0.36, 1.0), (0.82, 0.8)):
@@ -549,13 +567,13 @@ def victim_ops(H):
 
 def ground_ops(H):
     Z = lambda *q: np.array([q[0], q[1], q[2] + H], float)  # noqa: E731
-    ops = [("add", rock(Z(-13.6, -15.4, 1.2), (4.6, 4.2, 3.6), 21), 0.0), ("add", rock(Z(15.2, -12.8, 1.8), (4.2, 5.0, 4.4), 22), 0.0),
-           ("add", rock(Z(12.6, -17.6, 0.4), (2.6, 2.2, 1.8), 23), 0.1), ("add", rock(Z(-17.6, -11.4, 0.4), (2.0, 2.6, 1.8), 24), 0.1),
+    ops = [("add", rock(Z(-12.6, -14.3, 1.2), (4.4, 3.9, 3.7), 21), 0.0), ("add", rock(Z(14.0, -12.0, 1.8), (4.2, 4.3, 4.5), 22), 0.0),
+           ("add", rock(Z(11.4, -16.9, 0.4), (2.4, 2.0, 1.7), 23), 0.1), ("add", rock(Z(-17.6, -11.4, 0.4), (2.0, 2.6, 1.8), 24), 0.1),
            ("add", rock(Z(4.4, -13.9, 0.3), (2.0, 1.8, 1.4), 25), 0.1), ("add", rock(Z(21.2, 1.6, 0.1), (1.4, 1.6, 1.1), 26), 0.1),
            ("add", rock(Z(-21.0, -0.8, 0.1), (1.3, 1.6, 1.0), 27), 0.1), ("add", rock(Z(5.6, 21.0, 0.2), (2.0, 1.6, 1.3), 28), 0.1),
            ("add", rock(Z(-5.0, 21.6, 0.1), (1.4, 1.2, 1.0), 29), 0.1)]
     ops += stele_ops(Z(-10.2, 17.6, 0.0), -24)
-    ops += post_ops(Z(6.8, 15.0, 1.5), Z(18.6, 11.4, 1.5))
+    ops += post_ops(Z(5.2, 13.2, 1.5), Z(16.8, 10.0, 1.5))
     return ops + victim_ops(H)
 
 
