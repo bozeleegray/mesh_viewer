@@ -1156,6 +1156,11 @@ from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
 
+# Fallen City and Sewers (#211), batch 2: Broken Keep (#212), Sunken Library (#213), Drained Bathhouse (#214)
+from village.ruin_civic import RUIN_CIVIC  # noqa: E402
+
+BUILDINGS.update(RUIN_CIVIC)
+
 # Fallen City and Sewers (#211), batch 3: Fallen Temple (#216), Broken Statue Plaza (#217), Plundered Tomb Row (#218)
 from village.ruin_sacred import RUIN_SACRED  # noqa: E402
 
