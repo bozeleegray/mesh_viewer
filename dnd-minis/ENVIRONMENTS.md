@@ -90,6 +90,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
+| Berserker | `berserker` | npc | M | assigned |
 
 ## astral-plane
 
@@ -102,6 +103,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
@@ -220,6 +222,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
+| Colossus | `colossus` | monster | L | assigned |
 | Djinni | `djinni` | monster | L | srd |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
@@ -595,6 +598,7 @@ Figures tagged `any` are listed once, at the end.
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -939,6 +943,7 @@ Figures tagged `any` are listed once, at the end.
 | Magmin | `magmin` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
@@ -1077,6 +1082,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
+| Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -1201,6 +1207,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
+| Colossus | `colossus` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
@@ -1688,6 +1695,7 @@ Figures tagged `any` are listed once, at the end.
 | Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
+| Colossus | `colossus` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |
