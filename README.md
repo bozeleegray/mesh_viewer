@@ -168,7 +168,8 @@ Document 5.1 and 5.2 by Wizards of the Coast LLC, licensed under
 merfolk wavebender, mud and smoke mephits, needle and vine blights, psychic gray ooze, scarecrow, troglodyte, water weird,
 yeti, young remorhaz) take their numbers from `dnd/other_stat_blocks.json`, entered by hand from the Monster Manual (2014;
 2024 for the wavebender and the psychic ooze): hit points, AC, CR and damage
-types only, no stat-block text. A block there is used only where its hit points equal the engraved ones.
+types only, no stat-block text. One more block there is homebrew: the Normal Squirrel, a joke, with the numbers of the SRD 5.1
+Weasel and made-up immunities and resistances. A block there is used only where its hit points equal the engraved ones.
 
     sqlite3 dnd/catalog.sqlite "SELECT name, hp, challenge FROM items WHERE id IN (SELECT id FROM tagged WHERE facet = 'immunity' AND value = 'fire') ORDER BY hp DESC"
 
