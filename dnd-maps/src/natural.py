@@ -232,6 +232,7 @@ BUILT = {"cobbles", "palisade", "hedge", "field", "stone_floor", "rock_wall"}
 
 
 def draw_terrain(cv, ctx, lowink):
+    import settings
     m = ctx.m
     x0, y0, x1, y1 = ctx.sheet.play_rect
     elev = elevated(m)
@@ -245,6 +246,8 @@ def draw_terrain(cv, ctx, lowink):
         own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS}
         for outer, inner, e in elev:                  # soft cast shadow of raised ground
             if e["terrain"] in own:                   # drifts and dunes draw their own
+                continue
+            if settings.own_shadow(m, e["terrain"]):
                 continue
             ST.soft_shadow(cv, ctx, outer, 0.35, 0.45, 0.9, 0.5, 7)
     for kind, g, spec, idx in art(m):
@@ -402,6 +405,9 @@ def tree_items(m):
 def draw_trees(cv, ctx, lowink):
     m = ctx.m
     items = tree_items(m)
+    import settings
+    if settings.crown_style(m):              # `trees: {crowns: ...}`: woods of one setting
+        return settings.draw_trees(cv, ctx, items, lowink)
     if not lowink:      # soft shadows first, so no crown is darkened by a neighbour's shadow
         for gy, gx, R, kind, c, r in items:
             g, _, _ = ST.lobed(gx, gy, R * (0.95 if kind == "conifer" else 1.0), rng_for(m.key, "crown%d_%d" % (c, r)))

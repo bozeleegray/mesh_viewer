@@ -4,8 +4,7 @@ A fireproof storehouse: thick (3.2 mm) white plaster walls on a dressed-stone pl
 tiled lower band in which square tiles are set diagonally between raised plaster joints, a moulded
 plaster band above it and a stepped plaster cornice under the eaves. The heavy door sits in a
 three-step plaster surround; its two thick stepped-edge plaster leaves stand open flat against the
-wall and a plank inner door is slid half aside, under a small tiled door hood. Small barred windows
-with plaster shutters on the side and back walls. Inside: floorboards, stacked chests, rice bales
+wall and a plank inner door is slid half aside. Small barred windows with plaster shutters on the side and back walls. Inside: floorboards, stacked chests, rice bales
 and storage jars. A removable round-tile hip-and-gable roof with a near-full gable (curved roof kit,
 vkit_hip.hip_roof, #136) carries a raised crest disc on each gable. Two pieces: walls (with base
 plate and interior) and roof. Original design; not a copy of a specific building."""
@@ -17,8 +16,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _pits
-from village.jp_teahouse import _pent
-from village.vkit import FLOOR, D, U, box, cyl, cyl_x, floorboards, on_face, prism, rod, shell
+from village.vkit import DRESS, FLOOR, D, U, box, cyl, cyl_x, floorboards, on_face, prism, rod, shell
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import ashlar_texture
 
@@ -51,8 +49,10 @@ def _tile_band(L, z0, z1):
 
 
 def _cornice(L, z):
-    """Stepped plaster cornice: three courses each 0.6 mm further out, topped at z."""
+    """Stepped plaster cornice under a wall top at z: three courses each 0.6 mm further out, set low enough to
+    clear the falling underside of the roof (#1649)."""
     st = fdm_pick(0.6, 0.8)
+    z -= 3 * st + 0.2
     return U([box(-L / 2 - k * st, L / 2 + k * st, -(k + 1) * st, 0.05, z - 3.6 + k * 1.2, z) for k in range(3)])
 
 
@@ -77,8 +77,8 @@ def _barred_window(u, z0, w=5.0, h=4.0, side=1):
 
 
 def _door(u):
-    """Face-local stepped door surround, two open plaster leaves, a half-slid plank inner door and
-    a tiled hood. Returns (cut, add)."""
+    """Face-local stepped door surround, two open plaster leaves, a half-slid plank inner door.
+    The roof's eave shelters it: a hood of its own would stand in the roof (#1649). Returns (cut, add)."""
     z0 = FLOOR
     cut = box(u - DW / 2, u + DW / 2, -0.1, TK + 0.1, z0, z0 + DH)
     st = fdm_pick(1.0, 1.2)
@@ -86,7 +86,9 @@ def _door(u):
     rings = []
     for k in range(3):
         g = (3 - k) * st
-        rings.append(box(u - DW / 2 - g, u + DW / 2 + g, -(k + 1) * sp, 0.05, ZP - 0.1, z0 + DH + g)
+        out = (k + 1) * sp
+        top = min(z0 + DH + g, HW if out <= DRESS else HW - out - 0.2)      # below the underside of the roof
+        rings.append(box(u - DW / 2 - g, u + DW / 2 + g, -out, 0.05, ZP - 0.1, top)
                      - box(u - DW / 2, u + DW / 2, -5, 1, z0 - 1, z0 + DH))
     # two thick leaves swung open 40 degrees off the wall (detail pass #551: standing flat against
     # the wall they read as pilasters), hinged at the outer edge of the front surround ring, standing
@@ -114,8 +116,7 @@ def _door(u):
     plank = box(u, u + DW / 2 + 0.6, yi, TK + 0.05, z0, z0 + DH - 0.1)
     g = fdm_pick(0.34, 0.6)
     plank = D(plank, [box(x - g / 2, x + g / 2, yi - 0.1, yi + 0.3, z0 - 0.1, z0 + DH) for x in np.arange(u + 1.8, u + DW / 2, 1.8)])
-    hood = _pent(u - DW / 2 - 4.5, u + DW / 2 + 4.5, z0 + DH + 3 * st + 5.6, out=4.6, drop=2.4)
-    return cut, U([*rings, *leaves, plank, hood])
+    return cut, U([*rings, *leaves, plank])
 
 
 def _interior(rng):

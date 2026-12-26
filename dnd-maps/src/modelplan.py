@@ -21,6 +21,9 @@ from maplib import organic as O
 from maplib import style as ST
 from maplib.palette import C
 from planstyles import SETS, STYLES
+import plans_capital
+import plans_japan
+import plans_jungle
 
 H = HexColor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +31,9 @@ MINIS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "dnd-minis", "src")
 CACHE = os.path.join(os.path.dirname(HERE), "plans")
 MM = 25.4
 WHITE = Color(1, 1, 1)
+for _mod in (plans_capital, plans_japan, plans_jungle):       # sets with a style file of their own (#33, #34, #1634)
+    SETS.update(_mod.SETS)
+    STYLES.update(_mod.STYLES)
 FIRE = (H("#e4622a"), H("#f9b23c"), H("#ffe58a"))
 def has_plan(key):
     return key.split("_")[0] in SETS
@@ -78,6 +84,7 @@ def slices(key):
                     g = g.symmetric_difference(q)
                 lv.append((z, O.fix(g)))
             d["parts"][pn] = lv
+        d["lifted"] = STYLES.get(key, {}).get("lifted", d["lifted"])      # a style may open another storey (#33)
         _DATA[key] = d
     return _DATA[key]
 

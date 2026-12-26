@@ -624,15 +624,15 @@ field_forge.open_el = 45.0
 #  "items": [
 #   {"id": "village:steppe_bowyer", "name": "Horn-Bow Maker", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_bowyer.jpg", "function": "bowyer",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_dairy_tent", "name": "Mare's Milk Dairy", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_dairy_tent.jpg", "function": "dairy_tent",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_field_forge", "name": "Field Forge", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_field_forge.jpg", "function": "field_forge",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}}
 #  ]}
 # ///
