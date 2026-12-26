@@ -1627,7 +1627,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (150)
+## urban (151)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1771,6 +1771,7 @@ Figures tagged `any` are listed once, at the end.
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
+| Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |

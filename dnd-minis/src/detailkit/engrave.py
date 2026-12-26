@@ -116,6 +116,7 @@ HP = {
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
+    "noble_prodigy": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",

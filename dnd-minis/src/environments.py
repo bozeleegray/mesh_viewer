@@ -257,6 +257,7 @@ ENVIRONMENTS = {
     "marilith": ("srd", ["abyss"]),
     "mastiff": ("srd", ["forest", "hills", "urban"]),
     "mayor": ("assigned", ["urban"]),
+    "noble_prodigy": ("assigned", ["urban"]),
     "medusa": ("srd", ["arctic", "caves", "desert", "forest", "jungle", "mountain", "plane-of-earth",
         "urban"]),
     "merchant": ("assigned", ["urban"]),
