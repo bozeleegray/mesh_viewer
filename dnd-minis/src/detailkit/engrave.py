@@ -470,6 +470,7 @@ HP = {
     "giant_axe_beak": None,  # no SRD stat block
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
+    "wrestler": "HP 11 (Tribal Warrior)",
     "gladiator": "HP 112",
     "knight": "HP 52",
     "berserker": "HP 67",
@@ -502,7 +503,7 @@ HP = {
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
     "eel_catcher": "HP 4 (Commoner)",
     "crocodile_hunter": "HP 11 (Tribal Warrior)",
-    "wrestler": "HP 11 (Tribal Warrior)",
+    "eagle_hunter": "HP 16 (Scout)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
