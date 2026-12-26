@@ -18,6 +18,7 @@ import coast
 import camp
 import ruin
 import crypt
+import infernal
 import chasm
 import under
 from mapdata import TERRAIN, building_nw, roster
@@ -290,6 +291,8 @@ def layer_details(cv, ctx):
             ruin.draw_feature(cv, ctx, f)
         elif t in crypt.FEATURES:
             crypt.draw_feature(cv, ctx, f)
+        elif t in infernal.FEATURES:
+            infernal.draw_feature(cv, ctx, f)
         elif t in chasm.FEATURES:
             chasm.draw_feature(cv, ctx, f)
         elif t in under.FEATURES:
@@ -713,6 +716,7 @@ def legend_items(cv, ctx):
     items += camp.legend_items(cv, ctx, _legend_sq)
     items += ruin.legend_items(cv, ctx, _legend_sq)
     items += crypt.legend_items(cv, ctx, _legend_sq)
+    items += infernal.legend_items(cv, ctx, _legend_sq)
     items += chasm.legend_items(cv, ctx, _legend_sq)
     items += under.legend_items(cv, ctx, _legend_sq)
     return items

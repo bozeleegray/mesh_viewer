@@ -113,11 +113,11 @@ def ox_yoke(x, zdb, span=13.0, neck=7.0):
     return U(parts)
 
 
-def chain(p0, p1, sag=1.5):
+def chain(p0, p1, sag=1.5, s=1.0):
     """Iron chain from p0 to p1 sagging `sag` at the middle: oval links alternately turned 90 degrees
-    about the chain, each crossing its neighbours (FDM: links fused round a core rod)."""
+    about the chain, each crossing its neighbours (FDM: links fused round a core rod). s: link size."""
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    wr, lr = fdm_pick(0.3, 0.58), fdm_pick(0.6, 0.85)
+    wr, lr = s * fdm_pick(0.3, 0.58), s * fdm_pick(0.6, 0.85)
     a = lr * 1.5
     pitch = 2 * a - 0.9 * wr
     L = np.linalg.norm(p1 - p0)
@@ -140,7 +140,7 @@ def chain(p0, p1, sag=1.5):
     if config.FDM:
         parts.append(_polyrod([tuple(p) for p in path], wr * 0.9, 8))
     else:
-        parts.append(_polyrod([tuple(p) for p in path], wr * 0.6, 8))
+        parts.append(_polyrod([tuple(p) for p in path], wr * (0.6 if s <= 1 else 0.85), 8))
     return U(parts)
 
 

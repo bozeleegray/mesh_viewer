@@ -20,6 +20,12 @@ def render_layer(num, sheet, model):
     return buf.getvalue()
 
 
+def paint_order(num):
+    """Interiors (22) are painted straight after the footprints (04), so that roofs, grid, labels, building keys
+    and DM markers stay visible on top of them. The layer panel keeps the order of the table."""
+    return 4.5 if num == 22 else num
+
+
 def compose(sheet, model, out_path):
     dst = pikepdf.new()
     dst.add_blank_page(page_size=(sheet.W, sheet.H))
@@ -44,9 +50,9 @@ def compose(sheet, model, out_path):
             no_print_ocgs.append(ocg)
         xobjs[Name("/Fx%d" % num)] = fx
         props[Name("/OC%d" % num)] = ocg
-        content.append("/OC /OC%d BDC q /Fx%d Do Q EMC" % (num, num))
+        content.append((paint_order(num), "/OC /OC%d BDC q /Fx%d Do Q EMC" % (num, num)))
     page.Resources = Dictionary(XObject=xobjs, Properties=props)
-    page.Contents = dst.make_stream(("\n".join(content) + "\n").encode())
+    page.Contents = dst.make_stream(("\n".join(c for _, c in sorted(content)) + "\n").encode())
     dst.Root.OCProperties = Dictionary(
         OCGs=Array(ocgs),
         D=Dictionary(

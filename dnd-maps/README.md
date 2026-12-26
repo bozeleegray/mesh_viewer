@@ -15,7 +15,8 @@ Layered (Optional Content Group) PDF battle maps for a 42 in roll plotter, compa
 ## Layers
 The layers of #399 (01 Terrain - full color ... 20 Print aids), plus toolkit layer
 `21 Rules - grid-exact edges` (off by default; #469) and `22 Building interiors` (on by default
-since #475; #471). 01/02 form a radio group; 18/19 (DM) are off and never printed by default. Map-specific layers
+since #475; #471). Layer 22 is painted straight after layer 04, so roofs, grid, labels, building keys and DM markers
+stay on top of the interiors (#1457). 01/02 form a radio group; 18/19 (DM) are off and never printed by default. Map-specific layers
 would be numbered 23+. Numbers 16 (Legend) and 17 (Beginner guide) are retired (#708): see below.
 
 ## Reference sheets (#708)
@@ -192,6 +193,24 @@ draws as one complex with an inked wall line, and layer 07 is dark by default.
 - `dm:` secrets take `tunnel: [[x, y], ...]`, a hidden one-square corridor drawn on layer 18 only. `difficult_note:` names
   the difficult terrain of the map in the beginner guide. `bare: true` on a `render: wall` area leaves out the turf.
 
+## Infernal Citadel (#1447)
+`src/infernal.py` adds the art of the Infernal Citadel set (#229): `base: ash` with these terrain renders:
+- `basalt_floor` (on `basalt`; paved court, roads and causeway), `basalt_bank` (on `bank`; edge of a raised terrace),
+  `lava_flow` (on `lava`), `ash_drift` (on `ash_drift`), `basalt_columns` (on `rock_wall`), `citadel_wall` (on
+  `citadel_wall`; a ring one square thick at the size of the `hell_wall` modules).
+- New terrain kinds: `ash` and `basalt` (normal ground), `ash_drift` (difficult), `lava` (blocks movement except on a
+  bridge or causeway) and `citadel_wall` (blocks movement and sight).
+- Layer 03 features: `glow_crack` (`at: [[x, y], ...]`), `avenue` (`rect`), `infernal_circle` (`center`, `radius`) and
+  `basalt_steps` (`rect`, `down: n|s|e|w`).
+- Dressing props: `hell_brazier`, `hanging_cage`, `iron_spikes`, `chain_posts`, `skull_heap`, `hell_banner`,
+  `steam_vent` and `ingots`.
+
+Every `hell_*` building key has its own roof (layer 05) and floor plan (layer 22) in `PLANS`. The plans of #230-#233,
+#235 and #236 follow the finished models; the others follow the text of their issues and are to be compared with the
+models later.
+Building keys: `solid: true` marks scenery and wall modules without a door, `front: n|s|e|w` turns such a piece, and
+`out: nw|ne|sw|se` is the outer corner of a corner module.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -216,7 +235,7 @@ pages.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
-- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76 so far).
+- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, mine entrance #350).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -236,6 +255,7 @@ pages.
 | `cave_limestone` | #40 (this repository) | built, checks pass |
 | `mine_abandoned` | #41 (this repository) | built, checks pass |
 | `underworld_fungal` | #42 (this repository) | built, checks pass |
+| `village_infernal` | #1447 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

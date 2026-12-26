@@ -58,6 +58,12 @@ TERRAIN = {
     # reef: rocks awash in the surf (difficult); kelp: deep water, swim, lightly obscured (#914)
     "reef": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=True),
     "kelp": dict(fill="water_deep", hatch="waves2", difficult=True, blocked=False, smooth=True, swim=True),
+    # infernal kinds (#1447): lava blocks movement unless a bridge or causeway spans it; the citadel wall also blocks sight
+    "ash": dict(fill="ash", hatch=None, difficult=False, blocked=False, smooth=True),
+    "ash_drift": dict(fill="ash", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "basalt": dict(fill="basalt", hatch=None, difficult=False, blocked=False, smooth=False),
+    "lava": dict(fill="lava", hatch="waves2", difficult=False, blocked=True, smooth=True),
+    "citadel_wall": dict(fill="basalt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
     # mountain and desert kinds (#39, #47): loose stone, loose snow and quicksand are difficult
     "scree": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
     "loose_snow": dict(fill="snow", hatch=None, difficult=True, blocked=False, smooth=True),
@@ -78,6 +84,7 @@ ORGANIC = {
     "grass": 0.35, "trail": 0.16, "road": 0.12, "stream": 0.22, "water_shallow": 0.25, "water_deep": 0.25,
     "undergrowth": 0.35, "mud": 0.3, "sand": 0.3, "snow": 0.3, "bank": 0.18, "ridge_top": 0.2,
     "forest_floor": 0.3, "field": 0.04, "hedge": 0.08, "reeds": 0.3, "gravel": 0.25,
+    "ash_drift": 0.3, "lava": 0.16, "basalt": 0.0, "citadel_wall": 0.0,
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
     "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
 }

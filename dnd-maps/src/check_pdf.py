@@ -144,7 +144,7 @@ def check_data(m, errors):
             check((b["w"], b["h"]) == (ref["w"], ref["h"]),
                   "building %s: footprint %dx%d, set issue says %dx%d" % (b["key"], b["w"], b["h"], ref["w"], ref["h"]),
                   errors)
-        if not b.get("doors"):
+        if not b.get("doors") and not b.get("solid"):          # solid scenery and wall modules have no door
             errors.append("building %s: no door marked" % b["key"])
         for d in m.door_squares(b):
             check(d not in blocked or d in m.building_cells(b), "building %s: door square %s is blocked"
