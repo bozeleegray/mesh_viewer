@@ -208,6 +208,7 @@ ENVIRONMENTS = {
     "eel_catcher": ("assigned", ["swamp"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
     "cormorant_fisher": ("assigned", ["urban"]),
+    "eagle_hunter": ("assigned", ["grassland"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),
