@@ -1,312 +1,532 @@
-"""Tsurube-otoshi, Medium, 25 mm base: the "well-bucket drop" of Japanese folklore, a giant severed-looking head that
-waits in the crown of a roadside tree, drops on a passer-by like a bucket down a well, and hauls the meal back up.
+"""Tsurube-otoshi, Medium, 25 mm base: the well-bucket drop of Japanese folklore, a huge head that lurks in the crown of a
+roadside pine and comes down on whoever walks beneath, as a bucket drops into a well. It has just landed one: the
+traveller is in its mouth to the waist, one toe still scraping the road, the other leg kicking, one hand clawing at its cheek.
 
-Second detail pass, sculpted from scratch:
-- Pose: it has just dropped. The hair rope is taut, the loose hair still streams upward from the fall, and the last
-  traveller is already in its mouth up to the thighs, legs kicking.
-- Head: a leering giant's face with one eye wider than the other, flying brows, a hooked, warty nose, furrowed cheeks,
-  big peg teeth with gaps, a lolling tongue.
-- Hair: locks swept up over the skull into a loose rope of five strands, wound round the bough and knotted there.
-- Tree: an old pine leaning over the road, plated bark, a hollow, gnarled roots, tufts of needles.
-- Base: a rutted road with his straw hat, his staff and his cloth bundle.
-In FDM the needles, hair ends, toes and teeth are thicker and fewer, and wrinkles and straw grain are left out.
+Third detail pass (modelled from scratch, an alternative to #1678; before the second pass it was a ball with a small face stuck on, hair like fingers and a lamp-post pine):
+- Face: one sculpted form with a crescent mouth as wide as the head, lips, two rows of teeth closing on the traveller,
+  a broad nose with wings and nostrils, glaring eyes with cut irises under slanted lids, brows that flare up like flames,
+  creased forehead and cheeks, long-lobed ears.
+- Hair: it hangs by it, so every strand is dragged up over the skull into a knot and on into the rope, a twist of five
+  uneven locks wound round the branch. Loose locks at the temples, jaw and nape stream upward from the drop.
+- Traveller: hitched-up kimono, sash, bare thighs, wrapped shins, straw sandals (one has come off).
+- Pine: a leaning trunk in deep bark plates, a snag, roots gripping the bank, tiers of needle tufts.
+- Road: the straw hat, the snapped staff, the well bucket with its rope, and the skull of an earlier traveller in the roots.
+
+Base (earth): a forest road under the tree.
 
 Folklore creature (no SRD statistics).
 
-Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
+Conventions: millimetres, Z up (0 = base top while modelling), it faces -Y, x > 0 is its left side.
 """
 import math
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
 
 from detailkit import config
-from detailkit.bases import base_dims
-from detailkit.sdf import Ellipsoid, Field, Func, Local, Noise3, Sphere, rot_matrix
+from detailkit.bases import base_dims, textured_base
+from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Func, Local, OpList, Sphere, frame, rot_matrix, smax, smin
 from detailed.canine import _n
 from detailed.folk import Torus
-from detailed.rusalka import _limb
-from detailed.yokaikit import A, bark, finish, grass, sandal_foot, straw_hat, top_at
+from detailed.loft import Loft, cord as _cord, curve, lock
+from detailed.okubi import Lid
 
-META = {"name": "Tsurube-otoshi", "diam": 25.0, "size": "M", "height": 27.7, "color": (150, 120, 96)}
+META = {"name": "Tsurube-otoshi", "diam": 25.0, "size": "M", "height": 19.6, "color": (150, 120, 96)}
 TAGS = {"category": "monster", "race": "tsurube-otoshi", "creature_type": "monstrosity", "role": "ambusher",
         "weapons": ["bite"], "gear": [], "armor": "none",
-        "features": ["giant head", "hangs by its hair", "grinning teeth", "lurks in trees", "swallowed traveller", "pine tree"],
-        "pose": "dropped from a pine bough on a rope of hair, a traveller's legs kicking from its mouth"}
-
-HEAD = Local((-1.5, -2.3, 9.3), rot_matrix(-4, 9, -10), 1.0)
-TRUNK = [(6.0, 6.4, -0.6), (7.0, 6.7, 5.0), (6.9, 6.0, 11.0), (5.6, 4.6, 16.5), (3.0, 2.4, 20.6), (-0.6, -0.4, 22.3), (-4.6, -1.8, 21.9), (-8.2, -2.2, 23.4)]
-KNOT = A([-1.0, -0.65, 22.35])  # where the hair holds the bough
-
-
-def _road(f, R, seed):
-    pick = config.fdm_pick
-    n1, n2, n3 = Noise3(3.4, seed), Noise3(1.1, seed + 1), Noise3(0.55, seed + 2)
-
-    def fn(X, Y, Z):
-        O = 0 * Z
-        a = n1(X, Y, O)
-        c = Y * 0.92 + 0.38 * X + 0.5 * a  # across the road
-        rut = np.exp(-((c + 8.6) / 0.62) ** 2) + np.exp(-((c + 3.4) / 0.62) ** 2)
-        h = 0.42 + 0.2 * a + 0.1 * n2(X, Y, O) + pick(0.05, 0) * n3(X, Y, O) - 0.36 * rut + 0.5 * np.clip((c - 1.0) / 4, 0, 1)
-        q = np.clip((R - 0.2 - np.sqrt(X * X + Y * Y)) / 0.8, 0, 1)
-        return (Z - 0.02 - h * q) * 0.8
-    f.add(Func(fn, (-R, -R, -0.7), (R, R, 1.8)))
+        "features": ["giant head", "hangs by its hair", "grinning teeth", "lurks in trees", "half-swallowed traveller",
+                     "flaring brows", "gnarled pine", "well bucket", "straw hat", "skull"],
+        "pose": "dropped from a pine branch on a rope of its own hair, a kicking traveller in its jaws"}
+HEAD_TOP = None
+HEAD = Local((-1.4, -1.7, 12.6), rot_matrix(9, -7, -9))
+SKULL, SKULL_R = np.array([0, 0.9, 1.5]), np.array([5.5, 5.2, 5.1])  # head frame
+HOOK = np.array([-1.7, 0.1, 25.2])  # where the rope goes over the branch
+TRUNK = curve([(5.6, 5.9, -0.8), (6.0, 6.1, 4.0), (5.1, 6.7, 10.0), (6.3, 6.2, 16.0), (5.2, 5.4, 21.5), (6.2, 5.0, 26.0)], 26)
+BRANCH = curve([(5.6, 5.5, 20.6), (3.0, 3.9, 23.4), (0.6, 1.3, 24.4), HOOK, (-3.9, -1.0, 24.9), (-6.0, -2.4, 26.2)], 20)
 
 
-def _tree(f, rng):
-    pick = config.fdm_pick
-    f.add(bark(TRUNK, [2.7, 2.0, 1.85, 1.65, 1.4, 1.2, 0.95, 0.6], 11, pick(0.26, 0.2), pick((1.3, 2.3), (1.8, 3.0))), k=0.0)
-    # roots
-    for i, (a, L, w) in enumerate(((200, 5.6, 1.15), (250, 5.0, 1.0), (300, 3.8, 0.9), (155, 5.4, 1.0), (105, 4.0, 0.9), (35, 2.7, 0.9))):
-        t = math.radians(a)
-        o, s = A([math.cos(t), math.sin(t), 0]), A([-math.sin(t), math.cos(t), 0])
-        c = A(TRUNK[0]) * A([1, 1, 0])
-        P = [c + A([0.3, 0.1, 3.6]) + o * 1.1, c + o * 2.4 + A([0, 0, 1.4]), c + o * (L * 0.68) + s * 0.6 * (-1) ** i + A([0, 0, 0.75]), c + o * L - s * 0.3 * (-1) ** i + A([0, 0, 0.0])]
-        f.add(bark(P, [0.7, w, w * 0.8, 0.5], 40 + i, pick(0.16, 0.0), (0.9, 1.7), 0.35), k=0.35)
-    # a hollow with a rolled lip, and the stub of a lost limb
-    c = A([5.85, 5.2, 9.0])
-    n = _n(A([-0.75, -0.75, 0.1]))
-    f.add(Torus(c + n * 0.05, n, 1.05, 0.42), k=0.3)
-    f.sub(Ellipsoid(c + n * 0.3, (0.75, 0.75, 1.0)), k=0.15)
-    f.add(_limb([(6.8, 5.8, 13.4), (8.3, 5.9, 14.6), (9.3, 5.6, 14.9)], [0.95, 0.75, 0.62]), k=0.3)
-    # boughs
-    tw = pick(0.45, 0.58)
-    for P in ([(5.4, 4.4, 16.8), (7.6, 4.6, 19.6), (8.8, 3.6, 21.8)], [(4.0, 3.2, 19.4), (4.2, 5.6, 22.2), (3.0, 7.4, 23.6)], [(2.0, 1.6, 21.2), (3.0, -0.4, 23.6), (4.6, -1.8, 24.8)], [(-4.4, -1.7, 22.0), (-5.6, 0.8, 23.8), (-6.4, 2.4, 24.4)]):
-        f.add(_limb(P, [0.9, 0.62, tw], 6), k=0.3)
-    # needles: spiky tufts turned up toward the light
-    r = pick(0.31, 0.57)
-    for i, (x, y, z, s) in enumerate(((8.8, 3.6, 21.9, 1.15), (8.9, 5.8, 20.3, 0.95), (7.2, 3.0, 21.0, 0.9), (3.0, 7.4, 23.6, 1.15), (4.9, 6.4, 22.4, 0.95), (4.6, -1.8, 24.9, 1.15), (2.6, 0.0, 24.3, 0.95), (4.9, 0.6, 23.4, 0.9),
-                                      (-8.4, -2.2, 23.6, 1.15), (-6.6, -2.4, 23.3, 0.95), (-6.4, 2.4, 24.4, 1.1), (-5.0, 0.4, 24.0, 0.9), (9.3, 5.6, 15.1, 0.85), (1.3, 2.6, 22.6, 0.9))):
-        c = A([x, y, z])
-        f.add(Ellipsoid(c + A([0, 0, 0.1]), (0.95 * s, 0.95 * s, 0.62 * s)), k=0.25)
-        n = pick(17, 9)
-        for j in range(n):
-            t = (j + 0.5) / n
-            el = math.asin(1 - 1.12 * t)
-            a = 2.4 * j + i
-            d = A([math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)])
-            f.add(_limb([c + d * 0.4, c + d * s * (1.35 + 0.15 * math.sin(5 * j))+A([0,0,.12]), c + d * s * (1.95 + 0.2 * math.sin(7 * j)) + A([0, 0, 0.35])], [r * 1.15, r * 1.05, r * 0.98], 2), k=0.05)
+def cord(pts, rs, fdm=0.55):
+    """`loft.cord`, never thinner than 2 * fdm on FDM."""
+    return _cord([np.asarray(p, float) for p in pts], [config.fdm_pick(r, max(r, fdm)) for r in rs])
 
 
-def _head(f):
-    L, pick = HEAD, config.fdm_pick
-    f.add(L.ell((0, 0.3, 1.0), (4.6, 4.6, 4.3)), k=0.0)
-    f.add(L.ell((0, -0.7, -1.7), (3.7, 3.5, 3.4)), k=0.9)
-    ops = []
-    ad = lambda p, k: ops.append(("add", p, k))  # noqa: E731
-    cut = lambda p, k: ops.append(("sub", p, k))  # noqa: E731
-    ad(_limb([L.p((-3.7, 0.0, -1.2)), L.p((-3.35, -2.2, -4.0)), L.p((0, -4.2, -5.35)), L.p((3.35, -2.2, -4.0)), L.p((3.7, 0.0, -1.2))], [1.0, 1.15, 1.25, 1.15, 1.0], 8), 0.6)
-    ad(L.ell((0, -4.3, -5.7), (1.35, 1.0, 0.95)), 0.4)  # chin
-    # mouth: gaping, the corners dragged up into the grin
-    cut(L.ell((0, -4.0, -2.75), (3.0, 2.8, 1.75)), 0.25)
-    cut(_limb([L.p((-3.75, -2.35, -1.3)), L.p((-2.3, -4.1, -2.3)), L.p((0, -4.9, -2.8)), L.p((2.3, -4.1, -2.3)), L.p((3.75, -2.35, -1.3))], [0.35, 0.8, 1.0, 0.8, 0.35], 8), 0.2)
-    # lips
-    ad(_limb([L.p((-3.9, -2.45, -0.95)), L.p((-2.2, -4.05, -1.0)), L.p((0, -4.75, -1.0)), L.p((2.2, -4.05, -1.0)), L.p((3.9, -2.45, -0.95))], [0.45, 0.5, 0.52, 0.5, 0.45], 8), 0.2)
-    ad(_limb([L.p((-3.9, -2.4, -1.35)), L.p((-2.5, -3.9, -3.75)), L.p((0, -4.95, -4.6)), L.p((2.5, -3.9, -3.75)), L.p((3.9, -2.4, -1.35))], [0.42, 0.55, 0.62, 0.55, 0.42], 8), 0.2)
-    # teeth: broad pegs, uneven, some gone
-    for z, dz, xs in ((-1.45, -1, (-2.6, -1.55, -0.45, 0.65, 2.55)), (-4.15, 1, (-2.1, -1.05, 0.15, 2.0))):
-        for i, x in enumerate(xs):
-            h = (0.95, 1.2, 0.95, 1.15, 0.85)[i] * (1.0 if dz < 0 else 0.85)
-            y = -4.35 + 0.17 * x * x
-            zz = z + (0.05 * x * x if dz > 0 else 0.02 * x * x)
-            ad(L.box((x, y, zz + dz * h * 0.42), (pick(0.47, 0.55), pick(0.42, 0.55), h * 0.72), 0.17, rot_matrix(0, 5 * math.sin(3 * i + dz), 17 * x)), 0.05)
-    # tongue over the lower lip
-    ad(_limb([L.p((-0.9, -1.8, -3.6)), L.p((-1.2, -4.1, -3.35)), L.p((-1.6, -5.6, -4.0)), L.p((-1.9, -6.0, -5.4)), L.p((-2.2, -5.9, -6.5))], [1.0, 0.95, 0.8, 0.72, 0.5], 8), 0.12)
-    ad(_limb([L.p((-0.5, -4.1, -3.4)), L.p((-0.9, -5.5, -4.1)), L.p((-1.3, -5.9, -5.4))], [0.8, 0.7, 0.6], 8), 0.2)
+def _local(L, X, Y, Z):
+    dx, dy, dz = X - L.c[0], Y - L.c[1], Z - L.c[2]
+    return [(L.R[0, i] * dx + L.R[1, i] * dy + L.R[2, i] * dz) / L.s for i in range(3)]
+
+
+# ------------------------------------------------------------------ face
+MW = 4.1  # half width of the mouth
+
+
+def mouth_z(x):
+    """(upper edge, lower edge) of the open mouth: a crescent, corners pulled up."""
+    q = np.clip(np.abs(x) / MW, 0, 1)
+    return -1.25 + 1.25 * q ** 2, -5.0 + 4.7 * q ** 2.3
+
+
+def arch_y(x):
+    """Front of the tooth row."""
+    return -4.75 + 0.155 * x * x
+
+
+def mouth_cut(L):
+    def f(X, Y, Z):
+        x, y, z = _local(L, X, Y, Z)
+        hi, lo = mouth_z(x)
+        d = smax(np.maximum(z - hi, lo - z) * 0.8, np.abs(x) - MW, 0.25)
+        return smax(d, y + 1.4, 0.4)
+    c = L.p((0, -4.2, -2.6))
+    return Func(f, c - 5.2, c + 5.2)
+
+
+def face_ops(L):
+    o = OpList()
+    o.add(L.ell(SKULL, SKULL_R), 0)
+    o.add(L.ell((0, -0.5, -2.2), (5.0, 4.5, 4.0)), 1.6)
+    o.add(L.ell((0, -3.4, -5.6), (2.4, 1.7, 1.3)), 1.1)
+    o.add(L.ell((0, -4.4, -6.1), (1.25, 0.95, 0.8)), 0.6)  # chin
+    for s in (-1, 1):
+        o.add(L.ell((s * 3.55, -2.95, 0.15), (1.45, 1.35, 1.1), rot_matrix(0, s * 24, 0)), 0.8)  # cheek pushed up by the bite
+        o.add(L.ell((s * 4.2, -1.3, -3.4), (1.0, 1.9, 1.8)), 0.8)  # jaw muscle
+        o.add(L.ell((s * 1.9, -4.15, 3.35), (1.75, 0.8, 0.6), rot_matrix(0, s * -20, s * 14)), 0.5)  # brow ridge, down at the nose
     # nose
-    ad(_limb([L.p((0, -4.1, 1.9)), L.p((0.1, -5.2, 0.9)), L.p((0.0, -6.2, -0.15))], [0.6, 0.72, 1.0], 6), 0.35)
+    o.add(Loft([(*L.p(q), a, h, d) for q, a, h, d in (((0, -4.0, 3.0), 0.65, 0.5, 0.7), ((0, -4.75, 1.9), 0.6, 0.6, 0.8), ((0, -5.6, 0.75), 0.85, 0.7, 0.9), ((0, -6.05, 0.1), 0.95, 0.7, 0.8))],
+               L.R @ np.array([0, -1.0, 0.25])), 0.5)
     for s in (-1, 1):
-        ad(L.ell((s * 0.95, -5.2, -0.25), (0.68, 0.8, 0.6)), 0.15)
-        cut(L.sphere((s * 0.52, -5.95, -0.95), pick(0.33, 0.36)), 0.1)
-        # sockets, eyes, lids
-        big = 1.0 if s < 0 else 1.2
-        c = A([s * 1.95, -3.75, 1.35])
-        cut(L.ell(c + A([0, -0.6, 0]), (1.5 * big, 1.0, 1.35 * big)), 0.3)
-        ad(L.sphere(c + A([0, 0.05, 0]), 1.12 * big), 0.05)
-        up = 0.85 if s < 0 else 1.2
-        ad(_limb([L.p(c + A([-s * 1.25, -0.55, up - 0.55])), L.p(c + A([-s * 0.4, -1.12 * big, up * 0.9])), L.p(c + A([s * 0.6, -0.95 * big, up])), L.p(c + A([s * 1.35, -0.05, up - 0.35]))], [pick(0.33, 0.52), pick(0.4, 0.56), pick(0.4, 0.56), pick(0.33, 0.52)], 6), pick(0.1, 0.3))
-        ad(_limb([L.p(c + A([-s * 1.2, -0.6, -0.4])), L.p(c + A([0, -0.85 * big, -1.12 * big])), L.p(c + A([s * 1.3, -0.05, -0.45]))], [pick(0.32, 0.52), pick(0.4, 0.56), pick(0.32, 0.52)], 6), pick(0.1, 0.3))
-        cut(L.sphere(c + A([-s * 0.12, -1.22 * big, 0.02]), pick(0.36, 0.42)), 0.04)
-        ad(L.ell((s * 2.75, -3.05, -0.45), (1.25, 1.1, 0.95)), 0.35)  # cheek pushed up by the grin
-        # brow and its hairs, blown up by the fall
-        lift = 0.0 if s < 0 else 0.7
-        B = [A([s * 0.45, -4.75, 2.1 + lift * 0.4]), A([s * 1.7, -4.55, 3.1 + lift]), A([s * 3.3, -3.2, 3.2 + lift])]
-        ad(_limb([L.p(b) for b in B], [0.55, 0.72, 0.5], 6), 0.25)
-        for j, t in enumerate(pick((0.1, 0.35, 0.6, 0.85, 1.0), (0.2, 0.6, 1.0))):
-            b = B[0] * (1 - t) ** 2 + B[1] * 2 * t * (1 - t) + B[2] * t * t + A([0, 0, 0.25])
-            ad(_limb([L.p(b), L.p(b + A([s * 0.35, -0.4, 0.7])), L.p(b + A([s * 0.95, -0.25, 1.35 + 0.3 * t]))], [0.45, 0.4, pick(0.31, 0.57)], 4), 0.1)
-        # ear
-        e = A([s * 4.55, 0.0, 0.2])
-        ad(L.ell(e, (0.5, 1.0, 1.55), rot_matrix(-12, 0, s * 25)), 0.2)
-        ad(_limb([L.p(e + A([s * 0.2, -0.6, -1.3])), L.p(e + A([s * 0.45, 0.6, -0.9])), L.p(e + A([s * 0.65, 1.05, 0.5])), L.p(e + A([s * 0.45, 0.35, 1.6])), L.p(e + A([s * 0.15, -0.7, 1.1]))], [0.42, 0.36, 0.36, 0.38, 0.34], 6), 0.12)
-        cut(L.ell(e + A([s * 0.5, -0.25, 0.1]), (0.3, 0.4, 0.75)), 0.12)
+        o.add(L.ell((s * 1.1, -5.35, -0.1), (0.7, 0.8, 0.58), rot_matrix(0, 0, s * 20)), 0.25)
+        o.sub(L.ell((s * 0.62, -5.85, -0.55), (0.32, 0.45, 0.32)), 0.1)
+        o.sub(_cord([L.p((s * 1.35, -5.85, 0.45)), L.p((s * 1.95, -5.2, 0.35)), L.p((s * 1.9, -4.8, -0.4))], [0.1, 0.16, 0.12]), 0.12)
+    # ears: a cupped shell, rolled rim, long lobe
+    for s in (-1, 1):
+        R = rot_matrix(0, s * -8, s * 28)
+        c = np.array([s * 5.55, 0.2, 0.9])
+        o.add(L.ell(c, (0.55, 1.15, 1.75), R), 0.25)
+        o.sub(L.ell(c + R @ (s * 0.55, -0.15, 0.2), (0.5, 0.65, 1.05), R), 0.12)
+        o.add(L.cone(c + R @ (s * 0.05, -0.35, -1.5), c + R @ (s * 0.1, -0.35, -2.55), 0.5, 0.6), 0.3)
+    return o.ops
+
+
+def feature_ops(L):
+    o, P, fp = OpList(), L.p, config.fdm_pick
+    o.sub(mouth_cut(L), 0.18)
+    # teeth: big and square, two of them long
+    n = fp(8, 6)
+    for row in (0, 1):
+        m = n - row
+        for i in range(m):
+            x = (i - (m - 1) / 2) * 7.3 / n * (1 - 0.05 * row)
+            z = mouth_z(x)[row]
+            gap = mouth_z(x)[0] - z if row else z - mouth_z(x)[1]
+            h = min((0.72, 0.6)[row], 0.4 * gap) + (0.22 if row == 0 and i in (1, n - 2) else 0)
+            a = math.degrees(math.atan(0.31 * x))
+            k = 1 if row else -1
+            o.add(L.box((x, arch_y(x) + 0.5, z + k * (h - 0.35)), (7.3 / n / 2 * 0.96, 0.6, h + 0.3), 0.2, rot_matrix(0, k * x * 1.2, a)), 0.0)
+    xs = np.linspace(-MW, MW, 13)
+    for row in (0, 1):
+        q = 1 - (np.abs(xs) / MW) ** 2
+        pts = [P((x, arch_y(x) + (0.1 if row else 0.0) - 0.25 * u, mouth_z(x)[row] + (-0.28 if row else 0.28))) for x, u in zip(xs, q)]
+        o.add(cord(pts, [0.27 + (0.24 if row else 0.13) * u ** 0.6 for u in q]), 0.4 if row else 0.2)
+    for s in (-1, 1):  # folds
+        c = curve([P((s * 1.7, -5.0, 0.1)), P((s * 2.9, -4.55, -0.7)), P((s * 4.35, -3.1, -0.55))], 8)
+        o.sub(_cord(c, [0.14, 0.2, 0.24, 0.26, 0.25, 0.22, 0.16, 0.08]), 0.25)
+    o.sub(_cord([P((-1.4, -4.75, -5.45)), P((0, -5.15, -5.5)), P((1.4, -4.75, -5.45))], [0.08, 0.2, 0.08]), 0.2)
+    # eyes
+    for s in (-1, 1):
+        e = np.array([s * 2.05, -3.75, 1.95])
+        o.sub(L.ell(e + (0, -0.8, 0), (1.5, 1.05, 1.15), rot_matrix(0, s * -14, s * 14)), 0.4)
+        c = P(e)
+        o.add(Sphere(c, 1.28), 0.0)
+        look = _n(L.R @ np.array([-s * 0.12, -1.0, -0.2]))
         if not config.FDM:
-            cut(_limb([L.p((s * 1.35, -5.0, 0.1)), L.p((s * 2.8, -4.35, -0.8)), L.p((s * 4.05, -2.6, -1.5))], [0.1, 0.17, 0.1], 6), 0.12)
-            for j in range(3):  # crow's feet
-                cut(_limb([L.p((s * 3.35, -2.95, 1.35 + 0.1 * j)), L.p((s * 4.0, -2.2, 1.1 + 0.65 * j))], [0.13, 0.07], 4), 0.08)
-            for j in range(2):  # bags under the eyes
-                cut(_limb([L.p((s * 0.95, -4.6, 0.05 - 0.4 * j)), L.p((s * 2.0, -4.35, -0.2 - 0.35 * j)), L.p((s * 3.1, -3.5, 0.2 - 0.4 * j))], [0.06, 0.11, 0.06], 5), 0.08)
-    if not config.FDM:
-        for j in range(3):
-            z = 3.0 + 0.62 * j
-            y = -math.sqrt(max(4.6 ** 2 * (1 - ((z - 1) / 4.3) ** 2), 0)) + 0.3
-            cut(_limb([L.p((-1.6, y + 0.35, z + 0.1)), L.p((-0.6, y - 0.02, z - 0.15)), L.p((0.5, y - 0.02, z + 0.1)), L.p((1.7, y + 0.35, z + 0.35))], [0.08, 0.15, 0.15, 0.08], 6), 0.1)
-        for x, y, z, r in ((-1.9, -4.75, -4.95, 0.3), (2.9, -3.6, -3.1, 0.34), (0.75, -6.55, 0.35, 0.28), (3.6, -2.5, 0.0, 0.3)):  # warts
-            ad(L.sphere((x, y, z), r + 0.05), 0.08)
-    # stubble locks of the beard, blown back along the jaw
-    for i, (x, y, z) in enumerate(pick(((-2.9, -2.9, -4.5), (-1.3, -4.4, -5.9), (0.4, -4.8, -6.2), (1.9, -4.0, -5.5), (3.1, -2.6, -4.3)), ((-2.6, -3.0, -4.8), (0.3, -4.6, -6.0), (2.7, -3.0, -4.7)))):
-        o = _n(A([x, -1.0, -1.6]))
-        ad(_limb([L.p((x, y + 0.4, z + 0.2)), L.p(A([x, y, z]) + o * 0.8), L.p(A([x, y, z]) + o * 1.3 + A([0.5 * np.sign(x), 0.3, 0.5]))], [0.6, 0.45, pick(0.31, 0.57)], 5), 0.12)
-    f.apply_ops(ops)
+            o.sub(Torus(c + look * 1.15, look, 0.62, 0.11), 0.04)
+        o.sub(Sphere(c + look * 1.36, fp(0.3, 0.42)), 0.04)
+        o.add(Lid(c, 1.28, fp(0.32, 0.5), L.R @ np.array([-s * 0.42, 0.15, 1.0]), 0.48), 0.1)
+        o.add(Lid(c, 1.28, fp(0.28, 0.5), L.R @ np.array([-s * 0.05, 0.3, -1.0]), 0.68), 0.15)
+        for j in (0, 1):  # bags
+            o.sub(_cord([P((s * 1.1, -4.95, 0.85 - 0.3 * j)), P((s * 2.2, -4.75, 0.35 - 0.38 * j)), P((s * 3.4, -3.9, 0.75 - 0.35 * j))], [0.06, 0.15, 0.06]), 0.15)
+        for z0, z1 in ((2.5, 3.1), (2.0, 2.1), (1.5, 1.1)):
+            o.sub(L.cone((s * 3.6, -3.35, z0), (s * 4.5, -2.4, z1), 0.14, 0.07), 0.15)
+    for x in (-0.4, 0.4):  # frown
+        o.sub(L.cone((x, -4.75, 2.9), (x * 1.6, -4.6, 3.9), 0.15, 0.07), 0.15)
+    for i, z in enumerate((4.55, 5.2)):  # forehead creases, dipping to the frown
+        o.sub(_cord([P((x, SKULL[1] - 5.2 * math.sqrt(max(0, 1 - (x / 5.5) ** 2 - ((z + w - 1.5) / 5.1) ** 2)) - 0.03, z + w)) for x, w in ((-2.5, 0.0), (-1.3, 0.3), (0, -0.15), (1.3, 0.3), (2.5, 0.0))],
+                    [0.06, 0.17, 0.19, 0.17, 0.06]), 0.18)
+    return o.ops
 
 
-def _hair(f, rng):
-    L, pick = HEAD, config.fdm_pick
-    top = L.p((0, 0.9, 5.0))
-    tip = pick(0.32, 0.57)
-    # cap swept up from the hairline to the crown
-    n = pick(22, 15)
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        y = -math.cos(a)
-        front = max(0.0, -y)
-        z0 = -2.6 + 6.0 * front ** 0.8 if y < 0.0 else -2.4 - 0.9 * y + 0.75 * math.sin(2.7 * i)
-        P = []
-        for t in (0, 0.33, 0.66, 1.0):
-            z = z0 + (4.9 - z0) * t
-            q = math.sqrt(max(1 - ((z - 1.0) / 4.55) ** 2, 0.03))
-            tw = 0.25 * t
-            P.append(L.p((4.75 * q * math.sin(a + tw), 0.35 - 4.75 * q * math.cos(a + tw), z)))
-        P[-1] = top + (P[-1] - top) * 0.6
-        f.add(_limb([P[0], P[1], P[2], P[3], top + A([0.55 * math.sin(a + 0.8), -0.55 * math.cos(a + 0.8), 1.6])], [tip, 0.72, 0.8, 0.7, 0.45], 7), k=0.1)
-    # finer strands lying across them down the back
-    for i in range(pick(15, 0)):
-        a = math.radians(98 + 164 * i / 14)
-        P = []
-        for t in (0, 0.25, 0.5, 0.75, 1.0):
-            z = -2.9 + 0.9 * math.sin(4.1 * i) + 7.2 * t
-            q = math.sqrt(max(1 - ((z - 1.0) / 4.75) ** 2, 0.05))
-            b = a + 0.13 * math.sin(6 * t + 2.3 * i) + 0.25 * t
-            P.append(L.p((5.25 * q * math.sin(b), 0.35 - 5.25 * q * math.cos(b), z)))
-        f.add(_limb(P, [tip, 0.42, 0.45, 0.42, 0.34], 6), k=0.08)
-    # rope: loose strands twisting up to the bough
-    m = 5
-    ax = KNOT + A([0, 0, -1.0]) - top
-    u = _n(np.cross(ax, (0, 1, 0)))
-    v = np.cross(_n(ax), u)
-    for i in range(m):
-        P = []
-        for t in np.linspace(-0.04, 1, 13):
-            a = 2 * math.pi * (i / m + 1.35 * t) + 0.25 * math.sin(6 * t + i)
-            q = 1.45 - 1.05 * min(1, max(0, t) * 1.6) ** 0.7 + 0.42 * min(1, t * 2) + 0.2 * math.sin(math.pi * t)
-            P.append(top + ax * t + (u * math.cos(a) + v * math.sin(a)) * q)
-        f.add(_limb(P, [0.72 + 0.07 * math.sin(2 * i), 0.62, 0.56, 0.55, 0.58], 4), k=0.05)
-    # wound round the bough, knotted, the ends flying
-    d = _n(A(TRUNK[6]) - A(TRUNK[4]))
-    for i, o in enumerate(pick((-1.35, -0.45, 0.45, 1.35), (-1.1, 0.0, 1.1))):
-        c = KNOT + d * o - A([0, 0, 0.08 * o * o])
-        f.add(Torus(c, _n(d + A([0.1, 0.25 * (-1) ** i, 0.1])), 1.38, pick(0.46, 0.55)), k=0.05)
-    k = KNOT + A([0.2, -1.55, 0.35])
-    f.add(Ellipsoid(k, (0.95, 0.7, 0.8)), k=0.1)
-    for e in ((-1.6, -2.4, 1.9), (0.3, -2.9, 1.0), (1.9, -2.3, 2.6), (-0.5, -1.4, 3.3)):
-        e = A(e)
-        f.add(_limb([k, k + e * 0.45 + A([0, 0, 0.35]), k + e * A([1, 0.55, 0.9])], [0.55, 0.45, tip], 5), k=0.08)
-    # loose locks still streaming upward from the drop
-    for i, (a, h, o) in enumerate(((78, 8.0, 3.0), (100, 6.4, 3.8), (125, 8.8, 2.8), (155, 7.0, 2.6), (205, 8.4, 2.4), (232, 6.6, 3.0), (258, 8.8, 3.4), (282, 7.2, 3.9), (55, 5.8, 2.4), (303, 5.8, 2.6))):
-        if config.FDM and i in (3, 8, 9):
-            continue
-        t = math.radians(a)
-        o2 = A([math.sin(t), -math.cos(t), 0])
-        s = A([math.cos(t), math.sin(t), 0]) * (-1) ** i
-        b = A([0, 0.3, 1.6]) + o2 * 4.3
-        P = [L.p(b - A([0, 0, 1.0]) - o2 * 0.2), L.p(b + o2 * 0.9 + A([0, 0, 0.9])), L.p(b + o2 * o * 0.62 + s * 0.6 + A([0, 0, h * 0.42])), L.p(b + o2 * o * 0.5 - s * 0.35 + A([0, 0, h * 0.74])), L.p(b + o2 * o * 0.95 + s * 0.7 + A([0, 0, h]))]
-        f.add(_limb(P, [0.6, 0.85, 0.7, 0.52, tip], 7), k=0.15)
-        f.add(_limb([P[1], P[2] + s * 0.5, P[3] + s * 0.9 + o2 * 0.3 - A([0, 0, 0.8])], [0.6, 0.5, tip], 6), k=0.12)
-
-
-def _legs(f):
-    """The traveller, swallowed to the thighs: leggings, straw sandals."""
-    L, pick = HEAD, config.fdm_pick
+def _brows(L):
+    """Bushy brows, each of four locks laid outward and flaring up at the end."""
     ops = []
-    for s, hip, kn, an, fw in ((1, (1.0, -2.4, -2.6), (2.0, -6.7, -2.75), (2.9, -6.9, -6.2), (0.35, -0.75, -0.75)),
-                               (-1, (0.2, -2.4, -2.9), (0.1, -6.8, -4.0), (-0.3, -7.6, -7.0), (-0.15, -0.8, -0.65))):
-        hip, kn, an = L.p(hip), L.p(kn), L.p(an)
-        ops.append(("add", _limb([hip, hip * 0.45 + kn * 0.55, kn], [1.25, 1.05, 0.88], 6), 0.08))
-        d = _n(an - kn)
-        ops.append(("add", _limb([kn, kn * 0.62 + an * 0.38, an], [0.82, 0.98, 0.6], 6), 0.12))
-        ops.append(("add", Sphere(kn + _n(kn - hip) * 0.2, 0.85), 0.12))
-        if not config.FDM:
-            for t in (0.22, 0.45, 0.68, 0.9):  # wound leggings
-                c = kn + (an - kn) * t
-                ops.append(("add", Torus(c, _n(d + A([0.25, 0, 0.1])), 0.93 - 0.32 * abs(t - 0.38) ** 0.8, 0.15), 0.08))
-        for t in pick((0.35, 0.62), ()):  # rucked cloth on the thigh
-            c = hip + (kn - hip) * t
-            ops.append(("add", Torus(c, _n(kn - hip + A([0.8, 0, 0.9])), 1.05, 0.2), 0.12))
-        ops += sandal_foot(an, fw, -d + A([0, -0.2, 0]), 1.0)
-    f.apply_ops(ops)
-
-
-def _belongings(f, rng):
-    pick = config.fdm_pick
-    p = top_at(f, -7.4, -6.0)
-    straw_hat(f, p + A([0, 0, 0.45]), rot_matrix(14, -16, 0), 2.7, 1.5)
-    # staff across the road
-    a, b = A([2.6, -10.0, 0.75]), A([9.8, -3.6, 0.95])
-    f.add(_limb([a, a * 0.5 + b * 0.5 + A([0.12, -0.1, 0.05]), b], [pick(0.42, 0.55)] * 3, 6), k=0.08)
-    f.add(Sphere(b, 0.62), k=0.1)
-    # bundle, tied at the top, one corner spilling rice balls
-    c = top_at(f, 7.6, -1.2) + A([0, 0, 0.9])
-    f.add(Ellipsoid(c, (1.6, 1.4, 1.15)), k=0.1)
-    f.add(Sphere(c + A([0, 0, 1.15]), 0.55), k=0.15)
     for s in (-1, 1):
-        f.add(_limb([c + A([0, 0, 1.2]), c + A([s * 0.9, -0.2, 1.9]), c + A([s * 1.6, -0.4, 1.45])], [0.45, 0.5, pick(0.33, 0.57)], 5), k=0.08)
-        for t in pick((-0.5, 0.5), ()):
-            f.sub(_limb([c + A([s * 0.2, t * 0.4, 1.25]), c + A([s * 1.0, t * 1.6, 0.85]), c + A([s * 1.5, t * 2.0, -0.2])], [0.08, 0.15, 0.06], 5), k=0.1)
+        for i, (x, z, ln, up) in enumerate(((0.5, 2.95, 1.9, 0.35), (1.3, 3.25, 2.4, 0.5), (2.2, 3.65, 2.6, 0.75), (2.9, 3.95, 2.5, 1.0))):
+            p = L.p((s * x, -4.75 + 0.14 * x * x, z))
+            ops.append(("add", lock(p, L.R @ np.array([s * 1.0, -0.4, up]), ln, 0.55, L.R @ np.array([-s * up * 0.6, 0, 1.0]), L.R @ np.array([s * 0.5, 0.25, 1.0]), t=0.36), 0.08))
+    return ops
 
 
-def _verge(f, rng):
-    """Grass and stones, set before anything else lies on the road."""
-    for x, y in ((-9.3, 1.5), (-7.6, 5.4), (-3.5, 9.6), (1.0, 9.9), (9.5, 0.6), (-10.3, -1.4), (9.0, 2.6)):
-        grass(f, rng, x, y, 6, 1.9)
-    for i in range(16):
-        a, q = rng.uniform(0, 2 * math.pi), rng.uniform(5, 10.6)
-        x, y = q * math.cos(a), q * math.sin(a)
-        r = rng.uniform(0.35, 0.7)
-        f.add(Ellipsoid(top_at(f, x, y) + A([0, 0, 0.05]), (r * 1.2, r, r * 0.7), rot_matrix(0, 0, 50 * i)), k=0.06)
+# ------------------------------------------------------------------ hair
+def scalp(L):
+    """Hair dragged up over the skull to the knot: every groove runs to the crown."""
+    r = SKULL_R + 0.38
+
+    def f(X, Y, Z):
+        x, y, z = _local(L, X, Y, Z)
+        q = [x - SKULL[0], y - SKULL[1], z - SKULL[2]]
+        k0 = np.sqrt(sum((a / b) ** 2 for a, b in zip(q, r)))
+        k1 = np.sqrt(sum((a / b ** 2) ** 2 for a, b in zip(q, r))) + 1e-6
+        d = k0 * (k0 - 1) / k1
+        az = np.arctan2(q[1], q[0])
+        rho = np.hypot(q[0], q[1])
+        tw = az + 0.05 * np.sin(q[2] * 0.9 + 3 * az)
+        g = 0.62 * np.abs(np.sin(tw * 13)) + 0.38 * np.abs(np.sin(tw * 31 + 1.0))  # sharp valleys between round locks
+        d = d - config.fdm_pick(0.34, 0.2) * (g - 0.5) * np.clip(rho / 2.6, 0, 1)
+        # knot: the hair gathers into a neck under the rope
+        neck = rho - (0.95 + 2.6 * np.exp(-np.maximum(z - 5.6, 0) / 0.75)) - 0.14 * np.sin(az * 9 + z * 1.6)
+        d = smin(d, smax(smax(neck * 0.75, z - 8.4, 0.3), 5.0 - z, 0.3), 0.5)
+        # hairline: open face, in front of the ears, ragged nape
+        top = 5.95 - 0.05 * x * x + 0.18 * np.cos(x * 4.2)
+        side = 0.55 + 0.12 * np.cos(z * 4)
+        face = smax(z - top, y - (side - 2.3 * np.clip((z - 2.2) / 3.4, 0, 1)), 0.5)
+        d = smax(d, -face, 0.15)
+        return smax(d, -(z + 4.7 + 0.25 * np.sin(az * 9)), 0.4)
+    p = L.p(SKULL)
+    return Func(f, p - 8.2, p + 8.2)
+
+
+def peel(L, az, el, ln, w, sway, lift):
+    """A lock that follows the skull upward from azimuth az, elevation el (degrees), then peels off and streams up."""
+    a = math.radians(az)
+    d, t = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+    rows = []
+    q0 = None
+    for u in np.linspace(0, 1, 7):
+        e = math.radians(el + min(u, 0.5) * ln * 11)
+        q = SKULL + (SKULL_R + 0.35) * (d * math.cos(e) + np.array([0, 0, math.sin(e)])) * (0.9 + 0.13 * min(1.0, u / 0.35))
+        if u > 0.5:
+            v = u - 0.5
+            q = q0 + (d * (0.25 + lift) * (1 - 0.8 * v) + np.array([0, 0, 1.0])) * v * ln
+        else:
+            q0 = q
+        q = q + t * sway * math.sin(math.pi * 1.9 * u) * (0.3 + u)
+        hw = w * min(1.0, 0.35 + 1.6 * u, 1.62 * (1 - u) + 0.08)
+        tip = config.fdm_pick(0.29, 0.5)
+        rows.append((*L.p(q), max(tip, config.fdm_pick(0.46, 0.54) * (1 - 0.35 * u ** 2)), max(tip, hw), max(tip, hw)))
+    return ("add", Loft(rows, L.R @ t, n=15, blade=True, strand=config.fdm_pick(0.26, 0.0)), 0.06)
+
+
+def loose_ops(L, rng):
+    """Loose locks streaming upward from the drop: two staggered tiers round the head."""
+    ops = []
+    J = lambda k: k * rng.uniform(-1, 1)  # noqa: E731
+    for i, az in enumerate(np.linspace(16, 164, config.fdm_pick(11, 8))):
+        ops.append(peel(L, az + J(4), -40 + J(8), 7.4 + J(1.1), 1.25 + J(0.12), 0.6 * (-1) ** i + J(0.2), 0.45 + J(0.15)))
+    for i, az in enumerate(np.linspace(-30, 210, config.fdm_pick(11, 8))):
+        ops.append(peel(L, az + J(5), 6 + J(8), 6.2 + J(1.2), 1.2 + J(0.12), 0.55 * (-1) ** (i // 2) + J(0.2), 0.15 + J(0.1)))
+    return ops
+
+
+def rope_ops(L, rng):
+    """The rope: uneven locks twisted together, wound round the branch, the end blown loose."""
+    fp = config.fdm_pick
+    a, b = L.p((0, 0.9, 7.0)), HOOK + (0, 0, -0.5)
+    ops = [("add", cord([a, (a + b) / 2, b], [0.6] * 3), 0.0)]
+    u, v, _w = frame(b - a, (0, 1, 0))
+    N = 5
+    for i in range(N):
+        r = (0.56, 0.44, 0.52, 0.4, 0.5)[i]
+        pts = []
+        for t in np.linspace(0, 1, 14):
+            th = 2 * math.pi * (i / N + 1.15 * t)
+            rr = (0.72 + 0.12 * math.sin(5 * t + 2 * i)) * (1.15 - 0.2 * t)
+            pts.append(a + (b - a) * t + (u * math.cos(th) + v * math.sin(th)) * rr)
+        ops.append(("add", cord(pts, [r] * 14), 0.05))
+    # turns round the branch
+    k = int(np.argmin(np.linalg.norm(BRANCH - HOOK, axis=1)))
+    ax = _n(BRANCH[k + 1] - BRANCH[k - 1])
+    u, v, _w = frame(ax)
+    pts = []
+    for t in np.linspace(0, 1, 30):
+        th = 2 * math.pi * 3 * t - 1.5
+        pts.append(HOOK + ax * 3.1 * (t - 0.5) + (u * math.cos(th) + v * math.sin(th)) * 1.02)
+    ops.append(("add", cord(pts, [fp(0.5, 0.52)] * 30), 0.05))
+    for d, ln in (((-0.5, -0.9, 0.1), 3.2), ((-0.3, 0.9, 0.3), 2.8)):
+        ops.append(("add", lock(HOOK + _n(d) * 0.8, d, ln, 0.8, (0, 0, 1), (d[0], d[1], 0.9), t=0.42), 0.1))
+    return ops
+
+
+# ------------------------------------------------------------------ the traveller
+def traveller_ops(L):
+    o, fp = OpList(), config.fdm_pick
+    hip = L.p((0.1, -5.7, -3.35))
+    ax = _n(hip - L.p((0.0, -2.0, -2.7)))
+    # body in the jaws: kimono with folds, sash
+    rows = [(*L.p((0, -1.6, -2.7)), 1.35, 0.95, 0.95), (*L.p((0, -4.4, -2.75)), 1.45, 1.05, 1.0), (*(hip + ax * 0.2 + (0, 0, 0.1)), 1.75, 1.25, 1.2), (*(hip + (0, -1.1, -1.0)), 1.75, 1.1, 1.1)]
+    body = Loft(rows, L.R @ np.array([0, -0.35, 1.0]), n=16)
+    o.add(body, 0.0)
+    s_ = L.p((0, -5.35, -2.9))
+    o.add(Torus(s_, ax + (0, 0, -0.15), 1.28, fp(0.36, 0.5)), 0.08)  # sash
+    # skirts blown off the thighs
+    knee = [np.array([-3.05, -9.75, 5.6]), np.array([0.55, -9.7, 4.7])]
+    hips = [hip + (-0.75, -0.7, -0.6), hip + (0.75, -0.7, -0.6)]
+    for h, k, w in zip(hips, knee, (-1, 1)):
+        d = _n(k - h)
+        o.add(Cone(h, h + d * 1.7, 1.05, 1.2), 0.25)
+        o.add(Torus(h + d * 1.75, d, 1.0, fp(0.27, 0.42)), 0.08)  # hem
+        for j in range(5):  # folds
+            u, v, _w = frame(d)
+            a = 2 * math.pi * j / 5 + w
+            r = u * math.cos(a) + v * math.sin(a)
+            o.sub(_cord([h + r * 1.1 - d * 0.6, h + d * 0.7 + r * 1.17, h + d * 1.9 + r * 1.25], [0.05, 0.12, 0.16]), 0.35)
+        o.add(Loft([(*(h + d * 0.6), 0.9, 0.9, 0.9), (*(h + d * 2.0), 0.82, 0.82, 0.82), (*k, 0.66, 0.66, 0.66)], None, n=8, cap=1.0), 0.05)
+    ank = [np.array([-4.35, -9.9, 8.75]), np.array([1.35, -9.15, 1.45])]
+    for i, (k, a) in enumerate(zip(knee, ank)):
+        d = _n(a - k)
+        back = np.array([-0.4, 0.8, 0.2]) if i == 0 else np.array([0, 1.0, 0])
+        back = _n(back - (back @ d) * d)
+        ln = np.linalg.norm(a - k)
+        o.add(Loft([(*k, 0.66, 0.66, 0.66), (*(k + d * ln * 0.35 + back * 0.12), 0.74, 0.74, 0.74), (*a, fp(0.45, 0.56), fp(0.45, 0.56), fp(0.45, 0.56))], None, n=9, cap=1.0), 0.1)
+        if not config.FDM:
+            for t in (0.3, 0.46, 0.62, 0.78):  # shin wraps
+                rr = 0.74 - 0.32 * max(0, t - 0.35)
+                o.sub(Torus(k + d * ln * t + back * 0.1, d + back * 0.35 * (-1) ** int(t * 6), rr + 0.03, 0.09), 0.05)
+        o.add(Torus(k + d * ln * 0.2 + back * 0.05, d, 0.6, fp(0.2, 0.3)), 0.06)  # tie below the knee
+        # foot: toes pointed at the ground, or flung up
+        toe = _n(np.array([-0.55, -0.75, 0.55])) if i == 0 else _n(np.array([0.25, -0.62, -0.75]))
+        sole = -_n(np.cross(np.cross(toe, d), toe)) if i == 1 else _n(np.cross(np.cross(toe, d), toe))
+        sole = sole if sole @ d > 0 else -sole
+        w = np.cross(toe, sole)
+        R = np.stack([w, toe, sole], 1)
+        c = a + d * 0.35 + toe * 0.65
+        o.add(Ellipsoid(c, (0.64, 1.25, 0.5), R), 0.18)
+        for j in range(-1, 2):
+            o.add(Sphere(c + toe * (1.2 - 0.14 * abs(j)) + w * 0.42 * j, fp(0.3, 0.38)), 0.05)
+        if i == 1:  # straw sandal
+            o.add(Box(c + sole * 0.5 + toe * 0.05, (0.68, 1.35, fp(0.2, 0.32)), 0.18, R), 0.03)
+            o.add(Torus(c + toe * 0.1, toe, 0.52, fp(0.18, 0.3)), 0.05)
+    # arm out of the corner of the mouth, hand clawing at the cheek
+    sh, el, wr = L.p((-2.3, -4.2, -2.3)), L.p((-4.0, -6.4, -2.5)), L.p((-3.9, -5.7, 0.2))
+    o.add(cord([sh, (sh + el) / 2, el], [0.62, 0.6, 0.55]), 0.08)
+    o.add(cord([el, (el + wr) / 2, wr], [0.55, 0.5, 0.42]), 0.08)
+    d = _n(wr - el)
+    o.add(Loft([(*(el - d * 0.7), 0.7, 0.7, 0.8), (*(el + d * 0.1), 0.78, 0.65, 1.2), (*(el + d * 0.9), 0.72, 0.6, 1.0)], L.R @ np.array([0, 1.0, 0]), n=7), 0.1)  # sleeve fallen to the elbow
+    palm = wr + d * 0.5
+    o.add(Ellipsoid(palm, (0.55, 0.34, 0.6), L.R), 0.12)
+    for j, (x, z) in enumerate(((-0.75, 0.75), (-0.25, 1.15), (0.3, 1.15), (0.85, 0.7))):
+        q = palm + L.R @ np.array([x * 1.15, 0.1, z * 1.0])
+        o.add(cord([palm + L.R @ np.array([x * 0.45, 0, 0.2]), q, q + L.R @ np.array([x * 0.25, 0.65, 0.5])], [0.33, 0.32, 0.3], 0.45), 0.05)
+    return o.ops
+
+
+# ------------------------------------------------------------------ pine
+class Plates:
+    """Pine bark: rounded plates, taller than wide, with deep fissures between them (jittered cells)."""
+
+    def __init__(self, lo, hi, seed, cell=(1.25, 1.25, 2.1), depth=0.34):
+        rng = np.random.default_rng(seed)
+        self.s = np.asarray(cell, float)
+        n = np.ceil((np.asarray(hi) - lo) / self.s).astype(int) + 2
+        g = np.stack(np.meshgrid(*[np.arange(k) for k in n], indexing="ij"), -1).reshape(-1, 3) - 0.5
+        self.lo, self.depth = np.asarray(lo, float), depth
+        self.t = cKDTree(g + rng.uniform(-0.42, 0.42, g.shape))
+
+    def __call__(self, X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        q = np.stack([(A.ravel() - self.lo[i]) / self.s[i] for i, A in enumerate((X, Y, Z))], 1)
+        d, _i = self.t.query(q, k=2, workers=-1)
+        e = d[:, 1] - d[:, 0]
+        return (self.depth * (np.exp(-(e / 0.16) ** 2) - 0.35 * np.clip(1 - d[:, 0] / 0.6, 0, 1))).reshape(X.shape)
+
+
+def tuft(p, out, r, turn):
+    """A tuft of pine needles: a fan opening from its bud, the needles as sharp ribs with spiky ends."""
+    u, v, w = frame(out)
+    n = config.fdm_pick(9, 7)
+
+    def f(X, Y, Z):
+        dx, dy, dz = X - p[0], Y - p[1], Z - p[2]
+        a, b, h = [k[0] * dx + k[1] * dy + k[2] * dz for k in (u, v, w)]
+        rho = np.hypot(a, b)
+        rib = np.abs(np.sin((np.arctan2(b, a) + turn) * n / 2))  # 0 between needles
+        R = np.sqrt(rho ** 2 + (h * 1.05) ** 2)
+        lean = np.arctan2(rho, h + 0.35)
+        mid = np.clip(rho / 0.35, 0, 1)
+        d = R - r * (1.12 - config.fdm_pick(0.3, 0.24) * mid * (1 - rib ** 0.7) + 0.14 * np.cos(lean * 9))
+        return smax(d * 0.75, -h - 0.5, 0.15)
+    return Func(f, p - r * 1.35, p + r * 1.35)
+
+
+def pine_ops(seed, rng):
+    fp = config.fdm_pick
+    ops = []
+    bark = Plates((-8, -4, -2), (12, 12, 30), seed, depth=fp(0.3, 0.26))
+    n = len(TRUNK)
+    rad = np.interp(np.arange(n) / (n - 1), [0, 0.12, 0.4, 0.75, 1], [2.75, 2.05, 1.75, 1.35, 0.8])
+    ops.append(("add", Displace(_cord(TRUNK, rad), bark, 0.35), 0.0))
+    for a, ln in ((-172, 5.2), (-128, 5.6), (-88, 5.0), (-35, 3.9), (35, 3.0), (95, 3.4), (150, 4.6)):  # roots gripping the bank
+        d = np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0])
+        t = np.array([-d[1], d[0], 0]) * rng.uniform(-1, 1) * 0.9
+        p = np.array([5.7, 6.0, 0])
+        c = curve([p + d * 1.0 + (0, 0, 2.6), p + d * 2.0 + (0, 0, 1.0), p + d * (1.9 + ln * 0.35) + t * 0.7 + (0, 0, 0.45), p + d * (1.7 + ln * 0.7) + t + (0, 0, 0.2), p + d * (1.7 + ln) - t * 0.2 + (0, 0, -0.45)], 11)
+        ops.append(("add", Displace(_cord(c, np.linspace(1.0, 0.42, 11)), bark, 0.35), 0.35))
+    m = len(BRANCH)
+    ops.append(("add", Displace(_cord(BRANCH, np.linspace(1.15, 0.5, m)), lambda X, Y, Z: 0.6 * bark(X * 1.3, Y * 1.3, Z), 0.3), 0.4))
+    # snag, burl
+    ops.append(("add", Displace(_cord([(5.5, 6.4, 11.5), (7.0, 5.6, 12.6), (8.2, 5.0, 13.4)], [0.85, 0.66, 0.6]), bark, 0.35), 0.3))
+    ops.append(("add", Displace(Sphere((4.4, 5.6, 7.4), 1.0), bark, 0.35), 0.5))
+    # needle pads
+    T = TRUNK[-1]
+    pads = [(BRANCH[-1] + (-0.4, -0.3, 0.5), 2.3, BRANCH[-1]), (np.array([1.9, 3.6, 25.8]), 1.9, BRANCH[6]), (T + (-0.2, 0.1, 1.1), 2.7, T),
+            (np.array([7.9, 4.0, 21.6]), 1.8, TRUNK[19]), (np.array([3.2, 8.6, 20.0]), 2.1, TRUNK[18]), (np.array([7.8, 6.0, 15.9]), 1.5, TRUNK[14])]
+    for c, r, root in pads:
+        root = np.asarray(root, float)
+        mid = (root + c) / 2 + (0, 0, -0.35)
+        ops.append(("add", cord([root, mid, c], [0.55, 0.48, 0.42]), 0.2))
+        ops.append(("add", Ellipsoid(c + (0, 0, 0.1), (r * 0.8, r * 0.75, 0.55)), 0.2))
+        spots = [(0.0, 0.0, 0.55)] + [(0.5 * r * math.cos(t), 0.5 * r * math.sin(t), 0.35) for t in np.arange(4) * math.pi / 2 + 0.4] + [(0.86 * r * math.cos(t), 0.86 * r * math.sin(t), -0.05) for t in np.arange(8) * math.pi / 4]
+        for i, (x, y, z) in enumerate(spots):
+            ops.append(("add", tuft(c + (x, y, z), _n((0.9 * x / r, 0.9 * y / r, 0.7)), 0.95 + 0.1 * rng.uniform(-1, 1), i), 0.02))
+    return ops
+
+
+# ------------------------------------------------------------------ road
+def road_ops():
+    o, fp = OpList(), config.fdm_pick
+    # straw hat on its rim
+    p, ax = np.array([-7.7, -4.6, 0.6]), _n((-0.12, -0.2, 1.0))
+    u, v, w = frame(ax)
+
+    def hat(X, Y, Z, u=u, v=v, w=w):
+        dx, dy, dz = X - p[0], Y - p[1], Z - p[2]
+        a, b, h = [k[0] * dx + k[1] * dy + k[2] * dz for k in (u, v, w)]
+        r, th = np.hypot(a, b), np.arctan2(b, a)
+        top = 1.75 * (1 - r / 2.85) + 0.25
+        rel = 0.04 * np.abs(np.cos(th * 11)) + fp(0.06, 0.03) * np.cos(r * 2 * math.pi / 0.62)
+        return smax(smax((h - top) * 0.85 - rel, r - 2.75 - 0.03 * np.cos(th * 11), 0.12), -h - fp(0.42, 0.6), 0.1)
+    o.add(Func(hat, p - 3.1, p + 3.1), 0.03)
+    o.add(Ellipsoid(p + (0.15, 0.1, -0.5), (1.9, 1.9, 0.7)), 0.05)  # turf under it
+    o.add(cord([p + u * 2.4 - w * 0.1, (-6.2, -7.0, 0.35), (-5.0, -7.9, 0.3), (-4.4, -7.2, 0.3)], [0.27] * 4, 0.5), 0.06)  # chin cord
+    # snapped staff
+    for a, b in (((3.6, -8.6, 0.35), (6.6, -6.4, 0.5)), ((7.1, -5.4, 0.35), (9.8, -4.6, 0.75))):
+        o.add(cord([a, (np.array(a) + b) / 2, b], [0.42] * 3), 0.03)
+        d = _n(np.array(b) - a)
+        q = np.array(b) if a[0] < 5 else np.array(a)
+        d = d if a[0] < 5 else -d
+        for j in (-1, 1):
+            o.add(Cone(q, q + d * 0.8 + np.array([-d[1], d[0], 0.3 * j]) * 0.25 * j, fp(0.32, 0.5), fp(0.22, 0.42)), 0.03)
+    # lost sandal
+    R = rot_matrix(8, 0, 35)
+    c = np.array([-3.5, -9.2, 0.35])
+    o.add(Box(c, (0.72, 1.4, fp(0.28, 0.55)), 0.25, R), 0.03)
+    for s in (-1, 1):
+        o.add(cord([c + R @ (0, -0.75, 0.25), c + R @ (s * 0.4, 0, 0.5), c + R @ (s * 0.6, 0.55, 0.25)], [0.31] * 3, 0.45), 0.03)
+    # well bucket on its side, rope trailing
+    c, ax = np.array([-6.9, 4.3, 1.75]), _n((-0.55, -0.8, 0.12))
+    u, v, w = frame(ax)
+
+    def bucket(X, Y, Z, c=c, u=u, v=v, w=w):
+        dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
+        a, b, h = [k[0] * dx + k[1] * dy + k[2] * dz for k in (u, v, w)]
+        r, th = np.hypot(a, b), np.arctan2(b, a)
+        R = 1.65 + 0.11 * h
+        d = r - R + fp(0.12, 0.08) * np.exp(-(np.abs(np.sin(th * 6)) / 0.16) ** 2)
+        for z in (-1.15, 1.0):
+            d = np.minimum(d, smax(r - R - 0.2, np.abs(h - z) - 0.3, 0.1))
+        d = smax(d, np.abs(h) - 1.9, 0.08)
+        return smax(d, -smax(r - R + fp(0.6, 1.0), -1.2 - h, 0.1), 0.08)
+    o.add(Func(bucket, c - 2.9, c + 2.9), 0.03)
+    e = c + ax * 1.9
+    top = e + (0, 0, 1.75)
+    o.add(cord([c + ax * 1.6 + u * 1.75, c + ax * 2.7 + u * 1.2 + (0, 0, -0.5), c + ax * 2.9 + (0, 0, -1.0), c + ax * 2.7 - u * 1.2 + (0, 0, -0.5), c + ax * 1.6 - u * 1.75], [0.33] * 5), 0.05)  # bail
+    q = c + ax * 2.9 + (0, 0, -1.2)
+    o.add(cord([q, (-9.9, 0.9, 0.3), (-10.3, -0.6, 0.3), (-8.9, -0.9, 0.35), (-7.6, 0.2, 0.3), (-6.6, 1.3, 0.3), (-5.2, 0.9, 0.3)], [0.36] * 7), 0.05)
+    # skull in the roots
+    S = Local((2.5, 0.5, 0.95), rot_matrix(-8, 14, -22), 0.95)
+    o.add(S.ell((0, 0.25, 0.35), (1.15, 1.35, 1.1)), 0.0)
+    o.add(S.ell((0, -0.75, -0.5), (0.72, 0.65, 0.6)), 0.3)
+    for s in (-1, 1):
+        o.add(S.ell((s * 0.7, -0.75, -0.1), (0.4, 0.45, 0.3)), 0.15)
+        o.sub(S.ell((s * 0.45, -1.2, 0.12), (0.34, 0.5, 0.34)), 0.08)
+    o.sub(S.ell((0, -1.4, -0.33), (0.17, 0.35, 0.24)), 0.05)
+    if not config.FDM:
+        for x in (-0.36, -0.12, 0.12, 0.36):
+            o.sub(S.box((x, -1.4, -0.95), (0.045, 0.25, 0.25), 0.02), 0.03)
+    for a, b in (((4.6, -2.4, 0.35), (7.3, -1.2, 0.4)), ):  # thigh bone
+        a, b = np.array(a), np.array(b)
+        o.add(cord([a, (a + b) / 2, b], [0.4, 0.34, 0.4]), 0.05)
+        t = _n(np.cross(b - a, (0, 0, 1)))
+        for q, k in ((a, 1), (a, -1), (b, 1), (b, -1)):
+            o.add(Sphere(q + t * 0.33 * k, 0.45), 0.1)
+    for x, y, a in ((9.3, 0.3, 20), (-2.3, 8.7, 80), (0.6, 6.0, 140)):  # pine cones
+        R = rot_matrix(0, 0, a)
+        q = np.array([x, y, 0.5])
+
+        def cone(X, Y, Z, q=q, R=R):
+            h = (X - q[0]) * R[0, 1] + (Y - q[1]) * R[1, 1]
+            s = (X - q[0]) * R[0, 0] + (Y - q[1]) * R[1, 0]
+            th = np.arctan2(Z - q[2], s)
+            return -0.09 * np.cos(th * 4 + h * 6) * np.cos(th * 4 - h * 6)
+        o.add(Displace(Ellipsoid(q, (0.68, 0.95, 0.68), R), cone, 0.1), 0.0)
+    return o.ops
 
 
 def build(seed=6619):
+    global HEAD_TOP
     R, H, R_top = base_dims(META["diam"])
     rng = np.random.default_rng(seed)
-    f = Field((-R, -R, -0.7), (R, R, 28.0), config.vox(0.0915))
-    _road(f, R_top, seed)
-    _verge(f, rng)
-    _tree(f, rng)
-    _belongings(f, rng)
-    b = Field((-R, -R, -0.7), (R, R, 28.0), f.h)
-    _head(b)
-    _hair(b, rng)
-    _legs(b)
-    f.d = -np.maximum(-f.d, -b.d)
-    return finish(f, META["diam"], "tsurube_otoshi", config.vox(0.006))
+    L = HEAD
+    f = Field((-R, -R, -0.7), (R, R, 29.6), config.vox(0.092))
+    f.apply_ops(pine_ops(seed, rng))
+    f.apply_ops(road_ops())
+    hi = f.lo + f.h * (f.n - 1)
+    g = Field(f.lo, hi, f.h)  # hair
+    g.apply(scalp(L))
+    g.apply_ops(rope_ops(L, rng) + loose_ops(L, rng))
+    w = Field(f.lo, hi, f.h)  # face
+    w.apply_ops(face_ops(L) + feature_ops(L) + _brows(L))
+    mc = Field(f.lo, hi, f.h)
+    mc.apply(mouth_cut(L))
+    g.d = np.maximum(g.d, -mc.d)
+    w.d = smin(w.d, g.d, 0.1)
+    del g, mc
+    t = Field(f.lo, hi, f.h)
+    t.apply_ops(traveller_ops(L))
+    w.d = smin(w.d, t.d, 0.06)
+    del t
+    f.d = smin(f.d, w.d, 0.08)
+    del w
+    f.d = gaussian_filter(np.clip(f.d, -0.8, 0.8), 0.55) - np.float32(config.fdm_pick(0.0, 0.12))
+    X, Y, Z = f.grid()
+    f.d = np.maximum(f.d, -0.5 - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
+    f.d = smax(f.d, np.sqrt(X ** 2 + Y ** 2) - (R_top - 0.12 + (R - R_top) * np.clip((Z - 0.4) / 2.0, 0, 1)), 0.12).astype(np.float32)
+    f.fill_voids()
+    base, _ = textured_base(META["diam"], "earth", seed=seed)
+    m = base + f.to_manifold().translate((0, 0, H))
+    HEAD_TOP = float(L.p((0, 0.9, 7.0))[2])
+    parts = m.decompose()
+    if len(parts) > 1:
+        print("pieces", len(parts), [(round(p.volume(), 2), [round(c, 1) for c in p.bounding_box()]) for p in sorted(parts, key=lambda p: p.volume())[-5:]])
+        m = max(parts, key=lambda p: p.volume())
+    return m.simplify(config.vox(0.006))
 
 
 def measure_height(m):
-    """Highest point above the base top (the pine; the crown of the head is at 14.5 mm)."""
-    return m.bounding_box()[5] - base_dims(META["diam"])[1]
+    """Crown of the hanging head above the base top (the rope and the pine rise above it)."""
+    return HEAD_TOP
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tsurube_otoshi.py",
 #  "items": [
-#   {"id": "detail:tsurube_otoshi", "name": "Tsurube-otoshi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.7, "preview": "dnd-minis/previews/detail/tsurube_otoshi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:tsurube_otoshi", "name": "Tsurube-otoshi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.6, "preview": "dnd-minis/previews/detail/tsurube_otoshi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "environment": ["forest"],
-#     "features": ["giant head", "grinning teeth", "hangs by its hair", "lurks in trees", "pine tree", "swallowed traveller"],
+#     "features": ["flaring brows", "giant head", "gnarled pine", "grinning teeth", "half-swallowed traveller", "hangs by its hair", "lurks in trees", "skull", "straw hat", "well bucket"],
 #     "origin": ["japanese"],
-#     "pose": ["dropped from a pine bough on a rope of hair, a traveller's legs kicking from its mouth"],
+#     "pose": ["dropped from a pine branch on a rope of its own hair, a kicking traveller in its jaws"],
 #     "race": ["tsurube-otoshi"],
 #     "role": ["ambusher"],
 #     "weapons": ["bite"]}}
