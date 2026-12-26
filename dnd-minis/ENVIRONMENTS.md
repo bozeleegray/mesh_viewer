@@ -272,6 +272,7 @@ Figures tagged `any` are listed once, at the end.
 | Wulver | `wulver` | monster | M | repo |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
+| Customs Officer | `customs_officer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
@@ -1834,6 +1835,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Customs Officer | `customs_officer` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
