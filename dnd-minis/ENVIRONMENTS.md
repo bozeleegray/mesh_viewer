@@ -1815,6 +1815,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
 | Zombie | `zombie` | monster | M | srd |
+| Alchemist | `alchemist` | npc | S | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
