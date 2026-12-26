@@ -165,6 +165,7 @@ ENVIRONMENTS = {
     "allosaurus": ("repo", ["grassland", "jungle"]),
     "gladiator": ("srd", ["desert", "urban"]),
     "knight": ("assigned", ["ruins", "urban"]),
+    "berserker": ("assigned", ["arctic", "forest", "mountain"]),
     "nidhogg": ("repo", ["underdark", "caves"]),
     "pteranodon": ("repo", ["coast"]),
     "ratatoskr": ("repo", ["forest"]),

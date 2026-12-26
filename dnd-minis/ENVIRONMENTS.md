@@ -90,6 +90,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
+| Berserker | `berserker` | npc | M | assigned |
 
 ## astral-plane
 
@@ -595,6 +596,7 @@ Figures tagged `any` are listed once, at the end.
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1077,6 +1079,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
+| Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
