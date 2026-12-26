@@ -22,7 +22,7 @@ from scipy.interpolate import PchipInterpolator
 
 from detailkit import config
 from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Box, Ellipsoid, Field, Func, Local, Noise3, Sphere, rot_matrix, smax
+from detailkit.sdf import Ellipsoid, Field, Func, Local, Noise3, Sphere, rot_matrix, smax
 from detailed.bodyfur import LockFur
 from detailed.canine import FlatCone, _basis, _n, _tip, fur_pass, paw_ops
 from detailed.folk import Torus
