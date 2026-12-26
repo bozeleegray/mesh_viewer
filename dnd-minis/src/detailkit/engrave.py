@@ -501,6 +501,7 @@ HP = {
     "beacon_keeper": "HP 11 (Guard)",
     "beekeeper": "HP 4 (Commoner)",
     "alchemist": "HP 4 (Commoner)",
+    "drow_tutor": "HP 40 (Mage)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
     "eel_catcher": "HP 4 (Commoner)", "wagon_driver": "HP 4 (Commoner)",
