@@ -502,6 +502,7 @@ HP = {
     # villagers, SRD 5.1 stand-in stat blocks
     "beacon_keeper": "HP 11 (Guard)",
     "beekeeper": "HP 4 (Commoner)",
+    "rice_farmer": "HP 4 (Commoner)",
     "alchemist": "HP 4 (Commoner)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
