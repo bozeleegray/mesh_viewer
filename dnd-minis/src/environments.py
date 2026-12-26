@@ -164,6 +164,7 @@ ENVIRONMENTS = {
     "giant_rat": ("srd", ["caves", "forest", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "giant_owl": ("repo", ["forest"]),
     "allosaurus": ("repo", ["grassland", "jungle"]),
+    "wrestler": ("assigned", ["grassland"]),
     "gladiator": ("srd", ["desert", "urban"]),
     "knight": ("assigned", ["ruins", "urban"]),
     "berserker": ("assigned", ["arctic", "forest", "mountain"]),

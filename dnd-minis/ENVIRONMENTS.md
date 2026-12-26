@@ -727,6 +727,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
+| Wrestler | `wrestler` | npc | M | assigned |
 
 ## hills
 

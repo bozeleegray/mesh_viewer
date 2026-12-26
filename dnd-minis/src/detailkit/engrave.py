@@ -470,6 +470,7 @@ HP = {
     "giant_axe_beak": None,  # no SRD stat block
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
+    "wrestler": "HP 11 (Tribal Warrior)",
     "gladiator": "HP 112",
     "knight": "HP 52",
     "berserker": "HP 67",
