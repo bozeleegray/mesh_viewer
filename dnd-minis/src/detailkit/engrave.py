@@ -115,6 +115,7 @@ HP = {
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
+    "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block

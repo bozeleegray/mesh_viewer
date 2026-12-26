@@ -550,6 +550,7 @@ Figures tagged `any` are listed once, at the end.
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
+| Revenant | `revenant` | monster | M | assigned |
 | Rusalka | `rusalka` | monster | M | repo |
 | Saci | `saci` | monster | S | repo |
 | Satori | `satori` | monster | M | repo |
@@ -1256,6 +1257,7 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Poltergeist | `poltergeist` | monster | M | assigned |
 | Redcap | `redcap` | monster | S | repo |
+| Revenant | `revenant` | monster | M | assigned |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Scarecrow | `scarecrow` | monster | M | repo |
 | Shadow | `shadow` | monster | M | srd |
@@ -1346,6 +1348,7 @@ Figures tagged `any` are listed once, at the end.
 | Nightmare | `nightmare` | monster | L | srd |
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Revenant | `revenant` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
@@ -1420,6 +1423,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Revenant | `revenant` | monster | M | assigned |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
@@ -1539,6 +1543,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Pixiu | `pixiu` | monster | M | repo |
 | Poltergeist | `poltergeist` | monster | M | assigned |
+| Revenant | `revenant` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -1755,6 +1760,7 @@ Figures tagged `any` are listed once, at the end.
 | Poltergeist | `poltergeist` | monster | M | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Revenant | `revenant` | monster | M | assigned |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
