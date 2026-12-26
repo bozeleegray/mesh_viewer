@@ -135,7 +135,7 @@ def goods_souls(rng):
         for i in range(n):
             x = (i - (n - 1) / 2) * 15.0 / n
             m.append(bottle(x, y - 1.5, z, rng.uniform(1.15, 1.35), rng.uniform(4.2, 5.4), (i + n) % 3))
-    m += [soul_flask(-5.0, 2.4, CT), soul_flask(0.6, 2.4, CT), bottle(5.2, 1.7, CT, 1.35, 5.0, 1), bottle(4.0, 3.7, CT, 1.2, 4.2, 2), skull(6.4, 3.6, CT - 0.1, 1.25, horns=False)]
+    m += [soul_flask(-5.0, 3.15, CT), soul_flask(0.6, 3.15, CT), bottle(5.2, 1.7, CT, 1.35, 5.0, 1), bottle(4.0, 3.7, CT, 1.2, 4.2, 2), skull(6.4, 3.6, CT - 0.1, 1.25, horns=False)]
     return U(m)
 
 
@@ -240,7 +240,7 @@ def imp_cage(x, y, rng, r=5.3, H=17.5):
     m += [imp(-1.7, -0.9, z, -18), imp(2.0, 0.8, z, 75)]
     # padlock on the lower band
     zl = z + H * 0.34
-    m += [box(-1.2, 1.2, -r - 1.4, -r - 0.2, zl - 1.8, zl + 0.5)]
+    m += [box(-1.2, 1.2, -r - 0.95, -r - 0.2, zl - 1.8, zl + 0.5)]
     return U(m).translate((x, y, 0))
 
 
