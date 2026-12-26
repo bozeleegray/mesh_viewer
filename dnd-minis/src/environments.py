@@ -148,6 +148,7 @@ ENVIRONMENTS = {
     "ghoul": ("srd", ["abyss", "arctic", "caves", "desert", "forest", "grassland", "hills", "jungle",
         "mountain", "ruins", "sewer", "shadowfell", "swamp", "temple", "tomb", "underdark", "urban"]),
     "lacedon_ghoul": ("assigned", ["coast", "swamp", "water"]),
+    "revenant": ("assigned", ["forest", "ruins", "shadowfell", "swamp", "tomb", "urban"]),
     "giant_badger": ("srd", ["forest", "grassland"]),
     "giant_bat": ("srd", ["caves", "forest", "underdark"]),
     "giant_centipede": ("srd", ["caves", "ruins", "underdark", "urban"]),
