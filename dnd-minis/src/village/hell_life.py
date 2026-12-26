@@ -1,5 +1,9 @@
 """Infernal Citadel (#229), batch 5: daily life of the fiends.
 
+  hell_barracks Legion Barracks (#243, 3x2): symmetric hall with six bunks, polearm racks, shield rows and the legion's standard
+                under a flat roof with horned battlements that lifts off.
+  hell_tavern   Brimstone Tavern (#244, 3x2): a bar heated by a lava channel, three booths from imp to Large, a notice wall with
+                bounties and a hanging sign; hipped roof with a smokestack.
   hell_bazaar   Fiends' Bazaar (#245, 3x2): four stalls (masks, bottled souls, weapons, maps) round a T of 1-inch aisles,
                 a cage of imps between the two back stalls, and a skull-lantern arch over each of the three entrances.
                 The four hide canopies lift off.
@@ -16,12 +20,13 @@ from detailkit import config
 from detailkit.config import fdm_pick
 from detailkit.sdf import Cone, Ellipsoid, field_from_ops
 from village.hell_citadel import _rack, _shield
-from village.hell_kit import PH, basalt_face, basalt_plate, bone, flame, horn, jag, mark, skull
-from village.hell_punishment import soul_face
+from village.hell_kit import (PH, basalt_face, basalt_plate, bone, brazier, extrude, flame, glyph, horn, horned_parapet, jag, lava_pool,
+                              mark, pave, rect, ring_bolt, skull)
+from village.hell_punishment import hip_cover, inner, outer, soul_face, torch
 from village.hell_towers import horned_mask
-from village.ud_deepworks import hull
+from village.ud_deepworks import frustum, hull, inset, seat_plate
 from village.ud_kit import ball, lathe, turn
-from village.vkit import CLEAR, D, G, U, box, cyl, cyl_x, cyl_y, rod
+from village.vkit import CLEAR, D, G, U, box, cyl, cyl_x, cyl_y, pointed_shape, rod
 from village.vkit_organic import chain as limb
 
 TIP = lambda: fdm_pick(0.42, 0.58)
@@ -301,7 +306,377 @@ bazaar.open_el = 38.0
 bazaar.open_az = (("from SE", -35.0), ("from NW", 145.0))     # the front stalls face the back
 
 
+# ------------------------------------------------------------------ shared by the barracks and the tavern
+# `hell_industry` takes `imp` from this module, so the two halls import its parts when they are built.
+LIE = lambda m: m.rotate((-90, 0, 0))              # face-local relief laid on its back: (x, 0, z) -> (x, z, 0), relief up
+
+
+def shield(u, z, k, r=3.2):
+    """Shield of the legion hung on a face (face-local): horned heater shield; FDM: octagonal, without thin points."""
+    b = [cyl_y(u, z, r * 0.6, -1.1, 0.4, 16)]
+    if config.FDM:
+        return U(b + [cyl_y(u, z, r, -1.6, 0.4, 8), mark(k, r * 0.74, -2.4, -1.4, ring=False).translate((u, 0, z)), ball(u, -1.5, z + r * 0.8, 0.62, seg=10)])
+    return U(b + [_shield(u, -0.7, z, k, r)])
+
+
+def glaive(L, ang=0.0, k=1):
+    """Glaive flat on a face, foot at the origin, turned by ang degrees; k: side of the blade's hook."""
+    r = fdm_pick(0.55, 0.65)
+    b = hull([(k * a, y, c) for y in (-1.7, -0.7) for a, c in ((-0.6, L * 0.76), (0.6, L * 0.76), (1.7, L * 0.84), (1.3, L * 0.93), (0.1, L), (-0.6, L * 0.9))])
+    m = [rod((0, -1.2, 0), (0, -1.2, L * 0.8), r, 12), b, cyl(0, -1.2, L * 0.74, r + 0.45, 1.1, 14), ball(0, -1.2, 0.2, r + 0.35, seg=12)]
+    return U(m).rotate((0, ang, 0))
+
+
+def standard(h, w, k=1, y=0.0):
+    """Legion standard on a face (face-local), foot at z = 0: pole with a horned skull, crossbar with claw ends, a two-tailed
+    banner with a border, mark k, a row of letters and three tassels."""
+    zb = h - 6.4                                       # crossbar
+    zl = max(3.5, zb - 22.0)                           # tips of the tails
+    a = w / 2
+    m = [cyl(0, y - 1.5, -0.3, 0.8, h - 4.6, 14), cyl_x(y - 1.5, zb, 0.85, -a - 1.4, a + 1.4, 14), box(-0.8, 0.8, y - 1.5, 0.4, 0, h - 5.4)]
+    m += [horn([(s * (a + 1.0), y - 1.5, zb), (s * (a + 2.2), y - 1.5, zb + 0.6), (s * (a + 1.8), y - 1.5, zb + 3.2)], 0.95, TIP(), seg=12) for s in (-1, 1)]
+    cloth = lambda q, y0, y1: U([hull([(i * (a - q), b, c) for i in (0, s) for b in (y0, y1) for c in (zb, zl + 4.4 + q)] + [(i, b, c) for b in (y0, y1) for i, c in ((s * (a - q), zl + 4.4), (s * a * 0.55, zl + q * 1.6))]) for s in (-1, 1)])
+    e = fdm_pick(0.8, 1.1)
+    m += [cloth(0.0, y - 2.3, 0.3), cloth(0.0, y - 2.9, y - 2.0) - cloth(e, y - 5, y + 1).translate((0, 0, -0.01))]
+    m += [mark(k, a * 0.66, y - 3.1, y - 2.0).translate((0, 0, zb - 2.0 - a * 0.72))]
+    g = fdm_pick(2.2, 2.7)
+    n = 3 if w >= 9 else 2
+    m += [glyph(2 + 3 * i, g, g, y - 2.9, y - 2.0, fdm_pick(0.65, 1.0)).translate(((i - (n - 1) / 2) * (g + 0.45), 0, zb - 4.4 - a * 1.4 - g)) for i in range(n)]
+    m += [ball(s * a * 0.55, y - 1.7, zl + 0.2, 0.95, (0.9, 0.9, 1.3), 12) for s in (-1, 1)]
+    m += [skull(0, y - 1.3, h - 6.0, 1.75), lathe([(0, -0.3), (1.8, -0.3), (1.8, 0.8), (1.1, 1.6), (0, 1.6)], 0, y - 1.5, 0, 20)]
+    return U(m)
+
+
+# ------------------------------------------------------------------ Legion Barracks
+def bunk(k, rng):
+    """Bunk 9.4 x 18.6 mm, its head against a wall (face-local, foot at z = 0): stone frame with arched lockers in its sides,
+    clawed corner posts, straw mattress, rolled pillow, a blanket with mark k tucked over the foot, a horned headboard."""
+    w, L, h = 4.7, 18.6, 5.6
+    m = [box(-w + 0.4, w - 0.4, -L + 0.5, 0.3, -0.3, h)]
+    m = [D(m[0], [hull([(x, -L / 2 + q + a, z) for x in (s * (w - 1.7), s * (w + 1)) for a, z in ((-2.2, 0.9), (2.2, 0.9), (2.2, 2.6), (-2.2, 2.6), (0, 4.6))]) for s in (-1, 1) for q in (-4.4, 1.6)])]
+    m += [box(-w, w, -L, 0.3, h - 1.0, h + 0.6), box(-w, w, -L, 0.3, -0.3, 0.7)]
+    for s in (-1, 1):                                  # posts at the foot
+        m += [cyl(s * (w - 0.9), -L + 0.9, -0.3, 1.0, h + 3.0, 14), horn([(s * (w - 0.9), -L + 0.9, h + 2.2), (s * (w - 0.7), -L + 0.6, h + 3.8), (s * (w - 1.3), -L + 1.0, h + 5.4)], 1.0, TIP(), seg=12)]
+        m += [ball(s * (w - 0.8), -L + 0.7, 0.4, 1.15, (1, 1, 0.8), 12)]
+    m += [box(-w + 0.9, w - 0.9, -L + 0.2, -L + 1.5, h, h + 2.4)] + [ball(q, -L + 0.2, h + 1.4, 0.62, seg=10) for q in (-1.9, 0, 1.9)]
+    # mattress, pillow, blanket
+    x = w - 0.8
+    m += [hull([(s * (x - a), y, z) for s in (-1, 1) for y in (-L + 1.2, -0.6) for a, z in ((0, h), (0, h + 1.3), (0.6, h + 1.9))])]
+    m += [Manifold.batch_hull([ball(s * (x - 1.3), -3.2, h + 2.4, 1.25, (1, 1.25, 0.9), 16) for s in (-1, 1)]), cyl_x(-3.2, h + 2.4, 1.5, -0.5, 0.5, 16)]
+    yb = -7.0
+    m += [hull([(s * (x + 0.3 - a), y, z) for s in (-1, 1) for y in (-L + 1.3, yb) for a, z in ((0, h), (0, h + 1.8), (0.7, h + 2.5))])]
+    m += [Manifold.batch_hull([ball(s * (x - 0.6), yb, h + 2.1, 0.95, (1, 1.2, 0.9), 14) for s in (-1, 1)])]
+    m += [LIE(mark(k, 2.7, -0.75, 0.3)).translate((0, -12.6, h + 2.5))]
+    # headboard
+    m += [hull([(s * a, y, z) for s in (-1, 1) for y in (-1.3, 0.3) for a, z in ((w, 0), (w, h + 5.0), (w - 1.6, h + 7.6))]), mark((k + 2) % 4, 1.9, -2.0, -1.0, ring=False).translate((0, 0, h + 5.0))]
+    m += [horn([(s * (w - 1.0), -0.5, h + 5.0), (s * (w + 0.1), -0.8, h + 7.4), (s * (w - 0.4), -0.7, h + 10.6)], 1.05, TIP(), seg=12) for s in (-1, 1)]
+    return U(m)
+
+
+def crest(R, z):
+    """Arms of the legion on a face: an octagonal iron plate with the trident over two crossed glaives."""
+    o = lambda q, y0, y1: Manifold.cylinder(y1 - y0, q, q, 8).rotate((0, 0, 22.5)).rotate((-90, 0, 0)).translate((0, y0, z))
+    L = 3.5 * R
+    m = [glaive(L, s * 38.0, s).translate((-s * L * 0.5 * math.sin(math.radians(38)), 0, z - L * 0.5 * math.cos(math.radians(38)))) for s in (-1, 1)]
+    m += [o(R + 1.0, -1.4, 0.4), o(R, -2.0, 0.4), mark(1, R * 0.82, -2.8, -1.6).translate((0, 0, z))]
+    m += [ball(R * 1.02 * math.cos(math.radians(45 * i + 22.5)), -1.4, z + R * 1.02 * math.sin(math.radians(45 * i + 22.5)), 0.7, seg=10) for i in range(8)]
+    return U(m)
+
+
+def barracks(seed=243):
+    """Legion Barracks (#243), 3x2. Pieces: base, roof. The plan is symmetric about x = 0."""
+    from village.hell_industry import shell
+    rng = np.random.default_rng(seed)
+    ZW = 46.0
+    r = (-35.0, 35.0, -22.3, 22.3)
+    inn = inset(r, 3.0)                                # (-32, 32, -19.3, 19.3)
+    lim = box(-37.9, 37.9, -25.2, 25.2, 0, 200)
+    wins = [(f, s * u, 21.0, 4.0, 13.0) for f, u in (("front", 28.4), ("back", 23.0), ("left", 10.0), ("right", 10.0)) for s in (-1, 1)]
+    spot = lambda u, z, q=4.4: cyl_y(u, z, q, -9, 9, 24)
+    clear = {"front": [box(s * 18.4 - 4.4, s * 18.4 + 4.4, -9, 9, 5.0, 33.0) for s in (-1, 1)] + [spot(s * 28.4, 10.2) for s in (-1, 1)],
+             "back": [spot(0, 26.0, 8.0)] + [spot(q, 9.6) for q in (-23.0, -8.2, 0, 8.2, 23.0)]}
+    clear["left"] = clear["right"] = [spot(s * 10.0, 10.0) for s in (-1, 1)]
+    claws = [(f, s * u, h) for f, u, h in (("front", 12.9, 38), ("back", 14.2, 38), ("back", 31.4, 38), ("left", 18.6, 38), ("right", 18.6, 38)) for s in (-1, 1)] + [("left", 0.0, 38), ("right", 0.0, 38)]
+    m, cut, ins = shell(r, ZW, rng, (0.0, 16.0, 33.0), wins, (), clear, claws, k0=1)
+    add = [outer(U([standard(35.0, 7.6).translate((s * 18.4, 0, PH)) for s in (-1, 1)] + [shield(s * 28.4, 10.2, 0, 3.4) for s in (-1, 1)]), "front", r)]
+    add += [outer(U([crest(6.4, 26.0)] + [shield(q, 9.6, k, 3.4) for q, k in ((-23.0, 0), (-8.2, 2), (0, 1), (8.2, 2), (23.0, 0))]), "back", r)]
+    add += [outer(U([shield(s * 10.0, 10.0, 2, 3.4) for s in (-1, 1)]), f, r) for f in ("left", "right")]
+    ins.append(outer(horned_mask(0.62).translate((0, -1.4, PH + 34.6)), "front", r))
+    # ---- six bunks, their heads on the side walls
+    for f in ("left", "right"):
+        for i, y in enumerate((-13.6, 0.0, 13.6)):
+            u = y if f == "left" else -y
+            ins.append(inner(bunk(1, rng).translate((u, 0, PH)), f, inn))
+        ins += [inner(U([torch(PH + 25.0)] + [shield(s * 17.0, PH + 27.6, 2, fdm_pick(2.1, 2.2)) for s in (-1, 1)]), f, inn)]
+        ins += [inner(U([box(-1.9, 1.9, -0.9, 0.4, -2.0, 2.0), glyph(k, 2.4, 2.8, -1.7, -0.6, fdm_pick(0.7, 1.05)).translate((0, 0, -1.4))]).translate((u, 0, PH + 33.4)), f, inn) for u, k in ((-10.0, 1), (0.0, 3), (10.0, 5)) if u == 0.0]
+    # ---- back wall: the standard between two polearm racks, shields in a row above and beside them
+    ins += [inner(standard(38.0, 9.6).translate((0, 0, PH)), "back", inn)]
+    ins += [inner(_rack(s * 9.6, 0, PH, 6.8, fdm_pick(3, 2), 23.0), "back", inn) for s in (-1, 1)]
+    row = [(s * u, k) for s in (-1, 1) for u, k in ((16.4, 0), (29.6, 2))]
+    ins += [inner(U([shield(u, PH + 23.0, k, fdm_pick(2.7, 2.8)) for u, k in row] + [shield(s * 9.6, PH + 30.6, 1, 3.0) for s in (-1, 1)] + [shield(s * u, PH + 13.8, k, 2.6) for s in (-1, 1) for u, k in ((17.6, 2), (23.0, 1), (28.4, 0))]), "back", inn)]
+    # ---- front wall: torches beside the door, shield rows over the front bunks
+    ins += [inner(U([torch(PH + 21.0).translate((s * 12.6, 0, 0)) for s in (-1, 1)] + [shield(s * u, z, k, 2.6) for s in (-1, 1) for u, z, k in ((17.6, PH + 13.8, 0), (23.2, PH + 13.8, 1), (28.8, PH + 13.8, 2))] + [shield(s * 19.8, PH + 24.6, 1, 3.4) for s in (-1, 1)]), "front", inn)]
+    # the mark of the legion cut into the floor
+    cut.append(LIE(mark(1, 7.6, -1, 0.55, w=1.3)).translate((0, -2.0, PH)))
+    base = U([D(U(m + add), cut)] + ins) ^ lim
+    # ---- roof: a walk behind horned battlements; it seats in the 45-degree wall head like the hipped roofs of the set
+    zr, e = ZW + 4.2, 1.6
+    o = inset(r, -e)
+    walk = rect(o[0] + 2.7, o[1] - 2.7, o[2] + 2.7, o[3] - 2.7)
+    hatch = rect(-6.4, 6.4, 7.4, 18.0)
+    fl = [seat_plate(inn, ZW, 1.7), frustum(r, zr - 1.4 - e, o, zr - 1.4), box(*r, ZW, zr - 0.45), pave(walk - hatch.offset(0.4), zr, rng, 5.5)]
+    fl = [D(U(fl), [LIE(mark(1, 9.0, -2, 0.5, w=1.6)).translate((0, -6.4, zr))])]
+    lo = box(-99, 99, -99, 99, ZW, 200)
+    par = lambda L, y, n: U([horned_parapet(-L, L, -y, zr, n, breast=3.0, corbel=1.4, reach=e, hl=5.0)]) ^ lo
+    fl += [turn(par(o[1], r[3], 9), 0, 0, a) for a in (0, 180)] + [turn(par(o[3], r[1], 5), 0, 0, a) for a in (90, -90)]
+    # hatch: plank door with straps, hinges and a ring
+    fl += [extrude(hatch, zr - 0.6, zr + 0.8) - extrude(hatch.offset(-1.4), zr + 0.2, zr + 9)]
+    fl += [box(-4.9 + 2.45 * i + 0.17, -4.9 + 2.45 * (i + 1) - 0.17, 8.9, 16.5, zr - 0.6, zr + 0.75) for i in range(4)]
+    fl += [box(-4.9, 4.9, y, y + 1.3, zr, zr + 1.2) for y in (10.0, 14.2)] + [ball(q, y + 0.65, zr + 1.2, 0.6, seg=10) for y in (10.0, 14.2) for q in (-3.6, 0, 3.6)]
+    fl += [cyl_x(y + 0.65, zr + 0.9, 0.9, -7.0, -4.6, 14) for y in (10.0, 14.2)] + [LIE(ring_bolt(0, 0, 0, 1.5)).translate((2.6, 13.8, zr + 0.75))]
+    fl += [brazier(i * 31.4, j * 18.7, zr - 0.1, rng, 7.0, 2.6, 5.6) for i in (-1, 1) for j in (-1, 1)]
+    # letters on both sides of the breast wall, a skull on each corner
+    g, lw = fdm_pick(2.5, 2.9), fdm_pick(0.7, 1.05)
+    for a, n, u, y in ((0, 13, o[1] - 3.4, o[3]), (90, 7, o[3] - 3.4, o[1])):
+        for q in (0, 180):
+            fl += [turn(U([glyph(3 * i + a // 45, g, g, -0.7, 0.3, lw).translate((x, -y, zr + 2.8 - g)), ball(x + u / (n - 1), -y, zr + 1.4, 0.7, seg=10) if i < n - 1 else None]), 0, 0, a + q) for i, x in enumerate(np.linspace(-u, u, n))]
+            fl += [turn(glyph(3 * i + 2, g, g, -0.7, 0.3, lw).translate((x, y - 2.4, zr + 2.9 - g)), 0, 0, a + q) for i, x in enumerate(np.linspace(-u * 0.78, u * 0.78, n - 3))]
+    fl += [skull(i * (o[1] - 1.5), j * (o[3] - 1.5), zr + 2.6, fdm_pick(1.5, 1.6), math.degrees(math.atan2(i, -j))) for i in (-1, 1) for j in (-1, 1)]
+    roof = U(fl) ^ lim
+    return {"base": base, "roof": roof}
+
+
+# ------------------------------------------------------------------ Brimstone Tavern
+def mug(x, y, z, s=1.0, ang=0.0):
+    """Tankard 3 mm tall at s = 1, its handle towards +x."""
+    t = max(0.42 * s, fdm_pick(0.35, 0.52))
+    m = [lathe([(0, -0.1), (1.05 * s, -0.1), (0.9 * s, 0.6 * s), (0.9 * s, 2.2 * s), (1.05 * s, 2.7 * s), (0, 2.7 * s)], seg=20), ball(0, 0, 2.7 * s, 0.95 * s, (1, 1, 0.55), 14)]
+    m += [limb([(0.7 * s, 0, 2.2 * s), (1.9 * s, 0, 2.0 * s), (1.9 * s, 0, 0.9 * s), (0.7 * s, 0, 0.6 * s)], t, 10)]
+    return U(m).rotate((0, 0, ang)).translate((x, y, z))
+
+
+def keg(R, d):
+    """Keg end on a face (face-local, centred on (0, 0)), d proud: hoops, boards, a tap."""
+    g = fdm_pick(0.35, 0.5)
+    m = [D(cyl_y(0, 0, R - 0.5, -d + 0.5, 0.4, 32), [box(q - g / 2, q + g / 2, -d - 1, -d + 0.8, -R, R) for q in (-R * 0.4, 0, R * 0.4)] if R > 2.4 else [])]
+    m += [cyl_y(0, 0, R, -d, -d + 1.2, 32) - cyl_y(0, 0, R - fdm_pick(0.8, 1.1), -d - 1, -d + 3, 32), cyl_y(0, 0, R + 0.1, -d * 0.45, 0.4, 32)]
+    return U(m + [cyl_y(0, -R * 0.35, 0.75, -d - 1.2, -d + 1, 12), box(-0.5, 0.5, -d - 1.2, -d - 0.2, -R * 0.35, -R * 0.35 + 1.6)])
+
+
+def bounty(w, h, k, face=True):
+    """Bounty bill pinned to a board (face-local, foot at z = 0): curled sheet, a sketched head, a line of letters, a nail."""
+    m = [hull([(s * w / 2, y, z) for s in (-1, 1) for y, z in ((0.3, 0), (-0.9, 0), (0.3, h), (-0.6, h))]), cyl_x(-0.7, 0.1, 0.62, -w / 2, w / 2, 12)]
+    g = fdm_pick(1.5, 2.2)
+    n = max(1, int((w - 0.5) / (g + 0.35)))
+    m += [glyph(k + 3 * i, g, g, -1.4, -0.5, fdm_pick(0.6, 0.95)).translate(((i - (n - 1) / 2) * (g + 0.35), 0, 0.9)) for i in range(n)]
+    if face:
+        z = (h + g + 1.0) / 2 + 0.2
+        q = min(w * 0.3, (h - g - 1.6) * 0.42)
+        m += [ball(0, -0.7, z, q, (0.85, 0.45, 1), 16)] + [horn([(s * q * 0.6, -0.8, z + q * 0.5), (s * q * 1.2, -0.8, z + q * 0.9), (s * q * 1.0, -0.8, z + q * 1.5)], 0.5, TIP(), seg=10) for s in (-1, 1)]
+        m = [D(U(m), [ball(s * q * 0.35, -0.7 - q * 0.42, z + 0.1, max(0.3, q * 0.2), seg=8) for s in (-1, 1)] if not config.FDM else [])]
+    return U(m + [ball(0, -0.7, h - 0.5, 0.6, seg=10)])
+
+
+def notice_wall(rng):
+    """Notice wall (face-local, 13 x 21 mm, foot at z = 0): plank board in a horned iron frame, four bills, a dagger through one."""
+    w, h = 6.5, 21.0
+    m = [D(box(-w, w, -1.2, 0.4, 0, h), [box(-w, w, -2, -0.9, z - 0.15, z + 0.15) for z in np.arange(3.0, h, 3.0)] if not config.FDM else [])]
+    m += [box(-w - 0.6, w + 0.6, -2.0, 0.4, z, z + 1.3) for z in (-0.4, h - 0.6)] + [box(s * w - 0.65, s * w + 0.65, -2.0, 0.4, -0.4, h + 0.6) for s in (-1, 1)]
+    m += [horn([(s * w, -1.0, h), (s * (w + 0.9), -1.3, h + 2.4), (s * (w - 0.8), -1.1, h + 5.0)], 1.1, TIP(), seg=12) for s in (-1, 1)] + [skull(0, -0.8, h + 0.3, 1.6)]
+    m += [ball(s * w, -2.0, z, 0.62, seg=10) for s in (-1, 1) for z in (0.3, 7.0, 13.6, h)]
+    for u, z, a, b, k, t in ((-3.4, 10.8, 5.0, 8.4, 0, 4), (2.9, 11.6, 5.4, 7.6, 5, -5), (-3.6, 1.6, 4.6, 8.0, 2, -3), (3.1, 1.6, 5.0, 8.6, 7, 3)):
+        m.append(bounty(a, b, k).rotate((0, t, 0)).translate((u, -1.0, z)))
+    # dagger
+    m += [rod((3.0, -2.2, 6.4), (3.4, -4.4, 7.4), fdm_pick(0.55, 0.7), 12), rod((2.0, -2.6, 6.9), (4.2, -2.6, 6.3), fdm_pick(0.45, 0.6), 10), ball(3.45, -4.6, 7.5, 0.8, seg=12)]
+    return U(m)
+
+
+def booth(w, d, hs, hb, k, rng, t=1.7):
+    """High-backed bench (face-local: back at y = 0, seat towards -y), foot at z = 0: tufted back and cushion between two claw-footed
+    cheeks that end in horns. w: width over the cheeks, d: depth, hs and hb: heights of the seat and the back."""
+    a = w / 2
+    c = fdm_pick(1.3, 1.5)
+    m = [box(-a, a, -d, 0.3, -0.3, hs - 1.0), box(-a, a, -t, 0.3, 0, hb), cyl_x(-t * 0.55, hb, t * 0.75, -a, a, 18)]
+    m += [hull([(s * (a - c), y, z) for s in (-1, 1) for y, z in ((-d - 0.3, hs - 1.4), (-d - 0.3, hs - 0.5), (-d + 0.3, hs), (-t, hs), (-t, hs - 1.4))])]
+    for s in (-1, 1):
+        x = s * (a - c / 2)
+        m += [hull([(x + i * c / 2, y, z) for i in (-1, 1) for y, z in ((-d - 0.4, -0.3), (0.3, -0.3), (-d - 0.4, hs + hs * 0.35), (-t - 0.4, hs + (hb - hs) * 0.62), (0.3, hb))])]
+        m += [horn([(x, -d - 0.1, hs * 1.3 - 1.0), (x, -d - 0.7, hs * 1.3 + 1.2), (x, -d + 0.7, hs * 1.3 + 3.0)], c * 0.72, TIP(), seg=12), ball(x, -d - 0.3, 0.5, c * 0.8, (1, 1.3, 1), 12)]
+        m += [horn([(x, -0.6, hb - 0.4), (x + s * 0.3, -0.8, hb + w * 0.12), (x - s * 1.0, -0.7, hb + w * 0.26)], c * 0.75, TIP(), seg=12)]
+    # tufts: diamonds between buttons
+    pw = fdm_pick(3.2, 3.8)
+    n = max(2, int((w - 2 * c) / pw))
+    q = (w - 2 * c) / n
+    nz = max(1, int((hb - hs - 1.0) / pw))
+    qz = (hb - hs - 0.6) / nz
+    m += [ball(-a + c + q * (i + 0.5), -t, hs + 0.4 + qz * (j + 0.5), 1.0, (q * 0.49, 0.75, qz * 0.49), 14) for i in range(n) for j in range(nz)]
+    f = -d + 0.2
+    if hs > 5:                                         # iron marks on the outer sides
+        q = min(d * 0.32, 2.8)
+        m += [turn(mark(k + 1, q, -a - 0.7, -a + 0.3), 0, 0, 90 * s).translate((0, -d * 0.52, hs * 0.62)) for s in (-1, 1)]
+    m += [mark(k, min(hs * 0.32, 2.6), f - 1.0, f + 0.3, ring=False).translate((0, 0, hs * 0.44))] if hs > 5 else []
+    return U(m)
+
+
+def slab_table(w, d, h):
+    """Stone table with a bevelled top on a clawed pedestal; middle of the foot at the origin."""
+    a, b = w / 2, d / 2
+    m = [frustum((-a + 0.7, a - 0.7, -b + 0.7, b - 0.7), h - 1.6, (-a, a, -b, b), h - 0.9), box(-a, a, -b, b, h - 0.91, h)]
+    p = lathe([(0, -0.3), (2.3, -0.3), (2.3, 0.6), (1.2, 2.2), (1.2, h - 3.4), (2.3, h - 1.5), (0, h - 1.5)], seg=20)
+    u = a - 3.2 if w > 9 else 0.0
+    m += [p.scale((1, min(1.0, (b - 0.2) / 2.3), 1)).translate((s * u, 0, 0)) for s in ((-1, 1) if u else (0,))]
+    return U(m)
+
+
+def lava_bar(rng, x0, x1, y0, y1, h=10.2):
+    """Bar heated by lava: solid counter along x with its front at y0; barred fire vents and claws in the front, a kerbed lava channel
+    along the back half of its top, fed from a devil's mouth in the left wall (`lava_spout`), a cauldron and a grill plate over
+    the channel, tankards on the free half. Global position, foot at PH."""
+    from village.hell_industry import fire_grate
+    zt = PH + h
+    yc0, yc1 = y0 + 2.9, y1 - 0.9
+    m, cut = [box(x0, x1, y0 + 0.6, y1 - 0.2, PH - 0.5, zt - 1.0), frustum((x0, x1 - 0.2, y0 + 0.6, y1 - 0.2), zt - 2.0, (x0, x1 + 0.4, y0, y1), zt - 1.3), box(x0, x1 + 0.4, y0, y1, zt - 1.31, zt)], []
+    ch = rect(x0 + 0.1, x1 - 1.4, yc0, yc1)
+    cut.append(extrude(ch, zt - 0.8, zt + 2))
+    ins = [lava_pool(ch, zt - 0.5, rng, z0=zt - 2.5)]
+    n = 4
+    p = (x1 - x0 - 1.0) / n
+    for i in range(n):
+        s, c = fire_grate(0, PH + 2.0, 3.4, 5.6, rng)
+        at = (x0 + 0.5 + p * (i + 0.5), y0 + 0.6, 0)
+        ins.append(s.translate(at))
+        cut.append(c.translate(at))
+    for i in range(1, n + 1):
+        x = x0 + 0.5 + p * i - (0.3 if i == n else 0)
+        ins.append(horn([(x, y0 + 0.4, PH - 0.4), (x, y0 - 0.4, PH + 2.6), (x, y0 + 0.4, PH + 5.4), (x, y0 + 0.2, zt - 1.2)], 0.95, 0.8, seg=12))
+    # cauldron on two bars, grill plate with skewers, smoke
+    yc = (yc0 + yc1) / 2
+    r = fdm_pick(0.55, 0.65)
+    xa, xb = x0 + 7.6, x0 + 13.6
+    ins += [rod((xa + q, yc0 - 0.6, zt + 0.3), (xa + q, yc1 + 0.6, zt + 0.3), r + 0.1, 12) for q in (-1.4, 1.4)]
+    ins += [lathe([(0, -0.2), (1.3, -0.2), (2.3, 1.2), (2.4, 2.4), (1.9, 3.4), (2.3, 3.9), (2.3, 4.3), (0, 4.3)], xa, yc, zt + 0.4, 28)]
+    ins += [ball(xa + a, yc + b, zt + 4.6, q, seg=12) for a, b, q in ((0.8, 0.4, 0.85), (-0.7, 0.7, 0.75), (-0.2, -0.8, 0.8))] + [rod((xa + 0.6, yc - 0.4, zt + 4.0), (xa + 2.3, yc + 0.7, zt + 7.6), r, 12)]
+    ins += [box(xb - 2.6, xb + 2.6, yc0 - 0.5, yc1 + 0.5, zt - 0.6, zt + 0.7)] + [cyl_y(xb + q, zt + 1.1, 0.75, yc0 - 0.2, yc1 + 0.2, 12) for q in (-1.6, 0, 1.6)]
+    # tankards, a coin heap and a skull bowl on the free half
+    ins += [mug(x0 + a, y0 + 1.35, zt - 0.05, fdm_pick(0.95, 1.1), q) for a, q in ((4.0, 200), (12.4, -30), (15.6, 150), (21.6, 20))] + [ball(x0 + 8.0, y0 + 1.3, zt, 1.0, (1.2, 1, 0.7), 12), ball(x0 + 9.2, y0 + 1.5, zt, 0.7, seg=10)]
+    ins += [turn(mark(3, 2.7, -0.7, 0.3), x1, (y0 + y1) / 2, 90).translate((0, 0, PH + 4.6))]
+    return D(U(m), cut), U(ins), (xa, xb, yc, zt)
+
+
+def lava_spout(z, drop):
+    """Devil's mask on a wall (face-local) that spits a rope of lava down to z - drop."""
+    m = [horned_mask(1.0).translate((0, 0, z)), cyl_y(0, z, 4.6, -0.8, 0.4, 8)]
+    m += [limb([(0, -1.0, z - 3.2), (0, -2.7, z - 4.4), (0, -3.0, z - 6.5), (0, -3.0, z - drop - 0.6)], [0.9, 0.95, 0.9, 1.3], 14), ball(0, -3.0, z - drop, 1.7, (1, 1, 0.5), 16)]
+    return U(m)
+
+
+def tavern_sign(y=-2.7):
+    """Hanging sign (face-local, 12 mm wide, plate 1.6 mm thick at y): two claw brackets, a beam, two chains and a round plate with
+    the tavern's own device: a horned tankard that boils over, over three drops of brimstone. Its beam is at z = 0."""
+    m = []
+    for s in (-1, 1):
+        m += [box(s * 5.0 - 1.1, s * 5.0 + 1.1, -1.0, 0.4, -4.6, 1.6), limb([(s * 5.0, 0.2, -4.0), (s * 5.0, y * 0.75, -2.2), (s * 5.0, y, 0)], 0.75, 12), ball(s * 5.0, -1.0, 0.8, 0.62, seg=10)]
+        m += [horn([(s * 6.0, y, 0), (s * 7.6, y, 0.5), (s * 7.2, y, 3.4)], 0.95, TIP(), seg=12)]
+        m += [ball(s * 3.4, y, -1.0 - 1.25 * i, 0.9, ((0.7, 0.85, 1.05) if i % 2 else (1.0, 0.8, 1.0)), 12) for i in range(3)]
+    m += [cyl_x(y, 0, 0.9, -6.4, 6.4, 14)]
+    zc = -9.4
+    m += [cyl_y(0, zc, 6.2, y - 0.8, y + 0.8, 40), cyl_y(0, zc, 6.2, y - 1.4, y + 0.8, 40) - cyl_y(0, zc, 6.2 - fdm_pick(0.9, 1.1), y - 3, y + 3, 40)]
+    m += [box(s * 3.4 - 0.8, s * 3.4 + 0.8, y - 0.8, y + 0.8, zc + 3.0, -3.0) for s in (-1, 1)]
+    y1 = y - 0.7
+    d = [hull([(s * a, b, zc + c) for s in (-1, 1) for b in (y1 - 0.9, y1 + 0.3) for a, c in ((1.9, -2.6), (1.6, 0.8))]), box(-2.2, 2.2, y1 - 1.1, y1 + 0.3, zc - 3.0, zc - 2.0), box(-2.0, 2.0, y1 - 1.1, y1 + 0.3, zc + 0.4, zc + 1.4)]
+    d += [horn([(s * 1.4, y1 - 0.2, zc - 0.6), (s * 3.4, y1 - 0.2, zc - 0.4), (s * 3.7, y1 - 0.2, zc + 2.4)], 0.8, TIP(), seg=12) for s in (-1, 1)]
+    d += [horn([(q, y1 - 0.2, zc + 1.0), (q * 1.4 + 0.3, y1 - 0.2, zc + 1.0 + h * 0.5), (q * 1.1, y1 - 0.2, zc + 1.0 + h)], 0.75, TIP(), seg=12) for q, h in ((-1.1, 2.4), (0, 3.7), (1.1, 2.4))]
+    d += [ball(q, y1 - 0.1, zc - 4.0 - (0.4 if q == 0 else 0), 0.62, (1, 0.9, 1.2), 10) for q in (-1.7, 0, 1.7)]
+    return U(m + d)
+
+
+def tavern(seed=244):
+    """Brimstone Tavern (#244), 3x2. Pieces: base, roof. The front wall stands back 2 mm to make room for the sign."""
+    from village.hell_industry import forge_stack, shell
+    from village.hell_terrain import steam
+    rng = np.random.default_rng(seed)
+    ZW = 46.0
+    r = (-35.0, 35.0, -20.3, 22.3)
+    yc = 1.0
+    inn = inset(r, 3.0)                                # (-32, 32, -17.3, 19.3)
+    lim = box(-37.9, 37.9, -25.2, 25.2, 0, 200)
+    wins = [("front", -26.6, 20.0, 5.0, 14.0), ("front", 15.4, 20.0, 4.0, 13.0), ("right", -9.4, 21.0, 5.0, 14.0), ("right", 9.4, 21.0, 5.0, 14.0),
+            ("left", -12.4, 22.0, 4.0, 13.0), ("back", -2.4, 21.0, 5.0, 14.0)]
+    gr = [("back", 14.0, 6.0, 6.0, 9.0), ("back", 25.0, 6.0, 6.0, 9.0), ("left", 7.4, 6.0, 7.0, 10.0)]
+    clear = {"front": [box(-21.6, -11.8, -9, 9, 9.0, 32.0), box(19.6, 32.0, -9, 9, 15.6, 38.0)], "back": [box(-30.6, -9.4, -9, 9, 0, 20.4), box(-26.6, -13.4, -9, 9, 22.0, 34.0), cyl_y(19.5, 28.0, 7.0, -9, 9, 8)],
+             "left": [cyl_y(7.4, 27.0, 5.4, -9, 9, 24)], "right": []}
+    claws = (("front", -10.9 - 0.6, 30), ("front", 32.0, 34), ("right", 0.0, 38), ("right", -18.2, 38), ("right", 18.2, 38), ("left", -4.4, 38), ("left", -18.2, 38), ("left", 17.6, 34), ("back", 8.0, 38), ("back", 31.6, 38), ("back", -32.0, 34))
+    m, cut, ins = shell(r, ZW, rng, (0.0, 16.0, 33.0), wins, gr, clear, claws, k0=4)
+    # ---- outside: sign, bounty board, keg rack, chimney device
+    add = [outer(horned_mask(0.62).translate((0, -1.4, PH + 34.6)), "front", r), outer(tavern_sign().translate((25.6, 0, 35.0)), "front", r)]
+    bd = [box(-4.6, 4.6, -1.0, 0.4, 0, 20.0), box(-5.2, 5.2, -1.7, 0.4, -0.6, 0.8), box(-5.2, 5.2, -1.7, 0.4, 19.4, 20.8), bounty(6.0, 9.0, 1).rotate((0, 3, 0)).translate((-0.8, -0.8, 9.6)), bounty(6.4, 7.4, 6).rotate((0, -4, 0)).translate((0.9, -0.8, 1.4))]
+    add += [outer(U(bd).translate((-16.7, 0, 10.2)), "front", r)]
+    add += [outer(soul_face(*q), f, r) for f, q in (("front", (-27.2, 9.4, 1, 0.95, 4)), ("front", (15.6, 9.0, 0, 0.95, -5)), ("right", (-9.4, 9.6, 1, 1.0, -4)), ("right", (9.4, 9.6, 1, 1.0, 5)), ("left", (-11.4, 10.6, 1, 0.95, 5)), ("back", (-2.4, 9.8, 0, 1.0, 0)))]
+    add += [outer(U([mug(0, -0.6, 0, 2.2, 0) ^ box(-9, 9, -2.8, 9, -1, 9)]).translate((26.4, 0, 6.0)), "front", r), outer(U([box(22.4, 31.0, -2.6, 0.4, 4.6, 6.1), hull([(x, y, z) for x in (22.4, 31.0) for y, z in ((-2.6, 4.7), (0.4, 4.7), (0.4, 1.9))])]), "front", r)]
+    kr = [box(-10.2, 10.2, -2.2, 0.4, PH - 0.3, PH + 1.2), box(-10.2, 10.2, -1.2, 0.4, PH, 19.6)] + [keg(4.5, 2.5).translate((q, 0, z)) for q, z in ((-5.0, PH + 5.4), (5.0, PH + 5.4), (0, PH + 13.2))]
+    kr += [box(s * 9.9 - 0.8, s * 9.9 + 0.8, -2.0, 0.4, PH, 19.0) for s in (-1, 1)] + [horn([(s * 9.9, -1.0, 18.4), (s * 10.6, -1.4, 21.0), (s * 9.2, -1.2, 23.4)], 1.1, TIP(), seg=12) for s in (-1, 1)]
+    add += [outer(U(kr).translate((-20.0, 0, 0)), "back", r)]
+    add += [outer(U([bounty(6.0, 10.4, 3).rotate((0, -4, 0)).translate((-3.3, 0, 0)), bounty(5.6, 9.2, 0).rotate((0, 5, 0)).translate((3.4, 0, 0.9))]).translate((-20.0, 0, 23.0)), "back", r)]
+    add += [outer(U([cyl_y(0, 0, 6.6, -1.2, 0.4, 8), mark(3, 5.0, -2.1, -0.8)]).translate((19.5, 0, 28.0)), "back", r), outer(U([cyl_y(0, 0, 4.9, -1.0, 0.4, 8), mark(0, 3.8, -1.9, -0.6)]).translate((7.4, 0, 27.0)), "left", r)]
+    # ---- bar, back left, with the keeper behind it and shelves on the wall
+    solid, dress, (xa, xb, by, zt) = lava_bar(rng, -32.3, -6.0, 3.2, 10.0)
+    ins += [solid, dress, inner(lava_spout(PH + 18.4, 8.0).translate((by - yc, 0, 0)), "left", inn)]
+    ins += [steam(0, 0, 0, 21.0, rng).scale((0.72, 0.62, 0.8)).translate((-10.2, by, zt - 0.6))]
+    ins += [lathe([(0, -0.3), (2.2, -0.3), (2.2, 2.4), (1.7, 3.0), (0, 3.0)], -18.6, 12.9, PH, 24), imp(-18.6, 12.7, PH + 3.0, 0, 1, 1.15)]
+    sw = 22.0
+    for z in (PH + 11.6, PH + 19.4):
+        ins.append(shelf(z, sw, 3.0).translate((-20.4, inn[3] - (SD - WT), 0)))
+        n = fdm_pick(9, 7)
+        for i in range(n):
+            x = -20.4 + (i - (n - 1) / 2) * (sw - 1.6) / n
+            if i == 4 and z < PH + 15:
+                ins.append(skull(x, 17.8, z - 0.1, fdm_pick(1.2, 1.35), horns=False))
+            else:
+                ins.append(bottle(x, 17.8, z, rng.uniform(0.95, 1.12), rng.uniform(4.0, 5.4), int(rng.integers(3))))
+    ins += [inner(keg(2.9, 3.0).translate((q, 0, PH + 3.1)), "back", inn) for q in (-28.6, -22.4, -12.4)]
+    ins += [inner(U([horned_mask(0.9).translate((-20.4, 0, PH + 32.4))] + [glaive(17.0, s * 62.0, s).translate((-20.4 - s * 7.6, 0, PH + 28.4)) for s in (-1, 1)]), "back", inn)]
+    for x in (-27.0, -19.6, -12.2):                    # stools
+        ins += [lathe([(0, -0.3), (1.6, -0.3), (1.6, 0.4), (0.8, 1.2), (0.8, 4.4), (1.9, 5.4), (1.9, 6.2), (0, 6.2)], x, -0.4, PH, 22)]
+    # ---- three booths: Large, back right; for Medium folk, front right; for imps, front left
+    ins += [inner(booth(20.6, 9.4, 9.6, 27.0, 2, rng, 2.2).translate((21.4, 0, PH)), "back", inn), slab_table(17.0, 5.2, 14.0).translate((21.4, 5.4, PH))]
+    ins += [mug(16.6, 5.4, PH + 13.95, 1.55, 30), skull(26.4, 5.6, PH + 13.9, 1.7, 20), lathe([(0, -0.1), (1.6, -0.1), (2.3, 0.6), (2.3, 1.0), (0, 1.0)], 21.6, 5.2, PH + 14, 24), bone((20.4, 4.6, PH + 15.4), (22.9, 5.8, PH + 15.5), 0.6)]
+    bm = booth(12.6, 4.6, 5.8, 13.4, 1, rng)
+    ins += [bm.translate((25.5, -0.6, PH)), bm.rotate((0, 0, 180)).translate((25.5, inn[2], PH)), slab_table(11.0, 4.2, 9.0).translate((25.5, -8.9, PH))]
+    ins += [mug(22.4, -8.6, PH + 8.95, fdm_pick(0.95, 1.1), 90), mug(28.4, -9.4, PH + 8.95, fdm_pick(0.95, 1.1), -60), bottle(25.4, -8.8, PH + 9, 1.1, 4.8, 0)]
+    ins += [inner(booth(7.6, 3.6, 3.8, 8.6, 0, rng, 1.4).translate((-14.0, 0, PH)), "left", inn), slab_table(4.6, 4.6, 6.0).translate((-24.6, -13.0, PH)), mug(-24.6, -13.2, PH + 5.95, 0.95, 120), imp(-30.0, -13.0, PH + 3.7, 90, 0, 0.85)]
+    # ---- notice wall and the rest of the walls
+    ins += [inner(notice_wall(rng).translate((-5.6, 0, PH + 10.4)), "left", inn)]
+    ins += [inner(torch(PH + 24.0).translate((u, 0, 0)), f, inn) for f, u in (("right", 0.0), ("front", -11.4), ("front", 11.4), ("back", 7.6))]
+    ins += [inner(soul_face(*q), f, inn) for f, q in (("back", (2.4, PH + 10.6, 0, 1.0, 4)), ("front", (20.4, PH + 25.0, 0, 0.9, 5)), ("left", (-15.0, PH + 16.0, 1, 0.8, -4)), ("right", (17.0, PH + 20.0, 0, 0.9, 4)), ("front", (-14.4, PH + 9.6, 1, 0.9, -4)), ("front", (13.8, PH + 13.4, 0, 0.9, 5)))]
+    ins += [inner(keg(3.2, 3.4).translate((14.0, 0, PH + 3.2)), "front", inn)]
+    ins += [inner(U([horned_mask(1.0).translate((21.4, 0, PH + 33.6))]), "back", inn), inner(shield(-25.6, PH + 26.6, 3, 3.4), "front", inn), inner(shield(0.0, PH + 33.6, 0, 2.6), "right", inn)]
+    base = U([D(U(m + add), cut)] + ins) ^ lim
+    # ---- roof: hip with a spined ridge, the bar's smokestack behind and a dormer on each long side
+    rd = (-15.0, 15.0, yc - 2.4, yc + 2.4)
+    roof, core = hip_cover(r, inn, ZW, 20.0, rd, rng, layers=6, ribs=((-24.0, -9.0, 9.0, 24.0), (yc,)))
+    zr = ZW + 23.0
+    x = [frustum((-15.4, 15.4, yc - 2.8, yc + 2.8), zr - 1.0, (-14.8, 14.8, yc - 1.2, yc + 1.2), zr + 1.2)]
+    x += [horn([(q, yc, zr + 0.6), (q + 0.4, yc, zr + 0.6 + h * 0.5), (q - 0.3, yc, zr + 0.6 + h)], 1.15, TIP(), seg=12) for q, h in ((-10.0, 4.4), (-6.0, 6.4), (-2.0, 4.4), (2.0, 6.4), (6.0, 4.4), (10.0, 6.4))]
+    x += [horn([(s * 13.4, yc, zr), (s * 17.4, yc, zr + 2.2), (s * 18.6, yc, zr + 6.4), (s * 16.4, yc, zr + 10.8)], 1.7, TIP(), rings=4, seg=14) for s in (-1, 1)]
+    x += [forge_stack(-17.0, yc + 10.4, ZW + 7.0, ZW + 31.0, 3.6, rng=rng), steam(-17.0, yc + 10.4, ZW + 29.0, 15.0, rng)]
+    for a in (0, 180):
+        g = D(U([pointed_shape(0, ZW + 5.4, 7.4, 12.0, -19.6, -4.0, grow=1.4), hull([(q, y, z) for q in (-5.8, 5.8) for y, z in ((-20.1, ZW + 4.8), (-20.1, ZW + 6.2), (-8.0, ZW + 4.8), (-8.0, ZW + 6.2))])]), [pointed_shape(0, ZW + 6.3, 7.0, 10.8, -30, -18.2)])
+        g = U([g, mug(0, 0, 0, 1.9, 0).translate((-0.7, -18.2, ZW + 6.2)) ^ box(-9, 9, -19.9, -10, 0, 200)] + [horn([(s * 4.6, -18.0, ZW + 11.4), (s * 7.4, -18.4, ZW + 12.6), (s * 6.4, -18.2, ZW + 17.4)], 1.2, TIP(), seg=12) for s in (-1, 1)])
+        x.append(turn(g.translate((0, -1.2, 0)), 0, 0, a).translate((0, yc, 0)))
+    roof = D(U([roof] + x), [core]) ^ (lim ^ box(-99, 99, -99, 99, ZW - 1.7, 200))
+    return {"base": base, "roof": roof}
+
+
+AROUND = (("from S", 0.0), ("from E", -90.0), ("from N", 180.0), ("from W", 90.0))        # interior sheets: every wall
+for _f in (barracks, tavern):
+    _f.open_view = (("roof",),)
+    _f.open_el = 57.0
+    _f.open_az = AROUND
+
+
 HELL_LIFE = {
+    "hell_barracks": ("Legion Barracks", (3, 2), barracks),
+    "hell_tavern": ("Brimstone Tavern", (3, 2), tavern),
     "hell_bazaar": ("Fiends' Bazaar", (3, 2), bazaar),
 }
 
@@ -309,7 +684,15 @@ HELL_LIFE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_life.py",
 #  "items": [
+#   {"id": "village:hell_barracks", "name": "Legion Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_barracks.jpg", "function": "barracks",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
 #   {"id": "village:hell_bazaar", "name": "Fiends' Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_bazaar.jpg", "function": "bazaar",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_tavern", "name": "Brimstone Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_tavern.jpg", "function": "tavern",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

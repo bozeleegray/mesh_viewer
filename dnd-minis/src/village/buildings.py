@@ -1293,7 +1293,7 @@ from village.hell_industry import HELL_INDUSTRY  # noqa: E402
 
 BUILDINGS.update(filled(HELL_INDUSTRY))
 
-# Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
+# Infernal Citadel (#229), batch 5: Legion Barracks (#243), Brimstone Tavern (#244), Fiends' Bazaar (#245)
 from village.hell_life import HELL_LIFE  # noqa: E402
 
 BUILDINGS.update(filled(HELL_LIFE))
