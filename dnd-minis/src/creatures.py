@@ -289,18 +289,32 @@ def zombie():
 def killer_whale():
     """Killer whale (SRD 5.1, Large beast, 50 mm base): a black whale surfacing on its 50 mm base, head toward -Y.
 
-    Baseline shape: a blunt melon and torso of ellipsoids, a tapering tail stock ending in two flukes, a tall
-    dorsal fin and two long pectoral fins. The eyes are dark beads. The whole body is scaled 1.2x so it fills the
-    base; its belly rests on the base top.
+    Body: a tapered spindle along the spine, widest a third of the way back from a rounded melon, with a
+    squared-off snout and a separate lower jaw. The tail
+    stock thins into a peduncle that spreads into two broad, angled flukes with a notch in the trailing edge.
+    A tall, swept dorsal fin rises from the back, and two long paddle pectoral fins hang from the flanks.
+    Dark eyes sit behind the snout. The whole figure is scaled 1.2x so it fills the base; its belly rests on the
+    base top.
     """
     p = []
-    p.append(ell((0, -9.0, 3.8), (3.4, 4.0, 3.2)))  # melon
-    p.append(hull(ell((0, -4.5, 3.6), (3.6, 4.2, 3.4)), ell((0, 2.5, 3.5), (3.6, 4.6, 3.3))))  # torso
-    p.append(chain([(0, 5.5, 3.5), (0, 9.5, 2.9), (0, 12.6, 2.5)], [2.2, 1.6, 1.25]))  # tail stock
+    # spine: head -> torso -> peduncle, radii taper smoothly
+    spine = [(0, -13.0, 3.2), (0, -10.0, 4.2), (0, -6.0, 4.6), (0, -1.0, 4.4), (0, 4.5, 3.6), (0, 9.5, 2.5), (0, 13.0, 1.9), (0, 16.0, 1.9)]
+    p.append(chain(spine, [2.2, 3.1, 3.5, 3.4, 2.7, 1.9, 1.3, 1.2], seg=36))
+    p.append(ell((0, -10.5, 3.6), (3.3, 3.4, 3.2), seg=40))  # melon fills out the front of the head
+    # squared snout cap and separate lower jaw with a mouth line
+    p.append(ell((0, -14.4, 3.7), (2.3, 1.4, 1.8), seg=40))
+    p.append(ell((0, -13.4, 1.9), (2.0, 2.4, 0.9), seg=40))  # lower jaw
     for s in (-1, 1):
-        # flukes: flat plates spread from the tail stock, thickened on FDM
-        p.append(ell((s * 2.6, 14.3, 2.6), (2.7, 1.2, _t(0.32, 0.55))).rotate((0, 0, s * 10)))
-        p.append(chain([(s * 3.3, -3.0, 3.0), (s * 5.6, -3.4, 1.8), (s * 5.8, -2.2, 0.9)], _r([1.0, 0.9, 0.4])))  # pectoral fin
-    p.append(chain([(0, -0.5, 6.9), (0, 0.4, 9.6), (0, 1.6, 10.6)], _r([0.95, 0.75, 0.3])))  # dorsal fin
-    m = D(U(p), [sph((s * 3.05, -7.0, 5.0), 0.42, 10) for s in (-1, 1)])  # eyes
+        # flukes: broad, angled plates from the peduncle, tipped up; FDM thickens the thin edge
+        # built at the origin, turned about the fluke root, then moved into place (so the root stays on the peduncle)
+        fl = ell((0, 0, 0), (3.6, 1.7, _t(0.34, 0.55)), seg=48).rotate((-12 * s, 0, 0)).rotate((0, 0, s * 14))
+        p.append(fl.translate((s * 3.6, 16.2, 2.9)))
+        # pectoral fin: a flattened paddle that hangs and sweeps back from the flank
+        p.append(chain([(s * 3.2, -5.5, 3.0), (s * 4.3, -5.9, 2.1), (s * 4.8, -5.4, 1.0)], _r([1.0, 0.8, 0.45])))
+        p.append(ell((s * 4.9, -5.2, 0.9), (1.0, 1.1, _t(0.3, 0.5))))
+    # tall, swept dorsal fin: leading edge rises, tip sweeps back
+    p.append(chain([(0, -2.0, 7.2), (0, 0.8, 9.6), (0, 3.4, 9.0), (0, 4.4, 7.8)], _r([1.2, 0.9, 0.5, 0.3]), seg=24))
+    m = D(U(p), [sph((s * 3.2, -8.8, 5.5), 0.45, 10) for s in (-1, 1)])  # eyes
+    # notch in the trailing edge of the flukes
+    m = D(m, [sph((0, 17.6, 2.8), 1.1, 12)])
     return m.scale((1.2, 1.2, 1.2))
