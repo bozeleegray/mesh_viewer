@@ -91,7 +91,7 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 
-## astral-plane (12)
+## astral-plane (13)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -102,18 +102,20 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Planetar | `planetar` | monster | L | srd |
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (93)
+## caves (94)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
 | Azer | `azer` | monster | M | srd |
+| Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -367,7 +369,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (58)
+## feywild (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -413,6 +415,7 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shellycoat | `shellycoat` | monster | S | repo |
@@ -430,7 +433,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (156)
+## forest (157)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -548,6 +551,7 @@ Figures tagged `any` are listed once, at the end.
 | Saci | `saci` | monster | S | repo |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
@@ -707,7 +711,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (109)
+## hills (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -796,6 +800,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Serpopard | `serpopard` | monster | L | repo |
 | Shellycoat | `shellycoat` | monster | S | repo |
 | Sluagh | `sluagh` | monster | M | repo |
@@ -821,7 +826,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (71)
+## jungle (72)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -879,6 +884,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
@@ -897,7 +903,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
 
-## laboratory (28)
+## laboratory (29)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -924,6 +930,7 @@ Figures tagged `any` are listed once, at the end.
 | Magmin | `magmin` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
@@ -1134,11 +1141,12 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## plane-of-fire (11)
+## plane-of-fire (12)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Azer | `azer` | monster | M | srd |
+| Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Efreeti | `efreeti` | monster | L | srd |
 | Fire Elemental | `fire_elemental` | monster | L | srd |
 | Fire Giant | `fire_giant` | monster | L | srd |
