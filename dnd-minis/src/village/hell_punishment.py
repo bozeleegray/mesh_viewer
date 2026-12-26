@@ -4,9 +4,9 @@
   hell_torture_works  Hall of Torment (#238, 2x2): rack, wheel, iron maiden, brazier and hanging cages (no gore).
   hell_arena          Blood Arena (#239, 3x3): 51 mm arena floor in a lava moat, two beast gates, a lord's box.
 
-Common parts: `crust` (rectangular lava plate), `soul_face` (screaming face and hands pressing out of a wall), `grate`
+Common parts: `soul_face` (screaming face and hands pressing out of a wall), `grate`
 (barred cell front), `hip_cover` (lift-off roof of overlapping basalt slabs that prints without supports), `hung_cage`,
-`claw` (claw buttress), `maw` (fanged doorway with horns). The other infernal parts come from `hell_towers.py`.
+`claw` (claw buttress), `maw` (fanged doorway with horns). The other infernal parts come from `hell_kit.py`.
 
 Face-local frame: x along the face, y = 0 on the surface with -y outward, z up. Units mm, Z up, front = -Y."""
 import functools
@@ -18,12 +18,14 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from detailkit.sdf import Box, Cone, Ellipsoid, field_from_ops
-from village.hell_towers import ZG, ball, basalt_face, cells, chain, flags, flame, glyph, horn, horned_mask, hull, limb
+from village.hell_kit import ball, basalt_face, chain, chained_figure, flags, flame, glyph, hook, hull, lava_plate
+from village.hell_towers import ZG, horned_mask
 from village.jungle_ceremonial import skull
 from village.ud_deepworks import frustum, inset, seat_hole, seat_plate
 from village.ud_kit import lathe, turn
 from village.ud_outskirts import shackles
 from village.vkit import D, G, U, box, cyl, cyl_x, cyl_y, pointed_shape, rod
+from village.vkit_organic import chain as limb
 
 TIP = lambda: fdm_pick(0.42, 0.58)                 # radius of horn and spike tips
 
@@ -41,27 +43,6 @@ def inner(m, face, r):
     xc, yc = (r[0] + r[1]) / 2, (r[2] + r[3]) / 2
     return {"back": lambda: m.translate((xc, r[3], 0)), "front": lambda: m.rotate((0, 0, 180)).translate((xc, r[2], 0)),
             "right": lambda: m.rotate((0, 0, -90)).translate((r[1], yc, 0)), "left": lambda: m.rotate((0, 0, 90)).translate((r[0], yc, 0))}[face]()
-
-
-# ------------------------------------------------------------------ shared parts
-def crust(hx, hy, rng, keep=None, pitch=5.6):
-    """Rectangular plate of dark crust slabs over a glowing lava bed (`hell_towers.lava_plate` for any size)."""
-    gap = fdm_pick(0.7, 0.9)
-    m = [box(-hx, hx, -hy, hy, 0, ZG - 0.8)]
-    lim = np.array([hx, hy])
-    for c in cells(-hx, hx, -hy, hy, pitch, rng):
-        mid = c.mean(axis=0)
-        a = mid + (c - mid) * (1.0 - 0.5 * gap / max(np.linalg.norm(c - mid, axis=1).min(), 1.2))
-        on = np.abs(np.abs(c) - lim) < 1e-6
-        a[on] = c[on]
-        b = mid + (a - mid) * 0.86
-        h = rng.uniform(-0.05, 0.45)
-        m.append(hull([(*p, ZG - 0.9) for p in a] + [(*p, ZG - 0.25) for p in a] + [(*p, ZG + h) for p in b]))
-    m = U(m)
-    if keep is not None:
-        k = keep ^ box(-hx, hx, -hy, hy, 0, 99)
-        m = D(m, [k ^ box(-99, 99, -99, 99, ZG, ZG + 3)]) + (k ^ box(-99, 99, -99, 99, 0, ZG))
-    return m
 
 
 @functools.lru_cache(maxsize=None)
@@ -119,9 +100,9 @@ def grate(L, H, gate=None, z0=ZG):
 
 def claw(H, r=2.1, out=2.1, w=1.0):
     """Claw buttress on a face: a thick talon with knuckles that hugs the wall and curls away at its tip (height H)."""
-    m = [horn([(0, -out * 0.95, ZG - 0.6), (0, -out * 1.1, H * 0.35), (0, 0.9, H * 0.75), (0, -out * 0.9, H)], r, TIP(), 14, 12)]
+    m = [hook([(0, -out * 0.95, ZG - 0.6), (0, -out * 1.1, H * 0.35), (0, 0.9, H * 0.75), (0, -out * 0.9, H)], r, TIP(), 14, 12)]
     m += [ball(0, -out * 0.9, ZG + 0.4, r * 1.0, (1.25, 0.95, 0.9), 14), ball(0, -out * 0.72, H * 0.26, r * 0.98, (1.1, 1, 0.6), 14), ball(0, -out * 0.4, H * 0.47, r * 0.86, (1.1, 1, 0.6), 14)]
-    m += [horn([(s * 0.9, -out * 0.9, ZG + 1.6), (s * 2.6, -out, ZG + 1.4), (s * 3.2, -out * 1.0, ZG - 0.4)], 0.95, 0.6, 6, 10) for s in (-1, 1)]
+    m += [hook([(s * 0.9, -out * 0.9, ZG + 1.6), (s * 2.6, -out, ZG + 1.4), (s * 3.2, -out * 1.0, ZG - 0.4)], 0.95, 0.6, 6, 10) for s in (-1, 1)]
     return U(m).scale((w, 1, 1)) ^ box(-9, 9, -9, 1.6, 0, 99)
 
 
@@ -140,13 +121,13 @@ def maw(w, h, t, y1=0.6, L=3.4, horns=True, u=0.0):
             x, z = u + s * (-w / 2 + w * math.cos(q)), zs + w * math.sin(q)
             nx, nz = -s * math.cos(q) * 0.55, -math.sin(q) * 0.4 - 0.75
             m.append(limb([(x - nx * 1.0, -0.4, z - nz * 0.8), (x + nx * L * k * 0.5, -0.7, z + nz * L * k * 0.55), (x + nx * L * k * 0.7, -0.4, z + nz * L * k)], [1.25, 0.85, TIP()], 12))
-        m.append(horn([(u + s * (w / 2 + 1.5), -1.5, ZG - 0.3), (u + s * (w / 2 + 2.3), -2.2, ZG + 4), (u + s * (w / 2 + 0.6), -1.7, ZG + 7.6)], 1.25, TIP(), 8, 12))
+        m.append(hook([(u + s * (w / 2 + 1.5), -1.5, ZG - 0.3), (u + s * (w / 2 + 2.3), -2.2, ZG + 4), (u + s * (w / 2 + 0.6), -1.7, ZG + 7.6)], 1.25, TIP(), 8, 12))
     if horns:
         z = ZG + h
         for s in (-1, 1):
             m.append(D(ball(u + s * 3.0, -0.5, z + 2.7, 1.9, (1.15, 0.85, 0.8), 20), [hull([(u + s * a, y, z + b) for y, k in ((-3, 1), (-1.55, 1)) for a, b in ((1.7, 2.1), (4.3, 3.2), (3.0, 3.3), (2.8, 1.9))])]))
             m.append(limb([(u + s * 0.6, -1.3, z + 3.0), (u + s * 2.8, -1.9, z + 4.2), (u + s * 5.0, -1.1, z + 5.4)], [0.9, 0.95, 0.7], 14))
-            m.append(horn([(u + s * 4.2, 0.2, z + 4.0), (u + s * 11.0, -1.9, z + 3.6), (u + s * 9.4, -1.2, z + 10.5)], 1.6, TIP(), 11, 14))
+            m.append(hook([(u + s * 4.2, 0.2, z + 4.0), (u + s * 11.0, -1.9, z + 3.6), (u + s * 9.4, -1.2, z + 10.5)], 1.6, TIP(), 11, 14))
         m.append(hull([(u + a, y, zz) for a, y, zz in ((-1.4, 0.4, z + 0.8), (1.4, 0.4, z + 0.8), (0, -2.0, z + 1.2), (-1.0, 0.4, z + 5.2), (1.0, 0.4, z + 5.2), (0, -1.7, z + 3.6))]))
     return U(m), c
 
@@ -157,7 +138,7 @@ def slit(u, z0, w, h, t=3.0):
     r = fdm_pick(0.6, 0.7)
     f = [pointed_shape(u, z0, w, h, -1.3, 0.6, grow=1.3), pointed_shape(u, z0, w, h, -0.8, 0.6, grow=2.3),
          hull([(u + s * a, y, z) for s in (-1, 1) for a, y, z in ((w / 2 + 2.6, -1.8, z0 - 1.3), (w / 2 + 2.6, -1.8, z0 + 0.03), (w / 2 + 2.6, 0.6, z0 + 0.03), (w / 2 + 1.6, 0.6, z0 - 3.6))])]
-    f = [D(U(f), [c])] + [horn([(u + s * (w / 2 + 1.4), -1.4, z0 - 1.0), (u + s * (w / 2 + 1.6), -1.9, z0 - 3.0), (u + s * (w / 2 + 0.6), -1.0, z0 - 5.0)], 0.9, TIP(), 6, 10) for s in (-1, 1)]
+    f = [D(U(f), [c])] + [hook([(u + s * (w / 2 + 1.4), -1.4, z0 - 1.0), (u + s * (w / 2 + 1.6), -1.9, z0 - 3.0), (u + s * (w / 2 + 0.6), -1.0, z0 - 5.0)], 0.9, TIP(), 6, 10) for s in (-1, 1)]
     xs = (0,) if w < 4.4 else (-w / 6, w / 6)
     f += [cyl(u + q, t / 2, z0 - 0.4, r, h * 0.96, 12) for q in xs] + [cyl_x(t / 2, z0 + h * f0, r, u - w / 2 - 0.4, u + w / 2 + 0.4, 12) for f0 in (0.3, 0.62)]
     return U(f), c
@@ -251,7 +232,7 @@ def hip_cover(r, inn, z, rise, ridge, rng, layers=6, g=1.7, eave=1.7, ribs=((), 
         for j in (2, 3):
             m += rib((e[i], e[j], ez), (ridge[i], ridge[j], zt), max(4, int(L / 3.6)))
             sx, sy = (1 if i else -1), (1 if j == 3 else -1)
-            m.append(horn([(e[i] - sx * 1.2, e[j] - sy * 1.2, zb - 0.6), (e[i] + sx * 0.7, e[j] + sy * 0.7, zb + 3.4), (e[i] - sx * 0.9, e[j] - sy * 0.9, zb + 8.6)], 1.6, TIP(), 9, 12))
+            m.append(hook([(e[i] - sx * 1.2, e[j] - sy * 1.2, zb - 0.6), (e[i] + sx * 0.7, e[j] + sy * 0.7, zb + 3.4), (e[i] - sx * 0.9, e[j] - sy * 0.9, zb + 8.6)], 1.6, TIP(), 9, 12))
     for x in ribs[0]:
         xr = min(max(x, ridge[0]), ridge[1])
         for j in (2, 3):
@@ -340,7 +321,7 @@ def bones(x, y, rng, z=ZG):
 def torch(z):
     """Face-local wall sconce: a clawed bracket under a cup of flame."""
     rng = np.random.default_rng(int(z * 7))
-    m = [box(-1.0, 1.0, -0.7, 0.6, z - 3.0, z + 1.6), horn([(0, 0.2, z - 2.6), (0, -2.6, z - 2.4), (0, -2.4, z + 0.6)], 0.95, 0.8, 7, 12)]
+    m = [box(-1.0, 1.0, -0.7, 0.6, z - 3.0, z + 1.6), hook([(0, 0.2, z - 2.6), (0, -2.6, z - 2.4), (0, -2.4, z + 0.6)], 0.95, 0.8, 7, 12)]
     m.append(lathe([(0, -0.8), (0.7, -0.8), (1.6, 0.6), (1.6, 1.5), (0, 1.5)], 0, -2.4, z + 0.3, 20))
     return U(m + [flame(0, -2.4, z + 1.6, 5.4, 1.5, rng, 4)])
 
@@ -375,7 +356,7 @@ def winch(rng, zt):
     m += whl
     m += [chain((0, y + 1.6, z + 1.4), (0.01, y + 1.9, zt - 0.8), 0.0)]
     m += [hull([(a, b, q) for a in (-1.5, 1.5) for b, q in ((0.4, zt - 3.4), (0.4, zt + 2.4), (y + 0.6, zt - 0.6), (y + 0.6, zt + 1.8))]), cyl_x(y + 1.2, zt + 0.2, 1.9, -1.9, 1.9, 22)]
-    m += [horn([(s * 1.0, -1.2, zt + 1.6), (s * 3.4, -1.6, zt + 2.0), (s * 3.2, -1.4, zt + 5.4)], 0.95, TIP(), 7, 10) for s in (-1, 1)]
+    m += [hook([(s * 1.0, -1.2, zt + 1.6), (s * 3.4, -1.6, zt + 2.0), (s * 3.2, -1.4, zt + 5.4)], 0.95, TIP(), 7, 10) for s in (-1, 1)]
     return U(m)
 
 
@@ -386,7 +367,7 @@ def soul_prison(seed=237):
     r = (-35.0, 35.0, -22.3, 22.3)
     inn = inset(r, 3.0)                                               # (-32, 32, -19.3, 19.3)
     lim = box(-37.9, 37.9, -25.2, 25.2, 0, 200)
-    m = [crust(37.9, 25.2, rng, keep=box(*r, 0, 9)), box(*r, 0, ZW)]
+    m = [lava_plate(37.9, 25.2, rng, keep=box(*r, 0, 9)), box(*r, 0, ZW)]
     du, dw, dh = -5.4, 14.0, 37.5                                     # door axis, width, height
     cut = seat_hole(inn, ZG, ZW, 1.7) + [slab_floor(inn, rng), wall_joints(inn, ZG, ZW - 2.5, rng)]
     add, tex = [], []
@@ -410,7 +391,7 @@ def soul_prison(seed=237):
              "right": [(10.0, 10.0, 1, 1.0, -5), (-6.4, 9.4, 2, 1.0, 8), (10.0, 27.0, 0, 1.0, 5), (-15.6, 24.0, 0, 0.9, -6)]}
     for i, (f, fs) in enumerate(souls.items()):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
-        tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, fc[f]), f, r))
+        tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
         add.append(outer(frieze(L, ZW - 6.4, rng, 5 * i), f, r))
     for f, us, H in (("front", (-16.9, 12.2), 40), ("back", (-16.0, 0.0, 16.0), 23), ("left", (-2.0,), 38), ("right", (2.0,), 38)):
@@ -425,8 +406,8 @@ def soul_prison(seed=237):
     part = [box(x - 1.1, x + 1.1, yb - 1.0, inn[3] + 0.2, ZG - 0.2, ZG + H + 1.6) for x in (-16.0, 0.0, 16.0)]
     part += [box(*sorted((s * (xs - 1.3), s * (inn[1] + 0.2))), yb - 1.2, yb + 1.2, ZG - 0.2, ZG + H + 1.6) for s in (-1, 1)]
     for s in (-1, 1):                                                 # posts where the grates meet
-        part += [box(s * xs - 1.7, s * xs + 1.7, yb - 1.7, yb + 1.7, ZG - 0.2, ZG + H + 2.4), horn([(s * xs, yb, ZG + H + 2), (s * xs + 1.2, yb - 1.2, ZG + H + 6), (s * xs - 1.0, yb + 0.6, ZG + H + 9)], 1.4, TIP(), 8, 12)]
-    part += [horn([(x, yb, ZG + H + 1.2), (x, yb - 1.6, ZG + H + 4), (x, yb, ZG + H + 7)], 1.2, TIP(), 7, 12) for x in (-16.0, 0.0, 16.0)]
+        part += [box(s * xs - 1.7, s * xs + 1.7, yb - 1.7, yb + 1.7, ZG - 0.2, ZG + H + 2.4), hook([(s * xs, yb, ZG + H + 2), (s * xs + 1.2, yb - 1.2, ZG + H + 6), (s * xs - 1.0, yb + 0.6, ZG + H + 9)], 1.4, TIP(), 8, 12)]
+    part += [hook([(x, yb, ZG + H + 1.2), (x, yb - 1.6, ZG + H + 4), (x, yb, ZG + H + 7)], 1.2, TIP(), 7, 12) for x in (-16.0, 0.0, 16.0)]
     ins += part
     for x, u in ((-24.6, 0.4), (-8.0, 0.0), (8.0, 0.0), (24.6, -0.4)):
         ins.append(grate(14.2 if abs(x) < 20 else 14.0, H, (u, 7.4)).translate((x, yb, 0)))
@@ -451,14 +432,14 @@ def soul_prison(seed=237):
     x = [frustum((-20.0, 20.0, -2.4, 2.4), zt - 2.0, (-20.0, 20.0, -2.4, 2.4), zt - 0.4), frustum((-20.0, 20.0, -2.4, 2.4), zt - 0.41, (-19.0, 19.0, -1.3, 1.3), zt + 1.2)]
     for i, q in enumerate(np.linspace(-15.0, 15.0, 7)):
         h = 8.5 if i % 2 else 5.4
-        x += [ball(q, 0, zt + 0.8, 1.6, (1.1, 1, 0.7), 14), horn([(q, 0, zt), (q + 0.5, 0.6, zt + h * 0.6), (q - 0.4 * np.sign(q), 0, zt + h)], 1.25, TIP(), 8, 12)]
+        x += [ball(q, 0, zt + 0.8, 1.6, (1.1, 1, 0.7), 14), hook([(q, 0, zt), (q + 0.5, 0.6, zt + h * 0.6), (q - 0.4 * np.sign(q), 0, zt + h)], 1.25, TIP(), 8, 12)]
     for s in (-1, 1):
-        x += [horn([(s * 18.5, 0, zt - 0.6), (s * 24.5, 0, zt + 1.0), (s * 22.5, 0, zt + 10.0)], 1.9, TIP(), 11, 14)]
+        x += [hook([(s * 18.5, 0, zt - 0.6), (s * 24.5, 0, zt + 1.0), (s * 22.5, 0, zt + 10.0)], 1.9, TIP(), 11, 14)]
     # dormers: a soul screams out of a pointed gable on both long sides
     for s in (-1, 1):
         g = [pointed_shape(0, ZW + 5.0, 9.0, 13.0, -17.4, -4.0, grow=1.2), hull([(q, -17.8, z) for q, z in ((-6.4, ZW + 4.4), (6.4, ZW + 4.4), (-6.0, ZW + 5.8), (6.0, ZW + 5.8))] + [(q, -8.0, z) for q, z in ((-6.4, ZW + 4.4), (6.4, ZW + 4.4), (-6.0, ZW + 5.8), (6.0, ZW + 5.8))])]
         g = D(U(g), [pointed_shape(0, ZW + 5.9, 8.4, 11.6, -30, -16.2)])
-        g = U([g, soul_face(0, ZW + 11.4, 0, 1.15).translate((0, -16.4, 0))] + [horn([(q * 5.0, -15.6, ZW + 13.0), (q * 9.0, -16.4, ZW + 14.0), (q * 7.6, -16.0, ZW + 20.0)], 1.35, TIP(), 9, 12) for q in (-1, 1)])
+        g = U([g, soul_face(0, ZW + 11.4, 0, 1.15).translate((0, -16.4, 0))] + [hook([(q * 5.0, -15.6, ZW + 13.0), (q * 9.0, -16.4, ZW + 14.0), (q * 7.6, -16.0, ZW + 20.0)], 1.35, TIP(), 9, 12) for q in (-1, 1)])
         x.append(turn(g, 0, 0, 0 if s < 0 else 180))
     roof = U([roof, D(U(x), [core])]) ^ (lim ^ box(-99, 99, -99, 99, ZW - 1.7, 200))
     return {"base": base, "roof": roof}
@@ -532,7 +513,7 @@ def iron_maiden(x, y, ang):
     out += [ball(0, 0, hz, 2.5, (0.95, 0.95, 1.12), 28), cyl(0, 0, 18.2, 2.1, 2.0, 24), hull([(a, b, z) for a, b, z in ((-0.5, -2.2, hz + 0.7), (0.5, -2.2, hz + 0.7), (0, -3.0, hz - 0.7), (-0.7, -2.0, hz - 0.8), (0.7, -2.0, hz - 0.8))])]
     out = [D(U(out), [ball(q * 1.05, -2.45, hz + 0.35, 0.6, (1.1, 1, 0.65), 12) for q in (-1, 1)] + [box(-1.1, 1.1, -3.2, -1.9, hz - 1.95, hz - 1.35)])]
     out += [limb([(q * 0.4, -2.25, hz + 0.9), (q * 1.9, -1.75, hz + 1.6)], [0.5, 0.5], 10) for q in (-1, 1)]
-    out += [horn([(q * 1.7, 0, hz + 1.4), (q * 4.0, -0.2, hz + 1.8), (q * 3.4, 0, hz + 5.2)], 0.95, TIP(), 8, 12) for q in (-1, 1)]
+    out += [hook([(q * 1.7, 0, hz + 1.4), (q * 4.0, -0.2, hz + 1.8), (q * 3.4, 0, hz + 5.2)], 0.95, TIP(), 8, 12) for q in (-1, 1)]
     out.append(cyl(0, 0, -0.3, 4.6, 1.5, 8).rotate((0, 0, 22.5)).scale((1, 0.92, 1)))
     return turn(U(out).translate((0, 0, ZG)), x, y, ang)
 
@@ -548,7 +529,7 @@ def fire_basket(x, y, rng, h=6.6, irons=True):
     for k in range(3):
         a = 120 * k + 20
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.append(horn([(0.3 * c, 0.3 * s, 3.6), (2.6 * c, 2.6 * s, 4.6), (2.9 * c, 2.9 * s, 0.4)], 0.8, 0.8, 8, 12))
+        m.append(hook([(0.3 * c, 0.3 * s, 3.6), (2.6 * c, 2.6 * s, 4.6), (2.9 * c, 2.9 * s, 0.4)], 0.8, 0.8, 8, 12))
         m.append(ball(3.0 * c, 3.0 * s, 0.3, 0.95, (1, 1, 0.8), 12))
     m += [ball(rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5), h + 0.3, rng.uniform(0.75, 1.0), (1, 1, 0.8), 10) for _ in range(7)]
     m.append(flame(0, 0, h + 0.2, 5.4, 1.6, rng, 5))
@@ -593,7 +574,7 @@ def torture_works(seed=238):
     r = (-22.2, 22.2, -15.4, 22.3)
     inn = inset(r, 3.0)                                               # (-19.2, 19.2, -12.4, 19.3)
     lim = box(-25.2, 25.2, -25.2, 25.2, 0, 200)
-    m = [crust(25.2, 25.2, rng, keep=box(*r, 0, 9)), box(*r, 0, ZW)]
+    m = [lava_plate(25.2, 25.2, rng, keep=box(*r, 0, 9)), box(*r, 0, ZW)]
     dw, dh = 13.0, 33.6
     cut = seat_hole(inn, ZG, ZW, 1.7) + [slab_floor(inn, rng), wall_joints(inn, ZG, ZW - 2.5, rng)]
     dr, dc = maw(dw, dh, 3.0, horns=False)
@@ -608,14 +589,14 @@ def torture_works(seed=238):
     # back wall: a great wheel of torment in relief, the sign of the house
     wh = [cyl_y(0, 24.0, 7.4, -1.5, 0.5, 56) - cyl_y(0, 24.0, 5.8, -9, 9, 48), cyl_y(0, 24.0, 1.9, -2.0, 0.5, 24)]
     wh += [box(-0.75, 0.75, -1.1, 0.5, 0, 6.6).rotate((0, 45 * k, 0)).translate((0, 0, 24.0)) for k in range(8)]
-    wh += [horn([(7.0 * math.sin(a), -0.6, 24.0 + 7.0 * math.cos(a)), (8.6 * math.sin(a + 0.05), -1.4, 24.0 + 8.6 * math.cos(a + 0.05)), (9.6 * math.sin(a + 0.28), -0.9, 24.0 + 9.6 * math.cos(a + 0.28))], 1.0, TIP(), 6, 10) for a in np.arange(8) * math.pi / 4 + math.pi / 8]
+    wh += [hook([(7.0 * math.sin(a), -0.6, 24.0 + 7.0 * math.cos(a)), (8.6 * math.sin(a + 0.05), -1.4, 24.0 + 8.6 * math.cos(a + 0.05)), (9.6 * math.sin(a + 0.28), -0.9, 24.0 + 9.6 * math.cos(a + 0.28))], 1.0, TIP(), 6, 10) for a in np.arange(8) * math.pi / 4 + math.pi / 8]
     add.append(outer(U(wh), "back", r))
     fc["back"].append(cyl_y(0, 24.0, 7.0, -9, 9, 48))
     souls = {"front": [(-13.8, 10.0, 0, 1.0, 6), (14.2, 11.0, 0, 1.0, -8), (-14.6, 31.0, 2, 0.95, 5), (13.6, 30.0, 0, 1.0, 8)], "back": [(-13.6, 9.0, 1, 1.0, -5), (13.8, 9.2, 1, 1.0, 5), (0.0, 9.6, 0, 1.1, 0)],
              "left": [(10.0, 10.6, 1, 1.0, 5), (-10.4, 10.0, 2, 1.0, -6)], "right": [(-10.0, 10.4, 1, 1.0, -5), (10.4, 10.0, 0, 1.0, 7)]}
     for i, (f, fs) in enumerate(souls.items()):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
-        tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, fc[f]), f, r))
+        tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
         add.append(outer(frieze(L, ZW - 6.4, rng, 4 * i + 2), f, r))
     add += [outer(claw(38), f, r) for f in ("left", "right")]
@@ -628,13 +609,13 @@ def torture_works(seed=238):
     ins += [inner(soul_face(-15.0, 10.4, 0, 0.9), "front", inn), inner(soul_face(12.0, 29.0, 1, 0.9, 5), "back", inn), inner(soul_face(-15.6, 10.0, 2, 0.9, 5), "back", inn), inner(soul_face(2.0, 32.0, 1, 0.9, -4), "right", inn), inner(soul_face(3.0, 33.0, 0, 0.9, 4), "back", inn)]
     # cage on a claw arm inside
     cx, cy, zc = 14.0, 2.6, ZG + 15.6
-    ins += [horn([(inn[1] + 0.8, cy, zc + 10.0), (inn[1] - 1.8, cy, zc + 22.6), (cx - 0.6, cy, zc + 17.4), (cx - 0.4, cy, zc + 14.0)], 1.7, 0.95, 12, 12), hung_cage(cx, cy, zc, 11.4, 3.5, wraith(0, 0, -60, 2, 0.7))]
+    ins += [hook([(inn[1] + 0.8, cy, zc + 10.0), (inn[1] - 1.8, cy, zc + 22.6), (cx - 0.6, cy, zc + 17.4), (cx - 0.4, cy, zc + 14.0)], 1.7, 0.95, 12, 12), hung_cage(cx, cy, zc, 11.4, 3.5, wraith(0, 0, -60, 2, 0.7))]
     # gibbets in the forecourt
     for s in (-1, 1):
         px, py, gx, gy, zt = s * 22.8, -22.4, s * 15.8, -20.7, 36.0
-        ins += [box(px - 1.3, px + 1.3, py - 1.3, py + 1.3, 1.0, zt + 2.0), hull([(px + a * k, py + b * k, z) for a in (-1, 1) for b in (-1, 1) for k, z in ((2.3, 1.0), (2.3, ZG + 1.2), (1.3, ZG + 4.4))]), horn([(px, py, zt + 1.0), (px + s * 0.6, py, zt + 5.0), (px - s * 1.6, py, zt + 9.0)], 1.45, TIP(), 9, 12)]
+        ins += [box(px - 1.3, px + 1.3, py - 1.3, py + 1.3, 1.0, zt + 2.0), hull([(px + a * k, py + b * k, z) for a in (-1, 1) for b in (-1, 1) for k, z in ((2.3, 1.0), (2.3, ZG + 1.2), (1.3, ZG + 4.4))]), hook([(px, py, zt + 1.0), (px + s * 0.6, py, zt + 5.0), (px - s * 1.6, py, zt + 9.0)], 1.45, TIP(), 9, 12)]
         ins += [hull([(px - s * a, py + b * 0.0 + q, z) for b in (0,) for a, y0 in ((0.4, 0),) for q in (-1.0, 1.0) for z in (zt - 1.1, zt + 1.1)] + [(gx - s * 1.2, gy + q, z) for q in (-1.0, 1.0) for z in (zt - 1.0, zt + 0.8)])]
-        ins += [limb([(px - s * 0.6, py, zt - 6.6), (px - s * 5.2, py + 1.2, zt - 0.8)], 0.95, 12), horn([(gx - s * 0.8, gy, zt), (gx - s * 3.0, gy, zt + 0.6), (gx - s * 2.6, gy, zt + 4.4)], 1.05, TIP(), 7, 12)]
+        ins += [limb([(px - s * 0.6, py, zt - 6.6), (px - s * 5.2, py + 1.2, zt - 0.8)], 0.95, 12), hook([(gx - s * 0.8, gy, zt), (gx - s * 3.0, gy, zt + 0.6), (gx - s * 2.6, gy, zt + 4.4)], 1.05, TIP(), 7, 12)]
         ins.append(hung_cage(gx, gy, 19.0, 11.4, 3.4, wraith(0, 0, s * 20, 2, 0.7) if s < 0 else U([skull(0, -0.2, 2.6, 3.0, -15), limb([(-1.6, 0.9, 1.3), (1.6, 1.2, 1.3)], 0.65, 12)])))
         ins.append(cyl(gx, gy, 33.0, fdm_pick(0.6, 0.7), 2.4, 12))
     ins += [bones(16.0, -20.6, rng, ZG + 0.1), ball(-16.0, -20.6, ZG, 1.8, (1.2, 0.9, 0.5), 16)]
@@ -649,12 +630,12 @@ def torture_works(seed=238):
     lan = [frustum(sq(6.2), zt - 1.0, sq(6.2), zt + 0.6), box(*sq(4.9), zt - 1.0, zt + 10.0), frustum(sq(4.9), zt + 9.0, sq(6.6), zt + 10.7), frustum(sq(6.6), zt + 10.69, sq(6.6), zt + 11.9), frustum(sq(6.0), zt + 11.8, sq(0.9), zt + 20.0)]
     lcut = [frustum(sq(3.3), zt - 6.0, sq(3.3), zt + 7.4), frustum(sq(3.3), zt + 7.39, sq(0.3), zt + 11.2)]
     lcut += [turn(pointed_shape(0, zt + 1.4, 5.0, 7.0, -9, 9), 0, 0, a).translate((0, yc, 0)) for a in (0, 90)]
-    lx = [horn([(0, yc, zt + 19.0), (0.4, yc, zt + 24.0), (-0.6, yc, zt + 28.0)], 1.3, TIP(), 8, 12)]
+    lx = [hook([(0, yc, zt + 19.0), (0.4, yc, zt + 24.0), (-0.6, yc, zt + 28.0)], 1.3, TIP(), 8, 12)]
     for i in (-1, 1):
         for j in (-1, 1):
             lx.append(limb([(i * 6.0, yc + j * 6.0, zt + 12.0), (i * 0.8, yc + j * 0.8, zt + 20.0)], 0.85, 12))
             lx += [ball(i * a, yc + j * b, zt + 11.3, 0.7, seg=10) for a, b in ((6.6, 1.9), (6.6, 4.4), (1.9, 6.6), (4.4, 6.6))]
-            lx.append(horn([(i * 5.4, yc + j * 5.4, zt + 11.0), (i * 7.4, yc + j * 7.4, zt + 12.6), (i * 5.8, yc + j * 5.8, zt + 18.0)], 1.35, TIP(), 9, 12))
+            lx.append(hook([(i * 5.4, yc + j * 5.4, zt + 11.0), (i * 7.4, yc + j * 7.4, zt + 12.6), (i * 5.8, yc + j * 5.8, zt + 18.0)], 1.35, TIP(), 9, 12))
     lx += [turn(glyph(3 + 2 * q, 3.4, 4.0, -0.55, 0.5).rotate((-41, 0, 0)).translate((0, -5.1, zt + 13.2)), 0, 0, 90 * q).translate((0, yc, 0)) for q in range(4)]
     br = fdm_pick(0.65, 0.75)
     lx += [cyl(*p, zt + 1.0, br, 7.0, 12) for p in ((0, yc - 4.1), (0, yc + 4.1), (4.1, yc), (-4.1, yc))]
@@ -666,7 +647,7 @@ def torture_works(seed=238):
         vcut.append(turn(pointed_shape(0, zv + 0.6, 5.0, 8.8, yv - 5, yv + 12.0), 0, 0, a).translate((0, yc, 0)))
         lv = [hull_rods((yv + 0.9, zv + z), (yv + 2.3, zv + z + 1.7), 3.1, fdm_pick(0.7, 0.85)) for z in (0.6, 3.9, 7.2)]
         vx.append(turn(U(lv) ^ pointed_shape(0, zv + 0.4, 5.0, 9.0, yv, yv + 5, grow=0.3), 0, 0, a).translate((0, yc, 0)))
-        vx.append(turn(U([horn([(q * 3.6, yv + 1.6, zv + 6.4), (q * 7.2, yv + 0.6, zv + 7.4), (q * 5.8, yv + 1.0, zv + 13.0)], 1.25, TIP(), 9, 12) for q in (-1, 1)] + [skull(0, yv + 0.2, zv + 11.0, 3.4)]), 0, 0, a).translate((0, yc, 0)))
+        vx.append(turn(U([hook([(q * 3.6, yv + 1.6, zv + 6.4), (q * 7.2, yv + 0.6, zv + 7.4), (q * 5.8, yv + 1.0, zv + 13.0)], 1.25, TIP(), 9, 12) for q in (-1, 1)] + [skull(0, yv + 0.2, zv + 11.0, 3.4)]), 0, 0, a).translate((0, yc, 0)))
     roof = U([D(U([roof, D(U(vent + vx[1::2]), [core]), U(lan)]), lcut + vcut)] + lx + vx[0::2]) ^ (box(-25.2, 25.2, -25.2, 25.2, ZW - 1.7, 300))
     return {"base": base, "roof": roof}
 
@@ -695,9 +676,9 @@ def beast_gate(rng):
     br = [box(-7.6, 7.6, 24.6, 37.9, 0, FZ)]
     br = [D(U(br), [box(-6.4, 6.4, b - 0.2, b + 0.2, FZ - 0.35, FZ + 1) for b in np.arange(26.0, 37.0, 2.2)])] + [ball(q * 7.0, b, FZ, 0.65, seg=10) for q in (-1, 1) for b in np.arange(25.6, 28.0, 1.8)]
     for q in (-1, 1):                               # flanking talons, crown of horns
-        d += [horn([(q * (x - 0.6), y0 - 0.4, 0.8), (q * (x + 0.4), y0 - 2.2, 16.0), (q * (x - 1.4), y0 - 0.2, 30.0), (q * (x - 0.2), y0 - 1.6, 37.0)], 1.7, TIP(), 14, 12)]
-        d += [horn([(q * x, yy, zt + 0.8), (q * (x + 2.0), yy, zt + 5.0), (q * (x - 1.6), yy, zt + 10.5)], 1.75, TIP(), 10, 14) for yy in (y0 + 0.6, y1 - 0.6)]
-    d += [horn([(u, yy, zt + 1.0), (u, yy + b, zt + 3.6), (u, yy - b * 0.4, zt + 6.4)], 1.2, TIP(), 7, 12) for u in (-7.6, -3.8, 0.0, 3.8, 7.6) for yy, b in ((y0 + 0.4, -0.9), (y1 - 0.4, 0.9))]
+        d += [hook([(q * (x - 0.6), y0 - 0.4, 0.8), (q * (x + 0.4), y0 - 2.2, 16.0), (q * (x - 1.4), y0 - 0.2, 30.0), (q * (x - 0.2), y0 - 1.6, 37.0)], 1.7, TIP(), 14, 12)]
+        d += [hook([(q * x, yy, zt + 0.8), (q * (x + 2.0), yy, zt + 5.0), (q * (x - 1.6), yy, zt + 10.5)], 1.75, TIP(), 10, 14) for yy in (y0 + 0.6, y1 - 0.6)]
+    d += [hook([(u, yy, zt + 1.0), (u, yy + b, zt + 3.6), (u, yy - b * 0.4, zt + 6.4)], 1.2, TIP(), 7, 12) for u in (-7.6, -3.8, 0.0, 3.8, 7.6) for yy, b in ((y0 + 0.4, -0.9), (y1 - 0.4, 0.9))]
     # sides of the gatehouse
     for q in (-1, 1):
         d += [turn(soul_face(0.0, 29.0, 0, fdm_pick(0.95, 1.1)), 0, 0, 90 * q).translate((q * x, (y0 + y1) / 2 + 0.4, 0))]
@@ -714,7 +695,7 @@ def portcullis():
     for u in np.linspace(-7.5, 7.5, 6):
         m += [box(u - r, u + r, y - t, y + t, FZ + 2.6, zt - 1), hull([(u + a, b, FZ + 2.61) for a in (-r - 0.25, r + 0.25) for b in (y - t, y + t)] + [(u + a, y + b, FZ + 0.1) for a in (-0.45, 0.45) for b in (-0.45, 0.45)])]
         m += [ball(u, y - t, z + 0.85, 0.62, (1, 0.5, 1), 10) for z in np.arange(FZ + 4.4, zt - 6.0, 6.6)]
-    m += [horn([(q * 7.4, y, zt - 0.8), (q * 9.0, y, zt + 1.6), (q * 7.4, y, zt + 5.0)], 1.0, TIP(), 8, 12) for q in (-1, 1)]
+    m += [hook([(q * 7.4, y, zt - 0.8), (q * 9.0, y, zt + 1.6), (q * 7.4, y, zt + 5.0)], 1.0, TIP(), 8, 12) for q in (-1, 1)]
     m += [box(-2.0, 2.0, y - t, y + t, zt - 1, zt + 2.6), skull(0, y - 0.3, zt + 3.2, 4.0)]
     return U(m) ^ box(-20, 20, 0, y + t, 0, 200)       # flat back: prints lying down
 
@@ -736,7 +717,7 @@ def lord_box(rng):
     y = 31.6
     th = [box(-3.6, 3.6, y - 2.8, yb - 0.4, zb - 0.1, zb + 1.2), box(-2.7, 2.7, y - 1.8, yb - 0.6, zb, zb + 5.6), hull([(q * a, b, z) for q in (-1, 1) for b in (y + 1.4, yb - 0.6) for a, z in ((2.7, zb), (3.2, zb + 13.0), (1.0, zb + 18.0))])]
     th += [box(*sorted((q * 2.2, q * 3.5)), y - 2.0, yb - 0.7, zb, zb + 8.2) for q in (-1, 1)] + [ball(q * 2.9, y - 2.0, zb + 8.0, 1.05, seg=14) for q in (-1, 1)]
-    th += [horn([(q * 2.6, y + 2.0, zb + 13.6), (q * 6.6, y + 1.6, zb + 14.4), (q * 5.4, y + 1.8, zb + 20.6)], 1.25, TIP(), 9, 12) for q in (-1, 1)]
+    th += [hook([(q * 2.6, y + 2.0, zb + 13.6), (q * 6.6, y + 1.6, zb + 14.4), (q * 5.4, y + 1.8, zb + 20.6)], 1.25, TIP(), 9, 12) for q in (-1, 1)]
     th += [skull(0, y + 1.0, zb + 14.4, 3.4), glyph(2, 3.0, 4.2, y + 0.85, y + 1.6).translate((0, 0, zb + 7.4))]
     d += th
     posts = [(q * (x - 1.4), b) for q in (-1, 1) for b in (yf + 1.5, yb - 1.7)]
@@ -747,7 +728,7 @@ def lord_box(rng):
     s += [box(-x, x, yb - 1.5, yb, zb - 0.1, zb + 4.4), box(-x, x, yb - 1.9, yb + 0.4, zb + 4.2, zb + 5.6)]
     a, c = maw(9.0, 17.0, 3.0, L=2.4, horns=False)
     leaf = [box(-5, 5, 1.3, 3.0, ZG - 0.5, ZG + 18)] + [box(q - 0.75, q + 0.75, 0.7, 2.0, ZG - 0.5, ZG + 18) for q in (-2.6, 0.0, 2.6)] + [box(-5, 5, 0.5, 2.0, z, z + 1.4) for z in (5.0, 11.0)] + [ball(q, 0.45, z + 0.7, 0.62, seg=10) for q in (-2.6, 0.0, 2.6) for z in (5.0, 11.0)]
-    back = [a, basalt_face(2 * x, ZG, 19.0, rng, [pointed_shape(0, ZG - 1, 9.0, 18.0, -9, 9, grow=2.6)]), frieze(2 * x, 20.0, rng, 6)]
+    back = [a, basalt_face(2 * x, ZG, 19.0, rng, cuts=[pointed_shape(0, ZG - 1, 9.0, 18.0, -9, 9, grow=2.6)]), frieze(2 * x, 20.0, rng, 6)]
     back += [soul_face(q * 9.6, 10.0, 0, fdm_pick(0.95, 1.05), 6 * q) for q in (-1, 1)] + [glyph(6, 3.6, 7.0, -0.7, 0.6).translate((0, 0.6, zb + 6.6))]
     s = [D(U(s), [pointed_shape(0, ZG, 9.0, 17.0, yb - 1.6, yb + 3)])]
     d += [q.rotate((0, 0, 180)).translate((0, yb, 0)) for q in back + [U(leaf) ^ pointed_shape(0, ZG - 0.4, 9.0, 17.4, 0, 3, grow=0.4)]]
@@ -776,11 +757,11 @@ def canopy(posts, zp):
     for q in (-1, 1):                               # ridge ribs and corner horns
         for e, sy in ((a[2], 1), (a[3], -1)):
             pts = [(q * (14.4 - o), e + sy * o, zp + z + 0.5) for z, o in ((2.8, 0.4), (4.0, 1.7), (8.5, 4.2), (13.0, 5.4))]
-            x += [limb(pts, 0.95, 12), horn([(q * 13.6, e + sy * 0.9, zp + 3.0), (q * 15.0, e - sy * 0.0, zp + 6.0), (q * 13.4, e + sy * 0.8, zp + 10.0)], 1.35, TIP(), 8, 12)]
+            x += [limb(pts, 0.95, 12), hook([(q * 13.6, e + sy * 0.9, zp + 3.0), (q * 15.0, e - sy * 0.0, zp + 6.0), (q * 13.4, e + sy * 0.8, zp + 10.0)], 1.35, TIP(), 8, 12)]
     x += [limb([(u, e + sy * o, zp + z + 0.15) for z, o in ((2.8, 0.2), (4.0, 1.7), (8.5, 4.2), (13.0, 5.4))], 0.8, 10) for u in (-7.0, 0.0, 7.0) for e, sy in ((a[2], 1), (a[3], -1))]
     x += [box(-9.4, 9.4, yc - 1.4, yc + 1.4, zp + 12.0, zp + 14.2)]
-    x += [horn([(u, yc, zp + 13.6), (u * 1.05, yc, zp + 13.6 + h * 0.6), (u * 0.95, yc, zp + 13.6 + h)], 1.25, TIP(), 7, 12) for u, h in ((-8.0, 6), (-4.0, 7.5), (4.0, 7.5), (8.0, 6))]
-    x += [horned_mask(0.95).translate((0, a[2] + 3.0, zp + 8.0)), horned_mask(0.95).rotate((0, 0, 180)).translate((0, a[3] - 3.0, zp + 8.0)), horn([(0, yc, zp + 13.0), (0.6, yc, zp + 20.0), (-0.6, yc, zp + 26.0)], 1.7, TIP(), 9, 14)]
+    x += [hook([(u, yc, zp + 13.6), (u * 1.05, yc, zp + 13.6 + h * 0.6), (u * 0.95, yc, zp + 13.6 + h)], 1.25, TIP(), 7, 12) for u, h in ((-8.0, 6), (-4.0, 7.5), (4.0, 7.5), (8.0, 6))]
+    x += [horned_mask(0.95).translate((0, a[2] + 3.0, zp + 8.0)), horned_mask(0.95).rotate((0, 0, 180)).translate((0, a[3] - 3.0, zp + 8.0)), hook([(0, yc, zp + 13.0), (0.6, yc, zp + 20.0), (-0.6, yc, zp + 26.0)], 1.7, TIP(), 9, 14)]
     return D(U([m] + x), hole) ^ box(-37.9, 37.9, 20.0, 37.9, zp, 200)
 
 
@@ -789,7 +770,7 @@ def arena(seed=239):
     rng = np.random.default_rng(seed)
     lim = box(-37.9, 37.9, -37.9, 37.9, 0, 200)
     sg = config.seg(160)
-    m = [crust(37.9, 37.9, rng, keep=cyl(0, 0, 0, 33.0, 9, sg)), cyl(0, 0, 0, RF, FZ - 0.4, sg), cyl(0, 0, FZ - 0.41, RF, 0.41, sg, RF - 0.4)]
+    m = [lava_plate(37.9, 37.9, rng, keep=cyl(0, 0, 0, 33.0, 9, sg)), cyl(0, 0, 0, RF, FZ - 0.4, sg), cyl(0, 0, FZ - 0.41, RF, 0.41, sg, RF - 0.4)]
     # lava ring: drifting crust plates on the melt
     k = 0.0
     while k < 356:
@@ -825,7 +806,7 @@ def arena(seed=239):
         rr = rng.uniform(1.4, 1.75)
         col.append(turn(cyl(0, RW + 0.75 + rng.uniform(-0.25, 0.25), 0, rr, h, 6).rotate((0, 0, 0)), 0, 0, a))
         if abs((a + 180) % 360 - 180) > 27 and int(a) % 10 == 0:
-            col.append(turn(horn([(0, RW + 1.2, h - 0.8), (0, RW + 1.4, h + 3.6), (0, RW - 1.9, h + 5.6)], 1.15, TIP(), 8, 12), 0, 0, a))
+            col.append(turn(hook([(0, RW + 1.2, h - 0.8), (0, RW + 1.4, h + 3.6), (0, RW - 1.9, h + 5.6)], 1.15, TIP(), 8, 12), 0, 0, a))
     add = col + [turn(soul_face(0, z, kd, fdm_pick(1.0, 1.2), tl).translate((0, RW - 0.3, 0)), 0, 0, a) for a, z, kd, tl in ((38, 8.2, 1, 6), (57, 8.0, 0, -8), (-38, 8.0, 2, -5), (-57, 8.4, 0, 8), (122, 8.2, 1, 5), (146, 8.0, 0, -8), (170, 8.6, 2, 5), (-122, 8.0, 0, -6), (-146, 8.3, 1, 5), (-168, 8.0, 0, 9))]
     # outer faces: columnar basalt up to the seats behind, crowned with horned merlons
     prof = [box(-14.7, 14.7, -9, 9, TIERS[1][1] - 0.3, 99), box(-26, 26, -9, 9, TIERS[2][1] - 0.3, 99)] + [box(*sorted((q * 25.88, q * 40)), -9, 9, 0, 99) for q in (-1, 1)]
@@ -836,7 +817,7 @@ def arena(seed=239):
         mer.append((u0, u1, box(u0, u1, -0.6, 1.5, z - 0.6, z + 2.2)))
         for j in range(n):
             u = u0 + (u1 - u0) * (j + 0.5) / n
-            mer[-1] += (U([horn([(u + q * 0.9, 0.5, z + 1.8), (u + q * 2.6, 0.3, z + 3.4), (u + q * 1.2, 0.5, z + 6.8)], 1.05, TIP(), 7, 12) for q in (-1, 1)]),)
+            mer[-1] += (U([hook([(u + q * 0.9, 0.5, z + 1.8), (u + q * 2.6, 0.3, z + 3.4), (u + q * 1.2, 0.5, z + 6.8)], 1.05, TIP(), 7, 12) for q in (-1, 1)]),)
     stair = []
     N, x0, run = 11, 6.6, 1.72
     rise = (TIERS[2][1] - ZG) / N
@@ -853,7 +834,7 @@ def arena(seed=239):
             cc.append(box(-6.6, 6.6, -9, 9, 0, 99))
         if f == "back":
             cc.append(box(-13.45, 13.45, -9, 9, 0, 99))
-        add.append(outer(basalt_face(2 * HB, ZG, 25.0, rng, cc), f, r))
+        add.append(outer(basalt_face(2 * HB, ZG, 25.0, rng, cuts=cc), f, r))
         for u0, u1, *ms in mer:
             if f != "front":                        # the stairs arrive there
                 add.append(outer(U(ms), f, r))
@@ -867,9 +848,9 @@ def arena(seed=239):
     for s in (-1, 1):
         for i in range(1, N, 2):
             z = ZG + rise * (i + 1)
-            dr.append(horn([(s * (x0 + run * (i + 0.5)), -HB + 0.7, z - 0.4), (s * (x0 + run * (i + 0.5)), -HB - 0.3, z + 3.0), (s * (x0 + run * (i + 0.2)), -HB + 0.6, z + 5.6)], 1.05, TIP(), 7, 12))
+            dr.append(hook([(s * (x0 + run * (i + 0.5)), -HB + 0.7, z - 0.4), (s * (x0 + run * (i + 0.5)), -HB - 0.3, z + 3.0), (s * (x0 + run * (i + 0.2)), -HB + 0.6, z + 5.6)], 1.05, TIP(), 7, 12))
     dr += [horned_mask(1.12).translate((0, -HB + 2.0, 9.0)), box(-6.4, 6.4, -HB - 0.7, -HB + 1.4, 16.6, 19.4)] + [glyph(k, 2.4, 2.0, -HB - 1.3, -HB, fdm_pick(0.7, 0.95)).translate((u, 0, 17.0)) for k, u in enumerate((-3.6, 0.0, 3.6))]
-    dr += [horn([(u, -HB + 0.4, 18.8), (u * 1.3, -HB, 21.4), (u * 0.95, -HB + 0.4, 24.0)], 1.1, TIP(), 7, 12) for u in (-4.6, -1.6, 1.6, 4.6)]
+    dr += [hook([(u, -HB + 0.4, 18.8), (u * 1.3, -HB, 21.4), (u * 0.95, -HB + 0.4, 24.0)], 1.1, TIP(), 7, 12) for u in (-4.6, -1.6, 1.6, 4.6)]
     # corner pylons with fire bowls
     pc = 30.6
     for i in (-1, 1):
@@ -877,7 +858,7 @@ def arena(seed=239):
             x, y = i * pc, j * pc
             sq = lambda a: (x - a, x + a, y - a, y + a)
             dr += [box(*sq(4.7), 0.5, 26.6), frustum(sq(4.6), 20.4, sq(5.2), 21.6), box(*sq(5.2), 21.59, 23.0), frustum(sq(4.7), 26.59, sq(2.9), 29.0), frustum(sq(2.9), 28.9, sq(2.4), 39.0), frustum(sq(2.4), 38.9, sq(3.9), 40.6), frustum(sq(3.9), 40.59, sq(3.9), 42.0)]
-            dr += [flame(x, y, 41.6, 9.0, 3.0, rng, 6)] + [horn([(x + a * 3.4, y + b * 3.4, 41.4), (x + a * 5.4, y + b * 5.4, 43.4), (x + a * 3.6, y + b * 3.6, 48.0)], 1.15, TIP(), 8, 12) for a in (-1, 1) for b in (-1, 1)]
+            dr += [flame(x, y, 41.6, 9.0, 3.0, rng, 6)] + [hook([(x + a * 3.4, y + b * 3.4, 41.4), (x + a * 5.4, y + b * 5.4, 43.4), (x + a * 3.6, y + b * 3.6, 48.0)], 1.15, TIP(), 8, 12) for a in (-1, 1) for b in (-1, 1)]
             for q in range(4):
                 dr.append(turn(glyph(q + 2 * i + j + 4, 3.0, 6.2, -0.7, 0.4).translate((0, -2.55, 30.6)), 0, 0, 90 * q).translate((x, y, 0)))
             for f, w in ((0 if j < 0 else 180, 1), (90 if i > 0 else -90, 1)):
@@ -920,7 +901,6 @@ def _sigil(z):
 
 
 def chained_soul(rng):
-    from village.hell_towers import chained_figure
     m = chained_figure(rng, int(rng.integers(0, 4)))
     if fdm_pick(0, 1):                              # a core in the waist chain: its links are too thin once scaled down
         m += limb([(-3.6 + 1.2 * i, -1.7 - 0.75 * math.sin(math.pi * i / 6), 5.0 - 0.5 * math.sin(math.pi * i / 6)) for i in range(7)], 0.95, 12)
