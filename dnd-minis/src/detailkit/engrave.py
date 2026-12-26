@@ -498,6 +498,7 @@ HP = {
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
     "beacon_keeper": "HP 11 (Guard)",
+    "beekeeper": "HP 4 (Commoner)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
     "eel_catcher": "HP 4 (Commoner)",

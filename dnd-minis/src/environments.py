@@ -204,6 +204,7 @@ ENVIRONMENTS = {
     "fisherman": ("assigned", ["coast", "urban", "water"]),
     "beacon_keeper": ("assigned", ["mountain"]),
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
+    "beekeeper": ("assigned", ["forest"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
