@@ -118,6 +118,7 @@ BUILDING_SETS = {
     "jungle": ("jungle", "jungle urban"), "ud": ("underdark", "underdark urban"),  # Jungle Temple City, Underdark Cavern City
     "hell": ("infernal", "nine-hells urban"),  # Infernal Citadel
     "ruin": ("ruins", "ruins sewer"),  # Fallen City and Sewers
+    "eth": ("ethereal", "ethereal-plane astral-plane"),  # Ethereal Mist Village
     "": ("rustic", "urban"),
 }
 # Added when the word occurs in the display name of a building.
