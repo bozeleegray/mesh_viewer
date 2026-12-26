@@ -468,6 +468,7 @@ HP = {
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
     "gladiator": "HP 112",
+    "knight": "HP 52",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
