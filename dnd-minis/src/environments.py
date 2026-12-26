@@ -389,6 +389,7 @@ ENVIRONMENTS = {
     "axe_beak": ("srd", ["forest", "grassland", "hills", "jungle", "swamp"]),
     "giant_axe_beak": ("variant", ["forest", "grassland", "hills", "jungle", "swamp"]),
     "azer": ("srd", ["caves", "plane-of-fire"]),
+    "azer_pyromancer": ("assigned", ["caves", "plane-of-fire"]),
     "azukiarai": ("repo", ["water"]),
     "bake_danuki": ("repo", ["urban"]),
     "bake_kani": ("repo", ["mountain", "ruins", "temple"]),

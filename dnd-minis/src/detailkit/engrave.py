@@ -214,6 +214,7 @@ HP = {
     "young_silver_dragon": "HP 168",
     "warhorse_skeleton": "HP 22",
     "azer": "HP 39",
+    "azer_pyromancer": None,  # no SRD stat block
     "vine_blight": "HP 26",
     "solar": "HP 243",
     "black_pudding": "HP 85",
