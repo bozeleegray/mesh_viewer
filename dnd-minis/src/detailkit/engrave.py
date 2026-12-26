@@ -411,6 +411,7 @@ HP = {
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
+    "modron_quadrone": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
