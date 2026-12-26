@@ -171,6 +171,7 @@ ENVIRONMENTS = {
     "nidhogg": ("repo", ["underdark", "caves"]),
     "pteranodon": ("repo", ["coast"]),
     "ratatoskr": ("repo", ["forest"]),
+    "normal_squirrel": ("assigned", ["urban", "forest", "grassland"]),
     "rhinoceros": ("repo", ["grassland"]),
     "triceratops": ("repo", ["grassland", "jungle"]),
     "tyrannosaurus_rex": ("repo", ["grassland", "jungle"]),
