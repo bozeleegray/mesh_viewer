@@ -257,6 +257,9 @@ def jaguar_gate(seed=136):
     return {"gate": gate, "clip": dogbone_clip(27.6, 0.0, ZL + 0.01, 0)}                # spare clip shown lying on the ledge
 
 
+jaguar_gate.loose = ("clip",)       # only laid there for the picture, and it overlaps the gate
+
+
 
 JUNGLE_DEFENSE = {"jungle_stone_gate": ("Jaguar Gate", (3, 1), jaguar_gate),
                   "jungle_watch_platform": ("Jungle Watch Platform", (1, 1), watch_platform),

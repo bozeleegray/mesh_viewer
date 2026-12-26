@@ -916,3 +916,22 @@ HELL_PUNISHMENT = {
     "hell_torture_works": ("Hall of Torment", (2, 2), torture_works),
     "hell_arena": ("Blood Arena", (3, 3), arena),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/hell_punishment.py",
+#  "items": [
+#   {"id": "village:hell_arena", "name": "Blood Arena", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/hell_arena.jpg", "function": "arena",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_soul_prison", "name": "Soul Prison", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_soul_prison.jpg", "function": "soul_prison",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_torture_works", "name": "Hall of Torment", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_torture_works.jpg", "function": "torture_works",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}}
+#  ]}
+# ///
