@@ -427,7 +427,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (154)
+## forest (155)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -587,7 +587,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (109)
+## grassland (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -702,7 +702,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (107)
+## hills (108)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1406,7 +1406,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (49)
+## temple (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1620,7 +1620,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 
-## urban (150)
+## urban (151)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1764,6 +1764,7 @@ Figures tagged `any` are listed once, at the end.
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
+| Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |

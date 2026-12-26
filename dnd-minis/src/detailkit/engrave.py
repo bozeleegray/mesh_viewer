@@ -114,6 +114,7 @@ HP = {
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
+    "noble_prodigy": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
