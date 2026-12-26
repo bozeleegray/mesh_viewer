@@ -682,16 +682,16 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/normal_squirrel.py",
 #  "items": [
-#   {"id": "detail:normal_squirrel", "name": "Normal Squirrel", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/normal_squirrel.jpg", "hp": 1, "armor_class": 13, "challenge": 0.0, "stat_block": "Normal Squirrel (Homebrew)", "engraved": "HP 1",
+#   {"id": "detail:normal_squirrel", "name": "Normal Squirrel", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/normal_squirrel.jpg", "hp": 1, "armor_class": 13, "challenge": 0.0, "stat_block": "Normal Squirrel (Homebrew)", "engraved": "HP 1",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["piercing"],
 #     "environment": ["forest", "grassland", "urban"],
-#     "features": ["acorn", "bird feeder", "broken sword", "bushy tail", "ear tufts", "snapped arrow", "squirrel", "stuffed cheeks"],
+#     "features": ["acorn", "arrow through the tail", "bird feeder", "broken sword", "bushy tail", "chewed wizard hat", "ear tufts", "snapped arrow", "split horn", "squirrel", "stuffed cheeks", "young squirrel"],
 #     "gear": ["acorn"],
 #     "immunity": ["piercing", "psychic", "slashing", "thunder"],
-#     "pose": ["sitting on a wrecked bird feeder hugging an acorn"],
+#     "pose": ["sitting on a wrecked bird feeder, hugging an acorn and stuffing its cheek"],
 #     "race": ["squirrel"],
 #     "resistance": ["acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "radiant"],
 #     "role": ["garden pest"],
