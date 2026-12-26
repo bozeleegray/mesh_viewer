@@ -295,6 +295,7 @@ ENVIRONMENTS = {
         "swamp", "urban"]),
     "ogre": ("srd", ["arctic", "caves", "coast", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "plane-of-earth", "ruins", "swamp", "underdark"]),
+    "killer_whale": ("srd", ["coast", "ocean"]),
     "ogre_zombie": ("srd", ["ruins", "shadowfell", "temple", "tomb"]),
     "oni": ("srd", ["forest", "urban"]),
     "ooze": ("repo", ["ruins"]),

@@ -63,6 +63,10 @@ CATALOG_TAGS = {
         "category": "hero", "race": "tabaxi", "creature_type": "humanoid", "role": "cleric",
         "weapons": [], "gear": ["holy symbol", "tabard"], "armor": "mixed",
         "features": ["cloak", "tail", "fur", "claws", "pointed ears", "open mouth", "lightning"], "pose": "casting"},
+    "killer_whale": {
+        "category": "monster", "race": "killer whale", "creature_type": "beast", "role": "predator",
+        "weapons": [], "gear": [], "armor": "none",
+        "features": ["black back", "white flanks", "dorsal fin", "flukes", "pectoral fins"], "pose": "surfacing"},
     "lamplighter": {
         "category": "npc", "race": "human", "creature_type": "humanoid", "role": "lamplighter",
         "weapons": ["torch"], "gear": ["lantern", "pouch"], "armor": "none",
@@ -211,6 +215,7 @@ ROSTER = {
     "owlbear": ("monsters", "Owlbear", "L", C.owlbear),
     "young_dragon": ("monsters", "Young Green Dragon", "L", C.young_dragon),
     "ogre": ("monsters", "Ogre", "L", C.ogre),
+    "killer_whale": ("monsters", "Killer Whale", "L", C.killer_whale),
 }
 
 
