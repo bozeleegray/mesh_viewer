@@ -133,6 +133,7 @@ MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
     "ruin_watchtower": "grassland hills ruins", "trail_forest_ambush": "forest",
     "underworld_chasm": "underdark caves water", "underworld_fungal": "underdark caves", "village_rustic": "urban",
     "village_infernal": "nine-hells urban",
+    "village_arctic": "arctic coast urban", "village_coastal": "coast caves urban", "village_desert": "desert ruins urban",
 }
 
 # key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block

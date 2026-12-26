@@ -571,6 +571,10 @@ def light_zones(m):
         full = O.fix(Point(lx, ly).buffer(float(lt["dim"]), resolution=48).difference(shade))
         lit = O.fix(lit.union(full))
         bright = O.fix(bright.union(full.intersection(Point(lx, ly).buffer(float(lt["bright"]), resolution=48))))
+    if L.get("beams"):                    # lighthouse beam (#35), high above every wall
+        import villages
+        cone = O.union([villages.beam_geom(b) for b in L["beams"]])
+        bright, lit = O.fix(bright.union(cone)), O.fix(lit.union(cone.buffer(0.8)))
     if L.get("ambient") == "dim":
         dark = O.union([N.named_art(m, nm) for nm in L.get("dark_areas", [])])
         bright = O.fix(bright.difference(dark))

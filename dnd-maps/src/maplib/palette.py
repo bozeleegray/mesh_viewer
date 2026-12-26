@@ -14,6 +14,7 @@ _HEX = {
     "stone_dark": "#857d72",
     "sand": "#e6cf96",
     "snow": "#eef1f2",
+    "ice": "#cde1ea",
     "mud": "#8a7050",
     "wood": "#94693f",
     "wood_dark": "#6f4c2b",
