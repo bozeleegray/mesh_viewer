@@ -4,16 +4,22 @@
   pave, crack           the paving and the crack cutter on their own, for floors and wall walks.
   lava_pool             crusted lava in any outline (the crust plates of ud_deepworks.lava).
   columns               cluster of six-sided basalt columns with broken tops.
+  lava_plate            ground plate of crust slabs over glowing cracks, for ground that burns.
+  cells, flags          Voronoi cells of a rectangle; cutter for cracked floor slabs.
   basalt_face           columnar-basalt relief for a flat wall face; oct_faces puts it on an octagonal tower;
                         basalt_joints cuts the same joints into a face that must stay flush.
-  horn, fang            curved, tapering horn (optional growth rings); short pointed tooth.
+  corner_irons          riveted iron angles on the corners of a square tower.
+  horn, hook, fang      curved, tapering horn through its points (optional growth rings); the same along a Bezier curve
+                        that only leans towards them; short pointed tooth.
   horned_merlon, horned_parapet    battlements: a block that ends in two horns; a corbelled run of them.
   claw_buttress         buttress shaped like a talon hooked over the wall foot.
   fanged_arch           stepped pointed surround with fangs under the arch and tusks at the foot.
   horned_spire          octagonal spire with ridge ribs, two crowns of horns and a barbed tip.
-  chain (from steppe_wagons), ring_bolt, spike     ironwork that passes the FDM audit.
+  chain, ring_bolt, spike     ironwork that passes the FDM audit.
   flame, brazier        fire forms.
   mark                  four invented infernal marks, face-local relief.
+  glyph                 eight invented letters (and their mirror images) for rows and panels.
+  chained_figure        damned soul hung in chains, high relief.
   bone, skull, sinew    demon growths: knuckled bone, horned skull, knotted tendon.
 
 Placement: solids for a wall face are built at the front (-Y side) in face-local coordinates (x along the face,
@@ -27,10 +33,11 @@ from scipy.spatial import Voronoi
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.steppe_wagons import chain  # noqa: F401  (part of this kit's interface)
+from village.steppe_wagons import chain as link_chain
 from village.ud_deepworks import hull, lava
 from village.ud_kit import ball, lathe, polar, turn
 from village.vkit import G, D, U, _ccw, box, cyl, cyl_y, pointed_shape, rod
+from village.vkit_organic import chain as limb
 
 PH = 2.0               # ground plate top
 WALK = 36.0            # wall-walk height of the gatehouse and every wall module
@@ -109,6 +116,52 @@ def lava_pool(cs, z, rng, z0=0.6):
     return U([lava(x0, x1, y0, y1, zl, rng).translate((0, 0, z - zl)) ^ extrude(cs, z - 0.3, z + 3), extrude(cs, z0, z)])
 
 
+def cells(x0, x1, y0, y1, pitch, rng):
+    """Jittered-grid Voronoi cells of a rectangle, as convex polygons."""
+    nx, ny = max(2, int(round((x1 - x0) / pitch))), max(2, int(round((y1 - y0) / pitch)))
+    px, py = (x1 - x0) / nx, (y1 - y0) / ny
+    p = np.array([(x0 + (i + 0.5 + rng.uniform(-0.34, 0.34)) * px, y0 + (j + 0.5 + rng.uniform(-0.34, 0.34)) * py)
+                  for i in range(nx) for j in range(ny)])
+    n = len(p)
+    q = np.vstack([p, p * (-1, 1) + (2 * x0, 0), p * (-1, 1) + (2 * x1, 0), p * (1, -1) + (0, 2 * y0), p * (1, -1) + (0, 2 * y1)])
+    v = Voronoi(q)
+    return [v.vertices[v.regions[v.point_region[i]]] for i in range(n)]
+
+
+def lava_plate(hx, hy, rng, pitch=5.6, keep=None):
+    """Plate of 2 hx by 2 hy: dark crust slabs over a glowing lava bed, the cracks between them cut 0.8 mm down to the bed.
+    The slabs reach the grid line, so that tiles meet without a trench. keep: solid under the building, where the slabs
+    give way to a flat floor. For ground that burns; `basalt_plate` is the paved ground."""
+    gap = fdm_pick(0.7, 0.9)
+    m = [box(-hx, hx, -hy, hy, 0, PH - 0.8)]
+    lim = np.array([hx, hy])
+    for c in cells(-hx, hx, -hy, hy, pitch, rng):
+        mid = c.mean(axis=0)
+        a = mid + (c - mid) * (1.0 - 0.5 * gap / max(np.linalg.norm(c - mid, axis=1).min(), 1.2))
+        on = np.abs(np.abs(c) - lim) < 1e-6
+        a[on] = c[on]
+        b = mid + (a - mid) * 0.86
+        h = rng.uniform(-0.05, 0.45)
+        m.append(hull([(*p, PH - 0.9) for p in a] + [(*p, PH - 0.25) for p in a] + [(*p, PH + h) for p in b]))
+    m = U(m)
+    if keep is not None:
+        k = keep ^ box(-hx, hx, -hy, hy, 0, 99)
+        m = D(m, [k ^ box(-99, 99, -99, 99, PH, PH + 3)]) + (k ^ box(-99, 99, -99, 99, 0, PH))
+    return m
+
+
+
+def flags(x0, x1, y0, y1, z, rng, pitch=4.6):
+    """Cutter: cracked floor slabs, 0.35 mm deep."""
+    g = fdm_pick(0.3, 0.6)
+    m = []
+    for c in cells(x0, x1, y0, y1, pitch, rng):
+        for a, b in zip(c, np.roll(c, -1, 0)):
+            if np.linalg.norm(b - a) > 0.3 and a[0] + a[1] * 1.7 < b[0] + b[1] * 1.7:
+                m.append(rod((*a, z), (*b, z), g / 2 + 0.05, 8))
+    return U(m) ^ box(x0, x1, y0, y1, z - 0.35, z + 1)
+
+
 def columns(x, y, z, rng, n=5, h=9.0, r=1.7):
     """Cluster of n six-sided basalt columns touching side to side, the tallest (h) first, with sloping broken tops."""
     p = r * math.sqrt(3) * 0.96
@@ -123,9 +176,9 @@ def columns(x, y, z, rng, n=5, h=9.0, r=1.7):
 
 
 # ------------------------------------------------------------------ walls
-def basalt_face(L, z0, z1, rng, width=(2.8, 4.4), seg=(6.0, 13.0), proud=(0.15, 0.8)):
+def basalt_face(L, z0, z1, rng, width=(2.8, 4.4), seg=(6.0, 13.0), proud=(0.15, 0.8), cuts=()):
     """Columnar-basalt relief for a face of length L from z0 to z1: upright prismatic columns, broken across at
-    irregular heights, each length standing proud by its own amount."""
+    irregular heights, each length standing proud by its own amount. cuts: solids taken out of it."""
     gap = fdm_pick(0.35, 0.5)
     out = []
     x = -L / 2
@@ -145,7 +198,18 @@ def basalt_face(L, z0, z1, rng, width=(2.8, 4.4), seg=(6.0, 13.0), proud=(0.15, 
             out.append(extrude(CrossSection([_ccw(prof)]), z + gap / 2, z + h - gap / 2))
             z += h
         x += w
-    return U(out)
+    return D(U(out), list(cuts)) if cuts else U(out)
+
+
+def corner_irons(W, z0, z1):
+    """Iron angle on each corner of a square tower of half-size W, over the ends of the basalt columns, with a rivet
+    every 6 mm."""
+    e = fdm_pick(0.9, 1.1)
+    m = [box(-W - e, W + e, -W - e, W + e, z0, z1) - box(-W - 2, W + 2, -W + 1.3, W - 1.3, z0 - 1, z1 + 1)
+         - box(-W + 1.3, W - 1.3, -W - 2, W + 2, z0 - 1, z1 + 1) - box(-W + 0.5, W - 0.5, -W + 0.5, W - 0.5, z0 - 1, z1 + 1)]
+    for z in np.arange(z0 + 3.0, z1 - 1.5, 6.0):
+        m += [ball(i * a, j * b, z, 0.6, seg=12) for i in (-1, 1) for j in (-1, 1) for a, b in ((W + e, W - 0.2), (W - 0.2, W + e))]
+    return U(m)
 
 
 def basalt_joints(L, z0, z1, rng, dep=0.4):
@@ -205,6 +269,20 @@ def horn(pts, r0, r1, rings=0, seg=16, power=1.0):
         m = U([Manifold.cylinder(w, r * 0.95, r + 0.32, seg), Manifold.cylinder(w, r + 0.32, r * 0.95, seg).translate((0, 0, w - 0.01))])
         out.append(m.rotate((0, th, ph)).translate(tuple(c)))
     return U(out)
+
+
+def hook(pts, r0, r1=None, n=9, seg=14):
+    """Horn or claw along the Bezier curve with the control points pts (3: quadratic, 4: cubic), tapering from r0 to r1. The
+    curve only leans towards the inner points; `horn` passes through them."""
+    r1 = r1 or fdm_pick(0.45, 0.6)
+    P = np.asarray(pts, float)
+    out = []
+    for t in np.linspace(0, 1, n):
+        q = P
+        while len(q) > 1:
+            q = q[:-1] * (1 - t) + q[1:] * t
+        out.append(q[0])
+    return limb(out, list(np.linspace(r0, r1, n)), config.seg(seg))
 
 
 def fang(x, y, z, L, r=1.3, lean=(0.0, 0.0), up=False):
@@ -317,6 +395,11 @@ def horned_spire(x, y, z, a, h, over=1.0, horns=8, rows=5, tip=True):
 
 
 # ------------------------------------------------------------------ ironwork
+def chain(p0, p1, sag=1.5, s=None):
+    """`steppe_wagons.chain`; s: link size. The default keeps every wire well above the resin minimum of 0.6 mm."""
+    return link_chain(p0, p1, sag, s or fdm_pick(1.75, 1.15))
+
+
 def ring_bolt(x, y, z, r=1.5):
     """Iron ring hanging flat against a front face at y from a square boss."""
     t = fdm_pick(0.42, 0.6)
@@ -383,6 +466,32 @@ def mark(k, r, y0, y1, ring=True, w=None):
     return U(out)
 
 
+# Invented letters for rows and panels (`mark` is the single emblem): strokes in a unit cell, x -0.5..0.5, z 0..1
+GLYPHS = (
+    [((-.5, 1), (0, .55), (.5, 1)), ((0, .55), (0, 0)), ((-.35, .2), (.35, .2))],
+    [((-.45, 0), (-.45, 1), (.45, .6), (-.1, .35), (.45, 0))],
+    [((0, 0), (0, 1)), ((-.5, .75), (0, .45), (.5, .75)), ((-.5, .3), (0, 0), (.5, .3))],
+    [((-.5, 1), (.5, .7), (-.5, .4), (.5, .1)), ((.5, 1), (.5, .7))],
+    [((-.5, .5), (0, 1), (.5, .5), (0, 0), (-.5, .5)), ((0, .7), (0, .3))],
+    [((-.5, 0), (-.2, 1), (.2, 0), (.5, 1)), ((-.5, .5), (.5, .5))],
+    [((-.5, 1), (-.5, .45), (.5, .45), (.5, 1)), ((0, 1), (0, 0)), ((-.3, 0), (.3, 0))],
+    [((.45, 1), (-.45, .75), (.45, .5), (-.45, .25), (.1, 0))],
+)
+
+
+def glyph(k, w, h, y0, y1, lw=None):
+    """Mark k as a flat solid in the face frame (x, z), thick from y0 to y1, w wide and h tall, foot at z = 0. Marks
+    8 to 15 are the first eight mirrored."""
+    lw = lw or fdm_pick(0.8, 1.15)
+    s = -1 if (k // 8) % 2 else 1
+    m = []
+    for line in GLYPHS[k % 8]:
+        for (xa, za), (xb, zb) in zip(line[:-1], line[1:]):
+            m.append(Manifold.batch_hull([cyl_y(s * x * (w - lw), lw / 2 + q * (h - lw), lw / 2, y0, y1, 12)
+                                          for x, q in ((xa, za), (xb, zb))]))
+    return U(m)
+
+
 # ------------------------------------------------------------------ bone and sinew
 def bone(p, q, r=1.0):
     """Long bone from p to q with two knuckles at each end."""
@@ -416,4 +525,32 @@ def sinew(pts, r=0.9, knots=3):
         t = (k + 0.5) / knots * (len(P) - 1)
         i = min(int(t), len(P) - 2)
         m.append(ball(*(P[i] + (P[i + 1] - P[i]) * (t - i)), r * 1.5, (1, 1, 1.4), 14))
+    return U(m)
+
+
+# ------------------------------------------------------------------ the damned
+def chained_figure(rng, pose=0):
+    """Damned soul in high relief on a face (y = 0, outward -Y), kneeling with both arms dragged up by chains; feet at
+    z = 0, wrists at z = 12.6, 9.6 mm wide. pose: lean of the head and body."""
+    s = (-1, 1)[pose % 2]
+    r = fdm_pick(0.75, 0.85)
+    hip, chest = (0.3 * s, -1.0, 4.0), (-0.3 * s, -1.6, 8.0)
+    m = [Manifold.batch_hull([ball(*hip, 1.45, (1, 0.9, 0.9), 16), ball(*chest, 1.75, (1.05, 0.8, 1), 18)]),
+         ball(chest[0] - 0.95, chest[1] - 0.95, 8.4, 0.85, seg=12), ball(chest[0] + 0.95, chest[1] - 0.95, 8.4, 0.85, seg=12)]
+    hd = (chest[0] + 0.5 * s, -2.7, 10.5)
+    m += [ball(*hd, 1.35, (0.88, 1, 1.12), 18), limb([chest, hd], 0.8, 12)]
+    m += [hook([(hd[0] + q * 0.8, -2.6, 11.3), (hd[0] + q * 1.8, -2.4, 11.8), (hd[0] + q * 1.8, -1.6, 13.0)], 0.5, fdm_pick(0.35, 0.5), 5, 10)
+          for q in ((-1, 1) if pose >= 2 else ())]
+    for q in (-1, 1):
+        kn = (q * 2.7, -2.7, 3.2 if q == s else 1.0)
+        ft = (q * (2.4 if q == s else 3.0), -1.4 if q != s else -2.4, 0.6)
+        m += [limb([(q * 0.8, -1.0, 3.9), kn], [1.1, 0.9], 14), limb([kn, ft], [0.9, r], 14), ball(ft[0], ft[1] - 0.5, 0.5, 0.8, (0.8, 1.3, 0.75), 12)]
+        el = (q * 3.5, -1.8, 9.2 + 0.8 * (q == s))
+        wr = (q * 4.1, -0.9, 12.2)
+        m += [limb([(chest[0] + q * 1.6, -1.6, 9.0), el, wr], [0.95, r, r - 0.1], 14), ball(wr[0], wr[1], wr[2] + 0.8, 0.8, seg=12)]
+        m.append(rod((wr[0] - 0.1, wr[1], wr[2] - 0.5), (wr[0], wr[1] + 0.1, wr[2] + 0.2), 1.05, 14))
+        m.append(U([ball(wr[0] + q * 0.12 * i, -0.35, wr[2] + 1.8 + 1.35 * i, 0.95, ((0.6, 0.9, 1.05) if i % 2 else (1.0, 0.75, 1.0)), 12) for i in range(3)]))
+    # chain across the waist, over the thighs
+    m += [ball(-3.6 + 1.2 * i, -1.9 - 0.75 * math.sin(math.pi * i / 6), 5.0 - 0.5 * math.sin(math.pi * i / 6), 0.8,
+               ((1.1, 0.8, 0.6) if i % 2 else (0.95, 0.8, 1.0)), 12) for i in range(7)]
     return U(m)

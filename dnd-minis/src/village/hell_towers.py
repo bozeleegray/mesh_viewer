@@ -10,8 +10,7 @@
                          the wall through every storey; a toothed mouth is the door, an eye looks out of the middle
                          level, and cocoons and cages hang from claw arms at the four corners.
 
-Common parts: `lava_plate` (crust plates over glowing cracks), `horn` (curved tapering horn or claw), `flame`,
-`glyph` (invented marks), `basalt_face` (columnar basalt relief), `fanged_arch`.
+The infernal parts shared with the rest of the set come from `hell_kit.py`.
 
 Units mm, Z up, front = -Y. Every piece is centred on its plate.
 """
@@ -19,13 +18,12 @@ import math
 
 import numpy as np
 from manifold3d import CrossSection, JoinType, Manifold, Mesh
-from scipy.spatial import Voronoi
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.capital_civic import bookcase
+from village.hell_kit import ball, basalt_face, chain, chained_figure, corner_irons, fanged_arch, flags, flame, glyph, hook, hull, lava_plate
 from village.jungle_ceremonial import skull
-from village.steppe_wagons import chain as link_chain
 from village.ud_outskirts import shackles
 from village.vkit import CLEAR, D, G, T, U, box, cyl, cyl_y, on_face, prism, rod
 from village.vkit_arch import arch_cut, springing, voussoirs
@@ -33,15 +31,6 @@ from village.vkit_organic import chain as limb
 
 ZG = 2.0                                          # plate top
 XZ = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]           # prism map: profile (x, z), extruded towards -Y
-
-
-# ------------------------------------------------------------------ shared parts
-def hull(pts):
-    return Manifold.hull_points([tuple(map(float, p)) for p in pts])
-
-
-def ball(x, y, z, r, s=(1, 1, 1), seg=20):
-    return Manifold.sphere(r, config.seg(seg)).scale(s).translate((x, y, z))
 
 
 def frustum(a, z0, b, z1, x=0.0, y=0.0):
@@ -53,132 +42,6 @@ def pol(r, deg, z=None):
     a = math.radians(deg)
     p = (r * math.cos(a), r * math.sin(a))
     return p if z is None else p + (z,)
-
-
-def horn(pts, r0, r1=None, n=9, seg=14):
-    """Curved horn through the control points (quadratic or cubic Bezier), tapering from r0 to r1."""
-    r1 = r1 or fdm_pick(0.45, 0.6)
-    P = np.asarray(pts, float)
-    out = []
-    for t in np.linspace(0, 1, n):
-        q = P
-        while len(q) > 1:
-            q = q[:-1] * (1 - t) + q[1:] * t
-        out.append(q[0])
-    return limb(out, list(np.linspace(r0, r1, n)), config.seg(seg))
-
-
-def chain(p0, p1, sag):
-    """Oval-link chain between two points (`steppe_wagons.chain`), with larger links on resin so that every wire is well
-    above the 0.6 mm minimum."""
-    k = fdm_pick(1.75, 1.15)
-    return link_chain(np.divide(p0, k), np.divide(p1, k), sag / k).scale((k, k, k))
-
-
-def flame(x, y, z, h, r, rng, n=5):
-    """Twisting tongues round a tall central one; tips stay at the print minimum."""
-    rt = fdm_pick(0.4, 0.55)
-    m = [horn([(x, y, z), (x + 0.25 * r, y, z + 0.5 * h), (x - 0.1 * r, y, z + h)], 0.62 * r, rt)]
-    for k in range(n):
-        a = 360.0 * k / n + rng.uniform(-12, 12)
-        q = [np.add((x, y), pol(f * r, a + t)) for f, t in ((0.5, 0), (0.95, 25), (0.6, 60))]
-        hh = h * rng.uniform(0.5, 0.75)
-        m.append(horn([(*q[0], z), (*q[1], z + 0.5 * hh), (*q[2], z + hh)], 0.42 * r, rt, 7, 12))
-    return U(m)
-
-
-# Invented marks: strokes in a unit cell, x -0.5..0.5, z 0..1
-GLYPHS = (
-    [((-.5, 1), (0, .55), (.5, 1)), ((0, .55), (0, 0)), ((-.35, .2), (.35, .2))],
-    [((-.45, 0), (-.45, 1), (.45, .6), (-.1, .35), (.45, 0))],
-    [((0, 0), (0, 1)), ((-.5, .75), (0, .45), (.5, .75)), ((-.5, .3), (0, 0), (.5, .3))],
-    [((-.5, 1), (.5, .7), (-.5, .4), (.5, .1)), ((.5, 1), (.5, .7))],
-    [((-.5, .5), (0, 1), (.5, .5), (0, 0), (-.5, .5)), ((0, .7), (0, .3))],
-    [((-.5, 0), (-.2, 1), (.2, 0), (.5, 1)), ((-.5, .5), (.5, .5))],
-    [((-.5, 1), (-.5, .45), (.5, .45), (.5, 1)), ((0, 1), (0, 0)), ((-.3, 0), (.3, 0))],
-    [((.45, 1), (-.45, .75), (.45, .5), (-.45, .25), (.1, 0))],
-)
-
-
-def glyph(k, w, h, y0, y1, lw=None):
-    """Mark k as a flat solid in the face frame (x, z), thick from y0 to y1, w wide and h tall, foot at z = 0. Marks
-    8 to 15 are the first eight mirrored."""
-    lw = lw or fdm_pick(0.8, 1.15)
-    s = -1 if (k // 8) % 2 else 1
-    m = []
-    for line in GLYPHS[k % 8]:
-        for (xa, za), (xb, zb) in zip(line[:-1], line[1:]):
-            m.append(Manifold.batch_hull([cyl_y(s * x * (w - lw), lw / 2 + q * (h - lw), lw / 2, y0, y1, 12)
-                                          for x, q in ((xa, za), (xb, zb))]))
-    return U(m)
-
-
-def cells(x0, x1, y0, y1, pitch, rng):
-    """Jittered-grid Voronoi cells of a rectangle, as convex polygons."""
-    nx, ny = max(2, int(round((x1 - x0) / pitch))), max(2, int(round((y1 - y0) / pitch)))
-    px, py = (x1 - x0) / nx, (y1 - y0) / ny
-    p = np.array([(x0 + (i + 0.5 + rng.uniform(-0.34, 0.34)) * px, y0 + (j + 0.5 + rng.uniform(-0.34, 0.34)) * py)
-                  for i in range(nx) for j in range(ny)])
-    n = len(p)
-    q = np.vstack([p, p * (-1, 1) + (2 * x0, 0), p * (-1, 1) + (2 * x1, 0), p * (1, -1) + (0, 2 * y0), p * (1, -1) + (0, 2 * y1)])
-    v = Voronoi(q)
-    return [v.vertices[v.regions[v.point_region[i]]] for i in range(n)]
-
-
-def lava_plate(hp, rng, pitch=5.4, keep=None):
-    """Base plate of dark crust plates over a glowing lava bed: the cracks between the plates are cut 0.8 mm down to
-    the bed. keep: solid under the building, where the plates give way to a flat floor."""
-    gap = fdm_pick(0.7, 0.9)
-    m = [box(-hp, hp, -hp, hp, 0, ZG - 0.8)]
-    for c in cells(-hp, hp, -hp, hp, pitch, rng):
-        mid = c.mean(axis=0)
-        d = np.linalg.norm(c - mid, axis=1).min()
-        f = 1.0 - 0.5 * gap / max(d, 1.2)
-        # crust plates reach the grid line, so that tiles meet without a trench
-        a = mid + (c - mid) * f
-        for ax in (0, 1):
-            on = np.abs(np.abs(c[:, ax]) - hp) < 1e-6
-            a[on, ax] = c[on, ax]
-        b = mid + (a - mid) * 0.86
-        h = rng.uniform(-0.05, 0.45)
-        m.append(hull([(*p, ZG - 0.9) for p in a] + [(*p, ZG - 0.25) for p in a] + [(*p, ZG + h) for p in b]))
-    m = U(m)
-    if keep is not None:
-        m = D(m, [keep ^ box(-hp, hp, -hp, hp, ZG, ZG + 3)]) + (keep ^ box(-hp, hp, -hp, hp, 0, ZG))
-    return m
-
-
-def basalt_face(L, z0, z1, rng, cuts=(), width=(3.0, 4.6), run=(5.0, 11.0)):
-    """Face-local relief of columnar basalt: broken columns side by side, each stacked from blocks with slanted ends
-    that stand out by different amounts."""
-    gap = fdm_pick(0.35, 0.7)
-    xs = [-L / 2]
-    while xs[-1] < L / 2 - width[0]:
-        xs.append(xs[-1] + rng.uniform(*width))
-    xs = np.asarray(xs[:-1] + [L / 2]) if L / 2 - xs[-2] < width[1] + 1.5 else np.asarray(xs + [L / 2])
-    m = []
-    for xa, xb in zip(xs[:-1], xs[1:]):
-        z, sl = z0, 0.0
-        while z < z1 - 0.5:
-            ze = z + rng.uniform(*run)
-            if ze > z1 - 3.0:
-                ze = z1
-            s2 = 0.0 if ze == z1 else rng.uniform(-0.8, 0.8)
-            p = rng.choice(fdm_pick((0.2, 0.45, 0.75), (0.4, 0.55, 0.8)))
-            g = gap / 2
-            m.append(prism([(xa + g, z + g - sl), (xb - g, z + g + sl), (xb - g, ze - g + s2), (xa + g, ze - g - s2)], -0.3, p, A=XZ))
-            z, sl = ze, s2
-    return D(U(m), list(cuts)) ^ box(-L, L, -3, 3, z0, z1)
-
-
-def corner_irons(z0, z1):
-    """Iron angle on each corner of the square tower, over the ends of the basalt columns, with a rivet every 6 mm."""
-    e = fdm_pick(0.9, 1.1)
-    m = [box(-W - e, W + e, -W - e, W + e, z0, z1) - box(-W - 2, W + 2, -W + 1.3, W - 1.3, z0 - 1, z1 + 1)
-         - box(-W + 1.3, W - 1.3, -W - 2, W + 2, z0 - 1, z1 + 1) - box(-W + 0.5, W - 0.5, -W + 0.5, W - 0.5, z0 - 1, z1 + 1)]
-    for z in np.arange(z0 + 3.0, z1 - 1.5, 6.0):
-        m += [ball(i * a, j * b, z, 0.6, seg=12) for i in (-1, 1) for j in (-1, 1) for a, b in ((W + e, W - 0.2), (W - 0.2, W + e))]
-    return U(m)
 
 
 def inner_joints(h, z0, z1, rng, skip=()):
@@ -194,67 +57,6 @@ def inner_joints(h, z0, z1, rng, skip=()):
                 c.append(box(x - g / 2, x + g / 2, h - 0.2, h + dep, z, min(z + 4.4, z1)))
         m.append(U(c).rotate((0, 0, 90 * f)))
     return D(U(m), list(skip))
-
-
-def flags(x0, x1, y0, y1, z, rng, pitch=4.6):
-    """Cutter: cracked floor slabs, 0.35 mm deep."""
-    g = fdm_pick(0.3, 0.6)
-    m = []
-    for c in cells(x0, x1, y0, y1, pitch, rng):
-        for a, b in zip(c, np.roll(c, -1, 0)):
-            if np.linalg.norm(b - a) > 0.3 and a[0] + a[1] * 1.7 < b[0] + b[1] * 1.7:
-                m.append(rod((*a, z), (*b, z), g / 2 + 0.05, 8))
-    return U(m) ^ box(x0, x1, y0, y1, z - 0.35, z + 1)
-
-
-def fanged_arch(u, z0, w, h, t=T, teeth=(14, 30, 46), L=2.3, ring=2.2):
-    """Face-local dress of a pointed doorway: a voussoir ring, block jambs, teeth hanging from both sides of the head
-    and two tusks that rise beside the threshold."""
-    zs = springing("pointed", z0, w, h)
-    m = [voussoirs("pointed", u, z0, w, h, ring=ring, y0=-0.9, y1=0.5, imposts=False)]
-    g = fdm_pick(0.35, 0.0)
-    for s in (-1, 1):
-        n = max(2, int((zs - z0) / 4.2))
-        dz = (zs - z0) / n
-        for i in range(n):
-            wd = ring if i % 2 else ring - 0.5
-            m.append(box(*sorted((u + s * w / 2, u + s * (w / 2 + wd))), -0.9 if i % 2 else -0.7, 0.5, z0 + i * dz, z0 + (i + 1) * dz - g + 0.01))
-        for i, a in enumerate(teeth):
-            q = math.radians(a)
-            x, z = u + s * (-w / 2 + w * math.cos(q)), zs + w * math.sin(q)
-            ln = L * (1.25 if i == 1 else 0.85)
-            tip = fdm_pick(0.3, 0.5)
-            m.append(Manifold.batch_hull([ball(x + s * 0.5, -0.1, z + 0.5, 1.0, (0.95, 0.8, 1), 12),
-                                          ball(x - s * 0.45 * ln, -0.5, z - ln, tip, seg=10)]))
-    return U(m)
-
-
-# ------------------------------------------------------------------ Infernal Obelisk
-def chained_figure(rng, pose=0):
-    """Damned soul in high relief on a face (y = 0, outward -Y), kneeling with both arms dragged up by chains; feet at
-    z = 0, wrists at z = 12.6, 9.6 mm wide. pose: lean of the head and body."""
-    s = (-1, 1)[pose % 2]
-    r = fdm_pick(0.75, 0.85)
-    hip, chest = (0.3 * s, -1.0, 4.0), (-0.3 * s, -1.6, 8.0)
-    m = [Manifold.batch_hull([ball(*hip, 1.45, (1, 0.9, 0.9), 16), ball(*chest, 1.75, (1.05, 0.8, 1), 18)]),
-         ball(chest[0] - 0.95, chest[1] - 0.95, 8.4, 0.85, seg=12), ball(chest[0] + 0.95, chest[1] - 0.95, 8.4, 0.85, seg=12)]
-    hd = (chest[0] + 0.5 * s, -2.7, 10.5)
-    m += [ball(*hd, 1.35, (0.88, 1, 1.12), 18), limb([chest, hd], 0.8, 12)]
-    m += [horn([(hd[0] + q * 0.8, -2.6, 11.3), (hd[0] + q * 1.8, -2.4, 11.8), (hd[0] + q * 1.8, -1.6, 13.0)], 0.5, fdm_pick(0.35, 0.5), 5, 10)
-          for q in ((-1, 1) if pose >= 2 else ())]
-    for q in (-1, 1):
-        kn = (q * 2.7, -2.7, 3.2 if q == s else 1.0)
-        ft = (q * (2.4 if q == s else 3.0), -1.4 if q != s else -2.4, 0.6)
-        m += [limb([(q * 0.8, -1.0, 3.9), kn], [1.1, 0.9], 14), limb([kn, ft], [0.9, r], 14), ball(ft[0], ft[1] - 0.5, 0.5, 0.8, (0.8, 1.3, 0.75), 12)]
-        el = (q * 3.5, -1.8, 9.2 + 0.8 * (q == s))
-        wr = (q * 4.1, -0.9, 12.2)
-        m += [limb([(chest[0] + q * 1.6, -1.6, 9.0), el, wr], [0.95, r, r - 0.1], 14), ball(wr[0], wr[1], wr[2] + 0.8, 0.8, seg=12)]
-        m.append(rod((wr[0] - 0.1, wr[1], wr[2] - 0.5), (wr[0], wr[1] + 0.1, wr[2] + 0.2), 1.05, 14))
-        m.append(U([ball(wr[0] + q * 0.12 * i, -0.35, wr[2] + 1.8 + 1.35 * i, 0.95, ((0.6, 0.9, 1.05) if i % 2 else (1.0, 0.75, 1.0)), 12) for i in range(3)]))
-    # chain across the waist, over the thighs
-    m += [ball(-3.6 + 1.2 * i, -1.9 - 0.75 * math.sin(math.pi * i / 6), 5.0 - 0.5 * math.sin(math.pi * i / 6), 0.8,
-               ((1.1, 0.8, 0.6) if i % 2 else (0.95, 0.8, 1.0)), 12) for i in range(7)]
-    return U(m)
 
 
 def obelisk(seed=236):
@@ -291,7 +93,7 @@ def obelisk(seed=236):
         for x in np.linspace(-7.6, 7.6, 7):             # rivets on the cornice band
             add.append(ro(ball(x, -hd - 1.7, zc + 0.8, 0.55, (1, 0.8, 1), 12)))
         # claw horns on the plinth corners, clasping the die and flaring past the cornice
-        c = ro(horn([(10.3, -10.3, 2.4), (11.6, -11.6, 11.0), (7.4, -7.4, 20.0), (10.8, -10.8, 28.5)], 1.75, fdm_pick(0.45, 0.6), 14))
+        c = ro(hook([(10.3, -10.3, 2.4), (11.6, -11.6, 11.0), (7.4, -7.4, 20.0), (10.8, -10.8, 28.5)], 1.75, fdm_pick(0.45, 0.6), 14))
         add.append(c)
         add += [ro(limb([(9.0, -11.0, 3.2), (10.9, -11.9, 2.0)], [1.1, 0.7], 12)), ro(limb([(11.0, -9.0, 3.2), (11.9, -10.9, 2.0)], [1.1, 0.7], 12))]
     # glowing cracks: jagged clefts down the shaft edges, with side branches between the panels
@@ -334,7 +136,7 @@ def obelisk(seed=236):
         tip = tip if config.FDM else tip - glyph((0, 2, 8, 6)[f], 3.0, 4.4, -0.4, 1.0, fdm_pick(0.6, 0.75)).rotate((-tl, 0, 0)).translate((0, -4.0 + 3.45 / 14.6 * 2.6, zq + 4.4 + 2.6)).rotate((0, 0, 90 * f))
     add.append(tip)
     keep = frustum(11.0, 0.0, 11.0, 5.0)
-    m = U([lava_plate(hp, rng, fdm_pick(4.2, 7.0), keep), m] + add) ^ box(-hp, hp, -hp, hp, 0, 200)
+    m = U([lava_plate(hp, hp, rng, fdm_pick(4.2, 7.0), keep), m] + add) ^ box(-hp, hp, -hp, hp, 0, 200)
     return {"obelisk": m}
 
 
@@ -416,7 +218,7 @@ def stair_dress(rng):
     top += [post(*p) for p in pts] + [chain(np.add(pts[0], (0, 0, 4.4)), np.add(pts[1], (0, 0, 4.4)), 0.9)]
     # claw ribs under the corbels (above the seam they belong to the library)
     def rib(a, zt, face):
-        c = horn([(a, W - 0.4, zt - 12.6), (a, W + 2.6, zt - 9.6), (a, W + SW - 0.4, zt - 5.6), (a, W + SW - 0.6, zt - 2.6)], 1.15, 0.7, 7, 12)
+        c = hook([(a, W - 0.4, zt - 12.6), (a, W + 2.6, zt - 9.6), (a, W + SW - 0.4, zt - 5.6), (a, W + SW - 0.6, zt - 2.6)], 1.15, 0.7, 7, 12)
         return c if face == "x" else c.rotate((0, 0, 90))
     mid += [rib(-3.25, 40.4 + 7.6, "x"), rib(-9.9, 45.2 + 2.4, "x")]
     mid += [rib(17.6 - 2.6 * (i + 0.5), 50.0 + 2.4 * (i + 1), "y") for i in (1, 3, 5, 7)] + [rib(-10.2, 72.4, "y")]
@@ -429,8 +231,8 @@ def horned_mask(s=1.0):
          Manifold.batch_hull([ball(0, -2.3, 0.6, 0.6, seg=12), ball(0, -3.0, -1.4, 0.75, seg=12)])]
     for q in (-1, 1):
         m += [Manifold.batch_hull([ball(q * 0.4, -2.3, 0.6, 0.65, seg=12), ball(q * 2.6, -1.5, 1.9, 0.7, seg=12)]),
-              horn([(q * 1.7, -0.7, 2.0), (q * 4.8, -1.4, 2.6), (q * 5.4, -1.0, 6.4)], 1.2, fdm_pick(0.45, 0.6)),
-              horn([(q * 0.9, -2.0, -3.5), (q * 1.6, -2.9, -3.3), (q * 1.5, -2.7, -1.7)], 0.55, fdm_pick(0.35, 0.5), 5, 10),
+              hook([(q * 1.7, -0.7, 2.0), (q * 4.8, -1.4, 2.6), (q * 5.4, -1.0, 6.4)], 1.2, fdm_pick(0.45, 0.6)),
+              hook([(q * 0.9, -2.0, -3.5), (q * 1.6, -2.9, -3.3), (q * 1.5, -2.7, -1.7)], 0.55, fdm_pick(0.35, 0.5), 5, 10),
               Manifold.batch_hull([ball(q * 2.2, -0.6, -0.8, 0.8, seg=12), ball(q * 4.4, -0.2, 0.6, 0.45, seg=10)])]
     cut = [ball(q * 1.25, -2.35, -0.05, 0.62, (1.3, 1, 0.7), 12) for q in (-1, 1)]
     return D(U(m), cut).scale((s, s, s))
@@ -438,7 +240,7 @@ def horned_mask(s=1.0):
 
 def sconce(x, y, z, ang, rng):
     """Wall torch: claw bracket and flame; wall behind at +Y before the turn."""
-    b = [horn([(0, 0.3, -2.6), (0, -2.0, -2.4), (0, -1.9, 0)], 0.75, 0.6, 6, 12), cyl(0, -1.9, -0.6, 0.7, 1.4, 16, 1.25)]
+    b = [hook([(0, 0.3, -2.6), (0, -2.0, -2.4), (0, -1.9, 0)], 0.75, 0.6, 6, 12), cyl(0, -1.9, -0.6, 0.7, 1.4, 16, 1.25)]
     return (U(b) + flame(0, -1.9, 0.7, 3.4, 1.0, rng, 4)).rotate((0, 0, ang)).translate((x, y, z))
 
 
@@ -469,7 +271,7 @@ def tower_ground(rng, stair, dress):
     w = 2 * W
     walls = box(-W, W, -W, W, 0, Z1) - box(-WI, WI, -WI, WI, ZG, Z1 + 1)
     door = arch_cut("pointed", 0, ZG, 10.0, 30.0)
-    m = [lava_plate(G - 0.2, rng, 5.6, box(-W - 0.8, W + SW, -W - 0.8, W + 0.8, 0, 10) + box(W - 1, W + SW, W - 1, W + SW, 0, 10)), walls, sq_lip(Z1)]
+    m = [lava_plate(G - 0.2, G - 0.2, rng, 5.6, box(-W - 0.8, W + SW, -W - 0.8, W + 0.8, 0, 10) + box(W - 1, W + SW, W - 1, W + SW, 0, 10)), walls, sq_lip(Z1)]
     m += [frustum(W + 1.3, 0.5, W + 1.3, ZG + 2.2) - box(-W + 1, W - 1, -W + 1, W - 1, -1, 9), frustum(W + 1.3, ZG + 2.19, W, ZG + 3.5) - box(-W + 1, W - 1, -W + 1, W - 1, -1, 9)]
     door_f = on_face(door, "front", w, w)
     faces = [on_face(basalt_face(w, ZG + 3.0, Z1, rng), f, w, w) for f in ("front", "left", "back")]
@@ -495,12 +297,12 @@ def tower_ground(rng, stair, dress):
     cs, cc = cell(rng)
     cut = [door_f + box(-5.0, 5.0, -W - 2.5, -W, ZG, ZG + 21.34), inner_joints(WI, ZG, Z1 - 2.6, rng), flags(-WI + 0.1, WI - 0.1, -WI + 0.1, 0.4, ZG, rng)] + cc + niches
     m = D(U([m] + faces), cut)
-    add = [on_face(fanged_arch(0, ZG, 10.0, 30.0) ^ box(-20, 20, -5, 5, 0, Z1), "front", w, w), corner_irons(ZG, Z1)] + cs + fill + dress
+    add = [on_face(fanged_arch(10.0, 30.0, -1.5, 0.5, ZG, tusks=False)[0] ^ box(-20, 20, -5, 5, 0, Z1), "front", w, w), corner_irons(W, ZG, Z1)] + cs + fill + dress
     # claw buttresses beside the door and up the left wall
     for f, xs in (("front", (-11.0, 11.0)), ("left", (-11.0, 0.0, 11.0))):
         for x in xs:
-            b = [horn([(x, -6.6, ZG - 0.6), (x, -6.2, 12.0), (x, -0.6, 20.0), (x, -2.6, 33.2)], 1.9, fdm_pick(0.5, 0.65), 13, 16)]
-            b += [horn([(x + q * 0.8, -6.0, ZG + 1.4), (x + q * 2.2, -8.0, ZG + 2.0), (x + q * 2.0, -8.6, ZG - 0.3)], 0.95, 0.55, 5, 12) for q in (-1, 1)]
+            b = [hook([(x, -6.6, ZG - 0.6), (x, -6.2, 12.0), (x, -0.6, 20.0), (x, -2.6, 33.2)], 1.9, fdm_pick(0.5, 0.65), 13, 16)]
+            b += [hook([(x + q * 0.8, -6.0, ZG + 1.4), (x + q * 2.2, -8.0, ZG + 2.0), (x + q * 2.0, -8.6, ZG - 0.3)], 0.95, 0.55, 5, 12) for q in (-1, 1)]
             b += [hull([(x + q, yy, zz) for q in (-0.8, 0.8) for yy, zz in ((0.2, ZG), (-6.0, ZG), (-5.0, 9.0), (0.2, 21.0))])]
             add.append(on_face(U(b), f, w, w))
     for f, x in (("left", -5.5), ("left", 5.5), ("back", 6.5), ("back", -1.0)):
@@ -514,7 +316,7 @@ def tower_ground(rng, stair, dress):
     add += [sconce(-WI, -6.0, ZG + 17.0, 90.0, rng), sconce(WI, -6.0, ZG + 17.0, -90.0, rng)]
     add += [sconce(-8.8, -WI, ZG + 17.0, 180.0, rng), sconce(8.8, -WI, ZG + 17.0, 180.0, rng)]
     # tusks at the threshold
-    add += [horn([(q * 8.0, -W - 3.4, ZG - 0.4), (q * 8.6, -W - 5.4, 6.0), (q * 6.6, -W - 4.0, 10.5)], 1.35, fdm_pick(0.45, 0.6)) for q in (-1, 1)]
+    add += [hook([(q * 8.0, -W - 3.4, ZG - 0.4), (q * 8.6, -W - 5.4, 6.0), (q * 6.6, -W - 4.0, 10.5)], 1.35, fdm_pick(0.45, 0.6)) for q in (-1, 1)]
     hp = G - 0.2
     return U([m] + add) ^ box(-hp, hp, -hp, hp, 0, 200)
 
@@ -539,13 +341,13 @@ def tower_library(rng, stair, dress):
     lan = [on_face(arch_cut("pointed", x, 45.0, 3.6, 19.0), "right", w, w) for x in (-7.0, 0.0, 7.0)]
     cut = [sq_groove(Z1), door, win, Manifold() if config.FDM else inner_joints(WI, zf, Z2 - 2.6, rng), flags(-WI + 0.1, WI - 0.1, -WI + 0.1, WI - 0.1, zf, rng, 5.0)] + lan
     m = D(U(m), cut)
-    add = [on_face(fanged_arch(-4.0, zf, 10.0, 30.0, L=2.0, ring=1.9), "back", w, w), corner_irons(Z1, Z2)]
+    add = [on_face(fanged_arch(10.0, 30.0, -1.5, 0.5, zf, -4.0, tusks=False)[0], "back", w, w), corner_irons(W, Z1, Z2)]
     # front window: tracery of a forked flame, voussoirs, sill with teeth, mask below
     r = fdm_pick(0.55, 0.7)
     tr = [rod((0, 1.2, 47.8), (0, 1.2, 65.5), r + 0.1, 14)]
     for q in (-1, 1):
-        tr += [horn([(0, 1.2, 51.5), (q * 4.4, 1.2, 54.0), (q * 1.0, 1.2, 60.5), (q * 3.4, 1.2, 62.4)], r, r, 9, 12),
-               horn([(0, 1.2, 50.2), (q * 2.8, 1.2, 50.0), (q * 4.8, 1.2, 53.0)], r, r, 6, 12)]
+        tr += [hook([(0, 1.2, 51.5), (q * 4.4, 1.2, 54.0), (q * 1.0, 1.2, 60.5), (q * 3.4, 1.2, 62.4)], r, r, 9, 12),
+               hook([(0, 1.2, 50.2), (q * 2.8, 1.2, 50.0), (q * 4.8, 1.2, 53.0)], r, r, 6, 12)]
     add += [on_face(U(tr + [voussoirs("pointed", 0, 48.0, 9.0, 18.0, ring=2.0, y0=-1.0, y1=0.5, imposts=False),
                             hull([(q * a, yy, zz) for q in (-1, 1) for a, yy, zz in ((6.8, -1.9, 48.0), (6.8, 0.3, 48.0), (6.8, 0.3, 45.6), (6.8, -1.9, 47.0))]) - box(-9, 9, 0.29, 9, 40, 60)]
                        + [box(*sorted((q * 4.5, q * 6.4)), -0.9, 0.4, 47.9, springing("pointed", 48.0, 9.0, 18.0) + 0.05) for q in (-1, 1)]), "front", w, w)]
@@ -613,7 +415,7 @@ def pillar(sx, sy, z, rng):
          frustum(1.4, z + 18.6, 2.1, z + 20.0, x, y), frustum(2.1, z + 19.99, 2.1, z + 22.4, x, y)]
     for d in ((-sx, 0), (0, -sy)):
         dx, dy = d
-        m.append(horn([(x + dx * 1.2, y + dy * 1.2, z + 21.6), (x + dx * 6.4, y + dy * 6.4, z + 22.0), (x + dx * 5.2, y + dy * 5.2, z + 29.5)], 1.3, fdm_pick(0.45, 0.6), 10))
+        m.append(hook([(x + dx * 1.2, y + dy * 1.2, z + 21.6), (x + dx * 6.4, y + dy * 6.4, z + 22.0), (x + dx * 5.2, y + dy * 5.2, z + 29.5)], 1.3, fdm_pick(0.45, 0.6), 10))
     m.append(flame(x, y, z + 22.2, 6.0, 1.6, rng, 4))
     for f in range(4):
         m.append(glyph(f + 2 * (sx + sy), 2.4, 2.4, -0.35, 0.2, fdm_pick(0.55, 0.92)).translate((0, -2.05, z + 0.35)).rotate((0, 0, 90 * f)).translate((x, y, 0)))
@@ -637,7 +439,7 @@ def tower_platform(rng, stair, dress):
             n = max(1, int((s1 - s0) / 5.6))
             for i in range(n):
                 x = s0 + (s1 - s0) * (i + 0.5) / n
-                p += [horn([(x + q * 0.7, -W + 0.4, zf + 3.0), (x + q * 2.9, -W + 0.4, zf + 4.2), (x + q * 1.7, -W + 0.4, zf + 7.4)], 0.95, fdm_pick(0.4, 0.55), 6, 12) for q in (-1, 1)]
+                p += [hook([(x + q * 0.7, -W + 0.4, zf + 3.0), (x + q * 2.9, -W + 0.4, zf + 4.2), (x + q * 1.7, -W + 0.4, zf + 7.4)], 0.95, fdm_pick(0.4, 0.55), 6, 12) for q in (-1, 1)]
                 p.append(glyph(2 * i + f, 2.2, 2.4, -W - 0.95 if f != 3 else -W - 0.4, -W + 0.2, fdm_pick(0.55, 0.75)).translate((x, 0, zf + 0.6)))
             add.append(U(p).rotate((0, 0, {0: 0, 1: 90, 2: 180, 3: -90}[f])))
     for sx in (-1, 1):
@@ -788,7 +590,7 @@ def cage(x, y, z, L, r):
     m = [cyl(x, y, z - L, r, 1.1, 32), cyl(x, y, z - L - 1.4, 0.5, 1.45, 24, r * 0.8), cyl(x, y, z - 1.6, r * 0.8, 1.6, 32, 0.8)]
     for k in range(6):
         a = 60 * k + 15
-        m.append(horn([np.add((x, y, 0), pol(r - 0.5, a, z - L + 0.8)), np.add((x, y, 0), pol(r + 0.5, a, z - L / 2)), np.add((x, y, 0), pol(r * 0.72, a, z - 1.2))], br, br, 7, 10))
+        m.append(hook([np.add((x, y, 0), pol(r - 0.5, a, z - L + 0.8)), np.add((x, y, 0), pol(r + 0.5, a, z - L / 2)), np.add((x, y, 0), pol(r * 0.72, a, z - 1.2))], br, br, 7, 10))
     zh = z - 0.45 * L
     m.append(cyl(x, y, zh - 0.55, r + 0.35, 1.1, 32) - cyl(x, y, zh - 2, r - 0.75, 4, 32))
     out = math.degrees(math.atan2(y, x))
@@ -800,8 +602,8 @@ def gibbet(ang, z, kind, rng):
     """Claw arm that grows out of the wall at height z over a plate corner and holds a cocoon or a cage."""
     r = float(spire_r(z))
     x, y = pol(26.4, ang)
-    m = [horn([pol(r - 1.0, ang, z - 7.0), pol(r + 5.0, ang, z - 2.0), pol(r + 6.0, ang, z + 4.0), pol(27.6, ang, z + 2.0), pol(28.4, ang, z - 2.4)], 1.8, fdm_pick(0.55, 0.65), 14),
-         horn([pol(r + 3.0, ang, z - 1.4), pol(r + 4.6, ang, z + 2.6), pol(r + 2.0, ang, z + 6.4)], 1.0, fdm_pick(0.45, 0.6), 7)]
+    m = [hook([pol(r - 1.0, ang, z - 7.0), pol(r + 5.0, ang, z - 2.0), pol(r + 6.0, ang, z + 4.0), pol(27.6, ang, z + 2.0), pol(28.4, ang, z - 2.4)], 1.8, fdm_pick(0.55, 0.65), 14),
+         hook([pol(r + 3.0, ang, z - 1.4), pol(r + 4.6, ang, z + 2.6), pol(r + 2.0, ang, z + 6.4)], 1.0, fdm_pick(0.45, 0.6), 7)]
     zt = z - 2.6
     m.append(cyl(x, y, zt - 0.6, fdm_pick(0.55, 0.65), z + 1.4 - zt, 12))
     m.append(cocoon(x, y, zt, 13.5, 3.2, rng) if kind == "cocoon" else cage(x, y, zt, 11.5, 3.3))
@@ -842,7 +644,7 @@ def spire_base(rng, hatch):
     lips = lipped(mo, 0.9, 1.55, ch, teeth)
     add.append(lips)
     # lower jaw: tusks either side of the threshold and a tongue of steps
-    add += [horn([(q * 7.6, -20.6, ZG - 0.3), (q * 8.8, -23.4, 6.0), (q * 6.6, -22.4, 11.5)], 1.5, fdm_pick(0.45, 0.6)) for q in (-1, 1)]
+    add += [hook([(q * 7.6, -20.6, ZG - 0.3), (q * 8.8, -23.4, 6.0), (q * 6.6, -22.4, 11.5)], 1.5, fdm_pick(0.45, 0.6)) for q in (-1, 1)]
     add += [hull([(q * a, y, z) for q in (-1, 1) for a, y, z in ((5.0, -17.6, ZG - 0.2), (4.6, -17.6, ZG + 0.4), (4.4, -22.0, ZG + 0.4), (2.6, -24.6, ZG + 0.3), (4.6, -22.0, ZG - 0.2), (2.8, -25.0, ZG - 0.2))]) - rod((0, -17, ZG + 0.75), (0, -26, ZG + 0.6), 0.55, 10)]
     # roots: every rib runs out over the crust as a claw
     for k in range(NR):
@@ -850,15 +652,15 @@ def spire_base(rng, hatch):
         if abs((a + 90 + 180) % 360 - 180) < 26:
             continue
         lim = min(25.6 / max(abs(math.cos(math.radians(a + 10))), abs(math.sin(math.radians(a + 10)))), 29.5) - 1.2
-        add.append(horn([pol(19.0, a, 11.0), pol(21.5, a + 2, 7.0), pol(lim - 2.5, a + 8, 5.0), pol(lim, a + 12, ZG - 0.2)], 1.9, 0.75, 9, 16))
-        add.append(horn([pol(20.4, a + 9, 5.0), pol(22.5, a + 16, 4.0), pol(min(lim - 1.0, 26.0), a + 22, ZG)], 1.1, 0.6, 7, 12))
+        add.append(hook([pol(19.0, a, 11.0), pol(21.5, a + 2, 7.0), pol(lim - 2.5, a + 8, 5.0), pol(lim, a + 12, ZG - 0.2)], 1.9, 0.75, 9, 16))
+        add.append(hook([pol(20.4, a + 9, 5.0), pol(22.5, a + 16, 4.0), pol(min(lim - 1.0, 26.0), a + 22, ZG)], 1.1, 0.6, 7, 12))
     add.append(bone_stair(ZG, S1 - 0.2, -62.0, 250.0, 15, 11.8, 17.0) ^ warped(lambda t, z: spire_r(z) - 0.8, 0, S1 + 1, 2.0))
     # floor: slabs like fused bone, a carved spiral, remains
     fl = flags(-11.5, 11.5, -11.5, 11.5, ZG, rng, 4.2) ^ cyl(0, 0, 0, 11.4, 50, 48)
     add += [skull(-9.0, -10.6, ZG + 1.4, 3.3, -40.0), limb([(-12.6, -7.2, ZG + 0.5), (-9.2, -6.2, ZG + 0.5)], 0.6, 10)]
     hp = G - 0.2
     keep = cyl(0, 0, 0, 20.4, 10, 64)
-    m = U([lava_plate(hp, rng, 5.4, keep), m] + add)
+    m = U([lava_plate(hp, hp, rng, 5.4, keep), m] + add)
     return D(m, [fl]) ^ box(-hp, hp, -hp, hp, 0, 300)
 
 
@@ -882,7 +684,7 @@ def eye(z, a, b):
         qq = math.radians(q)
         u, zz = a * math.cos(qq), z + b * math.sin(qq) ** 1.35
         y = -math.sqrt((float(spire_r(zz)) + 0.8) ** 2 - u * u)
-        lash.append(horn([(u, y, zz + 0.6), (u * 1.12, y - 2.0, zz + 2.4), (u * 1.3, y - 1.8, zz + 4.8)], 0.95, fdm_pick(0.4, 0.55), 7, 12))
+        lash.append(hook([(u, y, zz + 0.6), (u * 1.12, y - 2.0, zz + 2.4), (u * 1.3, y - 1.8, zz + 4.8)], 0.95, fdm_pick(0.4, 0.55), 7, 12))
     return cut, U([lids, ey] + cords + lash)
 
 
@@ -897,7 +699,7 @@ def heart(ang, z, r_wall):
     """Living heart fused to the inner wall, with its vessels."""
     m = [Manifold.batch_hull([ball(-1.0, -1.0, 1.0, 1.9, seg=18), ball(1.1, -1.0, 1.2, 1.7, seg=18), ball(0.3, -0.9, -2.6, 0.9, seg=14)])]
     for p in (((-1.0, -0.8, 2.0), (-2.6, 0.2, 5.4), (-1.6, 0.8, 9.0)), ((1.0, -0.8, 2.4), (2.4, 0.4, 5.0), (3.6, 0.9, 8.0)), ((-1.8, -0.4, 0.2), (-4.4, 0.6, 0.6), (-5.0, 1.0, -3.0)), ((1.6, -0.4, 0.0), (4.2, 0.6, -0.8), (4.6, 1.0, -4.0))):
-        m.append(horn(p, 0.9, 0.65, 7, 12))
+        m.append(hook(p, 0.9, 0.65, 7, 12))
     return U(m).translate((0, r_wall, z)).rotate((0, 0, ang - 90))
 
 
@@ -917,7 +719,7 @@ def spire_mid(rng, below, hatch):
 def bone_throne(ang, r, z):
     """Seat of long bones with a fan of rib spikes, back to the wall."""
     m = [box(-2.6, 2.6, -2.0, 2.4, z - 0.2, z + 4.4), box(-3.0, 3.0, -2.4, 2.4, z + 4.2, z + 5.4), box(-2.8, 2.8, 1.2, 2.6, z + 4.2, z + 11.0)]
-    m += [horn([(1.1 * k, 1.8, z + 10.0), (1.6 * k, 1.8, z + 13.0), (1.9 * k, 1.8, z + 16.0 - abs(k))], 0.8, fdm_pick(0.45, 0.6), 6, 12) for k in (-2, -1, 0, 1, 2)]
+    m += [hook([(1.1 * k, 1.8, z + 10.0), (1.6 * k, 1.8, z + 13.0), (1.9 * k, 1.8, z + 16.0 - abs(k))], 0.8, fdm_pick(0.45, 0.6), 6, 12) for k in (-2, -1, 0, 1, 2)]
     m += [limb([(q * 2.7, -1.9, z + 5.0), (q * 2.9, -1.9, z + 7.6), (q * 2.7, 1.6, z + 8.2)], 0.75, 12) for q in (-1, 1)] + [skull(q * 2.8, -2.0, z + 8.6, 2.6) for q in (-1, 1)]
     return U(m).translate((0, r, 0)).rotate((0, 0, ang - 90))
 
@@ -947,7 +749,7 @@ def spire_top(rng, below):
     for k in range(NR):
         a = 90 + 45 * k + TW * (89.0 - 17.0)
         r = float(spire_r(88.5))
-        m = m + horn([pol(r - 0.4, a, 87.6), pol(r + 2.6, a, 88.0), pol(r + 2.6, a, 91.6)], 1.0, fdm_pick(0.45, 0.6), 6, 12)
+        m = m + hook([pol(r - 0.4, a, 87.6), pol(r + 2.6, a, 88.0), pol(r + 2.6, a, 91.6)], 1.0, fdm_pick(0.45, 0.6), 6, 12)
     return m ^ box(-30, 30, -30, 30, S2, 300)
 
 
@@ -959,8 +761,8 @@ def spire_crown(rng):
     for k in range(NR):                               # rib claws spring from the ribs and close round the spike
         a = 90 + 22.5 + 45 * k + TW * (S3 + 1.5 - 17.0)
         h = 20.0 if k % 2 else 15.0
-        m = m + horn([pol(r + 2.2, a, S3 + 2.0), pol(r + 8.0, a + 8, S3 + 8.0), pol(r + 3.0, a + 26, S3 + h), pol(r - 5.5, a + 36, S3 + h + 6)], 1.7, fdm_pick(0.5, 0.65), 13, 16)
-    m = m + horn([(0, 0, 118.0), (0.2, 0, 122.0), (2.6, 0, 126.0), (0.4, 0.8, 131.0)], 2.6, fdm_pick(0.5, 0.65), 8, 16)
+        m = m + hook([pol(r + 2.2, a, S3 + 2.0), pol(r + 8.0, a + 8, S3 + 8.0), pol(r + 3.0, a + 26, S3 + h), pol(r - 5.5, a + 36, S3 + h + 6)], 1.7, fdm_pick(0.5, 0.65), 13, 16)
+    m = m + hook([(0, 0, 118.0), (0.2, 0, 122.0), (2.6, 0, 126.0), (0.4, 0.8, 131.0)], 2.6, fdm_pick(0.5, 0.65), 8, 16)
     return m ^ box(-30, 30, -30, 30, S3, 300)
 
 

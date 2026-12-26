@@ -28,7 +28,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Field, Func, Noise3, OpList, Sphere, field_from_ops, frame, rot_matrix
+from detailkit.sdf import Cone, Ellipsoid, Field, Func, Noise3, OpList, Sphere, field_from_ops, frame, rot_matrix, smax
 from detailed.canine import _n, _tip
 from detailed.folk import Torus
 from detailed.ghoul import _hand
@@ -57,8 +57,9 @@ def _shard(c, size, rng, lean=(0.0, 0.0)):
     def fn(X, Y, Z_):
         d = Z_ - 1e6 * 0 - (c[2] + 3.0 * size)
         for n, dd in zip(ns, ds):
-            d = np.maximum(d, (X - c[0]) * n[0] + (Y - c[1]) * n[1] + (Z_ - c[2]) * n[2] - dd)
-        return d
+            p = (X - c[0]) * n[0] + (Y - c[1]) * n[1] + (Z_ - c[2]) * n[2] - dd
+            d = smax(d, p, 0.7) if config.FDM else np.maximum(d, p)  # FDM: blunt edges, sharp ones are under 1 mm thick
+        return d - config.fdm_pick(0.0, 0.2)
     e = 3.2 * size
     return Func(fn, c - e, c + e)
 

@@ -75,7 +75,7 @@ def body_extra(J):
     ops.append(("add", Ellipsoid(pel + Rp @ np.array([0, 1.4, -0.3]), (2.9, 2.0, 2.0)), 0.8))  # bull rump
     tail = [pel + np.array([0, 2.9, 0.2]), pel + np.array([0, 3.6, -2.5]), pel + np.array([0.3, 3.5, -6.0]),
             pel + np.array([0.6, 3.2, -8.0])]
-    ops.append(("add", Tube(tail, [0.45, 0.36, 0.3, 0.28]), 0.2))
+    ops.append(("add", Tube(tail, [max(r, config.fdm_pick(0.0, 0.56)) for r in (0.45, 0.36, 0.3, 0.28)]), 0.2))
     ops.append(("add", Ellipsoid(tail[-1] + np.array([0.05, 0, -0.9]), (0.55, 0.55, 1.1)), 0.2))  # tuft
     return ops
 
