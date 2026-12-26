@@ -730,15 +730,15 @@ RUIN_CIVIC = {
 #  "items": [
 #   {"id": "village:ruin_bathhouse", "name": "Drained Bathhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_bathhouse.jpg", "function": "bathhouse",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
 #   {"id": "village:ruin_broken_keep", "name": "Broken Keep", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/ruin_broken_keep.jpg", "function": "broken_keep",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
 #   {"id": "village:ruin_sunken_library", "name": "Sunken Library", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sunken_library.jpg", "function": "sunken_library",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}}
 #  ]}
 # ///

@@ -1,0 +1,276 @@
+# Arctic Village (issue #32): village map for the dnd-minis Arctic Village set (#16).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# The ice wall runs along row 4 from C to AR; its gate at W4-Y4 is the way in from the north. The shoreline lies
+# along row 25, sea ice covers rows 26-34, and an open lead 3 squares wide runs from AA26 to AH34.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_arctic
+title: Rimewatch Shore
+subtitle: Snow domes, turf halls and an ice wall at the edge of the frozen sea
+set: "dnd-maps (set of dnd-minis #16)"
+version: "1.0"
+date: "2026-12-26"
+issue: 32
+base: snow
+
+terrain:
+  - {kind: snow, render: snowfield, name: snowfield, rect: A1-AT25}
+  # sea ice, thin ice and the open lead
+  - {kind: sea_ice, render: sea_ice, name: sea ice, poly: [[-1.5, 25.1], [4.0, 24.9], [9.0, 25.1], [14.0, 25.0], [20.0, 25.2], [26.0, 24.9], [32.0, 25.1], [38.0, 25.0], [43.0, 25.2], [47.5, 25.0], [47.5, 35.5], [-1.5, 35.5]]}
+  - {kind: thin_ice, render: thin_ice, name: thin ice, blobs: [{center: [25.6, 28.6], radius: [1.6, 1.3]}, {center: [27.4, 32.0], radius: [1.7, 1.5]}, {center: [32.6, 27.6], radius: [1.8, 1.3]}, {center: [35.0, 31.4], radius: [1.3, 1.4]}]}
+  - {kind: water_deep, render: lead, name: lead, edge: 0.2, poly: [[26.2, 25.5], [27.6, 25.6], [29.2, 26.4], [31.0, 28.4], [32.4, 30.6], [33.6, 32.8], [34.8, 36.0], [31.0, 36.0], [30.2, 33.4], [28.8, 31.0], [27.4, 28.9], [26.0, 27.0]]}
+  # trampled snow: the central track and the lanes
+  - {kind: trail, render: snow_path, name: track, rects: [W1-X25, C16-V17, Y14-AS15], edge: 0.12}
+  - {kind: trail, render: snow_path, name: square, blob: {center: [23.0, 15.4], radius: [3.6, 2.7], irregular: 0.12}}
+  - {kind: trail, render: snow_path, name: path great dome, width: 1.1, curve: [[21.2, 9.5], [22.4, 9.6]]}
+  - {kind: trail, render: snow_path, name: path domes, width: 1.0, curve: [[16.0, 14.3], [16.1, 16.0]]}
+  - {kind: trail, render: snow_path, name: path shrine, width: 1.0, curve: [[14.0, 10.3], [14.1, 12.6], [13.6, 15.8]]}
+  - {kind: trail, render: snow_path, name: path longhouse, width: 1.0, curve: [[7.2, 8.0], [8.3, 9.2], [8.2, 12.0], [8.0, 15.8]]}
+  - {kind: trail, render: snow_path, name: path storehouse, width: 1.0, curve: [[10.0, 13.3], [10.1, 15.8]]}
+  - {kind: trail, render: snow_path, name: path cabin, width: 1.0, curve: [[4.0, 13.3], [4.2, 15.8]]}
+  - {kind: trail, render: snow_path, name: path sauna, width: 1.0, curve: [[6.6, 17.8], [6.6, 16.6]]}
+  - {kind: trail, render: snow_path, name: path shaman, width: 1.0, curve: [[30.0, 16.8], [30.0, 14.6]]}
+  - {kind: trail, render: snow_path, name: path bone hut, width: 1.0, curve: [[37.0, 16.8], [37.0, 14.6]]}
+  - {kind: trail, render: snow_path, name: path tower, width: 1.0, curve: [[40.0, 6.4], [40.3, 9.0], [40.2, 14.4]]}
+  - {kind: trail, render: snow_path, name: path trader, width: 1.4, curve: [[37.5, 12.2], [37.5, 14.2]]}
+  - {kind: trail, render: snow_path, name: shore path, width: 1.6, edge: 0.12, curve: [[4.0, 23.3], [9.0, 23.8], [15.0, 21.5], [23.0, 22.0]]}
+  - {kind: trail, render: snow_path, name: jetty path, width: 1.0, curve: [[11.5, 24.0], [11.4, 22.8]]}
+  # drifts of loose snow (difficult)
+  - {kind: loose_snow, render: snowdrift, name: drift gate west, blob: {center: [18.6, 6.6], radius: [2.4, 1.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift north west, blob: {center: [4.0, 5.7], radius: [2.8, 1.0]}}
+  - {kind: loose_snow, render: snowdrift, name: drift wall, blob: {center: [11.4, 6.4], radius: [2.4, 1.3]}}
+  - {kind: loose_snow, render: snowdrift, name: drift west, blob: {center: [1.4, 10.6], radius: [1.3, 2.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift south west, blob: {center: [2.2, 20.4], radius: [2.0, 1.4]}}
+  - {kind: loose_snow, render: snowdrift, name: drift middle, blob: {center: [11.6, 19.6], radius: [2.4, 1.3]}}
+  - {kind: loose_snow, render: snowdrift, name: drift gate east, blob: {center: [29.4, 6.5], radius: [2.7, 1.3]}}
+  - {kind: loose_snow, render: snowdrift, name: drift north east, blob: {center: [35.4, 7.2], radius: [1.9, 1.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift east, blob: {center: [44.4, 7.0], radius: [1.5, 1.7]}}
+  - {kind: loose_snow, render: snowdrift, name: drift shore, blob: {center: [33.6, 20.9], radius: [2.4, 1.5]}}
+  - {kind: loose_snow, render: snowdrift, name: drift far east, blob: {center: [44.0, 19.6], radius: [1.8, 2.0]}}
+  - {kind: loose_snow, render: snowdrift, name: drift ice west, blob: {center: [3.6, 29.6], radius: [2.4, 1.1]}}
+  - {kind: loose_snow, render: snowdrift, name: drift ice middle, blob: {center: [20.4, 32.4], radius: [2.0, 1.0]}}
+  - {kind: loose_snow, render: snowdrift, name: drift ice east, blob: {center: [41.6, 27.4], radius: [2.1, 1.0]}}
+  # the ice wall
+  - {kind: ice_wall, render: ice_wall, name: ice wall, rects: [C4-V4, Z4-AR4]}
+
+elevation:
+  - {terrain: drift gate west, height: 5, bank: 0.9}
+  - {terrain: drift wall, height: 5, bank: 0.9}
+  - {terrain: drift gate east, height: 5, bank: 0.9}
+  - {terrain: drift middle, height: 5, bank: 0.9}
+  - {terrain: drift shore, height: 5, bank: 0.9}
+  - {terrain: drift far east, height: 5, bank: 0.9}
+contours:
+  - {ft: 5, labels: 5, line: [[-1, 23.6], [6, 23.0], [13, 23.6], [20, 24.2], [27, 23.6], [34, 24.0], [41, 23.5], [47, 23.8]]}
+spot_heights:
+  - {at: X2, text: "+10"}
+  - {at: X12, text: "+7"}
+  - {at: M16, text: "+6"}
+  - {at: AH15, text: "+7"}
+  - {at: X24, text: "+3"}
+  - {at: J31, text: "0"}
+  - {at: AN32, text: "0"}
+
+buildings:
+  # the gate in the ice wall; the wall terrain has the size of the 1 x 1 wall module, so prints can be laid on it
+  - {key: arctic_ice_gate, issue: 382, col: W, row: 4, w: 3, h: 1, front: n, doors: [{side: n, offset: 1, open: true}, {side: s, offset: 1, open: true}]}
+  - {key: arctic_ice_wall, copy: 1, issue: 382, col: V, row: 4, w: 1, h: 1, front: s, solid: true}
+  - {key: arctic_ice_wall, copy: 2, issue: 382, col: Z, row: 4, w: 1, h: 1, front: s, solid: true}
+  - {key: arctic_ice_wall, copy: 3, issue: 382, col: C, row: 4, w: 1, h: 1, front: s, solid: true}
+  - {key: arctic_ice_wall, copy: 4, issue: 382, col: AR, row: 4, w: 1, h: 1, front: s, solid: true}
+  - {key: arctic_watchtower, issue: 379, col: AN, row: 5, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  # center
+  - {key: arctic_great_dome, issue: 368, col: S, row: 10, w: 3, h: 3, front: n, doors: [{side: e, offset: 0, at: 0.37}]}
+  - {key: arctic_snow_dome, copy: 1, issue: 367, col: P, row: 13, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: arctic_snow_dome, copy: 2, issue: 367, col: Z, row: 9, w: 2, h: 2, front: w, doors: [{side: w, offset: 0, at: 1}]}
+  - {key: arctic_snow_dome, copy: 3, issue: 367, col: AC, row: 11, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: arctic_hide_tent, copy: 1, issue: 370, col: S, row: 19, w: 1, h: 1, front: n, doors: [{side: n, offset: 0}]}
+  - {key: arctic_hide_tent, copy: 2, issue: 370, col: U, row: 20, w: 1, h: 1, front: e, doors: [{side: e, offset: 0}]}
+  - {key: arctic_hide_tent, copy: 3, issue: 370, col: AA, row: 18, w: 1, h: 1, front: n, doors: [{side: n, offset: 0}]}
+  - {key: arctic_shaman_lodge, issue: 380, col: AD, row: 18, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 1}]}
+  - {key: arctic_cairn_shrine, issue: 385, col: "N", row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  # west
+  - {key: arctic_turf_longhouse, issue: 369, col: E, row: 8, w: 3, h: 2, front: s, doors: [{side: e, offset: 0, at: 1}]}
+  - {key: arctic_log_cabin, issue: 378, col: D, row: 12, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: arctic_storehouse, issue: 384, col: J, row: 12, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: arctic_sauna, issue: 383, col: F, row: 19, w: 2, h: 1, front: n, doors: [{side: n, offset: 1, at: 1.58}]}
+  # east
+  - {key: arctic_trading_post, issue: 377, col: AK, row: 10, w: 3, h: 2, front: s, doors: [{side: s, offset: 1}]}
+  - {key: arctic_kennel, issue: 375, col: AQ, row: 10, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.3, open: true}]}
+  - {key: arctic_bone_hut, issue: 371, col: AK, row: 18, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 1}]}
+  - {key: arctic_meat_cache, issue: 372, col: AP, row: 18, w: 1, h: 1, front: n, doors: [{side: n, offset: 0}]}
+  # shore and sea ice
+  - {key: arctic_boathouse, issue: 381, col: F, row: 25, w: 3, h: 1, front: s, doors: [{side: s, offset: 1}]}
+  - {key: arctic_fish_racks, copy: 1, issue: 373, col: I, row: 22, w: 2, h: 1, front: s, solid: true}
+  - {key: arctic_fish_racks, copy: 2, issue: 373, col: "N", row: 23, w: 2, h: 1, front: s, solid: true}
+  - {key: arctic_smokehouse, issue: 376, col: Q, row: 23, w: 2, h: 1, front: n, doors: [{side: n, offset: 1, at: 1.2}]}
+  - {key: arctic_jetty, issue: 386, col: L, row: 25, w: 3, h: 1, rot: 90, front: w, doors: [{side: n, offset: 0, open: true}]}
+  - {key: arctic_jetty_segment, issue: 386, col: L, row: 28, w: 1, h: 1, front: w, solid: true}
+  - {key: arctic_ice_shelter, copy: 1, issue: 374, col: S, row: 28, w: 1, h: 1, front: s, doors: [{side: s, offset: 0, open: true}]}
+  - {key: arctic_ice_shelter, copy: 2, issue: 374, col: W, row: 30, w: 1, h: 1, front: w, doors: [{side: w, offset: 0, open: true}]}
+
+auto_dressing: false
+dressing:
+  # square and center
+  - {prop: campfire_pit, at: [23.0, 15.5], on_road: true}
+  - {prop: bench, at: [21.6, 14.4], rot: 40, on_road: true}
+  - {prop: bench, at: [24.5, 16.7], rot: 40, on_road: true}
+  - {prop: ice_blocks, at: [25.6, 12.6]}
+  - {prop: ice_blocks, at: [25.5, 6.5]}
+  - {prop: sled, at: [20.5, 13.7], rot: 12}
+  - {prop: drying_rack, at: [28.4, 18.6]}
+  - {prop: pelts, at: [16.5, 18.6], rot: 4, length: 1.5}
+  - {prop: woodpile, at: [21.5, 18.4]}
+  - {prop: bones, at: [27.6, 18.5]}
+  - {prop: cairn, at: [12.4, 8.5]}
+  - {prop: cairn, at: [16.6, 9.0]}
+  - {prop: brazier, at: [21.4, 5.5]}
+  - {prop: brazier, at: [25.6, 5.5]}
+  - {prop: lantern_post, at: [21.5, 2.5]}
+  - {prop: lantern_post, at: [24.6, 2.5]}
+  # west
+  - {prop: woodpile, at: [2.5, 13.5]}
+  - {prop: lumber_stack, at: [6.6, 12.5]}
+  - {prop: barrels, at: [12.4, 13.4]}
+  - {prop: sled, at: [4.5, 10.4], rot: -20}
+  - {prop: ice_blocks, at: [8.6, 19.4]}
+  - {prop: pelts, at: [9.6, 10.6], rot: 90, length: 1.6}
+  # east
+  - {prop: sacks, at: [35.4, 11.5]}
+  - {prop: barrels, at: [39.4, 10.5]}
+  - {prop: produce_crates, at: [39.4, 11.5]}
+  - {prop: signpost, at: [34.5, 12.6]}
+  - {prop: bones, at: [41.6, 12.6]}
+  - {prop: sled, at: [44.6, 12.5], rot: 80}
+  - {prop: pelts, at: [39.7, 18.6], rot: 90, length: 1.7}
+  - {prop: bones, at: [38.6, 20.4]}
+  - {prop: woodpile, at: [42.5, 17.6]}
+  # shore
+  - {prop: kayak, at: [3.4, 24.3], rot: 6}
+  - {prop: kayak, at: [13.4, 24.4], rot: -8}
+  - {prop: fishing_net, at: [16.0, 24.4], rot: 5}
+  - {prop: barrels, at: [19.6, 22.6]}
+  - {prop: sled, at: [20.6, 24.0], rot: -30}
+  - {prop: kayak, at: [35.6, 23.6], rot: 12}
+  # sea ice
+  - {prop: sled, at: [20.4, 28.5], rot: 80}
+  - {prop: ice_blocks, at: [17.5, 27.4]}
+  - {prop: cairn, at: [24.4, 26.5]}
+  - {prop: cairn, at: [35.6, 28.6]}
+  - {prop: bones, at: [40.6, 30.4]}
+
+features:
+  - {name: gate passage, type: none, rect: X4, passable: true}
+  - {name: jetty deck, type: none, rect: L25-L26, passable: true}
+  - {name: jetty end, type: none, rect: L28, passable: true}
+
+trees: {density: {}}
+
+routes:
+  - {name: central track from the gate to the shore, width: 2, kinds: [trail], from: W5, to: X25}
+  - {name: Large creatures through the village from west to east, width: 2, kinds: [trail], from: C16, to: AS14}
+  - {name: north trail through the ice gate, width: 1, kinds: [trail], features: [gate passage], from: X1, to: X5}
+  - {name: sea ice from the shore to the west edge, width: 2, kinds: [trail, sea_ice], from: W24, to: A31}
+
+labels:
+  - {text: Ice Gate, at: [23.5, 5.55], size: 12}
+  - {text: The Ice Wall, at: [12.0, 2.75], size: 14}
+  - {text: Watchtower, at: [39.9, 6.4], size: 10}
+  - {text: Great Dome, at: [19.5, 8.75], size: 12}
+  - {text: Snow domes, at: [30.0, 12.35], size: 10}
+  - {text: Cairn Shrine, at: [14.0, 7.75], size: 10}
+  - {text: "Shaman's Lodge", at: [30.0, 19.4], size: 10}
+  - {text: Hide tents, at: [18.6, 19.35], size: 10}
+  - {text: Turf Longhouse, at: [5.5, 6.95], size: 10}
+  - {text: Log Cabin, at: [4.0, 10.95], size: 10}
+  - {text: Storehouse, at: [10.0, 10.95], size: 10}
+  - {text: Sauna, at: [6.0, 19.35], size: 10}
+  - {text: Trading Post, at: [37.5, 8.85], size: 11}
+  - {text: Kennel, at: [43.0, 8.95], size: 10}
+  - {text: Bone Hut, at: [37.0, 19.4], size: 10}
+  - {text: Meat Cache, at: [41.5, 18.4], size: 10}
+  - {text: Boathouse, at: [6.5, 23.85], size: 10}
+  - {text: Smokehouse, at: [17.0, 23.35], size: 10}
+  - {text: Jetty, at: [12.9, 26.5], size: 10}
+  - {text: Fish racks, at: [9.0, 20.85], size: 10}
+  - {text: Fishing holes, at: [19.6, 29.7], size: 10}
+  - {text: The Lead, at: [30.5, 29.9], size: 14, angle: -58}
+  - {text: Frozen Sea, at: [7.0, 27.8], size: 18}
+  - {text: Frozen Sea, at: [38.0, 25.9], size: 14}
+  - {text: "north trail", at: [25.6, 0.9], size: 11}
+  - {text: Village Square, at: [23.0, 14.1], size: 12}
+
+lighting:
+  ambient: dim
+  lights:
+    - {at: [23.0, 15.5], bright: 4, dim: 8}
+    - {at: [19.4, 11.4], bright: 2, dim: 4}
+    - {at: [16.0, 14.0], bright: 1.5, dim: 3}
+    - {at: [26.1, 9.0], bright: 1.5, dim: 3}
+    - {at: [29.0, 12.0], bright: 1.5, dim: 3}
+    - {at: [18.5, 18.5], bright: 1, dim: 2}
+    - {at: [20.5, 19.5], bright: 1, dim: 2}
+    - {at: [26.5, 17.5], bright: 1, dim: 2}
+    - {at: [30.0, 18.0], bright: 2, dim: 4}
+    - {at: [5.5, 8.0], bright: 2, dim: 4}
+    - {at: [4.4, 12.0], bright: 1.5, dim: 3}
+    - {at: [37.5, 10.8], bright: 2, dim: 4}
+    - {at: [37.0, 18.0], bright: 1.5, dim: 3}
+    - {at: [21.4, 5.5], bright: 2, dim: 4}
+    - {at: [25.6, 5.5], bright: 2, dim: 4}
+    - {at: [21.5, 2.5], bright: 1.5, dim: 3}
+    - {at: [24.6, 2.5], bright: 1.5, dim: 3}
+    - {at: [40.7, 4.8], bright: 2.5, dim: 5}
+  note: "Polar night: stars and the northern lights give dim light everywhere. Within the dashed lines a fire or lamp gives bright light."
+
+light: {vignette: 0.2}
+
+layout:
+  cartouche: A1-K3
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: Q6-T8, text: "Drifts of loose snow are difficult terrain: each square costs 10 ft of movement."}
+    - {near: Z28-AA30, text: "Dark, webbed ice near the open water is thin and can break. Ask your DM before you step on it."}
+    - {near: AC28-AE31, text: "The lead is open, freezing water, and it is deep: you have to swim. It is not a shortcut."}
+    - {near: X4, text: "The ice gate is 1 square wide. The ice wall on both sides blocks movement and sight."}
+    - {near: W10-X20, text: "Trampled snow is normal ground, 2 squares wide, so a Large creature on a 50 mm base can use every lane."}
+    - {near: A26-K34, text: "The sea ice west of the lead is thick: treat it as normal ground."}
+
+secrets:
+  - {id: S1, at: "N9", text: "Cairn shrine: the flat stone behind the altar lifts out. Under it lies a whalebone box with offerings of the first settlers. DC 14 Intelligence (Investigation) to notice the fresh scratches."}
+  - {id: T1, at: Z29, text: "Thin ice west of the lead. When more than one creature, or one Large creature, stands on the patch, it breaks: DC 13 Dexterity save or fall into the water. DC 12 Wisdom (Survival) to read the ice in time."}
+  - {id: T2, at: AB32, text: "Thin ice at the south bend of the lead, dusted with snow: as T1, but DC 15 to notice."}
+  - {id: T3, at: AG28, text: "Thin ice east of the lead, here and around AI31. The dire wolves know it and drive prey towards it. As T1."}
+
+encounters:
+  - {key: dire_wolf, at: Q30}
+  - {key: dire_wolf, at: AK30}
+  - {key: wolf, at: O29}
+  - {key: wolf, at: P33}
+  - {key: wolf, at: AJ28}
+  - {key: ghost, at: M10}
+  - {key: hunter, at: AP14}
+  - {key: herbalist, at: AC17}
+  - {key: merchant, at: AK13}
+party:
+  - {id: P, at: X1}
+encounter_text: >-
+  Wolves on the ice. The party comes down the north trail at the end of a storm; the hunter at the kennel reports
+  two missing fishers. The pack hunts on the frozen sea: one dire wolf with two wolves west of the lead, the other
+  dire wolf with one wolf east of it. They circle rather than charge and try to push a single target onto the thin
+  ice (T1-T3). The ghost at the cairn shrine is no enemy at first: it guards the box (S1) and calms down when the
+  offerings are left alone. The shaman's herbalist knows its name; the merchant wants the box.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_arctic.yaml",
+#  "items": [
+#   {"id": "maps:village_arctic", "name": "Rimewatch Shore", "kind": "map", "preview": "dnd-maps/previews/village_arctic_player.png", "description": "Snow domes, turf halls and an ice wall at the edge of the frozen sea", "uses": {"detail:dire_wolf": 2, "detail:ghost": 1, "detail:herbalist": 1, "detail:hunter": 1, "detail:merchant": 1, "detail:wolf": 3, "village:arctic_boathouse": 1, "village:arctic_bone_hut": 1, "village:arctic_cairn_shrine": 1, "village:arctic_fish_racks": 2, "village:arctic_great_dome": 1, "village:arctic_hide_tent": 3, "village:arctic_ice_gate": 1, "village:arctic_ice_shelter": 2, "village:arctic_ice_wall": 4, "village:arctic_jetty": 1, "village:arctic_jetty_segment": 1, "village:arctic_kennel": 1, "village:arctic_log_cabin": 1, "village:arctic_meat_cache": 1, "village:arctic_sauna": 1, "village:arctic_shaman_lodge": 1, "village:arctic_smokehouse": 1, "village:arctic_snow_dome": 3, "village:arctic_storehouse": 1, "village:arctic_trading_post": 1, "village:arctic_turf_longhouse": 1, "village:arctic_watchtower": 1},
+#    "tags": {
+#     "environment": ["arctic", "coast", "urban"]}}
+#  ]}
+# ///

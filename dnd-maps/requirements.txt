@@ -4,3 +4,8 @@ pyyaml
 numpy
 pillow
 shapely
+# models of the arctic, coastal and desert villages (src/trace_plans.py)
+manifold3d
+trimesh
+scipy
+scikit-image
