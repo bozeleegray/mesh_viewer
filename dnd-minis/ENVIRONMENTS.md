@@ -1816,6 +1816,7 @@ Figures tagged `any` are listed once, at the end.
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
