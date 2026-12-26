@@ -22,7 +22,7 @@ import numpy as np
 from manifold3d import CrossSection, Manifold, Mesh
 
 from detailkit import config
-from village.vkit import CLEAR, T, U, box, cyl_y, prism, rod
+from village.vkit import CLEAR, DRESS, T, U, box, cyl_y, prism, rod
 
 
 class RoofProfile:
@@ -89,7 +89,8 @@ def hip_roof(w, d, hw, rng=None, kind="tile", gable=None, oe=4.0, s0=0.45, s1=1.
 
     kind:   'tile' (round-tile columns from eave to ridge, hip ridges), 'thatch' (sawtooth thatch
             courses of pitch `row`), or 'plain'.
-    oe:     eave overhang (all round). The underside meets the wall tops at the outer wall face.
+    oe:     eave overhang (all round). The underside meets the wall tops at the outer wall face,
+            with a DRESS wide step round it for the wall dressing.
     s0, s1, p: eave slope, ridge slope and curve exponent of the concave profile (RoofProfile).
     lift:   corner lift (mm) of the four eave corners (upturned hip corners; 0 = straight eave).
     ridge_rise: height the ridge cap ends rise above its middle (raised ridge ends).
@@ -191,6 +192,9 @@ def hip_roof(w, d, hw, rng=None, kind="tile", gable=None, oe=4.0, s0=0.45, s1=1.
     if ug < B and Xg - t > 1.0:
         cav.append(prism([(-b0, zE - 0.5), (b0, zE - 0.5), (0.05, zE + b0 - 0.05), (-0.05, zE + b0 - 0.05)],
                          -(Xg - t), Xg - t))
+    # room for wall dressing that stands proud of the shell under the falling underside (#1649)
+    wx, wy = w / 2 + DRESS, d / 2 + DRESS
+    cav.append(box(-wx, wx, -wy, wy, z_bot - 5, hw + 0.05) - box(-w / 2, w / 2, -d / 2, d / 2, z_bot - 6, hw + 1))
     parts = [solid - U(cav)]
 
     # locating lip

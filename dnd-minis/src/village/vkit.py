@@ -17,6 +17,7 @@ G = 25.4          # grid square
 T = 2.4           # wall thickness
 FLOOR = 2.0       # floor slab thickness
 CLEAR = 0.3       # fit clearance per side for lips
+DRESS = 1.0       # room under a removable roof for wall dressing standing this far proud of the shell (#1649)
 CYC = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)  # (a, b, e) -> (e, a, b)
 
 
@@ -584,6 +585,10 @@ def gable_roof(w, d, hw, rng, pitch=45.0, kind="shingle", oe=2.6, og=2.0, t=T, g
         cap = box(cx - cw / 2 - 0.6, cx + cw / 2 + 0.6, cy - cw / 2 - 0.6, cy + cw / 2 + 0.6, top, top + 1.2)
         flue = box(cx - cw / 2 + 1.2, cx + cw / 2 - 1.2, cy - cw / 2 + 1.2, cy + cw / 2 - 1.2, top - 3, top + 2)
         parts.append(D(U([D(ch, tex), cap]), [flue]))
+    # the underside meets the shell at its outer edge and falls from there: make room for the wall dressing (#1649)
+    xd = min(w / 2 + DRESS, Xe + 0.1)
+    gcut += [box(-xd, xd, s * d / 2, s * (d / 2 + DRESS), zU(Ye) - 1, hw + 0.05) if s > 0 else
+             box(-xd, xd, s * (d / 2 + DRESS), s * d / 2, zU(Ye) - 1, hw + 0.05) for s in (-1, 1)]
     roof = D(U(parts), gcut)
     return roof, {"ridge_top": r_top, "ridge_under": r_und}
 
