@@ -1173,7 +1173,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
-## ruins (89)
+## ruins (90)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1193,6 +1193,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
+| Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drider | `drider` | monster | L | srd |
@@ -1478,7 +1479,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 
-## tomb (51)
+## tomb (52)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1493,6 +1494,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
 | Death Knight | `death_knight` | monster | M | repo |
+| Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Demilich | `demilich` | monster | S | repo |
 | Draugr | `draugr` | monster | M | repo |
