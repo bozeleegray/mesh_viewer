@@ -10,7 +10,7 @@ Sources
             settlement into urban, and ocean/lake/underwater into water. Where the v2 list named nearly
             every environment but v1 did not (lizardfolk, quasit), only v1 is used. A list that contains "Any"
             is stored as "any" alone. Environments with no counterpart here (volcano) are dropped.
-- variant   copied from the base creature (goblin boss and goblin shaman from goblin, guard captain from guard,
+- variant   copied from the base creature (goblin boss, goblin minion and goblin shaman from goblin, guard captain from guard,
             young remorhaz from remorhaz, orc shaman from orc, kobold sorcerer and winged kobold from
             kobold, skeleton mage from skeleton, ghast gravecaller from ghast,
             bugbear stalker from bugbear, troll limb from troll,
@@ -210,6 +210,10 @@ ENVIRONMENTS = {
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
     "beekeeper": ("assigned", ["forest"]),
     "rice_farmer": ("assigned", ["urban"]),
+    "miner": ("assigned", ["mountain", "caves", "underdark"]),
+    "goblin_minion": ("variant", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
+        "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
+    "vulture": ("srd", ["desert", "grassland", "hills"]),
     "alchemist": ("assigned", ["urban"]),
     "drow_tutor": ("assigned", ["underdark", "urban"]),
     "town_crier": ("assigned", ["urban"]),
