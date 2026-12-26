@@ -1462,6 +1462,8 @@ Figures tagged `any` are listed once, at the end.
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
+| Ferryman | `ferryman` | npc | M | assigned |
+| Hedge Witch | `hedge_witch` | npc | M | assigned |
 
 ## temple
 
@@ -1912,6 +1914,7 @@ Figures tagged `any` are listed once, at the end.
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
+| Octopus | `octopus` | monster | S | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
@@ -1935,6 +1938,7 @@ Figures tagged `any` are listed once, at the end.
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Water Weird | `water_weird` | monster | L | repo |
 | Wulver | `wulver` | monster | M | repo |
+| Ferryman | `ferryman` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 
