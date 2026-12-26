@@ -539,6 +539,7 @@ HP = {
     "spectator": None,  # no SRD stat block
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
+    "myconid_adult": None,  # no SRD stat block
 }
 
 

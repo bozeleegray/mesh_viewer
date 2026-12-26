@@ -174,6 +174,7 @@ Figures tagged `any` are listed once, at the end.
 | Mind Flayer | `mind_flayer` | monster | M | repo |
 | Mind Flayer Arcanist | `mind_flayer_arcanist` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
+| Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
@@ -1604,6 +1605,7 @@ Figures tagged `any` are listed once, at the end.
 | Mind Flayer Arcanist | `mind_flayer_arcanist` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
+| Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
 | Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
