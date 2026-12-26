@@ -1409,6 +1409,12 @@ it filled (`voids_filled`, `void_mm3`) and fails a piece that still has a cavity
 loose inside a cavity is absorbed. Holes and rooms open to the outside are not touched. As with the weld, wall thickness
 is measured before the filling.
 
+Each piece can be sound and the building still not go together. Builders return their pieces in assembled position, so
+`build_village.py` intersects every pair and prints a `fit` line per building: `FAIL` when two pieces share more than
+0.05 mm³ (`OVERLAP_TOL`), with the volume (`overlap_mm3`) and the box of the largest part (`at`; mesh_viewer#1639). A shared
+part under 0.05 mm thick (`FILM`) is two faces in contact and does not count. Pieces that are not returned in
+assembled position, or that overlap others by design, are listed in the `loose` attribute of their builder and left out.
+
 A piece or figure fails the thickness check when more than 1% of its surface is thin. The surface is measured at random
 points, 1,500 for a village piece and 3,000 for a figure. When that first look gives between 0.3% and 2%, where the
 answer would depend on where the points land, `detailkit/validate.py` measures again with 30,000 points and uses that
