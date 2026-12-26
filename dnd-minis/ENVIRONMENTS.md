@@ -206,7 +206,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (58)
+## coast (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kraken | `kraken` | monster | L | repo |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Marid | `marid` | monster | L | assigned |
@@ -428,7 +429,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (154)
+## forest (155)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -589,7 +590,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (109)
+## grassland (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -704,7 +705,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (107)
+## hills (108)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1335,7 +1336,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (71)
+## swamp (72)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1382,6 +1383,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
@@ -1411,7 +1413,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (49)
+## temple (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1780,7 +1782,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (81)
+## water (82)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1827,6 +1829,7 @@ Figures tagged `any` are listed once, at the end.
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
