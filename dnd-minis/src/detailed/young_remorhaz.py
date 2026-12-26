@@ -1,256 +1,529 @@
-"""Young Remorhaz, Large, 50 mm base: a long, centipede-like arctic burrower bursting up out of the
-ice, its front third reared high with its huge mandibled jaws gaping, the rest of its armoured,
-segmented body curving away across the ice on many short legs, the fin-like heat plates along its back
-raised and flared.
+"""Young Remorhaz, Large, 50 mm base: it has come up through the ice of a frozen lake under a loaded sled.
 
-Body: a single spine curve (cubic) laid as an armoured, segmented body tapering to the tail, the reared
-front rising out of a broken ice hole. Each segment carries an overlapping dorsal plate (tergite) set
-tailward over the next with a thickened trailing lip, a ventral plate (sternite) and a groove at the joint.
-Legs: a pair per segment on the grounded part, posed by forward kinematics with their tips solved onto
-the ice (`giant_spider._limb_points`) in an alternating gait (one swung forward, the next back, every few
-raised mid-stride), with knobbed joints and hooked claws. Back fins: two rows of sharp, flared heat plates,
-each a tapering blade with raised ribs fanning up both faces and a sharp point, tallest on the reared section. Head: a
-broad, armoured head with a heavy brow plate, two pairs of domed eyes in sockets, huge sickle mandibles
-gaping wide with teeth along their inner edges, a wide mouth with two rings of teeth and a ribbed throat,
-and antennae sweeping back. Tail: a tapered point with dorsal spines and two cerci.
+Detail pass, sculpted from scratch:
+- Pose: one long body stitched through the ice. The front bursts out of the largest hole and bends over to strike, a hump of the
+  back arches out behind it, and the tail whips up through a third hole at its left side.
+- Body: a flattened centipede. Every segment has a back plate that overlaps the next one, with a raised rim, a keel and two
+  sutures; soft, wrinkled flanks with a breathing pore; and a belly plate. Two rows of ribbed heat plates stand along the back.
+- Legs: a long, jointed, dagger-tipped pair on every segment, moving in a wave; those near the ice are planted on it.
+- Head: a broad shield with budding frill spines, faceted eyes under hooded brows, saw-edged sickle mandibles thrown wide, a gaping
+  mouth with teeth in three rows, feelers under the jaw and long beaded antennae.
+- Base: a sheet of ice with real thickness, broken through to rippled water, slabs heaved up round the holes, cracks and snow. A
+  sled stands on end in a crack with its load still lashed on, and the driver's boot prints run off the edge.
+The FDM build has thicker plates, legs, teeth and antennae, and leaves out the finest relief.
 
-Base (rocky): cracked sheet ice. The broken hole is ringed with sharp shards heaved up and tilted outward,
-meltwater pooled round it with ripples, and steam curling up off the warm body.
+Engraved HP 93 (Young Remorhaz, Monster Manual 2014). The adult is in remorhaz.py; no geometry is shared.
 
-Engraved HP 93 (SRD 5.1 Young Remorhaz).
-
-Conventions: millimetres, Z up, the remorhaz faces -Y, x > 0 is its left side.
+Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
 """
 import math
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Sphere, field_from_ops
-from detailed.bone_devil import _cubic, _frame_z
+from detailkit.bases import base_dims
+from detailkit.sdf import Cone, Ellipsoid, Func, Local, Noise2, Noise3, Sphere, rot_matrix, smax, smin
 from detailed.canine import _n
-from detailed.folk import Torus
-from detailed.giant_spider import _limb_points
-from detailed.parts import bezier_tube_ops
+from detailed.purple_worm import Sweep
+from detailed.rusalka import _limb
+from detailed.yokai_kit import A, axes, finish, lay, new_field
 
-META = {"name": "Young Remorhaz", "diam": 50.0, "size": "L", "height": 40.0, "color": (190, 110, 70)}
+META = {"name": "Young Remorhaz", "diam": 50.0, "size": "L", "height": 33.2, "color": (190, 110, 70)}
 TAGS = {"category": "monster", "race": "remorhaz", "creature_type": "monstrosity", "role": "ambusher",
-        "weapons": ["bite"], "gear": [], "armor": "none",
-        "features": ["segmented body", "many legs", "heat fins", "mandibles", "antennae"], "pose": "reared out of the ice, jaws gaping"}
+        "weapons": ["bite", "mandibles"], "gear": ["sled"], "armor": "none",
+        "features": ["segmented body", "many legs", "heat plates", "mandibles", "antennae", "broken ice"],
+        "pose": "breaching through lake ice in three places, bending down to strike"}
 HEAD_TOP = None
+
+ICE = 1.7     # top of the ice sheet
+WATER = 0.35
+HD = Local((-1.6, -10.6, 28.6), rot_matrix(24, 5, -12))
+# tail tip first: (point, radius, direction of the back)
+SPINE = [((14.6, -13.4, 12.4), 0.8, (0.6, -0.5, 0.6)), ((17.4, -10.8, 9.2), 1.35, (0.8, -0.5, 0.4)), ((17.6, -6.4, 4.6), 1.9, (0.8, -0.6, 0.2)),
+         ((16.8, -0.4, -2.0), 2.4, (0.8, -0.4, 0.2)), ((14.6, 8.0, -5.6), 2.9, (0.6, 0.2, 1)), ((10.4, 13.6, -1.0), 3.3, (0.4, 0.5, 1)),
+         ((4.0, 16.4, 6.6), 3.6, (0.0, 0.5, 1)), ((-5.0, 16.0, 8.2), 3.8, (-0.2, 0.5, 1)), ((-12.0, 11.4, 1.6), 4.0, (-0.6, 0.4, 0.8)),
+         ((-11.0, 4.0, -7.0), 4.2, (-0.8, 0.4, 0.2)), ((-3.0, 0.4, -9.0), 4.4, (-0.3, 1, -0.3)), ((2.6, 1.2, -2.0), 4.6, (0, 1, 0)),
+         ((4.0, 3.6, 7.0), 4.7, (0.05, 1, 0.1)), ((3.4, 5.0, 15.6), 4.7, (0, 1, 0.2)), ((1.6, 3.2, 23.4), 4.4, (0, 0.9, 0.6)),
+         ((0.0, -2.0, 28.6), 4.0, (0, 0.4, 1)), ((-1.0, -7.4, 29.4), 3.6, (0, 0, 1))]
+
+
+# ------------------------------------------------------------------ body
+def _spine():
+    P, r, d = zip(*SPINE)
+    return Sweep(np.array(P, float), list(r), list(d), n=14)
+
+
+def _joints(sw):
+    out, s = [0.0], 0.0
+    while s < sw.L:
+        s += max(0.86 * float(np.interp(s, sw.s, sw.r)), 2.15)
+        out.append(s)
+    return np.array(out)
+
+
+def _body(f, sw, J, seed):
+    """The armoured skin, evaluated in body coordinates: s along the spine, a round it (0 = back, pi = belly)."""
+    fdm = config.FDM
+    fine = np.linspace(0, sw.L, int(sw.L / 0.08))
+    at = lambda M: np.stack([np.interp(fine, sw.s, M[:, k]) for k in range(3)], 1)  # noqa: E731
+    C, T, D, S = at(sw.P), at(sw.T), at(sw.D), at(sw.S)
+    tree = cKDTree(C)
+    n1, n2 = Noise3(2.2, seed), Noise3(0.6, seed + 1)
+    bump = lambda x, w: np.exp(-(x / w) ** 2)  # noqa: E731
+    step = lambda x: 1 / (1 + np.exp(-np.clip(x, -40, 40)))  # noqa: E731
+
+    def skin(X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        q = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+        dist, i = tree.query(q, distance_upper_bound=8.0, workers=-1)
+        out = np.full(len(q), 9.0)
+        m = np.isfinite(dist)
+        q, i, dist = q[m], i[m], dist[m]
+        v = q - C[i]
+        r = np.interp(fine[i], sw.s, sw.r)
+        s = np.clip(fine[i] + (v * T[i]).sum(1), 0, sw.L - 1e-3)
+        a = np.arctan2((v * S[i]).sum(1), (v * D[i]).sum(1))
+        b = np.abs(a)
+        amp = np.clip(r / 4.2, 0.42, 1.0)
+        base = r / np.sqrt((np.cos(a) / 0.86) ** 2 + (np.sin(a) / 1.06) ** 2)
+        # back plates: the rear edge (u = 0) is the high one and bows toward the tail over the spine
+        sb = np.clip(s + 0.5 * amp * np.cos(np.minimum(b, 1.6)) - 0.2, 0, sw.L - 1e-3)
+        j = np.clip(np.searchsorted(J, sb, side="right") - 1, 0, len(J) - 2)
+        ln = J[j + 1] - J[j]
+        u = (sb - J[j]) / ln
+        lat = b * r
+        plate = 0.95 * (1 - u) ** 0.8 * np.clip(u * ln / 0.22, 0, 1) ** 0.5 + 0.1
+        plate += 0.2 * bump((u * ln - 0.42), 0.24)                                   # rolled rim
+        plate += 0.26 * bump(lat, 0.45) * np.clip((1 - u) * 3, 0, 1)                  # keel
+        plate += 0.32 * bump(b - 1.42, 0.12)                                          # side margin
+        plate -= (0.0 if fdm else 0.2) * bump(np.abs(lat - 0.62 * r), 0.17) * np.clip(u * ln / 0.7 - 0.6, 0, 1)  # sutures
+        # belly plates and flanks
+        jb = np.clip(np.searchsorted(J, s, side="right") - 1, 0, len(J) - 2)
+        ub = (s - J[jb]) / (J[jb + 1] - J[jb])
+        lb = J[jb + 1] - J[jb]
+        belly = 0.42 * np.clip(np.minimum(ub, 1 - ub) * lb / 0.45, 0, 1) ** 0.5 - 0.35 * bump(b - 2.45, 0.09) - 0.12
+        belly -= 0.18 * bump((np.pi - b) * r, 0.2)
+        flank = -0.34 + (0.08 if fdm else 0.15) * np.sin(s * 2 * math.pi / 0.85 + 1.6 * n1(*q.T))
+        pr = np.sqrt((r * (b - 1.68)) ** 2 + ((ub - 0.5) * lb) ** 2)
+        flank += np.where(r > 2.6, 0.35 * bump(pr - 0.62, 0.2) - 0.3 * bump(pr, 0.36), 0)
+        w1, w2 = step((1.55 - b) / 0.022), step((b - 2.35) / 0.06)
+        disp = w1 * plate + (1 - w1) * (w2 * belly + (1 - w2) * flank)
+        n = n1(*q.T)
+        disp = disp + 0.07 * n + (0.02 if fdm else 0.05) * n2(*q.T)
+        if not fdm:  # heat cracks at the front of the plates
+            disp -= 0.13 * w1 * bump(np.sin(4.2 * a + 2.4 * n + 1.7 * j), 0.13) * np.clip((u - 0.3) * 4, 0, 1)
+        end = np.maximum(-(v * T[i]).sum(1) - 0.3 * r, 0) * (i == 0)
+        out[m] = (dist + end - base - amp * disp) * 0.72
+        return out.reshape(X.shape).astype(np.float32)
+    n = int(sw.L / 5) + 1
+    for k in range(n):  # in windows along the spine
+        P = sw.P[(sw.s >= sw.L * k / n - 0.5) & (sw.s <= sw.L * (k + 1) / n + 0.5)]
+        lo, hi = P.min(0) - 6.4, P.max(0) + 6.4
+        if hi[2] > -0.6:
+            f.add(Func(skin, lo, hi))
+
+
+class Leaf(Func):
+    """Heat plate: a leaf-shaped blade from p along e, leaning toward `back`, with a midrib and veins."""
+
+    def __init__(self, p, e, back, L, w):
+        e = _n(e)
+        back = _n(back - e * (back @ e))
+        side = np.cross(e, back)
+        th = config.fdm_pick(0.34, 0.56)
+
+        def fn(X, Y, Z):
+            x, y, z = ((X - p[0]) * q[0] + (Y - p[1]) * q[1] + (Z - p[2]) * q[2] for q in (side, back, e))
+            t = np.clip(z / L, 0, 1)
+            y = y - 0.55 * L * t ** 1.6
+            half = 0.5 * w * (0.72 + 1.1 * t - 1.75 * t ** 2.4) + 0.05
+            half = np.maximum(half, config.fdm_pick(0.3, 0.5))
+            k = np.abs(y) / half
+            rib = 0.2 * np.exp(-(y / 0.26) ** 2)
+            if not config.FDM:
+                rib = rib + 0.1 * np.cos(2 * math.pi * (z - 0.8 * np.abs(y)) / 0.85) * np.clip(k * 3, 0, 1)
+            thick = th * (1.25 - 0.4 * t) + rib * np.clip(1.3 - k, 0, 1)
+            return smax(smax(np.abs(x) - thick, (np.abs(y) - half) * 0.7, 0.22), np.maximum(z - L, -1.2 - z), 0.25) * 0.85
+        super().__init__(fn, p - L - w, p + L + w)
+
+
+def _on_body(f, sw, s, a, reach=8.0):
+    p, t, d, sd, r = sw.at(s)
+    e = _n(d * math.cos(a) + sd * math.sin(a))
+    q = f.surface_point(p, e, r + 1.8)
+    return (p + e * r if q is None else q), e, t, d, sd, r
+
+
+def _plates(f, sw, J):
+    for j in range(2, len(J) - 2):
+        s = J[j] + 0.32 * (J[j + 1] - J[j])
+        p, *_, r = sw.at(s)
+        if p[2] < 0.5 or s > sw.L - 5.5 or (config.FDM and r < 1.7):
+            continue
+        k = r / 4.6
+        up = math.exp(-((p[2] - 17) / 13) ** 2)
+        for sg in (-1, 1):
+            q, e, t, d, sd, r = _on_body(f, sw, s, sg * 0.5)
+            f.add(Leaf(q - e * 0.35, e + sd * sg * 0.15, -t, (2.7 + 2.0 * up) * k ** 0.8 + 0.4, (2.5 + 0.7 * up) * k ** 0.8 + 0.3), k=0.22)
+
+
+def _leg(f, P, r0, k):
+    """Jointed leg through P: each piece widens to a collared joint with a spur; the last is a curved dagger."""
+    lo = config.fdm_pick(0.36, 0.58)
+    R = [r0, r0 * 0.78, r0 * 0.6]
+    for i in range(3):
+        a, b = P[i], P[i + 1]
+        d = _n(b - a)
+        ra = max(R[i] * 0.78, lo)
+        if i < 2:
+            spur = k > 0.75
+            f.add(_limb([a, a * 0.55 + b * 0.45, b - d * 0.2], [ra, ra * 1.06, max(R[i] * 1.05, lo)], 4), k=0.25 if i == 0 else 0.07)
+            f.add(Sphere(b, max(R[i] * 0.88, lo)), k=0.05)
+            o = _n(_n(b - a) - _n(P[i + 2] - b))  # spur on the outside of the bend
+            if spur:
+                f.add(Cone(b - d * 0.35 + o * R[i] * 0.5, b + d * 0.35 * k + o * (R[i] + 0.55 * k), config.fdm_pick(0.44, 0.58), config.fdm_pick(0.24, 0.52)), k=0.12)
+        else:
+            f.add(_limb([a, a * 0.5 + b * 0.5 + _n(a - P[1]) * 0.35 * k, b], [max(R[i], lo), max(R[i] * 0.8, lo), config.fdm_pick(0.25, 0.53)], 6), k=0.06)
+
+
+def _legs(f, sw, J):
+    for j in range(1, len(J) - 1):
+        s = 0.5 * (J[j] + J[j + 1])
+        p, t, d, sd, r = sw.at(s)
+        if s > sw.L - 7.0 or s < 2.5 or p[2] < ICE + 0.6:
+            continue
+        k = min(r / 4.3, 1.0) ** 0.8
+        if r < 2.6:  # short legs on every other segment of the tail
+            k *= 0.9
+            if j % 2:
+                continue
+        for sg in (-1, 1):
+            e = sd * sg
+            root = p + _n(e - d * 0.32) * r * 0.86
+            w = math.sin(j * 1.15 + 0.7 * sg)
+            if r > 3.0 and p[1] > 8.0:  # hump: planted on the ice, or groping for it
+                out = _n(A(e[0], e[1], 0))
+                fw = A(t[0], t[1], 0)
+                foot = root * (1, 1, 0) + out * 3.4 + fw * 1.5 * w
+                q = math.hypot(foot[0], foot[1])
+                foot *= min(1.0, 21.4 / q)
+                hang = root[2] - ICE > 7.0
+                foot[2] = root[2] - 7.2 if hang else max(ICE - 0.2, root[2] - 7.4)
+                knee = root + out * 2.6 + A(0, 0, 1.0) + fw * 0.5 * w
+                q = math.hypot(knee[0], knee[1])
+                knee[:2] *= min(1.0, 22.2 / q)
+                mid = knee * 0.45 + foot * 0.55 + out * 0.9
+                q = math.hypot(mid[0], mid[1])
+                mid[:2] *= min(1.0, 22.4 / q)
+                P = [root, knee, mid, foot]
+            else:
+                P = [root]
+                for v, L in ((e * 1.0 + d * 0.25 + t * 0.45 * w, 4.5), (e * 0.55 - d * 0.75 + t * (0.25 + 0.5 * w), 4.2), (-d * 0.95 - e * 0.32 + t * (0.35 + 0.4 * w), 5.0)):
+                    P.append(P[-1] + _n(v) * L * k)
+            _leg(f, P, 1.12 * k, k)
+
+
+def _tail(f, sw):
+    """Last pair of legs, long and trailing, as on a centipede."""
+    p, t, d, sd, r = sw.at(0.3)
+    for sg in (-1, 1):
+        q = [p + sd * sg * 0.4, p - t * 2.4 + sd * sg * 1.7 + d * 0.3, p - t * 4.4 + sd * sg * 2.6 + d * 1.2, p - t * 6.0 + sd * sg * 2.3 + d * 2.6]
+        f.add(_limb(q, [0.75, 0.62, 0.5, config.fdm_pick(0.24, 0.5)], 7), k=0.15)
+        for i in (1, 2):
+            f.add(Sphere(q[i], config.fdm_pick(0.68, 0.75)), k=0.12)
+
+
+# ------------------------------------------------------------------ head
+def _head(f):
+    L, pick = HD, config.fdm_pick
+    lb = lambda P, q, n=6: _limb([L.p(v) for v in P], q, n)  # noqa: E731
+    jaw = rot_matrix(30, 0, 0)
+    K = lambda x, y, z: A(0, -0.4, -2.2) + jaw @ A(x, y, z)  # noqa: E731
+    ops = [("add", L.ell((0, 1.6, -0.4), (4.3, 4.8, 3.5)), 0.5),
+           ("add", L.ell((0, -3.4, 0.7), (3.7, 4.2, 1.9), rot_matrix(6, 0, 0)), 0.6),   # upper jaw
+           ("add", L.ell(K(0, -3.2, -0.7), (3.1, 4.6, 1.35), jaw), 0.6),                 # dropped lower jaw
+           ("sub", L.ell((0, -5.0, -2.5), (2.75, 5.2, 2.2), rot_matrix(16, 0, 0)), 0.35),
+           ("sub", L.ell((0, -0.9, -1.7), (1.8, 2.8, 1.5)), 0.4),
+           ("add", L.ell((0, 0.9, 1.5), (5.7, 5.0, 2.0), rot_matrix(4, 0, 0)), 0.15)]    # head shield
+    for s in (-1, 1):
+        ops += [("add", L.ell((s * 3.9, -0.2, -1.9), (1.8, 2.7, 1.9)), 0.5),             # cheek, root of the mandible
+                ("sub", L.ell((s * 1.7, -0.9, 3.75), (0.42, 3.8, 0.5), rot_matrix(9, 0, s * 14)), 0.3),   # grooves of the shield
+                ("add", lb([(s * 0.9, -6.3, 2.0), (s * 2.6, -4.3, 2.9), (s * 4.7, -1.6, 2.9), (s * 5.6, 1.6, 2.2)], [0.5, 0.8, 0.95, 0.6]), 0.25)]  # hooded brow
+    ops += [("add", lb([(0, -6.6, 2.0), (0, -3.0, 3.1), (0, 1.0, 3.9), (0, 5.2, 3.0)], [0.4, 0.55, 0.75, 0.5]), 0.35)]
+    f.apply_ops(ops)
+    for s in (-1, 1):
+        for i in range(8):  # knobs along the back rim of the shield, and a scatter over its lobes
+            w = math.radians(12 + 13 * i)
+            c = f.surface_point(L.p((s * 5.1 * math.sin(w), 0.9 + 4.4 * math.cos(w), 1.5)), L.R[:, 2], 4.0)
+            if c is not None:
+                f.add(Sphere(c - L.R[:, 2] * 0.12, 0.5 + 0.08 * (i % 2)), k=0.12)
+        for x, y, q in ((1.0, 2.6, 0.42), (2.9, 1.9, 0.5), (3.5, 0.2, 0.42), (2.7, -0.6, 0.36), (1.0, 0.4, 0.36), (3.0, 3.4, 0.4), (4.4, 1.3, 0.38)):
+            c = f.surface_point(L.p((s * x, y, 1.5)), L.R[:, 2], 4.0)
+            if c is not None:
+                f.add(Sphere(c - L.R[:, 2] * 0.1, q), k=0.12)
+        for (x, y, z), r in (((4.35, -2.6, 1.55), 1.5), ((2.75, -5.3, 1.75), 0.95)):  # faceted eyes
+            c, w = L.p((s * x, y, z)), 0.5
+            f.sub(Sphere(c + L.R @ A(s * 0.25, -0.2, -0.05), r * 1.1), k=0.15)
+
+            def eye(X, Y, Z, c=c, r=r, w=w):
+                q = [(L.R[0, i] * (X - c[0]) + L.R[1, i] * (Y - c[1]) + L.R[2, i] * (Z - c[2])) for i in range(3)]
+                g = np.cos(2 * math.pi * q[1] / w) + np.cos(math.pi * (q[1] + 1.732 * q[2]) / w) + np.cos(math.pi * (q[1] - 1.732 * q[2]) / w)
+                return np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) - r - (0.0 if config.FDM else 0.035) * g
+            f.add(Func(eye, c - r - 0.2, c + r + 0.2), k=0.03)
+        # budding frill: a fan of short spines behind the shield
+        for (x, y, z), (dx, dy, dz), n, r in (((4.9, 1.8, 0.4), (1.0, 0.45, -0.25), 3.6, 0.8), ((5.0, 3.0, 1.4), (0.9, 0.75, 0.15), 4.8, 0.95),
+                                              ((4.0, 4.4, 2.3), (0.7, 0.95, 0.5), 5.4, 1.0), ((2.2, 5.1, 3.0), (0.32, 1.0, 0.75), 4.8, 0.9)):
+            a, d = A(s * x, y, z), _n(A(s * dx, dy, dz))
+            f.add(lb([a - d * 0.8, a + d * n * 0.5, a + d * n + A(0, 0, 0.5)], [r, r * 0.68, pick(0.2, 0.5)], 6), k=0.35)
+        # mandible: ringed root, sickle blade, saw teeth inside
+        M = [(s * 4.4, -1.6, -2.1), (s * 7.5, -4.4, -2.5), (s * 8.3, -8.6, -3.0), (s * 6.2, -12.2, -3.4), (s * 2.7, -14.0, -3.5)]
+        f.add(lb(M, [1.75, 1.6, 1.3, 0.95, pick(0.28, 0.5)], 9), k=0.3)
+        f.add(lb([A(q) + A(s * 0.35, 0, 0.55) for q in M[1:4]], [0.75, 0.8, 0.45], 8), k=0.3)  # upper ridge
+        for t in (0.35, 0.62, 0.89):
+            c = A(M[0]) * (1 - t) + A(M[1]) * t
+            n = _n(A(M[1]) - A(M[0]))
+            f.sub(_limb([L.p(c + axes(n) @ A(1.95 * math.cos(w), 1.95 * math.sin(w), 0)) for w in np.linspace(0, 2 * math.pi, 13)], [0.3] * 2, 2), k=0.12)
+        Q = [A(q) for q in M]
+        for i, t in enumerate(np.linspace(1.45, 3.45, pick(7, 5))):
+            j = int(t)
+            c = Q[j] * (1 - t + j) + Q[j + 1] * (t - j)
+            d = _n(Q[j + 1] - Q[j])
+            inn = A(0, -7.5, -3.0) - c
+            inn = _n(inn - d * (inn @ d))
+            w = np.interp(t, range(5), (1.75, 1.6, 1.3, 0.95, 0.4))
+            f.add(L.cone(c + inn * w * 0.6, c + inn * (w + 1.15 - 0.07 * i) + d * 0.4, pick(0.62, 0.7), pick(0.22, 0.5)), k=0.12)
+        # feelers under the jaw
+        f.add(lb([K(s * 2.4, -1.6, -1.2), K(s * 3.6, -3.6, -2.6), K(s * 3.0, -6.6, -2.4), K(s * 1.7, -8.0, -0.8)], [0.75, 0.6, 0.5, pick(0.32, 0.5)], 7), k=0.2)
+        for q in ((3.6, -3.6, -2.6), (3.0, -6.6, -2.4)):
+            f.add(L.sphere(K(s * q[0], q[1], q[2]), 0.72), k=0.12)
+        # antennae, beaded
+        W = [(s * 1.7, -5.2, 2.6), (s * 3.2, -7.2, 6.2), (s * 6.6, -4.6, 10.4), (s * 10.2, 1.8, 11.4), (s * 11.8, 8.2, 8.6), (s * 11.0, 11.6, 5.6)]
+        f.add(L.sphere(W[0], 1.0), k=0.25)
+        ant = _limb([L.p(q) for q in W], [0.62, 0.56, 0.5, 0.44, 0.38, 0.32] if not config.FDM else [0.68, 0.62, 0.6, 0.58, 0.55, 0.52], 12)
+        f.add(ant, k=0.12)
+        for i, c in enumerate(ant.segs[3::2]):
+            f.add(Sphere(c.bbox()[0] * 0.5 + c.bbox()[1] * 0.5, (0.72 if config.FDM else 0.7 - 0.009 * i)), k=0.08)
+    # teeth: outer rows of both jaws, a shorter row inside
+    r = pick(0.36, 0.52)
+    for t in np.radians(pick((-84, -63, -44, -26, -9, 9, 26, 44, 63, 84), (-80, -48, -17, 17, 48, 80))):
+        n = 2.3 * (0.6 + 0.4 * math.cos(t)) * (1.25 if 0.2 < abs(t) < 0.6 else 1.0)
+        b = A(2.85 * math.sin(t), -3.7 - 3.5 * math.cos(t), -0.35)
+        f.add(lb([b, b + A(0, 0.1, -0.6 * n), b + A(-0.1 * math.sin(t), 0.6, -n)], [r * 1.25, r, pick(0.15, 0.45)], 4), k=0.1)
+        b = K(2.55 * math.sin(t * 0.95), -3.3 - 4.1 * math.cos(t * 0.95), 0.0)
+        u = jaw @ A(0, 0.12, 1.0)
+        f.add(lb([b, b + u * 0.6 * n, b + u * n + A(0, 0.4, 0)], [r * 1.25, r, pick(0.15, 0.45)], 4), k=0.1)
+    if not config.FDM:
+        for t in np.radians((-60, -30, 0, 30, 60)):
+            b = A(1.9 * math.sin(t), -2.4 - 2.3 * math.cos(t), -0.35)
+            f.add(L.cone(b, b + A(0, 0.4, -1.3), 0.36, 0.16), k=0.08)
+    f.add(lb([K(0, -0.4, 0.2), K(0, -3.0, 0.75), K(0.2, -5.6, 0.9), K(0.6, -7.4, 2.2)], [1.1, 1.0, 0.75, pick(0.34, 0.52)], 6), k=0.25)  # tongue
+
+
+# ------------------------------------------------------------------ ice
+def _slab(c, R, rx, ry, t, seed):
+    """Broken plate of ice: an irregular polygon with layered edges."""
+    rng = np.random.default_rng(seed)
+    n = 6
+    w = np.linspace(0, 2 * math.pi, n, endpoint=False) + rng.uniform(-0.3, 0.3, n)
+    N = np.stack([np.cos(w), np.sin(w)], 1)
+    h = np.sqrt((rx * N[:, 0]) ** 2 + (ry * N[:, 1]) ** 2) * rng.uniform(0.78, 1.0, n)
+    tilt = rng.uniform(-0.25, 0.25, n)
+    nz = Noise2(1.5, seed)
+    c = A(c)
+
+    def fn(X, Y, Z):
+        x, y, z = (R[0, i] * (X - c[0]) + R[1, i] * (Y - c[1]) + R[2, i] * (Z - c[2]) for i in range(3))
+        e = np.max([x * a + y * b - q + z * k for (a, b), q, k in zip(N, h, tilt)], 0)
+        layer = config.fdm_pick(0.06, 0.03) * np.cos(2 * math.pi * z / 0.62)
+        return smax(np.abs(z) - t + 0.08 * nz(x, y), e + layer, 0.1) * 0.85
+    b = max(rx, ry) + t
+    return Func(fn, c - b, c + b)
+
+
+def _ice(f, sw, R, seed):
+    """Ice sheet with holes where the body passes through, water, cracks, snow. Returns the holes [(x, y, r)]."""
+    rng = np.random.default_rng(seed)
+    z = sw.P[:, 2] - 1.0
+    holes = []
+    for i in np.nonzero(z[:-1] * z[1:] < 0)[0]:
+        slope = abs(sw.T[i][2])
+        holes.append((*sw.P[i][:2], sw.r[i] * (1.0 + 0.35 * (1 - slope)) + 1.5))
+    holes[-1] = (holes[-1][0], holes[-1][1] - 0.6, 7.7)
+    n1, n2, n3 = Noise2(2.6, seed), Noise2(0.8, seed + 1), Noise2(6.0, seed + 2)
+    sides = [np.sort(rng.uniform(0, 2 * math.pi, 9)) for _ in holes]
+
+    def sheet(X, Y, Z):
+        x, y = X[:, :, 0], Y[:, :, 0]
+        x, y = np.broadcast_arrays(x, y)
+        hole = np.full(x.shape, 99.0)
+        rip = np.zeros(x.shape)
+        for (hx, hy, r), w in zip(holes, sides):
+            q = np.hypot(x - hx, y - hy)
+            poly = np.max([(x - hx) * math.cos(v) + (y - hy) * math.sin(v) - r * (0.9 + 0.1 * math.sin(5 * v)) for v in w], 0)
+            hole = np.minimum(hole, np.maximum(poly, q - r * 1.25))
+            rip += 0.14 * np.cos(2 * math.pi * q / 1.35) * np.exp(-((q - r * 0.8) / 2.6) ** 2)
+        hole = hole + 0.45 * n1(x, y) + 0.1 * n2(x, y)
+        snow = np.clip((n3(x, y) - 0.1) * 2.2, 0, 1) * np.clip((hole - 1.2) / 2.0, 0, 1)
+        top = ICE + 0.05 * n1(x, y) + snow * (0.42 + 0.1 * n1(1.4 * x, 1.4 * y))
+        edge = np.hypot(x, y) - (R - 1.5) + 0.35 * n1(x + 9, y) + 0.1 * n2(x, y)
+        hole, edge, top, rip = (q[:, :, None] for q in (hole, edge, top, rip))
+        lay_ = config.fdm_pick(0.06, 0.03) * np.cos(2 * math.pi * Z / 0.6)
+        ice = smax(smax((Z - top) * 0.9, (-hole + lay_) * 0.8, 0.12), (edge + lay_) * 0.8, 0.12)
+        return smin(ice, Z - WATER - rip, 0.1)
+    f.add(Func(sheet, (-R, -R, -0.7), (R, R, ICE + 1.4)))
+    # cracks running out from the holes
+    for (hx, hy, r), n in zip(holes, (4, 4, 5, 9)):
+        for i in range(n):
+            a = 2 * math.pi * (i + rng.uniform(-0.25, 0.25)) / n
+            p, P, wd = A(hx + r * 0.8 * math.cos(a), hy + r * 0.8 * math.sin(a), ICE + 0.12), [], 0.42
+            for m in range(rng.integers(5, 9)):
+                P.append(p)
+                a += rng.uniform(-0.55, 0.55)
+                p = p + A(math.cos(a), math.sin(a), 0) * rng.uniform(1.4, 2.4)
+            f.sub(_limb(P, np.linspace(wd, 0.16, len(P)), 1), k=0.05)
+            q = P[len(P) // 2]
+            f.sub(_limb([q, q + A(math.cos(a + 0.9), math.sin(a + 0.9), 0) * 2.4], [0.28, 0.12], 1), k=0.05)
+    return holes
+
+
+def _slabs(f, holes, sw, seed):
+    """Plates heaved up round the holes, leaning outward, and lumps thrown clear."""
+    rng = np.random.default_rng(seed + 5)
+    low = sw.P[(sw.P[:, 2] > -3) & (sw.P[:, 2] < 9)]
+    done = []
+    for (hx, hy, r), n in zip(holes, (4, 5, 6, 9)):
+        big = r > 7
+        for i in range(n):
+            a = 2 * math.pi * (i + rng.uniform(-0.2, 0.2)) / n + (0.2 if big else 0.9)
+            o = A(math.cos(a), math.sin(a), 0)
+            rx, ry = (rng.uniform(2.6, 3.9), rng.uniform(2.3, 3.4)) if big else (rng.uniform(1.6, 2.3), rng.uniform(1.4, 2.2))
+            tilt = rng.uniform(28, 62)
+            c = A(hx, hy, 0) + o * (r + rx * 0.45) + A(0, 0, ICE + 0.62 * rx * math.sin(math.radians(tilt)))
+            if math.hypot(c[0], c[1]) + rx * 0.5 > 22.6 or np.hypot(*(np.array([-13.0, -11.4]) - c[:2])) < 5.2:
+                continue
+            if np.min(np.linalg.norm(low - c, axis=1)) < (5.0 if big else 3.4) or any(np.linalg.norm(c - q) < 2.9 for q in done):
+                continue
+            done.append(c)
+            Rm = rot_matrix(0, 0, math.degrees(a)) @ rot_matrix(rng.uniform(-14, 14), tilt, 0)
+            t = config.fdm_pick(0.72, 0.85)
+            f.add(_slab(c, Rm, rx, ry, t, seed + 31 * len(done)), k=0.06)
+            foot = c - Rm[:, 2] * 0.9 + o * 0.8  # packed snow and brash under it
+            f.add(Ellipsoid(foot * (1, 1, 0) + A(0, 0, ICE), (rx * 0.75, rx * 0.75, max(c[2] - ICE, 0.7) * 0.85)), k=0.3)
+    for i in range(34):
+        a, q = rng.uniform(0, 2 * math.pi), rng.uniform(7, 21.5)
+        x, y = q * math.cos(a), q * math.sin(a)
+        if min(math.hypot(x - h[0], y - h[1]) - h[2] for h in holes) < 0.5:
+            continue
+        p = lay(f, x, y, 0.15, 3.2)
+        e = rng.uniform(0.45, 1.05)
+        if p[2] < 2.6:
+            f.add(_slab(p, rot_matrix(*rng.uniform(-28, 28, 2), rng.uniform(0, 180)), e, e * 0.8, max(e * 0.6, config.fdm_pick(0.45, 0.6)), seed + 700 + i), k=0.05)
+
+
+def _sled(f):
+    """Sled standing on end in a crack: two runners curled at the front, cross slats, a chest and a bedroll lashed on."""
+    pick = config.fdm_pick
+    # local frame: +y toward the front of the sled, +z out of its deck
+    y = _n(A(-0.30, -0.34, 1.0))
+    z = _n(A(0.66, -0.62, 0.0) - y * (A(0.66, -0.62, 0.0) @ y))
+    L = Local((-14.6, -10.4, ICE), np.stack([np.cross(y, z), y, z], 1))
+    r = pick(0.42, 0.58)
+    f.sub(Ellipsoid(A(-14.4, -10.6, ICE), (3.8, 2.6, 1.0), rot_matrix(0, 0, 45)), k=0.15)
+    for s in (-1, 1):
+        f.add(_limb([L.p(q) for q in ((s * 2.5, -2.4, -1.2), (s * 2.5, 4.0, -1.2), (s * 2.5, 9.6, -1.2), (s * 2.5, 12.2, -0.3), (s * 2.4, 12.6, 1.4), (s * 2.3, 11.2, 1.9))], [r * pick(1.15, 1.25)] * 6, 8), k=0.05)
+        f.add(_limb([L.p((s * 2.3, -2.4, 0.2)), L.p((s * 2.3, 10.8, 0.2))], [r, r], 2), k=0.05)
+        for q in (0.8, 4.4, 8.0):
+            f.add(L.cone((s * 2.5, q, -1.2), (s * 2.3, q, 0.2), r), k=0.08)
+    f.add(L.box((0, 4.4, 0.05), (2.35, 5.9, pick(0.3, 0.45)), 0.1), k=0.05)
+    for i in range(8):  # slats
+        f.add(L.box((0.12 * (-1) ** i, -1.0 + 1.55 * i, 0.4), (2.95 + 0.15 * math.sin(3 * i), 0.62, pick(0.34, 0.5)), 0.12, rot_matrix(0, 0, 3 * math.sin(5 * i))), k=0.03)
+    f.add(_limb([L.p((-2.3, 11.9, 0.9)), L.p((2.3, 11.9, 0.9))], [r * pick(1.05, 1.2)] * 2, 2), k=0.05)
+    # chest
+    f.add(L.box((0.1, 2.6, 2.1), (1.95, 2.1, 1.5), 0.15), k=0.04)
+    f.add(L.ell((0.1, 2.6, 3.5), (2.05, 2.2, 0.75)), k=0.1)
+    for q in (1.2, 4.0):
+        f.add(L.box((0.1, q, 2.35), (2.12, 0.3, 1.75), 0.12), k=0.05)
+    f.add(L.box((0.1, 0.45, 3.0), (0.42, 0.22, 0.5), 0.1), k=0.05)
+    # bedroll across, its end a spiral
+    a, b = A(-2.7, 6.9, 2.1), A(2.8, 6.9, 2.1)
+    f.add(L.cone(a, b, 1.5), k=0.05)
+    f.sub(L.box((-4.55, 6.9, 2.1), (1.3, 2, 2)), k=0.1)
+    f.sub(L.box((4.65, 6.9, 2.1), (1.3, 2, 2)), k=0.1)
+    if not config.FDM:
+        for x in (-3.25, 3.35):
+            f.sub(_limb([L.p((x, 6.9 + (0.2 + 0.085 * w) * math.cos(w), 2.1 + (0.2 + 0.085 * w) * math.sin(w))) for w in np.linspace(0, 13, 40)], [0.13] * 2, 1), k=0.03)
+    for x in (-1.6, 1.7):  # straps
+        P = [L.p((x, 6.9 + 1.55 * math.cos(w), 2.1 + 1.55 * math.sin(w))) for w in np.linspace(-0.9, math.pi + 0.9, 14)]
+        f.add(_limb(P, [pick(0.3, 0.42)] * 2, 2), k=0.05)
+    for s in (-1, 1):  # lashing crossed over the chest
+        f.add(_limb([L.p(q) for q in ((-s * 2.7, 0.2, 0.6), (-s * 2.05, 0.7, 3.2), (0.1, 2.6, 4.3), (s * 2.2, 4.6, 3.2), (s * 2.7, 5.0, 0.6))], [pick(0.28, 0.42)] * 2, 6), k=0.06)
+    # snapped trace, trailing over the ice
+    P = [L.p((0, 12.0, 0.9)), L.p((0.2, 11.0, 3.2)), L.p((0.5, 7.0, 5.2))]
+    f.add(_limb(P, [pick(0.34, 0.5)] * 3, 7), k=0.08)
+    f.add(_limb([P[-1], L.p((0.4, 5.6, 4.6)), L.p((0.1, 4.6, 4.0))], [pick(0.34, 0.5)] * 3, 5), k=0.08)
+    f.add(Ellipsoid(A(-14.8, -10.6, 0.6), (4.2, 3.4, 1.6), rot_matrix(0, 0, 45)), k=0.5)  # slush it stands in
+
+
+def _tracks(f):
+    """Boot prints from the sled over the edge."""
+    p, a = A(-9.6, -13.4, 0), math.radians(-52)
+    for i in range(5):
+        d = A(math.cos(a), math.sin(a), 0)
+        n = A(-d[1], d[0], 0)
+        q = p + n * (0.85 if i % 2 else -0.85)
+        if math.hypot(q[0], q[1]) < 21.6:
+            z = lay(f, q[0], q[1], 0.0, 3.0)[2]
+            R = np.stack([d, n, A(0, 0, 1.0)], 1)
+            for o, s in ((0.62, (1.0, 0.66, 0.62)), (-0.85, (0.58, 0.55, 0.62))):
+                f.add(Ellipsoid(q * (1, 1, 0) + d * o + A(0, 0, z - 0.1), (s[0] + 0.5, s[1] + 0.5, 0.42), R), k=0.15)
+            for o, s in ((0.62, (1.0, 0.66, 0.62)), (-0.85, (0.58, 0.55, 0.62))):
+                f.sub(Ellipsoid(q * (1, 1, 0) + d * o + A(0, 0, z + 0.12), s, R), k=0.05)
+        p = p + d * 3.0
+        a += 0.13
 
 
 def build(seed=1093):
-    D = META["diam"]
-    R, H, R_top = base_dims(D)
-    h = config.vox(0.15)
-    Z = lambda z: H + z  # noqa: E731
-    rng = np.random.default_rng(seed)
-    rf = config.r_feature
-    hole = np.array([-4.0, -4.0])
-    # spine: from the tail, curving across the ice, to the reared head out of the hole
-    ctrl = [np.array([12.0, -12.0, Z(2.6)]), np.array([22.0, 8.0, Z(3.0)]), np.array([-8.0, 20.0, Z(3.0)]),
-            np.array([-12.0, 6.0, Z(3.2)])]
-    tail = [_cubic(ctrl, t) for t in np.linspace(0, 1, 26)]
-    rear = [_cubic([tail[-1], np.array([-14.0, 0.0, Z(3.5)]), np.array([-6.0, -2.0, Z(14.0)]), np.array([-3.0, -8.0, Z(22.0)])], t)
-            for t in np.linspace(0, 1, 16)[1:]]
-    body = tail + rear  # tail tip first, head last
-    n = len(body)
-    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, Z(36.0)), h)
-
-    def rad(i):
-        u = i / (n - 1)
-        return 1.2 + 2.6 * u ** 0.7
-    segs = []
-    for i in range(0, n - 1):
-        a, b = body[i], body[i + 1]
-        f.add(Cone(a, b, rad(i) * 0.9, rad(i + 1) * 0.9), k=0.4)
-    for i in range(1, n - 1, 2):  # armour: an overlapping dorsal plate (tergite) and a ventral plate per segment
-        tg = _n(body[i + 1] - body[i - 1])
-        sd = _n(np.cross(tg, (0, 0, 1))) if abs(tg[2]) < 0.95 else np.array([1.0, 0, 0])
-        up = _n(np.cross(sd, tg))
-        if up[2] < 0:
-            up, sd = -up, -sd
-        r = rad(i)
-        seg = np.linalg.norm(body[min(i + 1, n - 1)] - body[i - 1]) * 0.5 + 0.6
-        Fp = np.stack([sd, tg, up], 1)
-        tgc = body[i] + up * r * 0.3 - tg * seg * 0.15  # shifted tailward so each plate overlaps the next
-        f.add(Ellipsoid(tgc, (r * 1.15, seg * 0.95, r * 0.95), Fp), k=0.3)
-        f.add(Ellipsoid(tgc - tg * seg * 0.7 + up * r * 0.15, (r * 1.08, 0.62, r * 0.7), Fp), k=0.2)  # its thickened trailing lip
-        f.add(Ellipsoid(body[i] - up * r * 0.55, (r * 0.85, seg * 0.8, r * 0.45), Fp), k=0.2)  # ventral plate (sternite)
-        f.sub(Torus(body[i] + tg * seg * 0.62, tg, r * 1.1, config.fdm_pick(0.28, 0.36)), k=0.15)  # the joint between segments
-        segs.append((i, tg, r))
-    # ---- back fins: two rows of sharp, flared, ribbed heat plates, tallest on the reared section
-    for i, tg, r in segs:
-        if i < 4:
-            continue
-        sd = _n(np.cross(tg, (0, 0, 1))) if abs(tg[2]) < 0.95 else np.array([1.0, 0, 0])
-        up = _n(np.cross(sd, tg))
-        if up[2] < 0:
-            up, sd = -up, -sd
-        reared = max(0.0, (body[i][2] - Z(4.0)) / 16.0)
-        ln = 1.4 + 1.6 * (i / (n - 1)) + 1.8 * min(reared, 1.0)
-        for sg in (-1, 1):
-            b0 = body[i] + up * r * 0.75 + sd * sg * r * 0.45
-            d = _n(up + sd * sg * 0.55 - tg * 0.35)
-            nn = _n(np.cross(d, tg))
-            tip = b0 + d * ln - tg * 0.4
-            zz = _n(tip - b0)
-            xx = _n(np.cross(nn, zz))
-            Mf = np.stack([xx, nn, zz], 1)
-            tf = config.fdm_pick(0.5, 0.6)
-            f.add(Box(b0 + zz * ln * 0.3, (1.15, tf, ln * 0.32), tf * 0.95, Mf), k=0.15)  # broad lower blade
-            f.add(Box(b0 + zz * ln * 0.66, (0.7, tf * 0.9, ln * 0.22), tf * 0.85, Mf), k=0.12)  # narrowing upper blade
-            f.add(Cone(b0 + zz * ln * 0.8, tip + zz * 0.3, tf * 0.95, rf(0.32)), k=0.08)  # the sharp point
-            for sg2 in (-1, 1):  # raised ribs fanning up each face
-                for xo in (-0.55, 0.0, 0.55):
-                    f.add(Cone(b0 + xx * xo * 1.3 + nn * sg2 * tf * 0.9, b0 + zz * ln * 0.75 + xx * xo * 0.4 + nn * sg2 * tf * 0.7, 0.24, 0.18), k=0.06)
-    # ---- legs on the grounded segments
-    ground = H + 0.4
-    for i, tg, r in segs:
-        if body[i][2] > Z(6.0) or i < 2:
-            continue
-        sd = _n(np.cross(tg, (0, 0, 1)))
-        for sg in (-1, 1):
-            hip = body[i] + sd * sg * r * 0.85 + np.array([0, 0, -0.4])
-            phase = ((i // 2) + (0 if sg > 0 else 1)) % 2  # alternating gait: one leg swings forward, the next back
-            yaw = math.degrees(math.atan2((sd * sg)[1], (sd * sg)[0] * 1.0)) + (18.0 if phase else -14.0) * sg
-            lift = phase and (i // 2) % 3 == 0  # every few, a leg raised mid-stride
-            pts = _limb_points(hip, 1, yaw, 0.0, [0.8, 1.7, 1.5, 1.3], [26.0 if lift else 20.0, 20.0], ground + (0.9 if lift else 0.0), tar_rel=20.0)
-            if max(np.hypot(*p[:2]) for p in pts) > R_top - 1.4:
-                continue
-            rj = [0.8, 0.7, 0.58, 0.48, 0.42]
-            for j in range(len(pts) - 1):
-                f.add(Cone(pts[j], pts[j + 1], max(rj[j], rf(0.36)), max(rj[j + 1], rf(0.36))), k=0.06 if j else 0.3)
-            for j in range(1, len(pts) - 1):
-                f.add(Sphere(pts[j], rj[j] * 1.25), k=0.08)  # knobbed joints
-            tipd = _n(pts[-1] - pts[-2])
-            f.add(Cone(pts[-1], pts[-1] + _n(tipd + np.array([0, 0, -0.6])) * 0.8, rf(0.38), rf(0.3)), k=0.05)  # hooked claw
-    # ---- head: broad armoured head, brow plate, mandibles, gaping toothed mouth, antennae
-    hc = body[-1]
-    hd = _n(body[-1] - body[-3])
-    fwd = _n(hd + np.array([0, -1.0, -0.6]))
-    up = _n(np.cross(np.cross(fwd, (0, 0, 1)), fwd))
-    if up[2] < 0:
-        up = -up
-    side = _n(np.cross(fwd, up))
-    Fh = np.stack([side, fwd, up], 1)
-    P = lambda q: hc + Fh @ np.asarray(q, float)  # noqa: E731
-    f.add(Ellipsoid(P((0, 1.4, 0.3)), (3.8, 3.4, 2.8), Fh), k=0.8)
-    f.add(Ellipsoid(P((0, 2.4, 1.8)), (3.4, 2.4, 0.9), Fh), k=0.4)  # brow plate
-    f.sub(Ellipsoid(P((0, 4.3, -0.5)), (2.8, 2.0, 2.0), Fh), k=0.3)  # a wide gaping mouth
-    f.sub(Ellipsoid(P((0, 2.4, -0.5)), (1.6, 2.0, 1.3), Fh), k=0.3)  # the throat beyond it
-    for j in range(3):  # ribbed throat
-        f.add(Torus(P((0, 2.9 - 0.6 * j, -0.5)), Fh @ np.array([0, 1.0, 0]), 1.45 - 0.15 * j, 0.22), k=0.05)
-    for ring, (yy, rr, nt) in enumerate(((3.9, 2.4, 12), (3.2, 1.7, 9))):  # two rings of teeth
-        for j in range(nt):
-            a = 2 * math.pi * (j + 0.5 * ring) / nt
-            q = P((rr * math.cos(a), yy, -0.5 + rr * 0.8 * math.sin(a)))
-            f.add(Cone(q, P((rr * 0.6 * math.cos(a), yy + 0.4, -0.5 + rr * 0.5 * math.sin(a))), 0.42, rf(0.3)), k=0.04)
-    for sx in (-1, 1):
-        for j, (ex, ez, er) in enumerate(((1.9, 1.3, 0.62), (2.5, 0.6, 0.45))):  # two pairs of domed eyes in sockets
-            f.sub(Sphere(P((sx * ex, 3.25, ez)), er * 1.3), k=0.1)
-            f.add(Sphere(P((sx * ex, 3.05, ez)), er), k=0.05)
-        m0 = P((sx * 2.8, 3.2, -0.9))
-        m1 = P((sx * 4.4, 6.4, -0.6))
-        m2 = P((sx * 3.4, 8.8, -0.7))
-        m3 = P((sx * 0.9, 9.4, -0.9))
-        f.add(Cone(m0, m1, 1.45, 1.1), k=0.3)  # huge sickle mandibles, gaping wide
-        f.add(Cone(m1, m2, 1.1, 0.75), k=0.08)
-        f.add(Cone(m2, m3, 0.75, rf(0.36)), k=0.06)
-        for t in (0.3, 0.7):  # teeth along the inner edge
-            q = m1 + (m2 - m1) * t
-            f.add(Cone(q, q + Fh @ np.array([-sx * 1.1, 0.2, 0]), 0.45, rf(0.3)), k=0.04)
-        f.apply_ops([(o, p_, kk if j == 0 else 0.03) for j, (o, p_, kk) in enumerate(bezier_tube_ops(
-            P((sx * 1.2, 2.4, 2.4)), P((sx * 2.4, 3.2, 4.6)), P((sx * 3.6, 1.6, 5.6)), 0.5, rf(0.38), n=8, k=0.1))])  # antennae sweeping back
-    # ---- a tapered tail with spines and two cerci
-    t0, t1 = body[0], body[2]
-    td = _n(t0 - t1)
-    tsd = _n(np.cross(td, (0, 0, 1)))
-    f.add(Cone(t0, t0 + td * 3.6 + np.array([0, 0, 0.6]), rad(0) * 0.9, rf(0.35)), k=0.3)
-    for j in range(3):
-        q = t0 + td * (0.6 + 1.0 * j)
-        f.add(Cone(q + np.array([0, 0, 0.6]), q + np.array([0, 0, 1.6 - 0.25 * j]) + td * 0.4, 0.45, rf(0.3)), k=0.06)  # dorsal spines
-    for sg in (-1, 1):
-        q = t0 + td * 3.0 + np.array([0, 0, 0.4])
-        f.add(Cone(q, q + _n(td + tsd * sg * 0.8) * 2.0 + np.array([0, 0, 0.3]), 0.42, rf(0.3)), k=0.06)  # cerci
-    # ---- the broken ice hole where the body breaks out
-    hc2 = np.array([-11.5, 1.0, Z(0.0)])
-    f.add(Torus(hc2 + np.array([0, 0, 0.6]), (0, 0, 1), 5.0, 1.2), k=0.6)
-    def pool(X, Y, Zz):  # meltwater pooled round the hole: a flat sheet with a low wall at its edge
-        e = np.sqrt(((X - hc2[0]) / 8.0) ** 2 + ((Y - hc2[1]) / 7.2) ** 2) - 1.0
-        return np.maximum(e * 7.2, np.maximum(Zz - Z(0.5), (H - 0.6) - Zz))
-    f.add(Func(pool, (hc2[0] - 8.0, hc2[1] - 7.2, H - 0.6), (hc2[0] + 8.0, hc2[1] + 7.2, Z(0.5))), k=0.4)
-    for R0 in (6.2, 7.0):
-        f.add(Torus(hc2 + np.array([0, 0, 0.45]), (0, 0, 1), R0, config.fdm_pick(0.33, 0.45)), k=0.1)  # ripples on it
-    for j in range(10):  # broken shards heaved up round the rim, tilted outward, sharp-edged
-        a = 2 * math.pi * j / 10 + rng.uniform(-0.15, 0.15)
-        q = hc2 + np.array([5.4 * math.cos(a), 5.4 * math.sin(a), 1.0])
-        Rr = _frame_z(np.array([math.cos(a) * rng.uniform(0.7, 1.3), math.sin(a) * rng.uniform(0.7, 1.3), 1.0]))
-        sz = np.array([rng.uniform(1.2, 2.0), rng.uniform(0.7, 1.1), rng.uniform(0.45, 0.7)])
-        f.add(Box(q, sz, 0.15, Rr), k=0.12)
-    for j in range(4):  # steam curling up off the warm body where it breaks the ice
-        a = 2 * math.pi * j / 4 + 0.7
-        q0 = hc2 + np.array([4.2 * math.cos(a), 4.2 * math.sin(a), 1.0])
-        for k_ in range(4):
-            q = q0 + np.array([0.5 * math.cos(a + k_), 0.5 * math.sin(a + k_), 1.1 * k_])
-            f.add(Sphere(q, 0.75 + 0.15 * k_), k=0.45)
-    Zg = f.grid()[2]
-    X, Y, _ = f.grid()
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    f.d = np.maximum(f.d, np.sqrt(np.broadcast_to(X, f.d.shape) ** 2 + np.broadcast_to(Y, f.d.shape) ** 2) - (R_top - 0.3)).astype(np.float32)
     global HEAD_TOP
-    tp = f.surface_point(hc, (0, 0, 1), t_max=8.0)
-    HEAD_TOP = float(tp[2] - H) if tp is not None else float(hc[2] + 3.0 - H)
-    m_fig = f.to_manifold()
-    parts = m_fig.decompose()
-    if len(parts) > 1:
-        m_fig = max(parts, key=lambda q: q.volume())
-    # ---- ice slabs
-    gops = []
-    for _ in range(5):
-        a, r = rng.uniform(0, 2 * math.pi), rng.uniform(12.0, 20.0)
-        gops.append(("add", Box((r * math.cos(a), r * math.sin(a), Z(0.2)), np.array([2.0, 1.4, 0.5]), 0.2, _frame_z(np.array([rng.normal() * 0.2, rng.normal() * 0.2, 1.0]))), 0.1))
-    gf = field_from_ops(gops, config.vox(0.12), pad=0.8)
-    Xg, Yg, Zg = gf.grid()
-    gf.d = np.maximum(gf.d, (H - 0.6) - np.broadcast_to(Zg, gf.d.shape)).astype(np.float32)
-    gf.d = np.maximum(gf.d, np.sqrt(Xg ** 2 + Yg ** 2) - (R_top - 0.4)).astype(np.float32)
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + gf.to_manifold() + m_fig
-
-
-def _rz(deg):
-    a = math.radians(deg)
-    return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+    D = META["diam"]
+    R = base_dims(D)[0]
+    f = new_field(D, 46.0, config.fdm_pick(0.115, 0.13))
+    sw = _spine()
+    J = _joints(sw)
+    holes = _ice(f, sw, R, seed)
+    _tracks(f)
+    _slabs(f, holes, sw, seed)
+    _sled(f)
+    _body(f, sw, J, seed)
+    _plates(f, sw, J)
+    _legs(f, sw, J)
+    _tail(f, sw)
+    _head(f)
+    f.d -= config.fdm_pick(0.035, 0.065)  # a little thicker all over: claws, spurs, rims and lashings
+    HEAD_TOP = float(HD.p((0, 1.0, 4.6))[2])
+    return finish(f, D, config.vox(0.0155))
 
 
 def measure_height(m):
-    """Top of the reared head above the base top."""
+    """Top of the head shield above the base top (antennae excluded)."""
     return HEAD_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_remorhaz.py",
 #  "items": [
-#   {"id": "detail:young_remorhaz", "name": "Young Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/young_remorhaz.jpg", "hp": 93, "armor_class": 14, "challenge": 5.0, "stat_block": "Young Remorhaz (Monster Manual 2014)", "engraved": "HP 93",
+#   {"id": "detail:young_remorhaz", "name": "Young Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.2, "preview": "dnd-minis/previews/detail/young_remorhaz.jpg", "hp": 93, "armor_class": 14, "challenge": 5.0, "stat_block": "Young Remorhaz (Monster Manual 2014)", "engraved": "HP 93",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "damage": ["fire", "piercing"],
 #     "environment": ["arctic", "mountain"],
-#     "features": ["antennae", "heat fins", "mandibles", "many legs", "segmented body"],
+#     "features": ["antennae", "broken ice", "heat plates", "mandibles", "many legs", "segmented body"],
+#     "gear": ["sled"],
 #     "immunity": ["cold", "fire"],
-#     "pose": ["reared out of the ice, jaws gaping"],
+#     "pose": ["breaching through lake ice in three places, bending down to strike"],
 #     "race": ["remorhaz"],
 #     "role": ["ambusher"],
-#     "weapons": ["bite"]}}
+#     "weapons": ["bite", "mandibles"]}}
 #  ]}
 # ///
