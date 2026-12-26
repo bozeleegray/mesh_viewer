@@ -475,7 +475,7 @@ def _library(rng):
     seg = _rib(0, 1, 30.0) ^ box(-9, 9, -60, 60, RIB_Z + 3, 99)
     x0, y0, z0, x1, y1, z1 = seg.bounding_box()
     sunk.append(seg.translate((-(x0 + x1) / 2, -(y0 + y1) / 2, -(z0 + z1) / 2)).rotate((0, 90, 24)).translate((25.4, -8.8 - 6.4, 1.0)))
-    sunk += [block(x, y, 0.5, s, rng) for x, y, s in ((8.4, -15.8, 3.2), (12.0, -17.2, 2.4), (-5.0, -15.6, 2.4), (28.0, -4.4, 2.8), (-27.4, -15.0, 3.2), (-26.4, -11.4, 2.2))]
+    sunk += [block(x, y, 0.5, s, rng) for x, y, s in ((4.8, -16.8, 3.2), (22.6, -16.4, 2.4), (-5.0, -15.6, 2.4), (28.0, -4.4, 2.8), (-27.4, -15.0, 3.2), (-28.0, -11.4, 2.2))]
     body = _tilt(U(sunk)) ^ box(-hx, hx, -hy, hy, PH - 0.8, 120)
     # level slabs for figures: broken pieces of paving that settled flat
     pads = []
