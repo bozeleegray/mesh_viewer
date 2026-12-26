@@ -499,9 +499,9 @@ def _slabs(f, rng):
             v = a / 1.6 + 0.5 * np.mod(k, 2) + 0.2 * ph
             e = np.minimum(np.minimum(u - k, 1 - (u - k)), np.minimum(v - np.floor(v), 1 - (v - np.floor(v))))
             cob = 0.45 * np.sqrt(np.clip(1 - (1 - np.clip(e / 0.35, 0, 1)) ** 2, 0, 1)) * _smoothstep(-0.4, 0.1, b)
-            j = 0.35 * np.sin(2.3 * a + ph) + 0.2 * np.sin(5 * a + ph)
+            j = pick(1.0, 0.3) * (0.35 * np.sin(2.3 * a + ph) + 0.2 * np.sin(5 * a + ph))
             back = pick(0.15, 0.05) * np.sin(4 * c + ph) * np.sin(3 * a)
-            return smax(smax(np.abs(a) - w - 0.25 * np.sin(2.1 * c + ph), np.maximum(b - 0.35 - cob, -1.05 - b - back), 0.3), np.abs(c) - l - j, 0.35) * 0.7
+            return smax(smax(np.abs(a) - w - 0.25 * np.sin(2.1 * c + ph), np.maximum(b - 0.35 - cob, -1.05 - b - back), 0.3), np.abs(c) - l - j, pick(0.35, 0.7)) * 0.7
         f.add(_in(Local(F.p((x, y, 2.7)), F.R @ M), slab, (-3, -1.5, -3.8), (3, 1.2, 3.8)), k=0.12)
     for i in range(pick(28, 15)):                                                    # loose cobbles and clods
         a = rng.uniform(0, 2 * math.pi)
