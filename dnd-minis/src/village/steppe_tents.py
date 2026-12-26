@@ -29,6 +29,7 @@ from village.steppe_kit import (GP, bed, bedroll, bow, bowl, cart2, chest, cloud
                                 felt_rug, frame, grass_plate, hearth_ring, low_table, pot_tripod, quiver, roof_profile,
                                 rope_coil, round_rug, saddle, saddle_blanket, standard, tent_wall)
 from village.vkit import G, T, U, box, cyl, rod
+from village.vkit_fit import make_room
 
 
 def _clip(m, h):
@@ -88,6 +89,7 @@ def small_tent(seed=164):
     R, hw, dw, dh = 9.2, 12.0, 5.0, 10.0
     ri, zt = R - T, GP + hw
     wall, _ = tent_wall(R, hw, dw, dh, rng, seams=4, bands=(0.3, 0.75), leaves=False)
+    wall = wall ^ box(-20, 20, -20, 20, -1, zt)          # the door frame is taller than this low wall: level under the roof (#1649)
     # rolled felt door flap tied up over the opening
     fr = fdm_pick(1.0, 1.2)
     flap = Manifold.cylinder(dw + 1.6, fr, fr, 16).rotate((0, 90, 0)).translate((-dw / 2 - 0.8, -R - 1.1, GP + dh - 0.6))
@@ -226,6 +228,7 @@ def _decorated_crown(crown_z, cav):
     return U(parts) - cav
 
 
+@make_room(("base", "roof"))
 def great_tent(seed=165):
     rng = np.random.default_rng(seed)
     hp = 1.5 * G

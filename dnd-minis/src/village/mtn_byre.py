@@ -9,6 +9,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.mountain import _stone, drystone_walls, rune_band, slate_roof
 from village.vkit import FLOOR, G, T, D, U, _planks, box, cyl, cyl_x, cyl_y, on_face, prism, rod
+from village.vkit_fit import make_room
 
 SLOPE_Z0, SLOPE_Z1 = 2.0, 13.0          # ground height at the front and back edge of the plate
 HALF = G - 0.8                          # plate half-size (49.2 mm plate on a 2x2 footprint)
@@ -190,6 +191,7 @@ def wattle_hurdle(px, ya, yb, z0, z1):
     return U(parts)
 
 
+@make_room(("byre", "roof"))
 def goat_byre(seed=179):
     """Dry-stone goat byre dug into a hillside. The rocky slope rises 11 mm from front to back; the
     side walls stand on a stepped foundation (3 mm risers, 3.2 mm proud) that climbs with it, and the back wall is half buried.

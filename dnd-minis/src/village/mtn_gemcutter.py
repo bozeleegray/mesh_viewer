@@ -19,6 +19,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.mountain import _stone, drystone_walls, slate_roof
 from village.mtn_shrine import band_cut
 from village.vkit import (FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, door_leaf, floor_flags, on_face, rod)
+from village.vkit_fit import make_room
 
 W, DP, HW = 42.0, 38.0, 36.0
 YC = 4.0
@@ -290,6 +291,7 @@ def tool_rail():
 
 
 # ------------------------------------------------------------------ builder
+@make_room(("walls", "roof"))
 def gemcutter(seed=185):
     """Gem Cutter's Shop (#185), 2x2: dry-stone shop with barred windows, an iron-bound plank door
     open against the front wall under a runed lintel, an L-shaped stone counter with a lapidary

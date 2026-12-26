@@ -602,6 +602,7 @@ Figures tagged `any` are listed once, at the end.
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Scout Captain | `scout_captain` | npc | M | assigned |
@@ -725,6 +726,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Wagon Driver | `wagon_driver` | npc | M | assigned |
 
 ## hills
 

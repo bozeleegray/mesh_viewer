@@ -11,6 +11,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import G, T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, lashing, plank_platform, round_pile
 from village.swamp import (WATER, _hearth, _jar, _reed_mat, _ridge_bands, _sack, _wattle_house, lily_pad,
                            punt, reeds, water_plate)
@@ -134,6 +135,7 @@ def _barrel(x, y, z, r, h):
 
 
 # ------------------------------------------------------------------ Swamp Herbalist (#306)
+@make_room(("base", "hut"))
 def swamp_apothecary(seed=306):
     """Swamp Herbalist (2x2): a wattle hut on six braced log piles in a water base. The plank
     platform (separate print) carries the hut and an open front porch with a pole drying rack hung
@@ -259,6 +261,7 @@ def _raft_log(x0, x1, y, z, r, rng):
     return D(log, cuts)
 
 
+@make_room(("base", "roof"))
 def raft_house(seed=307):
     """Floating Raft House (2x2): a wattle cabin on a raft of nine lashed logs floating in a water
     base. Two cross logs bind the raft at the bow and stern with rope lashings; a split-plank deck

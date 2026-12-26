@@ -9,6 +9,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.mountain import _stone, drystone_texture
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, prism, rod
+from village.vkit_fit import make_room
 
 HALF = 12.5          # base plate and top platform half-size: the platform takes a 25 mm base
 
@@ -72,6 +73,7 @@ def _plate_boulder(x, y, r, zg, rng):
     return Manifold.batch_hull(pts) ^ box(x - 3 * r, x + 3 * r, y - 3 * r, y + 3 * r, zg - 0.5, 100)
 
 
+@make_room(("tower", "flame"))
 def beacon(seed=181):
     """Square dry-stone signal tower, 1x1. A 19 mm shaft with big corner quoins rises from a rocky
     plate (gravel and low boulders) to a 25 mm square flagstone platform (a 25 mm base stands on it)

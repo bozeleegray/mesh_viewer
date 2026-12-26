@@ -26,6 +26,7 @@ from village.vkit import CLEAR, FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboa
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import lattice_screen
 from village.vkit import vgroove
+from village.vkit_fit import make_room
 
 H3 = 38.1 - 0.3
 CY = 2.0
@@ -392,6 +393,7 @@ def _top(z_wall, seed):
     return U([roof] + orn)
 
 
+@make_room(("base", "tier1"), ("tier1", "tier2"), ("tier2", "top"), limit=130)
 def jp_castle_keep(seed=237):
     rng = np.random.default_rng(seed)
     za = fdm_pick(1.0, 1.6)

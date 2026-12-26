@@ -25,6 +25,7 @@ from detailkit import config
 from detailkit.config import fdm_pick
 from village.desert_kit import PH, cushion, jar, low_table, pebbles, rug, rug_stack, sand_plate, wall_rug
 from village.vkit import G, D, U, box, cyl, cyl_x, cyl_y, rod
+from village.vkit_fit import make_room
 
 NT_Y = 1.5                    # tent centre (y)
 NT_HX, NT_HY = 20.5, 14.5     # eave half-sizes
@@ -303,6 +304,7 @@ def _nt_cover(rng):
     return cover.translate((0, NT_Y, 0))
 
 
+@make_room(("base", "cover"))
 def desert_nomad_tent(seed=286):
     rng = np.random.default_rng(seed)
     base = _nt_base(rng)
