@@ -154,6 +154,9 @@ def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     import crypt
     if spec["render"] in crypt.RENDERS:          # barrow and crypt (#45)
         return crypt.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import infernal
+    if spec["render"] in infernal.RENDERS:       # Infernal Citadel (#1447)
+        return infernal.draw_area(cv, ctx, kind, g, spec, idx, lowink)
     import chasm
     if spec["render"] in chasm.RENDERS:          # cliffs, chasms and canyons (#39, #43, #47)
         return chasm.draw_area(cv, ctx, kind, g, spec, idx, lowink)

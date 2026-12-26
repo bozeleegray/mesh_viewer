@@ -158,6 +158,8 @@ def ground_texture(cv, ctx):
     base = m.base
     if base in ("forest_floor", "grass", "ridge_top"):
         hi, lo, dark = C["canopy_light"], C["dirt"], C["canopy_dark"]
+    elif base == "ash":
+        hi, lo, dark = C["paper"], C["lava"], C["ash_dark"]
     elif base in ("sand", "snow"):
         hi, lo, dark = C["paper"], C["stone"], C["stone_dark"]
     else:

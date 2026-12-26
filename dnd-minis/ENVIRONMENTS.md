@@ -428,7 +428,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (155)
+## forest (156)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -447,6 +447,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
@@ -588,7 +589,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (109)
+## grassland (110)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -603,6 +604,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
@@ -702,7 +704,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (108)
+## hills (109)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -717,6 +719,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -1058,7 +1061,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## nine-hells (22)
+## nine-hells (23)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1066,6 +1069,7 @@ Figures tagged `any` are listed once, at the end.
 | Barbed Devil | `barbed_devil` | monster | M | srd |
 | Bearded Devil | `bearded_devil` | monster | M | srd |
 | Bone Devil | `bone_devil` | monster | L | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cambion | `cambion` | monster | M | assigned |
 | Cerberus | `cerberus` | monster | L | repo |
 | Chain Devil | `chain_devil` | monster | M | srd |
@@ -1330,7 +1334,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (70)
+## swamp (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1345,6 +1349,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bullywug | `bullywug` | monster | M | repo |
+| Bullywug Bog Sage | `bullywug_bog_sage` | monster | M | variant |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -1405,7 +1410,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 
-## temple (49)
+## temple (50)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1417,6 +1422,7 @@ Figures tagged `any` are listed once, at the end.
 | Bennu | `bennu` | monster | M | repo |
 | Biwa-bokuboku | `biwa_bokuboku` | monster | M | repo |
 | Bone Naga | `bone_naga` | monster | L | repo |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
 | Gargoyle | `gargoyle` | monster | M | srd |
@@ -1773,7 +1779,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (80)
+## water (81)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1789,6 +1795,7 @@ Figures tagged `any` are listed once, at the end.
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Bronze Dragon Wyrmling | `bronze_dragon_wyrmling` | monster | M | srd |
 | Bullywug | `bullywug` | monster | M | repo |
+| Bullywug Bog Sage | `bullywug_bog_sage` | monster | M | variant |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chinese Dragon | `chinese_dragon` | monster | L | repo |
