@@ -474,6 +474,7 @@ HP = {
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
     "hippopotamus": "HP 82",
+    "giant_ape": "HP 168",  # SRD 5.2
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
     "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)

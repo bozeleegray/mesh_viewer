@@ -171,6 +171,7 @@ ENVIRONMENTS = {
     "plesiosaurus": ("repo", ["water", "coast"]),
     "mammoth": ("repo", ["arctic", "grassland"]),
     "hippopotamus": ("assigned", ["grassland", "swamp", "water"]),
+    "giant_ape": ("assigned", ["jungle", "ruins"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),
     "ankylosaurus": ("repo", ["forest", "jungle"]),
