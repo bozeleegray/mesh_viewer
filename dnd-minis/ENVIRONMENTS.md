@@ -220,6 +220,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
+| Colossus | `colossus` | monster | L | assigned |
 | Djinni | `djinni` | monster | L | srd |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
@@ -1192,6 +1193,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
+| Colossus | `colossus` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
@@ -1666,6 +1668,7 @@ Figures tagged `any` are listed once, at the end.
 | Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
+| Colossus | `colossus` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |

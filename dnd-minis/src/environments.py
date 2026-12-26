@@ -34,6 +34,7 @@ ENVIRONMENTS = {
     "grell": ("repo", ["caves", "underdark"]),
     "myconid_sovereign": ("repo", ["caves", "underdark"]),
     "myconid_adult": ("assigned", ["caves", "underdark"]),
+    "colossus": ("assigned", ["coast", "ruins", "urban"]),
     "flumph": ("repo", ["caves", "underdark"]),
     "air_elemental": ("srd", ["laboratory", "mountain", "plane-of-air"]),
     "androsphinx": ("srd", ["desert", "ruins"]),
