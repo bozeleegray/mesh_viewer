@@ -1,5 +1,5 @@
 """Curupira, Small, 25 mm base: the flame-haired guardian of the forest, storming down off a felled tree with the
-woodcutter's axe snapped in two in its fists. Tupi-Guarani (Brazilian) folklore.
+woodcutter's axe snapped in two in its fists. Tupi-Guarani (Brazilian, Latin American) folklore.
 
 Detail pass, sculpted from scratch:
 - Feet: turned backwards, as in the tales: heels to the front, toes behind. One foot grips the log, the other has
@@ -30,7 +30,7 @@ from detailed.gray_ooze import _curve
 from detailed.rusalka import _limb
 from detailed.scarecrow import _frame, _inside, _ribbon, _rope
 
-META = {"name": "Curupira", "diam": 25.0, "size": "S", "height": 19.6, "color": (150, 92, 62)}
+META = {"name": "Curupira", "diam": 25.0, "size": "S", "height": 19.8, "color": (150, 92, 62)}
 TAGS = {"category": "monster", "race": "curupira", "creature_type": "fey", "role": "forest guardian",
         "weapons": ["broken axe"], "gear": ["leaf skirt", "tooth necklace", "feather armband"], "armor": "none",
         "features": ["backward feet", "flaming hair", "red hair", "pointed ears", "pointed teeth", "felled log", "axe",
@@ -162,9 +162,9 @@ def _fist(f, s):
     r = pick(0.33, 0.45)
     for i in range(n):
         h = (i - (n - 1) / 2) * pick(0.56, 0.75)
-        rr = rh + r * 0.8
+        rr = rh + r * 0.62
         P = []
-        for q in (35, 85, 135, 185, 235):
+        for q in (25, 75, 125, 170, 215):
             q = math.radians(q)
             g = 1.18 if 1.2 < q < 1.7 or 2.2 < q < 2.5 else 1.0  # knuckles
             P.append(c + ax * h + (u * math.cos(q) + v * math.sin(q)) * rr * g)
@@ -180,8 +180,8 @@ def _splinters(f, c, d, rng, n):
     for i in range(n):
         a = i * 2.4
         o = (R[:, 0] * math.cos(a) + R[:, 1] * math.sin(a)) * 0.22
-        L = rng.uniform(0.9, 1.9)
-        f.add(Cone(c + o - d * 0.5, c + o * 1.5 + d * L, config.fdm_pick(0.36, 0.56), config.fdm_pick(0.31, 0.5)), k=0.03)
+        L = 0.5 + 1.9 * ((i * 0.618) % 1.0)
+        f.add(Cone(c + o - d * 0.5, c + o * 2.3 + d * L, config.fdm_pick(0.36, 0.56), config.fdm_pick(0.3, 0.5)), k=0.02)
 
 
 def _axe(f, rng):
@@ -224,13 +224,13 @@ def _head(f, rng):
     f.add(H.ell((0, -1.6, -1.75), (0.75, 0.5, 0.45)), k=0.3)  # chin
     for s in (-1, 1):
         f.add(H.ell((s * 1.18, -1.35, -0.42), (0.62, 0.55, 0.5)), k=0.3)  # cheeks lifted by the grin
-        f.sub(H.ell((s * 0.82, -1.98, 0.42), (0.66, 0.5, 0.5)), k=0.15)
-        f.add(H.sphere((s * 0.8, -1.42, 0.4), 0.52), k=0.02)
-        f.add(H.cone((s * 0.22, -1.98, 0.62), (s * 1.0, -1.88, 1.05), 0.34, 0.36), k=0.12)  # scowling brow
-        f.add(H.cone((s * 1.0, -1.88, 1.05), (s * 1.65, -1.2, 1.15), 0.36, 0.25), k=0.12)
-        f.add(_limb([H.p(p) for p in ((s * 0.3, -1.88, 0.05), (s * 0.85, -1.85, -0.07), (s * 1.35, -1.45, 0.2))], [0.17, 0.22, 0.17], 5), k=0.08)
+        f.sub(H.ell((s * 0.84, -1.98, 0.42), (0.74, 0.5, 0.56)), k=0.12)
+        f.add(H.sphere((s * 0.82, -1.42, 0.42), 0.57), k=0.02)
+        f.add(H.cone((s * 0.22, -1.98, 0.82), (s * 1.0, -1.88, 1.25), 0.34, 0.36), k=0.12)  # scowling brow
+        f.add(H.cone((s * 1.0, -1.88, 1.25), (s * 1.7, -1.2, 1.2), 0.36, 0.25), k=0.12)
+        f.add(_limb([H.p(p) for p in ((s * 0.3, -1.88, 0.03), (s * 0.85, -1.85, -0.13), (s * 1.4, -1.45, 0.14))], [0.17, 0.22, 0.17], 5), k=0.08)
         if not config.FDM:
-            f.sub(H.sphere((s * 0.74, -1.95, 0.36), 0.17), k=0.03)
+            f.sub(H.sphere((s * 0.74, -1.98, 0.4), 0.18), k=0.03)
     f.add(H.cone((0, -1.85, 0.5), (0, -2.3, -0.2), 0.32, 0.42), k=0.15)  # broad nose
     for s in (-1, 1):
         f.add(H.ell((s * 0.42, -2.1, -0.25), (0.35, 0.36, 0.28)), k=0.1)
@@ -241,27 +241,27 @@ def _head(f, rng):
     M = [A([1.35 * t, -2.02 + 0.62 * t * t, -1.18 + 0.55 * t * t]) for t in q]
     W = 0.44 * np.sqrt(np.clip(1 - (0.93 * q) ** 4, 0, 1)) + 0.05
     for o, k in ((1, 1), (-1, 1)):
-        f.add(_limb([H.p(m + A([0, 0.1, o * (w + 0.1)])) for m, w in zip(M, W)], [0.2 * H.s] * 11, 3), k=0.12)
-    f.sub(_limb([H.p(m + A([0, 0.0, 0])) for m in M], list(W * H.s), 3), k=0.05)
-    n = pick(8, 5)
+        f.add(_limb([H.p(m + A([0, pick(0.16, 0.24), o * (w + pick(0.16, 0.24))])) for m, w in zip(M, W)], [pick(0.28, 0.42) * H.s] * 11, 3), k=0.12)
+    f.sub(_limb([H.p(m + A([0, 0.0, 0])) for m in M], list(W * H.s), 3), k=pick(0.05, 0.12))
+    n = pick(7, 4)
     for i in range(n):
         t = (i + 0.5) / n * 2 - 1
         t *= 0.88
         w = float(np.interp(t, q, W))
         b = A([1.35 * t, -1.83 + 0.55 * t * t, -1.18 + 0.55 * t * t])
-        L = (0.62 if i in (1, n - 2) else 0.48)
+        L = (0.66 if i in (1, n - 2) else 0.46)
         for o in pick((1, -1), (1,)):
-            x = 0.0 if o > 0 else 0.07
-            f.add(H.cone(b + A([x, 0.05, o * (w + 0.05)]), b + A([x, -0.05, o * (w - L)]), pick(0.2, 0.32), pick(0.1, 0.24)), k=0.02)
+            x = 0.0 if o > 0 else 0.17
+            f.add(H.cone(b + A([x, 0.05, o * (w + 0.05)]), b + A([x, -0.05, o * (w - L)]), pick(0.27, 0.42), pick(0.09, 0.34)), k=0.02)
     # ears: long, pointed, cupped, swept out and back
     for s in (-1, 1):
         P = [H.p(p) for p in ((s * 1.6, 0.1, 0.1), (s * 2.6, 0.45, 0.6), (s * 3.7, 0.9, 1.35), (s * 4.75, 1.35, 2.3))]
         up = H.R @ A([-s * 0.15, -1.0, 0.35])
-        _ribbon(f, P, [0.85, 1.12, 0.82, 0.34], pick(0.42, 0.62), up, k=0.1, n=7)
-        cup = _curve([H.p(p) + _n(up) * 0.47 for p in ((s * 1.95, 0.2, 0.15), (s * 2.7, 0.5, 0.6), (s * 3.75, 0.92, 1.35))], 6)
+        _ribbon(f, P, [0.85, 1.12, 0.82, 0.38], pick(0.46, 0.7), up, k=0.1, n=7)
+        cup = _curve([H.p(p) + _n(up) * pick(0.47, 0.76) for p in ((s * 1.95, 0.2, 0.15), (s * 2.7, 0.5, 0.6), (s * 3.75, 0.92, 1.35))], 6)
         for i, p in enumerate(cup):
             r = 0.55 - 0.3 * i / (len(cup) - 1)
-            f.sub(Ellipsoid(p, (r, 0.24, r), _frame(cup[1] - cup[0], up)), k=0.05)
+            f.sub(Ellipsoid(p, (r, 0.2, r * 1.3), _frame(cup[1] - cup[0], up)), k=0.14)
         f.add(H.ell((s * 1.95, -0.25, -0.25), (0.3, 0.3, 0.4)), k=0.1)
 
 
@@ -269,50 +269,52 @@ def _flames(f, rng):
     """Hair burning upward: tongues that rise from the scalp and are blown back, in layers."""
     pick = config.fdm_pick
     H = HEAD
-    f.add(H.ell((0, 1.1, 1.7), (1.95, 1.9, 1.9)), k=0.35)
-    f.add(H.ell((0, 1.9, 3.3), (1.3, 1.25, 2.0), rot_matrix(-20, 0, 0)), k=0.5)
-    rows = pick(((0.95, 11, 3.2), (0.62, 10, 4.6), (0.3, 7, 6.0), (0.0, 1, 7.4)), ((0.95, 8, 3.2), (0.6, 7, 4.8), (0.25, 4, 6.2)))
+    f.add(H.ell((0, 1.1, 1.6), (1.95, 1.9, 1.8)), k=0.35)
+    f.add(H.ell((0, 2.3, 2.7), (1.25, 1.2, 1.6), rot_matrix(-32, 0, 0)), k=0.5)
+    rows = pick(((1.0, 15, 2.7), (0.7, 11, 4.0), (0.34, 6, 4.7), (0.0, 1, 5.0)), ((0.98, 10, 2.8), (0.6, 7, 4.2), (0.2, 3, 4.9)))
     for lev, n, L in rows:
         for i in range(n):
             a = 2 * math.pi * (i + 0.5 * (n % 2)) / n + rng.uniform(-0.1, 0.1)
             e = A([math.sin(a), -math.cos(a), 0])
             fr = max(-e[1], 0)  # 1 at the forehead
-            root = A([1.95 * lev * e[0], 0.55 + 1.75 * lev * e[1], 1.35 + 1.15 * math.sqrt(1 - 0.9 * lev ** 2) + 0.2 * fr])
-            ln = L * rng.uniform(0.85, 1.2) * (0.8 if fr > 0.5 and lev > 0.8 else 1)
-            w = 0.38 * (-1) ** i * rng.uniform(0.7, 1.3)
-            side = A([math.cos(a), math.sin(a), 0])
-            P = [root - e * 0.4 - A([0, 0, 0.5]),
-                 root + e * 0.45 + A([0, 0.05 * ln, 0.27 * ln]) + side * w,
-                 root + e * 0.55 * lev + A([0, 0.2 * ln, 0.56 * ln]) - side * w,
-                 root + e * 0.55 * lev + A([0, 0.36 * ln, 0.8 * ln]) + side * w * 0.8,
-                 root + e * 0.8 * lev + A([0, 0.42 * ln, 1.02 * ln]) + side * w * 1.8]
-            r = 0.72 + 0.05 * L
-            f.add(_limb([H.p(p) for p in P], [r * 0.9, r, r * 0.8, pick(0.5, 0.65), pick(0.3, 0.5)], 7), k=pick(0.07, 0.1))
-            if not config.FDM:  # a small tongue licking off the side
-                p = P[1] + e * 0.35 + side * (0.4 if w > 0 else -0.4)
-                g = side * (0.8 if w > 0 else -0.8)
-                f.add(_limb([H.p(p), H.p(p + e * 0.35 + g * 0.35 + A([0, 0.15, 0.8])), H.p(p + e * 0.4 + g * 0.3 + A([0, 0.4, 1.8]))], [0.45, 0.4, 0.29], 5), k=0.07)
-    # nape: the mane runs down between the shoulders
-    for i in range(pick(9, 5)):
-        x = (i / pick(8, 4) - 0.5) * 2
-        P = [H.p((1.5 * x, 1.5 - 0.5 * x * x, 0.6)), H.p((1.55 * x, 2.6 - 0.4 * x * x, -0.4)), H.p((1.4 * x, 3.2 - 0.4 * x * x, -1.7 + 0.2 * x * x)), H.p((1.25 * x + 0.3, 4.1 - 0.5 * x * x, -2.9 + 0.6 * x * x + rng.uniform(-0.3, 0.3)))]
-        f.add(_limb(P, [0.6, 0.62, 0.52, pick(0.3, 0.5)], 6), k=0.08)
+            root = A([1.85 * lev * e[0], 0.6 + 1.7 * lev * e[1], 1.3 + 1.1 * math.sqrt(1 - 0.9 * lev ** 2) + 0.25 * fr])
+            ln = L * rng.uniform(0.8, 1.25)
+            sg = 1 if e[0] >= 0 else -1  # the tongues curl outward, then lick back in
+            side = A([math.cos(a), math.sin(a), 0]) * sg * (-1) ** (i // 2)
+            w = 0.55 * rng.uniform(0.7, 1.2)
+            P = [root - e * 0.4 - A([0, 0, 0.6]),
+                 root + e * 0.5 + A([0, 0.08 * ln, 0.24 * ln]) + side * w * 0.6,
+                 root + e * (0.4 + 0.5 * lev) + A([0, 0.3 * ln, 0.5 * ln]) - side * w * 0.5,
+                 root + e * (0.4 + 0.6 * lev) * (1 - 0.4 * fr) + A([0, 0.52 * ln, 0.74 * ln]) - side * w * 0.2,
+                 root + e * (0.4 + 0.9 * lev) * (1 - 0.8 * fr) + A([0, 0.62 * ln, 1.0 * ln]) + side * w * 1.5]
+            r = 0.5 + 0.1 * L
+            f.add(_limb([H.p(p) for p in P], [r * 0.7, r, r * 0.85, max(r * 0.55, pick(0.36, 0.55)), pick(0.29, 0.48)], 8), k=pick(0.06, 0.1))
+    # nape: ragged tongues run down between the shoulders
+    n = pick(9, 5)
+    for lay in pick((0, 1), (0,)):
+        for i in range(n - lay):
+            x = ((i + 0.5 * lay) / (n - 1) - 0.5) * 2
+            L = rng.uniform(0.75, 1.3) * (1.0 - 0.3 * abs(x)) * (0.72 if lay else 1)
+            o = 0.45 * lay + rng.uniform(0, 0.2)
+            w = 0.3 * (-1) ** i
+            P = [H.p((1.6 * x, 1.7 - 0.7 * x * x + o, 1.3)), H.p((1.85 * x + w, 2.65 - 0.7 * x * x + o, 0.1)), H.p((1.75 * x - w, 3.2 - 0.6 * x * x + o, -1.7 * L)), H.p((1.9 * x + 1.5 * w, 4.0 - 0.6 * x * x + o * 1.6, -3.3 * L))]
+            f.add(_limb(P, [0.5, 0.58, 0.46, pick(0.29, 0.5)], 7), k=0.05)
 
 
 # ------------------------------------------------------------------ dress
 def _leaf(f, P, w, t, up):
     """Leaf with a midrib along the points P."""
     pick = config.fdm_pick
-    _ribbon(f, P, [w * 0.55, w, w * 0.95, w * 0.6, pick(0.31, 0.5)], t, up, k=0.05, n=5)
+    _ribbon(f, P, [w * 0.5, w * 0.95, w, w * 0.7, pick(0.31, 0.5)], t, up, k=0.05, n=5)
     C = _curve(P, 5)
     u = _n(A(up, float))
-    f.add(_limb([p + u * t * 0.85 for p in C[:-2]], [pick(0.19, 0.26)] * (len(C) - 2), 2), k=0.05)
+    f.add(_limb([p + u * t * 0.92 for p in C[:-2]], [pick(0.19, 0.26)] * (len(C) - 2), 2), k=0.05)
 
 
 def _dress(f, rng):
     pick = config.fdm_pick
     ring = lambda a, z, r=0.0: A([(2.1 + r) * math.sin(a), 0.4 - (1.72 + r) * math.cos(a), z])  # noqa: E731
-    for z0, L, n, o, r in pick(((9.55, 3.2, 11, 0.0, 0.05), (9.85, 2.3, 11, 0.5, 0.32)), ((9.7, 2.9, 9, 0.0, 0.15),)):
+    for z0, L, n, o, r in pick(((9.55, 3.4, 9, 0.0, 0.0), (9.9, 2.5, 9, 0.5, 0.38)), ((9.7, 2.9, 9, 0.0, 0.15),)):
         for i in range(n):
             a = 2 * math.pi * (i + o) / n + rng.uniform(-0.08, 0.08)
             e = A([math.sin(a), -math.cos(a), 0])
@@ -323,7 +325,7 @@ def _dress(f, rng):
             tw = A([-e[1], e[0], 0]) * rng.uniform(-0.35, 0.35)
             P = [p + A([0, 0, 0.25]), p + e * (0.35 + 0.25 * lift) - A([0, 0, 0.28 * ln]), p + e * (0.5 + 0.5 * lift) - A([0, 0, 0.55 * ln]) + tw * 0.5,
                  p + e * (0.55 + 0.7 * lift) + A([0, 0.25, -0.8 * ln]) + tw, p + e * (0.75 + 0.75 * lift) + A([0, 0.45, -ln]) + tw * 1.6]
-            _leaf(f, P, pick(0.72, 0.85), pick(0.35, 0.57), e + A([0, 0, 0.35]))
+            _leaf(f, P, pick(1.0, 1.0), pick(0.35, 0.57), e + A([0, 0, 0.35]))
     _rope(f, [ring(t, 10.0 + 0.12 * math.sin(2 * t), 0.18) for t in np.linspace(0, 2 * math.pi, 37)], 0.4)
     # necklace of seeds with jaguar teeth
     n = pick(17, 9)
@@ -365,13 +367,13 @@ def _log(f, seed):
         r = np.sqrt(p[0] ** 2 + p[1] ** 2)
         w = th * 2.6 + 0.35 * n1(p[2] * 0.4, th * 1.2)  # bark: long plates split by furrows
         g = np.abs(((w * 1.45 + 0.25 * np.sin(p[2] * 0.9)) % 1.0) - 0.5) * 2
-        bark = pick(0.24, 0.2) * np.clip(g * 2.2, 0, 1) + 0.07 * n2(th * 2.6, p[2] * 0.35)
+        bark = pick(0.22, 0.15) * np.clip(g * 1.7, 0, 1) + 0.07 * n2(th * 2.6, p[2] * 0.35)
         cr = np.abs(((p[2] / 1.9 + 0.5 * np.floor(w * 1.45)) % 1.0) - 0.5) * 2
         bark = bark - pick(0.14, 0.08) * np.clip(1 - cr / 0.12, 0, 1)
         side = r - (LOG_R - 0.12 + bark + 0.12 * np.sin(2 * th + 0.3 * p[2]))
         # sawn ends with rings; the bark stands a little proud of the wood
         ring = pick(0.09, 0.07) * np.cos(2 * math.pi * r / pick(0.52, 0.8)) * (r < LOG_R - 0.35)
-        crack = 0.16 * np.clip(1 - np.abs(p[0] * 0.8 + p[1] * 0.6) / 0.14, 0, 1) * (r < 1.9)
+        crack = pick(0.12, 0.0) * np.clip(1 - np.abs(p[0] * 0.8 + p[1] * 0.6) / 0.14, 0, 1) * (r < 1.9)
         end = 0.14 * (r < LOG_R - 0.3) + ring + crack
         cut = np.maximum(p[2] - L + end, -p[2] + end)
         # the axe's notch
@@ -398,7 +400,7 @@ def _ground(seed, RT):
             u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c
             m = np.minimum(np.sqrt((u / 0.62) ** 2 + ((v + 0.85) / 0.65) ** 2), np.sqrt((u / 0.72) ** 2 + ((v - 0.25) / 0.95) ** 2))
             for j in range(5):
-                m = np.minimum(m, np.sqrt((u + 0.62 - 0.31 * j) ** 2 + (v - 1.45 + 0.09 * j) ** 2) / (0.24 if j else 0.3))
+                m = np.minimum(m, np.sqrt((u + 0.78 - 0.4 * j) ** 2 + (v - 1.72 + 0.1 * j) ** 2) / (0.21 if j else 0.29))
             t = t - 0.42 * np.clip((1.15 - m) / 0.3, 0, 1) + 0.12 * np.exp(-((m - 1.4) / 0.25) ** 2)
         t = np.maximum(t, 0.05) * np.clip((RT - r) / 1.1, 0, 1) ** 0.5
         return np.maximum(np.maximum(Z - t[:, :, None], -0.6 - Z), np.sqrt(X * X + Y * Y) - RT) * 0.75
@@ -433,11 +435,11 @@ def _tortoise(f):
 
 
 def _fern(f, c, a0, n, L, rng):
-    """Rosette of arching fronds with leaflets."""
+    """Clump of arching fronds with leaflets."""
     pick = config.fdm_pick
     r = pick(0.36, 0.57)
     for i in range(n):
-        a = a0 + i * 2 * math.pi / n + rng.uniform(-0.2, 0.2)
+        a = a0 + i * 3.5 / (n - 1) + rng.uniform(-0.1, 0.1)  # away from the log
         e = A([math.cos(a), math.sin(a), 0])
         ln = L * rng.uniform(0.85, 1.1)
         P = _inside(_curve([c, c + e * 0.25 * ln + A([0, 0, 0.6 * ln]), c + e * 0.65 * ln + A([0, 0, 0.78 * ln]), c + e * ln + A([0, 0, 0.45 * ln])], 5), 11.0)
@@ -445,10 +447,10 @@ def _fern(f, c, a0, n, L, rng):
             f.add(Cone(p, q, r), k=0.04)
         s = np.cross(e, A([0, 0, 1.0]))
         if config.FDM:
-            _ribbon(f, [P[4], P[8], P[12], P[-1]], [0.6, 0.95, 0.8, 0.5], 0.57, A([0, 0, 1.0]) + e * 0.4, n=3)
+            _ribbon(f, [P[4], P[8], P[12], P[-1]], [0.7, 1.1, 0.95, 0.57], 0.6, A([0, 0, 1.0]) + e * 0.4, n=3)
             continue
-        for j in range(3, len(P) - 1):
-            w = 1.15 * math.sin(math.pi * (j - 1) / (len(P) + 0.5))
+        for j in range(3, len(P) - 1, 2):
+            w = 1.45 * math.sin(math.pi * (j - 1) / (len(P) + 0.5))
             t = _n(P[j + 1] - P[j - 1])
             for k in (-1, 1):
                 f.add(Cone(P[j], _inside([P[j] + s * k * w + t * 0.45 * w - A([0, 0, 0.18 * w])], 11.1)[0], 0.33, 0.3), k=0.04)
@@ -473,7 +475,7 @@ def _litter(f, rng):
     f.add(_limb([(-5.4, 4.2, 3.8), (-6.0, 5.8, 5.4), (-6.2, 6.5, 6.6)], [0.95, 0.72, 0.62], 5), k=0.35)
     _splinters(f, A([-6.2, 6.5, 6.5]), _n(A([-0.1, 0.35, 1.0])), rng, pick(5, 3))
     # bottle of cachaca, corked, and a coil of rope tobacco
-    B = Local((0.9, -7.9, 0.95), rot_matrix(-80, 0, 128), 1.0)
+    B = Local((1.6, -3.9, 1.0), rot_matrix(-82, 0, 118), 1.0)
     f.add(B.cone((0, 0, -0.9), (0, 0, 1.2), 0.82), k=0.05)
     f.add(B.cone((0, 0, 1.2), (0, 0, 2.2), 0.8, 0.45), k=0.12)
     f.add(B.cone((0, 0, 2.2), (0, 0, 3.1), pick(0.4, 0.57)), k=0.03)
@@ -486,12 +488,12 @@ def _litter(f, rng):
     _rope(f, C + [C[-1] + A([0.1, 1.0, -0.1])], pick(0.42, 0.5))
     _rope(f, [c + A([1.05 * math.cos(t), 1.05 * math.sin(t), 0.62 - 0.03 * t]) for t in np.linspace(1, 7.5, 25)], pick(0.42, 0.5))
     # fallen leaves
-    for x, y, a, s in ((-6.0, -8.0, 40, 1.1), (-1.0, -9.6, -25, 1.0), (8.9, -3.4, 80, 1.05), (-9.8, -1.0, 100, 1.0), (3.8, 8.2, 20, 1.15), (-6.9, 8.0, -50, 1.0), (1.4, -3.4, 70, 0.95), (-1.6, -8.0, 160, 0.8)):
+    for x, y, a, s in ((-6.0, -8.0, 40, 1.1), (0.6, -8.4, -35, 1.05), (8.9, -3.4, 80, 1.05), (-9.8, -1.0, 100, 1.0), (-6.9, 8.0, -50, 1.0), (-1.6, -8.0, 160, 0.8)):
         q = math.radians(a)
         e = A([math.cos(q), math.sin(q), 0])
         c = A([x, y, 0.55])
         _leaf(f, [c - e * 1.3 * s + A([0, 0, 0.15]), c - e * 0.6 * s, c, c + e * 0.7 * s, c + e * 1.4 * s + A([0, 0, 0.2])], 0.68 * s, pick(0.35, 0.57), (0.1, 0.05, 1.0))
-    _fern(f, A([8.0, 6.6, 0.3]), 0.5, pick(6, 5), 3.6, rng)
+    _fern(f, A([6.4, 7.0, 0.3]), -0.2, pick(5, 4), 3.9, rng)
 
 
 def build(seed=1560):
@@ -513,6 +515,7 @@ def build(seed=1560):
     _axe(f, rng)
     for s in (-1, 1):
         _fist(f, s)
+    f.d -= config.fdm_pick(0.0, 0.07)  # FDM: the whole figure grows a little (tips, fingers, lids)
     f.add(_ground(seed, R_top - 0.2))
     _log(f, seed)
     _litter(f, rng)
@@ -541,15 +544,17 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/curupira.py",
 #  "items": [
-#   {"id": "detail:curupira", "name": "Curupira", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/curupira.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:curupira", "name": "Curupira", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.8, "preview": "dnd-minis/previews/detail/curupira.jpg", "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["forest", "jungle"],
-#     "features": ["axe", "backward feet", "enormous ears", "footprints", "red hair", "shaggy hair", "stump", "teeth", "tobacco"],
+#     "features": ["axe", "backward feet", "bottle", "felled log", "fern", "flaming hair", "footprints", "pointed ears", "pointed teeth", "red hair", "tobacco", "tortoise"],
+#     "gear": ["feather armband", "leaf skirt", "tooth necklace"],
 #     "origin": ["latin american"],
-#     "pose": ["striding, hand raised, beckoning"],
+#     "pose": ["lunging off a felled tree, snapped axe in both fists"],
 #     "race": ["curupira"],
-#     "role": ["forest guardian"]}}
+#     "role": ["forest guardian"],
+#     "weapons": ["broken axe"]}}
 #  ]}
 # ///
