@@ -215,10 +215,11 @@ Building keys: `solid: true` marks scenery and wall modules without a door, `fro
 `src/modelplan.py` draws a building from its finished `dnd-minis` model instead of from a hand-written plan. It slices
 the model horizontally and stacks the slices: layer 22 is the ground floor cut about 14 mm above the floor, layer 05
 the complete model from above. Walls, doors, furniture and roofs therefore match the printed piece exactly.
-- It is used for every key that starts with `arctic_`, `coast_` or `desert_`. `src/planstyles.py` holds what slices
+- It is used for every key that starts with `arctic_`, `coast_`, `desert_`, `mtn_`, `swamp_` or `forest_` (not on an
+  `underground` map: `mine_abandoned` keeps its hand-drawn mine entrance). `src/planstyles.py` holds what slices
   cannot tell: colors of walls, roofs, cloth and foliage, water, fires, lamps.
-- `src/trace_plans.py` slices the models. `build_maps.py` starts it when a plan is missing (about 12 s for all 62
-  models) and keeps the result in `plans/<hash of the model sources>/` (git-ignored; safe to delete).
+- `src/trace_plans.py` slices the models. `build_maps.py` starts it when a plan is missing (about 12 s for the 62
+  models of the first three sets) and keeps the result in `plans/<hash of the model sources>/` (git-ignored; safe to delete).
 - Building keys: `front: n|s|e|w` is the map side the model's front faces; a 3 x 1 piece with front `e` or `w` also needs
   `rot: 90`. A door may carry `at:` (exact place along its side, in squares) and `open: true` (no door leaf). A yellow arrow
   on layer 04 marks the way in, because the door itself often lies behind a yard.
@@ -233,6 +234,29 @@ the complete model from above. Walls, doors, furniture and roofs therefore match
   `fishing_net`, `crab_pots`, `buoy`, `lantern_post`, `rug`, `shade_cloth`, `date_palm`, `camel`, `fallen_block`.
 - `lighting: beams: [{at, angle, spread, length}]` draws a cone of bright light (degrees clockwise from east) that no
   wall stops, such as a lighthouse beam. `auto_dressing: paths` draws door paths and scatter without yard props.
+
+## Mountain, swamp and forest villages (#31, #37, #38)
+`src/landscapes.py` adds the ground of three villages whose buildings also come from the models (sets #14, #29, #30):
+- Mountain (`base: alpine`): `alpine` (`level: 0|1|2`, higher is barer), `cliff_band` (rock face falling to the south),
+  `crag`, `mountain_road` (on `trail`, low stone walls), `flag_yard` (on `stone_floor`), `terrace_field` (on `field`,
+  `crop: barley|cabbage|turnip|fallow`), `tarn` (`hot: true` for a hot spring), `snow_patch`, `ashlar_wall` (on
+  `town_wall`).
+- Swamp (`base: murk`): `murk` (shallows), `deep_murk` (`curve` and `width`), `islet` (firm ground), `mud_island`,
+  `mire_path` (on `trail`, with runs of split logs).
+- Forest (`base: moss_floor`): `moss`, `leaf_litter`, `clearing`, `root_tangle` (`heart: [x, y]`, `inner`), `fernbrake`
+  (on `undergrowth`), `forest_track` (on `trail`), `brook` (on `stream`), `range_lane`.
+- New terrain kinds: `alpine`, `islet` and `moss_floor` (normal ground), `crag`, `murk`, `hot_spring` and `root_tangle`
+  (difficult), `deep_murk` (swim), `cliff_band` and `rock_step` (block movement).
+- Layer 03 features: `canopy` (`at: [[x, y, r], ...]`, the crown of a great tree, clear enough to play under), `cascade`,
+  `log_bridge`, `stepping_stones`, `ring_stones`, `rail_fence` (`line`, broken bays in `gaps`), `cable_landing` and
+  `bridge_ends` (posts and a dashed outline where a bridge of layer 05 crosses).
+  Layer 05 features: `plank_bridge` and `cableway` (`from`, `to`, `pylons`, `basket`).
+- `raised: 30` on a building draws its outline and "+30 ft" on layer 06. `lighting: fog: [area names]` lays fog banks over
+  the named areas. `trees: style: cypress | grove` draws cypresses with dead snags, or a mixed old wood.
+- Dressing props: `ore_cart`, `ore_pile`, `rune_stone`, `goat`, `elk`, `punt`, `eel_traps`, `skull_post`, `mossy_log`,
+  `toadstools`, `glow_shrooms`, `fern`, `tree_lantern`, `stone_blocks`, `statue`, `pennant`.
+- `src/planstyles.py` keys added for these sets: `lift` (pieces taken off for the open plan), `low_paint` (ground under a
+  raised floor), `planks` and `planks_over` (boards of a deck), `scatter`.
 
 ## Build and check
 ```
@@ -259,7 +283,8 @@ pages.
   `src/sheets.py` - Letter player and DM reference sheets.
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
 - `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, Arctic Village #16,
-  Coastal Fishing Village #27, Desert Oasis Town #28, mine entrance #350).
+  Coastal Fishing Village #27, Desert Oasis Town #28, Mountain Stone Town #14, Swamp Stilt Village #29, Forest Treetop
+  Village #30).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -283,6 +308,9 @@ pages.
 | `village_arctic` | #32 (this repository) | built, checks pass |
 | `village_coastal` | #35 (this repository) | built, checks pass |
 | `village_desert` | #36 (this repository) | built, checks pass |
+| `village_mountain` | #31 (this repository) | built, checks pass |
+| `village_swamp` | #37 (this repository) | built, checks pass |
+| `village_forest` | #38 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

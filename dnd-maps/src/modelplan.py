@@ -1,5 +1,4 @@
-"""Plans of the Arctic, Coastal and Desert village buildings (#32, #35, #36), drawn from horizontal slices of the
-finished dnd-minis models (trace_plans.py), so walls, doors and furniture lie where the printed pieces have them.
+"""Plans of the village buildings (#31, #32, #35 to #38), drawn from horizontal slices of the finished dnd-minis models (trace_plans.py), so walls, doors and furniture lie where the printed pieces have them.
 
 Layer 22 shows the model with its roof lifted off, cut like a floor plan at `cut` mm above the floor; layer 05 shows
 the complete model from above. Scenery without a removable roof looks the same on both layers. planstyles.py holds the
@@ -12,7 +11,7 @@ import sys
 
 from reportlab.lib.colors import Color, HexColor
 from shapely.affinity import scale, translate
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 import natural as N
@@ -29,8 +28,15 @@ CACHE = os.path.join(os.path.dirname(HERE), "plans")
 MM = 25.4
 WHITE = Color(1, 1, 1)
 FIRE = (H("#e4622a"), H("#f9b23c"), H("#ffe58a"))
+
+
 def has_plan(key):
     return key.split("_")[0] in SETS
+
+
+def uses_plan(m, b):
+    """The mine map draws its entrance from below (under.py); every other map shows the model plan."""
+    return has_plan(b["key"]) and not m.d.get("underground")
 
 
 # ------------------------------------------------------------ slices
@@ -161,9 +167,36 @@ def _style(key):
         st[k] = [(_sq(q), c) for q, c in st.get(k, [])]
     st["paint"] = [(_sq(q), c, 0) for q, c in st.get("paint", [])]
     st["top_paint"] = [(_sq(q), c, z) for q, c, z in st.get("top_paint", [])]
+    st["low_paint"] = [(_sq(q), c, 0) for q, c in st.get("low_paint", [])]
+    st["planks"] = [(_sq(q), c) for q, c in st.get("planks", [])]
     if "room" in st:
         st["room"] = _sq(st["room"])
     return st
+
+
+def _scatter(d, st, lift):
+    """Small loose things on the base plate (lily pads and reeds, toadstools and leaves) as one paint entry."""
+    if "scatter" not in st:
+        return []
+    fl = d["floor"] + 0.3
+    lv = [g for pn in d["parts"] if pn not in lift for z, g in d["parts"][pn] if z > fl]
+    small = [p for p in O.polygons(O.fix(unary_union(lv).buffer(0.004))) if p.area < st.get("scatter_max", 0.034)]
+    return [(O.fix(unary_union(small).buffer(0.01)), st["scatter"], 0)] if small else []
+
+
+def _planks(F, items):
+    """Boards laid across a walkway whose thin deck the slices miss."""
+    for q, c in items:
+        x0, y0, x1, y1 = q.bounds
+        tall = y1 - y0 > x1 - x0
+        n = max(1, int(round(max(x1 - x0, y1 - y0) / 0.13)))
+        for k in range(n):
+            a, e = (k + 0.06) / n, (k + 0.94) / n
+            b = box(x0, y0 + (y1 - y0) * a, x1, y0 + (y1 - y0) * e) if tall else box(x0 + (x1 - x0) * a, y0, x0 + (x1 - x0) * e, y1)
+            g = F.geom(b)
+            F.fill(g, _mix(c, C["ink"], 0.05 + 0.13 * ((k * 7) % 5) / 4))
+            F.fill(O.fix(g.difference(translate(g, 0.025, 0.025))), WHITE, 0.25)
+            F.line(g, 0.5, 0.7)
 
 
 def _water(F, items):
@@ -192,7 +225,12 @@ def draw_plan(cv, ctx, b, i, top):
     """Plan of building i: its ground floor (layer 22) or, with `top`, its roof (layer 05)."""
     d = slices(b["key"])
     st = _style(b["key"])
+    d = dict(d, lifted=list(st.get("lift", d["lifted"])))         # pieces taken off for the open plan
     st["lifted"] = bool(d["lifted"]) or st.get("cut_open", False)
+    sc = _scatter(d, st, d["lifted"])
+    st["low_paint"] = sc + st["low_paint"]
+    st["paint"] = st["paint"] + sc
+    st["base_paint"] = [(q, c, d["floor"] + 0.4) for q, c, _ in st["low_paint"]] + st["top_paint"]
     F = Plan(cv, ctx, b, _front(b))
     (_top if top or not st["lifted"] else _open)(F, d, st)
     _marks(F, st, top)
@@ -224,7 +262,9 @@ def _open(F, d, st):
     _shadow(F, plate, 2.5)
     _shadow(F, thick, 34)
     gz = d["floor"] + 0.3
-    _relief(F, low, lambda z: st["ground"] if z <= gz else st.get("body", st["wall"]), 0, fl, 0.4, 0.5, 0.05, 0.02, tint=0.03)
+    _relief(F, low, lambda z: st["ground"] if z <= gz else st.get("body", st["wall"]), 0, fl, 0.4, 0.5, 0.05, 0.02,
+            [(q, c, gz) for q, c, _ in st["low_paint"]], tint=0.03)
+    _planks(F, st["planks"])
     _water(F, st["water"])
     if st["floor"] is not None and not room.is_empty:
         F.fill(F.geom(room.difference(unary_union([q for q, _ in st["water"]] or [Polygon()]))), st["floor"])
@@ -272,11 +312,15 @@ def _top(F, d, st):
         lv = parts[pn]
         if base:
             _relief(F, [q for q in lv if q[0] <= fl + 0.3], st["ground"], 0, tops[pn], tint=0.03)
+            if not st.get("planks_over"):
+                _planks(F, st["planks"])
             lv = [q for q in lv if q[0] > fl + 0.3]
             if not wet.is_empty and lv:
                 _water(F, st["water"])
         col = st.get("top", {}).get(pn) or (st.get("body", st["wall"]) if base else st["roof"])
-        _relief(F, lv, col, 0 if base else parts[pn][0][0], tops[pn], paint=st["top_paint"])
+        _relief(F, lv, col, 0 if base else parts[pn][0][0], tops[pn], paint=st["base_paint"] if base else st["top_paint"])
         if base:
             _water(F, st["liquid"])
+            if st.get("planks_over"):
+                _planks(F, st["planks"])
     F.line(F.geom(mass), 1.2)

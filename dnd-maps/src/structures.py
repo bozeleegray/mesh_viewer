@@ -237,7 +237,7 @@ def footprints(cv, ctx):
                 q = [ctx.P(gx - hw, gy), ctx.P(gx + hw, gy), ctx.P(gx + hw, gy + dy * dp), ctx.P(gx - hw, gy + dy * dp)]
             else:
                 q = [ctx.P(gx, gy - hw), ctx.P(gx, gy + hw), ctx.P(gx + dx * dp, gy + hw), ctx.P(gx + dx * dp, gy - hw)]
-            if modelplan.has_plan(b["key"]):      # the plan shows the door itself, often behind a yard: mark the way in
+            if modelplan.uses_plan(ctx.m, b):     # the plan shows the door itself, often behind a yard: mark the way in
                 tip = [(gx - 0.17 * dy, gy + 0.17 * dx), (gx + 0.17 * dy, gy - 0.17 * dx), (gx - 0.2 * dx, gy - 0.2 * dy)]
                 _poly(cv, [ctx.P(*xy) for xy in tip], fill=HexColor("#f2d36b"), stroke=INK, lw=1.0)
                 continue
@@ -252,7 +252,7 @@ def _infernal(cv, ctx, b, i, top):
         infernal.draw_plan(cv, ctx, b, i, top)
         return True
     import modelplan
-    if modelplan.has_plan(b["key"]):              # plans cut from the dnd-minis models (#32, #35, #36)
+    if modelplan.uses_plan(ctx.m, b):             # plans cut from the dnd-minis models (#31, #32, #35 to #38)
         modelplan.draw_plan(cv, ctx, b, i, top)
         return True
     return False
@@ -1075,7 +1075,7 @@ def terrain_finish(cv, ctx):
             _palisade(cv, ctx, m.areas[idx][1], rng_for(m.key, "stakes%d" % idx))
         elif kind == "hedge":
             _hedge(cv, ctx, m.areas[idx][1], rng_for(m.key, "hedge%d" % idx))
-        elif kind == "field":
+        elif kind == "field" and spec.get("render") != "terrace_field":      # terraced fields draw their own crops (#31)
             _crops(cv, ctx, g, m.areas[idx][1], rng_for(m.key, "crops%d" % idx))
 
 

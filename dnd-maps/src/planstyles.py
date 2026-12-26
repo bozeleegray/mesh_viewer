@@ -5,7 +5,10 @@ Keys: ground (base plate), wall, floor (inside the walls), furn (tones of loose 
 from above), cut (height of the plan cut above the floor), level (floor height, when it is not the ground floor),
 room (floor area, when the walls are too open to enclose one), cut_open (cut scenery that has no loose roof),
 water / liquid: [(shape, colour)] under and over the furniture, paint / top_paint: [(shape, colour, z from)],
-top: {piece: colour}, fire / lamp: [(x, y, radius)]."""
+top: {piece: colour}, fire / lamp: [(x, y, radius)], lift: pieces taken off for the open plan (default: those of the
+model's own open view), low_paint: paint for what stands on the base plate under a raised floor, planks: [(shape, colour)] (`planks_over`: on top of the deck)
+boards of a deck too thin for the slices, scatter: colour of small loose things on the plate (up to scatter_max square
+squares)."""
 from reportlab.lib.colors import HexColor as H
 from shapely.geometry import Point, box as rect
 from shapely.ops import unary_union
@@ -19,6 +22,8 @@ ADOBE, TURQ, TERRA, SANDST = H("#c79a63"), H("#58a8a3"), H("#b9694a"), H("#d2b58
 GREEN, GREEN_DK = H("#6f9a45"), H("#4f7d3a")
 RED, BLUE, OCHRE, PLUM = H("#a8463a"), H("#47719a"), H("#cf9a34"), H("#7d5689")
 POOL, SEA, BRINE = H("#5fa6bb"), H("#7fb6c6"), H("#cfe3e2")
+MURK, MUD, THATCH, REED = H("#8ba08a"), H("#83704f"), H("#bba164"), H("#8f9a4c")
+MOSS, BARK, LEAF, LEAF_LT, CAP = H("#93a55c"), H("#755a40"), H("#6b9441"), H("#8bb055"), H("#b8543e")
 CLOTHS = [RED, BLUE, OCHRE, PLUM]
 
 
@@ -32,6 +37,9 @@ SETS = {
     "arctic": dict(ground=H("#e6ebee"), wall=H("#7d5b3d"), floor=H("#b39a78"), roof=SNOW, furn=WOODS, cut=14.0),
     "coast": dict(ground=H("#cfc3a4"), wall=H("#75695c"), floor=H("#b0936c"), roof=SLATE, furn=WOODS, cut=14.0),
     "desert": dict(ground=H("#dfc48f"), wall=ADOBE, floor=H("#e3cda2"), roof=H("#dcb67f"), furn=WOODS, cut=14.0),
+    "mtn": dict(ground=H("#b3aa98"), wall=H("#8b8680"), floor=H("#b9ae9c"), roof=SLATE, furn=WOODS, cut=14.0),
+    "swamp": dict(ground=MURK, wall=H("#75553a"), floor=H("#b0925f"), roof=THATCH, body=H("#9a7a50"), furn=WOODS, cut=14.0, scatter=H("#7f9c50")),
+    "forest": dict(ground=MOSS, wall=BARK, floor=H("#b0936c"), roof=LEAF, body=BARK, furn=WOODS, cut=14.0, scatter=H("#b3a06a")),
 }
 _SNOWS = [SNOWBLK, H("#c5d7e2")]
 _GREYS = [STONE, STONE_LT, H("#a19b92")]
@@ -138,4 +146,73 @@ STYLES = {
     "desert_watchtower": dict(body=ADOBE),
     "desert_windcatcher": dict(furn=[WOOD, TERRA], paint=[(rect(20.5, 20.8, 36.7, 33), RED), (disc(7.8, 45.3, 6), GREEN)], body=ADOBE,
                                top_paint=[(disc(7.8, 45.3, 6), GREEN, 2.5)]),
+    # ---------------------------------------------------------------- Mountain Stone Town (#14)
+    "mtn_bathhouse": dict(liquid=[(rect(9.6, 18.6, 40.4, 41.6), POOL), (rect(15, 8, 36.6, 17), POOL)]),
+    "mtn_beacon": dict(body=STONE_LT, top={"flame": H("#e4622a")}, fire=[(6.8, 6.2, 2.4)]),
+    "mtn_cistern": dict(furn=[STONE_LT, STONE], body=STONE, liquid=[(disc(27, 20.3, 13), POOL), (disc(22.4, 40.4, 2.4), POOL)]),
+    "mtn_cliff_dwelling": dict(wall=ROCK, roof=H("#a29b90"), fire=[(35, 9.5, 1.4)]),
+    "mtn_cliff_stair": dict(body=H("#a29b90"), ground=H("#b3aa98")),
+    "mtn_forge_hall": dict(fire=[(14.2, 25.4, 2.2), (60.4, 25.4, 2.2)]),
+    "mtn_gatehouse": dict(body=STONE_LT, top={"portcullis": SLATE}, room=rect(27, 0, 50, 50.8), floor=H("#a89f90")),
+    "mtn_gemcutter": dict(liquid=[(disc(35, 11.5, 1.8), POOL)]),
+    "mtn_goat_byre": dict(floor=H("#c9b27c"), body=STONE_LT, low_paint=[(rect(0, 0, 50.8, 13), H("#a29b90"))]),
+    "mtn_guard_tower": dict(top={"level2": STONE_LT, "roof": SLATE}),
+    "mtn_lift_station": dict(body=WOOD, wall=STONE, top={"basket": HIDE}, paint=[(rect(0, 46.5, 51, 51), STONE), (rect(0, 0, 34, 4.5), STONE), (rect(0, 0, 4.5, 28), STONE), (rect(0, 23.5, 34, 28.5), STONE)],
+                             top_paint=[(rect(0, 46.5, 51, 51), STONE, 2)]),
+    "mtn_longhouse": dict(fire=[(8.4, 25.4, 1.7)], paint=[(rect(56, 6, 70, 16), RED)]),
+    "mtn_masons_yard": dict(furn=[STONE_LT, STONE], body=WOOD, paint=[(rect(20, 14, 50, 40), WOOD), (rect(0, 0, 19, 15), WOOD)],
+                            top_paint=[(rect(0, 34, 16, 50.8), STONE_LT, 2), (rect(27, 41, 50.8, 50.8), STONE_LT, 2), (rect(22, 0, 51, 13), STONE, 2)]),
+    "mtn_mead_hall": dict(fire=[(8.6, 25.4, 1.7)]),
+    "mtn_mine_entrance": dict(body=H("#a29b90"), top={"cart": H("#7b6a58")}, top_paint=[(rect(3, 29, 26, 47), WOODS[2], 5)]),
+    "mtn_shrine": dict(fire=[(8.9, 42.6, 1.8), (41.8, 42.6, 1.8)]),
+    "mtn_smelter": dict(body=STONE, top_paint=[(disc(5, 45, 7), H("#5f5a58"), 2), (rect(34, 0, 51, 9), H("#5f5a58"), 2)], paint=[(rect(34, 0, 51, 9), H("#5f5a58")), (disc(6, 45, 8), H("#5f5a58"))],
+                        fire=[(38.4, 34.6, 1.5)]),
+    "mtn_stone_bridge": dict(body=STONE_LT, paint=[(rect(0, 4, 76.2, 21.4), H("#a89f90"))], top_paint=[(rect(0, 4.2, 76.2, 21.2), H("#c0b6a4"), 0)]),
+    "mtn_terrace_store": dict(level=17.0, body=H("#a48b63"), room=rect(4, 4, 25.5, 18), low_paint=[(rect(30, 4, 47, 21), GREEN), (rect(20, 24, 48, 34.5), OCHRE), (rect(3, 36, 32, 49), GREEN)],
+                              top_paint=[(rect(30, 4, 47, 21), GREEN, 14), (rect(20, 24, 48, 34.5), OCHRE, 8), (rect(3, 36, 32, 49), GREEN, 2.5)]),
+    "mtn_tomb": dict(wall=ROCK, body=H("#a29b90"), roof=STONE_LT, furn=[STONE_LT]),
+    # ---------------------------------------------------------------- Swamp Stilt Village (#29)
+    "swamp_apothecary": dict(level=17.5, fire=[(20, 16.2, 1.6)], low_paint=[(rect(36, 0, 51, 13), MUD)], furn=[WOOD, GREEN, WOODS[2], TERRA]),
+    "swamp_boardwalk": dict(planks_over=True, planks=[(rect(5, 0.4, 20.4, 75.8), WOODS[2])]),
+    "swamp_boardwalk_corner": dict(planks_over=True, planks=[(rect(5, 5, 20.4, 25), WOODS[2]), (rect(20.4, 5, 25, 20.4), WOODS[2])]),
+    "swamp_boardwalk_ramp": dict(planks_over=True, planks=[(rect(5, 0.6, 20.4, 48), WOODS[2])]),
+    "swamp_boardwalk_t": dict(planks_over=True, planks=[(rect(0.4, 5, 25, 20.4), WOODS[2]), (rect(5, 20.4, 20.4, 25), WOODS[2])]),
+    "swamp_bog_forge": dict(body=MUD, top_paint=[(disc(41, 13, 9), H("#a8603f"), 3)], paint=[(disc(41, 13, 9), H("#a8603f"))], floor=H("#8d7a58"),
+                            fire=[(8.7, 12.8, 1.8), (41, 13, 1.9)], low_paint=[(rect(0, 0, 51, 39), MUD), (rect(6, 40, 28, 49), WOOD)]),
+    "swamp_ferry": dict(top={"raft": WOODS[2]}),
+    "swamp_fishing_platform": dict(low_paint=[(rect(37, 0, 51, 12), MUD)], top_paint=[(rect(2, 6, 24, 26), THATCH, 14)]),
+    "swamp_longhouse": dict(lift=("roof",), level=16.5, fire=[(37.8, 16.6, 1.9)], low_paint=[(rect(68, 0, 77, 13), MUD)]),
+    "swamp_palisade_gate": dict(top={"palisade_w": H("#8a6844"), "palisade_e": H("#8a6844")}),
+    "swamp_pens": dict(lift=(), low_paint=[(rect(35, 0, 51, 14), MUD)]),
+    "swamp_raft_house": dict(room=rect(23, 10, 45, 29)),
+    "swamp_smokehouse": dict(lift=("roof",), level=15.5, fire=[(12.7, 9.5, 1.4)]),
+    "swamp_stilt_hut": dict(lift=("roof",), level=19.5, fire=[(19.4, 18.2, 1.6)], low_paint=[(rect(36, 0, 51, 13), MUD)]),
+    "swamp_storehouse": dict(lift=("roof",), level=25.5),
+    "swamp_sunken_shrine": dict(body=H("#97a08e"), scatter_max=0.05),
+    "swamp_tavern": dict(level=16.5, low_paint=[(rect(58, 0, 77, 6), MUD)]),
+    "swamp_trading_post": dict(level=13.5, low_paint=[(rect(62, 0, 77, 12), MUD)]),
+    "swamp_tree_hut": dict(lift=("roof", "crown"), level=23.0, cut=12.0, top={"crown": LEAF}, body=H("#9a7a50")),
+    "swamp_watchtower": dict(lift=("roof",), level=43.5, cut=8.0),
+    "swamp_witch_hut": dict(level=17.5, fire=[(17.4, 17, 1.4)], low_paint=[(rect(0, 0, 21, 5), MUD)], liquid=[(disc(14.4, 36.4, 3.0), H("#8ec653"))]),
+    # ---------------------------------------------------------------- Forest Treetop Village (#30)
+    "forest_burrow_home": dict(body=H("#7d9a48"), roof=LEAF_LT, wall=H("#7d9a48"), room=disc(25.4, 20, 15) & rect(8, 6, 43, 31), top_paint=[(rect(1, 37, 19, 50), GREEN, 2.4)],
+                               paint=[(rect(1, 37, 19, 50), GREEN)], fire=[(16, 8.5, 1.4)]),
+    "forest_council_hall": dict(scatter=H("#c9a24f")),
+    "forest_druid_circle": dict(body=STONE_LT, top_paint=[(rect(26, 0, 50, 34), BARK, 2), (rect(0, 0, 76.2, 40), LEAF, 34)], scatter=STONE_LT),
+    "forest_elk_stables": dict(floor=H("#c9b27c"), room=rect(6, 5, 70, 44)),
+    "forest_great_trunk": dict(lift=("section", "crown"), top={"crown": LEAF, "section": BARK}, roof=LEAF),
+    "forest_greenhouse": dict(wall=H("#9aa870"), roof=H("#b9cf9a"), paint=[(rect(3, 8, 18, 43), GREEN), (rect(32, 8, 47, 43), GREEN)]),
+    "forest_hedge_wall": dict(body=GREEN_DK, scatter=LEAF),
+    "forest_lantern_market": dict(lift=("awning_l", "awning_c", "awning_r"), level=27.5, body=WOODS[2], top={"deck": WOODS[2], "awning_l": RED, "awning_c": OCHRE, "awning_r": BLUE}),
+    "forest_living_gate": dict(top={"perch": WOOD}, top_paint=[(rect(31, 0, 62, 26), LEAF, 44)], low_paint=[(rect(-1, 0, 11.5, 26), GREEN_DK), (rect(65, 0, 77, 26), GREEN_DK)],
+                               paint=[(rect(-1, 0, 11.5, 26), GREEN_DK), (rect(65, 0, 77, 26), GREEN_DK)]),
+    "forest_moonwell": dict(cut_open=True, floor=None, top_paint=[(disc(25.4, 25.4, 15), LEAF, 40)], paint=[(disc(25.8, 25.8, 11.5), H("#a9d6e4"))], scatter=STONE_LT, scatter_max=0.02),
+    "forest_mushroom_house": dict(roof=CAP, wall=H("#e2d6bd")),
+    "forest_overgrown_ruins": dict(body=STONE, top_paint=[(rect(0, 0, 19, 19), LEAF, 34)], scatter=STONE_LT),
+    "forest_platform_house": dict(ground=WOODS[2], body=WOOD, floor=H("#c09a68")),
+    "forest_pod_dwelling": dict(top={"pod": H("#8a9d4c")}),
+    "forest_ranger_lookout": dict(lift=(), top={"lookout": WOODS[2]}),
+    "forest_sky_bridge": dict(ground=WOODS[2], planks=[(rect(2, 4, 74, 21.4), WOODS[2])]),
+    "forest_waterfall_bath": dict(wall=STONE, body=STONE, liquid=[(rect(11, 18, 41, 36) & disc(26, 26, 14), POOL)], floor=STONE_LT, roof=LEAF),
+    "forest_woodcarver": dict(room=rect(5, 6, 47, 41)),
 }

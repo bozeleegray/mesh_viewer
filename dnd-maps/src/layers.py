@@ -21,6 +21,7 @@ import crypt
 import infernal
 import chasm
 import under
+import landscapes
 import villages
 from mapdata import TERRAIN, building_nw, roster
 
@@ -300,6 +301,8 @@ def layer_details(cv, ctx):
             under.draw_feature(cv, ctx, f)
         elif t in villages.FEATURES:
             villages.draw_feature(cv, ctx, f)
+        elif t in landscapes.FEATURES:
+            landscapes.draw_feature(cv, ctx, f)
     import dressing
     dressing.draw_items(cv, ctx)
     wild.draw_current(cv, ctx)
@@ -337,6 +340,7 @@ def layer_footprints(cv, ctx):
 
 def layer_roofs(cv, ctx):
     style.roofs(cv, ctx)
+    landscapes.draw_roofs(cv, ctx)
     wild.draw_piece_tops(cv, ctx)
     camp.draw_tops(cv, ctx)
     ruin.draw_tops(cv, ctx)
@@ -366,6 +370,7 @@ def layer_elevation(cv, ctx):
     ruin.draw_elevation(cv, ctx, _arrow)
     chasm.draw_elevation(cv, ctx)
     under.draw_elevation(cv, ctx, _arrow)
+    landscapes.draw_elevation(cv, ctx)
     for e in m.d.get("elevation", []):
         if "area" not in e:
             continue
@@ -723,6 +728,7 @@ def legend_items(cv, ctx):
     items += chasm.legend_items(cv, ctx, _legend_sq)
     items += under.legend_items(cv, ctx, _legend_sq)
     items += villages.legend_items(cv, ctx, _legend_sq)
+    items += landscapes.legend_items(cv, ctx, _legend_sq)
     return items
 
 
