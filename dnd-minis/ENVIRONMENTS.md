@@ -365,7 +365,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 
-## feywild (57)
+## feywild (58)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -410,6 +410,7 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shellycoat | `shellycoat` | monster | S | repo |
@@ -427,7 +428,7 @@ Figures tagged `any` are listed once, at the end.
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 
-## forest (154)
+## forest (155)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -543,6 +544,7 @@ Figures tagged `any` are listed once, at the end.
 | Saci | `saci` | monster | S | repo |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
@@ -700,7 +702,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## hills (107)
+## hills (108)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -787,6 +789,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Serpopard | `serpopard` | monster | L | repo |
 | Shellycoat | `shellycoat` | monster | S | repo |
 | Sluagh | `sluagh` | monster | M | repo |
@@ -812,7 +815,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## jungle (70)
+## jungle (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -869,6 +872,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Satyr | `satyr` | monster | M | srd |
+| Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |

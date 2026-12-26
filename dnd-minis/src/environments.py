@@ -297,6 +297,7 @@ ENVIRONMENTS = {
     "salamander": ("srd", ["caves", "plane-of-fire", "underdark"]),
     "saber_toothed_tiger": ("repo", ["arctic", "mountain"]),
     "satyr": ("srd", ["feywild", "forest", "hills", "jungle"]),
+    "satyr_revelmaster": ("variant", ["feywild", "forest", "hills", "jungle"]),
     "scarecrow": ("repo", ["grassland", "ruins"]),
     "sea_hag": ("srd", ["coast", "desert", "feywild", "plane-of-water", "water"]),
     "shadow": ("srd", ["caves", "ruins", "shadowfell", "tomb", "underdark", "urban"]),
