@@ -1308,6 +1308,11 @@ from village.ruin_sewer import RUIN_SEWER  # noqa: E402
 
 BUILDINGS.update(filled(RUIN_SEWER))
 
+# Ethereal Mist Village (#1496), batch 1: Mist Cottage (#1497), Veil-Weaver's House (#1498), Fading Manor (#1499)
+from village.eth_homes import ETH_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(ETH_HOMES))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
