@@ -1156,6 +1156,11 @@ from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
 
+# Fallen City and Sewers (#211), batch 3: Fallen Temple (#216), Broken Statue Plaza (#217), Plundered Tomb Row (#218)
+from village.ruin_sacred import RUIN_SACRED  # noqa: E402
+
+BUILDINGS.update(RUIN_SACRED)
+
 # Underdark Cavern City (#99), batch 1: Stalagmite House (#100), Fungus Farm (#101), Noble House Spire (#102)
 from village.ud_homes import UD_HOMES  # noqa: E402
 
