@@ -211,6 +211,34 @@ models later.
 Building keys: `solid: true` marks scenery and wall modules without a door, `front: n|s|e|w` turns such a piece, and
 `out: nw|ne|sw|se` is the outer corner of a corner module.
 
+## Royal capital, Japan-inspired village and jungle temple city (#33, #34, #1634)
+The buildings of these maps are cut from the finished models (see the next section): keys that start with `capital_`, `jp_` or `jungle_`. Their
+colors are in `src/plans_capital.py`, `src/plans_japan.py` and `src/plans_jungle.py`, one module per set, which
+`src/modelplan.py` loads.
+
+`src/settings.py` registers the ground art: one module per setting (`src/capital.py`, `src/japan.py`, `src/jungle.py`) with the tables
+`RENDERS`, `LOWINK`, `FEATURES`, `PROPS` and `LEGEND`; shared drawing code is in `src/artkit.py`. A legend entry is one line in
+`LEGEND` and appears only on maps that use it. A new setting needs a module with these tables and its name in `MODULES`.
+- Capital renders: `flagstones` (`tone: granite|ashlar|market|limestone`, `slab`), `avenue`, `setts`, `lawn`, `glacis`, `ward_cliff`, `canal`, `quay`,
+  `parterre`, `box_hedge`, `gravel_walk`. Feature `canal_bridge`. Props: `street_lamp`, `city_statue`, `market_booth`, `topiary`,
+  `flower_urn`, `carriage`, `royal_banner`, `barge`, `stone_well`, `sundial`, `pigeons`, `bollards`, `book_stall`, `street_stage`, `drain`.
+- Japan renders: `street_earth` (`gutter: true`), `raked` (`stones: [[x, y, r], ...]`), `moss_garden`, `castle_court`, `paddy`
+  (`stage: flooded|green|gold`), `dike`, `tea`, `bamboo`, `lotus_moat` (`lotus`: pads per square), `koi_pond`, `ishigaki` (stone rampart;
+  `inner:` names the court it carries), `tiled_wall` (`line`). Feature `red_bridge`. Props: `stone_lantern`, `paper_lantern`, `sake_casks`,
+  `food_stall`, `carp_streamers`, `parasol`, `votive_rack`, `water_basin`, `rice_rack`, `palanquin`, `drum`, `fish_rack`, `fox_statue`,
+  `river_boat`, `clan_flag`, `buckets`.
+- Jungle renders: `jungle_floor`, `village_earth`, `plaza`, `causeway`, `terrace` (`courses`, `tread`), `ruin_terrace`, `thicket`, `pool`,
+  `milpa`. Features `ceiba` (give the trunk squares as `cells:` with `blocks: true`), `stela`, `vines` (`track`). `trees: {crowns: jungle}`
+  draws the woods as mixed jungle crowns. Props: `broadleaf`, `bromeliad`, `maize_rack`, `canoe`, `hearth`, `macaw`, `incense_burner`,
+  `stone_brazier`, `hammock`, `jaguar_statue`, `feather_line`, `fallen_giant`, `offerings`.
+- Features for all three: `planted` (`style: lime|plane|cherry|maple|cacao|orchard|pine`, `radius`, `at`, `pit`), `steps` (`rect` or `box`,
+  `down`, `treads`, `tone`), `inlay` (`style: compass|sun|arcane|garden`, `center`, `radius`) and `stepping` (`track`, `step`, `size`).
+- New terrain kinds: `court` (normal ground), `flowerbed` and `paddy` (difficult).
+
+Where a model has a passage one square wide (the capital's gatehouse and arch, the checkpoint, the shrine gate, the jungle gate,
+the arched bridge and the rope bridge), a Large creature has to squeeze: the YAML routes through them are 1 square wide, and the Large
+route of the jungle map starts inside its gate.
+
 ## Buildings cut from the models; arctic, coastal and desert villages (#32, #35, #36)
 `src/modelplan.py` draws a building from its finished `dnd-minis` model instead of from a hand-written plan. It slices
 the model horizontally and stacks the slices: layer 22 is the ground floor cut about 14 mm above the floor, layer 05
@@ -233,34 +261,6 @@ the complete model from above. Walls, doors, furniture and roofs therefore match
   `fishing_net`, `crab_pots`, `buoy`, `lantern_post`, `rug`, `shade_cloth`, `date_palm`, `camel`, `fallen_block`.
 - `lighting: beams: [{at, angle, spread, length}]` draws a cone of bright light (degrees clockwise from east) that no
   wall stops, such as a lighthouse beam. `auto_dressing: paths` draws door paths and scatter without yard props.
-
-## Royal capital, Japan-inspired village and jungle temple city (#33, #34, #1634)
-The buildings of these maps are cut from the finished models as well: keys that start with `capital_`, `jp_` or `jungle_`. Their
-colors are in `src/plans_capital.py`, `src/plans_japan.py` and `src/plans_jungle.py`, one module per set, which
-`src/modelplan.py` loads.
-
-`src/settings.py` registers the ground art: one module per setting (`src/capital.py`, `src/japan.py`, `src/jungle.py`) with the tables
-`RENDERS`, `LOWINK`, `FEATURES`, `PROPS` and `LEGEND`; shared drawing code is in `src/artkit.py`. A legend entry is one line in
-`LEGEND` and appears only on maps that use it. A new setting needs a module with these tables and its name in `MODULES`.
-- Capital renders: `flagstones` (`tone: granite|ashlar|market|limestone`, `slab`), `avenue`, `setts`, `lawn`, `glacis`, `ward_cliff`, `canal`, `quay`,
-  `parterre`, `box_hedge`, `gravel_walk`. Feature `canal_bridge`. Props: `street_lamp`, `statue`, `market_booth`, `topiary`,
-  `flower_urn`, `carriage`, `royal_banner`, `barge`, `stone_well`, `sundial`, `pigeons`, `bollards`, `book_stall`, `street_stage`, `drain`.
-- Japan renders: `street_earth` (`gutter: true`), `raked` (`stones: [[x, y, r], ...]`), `moss_garden`, `castle_court`, `paddy`
-  (`stage: flooded|green|gold`), `dike`, `tea`, `bamboo`, `lotus_moat` (`lotus`: pads per square), `koi_pond`, `ishigaki` (stone rampart;
-  `inner:` names the court it carries), `tiled_wall` (`line`). Feature `red_bridge`. Props: `stone_lantern`, `paper_lantern`, `sake_casks`,
-  `food_stall`, `carp_streamers`, `parasol`, `votive_rack`, `water_basin`, `rice_rack`, `palanquin`, `drum`, `fish_rack`, `fox_statue`,
-  `river_boat`, `clan_flag`, `buckets`.
-- Jungle renders: `jungle_floor`, `village_earth`, `plaza`, `causeway`, `terrace` (`courses`, `tread`), `ruin_terrace`, `thicket`, `pool`,
-  `milpa`. Features `ceiba` (give the trunk squares as `cells:` with `blocks: true`), `stela`, `vines` (`track`). `trees: {style: jungle}`
-  draws the woods as mixed jungle crowns. Props: `broadleaf`, `bromeliad`, `maize_rack`, `canoe`, `hearth`, `macaw`, `incense_burner`,
-  `stone_brazier`, `hammock`, `jaguar_statue`, `feather_line`, `fallen_giant`, `offerings`.
-- Features for all three: `planted` (`style: lime|plane|cherry|maple|cacao|orchard|pine`, `radius`, `at`, `pit`), `steps` (`rect` or `box`,
-  `down`, `treads`, `tone`), `inlay` (`style: compass|sun|arcane|garden`, `center`, `radius`) and `stepping` (`track`, `step`, `size`).
-- New terrain kinds: `court` (normal ground), `flowerbed` and `paddy` (difficult).
-
-Where a model has a passage one square wide (the capital's gatehouse and arch, the checkpoint, the shrine gate, the jungle gate,
-the arched bridge and the rope bridge), a Large creature has to squeeze: the YAML routes through them are 1 square wide, and the Large
-route of the jungle map starts inside its gate.
 
 ## Build and check
 ```
@@ -285,10 +285,11 @@ pages.
 - `src/mapdata.py` - YAML loader, terrain kinds, tree placement, movement raster, roster/prop registries.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
+- `src/settings.py`, `src/artkit.py`, `src/capital.py`, `src/japan.py`, `src/jungle.py` - ground art of the capital, Japan and jungle maps
+  (building sets #17, #18 and #120).
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
 - `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, Arctic Village #16,
-  Coastal Fishing Village #27, Desert Oasis Town #28, Royal Capital #17, Japan-Inspired Village #18, Jungle Temple City #120,
-  mine entrance #350).
+  Coastal Fishing Village #27, Desert Oasis Town #28, mine entrance #350).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -309,12 +310,12 @@ pages.
 | `mine_abandoned` | #41 (this repository) | built, checks pass |
 | `underworld_fungal` | #42 (this repository) | built, checks pass |
 | `village_infernal` | #1447 (this repository) | built, checks pass |
-| `village_arctic` | #32 (this repository) | built, checks pass |
-| `village_coastal` | #35 (this repository) | built, checks pass |
-| `village_desert` | #36 (this repository) | built, checks pass |
 | `village_capital` | #33 (this repository) | built, checks pass |
 | `village_japan` | #34 (this repository) | built, checks pass |
 | `village_jungle` | #1634 (this repository) | built, checks pass |
+| `village_arctic` | #32 (this repository) | built, checks pass |
+| `village_coastal` | #35 (this repository) | built, checks pass |
+| `village_desert` | #36 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

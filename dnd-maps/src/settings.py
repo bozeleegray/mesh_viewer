@@ -8,6 +8,7 @@ import japan
 import jungle
 import natural as N
 import artkit as A
+from maplib import style as ST
 from maplib.grid import rng_for
 from maplib.palette import C
 
@@ -36,9 +37,25 @@ def draw_feature(cv, ctx, f):
     FEATURES[f["type"]](cv, ctx, f, rng_for(ctx.m.key, f["name"]))
 
 
+def own_shadow(m, name):
+    """True for raised ground whose render draws its own shadow."""
+    return any(sp.get("name") == name and sp.get("render") in RENDERS for _, _, sp in m.areas)
+
+
 def crown_style(m):
-    """Drawing function of the woods for `trees: {style: ...}`, or None."""
-    return CROWNS.get(m.d.get("trees", {}).get("style"))
+    """Drawing function of the woods for `trees: {crowns: ...}`, or None."""
+    return CROWNS.get(m.d.get("trees", {}).get("crowns"))
+
+
+def draw_trees(cv, ctx, items, lowink):
+    """Woods of one setting: all shadows first, then the crowns from north to south."""
+    key, crown = ctx.m.key, crown_style(ctx.m)
+    if not lowink:
+        for gy, gx, R, _, c, r in items:
+            g, _, _ = ST.lobed(gx, gy, R, rng_for(key, "crown%d_%d" % (c, r)))
+            ST.soft_shadow(cv, ctx, g, 0.18 + 0.2 * R, 0.24 + 0.22 * R, 0.4, 0.42, 5)
+    for gy, gx, R, _, c, r in sorted(items):
+        crown(cv, ctx, gx, gy, R, rng_for(key, "crown%d_%d" % (c, r)), lowink)
 
 
 def legend_items(cv, ctx, sq):

@@ -84,6 +84,7 @@ def slices(key):
                     g = g.symmetric_difference(q)
                 lv.append((z, O.fix(g)))
             d["parts"][pn] = lv
+        d["lifted"] = STYLES.get(key, {}).get("lifted", d["lifted"])      # a style may open another storey (#33)
         _DATA[key] = d
     return _DATA[key]
 
@@ -198,8 +199,6 @@ def draw_plan(cv, ctx, b, i, top):
     """Plan of building i: its ground floor (layer 22) or, with `top`, its roof (layer 05)."""
     d = slices(b["key"])
     st = _style(b["key"])
-    if isinstance(st.get("lifted"), list):                             # another storey than the ground floor (#33)
-        d = dict(d, lifted=st["lifted"])
     st["lifted"] = bool(d["lifted"]) or st.get("cut_open", False)
     F = Plan(cv, ctx, b, _front(b))
     (_top if top or not st["lifted"] else _open)(F, d, st)

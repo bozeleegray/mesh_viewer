@@ -2,7 +2,7 @@
 
 Terrain renders: jungle_floor, plaza (`edge: true` raised rim), causeway, terrace (raised stone platform), thicket, pool, milpa,
 ruin_terrace, village_earth.
-Layer 03 features: ceiba, stela (`at`), vines (`track`). `trees: {style: jungle}` draws the woods as mixed jungle crowns.
+Layer 03 features: ceiba, stela (`at`), vines (`track`). `trees: {crowns: jungle}` draws the woods as mixed jungle crowns.
 Dressing props: PROPS at the end of the file."""
 import math
 

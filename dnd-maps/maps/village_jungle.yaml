@@ -266,7 +266,7 @@ features:
   - {name: plaza vines, type: vines, track: [[12.2, 11.0], [12.5, 12.4], [12.2, 13.8]]}
   - {name: plaza vines south, type: vines, track: [[13.0, 21.7], [14.6, 21.5], [16.4, 21.8]]}
 
-trees: {placement: free, style: jungle, spacing: 0.68, radius: [0.7, 1.25], conifer_share: 0.0, density: {forest_floor: 1.0, undergrowth: 0.3}, tries: 12}
+trees: {placement: free, crowns: jungle, spacing: 0.68, radius: [0.7, 1.25], conifer_share: 0.0, density: {forest_floor: 1.0, undergrowth: 0.3}, tries: 12}
 
 routes:
   - {name: gate to the plaza for a Large creature, width: 2, kinds: [road, stone_floor], from: C16, to: N16}

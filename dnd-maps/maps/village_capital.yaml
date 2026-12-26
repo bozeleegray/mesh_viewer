@@ -152,8 +152,8 @@ dressing:
   - {prop: flower_patch, at: [1.8, 7.0], r: 0.35}
   - {prop: flower_patch, at: [2.4, 9.2], r: 0.3}
   - {prop: bench, at: [1.2, 14.2]}
-  - {prop: statue, at: [3.4, 13.4], r: 0.42, on_road: true}
-  - {prop: statue, at: [8.6, 13.4], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [3.4, 13.4], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [8.6, 13.4], r: 0.42, on_road: true}
   - {prop: flower_urn, at: [4.4, 10.4], on_road: true}
   - {prop: flower_urn, at: [7.6, 10.4], on_road: true}
   - {prop: pigeons, at: [7.4, 12.0], n: 9, on_road: true}
@@ -172,7 +172,7 @@ dressing:
   - {prop: topiary, at: [14.6, 6.4], shape: spiral}
   - {prop: topiary, at: [14.6, 10.4], shape: spiral}
   - {prop: topiary, at: [12.4, 10.6], shape: spiral}
-  - {prop: statue, at: [12.5, 13.0], r: 0.38}
+  - {prop: city_statue, at: [12.5, 13.0], r: 0.38}
   - {prop: bench, at: [12.5, 11.4]}
   - {prop: flower_urn, at: [10.4, 11.5]}
   - {prop: flower_urn, at: [14.6, 11.5]}
@@ -186,8 +186,8 @@ dressing:
   - {prop: carriage, at: [24.8, 13.6], rot: 8, on_road: true}
   - {prop: pigeons, at: [20.9, 10.9], n: 10, on_road: true}
   - {prop: pigeons, at: [25.4, 11.6], n: 8, on_road: true}
-  - {prop: statue, at: [20.7, 5.0], r: 0.42, on_road: true}
-  - {prop: statue, at: [25.3, 5.0], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [20.7, 5.0], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [25.3, 5.0], r: 0.42, on_road: true}
   - {prop: flower_urn, at: [21.4, 3.4], on_road: true}
   - {prop: flower_urn, at: [24.6, 3.4], on_road: true}
   - {prop: notice_board, at: [20.4, 9.6], on_road: true}
@@ -216,8 +216,8 @@ dressing:
   - {prop: topiary, at: [39.5, 2.5], shape: spiral, on_road: true}
   - {prop: topiary, at: [39.5, 5.5], on_road: true}
   - {prop: topiary, at: [34.5, 5.5], on_road: true}
-  - {prop: statue, at: [35.2, 8.0], r: 0.4, color: "#b99a55", on_road: true}
-  - {prop: statue, at: [38.8, 8.0], r: 0.4, color: "#b99a55", on_road: true}
+  - {prop: city_statue, at: [35.2, 8.0], r: 0.4, color: "#b99a55", on_road: true}
+  - {prop: city_statue, at: [38.8, 8.0], r: 0.4, color: "#b99a55", on_road: true}
   - {prop: stone_well, at: [33.4, 11.3], on_road: true}
   - {prop: hay_bale, at: [41.5, 10.6], on_road: true}
   - {prop: trough, at: [40.6, 7.4], on_road: true}

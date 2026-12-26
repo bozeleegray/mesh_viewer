@@ -33,11 +33,11 @@ def _props():
     import villages
     out.update(props_village.PROPS)
     out.update(props_nature.PROPS)
+    out.update(settings.PROPS)
     out.update(camp.PROPS)
     out.update(infernal.PROPS)
     out.update(chasm.PROPS)
     out.update(villages.PROPS)
-    out.update(settings.PROPS)
     out["barrels"] = _barrels
     return out
 

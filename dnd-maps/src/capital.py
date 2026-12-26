@@ -412,7 +412,7 @@ RENDERS = {"flagstones": _flagstones, "avenue": _avenue, "setts": _setts, "lawn"
            "canal": _canal, "quay": _quay, "parterre": _parterre, "box_hedge": _box_hedge, "gravel_walk": _gravel_walk}
 LOWINK = {"ward_cliff": "cross", "canal": "waves2", "parterre": "dots", "box_hedge": "cross", "setts": "dots"}
 FEATURES = {"canal_bridge": f_canal_bridge}
-PROPS = {"street_lamp": _p_lamp, "statue": _p_statue, "market_booth": _p_booth, "topiary": _p_topiary, "flower_urn": _p_urn,
+PROPS = {"street_lamp": _p_lamp, "city_statue": _p_statue, "market_booth": _p_booth, "topiary": _p_topiary, "flower_urn": _p_urn,
          "carriage": _p_carriage, "royal_banner": _p_banner, "barge": _p_barge, "stone_well": _p_well, "sundial": _p_sundial,
          "pigeons": _p_pigeons, "bollards": _p_bollards, "book_stall": _p_bookstall, "street_stage": _p_stage, "drain": _p_drain}
 LEGEND = [("render", "avenue", "Avenues and squares: open ground, no cover", TONES["ashlar"][0], TONES["ashlar"][2]),
