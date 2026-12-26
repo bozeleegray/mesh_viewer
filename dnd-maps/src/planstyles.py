@@ -4,6 +4,7 @@ Positions are millimetres from the back left corner of the footprint, x along th
 Keys: ground (base plate), wall, floor (inside the walls), furn (tones of loose pieces), roof, body (base piece seen
 from above), cut (height of the plan cut above the floor), level (floor height, when it is not the ground floor),
 room (floor area, when the walls are too open to enclose one), cut_open (cut scenery that has no loose roof),
+lifted (pieces taken off for layer 22, when it is to show another storey than the ground floor),
 water / liquid: [(shape, colour)] under and over the furniture, paint / top_paint: [(shape, colour, z from)],
 top: {piece: colour}, fire / lamp: [(x, y, radius)]."""
 from reportlab.lib.colors import HexColor as H

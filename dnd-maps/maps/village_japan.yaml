@@ -1,0 +1,415 @@
+# Japan-Inspired Village (issue #34): village map for the dnd-minis Japan-Inspired Village set (#18).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# The river (3 wide, swim) comes in at Z-AB on the north edge and leaves by the east edge at rows 25-27. The main street
+# (rows 15-17) crosses it on the arched bridge Z16-AB16. Temple hill (+10 ft) fills B2-R12, the castle mound (+15 ft)
+# AH2-AT12. Paddies are difficult terrain; the dikes between them are normal ground, 1 square wide.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_japan
+title: Village of the Red Bridge
+subtitle: A checkpoint town between temple hill and castle at harvest time
+set: "dnd-maps (set of dnd-minis #18)"
+version: "1.0"
+date: "2026-12-26"
+issue: 34
+base: grass
+rules_overlay: true
+
+terrain:
+  # woods on the north and west edges and around the shrine
+  - {kind: forest_floor, name: edge woods, rects: [A1-R1, A2-A13], edge: 0.2}
+  - {kind: forest_floor, name: shrine woods, rect: S1-Y11, edge: 0.2}
+  # temple hill (+10 ft)
+  - {kind: grass, name: temple hill, poly: [[1.3, 1.2], [6, 0.95], [12, 0.95], [17.4, 1.2], [18.0, 6], [17.6, 11.7], [12, 12.0], [6, 12.0], [1.4, 11.7], [1.0, 6]], edge: 0.08}
+  - {kind: bank, name: hill bank, band_of: temple hill, width: 1}
+  - {kind: grass, render: moss_garden, name: moss garden, poly: [[13.4, 2.2], [15.2, 2.0], [16.7, 2.4], [16.95, 6], [16.7, 10.6], [15, 10.9], [13.3, 10.6], [13.1, 6]], edge: 0.06}
+  - {kind: grass, render: moss_garden, name: pagoda moss, poly: [[2.2, 4.4], [3.8, 4.5], [4.0, 7], [3.9, 10.6], [2.4, 10.6], [2.05, 7]], edge: 0.06}
+  - {kind: court, render: raked, name: west court, rect: E6-H10, stones: [[5.3, 7.0, 0.36], [6.5, 9.0, 0.24]], edge: 0}
+  - {kind: court, render: raked, name: east court, rect: K6-M10, stones: [[11.7, 8.4, 0.38]], edge: 0}
+  - {kind: court, render: raked, name: pagoda court, rect: D5-F5, along: x, edge: 0}
+  - {kind: stone_floor, render: flagstones, name: temple path, rects: [H6-J10, I13-J14], tone: granite, slab: 0.5, edge: 0}
+  # river
+  - {kind: water_deep, render: river, name: river, curve: [[26.5, -1.5], [26.5, 5], [26.5, 12], [26.55, 17.5], [28.0, 21.0], [32.0, 24.0], [37.5, 25.3], [47.5, 25.5]], width: 3}
+  - {kind: water_deep, render: channel, name: channel, curve: [[26.6, -1.5], [26.4, 5], [26.6, 12], [26.55, 17.5], [28.1, 21.1], [32.1, 24.1], [37.5, 25.4], [47.5, 25.5]], width: 2, within: river}
+  # castle: moat, rampart and court
+  - {kind: court, render: castle_court, name: castle court, rect: AI2-AT11, edge: 0}
+  - {kind: water_deep, render: lotus_moat, name: moat, rects: [AF1-AG14, AH13-AT14], lotus: 9, edge: 0}
+  - {kind: rock_wall, render: ishigaki, name: rampart, inner: castle court, rects: [AH1-AH12, AI1-AT1, AI12-AT12], edge: 0}
+  - {kind: court, render: castle_court, name: castle ramp, rect: AK12-AL12, edge: 0}
+  - {kind: grass, render: moss_garden, name: castle garden, poly: [[34.15, 1.2], [37.4, 1.2], [37.75, 3.4], [37.4, 5.6], [35.6, 6.0], [34.15, 5.7]], edge: 0.06}
+  - {kind: water_shallow, render: koi_pond, name: castle pond, poly: [[34.5, 2.5], [35.4, 2.0], [36.4, 2.3], [36.8, 3.2], [36.1, 4.0], [35.1, 3.9], [34.5, 3.4]], edge: 0.05}
+  - {kind: court, render: raked, name: castle dry garden, rect: AQ2-AT5, stones: [[43.2, 2.3, 0.34], [44.7, 3.6, 0.42], [43.0, 4.3, 0.22]], edge: 0}
+  - {kind: stone_floor, render: flagstones, name: castle walk, rects: [AK10-AR11, AQ6-AR9, AN6-AP7], tone: granite, slab: 0.5, edge: 0}
+  - {kind: town_wall, render: tiled_wall, name: inner wall west, line: [[34.0, 8.5], [41.95, 8.5]], width: 0.98, art_width: 0.6}
+  - {kind: town_wall, render: tiled_wall, name: inner wall east, line: [[44.05, 8.5], [46.2, 8.5]], width: 0.98, art_width: 0.6}
+  # shrine path, lanes and the main street
+  - {kind: stone_floor, render: flagstones, name: shrine path, rects: [V5-W14, U5-U6, X5-X6], tone: granite, slab: 0.5, edge: 0}
+  - {kind: road, render: street_earth, name: town ground, rects: [D13-U14, X13-Y14, D18-Y20, L25-O27], edge: 0.1}
+  - {kind: road, render: street_earth, name: lanes, rects: [J18-K34, J21-Y22, AD18-AH18, AC18-AC18], edge: 0.1}
+  - {kind: road, render: street_earth, name: river lane, curve: [[23.6, 21.6], [25.0, 22.6], [25.5, 24.6], [25.5, 28.0], [25.5, 34.8]], width: 1, edge: 0.06}
+  - {kind: road, render: street_earth, name: tea lane, curve: [[25.5, 28.5], [28.0, 28.5], [30.0, 28.5]], width: 1, edge: 0.06}
+  - {kind: road, render: street_earth, name: main street, rects: [A15-Y17, AC15-AT17], gutter: true, edge: 0}
+  # farm, paddies and dikes
+  - {kind: packed_earth, render: street_earth, name: farmyard, rect: B21-I25, edge: 0.15}
+  - {kind: grass, render: dike, name: dikes south, rects: [A26-I34, L28-Y34], edge: 0}
+  - {kind: grass, render: dike, name: dikes east, rects: [AJ18-AT23, AC29-AL31], edge: 0.08}
+  - {kind: paddy, render: paddy, name: paddy west, rects: [A27-D29, A31-D34], stage: green, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy farm, rects: [F27-H29], stage: gold, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy farm south, rects: [F31-H34], stage: flooded, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy south gold, rects: [M29-P30, W32-Y34], stage: gold, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy south green, rects: [R29-U30, M32-P34], stage: green, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy south flooded, rects: [W29-Y30, R32-U34], stage: flooded, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy east green, rects: [AK19-AN20, AP22-AT23], stage: green, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy east gold, rects: [AP19-AT20], stage: gold, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy river, rects: [AD30-AG31], stage: flooded, edge: 0.05}
+  - {kind: paddy, render: paddy, name: paddy river gold, rects: [AI30-AL31], stage: gold, edge: 0.05}
+  # tea garden on the south bank
+  - {kind: undergrowth, render: tea, name: tea garden, poly: [[26.3, 24.3], [28.6, 24.3], [30.2, 25.6], [32.4, 27.0], [32.8, 27.8], [26.3, 27.8]], edge: 0.04}
+  # bamboo
+  - {kind: undergrowth, render: bamboo, name: bamboo south, poly: [[16.4, 24.6], [19.5, 24.4], [23.4, 24.6], [24.6, 25.8], [23.8, 27.2], [20.5, 27.4], [16.8, 27.2], [15.9, 26.0]], edge: 0.12}
+  - {kind: undergrowth, render: bamboo, name: bamboo castle, poly: [[28.8, 1.0], [30.4, 0.8], [30.7, 4], [30.5, 9.5], [29.6, 11.6], [28.7, 10], [28.6, 5]], edge: 0.12}
+  - {kind: undergrowth, render: bamboo, name: bamboo residence, poly: [[29.0, 19.2], [30.6, 19.0], [30.7, 21], [31.2, 21.7], [30.2, 21.8], [29.1, 20.6]], edge: 0.1}
+  - {kind: undergrowth, render: bamboo, name: bamboo west, poly: [[0.2, 18.0], [1.7, 18.1], [1.8, 20], [1.4, 22.5], [0.6, 24.8], [-0.6, 24.6], [-0.6, 19]], edge: 0.12}
+  # fence of the checkpoint
+  - {kind: palisade, name: checkpoint fence, rects: [C13-C14, C18-C20]}
+
+elevation:
+  - {terrain: temple hill, height: 10, bank: 1, label: "Temple hill +10 ft"}
+  - {area: AH1-AT12, height: 15, bank: 1, label: "Castle mound +15 ft"}
+spot_heights:
+  - {at: I8, text: "+10"}
+  - {at: O9, text: "+10"}
+  - {at: AN10, text: "+15"}
+  - {at: AK13, text: "+5"}
+  - {at: P16, text: "0"}
+  - {at: AM16, text: "0"}
+  - {at: AA4, text: "-5"}
+  - {at: AO25, text: "-5"}
+  - {at: J30, text: "0"}
+
+buildings:
+  # temple hill
+  - {key: jp_temple_hall, issue: 412, col: H, row: 3, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5}]}
+  - {key: jp_pagoda, issue: 413, col: D, row: 3, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: jp_bell_tower, issue: 417, col: O, row: 9, w: 1, h: 1, front: s, doors: [{side: s, offset: 0, open: true}]}
+  - {key: jp_lantern_garden, issue: 26, col: O, row: 4, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  # shrine path
+  - {key: jp_shrine, issue: 411, col: V, row: 2, w: 2, h: 3, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  - {key: jp_gate, issue: 19, col: V, row: 12, w: 2, h: 1, front: s, doors: [{side: s, offset: 0, at: 1, open: true}, {side: n, offset: 0, at: 1, open: true}]}
+  # main street, north side
+  - {key: jp_checkpoint, issue: 420, col: C, row: 15, w: 3, h: 1, rot: 90, front: w, doors: [{side: w, offset: 1, at: 1.5, open: true}, {side: e, offset: 1, at: 1.5, open: true}]}
+  - {key: jp_shop, copy: 1, issue: 24, col: E, row: 13, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.6}]}
+  - {key: jp_shop, copy: 2, issue: 24, col: L, row: 13, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.6}]}
+  - {key: jp_teahouse, issue: 414, col: O, row: 13, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1}]}
+  - {key: jp_inn, issue: 415, col: R, row: 13, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.15}]}
+  # main street, south side
+  - {key: jp_townhouse, copy: 1, issue: 410, col: E, row: 18, w: 1, h: 3, front: n, doors: [{side: n, offset: 0, at: 0.65}]}
+  - {key: jp_townhouse, copy: 2, issue: 410, col: F, row: 18, w: 1, h: 3, front: n, doors: [{side: n, offset: 0, at: 0.65}]}
+  - {key: jp_townhouse, copy: 3, issue: 410, col: G, row: 18, w: 1, h: 3, front: n, doors: [{side: n, offset: 0, at: 0.65}]}
+  - {key: jp_townhouse, copy: 4, issue: 410, col: H, row: 18, w: 1, h: 3, front: n, doors: [{side: n, offset: 0, at: 0.65}]}
+  - {key: jp_bathhouse, issue: 416, col: M, row: 18, w: 3, h: 2, front: n, doors: [{side: n, offset: 2, at: 2.4}]}
+  # south quarter
+  - {key: jp_farmhouse, issue: 409, col: D, row: 22, w: 3, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.75}]}
+  - {key: jp_dojo, issue: 418, col: L, row: 23, w: 3, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.5}]}
+  - {key: jp_brewery, issue: 22, col: Q, row: 23, w: 3, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.9}]}
+  - {key: jp_storehouse, issue: 21, col: U, row: 23, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.93}]}
+  # river and east bank
+  - {key: jp_arched_bridge, issue: 23, col: Z, row: 16, w: 3, h: 1, front: s, doors: [{side: w, offset: 0, open: true}, {side: e, offset: 0, open: true}]}
+  - {key: jp_samurai_residence, issue: 25, col: AF, row: 19, w: 3, h: 3, front: n, doors: [{side: n, offset: 1, at: 1.5}]}
+  - {key: jp_fishing_hut, issue: 419, col: AJ, row: 22, w: 2, h: 1, front: s, doors: [{side: s, offset: 1, at: 1.55}]}
+  # castle mound
+  - {key: jp_castle_keep, issue: 20, col: AM, row: 3, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5}]}
+
+auto_dressing: false
+dressing:
+  # temple hill
+  - {prop: stone_lantern, at: [7.4, 5.5], on_road: true}
+  - {prop: stone_lantern, at: [10.4, 5.5]}
+  - {prop: stone_lantern, at: [7.4, 9.5], on_road: true}
+  - {prop: stone_lantern, at: [10.4, 10.6]}
+  - {prop: incense_burner, at: [8.9, 7.4], on_road: true}
+  - {prop: water_basin, at: [7.4, 7.5], on_road: true}
+  - {prop: votive_rack, at: [12.4, 5.4]}
+  - {prop: bench, at: [12.5, 10.5]}
+  - {prop: stone_lantern, at: [15.6, 7.5]}
+  - {prop: stone_lantern, at: [2.6, 6.4]}
+  - {prop: gravestone, at: [2.6, 8.4], style: 0}
+  - {prop: gravestone, at: [3.4, 9.0], style: 2}
+  - {prop: gravestone, at: [2.5, 9.8], style: 1}
+  - {prop: flower_patch, at: [13.6, 9.6], r: 0.35}
+  # shrine path
+  - {prop: fox_statue, at: [20.6, 4.6], on_road: true}
+  - {prop: fox_statue, at: [23.4, 4.6], on_road: true}
+  - {prop: votive_rack, at: [23.5, 6.7], rot: 90}
+  - {prop: water_basin, at: [20.4, 7.3]}
+  - {prop: stone_lantern, at: [20.6, 8.0]}
+  - {prop: stone_lantern, at: [23.4, 8.0]}
+  - {prop: stone_lantern, at: [20.6, 9.8]}
+  - {prop: stone_lantern, at: [23.4, 9.8]}
+  - {prop: clan_flag, at: [20.5, 11.6], color: "#b5392c"}
+  - {prop: clan_flag, at: [23.5, 11.6], color: "#b5392c"}
+  # main street
+  - {prop: paper_lantern, at: [3.5, 14.3], on_road: true}
+  - {prop: paper_lantern, at: [7.4, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [10.5, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [13.5, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [16.5, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [20.5, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [23.5, 14.2], on_road: true}
+  - {prop: paper_lantern, at: [3.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [8.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [11.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [16.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [19.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [22.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [28.6, 14.3], on_road: true}
+  - {prop: paper_lantern, at: [28.6, 16.7], on_road: true}
+  - {prop: paper_lantern, at: [35.4, 14.3], on_road: true}
+  - {prop: paper_lantern, at: [38.6, 14.3], on_road: true}
+  - {prop: paper_lantern, at: [35.5, 16.8], on_road: true}
+  - {prop: paper_lantern, at: [42.5, 16.8], on_road: true}
+  - {prop: clan_flag, at: [1.4, 14.4], on_road: true}
+  - {prop: clan_flag, at: [1.4, 16.6], on_road: true}
+  - {prop: notice_board, at: [3.6, 13.4], on_road: true}
+  - {prop: buckets, at: [6.5, 13.4], on_road: true}
+  - {prop: sake_casks, at: [7.5, 13.5], on_road: true}
+  - {prop: jars, at: [13.4, 13.4], on_road: true}
+  - {prop: parasol, at: [16.4, 13.2], rot: 90, on_road: true}
+  - {prop: palanquin, at: [19.6, 15.3], rot: 4, on_road: true}
+  - {prop: handcart, at: [12.6, 15.9], rot: 10, on_road: true}
+  - {prop: sacks, at: [20.4, 12.6], on_road: true}
+  - {prop: signpost, at: [24.4, 13.6], on_road: true}
+  # lantern square south of the street
+  - {prop: food_stall, at: [17.4, 18.5], color: "#31538a", on_road: true}
+  - {prop: food_stall, at: [19.4, 18.4], color: "#a93f3a", on_road: true}
+  - {prop: food_stall, at: [21.4, 18.5], color: "#3f6a4d", on_road: true}
+  - {prop: parasol, at: [18.4, 20.4], on_road: true}
+  - {prop: parasol, at: [20.6, 20.4], color: "#d9a23f", on_road: true}
+  - {prop: drum, at: [23.4, 19.5], on_road: true}
+  - {prop: carp_streamers, at: [23.4, 17.9], on_road: true}
+  - {prop: bunting, at: [20.0, 17.4], length: 6, on_road: true}
+  - {prop: bench, at: [16.4, 19.5], rot: 90, on_road: true}
+  - {prop: buckets, at: [11.5, 18.5], on_road: true}
+  - {prop: woodpile, at: [11.4, 19.6], on_road: true}
+  - {prop: flower_patch, at: [8.4, 19.4], r: 0.3, on_road: true}
+  - {prop: buckets, at: [8.4, 18.5], on_road: true}
+  # dojo, brewery, storehouse
+  - {prop: training_dummy, at: [12.4, 25.6], on_road: true}
+  - {prop: training_dummy, at: [13.6, 25.6], on_road: true}
+  - {prop: weapon_rack, at: [14.4, 26.4], on_road: true}
+  - {prop: archery_target, at: [11.5, 26.5], on_road: true}
+  - {prop: sake_casks, at: [19.5, 23.4]}
+  - {prop: sake_casks, at: [19.5, 24.3]}
+  - {prop: barrels, at: [15.4, 23.4]}
+  - {prop: rice_rack, at: [23.4, 23.6], rot: 90}
+  - {prop: sacks, at: [22.5, 22.6]}
+  - {prop: handcart, at: [23.6, 21.4], rot: 170, on_road: true}
+  - {prop: stone_lantern, at: [15.5, 22.6]}
+  # farm and paddies
+  - {prop: rice_rack, at: [7.4, 21.6]}
+  - {prop: rice_rack, at: [7.4, 22.6]}
+  - {prop: chickens, at: [6.6, 24.4], n: 6}
+  - {prop: kitchen_garden, at: [2.0, 22.6], rot: 90}
+  - {prop: stone_well, at: [7.6, 24.0]}
+  - {prop: hay_bale, at: [2.4, 24.4]}
+  - {prop: woodpile, at: [5.5, 23.5]}
+  - {prop: scarecrow, at: [2.5, 28.0], over_blocked: true}
+  - {prop: scarecrow, at: [14.0, 30.0], over_blocked: true}
+  - {prop: scarecrow, at: [40.4, 19.6]}
+  - {prop: sacks, at: [8.5, 29.6]}
+  - {prop: buckets, at: [16.4, 31.4]}
+  - {prop: hay_bale, at: [21.5, 28.5]}
+  - {prop: hay_bale, at: [40.5, 21.5]}
+  # river and east bank
+  - {prop: river_boat, at: [27.0, 9.6], rot: 92}
+  - {prop: river_boat, at: [39.6, 25.0], rot: 6}
+  - {prop: ducks, at: [27.2, 19.4]}
+  - {prop: ducks, at: [43.6, 25.8]}
+  - {prop: fish_rack, at: [37.6, 22.6]}
+  - {prop: buckets, at: [34.4, 22.6]}
+  - {prop: lumber_stack, at: [29.6, 13.4]}
+  - {prop: handcart, at: [31.4, 15.6], rot: 176, on_road: true}
+  - {prop: palanquin, at: [40.4, 15.4], rot: 178, on_road: true}
+  - {prop: signpost, at: [30.4, 13.6]}
+  - {prop: carp_streamers, at: [35.5, 18.4]}
+  - {prop: fox_statue, at: [35.5, 20.6]}
+  - {prop: river_boat, at: [41.0, 28.3], rot: -8}
+  - {prop: fish_rack, at: [43.6, 28.5]}
+  - {prop: buckets, at: [39.4, 28.5]}
+  - {prop: sacks, at: [28.4, 28.5]}
+  - {prop: flower_patch, at: [24.5, 26.6], r: 0.4}
+  - {prop: stone_lantern, at: [24.4, 23.6]}
+  - {prop: flower_patch, at: [34.5, 28.3], r: 0.35}
+  # castle
+  - {prop: clan_flag, at: [36.4, 7.4]}
+  - {prop: clan_flag, at: [44.3, 9.4]}
+  - {prop: clan_flag, at: [36.4, 9.4], on_road: true}
+  - {prop: clan_flag, at: [38.5, 9.4], on_road: true}
+  - {prop: clan_flag, at: [41.3, 7.5]}
+  - {prop: stone_lantern, at: [37.6, 6.6]}
+  - {prop: stone_lantern, at: [41.4, 5.5], on_road: true}
+  - {prop: weapon_rack, at: [34.6, 7.4]}
+  - {prop: drum, at: [36.5, 6.5]}
+  - {prop: archery_target, at: [34.5, 10.6]}
+  - {prop: training_dummy, at: [35.6, 10.6]}
+  - {prop: stone_well, at: [44.45, 10.4]}
+  - {prop: palanquin, at: [39.6, 9.7], rot: 2, on_road: true}
+  - {prop: stone_lantern, at: [42.5, 5.5], on_road: true}
+  - {prop: stone_lantern, at: [36.9, 3.9]}
+  - {prop: bench, at: [44.4, 5.4]}
+
+features:
+  - {name: checkpoint passage, type: none, rect: C16, passable: true}
+  - {name: arched bridge deck, type: none, rect: Z16-AB16, passable: true}
+  - {name: gate passage, type: none, rect: V12-W12, passable: true}
+  - {name: temple stairs, type: steps, rect: I11-J12, down: s, treads: 10, tone: granite, passable: true}
+  - {name: castle ramp steps, type: steps, rect: AK12-AL12, down: s, treads: 6, tone: granite, passable: true}
+  - {name: moat bridge, type: red_bridge, rect: AK13-AL14, passable: true}
+  - {name: fishing jetty, type: red_bridge, rect: AK23, passable: true}
+  - {name: moss stones, type: stepping, track: [[13.6, 10.2], [14.2, 8.0], [13.7, 6.4], [14.4, 6.2]], tone: granite, step: 0.36}
+  - {name: pagoda stones, type: stepping, track: [[4.3, 4.6], [3.4, 5.6], [3.0, 7.4], [3.4, 9.6]], tone: granite, step: 0.36}
+  - {name: farm stones, type: stepping, track: [[3.6, 24.3], [5.0, 25.0], [8.6, 24.6], [9.2, 23.0]], tone: granite, step: 0.4}
+  - {name: residence stones, type: stepping, track: [[32.5, 17.2], [32.5, 18.6]], tone: granite, step: 0.36, size: 0.2}
+  - {name: river cherries, type: planted, style: cherry, radius: 0.85, at: [[24.4, 18.6], [24.5, 12.4], [29.4, 12.6], [28.9, 17.9], [26.6, 22.6], [35.6, 27.9], [45.0, 28.4]]}
+  - {name: street cherries, type: planted, style: cherry, radius: 0.7, at: [[21.9, 19.6], [31.0, 17.6], [44.0, 17.6], [37.5, 17.6], [7.4, 12.5]]}
+  - {name: temple cherries, type: planted, style: cherry, radius: 0.8, at: [[12.4, 2.8], [6.0, 2.6], [12.4, 4.2]]}
+  - {name: temple maples, type: planted, style: maple, radius: 0.7, at: [[16.4, 6.8], [13.6, 2.8], [2.8, 5.2], [16.2, 10.0], [3.4, 10.4]]}
+  - {name: garden pines, type: planted, style: pine, radius: 0.8, at: [[16.4, 2.6], [16.6, 8.4], [2.4, 7.4], [5.4, 10.7]]}
+  - {name: castle pines, type: planted, style: pine, radius: 0.85, at: [[37.0, 5.0], [44.8, 6.4], [37.1, 1.7], [41.8, 1.8]]}
+  - {name: castle cherries, type: planted, style: cherry, radius: 0.75, at: [[35.0, 5.3], [45.4, 9.9]]}
+  - {name: farm persimmons, type: planted, style: orchard, radius: 0.65, at: [[2.4, 21.5], [8.4, 21.0], [8.5, 25.4]]}
+  - {name: moat pines, type: planted, style: pine, radius: 0.7, at: [[30.4, 12.9], [40.8, 17.8]]}
+
+trees: {placement: free, spacing: 0.62, radius: [0.6, 1.0], conifer_share: 0.6, density: {forest_floor: 1.0}, clump_scale: 9.0}
+
+routes:
+  - {name: main street from the checkpoint to the river, width: 3, kinds: [road], from: D15, to: W15}
+  - {name: main street east of the river, width: 3, kinds: [road], from: AC15, to: AR15}
+  - {name: over the arched bridge, width: 1, kinds: [road], features: [arched bridge deck], from: Y16, to: AC16}
+  - {name: through the checkpoint, width: 1, kinds: [road], features: [checkpoint passage], from: A16, to: D16}
+  - {name: stair path to the temple, width: 2, kinds: [road, stone_floor], features: [temple stairs], from: I15, to: I7}
+  - {name: shrine path, width: 2, kinds: [road, stone_floor], features: [gate passage], from: V15, to: V6}
+  - {name: castle ramp and dogleg to the keep, width: 2, kinds: [road, court, stone_floor], features: [moat bridge, castle ramp steps], from: AK15, to: AN6}
+  - {name: lanes of the south quarter, width: 2, kinds: [road], from: J18, to: W21}
+  - {name: dike path from the south edge to the lane, width: 1, kinds: [grass, road], from: Q33, to: J28}
+
+labels:
+  - {text: Temple Hill, at: [11.4, 1.6], size: 20}
+  - {text: Temple Hall, at: [8.5, 1.75], size: 15}
+  - {text: Pagoda, at: [4.0, 1.75], size: 14}
+  - {text: Lantern Garden, at: [15.0, 2.6], size: 14}
+  - {text: Bell Tower, at: [14.6, 7.8], size: 14}
+  - {text: Raked Court, at: [6.0, 5.75], size: 14}
+  - {text: Fox Shrine, at: [22.0, 0.65], size: 15}
+  - {text: Shrine Gate, at: [22.0, 12.4], size: 14}
+  - {text: Checkpoint, at: [2.6, 13.75], size: 14}
+  - {text: Shop, at: [5.0, 12.4], size: 14}
+  - {text: Shop, at: [12.0, 12.4], size: 14}
+  - {text: Teahouse, at: [15.0, 12.35], size: 14}
+  - {text: Inn, at: [18.5, 12.4], size: 15}
+  - {text: Main Street, at: [9.6, 15.5], size: 20}
+  - {text: Main Street, at: [36.6, 15.5], size: 20}
+  - {text: Townhouses, at: [6.0, 19.3], size: 14}
+  - {text: Bathhouse, at: [13.5, 19.6], size: 14}
+  - {text: Lantern Square, at: [19.6, 19.5], size: 16}
+  - {text: Farmhouse, at: [4.5, 20.75], size: 14}
+  - {text: Dojo, at: [12.5, 24.3], size: 14}
+  - {text: Brewery, at: [17.5, 24.4], size: 14}
+  - {text: Storehouse, at: [21.0, 24.4], size: 14}
+  - {text: Bamboo Grove, at: [20.2, 26.1], size: 16}
+  - {text: Rice Paddies, at: [2.4, 32.4], size: 18}
+  - {text: Rice Paddies, at: [18.6, 32.8], size: 18}
+  - {text: Rice Paddies, at: [43.0, 21.5], size: 16}
+  - {text: Red Bridge, at: [26.5, 14.6], size: 14}
+  - {text: Willow River, at: [26.5, 5.4], size: 18, angle: 90}
+  - {text: Samurai Residence, at: [32.5, 21.75], size: 14}
+  - {text: Fishing Hut, at: [36.6, 20.75], size: 14}
+  - {text: Castle, at: [40.0, 2.35], size: 20}
+  - {text: Lower Bailey, at: [40.6, 10.75], size: 14}
+  - {text: Tea Garden, at: [28.5, 26.0], size: 15}
+  - {text: Lotus Moat, at: [32.0, 6.6], size: 16, angle: 90}
+
+lighting:
+  ambient: dark
+  lights:
+    - {at: [3.7, 14.3], bright: 2, dim: 4}
+    - {at: [7.6, 14.2], bright: 2, dim: 4}
+    - {at: [10.7, 14.2], bright: 2, dim: 4}
+    - {at: [13.7, 14.2], bright: 2, dim: 4}
+    - {at: [16.7, 14.2], bright: 2, dim: 4}
+    - {at: [20.7, 14.2], bright: 2, dim: 4}
+    - {at: [23.7, 14.2], bright: 2, dim: 4}
+    - {at: [3.7, 16.8], bright: 2, dim: 4}
+    - {at: [8.7, 16.8], bright: 2, dim: 4}
+    - {at: [11.7, 16.8], bright: 2, dim: 4}
+    - {at: [16.7, 16.8], bright: 2, dim: 4}
+    - {at: [19.7, 16.8], bright: 2, dim: 4}
+    - {at: [22.7, 16.8], bright: 2, dim: 4}
+    - {at: [28.8, 14.3], bright: 2, dim: 4}
+    - {at: [28.8, 16.7], bright: 2, dim: 4}
+    - {at: [35.6, 14.3], bright: 2, dim: 4}
+    - {at: [38.8, 14.3], bright: 2, dim: 4}
+    - {at: [35.7, 16.8], bright: 2, dim: 4}
+    - {at: [42.7, 16.8], bright: 2, dim: 4}
+    - {at: [8.9, 7.4], bright: 0, dim: 4}
+    - {at: [15.6, 7.5], bright: 0, dim: 3}
+    - {at: [2.6, 6.4], bright: 0, dim: 2.5}
+    - {at: [22.0, 5.4], bright: 0, dim: 3}
+    - {at: [22.0, 9.0], bright: 0, dim: 3}
+    - {at: [39.5, 6.6], bright: 1.5, dim: 4}
+    - {at: [37.0, 10.6], bright: 1.5, dim: 3}
+    - {at: [5.0, 23.4], bright: 1, dim: 3}
+  note: "Night: paper lanterns light the main street and its square. The moss garden, the temple court and the shrine path are dim; the paddies, the river and the bamboo are dark."
+light: {vignette: 0.22}
+
+layout:
+  cartouche: AB32-AL34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: L28-Z34, text: "Rice paddies are difficult terrain; the narrow dikes between them are normal ground but only 1 square wide."}
+    - {near: E15-H15, text: "Sliding screens block sight but not much else - ask your DM what they stop."}
+    - {near: Z15-AB17, text: "The arched bridge is the only dry crossing of the river."}
+    - {near: AH8-AT9, text: "The castle court has one way in: over the red moat bridge, up the ramp and round the inner wall."}
+    - {near: P25-X27, text: "Bamboo is difficult terrain and lightly obscures: you can try to hide in it."}
+
+secrets:
+  - {id: S1, at: AN5, text: "Castle keep: the floor mat before the armor stand hides a ladder (DC 15 Wisdom, Perception). A stone passage, 1 square wide, runs west under the moat to a grating on the river bank at AC10."}
+  - {id: S1b, at: AC10, text: "River end of the castle passage, behind bamboo. The grating is locked: DC 15 Dexterity with thieves' tools. From outside, DC 16 Wisdom (Perception) to find it."}
+  - {id: S2, at: V23, text: "Storehouse: a false floor under the rice bales (DC 14 Intelligence, Investigation) covers a dry pit with the stolen temple bell clapper and a tally of smuggled rice."}
+  - {id: T1, at: Q28, text: "Farmers' alarm: a cord with wooden clappers is strung over the dike. DC 12 Wisdom (Perception) to see it by day, 16 at night. It wakes the south quarter."}
+
+encounters:
+  - {key: goblin_scimitar, at: L32}
+  - {key: goblin_scimitar, at: Q31}
+  - {key: goblin_scimitar, at: V30}
+  - {key: goblin_scimitar, at: E31}
+  - {key: goblin_scimitar, at: I33}
+  - {key: goblin_boss, at: Q34}
+  - {key: ghost, at: T8}
+  - {key: kappa, at: AC22}
+  - {key: merchant, at: M15}
+  - {key: innkeeper, at: T15}
+  - {key: human_monk, at: N22}
+party:
+  - {id: P, at: B16}
+encounter_text: >-
+  Harvest raid. The party is held at the checkpoint (P) at dusk when wooden clappers rattle in the south: five goblins
+  and their boss cross the paddies along the dikes to rob the storehouse (S2). In the water they move at half speed; on
+  the dikes they come one behind the other. The monk at the dojo holds the lane if the party asks for help. The boss
+  carries a map of the passage under the castle (S1). At night a ghost walks the shrine path and shows the way to the
+  stolen bell clapper; it attacks only those who touch the offerings. A kappa under the river bank below the residence bows
+  to anyone who bows first.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_japan.yaml",
+#  "items": [
+#   {"id": "maps:village_japan", "name": "Village of the Red Bridge", "kind": "map", "preview": "dnd-maps/previews/village_japan_player.png", "description": "A checkpoint town between temple hill and castle at harvest time", "uses": {"detail:ghost": 1, "detail:goblin_boss": 1, "detail:goblin_scimitar": 5, "detail:human_monk": 1, "detail:innkeeper": 1, "detail:kappa": 1, "detail:merchant": 1, "village:jp_arched_bridge": 1, "village:jp_bathhouse": 1, "village:jp_bell_tower": 1, "village:jp_brewery": 1, "village:jp_castle_keep": 1, "village:jp_checkpoint": 1, "village:jp_dojo": 1, "village:jp_farmhouse": 1, "village:jp_fishing_hut": 1, "village:jp_gate": 1, "village:jp_inn": 1, "village:jp_lantern_garden": 1, "village:jp_pagoda": 1, "village:jp_samurai_residence": 1, "village:jp_shop": 2, "village:jp_shrine": 1, "village:jp_storehouse": 1, "village:jp_teahouse": 1, "village:jp_temple_hall": 1, "village:jp_townhouse": 4},
+#    "tags": {
+#     "environment": ["grassland", "urban", "water"]}}
+#  ]}
+# ///

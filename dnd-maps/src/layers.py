@@ -22,6 +22,7 @@ import infernal
 import chasm
 import under
 import villages
+import settings
 from mapdata import TERRAIN, building_nw, roster
 
 # (number, name, default_on, never_print). Numbers 16 (Legend) and 17
@@ -296,6 +297,8 @@ def layer_details(cv, ctx):
             infernal.draw_feature(cv, ctx, f)
         elif t in chasm.FEATURES:
             chasm.draw_feature(cv, ctx, f)
+        elif t in settings.FEATURES:
+            settings.draw_feature(cv, ctx, f)
         elif t in under.FEATURES:
             under.draw_feature(cv, ctx, f)
         elif t in villages.FEATURES:
@@ -720,6 +723,7 @@ def legend_items(cv, ctx):
     items += ruin.legend_items(cv, ctx, _legend_sq)
     items += crypt.legend_items(cv, ctx, _legend_sq)
     items += infernal.legend_items(cv, ctx, _legend_sq)
+    items += settings.legend_items(cv, ctx, _legend_sq)
     items += chasm.legend_items(cv, ctx, _legend_sq)
     items += under.legend_items(cv, ctx, _legend_sq)
     items += villages.legend_items(cv, ctx, _legend_sq)

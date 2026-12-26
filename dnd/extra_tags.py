@@ -132,6 +132,7 @@ PROPS = {"gravestones": "tomb", "tree": "forest"}  # every other prop: "any"
 MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
     "camp_bandit": "forest", "canyon_desert": "desert ruins tomb", "cave_limestone": "caves water",
     "cave_sea": "coast caves water", "crypt_barrow": "grassland tomb",
+    "village_capital": "urban", "village_japan": "grassland urban water", "village_jungle": "jungle ruins urban",
     "mine_abandoned": "caves mountain", "river_ford": "grassland forest water", "pass_mountain": "arctic mountain",
     "ruin_watchtower": "grassland hills ruins", "trail_forest_ambush": "forest",
     "underworld_chasm": "underdark caves water", "underworld_fungal": "underdark caves", "village_rustic": "urban",
