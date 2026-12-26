@@ -1857,6 +1857,7 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
+| Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Village Child | `child` | npc | S | assigned |
