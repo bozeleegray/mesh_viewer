@@ -497,6 +497,7 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
+    "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",

@@ -366,6 +366,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1508,6 +1509,7 @@ Figures tagged `any` are listed once, at the end.
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
+| Tomb Robber | `tomb_robber` | npc | S | assigned |
 
 ## tomb
 
@@ -1828,6 +1830,7 @@ Figures tagged `any` are listed once, at the end.
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
+| Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Village Child | `child` | npc | S | assigned |
