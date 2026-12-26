@@ -57,6 +57,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
@@ -151,6 +152,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
@@ -212,6 +214,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Miner | `miner` | npc | M | assigned |
 
 ## coast
 
@@ -322,6 +325,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
 | Griffon | `griffon` | monster | L | srd |
@@ -362,6 +366,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
+| Vulture | `vulture` | monster | M | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
@@ -409,6 +414,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
@@ -510,6 +516,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
 | Green Dragon Wyrmling | `green_dragon_wyrmling` | monster | M | srd |
@@ -664,6 +671,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -718,6 +726,7 @@ Figures tagged `any` are listed once, at the end.
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
 | Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
+| Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
@@ -787,6 +796,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
 | Green Hag | `green_hag` | monster | M | srd |
@@ -835,6 +845,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Vulture | `vulture` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
@@ -889,6 +900,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Dragon Wyrmling | `green_dragon_wyrmling` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
@@ -1021,6 +1033,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
@@ -1102,6 +1115,7 @@ Figures tagged `any` are listed once, at the end.
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -1257,6 +1271,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
@@ -1339,6 +1354,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
@@ -1434,6 +1450,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
@@ -1648,6 +1665,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grell | `grell` | monster | M | repo |
@@ -1704,6 +1722,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
+| Miner | `miner` | npc | M | assigned |
 
 ## urban
 
@@ -1758,6 +1777,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
@@ -1844,6 +1864,7 @@ Figures tagged `any` are listed once, at the end.
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
+| Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |

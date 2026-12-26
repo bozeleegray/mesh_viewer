@@ -506,6 +506,7 @@ HP = {
     "beacon_keeper": "HP 11 (Guard)",
     "beekeeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)",
+    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
     "alchemist": "HP 4 (Commoner)",
     "drow_tutor": "HP 40 (Mage)",
     "town_crier": "HP 4 (Commoner)",
