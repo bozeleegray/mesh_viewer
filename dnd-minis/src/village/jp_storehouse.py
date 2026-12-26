@@ -6,8 +6,14 @@ plaster band above it and a stepped plaster cornice under the eaves. The heavy d
 three-step plaster surround; its two thick stepped-edge plaster leaves stand open flat against the
 wall and a plank inner door is slid half aside. Small barred windows with plaster shutters on the side and back walls. Inside: floorboards, stacked chests, rice bales
 and storage jars. A removable round-tile hip-and-gable roof with a near-full gable (curved roof kit,
-vkit_hip.hip_roof, #136) carries a raised crest disc on each gable. Two pieces: walls (with base
-plate and interior) and roof. Original design; not a copy of a specific building."""
+vkit_hip.hip_roof, #136) covers it. Two pieces: walls (with base
+plate and interior) and roof. Original design; not a copy of a specific building.
+
+Detail pass 2 (#21): the roof's blank fascia carries a row of rafter ends under a moulded band and a disc on the end of
+every tile column; ridge-end tiles with a boss and scrolls, bargeboards and a carved pendant on the gables. On the walls
+iron hooks on plaster bosses, a fire ladder hung along the back, and a patch on the right where the plaster has fallen off
+the bamboo lath. In the yard a staved rain butt with a pyramid of fire buckets, a stack of rice bales waiting to go in,
+a pebble drip line under the eaves and moss at the plinth."""
 import math
 
 import numpy as np
@@ -17,6 +23,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _pits
 from village.vkit import DRESS, FLOOR, D, U, box, cyl, cyl_x, floorboards, on_face, prism, rod, shell
+from village.jp_gate import _ball
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import ashlar_texture
 
@@ -119,6 +126,90 @@ def _door(u):
     return cut, U([*rings, *leaves, plank])
 
 
+def _bale(y, z, x0, x1):
+    """Straw rice bale lying along X, open end toward +X: lengthwise straw grooves, two rope ties, a domed end."""
+    gr = 0.25
+    m = cyl_x(y, z, 2.0, x0, x1)
+    if not config.FDM:
+        m = D(m, [cyl_x(y + 2.0 * math.cos(t), z + 2.0 * math.sin(t), gr, x0 + 0.2, x1 - 0.2, seg=8)
+                  for t in np.linspace(0, 2 * math.pi, 14, endpoint=False)])
+    return U([m, _ball(x1, y, z, 0.6, 1.8, 1.8)] + [cyl_x(y, z, fdm_pick(2.3, 2.45), xx - fdm_pick(0.4, 0.65), xx + fdm_pick(0.4, 0.65)) for xx in (x0 + 1.4, x1 - 1.4)])
+
+
+def _hook(u, z):
+    """Face-local iron hook on a round plaster boss, where ladders and wet matting are hung against fire."""
+    boss = Manifold.cylinder(0.75, fdm_pick(1.3, 1.5), fdm_pick(0.85, 1.0), 20).rotate((90, 0, 0)).translate((u, 0.05, z))
+    if config.FDM:
+        return boss
+    return U([boss, rod((u, -0.5, z), (u, -1.7, z), 0.4, 10), rod((u, -1.7, z), (u, -1.7, z + 1.3), 0.4, 10), _ball(u, -1.7, z, 0.4, seg=10)])
+
+
+def _ladder(u0, u1, z):
+    """Face-local ladder hung on its side along the wall, half sunk in the plaster so it prints as relief."""
+    q = fdm_pick(0.55, 0.75)
+    rails = [cyl_x(-0.35, zz, q, u0, u1, 12) for zz in (z, z + 3.8)]
+    return U(rails + [box(u - q * 0.8, u + q * 0.8, -0.7, 0.05, z, z + 3.8) for u in np.arange(u0 + 1.6, u1 - 0.8, fdm_pick(2.6, 3.2))])
+
+
+def _fallen_plaster(u, z, rng):
+    """Face-local patch where the plaster has dropped off, the bamboo lath showing, with cracks running out of it.
+    Returns (cut, add)."""
+    dp = 1.1
+    lobes = [(0, 0, 3.0, 2.3), (-2.0, 1.4, 2.0, 1.7), (1.9, -1.3, 2.3, 1.6), (1.2, 1.7, 1.6, 1.3)]
+    hole = U([Manifold.cylinder(dp + 1, 1.0, 1.0, 9).rotate((90, 0, 0)).scale((a, 1, b)).translate((u + du, dp, z + dz)) for du, dz, a, b in lobes])
+    lr, pv, ph = fdm_pick((0.4, 1.25, 1.9), (0.6, 2.1, 2.6))
+    lath = [cyl(x, dp - 0.05, z - 5, lr, 10, 10) for x in np.arange(u - 5, u + 5, pv)]
+    lath += [cyl_x(dp - 0.3, zz, lr, u - 6, u + 6, 10) for zz in np.arange(z - 4, z + 4, ph)]
+    add = U(lath) ^ hole ^ box(u - 9, u + 9, 0.05, 3, z - 9, z + 9)
+    cuts = [hole]
+    if not config.FDM:
+        for du, dz, ang in ((-3.4, 2.4, 140), (3.8, -1.6, -25), (1.6, 2.6, 70), (-2.0, -1.8, 215)):
+            p = np.array([u + du, z + dz])
+            a = math.radians(ang)
+            for _ in range(4):
+                q = p + rng.uniform(0.9, 1.5) * np.array([math.cos(a), math.sin(a)])
+                cuts.append(rod((p[0], -0.05, p[1]), (q[0], -0.05, q[1]), 0.24, 6))
+                p, a = q, a + rng.uniform(-0.8, 0.8)
+    return U(cuts), add
+
+
+def _rain_butt(x, y, z):
+    """Staved rain butt with a plank lid carrying a pyramid of fire buckets."""
+    R, h = 3.2, 5.6
+    tub = cyl(x, y, z - 0.3, R - 0.3, h + 0.3, 40, r2=R)
+    if not config.FDM:
+        tub = D(tub, [cyl(x + R * math.cos(t), y + R * math.sin(t), z + 0.3, 0.22, h, 6) for t in np.linspace(0, 2 * math.pi, 18, endpoint=False)])
+    hp = fdm_pick(0.3, 0.45)
+    parts = [tub] + [cyl(x, y, z + zz, R - 0.3 + 0.3 * zz / h + hp, fdm_pick(0.8, 1.1), 40) for zz in (0.9, 3.9)]
+    parts.append(box(x - 3.3, x + 3.3, y - 2.6, y + 2.6, z + h - fdm_pick(0.05, 0.5), z + h + 1.0))
+
+    def bucket(bx, by, bz):
+        """Bucket standing upside down, so that it stays dry and prints without a hollow."""
+        return U([cyl(bx, by, bz - 0.1, 1.45, 2.3, 24, r2=1.15), cyl(bx, by, bz - 0.1, 1.45 + fdm_pick(0.25, 0.4), 0.8, 24)])
+    z1 = z + h + 1.0
+    parts += [bucket(x + dx, y + dy, z1) for dx in (-1.5, 1.5) for dy in (-1.35, 1.35)]
+    parts += [box(x - 1.5, x + 1.5, y - 1.35, y + 1.35, z1 - 0.1, z1 + 2.2), bucket(x, y, z1 + 2.2)]
+    return U(parts)
+
+
+def _yard(rng, za):
+    """Rain butt, waiting rice bales, the pebble drip line under the eaves and moss at the plinth."""
+    parts = [_rain_butt(-20.3, -18.6, za)]
+    parts += [_bale(y, za + z, 17.0, 23.6) for y, z in ((-20.6, 1.8), (-16.4, 1.8), (-18.5, 5.2))]
+    parts.append(box(17.6, 23.0, -20.0, -17.0, za - 0.1, za + 3.6))          # no slot between the bales
+    hx, hy = W_ / 2 + 2.6, D_ / 2 + 2.6
+    line = [(CX + s * hx, v) for s in (-1, 1) for v in np.arange(CY - hy + 2.0, CY + hy, 1.55)]
+    line += [(v, CY + hy) for v in np.arange(CX - hx, CX + hx + 0.1, 1.55)]
+    for x, y in line:
+        q = rng.uniform(0.75, 1.15)
+        parts.append(_ball(x + rng.uniform(-0.25, 0.25), y + rng.uniform(-0.25, 0.25), za, q, q * rng.uniform(0.7, 1.0), 0.6, seg=12).rotate((0, 0, 0)))
+    for x, y in ((CX - 17.0, CY - 14.0), (CX + 17.0, CY - 13.8), (CX - 17.2, CY + 6.0), (CX + 17.0, CY + 9.0), (-22.0, 14.0), (22.5, 3.0), (-23.0, -3.0)):
+        for _ in range(4):
+            q = rng.uniform(0.9, 1.7)
+            parts.append(_ball(x + rng.uniform(-1.2, 1.2), y + rng.uniform(-1.2, 1.2), za - 0.1, q, q, q * 0.6, seg=14))
+    return U(parts) ^ box(-25.0, 25.0, -25.0, 25.0, za - 0.4, 60)
+
+
 def _interior(rng):
     ix, iy = W_ / 2 - TK, D_ / 2 - TK
     parts = []
@@ -138,14 +229,7 @@ def _interior(rng):
             parts += [c, band, lock] + corners
     # rice bales (bound straw cylinders) on the left
     for y, z in ((-2.0, FLOOR + 1.9), (2.4, FLOOR + 1.9), (0.2, FLOOR + 5.4)):
-        bale = cyl_x(y, z, 2.0, -ix + 0.4, -ix + 7.0)
-        ties = [cyl_x(y, z, 2.3, xx - 0.4, xx + 0.4) for xx in (-ix + 1.8, -ix + 5.6)]
-        # straw: shallow lengthwise grooves round the bale, and a domed straw cap at the open end
-        gr = fdm_pick(0.25, 0.45)
-        straw = [cyl_x(y + 2.0 * math.cos(t), z + 2.0 * math.sin(t), gr, -ix + 0.6, -ix + 6.8, seg=8)
-                 for t in np.linspace(0, 2 * math.pi, 0 if config.FDM else 14, endpoint=False)]
-        cap = Manifold.sphere(1.0, 16).scale((0.6, 1.8, 1.8)).translate((-ix + 7.0, y, z))
-        parts += [D(bale, straw) if straw else bale, cap] + ties
+        parts.append(_bale(y, z, -ix + 0.4, -ix + 7.0))
     # storage jars on the right, clear of the door path
     for x, y in ((ix - 3.0, -4.0), (ix - 3.2, 0.2), (ix - 7.0, -5.2)):
         jar = Manifold.sphere(1.0, config.seg(32)).scale((2.2, 2.2, 2.6)).translate((x, y, FLOOR + 2.5)) ^ box(x - 3, x + 3, y - 3, y + 3, FLOOR - 0.1, FLOOR + 4.6)
@@ -196,6 +280,16 @@ def _walls(rng):
                 c, a = _barred_window(u, z, side=sd)
                 fc.append(c)
                 fa.append(a)
+            if face == "back":
+                fa.append(_ladder(-12.5, 11.0, 15.4))
+                fa += [_hook(u, 20.6) for u in (-10.0, 0.0, 10.0)]
+            elif face == "right":
+                c, a = _fallen_plaster(5.2, 18.6, rng)
+                fc.append(c)
+                fa.append(a)
+                fa += [_hook(u, 18.6) for u in (-9.6, -3.6)]
+            else:
+                fa += [_hook(u, 18.6) for u in (-9.6, -3.2, 3.2, 9.6)]
         cuts += [on_face(c, face, w, d) for c in fc]
         adds += [on_face(a, face, w, d) for a in fa]
     body = D(body, cuts)
@@ -204,28 +298,64 @@ def _walls(rng):
     body = U([body, _interior(rng)])
     house = body.translate((CX, CY, ZP - FLOOR))
     plinth = plinth.translate((CX, CY, 0))
-    return U([plate, plinth, house, step] + path)
+    return U([plate, plinth, house, step, _yard(rng, za)] + path)
+
+
+def _eaves(info):
+    """Dressing of the deep fascia: a row of rafter ends on 45-degree feet, a moulded band above them and a round
+    end disc on every tile column (the columns and the corner lift are laid out as in vkit_hip.hip_roof)."""
+    A, B, z0, zt = info["A"], info["B"], info["eave_z"], info["eave_z"] + info["fascia"]
+    pr, pitch, wr = fdm_pick((0.7, 2.45, 1.3), (0.9, 3.2, 1.7))
+    zr, zb = z0 + 0.5, z0 + 3.0
+    pc, rd, dl = fdm_pick(2.2, 2.6), fdm_pick(0.9, 1.1), 3.0 * OE
+    parts = []
+    for face, half in (("front", A), ("back", A), ("right", B), ("left", B)):
+        n = int((2 * half - 1.6) // pitch)
+        fs = []
+        for x in (np.arange(n) - (n - 1) / 2) * pitch:
+            fs.append(prism([(0.3, zr - 0.3), (-pr, zr + pr), (-pr, zb + 0.1), (0.3, zb + 0.1)], x - wr / 2, x + wr / 2))
+        q = pr + 0.3
+        fs.append(prism([(0.3, zb - 0.3), (0.0, zb), (-q, zb + 0.3), (-q, zb + 1.2), (0.0, zb + 1.2 + q * 0.6), (0.3, zb + 1.2 + q * 0.6)], -half - q, half + q))
+        for c in np.arange(-half + pc / 2, half - pc / 4, pc):
+            z = float(info["H"](0.0)) + 0.8 * max(0.0, 1 - (half - abs(c)) / dl) ** 2
+            fs.append(Manifold.cylinder(fdm_pick(0.9, 1.5), rd, rd, 20).rotate((90, 0, 0)).translate((c, fdm_pick(0.4, 0.9), z)))
+        parts.append(on_face(U(fs), face, 2 * A, 2 * B))
+    return U(parts)
+
+
+def _gable_trim(info, outline):
+    """Bargeboards following the curved gable, a carved pendant at the apex, and ridge-end tiles with boss and scrolls."""
+    Xg, zr = info["gable_x"], info["ridge_under"]
+    n = len(outline) // 2
+    side = [(y, z) for y, z in outline[:n + 1]]                 # one side, eave to ridge (y falls to 0)
+    bw, pr = fdm_pick(1.4, 1.8), fdm_pick(0.7, 0.9)
+    parts = []
+    for sg in (-1, 1):
+        def slab(poly, e0, e1):
+            return prism(poly, *sorted((sg * (Xg + e0), sg * (Xg + e1))))
+        for m in (1, -1):
+            for (ya, za), (yb, zb) in zip(side[:-1], side[1:]):
+                parts.append(Manifold.batch_hull([slab([(m * y - 0.02, z - bw), (m * y + 0.02, z - bw), (m * y + 0.02, z), (m * y - 0.02, z)], -0.4, pr)
+                                                  for y, z in ((ya, za), (yb, zb))]))
+        def disc(y, z, q, e):
+            return cyl_x(y, z, q, *sorted((sg * (Xg - 0.4), sg * (Xg + e))), 24)
+        # pendant under the apex: two lobes and a drop
+        z = zr - 2.6
+        parts += [disc(-0.75, z, 0.95, pr + 0.4), disc(0.75, z, 0.95, pr + 0.4), disc(0, z - 1.0, 0.85, pr + 0.4)]
+        # ridge-end tile: a shield with a boss, a scroll at each foot
+        parts.append(Manifold.batch_hull([disc(0, zr + 0.9, 1.7, 1.1), disc(-1.3, zr - 0.4, 0.8, 1.1), disc(1.3, zr - 0.4, 0.8, 1.1)]))
+        parts += [disc(0, zr + 0.9, 0.9, 1.6), disc(-2.0, zr - 0.7, 0.85, 1.4), disc(2.0, zr - 0.7, 0.85, 1.4)]
+    # a raised fillet along each side of the ridge
+    q = fdm_pick(1.2, 1.4) + fdm_pick(0.35, 0.5)
+    parts.append(prism([(-q + 0.5, zr - 0.5), (q - 0.5, zr - 0.5), (q, zr), (q, zr + fdm_pick(0.6, 0.8)), (-q, zr + fdm_pick(0.6, 0.8)), (-q, zr)], -Xg, Xg))
+    return U(parts)
 
 
 def _roof(seed):
     rng = np.random.default_rng(seed + 1)
     roof, info = hip_roof(W_, D_, HW, rng, kind="tile", gable=OE + TK + 1.0, oe=OE, t=TK, s0=0.55, s1=1.3, p=1.6,
                           lift=0.8, ridge_rise=1.6)
-    Xg = info["gable_x"]
-    outline = gable_outline(info)
-    zs = [z for _, z in outline]
-    zc = min(zs) + 0.42 * (max(zs) - min(zs))
-    pr = fdm_pick(0.5, 0.7)
-    crest = []
-    gd = fdm_pick(0.3, 0.45)
-    for sg in (-1, 1):
-        xo = sg * Xg
-        x0, x1 = (xo - 0.5, xo + pr) if sg > 0 else (xo - pr, xo + 0.5)
-        disc = cyl_x(0, zc, 2.4, x0, x1)
-        xf = x1 if sg > 0 else x0                       # outer face of the disc
-        ring = cyl_x(0, zc, 1.6, xf - gd, xf + gd) - cyl_x(0, zc, 1.6 - fdm_pick(0.4, 0.6), xf - 1, xf + 1)
-        crest.append(disc - ring)
-    roof = U([roof] + crest)
+    roof = U([roof, _eaves(info), _gable_trim(info, gable_outline(info))])
     return roof.translate((CX, CY, ZP - FLOOR))
 
 
