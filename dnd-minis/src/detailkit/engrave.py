@@ -472,6 +472,7 @@ HP = {
     "allosaurus": "HP 51",
     "gladiator": "HP 112",
     "knight": "HP 52",
+    "berserker": "HP 67",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
