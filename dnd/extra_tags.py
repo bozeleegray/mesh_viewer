@@ -110,7 +110,7 @@ REPO = {
     "futakuchi_onna": "urban",
 }
 
-# Village sets: key prefix -> (set name, environments). Unprefixed buildings are the first village set (#76).
+# Village sets: key prefix -> (set name, environments). build_index.py stops at a building with any other prefix.
 BUILDING_SETS = {
     "arctic": ("arctic", "arctic"), "coast": ("coastal", "coast"), "desert": ("desert", "desert"),
     "forest": ("forest", "forest"), "mtn": ("mountain", "mountain"), "swamp": ("swamp", "swamp"),
@@ -118,8 +118,15 @@ BUILDING_SETS = {
     "jungle": ("jungle", "jungle urban"), "ud": ("underdark", "underdark urban"),  # Jungle Temple City, Underdark Cavern City
     "hell": ("infernal", "nine-hells urban"),  # Infernal Citadel
     "ruin": ("ruins", "ruins sewer"),  # Fallen City and Sewers
-    "": ("rustic", "urban"),
+    "steppe": ("steppe", "grassland"),  # Steppe Nomad Camp
+    # planned sets, environments as in their tracking issues (#141, #189, #1496, #1518, #1540, #1561, #1582, #1603)
+    "gothic": ("gothic", "shadowfell tomb"), "war": ("warcamp", "hills"),
+    "eth": ("ethereal", "ethereal-plane astral-plane"), "river": ("river", "water grassland"),
+    "isle": ("island", "coast water"), "reef": ("underwater", "water plane-of-water"), "fey": ("feywild", "feywild"),
+    "cog": ("clockwork", "laboratory urban"),
 }
+# The first village set, whose keys have no prefix: tagged as "rustic".
+FIRST_SET = {"cottage", "tavern", "general_store", "forge", "temple", "watchtower", "well", "market_stall"}
 # Added when the word occurs in the display name of a building.
 BUILDING_WORDS = {
     "ruin": "ruins", "temple": "temple", "shrine": "temple", "cathedral": "temple", "chapel": "temple",

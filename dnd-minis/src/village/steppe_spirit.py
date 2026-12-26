@@ -821,15 +821,15 @@ burial_mound.open_el = 62.0
 #  "items": [
 #   {"id": "village:steppe_burial_mound", "name": "Chieftain's Burial Mound", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/steppe_burial_mound.jpg", "function": "burial_mound",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_shaman_tent", "name": "Sky Shaman's Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_shaman_tent.jpg", "function": "shaman_tent",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_sky_shrine", "name": "Sky Cairn Shrine", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_sky_shrine.jpg", "function": "sky_shrine",
 #    "tags": {
-#     "environment": ["temple", "urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["grassland", "temple"],
+#     "set": ["steppe"]}}
 #  ]}
 # ///
