@@ -269,6 +269,7 @@ ENVIRONMENTS = {
     "mari_lwyd": ("repo", ["arctic", "urban"]),
     "marilith": ("srd", ["abyss"]),
     "mastiff": ("srd", ["forest", "hills", "urban"]),
+    "court_jester": ("assigned", ["urban"]),
     "mayor": ("assigned", ["urban"]),
     "noble_prodigy": ("assigned", ["urban"]),
     "thri_kreen_psion": ("assigned", ["desert", "grassland"]),
