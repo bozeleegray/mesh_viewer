@@ -1416,7 +1416,7 @@ result (`thin_samples` in the report; mesh_viewer#1410). The standard error at 1
 
 The underside of `vkit.gable_roof` and `vkit_hip.hip_roof` meets the wall top at the outer face of the shell and falls from
 there towards the eave. Both roofs leave a step 1.0 mm wide (`vkit.DRESS`) along that line for timber framing, stones and
-other dressing that stands proud of the wall (mesh_viewer#1649). An eave shorter than 2.0 mm is cut level instead. Anything that stands out further must end lower: at least
+other dressing that stands proud of the wall (mesh_viewer#1649). An overhang of 2.0 mm or less is cut level instead. Anything that stands out further must end lower: at least
 its projection below the wall top on a 45-degree roof, more on a steeper one.
 
 | Path | Purpose |
