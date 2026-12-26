@@ -544,6 +544,7 @@ Figures tagged `any` are listed once, at the end.
 | Needle Blight | `needle_blight` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nixie | `nixie` | monster | M | repo |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -687,6 +688,7 @@ Figures tagged `any` are listed once, at the end.
 | Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -1773,6 +1775,7 @@ Figures tagged `any` are listed once, at the end.
 | Nian | `nian` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nopperabo | `nopperabo` | monster | M | repo |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Nurarihyon | `nurarihyon` | monster | M | repo |
 | Nuribotoke | `nuribotoke` | monster | M | repo |

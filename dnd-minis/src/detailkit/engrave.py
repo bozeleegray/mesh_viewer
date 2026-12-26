@@ -440,6 +440,7 @@ HP = {
     "nidhogg": "Myth",
     "sleipnir": "Myth",
     "ratatoskr": "Myth",
+    "normal_squirrel": "HP 1",  # comic outlier: the numbers of the SRD 5.1 Weasel, see dnd/other_stat_blocks.json
     "hulder": "Folklore",
     "kraken": "Folklore",
     "valkyrie": "Myth",
