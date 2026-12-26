@@ -210,6 +210,7 @@ ENVIRONMENTS = {
     "alchemist": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
+    "long_road_trader": ("assigned", ["grassland"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
     "jaguar_warrior": ("assigned", ["jungle", "urban"]),
     "eagle_hunter": ("assigned", ["grassland"]),
