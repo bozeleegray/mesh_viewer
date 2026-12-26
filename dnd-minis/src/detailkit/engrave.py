@@ -411,6 +411,7 @@ HP = {
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
+    "modron_quadrone": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
@@ -471,6 +472,7 @@ HP = {
     "allosaurus": "HP 51",
     "gladiator": "HP 112",
     "knight": "HP 52",
+    "berserker": "HP 67",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
@@ -545,6 +547,7 @@ HP = {
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
+    "colossus": None,  # no SRD stat block
     "blob_of_annihilation": None,  # no SRD stat block
 }
 
