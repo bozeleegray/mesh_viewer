@@ -2,7 +2,7 @@
 roadside pine and comes down on whoever walks beneath, as a bucket drops into a well. It has just landed one: the
 traveller is in its mouth to the waist, one toe still scraping the road, the other leg kicking, one hand clawing at its cheek.
 
-Second detail pass (modelled from scratch; it was a ball with a small face stuck on, hair like fingers and a lamp-post pine):
+Third detail pass (modelled from scratch, an alternative to #1678; before the second pass it was a ball with a small face stuck on, hair like fingers and a lamp-post pine):
 - Face: one sculpted form with a crescent mouth as wide as the head, lips, two rows of teeth closing on the traveller,
   a broad nose with wings and nostrils, glaring eyes with cut irises under slanted lids, brows that flare up like flames,
   creased forehead and cheeks, long-lobed ears.
