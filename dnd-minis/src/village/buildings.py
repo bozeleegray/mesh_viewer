@@ -1283,6 +1283,16 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
+# Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
+from village.hell_life import HELL_LIFE  # noqa: E402
+
+BUILDINGS.update(filled(HELL_LIFE))
+
+# Infernal Citadel (#229), batch 6: Altar of Flame (#246), Planar Gate (#247)
+from village.hell_sacred import HELL_SACRED  # noqa: E402
+
+BUILDINGS.update(filled(HELL_SACRED))
+
 # Infernal Citadel (#229), batch 7: Chain Bridge over Lava (#248), Ash-Waste Hovels (#249), Lava Pool and Vents (#250)
 from village.hell_terrain import HELL_TERRAIN  # noqa: E402
 
