@@ -1,444 +1,533 @@
-"""Lighthouse Keeper (#1693), Medium NPC, 25 mm base: an old woman on the lamp gallery, leaning into the gale and
-calling out to a ship.
+"""Lighthouse Keeper (#1693), Medium NPC, 25 mm base: an old woman on the gallery of her lighthouse, braced against a
+gale, a storm lantern held high in her right hand, the left cupped at her mouth as she calls out to a ship.
 
-- Pose: feet braced wide, weight thrown toward the wind (which comes from her right, -X). Storm lantern held high in the
-  right hand and swinging downwind, the left hand cupped beside the open mouth.
-- Dress: a long storm coat, belted, pressed to the windward leg and blown out to the lee side with its hem lifted
-  (`_skirt`, one folded shell), a scarf with a streaming end, a ribbed knitted cap with a bobble, white hair whipping
-  out from under it, sea boots.
-- Gear: storm lantern, a spyglass through the belt, an oil can at her feet.
-- Base: ring-laid gallery stones, a section of iron railing with a gull hunched on it head to wind, a coil of rope.
+The wind blows from her right front to her left rear (`WIND`), and everything loose follows it: the skirt of the storm
+coat is pressed against her right leg and streams off her left, a front flap and a back tail (`Flap`) fly out, her
+grey braid whips behind her and the lantern swings on its bail.
 
-No Lighthouse Keeper in the SRD: hit points of the Commoner, the townsfolk stand-in.
-Conventions: millimetres, Z up above the base top, she faces -Y, x > 0 is her left (lee) side.
+Coat: an elliptical profile swept up a leaning centre line (`Coat`), folds that deepen on the lee side, a buttoned
+front that parts over the thighs, a turned-up collar, belt and turned-back cuffs. A brass spyglass is pushed through the
+belt. Head: an aged, shouting face under a ribbed knitted cap with a rolled edge.
+
+Lantern: a round fount, a globe with a flame and guard wires, two side tubes, a vented cap, a bail.
+
+Base (gallery): two rings of dressed stones, a curved section of iron railing behind her with a gull bracing
+on the top rail, a coil of rope and an oil can.
+
+Townsfolk NPC; the SRD has no lighthouse keeper, so the base carries the Commoner stand-in (HP 4).
+
+Conventions: millimetres, Z up, she faces -Y, x > 0 is her left side. V(x, y, z) takes z above the base top.
 """
 import math
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from detailkit import config
-from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise2, Noise3, Sphere, rot_matrix, smax
-from detailed.canine import _n, _smoothstep
-from detailed.loft import Loft, cord, lock, no_specks
+from detailkit.bases import base_dims, textured_base
+from detailkit.sdf import Cone, Ellipsoid, Field, Func, Local, Noise2, Noise3, field_from_ops, rot_matrix, smax
+from detailed.bandit_kit import grip_ops, head_ops, open_hand_ops
+from detailed.biped import grad, rope_ops
+from detailed.canine import _n
+from detailed.cultist import fold_path
+from detailed.folk import Torus
+from detailed.human import Diff, Union, two_bone
+from detailed.undead import Tube, spline
 
-META = {"name": "Lighthouse Keeper", "diam": 25.0, "size": "M", "height": 25.6, "color": (150, 164, 176)}
-TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "townsfolk",
+META = {"name": "Lighthouse Keeper", "diam": 25.0, "size": "M", "height": 27.1, "color": (92, 108, 124)}
+TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "lighthouse keeper",
         "weapons": ["none"], "gear": ["storm lantern", "spyglass", "oil can", "rope"], "armor": "none",
-        "features": ["old woman", "wind-blown storm coat", "knitted cap", "scarf", "iron railing", "gull"],
-        "pose": "leaning into the gale, lantern held high, calling with a cupped hand"}
-INFO = {}
-WAIST = 11.6
+        "features": ["old woman", "knitted cap", "storm coat", "braid", "sea boots", "gallery railing", "gull", "wind-blown"],
+        "pose": "leaning into the gale, lantern raised, calling out"}
+H = base_dims(META["diam"])[1]
+UP = np.array([0, 0, 1.0])
+WIND = np.array([0.80, 0.60, 0.0])
+DECK = 0.45  # stone tops above the base top
+CROWN = None
 
 
-def V(*p):
-    return np.array(p, float)
+def V(x, y, z):
+    return np.array([x, y, H + z], float)
 
 
-def _cyl(K, z0, z1, r0, r1=None, rnd=0.12):
-    """Upright (tapered) cylinder in the local frame K, sizes in local units."""
-    r1 = r0 if r1 is None else r1
-    s, R, c = K.s, K.R, K.c
-    m = max(r0, r1) * s + abs(z1 - z0) * s
-    mid = K.p((0, 0, (z0 + z1) / 2))
-
-    def fn(X, Y, Z):
-        x, y, z = X - c[0], Y - c[1], Z - c[2]
-        q = [(R[0, i] * x + R[1, i] * y + R[2, i] * z) / s for i in range(3)]
-        t = np.clip((q[2] - z0) / (z1 - z0), 0, 1)
-        a = np.hypot(q[0], q[1]) - (r0 + (r1 - r0) * t) + rnd
-        b = np.abs(q[2] - (z0 + z1) / 2) - abs(z1 - z0) / 2 + rnd
-        return (np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - rnd) * s
-    return Func(fn, mid - m, mid + m)
+# rows: z, half-width x, half-depth y, centre x, centre y (she leans to her right front, into the wind)
+COAT = np.array([(5.4, 4.7, 4.1, 0.95, 1.1), (8.5, 4.15, 3.6, 0.55, 0.85), (12.4, 3.1, 2.6, 0.0, 0.45),
+                 (14.6, 3.2, 2.65, -0.25, 0.2), (17.3, 3.55, 2.9, -0.55, -0.2), (19.3, 3.4, 2.75, -0.75, -0.55),
+                 (21.0, 2.5, 2.2, -0.85, -0.9), (22.2, 1.7, 1.7, -0.9, -1.2)])
 
 
-def _ring(K, z, R, r, twist=0, amp=0.0, sq=1.0):
-    """Ring round the local z axis; twist > 0 lays that many turns of three-strand rope on it."""
-    s, M, c = K.s, K.R, K.c
-    m = (R + r + amp) * s * max(1, sq)
+class Coat(Func):
+    """Solid storm coat; `grow` offsets the surface (the belt is cut from a grown copy)."""
 
-    def fn(X, Y, Z):
-        x, y, w = X - c[0], Y - c[1], Z - c[2]
-        q = [(M[0, i] * x + M[1, i] * y + M[2, i] * w) / s for i in range(3)]
-        a, b = np.hypot(q[0], q[1] / sq) - R, q[2] - z
-        d = np.hypot(a, b) - r
-        if twist:
-            d = (d - amp * np.cos(3 * np.arctan2(b, a) + twist * np.arctan2(q[1], q[0]))) * 0.85
-        return d * s
-    p = K.p((0, 0, z))
-    return Func(fn, p - m, p + m)
+    def __init__(self, grow=0.0):
+        self.g = grow
+        self.f = [PchipInterpolator(COAT[:, 0], COAT[:, i]) for i in range(1, 5)]
+        super().__init__(self._d, V(-5.4, -5.0, 4.6), V(7.6, 7.2, 22.6))
 
-
-def _rope(f, pts, r=0.52, lay=2.2):
-    """Loose three-strand rope through pts."""
-    c = Loft([(*p, r, r, r) for p in pts], None, n=40)
-    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c.c, axis=0), axis=1))]
-    f.add(cord(pts, [r * 0.7] * len(pts)), k=0.05)
-    for j in range(3):
-        a = 2 * math.pi * (L / lay + j / 3)
-        q = c.c + (c.U * np.cos(a)[:, None] + c.S * np.sin(a)[:, None]) * r * 0.5
-        for u, v in zip(q, q[1:]):
-            f.add(Cone(u, v, r * 0.56), k=0.02)
-
-
-def _hand(f, wr, c, fwd, palm, s, curls, spread, thumb, tcurl):
-    """Four fingers and a thumb round the palm centre c. curls: bend at each finger joint in degrees."""
-    fwd = _n(fwd)
-    pn = _n(palm - fwd * float(palm @ fwd))
-    sd = np.cross(pn, fwd)
-    f.add(Cone(wr, c, 1.15 * s, 1.3 * s), k=0.4)
-    f.add(Ellipsoid(c, V(1.95, 0.95, 1.7) * s, np.stack([sd, pn, fwd], 1)), k=0.35)
-
-    def digit(p, d, seg, r, cu):
-        a = 0.0
-        for i, (L, b) in enumerate(zip(seg, cu)):
-            a += math.radians(b)
-            q = p + (d * math.cos(a) + pn * math.sin(a)) * L * s
-            f.add(Cone(p, q, r * s, r * s * 0.94), k=0.2 if i == 0 else 0.06)
-            p = q
-    for i in range(4):
-        u = i - 1.5
-        L = (1.35, 1.2, 1.0) if i in (1, 2) else (1.15, 1.0, 0.85)
-        digit(c + sd * u * 0.98 * s + fwd * 1.1 * s, _n(fwd + sd * spread * u), L, 0.66, curls)
-    digit(c + sd * thumb * 1.4 * s - fwd * 0.4 * s, _n(fwd * 0.7 + sd * thumb), (1.4, 1.2), 0.7, tcurl)
-
-
-def _skirt(f):
-    """Coat below the belt: a shell of radius r(angle, height), blown out and lifted to the lee side, open in front."""
-    fp = config.fdm_pick
-    th = fp(1.3, 1.95)
-    vent = math.radians(-104)
-
-    def fn(X, Y, Z):
+    def _d(self, X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        u = np.clip((WAIST + 0.4 - Z) / 8.6, 0, 1.15)
-        cx, cy = 0.35 + 0.5 * u, 0.35 + 0.3 * u
+        z = np.clip(Z - H, COAT[0, 0], COAT[-1, 0])
+        rx, ry, cx, cy = (p(z) for p in self.f)
         x, y = X - cx, Y - cy
-        q, a = np.hypot(x, y), np.arctan2(y, x)
-        w = np.clip(np.cos(a - 0.22), 0, 1) ** 1.6                              # lee side
-        r = 1 / np.sqrt((np.cos(a) / 3.65) ** 2 + (np.sin(a) / 2.95) ** 2)
-        r = r + u * 1.1 + 6.0 * w * u ** 1.25
-        r = r + 2.9 * _smoothstep(0.0, 0.62, u) * np.clip(np.cos(a + math.radians(150)), 0, 1) ** 2.5   # pressed over the forward knee
-        fold = np.cos(9 * a + 1.6 * np.sin(2 * a) + 1.4 * u) + 0.45 * np.cos(15 * a - 2.0 * u + 1.0)
-        r = r + fp(0.46, 0.3) * fold * np.clip(u * 1.5, 0, 1) * (1 + 0.6 * w)
-        out = (q - r) * 0.72
-        inner = np.minimum(-(q - (r - th / 0.72)) * 0.72, (u - fp(0.3, 0.85)) * 6)      # keep a solid yoke under the belt
-        d = np.maximum(out, inner)
-        hem = 2.9 + 3.9 * w ** 1.2 + 0.35 * np.cos(5 * a + 0.8)
-        d = smax(d, (hem - Z) * 0.8, fp(0.35, 1.3))
-        g = np.abs((a - vent - 0.25 * u + math.pi) % (2 * math.pi) - math.pi) * q
-        d = smax(d, (2.2 * np.clip(u - 0.22, 0, 1) - g) * 0.8 + np.where(u < 0.22, -1.0, 0) + np.where(y > 0, -3.0, 0), 0.3)
-        return np.maximum(d, Z - WAIST - 0.4)
-    f.add(Func(fn, (-7.5, -7, 1.8), (12.4, 9, WAIST + 0.5)), k=fp(0.45, 0.9))
+        th, r = np.arctan2(x, -y), np.sqrt(x * x + y * y)
+        rc = 1.0 / np.sqrt((np.sin(th) / rx) ** 2 + (np.cos(th) / ry) ** 2)
+        low = np.clip((12.4 - z) / 7.0, 0, 1)
+        lee = 0.5 + 0.5 * np.cos(th - math.radians(127))  # 1 on the lee side, 0 to windward
+        t = th + 0.10 * np.sin(2 * th + 0.4) + 0.25 * low * lee  # folds sweep round with the wind
+        w = np.sin(9 * t + 0.6) + 0.45 * np.sin(6 * t + 2.1) + 0.2 * np.sin(14 * t)
+        rc = rc + (0.16 + 0.34 * lee) * low ** 0.8 * np.where(w > 0, w, 1.1 * w) + 0.55 * low * lee ** 2
+        rc = rc + config.fdm_pick(0.3, 0.0) * np.clip((th + 0.08) / 0.08, 0, 1) * np.clip(1 - (th - 0.2) / 0.7, 0, 1)
+        zb = COAT[0, 0] + (0.9 * lee ** 2 + 0.18 * np.sin(4 * th + 0.5)) * np.clip(r / 2.5 - 0.4, 0, 1)  # hem lifted to leeward
+        rc = rc + config.fdm_pick(0.14, 0.08) * np.clip((zb + 0.7 - z) / 0.1, 0, 1)
+        side = 0.82 * (r - rc - self.g)
+        ends = np.maximum(zb + H - Z, Z - H - COAT[-1, 0])
+        return smax(side, ends, 0.25)
 
 
-def _head(f, K):
-    fp = config.fdm_pick
-    E, C = K.ell, K.cone
-    f.add(E((0, 0.25, 0.5), (1.95, 2.2, 2.35)), k=0.5)
-    f.add(E((0, -0.75, -1.35), (1.4, 1.35, 1.7)), k=0.5)                                  # jaw, dropped in the shout
-    f.add(E((0, -1.65, -2.55), (0.7, 0.55, 0.5)), k=0.3)                                 # chin
-    for x in (-1, 1):
-        f.add(E((x * 1.1, -1.4, -0.3), (0.62, 0.6, 0.5)), k=0.25)                        # cheekbones
-        f.sub(E((x * 1.3, -1.6, -1.35), (0.35, 0.55, 0.65)), k=0.3)                      # hollow cheeks
-        f.sub(E((x * 0.82, -2.1, 0.42), (0.55, 0.45, 0.36)), k=0.12)                     # sockets
-        f.add(K.sphere((x * 0.8, -1.72, 0.4), 0.42), k=0.02)
-        f.add(cord([K.p(p) for p in ((x * 0.3, -2.1, 0.75), (x * 0.85, -2.12, 0.98), (x * 1.45, -1.62, 0.7))], V(0.2, 0.25, 0.2) * K.s), k=0.12)   # brows
-        f.add(cord([K.p(p) for p in ((x * 0.45, -1.98, 0.1), (x * 0.85, -1.95, -0.02), (x * 1.25, -1.62, 0.12))], V(0.11, 0.13, 0.11) * K.s), k=0.08)  # lids
-        f.sub(cord([K.p(p) for p in ((x * 0.5, -2.3, -0.35), (x * 0.92, -2.05, -0.95), (x * 0.95, -1.95, -1.6))], V(0.08, 0.12, 0.08) * K.s), k=0.08)  # folds of the cheeks
-        f.add(E((x * 1.98, 0.2, 0.0), (0.32, 0.5, 0.75)), k=0.12)                         # ears
-    f.add(C((0, -2.0, 0.65), (0, -2.75, -0.35), 0.26, 0.42), k=0.15)                      # nose
-    f.add(E((0, -2.3, -0.45), (0.58, 0.42, 0.26)), k=0.12)
-    f.add(E((0, -1.95, -1.42), (0.95, 0.55, 0.95)), k=0.15)                                # lips
-    f.sub(E((0, -2.5, -1.45), (0.62, 1.25, 0.64)), k=0.06)                                 # open mouth
-    f.add(K.box((0, -2.0, -1.0), (0.4, 0.2, fp(0.14, 0.2)), 0.05), k=0.03)                # upper teeth
+class Flap(Func):
+    """A loose panel of cloth flying along `d` (horizontal) from p0: a rippling sheet whose lower and upper edges
+    rise with the wind and whose free edge is ragged with ripples."""
+
+    def __init__(self, p0, d, length, z0, z1, lift=2.5, wave=0.6, ph=0.0, t=0.58):
+        self.p0, self.d = np.asarray(p0, float), _n(d)
+        self.s = np.cross(UP, self.d)
+        self.L, self.z0, self.z1, self.lift, self.wave, self.ph = length, z0, z1, lift, wave * config.fdm_pick(0.9, 0.62), ph
+        self.t = config.fdm_pick(t, 1.1)
+        e = self.p0 + self.d * (length + 1.2)
+        lo, hi = np.minimum(self.p0, e) - 2.0, np.maximum(self.p0, e) + 2.0
+        lo[2], hi[2] = H + z0 - 1.5, H + z1 + lift + 1.5
+        super().__init__(self._d, lo, hi)
+
+    def _d(self, X, Y, Z):
+        dx, dy = X - self.p0[0], Y - self.p0[1]
+        u = dx * self.d[0] + dy * self.d[1]
+        v = dx * self.s[0] + dy * self.s[1]
+        z = Z - H
+        q = np.clip(u / self.L, 0, 1.2)
+        c = self.wave * np.clip(q * 1.6, 0, 1) * (np.sin(1.55 * u - 0.32 * z + self.ph) + 0.3 * np.sin(0.6 * u + 0.75 * z))
+        zb = self.z0 + self.lift * q ** 1.4 + 0.3 * np.sin(1.5 * u + self.ph)
+        zt = self.z1 + (0.55 * self.lift - 0.35 * (self.z1 - self.z0)) * q ** 1.3
+        ue = self.L + 0.45 * np.sin(1.1 * z + self.ph) + 0.12 * (z - self.z0)
+        edge = smax(smax(zb - z, z - zt, 0.8), smax(u - ue, -u - 1.0, 0.2), 1.0) * 0.8
+        low = smax(zb - z, u - ue, 0.3) * 0.8  # stitched hem along the lower and free edges only
+        hem = config.fdm_pick(0.09, 0.0) * np.clip((low + 0.6) / 0.12, 0, 1)
+        return smax((np.abs(v - c) - self.t - hem) * 0.68, edge, 0.3)
 
 
-def _cap(f, K):
-    """Knitted cap: ribbed crown, rolled brim, bobble tugged to the lee side."""
-    M = Local(K.p((0, 0.3, 1.1)), K.R @ rot_matrix(-10, 5, 0), K.s)
+class Disc(Func):
+    """Flat-ended round section of a turned part, from a to b with radii ra and rb and slightly eased edges."""
 
-    def knit(rad, zlo, rib, n):
-        def fn(X, Y, Z):
-            x, y, z = X - M.c[0], Y - M.c[1], Z - M.c[2]
-            q = [(M.R[0, i] * x + M.R[1, i] * y + M.R[2, i] * z) / M.s for i in range(3)]
-            a = np.arctan2(q[1], q[0])
-            k = np.sqrt((q[0] / rad[0]) ** 2 + (q[1] / rad[1]) ** 2 + (np.maximum(q[2], 0) / rad[2]) ** 2)
-            pole = np.clip(np.hypot(q[0], q[1]) / 1.2, 0, 1)
-            return np.maximum((k - 1) * min(rad) - rib * pole * np.cos(n * a), zlo - q[2]) * M.s * 0.85
-        m = max(rad) * M.s + 0.4
-        return Func(fn, M.c - m, M.c + m)
-    n = config.fdm_pick(18, 14)
-    f.add(knit((2.25, 2.5, 2.35), 0.0, 0.1, n), k=0.06)
-    f.add(_ring(M, 0.12, 2.12, 0.56, sq=1.1), k=0.05)
-    for i in range(n):                                                                  # ribs of the brim
-        a = 2 * math.pi * i / n
-        d = V(math.cos(a), math.sin(a) * 1.1, 0)
-        f.add(M.cone(d * 2.6 + V(0, 0, -0.22), d * 2.6 + V(0, 0, 0.46), 0.2), k=0.08)
-    b = M.p((0.55, 0.25, 2.75))
-    f.add(Sphere(b, 0.9), k=0.12)
-    rng = np.random.default_rng(3)
-    for _ in range(26):
-        f.add(Sphere(b + _n(rng.normal(size=3)) * 0.78, 0.27), k=0.06)
-    INFO["top"] = float(M.p((0, 0, 2.35))[2])
+    def __init__(self, a, b, ra, rb=None, ease=0.1):
+        self.a, self.b, self.ra, self.rb, self.e = np.asarray(a, float), np.asarray(b, float), ra, ra if rb is None else rb, ease
+        self.L = float(np.linalg.norm(self.b - self.a))
+        self.u = (self.b - self.a) / self.L
+        m = max(self.ra, self.rb)
+        super().__init__(self._d, np.minimum(self.a, self.b) - m, np.maximum(self.a, self.b) + m)
+
+    def _d(self, X, Y, Z):
+        dx, dy, dz = X - self.a[0], Y - self.a[1], Z - self.a[2]
+        t = dx * self.u[0] + dy * self.u[1] + dz * self.u[2]
+        r = np.sqrt(np.maximum(dx * dx + dy * dy + dz * dz - t * t, 0))
+        k = (self.rb - self.ra) / self.L
+        side = (r - self.ra - k * np.clip(t, 0, self.L)) / math.sqrt(1 + k * k)
+        return smax(side, np.maximum(-t, t - self.L), self.e)
 
 
-def _lantern(f, bar, tilt):
-    """Storm lantern swinging from the grip `bar` (centre of the handle)."""
-    fp = config.fdm_pick
-    K = Local(bar, rot_matrix(6, -tilt, 0), 1.0)
-    r = fp(0.36, 0.52)
-    f.add(K.cone((-1.5, 0, 0), (1.5, 0, 0), max(r, 0.42)), k=0.04)
-    for x in (-1, 1):
-        f.add(K.cone((x * 1.5, 0, 0), (x * 1.15, 0, -2.4), r), k=0.1)
-    f.add(_cyl(K, -2.1, -1.5, 0.75, 0.6), k=0.08)
-    f.add(_cyl(K, -3.0, -2.0, 1.95, 0.75), k=0.05)
-    f.add(_cyl(K, -3.3, -2.9, 2.0), k=0.05)
-    f.add(_cyl(K, -6.4, -3.2, 1.22), k=0.0)                                            # glass
-    f.add(K.ell((0, 0, -4.8), (1.42, 1.42, 1.3)), k=0.15)
-    for i in range(6):
-        a = math.pi * (i + 0.5) / 3
-        d = V(math.cos(a), math.sin(a), 0) * 1.62
-        f.add(K.cone(d + V(0, 0, -3.1), d + V(0, 0, -6.4), fp(0.3, 0.5)), k=0.05)
-    f.add(_ring(K, -4.8, 1.62, fp(0.26, 0.46)), k=0.05)
-    f.add(_cyl(K, -7.4, -6.3, 1.95), k=0.08)
-    f.add(_cyl(K, -7.8, -7.2, 2.1, 2.1), k=0.05)
-    f.add(K.cone((0, -1.8, -6.85), (0, -2.35, -6.85), 0.42), k=0.05)                       # wick knob
+def turned(L, rows):
+    """Discs along the z axis of L: rows of (z0, z1, r0, r1)."""
+    return [Disc(L.p((0, 0, a)), L.p((0, 0, b)), ra * L.s, rb * L.s) for a, b, ra, rb in rows]
 
 
-def _gull(f, c, s):
-    """Gull hunched on the rail, head to the wind (-X)."""
-    fp = config.fdm_pick
-    K = Local(c, rot_matrix(0, 0, -90) @ rot_matrix(-10, 0, 0), s)          # local -Y looks along -X
-    f.add(K.ell((0, 0.1, 1.5), (1.15, 1.9, 1.1)), k=0.2)
-    f.add(K.ell((0, -1.35, 1.85), (0.85, 0.9, 0.85)), k=0.4)
-    f.add(K.ell((0, -1.85, 2.6), (0.75, 0.85, 0.72)), k=0.3)
-    f.add(K.cone((0, -2.45, 2.5), (0, -3.35, 2.32), 0.36, fp(0.26, 0.42)), k=0.08)
-    for x in (-1, 1):
-        f.add(K.sphere((x * 0.6, -2.15, 2.8), 0.17), k=0.02)
-        W = rot_matrix(12, 0, x * 8)
-        f.add(K.ell((x * 1.05, 0.55, 1.75), (0.38, 1.95, 0.85), W), k=0.08)            # folded wings
-        f.add(K.cone((x * 0.75, 1.6, 1.7), (x * 0.3, 3.2, 1.55), 0.45, fp(0.3, 0.45)), k=0.1)
-        for j in range(2):
-            f.sub(K.cone((x * 1.45, 0.1 + 0.3 * j, 1.75 - 0.42 * j), (x * 1.15, 2.1, 1.75 - 0.25 * j), fp(0.1, 0.06)), k=0.08)
-        f.add(K.cone((x * 0.45, 0, 0.75), (x * 0.45, -0.1, -0.2), fp(0.36, 0.5)), k=0.1)
-    f.add(K.box((0, 2.3, 1.35), (0.55, 1.0, 0.3), 0.15), k=0.15)
+def axis_at(z):
+    return V(np.interp(z, COAT[:, 0], COAT[:, 3]), np.interp(z, COAT[:, 0], COAT[:, 4]), z)
 
 
-def _stones(f, R_top, seed):
-    """Gallery paving: two rings of dressed stone round the lamp-room side of the base."""
-    n1, n2 = Noise2(0.9, seed), Noise2(3.0, seed + 1)
-    rng = np.random.default_rng(seed)
-    off = rng.uniform(-0.12, 0.12, 64)
+def on_coat(f, z, deg):
+    """Surface point and outward normal at height z, deg from the front toward her left."""
+    a = math.radians(deg)
+    q = f.surface_point(axis_at(z), np.array([math.sin(a), -math.cos(a), 0.0]), t_max=4.6)
+    return q, grad(f, q)
+
+
+def tangent_frame(q, n):
+    """Local frame on a surface: x along it, y outward, z up."""
+    n = _n(n)
+    t = _n(np.cross(UP, n))
+    return Local(q, np.stack([-t, n, np.cross(-t, n)], 1))
+
+
+# ------------------------------------------------------------------ body and clothes
+def legs(f):
+    """Trousers in sea boots, feet wide apart: the right one forward into the wind, the left braced behind."""
+    for hip, knee, ankle, yaw in ((V(-1.4, 0.3, 11.5), V(-2.6, -1.5, 6.9), V(-2.9, -1.7, 2.0 + DECK), -24),
+                                  (V(1.6, 0.8, 11.5), V(2.5, 0.8, 6.8), V(3.3, 2.0, 2.0 + DECK), 30)):
+        f.add(Union([Cone(hip, knee, 2.0, 1.55), Cone(knee, ankle + UP * 3, 1.55, 1.35)], 0.4), k=0.2)
+        L = Local(np.array([ankle[0], ankle[1], H + DECK - 0.05]), rot_matrix(0, 0, yaw))
+        k = (knee - ankle) * np.array([1, 1, 0]) / (knee[2] - ankle[2])
+        top = Local(L.c + k * 3.6, L.R)
+        f.add(Union([Cone(L.p((0, 0.1, 1.3)), top.p((0, 0.1, 5.0)), 1.12, 1.42), L.ell((0, -1.05, 0.95), (1.05, 1.75, 0.92)),
+                     L.ell((0, -2.1, 0.8), (1.0, 1.0, 0.76))], 0.45), k=0.05)
+        f.add(L.box((0, -1.1, 0.25), (1.1, 2.05, config.fdm_pick(0.3, 0.5)), 0.28), k=0.05)  # sole
+        f.add(L.box((0, 0.95, 0.35), (0.92, 0.55, 0.4), 0.2), k=0.05)  # heel
+        f.add(Torus(top.p((0, 0.1, 5.0)), UP, 1.42, config.fdm_pick(0.36, 0.44)), k=0.05)  # boot top
+        for z in () if config.FDM else (1.8, 2.45, 3.2):
+            f.sub(L.cone((-1.4, -0.72 + 0.25 * (z - 1.9), z), (1.4, -0.72 + 0.25 * (z - 1.9), z + 0.1), 0.12), k=0.12)
+
+
+ARMS = {}
+HEAD_C = V(-1.15, -2.2, 23.7)
+HEAD_R = rot_matrix(-9, 4, 8)  # chin up
+HS = 1.04
+LANTERN_HAND = V(-9.6, -2.4, 25.4)
+
+
+def arms(f):
+    mouth = Local(HEAD_C, HEAD_R, HS)
+    for sx, S, hand, pole in ((-1, V(-4.0, -0.5, 19.0), LANTERN_HAND, (0.1, 0.8, -0.6)),
+                              (1, V(2.4, -0.5, 18.9), mouth.p((2.2, -2.35, -2.35)), (1.0, -0.25, -0.75))):
+        E, W = two_bone(S, hand, 4.9, 4.8, pole)
+        d = _n(W - E)
+        W = W - d * 1.05
+        ARMS[sx] = (S, E, W, hand)
+        cuff = E + d * 2.3
+        lee = WIND * 0.35 - UP * 0.2  # the sleeve bellies to leeward
+        f.add(Union([Cone(S, E, 1.6, 1.12), Cone(E, cuff, 1.12, 1.2), Cone(E + lee + d * 0.4, cuff + lee * 0.7, 1.0, 1.1),
+                     Cone(S + d * 0.2 + lee * 0.3, (S + E) / 2 + lee, 1.4, 1.2)], 0.5), k=0.4)
+        inn = _n(_n(S - E) + d)
+        u = _n(np.cross(d, inn))
+        for ax, t, r in ((d, 0.6, 0.3), (d, 1.3, 0.24), (_n(S - E), 0.6, 0.32), (_n(S - E), 1.5, 0.28), (_n(S - E), 2.4, 0.24)):
+            m = _n(inn - ax * (inn @ ax))
+            aa = np.linspace(-1.5, 1.5, 11)
+            fold_path(f, [E + ax * (t + 0.25 * a * a) for a in aa], [m * math.cos(a) + u * math.sin(a) for a in aa], r, r * 0.8, 0.2, t_max=2.8)
+        f.add(Disc(cuff - d * 0.8, cuff + d * 0.75, 1.42, 1.62, 0.25), k=0.05)  # turned-back cuff
+        f.add(Cone(E + d * 1.5, W, 0.9, 0.62), k=0.06)  # forearm
+        f.add(Cone(W, hand - d * 0.4, 0.62, 0.68), k=0.15)
+
+
+def dress(f):
+    """Buttons, belt, pocket flap, spyglass and collar."""
+    for z in (18.6, 16.9, 15.2) if config.FDM else (18.6, 16.9, 15.2, 10.7, 9.1):
+        q, n = on_coat(f, z, 3)
+        f.add(tangent_frame(q, n).ell((0, 0.05, 0), (0.42, 0.28, 0.42)), k=0.03)
+    shell = Coat(config.fdm_pick(0.42, 0.52))
+    f.add(Func(lambda X, Y, Z: np.maximum(shell(X, Y, Z), np.abs(Z - H - 12.5 + 0.06 * X) - 0.6), V(-5, -4, 11.3), V(5, 5, 13.9)), k=0.05)
+    q, n = on_coat(f, 12.5, 0)
+    L = tangent_frame(q, n * np.array([1, 1, 0]))
+    f.add(Diff(L.box((0, 0.05, 0), (0.95, 0.32, 0.9), 0.15), L.box((0, 0.5, 0), (0.55, config.fdm_pick(0.4, 0.25), 0.48), 0.08), 0.03), k=0.04)
+    # brass spyglass pushed through the belt at the right front: eyepiece up, three draws, a bell at the lens
+    q, n = on_coat(f, 12.4, -50)
+    n = _n(n * np.array([1, 1, 0]))
+    L = tangent_frame(q + n * 0.62, n)
+    G = Local(L.p((0, 0, 0)), L.R @ rot_matrix(-6, -24, 0))
+    e = config.fdm_pick(0.52, 0.68)
+    for D in turned(G, ((-3.4, 1.0, 0.82, 0.82), (0.9, 2.5, 0.66, 0.66), (2.4, 4.0, e, e), (-3.7, -3.1, 1.02, 0.98), (-1.15, -0.8, 0.96, 0.96),
+                        (0.8, 1.2, 0.94, 0.94), (2.3, 2.7, 0.8, 0.8), (3.7, 4.15, 0.78, 0.7))):
+        f.add(D, k=0.03)
+    if not config.FDM:
+        f.sub(G.cone((0, 0, -4.6), (0, 0, -3.95), 0.62), k=0.05)  # lens
+    f.add(L.box((0, 0.7, 0), (1.5, config.fdm_pick(0.34, 0.5), 0.6), 0.25), k=0.15)  # the belt over it
+    # drag folds: gathered above the belt and drawn across the chest and back toward the raised arm
+    for a, z0, z1, da in ((-28, 13.5, 16.2, -14), (24, 13.5, 15.8, 8), (48, 13.4, 17.0, 6), (78, 13.4, 16.0, 10), (112, 13.4, 17.2, 4),
+                          (145, 13.4, 16.4, 14), (178, 13.4, 17.4, 16), (212, 13.4, 16.6, 18), (246, 13.5, 17.2, 10),
+                          (-34, 17.6, 19.0, -28), (150, 19.6, 18.6, 60), (165, 18.0, 17.6, 55)):
+        s = np.linspace(0, 1, 9)
+        aa = np.radians(a + da * s + 3 * np.sin(4 * s))
+        fold_path(f, [axis_at(z) for z in z0 + (z1 - z0) * s], [np.array([math.sin(b), -math.cos(b), 0]) for b in aa], 0.42, 0.22, 0.25, t_max=4.6)
+    for deg in (-88, 62):  # pocket flaps
+        q, n = on_coat(f, 9.8, deg)
+        f.add(tangent_frame(q, n).box((0, 0, 0), (1.2, config.fdm_pick(0.32, 0.45), 0.55), 0.18), k=0.05)
+    # collar turned up against the wind, open at the throat
+    c = V(-0.9, -1.0, 21.6)
+    t = config.fdm_pick(0.36, 0.55)
+
+    def collar(X, Y, Z):
+        x, y, z = X - c[0], Y - c[1], Z - c[2]
+        a = np.arctan2(x, -y)
+        r = np.sqrt((x / 1.08) ** 2 + y * y)
+        rc = 2.0 + 0.24 * (z + 0.8) + 0.12 * np.sin(4 * a + 1)
+        top = 1.35 - 0.35 * np.cos(a) + 0.15 * np.sin(3 * a)
+        return smax(smax(np.abs(r - rc) - t, np.maximum(z - top, -1.4 - z), 0.3) * 0.85, (0.62 - np.abs(a)) * r * 0.8, 0.3)
+    f.add(Func(collar, c - 3.6, c + 3.6), k=0.12)
+
+
+def flying_cloth(f):
+    """The panels the wind has torn loose: the left front of the coat and the back vent."""
+    f.add(Flap(V(3.6, -2.3, 0), (0.93, 0.36, 0), 6.0, 5.3, 11.9, lift=2.7, wave=0.8, ph=0.4), k=0.5)
+    f.add(Flap(V(2.0, 3.6, 0), (0.70, 0.71, 0), 5.4, 5.2, 11.8, lift=2.4, wave=0.8, ph=2.2), k=0.5)
+
+
+# ------------------------------------------------------------------ head
+def head(f):
+    global CROWN
+    L = Local(HEAD_C, HEAD_R, HS)
+    J = {"hs": HS, "head": HEAD_C, "Rh": HEAD_R}
+    f.add(Cone(V(-0.9, -0.9, 20.5), L.p((0, 0.4, -1.2)), 1.5, 1.3), k=0.4)  # neck
+    body, det, P = head_ops(J, hair="none", jaw=0.9, age=1.0)
+    f.apply_ops(body + det)
+    rf = config.r_feature
+    # shouting: the jaw dropped, lips drawn round an open mouth
+    f.add(Union([L.ell((0, -1.75, -2.45), (0.72, 0.6, 0.5)), L.ell((0, -1.3, -2.1), (1.05, 0.9, 0.7))], 0.3), k=0.25)
+    f.add(L.ell((0, -2.08, -1.7), (0.78, 0.36, 0.88)), k=0.2)
+    f.sub(L.ell((0, -2.5, -1.7), (config.fdm_pick(0.5, 0.48), 0.72, config.fdm_pick(0.62, 0.5))), k=0.1)
+    if not config.FDM:
+        f.add(L.ell((0, -1.95, -2.12), (0.3, 0.32, 0.14)), k=0.05)  # tongue
+        f.add(L.box((0, -2.12, -1.24), (0.36, 0.12, 0.12), 0.05), k=0.03)  # upper teeth
+        for sx in (-1, 1):  # sunken cheeks, folds and brow lines
+            Q = spline([L.p((sx * 0.5, -2.36, -0.85)), L.p((sx * 0.95, -2.05, -1.3)), L.p((sx * 0.98, -1.8, -2.0))], 5)
+            f.sub(Tube(Q, np.linspace(0.1, 0.07, len(Q))), k=0.07)
+            f.sub(L.ell((sx * 1.38, -1.25, -1.25), (0.22, 0.42, 0.4)), k=0.35)
+    f.add(L.ell((0, -2.72, -0.72), (0.27, 0.3, 0.27)), k=0.12)  # sharp old nose
+    for sx in (-1, 1):  # brows raised
+        Q = spline([L.p((sx * 0.25, -2.28, 0.5)), L.p((sx * 0.7, -2.2, 0.72)), L.p((sx * 1.22, -1.8, 0.45))], 4)
+        f.add(Tube(Q, np.linspace(rf(0.24), rf(0.18), len(Q))), k=0.08)
+    # grey hair: a mass at the nape, wisps blown back from under the cap, a braid whipping to leeward
+    f.add(L.ell((0, 1.15, -0.5), (1.65, 1.35, 1.6)), k=0.3)
+    w = HEAD_R.T @ WIND
+    rng = np.random.default_rng(1693)
+    for a in np.linspace(-118, 118, 15):
+        t = math.radians(a)
+        d = np.array([math.sin(t), math.cos(t), 0])
+        p = np.array([0, 0.3, 0.75]) + d * np.array([1.78, 2.05, 0])
+        e = p + 1.1 * _n(w - d * min(w @ d, 0)) + d * 0.2 + np.array([0, 0.2, -1.5 - rng.uniform(0, 0.5)])
+        f.add(Tube(spline([L.p(p), L.p((p + e) / 2 + d * 0.2), L.p(e)], 4), np.interp(np.linspace(0, 1, 9), [0, 0.5, 1], [0.48, 0.44, rf(0.2)])), k=config.fdm_pick(0.1, 0.35))
+    b0 = L.p((0.7, 2.1, -0.9))
+    B = np.array(spline([b0, b0 + WIND * 1.7 + UP * 0.35, b0 + WIND * 3.6 - UP * 0.45, b0 + WIND * 5.4 + UP * 0.5, b0 + WIND * 6.9 + UP * 1.3], 8))
+    s = np.linspace(0, 1, len(B))
+    f.add(Tube(B, np.interp(s, [0, 0.8, 1], [0.62, 0.46, 0.4]) + config.fdm_pick(0.0, 0.08)), k=0.3)
+    side = np.cross(UP, WIND)
+    tot = 6.9
+    for i in range(13):  # the plaits: lobes that cross alternately over the core
+        t = (i + 0.4) / 13.2
+        c = np.array([np.interp(t, s, B[:, j]) for j in range(3)])
+        for q in (side, -side):
+            sg = 1 if i % 2 else -1
+            r = 0.74 - 0.22 * t
+            f.add(Ellipsoid(c + UP * sg * 0.36 * (1 - 0.3 * t) + q * 0.2, (r * 0.75, r * 1.05, r * 0.7),
+                            np.stack([side, _n(WIND + UP * -sg * 0.7), _n(np.cross(side, _n(WIND + UP * -sg * 0.7)))], 1)), k=0.05)
+    f.add(Torus(B[-5], _n(B[-1] - B[-5]), 0.45, 0.24), k=0.04)  # tie
+    for k in range(3):  # loose end
+        e = B[-1] + WIND * 1.0 + UP * (0.55 * (k - 1) + 0.2) + side * 0.25 * (k - 1)
+        f.add(Cone(B[-3], e, 0.45, rf(0.26)), k=0.1)
+    # knitted cap pulled down over the ears: ribs up the crown, a rolled edge
+    K = Local(L.p((0, 0.28, 0.85)), HEAD_R @ rot_matrix(-10, 0, 0), HS)
+
+    def cap(X, Y, Z):
+        dx, dy, dz = (A - o for A, o in zip((X, Y, Z), K.c))
+        x, y, z = ((K.R[0, i] * dx + K.R[1, i] * dy + K.R[2, i] * dz) / HS for i in range(3))
+        a = np.arctan2(x, -y)
+        rho = np.sqrt((x / 2.12) ** 2 + (y / 2.42) ** 2 + (np.maximum(z, 0) / 2.25) ** 2)
+        rib = config.fdm_pick(0.1, 0.0) * np.cos(24 * a) * np.clip((np.hypot(x, y) - 0.7) / 0.8, 0, 1)
+        return smax((rho - 1) * 2.05 - rib, -0.3 - z, 0.1) * 0.8
+    f.add(Func(cap, K.c - 2.9, K.c + 2.9), k=0.06)
+    aa = np.linspace(0, 2 * math.pi, 97)
+    roll = [K.p((2.1 * math.sin(a), -2.4 * math.cos(a), 0.12)) for a in aa]
+    f.add(Tube(roll, 0.5 + config.fdm_pick(0.07, 0.0) * np.sin(24 * aa)), k=0.05)
+    f.add(K.ell((0, 0.1, 2.3), (0.5, 0.5, 0.35)), k=0.15)  # gathered top
+    CROWN = float(K.p((0, 0.1, 2.65))[2] - H)
+
+
+def calling_hand(f):
+    """Left hand cupped beside the mouth, fingers together, thumb along the jaw."""
+    S, E, W, hand = ARMS[1]
+    L = Local(HEAD_C, HEAD_R, HS)
+    fwd = L.R @ _n((-0.05, -0.55, 0.85))
+    palm = L.R @ _n((-1.0, 0.15, 0.1))
+    f.apply_ops(open_hand_ops(hand, fwd, palm, s=1.2, curl=0.5, spread=0.0))
+    M = np.stack([np.cross(palm, fwd), palm, fwd], 1)
+    f.add(Ellipsoid(hand + fwd * 1.25 + palm * 0.12, (0.78, config.fdm_pick(0.27, 0.6), 0.9), M), k=0.1)  # closes the gaps between the fingers
+
+
+# ------------------------------------------------------------------ lantern
+def lantern(f):
+    S, E, W, hand = ARMS[-1]
+    ax = _n(UP - WIND * 0.2)  # swung to leeward on its bail
+    a = _n(np.cross(ax, (0.35, -1.0, 0)))
+    r = config.r_haft(0.45)
+    c = hand - ax * 5.7
+    L = Local(c, np.stack([a, np.cross(ax, a), ax], 1))
+    bail = spline([L.p(q) for q in ((-1.75, 0, 1.6), (-1.95, 0, 3.4), (-1.5, 0, 5.2), (0, 0, 5.7), (1.5, 0, 5.2), (1.95, 0, 3.4), (1.75, 0, 1.6))], 6)
+    f.add(Tube(bail, [r] * len(bail)), k=0.05)
+    cap = config.fdm_pick(0.5, 0.75)
+    for D in turned(L, ((-config.fdm_pick(3.55, 3.75), -3.1, 1.75, 1.75), (-3.15, -2.2, 1.55, 1.5), (-2.25, -1.85, 1.62, 1.1), (-1.9, -1.45, 0.98, 0.98),
+                        (1.6 - cap, 1.6, 1.25, 1.25), (1.45, 2.45, 0.92, 0.82), (2.35, 2.35 + cap, 1.3, 1.25), (2.3 + cap, 2.8 + cap, 1.15, 0.6))):
+        f.add(D, k=0.05)  # foot, fount, burner; gallery, chimney and cap
+    f.add(L.cone((1.05, -0.75, -2.0), (1.05, -0.75, -1.75), 0.4), k=0.05)  # filler cap
+    f.add(L.ell((0, 0, -0.1), (1.35, 1.35, 1.6)), k=0.05)  # globe
+    if not config.FDM:
+        for k in range(8):  # vents
+            t = k * math.pi / 4
+            f.sub(L.ell((0.92 * math.cos(t), 0.92 * math.sin(t), 2.0), (0.17, 0.17, 0.24)), k=0.03)
+    p = config.fdm_pick(0.36, 0.52)
+    for sx in (-1, 1):  # side tubes
+        Q = spline([L.p(q) for q in ((sx * 1.2, 0, -2.2), (sx * 1.85, 0, -1.5), (sx * 1.9, 0, 0.6), (sx * 1.6, 0, 1.6), (sx * 0.7, 0, 2.1))], 5)
+        f.add(Tube(Q, [p] * len(Q)), k=0.06)
+    for sy in (-1, 1):  # flame seen through the glass, front and back
+        fl = spline([L.p(q) for q in ((0, sy * 1.12, -0.95), (0.08, sy * 1.28, -0.35), (-0.05, sy * 1.28, 0.2), (0.05, sy * 1.06, 0.95))], 4)
+        f.add(Tube(fl, np.interp(np.linspace(0, 1, len(fl)), [0, 0.3, 0.65, 1], [0.26, 0.42, 0.3, 0.16])), k=0.05)
+    f.add(Torus(L.p((0, 0, -0.1)), ax, 1.3, config.fdm_pick(0.22, 0.32)), k=0.04)  # guard wire round the globe
+    d = _n(hand - W)
+    f.apply_ops(grip_ops(hand, a, _n(UP * 0.35 - (W - hand) * -0.9), r, s=1.08))
+    return L
+
+
+# ------------------------------------------------------------------ base dressing
+RAIL_R = 9.35
+
+
+def deck_ops(R_top, seed):
+    """Gallery floor: a round middle stone and two rings of wedge-shaped slabs with worn joints."""
+    n1, n2 = Noise2(3.2, seed), Noise2(0.8, seed + 1)
+    rings = ((0.0, 2.9, 1, 0.0), (2.9, 7.0, 8, 0.25), (7.0, 13.0, 14, 0.1))
+    tilt = np.random.default_rng(seed).uniform(-0.1, 0.1, 40)
 
     def fn(X, Y, Z):
-        X, Y = np.broadcast_arrays(X[:, :, :1], Y[:, :, :1])
-        x, y = X, Y - 24.0                                                          # rings centred on the tower behind her
-        q, a = np.hypot(x, y), np.arctan2(x, -y)
-        w = 4.7
-        ring = np.floor(q / w)
-        t = q - ring * w
-        dr = np.minimum(t, w - t)
-        step = 6.2 / np.maximum((ring + 0.5) * w, 1)
-        b = a / step + 0.5 * (ring % 2)
-        fb = b - np.floor(b)
-        da = np.minimum(fb, 1 - fb) * step * q
-        e = np.clip((np.minimum(dr, da) - 0.16) / 0.4, 0, 1)
-        e = e * e * (3 - 2 * e)
-        idx = ((ring * 7 + np.floor(b)) % 64).astype(int)
-        h = 0.12 + (0.42 + off[idx]) * e + (0.05 * n1(X, Y) + 0.06 * n2(X, Y)) * e
-        fade = np.clip((R_top - 0.2 - np.hypot(X, Y)) / 0.8, 0, 1)
-        return (Z - (h * fade - 0.12)) * 0.8
-    f.add(Func(fn, (-R_top, -R_top, -0.6), (R_top, R_top, 1.4)), k=0.0)
+        r, a = np.sqrt(X * X + Y * Y), np.arctan2(Y, X)
+        gap, lev = np.full(r.shape, 9.0), np.zeros(r.shape)
+        k0 = 0
+        for r0, r1, n, ph in rings:
+            m = (r >= r0) & (r < r1)
+            g = np.minimum(r - r0 if r0 else 9.0, r1 - r)
+            s = (a + ph) * n / (2 * math.pi)
+            if n > 1:
+                g = np.minimum(g, np.abs(s - np.round(s)) * 2 * math.pi / n * r)
+            gap = np.where(m, g, gap)
+            lev = np.where(m, tilt[k0 + np.floor(s).astype(int) % n], lev)
+            k0 += n
+        e = np.clip(gap / 0.42, 0, 1)
+        top = H + DECK - 0.42 * (1 - e) ** 2 + (lev + 0.06 * n1(X, Y) + config.fdm_pick(0.05, 0.0) * n2(X, Y)) * e
+        top = top - 0.6 * np.clip((r - R_top + 1.1) / 0.9, 0, 1) ** 2  # worn down to the rim
+        return np.maximum(0.7 * (Z - top), r - R_top - 1)
+    return [("add", Func(fn, V(-R_top - 1, -R_top - 1, -0.7), V(R_top + 1, R_top + 1, 1.0)), 0.0)]
 
 
-def _railing(f):
-    fp = config.fdm_pick
-    R = 10.3
-    P = lambda a, z: V(R * math.cos(math.radians(a)), R * math.sin(math.radians(a)), z)  # noqa: E731
-    posts = (58, 86, 114, 142, 170)
-    for i, a in enumerate(posts):
-        big = i % 2 == 0
-        f.add(Cone(P(a, 0), P(a, 8.0), 0.62 if big else 0.5), k=0.05)
-        K = Local(P(a, 0), np.eye(3))
-        f.add(_cyl(K, 0.2, 1.0 if big else 0.8, 1.0 if big else 0.8, 0.7), k=0.08)
-        if big:
-            f.add(Sphere(P(a, 8.9), 0.85), k=0.12)
-            f.add(_cyl(K, 4.1, 4.9, 0.85), k=0.08)
-    arc = np.linspace(58, 170, 15)
-    f.add(cord([P(a, 8.0) for a in arc], [0.66] * 15), k=0.08)
-    f.add(cord([P(a, 4.5) for a in arc], [fp(0.42, 0.52)] * 15), k=0.08)
-    return P
+def railing_ops():
+    """Curved iron railing behind her: posts with ball finials on flanged feet, two rails and thin bars."""
+    P = lambda deg, z: V(RAIL_R * math.cos(math.radians(deg)), RAIL_R * math.sin(math.radians(deg)), z)  # noqa: E731
+    ops = []
+    rr = config.fdm_pick(0.42, 0.52)
+    a0, a1 = 97, 193
+    for z, r in ((7.6, rr + 0.08), (4.3, rr)):
+        Q = [P(a, z) for a in np.linspace(a0, a1, 30)]
+        ops.append(("add", Tube(Q, [r] * len(Q)), 0.05))
+    for a in np.linspace(a0, a1, 4):
+        ops += [("add", Cone(P(a, 0), P(a, 8.1), 0.62, 0.56), 0.08), ("add", Ellipsoid(P(a, 8.75), (0.88, 0.88, 0.88)), 0.12),
+                ("add", Cone(P(a, 0.2), P(a, DECK + 0.45), 1.15, 1.0), 0.1), ("add", Torus(P(a, 7.6), UP, 0.6, 0.28), 0.05),
+                ("add", Torus(P(a, 4.3), UP, 0.58, 0.26), 0.05)]
+    for a in np.linspace(a0, a1, 10):  # bars below the middle rail
+        if min(abs(a - b) for b in np.linspace(a0, a1, 4)) > 4:
+            ops.append(("add", Cone(P(a, 0.1), P(a, 4.3), config.fdm_pick(0.34, 0.52)), 0.06))
+    return ops, P
+
+
+def gull_ops(P):
+    """Herring gull on the top rail, leaning into the wind with its wings half raised to keep its footing."""
+    foot = P(145, 8.0)
+    # frame: -y is its front (faces the wind)
+    yaw = math.degrees(math.atan2(-WIND[0], WIND[1])) + 0.0
+    L = Local(foot, rot_matrix(0, 0, yaw) @ rot_matrix(10, 0, 0), 1.12)
+    rf = config.r_feature
+    t = config.fdm_pick(0.48, 0.76)
+    ops = [("add", L.ell((0, 0.15, 1.55), (0.9, 1.65, 0.88), rot_matrix(-6, 0, 0)), 0.0),
+           ("add", L.ell((0, -1.35, 2.35), (0.58, 0.72, 0.6)), 0.45),
+           ("add", Cone(L.p((0, -1.8, 2.35)), L.p((0, -2.8, 2.15)), 0.33, rf(0.18)), 0.08),
+           ("add", L.sphere((0, -2.65, 2.02), config.fdm_pick(0.18, 0.28)), 0.05),
+           ("add", L.box((0, 2.1, 1.35), (0.55, 0.9, t), t * 0.6, rot_matrix(4, 0, 0)), 0.15)]
+    for s in (-1, 1):
+        # wing: an arm rising out from the shoulder, the hand swept back, with overlapping flight feathers
+        a, b, c = np.array([s * 0.6, -0.5, 1.9]), np.array([s * 1.65, -0.8, 3.5]), np.array([s * 2.0, 1.0, 4.6])
+        ops += [("add", Cone(L.p(a), L.p(b), 0.52, 0.42), 0.2), ("add", Cone(L.p(b), L.p(c), 0.42, config.fdm_pick(0.4, 0.58)), 0.12)]
+        for i, q in enumerate(np.linspace(0, 1, 7)):
+            root = a + (b - a) * min(1, q * 1.7) + (c - b) * max(0, (q * 1.7 - 1) / 0.7) * 0.75
+            tip = root + np.array([s * (0.1 + 0.35 * q), 1.8 + 0.3 * q, -0.1 + 0.5 * q])
+            f1 = Tube([L.p(root), L.p((root + tip) / 2 + np.array([0, 0, 0.1])), L.p(tip)], [t * 1.15, t * 1.2, config.fdm_pick(0.42, 0.68)])
+            ops.append(("add", f1, config.fdm_pick(0.1, 0.4)))
+        ops += [("add", L.sphere((s * 0.47, -1.55, 2.52), 0.15), 0.03),
+                ("add", Cone(L.p((s * 0.4, 0.1, 0.95)), foot + (L.p((s * 0.45, 0, 0)) - foot), config.fdm_pick(0.32, 0.5)), 0.1),
+                ("add", L.ell((s * 0.45, -0.3, 0.0), (0.42, 0.62, 0.24)), 0.08)]
+    return ops
+
+
+def coil_ops(c):
+    """A coil of rope: stacked turns and the loose end across the stones."""
+    rr = config.fdm_pick(0.52, 0.66)
+    pts = []
+    for a in np.linspace(0, 2.6 * 2 * math.pi, 120):
+        pts.append(c + np.array([2.0 * math.cos(a), 2.0 * math.sin(a), rr * 0.8 + 1.5 * rr * a / (2 * math.pi)]))
+    e = pts[-1] - c
+    pts += list(spline([pts[-1], c + np.array([-2.6, -1.9, e[2] - 0.6]), c + np.array([-3.5, -2.2, rr * 0.8]), c + np.array([-5.0, -1.6, rr * 0.7])], 6))[1:]
+    ops = [("add", Tube(pts, [rr] * len(pts)), 0.04), ("add", Cone(c - UP * 0.3, c + UP * 0.3, 1.6), 0.1)]
+    return ops if config.FDM else ops + rope_ops(pts, rr * 0.98)
+
+
+def oil_can_ops(c):
+    """Conical oil can with a long spout, a strap handle and a screw cap."""
+    L = Local(c, rot_matrix(0, 0, -35))
+    rh = config.fdm_pick(0.36, 0.52)
+    ops = [("add", D, 0.05) for D in turned(L, ((-0.3, 0.35, 1.75, 1.75), (0.3, 1.8, 1.6, 1.6), (1.75, 2.95, 1.55, 0.62), (2.9, 3.35, 0.85, 0.85)))]
+    ops.append(("add", Torus(L.p((0, 0, 1.75)), UP, 1.55, 0.24), 0.04))
+    sp = spline([L.p((-1.1, 0, 1.0)), L.p((-2.0, 0, 1.9)), L.p((-2.35, 0, 3.0)), L.p((-2.95, 0, 3.6))], 5)
+    ops.append(("add", Tube(sp, np.linspace(0.55, config.fdm_pick(0.33, 0.52), len(sp))), 0.1))
+    hd = spline([L.p((1.4, 0, 0.9)), L.p((2.4, 0, 1.5)), L.p((2.2, 0, 3.0)), L.p((0.6, 0, 3.0))], 5)
+    ops.append(("add", Tube(hd, [rh] * len(hd)), 0.08))
+    return ops
 
 
 def build(seed=1693):
-    INFO.clear()
-    fp = config.fdm_pick
-    R_b, H, R_top = base_dims(META["diam"])
-    f = Field((-R_b, -R_b, -0.6), (R_b, R_b, 31.0), config.vox(0.095))
-    # ---- legs, boots
-    for hp, kn, an, yaw in ((V(-1.0, 0.4, 10.6), V(-3.1, -1.7, 6.2), V(-3.7, -0.9, 1.9), -24), (V(1.7, 0.6, 10.4), V(3.5, 0.0, 6.0), V(4.8, 0.9, 1.9), 26)):
-        f.add(Cone(hp, kn, 1.9, 1.6), k=0.3)
-        f.add(Cone(kn, an, 1.55, 1.2), k=0.3)
-        ax = _n(an - kn)
-        f.add(Cone(kn + ax * 1.0, an, 1.75, 1.3), k=0.1)
-        for t, r in ((0.95, 1.95), (2.7, 1.5)):                                                   # boot top, crease
-            u = _n(np.cross(ax, (0, 1, 0)))
-            f.add(_ring(Local(kn + ax * t, np.stack([u, np.cross(ax, u), ax], 1)), 0, r - 0.3, 0.4 if t < 1 else 0.25), k=0.15)
-        S = Local(V(an[0], an[1], 0.45), rot_matrix(0, 0, yaw))
-        f.add(S.ell((0, -1.4, 0.85), (1.25, 2.2, 1.0)), k=0.4)
-        f.add(S.ell((0, 0.35, 0.8), (1.15, 1.2, 1.1)), k=0.4)
-        f.add(S.box((0, -1.0, 0.1), (1.25, 2.6, 0.32), 0.3), k=0.05)
-        f.add(S.box((0, 0.7, 0.2), (1.15, 0.85, 0.5), 0.2), k=0.05)
-    f.add(Ellipsoid(V(0.35, 0.5, 9.3), (3.1, 2.5, 2.4)), k=0.5)                                  # seat of the trousers
-    # ---- coat
-    _skirt(f)
-    up = V(0, -1, 0)
-    body = Loft([(0.35, 0.35, 10.9, 3.6, 2.9, 2.9), (0.1, 0.25, 12.6, 3.45, 2.8, 2.7), (-0.5, 0.0, 15.2, 3.85, 3.1, 2.8), (-0.9, -0.2, 17.0, 3.6, 2.7, 2.6), (-1.15, -0.4, 18.6, 1.9, 1.7, 1.8)], up, n=22)
-    f.add(body, k=0.2)
-    arm = {-1: (V(-4.2, 0.0, 16.9), V(-8.2, 0.6, 18.9), V(-7.9, -2.9, 23.3)), 1: (V(2.5, -0.3, 16.6), V(5.9, -2.9, 16.2), V(3.0, -4.6, 18.0))}
-    for x, (sh, el, wr) in arm.items():
-        ax = _n(wr - el)
-        f.add(Sphere(sh, 2.0), k=0.8)
-        f.add(Cone(sh, el, 1.95, 1.5), k=0.5)
-        f.add(Cone(el, wr - ax * 0.7, 1.5, 1.3), k=0.25)
-        u = _n(np.cross(ax, (0.2, 0.3, 1)))
-        C = Local(wr - ax * 0.9, np.stack([u, np.cross(ax, u), ax], 1))
-        f.add(_cyl(C, -1.0, 0.55, 1.6, 1.8, 0.2), k=0.06)                                       # turned-back cuff
-        side = _n(np.cross(ax, _n(sh - el)))
-        inn = _n(_n(sh - el) + ax)
-        for j in (-1, 0, 1):                                                                    # creases in the elbow
-            m = el - inn * 0.2 + (ax - _n(sh - el)) * 0.7 * j
-            p = [f.surface_point(m, _n(inn + side * e), t_max=3.5) for e in (-0.8, -0.4, 0, 0.4, 0.8)]
-            if all(o is not None for o in p):
-                f.sub(cord(p, [0.08, 0.2, 0.27, 0.2, 0.08]), k=0.2)
-    X, Y, Z = f.grid()                                                                          # cloth, and a storm flap over the shoulders
-    n3 = Noise3(1.5, seed + 9)
-    near = (np.abs(f.d) < 0.9) & (Z > WAIST + 0.6)
-    P = [np.broadcast_to(A, f.d.shape)[near] for A in (X, Y, Z)]
-    f.d[near] += (fp(0.17, 0.12) * n3(P[0] * 0.5 + P[2] * 0.35, P[1] * 0.6, P[2] * 1.1 - P[0] * 0.55)).astype(np.float32)
-    edge = 14.7 - 0.08 * P[0] + 0.25 * np.cos(1.7 * P[0])
-    flap = _smoothstep(edge - 0.12, edge + 0.12, P[2]) * (1 - _smoothstep(4.3, 4.9, np.abs(P[0] + 0.7)))
-    f.d[near] -= (0.34 * flap * _smoothstep(-1.6, -1.3, P[1])).astype(np.float32)
-    # front lap, toggles
-    sf = lambda x, z: f.surface_point(V(x, 0, z), V(0, -1, 0), t_max=6)  # noqa: E731
-    line = [sf(0.95 - 0.25 * (z - 12), z) for z in (12.2, 13.4, 14.6, 15.8, 16.8)]
-    if all(p is not None for p in line):
-        f.sub(cord(line, [fp(0.13, 0.12)] * 5), k=0.1)
-    for z in (13.2, 14.9, 16.5):
-        p = sf(-0.05 - 0.25 * (z - 12), z)
-        if p is not None:
-            f.add(Cone(p + V(-0.75, 0, -0.08), p + V(0.75, 0, 0.08), 0.36), k=0.05)
-    # belt with a buckle; spyglass through it
-    Bt = Local(V(0.28, 0.3, WAIST), rot_matrix(0, -5, 0))
-
-    def belt(X, Y, Z):
-        q = np.hypot((X - Bt.c[0]) / 3.95, (Y - Bt.c[1]) / 3.22)
-        z = Z - WAIST + 0.09 * X
-        return np.maximum((q - 1) * 3.2, np.abs(z) - 0.62) * 0.9
-    f.add(Func(belt, (-4.2, -3.6, WAIST - 1.3), (4.8, 4.0, WAIST + 1.3)), k=0.05)
-    q = sf(0.2, WAIST)
-    f.add(Box(q, (0.95, 0.3, 0.85), 0.1), k=0.03)
-    f.sub(Box(q + V(0, -0.35, 0), (0.55, 0.25, 0.45), 0.05), k=0.03)
-    s0 = V(-3.2, -2.75, WAIST + 2.6)
-    S = Local(s0, rot_matrix(6, 14, 0), 1.0)
-    for z0, z1, r in ((-5.4, -2.2, 1.0), (-2.3, 0.0, 0.8), (-0.1, 1.5, 0.62)):
-        f.add(_cyl(S, z0, z1, r), k=0.04)
-        f.add(_cyl(S, z1 - 0.45, z1, r + 0.2), k=0.03)
-    f.add(_cyl(S, -5.6, -4.9, 1.2), k=0.04)
-    # ---- scarf with a streaming end
-    N = Local(V(-1.2, -0.5, 18.75), rot_matrix(14, -8, 0))
-    f.add(_ring(N, -0.25, 1.65, 0.85, sq=1.05), k=0.1)
-    f.add(_ring(Local(N.c, N.R @ rot_matrix(5, 7, 0)), 0.55, 1.55, 0.68, sq=1.05), k=0.08)
-    w = fp(0.46, 0.62)
-    sc = [(0.2, 1.2, 18.6, w, 1.0, 1.0), (2.6, 2.6, 19.2, w, 1.15, 1.15), (5.0, 2.7, 18.7, w, 1.25, 1.25), (7.2, 3.8, 19.5, w, 1.3, 1.3), (9.2, 3.6, 19.2, w, 1.35, 1.35)]
-    tail = Loft(sc, V(0, 0.25, 1), n=22, blade=True)
-    f.add(tail, k=0.1)
-    for t in (0.62, 0.7, 0.86, 0.94):                                                          # woven stripes
-        c, T, U, Sd, rr = tail.at(t)
-        for e in (-1, 1):
-            f.sub(Cone(c + Sd * e * (rr[0] * 1.4 + 0.02) - U * 1.0, c + Sd * e * (rr[0] * 1.4 + 0.02) + U * 1.0, 0.13), k=0.06)
-    c, T, U, _s, _r = tail.at(1.0)
-    for j in range(5):                                                                          # fringe
-        o = c + U * (j - 2) * 0.62 - T * 0.2
-        f.add(Cone(o, o + T * 0.95, fp(0.38, 0.52), fp(0.33, 0.5)), k=0.05)
-    # ---- head
-    f.add(Cone(V(-1.15, -0.4, 18.0), V(-1.5, -0.8, 20.6), 1.35, 1.3), k=0.2)
-    K = Local(V(-1.7, -1.15, 22.0), rot_matrix(0, 0, -20) @ rot_matrix(4, -6, 0), 1.05)
-    _head(f, K)
-    rng = np.random.default_rng(seed)
-    for row, (z, L) in enumerate(((-0.9, 3.3), (-0.2, 4.0), (0.5, 4.6))):                          # hair, blown to the lee
-        for a in np.arange(-22, 106, 21) + 7 * row:
-            t = math.radians(a)
-            p = K.p((1.7 * math.cos(t), 0.3 + 1.95 * math.sin(t), z))
-            d = _n(V(1.0, 0.25 + 0.55 * math.sin(t), -0.2 + rng.uniform(-0.12, 0.12)))
-            f.add(lock(p, d, L * rng.uniform(0.75, 1.1), 0.8, V(0, 0.55, 1), V(1.0, 0.1, rng.uniform(-0.15, 0.3)), t=0.36, wob=rng.uniform(0.05, 0.1)), k=0.12)
-    f.add(lock(K.p((-1.7, 0.4, 0.3)), V(0.15, 0.7, -0.7), 2.4, 0.6, V(0, 0.7, 0.5), V(1, 0.4, -0.2), t=0.42), k=0.12)  # windward side, flat to the head
-    _cap(f, K)
-    # ---- hands
-    sh, el, wr = arm[-1]
-    fw, pn = _n(V(0.05, -0.55, 0.83)), _n(V(0.05, -0.83, -0.55))
-    c = wr + V(0.05, -0.45, 1.0)
-    bar = c + fw * 0.8 + pn * 1.08
-    _lantern(f, bar, 16)
-    _hand(f, wr - _n(wr - el) * 0.5, c, fw, pn, 0.68, (25, 75, 75), 0.02, 1, (45, 40))
-    sh, el, wr = arm[1]
-    c = K.p((2.85, -2.35, -2.15))
-    _hand(f, wr - _n(wr - el) * 0.5, c, K.R @ _n(V(-0.05, -0.45, 1.0)), K.R @ V(-0.9, -0.3, 0.0), 0.66, (6, 16, 16), 0.05, -1, (30, 20))
-    # ---- base
-    g = Field(f.lo, f.lo + (f.n - 1) * f.h, f.h)
-    _stones(g, R_top, seed)
-    P = _railing(g)
-    _gull(g, P(128, 8.55), fp(1.0, 1.12))
-    Q = Local(V(6.9, -6.4, 0.35), np.eye(3))
-    for i, (r, z, ox, oy) in enumerate(((2.35, 0.45, 0, 0), (2.2, 1.35, 0.15, -0.1), (2.3, 2.2, -0.12, 0.1), (1.25, 0.45, 0, 0))):
-        g.add(_ring(Local(Q.c + V(ox, oy, 0), rot_matrix(2 * i, -3 * i, 0)), z, r, 0.5, twist=(21, 20, 22, 12)[i], amp=fp(0.12, 0.1)), k=0.06)
-    _rope(g, [V(4.7, -5.6, 0.85), V(3.2, -6.0, 0.75), V(2.0, -7.4, 0.75), V(0.4, -7.7, 0.75), V(-0.8, -8.8, 0.75)])
-    O = Local(V(-6.9, -6.0, 0.3), rot_matrix(0, 0, -35), 1.0)                                      # oil can
-    g.add(_cyl(O, 0, 2.3, 1.75), k=0.05)
-    g.add(_ring(O, 0.25, 1.65, 0.28), k=0.05)
-    g.add(_ring(O, 2.2, 1.6, 0.28), k=0.05)
-    g.add(_cyl(O, 2.2, 3.4, 1.6, 0.55), k=0.05)
-    g.add(_cyl(O, 3.3, 4.0, 0.62), k=0.05)
-    r = fp(0.38, 0.52)
-    g.add(cord([O.p(p) for p in ((1.3, 0, 1.1), (2.3, 0, 1.9), (2.9, 0, 3.4), (3.6, 0, 3.9))], [0.5, 0.46, r, r]), k=0.12)
-    g.add(cord([O.p(p) for p in ((-1.4, 0, 0.8), (-2.5, 0, 1.2), (-2.5, 0, 2.7), (-1.0, 0, 3.1))], [r] * 4), k=0.1)
-    f.d = np.minimum(f.d, g.d)
-    # ---- keep to the base
-    X, Y, Z = f.grid()
-    f.d -= fp(0.02, 0.08)
-    rad = np.sqrt(X ** 2 + Y ** 2)
-    f.d = np.maximum(f.d, -0.55 - Z)
-    f.d = np.maximum(f.d, np.where(Z < 0.4, rad - (R_top - 0.15), rad - (R_b - 0.15))).astype(np.float32)
-    f.d[f.d == 0] = 1e-4
-    INFO["voids"] = f.fill_voids()
-    m = bevel_base(META["diam"]) + f.to_manifold().translate((0, 0, H))
-    parts = sorted(m.decompose(), key=lambda q: -q.volume())
-    INFO["dropped"] = [(round(q.volume(), 3), [round(c, 1) for c in q.bounding_box()]) for q in parts[1:]]
-    print(INFO)
-    if parts[1:] and parts[1].volume() > 0.1 and config.QUALITY == "print":
-        raise RuntimeError("detached piece")
-    return no_specks(parts[0].simplify(config.vox(0.004)))
+    R, _, R_top = base_dims(META["diam"])
+    f = Field(V(-R, -R, -0.7), V(R, R, 30.5), config.vox(0.112))
+    legs(f)
+    flap = Func(lambda X, Y, Z: np.maximum(0.8 * (np.abs(X - 0.5) - 1.15 * np.clip((H + 10.0 - Z) / 3.6, 0, 1)), np.maximum(Y + config.fdm_pick(1.0, 2.0), Z - H - 10.0)),
+                V(-1.6, -6, 4.5), V(2.6, -0.7, 10.2))
+    f.add(Diff(Coat(), flap, config.fdm_pick(0.25, 0.9)), k=0.05)
+    dress(f)
+    flying_cloth(f)
+    arms(f)
+    head(f)
+    calling_hand(f)
+    lantern(f)
+    X, Y, Z = f.grid()  # heavy cloth: a faint irregularity below the neck
+    band = np.abs(f.d) < 0.35
+    Xb, Yb, Zb = (np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Z))
+    w = np.clip((H + 20.0 - Zb), 0, 1) * (Xb > -4.5)
+    f.d[band] += (config.fdm_pick(0.045, 0.02) * w * Noise3(0.9, seed)(Xb, Yb, Zb)).astype(np.float32)
+    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
+    f.fill_voids()
+    m = f.to_manifold()
+    rails, P = railing_ops()
+    gops = deck_ops(R_top, seed) + rails + gull_ops(P) + coil_ops(V(5.6, -5.7, DECK)) + oil_can_ops(V(-7.0, -5.6, DECK))
+    ground = field_from_ops(gops, config.vox(0.112), pad=0.6)
+    Xg, Yg, Zg = ground.grid()
+    ground.d = np.maximum(ground.d, (H - 0.6) - np.broadcast_to(Zg, ground.d.shape)).astype(np.float32)
+    rim = np.sqrt(Xg ** 2 + Yg ** 2) - np.where(Zg < H + 1.2, R_top - 0.2, R - 0.1)
+    ground.d = np.maximum(ground.d, rim).astype(np.float32)
+    ground.fill_voids()
+    base, _ = textured_base(META["diam"], "rocky", seed=seed)
+    out = base + ground.to_manifold() + m
+    parts = out.decompose()
+    if len(parts) > 1:
+        print("pieces", sorted((round(p.volume(), 3), [round(v, 1) for v in p.bounding_box()]) for p in parts)[:-1])
+        out = max(parts, key=lambda q: q.volume())
+    return out
 
 
 def measure_height(m):
-    """Crown of the cap above the base top (bobble and lantern hand excluded)."""
-    return INFO["top"]
+    """Top of the cap above the base top."""
+    return CROWN
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lighthouse_keeper.py",
 #  "items": [
-#   {"id": "detail:lighthouse_keeper", "name": "Lighthouse Keeper", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 25.6, "preview": "dnd-minis/previews/detail/lighthouse_keeper.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:lighthouse_keeper", "name": "Lighthouse Keeper", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.1, "preview": "dnd-minis/previews/detail/lighthouse_keeper.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["bludgeoning"],
 #     "environment": ["coast"],
-#     "features": ["gull", "iron railing", "knitted cap", "old woman", "scarf", "wind-blown storm coat"],
+#     "features": ["braid", "gallery railing", "gull", "knitted cap", "old woman", "sea boots", "storm coat", "wind-blown"],
 #     "gear": ["oil can", "rope", "spyglass", "storm lantern"],
-#     "pose": ["leaning into the gale, lantern held high, calling with a cupped hand"],
+#     "pose": ["leaning into the gale, lantern raised, calling out"],
 #     "race": ["human"],
-#     "role": ["townsfolk"]}}
+#     "role": ["lighthouse keeper"]}}
 #  ]}
 # ///
