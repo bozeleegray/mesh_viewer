@@ -393,7 +393,7 @@ def soul_prison(seed=237):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
         tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
-        add.append(outer(frieze(L, ZW - 6.4, rng, 5 * i), f, r))
+        add.append(outer(frieze(L, ZW - 6.65, rng, 5 * i), f, r))
     for f, us, H in (("front", (-16.9, 12.2), 40), ("back", (-16.0, 0.0, 16.0), 23), ("left", (-2.0,), 38), ("right", (2.0,), 38)):
         add += [outer(claw(H if u or f != "back" else 17).translate((u, 0, 0)), f, r) for u in us]
     add.append(edge_irons(r, ZG - 0.3, ZW - 0.02))
@@ -598,7 +598,7 @@ def torture_works(seed=238):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
         tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
-        add.append(outer(frieze(L, ZW - 6.4, rng, 4 * i + 2), f, r))
+        add.append(outer(frieze(L, ZW - 6.65, rng, 4 * i + 2), f, r))
     add += [outer(claw(38), f, r) for f in ("left", "right")]
     add.append(edge_irons(r, ZG - 0.3, ZW - 0.02))
     ins.append(outer(horned_mask(0.86).translate((0, -1.2, ZG + dh + 2.6)), "front", r))
