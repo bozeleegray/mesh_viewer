@@ -201,6 +201,7 @@ ENVIRONMENTS = {
     "goblin_scimitar": ("srd", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "gorgon": ("srd", ["desert", "forest", "grassland", "hills", "plane-of-earth"]),
+    "cormorant_fisher": ("assigned", ["urban"]),
     "fisherman": ("assigned", ["coast", "urban", "water"]),
     "beacon_keeper": ("assigned", ["mountain"]),
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),

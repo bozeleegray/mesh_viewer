@@ -508,6 +508,7 @@ HP = {
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
+    "cormorant_fisher": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
     "court_jester": "HP 4 (Commoner)",
     "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
