@@ -58,6 +58,7 @@ HP = {
     "wyvern": "HP 110",
     "ettin": "HP 85",
     "hill_giant": "HP 105",  # SRD 5.1 and 5.2
+    "killer_whale": "HP 90",  # SRD 5.1 exact name
     "chimera": "HP 114",
     "hydra": "HP 172",
     "treant": "HP 138",
