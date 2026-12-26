@@ -882,3 +882,22 @@ RUIN_SACRED = {
     "ruin_statue_plaza": ("Broken Statue Plaza", (2, 2), statue_plaza),
     "ruin_necropolis": ("Plundered Tomb Row", (3, 1), necropolis),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ruin_sacred.py",
+#  "items": [
+#   {"id": "village:ruin_fallen_temple", "name": "Fallen Temple", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/ruin_fallen_temple.jpg", "function": "fallen_temple",
+#    "tags": {
+#     "environment": ["ruins", "sewer", "temple"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_necropolis", "name": "Plundered Tomb Row", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/ruin_necropolis.jpg", "function": "necropolis",
+#    "tags": {
+#     "environment": ["ruins", "sewer", "tomb"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_statue_plaza", "name": "Broken Statue Plaza", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_statue_plaza.jpg", "function": "statue_plaza",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}}
+#  ]}
+# ///

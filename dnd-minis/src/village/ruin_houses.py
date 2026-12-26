@@ -657,15 +657,15 @@ RUIN_HOUSES = {
 #  "items": [
 #   {"id": "village:ruin_broken_house", "name": "Ruined Townhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_broken_house.jpg", "function": "broken_house",
 #    "tags": {
-#     "environment": ["ruins", "urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
 #   {"id": "village:ruin_burned_shop", "name": "Burned-Out Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_burned_shop.jpg", "function": "burned_shop",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
 #   {"id": "village:ruin_ruined_tower", "name": "Shattered Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_ruined_tower.jpg", "function": "ruined_tower",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}}
 #  ]}
 # ///
