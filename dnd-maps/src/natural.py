@@ -4,7 +4,7 @@ and ruts along curves. The rules raster (MapModel.kind) is untouched; only
 the drawing follows the noisy art geometry."""
 import math
 
-from reportlab.lib.colors import Color
+from reportlab.lib.colors import Color, HexColor
 from reportlab.pdfgen.canvas import FILL_EVEN_ODD
 from shapely.affinity import translate
 from shapely.geometry import LineString, Point, Polygon, box
@@ -160,6 +160,8 @@ def ground_texture(cv, ctx):
         hi, lo, dark = C["canopy_light"], C["dirt"], C["canopy_dark"]
     elif base == "ash":
         hi, lo, dark = C["paper"], C["lava"], C["ash_dark"]
+    elif base == "snow" and any(sp.get("render") == "snowfield" for _, _, sp in m.areas):
+        hi, lo, dark = C["paper"], C["ice"], HexColor("#9fb3c4")
     elif base in ("sand", "snow"):
         hi, lo, dark = C["paper"], C["stone"], C["stone_dark"]
     else:
@@ -239,7 +241,11 @@ def draw_terrain(cv, ctx, lowink):
         cv.setFillColor(C[TERRAIN[m.base]["fill"]])
         cv.rect(x0, y0, x1 - x0, y1 - y0, fill=1, stroke=0)
         ground_texture(cv, ctx)
+        import villages
+        own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS}
         for outer, inner, e in elev:                  # soft cast shadow of raised ground
+            if e["terrain"] in own:                   # drifts and dunes draw their own
+                continue
             ST.soft_shadow(cv, ctx, outer, 0.35, 0.45, 0.9, 0.5, 7)
     for kind, g, spec, idx in art(m):
         if g is None or g.is_empty:
@@ -504,7 +510,7 @@ def draw_details(cv, ctx):
                 S.rock(cv, px, py, s, rng)
     # trail ruts, centre grass and puddles along curves
     for kind, g, spec, idx in art(m):
-        if kind in ("trail", "road") and "curve" in spec:
+        if kind in ("trail", "road") and "curve" in spec and spec.get("render") not in ("snow_path", "sand_road"):
             _ruts(cv, ctx, spec, g, rng)
         if TERRAIN[kind]["fill"].startswith("water") and spec.get("render") in (None, "river"):
             _reeds_along(cv, ctx, g, rng)

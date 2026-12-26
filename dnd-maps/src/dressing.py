@@ -29,11 +29,13 @@ def _props():
     import chasm
     import props_nature
     import props_village
+    import villages
     out.update(props_village.PROPS)
     out.update(props_nature.PROPS)
     out.update(camp.PROPS)
     out.update(infernal.PROPS)
     out.update(chasm.PROPS)
+    out.update(villages.PROPS)
     out["barrels"] = _barrels
     return out
 
@@ -132,7 +134,7 @@ class Dresser:
         walk -= self.blocked
         for b in m.buildings:
             for d in sorted(m.door_squares(b)):
-                if d in road or d not in walk:
+                if d in road or d not in walk or m.kind.get(d) == "sand":
                     continue
                 prev = {d: None}
                 q = deque([d])
@@ -256,7 +258,8 @@ class Dresser:
         self.hand_placed()
         if self.m.d.get("auto_dressing"):
             self.build_paths()
-            self.place_yards()
+            if self.m.d["auto_dressing"] != "paths":     # door paths and scatter only (#35)
+                self.place_yards()
             self.scatter()
         return self
 

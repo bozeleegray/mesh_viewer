@@ -68,6 +68,13 @@ TERRAIN = {
     "scree": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
     "loose_snow": dict(fill="snow", hatch=None, difficult=True, blocked=False, smooth=True),
     "quicksand": dict(fill="mud", hatch="dots", difficult=True, blocked=False, smooth=True),
+    # village kinds of the arctic and desert sets (#32, #36): thin ice is a hazard, dunes are difficult, walls block sight
+    "sea_ice": dict(fill="ice", hatch=None, difficult=False, blocked=False, smooth=True),
+    "thin_ice": dict(fill="ice", hatch="cross", difficult=False, blocked=False, smooth=True),
+    "ice_wall": dict(fill="ice", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    "packed_earth": dict(fill="dirt", hatch=None, difficult=False, blocked=False, smooth=True),
+    "dune": dict(fill="sand", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "town_wall": dict(fill="dirt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
     # underground kinds (#40, #42): dripstone fields (half cover), slick pool rims, spongy fungus mat,
     # firm lichen paths and the spore field (a hazard on spongy ground)
     "stalagmites": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=False),
@@ -87,6 +94,7 @@ ORGANIC = {
     "ash_drift": 0.3, "lava": 0.16, "basalt": 0.0, "citadel_wall": 0.0,
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
     "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
+    "sea_ice": 0.25, "thin_ice": 0.2, "packed_earth": 0.25, "dune": 0.15, "ice_wall": 0.0, "town_wall": 0.0,
 }
 
 
