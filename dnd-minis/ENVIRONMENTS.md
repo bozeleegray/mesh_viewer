@@ -352,6 +352,7 @@ Figures tagged `any` are listed once, at the end.
 | Set animal | `set_animal` | monster | M | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -562,6 +563,7 @@ Figures tagged `any` are listed once, at the end.
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
@@ -692,6 +694,7 @@ Figures tagged `any` are listed once, at the end.
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tenome | `tenome` | monster | M | repo |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -807,6 +810,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -891,6 +895,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -1261,6 +1266,7 @@ Figures tagged `any` are listed once, at the end.
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
@@ -1413,6 +1419,7 @@ Figures tagged `any` are listed once, at the end.
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
@@ -1473,6 +1480,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Taotie | `taotie` | monster | L | repo |
 | Tesso | `tesso` | monster | M | repo |
 | Tzitzimitl | `tzitzimitl` | monster | M | repo |
@@ -1533,6 +1541,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
