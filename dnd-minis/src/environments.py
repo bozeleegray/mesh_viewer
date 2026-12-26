@@ -396,6 +396,7 @@ ENVIRONMENTS = {
     "ao_andon": ("repo", ["urban"]),
     "apep": ("repo", ["desert"]),
     "awakened_shrub": ("srd", ["forest", "jungle", "laboratory", "swamp"]),
+    "quaggoth": ("repo", ["caves", "underdark"]),
     "tree_blight": ("repo", ["forest"]),
     "axe_beak": ("srd", ["forest", "grassland", "hills", "jungle", "swamp"]),
     "giant_axe_beak": ("variant", ["forest", "grassland", "hills", "jungle", "swamp"]),
