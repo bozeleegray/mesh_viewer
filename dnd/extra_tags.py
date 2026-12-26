@@ -119,9 +119,10 @@ BUILDING_SETS = {
     "hell": ("infernal", "nine-hells urban"),  # Infernal Citadel
     "ruin": ("ruins", "ruins sewer"),  # Fallen City and Sewers
     "steppe": ("steppe", "grassland"),  # Steppe Nomad Camp
-    # planned sets, environments as in their tracking issues (#141, #189, #1496, #1518, #1540, #1561, #1582, #1603)
+    "eth": ("ethereal", "ethereal-plane astral-plane"),  # Ethereal Mist Village
+    # planned sets, environments as in their tracking issues (#141, #189, #1518, #1540, #1561, #1582, #1603)
     "gothic": ("gothic", "shadowfell tomb"), "war": ("warcamp", "hills"),
-    "eth": ("ethereal", "ethereal-plane astral-plane"), "river": ("river", "water grassland"),
+    "river": ("river", "water grassland"),
     "isle": ("island", "coast water"), "reef": ("underwater", "water plane-of-water"), "fey": ("feywild", "feywild"),
     "cog": ("clockwork", "laboratory urban"),
 }
