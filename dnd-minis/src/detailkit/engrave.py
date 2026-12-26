@@ -120,6 +120,7 @@ HP = {
     "thri_kreen_psion": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
+    "satyr_revelmaster": None,  # no SRD stat block
     "shojo": "Folklore",
     "dretch": "HP 18",
     "nure_onna": "Folklore",
