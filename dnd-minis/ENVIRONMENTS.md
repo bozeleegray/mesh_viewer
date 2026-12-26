@@ -1087,6 +1087,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
+| Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1454,6 +1455,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
+| Eel Catcher | `eel_catcher` | npc | M | assigned |
 
 ## temple
 

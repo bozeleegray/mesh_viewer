@@ -497,13 +497,15 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
-    "court_jester": "HP 4 (Commoner)",
+    "beacon_keeper": "HP 11 (Guard)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
+    "eel_catcher": "HP 4 (Commoner)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
+    "court_jester": "HP 4 (Commoner)",
     "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
     "wizard_mentor": "HP 40 (Mage)",
     # player characters
