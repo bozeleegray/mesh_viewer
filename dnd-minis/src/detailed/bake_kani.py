@@ -560,7 +560,6 @@ def build(seed=7777):
     global HEAD_TOP
     R, H, R_top = base_dims(META["diam"])
     rng = np.random.default_rng(seed)
-    pick = config.fdm_pick
     f = Field((-R, -R, -0.7), (R, R, 28.5), config.vox(VOX))
     g = Field((-R, -R, -0.7), (R, R, 6.0), f.h)
     prim, h = _veranda(R_top, seed)
