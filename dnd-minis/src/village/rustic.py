@@ -9,6 +9,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import (CLEAR, FLOOR, G, T, D, U, _grow, _planks, box, cyl, cyl_y, bevel_plate, cyl_x, door_leaf, face_len, floor_flags,
                           floorboards, gable_roof, lip_frame, on_face, opening_cut, opening_dress, rod, shell, stone_texture, walls)
+from village.vkit_fit import make_room
 
 
 def _door(u, w, h=31.0, leaf=None):
@@ -275,6 +276,7 @@ def _cupola(x, r_top, rng):
     return U([body, pyr, finial])
 
 
+@make_room(("loft", "walls"))
 def barn(seed=148):
     """Large plank barn: board-and-batten walls on a stone plinth, double cart doors in the long front
     wall (one leaf open), a hayloft over the east half reached by a ladder, a hayloft door in the east
@@ -512,6 +514,7 @@ def _hopper_frame(x, y, z0, rng):
     return U([D(tun, stv), lid, shoe, hopper, spout, sack] + hoops + legs)
 
 
+@make_room(("wheel", "walls"))
 def watermill(seed=150):
     """Two-storey watermill beside its millrace. Fieldstone ground floor (the gear floor: the wheel
     shaft comes through the wall to a cogged pit wheel driving a lantern wallower on the upright
@@ -1112,6 +1115,7 @@ def _wm_date_stone(z=FLOOR + 31.0 + 4.2):
     return U([panel, border])
 
 
+@make_room(("tower", "upper"))
 def windmill(seed=151):
     """Tower windmill: a tapered fieldstone tower in two pieces (ground floor with the door, and the
     millstone floor that lifts off it), a boat-shaped cap that turns on the curb with a fantail at

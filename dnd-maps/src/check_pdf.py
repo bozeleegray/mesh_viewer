@@ -12,7 +12,10 @@ exist in the dnd-minis roster and markers equal the base diameter; Large
 markers sit on a free 2x2 block; marked routes are wide enough.
 Reference sheets (#708): <key>_player_sheet.pdf and <key>_dm_sheet.pdf exist
 and every page is US Letter portrait (612 x 792 pt).
+Warning, not a failure (#1675): a dnd-minis model has changed since the
+committed previews of a map were made (previews/models.json).
 """
+import json
 import os
 import subprocess
 import sys
@@ -24,6 +27,7 @@ sys.path.insert(0, HERE)
 import pikepdf  # noqa: E402
 from PIL import Image  # noqa: E402
 
+import modelplan  # noqa: E402
 from compose import set_visibility  # noqa: E402
 from layers import SCALE_CHECK_IN, SCALE_CHECK_MM, layers_for  # noqa: E402
 from mapdata import ROOT, TERRAIN, all_keys, footprints, load, roster  # noqa: E402
@@ -197,6 +201,16 @@ def check_sheets(key, errors):
                       "%s page %d is not US Letter portrait" % (suffix[1:], i + 1), errors)
 
 
+def changed_models(key, model):
+    """Models of the map that differ from those its previews show."""
+    path = os.path.join(ROOT, "previews", "models.json")
+    seen = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            seen = json.load(f).get(key, {})
+    return sorted(k for k, h in modelplan.digests(model).items() if seen.get(k) != h)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     render = "--no-render" not in argv
@@ -219,6 +233,9 @@ def main(argv=None):
                 print("  - " + e)
         else:
             print("PASS %s (scale check %.3f mm / %.4f in)" % (key, mm, inch))
+        old = changed_models(key, load(key))
+        if old:
+            print("  warning: previews are older than %s; run build_maps.py --previews %s" % (", ".join(old), key))
     return 1 if failed else 0
 
 

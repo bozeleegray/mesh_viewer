@@ -32,6 +32,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.mountain import _stone, rune_band
 from village.mtn_beacon import _plate_boulder
 from village.vkit import CLEAR, G, D, U, box, cyl, cyl_y, door_leaf, opening_dress, prism, stone_texture
+from village.vkit_fit import make_room
 
 HX, HY = 1.5 * G, G               # footprint half-sizes
 ZG = 2.0                           # plate top
@@ -362,6 +363,7 @@ def plate(rng):
 
 
 # ------------------------------------------------------------------ builder
+@make_room(("portcullis", "gate"))
 def gatehouse(seed=174):
     """Pass Gatehouse (#174), 3x2. See the module docstring."""
     rng = np.random.default_rng(seed)

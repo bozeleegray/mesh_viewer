@@ -11,6 +11,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.vkit import (CLEAR, FLOOR, G, T, D, U, _planks, _slope_xf, bevel_plate, box, clapboard_texture, cyl,
                           cyl_x, cyl_y, floor_flags, floorboards, gable_roof, lip_frame, on_face, opening_cut,
                           opening_dress, prism, rod, roof_rows, shell, stone_texture, walls)
+from village.vkit_fit import make_room
 
 INSET = 8.0
 
@@ -263,6 +264,7 @@ def anvil(x, y, z):
     return D(U([body, waist, foot, horn, face, hammer]), [hardy]).translate((x, y, z))
 
 
+@make_room(("roof", "forge"))
 def forge(seed=4):
     rng = np.random.default_rng(seed)
     w = d = W(2)
@@ -478,10 +480,12 @@ def watchtower(seed=6):
     body = body - floorboards(w, d, FLOOR)
     # ladder on the inner back wall
     yi = d / 2 - T
-    rails = [box(x - 0.6, x + 0.6, yi - 1.4, yi + 0.1, FLOOR, hw - 2) for x in (-4, 4)]
-    rungs = [rod((-4, yi - 0.8, z), (4, yi - 0.8, z), config.r_haft(0.5)) for z in np.arange(FLOOR + 4, hw - 3, 4.5)]
+    rails = [box(x - 0.6, x + 0.6, yi - 1.4, yi + 0.1, FLOOR, hw - 3.1) for x in (-4, 4)]           # up to the lip of the platform
+    rungs = [rod((-4, yi - 0.8, z), (4, yi - 0.8, z), config.r_haft(0.5)) for z in np.arange(FLOOR + 4, hw - 3.8, 4.5)]
     body = body + U(rails + rungs)
     body = U([body] + _tower_floor(w, d))
+    # the corbels of the platform reach 2 mm down, 0.2 mm off the wall: stones stand no more than 0.1 mm proud there (#1649)
+    body = body ^ (box(-w, w, -d, d, -1, hw - 2.05) + box(-w / 2 - 0.1, w / 2 + 0.1, -d / 2 - 0.1, d / 2 + 0.1, hw - 2.1, hw + 1))
     # platform
     P = 22.0
     plate = box(-P, P, -P, P, 0, 2.4)

@@ -27,6 +27,7 @@ from village.jp_farmhouse import _pits
 from village.jp_lantern_garden import _pad, rock
 from village.jp_teahouse import _lantern
 from village.vkit import FLOOR, T, D, U, box, vgroove, cyl, cyl_x, cyl_y, floorboards, on_face, prism, rod, shell
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import lattice_screen, plaster_timber_texture, shoji_panel
 
@@ -404,6 +405,7 @@ def _ccw_xy(pts):
     return pts if a > 0 else pts[::-1]
 
 
+@make_room(("walls", "gate_roof"), ("walls", "house_roof"), limit=130)
 def jp_samurai_residence(seed=246):
     rng = np.random.default_rng(seed)
     walls_ = U([_plate(rng), _perimeter(rng), _gatehouse(rng), _house(rng), _garden(rng)])

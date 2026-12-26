@@ -32,6 +32,7 @@ from village.coast_trade import _hanging_sign
 from village.mtn_gatehouse import face_xf, flag_joints
 from village.vkit import (FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, lip_frame,
                           opening_cut, opening_dress, prism, rod)
+from village.vkit_fit import make_room
 from village.vkit_arch import column
 from village.vkit_masonry import masonry_walls
 
@@ -460,6 +461,7 @@ def roof(rng):
     return U([r] + dorms + fin + crest_).translate((0, YC, 0))
 
 
+@make_room(("ground", "upper"), ("upper", "roof"))
 def grand_inn(seed=229):
     rng = np.random.default_rng(seed)
     return {"ground": ground(rng), "upper": upper(rng), "roof": roof(rng)}
