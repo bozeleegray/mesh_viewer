@@ -497,6 +497,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
 | Giant Spider | `giant_spider` | monster | L | srd |
+| Giant Toad | `giant_toad` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
@@ -870,6 +871,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
 | Giant Spider | `giant_spider` | monster | L | srd |
+| Giant Toad | `giant_toad` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
@@ -1403,6 +1405,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Spider | `giant_spider` | monster | L | srd |
+| Giant Toad | `giant_toad` | monster | L | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -1862,6 +1865,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
 | Grindylow | `grindylow` | monster | S | repo |

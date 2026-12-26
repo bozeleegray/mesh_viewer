@@ -479,6 +479,7 @@ HP = {
     "triceratops": "HP 114",
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
+    "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
