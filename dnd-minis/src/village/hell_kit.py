@@ -504,12 +504,15 @@ def bone(p, q, r=1.0):
 
 
 def skull(x, y, z, s=2.4, ang=0.0, horns=True):
-    """Horned skull resting on z, facing the front, about 2 s wide."""
+    """Horned skull resting on z, facing the front, about 2 s wide. Resin: grooves part the 1.24 s wide jaw into up to five equal
+    teeth, as many as stay as wide as the minimum feature, and none below three."""
     m = [ball(0, 0.15 * s, 1.25 * s, s, (0.92, 1.05, 0.92), 24), hull([(q * s * 0.62, yy * s, zz * s) for q in (-1, 1) for yy, zz in ((-0.95, 0.85), (-0.95, 0.12), (0.2, 0.9), (0.1, 0.0))]),
          hull([(q * s * 0.8, yy * s, zz * s) for q in (-1, 1) for yy, zz in ((-0.82, 1.5), (-0.7, 1.75), (0.1, 1.6), (0.1, 1.0), (-0.75, 1.15))])]
     cut = [ball(q * s * 0.4, -s * 0.98, s * 1.18, s * 0.27, (1, 1.2, 0.9), 14) for q in (-1, 1)] + [hull([(a * s, yy * s, zz * s) for yy in (-1.5, -0.8) for a, zz in ((-0.14, 0.66), (0.14, 0.66), (0, 0.95))])]
     if not config.FDM:
-        cut += [box(a * s - 0.12, a * s + 0.12, -1.2 * s, -0.85 * s, 0.05 * s, 0.42 * s) for a in (-0.38, -0.13, 0.13, 0.38)]
+        n = min(5, int(1.24 * s / (config.min_feature() + 0.24)))
+        cut += [box(a - 0.12, a + 0.12, -1.2 * s, -0.85 * s, 0.05 * s, 0.42 * s)
+                for a in (1.24 * s * (i / n - 0.5) for i in range(1, n))] if n > 2 else []
     m = D(U(m), cut)
     if horns:
         m = U([m] + [horn([(q * s * 0.7, 0, 1.7 * s), (q * s * 1.25, -0.1 * s, 2.0 * s), (q * s * 1.35, -0.15 * s, 2.6 * s), (q * s * 1.05, -0.1 * s, 3.2 * s)], s * 0.3, fdm_pick(0.35, 0.5), seg=12) for q in (-1, 1)])

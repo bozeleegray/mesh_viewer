@@ -1288,6 +1288,11 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
+# Infernal Citadel (#229), batch 4: Soul Forge (#240), War Machine Yard (#241), Contract Archive (#242)
+from village.hell_industry import HELL_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(filled(HELL_INDUSTRY))
+
 # Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
 from village.hell_life import HELL_LIFE  # noqa: E402
 
@@ -1303,10 +1308,20 @@ from village.hell_terrain import HELL_TERRAIN  # noqa: E402
 
 BUILDINGS.update(filled(HELL_TERRAIN))
 
+# Fallen City and Sewers (#211), batch 4: Aqueduct (#219), Collapsed Bridge (#220), City Wall (#222)
+from village.ruin_works import RUIN_WORKS  # noqa: E402
+
+BUILDINGS.update(filled(RUIN_WORKS))
+
 # Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227)
 from village.ruin_sewer import RUIN_SEWER  # noqa: E402
 
 BUILDINGS.update(filled(RUIN_SEWER))
+
+# Ethereal Mist Village (#1496), batch 1: Mist Cottage (#1497), Veil-Weaver's House (#1498), Fading Manor (#1499)
+from village.eth_homes import ETH_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(ETH_HOMES))
 
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402

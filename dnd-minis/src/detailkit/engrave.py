@@ -255,6 +255,7 @@ HP = {
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
     "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
+    "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_bats": "HP 22",
     "wendigo": "Folklore",
     "hyakume": "Folklore",
@@ -467,6 +468,7 @@ HP = {
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
     "gladiator": "HP 112",
+    "knight": "HP 52",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
@@ -474,6 +476,7 @@ HP = {
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
     "hippopotamus": "HP 82",
+    "giant_ape": "HP 168",  # SRD 5.2
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
     "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
@@ -541,6 +544,7 @@ HP = {
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
     "colossus": None,  # no SRD stat block
+    "blob_of_annihilation": None,  # no SRD stat block
 }
 
 

@@ -288,3 +288,19 @@ if __name__ == "__main__":
     t = time.time()
     m = build()
     print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/primeval_owlbear.py",
+#  "items": [
+#   {"id": "detail:primeval_owlbear", "name": "Primeval Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 42.0, "preview": "dnd-minis/previews/detail/primeval_owlbear.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["monstrosity"],
+#     "environment": ["feywild", "forest", "hills", "jungle", "mountain"],
+#     "features": ["beak", "broken spears", "claws", "crest", "feathers", "fur", "skull", "standing stone"],
+#     "pose": ["braced on all fours"],
+#     "race": ["owlbear"],
+#     "role": ["monster"]}}
+#  ]}
+# ///
