@@ -128,15 +128,18 @@ def merge(f, g, k=0.08):
     f.d[s] = -smax(-f.d[s], -g.d, k)
 
 
-def finish(f, diam):
-    """Trim to the base, close voids, join with the bevelled base."""
+def finish(f, diam, tol=0.0):
+    """Trim to the base, close voids, join with the bevelled base. tol: how far the mesh of the figure may be simplified (mm)."""
     R, H, R_top = base_dims(diam)
     X, Y, Z = f.grid()
     q = np.sqrt(X ** 2 + Y ** 2)
     f.d = np.maximum(f.d, -0.55 - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
     f.d = smax(f.d, q - (R_top - 0.12 + (R - R_top) * np.clip((Z - 0.4) / 2.0, 0, 1)), 0.12).astype(np.float32)
     f.fill_voids()
-    m = bevel_base(diam) + f.to_manifold().translate((0, 0, H))
+    m = f.to_manifold()
+    if tol:
+        m = m.simplify(tol)
+    m = bevel_base(diam) + m.translate((0, 0, H))
     parts = m.decompose()
     if len(parts) > 1:
         print("pieces", len(parts), [(round(p.volume(), 2), tuple(round(v, 1) for v in p.bounding_box())) for p in parts if p.volume() < 300][:8])
