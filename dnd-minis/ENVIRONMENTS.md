@@ -352,6 +352,7 @@ Figures tagged `any` are listed once, at the end.
 | Set animal | `set_animal` | monster | M | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -1260,6 +1261,7 @@ Figures tagged `any` are listed once, at the end.
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -1533,6 +1535,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
