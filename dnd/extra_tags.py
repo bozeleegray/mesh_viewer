@@ -137,4 +137,5 @@ MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
 # that is neither the figure's name nor a stand-in named in parentheses. Picked by the hit points engraved.
 STAT_BLOCKS = {
     "merfolk_wavebender_breaker": "Merfolk Wavebender",
+    "merfolk_wavebender_crest": "Merfolk Wavebender",
 }
