@@ -13,6 +13,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import (CLEAR, FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, floor_flags, gable_roof, on_face,
                           opening_cut, opening_dress, prism, shell)
+from village.vkit_fit import make_room
 
 
 # ------------------------------------------------------------------ dry-stone kit
@@ -339,6 +340,7 @@ def gable_loft_opening(roof, w, d, hw):
     return U([roof, on_face(U(dress), "right", w, d)])
 
 
+@make_room(("walls", "roof"))
 def longhouse(seed=168):
     """Low dry-stone dwelling, 3x2. Thick rubble walls with big long-and-short corner quoins, small
     deep-set windows, a front door under a carved chevron lintel with a threshold slab, a woodpile

@@ -24,6 +24,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _pits
 from village.jp_shop import _curtain
 from village.vkit import FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, lip_frame, on_face, prism, rod, shell
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import lattice_screen, plaster_timber_texture, shoji_panel
 
@@ -329,6 +330,7 @@ def _roof(seed):
     return D(roof, cuts)
 
 
+@make_room(("walls", "upper"), ("upper", "roof"))
 def jp_inn(seed=239):
     rng = np.random.default_rng(seed)
     z1 = _za() + 2.0 - FLOOR + H1

@@ -24,6 +24,7 @@ from village.hell_kit import (C8, PH, WALK, arch_point, basalt_face, basalt_join
 from village.ud_deepworks import hull
 from village.ud_kit import ball, lathe, polar, rock, turn
 from village.vkit import CLEAR, T, D, U, _slope_xf, box, cyl, cyl_x, cyl_y, pointed_shape, rod, roof_rows
+from village.vkit_fit import make_room
 from village.vkit_join import dogbone_clip, dogbone_socket
 
 HY = 12.5              # half depth of a wall module
@@ -137,6 +138,7 @@ def wall_corner(seed=2312):
     return {"corner": m ^ box(-HY, HY, -HY, HY, 0, 90), "clip": _clip(3.0, 6.6)}
 
 
+@make_room(("tower", "spire"))
 def wall_tower(seed=2313):
     """Citadel Wall, tower module (#231), 1x1. The walk runs through the upper storey (20 mm wide, 30 mm arches at both
     ends); the spire lifts off the open top. Pieces: tower, spire, clip."""
@@ -256,6 +258,7 @@ def _portcullis(pw, pt, yp, up):
     return U(out)
 
 
+@make_room(("gate", "spire_left"), ("gate", "spire_right"))
 def gatehouse(seed=230):
     """Fanged Gatehouse (#230), 3x2. See the module docstring."""
     rng = np.random.default_rng(seed)
@@ -460,6 +463,7 @@ def _hall_roof(rng):
     return U([m] + inner) ^ box(-37.9, 37.9, -37.9, 37.9, 0, 300)
 
 
+@make_room(("hall", "throne"), ("hall", "roof"), ("roof", "throne"))
 def throne_hall(seed=232):
     """Archdevil's Throne Hall (#232), 3x3. See the module docstring."""
     rng = np.random.default_rng(seed)

@@ -23,6 +23,7 @@ from detailkit.config import fdm_pick
 from village.capital_trim import crest
 from village.mtn_gatehouse import flag_joints
 from village.vkit import FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floor_flags, gable_roof, on_face, prism, rod, walls
+from village.vkit_fit import make_room
 
 G = 25.4
 H = G
@@ -214,6 +215,7 @@ def barred(o, face):
     return on_face(m, face, W, Dp).translate((0, DY, 0))
 
 
+@make_room(("jail", "roof"))
 def jail(seed=228):
     rng = np.random.default_rng(seed)
     door = {"kind": "arch_door", "u": 0.0, "z0": FLOOR, "w": 12.0, "h": 31.0, "leaf": "left"}

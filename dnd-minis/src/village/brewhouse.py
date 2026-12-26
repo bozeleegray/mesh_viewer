@@ -18,6 +18,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.carpenter import _earth, _ell
 from village.cooper import BASE, _barrel, _hull, _ring, _wall
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, gable_roof, on_face, prism, rod, stone_texture
+from village.vkit_fit import make_room
 
 A_XZY = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
 
@@ -147,6 +148,7 @@ def _leaning_tool(x, y, z0, length, lean, blade, holes=False):
     return U([b, haft, grip]).rotate((0, lean, 0)).translate((x, y, z0 - 0.2))
 
 
+@make_room(("house", "roof"))
 def brewhouse(seed=165):
     """Brewhouse, 2x2. Half-timber hall (29 x 34 mm) with wide open front doors, a fieldstone malt kiln with a
     fixed pyramidal roof and louvred cowl on its east side, and barrels and an ale-stake sign in the yard.
