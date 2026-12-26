@@ -1455,6 +1455,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
+| Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
 
 ## temple
