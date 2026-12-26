@@ -10,9 +10,9 @@ Detail pass, sculpted from scratch:
   plaited bast shoes (lapti).
 - Base: plank floor with a Russian stove (pech): stepped cornice, chimney, arched mouth with an iron pot over the embers,
   a hearth shelf, two warming niches, a sun rosette, plaster fallen from the bricks. A cat watches from the quilt on top.
-  The bowl of milk left out for him lies knocked over; the mouse has the bread. By the stove stands the old bast shoe on a
+  The bowl of milk left out for him lies knocked over; the mouse has the bread. By the stove lies the old bast shoe on a
   cord in which a family carries its domovoi to a new house.
-In FDM the fingers, twigs, locks and cords are thicker and fewer.
+In FDM the fingers, twigs, locks and cords are thicker and fewer, and the stove has one niche.
 
 Folklore creature (no SRD statistics).
 
@@ -40,7 +40,7 @@ HEAD_TOP = None
 
 A = lambda v: np.asarray(v, float)  # noqa: E731
 FLOOR = 0.4  # top of the planks
-HEAD = Local((-1.0, -3.9, 10.6), rot_matrix(6, -5, 16), 1.0)
+HEAD = Local((-1.0, -3.9, 10.6), rot_matrix(-10, -5, 16), 1.0)
 HIP = {-1: A([-2.5, -1.2, 4.6]), 1: A([-0.7, -1.7, 4.6])}
 KNEE = {-1: A([-3.6, -1.3, 2.9]), 1: A([0.5, -3.9, 3.5])}
 ANK = {-1: A([-4.3, 1.0, 1.75]), 1: A([0.6, -4.6, 1.2])}
@@ -131,7 +131,7 @@ def _feet(f):
             e = (np.sqrt((np.abs(p[0]) / 0.98) ** 2 + (np.abs(y) / 1.75) ** 2 + ((p[2] + 0.2) / 0.78) ** 2) - 1) * 0.85
             u, v = (p[0] + y) / g, (p[0] - y) / g  # diagonal plait
             chk = _plait(u, v)
-            return smax(e - pick(0.13, 0.16) * chk, -0.72 - p[2], 0.1) * 0.8
+            return smax(e - pick(0.13, 0.08) * chk, -0.72 - p[2], 0.1) * 0.8
         f.add(Func(shoe, S.c - 2.9, S.c + 2.9), k=0.05)
         f.add(Torus(S.p((0, 0.1, 0.42)), S.R @ A([0, 0.1, 1.0]), 0.78, pick(0.24, 0.34)), k=0.04)  # rim
 
@@ -175,7 +175,7 @@ def _head(f, rng):
             f.sub(H.sphere(e + A([-s * 0.03, -0.44, -0.02]), 0.17), k=0.03)
             f.add(_limb([H.p(p) for p in ((s * 0.4, -2.05, 0.18), (s * 0.85, -2.1, 0.02), (s * 1.3, -1.75, 0.2))], [0.15, 0.18, 0.14], 5), k=0.06)  # bag under the eye
         for j, (o, u) in enumerate(pick(((0.0, 0.0), (0.12, 0.28), (-0.1, 0.5)), ((0.0, 0.1),))):  # tufted brow, down at the nose
-            f.add(_limb([H.p(p) for p in ((s * 0.18, -2.25, 0.8 + u * 0.6), (s * 0.85, -2.4 + o, 1.12 + u), (s * 1.45, -1.95 + o * 0.5, 1.3 + u), (s * 1.85, -1.5, 1.3 + 1.1 * u))], [pick(0.3, 0.5), pick(0.34, 0.52), 0.32 if not config.FDM else 0.52, pick(0.3, 0.5)], 6), k=0.05)
+            f.add(_limb([H.p(p) for p in ((s * 0.18, -2.25, 0.8 + u * 0.6), (s * 0.85, -2.4 + o, 1.12 + u), (s * 1.45, -1.95 + o * 0.5, 1.3 + u), (s * 1.85, -1.5, 1.3 + 1.1 * u))], [pick(0.3, 0.56), pick(0.34, 0.6), pick(0.32, 0.6), pick(0.3, 0.56)], 6), k=0.05)
         if not config.FDM:  # furrows across the forehead
             for z, y in ((1.75, -1.62), (2.0, -1.4)):
                 f.add(_limb([H.p(p) for p in ((0, y - 0.02, z - 0.1), (s * 0.45, y, z), (s * 0.9, y + 0.32, z - 0.12))], [0.16, 0.17, 0.13], 5), k=0.08)
@@ -184,7 +184,8 @@ def _head(f, rng):
         c = A([s * 1.75, -0.1, 0.1])
         f.add(H.ell(c + r @ A([0, 0, 0.95]), (0.62, pick(0.4, 0.58), 1.35), r), k=0.12)
         f.add(H.cone(c + r @ A([0, 0, 1.4]), c + r @ A([0, 0.1, 2.45]), 0.42, pick(0.31, 0.5)), k=0.15)
-        f.sub(H.ell(c + r @ A([0, -0.5, 1.0]), (0.34, 0.3, 0.8), r), k=0.06)
+        if not config.FDM:
+            f.sub(H.ell(c + r @ A([0, -0.5, 1.0]), (0.34, 0.3, 0.8), r), k=0.06)
         # moustache
         for j in range(pick(3, 1)):
             o = 0.24 * j
@@ -360,20 +361,20 @@ def _stove(f, seed):
     f.d[band] += (w * brick + (1 - w) * 0.03 * Noise3(0.9, seed + 4)(*p)).astype(np.float32)
     # stepped cornice
     for z, x in ((SH - 0.75, 0.22), (SH - 0.2, 0.5)):
-        f.add(S.box((0, 0, z), (SW + x, SD + x, 0.36), 0.08), k=0.03)
+        f.add(S.box((0, 0, z), (SW + x, SD + x, pick(0.36, 0.52)), 0.08), k=0.03)
     # chimney
     f.add(S.box((3.0, 1.35, SH + 2.4), (1.35, 1.2, 2.6), 0.15), k=0.08)
-    f.add(S.box((3.0, 1.35, SH + 4.4), (1.65, 1.5, 0.36), 0.08), k=0.03)
-    f.add(S.box((3.0, 1.35, SH + 5.0), (1.45, 1.3, 0.36), 0.08), k=0.03)
+    f.add(S.box((3.0, 1.35, SH + 4.4), (1.65, 1.5, pick(0.36, 0.52)), 0.08), k=0.03)
+    f.add(S.box((3.0, 1.35, SH + 5.0), (1.45, 1.3, pick(0.36, 0.52)), 0.08), k=0.03)
     f.sub(S.box((3.0, 1.35, SH + 5.4), pick((0.75, 0.62, 0.8), (0.55, 0.42, 0.8)), 0.08), k=0.03)
     if not config.FDM:  # damper plate
         f.add(S.box((3.0, 0.1, SH + 2.6), (0.6, 0.22, 0.42), 0.06), k=0.02)
         f.add(Torus(S.p((3.0, -0.2, SH + 2.5)), S.R @ A([0, 1.0, 0]), 0.3, 0.17), k=0.03)
     # hearth shelf and arched mouth
     mx, mz = 1.75, 3.0
-    f.add(S.box((mx, -SD - 0.35, mz - 0.45), (2.35, 0.85, 0.4), 0.12), k=0.05)
+    f.add(S.box((mx, -SD - 0.35, mz - 0.45), (2.35, 0.85, pick(0.4, 0.55)), 0.12), k=0.05)
     for s in (-1, 1):
-        f.add(S.cone((mx + s * 1.7, -SD - 0.1, mz - 0.8), (mx + s * 1.7, -SD - 0.65, mz - 0.6), 0.36), k=0.08)  # corbels
+        f.add(S.cone((mx + s * 1.7, -SD - 0.1, mz - 0.8), (mx + s * 1.7, -SD - 0.65, mz - 0.6), pick(0.36, 0.52)), k=0.08)  # corbels
     a = np.linspace(0, math.pi, pick(9, 7))
     for i, t in enumerate(a):  # voussoirs
         M = rot_matrix(0, math.degrees(math.pi / 2 - t), 0)
@@ -388,15 +389,15 @@ def _stove(f, seed):
     f.sub(Func(mouth, S.p((mx, -SD, mz)) - 4, S.p((mx, -SD, mz)) + 4.5), k=0.05)
     rng = np.random.default_rng(seed + 5)
     for i in range(pick(16, 9)):  # embers
-        f.add(S.sphere((mx + rng.uniform(-1.15, 1.15), -SD + rng.uniform(-0.1, 1.9), mz + 0.12), rng.uniform(0.33, 0.48)), k=0.05)
+        f.add(S.sphere((mx + rng.uniform(-1.15, 1.15), -SD + rng.uniform(-0.1, 1.9), mz + 0.12), rng.uniform(*pick((0.33, 0.48), (0.5, 0.6)))), k=0.05)
     for s in (-1, 1):
-        f.add(S.cone((mx + s * 0.95, -SD + 0.2, mz + 0.25), (mx + s * 0.35, -SD + 1.6, mz + 0.45), 0.36), k=0.04)  # logs
+        f.add(S.cone((mx + s * 0.95, -SD + 0.2, mz + 0.25), (mx + s * 0.35, -SD + 1.6, mz + 0.45), pick(0.36, 0.52)), k=0.04)  # logs
     P = S.p((mx, -SD + 0.35, mz + 1.35))  # iron pot (chugunok)
     f.add(Ellipsoid(P, (0.92, 0.92, 0.8)), k=0.05)
     f.add(Cone(P - A([0, 0, 0.9]), P - A([0, 0, 0.3]), 0.5, 0.75), k=0.05)
     f.add(Torus(P + A([0, 0, 0.72]), (0, 0, 1.0), 0.62, pick(0.26, 0.36)), k=0.04)
     # warming niches and a sun rosette
-    for x in (-3.4, -1.7):
+    for x in pick((-3.4, -1.7), (-2.4,)):
         f.sub(S.box((x, -SD, 6.6), (0.55, 0.7, 0.6), 0.1), k=0.05)
         f.sub(S.cone((x, -SD - 0.7, 7.15), (x, -SD + 0.12, 7.15), 0.55), k=0.03)
     c = A([mx, -SD - 0.03, 7.55])
@@ -461,9 +462,12 @@ def _props(f, rng):
     f.add(M.cone((0, -1.1, 0.72), (0, -1.6, 0.6), 0.36, 0.28), k=0.1)
     for s in (-1, 1):
         f.add(M.ell((s * 0.48, -0.55, 1.28), (0.4, pick(0.29, 0.5), 0.42 if not config.FDM else 0.5), rot_matrix(-15, 0, s * 25)), k=0.04)
-        f.add(M.cone((s * 0.45, 0.8, 0.45), (s * 0.7, 1.45, 0.12), 0.36, 0.27), k=0.08)
-        f.add(M.cone((s * 0.35, -0.6, 0.45), (s * 0.55, -1.15, 0.1), 0.28, 0.27), k=0.06)
+        f.add(M.cone((s * 0.45, 0.8, 0.45), (s * 0.7, 1.45, 0.12), pick(0.36, 0.48), pick(0.27, 0.46)), k=0.08)
+        f.add(M.cone((s * 0.35, -0.6, 0.45), (s * 0.55, -1.15, 0.1), pick(0.28, 0.46), pick(0.27, 0.46)), k=0.06)
     f.add(_limb([M.p(p) for p in ((0, 1.3, 0.6), (0.2, 2.2, 0.4), (-0.3, 3.1, 0.3), (0.3, 3.9, 0.22))], [pick(0.3, 0.5)] * 4, 6), k=0.05)
+    if not config.FDM:
+        for s in (-1, 1):
+            f.add(M.sphere((s * 0.36, -1.12, 0.98), 0.17), k=0.02)  # eye
     f.add(M.ell((0, -2.0, 0.62), (0.95, 0.5, 0.6)), k=0.03)  # crust of bread
     if not config.FDM:
         for x in (-0.4, 0.05, 0.5):
@@ -479,8 +483,8 @@ def _props(f, rng):
         e = (np.sqrt((p[0] / 1.15) ** 2 + (p[1] / 2.2) ** 2 + (p[2] / 1.0) ** 2) - 1) * 1.0
         u, v = (p[0] + p[1] + 0.5 * p[2]) / g, (p[0] - p[1] + 0.5 * p[2]) / g
         chk = _plait(u, v)
-        open_ = np.sqrt((p[0] / 0.72) ** 2 + ((p[1] - 0.75) / 1.05) ** 2 + ((p[2] - 0.75) / 0.95) ** 2) - 1
-        return smax(smax(e - 0.14 * chk, -0.75 - p[2], 0.1), -open_ * 0.7, 0.08) * 0.8
+        open_ = np.sqrt((p[0] / pick(0.72, 0.5)) ** 2 + ((p[1] - 0.75) / pick(1.05, 0.8)) ** 2 + ((p[2] - pick(0.75, 1.0)) / pick(0.95, 0.6)) ** 2) - 1
+        return smax(smax(e - pick(0.14, 0.08) * chk, -0.75 - p[2], 0.1), -open_ * 0.7, 0.08) * 0.8
     f.add(Func(shoe, S.c - 2.7, S.c + 2.7), k=0.05)
     f.add(_limb([S.p(p) for p in ((0, 2.0, 0.4), (-0.7, 2.6, 0.0), (-1.7, 1.9, -0.55), (-2.0, 0.4, -0.6), (-1.5, -0.9, -0.6), (-2.1, -2.0, -0.6))], [pick(0.3, 0.5)] * 6, 6), k=0.05)
 
@@ -537,10 +541,10 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["urban"],
-#     "features": ["bushy brows", "long beard", "pointed ears", "shaggy hair"],
-#     "gear": ["bast shoes", "bread", "broom", "milk bowl"],
+#     "features": ["bushy brows", "cat", "long beard", "mouse", "pointed ears", "shaggy hair", "stove"],
+#     "gear": ["bast shoes", "bread", "broom", "milk bowl", "sash"],
 #     "origin": ["slavic"],
-#     "pose": ["standing, leaning on a broom"],
+#     "pose": ["charging, broom raised, pointing"],
 #     "race": ["domovoi"],
 #     "role": ["guardian"],
 #     "weapons": ["broom"]}}
