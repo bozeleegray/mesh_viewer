@@ -102,6 +102,7 @@ Figures tagged `any` are listed once, at the end.
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
+| Modron Duodrone | `modron_duodrone` | monster | M | assigned |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
 | Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
@@ -938,6 +939,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Clockwork Soldier | `clockwork_soldier` | monster | M | repo |
+| Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
 | Fire Elemental | `fire_elemental` | monster | L | srd |
@@ -952,6 +954,7 @@ Figures tagged `any` are listed once, at the end.
 | Lich | `lich` | monster | M | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
+| Modron Duodrone | `modron_duodrone` | monster | M | assigned |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
 | Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
@@ -1095,6 +1098,7 @@ Figures tagged `any` are listed once, at the end.
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1219,6 +1223,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Colossus | `colossus` | monster | L | assigned |
+| Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
@@ -1342,6 +1347,7 @@ Figures tagged `any` are listed once, at the end.
 | Abhartach | `abhartach` | monster | M | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1518,6 +1524,7 @@ Figures tagged `any` are listed once, at the end.
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
+| Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 
 ## tomb
@@ -1534,6 +1541,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Golem | `bone_golem` | monster | L | repo |
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
+| Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1713,6 +1721,7 @@ Figures tagged `any` are listed once, at the end.
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
+| Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Crocodile | `crocodile` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
