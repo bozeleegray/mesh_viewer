@@ -35,6 +35,7 @@ from village.arctic_kit import SP, fur, snow_cap, snow_plate, stitch_seam
 from village.desert_kit import dome_cavity, lip_dims, lip_gap, place, ring_lip, xprism
 from village.desert_water import _course_grooves
 from village.vkit import CLEAR, D, U, _ccw, _planks, _slope_xf, box, cyl, cyl_x, cyl_y, prism, rod, stone_texture
+from village.vkit_fit import make_room
 
 G = 25.4
 
@@ -209,6 +210,7 @@ def _g_dome():
     return U([d, key])
 
 
+@make_room(("base", "dome"))
 def great_dome(seed=190):
     rng = np.random.default_rng(seed)
     hp = 1.5 * G

@@ -15,6 +15,7 @@ from village.jungle_kit import (Surface, _blade, bloom, corbel, corbel_frame, co
                                 leaf, litter, on_side, root, serpent_band, side_len, stair, step_fret, stone_head, sun_disk, tier, vine)
 from village.ud_kit import PH, ball, lathe, rock
 from village.vkit import CLEAR, D, U, box, cyl, cyl_x, cyl_y
+from village.vkit_fit import make_room
 
 
 # ------------------------------------------------------------------ SDF helpers
@@ -320,6 +321,7 @@ def fig_tree(x0, y0, x1, y1, z1, ground, seed):
     return ops, crowns
 
 
+@make_room(("base", "roof"))
 def lost_temple(seed=139):
     """Overgrown Lost Temple (#139), 3x3. Pieces: base (plate, stepped platform with a stair, vaulted sanctuary with a
     corbelled door; the right half of the roof has fallen in, its blocks lie on the floor and the terrace; cracked idol

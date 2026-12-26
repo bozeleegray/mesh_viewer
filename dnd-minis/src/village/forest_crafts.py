@@ -31,6 +31,7 @@ from manifold3d import CrossSection, Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, cyl_y, lip_frame, prism, rod
+from village.vkit_fit import make_room
 from village.forest_small import PH, _bark_trunk, _chain, toadstool
 from village.forest_moonwell import _leaf, _rock
 from village.vkit_organic import leaf_plate as _leaf_plate
@@ -143,6 +144,7 @@ def _feather_bin(x, y, w, d, h, rng, yaw=0.0, n=14):
 
 
 # ------------------------------------------------------------------ Bowyer and Fletcher (#332)
+@make_room(("base", "roof"))
 def forest_bowyer(seed=332):
     """Bowyer and Fletcher (2x2). Pieces: base, roof."""
     rng = np.random.default_rng(seed)
@@ -333,6 +335,7 @@ def _antlers():
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def forest_elk_stables(seed=333):
     """Elk Stables (3x2). Pieces: base, roof."""
     rng = np.random.default_rng(seed)

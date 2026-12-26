@@ -16,6 +16,7 @@ from village.ud_kit import (PH, ball, basket, bracket, cave_plate, crystals, fun
                             turn, urn)
 from village.ud_market import _skull, cask, cocoon
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, pointed_shape, rod
+from village.vkit_fit import make_room
 from village.vkit_join import dogbone_clip, dogbone_socket
 
 HY = 12.5
@@ -39,6 +40,7 @@ def _half_orb(xc, y, z, R, r, tilt=0.0):
     return U(out)
 
 
+@make_room(("abutments", "deck"))
 def web_bridge(seed=114):
     """Web Bridge (#114), 3x1. Pieces: abutments, deck, clip."""
     rng = np.random.default_rng(seed)

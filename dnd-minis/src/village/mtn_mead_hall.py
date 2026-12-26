@@ -34,6 +34,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.mountain import _stone, drystone_walls, rune_band, slate_roof
 from village.vkit import FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, door_leaf, floor_flags, on_face, prism, rod
+from village.vkit_fit import make_room
 
 W_, D_ = 3 * G - 6.2, 2 * G - 10.0      # 70.0 x 40.8 outer walls
 HW = 44.0                               # wall height
@@ -296,6 +297,7 @@ def spears_and_shield(u, z, rng):
     return U(parts)
 
 
+@make_room(("hall", "roof"))
 def mead_hall(seed=177):
     """Mead Hall (#177), 3x2. See the module docstring."""
     rng = np.random.default_rng(seed)

@@ -22,7 +22,7 @@
                        hung with furs, a crate of folded furs and a hanging sign (coin and fish) on a
                        bracket. The cabin roof (shingle gable under snow) and the porch roof
                        (flat-bottomed lean-to slab on post pins and a wall ledger) lift off.
-                       Pieces: base, roof, porch_roof.
+                       Pieces: base, porch_roof, roof (in this order).
 
 Units mm, Z up, front = -Y."""
 import math
@@ -42,6 +42,7 @@ from village.stilts import CLEAR, PIN_H, SOCKET_EXTRA, _pin, pin_r, round_pile
 from village.swamp import _fish, _hearth
 from village.swamp_trade import hanging_sign
 from village.vkit import T, D, U, _planks, _slope_xf, box, cyl, cyl_x, cyl_y, door_leaf, floorboards, gable_roof, on_face, prism, rod
+from village.vkit_fit import make_room
 
 G = 25.4
 H = G / 2
@@ -251,6 +252,7 @@ def _smoke_roof(rng):
     return roof.translate((S_CX, S_CY, SP - 0.3))
 
 
+@make_room(("base", "roof"))
 def smokehouse(seed=198):
     rng = np.random.default_rng(seed)
     return {"base": _smoke_base(rng), "roof": _smoke_roof(np.random.default_rng(seed + 1))}
@@ -398,6 +400,7 @@ def _tp_fittings(zf, rng):
     return out
 
 
+@make_room(("base", "porch_roof"), ("porch_roof", "roof"))
 def trading_post(seed=199):
     rng = np.random.default_rng(seed)
     base = _tp_base(rng)
@@ -405,7 +408,7 @@ def trading_post(seed=199):
     roof = roof.translate((0, P_CY, P_Z0))
     porch = wedge_roof(-24.5, 24.5, P_RY0, P_RY1, _p_zb(), P_TF, P_SLOPE, [(x, P_PY) for x in P_PX],
                        np.random.default_rng(seed + 2), cover=0.65)
-    return {"base": base, "roof": roof, "porch_roof": porch}
+    return {"base": base, "porch_roof": porch, "roof": roof}          # in the order they go on: make_room needs it
 
 
 # ================================================================== #197 Sled Kennel and Shed

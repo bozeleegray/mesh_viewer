@@ -49,6 +49,7 @@ from village.capital_kit import ZG, ashlar_face
 from village.mtn_gatehouse import face_xf, flag_joints
 from village.vkit import (CLEAR, FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, lip_frame,
                           opening_cut, opening_dress, prism, rod, stone_texture, walls)
+from village.vkit_fit import make_room
 
 FACES = ("front", "right", "back", "left")
 EYE = np.eye(3)
@@ -428,6 +429,7 @@ def town_roof(rng):
     return r.rotate((0, 0, 90)).translate((0, (TYF[2] + TYB) / 2, 0))
 
 
+@make_room(("ground", "first"), ("first", "second"))
 def townhouse(seed=214):
     """Grand Townhouse (#214), 2x2. See the module docstring."""
     rng = np.random.default_rng(seed)
@@ -717,6 +719,7 @@ def _dormer_c(hw):
     return U([D(U([body, gable]), [rec]), bar])
 
 
+@make_room(("base", "upper_c"))
 def row_houses(seed=215):
     """Row-House Terrace (#215), 3x1. See the module docstring."""
     rng = np.random.default_rng(seed)

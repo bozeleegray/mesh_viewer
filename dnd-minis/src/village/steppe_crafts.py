@@ -31,6 +31,7 @@ from village.steppe_kit import (GP, bow, bowl, cloud_scroll, eagle_relief, felt_
 from village.steppe_tents import _tether
 from village.swamp_works import _stump_anvil
 from village.vkit import G, T, U, box, cyl, cyl_x, rod
+from village.vkit_fit import make_room
 
 
 # ------------------------------------------------------------------ shared parts
@@ -202,6 +203,7 @@ def _hewing_stump(x, y, z, rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def bowyer(seed=177):
     rng = np.random.default_rng(seed)
     hp = G
@@ -572,6 +574,7 @@ def _curd_board(W, L, rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def dairy_tent(seed=179):
     rng = np.random.default_rng(seed)
     hp = G
