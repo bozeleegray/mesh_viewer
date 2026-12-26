@@ -1288,6 +1288,11 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
+# Infernal Citadel (#229), batch 4: Soul Forge (#240), War Machine Yard (#241), Contract Archive (#242)
+from village.hell_industry import HELL_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(filled(HELL_INDUSTRY))
+
 # Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
 from village.hell_life import HELL_LIFE  # noqa: E402
 
