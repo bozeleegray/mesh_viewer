@@ -1,7 +1,7 @@
 """Giant Axe Beak, Huge, on the 50 mm Large base like the other Huge figures: the axe beak grown to the height of a
 house, one foot up on the tree trunk it has just chopped through, head high and turned over the next target.
 
-Kept distinct from the Axe Beak (a lean bird charging with its neck level): this one stands tall and heavy on two
+Kept distinct from the Axe Beak (a lean bird pitched forward, striking down at an egg thief): this one stands tall and heavy on two
 thick legs, neck in an S, wings half raised, with a beak that is a whole broad axe head.
 
 Beak: the outline of an axe head as a 2-D polygon (`_Axe`), thickest along the top and at the root and thinning to a
