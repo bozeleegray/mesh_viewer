@@ -202,6 +202,7 @@ ENVIRONMENTS = {
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "gorgon": ("srd", ["desert", "forest", "grassland", "hills", "plane-of-earth"]),
     "fisherman": ("assigned", ["coast", "urban", "water"]),
+    "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
