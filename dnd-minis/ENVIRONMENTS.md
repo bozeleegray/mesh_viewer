@@ -891,6 +891,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -1412,6 +1413,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrieker | `shrieker` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
@@ -1874,6 +1876,7 @@ Figures tagged `any` are listed once, at the end.
 | Sobek | `sobek` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Storm Giant | `storm_giant` | monster | L | repo |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |
