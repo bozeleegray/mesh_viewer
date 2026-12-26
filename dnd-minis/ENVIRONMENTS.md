@@ -544,6 +544,7 @@ Figures tagged `any` are listed once, at the end.
 | Needle Blight | `needle_blight` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nixie | `nixie` | monster | M | repo |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -687,6 +688,7 @@ Figures tagged `any` are listed once, at the end.
 | Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -724,6 +726,7 @@ Figures tagged `any` are listed once, at the end.
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Long-Road Trader | `long_road_trader` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
@@ -1773,6 +1776,7 @@ Figures tagged `any` are listed once, at the end.
 | Nian | `nian` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nopperabo | `nopperabo` | monster | M | repo |
+| Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuppeppo | `nuppeppo` | monster | M | repo |
 | Nurarihyon | `nurarihyon` | monster | M | repo |
 | Nuribotoke | `nuribotoke` | monster | M | repo |
@@ -1841,6 +1845,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
