@@ -857,6 +857,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettercap | `ettercap` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -1212,6 +1213,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Centipede | `giant_centipede` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
