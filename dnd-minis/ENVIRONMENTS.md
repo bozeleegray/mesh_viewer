@@ -1187,6 +1187,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
@@ -1659,6 +1660,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
