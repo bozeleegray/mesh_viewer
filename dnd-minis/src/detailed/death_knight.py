@@ -710,11 +710,11 @@ def measure_height(m):
 #     "armor": ["plate"],
 #     "creature_type": ["undead"],
 #     "environment": ["ruins", "tomb"],
-#     "features": ["burning eyes", "spiked helm", "tattered cape"],
-#     "gear": ["cape", "great helm"],
-#     "pose": ["standing, hands on planted sword"],
+#     "features": ["broken tomb", "burning eyes", "rent breastplate", "skull face", "spiked helm", "tattered cape"],
+#     "gear": ["cape", "crowned helm", "tabard"],
+#     "pose": ["boot on a broken tomb slab, greatsword planted, hellfire in the raised hand"],
 #     "race": ["death knight"],
 #     "role": ["warrior"],
-#     "weapons": ["greatsword"]}}
+#     "weapons": ["greatsword", "hellfire orb"]}}
 #  ]}
 # ///
