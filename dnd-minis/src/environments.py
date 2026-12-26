@@ -207,6 +207,7 @@ ENVIRONMENTS = {
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
+    "wagon_driver": ("assigned", ["grassland"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),

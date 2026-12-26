@@ -500,7 +500,7 @@ HP = {
     "beacon_keeper": "HP 11 (Guard)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
-    "eel_catcher": "HP 4 (Commoner)",
+    "eel_catcher": "HP 4 (Commoner)", "wagon_driver": "HP 4 (Commoner)",
     "crocodile_hunter": "HP 11 (Tribal Warrior)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
