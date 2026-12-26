@@ -108,12 +108,13 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
-## caves (93)
+## caves (94)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
 | Azer | `azer` | monster | M | srd |
+| Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1134,11 +1135,12 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## plane-of-fire (11)
+## plane-of-fire (12)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Azer | `azer` | monster | M | srd |
+| Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Efreeti | `efreeti` | monster | L | srd |
 | Fire Elemental | `fire_elemental` | monster | L | srd |
 | Fire Giant | `fire_giant` | monster | L | srd |
