@@ -258,6 +258,7 @@ ENVIRONMENTS = {
     "mastiff": ("srd", ["forest", "hills", "urban"]),
     "mayor": ("assigned", ["urban"]),
     "noble_prodigy": ("assigned", ["urban"]),
+    "thri_kreen_psion": ("assigned", ["desert", "grassland"]),
     "medusa": ("srd", ["arctic", "caves", "desert", "forest", "jungle", "mountain", "plane-of-earth",
         "urban"]),
     "merchant": ("assigned", ["urban"]),
