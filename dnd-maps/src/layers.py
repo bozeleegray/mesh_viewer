@@ -22,6 +22,7 @@ import infernal
 import chasm
 import under
 import villages
+import settings
 from mapdata import TERRAIN, building_nw, roster
 
 # (number, name, default_on, never_print). Numbers 16 (Legend) and 17
@@ -300,6 +301,8 @@ def layer_details(cv, ctx):
             under.draw_feature(cv, ctx, f)
         elif t in villages.FEATURES:
             villages.draw_feature(cv, ctx, f)
+        elif t in settings.FEATURES:
+            settings.draw_feature(cv, ctx, f)
     import dressing
     dressing.draw_items(cv, ctx)
     wild.draw_current(cv, ctx)
@@ -723,6 +726,7 @@ def legend_items(cv, ctx):
     items += chasm.legend_items(cv, ctx, _legend_sq)
     items += under.legend_items(cv, ctx, _legend_sq)
     items += villages.legend_items(cv, ctx, _legend_sq)
+    items += settings.legend_items(cv, ctx, _legend_sq)
     return items
 
 

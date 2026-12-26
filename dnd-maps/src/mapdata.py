@@ -75,6 +75,10 @@ TERRAIN = {
     "packed_earth": dict(fill="dirt", hatch=None, difficult=False, blocked=False, smooth=True),
     "dune": dict(fill="sand", hatch="dots", difficult=True, blocked=False, smooth=True),
     "town_wall": dict(fill="dirt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    # kinds of the capital, Japan and jungle villages (#33, #34, #1634): box-edged flower beds and flooded rice are difficult
+    "court": dict(fill="gravel", hatch=None, difficult=False, blocked=False, smooth=False),
+    "flowerbed": dict(fill="canopy_light", hatch="dots", difficult=True, blocked=False, smooth=False),
+    "paddy": dict(fill="reed", hatch="diag", difficult=True, blocked=False, smooth=False),
     # underground kinds (#40, #42): dripstone fields (half cover), slick pool rims, spongy fungus mat,
     # firm lichen paths and the spore field (a hazard on spongy ground)
     "stalagmites": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=False),
@@ -95,6 +99,7 @@ ORGANIC = {
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
     "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
     "sea_ice": 0.25, "thin_ice": 0.2, "packed_earth": 0.25, "dune": 0.15, "ice_wall": 0.0, "town_wall": 0.0,
+    "court": 0.03, "flowerbed": 0.0, "paddy": 0.06,
 }
 
 

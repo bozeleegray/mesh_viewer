@@ -241,8 +241,9 @@ def draw_terrain(cv, ctx, lowink):
         cv.setFillColor(C[TERRAIN[m.base]["fill"]])
         cv.rect(x0, y0, x1 - x0, y1 - y0, fill=1, stroke=0)
         ground_texture(cv, ctx)
+        import settings
         import villages
-        own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS}
+        own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS or sp.get("render") in settings.RENDERS}
         for outer, inner, e in elev:                  # soft cast shadow of raised ground
             if e["terrain"] in own:                   # drifts and dunes draw their own
                 continue
@@ -402,13 +403,17 @@ def tree_items(m):
 def draw_trees(cv, ctx, lowink):
     m = ctx.m
     items = tree_items(m)
+    import settings
+    crown = settings.crown_style(m)          # `trees: {style: ...}`: woods of one setting
     if not lowink:      # soft shadows first, so no crown is darkened by a neighbour's shadow
         for gy, gx, R, kind, c, r in items:
             g, _, _ = ST.lobed(gx, gy, R * (0.95 if kind == "conifer" else 1.0), rng_for(m.key, "crown%d_%d" % (c, r)))
             ST.soft_shadow(cv, ctx, g, 0.18 + 0.2 * R, 0.24 + 0.22 * R, 0.4, 0.42, 5)
     for gy, gx, R, kind, c, r in sorted(items):      # north first so southern crowns overlap
         rng = rng_for(m.key, "crown%d_%d" % (c, r))
-        if kind == "conifer":
+        if crown is not None:
+            crown(cv, ctx, gx, gy, R, rng, lowink)
+        elif kind == "conifer":
             ST.pine(cv, ctx, gx, gy, R * 0.95, rng, lowink)
         else:
             ST.crown(cv, ctx, gx, gy, R, rng, lowink=lowink)

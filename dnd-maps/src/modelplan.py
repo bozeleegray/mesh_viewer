@@ -21,6 +21,9 @@ from maplib import organic as O
 from maplib import style as ST
 from maplib.palette import C
 from planstyles import SETS, STYLES
+import plans_capital
+import plans_japan
+import plans_jungle
 
 H = HexColor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +31,9 @@ MINIS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "dnd-minis", "src")
 CACHE = os.path.join(os.path.dirname(HERE), "plans")
 MM = 25.4
 WHITE = Color(1, 1, 1)
+for _mod in (plans_capital, plans_japan, plans_jungle):       # sets with a style file of their own (#33, #34, #1634)
+    SETS.update(_mod.SETS)
+    STYLES.update(_mod.STYLES)
 FIRE = (H("#e4622a"), H("#f9b23c"), H("#ffe58a"))
 def has_plan(key):
     return key.split("_")[0] in SETS
@@ -192,6 +198,8 @@ def draw_plan(cv, ctx, b, i, top):
     """Plan of building i: its ground floor (layer 22) or, with `top`, its roof (layer 05)."""
     d = slices(b["key"])
     st = _style(b["key"])
+    if isinstance(st.get("lifted"), list):                             # another storey than the ground floor (#33)
+        d = dict(d, lifted=st["lifted"])
     st["lifted"] = bool(d["lifted"]) or st.get("cut_open", False)
     F = Plan(cv, ctx, b, _front(b))
     (_top if top or not st["lifted"] else _open)(F, d, st)

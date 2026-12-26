@@ -166,6 +166,9 @@ def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     import villages
     if spec["render"] in villages.RENDERS:       # arctic, coastal and desert villages (#32, #35, #36)
         return villages.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import settings
+    if spec["render"] in settings.RENDERS:       # Royal Capital, Japan-Inspired Village, Jungle Temple City (#33, #34, #1634)
+        return settings.draw_area(cv, ctx, kind, g, spec, idx, lowink)
     rng = rng_for(ctx.m.key, "wild%d" % idx)
     fn = {"river": _river, "channel": _channel, "ford": _ford, "gravel": _gravel, "reeds": _reeds,
           "mud": _mud, "paved": _paved, "hill": _hill, "slope": _slope}[spec["render"]]

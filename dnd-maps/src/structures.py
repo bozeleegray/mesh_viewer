@@ -1063,11 +1063,12 @@ def terrain_finish(cv, ctx):
     """Painted overlays on layer 01 after the natural terrain, before trees."""
     import natural
     import dressing
+    import settings
     m = ctx.m
     s = ctx.s
     dressing.draw_paths(cv, ctx)
     for kind, g, spec, idx in natural.art(m):
-        if g is None or g.is_empty:
+        if g is None or g.is_empty or spec.get("render") in settings.RENDERS:      # drawn complete by settings.py
             continue
         if kind == "cobbles":
             _cobbles(cv, ctx, g, rng_for(m.key, "cobbles%d" % idx))
