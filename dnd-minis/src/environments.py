@@ -162,6 +162,7 @@ ENVIRONMENTS = {
     "giant_owl": ("repo", ["forest"]),
     "allosaurus": ("repo", ["grassland", "jungle"]),
     "gladiator": ("srd", ["desert", "urban"]),
+    "knight": ("assigned", ["ruins", "urban"]),
     "nidhogg": ("repo", ["underdark", "caves"]),
     "pteranodon": ("repo", ["coast"]),
     "ratatoskr": ("repo", ["forest"]),

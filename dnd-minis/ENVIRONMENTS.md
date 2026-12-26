@@ -1268,6 +1268,7 @@ Figures tagged `any` are listed once, at the end.
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Knight | `knight` | npc | M | assigned |
 
 ## sewer
 
@@ -1782,6 +1783,7 @@ Figures tagged `any` are listed once, at the end.
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
 | Hunter | `hunter` | npc | M | assigned |
 | Innkeeper | `innkeeper` | npc | M | assigned |
+| Knight | `knight` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
