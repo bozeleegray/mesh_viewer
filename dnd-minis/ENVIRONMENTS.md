@@ -1330,7 +1330,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (70)
+## swamp (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1345,6 +1345,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bullywug | `bullywug` | monster | M | repo |
+| Bullywug Bog Sage | `bullywug_bog_sage` | monster | M | variant |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -1774,7 +1775,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (80)
+## water (81)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1790,6 +1791,7 @@ Figures tagged `any` are listed once, at the end.
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Bronze Dragon Wyrmling | `bronze_dragon_wyrmling` | monster | M | srd |
 | Bullywug | `bullywug` | monster | M | repo |
+| Bullywug Bog Sage | `bullywug_bog_sage` | monster | M | variant |
 | Bunyip | `bunyip` | monster | L | repo |
 | Chimera | `chimera` | monster | L | srd |
 | Chinese Dragon | `chinese_dragon` | monster | L | repo |
