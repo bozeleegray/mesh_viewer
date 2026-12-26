@@ -1303,6 +1303,11 @@ from village.hell_terrain import HELL_TERRAIN  # noqa: E402
 
 BUILDINGS.update(filled(HELL_TERRAIN))
 
+# Fallen City and Sewers (#211), batch 4: Aqueduct (#219), Collapsed Bridge (#220), City Wall (#222)
+from village.ruin_works import RUIN_WORKS  # noqa: E402
+
+BUILDINGS.update(filled(RUIN_WORKS))
+
 # Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227)
 from village.ruin_sewer import RUIN_SEWER  # noqa: E402
 
