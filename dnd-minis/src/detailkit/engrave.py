@@ -118,6 +118,7 @@ HP = {
     "bullywug_bog_sage": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
+    "death_knight_aspirant": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",
