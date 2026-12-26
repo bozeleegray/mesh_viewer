@@ -67,6 +67,10 @@ CATALOG_TAGS = {
         "category": "monster", "race": "killer whale", "creature_type": "beast", "role": "predator",
         "weapons": [], "gear": [], "armor": "none",
         "features": ["black back", "white flanks", "dorsal fin", "flukes", "pectoral fins"], "pose": "surfacing"},
+    "lamplighter": {
+        "category": "npc", "race": "human", "creature_type": "humanoid", "role": "lamplighter",
+        "weapons": ["torch"], "gear": ["lantern", "pouch"], "armor": "none",
+        "features": ["beard", "flat cap", "tunic", "belt pouches"], "pose": "raising torch"},
 }
 
 # Non-humanoid baseline creatures scaled uniformly to fit inside their base (per-creature detail passes
@@ -161,6 +165,9 @@ ROSTER = {
         H("child", outfit="tunic", hair="wild", rpose="out", lpose="down")),
     "herbalist": ("npcs", "Herbalist", "M",
         H("gnome", outfit="dress", hat="kerchief", rhand="basket", rpose="down", lpose="chest", hair="bun")),
+    "lamplighter": ("npcs", "Lamplighter", "M",
+        H("human", outfit="tunic", hat="cap", beard="short", rhand="torch", rpose="up", lhand="lantern",
+          lpose="hip", pouches=True)),
     "hunter": ("npcs", "Hunter", "M",
         H("human", outfit="leather", hat="hood", lhand="bow", lpose="fwd_low", quiver=True, beard="short")),
     "beggar": ("npcs", "Beggar", "M",
