@@ -1283,6 +1283,11 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
+# Infernal Citadel (#229), batch 7: Chain Bridge over Lava (#248), Ash-Waste Hovels (#249), Lava Pool and Vents (#250)
+from village.hell_terrain import HELL_TERRAIN  # noqa: E402
+
+BUILDINGS.update(filled(HELL_TERRAIN))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
