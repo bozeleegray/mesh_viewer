@@ -257,6 +257,7 @@ HP = {
     "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_bats": "HP 22",
+    "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
     "hyakume": "Folklore",
     "death_knight": "Undead knight",
