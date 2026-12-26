@@ -276,6 +276,7 @@ ENVIRONMENTS = {
     "orc_warrior": ("srd", ["arctic", "forest", "grassland", "hills", "mountain", "swamp", "underdark"]),
     "otyugh": ("srd", ["caves", "laboratory", "ruins", "sewer", "swamp", "underdark"]),
     "owlbear": ("srd", ["feywild", "forest", "hills", "jungle", "mountain"]),
+    "primeval_owlbear": ("repo", ["feywild", "forest", "hills", "jungle", "mountain"]),
     "panther": ("srd", ["forest", "grassland", "hills", "jungle"]),
     "phase_spider": ("srd", ["astral-plane", "caves", "ethereal-plane", "feywild", "forest", "grassland",
         "hills", "mountain", "ruins", "shadowfell", "underdark", "urban"]),
