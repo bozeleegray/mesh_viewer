@@ -203,6 +203,7 @@ ENVIRONMENTS = {
     "gorgon": ("srd", ["desert", "forest", "grassland", "hills", "plane-of-earth"]),
     "fisherman": ("assigned", ["coast", "urban", "water"]),
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
+    "lighthouse_keeper": ("assigned", ["coast"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),
