@@ -459,6 +459,7 @@ ENVIRONMENTS = {
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
     "modron_monodrone": ("assigned", ["astral-plane", "laboratory"]),
+    "modron_tridrone": ("assigned", ["astral-plane", "laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
     "cu_sith": ("repo", ["feywild", "hills"]),
     "dobhar_chu": ("repo", ["water", "hills"]),
