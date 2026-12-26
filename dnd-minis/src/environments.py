@@ -208,6 +208,7 @@ ENVIRONMENTS = {
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
     "beekeeper": ("assigned", ["forest"]),
     "alchemist": ("assigned", ["urban"]),
+    "camp_cook": ("assigned", ["grassland"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
