@@ -10,10 +10,12 @@ rests on Z = 0 in its print orientation (the assembled orientation). A piece tha
 do so on a flat underside: parts below the plate fail the "underside" check. Parts that only touch along a line
 are overlapped by a small bead (vkit.weld), and an edge left with more than two faces fails the "shared_edges"
 check (mesh_viewer#1279). Sealed cavities are filled (vkit.fill_voids), and any that is left fails the "voids"
-check (mesh_viewer#1318). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
+check (mesh_viewer#1318). Pieces of one building that cut into each other fail the "fit" line, because they cannot be
+put together (mesh_viewer#1639). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
 Exit status 1 if any piece fails.
 """
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -50,6 +52,25 @@ def compose(parts):
         n += len(v)
     return Manifold(Mesh(vert_properties=np.ascontiguousarray(np.vstack(vs), np.float32),
                          tri_verts=np.ascontiguousarray(np.vstack(fs), np.uint32)))
+
+
+OVERLAP_TOL = 0.05      # mm3: more than this between two pieces fails; faces that only touch give rounding slivers
+FILM = 0.05             # mm: a shared part thinner than this along an axis is two faces in contact, not a collision
+
+
+def overlaps(pieces):
+    """[(name, name, volume in mm3, box of the largest part)] of the pairs of pieces that cut into each other, as built."""
+    out = []
+    for (a, p), (b, q) in itertools.combinations(pieces.items(), 2):
+        x = p ^ q
+        if x.volume() <= OVERLAP_TOL:
+            continue
+        parts = [(c.volume(), c.bounding_box()) for c in x.decompose()]
+        parts = [(v, bb) for v, bb in parts if min(bb[i + 3] - bb[i] for i in range(3)) >= FILM]
+        v = sum(v for v, _ in parts)
+        if v > OVERLAP_TOL:
+            out.append((a, b, round(v, 2), [round(c, 1) for c in max(parts)[1]]))
+    return out
 
 
 def flat_underside(m):
@@ -109,6 +130,13 @@ def main(argv=None):
             print(f"{k}/{pn}: {'PASS' if ok else 'FAIL'} {json.dumps(rep)}")
             if not ok:
                 failed.append(f"{k}/{pn}")
+        if len(pieces) > 1:
+            # loose: pieces that are not returned in assembled position, or that overlap others by design
+            loose = getattr(fn, "loose", ())
+            hits = overlaps({pn: m for pn, m in pieces.items() if pn not in loose})
+            rep = {"overlap_mm3": {f"{p}+{q}": v for p, q, v, _ in hits}, "at": {f"{p}+{q}": at for p, q, _, at in hits}}
+            print(f"{k}: fit {'FAIL' if hits else 'PASS'} {json.dumps(rep) if hits else ''}".rstrip())
+            failed += [f"{k}/{p}+{q}" for p, q, _, _ in hits]
         if not a.no_render:
             pdir = os.path.join(HERE, "..", "previews", "village")
             os.makedirs(pdir, exist_ok=True)

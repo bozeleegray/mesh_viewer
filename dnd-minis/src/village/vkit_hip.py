@@ -22,7 +22,7 @@ import numpy as np
 from manifold3d import CrossSection, Manifold, Mesh
 
 from detailkit import config
-from village.vkit import CLEAR, T, U, box, cyl_y, prism, rod
+from village.vkit import CLEAR, DRESS, T, U, box, cyl_y, prism, rod
 
 
 class RoofProfile:
@@ -83,13 +83,15 @@ def _plan_prism(poly, z0=-500.0, z1=500.0):
 
 
 def hip_roof(w, d, hw, rng=None, kind="tile", gable=None, oe=4.0, s0=0.45, s1=1.6, p=1.6, lift=0.0,
-             row=None, t=T, lip_depth=3.0, ridge_rise=None, ridge_width=None, tile_pitch=None):
+             row=None, t=T, lip_depth=3.0, ridge_rise=None, ridge_width=None, tile_pitch=None,
+             dress=DRESS):
     """Removable curved hip roof (gable=None) or hip-and-gable roof (gable = u_g, the distance in from
     the eave at which the gable triangle stands) over a w x d wall shell of height hw, ridge along X.
 
     kind:   'tile' (round-tile columns from eave to ridge, hip ridges), 'thatch' (sawtooth thatch
             courses of pitch `row`), or 'plain'.
-    oe:     eave overhang (all round). The underside meets the wall tops at the outer wall face.
+    oe:     eave overhang (all round). The underside meets the wall tops at the outer wall face,
+            with a step `dress` wide round it for the wall dressing (0 = none).
     s0, s1, p: eave slope, ridge slope and curve exponent of the concave profile (RoofProfile).
     lift:   corner lift (mm) of the four eave corners (upturned hip corners; 0 = straight eave).
     ridge_rise: height the ridge cap ends rise above its middle (raised ridge ends).
@@ -191,6 +193,10 @@ def hip_roof(w, d, hw, rng=None, kind="tile", gable=None, oe=4.0, s0=0.45, s1=1.
     if ug < B and Xg - t > 1.0:
         cav.append(prism([(-b0, zE - 0.5), (b0, zE - 0.5), (0.05, zE + b0 - 0.05), (-0.05, zE + b0 - 0.05)],
                          -(Xg - t), Xg - t))
+    # room for wall dressing that stands proud of the shell under the falling underside (#1649)
+    wx, wy = w / 2 + dress, d / 2 + dress
+    if dress > 0:
+        cav.append(box(-wx, wx, -wy, wy, z_bot - 5, hw) - box(-w / 2, w / 2, -d / 2, d / 2, z_bot - 6, hw + 1))
     parts = [solid - U(cav)]
 
     # locating lip

@@ -1,0 +1,361 @@
+# Forest Treetop Village (issue #38): village map for the dnd-minis Forest Treetop Village set (#30).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# Two levels. On the ground: moss and leaf litter, a brook (columns U-V) that falls 10 ft over a rock step in row 8, a
+# forest track from the living gate to the council hall, and footpaths. 30 ft up: a walkway of sky bridges along row 13
+# from the platform house over the brook to the lantern market and the library, hung between the great trunks. Raised
+# pieces carry `raised: 30` (layer 06 marks them) and stand over ground that no road needs.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_forest
+title: Highbough
+subtitle: Lantern bridges in the crowns, an old quarrel among the roots
+set: "dnd-maps (set of dnd-minis #30)"
+version: "1.0"
+date: "2026-12-26"
+issue: 38
+base: moss_floor
+
+terrain:
+  - {kind: moss_floor, render: moss, name: forest floor, rect: A1-AT34}
+  # drifts of leaves
+  - {kind: moss_floor, render: leaf_litter, name: leaves west, blobs: [{center: [9.4, 9.6], radius: [2.6, 1.6]}, {center: [6.4, 19.8], radius: [2.4, 1.5]}, {center: [14.6, 30.4], radius: [2.6, 1.6]}]}
+  - {kind: moss_floor, render: leaf_litter, name: leaves middle, blobs: [{center: [17.6, 16.8], radius: [2.0, 1.2]}, {center: [27.8, 25.8], radius: [1.8, 2.4]}, {center: [28.6, 4.0], radius: [2.6, 1.4]}]}
+  - {kind: moss_floor, render: leaf_litter, name: leaves east, blobs: [{center: [36.4, 28.8], radius: [2.8, 1.7]}, {center: [43.4, 11.6], radius: [2.0, 1.4]}, {center: [34.4, 7.8], radius: [2.2, 1.3]}]}
+  # sunlit glades
+  - {kind: moss_floor, render: clearing, name: glade falls, blob: {center: [24.0, 10.9], radius: [1.8, 1.1]}}
+  - {kind: moss_floor, render: clearing, name: glade north, blob: {center: [13.6, 5.2], radius: [2.7, 1.9]}}
+  - {kind: moss_floor, render: clearing, name: glade druids, blob: {center: [43.4, 18.9], radius: [3.0, 2.6]}}
+  - {kind: moss_floor, render: clearing, name: glade ruins, blob: {center: [40.4, 28.4], radius: [3.0, 2.3]}}
+  - {kind: moss_floor, render: clearing, name: glade south west, blob: {center: [18.0, 26.8], radius: [2.2, 1.7]}}
+  # the grassy mound of the burrow home
+  - {kind: grass, render: clearing, name: burrow mound, blob: {center: [36.1, 20.0], radius: [2.6, 2.0], irregular: 0.12}}
+  # roots of the great trunks (difficult)
+  - {kind: root_tangle, render: root_tangle, name: roots market, blob: {center: [23.0, 13.1], radius: [2.1, 2.1], irregular: 0.25}, heart: [23.0, 13.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots elder, blob: {center: [30.0, 17.2], radius: [2.3, 2.1], irregular: 0.25}, heart: [30.0, 17.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots west, blob: {center: [12.0, 13.0], radius: [2.2, 2.0], irregular: 0.25}, heart: [12.0, 13.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots hollow, blob: {center: [15.9, 18.6], radius: [2.1, 1.9], irregular: 0.25}, heart: [16.0, 19.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots south, blob: {center: [27.4, 21.1], radius: [2.1, 2.0], irregular: 0.25}, heart: [27.0, 21.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots bow, blob: {center: [7.9, 21.3], radius: [2.1, 1.9], irregular: 0.25}, heart: [8.0, 21.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots far, blob: {center: [39.1, 6.9], radius: [2.2, 2.1], irregular: 0.25}, heart: [39.0, 6.0], inner: 0.9}
+  - {kind: root_tangle, render: root_tangle, name: roots old, blob: {center: [5.0, 6.2], radius: [2.1, 2.0], irregular: 0.25}, heart: [5.0, 6.0], inner: 0.9}
+  # undergrowth (difficult, lightly obscured)
+  - {kind: undergrowth, render: fernbrake, name: brake north, blobs: [{center: [17.4, 5.2], radius: [1.5, 1.4]}, {center: [31.6, 5.6], radius: [1.6, 1.1]}, {center: [25.8, 2.0], radius: [1.3, 0.8]}]}
+  - {kind: undergrowth, render: fernbrake, name: brake west, blobs: [{center: [6.4, 11.6], radius: [1.4, 1.2]}, {center: [1.0, 8.6], radius: [0.9, 1.9]}, {center: [11.4, 17.6], radius: [1.6, 1.0]}, {center: [4.8, 17.0], radius: [1.2, 0.9]}]}
+  - {kind: undergrowth, render: fernbrake, name: brake south west, blobs: [{center: [9.6, 30.2], radius: [2.0, 1.2]}, {center: [4.2, 31.6], radius: [1.8, 1.1]}, {center: [18.4, 31.4], radius: [1.3, 1.2]}, {center: [14.6, 26.8], radius: [1.3, 0.9]}]}
+  - {kind: undergrowth, render: fernbrake, name: brake east, blobs: [{center: [33.4, 25.2], radius: [1.8, 1.2]}, {center: [44.4, 24.6], radius: [1.4, 1.5]}, {center: [31.6, 30.4], radius: [1.5, 1.5]}, {center: [39.6, 32.2], radius: [2.0, 1.1]}]}
+  - {kind: undergrowth, render: fernbrake, name: brake library, blobs: [{center: [37.2, 10.6], radius: [1.3, 0.9]}, {center: [44.6, 8.4], radius: [1.1, 1.4]}, {center: [42.6, 13.8], radius: [1.1, 0.8]}]}
+  # the brook and the 10 ft rock step
+  - {kind: stream, render: brook, name: brook, width: 2, curve: [[20.9, -1.5], [20.9, 3.0], [21.1, 7.0], [21.0, 12.0], [20.9, 17.0], [21.1, 22.0], [21.0, 27.0], [20.9, 31.0], [21.0, 35.5]]}
+  - {kind: rock_step, render: cliff_band, name: rock step, rects: [P8-T8, W8-AB8]}
+  # the forest track and its square before the hall
+  - {kind: trail, render: forest_track, name: forest track, width: 2, curve: [[24.0, 35.0], [24.05, 31.0], [23.95, 26.0], [24.0, 19.0]]}
+  - {kind: trail, render: forest_track, name: hall square, blob: {center: [23.9, 19.0], radius: [1.9, 1.4], irregular: 0.12}}
+  - {kind: trail, render: forest_track, name: stable path, width: 1.2, curve: [[24.0, 25.6], [22.5, 25.4]]}
+  # footpaths in the west wood
+  - {kind: trail, render: forest_track, name: west path, width: 1.1, curve: [[23.2, 20.4], [20.2, 20.5], [17.5, 21.6], [14.0, 22.9], [10.5, 23.3], [8.0, 25.4], [6.4, 27.4], [3.7, 28.5]]}
+  - {kind: trail, render: forest_track, name: bowyer path, width: 1.0, curve: [[6.6, 26.4], [6.5, 25.6]]}
+  - {kind: trail, render: forest_track, name: carver path, width: 1.0, curve: [[11.4, 23.3], [10.6, 24.4]]}
+  - {kind: trail, render: forest_track, name: lookout path, width: 1.0, curve: [[15.0, 22.4], [13.6, 20.2], [13.2, 16.6], [12.6, 14.9]]}
+  # footpaths in the east wood
+  - {kind: trail, render: forest_track, name: east path, width: 1.1, curve: [[24.8, 19.4], [27.4, 18.8], [31.0, 19.9], [33.2, 21.8], [35.4, 22.8], [38.8, 22.0], [41.2, 21.6], [43.4, 21.5]]}
+  - {kind: trail, render: forest_track, name: library path, width: 1.0, curve: [[32.0, 20.6], [33.0, 18.0], [33.7, 15.0]]}
+  - {kind: trail, render: forest_track, name: greenhouse path, width: 1.0, curve: [[38.9, 22.0], [39.8, 19.6], [39.3, 17.0]]}
+  - {kind: trail, render: forest_track, name: mushroom path, width: 1.0, curve: [[33.6, 22.0], [32.4, 23.6]]}
+  - {kind: trail, render: forest_track, name: ruins path, width: 1.0, curve: [[40.4, 21.8], [41.0, 24.6], [40.8, 27.0], [41.4, 28.6]]}
+  - {kind: trail, render: forest_track, name: falls path, width: 1.0, curve: [[23.4, 18.2], [24.9, 15.6], [25.2, 12.0], [23.4, 10.6]]}
+  # archery range, 60 ft from the lodge to the butts
+  - {kind: grass, render: range_lane, name: range lane, rect: C15-C26}
+
+contours:
+  - {ft: 10, labels: 2, line: [[-1, 7.6], [15.0, 7.4], [20, 7.5]]}
+  - {ft: 10, labels: 2, line: [[22, 7.5], [28.0, 7.5], [36.0, 7.8], [47, 7.2]]}
+spot_heights:
+  - {at: N4, text: "Ground +10"}
+  - {at: AC4, text: "Ground +10"}
+  - {at: R25, text: "Ground 0"}
+  - {at: AN28, text: "Ground 0"}
+  - {at: J12, text: "Ground 0"}
+  - {at: U7, text: "Falls 10 ft"}
+  - {at: AK19, text: "Mound +5"}
+current:
+  - [[20.9, 2.0], [20.9, 5.0]]
+  - [[21.0, 14.6], [21.0, 17.6]]
+  - [[21.0, 26.0], [20.9, 29.0]]
+wildlife:
+  - {type: fish, at: [21.0, 10.6], rot: 80, n: 3}
+  - {type: fish, at: [21.0, 24.4], rot: 95, n: 4}
+  - {type: heron, at: [20.4, 31.6], rot: 60}
+
+buildings:
+  # stream and falls
+  - {key: forest_waterfall_bath, issue: 498, col: S, row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.2, open: true}]}
+  - {key: forest_moonwell, issue: 489, col: W, row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1, open: true}]}
+  # the walkway in the crowns, west to east
+  - {key: forest_great_trunk, copy: 1, issue: 484, col: L, row: 12, w: 2, h: 2, front: s, solid: true}
+  - {key: forest_sky_bridge, copy: 1, issue: 487, col: "N", row: 13, w: 3, h: 1, front: s, solid: true, raised: 30}
+  - {key: forest_platform_house, issue: 485, col: Q, row: 12, w: 3, h: 3, front: s, raised: 30, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  - {key: forest_sky_bridge, copy: 2, issue: 487, col: T, row: 13, w: 3, h: 1, front: s, solid: true, raised: 30}
+  - {key: forest_great_trunk, copy: 2, issue: 484, col: W, row: 12, w: 2, h: 2, front: s, solid: true}
+  - {key: forest_sky_bridge, copy: 3, issue: 487, col: "Y", row: 13, w: 3, h: 1, front: s, solid: true, raised: 30}
+  - {key: forest_lantern_market, issue: 500, col: AB, row: 12, w: 3, h: 2, front: s, raised: 30, doors: [{side: s, offset: 0, at: 0.6, open: true}]}
+  - {key: forest_sky_bridge, copy: 4, issue: 487, col: AE, row: 13, w: 3, h: 1, front: s, solid: true, raised: 30}
+  - {key: forest_library_tree, issue: 499, col: AH, row: 12, w: 2, h: 2, front: s, raised: 30, doors: [{side: s, offset: 0, at: 0.75}]}
+  - {key: forest_sky_bridge, copy: 5, issue: 487, col: AD, row: 14, w: 3, h: 1, rot: 90, front: e, solid: true, raised: 30}
+  - {key: forest_great_trunk, copy: 3, issue: 484, col: AD, row: 17, w: 2, h: 2, front: s, solid: true}
+  # heart grove, on the ground
+  - {key: forest_council_hall, issue: 488, col: X, row: 15, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5}]}
+  - {key: forest_great_trunk, copy: 4, issue: 484, col: P, row: 18, w: 2, h: 2, front: s, solid: true}
+  - {key: forest_great_trunk, copy: 5, issue: 484, col: AA, row: 21, w: 2, h: 2, front: s, solid: true}
+  # gate and track; the hedge closes the edge of the village on both sides of the gate
+  - {key: forest_living_gate, issue: 501, col: W, row: 33, w: 3, h: 1, front: s, doors: [{side: s, offset: 1, at: 1.5}, {side: n, offset: 1, at: 1.5, open: true}]}
+  - {key: forest_hedge_wall, copy: 1, issue: 501, col: Q, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 2, issue: 501, col: R, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 3, issue: 501, col: S, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 4, issue: 501, col: T, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 5, issue: 501, col: Z, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 6, issue: 501, col: AA, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 7, issue: 501, col: AB, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_hedge_wall, copy: 8, issue: 501, col: AC, row: 33, w: 1, h: 1, front: s, solid: true}
+  - {key: forest_elk_stables, issue: 504, col: Z, row: 25, w: 3, h: 2, rot: 90, front: w, doors: [{side: w, offset: 1, at: 1.5, open: true}]}
+  # west wood
+  - {key: forest_archery_lodge, issue: 492, col: C, row: 27, w: 3, h: 1, rot: 90, front: e, doors: [{side: e, offset: 2, at: 2.1, open: true}]}
+  - {key: forest_bowyer, issue: 503, col: F, row: 24, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: forest_woodcarver, issue: 496, col: K, row: 25, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.5, open: true}]}
+  - {key: forest_pod_dwelling, issue: 486, col: K, row: 12, w: 1, h: 1, front: s, raised: 30, doors: [{side: s, offset: 0}]}
+  - {key: forest_ranger_lookout, issue: 493, col: M, row: 14, w: 1, h: 1, front: s, raised: 30, doors: [{side: s, offset: 0, open: true}]}
+  - {key: forest_great_trunk, copy: 6, issue: 484, col: H, row: 21, w: 2, h: 2, front: s, solid: true}
+  - {key: forest_great_trunk, copy: 7, issue: 484, col: E, row: 6, w: 2, h: 2, front: s, solid: true}
+  # east wood
+  - {key: forest_great_trunk, copy: 8, issue: 484, col: AM, row: 6, w: 2, h: 2, front: s, solid: true}
+  - {key: forest_greenhouse, issue: 497, col: AM, row: 15, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  - {key: forest_burrow_home, issue: 495, col: AJ, row: 20, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.1}]}
+  - {key: forest_mushroom_house, issue: 502, col: AG, row: 23, w: 1, h: 1, front: s, doors: [{side: s, offset: 0}]}
+  - {key: forest_druid_circle, issue: 494, col: AQ, row: 18, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  # old ruins
+  - {key: forest_overgrown_ruins, issue: 505, col: AQ, row: 29, w: 2, h: 2, front: w, doors: [{side: w, offset: 0, at: 1, open: true}]}
+
+auto_dressing: false
+dressing:
+  # falls and moonwell
+  - {prop: bench, at: [24.6, 8.6], rot: 6}
+  - {prop: rune_stone, at: [25.4, 9.6], rot: -10}
+  - {prop: rune_stone, at: [27.4, 8.4], rot: 14}
+  - {prop: glow_shrooms, at: [26.5, 9.5]}
+  - {prop: laundry_line, at: [17.0, 10.4], rot: 78, length: 1.6}
+  - {prop: jars, at: [17.6, 9.5]}
+  # heart grove: the square before the hall
+  - {prop: notice_board, at: [22.5, 17.5], on_road: true}
+  - {prop: bench, at: [26.4, 17.5], rot: 84}
+  - {prop: tree_lantern, at: [22.5, 16.4]}
+  - {prop: tree_lantern, at: [26.5, 19.7]}
+  - {prop: planter, at: [22.5, 15.4]}
+  - {prop: planter, at: [26.6, 15.5]}
+  - {prop: mossy_log, at: [18.6, 18.5], rot: 64, length: 1.7}
+  - {prop: toadstools, at: [18.4, 20.4], ring: 0.42, n: 11}
+  - {prop: campfire_pit, at: [28.5, 14.8]}
+  - {prop: bench, at: [27.6, 15.6], rot: 60}
+  - {prop: barrels, at: [30.6, 14.6]}
+  - {prop: produce_crates, at: [27.4, 10.6]}
+  - {prop: sacks, at: [30.4, 10.6]}
+  # gate and stables
+  - {prop: elk, at: [28.4, 24.6], rot: 20}
+  - {prop: elk, at: [28.6, 27.4], rot: 160}
+  - {prop: trough, at: [27.5, 28.4]}
+  - {prop: hay_bale, at: [25.6, 28.5]}
+  - {prop: hay_bale, at: [26.5, 28.6]}
+  - {prop: signpost, at: [25.6, 31.6]}
+  - {prop: tree_lantern, at: [22.4, 31.5]}
+  - {prop: tree_lantern, at: [25.6, 30.5]}
+  - {prop: handcart, at: [22.4, 28.4], rot: 80}
+  - {prop: mossy_log, at: [18.6, 28.6], rot: -20, length: 1.9}
+  # west wood: archers, bowyer and carver
+  - {prop: archery_target, at: [2.5, 13.5]}
+  - {prop: archery_target, at: [1.4, 13.6]}
+  - {prop: weapon_rack, at: [1.5, 27.5], rot: 90}
+  - {prop: training_dummy, at: [4.6, 30.4]}
+  - {prop: training_dummy, at: [5.6, 29.6]}
+  - {prop: bench, at: [4.4, 25.4], rot: 90}
+  - {prop: woodpile, at: [8.5, 23.5]}
+  - {prop: drying_rack, at: [4.5, 23.6]}
+  - {prop: stump, at: [12.5, 27.4]}
+  - {prop: woodpile, at: [13.4, 25.5]}
+  - {prop: lumber_stack, at: [9.4, 26.6], rot: 80}
+  - {prop: stump, at: [12.5, 24.5]}
+  - {prop: mossy_log, at: [9.4, 28.5], rot: 12, length: 1.8}
+  - {prop: toadstools, at: [13.4, 5.4], ring: 0.6, n: 14}
+  - {prop: rune_stone, at: [11.4, 4.4]}
+  - {prop: mossy_log, at: [15.4, 3.4], rot: 40, length: 1.8}
+  - {prop: elk, at: [14.6, 6.4], rot: -30}
+  - {prop: beehives, at: [9.4, 14.5]}
+  - {prop: tree_lantern, at: [13.6, 16.4], on_road: true}
+  - {prop: bones, at: [3.4, 9.6]}
+  - {prop: rocks, at: [14.6, 7.5]}
+  - {prop: rocks, at: [28.5, 7.5]}
+  - {prop: glow_shrooms, at: [6.4, 8.4]}
+  # east wood: library, greenhouse and burrow
+  - {prop: tree_lantern, at: [32.6, 14.5]}
+  - {prop: bench, at: [35.5, 14.6]}
+  - {prop: planter, at: [37.6, 15.4]}
+  - {prop: kitchen_garden, at: [41.5, 15.7], w: 1.6, h: 0.9}
+  - {prop: jars, at: [40.4, 16.5]}
+  - {prop: flower_patch, at: [37.6, 17.5]}
+  - {prop: flower_patch, at: [37.4, 13.4]}
+  - {prop: beehives, at: [42.5, 11.5]}
+  - {prop: laundry_line, at: [38.2, 20.4], rot: 84, length: 1.4}
+  - {prop: glow_shrooms, at: [33.6, 23.5]}
+  - {prop: toadstools, at: [31.2, 22.4], ring: 0.36, n: 9}
+  - {prop: glow_shrooms, at: [35.4, 25.6]}
+  - {prop: tree_lantern, at: [34.6, 21.6]}
+  # druid circle
+  - {prop: rune_stone, at: [40.6, 18.4]}
+  - {prop: rune_stone, at: [45.5, 17.4]}
+  - {prop: glow_shrooms, at: [45.4, 21.4]}
+  - {prop: flower_patch, at: [41.5, 17.4]}
+  # ruins and owlbear ground
+  - {prop: bones, at: [36.6, 27.4]}
+  - {prop: skull_heap, at: [37.4, 29.6]}
+  - {prop: fallen_block, at: [41.4, 30.4]}
+  - {prop: fallen_block, at: [44.6, 28.4]}
+  - {prop: stone_blocks, at: [42.6, 31.6]}
+  - {prop: stone_blocks, at: [44.5, 31.6]}
+  - {prop: stone_blocks, at: [42.4, 27.4]}
+  - {prop: mossy_log, at: [36.4, 31.0], rot: -24, length: 2.0}
+  - {prop: glow_shrooms, at: [44.6, 32.5]}
+  # high north: a hunter's fire above the falls
+  - {prop: campfire_pit, at: [29.4, 5.4]}
+  - {prop: mossy_log, at: [28.4, 6.4], rot: 10, length: 1.6}
+  - {prop: mossy_log, at: [34.4, 3.6], rot: 60, length: 1.8}
+
+features:
+  - {name: falls, type: cascade, from: [21.05, 7.0], to: [21.05, 8.0], width: 2.0}
+  - {name: log bridge, type: log_bridge, rect: U21-V21, passable: true}
+  - {name: stepping stones, type: stepping_stones, at: [[20.4, 3.5], [21.1, 3.35], [21.7, 3.6]]}
+  - {name: gate way, type: none, rect: X33, passable: true}
+  - {name: crowns, type: canopy, at: [[12.0, 13.0, 3.3], [23.0, 13.0, 3.6], [30.0, 17.0, 3.7], [16.0, 19.0, 3.2], [27.0, 21.0, 3.0], [8.0, 21.0, 3.4], [39.0, 6.0, 3.9], [5.0, 6.0, 3.7], [34.0, 12.8, 2.6]]}
+
+trees:
+  placement: free
+  style: grove
+  conifer_share: 0.3
+  spacing: 0.95
+  radius: [0.8, 1.7]
+  clump_scale: 5.0
+  tries: 9
+  density: {moss_floor: 0.7, undergrowth: 0.3, grass: 0.05}
+  clear: [W15-AA20, K10-O15, L16-N21, N4-O7, AB10-AI15, AG16-AI19, AI23-AK24, AM17-AN18, AP22-AT22, AL27-AP30, P9-T16, B13-D26, F22-M28, Y24-AC29, V9-Z12, AC4-AE6, AO15-AP17, W30-Z32]
+
+routes:
+  - {name: forest track for Large creatures from the gate to the hall, width: 2, kinds: [trail], from: X30, to: X19}
+  - {name: gate passage, width: 1, kinds: [trail, moss_floor], features: [gate way], from: X34, to: X31}
+  - {name: hall to the archery lodge over the log bridge, width: 1, kinds: [trail, moss_floor, root_tangle], features: [log bridge], from: X20, to: D29}
+  - {name: hall to the library, width: 1, kinds: [trail, moss_floor, root_tangle], from: X20, to: AH14}
+  - {name: hall to the druid circle, width: 1, kinds: [trail, moss_floor, root_tangle], from: X20, to: AR21}
+  - {name: hall to the old ruins, width: 1, kinds: [trail, moss_floor, root_tangle], from: X20, to: AP29}
+
+labels:
+  - {text: West Wood, at: [8.6, 17.6], size: 16}
+  - {text: Heart Grove, at: [17.6, 16.4], size: 16}
+  - {text: East Wood, at: [36.6, 25.2], size: 16}
+  - {text: Old Ruins, at: [43.0, 26.2], size: 14}
+  - {text: The Brook, at: [21.0, 23.4], size: 14, angle: -90}
+  - {text: The Falls, at: [21.0, 6.4], size: 11}
+  - {text: Council Hall, at: [24.9, 13.6], size: 12}
+  - {text: Moonwell, at: [22.8, 10.3], size: 10}
+  - {text: Falls Bath, at: [18.3, 10.3], size: 10}
+  - {text: Platform House, at: [17.5, 10.75], size: 10}
+  - {text: Lantern Market, at: [28.5, 10.7], size: 11}
+  - {text: Library, at: [34.0, 10.75], size: 10}
+  - {text: Living Gate, at: [27.2, 31.75], size: 10}
+  - {text: Elk Stables, at: [26.2, 23.75], size: 10}
+  - {text: Archery Lodge, at: [2.6, 29.4], size: 10}
+  - {text: Range, at: [2.5, 20.0], size: 9, angle: 90}
+  - {text: Bowyer, at: [6.0, 22.9], size: 10}
+  - {text: Woodcarver, at: [11.0, 26.4], size: 10}
+  - {text: Pod, at: [10.5, 10.8], size: 9}
+  - {text: Lookout, at: [14.0, 14.5], size: 9}
+  - {text: Greenhouse, at: [39.0, 13.7], size: 10}
+  - {text: Burrow Home, at: [36.0, 18.7], size: 10}
+  - {text: Mushroom House, at: [31.4, 24.4], size: 9}
+  - {text: Druid Circle, at: [43.5, 16.7], size: 11}
+  - {text: Hollow Trunk, at: [16.0, 16.9], size: 9}
+
+lighting:
+  lights:
+    - {at: [28.5, 12.6], bright: 3, dim: 6}
+    - {at: [17.5, 13.5], bright: 2, dim: 4}
+    - {at: [34.0, 13.0], bright: 2, dim: 4}
+    - {at: [14.5, 12.5], bright: 1.5, dim: 3}
+    - {at: [20.5, 12.5], bright: 1.5, dim: 3}
+    - {at: [25.5, 12.5], bright: 1.5, dim: 3}
+    - {at: [31.5, 12.5], bright: 1.5, dim: 3}
+    - {at: [29.5, 15.5], bright: 1.5, dim: 3}
+    - {at: [10.5, 11.5], bright: 1.5, dim: 3}
+    - {at: [12.5, 13.5], bright: 1.5, dim: 3}
+    - {at: [24.5, 16.5], bright: 2, dim: 4}
+    - {at: [22.5, 16.4], bright: 1.5, dim: 3}
+    - {at: [26.5, 19.7], bright: 1.5, dim: 3}
+    - {at: [22.4, 31.5], bright: 1.5, dim: 3}
+    - {at: [25.6, 30.5], bright: 1.5, dim: 3}
+    - {at: [23.0, 9.0], bright: 1, dim: 3}
+    - {at: [35.8, 20.5], bright: 1.5, dim: 3}
+    - {at: [34.6, 21.6], bright: 1, dim: 2}
+    - {at: [13.6, 16.4], bright: 1, dim: 2}
+    - {at: [6.0, 24.0], bright: 1.5, dim: 3}
+    - {at: [2.6, 28.2], bright: 1.5, dim: 3}
+    - {at: [43.5, 18.8], bright: 1, dim: 3}
+    - {at: [29.4, 5.4], bright: 2, dim: 4}
+    - {at: [44.6, 32.5], bright: 0.5, dim: 1}
+    - {at: [35.4, 25.6], bright: 0.5, dim: 1}
+  note: "Night. The lantern bridges 30 ft up glow; the forest floor below and beyond the dashed lines is dark."
+
+light: {vignette: 0.3}
+
+layout:
+  cartouche: A1-K3
+  scale: AM1-AT5
+
+beginner:
+  callouts:
+    - {near: N10-P11, text: "Platforms are 30 ft up: the contour layer (06) marks raised pieces with +30 ft."}
+    - {near: AF25-AG26, text: "Undergrowth is difficult terrain and lightly obscures; roots are difficult terrain."}
+    - {near: K15-L17, text: "Climbing a trunk without a ladder takes extra movement - ask your DM."}
+    - {near: S25-T27, text: "The brook is shallow: difficult terrain. The log bridge and the forest track are normal ground."}
+    - {near: AC7-AE9, text: "The rock step is 10 ft high. Walk round it in the west or east, or climb."}
+
+secrets:
+  - {id: S1, at: P20, text: "Hidden stair in the hollow trunk (P18-Q19). Between two roots on the south side a slab of bark turns on a wooden pin. DC 15 Wisdom (Perception), or automatic for a creature that watches an elf go in. A spiral stair, 1 square wide, climbs 30 ft inside the living wood to a rope hatch below the platform house; it is the only way up that is not watched by the ranger."}
+  - {id: T1, at: AF13, text: "Collapsing sky bridge (AE13-AG13). Something has gnawed the ropes on the library side. DC 14 Wisdom (Perception) or a glance from below in daylight to see it. When a second Medium creature steps on the bridge the ropes part: DC 13 Dexterity saving throw or fall 30 ft (3d6 bludgeoning). On a success the creature hangs from the ropes and can climb with its next action."}
+  - {id: T2, at: AR19, text: "Ward of the druid circle (AQ18-AS20). Whoever crosses the ring of stones with drawn metal wakes it: vines grip all creatures in the circle, DC 13 Strength saving throw or restrained until the end of their next turn, and the bell in the old tree calls the human druid. DC 13 Intelligence (Nature) to read the warning in the rune stones."}
+
+encounters:
+  - {key: owlbear, at: AM28}
+  - {key: twig_blight, at: AH25}
+  - {key: twig_blight, at: AL24}
+  - {key: twig_blight, at: AO25}
+  - {key: twig_blight, at: AJ28}
+  - {key: giant_spider, at: AK10}
+  - {key: elf_ranger, at: M15}
+  - {key: human_druid, at: AR22}
+  - {key: herbalist, at: AN18}
+party:
+  - {id: P, at: X34}
+encounter_text: >-
+  The village asks for help, but the two people who should lead it do not speak to each other. The elf ranger wants the
+  owlbear at the old ruins killed; the human druid knows that it only guards a nest and that the real trouble is the
+  brood of twig blights that spreads from the ruins. The herbalist in the greenhouse has seen both. Whoever goes east
+  along the ground path meets the blights first: they stand still in the undergrowth and look like dead shrubs (DC 13
+  Wisdom (Perception)). The owlbear defends 30 ft around the ruins and does not follow over the path. Whoever takes the
+  high way to the library walks into the web of the giant spider, which has gnawed the bridge (T1) and waits in the
+  crown to the east of the library.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_forest.yaml",
+#  "items": [
+#   {"id": "maps:village_forest", "name": "Highbough", "kind": "map", "preview": "dnd-maps/previews/village_forest_player.png", "description": "Lantern bridges in the crowns, an old quarrel among the roots", "uses": {"detail:elf_ranger": 1, "detail:giant_spider": 1, "detail:herbalist": 1, "detail:human_druid": 1, "detail:owlbear": 1, "detail:twig_blight": 4, "village:forest_archery_lodge": 1, "village:forest_bowyer": 1, "village:forest_burrow_home": 1, "village:forest_council_hall": 1, "village:forest_druid_circle": 1, "village:forest_elk_stables": 1, "village:forest_great_trunk": 8, "village:forest_greenhouse": 1, "village:forest_hedge_wall": 8, "village:forest_lantern_market": 1, "village:forest_library_tree": 1, "village:forest_living_gate": 1, "village:forest_moonwell": 1, "village:forest_mushroom_house": 1, "village:forest_overgrown_ruins": 1, "village:forest_platform_house": 1, "village:forest_pod_dwelling": 1, "village:forest_ranger_lookout": 1, "village:forest_sky_bridge": 5, "village:forest_waterfall_bath": 1, "village:forest_woodcarver": 1},
+#    "tags": {
+#     "environment": ["forest", "ruins", "urban", "water"]}}
+#  ]}
+# ///

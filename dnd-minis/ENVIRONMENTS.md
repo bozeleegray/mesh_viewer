@@ -352,6 +352,7 @@ Figures tagged `any` are listed once, at the end.
 | Set animal | `set_animal` | monster | M | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -563,6 +564,7 @@ Figures tagged `any` are listed once, at the end.
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
@@ -693,6 +695,7 @@ Figures tagged `any` are listed once, at the end.
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tenome | `tenome` | monster | M | repo |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -808,6 +811,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -854,6 +858,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettercap | `ettercap` | monster | M | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -892,6 +897,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -1188,6 +1194,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
@@ -1207,6 +1214,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Centipede | `giant_centipede` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -1263,6 +1271,7 @@ Figures tagged `any` are listed once, at the end.
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
@@ -1270,6 +1279,7 @@ Figures tagged `any` are listed once, at the end.
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Knight | `knight` | npc | M | assigned |
 
 ## sewer
 
@@ -1417,6 +1427,7 @@ Figures tagged `any` are listed once, at the end.
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
@@ -1477,6 +1488,7 @@ Figures tagged `any` are listed once, at the end.
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Taotie | `taotie` | monster | L | repo |
 | Tesso | `tesso` | monster | M | repo |
 | Tzitzimitl | `tzitzimitl` | monster | M | repo |
@@ -1538,6 +1550,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
@@ -1664,6 +1677,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
@@ -1788,6 +1802,7 @@ Figures tagged `any` are listed once, at the end.
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
 | Hunter | `hunter` | npc | M | assigned |
 | Innkeeper | `innkeeper` | npc | M | assigned |
+| Knight | `knight` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |

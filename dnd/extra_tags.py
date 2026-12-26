@@ -110,7 +110,7 @@ REPO = {
     "futakuchi_onna": "urban",
 }
 
-# Village sets: key prefix -> (set name, environments). Unprefixed buildings are the first village set (#76).
+# Village sets: key prefix -> (set name, environments). build_index.py stops at a building with any other prefix.
 BUILDING_SETS = {
     "arctic": ("arctic", "arctic"), "coast": ("coastal", "coast"), "desert": ("desert", "desert"),
     "forest": ("forest", "forest"), "mtn": ("mountain", "mountain"), "swamp": ("swamp", "swamp"),
@@ -118,9 +118,16 @@ BUILDING_SETS = {
     "jungle": ("jungle", "jungle urban"), "ud": ("underdark", "underdark urban"),  # Jungle Temple City, Underdark Cavern City
     "hell": ("infernal", "nine-hells urban"),  # Infernal Citadel
     "ruin": ("ruins", "ruins sewer"),  # Fallen City and Sewers
+    "steppe": ("steppe", "grassland"),  # Steppe Nomad Camp
     "eth": ("ethereal", "ethereal-plane astral-plane"),  # Ethereal Mist Village
-    "": ("rustic", "urban"),
+    # planned sets, environments as in their tracking issues (#141, #189, #1518, #1540, #1561, #1582, #1603)
+    "gothic": ("gothic", "shadowfell tomb"), "war": ("warcamp", "hills"),
+    "river": ("river", "water grassland"),
+    "isle": ("island", "coast water"), "reef": ("underwater", "water plane-of-water"), "fey": ("feywild", "feywild"),
+    "cog": ("clockwork", "laboratory urban"),
 }
+# The first village set, whose keys have no prefix: tagged as "rustic".
+FIRST_SET = {"cottage", "tavern", "general_store", "forge", "temple", "watchtower", "well", "market_stall"}
 # Added when the word occurs in the display name of a building.
 BUILDING_WORDS = {
     "ruin": "ruins", "temple": "temple", "shrine": "temple", "cathedral": "temple", "chapel": "temple",
@@ -132,11 +139,13 @@ PROPS = {"gravestones": "tomb", "tree": "forest"}  # every other prop: "any"
 MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
     "camp_bandit": "forest", "canyon_desert": "desert ruins tomb", "cave_limestone": "caves water",
     "cave_sea": "coast caves water", "crypt_barrow": "grassland tomb",
+    "village_capital": "urban", "village_japan": "grassland urban water", "village_jungle": "jungle ruins urban",
     "mine_abandoned": "caves mountain", "river_ford": "grassland forest water", "pass_mountain": "arctic mountain",
     "ruin_watchtower": "grassland hills ruins", "trail_forest_ambush": "forest",
     "underworld_chasm": "underdark caves water", "underworld_fungal": "underdark caves", "village_rustic": "urban",
     "village_infernal": "nine-hells urban",
     "village_arctic": "arctic coast urban", "village_coastal": "coast caves urban", "village_desert": "desert ruins urban",
+    "village_forest": "forest ruins urban water", "village_mountain": "hills mountain urban", "village_swamp": "swamp urban water",
 }
 
 # key -> SRD stat block (name as in dnd/srd_monsters.json), where engrave.py's hit points come from a stat block
