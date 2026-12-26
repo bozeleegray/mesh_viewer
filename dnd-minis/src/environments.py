@@ -212,6 +212,7 @@ ENVIRONMENTS = {
     "alchemist": ("assigned", ["urban"]),
     "drow_tutor": ("assigned", ["underdark", "urban"]),
     "town_crier": ("assigned", ["urban"]),
+    "court_herald": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "long_road_trader": ("assigned", ["grassland"]),
