@@ -1,15 +1,12 @@
-"""Town Crier (#1720), Medium NPC, 25 mm base: a stout crier in full voice, the bell swung high and the news unrolled.
+"""Town Crier (#1720), Medium NPC, 25 mm base: a stout man in full voice, the bell swung high and the news unrolled.
 
-Chest out and chin up, he roars at the square. The bell is at the top of its swing, mouth to the sky with the clapper thrown
-against its wall. The other hand holds the scroll by its rod, and the news is so long that it runs down to the cobbles and
-away over them, where a pigeon has come to read it.
+He leans back behind his belly with his chin up and his mouth wide open. The right hand swings a handbell mouth up, the
+clapper thrown against its lip; the left holds out the top roller of a scroll so long that it reaches the street and
+runs on over the cobbles. A dog howls along with the bell and the pigeon on the notice post is about to leave.
 
-Clothes: a long double-breasted coat (`Coat`, an elliptical profile swept up the body) with braided edges, lapels over a
-ruffled jabot, pocket flaps, a back vent and wide turned-back cuffs; stockings and buckled shoes; a tricorn, built as a
-round brim folded up along three chords, over a powdered wig with side rolls and a tied queue. A baldric carries the staff
-of office across his back.
-
-Base: domed cobbles, a notice post with nailed papers, a second pigeon hunched on top of it against the noise.
+Clothes: tricorn over a powdered wig with side rolls and a ribboned queue, neckcloth, long frogged coat (`Coat`, an elliptical
+profile swept up a leaning centre line) with deep cuffs, breeches, stockings, buckled shoes. The staff of office hangs
+across the back from a baldric.
 
 Townsfolk NPC; the SRD has no town crier, so the base carries the Commoner stand-in (HP 4).
 
@@ -21,8 +18,8 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from detailkit import config
-from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Cone, Ellipsoid, Field, Func, Local, Sphere, field_from_ops, frame, rot_matrix, smax
+from detailkit.bases import _voronoi_height, base_dims, bevel_base
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise2, Sphere, field_from_ops, frame, rot_matrix, smax
 from detailed.bandit_kit import grip_ops, head_ops
 from detailed.biped import grad
 from detailed.canine import _n
@@ -31,31 +28,31 @@ from detailed.human import Union, two_bone
 from detailed.lighthouse_keeper import Disc
 from detailed.undead import Tube, spline
 
-META = {"name": "Town Crier", "diam": 25.0, "size": "M", "height": 28.0, "color": (150, 88, 78)}
+META = {"name": "Town Crier", "diam": 25.0, "size": "M", "height": 24.6, "color": (150, 92, 84)}
 TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "town crier",
-        "weapons": ["none"], "gear": ["handbell", "scroll", "staff of office", "baldric"], "armor": "none",
-        "features": ["tricorn hat", "powdered wig", "buttoned coat", "jabot", "buckled shoes", "open mouth", "notice post", "pigeons", "cobblestones"],
-        "pose": "shouting, bell swung high, a long scroll unrolled to the ground"}
+        "weapons": ["none"], "gear": ["handbell", "scroll", "staff of office", "notice post"], "armor": "none",
+        "features": ["tricorn hat", "powdered wig", "frogged coat", "howling dog", "pigeon", "cobblestones"],
+        "pose": "crying the news, bell swung high, a long scroll unrolled to the ground"}
 H = base_dims(META["diam"])[1]
 UP = np.array([0, 0, 1.0])
-FLOOR = 0.35
-CROWN = None
+FLOOR = 0.45  # cobble tops above the base top
 
 
 def V(x, y, z):
     return np.array([x, y, H + z], float)
 
 
-HEAD_C, HS = V(-0.1, -0.75, 24.0), 1.14
-HEAD_R = rot_matrix(-9, 3, -10)
-BELL_HAND, BELL_D = V(-7.3, -1.7, 26.4), _n((-0.34, -0.3, 0.9))
-SCROLL_HAND = V(6.9, -4.7, 19.2)
-SCROLL_A = math.radians(-8)
-SF = np.array([math.sin(SCROLL_A), -math.cos(SCROLL_A), 0])  # the way the sheet faces and runs out
-SW = np.array([math.cos(SCROLL_A), math.sin(SCROLL_A), 0])  # across the sheet
+HEAD_C, HS = V(0.15, 0.55, 21.0), 1.12
+HEAD_R = rot_matrix(-13, 4, 12)
+BELL_HAND = V(-5.7, -1.3, 22.0)
+BELL_D = _n((-0.5, -0.5, 0.72))
+YAW = 14.0  # the scroll faces a little to his left
+SHEET = Local(V(6.05, -4.9, 0), rot_matrix(0, 0, YAW))  # x across the sheet, -y its outer face
+ROLL_Z, SHEET_W = 15.2, 1.95
+SCROLL_HAND = SHEET.p((-SHEET_W - 1.2, 0, ROLL_Z))
 # rows: z, half-width x, half-depth y, centre x, centre y
-COAT = np.array([(5.2, 5.3, 4.9, 0.0, 0.75), (8.0, 4.75, 4.4, 0.0, 0.5), (10.8, 4.3, 4.05, 0.0, 0.1), (13.2, 4.45, 4.3, 0.0, -0.2),
-                 (16.0, 4.2, 3.8, 0.0, 0.05), (18.6, 4.0, 3.2, 0.0, 0.3), (20.3, 3.3, 2.6, 0.0, 0.25), (21.8, 1.9, 1.9, 0.0, 0.0)])
+COAT = np.array([(3.6, 5.0, 4.5, 0, 0.75), (6.5, 4.45, 4.0, 0, 0.55), (9.0, 3.95, 3.65, 0, 0.1), (11.0, 3.95, 3.8, 0, -0.2), (12.8, 3.8, 3.6, 0, -0.05),
+                 (14.8, 3.55, 2.95, 0, 0.45), (16.3, 3.1, 2.3, 0, 0.75), (17.5, 2.0, 1.7, 0, 0.8), (18.6, 1.3, 1.3, 0, 0.7)])
 RX, RY, CX, CY = (PchipInterpolator(COAT[:, 0], COAT[:, i]) for i in range(1, 5))
 
 
@@ -64,43 +61,43 @@ def to_local(L, X, Y, Z):
     return tuple(sum(L.R[i, k] * d[i] for i in range(3)) for k in range(3))
 
 
-def step(x, w):
-    t = np.clip(x / w + 0.5, 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-# ------------------------------------------------------------------ legs
+# ------------------------------------------------------------------ legs and shoes
 def legs(f):
-    """Breeches, stockings with a turned calf, buckled shoes; the left foot forward."""
-    rf = config.r_feature
-    for sx, hip, knee, ankle, yaw in ((-1, V(-1.9, 0.6, 10.5), V(-2.4, 0.1, 6.6), V(-2.6, 1.3, 2.0), -24),
-                                      (1, V(1.9, 0.5, 10.5), V(2.2, -1.5, 6.7), V(2.3, -1.5, 2.0), 14)):
+    for hip, knee, ankle, fwd in ((V(-1.7, 0.2, 9.0), V(-2.3, -1.3, 5.7), V(-2.5, -1.2, FLOOR + 1.7), (-0.35, -1.0)),
+                                  (V(1.7, 0.5, 9.0), V(2.2, 0.2, 5.6), V(2.3, 1.5, FLOOR + 1.7), (0.4, -1.0))):
+        f.add(Union([Cone(hip, knee, 2.0, 1.4)], 0.3), k=0.3)
         d = _n(ankle - knee)
-        L = Local(np.array([ankle[0], ankle[1], H + FLOOR - 0.08]), rot_matrix(0, 0, yaw))
-        f.add(Union([Cone(hip, knee, 2.1, 1.45), Cone(knee, ankle, 1.2, 0.82), Ellipsoid(knee + (ankle - knee) * 0.38 + np.array([0, 0.35, 0]), (1.3, 1.3, 1.9))], 0.45), k=0.2)
-        f.add(Torus(knee + d * 0.75, d, 1.22, rf(0.34)), k=config.fdm_pick(0.08, 0.2))  # knee band
-        f.add(Union([L.cone((0, 0.1, 1.0), (0, 0.05, 1.9), 1.0, 0.95), L.ell((0, -0.95, 0.85), (1.1, 1.9, 0.85)), L.ell((0, -2.1, 0.75), (1.05, 0.95, 0.72))], 0.4), k=0.06)
-        f.add(L.box((0, -1.05, 0.22), (1.0, 1.85, 0.28), 0.27), k=0.05)  # sole
-        f.add(L.box((0, 0.75, 0.4), (0.92, 0.55, 0.45), 0.2), k=0.05)  # heel
-        t = L.R @ rot_matrix(28, 0, 0)
-        f.add(L.box((0, -0.95, 1.72), (0.72, 0.62, 0.36), 0.15, rot_matrix(28, 0, 0)), k=0.08)  # tongue and buckle
-        if not config.FDM:
-            f.sub(Local(L.p((0, -0.95, 1.72)), t).box((0, 0, 0.42), (0.44, 0.34, 0.2), 0.06), k=0.03)
+        f.add(Torus(knee + d * 0.5, d, 1.02, config.fdm_pick(0.34, 0.42)), k=0.1)  # knee band of the breeches
+        calf = knee + (ankle - knee) * 0.42 + np.array([0, 0.28, 0])
+        f.add(Union([Cone(knee, calf, 1.05, 1.18), Cone(calf, ankle, 1.18, 0.8)], 0.3), k=0.12)
+        shoe(f, ankle, fwd)
+
+
+def shoe(f, ankle, fwd):
+    w = _n((fwd[0], fwd[1], 0))
+    L = Local(np.array([ankle[0], ankle[1], H + FLOOR - 0.12]), np.stack([np.cross(w, UP), w, UP], 1))  # y is forward
+    f.apply_ops([("add", L.ell((0, 0.9, 0.95), (1.02, 2.1, 0.85)), 0.35), ("add", L.ell((0, 2.1, 0.72), (1.0, 1.05, 0.62)), 0.35),
+                 ("add", L.cone((0, -0.1, 1.0), (0, 0, 2.0), 1.0, 0.92), 0.3),
+                 ("add", L.box((0, 1.15, 0.24), (0.98, 2.05, 0.25), 0.15), 0.08), ("add", L.box((0, -0.45, 0.3), (0.85, 0.7, 0.5), 0.15), 0.1)])
+    t = rot_matrix(-32, 0, 0)
+    f.add(L.box((0, 1.0, 1.85), (0.62, 0.3, 0.85), 0.2, rot_matrix(-25, 0, 0)), k=0.1)  # tongue
+    f.add(L.box((0, 1.5, 1.55), (0.85, 0.62, 0.3), 0.12, t), k=0.05)  # buckle
+    if not config.FDM:
+        f.sub(L.box((0, 1.6, 1.86), (0.5, 0.3, 0.2), 0.08, t), k=0.04)
 
 
 # ------------------------------------------------------------------ coat
-def lapel_edge(z):
-    """Half-angle of the coat's V opening at the chest."""
-    return np.interp(z, [15.2, 16.5, 19.0, 20.5], [0.0, 0.16, 0.46, 0.75])
-
-
 def hem_z(th):
-    return 5.5 + 0.12 * np.sin(4 * th + 1) + 4.3 * np.exp(-(np.abs(th - 0.03) / 0.42) ** 2.6)
+    """Hem of the skirts: cut away from the waist in front, a vent at the back."""
+    a = np.abs(th)
+    z = 3.75 + 0.14 * np.sin(4 * th + 1)
+    z = z + 5.6 * np.clip(1 - (a / 0.62) ** 1.5, 0, 1) ** 0.8
+    return z + config.fdm_pick(3.2, 0.0) * np.clip(1 - (math.pi - a) / 0.13, 0, 1)
 
 
 class Coat(Func):
     def __init__(self):
-        super().__init__(self._d, V(-6.6, -6.0, 5.0), V(6.6, 7.0, 22.3))
+        super().__init__(self._d, V(-6.6, -6.0, 2.6), V(6.6, 6.8, 18.8))
 
     def _d(self, X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
@@ -109,455 +106,488 @@ class Coat(Func):
         x, y = X - CX(z), Y - CY(z)
         th, r = np.arctan2(x, -y), np.sqrt(x * x + y * y)
         rc = 1.0 / np.sqrt((np.sin(th) / rx) ** 2 + (np.cos(th) / ry) ** 2)
-        near = np.clip((r - 1.2) / 0.8, 0, 1)
-        low = np.clip((10.8 - z) / 4.5, 0, 1)
-        side = np.clip(np.abs(th) - 0.5, 0, 0.5) * 2
-        rc = rc + near * low * side * (0.34 * np.cos(10 * th + 0.7 * np.sin(2 * th)) + 0.12 * np.cos(5 * th))  # skirt folds
-        rc = rc - near * 0.22 * np.clip(1 - np.abs(z - 10.8) / 0.28, 0, 1)  # waist seam
-        # back vent
-        rc = rc - near * 0.4 * np.clip(1 - np.abs(np.abs(th) - math.pi) / 0.06, 0, 1) * np.clip((10.6 - z) / 0.5, 0, 1)
-        # lapped front edge, from the V down to the skirt opening
-        rc = rc + near * 0.2 * step(0.1 - np.abs(th - 0.06), 0.06) * np.clip((15.0 - z) / 0.5, 0, 1) * np.clip((z - 9.0) / 0.4, 0, 1)
-        # lapels: a raised flap either side of the sunken V
-        e = lapel_edge(z)
-        up = np.clip((z - 14.9) / 0.5, 0, 1) * np.clip((20.7 - z) / 0.3, 0, 1)
-        notch = np.where(np.abs(z - 18.7) < 0.22, 0.25, 0)
-        wide = np.interp(z, [15.0, 18.5, 20.5], [0.12, 0.5, 0.45]) - notch
-        a = np.abs(th)
-        rc = rc + near * up * (config.fdm_pick(0.42, 0.3) * step(a - e, 0.07) * step(e + wide - a, 0.07) - 0.3 * step(e - a, 0.07))
+        near = np.clip((r - 0.8) / 0.6, 0, 1)
+        low = np.clip((9.5 - z) / 5.0, 0, 1)
+        side = np.clip((np.abs(th) - 0.5) / 0.5, 0, 1)
+        rc = rc + near * low * side * (0.42 * np.cos(10 * th) + 0.16 * np.cos(5 * th + 1))
+        # overlapping front edge, and the pull of the buttons over the belly
+        rc = rc + near * 0.2 * np.clip((th + 0.05) / 0.05, 0, 1) * np.clip((0.75 - th) / 0.4, 0, 1) * np.clip((z - 8.6) / 0.5, 0, 1)
         hem = hem_z(th)
-        braid = np.clip(1.3 - np.abs(z - hem - 0.45) / 0.35, 0, 1)
-        rc = rc + config.fdm_pick(0.2, 0.1) * braid * near * np.clip((12 - z) / 2, 0, 1)
-        hem = hem + (9.4 - hem) * np.clip((rc - config.fdm_pick(1.25, 1.9) - r) / 0.8, 0, 1)  # hollow under the skirt
-        return smax(0.82 * (r - rc), np.maximum(0.6 * (hem + H - Z), Z - H - COAT[-1, 0]), 0.22)
+        hem = hem + (8.2 - hem) * np.clip((rc - config.fdm_pick(1.05, 2.2) - r) / 0.8, 0, 1)  # hollow under the skirts
+        slope = (hem_z(np.clip(th + 0.03, -math.pi, math.pi)) - hem_z(np.clip(th - 0.03, -math.pi, math.pi))) / (0.06 * np.maximum(rc, 1))
+        g = 1 / np.sqrt(1 + np.minimum(slope * slope, 60))  # the hem climbs steeply up the front edges
+        rc = rc + 0.2 * np.clip((1 - np.abs((z - hem) * g - 0.55) / 0.3) * 3, 0, 1) * near * np.clip((8.6 - z) / 0.5, 0, 1)  # braid along the edge
+        return smax(0.82 * (r - rc), np.maximum(0.9 * g * (hem + H - Z), Z - H - COAT[-1, 0]), 0.22)
 
 
-def on_coat(f, deg, z):
+def on_coat(f, deg, z, t_max=6.5):
     a = math.radians(deg)
-    q = f.surface_point(V(float(CX(z)), float(CY(z)), z), np.array([math.sin(a), -math.cos(a), 0]), t_max=7.5)
+    q = f.surface_point(V(float(CX(z)), float(CY(z)), z), np.array([math.sin(a), -math.cos(a), 0]), t_max=t_max)
     return q, grad(f, q)
 
 
-def facing(q, n):
-    """Local frame on a surface: x across, -y outward, z up."""
-    n = _n(n * np.array([1, 1, 0.0]))
-    return Local(q, np.stack([np.cross(-n, UP), -n, UP], 1))
+def baldric_path(f, n=61):
+    """Centre line of the baldric, from the left shoulder to the right hip and up the back: on the bare coat, lifted
+    clear of the frogging so that it lies flat over it."""
+    path = [(100, 16.7), (62, 16.1), (40, 14.9), (18, 13.2), (-6, 11.6), (-32, 10.4), (-62, 9.6), (-95, 9.3), (-130, 9.9), (-158, 11.3), (-185, 13.2), (-215, 15.2), (-245, 16.5)]
+    t = np.linspace(0, len(path) - 1, n)
+    a, z = (PchipInterpolator(range(len(path)), [p[i] for p in path])(t) for i in (0, 1))
+    out = []
+    for u, v in zip(a, z):
+        q, m = on_coat(f, u, v)
+        out.append(q + m * 0.34 * np.clip((50 - abs(u - 5)) / 15, 0, 1))
+    return out
 
 
 def clothes(f):
     f.add(Coat(), k=0.1)
     fat = config.fdm_pick(0.0, 0.1)
-    # two rows of buttons
-    for z in (10.0, 11.9, 13.4, 14.9):
-        for a in (-19, 24):
-            q, n = on_coat(f, a, z)
-            f.add(Ellipsoid(q + n * 0.05, (0.46 + fat, 0.46 + fat, 0.32 + fat), np.stack(frame(n), 1)), k=0.04)
-    # pocket flaps, each with three buttons
-    for a in (-74, 74):
-        q, n = on_coat(f, a, 9.2)
-        L = facing(q, n)
-        f.add(L.box((0, 0.05, 0), (1.35, 0.42, 0.62), 0.2), k=0.06)
+    strap = baldric_path(f)
+    # frogging: a bar of braid with a loop at each end, a ball button in the middle
+    rows = config.fdm_pick((9.4, 10.9, 12.4, 13.9, 15.3), (9.6, 11.8, 14.0))
+    for z in rows:
+        w = float(np.interp(z, [9, 15.4], [24, 30]))
+        P = [on_coat(f, 1 + a, z + 0.25 * (a / w) ** 2)[0] for a in np.linspace(-w, w, 15)]
+        f.add(Tube(P, [0.3 + fat * 1.5] * 15), k=0.04)
+        for e in (P[0], P[-1]):
+            f.add(Sphere(e, 0.48 + fat), k=0.05)
+        q, n = on_coat(f, 1, z)
+        f.add(Sphere(q + n * 0.12, 0.5 + fat), k=0.04)
+    # pocket flaps with buttons, coat-tail buttons at the back of the waist
+    for sx in (-1, 1):
+        q, n = on_coat(f, sx * 66, 8.4)
+        n = _n((n[0], n[1], 0.15))
+        B = Local(q, np.stack([np.cross(UP, -n), -n, _n(np.cross(np.cross(UP, -n), -n))], 1))
+        f.add(B.box((0, 0, 0), (1.35, 0.42, 0.7), 0.2), k=0.06)
         if not config.FDM:
-            for x in (-0.85, 0, 0.85):
-                f.add(L.sphere((x, -0.36, -0.2), 0.24), k=0.04)
-    for a in (168, -168):  # buttons over the back vent
-        q, n = on_coat(f, a, 11.3)
-        f.add(Sphere(q, 0.42 + fat), k=0.05)
-    # baldric: left shoulder to right hip and up the back
-    path = [(84, 19.8), (52, 18.6), (28, 17.0), (5, 15.3), (-20, 13.7), (-45, 12.5), (-75, 11.7), (-105, 11.8), (-135, 13.0), (-165, 15.2), (-195, 17.3), (-230, 19.0), (-276, 19.8)]
-    t = np.linspace(0, 12, 61)
-    P = [on_coat(f, a, z) for a, z in zip(np.interp(t, range(13), [p[0] for p in path]), np.interp(t, range(13), [p[1] for p in path]))]
-    Q = np.array([q for q, _ in P])
-    pad = np.pad(Q, ((2, 2), (0, 0)), mode="edge")
-    Q = sum(pad[i:i + len(Q)] for i in range(5)) / 5  # taut leather bridges the hollows
-    for dz in (-0.5, -0.17, 0.17, 0.5):
-        f.add(Tube([q + n * 0.08 + UP * dz for q, (_, n) in zip(Q, P)], [0.36 + fat] * len(P)), k=0.05)
-    q, n = on_coat(f, 10, 15.7)
-    L = facing(q, n)  # badge of office on the strap
-    u = -L.R[:, 1]
-    f.add(Disc(q - u * 0.3, q + u * 0.42, 0.98), k=0.05)
-    f.add(Torus(q + u * 0.42, u, config.fdm_pick(0.82, 0.7), config.fdm_pick(0.2, 0.42)), k=0.04)
-    f.add(Sphere(q + u * 0.3, 0.42), k=0.05)
-    # jabot: ruffles falling from the cravat
-    f.add(Union([Torus(V(0, -0.3, 21.4), _n((0, -0.2, 1)), 1.65, 0.62), Torus(V(0, -0.35, 22.1), _n((0, -0.2, 1)), 1.5, 0.5)], 0.1), k=0.1)
-    for i, (z, w) in enumerate(((20.6, 0.95), (19.6, 1.2), (18.5, 1.1), (17.5, 0.8))):
-        q, n = on_coat(f, 0, z)
-        aa = np.linspace(-1, 1, 21)
-        ruf = [q + np.array([w * s, 0.32 * s * s, 0]) + n * (0.12 + config.fdm_pick(0.16, 0.05) * math.cos(9 * s + i)) - UP * (0.3 - 0.22 * s * s) for s in aa]
-        f.add(Tube(ruf, [config.fdm_pick(0.36, 0.52)] * 21), k=0.06)
-        f.add(Ellipsoid(q + UP * 0.15, (w * 0.95, 0.45, 0.62)), k=0.1)
+            f.add(B.sphere((0, -0.4, -0.15 * B.R[2, 2]), 0.3), k=0.04)
+        q, n = on_coat(f, 180 - sx * 24, 10.0)
+        f.add(Sphere(q + n * 0.05, 0.48 + fat), k=0.05)
+    # baldric carrying the staff
+    for dz in (-0.4, 0.0, 0.4):
+        f.add(Tube([q + UP * dz for q in strap], [0.4 + fat] * len(strap)), k=0.1)
+    # neckcloth: a wrapped stock and a two-tier fall of lace
+    N = V(0.1, 0.45, 18.0)
+    for dz, r in ((-0.35, 1.72), (0.3, 1.66), (0.9, 1.6)):
+        f.add(Torus(N + np.array([0, -0.12 * dz, dz]), _n((0, -0.15, 1)), r, config.fdm_pick(0.42, 0.6)), k=config.fdm_pick(0.12, 0.3))
+    for z0, ln, w in ((15.75, 1.7, 1.25), (17.0, 1.6, 1.0)):
+        q, n = on_coat(f, 0, z0)
+        n = _n((0, -1, 0.35))
+        u = np.array([1.0, 0, 0])
+        for i in range(5):  # pleats fanning out
+            s = (i - 2) / 2
+            f.add(Cone(q + UP * 0.6 + n * 0.1 + u * s * w * 0.35, q - UP * (ln - 0.6 - 0.25 * abs(s)) + n * 0.3 + u * s * w, config.fdm_pick(0.34, 0.5), config.fdm_pick(0.42, 0.62)), k=config.fdm_pick(0.05, 0.2))
+    # turned-down collar
+    L = Local(V(0, 0.8, 17.2), np.stack(frame(_n((0, -0.12, 1)), up=(0, 1.0, 0)), 1))
+
+    def collar(X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        x, y, z = X - L.c[0], Y - L.c[1], Z - L.c[2]
+        th, r = np.arctan2(x, -y), np.hypot(x / 1.12, y)
+        gap = (0.52 - np.abs(th)) * r  # open at the throat
+        return smax((np.abs(r - 2.3 + 0.34 * z) - config.fdm_pick(0.42, 0.72)) * 0.85, np.maximum(np.maximum(z - 1.0, -0.9 - z), gap), 0.25)
+    f.add(Func(collar, L.c - 3.6, L.c + 3.6), k=0.1)
 
 
 # ------------------------------------------------------------------ arms
 def arms(f):
-    for sx, S, hand, pole in ((-1, V(-3.7, 0.2, 19.3), BELL_HAND, (-0.9, 0.5, -0.4)), (1, V(3.7, 0.2, 19.3), SCROLL_HAND, (0.9, 0.5, -1.0))):
-        E, W = two_bone(S, hand, 5.0, 4.9, pole)
+    for sx, S, hand, axis, l1, l2, pole in ((-1, V(-3.0, 0.7, 15.9), BELL_HAND, BELL_D, 4.4, 4.7, (-1.0, 0.5, -0.3)),
+                                            (1, V(3.0, 0.7, 15.9), SCROLL_HAND, SHEET.R[:, 0], 4.3, 4.4, (1.0, 0.1, -0.75))):
+        E0, _ = two_bone(S, hand, l1, l2, pole)
+        fo = _n(hand - E0)
+        out = _n(-fo + (UP * 0.9 if sx > 0 else np.array([-0.2, 0.5, 0])))  # back of the hand continues the forearm
+        out = _n(out - axis * (out @ axis))
+        wrist = hand + out * 0.95 - fo * 0.55
+        E, W = two_bone(S, wrist, l1, l2 - 0.8, pole)
         d, e = _n(W - E), _n(E - S)
-        wr = W - d * 1.0
-        f.add(Union([Sphere(S, 1.95), Cone(S, E, 1.85, 1.4), Cone(E, wr - d * 0.6, 1.4, 1.2)], 0.5), k=0.45)
-        inn = _n(_n(S - E) + d)
-        u = _n(np.cross(d, inn))
-        for t, r in ((0.75, 0.24), (1.6, 0.2)):  # creases in the crook of the elbow
-            for ax in (d, -e):
-                m = _n(inn - ax * (inn @ ax))
-                f.sub(Tube([E + ax * t + (m * math.cos(a) + u * math.sin(a)) * 1.46 for a in np.linspace(-1.1, 1.1, 9)], np.interp(np.linspace(-1, 1, 9), [-1, 0, 1], [0.08, r, 0.08])), k=0.18)
-        c0 = E + d * 1.7
-        f.add(Disc(c0, wr - d * 0.45, 1.72, 1.98, 0.2), k=0.05)  # turned-back cuff
+        f.add(Union([Sphere(S, 1.75), Cone(S, E, 1.7, 1.35), Cone(E, W - d * 1.6, 1.35, 1.2)], 0.35), k=0.4)
+        u = _n(np.cross(e, d))
+        for t, r in ((0.6, 0.2), (1.2, 0.18), (1.8, 0.15)):  # creases in the crook of the elbow
+            f.sub(Torus(S + (E - S) * (1 - 0.2 * t), _n(e + u * 0.25 + d * 0.3), 1.52, r), k=0.22)
+        # deep turned-back cuff with braid and buttons
+        a, b = W - d * 2.5, W - d * 0.75
+        f.add(Disc(a, b, 1.75, 1.6, ease=0.25), k=0.06)
+        f.add(Torus(a + d * 0.3, d, 1.7, config.fdm_pick(0.22, 0.3)), k=0.05)
         if not config.FDM:
-            f.sub(Disc(wr - d * 0.62, wr + d * 0.3, 1.35, 1.45), k=0.1)
-        f.add(Torus(c0 + d * 0.1, d, 1.62, config.fdm_pick(0.26, 0.34)), k=0.05)  # braid
-        v = _n(np.cross(d, UP) * -sx + UP * 0.2)
-        for t in (0.55, 1.2):
-            q = c0 + d * t + v * (1.7 + 0.14 * t)
-            f.add(Sphere(q, 0.36 + config.fdm_pick(0, 0.12)), k=0.04)
-        f.add(Cone(wr - d * 1.2, hand - d * 0.5, 0.95, 0.72), k=0.08)
-        aa = np.linspace(0, 2 * math.pi, 41)  # shirt ruffle
-        uu, vv, _ = frame(d)
-        f.add(Tube([wr - d * (0.28 + 0.06 * math.sin(8 * a)) + (uu * math.cos(a) + vv * math.sin(a)) * (1.02 + 0.08 * math.cos(8 * a)) for a in aa], [config.fdm_pick(0.34, 0.5)] * 41), k=0.06)
-        if sx < 0:
-            f.apply_ops(grip_ops(hand, BELL_D, _n(wr - hand - BELL_D * ((wr - hand) @ BELL_D)), 0.5, s=1.15, nails=False))
-        else:
-            back = wr - hand
-            f.apply_ops(grip_ops(hand, SW, _n(back - SW * (back @ SW) + UP * 1.2), 0.75, s=1.15, thumb_end=-1, nails=False))
+            for g in (-0.55, 0.0, 0.55):
+                m = _n(np.cross(d, u) * math.cos(g * 1.4) + u * math.sin(g * 1.4))
+                for sg in (1, -1):
+                    f.add(Sphere(a + d * 1.05 + m * sg * 1.66, 0.3), k=0.03)
+        # lace at the wrist
+        for i in range(config.fdm_pick(11, 7)):
+            m = 2 * math.pi * i / config.fdm_pick(11, 7)
+            p1, p2, _ = frame(d)
+            r = p1 * math.cos(m) + p2 * math.sin(m)
+            f.add(Cone(W - d * 1.0 + r * 0.7, W - d * 0.1 + r * 1.05, config.fdm_pick(0.36, 0.55), config.fdm_pick(0.3, 0.55)), k=config.fdm_pick(0.05, 0.3))
+        f.add(Cone(W - d * 1.0, W + d * 0.35, 0.85, 0.75), k=0.15)
+        f.apply_ops(grip_ops(hand, axis, out, 0.6, s=1.2, thumb_end=1, nails=False))
 
 
-# ------------------------------------------------------------------ bell, scroll, staff
+# ------------------------------------------------------------------ bell
 def bell(f):
-    d = BELL_D
-    p = lambda t: BELL_HAND + d * t
-    f.add(Tube([p(t) for t in (-2.0, -1.4, -0.9, 0, 0.9, 1.5)], [0.72, 0.62, 0.46, 0.5, 0.46, 0.6]), k=0.05)  # turned handle
-    f.add(Torus(p(1.55), d, 0.6, 0.28), k=0.05)
-    L = Local(p(1.7), np.stack(frame(d), 1))
-    prof = PchipInterpolator([0, 0.35, 0.9, 2.0, 3.1, 3.9, 4.4], [0.7, 1.2, 1.42, 1.58, 1.8, 2.12, 2.35])
-    t = config.fdm_pick(0.72, 1.12)
-    ln = 4.4
+    D = BELL_D
+    f.add(Cone(BELL_HAND - D * 1.3, BELL_HAND + D * 1.5, config.r_haft(0.55), 0.6), k=0.05)
+    f.add(Sphere(BELL_HAND - D * 1.75, 0.82), k=0.06)
+    c = BELL_HAND + D * 1.6
+    L = Local(c, np.stack(frame(D), 1))
+    LN = 4.3
+    prof = PchipInterpolator([0, 0.35, 0.8, 1.8, 3.0, 3.8, LN], [0.7, 1.15, 1.42, 1.62, 1.88, 2.2, 2.45])
+    t = config.fdm_pick(0.72, 0.95)
 
-    def shell(X, Y, Z):
+    def fn(X, Y, Z):
         x, y, z = to_local(L, X, Y, Z)
         r = np.sqrt(x * x + y * y)
-        R = prof(np.clip(z, 0, ln))
-        out = np.maximum((r - R) * 0.88, np.maximum(-z, z - ln))
-        cav = np.maximum((r - R + t) * 0.88, 1.0 - z)
-        return smax(out, -cav, 0.12)
-    f.add(Func(shell, L.c - 5.2, L.c + 5.2), k=0.05)
-    f.add(Torus(L.p((0, 0, ln - 0.1)), d, 2.05, config.fdm_pick(0.42, 0.58)), k=0.1)  # thick, rounded lip
-    for z, r in ((0.95, 0.17), (3.0, 0.17)):  # cast bands
-        f.add(Torus(L.p((0, 0, z)), d, float(prof(z)) - 0.02, r + 0.04), k=0.04)
-    # clapper thrown against the wall
-    s = _n(np.array([-0.5, 0.75, 0]))
-    b = L.p(s * 1.12 + np.array([0, 0, 3.35]))
-    f.add(Cone(L.p((0, 0, 0.8)), b, config.fdm_pick(0.36, 0.52)), k=0.1)
-    f.add(Sphere(b, config.fdm_pick(0.7, 0.75)), k=0.05)
+        zz = np.clip(z, 0, LN)
+        R = prof(zz)
+        for z0 in (1.05, 3.45):
+            R = R + 0.13 * np.clip(1.4 - np.abs(zz - z0) / 0.16, 0, 1)
+        out = smax((r - R) * 0.9, np.maximum(-z, z - LN), 0.15)
+        inn = np.maximum((r - (R - t)) * 0.9, config.fdm_pick(1.3, 2.0) - z)
+        return smax(out, -inn, 0.3)
+    f.add(Func(fn, c - 5.2, c + 5.2), k=0.04)
+    f.add(Torus(c + D * (LN - 0.12), D, 2.42, config.fdm_pick(0.4, 0.58)), k=0.1)  # rolled lip
+    s = L.R @ np.array([0.0, 1.0, 0.0])
+    s = s if s[2] < 0 else -s  # the clapper falls to the low side of the lip
+    q = c + D * (LN + 0.1) + s * 1.25
+    f.add(Cone(c + D * 0.9, q, config.r_haft(0.42)), k=0.05)
+    f.add(Sphere(q, 0.85), k=0.05)
 
 
-def scroll_path():
-    """Centre line of the sheet as (forward, height above the base top): off the rod, down, out over the cobbles, curled up."""
-    z0 = SCROLL_HAND[2] - H
-    P = [(0.55, z0 + 0.1), (0.62, z0 - 1.6), (0.1, z0 - 5.0), (-0.45, z0 - 9.0), (0.1, z0 - 13.0), (0.2, 3.4), (0.75, 1.55), (1.9, 0.95), (3.1, 1.0), (4.0, 1.25),
-         (4.35, 1.95), (3.95, 2.55), (3.3, 2.3)]
-    return np.array(spline([np.array([a, b, 0]) for a, b in P], 5))[:, :2]
-
-
-HALF_W = 2.15
-_rng = np.random.default_rng(4)
-END = _rng.uniform(0.7, 1.6, 31)  # where each line of writing stops
-SPACES = np.stack([_rng.uniform(-1.1, -0.2, 31), _rng.uniform(0.2, 1.1, 31)], 1)
-
-
-def letters():
-    """OYEZ in strokes: x across the sheet, y down it."""
-    h = 1.25
-    G = {"O": [((0.0, 0.3), (0.0, h - 0.3)), ((0.0, h - 0.3), (0.32, h)), ((0.32, h), (0.64, h - 0.3)), ((0.64, h - 0.3), (0.64, 0.3)), ((0.64, 0.3), (0.32, 0)), ((0.32, 0), (0.0, 0.3))],
-         "Y": [((0, 0), (0.33, 0.6)), ((0.66, 0), (0.33, 0.6)), ((0.33, 0.6), (0.33, h))],
-         "E": [((0, 0), (0, h)), ((0, 0), (0.55, 0)), ((0, h / 2), (0.45, h / 2)), ((0, h), (0.55, h))],
-         "Z": [((0, 0), (0.62, 0)), ((0.62, 0), (0, h)), ((0, h), (0.62, h))]}
-    return [((a[0] + x, a[1]), (b[0] + x, b[1])) for c, x in zip("OYEZ", (-1.62, -0.76, 0.12, 0.92)) for a, b in G[c]]
-
-
-OYEZ = letters()
+# ------------------------------------------------------------------ scroll
+def sheet_curve():
+    """Side view of the scroll in its frame: (y, z) from the top roller to the roll lying in the street."""
+    g = FLOOR + 0.35
+    P = [(0.0, ROLL_Z - 0.2), (-0.5, 13.0), (-0.75, 10.6), (-0.35, 8.0), (-0.2, 5.4), (-0.65, 3.0), (-1.1, 1.5), (-1.75, g + 0.15), (-2.7, g + 0.05), (-3.6, g + 0.35)]
+    return np.array([q[:2] for q in spline([(a, b, 0) for a, b in P], 5)])
 
 
 def scroll(f):
-    P = scroll_path()
-    t = config.fdm_pick(0.4, 0.58)
-    c = np.array([SCROLL_HAND[0], SCROLL_HAND[1]])
-    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    C = sheet_curve()
+    seg = np.linalg.norm(np.diff(C, axis=0), axis=1)
+    acc = np.concatenate([[0], np.cumsum(seg)])
+    half = config.fdm_pick(0.47, 0.7)
+    rng = np.random.default_rng(1720)
+    pitch = config.fdm_pick(0.95, 1.5)
+    nl = int(acc[-1] / pitch)
+    ragged = rng.uniform(0.55, 1.0, nl + 2)
+    gaps = rng.uniform(-1.3, 1.3, (nl + 2, 2))
 
-    def split(X, Y, Z):
+    def fn(X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        return (X - c[0]) * SW[0] + (Y - c[1]) * SW[1], (X - c[0]) * SF[0] + (Y - c[1]) * SF[1], Z - H
-
-    def sheet(X, Y, Z):
-        w, a, z = split(X, Y, Z)
-        a = a - 0.16 * np.sin(1.25 * w + 0.35 * z) * np.clip((z - 2.5) / 3, 0, 1)  # cockled parchment
-        best, s, sg = np.full(w.shape, 99.0), np.zeros(w.shape), np.ones(w.shape)
-        for i in range(len(P) - 1):
-            p, q = P[i], P[i + 1]
-            da, dz = q - p
-            L2 = da * da + dz * dz
-            u = np.clip(((a - p[0]) * da + (z - p[1]) * dz) / L2, 0, 1)
-            d = np.hypot(a - p[0] - u * da, z - p[1] - u * dz)
+        x, y, z = to_local(SHEET, X, Y, Z)
+        y, z = np.asarray(y), np.asarray(z)
+        best = np.full(X.shape, 99.0)
+        s = np.zeros(X.shape)
+        for i in range(len(seg)):
+            (ay, az), (by, bz) = C[i], C[i + 1]
+            t = np.clip(((y - ay) * (by - ay) + (z - az) * (bz - az)) / seg[i] ** 2, 0, 1)
+            d = np.hypot(y - ay - t * (by - ay), z - az - t * (bz - az))
             m = d < best
             best = np.where(m, d, best)
-            s = np.where(m, seg[i] + u * math.sqrt(L2), s)
-            sg = np.where(m, np.sign(da * (z - p[1]) - dz * (a - p[0])), sg)  # +1 on the written face
-        # the heading OYEZ and lines of uneven words, cut into the front face
-        gap = config.fdm_pick(1.0, 1.7)
-        g = config.fdm_pick(0.13, 0.26)
-        row = np.floor((s - 5.0) / gap).astype(int)
-        v = s - 5.0 - (row + 0.5) * gap
-        k = np.clip(row, 0, 30)
-        line = np.clip(1.5 - np.abs(v) / g, 0, 1) * (w > -1.55) * (w < END[k]) * (row >= 0) * (s < seg[-1] - 3.4)
-        for q in range(config.fdm_pick(2, 0)):  # gaps between words
-            line = line * (np.abs(w - SPACES[k, q]) > 0.14 * ((k % 3 != 0) | (q == 0)))
-        head_ = np.full(w.shape, 9.0)
-        for (ax, ay), (bx, by) in OYEZ:
-            dx, dy = bx - ax, by - ay
-            u = np.clip(((w - ax) * dx + (s - 3.1 - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-            head_ = np.minimum(head_, np.hypot(w - ax - u * dx, s - 3.1 - ay - u * dy))
-        line = np.maximum(line, np.clip(1.5 - head_ / config.fdm_pick(0.13, 0.17), 0, 1))
-        cut = np.where(sg > 0, line * config.fdm_pick(0.24, 0.15), 0)
-        edge = np.abs(w) - HALF_W + 0.08 * np.sin(1.9 * s) + 0.05 * np.sin(5.3 * s)
-        return smax(best - t + cut, edge, 0.15)
-    lo = V(c[0], c[1], 0) - 5.5
-    f.add(Func(sheet, np.array([lo[0], lo[1] - 1, H + 0.2]), np.array([c[0] + 5.5, c[1] + 5.5, SCROLL_HAND[2] + 1.2])), k=0.04)
-    # the rod with its knobs, a few turns of parchment still on it
-    h = SCROLL_HAND
-    f.add(Disc(h - SW * HALF_W, h + SW * HALF_W, 0.82), k=0.05)
-    f.add(Cone(h - SW * 3.0, h + SW * 3.0, 0.45), k=0.04)
-    for sg in (-1, 1):
-        f.add(Sphere(h + SW * 3.15 * sg, 0.66), k=0.06)
-        f.add(Torus(h + SW * 2.45 * sg, SW, 0.5, 0.24), k=0.04)
+            s = np.where(m, acc[i] + t * seg[i], s)
+        # lines of writing: grooves with word gaps and ragged ends; the first is a headline
+        i = np.clip(np.floor(s / pitch).astype(int), 0, nl)
+        v = s - (i + 0.5) * pitch
+        end = -1.55 + 3.1 * ragged[i]
+        ink = np.clip(1.5 - np.abs(v) / config.fdm_pick(0.17, 0.26), 0, 1) * np.clip((end - x) / 0.12, 0, 1) * np.clip((x + 1.55) / 0.12, 0, 1)
+        for j in range(2):
+            ink = ink * np.clip((np.abs(x - gaps[i, j]) - 0.14) / 0.1, 0, 1)
+        ink = ink * (s > 1.4) * (s < acc[-1] - 0.8)
+        edge = SHEET_W + 0.05 * np.sin(3.1 * s) + 0.04 * np.sin(7.3 * s + 1)
+        return smax(best - half + 0.13 * ink, np.abs(x) - edge, 0.12)
+    f.add(Func(fn, V(3.0, -9.8, -0.3), V(9.4, -3.2, 16.4)), k=0.05)
+    # top roller with turned knobs; the loose end rolled up in the street
+    zr = ROLL_Z
+    f.add(Disc(SHEET.p((-SHEET_W, 0, zr)), SHEET.p((SHEET_W, 0, zr)), 0.85), k=0.05)
+    f.add(Cone(SHEET.p((-SHEET_W - 2.0, 0, zr)), SHEET.p((SHEET_W + 0.5, 0, zr)), 0.55), k=0.05)
+    f.add(Sphere(SHEET.p((SHEET_W + 0.75, 0, zr)), 0.75), k=0.05)
+    f.add(Sphere(SHEET.p((-SHEET_W - 2.4, 0, zr)), 0.75), k=0.05)
+    c = np.array([-3.65, FLOOR + 1.1])
+    f.add(Disc(SHEET.p((-SHEET_W, c[0], c[1])), SHEET.p((SHEET_W, c[0], c[1])), 1.05), k=0.06)
+    f.add(Cone(SHEET.p((-SHEET_W - 0.4, c[0], c[1])), SHEET.p((SHEET_W + 0.4, c[0], c[1])), 0.55), k=0.05)
+    if not config.FDM:
+        for sx in (-1, 1):  # the turns of the paper seen from the end
+            f.sub(Torus(SHEET.p((sx * SHEET_W, c[0], c[1])), SHEET.R[:, 0], 0.78, 0.1), k=0.03)
+    # wax seal on its ribbon, on the outer face near the top
+    q = SHEET.p((0.9, -0.95, 12.2))
+    n = -SHEET.R[:, 1]
+    for sx in (-0.35, 0.4):
+        f.add(Cone(q + n * -0.1, q + SHEET.R @ np.array([sx, 0.02, -1.5]), 0.36, config.fdm_pick(0.3, 0.42)), k=0.04)
+    f.add(Ellipsoid(q, (0.82, 0.82, 0.5), np.stack(frame(n), 1)), k=0.04)
 
 
-def staff(f):
-    a, b = V(-4.7, 5.2, 9.1), V(8.3, 2.9, 25.6)
-    d = _n(b - a)
-    r = config.r_haft(0.55)
-    f.add(Cone(a, b, r), k=0.05)
-    f.add(Cone(a - d * 0.2, a + d * 1.2, r + 0.17, r + 0.24), k=0.06)  # ferrule
-    for t in (1.4, -0.2, -1.4):
-        f.add(Torus(b - d * t, d, r + 0.1, 0.26), k=0.04)
-    f.add(Union([Cone(b - d * 0.2, b + d * 0.7, 0.75, 1.0), Sphere(b + d * 1.5, 1.12)], 0.3), k=0.08)  # orb
-    u, v, w = frame(d)
-    f.add(Torus(b + d * 1.5, d, 1.06, config.fdm_pick(0.24, 0.32)), k=0.04)
-    f.add(Cone(b + d * 2.3, b + d * 3.6, 0.62, config.fdm_pick(0.34, 0.52)), k=0.1)
-    f.add(Sphere(b + d * 3.7, 0.55), k=0.05)
-    # loops of the baldric round the shaft, and the pad they are sewn to
-    for t in (0.36, 0.62):
-        q = a + (b - a) * t
-        f.add(Torus(q, d, r + 0.16, config.fdm_pick(0.34, 0.52)), k=0.06)
-        f.add(Cone(q, q + np.array([0, -1.6, 0]), 0.62, 0.8), k=0.15)
-
-
-# ------------------------------------------------------------------ head
+# ------------------------------------------------------------------ head, wig and hat
 def head(f):
     L = Local(HEAD_C, HEAD_R, HS)
     rf = config.r_feature
-    f.add(Cone(V(0, 0.1, 21.0), L.p((0, 0.4, -1.2)), 1.75, 1.6), k=0.3)
+    f.add(Cone(V(0.05, 0.6, 17.6), L.p((0, 0.3, -1.2)), 1.45, 1.35), k=0.3)
     body, det, _P = head_ops({"hs": HS, "head": HEAD_C, "Rh": HEAD_R}, hair="none", jaw=1.1, ears=False)
     f.apply_ops(body)
-    # the eyes, wide with effort, from the kit; its closed mouth is left out
-    f.apply_ops([o for o in det if o[0] == "add" and o[1].bbox()[0][2] > L.p((0, -2, -0.55))[2] - 0.05])
-    f.add(L.ell((0, -1.25, -2.3), (1.35, 1.0, 0.75)), k=0.3)  # double chin
-    for sx in (-1, 1):
-        f.add(L.ell((sx * 1.12, -1.6, -0.72), (0.66, 0.6, 0.55)), k=0.2)  # cheeks
-        f.add(L.sphere((sx * 0.34, -2.42, -0.72), 0.27), k=0.1)
-        Q = spline([L.p((sx * 0.28, -2.3, 0.5)), L.p((sx * 0.75, -2.25, 0.82)), L.p((sx * 1.3, -1.8, 0.5))], 5)  # raised brows
-        f.add(Tube(Q, np.linspace(rf(0.32), rf(0.22), len(Q))), k=0.06)
-    f.add(L.cone((0, -2.1, 0.15), (0, -2.65, -0.65), 0.28, 0.42), k=0.1)
-    for sx in (-1, 1):  # bulging eyes with drilled pupils
-        f.sub(L.ell((sx * 0.72, -2.2, 0.08), (0.46, 0.42, 0.38)), k=0.1)
-        f.add(L.sphere((sx * 0.72, -1.82, 0.08), 0.4), k=0.03)
-        if not config.FDM:
-            f.sub(L.sphere((sx * 0.7, -2.24, 0.1), 0.13), k=0.03)
-    # roaring mouth
-    f.add(L.ell((0, -1.75, -1.72), (1.12, 0.7, 0.98)), k=0.2)
-    f.sub(L.ell((0, -2.4, -1.74), (0.78, 1.0, config.fdm_pick(0.68, 0.55))), k=0.1)
+    for sx in (-1, 1):  # full cheeks
+        f.add(L.ell((sx * 1.08, -1.5, -0.75), (0.68, 0.62, 0.6)), k=0.25)
+    f.add(L.ell((0, -1.05, -2.35), (1.35, 1.1, 0.62)), k=0.3)  # double chin
+    # open mouth: jaw dropped, lips as a rim, tongue and upper teeth inside
+    f.add(L.ell((0, -1.7, -1.75), (0.95, 0.75, 0.95)), k=0.25)
+    f.sub(L.ell((0, -2.4, -1.72), (0.68, config.fdm_pick(1.0, 0.62), config.fdm_pick(0.72, 0.62))), k=config.fdm_pick(0.1, 0.2))
+    lip = [L.p((0.78 * math.sin(a), -2.32 + 0.12 * math.cos(a) ** 2 + 0.25 * math.sin(a) ** 2, -1.72 + 0.8 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 25)]
+    f.add(Tube(lip, [config.fdm_pick(0.2, 0.5)] * 25), k=0.08)
     if not config.FDM:
-        f.add(Tube([L.p((x, -2.08 + 0.45 * x * x, -1.2 - 0.12 * x * x)) for x in np.linspace(-0.6, 0.6, 9)], [0.24] * 9), k=0.05)  # teeth
-        f.add(L.ell((0, -1.75, -2.2), (0.45, 0.5, 0.24)), k=0.06)  # tongue
-        for sx in (-1, 1):
-            f.sub(L.cone((sx * 0.62, -2.3, -0.85), (sx * 1.22, -1.9, -1.6), 0.09), k=0.08)
+        f.add(L.ell((0, -1.75, -2.12), (0.42, 0.5, 0.24)), k=0.06)
+        f.add(L.box((0, -1.98, -1.17), (0.45, 0.2, 0.17), 0.08), k=0.03)
+    # eyes screwed half shut under raised brows
+    for sx in (-1, 1):
+        f.sub(L.ell((sx * 0.68, -2.12, 0.05), (0.48, 0.32, 0.3)), k=0.12)
+        f.add(L.sphere((sx * 0.68, -1.86, 0.02), 0.36), k=0.03)
+        if not config.FDM:
+            f.add(L.ell((sx * 0.68, -2.02, 0.26), (0.47, 0.22, 0.13), rot_matrix(14, sx * 10, 0)), k=0.04)
+            f.add(L.ell((sx * 0.68, -2.0, -0.26), (0.42, 0.18, 0.11)), k=0.05)
+            f.sub(L.sphere((sx * 0.64, -2.2, 0.0), 0.12), k=0.02)
+        Q = spline([L.p((sx * 0.3, -2.25, 0.9)), L.p((sx * 0.8, -2.12, 1.0)), L.p((sx * 1.35, -1.68, 0.5))], 4)
+        f.add(Tube(Q, np.linspace(rf(0.27), rf(0.22), len(Q))), k=0.06)
+        f.sub(L.cone((sx * 0.55, -2.35, -0.75), (sx * 1.0, -2.05, -1.5), 0.09), k=0.08)
+    # bulbous nose
+    f.add(L.cone((0, -2.1, 0.15), (0, -2.6, -0.5), 0.27, 0.42), k=0.12)
+    f.add(L.sphere((0, -2.68, -0.6), 0.44), k=0.08)
+    for sx in (-1, 1):
+        f.add(L.sphere((sx * 0.36, -2.42, -0.68), 0.25), k=0.08)
     wig(f, L)
-    tricorn(f, L)
+    hat(f, L)
 
 
 def wig(f, L):
-    f.add(L.ell((0, 0.6, 0.15), (2.12, 2.2, 2.25)), k=0.12)
-    n = config.fdm_pick(17, 9)
-    for i in range(n):  # combed-back locks over the nape
-        a = -1.75 + 3.5 * i / (n - 1)
-        q = lambda b, r: L.p((r * 2.15 * math.sin(a) * math.cos(b), 0.6 + r * 2.22 * math.cos(a) * math.cos(b), 0.15 + r * 2.25 * math.sin(b)))
-        Q = [q(b, 1.0) for b in np.linspace(0.5, -0.85, 8)]
-        f.add(Tube(Q, [config.fdm_pick(0.31, 0.5)] * 8), k=config.fdm_pick(0.04, 0.15))
-    for sx in (-1, 1):  # two horizontal rolls over each ear
-        for z, y, r in ((-0.3, 0.1, 0.62), (-1.45, 0.25, 0.56)):
-            a, b = L.p((sx * 2.2, y - 0.85, z)), L.p((sx * 2.3, y + 1.35, z))
-            f.add(Disc(a, b, r * HS), k=0.08)
-            u = _n(a - b)
-            if not config.FDM:  # rolled end
-                f.sub(Torus(a, u, 0.36 * HS, 0.1), k=0.03)
-                for t in (0.33, 0.66):
-                    f.sub(Torus(a + (b - a) * t, u, r * HS + 0.05, 0.1), k=0.05)
-    # queue with its bow
-    root = L.p((0, 2.6, -1.3))
-    Q = spline([L.p((0, 2.0, -0.9)), root, root + np.array([0.1, 0.75, -1.6]), root + np.array([0.3, 0.7, -3.3]), root + np.array([0.55, 1.15, -4.4])], 6)
-    f.add(Tube(Q, np.interp(np.linspace(0, 1, len(Q)), [0, 0.25, 0.7, 1], [0.8, 0.62, 0.7, rf_tip()])), k=0.1)
-    k = root + np.array([0, 0.45, -0.35])
-    f.add(Sphere(k, 0.6), k=0.06)
-    for sx in (-1, 1):
-        for dz, ln in ((0.42, 1.55), (-0.75, 1.35)):
-            f.add(Ellipsoid(k + np.array([sx * ln * 0.55, 0.12, dz * 0.75]), (ln * 0.62, config.fdm_pick(0.38, 0.55), 0.5), rot_matrix(0, -sx * math.degrees(math.atan2(dz, 1)), 0)), k=0.06)
+    f.add(L.ell((0, 0.6, 0.1), (2.05, 2.15, 2.0)), k=0.08)
+    f.add(L.ell((0, 1.1, -1.0), (1.75, 1.5, 1.3)), k=0.2)
+    for sx in (-1, 1):  # two rolls over each ear, spiral ends
+        for z, r in ((-0.35, 0.66), (-1.5, 0.6)):
+            a, b = L.p((sx * 2.05, -0.75, z)), L.p((sx * 1.95, 1.25, z - 0.1))
+            f.add(Disc(a, b, r * HS, ease=0.2), k=0.05)
+            if not config.FDM:
+                n = _n(b - a)
+                f.sub(Torus(a, n, 0.36 * HS, 0.1), k=0.05)
+                for t in (0.3, 0.55, 0.8):  # bound hair
+                    f.sub(Torus(a + (b - a) * t, n, r * HS + 0.03, 0.09), k=0.05)
+    if not config.FDM:  # combed back
+        for i in range(9):
+            a = math.radians(105 + 150 * i / 8)
+            P = [L.p((2.1 * math.sin(a) * math.sqrt(1 - (z / 2.4) ** 2) * (1 - 0.15 * (z < -0.8)), 0.65 - 2.2 * math.cos(a) * math.sqrt(1 - (z / 2.4) ** 2), z + 0.1)) for z in np.linspace(1.0, -1.7, 8)]
+            f.sub(Tube(P, [0.11] * 8), k=0.08)
+    # queue in a ribbon
+    q = spline([L.p((0, 2.3, -1.3)), L.p((0.1, 3.5, -2.1)), L.p((0.35, 4.0, -3.5)), L.p((0.2, 4.2, -5.2))], 6)
+    f.add(Tube(q, np.interp(np.linspace(0, 1, len(q)), [0, 0.25, 0.8, 1], [0.8, 0.62, 0.62, 0.4])), k=0.1)
+    for i in (9, 12):
+        f.add(Torus(q[i], _n(q[i + 1] - q[i]), 0.55, 0.22), k=0.05)
+    k = q[4]
+    n = L.R @ np.array([0, 1.0, 0.2])
+    f.add(Sphere(k + n * 0.55, 0.52), k=0.05)
+    for sx in (-1, 1):  # bow
+        x = L.R[:, 0] * sx
+        f.add(Ellipsoid(k + n * 0.5 + x * 1.0 + UP * 0.2, (0.85, config.fdm_pick(0.4, 0.6), config.fdm_pick(0.55, 0.65)), L.R @ rot_matrix(0, -sx * 20, 0)), k=0.05)
+        f.add(Cone(k + n * 0.5, k + n * 0.75 + x * 0.75 - UP * 1.5, config.fdm_pick(0.36, 0.55), config.fdm_pick(0.34, 0.6)), k=config.fdm_pick(0.05, 0.2))
 
 
-def rf_tip():
-    return config.fdm_pick(0.36, 0.52)
-
-
-def tricorn(f, L):
-    """A round brim of radius R folded up along three chords: every wall is the circle segment beyond its chord."""
-    global CROWN
-    K = Local(L.p((0, 0.5, 1.25)), L.R @ rot_matrix(-12, 0, 0), HS)
-    R, a = 4.55, 2.45
-    t = config.fdm_pick(0.36, 0.52)
-    tilt = math.radians(17)
-    ang = [math.radians(q) for q in (60, 180, 300)]  # outward normals of the chords, 0 is the front
-
-    def loc(X, Y, Z):
-        return tuple(q / HS for q in to_local(K, X, Y, Z))
+def hat(f, L0):
+    """Tricorn: a low crown and a brim turned up on three sides, a corner over the nose."""
+    L = Local(L0.p((0, 0.15, 1.15)), L0.R @ rot_matrix(-3, 0, 0), HS)
+    f.add(L.ell((0, 0.2, 0.2), (2.05, 2.3, 1.85)), k=0.05)
+    f.add(L.cone((0, 0.2, 0.1), (0, 0.2, 0.3), 2.0), k=0.1)
+    t = config.fdm_pick(0.33, 0.5)
 
     def brim(X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        x, y, z = loc(X, Y, Z)
-        r = np.sqrt(x * x + y * y)
-        n = [x * math.sin(q) - y * math.cos(q) for q in ang]
-        tri = np.maximum(np.maximum(n[0], n[1]), n[2]) - a
-        droop = -0.02 * r * r
-        d = smax(np.abs(z - droop) - t, np.maximum(tri, r - R), 0.15)
-        for q, m in zip(ang, n):
-            s = x * math.cos(q) + y * math.sin(q)
-            e = m - a
-            h = z * math.cos(tilt) + e * math.sin(tilt) + 0.2
-            o = e * math.cos(tilt) - z * math.sin(tilt)
-            o = o - 0.045 * s * s + 0.12  # bowed inwards at the middle
-            seg_ = np.sqrt(s * s + (np.maximum(h, 0) + a) ** 2) - R + 0.25
-            rim = np.clip(1.4 - np.abs(seg_ + 0.3) / 0.28, 0, 1) * config.fdm_pick(0.14, 0.08)  # braid along the edge
-            d = np.minimum(d, smax(np.abs(o) - t - rim, np.maximum(seg_, -h - 0.3), 0.18))
-        return d * HS * 0.9
-    f.add(Func(brim, K.c - 6.2, K.c + 6.2), k=0.1)
-    f.add(Union([K.cone((0, 0, 0.1), (0, 0, 0.8), 2.2, 2.05), K.ell((0, 0, 0.85), (2.1, 2.15, 1.15))], 0.4), k=0.15)
-    # cockade on his left front wall
-    q = ang[0]
-    n = np.array([math.sin(q), -math.cos(q), 0])
-    o = n * (a + 0.62) + np.array([0, 0, 1.35])
-    w = K.R @ _n(n + np.array([0, 0, -0.3]))
-    p = K.p(o)
-    for i in range(config.fdm_pick(9, 5)):
-        g = 2 * math.pi * i / config.fdm_pick(9, 5)
-        u, v, _ = frame(w)
-        f.add(Sphere(p + (u * math.cos(g) + v * math.sin(g)) * 0.68 + w * 0.05, config.fdm_pick(0.36, 0.55)), k=0.04)
-    f.add(Sphere(p + w * 0.25, 0.45), k=0.04)
-    CROWN = float(K.p((0, 0, 2.0))[2] - H)
+        x, y, z = to_local(L, X, Y, Z)
+        x, y, z = x / HS, (y / HS - 0.15) / 1.08, z / HS
+        r, th = np.sqrt(x * x + y * y), np.arctan2(x, -y)
+        c = ((1 + np.cos(3 * th)) / 2) ** 1.6  # 1 at the corners, 0 midway between them
+        r0, z0 = 1.8, -0.15
+        r1, z1 = 2.75 + 1.75 * c, 1.95 - 1.05 * c
+        # the brim runs out, then up: two segments in the (r, z) half-plane
+        rm, zm = 2.45 + 0.9 * c, 0.0 + 0.1 * c
+        best, tip = None, np.hypot(r - r1, z - z1)
+        for (ar, az), (br, bz) in (((r0, z0), (rm, zm)), ((rm, zm), (r1, z1))):
+            dr, dz = br - ar, bz - az
+            u = np.clip(((r - ar) * dr + (z - az) * dz) / (dr * dr + dz * dz), 0, 1)
+            d = np.hypot(r - ar - u * dr, z - az - u * dz)
+            best = d if best is None else np.minimum(best, d)
+        return np.minimum(best - t, tip - t - config.fdm_pick(0.12, 0.1)) * HS * 0.8  # braid along the edge
+    f.add(Func(brim, L.c - 5.8, L.c + 5.8), k=0.06)
+    # cockade on the left turn-up, with a feather swept back along the brim
+    a = math.radians(60)
+    d = L.R @ np.array([math.sin(a), -math.cos(a), 0.05])
+    c = L.p((2.95 * math.sin(a), 0.15 - 2.95 * math.cos(a), 1.15))
+    P = spline([c, c + L.R @ np.array([0.45, 0.9, 1.2]), c + L.R @ np.array([0.7, 2.4, 2.2]), c + L.R @ np.array([0.5, 4.0, 2.4]), c + L.R @ np.array([0.3, 5.2, 1.7])], 7)
+    w = np.interp(np.linspace(0, 1, len(P)), [0, 0.35, 0.8, 1], config.fdm_pick([0.4, 0.62, 0.7, 0.45], [0.6, 0.85, 0.95, 0.6]))
+    f.add(Tube(P, w), k=0.06)
+    for i in range(3, config.fdm_pick(len(P) - 1, 0)):  # barbs
+        tn = _n(P[i + 1] - P[i])
+        for s in (-1, 1):
+            b = _n(tn * 0.9 + UP * s)
+            f.add(Cone(P[i], P[i] + b * w[i] * 1.75, 0.34, config.fdm_pick(0.3, 0.42)), k=config.fdm_pick(0.05, 0.2))
+    f.add(Ellipsoid(c + d * 0.1, (1.0, 1.0, 0.5), np.stack(frame(d), 1)), k=0.05)
+    if not config.FDM:
+        for i in range(10):
+            p1, p2, _ = frame(d)
+            m = p1 * math.cos(i * math.pi / 5) + p2 * math.sin(i * math.pi / 5)
+            f.sub(Cone(c + d * 0.62 + m * 0.4, c + d * 0.4 + m * 1.1, 0.1), k=0.05)
+    f.add(Sphere(c + d * 0.5, 0.42), k=0.04)
 
 
-# ------------------------------------------------------------------ base
-def cobble_ops(R_top):
-    """Domed setts in staggered rows."""
-    rng = np.random.default_rng(1720)
-    A, B = 3.1, 2.5
-    lev = rng.uniform(-0.09, 0.09, (24, 24))
-    rot = math.radians(-12)
+# ------------------------------------------------------------------ staff of office
+def staff(f):
+    a, b = V(-5.3, 5.55, 4.6), V(6.3, 2.95, 21.6)
+    d = _n(b - a)
+    f.add(Cone(a, b, config.r_haft(0.5)), k=0.05)
+    f.add(Cone(a - d * 0.1, a + d * 1.2, 0.68), k=0.05)  # ferrule
+    L = Local(b, np.stack(frame(d), 1))
+    for z, r in ((-2.4, 0.78), (-0.4, 0.85), (0.4, 1.0)):
+        f.add(Disc(L.p((0, 0, z - 0.25)), L.p((0, 0, z + 0.25)), r), k=0.04)
+    f.add(L.cone((0, 0, -2.0), (0, 0, -0.6), 0.62, 0.72), k=0.05)
+    # crown: a band with points round an orb
+    f.add(L.sphere((0, 0, 1.55), 1.05), k=0.05)
+    n = config.fdm_pick(6, 5)
+    for i in range(n):
+        m = 2 * math.pi * i / n
+        o = np.array([math.cos(m), math.sin(m), 0])
+        f.add(L.cone(o * 0.95 + (0, 0, 0.6), o * 1.3 + (0, 0, 1.9), config.fdm_pick(0.38, 0.58), config.fdm_pick(0.32, 0.56)), k=config.fdm_pick(0.05, 0.2))
+    f.add(L.sphere((0, 0, 2.75), 0.5), k=0.12)
+    # loop of the baldric that carries it
+    for t in (0.43, 0.56):
+        f.add(Torus(a + (b - a) * t, d, 0.55, 0.32), k=0.08)
+        q = a + (b - a) * t
+        f.add(Cone(q, V(float(CX(q[2] - H)) + q[0] * 0.75, float(CY(q[2] - H)) + 1.6, q[2] - H), 0.6), k=0.2)
+
+
+# ------------------------------------------------------------------ base dressing
+def cobbles(R_top):
+    n2 = Noise2(0.7, 12)
 
     def fn(X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
         x, y = X[..., :1], Y[..., :1]
         r = np.hypot(x, y)
-        u, v = x * math.cos(rot) + y * math.sin(rot), -x * math.sin(rot) + y * math.cos(rot)
-        v = v + 0.012 * u * u  # rows laid in a shallow arc
-        j = np.floor(v / B).astype(int)
-        u = u + 0.5 * A * (j % 2) + 0.25 * np.sin(2.1 * j)
-        i = np.floor(u / A).astype(int)
-        uu, vv = (u - (i + 0.5) * A) / (A / 2), (v - (j + 0.5) * B) / (B / 2)
-        q = (np.abs(uu) ** 4 + np.abs(vv) ** 4) ** 0.25
-        top = FLOOR + 0.05 + lev[i + 10, j + 10] - 0.14 * q * q - 0.4 * np.clip((q - 0.78) / 0.2, 0, 1)
-        top = np.maximum(top, -0.12)
-        top = top - 0.5 * np.clip((r - R_top + 1.0) / 0.9, 0, 1) ** 2
-        return np.maximum(0.65 * (Z - H - top), r - R_top - 1)
-    return [("add", Func(fn, V(-R_top - 1, -R_top - 1, -0.7), V(R_top + 1, R_top + 1, 1.0)), 0.0)]
+        top = _voronoi_height(x, y, 2.7, 17, joint=1.0, relief=0.5) + 0.03 * n2(x, y)
+        top = top - 0.6 * np.clip((r - R_top + 1.0) / 0.9, 0, 1) ** 2
+        return np.maximum(0.7 * (Z - H - top), r - R_top - 1)
+    return [("add", Func(fn, V(-R_top - 1, -R_top - 1, -0.7), V(R_top + 1, R_top + 1, 1.2)), 0.0)]
 
 
-POST = (-8.0, 5.2)
-POST_YAW = -24
+POST = np.array([7.3, 5.3])
+POST_H = 13.2
 
 
 def post_ops():
-    """Notice post: a squared timber with a board, papers nailed one over another, a cap for the pigeon."""
-    L = Local(V(POST[0], POST[1], 0), rot_matrix(0, 0, POST_YAW))
-    fd = config.FDM
-    ops = [("add", L.box((0, 0.5, 6.3), (0.85, 0.75, 6.5), 0.15), 0.0)]
-    for i, (z, w, y) in enumerate(((6.4, 2.35, 0), (8.35, 2.45, 0.06), (10.3, 2.3, -0.04))):  # three planks
-        ops.append(("add", L.box((0.08 * (i - 1), -0.55 + y, z), (w, config.fdm_pick(0.42, 0.56), 0.92), 0.12, rot_matrix(0, (i - 1) * 1.5, 0)), 0.03))
-        if not fd:
-            for dz in (-0.35, 0.3):
-                Q = [L.p((x, -0.99 + y, z + dz + 0.1 * math.sin(1.7 * x + i))) for x in np.linspace(-w + 0.2, w - 0.2, 12)]
-                ops.append(("sub", Tube(Q, [0.09] * 12), 0.03))
-                ops.append(("sub", Tube([q + L.R[:, 1] * 0.88 for q in Q], [0.09] * 12), 0.03))
-    ops.append(("add", L.box((0, 0.05, 12.35), (1.75, 1.35, config.fdm_pick(0.42, 0.6)), 0.15), 0.05))  # cap
-    papers = [(-1.05, 9.2, 1.0, 1.45, -5, 0.0), (1.1, 9.9, 0.95, 1.1, 6, 0.0), (0.5, 7.0, 1.15, 1.25, -8, 0.16)]
-    for i, (x, z, w, h, a, y) in enumerate(papers):
-        M = rot_matrix(0, a, 0)
-        K = Local(L.p((x, -1.02 - y, z)), L.R @ M)
-        ops.append(("add", K.box((0, 0, 0), (w, config.fdm_pick(0.24, 0.3), h), 0.1), 0.0))
-        if not fd:
-            ops.append(("add", K.cone((w - 0.35, -0.12, -h + 0.2), (w - 0.05, -0.3, -h + 0.5), config.fdm_pick(0.24, 0.42)), 0.12))  # curled corner
-        ops.append(("add", K.sphere((0, -0.25, h - 0.35), config.fdm_pick(0.27, 0.45)), 0.03))  # nail
-        if not fd:
-            for k in range(3 if i else 4):
-                zz = h - 0.85 - 0.48 * k
-                if zz > -h + 0.3:
-                    ops.append(("sub", K.cone((-w + 0.28, -0.27, zz), (w - 0.3 - 0.3 * (k % 2), -0.27, zz), 0.1), 0.02))
-    ops += pigeon_ops(L.p((0.0, 0.1, 12.7)), POST_YAW + 40, 0.9, hunched=True)
-    for a, r in ((0.6, 0.8), (2.2, 0.75), (3.9, 0.85), (5.2, 0.7)):  # wedging stones
-        ops.append(("add", Ellipsoid(L.p((1.25 * math.cos(a), 0.5 + 1.2 * math.sin(a), 0.45)), (r, r * 0.8, 0.55)), 0.08))
+    """Notice post: a square oak post with a little cap, nailed papers on every side."""
+    L = Local(V(POST[0], POST[1], 0), rot_matrix(0, 2.5, 24))
+    W = 1.25
+    n1 = Noise2(0.5, 5)
+
+    def post(X, Y, Z):  # grain runs up the post
+        x, y, z = to_local(L, X, Y, Z)
+        e = np.maximum(np.abs(x), np.abs(y))
+        g = config.fdm_pick(0.07, 0.04) * n1(np.asarray(x) * 1.0 + np.asarray(y) * 1.7 + 0.12 * np.sin(z * 0.8), np.asarray(z) * 0.08)
+        return smax(smax(np.abs(x) - W, np.abs(y) - W, 0.25) + g, np.maximum(z - POST_H, -0.6 - z), 0.1) * 0.95 + 0 * e
+    ops = [("add", Func(post, V(POST[0] - 2.6, POST[1] - 2.6, -0.6), V(POST[0] + 2.8, POST[1] + 2.6, POST_H + 0.2)), 0.0),
+           ("add", L.box((0, 0, POST_H + 0.1), (1.85, 1.85, 0.42), 0.12), 0.05), ("add", L.box((0, 0, POST_H + 0.7), (1.35, 1.35, 0.35), 0.15), 0.08)]
+    for i, a in enumerate((0.5, 1.7, 3.0, 4.1, 5.3)):  # kerb stones packed round the foot
+        q = V(POST[0] + 2.0 * math.cos(a), POST[1] + 2.0 * math.sin(a), 0.55)
+        ops.append(("add", Ellipsoid(q, (0.95, 0.75, 0.75), rot_matrix(0, 0, math.degrees(a) + 90)), 0.08))
+    th = config.fdm_pick(0.34, 0.78)
+    # face (yaw), across, height, half width, half height, tilt
+    for yaw, x, z, w, h, tilt in ((0, -0.1, 9.6, 1.1, 1.7, 5), (0, 0.15, 5.2, 1.0, 1.35, -7), (90, 0.05, 10.4, 1.05, 1.35, -5), (90, 0.0, 6.6, 1.15, 1.75, 4), (180, 0.0, 9.4, 1.15, 1.8, -4), (180, 0.1, 5.0, 0.95, 1.2, 8), (270, 0.0, 8.4, 1.1, 1.7, 5)):
+        F = Local(L.p((0, 0, 0)), L.R @ rot_matrix(0, 0, yaw))
+        c = F.p((x, -W - th * 0.45, z))
+        M = Local(c, F.R @ rot_matrix(0, tilt, 0))
+
+        def paper(X, Y, Z, M=M, w=w, h=h):
+            u, v, s = to_local(M, X, Y, Z)
+            u, v, s = np.broadcast_arrays(u, v, s)
+            v = v + config.fdm_pick(0.55, 0.15) * np.clip((-s - h + 1.0 + 0.5 * u) / 1.3, 0, 1) ** 2  # lower corner curling off the post
+            ln = np.abs(((s / config.fdm_pick(0.62, 1.2)) % 1) - 0.5) * config.fdm_pick(0.62, 1.2)
+            ink = np.clip(1.4 - ln / config.fdm_pick(0.12, 0.18), 0, 1) * (np.abs(u + 0.12 * np.sin(5 * s)) < w - 0.32) * (np.abs(s + 0.25) < h - 0.5)
+            return smax(np.abs(v) - th + 0.12 * ink * (v < 0), np.maximum(np.abs(u) - w, np.abs(s) - h), 0.08) * 0.9
+        ops.append(("add", Func(paper, c - 2.4, c + 2.4), 0.03))
+        ops.append(("add", M.sphere((0, -th * 0.9, h - 0.38), config.fdm_pick(0.3, 0.48)), 0.03))  # nail
+    ops += pigeon_ops(Local(L.p((0, 0, POST_H + 1.0)), rot_matrix(0, 0, 38)))
     return ops
 
 
-def pigeon_ops(foot, yaw, s=1.0, hunched=False):
-    """Pigeon standing at `foot`, facing -Y turned by yaw; hunched: head drawn in, feathers puffed up."""
-    L = Local(foot, rot_matrix(0, 0, yaw), s)
-    fd = config.FDM
-    tilt = rot_matrix(24 if not hunched else 32, 0, 0)
-    puff = 1.13 if hunched else 1.0
+def pigeon_ops(L):
+    """Pigeon crouched to take off, wings up; it faces -y of its frame."""
     ops = []
-    for sx in (-1, 1):  # legs and toes
-        ops.append(("add", L.cone((sx * 0.45, 0.1, 0.1), (sx * 0.45, 0.2, 1.2), config.fdm_pick(0.42, 0.6)), 0.1))
-        ops.append(("add", L.ell((sx * 0.5, -0.25, 0.12), (0.42, 0.7, config.fdm_pick(0.28, 0.5))), 0.08))
-    zb = 1.55 if not hunched else 1.35
-    ops.append(("add", L.ell((0, 0.1, zb), (1.08 * puff, 1.65, 1.02 * puff), np.linalg.inv(tilt)), 0.2))
-    ops.append(("add", L.ell((0, -0.95, zb + 0.35), (0.88 * puff, 0.85, 0.95)), 0.3))  # breast
-    hd = np.array([0, -1.35, zb + 1.95]) if not hunched else np.array([0, -1.15, zb + 1.25])
-    ops.append(("add", L.cone((0, -0.95, zb + 0.6), hd, 0.72, 0.55), 0.25))
-    ops.append(("add", L.sphere(hd, 0.66), 0.1))
-    ops.append(("add", L.cone(hd + np.array([0, -0.45, -0.05]), hd + np.array([0, -1.1, -0.28]), config.fdm_pick(0.32, 0.55), config.fdm_pick(0.28, 0.55)), 0.06))
     for sx in (-1, 1):
-        if not fd:
-            ops.append(("add", L.sphere(hd + np.array([sx * 0.52, -0.25, 0.12]), config.fdm_pick(0.2, 0.3)), 0.03))
-        # folded wing with two bars
-        W = np.linalg.inv(tilt) @ rot_matrix(0, 0, -sx * 5)
-        ops.append(("add", L.ell((sx * 0.88 * puff, 0.45, zb + 0.1), (config.fdm_pick(0.36, 0.5), 1.75, 0.75), W), 0.05))
-        if not fd:
-            for y in (0.7, 1.25):
-                c = L.p((sx * 0.9 * puff, y, zb + 0.1 - 0.4 * (y - 0.45)))
-                n = L.R @ np.array([sx, 0, 0])
-                ops.append(("sub", Tube([c + n * 0.42 * s + L.R @ np.array([0, 0.25 * q * q, 0.5 * q]) * s for q in (-1, 0, 1)], [0.12] * 3), 0.04))
-    ops.append(("add", L.box((0, 2.0, zb - 0.62), (0.62, 1.05, config.fdm_pick(0.34, 0.58)), 0.2, np.linalg.inv(tilt)), 0.15))  # tail
+        ops.append(("add", L.cone((sx * 0.5, 0.1, -0.1), (sx * 0.5, 0.3, 1.1), config.fdm_pick(0.42, 0.68)), 0.1))
+        ops.append(("add", L.cone((sx * 0.55, -0.7, 0.05), (sx * 0.5, 0.2, 0.05), config.fdm_pick(0.32, 0.45)), 0.08))
+    ops += [("add", L.ell((0, 0.2, 1.75), (1.0, 1.65, 1.0), rot_matrix(-22, 0, 0)), 0.15), ("add", L.ell((0, -0.75, 2.05), (0.88, 0.85, 0.95)), 0.25),
+            ("add", L.cone((0, -0.95, 2.6), (0, -1.15, 3.45), 0.6, 0.52), 0.25), ("add", L.sphere((0, -1.3, 3.7), 0.66), 0.12),
+            ("add", L.cone((0, -1.75, 3.65), (0, -2.4, 3.45), 0.36, config.fdm_pick(0.3, 0.54)), 0.08)]
+    if not config.FDM:
+        for sx in (-1, 1):
+            ops.append(("add", L.sphere((sx * 0.55, -1.5, 3.85), 0.17), 0.03))
+            ops.append(("sub", L.cone((sx * 0.7, -1.7, 2.75), (sx * 0.2, -1.95, 2.7), 0.08), 0.05))
+    for i in range(5):  # tail fan
+        a = (i - 2) * 0.24
+        ops.append(("add", L.cone((0, 1.2, 1.35), (math.sin(a) * 2.1, 1.2 + math.cos(a) * 1.95, 0.95 + 0.05 * abs(i - 2)), config.fdm_pick(0.45, 0.6), config.fdm_pick(0.34, 0.68)), config.fdm_pick(0.08, 0.3)))
+    n = config.fdm_pick(7, 4)
+    for sx in (-1, 1):  # raised wing: an arm and a fan of flight feathers
+        s, w = np.array([sx * 0.75, -0.35, 2.3]), np.array([sx * 1.75, -0.75, 3.9])
+        ops.append(("add", L.cone(s, w, config.fdm_pick(0.55, 0.7), config.fdm_pick(0.45, 0.65)), 0.12))
+        for i in range(n):
+            t = i / (n - 1)
+            o = s + (w - s) * min(1.0, 0.25 + 1.0 * t)
+            e = _n(np.array([sx * (0.15 + 0.4 * t), 1.0 - 0.75 * t, 0.3 + 1.0 * t]))
+            ops.append(("add", L.cone(o, o + e * (1.9 + 1.0 * t), config.fdm_pick(0.42, 0.65), config.fdm_pick(0.32, 0.7)), config.fdm_pick(0.06, 0.35)))
     return ops
+
+
+def dog_ops():
+    """A terrier sitting back to howl with the bell."""
+    L = Local(V(-6.7, -5.2, FLOOR - 0.05), rot_matrix(0, 0, 22), 0.95)
+    rf = config.fdm_pick
+    ops = [("add", L.ell((0, 1.1, 1.5), (1.45, 1.6, 1.5)), 0.0),  # haunches
+           ("add", L.cone((0, 0.9, 2.0), (0, -0.55, 4.0), 1.3, 1.15), 0.3),
+           ("add", L.cone((0, -0.55, 4.0), (0, -0.7, 5.7), 1.05, 0.85), 0.3)]
+    for sx in (-1, 1):
+        ops += [("add", L.ell((sx * 1.15, 0.75, 1.15), (0.7, 1.25, 1.15), rot_matrix(20, 0, 0)), 0.15),
+                ("add", L.cone((sx * 1.3, -0.55, 0.4), (sx * 1.25, 0.8, 0.45), rf(0.45, 0.58), rf(0.5, 0.62)), 0.12),
+                ("add", L.cone((sx * 0.65, -0.9, 3.4), (sx * 0.7, -1.15, 0.5), rf(0.6, 0.68), rf(0.46, 0.62)), 0.15),
+                ("add", L.ell((sx * 0.72, -1.45, 0.36), (rf(0.52, 0.65), 0.68, rf(0.38, 0.6))), 0.1)]
+    # head thrown back, jaws open to the sky
+    ops += [("add", L.sphere((0, -0.75, 6.15), 1.12), 0.2),
+            ("add", L.cone((0, -1.2, 6.65), (0, -1.75, 8.55), rf(0.66, 0.72), rf(0.48, 0.62)), 0.2), ("add", L.sphere((0, -1.72, 8.75), rf(0.42, 0.55)), 0.05),
+            ("add", L.cone((0, -1.55, 6.2), (0, -2.75, 7.45), rf(0.48, 0.65), rf(0.38, 0.6)), 0.12)]
+    for sx in (-1, 1):
+        ops.append(("add", L.cone((sx * 0.75, -0.15, 6.3), (sx * 1.25, 0.95, 5.0), rf(0.5, 0.62), rf(0.38, 0.6)), rf(0.08, 0.2)))  # ears laid back
+        if not config.FDM:
+            ops.append(("sub", L.sphere((sx * 0.62, -1.45, 7.0), 0.17), 0.05))
+    # collar and tag
+    ops.append(("add", Torus(L.p((0, -0.62, 5.0)), L.R @ _n((0, -0.1, 1)), 1.0, rf(0.26, 0.34)), 0.04))
+    ops.append(("add", L.sphere((0, -1.75, 4.75), rf(0.36, 0.48)), 0.05))
+    # upturned stump of a tail, wiry coat
+    ops.append(("add", Tube([L.p(p) for p in ((0, 2.4, 1.0), (0.1, 3.2, 1.6), (0.15, 3.35, 2.6))], [rf(0.5, 0.62), rf(0.46, 0.6), rf(0.36, 0.58)]), 0.12))
+    if not config.FDM:
+        rng = np.random.default_rng(6)
+        for i in range(46):
+            z = rng.uniform(1.6, 5.4)
+            a = rng.uniform(0, 2 * math.pi)
+            cy = np.interp(z, [1.5, 2.0, 4.0, 5.7], [1.1, 0.9, -0.55, -0.7])
+            r = np.interp(z, [1.5, 2.6, 4.0, 5.4], [1.5, 1.3, 1.12, 0.9])
+            p = np.array([r * math.sin(a), cy + r * math.cos(a), z])
+            if abs(z - 5.0) < 0.55:
+                continue
+            ops.append(("add", L.cone(p * (0.97, 1, 1), p + (0.12 * math.sin(a), 0.12 * math.cos(a) + 0.1, -0.75), 0.26, 0.17), 0.05))
+    return ops
+
+
+def finish(f, extra=None):
+    X, Y, Z = f.grid()
+    R, _, R_top = base_dims(META["diam"])
+    rim = np.sqrt(X ** 2 + Y ** 2) - (R - 0.1 if extra is None else np.where(Z < H + 1.0, R_top - 0.1, R - 0.1))
+    f.d = np.maximum(np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)), rim).astype(np.float32)
+    f.fill_voids()
+    return f.to_manifold()
 
 
 def build(seed=1720):
     R, _, R_top = base_dims(META["diam"])
-    f = Field(V(-R, -R, -0.7), V(R, R, 34.5), config.vox(0.12))
+    f = Field(V(-R, -R, -0.7), V(R, R, 30.5), config.vox(0.12))
     legs(f)
     clothes(f)
     arms(f)
@@ -565,16 +595,9 @@ def build(seed=1720):
     staff(f)
     bell(f)
     scroll(f)
-    X, Y, Z = f.grid()
-    f.d = np.maximum(np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)), np.sqrt(X ** 2 + Y ** 2) - R + 0.1).astype(np.float32)
-    f.fill_voids()
-    m = f.to_manifold()
-    g = field_from_ops(cobble_ops(R_top) + post_ops() + pigeon_ops(V(1.7, -8.6, FLOOR), 118), config.vox(0.12), pad=0.6)
-    X, Y, Z = g.grid()
-    rim = np.sqrt(X ** 2 + Y ** 2) - np.where(Z < H + 1.0, R_top - 0.1, R - 0.1)
-    g.d = np.maximum(np.maximum(g.d, (H - 0.6) - np.broadcast_to(Z, g.d.shape)), rim).astype(np.float32)
-    g.fill_voids()
-    out = bevel_base(META["diam"]) + g.to_manifold() + m
+    m = finish(f)
+    g = field_from_ops(cobbles(R_top) + post_ops() + dog_ops(), config.vox(0.12), pad=0.6)
+    out = bevel_base(META["diam"]) + finish(g, True) + m
     parts = out.decompose()
     if len(parts) > 1:
         print("pieces", sorted((round(p.volume(), 3), [round(v, 1) for v in p.bounding_box()]) for p in parts)[:-1])
@@ -584,21 +607,21 @@ def build(seed=1720):
 
 def measure_height(m):
     """Top of the hat's crown above the base top."""
-    return CROWN
+    return float(HEAD_C[2] - H + (1.15 + 2.05) * HS)
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/town_crier.py",
 #  "items": [
-#   {"id": "detail:town_crier", "name": "Town Crier", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/town_crier.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:town_crier", "name": "Town Crier", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 24.6, "preview": "dnd-minis/previews/detail/town_crier.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["bludgeoning"],
 #     "environment": ["urban"],
-#     "features": ["buckled shoes", "buttoned coat", "cobblestones", "jabot", "notice post", "open mouth", "pigeons", "powdered wig", "tricorn hat"],
-#     "gear": ["baldric", "handbell", "scroll", "staff of office"],
-#     "pose": ["shouting, bell swung high, a long scroll unrolled to the ground"],
+#     "features": ["cobblestones", "frogged coat", "howling dog", "pigeon", "powdered wig", "tricorn hat"],
+#     "gear": ["handbell", "notice post", "scroll", "staff of office"],
+#     "pose": ["crying the news, bell swung high, a long scroll unrolled to the ground"],
 #     "race": ["human"],
 #     "role": ["town crier"]}}
 #  ]}
