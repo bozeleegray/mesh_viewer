@@ -206,7 +206,7 @@ Figures tagged `any` are listed once, at the end.
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 
-## coast (58)
+## coast (59)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -231,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kraken | `kraken` | monster | L | repo |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Marid | `marid` | monster | L | assigned |
@@ -1326,7 +1327,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 
-## swamp (70)
+## swamp (71)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1372,6 +1373,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
@@ -1769,7 +1771,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 
-## water (80)
+## water (81)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1815,6 +1817,7 @@ Figures tagged `any` are listed once, at the end.
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
+| Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Marid | `marid` | monster | L | assigned |
 | Merfolk | `merfolk` | monster | M | srd |
