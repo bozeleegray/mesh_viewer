@@ -1823,6 +1823,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
