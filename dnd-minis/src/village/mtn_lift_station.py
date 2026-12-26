@@ -21,6 +21,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.mountain import drystone_walls, slate_roof
 from village.mtn_beacon import _plate_boulder
 from village.vkit import (FLOOR, D, U, bevel_plate, box, cyl, cyl_x, cyl_y, floor_flags, rod)
+from village.vkit_fit import make_room
 
 W, DP, HW = 30.0, 24.0, 36.0
 XC, YC = -8.0, 11.0
@@ -276,6 +277,7 @@ def basket():
 
 
 # ------------------------------------------------------------------ builder
+@make_room(("base", "roof"))
 def lift_station(seed=183):
     """Rope Lift Station (#183), 2x2: dry-stone winch house with a drum and crank, a large spoked
     rope wheel on a timber A-frame gantry, rope and iron hook, flagged loading platform at a rock

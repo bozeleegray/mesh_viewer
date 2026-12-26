@@ -21,6 +21,7 @@ from village.swamp_walks import _coil, _rope
 from village.swamp_water import _barrel, _crate, _table
 from village.vkit import (FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, floor_flags, floorboards, gable_roof, lip_frame,
                           on_face, opening_cut, opening_dress, rod, walls)
+from village.vkit_fit import make_room
 
 
 def _hull(*parts):
@@ -167,6 +168,7 @@ def _sea_figure():
     return statue, z0 + 20.0
 
 
+@make_room(("shrine", "roof"))
 def coast_sea_shrine(seed=267):
     """Sea Shrine, 2x2. A rock outcrop rises from the sea with waves breaking against its foot; rock-cut
     steps climb from the water on the west side. On the flat top stands a small whitewashed rubble

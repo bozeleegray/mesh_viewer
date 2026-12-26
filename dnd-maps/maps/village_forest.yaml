@@ -90,7 +90,7 @@ wildlife:
 
 buildings:
   # stream and falls
-  - {key: forest_waterfall_bath, issue: 498, col: S, row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.2, open: true}]}
+  - {key: forest_waterfall_bath, issue: 498, col: S, row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.66, open: true}]}
   - {key: forest_moonwell, issue: 489, col: W, row: 9, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1, open: true}]}
   # the walkway in the crowns, west to east
   - {key: forest_great_trunk, copy: 1, issue: 484, col: L, row: 12, w: 2, h: 2, front: s, solid: true}
@@ -263,7 +263,7 @@ labels:
   - {text: The Falls, at: [21.0, 6.4], size: 11}
   - {text: Council Hall, at: [24.9, 13.6], size: 12}
   - {text: Moonwell, at: [22.8, 10.3], size: 10}
-  - {text: Falls Bath, at: [18.3, 10.3], size: 10}
+  - {text: Falls Bath, at: [19.6, 10.3], size: 10}
   - {text: Platform House, at: [17.5, 10.75], size: 10}
   - {text: Lantern Market, at: [28.5, 10.7], size: 11}
   - {text: Library, at: [34.0, 10.75], size: 10}

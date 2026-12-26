@@ -21,6 +21,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_pick
 from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, cyl_y
+from village.vkit_fit import make_room
 from village.forest_moonwell import PH, _leaf, _toadstool, _rock, _moss_plate
 
 HC = (0.0, 4.5, PH)
@@ -207,6 +208,7 @@ def _rug(rng):
     return rug
 
 
+@make_room(("base", "hilltop"))
 def forest_burrow_home(seed=324):
     """Hillside Burrow Home (2x2). Pieces: base, hilltop."""
     rng = np.random.default_rng(seed)

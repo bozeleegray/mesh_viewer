@@ -16,6 +16,7 @@ from village.jungle_kit import (Surface, bloom, bowl, broadleaf, fern, flags, hu
 from village.stilts import _pin, plank_platform, round_pile, lashing
 from village.ud_kit import PH, ball, lathe, polar
 from village.vkit import CLEAR, D, U, box, cyl, cyl_x, cyl_y, rod
+from village.vkit_fit import make_room
 
 
 def _slab(cx, cy, ax, ay, d, z0, z1):
@@ -134,6 +135,7 @@ pole_house.open_view = (("roof",),)
 
 
 # ------------------------------------------------------------------ Clan Longhouse
+@make_room(("base", "house"))
 def longhouse(seed=128):
     """Clan Longhouse (#128), 3x2. Pieces: base (plate, piles, ladders), house (plank platform, walls, four family
     bays with hearths, front gallery), roof (with carved, upswept ridge ends)."""

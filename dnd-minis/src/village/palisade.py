@@ -14,6 +14,7 @@ from detailkit import config
 from detailkit.config import fdm_min
 from village.carpenter import _earth, _ell
 from village.vkit import D, U, box, cyl, rod
+from village.vkit_fit import make_room
 
 BASE = 3.0          # packed-earth base slab
 
@@ -178,6 +179,7 @@ def _walk(xa, xb, rng):
     return U(parts)
 
 
+@make_room(("walk_w", "gate"), ("walk_e", "gate"))
 def palisade_gate(seed=166):
     rng = np.random.default_rng(seed)
     z0 = BASE

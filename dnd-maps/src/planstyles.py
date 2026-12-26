@@ -214,6 +214,7 @@ STYLES = {
     "forest_pod_dwelling": dict(top={"pod": H("#8a9d4c")}),
     "forest_ranger_lookout": dict(lift=(), top={"lookout": WOODS[2]}),
     "forest_sky_bridge": dict(ground=WOODS[2], planks=[(rect(2, 4, 74, 21.4), WOODS[2])]),
-    "forest_waterfall_bath": dict(wall=STONE, body=STONE, liquid=[(rect(11, 18, 41, 36) & disc(26, 26, 14), POOL)], floor=STONE_LT, roof=LEAF),
+    "forest_waterfall_bath": dict(wall=STONE, body=STONE, liquid=[(disc(36.4, 32, 10.6), POOL), (rect(32.4, 5.6, 39.6, 13.4), POOL)],
+                                  planks=[(rect(4.6, 15.9, 26.6, 45.4) - disc(36.4, 32, 12), WOODS[2])]),
     "forest_woodcarver": dict(room=rect(5, 6, 47, 41)),
 }

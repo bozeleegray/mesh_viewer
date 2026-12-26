@@ -97,6 +97,7 @@ from village.capital_kit import ZG, ashlar_face
 from village.mtn_gatehouse import face_xf, flag_joints
 from village.vkit import _ccw, CLEAR, FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, lip_frame, opening_cut, \
     opening_dress, prism, rod
+from village.vkit_fit import make_room
 from village.vkit_dome import dome_cap
 
 # ================================================================== Guildhall (#216)
@@ -812,6 +813,7 @@ def bank_roof(rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def counting_house(seed=217):
     """Counting House (#217), 2x2. See the module docstring."""
     rng = np.random.default_rng(seed)
@@ -1069,6 +1071,7 @@ def court_spire(rng):
     return U([bs, plug])
 
 
+@make_room(("roof", "base"), reach=2.0)
 def courthouse(seed=219):
     """Courthouse (#219), 3x2. See the module docstring."""
     rng = np.random.default_rng(seed)
