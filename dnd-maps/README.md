@@ -211,6 +211,29 @@ models later.
 Building keys: `solid: true` marks scenery and wall modules without a door, `front: n|s|e|w` turns such a piece, and
 `out: nw|ne|sw|se` is the outer corner of a corner module.
 
+## Buildings cut from the models; arctic, coastal and desert villages (#32, #35, #36)
+`src/modelplan.py` draws a building from its finished `dnd-minis` model instead of from a hand-written plan. It slices
+the model horizontally and stacks the slices: layer 22 is the ground floor cut about 14 mm above the floor, layer 05
+the complete model from above. Walls, doors, furniture and roofs therefore match the printed piece exactly.
+- It is used for every key that starts with `arctic_`, `coast_` or `desert_`. `src/planstyles.py` holds what slices
+  cannot tell: colors of walls, roofs, cloth and foliage, water, fires, lamps.
+- `src/trace_plans.py` slices the models. `build_maps.py` starts it when a plan is missing (about 12 s for all 62
+  models) and keeps the result in `plans/<hash of the model sources>/` (git-ignored; safe to delete).
+- Building keys: `front: n|s|e|w` is the map side the model's front faces; a 3 x 1 piece with front `e` or `w` also needs
+  `rot: 90`. A door may carry `at:` (exact place along its side, in squares) and `open: true` (no door leaf). A yellow arrow
+  on layer 04 marks the way in, because the door itself often lies behind a yard.
+
+`src/villages.py` adds the ground of the three villages:
+- Arctic: `snowfield`, `snow_path` (on `trail`), `snowdrift` (on `loose_snow`), `sea_ice`, `thin_ice`, `lead` (on
+  `water_deep`), `ice_wall`. Desert: `sand_ripples`, `packed_earth`, `sand_road` (on `road`), `dune`, `oasis_rim`,
+  `oasis_pool`, `adobe_wall` (on `town_wall`). Coast: `breakwater` (on `stone_floor`).
+- New terrain kinds: `sea_ice`, `thin_ice` and `packed_earth` (normal ground; thin ice is a hazard), `dune` (difficult),
+  `ice_wall` and `town_wall` (block movement and sight).
+- Layer 03 feature `palms` (`at: [[x, y], ...]`, `radius`). Dressing props: `sled`, `kayak`, `ice_blocks`, `pelts`,
+  `fishing_net`, `crab_pots`, `buoy`, `lantern_post`, `rug`, `shade_cloth`, `date_palm`, `camel`, `fallen_block`.
+- `lighting: beams: [{at, angle, spread, length}]` draws a cone of bright light (degrees clockwise from east) that no
+  wall stops, such as a lighthouse beam. `auto_dressing: paths` draws door paths and scatter without yard props.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -235,7 +258,8 @@ pages.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
-- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, mine entrance #350).
+- `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, Arctic Village #16,
+  Coastal Fishing Village #27, Desert Oasis Town #28, mine entrance #350).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -256,6 +280,9 @@ pages.
 | `mine_abandoned` | #41 (this repository) | built, checks pass |
 | `underworld_fungal` | #42 (this repository) | built, checks pass |
 | `village_infernal` | #1447 (this repository) | built, checks pass |
+| `village_arctic` | #32 (this repository) | built, checks pass |
+| `village_coastal` | #35 (this repository) | built, checks pass |
+| `village_desert` | #36 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

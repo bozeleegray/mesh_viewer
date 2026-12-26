@@ -464,6 +464,7 @@ ENVIRONMENTS = {
     "cu_sith": ("repo", ["feywild", "hills"]),
     "dobhar_chu": ("repo", ["water", "hills"]),
     "death_knight": ("repo", ["ruins", "tomb"]),
+    "death_knight_aspirant": ("repo", ["ruins", "tomb"]),
     "deep_gnome": ("srd", ["caves", "underdark"]),
     "domovoi": ("repo", ["urban"]),
     "dorotabo": ("repo", ["grassland", "water"]),

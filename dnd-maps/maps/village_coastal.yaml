@@ -1,0 +1,299 @@
+# Coastal Fishing Village (issue #35): village map for the dnd-minis Coastal Fishing Village set (#27).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# Headland in rows 1-5, its cliff edge in row 6 (impassable) with a cut 2 squares wide at AA6-AB6. Beach AC-AE,
+# shallows AF-AI (difficult), deep water AJ-AT (swim). The harbor basin AF12-AT26 lies between two breakwaters in
+# rows 11 and 27. Layer 23 shows high water: the shallows move 2 squares inland and flood the cave mouth.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_coastal
+title: Gullmouth Harbor
+subtitle: A fishing village between the cliff and the breakwaters
+set: "dnd-maps (set of dnd-minis #27)"
+version: "1.0"
+date: "2026-12-26"
+issue: 35
+base: grass
+
+terrain:
+  # the sea, its shallows and the beach
+  - {kind: water_deep, name: sea, render: sea, poly: [[31.0, 5.0], [47.5, 5.0], [47.5, 35.5], [31.0, 35.5]], edge: 0.05}
+  - {kind: water_shallow, name: shallows, render: surf, edge: 0.15, poly: [[30.4, 5.0], [35.0, 5.0], [35.1, 10.0], [34.9, 15.0], [35.1, 20.0], [34.9, 25.0], [35.1, 30.0], [35.0, 35.5], [30.4, 35.5]]}
+  - {kind: sand, name: beach, render: beach, wrack: 1.6, edge: 0.12, poly: [[28.0, 5.4], [31.0, 5.4], [31.1, 9.0], [30.95, 13.0], [31.05, 17.0], [31.0, 21.0], [31.05, 25.0], [30.95, 29.0], [31.1, 32.0], [31.0, 35.5], [28.0, 35.5], [27.9, 31.0], [28.1, 26.0], [27.9, 21.0], [28.1, 16.0], [27.9, 11.0]]}
+  - {kind: beach_rocks, name: cliff foot rocks, render: beach_rocks, blob: {center: [32.6, 7.7], radius: [1.4, 0.8]}}
+  - {kind: beach_rocks, name: breakwater rocks, render: beach_rocks, blob: {center: [33.0, 9.5], radius: [0.9, 0.7]}}
+  - {kind: beach_rocks, name: south rocks, render: beach_rocks, blob: {center: [31.8, 33.2], radius: [0.9, 0.7]}}
+  - {kind: rock_pool, name: north pool, render: rock_pool, blob: {center: [29.4, 28.4], radius: [0.8, 0.6]}}
+  - {kind: rock_pool, name: south pool, render: rock_pool, blob: {center: [30.0, 32.7], radius: [0.7, 0.6]}}
+  # breakwaters
+  - {kind: stone_floor, name: north breakwater, render: breakwater, rect: AH11-AQ11, edge: 0}
+  - {kind: stone_floor, name: south breakwater, render: breakwater, rect: AH27-AQ27, edge: 0}
+  # headland (+30 ft): coast path and the cliff
+  - {kind: grass, name: headland, rect: A1-AT5, edge: 0}
+  - {kind: trail, name: coast path, width: 1.7, curve: [[-1.5, 2.8], [6.0, 3.0], [13.0, 2.6], [20.0, 2.8], [27.0, 3.1], [34.0, 4.2], [40.0, 4.2], [47.5, 4.1]]}
+  - {kind: trail, name: path to the cut, rect: AA4-AB9, edge: 0.08}
+  - {kind: rock_wall, name: cliff west, render: cliff, top: [[-1.5, 5.0], [5.0, 4.95], [12.0, 5.05], [19.0, 4.95], [26.0, 5.0]], poly: [[-1.5, 5.0], [26.0, 5.0], [26.0, 6.1], [19.0, 6.2], [12.0, 6.1], [5.0, 6.25], [-1.5, 6.1]], edge: 0.05}
+  - {kind: rock_wall, name: cliff east, render: cliff, top: [[28.0, 5.0], [33.0, 4.95], [38.0, 5.05], [43.0, 4.95], [47.5, 5.0]], poly: [[28.0, 5.0], [47.5, 5.0], [47.5, 6.2], [43.0, 6.3], [38.0, 6.15], [33.0, 6.3], [28.0, 6.1]], edge: 0.05}
+  # vegetable plots behind the houses
+  - {kind: field, name: plots, rects: [M14-N16, C8-F9, C16-F16, N25-R27, G26-H28, V11-V13]}
+  # lanes, then the paved village street
+  - {kind: road, name: back lane, rects: [J8-AB9, J10-K17, S10-T17], edge: 0.08}
+  - {kind: road, name: south lanes, rects: [J20-K31, U20-V29, L30-AC30, L29-AB29], edge: 0.08}
+  - {kind: cobbles, name: village street, rects: [A18-AD19, AD17-AD22], edge: 0.02}
+
+contours:
+  - {ft: 10, labels: 2, line: [[-1, 5.75], [8, 5.8], [17, 5.75], [25.9, 5.75]]}
+  - {ft: 20, labels: 2, line: [[-1, 5.4], [8, 5.42], [17, 5.4], [25.9, 5.4]]}
+  - {ft: 30, labels: 2, line: [[-1, 4.7], [8, 4.72], [17, 4.7], [25.9, 4.7]]}
+  - {ft: 10, labels: 1, line: [[28.1, 5.75], [34, 5.8], [40, 5.75], [47, 5.75]]}
+  - {ft: 20, labels: 1, line: [[28.1, 5.4], [34, 5.42], [40, 5.4], [47, 5.4]]}
+  - {ft: 30, labels: 2, line: [[28.1, 4.7], [34, 4.72], [40, 4.7], [47, 4.7]]}
+spot_heights:
+  - {at: E3, text: "+30"}
+  - {at: AF4, text: "+30"}
+  - {at: AP3, text: "+32"}
+  - {at: AA8, text: "+8"}
+  - {at: G19, text: "+6"}
+  - {at: AB26, text: "+5"}
+  - {at: AC9, text: "+2"}
+soundings:
+  - {at: [38.0, 21.0], text: "12 ft"}
+  - {at: [42.0, 15.0], text: "14 ft"}
+  - {at: [33.0, 22.0], text: "3 ft"}
+  - {at: [42.5, 31.5], text: "20 ft"}
+  - {at: [41.0, 8.5], text: "18 ft"}
+  - {at: [44.0, 25.0], text: "15 ft"}
+wildlife:
+  - {type: fish, at: [39.0, 8.6], rot: 0.2, n: 3}
+  - {type: fish, at: [37.6, 31.6], rot: -0.2, n: 4}
+
+buildings:
+  # headland and cliff
+  - {key: coast_lighthouse, issue: 424, col: AQ, row: 2, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: coast_sea_shrine, issue: 436, col: AH, row: 2, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  - {key: coast_smugglers_cave, issue: 440, col: AD, row: 6, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.05, open: true}]}
+  # waterfront; quay and docks can be walked (see features)
+  - {key: coast_quay, copy: 1, issue: 425, col: AE, row: 17, w: 3, h: 1, rot: 90, front: e, solid: true}
+  - {key: coast_quay, copy: 2, issue: 425, col: AE, row: 20, w: 3, h: 1, rot: 90, front: e, solid: true}
+  - {key: coast_dock, copy: 1, issue: 426, col: AF, row: 18, w: 3, h: 1, front: s, solid: true}
+  - {key: coast_dock, copy: 2, issue: 426, col: AI, row: 18, w: 3, h: 1, front: s, solid: true}
+  - {key: coast_dock, copy: 3, issue: 426, col: AF, row: 15, w: 3, h: 1, front: s, solid: true}
+  - {key: coast_breakwater, issue: 439, col: AR, row: 11, w: 3, h: 1, front: s, solid: true}
+  - {key: coast_boathouse, issue: 427, col: AD, row: 12, w: 3, h: 2, rot: 90, front: e, doors: [{side: w, offset: 0, at: 0.8}]}
+  - {key: coast_customs_house, issue: 434, col: AA, row: 13, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 1}]}
+  - {key: coast_fish_market, issue: 429, col: AA, row: 16, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, open: true}]}
+  - {key: coast_harbormaster, issue: 423, col: AA, row: 20, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.8}]}
+  - {key: coast_shipwright, issue: 428, col: AC, row: 24, w: 4, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.9, open: true}]}
+  # village
+  - {key: coast_tavern, issue: 432, col: V, row: 15, w: 3, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.87}]}
+  - {key: coast_chandlery, issue: 433, col: P, row: 15, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.65}]}
+  - {key: coast_warehouse, issue: 438, col: W, row: 20, w: 2, h: 3, front: n, doors: [{side: n, offset: 0, at: 1}]}
+  - {key: coast_cottage, copy: 1, issue: 421, col: E, row: 13, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.2}]}
+  - {key: coast_cottage, copy: 2, issue: 421, col: L, row: 12, w: 2, h: 2, front: w, doors: [{side: w, offset: 1, at: 1.2}]}
+  - {key: coast_cottage, copy: 3, issue: 421, col: W, row: 11, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.8}]}
+  - {key: coast_cottage, copy: 4, issue: 421, col: G, row: 22, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 0.8}]}
+  - {key: coast_ropewalk, issue: 435, col: M, row: 21, w: 4, h: 1, front: n, doors: [{side: n, offset: 3, at: 3.1}]}
+  - {key: coast_smokehouse, issue: 430, col: X, row: 25, w: 2, h: 1, front: s, doors: [{side: s, offset: 0, at: 0.9}]}
+  - {key: coast_net_loft, issue: 422, col: Z, row: 27, w: 2, h: 1, front: s, doors: [{side: e, offset: 0}]}
+  # south shore
+  - {key: coast_salt_works, issue: 431, col: AA, row: 31, w: 2, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.35}]}
+  - {key: coast_stilt_house, issue: 437, col: AF, row: 30, w: 2, h: 2, front: w, doors: [{side: w, offset: 0, at: 1, open: true}]}
+
+auto_dressing: paths
+dressing:
+  # headland
+  - {prop: bench, at: [31.4, 1.5], rot: 20}
+  - {prop: signpost, at: [25.4, 4.4]}
+  - {prop: cairn, at: [16.5, 1.4]}
+  - {prop: rocks, at: [38.6, 1.6]}
+  # waterfront
+  - {prop: fishing_net, at: [29.4, 10.4], rot: 8, w: 1.7, h: 1.0}
+  - {prop: rowboat, at: [30.2, 8.9], rot: 70}
+  - {prop: crab_pots, at: [29.6, 14.5]}
+  - {prop: barrels, at: [30.4, 15.5]}
+  - {prop: produce_crates, at: [29.4, 15.4]}
+  - {prop: lantern_post, at: [29.5, 16.5], on_road: true}
+  - {prop: lantern_post, at: [27.5, 22.4]}
+  - {prop: crab_pots, at: [28.6, 21.5]}
+  - {prop: laundry_line, at: [15.0, 11.4]}
+  - {prop: laundry_line, at: [23.4, 27.6]}
+  - {prop: laundry_line, at: [4.4, 16.6]}
+  - {prop: woodpile, at: [14.5, 12.6]}
+  - {prop: woodpile, at: [25.5, 11.6]}
+  - {prop: woodpile, at: [7.6, 13.6]}
+  - {prop: woodpile, at: [22.4, 26.5]}
+  - {prop: hay_bale, at: [3.5, 14.6]}
+  - {prop: beehives, at: [17.4, 12.4]}
+  - {prop: chickens, at: [16.4, 24.0]}
+  - {prop: chickens, at: [7.4, 14.6]}
+  - {prop: planter, at: [15.5, 17.4], on_road: true}
+  - {prop: trough, at: [12.5, 17.4], on_road: true}
+  - {prop: scarecrow, at: [15.5, 26.0]}
+  - {prop: barrels, at: [25.5, 20.4]}
+  - {prop: crab_pots, at: [24.5, 25.5]}
+  - {prop: stump, at: [16.4, 10.4]}
+  - {prop: rowboat, at: [29.6, 26.4], rot: 30}
+  - {prop: rowboat, at: [29.0, 27.4], rot: 24}
+  - {prop: lumber_stack, at: [27.3, 24.5], rot: 90}
+  - {prop: lumber_stack, at: [27.3, 25.6], rot: 90}
+  - {prop: rowboat, at: [35.6, 15.4], rot: 5}
+  - {prop: rowboat, at: [33.4, 19.9], rot: -8}
+  - {prop: buoy, at: [44.5, 26.4]}
+  - {prop: buoy, at: [43.4, 28.0]}
+  - {prop: buoy, at: [39.5, 12.6]}
+  - {prop: fishing_net, at: [30.2, 30.7], rot: 40, w: 1.2, h: 0.8}
+  # village street
+  - {prop: notice_board, at: [18.5, 17.4], on_road: true}
+  - {prop: bunting, at: [20.4, 18.9], rot: 0, length: 6, on_road: true}
+  - {prop: barrels, at: [24.5, 16.6]}
+  - {prop: bench, at: [21.4, 17.4], on_road: true}
+  - {prop: jars, at: [17.4, 16.5]}
+  - {prop: handcart, at: [13.5, 18.4], rot: 10, on_road: true}
+  - {prop: handcart, at: [23.5, 23.6], rot: 80}
+  - {prop: sacks, at: [25.4, 21.4]}
+  - {prop: lantern_post, at: [8.4, 17.3], on_road: true}
+  - {prop: lantern_post, at: [16.5, 20.5]}
+  - {prop: fishing_net, at: [4.4, 21.4], rot: 12, w: 1.8, h: 1.1}
+  - {prop: drying_rack, at: [24.6, 27.4]}
+  - {prop: drying_rack, at: [24.6, 26.6]}
+  - {prop: lumber_stack, at: [13.0, 23.4]}
+
+features:
+  - {name: cliff cut, type: cliff_stair, rect: AA6-AB6, passable: true, down: s, steps: 9, overhang: 0.3}
+  - {name: quay deck, type: none, rect: AE17-AE22, passable: true}
+  - {name: dock deck, type: none, rects: [AF18-AK18, AF15-AH15], passable: true}
+  - {name: breakwater head, type: none, rect: AR11-AT11, passable: true}
+  - {name: stilt house gangway, type: dock, rect: AE31-AE31, passable: true}
+  - {name: herring boat, type: ship, rect: AL20-AQ21, passable: true, solid: [AO20], cover: half, center: [40.0, 20.0], angle: -4, length: 6.4, beam: 2.1, hatch: 0.4, masts: [[41.0, 19.9]], lanterns: [[37.5, 20.2]], anchor: [44.6, 19.0]}
+
+trees:
+  placement: free
+  density: {grass: 0.3}
+  conifer_share: 0.35
+  spacing: 0.85
+  radius: [0.6, 1.05]
+  clear: [A1-AT5, A7-AB9, C20-F22, L10-R17, U10-AB17, A20-B27, L20-T24, W20-AB28, W31-AB34, L31-W33, A29-H33, C12-I17]
+
+routes:
+  - {name: village street to the quay, width: 2, kinds: [cobbles], from: A18, to: AC18}
+  - {name: Large creatures from the headland to the street, width: 2, kinds: [trail, road, cobbles], features: [cliff cut], from: AA4, to: S17}
+  - {name: beach along the harbor and the south shore, width: 1, kinds: [sand, cobbles, road, grass, rock_pool], from: AC8, to: AC33}
+  - {name: south lanes, width: 2, kinds: [road, cobbles], from: J20, to: AB29}
+  - {name: docks from the street, width: 1, kinds: [cobbles], features: [quay deck, dock deck], from: AC18, to: AK18}
+
+labels:
+  - {text: The Headland, at: [9.0, 1.5], size: 18}
+  - {text: Lighthouse, at: [43.0, 0.95], size: 11}
+  - {text: Sea Shrine, at: [36.6, 2.2], size: 11}
+  - {text: "Smugglers' Cave", at: [32.3, 6.5], size: 10}
+  - {text: The Cut, at: [25.0, 7.0], size: 11}
+  - {text: Harbor Basin, at: [39.5, 23.8], size: 18}
+  - {text: Open Sea, at: [41.5, 33.0], size: 18}
+  - {text: North Breakwater, at: [38.0, 10.75], size: 11}
+  - {text: South Breakwater, at: [38.0, 28.35], size: 11}
+  - {text: Quay, at: [31.5, 21.8], size: 10}
+  - {text: Docks, at: [34.6, 16.85], size: 10}
+  - {text: Boathouse, at: [29.9, 10.85], size: 10}
+  - {text: Customs House, at: [27.0, 11.85], size: 10}
+  - {text: Fish Market, at: [27.4, 14.75], size: 10}
+  - {text: Harbormaster, at: [27.0, 21.35], size: 10}
+  - {text: Shipwright, at: [30.0, 25.35], size: 10}
+  - {text: Tavern, at: [22.5, 13.8], size: 11}
+  - {text: Chandlery, at: [16.0, 13.8], size: 10}
+  - {text: Warehouse, at: [23.0, 22.35], size: 10}
+  - {text: Ropewalk, at: [14.0, 21.35], size: 10}
+  - {text: Smokehouse, at: [24.0, 23.9], size: 10}
+  - {text: Net Loft, at: [26.0, 27.35], size: 10}
+  - {text: Salt Works, at: [27.0, 32.35], size: 10}
+  - {text: Stilt House, at: [32.4, 31.35], size: 10}
+  - {text: Cottage, at: [5.0, 11.85], size: 10}
+  - {text: Cottage, at: [12.0, 10.85], size: 10}
+  - {text: Cottage, at: [23.0, 12.35], size: 10}
+  - {text: Cottage, at: [7.0, 23.9], size: 10}
+  - {text: Village Street, at: [6.0, 18.2], size: 14}
+  - {text: Back Lane, at: [15.0, 8.2], size: 12}
+
+lighting:
+  ambient: dark
+  beams:
+    - {at: [43.0, 2.0], angle: 114, spread: 15, length: 32}
+  lights:
+    - {at: [43.0, 2.0], bright: 3, dim: 6}
+    - {at: [29.5, 16.5], bright: 2.5, dim: 5}
+    - {at: [27.5, 22.4], bright: 2.5, dim: 5}
+    - {at: [8.4, 17.5], bright: 2.5, dim: 5}
+    - {at: [16.5, 20.5], bright: 2.5, dim: 5}
+    - {at: [22.5, 16.5], bright: 3, dim: 6}
+    - {at: [16.0, 15.8], bright: 1.5, dim: 3}
+    - {at: [5.0, 14.2], bright: 1.5, dim: 3}
+    - {at: [12.0, 12.4], bright: 1.5, dim: 3}
+    - {at: [23.0, 11.6], bright: 1.5, dim: 3}
+    - {at: [7.6, 22.4], bright: 1.5, dim: 3}
+    - {at: [27.0, 20.4], bright: 1.5, dim: 3}
+    - {at: [35.0, 2.0], bright: 1.5, dim: 3}
+    - {at: [45.5, 10.5], bright: 2, dim: 4}
+    - {at: [37.5, 20.2], bright: 1.5, dim: 3}
+    - {at: [32.2, 30.0], bright: 1.5, dim: 3}
+  note: "Night with an overcast sky: dark outside the lamps. The beam of the lighthouse is a cone of bright light over the harbor; the DM may let it sweep."
+light: {vignette: 0.3}
+
+tide:
+  flood:
+    - {poly: [[28.9, 6.2], [29.0, 8.0], [29.1, 11.2], [31.4, 11.2], [31.4, 6.2]], edge: 0.15}
+    - {poly: [[29.0, 5.4], [31.0, 5.4], [31.0, 7.4], [29.0, 7.4]], edge: 0.1}
+    - {poly: [[29.0, 14.1], [31.4, 14.1], [31.4, 15.9], [29.0, 15.9]], edge: 0.1}
+    - {poly: [[29.2, 25.2], [29.0, 28.0], [28.9, 31.0], [29.1, 35.5], [31.4, 35.5], [31.4, 25.2]], edge: 0.15}
+  labels:
+    - {text: "High water", at: [28.0, 8.7], size: 12}
+    - {text: "Cave mouth floods", at: [31.6, 8.4], size: 11}
+    - {text: "High water", at: [28.4, 33.5], size: 12}
+
+layout:
+  cartouche: L31-V33
+  scale: A29-H33
+
+beginner:
+  callouts:
+    - {near: AF20-AI26, text: "The shallows (four squares next to the beach) are difficult terrain. Beyond them the water is deep: you have to swim."}
+    - {near: AF18-AK18, text: "Docks, quay and breakwaters are normal ground, 1 square wide. If you fall in, climbing out costs extra movement."}
+    - {near: C6-H6, text: "The cliff edge is a 30 ft drop. The only way down is the Cut at AA6-AB6, 2 squares wide."}
+    - {near: J18-R19, text: "The street and the lanes are 2 squares wide, so a Large creature on a 50 mm base can use them."}
+    - {near: AC27-AE34, text: "Rock pools and weed-slick rocks are difficult terrain; the open sand is not."}
+
+secrets:
+  - {id: S1, at: AE6, text: "Smugglers' cave: behind the stacked casks a plank door leads into a tunnel to the cellar of the tavern. DC 15 Wisdom (Perception) to feel the draft.", tunnel: [[29.6, 5.6], [28.2, 8.4], [26.0, 11.0], [24.2, 13.4], [23.0, 15.2]]}
+  - {id: S1, at: X15, text: "Tavern cellar: the tunnel ends behind the last cask at the east wall."}
+  - {id: S2, at: X21, text: "Warehouse: false bottoms in the crates of the middle row hide untaxed brandy and one crate of forged harbor seals. DC 13 Intelligence (Investigation)."}
+
+encounters:
+  - {key: giant_crab, at: AC29}
+  - {key: giant_crab, at: AE33}
+  - {key: giant_crab, at: AF33}
+  - {key: bandit_dagger, at: AC8}
+  - {key: bandit_dagger, at: AE8}
+  - {key: bandit_dagger, at: AD9}
+  - {key: bandit_crossbow, at: AF8}
+  - {key: bandit_crossbow, at: AC10}
+  - {key: innkeeper, at: U17}
+  - {key: merchant, at: Q17}
+  - {key: town_guard_spear, at: AC15}
+party:
+  - {id: P, at: A18}
+encounter_text: >-
+  Goods without a stamp. The party arrives on the village street in the evening. The guard at the customs house has
+  counted more brandy leaving the village than entering it and asks for help. The smugglers unload at the cave below
+  the headland: three with daggers carry, two with crossbows watch from the rocks. At high water (layer 23) the
+  cave mouth floods and they must leave by the tunnel (S1) into the tavern. The innkeeper knows and is afraid; the
+  chandler sells them rope and asks nothing. The crabs on the south shore are hungry, not evil: they follow the
+  smell of the salt works and retreat into the shallows.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_coastal.yaml",
+#  "items": [
+#   {"id": "maps:village_coastal", "name": "Gullmouth Harbor", "kind": "map", "preview": "dnd-maps/previews/village_coastal_player.png", "description": "A fishing village between the cliff and the breakwaters", "uses": {"detail:bandit_crossbow": 2, "detail:bandit_dagger": 3, "detail:giant_crab": 3, "detail:innkeeper": 1, "detail:merchant": 1, "detail:town_guard_spear": 1, "village:coast_boathouse": 1, "village:coast_breakwater": 1, "village:coast_chandlery": 1, "village:coast_cottage": 4, "village:coast_customs_house": 1, "village:coast_dock": 3, "village:coast_fish_market": 1, "village:coast_harbormaster": 1, "village:coast_lighthouse": 1, "village:coast_net_loft": 1, "village:coast_quay": 2, "village:coast_ropewalk": 1, "village:coast_salt_works": 1, "village:coast_sea_shrine": 1, "village:coast_shipwright": 1, "village:coast_smokehouse": 1, "village:coast_smugglers_cave": 1, "village:coast_stilt_house": 1, "village:coast_tavern": 1, "village:coast_warehouse": 1},
+#    "tags": {
+#     "environment": ["caves", "coast", "urban"]}}
+#  ]}
+# ///

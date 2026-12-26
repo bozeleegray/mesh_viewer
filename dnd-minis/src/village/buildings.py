@@ -1156,6 +1156,11 @@ from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
 
+# Fallen City and Sewers (#211), batch 3: Fallen Temple (#216), Broken Statue Plaza (#217), Plundered Tomb Row (#218)
+from village.ruin_sacred import RUIN_SACRED  # noqa: E402
+
+BUILDINGS.update(RUIN_SACRED)
+
 # Underdark Cavern City (#99), batch 1: Stalagmite House (#100), Fungus Farm (#101), Noble House Spire (#102)
 from village.ud_homes import UD_HOMES  # noqa: E402
 
@@ -1277,6 +1282,16 @@ BUILDINGS.update(filled(HELL_TOWERS))
 from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
+
+# Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
+from village.hell_life import HELL_LIFE  # noqa: E402
+
+BUILDINGS.update(filled(HELL_LIFE))
+
+# Infernal Citadel (#229), batch 6: Altar of Flame (#246), Planar Gate (#247)
+from village.hell_sacred import HELL_SACRED  # noqa: E402
+
+BUILDINGS.update(filled(HELL_SACRED))
 
 # Infernal Citadel (#229), batch 7: Chain Bridge over Lava (#248), Ash-Waste Hovels (#249), Lava Pool and Vents (#250)
 from village.hell_terrain import HELL_TERRAIN  # noqa: E402
