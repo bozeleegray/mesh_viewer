@@ -1472,6 +1472,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
+| Leech Collector | `leech_collector` | npc | M | assigned |
 
 ## temple
 
