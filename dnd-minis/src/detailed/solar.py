@@ -8,7 +8,7 @@ Detail pass, sculpted from scratch:
 - Wings: every primary, secondary and covert is a feather of its own, front and back, on a bent arm.
 - Fiend: ram's horns, a tusked roar, a spiked spine, an iron collar, claws raking the paving, one torn wing.
 - Base: a flagged floor split by cracks that run out from the pit, slabs heaved up round it, tongues of hellfire.
-In FDM the feathers, fingers, chain and rays are thicker, and there are fewer straps, spikes and flames.
+In FDM the feathers, fingers, chain and rays are thicker, the chain has fewer links, and there are fewer straps, feathers and spikes.
 
 Engraved HP 243 (SRD 5.1 Solar).
 
@@ -28,7 +28,7 @@ from detailed.rusalka import _curve, _limb
 from detailed.tengu import _feather
 from detailed.yokai_kit import cloth, finish, ground, lay, new_field, on
 
-META = {"name": "Solar", "diam": 50.0, "size": "L", "height": 39.0, "color": (226, 206, 150)}
+META = {"name": "Solar", "diam": 50.0, "size": "L", "height": 38.9, "color": (226, 206, 150)}
 TAGS = {"category": "monster", "race": "solar", "creature_type": "celestial", "role": "champion",
         "weapons": ["greatsword"], "gear": ["greatsword", "halo", "chain"], "armor": "plate",
         "features": ["feathered wings", "halo", "long hair", "breastplate", "greatsword", "chained fiend"],
@@ -72,7 +72,7 @@ def _floor(f, rng):
         L = min(24.0, 9.0 + rng.uniform(8, 13))
         P = [c + d * (6 + (L - 6) * t) + s * (rng.uniform(-1.1, 1.1) if t else 0) + A(0, 0, 0.55 + 0.3 * t) for t in np.linspace(0, 1, 7)]
         for i in range(6):
-            f.sub(Cone(P[i], P[i + 1], 0.72 - 0.07 * i, 0.65 - 0.07 * i), k=0.08)
+            f.sub(Cone(P[i], P[i + 1], 0.72 - 0.07 * i, 0.65 - 0.07 * i), k=pick(0.08, 0.35))
     # paving slabs heaved up round the rim
     for j, (a, r, tilt, w) in enumerate(((-172, 10.4, 26, 2.7), (150, 10.0, 34, 2.4), (104, 7.6, 30, 2.8), (62, 9.4, 38, 2.5), (22, 11.2, 28, 2.9), (-14, 13.0, 24, 2.3))):
         q = math.radians(a)
@@ -81,7 +81,8 @@ def _floor(f, rng):
             continue
         M = rot_matrix(0, 0, a) @ rot_matrix(0, tilt, 0) @ rot_matrix(0, 0, rng.uniform(-18, 18))
         f.add(Box(p + A(0, 0, 1.45), (2.1, w, 0.62), 0.12, M), k=0.06)
-        f.sub(Cone(p + A(0, 0, 0.7) + M @ A(-2.2, -0.6, 0.72), p + A(0, 0, 0.7) + M @ A(2.2, 0.8, 0.72), 0.2), k=0.06)
+        if not config.FDM:
+            f.sub(Cone(p + A(0, 0, 0.7) + M @ A(-2.2, -0.6, 0.72), p + A(0, 0, 0.7) + M @ A(2.2, 0.8, 0.72), 0.2), k=0.06)
     for _ in range(26):  # rubble
         a, r = rng.uniform(0, 2 * math.pi), rng.uniform(7, 20)
         p = c + A(math.cos(a), math.sin(a), 0) * r
@@ -91,17 +92,18 @@ def _floor(f, rng):
 
 
 def _flames(f):
-    """Tongues of hellfire licking up round the fiend's flanks."""
-    for i, (x, y, h, lx, ly) in enumerate(((-3.7, -9.6, 5.2, -1.4, 0.6), (-4.4, -6.4, 7.4, -1.7, 0.4), (-2.6, -3.4, 5.4, -0.9, 1.0), (0.2, -0.9, 6.0, 0.4, 1.4), (4.4, -0.4, 7.2, 0.9, 1.4),
-                                          (8.4, -1.4, 8.6, 1.6, 0.9), (11.2, -4.0, 6.8, 1.9, 0.2), (12.0, -7.0, 4.8, 1.5, -0.4))):
-        if config.FDM and i % 3 == 2:
-            continue
-        o, e = A(x, y, 0.2), A(lx, ly, 0)
-        side = _n(np.cross(e, (0, 0, 1)))
-        for sg, q in ((1, 1.0), (-1, 0.62)):
-            b = o + side * sg * 0.45
-            P = [b, b + A(0, 0, h * 0.3 * q) + e * 0.5, b + A(0, 0, h * 0.62 * q) - e * 0.1 + side * sg * 0.55, b + A(0, 0, h * q) + e * 0.75 + side * sg * 0.35]
-            f.add(_limb(P, [1.45, 1.25, 0.8, pick(0.33, 0.55)], 6), k=0.35)
+    """Tongues of hellfire licking up round the fiend's flanks: broad leaves of fire with a twisting point and a lesser tongue."""
+    for x, y, h, a, w in ((-4.9, -5.6, 9.5, 200, 1.7), (-2.2, -1.6, 7.0, 130, 1.5), (3.0, 0.9, 8.6, 95, 1.8), (8.6, -0.6, 10.5, 60, 1.8), (12.0, -4.4, 7.0, 15, 1.5)):
+        q = math.radians(a)
+        o, e, t = A(x, y, 0.4), A(math.cos(q), math.sin(q), 0), A(-math.sin(q), math.cos(q), 0)
+        for sg, hh, ww in ((1, 1.0, 1.0), (-1, 0.58, 0.72)):
+            C = np.array(_curve([o + t * sg * 0.3 * w, o + t * sg * 1.05 * w + A(0, 0, 0.3 * h * hh) + e * 0.7,
+                                 o + t * sg * 0.45 * w + A(0, 0, 0.66 * h * hh) + e * 0.4, o + t * sg * 1.25 * w + A(0, 0, h * hh) + e * 1.3], 5))
+            for i in range(len(C) - 1):
+                u = i / (len(C) - 2)
+                r = max(w * ww * (0.75 + 0.35 * math.sin(math.pi * min(1, 1.5 * u))) * (1 - u) ** 0.5, pick(0.36, 0.6))
+                g = C[i + 1] - C[i]
+                f.add(Ellipsoid((C[i] + C[i + 1]) / 2, (max(0.55 * r, pick(0.38, 0.62)), r, np.linalg.norm(g) * 0.8 + 0.3), _basis(g, t)), k=0.2)
 
 
 def _fiend(f, rng):
@@ -158,28 +160,30 @@ def _fiend(f, rng):
             f.add(cloth([w1 + (prev[1] - w1) * 0.02, (w1 + prev[0]) / 2, prev[0], (prev[0] + prev[1]) / 2, prev[1]],
                         [w1 + (t - w1) * 0.02, (w1 + mid) / 2, mid, (mid + t) / 2, t], wave=0.25, n=2, rag=0.0, half=pick(0.4, 0.58), belly=-0.7, out=(-0.6, 0.6, -0.3), size=13), k=0.12)
         prev = (mid, t)
+    for q, a in ((A(15.6, 8.6, 2.6), 40), (A(12.2, 9.6, 3.4), 10), (A(11.2, 12.8, 0.7), 60)):  # rents
+        f.sub(Ellipsoid(q, (0.55, 2.4, 1.7), rot_matrix(0, 0, a)), k=0.1)
     # head: snarling, ram-horned
     E = lambda c, r, R=None: L.ell(c, r, R)  # noqa: E731
     lim = lambda P, r, n=6: _limb([L.p(p) for p in P], [q * L.s for q in r], n)  # noqa: E731
     h = [("add", E((0, 0.2, 0.3), (1.6, 1.75, 1.45)), 0.3), ("add", E((0, -1.2, 0.0), (1.12, 1.3, 0.8)), 0.4),
-         ("add", E((0, -0.7, -1.35), (1.05, 1.5, 0.5), rot_matrix(20, 0, 0)), 0.3)]
+         ("add", E((0, -0.75, -1.75), (1.0, 1.45, 0.42), rot_matrix(26, 0, 0)), 0.3)]
     for sx in (-1, 1):
         h += [("add", E((sx * 1.05, -0.75, -0.15), (0.6, 0.7, 0.5)), 0.25),  # cheekbone
-              ("add", lim([(sx * 1.25, 0.3, -0.2), (sx * 1.15, -0.2, -1.0), (sx * 0.8, -1.2, -1.5)], [0.55, 0.5, 0.4]), 0.25),  # jaw
+              ("add", lim([(sx * 1.25, 0.3, -0.2), (sx * 1.15, -0.1, -1.2), (sx * 0.8, -1.1, -1.95)], [0.55, 0.5, 0.4]), 0.25),  # jaw
               ("sub", E((sx * 0.66, -1.55, 0.52), (0.42, 0.4, 0.27), rot_matrix(0, sx * 24, 0)), 0.08),
               ("add", E((sx * 0.64, -1.3, 0.5), (0.34, 0.34, 0.27)), 0.03),
               ("add", lim([(sx * 0.12, -1.95, 0.55), (sx * 0.7, -1.75, 0.95), (sx * 1.4, -0.95, 1.15)], [0.3, 0.34, 0.24]), 0.1)]
-    h += [("sub", E((0, -1.8, -0.78), (0.86, 1.25, 0.5), rot_matrix(12, 0, 0)), 0.1),
-          ("add", E((0, -1.2, -1.02), (0.45, 1.05, 0.2), rot_matrix(14, 0, 0)), 0.05),  # tongue
+    h += [("sub", E((0, -1.75, -1.05), (0.85, 1.3, 0.62), rot_matrix(14, 0, 0)), 0.1),
+          ("add", E((0, -1.15, -1.5), (0.42, 1.05, 0.22), rot_matrix(20, 0, 0)), 0.05),  # tongue
           ("add", E((0, -2.3, 0.12), (0.5, 0.35, 0.33)), 0.15)]
     for sx in (-1, 1):
         h += [("sub", L.sphere((sx * 0.24, -2.62, 0.06), 0.13), 0.04),
               ("add", lim([(sx * 0.2, -2.35, 0.36), (sx * 0.62, -1.95, 0.12), (sx * 1.0, -1.35, -0.3)], [0.13, 0.16, 0.14]), 0.05),  # snarl fold
-              ("add", L.cone((sx * 0.72, -2.0, -1.5), (sx * 0.86, -2.3, -0.38), 0.27, pick(0.2, 0.34)), 0.04),  # tusks
-              ("add", L.cone((sx * 0.5, -2.1, -0.25), (sx * 0.5, -2.16, -0.85), 0.23, pick(0.2, 0.32)), 0.03)]
+              ("add", L.cone((sx * 0.72, -1.75, -2.1), (sx * 0.95, -2.15, -0.9), 0.27, pick(0.2, 0.34)), 0.04),  # tusks
+              ("add", L.cone((sx * 0.52, -2.1, -0.3), (sx * 0.5, -2.16, -1.0), 0.23, pick(0.2, 0.32)), 0.03)]
         if not config.FDM:
-            h += [("add", L.cone((sx * x, y, -0.28), (sx * x, y, -0.68), 0.2, 0.19), 0.03) for x, y in ((0.17, -2.2), (0.76, -1.65))]
-            h += [("add", L.cone((sx * x, y, -1.4), (sx * x, y - 0.05, -1.0), 0.2, 0.19), 0.03) for x, y in ((0.2, -2.12),)]
+            h += [("add", L.cone((sx * x, y, -0.35), (sx * x, y, -0.7), 0.2, 0.19), 0.03) for x, y in ((0.17, -2.2), (0.78, -1.6))]
+            h += [("add", L.cone((sx * x, y, -2.15), (sx * x, y - 0.05, -1.8), 0.2, 0.19), 0.03) for x, y in ((0.22, -1.85),)]
         H = [(sx * 0.95, -0.1, 1.2), (sx * 1.9, 0.6, 2.1), (sx * 2.9, 1.1, 1.7), (sx * 3.2, 0.7, 0.4), (sx * 2.9, -0.4, -0.3), (sx * 2.75, -1.35, 0.25)]
         h.append(("add", lim(H, [0.72, 0.68, 0.6, 0.5, 0.38, pick(0.22, 0.36)], 7), 0.12))
         h += [("add", FlatCone(L.p((sx * 1.4, 0.1, 0.1)), L.p((sx * 2.4, 0.5, -0.9)), 0.62, 0.3, pick(0.9, 1.2), side=L.R @ A(0, 0.6, 1), rr=0.25), 0.12)]
@@ -220,7 +224,7 @@ def _chain(f):
     def run(P, first=0):
         P = np.array(P)
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-        pitch, r = pick(1.75, 2.1), pick(0.4, 0.58)
+        pitch, r = pick(1.75, 2.9), pick(0.4, 0.52)
         n = int(round(s[-1] / pitch))
         for i in range(n):
             q = [np.interp((i + t) * s[-1] / n, s, P[:, k]) for t in (0.0, 0.5, 1.0) for k in range(3)]
@@ -228,7 +232,7 @@ def _chain(f):
             d = _n(b - a)
             u = np.cross(d, (0.55, 0.83, 0.05))
             w = _n(u if (i + first) % 2 else np.cross(d, u))
-            hl, hw = pitch * 0.5, pick(0.58, 0.66)
+            hl, hw = pitch * 0.5, pick(0.58, 0.92)
             for sg in (-1, 1):
                 f.add(Cone(c - d * hl * 0.55 + w * hw * sg, c + d * hl * 0.55 + w * hw * sg, r), k=0.0)
                 f.add(Cone(c + d * hl * 1.0 * sg - w * hw * 0.35, c + d * hl * 0.98 * sg + w * hw * 0.35, r), k=0.12)
@@ -273,16 +277,19 @@ def _cuirass(f):
         P = [on(f, o, L.R @ A(math.cos(t), math.sin(t), 0), 0.02, 7) for t in np.linspace(0, 2 * math.pi, n + 1)]
         f.add(_limb(P, [max(rad, pick(0.3, 0.55))] * 2, 2), k=0.08)
     # sun on the breast
-    fw = CH.R @ _n(A(0, -1, 0.12))
-    c = on(f, CH.p((0, 0, 1.55)), fw)
+    fw = CH.R @ _n(A(0, -1, 0.08))
+    top = max((on(f, CH.p((x, 0, 1.45)), fw) - CH.c) @ fw for x in (-1.2, 1.2))
+    c = CH.p((0, 0, 1.45))
+    c = c + fw * (top - (c - CH.c) @ fw)  # level with the fullest part of the breast
     M = _basis(fw, CH.R @ A(0, 0, 1))
+    f.add(Cone(c - fw * 1.6, c - fw * 0.5, 1.5), k=0.15)
     for i in range(12):
         d = M @ A(math.cos(i * math.pi / 6), math.sin(i * math.pi / 6), 0)
-        L = 2.4 if i % 2 == 0 else 1.75
-        a, b = on(f, CH.p((0, 0.2, 1.55)) + d * 0.8, fw, 0.05), on(f, CH.p((0, 0.2, 1.55)) + d * L, fw, 0.02)
-        f.add(Cone(a, b, 0.4, pick(0.24, 0.35)), k=0.06)
-    f.add(Ellipsoid(c + fw * 0.05, (1.15, 1.15, 0.5), M), k=0.05)
-    f.add(Torus(c + fw * 0.2, fw, 1.08, 0.24), k=0.05)
+        e = c + d * (3.1 if i % 2 == 0 else 2.3)
+        g = on(f, e - fw * 3.0, fw, 0.05, 5.0)
+        f.add(Cone(c + d * 1.1, g if (c - g) @ fw < 1.6 else e - fw * 0.8, 0.45, pick(0.32, 0.45)), k=0.06)
+    f.add(Ellipsoid(c, (1.45, 1.45, 0.6), M), k=0.05)
+    f.add(Torus(c + fw * 0.25, fw, 1.3, pick(0.27, 0.36)), k=0.05)
     # buckle
     b = on(f, PEL.p((0, 0, 1.25)), PEL.R @ A(0, -1, 0))
     f.add(Ellipsoid(b, (1.05, 0.55, 0.95), PEL.R), k=0.06)
@@ -425,7 +432,7 @@ def _sword(f):
         a, s, t = (e[0] * q[0] + e[1] * q[1] + e[2] * q[2] for e in (d, flat, n))
         u = np.clip(a / L, 0, 1)
         W = w0 + (w1 - w0) * u
-        W = np.minimum(W, np.clip((L - a) * 0.62, 0, 9) + 0.12)
+        W = np.minimum(W, np.clip((L - a) * 0.3, 0, 9) + 0.12)
         W = W + 0.28 * np.exp(-((a - 1.2) / 0.8) ** 2)
         s = np.abs(s)
         half = th * (1.0 - 0.42 * np.clip(s / np.maximum(W, 0.3), 0, 1)) - 0.24 * np.exp(-(s / 0.36) ** 4) * (a < L * 0.62) * (a > 0.8)
@@ -479,14 +486,14 @@ def _head(f, rng):
     # hair: parted, swept back from the brow and streaming to its left
     f.add(E((0, 0.5, 0.6), (1.7, 1.75, 1.68)), k=0.1)
     for sx in (-1, 1):
-        f.add(lim([(sx * 0.9, 0.7, 0.4), (sx * 1.25, 1.1, -1.2), (sx * 1.1 + 0.5, 1.7, -2.9)], [1.1, 0.95, 0.6]), k=0.3)
+        f.add(lim([(sx * 0.9, 0.7, 0.4), (sx * 1.05, 1.1, -1.2), (sx * 0.9 + 0.4, 1.7, -2.6)], [0.9, 0.75, 0.5]), k=0.3)
         for i in range(7):
             q = i / 6
             z = 1.95 - 2.1 * q
             y0 = -1.25 + 1.0 * q
-            P = [(sx * (0.1 + 0.95 * q), y0, z + 0.1), (sx * (0.85 + 0.72 * q), y0 + 0.65, z + 0.25 - 0.3 * q), (sx * (1.35 + 0.4 * q), 0.75, z - 0.9),
-                 (sx * 1.7 + 0.25, 1.35, z - 1.9 - 0.25 * q), (sx * 1.8 + 0.7 + 0.25 * (i % 3), 1.9 + 0.3 * (i % 2), z - 2.7 - 0.3 * (i % 2))]
-            f.add(lim(P, [0.24, 0.32, 0.34, 0.34, pick(0.25, 0.42)]), k=0.05)
+            P = [(sx * (0.12 + 1.15 * q), y0, z + 0.28), (sx * (0.95 + 0.85 * q), y0 + 0.65, z + 0.38 - 0.3 * q), (sx * (1.75 + 0.25 * q), 0.6, z - 0.75),
+                 (sx * 2.0 + 0.2, 1.2, z - 1.9 - 0.25 * q), (sx * 2.1 + 0.6 + 0.25 * (i % 3), 1.9 + 0.3 * (i % 2), z - 2.7 - 0.3 * (i % 2))]
+            f.add(lim(P, [0.26, 0.33, 0.36, 0.36, pick(0.25, 0.42)]), k=0.03)
     for i in range(-4, 5):  # over the crown and down the back, in front of and below the halo
         x = 0.36 * i
         P = [(x * 1.2, 1.5, -0.9), (x * 1.5 + 0.1, 2.5, -2.1), (x * 1.7 + 0.3, 3.0 - 0.1 * abs(i), -3.6), (x * 1.6 + 0.9 + 0.2 * (i % 2), 3.7 - 0.12 * abs(i), -5.2), (x * 1.9 + 2.0, 4.0 + 0.4 * (i % 2), -6.6 - 0.8 * (i % 2))]
@@ -571,7 +578,7 @@ def build(seed=1611):
     _sword(f)
     _head(f, rng)
     _chain(f)
-    f.d -= pick(0.02, 0.06)
+    f.d -= pick(0.02, 0.075)
     HEAD_TOP = float(HD.p((0, 0.4, 2.3))[2])
     return finish(f, D, config.vox(0.0155))
 
@@ -584,16 +591,16 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/solar.py",
 #  "items": [
-#   {"id": "detail:solar", "name": "Solar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/solar.jpg", "hp": 243, "armor_class": 21, "challenge": 21.0, "stat_block": "Solar (SRD 5.1)", "engraved": "HP 243",
+#   {"id": "detail:solar", "name": "Solar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.9, "preview": "dnd-minis/previews/detail/solar.jpg", "hp": 243, "armor_class": 21, "challenge": 21.0, "stat_block": "Solar (SRD 5.1)", "engraved": "HP 243",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["celestial"],
 #     "damage": ["fire", "piercing", "radiant", "slashing"],
 #     "environment": ["astral-plane", "temple"],
-#     "features": ["breastplate", "feathered wings", "greatsword", "halo", "long hair", "robe"],
-#     "gear": ["greatsword", "halo"],
+#     "features": ["breastplate", "chained fiend", "feathered wings", "greatsword", "halo", "long hair"],
+#     "gear": ["chain", "greatsword", "halo"],
 #     "immunity": ["necrotic", "poison"],
-#     "pose": ["greatsword raised overhead"],
+#     "pose": ["treading down a chained fiend, greatsword swung back over its head"],
 #     "race": ["solar"],
 #     "resistance": ["bludgeoning", "piercing", "radiant", "slashing"],
 #     "role": ["champion"],
