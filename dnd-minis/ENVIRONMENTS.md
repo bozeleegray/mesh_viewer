@@ -270,7 +270,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## desert (84)
+## desert (85)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -349,6 +349,7 @@ Figures tagged `any` are listed once, at the end.
 | Set animal | `set_animal` | monster | M | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
@@ -592,7 +593,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## grassland (110)
+## grassland (111)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -689,6 +690,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Tenome | `tenome` | monster | M | repo |
+| Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |

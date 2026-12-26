@@ -117,6 +117,7 @@ HP = {
     "lacedon_ghoul": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
+    "thri_kreen_psion": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "satyr_revelmaster": None,  # no SRD stat block
