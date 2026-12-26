@@ -219,6 +219,7 @@ ENVIRONMENTS = {
     "eagle_hunter": ("assigned", ["grassland"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "wagon_driver": ("assigned", ["grassland"]),
+    "leech_collector": ("assigned", ["swamp"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),
     "grick": ("srd", ["caves", "forest", "mountain", "plane-of-earth", "ruins", "sewer", "tomb",
