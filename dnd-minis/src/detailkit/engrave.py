@@ -109,10 +109,12 @@ HP = {
     "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
     "poltergeist": None,  # no SRD stat block
+    "brazen_gorgon": None,  # no SRD stat block
     "cambion": None,  # no SRD stat block
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
+    "bullywug_bog_sage": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "shojo": "Folklore",

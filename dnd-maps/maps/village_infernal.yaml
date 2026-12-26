@@ -1,0 +1,306 @@
+# Infernal Citadel (issue #1447): village map for the dnd-minis Infernal Citadel set (#229).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9".
+#
+# The citadel wall is a ring one square thick, K2-AK17, built from the set's modules (#231): 1x1 corners and
+# towers, 2x1 straights. Some modules are placed as footprints; the rest of the ring is drawn at the same size,
+# so further prints can be laid on it. The wall joins the BACK half of the gatehouse (#230), so the gatehouse
+# stands in rows 17-18 with its towers in front of the wall.
+#
+# `solid: true` marks scenery and wall modules without a door; `front` turns such a piece; `out` is the outer
+# corner of a corner module. Lava blocks movement except on the bridge and the causeway.
+key: village_infernal
+title: Infernal Citadel
+subtitle: A devil's court of basalt and iron above a river of fire
+set: "dnd-maps (set of dnd-minis #229)"
+version: "1.0"
+date: "2026-12-25"
+issue: 1447
+base: ash
+
+terrain:
+  # ash waste
+  - {kind: ash_drift, render: ash_drift, name: west drifts, blobs: [{center: [3.4, 13.6], radius: [2.8, 1.5]}, {center: [6.6, 26.0], radius: [2.0, 0.9]}]}
+  - {kind: ash_drift, render: ash_drift, name: east drifts, blobs: [{center: [42.4, 13.4], radius: [2.4, 1.7]}, {center: [40.4, 32.4], radius: [1.3, 1.2]}, {center: [44.9, 31.2], radius: [1.0, 1.0]}]}
+  - {kind: rock_wall, render: basalt_columns, name: basalt columns, blobs: [{center: [7.4, 3.4], radius: [1.5, 1.1]}, {center: [2.2, 9.4], radius: [1.3, 1.6]}, {center: [43.6, 8.6], radius: [1.5, 1.7]}, {center: [39.5, 2.4], radius: [1.3, 1.0]}, {center: [2.0, 32.4], radius: [1.6, 1.1]}, {center: [38.9, 26.2], radius: [1.3, 0.9]}]}
+  # lava: the river, two pools in the waste, the avenue channels
+  - {kind: lava, render: lava_flow, name: lava river, width: 3, curve: [[-2, 19.2], [3, 19.6], [8, 20.3], [13, 21.5], [18, 21.5], [23, 21.5], [28, 21.5], [32.5, 21.5], [36, 22.4], [40, 23.4], [44, 23.0], [48, 22.6]], width_var: 0.0}
+  - {kind: lava, render: lava_flow, name: lava pools, blobs: [{center: [3.6, 5.2], radius: [1.7, 1.5]}, {center: [41.4, 5.4], radius: [1.8, 1.3]}, {center: [6.8, 16.0], radius: [1.3, 0.8]}]}
+  # citadel floor, forecourt, causeway and roads
+  - {kind: basalt, render: basalt_floor, name: citadel court, rect: K2-AK17}
+  - {kind: basalt, render: basalt_floor, name: forecourt, rects: [T18-AB18, T19-AF20]}
+  - {kind: basalt, render: basalt_floor, name: causeway, rect: AE21-AF23, step: 0.7}
+  - {kind: basalt, render: basalt_floor, name: roads, rects: [A28-AT29, W24-X34, AE24-AF27]}
+  - {kind: basalt, render: basalt_floor, name: portal ring, rect: E30-J33}
+  # terrace of the throne hall (+5 ft)
+  - {kind: bank, render: basalt_bank, name: terrace bank, rects: [U3-AA3, U4-U9, AA4-AA9, V9-Z9]}
+  - {kind: basalt, render: basalt_floor, name: terrace steps, rect: W9-Y9}
+  - {kind: lava, render: lava_flow, name: avenue channels, rects: [V10-V12, V15-V16, Z10-Z12, Z15-Z16]}
+  - {kind: citadel_wall, render: citadel_wall, name: citadel wall, ring: K2-AK17, minus: [W17-Y17]}
+
+elevation:
+  - {area: U3-AA9, height: 5, bank: 1, label: "Throne terrace +5 ft"}
+spot_heights:
+  - {at: V4, text: "+5"}
+  - {at: X14, text: "0"}
+  - {at: P22, text: "-5"}
+  - {at: AJ23, text: "-5"}
+  - {at: D20, text: "-5"}
+  - {at: AE22, text: "0"}
+  - {at: W30, text: "0"}
+
+buildings:
+  # the ruler: gate, walls, hall
+  - {key: hell_gatehouse, issue: 230, col: W, row: 17, w: 3, h: 2, roof: stone, doors: [{side: s, offset: 1}, {side: n, offset: 1}]}
+  - {key: hell_throne_hall, issue: 232, col: W, row: 5, w: 3, h: 3, roof: stone, doors: [{side: s, offset: 1}]}
+  - {key: hell_wall_corner, copy: 1, issue: 231, col: K, row: 2, w: 1, h: 1, solid: true, out: nw}
+  - {key: hell_wall_corner, copy: 2, issue: 231, col: AK, row: 2, w: 1, h: 1, solid: true, out: ne}
+  - {key: hell_wall_corner, copy: 3, issue: 231, col: K, row: 17, w: 1, h: 1, solid: true, out: sw}
+  - {key: hell_wall_corner, copy: 4, issue: 231, col: AK, row: 17, w: 1, h: 1, solid: true, out: se}
+  - {key: hell_wall_tower, copy: 1, issue: 231, col: V, row: 17, w: 1, h: 1, solid: true, front: s}
+  - {key: hell_wall_tower, copy: 2, issue: 231, col: Z, row: 17, w: 1, h: 1, solid: true, front: s}
+  - {key: hell_wall_tower, copy: 3, issue: 231, col: X, row: 2, w: 1, h: 1, solid: true, front: n}
+  - {key: hell_wall_tower, copy: 4, issue: 231, col: K, row: 7, w: 1, h: 1, solid: true, front: w}
+  - {key: hell_wall_tower, copy: 5, issue: 231, col: K, row: 12, w: 1, h: 1, solid: true, front: w}
+  - {key: hell_wall_tower, copy: 6, issue: 231, col: AK, row: 7, w: 1, h: 1, solid: true, front: e}
+  - {key: hell_wall_tower, copy: 7, issue: 231, col: AK, row: 12, w: 1, h: 1, solid: true, front: e}
+  - {key: hell_wall, copy: 1, issue: 231, col: T, row: 17, w: 2, h: 1, solid: true, front: s}
+  - {key: hell_wall, copy: 2, issue: 231, col: AA, row: 17, w: 2, h: 1, solid: true, front: s}
+  - {key: hell_wall, copy: 3, issue: 231, col: V, row: 2, w: 2, h: 1, solid: true, front: n}
+  - {key: hell_wall, copy: 4, issue: 231, col: Y, row: 2, w: 2, h: 1, solid: true, front: n}
+  # west court: demon towers, altar, legion
+  - {key: hell_bone_spire, issue: 233, col: M, row: 4, w: 2, h: 2, roof: stone, doors: [{side: s, offset: 0}]}
+  - {key: hell_summoning_tower, issue: 235, col: Q, row: 4, w: 2, h: 2, roof: stone, doors: [{side: s, offset: 0}]}
+  - {key: hell_dark_altar, issue: 246, col: M, row: 8, w: 2, h: 2, solid: true, front: s}
+  - {key: hell_obelisk, copy: 1, issue: 236, col: S, row: 8, w: 1, h: 1, solid: true, front: s}
+  - {key: hell_barracks, issue: 243, col: M, row: 12, w: 3, h: 2, roof: stone, doors: [{side: s, offset: 1}]}
+  - {key: hell_war_machine, issue: 241, col: R, row: 10, w: 3, h: 3, roof: stone, doors: [{side: s, offset: 1}]}
+  # east court: law and punishment
+  - {key: hell_soul_prison, issue: 237, col: AC, row: 4, w: 3, h: 2, roof: stone, doors: [{side: s, offset: 1}]}
+  - {key: hell_torture_works, issue: 238, col: AH, row: 4, w: 2, h: 2, roof: stone, doors: [{side: s, offset: 0}]}
+  - {key: hell_obelisk, copy: 2, issue: 236, col: AD, row: 14, w: 1, h: 1, solid: true, front: s}
+  - {key: hell_arena, issue: 239, col: AF, row: 9, w: 3, h: 3, roof: stone, doors: [{side: s, offset: 1}, {side: n, offset: 1}]}
+  - {key: hell_contract_office, issue: 242, col: AB, row: 10, w: 2, h: 2, roof: stone, doors: [{side: w, offset: 0}]}
+  # river crossing and the suburb
+  - {key: hell_lava_bridge, issue: 248, col: X, row: 21, w: 3, h: 1, rot: 90, roof: stone, doors: [{side: n, offset: 0}, {side: s, offset: 0}]}
+  - {key: hell_fire_pit, copy: 1, issue: 250, col: N, row: 24, w: 2, h: 2, solid: true, front: s}
+  - {key: hell_fire_pit, copy: 2, issue: 250, col: AO, row: 10, w: 2, h: 2, solid: true, front: w}
+  - {key: hell_tavern, issue: 244, col: S, row: 26, w: 3, h: 2, roof: stone, doors: [{side: s, offset: 1}]}
+  - {key: hell_bazaar, issue: 245, col: Z, row: 26, w: 3, h: 2, roof: stone, doors: [{side: s, offset: 1}]}
+  - {key: hell_hell_forge, issue: 240, col: S, row: 30, w: 3, h: 2, roof: stone, doors: [{side: n, offset: 1}]}
+  - {key: hell_obelisk, copy: 3, issue: 236, col: Z, row: 31, w: 1, h: 1, solid: true, front: w}
+  - {key: hell_portal, issue: 247, col: G, row: 32, w: 2, h: 1, roof: stone, doors: [{side: n, offset: 0}]}
+  # ash waste
+  - {key: hell_ash_hovels, copy: 1, issue: 249, col: C, row: 24, w: 2, h: 2, roof: stone, doors: [{side: s, offset: 0}]}
+  - {key: hell_ash_hovels, copy: 2, issue: 249, col: AL, row: 31, w: 2, h: 2, roof: stone, doors: [{side: n, offset: 0}]}
+  - {key: hell_ash_hovels, copy: 3, issue: 249, col: AQ, row: 31, w: 2, h: 2, roof: stone, doors: [{side: n, offset: 0}]}
+
+auto_dressing: false
+dressing:
+  # gate and forecourt
+  - {prop: hell_brazier, at: [21.5, 18.5]}
+  - {prop: hell_brazier, at: [25.5, 18.5]}
+  - {prop: iron_spikes, at: [19.7, 17.5], n: 6}
+  - {prop: iron_spikes, at: [27.3, 17.5], n: 6}
+  - {prop: chain_posts, at: [20.0, 19.75], length: 1.4}
+  - {prop: chain_posts, at: [27.0, 19.75], length: 1.4}
+  - {prop: hell_banner, at: [21.5, 13.5], mark: 1}
+  - {prop: hell_banner, at: [25.5, 13.5], mark: 2}
+  # west court
+  - {prop: skull_heap, at: [11.5, 6.5]}
+  - {prop: hanging_cage, at: [14.6, 4.6]}
+  - {prop: hell_brazier, at: [18.5, 6.4]}
+  - {prop: chain_posts, at: [14.5, 8.9], rot: 90, length: 1.2}
+  - {prop: hell_brazier, at: [11.4, 9.0]}
+  - {prop: hell_banner, at: [11.5, 12.5], mark: 1}
+  - {prop: training_dummy, at: [12.5, 15.5]}
+  - {prop: training_dummy, at: [14.5, 15.5]}
+  - {prop: ingots, at: [20.5, 10.5], rot: 0}
+  - {prop: steam_vent, at: [16.5, 14.6]}
+  # east court
+  - {prop: hanging_cage, at: [31.6, 4.5]}
+  - {prop: hanging_cage, at: [31.6, 5.4]}
+  - {prop: skull_heap, at: [35.4, 6.4]}
+  - {prop: hell_brazier, at: [30.4, 8.4]}
+  - {prop: hell_brazier, at: [34.6, 8.4]}
+  - {prop: chain_posts, at: [35.0, 10.5], rot: 90, length: 1.6}
+  - {prop: steam_vent, at: [32.5, 15.6]}
+  - {prop: iron_spikes, at: [35.4, 13.5], rot: 90, n: 5}
+  - {prop: hell_banner, at: [26.5, 11.6], mark: 0}
+  # crafts and trade
+  - {prop: ingots, at: [21.6, 30.5]}
+  - {prop: ingots, at: [21.5, 31.4]}
+  - {prop: barrels, at: [17.4, 26.6]}
+  - {prop: bench, at: [17.5, 27.4]}
+  - {prop: hanging_cage, at: [29.4, 26.6]}
+  - {prop: skull_heap, at: [28.5, 27.4]}
+  - {prop: chain_posts, at: [23.0, 24.4], length: 1.9}
+  - {prop: hell_brazier, at: [32.5, 24.6]}
+  - {prop: hell_brazier, at: [29.5, 24.6]}
+  # portal
+  - {prop: hell_brazier, at: [4.6, 30.6]}
+  - {prop: hell_brazier, at: [9.4, 30.6]}
+  - {prop: skull_heap, at: [4.5, 32.6]}
+  - {prop: chain_posts, at: [9.4, 32.3], rot: 90, length: 1.2}
+  # waste
+  - {prop: bones, at: [1.2, 26.6]}
+  - {prop: bones, at: [5.6, 23.4]}
+  - {prop: bones, at: [40.6, 15.6]}
+  - {prop: skull_heap, at: [41.4, 30.4]}
+  - {prop: steam_vent, at: [8.5, 11.5]}
+  - {prop: steam_vent, at: [38.6, 8.4]}
+  - {prop: steam_vent, at: [16.6, 24.6]}
+  - {prop: steam_vent, at: [44.5, 26.4]}
+  - {prop: iron_spikes, at: [5.6, 27.5], n: 4}
+  - {prop: iron_spikes, at: [36.5, 27.5], n: 4}
+
+features:
+  - {name: chain bridge deck, type: none, rect: X21-X23, passable: true}
+  - {name: gate passage, type: none, rect: X17-X18, passable: true}
+  - {name: avenue, type: avenue, rect: W10-Y16}
+  - {name: terrace steps, type: basalt_steps, rect: W9-Y9, down: s}
+  - {name: portal seal, type: infernal_circle, center: [7.0, 31.5], radius: 1.9}
+  - {name: crack a, type: glow_crack, at: [[0.0, 2.6], [2.2, 3.4]]}
+  - {name: crack b, type: glow_crack, at: [[5.0, 6.4], [6.8, 8.6], [9.6, 9.4]]}
+  - {name: crack c, type: glow_crack, at: [[5.0, 15.2], [3.6, 11.6], [5.4, 10.4]]}
+  - {name: crack d, type: glow_crack, at: [[43.0, 5.8], [45.9, 6.6]]}
+  - {name: crack e, type: glow_crack, at: [[41.0, 6.6], [39.6, 9.0], [40.0, 12.6], [38.4, 16.4]]}
+  - {name: crack f, type: glow_crack, at: [[10.2, 23.4], [9.4, 25.4], [11.0, 27.4]]}
+  - {name: crack g, type: glow_crack, at: [[41.5, 25.2], [41.0, 27.4]]}
+  - {name: crack i, type: glow_crack, at: [[33.0, 24.2], [34.2, 26.0], [36.4, 27.0]]}
+  - {name: crack j, type: glow_crack, at: [[30.2, 11.8], [31.4, 13.6], [33.6, 14.6]]}
+  - {name: crack k, type: glow_crack, at: [[15.6, 2.6], [15.2, 4.6], [15.8, 6.8]]}
+
+trees: {density: {}}
+
+routes:
+  - {name: road over the chain bridge and through the gate to the throne terrace, width: 1, kinds: [basalt], features: [chain bridge deck, gate passage], from: A28, to: X8}
+  - {name: Large creatures by the causeway to the gate, width: 2, kinds: [basalt], from: AT28, to: X20}
+  - {name: portal to the road, width: 2, kinds: [basalt], from: E31, to: A28}
+  - {name: south road, width: 2, kinds: [basalt], from: X34, to: X25}
+  - {name: avenue and terrace steps, width: 2, kinds: [basalt], from: X16, to: X8}
+  - {name: streets of the west court, width: 2, kinds: [basalt], from: X14, to: M7}
+  - {name: streets of the east court, width: 2, kinds: [basalt], from: X14, to: AI7}
+
+labels:
+  - {text: Infernal Avenue, at: [22.45, 13.4], size: 14, angle: 90}
+  - {text: River of Fire, at: [15.0, 21.7], size: 18}
+  - {text: River of Fire, at: [39.5, 23.6], size: 16}
+  - {text: Chain Bridge, at: [25.9, 21.7], size: 12}
+  - {text: Basalt Causeway, at: [31, 21.7], size: 12}
+  - {text: Forecourt, at: [28.6, 18.8], size: 12}
+  - {text: Fanged Gatehouse, at: [23.5, 18.75], size: 11}
+  - {text: Throne Hall, at: [23.5, 3.45], size: 12}
+  - {text: West Court, at: [17.6, 13.4], size: 14}
+  - {text: East Court, at: [31.0, 6.9], size: 14}
+  - {text: Bone Spire, at: [13, 2.8], size: 10}
+  - {text: Summoning Tower, at: [17, 2.8], size: 10}
+  - {text: Altar of Flame, at: [13, 6.8], size: 10}
+  - {text: Legion Barracks, at: [13.5, 10.8], size: 10}
+  - {text: War Machine Yard, at: [18.6, 8.8], size: 10}
+  - {text: Soul Prison, at: [29.5, 2.8], size: 10}
+  - {text: Hall of Torment, at: [34, 2.8], size: 10}
+  - {text: Blood Arena, at: [32.5, 11.7], size: 10}
+  - {text: Contract Archive, at: [28, 8.8], size: 10}
+  - {text: Brimstone Tavern, at: [19.5, 24.8], size: 10}
+  - {text: "Fiends' Bazaar", at: [26.5, 24.8], size: 10}
+  - {text: Soul Forge, at: [19.5, 31.7], size: 10}
+  - {text: Planar Gate, at: [7.0, 33.6], size: 11}
+  - {text: Ash hovels, at: [3.0, 22.8], size: 10}
+  - {text: Ash hovels, at: [40.4, 30.7], size: 10}
+  - {text: Lava pool, at: [14, 25.7], size: 10}
+  - {text: Ash Road, at: [12.5, 28.2], size: 14}
+  - {text: Ash Waste, at: [5.0, 1.4], size: 14}
+  - {text: Ash Waste, at: [41.5, 17.6], size: 14}
+  - {text: "to the waste", at: [44.0, 28.2], size: 11}
+
+lighting:
+  ambient: dim
+  lights:
+    - {at: [2.0, 19.6], bright: 2.5, dim: 6}
+    - {at: [7.0, 20.0], bright: 2.5, dim: 6}
+    - {at: [12.0, 21.3], bright: 2.5, dim: 6}
+    - {at: [17.0, 21.5], bright: 2.5, dim: 6}
+    - {at: [22.0, 21.5], bright: 2.5, dim: 6}
+    - {at: [27.0, 21.5], bright: 2.5, dim: 6}
+    - {at: [32.0, 21.5], bright: 2.5, dim: 6}
+    - {at: [37.0, 22.6], bright: 2.5, dim: 6}
+    - {at: [42.0, 23.2], bright: 2.5, dim: 6}
+    - {at: [45.5, 22.8], bright: 2.5, dim: 6}
+    - {at: [3.6, 5.2], bright: 3, dim: 6}
+    - {at: [41.4, 5.4], bright: 3, dim: 6}
+    - {at: [41.0, 10.0], bright: 2.5, dim: 5}
+    - {at: [14.0, 24.0], bright: 2.5, dim: 5}
+    - {at: [21.5, 11.0], bright: 2, dim: 5}
+    - {at: [25.5, 11.0], bright: 2, dim: 5}
+    - {at: [21.5, 15.0], bright: 2, dim: 5}
+    - {at: [25.5, 15.0], bright: 2, dim: 5}
+    - {at: [13.0, 8.0], bright: 2, dim: 4}
+    - {at: [32.5, 9.5], bright: 2.5, dim: 5}
+    - {at: [7.0, 31.5], bright: 3, dim: 6}
+    - {at: [18.7, 30.7], bright: 2, dim: 4}
+  note: "There is no day here: dim, red light everywhere. Within the dashed lines the glow of lava or fire is bright light."
+
+layout:
+  cartouche: AA31-AK33
+  scale: K30-R34
+
+beginner:
+  callouts:
+    - {near: X21-X23, text: "The chain bridge is 1 square wide: Medium creatures cross in single file."}
+    - {near: AE21-AF23, text: "The basalt causeway is 2 squares wide, so a Large creature on a 50 mm base can cross here and reach the forecourt."}
+    - {near: X17-X18, text: "The gate passage is 1 square wide. The wall walk, 36 mm up on the printed walls, runs through the towers and over the gate."}
+    - {near: A19-H22, text: "Lava has no safe footing. Ask your DM before you move next to it, and do not end your turn at its edge."}
+    - {near: U3-AA9, text: "The throne terrace is 5 ft above the court. Its banks are difficult terrain; the steps on the south side are not."}
+    - {near: AO12-AS15, text: "Ash drifts are difficult terrain. Glowing cracks are decoration: you can stand on them."}
+
+secrets:
+  - {id: S1, at: AC10, text: "Contract Archive, behind the scroll shelves: a loose block hides a ledger of the contracts that the archdevil holds unlawfully. It is worth more to a prisoner than a key."}
+  - {id: S2, at: M5, text: "Bone Spire: one cocoon on the upper level holds a living messenger who knows the watchword of the gate."}
+  - {id: S3, at: L16, text: "A slab in the corner of the court covers a narrow drain. It runs under the west wall and ends in the waste at H15 (Medium creatures must crawl)."}
+  - {id: S4, at: H15, text: "Outer end of the drain, hidden under a crust of ash."}
+  - {id: T1, at: X22, text: "Chain bridge: a pin at the north pylon releases the middle of the deck. DC 13 Wisdom (Perception) to notice the pin; when it is pulled, a creature on X22 makes a DC 12 Dexterity save or hangs from the chains above the lava."}
+  - {id: T2, at: X18, text: "Gate passage: murder holes over X17-X18 and a portcullis that drops when the chain is struck. DC 13 Dexterity save to get clear."}
+  - {id: T3, at: X12, text: "Marked slab of the avenue: it glows and sounds a horn when a creature that does not serve the citadel steps on it. DC 14 Intelligence (Investigation) to see that the grooves are charged."}
+
+encounters:
+  - {key: pit_fiend, at: X8}
+  - {key: horned_devil, at: T15}
+  - {key: horned_devil, at: AA15}
+  - {key: bearded_devil, at: W20}
+  - {key: bearded_devil, at: Y20}
+  - {key: barbed_devil, at: O15}
+  - {key: barbed_devil, at: L14}
+  - {key: chain_devil, at: AD7}
+  - {key: ice_devil, at: AH14}
+  - {key: bone_devil, at: P11}
+  - {key: spined_devil, at: AE20}
+  - {key: spined_devil, at: AF19}
+  - {key: cultist, at: P7}
+  - {key: cultist, at: R7}
+  - {key: hell_hound, at: V25}
+  - {key: hell_hound, at: Y25}
+  - {key: magma_mephit, at: M26}
+  - {key: magma_mephit, at: P27}
+  - {key: imp, at: AB29}
+  - {key: imp, at: AC27}
+  - {key: succubus, at: U28}
+  - {key: tiefling_warlock, at: J29}
+party:
+  - {id: P, at: F31}
+encounter_text: >-
+  The audience. The party arrives through the Planar Gate with a tiefling guide who will not go past the river.
+  Two bearded devils hold the gate and two spined devils watch the causeway; both posts want a contract or a
+  bribe before a fight. The imps of the bazaar and the succubus in front of the tavern sell news of the court.
+  If the alarm slab T3 sounds, the horned devils close the avenue from both sides and the barracks turn out two
+  rounds later. The pit fiend waits on the terrace and talks first. As a straight battle this is a fight for
+  high-level characters: use the gate, one court or the terrace alone for a smaller one.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_infernal.yaml",
+#  "items": [
+#   {"id": "maps:village_infernal", "name": "Infernal Citadel", "kind": "map", "preview": "dnd-maps/previews/village_infernal_player.png", "description": "A devil's court of basalt and iron above a river of fire", "uses": {"detail:barbed_devil": 2, "detail:bearded_devil": 2, "detail:bone_devil": 1, "detail:chain_devil": 1, "detail:cultist": 2, "detail:hell_hound": 2, "detail:horned_devil": 2, "detail:ice_devil": 1, "detail:imp": 2, "detail:magma_mephit": 2, "detail:pit_fiend": 1, "detail:spined_devil": 2, "detail:succubus": 1, "detail:tiefling_warlock": 1, "village:hell_bone_spire": 1, "village:hell_gatehouse": 1, "village:hell_obelisk": 3, "village:hell_summoning_tower": 1, "village:hell_throne_hall": 1, "village:hell_wall": 4, "village:hell_wall_corner": 4, "village:hell_wall_tower": 7},
+#    "tags": {
+#     "environment": ["nine-hells", "urban"]}}
+#  ]}
+# ///

@@ -1263,6 +1263,11 @@ from village.steppe_defense import STEPPE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_DEFENSE))
 
+# Infernal Citadel (#229), batch 1: Fanged Gatehouse (#230), Citadel Wall Segments (#231), Archdevil's Throne Hall (#232)
+from village.hell_citadel import HELL_CITADEL  # noqa: E402
+
+BUILDINGS.update(filled(HELL_CITADEL))
+
 # Infernal Citadel (#229), batch 2: Bone Spire (#233), Summoning Tower (#235), Infernal Obelisk (#236)
 from village.hell_towers import HELL_TOWERS  # noqa: E402
 
