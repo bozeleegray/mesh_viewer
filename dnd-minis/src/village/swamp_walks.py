@@ -17,6 +17,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import CLEAR, G, D, U, box, cyl, cyl_x, prism, rod
+from village.vkit_fit import make_room
 from village.vkit_terrain import channel_outline, engrave_key
 from village.stilts import PIN_H, SOCKET_EXTRA, cross_brace, footing, handrail, ladder, lashing, pin_r, plank_platform, round_pile
 from village.swamp import WATER, _jar, lily_pad, punt, reeds, water_plate
@@ -123,11 +124,12 @@ def _walk_base(nx, ny, pile_xy, rng, braces=(), deco=(), bank=None):
     plate = water_plate(nx, ny, rng, piles=[(x, y, PR) for x, y in pile_xy], bank=bank)
     piles = [round_pile(x, y, 0.6, Z_P, PR, rng) for x, y in pile_xy]
     feet = [footing(x, y, WATER, PR, rng) for x, y in pile_xy]
-    br = [cross_brace(p, q, 3.6, Z_P - 1.2, PR) for p, q in braces]
+    br = [cross_brace(p, q, 3.6, Z_P - 1.2, PR) for p, q in braces]        # FDM: the lashings stand 0.4 mm into the deck
     hx, hy = nx * G / 2 - 0.05, ny * G / 2 - 0.05
     return U([plate] + piles + feet + br + list(deco)) ^ box(-hx, hx, -hy, hy, -1, 100)
 
 
+@make_room(("deck", "base"), reach=1.0)
 def boardwalk_straight(seed=296):
     """Boardwalk, straight (1x3): a plank walkway running along Y on six log piles in a water base. The
     deck (separate print) seats on locating pins on the pile tops; rope handrails on both sides. Pieces:
@@ -145,6 +147,7 @@ def boardwalk_straight(seed=296):
     return {"base": base, "deck": U([deck] + rails)}
 
 
+@make_room(("deck", "base"), reach=1.0)
 def boardwalk_corner(seed=2961):
     """Boardwalk, corner (1x1): a square landing on four piles with exits to the south (-Y) and east
     (+X); rope handrail round the two closed sides. Pieces: base, deck."""
@@ -162,6 +165,7 @@ def boardwalk_corner(seed=2961):
     return {"base": base, "deck": U([deck, rail])}
 
 
+@make_room(("deck", "base"), reach=1.0)
 def boardwalk_t(seed=2962):
     """Boardwalk, T junction (1x1): a square landing on four piles with exits to the west, east and
     south; rope handrail along the closed north side. Pieces: base, deck."""
@@ -250,7 +254,7 @@ def rope_bridge(seed=297):
     piles = [round_pile(x, y, 0.6, Z_P + 0.5, PR, rng, pin=False) for x, y in land_piles]
     posts = [round_pile(x, y, 0.6, z_hand + 1.6, ar, rng, pin=False) for x, y in anchors]
     feet = [footing(x, y, WATER, PR, rng) for x, y in land_piles] + [footing(x, y, WATER, ar, rng) for x, y in anchors]
-    braces = [cross_brace((sx * 34.0, -6.5), (sx * 34.0, 6.5), 3.6, Z_P - 1.2, PR) for sx in (-1, 1)]
+    braces = [cross_brace((sx * 34.0, -6.5), (sx * 34.0, 6.5), 3.6, Z_P - fdm_pick(1.2, 1.6), PR) for sx in (-1, 1)]
     caps = [Manifold.sphere(ar, config.seg(20)).scale((1, 1, 0.6)).translate((x, y, z_hand + 1.6)) for x, y in anchors]
     land_rects = [(sx0, sx1, -hw, hw, "x", {"x0", "x1", "y0", "y1"}) for sx0, sx1 in ((-xe, -xl), (xl, xe))]
     landings, _ = _deck(land_rects, rng)

@@ -75,6 +75,18 @@ def prepare(keys):
         subprocess.run([sys.executable, os.path.join(HERE, "trace_plans.py"), d] + todo, check=True)
 
 
+def digests(m):
+    """{model key: hash of its slices} of the models that map m draws. The slices are rounded to 0.1 mm, so a change
+    that cannot be seen on the map leaves the hash alone."""
+    keys = sorted({b["key"] for b in m.d.get("buildings", []) if uses_plan(m, b)})
+    prepare(keys)
+    out = {}
+    for k in keys:
+        with open(os.path.join(cache_dir(), k + ".json"), "rb") as f:
+            out[k] = hashlib.sha256(f.read()).hexdigest()[:12]
+    return out
+
+
 def slices(key):
     """{"size", "floor", "lifted", "parts": {name: [(z, geometry in squares), ...]}}"""
     if key not in _DATA:

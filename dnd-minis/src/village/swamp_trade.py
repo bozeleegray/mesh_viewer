@@ -15,6 +15,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import G, T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, on_face, prism, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, lashing, plank_platform, round_pile
 from village.swamp import (WATER, _jar, _ridge_bands, _sack, _wattle_house, lily_pad, punt, reeds,
                            water_plate)
@@ -87,6 +88,7 @@ def hanging_sign(x0, x1, y, z_bot, z_top):
     return U([board] + adds)
 
 
+@make_room(("post", "roof"), ("base", "post"))
 def trading_post(seed=304):
     """Swamp Trading Post (3x2). Pieces: base, post, roof."""
     rng = np.random.default_rng(seed)

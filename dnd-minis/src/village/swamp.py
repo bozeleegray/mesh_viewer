@@ -11,6 +11,7 @@ from detailkit import config
 from village.vkit_masonry import log_texture as _log_wall_texture
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, gable_roof, on_face, prism, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, plank_platform, round_pile
 from village.vkit_terrain import WATER, water_plate
 
@@ -362,6 +363,7 @@ def _ridge_vent(L, r_top, w_cap=11.0, h=3.0, pitch=50.0):
 
 
 # ------------------------------------------------------------------ Stilt Longhouse (#295)
+@make_room(("base", "house"))
 def stilt_longhouse(seed=295):
     """Stilt Longhouse (3x2): a large communal wattle house on twelve braced log piles. The plank
     platform (separate print) carries the house at the back and a wide open veranda at the front with
@@ -460,6 +462,7 @@ def stilt_longhouse(seed=295):
 
 
 # ------------------------------------------------------------------ Stilt Storehouse (#301)
+@make_room(("store", "roof"))
 def stilt_storehouse(seed=301):
     """Stilt Storehouse (1x1): a small wattle store raised on four tall log piles, each with an
     inverted-cone rat guard under the platform. The platform (separate print) carries the store and a
@@ -508,6 +511,7 @@ def stilt_storehouse(seed=301):
 
 
 # ------------------------------------------------------------------ Swamp Smokehouse (#302)
+@make_room(("base", "hut"))
 def swamp_smokehouse(seed=302):
     """Swamp Smokehouse (1x1): a log-walled smoking hut on four braced log piles. The platform
     (separate print) carries the hut and a porch whose rail is hung with drying fish and eels; inside,
@@ -554,7 +558,7 @@ def swamp_smokehouse(seed=302):
     # inside: smouldering hearth under two smoking poles hung with fish and eels
     ix = w / 2 - T
     inner = [_hearth(0.0, 0.0, 2.6, 7, pot=False)]
-    zr = hw - 2.5
+    zr = hw - 4.4                                  # under the locating lip of the roof (3 mm deep; #1649)
     for py in (-1.9, 1.9):
         inner.append(cyl_x(py, zr, config.r_haft(0.5), -w / 2 + 0.8, w / 2 - 0.8, config.seg(16)))
     for k, x in enumerate(np.arange(-ix + 1.3, ix - 0.6, 2.3)):

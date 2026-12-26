@@ -6,7 +6,7 @@ The tall tower of the mage academy, 2x2 squares, four prints:
                    a 10 x 30 mm arched door, arrow-slit windows, and two balconies (z 38 and 54):
                    45-degree corbelled rings with a coping rail on round balusters, each reached by
                    an arched door. Inside, a 45-degree corbelled ledge at 38 mm carries the
-                   removable floor; a locating ring on the top takes the observatory.
+                   removable floor; a locating ring on the wall top takes the observatory.
     floor        - removable upper floor resting on the ledge (flagstones, a trap door).
     observatory  - the top room: a ring wall with four tall arched windows, a floor, a brass
                    telescope on a tripod and a star-chart table; a locating ring for the spire.
@@ -31,6 +31,7 @@ ZG = 2.0
 R = 14.0
 RI = R - 2.4
 ZT = 70.0               # tower top
+LIP = 1.2               # width of the locating ring on the tower top
 ZF = 38.0               # upper floor top (the lower balcony door opens onto it)
 ZO = ZT + 16.0          # observatory top
 BAL = (38.0, 54.0)      # balcony floor levels (above the 30 mm front door)
@@ -82,8 +83,7 @@ def tower(rng):
     body = cyl(0, 0, 0, R, ZT, seg)
     plinth = Manifold.cylinder(5.0, R + 1.4, R, seg).translate((0, 0, ZG - 0.6))
     band = cyl(0, 0, ZT - 2.0, R + 0.8, 2.0, seg) + Manifold.cylinder(0.8, R, R + 0.8, seg).translate((0, 0, ZT - 2.8))
-    lip = cyl(0, 0, ZT - 0.01, RI, 2.0, seg) - cyl(0, 0, ZT - 1, RI - fdm_pick(1.6, 2.0), 5, seg)
-    m = U([body, plinth, band, lip])
+    m = U([body, plinth, band])
     skip = U([cyl(0, 0, z - 5.0, R + 5, 11.0, seg) for z in BAL] + [cyl(0, 0, ZT - 3.0, R + 5, 4, seg)])
     m = D(m, [round_ashlar_cuts(0, 0, R, ZG + 6.0, ZT - 2.8, rng, skip=skip), cyl(0, 0, ZG, RI, ZT + 5, seg)])
     m = U([m, balcony(BAL[0], seg, skip=(-90, 0, 180)), balcony(BAL[1], seg, skip=(-30, 90))])
@@ -94,7 +94,8 @@ def tower(rng):
     w = fdm_pick(1.4, 1.6)
     for ang, z in ((0, 14.0), (180, 14.0), (0, 26.0), (180, 26.0), (90, 60.0), (-30, 46.0)):
         cuts.append(box(RI - 1, R + 2, -w / 2, w / 2, z, z + 7.0).rotate((0, 0, ang)))
-    m = D(m, cuts)
+    # locating ring for the observatory, on the wall top: inside the bore it would close the way in for the floor (#1653)
+    m = U([D(m, cuts), cyl(0, 0, ZT - 0.01, RI + LIP, 2.01, seg) - cyl(0, 0, ZT - 1, RI, 5, seg)])
     # floor ledge with a 45-degree underside and a square nose
     lw = 1.8
     zl = ZF - 2.4
@@ -236,8 +237,7 @@ def observatory(rng):
     seg = config.seg(128)
     zf = ZT + 3.4                                           # observatory floor top
     ring = cyl(0, 0, ZT, R + 0.4, ZO - ZT, seg) - cyl(0, 0, zf, RI, 30, seg)
-    lw = fdm_pick(1.6, 2.0)
-    groove = cyl(0, 0, ZT - 1, RI + CLEAR, 1 + 2.3, seg) - cyl(0, 0, ZT - 2, RI - lw - CLEAR, 6, seg)   # over the tower's lip
+    groove = cyl(0, 0, ZT - 1, RI + LIP + CLEAR, 1 + 2.3, seg) - cyl(0, 0, ZT - 2, RI - CLEAR, 6, seg)   # over the tower's ring
     m = ring - groove
     band = cyl(0, 0, ZO - 1.6, R + 1.0, 1.6, seg) + Manifold.cylinder(1.0, R + 0.4, R + 1.0, seg).translate((0, 0, ZO - 2.6))
     lip = cyl(0, 0, ZO - 0.01, RI, 2.0, seg) - cyl(0, 0, ZO - 1, RI - fdm_pick(1.6, 2.0), 5, seg)

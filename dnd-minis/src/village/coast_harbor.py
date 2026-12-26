@@ -14,6 +14,7 @@ from village.swamp import WATER, water_plate
 from village.swamp_walks import _coil
 from village.vkit import (CLEAR, FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, on_face,
                           prism, rod, stone_texture)
+from village.vkit_fit import make_room
 
 
 def glass_float(x, y, z):
@@ -355,6 +356,7 @@ def _desk_lantern(x, y, z):
               cyl(x, y, z + 2.28, 0.9, 0.5, config.seg(16), r2=0.4), cyl(x, y, z + 2.77, 0.3, 0.6, config.seg(12))])
 
 
+@make_room(("mast", "office"))
 def coast_harbormaster(seed=254):
     """Harbor master's office, 2x2, on a low ashlar hardstanding above a strip of harbor water. Rubble
     walls with a canted stone bay window facing the harbor (three glazed lights under a lead-roofed
@@ -786,6 +788,7 @@ def _lh_lantern():
     return U([plug, lip, drum, ent, roof, ball, spike, vane, ped, lens, dome] + mull + bars + ribs + bands)
 
 
+@make_room(("tower", "upper"))
 def coast_lighthouse(seed=255):
     """Tall stone lighthouse, 2x2: a tapering round tower of whitewashed ashlar on a battered footing
     over a shingle plot with rocks and lobster pots. Ground floor (keeper's arched door with its leaf,

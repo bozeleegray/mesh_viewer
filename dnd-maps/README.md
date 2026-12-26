@@ -304,6 +304,10 @@ base sizes (read from `dnd-minis/src/catalog.py` and `minilib.py`), free 2 x 2 b
 markers, route widths on a cell-occupancy raster, and that both reference sheets exist with US Letter
 pages.
 
+`--previews` also notes in `previews/models.json` which state of the `dnd-minis` models a map shows. When a model has changed
+since, `check_pdf.py` prints a warning with its key (#1675); rebuild the map and check the `doors` and `src/planstyles.py`
+entries of that building, because neither follows a new layout.
+
 ## Files
 - `src/maplib/` - grid geometry (`grid.py`), palette, halo text, vector symbol library.
 - `src/mapdata.py` - YAML loader, terrain kinds, tree placement, movement raster, roster/prop registries.

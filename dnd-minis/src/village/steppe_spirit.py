@@ -34,6 +34,7 @@ from village.desert_kit import basket, lip_gap
 from village.steppe_kit import (GP, bedroll, bow, bowl, chest, cloud_scroll, eagle_relief, felt_roof, felt_rug,
                                 frame, grass_plate, horse_relief, quiver, roof_profile, saddle, tent_wall)
 from village.vkit import G, T, U, box, cyl, cyl_x, cyl_y, rod
+from village.vkit_fit import make_room
 
 
 def _clip(m, h):
@@ -474,6 +475,7 @@ def _doll(a_deg, ri, zc):
     return U(parts).rotate((0, 0, a_deg)).translate((rd * c, rd * s, zc))
 
 
+@make_room(("base", "roof"))
 def shaman_tent(seed=182):
     rng = np.random.default_rng(seed)
     hp = G
