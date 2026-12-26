@@ -533,6 +533,7 @@ HP = {
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
     "flaming_skeleton": None,  # no SRD stat block
+    "quaggoth": None,  # no SRD stat block
     "tree_blight": None,  # no SRD stat block
     "demilich": None,  # no SRD stat block
     "death_tyrant": None,  # no SRD stat block

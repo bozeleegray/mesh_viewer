@@ -190,6 +190,7 @@ Figures tagged `any` are listed once, at the end.
 | Piercer | `piercer` | monster | M | repo |
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
+| Quaggoth | `quaggoth` | monster | M | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
@@ -1650,6 +1651,7 @@ Figures tagged `any` are listed once, at the end.
 | Piercer | `piercer` | monster | M | repo |
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
+| Quaggoth | `quaggoth` | monster | M | repo |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
