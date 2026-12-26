@@ -446,6 +446,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
@@ -601,6 +602,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
@@ -715,6 +717,7 @@ Figures tagged `any` are listed once, at the end.
 | Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Boar | `boar` | monster | M | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -1054,7 +1057,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
-## nine-hells (22)
+## nine-hells (23)
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
@@ -1062,6 +1065,7 @@ Figures tagged `any` are listed once, at the end.
 | Barbed Devil | `barbed_devil` | monster | M | srd |
 | Bearded Devil | `bearded_devil` | monster | M | srd |
 | Bone Devil | `bone_devil` | monster | L | srd |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cambion | `cambion` | monster | M | assigned |
 | Cerberus | `cerberus` | monster | L | repo |
 | Chain Devil | `chain_devil` | monster | M | srd |
@@ -1413,6 +1417,7 @@ Figures tagged `any` are listed once, at the end.
 | Bennu | `bennu` | monster | M | repo |
 | Biwa-bokuboku | `biwa_bokuboku` | monster | M | repo |
 | Bone Naga | `bone_naga` | monster | L | repo |
+| Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
 | Gargoyle | `gargoyle` | monster | M | srd |
