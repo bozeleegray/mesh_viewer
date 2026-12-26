@@ -31,6 +31,7 @@ MIN_STAT_SCALE = 0.7  # optional stats must not push the text below this
 
 # key -> second line. None: name only.
 HP = {
+    "primeval_owlbear": None,  # no SRD stat block: name only
     # monsters, SRD 5.1 exact name
     "giant_spider": "HP 26", "wolf": "HP 11", "dire_wolf": "HP 37", "giant_rat": "HP 7", "boar": "HP 11",
     "giant_bat": "HP 22", "owlbear": "HP 59", "ogre": "HP 59", "young_dragon": "HP 136", "ghost": "HP 45",
@@ -113,7 +114,9 @@ HP = {
     "cambion": None,  # no SRD stat block
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
+    "lacedon_ghoul": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
+    "noble_prodigy": None,  # no SRD stat block
     "akashita": "Folklore",
     "vrock": "HP 104",
     "satyr_revelmaster": None,  # no SRD stat block

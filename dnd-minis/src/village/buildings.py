@@ -1273,6 +1273,11 @@ from village.hell_towers import HELL_TOWERS  # noqa: E402
 
 BUILDINGS.update(filled(HELL_TOWERS))
 
+# Infernal Citadel (#229), batch 3: Soul Prison (#237), Hall of Torment (#238), Blood Arena (#239)
+from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
+
+BUILDINGS.update(filled(HELL_PUNISHMENT))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
