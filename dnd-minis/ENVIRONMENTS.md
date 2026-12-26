@@ -1695,6 +1695,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
+| Drow Tutor | `drow_tutor` | npc | M | assigned |
 
 ## urban
 
@@ -1836,6 +1837,7 @@ Figures tagged `any` are listed once, at the end.
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |

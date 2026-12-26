@@ -505,6 +505,7 @@ HP = {
     "rice_farmer": "HP 4 (Commoner)",
     "alchemist": "HP 4 (Commoner)",
     "customs_officer": "HP 11 (Guard)",
+    "drow_tutor": "HP 40 (Mage)",
     "town_crier": "HP 4 (Commoner)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
