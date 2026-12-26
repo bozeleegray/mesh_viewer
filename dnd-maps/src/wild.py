@@ -169,6 +169,9 @@ def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     import villages
     if spec["render"] in villages.RENDERS:       # arctic, coastal and desert villages (#32, #35, #36)
         return villages.draw_area(cv, ctx, kind, g, spec, idx, lowink)
+    import landscapes
+    if spec["render"] in landscapes.RENDERS:     # mountain, swamp and forest villages (#31, #37, #38)
+        return landscapes.draw_area(cv, ctx, kind, g, spec, idx, lowink)
     rng = rng_for(ctx.m.key, "wild%d" % idx)
     fn = {"river": _river, "channel": _channel, "ford": _ford, "gravel": _gravel, "reeds": _reeds,
           "mud": _mud, "paved": _paved, "hill": _hill, "slope": _slope}[spec["render"]]
@@ -1064,7 +1067,8 @@ def draw_fog(cv, ctx):
     """Soft fog banks over the water (layer 07)."""
     m = ctx.m
     rng = rng_for(m.key, "fog")
-    river = N.named_art(m, "river")
+    import landscapes
+    river = landscapes.fog_area(m)               # `fog: true` is the area named river, a list names other areas
     if river is None:
         return
     area = O.fix(river.buffer(1.2))

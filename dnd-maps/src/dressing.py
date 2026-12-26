@@ -27,6 +27,7 @@ def _props():
     import camp
     import infernal
     import chasm
+    import landscapes
     import props_nature
     import props_village
     import settings
@@ -38,6 +39,7 @@ def _props():
     out.update(infernal.PROPS)
     out.update(chasm.PROPS)
     out.update(villages.PROPS)
+    out.update(landscapes.PROPS)
     out["barrels"] = _barrels
     return out
 
