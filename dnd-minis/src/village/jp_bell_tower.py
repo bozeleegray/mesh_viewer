@@ -146,7 +146,7 @@ def _bell():
 
 def _roof(seed):
     roof, info = hip_roof(RW, RW, HW, np.random.default_rng(seed + 1), kind="tile", gable=7.5, oe=3.8,
-                          s0=0.5, s1=1.5, p=1.6, lift=1.4, ridge_rise=1.6)
+                          s0=0.5, s1=1.5, p=1.6, lift=1.4, ridge_rise=1.6, dress=0.0)
     roof = roof - box(-RO - 1, RO + 1, -1.3, 1.3, HW - 4.0, HW + 0.05)
     Xg, B = info["gable_x"], info["B"]
     outline = gable_outline(info)

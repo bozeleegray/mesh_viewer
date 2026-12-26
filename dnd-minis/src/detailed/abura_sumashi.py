@@ -1,17 +1,17 @@
 """Abura-sumashi, Small, 25 mm base: the oil-presser of the Kusazumi pass on Amakusa in Japanese folklore, said to be the
-ghost of an oil thief. An old woman crossing the pass told her grandson that a thing dangling an oil bottle used to come
+ghost of an oil thief. An old woman crossing the pass told her grandchild that a thing dangling an oil bottle used to come
 out here. "It still does!" said a voice, and there it was.
 
-Second detail pass, sculpted from scratch:
+Second detail pass, sculpted from scratch; it joins the best of the two versions made for #73 (#1671 and #1674):
 - Pose: sprung out onto a boulder of the pass, leaning over its edge on a gnarled staff and dangling the stolen oil
-  bottle by its cord in the traveller's face; the oil runs out of the tipped neck into a slick on the path.
-- Head: a big, lopsided potato with dents, pits and sprouting eyes; one eye popping, the other squinting under a heavy
-  brow, a bulbous nose, jug ears and a wide crooked grin with a few teeth left.
-- Dress: a straw raincoat (mino) of three overlapping tiers of straw bundles with a ragged hem, a plaited straw collar
-  and a knotted cord, open over a round bare belly; sleeves, a loincloth and straw sandals.
-- Base: the boulder, a leaning milestone carved with the character for "mountain pass", the traveller's dropped straw
-  hat and sandal, grass and pebbles.
-In FDM the straw strands are fewer and thicker and the small creases are left out.
+  bottle by its cord in the traveller's face; the oil runs out of the tipped neck and splashes on the path.
+- Head: a big, lopsided potato with dents, warts and shoots opening their leaves; one eye popping, the other squinting
+  under a heavy brow, a bulbous nose, jug ears and a wide crooked grin with a few teeth left.
+- Dress: a straw raincoat (mino) of four layered tiers flaring behind it, a plaited straw collar with a knotted cord,
+  straw over the shoulders of its sleeves, a straw skirt hung from a rope under a bare pot belly, and straw sandals.
+- Base: the paved pass road with the boulder, a crooked, mossy marker stone, mountain grass, and what the travellers
+  dropped when they ran: a burst paper lantern on its stick, a sandal and, behind the boulder, a sedge hat.
+In FDM the straw, fingers and grass are fewer and thicker, and the finest creases, ribs and carving are left out.
 
 Folklore creature (no SRD statistics).
 
@@ -20,20 +20,25 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure 
 import math
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 from detailkit import config
-from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise3, Sphere, frame, rot_matrix, smax
+from detailkit.bases import _voronoi_height, base_dims, bevel_base
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise2, Noise3, Sphere, frame, rot_matrix, smax
 from detailed.canine import _n
 from detailed.folk import Torus
 from detailed.rusalka import _limb
-from detailed.tengu import _ground, _rock
+from detailed.tengu import Sheet, _rock
 
-META = {"name": "Abura-sumashi", "diam": 25.0, "size": "S", "height": 19.9, "color": (160, 140, 96)}
+META = {"name": "Abura-sumashi", "diam": 25.0, "size": "S", "height": 19.9, "color": (176, 150, 100)}
 TAGS = {"category": "monster", "race": "abura-sumashi", "creature_type": "fey", "role": "thief",
-        "weapons": [], "gear": ["straw raincoat", "oil bottle", "gnarled staff", "straw sandals"], "armor": "none",
-        "features": ["potato head", "crooked grin", "sprouting eyes", "spilled oil", "milestone", "dropped straw hat", "boulder"],
-        "pose": "leaning off a boulder on a staff, dangling a stolen oil bottle"}
+        "weapons": ["staff"], "gear": ["straw raincoat", "straw skirt", "straw sandals", "oil bottle", "gnarled staff"], "armor": "none",
+        "features": ["potato head", "sprouting eyes", "crooked grin", "pot belly", "pouring oil", "boulder", "stone pass marker",
+                     "dropped lantern", "dropped straw hat", "lost sandal"],
+        "pose": "leaning off a boulder on a staff, dangling a stolen bottle of lamp oil"}
+
+
 HEAD_TOP = None
 A = np.array
 UP = A([0, 0, 1.0])
@@ -45,51 +50,46 @@ NECK = A([0.0, -0.7, 12.9])
 HEAD = Local((0.0, -3.0, 15.2), rot_matrix(4, 8, -8), 1.0)
 STAFF = (A([7.9, -5.2, 0.0]), A([7.5, -4.6, 6.0]), A([7.6, -4.7, 11.0]), A([6.9, -4.2, 15.6]), A([7.5, -4.4, 18.2]))
 CORD = A([-5.7, -7.3, 13.1])  # where the fist holds the bottle's cord
+CAPE0, CAPE1 = A([0, -0.1, 13.2]), A([0, 2.7, 5.2])  # axis of the raincoat, neck to hem
 
 
-# ------------------------------------------------------------------ the straw raincoat
-def _tier(o, axis, L, r0, r1, seed, gap, n, bulge=0.75):
-    """One tier of the raincoat: a bell of straw hanging from o along axis, r0 wide at the top and r1 at the hem. Its skin
-    is n bundles, each with its own length, height and point; gap: half angle (degrees) left open in front."""
-    rng = np.random.default_rng(seed)
-    n = config.fdm_pick(n, round(n * 0.58))
-    ln = L * rng.uniform(0.80, 1.06, n)
-    off = rng.uniform(-0.2, 0.2, n)
-    D = _n(axis)
-    x = _n(np.cross(A([0, 1.0, 0]), D))
-    x = x if x[0] > 0 else -x
-    y = np.cross(D, x)
-    y = y if y[1] > 0 else -y
-    nz = Noise3(2.6, seed + 1)
-    deep, fine = config.fdm_pick(0.34, 0.3), config.fdm_pick(0.15, 0.0)
-
-    def fn(X, Y, Z):
-        q = (X - o[0], Y - o[1], Z - o[2])
-        s, a, b = (e[0] * q[0] + e[1] * q[1] + e[2] * q[2] for e in (D, x, y))
-        a = a / 1.12
-        r = np.sqrt(a * a + b * b)
-        th = np.arctan2(a, -b)  # 0 in front
-        u = (th / (2 * math.pi) + 0.5) * n + 0.55 * nz(X, Y, Z)
-        i = np.floor(u).astype(int) % n
-        w = 2 * (u - np.floor(u)) - 1
-        t = np.clip(s / L, 0, 1.15)
-        R = r0 + (r1 - r0) * t ** bulge + off[i] * t + deep * (np.sqrt(np.clip(1 - w * w, 0, 1)) - 0.8) + 0.25 * nz(X, Y, Z) * t
-        R = R - fine * np.exp(-((w - 0.15) / 0.24) ** 2) * np.clip((0.86 * ln[i] - s) / 0.6, 0, 1)  # a split down each bundle
-        g = smax((r - R) * 0.7, (s - ln.mean() - 0.6 * np.clip(R - r, 0, 1.3) - (ln[i] - ln.mean() - 0.6 * w * w) * np.clip((r / R - 0.55) / 0.3, 0, 1)) * 0.6, 0.3)  # the hem is cut square to the straw
-        g = smax(g, -s, 0.3)
-        if gap:
-            g = smax(g, (math.radians(gap) * (0.75 + 0.45 * t) - np.abs(th)) * np.maximum(r, 0.6) * 0.8, 0.15)
-        return g
-    m = r1 * 1.12 + 0.7
-    e = o + D * L * 1.06
-    return Func(fn, np.minimum(o, e) - m * A([1, 1, 0.5]), np.maximum(o, e) + m * A([1, 1, 0.3]))
+# ------------------------------------------------------------------ straw
+def _cape(a, t, out=0.0):
+    """Point of the raincoat at angle a (0 = back, positive toward its left) and t = 0 (neck) .. 1 (hem)."""
+    r = 1.7 + 2.6 * np.sqrt(np.clip(t, 0, None)) + 1.5 * t * t + out
+    return tuple(CAPE0[k] + (CAPE1[k] - CAPE0[k]) * t + r * (np.sin(a), np.cos(a), 0.0)[k] for k in range(3))
 
 
-def _coat(f):
+def _straw(f, rng):
     pick = config.fdm_pick
-    f.add(_tier(NECK + A([0, 2.0, -3.2]), A([0.03, 0.30, -1.0]), 5.6, 3.5, 5.7, 31, 48, 40), k=0.05)
-    f.add(_tier(NECK + A([0, 1.35, -1.5]), A([0.02, 0.32, -1.0]), 4.7, 2.9, 5.3, 32, 40, 36), k=0.05)
-    f.add(_tier(NECK + A([0, 0.75, 0.3]), A([0.0, 0.38, -1.0]), 3.7, 1.7, 4.75, 33, 30, 31), k=0.05)
+    f.add(Sheet(lambda u, v: _cape(-1.75 + 3.5 * u, 0.94 * v), pick(0.42, 0.55), 11.0), k=0.1)
+    tiers = ((0.62, 1.12, 47, 1.78), (0.4, 0.86, 41, 1.8), (0.18, 0.62, 33, 1.85), (-0.02, 0.36, 25, 2.0))
+    for j, (t0, t1, n, w) in enumerate(tiers):
+        n = pick(n, int(n * 0.55))
+        for i in range(n):
+            a = -w + 2 * w * (i + rng.uniform(-0.25, 0.25)) / (n - 1)
+            e = t1 + rng.uniform(-0.07, 0.07)
+            da = rng.uniform(-0.05, 0.05)
+            o = pick(0.3, 0.35) + rng.uniform(-0.06, 0.1)
+            P = [A(_cape(a, t0, 0.1)), A(_cape(a + 0.3 * da, t0 + 0.4 * (e - t0), o)), A(_cape(a + da, t0 + 0.8 * (e - t0), o + 0.22)), A(_cape(a + 1.4 * da, e, o + 0.3))]
+            f.add(_limb(P, [0.3, pick(0.36, 0.56), pick(0.37, 0.58), pick(0.27, 0.5)], 4), k=0.03)
+    # ---- skirt of straw under the belly, hung from a rope
+    c = A([0.1, 0.8, 7.7])
+    n = pick(40, 22)
+    for i in range(n):
+        a = 2 * math.pi * i / n + rng.uniform(-0.05, 0.05)
+        o = A([math.sin(a), -math.cos(a), 0])
+        ln = rng.uniform(2.1, 2.9)
+        P = [c + o * A([2.6, 2.4, 0]), c + o * 3.15 + A([0, 0, -0.5 * ln]), c + o * 3.55 + A([0.15 * math.sin(5 * i), 0, -ln])]
+        f.add(_limb(P, [0.4, pick(0.37, 0.56), pick(0.28, 0.5)], 4), k=0.04)
+    f.add(Ellipsoid(c + A([0, 0, -0.8]), (2.7, 2.5, 1.5)), k=0.2)
+    for s in (0, math.pi):
+        ring = [c + A([(2.85 + 0.14 * math.cos(9 * q + s)) * math.sin(q), -(2.7 + 0.14 * math.cos(9 * q + s)) * math.cos(q), 0.1 + 0.24 * math.sin(9 * q + s)]) for q in np.linspace(0, 2 * math.pi, 73)]
+        f.add(_limb(ring, [pick(0.33, 0.45)] * 73, 1), k=0.03)
+
+
+def _collar(f):
+    pick = config.fdm_pick
     # plaited collar: two ropes twisted round each other
     c, m = NECK + A([0, 0.45, 0.15]), 40
     R = rot_matrix(20, 0, 0)
@@ -141,6 +141,13 @@ def _sleeve(f, sh, el, wr):
     for t, tilt in ((0.35, 0.25), (0.62, -0.3), (0.88, 0.2)):  # folds
         c = sh + (el - sh) * t
         f.add(Torus(c - UP * 0.15, _n(_n(el - sh) + A([0, tilt, tilt])), 1.36, pick(0.26, 0.34)), k=0.28)
+    n = pick(11, 7)
+    x = _n(np.cross(el - sh, (0, 0, 1.0)))
+    y = np.cross(_n(el - sh), x)
+    for i in range(n):  # straw of the raincoat over the shoulder
+        a = 2 * math.pi * i / n
+        o = x * math.cos(a) + y * math.sin(a)
+        f.add(_limb([sh + o * 1.2, sh * 0.6 + el * 0.4 + o * 1.62, sh * 0.3 + el * 0.7 + o * 1.8], [0.4, pick(0.4, 0.56), pick(0.31, 0.5)], 4), k=0.05)
 
 
 def _foot(f, s, an, yaw):
@@ -181,17 +188,6 @@ def _body(f):
         f.add(_limb([kn, kn * 0.5 + an * 0.5 + A([0, 0.35, 0]), an], [1.15, 1.2, 0.9]), k=0.3)
         f.add(Sphere(kn + A([0, -0.35, 0.05]), 1.05), k=0.25)
         _foot(f, s, an, yaw)
-    # loincloth: a band under the belly and a flap that swings between the knees
-    f.add(_limb([BELLY + A([s * x, y, -1.75 + 0.05 * abs(x)]) for s, x, y in ((-1, 2.9, 0.9), (-1, 1.7, -1.55), (1, 0.0, -2.15), (1, 1.7, -1.55), (1, 2.9, 0.9))],
-                [pick(0.5, 0.56)] * 5, 6), k=0.08)
-    c = BELLY + A([0.2, -2.2, -3.1])
-    nz = Noise3(1.6, 5)
-
-    def flap(X, Y, Z):
-        x, y, z = X - c[0], Y - c[1], Z - c[2]
-        y = y + 0.22 * z - 0.22 * np.sin(2.6 * x + 0.5 * z) + 0.15 * nz(X, Y, Z)
-        return smax(np.abs(y) - pick(0.42, 0.55), smax(np.abs(x + 0.1 * z) - 1.15 + 0.08 * z, np.abs(z) - 1.6 - 0.12 * np.sin(5 * x), 0.15), 0.2) * 0.8
-    f.add(Func(flap, c - A([2.0, 1.6, 2.2]), c + A([2.0, 1.6, 2.2])), k=0.08)
     q = f.surface_point(BELLY, (0.0, -1.0, 0.12), 5.0)
     if q is not None:
         f.sub(Ellipsoid(q, (0.32, 0.5, 0.42)), k=0.18)  # navel
@@ -239,12 +235,13 @@ def _head(f):
         u, v = u * math.cos(tilt) + v * math.sin(tilt), v * math.cos(tilt) - u * math.sin(tilt)
         M = np.stack([u, v, w], 1)
         ops.append(("sub", Ellipsoid(p + w * 0.1, (0.5, 0.42, 0.36), M), 0.35))
-        if sprout:  # a crooked shoot with two buds
-            r = pick(0.4, 0.55)
-            t = p + w * 0.75 * sprout + (UP + u * 0.5) * 0.35 * sprout
-            ops += [("add", _limb([p - w * 0.4, p + w * 0.45 * sprout, t], [r + 0.2, r + 0.04, r], 5), 0.2),
-                    ("add", _limb([t - w * 0.1, t + _n(u + w * 0.5) * 0.75], [r, pick(0.33, 0.53)], 3), 0.1),
-                    ("add", _limb([t - w * 0.1, t + _n(-u * 0.8 + w * 0.6 + UP * 0.4) * 0.9], [r, pick(0.33, 0.53)], 3), 0.1)]
+        if sprout:  # a fat curled shoot with two leaves opening
+            tip = p + w * 0.85 * sprout + u * 0.3
+            ops.append(("add", _limb([p - w * 0.3, p + w * 0.42 * sprout - u * 0.12, tip], [pick(0.58, 0.65), pick(0.46, 0.55), pick(0.42, 0.5)]), 0.1))
+            for e in (-1, 1):
+                d = _n(u * e + w * 0.55)
+                nr = _n(w - d * float(w @ d))
+                ops.append(("add", Ellipsoid(tip + d * 0.62, (0.78, 0.46, pick(0.31, 0.46)), np.stack([d, np.cross(nr, d), nr], 1)), 0.06))
     if not config.FDM:  # warty skin over the crown and the nape
         rng = np.random.default_rng(12)
         for _ in range(46):
@@ -317,14 +314,16 @@ def _bottle(f):
     f.add(_limb([CORD + UP * 1.5, CORD + A([0.6, -0.5, 2.3]), CORD + A([1.0, -0.9, 1.3])], [r, r, pick(0.45, 0.56)], 5), k=0.05)  # loose end
     prof = [(-4.55, 1.35), (-3.9, 1.85), (-2.9, 2.05), (-1.9, 1.75), (-1.0, 0.95), (-0.1, 0.68), (0.7, 0.72), (1.15, 1.05)]
     zs, rs = zip(*prof)
-    from scipy.interpolate import PchipInterpolator
     P = PchipInterpolator(zs, rs)
 
     def pot(X, Y, Z):
         q = (X - nk[0], Y - nk[1], Z - nk[2])
         a, b, w = (B.R[0, i] * q[0] + B.R[1, i] * q[1] + B.R[2, i] * q[2] for i in range(3))
         R = P(np.clip(w, zs[0], zs[-1]))
-        band = 0.09 * (np.exp(-((w + 1.75) / 0.12) ** 2) + np.exp(-((w + 2.2) / 0.12) ** 2))  # turned rings under a run of glaze
+        th = np.arctan2(b, a)
+        on = np.clip((-1.5 - w) / 0.3, 0, 1) * np.clip((w + 4.3) / 0.3, 0, 1)  # netted belly
+        net = np.maximum(np.exp(-(np.sin(3 * th + 1.4 * w) / 0.3) ** 2), np.exp(-(np.sin(3 * th - 1.4 * w) / 0.3) ** 2))
+        band = pick(0.17, 0.0) * on * net + 0.1 * np.exp(-((w + 1.3) / 0.14) ** 2)  # and a turned ring over it
         g = (np.sqrt(a * a + b * b) - R - band) * 0.75
         return smax(g, np.maximum(zs[0] - w, w - zs[-1]), 0.25)
     f.add(Func(pot, nk - 5.6, nk + 5.6), k=0.03)
@@ -340,8 +339,13 @@ def _bottle(f):
     f.add(_limb([p - o * 0.2, p + o * 0.5 + UP * 0.05, t, t * 0.8 + foot * 0.2 + o * 0.22, t * 0.5 + foot * 0.5 - o * 0.05, t * 0.22 + foot * 0.78 + o * 0.12, foot], [0.5, 0.5, 0.46, ro + 0.1, ro, ro + 0.08, 0.75], 5), k=0.12)
     f.add(Sphere(t * 0.6 + foot * 0.4, ro + 0.16), k=0.25)
     for x, y, rx, ry in ((0, 0.2, 1.9, 1.35), (1.5, 0.7, 1.3, 0.9), (-1.6, 0.8, 1.2, 0.85), (2.9, 0.4, 0.7, 0.5)):
-        f.add(Ellipsoid(A([foot[0] + x, foot[1] + y, 0.28]), (rx, ry, 0.42)), k=0.3)
-    f.add(Torus(foot + UP * 0.12, UP, 1.05, 0.22), k=0.15)
+        f.add(Ellipsoid(A([foot[0] + x, foot[1] + y, 0.5]), (rx, ry, 0.45)), k=0.3)
+    f.add(Torus(A([foot[0], foot[1], 0.95]), UP, 1.0, 0.24), k=0.2)
+    n = pick(7, 5)
+    for i in range(n):  # crown of the splash
+        o = A([math.cos(2 * math.pi * i / n + 0.4), math.sin(2 * math.pi * i / n + 0.4), 0])
+        c = A([foot[0], foot[1], 0.0])
+        f.add(_limb([c + o * 0.85 + UP * 0.6, c + o * 1.15 + UP * 1.15, c + o * 1.4 + UP * (1.4 + 0.3 * (i % 2))], [0.55, 0.46, pick(0.36, 0.52)]), k=0.3)
 
 
 def _staff(f):
@@ -359,38 +363,72 @@ def _staff(f):
 
 
 # ------------------------------------------------------------------ the pass
-KANJI = [((-0.6, 0.62), (-0.6, -0.3)), ((-0.98, 0.2), (-0.98, -0.3)), ((-0.22, 0.2), (-0.22, -0.3)), ((-0.98, -0.3), (-0.22, -0.3)),
-         ((0.42, 0.95), (0.42, -0.95)), ((0.42, 0.55), (0.85, 0.55)), ((0.02, 0.12), (1.0, 0.12)), ((0.55, -0.2), (0.85, -0.45))]  # "touge", mountain pass
-
-
-def _milestone(f):
-    pick = config.fdm_pick
-    M = Local((-8.1, 3.9, 5.0), rot_matrix(-6, -7, -8), 1.0)
-    nz, fine = Noise3(2.4, 91), Noise3(0.7, 92)
+def _ground(R, seed):
+    """Worn paving slabs across the front, turf and earth behind."""
+    fine, mid = Noise2(0.55, seed + 2), Noise2(2.6, seed + 3)
 
     def fn(X, Y, Z):
-        q = (X - M.c[0], Y - M.c[1], Z - M.c[2])
-        a, b, c = (M.R[0, i] * q[0] + M.R[1, i] * q[1] + M.R[2, i] * q[2] for i in range(3))
-        n = nz(X, Y, Z)
-        g = smax(np.abs(a) - 1.95, np.abs(b) - 1.35, 0.35)
-        g = smax(g, np.abs(c) - 5.6 + 0.09 * (a * a + b * b), 0.4)  # rounded top
-        g = smax(g, 0.75 * a + 0.3 * b + 0.6 * c - 4.35 + 0.4 * n, 0.12)  # broken corner
-        rough = np.clip((np.abs(b + 1.35) - 0.25) / 0.3, 0, 1)  # the front face is dressed
-        return (g + rough * 0.12 * n + 0.05 * fine(X, Y, Z)) * 0.85
-    f.add(Func(fn, M.c - 6.6, M.c + 6.6), k=0.12)
-    w = pick(0.24, 0.28)
-    for a, b in KANJI:
-        P = [M.p((1.45 * x, -1.30, 2.3 + 1.6 * y)) for x, y in (a, b)]
-        f.sub(Cone(P[0], P[1], w + 0.05, w), k=0.04)
-    for z in (-0.4, -1.15, -1.9):  # worn lines of small writing
-        f.sub(Cone(M.p((-0.9, -1.32, z)), M.p((0.9 + 0.3 * z, -1.32, z)), w * 0.8), k=0.04)
+        X2, Y2 = np.broadcast_arrays(X[:, :, :1], Y[:, :, :1])
+        w = mid(X2, Y2)
+        pav = 0.12 + 1.35 * _voronoi_height(X2 + 0.3 * w, Y2, 4.2, seed, joint=0.6)
+        ear = 0.42 + 0.22 * w + 0.12 * fine(X2, Y2)
+        m = np.clip((Y2 - 1.5 + 0.9 * w + 0.12 * X2) / 0.7, 0, 1)
+        h = pav * (1 - m) + ear * m + 0.05 * fine(X2, Y2)
+        q = np.clip((R - 0.25 - np.sqrt(X2 * X2 + Y2 * Y2)) / 0.9, 0, 1)
+        return (Z - 0.05 - h * q) * 0.7
+    return Func(fn, (-R, -R, -0.7), (R, R, 1.8))
+
+
+def _marker(f, seed):
+    """Crooked marker stone of the pass: chipped, carved, with moss on its head."""
+    pick = config.fdm_pick
+    M = Local((-8.2, 4.6, 0.2), rot_matrix(3, -8, -14))
+    nz = Noise3(1.3, seed + 5)
+    b = Box(M.p((0, 0, 4.3)), (1.75, 1.2, 4.7), 0.35, M.R)
+    f.add(Func(lambda X, Y, Z: smax(b(X, Y, Z) + 0.12 * nz(X, Y, Z), Ellipsoid(M.p((0, 0, 2.0)), (3.0, 3.0, 7.1), M.R)(X, Y, Z), 0.3), *b.bbox()), k=0.1)
+    for p, e, r in (((1.8, -1.2, 7.3), (0.7, 0.6, 0.9), 40), ((-1.8, -1.1, 3.2), (0.45, 0.5, 1.1), 45), ((1.8, 1.2, 4.0), (0.5, 0.5, 1.3), 45)):
+        f.sub(Box(M.p(p), e, 0.05, M.R @ rot_matrix(0, 12, r)), k=0.05)
+    f.sub(Box(M.p((0, -1.35, 4.3)), (1.15, 0.36, 2.9), 0.12, M.R), k=0.06)
+    r = pick(0.15, 0.24)
+    for z, strokes in ((6.0, (((-0.75, 0.45), (0.75, 0.55)), ((0, 0.9), (0, -0.8)), ((-0.65, -0.75), (0.65, -0.75)))),
+                       (3.9, (((-0.75, 0.6), (0.75, 0.6)), ((-0.1, 0.6), (-0.7, -0.7)), ((0.1, 0.1), (0.75, -0.7)))),
+                       (2.2, (((-0.7, 0.35), (0.7, 0.45)), ((0, 0.45), (0, -0.55))))):
+        for (x0, z0), (x1, z1) in strokes:
+            f.sub(_limb([M.p((x0, -1.0, z + z0)), M.p((x1, -1.0, z + z1))], [r, r * 0.9]), k=0.03)
+    for x, y, z, q in ((-0.7, 0.2, 8.75, 0.8), (0.4, 0.4, 8.9, 0.7), (-1.5, 0.3, 7.9, 0.6), (-0.9, 0.9, 8.3, 0.7), (1.0, 0.8, 0.7, 0.9), (-1.4, -0.9, 0.7, 0.7)):
+        n2 = Noise3(0.45, seed + 6)
+        e = Ellipsoid(M.p((x, y, z)), (q, q, 0.45), M.R)
+        f.add(Func(lambda X, Y, Z, e=e, n2=n2: e(X, Y, Z) + 0.1 * n2(X, Y, Z), *e.bbox()), k=0.15)
+
+
+def _lantern(f):
+    """Paper lantern, dropped and rolled on its side, one panel burst."""
+    pick = config.fdm_pick
+    L = Local((3.7, -8.0, 2.05), rot_matrix(0, -80, -20))
+
+    def body(X, Y, Z):
+        q = (X - L.c[0], Y - L.c[1], Z - L.c[2])
+        x, y, z = (L.R[0, i] * q[0] + L.R[1, i] * q[1] + L.R[2, i] * q[2] for i in range(3))
+        r = np.sqrt(x * x + y * y)
+        rib = pick(0.11, 0.12) * (0.5 + 0.5 * np.cos(2 * math.pi * z / pick(0.62, 1.05)))
+        return smax((r - 2.05 * np.sqrt(np.clip(1 - (z / 2.2) ** 2, 0.05, 1)) + rib) * 0.8, np.abs(z) - 1.95, 0.1)
+    f.add(Func(body, L.c - 3, L.c + 3), k=0.05)
+    f.sub(L.ell((1.75, -0.5, 0.3), (0.95, 0.7, 0.85), rot_matrix(0, 0, 20)), k=0.05)  # burst panel (the top one)
+    for s in (-1, 1):  # lacquered rims
+        f.add(Func(lambda X, Y, Z, s=s: smax(np.sqrt((X - L.p((0, 0, s * 2.1))[0]) ** 2 + (Y - L.p((0, 0, s * 2.1))[1]) ** 2 + (Z - L.p((0, 0, s * 2.1))[2]) ** 2) - 1.12,
+                                           np.abs((X - L.c[0]) * L.R[0, 2] + (Y - L.c[1]) * L.R[1, 2] + (Z - L.c[2]) * L.R[2, 2] - s * 2.1) - pick(0.33, 0.5), 0.08),
+                   L.p((0, 0, s * 2.1)) - 1.5, L.p((0, 0, s * 2.1)) + 1.5), k=0.04)
+    f.sub(L.ell((0, 0, -2.6), (0.75, 0.75, 0.6)), k=0.05)  # open mouth of the lantern
+    r = config.r_haft(0.45)
+    a = L.p((0, 0, 2.2))
+    f.add(_limb([a, A([a[0] - 0.7, a[1] + 0.7, 1.15]), A([a[0] - 1.1, a[1] + 1.8, 0.85]), A([a[0] - 1.0, a[1] + 3.2, 0.9])], [r, r, r, r]), k=0.06)
 
 
 def _hat(f):
-    """The traveller's sedge hat, tipped against the boulder's foot."""
+    """The traveller's sedge hat, lying behind the boulder."""
     pick = config.fdm_pick
-    c = A([3.3, -7.9, 0.75])
-    R = np.stack(frame(_n(A([0.15, -0.55, 0.85]))), 1)
+    c = A([1.0, 9.1, 0.75])
+    R = np.stack(frame(_n(A([0.1, 0.42, 0.9]))), 1)
     n = pick(20, 12)
 
     def fn(X, Y, Z):
@@ -407,48 +445,60 @@ def _hat(f):
     f.add(Sphere(c + R @ A([0, 0, 1.75]), 0.42), k=0.1)
 
 
-def _sandal(f):
-    """A child's straw sandal lost in the flight."""
+def _props(f, rng):
     pick = config.fdm_pick
-    L = Local((-0.6, -8.0, 0.75), rot_matrix(0, 12, 62))
-    f.add(L.ell((0, 0, 0), (0.95, 1.65, 0.42)), k=0.04)
-    for x in (-1, 1):
-        f.add(_limb([L.p((0, -0.95, 0.2)), L.p((x * 0.5, -0.1, 0.72)), L.p((x * 0.8, 0.75, 0.1))], [pick(0.31, 0.5)] * 3, 5), k=0.05)
+    # ---- straw sandal that came off in the rush, tipped against the slab
+    S = Local((-0.2, -9.6, 1.0), rot_matrix(12, 8, 70))
+    f.add(Func(lambda X, Y, Z: smax(S.ell((0, 0, 0), (1.15, 2.05, 6.0))(X, Y, Z), S.box((0, 0, 0), (3, 3, 0.34), 0.05)(X, Y, Z), 0.15), S.c - 2.4, S.c + 2.4), k=0.05)
+    for y in np.linspace(-1.5, 1.5, pick(8, 4)):  # plaited straw
+        w = 1.05 * math.sqrt(max(1 - (y / 2.05) ** 2, 0.05))
+        f.add(_limb([S.p((-w, y, 0.25)), S.p((0, y + 0.12, 0.34)), S.p((w, y, 0.25))], [pick(0.17, 0.25)] * 3), k=0.05)
+    for s in (-1, 1):
+        f.add(_limb([S.p((0, -1.3, 0.3)), S.p((s * 0.65, -0.3, 0.95)), S.p((s * 0.95, 0.9, 0.3))], [pick(0.31, 0.5)] * 3), k=0.05)
+    # ---- mountain grass and ferns behind
+    for x, y, n, h0 in ((7.6, 4.9, 13, 6.4), (5.9, 8.2, 8, 3.8), (-4.2, 8.9, 9, 4.8), (9.2, 0.2, 8, 3.6), (-9.6, -0.8, 7, 3.0)):
+        n = pick(n, int(n * 0.6))
+        for i in range(n):
+            a = 2 * math.pi * i / n * 2 + rng.uniform(-0.3, 0.3)
+            o = A([math.cos(a), math.sin(a), 0])
+            inner = i % 2
+            h = h0 * (1.0 if inner else 0.6) * rng.uniform(0.8, 1.0)
+            p = A([x, y, 0.2]) + o * (0.35 if inner else 0.95)
+            lean = pick(0.32, 0.22) if inner else pick(0.62, 0.45)
+            f.add(_limb([p, p + o * 0.25 * lean * h + A([0, 0, h * 0.5]), p + o * lean * h * 0.65 + A([0, 0, h * 0.85]), p + o * lean * h * 1.15 + A([0, 0, h * pick(0.86, 0.95)])],
+                        [pick(0.4, 0.55), pick(0.36, 0.53), pick(0.32, 0.5), pick(0.29, 0.5)], 5), k=0.03)
 
 
-def _tuft(f, rng, x, y, n, h):
-    pick = config.fdm_pick
-    m = pick(n + 5, 5)
-    f.add(Ellipsoid(A([x, y, 0.1]), (0.9, 0.9, 0.4)), k=0.2)
-    for i in range(m):  # blades that arch outward, the inner ones taller
-        a = 2.4 * i + rng.uniform(-0.3, 0.3)
-        k = math.sqrt((i + 0.3) / m)
-        o = A([math.cos(a), math.sin(a), 0])
-        l1 = h * rng.uniform(0.85, 1.15) * (1.1 - 0.45 * k)
-        p = A([x, y, 0.1]) + o * 0.8 * k
-        f.add(_limb([p, p + o * 0.25 * k + UP * l1 * 0.55, p + o * (0.2 + 0.9 * k) + UP * l1], [pick(0.42, 0.6), pick(0.42, 0.6), pick(0.33, 0.55)], 5), k=0.02)
+def _open(f, r):
+    """Pare off fins and slivers that a ball of radius r does not fit into; everything thicker keeps its surface."""
+    if config.QUALITY == "draft":
+        return
+    core = distance_transform_edt(f.d < 0, sampling=f.h) >= r
+    d = distance_transform_edt(~core, sampling=f.h) - r
+    f.d = np.maximum(f.d, gaussian_filter(d.astype(np.float32), 1.1) - 0.17).astype(np.float32)
 
 
-def _pass(f, rng, seed):
-    f.add(_rock((0.8, 2.6, 0.9), (6.6, 6.3, ROCK_TOP - 0.9), seed + 3, 18), k=0.1)
-    f.add(_rock((-3.0, -0.6, 0.9), (3.6, 3.7, ROCK_TOP - 1.0), seed + 8, 14), k=0.1)
-    for i, (x, y, r) in enumerate(((7.4, 0.9, 1.9), (6.2, 7.2, 1.8), (-3.9, 9.2, 1.5), (8.9, -2.0, 1.2), (-9.4, -1.0, 1.2), (6.9, -8.1, 0.8), (0.9, -10.4, 0.7), (-10.6, 1.2, 0.8), (1.5, 10.2, 1.1))):
-        f.add(_rock((x, y, 0.25), (r, r * 0.85, r * 0.75), seed + 20 + i, 11), k=0.06)
-    for x, y, n, h in ((-5.6, 7.9, 7, 3.0), (-9.2, 0.9, 6, 2.4), (9.1, 3.9, 7, 2.6), (3.9, 9.4, 7, 2.8)):
-        _tuft(f, rng, x, y, n, h)
-
-
-def build(seed=1825):
+def build(seed=3131):
     R, H, R_top = base_dims(META["diam"])
     rng = np.random.default_rng(seed)
-    h = config.vox(0.1)
-    f = Field((-R, -R, -0.7), (R, R, 22.5), h)
-    # ---- the figure
+    f = Field((-R, -R, -0.7), (R, R, 23.0), config.vox(0.088))
+    g = Field((-R, -R, -0.7), (R, R, 11.0), f.h)
+    # ---- the pass
+    g.add(_ground(R_top, seed))
+    g.add(_rock((0.8, 2.6, 0.9), (6.6, 6.0, ROCK_TOP - 0.9), 1828, 18), k=0.1)
+    g.add(_rock((-3.0, -0.6, 0.9), (3.6, 3.7, ROCK_TOP - 1.0), 1833, 14), k=0.1)
+    for i, (x, y, r) in enumerate(((7.4, 1.6, 1.7), (-7.0, 0.9, 1.2), (8.9, -2.2, 1.0), (-1.6, 10.3, 0.9), (-10.4, 1.4, 0.8))):
+        g.add(_rock((x, y, 0.3), (r, r * 0.85, r * 0.7), seed + 10 + i, 10), k=0.06)
+    _marker(g, seed)
+    _lantern(g)
+    _hat(g)
+    _props(g, rng)
+    # ---- the oil-presser
     _body(f)
-    _coat(f)
+    _straw(f, rng)
+    _collar(f)
     arms = _arms(f)
     _head(f)
-    # ---- what it holds, and the pass
     _staff(f)
     _bottle(f)
     zs = [p[2] for p in STAFF]
@@ -456,14 +506,10 @@ def build(seed=1825):
     at = A([np.interp(wr[2], zs, [p[i] for p in STAFF]) for i in range(3)])
     _grip(f, wr, STAFF[3] - STAFF[2], at, 0.56, 1)
     _grip(f, arms[-1][2], A([0.0, -0.05, 1.0]), CORD, 0.42, -1)
-    g = Field((-R, -R, -0.7), (R, R, 12.0), h)
-    g.add(_ground(R_top, seed))
-    _pass(g, rng, seed)
-    _milestone(g)
-    _hat(g)
-    _sandal(g)
     sl = (slice(None), slice(None), slice(0, g.d.shape[2]))
     f.d[sl] = -smax(-f.d[sl], -g.d, 0.08)
+    _open(f, config.fdm_pick(0.25, 0.42))
+    f.d = gaussian_filter(np.clip(f.d, -0.8, 0.8), 0.6) - np.float32(config.fdm_pick(0.0, 0.03))  # evens out ragged creases
     # ---- trim to the base
     X, Y, Z = f.grid()
     q = np.sqrt(X ** 2 + Y ** 2)
@@ -491,11 +537,12 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["mountain"],
-#     "features": ["boulder", "crooked grin", "dropped straw hat", "milestone", "potato head", "spilled oil", "sprouting eyes"],
-#     "gear": ["gnarled staff", "oil bottle", "straw raincoat", "straw sandals"],
+#     "features": ["boulder", "crooked grin", "dropped lantern", "dropped straw hat", "lost sandal", "pot belly", "potato head", "pouring oil", "sprouting eyes", "stone pass marker"],
+#     "gear": ["gnarled staff", "oil bottle", "straw raincoat", "straw sandals", "straw skirt"],
 #     "origin": ["japanese"],
-#     "pose": ["leaning off a boulder on a staff, dangling a stolen oil bottle"],
+#     "pose": ["leaning off a boulder on a staff, dangling a stolen bottle of lamp oil"],
 #     "race": ["abura-sumashi"],
-#     "role": ["thief"]}}
+#     "role": ["thief"],
+#     "weapons": ["staff"]}}
 #  ]}
 # ///

@@ -158,6 +158,9 @@ def ground_texture(cv, ctx):
     base = m.base
     if base in ("forest_floor", "grass", "ridge_top"):
         hi, lo, dark = C["canopy_light"], C["dirt"], C["canopy_dark"]
+    elif base in ("murk", "alpine", "moss_floor"):
+        import landscapes
+        hi, lo, dark = landscapes.GROUND[base]
     elif base == "ash":
         hi, lo, dark = C["paper"], C["lava"], C["ash_dark"]
     elif base == "snow" and any(sp.get("render") == "snowfield" for _, _, sp in m.areas):
@@ -232,6 +235,7 @@ BUILT = {"cobbles", "palisade", "hedge", "field", "stone_floor", "rock_wall"}
 
 
 def draw_terrain(cv, ctx, lowink):
+    import settings
     m = ctx.m
     x0, y0, x1, y1 = ctx.sheet.play_rect
     elev = elevated(m)
@@ -241,10 +245,13 @@ def draw_terrain(cv, ctx, lowink):
         cv.setFillColor(C[TERRAIN[m.base]["fill"]])
         cv.rect(x0, y0, x1 - x0, y1 - y0, fill=1, stroke=0)
         ground_texture(cv, ctx)
+        import landscapes
         import villages
-        own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS}
+        own = {sp.get("name") for _, _, sp in m.areas if sp.get("render") in villages.RENDERS + landscapes.RENDERS}
         for outer, inner, e in elev:                  # soft cast shadow of raised ground
             if e["terrain"] in own:                   # drifts and dunes draw their own
+                continue
+            if settings.own_shadow(m, e["terrain"]):
                 continue
             ST.soft_shadow(cv, ctx, outer, 0.35, 0.45, 0.9, 0.5, 7)
     for kind, g, spec, idx in art(m):
@@ -402,13 +409,20 @@ def tree_items(m):
 def draw_trees(cv, ctx, lowink):
     m = ctx.m
     items = tree_items(m)
+    import settings
+    if settings.crown_style(m):              # `trees: {crowns: ...}`: woods of one setting
+        return settings.draw_trees(cv, ctx, items, lowink)
     if not lowink:      # soft shadows first, so no crown is darkened by a neighbour's shadow
         for gy, gx, R, kind, c, r in items:
             g, _, _ = ST.lobed(gx, gy, R * (0.95 if kind == "conifer" else 1.0), rng_for(m.key, "crown%d_%d" % (c, r)))
             ST.soft_shadow(cv, ctx, g, 0.18 + 0.2 * R, 0.24 + 0.22 * R, 0.4, 0.42, 5)
     for gy, gx, R, kind, c, r in sorted(items):      # north first so southern crowns overlap
         rng = rng_for(m.key, "crown%d_%d" % (c, r))
-        if kind == "conifer":
+        style = m.d.get("trees", {}).get("style")
+        if style:
+            import landscapes
+            landscapes.tree(cv, ctx, gx, gy, R, kind, rng, style, lowink)
+        elif kind == "conifer":
             ST.pine(cv, ctx, gx, gy, R * 0.95, rng, lowink)
         else:
             ST.crown(cv, ctx, gx, gy, R, rng, lowink=lowink)
@@ -510,7 +524,7 @@ def draw_details(cv, ctx):
                 S.rock(cv, px, py, s, rng)
     # trail ruts, centre grass and puddles along curves
     for kind, g, spec, idx in art(m):
-        if kind in ("trail", "road") and "curve" in spec and spec.get("render") not in ("snow_path", "sand_road"):
+        if kind in ("trail", "road") and "curve" in spec and spec.get("render") not in ("snow_path", "sand_road", "mountain_road", "forest_track", "mire_path"):
             _ruts(cv, ctx, spec, g, rng)
         if TERRAIN[kind]["fill"].startswith("water") and spec.get("render") in (None, "river"):
             _reeds_along(cv, ctx, g, rng)

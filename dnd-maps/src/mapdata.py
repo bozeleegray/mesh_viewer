@@ -68,6 +68,10 @@ TERRAIN = {
     "scree": dict(fill="stone_dark", hatch="dots", difficult=True, blocked=False, smooth=True),
     "loose_snow": dict(fill="snow", hatch=None, difficult=True, blocked=False, smooth=True),
     "quicksand": dict(fill="mud", hatch="dots", difficult=True, blocked=False, smooth=True),
+    # kinds of the capital, Japan and jungle villages (#33, #34, #1634): box-edged flower beds and flooded rice are difficult
+    "court": dict(fill="gravel", hatch=None, difficult=False, blocked=False, smooth=False),
+    "flowerbed": dict(fill="canopy_light", hatch="dots", difficult=True, blocked=False, smooth=False),
+    "paddy": dict(fill="reed", hatch="diag", difficult=True, blocked=False, smooth=False),
     # village kinds of the arctic and desert sets (#32, #36): thin ice is a hazard, dunes are difficult, walls block sight
     "sea_ice": dict(fill="ice", hatch=None, difficult=False, blocked=False, smooth=True),
     "thin_ice": dict(fill="ice", hatch="cross", difficult=False, blocked=False, smooth=True),
@@ -75,6 +79,17 @@ TERRAIN = {
     "packed_earth": dict(fill="dirt", hatch=None, difficult=False, blocked=False, smooth=True),
     "dune": dict(fill="sand", hatch="dots", difficult=True, blocked=False, smooth=True),
     "town_wall": dict(fill="dirt_dark", hatch="cross", difficult=False, blocked=True, smooth=False, sight=True),
+    # village kinds of the mountain, swamp and forest sets (#31, #37, #38)
+    "alpine": dict(fill="alpine", hatch=None, difficult=False, blocked=False, smooth=True),
+    "cliff_band": dict(fill="stone_dark", hatch="cross", difficult=False, blocked=True, smooth=False),
+    "crag": dict(fill="stone_dark", hatch="cross", difficult=True, blocked=False, smooth=True),
+    "hot_spring": dict(fill="water_shallow", hatch="waves", difficult=True, blocked=False, smooth=True),
+    "murk": dict(fill="water_murk", hatch=None, difficult=True, blocked=False, smooth=True),
+    "deep_murk": dict(fill="water_murk_deep", hatch="waves2", difficult=True, blocked=False, smooth=True, swim=True),
+    "islet": dict(fill="islet", hatch=None, difficult=False, blocked=False, smooth=True),
+    "moss_floor": dict(fill="moss_floor", hatch=None, difficult=False, blocked=False, smooth=True),
+    "root_tangle": dict(fill="trunk", hatch="dots", difficult=True, blocked=False, smooth=True),
+    "rock_step": dict(fill="stone_dark", hatch="cross", difficult=False, blocked=True, smooth=False),
     # underground kinds (#40, #42): dripstone fields (half cover), slick pool rims, spongy fungus mat,
     # firm lichen paths and the spore field (a hazard on spongy ground)
     "stalagmites": dict(fill="stone", hatch="dots", difficult=True, blocked=False, smooth=False),
@@ -92,9 +107,11 @@ ORGANIC = {
     "undergrowth": 0.35, "mud": 0.3, "sand": 0.3, "snow": 0.3, "bank": 0.18, "ridge_top": 0.2,
     "forest_floor": 0.3, "field": 0.04, "hedge": 0.08, "reeds": 0.3, "gravel": 0.25,
     "ash_drift": 0.3, "lava": 0.16, "basalt": 0.0, "citadel_wall": 0.0,
+    "court": 0.03, "flowerbed": 0.0, "paddy": 0.06,
     "rubble": 0.3, "rock_pool": 0.2, "beach_rocks": 0.25, "reef": 0.3, "kelp": 0.3,
     "scree": 0.3, "loose_snow": 0.18, "quicksand": 0.15,
     "sea_ice": 0.25, "thin_ice": 0.2, "packed_earth": 0.25, "dune": 0.15, "ice_wall": 0.0, "town_wall": 0.0,
+    "crag": 0.12, "hot_spring": 0.1, "islet": 0.0, "root_tangle": 0.2, "cliff_band": 0.0, "rock_step": 0.0,
 }
 
 

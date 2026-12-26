@@ -211,14 +211,43 @@ models later.
 Building keys: `solid: true` marks scenery and wall modules without a door, `front: n|s|e|w` turns such a piece, and
 `out: nw|ne|sw|se` is the outer corner of a corner module.
 
+## Royal capital, Japan-inspired village and jungle temple city (#33, #34, #1634)
+The buildings of these maps are cut from the finished models (see the next section): keys that start with `capital_`, `jp_` or `jungle_`. Their
+colors are in `src/plans_capital.py`, `src/plans_japan.py` and `src/plans_jungle.py`, one module per set, which
+`src/modelplan.py` loads.
+
+`src/settings.py` registers the ground art: one module per setting (`src/capital.py`, `src/japan.py`, `src/jungle.py`) with the tables
+`RENDERS`, `LOWINK`, `FEATURES`, `PROPS` and `LEGEND`; shared drawing code is in `src/artkit.py`. A legend entry is one line in
+`LEGEND` and appears only on maps that use it. A new setting needs a module with these tables and its name in `MODULES`.
+- Capital renders: `flagstones` (`tone: granite|ashlar|market|limestone`, `slab`), `avenue`, `setts`, `lawn`, `glacis`, `ward_cliff`, `canal`, `quay`,
+  `parterre`, `box_hedge`, `gravel_walk`. Feature `canal_bridge`. Props: `street_lamp`, `city_statue`, `market_booth`, `topiary`,
+  `flower_urn`, `carriage`, `royal_banner`, `barge`, `stone_well`, `sundial`, `pigeons`, `bollards`, `book_stall`, `street_stage`, `drain`.
+- Japan renders: `street_earth` (`gutter: true`), `raked` (`stones: [[x, y, r], ...]`), `moss_garden`, `castle_court`, `paddy`
+  (`stage: flooded|green|gold`), `dike`, `tea`, `bamboo`, `lotus_moat` (`lotus`: pads per square), `koi_pond`, `ishigaki` (stone rampart;
+  `inner:` names the court it carries), `tiled_wall` (`line`). Feature `red_bridge`. Props: `stone_lantern`, `paper_lantern`, `sake_casks`,
+  `food_stall`, `carp_streamers`, `parasol`, `votive_rack`, `water_basin`, `rice_rack`, `palanquin`, `drum`, `fish_rack`, `fox_statue`,
+  `river_boat`, `clan_flag`, `buckets`.
+- Jungle renders: `jungle_floor`, `village_earth`, `plaza`, `causeway`, `terrace` (`courses`, `tread`), `ruin_terrace`, `thicket`, `pool`,
+  `milpa`. Features `ceiba` (give the trunk squares as `cells:` with `blocks: true`), `stela`, `vines` (`track`). `trees: {crowns: jungle}`
+  draws the woods as mixed jungle crowns. Props: `broadleaf`, `bromeliad`, `maize_rack`, `canoe`, `hearth`, `macaw`, `incense_burner`,
+  `stone_brazier`, `hammock`, `jaguar_statue`, `feather_line`, `fallen_giant`, `offerings`.
+- Features for all three: `planted` (`style: lime|plane|cherry|maple|cacao|orchard|pine`, `radius`, `at`, `pit`), `steps` (`rect` or `box`,
+  `down`, `treads`, `tone`), `inlay` (`style: compass|sun|arcane|garden`, `center`, `radius`) and `stepping` (`track`, `step`, `size`).
+- New terrain kinds: `court` (normal ground), `flowerbed` and `paddy` (difficult).
+
+Where a model has a passage one square wide (the capital's gatehouse and arch, the checkpoint, the shrine gate, the jungle gate,
+the arched bridge and the rope bridge), a Large creature has to squeeze: the YAML routes through them are 1 square wide, and the Large
+route of the jungle map starts inside its gate.
+
 ## Buildings cut from the models; arctic, coastal and desert villages (#32, #35, #36)
 `src/modelplan.py` draws a building from its finished `dnd-minis` model instead of from a hand-written plan. It slices
 the model horizontally and stacks the slices: layer 22 is the ground floor cut about 14 mm above the floor, layer 05
 the complete model from above. Walls, doors, furniture and roofs therefore match the printed piece exactly.
-- It is used for every key that starts with `arctic_`, `coast_` or `desert_`. `src/planstyles.py` holds what slices
+- It is used for every key that starts with `arctic_`, `coast_`, `desert_`, `mtn_`, `swamp_` or `forest_` (not on an
+  `underground` map: `mine_abandoned` keeps its hand-drawn mine entrance). `src/planstyles.py` holds what slices
   cannot tell: colors of walls, roofs, cloth and foliage, water, fires, lamps.
-- `src/trace_plans.py` slices the models. `build_maps.py` starts it when a plan is missing (about 12 s for all 62
-  models) and keeps the result in `plans/<hash of the model sources>/` (git-ignored; safe to delete).
+- `src/trace_plans.py` slices the models. `build_maps.py` starts it when a plan is missing (about 12 s for the 62
+  models of the first three sets) and keeps the result in `plans/<hash of the model sources>/` (git-ignored; safe to delete).
 - Building keys: `front: n|s|e|w` is the map side the model's front faces; a 3 x 1 piece with front `e` or `w` also needs
   `rot: 90`. A door may carry `at:` (exact place along its side, in squares) and `open: true` (no door leaf). A yellow arrow
   on layer 04 marks the way in, because the door itself often lies behind a yard.
@@ -233,6 +262,29 @@ the complete model from above. Walls, doors, furniture and roofs therefore match
   `fishing_net`, `crab_pots`, `buoy`, `lantern_post`, `rug`, `shade_cloth`, `date_palm`, `camel`, `fallen_block`.
 - `lighting: beams: [{at, angle, spread, length}]` draws a cone of bright light (degrees clockwise from east) that no
   wall stops, such as a lighthouse beam. `auto_dressing: paths` draws door paths and scatter without yard props.
+
+## Mountain, swamp and forest villages (#31, #37, #38)
+`src/landscapes.py` adds the ground of three villages whose buildings also come from the models (sets #14, #29, #30):
+- Mountain (`base: alpine`): `alpine` (`level: 0|1|2`, higher is barer), `cliff_band` (rock face falling to the south),
+  `crag`, `mountain_road` (on `trail`, low stone walls), `flag_yard` (on `stone_floor`), `terrace_field` (on `field`,
+  `crop: barley|cabbage|turnip|fallow`), `tarn` (`hot: true` for a hot spring), `snow_patch`, `ashlar_wall` (on
+  `town_wall`).
+- Swamp (`base: murk`): `murk` (shallows), `deep_murk` (`curve` and `width`), `islet` (firm ground), `mud_island`,
+  `mire_path` (on `trail`, with runs of split logs).
+- Forest (`base: moss_floor`): `moss`, `leaf_litter`, `clearing`, `root_tangle` (`heart: [x, y]`, `inner`), `fernbrake`
+  (on `undergrowth`), `forest_track` (on `trail`), `brook` (on `stream`), `range_lane`.
+- New terrain kinds: `alpine`, `islet` and `moss_floor` (normal ground), `crag`, `murk`, `hot_spring` and `root_tangle`
+  (difficult), `deep_murk` (swim), `cliff_band` and `rock_step` (block movement).
+- Layer 03 features: `canopy` (`at: [[x, y, r], ...]`, the crown of a great tree, clear enough to play under), `cascade`,
+  `log_bridge`, `stepping_stones`, `ring_stones`, `rail_fence` (`line`, broken bays in `gaps`), `cable_landing` and
+  `bridge_ends` (posts and a dashed outline where a bridge of layer 05 crosses).
+  Layer 05 features: `plank_bridge` and `cableway` (`from`, `to`, `pylons`, `basket`).
+- `raised: 30` on a building draws its outline and "+30 ft" on layer 06. `lighting: fog: [area names]` lays fog banks over
+  the named areas. `trees: style: cypress | grove` draws cypresses with dead snags, or a mixed old wood.
+- Dressing props: `ore_cart`, `ore_pile`, `rune_stone`, `goat`, `elk`, `punt`, `eel_traps`, `skull_post`, `mossy_log`,
+  `toadstools`, `glow_shrooms`, `fern`, `tree_lantern`, `stone_blocks`, `statue`, `pennant`.
+- `src/planstyles.py` keys added for these sets: `lift` (pieces taken off for the open plan), `low_paint` (ground under a
+  raised floor), `planks` and `planks_over` (boards of a deck), `scatter`.
 
 ## Build and check
 ```
@@ -257,9 +309,12 @@ pages.
 - `src/mapdata.py` - YAML loader, terrain kinds, tree placement, movement raster, roster/prop registries.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
+- `src/settings.py`, `src/artkit.py`, `src/capital.py`, `src/japan.py`, `src/jungle.py` - ground art of the capital, Japan and jungle maps
+  (building sets #17, #18 and #120).
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
 - `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, Arctic Village #16,
-  Coastal Fishing Village #27, Desert Oasis Town #28, mine entrance #350).
+  Coastal Fishing Village #27, Desert Oasis Town #28, Mountain Stone Town #14, Swamp Stilt Village #29, Forest Treetop
+  Village #30).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -280,9 +335,15 @@ pages.
 | `mine_abandoned` | #41 (this repository) | built, checks pass |
 | `underworld_fungal` | #42 (this repository) | built, checks pass |
 | `village_infernal` | #1447 (this repository) | built, checks pass |
+| `village_capital` | #33 (this repository) | built, checks pass |
+| `village_japan` | #34 (this repository) | built, checks pass |
+| `village_jungle` | #1634 (this repository) | built, checks pass |
 | `village_arctic` | #32 (this repository) | built, checks pass |
 | `village_coastal` | #35 (this repository) | built, checks pass |
 | `village_desert` | #36 (this repository) | built, checks pass |
+| `village_mountain` | #31 (this repository) | built, checks pass |
+| `village_swamp` | #37 (this repository) | built, checks pass |
+| `village_forest` | #38 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

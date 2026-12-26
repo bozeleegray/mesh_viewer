@@ -115,6 +115,7 @@ HP = {
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
+    "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
@@ -255,7 +256,9 @@ HP = {
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
     "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
+    "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_bats": "HP 22",
+    "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
     "hyakume": "Folklore",
     "death_knight": "Undead knight",
@@ -408,6 +411,7 @@ HP = {
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
+    "modron_quadrone": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
@@ -467,6 +471,8 @@ HP = {
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
     "gladiator": "HP 112",
+    "knight": "HP 52",
+    "berserker": "HP 67",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
@@ -474,6 +480,7 @@ HP = {
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
     "hippopotamus": "HP 82",
+    "giant_ape": "HP 168",  # SRD 5.2
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
     "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
@@ -540,6 +547,8 @@ HP = {
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
+    "colossus": None,  # no SRD stat block
+    "blob_of_annihilation": None,  # no SRD stat block
 }
 
 
