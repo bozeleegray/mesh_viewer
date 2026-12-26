@@ -237,7 +237,8 @@ def environments_markdown():
             if env in es:
                 name, cat, size = names.get(key, (key.replace("_", " ").title() + " *", "monster", ""))
                 rows.append((cat, name, key, size, src))
-        out += [f"## {env} ({len(rows)})", "", "| Figure | Key | Category | Size | Source |", "|---|---|---|---|---|"]
+        # no figure count in the heading: it would conflict whenever two figure branches merge (#1456)
+        out += [f"## {env}", "", "| Figure | Key | Category | Size | Source |", "|---|---|---|---|---|"]
         out += [f"| {n} | `{k}` | {c} | {z} | {s} |" for c, n, k, z, s in sorted(rows)]
         out.append("")
     return "\n".join(out)
