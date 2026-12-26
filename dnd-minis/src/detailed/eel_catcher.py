@@ -619,12 +619,13 @@ def measure_height(m):
 #   {"id": "detail:eel_catcher", "name": "Eel Catcher", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.1, "preview": "dnd-minis/previews/detail/eel_catcher.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
+#     "creature_type": ["humanoid"],
 #     "damage": ["bludgeoning"],
 #     "environment": ["swamp"],
 #     "features": ["beard", "eels", "frog", "shallow water", "slime", "slouch hat", "waders", "wattle fence"],
 #     "gear": ["bucket", "eel trap", "knife"],
 #     "pose": ["slipping on a bucket, an eel wound round one arm"],
 #     "race": ["human"],
-#     "role": ["eel catcher", "fisherman"]}}
+#     "role": ["eel catcher"]}}
 #  ]}
 # ///
