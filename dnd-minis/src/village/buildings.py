@@ -1278,6 +1278,16 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
+# Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
+from village.hell_life import HELL_LIFE  # noqa: E402
+
+BUILDINGS.update(filled(HELL_LIFE))
+
+# Infernal Citadel (#229), batch 6: Altar of Flame (#246), Planar Gate (#247)
+from village.hell_sacred import HELL_SACRED  # noqa: E402
+
+BUILDINGS.update(filled(HELL_SACRED))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
