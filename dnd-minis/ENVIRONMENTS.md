@@ -234,6 +234,7 @@ Figures tagged `any` are listed once, at the end.
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
+| Killer Whale | `killer_whale` | monster | L | srd |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -1129,6 +1130,12 @@ Figures tagged `any` are listed once, at the end.
 | Spined Devil | `spined_devil` | monster | S | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 
+## ocean
+
+| Figure | Key | Category | Size | Source |
+|---|---|---|---|---|
+| Killer Whale | `killer_whale` | monster | L | srd |
+
 ## plane-of-air
 
 | Figure | Key | Category | Size | Source |
@@ -1849,6 +1856,7 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
+| Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Village Child | `child` | npc | S | assigned |
