@@ -209,6 +209,7 @@ def _kind(key):
 
 # ------------------------------------------------------------ layer 04 footprints
 def footprints(cv, ctx):
+    import modelplan
     from maplib import symbols as S
     s = ctx.s
     for b in ctx.m.buildings:
@@ -224,7 +225,7 @@ def footprints(cv, ctx):
             line(cv, (cx, cy), (cx + dx * q, cy), INK, lw=2.6)
             line(cv, (cx, cy), (cx, cy + dy * q), INK, lw=2.6)
         for d in b.get("doors", []):
-            off = int(d.get("offset", 0)) + 0.5
+            off = float(d.get("at", int(d.get("offset", 0)) + 0.5))      # `at`: exact place of the door along its side
             side = d["side"]
             gx, gy = {"n": (c0 + off, r0), "s": (c0 + off, r0 + h), "w": (c0, r0 + off), "e": (c0 + w, r0 + off)}[side]
             if d.get("open"):              # an opening without a door leaf or step
@@ -236,17 +237,25 @@ def footprints(cv, ctx):
                 q = [ctx.P(gx - hw, gy), ctx.P(gx + hw, gy), ctx.P(gx + hw, gy + dy * dp), ctx.P(gx - hw, gy + dy * dp)]
             else:
                 q = [ctx.P(gx, gy - hw), ctx.P(gx, gy + hw), ctx.P(gx + dx * dp, gy + hw), ctx.P(gx + dx * dp, gy - hw)]
+            if modelplan.has_plan(b["key"]):      # the plan shows the door itself, often behind a yard: mark the way in
+                tip = [(gx - 0.17 * dy, gy + 0.17 * dx), (gx + 0.17 * dy, gy - 0.17 * dx), (gx - 0.2 * dx, gy - 0.2 * dy)]
+                _poly(cv, [ctx.P(*xy) for xy in tip], fill=HexColor("#f2d36b"), stroke=INK, lw=1.0)
+                continue
             _poly(cv, q, fill=FLAG, stroke=INK, lw=0.8)
             S.door(cv, *ctx.P(gx, gy), s, horizontal=side in "ns")
 
 
 def _infernal(cv, ctx, b, i, top):
-    """Draw building i with its Infernal Citadel plan (#1447) if it has one; True when drawn."""
+    """Draw building i with its Infernal Citadel plan (#1447) or model plan if it has one; True when drawn."""
     import infernal
-    if b["key"] not in infernal.PLANS:
-        return False
-    infernal.draw_plan(cv, ctx, b, i, top)
-    return True
+    if b["key"] in infernal.PLANS:
+        infernal.draw_plan(cv, ctx, b, i, top)
+        return True
+    import modelplan
+    if modelplan.has_plan(b["key"]):              # plans cut from the dnd-minis models (#32, #35, #36)
+        modelplan.draw_plan(cv, ctx, b, i, top)
+        return True
+    return False
 
 
 def _mine_entrance(cv, ctx, b, top):

@@ -646,3 +646,34 @@ RUIN_SEWER = {
     "ruin_sewer_end": ("Sewer Tile: Dead End", (2, 2), dead_end),
     "ruin_sewer_cistern": ("Sewer Cistern Hall", (3, 3), cistern),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/ruin_sewer.py",
+#  "items": [
+#   {"id": "village:ruin_sewer_cistern", "name": "Sewer Cistern Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/ruin_sewer_cistern.jpg", "function": "cistern",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_sewer_corner", "name": "Sewer Tile: Corner", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sewer_corner.jpg", "function": "corner",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_sewer_cross", "name": "Sewer Tile: Cross", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sewer_cross.jpg", "function": "cross",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_sewer_end", "name": "Sewer Tile: Dead End", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sewer_end.jpg", "function": "dead_end",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_sewer_straight", "name": "Sewer Tile: Straight", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sewer_straight.jpg", "function": "straight",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_sewer_tee", "name": "Sewer Tile: T-Junction", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/ruin_sewer_tee.jpg", "function": "tee",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}}
+#  ]}
+# ///
