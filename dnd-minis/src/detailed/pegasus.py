@@ -64,7 +64,7 @@ def _wing(f, sx, g, rng):
         return (p + (0, 0, g)) * M, (turn @ d) * M, (turn @ N) * M, float(np.interp(s, D_S, D_L))
     fine = np.linspace(0, 1, 60)
     ops = [("add", Tube([frame_at(s)[0] for s in fine], np.interp(fine, R_SX, R_V), exact=True), 0.7)]
-    t = config.fdm_pick(0.42, 0.76)
+    t = config.fdm_pick(0.42, 0.84)
     for i, s in enumerate(list(np.linspace(0.05, 0.62, 15)) + list(np.linspace(0.66, 1.0, 10))):
         p, d, N, L = frame_at(s)
         prim = i >= 15
@@ -80,7 +80,7 @@ def _wing(f, sx, g, rng):
                 k = float(np.interp(s, [0, 0.8, 1.0], [1.0, 1.0, 0.72]))
                 side = np.cross(d, N) * sx
                 ops.append(("add", _feather(p + N * face * off * k - d * 0.15, d - N * face * 0.05, N * face + side * 0.14 * face,
-                                            L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.52),
+                                            L * frac * k * rng.uniform(0.94, 1.06), w * (0.8 + 0.2 * k), config.fdm_pick(0.36, 0.57),
                                             lift=0.12, barbs=0.09, point=5.0), 0.04))
         for j in range(30):  # marginal coverts rolling over the leading edge
             s = 0.02 + 0.96 * j / 30
@@ -221,7 +221,7 @@ def _horse(f, g):
 def _lock(pts, r, tip=0.3, belly=0.25, n=6):
     Q = np.array(spline([np.asarray(p, float) for p in pts], n))
     t = np.linspace(0, 1, len(Q))
-    rr = np.maximum(r * (0.85 + belly * np.sin(math.pi * t)) * (1 - t ** 3) + tip * t ** 3, config.fdm_pick(0.31, 0.5))
+    rr = np.maximum(r * (0.85 + belly * np.sin(math.pi * t)) * (1 - t ** 3) + tip * t ** 3, config.fdm_pick(0.31, 0.6))
     return Tube(Q, rr, exact=True)
 
 

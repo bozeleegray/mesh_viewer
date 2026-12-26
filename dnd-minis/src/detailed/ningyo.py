@@ -107,7 +107,7 @@ def build(seed=3636):
             if j < rays - 1 and not config.FDM:  # scallop between this ray and the next
                 a2 = (j + 0.5 - (rays - 1) / 2) / max(rays - 1, 1)
                 q = root + d * L * (1.0 - 0.25 * a2 * a2) + up * a2 * W * 1.0 + d * 0.15
-                f.sub(Sphere(q, 0.32 * W), k=0.05)
+                f.sub(Sphere(q, 0.22 * W), k=0.05)
     # a carp's long dorsal fin, running down the back, tallest at the front
     i0, i1 = int(n * 0.3), int(n * 0.78)
     for i in range(i0, i1):
@@ -151,6 +151,7 @@ def build(seed=3636):
         if config.FDM:  # each row as one solid bar: single teeth are too small to print
             f.add(Box(mc + np.array([0, 0.18, dz * 1.2]) * SF, np.array([0.75, 0.26, 0.2]) * SF, 0.06), k=0.03)
             continue
+        f.add(Box(mc + np.array([0, 0.24, dz * 1.3]) * SF, np.array([0.8, 0.24, 0.24]) * SF, 0.06), k=0.03)  # gum behind them
         for x in np.linspace(-0.7, 0.7, 6 - row):
             f.add(Box(mc + np.array([x, 0.18, dz]) * SF, np.array([0.12, 0.24, 0.16]) * SF, 0.04), k=0.03)
     for j in range(6):  # lank strands of hair on the crown

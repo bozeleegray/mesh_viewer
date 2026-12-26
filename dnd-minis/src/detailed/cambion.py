@@ -44,7 +44,8 @@ def _wing(sx, root, up, fp, rf):
     membrane between them, pinned to the flank. `up` lifts the wrist. Returns ops."""
     v = lambda x, y, z: root + np.array([sx * x, y, z], float)  # noqa: E731
     el, wr = v(3.0, 2.0, 2.0 + 0.4 * up), v(5.4, 1.6, 8.4 + 1.2 * up)
-    tips = [v(9.6, 0.0, 7.6 + 1.0 * up), v(10.4, 1.3, 1.2 + 0.6 * up), v(8.6, 2.4, -4.8 + 0.3 * up)]
+    w = fp(1.0, 0.86)  # FDM: the tips end inside the rim of the base, which would pare the membrane down to a sliver
+    tips = [v(9.6 * w, 0.0, 7.6 + 1.0 * up), v(10.4 * w, 1.3, 1.2 + 0.6 * up), v(8.6 * w, 2.4, -4.8 + 0.3 * up)]
     lines = []
     for i, tp in enumerate(tips):
         mid = (wr + tp) / 2 + np.array([sx * (0.8 - 0.2 * i), 0.6, 1.2 - 0.25 * i])

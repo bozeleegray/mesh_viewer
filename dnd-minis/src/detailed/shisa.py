@@ -138,13 +138,13 @@ def _shisa(f, c, s, open_mouth, ball, yaw, tilt, rf):
     if open_mouth:
         f.add(Ellipsoid(Hp((0, -0.9, -1.45)), np.array([0.9, 0.6, 0.35]) * s, Rh), k=0.2 * s)  # dropped lower jaw
         mc = Hp((0, -1.45, -0.95))
-        f.sub(Ellipsoid(mc, np.array([1.0, 0.85, 0.62]) * s, Rh), k=0.06 * s)  # roaring mouth, wide open
+        f.sub(Ellipsoid(mc, np.array([config.fdm_pick(1.0, 0.8), 0.85, config.fdm_pick(0.62, 0.55)]) * s, Rh), k=0.06 * s)  # roaring mouth, wide open
         for sx in (-1, 1):
             for dz in (0.5, -0.5):
                 a = Hp((sx * 0.68, -1.15, -0.95 + dz))
                 b = Hp((sx * 0.64, -1.2, -0.95 + dz - math.copysign(0.4, dz)))
                 f.add(Cone(a, b, max(0.17 * s, 0.2), rf(0.16)), k=0.03)  # fangs
-        f.add(Ellipsoid(Hp((0, -0.85, -1.35)), np.array([0.5, 0.55, 0.2]) * s, Rh), k=0.05)  # tongue, low in the mouth
+        f.add(Ellipsoid(Hp((0, -0.85, -1.35)), np.array([0.5, 0.55, config.fdm_pick(0.2, 0.42)]) * s, Rh), k=0.05)  # tongue, low in the mouth
     else:
         line = []
         for x in np.linspace(-0.85, 0.85, 11):
@@ -264,7 +264,7 @@ def build(seed=5656):
         _stone(f, np.array([wx, pc[1] + 0.3, G + 2.2]), np.array([2.8, 1.3, 2.2]), [(1, -1), (1, 1)], rng,
                [G + 1.5, G + 3.0], 0.35, ext=-0.45, pits=config.fdm_pick(9, 0))
         f.add(Box(np.array([wx, pc[1] + 0.3, G + 4.55]), np.array([2.8, 1.5, 0.3]), 0.15), k=0.1)  # mortar bed
-        for xi in np.arange(sx * 7.3, sx * 12.6, sx * config.fdm_pick(0.85, 0.95)):
+        for xi in np.arange(sx * 7.3, sx * config.fdm_pick(12.6, 10.9), sx * config.fdm_pick(0.85, 0.95)):  # FDM: no tile that the rim would cut to a sliver
             pts = [np.array([xi, pc[1] + 0.3 + yy, G + 4.75 + 0.4 * (1 - (yy / 1.6) ** 2)]) for yy in np.linspace(-1.65, 1.65, 7) * config.fdm_pick(1.0, 0.9)]
             f.add(Tube(pts, [config.fdm_pick(0.3, 0.47)] * len(pts)), k=config.fdm_pick(0.06, 0.3))  # round tile
         f.add(Tube([np.array([sx * 7.2, pc[1] + 0.3, G + 5.2]), np.array([sx * 12.6, pc[1] + 0.3, G + 5.2])], [0.42, 0.42]), k=0.1)  # ridge

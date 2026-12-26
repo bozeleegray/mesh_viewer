@@ -103,7 +103,7 @@ def _head_ops(P, Rh, hs, neck, s):
         ops.append(("add", Cone(P((sx * 0.36, -3.55, -1.8)), P((sx * 0.45, -3.6, -1.15)), rf(0.3), pick(0.22, 0.45)), 0.04))
         if not config.FDM:
             for y in (-3.3, -2.7, -2.1):
-                ops.append(("add", Cone(P((sx * 0.66, y, -0.75)), P((sx * 0.66, y, -1.25)), 0.31, 0.22), 0.04))
+                ops.append(("add", Cone(P((sx * 0.66, y, -0.75)), P((sx * 0.66, y, -1.25)), 0.34, 0.3), 0.04))
     ops.append(("add", E((0, -4.85, -0.1), (0.52, 0.4, 0.4)), 0.08))              # nose pad
     for sx in (-1, 1):
         ops += [("sub", Sphere(P((sx * 0.3, -5.2, -0.12)), 0.13), 0.04),
@@ -343,7 +343,7 @@ def build(seed=1098):
             sd = _n(np.cross(d, (0, 1, 0)))
             for sg in (-1, 1):
                 a = rib[i] + off * 1.35 + sd * sg * 0.42
-                qops.append(("sub", Cone(a, a + (sd * sg * 0.9 + d * 0.85) * 1.1, pick(0.15, 0.11)), 0.03))
+                qops.append(("sub", Cone(a, a + (sd * sg * 0.9 + d * 0.85) * 1.1, 0.11), 0.03))
     f.apply_ops(qops)
 
     # ---- tail: a brush sweeping out from under the hem at the back right
@@ -360,8 +360,8 @@ def build(seed=1098):
             if o[2] < -0.6:
                 continue
             p = T[i] + o * rt[i] * 0.72
-            g.append(("add", Cone(p, p + d * rng.uniform(1.3, 1.8) + o * 0.45, 0.45, pick(0.27, 0.5)), 0.12))
-    g.append(("add", Cone(T[-1], T[-1] + _n(T[-1] - T[-3]) * 1.7 + (0, 0, 0.5), 0.8, pick(0.24, 0.5)), 0.15))
+            g.append(("add", Cone(p, p + d * rng.uniform(1.3, 1.8) + o * 0.45, 0.45, pick(0.33, 0.5)), 0.12))
+    g.append(("add", Cone(T[-1], T[-1] + _n(T[-1] - T[-3]) * 1.7 + (0, 0, 0.5), 0.8, pick(0.34, 0.5)), 0.15))
     # ---- paws under the hem
     for sx in (-1, 1):
         for a in (-26, 0, 26):

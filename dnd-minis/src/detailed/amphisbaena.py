@@ -156,8 +156,8 @@ def _column(H, seed):
         flute = 0.24 * np.abs(np.cos(a * 8)) ** 0.7
         crk = 0.25 * np.clip(1 - np.abs(nz(X * 0.7, Y * 0.7, Z * 0.7)) / 0.07, 0, 1)
         shaft = r - R + flute + crk + 0.05 * nf(X, Y, Z)
-        top = 10.6 + 0.42 * x + 0.25 * y + config.fdm_pick(0.7, 0.45) * nz(X, Y, Z * 0) + config.fdm_pick(0.2, 0.05) * nf(X, Y, Z * 0)
-        return smax(shaft, z - top, 0.12) * 0.75
+        top = 10.6 + 0.42 * x + 0.25 * y + config.fdm_pick(0.25, 0.15) * nz(X, Y, Z * 0) + config.fdm_pick(0.2, 0.05) * nf(X, Y, Z * 0)
+        return smax(shaft, z - top, 0.3) * 0.75
     c = np.array([cx, cy, H])
     ops = [("add", Func(fn, c + (-3.3, -3.3, -0.5), c + (3.3, 3.3, 13.2)), 0.0),
            ("add", Torus(c + (0, 0, 0.95), (0, 0, 1.0), CR + 0.05, 0.42), 0.08),
@@ -186,7 +186,7 @@ def _helmet(c, M):
     for sx in (-1, 1):
         ops += [("sub", E(sx * 0.78, -1.75, 0.0, (0.62, 0.75, 0.36), rot_matrix(0, sx * 14, -sx * 10)), 0.08),
                 ("add", _limb([L(sx * 0.15, -2.0, 0.75), L(sx * 0.85, -1.85, 0.62), L(sx * 1.55, -1.1, 0.25)], [0.24, 0.24, 0.18]), 0.08)]  # brow ridge
-    ops.append(("add", _limb([L(0, -2.0, 0.6), L(0, -2.12, -0.2), L(0, -1.98, -1.0)], [0.32, 0.32, 0.3]), 0.08))  # nose guard
+    ops.append(("add", _limb([L(0, -2.0, 0.6), L(0, -2.12, -0.2), L(0, -1.98, -1.0)], [config.fdm_pick(0.36, 0.56)] * 3), 0.08))  # nose guard
     ops.append(("add", _limb([L(0, -1.5, 1.75), L(0, 0.0, 2.4), L(0, 1.5, 1.9), L(0, 2.2, 0.7)], [0.26, 0.32, 0.3, 0.26]), 0.1))  # crest holder
     ops.append(("sub", _limb([L(1.2, 0.2, 1.9), L(1.5, 0.6, 1.2), L(1.9, 0.4, 0.5)], [0.12, 0.16, 0.1]), 0.05))  # a cut
     return ops
