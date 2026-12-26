@@ -9,7 +9,7 @@ Detail pass, sculpted from scratch:
   gaping boot and one leg that ends in a bound sheaf. Straw bursts from the collar, cuffs, chest, knee and hat.
 - Hands: sickle blades set in the straw of the cuffs.
 - Base: ploughed furrows with dead, broken corn, a pumpkin on its vine, and a crow cawing on the crossbar.
-In FDM the blades, straw, ropes and leaves are thicker and fewer, and the weave and stitch holes are left out.
+In FDM the blades, straw, ropes and leaves are thicker and fewer, and the weave, the stitches round the patches and the kernels are left out.
 
 Engraved HP 36 (Scarecrow).
 
@@ -21,13 +21,13 @@ import numpy as np
 
 from detailkit import config
 from detailkit.bases import base_dims, bevel_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise2, Noise3, Sphere, rot_matrix, smax, smin
+from detailkit.sdf import Cone, Ellipsoid, Field, Func, Local, Noise2, Noise3, Sphere, rot_matrix, smax
 from detailed.canine import _n
 from detailed.folk import Torus
 from detailed.gray_ooze import _curve
 from detailed.rusalka import _limb
 
-META = {"name": "Scarecrow", "diam": 25.0, "size": "M", "height": 24.0, "color": (170, 140, 90)}
+META = {"name": "Scarecrow", "diam": 25.0, "size": "M", "height": 23.2, "color": (170, 140, 90)}
 TAGS = {"category": "monster", "race": "scarecrow", "creature_type": "construct", "role": "horror",
         "weapons": ["sickle claws"], "gear": ["hat", "pole", "rope"], "armor": "none",
         "features": ["sack head", "stitched mouth", "straw", "sickle claws", "crow", "patched coat", "corn", "pumpkin"],
@@ -161,7 +161,7 @@ def _cross(f, rng):
             p = [(X - a[0]) * R[0, i] + (Y - a[1]) * R[1, i] + (Z - a[2]) * R[2, i] for i in range(3)]
             th = np.arctan2(p[0], p[1])
             rr = ra + (rb - ra) * p[2] / L
-            g = pick(0.075, 0.03) * n1(th * 1.6, p[2] * 0.16) + 0.06 * np.sin(p[2] * 0.7 + seed)
+            g = pick(0.06, 0.02) * n1(th * 1.6, p[2] * 0.16) + 0.06 * np.sin(p[2] * 0.7 + seed)
             end = 0.1 * np.sin(3 * th + seed)  # sawn, splintered ends
             return smax(np.sqrt(p[0] ** 2 + p[1] ** 2) - rr - g, np.maximum(p[2] - L - end, -p[2] + end), 0.08) * 0.85
         e = max(ra, rb) + 0.4
@@ -173,7 +173,7 @@ def _cross(f, rng):
     for s in (-1, 1):
         for o in pick((-0.35, 0.35), (0.0,)):
             P = [c + A([s * 1.15 * math.cos(t) + o * 0.6, -1.0 * math.sin(t), 1.15 * math.cos(t) - s * o * 0.6]) for t in np.linspace(0, 2 * math.pi, 25)]
-            _rope(f, P, 0.34)
+            _rope(f, P, 0.42)
 
 
 def _lashings(f, rng):
@@ -192,7 +192,7 @@ def _lashings(f, rng):
         _rope(f, P, 0.36)
     for x in pick((-4.9, -4.2), (-4.6,)):
         b = bar(x)
-        _rope(f, [b + A([0.12 * t, 0.85 * math.cos(t), 0.85 * math.sin(t)]) for t in np.linspace(0, 2 * math.pi, 21)], 0.34)
+        _rope(f, [b + A([0.12 * t, 0.85 * math.cos(t), 0.85 * math.sin(t)]) for t in np.linspace(0, 2 * math.pi, 21)], 0.42)
     b = bar(-4.5)
     E = [b + A([0, -0.85, 0]), b + A([0.1, -1.1, -1.3]), b + A([-0.3, -0.9, -2.7]), b + A([0.15, -1.15, -3.9])]
     _rope(f, _curve(E, 8), 0.43)
@@ -232,17 +232,17 @@ def _coat(f):
         r, a, R, Z = shape(X, Y, Z)
         g = np.clip((BELT_Z - Z) / 7.0, 0, 1)  # 0 at the belt, 1 at the hem
         w = a + 0.12 * np.sin(2 * a + 0.6) + 0.12 * np.sin(0.6 * Z)
-        fold = (0.1 + 0.5 * g) * (np.sin(6 * w + 0.5) + 0.2 * np.sin(11 * w + 1.0)) * np.where(Z < BELT_Z, 1, 0)
+        fold = (0.1 + pick(0.5, 0.4) * g) * (np.sin(6 * w + 0.5) + 0.2 * np.sin(11 * w + 1.0)) * np.where(Z < BELT_Z, 1, 0)
         up = np.clip((Z - BELT_Z) / 1.5, 0, 1)
         fold = fold + up * 0.13 * np.sin(4 * a - 1.5 * Z + 1.0) + 0.05 * n1(a * 2.5, Z)
         cinch = -0.3 * np.exp(-((Z - BELT_Z) / 0.55) ** 2)
         out = r - (R + fold + cinch)
-        t = pick(1.25, 1.75)
+        t = pick(1.35, 2.0)
         cav = np.maximum(r - (R + 0.6 * fold) + t, Z - 9.6)  # hollow under the skirts
         # ragged hem: long and short tatters
-        k = a * 14 / (2 * math.pi)
+        k = a * pick(10, 8) / (2 * math.pi)
         tooth = np.abs((k % 1.0) - 0.5) * 2
-        hem = 4.6 + 1.0 * np.sin(2.3 * a + 0.7) + 0.6 * np.sin(5 * a) + pick(1.9, 1.2) * tooth ** 1.3
+        hem = 4.6 + 1.0 * np.sin(2.3 * a + 0.7) + 0.6 * np.sin(5 * a) + pick(1.5, 0.7) * tooth
         # front opening: a V over the chest, closed at the belt, wide open at the hem
         op = np.where(Z > BELT_Z, 0.10 + 0.62 * np.clip((Z - BELT_Z) / 6.0, 0, 1), 0.10 + 1.15 * g ** 0.75)
         edge = (op - np.abs(a + 0.06)) * r
@@ -257,7 +257,7 @@ def _coat(f):
         return A([R * math.sin(a), float(_CY(z)) - R * math.cos(a), z])
     for s in (-1, 1):  # lapels, turned back
         P = [at(s * 0.2 - 0.06, 12.6, 0.12), at(s * 0.42 - 0.06, 14.4, 0.2), at(s * 0.68 - 0.06, 16.2, 0.25), at(s * 0.95, 17.5, 0.2), at(s * 1.5, 18.5, 0.25), at(s * 2.4, 18.9, 0.3)]
-        _ribbon(f, P, [0.35, 0.62, 0.95, 0.85, 0.7, 0.7], pick(0.36, 0.57), (0, -1, 0.35) if s else None)
+        _ribbon(f, P, [0.35, 0.62, 0.95, 0.85, 0.7, 0.7], pick(0.36, 0.57), (0, -1, 0.35))
         for z in pick((13.0,), ()):
             f.add(Sphere(at(0.32, z, 0.15), 0.36), k=0.03)
     # rope belt, knot and ends
@@ -318,12 +318,12 @@ def _blade(f, o, d, bend, L, w):
 
 
 def _claws(f):
-    # raised hand: three hooked blades and a thumb
+    # raised hand: three hooked blades, broad side to the front
     wr = WRI[-1]
     d = _n(wr - ELB[-1])
     out = _n(A([0.8, -0.72, 0.0]) - d * (A([0.8, -0.72, 0.0]) @ d))
     side = np.cross(d, out)
-    for j, L in zip(config.fdm_pick((-1, 0, 1), (-1, 0, 1)), (5.6, 6.3, 5.6)):
+    for j, L in zip((-1, 0, 1), (5.6, 6.3, 5.6)):
         o = wr + d * 1.3 + side * j * 0.55 + A([0.65 * j + 0.35, 0, 0])
         _blade(f, o, A([-0.42, 0.05, 1.0]) + side * j * 0.3 + A([0.3 * j + 0.1, 0, 0]), out, L, 1.0)
     # tied hand: blades hanging, clawing at the air
@@ -382,9 +382,9 @@ def _head(f, rng):
         fold = pick(0.13, 0.08) * g * np.cos(a * 9 + 0.5 * np.sin(3 * a))
         lump = 0.1 * np.sin(2 * a + 1.5) * np.cos(z) + 0.09 * np.sin(3.1 * z + 2 * a)
         weave = 0 if config.FDM else 0.05 * np.sin(a * 2.1 * 5.6) * np.sin(z * 11.5) * (1 - g)
-        return smax(np.sqrt(p[0] ** 2 + (p[1] * 1.04) ** 2) - R - fold - lump - weave, np.abs(z + 0.45) - 2.75 - 0.1 * np.cos(a * 9), 0.35) * 0.65
+        return smax(np.sqrt(p[0] ** 2 + (p[1] * 1.04) ** 2) - R - fold - lump - weave, np.abs(z + 0.15) - 2.5, 0.35) * 0.65
     f.add(Func(sack, H.c - 3.9, H.c + 3.9), k=0.08)
-    _rope(f, [H.p((1.13 * math.sin(t), -1.13 * math.cos(t), -2.2 + 0.1 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 29)], pick(0.4, 0.5))
+    _rope(f, [H.p((1.13 * math.sin(t), -1.13 * math.cos(t), -2.2 + 0.1 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 29)], pick(0.45, 0.58))
     k = H.p((0.75, -1.05, -2.2))
     f.add(Sphere(k, 0.52), k=0.06)
 
@@ -403,27 +403,27 @@ def _head(f, rng):
         q = on(s * 0.92, 0.2)
         R = rot_matrix(0, -s * 27, s * 20)
         eyes.append((q, R))
-        f.sub(Ellipsoid(q + H.R @ A([0, 0.1, 0]), (pick(0.66, 0.72), 0.8, pick(0.36, 0.42)), H.R @ R), k=0.06)
+        f.sub(Ellipsoid(q + H.R @ A([0, 0.1, 0]), (pick(0.66, 0.6), 0.8, pick(0.36, 0.38)), H.R @ R), k=0.06)
     # mouth: jagged gash, corners up, sewn with coarse stitches
     X = np.linspace(-1.5, 1.5, pick(9, 7))
     zz = [-1.25 + 0.27 * x * x + (0.17 if i % 2 else -0.17) for i, x in enumerate(X)]
     M = [on(x, z) for x, z in zip(X, zz)]
     for i, (a, b) in enumerate(zip(M[:-1], M[1:])):
-        f.sub(Cone(a, b, 0.27 if 0 < i < len(M) - 2 else 0.2), k=0.04)
+        f.sub(Cone(a, b, pick(0.27, 0.32) if 0 < i < len(M) - 2 else pick(0.2, 0.27)), k=0.04)
     for i in range(1, len(M) - 1, pick(1, 2)):
         x, z = X[i], -1.25 + 0.27 * X[i] ** 2
         o = A([rng.uniform(-0.08, 0.08), 0, pick(0.52, 0.6)])
         a, b = H.p((x, 0, z)) - H.R @ o, H.p((x, 0, z)) + H.R @ o
         y = max(-(H.R.T @ (M[i] - H.c))[1], 0.3) + 0.06
         P = [a - H.R @ A([0, y - 0.18, 0]), (a + b) / 2 - H.R @ A([0, y + 0.05, 0]), b - H.R @ A([0, y - 0.14, 0])]
-        f.add(_limb(P, [pick(0.17, 0.3)] * 3, 4), k=0.03)
+        f.add(_limb(P, [pick(0.2, 0.44)] * 3, 4), k=0.03)
 
 
 def _hat(f, rng):
     pick = config.fdm_pick
     T = HAT
     n1 = Noise2(1.4, 21)
-    nt = pick(0.37, 0.56)
+    nt = pick(0.42, 0.7)
 
     def fn(X, Y, Z):
         X, Y, Z = np.broadcast_arrays(X, Y, Z)
@@ -436,7 +436,7 @@ def _hat(f, rng):
         edge = 4.65 - 0.3 * np.abs((k % 1) - 0.5) - 0.25 * np.sin(4 * a + 1.0)
         for ac, dp, wd in ((0.95, 1.7, 0.17), (-2.2, 1.3, 0.2)):  # tears in the brim
             da = np.abs((a - ac + math.pi) % (2 * math.pi) - math.pi)
-            edge = edge - dp * np.clip(1 - da / wd, 0, 1)
+            edge = edge - pick(1.0, 0.7) * dp * np.clip(1 - da / wd, 0, 1)
         return smax(np.abs(p[2] - sag) - nt, r - edge, 0.15) * 0.7
     f.add(Func(fn, T.c - 5.3, T.c + 5.3), k=0.06)
     f.add(T.cone((0, 0, 0.1), (0, 0.1, 1.5), 2.05, 1.75), k=0.2)
@@ -568,7 +568,7 @@ def _pumpkin(f, rng):
         return ((k - 1) * 1.85 + rib + dimple) * 0.8
     f.add(Func(fn, c - 2.6, c + 2.6), k=0.12)
     top = c + R @ A([0, 0, 1.2])
-    f.add(_limb([top, top + A([0.1, 0.1, 0.9]), top + A([-0.45, 0.35, 1.5])], [0.55, 0.42, 0.5], 5), k=0.15)
+    f.add(_limb([top, top + A([0.1, 0.1, 0.9]), top + A([-0.45, 0.35, 1.5])], [0.62, pick(0.46, 0.62), pick(0.5, 0.64)], 5), k=0.15)
     # vine over the furrows, two leaves
     V = _curve([top + A([-0.45, 0.35, 1.4]), c + A([-1.6, 1.4, 1.3]), c + A([-2.5, 2.4, -0.6]), c + A([-1.6, 4.6, -0.8]), c + A([0.6, 6.4, -0.8]), c + A([2.9, 7.6, -0.9])], 9)
     for a, b in zip(V[:-1], V[1:]):
@@ -645,16 +645,16 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/scarecrow.py",
 #  "items": [
-#   {"id": "detail:scarecrow", "name": "Scarecrow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/scarecrow.jpg", "hp": 36, "armor_class": 11, "challenge": 1.0, "stat_block": "Scarecrow (Monster Manual 2014)", "engraved": "HP 36",
+#   {"id": "detail:scarecrow", "name": "Scarecrow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.2, "preview": "dnd-minis/previews/detail/scarecrow.jpg", "hp": 36, "armor_class": 11, "challenge": 1.0, "stat_block": "Scarecrow (Monster Manual 2014)", "engraved": "HP 36",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],
 #     "damage": ["slashing"],
 #     "environment": ["grassland", "ruins"],
-#     "features": ["crow", "patched coat", "pumpkin head", "sickle claws", "straw"],
-#     "gear": ["hat", "pole"],
+#     "features": ["corn", "crow", "patched coat", "pumpkin", "sack head", "sickle claws", "stitched mouth", "straw"],
+#     "gear": ["hat", "pole", "rope"],
 #     "immunity": ["poison"],
-#     "pose": ["stepping off its pole, claw raised"],
+#     "pose": ["tearing itself off its cross, claw raised"],
 #     "race": ["scarecrow"],
 #     "resistance": ["bludgeoning", "piercing", "slashing"],
 #     "role": ["horror"],
