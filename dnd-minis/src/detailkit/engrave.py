@@ -413,6 +413,8 @@ HP = {
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
     "modron_quadrone": None,  # no SRD stat block
+    "modron_duodrone": None,  # no SRD stat block
+    "crawling_claw": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
@@ -473,6 +475,7 @@ HP = {
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
     "wrestler": "HP 11 (Tribal Warrior)",
+    "mountain_hermit": "HP 4 (Commoner)",
     "gladiator": "HP 112",
     "knight": "HP 52",
     "berserker": "HP 67",
@@ -504,10 +507,11 @@ HP = {
     "beekeeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)",
     "alchemist": "HP 4 (Commoner)",
+    "drow_tutor": "HP 40 (Mage)",
     "town_crier": "HP 4 (Commoner)",
     "court_herald": "HP 9 (Noble)",
     "tomb_robber": "HP 11 (Bandit)",
-    "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
+    "gravedigger": "HP 4 (Commoner)", "leech_collector": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
     "eel_catcher": "HP 4 (Commoner)", "wagon_driver": "HP 4 (Commoner)", "long_road_trader": "HP 4 (Commoner)",
     "crocodile_hunter": "HP 11 (Tribal Warrior)",
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
