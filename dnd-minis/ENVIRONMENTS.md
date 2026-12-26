@@ -562,6 +562,7 @@ Figures tagged `any` are listed once, at the end.
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
@@ -692,6 +693,7 @@ Figures tagged `any` are listed once, at the end.
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Tenome | `tenome` | monster | M | repo |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -807,6 +809,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -1261,6 +1264,7 @@ Figures tagged `any` are listed once, at the end.
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
@@ -1342,6 +1346,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Werebear | `werebear` | monster | M | srd |
@@ -1413,6 +1418,7 @@ Figures tagged `any` are listed once, at the end.
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
@@ -1533,6 +1539,7 @@ Figures tagged `any` are listed once, at the end.
 | Specter | `specter` | monster | M | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Gravedigger | `gravedigger` | npc | M | assigned |
@@ -1753,6 +1760,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
 | Tofu-kozo | `tofu_kozo` | monster | S | repo |
