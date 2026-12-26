@@ -124,6 +124,7 @@ BUILDING_SETS = {
 BUILDING_WORDS = {
     "ruin": "ruins", "temple": "temple", "shrine": "temple", "cathedral": "temple", "chapel": "temple",
     "pagoda": "temple", "tomb": "tomb", "cave": "caves", "mine": "caves", "mage tower": "laboratory",
+    "sewer": "sewer",
 }
 PROPS = {"gravestones": "tomb", "tree": "forest"}  # every other prop: "any"
 

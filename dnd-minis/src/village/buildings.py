@@ -1298,6 +1298,11 @@ from village.hell_terrain import HELL_TERRAIN  # noqa: E402
 
 BUILDINGS.update(filled(HELL_TERRAIN))
 
+# Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227)
+from village.ruin_sewer import RUIN_SEWER  # noqa: E402
+
+BUILDINGS.update(filled(RUIN_SEWER))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
