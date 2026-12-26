@@ -71,7 +71,8 @@ def balcony(z, seg, skip=()):
     for a in np.radians((45, 135, 225, 315)):
         x, y = (ro - 0.8) * math.cos(a), (ro - 0.8) * math.sin(a)
         orbs += [cyl(x, y, z + 5.2, 0.8, 0.5, 16), Manifold.sphere(1.0, 16).translate((x, y, z + 6.5))]
-    return U([corb, slab, rail] + posts + brk + orbs)
+    room = cyl(0, 0, z - 10, RI, 20, seg)                     # the rings are solid discs: keep the inside of the tower open (#1649)
+    return D(U([corb, slab, rail] + posts + brk + orbs), [room])
 
 
 def tower(rng):
