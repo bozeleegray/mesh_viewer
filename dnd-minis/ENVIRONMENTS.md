@@ -724,6 +724,7 @@ Figures tagged `any` are listed once, at the end.
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
+| Camp Cook | `camp_cook` | npc | M | assigned |
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |

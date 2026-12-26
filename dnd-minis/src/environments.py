@@ -210,6 +210,7 @@ ENVIRONMENTS = {
     "beekeeper": ("assigned", ["forest"]),
     "rice_farmer": ("assigned", ["urban"]),
     "alchemist": ("assigned", ["urban"]),
+    "camp_cook": ("assigned", ["grassland"]),
     "town_crier": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
