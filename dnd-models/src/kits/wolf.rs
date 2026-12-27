@@ -1,34 +1,16 @@
-//! The Wolf and parts of it (`detailed/wolf.py`): legs and paws, which other hunting beasts share, head, ears and the
-//! whole furred animal. With `_seg_ell` and `first_hit` of `bugbear.py`, `surface_details` of `canine.py`.
+//! The Wolf (`detailed/wolf.py`) on the legs of `quadruped.rs`: its stance, head, ears and the whole furred animal. With
+//! `first_hit` of `bugbear.py` and `surface_details` of `canine.py`.
 use super::bones::bezier_tube;
 use super::fur::{fur_pass, Cap, LockFur};
 use super::limbs::FlatCone;
-use super::membrane::Edge;
+use super::parts::polyline;
 use super::place::frame;
+use super::quadruped::{foreleg, hindleg, wolf_paw, Stance};
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Op, Sphere};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::PI;
-
-/// Shoulder, elbow, wrist, paw; or hip, stifle, hock, paw.
-pub type Leg = [V3; 4];
-
-/// Where the head sits and how it is turned, and the legs.
-pub struct Skeleton {
-    pub head: V3,
-    pub head_r: M3,
-    pub right_fore: Leg,
-    pub left_fore: Leg,
-    pub left_hind: Leg,
-    pub right_hind: Leg,
-}
-
-/// Ellipsoid on the segment a-b, t of the way along and moved by `off`; radii: sideways, toward `up`, along it.
-pub fn seg_ell(a: V3, b: V3, t: f64, radii: V3, off: V3, up: V3) -> Ellipsoid {
-    let w = (b - a).unit();
-    Ellipsoid(a + (b - a) * t + off, radii, frame(w, (up - w * up.dot(w)).unit()))
-}
 
 /// Where the ray from o (inside) along d first leaves the field.
 pub fn first_hit(f: &Field, o: V3, d: V3, reach: f64) -> Option<V3> {
@@ -42,89 +24,6 @@ pub fn first_hit(f: &Field, o: V3, d: V3, reach: f64) -> Option<V3> {
         a = b;
     }
     None
-}
-
-/// Upper arm, point of elbow, forearm with its muscle belly, flat carpus with the carpal pad on the
-/// back, and a short sloping pastern. No joint spheres: the segments blend smoothly.
-pub fn foreleg_ops(cfg: &Cfg, j: &Leg) -> Vec<Op> {
-    let [sh, el, wr, pw] = *j;
-    let rh = |r| cfg.r_haft(r);
-    // upper arm (humerus) under the shoulder muscles; forearm; pastern
-    let mut ops = vec![
-        add(Cone(sh, el, 1.1, 0.82), 0.45),
-        add(Cone(el, wr, 0.9, rh(0.56)), 0.3),
-        add(Cone(wr, pw, rh(0.56), rh(0.53)), 0.18),
-    ];
-    let mut fwd = v(1.0, 0.0, 0.0).cross((wr - el).unit()).unit(); // cranial side of the forearm
-    if fwd[1] > 0.0 {
-        fwd = -fwd;
-    }
-    ops.push(add(seg_ell(sh, el, 0.35, v(0.95, 1.05, 1.6), fwd * 0.2, fwd), 0.5)); // triceps / brachium
-    ops.push(add(seg_ell(el, wr, 0.24, v(0.84, 0.95, 1.75), fwd * 0.1, fwd), 0.35)); // forearm muscle belly
-    ops.push(add(Sphere(el - fwd * 0.55 + (wr - el).unit() * 0.1, 0.48), 0.3)); // point of the elbow (olecranon)
-    ops.push(add(seg_ell(el, wr, 0.3, v(0.5, 0.5, 1.4), -fwd * 0.45, fwd), 0.35)); // feathering behind the forearm
-    ops.push(add(seg_ell(el, wr, 0.97, v(0.56, 0.58, 0.5), V3::splat(0.0), fwd), 0.15)); // carpus, flattened
-    ops.push(add(Sphere(wr - fwd * 0.38 + (el - wr).unit() * 0.05, 0.27), 0.1)); // carpal pad behind the wrist
-    ops
-}
-
-/// Thigh mass, gaskin with its muscle belly, Achilles tendon to the point of the hock, and a long
-/// metatarsus (the hock is a flat joint, not a ball).
-pub fn hindleg_ops(cfg: &Cfg, j: &Leg) -> Vec<Op> {
-    let [hp, st, hk, pw] = *j;
-    let rh = |r| cfg.r_haft(r);
-    // femur under the thigh; gaskin (second thigh); metatarsus
-    let mut ops = vec![
-        add(Cone(hp, st, 1.35, 0.85), 0.5),
-        add(Cone(st, hk, 0.95, rh(0.56)), 0.3),
-        add(Cone(hk, pw, rh(0.62), rh(0.56)), 0.15),
-    ];
-    let back = v(0.0, 1.0, 0.0);
-    let ax = (hk - st).unit();
-    ops.push(add(seg_ell(st, hk, 0.26, v(0.72, 0.98, 1.4), back * 0.3, -back), 0.35)); // gaskin muscle belly
-
-    // Achilles
-    ops.push(add(Cone(st + (hk - st) * 0.3 + back * 0.6, hk + back * 0.42 + v(0.0, 0.0, 0.1), 0.42, 0.3), 0.3));
-    ops.push(add(Sphere(hk + back * 0.38 + ax * 0.08, 0.34), 0.18)); // point of the hock (calcaneus)
-    ops.push(add(Sphere(st - back * 0.35, 0.5), 0.3)); // stifle / kneecap
-    ops
-}
-
-/// Compact oval canine paw (after canine.paw_ops, tightened): sole centre c, toe direction f,
-/// dorsal direction u. Four arched toes, the middle two longest and close together, short claws, a
-/// dewclaw on the inner side of a forepaw; digital and a heart-shaped metacarpal pad when the sole
-/// shows. Returns (body ops, detail ops).
-pub fn paw_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, pads: bool) -> (Vec<Op>, Vec<Op>) {
-    let f = f.unit();
-    let u = (u - f * u.dot(f)).unit();
-    let m = M3([f.cross(u), f, u]);
-    let p = |q: V3| c + m * q * s;
-    let rf = |r| cfg.r_feature(r);
-    let (mut body, mut det) = (Vec::new(), Vec::new());
-    body.push(add(Ellipsoid(p(v(0.0, -0.15, 0.55)), v(0.72, 0.98, 0.55) * s, m), 0.0));
-    let toes = [(-0.47, 0.6), (-0.16, 0.9), (0.16, 0.9), (0.47, 0.6)];
-    // four toes, knuckles arched up
-    for (x, y) in toes {
-        body.push(add(Ellipsoid(p(v(x, y, 0.4)), v(0.25, 0.36, 0.34) * s, m), 0.14 * s));
-        det.push(add(Cone(p(v(x, y + 0.28, 0.42)), p(v(x * 1.04, y + 0.5, 0.1)), rf(0.15 * s), rf(0.1 * s)), 0.04));
-    }
-    // clefts between the toes on the dorsal side
-    for x in [-0.31, 0.0, 0.31] {
-        det.push(sub(Cone(p(v(x, 0.58, 0.85)), p(v(x, 1.2, 0.5)), 0.07 * s, 0.07 * s), 0.06 * s));
-    }
-    // dewclaw on the inner side, above the paw
-    if front {
-        let dx = -side * 0.6;
-        body.push(add(Sphere(p(v(dx, -0.45, 1.3)), 0.22 * s), 0.12 * s));
-        det.push(add(Cone(p(v(dx * 1.05, -0.35, 1.25)), p(v(dx * 1.12, -0.1, 0.95)), rf(0.13 * s), rf(0.1 * s)), 0.04));
-    }
-    if pads {
-        det.push(add(Ellipsoid(p(v(0.0, -0.2, 0.06)), v(0.46, 0.36, 0.2) * s, m), 0.05 * s));
-        for (x, y) in toes {
-            det.push(add(Ellipsoid(p(v(x * 0.95, y - 0.02, 0.08)), v(0.2, 0.22, 0.14) * s, m), 0.03 * s));
-        }
-    }
-    (body, det)
 }
 
 /// Points of the head from which the fur and the surface details start.
@@ -322,17 +221,17 @@ fn surface_details(f: &mut Field, head: &Head) {
 }
 
 /// Joints of the Wolf standing on a base h thick.
-pub fn skeleton(h: f64) -> Skeleton {
+pub fn skeleton(h: f64) -> Stance {
     let g = h + 0.15; // paw soles sit just into the textured ground
     let at = |q: [[f64; 3]; 4]| q.map(|q| v(q[0], q[1], g + q[2]));
-    Skeleton {
+    Stance {
         head: v(0.4, -6.0, g + 16.0),
         head_r: rot(-10.0, 0.0, 12.0),
         // the chest is narrow, so the legs stand close together under it
-        right_fore: at([[-1.55, -4.1, 11.2], [-1.5, -2.5, 8.1], [-1.5, -3.0, 2.3], [-1.5, -3.55, 0.85]]),
-        left_fore: at([[1.55, -4.1, 11.2], [1.65, -2.9, 8.1], [1.7, -5.0, 5.7], [1.7, -4.75, 4.25]]),
-        left_hind: at([[1.55, 6.0, 11.6], [1.75, 4.0, 7.5], [1.7, 7.3, 3.75], [1.65, 6.75, 0.85]]),
-        right_hind: at([[-1.55, 6.0, 11.6], [-1.75, 4.6, 7.2], [-1.7, 8.25, 3.9], [-1.7, 8.5, 1.0]]),
+        rf: at([[-1.55, -4.1, 11.2], [-1.5, -2.5, 8.1], [-1.5, -3.0, 2.3], [-1.5, -3.55, 0.85]]),
+        lf: at([[1.55, -4.1, 11.2], [1.65, -2.9, 8.1], [1.7, -5.0, 5.7], [1.7, -4.75, 4.25]]),
+        lh: at([[1.55, 6.0, 11.6], [1.75, 4.0, 7.5], [1.7, 7.3, 3.75], [1.65, 6.75, 0.85]]),
+        rh: at([[-1.55, 6.0, 11.6], [-1.75, 4.6, 7.2], [-1.7, 8.25, 3.9], [-1.7, 8.5, 1.0]]),
     }
 }
 
@@ -360,22 +259,22 @@ pub fn figure(cfg: &Cfg, seed: u64, coat: f64, ruff: f64) -> Result<(Manifold, O
     ops.push(add(Cone(at(0.0, -3.4, 13.0), at(0.3, -5.3, 15.0), 1.85, 1.5), 0.8)); // neck under the ruff
     ops.push(ell(at(0.1, -4.2, 13.6), v(2.1, 2.0, 2.4) * ruff, -25.0, 0.8));
     ops.push(ell(at(0.05, -4.8, 11.6), v(1.5, 1.2, 1.5), 0.0, 0.7)); // chest bib
-    for leg in [&s.right_fore, &s.left_fore] {
-        ops.extend(foreleg_ops(cfg, leg));
+    for leg in [&s.rf, &s.lf] {
+        ops.extend(foreleg(cfg, leg));
     }
-    for leg in [&s.left_hind, &s.right_hind] {
-        ops.extend(hindleg_ops(cfg, leg));
+    for leg in [&s.lh, &s.rh] {
+        ops.extend(hindleg(cfg, leg));
     }
     let mut det = Vec::new();
     let fwd = v(0.0, -1.0, 0.0);
-    let flat = |leg: &Leg| v(leg[3][0], leg[3][1] - 0.2, g - 0.1);
-    let raised = s.left_fore[3] + v(0.0, 0.45, -0.35);
-    let toes = s.right_hind[3] + v(0.0, -0.4, -0.75); // heel raised, pushing off
+    let flat = |leg: &[V3; 4]| v(leg[3][0], leg[3][1] - 0.2, g - 0.1);
+    let raised = s.lf[3] + v(0.0, 0.45, -0.35);
+    let toes = s.rh[3] + v(0.0, -0.4, -0.75); // heel raised, pushing off
     for (b, d) in [
-        paw_ops(cfg, flat(&s.right_fore), fwd, UP, 1.0, true, -1.0, false),
-        paw_ops(cfg, flat(&s.left_hind), fwd, UP, 1.0, false, 1.0, false),
-        paw_ops(cfg, raised, v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), 1.0, true, 1.0, true),
-        paw_ops(cfg, toes, v(0.0, -0.8, -0.6), v(0.0, -0.6, 0.8), 1.0, false, -1.0, false),
+        wolf_paw(cfg, flat(&s.rf), fwd, UP, 1.0, true, -1.0, false),
+        wolf_paw(cfg, flat(&s.lh), fwd, UP, 1.0, false, 1.0, false),
+        wolf_paw(cfg, raised, v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), 1.0, true, 1.0, true),
+        wolf_paw(cfg, toes, v(0.0, -0.8, -0.6), v(0.0, -0.6, 0.8), 1.0, false, -1.0, false),
     ] {
         ops.extend(b);
         det.extend(d);
@@ -392,7 +291,7 @@ pub fn figure(cfg: &Cfg, seed: u64, coat: f64, ruff: f64) -> Result<(Manifold, O
     let mut f = Field::from_ops(&ops, cfg.vox(0.095), 1.4);
     // fur: directional locks graded by region
     let mix = |a: V3, b: V3, t: f64| a + (b - a) * t;
-    let (fore, hind) = ([&s.right_fore, &s.left_fore], [&s.left_hind, &s.right_hind]);
+    let (fore, hind) = ([&s.rf, &s.lf], [&s.lh, &s.rh]);
     // lower legs: short and close from mid-forearm down; the coat of the upper legs overlaps it
     let mut lower: Vec<Cap> = fore.iter().map(|l| (mix(l[1], l[2], 0.5), l[3], 1.05)).collect();
     lower.extend(hind.iter().map(|l| (mix(l[1], l[2], 0.55), l[3], 1.0)));
@@ -428,14 +327,14 @@ pub fn figure(cfg: &Cfg, seed: u64, coat: f64, ruff: f64) -> Result<(Manifold, O
     det.iter().for_each(|o| f.apply_op(o));
     surface_details(&mut f, &head);
     // tail brush: V grooves that run down the tail from the root, twisting slightly, part the locks
-    let line = Edge::new(&tail);
+    let line = polyline(&tail);
     for j in (0..7).map(f64::from) {
         let mut pts = Vec::new();
         for u in linspace(0.3, 0.97, 13) {
-            let m = frame(line.p((u + 0.04).min(1.0)) - line.p((u - 0.04).max(0.0)), UP);
+            let m = frame(line((u + 0.04).min(1.0)) - line((u - 0.04).max(0.0)), UP);
             let a = 2.0 * PI * j / 7.0 + 0.5 * u + 0.25 * (7.0 * u + j).sin();
             let d = m.0[0] * a.cos() + m.0[1] * a.sin();
-            pts.extend(first_hit(&f, line.p(u), d, 3.0).map(|p| p + d * 0.04)); // shallow, the brush stays solid
+            pts.extend(first_hit(&f, line(u), d, 3.0).map(|p| p + d * 0.04)); // shallow, the brush stays solid
         }
         let r = cfg.pick(0.12, 0.2);
         for q in pts.windows(2) {

@@ -25,11 +25,10 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::bezier_tube;
 use crate::kits::fur::catmull;
-use crate::kits::lion::{head_ops, skeleton};
+use crate::kits::lion::{self, head_ops, SCALE};
 use crate::kits::place::frame;
+use crate::kits::quadruped::lion_stance;
 use crate::kits::wing::bat_wing;
-use crate::kits::wolf::{foreleg_ops, hindleg_ops, paw_ops, seg_ell};
-use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
@@ -37,8 +36,6 @@ use std::f64::consts::PI;
 
 const DIAM: f64 = 50.0;
 const SEED: u64 = 1468;
-/// The figure is built on a 25 mm base and scaled.
-const SCALE: f64 = 1.9;
 /// The tail, rising from the rump in a high arc over the back.
 const TAIL: [[f64; 3]; 7] =
     [[0.0, 7.2, 9.0], [0.1, 8.8, 10.2], [0.3, 9.8, 12.6], [0.4, 9.4, 15.0], [0.3, 7.6, 16.8], [0.2, 5.4, 17.4], [0.1, 3.6, 16.9]];
@@ -47,53 +44,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (_, h, _) = base_dims(25.0);
     let (rh, rf) = (|r| cfg.r_haft(r), |r| cfg.r_feature(r));
     let g = h + 0.15;
-    let s = skeleton(g);
-    let fwd = v(0.0, -1.0, 0.0);
+    let s = lion_stance(g);
     let at = |x: f64, y: f64, z: f64| v(x, y, g + z);
-    let ell = |c: V3, r: V3, rx: f64, k: f64| add(Ellipsoid(c, r, rot(rx, 0.0, 0.0)), k);
-    // torso: deep chest, heavy shoulders, straight back, slim loin, rounded haunches
-    let mut ops = vec![
-        ell(at(0.0, -1.0, 8.5), v(2.25, 3.6, 2.4), -3.0, 0.0), // ribcage
-        ell(at(0.0, -3.6, 7.8), v(1.9, 1.7, 2.2), 0.0, 0.9),   // deep chest
-        ell(at(0.0, -4.5, 8.4), v(1.4, 1.1, 1.5), 0.0, 0.6),   // point of the chest
-        ell(at(0.0, 2.6, 8.9), v(1.75, 2.6, 1.75), 0.0, 0.9),  // slim loin
-        ell(at(0.0, 5.6, 9.0), v(2.0, 2.0, 1.9), -8.0, 0.9),   // rump
-    ];
-    for sx in [-1.0, 1.0] {
-        ops.push(add(Ellipsoid(at(sx * 1.4, -3.0, 9.4), v(0.8, 1.5, 1.8), rot(-30.0, sx * 10.0, 0.0)), 1.0)); // shoulder blade
-        ops.push(ell(at(sx * 1.15, -2.9, 10.3), v(0.55, 1.1, 0.4), -20.0, 0.9)); // its tip, standing up in the stalk
-        ops.push(ell(at(sx * 1.75, -3.3, 7.2), v(0.9, 1.3, 1.7), 20.0, 0.6)); // deltoid / triceps mass
-        ops.push(ell(at(sx * 1.45, 5.2, 7.2), v(1.15, 2.4, 2.4), 22.0, 0.8)); // haunch
-    }
-    // neck, carried low and forward
-    ops.push(add(Cone(at(0.0, -3.8, 9.2), at(0.25, -6.3, 8.4), 1.75, 1.35), 0.8));
-    ops.push(ell(at(0.1, -5.0, 8.7), v(1.6, 1.6, 1.5), 0.0, 0.7));
-    // legs
-    for leg in [&s.right_fore, &s.left_fore] {
-        ops.extend(foreleg_ops(cfg, leg));
-        let (el, wr) = (leg[1], leg[2]);
-        let f = v(1.0, 0.0, 0.0).cross((wr - el).unit()).unit();
-        let f = if f[1] > 0.0 { -f } else { f };
-        ops.push(add(seg_ell(el, wr, 0.3, v(1.0, 1.05, 1.5), f * 0.15, f), 0.4)); // big cat forearm
-        ops.push(add(Cone(el, wr, 0.95, 0.72), 0.35)); // heavy wrist and lower forearm
-    }
-    for leg in [&s.left_hind, &s.right_hind] {
-        ops.extend(hindleg_ops(cfg, leg));
-        ops.push(add(seg_ell(leg[0], leg[1], 0.55, v(1.15, 1.3, 1.8), V3::splat(0.0), fwd), 0.6));
-        // thick thigh
-    }
-    let mut det = Vec::new();
-    let flat = |foot: V3| v(foot[0], foot[1] - 0.2, g - 0.1);
-    let raised = s.left_fore[3] + v(0.0, 0.45, -0.35);
-    for (b, d) in [
-        paw_ops(cfg, flat(s.right_fore[3]), fwd, UP, 1.2, true, -1.0, false),
-        paw_ops(cfg, flat(s.left_hind[3]), fwd, UP, 1.1, false, 1.0, false),
-        paw_ops(cfg, flat(s.right_hind[3]), fwd, UP, 1.1, false, -1.0, false),
-        paw_ops(cfg, raised, v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), 1.15, true, 1.0, true),
-    ] {
-        ops.extend(b);
-        det.extend(d);
-    }
+    let ell = |c: V3, r: V3, k: f64| add(Ellipsoid(c, r, M3::ID), k);
+    let (mut ops, det) = lion::body(cfg, &s, g, None);
     // tail: thick at the root, tapering hard, then swelling to the club
     let (tail, tu) = catmull(&TAIL.map(|q| at(q[0], q[1], q[2])), 200);
     let tr = |u: f64| rh(1.0 * (1.0 - u).powf(1.3) + 0.24 + 0.5 * (u - 0.84).max(0.0) / 0.16);
@@ -108,12 +62,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // mane: layered masses round the head and over the shoulders, hanging under the chest
     ops.push(add(Ellipsoid(hc + hr * v(0.0, 1.4, 0.1), v(2.9, 2.6, 2.7), hr), 0.8));
     ops.push(add(Ellipsoid(hc + hr * v(0.0, 2.6, -0.5), v(2.6, 2.4, 2.4), hr), 0.8));
-    ops.push(ell(at(0.0, -4.0, 8.3), v(2.4, 2.4, 2.5), 0.0, 0.8));
-    ops.push(ell(at(0.0, -3.2, 6.2), v(1.5, 2.6, 1.2), 0.0, 0.7)); // chest fringe
-                                                                   // bat wings, half spread and raised, rooted behind the shoulder blades, clear of the mane
+    ops.push(ell(at(0.0, -4.0, 8.3), v(2.4, 2.4, 2.5), 0.8));
+    ops.push(ell(at(0.0, -3.2, 6.2), v(1.5, 2.6, 1.2), 0.7)); // chest fringe
+                                                              // bat wings, half spread and raised, rooted behind the shoulder blades, clear of the mane
     let mut wings = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.push(ell(at(sx * 1.25, -1.0, 10.0), v(0.85, 1.1, 0.75), 0.0, 0.5)); // wing roots
+        ops.push(ell(at(sx * 1.25, -1.0, 10.0), v(0.85, 1.1, 0.75), 0.5)); // wing roots
         let (bones, mem) = bat_wing(cfg, sx, at(sx * 1.2, -1.0, 10.2), at(sx * 1.6, 1.8, 9.0), |_| 0.0);
         wings.extend(mem);
         wings.extend(bones);
@@ -130,16 +84,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let fade = ((0.8 - p[1]) / 2.6).clamp(0.0, 1.0).powf(1.5);
         d + 0.12 * (14.0 * z.atan2(x) + 0.8 * p[1]).sin() * (z.hypot(x) / 3.0).clamp(0.0, 1.0) * fade
     });
-    // coat: short and sleek, fine streaks (resin) over a faint ripple
-    let (n1, n2) = (Noise3::new(1.6, SEED), Noise3::new(0.45, SEED + 1));
-    f.map(|p, d| {
-        if d.abs() >= 0.5 {
-            return d;
-        }
-        let ripple = cfg.pick(0.035, 0.05) * n1.at(p);
-        let streaks = |p: V3| 0.008 * (26.0 * (p[0] * 0.55 + p[2] * 0.85) + 2.5 * n2.at(v(p[0], p[1] * 0.3, p[2]))).sin();
-        d + ripple + if cfg.fdm { 0.0 } else { streaks(p) }
-    });
+    lion::sleek_coat(cfg, &mut f, SEED);
     // the wings again over the coat, so the membranes stay smooth
     for o in det.iter().chain(&hd).chain(&he).chain(&ops[body_ops..]) {
         f.apply_op(o);

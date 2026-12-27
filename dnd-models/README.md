@@ -72,15 +72,19 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
 | `skull_ops`, `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops` | `kits::bones` |
 | `candy.py`; `loft.py` (`Loft`, `muscle`, `cord`) | `kits::candy`; `kits::loft` |
-| `membrane.py` (`polyline`, `Slab`, `membrane_ops`), `Panel` and `_wing` of `imp.py` | `kits::membrane` (`Edge`, `Slab`, `Panel`), `kits::wing` |
-| `young_dragon.py`; `giant_spider.py`; `horse.py`; the body of `human.py` | `kits::dragon`; `kits::spider`; `kits::horse`; `kits::body` |
-| `wolf.py` with the whole furred animal; the head of `lion.py` | `kits::wolf`; `kits::lion` |
+| `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
+| `young_dragon.py`; `horse.py`; `bow_ops` of `folk.py` | `kits::dragon`; `kits::horse`; `kits::bow` |
+| `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` |
+| `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
+| `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
+| `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
+| `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
-Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees, Gaussian
-filter, distance transform.
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
+(`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
 
 **Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
 `headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when

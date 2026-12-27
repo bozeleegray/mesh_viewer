@@ -95,8 +95,7 @@ impl Prim for RoundCone {
         let l2 = d.dot(d) + 1e-12;
         let rr = r1 - r2;
         if rr * rr >= l2 * 0.999 {
-            return if r1 > r2 { (p - a).len() - r1 } else { (p - b).len() - r2 };
-            // one sphere swallows the other
+            return if r1 > r2 { (p - a).len() - r1 } else { (p - b).len() - r2 }; // one sphere swallows the other
         }
         let (a2, q) = (l2 - rr * rr, p - a);
         let y = q.dot(d);
@@ -115,11 +114,7 @@ impl Prim for RoundCone {
 }
 
 fn sign(x: f64) -> f64 {
-    if x == 0.0 {
-        0.0
-    } else {
-        x.signum()
-    }
+    if x == 0.0 { 0.0 } else { x.signum() }
 }
 
 /// Rounded box: center, half extents, rounding, rotation.
@@ -165,11 +160,7 @@ impl Tube {
         let segs: Vec<Box<dyn Prim>> = (1..pts.len())
             .map(|i| {
                 let (a, b, ra, rb) = (pts[i - 1], pts[i], rs[i - 1], rs[i]);
-                if exact {
-                    Box::new(RoundCone(a, b, ra, rb)) as Box<dyn Prim>
-                } else {
-                    Box::new(Cone(a, b, ra, rb))
-                }
+                if exact { Box::new(RoundCone(a, b, ra, rb)) as Box<dyn Prim> } else { Box::new(Cone(a, b, ra, rb)) }
             })
             .collect();
         let (lo, hi) = bounds(segs.iter().map(|s| s.bbox()));
@@ -280,8 +271,7 @@ impl Field {
     fn apply(&mut self, prim: &dyn Prim, cut: bool, k: f64, reach: f64) {
         let (lo, hi) = prim.bbox();
         let m = 1.5 * k.max(reach) + 2.0 * self.h + prim.pad();
-        let i0: [usize; 3] =
-            std::array::from_fn(|i| (((lo[i] - m - self.lo[i]) / self.h).floor().max(0.0) as usize).min(self.n[i]));
+        let i0: [usize; 3] = std::array::from_fn(|i| (((lo[i] - m - self.lo[i]) / self.h).floor().max(0.0) as usize).min(self.n[i]));
         let i1: [usize; 3] = std::array::from_fn(|i| (((hi[i] + m - self.lo[i]) / self.h).ceil() + 1.0).max(0.0) as usize);
         let i1: [usize; 3] = std::array::from_fn(|i| i1[i].min(self.n[i]));
         if (0..3).any(|i| i1[i] <= i0[i]) {
@@ -312,11 +302,7 @@ impl Field {
                 let e = 1.5 * ops[j].k;
                 let w = e + 2.0 * self.h + ops[j].prim.pad();
                 let near = (0..3).all(|a| boxes[i].0[a] - e <= boxes[j].1[a] + w && boxes[i].1[a] + e >= boxes[j].0[a] - w);
-                if near {
-                    r.max(ops[j].k)
-                } else {
-                    r
-                }
+                if near { r.max(ops[j].k) } else { r }
             });
             self.apply(&*op.prim, op.cut, op.k, reach);
         }

@@ -1,9 +1,59 @@
-//! Leathery bat wing built as a hand (`_wing` of `detailed/imp.py`), with the parts it is made of.
-use super::membrane::{Edge, Panel};
-use super::undead::spline;
+//! Bat-like wings: the bony one of `detailed/bone_devil.py`, and the leathery one built as a hand of `imp.py` (`_wing`),
+//! with the parts it is made of.
 use crate::geom::{interp, linspace, v, M3, UP, V3};
-use crate::sdf::{add, Displace, Ellipsoid, Op, Prim, Sphere, Tube};
+use crate::kits::parts::{membrane, polyline, Panel, Slab};
+use crate::kits::undead::spline;
+use crate::sdf::{add, Cone, Displace, Ellipsoid, Op, Prim, Sphere, Tube};
 use crate::Cfg;
+use std::f64::consts::PI;
+
+/// Cones from point to point, the radius falling evenly from r0 to r1 but not under 0.3 mm (`_tube`).
+fn tube(ops: &mut Vec<Op>, pts: &[V3], r0: f64, r1: f64, k: f64) {
+    let r = |i: usize| (r0 + (r1 - r0) * i as f64 / (pts.len() - 1) as f64).max(0.3);
+    ops.extend((1..pts.len()).map(|i| add(Cone(pts[i - 1], pts[i], r(i - 1), r(i)), k)));
+}
+
+/// Half-raised bony wing on side sx: arm, three finger bones and whole membranes between them.
+pub fn bony_wing(cfg: &Cfg, sx: f64, root: V3, t_mem: f64) -> Vec<Op> {
+    let vv = |x: f64, y: f64, z: f64| root + v(sx * x, y, z);
+    let el = vv(5.0, 3.6, 5.0);
+    let wr = vv(9.0, 4.4, 10.0);
+    let tips = [vv(13.0, 1.6, 13.0), vv(16.0, 4.0, 7.0), vv(15.0, 6.0, 0.5), vv(10.0, 5.4, -5.5)];
+    let mut ops = Vec::new();
+    tube(&mut ops, &[root, el], 1.1, 0.8, 0.4);
+    tube(&mut ops, &[el, wr], 0.8, 0.6, 0.2);
+    ops.push(add(Sphere(el, 0.95), 0.2));
+    ops.push(add(Sphere(wr, 0.8), 0.2));
+    ops.push(add(Cone(wr, wr + v(sx * 0.6, -1.0, 1.4), 0.5, cfg.r_feature(0.3)), 0.1)); // thumb claw
+    let mut lines = Vec::new();
+    for tp in tips.into_iter().take(3) {
+        let mid = (wr + tp) / 2.0 + v(0.0, 0.8, 0.4);
+        let pts = linspace(0.0, 1.0, 9)
+            .map(|u| wr * (1.0 - u).powi(2) + mid * (2.0 * (1.0 - u) * u) + tp * (u * u))
+            .collect::<Vec<_>>();
+        tube(&mut ops, &pts, 0.5, cfg.r_feature(0.34), 0.08);
+        for (jj, rr) in [(3, 0.62), (6, 0.5)] {
+            // knuckled finger joints
+            ops.push(add(Sphere(pts[jj], rr), 0.12));
+        }
+        let tg = (pts[pts.len() - 1] - pts[pts.len() - 2]).unit();
+        ops.push(add(
+            Cone(pts[pts.len() - 1], pts[pts.len() - 1] + tg * 0.9 + v(0.0, 0.0, -0.5), cfg.r_feature(0.36), cfg.r_feature(0.3)),
+            0.05,
+        )); // a hooked claw at the tip
+        lines.push(pts);
+    }
+    lines.push(vec![root + v(sx * 0.6, 1.0, -3.0), root + v(sx * 1.6, 2.2, -8.0), tips[3]]);
+    let hint = v(0.0, 1.0, 0.0);
+    for a in 0..3 {
+        let (aa, b) = (polyline(&lines[a]), polyline(&lines[a + 1]));
+        ops.extend(membrane(aa, b, Panel { t: t_mem, nu: 9, nv: 4, scallop: 0.22, sag: 0.9, hint, ..Default::default() }));
+    }
+    let fore = polyline(&[root, (root + wr) / 2.0 + v(0.0, -0.4, 0.6), wr]);
+    let panel = Panel { t: t_mem, nu: 6, nv: 2, sag: 0.2, hint, closed: true, ..Default::default() };
+    ops.extend(membrane(polyline(&[root, el, wr]), fore, panel));
+    ops
+}
 
 /// The part of `d` across the unit vector `e`, as a unit vector (`_perp`).
 pub fn across(d: V3, e: V3) -> V3 {
@@ -101,6 +151,86 @@ pub fn claw(cfg: &Cfg, p: V3, d: V3, axis: V3, r0: f64, length: f64, curl: f64) 
     add(Tube::new(&pts, &rs, false), 0.04)
 }
 
+/// Membrane between two edges, given as functions of 0..1 that start together, as a grid of `Slab`s t thick (`Panel` of
+/// `imp.py`; `parts::membrane` cuts the free edge along another curve).
+struct Skin<F> {
+    a: F,
+    b: F,
+    t: f64,
+    /// Steps along the edges and from edge to edge.
+    n: (usize, usize),
+    /// Cut of the free edge at its middle, as a part of its length.
+    scallop: f64,
+    /// Billow along the normal, on the side of `hint`.
+    sag: f64,
+    hint: V3,
+    /// The edges also meet at u = 1.
+    closed: bool,
+}
+
+impl<F: Fn(f64) -> V3> Skin<F> {
+    fn axis(&self) -> V3 {
+        let n = ((self.a)(0.6) - (self.a)(0.0)).cross((self.b)(0.6) - (self.a)(0.0));
+        let n = if n.len() > 1e-9 { n.unit() } else { UP };
+        if n.dot(self.hint) < 0.0 {
+            -n
+        } else {
+            n
+        }
+    }
+    /// Point at s along the edges and w from a to b.
+    fn point(&self, s: f64, w: f64) -> V3 {
+        let u = (1.0 - self.scallop * (PI * w).sin().max(0.0).powf(0.75)) * s;
+        let full = if self.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
+        (self.a)(u) * (1.0 - w) + (self.b)(u) * w + self.axis() * (self.sag * (PI * w).sin() * full)
+    }
+    /// Direction out of the membrane at a point, on the side of `hint`.
+    fn normal(&self, s: f64, w: f64) -> V3 {
+        const E: f64 = 0.02;
+        let du = self.point((s + E).min(1.0), w) - self.point((s - E).max(0.0), w);
+        let dw = self.point(s, (w + E).min(1.0)) - self.point(s, (w - E).max(0.0));
+        let (n, axis) = (du.cross(dw), self.axis());
+        if n.len() < 1e-9 {
+            axis
+        } else if n.dot(axis) < 0.0 {
+            -n.unit()
+        } else {
+            n.unit()
+        }
+    }
+    /// The free edge, thickened.
+    fn hem(&self, cfg: &Cfg) -> Op {
+        let pts: Vec<V3> = linspace(0.0, 1.0, 3 * self.n.1 + 1).map(|w| self.point(1.0, w)).collect();
+        add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05)
+    }
+    /// A raised line on one face (side: 1 toward `hint`, -1 away) along path(0..1) -> (s, w), fading out at both ends.
+    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
+        let on = |x: f64| {
+            let (s, w) = path(x);
+            let off = self.t * 0.5 + rise * (PI * x).sin().max(0.0).powf(0.6) - r;
+            self.point(s, w) + self.normal(s, w) * (side * off)
+        };
+        let pts: Vec<V3> = linspace(0.0, 1.0, 10).map(on).collect();
+        add(Tube::new(&pts, &[r; 10], false), 0.06)
+    }
+    fn ops(&self, k: f64) -> Vec<Op> {
+        let (n, m) = self.n;
+        let q: Vec<Vec<V3>> =
+            (0..=n).map(|i| (0..=m).map(|j| self.point(i as f64 / n as f64, j as f64 / m as f64)).collect()).collect();
+        let mut ops = Vec::new();
+        for i in 0..n {
+            for j in 0..m {
+                for t in [[q[i][j], q[i + 1][j], q[i + 1][j + 1]], [q[i][j], q[i + 1][j + 1], q[i][j + 1]]] {
+                    if (t[1] - t[0]).cross(t[2] - t[0]).len() > 1e-4 {
+                        ops.push(add(Slab(t, self.t), k));
+                    }
+                }
+            }
+        }
+        ops
+    }
+}
+
 /// One wing (sx: 1 left, -1 right) from the shoulder, its membrane running back to the hip. skin: relief of the upper
 /// arm, at most 0.05 mm. Returns (bones, membranes).
 pub fn bat_wing(
@@ -154,34 +284,27 @@ pub fn bat_wing(
         let end = (q[q.len() - 1] - q[q.len() - 3]).unit();
         let hook = across(v(0.0, 1.0, -0.3), end);
         bones.push(claw(cfg, q[q.len() - 1], end, end.cross(hook).unit(), r1 * 0.95, 0.6, 55.0));
-        digits.push(Edge::new(&q));
+        digits.push(polyline(&q));
     }
     let t = cfg.pick(0.72, 1.1);
-    let panel = |a: Edge, b: Edge, n: (usize, usize), scallop: f64, sag: f64| Panel {
-        a,
-        b,
-        t,
-        n,
-        scallop: (scallop, 0.75),
-        sag,
-        hint: v(0.0, 1.0, 0.2),
-        closed: false,
-    };
+    let hint = v(0.0, 1.0, 0.2);
+
     // before the arm, between the fingers, and from the last finger to the flank
-    let bent = Edge::new(&[shoulder, elbow + (wrist - elbow) * 0.2, wrist]);
-    let fore = Panel { closed: true, ..panel(Edge::new(&[shoulder, wrist]), bent, (6, 2), 0.0, 0.2) };
+    let bent = polyline(&[shoulder, elbow + (wrist - elbow) * 0.2, wrist]);
+    let fore = Skin { a: polyline(&[shoulder, wrist]), b: bent, t, n: (6, 2), scallop: 0.0, sag: 0.2, hint, closed: true };
     let mut mem = fore.ops(0.04);
     let mut hand = Vec::new();
     for (i, d) in digits.windows(2).enumerate() {
-        let p = panel(d[0].clone(), d[1].clone(), (11, 5), 0.2 + 0.06 * i as f64, 0.42);
+        let scallop = 0.2 + 0.06 * i as f64;
+        let p = Skin { a: d[0].clone(), b: d[1].clone(), t, n: (11, 5), scallop, sag: 0.42, hint, closed: false };
         mem.extend(p.ops(0.04));
         mem.push(p.hem(cfg));
         hand.push(p);
     }
     let mut arm = vec![shoulder, elbow, wrist];
-    arm.extend(linspace(0.1, 1.0, 6).map(|u| digits[3].p(u)));
-    let flank = Edge::new(&[shoulder, z(0.5, 0.9, -2.2), hip]);
-    let rear = panel(Edge::new(&arm), flank, (14, 6), 0.18, 0.55);
+    arm.extend(linspace(0.1, 1.0, 6).map(|u| digits[3](u)));
+    let flank = polyline(&[shoulder, z(0.5, 0.9, -2.2), hip]);
+    let rear = Skin { a: polyline(&arm), b: flank, t, n: (14, 6), scallop: 0.18, sag: 0.55, hint, closed: false };
     mem.extend(rear.ops(0.04));
     mem.push(rear.hem(cfg));
     // tension ridges radiating from the wrist, on alternating faces

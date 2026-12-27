@@ -1,4 +1,5 @@
 //! Body, legs and tail root of a horse (`detailed/horse.py`): so far what the Centaur uses (no neck or head).
+use super::quadruped::hoof;
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::sdf::{add, Cone, Ellipsoid, Op, Sphere};
 
@@ -12,15 +13,6 @@ fn along(z: V3) -> M3 {
 /// Cones from point to point; the first joint is blended a little wider.
 fn run(ops: &mut Vec<Op>, pts: [V3; 2], r: [f64; 2], k: f64) {
     ops.push(add(Cone(pts[0], pts[1], r[0], r[1]), k * 1.3));
-}
-
-/// Hoof with the middle of its sole at c, pointing along the level direction f.
-fn hoof(ops: &mut Vec<Op>, c: V3, f: V3, r: f64) {
-    let top = c + UP * (1.25 * r) - f * (0.25 * r);
-    ops.push(add(Cone(c + UP * (0.35 * r) + f * (0.12 * r), top, 1.12 * r, 0.82 * r), 0.12));
-    ops.push(add(Ellipsoid(c + UP * (0.3 * r) + f * (0.1 * r), v(1.15 * r, 1.2 * r, 0.32 * r), M3::ID), 0.15));
-    ops.push(add(Ellipsoid(top - UP * 0.05, v(0.92 * r, 0.92 * r, 0.25 * r), M3::ID), 0.12));
-    // coronet
 }
 
 /// Headless horse on the ground z = g, moved by y0 along Y and scaled by s; the foreleg on the side `raised` (1 left, -1
@@ -61,7 +53,7 @@ pub fn horse_ops(g: f64, raised: f64, s: f64, y0: f64) -> (Vec<Op>, V3) {
             ops.push(add(Cone(c - f * 0.1, c - f * (1.2 * s), 1.05 * s, 0.82 * s), 0.12));
         } else {
             run(&mut ops, [fetlock, at(x, -8.35, 1.25)], [0.66 * s, 0.62 * s], 0.2); // pastern
-            hoof(&mut ops, at(x, -8.7, 0.0), fwd, s);
+            ops.extend(hoof(at(x, -8.7, 0.0), fwd, s));
         }
         let x = sx * 2.5;
         let (hock, fetlock) = (at(x, 10.4, 6.6), at(x, 9.6, 1.75));
@@ -71,7 +63,7 @@ pub fn horse_ops(g: f64, raised: f64, s: f64, y0: f64) -> (Vec<Op>, V3) {
         run(&mut ops, [hock, fetlock], [0.72 * s, 0.62 * s], 0.25);
         ops.push(add(Sphere(fetlock, 0.8 * s), 0.25));
         run(&mut ops, [fetlock, at(x, 9.2, 1.25)], [0.66 * s, 0.62 * s], 0.2);
-        hoof(&mut ops, at(x, 9.0, 0.0), fwd, s);
+        ops.extend(hoof(at(x, 9.0, 0.0), fwd, s));
     }
     let dock = at(0.0, 11.6, 18.4) + v(0.0, 0.8, -0.4) * s;
     ops.push(add(Cone(at(0.0, 10.4, 18.8), dock, s, 0.75 * s), 0.4));

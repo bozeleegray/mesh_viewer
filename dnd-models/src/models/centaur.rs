@@ -16,9 +16,10 @@
 //! Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, v, M3, UP};
-use crate::kits::body::{arm_ops, bow_ops, fist_ops, head_ops, torso_ops, Pose};
+use crate::kits::bow::bow_ops;
 use crate::kits::common::largest;
 use crate::kits::horse::horse_ops;
+use crate::kits::pose::{arm, fist, head, torso, Pose, Sides};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, Cone, Ellipsoid, Field};
@@ -45,50 +46,51 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let jj = Pose {
         scale: hs,
         pelvis: pel,
-        pelvis_rot: [-6.0, 0.0, 0.0],
-        chest_rot: [-6.0, 0.0, -28.0],
-        head_rot: [-4.0, 0.0, 22.0],
+        pelvis_rot: v(-6.0, 0.0, 0.0),
+        chest_rot: v(-6.0, 0.0, -28.0),
+        head_rot: v(-4.0, 0.0, 22.0),
         head_scale: 1.1,
-        hands: [(hand_draw, v(-0.6, 1.0, 0.1)), (hand_bow + v(1.2, 0.0, 0.0), v(0.6, 0.0, -0.8))],
+        hand: Sides(hand_draw, hand_bow + v(1.2, 0.0, 0.0)),
+        elbow_pole: Sides(v(-0.6, 1.0, 0.1), v(0.6, 0.0, -0.8)),
+        ..Default::default()
     }
     .solve();
-    ops.extend(torso_ops(&jj, 0.0, 1.1));
+    ops.extend(torso(&jj, 0.0, 1.1));
     ops.push(add(Ellipsoid(pel + v(0.0, 0.6, -2.0), v(3.6, 3.4, 3.4) * s, M3::ID), 1.6)); // waist into the withers
-    for arm in &jj.arms {
-        ops.extend(arm_ops(arm, hs, 1.0, true));
+    for sx in [-1.0, 1.0] {
+        ops.extend(arm(&jj, sx, 1.0, true));
     }
-    let (hb, mut det) = head_ops(cfg, &jj);
+    let (hb, mut det) = head(cfg, &jj, true, true, 1.0, false);
     ops.extend(hb);
     // long mane of hair down the back, and a short beard
-    let head = &jj.head;
-    det.push(add(head.ell(v(0.0, 0.45, 0.55), v(2.1, 2.3, 2.1), M3::ID), 0.3)); // hair over the crown
+    det.push(add(Ellipsoid(jj.on_head(v(0.0, 0.45, 0.55)), v(2.1, 2.3, 2.1) * jj.hs, jj.rh), 0.3)); // hair over the crown
     for j in (0..5).map(f64::from) {
-        let a = head.p(v((j - 2.0) * 0.7, 1.9, 0.2));
-        let b = a + jj.chest.r * v((j - 2.0) * 0.25, 1.0, -3.4) * hs;
+        let a = jj.on_head(v((j - 2.0) * 0.7, 1.9, 0.2));
+        let b = a + jj.rc * v((j - 2.0) * 0.25, 1.0, -3.4) * hs;
         // locks falling down the back
         det.push(add(Cone(a, b, 0.75 * hs, rf(0.4)), 0.4));
     }
-    det.push(add(head.ell(v(0.0, -1.9, -1.6), v(0.95, 0.6, 0.8), M3::ID), 0.3)); // beard
+    det.push(add(Ellipsoid(jj.on_head(v(0.0, -1.9, -1.6)), v(0.95, 0.6, 0.8) * jj.hs, jj.rh), 0.3)); // beard
 
     // fists
-    let (draw_hand, bow_hand) = (jj.arms[0].hand, jj.arms[1].hand);
+    let (draw_hand, bow_hand) = (jj.hand[-1.0], jj.hand[1.0]);
     let bow_axis = v(0.15, -0.1, 1.0).unit();
-    let (fb, fd) = fist_ops(cfg, bow_hand, bow_axis, v(1.0, 0.2, 0.0), hs);
+    let (fb, fd) = fist(cfg, bow_hand, bow_axis, v(1.0, 0.2, 0.0), hs);
     ops.extend(fb);
     det.extend(fd);
-    let (fb, fd) = fist_ops(cfg, draw_hand, UP, v(-1.0, 0.4, 0.2), hs);
+    let (fb, fd) = fist(cfg, draw_hand, UP, v(-1.0, 0.4, 0.2), hs);
     ops.extend(fb);
     det.extend(fd);
     // baldric across the chest
-    let c0 = jj.arms[1].shoulder + v(0.0, 0.0, 0.3);
-    let c1 = jj.pelvis.p(v(-2.8, 0.0, 1.6));
+    let c0 = jj.sh[1.0] + v(0.0, 0.0, 0.3);
+    let c1 = jj.pelvis + jj.rp * (v(-2.8, 0.0, 1.6) * hs);
     ops.push(add(Cone(c0 + v(0.0, -0.8, 0.0), c1 + v(0.0, -1.4, 0.0), 0.45, 0.45), 0.3));
     // quiver on the back with arrow fletchings
-    let qb = jj.chest.p(v(0.8, 2.5, -1.6));
-    let qa = (jj.chest.r * v(-0.4, 0.15, 1.0)).unit();
+    let qb = jj.chest + jj.rc * (v(0.8, 2.5, -1.6) * hs);
+    let qa = (jj.rc * v(-0.4, 0.15, 1.0)).unit();
     ops.push(add(Cone(qb - qa * 2.4, qb + qa * 2.0, 1.0, 1.15), 0.3));
     for j in (0..4).map(f64::from) {
-        let o = qb + qa * 2.2 + jj.chest.r * v((j - 1.5) * 0.45, 0.0, 0.0);
+        let o = qb + qa * 2.2 + jj.rc * v((j - 1.5) * 0.45, 0.0, 0.0);
         det.push(add(Cone(o, o + qa * 1.1, rf(0.34), rf(0.32)), 0.1));
     }
     // bow, drawn

@@ -22,8 +22,8 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::bezier_tube;
 use crate::kits::common::largest;
-use crate::kits::membrane::{Edge, Panel};
-use crate::kits::spider::{abdomen_hair, abdomen_relief, leg, leg_ops, spines, Spines};
+use crate::kits::parts::{membrane, polyline, Panel};
+use crate::kits::spider::{abdomen_hair, abdomen_relief, jointed_leg, leg_points, level, spines};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Ring, Sphere};
@@ -65,13 +65,19 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let hip = ceph + v(s * 3.2, hy, -0.9);
             let pts = if i == 0 {
                 // front legs raised to strike
-                leg(hip, s, -70.0, -8.0, &[1.2, 0.8, 7.0, 2.4, 6.0, 4.0], &[-10.0, 40.0, 70.0, 30.0, -10.0, -40.0], None)
+                let mut pts = vec![hip];
+                let segs = [(1.2, -10.0f64), (0.8, 40.0), (7.0, 70.0), (2.4, 30.0), (6.0, -10.0), (4.0, -40.0)];
+                for (j, (l, e)) in segs.into_iter().enumerate() {
+                    let (sin, cos) = e.to_radians().sin_cos();
+                    pts.push(pts[j] + (level(s, -70.0 - 8.0 * j as f64) * cos + UP * sin) * l);
+                }
+                pts
             } else {
                 let mut k = sc;
                 loop {
                     let mut lens = lens0.map(|l| l * k);
                     lens[..2].copy_from_slice(&lens0[..2]);
-                    let pts = leg(hip, s, yaw, ystep, &lens, &elevs, Some(ground));
+                    let pts = leg_points(hip, s, yaw, ystep, &lens, &elevs, ground);
                     if pts.iter().all(|p| p[0].hypot(p[1]) <= r_top - 1.6) {
                         break pts;
                     }
@@ -83,18 +89,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let mut rj = [1.25, 1.1, 0.98, 1.0, 0.92, 0.74, 0.56, rh(0.45)];
             rj[pts.len() - 1] = rh(0.45);
             let mids = [(1.32, 0.5), (1.06, 0.5), (1.26, 0.38), (1.08, 0.5), (0.98, 0.35), (0.7, 0.3), (0.56, 0.25)];
-            ops.extend(leg_ops(&pts, &rj, &mids, &hair, amp));
+            jointed_leg(&mut ops, &pts, &rj, &mids, &hair, amp, 0.8, 0.3);
             ops.push(add(Ellipsoid(hip, v(1.2, 1.2, 1.0), M3::ID), 0.45));
-            let mut row = |j: usize, s: Spines| {
+            let mut row = |j: usize, rows: &[f64], n: usize, length: f64, span: (f64, f64), rake: f64| {
                 let r = |t: f64| rj[j] + (rj[j + 1] - rj[j]) * t + (mids[j].0 - rj[j]) * (PI * t).sin() * 0.6;
-                ops.extend(spines(cfg, pts[j], pts[j + 1], r, &mut rng, &s));
+                spines(cfg, &mut ops, pts[j], pts[j + 1], r, &mut rng, rows, n, length, span, rake);
             };
             if cfg.fdm {
-                row(4, Spines { rows: &[-1.8, 1.8], n: 2, length: 1.1, span: (0.25, 0.85), rake: 0.3 });
+                row(4, &[-1.8, 1.8], 2, 1.1, (0.25, 0.85), 0.3);
             } else {
-                row(2, Spines { rows: &[0.0], n: 1, length: 0.8, span: (0.45, 0.6), rake: 0.25 });
-                row(4, Spines { rows: &[-2.2, 2.2], n: 3, length: 0.9, span: (0.25, 0.85), rake: 0.3 });
-                row(5, Spines { rows: &[-2.2, 2.2], n: 2, length: 0.75, span: (0.15, 0.6), rake: 0.3 });
+                row(2, &[0.0], 1, 0.8, (0.45, 0.6), 0.25);
+                row(4, &[-2.2, 2.2], 3, 0.9, (0.25, 0.85), 0.3);
+                row(5, &[-2.2, 2.2], 2, 0.75, (0.15, 0.6), 0.3);
             }
         }
     }
@@ -272,9 +278,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let (p0, p1) = (rocks[a] + v(0.0, 0.0, 1.8), rocks[b] + v(0.0, 0.0, 1.8));
         let mid = (p0 + p1) / 2.0;
         let low = v(mid[0] * 0.92, mid[1] * 0.92, zz(0.1));
-        let a_ = Edge::new(&[p0, (p0 + low) / 2.0 + v(0.0, 0.0, -0.3), low]);
-        let b_ = Edge::new(&[p1, (p1 + low) / 2.0 + v(0.0, 0.0, -0.3), low]);
-        gops.extend(Panel { a: a_, b: b_, t: wt, n: (6, 4), scallop: (0.0, 1.0), sag: 0.6, hint: UP, closed: true }.ops(0.04));
+        let a_ = polyline(&[p0, (p0 + low) / 2.0 + v(0.0, 0.0, -0.3), low]);
+        let b_ = polyline(&[p1, (p1 + low) / 2.0 + v(0.0, 0.0, -0.3), low]);
+        gops.extend(membrane(a_, b_, Panel { t: wt, nu: 6, nv: 4, sag: 0.6, closed: true, ..Default::default() }));
         let hub = (p0 + p1 + low) / 3.0;
         for q in [p0, p1, low, (p0 + p1) / 2.0, (p0 + low) / 2.0, (p1 + low) / 2.0] {
             gops.push(add(Cone(hub, q, rf(0.36), rf(0.36)), 0.03));
