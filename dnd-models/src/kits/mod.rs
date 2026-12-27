@@ -71,6 +71,7 @@ pub mod spined;
 pub mod spinefur;
 pub mod steppe;
 pub mod steppe_camp;
+pub mod sweep;
 pub mod talons;
 pub mod tentacle;
 pub mod true_dragon;
