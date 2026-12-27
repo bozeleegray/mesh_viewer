@@ -4,9 +4,10 @@
 use crate::bases::{base_dims, one_body, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::foliage::{scatter, Leaf};
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere, Tube};
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -14,22 +15,6 @@ const DIAM: f64 = 50.0;
 const SEED: u64 = 794;
 /// The hedge block: center above the ground, half extents.
 const HEDGE: (V3, V3) = (v(0.0, 12.6, 5.0), v(11.0, 6.3, 5.6));
-
-/// Points of a Catmull-Rom curve through `p`, n per span.
-fn smooth(p: &[V3], n: usize) -> Vec<V3> {
-    let at = |i: isize| p[i.clamp(0, p.len() as isize - 1) as usize];
-    let mut out: Vec<V3> = (0..p.len() as isize - 1)
-        .flat_map(|i| {
-            let (a, b, c, d) = (at(i - 1), at(i), at(i + 1), at(i + 2));
-            (0..n).map(move |k| {
-                let t = k as f64 / n as f64;
-                (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t)) * 0.5
-            })
-        })
-        .collect();
-    out.extend(p.last());
-    out
-}
 
 /// A frame: an origin and its axes.
 #[derive(Clone, Copy)]
@@ -385,7 +370,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 
     // Tail: a bare stem with a clipped ball.
     let tail = [v(3.0, 15.5, g + 9.0), v(4.4, 17.6, g + 14.0), v(8.0, 18.4, g + 17.0), v(10.6, 17.2, g + 20.5), v(10.2, 15.8, g + 24.0)];
-    let tail = smooth(&tail, 6);
+    let tail = spline(&tail, 6);
     trim.push(add(Tube::new(&tail, &linspace(1.35, 0.9, tail.len()).collect::<Vec<_>>(), true), 0.2));
     let (urn_ops, ball) = urn(v(18.0, -0.6, g - 0.4));
     for (c, r) in [(tail[tail.len() - 1] + UP * 1.4, 2.9), ball] {
@@ -436,7 +421,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut hedge = Field::from_ops(&hedge, vox, 0.6);
     let clip = block(cfg.pick(0.55, 0.8), 0.3);
-    use crate::sdf::Prim;
     hedge.map(|p, d| d.max(clip.at(p)));
 
     // Where the lion broke out: long shoots and leaves round the hole.
