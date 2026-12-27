@@ -95,6 +95,7 @@ Figures tagged `any` are listed once, at the end.
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 
 ## astral-plane
 
@@ -1606,6 +1607,7 @@ Figures tagged `any` are listed once, at the end.
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
+| Village Chaplain | `village_chaplain` | npc | M | assigned |
 
 ## tomb
 
@@ -1969,6 +1971,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |

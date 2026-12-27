@@ -15,9 +15,16 @@ pub struct Marks {
     pub mouth: (V3, V3),
 }
 
-/// Dragon head. c: cranium center; r0: local-to-world rotation (local -Y forward, +Z up).
-/// Returns (body ops, detail ops, info).
-pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks) {
+/// A head: the parts under the scales, the crisp parts added after them, and where to find things on it.
+pub struct Skull {
+    pub body: Vec<Op>,
+    pub det: Vec<Op>,
+    pub marks: Marks,
+}
+
+/// Skull, jaws, teeth and forked tongue that all dragon heads share, without horns and frills. c: cranium center;
+/// r0: local-to-world rotation (local -Y forward, +Z up).
+pub fn skull(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> Skull {
     let p = |q: V3| c + r0 * q;
     let e = |q: V3, rad: V3, rr: M3| Ellipsoid(p(q), rad, r0 * rr);
     let hinge = v(0.0, 1.0, -1.15);
@@ -25,7 +32,6 @@ pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks
     let jj = |q: V3| p(hinge + rj * (q - hinge));
     let ej = |q: V3, rad: V3| Ellipsoid(jj(q), rad, r0 * rj);
     let rf = |r: f64| cfg.r_feature(r);
-    let t_fin = cfg.pick(0.7, 1.1);
     let (mut body, mut det) = (Vec::new(), Vec::new());
     body.push(add(e(v(0.0, 0.6, 0.25), v(2.25, 2.55, 1.95), M3::ID), 0.0)); // cranium
     body.push(add(e(v(0.0, -2.9, -0.05), v(1.65, 2.9, 1.25), M3::ID), 0.9)); // muzzle
@@ -76,14 +82,47 @@ pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks
             det.push(add(Cone(jj(v(xl, yl, -1.3)), jj(v(xl * 0.97, yl - 0.06, -1.3 + ll)), rf(0.22), cfg.tip(0.08)), 0.04));
         }
     }
+    let marks = Marks {
+        eyes: [-1.0, 1.0].map(|sx| (p(v(sx * 0.4, -1.4, 0.6)), r0 * v(sx * 0.85, -0.45, 0.25).unit())),
+        top: p(v(0.0, -0.6, 0.6)),
+        mouth: (p(v(0.0, -0.8, -1.2)), p(v(0.0, -5.4, -1.3))),
+    };
+    Skull { body, det, marks }
+}
+
+/// The curve of each main horn: root, control point, tip.
+pub fn horns(c: V3, r0: M3) -> [[V3; 3]; 2] {
+    [-1.0, 1.0].map(|sx| [v(sx * 1.15, 1.3, 1.45), v(sx * 1.8, 4.1, 2.4), v(sx * 2.2, 7.0, 1.4)].map(|q| c + r0 * q))
+}
+
+/// What a head may do without.
+pub struct Trim {
+    /// The webs of the fan frill and the crest of the skull.
+    pub fins: bool,
+    pub chin: bool,
+    /// Growth rings cut across the horns.
+    pub rings: bool,
+}
+
+/// Head of the green dragon: swept horns, cheek horns, fan frills, chin frill and a crest of spikes.
+pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> Skull {
+    head_with(cfg, c, r0, jaw_open, Trim { fins: true, chin: true, rings: true })
+}
+
+pub fn head_with(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64, trim: Trim) -> Skull {
+    let mut s = skull(cfg, c, r0, jaw_open);
+    let det = &mut s.det;
+    let p = |q: V3| c + r0 * q;
+    let hinge = v(0.0, 1.0, -1.15);
+    let rj = rot(jaw_open, 0.0, 0.0);
+    let jj = |q: V3| p(hinge + rj * (q - hinge));
+    let rf = |r: f64| cfg.r_feature(r);
+    let t_fin = cfg.pick(0.7, 1.1);
     // main horns: swept back from the top of the skull, with growth rings
-    for sx in [-1.0, 1.0] {
-        let b0 = p(v(sx * 1.15, 1.3, 1.45));
-        let b1 = p(v(sx * 1.8, 4.1, 2.4));
-        let b2 = p(v(sx * 2.2, 7.0, 1.4));
+    for (sx, [b0, b1, b2]) in [-1.0, 1.0].into_iter().zip(horns(c, r0)) {
         let at = |t: f64| b0 * (1.0 - t).powi(2) + b1 * (2.0 * (1.0 - t) * t) + b2 * (t * t);
         det.extend(bezier_tube(b0, b1, b2, 0.82, cfg.tip(0.14), 14, 0.3));
-        for t in [0.18, 0.32, 0.46, 0.6] {
+        for t in [0.18, 0.32, 0.46, 0.6].into_iter().filter(|_| trim.rings) {
             let q = at(t);
             let r = 0.82 + (cfg.tip(0.14) - 0.82) * t;
             let dq = (at(t + 0.01) - q).unit();
@@ -98,19 +137,21 @@ pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks
         for (j, (dy, dz)) in [(3.0, -1.6), (3.2, -0.6), (2.8, 0.5)].into_iter().enumerate() {
             let a = p(v(sx * 1.85, 1.4, -0.9 + 0.35 * j as f64));
             let b = a + r0 * v(sx * 0.9, dy, dz);
-            det.push(add(FlatCone::new(a, b, 0.75, rf(0.22), t_fin, r0 * v(0.0, -dz, dy)).rounded(0.3 * t_fin), 0.2));
+            if trim.fins {
+                det.push(add(FlatCone::new(a, b, 0.75, rf(0.22), t_fin, r0 * v(0.0, -dz, dy)).rounded(0.3 * t_fin), 0.2));
+            }
             // fin ray
             det.push(add(Cone(a, b, rf(0.3), cfg.tip(0.12)), 0.08));
         }
     }
     // chin frill: a keel of short fins under the lower jaw
-    for j in (0..3).map(f64::from) {
+    for j in (0..3).map(f64::from).filter(|_| trim.chin) {
         let a = jj(v(0.0, -4.6 + 1.3 * j, -2.1));
         let b = a + r0 * rj * v(0.0, 0.9, -1.0 + 0.15 * j);
         det.push(add(FlatCone::new(a, b, 0.6, rf(0.2), t_fin, r0 * v(0.0, 1.0, 0.0)).rounded(0.3 * t_fin), 0.15));
     }
     // skull crest: small spikes along the midline behind the brow
-    for j in (0..4).map(f64::from) {
+    for j in (0..4).map(f64::from).filter(|_| trim.fins) {
         let a = p(v(0.0, 1.0 + 1.0 * j, 1.75 - 0.25 * j));
         det.push(add(
             FlatCone::new(a, a + r0 * v(0.0, 0.75, 0.75 - 0.1 * j), 0.5, rf(0.15), t_fin, r0 * v(0.0, 1.0, 0.0))
@@ -118,12 +159,7 @@ pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks
             0.12,
         ));
     }
-    let marks = Marks {
-        eyes: [-1.0, 1.0].map(|sx| (p(v(sx * 0.4, -1.4, 0.6)), r0 * v(sx * 0.85, -0.45, 0.25).unit())),
-        top: p(v(0.0, -0.6, 0.6)),
-        mouth: (p(v(0.0, -0.8, -1.2)), p(v(0.0, -5.4, -1.3))),
-    };
-    (body, det, marks)
+    s
 }
 
 /// Eye sockets, almond eyes and slit pupils on the finished hide.

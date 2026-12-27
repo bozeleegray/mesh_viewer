@@ -47,7 +47,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/grendel.py",
 #  "items": [
-#   {"id": "detail:grendel", "name": "Grendel", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/grendel.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:grendel", "name": "Grendel", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],
