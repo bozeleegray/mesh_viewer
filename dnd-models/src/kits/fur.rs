@@ -64,19 +64,41 @@ pub struct LockFur {
     size: (f64, f64),
     amp: f64,
     noise: [Noise3; 3],
-    strands: Option<(f64, f64, [Noise3; 2])>,
+    strands: Strands,
+}
+
+/// What lies on the locks, with the scale of their tiers.
+enum Strands {
+    /// Nothing.
+    None(f64),
+    /// Streaks of hair: tier scale, spacing.
+    Streaks(f64, f64, [Noise3; 2]),
+    /// Fine grooves, gently waved: spacing, depth.
+    Hair(f64, f64, [Noise3; 3]),
 }
 
 impl LockFur {
     pub fn new(caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
         let (u, w, along) = frame(flow, UP);
         let noise = [seed, seed + 31, seed + 57].map(|s| Noise3::sized(1.0, s, 96));
-        LockFur { caps: caps.to_vec(), axes: M3([u, w, along]), size: (width, length), amp, noise, strands: None }
+        LockFur { caps: caps.to_vec(), axes: M3([u, w, along]), size: (width, length), amp, noise, strands: Strands::None(1.0) }
     }
-    /// Scale of the tiers and spacing of the strands.
+    /// Lower tiers (scaled by `tier`) with streaks of hair `spacing` apart; plain locks on FDM.
     pub fn strands(self, cfg: &Cfg, seed: u64, tier: f64, spacing: f64) -> LockFur {
-        let noise = || [seed + 77, seed + 91].map(|s| Noise3::sized(1.0, s, 96));
-        LockFur { strands: (!cfg.fdm).then(|| (tier, spacing, noise())), ..self }
+        if cfg.fdm {
+            return self;
+        }
+        let noise = [seed + 77, seed + 91].map(|s| Noise3::sized(1.0, s, 96));
+        LockFur { strands: Strands::Streaks(tier, spacing, noise), ..self }
+    }
+    /// Short hair over visible muscle (`gnoll.HairFur`): halved tiers cut by hair grooves `depth` deep and `spacing` apart.
+    /// On FDM only the tiers, a little lower.
+    pub fn hair(self, cfg: &Cfg, seed: u64, spacing: f64, depth: f64) -> LockFur {
+        if cfg.fdm {
+            return LockFur { strands: Strands::None(0.75), ..self };
+        }
+        let noise = [(77, 96), (91, 96), (13, 64)].map(|(s, n)| Noise3::sized(1.0, seed + s, n));
+        LockFur { strands: Strands::Hair(spacing, depth, noise), ..self }
     }
 }
 
@@ -94,15 +116,28 @@ impl Fur for LockFur {
         let fr = t - t.floor();
         let saw = (if fr < 0.8 { fr / 0.8 } else { (1.0 - fr) / 0.2 }).powf(1.3);
         let locks = self.amp * (0.7 * (0.5 - saw) + 0.65 * groove * (0.5 + 0.5 * saw) - 0.15);
-        let Some((scale, ws, [a, b])) = &self.strands else { return locks };
-        let streaks = at(a, *ws, ws * 9.0) + 0.5 * at(b, ws * 0.6, ws * 6.0);
-        scale * locks + (0.25 * self.amp + 0.02).min(0.06) * streaks
+        match &self.strands {
+            Strands::None(tier) => tier * locks,
+            Strands::Streaks(tier, ws, [a, b]) => {
+                let streaks = at(a, *ws, ws * 9.0) + 0.5 * at(b, ws * 0.6, ws * 6.0);
+                tier * locks + (0.25 * self.amp + 0.02).min(0.06) * streaks
+            }
+            Strands::Hair(ws, depth, [a, b, wave]) => {
+                let shift = 1.2 * ws * at(wave, w * 2.5, l * 2.0);
+                let (x, y) = (q[0] + shift, q[1] - shift);
+                let line = |n: &Noise3, f: f64, along: f64, width: f64| {
+                    let d = n.at(v(x / (ws * f), y / (ws * f), q[2] / (ws * along))).abs();
+                    (1.0 - d / width).clamp(0.0, 1.0)
+                };
+                0.5 * locks + depth * (line(a, 1.0, 9.0, 0.22) + 0.6 * line(b, 0.6, 6.0, 0.2) - 0.35)
+            }
+        }
     }
 }
 
 /// Move the surface (the band |d| < band) by the fur of each region; `rest` covers what no region does. The fur fades
 /// out inside `quiet` (nose, lips, pads).
-pub fn fur_pass(f: &mut Field, regions: &[&dyn Fur], rest: &dyn Fur, quiet: &[Capsule], band: f64) {
+pub fn fur_pass<R: Fur>(f: &mut Field, regions: &[R], rest: &R, quiet: &[Capsule], band: f64) {
     f.ripple(band, |p| {
         let (mut sum, mut acc) = (0.0, 0.0);
         for r in regions {
@@ -203,25 +238,30 @@ pub fn paw_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, p
     (body, det)
 }
 
-/// Where the eyes (point inside the head, direction) and the snarl lines or scars (point, from, to, radius) of a beast
-/// lie; s: scale of the head.
-pub struct Face {
+/// A beast's head in world points, for its fur and the details on it: scale, eyes (point inside the head, direction),
+/// snarl lines (point inside, from, to), and the ends of the muzzle and of the jaw.
+pub struct Head {
     pub s: f64,
     pub eyes: Vec<(V3, V3)>,
     pub grooves: Vec<(V3, V3, V3)>,
+    pub muzzle: (V3, V3),
+    pub jaw: (V3, V3),
+    pub nose: V3,
+    pub brow: V3,
+    pub skull: V3,
 }
 
 /// Eyes and snarl wrinkles on the furred surface, found by marching out from inside the head.
-pub fn surface_details(f: &mut Field, face: &Face) {
-    let s = face.s;
-    for &(o, d) in &face.eyes {
+pub fn surface_details(f: &mut Field, head: &Head) {
+    let s = head.s;
+    for &(o, d) in &head.eyes {
         let Some(p) = f.surface_point(o, d, 40.0) else { continue };
         let n = d.unit();
         // almond socket, and the eyeball set in under the lids
         f.sub(Ellipsoid(p + n * 0.08 * s, v(0.5, 0.32, 0.4) * s, basis(n, UP)), 0.12 * s);
         f.add(Sphere(p - n * 0.3 * s, 0.3 * s), 0.04 * s);
     }
-    for &(o, d0, d1) in &face.grooves {
+    for &(o, d0, d1) in &head.grooves {
         surface_groove(f, o, d0, d1, 0.12 * s, 0.1 * s);
     }
 }

@@ -1,12 +1,61 @@
-//! Dresses, aprons, bare feet, cloth folds and hunting gear. From `detailed/folk.py`.
+//! Dresses, aprons, bare feet, hanging cloth and hunting gear. From `detailed/folk.py`.
 use crate::geom::{basis, linspace, v, M3, UP, V3};
 use crate::kits::limbs::{chain, FlatCone};
 use crate::kits::prims::Slab;
-use crate::noise::Noise3;
+use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
+
+/// Hanging panel of cloth or hide centered on x0, folded along Y in vertical folds that deepen and widen toward a ragged
+/// hem. half, y, z: half width, middle and height at the top and at the hem; `folds`: spacing, depth, phase.
+pub struct Drape {
+    pub x0: f64,
+    pub half: (f64, f64),
+    pub y: (f64, f64),
+    pub z: (f64, f64),
+    pub t: f64,
+    pub folds: (f64, f64, f64),
+    /// Depth and frequency of the ragged hem.
+    pub rag: (f64, f64),
+    noise: [Noise2; 2],
+}
+
+impl Drape {
+    pub fn new(x0: f64, half: (f64, f64), y: (f64, f64), z: (f64, f64), t: f64, seed: u64, folds: (f64, f64, f64)) -> Drape {
+        Drape { x0, half, y, z, t, folds, rag: (0.8, 1.25), noise: [seed, seed + 5].map(|s| Noise2::new(1.0, s)) }
+    }
+    /// Middle of the cloth at (x, z), and how far down that is (0 at the top, 1 at the hem).
+    fn middle(&self, x: f64, z: f64) -> (f64, f64) {
+        let s = ((self.z.0 - z) / (self.z.0 - self.z.1)).clamp(0.0, 1.25);
+        let (spacing, depth, phase) = self.folds;
+        let wob = &self.noise[1];
+        let ph = 2.0 * PI * x / (spacing * (0.75 + 0.45 * s)) + phase + wob.at(x / 1.2, z / 4.0);
+        let amp = depth * (s + 0.04).sqrt() * (0.75 + 0.45 * wob.at(x / 0.9 + 7.0, z / 2.5 + 3.0));
+        (self.y.0 + (self.y.1 - self.y.0) * s + amp * ph.sin(), s)
+    }
+}
+
+impl Prim for Drape {
+    fn bbox(&self) -> (V3, V3) {
+        let m = self.folds.1 + self.t + 0.6;
+        let lo = v(self.x0 - self.half.1 - 1.0, self.y.0.min(self.y.1) - m, self.z.1 - 1.6);
+        (lo, v(self.x0 + self.half.1 + 1.0, self.y.0.max(self.y.1) + m, self.z.0 + 0.6))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let (x, z) = (p[0] - self.x0, p[2]);
+        let (y, s) = self.middle(x, z);
+        let e = 0.03;
+        let gx = (self.middle(x + e, z).0 - self.middle(x - e, z).0) / (2.0 * e);
+        let gz = (self.middle(x, z + e).0 - self.middle(x, z - e).0) / (2.0 * e);
+        let across = (p[1] - y).abs() / (1.0 + gx * gx + gz * gz).sqrt() - self.t / 2.0;
+        let side = x.abs() - (self.half.0 + (self.half.1 - self.half.0) * s);
+        let hem = self.z.1 + self.rag.0 * self.noise[0].at(x * self.rag.1, 3.0);
+        let q = v(across, side, (hem - z).max(z - self.z.0)) + V3::splat(0.3 * self.t);
+        q.max(V3::splat(0.0)).len() + q[0].max(q[1]).max(q[2]).min(0.0) - 0.3 * self.t
+    }
+}
 
 /// Solid closed skirt round the vertical axis through c: radii rx, ry at z_top, growing by `flare` per mm downward;
 /// tubular folds (depth, count) that deepen toward the hem; hem at z_bot, waving by `hem_amp`, with a rolled bead.

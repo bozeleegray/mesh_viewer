@@ -1,16 +1,21 @@
 //! Parts shared by several models.
+pub mod arms;
 pub mod bandit;
 pub mod biped;
+pub mod boar;
 pub mod candy;
 pub mod claws;
 pub mod dwarf;
 pub mod elf;
 pub mod folk;
 pub mod fur;
+pub mod gnoll;
 pub mod human;
 pub mod limbs;
 pub mod orc;
 pub mod parts;
 pub mod prims;
 pub mod props;
+pub mod rat;
 pub mod undead;
+pub mod wolf;
