@@ -127,7 +127,7 @@ fn pot(o: &mut Vec<Op>, h: f64, cfg: &Cfg) {
 // ---------------------------------------------------------------- smoke
 
 /// Billowing smoke along a line: heads of cloud on a core, small ones on the large ones, with sharp creases between.
-fn billow(o: &mut Vec<Op>, line: &[V3], r: impl Fn(f64) -> f64, seed: u64, cfg: &Cfg) {
+pub(crate) fn billow(o: &mut Vec<Op>, line: &[V3], r: impl Fn(f64) -> f64, seed: u64, cfg: &Cfg) {
     let mut g = Rng::new(seed);
     let n = line.len();
     let at = |i: usize| i as f64 / (n - 1) as f64;
@@ -180,7 +180,7 @@ fn curl(o: &mut Vec<Op>, start: &[V3], n: V3, r0: f64, r1: f64, size: f64, turns
 
 /// Hand or foot of three clawed digits: the palm at c, digits along `fwd`, bent toward `palm` by `bend` at each joint.
 #[allow(clippy::too_many_arguments)]
-fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread: f64, thumb: f64, cfg: &Cfg) {
+pub(crate) fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread: f64, thumb: f64, cfg: &Cfg) {
     let m = basis(fwd, palm);
     let [x, n, f] = m.0;
     o.push(add(Ellipsoid(c, v(0.8, 0.5, 0.92) * s, m), 0.2));
@@ -204,7 +204,7 @@ fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread: f6
 }
 
 /// Arm or leg of two bones with a swelling muscle on each and a bony joint.
-fn bones(o: &mut Vec<Op>, a: V3, b: V3, c: V3, r: [f64; 4], cfg: &Cfg) {
+pub(crate) fn bones(o: &mut Vec<Op>, a: V3, b: V3, c: V3, r: [f64; 4], cfg: &Cfg) {
     let bend = ((b - a).unit() + (b - c).unit()).unit(); // the way the joint points
     let r = r.map(|r| r.max(cfg.pick(0.42, 0.52)));
     o.push(add(limb(&[a, a.lerp(b, 0.4) - bend * 0.12, b], &[r[0], r[1], r[2] * 0.88], 6), 0.3));
@@ -217,7 +217,7 @@ fn bones(o: &mut Vec<Op>, a: V3, b: V3, c: V3, r: [f64; 4], cfg: &Cfg) {
 }
 
 /// Wing: root, elbow, wrist, the tips of three fingers, and where the skin meets the back.
-fn wing(o: &mut Vec<Op>, root: V3, el: V3, wr: V3, tips: [V3; 3], low: V3, cfg: &Cfg) {
+pub(crate) fn wing(o: &mut Vec<Op>, root: V3, el: V3, wr: V3, tips: [V3; 3], low: V3, cfg: &Cfg) {
     let t = cfg.pick(0.31, 0.5);
     o.push(add(limb(&[root, root.lerp(el, 0.5) + UP * 0.35, el], &[0.85, 0.72, 0.55], 5), 0.25));
     o.push(add(limb(&[el, el.lerp(wr, 0.5) + v(0.0, 0.25, 0.0), wr], &[0.55, 0.55, 0.45f64.max(t)], 5), 0.12));
