@@ -4,7 +4,7 @@ use crate::kits::limbs::{chain, FlatCone};
 use crate::kits::prims::Slab;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere};
+use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -108,6 +108,25 @@ pub fn cloth_noise(f: &mut Field, seed: u64, amp: f64, cell: f64, clear: &[(V3, 
     let n = Noise3::new(cell, seed);
     let w = |p: V3| clear.iter().map(|&(c, r)| (((p - c).len() - r) / 0.8).clamp(0.0, 1.0)).product::<f64>();
     f.ripple(0.5, |p| amp * w(p) * n.at(p));
+}
+
+/// Flat strip of cloth, w wide and t thick, laid over surface points no farther apart than 2.5 mm, its width turned across
+/// the path (`strip_along` of `tailor.py`).
+pub fn strip_along(f: &mut Field, pts: &[V3], w: f64, t: f64, k: f64) {
+    for q in pts.windows(2) {
+        let (a, l) = (q[0], (q[1] - q[0]).len());
+        if l > 2.5 {
+            continue;
+        }
+        // pieces of 0.45 mm at most, whose boxes overlap into one smooth strip
+        let n = (l / 0.45).ceil().max(1.0);
+        let step = (q[1] - a) / n;
+        for i in 0..n as usize {
+            let m = a + step * (i as f64 + 0.5);
+            let normal = f.normal(m);
+            f.add(Cuboid(m + normal * (0.5 * t), v(0.5 * w, 0.5 * t, 0.5 * l / n + 0.08), (0.45 * t).min(0.12), basis(step, normal)), k);
+        }
+    }
 }
 
 /// Raised apron panel on the front of a Dress: the dress grown by t, kept inside |x - cx| < x_half,
