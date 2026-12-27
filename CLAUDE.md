@@ -1,0 +1,38 @@
+# mesh_viewer
+
+Rust desktop viewer (`src/`), a catalog of D&D figures and buildings (`dnd-minis/`, `dnd-models/`), and battle maps
+(`dnd-maps/`). `README.md` describes the program and the catalog.
+
+## Models are written in Rust, not Python
+
+- **New figure, building, prop or hero:** model it in `dnd-models/`. Do not add Python geometry.
+- **Detail pass on a Python model:** port it to Rust first, then add the detail there, in the same pull request.
+  Small fixes to a Python model may stay in Python.
+- **Shared parts** go in `dnd-models/src/kits/`. If a helper exists only in Python, port what you need of it. Do not
+  create a second crate or call Python from Rust.
+- Each model keeps a short Python file (description, `META`, `TAGS`, a `build()` that calls `rustmodel`). The roster,
+  tags, engraving, validation and previews still run in Python, and so do the battle maps.
+
+`dnd-models/README.md` has the steps, the Python-to-Rust table and the checks. The reference is the Jelly Bean Swarm:
+`dnd-models/src/models/candy_jelly_bean_swarm.rs` and `dnd-minis/src/detailed/candy_jelly_bean_swarm.py`.
+
+Existing Python models are ported in seven groups: `python3 dnd-models/port_status.py [GROUP]`.
+
+## Working in parallel
+
+Several sessions work here at once.
+
+- Before starting, search open issues and pull requests for the model's key. Claim it in an issue (the model's own issue
+  if it has one).
+- Before pushing, merge the latest `origin/main`.
+- File problems you find but do not fix as issues.
+
+## Checks
+
+    cargo test --release -p dnd-models           # when dnd-models/ changed
+    cargo test --release                         # when src/ changed
+    cd dnd-minis/src && python3 build_detail.py KEY     # validates a figure, writes its preview; look at the preview
+    cd dnd-minis/src && python3 build_village.py KEY    # the same for a building
+    tools/embed_tags.sh                          # after adding a model or changing its tags; commit the result
+
+Python packages for the checks: `pip install manifold3d trimesh numpy scipy scikit-image pillow rtree`.

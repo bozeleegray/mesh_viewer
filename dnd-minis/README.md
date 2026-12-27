@@ -1,5 +1,8 @@
 # D&D beginner-campaign miniatures (procedural, 3D-printable)
 
+**New models are written in Rust: see [`../dnd-models/README.md`](../dnd-models/README.md).** The Python geometry described
+here is being ported. Rosters, tags, engraving, validation and previews stay in Python.
+
 Original miniatures generated with Python: a vectorized signed-distance (SDF) modeling kernel meshed by
 narrow-band marching cubes, plus [manifold3d](https://github.com/elalish/manifold) CSG for booleans and export.
 Scale: heroic 28-32 mm, 1 in (25.4 mm) grid. Bases: 25 mm (Small/Medium), 50 mm (Large), bevelled, textured.

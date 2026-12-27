@@ -2,7 +2,8 @@
 
 ## Build and run
 
-Requires Rust 1.70 or newer (https://rustup.rs) and an OpenGL 3.3 capable graphics driver.
+Requires Rust 1.85 or newer (https://rustup.rs), git, cmake, a C++ compiler (for the Manifold library) and an OpenGL 3.3
+capable graphics driver.
 
     cd mesh_viewer
     cargo run --release -- ~/Models                  # open a folder as the library
@@ -67,6 +68,9 @@ can create a new one (`name` or `sub/name`), or pick any other folder.
 The last library folders are remembered in `~/.mesh_viewer.json`.
 
 ## D&D catalog
+
+New models are written in Rust (`dnd-models/`), and the existing Python models are being ported. Both kinds are in the
+catalog. A Rust model is built by the program itself, so its Python file only works with a version that contains it.
 
 🎲 in the top bar (or `D`) opens an index of everything the D&D Python sources can build: monsters, NPCs,
 every race and class combination, buildings, props and battle maps. Everything the catalog needs is in one file,
@@ -263,6 +267,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB 
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from dnd-minis/ and dnd-maps/
     tools/make_icon.py   draws assets/icon.png, .ico and .icns; build.rs puts the .ico into the Windows .exe
     tools/make_macos_app.sh  builds Mesh Viewer.app
+    dnd-models/          figures and buildings modeled in Rust, how to add and port them
     dnd-minis/           Python sources and previews of the figures, heroes, buildings and props; stl-export
     dnd-maps/            Python sources and previews of the battle maps
     samples/transparent_demo.3mf   clear blue box around an opaque red block
