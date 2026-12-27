@@ -1,4 +1,5 @@
-//! A body swept along a line: trunks, tails, snakes and jaws, with coordinates on their skin for rows of scales.
+//! Animal bodies swept along a line: the trunk, neck and tail of the Giant Lizard and the Allosaurus, and rows of scales
+//! that follow them.
 use crate::geom::{basis, interp, tangents, v, M3, V3};
 use crate::kits::common::arclen;
 use crate::kits::undead::spline;
@@ -13,9 +14,9 @@ pub struct Sweep {
     pub m: Vec<M3>,
     /// Half width and half depth.
     pub r: Vec<[f64; 2]>,
-    pub run: Vec<f64>,
+    run: Vec<f64>,
     /// How far the two ends bulge.
-    pub cap: [f64; 2],
+    cap: [f64; 2],
 }
 
 impl Sweep {
@@ -30,7 +31,6 @@ impl Sweep {
         let r = run.iter().map(|s| [interp(s / len, &u, &w), interp(s / len, &u, &h)]).collect();
         Sweep { line, m, r, run, cap }
     }
-    /// Length of the line.
     pub fn len(&self) -> f64 {
         self.run[self.run.len() - 1]
     }
@@ -51,7 +51,7 @@ impl Sweep {
         (self.line[i].lerp(self.line[i + 1], t), m, r)
     }
     /// Nearest segment and share of it.
-    fn near(&self, p: V3) -> (usize, f64) {
+    pub fn near(&self, p: V3) -> (usize, f64) {
         let mut best = (f64::INFINITY, 0, 0.0);
         for i in 0..self.line.len() - 1 {
             let d = self.line[i + 1] - self.line[i];
