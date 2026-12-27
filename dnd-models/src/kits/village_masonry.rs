@@ -1,5 +1,6 @@
 //! Masonry and wall styles beyond stone, plank and half-timber, from `village/vkit_masonry.py`.
-use crate::kits::village::{arange, bounds, bx, diff, union};
+use crate::kits::village::{arange, bounds, bx, diff, face_ops, on_face, union, Opening};
+use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 
@@ -166,4 +167,45 @@ pub fn shoji_panel(cfg: &Cfg, x0: f64, x1: f64, z0: f64, z1: f64, rail: f64) -> 
     }
     let rail_ = bx(x0 - rail, x1 + 0.5, y0 - 0.6, 0.05, z1 + 0.3, z1 + 1.8);
     union(&[diff(&panel, &pockets), rail_])
+}
+
+/// Face-local ashlar of one wall face, cleared round the opening cutters.
+pub fn face_texture(cfg: &Cfg, l: f64, z0: f64, z1: f64, rng: &mut Rng, cuts: &[Manifold], parity: i64) -> Manifold {
+    let tex = ashlar_texture(cfg, l, z0, z1, rng, parity, true, true, None, [6.0, 8.5]);
+    let mut grown: Vec<Manifold> = Vec::new();
+    for c in cuts {
+        let [x0, y0, cz0, x1, y1, cz1] = bounds(c);
+        grown.push(bx(x0 - 1.2, x1 + 1.2, y0, y1, cz0 - 1.2, cz1 + 1.2));
+    }
+    diff(&tex, &grown)
+}
+
+/// vkit wall shell of outer size w x d and height hw faced in ashlar on all four faces, with the
+/// openings of `faces` ({face: [opening dicts]}) cut and dressed in stone.
+pub fn masonry_walls(
+    cfg: &Cfg,
+    w: f64,
+    d_: f64,
+    hw: f64,
+    faces: &[(&str, Vec<Opening>)],
+    rng: &mut Rng,
+    t: f64,
+    floor: f64,
+    chamfer: f64,
+) -> Manifold {
+    let s = shell(w, d_, hw, t, floor, chamfer);
+    let (mut cuts, mut adds) = (Vec::new(), Vec::new());
+    for (i, face) in ["front", "right", "back", "left"].into_iter().enumerate() {
+        let ops = face_ops(&faces, face);
+        let l = face_len(face, w, d_);
+        let lc = ops.iter().map(|o| opening_cut(cfg, o, t)).collect::<Vec<_>>();
+        adds.push(on_face(&face_texture(cfg, l, 0.0, hw, rng, &lc, i as i64), face, w, d_));
+        for o in ops {
+            adds.push(on_face(&opening_dress(cfg, o, "stone", t), face, w, d_));
+        }
+        for c in &lc {
+            cuts.push(on_face(c, face, w, d_));
+        }
+    }
+    union(&[vec![diff(&s, &cuts)], adds].concat())
 }

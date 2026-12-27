@@ -27,9 +27,7 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import FLOOR, T, D, U, box, cyl_x, face_len, on_face, opening_cut, opening_dress, shell, stone_texture
-
-STYLES = ("ashlar", "rubble", "drystone", "mudbrick", "ice", "log", "plaster")
+from village.vkit import T, U, box, cyl_x, on_face, stone_texture
 
 
 # ------------------------------------------------------------------ ashlar
@@ -109,12 +107,6 @@ def rubble_texture(L, z0, z1, rng, proud=0.45, course=(2.8, 4.2), length=(3.2, 6
     return U(stones)
 
 
-def drystone_texture(L, z0, z1, rng):
-    """Unmortared dry-stone walling: rubble stones 0.75 mm proud, courses 2.2-4.8 mm and stones
-    2.6-7.5 mm long, with open joints (0.7 mm resin, 1.1 mm FDM)."""
-    return rubble_texture(L, z0, z1, rng, proud=0.75, course=(2.2, 4.8), length=(2.6, 7.5), margin=fdm_pick(0.35, 0.55))
-
-
 # ------------------------------------------------------------------ mud brick / adobe
 def brick_patches(L, z0, z1, rng, n=3, avoid=()):
     """Face-local patches of coursed mud brick where the plaster has fallen away (proud 0.25-0.45 mm).
@@ -138,39 +130,6 @@ def brick_patches(L, z0, z1, rng, n=3, avoid=()):
                         box(u - w / 2 + rng.uniform(1, 3), u + w / 2 - rng.uniform(0.5, 2), -2, 1, z + h - 0.1, z + h + rng.uniform(1.5, 2.6)),
                         box(u - w / 2 + rng.uniform(0.5, 2), u + w / 2 - rng.uniform(1, 3), -2, 1, z - rng.uniform(1.5, 2.4), z + 0.1)]))
     return tex ^ U(blobs) if blobs else Manifold()
-
-
-def mudbrick_texture(L, z0, z1, rng, patches=2, swell=6, avoid=()):
-    """Rounded adobe render: `swell` low render swellings (flattened ellipsoids, at most 0.35 mm
-    proud, 6-12 mm wide) and `patches` patches of exposed coursed brick (brick_patches)."""
-    s = Manifold.sphere(1.0, config.seg(24))
-    parts = []
-    for _ in range(swell):
-        rx, rz = rng.uniform(3.0, 6.0), rng.uniform(2.0, 4.0)
-        if L / 2 - rx - 0.5 <= -L / 2 + rx + 0.5 or z1 - rz - 0.5 <= z0 + rz + 0.5:
-            continue
-        u = rng.uniform(-L / 2 + rx + 0.5, L / 2 - rx - 0.5)
-        z = rng.uniform(z0 + rz + 0.5, z1 - rz - 0.5)
-        parts.append(s.scale((rx, 0.65, rz)).translate((u, 0.3, z)) ^ box(-L / 2, L / 2, -0.5, 0.3, z0, z1))
-    parts.append(brick_patches(L, z0, z1, rng, n=patches, avoid=avoid))
-    return U(parts)
-
-
-# ------------------------------------------------------------------ ice blocks
-def ice_block_texture(L, z0, z1, rng, course=(4.6, 5.6), length=(7.0, 10.5), proud=0.5):
-    """Cut ice blocks in level, staggered courses; every block is a pillow, bevelled 0.4 mm on all
-    four edges from the joint (0.35 mm resin, 0.6 mm FDM) to its face `proud` mm off the wall."""
-    gap = fdm_pick(0.35, 0.6)
-    b = 0.4
-    out = []
-    for xa, xb, za, zb, _ in _courses(L, z0, z1, rng, course, length, 0.0, 0):
-        xa_, xb_ = xa + (gap / 2 if xa > -L / 2 else 0.0), xb - (gap / 2 if xb < L / 2 else 0.0)
-        za_, zb_ = za + gap / 2, zb - gap / 2
-        if xb_ - xa_ < 2 * b + 1.0:
-            continue
-        out.append(Manifold.batch_hull([box(xa_, xb_, -0.01, 0.3, za_, zb_),
-                                        box(xa_ + b, xb_ - b, -proud, 0.3, za_ + b, zb_ - b)]))
-    return U(out)
 
 
 # ------------------------------------------------------------------ logs
@@ -197,73 +156,3 @@ def log_walls(w, d, hw, r=1.3, pitch=2.5, ext=1.6, t=T):
         off = 0.0 if face in ("front", "back") else pitch / 2
         logs.append(on_face(log_texture(L, 0.0, hw - 1.0, ext, off, r=r, pitch=pitch), face, w, d))
     return U([frame] + logs)
-
-
-# ------------------------------------------------------------------ plaster and timber, screens
-def plaster_timber_texture(L, z0, z1, cuts=(), post_pitch=10.0, bw=None, proud=0.6, ends=True, tie=0.55):
-    """White plaster panels between exposed timbers: corner posts (ends), posts every post_pitch mm,
-    a sill at z0, a head beam at z1 and a tie beam at the fraction `tie` of the height; no braces.
-    Timbers are bw wide (1.6 mm resin, 1.8 mm FDM) and `proud` mm off the flat plaster. cuts: opening
-    cutters (face-local); the frame is cleared 1.2 mm round each."""
-    bw = bw or fdm_pick(1.6, 1.8)
-    t = []
-    if ends:
-        t += [box(-L / 2 - 0.4, -L / 2 + 2.0, -proud, 0.3, z0, z1), box(L / 2 - 2.0, L / 2 + 0.4, -proud, 0.3, z0, z1)]
-    zt = z0 + (z1 - z0) * tie
-    t += [box(-L / 2, L / 2, -proud, 0.3, z0, z0 + bw), box(-L / 2, L / 2, -proud, 0.3, z1 - bw, z1),
-          box(-L / 2, L / 2, -proud, 0.3, zt - bw / 2, zt + bw / 2)]
-    n = max(1, int(round(L / post_pitch)))
-    for k in range(1, n):
-        x = -L / 2 + k * L / n
-        t.append(box(x - bw / 2, x + bw / 2, -proud, 0.3, z0, z1))
-    grown = []
-    for c in cuts:
-        x0, y0, cz0, x1, y1, cz1 = c.bounding_box()
-        grown.append(box(x0 - 1.2, x1 + 1.2, -5, 5, cz0 - 1.2, cz1 + 1.2))
-    return D(U(t), grown)
-
-
-# ------------------------------------------------------------------ walls
-def face_texture(style, L, z0, z1, rng, cuts=(), parity=0, **kw):
-    """Face-local texture of one wall face in `style` (see STYLES), cleared round the opening cutters."""
-    if style == "ashlar":
-        tex = ashlar_texture(L, z0, z1, rng, parity=parity, **kw)
-    elif style == "rubble":
-        tex = rubble_texture(L, z0, z1, rng, **kw)
-    elif style == "drystone":
-        tex = drystone_texture(L, z0, z1, rng)
-    elif style == "mudbrick":
-        tex = mudbrick_texture(L, z0, z1, rng, **kw)
-    elif style == "ice":
-        tex = ice_block_texture(L, z0, z1, rng, **kw)
-    elif style == "log":
-        return D(log_texture(L, z0, z1 - 1.0, kw.get("ext", 1.6), 0.0 if parity % 2 == 0 else kw.get("pitch", 2.5) / 2,
-                             r=kw.get("r", 1.3), pitch=kw.get("pitch", 2.5)), list(cuts))
-    elif style == "plaster":
-        return plaster_timber_texture(L, z0, z1, cuts, **kw)
-    else:
-        raise ValueError(style)
-    grown = []
-    for c in cuts:
-        x0, y0, cz0, x1, y1, cz1 = c.bounding_box()
-        grown.append(box(x0 - 1.2, x1 + 1.2, y0, y1, cz0 - 1.2, cz1 + 1.2))
-    return D(tex, grown)
-
-
-def masonry_walls(w, d, hw, faces, style, rng, t=T, floor=FLOOR, chamfer=0.0, **kw):
-    """vkit wall shell of outer size w x d and height hw faced in `style` on all four faces, with the
-    openings of `faces` ({face: [opening dicts]}) cut and dressed (stone dressing for the masonry
-    styles, timber for 'log' and 'plaster'). Extra keywords go to the face texture."""
-    if style not in STYLES:
-        raise ValueError(style)
-    s = shell(w, d, hw, t, floor, chamfer)
-    dress = "timber" if style in ("log", "plaster") else "stone"
-    cuts, adds = [], []
-    for i, face in enumerate(("front", "right", "back", "left")):
-        ops = faces.get(face, [])
-        L = face_len(face, w, d)
-        lc = [opening_cut(o, t) for o in ops]
-        adds.append(on_face(face_texture(style, L, 0.0, hw, rng, lc, parity=i, **kw), face, w, d))
-        adds += [on_face(opening_dress(o, dress, t), face, w, d) for o in ops]
-        cuts += [on_face(c, face, w, d) for c in lc]
-    return U([D(s, cuts)] + adds)
