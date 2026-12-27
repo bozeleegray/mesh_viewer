@@ -49,6 +49,7 @@ FN = {
     "spline": ("spline", F(("pts", "&"), ("n_per", "i", "6")), ("L", "v"), 0),
     "polyline": ("polyline", F(("pts", "&"),), "curve", 0),
     "frame": ("frame", F(("direction", "v"), ("up", "v", "UP")), ("T", "v", "v", "v"), 0),
+    "frame_matrix": ("place::frame", F(("direction", "v"), ("up", "v", "UP")), "m", 0),  # made by `norm`
     "rot_matrix": ("rot", F(("rx", "f", "0.0"), ("ry", "f", "0.0"), ("rz", "f", "0.0")), "m", 0),
     "_basis": ("basis", F(("a", "v"), ("b", "v")), "m", 0),
     "crust_fn": ("crust", F(("seed", "u"), ("amp", "f", "0.12"), ("crack", "f", "0.14"), ("cell", "f", "1.1")), "crust", 0),
@@ -117,6 +118,44 @@ MODULES = {  # names that mean something else in other modules
     "detailed.ghoul": GHOUL,
     **{f"detailed.{m}": ROBED for m in ("yokai_kit", "yokaikit", "tengu", "rusalka", "gray_ooze")},
     "detailed.loft": {"lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1)},
+    "detailed.biped": {
+        "rays_points": ("biped::rays_points", F(("f", "&"), ("rays", "&"), ("off", "f", "0.0"), ("t_max", "f", "15.0")), ("L", ("T", "v", "v")), 0),
+        "grip_ops": ("biped::grip_ops", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("n_fingers", "i", "4"), ("spacing", "opt", "None")), "ops", 1),
+        "strap": ("biped::strap", F(("f", "&mut"), ("pts_n", "&"), ("width", "f"), ("thick", "f"), ("k", "f", "0.08"), ("closed", "b", "false"), ("rivets", "i", "0"), ("rivet_r", "f", "0.28")), "()", 1),
+        "rope_ops": ("biped::rope_ops", F(("pts", "&"), ("r", "f"), ("twist", "f", "3.2")), "ops", 0),
+        "limb_ops": ("biped::limb_ops", F(("joints", "&"), ("radii", "&"), ("k", "f", "0.4"), ("knuckle", "f", "1.04")), "ops", 0),
+        "tube": ("biped::tube", F(("f", "&mut"), ("pts", "&"), ("r", "radii"), ("k", "f", "0.08"), ("op", "cut", "false")), "()", 0),
+        "fist_ops": ("biped::fist_ops", F(("c", "v"), ("fwd", "v"), ("up", "v"), ("s", "f", "1.0")), "ops", 0),
+        "grad": ("human::grad", F(("f", "&"), ("p", "v")), "v", 0),
+    },
+    "detailed.bugbear": {
+        "StrandFur": ("STRANDS", F(("caps", ""), ("flow", "v"), ("width", "f"), ("length", "f"), ("amp", "f"), ("seed", "u"), ("tier", "f", "0.8"), ("strand", "f", "0.3")), "prim", 1),
+        "first_hit": ("fur::first_hit", F(("f", "&"), ("o", "v"), ("d", "v"), ("t_max", "f", "9.0")), "v", 0),
+    },
+    "detailed.thunderbird": {
+        "_limb": ("limb", F(("pts", "&"), ("rs", "&"), ("n", "i", "6")), "prim", 0),
+        "_feather": ("monster::thunderbird::feather", F(("p", "v"), ("d", "v"), ("nrm", "v"), ("L", "f"), ("w", "f"), ("t", "f"), ("lift", "f", "0.0"), ("sweep", "f", "0.0"), ("barbs", "f", "0.0"), ("point", "f", "4.0")), "prim", 1),
+        "_shard": ("monster::thunderbird::shard", F(("c", "arr2"), ("H", "f"), ("r", "f"), ("h", "f"), ("lean", "arr2"), ("seed", "u"), ("sides", "i", "6"), ("slope", "f", "0.25")), "prim", 0),
+        "_grad": ("monster::thunderbird::grad", F(("f", "&"), ("p", "v"), ("e", "f", "0.35")), "v", 0),
+    },
+    "detailed.nemean_lion": {
+        "_limb": ("limb", F(("pts", "&"), ("rs", "&"), ("n", "i", "5")), "prim", 0),
+        "_lock": ("monster::nemean_lion::lock", F(("p", "v"), ("d", "v"), ("bend", "v"), ("ln", "f"), ("r", "f"), ("tip", "opt", "None")), "prim", 1),
+    },
+    "detailed.unicorn": {"_curve": ("spline", F(("pts", "&"), ("n", "i", "5")), ("L", "v"), 0)},
+    "detailed.young_dragon": {"catmull": ("spline", F(("pts", "&"), ("n_per", "i", "6")), ("L", "v"), 0)},
+    "detailed.arms": {
+        "longsword": ("arms::longsword", F(("f", "&mut"), ("tip", "v"), ("ax", "v"), ("flat", "v"), ("blade", "f", "14.0"), ("grip", "f", "3.0"), ("t", "opt", "None"), ("te", "opt", "None")), ("T", "v", "v", "v"), 1),
+        "Plate": ("monster::arms::Plate::new", F(("c", "v"), ("u", "v"), ("v", "v"), ("pts", "&"), ("t", "f"), ("te", "opt", "None"), ("bevel", "f", "0.0"), ("edge_mask", "optref", "None"), ("rr", "f", "0.08")), "prim", 0),
+    },
+    "detailed.membrane": {
+        "membrane_ops": ("membrane::membrane_ops", F(("A", "?"), ("B", "?"), ("t", "f"), ("nu", "open", "(8"), ("nv", "close", "4)"), ("scallop", "f", "0.0"), ("sag", "f", "0.0"), ("hint", "v", "UP"), ("closed", "skip"), ("k", "f", "0.04")), "ops", 0),
+        "bezier": ("monster::membrane::bezier", F(("p0", "v"), ("p1", "v"), ("p2", "v")), "curve", 0),
+    },
+    "detailed.undead": {
+        "tube_chunks": ("common::tube_chunks", F(("Q", "&"), ("rs", "&"), ("n", "i", "24"), ("exact", "b", "false")), ("L", "prim"), 0),
+        "skull_ops": ("monster::undead::skull_ops", F(("c", "v"), ("R", "m"), ("s", "f", "1.0"), ("jaw_open", "f", "10.0"), ("teeth", "b", "true")), ("T", "ops", "?"), 1),
+    },
     "detailed.ogre": {"grip_ops": ("ogre::grip", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("wrist", "v"), ("thumb_end", "f", "-1.0")), "ops", 1)},
 }
 CLS = {
@@ -148,10 +187,34 @@ CRATE_USES = [("crate::bases", ["base_dims", "bevel_base", "textured_base", "on_
 P = {"or": 30, "and": 40, "cmp": 50, "add": 60, "mul": 70, "un": 80, "post": 90, "atom": 100}
 
 
+def plain_args(tree):
+    """`P = lambda *q: ...` and `def V(*p)` take the three numbers of a point: give them one argument, a tuple."""
+    names, points = set(), set()
+    for n in ast.walk(tree):
+        fn = n.value if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and isinstance(n.targets[0], ast.Name) else n if isinstance(n, ast.FunctionDef) else None
+        if fn is None or not fn.args.vararg or fn.args.args or fn.args.kwonlyargs or fn.args.kwarg: continue
+        p = fn.args.vararg.arg
+        names.add(n.targets[0].id if fn is not n else n.name)
+        if fn is n and len(n.body) == 1 and ast.unparse(n.body[0]) in (f"return np.array({p}, float)", f"return np.array({p}, dtype=float)"): points.add(n.name)
+        fn.args.args, fn.args.vararg = [ast.copy_location(ast.arg(p), fn)], None
+
+    class Calls(ast.NodeTransformer):
+        def visit_Call(self, n):
+            self.generic_visit(n)
+            if not isinstance(n.func, ast.Name) or n.func.id not in names or n.keywords or not n.args: return n
+            one = n.args[0].value if len(n.args) == 1 and isinstance(n.args[0], ast.Starred) else ast.copy_location(ast.Tuple(n.args, ast.Load()), n)
+            if n.func.id in points: n.func = ast.copy_location(ast.Attribute(ast.copy_location(ast.Name("np", ast.Load()), n), "array", ast.Load()), n)
+            n.args = [one, ast.copy_location(ast.Name("float", ast.Load()), n)] if isinstance(n.func, ast.Attribute) else [one]
+            return n
+    tree = Calls().visit(tree)
+    tree.body = [n for n in tree.body if not (isinstance(n, ast.FunctionDef) and n.name in points)]
+    return tree
+
+
 class Tr:
     def __init__(self, src, key):
         self.src, self.key = src, key
-        self.tree = ast.parse(src)
+        self.tree = plain_args(ast.parse(src))
         self.comments = {}
         lines = src.split("\n")
         for t in tokenize.generate_tokens(io.StringIO(src).readline):
@@ -659,6 +722,12 @@ class Tr:
                 out.append("&[" + ", ".join("[" + ", ".join(self.x(q, "f") for q in r_.elts) + "]" for r_ in rows) + "]" if rows else "&" + self.x(a))
             elif t == "u": out.append(self.x(a))
             elif t == "style": out.append(f"Style::{a.value.title().replace('_', '')}" if isinstance(a, ast.Constant) else self.x(a))
+            elif t == "arr2": out.append("&[" + ", ".join(self.x(q, "f") for q in a.elts) + "]" if isinstance(a, (ast.List, ast.Tuple)) else "&" + self.x(a))
+            elif t == "radii": out.append("&[" + self.x(a, "f") + "]" if self.ty(a) in ("f", "i") else "&" + self.x(a, "slice" if isinstance(a, ast.List) else None))  # one number or one per point
+            elif t == "open": out.append("(" + self.x(a, "i"))  # two counts that are a pair in Rust
+            elif t == "close": out.append(self.x(a, "i") + ")")
+            elif t == "cut": out.append("true" if ast.unparse(a) == "'sub'" else "false")
+            elif t == "optref": out.append("None" if isinstance(a, ast.Constant) and a.value is None else f"Some(&{self.x(a)})")
             elif t == "arr4": out.append("[" + ", ".join(self.x(q, "f") for q in a.elts) + "]" if isinstance(a, (ast.List, ast.Tuple)) else self.x(a))
             else: out.append(self.x(a, t))
         return out
@@ -831,7 +900,7 @@ class Tr:
             args = self.bindargs(g["sig"], n, g["cfg"])
             return f"{g['rn']}({', '.join(args)})", 90
         if f == "rot_matrix" and isinstance(a[0], ast.Starred):
-            return f"{{ let r = {x(a[0].value, 'v')}; rot(r[0], r[1], r[2]) }}", 100
+            return f"{{ let r = {x(a[0].value, 'v')}; rot(r[0], r[1], {x(a[1].value if isinstance(a[1], ast.Starred) else a[1]) if len(a) > 1 else 'r[2]'}) }}", 100
         if f == "_perp" and f not in self.funcs: return f"{x(a[0], 'v', 90)}.perp({x(a[1], 'v')})", 90
         if f == "_flap" and f not in self.funcs:
             nms = ("top", "s", "n", "L", "w0", "w1", "t", "amp", "nf", "seed", "cup", "lean", "jag")
@@ -842,6 +911,9 @@ class Tr:
         if self.special(f) and self.special(f)[0] == "": return self.robed_call(f, n), 90
         if f in FN or self.special(f):
             nm, sig, ret, c = self.special(f) or FN[f]
+            if nm == "STRANDS":
+                q = self.bindargs(sig, n, c)
+                return f"LockFur::new({', '.join(q[:7])}).strands(cfg, {', '.join(q[6:])})", 90
             return f"{nm}({', '.join(self.bindargs(sig, n, c))})", 90
         if isinstance(n.func, ast.Attribute):
             o, m = ty(n.func.value), n.func.attr
@@ -1526,7 +1598,7 @@ class Tr:
         if self.lazy: code = re.sub(rf"(?<![\w)\]] )\*({'|'.join(q.lstrip('_') for q in self.lazy)})\b(?=[.\[])", r"\1", code)
         code = re.sub(r"\x01(\d+)\x02", lambda m: "mut " if int(m[1]) in self.mutset else "", code)
         code = "use crate::{figure, Built, Cfg, Result};\n\n" + polish(code, self.src)
-        kits = sorted({m for m in re.findall(r"(?<!::)\b([a-z_]+)::", code) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "kits", m + ".rs"))})
+        kits = sorted({m for m in re.findall(r"(?<!::)\b([a-z_]+)::", code) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "kits", m + ".rs")) or m == "monster"})
         for path, names in CRATE_USES:
             got = [n for n in names if re.search(rf"(?<![\w.:]){n}\b(?!: )", re.sub(r"//.*", "", code))]
             if got: uses.append(f"use {path}::{{{', '.join(got)}}};" if len(got) > 1 else f"use {path}::{got[0]};")
@@ -1892,6 +1964,7 @@ def norm(src):
     src = re.sub(r"^( *)(\w+)\.d ([-+])= (.*?)( *#.*)?$", r"\1\2.d = \2.d \3 (\4)\5", src, flags=re.M)
     src = re.sub(r"^( *)(\w+)\.d\[\2\.d == 0\] = (\S+)$", r"\1\2.d = np.where(\2.d == 0.0, \3, \2.d)", src, flags=re.M)
     src = src.replace(".tolist()", "")
+    src = re.sub(r"np\.stack\(list\(frame\((.+?)\)\[:2\]\) \+ \[\1\], 1\)", r"frame_matrix(\1)", src)
     src = re.sub(r"^ +X, Y, Z = np\.broadcast_arrays\(X, Y, Z\)\n", "", src, flags=re.M)
     src = re.sub(r"np\.broadcast_to\((\w+), \w+\.d\.shape\)", r"\1", src)
     src = re.sub(r"^( +)(\w+) = np\.sqrt\(X \*\* 2 \+ Y \*\* 2\)\n", r"\1\2 = np.broadcast_to(np.sqrt(X ** 2 + Y ** 2), f.d.shape)\n", src, flags=re.M)

@@ -1,8 +1,10 @@
 //! Parts of the fiends, ghouls and trolls that several of them share: torn bone wings (`bone_devil.py`), licking flames
 //! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`), smoke ribbons
-//! (`shadow.py`).
+//! (`shadow.py`), tongues of fire (`balor_demon.py`).
 use crate::Cfg;
-use crate::geom::{M3, UP, V3, frame, linspace, rot, v};
+use crate::geom::{M3, UP, V3, frame, interp, linspace, rot, v};
+use crate::kits::monster::undead::tube_chunks;
+use crate::kits::monster::young_dragon::catmull;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, Field, Func, Local, Op, Prim, Sphere, add, smax, sub};
@@ -237,4 +239,22 @@ pub fn ribbon(cfg: &Cfg, f: &mut Field, p0: V3, d: V3, up: V3, ll: f64, sign: f6
         f.add(Ellipsoid((p + q) / 2.0, v(w, th, ds * 0.9 + th), mm), 0.12);
         p = q;
     }
+}
+
+/// A tongue of fire: swells above the root, then draws out into an S-curved point (`balor_demon.flame`).
+pub fn tongue(cfg: &Cfg, ops: &mut Vec<Op>, p: V3, d: V3, len: f64, r: f64, curl: V3, k: f64) {
+    let (d, l) = (d.unit(), len);
+    let c = curl - d * curl.dot(d);
+    let c = if c.len() > 1e-6 { c.unit() } else { c };
+    let pts = [
+        p - d * 0.4,
+        p + d * 0.25 * l + c * 0.10 * l,
+        p + d * 0.55 * l + c * 0.12 * l,
+        p + d * 0.8 * l - c * 0.02 * l,
+        p + d * l - c * 0.16 * l,
+    ];
+    let q = catmull(&pts, 7);
+    let rs = [0.8 * r, r, 0.8 * r, 0.52 * r, cfg.pick(0.34, 0.54)];
+    let rs: Vec<f64> = linspace(0.0, 4.0, q.len()).map(|t| interp(t, &[0.0, 1.0, 2.0, 3.0, 4.0], &rs)).collect();
+    ops.extend(tube_chunks(&q, &rs, 10, true).into_iter().map(|c| add(c, k)));
 }

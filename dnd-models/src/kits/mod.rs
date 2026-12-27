@@ -44,6 +44,7 @@ pub mod linen;
 pub mod lion;
 pub mod loft;
 pub mod membrane;
+pub mod modron;
 pub mod monster;
 pub mod mountain;
 pub mod ogre;
