@@ -43,7 +43,7 @@ fn comb(c: V3, fr: M3, r: f64, half: f64, broken: bool, cfg: &Cfg) -> impl Prim 
     // signed distance to the outline of the comb, negative inside
     let outline = move |x: f64, y: f64| {
         let side = x.hypot(y) - r - 0.35 * nz.at(v(x, y, 0.0));
-        if broken { side.max(x * 0.8 + y * 0.6 - 0.9 - 0.7 * nz.at(v(y * 1.6, x * 1.6, 5.0))) } else { side }
+        if broken { side.max(x * 0.8 + y * 0.6 - 1.9 - 0.7 * nz.at(v(y * 1.6, x * 1.6, 5.0))) } else { side }
     };
     let at = move |p: V3| {
         let q = fr.inv(p - c);
@@ -51,7 +51,7 @@ fn comb(c: V3, fr: M3, r: f64, half: f64, broken: bool, cfg: &Cfg) -> impl Prim 
         let d = side.max(slab).max((side + 0.25).max(0.0).hypot((slab + 0.25).max(0.0)) - 0.25);
         let ((j, i), h) = hex_cell(q[0], q[1], space);
         let mid = [(i as f64 + 0.5 * modulo(j as f64, 2.0)) * space, j as f64 * space * 0.75f64.sqrt()];
-        if outline(mid[0], mid[1]) > -(hole + 0.45) {
+        if outline(mid[0], mid[1]) > -(hole + 0.36) {
             return d; // no cell so near the edge: its wall would be too thin
         }
         if (j * 7 + i * 5 + (i * j) % 3).rem_euclid(5) == 0 {
@@ -106,7 +106,7 @@ fn nest(cfg: &Cfg, h: f64) -> Vec<Op> {
     o.push(add(comb(at(0.0, 0.0, 0.3), fr, 5.6, 0.95, false, cfg), 0.05));
     o.push(add(Cone(at(0.7, -0.4, 0.8), at(0.7, -0.4, 3.0), 0.9, 0.8), 0.2)); // pedicel between the combs
     o.push(add(Cone(at(-1.6, -1.6, 0.8), at(-1.6, -1.6, 3.0), 0.7, 0.7), 0.2));
-    o.push(add(comb(at(-0.3, -0.9, 3.4), fr, 3.5, 0.9, false, cfg), 0.05));
+    o.push(add(comb(at(-0.3, -0.9, 3.4), fr, 4.2, 0.9, false, cfg), 0.05));
     let g0 = at(-0.3 + cell(cfg) / 2.0, -0.9 + cell(cfg) * 0.75f64.sqrt(), 3.9);
     grub(&mut o, &[g0 + fr.0[2] * 1.1 - UP * 0.35, g0 + fr.0[2] * 0.7, g0 - fr.0[2] * 0.3], 0.62);
     o
@@ -218,7 +218,7 @@ fn wasp(cfg: &Cfg, h: f64, ground: &Field) -> (Vec<Op>, Vec<Op>) {
         o.push(add(Displace(Ellipsoid(ec, v(0.75, 1.05, 1.45), er), facet, 0.05), 0.03));
         o.push(sub(Sphere(hp(s * 0.95, -1.35, 0.55), 0.42), 0.08)); // notch of the kidney-shaped eye
         // mandibles: spread, hooked, toothed inside
-        let jaw = spline(&[hp(s * 1.15, -0.65, -1.35), hp(s * 1.45, -1.5, -2.05), hp(s * 0.95, -2.35, -2.5), hp(s * 0.22, -2.7, -2.6)], 4);
+        let jaw = spline(&[hp(s * 1.15, -0.65, -1.35), hp(s * 1.45, -1.5, -2.05), hp(s * cfg.pick(0.95, 1.2), -2.35, -2.5), hp(s * cfg.pick(0.22, 0.85), -2.7, -2.6)], 4);
         let rs: Vec<f64> = linspace(0.0, 1.0, jaw.len()).map(|t| profile(t, &[0.5, 0.62, 0.5, cfg.tip(0.2)])).collect();
         o.push(add(Tube::new(&jaw, &rs, true), 0.08));
         for i in [6, 8] {
@@ -304,7 +304,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut g = nest(cfg, h);
     // a broken piece of comb and a fallen grub in front, stones behind
     let fr = basis(v(0.3, -0.45, 0.85), v(-0.4, 1.0, 0.0));
-    g.push(add(comb(v(6.0, -6.8, h + 0.75), fr, 2.9, 0.85, true, cfg), 0.05));
+    g.push(add(comb(v(5.9, -6.7, h + 0.8), fr, 3.3, 0.85, true, cfg), 0.05));
     let q = v(-6.3, -7.4, h + 0.75);
     grub(&mut g, &[q + v(1.5, -0.7, 0.0), q + v(0.6, -1.1, 0.1), q + v(-0.7, -0.6, 0.1), q + v(-1.1, 0.7, 0.0)], 0.95);
     let nz = Arc::new(Noise3::new(1.5, SEED + 5));

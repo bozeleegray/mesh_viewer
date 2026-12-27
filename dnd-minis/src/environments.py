@@ -192,6 +192,7 @@ ENVIRONMENTS = {
     "cloud_giant": ("srd", ["mountain", "plane-of-air"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "scorpion": ("srd", ["desert", "grassland"]),
+    "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),
     "giant_spider": ("srd", ["caves", "feywild", "forest", "jungle", "ruins", "shadowfell", "swamp",
