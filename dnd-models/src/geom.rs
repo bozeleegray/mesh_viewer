@@ -121,7 +121,9 @@ impl Mul for M3 {
 /// Rotation about X, then Y, then Z, in degrees (`rot_matrix`).
 pub fn rot(rx: f64, ry: f64, rz: f64) -> M3 {
     let [(sx, cx), (sy, cy), (sz, cz)] = [rx, ry, rz].map(|a| a.to_radians().sin_cos());
-    M3([v(cz, sz, 0.0), v(-sz, cz, 0.0), UP]) * M3([v(cy, 0.0, -sy), v(0.0, 1.0, 0.0), v(sy, 0.0, cy)]) * M3([v(1.0, 0.0, 0.0), v(0.0, cx, sx), v(0.0, -sx, cx)])
+    M3([v(cz, sz, 0.0), v(-sz, cz, 0.0), UP])
+        * M3([v(cy, 0.0, -sy), v(0.0, 1.0, 0.0), v(sy, 0.0, cy)])
+        * M3([v(1.0, 0.0, 0.0), v(0.0, cx, sx), v(0.0, -sx, cx)])
 }
 
 /// Right-handed columns (a, b, c): c along `axis`, b as close to `hint` as possible (`_basis`).
@@ -168,6 +170,11 @@ impl<T> std::ops::IndexMut<f64> for Pair<T> {
 /// n values from a to b, both included.
 pub fn linspace(a: f64, b: f64, n: usize) -> impl Iterator<Item = f64> + Clone {
     (0..n).map(move |i| a + (b - a) * i as f64 / (n.max(2) - 1) as f64)
+}
+
+/// Unit tangents of a line at its points: central differences, one-sided at the ends (`np.gradient`).
+pub fn tangents(line: &[V3]) -> Vec<V3> {
+    (0..line.len()).map(|i| (line[(i + 1).min(line.len() - 1)] - line[i.saturating_sub(1)]).unit()).collect()
 }
 
 /// Piecewise linear value at x through (xs, ys), xs ascending; constant beyond the ends (`np.interp`).

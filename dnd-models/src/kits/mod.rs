@@ -18,6 +18,7 @@ pub mod human;
 pub mod insect;
 pub mod kobold;
 pub mod limbs;
+pub mod loft;
 pub mod membrane;
 pub mod orc;
 pub mod parts;

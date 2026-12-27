@@ -2,7 +2,7 @@
 //! Confectioner and the Baroness Bittersweet use. Port the rest here as
 //! the other `candy_*` figures need it.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{interp, linspace, modulo, v, UP, V3};
+use crate::geom::{interp, linspace, modulo, tangents, v, UP, V3};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -95,13 +95,12 @@ impl TwistTube {
         }
         let axis = [0, 1, 2].map(|k| q.iter().map(|p| p[k]).collect::<Vec<f64>>());
         let len = at[at.len() - 1];
-        let p: Vec<(V3, f64)> =
-            linspace(0.0, len, ((len / 0.16) as usize).max(3)).map(|u| (V3([0, 1, 2].map(|k| interp(u, &at, &axis[k]))), u)).collect();
-        let tangent = |i: usize| (p[(i + 1).min(p.len() - 1)].0 - p[i.saturating_sub(1)].0).unit();
-        let mut side = tangent(0).cross(v(0.31, 0.52, 0.8)).unit();
+        let u: Vec<f64> = linspace(0.0, len, ((len / 0.16) as usize).max(3)).collect();
+        let p: Vec<V3> = u.iter().map(|&u| V3([0, 1, 2].map(|k| interp(u, &at, &axis[k])))).collect();
+        let tangents = tangents(&p);
+        let mut side = tangents[0].cross(v(0.31, 0.52, 0.8));
         let mut line = Vec::new();
-        for (i, &(q, u)) in p.iter().enumerate() {
-            let t = tangent(i);
+        for ((&q, &u), t) in p.iter().zip(&u).zip(tangents) {
             side = (side - t * side.dot(t)).unit();
             line.push((q, u, [t, side, t.cross(side)]));
         }
