@@ -8,7 +8,7 @@ Detail pass, sculpted from scratch:
 - Eyes: big and small, lidded, the pupils drilled; those in front stare at the friar, the rest wherever they like.
 - Pseudopods: one rears up at the friar's ear and babbles into it, one gnaws his prayer book, one drags behind.
 - The friar: both hands clamped over his ears, elbows out, eyes screwed shut, howling; habit, cowl, cross on a cord.
-- At the back a sandalled foot sticks out of a mouth: the last of the brother who went first.
+- At the back an arm reaches out of a mouth, fingers spread: the brother who went first.
 
 Base: flagstones that the mouther's presence has turned to dough. At the rim they still lie square; toward it they stretch,
 swirl and ripple, and blisters rise in them. A candlestick is going under.
@@ -29,10 +29,10 @@ from detailed.folk import Torus
 from detailed.rusalka import _hand, _limb
 from detailed.yokai_kit import A, axes, finish, lay, merge, on
 
-META = {"name": "Gibbering Mouther", "diam": 25.0, "size": "M", "height": 21.0, "color": (170, 122, 116)}
+META = {"name": "Gibbering Mouther", "diam": 25.0, "size": "M", "height": 20.0, "color": (170, 122, 116)}
 TAGS = {"category": "monster", "race": "gibbering mouther", "creature_type": "aberration", "role": "horror",
         "weapons": ["bites", "blinding spittle"], "gear": ["prayer book", "candlestick", "holy symbol"], "armor": "none",
-        "features": ["mouths", "eyes", "teeth", "long tongue", "pseudopods", "doughy ground", "friar victim"],
+        "features": ["mouths", "eyes", "teeth", "long tongue", "pseudopods", "doughy ground", "friar victim", "swallowed arm"],
         "pose": "rearing over a friar sunk in the floor, licking his bald crown"}
 HEAD_TOP = None
 VOX = 0.09
@@ -102,8 +102,8 @@ def _blisters(g, rng):
         g.add(Ellipsoid(p, (r, r, r * 0.85)), k=0.3)
         if r > 0.75:                                                       # burst
             q = p + A(0.1, -0.2, r * 0.9)
-            g.sub(Sphere(q, r * 0.6), k=0.08)
-            g.add(Torus(q - A(0, 0, 0.12), _n(A(0.1, -0.2, 1)), r * 0.6, pick(0.2, 0.3)), k=0.1)
+            g.sub(Sphere(q, r * 0.5), k=0.08)
+            g.add(Torus(q - A(0, 0, 0.12), _n(A(0.1, -0.2, 1)), r * 0.62, pick(0.32, 0.5)), k=0.12)
 
 
 # ------------------------------------------------------------------ the mass
@@ -132,6 +132,7 @@ def _mass(f, seed):
     for pts, rs in PODS:
         f.add(_soft(pts, rs, 7), k=0.9)
 
+    n4 = Noise3(0.5, seed + 6)
     n0, n1, n2 = Noise3(3.0, seed + 3), Noise3(1.3, seed + 4), Noise3(2.2, seed + 5)
     idx = np.argwhere(np.abs(f.d) < 1.5)
     P = f.lo + idx * f.h
@@ -141,14 +142,14 @@ def _mass(f, seed):
         wx = x + 0.8 * n2(x, y, z)
         a = 0.3 * n0(x, y, 0.8 * z)
         fold = np.exp(-(n1(0.55 * wx, 0.55 * y, 1.25 * z + 0.6 * n2(y, z, x)) / 0.2) ** 2)                # soft wrinkles, mostly level
-        out[s:s + 400000] = a - pick(0.3, 0.24) * fold
+        out[s:s + 400000] = a - pick(0.3, 0.24) * fold + pick(0.06, 0.0) * n4(x, y, z)
     f.d[tuple(idx.T)] -= out.astype(np.float32)
 
 
 EAR_POD = [A(6.2, 0.6, 2.2), A(7.0, -4.2, 2.8), A(6.2, -7.2, 5.2), A(4.7, -7.8, 7.6), A(3.1, -7.8, 8.9)]
-BOOK_POD = [A(6.0, 1.0, 1.6), A(8.6, -2.2, 1.7), A(8.4, -5.0, 1.9), A(7.6, -6.7, 2.0)]
+BOOK_POD = [A(6.0, 1.0, 1.6), A(8.5, -1.4, 1.9), A(8.6, -3.5, 2.6), A(7.7, -5.0, 2.8)]
 LEFT_POD = [A(-4.0, 3.0, 2.2), A(-7.6, 0.8, 2.0), A(-9.0, -2.0, 2.6), A(-8.6, -3.7, 3.9)]
-PODS = ((EAR_POD, [2.6, 1.9, 1.5, 1.3, 1.45]), (BOOK_POD, [2.6, 1.9, 1.6, 1.6]), (LEFT_POD, [2.8, 2.0, 1.5, 1.5]))
+PODS = ((EAR_POD, [2.6, 1.9, 1.55, 1.45, 1.7]), (BOOK_POD, [2.6, 2.0, 1.8, 1.85]), (LEFT_POD, [2.8, 2.0, 1.6, 1.75]))
 
 
 # ------------------------------------------------------------------ mouths and eyes
@@ -167,7 +168,7 @@ def _mouth(f, rng, p, n, w, h, roll=0.0, teeth="human", lip=0.42, depth=None, to
     U, V = c * U + s * up, c * up - s * U
     L = Local(p, np.stack([U, V, n], 1))
     depth = depth or 0.8 * min(w, 2.4 * h) + 0.5
-    lip = max(lip, pick(0.3, 0.5))
+    lip = max(lip, pick(0.4, 0.55))
     N = 28
     T = np.linspace(0, 2 * math.pi, N + 1)
 
@@ -194,18 +195,18 @@ def _mouth(f, rng, p, n, w, h, roll=0.0, teeth="human", lip=0.42, depth=None, to
     b = max(w, h) + depth + 1.2
     f.sub(Func(hole, L.c - b, L.c + b), k=0.12)
     f.add(_limb([at(t, 1.05) for t in T], [lip * (1 + 0.14 * math.sin(7 * t + w)) for t in np.linspace(0, 2 * math.pi, 57)], 4), k=0.1)
-    if lip >= 0.4 and not config.FDM:                                              # puckers
-        m = int(2 * math.pi * math.hypot(w, h) / max(1.05, 1.9 * lip))
+    if lip >= 0.5 and not config.FDM:                                              # puckers
+        m = int(2 * math.pi * math.hypot(w, h) / max(1.05, 2.3 * lip))
         for j in range(m):
             t = 2 * math.pi * (j + rng.uniform(-0.25, 0.25)) / m
             o = _n(L.R @ rim(t))
             q = at(t, 1.05)
-            f.sub(_limb([q + (o * math.cos(e) + n * math.sin(e)) * lip * 1.18 for e in (0.35, 0.9, 1.45, 2.0, 2.5)], [0.12, 0.3 * lip + 0.04, 0.12], 2), k=0.35 * lip)
+            f.sub(_limb([q + (o * math.cos(e) + n * math.sin(e)) * lip * 1.18 for e in (0.35, 0.9, 1.45, 2.0, 2.5)], [0.12, 0.3 * lip + 0.04, 0.12], 2), k=0.5 * lip)
     if teeth:
         for sg in (-1, 1):
             ts = np.linspace(math.radians(18), math.radians(162), 13) * sg
             f.add(_limb([at(t, 0.93, -0.55 * lip - 0.15) for t in ts], [pick(0.26, 0.4)] * 2, 2), k=0.12)      # gum
-            tw = (0.62 if teeth == "human" else 0.72) * tooth * pick(1.0, 1.35)
+            tw = max((0.62 if teeth == "human" else 0.72) * tooth, pick(0.8, 1.3))
             arc = np.cumsum([0] + [np.linalg.norm(at(ts[i + 1], 0.86) - at(ts[i], 0.86)) for i in range(12)])
             m = max(2, int(arc[-1] / tw))
             for j in range(m):
@@ -218,9 +219,9 @@ def _mouth(f, rng, p, n, w, h, roll=0.0, teeth="human", lip=0.42, depth=None, to
                 sd = _n(np.cross(d, n))
                 if teeth == "human":
                     M = np.stack([sd, np.cross(d, sd), d], 1)
-                    f.add(Box(q + d * ln * 0.4, (tw * 0.41, max(pick(0.27, 0.5), 0.24 * tooth), ln * 0.62), 0.14 * min(1.0, tooth), M), k=0.03)
+                    f.add(Box(q + d * ln * 0.4, (tw * 0.41, max(pick(0.33, 0.54), 0.24 * tooth), ln * 0.62), 0.14 * min(1.0, tooth), M), k=0.03)
                 else:
-                    f.add(_limb([q - d * 0.2, q + d * ln * 0.5, q + d * ln], [tw * 0.42, tw * 0.34, pick(0.2, 0.5)], 3), k=0.05)
+                    f.add(_limb([q - d * 0.2, q + d * ln * 0.5, q + d * ln], [max(tw * 0.44, pick(0.42, 0.58)), pick(0.37, 0.56), pick(0.32, 0.53)], 3), k=0.05)
     if tongue:
         f.add(L.ell((0.1 * w, -0.5 * h, -0.5 * depth), (0.6 * w, 0.42 * h, 0.75 * depth)), k=0.1)
         f.sub(L.cone((0.1 * w, -0.02 * h, -0.8 * depth), (0.1 * w, -0.1 * h, 0.1), pick(0.14, 0.2)), k=0.12)
@@ -230,34 +231,32 @@ def _mouth(f, rng, p, n, w, h, roll=0.0, teeth="human", lip=0.42, depth=None, to
         ln = (2.0, 1.3, 1.7)[j]
         s0 = f.surface_point(q + n * 0.15 - A(0, 0, ln) - n * 1.5, n, 3.5)
         e = q - A(0, 0, ln) if s0 is None else s0
-        f.add(_limb([q, q * 0.5 + e * 0.5 + n * 0.1, e], [pick(0.27, 0.42), pick(0.24, 0.42), pick(0.3, 0.45)], 4), k=0.12)
+        f.add(_limb([q, q * 0.5 + e * 0.5 + n * 0.1, e], [pick(0.34, 0.54), pick(0.31, 0.54), pick(0.34, 0.54)], 4), k=0.12)
         f.add(Sphere(e, pick(0.4, 0.55)), k=0.1)
     return L
 
 
 def _eye(f, p, n, r, look=None, wide=0.7, roll=0.0):
-    """Lidded eye on the surface at p: ball, iris ring, drilled pupil, two thick lids with a crease above."""
+    """Lidded eye on the surface at p: ball, drilled pupil, two thick lids."""
     pick = config.fdm_pick
     n = _n(n)
     M = axes(n, (0.05, 0.1, 1.0)) @ rot_matrix(0, 0, roll)
     b = p + n * r * 0.12
-    f.add(Sphere(p - n * r * 0.35, r * 1.35), k=0.4)
-    f.sub(Sphere(b, r * 1.08), k=0.05)
+    f.add(Sphere(p - n * r * 0.38, r * 1.34), k=0.4)
+    f.sub(Sphere(b, r * 1.03), k=0.05)
     f.add(Sphere(b, r), k=0.0)
     d = n if look is None else _n(n * 0.9 + _n(look - b) * 0.8)
     if n @ d < 0.72:
         d = _n(n + d * 0.6)
-    w = max(0.3 * r, pick(0.27, 0.42))
+    w = max(0.3 * r, pick(0.35, 0.56))
     for s in (-1, 1):
         q = []
-        for a in np.linspace(-0.12, math.pi + 0.12, 9):
-            el = wide * (1.0 if s > 0 else 0.85) * max(0.0, math.sin(a))
+        for a in np.linspace(0.03, math.pi - 0.03, 9):
+            el = wide * pick(1.0, 1.25) * (1.0 if s > 0 else 0.85) * max(0.0, math.sin(a))
             o = _n(M[:, 0] * math.cos(a) * 1.0 + M[:, 1] * s * el + n * (0.12 + 0.62 * max(0.0, math.sin(a))))
-            q.append(b + o * r * 1.06)
-        f.add(_limb(q, [w * 0.8, w * (1.25 if s > 0 else 1.0), w * 0.8], 2), k=0.1)
-    if r > 0.75 and not config.FDM:                                                # iris
-        f.sub(Torus(b + d * r * 0.86, d, r * 0.5, 0.11), k=0.04)
-    f.sub(_limb([b + d * r * 0.55, b + d * r * 1.15], [max(0.24 * r, pick(0.17, 0.26))] * 2, 2), k=0.04)
+            q.append(b + o * r)
+        f.add(_limb(q, [w, w * (1.2 if s > 0 else 1.0), w], 2), k=0.16)
+    f.sub(_limb([b + d * (r * 1.02 - pick(0.4, 0.22)), b + d * r * 1.2], [max(0.3 * r, pick(0.22, 0.32))] * 2, 2), k=pick(0.1, 0.22))
 
 
 def _features(f, rng):
@@ -275,7 +274,7 @@ def _features(f, rng):
         (4.4, 138, 0, 1.8, 1.0, dict(teeth="human", roll=14, smile=0.4)),
         (8.4, 132, 0, 1.2, 1.0, dict(teeth="fang", roll=0)),
         (4.6, -152, 0, 1.9, 0.9, dict(teeth="human", roll=-10, smile=0.4)),
-        (8.0, -160, 0, 1.9, 1.7, dict(teeth="human", roll=0, lip=0.5)),            # the one with the foot in it
+        (8.0, -160, 0, 1.9, 1.7, dict(teeth="human", roll=0, lip=0.5)),            # the one with the arm in it
         (18.0, 40, 48, 1.15, 0.8, dict(teeth="human", roll=15)),
     ]
     eyes = [  # z, azimuth, elevation, radius
@@ -300,7 +299,7 @@ def _features(f, rng):
     for _ in range(900):                                                             # small ones crowd into the gaps
         z, az = rng.uniform(2.6, 18.5), rng.uniform(-180, 180)
         el = rng.uniform(-5, 10) + (45 if z > 17 else 0)
-        p, r = on(f, _mid(z), _dir(az, el), 0, 14), rng.uniform(0.42, 0.68) * config.fdm_pick(1.0, 1.25)
+        p, r = on(f, _mid(z), _dir(az, el), 0, 14), rng.uniform(0.5, 0.72) * config.fdm_pick(1.0, 1.4)
         if p[2] < 1.6 or np.linalg.norm((p - great) / A(5.8, 5, 4.8)) < 1 or any(np.linalg.norm(p - q) < d + r * 1.35 for q, d in taken):
             continue
         if np.linalg.norm((p - FRIAR)[:2]) < 3.6 and p[2] < 10:
@@ -308,18 +307,18 @@ def _features(f, rng):
         er.append((p, grad(p), r))
         taken.append((p, r * 1.3))
         small += 1
-        if small > config.fdm_pick(24, 14):
+        if small > config.fdm_pick(24, 6):
             break
     L = _great_mouth(f, rng, great)
-    foot = None
+    arm = None
     for i, (p, n, w, h, kw) in enumerate(mr):
         M = _mouth(f, rng, p, n, w, h, **kw)
         if i == 10:
-            foot = M
+            arm = M
     for p, n, r in er:
         front = p[1] < 1.0
         _eye(f, p, n, r, HEAD if front else p + n * 4 + rng.normal(0, 2.4, 3), rng.uniform(0.62, 0.95), rng.uniform(-25, 25))
-    _foot(f, foot)
+    _reach(f, arm)
     return L, taken
 
 
@@ -348,43 +347,35 @@ def _pod_mouths(f, rng):
     _mouth(f, rng, LEFT_POD[-1] + d * 1.2, d, 1.25, 0.95, roll=8, teeth="fang", lip=0.36, depth=1.4, tooth=0.8, tongue=True, swell=0.2)
     _eye(f, LEFT_POD[-2] + A(-0.3, -0.75, 1.0) * 1.2, A(-0.3, -0.7, 0.9), 0.65, HEAD)
     # the book, chewed from one corner
-    c = A(6.5, -8.9, 1.75)
+    c = A(5.7, -7.6, 2.0)
     B = Local(c, rot_matrix(0, -14, -28) @ rot_matrix(-12, 0, 0))
-    _mouth(f, rng, BOOK_POD[-1] + _n(A(-0.35, -0.9, 0.12)) * 1.2, A(-0.35, -0.9, 0.12), 1.7, 1.05, teeth="fang", lip=0.42, depth=1.7, tooth=0.85, swell=0.2)
-    f.add(B.box((0, 0, 0), (1.6, 2.1, 0.68), 0.12), k=0.03)
+    d = _n(A(-0.6, -0.78, -0.05))
+    p = BOOK_POD[-1] + d * 1.4
+    _mouth(f, rng, p, d, 1.75, 1.15, teeth="fang", lip=0.42, depth=1.7, tooth=0.85, swell=0.2)
+    f.add(B.box((0, 0, 0), (1.4, 1.95, 0.68), 0.12), k=0.03)
     for s in (-1, 1):
-        f.add(B.box((-0.05, 0, s * 0.68), (1.78, 2.25, pick(0.2, 0.3)), 0.08), k=0.02)
-    f.add(B.box((1.65, 0, 0), (0.2, 2.25, 0.8), 0.15), k=0.05)
+        f.add(B.box((-0.05, 0, s * 0.68), (1.58, 2.1, pick(0.31, 0.45)), 0.08), k=0.02)
+    f.add(B.box((1.45, 0, 0), (0.2, 2.1, 0.8), 0.15), k=0.05)
     if not config.FDM:
         for z in (-0.3, 0.0, 0.3):
-            f.sub(B.cone((-1.65, -2.1, z), (-1.65, 2.1, z), 0.09), k=0.03)
-            f.sub(B.cone((-1.6, -2.15, z), (1.4, -2.15, z), 0.09), k=0.03)
+            f.sub(B.cone((-1.44, -1.95, z), (-1.44, 1.95, z), 0.09), k=0.03)
+            f.sub(B.cone((-1.4, -1.99, z), (1.2, -1.99, z), 0.09), k=0.03)
     f.add(B.box((0, -0.35, 0.92), (0.2, 1.05, 0.14), 0.05), k=0.04)                      # cross on the cover
     f.add(B.box((0, -0.1, 0.92), (0.75, 0.2, 0.14), 0.05), k=0.04)
     for t in (-0.55, 0.05, 0.6):                                                      # upper teeth sunk in it
-        q = BOOK_POD[-1] + A(-0.45, -1.6, 0.95) + A(0.9, -0.35, 0) * t * 1.3
-        f.add(_limb([q + A(0, 0.35, 0.35), q, q + A(-0.1, -0.25, -0.75)], [pick(0.36, 0.55), pick(0.32, 0.52), pick(0.24, 0.5)], 3), k=0.05)
+        q = p + d * 0.25 + A(0, 0, 0.85) + A(0.79, -0.61, 0) * t * 1.5
+        f.add(_limb([q - d * 0.35 + A(0, 0, 0.3), q, q + d * 0.2 - A(0, 0, 0.75)], [pick(0.36, 0.55), pick(0.32, 0.52), pick(0.24, 0.5)], 3), k=0.05)
 
 
-def _foot(f, L):
-    """A sandalled foot and shin, sole up to the viewer's right, going down."""
+def _reach(f, L):
+    """An arm out of the mouth at the back, sleeve torn at the wrist, the fingers spread."""
     pick = config.fdm_pick
-    a, an = L.p((-0.1, 0.1, -1.6)), L.p((0.1, 0.35, 1.55))
-    hem = L.p((0.0, 0.15, 0.3))
-    f.add(_limb([a, L.p((0, 0.2, 0.9)), an], [1.05, 0.92, 0.72], 4), k=0.1)
-    f.add(_limb([a, hem, L.p((0, 0.2, 0.75))], [1.25, 1.2, 1.25], 4), k=0.06)                   # habit
-    F = _n(L.R @ A(0.35, 0.92, 0.3))
-    out = _n(an - a)
-    out = _n(out - F * (out @ F))                                                    # away from the shin: the sole
-    S = np.cross(F, out)
-    f.add(_limb([an - F * 0.45, an + F * 0.7, an + F * 2.1], [0.82, 0.78, 0.72], 4), k=0.2)
-    M = np.stack([S, F, out], 1)
-    f.add(Ellipsoid(an + F * 0.95 + out * 0.62, (1.0, 2.1, pick(0.34, 0.5)), M), k=0.05)      # sandal sole
-    for j in range(5):
-        q = an + F * (2.55 - 0.12 * j) + S * (0.72 - 0.36 * j)
-        f.add(_limb([q - F * 0.5, q + F * 0.32], [pick(0.27, 0.42) if j else 0.4] * 2, 2), k=0.05)
-    for t in (0.3, 1.5):
-        f.add(Torus(an + F * t + out * 0.05, F, 0.82, pick(0.24, 0.36)), k=0.05)
+    up = L.R.T @ A(0, 0, 1.0)
+    a, el, wr = L.p((0.3, -0.3, -1.6)), L.p((0.2, -0.1, 0.9)), L.p((0.0, 0.2, 1.3) + up * 1.5)
+    f.add(_limb([a, el, wr], [1.0, 0.92, pick(0.58, 0.66)], 5), k=0.1)
+    f.add(_limb([a, el * 0.6 + a * 0.4, el * 0.7 + wr * 0.3], [1.15, 1.15, 1.12], 4), k=0.06)          # sleeve
+    d = _n(L.R @ (up + A(-0.12, 0, 0.0)))
+    f.apply_ops(_hand(wr, d, -L.R[:, 2], (24, 8, 14, 30), spread=0.3, s=pick(1.16, 1.08), thumb=1))
 
 
 def _tongue(f, L):
@@ -392,16 +383,15 @@ def _tongue(f, L):
     pick = config.fdm_pick
     T = HEAD + A(0, 0.1, 1.95)
     P = [L.p((0.2, -0.9, -2.8)), L.p((-0.7, -1.1, -0.6)), L.p((-1.1, -1.5, 1.1)), T + A(2.1, 0.5, 0.75), T + A(0.7, -0.2, 0.4), T + A(-1.0, -0.4, -0.05), T + A(-2.35, -0.3, -0.75), T + A(-3.35, -0.3, -0.6), T + A(-3.9, -0.3, 0.3)]
-    W = [A(1, 0, 0), A(1, 0, 0), A(1, 0.1, 0), A(0.5, 0.85, 0), A(0.1, 1, 0), A(0, 1, 0.05), A(0, 1, 0), A(0, 1, 0), A(0, 1, 0)]
+    W = [A(1, 0, 0), A(1, 0, 0), A(1, 0.1, 0), A(0.75, -0.65, 0), A(0.1, -1, 0), A(0, -1, 0.05), A(0, -1, 0), A(0, -1, 0), A(0, -1, 0)]
     wd = (1.5, 1.4, 1.25, 1.2, 1.2, 1.15, 1.0, 0.75, 0.35)
     r = (1.0, 0.9, 0.8, 0.72, 0.68, 0.66, 0.62, 0.6, pick(0.5, 0.6))
     for s in (-1, 1):                                                                 # two fat edges, a groove between
         f.add(_limb([p + _n(A(w)) * s * q * 0.55 for p, w, q in zip(P, W, wd)], [x * (0.85 + 0.15 * q) for x, q in zip(r, wd)], 6), k=0.12)
     f.add(_limb([p - A(0, 0, 0.12) for p in P], [x * 0.85 for x in r], 6), k=0.2)
-    for s, j in ((1, 3), (-1, 5), (1, 6)):                                             # spittle running off it
-        q = P[j] + _n(A(W[j])) * s * wd[j] * 0.9 + A(0, 0, -0.2)
-        if s < 0:
-            f.add(_limb([q, q + A(0, -0.15, -0.9)], [pick(0.3, 0.45), pick(0.34, 0.5)], 3), k=0.15)
+    for j in (5, 7):                                                                   # spittle running off it
+        q = P[j] + _n(A(W[j])) * wd[j] * 0.9 + A(0, 0, -0.2)
+        f.add(_limb([q, q + A(0, -0.15, -0.9)], [pick(0.33, 0.52), pick(0.36, 0.54)], 3), k=0.15)
 
 
 def _skin(f, rng, seed, taken):
@@ -411,15 +401,15 @@ def _skin(f, rng, seed, taken):
     for _ in range(1500):
         z, az = rng.uniform(1.8, 18.8), rng.uniform(-180, 180)
         p = on(f, _mid(z), _dir(az, rng.uniform(-5, 10) + (40 if z > 17 else 0)), 0, 14)
-        r = rng.uniform(0.2, 0.42) * pick(1.0, 1.3)
+        r = rng.uniform(0.32, 0.5) * pick(1.0, 1.3)
         if p[2] < 1.2 or any(np.linalg.norm(p - q) < d + r for q, d in taken):
             continue
         if np.linalg.norm((p - FRIAR)[:2]) < 3.8 and p[2] < 12.5:
             continue
-        f.add(Ellipsoid(p, (r, r, r)), k=0.12)
+        f.add(Sphere(p - _n(p - _mid(z)) * r * 0.45, r), k=0.15)
         taken.append((p, r + 0.35))
         n += 1
-        if n > pick(110, 50):
+        if n > pick(90, 45):
             break
 
 
@@ -432,7 +422,7 @@ def _friar(f, seed):
     f.add(D.ell((0, 0.15, 5.3), (2.95, 1.65, 1.45)), k=0.6)
     # folds of the habit, pulled up by the arms
     for x, y, tx, ty in ((-1.5, -1.8, -2.5, -0.9), (-0.7, -2.15, -1.7, -1.3), (0.8, -2.15, 1.8, -1.25), (1.7, -1.7, 2.6, -0.8), (-2.2, -0.8, -3.0, -0.2), (2.3, -0.7, 3.1, -0.1), (0.1, -2.3, 0.3, -1.7)):
-        lm([(x, y, -0.1), (x * 0.95, y * 0.98, 2.4), (tx, ty, 5.6)], [0.42, 0.34, 0.24], 5, 0.25)
+        lm([(x, y, -0.1), (x * 0.95, y * 0.98, 2.4), (tx, ty, 5.6)], [0.46, 0.4, 0.34], 5, 0.3)
     # arms: elbows out and up, the wide sleeves fallen to them
     G = Local(HEAD, D.R @ rot_matrix(9, 5, 4))
     for s in (-1, 1):
@@ -444,13 +434,13 @@ def _friar(f, seed):
         f.add(_limb([el, el + d * 0.6, m], [1.12, 1.18, 1.3], 4), k=0.15)
         f.add(Torus(m, d, 0.98, pick(0.32, 0.42)), k=0.06)                              # cuff
         if not config.FDM:
-            f.sub(_limb([m + d * 0.55, m + d * 1.4], [0.85, 0.9], 2), k=0.1)
+            f.sub(_limb([m + d * 0.55, m + d * 1.4], [0.62, 0.66], 2), k=0.1)
         f.add(_limb([el + d * 0.4, wr], [0.72, pick(0.56, 0.62)], 4), k=0.06)
         for t in (-0.4, 0.25):                                                           # creases of the hanging sleeve
             q = sh * (0.45 - t * 0.5) + el * (0.55 + t * 0.5)
             f.add(_limb([q + A(0, -0.6, 0.9), q + A(0, -1.15, 0.0), q + A(0, -0.6, -0.95)], [0.2, 0.32, 0.24], 4), k=0.2)
         up = _n(G.R @ A(-s * 0.1, 0.3, 1.0))
-        f.apply_ops(_hand(wr, up, G.R @ A(-s, 0.05, 0), (16, 14, 14, 18), spread=0.1, s=0.98, thumb=1 if s > 0 else -1))
+        f.apply_ops(_hand(wr, up, G.R @ A(-s, 0.05, 0), (16, 14, 14, 18), spread=0.1, s=pick(1.12, 1.04), thumb=1 if s > 0 else -1))
     # cowl: a thick roll round the neck, the hood hanging behind
     f.add(_limb([D.p((0, 0, 6.0)), HEAD - A(0, 0, 1.2)], [1.15, 1.05], 3), k=0.2)
     for z, R, r in ((6.45, 1.55, 0.55), (5.95, 1.95, 0.5)):
@@ -459,17 +449,17 @@ def _friar(f, seed):
     f.add(D.ell((0, 2.0, 5.2), (1.4, 0.9, 1.5)), k=0.25)
     # cross on a cord
     for s in (-1, 1):
-        q = [on(f, D.p((x, 0.2, z)), D.R @ A(0, -1, 0), 0.08, 5) for x, z in ((s * 1.35, 5.7), (s * 0.85, 4.5), (0.0, 3.6))]
-        f.add(_limb(q, [pick(0.2, 0.36)] * 2, 5), k=0.05)
+        q = [on(f, D.p((x, 0.2, z)), D.R @ A(0, -1, 0), pick(0.08, -0.08), 5) for x, z in ((s * 1.35, 5.7), (s * 0.85, 4.5), (0.0, 3.6))]
+        f.add(_limb(q, [pick(0.25, 0.36)] * 2, 5), k=0.1)
     q = on(f, D.p((0, 0.2, 2.6)), D.R @ A(0, -1, 0), 0.12, 5)
-    f.add(Box(q, (0.24, 0.3, 1.0), 0.08, D.R), k=0.05)
-    f.add(Box(q + A(0, 0, 0.28), (0.68, 0.3, 0.24), 0.08, D.R), k=0.05)
+    f.add(Box(q, (pick(0.31, 0.5), pick(0.34, 0.5), 1.0), 0.08, D.R), k=0.05)
+    f.add(Box(q + A(0, 0, 0.28), (pick(0.72, 0.95), pick(0.34, 0.5), pick(0.31, 0.4)), 0.08, D.R), k=0.05)
     _friar_head(f, G)
 
 
 def _friar_head(f, G):
     pick = config.fdm_pick
-    lm = lambda q, r, n=5, k=0.1: f.add(_limb([G.p(x) for x in q], [max(x, pick(0.0, 0.42)) for x in r], n), k=k)  # noqa: E731
+    lm = lambda q, r, n=5, k=0.1: f.add(_limb([G.p(x) for x in q], [max(x, pick(0.0, 0.36)) for x in r], n), k=k)  # noqa: E731
     f.add(G.ell((0, 0.2, 0.35), (1.8, 1.95, 1.8)), k=0.15)
     f.add(G.ell((0, -0.55, -0.75), (1.42, 1.25, 1.3)), k=0.35)
     f.add(G.ell((0, -0.95, -1.75), (0.95, 0.85, 0.6)), k=0.3)                               # dropped jaw
@@ -481,13 +471,13 @@ def _friar_head(f, G):
             f.sub(_limb([G.p((s * 0.32, -1.95, 0.02)), G.p((s * 0.75, -1.98, 0.14)), G.p((s * 1.25, -1.6, 0.02))], [0.07, 0.1, 0.07], 4), k=0.04)
             for z in (0.32, -0.12):                                                        # crow's feet
                 f.sub(_limb([G.p((s * 1.25, -1.5, 0.1)), G.p((s * 1.62, -1.12, z))], [0.09, 0.05], 2), k=0.05)
-        lm([(s * 0.22, -1.8, 0.95), (s * 0.8, -1.78, 0.78), (s * 1.45, -1.2, 0.4)], [0.28, 0.32, 0.2], 4, 0.07)          # brows
+        lm([(s * 0.4, -1.74, 1.02), (s * 0.85, -1.74, 0.76), (s * 1.42, -1.2, 0.34)], [0.2, 0.3, 0.18], 4, 0.07)          # brows
         f.add(G.ell((s * 0.98, -1.38, -0.5), (0.62, 0.55, 0.5)), k=0.15)                       # cheeks
         lm([(s * 0.42, -1.95, -0.35), (s * 0.98, -1.72, -0.95), (s * 0.95, -1.5, -1.6)], [0.12, 0.17, 0.1], 4, 0.15)
     f.add(G.ell((0, -1.8, 0.12), (0.3, 0.45, 0.62)), k=0.12)
     f.add(G.ell((0, -2.08, -0.28), (0.5, 0.48, 0.38)), k=0.12)
     f.sub(G.ell((0, -1.85, -1.22), (0.64, 0.95, 0.66)), k=0.08)                             # the howl
-    f.add(_limb([G.p((0.68 * math.cos(a), -1.72 + 0.12 * math.cos(2 * a), -1.22 + 0.7 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 13)], [pick(0.19, 0.3)] * 2, 2), k=0.06)
+    f.add(_limb([G.p((0.68 * math.cos(a), -1.72 + 0.12 * math.cos(2 * a), -1.22 + 0.7 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 13)], [pick(0.24, 0.38)] * 2, 2), k=0.06)
     f.add(G.box((0, -1.62, -0.78), (0.42, 0.2, 0.17), 0.06), k=0.04)                          # upper teeth
     f.add(G.ell((0, -1.35, -1.68), (0.4, 0.6, 0.24)), k=0.06)                                # tongue
     if not config.FDM:
@@ -501,7 +491,7 @@ def _friar_head(f, G):
             c, s = math.cos(a), math.sin(a)                                             # a = 0: the back of the head
             e = 0.25 * math.sin(5 * j)
             lm([(1.42 * s, 0.2 + 1.55 * c, z0 + 0.12), (1.84 * s, 0.2 + 1.98 * c, 0.5 * (z0 + z1) + 0.15), (1.9 * math.sin(a + 0.1 * e), 0.2 + 2.02 * math.cos(a + 0.1 * e), z1 + e)],
-               [r * 0.8, r, r * 0.6], 4, 0.06)
+               [r * 0.8, r, r * 0.85], 4, 0.08)
 
 
 def _candlestick(g):
@@ -509,11 +499,11 @@ def _candlestick(g):
     L = Local(A(1.0, -9.7, 0.3), axes(_n(A(0.3, -0.05, 0.9))))
     g.add(L.cone((0, 0, -0.5), (0, 0, 2.2), pick(0.42, 0.55)), k=0.1)
     g.add(L.sphere((0, 0, 0.9), 0.68), k=0.1)
-    g.add(L.ell((0, 0, 2.2), (1.15, 1.15, pick(0.3, 0.5))), k=0.08)
+    g.add(L.ell((0, 0, 2.2), (1.15, 1.15, pick(0.46, 0.6))), k=0.08)
     g.add(L.cone((0, 0, 2.3), (0, 0, 4.1), 0.58, 0.54), k=0.08)
     for a, z in ((0.4, 2.9), (2.5, 3.3), (4.3, 2.8)):                                   # wax
         g.add(L.cone((0.55 * math.cos(a), 0.55 * math.sin(a), 4.0), (0.6 * math.cos(a), 0.6 * math.sin(a), z), 0.2, 0.28), k=0.08)
-    g.add(L.cone((0, 0, 4.4), (0.15, 0, 5.0), pick(0.27, 0.42)), k=0.08)
+    g.add(L.cone((0, 0, 4.4), (0.1, 0, 4.8), pick(0.33, 0.54)), k=0.08)
 
 
 def build(seed=2067):
@@ -557,15 +547,15 @@ if __name__ == "__main__":
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gibbering_mouther.py",
 #  "items": [
-#   {"id": "detail:gibbering_mouther", "name": "Gibbering Mouther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gibbering_mouther.jpg", "hp": 67, "armor_class": 9, "challenge": 2.0, "stat_block": "Gibbering Mouther (SRD 5.1)", "engraved": "HP 67",
+#   {"id": "detail:gibbering_mouther", "name": "Gibbering Mouther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/gibbering_mouther.jpg", "hp": 67, "armor_class": 9, "challenge": 2.0, "stat_block": "Gibbering Mouther (SRD 5.1)", "engraved": "HP 67",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],
 #     "damage": ["piercing"],
 #     "environment": ["astral-plane", "caves", "laboratory", "sewer", "underdark"],
-#     "features": ["eye stalks", "eyes", "mouths", "pseudopods", "slime puddle", "teeth", "tongues"],
-#     "gear": ["dropped dagger"],
-#     "pose": ["slumped mass crawling forward"],
+#     "features": ["doughy ground", "eyes", "friar victim", "long tongue", "mouths", "pseudopods", "swallowed arm", "teeth"],
+#     "gear": ["candlestick", "holy symbol", "prayer book"],
+#     "pose": ["rearing over a friar sunk in the floor, licking his bald crown"],
 #     "race": ["gibbering mouther"],
 #     "role": ["horror"],
 #     "weapons": ["bites", "blinding spittle"]}}
