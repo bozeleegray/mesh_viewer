@@ -66,7 +66,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/sazae_oni.py",
 #  "items": [
-#   {"id": "detail:sazae_oni", "name": "Sazae-oni", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.1, "preview": "dnd-minis/previews/detail/sazae_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:sazae_oni", "name": "Sazae-oni", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.1, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

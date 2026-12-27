@@ -599,16 +599,3 @@ def gable_roof(w, d, hw, rng, pitch=45.0, kind="shingle", oe=2.6, og=2.0, t=T, g
 def _halfspace_y(s, y0):
     big = 500
     return box(-big, big, y0, big, -big, big) if s > 0 else box(-big, big, -big, y0, -big, big)
-
-
-def vgroove(p, q, n, dep, up=0.8):
-    """V-shaped cutter along the surface segment p-q with outward unit normal n: 45-degree flanks,
-    2 * dep wide at the surface, apex dep under it (no thin side walls)."""
-    p, q, n = np.asarray(p, float), np.asarray(q, float), np.asarray(n, float)
-    d = (q - p) / np.linalg.norm(q - p)
-    e = np.cross(n, d)
-    w = dep + up
-    pts = []
-    for c in (p, q):
-        pts += [tuple(c - n * dep), tuple(c + n * up + e * w), tuple(c + n * up - e * w)]
-    return Manifold.hull_points(pts)

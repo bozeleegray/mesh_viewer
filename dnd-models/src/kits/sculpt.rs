@@ -6,7 +6,7 @@ use crate::geom::{linspace, v, M3, V3};
 use crate::kits::human::grad;
 pub use crate::kits::place::{two_bone, Disc, Local, Union};
 pub use crate::kits::undead::{relief, spline};
-use crate::sdf::{add, ops_bounds, Field, Func, Op, Prim, Tube};
+use crate::sdf::{add, ops_bounds, Ellipsoid, Field, Func, Op, Prim, Tube};
 use crate::{Cfg, Manifold, Result};
 
 pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
@@ -162,5 +162,39 @@ impl Profile {
         let lo = self.0.iter().map(|k| v(k[3] - k[1], k[4] - k[2], k[0])).reduce(V3::min).expect("no rows");
         let hi = self.0.iter().map(|k| v(k[3] + k[1], k[4] + k[2], k[0])).reduce(V3::max).expect("no rows");
         (lo - V3::splat(pad), hi + V3::splat(pad))
+    }
+}
+
+/// Faceted stone: the smooth intersection of n random planes set round an ellipsoid (`Facet` of `galeb_duhr.py`).
+pub struct Boulder {
+    core: Ellipsoid,
+    planes: Vec<(V3, f64)>,
+    k: f64,
+}
+
+impl Boulder {
+    pub fn new(c: V3, radii: V3, turn: M3, seed: u64, n: usize, k: f64) -> Boulder {
+        let mut rng = crate::rng::Rng::new(seed);
+        // spread the planes evenly, then shake them
+        let start = rng.uniform(0.0, 6.28);
+        let normal = |i: usize, rng: &mut crate::rng::Rng| {
+            let i = i as f64 + 0.5;
+            let z = 1.0 - 2.0 * i / n as f64;
+            let (r, a) = ((1.0 - z * z).sqrt(), std::f64::consts::PI * (1.0 + 5.0_f64.sqrt()) * i + start);
+            (v(r * a.cos(), r * a.sin(), z) + rng.normal3(0.0, 0.22)).unit()
+        };
+        let normals: Vec<V3> = (0..n).map(|i| normal(i, &mut rng)).collect();
+        let planes = normals.iter().map(|q| (turn * *q, q.zip(radii, |a, b| a * b).len() * rng.uniform(0.8, 0.95))).collect();
+        Boulder { core: Ellipsoid(c, radii * 1.04, turn), planes, k: 0.45 * k }
+    }
+}
+
+impl Prim for Boulder {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.core.bbox();
+        (lo - V3::splat(0.3), hi + V3::splat(0.3))
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.planes.iter().fold(self.core.at(p), |d, (n, o)| crate::sdf::smax(d, n.dot(p - self.core.0) - o, self.k))
     }
 }

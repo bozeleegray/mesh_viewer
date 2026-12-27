@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/will_o_wisp.py",
 #  "items": [
-#   {"id": "detail:will_o_wisp", "name": "Will-o'-Wisp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/will_o_wisp.jpg", "hp": 22, "armor_class": 19, "challenge": 2.0, "stat_block": "Will-o'-Wisp (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:will_o_wisp", "name": "Will-o'-Wisp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "hp": 22, "armor_class": 19, "challenge": 2.0, "stat_block": "Will-o'-Wisp (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

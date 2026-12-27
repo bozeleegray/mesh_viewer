@@ -6,7 +6,8 @@
     python build_detail.py --no-render ooze
 
 The base underside is engraved with the name and hit points (detailkit/engrave.py).
-STLs go to ../stl/detail/<key>.stl (git-ignored) with <key>.tags.json ID tags beside them (tagging.py); four-view sheets to ../previews/detail/<key>.jpg.
+STLs go to ../stl/detail/<key>.stl (git-ignored) with <key>.tags.json ID tags beside them (tagging.py); four-view sheets to ../previews/detail/<key>.jpg,
+or ../previews/rust/<key>.jpg (git-ignored) for a model written in Rust.
 Exits with status 1 if any model fails validation.
 """
 import argparse
@@ -24,6 +25,7 @@ sys.path.insert(0, HERE)
 from detailkit import config  # noqa: E402
 from detailkit.bases import base_dims  # noqa: E402
 from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, HP, add_arguments, engrave  # noqa: E402
+from detailkit import rustmodel  # noqa: E402
 from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 import embedded  # noqa: E402
@@ -96,10 +98,15 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "ice_fisher": "detailed.ice_fisher",
           "baker": "detailed.baker",
           "fishmonger": "detailed.fishmonger",
+          "goatherd": "detailed.goatherd",
+          "lift_operator": "detailed.lift_operator",
           "miller": "detailed.miller",
+          "sauna_keeper": "detailed.sauna_keeper",
+          "village_chaplain": "detailed.village_chaplain",
           "retired_sailor": "detailed.retired_sailor",
           "harbor_master": "detailed.harbor_master",
           "swineherd": "detailed.swineherd",
+          "stonemason": "detailed.stonemason",
           "gem_cutter": "detailed.gem_cutter",
           "duergar_runesmith": "detailed.duergar_runesmith",
           "cooper": "detailed.cooper", "librarian": "detailed.librarian", "baboon": "detailed.baboon",
@@ -690,7 +697,7 @@ def main(argv=None):
         if not ok:
             failed.append(k)
         if not a.no_render:
-            pdir = os.path.join(HERE, "..", "previews", "detail")
+            pdir = rustmodel.preview_dir(os.path.join(HERE, "..", "previews"), "detail", k)
             os.makedirs(pdir, exist_ok=True)
             note = f"{rep['tris']:,} triangles, {meta['diam']:.0f} mm base, {a.quality}{', FDM' if a.fdm else ''}"
             four_view_sheet(m, meta["name"], os.path.join(pdir, f"{k}{suffix}.jpg"), color=meta["color"], note=note)

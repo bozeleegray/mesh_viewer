@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/androsphinx.py",
 #  "items": [
-#   {"id": "detail:androsphinx", "name": "Androsphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/androsphinx.jpg", "hp": 199, "armor_class": 17, "challenge": 17.0, "stat_block": "Androsphinx (SRD 5.1)", "engraved": "HP 199",
+#   {"id": "detail:androsphinx", "name": "Androsphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 199, "armor_class": 17, "challenge": 17.0, "stat_block": "Androsphinx (SRD 5.1)", "engraved": "HP 199",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/polar_bear.py",
 #  "items": [
-#   {"id": "detail:polar_bear", "name": "Polar Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/polar_bear.jpg", "hp": 42, "armor_class": 12, "challenge": 2.0, "stat_block": "Polar Bear (SRD 5.1)", "engraved": "HP 42",
+#   {"id": "detail:polar_bear", "name": "Polar Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.0, "hp": 42, "armor_class": 12, "challenge": 2.0, "stat_block": "Polar Bear (SRD 5.1)", "engraved": "HP 42",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

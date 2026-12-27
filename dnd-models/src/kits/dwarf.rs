@@ -8,6 +8,11 @@ use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere
 use crate::Cfg;
 use std::f64::consts::PI;
 
+/// The proportions of a dwarf (`DWARF`), for the rest of a pose.
+pub fn dwarf() -> pose::Pose {
+    pose::Pose { head_scale: 1.16, torso_mul: 0.84, leg_mul: 0.58, arm_mul: 0.8, span_mul: 1.22, ..Default::default() }
+}
+
 /// Dwarven face: heavy brow, deep-set eyes, bulbous nose, broad cheekbones, bushy brows. Returns ops.
 pub fn dwarf_face_ops(cfg: &Cfg, jt: &Joints) -> Vec<Op> {
     let (hs, rr) = (jt.hs, jt.rh);

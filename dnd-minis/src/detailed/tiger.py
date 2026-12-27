@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tiger.py",
 #  "items": [
-#   {"id": "detail:tiger", "name": "Tiger", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/tiger.jpg", "hp": 37, "armor_class": 12, "challenge": 1.0, "stat_block": "Tiger (SRD 5.1)", "engraved": "HP 37",
+#   {"id": "detail:tiger", "name": "Tiger", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 18.0, "hp": 37, "armor_class": 12, "challenge": 1.0, "stat_block": "Tiger (SRD 5.1)", "engraved": "HP 37",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

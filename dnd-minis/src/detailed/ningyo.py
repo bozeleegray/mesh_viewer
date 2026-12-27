@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ningyo.py",
 #  "items": [
-#   {"id": "detail:ningyo", "name": "Ningyo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/ningyo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:ningyo", "name": "Ningyo", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

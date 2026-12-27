@@ -51,7 +51,7 @@ def crust_fn(seed, amp=0.12, crack=0.14, cell=1.1):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/magma_mephit.py",
 #  "items": [
-#   {"id": "detail:magma_mephit", "name": "Magma Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/magma_mephit.jpg", "hp": 22, "armor_class": 11, "challenge": 0.5, "stat_block": "Magma Mephit (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:magma_mephit", "name": "Magma Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "hp": 22, "armor_class": 11, "challenge": 0.5, "stat_block": "Magma Mephit (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

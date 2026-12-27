@@ -2,6 +2,7 @@
 use crate::Cfg;
 use crate::geom::{M3, V3, basis, interp, v};
 use crate::kits::common::arclen;
+use crate::kits::monster::undead::rf;
 use crate::kits::parts::Slab;
 use crate::kits::place::Local;
 use crate::kits::undead::spline;
@@ -47,17 +48,17 @@ pub fn spine_ops(cfg: &Cfg, pts: &[V3], back: V3, r_lo: f64, r_hi: f64, pitch: f
         let p = V3(std::array::from_fn(|k| interp(si, &s, &q.iter().map(|q| q[k]).collect::<Vec<_>>())));
         let j = s.partition_point(|&x| x < si).clamp(1, q.len() - 1);
         let tg = (q[j] - q[j - 1]).unit();
-        let rb = (r_lo + (r_hi - r_lo) * t).max(cfg.r_feature(0.45));
+        let rb = (r_lo + (r_hi - r_lo) * t).max(rf(cfg, 0.45));
         let m = basis(tg, back);
         ops.push(add(Ellipsoid(p, v(rb, rb * 0.82, pitch * 0.36), m), 0.08)); // vertebral body
         if 0 < i && i < n {
             let (b, a) = (m.0[1], m.0[0]);
-            ops.push(add(Cone(p + b * rb * 0.5, p + b * (rb + 0.65) - tg * 0.3, cfg.r_feature(0.27), cfg.r_feature(0.2)), 0.08)); // spinous
+            ops.push(add(Cone(p + b * rb * 0.5, p + b * (rb + 0.65) - tg * 0.3, rf(cfg, 0.27), rf(cfg, 0.2)), 0.08)); // spinous
             if t < 0.82 {
                 for sx in [-1.0, 1.0] {
                     // transverse processes
                     ops.push(add(
-                        Cone(p + a * sx * rb * 0.5, p + a * sx * (rb + 0.4) + b * 0.25, cfg.r_feature(0.22), cfg.r_feature(0.18)),
+                        Cone(p + a * sx * rb * 0.5, p + a * sx * (rb + 0.4) + b * 0.25, rf(cfg, 0.22), rf(cfg, 0.18)),
                         0.06,
                     ));
                 }
@@ -66,18 +67,36 @@ pub fn spine_ops(cfg: &Cfg, pts: &[V3], back: V3, r_lo: f64, r_hi: f64, pitch: f
     }
     ops.push(tube_op(
         &q.iter().step_by(8).copied().chain(q.last().copied()).collect::<Vec<_>>(),
-        cfg.r_feature(r_lo * 0.62),
-        cfg.r_feature(r_hi * 0.66),
+        rf(cfg, r_lo * 0.62),
+        rf(cfg, r_hi * 0.66),
         0.1,
     )); // disc core: keeps the column one body
     ops
 }
 
-/// Rib cage, sternum, clavicles and scapulae in the chest frame (local -Y forward, spine at local y = +1.45). droop > 0 slopes each bony rib down from the spine toward the front (more on the lower ribs) so the costal cartilage climbs back up to the sternum, as in a real thorax; 0 keeps the original level hoops. curved_scapula: shoulder blades curved round the back of the thorax (ScapulaShell) with a bowed medial border, a thickened lateral border, the spine standing proud to a flat acromion over the shoulder joint and a coracoid process hooking forward under the clavicle; False keeps the flat triangular slabs. Returns (ops, info) with the shoulder joints and the spine path through the thorax.
+/// Rib cage, sternum, clavicles and flat scapulae in the chest frame (local -Y forward, spine at local y = +1.45).
+/// droop > 0 slopes each bony rib down from the spine toward the front (more on the lower ribs) so the costal cartilage
+/// climbs back up to the sternum, as in a real thorax; 0 keeps the original level hoops.
 pub fn ribcage_ops(cfg: &Cfg, c: V3, r: M3, s: f64, rr: f64, droop: f64) -> Vec<Op> {
+    ribcage_with(cfg, c, r, s, rr, droop, |cfg, l, sx, th| {
+        let p = |q: V3| l.p(q[0], q[1], q[2]);
+        let tri = [p(v(sx * 0.85, 2.08, 2.4)), p(v(sx * 2.85, 0.95, 2.55)), p(v(sx * 1.3, 2.02, -0.75))];
+        let blade = add(Slab(tri, th), 0.12);
+        let spine = tube_op(
+            &[p(v(sx * 0.95, 2.18, 1.75)), p(v(sx * 2.0, 1.75, 2.2)), p(v(sx * 2.9, 0.95, 2.55))],
+            rf(cfg, 0.3),
+            rf(cfg, 0.3),
+            0.1,
+        ); // spine of scapula
+        vec![blade, spine]
+    })
+}
+
+/// The same with other shoulder blades: `scapula(cfg, frame, sx, thickness)`.
+pub fn ribcage_with(cfg: &Cfg, c: V3, r: M3, s: f64, rr: f64, droop: f64, scapula: impl Fn(&Cfg, &Local, f64, f64) -> Vec<Op>) -> Vec<Op> {
     let l = Local::new(c, r, s);
     let p = |q: V3| l.p(q[0], q[1], q[2]);
-    let rr = cfg.r_feature(rr);
+    let rr = rf(cfg, rr);
     let mut ops = Vec::new();
     for i in 0..6 {
         let z0 = 2.5 - 0.98 * i as f64;
@@ -94,41 +113,34 @@ pub fn ribcage_ops(cfg: &Cfg, c: V3, r: M3, s: f64, rr: f64, droop: f64) -> Vec<
                     v(sx * 0.95, -1.88, zs - 0.05 - dr * 0.35),
                     v(sx * 0.3, -2.0, zs),
                 ]);
-                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, cfg.r_feature(rr * 0.85), 0.06));
+                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, rf(cfg, rr * 0.85), 0.06));
             } else if i == 4 {
                 pts.extend([
                     v(sx * 2.0 * w, -1.25 * d, z0 - 1.05 - dr * 0.6),
                     v(sx * 1.1, -1.8, -1.85 - dr * 0.25),
                     v(sx * 0.3, -2.0, -1.05),
                 ]);
-                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, cfg.r_feature(rr * 0.8), 0.06));
+                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, rf(cfg, rr * 0.8), 0.06));
             } else {
                 // floating rib
                 pts.push(v(sx * 1.9 * w, -0.7, z0 - 0.85 - dr * 0.6));
-                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, cfg.r_feature(rr * 0.75), 0.06));
+                ops.push(tube_op(&pts.iter().map(|&q| p(q)).collect::<Vec<_>>(), rr, rf(cfg, rr * 0.75), 0.06));
             }
         }
     }
     // sternum: manubrium, body, xiphoid
     ops.push(add(l.ell([0.0, -2.0, 1.85], [0.62, 0.36, 0.45]), 0.15));
     ops.push(add(l.ell([0.0, -2.05, 0.35], [0.42, 0.36, 1.45]), 0.2));
-    ops.push(add(l.cone([0.0, -2.05, -1.05], [0.0, -1.9, -1.6], 0.24 / s * 1.1, cfg.r_feature(0.2) / s), 0.1));
+    ops.push(add(l.cone([0.0, -2.05, -1.05], [0.0, -1.9, -1.6], 0.24 / s * 1.1, rf(cfg, 0.2) / s), 0.1));
     let th = cfg.pick(0.78, 1.1);
     for sx in [-1.0, 1.0] {
         ops.push(tube_op(
             &[p(v(sx * 0.55, -2.0, 2.15)), p(v(sx * 1.6, -1.75, 2.6)), p(v(sx * 2.9, -0.6, 2.72))],
-            cfg.r_feature(0.33),
-            cfg.r_feature(0.33),
+            rf(cfg, 0.33),
+            rf(cfg, 0.33),
             0.1,
         )); // clavicle
-        let tri = [p(v(sx * 0.85, 2.08, 2.4)), p(v(sx * 2.85, 0.95, 2.55)), p(v(sx * 1.3, 2.02, -0.75))];
-        ops.push(add(Slab(tri, th), 0.12)); // scapula blade
-        ops.push(tube_op(
-            &[p(v(sx * 0.95, 2.18, 1.75)), p(v(sx * 2.0, 1.75, 2.2)), p(v(sx * 2.9, 0.95, 2.55))],
-            cfg.r_feature(0.3),
-            cfg.r_feature(0.3),
-            0.1,
-        )); // spine of scapula
+        ops.extend(scapula(cfg, &l, sx, th));
         ops.push(add(Sphere(p(v(sx * 2.95, 0.15, 2.45)), 0.42), 0.15)); // acromion / glenoid
     }
     ops
@@ -157,7 +169,7 @@ pub fn long_bone_ops(cfg: &Cfg, a: V3, b: V3, r: f64, side: V3, top: &str, botto
     let side = (side - d * side.dot(d)).unit();
     let m = (a + b) / 2.0;
     let r = cfg.r_haft(r);
-    let rw = cfg.r_feature(r * 0.82); // waist of the shaft
+    let rw = rf(cfg, r * 0.82); // waist of the shaft
     let mut ops = vec![add(Cone(a + d * r * 0.5, m, r, rw), 0.0), add(Cone(m, b - d * r * 0.5, rw, r), 0.0)];
     ops.extend(joint_end(a, d, side, r, top));
     ops.extend(joint_end(b, -d, side, r, bottom));

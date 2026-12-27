@@ -11,7 +11,7 @@ from manifold3d import CrossSection, Manifold
 from detailkit import config
 from detailkit.config import fdm_pick
 from village.capital_houses import win
-from village.vkit import CLEAR, D, U, _ccw, box, cyl, opening_cut
+from village.vkit import D, U, _ccw, box, cyl, opening_cut
 
 
 def _height(kind, R, H=None):
@@ -102,45 +102,6 @@ def drum(x, y, z0, R, h, t=2.4, windows=8, win_w=3.4, win_h=6.5, win_z=None, cor
     return result.translate((x, y, 0))
 
 
-def seat_plug(x, y, z, r_bore, depth=3.0):
-    """Plug that drops into a drum bore. (x, y): bore axis; z: top of the drum; r_bore: bore radius;
-    depth: plug length. Returns (plug, cavity); the caller subtracts the cavity (a 45-degree cone, so the
-    plug prints on its bottom face without supports) from the union of plug and dome."""
-    rp = r_bore - CLEAR
-    plug = cyl(x, y, z - depth, rp, depth + 0.01, config.seg(96))
-    rc = rp - 2.0
-    cavity = Manifold.revolve(CrossSection([_ccw([(0.0, -0.01), (rc, -0.01), (0.0, rc)])]),
-                              config.seg(96)).translate((x, y, z - depth))
-    return plug, cavity
-
-
-def lantern(x, y, z0, r=3.2, h=6.0, openings=4):
-    """Lantern with blind arched openings and a cap. (x, y, z0): centre of the base; r: radius; h: height
-    of the shaft; openings: number of arched openings. The lantern's top (where a finial goes) is at
-    z0 + h + 3.0."""
-    lan = cyl(0, 0, z0, r, h, config.seg(48))
-    cuts = [opening_cut(win("arch", 0.0, z0 + 1.6, fdm_pick(1.8, 2.0), 3.6), t=fdm_pick(-1.8, -2.4))
-            .translate((0, -r, 0)).rotate((0, 0, 360.0 / openings * k)) for k in range(openings)]
-    lan = D(lan, cuts)
-    cap = Manifold.revolve(CrossSection([_ccw([(0, z0 + h), (r + 0.6, z0 + h), (r + 0.6, z0 + h + fdm_pick(0.6, 1.2)),
-                                               (r * 0.5, z0 + h + 3.0), (0.0, z0 + h + 3.0)])]), config.seg(48))
-    return U([lan, cap]).translate((x, y, 0))
-
-
-def finial(x, y, z, kind="ball_spike", s=1.0):
-    """Finial standing on z at (x, y). kind: "ball_spike" or "orbs" (stacked orbs on a stem); s: scale."""
-    if kind == "ball_spike":
-        ball = Manifold.sphere(0.9 * s, config.seg(24)).translate((x, y, z + 0.6 * s))
-        spike = cyl(x, y, z + 0.8 * s, fdm_pick(0.5, 0.6), 3.0 * s, config.seg(16))
-        return U([ball, spike])
-    if kind == "orbs":
-        stem = cyl(x, y, z - 0.4, fdm_pick(0.5, 0.6), 2.6 * s, config.seg(16))
-        o1 = Manifold.sphere(fdm_pick(0.8, 0.9) * s, config.seg(16)).translate((x, y, z + 1.4 * s))
-        o2 = Manifold.sphere(fdm_pick(0.6, 0.7) * s, config.seg(16)).translate((x, y, z + 2.6 * s))
-        return U([stem, o1, o2])
-    raise ValueError(f"unknown finial kind {kind!r}")
-
-
 def ribs(x, y, z0, R, kind, H=None, n=8, w=None):
     """Raised ribs over a dome. (x, y, z0): centre of the springing circle; R, kind, H: as dome_solid;
     n: number of ribs; w: rib width (default fdm_pick(1.0, 1.3))."""
@@ -151,31 +112,3 @@ def ribs(x, y, z0, R, kind, H=None, n=8, w=None):
     shell = (outer - inner) ^ box(-3 * R, 3 * R, -3 * R, 3 * R, 0.3, 0.86 * top)
     rs = [shell ^ box(-w / 2, w / 2, 0, 3 * R, -1, 3 * top).rotate((0, 0, 360.0 / n * k)) for k in range(n)]
     return U(rs).translate((x, y, z0))
-
-
-def dome_cap(x, y, zt, r_bore, R, kind="hemi", H=None, n_ribs=0, lantern_r=None, lantern_h=6.0,
-             finial_kind="ball_spike", plug_depth=3.0):
-    """Complete removable dome seated on a drum. (x, y): drum axis; zt: top of the drum; r_bore: drum bore
-    radius; R: dome radius; kind, H: as dome_solid; n_ribs: number of ribs (0 for none); lantern_r,
-    lantern_h: lantern radius (None for no lantern) and shaft height; finial_kind: finial kind or None;
-    plug_depth: plug length. Parts: plug, 45-degree foot flare, dome, ribs, lantern and finial."""
-    plug, cavity = seat_plug(0, 0, zt, r_bore, plug_depth)
-    parts = [plug]
-    if R > r_bore:
-        z0 = zt + (R - r_bore)
-        parts.append(Manifold.revolve(CrossSection([_ccw([(0.0, zt - 0.01), (r_bore, zt - 0.01), (R, z0),
-                                                          (0.0, z0)])]), config.seg(96)))
-    else:
-        z0 = zt
-    parts.append(dome_solid(kind, 0, 0, z0, R, H))
-    if n_ribs > 0:
-        parts.append(ribs(0, 0, z0, R, kind, H, n=n_ribs))
-    top = z0 + _height(kind, R, H)
-    if lantern_r:
-        parts.append(lantern(0, 0, top - 1.2, lantern_r, lantern_h))
-        ftop = top - 1.2 + lantern_h + 3.0
-    else:
-        ftop = top - 0.2
-    if finial_kind:
-        parts.append(finial(0, 0, ftop, finial_kind))
-    return D(U(parts), [cavity]).translate((x, y, 0))

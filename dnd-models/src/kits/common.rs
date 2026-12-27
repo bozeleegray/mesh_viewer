@@ -1,9 +1,9 @@
 //! What the figures built straight into one field over their base have in common, and small parts from the figures that
 //! first used them: `_FlatEllipse` (`faerie_dragon.py`), `tube_chunks` (`undead.py`), `Blade` (`human.py`), `Local` (`sdf.py`).
-use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{basis, v, M3, V3};
+use crate::bases::{Style, base_dims, textured_base};
+use crate::geom::{M3, V3, basis, v};
 use crate::noise::Noise3;
-use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube, add, sub};
 use crate::{Cfg, Manifold, Result};
 use std::sync::Arc;
 
@@ -11,24 +11,49 @@ use std::sync::Arc;
 pub fn clip(f: &mut Field, h: f64, r: f64) {
     f.map(|p, d| {
         let d = d.max(h - 0.6 - p[2]).max(p[0].hypot(p[1]) - r);
-        if d == 0.0 {
-            1e-4
-        } else {
-            d
-        }
+        if d == 0.0 { 1e-4 } else { d }
     });
 }
 
+/// `clip`, for a field that goes on into the mesher.
+pub fn clipped(mut f: Field, h: f64, r: f64) -> Field {
+    clip(&mut f, h, r);
+    f
+}
+
+/// The solid without its parts of at most `least` mm3.
+pub fn parts_over(m: Manifold, least: f64) -> Manifold {
+    let mut all = m.decompose();
+    if all.len() > 1 {
+        all.retain(|p| p.volume() > least);
+    }
+    Manifold::batch_union(&all)
+}
+
+/// The solid without crumbs: its parts of more than 1 mm3.
+pub fn whole(m: Manifold) -> Manifold {
+    parts_over(m, 1.0)
+}
+
 /// The figure in the field, clipped, without crumbs, joined with a textured base.
-pub fn on_base(cfg: &Cfg, mut f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
+pub fn on_base(cfg: &Cfg, f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
     let (_, h, r_top) = base_dims(diam);
-    clip(&mut f, h, r_top - 0.3);
-    let mut all = f.to_solid()?.decompose();
+    let mut all = clipped(f, h, r_top - 0.3).to_solid()?.decompose();
     if all.len() > 1 {
         all.retain(|p| p.volume() > 1.0);
     }
     all.push(textured_base(diam, style, seed, cfg)?);
     Ok(Manifold::batch_union(&all))
+}
+
+/// Without the crumbs: only the parts of more than `min` mm3, unless there is just one.
+pub fn over(m: Manifold, min: f64) -> Manifold {
+    let mut all = m.decompose();
+    if all.len() < 2 {
+        return m;
+    }
+    all.retain(|p| p.volume() > min);
+    Manifold::batch_union(&all)
 }
 
 /// The largest connected part.
@@ -170,11 +195,7 @@ pub fn frames(pts: &[V3]) -> (Vec<V3>, Vec<V3>, Vec<V3>) {
 pub fn nearest(pts: &[V3], p: V3) -> (usize, f64) {
     let near = pts.iter().enumerate().fold((0, f64::INFINITY), |(j, b), (i, q)| {
         let d = (p - *q).dot(p - *q);
-        if d < b {
-            (i, d)
-        } else {
-            (j, b)
-        }
+        if d < b { (i, d) } else { (j, b) }
     });
     (near.0, near.1.sqrt())
 }
@@ -208,4 +229,131 @@ pub fn leaf(cfg: &Cfg, c: V3, nrm: V3, ax: V3, size: f64) -> [Op; 2] {
         add(Ellipsoid(c + ax * size * 0.8, v(size * 0.55, size, t), M3([sd, ax, n])), 0.06),
         add(Cone(c, c + ax * size * 1.8, t * 0.9, cfg.r_feature(0.2)), 0.04),
     ]
+}
+
+/// Sum of noises, each times its amplitude, as a function that parts can keep: `Displace(p, grain([(0.05, &nz)]), 0.05)`.
+pub fn grain<const N: usize>(parts: [(f64, &Arc<Noise3>); N]) -> impl Fn(V3) -> f64 + Send + Sync + Clone + 'static {
+    let parts = parts.map(|(a, n)| (a, n.clone()));
+    move |p| parts.iter().map(|(a, n)| a * n.at(p)).sum()
+}
+
+/// Without the loose parts: only those of more than `min` mm3 that reach below z, unless there is just one.
+pub fn grounded(m: Manifold, min: f64, z: f64) -> Manifold {
+    let all = m.decompose();
+    if all.len() < 2 {
+        return m;
+    }
+    Manifold::batch_union(
+        &all.into_iter().filter(|q| q.volume() > min && q.bounding_box().is_some_and(|b| b.min()[2] < z)).collect::<Vec<_>>(),
+    )
+}
+
+/// Coefficients, constant term first, of the polynomial of degree N - 1 that fits the points (x, y) best (`np.polyfit`).
+pub fn polyfit<const N: usize>(points: impl Iterator<Item = (f64, f64)>) -> [f64; N] {
+    let mut a = [[0.0; N]; N];
+    let mut b = [0.0; N];
+    for (x, y) in points {
+        for i in 0..N {
+            b[i] += y * x.powi(i as i32);
+            (0..N).for_each(|j| a[i][j] += x.powi((i + j) as i32));
+        }
+    }
+    for i in 0..N {
+        let p = (i..N).max_by(|&p, &q| a[p][i].abs().total_cmp(&a[q][i].abs())).unwrap_or(i);
+        a.swap(i, p);
+        b.swap(i, p);
+        for r in 0..N {
+            if r != i {
+                let f = a[r][i] / a[i][i];
+                (i..N).for_each(|c| a[r][c] -= f * a[i][c]);
+                b[r] -= f * b[i];
+            }
+        }
+    }
+    std::array::from_fn(|i| b[i] / a[i][i])
+}
+
+/// Value at x of a polynomial, constant term first.
+pub fn polyval(c: &[f64], x: f64) -> f64 {
+    c.iter().rev().fold(0.0, |s, c| s * x + c)
+}
+
+/// Smooth line through samples: the cubic that fits them best, at n points.
+pub fn cubic_line(pts: &[V3], n: usize) -> Vec<V3> {
+    let last = (pts.len() - 1) as f64;
+    let co: [[f64; 4]; 3] = std::array::from_fn(|k| polyfit(pts.iter().enumerate().map(|(i, p)| (i as f64 / last, p[k]))));
+    (0..n).map(|i| V3(co.map(|c| polyval(&c, i as f64 / (n - 1) as f64)))).collect()
+}
+
+/// Closed line with each point moved to the mean of itself and its `n` neighbors on each side.
+pub fn smooth_loop(ring: &[V3], n: usize) -> Vec<V3> {
+    let m = ring.len();
+    (0..m)
+        .map(|i| (0..=2 * n).map(|k| ring[(i + m + k - n) % m]).fold(V3::default(), |a, b| a + b) / (2 * n + 1) as f64)
+        .collect()
+}
+
+/// A dense set of points as a solid: everything nearer than `half` to one of them. The distance is exact up to `reach` from
+/// the points, constant beyond.
+pub struct Cloud {
+    pts: Vec<V3>,
+    half: f64,
+    reach: f64,
+    lo: V3,
+    n: [usize; 3],
+    /// The points of cell i are `pts[start[i]..start[i + 1]]`.
+    start: Vec<usize>,
+}
+
+impl Cloud {
+    pub fn new(mut pts: Vec<V3>, half: f64, reach: f64) -> Cloud {
+        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), q| (a.min(*q), b.max(*q)));
+        let n = std::array::from_fn(|k| ((hi[k] - lo[k]) / Self::CELL) as usize + 1);
+        let mut cloud = Cloud { pts: Vec::new(), half, reach, lo, n, start: vec![0; n[0] * n[1] * n[2] + 1] };
+        pts.sort_by_cached_key(|q| cloud.cell(*q));
+        pts.iter().for_each(|q| {
+            let i = cloud.cell(*q);
+            cloud.start[i + 1] += 1;
+        });
+        (1..cloud.start.len()).for_each(|i| cloud.start[i] += cloud.start[i - 1]);
+        cloud.pts = pts;
+        cloud
+    }
+    const CELL: f64 = 0.7;
+    fn cell(&self, p: V3) -> usize {
+        let [i, j, k] = std::array::from_fn(|a| ((p[a] - self.lo[a]) / Self::CELL) as usize);
+        (i * self.n[1] + j) * self.n[2] + k
+    }
+}
+
+impl Prim for Cloud {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.pts.iter().fold((self.pts[0], self.pts[0]), |(a, b), q| (a.min(*q), b.max(*q)));
+        (lo - V3::splat(self.half), hi + V3::splat(self.half))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let mut best = self.reach;
+        // a small box first, then the box that can still hold a nearer point
+        for reach in [Self::CELL, self.reach] {
+            let r = best.min(reach);
+            let side = |a: usize| {
+                let at = |x: f64| ((x - self.lo[a]) / Self::CELL).floor().clamp(-1.0, self.n[a] as f64);
+                (at(p[a] - r).max(0.0) as usize, (at(p[a] + r) + 1.0).clamp(0.0, self.n[a] as f64) as usize)
+            };
+            let ((i0, i1), (j0, j1), (k0, k1)) = (side(0), side(1), side(2));
+            for i in i0..i1 {
+                for j in j0..j1.max(j0) {
+                    if k0 < k1 {
+                        let row = (i * self.n[1] + j) * self.n[2];
+                        let near = &self.pts[self.start[row + k0]..self.start[row + k1]];
+                        best = near.iter().fold(best * best, |b, q| b.min((p - *q).dot(p - *q))).sqrt();
+                    }
+                }
+            }
+            if best <= Self::CELL {
+                break;
+            }
+        }
+        best - self.half
+    }
 }

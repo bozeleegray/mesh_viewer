@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/basan.py",
 #  "items": [
-#   {"id": "detail:basan", "name": "Basan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/basan.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:basan", "name": "Basan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

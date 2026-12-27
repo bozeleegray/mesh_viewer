@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swineherd.py",
 #  "items": [
-#   {"id": "detail:swineherd", "name": "Swineherd", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.6, "preview": "dnd-minis/previews/detail/swineherd.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:swineherd", "name": "Swineherd", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.6, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

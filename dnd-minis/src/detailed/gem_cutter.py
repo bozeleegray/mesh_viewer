@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gem_cutter.py",
 #  "items": [
-#   {"id": "detail:gem_cutter", "name": "Gem Cutter", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 20.3, "preview": "dnd-minis/previews/detail/gem_cutter.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:gem_cutter", "name": "Gem Cutter", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 20.3, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

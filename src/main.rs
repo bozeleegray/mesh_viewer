@@ -13,6 +13,7 @@ mod catalog;
 mod catalog_ui;
 mod engine;
 mod figure_view;
+mod figures;
 mod import;
 mod library;
 mod loader;

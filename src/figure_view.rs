@@ -1,11 +1,13 @@
 //! A catalog item in the 3D view: builds a draft of it once and keeps the files in the
-//! cache folder, so the next look is immediate.
+//! cache folder, so the next look is immediate. A model written in Rust is built by this
+//! program itself, without Python: the draft is shown at once, print quality takes its place.
 
 use crate::catalog::{Catalog, Item};
 use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::loader::stl_files;
-use crate::theme;
+use crate::{figures, theme};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver};
 use std::time::{Instant, UNIX_EPOCH};
 use three_d::egui;
 use three_d::egui::RichText;
@@ -16,6 +18,10 @@ pub struct FigureView {
     pub name: String,
     /// None after it ended without a model.
     running: Option<Running>,
+    /// The draft, then the print version, of a model in Rust.
+    models: Option<Receiver<Result<PathBuf, String>>>,
+    /// The draft on the screen, which the print version replaces.
+    draft: Option<PathBuf>,
     /// The files move from `part` to `dir` once they are complete.
     part: PathBuf,
     dir: PathBuf,
@@ -24,6 +30,14 @@ pub struct FigureView {
     started: bool,
     line: String,
     error: Option<String>,
+}
+
+/// A model that is ready for the 3D view.
+pub struct Ready {
+    pub path: PathBuf,
+    pub draft: bool,
+    /// Only take the place of this draft, if it is still shown.
+    pub replaces: Option<PathBuf>,
 }
 
 /// What the window's buttons ask for.
@@ -38,13 +52,13 @@ fn root() -> PathBuf {
     crate::thumbs::cache_root().unwrap_or_else(|| std::env::temp_dir().join("mesh_viewer")).join("figures")
 }
 
-/// Folder for the drafts made from this index file; a rebuilt index gets another one.
+/// Folder for the models made from this index file by this program; a rebuilt index or another program gets another one.
 fn index_dir(index: &Path) -> PathBuf {
     let (size, time) = std::fs::metadata(index).map_or((0, 0), |m| {
         let t = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok());
         (m.len(), t.map_or(0, |d| d.as_nanos()))
     });
-    root().join(format!("{size:x}-{time:x}"))
+    root().join(format!("{size:x}-{time:x}-{}", figures::program_stamp()))
 }
 
 fn item_dir(index: &Path, id: &str) -> PathBuf {
@@ -62,9 +76,22 @@ fn model_in(dir: &Path) -> Option<PathBuf> {
     }
 }
 
-/// The draft of an item, if it was built before.
-pub fn cached(index: &Path, item: &Item) -> Option<PathBuf> {
-    model_in(&item_dir(index, &item.id))
+/// The model of an item, if it was built before: print quality in Rust, else a draft.
+pub fn cached(index: &Path, item: &Item) -> Option<Ready> {
+    let path = model_in(&item_dir(index, &item.id))?;
+    Some(Ready { path, draft: item.model.is_none(), replaces: None })
+}
+
+/// Builds a Rust model into `dir`, by way of `part`.
+fn build_model(key: &str, draft: bool, part: &Path, dir: &Path) -> Result<PathBuf, String> {
+    let pieces = figures::mesh(key, draft).map_err(|e| format!("{e:#}"))?;
+    let write = || {
+        figures::write_stl(&pieces, key, part)?;
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::rename(part, dir)
+    };
+    write().map_err(|e| format!("could not write to {}: {e}", dir.display()))?;
+    model_in(dir).ok_or_else(|| "no 3D file was written".into())
 }
 
 /// Deletes every kept draft. Returns how many items there were.
@@ -89,31 +116,91 @@ impl FigureView {
         }
         let stamp = std::time::SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
         let part = dir.with_extension(format!("{stamp:x}.part"));
-        let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats: Vec::new() };
-        let job = Job {
-            index: catalog.index.clone(),
-            out: part.clone(),
-            print_quality: false,
-            fdm: false,
-            hit_points: true,
-            workers: 1,
-            tasks: vec![task],
-        };
-        FigureView {
+        let mut view = FigureView {
             item,
             name: it.name.clone(),
-            running: Some(engine::start_export(job)),
+            running: None,
+            models: None,
+            draft: None,
             part,
             dir,
             begun: Instant::now(),
             started: false,
             line: String::new(),
             error: None,
+        };
+        if it.model.is_some() {
+            view.started = true; // needs no Python
+            let (tx, rx) = channel();
+            let (key, part, dir) = (it.key.clone(), view.part.clone(), view.dir.clone());
+            // Not stopped when the view is closed: the print version then waits in the cache folder.
+            let run = move || {
+                for (draft, dir) in [(true, dir.with_extension("draft")), (false, dir)] {
+                    let result = build_model(&key, draft, &part, &dir);
+                    if result.is_err() {
+                        let _ = std::fs::remove_dir_all(&part);
+                    }
+                    let failed = result.is_err();
+                    if tx.send(result).is_err() || failed {
+                        return;
+                    }
+                }
+            };
+            match std::thread::Builder::new().name("model-builder".into()).stack_size(figures::STACK).spawn(run) {
+                Ok(_) => view.models = Some(rx),
+                Err(e) => view.error = Some(e.to_string()),
+            }
+            return view;
         }
+        let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats: Vec::new() };
+        let job = Job {
+            index: catalog.index.clone(),
+            out: view.part.clone(),
+            print_quality: false,
+            fdm: false,
+            hit_points: true,
+            workers: 1,
+            tasks: vec![task],
+        };
+        view.running = Some(engine::start_export(job));
+        view
     }
 
     pub fn busy(&self) -> bool {
-        self.running.is_some()
+        self.running.is_some() || self.models.is_some()
+    }
+
+    /// The draft is on the screen, and its print version is being built.
+    pub fn refining(&self) -> bool {
+        self.draft.is_some() && self.models.is_some()
+    }
+
+    pub fn shown_draft(&self) -> Option<PathBuf> {
+        self.draft.clone().filter(|_| self.refining())
+    }
+
+    /// Nothing more will come.
+    pub fn finished(&self) -> bool {
+        !self.busy() && self.error.is_none()
+    }
+
+    /// Takes in what the thread of a Rust model has ready.
+    fn poll_model(&mut self) -> Option<Ready> {
+        match self.models.as_ref()?.try_recv().ok()? {
+            Ok(path) if self.draft.is_none() => {
+                self.draft = Some(path.clone());
+                Some(Ready { path, draft: true, replaces: None })
+            }
+            Ok(path) => {
+                self.models = None;
+                Some(Ready { path, draft: false, replaces: self.draft.take() })
+            }
+            Err(e) => {
+                self.models = None;
+                self.error = Some(e);
+                None
+            }
+        }
     }
 
     pub fn needs_python(&self) -> bool {
@@ -121,7 +208,10 @@ impl FigureView {
     }
 
     /// Takes in progress reports. Returns the model once it is there.
-    pub fn poll(&mut self) -> Option<PathBuf> {
+    pub fn poll(&mut self) -> Option<Ready> {
+        if self.models.is_some() {
+            return self.poll_model();
+        }
         let mut end = None;
         for ev in self.running.iter().flat_map(|r| r.events.try_iter()) {
             match ev {
@@ -150,7 +240,7 @@ impl FigureView {
         if model.is_none() {
             self.error = Some("no 3D file was written".into());
         }
-        model
+        model.map(|path| Ready { path, draft: true, replaces: None })
     }
 
     pub fn window(&self, ctx: &egui::Context, picture: Option<egui::TextureHandle>) -> Answer {
@@ -198,6 +288,8 @@ impl FigureView {
 impl Drop for FigureView {
     fn drop(&mut self) {
         self.running = None; // stops the build
-        let _ = std::fs::remove_dir_all(&self.part);
+        if self.models.is_none() {
+            let _ = std::fs::remove_dir_all(&self.part);
+        }
     }
 }

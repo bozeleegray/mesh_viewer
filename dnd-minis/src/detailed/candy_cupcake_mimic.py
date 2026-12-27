@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_cupcake_mimic.py",
 #  "items": [
-#   {"id": "detail:candy_cupcake_mimic", "name": "Cupcake Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/candy_cupcake_mimic.jpg", "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58 (Mimic)",
+#   {"id": "detail:candy_cupcake_mimic", "name": "Cupcake Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58 (Mimic)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

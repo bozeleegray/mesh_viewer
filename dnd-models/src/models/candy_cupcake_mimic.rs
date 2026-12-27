@@ -85,7 +85,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ]);
     // fangs in both jaws
     for a in linspace(-172.0, -8.0, 13).map(f64::to_radians) {
-        let l = 1.7; // the Python file meant 2.5 for two of them, but its test never held (#1964)
+        let l = if (24.0..34.0).contains(&(a.to_degrees() + 90.0).abs()) { 2.5 } else { 1.7 };
         let (x, y) = (7.0 * a.cos(), 7.0 * a.sin());
         ops.push(add(rod(v(x, cy + y, g + zr - 0.4), v(x * 0.93, cy + y * 0.97, g + zr + l * 0.9), 0.66, cfg.tip(0.14)), 0.08));
     }

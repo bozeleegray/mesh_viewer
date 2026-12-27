@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/scout_captain.py",
 #  "items": [
-#   {"id": "detail:scout_captain", "name": "Scout Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/scout_captain.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:scout_captain", "name": "Scout Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],

@@ -1,12 +1,12 @@
 //! Parts of `detailed/imp.py` that other figures use.
-use crate::geom::{interp, linspace, v, V3};
+use crate::Cfg;
+use crate::geom::{V3, interp, linspace, v};
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::sheet::Slab;
 use crate::kits::monster::{kobold, membrane};
 use crate::kits::place::frame;
 use crate::kits::undead::spline;
-use crate::sdf::{add, Ellipsoid, Func, Op, Prim, Sphere, Tube};
-use crate::Cfg;
+use crate::sdf::{Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
 use std::f64::consts::PI;
 
 fn perp(d: V3, e: V3) -> V3 {
@@ -68,7 +68,7 @@ fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
 
 /// Skin between the edges a and b (u -> point, together at u = 0), as rounded slabs `t` thick. scallop: how far the free
 /// edge (u = 1) is cut in at its middle; sag: billow along the normal, toward `hint`; closed: the edges meet at u = 1 too.
-struct Panel<A, B> {
+pub struct Panel<A, B> {
     a: A,
     b: B,
     t: f64,
@@ -79,7 +79,7 @@ struct Panel<A, B> {
 }
 
 impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
-    fn new(a: A, b: B, t: f64, scallop: f64, sag: f64, hint: V3, closed: bool) -> Self {
+    pub fn new(a: A, b: B, t: f64, scallop: f64, sag: f64, hint: V3, closed: bool) -> Self {
         let n = (a(0.6) - a(0.0)).cross(b(0.6) - a(0.0));
         let n = if n.len() > 1e-9 { n.unit() } else { v(0.0, 0.0, 1.0) };
         Panel { a, b, t, scallop, sag, closed, up: if n.dot(hint) < 0.0 { -n } else { n } }
@@ -101,7 +101,7 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         n.unit() * if n.dot(self.up) >= 0.0 { 1.0 } else { -1.0 }
     }
     /// The slabs, `n` = (rows, columns), with a thicker free edge if it is open.
-    fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
+    pub fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
         let q = |i: usize, j: usize| self.point(i as f64 / n.0 as f64, j as f64 / n.1 as f64);
         let mut ops = Vec::new();
         for i in 0..n.0 {
@@ -187,8 +187,11 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
     ));
     // forearm (radius): long, bowed toward the leading edge, swelling at the elbow, slim to the wrist
     let lead = v(0.0, -1.0, 0.35).unit();
-    let (fa, _) =
-        rtube(&[el, (el + wr) / 2.0 + lead * 0.25, wr], |u: f64| cfg.pick(0.48, 0.62) * (1.0 - 0.25 * u) + 0.1 * bump(u, 0.0, 0.18), 6);
+    let (fa, _) = rtube(
+        &[el, (el + wr) / 2.0 + lead * 0.25, wr],
+        |u: f64| cfg.pick(0.48, 0.62) * (1.0 - 0.25 * u) + 0.1 * bump(u, 0.0, 0.18),
+        6,
+    );
     bones.push(add(fa, 0.12));
     bones.push(add(Ellipsoid(el + bend * 0.22, v(0.36, 0.36, 0.4), frame((wr - sh).unit(), bend)), 0.12)); // olecranon
     bones.push(add(Ellipsoid(wr, v(0.55, 0.5, 0.5), frame((wr - el).unit(), v(0.0, 0.0, 1.0))), 0.1)); // wrist knob
@@ -212,7 +215,9 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         let rr0 = r0 - 0.025 * i as f64;
         let rfun = |u: f64| {
             let base = rr0 + (r1 - rr0) * u;
-            base * (1.0 + 0.16 * bump(u, 0.43, 0.045) + 0.13 * bump(u, 0.75, 0.04) - 0.05 * bump(u, 0.6, 0.08) - 0.05 * bump(u, 0.88, 0.05))
+            base * (1.0 + 0.16 * bump(u, 0.43, 0.045) + 0.13 * bump(u, 0.75, 0.04)
+                - 0.05 * bump(u, 0.6, 0.08)
+                - 0.05 * bump(u, 0.88, 0.05))
         };
         let (tb, q) = rtube(&ctrl, rfun, 5);
         bones.push(add(tb, 0.05));
@@ -222,7 +227,15 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         digits.push(membrane::polyline(&q));
     }
     let mut mem = Vec::new();
-    let pro = Panel::new(membrane::polyline(&[sh, wr]), membrane::polyline(&[sh, el + (wr - el) * 0.2, wr]), t_mem, 0.0, 0.2, hint, true);
+    let pro = Panel::new(
+        membrane::polyline(&[sh, wr]),
+        membrane::polyline(&[sh, el + (wr - el) * 0.2, wr]),
+        t_mem,
+        0.0,
+        0.2,
+        hint,
+        true,
+    );
     mem.extend(pro.ops(cfg, (6, 2)));
     let mut hand = Vec::new();
     for (i, w) in digits.windows(2).enumerate() {

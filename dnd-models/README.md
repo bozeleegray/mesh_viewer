@@ -1,8 +1,9 @@
 # D&D models in Rust
 
 Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
-`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
-this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate and tag the result as before. Mesh Viewer contains
+this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`), and the Python
+programs run it as `mesh_viewer --dnd-model`, so its users need no Rust.
 
 Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
 compiles the Manifold library.
@@ -28,25 +29,44 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+3. Run the checks in `CLAUDE.md` and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+   commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
 
 ## Port a model
 
-1. Follow the original step by step: same numbers, same order of operations, same order of random draws.
+Start with the tool; for figures it does the mechanical part of each step:
+
+    python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
+    python3 dnd-models/port.py reduce KEY     # shortens the Python file
+    python3 dnd-models/port.py check KEY ...  # step 4 and 5
+
+1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
+   translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
+   through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
+   kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
+   little for those that are one `Field` of simple parts or a person posed with `human.py`, most of it for those built on
+   arrays of the grid. Two translators read the figure, `py2rs.py` and, for posed people, `py2rs_human.py`; the draft with
+   fewer TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has: add a line when you port one.
+   Where the tool guesses the types of a helper's parameters wrong, give them:
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
-   use (`measure_height`; pass the numbers it needs through `Built::info`).
-3. Before removing Python code, search for imports of it. Many figures import helpers from other figures. Leave helpers
-   that Python files still use, and delete a Python kit when nothing imports it any more.
+   use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
+   that would go. It also deletes the model's pictures in `dnd-minis/previews/`, which Mesh Viewer draws from now on; by
+   hand, delete them too. Then run `tools/embed_tags.sh`.
+3. Before removing Python code by hand, search for imports of it. Many figures import helpers from other figures. Leave
+   helpers that Python files still use, and delete a Python kit when nothing imports it any more.
 4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:
 
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
 
+   Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
-   file an issue; do not loosen the check.
+   file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
+   fails `single_body`: root it deeper and say so in the pull request.
 
 | Python | Rust |
 |---|---|
@@ -75,25 +95,44 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
-| `skull_ops`, `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops` | `kits::bones` |
+| `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
 | `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
-| `young_dragon.py`; `horse.py`; `bow_ops` of `folk.py` | `kits::dragon`; `kits::horse`; `kits::bow` |
+| `young_dragon.py`: head, horns, eyes, scales; the body, legs, wings, spines and boulder; `wyrmling.py`; `dragon_heads.py` (one head per color) | `kits::dragon`; `kits::true_dragon` (`Spine::along`, `young`, `wyrmling`); `kits::dragon_heads` |
+| `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
 | `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
-| `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops` | `kits::fiend` |
-| `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
-| hands, limbs and wings of the Rust mephits (no Python original) | `kits::mephit` |
-| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
+| `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
+| `elemental.py` (`Vortex`, `rock`, `crystal_cluster`, `blade_ops`, `tube_ops`, `groove_cutter`, `CurlSheet`, `Octa`, ...; not `flame_ops`) | `kits::elemental` |
+| `DWARF`; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::common`: `clipped`, `whole`, `parts_over` |
+| `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
+| `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)`; `rng.permutation(n)` | `kits::garb::mail`; `Rng::sample`; `Rng::permutation` |
+| `Facet` of `galeb_duhr.py`; a kobold on something else than level ground (`pose["ground"]`) | `kits::prims::Stone`; `kits::kobold::build_on` |
+| `vkit.py`: `box`, `cyl`, `rod`, `U`, `D`, `hull`, `make_room`, ...; `_clip`; `scipy.spatial.Voronoi`; `CrossSection.bounds` | `kits::village`: `bx`, `cyl`, `rod`, `union`, `diff`, `hull`, `make_room`; `clip`; `voronoi`; `section_bounds` |
+| `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
+| `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
+| `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
+| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
 | `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
+| `horse_ops` of `horse.py`; `_scales` of `spirit_naga.py`; `branch` of `treant.py` | `kits::horse::whole_horse`; `kits::serpent`; `kits::foliage` |
+| `wrap_ops`, `strip_ops`, `tilt` of `mummy.py`; the ogre's head of `ogre.py`; flattened, keeled limb segments (`mezzoloth.py`) | `kits::linen`; `kits::ogre`; `kits::arthro::jointed_plated` |
+| parts of a skeleton (`pelvis_ops`, `femur_ops`, `foot_ops`, `bone_grip_ops`, ... of `undead.py`), whole legs, arms and trunk | `kits::anatomy`; `kits::skeleton` (`ribcage_with` for another shoulder blade) |
+| `rf` of `undead.py`: 0.04 mm more than `config.r_feature`. Look at which of the two a function means by `rf` | `kits::monster::undead::rf(cfg, r)` |
+| the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
+| `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
+| bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
+| a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
+| hands, limbs and wings of the Rust mephits (no Python original) | `kits::mephit` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
-Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
 (`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
 
 **Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,

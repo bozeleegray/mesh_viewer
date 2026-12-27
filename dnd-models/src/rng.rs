@@ -1,6 +1,6 @@
 //! `np.random.default_rng(seed)`: the same numbers in the same order, so a ported model keeps its shape.
 //! PCG64 seeded through SeedSequence; `uniform`, `normal`, `integers` and `choice` of one item as in NumPy. Other draws (arrays
-//! of integers, shuffle) are not here yet: add them with a test against NumPy when a model needs one.
+//! of integers) are not here yet: add them with a test against NumPy when a model needs one.
 use std::sync::OnceLock;
 
 pub struct Rng {
@@ -100,6 +100,45 @@ impl Rng {
             }
         }
     }
+    /// `size` different numbers below n (`rng.choice(n, size, replace=False)`).
+    pub fn sample(&mut self, n: usize, size: usize) -> Vec<usize> {
+        let mut out: Vec<usize>;
+        let first = if n > 10_000 && size > n / 50 {
+            out = (0..n).collect();
+            (n - size).max(1)
+        } else {
+            let mut seen = std::collections::HashSet::new();
+            out = Vec::with_capacity(size);
+            for j in n - size..n {
+                let x = self.below(j as u32 + 1) as usize;
+                let x = if seen.insert(x) { x } else { j };
+                seen.insert(x);
+                out.push(x);
+            }
+            1
+        };
+        for i in (first..out.len()).rev() {
+            let j = self.below(i as u32 + 1) as usize;
+            out.swap(i, j);
+        }
+        out.split_off(out.len() - size)
+    }
+    /// The numbers below n in random order (`rng.permutation(n)`).
+    pub fn permutation(&mut self, n: usize) -> Vec<usize> {
+        let mut out: Vec<usize> = (0..n).collect();
+        for i in (1..n).rev() {
+            // unlike the other draws: the low bits of a number, again and again until they are no more than i
+            let mask = (i + 1).next_power_of_two() as u32 - 1;
+            let j = loop {
+                let x = (self.next_u32() & mask) as usize;
+                if x <= i {
+                    break x;
+                }
+            };
+            out.swap(i, j);
+        }
+        out
+    }
     /// lo <= x < hi, one draw (`rng.integers(lo, hi)`).
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
         lo + i64::from(self.below((hi - lo) as u32))
@@ -159,5 +198,13 @@ mod integer_draws {
         }
         assert_eq!(r.integers(0, 5), 4);
         assert!((r.unit() - 0.8212284183827663).abs() < 1e-15);
+    }
+
+    /// `r = np.random.default_rng(7)`: `r.permutation(16)`, `r.random()`.
+    #[test]
+    fn permutation_as_numpy() {
+        let mut r = Rng::new(7);
+        assert_eq!(r.permutation(16), [3, 10, 6, 8, 1, 14, 0, 7, 4, 13, 15, 2, 12, 5, 9, 11]);
+        assert!((r.unit() - 0.2784256121007733).abs() < 1e-15);
     }
 }

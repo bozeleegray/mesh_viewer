@@ -95,7 +95,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/spirit_naga.py",
 #  "items": [
-#   {"id": "detail:spirit_naga", "name": "Spirit Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/spirit_naga.jpg", "hp": 75, "armor_class": 15, "challenge": 8.0, "stat_block": "Spirit Naga (SRD 5.1)", "engraved": "HP 75",
+#   {"id": "detail:spirit_naga", "name": "Spirit Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 75, "armor_class": 15, "challenge": 8.0, "stat_block": "Spirit Naga (SRD 5.1)", "engraved": "HP 75",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

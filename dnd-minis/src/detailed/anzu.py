@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/anzu.py",
 #  "items": [
-#   {"id": "detail:anzu", "name": "Anzû", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/anzu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:anzu", "name": "Anzû", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
