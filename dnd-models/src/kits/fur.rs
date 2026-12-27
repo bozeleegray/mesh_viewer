@@ -1,5 +1,5 @@
-//! Coats of fur laid on a field, and the paws, eyes and snarl lines of furred beasts. From `detailed/canine.py` and
-//! `detailed/bugbear.py`.
+//! Coats of fur laid on a field, and the paws, eyes and snarl lines of furred beasts. From `detailed/canine.py`,
+//! `bugbear.py`, `bodyfur.py` and `brown_bear.py`.
 use crate::geom::{basis, frame, linspace, smoothstep, v, M3, UP, V3};
 use crate::noise::Noise3;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Op, Sphere};
@@ -37,7 +37,7 @@ pub struct FurRegion {
 impl FurRegion {
     pub fn new(caps: &[Capsule], flow: V3, cell: f64, stretch: f64, amp: f64, seed: u64) -> FurRegion {
         let (u, w, along) = frame(flow, UP);
-        let noise = [seed, seed + 101].map(|s| Noise3::sized(1.0, s, 96));
+        let noise = [seed, seed + 101].map(|s| Noise3::with_size(1.0, s, 96));
         FurRegion { caps: caps.to_vec(), axes: M3([u, w, along]), cell, stretch, amp, noise }
     }
 }
@@ -80,15 +80,19 @@ enum Strands {
 impl LockFur {
     pub fn new(caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
         let (u, w, along) = frame(flow, UP);
-        let noise = [seed, seed + 31, seed + 57].map(|s| Noise3::sized(1.0, s, 96));
+        let noise = [seed, seed + 31, seed + 57].map(|s| Noise3::with_size(1.0, s, 96));
         LockFur { caps: caps.to_vec(), axes: M3([u, w, along]), size: (width, length), amp, noise, strands: Strands::None(1.0) }
+    }
+    /// The same with locks 30 % wider and 30 % shallower on FDM.
+    pub fn fitted(cfg: &Cfg, caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
+        LockFur::new(caps, flow, width * cfg.pick(1.0, 1.3), length, amp * cfg.pick(1.0, 0.7), seed)
     }
     /// Lower tiers (scaled by `tier`) with streaks of hair `spacing` apart; plain locks on FDM.
     pub fn strands(self, cfg: &Cfg, seed: u64, tier: f64, spacing: f64) -> LockFur {
         if cfg.fdm {
             return self;
         }
-        let noise = [seed + 77, seed + 91].map(|s| Noise3::sized(1.0, s, 96));
+        let noise = [seed + 77, seed + 91].map(|s| Noise3::with_size(1.0, s, 96));
         LockFur { strands: Strands::Streaks(tier, spacing, noise), ..self }
     }
     /// Short hair over visible muscle (`gnoll.HairFur`): halved tiers cut by hair grooves `depth` deep and `spacing` apart.
@@ -97,7 +101,7 @@ impl LockFur {
         if cfg.fdm {
             return LockFur { strands: Strands::None(0.75), ..self };
         }
-        let noise = [(77, 96), (91, 96), (13, 64)].map(|(s, n)| Noise3::sized(1.0, seed + s, n));
+        let noise = [(77, 96), (91, 96), (13, 64)].map(|(s, n)| Noise3::with_size(1.0, seed + s, n));
         LockFur { strands: Strands::Hair(spacing, depth, noise), ..self }
     }
 }
@@ -164,6 +168,76 @@ pub fn patch(f: &mut Field, region: &dyn Fur, quiet: &[Capsule], band: f64) {
             0.0
         }
     });
+}
+
+/// Catmull-Rom spline through the control points, resampled to n points evenly spaced by length, with their 0..1 parameter.
+pub fn catmull(ctrl: &[V3], n: usize) -> (Vec<V3>, Vec<f64>) {
+    let m = ctrl.len();
+    let mut c = vec![ctrl[0] * 2.0 - ctrl[1]];
+    c.extend(ctrl);
+    c.push(ctrl[m - 1] * 2.0 - ctrl[m - 2]);
+    let mut pts = Vec::new();
+    for q in c.windows(4) {
+        let (p0, p1, p2, p3) = (q[0], q[1], q[2], q[3]);
+        for i in 0..30 {
+            let t = i as f64 * (1.0 / 30.0);
+            let (t2, t3) = (t * t, t * t * t);
+            pts.push((p1 * 2.0 + (-p0 + p2) * t + (p0 * 2.0 - p1 * 5.0 + p2 * 4.0 - p3) * t2 + (-p0 + p1 * 3.0 - p2 * 3.0 + p3) * t3) * 0.5);
+        }
+    }
+    pts.push(ctrl[m - 1]);
+    let mut s = vec![0.0];
+    for w in pts.windows(2) {
+        s.push(s[s.len() - 1] + (w[1] - w[0]).len());
+    }
+    let total = s[s.len() - 1];
+    let interp = |x: f64| {
+        let j = s.partition_point(|&a| a <= x);
+        if j >= s.len() {
+            return pts[pts.len() - 1];
+        }
+        let (i, t) = (j - 1, x - s[j - 1]);
+        (pts[j] - pts[i]) / (s[j] - s[i]) * t + pts[i]
+    };
+    let si: Vec<f64> = linspace(0.0, total, n).collect();
+    (si.iter().map(|&x| interp(x)).collect(), si.iter().map(|&x| x / total).collect())
+}
+
+/// Columns (side, tangent, up) of a frame along the tangent.
+pub fn frame_at(t: V3) -> M3 {
+    let t = t.unit();
+    let x = t.cross(v(0.0, 0.0, 1.0)).unit();
+    M3([x, t, x.cross(t)])
+}
+
+/// Lock fur regions along a swept spline body. spans: (u0, u1, width, length, amp), each cut into `pieces` capsules
+/// whose flow follows the spline tangent with a downward `droop`.
+#[allow(clippy::too_many_arguments)]
+pub fn spline_regions(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) -> (f64, f64), spans: &[(f64, f64, f64, f64, f64)], seed: u64, pieces: usize, droop: f64) -> Vec<LockFur> {
+    const PAD: f64 = 0.8;
+    let mut regs = Vec::new();
+    let n = (pts.len() - 1) as f64;
+    let mut s = seed;
+    for &(u0, u1, width, length, amp) in spans {
+        let cuts: Vec<f64> = linspace(u0, u1, pieces + 1).collect();
+        for c in cuts.windows(2) {
+            let (i0, i1) = ((c[0] * n).round_ties_even() as usize, (c[1] * n).round_ties_even() as usize);
+            if i1 <= i0 {
+                continue;
+            }
+            let r = [i0, (i0 + i1) / 2, i1].iter().map(|&i| profile(u[i])).map(|(a, b)| a.max(b)).fold(f64::NEG_INFINITY, f64::max) + PAD;
+            let flow = ((pts[i1] - pts[i0]).unit() + v(0.0, 0.0, -droop)).unit();
+            regs.push(LockFur::fitted(cfg, &[(pts[i0], pts[i1], r)], flow, width, length, amp, s));
+            s += 1;
+        }
+    }
+    regs
+}
+
+/// Lock fur regions down limbs: segments (top, bottom, radius), the fur lying from top to bottom.
+pub fn limb_regions(cfg: &Cfg, segments: &[Capsule], seed: u64, width: f64, length: f64, amp: f64) -> Vec<LockFur> {
+    const PAD: f64 = 0.5;
+    segments.iter().enumerate().map(|(k, &(a, b, r))| LockFur::fitted(cfg, &[(a, b, r + PAD)], (b - a).unit(), width, length, amp, seed + k as u64)).collect()
 }
 
 /// First point where the ray from o (inside) leaves the field, or None (`Field::surface_point` returns the last one,

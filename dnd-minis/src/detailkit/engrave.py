@@ -118,6 +118,7 @@ HP = {
     "lacedon_ghoul": None,  # no SRD stat block
     "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
+    "kuo_toa": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
     "death_knight_aspirant": None,  # no SRD stat block
@@ -258,6 +259,7 @@ HP = {
     "faerie_dragon": "HP 14",
     "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
+    "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
@@ -512,6 +514,7 @@ HP = {
     "ferryman": "HP 4 (Commoner)",
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
+    "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
     "flying_snake": "HP 5",
     "sphinx_of_wonder": "HP 24",
@@ -530,7 +533,9 @@ HP = {
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
     "eagle_hunter": "HP 16 (Scout)",
     "camp_cook": "HP 4 (Commoner)",
+    "tiger": "HP 37", "butcher": "HP 4 (Commoner)",
     "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1",
+    "water_carrier": "HP 4 (Commoner)", "polar_bear": "HP 42",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "executioner": "HP 58 (Veteran)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",

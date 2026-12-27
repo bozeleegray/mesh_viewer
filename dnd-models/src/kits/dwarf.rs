@@ -1,7 +1,7 @@
 //! Dwarven faces, braided beards, a riveted skull cap and a wide buckled belt. From `detailed/dwarf.py`.
 use crate::geom::{basis, linspace, v, M3, UP, V3};
-use crate::kits::human;
-use crate::kits::human::Joints;
+use crate::kits::pose;
+use crate::kits::pose::Joints;
 use crate::kits::prims::{Inter, Plane};
 use crate::rng::Rng;
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere};
@@ -119,8 +119,8 @@ pub fn wide_belt(cfg: &Cfg, f: &mut Field, jt: &Joints) -> Vec<V3> {
     let (s, pel, rp) = (jt.s, jt.pelvis, jt.rp);
     let width = cfg.fdm_min(1.15, 1.5);
     let wc = v(pel[0], pel[1], pel[2] + 1.45 * s);
-    let belt = human::surface_ring(f, wc, rp * v(0.0, 0.12, 1.0), rp * v(0.0, -1.0, 0.0), 48, 0.1, 7.0, None);
-    human::add_strap(f, &belt, wc, width, cfg.fdm_min(0.45, 1.0), true, 0.1, 2.5);
+    let belt = pose::surface_ring(f, wc, rp * v(0.0, 0.12, 1.0), rp * v(0.0, -1.0, 0.0), 48, 0.1, 7.0, None);
+    pose::add_strap(f, &belt, wc, width, cfg.fdm_min(0.45, 1.0), true, 0.1, 2.5);
     if let Some(&front) = belt.iter().min_by(|a, b| a[1].total_cmp(&b[1])) {
         let nq = f.normal(front);
         let uu = UP.cross(nq).unit();

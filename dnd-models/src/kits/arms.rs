@@ -1,7 +1,7 @@
 //! Weapons with flat blades (`arms.py`).
 use crate::geom::{linspace, v, M3, V3};
 use crate::kits::prims::Plate;
-use crate::kits::{biped, human};
+use crate::kits::{biped, pose};
 use crate::sdf::{rod, Cone, Cuboid, Field, Ring, Sphere};
 use crate::Cfg;
 
@@ -40,7 +40,7 @@ pub fn longsword(cfg: &Cfg, f: &mut Field, tip: V3, ax: V3, flat: V3, blade: f64
     let rg = cfg.r_haft(0.45);
     f.add(Cone(g + ax * 0.8, g + ax * (0.9 + grip), rg * 1.05, rg * 0.95), 0.04);
     if !cfg.fdm {
-        human::grip_wrap(f, gc, ax, grip * 0.9, rg, 5.0, 1.0);
+        pose::grip_wrap(f, gc, ax, grip * 0.9, rg, 5.0, 1.0);
     }
     let pc = g + ax * (1.6 + grip);
     // wheel pommel: a disc with a raised boss on each face

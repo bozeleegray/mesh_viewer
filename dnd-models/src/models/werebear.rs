@@ -3,8 +3,8 @@
 //! broken axe-haft stuck in the ground at its feet.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{rot, v, Pair, M3, UP, V3};
-use crate::kits::human;
-use crate::kits::human::Pose;
+use crate::kits::pose;
+use crate::kits::pose::Pose;
 use crate::mesh::largest;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -84,19 +84,19 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         elbow_pole: Pair([v(-1.0, 0.3, -0.5), v(1.0, 0.3, -0.5)]),
         ..Pose::default()
     };
-    let jt = human::solve_pose(&pose);
+    let jt = pose::solve_pose(&pose);
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
     let pc = |q: V3| jt.chest + rc * (q * s);
-    let mut ops = human::torso_ops(&jt, 1.2, 1.35);
+    let mut ops = pose::torso_ops(&jt, 1.2, 1.35);
     ops.extend([
         add(Ellipsoid(pc(v(0.0, 1.3, 2.0)), v(3.4, 2.2, 2.3) * s, rc), 0.9), // shoulder hump
         add(Ellipsoid(pc(v(0.0, -1.1, -2.2)), v(3.0, 2.4, 2.4) * s, rc), 0.9), // pot belly
     ]);
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jt, sx, 1.35, false));
-        ops.extend(human::leg_ops(&jt, sx, 1.3));
+        ops.extend(pose::arm_ops(&jt, sx, 1.35, false));
+        ops.extend(pose::leg_ops(&jt, sx, 1.3));
         let (an, tf) = (jt.ankle[sx], jt.toe[sx]);
         let sd = tf.cross(UP);
         let fc = v(an[0], an[1], zz(0.6)) + tf * 0.8;

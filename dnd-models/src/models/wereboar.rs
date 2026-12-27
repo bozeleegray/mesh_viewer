@@ -4,8 +4,8 @@
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{linspace, rot, v, Pair, M3, UP, V3};
 use crate::kits::fur::LockFur;
-use crate::kits::human::Pose;
-use crate::kits::{boar, fur, human};
+use crate::kits::pose::Pose;
+use crate::kits::{boar, fur, pose};
 use crate::mesh::largest;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Ring, Sphere};
@@ -35,11 +35,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         elbow_pole: Pair([v(-1.0, -0.4, -0.6), v(0.6, 0.4, -0.8)]),
         ..Pose::default()
     };
-    let jt = human::solve_pose(&pose);
+    let jt = pose::solve_pose(&pose);
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
     let pc = |q: V3| jt.chest + rc * (q * s);
-    let mut ops = human::torso_ops(&jt, 1.0, 1.3);
+    let mut ops = pose::torso_ops(&jt, 1.0, 1.3);
     ops.extend([
         add(Ellipsoid(pc(v(0.0, 1.2, 2.2)), v(3.0, 2.2, 2.2) * s, rc), 0.9),   // neck hump
         add(Ellipsoid(pc(v(0.0, -1.3, -2.2)), v(2.9, 2.6, 2.4) * s, rc), 0.9), // a heavy pig's gut
@@ -54,8 +54,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jt, sx, 1.25, false));
-        ops.extend(human::leg_ops(&jt, sx, 1.25));
+        ops.extend(pose::arm_ops(&jt, sx, 1.25, false));
+        ops.extend(pose::leg_ops(&jt, sx, 1.25));
         let (sh_, el_) = (jt.sh[sx], jt.elbow[sx]);
         ops.push(add(Ellipsoid(sh_ + (el_ - sh_) * 0.5, v(0.9, 0.9, 1.4) * s, fz(el_ - sh_)), 0.4)); // biceps
         let (hp_, kn_) = (jt.hip[sx], jt.knee[sx]);
@@ -69,7 +69,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         for a in [-1.0, 1.0] {
             ops.push(add(Ellipsoid(fc + tf * 0.6 + sd * a * 0.45 + v(0.0, 0.0, -0.1), v(0.5, 0.85, 0.6), M3([sd, tf, UP])), 0.1));
         }
-        let (fb, fd) = human::fist_ops(
+        let (fb, fd) = pose::fist_ops(
             cfg,
             jt.hand[sx],
             if sx == 1.0 { v(sx * 0.3, -0.2, 1.0).unit() } else { v(0.3, 0.7, 0.7).unit() },

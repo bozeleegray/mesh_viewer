@@ -1,9 +1,12 @@
-//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm and the Spun-Sugar Wraith use. Port the rest here as
+//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm, the Spun-Sugar Wraith, the Master
+//! Confectioner and the Baroness Bittersweet use. Port the rest here as
 //! the other `candy_*` figures need it.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{v, V3};
+use crate::geom::{interp, linspace, modulo, v, UP, V3};
+use crate::kits::undead::spline;
+use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, ops_bounds, smax, Cone, Field, Func, Op};
+use crate::sdf::{add, ops_bounds, smax, Cone, Displace, Field, Func, Op, Prim};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -66,6 +69,93 @@ pub fn stout(cfg: &Cfg, r: f64) -> f64 {
     cfg.fdm_min(r, 0.58)
 }
 
+/// The added rods, blades and rings of finished parts, thickened in the same way.
+pub fn stout_ops(cfg: &Cfg, ops: &mut [Op]) {
+    if cfg.fdm {
+        ops.iter_mut().filter(|o| !o.cut).for_each(|o| o.prim.thicken(0.58));
+    }
+}
+
+/// Rope of n round strands, `amp` deep and one turn per `pitch`, along the curve through ctrl.
+pub struct TwistTube {
+    r: f64,
+    n: f64,
+    amp: f64,
+    pitch: f64,
+    /// Points `step` apart with their arc length, tangent and two normals that do not turn about it.
+    line: Vec<(V3, f64, [V3; 3])>,
+}
+
+impl TwistTube {
+    pub fn new(ctrl: &[V3], r: f64, n: usize, amp: f64, pitch: f64) -> TwistTube {
+        let q = spline(ctrl, 24);
+        let mut at = vec![0.0];
+        for w in q.windows(2) {
+            at.push(at[at.len() - 1] + (w[1] - w[0]).len());
+        }
+        let axis = [0, 1, 2].map(|k| q.iter().map(|p| p[k]).collect::<Vec<f64>>());
+        let len = at[at.len() - 1];
+        let p: Vec<(V3, f64)> =
+            linspace(0.0, len, ((len / 0.16) as usize).max(3)).map(|u| (V3([0, 1, 2].map(|k| interp(u, &at, &axis[k]))), u)).collect();
+        let tangent = |i: usize| (p[(i + 1).min(p.len() - 1)].0 - p[i.saturating_sub(1)].0).unit();
+        let mut side = tangent(0).cross(v(0.31, 0.52, 0.8)).unit();
+        let mut line = Vec::new();
+        for (i, &(q, u)) in p.iter().enumerate() {
+            let t = tangent(i);
+            side = (side - t * side.dot(t)).unit();
+            line.push((q, u, [t, side, t.cross(side)]));
+        }
+        TwistTube { r, n: n as f64, amp, pitch, line }
+    }
+}
+
+impl Prim for TwistTube {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.r + self.amp + 0.1);
+        let p = self.line[0].0;
+        let (lo, hi) = self.line.iter().fold((p, p), |b, q| (b.0.min(q.0), b.1.max(q.0)));
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let d2 = |q: V3| (p - q).dot(p - q);
+        let &(q, s, [t, side, up]) = self.line.iter().min_by(|a, b| d2(a.0).total_cmp(&d2(b.0))).expect("a rope has points");
+        let rel = p - q;
+        // the arc length is carried on past the point along the tangent: no steps in the grooves
+        let turn = rel.dot(up).atan2(rel.dot(side)) - TAU * (s + rel.dot(t)) / self.pitch;
+        let w = (0.5 * self.n * turn).sin().abs();
+        (rel.len() - self.r - self.amp * (w.sqrt() - 0.6) * self.r.min(1.0)) * 0.85
+    }
+}
+
+/// Layer of thickness t poured over a part: it covers everything above z0 and runs down in n uneven drips of up to
+/// `drip` mm round the vertical axis through c.
+pub fn coat(prim: impl Prim + 'static, t: f64, z0: f64, drip: f64, n: usize, seed: u64, c: (f64, f64)) -> impl Prim {
+    let mut rng = Rng::new(seed);
+    let ph = rng.uniforms(0.0, TAU, 3)[0];
+    let am = rng.uniforms(0.45, 1.0, n);
+    let (lo, hi) = prim.bbox();
+    let (lo, hi) = (lo - V3::splat(t + 0.3), hi + V3::splat(t + 0.3));
+    let f = move |p: V3| {
+        let a = modulo((p[1] - c.1).atan2(p[0] - c.0), TAU);
+        let u = a / TAU * n as f64;
+        let w = (PI * u.fract()).sin().powi(2);
+        let z = z0 - drip * am[u as usize % n] * w.powf(1.5) + 0.12 * (3.0 * a + ph).sin();
+        smax(prim.at(p) - t, z - p[2], 0.35)
+    };
+    Func(f, v(lo[0], lo[1], lo[2].max(z0 - drip - 0.8)), hi)
+}
+
+/// Coarse sugar grains, `amp` high, over a part.
+pub fn sugar<P: Prim>(prim: P, seed: u64, amp: f64) -> impl Prim + use<P> {
+    let n = Noise3::new(0.42, seed);
+    Displace(prim, move |p: V3| amp * (0.5 - 1.6 * n.at(p).abs()), amp * 1.7)
+}
+
+/// Sugared gumdrop of radius r standing on c, 1.5 r high.
+pub fn gumdrop(c: V3, r: f64, seed: u64) -> Op {
+    add(sugar(Cone(c, c + UP * (0.9 * r), r, 0.62 * r), seed, 0.09), 0.05)
+}
+
 /// Base, ground and figure as one solid.
 pub fn assemble(cfg: &Cfg, diam: f64, seed: u64, bodies: Vec<Field>, ground: &[Op], vox: f64) -> Result<Manifold> {
     let (_, h, _) = base_dims(diam);
@@ -78,7 +168,8 @@ pub fn assemble(cfg: &Cfg, diam: f64, seed: u64, bodies: Vec<Field>, ground: &[O
     parts.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
     let loose: f64 = parts.iter().skip(1).map(Manifold::volume).sum();
     if loose > 1.0 {
-        return Err(format!("{} loose parts, {loose:.1} mm3", parts.len() - 1).into()); // a floating limb, not a crumb
+        return Err(format!("{} loose parts, {loose:.1} mm3", parts.len() - 1).into());
+        // a floating limb, not a crumb
     }
     Ok(parts.swap_remove(0))
 }

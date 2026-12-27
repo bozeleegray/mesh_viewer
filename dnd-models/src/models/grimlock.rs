@@ -5,8 +5,8 @@
 //! mouth of jagged teeth.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{v, Pair, M3, UP, V3};
-use crate::kits::human::Pose;
-use crate::kits::{claws, human, parts};
+use crate::kits::pose::Pose;
+use crate::kits::{claws, pose, parts};
 use crate::mesh::largest;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -38,28 +38,28 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         elbow_pole: Pair([v(-1.0, 0.2, -0.6), v(0.8, 0.4, -0.6)]),
         ..Pose::default()
     };
-    let jt = human::solve_pose(&pose);
+    let jt = pose::solve_pose(&pose);
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
-    let mut ops = human::torso_ops(&jt, -0.2, 1.2);
+    let mut ops = pose::torso_ops(&jt, -0.2, 1.2);
     ops.push(add(Ellipsoid(jt.chest + rc * v(0.0, 1.2, 1.8) * s, v(3.2, 2.0, 2.0) * s, rc), 0.9)); // hunched back muscle
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jt, sx, 1.1, true));
-        ops.extend(human::leg_ops(&jt, sx, 1.05));
+        ops.extend(pose::arm_ops(&jt, sx, 1.1, true));
+        ops.extend(pose::leg_ops(&jt, sx, 1.05));
         let (an, tf) = (jt.ankle[sx], jt.toe[sx]);
         let fc = v(an[0], an[1], zz(0.55)) + tf * 0.8;
         ops.push(add(Cone(an, fc, 0.8, 0.75), 0.3));
         // bare foot
         ops.push(add(Ellipsoid(fc + tf * 0.6, v(1.0, 1.7, 0.55), M3([tf.cross(UP), tf, UP])), 0.2));
     }
-    let (hb, hd) = human::head_ops(cfg, &jt, true, false, 1.15, false);
+    let (hb, hd) = pose::head_ops(cfg, &jt, true, false, 1.15, false);
     let pp = |q: V3| jt.on_head(q);
     ops.extend(hb);
     det.extend(hd);
     // club raised in the right fist
     let hr = jt.hand[-1.0];
     let cax = v(-0.2, 0.55, 0.8).unit();
-    let (fb, fd) = human::fist_ops(cfg, hr, cax, v(-1.0, 0.0, 0.0), s * 1.05);
+    let (fb, fd) = pose::fist_ops(cfg, hr, cax, v(-1.0, 0.0, 0.0), s * 1.05);
     ops.extend(fb);
     det.extend(fd);
     let (c0, c1) = (hr - cax * 1.6, hr + cax * 7.0);

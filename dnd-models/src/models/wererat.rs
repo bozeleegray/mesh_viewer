@@ -3,7 +3,7 @@
 //! raised and spread, snarling over a stolen wedge of cheese.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{basis, linspace, rot, v, Pair, M3, UP, V3};
-use crate::kits::folk::Drape;
+use crate::kits::garb::Drape;
 use crate::kits::fur::{Capsule, LockFur};
 use crate::kits::prims::Disc;
 use crate::kits::undead::spline;

@@ -1,8 +1,9 @@
 //! Lean human anatomy, heads, masks, gripping hands, clothing, a scimitar and a tricorn. From `detailed/bandit_kit.py` and
 //! `detailed/bandit_captain.py`; joints as in `kits::human`.
 use crate::geom::{basis, frame, linspace, rot, v, M3, UP, V3};
-use crate::kits::human::{self, Joints};
+pub use crate::kits::human::grip_ops;
 use crate::kits::limbs::{chain, chain_even};
+use crate::kits::pose::{self, Joints};
 use crate::kits::prims::{Blade, TricornBrim};
 use crate::sdf::{add, cuts, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Sphere};
 use crate::Cfg;
@@ -245,7 +246,7 @@ pub fn ear_ops(cfg: &Cfg, p: &dyn Fn(V3) -> V3, r: M3, s: f64, sx: f64) -> Vec<O
 /// the chin. The old horizontal folds sat at mouth height and read as a grinning mouth.
 pub fn mask_ops(cfg: &Cfg, jt: &Joints, top: f64) -> (Vec<Op>, Vec<Op>) {
     let s = jt.hs;
-    let (ops, _) = human::mask_ops(jt, top, 0);
+    let (ops, _) = pose::mask_ops(jt, top, 0);
     let p = |q: V3| jt.on_head(q);
     let (cy, rr, cz, rz) = (-0.68, 1.9, -1.15, 1.8); // cloth ellipsoid of human.mask_ops (local head units)
     let on_cloth = |a: f64, z: f64| {
@@ -273,53 +274,6 @@ pub fn mask_ops(cfg: &Cfg, jt: &Joints, top: f64) -> (Vec<Op>, Vec<Op>) {
     (ops, det)
 }
 
-/// Human hand gripping a haft of radius rh at c: back of the hand toward `out`, three-segment fingers
-/// wrapped round the haft (four on resin, three thicker ones on FDM) with knuckles, joints and nails,
-/// the thumb over the index finger at the `thumb_end` (+1 / -1 along axis) end. Returns ops.
-pub fn grip_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64, thumb_end: f64, a1: f64, nails: bool) -> Vec<Op> {
-    let (u, vv, w) = frame(axis, out);
-    let fingers = cfg.choose(4, 3);
-    let nf = fingers as f64;
-    let rf = cfg.pick(0.27, 0.5) * s.max(0.9);
-    let sp = cfg.pick(0.52, 0.92) * s;
-    let mh = M3([u, vv, w]);
-    let mut ops = vec![
-        add(Ellipsoid(c + vv * (rh + 0.42 * s), v(0.72, 0.42, nf * sp * 0.55 + 0.15) * s, mh), 0.25 * s), // back of the hand
-        add(Ellipsoid(c + vv * (rh + 0.2 * s) - w * thumb_end * 0.1 * s + u * 0.35 * s, v(0.55, 0.5, 0.85) * s, mh), 0.25 * s), // heel of the palm
-    ];
-    let rr = rh + rf * 0.92;
-    let ring = |z: f64, a: f64, r: f64| c + w * z + (vv * a.cos() + u * a.sin()) * r;
-    for kf in 0..fingers {
-        let z = (kf as f64 - (nf - 1.0) / 2.0) * sp;
-        let ln = 1.0 - 0.08 * (kf as f64 - (nf - 1.0) / 2.0 + 0.5 * thumb_end).abs(); // outer fingers a touch shorter
-        let [a0, j1, j2, ae] = [-35.0_f64, 55.0, 140.0, a1 * ln].map(f64::to_radians);
-        ops.push(add(Sphere(ring(z, a0, rr + 0.1 * s), rf * 1.18), 0.08 * s)); // knuckle
-        for (p, q) in [(a0, j1), (j1, j2), (j2, ae)] {
-            ops.push(add(rod(ring(z, p, rr), ring(z, q, rr), rf), 0.05 * s));
-        }
-        for q in [j1, j2] {
-            ops.push(add(Sphere(ring(z, q, rr + 0.03 * s), rf * 1.08), 0.04 * s));
-            // finger joints
-        }
-        if nails && !cfg.fdm {
-            let tp = ring(z, ae, rr + rf * 0.6);
-            ops.push(add(Sphere(tp, 0.12 * s), 0.04));
-        }
-        // extensor tendon over the back of the hand
-        if !cfg.fdm {
-            ops.push(add(rod(c + vv * (rh + 0.75 * s) - w * thumb_end * 0.6 * s + w * z * 0.4, ring(z, a0, rr + 0.22 * s), 0.08 * s), 0.06));
-        }
-    }
-    let zt = thumb_end * ((nf - 1.0) / 2.0 * sp + 0.25 * s);
-    let t0 = c + vv * (rh + 0.3 * s) + u * (rh + 0.35 * s) + w * (zt - thumb_end * 0.4 * s);
-    let t1 = c + vv * 0.05 * s - u * (rh + 0.35 * s) + w * (zt + thumb_end * 0.1 * s);
-    // thumb pad
-    ops.push(add(Ellipsoid(c + vv * (rh + 0.15 * s) + u * (rh + 0.35 * s) + w * (zt - thumb_end * 0.85 * s), v(0.42, 0.38, 0.6) * s, mh), 0.15 * s));
-    ops.push(add(Cone(t0, t1, 0.3 * s, cfg.r_feature(0.25 * s)), 0.1 * s)); // thumb over the index finger
-    ops.push(add(Sphere((t0 + t1) / 2.0 + ((t0 + t1) / 2.0 - c).unit() * 0.08 * s, 0.28 * s), 0.05 * s)); // thumb joint
-    ops
-}
-
 /// Cloth laid over the torso: fills the hollows between the pectorals and over the sternum and
 /// spine so a jerkin or coat reads as a garment hanging from the chest, not as bare muscle.
 pub fn garment_ops(jt: &Joints, chest: f64) -> Vec<Op> {
@@ -341,14 +295,14 @@ pub fn garment_details(cfg: &Cfg, f: &mut Field, jt: &Joints, seams: bool, back_
         for sx in [-1.0, 1.0] {
             let (sh, el) = (jt.sh[sx], jt.elbow[sx]);
             let c0 = sh + (el - sh) * 0.06 + rc * v(-sx * 0.25, 0.0, 0.0) * s;
-            let ring = human::surface_ring(f, c0, el - sh, up_c, 20, 0.0, 3.5, None);
+            let ring = pose::surface_ring(f, c0, el - sh, up_c, 20, 0.0, 3.5, None);
             for (a, b) in ring.iter().copied().zip(ring.iter().copied().cycle().skip(1)) {
                 if (b - a).len() < 1.2 * s {
                     f.add(rod(a, b, rs), 0.05 * s);
                 }
             }
         }
-        let yoke = human::surface_ring(f, jt.chest + up_c * 1.2 * s, up_c, -fwd_c, 11, 0.0, 7.0, Some((-1.1, 1.1)));
+        let yoke = pose::surface_ring(f, jt.chest + up_c * 1.2 * s, up_c, -fwd_c, 11, 0.0, 7.0, Some((-1.1, 1.1)));
         for (a, b) in yoke.windows(2).map(|w| (w[0], w[1])) {
             f.add(rod(a, b, rs), 0.05 * s);
         }

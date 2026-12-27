@@ -26,6 +26,8 @@ pub trait Prim: Send + Sync {
     fn pad(&self) -> f64 {
         0.0
     }
+    /// Make a rod, blade or band at least `r` in radius; other parts stay as they are.
+    fn thicken(&mut self, _r: f64) {}
 }
 
 impl Prim for Box<dyn Prim> {
@@ -37,6 +39,9 @@ impl Prim for Box<dyn Prim> {
     }
     fn pad(&self) -> f64 {
         (**self).pad()
+    }
+    fn thicken(&mut self, r: f64) {
+        (**self).thicken(r);
     }
 }
 
@@ -84,6 +89,9 @@ impl Prim for Cone {
         let t = (q.dot(d) / (d.dot(d) + 1e-12)).clamp(0.0, 1.0);
         (q - d * t).len() - (self.2 + (self.3 - self.2) * t)
     }
+    fn thicken(&mut self, r: f64) {
+        (self.2, self.3) = (self.2.max(r), self.3.max(r));
+    }
 }
 
 /// Exact round cone (the hull of the end spheres): chains of them have no ripples at the joints.
@@ -99,7 +107,8 @@ impl Prim for RoundCone {
         let l2 = d.dot(d) + 1e-12;
         let rr = r1 - r2;
         if rr * rr >= l2 * 0.999 {
-            return if r1 > r2 { (p - a).len() - r1 } else { (p - b).len() - r2 }; // one sphere swallows the other
+            return if r1 > r2 { (p - a).len() - r1 } else { (p - b).len() - r2 };
+            // one sphere swallows the other
         }
         let (a2, q) = (l2 - rr * rr, p - a);
         let y = q.dot(d);
@@ -115,10 +124,17 @@ impl Prim for RoundCone {
             ((x2 * a2 / l2).sqrt() + y * rr) / l2 - r1
         }
     }
+    fn thicken(&mut self, r: f64) {
+        (self.2, self.3) = (self.2.max(r), self.3.max(r));
+    }
 }
 
 fn sign(x: f64) -> f64 {
-    if x == 0.0 { 0.0 } else { x.signum() }
+    if x == 0.0 {
+        0.0
+    } else {
+        x.signum()
+    }
 }
 
 /// Rounded box: center, half extents, rounding, rotation.
@@ -148,6 +164,9 @@ impl Prim for Ring {
         let a = d.dot(self.1);
         ((d.dot(d) - a * a).max(0.0).sqrt() - self.2).hypot(a) - self.3
     }
+    fn thicken(&mut self, r: f64) {
+        self.3 = self.3.max(0.9 * r);
+    }
 }
 
 /// Round tube through points: the hard union of its segments as one part, so blending leaves no beads at the joints.
@@ -164,7 +183,11 @@ impl Tube {
         let segs: Vec<Box<dyn Prim>> = (1..pts.len())
             .map(|i| {
                 let (a, b, ra, rb) = (pts[i - 1], pts[i], rs[i - 1], rs[i]);
-                if exact { Box::new(RoundCone(a, b, ra, rb)) as Box<dyn Prim> } else { Box::new(Cone(a, b, ra, rb)) }
+                if exact {
+                    Box::new(RoundCone(a, b, ra, rb)) as Box<dyn Prim>
+                } else {
+                    Box::new(Cone(a, b, ra, rb))
+                }
             })
             .collect();
         let (lo, hi) = bounds(segs.iter().map(|s| s.bbox()));
@@ -178,6 +201,10 @@ impl Prim for Tube {
     }
     fn at(&self, p: V3) -> f64 {
         self.segs.iter().map(|s| s.at(p)).fold(f64::INFINITY, f64::min)
+    }
+    fn thicken(&mut self, r: f64) {
+        self.segs.iter_mut().for_each(|s| s.thicken(r));
+        (self.lo, self.hi) = bounds(self.segs.iter().map(|s| s.bbox()));
     }
 }
 
@@ -368,9 +395,38 @@ impl Field {
                 let e = 1.5 * ops[j].k;
                 let w = e + 2.0 * self.h + ops[j].prim.pad();
                 let near = (0..3).all(|a| boxes[i].0[a] - e <= boxes[j].1[a] + w && boxes[i].1[a] + e >= boxes[j].0[a] - w);
-                if near { r.max(ops[j].k) } else { r }
+                if near {
+                    r.max(ops[j].k)
+                } else {
+                    r
+                }
             });
             self.apply(&*op.prim, op.cut, op.k, reach);
+        }
+    }
+
+    /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
+    pub fn blur(&mut self, sigma: f64) {
+        let radius = (4.0 * sigma + 0.5) as usize;
+        let mut w: Vec<f64> = (0..=2 * radius).map(|i| (-0.5 * ((i as f64 - radius as f64) / sigma).powi(2)).exp()).collect();
+        let total: f64 = w.iter().sum();
+        w.iter_mut().for_each(|x| *x /= total);
+        let [_, ny, nz] = self.n;
+        for (axis, stride) in [ny * nz, nz, 1].into_iter().enumerate() {
+            let (len, src) = (self.n[axis], &self.d);
+            let out: Vec<f32> = (0..src.len())
+                .into_par_iter()
+                .map(|i| {
+                    let k = i / stride % len;
+                    let start = i - k * stride;
+                    let at = |j: usize| {
+                        let m = (k as i64 + j as i64 - radius as i64).rem_euclid(2 * len as i64) as usize;
+                        f64::from(src[start + m.min(2 * len - 1 - m) * stride])
+                    };
+                    w.iter().enumerate().map(|(j, w)| w * at(j)).sum::<f64>() as f32
+                })
+                .collect();
+            self.d = out;
         }
     }
 

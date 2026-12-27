@@ -43,18 +43,19 @@ fn lattice(seed: u64, n: usize, dims: u32) -> Vec<f64> {
 }
 
 pub struct Noise3 {
-    n: usize,
     cell: f64,
+    n: usize,
     c: Vec<f64>,
 }
 
 impl Noise3 {
+    const N: usize = 48;
     pub fn new(cell: f64, seed: u64) -> Self {
-        Noise3::sized(cell, seed, 48)
+        Self::with_size(cell, seed, Self::N)
     }
-    /// With n lattice points per period instead of 48.
-    pub fn sized(cell: f64, seed: u64, n: usize) -> Self {
-        Noise3 { n, cell, c: lattice(seed, n, 3) }
+    /// Lattice of n points a side (the `n=` of the Python class).
+    pub fn with_size(cell: f64, seed: u64, n: usize) -> Self {
+        Noise3 { cell, n, c: lattice(seed, n, 3) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {
         let n = self.n;

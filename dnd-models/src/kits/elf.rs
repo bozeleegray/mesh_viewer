@@ -1,6 +1,6 @@
 //! Fine elven features and long leaf ears over a head of `kits::bandit`. From `detailed/elf_wizard.py`.
 use crate::geom::{basis, linspace, v, V3};
-use crate::kits::human::Joints;
+use crate::kits::pose::Joints;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;

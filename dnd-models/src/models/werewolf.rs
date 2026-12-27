@@ -3,7 +3,7 @@
 //! howling-snarl jaws open, a broken iron manacle still on each wrist.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{basis, frame, linspace, rot, v, Pair, M3, UP, V3};
-use crate::kits::folk::Drape;
+use crate::kits::garb::Drape;
 use crate::kits::fur::{Capsule, LockFur};
 use crate::kits::{biped, fur, gnoll, parts, wolf};
 use crate::rng::Rng;

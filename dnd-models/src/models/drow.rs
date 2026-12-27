@@ -3,8 +3,8 @@
 //! streaming back over a dark hooded cloak that flares behind it.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{v, Pair, M3, UP, V3};
-use crate::kits::human::Pose;
-use crate::kits::{bandit, elf, human};
+use crate::kits::pose::Pose;
+use crate::kits::{bandit, elf, pose};
 use crate::mesh::largest;
 use crate::sdf::{add, Cone, Cuboid, Ellipsoid, Field, Ring, Sphere};
 use crate::{figure, Built, Cfg, Result};
@@ -33,14 +33,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         elbow_pole: Pair([v(-1.0, 0.6, -0.4), v(0.6, 0.2, -1.0)]),
         ..Pose::default()
     };
-    let jt = human::solve_pose(&pose);
+    let jt = pose::solve_pose(&pose);
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
     let (mut ops, mut det) = (Vec::new(), Vec::new());
-    ops.extend(human::torso_ops(&jt, -0.4, 0.95));
+    ops.extend(pose::torso_ops(&jt, -0.4, 0.95));
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jt, sx, 1.05, false));
-        ops.extend(human::leg_ops(&jt, sx, 1.0));
-        let (b, d) = human::boot_ops(&jt, sx, true, 0.62, g);
+        ops.extend(pose::arm_ops(&jt, sx, 1.05, false));
+        ops.extend(pose::leg_ops(&jt, sx, 1.0));
+        let (b, d) = pose::boot_ops(&jt, sx, true, 0.62, g);
         ops.extend(b);
         det.extend(d);
     }
@@ -54,12 +54,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // scimitar held back in the right hand, crossbow levelled in the left
     let (hr, hl) = (jt.hand[-1.0], jt.hand[1.0]);
     let sax = v(-0.3, 0.8, -0.5).unit();
-    let (fb, fd) = human::fist_ops(cfg, hr, sax, v(-0.4, 0.0, 1.0), s);
+    let (fb, fd) = pose::fist_ops(cfg, hr, sax, v(-0.4, 0.0, 1.0), s);
     ops.extend(fb);
     det.extend(fd);
     ops.extend(bandit::scimitar_ops(cfg, hr, sax, v(1.0, 0.0, 0.2), 7.4, s));
     let aim = v(-0.1, -1.0, 0.05).unit();
-    let (fb, fd) = human::fist_ops(cfg, hl, UP, v(1.0, 0.0, 0.0), s);
+    let (fb, fd) = pose::fist_ops(cfg, hl, UP, v(1.0, 0.0, 0.0), s);
     ops.extend(fb);
     det.extend(fd);
     let side = aim.cross(UP).unit();

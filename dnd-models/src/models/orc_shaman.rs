@@ -3,9 +3,9 @@
 //! spirit-fire, a headdress of horns and bone over its brow and a wolf-pelt mantle on its shoulders.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{linspace, rot, v, Pair, M3, UP, V3};
-use crate::kits::human::Pose;
+use crate::kits::pose::Pose;
 use crate::kits::undead::even;
-use crate::kits::{claws, human, orc, parts};
+use crate::kits::{claws, pose, orc, parts};
 use crate::mesh::largest;
 use crate::noise::{crust, Noise3};
 use crate::rng::Rng;
@@ -36,14 +36,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         elbow_pole: Pair([v(-1.0, 0.3, -0.6), v(1.0, 0.0, -0.6)]),
         ..Pose::default()
     };
-    let jt = human::solve_pose(&pose);
+    let jt = pose::solve_pose(&pose);
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
-    let mut ops = human::torso_ops(&jt, 0.8, 1.25);
+    let mut ops = pose::torso_ops(&jt, 0.8, 1.25);
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jt, sx, 1.2, true));
-        ops.extend(human::leg_ops(&jt, sx, 1.2));
-        let (bb, bd) = human::boot_ops(&jt, sx, false, 0.5, hh);
+        ops.extend(pose::arm_ops(&jt, sx, 1.2, true));
+        ops.extend(pose::leg_ops(&jt, sx, 1.2));
+        let (bb, bd) = pose::boot_ops(&jt, sx, false, 0.5, hh);
         ops.extend(bb);
         det.extend(bd);
     }
@@ -133,7 +133,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // totem staff in the right fist
     let hr = jt.hand[-1.0];
-    let (fb, fd) = human::fist_ops(cfg, hr, UP, v(-1.0, 0.0, 0.0), s);
+    let (fb, fd) = pose::fist_ops(cfg, hr, UP, v(-1.0, 0.0, 0.0), s);
     for part in [fb, fd] {
         f.apply_each(&part);
     }

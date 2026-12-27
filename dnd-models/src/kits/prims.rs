@@ -2,7 +2,7 @@
 //! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
 //! `ghoul.py` and `kobold.py`.
 use crate::geom::{interp, modulo, v, M3, V3};
-use crate::sdf::{smax, smin, Prim};
+use crate::sdf::{smax, Prim};
 use std::f64::consts::{PI, TAU};
 
 const BIG: f64 = 1.0e3;
@@ -10,20 +10,6 @@ const BIG: f64 = 1.0e3;
 /// A 2-D distance d2 across and dz through a slab, as one distance with edges rounded by r (both already moved in by r).
 pub fn round_edge(d2: f64, dz: f64, r: f64) -> f64 {
     d2.max(0.0).hypot(dz.max(0.0)) + d2.max(dz).min(0.0) - r
-}
-
-/// Smooth union of parts with blend radius k, as one part.
-pub struct Union(pub Vec<Box<dyn Prim>>, pub f64);
-
-impl Prim for Union {
-    fn bbox(&self) -> (V3, V3) {
-        let m = V3::splat(1.5 * self.1);
-        let (lo, hi) = self.0.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
-        (lo - m, hi + m)
-    }
-    fn at(&self, p: V3) -> f64 {
-        self.0.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, self.1)).unwrap()
-    }
 }
 
 /// a without b (smooth, radius k); the box is a's.
@@ -102,6 +88,10 @@ impl Prim for Blade {
             d2 = d2.min(q.len() - (self.hw[i] + (self.hw[i + 1] - self.hw[i]) * t - round));
         }
         round_edge(d2, dz, round)
+    }
+    fn thicken(&mut self, r: f64) {
+        self.t = self.t.max(2.0 * r);
+        self.hw.iter_mut().for_each(|w| *w = w.max(r));
     }
 }
 
