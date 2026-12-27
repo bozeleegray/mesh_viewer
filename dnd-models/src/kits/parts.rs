@@ -1,6 +1,7 @@
 //! Small parts that many figures share: bones and skulls, Bezier tubes, membranes and feathers' slabs, bands, stone
 //! relief. From `detailed/parts.py`, `membrane.py`, `undead.py` (`HardUnion`), `magma_mephit.py` (`crust_fn`), `mummy.py`
 //! (`Band`), `bugbear.py` (`_seg_ell`), `canine.py` (`surface_groove`, `paw_frame`) and `swarm_of_bats.py` (`stalagmite`).
+use crate::bases::base_dims;
 use crate::geom::{interp, linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
@@ -143,7 +144,15 @@ pub struct Panel {
     pub hint: V3,
     /// Both edges also meet at u = 1 (a lens-shaped panel such as a propatagium).
     pub closed: bool,
+    /// The billow is full at u = 1 / ramp.
+    pub ramp: f64,
     pub k: f64,
+}
+
+impl Default for Panel {
+    fn default() -> Panel {
+        Panel { t: 0.6, nu: 4, nv: 4, scallop: 0.0, sag: 0.0, hint: UP, closed: false, ramp: 1.3, k: 0.05 }
+    }
 }
 
 /// Slabs of the panel between the edge curves a and b (`membrane_ops`).
@@ -156,7 +165,7 @@ pub fn membrane(a: impl Fn(f64) -> V3, b: impl Fn(f64) -> V3, o: Panel) -> Vec<O
             let point = |j: usize| {
                 let w = j as f64 / o.nv as f64;
                 let u = (1.0 - o.scallop * (PI * w).sin()) * i as f64 / o.nu as f64;
-                let prof = if o.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
+                let prof = if o.closed { (PI * u).sin() } else { (0.5 * PI * (u * o.ramp).min(1.0)).sin() };
                 a(u) * (1.0 - w) + b(u) * w + n * (o.sag * (PI * w).sin() * prof)
             };
             (0..=o.nv).map(point).collect()
@@ -271,4 +280,15 @@ pub fn stalagmite(x: f64, y: f64, h: f64, hh: f64, s: f64, seed: u64) -> impl Pr
     };
     let m = 6.5 * s;
     Func(at, v(x - m, y - m, h - 0.7), v(x + m, y + m, h + hh + 1.6))
+}
+
+/// Trim the field to its base: nothing below 0.6 mm under the top; the foot within the top face, what is higher within
+/// the outline of the base.
+pub fn trim(f: &mut Field, diam: f64) {
+    let (r, h, r_top) = base_dims(diam);
+    f.map(|p, d| {
+        let q = p[0].hypot(p[1]);
+        let d = d.max(h - 0.6 - p[2]).max(q - (r - 0.05));
+        if p[2] < h + 0.4 { d.max(q - (r_top - 0.2)) } else { d }
+    });
 }
