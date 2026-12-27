@@ -1,4 +1,4 @@
-//! Courthouse (#219), 3x2. See the module docstring.
+//! Courthouse (#219), 3x2. The notes are in `dnd-minis/src/village/capital_civic.py`.
 use crate::geom::linspace;
 use crate::kits::capital::{
     ashlar_face, belfry_spire, bench, civic_banner, clock_face, cornice, dentils, faced_shell, fluted_column, high_chair, plate,

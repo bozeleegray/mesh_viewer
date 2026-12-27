@@ -1,5 +1,6 @@
 //! Props that buildings of several sets share.
 use crate::geom::{linspace, v, V3};
+use crate::kits::underdark::ball;
 use crate::kits::village::{arange, at, bx, cone, cyl, diff, flat_rod, hull, minmax, rod, sphere, union, CLEAR};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
@@ -178,4 +179,27 @@ pub fn stitch_seam(cfg: &Cfg, p0: V3, p1: V3, r: f64, n: i64, normal: V3) -> Man
         parts.push(flat_rod(cfg, c - side * tl, c + side * tl, tw, hh, nn));
     }
     union(&parts)
+}
+
+/// Free-standing skull facing local -Y (turned by ang), cranium centerd on (x, y, z): about 0.85 s wide. Cranium and
+/// jaw are ellipsoids; the eye sockets and nose hole are dimples centerd on the cranium's surface.
+pub fn skull(cfg: &Cfg, x: f64, y: f64, z: f64, s: f64, ang: f64) -> Manifold {
+    let (rx, ry, rz) = (0.425 * s, 0.5 * s, 0.46 * s);
+    let m = vec![
+        ball(cfg, 0.0, 0.0, 0.0, 1.0, [rx, ry, rz], 24),
+        ball(cfg, 0.0, -0.24 * s, -0.36 * s, 1.0, [0.27 * s, 0.27 * s, 0.22 * s], 18),
+    ];
+    let (er, xo) = ((0.13 * s).max(cfg.pick(0.4, 0.5)), cfg.pick(0.24, 0.27) * s);
+    // FDM: no nose hole
+    let holes = [
+        vec![[-xo, -0.02 * s, er], [xo, -0.02 * s, er]],
+        if cfg.fdm { Vec::new() } else { vec![[0.0, -0.2 * s, (0.08 * s).max(0.3)]] },
+    ]
+    .concat();
+    let mut cut: Vec<Manifold> = Vec::new();
+    for [xe, ze, r] in holes.iter().copied() {
+        let ye = -ry * (1.0 - (xe / rx).powi(2) - (ze / rz).powi(2)).max(0.0).sqrt();
+        cut.push(ball(cfg, xe, ye - 0.1, ze, r, [1.0, 1.0, 1.1], 12));
+    }
+    diff(&union(&m), &cut).rotate(0.0, 0.0, ang).translate(x, y, z)
 }

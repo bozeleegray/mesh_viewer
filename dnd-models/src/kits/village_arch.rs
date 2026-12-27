@@ -5,6 +5,10 @@ use crate::kits::village_walls::pointed_shape;
 use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
 
+pub const KINDS: [&str; 3] = ["round", "pointed", "horseshoe"];
+/// largest round / horseshoe span printed upright
+pub const MAX_BRIDGE: f64 = 18.0;
+
 /// Free-standing column from z0 to z1, shaft radius r. base: square plinth (1.0 mm, 1.2 mm FDM;
 /// r + 1.0 half width), a torus band (r + 0.6; 0.8 mm, 1.1 mm FDM) and a 45-degree chamfer to the
 /// shaft. capital: a 45-degree echinus flaring by cap_out, a circle-to-square transition whose corners
@@ -150,4 +154,20 @@ pub fn voussoirs(
         }
     }
     union(&parts)
+}
+
+/// Raise ValueError for a round or horseshoe span over MAX_BRIDGE (pointed arches have no limit).
+pub fn check_span(kind: &str, w: f64) {
+    if !KINDS.contains(&kind) {
+        panic!("{kind}");
+    }
+    if kind != "pointed" && w > MAX_BRIDGE {
+        panic!("{kind} arch span {w} mm exceeds 18 mm: use a pointed arch");
+    }
+}
+
+/// Opening cutter through a wall of thickness t (3 mm past both faces).
+pub fn arch_cut(cfg: &Cfg, kind: &str, u: f64, z0: f64, w: f64, h: f64, t: f64) -> Manifold {
+    check_span(kind, w);
+    arch_shape(cfg, kind, u, z0, w, h, -3.0, t + 3.0, 0.0, None)
 }

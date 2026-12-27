@@ -1,4 +1,4 @@
-//! Counting House (#217), 2x2. See the module docstring.
+//! Counting House (#217), 2x2. The notes are in `dnd-minis/src/village/capital_civic.py`.
 use crate::geom::{modulo, v};
 use crate::kits::capital::{ashlar_face, bench, chest, cornice, faced_shell, fluted_column, plate, stool, table, xz_prism, ZG};
 use crate::kits::mountain::{face_xf, flag_joints};

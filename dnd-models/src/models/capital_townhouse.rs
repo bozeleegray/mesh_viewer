@@ -1,4 +1,4 @@
-//! Grand Townhouse (#214), 2x2. See the module docstring.
+//! Grand Townhouse (#214), 2x2. The notes are in `dnd-minis/src/village/capital_houses.py`.
 use crate::geom::{v, M3, V3};
 use crate::kits::capital::{ashlar_face, bed, chest, dormer, faced_shell, houses_jar, plate, shelf, stool, table, FACES, ZG};
 use crate::kits::village::{

@@ -1,4 +1,4 @@
-//! Castle Gatehouse (#211), 3x2. See the module docstring.
+//! Castle Gatehouse (#211), 3x2. The notes are in `dnd-minis/src/village/capital_walls.py`.
 use crate::geom::{linspace, v, M3, V3};
 use crate::kits::capital::{ashlar_face, wall_run, ZG};
 use crate::kits::mountain::{crenel_cuts, crenellate, face_xf, flag_joints, BREAST, MERLON};

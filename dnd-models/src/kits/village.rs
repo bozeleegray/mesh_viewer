@@ -430,3 +430,83 @@ pub fn pick_distinct(rng: &mut Rng, n: usize, k: usize) -> Vec<usize> {
     }
     picks
 }
+
+/// The list of a face, for adding to it.
+pub fn face_mut<'a, T>(faces: &'a mut [(&'static str, Vec<T>)], face: &str) -> &'a mut Vec<T> {
+    faces.iter_mut().find(|f| f.0 == face).map(|f| &mut f.1).unwrap_or_else(|| panic!("no list for the face {face}"))
+}
+
+/// [x0, y0, x1, y1] of the box around an outline.
+pub fn section_bounds(x: &CrossSection) -> [f64; 4] {
+    let r = x.bounds();
+    let (a, b) = (r.min(), r.max());
+    [a[0], a[1], b[0], b[1]]
+}
+
+/// Mean of the corners of a polygon.
+pub fn mean2(poly: &[[f64; 2]]) -> [f64; 2] {
+    scale2(poly.iter().fold([0.0; 2], |a, &b| add2(a, b)), 1.0 / poly.len() as f64)
+}
+
+/// Voronoi cells of `pts`, counterclockwise, in the order of the points; a cell that runs to infinity is empty.
+pub fn voronoi(pts: &[[f64; 2]]) -> Vec<Vec<[f64; 2]>> {
+    const FAR: f64 = 1e5;
+    let mut order: Vec<usize> = (0..pts.len()).collect();
+    pts.iter()
+        .map(|&p| {
+            order.sort_by(|&a, &b| len2(sub2(pts[a], p)).total_cmp(&len2(sub2(pts[b], p))));
+            let mut cell = vec![[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]];
+            for &k in &order[1..] {
+                let (d, mid) = (sub2(pts[k], p), scale2(add2(pts[k], p), 0.5));
+                // the points beyond twice the reach of the cell cannot cut it
+                if len2(d) > 2.0 * cell.iter().map(|&q| len2(sub2(q, p))).fold(0.0, f64::max) {
+                    break;
+                }
+                let side: Vec<f64> = cell.iter().map(|q| (q[0] - mid[0]) * d[0] + (q[1] - mid[1]) * d[1]).collect();
+                let mut cut = Vec::with_capacity(cell.len() + 1);
+                for i in 0..cell.len() {
+                    let j = (i + 1) % cell.len();
+                    if side[i] <= 0.0 {
+                        cut.push(cell[i]);
+                    }
+                    if (side[i] < 0.0 && side[j] > 0.0) || (side[i] > 0.0 && side[j] < 0.0) {
+                        cut.push(add2(cell[i], scale2(sub2(cell[j], cell[i]), side[i] / (side[i] - side[j]))));
+                    }
+                }
+                cell = cut;
+            }
+            // four seeds on one circle leave a corner twice
+            let n = cell.len();
+            let apart = |i: usize| len2(sub2(cell[i], cell[(i + 1) % n])) > 1e-7;
+            let cell: Vec<[f64; 2]> = (0..n).filter(|&i| apart(i)).map(|i| cell[i]).collect();
+            if cell.iter().any(|q| q[0].abs().max(q[1].abs()) > 0.99 * FAR) {
+                return Vec::new();
+            }
+            cell
+        })
+        .collect()
+}
+
+/// Solid of the radius function `f(degrees, z)` from `z0` to `z1` round the axis, `nt` steps round and `nz` levels.
+pub fn warped_column(f: impl Fn(f64, f64) -> f64, z0: f64, z1: f64, nz: usize, nt: usize) -> Manifold {
+    let mut verts = Vec::with_capacity(nz * nt + 2);
+    for k in 0..nz {
+        let z = z0 + (z1 - z0) * k as f64 / (nz - 1) as f64;
+        for i in 0..nt {
+            let a = 360.0 * i as f64 / nt as f64;
+            let (r, t) = (f(a, z).max(0.3), a.to_radians());
+            verts.push(v(r * t.cos(), r * t.sin(), z));
+        }
+    }
+    let (low, high, top) = (nz * nt, nz * nt + 1, (nz - 1) * nt);
+    verts.extend([v(0.0, 0.0, z0), v(0.0, 0.0, z1)]);
+    let mut tris = Vec::new();
+    for i in 0..nt {
+        let j = (i + 1) % nt;
+        for k in (0..top).step_by(nt) {
+            tris.extend([[k + i, k + j, k + nt + j], [k + i, k + nt + j, k + nt + i]]);
+        }
+        tris.extend([[low, j, i], [high, top + i, top + j]]);
+    }
+    from_triangles(&verts, &tris)
+}

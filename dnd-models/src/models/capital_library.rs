@@ -1,4 +1,4 @@
-//! Royal Library (#218), 3x2. See the module docstring.
+//! Royal Library (#218), 3x2. The notes are in `dnd-minis/src/village/capital_civic.py`.
 use crate::geom::v;
 use crate::kits::capital::{archivolt, ashlar_face, bookcase, cornice, dentils, faced_shell, plate, stool, table, FACES, ZG};
 use crate::kits::mountain::{face_xf, flag_joints};

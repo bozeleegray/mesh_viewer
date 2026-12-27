@@ -1,4 +1,4 @@
-//! Guildhall (#216), 3x2. See the module docstring.
+//! Guildhall (#216), 3x2. The notes are in `dnd-minis/src/village/capital_civic.py`.
 use crate::kits::capital::{
     archivolt, ashlar_face, belfry_spire, bench, chest, civic_banner, clear, clock_face, cornice, dentils, drop, faced_shell,
     hearth, high_chair, houses_jar, plate, shelf, shield_poly, stool, table, xz_prism, FACES, ZG,

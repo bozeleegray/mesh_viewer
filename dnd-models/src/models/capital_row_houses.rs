@@ -1,4 +1,4 @@
-//! Row-House Terrace (#215), 3x1. See the module docstring.
+//! Row-House Terrace (#215), 3x1. The notes are in `dnd-minis/src/village/capital_houses.py`.
 use crate::geom::v;
 use crate::kits::capital::{
     ashlar_face, balconette, bed, chest, column_door, cornice, faced_shell, hearth, houses_jar, pediment, plate, shelf, stool,
