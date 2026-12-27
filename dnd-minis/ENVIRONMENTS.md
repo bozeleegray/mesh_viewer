@@ -223,6 +223,7 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Amabie | `amabie` | monster | M | repo |
+| Archelon | `archelon` | monster | L | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -235,6 +236,7 @@ Figures tagged `any` are listed once, at the end.
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
@@ -322,6 +324,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
 | Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
 | Gnoll | `gnoll` | monster | M | srd |
@@ -378,8 +381,10 @@ Figures tagged `any` are listed once, at the end.
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Potter | `potter` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -415,6 +420,7 @@ Figures tagged `any` are listed once, at the end.
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gingerbread Guard | `candy_gingerbread_guard` | monster | M | assigned |
 | Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
@@ -517,6 +523,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
@@ -674,6 +681,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -801,6 +809,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -1280,6 +1289,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Spider | `giant_spider` | monster | L | srd |
+| Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -1884,7 +1894,9 @@ Figures tagged `any` are listed once, at the end.
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
+| Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
@@ -1905,6 +1917,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Potter | `potter` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
@@ -1925,6 +1938,7 @@ Figures tagged `any` are listed once, at the end.
 | Ahuizotl | `ahuizotl` | monster | M | repo |
 | Akashita | `akashita` | monster | M | repo |
 | Amabie | `amabie` | monster | M | repo |
+| Archelon | `archelon` | monster | L | repo |
 | Azukiarai | `azukiarai` | monster | S | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Bakunawa | `bakunawa` | monster | L | repo |
