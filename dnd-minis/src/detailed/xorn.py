@@ -60,7 +60,7 @@ class Disc(Prim):
         q = (X - self.c[0], Y - self.c[1], Z - self.c[2])
         z = sum(q[i] * self.n[i] for i in range(3))
         rr = np.sqrt(np.maximum(sum(v * v for v in q) - z * z, 0))
-        dish = (z > 0) * config.fdm_pick(0.12, 0.0) * np.clip((self.r * 0.74 - rr) / 0.08, 0, 1)
+        dish = (z > 0) * config.fdm_pick(0.07, 0.0) * np.clip((self.r * 0.74 - rr) / 0.08, 0, 1)
         return smax(np.abs(z) - self.t + dish, rr - self.r, 0.08)
 
 
@@ -149,14 +149,18 @@ def _heap(g, c, rad, n, rng):
 
 def _hoard(g, rng, seed):
     pick = config.fdm_pick
-    _heap(g, (-6.3, -5.6, 0.3), (3.9, 3.5, 2.1), 75, rng)
-    _heap(g, (5.0, -8.6, 0.2), (2.6, 1.7, 0.9), 22, rng)
+    _heap(g, (-6.3, -5.6, 0.3), (3.9, 3.5, 2.1), pick(75, 50), rng)
+    _heap(g, (5.0, -8.6, 0.2), (2.6, 1.7, 0.9), pick(22, 14), rng)
     # sword stuck in the heap
     g.apply_ops(sword_ops(A(-7.6, -4.4, 0.2), A(0.06, -0.24, 1.0), 6.6, spin=12))
+    if config.FDM:
+        t, d = A(-7.6, -4.4, 0.2), _n(A(0.06, -0.24, 1.0))
+        g.add(_limb([t + d * 7.0, t + d * 10.6], [0.72, 0.66], 3), k=0.1)
+        g.add(_limb([t, t + d * 6.8], [0.82, 0.82], 3), k=0.05)
     # goblet on its side
     L = Local(A(-4.3, -8.3, 1.75), axes(_n(A(0.45, -0.85, 0.32))))
     g.add(L.ell((0, 0, 0.9), (1.15, 1.15, 1.35)), k=0.1)
-    g.sub(L.ell((0, 0, 2.3), (0.8, 0.8, pick(1.5, 1.0))), k=0.06)
+    g.sub(L.ell((0, 0, 2.3), (pick(0.68, 0.45), pick(0.68, 0.45), pick(1.4, 0.8))), k=0.06)
     g.sub(Box(L.p((0, 0, 2.9)), (1.6, 1.6, 1.0), 0.0, L.R), k=0.06)
     g.add(L.cone((0, 0, -0.3), (0, 0, -1.6), 0.4, 0.4), k=0.2)
     g.add(L.sphere((0, 0, -0.85), 0.55), k=0.1)
@@ -176,9 +180,10 @@ def _hoard(g, rng, seed):
     # a jar
     J = Local(A(1.4, 9.0, 1.0), axes(_n(A(0.12, 0.05, 1.0))))
     g.add(J.ell((0, 0, 1.0), (1.45, 1.45, 1.6)), k=0.1)
-    g.add(J.cone((0, 0, 2.3), (0, 0, 3.1), 0.7, 0.7), k=0.2)
+    g.add(J.cone((0, 0, 2.3), (0, 0, 3.1), 0.75, 0.75), k=0.2)
     g.add(Torus(J.p((0, 0, 3.4)), J.R[:, 2], 0.72, pick(0.32, 0.42)), k=0.08)
-    g.sub(J.cone((0, 0, 3.2), (0, 0, 4.4), 0.42), k=0.05)
+    if not config.FDM:
+        g.sub(J.cone((0, 0, 3.2), (0, 0, 4.4), 0.38), k=0.05)
     for z in (0.7, 1.5):
         g.sub(Torus(J.p((0, 0, z)), J.R[:, 2], 1.5, pick(0.13, 0.2)), k=0.06)
     # strays
@@ -242,7 +247,7 @@ def _crust(f, rng):
             continue
         pts = rng.uniform(lo, hi, (int(np.prod(hi - lo) / size ** 3), 3))
         d, i = cKDTree(pts).query(P, k=2, workers=-1)
-        e = np.clip((d[:, 1] - d[:, 0]) / (0.24 * size), 0, 1)
+        e = np.clip((d[:, 1] - d[:, 0]) / (0.34 * size), 0, 1)
         tilt = rng.normal(0, 0.28, (len(pts), 3))
         off = rng.uniform(-0.45, 0.45, len(pts))
         j = i[:, 0]
@@ -267,9 +272,9 @@ def _crystals(f, rng):
         for j in range(5):
             o = 0 if j == 0 else M @ A(math.cos(a0 + 1.57 * j), math.sin(a0 + 1.57 * j), 0)
             v = _n(d + 0.62 * o)
-            q = p + o * 0.62 * s - v * 0.9
-            ln = s * (2.7 if j == 0 else rng.uniform(1.3, 1.9)) + 0.4
-            f.add(crystal(q, v, max(pick(0.42, 0.62), s * (0.66 if j == 0 else 0.46)), ln, rng.uniform(0, 1)), k=0.03)
+            q = p + o * 0.7 * s - v * 0.9
+            ln = s * (3.3 if j == 0 else rng.uniform(1.7, 2.5)) + 0.6
+            f.add(crystal(q, v, max(pick(0.48, 0.72), s * (0.56 if j == 0 else 0.4)), ln, rng.uniform(0, 1)), k=0.03)
 
 
 def _foot(f, ft, out):
@@ -280,7 +285,7 @@ def _foot(f, ft, out):
         o = A(math.cos(a0 + t), math.sin(a0 + t), 0)
         b = A(ft[0], ft[1], 1.45) + o * 1.0
         f.add(_limb([b, b + o * 1.3 + A(0, 0, 0.1), b + o * 2.0 - A(0, 0, 0.45)], [1.15, 0.98, 0.72], 5), k=0.25)
-        f.add(_limb([b + o * 1.75 - A(0, 0, 0.1), b + o * 2.7 - A(0, 0, 0.2), b + o * 3.35 - A(0, 0, 0.75)], [0.66, 0.52, pick(0.32, 0.5)], 5), k=0.04)
+        f.add(_limb([b + o * 1.75 - A(0, 0, 0.1), b + o * 2.7 - A(0, 0, 0.2), b + o * 3.35 - A(0, 0, 0.75)], [0.66, 0.52, pick(0.32, 0.56)], 5), k=0.04)
 
 
 def _talon(f, base, tip, bulge, s=1.0):
@@ -292,7 +297,7 @@ def _talon(f, base, tip, bulge, s=1.0):
     f.add(_limb([base, m1], [0.95 * s, 0.76 * s], 3), k=0.2)
     f.add(Sphere(m1, 0.84 * s), k=0.08)
     f.add(_limb([m1, m2], [0.7 * s, 0.6 * s], 3), k=0.05)
-    f.add(_limb([m2, m2 * 0.45 + tip * 0.55 + bulge * 0.18, tip], [0.66 * s, 0.5 * s, pick(0.31, 0.5)], 5), k=0.05)
+    f.add(_limb([m2, m2 * 0.45 + tip * 0.55 + bulge * 0.18, tip], [0.66 * s, 0.5 * s, pick(0.31, 0.56)], 5), k=0.05)
 
 
 def _mouth(f, rng, seed):
@@ -323,7 +328,7 @@ def _mouth(f, rng, seed):
             p = L.p((R * math.cos(a), R * math.sin(a), lip(a) * (1 if dz > 0 else 0.6) + dz))
             d = _n(L.R[:, 2] * up - o * 0.75)
             n = ln * rng.uniform(0.8, 1.2)
-            f.add(_limb([p - d * 0.5, p + d * n * 0.5, p + d * n * 0.95 + L.R[:, 2] * 0.15], [max(r, pick(0, 0.6)), max(r * 0.85, pick(0, 0.55)), pick(0.29, 0.48)], 4), k=0.08)
+            f.add(_limb([p - d * 0.5, p + d * n * 0.5, p + d * n * 0.95 + L.R[:, 2] * 0.15], [max(r, pick(0, 0.6)), max(r * 0.85, pick(0, 0.55)), pick(0.29, 0.54)], 4), k=0.08)
 
 
 def _eyes(f):
@@ -353,7 +358,7 @@ def _strongbox(f):
     L = BOX
     e = A(3.2, 2.1, 1.75)
     f.add(L.box((0, 0, 0), e, 0.15), k=0.05)
-    f.sub(L.box((0, 0, 1.2), (e[0] - pick(0.6, 0.8), e[1] - pick(0.6, 0.8), 1.7), 0.1), k=0.04)
+    f.sub(L.box((0, 0, 1.2), (e[0] - pick(0.75, 1.1), e[1] - pick(0.75, 1.1), 1.7), 0.1), k=0.04)
     for z in (-0.6, 0.55):  # planks
         for s in (-1, 1):
             f.sub(L.cone((-3.2, s * (e[1] + 0.06), z), (3.2, s * (e[1] + 0.06), z), 0.15), k=0.04)
@@ -367,7 +372,7 @@ def _strongbox(f):
     f.add(H.box((0, sy * 0.25, 2.0), (3.2, pick(0.42, 0.6), 2.0), 0.15), k=0.12)
     for x in (-2.1, 2.1):  # iron straps with studs
         f.add(L.box((x, 0, 0), (0.42, e[1] + 0.22, e[2] + 0.02), 0.1), k=0.03)
-        f.sub(L.box((x, 0, 1.4), (0.6, e[1] - pick(0.6, 0.8), 1.6), 0.1), k=0.02)
+        f.sub(L.box((x, 0, 1.4), (0.6, e[1] - pick(0.75, 1.1), 1.6), 0.1), k=0.02)
         f.add(L.box((x, 0, -0.2), (0.42, e[1] - 0.1, e[2]), 0.1), k=0.03)
         f.add(H.box((x, sy * 0.25, 2.0), (0.42, pick(0.62, 0.8), 2.02), 0.1), k=0.03)
         for z in (-1.1, 0.0, 1.1):
@@ -381,15 +386,15 @@ def _pour(f, rng):
     """The stream of coins, and the gullet full of them."""
     a, b = BOX.p((0.7, 0, 0.9)), MOUTH + BODY.R @ A(-0.1, 0.1, -2.6)
     pts = [a, a * 0.7 + b * 0.3 + A(0.55, 0, 0.6), a * 0.35 + b * 0.65 + A(0.45, 0, 0.3), b]
-    f.add(_limb(pts, [1.25, 0.95, 0.85, 1.3], 6), k=0.1)
+    f.add(_limb(pts, [1.05, 0.72, 0.66, 1.1], 6), k=0.1)
     f.add(BOX.ell((0.4, 0, 0.9), (2.3, 1.35, 0.9)), k=0.1)
     f.add(Ellipsoid(MOUTH - BODY.R[:, 2] * 3.4, (2.9, 2.9, 1.9), BODY.R), k=0.1)
     q = np.stack([np.interp(np.linspace(0, 1, 60), np.linspace(0, 1, 4), [p[i] for p in pts]) for i in range(3)], 1)
-    for i in range(62):
-        c = q[min(59, i)]
+    for i in range(72):
+        c = q[int(i * 59 / 71)]
         o = _n(np.cross(rng.normal(0, 1, 3), b - a))
-        w = 0.72 + 0.55 * abs(i / 60 - 0.45)
-        _coin(f, c + o * w * rng.uniform(0.75, 1.2), _n(o + rng.normal(0, 0.45, 3)), rng)
+        w = 0.72 + 0.55 * abs(i / 72 - 0.45)
+        _coin(f, c + o * w * rng.uniform(0.8, 1.25), _n(o + rng.normal(0, 0.38, 3)), rng)
     for _ in range(24):
         x, y = rng.uniform(-2.2, 2.2, 2)
         if math.hypot(x, y) < 2.4:
@@ -408,7 +413,7 @@ def _crown(f, c, up):
         x, y, w = _loc(L, X, Y, Z)
         a = np.arctan2(y, x)
         top = 0.75 + 1.5 * (1 - np.abs(((a / (2 * math.pi) * 7) % 1) - 0.5) * 2) ** 1.2
-        return smax(np.abs(np.sqrt(x * x + y * y) - R - 0.1 * w) - pick(0.35, 0.52), np.maximum(w - top, -0.7 - w), 0.12) * 0.7
+        return smax(np.abs(np.sqrt(x * x + y * y) - R - 0.1 * w) - pick(0.35, 0.6), np.maximum(w - top, -0.7 - w), 0.12) * 0.7
     f.add(Func(band, L.c - 3.2, L.c + 3.2), k=0.04)
     f.add(Torus(L.p((0, 0, -0.5)), L.R[:, 2], R, pick(0.46, 0.6)), k=0.04)
     for j in range(7):
@@ -427,7 +432,7 @@ def _kobold(f, seed):
     n1 = Noise3(0.45, seed + 60)
     skin = lambda X, Y, Z: pick(0.09, 0.0) * n1(X, Y, Z)  # noqa: E731
     hip, ch, nk = A(6.2, -7.2, 17.0), A(5.9, -7.4, 14.3), A(5.7, -7.7, 12.9)
-    f.add(_limb([GRIP + A(0.5, 0.2, 2.0), GRIP + A(0.1, 0, 0.9), GRIP, A(7.1, -6.7, 20.9), A(6.0, -6.5, 19.0), hip], [pick(0.33, 0.5), 0.45, 0.52, 0.6, 0.72, 1.0], 7), k=0.1)
+    f.add(_limb([GRIP + A(0.5, 0.2, 2.0), GRIP + A(0.1, 0, 0.9), GRIP, A(7.1, -6.7, 20.9), A(6.0, -6.5, 19.0), hip], [pick(0.33, 0.54), pick(0.45, 0.54), 0.54, 0.6, 0.72, 1.0], 7), k=0.1)
     f.add(Displace(_limb([hip, hip * 0.5 + ch * 0.5, ch], [1.12, 1.02, 1.3], 5), skin, 0.1), k=0.25)
     f.add(_limb([ch, nk], [0.95, 0.72], 3), k=0.25)
     for j in range(5):  # belly scutes are on the far side; spines down the back
@@ -442,16 +447,16 @@ def _kobold(f, seed):
     H = Local(nk + A(-0.1, -0.35, -1.35), np.stack([np.cross(-fw, up), -fw, up], 1), 1.16)  # local -y ahead, z the crown
     f.add(H.ell((0, 0.1, 0.1), (1.12, 1.25, 1.0)), k=0.3)
     f.add(H.box((0, -1.35, -0.12), (0.62, 0.95, 0.34), 0.28), k=0.35)
-    f.add(H.box((0, -1.05, -0.82), (0.5, 0.85, pick(0.28, 0.42)), 0.24, rot_matrix(12, 0, 0)), k=0.15)
+    f.add(H.box((0, -1.05, -0.82), (0.5, 0.85, pick(0.28, 0.5)), 0.24, rot_matrix(12, 0, 0)), k=0.15)
     if not config.FDM:
         f.sub(H.cone((-0.75, -2.0, -0.5), (0.75, -2.0, -0.5), 0.13), k=0.05)
     for s in (-1, 1):
         f.add(H.sphere((s * 0.4, -2.1, 0.12), 0.24), k=0.12)
         f.add(H.sphere((s * 0.68, -0.72, 0.42), 0.44), k=0.04)
         f.sub(H.sphere((s * 0.86, -1.1, 0.46), 0.17), k=0.03)
-        f.add(_limb([H.p((s * 0.35, -1.05, 0.8)), H.p((s * 0.95, -0.55, 0.88))], [0.27, 0.3], 3), k=0.08)
-        f.add(_limb([H.p((s * 0.6, 0.55, 0.65)), H.p((s * 0.85, 1.35, 1.2)), H.p((s * 0.85, 2.0, 1.95))], [0.48, 0.42, pick(0.3, 0.48)], 5), k=0.1)
-        f.add(_limb([H.p((s * 0.9, 0.35, -0.1)), H.p((s * 1.65, 0.9, 0.05))], [0.5, pick(0.32, 0.48)], 3), k=0.12)
+        f.add(_limb([H.p((s * 0.35, -1.05, 0.8)), H.p((s * 0.95, -0.55, 0.88))], [pick(0.27, 0.42), pick(0.3, 0.42)], 3), k=0.08)
+        f.add(_limb([H.p((s * 0.6, 0.55, 0.65)), H.p((s * 0.85, 1.35, 1.2)), H.p((s * 0.85, 2.0, 1.95))], [0.48, pick(0.42, 0.5), pick(0.3, 0.52)], 5), k=0.1)
+        f.add(_limb([H.p((s * 0.9, 0.35, -0.1)), H.p((s * 1.65, 0.9, 0.05))], [0.5, pick(0.32, 0.52)], 3), k=0.12)
     # the gem and the arms
     gem = ch + A(-0.35, -2.05, 0.2)
     f.add(brilliant(gem, (-0.25, -0.9, 0.4), 1.6), k=0.02)
@@ -459,21 +464,21 @@ def _kobold(f, seed):
         sh = ch + A(s * 1.05, -0.25, -0.35)
         e = ch + el
         w = gem + A(s * 1.45, -0.35, 0.5 if s < 0 else -0.5)
-        f.add(_limb([sh, e], [0.62, 0.48], 4), k=0.2)
-        f.add(_limb([e, w], [0.5, pick(0.4, 0.48)], 4), k=0.1)
+        f.add(_limb([sh, e], [0.62, pick(0.48, 0.54)], 4), k=0.2)
+        f.add(_limb([e, w], [pick(0.5, 0.54), pick(0.4, 0.54)], 4), k=0.1)
         for j in (-1, 0, 1):
             q = w + A(0, 0, j * pick(0.42, 0.5))
-            f.add(_limb([w, q + A(-s * 0.2, -0.35, 0), q + A(-s * 0.75, -0.5, 0)], [pick(0.32, 0.45), pick(0.31, 0.45), pick(0.29, 0.45)], 4), k=0.04)
+            f.add(_limb([w, q + A(-s * 0.2, -0.35, 0), q + A(-s * 0.75, -0.5, 0)], [pick(0.32, 0.5), pick(0.31, 0.5), pick(0.29, 0.5)], 4), k=0.04)
     # legs
     for hp, kn, an, toe in ((A(0.75, 0, 0.2), A(2.6, -0.6, 1.2), A(3.1, 0.3, 3.1), A(0.2, -0.75, 0.7)), (A(-0.75, -0.1, 0.1), A(-2.4, -1.1, 1.5), A(-2.9, -0.2, 3.2), A(-0.45, -0.7, 0.6))):
         hp, kn, an, toe = hip + hp, hip + kn, hip + an, _n(toe)
         f.add(_limb([hp, hp * 0.5 + kn * 0.5, kn], [0.85, 0.8, 0.56], 4), k=0.2)
-        f.add(_limb([kn, kn * 0.6 + an * 0.4, an], [0.54, 0.56, pick(0.4, 0.5)], 4), k=0.1)
+        f.add(_limb([kn, kn * 0.6 + an * 0.4, an], [0.54, 0.56, pick(0.4, 0.54)], 4), k=0.1)
         S = _n(np.cross(toe, an - kn))
         f.add(_limb([an, an + toe * 0.9], [0.5, 0.55], 3), k=0.15)
         for j in (-1, 0, 1):
             b = an + toe * 0.8
-            f.add(_limb([b, b + toe * 0.7 + S * j * 0.5, b + toe * 1.25 + S * j * 0.62 - _n(an - kn) * 0.15], [0.42, pick(0.36, 0.48), pick(0.28, 0.46)], 4), k=0.06)
+            f.add(_limb([b, b + toe * 0.7 + S * j * 0.5, b + toe * 1.25 + S * j * 0.62 - _n(an - kn) * 0.15], [pick(0.42, 0.54), pick(0.36, 0.54), pick(0.28, 0.54)], 4), k=0.06)
 
 
 def _hands(f):
@@ -521,7 +526,7 @@ def build(seed=1973):
     R_top = base_dims(D)[2]
     g.d = smax(g.d, np.sqrt(X ** 2 + Y ** 2) - (R_top - 0.15 + 0.1 * np.clip(Z, 0, 6)), 0.2).astype(np.float32)
     merge(f, g, 0.1)
-    return finish(f, D, 0.009)
+    return finish(f, D, 0.011)
 
 
 def measure_height(m):
@@ -539,15 +544,15 @@ if __name__ == "__main__":
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/xorn.py",
 #  "items": [
-#   {"id": "detail:xorn", "name": "Xorn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/xorn.jpg", "hp": 73, "armor_class": 19, "challenge": 5.0, "stat_block": "Xorn (SRD 5.1)", "engraved": "HP 73",
+#   {"id": "detail:xorn", "name": "Xorn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/xorn.jpg", "hp": 73, "armor_class": 19, "challenge": 5.0, "stat_block": "Xorn (SRD 5.1)", "engraved": "HP 73",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],
 #     "damage": ["piercing", "slashing"],
 #     "environment": ["underdark"],
-#     "features": ["crown mouth", "emerging from stone", "stony hide", "three arms", "three eyes"],
-#     "gear": ["gem"],
-#     "pose": ["rising from the floor, arms reaching"],
+#     "features": ["crown mouth", "crystals", "emerging from stone", "kobold thief", "stony hide", "three arms", "three eyes", "three legs"],
+#     "gear": ["coins", "crown", "gem", "goblet", "sack", "strongbox", "sword"],
+#     "pose": ["pouring a strongbox of coins into its mouth, a kobold thief held up by the tail"],
 #     "race": ["xorn"],
 #     "resistance": ["piercing", "slashing"],
 #     "role": ["brute"],
