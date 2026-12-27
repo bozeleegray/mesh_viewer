@@ -1,6 +1,9 @@
 //! Wall shells, openings, face textures and gable roofs of the village buildings, from `village/vkit.py`.
-use crate::geom::V3;
-use crate::kits::village::{arange, bounds, bx, cyl_y, diff, face_ops, hull, hull_points, on_face, prism, union, Opening, CLEAR};
+use crate::geom::{v, M3, V3};
+use crate::kits::village::{
+    arange, bounds, bx, cyl_x, cyl_y, diff, face_ops, hull, hull_points, minmax, on_face, place, prism, prism_on, union,
+    GableInfo, Opening, CLEAR, DRESS,
+};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 
@@ -438,4 +441,238 @@ pub fn lip_frame(w: f64, d: f64, z_top: f64, depth: f64, t: f64, width: f64, cha
         f = &f + &ring;
     }
     f
+}
+
+pub fn floor_flags(w: f64, d: f64, z: f64, rng: &mut Rng, t: f64, size: f64) -> Manifold {
+    let (ix, iy) = (w / 2.0 - t, d / 2.0 - t);
+    let mut g: Vec<Manifold> = Vec::new();
+    for y in arange(-iy + size, iy - 1.0, size) {
+        g.push(bx(-ix, ix, y - 0.2, y + 0.2, z - 0.3, z + 0.1));
+        let xs = arange(-ix + rng.uniform(1.0, size), ix - 1.0, size);
+        for x in xs.iter().copied() {
+            g.push(bx(x - 0.2, x + 0.2, y - size, y, z - 0.3, z + 0.1));
+        }
+    }
+    union(&g)
+}
+
+/// Shingle / slate / thatch rows in slope-local coords (a = up-slope, b = normal, e = along ridge).
+pub fn roof_rows(cfg: &Cfg, length: f64, slope_len: f64, kind: &str, rng: &mut Rng, row: Option<f64>) -> Manifold {
+    let (mut rows, mut slits) = (Vec::new(), Vec::new());
+    // the heavy stone slabs have deep rows and thick butts
+    let row = row.unwrap_or(match kind {
+        "thatch" => 3.4,
+        "slab" => 6.0,
+        "slate" => 2.6,
+        _ => 3.0,
+    });
+    let n = (slope_len / row).floor() as i64;
+    for k in 0..n + 1 {
+        let r0 = k as f64 * row;
+        let r1 = (r0 + row + 0.8).min(slope_len);
+        if r1 - r0 < row {
+            break;
+        }
+        let end = match kind {
+            "thatch" => vec![[r1, 0.3], [r0 + 1.0, 1.4], [r0 + 0.3, 1.45], [r0, 1.1]],
+            "slab" => vec![[r1, 0.4], [r0 + 0.7, 1.5], [r0, 1.1]],
+            "slate" => vec![[r1, 0.25], [r0 + 0.35, 0.8], [r0, 0.5]],
+            _ => vec![[r1, 0.3], [r0 + 0.4, 0.9], [r0, 0.6]],
+        };
+        let prof = [vec![[r0, -0.3], [r1, -0.3]], end].concat();
+        rows.push(prism_on(&prof, -length / 2.0, length / 2.0, M3::ID, V3::splat(0.0)));
+        let mut e = -length / 2.0 + 1.0 + rng.uniform(0.0, 2.5);
+        // reed grooves on the butt; FDM: wider, sparser grooves so every reed is >= 1.5 mm
+        if kind == "thatch" {
+            let (gw, gap) = cfg.choose((0.3, [1.05, 1.6]), (0.5, [2.0, 3.0]));
+            while e < length / 2.0 - 0.8 {
+                slits.push(bx(r0 - 0.1, r0 + 1.6, 0.85 + rng.uniform(0.0, 0.2), 2.0, e, e + gw));
+                e += rng.uniform(gap[0], gap[1]);
+            }
+        } else {
+            let [wmin, wmax] = match kind {
+                "shingle" => [2.6, 4.4],
+                "slab" => [6.5, 10.0],
+                _ => [3.4, 5.0],
+            };
+            let hw = if kind == "slab" { cfg.pick(0.25, 0.4) } else { 0.17 };
+            // FDM slab: the end slate of each row is at least 1.0 mm wide (a 0.6 mm end fin is fragile, #506)
+            let em = if cfg.fdm && kind == "slab" { 0.4 } else { 0.0 };
+            e += em;
+            while e < length / 2.0 - 1.0 - em {
+                slits.push(bx(r0 - 0.1, (r0 + row).min(slope_len), -0.2, 2.0, e - hw, e + hw));
+                e += rng.uniform(wmin, wmax);
+            }
+        }
+    }
+    diff(&union(&rows), &slits)
+}
+
+pub fn halfspace_y(s: f64, y0: f64) -> Manifold {
+    let big = 500.0;
+    if s > 0.0 {
+        bx(-big, big, y0, big, -big, big)
+    } else {
+        bx(-big, big, -big, y0, -big, big)
+    }
+}
+
+/// Removable gable roof, ridge along X, sitting on a w x d shell of height hw.
+/// gable_ops: openings for the front (-X... see code) gable, in gable-local coords.
+/// row: roof-row pitch along the slope (default per kind; larger for big stone slabs).
+/// Returns the roof piece in assembled position.
+pub fn gable_roof(
+    cfg: &Cfg,
+    w: f64,
+    d_: f64,
+    hw: f64,
+    rng: &mut Rng,
+    pitch: f64,
+    kind: &str,
+    oe: f64,
+    og: f64,
+    t: f64,
+    gable: &str,
+    gable_ops: Option<&[Opening]>,
+    chimney: Option<[f64; 3]>,
+    lip_depth: f64,
+    row: Option<f64>,
+) -> (Manifold, GableInfo) {
+    let p = pitch.to_radians();
+    let tp = p.tan();
+    let tv = t / p.cos();
+    let ye = d_ / 2.0 + oe;
+    let z_u = |y: f64| hw + (d_ / 2.0 - y.abs()) * tp;
+    let (r_und, r_top) = (z_u(0.0), z_u(0.0) + tv);
+    let xe = w / 2.0 + og;
+    // blunt eave: short horizontal soffit instead of a knife edge
+    let sf = cfg.pick(0.9, 1.4);
+    let slab = prism(
+        &[
+            [-ye, z_u(ye) + sf],
+            [-ye + sf / tp, z_u(ye) + sf],
+            [0.0, r_und],
+            [ye - sf / tp, z_u(ye) + sf],
+            [ye, z_u(ye) + sf],
+            [ye, z_u(ye) + tv],
+            [0.0, r_top],
+            [-ye, z_u(ye) + tv],
+        ],
+        -xe,
+        xe,
+    );
+    let under_top = prism(
+        &[[-ye, hw - lip_depth - 1.0], [ye, hw - lip_depth - 1.0], [ye, z_u(ye) + tv], [0.0, r_top], [-ye, z_u(ye) + tv]],
+        -xe,
+        xe,
+    );
+    let tri = vec![[-d_ / 2.0, hw], [d_ / 2.0, hw], [0.0, r_und + 0.2]];
+    let mut parts = vec![slab];
+    // gable end walls over the end walls of the shell
+    for s in [-1.0, 1.0] {
+        let [x0, x1] = if s > 0.0 { [w / 2.0 - t, w / 2.0] } else { [-w / 2.0, -w / 2.0 + t] };
+        let g = prism(&tri, x0, x1);
+        parts.push(g.clone());
+    }
+    // gable texture (outer faces) and openings
+    let (mut gtex, mut gcut) = (Vec::new(), Vec::new());
+    for s in [-1.0, 1.0] {
+        let xo = s * w / 2.0;
+        if gable == "plank" {
+            // clipped to the gable triangle: no slots through the eaves
+            for y in arange(-d_ / 2.0 + 2.6, d_ / 2.0, 2.6) {
+                gcut.push(&bx(xo - 0.3, xo + 0.3, y - 0.17, y + 0.17, hw - 0.1, r_und + 1.0) ^ &prism(&tri, xo - 1.0, xo + 1.0));
+            }
+        } else if gable == "timber" {
+            for y in [-d_ / 4.0, 0.0, d_ / 4.0] {
+                gtex.push(bx(
+                    xo - 0.6 * (s < 0.0) as i64 as f64 - 0.3 * (s > 0.0) as i64 as f64,
+                    xo + 0.6 * (s > 0.0) as i64 as f64 + 0.3 * (s < 0.0) as i64 as f64,
+                    y - 0.9,
+                    y + 0.9,
+                    hw,
+                    r_und,
+                ));
+            }
+            gtex.push(bx(xo - 0.6, xo + 0.6, -d_ / 2.0, d_ / 2.0, hw, hw + 1.8));
+            gtex.push(bx(xo - 0.6, xo + 0.6, -d_ / 2.0, d_ / 2.0, hw + d_ / 4.0 * tp - 0.9, hw + d_ / 4.0 * tp + 0.9));
+            let n_t = 5.0;
+            let inside = prism(&tri, xo - 1.0, xo + 1.0);
+            for g in gtex.iter_mut().rev().take(n_t as usize) {
+                *g = &*g ^ &inside;
+            }
+        } else if gable == "stone" {
+            let st = stone_texture(d_, hw, r_und, rng, 0, [3.0, 3.8], [4.0, 7.5], 0.35, [0.15, 0.4], false, 0.0);
+            let st = st.rotate(0.0, 0.0, if s < 0.0 { -90.0 } else { 90.0 }).translate(xo, 0.0, 0.0);
+            gtex.push(&st ^ &prism(&tri, xo - 1.0, xo + 1.0));
+        }
+    }
+    if let Some(gable_ops) = gable_ops {
+        for o in gable_ops {
+            let loc = opening_cut(cfg, o, t);
+            let dress = opening_dress(cfg, o, if gable != "plank" { gable } else { "plank" }, t);
+            // gable-local frame: face the -X end, x along +Y?  Use the front (-X) gable: map via rotate -90
+            let dress = dress.rotate(0.0, 0.0, -90.0).translate(-w / 2.0, 0.0, 0.0);
+            // the plank grooves do not slit the window trim
+            gcut = gcut.iter().map(|c| c - &dress).collect::<Vec<_>>();
+            gcut.push(loc.rotate(0.0, 0.0, -90.0).translate(-w / 2.0, 0.0, 0.0));
+            gtex.push(dress);
+        }
+    }
+    parts.extend(gtex);
+    // rows on both slopes
+    let sl = ye / p.cos();
+    for s in [-1.0, 1.0] {
+        let dir = v(0.0, -s * p.cos(), p.sin());
+        let n = v(0.0, s * p.sin(), p.cos());
+        let x = dir.cross(n);
+        let big_o = v(0.0, s * ye, z_u(ye) + tv);
+        let rows = roof_rows(cfg, 2.0 * xe, sl, kind, rng, row);
+        parts
+            .push(&(&place(&rows, M3([dir, n, x]), big_o) ^ &bx(-xe, xe, -ye, ye, hw - 6.0, r_top + 3.0)) ^ &halfspace_y(s, 0.0));
+    }
+    if kind == "thatch" {
+        parts.push(cyl_x(0.0, r_top - 0.2, 3.4, -xe, xe, cfg.seg(48)));
+    } else {
+        parts.push(cyl_x(0.0, r_top - 0.2, 2.0, -xe, xe, cfg.seg(48)));
+    }
+    // locating lip
+    let (ix, iy) = (w / 2.0 - t - CLEAR, d_ / 2.0 - t - CLEAR);
+    let mut rails = vec![bx(-ix, ix, -iy, -iy + 1.6, hw - lip_depth, r_top), bx(-ix, ix, iy - 1.6, iy, hw - lip_depth, r_top)];
+    for s in [-1.0, 1.0] {
+        rails.push(bx(
+            s * ix - 1.6 * (s > 0.0) as i64 as f64,
+            s * ix + 1.6 * (s < 0.0) as i64 as f64,
+            -iy,
+            iy,
+            hw - lip_depth,
+            hw + 0.2,
+        ));
+        let [xa, xb] = minmax(s * (ix - 1.6), s * (w / 2.0 - t + 0.1));
+        // bridge from the lip up into the gable wall
+        rails.push(bx(xa, xb, -iy, iy, hw, hw + 2.0));
+    }
+    parts.push(&union(&rails) ^ &under_top);
+    if let Some(chimney) = chimney {
+        let [cx, cy, cw] = chimney;
+        let top = r_top + 6.0;
+        let ch = bx(cx - cw / 2.0, cx + cw / 2.0, cy - cw / 2.0, cy + cw / 2.0, hw - lip_depth, top);
+        let tex = arange(hw + 1.0, top - 1.0, 2.6)
+            .into_iter()
+            .map(|z| {
+                &bx(cx - cw / 2.0 - 0.1, cx + cw / 2.0 + 0.1, cy - cw / 2.0 - 0.1, cy + cw / 2.0 + 0.1, z, z + 0.3)
+                    - &bx(cx - cw / 2.0 + 0.3, cx + cw / 2.0 - 0.3, cy - cw / 2.0 + 0.3, cy + cw / 2.0 - 0.3, z - 1.0, z + 1.0)
+            })
+            .collect::<Vec<_>>();
+        let cap = bx(cx - cw / 2.0 - 0.6, cx + cw / 2.0 + 0.6, cy - cw / 2.0 - 0.6, cy + cw / 2.0 + 0.6, top, top + 1.2);
+        let flue = bx(cx - cw / 2.0 + 1.2, cx + cw / 2.0 - 1.2, cy - cw / 2.0 + 1.2, cy + cw / 2.0 - 1.2, top - 3.0, top + 2.0);
+        parts.push(diff(&union(&[diff(&ch, &tex), cap]), &[flue]));
+    }
+    // the underside meets the shell at its outer edge and falls from there: make room for the wall dressing (#1649).
+    // A short overhang is cut through to its edge: what would hang outside the step is too thin to print
+    let [xd, yd] = [og, oe].map(|o| if o > DRESS + 1.0 { DRESS } else { o + 0.1 });
+    let room = bx(-w / 2.0 - xd, w / 2.0 + xd, d_ / 2.0, d_ / 2.0 + yd, z_u(ye) - 1.0, hw);
+    gcut.extend([room.clone(), room.mirror([0.0, 1.0, 0.0])]);
+    let roof = diff(&union(&parts), &gcut);
+    (roof, GableInfo { ridge_top: r_top, ridge_under: r_und })
 }

@@ -231,11 +231,13 @@ pub struct Opening {
     pub shutters: bool,
     /// Side on which the door leaf stands open: "left", "right" or "both"; "" for none.
     pub leaf: &'static str,
+    /// A band of chevrons on the lintel (mountain houses).
+    pub carve: bool,
 }
 
 impl Default for Opening {
     fn default() -> Self {
-        Opening { kind: "window", u: 0.0, z0: 0.0, w: 0.0, h: 0.0, shutters: true, leaf: "" }
+        Opening { kind: "window", u: 0.0, z0: 0.0, w: 0.0, h: 0.0, shutters: true, leaf: "", carve: false }
     }
 }
 
