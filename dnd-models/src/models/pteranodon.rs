@@ -144,7 +144,7 @@ fn pteranodon(cfg: &Cfg, f: &mut Field, rock: &Field) -> f64 {
     let tip = cfg.pick(0.3, 0.5);
     ops.push(add(Sweep::new(&[l.p(0.0, -0.4, 0.1), l.p(0.0, -3.0, 0.12), l.p(0.0, -6.0, 0.05), l.p(0.0, -9.6, 0.25)], l.r.0[2], &[1.0, 0.8, 0.6, 0.45, tip], &[1.15, 0.92, 0.7, 0.5, tip]), 0.4));
     ops.push(add(Sweep::new(&[j.p(0.0, 0.0, -0.1), j.p(0.0, -3.0, -0.12), j.p(0.0, -6.0, 0.0), j.p(0.0, -8.9, 0.2)], j.r.0[2], &[0.85, 0.66, 0.52, 0.42, tip], &[0.62, 0.6, 0.5, 0.42, tip]), 0.25));
-    ops.push(add(Sweep::new(&[l.p(0.0, -1.6, 0.85), l.p(0.0, 0.4, 1.1), l.p(0.0, 3.2, 1.75), l.p(0.0, 6.6, 2.0)], l.r.0[2], &[0.36, 0.55, 0.5, 0.42, cfg.pick(0.34, 0.52)], &[0.4, 0.95, 1.25, 1.0, 0.45]), 0.4));
+    ops.push(add(Sweep::new(&[l.p(0.0, -1.6, 0.85), l.p(0.0, 0.4, 1.1), l.p(0.0, 3.2, 1.75), l.p(0.0, 6.6, 2.0)], l.r.0[2], &[0.36, cfg.pick(0.55, 0.62), cfg.pick(0.5, 0.62), cfg.pick(0.42, 0.62), cfg.pick(0.34, 0.55)], &[0.4, 0.95, 1.25, 1.0, 0.45]), 0.4));
     // legs
     let mut fur: Vec<Cap> = vec![(trunk[1], trunk[3], 2.4), (trunk[3], neck[1], 2.4), (neck[1], neck[2], 1.4), (neck[2], neck[3], 1.2), (above(0.0, -0.4, 10.6), above(0.0, -0.9, 13.8), 2.3)];
     let mut feet: Vec<Op> = Vec::new();
@@ -237,7 +237,7 @@ fn pteranodon(cfg: &Cfg, f: &mut Field, rock: &Field) -> f64 {
         for k in 0..3 {
             let a = w[3].lerp(w[2], 0.1 + 0.13 * f64::from(k)) + v(0.0, -0.5, 0.0);
             let d = v(x * (0.5 - 0.55 * f64::from(k)), -1.0, 0.25 - 0.3 * f64::from(k)).unit();
-            skin.push(add(tapered(&[a, a + d * 0.9, a + d * 1.5 - UP * 0.15], &[0.44, 0.38, 0.36], 5), 0.12));
+            skin.push(add(tapered(&[a, a + d * 0.9, a + d * 1.5 - UP * 0.15], &[cfg.pick(0.44, 0.55), cfg.pick(0.38, 0.54), cfg.pick(0.36, 0.53)], 5), 0.12));
             skin.push(add(tapered(&[a + d * 1.4 - UP * 0.1, a + d * 1.95 - UP * 0.35, a + d * 2.1 - UP * 0.95], &[rf(0.33), rf(0.3), cfg.tip(0.15)], 5), 0.05));
         }
     }
@@ -436,7 +436,7 @@ fn stack(rock: &mut Field) {
     let rough = move |p: V3| {
         let z = p[2] + 0.16 * p[0] + 0.5 * n[0].at(p);
         let bed = (z / 1.15 - (z / 1.15).floor() - 0.5).abs() * 2.0; // 1 at the seams between beds
-        0.3 * n[0].at(p) + 0.14 * n[1].at(p) + 0.05 * n[2].at(p) + 0.32 * smoothstep(0.62, 1.0, bed)
+        0.3 * n[0].at(p) + 0.14 * n[1].at(p) + 0.05 * n[2].at(p) + 0.24 * smoothstep(0.3, 1.0, bed)
     };
     let mut ops = Vec::new();
     for (c, e, r) in [
@@ -455,6 +455,7 @@ fn stack(rock: &mut Field) {
     let r_top = base_dims(DIAM).2;
     rock.map(|p, d| d.max(p[0].hypot(p[1]) - r_top + 0.5 + 0.3 * edge.at(p)));
     rock.map(|_, d| d.clamp(-3.0, 3.0));
+    rock.blur(0.17 / rock.h); // closes the hairline cracks between beds
 }
 
 /// The sea round the stack, with what lives on the rocks.
@@ -480,7 +481,7 @@ fn shore(cfg: &Cfg, f: &mut Field, rock: &Field) {
     let mut ops: Vec<Op> = Vec::new();
     // foam: beads of water along the foot of the rock
     for (p, _) in scatter(rock, cfg.pick(0.62, 0.95), &mut rng, |p| p[2] > H + 0.55 && p[2] < H + 1.15 && p[0].hypot(p[1]) < r_top - 0.7) {
-        ops.push(add(Sphere(p, cfg.pick(0.34, 0.45) * rng.uniform(0.8, 1.35)), 0.12));
+        ops.push(add(Sphere(p, cfg.pick(0.34, 0.45) * rng.uniform(0.8, 1.35)), 0.2));
     }
     // barnacles in patches, mussels in the seams
     let patches = Noise3::new(2.2, SEED + 7);
@@ -488,13 +489,15 @@ fn shore(cfg: &Cfg, f: &mut Field, rock: &Field) {
     let spots = scatter(rock, cfg.pick(0.95, 1.35), &mut rng, |p| p[2] > H + 1.2 && p[2] < H + 4.0 && patches.at(p) > 0.3 && clear(p));
     for (p, n) in spots {
         let s = rng.uniform(0.75, 1.15) * cfg.pick(1.0, 1.25);
-        ops.push(add(Cone(p - n * 0.2, p + n * 0.42 * s, 0.56 * s, 0.34 * s), 0.06));
-        ops.push(sub(Sphere(p + n * 0.62 * s, 0.24 * s), 0.03));
+        ops.push(add(Cone(p - n * 0.2, p + n * 0.42 * s, 0.6 * s, 0.42 * s), 0.15));
+        if !cfg.fdm {
+            ops.push(sub(Sphere(p + n * 0.78 * s, 0.24 * s), 0.05));
+        }
     }
     let spots = scatter(rock, cfg.pick(1.0, 1.4), &mut rng, |p| p[2] > H + 0.9 && p[2] < H + 3.2 && patches.at(p) < -0.36 && clear(p));
     for (p, n) in spots {
         let d = (UP + v(rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), 0.0)).perp(n);
-        ops.push(add(Ellipsoid(p + n * 0.12, v(0.42, 0.85, 0.42), facing(d, n)), 0.05));
+        ops.push(add(Ellipsoid(p + n * 0.12, v(0.45, 0.85, 0.42), facing(d, n)), 0.15));
         if !cfg.fdm {
             ops.push(sub(Cone(p + n * 0.6 - d * 0.6, p + n * 0.6 + d * 0.6, 0.09, 0.09), 0.02));
         }
@@ -527,28 +530,29 @@ fn shore(cfg: &Cfg, f: &mut Field, rock: &Field) {
 
 /// A shore crab in the surf, claws up.
 fn crab(cfg: &Cfg, f: &mut Field) {
-    let k = Local::new(above(5.6, -6.6, 1.7), rot(-10.0, 0.0, 38.0), 1.0);
+    let leg = cfg.pick(0.34, 0.55);
+    let k = Local::new(above(5.2, -6.2, 1.7), rot(-10.0, 0.0, 38.0), 1.0);
     let mut ops = vec![
         add(k.ell([0.0, 0.0, 0.0], [1.55, 1.15, 0.72]), 0.0),
         add(k.cone([0.0, 0.1, -0.3], [0.0, 0.1, -1.6], 0.95, 1.1), 0.2),
     ];
     for x in SIDES {
-        ops.push(add(k.cone([x * 0.42, -0.95, 0.2], [x * 0.46, -1.15, 0.85], 0.3, 0.3), 0.06));
-        ops.push(add(k.sphere([x * 0.46, -1.15, 0.92], 0.34), 0.03));
+        ops.push(add(k.cone([x * 0.42, -0.95, 0.2], [x * 0.46, -1.15, 0.85], leg, leg), 0.06));
+        ops.push(add(k.sphere([x * 0.46, -1.15, 0.92], leg + 0.04), 0.03));
         for i in 0..3 {
             let y = -0.35 + 0.55 * f64::from(i);
-            ops.push(add(k.vine(&[[x * 1.1, y, 0.0], [x * 2.1, y * 1.5 + 0.1, 0.35], [x * 2.7, y * 1.9 + 0.2, -0.9]], &[0.36, 0.34, 0.32]), 0.06));
+            ops.push(add(k.vine(&[[x * 1.1, y, 0.0], [x * 2.1, y * 1.5 + 0.1, 0.35], [x * 2.7, y * 1.9 + 0.2, -0.9]], &[leg; 3]), 0.06));
         }
         let up = if x > 0.0 { 0.7 } else { 0.0 };
-        ops.push(add(k.vine(&[[x * 1.0, -0.7, 0.0], [x * 1.9, -1.3, 0.4], [x * 1.7, -1.9, 1.2 + up]], &[0.4, 0.4, 0.4]), 0.08));
+        ops.push(add(k.vine(&[[x * 1.0, -0.7, 0.0], [x * 1.9, -1.3, 0.4], [x * 1.7, -1.9, 1.2 + up]], &[leg + 0.06; 3]), 0.08));
         let c = [x * 1.6, -1.95, 1.7 + up];
-        ops.push(add(k.ell(c, [0.55, 0.45, 0.72]), 0.1));
+        ops.push(add(k.ell(c, [0.55, cfg.pick(0.45, 0.6), 0.72]), 0.1));
         for s in SIDES {
-            ops.push(add(k.vine(&[[c[0] + s * 0.25, c[1], c[2] + 0.35], [c[0] + s * 0.52, c[1] - 0.05, c[2] + 0.95], [c[0] + s * 0.2, c[1] - 0.1, c[2] + 1.4]], &[cfg.r_haft(0.36), cfg.r_haft(0.32), cfg.pick(0.26, 0.45)]), 0.05));
+            ops.push(add(k.vine(&[[c[0] + s * 0.25, c[1], c[2] + 0.35], [c[0] + s * 0.52, c[1] - 0.05, c[2] + 0.95], [c[0] + s * 0.2, c[1] - 0.1, c[2] + 1.4]], &[leg, leg, cfg.pick(0.28, 0.52)]), 0.05));
         }
         ops.push(sub(k.ell([x * 0.5, 0.1, 0.78], [0.12, 0.6, 0.12]), 0.05));
     }
-    f.add(Ring(above(5.6, -6.6, 0.85), UP, 2.0, 0.24), 0.2);
+    f.add(Ring(above(5.2, -6.2, 0.85), UP, 2.0, 0.24), 0.2);
     f.apply_ops(&ops);
 }
 
@@ -572,6 +576,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for (a, b) in f.d.chunks_mut(nz).zip(scene.d.chunks(low)) {
         a.iter_mut().zip(b).for_each(|(a, b)| *a = a.min(*b));
     }
+    // melts the hairline gaps where parts only just touch
+    f.map(|_, d| d.clamp(-2.0, 2.0));
+    f.blur(cfg.pick(0.075, 0.12) / f.h);
     trim(&mut f, DIAM);
     f.fill_voids();
     let mut built: Built = one_body(&[bevel_base(DIAM, cfg), f.to_solid()?.simplify(0.006)])?.into();
