@@ -48,15 +48,15 @@ felt_tent.open_el = small_tent.open_el = great_tent.open_el = 72.0
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/steppe_tents.py",
 #  "items": [
-#   {"id": "village:steppe_felt_tent", "name": "Family Felt Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_felt_tent.jpg", "function": "felt_tent",
+#   {"id": "village:steppe_felt_tent", "name": "Family Felt Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "felt_tent",
 #    "tags": {
 #     "environment": ["grassland"],
 #     "set": ["steppe"]}},
-#   {"id": "village:steppe_great_tent", "name": "Khan's Great Tent", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/steppe_great_tent.jpg", "function": "great_tent",
+#   {"id": "village:steppe_great_tent", "name": "Khan's Great Tent", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "great_tent",
 #    "tags": {
 #     "environment": ["grassland"],
 #     "set": ["steppe"]}},
-#   {"id": "village:steppe_small_tent", "name": "Herder's Small Tent", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_small_tent.jpg", "function": "small_tent",
+#   {"id": "village:steppe_small_tent", "name": "Herder's Small Tent", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "small_tent",
 #    "tags": {
 #     "environment": ["grassland"],
 #     "set": ["steppe"]}}

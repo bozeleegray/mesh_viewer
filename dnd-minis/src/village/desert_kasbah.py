@@ -37,7 +37,7 @@ DESERT_KASBAH = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_kasbah.py",
 #  "items": [
-#   {"id": "village:desert_kasbah_tower", "name": "Fortified Tower House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_kasbah_tower.jpg", "function": "desert_kasbah_tower",
+#   {"id": "village:desert_kasbah_tower", "name": "Fortified Tower House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "desert_kasbah_tower",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

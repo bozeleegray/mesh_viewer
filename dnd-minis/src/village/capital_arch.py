@@ -34,7 +34,7 @@ CAPITAL_ARCH = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_arch.py",
 #  "items": [
-#   {"id": "village:capital_city_arch", "name": "Triumphal Arch", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/capital_city_arch.jpg", "function": "city_arch",
+#   {"id": "village:capital_city_arch", "name": "Triumphal Arch", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "city_arch",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

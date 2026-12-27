@@ -52,15 +52,15 @@ HELL_INDUSTRY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_industry.py",
 #  "items": [
-#   {"id": "village:hell_contract_office", "name": "Contract Archive", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_contract_office.jpg", "function": "contract_archive",
+#   {"id": "village:hell_contract_office", "name": "Contract Archive", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "contract_archive",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_hell_forge", "name": "Soul Forge", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_hell_forge.jpg", "function": "soul_forge",
+#   {"id": "village:hell_hell_forge", "name": "Soul Forge", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "soul_forge",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_war_machine", "name": "War Machine Yard", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/hell_war_machine.jpg", "function": "war_yard",
+#   {"id": "village:hell_war_machine", "name": "War Machine Yard", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "war_yard",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

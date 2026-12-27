@@ -32,7 +32,7 @@ FOREST_GREENHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_greenhouse.py",
 #  "items": [
-#   {"id": "village:forest_greenhouse", "name": "Herb Greenhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_greenhouse.jpg", "function": "forest_greenhouse",
+#   {"id": "village:forest_greenhouse", "name": "Herb Greenhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "forest_greenhouse",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

@@ -15,7 +15,7 @@ use std::f64::consts::PI;
 /// Braincase (center in the head, radii): its top is the figure's height.
 const CRANIUM: (V3, V3) = (v(0.0, 0.45, 0.3), v(1.2, 1.3, 1.1));
 /// The finished figure is scaled by this about the center of the base top.
-const SCALE: f64 = 1.12;
+pub const SCALE: f64 = 1.12;
 /// The trunk is this much longer than the plain one.
 const TRUNK: f64 = 1.17;
 
@@ -969,12 +969,26 @@ pub fn wrist_wrap(cfg: &Cfg, f: &mut Field, elbow: V3, wrist: V3) {
     biped::strap(cfg, f, &points, 0.5, 0.22, 0.08, true, 0, 0.28);
 }
 
+/// What a kobold stands on.
+pub struct Footing {
+    /// Height of the soles over the base top, for one on a rock that `gear` builds.
+    pub height: f64,
+    pub base: Style,
+    /// Voxel size.
+    pub vox: f64,
+}
+
 /// A kobold on its base: body, skin and head; `gear` adds weapons and clothing.
 pub fn build_figure(cfg: &Cfg, stance: &Stance, seed: u64, gear: impl Fn(&mut Field, &Body)) -> Result<Built> {
+    build_on(cfg, stance, &Footing { height: 0.0, base: Style::Earth, vox: 0.07 }, seed, gear)
+}
+
+/// `build_figure` on something else than level ground.
+pub fn build_on(cfg: &Cfg, stance: &Stance, on: &Footing, seed: u64, gear: impl Fn(&mut Field, &Body)) -> Result<Built> {
     let diam = 25.0;
     let (_, hh, r_top) = base_dims(diam);
-    let h = cfg.vox(0.07);
-    let g = hh + 0.05;
+    let h = cfg.vox(on.vox);
+    let g = hh + 0.05 + on.height;
     let up = |q: V3| q + UP * hh;
     let mut ops = Vec::new();
     let lean = rot(stance.lean, 0.0, 0.0);
@@ -1048,7 +1062,8 @@ pub fn build_figure(cfg: &Cfg, stance: &Stance, seed: u64, gear: impl Fn(&mut Fi
     let ((lo, hi), (hlo, hhi)) = (ops_bounds(&ops), ops_bounds(&hops));
     let (lo, hi) = (lo.min(hlo) - V3::splat(1.5), hi.max(hhi) + V3::splat(1.5));
     let (lo, hi) = (lo.min(v(-r_top, -r_top, lo[2])), hi.max(v(r_top, r_top, hh + stance.top)));
-    let mut f = Field::new(lo, hi, h);
+    let floor = if on.height > 0.0 { lo[2].min(hh - 1.0) } else { lo[2] };
+    let mut f = Field::new(v(lo[0], lo[1], floor), hi, h);
     f.apply_ops(&ops);
     // graded scales
     let mut fine = vec![(head_c + head_r * v(0.0, 0.6, 0.2), head_c + head_r * v(0.0, -3.3, -0.2), 1.35)];
@@ -1106,5 +1121,5 @@ pub fn build_figure(cfg: &Cfg, stance: &Stance, seed: u64, gear: impl Fn(&mut Fi
     let body = f.to_solid()?.translate(0.0, 0.0, -hh).scale(SCALE, SCALE, SCALE).translate(0.0, 0.0, hh);
     let ext = v(head_r.0[0][2], head_r.0[1][2], head_r.0[2][2]).zip(CRANIUM.1, |a, r| a * r).len();
     let head_top = ((head_c + head_r * CRANIUM.0)[2] + ext - hh) * SCALE;
-    figure(on_base(cfg, diam, Style::Earth, seed, &[body])?, &[("head_top", head_top)])
+    figure(on_base(cfg, diam, on.base, seed, &[body])?, &[("head_top", head_top)])
 }

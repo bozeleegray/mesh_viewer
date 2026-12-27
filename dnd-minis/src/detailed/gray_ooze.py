@@ -58,7 +58,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gray_ooze.py",
 #  "items": [
-#   {"id": "detail:gray_ooze", "name": "Gray Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/gray_ooze.jpg", "hp": 22, "armor_class": 8, "challenge": 0.5, "stat_block": "Gray Ooze (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:gray_ooze", "name": "Gray Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "hp": 22, "armor_class": 8, "challenge": 0.5, "stat_block": "Gray Ooze (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

@@ -26,7 +26,7 @@ eagle_tower.open_el = 40.0
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/steppe_defense.py",
 #  "items": [
-#   {"id": "village:steppe_eagle_tower", "name": "Eagle Lookout", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_eagle_tower.jpg", "function": "eagle_tower",
+#   {"id": "village:steppe_eagle_tower", "name": "Eagle Lookout", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "eagle_tower",
 #    "tags": {
 #     "environment": ["grassland"],
 #     "set": ["steppe"]}}

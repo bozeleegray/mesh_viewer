@@ -29,7 +29,7 @@ SHRINE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_shrine.py",
 #  "items": [
-#   {"id": "village:mtn_shrine", "name": "Mountain Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_shrine.jpg", "function": "shrine",
+#   {"id": "village:mtn_shrine", "name": "Mountain Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "shrine",
 #    "tags": {
 #     "environment": ["mountain", "temple"],
 #     "set": ["mountain"]}}

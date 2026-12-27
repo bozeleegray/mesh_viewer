@@ -12,6 +12,13 @@ use std::ops::Index;
 #[derive(Clone, Copy, Debug)]
 pub struct Sides(pub V3, pub V3);
 
+impl Sides {
+    /// (sign of x, point) of the right side, then of the left one.
+    pub fn both(self) -> [(f64, V3); 2] {
+        [(-1.0, self.0), (1.0, self.1)]
+    }
+}
+
 impl Index<f64> for Sides {
     type Output = V3;
     fn index(&self, sx: f64) -> &V3 {

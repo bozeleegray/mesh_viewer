@@ -95,6 +95,7 @@ Figures tagged `any` are listed once, at the end.
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 
 ## astral-plane
 
@@ -291,6 +292,7 @@ Figures tagged `any` are listed once, at the end.
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
+| Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1159,8 +1161,10 @@ Figures tagged `any` are listed once, at the end.
 | Berserker | `berserker` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Lift Operator | `lift_operator` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Stonemason | `stonemason` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1605,6 +1609,7 @@ Figures tagged `any` are listed once, at the end.
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
+| Village Chaplain | `village_chaplain` | npc | M | assigned |
 
 ## tomb
 
@@ -1947,6 +1952,7 @@ Figures tagged `any` are listed once, at the end.
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 | Jailer | `jailer` | npc | M | assigned |
 | Knight | `knight` | npc | M | assigned |
+| Lamplighter | `lamplighter` | npc | M | assigned |
 | Librarian | `librarian` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
@@ -1957,6 +1963,7 @@ Figures tagged `any` are listed once, at the end.
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
+| Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
@@ -1966,6 +1973,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |

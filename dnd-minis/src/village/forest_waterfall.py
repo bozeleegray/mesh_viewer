@@ -39,7 +39,7 @@ FOREST_WATERFALL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_waterfall.py",
 #  "items": [
-#   {"id": "village:forest_waterfall_bath", "name": "Waterfall Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_waterfall_bath.jpg", "function": "waterfall_bath",
+#   {"id": "village:forest_waterfall_bath", "name": "Waterfall Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "waterfall_bath",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

@@ -42,7 +42,7 @@ MTN_GUARD_TOWER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_guard_tower.py",
 #  "items": [
-#   {"id": "village:mtn_guard_tower", "name": "Stone Guard Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_guard_tower.jpg", "function": "guard_tower",
+#   {"id": "village:mtn_guard_tower", "name": "Stone Guard Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "guard_tower",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/drider.py",
 #  "items": [
-#   {"id": "detail:drider", "name": "Drider", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/drider.jpg", "hp": 123, "armor_class": 19, "challenge": 6.0, "stat_block": "Drider (SRD 5.1)", "engraved": "HP 123",
+#   {"id": "detail:drider", "name": "Drider", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 123, "armor_class": 19, "challenge": 6.0, "stat_block": "Drider (SRD 5.1)", "engraved": "HP 123",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["monstrosity"],

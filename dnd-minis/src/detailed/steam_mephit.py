@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/steam_mephit.py",
 #  "items": [
-#   {"id": "detail:steam_mephit", "name": "Steam Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.7, "preview": "dnd-minis/previews/detail/steam_mephit.jpg", "hp": 21, "armor_class": 10, "challenge": 0.25, "stat_block": "Steam Mephit (SRD 5.1)", "engraved": "HP 21",
+#   {"id": "detail:steam_mephit", "name": "Steam Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.7, "hp": 21, "armor_class": 10, "challenge": 0.25, "stat_block": "Steam Mephit (SRD 5.1)", "engraved": "HP 21",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

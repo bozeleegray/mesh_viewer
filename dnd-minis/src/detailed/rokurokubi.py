@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/rokurokubi.py",
 #  "items": [
-#   {"id": "detail:rokurokubi", "name": "Rokurokubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/rokurokubi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:rokurokubi", "name": "Rokurokubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

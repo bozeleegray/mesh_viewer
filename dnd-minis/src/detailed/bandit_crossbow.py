@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bandit_crossbow.py",
 #  "items": [
-#   {"id": "detail:bandit_crossbow", "name": "Bandit (crossbow)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/bandit_crossbow.jpg", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)", "engraved": "HP 11 (Bandit)",
+#   {"id": "detail:bandit_crossbow", "name": "Bandit (crossbow)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)", "engraved": "HP 11 (Bandit)",
 #    "tags": {
 #     "armor": ["padded"],
 #     "creature_type": ["humanoid"],

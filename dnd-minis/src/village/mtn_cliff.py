@@ -40,7 +40,7 @@ CLIFF = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_cliff.py",
 #  "items": [
-#   {"id": "village:mtn_cliff_dwelling", "name": "Rock-Cut Dwelling", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/mtn_cliff_dwelling.jpg", "function": "cliff_dwelling",
+#   {"id": "village:mtn_cliff_dwelling", "name": "Rock-Cut Dwelling", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "cliff_dwelling",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

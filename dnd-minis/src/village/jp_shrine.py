@@ -32,7 +32,7 @@ JP_SHRINE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_shrine.py",
 #  "items": [
-#   {"id": "village:jp_shrine", "name": "Shrine", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_shrine.jpg", "function": "jp_shrine",
+#   {"id": "village:jp_shrine", "name": "Shrine", "kind": "building", "grid_w": 2, "grid_h": 3, "function": "jp_shrine",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],

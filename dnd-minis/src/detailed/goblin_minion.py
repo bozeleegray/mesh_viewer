@@ -31,7 +31,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/goblin_minion.py",
 #  "items": [
-#   {"id": "detail:goblin_minion", "name": "Goblin Minion", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/goblin_minion.jpg", "hp": 7, "armor_class": 12, "challenge": 0.125, "stat_block": "Goblin Minion (SRD 5.2)", "engraved": "HP 7",
+#   {"id": "detail:goblin_minion", "name": "Goblin Minion", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "hp": 7, "armor_class": 12, "challenge": 0.125, "stat_block": "Goblin Minion (SRD 5.2)", "engraved": "HP 7",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

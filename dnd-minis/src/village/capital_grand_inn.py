@@ -38,7 +38,7 @@ CAPITAL_GRAND_INN = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_grand_inn.py",
 #  "items": [
-#   {"id": "village:capital_grand_inn", "name": "Grand Inn", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_grand_inn.jpg", "function": "grand_inn",
+#   {"id": "village:capital_grand_inn", "name": "Grand Inn", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "grand_inn",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

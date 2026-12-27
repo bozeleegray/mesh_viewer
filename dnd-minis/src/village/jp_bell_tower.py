@@ -24,7 +24,7 @@ JP_BELL_TOWER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_bell_tower.py",
 #  "items": [
-#   {"id": "village:jp_bell_tower", "name": "Temple Bell Tower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_bell_tower.jpg", "function": "jp_bell_tower",
+#   {"id": "village:jp_bell_tower", "name": "Temple Bell Tower", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "jp_bell_tower",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],

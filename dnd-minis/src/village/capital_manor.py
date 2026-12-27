@@ -40,7 +40,7 @@ CAPITAL_MANOR = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_manor.py",
 #  "items": [
-#   {"id": "village:capital_manor", "name": "Noble's Manor", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/capital_manor.jpg", "function": "manor",
+#   {"id": "village:capital_manor", "name": "Noble's Manor", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "manor",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

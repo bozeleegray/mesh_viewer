@@ -37,7 +37,7 @@ CAPITAL_ROYAL_STABLES = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_royal_stables.py",
 #  "items": [
-#   {"id": "village:capital_royal_stables", "name": "Royal Stables", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_royal_stables.jpg", "function": "royal_stables",
+#   {"id": "village:capital_royal_stables", "name": "Royal Stables", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "royal_stables",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

@@ -50,15 +50,15 @@ HELL_TERRAIN = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_terrain.py",
 #  "items": [
-#   {"id": "village:hell_ash_hovels", "name": "Ash-Waste Hovels", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_ash_hovels.jpg", "function": "ash_hovels",
+#   {"id": "village:hell_ash_hovels", "name": "Ash-Waste Hovels", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "ash_hovels",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_fire_pit", "name": "Lava Pool and Vents", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_fire_pit.jpg", "function": "fire_pit",
+#   {"id": "village:hell_fire_pit", "name": "Lava Pool and Vents", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "fire_pit",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_lava_bridge", "name": "Chain Bridge over Lava", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_lava_bridge.jpg", "function": "lava_bridge",
+#   {"id": "village:hell_lava_bridge", "name": "Chain Bridge over Lava", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "lava_bridge",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

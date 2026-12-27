@@ -32,7 +32,7 @@ JP_STOREHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_storehouse.py",
 #  "items": [
-#   {"id": "village:jp_storehouse", "name": "Plastered Storehouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_storehouse.jpg", "function": "jp_storehouse",
+#   {"id": "village:jp_storehouse", "name": "Plastered Storehouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "jp_storehouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

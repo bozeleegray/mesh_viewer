@@ -34,7 +34,7 @@ DESERT_TENT = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_tent.py",
 #  "items": [
-#   {"id": "village:desert_nomad_tent", "name": "Nomad Pavilion Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_nomad_tent.jpg", "function": "desert_nomad_tent",
+#   {"id": "village:desert_nomad_tent", "name": "Nomad Pavilion Tent", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "desert_nomad_tent",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

@@ -74,15 +74,15 @@ DESERT_HOMES = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_homes.py",
 #  "items": [
-#   {"id": "village:desert_adobe_house", "name": "Adobe Dwelling", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_adobe_house.jpg", "function": "adobe_house",
+#   {"id": "village:desert_adobe_house", "name": "Adobe Dwelling", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "adobe_house",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}},
-#   {"id": "village:desert_courtyard_house", "name": "Courtyard House", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/desert_courtyard_house.jpg", "function": "courtyard_house",
+#   {"id": "village:desert_courtyard_house", "name": "Courtyard House", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "courtyard_house",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}},
-#   {"id": "village:desert_windcatcher", "name": "Wind-Catcher House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_windcatcher.jpg", "function": "windcatcher_house",
+#   {"id": "village:desert_windcatcher", "name": "Wind-Catcher House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "windcatcher_house",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

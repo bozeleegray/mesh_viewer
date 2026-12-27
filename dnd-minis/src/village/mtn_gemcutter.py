@@ -29,7 +29,7 @@ MTN_GEMCUTTER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_gemcutter.py",
 #  "items": [
-#   {"id": "village:mtn_gemcutter", "name": "Gem Cutter's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_gemcutter.jpg", "function": "gemcutter",
+#   {"id": "village:mtn_gemcutter", "name": "Gem Cutter's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "gemcutter",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

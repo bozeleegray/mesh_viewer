@@ -32,7 +32,7 @@ CAPITAL_JAIL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_jail.py",
 #  "items": [
-#   {"id": "village:capital_jail", "name": "City Jail", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_jail.jpg", "function": "jail",
+#   {"id": "village:capital_jail", "name": "City Jail", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "jail",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

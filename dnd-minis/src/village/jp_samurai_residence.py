@@ -33,7 +33,7 @@ JP_SAMURAI_RESIDENCE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_samurai_residence.py",
 #  "items": [
-#   {"id": "village:jp_samurai_residence", "name": "Warrior's Residence", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_samurai_residence.jpg", "function": "jp_samurai_residence",
+#   {"id": "village:jp_samurai_residence", "name": "Warrior's Residence", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "jp_samurai_residence",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

@@ -64,15 +64,15 @@ FOREST_TREE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_tree.py",
 #  "items": [
-#   {"id": "village:forest_great_trunk", "name": "Great Tree Trunk", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_great_trunk.jpg", "function": "great_trunk",
+#   {"id": "village:forest_great_trunk", "name": "Great Tree Trunk", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "great_trunk",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_platform_house", "name": "Treetop Platform House", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/forest_platform_house.jpg", "function": "platform_house",
+#   {"id": "village:forest_platform_house", "name": "Treetop Platform House", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "platform_house",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_sky_bridge", "name": "Sky Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_sky_bridge.jpg", "function": "sky_bridge",
+#   {"id": "village:forest_sky_bridge", "name": "Sky Bridge", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "sky_bridge",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

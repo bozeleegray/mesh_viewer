@@ -49,15 +49,15 @@ HELL_LIFE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_life.py",
 #  "items": [
-#   {"id": "village:hell_barracks", "name": "Legion Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_barracks.jpg", "function": "barracks",
+#   {"id": "village:hell_barracks", "name": "Legion Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "barracks",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_bazaar", "name": "Fiends' Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_bazaar.jpg", "function": "bazaar",
+#   {"id": "village:hell_bazaar", "name": "Fiends' Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "bazaar",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_tavern", "name": "Brimstone Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_tavern.jpg", "function": "tavern",
+#   {"id": "village:hell_tavern", "name": "Brimstone Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "tavern",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

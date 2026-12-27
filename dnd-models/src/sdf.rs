@@ -307,6 +307,7 @@ pub fn ops_bounds(ops: &[Op]) -> (V3, V3) {
 }
 
 /// Distances on a grid with edge h; x is the slowest index.
+#[derive(Clone)]
 pub struct Field {
     pub lo: V3,
     pub h: f64,
@@ -345,6 +346,16 @@ impl Field {
     /// d = f(point, d) for every node (cuts to the base, offsets, passes over the whole surface).
     pub fn map(&mut self, f: impl Fn(V3, f64) -> f64 + Sync) {
         self.update([0; 3], self.n, |p, d| f(p, f64::from(d)) as f32);
+    }
+
+    /// The same for the nodes of the box lo..hi only (and the next node beyond each face).
+    pub fn map_box(&mut self, lo: V3, hi: V3, f: impl Fn(V3, f64) -> f64 + Sync) {
+        let at = |k: usize, x: f64| ((x - self.lo[k]) / self.h, self.n[k]);
+        let i0 = std::array::from_fn(|k| at(k, lo[k]).0.floor().clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        let i1 = std::array::from_fn(|k| (at(k, hi[k]).0.ceil() + 1.0).clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        if (0..3).all(|k| i0[k] < i1[k]) {
+            self.update(i0, i1, |p, d| f(p, f64::from(d)) as f32);
+        }
     }
 
     /// d = d + f(point) where |d| < band: relief on the surface.

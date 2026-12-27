@@ -39,7 +39,7 @@ CAPITAL_BARRACKS = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_barracks.py",
 #  "items": [
-#   {"id": "village:capital_barracks", "name": "City Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_barracks.jpg", "function": "barracks",
+#   {"id": "village:capital_barracks", "name": "City Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "barracks",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

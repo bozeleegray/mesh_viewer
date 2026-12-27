@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bulette_pup.py",
 #  "items": [
-#   {"id": "detail:bulette_pup", "name": "Bulette Pup", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/bulette_pup.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:bulette_pup", "name": "Bulette Pup", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -27,7 +27,7 @@ JP_SHOP = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_shop.py",
 #  "items": [
-#   {"id": "village:jp_shop", "name": "Shop with Curtains", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_shop.jpg", "function": "jp_shop",
+#   {"id": "village:jp_shop", "name": "Shop with Curtains", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "jp_shop",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

@@ -32,7 +32,7 @@ JP_BATHHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_bathhouse.py",
 #  "items": [
-#   {"id": "village:jp_bathhouse", "name": "Bathhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_bathhouse.jpg", "function": "jp_bathhouse",
+#   {"id": "village:jp_bathhouse", "name": "Bathhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "jp_bathhouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

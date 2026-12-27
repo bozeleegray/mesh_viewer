@@ -34,7 +34,7 @@ JP_FARMHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_farmhouse.py",
 #  "items": [
-#   {"id": "village:jp_farmhouse", "name": "Thatched Farmhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_farmhouse.jpg", "function": "jp_farmhouse",
+#   {"id": "village:jp_farmhouse", "name": "Thatched Farmhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "jp_farmhouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

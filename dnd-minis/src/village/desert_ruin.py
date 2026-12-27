@@ -60,7 +60,7 @@ DESERT_RUIN = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_ruin.py",
 #  "items": [
-#   {"id": "village:desert_ruined_temple", "name": "Ruined Desert Temple", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_ruined_temple.jpg", "function": "ruin",
+#   {"id": "village:desert_ruined_temple", "name": "Ruined Desert Temple", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "ruin",
 #    "tags": {
 #     "environment": ["desert", "ruins", "temple"],
 #     "set": ["desert"]}}

@@ -26,7 +26,7 @@ MTN_BYRE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_byre.py",
 #  "items": [
-#   {"id": "village:mtn_goat_byre", "name": "Goat Byre", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_goat_byre.jpg", "function": "goat_byre",
+#   {"id": "village:mtn_goat_byre", "name": "Goat Byre", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "goat_byre",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

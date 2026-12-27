@@ -40,11 +40,11 @@ FOREST_GATE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_gate.py",
 #  "items": [
-#   {"id": "village:forest_hedge_wall", "name": "Hedge Wall Segment", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_hedge_wall.jpg", "function": "forest_hedge_wall",
+#   {"id": "village:forest_hedge_wall", "name": "Hedge Wall Segment", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "forest_hedge_wall",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_living_gate", "name": "Living Tree Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_living_gate.jpg", "function": "forest_living_gate",
+#   {"id": "village:forest_living_gate", "name": "Living Tree Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "forest_living_gate",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

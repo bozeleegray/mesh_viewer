@@ -3,7 +3,7 @@
 //! flagstones. A smaller pudding is budding off behind.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{modulo, rot, v, M3, UP, V3};
-use crate::kits::bones::skull;
+use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::largest;
 use crate::kits::parts::tapered;
 use crate::kits::skeleton::{arm_ops, ribcage_ops, shoulder, spine_ops, thorax_spine};
@@ -63,7 +63,7 @@ fn skeleton(cfg: &Cfg, h: f64) -> Vec<Op> {
     let nk = sp[sp.len() - 1] + r * v(0.0, -0.7, 1.5);
     ops.extend(spine_ops(cfg, &[&[sp[0] - r * v(0.0, 0.0, 1.2)][..], &sp[..], &[nk][..]].concat(), r * v(0.0, 1.0, 0.0), 0.72, 0.42, 0.62));
     let sk = nk + v(0.1, -1.5, 2.1);
-    ops.extend(skull(cfg, sk, rot(-20.0, 6.0, 24.0), 0.98, 26.0, !cfg.fdm));
+    ops.extend(skull_ops(cfg, sk, rot(-20.0, 6.0, 24.0), 0.98, 26.0, !cfg.fdm).0);
     ops.push(add(tapered(&[nk, sk + v(0.0, 0.7, -1.0)], &[0.6, 0.6], 2), 0.15));
     for (sx, el, wr, f, up_) in [
         (1.0, v(7.2, -14.6, 3.4), v(7.0, -18.6, 2.0), v(-0.12, -1.0, -0.1), v(0.0, 0.0, 1.0)),

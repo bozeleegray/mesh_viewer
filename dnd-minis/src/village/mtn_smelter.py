@@ -62,7 +62,7 @@ SMELTER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_smelter.py",
 #  "items": [
-#   {"id": "village:mtn_smelter", "name": "Ore Smelter", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_smelter.jpg", "function": "smelter",
+#   {"id": "village:mtn_smelter", "name": "Ore Smelter", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "smelter",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

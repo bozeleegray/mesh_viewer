@@ -1,11 +1,12 @@
 //! Jointed limbs of insects and crustaceans (`detailed/arthro.py`), and a spline body with a frame at each point
-//! (`Sweep` and `spike` of `detailed/purple_worm.py`).
+//! (`Sweep` and `spike` of `detailed/purple_worm.py`), and the claw of a crab (`detailed/giant_crab.py`).
 use crate::Cfg;
-use crate::geom::{V3, interp, linspace};
+use crate::geom::{M3, V3, interp, linspace, v};
 use crate::kits::common::{arclen, gradient, tube_chunks};
 use crate::kits::parts::HardUnion;
+use crate::kits::snake::ProfileLimb;
 use crate::kits::undead::spline;
-use crate::sdf::{Op, Prim, Sphere, Tube, add};
+use crate::sdf::{Cone, Ellipsoid, Op, Prim, Sphere, Tube, add};
 
 /// Round limb segment from a to b with flat ends: `r` the radii at the fractions `t` of its length. The rim of one
 /// segment covers the narrower base of the next.
@@ -48,6 +49,85 @@ pub fn jointed(cfg: &Cfg, ops: &mut Vec<Op>, pts: &[V3], prof: &[(f64, f64, f64,
     };
     ops.push(add(segment(0), k_base));
     let rest = (1..n).flat_map(|i| [Box::new(segment(i)) as Box<dyn Prim>, Box::new(membrane(i))]);
+    ops.push(add(HardUnion(rest.collect()), k_rest));
+}
+
+/// Section of a flattened limb segment: `flat` scales the half axis along the segment's `up`, `square` is the exponent (2 an
+/// ellipse, higher a rounded square), `keels` lengthwise ridges stand `amp` high and fade out near both ends.
+#[derive(Clone, Copy)]
+pub struct Shell {
+    pub flat: f64,
+    pub square: f64,
+    pub keels: usize,
+    pub amp: f64,
+}
+
+/// `Podomere` with such a section.
+struct Plated {
+    a: V3,
+    d: V3,
+    side: V3,
+    up: V3,
+    len: f64,
+    t: [f64; 5],
+    r: [f64; 5],
+    shell: Shell,
+}
+
+impl Prim for Plated {
+    fn bbox(&self) -> (V3, V3) {
+        let b = self.a + self.d * self.len;
+        let m = V3::splat(self.r.iter().copied().fold(0.0, f64::max) + self.shell.amp + 0.05);
+        (self.a.min(b) - m, self.a.max(b) + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let Shell { flat, square, keels, amp } = self.shell;
+        let q = p - self.a;
+        let (s, u, w) = (q.dot(self.d), q.dot(self.side), q.dot(self.up) / flat);
+        let t = (s / self.len).clamp(0.0, 1.0);
+        let e = if square == 2.0 { u.hypot(w) } else { (u.abs().powf(square) + w.abs().powf(square)).powf(1.0 / square) };
+        let ridge = if keels > 0 && amp > 0.0 {
+            let ends = (t / 0.18).clamp(0.0, 1.0) * ((1.0 - t) / 0.18).clamp(0.0, 1.0);
+            amp * (keels as f64 * u.atan2(w)).cos().max(0.0).powi(6) * ends
+        } else {
+            0.0
+        };
+        ((e - interp(t, &self.t, &self.r) - ridge) * flat.min(1.0)).max(-s).max(s - self.len)
+    }
+}
+
+/// `jointed` with segments of the section `shell`; `up(i)` is the back of segment i, `membrane` the width of the joints'
+/// skin against the narrower rim.
+#[allow(clippy::too_many_arguments)]
+pub fn jointed_plated(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    pts: &[V3],
+    prof: &[[f64; 4]],
+    up: impl Fn(usize) -> V3,
+    shell: Shell,
+    membrane: f64,
+    (k_base, k_rest): (f64, f64),
+) {
+    let n = pts.len() - 1;
+    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
+    let segment = |i: usize| {
+        let [ra, rm, rb, tm] = prof[i];
+        let (ra, rb) = if i == n - 1 { (cfg.r_haft(ra), cfg.r_haft(rb)) } else { (ra, rb) };
+        let neck = if i == 0 { 1.0 } else { 0.72 };
+        let r = [ra * neck, ra, rm, rb, rb * 1.06].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
+        let (a, d) = (pts[i], (pts[i + 1] - pts[i]).unit());
+        let u = up(i) - d * up(i).dot(d);
+        let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
+        let len = (pts[i + 1] - a).len();
+        Plated { a, d, side: u.cross(d), up: u, len, t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+    };
+    let skin = |i: usize| {
+        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell.flat.min(1.0);
+        Sphere(pts[i], r.max(cfg.r_haft(0.3)).max(cfg.pick(0.0, 0.55)))
+    };
+    ops.push(add(segment(0), k_base));
+    let rest = (1..n).map(|i| Box::new(segment(i)) as Box<dyn Prim>).chain((1..n).map(|i| Box::new(skin(i)) as Box<dyn Prim>));
     ops.push(add(HardUnion(rest.collect()), k_rest));
 }
 
@@ -147,4 +227,64 @@ pub fn spike(base: V3, d: V3, length: f64, r0: f64, r1: f64, bend: V3) -> Vec<Tu
     let d = d.unit();
     let t = [0.0, 0.35, 0.7, 1.0];
     tube_chunks(&t.map(|t| base + d * length * t + bend * length * t * t), &t.map(|t| r0 + (r1 - r0) * t), 6, true)
+}
+
+/// Finger of a claw from root along dd: one swept section, compressed across nn x dd and deep along nn, thick for most
+/// of its length and then drawn to a point; `curl` mm bend the tip toward nn. Returns points on the centre line of its
+/// cutting edge.
+fn finger(cfg: &Cfg, ops: &mut Vec<Op>, root: V3, dd: V3, nn: V3, length: f64, r0: f64, curl: f64) -> Vec<V3> {
+    let (tip, flat) = (cfg.pick(0.17, 0.5), cfg.pick(0.62, 0.9));
+    let rows: Vec<_> = linspace(0.0, 1.0, 8)
+        .map(|t| {
+            let r = tip + (r0 - tip) * (1.0 - t).powf(0.55);
+            (t, r * flat, r, curl * t.powf(2.2))
+        })
+        .collect();
+    ops.push(add(ProfileLimb::with_min(cfg.pick(0.16, 0.5), root, root + dd * length, nn, &rows), 0.2));
+    rows.iter().map(|q| root + dd * length * q.0 + nn * q.3).collect()
+}
+
+/// Crab's claw: the palm along d from the wrist, a fixed finger on the -up side and one hinged on the +up side, opened
+/// by `open` degrees (`_chela` of `giant_crab.py`). The teeth go into `det`, so that they sit on the finished fingers.
+/// Returns points along both fingers.
+pub fn chela(
+    cfg: &Cfg, ops: &mut Vec<Op>, det: &mut Vec<Op>, wrist: V3, d: V3, up: V3, palm_len: f64, palm_r: f64, finger_len: f64, open: f64,
+) -> (Vec<V3>, Vec<V3>) {
+    let d = d.unit();
+    let up = (up - d * up.dot(d)).unit();
+    // the palm: tall and box-like, deepest just before the fingers, its upper and lower margins keeled
+    let end = wrist + d * palm_len;
+    let palm = [
+        (0.0, palm_r * 0.5, palm_r * 0.72, 0.0),
+        (0.55, palm_r * 0.66, palm_r * 1.12, 0.0),
+        (1.0, palm_r * 0.6, palm_r * 1.05, -palm_r * 0.08),
+    ];
+    // it closes in a cap beyond its end: stop short, so that the cap does not swallow the fingers
+    ops.push(add(ProfileLimb::new(cfg, wrist - d * 0.15, end - d * palm_r * 0.5, up, &palm), 0.3));
+    for sg in [-1.0, 1.0] {
+        let (a, b) = (wrist + d * palm_len * 0.15 + up * sg * palm_r * 0.68, end - d * 0.2 + up * sg * palm_r * 0.95);
+        ops.push(add(Cone(a, b, cfg.r_feature(0.22), cfg.r_feature(0.26)), 0.25));
+    }
+    let mut hinged = |root: V3, angle: f64, sign: f64, r: f64| {
+        let (s, c) = angle.to_radians().sin_cos();
+        let nn = up * c - d * s; // toward the hinged finger
+        let pts = finger(cfg, ops, root, d * c + up * s, nn, finger_len * 1.15, r, -sign * 0.26 * finger_len); // tips hook together
+        (pts[1..pts.len() - 1].to_vec(), nn)
+    };
+    let (fixed, n_fix) = hinged(end - up * palm_r * 0.5 - d * 0.35, -6.0, -1.0, palm_r * 0.52);
+    let (dact, n_dac) = hinged(end + up * palm_r * 0.46 - d * 0.35, open, 1.0, palm_r * 0.48);
+    // hinge knuckle
+    let knuckle = v(palm_r * 0.45, palm_r * 0.36, palm_r * 0.4);
+    ops.push(add(Ellipsoid(end + up * palm_r * 0.42 - d * 0.35, knuckle, M3([d.cross(up), up, d])), 0.2));
+    // low, blunt teeth on the cutting edges, largest near the base of the finger
+    let rt = cfg.pick(0.3, 0.5);
+    for (pts, nn, sg) in [(&fixed, n_fix, 1.0), (&dact, n_dac, -1.0)] {
+        for (i, q) in pts.windows(2).enumerate() {
+            let along = (q[1] - q[0]).unit();
+            let r = 0.17 + (palm_r * 0.5 - 0.17) * (1.0 - (i as f64 + 1.0) / 7.0).powf(0.55);
+            let e = v(rt * 0.8, rt * if i < 2 { 1.2 } else { 0.95 }, rt * 1.1);
+            det.push(add(Ellipsoid(q[0] + nn * sg * (r * 0.75), e, M3([nn.cross(along), nn, along])), 0.06));
+        }
+    }
+    (fixed, dact)
 }

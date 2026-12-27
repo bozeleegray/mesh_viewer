@@ -43,7 +43,7 @@ CAPITAL_PLAYHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_playhouse.py",
 #  "items": [
-#   {"id": "village:capital_playhouse", "name": "Playhouse", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/capital_playhouse.jpg", "function": "playhouse",
+#   {"id": "village:capital_playhouse", "name": "Playhouse", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "playhouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

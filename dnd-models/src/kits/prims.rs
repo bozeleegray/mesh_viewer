@@ -3,7 +3,8 @@
 //! `ghoul.py` and `kobold.py`.
 use crate::geom::{interp, modulo, v, M3, V3};
 pub use crate::kits::parts::Slab;
-use crate::sdf::{smax, Prim};
+use crate::rng::Rng;
+use crate::sdf::{smax, Ellipsoid, Prim};
 use std::f64::consts::{PI, TAU};
 
 const BIG: f64 = 1.0e3;
@@ -330,4 +331,41 @@ pub fn catmull_at<const N: usize>(q: &[[f64; N]], t: f64) -> [f64; N] {
         let (a, b, c, d) = (q[0][k], q[1][k], q[2][k], q[3][k]);
         0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t.powi(3))
     })
+}
+
+/// Faceted stone: n random planes set evenly round an ellipsoid, then shaken, their edges rounded by k
+/// (`Facet` of `detailed/galeb_duhr.py`).
+pub struct Stone {
+    c: V3,
+    shell: Ellipsoid,
+    /// Normal and distance from c.
+    planes: Vec<(V3, f64)>,
+    k: f64,
+}
+
+impl Stone {
+    pub fn new(c: V3, radii: V3, m: M3, seed: u64, n: usize, k: f64) -> Stone {
+        let mut rng = Rng::new(seed);
+        let turn = rng.uniform(0.0, 6.28);
+        let spread = |i: usize| {
+            let i = i as f64 + 0.5;
+            let z = 1.0 - 2.0 * i / n as f64;
+            let (a, q) = (PI * (1.0 + 5.0_f64.sqrt()) * i + turn, (1.0 - z * z).sqrt());
+            v(q * a.cos(), q * a.sin(), z)
+        };
+        let normals: Vec<V3> = (0..n).map(|i| (spread(i) + rng.normal3(0.0, 0.22)).unit()).collect();
+        let planes = normals.into_iter().map(|q| (m * q, q.zip(radii, |a, r| a * r).len() * rng.uniform(0.80, 0.95))).collect();
+        Stone { c, shell: Ellipsoid(c, radii * 1.04, m), planes, k: 0.45 * k }
+    }
+}
+
+impl Prim for Stone {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.shell.bbox();
+        (lo - V3::splat(0.3), hi + V3::splat(0.3))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = p - self.c;
+        self.planes.iter().fold(self.shell.at(p), |d, (n, o)| smax(d, n.dot(q) - o, self.k))
+    }
 }

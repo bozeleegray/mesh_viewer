@@ -48,7 +48,7 @@ DESERT_PALACE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_palace.py",
 #  "items": [
-#   {"id": "village:desert_palace", "name": "Governor's Palace", "kind": "building", "grid_w": 4, "grid_h": 3, "preview": "dnd-minis/previews/village/desert_palace.jpg", "function": "palace",
+#   {"id": "village:desert_palace", "name": "Governor's Palace", "kind": "building", "grid_w": 4, "grid_h": 3, "function": "palace",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

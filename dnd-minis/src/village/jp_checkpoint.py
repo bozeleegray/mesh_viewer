@@ -22,7 +22,7 @@ JP_CHECKPOINT = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_checkpoint.py",
 #  "items": [
-#   {"id": "village:jp_checkpoint", "name": "Road Checkpoint", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_checkpoint.jpg", "function": "jp_checkpoint",
+#   {"id": "village:jp_checkpoint", "name": "Road Checkpoint", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "jp_checkpoint",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

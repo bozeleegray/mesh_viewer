@@ -36,7 +36,7 @@ MTN_MASONS_YARD = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_masons_yard.py",
 #  "items": [
-#   {"id": "village:mtn_masons_yard", "name": "Stonemason's Yard", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_masons_yard.jpg", "function": "masons_yard",
+#   {"id": "village:mtn_masons_yard", "name": "Stonemason's Yard", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "masons_yard",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

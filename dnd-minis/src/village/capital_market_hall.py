@@ -32,7 +32,7 @@ CAPITAL_MARKET_HALL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_market_hall.py",
 #  "items": [
-#   {"id": "village:capital_market_hall", "name": "Market Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_market_hall.jpg", "function": "market_hall",
+#   {"id": "village:capital_market_hall", "name": "Market Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "market_hall",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

@@ -56,16 +56,16 @@ FOREST_SMALL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_small.py",
 #  "items": [
-#   {"id": "village:forest_mushroom_house", "name": "Mushroom House", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_mushroom_house.jpg", "function": "mushroom_house",
+#   {"id": "village:forest_mushroom_house", "name": "Mushroom House", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "mushroom_house",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"],
 #     "theme": ["mushroom"]}},
-#   {"id": "village:forest_pod_dwelling", "name": "Hanging Pod Dwelling", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_pod_dwelling.jpg", "function": "pod_dwelling",
+#   {"id": "village:forest_pod_dwelling", "name": "Hanging Pod Dwelling", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "pod_dwelling",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_ranger_lookout", "name": "Ranger's Lookout", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_ranger_lookout.jpg", "function": "ranger_lookout",
+#   {"id": "village:forest_ranger_lookout", "name": "Ranger's Lookout", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "ranger_lookout",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

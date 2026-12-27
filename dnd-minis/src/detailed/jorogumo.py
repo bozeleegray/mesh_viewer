@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/jorogumo.py",
 #  "items": [
-#   {"id": "detail:jorogumo", "name": "Jorogumo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/jorogumo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:jorogumo", "name": "Jorogumo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

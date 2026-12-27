@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hook_horror.py",
 #  "items": [
-#   {"id": "detail:hook_horror", "name": "Hook Horror", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/hook_horror.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:hook_horror", "name": "Hook Horror", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

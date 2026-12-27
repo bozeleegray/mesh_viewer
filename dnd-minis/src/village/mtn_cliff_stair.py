@@ -42,7 +42,7 @@ MTN_CLIFF_STAIR = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_cliff_stair.py",
 #  "items": [
-#   {"id": "village:mtn_cliff_stair", "name": "Cliff Stair and Landing", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/mtn_cliff_stair.jpg", "function": "cliff_stair",
+#   {"id": "village:mtn_cliff_stair", "name": "Cliff Stair and Landing", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "cliff_stair",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

@@ -116,7 +116,7 @@ MTN_GATEHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_gatehouse.py",
 #  "items": [
-#   {"id": "village:mtn_gatehouse", "name": "Pass Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_gatehouse.jpg", "function": "gatehouse",
+#   {"id": "village:mtn_gatehouse", "name": "Pass Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "gatehouse",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

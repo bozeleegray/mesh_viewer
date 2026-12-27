@@ -34,7 +34,7 @@ FOREST_LIBRARY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_library.py",
 #  "items": [
-#   {"id": "village:forest_library_tree", "name": "Library Tree", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_library_tree.jpg", "function": "forest_library_tree",
+#   {"id": "village:forest_library_tree", "name": "Library Tree", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "forest_library_tree",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

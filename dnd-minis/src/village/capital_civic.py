@@ -165,19 +165,19 @@ CAPITAL_CIVIC = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_civic.py",
 #  "items": [
-#   {"id": "village:capital_bank", "name": "Counting House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_bank.jpg", "function": "counting_house",
+#   {"id": "village:capital_bank", "name": "Counting House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "counting_house",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}},
-#   {"id": "village:capital_courthouse", "name": "Courthouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_courthouse.jpg", "function": "courthouse",
+#   {"id": "village:capital_courthouse", "name": "Courthouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "courthouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}},
-#   {"id": "village:capital_guildhall", "name": "Guildhall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_guildhall.jpg", "function": "guildhall",
+#   {"id": "village:capital_guildhall", "name": "Guildhall", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "guildhall",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}},
-#   {"id": "village:capital_library", "name": "Royal Library", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/capital_library.jpg", "function": "library",
+#   {"id": "village:capital_library", "name": "Royal Library", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "library",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["capital"]}}

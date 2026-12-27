@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_wasp.py",
 #  "items": [
-#   {"id": "detail:giant_wasp", "name": "Giant Wasp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.4, "preview": "dnd-minis/previews/detail/giant_wasp.jpg", "hp": 13, "armor_class": 12, "challenge": 0.5, "stat_block": "Giant Wasp (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:giant_wasp", "name": "Giant Wasp", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.4, "hp": 13, "armor_class": 12, "challenge": 0.5, "stat_block": "Giant Wasp (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

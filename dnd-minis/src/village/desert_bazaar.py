@@ -52,15 +52,15 @@ DESERT_BAZAAR = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_bazaar.py",
 #  "items": [
-#   {"id": "village:desert_bazaar_arcade", "name": "Covered Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_bazaar_arcade.jpg", "function": "desert_bazaar_arcade",
+#   {"id": "village:desert_bazaar_arcade", "name": "Covered Bazaar", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "desert_bazaar_arcade",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}},
-#   {"id": "village:desert_bazaar_stalls", "name": "Bazaar Stall Row", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/desert_bazaar_stalls.jpg", "function": "desert_bazaar_stalls",
+#   {"id": "village:desert_bazaar_stalls", "name": "Bazaar Stall Row", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "desert_bazaar_stalls",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}},
-#   {"id": "village:desert_caravanserai", "name": "Caravanserai", "kind": "building", "grid_w": 4, "grid_h": 4, "preview": "dnd-minis/previews/village/desert_caravanserai.jpg", "function": "desert_caravanserai",
+#   {"id": "village:desert_caravanserai", "name": "Caravanserai", "kind": "building", "grid_w": 4, "grid_h": 4, "function": "desert_caravanserai",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

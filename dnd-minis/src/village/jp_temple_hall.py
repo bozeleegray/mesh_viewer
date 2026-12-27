@@ -28,7 +28,7 @@ JP_TEMPLE_HALL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_temple_hall.py",
 #  "items": [
-#   {"id": "village:jp_temple_hall", "name": "Temple Main Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_temple_hall.jpg", "function": "jp_temple_hall",
+#   {"id": "village:jp_temple_hall", "name": "Temple Main Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "jp_temple_hall",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],

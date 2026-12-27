@@ -25,7 +25,7 @@ JP_TEAHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_teahouse.py",
 #  "items": [
-#   {"id": "village:jp_teahouse", "name": "Teahouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_teahouse.jpg", "function": "jp_teahouse",
+#   {"id": "village:jp_teahouse", "name": "Teahouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "jp_teahouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

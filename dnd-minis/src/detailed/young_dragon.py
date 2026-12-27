@@ -23,19 +23,18 @@ import math
 import numpy as np
 from scipy.spatial import cKDTree
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Noise3, Sphere, rot_matrix
+from detailkit import config, rustmodel
+from detailkit.sdf import Cone, Ellipsoid, rot_matrix
 from detailed.canine import FlatCone, _basis, _n, _smoothstep, _tip, capsule_weight
-from detailed.membrane import bezier, membrane_ops, polyline
+from detailed.membrane import bezier
 from detailed.parts import bezier_tube_ops
-from detailed.undead import Tube, tube_chunks
+from detailed.undead import Tube
 
 META = {"name": "Young Green Dragon", "diam": 50.0, "size": "L", "height": 36.0, "color": (96, 122, 86)}
 TAGS = {"category": "monster", "race": "young green dragon", "creature_type": "dragon", "role": "dragon",
         "weapons": [], "gear": ["boulder"], "armor": "none", "features": ["horns", "open mouth", "scales", "wings",
         "claws", "tail", "spines"], "pose": "rearing"}
-HEAD_TOP = None
+INFO = {}
 
 
 # ------------------------------------------------------------------ curves
@@ -54,14 +53,6 @@ def catmull(pts, n_per=6):
     return np.asarray(out)
 
 
-def tube_ops(pts, radii, k=0.3, joint_k=None):
-    """Tapered tube through dense points pts with per-point radii."""
-    ops = []
-    for i in range(len(pts) - 1):
-        ops.append(("add", Cone(pts[i], pts[i + 1], radii[i], radii[i + 1]), k if joint_k is None or i == 0 else joint_k))
-    return ops
-
-
 def limb_tube(joints, radii, n_per=6, swell=()):
     """Seamless limb through its joints (realism pass): a Catmull-Rom spline through the joints swept by
     exact round cones, the radius eased between the joint radii, with optional (u, extra) swellings for
@@ -78,27 +69,6 @@ def limb_tube(joints, radii, n_per=6, swell=()):
 
 def arclen(P):
     return np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-
-
-# ------------------------------------------------------------------ spine
-def spine(H):
-    """Spine from the back of the head to the tail tip: dense points, radii, arc length, tangents."""
-    Z = lambda x, y, z: (x, y, H + z)
-    ctrl = [Z(0, -5.0, 31.2), Z(0, -3.3, 29.0), Z(0, -2.3, 26.2), Z(0, -2.5, 23.4), Z(0, -1.7, 20.2),
-            Z(0, 0.7, 16.2), Z(0, 3.4, 12.0), Z(0, 6.6, 8.6), Z(0, 10.2, 5.2), Z(2.0, 14.0, 2.7),
-            Z(6.8, 16.6, 1.6), Z(12.2, 14.8, 1.4), Z(15.6, 10.4, 1.6), Z(16.4, 5.6, 2.0)]
-    P = catmull(ctrl, 8)
-    s = arclen(P)
-    T = np.gradient(P, axis=0)
-    T /= np.linalg.norm(T, axis=1)[:, None]
-    # radius profile along the arc length (knots: neck root, chest, belly, hips, tail root, tip)
-    sk = np.array([0.0, 4.0, 8.0, 11.5, 16.0, 21.0, 25.0, 30.0, 40.0, s[-1]])
-    rk = np.array([1.75, 2.05, 2.5, 3.6, 3.9, 3.5, 2.75, 2.05, 1.25, 0.5])
-    r = np.interp(s, sk, rk)
-    # FDM: the seamless tube lost the blend bulge (k / 4) the old cone chain had at every joint; keep the tail
-    # tip as stout as before
-    r = np.maximum(r + config.fdm_pick(0.0, 0.12), config.r_haft(0.5))
-    return P, r, s, T
 
 
 def dorsal_dirs(P, T):
@@ -246,89 +216,7 @@ def hind_leg(sx, H):
     return ops, det
 
 
-def rock_z(x, y, H):
-    """Top of the boulder (analytic ellipsoid, before the noise) at (x, y)."""
-    c, r = ROCK
-    q = 1.0 - ((x - c[0]) / r[0]) ** 2 - ((y - c[1]) / r[1]) ** 2
-    return H + c[2] + r[2] * math.sqrt(max(q, 0.0))
-
-
 ROCK = ((0.6, -11.6, 3.6), (8.6, 6.4, 6.6))
-
-
-def fore_leg(sx, H):
-    """Forelimb reaching down to clutch the top of the boulder. Returns (body ops, detail ops)."""
-    Z = lambda x, y, z: np.array([sx * x, y, H + z])
-    sh, el, wr = Z(3.3, -2.6, 20.0), Z(5.5, -2.9, 15.8), Z(4.3, -7.4, 12.9)
-    ops = [("add", Ellipsoid(Z(3.4, -1.9, 20.0), (1.8, 2.2, 2.4)), 1.2),  # shoulder
-           ("add", Ellipsoid(Z(4.6, -3.0, 17.8), (1.25, 1.35, 1.9), rot_matrix(0, sx * 25, 0)), 0.6),  # biceps
-           ("add", Ellipsoid(Z(5.0, -4.9, 14.8), (0.95, 1.4, 0.95), rot_matrix(50, 0, 0)), 0.5)]  # forearm
-    det = []
-    x0 = sx * 4.3
-    palm = np.array([x0, -9.0, rock_z(x0, -9.0, H) + 0.75])
-    ops += [("add", limb_tube([sh, el, wr, palm], [1.5, 1.05, 0.8, 0.85], n_per=8, swell=((0.34, 0.06),)), 0.5),
-            ("add", Ellipsoid(palm, (1.15, 1.3, 0.6), rot_matrix(-15, 0, 0)), 0.4)]
-    for j, dx in enumerate((-0.85, 0.0, 0.85)):  # three fingers curled over the front of the boulder
-        x = x0 + dx * (1.0 + 0.25 * abs(dx))
-        pts = []
-        for y in (-9.9, -11.4, -12.9, -14.3):
-            yy = y - 0.15 * (1 - abs(dx))
-            pts.append(np.array([x + dx * 0.25 * (-9.9 - y) / 4.4, yy, rock_z(x, yy, H) + 0.42]))
-        r = tuple(x + config.fdm_pick(0.0, 0.1) for x in (0.5, 0.45, 0.42, 0.4))  # FDM: stouter fingers (no joint bulge)
-        ops.append(("add", limb_tube(pts, r, swell=((1 / 3, 0.04), (2 / 3, 0.035))), 0.15))
-        d = _n(pts[-1] - pts[-2])
-        det += claw_ops(pts[-1] + d * 0.25, d, (0, -0.3, -1.0), 1.5, 0.38)
-    # thumb on the inner side, gripping the top
-    tb = palm + np.array([-sx * 1.0, -0.4, 0.1])
-    te = np.array([tb[0] - sx * 0.9, -10.8, rock_z(tb[0] - sx * 0.9, -10.8, H) + 0.4])
-    ops.append(("add", Tube([tb, te], [0.48, 0.4], exact=True), 0.2))
-    det += claw_ops(te, _n(te - tb), (0, 0, -1), 1.0, 0.34)
-    return ops, det
-
-
-# ------------------------------------------------------------------ wings
-def wing(sx, H):
-    """One wing (sx = +1 left, -1 right). Returns (bone ops, membrane ops)."""
-    rf, rh = config.r_feature, config.r_haft
-    Z = lambda x, y, z: np.array([sx * x, y, H + z])
-    sh, el, wr = Z(2.3, 1.0, 21.4), Z(7.2, 4.6, 24.4), Z(11.6, 2.6, 30.2)
-    tips = [Z(14.4, 0.2, 40.2), Z(19.4, 3.2, 35.6), Z(20.6, 7.6, 27.8), Z(17.0, 11.6, 19.6)]
-    bend = [np.array([0, -0.6, 0.6]), np.array([0, -0.4, 0.5]), np.array([0, -0.2, 0.2]), np.array([0, 0.0, -0.2])]
-    digits = [bezier(wr, (wr + tp) / 2 + bd, tp) for tp, bd in zip(tips, bend)]
-    t_mem = config.fdm_pick(0.85, 1.1)
-    hint = (0, 1.0, -0.25)
-    bones, mem = [], []
-    bones += [("add", limb_tube([sh, el, wr], [1.15, 0.86, rh(0.7)], n_per=8, swell=((0.5, 0.06), (0.97, 0.12))), 0.4),
-              ("add", Ellipsoid(sh + (el - sh) * 0.35, (1.2, 1.2, 1.2)), 0.6)]  # wing muscle
-    # wing thumb: a short hooked claw on the wrist, pointing forward
-    th = wr + np.array([sx * 0.2, -1.2, 0.6])
-    bones.append(("add", Tube([wr, th], [0.5, 0.4], exact=True), 0.15))
-    bones += claw_ops(th, _n(th - wr), (0, 0, -1), 1.1, 0.36)
-    for i, dg in enumerate(digits):
-        # realism pass: one seamless finger bone, swelling slightly at the knuckles (no knuckle balls)
-        us = np.linspace(0, 1, 23)
-        pts = np.array([dg(u) for u in us])
-        r0 = 0.6
-        rs = [config.fdm_pick(0.0, 0.08) + rf(r0 - (r0 - 0.32) * u + sum(0.07 * math.exp(-((u - k) / 0.05) ** 2) for k in (0.3, 0.62))) for u in us]
-        bones.append(("add", Tube(pts, rs, exact=True), 0.06))
-        bones += claw_ops(dg(1.0), _n(dg(1.0) - dg(0.95)), (0, 1.0, -0.3), 0.8, 0.32)  # finger-tip talon
-    # membranes: propatagium (shoulder to wrist), three panels between the fingers, and the
-    # plagiopatagium from the last finger to the flank and thigh
-    mem += membrane_ops(polyline([sh, wr]), polyline([sh, el, wr]), t_mem, nu=12, nv=5, sag=0.3, hint=hint, closed=True)
-    mem += membrane_ops(digits[0], digits[1], t_mem, nu=18, nv=9, scallop=0.14, sag=0.6, hint=hint)
-    mem += membrane_ops(digits[1], digits[2], t_mem, nu=18, nv=9, scallop=0.15, sag=0.7, hint=hint)
-    mem += membrane_ops(digits[2], digits[3], t_mem, nu=18, nv=9, scallop=0.15, sag=0.7, hint=hint)
-    flank = [Z(2.6, 3.2, 17.0), Z(3.0, 5.6, 12.6)]
-    mem += membrane_ops(polyline([sh, el, wr, tips[3]]), polyline([sh] + flank), t_mem,
-                        nu=22, nv=10, scallop=0.12, sag=0.8, hint=hint)
-    # fold creases: soft ridges radiating from the wrist, midway between the fingers (on the back face)
-    nrm = _n(np.cross(tips[1] - wr, tips[2] - wr)) * (1 if np.cross(tips[1] - wr, tips[2] - wr) @ np.asarray(hint) > 0 else -1)
-    for a, b in zip(digits[:-1], digits[1:]):
-        for frac in (0.5,):
-            crease = np.array([0.5 * (a(u) + b(u)) + nrm * (t_mem * 0.5 + 0.05) for u in np.linspace(0.12, 0.7, 13)])
-            us_c = np.linspace(0, 1, len(crease))
-            mem.append(("add", Tube(crease, [rf(0.33 - 0.06 * u) for u in us_c], exact=True), 0.25))
-    return bones, mem
 
 
 # ------------------------------------------------------------------ surface
@@ -413,93 +301,20 @@ def tail_spade(P, T, t_fin):
     return ops
 
 
-def rock_ops(H, seed):
-    """Weathered boulder in front of the dragon, with a few stones round its foot."""
-    n1, n2 = Noise3(2.0, seed), Noise3(0.6, seed + 1)
-    strata = lambda X, Y, Z: 0.1 * np.sin(Z * 2.6 + 2.0 * n1(X * 0.6, Y * 0.6, Z * 0.3))
-    disp = lambda X, Y, Z: 0.38 * n1(X, Y, Z) + 0.11 * n2(X, Y, Z) + strata(X, Y, Z)
-    (cx, cy, cz), rad = ROCK
-    ops = [("add", Displace(Ellipsoid((cx, cy, H + cz), rad, rot_matrix(0, 0, 8)), disp, 0.6), 0.0)]
-    for (x, y, rd, rz) in ((-7.6, -16.2, (2.0, 1.5, 1.3), 30), (8.4, -15.4, (1.6, 1.3, 1.1), 60),
-                           (-9.2, -8.6, (1.3, 1.1, 0.9), 10), (9.6, -8.8, (1.1, 0.9, 0.8), 0)):
-        ops.append(("add", Displace(Ellipsoid((x, y, H + 0.2), rd, rot_matrix(0, 0, rz)), disp, 0.6), 0.5))
-    return ops
-
-
 # ------------------------------------------------------------------ model
-def build(seed=74):
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.13, 0.136))  # FDM parts are thicker: coarser voxel keeps the triangle count in range
-    t_fin = config.fdm_pick(0.7, 1.1)
-    P, r, s, T = spine(H)
-    dors = dorsal_dirs(P, T)
-    ops, det = [], []
-    # ---- trunk, neck and tail along the spine
-    ops += [("add", tb, 0.1) for tb in tube_chunks(P, r, 20, exact=True)]  # seamless trunk, neck and tail
-    ops += [("add", Ellipsoid((0, -2.0, H + 19.6), (4.3, 3.6, 4.4), rot_matrix(22, 0, 0)), 1.5),  # chest
-            ("add", Ellipsoid((0, 0.6, H + 15.6), (3.8, 3.5, 4.0), rot_matrix(32, 0, 0)), 1.5),  # belly
-            ("add", Ellipsoid((0, 3.7, H + 11.6), (3.5, 3.3, 3.2), rot_matrix(40, 0, 0)), 1.2),  # hips
-            ("add", Ellipsoid((0, -3.6, H + 24.0), (2.2, 2.2, 2.8), rot_matrix(-5, 0, 0)), 1.2)]  # neck base / throat
-    head_c = np.array([0.0, -7.1, H + 33.6])
-    head_R = rot_matrix(10, 0, 0)
-    hb, hd, info = head_ops(head_c, head_R)
-    ops += hb
-    det += hd
-    ops.append(("add", Tube(catmull([P[0], head_c + head_R @ np.array([0, 1.4, -0.4])], 4), list(np.linspace(r[0], 1.75, 5)),
-                            exact=True), 0.7))
-    for sx in (-1, 1):
-        b, d = hind_leg(sx, H)
-        ops += b
-        det += d
-        b, d = fore_leg(sx, H)
-        ops += b
-        det += d
-    wings = []
-    for sx in (-1, 1):
-        wb, wm = wing(sx, H)
-        wings += wb + wm
-    spines = dorsal_spines(P, r, s, T, dors, t_fin)
-    spade = tail_spade(P, T, t_fin)
-    rock = rock_ops(H, seed)
-    # ---- field
-    los, his = zip(*[p.bbox() for op, p, _k in ops + det + wings + rock if op == "add"])
-    lo, hi = np.min(los, 0) - 1.0, np.max(his, 0) + 1.0
-    lo[2] = max(lo[2], H - 1.0)
-    f = Field(lo, hi, h)
-    f.apply_ops(ops)
-    quiet = [(info["mouth0"], info["mouth1"], 0.9)]
-    scale_pass(f, P, r, s, T, dors, quiet, seed=seed)
-    f.apply_ops(rock)
-    for op, p, k in det + spines + spade + wings:
-        f.apply(p, op, k)
-    eye_details(f, info)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    m_body = f.to_manifold()
-    global HEAD_TOP
-    top = f.surface_point(info["top"], (0, 0, 1), t_max=4.0)
-    HEAD_TOP = float(top[2] - H) if top is not None else None
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + m_body
+def build():
+    return rustmodel.build("young_dragon", INFO)  # dnd-models/src/models/young_dragon.rs
 
 
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
-    return HEAD_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+    return INFO["head_top"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_dragon.py",
 #  "items": [
-#   {"id": "detail:young_dragon", "name": "Young Green Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_dragon.jpg", "hp": 136, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Green Dragon (SRD 5.1)", "engraved": "HP 136",
+#   {"id": "detail:young_dragon", "name": "Young Green Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 136, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Green Dragon (SRD 5.1)", "engraved": "HP 136",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

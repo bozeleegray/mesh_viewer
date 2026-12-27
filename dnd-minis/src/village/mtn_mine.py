@@ -31,7 +31,7 @@ MINE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_mine.py",
 #  "items": [
-#   {"id": "village:mtn_mine_entrance", "name": "Mine Entrance", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_mine_entrance.jpg", "function": "mine_entrance",
+#   {"id": "village:mtn_mine_entrance", "name": "Mine Entrance", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "mine_entrance",
 #    "tags": {
 #     "environment": ["caves", "mountain"],
 #     "set": ["mountain"]}}

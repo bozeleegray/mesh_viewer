@@ -34,7 +34,7 @@ JP_CASTLE_KEEP = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_castle_keep.py",
 #  "items": [
-#   {"id": "village:jp_castle_keep", "name": "Castle Keep", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/jp_castle_keep.jpg", "function": "jp_castle_keep",
+#   {"id": "village:jp_castle_keep", "name": "Castle Keep", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "jp_castle_keep",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

@@ -35,7 +35,7 @@ MTN_BATHHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_bathhouse.py",
 #  "items": [
-#   {"id": "village:mtn_bathhouse", "name": "Hot Spring Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/mtn_bathhouse.jpg", "function": "bathhouse",
+#   {"id": "village:mtn_bathhouse", "name": "Hot Spring Bathhouse", "kind": "building", "grid_w": 2, "grid_h": 3, "function": "bathhouse",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

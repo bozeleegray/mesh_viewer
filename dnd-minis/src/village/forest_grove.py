@@ -118,15 +118,15 @@ FOREST_GROVE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_grove.py",
 #  "items": [
-#   {"id": "village:forest_archery_lodge", "name": "Archery Range Lodge", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/forest_archery_lodge.jpg", "function": "forest_archery_lodge",
+#   {"id": "village:forest_archery_lodge", "name": "Archery Range Lodge", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "forest_archery_lodge",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_council_hall", "name": "Root Council Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/forest_council_hall.jpg", "function": "forest_council_hall",
+#   {"id": "village:forest_council_hall", "name": "Root Council Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "forest_council_hall",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}},
-#   {"id": "village:forest_druid_circle", "name": "Druid's Grove", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/forest_druid_circle.jpg", "function": "forest_druid_circle",
+#   {"id": "village:forest_druid_circle", "name": "Druid's Grove", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "forest_druid_circle",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

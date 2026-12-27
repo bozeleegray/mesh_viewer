@@ -55,7 +55,7 @@ desert_cistern.open_el = 78.0
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_water.py",
 #  "items": [
-#   {"id": "village:desert_cistern", "name": "Water Cistern", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/desert_cistern.jpg", "function": "desert_cistern",
+#   {"id": "village:desert_cistern", "name": "Water Cistern", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "desert_cistern",
 #    "tags": {
 #     "environment": ["desert"],
 #     "set": ["desert"]}}

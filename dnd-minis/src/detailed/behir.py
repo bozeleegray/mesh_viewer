@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/behir.py",
 #  "items": [
-#   {"id": "detail:behir", "name": "Behir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/behir.jpg", "hp": 168, "armor_class": 17, "challenge": 11.0, "stat_block": "Behir (SRD 5.1)", "engraved": "HP 168",
+#   {"id": "detail:behir", "name": "Behir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 168, "armor_class": 17, "challenge": 11.0, "stat_block": "Behir (SRD 5.1)", "engraved": "HP 168",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["monstrosity"],

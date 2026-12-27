@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/umber_hulk.py",
 #  "items": [
-#   {"id": "detail:umber_hulk", "name": "Umber Hulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/umber_hulk.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:umber_hulk", "name": "Umber Hulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

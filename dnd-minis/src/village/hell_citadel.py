@@ -60,23 +60,23 @@ HELL_CITADEL = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_citadel.py",
 #  "items": [
-#   {"id": "village:hell_gatehouse", "name": "Fanged Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_gatehouse.jpg", "function": "gatehouse",
+#   {"id": "village:hell_gatehouse", "name": "Fanged Gatehouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "gatehouse",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_throne_hall", "name": "Archdevil's Throne Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/hell_throne_hall.jpg", "function": "throne_hall",
+#   {"id": "village:hell_throne_hall", "name": "Archdevil's Throne Hall", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "throne_hall",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_wall", "name": "Citadel Wall, straight", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall.jpg", "function": "wall_straight",
+#   {"id": "village:hell_wall", "name": "Citadel Wall, straight", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "wall_straight",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_wall_corner", "name": "Citadel Wall, corner", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall_corner.jpg", "function": "wall_corner",
+#   {"id": "village:hell_wall_corner", "name": "Citadel Wall, corner", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "wall_corner",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_wall_tower", "name": "Citadel Wall, tower", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_wall_tower.jpg", "function": "wall_tower",
+#   {"id": "village:hell_wall_tower", "name": "Citadel Wall, tower", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "wall_tower",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

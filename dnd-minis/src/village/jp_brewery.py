@@ -26,7 +26,7 @@ JP_BREWERY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_brewery.py",
 #  "items": [
-#   {"id": "village:jp_brewery", "name": "Rice-Wine Brewery", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_brewery.jpg", "function": "jp_brewery",
+#   {"id": "village:jp_brewery", "name": "Rice-Wine Brewery", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "jp_brewery",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

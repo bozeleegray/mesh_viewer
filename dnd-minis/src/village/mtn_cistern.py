@@ -33,7 +33,7 @@ MTN_CISTERN = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_cistern.py",
 #  "items": [
-#   {"id": "village:mtn_cistern", "name": "Stone Cistern", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_cistern.jpg", "function": "mtn_cistern",
+#   {"id": "village:mtn_cistern", "name": "Stone Cistern", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "mtn_cistern",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

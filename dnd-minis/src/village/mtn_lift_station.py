@@ -32,7 +32,7 @@ MTN_LIFT_STATION = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_lift_station.py",
 #  "items": [
-#   {"id": "village:mtn_lift_station", "name": "Rope Lift Station", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/mtn_lift_station.jpg", "function": "lift_station",
+#   {"id": "village:mtn_lift_station", "name": "Rope Lift Station", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "lift_station",
 #    "tags": {
 #     "environment": ["mountain"],
 #     "set": ["mountain"]}}

@@ -27,7 +27,7 @@ JP_DOJO = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_dojo.py",
 #  "items": [
-#   {"id": "village:jp_dojo", "name": "Training Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_dojo.jpg", "function": "jp_dojo",
+#   {"id": "village:jp_dojo", "name": "Training Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "jp_dojo",
 #    "tags": {
 #     "environment": ["urban"],
 #     "origin": ["japanese"],

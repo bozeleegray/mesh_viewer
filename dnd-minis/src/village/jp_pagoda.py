@@ -29,7 +29,7 @@ JP_PAGODA = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_pagoda.py",
 #  "items": [
-#   {"id": "village:jp_pagoda", "name": "Three-Storey Pagoda", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/jp_pagoda.jpg", "function": "jp_pagoda",
+#   {"id": "village:jp_pagoda", "name": "Three-Storey Pagoda", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "jp_pagoda",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],

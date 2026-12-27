@@ -30,7 +30,7 @@ FOREST_BURROW = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_burrow.py",
 #  "items": [
-#   {"id": "village:forest_burrow_home", "name": "Hillside Burrow Home", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_burrow_home.jpg", "function": "forest_burrow_home",
+#   {"id": "village:forest_burrow_home", "name": "Hillside Burrow Home", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "forest_burrow_home",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

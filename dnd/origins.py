@@ -122,6 +122,7 @@ ORIGINS = {
     "Quetzalcoatl": ("latin american", "couatl"),
     # Added for #1354; articles found through a web search of en.wikipedia.org on 2026-12-25
     "Konaki-jiji": ("japanese", "konaki_jiji"),
+    "Ushi-oni": ("japanese", "ushi_oni"),
     "Yamata no Orochi": ("japanese", "yamata_no_orochi"),
     "Banchō Sarayashiki": ("japanese", "okiku"),
     "Hyōsube": ("japanese", "hyosube"),

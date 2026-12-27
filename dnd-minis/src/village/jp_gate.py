@@ -41,12 +41,12 @@ JP_GATE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jp_gate.py",
 #  "items": [
-#   {"id": "village:jp_gate", "name": "Shrine Gate", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_gate.jpg", "function": "jp_gate",
+#   {"id": "village:jp_gate", "name": "Shrine Gate", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "jp_gate",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],
 #     "set": ["japanese"]}},
-#   {"id": "village:jp_gate_rope", "name": "Shrine Gate (rope and streamers)", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/jp_gate_rope.jpg", "function": "jp_gate_rope",
+#   {"id": "village:jp_gate_rope", "name": "Shrine Gate (rope and streamers)", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "jp_gate_rope",
 #    "tags": {
 #     "environment": ["temple", "urban"],
 #     "origin": ["japanese"],

@@ -36,11 +36,11 @@ HELL_SACRED = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/hell_sacred.py",
 #  "items": [
-#   {"id": "village:hell_dark_altar", "name": "Altar of Flame", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_dark_altar.jpg", "function": "dark_altar",
+#   {"id": "village:hell_dark_altar", "name": "Altar of Flame", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "dark_altar",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}},
-#   {"id": "village:hell_portal", "name": "Planar Gate", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/hell_portal.jpg", "function": "planar_gate",
+#   {"id": "village:hell_portal", "name": "Planar Gate", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "planar_gate",
 #    "tags": {
 #     "environment": ["nine-hells", "urban"],
 #     "set": ["infernal"]}}

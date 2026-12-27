@@ -29,7 +29,7 @@ FOREST_WOODCARVER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_woodcarver.py",
 #  "items": [
-#   {"id": "village:forest_woodcarver", "name": "Woodcarver's Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/forest_woodcarver.jpg", "function": "forest_woodcarver",
+#   {"id": "village:forest_woodcarver", "name": "Woodcarver's Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "forest_woodcarver",
 #    "tags": {
 #     "environment": ["forest"],
 #     "set": ["forest"]}}

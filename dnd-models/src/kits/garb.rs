@@ -1,5 +1,5 @@
 //! Dresses, aprons, hanging cloth and hunting gear. From `detailed/folk.py`.
-use crate::geom::{basis, linspace, v, M3, UP, V3};
+use crate::geom::{basis, linspace, modulo, v, M3, UP, V3};
 use crate::kits::limbs::{chain, FlatCone};
 use crate::kits::prims::Slab;
 use crate::noise::{Noise2, Noise3};
@@ -84,6 +84,23 @@ impl Dress {
     }
 }
 
+impl Dress {
+    /// Distance, with the skirt turned by `yaw` radians, its hem raised by `torn(angle)` and hollowed (depth from the
+    /// outside, height above the hem).
+    fn sdf(&self, p: V3, yaw: f64, torn: impl Fn(f64) -> f64, hollow: (f64, f64)) -> f64 {
+        let (x, y, z) = (p[0] - self.c[0], p[1] - self.c[1], p[2]);
+        let th = x.atan2(-y) - yaw;
+        let rc = self.rc(th, (self.z_top - z).max(0.0));
+        let r = x.hypot(y);
+        // np.round: halves go to the even number
+        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin() + torn(th);
+        let d = ((r - rc) * 0.85).max(hem - z).max(z - self.z_top);
+        let bead = (r - rc + 0.15 * self.bead).hypot(z - hem - self.bead) - self.bead;
+        let d = d.min(bead.max(z - self.z_top));
+        if hollow.0 > 0.0 { d.max(-(r - (rc - hollow.0)).max(z - (hem + hollow.1))) } else { d }
+    }
+}
+
 impl Prim for Dress {
     fn bbox(&self) -> (V3, V3) {
         let r = self.rx.max(self.ry) + self.flare * (self.z_top - self.z_bot) + self.folds.0 + self.bead + self.back_bulge + 0.5;
@@ -91,15 +108,33 @@ impl Prim for Dress {
         (v(c[0] - r, c[1] - r, self.z_bot - self.hem_amp - self.bead - 0.2), v(c[0] + r, c[1] + r, self.z_top + 0.2))
     }
     fn at(&self, p: V3) -> f64 {
-        let (x, y, z) = (p[0] - self.c[0], p[1] - self.c[1], p[2]);
-        let th = x.atan2(-y);
-        let rc = self.rc(th, (self.z_top - z).max(0.0));
-        let r = x.hypot(y);
-        // np.round: halves go to the even number
-        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin();
-        let d = ((r - rc) * 0.85).max(hem - z).max(z - self.z_top);
-        let bead = (r - rc + 0.15 * self.bead).hypot(z - hem - self.bead) - self.bead;
-        d.min(bead.max(z - self.z_top))
+        self.sdf(p, 0.0, |_| 0.0, (0.0, 0.0))
+    }
+}
+
+/// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
+pub struct Gown {
+    dress: Dress,
+    ragged: f64,
+    noise: Noise3,
+    yaw: f64,
+    hollow: (f64, f64),
+}
+
+impl Gown {
+    pub fn new(dress: Dress, ragged: f64, seed: u64, yaw: f64, hollow: (f64, f64)) -> Gown {
+        Gown { dress, ragged, noise: Noise3::new(0.9, seed), yaw: yaw.to_radians(), hollow }
+    }
+}
+
+impl Prim for Gown {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.dress.bbox();
+        (lo - v(0.0, 0.0, self.ragged), hi)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let torn = |th: f64| if self.ragged > 0.0 { self.ragged * self.noise.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)) } else { 0.0 };
+        self.dress.sdf(p, self.yaw, torn, self.hollow)
     }
 }
 
@@ -289,4 +324,26 @@ pub fn rabbit_ops(cfg: &Cfg, tie: V3, down: V3, face: V3, s: f64) -> Vec<Op> {
         ));
     }
     ops
+}
+
+/// Rings of mail on the surface where `part` holds: rows along `axis` through c, every other one shifted by half a ring;
+/// rings are measured along the arc round the axis, with the seam away from `front` (`mail_texture` of `tailor.py`).
+#[allow(clippy::too_many_arguments)]
+pub fn mail(f: &mut Field, part: impl Fn(V3) -> bool + Sync, c: V3, axis: V3, front: V3, pitch: f64, amp: f64) {
+    let ax = axis.unit();
+    let u = (front - ax * front.dot(ax)).unit();
+    let w = ax.cross(u);
+    let row = 0.82 * pitch;
+    f.ripple(0.3, |p| {
+        if !part(p) {
+            return 0.0;
+        }
+        let q = p - c;
+        let (x, y, z) = (q.dot(u), q.dot(w), q.dot(ax) / row);
+        let arc = y.atan2(x) * x.hypot(y).max(0.5);
+        let du = modulo(arc / pitch + 0.5 * modulo(z.floor(), 2.0), 1.0) - 0.5;
+        let dv = modulo(z, 1.0) - 0.5;
+        let g = ((du * pitch).hypot(dv * row) - 0.3 * pitch) / (0.13 * pitch);
+        amp * (0.5 - (-g * g).exp())
+    });
 }
