@@ -242,7 +242,7 @@ impl FieldExt for Field {
     }
 }
 
-// Shared parts are parts, as boxed and borrowed ones are (`sdf.rs`).
+/// A part that several others share.
 impl<P: Prim + ?Sized> Prim for Arc<P> {
     fn bbox(&self) -> (V3, V3) {
         (**self).bbox()
