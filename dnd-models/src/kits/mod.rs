@@ -11,5 +11,6 @@ pub mod limbs;
 pub mod membrane;
 pub mod place;
 pub mod steppe;
+pub mod tentacle;
 pub mod undead;
 pub mod village;
