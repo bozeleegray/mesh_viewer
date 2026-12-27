@@ -22,13 +22,9 @@ import math
 
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Displace, Ellipsoid, Field, Func, Noise3, Sphere, rot_matrix
-from detailed import young_dragon as yd
-from detailed.canine import FlatCone, _n
+from detailkit import config, rustmodel
+from detailkit.sdf import Displace, Ellipsoid, Field, Func, Noise3, rot_matrix
 from detailed.folk import Torus
-from detailed.undead import Tube, tube_chunks
 
 META = {"name": "Jörmungandr", "diam": 50.0, "size": "L", "height": 20.3, "color": (64, 92, 84)}
 TAGS = {"category": "monster", "race": "jormungandr", "creature_type": "monstrosity", "role": "world serpent",
@@ -36,7 +32,7 @@ TAGS = {"category": "monster", "race": "jormungandr", "creature_type": "monstros
         "features": ["sea serpent", "biting own tail", "ring of coils", "horns", "dorsal fin crest", "waves",
                      "venom drops"],
         "pose": "coiled in a ring through the sea, biting its own tail"}
-HEAD_TOP = None
+INFO = {}
 
 
 def sea_field(H, R_top, W, seed, rng, tubes, crests=22):
@@ -76,88 +72,13 @@ def sea_field(H, R_top, W, seed, rng, tubes, crests=22):
     return sea
 
 
-def build(seed=2083):
-    global HEAD_TOP
-    D = META["diam"]
-    _, H, R_top = base_dims(D)
-    rng = np.random.default_rng(seed)
-    rf = config.r_feature
-    W = H + 1.4  # sea level
-    h = config.vox(config.fdm_pick(0.11, 0.12))
-    # ---- head: seen in profile from the front, jaws toward -X
-    hc, hR = np.array([2.6, -15.0, W + 17.0]), rot_matrix(20, 0, -76)
-    Q = lambda q: hc + hR @ np.array(q, float)  # noqa: E731
-    hb, det, info = yd.head_ops(hc, hR, jaw_open=33.0)
-    # ---- the one body tube, ordered from the neck end back to the tail tip in the mouth
-    ctrl = [Q((0, 1.6, -0.4)), Q((0, 4.6, -0.2))]
-    ctrl += [(10.4, -13.6, W + 16.4), (12.8, -11.4, W + 10.0), (13.4, -9.4, W + 2.5)]
-
-    def ring(a, rad, z):
-        a = math.radians(a)
-        return (rad * math.cos(a), rad * math.sin(a), W + z)
-
-    ctrl.append(ring(-30, 16.2, -2.6))
-    for a in (2, 58, 112, 164):  # four humps round the ring, diving between them
-        ctrl += [ring(a - 14, 16.3, 1.4), ring(a, 16.3, 5.6), ring(a + 14, 16.3, 1.4), ring(a + 28, 16.0, -2.6)]
-    ctrl.pop()
-    ctrl += [ring(-165, 16.2, -2.4), ring(-138, 16.4, -0.4), (-9.6, -14.6, W + 4.2),
-             Q((0, -8.8, -4.2)), Q((0, -6.0, -2.9)), Q((0, -3.6, -2.45)), Q((0, -1.2, -2.0))]
-    P = yd.catmull(ctrl, 9)
-    s = yd.arclen(P)
-    T = np.gradient(P, axis=0)
-    T /= np.linalg.norm(T, axis=1)[:, None]
-    L = s[-1]
-    r = np.interp(L - s, [0, 9, 28, 65, L - 18, L - 4, L], [0.8, 1.1, 1.65, 2.1, 2.6, 2.4, 2.1])
-    r = np.maximum(r, config.r_haft(0.5))
-    dors = []
-    for p, t, sv in zip(P, T, s):
-        hint = _n((0.7, -0.1, 0.7)) if sv < 24 else np.array([0, 0, 1.0])
-        dors.append(_n(hint - t * (hint @ t)))
-    dors = np.asarray(dors)
-    f = Field((-R_top, -R_top, H - 0.8), (R_top, R_top, H + 26.0), h)
-    f.apply_ops(hb)  # head first: its gape cut must not cut the tail
-    f.apply_ops([("add", tb, 0.15) for tb in tube_chunks(P, list(r), 20, exact=True)])
-    yd.scale_pass(f, P, r, s, T, dors, [(info["mouth0"], info["mouth1"], 1.0)], seed=seed)
-    for op, p, k in det:
-        f.apply(p, op, k)
-    yd.eye_details(f, info)
-    # ---- low fin crest along the neck and the humps' backs
-    t_fin = config.fdm_pick(0.7, 1.1)
-    for sv in np.arange(2.5, L - 14.0, 1.35):
-        i = int(np.searchsorted(s, sv))
-        p, t, d, rr = P[i], T[i], dors[i], r[i]
-        if p[2] < W + 0.6:
-            continue
-        lf = 0.5 + 0.45 * rr
-        base = p + d * (rr - 0.35)
-        f.add(FlatCone(base, base + d * lf + t * lf * 0.7, 0.3 * lf + 0.3, rf(0.15), t_fin, side=t, rr=0.3 * t_fin), k=0.2)
-    # ---- venom: teardrops hanging from the upper fangs
-    for sx, i, strand in ((1, 1, 2.0), (1, 3, 0.5), (-1, 1, 0.8)):
-        u = i / (config.fdm_pick(7, 5) - 1)
-        x, y = sx * (0.95 + 0.45 * u), -6.3 + 4.9 * u
-        ln = 0.95 if i == 1 else 0.6 - 0.15 * u
-        tip = Q((x * 0.97, y - 0.06, -0.95 - ln * 0.8))
-        out = hR @ np.array([sx * 0.45, 0, 0])
-        a = tip + out - np.array([0, 0, 0.5])
-        b = a - np.array([0, 0, strand])
-        f.add(Cone(tip, a, rf(0.3), rf(0.3)), k=0.1)
-        f.add(Cone(a, b, rf(0.3), rf(0.25)), k=0.1)
-        c = b - np.array([0, 0, 0.55])
-        f.add(Sphere(c, config.fdm_pick(0.45, 0.6)), k=0.1)
-        f.add(Cone(b + np.array([0, 0, 0.15]), c, rf(0.2), 0.4), k=0.15)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    top = f.surface_point(info["top"], (0, 0, 1), t_max=4.0)
-    HEAD_TOP = float(top[2] - H) if top is not None else None
-    m = f.to_manifold()
-    sea = sea_field(H, R_top, W, seed, rng, [(P, r)])
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + sea.to_manifold() + m
+def build():
+    return rustmodel.build("jormungandr", INFO)  # dnd-models/src/models/jormungandr.rs
 
 
 def measure_height(m):
     """Crown of the skull above the base top (horns excluded)."""
-    return HEAD_TOP
+    return INFO["head_top"]
 
 
 # /// mesh_viewer
