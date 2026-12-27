@@ -213,6 +213,7 @@ ENVIRONMENTS = {
     "beacon_keeper": ("assigned", ["mountain"]),
     "tomb_robber": ("assigned", ["desert", "temple", "urban"]),
     "beekeeper": ("assigned", ["forest"]),
+    "dove_keeper": ("assigned", ["desert", "urban"]),
     "rice_farmer": ("assigned", ["urban"]),
     "miner": ("assigned", ["mountain", "caves", "underdark"]),
     "goblin_minion": ("variant", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
