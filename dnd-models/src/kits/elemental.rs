@@ -8,25 +8,26 @@ use std::f64::consts::{PI, TAU};
 
 /// Fluted solid from z0 to z1 whose radius and axis depend on the height: `lobes` flutes of the relative depth
 /// `amp(angle, z)`, turned by `twist` radians per mm, with noise of `namp` mm. `rmax`: largest distance from the z axis.
-pub struct Vortex<R, A, D> {
+pub struct Vortex<R, A, D, N> {
     pub z: (f64, f64),
     pub radius: R,
     pub axis: A,
     pub lobes: f64,
     pub amp: D,
     pub twist: f64,
-    pub noise: Noise3,
+    pub noise: N,
     pub namp: f64,
     pub rmax: f64,
     /// Below 1, because the slope of the flutes and of the profile makes the value more than the distance.
     pub lip: f64,
 }
 
-impl<R, A, D> Prim for Vortex<R, A, D>
+impl<R, A, D, N> Prim for Vortex<R, A, D, N>
 where
     R: Fn(f64) -> f64 + Send + Sync,
     A: Fn(f64) -> (f64, f64) + Send + Sync,
     D: Fn(f64, f64) -> f64 + Send + Sync,
+    N: Fn(V3) -> f64 + Send + Sync,
 {
     fn bbox(&self) -> (V3, V3) {
         let r = self.rmax + self.namp;
@@ -39,7 +40,7 @@ where
         let th = dy.atan2(dx);
         let r = (self.radius)(z) * (1.0 + (self.amp)(th, z) * (self.lobes * (th - self.twist * z)).sin());
         let d = (dx.hypot(dy) - r) * self.lip;
-        d.max(z - self.z.1).max(self.z.0 - z) + self.namp * self.noise.at(p)
+        d.max(z - self.z.1).max(self.z.0 - z) + self.namp * (self.noise)(p)
     }
 }
 

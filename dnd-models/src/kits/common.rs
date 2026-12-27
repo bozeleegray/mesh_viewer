@@ -25,13 +25,18 @@ pub fn clipped(mut f: Field, h: f64, r: f64) -> Field {
     f
 }
 
-/// The solid without crumbs: its parts of more than 1 mm3.
-pub fn whole(m: Manifold) -> Manifold {
+/// The solid without its parts of at most `least` mm3.
+pub fn parts_over(m: Manifold, least: f64) -> Manifold {
     let mut all = m.decompose();
     if all.len() > 1 {
-        all.retain(|p| p.volume() > 1.0);
+        all.retain(|p| p.volume() > least);
     }
     Manifold::batch_union(&all)
+}
+
+/// The solid without crumbs: its parts of more than 1 mm3.
+pub fn whole(m: Manifold) -> Manifold {
+    parts_over(m, 1.0)
 }
 
 /// The figure in the field, clipped, without crumbs, joined with a textured base.

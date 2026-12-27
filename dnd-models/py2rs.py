@@ -423,6 +423,9 @@ class Fn:
                 x = f'({x})' if re.match(r'[\w ()]+\.\.', x) else x
                 return f'{x}{".into_iter()" if x.startswith("[") else ""}.zip({y})', ('T', [t, u])
             if c in ('np.radians', 'np.deg2rad') and isinstance(a[0], (ast.Tuple, ast.List)): return f'[{", ".join(s.f(q) for q in a[0].elts)}].map(f64::to_radians)', F
+            if c == 'np.linspace' and any(k.arg == 'endpoint' for k in n.keywords):
+                m = s.i(a[2])
+                return f'linspace({s.f(a[0])}, {s.f(a[1])}, {m} + 1).take({m})', F
             if c == 'np.linspace': return f'linspace({s.f(a[0])}, {s.f(a[1])}, {s.i(a[2])})', F
             if c == 'np.arange' and len(a) == 3: return f'arange({", ".join(s.f(q) for q in a)})', F
         c, t, p = s.e(n)
