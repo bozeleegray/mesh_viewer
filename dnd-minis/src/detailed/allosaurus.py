@@ -1,39 +1,30 @@
-"""Allosaurus, Large, 50 mm base: the great hunting theropod of the lost-world plains, a fast,
-heavy-skulled predator that pounces on its prey. It strides forward in mid-charge, its body level and
-balanced over the hips, its head low and thrust forward with the jaws gaping in a roar. Its tail is held
-high behind it and swings to its left so the whole animal fits the base.
+"""Allosaurus, Large, 50 mm base: a halfling naturalist has hidden in a hollow log. The allosaurus stands with one foot
+on it and pushes its open jaws at one end; the halfling comes crawling out of the other, screaming, one hand out for the
+sketchbook.
 
-Built in the 25 mm frame and scaled x1.85 onto the 50 mm base (as the Giant Owl and Axe Beak are):
-- Body: a laterally compressed theropod swept along an S-curved spine from the snout to the tail tip,
-  each section a long ellipsoid, deeper than wide, so the chest is a deep keel and the tail a tall blade
-  that tapers to a point. A row of low dorsal scutes runs from the neck down the tail.
-- Head: a long, narrow box skull with a nasal ridge running back to a triangular lacrimal horn over each
-  eye, a shallow antorbital recess, a deep-set eye under a brow, and a lower jaw dropped open about 32
-  degrees. Recurved teeth line both jaws; a tongue lies in the floor of the mouth; a throat fold and
-  jowl muscle tie the jaw into the neck.
-- Arms: short, strong arms held forward under the chest, each with three fingers ending in long hooked
-  claws, the thumb claw biggest.
-- Legs: a long stride. The left leg reaches forward and plants; the right leg pushes off behind with the
-  heel raised. Each leg has a heavy thigh (tied into the tail by the caudofemoral muscle), a muscled
-  shin, a long metatarsus, three forward toes with scutes and claws, and a dewclaw.
-- Skin: pebbly scales over the whole animal, larger beaded scales on the flanks, and soft cross-banding
-  on the back and tail.
+Allosaurus: one body swept along a line from the tip of the tail, raised over the halfling, across the hips to the neck,
+which bends round so that the head is seen from the side by whoever looks at the front. Head with a flat horn before each
+eye, ridges along the snout, hollows in the skull before the eye, slit pupils, lips, teeth curved back, a tongue. Rows of
+small scales with three rows of big ones along each flank, keeled scutes down the back, rings of loose skin on the neck.
+Short arms with three hooked claws; bird legs with scutes on shank and toes, one foot on the ground, the other on the log,
+its claws in the bark.
+Halfling: curly hair, round spectacles, scarf, rolled-up sleeves, the strap of a satchel.
 
-Base (earth): a dry plain with a broken rib cage and a long bone from an old kill, two low cycad-fern
-fronds, and stones.
+Base (earth): the log with furrowed bark, splintered ends, the stub of a branch and shelf fungi; a cycad with its crown of
+fronds and a cone, ferns, horsetails, stones; the sketchbook, open at a portrait of the allosaurus, the pencil, the hat.
 
-SRD 5.1 stat block: Allosaurus, HP 51.
+Engraved HP 51 (SRD Allosaurus).
 
-Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
+Conventions: millimetres, Z up, the scene faces -Y, x > 0 is its left side.
 """
 from detailkit import rustmodel
 
-META = {"name": "Allosaurus", "diam": 50.0, "size": "L", "height": 20.4, "color": (122, 112, 86)}
+META = {"name": "Allosaurus", "diam": 50.0, "size": "L", "height": 23.3, "color": (122, 112, 86)}
 TAGS = {"category": "monster", "race": "allosaurus", "creature_type": "beast", "role": "beast",
-        "weapons": ["bite", "claws"], "gear": [], "armor": "none",
+        "weapons": ["bite", "claws"], "gear": ["sketchbook", "hat"], "armor": "none",
         "features": ["dinosaur", "theropod", "open jaws", "teeth", "lacrimal horns", "scales", "dorsal scutes",
-                     "clawed arms", "bones", "rib cage", "cycad ferns", "stones"],
-        "pose": "striding charge, head low with jaws gaping, tail raised and swung to one side"}
+                     "clawed arms", "halfling", "hollow log", "cycad", "ferns", "horsetails", "stones"],
+        "pose": "one foot on a hollow log, jaws open at the hole, tail raised"}
 INFO = {}
 
 
@@ -42,21 +33,22 @@ def build():
 
 
 def measure_height(m):
-    """Top of the hips / lacrimal horns above the base top."""
-    return INFO["head_top"]
+    """Top of the hips above the base top."""
+    return INFO["height"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/allosaurus.py",
 #  "items": [
-#   {"id": "detail:allosaurus", "name": "Allosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.4, "hp": 51, "armor_class": 13, "challenge": 2.0, "stat_block": "Allosaurus (SRD 5.2)", "engraved": "HP 51",
+#   {"id": "detail:allosaurus", "name": "Allosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 23.3, "hp": 51, "armor_class": 13, "challenge": 2.0, "stat_block": "Allosaurus (SRD 5.2)", "engraved": "HP 51",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["piercing", "slashing"],
 #     "environment": ["grassland", "jungle"],
-#     "features": ["bones", "clawed arms", "cycad ferns", "dinosaur", "dorsal scutes", "lacrimal horns", "open jaws", "rib cage", "scales", "stones", "teeth", "theropod"],
-#     "pose": ["striding charge, head low with jaws gaping, tail raised and swung to one side"],
+#     "features": ["clawed arms", "cycad", "dinosaur", "dorsal scutes", "ferns", "halfling", "hollow log", "horsetails", "lacrimal horns", "open jaws", "scales", "stones", "teeth", "theropod"],
+#     "gear": ["hat", "sketchbook"],
+#     "pose": ["one foot on a hollow log, jaws open at the hole, tail raised"],
 #     "race": ["allosaurus"],
 #     "role": ["beast"],
 #     "weapons": ["bite", "claws"]}}
