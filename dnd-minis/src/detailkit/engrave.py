@@ -262,6 +262,7 @@ HP = {
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
+    "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
     "hyakume": "Folklore",
@@ -516,9 +517,11 @@ HP = {
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
+    "fishmonger": "HP 4 (Commoner)",
     "miller": "HP 4 (Commoner)",
     "retired_sailor": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",
+    "swineherd": "HP 4 (Commoner)",
     "gem_cutter": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",

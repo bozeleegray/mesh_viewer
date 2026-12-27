@@ -286,6 +286,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Fishmonger | `fishmonger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
@@ -966,6 +967,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
@@ -1525,6 +1527,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrieker | `shrieker` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
@@ -1931,6 +1934,7 @@ Figures tagged `any` are listed once, at the end.
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Fishmonger | `fishmonger` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
@@ -1957,6 +1961,7 @@ Figures tagged `any` are listed once, at the end.
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Swineherd | `swineherd` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -2050,6 +2055,7 @@ Figures tagged `any` are listed once, at the end.
 | Sobek | `sobek` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Storm Giant | `storm_giant` | monster | L | repo |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |
