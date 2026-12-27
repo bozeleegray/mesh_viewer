@@ -40,6 +40,12 @@ pub fn ik(s: V3, top: V3, a: f64, b: f64, pole: V3) -> V3 {
     s + d * x + p.unit() * h
 }
 
+/// Radius of a thin feature: at least half the minimum feature size plus a 0.04 mm margin, so that marching
+/// cubes cannot erode it below the wall-thickness limit.
+fn rf(cfg: &Cfg, r: f64) -> f64 {
+    r.max(cfg.min_feature() / 2.0 + 0.04)
+}
+
 /// Anatomical skull facing local -Y; c is the cranium centre. Returns (ops, info).
 pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) -> (Vec<Op>, SkullOpsInfo) {
     let l = Local::new(c, r, s);
@@ -51,7 +57,7 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
     ops.push(add(l.ell([0.0, -1.7, -1.45], [1.05, 0.85, 0.72]), 0.45)); // maxilla
     for sx in [-1.0, 1.0] {
         ops.push(add(l.ell([sx * 1.3, -1.6, -0.78], [0.55, 0.55, 0.42]), 0.25)); // cheekbones
-        ops.push(add(l.cone([sx * 1.45, -1.3, -0.85], [sx * 1.85, 0.05, -0.75], cfg.r_feature(0.3) / s, cfg.r_feature(0.26) / s), 0.15)); // zygomatic arches
+        ops.push(add(l.cone([sx * 1.45, -1.3, -0.85], [sx * 1.85, 0.05, -0.75], rf(cfg, 0.3) / s, rf(cfg, 0.26) / s), 0.15)); // zygomatic arches
         ops.push(add(l.ell([sx * 1.7, 0.45, -1.25], [0.3, 0.42, 0.42]), 0.2)); // mastoid
     }
     // mandible, hinged at the temporomandibular joints and opened by jaw_open degrees
@@ -62,15 +68,15 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
     ops.push(add(l.ell_r(j(v(0.0, -1.8, -2.68)).0, [0.8, 0.55, 0.48], rj), 0.25)); // chin
     for sx in [-1.0, 1.0] {
         ops.push(add(
-            l.cone(j(v(sx * 0.55, -1.75, -2.68)).0, j(v(sx * 1.4, -0.5, -2.58)).0, cfg.r_feature(0.4) / s, cfg.r_feature(0.36) / s),
+            l.cone(j(v(sx * 0.55, -1.75, -2.68)).0, j(v(sx * 1.4, -0.5, -2.58)).0, rf(cfg, 0.4) / s, rf(cfg, 0.36) / s),
             0.2,
         )); // mandible body
         ops.push(add(
-            l.cone(j(v(sx * 1.4, -0.5, -2.58)).0, j(v(sx * 1.6, -0.12, -1.35)).0, cfg.r_feature(0.36) / s, cfg.r_feature(0.3) / s),
+            l.cone(j(v(sx * 1.4, -0.5, -2.58)).0, j(v(sx * 1.6, -0.12, -1.35)).0, rf(cfg, 0.36) / s, rf(cfg, 0.3) / s),
             0.15,
         )); // ramus
         ops.push(add(
-            l.cone(j(v(sx * 1.42, -0.6, -2.0)).0, j(v(sx * 1.4, -0.95, -1.5)).0, cfg.r_feature(0.22) / s, cfg.r_feature(0.18) / s),
+            l.cone(j(v(sx * 1.42, -0.6, -2.0)).0, j(v(sx * 1.4, -0.95, -1.5)).0, rf(cfg, 0.22) / s, rf(cfg, 0.18) / s),
             0.1,
         )); // coronoid process
     }
@@ -91,7 +97,7 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
             ops.push(add(
                 l.ell(
                     [0.92 * a.sin(), -1.62 - 0.88 * a.cos(), -2.08],
-                    [cfg.r_feature(0.19) / s, cfg.r_feature(0.16) / s, cfg.r_feature(0.3) / s],
+                    [rf(cfg, 0.19) / s, rf(cfg, 0.16) / s, rf(cfg, 0.3) / s],
                 ),
                 0.03,
             ));
@@ -102,7 +108,7 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
             ops.push(add(
                 l.ell_r(
                     j(v(0.82 * a.sin(), -1.55 - 0.8 * a.cos(), -2.2)).0,
-                    [cfg.r_feature(0.18) / s, cfg.r_feature(0.15) / s, cfg.r_feature(0.27) / s],
+                    [rf(cfg, 0.18) / s, rf(cfg, 0.15) / s, rf(cfg, 0.27) / s],
                     rj,
                 ),
                 0.03,

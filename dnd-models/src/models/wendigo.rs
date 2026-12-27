@@ -343,7 +343,7 @@ fn relics(cfg: &Cfg, f: &mut Field, h: f64, snow: &(impl Fn(f64, f64) -> f64 + S
         [linspace(0.0, 4.6, 7).collect::<Vec<_>>(), linspace(0.25, PI / 2.0, 6).map(|q| 4.6 + 3.3 * q.sin()).collect::<Vec<_>>()].concat();
     let rim = [
         ws.iter().copied().map(|w| s(half(w), w)).collect::<Vec<_>>(),
-        ws.iter().rev().copied().map(|w| s(-half(w), w)).collect::<Vec<_>>(),
+        ws.iter().rev().skip(1).copied().map(|w| s(-half(w), w)).collect::<Vec<_>>(),
     ]
     .concat();
     f.add(limb(cfg, &rim, &vec![0.4; rim.len()], 2), 0.08);

@@ -244,12 +244,12 @@ fn skull(cfg: &Cfg, c: V3, rm: M3, s: f64, seed: u64) -> (Vec<Op>, Local) {
         v(0.62, -2.05, -2.8),
         v(0.0, -2.32, -2.82),
     ];
-    let u = [half.clone(), half.iter().rev().copied().map(|V3([x, y, z])| v(-x, y, z)).collect::<Vec<_>>()].concat();
+    let u = [half.clone(), half.iter().rev().skip(1).copied().map(|V3([x, y, z])| v(-x, y, z)).collect::<Vec<_>>()].concat();
     let rr = vec![0.2, 0.25, 0.3, 0.27, 0.28, 0.34];
     ops.push(add(
         limb(
             &u.iter().copied().map(|q| l.at(jaw(q))).collect::<Vec<_>>(),
-            &[rr.clone(), rr.iter().rev().copied().collect::<Vec<_>>()].concat().iter().copied().map(|r| r * s).collect::<Vec<_>>(),
+            &[rr.clone(), rr.iter().rev().skip(1).copied().collect::<Vec<_>>()].concat().iter().copied().map(|r| r * s).collect::<Vec<_>>(),
             4,
         ),
         0.05 * s,

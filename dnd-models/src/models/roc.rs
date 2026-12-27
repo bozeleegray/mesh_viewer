@@ -189,7 +189,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let w1 = Noise3::new(1.1, seed + 2);
     g.map(|p, d| {
         if d.abs() < 0.45 {
-            d + cfg.pick(0.03, 0.02) * (9.0 * p.dot(ee.r.0[0]) + 5.0 * w1.at(p)).sin() + 0.05 * w1.at(p * 2.0)
+            d + cfg.pick(0.03, 0.02) * (9.0 * (p[0] * ee.r.0[0][0] + p[1] * ee.r.0[0][1]) + 5.0 * w1.at(p)).sin() + 0.05 * w1.at(p * 2.0)
         } else {
             d
         }
