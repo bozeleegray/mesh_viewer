@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hydra.py",
 #  "items": [
-#   {"id": "detail:hydra", "name": "Hydra", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hydra.jpg", "hp": 172, "armor_class": 15, "challenge": 8.0, "stat_block": "Hydra (SRD 5.1)", "engraved": "HP 172",
+#   {"id": "detail:hydra", "name": "Hydra", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 172, "armor_class": 15, "challenge": 8.0, "stat_block": "Hydra (SRD 5.1)", "engraved": "HP 172",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

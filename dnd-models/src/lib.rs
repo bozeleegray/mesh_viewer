@@ -95,6 +95,11 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
     Ok(Built { info: info.to_vec(), ..solid.into() })
 }
 
+/// Whether this program contains the model.
+pub fn has(key: &str) -> bool {
+    models::MODELS.iter().any(|(k, _)| *k == key)
+}
+
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
     let (_, f) = models::MODELS
         .iter()
@@ -178,6 +183,18 @@ mod tests {
         for (x, a, b) in [(0.76761974, 0, 2), (0.12332538, 2, 0), (0.70308581, 2, 0), (0.71354975, 2, 1)] {
             close(r.unit(), x, 1e-8);
             assert_eq!((r.choice(&[0, 1, 2, 3]), r.choice(&[0, 1, 2])), (a, b));
+        }
+        // Draws without repetition: from many numbers by shuffling, from few by Floyd's method.
+        for (n, size, first, sum, next) in [
+            (20_000, 6000, [15072, 6594, 6178], 60_269_566, 0.20223500337931244),
+            (9000, 50, [4002, 3065, 7712], 245_105, 0.3612640590141576),
+            (12, 12, [3, 5, 2], 66, 0.2784256121007733),
+            (400_000, 6000, [300_761, 327_082, 52_133], 1_208_291_579, 0.3337278016233596),
+        ] {
+            let mut r = rng::Rng::new(7);
+            let x = r.sample(n, size);
+            assert_eq!((&x[..3], x.iter().sum::<usize>()), (&first[..], sum));
+            close(r.unit(), next, 1e-15);
         }
     }
 

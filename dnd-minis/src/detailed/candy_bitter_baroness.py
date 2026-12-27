@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_bitter_baroness.py",
 #  "items": [
-#   {"id": "detail:candy_bitter_baroness", "name": "Baroness Bittersweet", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/candy_bitter_baroness.jpg", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
+#   {"id": "detail:candy_bitter_baroness", "name": "Baroness Bittersweet", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

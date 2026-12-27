@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kudan.py",
 #  "items": [
-#   {"id": "detail:kudan", "name": "Kudan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/kudan.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:kudan", "name": "Kudan", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

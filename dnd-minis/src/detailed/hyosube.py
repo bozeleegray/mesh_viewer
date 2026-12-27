@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hyosube.py",
 #  "items": [
-#   {"id": "detail:hyosube", "name": "Hyosube", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/hyosube.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:hyosube", "name": "Hyosube", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 11.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

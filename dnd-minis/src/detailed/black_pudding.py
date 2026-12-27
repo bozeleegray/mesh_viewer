@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/black_pudding.py",
 #  "items": [
-#   {"id": "detail:black_pudding", "name": "Black Pudding", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/black_pudding.jpg", "hp": 85, "armor_class": 7, "challenge": 4.0, "stat_block": "Black Pudding (SRD 5.1)", "engraved": "HP 85",
+#   {"id": "detail:black_pudding", "name": "Black Pudding", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "hp": 85, "armor_class": 7, "challenge": 4.0, "stat_block": "Black Pudding (SRD 5.1)", "engraved": "HP 85",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

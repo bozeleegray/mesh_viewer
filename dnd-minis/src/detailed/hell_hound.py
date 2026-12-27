@@ -56,7 +56,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hell_hound.py",
 #  "items": [
-#   {"id": "detail:hell_hound", "name": "Hell Hound", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/hell_hound.jpg", "hp": 45, "armor_class": 15, "challenge": 3.0, "stat_block": "Hell Hound (SRD 5.1)", "engraved": "HP 45",
+#   {"id": "detail:hell_hound", "name": "Hell Hound", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 45, "armor_class": 15, "challenge": 3.0, "stat_block": "Hell Hound (SRD 5.1)", "engraved": "HP 45",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

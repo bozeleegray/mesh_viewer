@@ -27,11 +27,7 @@ Engraved HP 84 (SRD 5.1 Troll).
 
 Conventions: millimetres, Z up, the troll faces -Y, x > 0 is its left side.
 """
-import numpy as np
-
-from detailed.canine import _n, _tip
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Sphere
 
 META = {"name": "Troll", "diam": 50.0, "size": "L", "height": 50.0, "color": (104, 128, 92)}
 TAGS = {"category": "monster", "race": "troll", "creature_type": "giant", "role": "brute",
@@ -39,33 +35,6 @@ TAGS = {"category": "monster", "race": "troll", "creature_type": "giant", "role"
         "features": ["long arms", "long nose", "warty hide", "fangs", "regeneration", "severed hand"],
         "pose": "lunging crouch, claws raised"}
 INFO = {}
-
-
-def _frame(ax, v):
-    """Rotation whose z column is ax and y column lies along v (made orthogonal)."""
-    z = _n(np.asarray(ax, float))
-    y = np.asarray(v, float) - z * np.dot(v, z)
-    y = _n(y) if np.linalg.norm(y) > 1e-6 else _n(np.cross(z, (1.0, 0, 0)))
-    return np.stack([np.cross(y, z), y, z], 1)
-
-
-def _foot(ops, an, fwd, s):
-    """Splayed three-toed clawed foot."""
-    f = _n(np.array([fwd[0], fwd[1], 0.0]))
-    sd = np.array([-f[1], f[0], 0.0])
-    g = an[2] - 1.5 * s
-    ops.append(("add", Ellipsoid(np.array([an[0], an[1], g + 0.75 * s]) + f * 1.1 * s, np.array([1.1, 2.3, 0.75]) * s,
-                                 np.stack([sd, f, np.array([0, 0, 1.0])], 1)), 0.6 * s))
-    ops.append(("add", Sphere(an - f * 0.6 * s + np.array([0, 0, -0.5 * s]), 0.85 * s), 0.4 * s))  # heel
-    for a in (-1, 0, 1):
-        d = _n(f + sd * a * 0.45)
-        b = np.array([an[0], an[1], g + 0.6 * s]) + f * 2.2 * s + sd * a * 0.7 * s
-        k = b + d * 1.4 * s + np.array([0, 0, 0.15 * s])
-        t = k + d * 1.0 * s + np.array([0, 0, -0.35 * s])
-        ops.append(("add", Cone(b, k, 0.5 * s, 0.4 * s), 0.25 * s))
-        ops.append(("add", Sphere(k, 0.42 * s), 0.15 * s))
-        ops.append(("add", Cone(k, t, 0.38 * s, 0.3 * s), 0.12 * s))
-        ops.append(("add", Cone(t, t + d * 0.9 * s + np.array([0, 0, -0.55 * s]), 0.28 * s, _tip(0.14)), 0.06 * s))  # claw
 
 
 def build():
@@ -80,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/troll.py",
 #  "items": [
-#   {"id": "detail:troll", "name": "Troll", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/troll.jpg", "hp": 84, "armor_class": 15, "challenge": 5.0, "stat_block": "Troll (SRD 5.1)", "engraved": "HP 84",
+#   {"id": "detail:troll", "name": "Troll", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 84, "armor_class": 15, "challenge": 5.0, "stat_block": "Troll (SRD 5.1)", "engraved": "HP 84",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

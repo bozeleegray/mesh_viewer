@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/grimlock.py",
 #  "items": [
-#   {"id": "detail:grimlock", "name": "Grimlock", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/grimlock.jpg", "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Grimlock (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:grimlock", "name": "Grimlock", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Grimlock (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

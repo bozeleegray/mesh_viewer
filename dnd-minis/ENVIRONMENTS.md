@@ -1948,6 +1948,7 @@ Figures tagged `any` are listed once, at the end.
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 | Jailer | `jailer` | npc | M | assigned |
 | Knight | `knight` | npc | M | assigned |
+| Lamplighter | `lamplighter` | npc | M | assigned |
 | Librarian | `librarian` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |

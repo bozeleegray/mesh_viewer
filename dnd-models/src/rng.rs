@@ -100,6 +100,29 @@ impl Rng {
             }
         }
     }
+    /// `size` different numbers below n (`rng.choice(n, size, replace=False)`).
+    pub fn sample(&mut self, n: usize, size: usize) -> Vec<usize> {
+        let mut out: Vec<usize>;
+        let first = if n > 10_000 && size > n / 50 {
+            out = (0..n).collect();
+            (n - size).max(1)
+        } else {
+            let mut seen = std::collections::HashSet::new();
+            out = Vec::with_capacity(size);
+            for j in n - size..n {
+                let x = self.below(j as u32 + 1) as usize;
+                let x = if seen.insert(x) { x } else { j };
+                seen.insert(x);
+                out.push(x);
+            }
+            1
+        };
+        for i in (first..out.len()).rev() {
+            let j = self.below(i as u32 + 1) as usize;
+            out.swap(i, j);
+        }
+        out.split_off(out.len() - size)
+    }
     /// lo <= x < hi, one draw (`rng.integers(lo, hi)`).
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
         lo + i64::from(self.below((hi - lo) as u32))

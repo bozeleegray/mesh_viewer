@@ -1,5 +1,5 @@
 //! Dresses, aprons, hanging cloth and hunting gear. From `detailed/folk.py`.
-use crate::geom::{basis, linspace, v, M3, UP, V3};
+use crate::geom::{basis, linspace, modulo, v, M3, UP, V3};
 use crate::kits::limbs::{chain, FlatCone};
 use crate::kits::prims::Slab;
 use crate::noise::{Noise2, Noise3};
@@ -309,4 +309,26 @@ pub fn rabbit_ops(cfg: &Cfg, tie: V3, down: V3, face: V3, s: f64) -> Vec<Op> {
         ));
     }
     ops
+}
+
+/// Rings of mail on the surface where `part` holds: rows along `axis` through c, every other one shifted by half a ring;
+/// rings are measured along the arc round the axis, with the seam away from `front` (`mail_texture` of `tailor.py`).
+#[allow(clippy::too_many_arguments)]
+pub fn mail(f: &mut Field, part: impl Fn(V3) -> bool + Sync, c: V3, axis: V3, front: V3, pitch: f64, amp: f64) {
+    let ax = axis.unit();
+    let u = (front - ax * front.dot(ax)).unit();
+    let w = ax.cross(u);
+    let row = 0.82 * pitch;
+    f.ripple(0.3, |p| {
+        if !part(p) {
+            return 0.0;
+        }
+        let q = p - c;
+        let (x, y, z) = (q.dot(u), q.dot(w), q.dot(ax) / row);
+        let arc = y.atan2(x) * x.hypot(y).max(0.5);
+        let du = modulo(arc / pitch + 0.5 * modulo(z.floor(), 2.0), 1.0) - 0.5;
+        let dv = modulo(z, 1.0) - 0.5;
+        let g = ((du * pitch).hypot(dv * row) - 0.3 * pitch) / (0.13 * pitch);
+        amp * (0.5 - (-g * g).exp())
+    });
 }

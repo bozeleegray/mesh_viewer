@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ghast.py",
 #  "items": [
-#   {"id": "detail:ghast", "name": "Ghast", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/ghast.jpg", "hp": 36, "armor_class": 13, "challenge": 2.0, "stat_block": "Ghast (SRD 5.1)", "engraved": "HP 36",
+#   {"id": "detail:ghast", "name": "Ghast", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "hp": 36, "armor_class": 13, "challenge": 2.0, "stat_block": "Ghast (SRD 5.1)", "engraved": "HP 36",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

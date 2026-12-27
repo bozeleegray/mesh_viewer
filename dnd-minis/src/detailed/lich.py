@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lich.py",
 #  "items": [
-#   {"id": "detail:lich", "name": "Lich", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/lich.jpg", "hp": 135, "armor_class": 17, "challenge": 21.0, "stat_block": "Lich (SRD 5.1)", "engraved": "HP 135",
+#   {"id": "detail:lich", "name": "Lich", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 135, "armor_class": 17, "challenge": 21.0, "stat_block": "Lich (SRD 5.1)", "engraved": "HP 135",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

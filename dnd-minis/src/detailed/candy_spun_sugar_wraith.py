@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_spun_sugar_wraith.py",
 #  "items": [
-#   {"id": "detail:candy_spun_sugar_wraith", "name": "Spun-Sugar Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/candy_spun_sugar_wraith.jpg", "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67 (Wraith)",
+#   {"id": "detail:candy_spun_sugar_wraith", "name": "Spun-Sugar Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67 (Wraith)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

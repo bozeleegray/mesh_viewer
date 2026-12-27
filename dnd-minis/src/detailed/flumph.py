@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/flumph.py",
 #  "items": [
-#   {"id": "detail:flumph", "name": "Flumph", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.5, "preview": "dnd-minis/previews/detail/flumph.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:flumph", "name": "Flumph", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.5, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bunyip.py",
 #  "items": [
-#   {"id": "detail:bunyip", "name": "Bunyip", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/bunyip.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:bunyip", "name": "Bunyip", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

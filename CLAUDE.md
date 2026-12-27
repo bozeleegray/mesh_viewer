@@ -14,7 +14,9 @@ Rust desktop viewer (`src/`), a catalog of D&D figures and buildings (`dnd-minis
 - **Shared parts** go in `dnd-models/src/kits/`. If a helper exists only in Python, port what you need of it. Do not
   create a second crate or call Python from Rust.
 - Each model keeps a short Python file (description, `META`, `TAGS`, a `build()` that calls `rustmodel`). The roster,
-  tags, engraving, validation and previews still run in Python, and so do the battle maps.
+  tags, engraving and validation still run in Python, and so do the battle maps.
+- Do not commit pictures of Rust models: Mesh Viewer draws them. Porting a model deletes its pictures in
+  `dnd-minis/previews/`.
 
 `dnd-models/README.md` has the steps, the Python-to-Rust table and the checks. The reference is the Jelly Bean Swarm:
 `dnd-models/src/models/candy_jelly_bean_swarm.rs` and `dnd-minis/src/detailed/candy_jelly_bean_swarm.py`.
@@ -35,6 +37,7 @@ Several sessions work here at once.
     cargo test --release -p dnd-models           # when dnd-models/ changed
     cargo test --release                         # when src/ changed
     cd dnd-minis/src && python3 build_detail.py KEY     # validates a figure, writes its preview; look at the preview
+                                                        # (previews/rust/KEY.jpg for a Rust model)
     cd dnd-minis/src && python3 build_village.py KEY    # the same for a building
     tools/embed_tags.sh                          # after adding a model or changing its tags; commit the result
 

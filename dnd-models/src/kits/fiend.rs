@@ -181,3 +181,32 @@ pub fn shard(cfg: &Cfg, c: V3, size: f64, rng: &mut Rng, lean: [f64; 2]) -> impl
     };
     Func(f, c - V3::splat(3.2 * size), c + V3::splat(3.2 * size))
 }
+
+/// Parts built round the origin, scaled by k, turned by m, moved to c and then grown by `grow` mm, so that thin parts
+/// stay printable (`_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py`).
+pub fn placed(ops: Vec<Op>, k: f64, m: M3, c: V3, grow: f64) -> Vec<Op> {
+    ops.into_iter().map(|o| Op { cut: o.cut, prim: Box::new(Placed { p: o.prim, k, m, c, grow }), k: o.k * k }).collect()
+}
+
+struct Placed {
+    p: Box<dyn Prim>,
+    k: f64,
+    m: M3,
+    c: V3,
+    grow: f64,
+}
+
+impl Prim for Placed {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.p.bbox();
+        let mid = self.c + self.m * ((lo + hi) / 2.0) * self.k;
+        let e = self.m.extent((hi - lo) / 2.0) * self.k + V3::splat(self.grow);
+        (mid - e, mid + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.p.at(self.m.inv(p - self.c) / self.k) * self.k - self.grow
+    }
+    fn pad(&self) -> f64 {
+        self.p.pad() * self.k + self.grow
+    }
+}

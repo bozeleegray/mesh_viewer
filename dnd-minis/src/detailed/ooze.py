@@ -27,7 +27,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ooze.py",
 #  "items": [
-#   {"id": "detail:ooze", "name": "Green Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/ooze.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:ooze", "name": "Green Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

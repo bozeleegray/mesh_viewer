@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/displacer_beast.py",
 #  "items": [
-#   {"id": "detail:displacer_beast", "name": "Displacer Beast", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/displacer_beast.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:displacer_beast", "name": "Displacer Beast", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hoko.py",
 #  "items": [
-#   {"id": "detail:hoko", "name": "Hoko", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/hoko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:hoko", "name": "Hoko", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

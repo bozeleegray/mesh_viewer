@@ -86,7 +86,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tsuchigumo.py",
 #  "items": [
-#   {"id": "detail:tsuchigumo", "name": "Tsuchigumo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/tsuchigumo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:tsuchigumo", "name": "Tsuchigumo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

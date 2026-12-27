@@ -764,6 +764,7 @@ fn import(paths: &[PathBuf], catalog: &Path, base: Option<&Path>, progress: &(dy
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::previews::Picture;
     use crate::catalog::Catalog;
 
     struct Dir(PathBuf);
@@ -931,7 +932,11 @@ mod tests {
         let db = crate::catalog::open_index(&c.index).unwrap();
         for it in &c.items {
             assert!(it.values("environment").next().is_some(), "{} has no environment", it.id);
-            assert!(read_file(&db, it.preview.as_deref().unwrap_or_else(|| panic!("{} has no preview", it.id))).is_ok());
+            match it.picture() {
+                Some(Picture::Stored(p)) => assert!(read_file(&db, p).is_ok(), "{p}"),
+                Some(Picture::Model(..)) => {}
+                None => panic!("{} has no picture", it.id),
+            }
         }
         let copy = d.0.join("copy.sqlite");
         let wolf = repo.join("dnd-minis/src/detailed/wolf.py");

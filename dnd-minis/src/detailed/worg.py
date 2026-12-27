@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/worg.py",
 #  "items": [
-#   {"id": "detail:worg", "name": "Worg", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/worg.jpg", "hp": 26, "armor_class": 13, "challenge": 0.5, "stat_block": "Worg (SRD 5.1)", "engraved": "HP 26",
+#   {"id": "detail:worg", "name": "Worg", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp": 26, "armor_class": 13, "challenge": 0.5, "stat_block": "Worg (SRD 5.1)", "engraved": "HP 26",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
