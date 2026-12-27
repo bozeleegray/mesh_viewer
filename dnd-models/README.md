@@ -64,6 +64,9 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `np.random.default_rng(seed)`: `uniform`, `normal`, `choice` of one item | `Rng::new(seed)`: same values |
 | `spline(pts, n)` of `undead.py`, `catmull`, `_curve`; `Torus` of `folk.py` | `kits::undead::spline(&pts, n)`; `Ring` (unit axis) |
 | `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
+| `Local`, `frame`, `two_bone`, `PchipInterpolator`; the head, arm, hand and boot of the bandit kit; `ground` | `kits::figure` |
+| `fur_pass`, `LockFur`, `paw_ops`, the Panther's head | `kits::beast` |
+| `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees, Gaussian

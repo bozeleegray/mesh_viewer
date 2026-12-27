@@ -44,16 +44,20 @@ fn lattice(seed: u64, n: usize, dims: u32) -> Vec<f64> {
 
 pub struct Noise3 {
     cell: f64,
+    n: usize,
     c: Vec<f64>,
 }
 
 impl Noise3 {
-    const N: usize = 48;
     pub fn new(cell: f64, seed: u64) -> Self {
-        Noise3 { cell, c: lattice(seed, Self::N, 3) }
+        Noise3::sized(cell, seed, 48)
+    }
+    /// `Noise3(cell, seed, n=n)`: a lattice of period n.
+    pub fn sized(cell: f64, seed: u64, n: usize) -> Self {
+        Noise3 { cell, n, c: lattice(seed, n, 3) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {
-        let n = Self::N;
+        let n = self.n;
         let [(ix, wx), (iy, wy), (iz, wz)] = p.0.map(|a| weights(a / self.cell, n));
         let mut s = 0.0;
         for a in 0..4 {
