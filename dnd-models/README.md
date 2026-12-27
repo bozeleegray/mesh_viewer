@@ -46,7 +46,9 @@ Start with the tool; for figures it does the mechanical part of each step:
    translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
    through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
    kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
-   nothing for some that are one `Field` of simple parts, most of it for those built on `human.py` or on arrays of the grid.
+   little for those that are one `Field` of simple parts or a person posed with `human.py`, most of it for those built on
+   arrays of the grid. Two translators read the figure, `py2rs.py` and, for posed people, `py2rs_human.py`; the draft with
+   fewer TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has: add a line when you port one.
    Where the tool guesses the types of a helper's parameters wrong, give them:
    `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
@@ -103,6 +105,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
+| `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
 | `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)` | `kits::garb::mail`; `Rng::sample` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
