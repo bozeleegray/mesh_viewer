@@ -22,7 +22,7 @@ from detailed.beacon_keeper import _cyl, _hand, _ring
 from detailed.canine import _n
 from detailed.loft import Loft, cord, lock, no_specks
 
-META = {"name": "Court Herald", "diam": 25.0, "size": "M", "height": 27.0, "color": (92, 108, 150)}
+META = {"name": "Court Herald", "diam": 25.0, "size": "M", "height": 26.4, "color": (92, 108, 150)}
 TAGS = {"category": "npc", "race": "half-elf", "creature_type": "humanoid", "role": "herald",
         "weapons": [], "gear": ["long trumpet", "scroll case"], "armor": "none",
         "features": ["tabard", "heraldry", "feathered cap", "pointed ears", "trumpet banner", "banner pole", "rose"],
@@ -41,9 +41,9 @@ def axes(w, hint):
     return np.stack([np.cross(v, w), v, w], 1)
 
 
-HEAD = Local(V(0.15, 0.0, 23.3), rot_matrix(0, 0, 44) @ rot_matrix(-22, 0, 0), 1.0)
+HEAD = Local(V(0.15, 0.0, 23.3), rot_matrix(0, 0, 44) @ rot_matrix(-25, 0, 0), 1.0)
 LIPS = HEAD.p((0, -2.2, -1.2))
-AIM = _n(V(0.58, -0.51, 0.62))                                                                            # the trumpet points along this
+AIM = _n(V(0.55, -0.48, 0.68))                                                                            # the trumpet points along this
 FLAT = _n(np.cross(AIM, V(0, 0, 1)))                                                                      # across the hanging banner
 
 
@@ -89,7 +89,7 @@ def cloth_y(x, z, sg):
     zz = np.clip(z, Z_T[0], Z_T[-1])
     dep = (T_F if sg < 0 else T_B)(zz)
     fold = 0.24 * np.cos(2.35 * x + 0.5 * sg) * np.clip((11.5 - zz) / 5, 0, 1)
-    return T_Y + sg * (dep * np.sqrt(np.clip(1 - (x / 5.6) ** 2, 0.05, 1)) + fold)
+    return T_Y + sg * (dep * np.sqrt(np.clip(1 - (x / 7.0) ** 2, 0.05, 1)) + fold)
 
 
 def legs(f):
@@ -114,13 +114,13 @@ def clothes(f):
                 (0, 0.7, 18.7, 3.0, 1.9, 2.0), (0, 0.7, 19.9, 1.7, 1.5, 1.5)], V(0, -1, 0), n=24, cap=0.3), k=0.25)
     # doublet skirt under the open sides
     f.add(Loft([(0, 0.5, 8.6, 3.3, 2.7, 2.9), (0, 0.5, 11.6, 2.8, 2.4, 2.4)], V(0, -1, 0), n=8, cap=0.15), k=0.2)
-    th = fp(0.95, 1.3)
+    th = fp(1.1, 1.45)
     for sg in (-1, 1):
         def panel(X, Y, Z, sg=sg):
             X, Y, Z = np.broadcast_arrays(X, Y, Z)
             d = sg * (Y - cloth_y(X, Z, sg))
-            d = np.maximum(d, -d - th) * 0.85
-            d = smax(d, np.abs(X) - T_W(np.clip(Z, Z_T[0], Z_T[-1])), 0.2)
+            d = np.maximum(d, -d - th / np.sqrt(np.clip(1 - (X / 7.0) ** 2, 0.3, 1))) * 0.85         # as thick at the slanting sides
+            d = smax(d, np.abs(X) - T_W(np.clip(Z, Z_T[0], Z_T[-1])), 0.5)
             return smax(smax(d, 6.0 - Z, 0.2), Z - 19.4, 0.3)
         lo = V(-4.6, -5.4 if sg < 0 else 0.4, 5.6)
         f.add(Func(panel, lo, V(4.6, 0.4 if sg < 0 else 6.2, 19.8)), k=0.08)
@@ -167,7 +167,7 @@ def grip(f, g, axis, fwd, palm, s):
 
 def arms(f):
     fp = config.fdm_pick
-    g = LIPS + AIM * 4.4
+    g = LIPS + AIM * 3.4
     wl = grip(f, g, AIM, V(-0.35, -0.25, 1.0), V(0.2, -0.5, 0.2), 0.62)
     hr = V(-3.95, 0.0, 12.9)
     wr = V(-4.95, 0.75, 13.35)
@@ -206,25 +206,25 @@ def trumpet(f):
     f.add(_cyl(K, -0.4, 0.5, 0.62, 0.8, 0.1), k=0.05)                                                     # mouthpiece
     f.add(_cyl(K, 0.4, 1.3, 0.75, 0.45, 0.1), k=0.05)
     r = fp(0.5, 0.58)
-    f.add(cord([K.p((0, 0, z)) for z in (0.8, 3.5, 6.5, 8.6)], [r, r, r * 1.05, r * 1.25]), k=0.05)
-    for z in (2.0, 5.9, 8.4):
+    f.add(cord([K.p((0, 0, z)) for z in (0.8, 3.5, 6.0, 8.0)], [r, r, r * 1.05, r * 1.25]), k=0.05)
+    for z in (1.8, 8.3):
         f.add(_ring(K, z, r, 0.32), k=0.05)
-    z = np.array([8.2, 9.2, 10.0, 10.7, 11.2])
-    p = PchipInterpolator(z, (r * 1.15, 0.85, 1.15, 1.6, 2.15))
+    z = np.array([7.7, 8.7, 9.5, 10.2, 10.7])
+    p = PchipInterpolator(z, (r * 1.15, 0.85, 1.15, 1.6, 2.05))
 
     def fn(X, Y, Z):
         q = [sum(K.R[j, i] * d for j, d in enumerate((X - K.c[0], Y - K.c[1], Z - K.c[2]))) for i in range(3)]
         rr, pr = np.hypot(q[0], q[1]), p(np.clip(q[2], z[0], z[-1]))
         d = smax((rr - pr) * 0.75, np.maximum(z[0] - q[2], q[2] - z[-1]), 0.1)
-        return smax(d, -np.maximum((rr - pr + fp(0.62, 0.8)) * 0.75, 9.6 - q[2]), 0.1)
-    c = K.p((0, 0, 10))
+        return smax(d, -np.maximum((rr - pr + fp(0.66, 0.84)) * 0.75, 9.4 - q[2]), 0.35)
+    c = K.p((0, 0, 9.5))
     f.add(Func(fn, c - 3, c + 3), k=0.05)
-    f.add(_ring(K, 11.05, 2.0, fp(0.36, 0.5)), k=0.08)
+    f.add(_ring(K, 10.55, 1.95, fp(0.36, 0.5)), k=0.08)
     # banner: hangs plumb from the tube, swallow-tailed, swinging a little
     u = _n(V(AIM[0], AIM[1], 0))
     slope = AIM[2] / math.hypot(AIM[0], AIM[1])
-    o = K.p((0, 0, 6.7))
-    w, drop, t = 3.7, 8.4, fp(0.8, 1.1)
+    o = K.p((0, 0, 5.0))
+    w, drop, t = 3.0, 8.2, fp(0.9, 1.25)
 
     def sway(a, h):
         return 0.4 * np.sin(1.25 * a + 0.35 * h) * np.clip(h / 5, 0, 1) + 0.03 * h
@@ -243,9 +243,9 @@ def trumpet(f):
         return o + u * a + V(0, 0, a * slope - h) + FLAT * (float(sway(a, h)) + side * t / 2)
     for side in (-1, 1):
         mid = lambda x, zz, side=side: at(w / 2 + x, 3.5 - zz + 0.8 * x, side)  # noqa: E731
-        f.add(Loft([(*mid(0, zz), fp(0.26, 0.36), q, q) for zz, q in ((-0.6, 0.3), (0.35, 0.6), (1.0, 0.45), (1.6, 0.18))], u, n=12, blade=True), k=0.04)
+        f.add(Loft([(*mid(0, zz), fp(0.26, 0.36), q, q) for zz, q in ((-0.5, 0.25), (0.3, 0.5), (0.85, 0.38), (1.35, 0.16))], u, n=12, blade=True), k=0.04)
         lily_n = lambda x, side=side: FLAT * side  # noqa: E731
-        lily(f, mid, lily_n, 1.0)
+        lily(f, mid, lily_n, 0.84)
         e = [at(0.25, h, side) for h in (0.6, 3, 5, 7.6)] + [at(w / 2, 5.9, side)] + [at(w - 0.25, h, side) for h in (7.6, 5, 3, 0.6)]
         for a, b in zip(e[:-1], e[1:]):
             f.add(Cone(a, b, fp(0.28, 0.42)), k=0.05)
@@ -267,7 +267,7 @@ def head(f):
     f.add(E((0, -0.65, -1.2), (1.45, 1.4, 1.4)), k=0.45)
     f.add(E((0, -1.65, -2.15), (0.62, 0.55, 0.5)), k=0.35)
     for x in (-1, 1):
-        f.add(E((x * 1.1, -1.35, -1.0), (0.82, 0.82, 0.78)), k=0.15)                                      # cheeks full of air
+        f.add(E((x * 1.1, -1.35, -1.0), (0.78, 0.8, 0.8)), k=0.45)                                      # cheeks full of air
         f.sub(E((x * 0.82, -2.1, 0.42), (0.55, 0.42, 0.34)), k=0.12)
         f.add(K.sphere((x * 0.78, -1.68, 0.4), 0.42), k=0.02)
         f.add(cord([K.p(p) for p in ((x * 0.3, -2.1, 0.86), (x * 0.85, -2.12, 1.18), (x * 1.5, -1.6, 0.98))], [0.2, 0.26, 0.18]), k=0.08)
@@ -298,14 +298,15 @@ def head(f):
     b = M.p((1.75, -1.75, 0.35))
     f.add(Sphere(b, 0.68), k=0.05)
     Q = [b] + [M.p(p) for p in ((2.5, -0.6, 2.2), (2.6, 1.3, 3.3), (2.1, 3.5, 3.2), (1.3, 5.2, 1.7), (0.8, 5.6, 0.2))]
-    f.add(Loft([(*p, fp(0.4, 0.55), w, w) for p, w in zip(Q, (0.5, 1.0, 1.3, 1.35, 1.05, 0.5))], M.R @ V(1, 0, 0.35), n=22, blade=True), k=0.06)
-    f.add(cord(Q, [fp(0.3, 0.4)] * 6), k=0.05)
-    A = Loft([(*p, 0.4, w, w) for p, w in zip(Q, (0.5, 1.0, 1.3, 1.35, 1.05, 0.5))], M.R @ V(1, 0, 0.35), n=22)
-    for t in np.linspace(0.14, 0.92, fp(13, 8)):                                                          # barbs
-        c, T, U, _S, r = A.at(t)
+    up = M.R @ V(1, 0, 0.35)
+    A = Loft([(*p, fp(0.42, 0.56), w, w) for p, w in zip(Q, (0.45, 0.6, 0.75, 0.8, 0.7, 0.45))], up, n=22, blade=True)
+    f.add(A, k=0.06)
+    f.add(cord(Q, [fp(0.5, 0.62), 0.55, 0.55, 0.52, 0.5, 0.5]), k=0.05)
+    for t in np.linspace(0.12, 0.97, fp(12, 7)):                                                          # vane: overlapping barbs, longest in the middle
+        c, T, U, _S, _r = A.at(t)
+        L = 1.5 + 1.2 * math.sin(math.pi * t)
         for sg in (-1, 1):
-            f.sub(Cone(c + U * sg * 0.45 + _S * 0.42, c + U * sg * (r[1] + 0.35) + T * 0.75 + _S * 0.42, 0.13, 0.17), k=0.05)
-            f.sub(Cone(c + U * sg * 0.45 - _S * 0.42, c + U * sg * (r[1] + 0.35) + T * 0.75 - _S * 0.42, 0.13, 0.17), k=0.05)
+            f.add(lock(c - T * 0.3, _n(U * sg * 0.9 + T * 0.55), L, fp(0.46, 0.7), T - U * sg * 0.5, _n(T + U * sg * 0.25 + V(0, 0, -0.35)), t=0.4, wob=0.04), k=0.08)
     INFO["top"] = float(M.p((-0.35, 0.15, 2.5))[2])
 
 
@@ -343,7 +344,7 @@ def pole(f):
     f.add(L.cone((-2.6, -0.7, 22.3), (2.6, -0.7, 22.3), 0.52), k=0.1)
     for x in (-1, 1):
         f.add(L.sphere((x * 2.8, -0.7, 22.3), 0.72), k=0.05)
-    t = fp(0.8, 1.1)
+    t = fp(0.9, 1.25)
 
     def y0(x, z):
         return -0.95 - 0.28 * np.cos(2.1 * x + 0.25 * z) * np.clip((22 - z) / 6, 0, 1)
@@ -424,3 +425,21 @@ def build(seed=1723):
 def measure_height(m):
     """Crown of the cap above the base top (the trumpet, plume and pole excluded)."""
     return INFO["top"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/court_herald.py",
+#  "items": [
+#   {"id": "detail:court_herald", "name": "Court Herald", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.4, "preview": "dnd-minis/previews/detail/court_herald.jpg", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["piercing"],
+#     "environment": ["urban"],
+#     "features": ["banner pole", "feathered cap", "heraldry", "pointed ears", "rose", "tabard", "trumpet banner"],
+#     "gear": ["long trumpet", "scroll case"],
+#     "pose": ["sounding a raised trumpet, fist on the hip"],
+#     "race": ["half-elf"],
+#     "role": ["herald"]}}
+#  ]}
+# ///
