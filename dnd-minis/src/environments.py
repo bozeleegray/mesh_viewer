@@ -389,6 +389,7 @@ ENVIRONMENTS = {
         "swamp", "underdark", "urban"]),
     "stone_golem": ("srd", ["any"]),
     "swarm_of_crawling_claws": ("assigned", ["laboratory", "ruins", "shadowfell", "tomb", "urban"]),
+    "swarm_of_piranhas": ("assigned", ["jungle", "swamp", "water"]),
     "crawling_claw": ("assigned", ["laboratory", "ruins", "shadowfell", "tomb", "urban"]),
     "swarm_of_insects": ("assigned", ["desert", "ruins", "tomb"]),
     "swarm_of_venomous_snakes": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp",
