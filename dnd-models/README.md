@@ -79,6 +79,7 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
+| limbs, clawed hands and feet, and wings of the Rust mephits | `kits::mephit` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
