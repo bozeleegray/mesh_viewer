@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/chochin_obake.py",
 #  "items": [
-#   {"id": "detail:chochin_obake", "name": "Chochin-obake", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/chochin_obake.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:chochin_obake", "name": "Chochin-obake", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

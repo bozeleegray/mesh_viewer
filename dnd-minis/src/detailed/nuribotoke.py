@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nuribotoke.py",
 #  "items": [
-#   {"id": "detail:nuribotoke", "name": "Nuribotoke", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/nuribotoke.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:nuribotoke", "name": "Nuribotoke", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

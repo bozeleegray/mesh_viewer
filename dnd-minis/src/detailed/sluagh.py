@@ -50,7 +50,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/sluagh.py",
 #  "items": [
-#   {"id": "detail:sluagh", "name": "Sluagh", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/sluagh.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:sluagh", "name": "Sluagh", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

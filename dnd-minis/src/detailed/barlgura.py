@@ -89,7 +89,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/barlgura.py",
 #  "items": [
-#   {"id": "detail:barlgura", "name": "Barlgura", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/barlgura.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:barlgura", "name": "Barlgura", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

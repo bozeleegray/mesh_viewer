@@ -28,7 +28,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_crawling_claws.py",
 #  "items": [
-#   {"id": "detail:swarm_of_crawling_claws", "name": "Swarm of Crawling Claws", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "preview": "dnd-minis/previews/detail/swarm_of_crawling_claws.jpg", "hp": 49, "armor_class": 12, "challenge": 3.0, "stat_block": "Swarm of Crawling Claws (SRD 5.2)", "engraved": "HP 49",
+#   {"id": "detail:swarm_of_crawling_claws", "name": "Swarm of Crawling Claws", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "hp": 49, "armor_class": 12, "challenge": 3.0, "stat_block": "Swarm of Crawling Claws (SRD 5.2)", "engraved": "HP 49",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/vampire_spawn.py",
 #  "items": [
-#   {"id": "detail:vampire_spawn", "name": "Vampire Spawn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/vampire_spawn.jpg", "hp": 82, "armor_class": 15, "challenge": 5.0, "stat_block": "Vampire Spawn (SRD 5.1)", "engraved": "HP 82",
+#   {"id": "detail:vampire_spawn", "name": "Vampire Spawn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 82, "armor_class": 15, "challenge": 5.0, "stat_block": "Vampire Spawn (SRD 5.1)", "engraved": "HP 82",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

@@ -48,7 +48,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cadejo.py",
 #  "items": [
-#   {"id": "detail:cadejo", "name": "Cadejo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/cadejo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:cadejo", "name": "Cadejo", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

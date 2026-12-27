@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ogre_zombie.py",
 #  "items": [
-#   {"id": "detail:ogre_zombie", "name": "Ogre Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ogre_zombie.jpg", "hp": 85, "armor_class": 8, "challenge": 2.0, "stat_block": "Ogre Zombie (SRD 5.1)", "engraved": "HP 85",
+#   {"id": "detail:ogre_zombie", "name": "Ogre Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 85, "armor_class": 8, "challenge": 2.0, "stat_block": "Ogre Zombie (SRD 5.1)", "engraved": "HP 85",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

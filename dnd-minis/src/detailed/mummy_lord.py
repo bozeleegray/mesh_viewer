@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mummy_lord.py",
 #  "items": [
-#   {"id": "detail:mummy_lord", "name": "Mummy Lord", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/mummy_lord.jpg", "hp": 97, "armor_class": 17, "challenge": 15.0, "stat_block": "Mummy Lord (SRD 5.1)", "engraved": "HP 97",
+#   {"id": "detail:mummy_lord", "name": "Mummy Lord", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "hp": 97, "armor_class": 17, "challenge": 15.0, "stat_block": "Mummy Lord (SRD 5.1)", "engraved": "HP 97",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

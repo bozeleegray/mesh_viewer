@@ -57,7 +57,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lemure.py",
 #  "items": [
-#   {"id": "detail:lemure", "name": "Lemure", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/lemure.jpg", "hp": 13, "armor_class": 7, "challenge": 0.0, "stat_block": "Lemure (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:lemure", "name": "Lemure", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 13, "armor_class": 7, "challenge": 0.0, "stat_block": "Lemure (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

@@ -98,7 +98,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/spined_devil.py",
 #  "items": [
-#   {"id": "detail:spined_devil", "name": "Spined Devil", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/spined_devil.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:spined_devil", "name": "Spined Devil", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 21.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

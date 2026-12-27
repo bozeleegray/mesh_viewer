@@ -50,7 +50,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mezzoloth.py",
 #  "items": [
-#   {"id": "detail:mezzoloth", "name": "Mezzoloth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/mezzoloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:mezzoloth", "name": "Mezzoloth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],
