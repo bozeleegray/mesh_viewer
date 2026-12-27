@@ -2,9 +2,9 @@
 //! clawed paws raised and spread, its jaws open in a roar, a woodsman's rope belt still cinched round its gut and a
 //! broken axe-haft stuck in the ground at its feet.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{rot, v, Pair, M3, UP, V3};
+use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::pose;
-use crate::kits::pose::Pose;
+use crate::kits::pose::{Pose, Sides};
 use crate::mesh::largest;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -77,26 +77,26 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         span_mul: 1.15,
         head_scale: 1.0,
         leg_mul: 0.9,
-        ankle: Pair([v(-2.9, -0.8, zz(1.8)), v(2.9, 2.6, zz(1.8))]),
-        toe: Pair([v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        hand: Pair([v(-7.6, -2.6, zz(22.8)), v(7.4, -2.2, zz(22.2))]),
-        elbow_pole: Pair([v(-1.0, 0.3, -0.5), v(1.0, 0.3, -0.5)]),
+        ankle: Sides(v(-2.9, -0.8, zz(1.8)), v(2.9, 2.6, zz(1.8))),
+        toe: Sides(v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        hand: Sides(v(-7.6, -2.6, zz(22.8)), v(7.4, -2.2, zz(22.2))),
+        elbow_pole: Sides(v(-1.0, 0.3, -0.5), v(1.0, 0.3, -0.5)),
         ..Pose::default()
     };
-    let jt = pose::solve_pose(&pose);
+    let jt = pose.solve();
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
     let pc = |q: V3| jt.chest + rc * (q * s);
-    let mut ops = pose::torso_ops(&jt, 1.2, 1.35);
+    let mut ops = pose::torso(&jt, 1.2, 1.35);
     ops.extend([
         add(Ellipsoid(pc(v(0.0, 1.3, 2.0)), v(3.4, 2.2, 2.3) * s, rc), 0.9), // shoulder hump
         add(Ellipsoid(pc(v(0.0, -1.1, -2.2)), v(3.0, 2.4, 2.4) * s, rc), 0.9), // pot belly
     ]);
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.35, false));
-        ops.extend(pose::leg_ops(&jt, sx, 1.3));
+        ops.extend(pose::arm(&jt, sx, 1.35, false));
+        ops.extend(pose::leg(&jt, sx, 1.3));
         let (an, tf) = (jt.ankle[sx], jt.toe[sx]);
         let sd = tf.cross(UP);
         let fc = v(an[0], an[1], zz(0.6)) + tf * 0.8;
@@ -148,7 +148,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             continue;
         };
         for _ in 0..2 {
-            let dd = (d + rng.normal3() * 0.25 + v(0.0, 0.0, -0.5)).unit();
+            let dd = (d + rng.normal3(0.0, 1.0) * 0.25 + v(0.0, 0.0, -0.5)).unit();
             f.add(Cone(tp - dd * 0.3, tp + dd * rng.uniform(0.6, 0.95), 0.55, cfg.r_feature(0.38)), 0.25);
         }
     }

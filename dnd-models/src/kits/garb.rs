@@ -235,7 +235,7 @@ pub fn quiver_ops(cfg: &Cfg, bottom: V3, top: V3, r: f64, n_arrows: usize, s: f6
     for k in 0..n_arrows {
         let ang = 2.0 * PI * (k as f64) / (n_arrows as f64) + rng.uniform(-0.3, 0.3);
         let off = (qu * ang.cos() + qv * ang.sin()) * (r - 0.62) * rng.uniform(0.5, 1.0);
-        let d = (qa + off * 0.12 + rng.normal3() * 0.05).unit();
+        let d = (qa + off * 0.12 + rng.normal3(0.0, 1.0) * 0.05).unit();
         let end = t - qa * 0.8 + off + d * rng.uniform(2.6, 3.6) * s;
         ops.push(add(rod(t - qa * 1.0 + off, end, cfg.r_haft(0.45 * s)), 0.05));
         ops.extend(arrow_ops(cfg, end, -d, 0.01, s, true, seed + k as u64, false, true));

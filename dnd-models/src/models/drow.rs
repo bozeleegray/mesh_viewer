@@ -2,8 +2,8 @@
 //! a curved scimitar held back in the right hand and a small hand crossbow levelled in the left, its long white hair
 //! streaming back over a dark hooded cloak that flares behind it.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{v, Pair, M3, UP, V3};
-use crate::kits::pose::Pose;
+use crate::geom::{v, M3, UP, V3};
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::{bandit, elf, pose};
 use crate::mesh::largest;
 use crate::sdf::{add, Cone, Cuboid, Ellipsoid, Field, Ring, Sphere};
@@ -26,20 +26,20 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         head_scale: 1.0,
         leg_mul: 1.02,
         arm_mul: 1.04,
-        ankle: Pair([v(-2.8, 4.0, za), v(2.4, -2.6, za)]),
-        toe: Pair([v(-0.4, -1.0, 0.0), v(0.2, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.4, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        hand: Pair([v(-5.8, 3.2, h0 + 11.6), v(2.6, -8.6, h0 + 16.4)]),
-        elbow_pole: Pair([v(-1.0, 0.6, -0.4), v(0.6, 0.2, -1.0)]),
+        ankle: Sides(v(-2.8, 4.0, za), v(2.4, -2.6, za)),
+        toe: Sides(v(-0.4, -1.0, 0.0), v(0.2, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.4, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        hand: Sides(v(-5.8, 3.2, h0 + 11.6), v(2.6, -8.6, h0 + 16.4)),
+        elbow_pole: Sides(v(-1.0, 0.6, -0.4), v(0.6, 0.2, -1.0)),
         ..Pose::default()
     };
-    let jt = pose::solve_pose(&pose);
+    let jt = pose.solve();
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
     let (mut ops, mut det) = (Vec::new(), Vec::new());
-    ops.extend(pose::torso_ops(&jt, -0.4, 0.95));
+    ops.extend(pose::torso(&jt, -0.4, 0.95));
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.05, false));
-        ops.extend(pose::leg_ops(&jt, sx, 1.0));
+        ops.extend(pose::arm(&jt, sx, 1.05, false));
+        ops.extend(pose::leg(&jt, sx, 1.0));
         let (b, d) = pose::boot_ops(&jt, sx, true, 0.62, g);
         ops.extend(b);
         det.extend(d);
@@ -54,12 +54,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // scimitar held back in the right hand, crossbow levelled in the left
     let (hr, hl) = (jt.hand[-1.0], jt.hand[1.0]);
     let sax = v(-0.3, 0.8, -0.5).unit();
-    let (fb, fd) = pose::fist_ops(cfg, hr, sax, v(-0.4, 0.0, 1.0), s);
+    let (fb, fd) = pose::fist(cfg, hr, sax, v(-0.4, 0.0, 1.0), s);
     ops.extend(fb);
     det.extend(fd);
-    ops.extend(bandit::scimitar_ops(cfg, hr, sax, v(1.0, 0.0, 0.2), 7.4, s));
+    ops.extend(crate::kits::parts::scimitar(cfg, hr, sax, v(1.0, 0.0, 0.2), 7.4, s));
     let aim = v(-0.1, -1.0, 0.05).unit();
-    let (fb, fd) = pose::fist_ops(cfg, hl, UP, v(1.0, 0.0, 0.0), s);
+    let (fb, fd) = pose::fist(cfg, hl, UP, v(1.0, 0.0, 0.0), s);
     ops.extend(fb);
     det.extend(fd);
     let side = aim.cross(UP).unit();

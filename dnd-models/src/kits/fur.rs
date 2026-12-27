@@ -1,16 +1,17 @@
 //! Coats of fur laid on a field, and the paws, eyes and snarl lines of furred beasts. From `detailed/canine.py`,
 //! `bugbear.py`, `bodyfur.py` and `brown_bear.py`.
 use crate::geom::{basis, frame, linspace, smoothstep, v, M3, UP, V3};
+use crate::kits::parts::{paw_frame, surface_groove};
 use crate::noise::Noise3;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Op, Sphere};
 use crate::Cfg;
 
 /// Where a coat of fur grows: segments with a radius.
-pub type Capsule = (V3, V3, f64);
+pub type Cap = (V3, V3, f64);
 
 /// 1 inside a capsule, fading to 0 at 0.8 mm outside; the largest over all of them.
-pub fn weight(p: V3, caps: &[Capsule]) -> f64 {
-    let one = |&(a, b, r): &Capsule| {
+pub fn weight(p: V3, caps: &[Cap]) -> f64 {
+    let one = |&(a, b, r): &Cap| {
         let ba = b - a;
         let t = ((p - a).dot(ba) / (ba.dot(ba) + 1e-12)).clamp(0.0, 1.0);
         smoothstep(r + 0.8, r - 0.2, (p - (a + ba * t)).len())
@@ -19,14 +20,14 @@ pub fn weight(p: V3, caps: &[Capsule]) -> f64 {
 }
 
 /// A coat of fur: where it grows, and how far it moves the surface (positive = inward) at a point.
-pub trait Fur: Sync {
-    fn caps(&self) -> &[Capsule];
+pub trait Coat: Sync {
+    fn caps(&self) -> &[Cap];
     fn value(&self, p: V3) -> f64;
 }
 
 /// Clumps along `flow`: ridged noise, `cell` wide, `stretch` times as long, `amp` deep (`canine.FurRegion`).
 pub struct FurRegion {
-    caps: Vec<Capsule>,
+    caps: Vec<Cap>,
     axes: M3,
     cell: f64,
     stretch: f64,
@@ -35,15 +36,24 @@ pub struct FurRegion {
 }
 
 impl FurRegion {
-    pub fn new(caps: &[Capsule], flow: V3, cell: f64, stretch: f64, amp: f64, seed: u64) -> FurRegion {
+    pub fn new(caps: &[Cap], flow: V3, cell: f64, stretch: f64, amp: f64, seed: u64) -> FurRegion {
         let (u, w, along) = frame(flow, UP);
         let noise = [seed, seed + 101].map(|s| Noise3::with_size(1.0, s, 96));
         FurRegion { caps: caps.to_vec(), axes: M3([u, w, along]), cell, stretch, amp, noise }
     }
 }
 
-impl Fur for FurRegion {
-    fn caps(&self) -> &[Capsule] {
+impl Coat for Box<dyn Coat> {
+    fn caps(&self) -> &[Cap] {
+        (**self).caps()
+    }
+    fn value(&self, p: V3) -> f64 {
+        (**self).value(p)
+    }
+}
+
+impl Coat for FurRegion {
+    fn caps(&self) -> &[Cap] {
         &self.caps
     }
     fn value(&self, p: V3) -> f64 {
@@ -59,7 +69,7 @@ impl Fur for FurRegion {
 /// and drops back under the next tier (`bugbear.LockFur`). With `strands`, the tiers are lower and carry fine streaks of
 /// hair on resin (`bugbear.StrandFur`).
 pub struct LockFur {
-    caps: Vec<Capsule>,
+    caps: Vec<Cap>,
     axes: M3,
     size: (f64, f64),
     amp: f64,
@@ -78,14 +88,14 @@ enum Strands {
 }
 
 impl LockFur {
-    pub fn new(caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
+    pub fn plain(caps: &[Cap], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
         let (u, w, along) = frame(flow, UP);
         let noise = [seed, seed + 31, seed + 57].map(|s| Noise3::with_size(1.0, s, 96));
         LockFur { caps: caps.to_vec(), axes: M3([u, w, along]), size: (width, length), amp, noise, strands: Strands::None(1.0) }
     }
     /// The same with locks 30 % wider and 30 % shallower on FDM.
-    pub fn fitted(cfg: &Cfg, caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
-        LockFur::new(caps, flow, width * cfg.pick(1.0, 1.3), length, amp * cfg.pick(1.0, 0.7), seed)
+    pub fn new(cfg: &Cfg, caps: Vec<Cap>, flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
+        LockFur::plain(&caps, flow, width * cfg.pick(1.0, 1.3), length, amp * cfg.pick(1.0, 0.7), seed)
     }
     /// Lower tiers (scaled by `tier`) with streaks of hair `spacing` apart; plain locks on FDM.
     pub fn strands(self, cfg: &Cfg, seed: u64, tier: f64, spacing: f64) -> LockFur {
@@ -106,8 +116,8 @@ impl LockFur {
     }
 }
 
-impl Fur for LockFur {
-    fn caps(&self) -> &[Capsule] {
+impl Coat for LockFur {
+    fn caps(&self) -> &[Cap] {
         &self.caps
     }
     fn value(&self, p: V3) -> f64 {
@@ -141,7 +151,7 @@ impl Fur for LockFur {
 
 /// Move the surface (the band |d| < band) by the fur of each region; `rest` covers what no region does. The fur fades
 /// out inside `quiet` (nose, lips, pads).
-pub fn fur_pass<R: Fur>(f: &mut Field, regions: &[R], rest: &R, quiet: &[Capsule], band: f64) {
+pub fn fur_pass<C: Coat, D: Coat>(f: &mut Field, regions: &[C], rest: &D, quiet: &[Cap], band: f64) {
     f.ripple(band, |p| {
         let (mut sum, mut acc) = (0.0, 0.0);
         for r in regions {
@@ -158,8 +168,8 @@ pub fn fur_pass<R: Fur>(f: &mut Field, regions: &[R], rest: &R, quiet: &[Capsule
     });
 }
 
-/// Fur of one region alone, fading out around it.
-pub fn patch(f: &mut Field, region: &dyn Fur, quiet: &[Capsule], band: f64) {
+/// Coat of one region alone, fading out around it.
+pub fn patch(f: &mut Field, region: &dyn Coat, quiet: &[Cap], band: f64) {
     f.ripple(band, |p| {
         let w = weight(p, region.caps()) * (1.0 - weight(p, quiet));
         if w > 1e-3 {
@@ -227,7 +237,7 @@ pub fn spline_regions(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) ->
             }
             let r = [i0, (i0 + i1) / 2, i1].iter().map(|&i| profile(u[i])).map(|(a, b)| a.max(b)).fold(f64::NEG_INFINITY, f64::max) + PAD;
             let flow = ((pts[i1] - pts[i0]).unit() + v(0.0, 0.0, -droop)).unit();
-            regs.push(LockFur::fitted(cfg, &[(pts[i0], pts[i1], r)], flow, width, length, amp, s));
+            regs.push(LockFur::new(cfg, vec![(pts[i0], pts[i1], r)], flow, width, length, amp, s));
             s += 1;
         }
     }
@@ -235,9 +245,9 @@ pub fn spline_regions(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) ->
 }
 
 /// Lock fur regions down limbs: segments (top, bottom, radius), the fur lying from top to bottom.
-pub fn limb_regions(cfg: &Cfg, segments: &[Capsule], seed: u64, width: f64, length: f64, amp: f64) -> Vec<LockFur> {
+pub fn limb_regions(cfg: &Cfg, segments: &[Cap], seed: u64, width: f64, length: f64, amp: f64) -> Vec<LockFur> {
     const PAD: f64 = 0.5;
-    segments.iter().enumerate().map(|(k, &(a, b, r))| LockFur::fitted(cfg, &[(a, b, r + PAD)], (b - a).unit(), width, length, amp, seed + k as u64)).collect()
+    segments.iter().enumerate().map(|(k, &(a, b, r))| LockFur::new(cfg, vec![(a, b, r + PAD)], (b - a).unit(), width, length, amp, seed + k as u64)).collect()
 }
 
 /// First point where the ray from o (inside) leaves the field, or None (`Field::surface_point` returns the last one,
@@ -268,13 +278,6 @@ pub fn leg_ops(joints: &[V3], radii: &[f64], k: f64, muscles: &[(V3, V3, M3)]) -
         ops.push(add(Ellipsoid(c, rad, r), 0.5));
     }
     ops
-}
-
-/// Columns (side, toe direction, dorsal) for a paw.
-pub fn paw_frame(f: V3, u: V3) -> M3 {
-    let (f, u) = (f.unit(), u.unit());
-    let u = (u - f * u.dot(f)).unit();
-    M3([f.cross(u), f, u])
 }
 
 /// Paw whose sole centre is c; f: toe direction, u: dorsal direction, s: scale.
@@ -336,15 +339,6 @@ pub fn surface_details(f: &mut Field, head: &Head) {
         f.add(Sphere(p - n * 0.3 * s, 0.3 * s), 0.04 * s);
     }
     for &(o, d0, d1) in &head.grooves {
-        surface_groove(f, o, d0, d1, 0.12 * s, 0.1 * s);
-    }
-}
-
-/// Groove of radius r on the surface, projected from o along directions swept from d0 to d1.
-pub fn surface_groove(f: &mut Field, o: V3, d0: V3, d1: V3, r: f64, k: f64) {
-    let (d0, d1) = (d0.unit(), d1.unit());
-    let pts: Vec<V3> = linspace(0.0, 1.0, 9).filter_map(|t| f.surface_point(o, d0.lerp(d1, t).unit(), 40.0)).collect();
-    for w in pts.windows(2) {
-        f.sub(rod(w[0], w[1], r), k);
+        surface_groove(f, o, d0, d1, 0.12 * s, 0.1 * s, 9, 0.0);
     }
 }

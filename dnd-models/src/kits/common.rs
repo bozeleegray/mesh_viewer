@@ -1,0 +1,200 @@
+//! What the figures built straight into one field over their base have in common, and small parts from the figures that
+//! first used them: `_FlatEllipse` (`faerie_dragon.py`), `tube_chunks` (`undead.py`), `Blade` (`human.py`), `Local` (`sdf.py`).
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{basis, v, M3, V3};
+use crate::noise::Noise3;
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
+use crate::{Cfg, Manifold, Result};
+use std::sync::Arc;
+
+/// Cut the field to the base: nothing below 0.6 mm under its top (h), nothing farther than r from its axis.
+pub fn clip(f: &mut Field, h: f64, r: f64) {
+    f.map(|p, d| {
+        let d = d.max(h - 0.6 - p[2]).max(p[0].hypot(p[1]) - r);
+        if d == 0.0 {
+            1e-4
+        } else {
+            d
+        }
+    });
+}
+
+/// The figure in the field, clipped, without crumbs, joined with a textured base.
+pub fn on_base(cfg: &Cfg, mut f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
+    let (_, h, r_top) = base_dims(diam);
+    clip(&mut f, h, r_top - 0.3);
+    let mut all = f.to_solid()?.decompose();
+    if all.len() > 1 {
+        all.retain(|p| p.volume() > 1.0);
+    }
+    all.push(textured_base(diam, style, seed, cfg)?);
+    Ok(Manifold::batch_union(&all))
+}
+
+/// The largest connected part.
+pub fn largest(m: Manifold) -> Manifold {
+    m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
+}
+
+/// a, a + step, ... below (or, for a negative step, above) b (`np.arange`).
+pub fn arange(a: f64, b: f64, step: f64) -> impl Iterator<Item = f64> + Clone {
+    (0..((b - a) / step).ceil().max(0.0) as usize).map(move |i| a + step * i as f64)
+}
+
+/// Flat elliptical plate in the plane (u, v) through c with normal n: half axes a and b, half thickness t.
+pub fn flat_ellipse(c: V3, u: V3, v: V3, n: V3, a: f64, b: f64, t: f64) -> impl Prim {
+    let m = V3::splat(a.max(b) + t + 0.2);
+    let plate = move |p: V3| {
+        let q = p - c;
+        let e = (q.dot(u) / a).hypot(q.dot(v) / b) - 1.0;
+        (e * a.min(b)).max(q.dot(n).abs() - t)
+    };
+    Func(plate, c - m, c + m)
+}
+
+/// A long tube as several tubes of at most n segments, so each is evaluated only near itself. Blend them with a small k.
+pub fn tube_chunks(pts: &[V3], rs: &[f64], n: usize, exact: bool) -> Vec<Tube> {
+    (0..pts.len() - 1)
+        .step_by(n)
+        .map(|i| {
+            let j = (i + n).min(pts.len() - 1);
+            Tube::new(&pts[i..=j], &rs[i..=j], exact)
+        })
+        .collect()
+}
+
+/// Flat blade along the line pts in the plane with normal n: half width hw[i] at pts[i], thickness t, rounded edges.
+pub struct Blade {
+    pts: Vec<V3>,
+    hw: Vec<f64>,
+    t: f64,
+    n: V3,
+    round: f64,
+}
+
+impl Blade {
+    pub fn new(pts: &[V3], hw: &[f64], t: f64, n: V3) -> Blade {
+        let round = 0.8 * (0.5 * t).min(0.25);
+        Blade { pts: pts.to_vec(), hw: hw.iter().map(|w| w.max(round + 0.02)).collect(), t, n: n.unit(), round }
+    }
+}
+
+impl Prim for Blade {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.hw.iter().fold(self.t, |a, b| a.max(*b)) + 0.05);
+        let (lo, hi) = self.pts.iter().fold((self.pts[0], self.pts[0]), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let flat = |q: V3| q - self.n * q.dot(self.n);
+        let thick = (p - self.pts[0]).dot(self.n).abs() - (0.5 * self.t - self.round);
+        let wide = (1..self.pts.len()).fold(1.0e3f64, |d, i| {
+            let (a, ab) = (self.pts[i - 1], flat(self.pts[i] - self.pts[i - 1]));
+            let u = ((p - a).dot(ab) / (ab.dot(ab) + 1e-12)).clamp(0.0, 1.0);
+            let w = self.hw[i - 1] + (self.hw[i] - self.hw[i - 1]) * u - self.round;
+            d.min(flat(p - a - ab * u).len() - w)
+        });
+        wide.max(0.0).hypot(thick.max(0.0)) + wide.max(thick).min(0.0) - self.round
+    }
+}
+
+/// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.
+pub fn mushroom(cfg: &Cfg, base: V3, up: V3, s: f64) -> Vec<Op> {
+    let (u, cap) = (up.unit(), 0.9);
+    let (top, m, rf) = (base + u * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
+    vec![
+        add(Cone(base, top, rf(0.32), rf(0.26)), 0.05),
+        add(Ellipsoid(top + u * 0.12 * s, v(cap, cap, (0.48 * cap).max(0.42)) * s, m), 0.1),
+        sub(Ellipsoid(top - u * 0.32 * s, v(cap * 0.62, cap * 0.62, 0.16 * cap) * s, m), 0.05),
+        add(Cone(top - u * 0.35 * s, top + u * 0.05 * s, rf(0.26), rf(0.26)), 0.05),
+    ]
+}
+
+/// Places parts given in a local frame: world = c + r * local * s.
+#[derive(Clone, Copy)]
+pub struct Local {
+    pub c: V3,
+    pub r: M3,
+    pub s: f64,
+}
+
+impl Local {
+    pub fn p(&self, q: V3) -> V3 {
+        self.c + self.r * q * self.s
+    }
+    pub fn sphere(&self, q: V3, r: f64) -> Sphere {
+        Sphere(self.p(q), r * self.s)
+    }
+    pub fn ell(&self, q: V3, radii: V3, m: M3) -> Ellipsoid {
+        Ellipsoid(self.p(q), radii * self.s, self.r * m)
+    }
+    pub fn cone(&self, a: V3, b: V3, ra: f64, rb: f64) -> Cone {
+        Cone(self.p(a), self.p(b), ra * self.s, rb * self.s)
+    }
+    pub fn cuboid(&self, q: V3, e: V3, round: f64, m: M3) -> Cuboid {
+        Cuboid(self.p(q), e * self.s, round * self.s, self.r * m)
+    }
+}
+
+/// Length of the line up to each of its points (`arclen`).
+pub fn arclen(pts: &[V3]) -> Vec<f64> {
+    let mut s = vec![0.0; pts.len()];
+    for i in 1..pts.len() {
+        s[i] = s[i - 1] + (pts[i] - pts[i - 1]).len();
+    }
+    s
+}
+
+/// Change from point to point, central inside and one-sided at the ends (`np.gradient(pts, axis=0)`).
+pub fn gradient(pts: &[V3]) -> Vec<V3> {
+    let n = pts.len() - 1;
+    (0..=n).map(|i| (pts[(i + 1).min(n)] - pts[i.saturating_sub(1)]) / if i == 0 || i == n { 1.0 } else { 2.0 }).collect()
+}
+
+/// Tangents and a rotation-minimizing pair of normals along the line (`frames` in `candy.py`).
+pub fn frames(pts: &[V3]) -> (Vec<V3>, Vec<V3>, Vec<V3>) {
+    let t: Vec<V3> = gradient(pts).into_iter().map(V3::unit).collect();
+    let mut n = t[0].cross(v(0.31, 0.52, 0.8)).unit();
+    let ns: Vec<V3> = t
+        .iter()
+        .map(|&t| {
+            n = (n - t * n.dot(t)).unit();
+            n
+        })
+        .collect();
+    let bs = t.iter().zip(&ns).map(|(t, n)| t.cross(*n)).collect();
+    (t, ns, bs)
+}
+
+/// The point nearest to p: its index and distance (`cKDTree.query`; the first one on a tie).
+pub fn nearest(pts: &[V3], p: V3) -> (usize, f64) {
+    let near = pts.iter().enumerate().fold((0, f64::INFINITY), |(j, b), (i, q)| {
+        let d = (p - *q).dot(p - *q);
+        if d < b {
+            (i, d)
+        } else {
+            (j, b)
+        }
+    });
+    (near.0, near.1.sqrt())
+}
+
+/// 0 at a, 1 at b, eased between them; a may be the larger one.
+pub fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
+    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// 1 inside the capsules (a, b, r), 0 from 0.8 mm outside them (`capsule_weight` in `canine.py`).
+pub fn capsule_weight(p: V3, caps: &[(V3, V3, f64)]) -> f64 {
+    caps.iter().fold(0.0, |w, &(a, b, r)| w.max(smoothstep(r + 0.8, r - 0.2, Cone(a, b, 0.0, 0.0).at(p))))
+}
+
+/// Relief of a cracked crust: slabby lumps, and fissures where a second noise crosses zero (`crust_fn` in `magma_mephit.py`).
+pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(V3) -> f64 + Send + Sync + Clone + 'static {
+    let n = Arc::new([Noise3::new(cell, seed), Noise3::new(cell * 0.55, seed + 1), Noise3::new(0.3, seed + 2)]);
+    move |p| {
+        let lump = amp * (n[0].at(p) * 1.6).clamp(-1.0, 1.0) * 0.5 + 0.02 * n[2].at(p);
+        lump + crack * (1.0 - n[1].at(p).abs() / 0.09).clamp(0.0, 1.0)
+    }
+}

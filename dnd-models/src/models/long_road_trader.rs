@@ -1,7 +1,7 @@
 //! Long-Road Trader (#1855), Medium NPC, 25 mm base: a human trader on the caravan road, unrolling a map.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{rot, v, Pair, M3, UP, V3};
-use crate::kits::pose::Pose;
+use crate::geom::{rot, v, M3, UP, V3};
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::{bandit, garb, pose};
 use crate::mesh::largest;
 use crate::rng::Rng;
@@ -20,11 +20,11 @@ fn pose(top: f64) -> Pose {
         pelvis_rot: v(0.0, 0.0, 0.0),
         chest_rot: v(-8.0, 0.0, 0.0),
         head_rot: v(-16.0, 0.0, 0.0),
-        ankle: Pair([v(-1.85 * s, 7.5, top + 0.8), v(2.2 * s, -6.4, top + 0.9)]),
-        toe: Pair([v(-0.2, 1.0, 0.0), v(0.1, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.25)]),
-        hand: Pair([v(-0.2, -2.6, top + 11.4), v(4.6, -6.6, top + 11.4)]),
-        elbow_pole: Pair([v(-1.0, 0.4, -0.6), v(1.0, 0.2, -0.6)]),
+        ankle: Sides(v(-1.85 * s, 7.5, top + 0.8), v(2.2 * s, -6.4, top + 0.9)),
+        toe: Sides(v(-0.2, 1.0, 0.0), v(0.1, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.25)),
+        hand: Sides(v(-0.2, -2.6, top + 11.4), v(4.6, -6.6, top + 11.4)),
+        elbow_pole: Sides(v(-1.0, 0.4, -0.6), v(1.0, 0.2, -0.6)),
         ..Pose::default()
     }
 }
@@ -80,7 +80,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let h = cfg.vox(0.112);
     let s = S;
     let p = pose(top);
-    let jt = pose::solve_pose(&p);
+    let jt = p.solve();
     let hs = jt.hs;
     let (rc, rp, rh) = (jt.rc, jt.rp, jt.rh);
     let pel = jt.pelvis;
@@ -89,7 +89,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let p0 = |q: V3| jt.head + rh * (q * hs);
     let (mut ops, mut det) = (Vec::new(), Vec::new());
     // torso and long coat
-    ops.extend(pose::torso_ops(&jt, 0.5, 1.05));
+    ops.extend(pose::torso(&jt, 0.5, 1.05));
     ops.push(add(Ellipsoid(pc(v(0.0, 0.2, 0.9)), v(3.45, 2.5, 3.2) * s, rc), 0.8)); // coat body over the shirt
                                                                                     // coat hips
     ops.push(add(Ellipsoid(pp(v(0.0, 0.4, -0.2)), v(3.55, 3.0, 2.3) * s, rp), 0.9));
@@ -107,16 +107,16 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.push(add(Sphere(pp(v(2.9, -1.0, -0.02)), cfg.r_feature(0.25 * s)), 0.1));
     // arms: coat sleeves; hands gripping the map corners
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.28, false));
+        ops.extend(pose::arm(&jt, sx, 1.28, false));
         // coat shoulder
         ops.push(add(Ellipsoid(jt.sh[sx] + rc * v(sx * 0.25, 0.0, -0.1) * s, v(1.6, 1.5, 1.7) * s, rc), 0.4));
-        ops.extend(pose::leg_ops(&jt, sx, 1.12));
+        ops.extend(pose::leg(&jt, sx, 1.12));
         let (b, d) = pose::boot_ops(&jt, sx, true, 0.42, top);
         ops.extend(b);
         det.extend(d);
     }
     for (c, ax, bk) in [(jt.hand[-1.0], v(0.0, 0.5, -1.0), v(0.9, 0.2, 0.0)), (jt.hand[1.0], v(0.0, 0.0, -1.0), v(0.0, -1.0, 0.0))] {
-        let (fb, fd) = pose::fist_ops(cfg, c, ax, bk, s * 1.2);
+        let (fb, fd) = pose::fist(cfg, c, ax, bk, s * 1.2);
         ops.extend(fb);
         det.extend(fd);
     }

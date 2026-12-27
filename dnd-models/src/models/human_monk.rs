@@ -2,11 +2,11 @@
 //! knees bent out over the toes, hips low, back upright), the right fist driven straight forward at chest height
 //! (palm down) and the left fist chambered at the hip (palm up, elbow back).
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{basis, linspace, v, Pair, M3, UP, V3};
+use crate::geom::{basis, linspace, v, M3, UP, V3};
 use crate::kits::bandit;
 use crate::kits::garb::{cloth_noise, strip_along};
 use crate::kits::human::bare_foot_ops;
-use crate::kits::pose::{self, Joints, Pose};
+use crate::kits::pose::{self, Joints, Pose, Sides};
 use crate::kits::prims::Skirt;
 use crate::sdf::{add, ops_bounds, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere};
 use crate::{figure, Built, Cfg, Result};
@@ -25,20 +25,20 @@ fn stance(h: f64, g: f64) -> Joints {
         pelvis_rot: v(4.0, 0.0, 6.0),
         chest_rot: v(-5.0, 0.0, -10.0),
         head_rot: v(5.0, 0.0, 4.0),
-        ankle: Pair([v(-6.1, 0.2, za), v(6.1, 0.9, za)]),
-        toe: Pair([v(-0.5, -0.87, 0.0), v(0.5, -0.87, 0.0)]),
-        knee_pole: Pair([v(-1.0, -0.45, 0.0), v(1.0, -0.45, 0.0)]),
-        hand: Pair([v(-1.0, -9.3, 0.0), v(4.2, 0.6, 0.0)]),
-        elbow_pole: Pair([v(-0.5, 0.2, -1.0), v(0.35, 1.0, -0.3)]),
+        ankle: Sides(v(-6.1, 0.2, za), v(6.1, 0.9, za)),
+        toe: Sides(v(-0.5, -0.87, 0.0), v(0.5, -0.87, 0.0)),
+        knee_pole: Sides(v(-1.0, -0.45, 0.0), v(1.0, -0.45, 0.0)),
+        hand: Sides(v(-1.0, -9.3, 0.0), v(4.2, 0.6, 0.0)),
+        elbow_pole: Sides(v(-0.5, 0.2, -1.0), v(0.35, 1.0, -0.3)),
         ..Pose::default()
     };
     // raise the pelvis until the crown is at its height, then place the hands
-    let j = pose::solve_pose(&p);
+    let j = p.solve();
     let z = h + CROWN - (j.crown[2] - j.pelvis[2]);
     p.pelvis = v(0.0, 0.5, z);
-    let chest = pose::solve_pose(&p).chest[2];
-    p.hand = Pair([v(-1.0, -9.3, chest + 2.0 * s), v(4.0, 0.4, z + 1.9 * s)]);
-    pose::solve_pose(&p)
+    let chest = p.solve().chest[2];
+    p.hand = Sides(v(-1.0, -9.3, chest + 2.0 * s), v(4.0, 0.4, z + 1.9 * s));
+    p.solve()
 }
 
 /// Closed fist at c: knuckles toward fw (the punching face), back of the hand toward bk, thumb on the `thumb` side:
@@ -193,7 +193,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let g = h - 0.15;
     let jt = stance(h, g);
     let (s, hs, pel) = (jt.s, jt.hs, jt.pelvis);
-    let mut ops = pose::torso_ops(&jt, 0.0, 1.02);
+    let mut ops = pose::torso(&jt, 0.0, 1.02);
     ops.extend(bandit::torso_extra_ops(&jt));
     ops.push(add(Ellipsoid(jt.chest + jt.rc * v(0.0, 0.0, -0.4) * s, v(3.45, 2.45, 3.0) * s, jt.rc), 0.8)); // loose jacket body
     let mut feet = Vec::new();

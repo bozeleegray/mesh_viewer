@@ -134,3 +134,14 @@ pub fn on_base(cfg: &Cfg, diam: f64, style: Style, seed: u64, parts: &[Manifold]
     all.extend(parts.iter().cloned());
     Ok(Manifold::batch_union(&all))
 }
+
+/// The union of a figure's solids. Crumbs are dropped; a loose part of more than 1 mm3 is an error (a floating limb).
+pub fn one_body(solids: &[Manifold]) -> Result<Manifold> {
+    let mut parts = Manifold::batch_union(solids).decompose();
+    parts.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
+    let loose: f64 = parts.iter().skip(1).map(Manifold::volume).sum();
+    if loose > 1.0 {
+        return Err(format!("{} loose parts, {loose:.1} mm3", parts.len() - 1).into());
+    }
+    Ok(parts.swap_remove(0))
+}

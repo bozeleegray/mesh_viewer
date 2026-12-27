@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{basis, frame, linspace, rot, v, Pair, M3, UP, V3};
 use crate::kits::garb::Drape;
-use crate::kits::fur::{Capsule, LockFur};
+use crate::kits::fur::{Cap, LockFur};
 use crate::kits::{biped, fur, gnoll, parts, wolf};
 use crate::rng::Rng;
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Sphere};
@@ -169,13 +169,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.extend(parts::bezier_tube_ops(tail[2], v(2.4, 7.0, zz(6.6)), tail[3], 1.45, cfg.r_haft(0.6), 6, 0.3));
     // field
     let mut f = Field::from_ops(&ops, h, 2.4);
-    let hair = |caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64, spacing: f64, depth: f64| {
-        LockFur::new(caps, flow, width, length, amp, seed).hair(cfg, seed, spacing, depth)
+    let hair = |caps: &[Cap], flow: V3, width: f64, length: f64, amp: f64, seed: u64, spacing: f64, depth: f64| {
+        LockFur::plain(caps, flow, width, length, amp, seed).hair(cfg, seed, spacing, depth)
     };
     let mut regions = vec![
         hair(&[(head.muzzle.0, head.muzzle.1, 1.0)], hr * v(0.0, 1.0, 0.2), 0.26, 0.5, 0.03, seed, 0.2, 0.035),
         hair(&[(hc, head.skull, 2.0), (head.brow, head.muzzle.0, 1.3)], hr * v(0.0, 1.0, 0.15), 0.32, 0.75, 0.06, seed + 1, 0.24, 0.05),
-        LockFur::new(
+        LockFur::plain(
             &[(v(0.0, -2.4, zz(26.4)), v(0.0, 1.0, zz(23.6)), 3.4), (v(0.0, 1.4, zz(23.0)), v(0.0, 2.3, zz(18.0)), 1.9)],
             v(0.0, 0.75, -0.65),
             0.7,
@@ -183,7 +183,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             cfg.pick(0.34, 0.28),
             seed + 2,
         ), // mane: long lock clumps over the nape and down the spine
-        LockFur::new(
+        LockFur::plain(
             &[-1.0, 1.0].into_iter().map(|sx| (v(sx * 2.6, 0.0, zz(25.0)), v(sx * 4.4, -0.4, zz(22.4)), 1.7)).collect::<Vec<_>>(),
             v(0.0, 0.3, -1.0),
             0.6,
@@ -191,7 +191,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             cfg.pick(0.26, 0.22),
             seed + 30,
         ), // over the shoulders
-        LockFur::new(
+        LockFur::plain(
             &[-1.0, 1.0]
                 .into_iter()
                 .map(|sx| (hc + hr * (v(sx * 1.5, 0.9, -0.9) * S_HEAD), hc + hr * (v(sx * 1.7, 2.0, -1.3) * S_HEAD), 1.4))

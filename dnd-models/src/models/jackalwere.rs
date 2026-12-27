@@ -2,8 +2,8 @@
 //! scimitar drawn low and back in the right hand, the clawed left hand reaching out, its long muzzle lifted to scent
 //! the wind and its tall ears pricked.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{linspace, rot, v, Pair, M3, UP, V3};
-use crate::kits::pose::Pose;
+use crate::geom::{linspace, rot, v, M3, UP, V3};
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::limbs::FlatCone;
 use crate::kits::{claws, pose};
 use crate::mesh::largest;
@@ -28,20 +28,20 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         head_scale: 0.9,
         arm_mul: 1.1,
         leg_mul: 1.02,
-        ankle: Pair([v(-2.2, 4.0, zz(2.0)), v(2.4, -2.8, zz(1.6))]),
-        toe: Pair([v(-0.2, -1.0, 0.0), v(0.2, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        hand: Pair([v(-5.4, 3.0, zz(11.8)), v(3.4, -6.4, zz(16.6))]),
-        elbow_pole: Pair([v(-0.8, 0.6, -0.4), v(1.0, 0.2, -0.6)]),
+        ankle: Sides(v(-2.2, 4.0, zz(2.0)), v(2.4, -2.8, zz(1.6))),
+        toe: Sides(v(-0.2, -1.0, 0.0), v(0.2, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        hand: Sides(v(-5.4, 3.0, zz(11.8)), v(3.4, -6.4, zz(16.6))),
+        elbow_pole: Sides(v(-0.8, 0.6, -0.4), v(1.0, 0.2, -0.6)),
         ..Pose::default()
     };
-    let jt = pose::solve_pose(&pose);
+    let jt = pose.solve();
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
     let fur = Noise3::new(1.6, seed);
-    let mut ops = pose::torso_ops(&jt, -0.3, 1.0);
+    let mut ops = pose::torso(&jt, -0.3, 1.0);
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 0.95, true));
-        ops.extend(pose::leg_ops(&jt, sx, 0.98));
+        ops.extend(pose::arm(&jt, sx, 0.95, true));
+        ops.extend(pose::leg(&jt, sx, 0.98));
         let (an, tf) = (jt.ankle[sx], jt.toe[sx]);
         let ball = v(an[0], an[1], zz(0.5)) + tf * 1.8;
         ops.push(add(Cone(an, ball, 0.7, 0.62), 0.25)); // long digitigrade foot
@@ -92,7 +92,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // hands: scimitar fist (right), clawed reaching hand (left)
     let hr = jt.hand[-1.0];
     let gax = v(-0.3, 0.85, -0.4).unit(); // grip axis toward the blade
-    let (fb, fd) = pose::fist_ops(cfg, hr, gax, v(-1.0, 0.0, 0.2), s);
+    let (fb, fd) = pose::fist(cfg, hr, gax, v(-1.0, 0.0, 0.2), s);
     for part in [fb, fd] {
         f.apply_each(&part);
     }

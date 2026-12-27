@@ -2,11 +2,11 @@
 //! butt braced in the right shoulder, the right hand on the wrist of the stock with a finger by the trigger lever,
 //! the left hand under the fore-stock, and the head tilted onto the stock to sight along the bolt.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{basis, linspace, rot, v, Pair, M3, UP, V3};
+use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::bandit;
 use crate::kits::garb::cloth_noise;
 use crate::kits::limbs::{chain, chain_even};
-use crate::kits::pose::{add_ring, add_strap, sleeve_folds, solve_pose, surface_ring, torso_ops, Joints, Pose};
+use crate::kits::pose::{self, add_ring, add_strap, sleeve_folds, surface_ring, Joints, Pose, Sides};
 use crate::kits::prims::{Blade, Inter, Plane, Skirt};
 use crate::sdf::{add, ops_bounds, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Sphere};
 use crate::{figure, Built, Cfg, Result};
@@ -29,18 +29,18 @@ fn stance(top: f64) -> (Joints, f64, V3) {
         pelvis_rot: v(2.0, 0.0, -16.0),
         chest_rot: v(6.0, 0.0, -14.0),
         head_rot: v(13.0, -15.0, 26.0),
-        ankle: Pair([v(-2.6, 4.0, za), v(2.2, -1.6, za)]),
-        toe: Pair([v(-0.75, -0.65, 0.0), v(0.1, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.6, -0.8, 0.0), v(0.2, -1.0, 0.0)]),
-        hand: Pair([v(-3.0, -5.0, top + 22.0), v(2.0, -7.0, top + 22.0)]),
-        elbow_pole: Pair([v(-1.0, 0.2, -0.5), v(0.3, 0.0, -1.0)]),
+        ankle: Sides(v(-2.6, 4.0, za), v(2.2, -1.6, za)),
+        toe: Sides(v(-0.75, -0.65, 0.0), v(0.1, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.6, -0.8, 0.0), v(0.2, -1.0, 0.0)),
+        hand: Sides(v(-3.0, -5.0, top + 22.0), v(2.0, -7.0, top + 22.0)),
+        elbow_pole: Sides(v(-1.0, 0.2, -0.5), v(0.3, 0.0, -1.0)),
         ..Pose::default()
     };
-    let j0 = solve_pose(&p);
+    let j0 = p.solve();
     p.pelvis = v(0.0, 1.5, top + CROWN - (j0.crown[2] - j0.pelvis[2]));
-    let butt = solve_pose(&p).sh[-1.0] + v(1.05, -1.25, 0.55) * s;
-    p.hand = Pair([butt + aim() * 2.3 * s - UP * 0.5 * s, butt + aim() * 5.5 * s - UP * 0.75 * s]);
-    (solve_pose(&p), g, butt)
+    let butt = p.solve().sh[-1.0] + v(1.05, -1.25, 0.55) * s;
+    p.hand = Sides(butt + aim() * 2.3 * s - UP * 0.5 * s, butt + aim() * 5.5 * s - UP * 0.75 * s);
+    (p.solve(), g, butt)
 }
 
 /// Crossbow from the butt along the aim: (body, details).
@@ -230,7 +230,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (_, top, _) = base_dims(diam);
     let (jt, g, butt) = stance(top);
     let s = jt.s;
-    let (mut ops, mut det) = (torso_ops(&jt, 0.0, 1.06), Vec::new());
+    let (mut ops, mut det) = (pose::torso(&jt, 0.0, 1.06), Vec::new());
     ops.extend(bandit::torso_extra_ops(&jt));
     ops.extend(bandit::garment_ops(&jt, 1.04));
     for sx in [-1.0, 1.0] {

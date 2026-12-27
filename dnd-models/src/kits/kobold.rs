@@ -1,7 +1,7 @@
 //! Kobolds: the figure from a stance, its scaly skin, head and horns, and their gear.
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{basis, frame, interp, linspace, modulo, rot, smoothstep, v, Pair, M3, UP, V3};
-use crate::kits::fur::Capsule;
+use crate::kits::fur::Cap;
 use crate::kits::limbs::FlatCone;
 use crate::kits::prims::{spline_rows, Blade, MuscleSeg};
 use crate::kits::undead::spline;
@@ -232,7 +232,7 @@ fn horn_ops(cfg: &Cfg, c: V3, r: M3) -> Vec<Op> {
         for t in rings {
             let i = (t * (n - 1) as f64) as usize;
             let sg = (pts[i + 1] - pts[i]).unit();
-            let tg = (sg + rng.normal3().perp(sg) * 0.14).unit(); // ring planes a little off square
+            let tg = (sg + rng.normal3(0.0, 1.0).perp(sg) * 0.14).unit(); // ring planes a little off square
             let w = cfg.pick(0.045, 0.12);
             let hgt = cfg.pick(0.075 * (1.0 - 0.55 * t), 0.08);
             ops.push(add(rod(pts[i] - tg * w, pts[i] + tg * w, rs[i] + hgt), if !cfg.fdm { 0.025 } else { 0.04 }));
@@ -250,8 +250,8 @@ fn horn_ops(cfg: &Cfg, c: V3, r: M3) -> Vec<Op> {
 }
 
 /// How much of a region a point is in: 1 inside the capsules, 0 a quarter of their radius outside.
-fn capsule_w(p: V3, caps: &[Capsule]) -> f64 {
-    let one = |&(a, b, r): &Capsule| {
+fn capsule_w(p: V3, caps: &[Cap]) -> f64 {
+    let one = |&(a, b, r): &Cap| {
         let ba = b - a;
         let t = ((p - a).dot(ba) / (ba.dot(ba) + 1e-12)).clamp(0.0, 1.0);
         smoothstep(r * 1.25, r * 0.8, (p - (a + ba * t)).len())
@@ -451,12 +451,12 @@ struct Regions<'a> {
     /// Keeled scales in rows down the back and tail; values: pitch, half angle.
     dors: &'a BodyLine<5>,
     /// Fine granules on head, hands and feet.
-    fine: Vec<Capsule>,
+    fine: Vec<Cap>,
     /// Small scales on the limbs, but not on the trunk.
-    limb: Vec<Capsule>,
-    trunk: Capsule,
+    limb: Vec<Cap>,
+    trunk: Cap,
     /// Flat plates on the snout and brow.
-    snout: Capsule,
+    snout: Cap,
 }
 
 /// Scales graded by region, with medium ones wherever no other kind is. `body` and `head`: origin and axes of the trunk
@@ -1055,7 +1055,7 @@ pub fn build_figure(cfg: &Cfg, stance: &Stance, seed: u64, gear: impl Fn(&mut Fi
     fine.extend([-1.0, 1.0].map(|sx| (legs[sx][2] + v(0.0, 0.0, 0.2), legs[sx][3] + v(0.0, -1.2, -0.2), 0.7)));
     fine.extend([-1.0, 1.0].map(|sx| (arms[sx][1].lerp(arms[sx][2], 0.7), arms[sx][2] + (arms[sx][2] - arms[sx][1]).unit() * 1.4, 0.7)));
     fine.push((tail[(n as f64 * 0.8) as usize], tail[n - 1], 0.6));
-    let mut limb: Vec<Capsule> = [-1.0, 1.0].map(|sx| (legs[sx][0] + v(sx * 0.35, 0.0, 0.0), legs[sx][3], 1.0)).to_vec();
+    let mut limb: Vec<Cap> = [-1.0, 1.0].map(|sx| (legs[sx][0] + v(sx * 0.35, 0.0, 0.0), legs[sx][3], 1.0)).to_vec();
     limb.extend([-1.0, 1.0].map(|sx| (sh[sx].lerp(arms[sx][1], 0.25), arms[sx][2], 0.62)));
     let pv = cfg.choose([0.66, 0.6, 0.44, 0.32, 0.26], [0.85, 0.8, 0.72, 0.66, 0.62]);
     let v_ctrl = [

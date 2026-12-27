@@ -2,6 +2,7 @@
 //! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
 //! `ghoul.py` and `kobold.py`.
 use crate::geom::{interp, modulo, v, M3, V3};
+pub use crate::kits::parts::Slab;
 use crate::sdf::{smax, Prim};
 use std::f64::consts::{PI, TAU};
 
@@ -186,30 +187,6 @@ impl Prim for TricornBrim {
         let round = 0.35 * t;
         let bead = (r - (ro - 0.25 * t)).hypot(q[2] - end) - 0.68 * t; // braid round the rim
         round_edge(sheet + round, dr + round, round).min(bead)
-    }
-}
-
-/// Triangle thickened to t: flat faces, rounded rims.
-pub struct Slab(pub [V3; 3], pub f64);
-
-impl Prim for Slab {
-    fn bbox(&self) -> (V3, V3) {
-        let ([a, b, c], t) = (self.0, V3::splat(self.1));
-        (a.min(b).min(c) - t, a.max(b).max(c) + t)
-    }
-    fn at(&self, p: V3) -> f64 {
-        let [a, b, c] = self.0;
-        let (ba, cb, ac) = (b - a, c - b, a - c);
-        let n = ba.cross(ac);
-        let edges = [(ba, p - a), (cb, p - b), (ac, p - c)];
-        let side = |x: f64| if x == 0.0 { 0.0 } else { x.signum() };
-        let s: f64 = edges.iter().map(|(e, q)| side(e.cross(n).dot(*q))).sum();
-        let d2 = if s < 2.0 {
-            edges.iter().map(|&(e, q)| e * (e.dot(q) / e.dot(e)).clamp(0.0, 1.0) - q).map(|w| w.dot(w)).fold(f64::INFINITY, f64::min)
-        } else {
-            n.dot(p - a).powi(2) / n.dot(n)
-        };
-        d2.sqrt() - self.1 / 2.0
     }
 }
 

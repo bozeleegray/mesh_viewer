@@ -3,10 +3,10 @@
 //! chocolate for a collar and crown, a whisk for a scepter, and on her palm a single truffle that she would like you
 //! to try.
 use crate::bases::base_dims;
-use crate::geom::{basis, interp, linspace, rot, v, Pair, M3, UP, V3};
+use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy::{self, TwistTube};
 use crate::kits::garb::Dress;
-use crate::kits::pose::{self, Pose};
+use crate::kits::pose::{self, Pose, Sides};
 use crate::kits::prims::Blade;
 use crate::kits::undead::{even, spline, taper};
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Ring, Sphere, Tube};
@@ -19,7 +19,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let s = 0.96;
     let g = h + 0.3;
     let pz = g + 15.8 * s;
-    let jt = pose::solve_pose(&Pose {
+    let jt = Pose {
         scale: s,
         pelvis: v(0.0, 0.8, pz),
         pelvis_rot: v(-3.0, 0.0, 4.0),
@@ -27,17 +27,17 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         head_rot: v(9.0, 5.0, 8.0),
         head_scale: 1.0,
         span_mul: 0.84,
-        ankle: Pair([v(-1.6, 0.4, g + 1.3), v(1.6, 1.0, g + 1.3)]),
-        hand: Pair([v(-7.0, -3.2, h + 17.4), v(6.8, -5.6, h + 18.4)]),
-        elbow_pole: Pair([v(-1.0, 0.5, -0.6), v(0.8, 0.4, -1.0)]),
+        ankle: Sides(v(-1.6, 0.4, g + 1.3), v(1.6, 1.0, g + 1.3)),
+        hand: Sides(v(-7.0, -3.2, h + 17.4), v(6.8, -5.6, h + 18.4)),
+        elbow_pole: Sides(v(-1.0, 0.5, -0.6), v(0.8, 0.4, -1.0)),
         ..Pose::default()
-    });
+    }.solve();
     let rc = jt.rc;
     let chest = |x: f64, y: f64, z: f64| jt.chest + rc * (v(x, y, z) * s);
-    let mut ops = pose::torso_ops(&jt, -0.55, 0.84);
+    let mut ops = pose::torso(&jt, -0.55, 0.84);
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 0.82, true));
+        ops.extend(pose::arm(&jt, sx, 0.82, true));
         let q = jt.sh[sx] + UP * 0.1;
         ops.push(add(Ellipsoid(q + v(sx * 0.3, 0.0, 0.0), v(1.9, 1.8, 1.75), M3::ID), 0.3)); // puffed sleeve
         if !cfg.fdm {
@@ -91,7 +91,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(even(&arc(1.5, 1.05, 0.9, 1.5, 9), 0.8), 0.3)); // fill the gaps between the roots of the splinters
     }
     // head: sharp cheeks, thin arched brows, piled hair
-    let (hb, hd) = pose::head_ops(cfg, &jt, true, false, 0.86, false);
+    let (hb, hd) = pose::head(cfg, &jt, true, false, 0.86, false);
     let p = |x: f64, y: f64, z: f64| jt.on_head(v(x, y, z));
     let (r, hs) = (jt.rh, jt.hs);
     ops.extend(hb);
@@ -135,7 +135,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let n0 = det.len();
     let hr = jt.hand[-1.0];
     let ax = v(-0.05, -0.05, 1.0).unit();
-    let (fb, fd) = pose::fist_ops(cfg, hr, ax, v(-1.0, 0.3, 0.0), 0.86);
+    let (fb, fd) = pose::fist(cfg, hr, ax, v(-1.0, 0.3, 0.0), 0.86);
     det.extend(fb);
     det.extend(fd);
     let top = hr + ax * 5.4;
@@ -159,7 +159,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     candy::stout_ops(cfg, &mut det[n0..]);
     // the truffle
     let hl = jt.hand[1.0];
-    det.extend(pose::open_hand_ops(cfg, hl, v(0.35, -1.0, 0.1), UP, 0.95, 1.0));
+    det.extend(pose::open_hand(cfg, hl, v(0.35, -1.0, 0.1), UP, 0.95, 1.0));
     let tr = hl + v(0.15, -0.5, 1.35);
     det.push(add(candy::sugar(Sphere(tr, 1.3), 3, 0.07), 0.1));
     det.push(add(candy::coat(Sphere(tr, 1.32), 0.2, tr[2] + 0.35, 0.8, 6, 2, (tr[0], tr[1])), 0.03));

@@ -200,9 +200,9 @@ fn body(cfg: &Cfg, base: &Field, rng: &mut Rng, seed: u64) -> Field {
     }
     let quiet: Vec<_> = paws.iter().map(|&(c, d, u)| (c + u * 0.6, c + d * 2.4 + u * 0.4, 1.7)).collect();
     stripes(cfg, &mut f);
-    let mut regs = vec![LockFur::fitted(cfg, &[(SPINE[0], SPINE[4], 4.6)], v(0.0, 0.9, -0.4), 0.7, 2.0, 0.08, seed)];
-    regs.extend(limbs.iter().enumerate().map(|(i, &(a, b, r))| LockFur::fitted(cfg, &[(a, b, r)], (b - a).unit() + v(0.0, 0.2, 0.0), 0.6, 1.6, 0.07, seed + 3 + i as u64)));
-    fur_pass(&mut f, &regs, &LockFur::fitted(cfg, &[], v(0.0, 0.5, -0.8), 0.6, 1.7, 0.1, seed + 2), &quiet, 0.55);
+    let mut regs = vec![LockFur::new(cfg, vec![(SPINE[0], SPINE[4], 4.6)], v(0.0, 0.9, -0.4), 0.7, 2.0, 0.08, seed)];
+    regs.extend(limbs.iter().enumerate().map(|(i, &(a, b, r))| LockFur::new(cfg, vec![(a, b, r)], (b - a).unit() + v(0.0, 0.2, 0.0), 0.6, 1.6, 0.07, seed + 3 + i as u64)));
+    fur_pass(&mut f, &regs, &LockFur::new(cfg, vec![], v(0.0, 0.5, -0.8), 0.6, 1.7, 0.1, seed + 2), &quiet, 0.55);
     f.apply_ops(&det);
     let tip = cfg.pick(0.36, 0.56);
     for (i, y) in linspace(-9.8, -5.4, 5).enumerate() {
@@ -230,7 +230,7 @@ fn head(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
     ops.push(add(limb(&[l.p(v(0.0, 0.6, -0.1)), l.p(v(0.0, 2.0, -0.2))], &[2.7, 2.7], 2), 0.9));
     f.apply_ops(&ops);
     let quiet = [(l.p(v(0.0, -1.5, -0.2)), l.p(v(0.0, -3.0, -0.4)), 2.2)];
-    fur_pass(f, &[], &LockFur::fitted(cfg, &[], l.r * v(0.0, 1.0, -0.2), 0.5, 1.4, 0.09, 71), &quiet, 0.45);
+    fur_pass(f, &[] as &[LockFur], &LockFur::new(cfg, vec![], l.r * v(0.0, 1.0, -0.2), 0.5, 1.4, 0.09, 71), &quiet, 0.45);
     let r = cfg.pick(0.2, 0.3);
 
     // bars of the face, laid on the surface

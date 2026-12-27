@@ -2,10 +2,10 @@
 //! knows which cupboard the trouble came out of. He holds up a dripping ladle like a scepter and balances a tray of
 //! the morning's sweets on his other hand.
 use crate::bases::base_dims;
-use crate::geom::{basis, interp, linspace, rot, v, Pair, M3, UP, V3};
+use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy::{self, TwistTube};
 use crate::kits::garb::{apron_ops, Dress};
-use crate::kits::pose::{self, Pose};
+use crate::kits::pose::{self, Pose, Sides};
 use crate::kits::prims::Disc;
 use crate::kits::undead::{spline, taper};
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Ring, Sphere, Tube};
@@ -18,24 +18,24 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let s = 0.94;
     let g = h + 0.35;
     let za = g + 1.35 * s;
-    let jt = pose::solve_pose(&Pose {
+    let jt = Pose {
         scale: s,
         pelvis: v(0.0, 0.8, g + 15.0 * s),
         pelvis_rot: v(-4.0, 0.0, 0.0),
         chest_rot: v(-6.0, 0.0, 6.0),
         head_rot: v(2.0, 0.0, 6.0),
         head_scale: 1.18,
-        ankle: Pair([v(-2.6, 0.0, za), v(2.6, 1.2, za)]),
-        toe: Pair([v(-0.35, -1.0, 0.0), v(0.45, -1.0, 0.0)]),
-        hand: Pair([v(-7.0, -3.4, h + 23.6), v(5.8, -4.3, h + 19.4)]),
-        elbow_pole: Pair([v(-1.0, 0.2, -0.7), v(0.7, 0.2, -1.0)]),
+        ankle: Sides(v(-2.6, 0.0, za), v(2.6, 1.2, za)),
+        toe: Sides(v(-0.35, -1.0, 0.0), v(0.45, -1.0, 0.0)),
+        hand: Sides(v(-7.0, -3.4, h + 23.6), v(5.8, -4.3, h + 19.4)),
+        elbow_pole: Sides(v(-1.0, 0.2, -0.7), v(0.7, 0.2, -1.0)),
         ..Pose::default()
-    });
-    let mut ops = pose::torso_ops(&jt, 1.6, 1.08);
+    }.solve();
+    let mut ops = pose::torso(&jt, 1.6, 1.08);
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.28, true));
-        ops.extend(pose::leg_ops(&jt, sx, 1.15));
+        ops.extend(pose::arm(&jt, sx, 1.28, true));
+        ops.extend(pose::leg(&jt, sx, 1.15));
         let (b, d) = pose::boot_ops(&jt, sx, false, 0.42, g);
         ops.extend(b);
         det.extend(d);
@@ -70,7 +70,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             det.push(add(Sphere(belly + v(sx * 1.25, 0.05 - y, z), 0.42), 0.05));
         }
     }
-    let (hb, hd) = pose::head_ops(cfg, &jt, true, true, 1.12, false);
+    let (hb, hd) = pose::head(cfg, &jt, true, true, 1.12, false);
     let p = |x: f64, y: f64, z: f64| jt.on_head(v(x, y, z));
     let (r, hs) = (jt.rh, jt.hs);
     ops.extend(hb);
@@ -102,7 +102,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let n0 = det.len();
     let hr = jt.hand[-1.0];
     let ax = v(-0.1, -0.16, 1.0).unit();
-    let (fb, fd) = pose::fist_ops(cfg, hr, ax, v(-1.0, 0.3, 0.0), s);
+    let (fb, fd) = pose::fist(cfg, hr, ax, v(-1.0, 0.3, 0.0), s);
     det.extend(fb);
     det.extend(fd);
     let e = hr + ax * 6.4;
@@ -122,7 +122,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // tray on the left hand
     let hl = jt.hand[1.0];
-    det.extend(pose::open_hand_ops(cfg, hl, v(0.25, -1.0, 0.1), UP, s, 1.0));
+    det.extend(pose::open_hand(cfg, hl, v(0.25, -1.0, 0.1), UP, s, 1.0));
     let tc = hl + v(-0.1, -0.3, 1.0);
     let level = v(0.03, 0.03, 1.0).unit();
     let on = |x: f64, y: f64, z: f64| tc + v(x, y, z + 0.4);

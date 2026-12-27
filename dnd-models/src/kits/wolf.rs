@@ -2,7 +2,7 @@
 use crate::geom::{rot, v, M3, V3};
 use crate::kits::fur::Head;
 use crate::kits::limbs::FlatCone;
-use crate::kits::{fur, parts};
+use crate::kits::parts;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 
@@ -11,7 +11,7 @@ use crate::Cfg;
 /// dewclaw on the inner side of a forepaw; digital and a heart-shaped metacarpal pad when the sole
 /// shows. Returns (body ops, detail ops).
 pub fn paw_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, pads: bool) -> (Vec<Op>, Vec<Op>) {
-    let m = fur::paw_frame(f, u);
+    let m = parts::paw_frame(f, u);
     let p = |q: V3| c + m * q * s;
     let (mut body, mut det) = (Vec::new(), Vec::new());
     body.push(add(Ellipsoid(p(v(0.0, -0.15, 0.55)), v(0.72, 0.98, 0.55) * s, m), 0.0));

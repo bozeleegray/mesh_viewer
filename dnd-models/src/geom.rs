@@ -1,5 +1,5 @@
 //! Points and rotations. Millimeters, Z up; figures face -Y, x > 0 is their left side.
-use std::ops::{Add, AddAssign, Div, Index, Mul, Neg, Sub};
+use std::ops::{Add, AddAssign, Div, Index, IndexMut, Mul, Neg, Sub};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct V3(pub [f64; 3]);
@@ -51,6 +51,11 @@ impl Index<usize> for V3 {
     type Output = f64;
     fn index(&self, i: usize) -> &f64 {
         &self.0[i]
+    }
+}
+impl IndexMut<usize> for V3 {
+    fn index_mut(&mut self, i: usize) -> &mut f64 {
+        &mut self.0[i]
     }
 }
 impl Add for V3 {

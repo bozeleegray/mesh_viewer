@@ -1,4 +1,4 @@
-//! Lean human anatomy, heads, masks, gripping hands, clothing, a scimitar and a tricorn. From `detailed/bandit_kit.py` and
+//! Lean human anatomy, heads, masks, gripping hands, clothing and a tricorn. From `detailed/bandit_kit.py` and
 //! `detailed/bandit_captain.py`; joints as in `kits::pose`.
 use crate::geom::{basis, frame, linspace, rot, v, M3, UP, V3};
 pub use crate::kits::human::grip_ops;
@@ -320,32 +320,6 @@ pub fn garment_details(cfg: &Cfg, f: &mut Field, jt: &Joints, seams: bool, back_
             f.sub(rod(a, b, r * s), 0.12 * s);
         }
     }
-}
-
-/// Scimitar with its grip centre at c, blade along ax (curving away from `flat` x ax), flat face normal flat.
-pub fn scimitar_ops(cfg: &Cfg, c: V3, ax: V3, flat: V3, length: f64, s: f64) -> Vec<Op> {
-    let ax = ax.unit();
-    let n = (flat - ax * flat.dot(ax)).unit();
-    let vv = n.cross(ax); // edge side (the blade curves toward -v: the convex edge leads)
-    let rh = cfg.r_haft(0.45);
-    let t = cfg.pick(0.68, 1.15);
-    let g0 = c + ax * 1.15 * s;
-    let (mut pts, mut hw) = (Vec::new(), Vec::new());
-    for u in linspace(0.0, 1.0, 10) {
-        pts.push(g0 + ax * length * u * s - vv * 1.3 * u * u * s);
-        hw.push(((0.45 + 0.25 * (PI * (u / 0.8).min(1.0) * 0.85).sin()) * (1.0 - u.powi(6))).max(cfg.pick(0.34, 0.55)) * s);
-    }
-    let mut ops = vec![add(Cone(c - ax * 1.1 * s, g0, rh * 0.95, rh), 0.0), add(Blade::new(&pts, &hw, t, n), 0.05)];
-    let rq = cfg.r_feature(0.34) * s;
-    // S-quillons
-    ops.extend(chain_even(&[g0 + vv * 1.3 * s - ax * 0.35 * s, g0 + vv * 0.6 * s, g0 - vv * 0.6 * s, g0 - vv * 1.2 * s - ax * 0.4 * s], rq, 0.06));
-    // pommel
-    ops.push(add(Ellipsoid(c - ax * 1.25 * s, v(0.48, 0.48, 0.62) * s, basis(ax, vv)), 0.08));
-    // back ridge (false edge line)
-    for sg in [-1.0, 1.0] {
-        ops.push(add(rod(pts[1] + n * sg * (0.5 * t - 0.05) - vv * 0.1 * s, pts[6] + n * sg * (0.5 * t - 0.05) - vv * 0.15 * s, 0.08 * s), 0.04));
-    }
-    ops
 }
 
 pub fn tricorn_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, Vec<Op>) {

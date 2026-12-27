@@ -3,7 +3,7 @@
 //! wind-cut snow, cracks, paw prints and a pressure ridge of slabs.
 use crate::bases::base_dims;
 use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
-use crate::kits::fur::{catmull, frame_at, fur_pass, limb_regions, spline_regions, Capsule, LockFur};
+use crate::kits::fur::{catmull, frame_at, fur_pass, limb_regions, spline_regions, Cap, LockFur};
 use crate::kits::place::{finish, frame, Local};
 use crate::noise::Noise2;
 use crate::rng::Rng;
@@ -59,7 +59,7 @@ fn bear(cfg: &Cfg, f: &mut Field, seed: u64) -> f64 {
     let im = (0.045 * n) as usize;
     ops.push(add(Ellipsoid(pts[im] + hz * 0.35, v(1.15, 2.6, 0.95), rot_head), 0.6)); // straight bridge of the nose
     let mut paws: Vec<(V3, M3, bool, bool)> = Vec::new();
-    let mut segs: Vec<Capsule> = Vec::new();
+    let mut segs: Vec<Cap> = Vec::new();
     let g = ICE;
     for (y, front) in [(-6.2, true), (8.6, false)] {
         for sx in [-1.0, 1.0] {
@@ -98,11 +98,11 @@ fn bear(cfg: &Cfg, f: &mut Field, seed: u64) -> f64 {
     // coat: close on the head, long and dense on the neck, belly and backs of the legs
     let mut reg = spline_regions(cfg, &pts, &u, profile, &[(0.0, 0.1, 0.32, 0.55, 0.04), (0.1, 0.21, 0.5, 0.95, 0.09), (0.21, 0.36, 1.05, 2.3, 0.2), (0.36, 0.55, 1.3, 2.5, 0.19)], seed, 3, 0.45);
     reg.extend(spline_regions(cfg, &pts, &u, profile, &[(0.55, 0.72, 1.3, 2.5, 0.19), (0.72, 0.93, 1.1, 2.1, 0.19)], seed + 9, 3, 0.0)); // locks lie along the falling line of the rump
-    reg.push(LockFur::fitted(cfg, &[(above(0.0, 13.4, 11.4), above(0.0, 13.9, 8.4), 3.6)], v(0.0, 0.25, -1.0).unit(), 1.1, 2.2, 0.19, seed + 40)); // hanging down over the rump
+    reg.push(LockFur::new(cfg, vec![(above(0.0, 13.4, 11.4), above(0.0, 13.9, 8.4), 3.6)], v(0.0, 0.25, -1.0).unit(), 1.1, 2.2, 0.19, seed + 40)); // hanging down over the rump
     reg.extend(limb_regions(cfg, &segs, seed + 50, 1.1, 2.2, 0.2));
-    let feet: Vec<Capsule> = paws.iter().map(|&(p, r, _, _)| (p + r * v(0.0, 0.6, 1.6), p + r * v(0.0, -2.2, 0.0), 2.0)).collect();
+    let feet: Vec<Cap> = paws.iter().map(|&(p, r, _, _)| (p + r * v(0.0, 0.6, 1.6), p + r * v(0.0, -2.2, 0.0), 2.0)).collect();
     reg.extend(limb_regions(cfg, &feet, seed + 70, 0.5, 0.9, 0.08));
-    let default = LockFur::fitted(cfg, &[], v(0.0, 0.8, -0.55), 1.2, 2.2, 0.19, seed + 90);
+    let default = LockFur::new(cfg, Vec::new(), v(0.0, 0.8, -0.55), 1.2, 2.2, 0.19, seed + 90);
     fur_pass(f, &reg, &default, &[(pts[0], pts[im], 1.0)], 1.3);
     // toes, claws and pads
     for &(p, r, front, raised) in &paws {

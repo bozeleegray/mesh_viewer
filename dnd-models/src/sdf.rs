@@ -405,6 +405,11 @@ impl Field {
         }
     }
 
+    /// Apply one part of a list now, as `add` and `sub` do.
+    pub fn apply_op(&mut self, op: &Op) {
+        self.apply(&*op.prim, op.cut, op.k, 0.0);
+    }
+
     /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
     pub fn blur(&mut self, sigma: f64) {
         let radius = (4.0 * sigma + 0.5) as usize;

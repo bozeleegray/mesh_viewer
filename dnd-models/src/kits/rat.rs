@@ -1,6 +1,6 @@
 //! Parts of the rats (giant rat, wererat): head, ears, long hind feet and the scaly tail.
 use crate::geom::{basis, modulo, rot, v, M3, UP, V3};
-use crate::kits::fur;
+use crate::kits::parts;
 use crate::kits::fur::Head;
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere};
 use crate::Cfg;
@@ -9,7 +9,7 @@ use std::f64::consts::PI;
 /// Plantigrade hind foot: long sole from the heel forward along f, five toes (inner one short,
 /// middle three longest), claws. Returns (body ops, detail ops).
 pub fn foot_ops(cfg: &Cfg, heel: V3, f: V3, length: f64, width: f64) -> (Vec<Op>, Vec<Op>) {
-    let m = fur::paw_frame(f, UP);
+    let m = parts::paw_frame(f, UP);
     let p = |q: V3| heel + m * q;
     let (mut body, mut det) = (Vec::new(), Vec::new());
     body.push(add(Cone(p(v(0.0, 0.25, 0.42)), p(v(0.0, length * 0.72, 0.3)), 0.42, width * 0.42), 0.2)); // sole

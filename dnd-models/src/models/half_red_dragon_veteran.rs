@@ -2,8 +2,8 @@
 //! striding over scorched flagstones with a longsword raised high behind the right shoulder for a cut and the left
 //! hand thrust forward wreathed in fire, swept-back horns rising from a scaled brow.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{linspace, v, Pair, M3, UP, V3};
-use crate::kits::pose::Pose;
+use crate::geom::{linspace, v, M3, UP, V3};
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::{claws, pose, parts};
 use crate::mesh::largest;
 use crate::noise::Noise3;
@@ -29,35 +29,35 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         head_scale: 0.95,
         arm_mul: 1.0,
         leg_mul: 1.0,
-        ankle: Pair([v(-2.8, 3.2, zz(1.4)), v(2.2, -3.4, zz(1.4))]),
-        toe: Pair([v(-0.4, -0.9, 0.0), v(0.1, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.3, -1.0, 0.0), v(0.2, -1.0, 0.0)]),
-        hand: Pair([v(-3.6, 2.6, zz(21.2)), v(3.0, -6.0, zz(15.8))]),
-        elbow_pole: Pair([v(-1.0, 0.4, -0.2), v(1.0, 0.2, -0.8)]),
+        ankle: Sides(v(-2.8, 3.2, zz(1.4)), v(2.2, -3.4, zz(1.4))),
+        toe: Sides(v(-0.4, -0.9, 0.0), v(0.1, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.3, -1.0, 0.0), v(0.2, -1.0, 0.0)),
+        hand: Sides(v(-3.6, 2.6, zz(21.2)), v(3.0, -6.0, zz(15.8))),
+        elbow_pole: Sides(v(-1.0, 0.4, -0.2), v(1.0, 0.2, -0.8)),
         ..Pose::default()
     };
-    let jt = pose::solve_pose(&pose);
+    let jt = pose.solve();
     let (s, rc, rp) = (jt.s, jt.rc, jt.rp);
-    let mut ops = pose::torso_ops(&jt, 0.0, 1.12);
+    let mut ops = pose::torso(&jt, 0.0, 1.12);
     let mut det = Vec::new();
     let chest = jt.chest;
     let (fwd_c, up_c) = (rc * v(0.0, -1.0, 0.0), rc * UP);
     ops.push(add(Ellipsoid(chest + fwd_c * 0.6 * s - up_c * 0.2, v(2.85, 2.3, 2.6) * s, rc), 0.4)); // breastplate
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.18, false));
-        ops.extend(pose::leg_ops(&jt, sx, 1.14));
+        ops.extend(pose::arm(&jt, sx, 1.18, false));
+        ops.extend(pose::leg(&jt, sx, 1.14));
         let (bb, bd) = pose::boot_ops(&jt, sx, false, 0.5, top);
         ops.extend(bb);
         det.extend(bd);
     }
-    let (hb, hd) = pose::head_ops(cfg, &jt, false, false, 1.15, false);
+    let (hb, hd) = pose::head(cfg, &jt, false, false, 1.15, false);
     let p = |q: V3| jt.on_head(q);
     ops.extend(hb);
     det.extend(hd);
     // sword raised behind the right shoulder, two-handed? no: right hand, blade angled back for a cut
     let hr = jt.hand[-1.0];
     let bax = v(0.35, 0.55, 0.75).unit(); // pommel -> tip direction
-    let (fb, fd) = pose::fist_ops(cfg, hr, -bax, v(-1.0, 0.0, 0.0), s * 1.12);
+    let (fb, fd) = pose::fist(cfg, hr, -bax, v(-1.0, 0.0, 0.0), s * 1.12);
     ops.extend(fb);
     det.extend(fd);
     let tip = hr + bax * 12.0;

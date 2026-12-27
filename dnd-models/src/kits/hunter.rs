@@ -1,14 +1,14 @@
 //! The village hunter who stalks forward with a strung shortbow: body, leather jerkin, fur mantle, quiver, belt gear and
 //! forest floor. What is worn on the head, and whether rabbits hang at the hip, is up to the model. From `detailed/hunter.py`.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{basis, linspace, v, Pair, M3, UP, V3};
+use crate::geom::{basis, linspace, v, M3, UP, V3};
 use crate::kits::fur::{patch, FurRegion};
 use crate::kits::garb::{arrow_ops, bow_ops, cloth_noise, quiver_ops, rabbit_ops};
 use crate::kits::limbs::{chain, chain_even, FlatCone};
 use crate::kits::place::Union;
-use crate::kits::pose::{add_strap, arm_ops, boot_ops, fist_ops, leg_ops, sleeve_folds, solve_pose, surface_ring, torso_ops, Joints, Pose};
+use crate::kits::pose::{self, add_strap, boot_ops, sleeve_folds, surface_ring, Joints, Pose, Sides};
 use crate::kits::prims::{Diff, Inter, Plane, Skirt};
-use crate::kits::{bandit, fur::Capsule};
+use crate::kits::{bandit, fur::Cap};
 use crate::rng::Rng;
 use crate::sdf::{add, ops_bounds, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere};
 use crate::{Cfg, Manifold, Result};
@@ -26,14 +26,14 @@ fn pose(top: f64) -> (Pose, f64) {
         pelvis_rot: v(6.0, 0.0, -12.0),
         chest_rot: v(8.0, 0.0, 20.0),
         head_rot: v(-6.0, 0.0, -12.0),
-        ankle: Pair([v(-2.6, 4.4, za + 0.15), v(2.9, -4.6, za)]),
-        toe: Pair([v(-0.35, -0.95, 0.0), v(0.2, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.15, -1.0, 0.0), v(0.2, -1.0, 0.0)]),
-        hand: Pair([v(1.0, -4.2, top + 14.0), v(5.0, -6.4, top + 13.6)]),
-        elbow_pole: Pair([v(-1.0, 0.6, -0.4), v(1.0, 0.2, -0.4)]),
+        ankle: Sides(v(-2.6, 4.4, za + 0.15), v(2.9, -4.6, za)),
+        toe: Sides(v(-0.35, -0.95, 0.0), v(0.2, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.15, -1.0, 0.0), v(0.2, -1.0, 0.0)),
+        hand: Sides(v(1.0, -4.2, top + 14.0), v(5.0, -6.4, top + 13.6)),
+        elbow_pole: Sides(v(-1.0, 0.6, -0.4), v(1.0, 0.2, -0.4)),
         ..Pose::default()
     };
-    let j0 = solve_pose(&p);
+    let j0 = p.solve();
     p.pelvis = v(0.0, 0.6, top + CROWN - (j0.crown[2] - j0.pelvis[2]));
     (p, g)
 }
@@ -359,7 +359,7 @@ fn fox_tail(cfg: &Cfg, f: &mut Field, q: V3, d: V3, seed: u64) {
     let pts: Vec<V3> = linspace(0.0, 1.0, 9).map(|t| q + d * (0.5 + 0.9 * (PI * t * 0.8).sin()) - UP * 4.3 * t + tg * 0.7 * t * t).collect();
     let rr = [0.6, 0.9, 1.05, 1.1, 1.05, 0.95, 0.82, 0.68, 0.55];
     f.apply_each(&chain(&pts, &rr, 0.25));
-    let caps: Vec<Capsule> = (0..7).map(|i| (pts[i], pts[i + 1], rr[i] + 0.6)).collect();
+    let caps: Vec<Cap> = (0..7).map(|i| (pts[i], pts[i + 1], rr[i] + 0.6)).collect();
     patch(f, &FurRegion::new(&caps, -UP, 0.34, 3.4, 0.12, seed + 31), &[], 0.6);
     f.add(Ring(pts[0] - UP * 0.15, (pts[1] - pts[0]).unit(), 0.5, cfg.r_feature(0.18)), 0.04);
     // binding
@@ -370,7 +370,7 @@ pub fn build(cfg: &Cfg, seed: u64, hat: impl Fn(&Cfg, &Joints) -> (Vec<Op>, Vec<
     let diam = 25.0;
     let (_, top, _) = base_dims(diam);
     let (mut p, g) = pose(top);
-    let mut jt = solve_pose(&p);
+    let mut jt = p.solve();
     let s = jt.s;
     // bow in the left hand, arrow nocked, right hand on the string; top limb canted back toward the shoulder, so the arrow
     // points forward and down
@@ -387,18 +387,18 @@ pub fn build(cfg: &Cfg, seed: u64, hat: impl Fn(&Cfg, &Joints) -> (Vec<Op>, Vec<
     let ad = (rest - nock).unit();
     let arrow = arrow_ops(cfg, nock - ad * 0.1, ad, (rest - nock).len() + 3.4, 1.0, false, seed, true, true);
     let draw = nock + b_back * 0.75 - b_up * 0.05; // fingers hooked on the string at the nock
-    let (fist_l, fist_l_det) = fist_ops(cfg, grip, b_up, v(0.6, 0.0, 0.0) - b_back, s * 0.95);
-    let (fist_r, fist_r_det) = fist_ops(cfg, draw, b_up, b_back - v(0.4, 0.0, 0.0), s * 0.9);
-    p.hand = Pair([draw + b_back * 0.3, grip]);
-    let j2 = solve_pose(&p);
-    jt.elbow = Pair([j2.elbow[-1.0], jt.elbow[1.0]]);
-    jt.wrist = Pair([j2.wrist[-1.0], jt.wrist[1.0]]);
-    jt.hand = Pair([j2.hand[-1.0], grip]);
+    let (fist_l, fist_l_det) = pose::fist(cfg, grip, b_up, v(0.6, 0.0, 0.0) - b_back, s * 0.95);
+    let (fist_r, fist_r_det) = pose::fist(cfg, draw, b_up, b_back - v(0.4, 0.0, 0.0), s * 0.9);
+    p.hand = Sides(draw + b_back * 0.3, grip);
+    let j2 = p.solve();
+    jt.elbow = Sides(j2.elbow[-1.0], jt.elbow[1.0]);
+    jt.wrist = Sides(j2.wrist[-1.0], jt.wrist[1.0]);
+    jt.hand = Sides(j2.hand[-1.0], grip);
 
-    let (mut ops, mut det) = (torso_ops(&jt, 0.0, 1.0), Vec::new());
+    let (mut ops, mut det) = (pose::torso(&jt, 0.0, 1.0), Vec::new());
     for sx in [-1.0, 1.0] {
-        ops.extend(arm_ops(&jt, sx, 1.15, false));
-        ops.extend(leg_ops(&jt, sx, 1.08));
+        ops.extend(pose::arm(&jt, sx, 1.15, false));
+        ops.extend(pose::leg(&jt, sx, 1.08));
         let (b, d) = boot_ops(&jt, sx, true, 0.42, g);
         ops.extend(b);
         det.extend(d);

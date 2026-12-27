@@ -2,9 +2,9 @@
 //! charging forward out of a mud wallow with a heavy maul swung up over its right shoulder and its left fist driving
 //! forward, a bristling mane down its spine, its torn clothes hanging off it.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{linspace, rot, v, Pair, M3, UP, V3};
+use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::fur::LockFur;
-use crate::kits::pose::Pose;
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::{boar, fur, pose};
 use crate::mesh::largest;
 use crate::rng::Rng;
@@ -28,18 +28,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         span_mul: 1.08,
         head_scale: 1.0,
         leg_mul: 0.88,
-        ankle: Pair([v(-2.6, -3.4, z0(1.8)), v(2.6, 4.6, z0(1.8))]),
-        toe: Pair([v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        hand: Pair([v(-3.6, -0.6, z0(20.2)), v(2.6, -8.4, z0(14.0))]),
-        elbow_pole: Pair([v(-1.0, -0.4, -0.6), v(0.6, 0.4, -0.8)]),
+        ankle: Sides(v(-2.6, -3.4, z0(1.8)), v(2.6, 4.6, z0(1.8))),
+        toe: Sides(v(-0.2, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        hand: Sides(v(-3.6, -0.6, z0(20.2)), v(2.6, -8.4, z0(14.0))),
+        elbow_pole: Sides(v(-1.0, -0.4, -0.6), v(0.6, 0.4, -0.8)),
         ..Pose::default()
     };
-    let jt = pose::solve_pose(&pose);
+    let jt = pose.solve();
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
     let pc = |q: V3| jt.chest + rc * (q * s);
-    let mut ops = pose::torso_ops(&jt, 1.0, 1.3);
+    let mut ops = pose::torso(&jt, 1.0, 1.3);
     ops.extend([
         add(Ellipsoid(pc(v(0.0, 1.2, 2.2)), v(3.0, 2.2, 2.2) * s, rc), 0.9),   // neck hump
         add(Ellipsoid(pc(v(0.0, -1.3, -2.2)), v(2.9, 2.6, 2.4) * s, rc), 0.9), // a heavy pig's gut
@@ -54,8 +54,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut det = Vec::new();
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.25, false));
-        ops.extend(pose::leg_ops(&jt, sx, 1.25));
+        ops.extend(pose::arm(&jt, sx, 1.25, false));
+        ops.extend(pose::leg(&jt, sx, 1.25));
         let (sh_, el_) = (jt.sh[sx], jt.elbow[sx]);
         ops.push(add(Ellipsoid(sh_ + (el_ - sh_) * 0.5, v(0.9, 0.9, 1.4) * s, fz(el_ - sh_)), 0.4)); // biceps
         let (hp_, kn_) = (jt.hip[sx], jt.knee[sx]);
@@ -69,7 +69,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         for a in [-1.0, 1.0] {
             ops.push(add(Ellipsoid(fc + tf * 0.6 + sd * a * 0.45 + v(0.0, 0.0, -0.1), v(0.5, 0.85, 0.6), M3([sd, tf, UP])), 0.1));
         }
-        let (fb, fd) = pose::fist_ops(
+        let (fb, fd) = pose::fist(
             cfg,
             jt.hand[sx],
             if sx == 1.0 { v(sx * 0.3, -0.2, 1.0).unit() } else { v(0.3, 0.7, 0.7).unit() },
@@ -123,15 +123,15 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // locks lying down the chest, arms and legs, close on the shins
     let mut regions =
         vec![
-            LockFur::new(&[(head.muzzle.0, head.muzzle.1, 1.3)], hr * v(0.0, 1.0, 0.25), 0.22, 0.4, 0.05, seed),
-            LockFur::new(&[(head.brow, head.skull, 2.0)], hr * v(0.0, 1.0, 0.3), 0.3, 0.6, 0.09, seed + 1),
-            LockFur::new(&[(pc(v(0.0, 1.5, 2.5)), jt.pelvis + rp * v(0.0, 1.4, 0.0), 3.0)], rc * v(0.0, 0.5, -1.0), 0.4, 1.3, 0.17, seed + 3)
+            LockFur::plain(&[(head.muzzle.0, head.muzzle.1, 1.3)], hr * v(0.0, 1.0, 0.25), 0.22, 0.4, 0.05, seed),
+            LockFur::plain(&[(head.brow, head.skull, 2.0)], hr * v(0.0, 1.0, 0.3), 0.3, 0.6, 0.09, seed + 1),
+            LockFur::plain(&[(pc(v(0.0, 1.5, 2.5)), jt.pelvis + rp * v(0.0, 1.4, 0.0), 3.0)], rc * v(0.0, 0.5, -1.0), 0.4, 1.3, 0.17, seed + 3)
                 .strands(cfg, seed + 3, 0.8, 0.26),
-            LockFur::new(&[(pc(v(0.0, -1.5, 1.5)), pc(v(0.0, -1.6, -2.4)), 2.6)], v(0.0, 0.2, -1.0), 0.38, 1.1, 0.13, seed + 4),
+            LockFur::plain(&[(pc(v(0.0, -1.5, 1.5)), pc(v(0.0, -1.6, -2.4)), 2.6)], v(0.0, 0.2, -1.0), 0.38, 1.1, 0.13, seed + 4),
         ];
     for sx in [-1.0, 1.0] {
         regions.extend([
-            LockFur::new(
+            LockFur::plain(
                 &[(jt.sh[sx], jt.wrist[sx], 1.6)],
                 (jt.wrist[sx] - jt.sh[sx]).unit(),
                 0.32,
@@ -139,11 +139,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 0.11,
                 (seed + 5).wrapping_add_signed(sx as i64),
             ),
-            LockFur::new(&[(jt.hip[sx], jt.knee[sx], 2.0)], v(0.0, 0.1, -1.0), 0.36, 1.0, 0.12, (seed + 8).wrapping_add_signed(sx as i64)),
-            LockFur::new(&[(jt.knee[sx], jt.ankle[sx], 1.4)], v(0.0, 0.05, -1.0), 0.26, 0.5, 0.06, (seed + 11).wrapping_add_signed(sx as i64)),
+            LockFur::plain(&[(jt.hip[sx], jt.knee[sx], 2.0)], v(0.0, 0.1, -1.0), 0.36, 1.0, 0.12, (seed + 8).wrapping_add_signed(sx as i64)),
+            LockFur::plain(&[(jt.knee[sx], jt.ankle[sx], 1.4)], v(0.0, 0.05, -1.0), 0.26, 0.5, 0.06, (seed + 11).wrapping_add_signed(sx as i64)),
         ]);
     }
-    let body_fur = LockFur::new(&[], v(0.0, 0.6, -0.8), 0.4, 1.3, 0.14, seed + 14).strands(cfg, seed + 14, 0.8, 0.26);
+    let body_fur = LockFur::plain(&[], v(0.0, 0.6, -0.8), 0.4, 1.3, 0.14, seed + 14).strands(cfg, seed + 14, 0.8, 0.26);
     let mut quiet = vec![(head.muzzle.1, head.muzzle.1 + hr * v(0.0, 0.6, 0.0), 1.0), (head.jaw.0, head.jaw.1, 0.6)];
     quiet.extend([-1.0, 1.0].into_iter().map(|sx| (jt.hand[sx], jt.hand[sx] + v(0.0, 0.0, 0.01), 1.4)).collect::<Vec<_>>());
     quiet.extend([-1.0, 1.0].into_iter().map(|sx| (jt.ankle[sx], jt.ankle[sx] - v(0.0, 0.0, 1.5), 1.2)).collect::<Vec<_>>());
@@ -166,7 +166,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let Some(tp) = fur::first_hit(&f, o, d, 9.0) else { continue };
         // three rows, the middle one longest
         for lat in [-0.4, 0.0, 0.4] {
-            let dd = (down * 0.75 + d * 0.65 + rng.normal3() * 0.1 + rc * v(lat * 0.6, 0.0, 0.0)).unit();
+            let dd = (down * 0.75 + d * 0.65 + rng.normal3(0.0, 1.0) * 0.1 + rc * v(lat * 0.6, 0.0, 0.0)).unit();
             let ln = (1.8 - 0.8 * t) * (if lat == 0.0 { 1.0 } else { 0.7 }) + rng.uniform(-0.15, 0.2);
             let q0 = tp + rc * v(lat, 0.0, 0.0) - d * 0.3;
             f.add(Cone(q0, q0 + dd * ln, br + 0.08, cfg.r_feature(0.3)), 0.12);

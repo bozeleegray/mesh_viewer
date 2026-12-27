@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, on_base, Style};
 use crate::geom::{basis, linspace, rot, v, Pair, M3, UP, V3};
 use crate::kits::garb::Drape;
-use crate::kits::fur::{Capsule, LockFur};
+use crate::kits::fur::{Cap, LockFur};
 use crate::kits::prims::Disc;
 use crate::kits::undead::spline;
 use crate::kits::{arms, biped, fur, gnoll, parts, rat};
@@ -122,8 +122,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // field
     let mut f = Field::from_ops(&ops, h, 2.4);
     // fur: short hair, lying back along the head and down the body and limbs
-    let hair = |caps: &[Capsule], flow: V3, width: f64, length: f64, amp: f64, seed: u64, spacing: f64, depth: f64| {
-        LockFur::new(caps, flow, width, length, amp, seed).hair(cfg, seed, spacing, depth)
+    let hair = |caps: &[Cap], flow: V3, width: f64, length: f64, amp: f64, seed: u64, spacing: f64, depth: f64| {
+        LockFur::plain(caps, flow, width, length, amp, seed).hair(cfg, seed, spacing, depth)
     };
     let mut regions = vec![
         hair(&[(head.muzzle.0, head.muzzle.1, 1.2)], hr * v(0.0, 1.0, 0.2), 0.28, 0.55, 0.03, seed, 0.2, 0.035),

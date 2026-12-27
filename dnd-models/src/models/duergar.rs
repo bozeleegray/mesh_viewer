@@ -2,8 +2,8 @@
 //! war pick raised over its right shoulder and a spiked iron shield on its left arm, clad in scale mail and a spiked
 //! iron skullcap, its long beard bound in iron rings and its sunken eyes glaring from under a heavy brow.
 use crate::bases::{base_dims, on_base, Style};
-use crate::geom::{rot, v, Pair, M3, UP, V3};
-use crate::kits::pose::Pose;
+use crate::geom::{rot, v, M3, UP, V3};
+use crate::kits::pose::{Pose, Sides};
 use crate::kits::{bandit, dwarf, pose, props};
 use crate::mesh::largest;
 use crate::noise::crust;
@@ -28,23 +28,23 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         pelvis_rot: v(-4.0, 0.0, 12.0),
         chest_rot: v(6.0, 0.0, 8.0),
         head_rot: v(-6.0, 0.0, -10.0),
-        ankle: Pair([v(-2.6, -2.6, za), v(2.6, 2.2, za)]),
-        toe: Pair([v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        knee_pole: Pair([v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)]),
-        hand: Pair([v(-4.2, 0.6, hh + CROWN - 2.4), v(4.6, -2.6, hh + CROWN - 9.0)]),
-        elbow_pole: Pair([v(-1.0, 0.3, -0.4), v(1.0, 0.2, -0.6)]),
+        ankle: Sides(v(-2.6, -2.6, za), v(2.6, 2.2, za)),
+        toe: Sides(v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        knee_pole: Sides(v(-0.3, -1.0, 0.0), v(0.3, -1.0, 0.0)),
+        hand: Sides(v(-4.2, 0.6, hh + CROWN - 2.4), v(4.6, -2.6, hh + CROWN - 9.0)),
+        elbow_pole: Sides(v(-1.0, 0.3, -0.4), v(1.0, 0.2, -0.6)),
         ..Pose::default()
     };
-    let j0 = pose::solve_pose(&p);
+    let j0 = p.solve();
     p.pelvis = v(0.0, 0.0, hh + CROWN - (j0.crown[2] - j0.pelvis[2]));
-    let jt = pose::solve_pose(&p);
+    let jt = p.solve();
     let (s, hs, rc, rp) = (jt.s, jt.hs, jt.rc, jt.rp);
     let (mut ops, mut det) = (Vec::new(), Vec::new());
-    ops.extend(pose::torso_ops(&jt, 0.0, 1.15));
+    ops.extend(pose::torso(&jt, 0.0, 1.15));
     ops.push(add(Ellipsoid(jt.chest + rc * (v(0.0, -0.9, 0.3) * s), v(3.6, 1.6, 2.8) * s, rc), 1.2));
     for sx in [-1.0, 1.0] {
-        ops.extend(pose::arm_ops(&jt, sx, 1.2, true));
-        ops.extend(pose::leg_ops(&jt, sx, 1.15));
+        ops.extend(pose::arm(&jt, sx, 1.2, true));
+        ops.extend(pose::leg(&jt, sx, 1.15));
         let (an, tf) = (jt.ankle[sx], jt.toe[sx]);
         let fc = v(an[0], an[1], g + 0.55) + tf * 0.7;
         ops.push(add(Cone(an, fc, 0.85, 0.8), 0.3));
@@ -60,10 +60,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // fists: the right (-1) on the pick haft, the left (+1) gripping the shield straps
     let (hand_r, hand_l) = (jt.hand[-1.0], jt.hand[1.0]);
     let hax = v(-0.6, 0.45, 0.7).unit(); // haft runs up, back and out over the right shoulder
-    let (fb, fd) = pose::fist_ops(cfg, hand_r, hax, v(-0.8, 0.1, 0.3), s * 1.05);
+    let (fb, fd) = pose::fist(cfg, hand_r, hax, v(-0.8, 0.1, 0.3), s * 1.05);
     ops.extend(fb);
     det.extend(fd);
-    let (fb, fd) = pose::fist_ops(cfg, hand_l, v(0.0, 0.2, 1.0), v(1.0, 0.0, 0.0), s * 1.05);
+    let (fb, fd) = pose::fist(cfg, hand_l, v(0.0, 0.2, 1.0), v(1.0, 0.0, 0.0), s * 1.05);
     ops.extend(fb);
     det.extend(fd);
     // war pick
