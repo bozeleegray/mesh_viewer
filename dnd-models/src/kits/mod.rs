@@ -6,6 +6,7 @@ pub mod bull;
 pub mod candy;
 pub mod common;
 pub mod eth;
+pub mod foliage;
 pub mod figure;
 pub mod folk;
 pub mod fur;
