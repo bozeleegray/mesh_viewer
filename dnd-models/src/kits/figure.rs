@@ -133,3 +133,46 @@ impl Local {
         Cuboid(self.p(q), e * self.s, round * self.s, self.r * m)
     }
 }
+
+/// Length of the line up to each of its points (`arclen`).
+pub fn arclen(pts: &[V3]) -> Vec<f64> {
+    let mut s = vec![0.0; pts.len()];
+    for i in 1..pts.len() {
+        s[i] = s[i - 1] + (pts[i] - pts[i - 1]).len();
+    }
+    s
+}
+
+/// Change from point to point, central inside and one-sided at the ends (`np.gradient(pts, axis=0)`).
+pub fn gradient(pts: &[V3]) -> Vec<V3> {
+    let n = pts.len() - 1;
+    (0..=n).map(|i| (pts[(i + 1).min(n)] - pts[i.saturating_sub(1)]) / if i == 0 || i == n { 1.0 } else { 2.0 }).collect()
+}
+
+/// Tangents and a rotation-minimizing pair of normals along the line (`frames` in `candy.py`).
+pub fn frames(pts: &[V3]) -> (Vec<V3>, Vec<V3>, Vec<V3>) {
+    let t: Vec<V3> = gradient(pts).into_iter().map(V3::unit).collect();
+    let mut n = t[0].cross(v(0.31, 0.52, 0.8)).unit();
+    let ns: Vec<V3> = t
+        .iter()
+        .map(|&t| {
+            n = (n - t * n.dot(t)).unit();
+            n
+        })
+        .collect();
+    let bs = t.iter().zip(&ns).map(|(t, n)| t.cross(*n)).collect();
+    (t, ns, bs)
+}
+
+/// The point nearest to p: its index and distance (`cKDTree.query`; the first one on a tie).
+pub fn nearest(pts: &[V3], p: V3) -> (usize, f64) {
+    let near = pts.iter().enumerate().fold((0, f64::INFINITY), |(j, b), (i, q)| {
+        let d = (p - *q).dot(p - *q);
+        if d < b {
+            (i, d)
+        } else {
+            (j, b)
+        }
+    });
+    (near.0, near.1.sqrt())
+}

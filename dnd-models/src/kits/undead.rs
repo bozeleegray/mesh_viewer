@@ -54,7 +54,11 @@ pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: St
     f.apply_ops(ops);
     f.map(|p, d| {
         let d = d.max(h - 0.6 - p[2]).max(p[0].hypot(p[1]) - (r_top - 0.3));
-        if d == 0.0 { 1e-4 } else { d }
+        if d == 0.0 {
+            1e-4
+        } else {
+            d
+        }
     });
     let mut all = f.to_solid()?.decompose();
     if all.len() > 1 {
