@@ -84,7 +84,7 @@ pictures. To give someone the catalog, give them that file; they open it with **
 2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
    3D viewer. The first time, a draft of it is built, which takes a few seconds; an item still modeled in Python needs
    Python for it (below). After that it
-   opens at once. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
+   opens at once. Its four views stand beside it, in the view tools; click one to turn the model to it. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
    sheets to print and have no 3D model.
 3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
    "Select all shown") and choose **Add to basket**. Filters, searches and selections do not change the basket, so
@@ -200,7 +200,7 @@ given) into `dnd/catalog.sqlite`. Issue numbers in sources written before the mo
 repository; the issues moved here name their old number. Pillow with WebP support is needed to shrink
 the previews (`PYTHON=<interpreter>` picks one); without it the file grows several times larger. Adding `--check`
 (`tools/import_dnd.sh --check`) exits with an error if an item still needs an environment or
-a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB for 1,783 items.
+a preview. The file stays below GitHub's 100 MB limit for one file: about 74 MB for 1,968 items.
 
 ## Controls
 

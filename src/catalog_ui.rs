@@ -6,6 +6,7 @@ use crate::catalog::{challenge_text, Catalog, Filter, Item, SortBy, ANY, USER_FA
 use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::figure_view::{self, Answer, FigureView};
 use crate::previews::{Kind, Previews};
+use crate::view::ViewPreset;
 use crate::theme::{self, chip, display_font, BAD, BLOOD, BRIGHT, CRIMSON, GOLD, PARCHMENT, QUILL, QUILL_WEAK};
 use crate::ui::group_digits;
 use std::collections::BTreeSet;
@@ -139,6 +140,8 @@ pub struct CatalogUi {
     setup: Option<Setup>,
     /// The item being built for the 3D view.
     figure: Option<FigureView>,
+    /// The item opened last in the 3D view.
+    viewed: Option<usize>,
     /// Result of looking for Python, filled by a background thread.
     python: Option<Result<String, String>>,
     /// Whether it was looked for with the packages for battle maps.
@@ -174,6 +177,7 @@ impl CatalogUi {
             export: None,
             setup: None,
             figure: None,
+            viewed: None,
             python: None,
             python_maps: false,
             python_rx: None,
@@ -655,6 +659,7 @@ impl CatalogUi {
             self.requests.push(Request::Info("A battle map is a sheet to print: it has no 3D model".into()));
             return;
         }
+        self.viewed = Some(i);
         if let Some(r) = figure_view::cached(&self.catalog.index, item) {
             self.figure = None;
             self.requests.push(Request::ShowModel { path: r.path, name: item.name.clone(), switch: true, draft: r.draft, replaces: None });
@@ -669,6 +674,26 @@ impl CatalogUi {
             self.figure = Some(FigureView::start(&self.catalog, i));
         }
         self.requests.push(Request::ShowViewer);
+    }
+
+    /// The four views of the item `name`, beside its model in the 3D view. Returns the view that was clicked.
+    pub fn viewed_sheet(&mut self, ui: &mut egui::Ui, name: &str) -> Option<ViewPreset> {
+        let item = &self.catalog.items[self.viewed?];
+        if item.name != name {
+            return None;
+        }
+        let picture = self.previews.get(item.picture()?, Kind::Sheet)?;
+        let resp = sheet(ui, item, &picture);
+        let [w, h] = picture.size_vec2().into();
+        let views_2x2 = h >= w && h - w < w / 8.0; // below a title line in a stored picture
+        if !views_2x2 {
+            return None;
+        }
+        let resp = resp.on_hover_text("Click a view to turn the model to it");
+        let at = resp.interact_pointer_pos().filter(|_| resp.clicked())? - resp.rect.min;
+        let views = resp.rect.width();
+        let (right, low) = (at.x > views / 2.0, at.y > resp.rect.height() - views / 2.0);
+        Some([ViewPreset::Front, ViewPreset::Iso, ViewPreset::Right, ViewPreset::Back][low as usize * 2 + right as usize])
     }
 
     fn figure_window(&mut self, ctx: &egui::Context) {
@@ -1405,17 +1430,24 @@ fn stat_block(ui: &mut egui::Ui, item: &Item, picture: Option<egui::TextureHandl
         theme::rule(ui, BLOOD);
     }
     if let Some(t) = picture {
-        let [w, h] = t.size();
-        let width = ui.available_width();
-        let r = ui.add(egui::Image::new((t.id(), egui::vec2(width, width * h as f32 / w as f32))).tint(PARCHMENT)).rect;
-        if item.preview.is_none() {
-            // A stored picture carries these labels itself.
-            for (i, (label, _)) in crate::figures::VIEWS.iter().enumerate() {
-                let at = r.min + egui::vec2((i % 2) as f32 * r.width() / 2.0 + 5.0, (i / 2) as f32 * r.height() / 2.0 + 3.0);
-                ui.painter().text(at, egui::Align2::LEFT_TOP, *label, egui::FontId::proportional(11.0), QUILL_WEAK);
-            }
+        sheet(ui, item, &t);
+    }
+}
+
+/// The picture over the full width; the views of one that this program drew get their names, which a stored one has.
+fn sheet(ui: &mut egui::Ui, item: &Item, picture: &egui::TextureHandle) -> egui::Response {
+    let [w, h] = picture.size();
+    let width = ui.available_width();
+    let image = egui::Image::new((picture.id(), egui::vec2(width, width * h as f32 / w as f32)));
+    let resp = ui.add(image.tint(PARCHMENT).sense(egui::Sense::click()));
+    if item.preview.is_none() {
+        let r = resp.rect;
+        for (i, (label, _)) in crate::figures::VIEWS.iter().enumerate() {
+            let at = r.min + egui::vec2((i % 2) as f32 * r.width() / 2.0 + 5.0, (i / 2) as f32 * r.height() / 2.0 + 3.0);
+            ui.painter().text(at, egui::Align2::LEFT_TOP, *label, egui::FontId::proportional(11.0), QUILL_WEAK);
         }
     }
+    resp
 }
 
 fn facts(item: &Item) -> String {

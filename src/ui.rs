@@ -850,6 +850,13 @@ fn view_panel(ctx: &egui::Context, app: &mut App) {
         .width_range(220.0..=500.0)
         .show(ctx, |ui| {
             egui::ScrollArea::vertical().id_source("view_scroll").show(ui, |ui| {
+                if let (Some((path, name, _)), Some(cat), Some(model)) = (&app.figure, &mut app.catalog, &app.model) {
+                    if *path == model.path {
+                        if let Some(preset) = cat.viewed_sheet(ui, name) {
+                            app.actions.push(Action::Preset(preset));
+                        }
+                    }
+                }
                 camera_section(ui, app);
                 display_section(ui, app);
                 transparency_section(ui, app);
