@@ -1,7 +1,7 @@
 //! The gray oozes, from `detailed/gray_ooze.py` and `psychic_gray_ooze.py`: one sculpt, the psychic one with lobes and rings.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, UP, V3};
-use crate::kits::bones::skull;
+use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::{crust, largest};
 use crate::kits::limbs::limb;
 use crate::noise::Noise3;
@@ -191,7 +191,7 @@ pub fn gray_ooze(cfg: &Cfg, seed: u64, psychic: bool) -> Result<Built> {
         f.add(Ring(v(cx, cy, hh + z), UP, r, cfg.pick(0.34, 0.62)), 0.3);
     }
     let sk = v(-1.0, -5.6, hh + 1.75);
-    f.apply_ops(&skull(cfg, sk, rot(-16.0, 14.0, -14.0), cfg.pick(0.82, 0.95), 0.0, !cfg.fdm));
+    f.apply_ops(&skull_ops(cfg, sk, rot(-16.0, 14.0, -14.0), cfg.pick(0.82, 0.95), 0.0, !cfg.fdm).0);
     f.add(Ellipsoid(sk + v(-0.5, 1.6, 0.2), v(2.3, 1.7, 1.5), M3::ID), 0.6); // slime closing over the back of the skull
     let sd = v(-0.13, -0.14, 1.0).unit();
     let sb = v(-7.0, -2.4, hh + 0.6); // sword, point down in the slick
