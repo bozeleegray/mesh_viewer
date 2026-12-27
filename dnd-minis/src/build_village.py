@@ -11,7 +11,8 @@ do so on a flat underside: parts below the plate fail the "underside" check. Par
 are overlapped by a small bead (vkit.weld), and an edge left with more than two faces fails the "shared_edges"
 check (mesh_viewer#1279). Sealed cavities are filled (vkit.fill_voids), and any that is left fails the "voids"
 check (mesh_viewer#1318). Pieces of one building that cut into each other fail the "fit" line, because they cannot be
-put together (mesh_viewer#1639). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg.
+put together (mesh_viewer#1639). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg,
+or ../previews/rust/<key>.jpg (git-ignored) for a model written in Rust.
 Exit status 1 if any piece fails.
 """
 import argparse
@@ -28,7 +29,7 @@ import numpy as np  # noqa: E402
 from manifold3d import Manifold, Mesh  # noqa: E402
 
 import embedded  # noqa: E402
-from detailkit import config  # noqa: E402
+from detailkit import config, rustmodel  # noqa: E402
 from detailkit.render4 import four_view_sheet, image_sheet, render_views  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 from village.buildings import BUILDINGS, G  # noqa: E402
@@ -138,7 +139,7 @@ def main(argv=None):
             print(f"{k}: fit {'FAIL' if hits else 'PASS'} {json.dumps(rep) if hits else ''}".rstrip())
             failed += [f"{k}/{p}+{q}" for p, q, _, _ in hits]
         if not a.no_render:
-            pdir = os.path.join(HERE, "..", "previews", "village")
+            pdir = rustmodel.preview_dir(os.path.join(HERE, "..", "previews"), "village", k)
             os.makedirs(pdir, exist_ok=True)
             asm = compose(list(pieces.values()))
             note = f"{nx}x{ny} squares, {len(pieces)} piece{'s' if len(pieces) > 1 else ''}: {', '.join(pieces)}"

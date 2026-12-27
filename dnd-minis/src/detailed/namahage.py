@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/namahage.py",
 #  "items": [
-#   {"id": "detail:namahage", "name": "Namahage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/namahage.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:namahage", "name": "Namahage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

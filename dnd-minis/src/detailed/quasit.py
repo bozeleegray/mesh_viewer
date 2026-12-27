@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/quasit.py",
 #  "items": [
-#   {"id": "detail:quasit", "name": "Quasit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.8, "preview": "dnd-minis/previews/detail/quasit.jpg", "hp": 7, "armor_class": 13, "challenge": 1.0, "stat_block": "Quasit (SRD 5.1)", "engraved": "HP 7",
+#   {"id": "detail:quasit", "name": "Quasit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.8, "hp": 7, "armor_class": 13, "challenge": 1.0, "stat_block": "Quasit (SRD 5.1)", "engraved": "HP 7",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

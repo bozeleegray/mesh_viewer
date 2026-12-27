@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bog_mummy.py",
 #  "items": [
-#   {"id": "detail:bog_mummy", "name": "Bog Mummy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/bog_mummy.jpg", "hp_note": "Undead", "engraved": "Undead",
+#   {"id": "detail:bog_mummy", "name": "Bog Mummy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp_note": "Undead", "engraved": "Undead",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

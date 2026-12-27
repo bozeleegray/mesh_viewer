@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wolpertinger.py",
 #  "items": [
-#   {"id": "detail:wolpertinger", "name": "Wolpertinger", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/wolpertinger.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:wolpertinger", "name": "Wolpertinger", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

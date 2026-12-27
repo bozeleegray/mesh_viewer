@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/chimera.py",
 #  "items": [
-#   {"id": "detail:chimera", "name": "Chimera", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/chimera.jpg", "hp": 114, "armor_class": 14, "challenge": 6.0, "stat_block": "Chimera (SRD 5.1)", "engraved": "HP 114",
+#   {"id": "detail:chimera", "name": "Chimera", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 114, "armor_class": 14, "challenge": 6.0, "stat_block": "Chimera (SRD 5.1)", "engraved": "HP 114",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

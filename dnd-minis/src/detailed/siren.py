@@ -68,7 +68,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/siren.py",
 #  "items": [
-#   {"id": "detail:siren", "name": "Siren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/siren.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:siren", "name": "Siren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

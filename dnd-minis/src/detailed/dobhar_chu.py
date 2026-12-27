@@ -47,7 +47,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dobhar_chu.py",
 #  "items": [
-#   {"id": "detail:dobhar_chu", "name": "Dobhar-chu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/dobhar_chu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:dobhar_chu", "name": "Dobhar-chu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

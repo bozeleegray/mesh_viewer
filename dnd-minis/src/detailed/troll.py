@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/troll.py",
 #  "items": [
-#   {"id": "detail:troll", "name": "Troll", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/troll.jpg", "hp": 84, "armor_class": 15, "challenge": 5.0, "stat_block": "Troll (SRD 5.1)", "engraved": "HP 84",
+#   {"id": "detail:troll", "name": "Troll", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 84, "armor_class": 15, "challenge": 5.0, "stat_block": "Troll (SRD 5.1)", "engraved": "HP 84",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

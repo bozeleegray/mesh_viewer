@@ -2,7 +2,7 @@
 """Port a figure of dnd-minis/src/detailed/ from Python to Rust: the mechanical parts of the work.
 
     python3 dnd-models/port.py draft KEY [helper=param:TYPE,...]   # writes src/models/KEY.rs, a draft to finish by hand
-    python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python
+    python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python, deletes its pictures
     python3 dnd-models/port.py check KEY [KEY ...]                 # both comparisons with the original, and the validation
 
 draft translates statement by statement (`py2rs.py`). What it cannot translate stays in the draft as a comment that starts with TODO.
@@ -101,6 +101,12 @@ def reduce(a):
         f.write(out + "\n\n" + mark + block if mark else out)
     print(f"{os.path.relpath(path)}: {len(text.splitlines())} -> {len(read(path).splitlines())} lines" +
           "".join(f'; Rust must return "{q.lower()}"' for q in told))
+    for name in (a.key + ".jpg", a.key + "_fdm.jpg"):  # Mesh Viewer draws a Rust model itself
+        picture = os.path.join(ROOT, "dnd-minis", "previews", "detail", name)
+        if os.path.exists(picture):
+            os.remove(picture)
+            print(f"{os.path.relpath(picture)}: deleted")
+    print("now run tools/embed_tags.sh")
     loose = found - {"np", "m", "float", "max", "min", "abs", "len"} - set(told) - {n.targets[0].id for n in keep}
     if loose:
         print("look at measure_height, it may still need: " + ", ".join(sorted(loose)))
@@ -131,7 +137,7 @@ def check(a):
         with ThreadPoolExecutor(a.jobs) as pool:
             jobs = [pool.submit(job, k, w) for k in a.key for w in ("FDM draft", "resin print", "validation")]
             bad = sum(bool(j.result()) for j in jobs)
-    print(f"{len(jobs) - bad} of {len(jobs)} checks passed; now look at dnd-minis/previews/detail/KEY.jpg")
+    print(f"{len(jobs) - bad} of {len(jobs)} checks passed; now look at dnd-minis/previews/rust/KEY.jpg")
     sys.exit(bad > 0)
 
 

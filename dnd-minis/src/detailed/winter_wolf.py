@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/winter_wolf.py",
 #  "items": [
-#   {"id": "detail:winter_wolf", "name": "Winter Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/winter_wolf.jpg", "hp": 75, "armor_class": 13, "challenge": 3.0, "stat_block": "Winter Wolf (SRD 5.1)", "engraved": "HP 75",
+#   {"id": "detail:winter_wolf", "name": "Winter Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 75, "armor_class": 13, "challenge": 3.0, "stat_block": "Winter Wolf (SRD 5.1)", "engraved": "HP 75",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -3,7 +3,7 @@
 use crate::anim::Splash;
 use crate::catalog::{self, Catalog};
 use crate::catalog_ui::{CatalogUi, Request};
-use crate::figure_view;
+use crate::{figure_view, figures};
 use crate::import;
 use crate::library::{reveal_in_file_manager, Filter, Library};
 use crate::loader::{LoadedModel, Loader};
@@ -170,7 +170,9 @@ pub struct App {
     /// Runs while D&D source files are imported.
     pub importing: Option<std::sync::mpsc::Receiver<import::Event>>,
     /// Path and name of the catalog item opened last: its file name says little.
-    pub figure: Option<(PathBuf, String)>,
+    pub figure: Option<(PathBuf, String, bool)>,
+    /// The next model takes the place of its draft: the camera stays.
+    keep_camera: bool,
     pub splash: Splash,
 
     pub show_library: bool,
@@ -192,6 +194,7 @@ impl App {
             show_catalog: false,
             importing: None,
             figure: None,
+            keep_camera: false,
             splash: Splash::new(!config.no_animations),
             config,
             library: None,
@@ -364,7 +367,16 @@ impl App {
                 Request::Error(t) => self.error(t),
                 Request::Reveal(p) => reveal_in_file_manager(&p),
                 Request::ShowViewer => self.show_catalog = false,
-                Request::ShowModel { path, name, switch } => {
+                Request::ShowModel { path, name, draft, replaces: Some(old), .. } => {
+                    // The print version of a draft, unless another model is shown by now.
+                    let shown = self.loader.pending.as_ref().or(self.model.as_ref().map(|m| &m.path));
+                    if shown == Some(&old) {
+                        self.keep_camera = self.loader.pending.is_none();
+                        self.loader.request(&path);
+                        self.figure = Some((path, name, draft));
+                    }
+                }
+                Request::ShowModel { path, name, switch, draft, replaces: None } => {
                     if switch {
                         self.show_catalog = false;
                     } else if self.show_catalog {
@@ -373,7 +385,7 @@ impl App {
                     self.selection.clear();
                     self.cursor = None;
                     self.loader.request(&path);
-                    self.figure = Some((path, name));
+                    self.figure = Some((path, name, draft));
                 }
                 Request::OpenExport { folder, tags } => {
                     self.show_catalog = false;
@@ -508,7 +520,8 @@ impl App {
     /// How a model is called in the window.
     pub fn model_name(&self, path: &Path) -> String {
         match &self.figure {
-            Some((p, name)) if p == path => format!("{name} (draft)"),
+            Some((p, name, true)) if p == path => format!("{name} (draft)"),
+            Some((p, name, false)) if p == path => name.clone(),
             _ => path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         }
     }
@@ -517,7 +530,10 @@ impl App {
         match result {
             Ok(loaded) => {
                 let had_model = self.model.is_some();
-                self.settings.explode = 0.0;
+                let keep_camera = std::mem::take(&mut self.keep_camera) && self.figure.as_ref().is_some_and(|f| f.0 == path);
+                if !keep_camera {
+                    self.settings.explode = 0.0;
+                }
                 let model = ModelView::new(&self.context, loaded, &self.settings);
                 println!(
                     "Loaded {}: {} part(s), {} triangle(s) in {} ms",
@@ -528,10 +544,12 @@ impl App {
                 );
                 self.model = Some(model);
                 self.load_error = None;
-                if !(had_model && self.settings.keep_orientation) {
-                    self.orbit.set_preset(ViewPreset::Iso);
+                if !keep_camera {
+                    if !(had_model && self.settings.keep_orientation) {
+                        self.orbit.set_preset(ViewPreset::Iso);
+                    }
+                    self.fit();
                 }
-                self.fit();
                 self.overlays_dirty = true;
             }
             Err(e) => {
@@ -722,8 +740,8 @@ impl App {
                 Ok(()) => self.info("Copied to clipboard"),
                 Err(e) => self.error(format!("could not copy: {e:#}")),
             },
-            Action::ClearCache => match self.thumbs.clear_cache().and_then(|n| Ok((n, figure_view::clear_cache()?))) {
-                Ok((n, m)) => self.info(format!("Deleted {n} thumbnails and {m} catalog drafts; they are made again when needed")),
+            Action::ClearCache => match self.thumbs.clear_cache().and_then(|n| Ok((n + figures::clear_cache()?, figure_view::clear_cache()?))) {
+                Ok((n, m)) => self.info(format!("Deleted {n} pictures and {m} catalog models; they are made again when needed")),
                 Err(e) => self.error(format!("could not clear the cache: {e:#}")),
             },
         }

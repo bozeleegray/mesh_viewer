@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dust_mephit.py",
 #  "items": [
-#   {"id": "detail:dust_mephit", "name": "Dust Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/dust_mephit.jpg", "hp": 17, "armor_class": 12, "challenge": 0.5, "stat_block": "Dust Mephit (SRD 5.1)", "engraved": "HP 17",
+#   {"id": "detail:dust_mephit", "name": "Dust Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "hp": 17, "armor_class": 12, "challenge": 0.5, "stat_block": "Dust Mephit (SRD 5.1)", "engraved": "HP 17",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

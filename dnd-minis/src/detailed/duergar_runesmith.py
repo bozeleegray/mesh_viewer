@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/duergar_runesmith.py",
 #  "items": [
-#   {"id": "detail:duergar_runesmith", "name": "Duergar Runesmith", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/duergar_runesmith.jpg", "hp": 26, "armor_class": 16, "challenge": 1.0, "stat_block": "Duergar (SRD 5.1)", "engraved": "HP 26 (Duergar)",
+#   {"id": "detail:duergar_runesmith", "name": "Duergar Runesmith", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "hp": 26, "armor_class": 16, "challenge": 1.0, "stat_block": "Duergar (SRD 5.1)", "engraved": "HP 26 (Duergar)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

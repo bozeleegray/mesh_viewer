@@ -95,6 +95,11 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
     Ok(Built { info: info.to_vec(), ..solid.into() })
 }
 
+/// Whether this program contains the model.
+pub fn has(key: &str) -> bool {
+    models::MODELS.iter().any(|(k, _)| *k == key)
+}
+
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
     let (_, f) = models::MODELS
         .iter()

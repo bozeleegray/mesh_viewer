@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/barbed_devil.py",
 #  "items": [
-#   {"id": "detail:barbed_devil", "name": "Barbed Devil", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/barbed_devil.jpg", "hp": 110, "armor_class": 15, "challenge": 5.0, "stat_block": "Barbed Devil (SRD 5.1)", "engraved": "HP 110",
+#   {"id": "detail:barbed_devil", "name": "Barbed Devil", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 110, "armor_class": 15, "challenge": 5.0, "stat_block": "Barbed Devil (SRD 5.1)", "engraved": "HP 110",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

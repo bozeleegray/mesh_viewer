@@ -95,7 +95,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_axe_beak.py",
 #  "items": [
-#   {"id": "detail:giant_axe_beak", "name": "Giant Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/giant_axe_beak.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:giant_axe_beak", "name": "Giant Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

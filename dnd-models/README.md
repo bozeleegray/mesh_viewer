@@ -1,8 +1,9 @@
 # D&D models in Rust
 
 Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
-`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
-this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate and tag the result as before. Mesh Viewer contains
+this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`), and the Python
+programs run it as `mesh_viewer --dnd-model`, so its users need no Rust.
 
 Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
 compiles the Manifold library.
@@ -28,7 +29,8 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+3. Run the checks in `CLAUDE.md` and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+   commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
 
@@ -49,7 +51,8 @@ Start with the tool; for figures it does the mechanical part of each step:
    `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
    use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
-   that would go.
+   that would go. It also deletes the model's pictures in `dnd-minis/previews/`, which Mesh Viewer draws from now on; by
+   hand, delete them too. Then run `tools/embed_tags.sh`.
 3. Before removing Python code by hand, search for imports of it. Many figures import helpers from other figures. Leave
    helpers that Python files still use, and delete a Python kit when nothing imports it any more.
 4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:

@@ -27,7 +27,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_seahorse.py",
 #  "items": [
-#   {"id": "detail:giant_seahorse", "name": "Giant Seahorse", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.4, "preview": "dnd-minis/previews/detail/giant_seahorse.jpg", "hp": 16, "armor_class": 14, "challenge": 0.5, "stat_block": "Giant Seahorse (SRD 5.2)", "engraved": "HP 16",
+#   {"id": "detail:giant_seahorse", "name": "Giant Seahorse", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.4, "hp": 16, "armor_class": 14, "challenge": 0.5, "stat_block": "Giant Seahorse (SRD 5.2)", "engraved": "HP 16",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

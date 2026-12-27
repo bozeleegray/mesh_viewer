@@ -58,7 +58,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wererat.py",
 #  "items": [
-#   {"id": "detail:wererat", "name": "Wererat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/wererat.jpg", "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Wererat (SRD 5.1)", "engraved": "HP 33",
+#   {"id": "detail:wererat", "name": "Wererat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Wererat (SRD 5.1)", "engraved": "HP 33",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

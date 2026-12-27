@@ -132,7 +132,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/roc.py",
 #  "items": [
-#   {"id": "detail:roc", "name": "Roc", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/roc.jpg", "hp": 248, "armor_class": 15, "challenge": 11.0, "stat_block": "Roc (SRD 5.1)", "engraved": "HP 248",
+#   {"id": "detail:roc", "name": "Roc", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 248, "armor_class": 15, "challenge": 11.0, "stat_block": "Roc (SRD 5.1)", "engraved": "HP 248",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

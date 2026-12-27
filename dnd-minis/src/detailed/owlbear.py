@@ -366,7 +366,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/owlbear.py",
 #  "items": [
-#   {"id": "detail:owlbear", "name": "Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/owlbear.jpg", "hp": 59, "armor_class": 13, "challenge": 3.0, "stat_block": "Owlbear (SRD 5.1)", "engraved": "HP 59",
+#   {"id": "detail:owlbear", "name": "Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "hp": 59, "armor_class": 13, "challenge": 3.0, "stat_block": "Owlbear (SRD 5.1)", "engraved": "HP 59",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/fenrir.py",
 #  "items": [
-#   {"id": "detail:fenrir", "name": "Fenrir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.8, "preview": "dnd-minis/previews/detail/fenrir.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:fenrir", "name": "Fenrir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.8, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

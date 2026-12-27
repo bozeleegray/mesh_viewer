@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mapinguari.py",
 #  "items": [
-#   {"id": "detail:mapinguari", "name": "Mapinguari", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 37.0, "preview": "dnd-minis/previews/detail/mapinguari.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:mapinguari", "name": "Mapinguari", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 37.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_marshmallow_golem.py",
 #  "items": [
-#   {"id": "detail:candy_marshmallow_golem", "name": "Toasted Marshmallow Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/candy_marshmallow_golem.jpg", "hp": 133, "armor_class": 14, "challenge": 9.0, "stat_block": "Clay Golem (SRD 5.1)", "engraved": "HP 133 (Clay Golem)",
+#   {"id": "detail:candy_marshmallow_golem", "name": "Toasted Marshmallow Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 133, "armor_class": 14, "challenge": 9.0, "stat_block": "Clay Golem (SRD 5.1)", "engraved": "HP 133 (Clay Golem)",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["construct"],

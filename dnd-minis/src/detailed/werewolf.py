@@ -56,7 +56,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/werewolf.py",
 #  "items": [
-#   {"id": "detail:werewolf", "name": "Werewolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/werewolf.jpg", "hp": 58, "armor_class": 11, "challenge": 3.0, "stat_block": "Werewolf (SRD 5.1)", "engraved": "HP 58",
+#   {"id": "detail:werewolf", "name": "Werewolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "hp": 58, "armor_class": 11, "challenge": 3.0, "stat_block": "Werewolf (SRD 5.1)", "engraved": "HP 58",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

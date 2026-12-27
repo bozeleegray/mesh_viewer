@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/smoke_mephit.py",
 #  "items": [
-#   {"id": "detail:smoke_mephit", "name": "Smoke Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/smoke_mephit.jpg", "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Smoke Mephit (Monster Manual 2014)", "engraved": "HP 22",
+#   {"id": "detail:smoke_mephit", "name": "Smoke Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Smoke Mephit (Monster Manual 2014)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

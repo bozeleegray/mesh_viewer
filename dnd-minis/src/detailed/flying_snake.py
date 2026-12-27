@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/flying_snake.py",
 #  "items": [
-#   {"id": "detail:flying_snake", "name": "Flying Snake", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 34.1, "preview": "dnd-minis/previews/detail/flying_snake.jpg", "hp": 5, "armor_class": 14, "challenge": 0.125, "stat_block": "Flying Snake (SRD 5.1)", "engraved": "HP 5",
+#   {"id": "detail:flying_snake", "name": "Flying Snake", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 34.1, "hp": 5, "armor_class": 14, "challenge": 0.125, "stat_block": "Flying Snake (SRD 5.1)", "engraved": "HP 5",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

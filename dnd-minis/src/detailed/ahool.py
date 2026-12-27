@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ahool.py",
 #  "items": [
-#   {"id": "detail:ahool", "name": "Ahool", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/ahool.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#   {"id": "detail:ahool", "name": "Ahool", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Cryptid", "engraved": "Cryptid",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
