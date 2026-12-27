@@ -1,6 +1,7 @@
 //! Thin skin stretched between two curves: bat wings, fins, webbed hands and feet.
-use crate::geom::{interp, UP, V3};
-use crate::sdf::{add, Op, Prim};
+use crate::geom::{interp, linspace, UP, V3};
+use crate::sdf::{add, Op, Prim, Tube};
+use crate::Cfg;
 use std::f64::consts::PI;
 
 /// Thin skin between two ribs: triangles with a rounded thickness.
@@ -138,6 +139,35 @@ impl Panel {
         let u = (1.0 - self.scallop.0 * (PI * w).sin().max(0.0).powf(self.scallop.1)) * s;
         let full = if self.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
         self.a.p(u) * (1.0 - w) + self.b.p(u) * w + self.axis() * (self.sag * (PI * w).sin() * full)
+    }
+    /// Direction out of the membrane at a point, on the side of `hint`.
+    pub fn normal(&self, s: f64, w: f64) -> V3 {
+        const E: f64 = 0.02;
+        let du = self.point((s + E).min(1.0), w) - self.point((s - E).max(0.0), w);
+        let dw = self.point(s, (w + E).min(1.0)) - self.point(s, (w - E).max(0.0));
+        let (n, axis) = (du.cross(dw), self.axis());
+        if n.len() < 1e-9 {
+            axis
+        } else if n.dot(axis) < 0.0 {
+            -n.unit()
+        } else {
+            n.unit()
+        }
+    }
+    /// The free edge, thickened.
+    pub fn hem(&self, cfg: &Cfg) -> Op {
+        let pts: Vec<V3> = linspace(0.0, 1.0, 3 * self.n.1 + 1).map(|w| self.point(1.0, w)).collect();
+        add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05)
+    }
+    /// A raised line on one face (side: 1 toward `hint`, -1 away) along path(0..1) -> (s, w), fading out at both ends.
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
+        let on = |x: f64| {
+            let (s, w) = path(x);
+            let off = self.t * 0.5 + rise * (PI * x).sin().max(0.0).powf(0.6) - r;
+            self.point(s, w) + self.normal(s, w) * (side * off)
+        };
+        let pts: Vec<V3> = linspace(0.0, 1.0, 10).map(on).collect();
+        add(Tube::new(&pts, &[r; 10], false), 0.06)
     }
     pub fn ops(&self, k: f64) -> Vec<Op> {
         let (n, m) = self.n;

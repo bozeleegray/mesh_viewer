@@ -67,6 +67,13 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
 | `fur_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur`; `kits::beast` |
+| `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
+| `skull_ops`, `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops` | `kits::bones` |
+| `candy.py`; `loft.py` (`Loft`, `muscle`, `cord`) | `kits::candy`; `kits::loft` |
+| `membrane.py` (`polyline`, `Slab`, `membrane_ops`), `Panel` and `_wing` of `imp.py` | `kits::membrane` (`Edge`, `Slab`, `Panel`), `kits::wing` |
+| `young_dragon.py`; `giant_spider.py`; `horse.py`; the body of `human.py` | `kits::dragon`; `kits::spider`; `kits::horse`; `kits::body` |
+| `wolf.py` with the whole furred animal; the head of `lion.py` | `kits::wolf`; `kits::lion` |
+| `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 

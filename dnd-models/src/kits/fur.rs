@@ -63,11 +63,16 @@ pub struct LockFur {
 }
 
 impl LockFur {
-    /// On FDM the locks are 30 % wider and 30 % shallower.
+    /// On FDM the locks are 30 % wider and 30 % shallower (`LockFur` of `bodyfur.py`).
     pub fn new(cfg: &Cfg, caps: Vec<Cap>, flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
+        LockFur::plain(caps, flow, width * cfg.pick(1.0, 1.3), length, amp * cfg.pick(1.0, 0.7), seed)
+    }
+
+    /// The same locks on both printers (`LockFur` of `bugbear.py`).
+    pub fn plain(caps: Vec<Cap>, flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
         let noise = |s: u64| Noise3::with_size(1.0, s, 96);
         let (n_clump, (n_tier, n_zig)) = rayon::join(|| noise(seed), || rayon::join(|| noise(seed + 31), || noise(seed + 57)));
-        LockFur { caps, w: width * cfg.pick(1.0, 1.3), l: length, amp: amp * cfg.pick(1.0, 0.7), u: frame(flow, UP), n_clump, n_tier, n_zig }
+        LockFur { caps, w: width, l: length, amp, u: frame(flow, UP), n_clump, n_tier, n_zig }
     }
 
     /// Displacement of the surface at a point.

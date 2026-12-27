@@ -1,5 +1,5 @@
-//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm and the Spun-Sugar Wraith use. Port the rest here as
-//! the other `candy_*` figures need it.
+//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm, the Spun-Sugar Wraith, the
+//! Gummy Bear, the Taffy Ooze and the Cupcake Mimic use. Port the rest here as the other `candy_*` figures need it.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, interp, linspace, v, UP, V3};
 use crate::kits::common::{arclen, frames, nearest};
