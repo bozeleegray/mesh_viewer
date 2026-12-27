@@ -548,7 +548,7 @@ fn crab(cfg: &Cfg, f: &mut Field) {
         let c = [x * 1.6, -1.95, 1.7 + up];
         ops.push(add(k.ell(c, [0.55, cfg.pick(0.45, 0.6), 0.72]), 0.1));
         for s in SIDES {
-            ops.push(add(k.vine(&[[c[0] + s * 0.25, c[1], c[2] + 0.35], [c[0] + s * 0.52, c[1] - 0.05, c[2] + 0.95], [c[0] + s * 0.2, c[1] - 0.1, c[2] + 1.4]], &[leg, leg, cfg.pick(0.28, 0.52)]), 0.05));
+            ops.push(add(k.vine(&[[c[0] + s * 0.25, c[1], c[2] + 0.35], [c[0] + s * 0.66, c[1] - 0.05, c[2] + 0.9], [c[0] + s * 0.6, c[1] - 0.1, c[2] + 1.5]], &[leg, leg, cfg.pick(0.28, 0.52)]), 0.05));
         }
         ops.push(sub(k.ell([x * 0.5, 0.1, 0.78], [0.12, 0.6, 0.12]), 0.05));
     }
@@ -570,15 +570,17 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut scene = rock;
     let bare = Field { lo: scene.lo, h: scene.h, n: scene.n, d: scene.d.clone() };
     shore(cfg, &mut scene, &bare);
+    // melt the hairline gaps where parts only just touch, most of all between the shells on the rock
+    for (g, sigma) in [(&mut scene, cfg.pick(0.075, 0.12)), (&mut prey, cfg.pick(0.04, 0.1)), (&mut f, cfg.pick(0.035, 0.1))] {
+        g.map(|_, d| d.clamp(-2.0, 2.0));
+        g.blur(sigma / g.h);
+    }
     // the grids share x, y and the floor; the scene's is lower
     let (nz, low) = (f.n[2], scene.n[2]);
     f.d.iter_mut().zip(&prey.d).for_each(|(a, b)| *a = a.min(*b));
     for (a, b) in f.d.chunks_mut(nz).zip(scene.d.chunks(low)) {
         a.iter_mut().zip(b).for_each(|(a, b)| *a = a.min(*b));
     }
-    // melts the hairline gaps where parts only just touch
-    f.map(|_, d| d.clamp(-2.0, 2.0));
-    f.blur(cfg.pick(0.075, 0.12) / f.h);
     trim(&mut f, DIAM);
     f.fill_voids();
     let mut built: Built = one_body(&[bevel_base(DIAM, cfg), f.to_solid()?.simplify(0.006)])?.into();

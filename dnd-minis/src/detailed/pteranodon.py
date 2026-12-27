@@ -37,14 +37,14 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/pteranodon.py",
 #  "items": [
-#   {"id": "detail:pteranodon", "name": "Pteranodon", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.6, "preview": "dnd-minis/previews/detail/pteranodon.jpg", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Pteranodon (SRD 5.2)", "engraved": "HP 13",
+#   {"id": "detail:pteranodon", "name": "Pteranodon", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.2, "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Pteranodon (SRD 5.2)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["piercing"],
 #     "environment": ["coast"],
-#     "features": ["crest", "dinosaur", "fish", "folded wings", "kelp", "pebbles", "pterosaur", "rock", "scallop shells", "toothless beak", "wing membranes"],
-#     "pose": ["landed on all fours with wings folded, neck raised, head turned, a fish in its beak"],
+#     "features": ["barnacles", "crab", "crest", "dinosaur", "fish", "mussels", "octopus", "pterosaur", "sea stack", "spread wings", "starfish", "toothless beak", "waves", "wing membranes"],
+#     "pose": ["braced on a sea stack with wings thrown open, in a tug-of-war with an octopus over a fish"],
 #     "race": ["pteranodon"],
 #     "role": ["beast"],
 #     "weapons": ["bite"]}}
