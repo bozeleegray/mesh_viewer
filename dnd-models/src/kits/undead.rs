@@ -49,7 +49,14 @@ pub fn flat(a: f64) -> V3 {
 
 /// The parts over the top of a round base (up to `height` above it), cut to the base's outline. Of loose pieces, only
 /// those that `keep` accepts.
-pub fn over_base(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], keep: impl Fn(&Manifold) -> bool) -> Result<Vec<Manifold>> {
+pub fn over_base(
+    cfg: &Cfg,
+    diam: f64,
+    height: f64,
+    vox: f64,
+    ops: &[Op],
+    keep: impl Fn(&Manifold) -> bool,
+) -> Result<Vec<Manifold>> {
     let (_, h, r_top) = base_dims(diam);
     let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + height), cfg.vox(vox));
     f.apply_ops(ops);
