@@ -21,7 +21,7 @@ from detailed.canine import _n
 from detailed.figkit import V, basis, feather, finish, ground
 from detailed.loft import Loft, cord, lock
 
-META = {"name": "Owl", "diam": 25.0, "size": "S", "height": 19.5, "color": (164, 132, 98)}
+META = {"name": "Owl", "diam": 25.0, "size": "S", "height": 18.5, "color": (164, 132, 98)}
 TAGS = {"category": "monster", "race": "owl", "creature_type": "beast", "role": "familiar",
         "weapons": ["talons"], "gear": ["scroll", "spell books", "candle", "inkpot", "quill"], "armor": "none",
         "features": ["feathered wings", "ear tufts", "facial discs", "big eyes", "hooked beak", "talons", "mouse", "wax seal"],
@@ -323,7 +323,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/owl.py",
 #  "items": [
-#   {"id": "detail:owl", "name": "Owl", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.5, "preview": "dnd-minis/previews/detail/owl.jpg", "hp": 1, "armor_class": 11, "challenge": 0.0, "stat_block": "Owl (SRD 5.1)", "engraved": "HP 1",
+#   {"id": "detail:owl", "name": "Owl", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "preview": "dnd-minis/previews/detail/owl.jpg", "hp": 1, "armor_class": 11, "challenge": 0.0, "stat_block": "Owl (SRD 5.1)", "engraved": "HP 1",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
