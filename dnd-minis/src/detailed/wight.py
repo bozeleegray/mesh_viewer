@@ -47,7 +47,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wight.py",
 #  "items": [
-#   {"id": "detail:wight", "name": "Wight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/wight.jpg", "hp": 45, "armor_class": 14, "challenge": 3.0, "stat_block": "Wight (SRD 5.1)", "engraved": "HP 45",
+#   {"id": "detail:wight", "name": "Wight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 45, "armor_class": 14, "challenge": 3.0, "stat_block": "Wight (SRD 5.1)", "engraved": "HP 45",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["undead"],

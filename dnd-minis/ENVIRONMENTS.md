@@ -95,6 +95,7 @@ Figures tagged `any` are listed once, at the end.
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 
 ## astral-plane
 

@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/incubus.py",
 #  "items": [
-#   {"id": "detail:incubus", "name": "Incubus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/incubus.jpg", "hp": 66, "armor_class": 15, "challenge": 4.0, "stat_block": "Incubus (SRD 5.2)", "engraved": "HP 66",
+#   {"id": "detail:incubus", "name": "Incubus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 66, "armor_class": 15, "challenge": 4.0, "stat_block": "Incubus (SRD 5.2)", "engraved": "HP 66",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],
