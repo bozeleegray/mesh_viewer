@@ -75,10 +75,10 @@ impl Head {
             // the open mouth, its roof arched
             ops.push(sub(Ellipsoid(l.p(0.0, -3.3, -1.45), v(1.15, 2.35, 0.62) * s, l.r * rot(self.gape * 0.35, 0.0, 0.0)), 0.15 * s));
         }
-        ops.push(add(j.cone([0.0, 0.0, -0.5], [0.0, -3.35, -0.38], 0.95, 0.52), 0.35 * s));
-        ops.push(add(j.ell([0.0, -3.4, -0.36], [0.6, 0.55, 0.42]), 0.2 * s));
+        ops.push(add(j.cone([0.0, 0.0, -0.5], [0.0, -3.35, -0.42], 0.98, 0.62), 0.35 * s));
+        ops.push(add(j.ell([0.0, -3.4, -0.36], [0.66, 0.58, 0.5]), 0.2 * s));
         if self.gape > 5.0 {
-            ops.push(sub(j.ell([0.0, -1.95, 0.12], [0.5, 1.75, 0.36]), 0.12 * s));
+            ops.push(sub(j.ell([0.0, -1.95, 0.2], [0.48, 1.7, 0.3]), 0.12 * s));
         }
         ops
     }
@@ -128,13 +128,13 @@ impl Head {
                 // heavy lid, low toward the nose: a scowl
                 let over = l.dir(-x * 0.62, 0.0, 0.8).perp(o);
                 let along = over.cross(o) * x;
-                f.add(Cone(e + over * 0.36 * s - along * 0.6 * s, e + over * 0.5 * s + along * 0.6 * s, 0.17 * s, 0.17 * s), 0.16 * s);
+                f.add(Cone(e + over * 0.36 * s - along * 0.6 * s, e + over * 0.5 * s + along * 0.6 * s, 0.22 * s, 0.22 * s), 0.2 * s);
             }
             // round ear with a thick pale rim
             let m = rot(-14.0, x * 38.0, x * 18.0);
             if let Some(e) = f.surface_point(l.p(x * 0.6, 0.9, 0.0), l.dir(x * 0.85, 0.1, 0.62), 5.0) {
                 let c = e + l.dir(x * 0.6, 0.1, 0.75) * 0.22 * s;
-                f.add(Ellipsoid(c, v(0.8, cfg.fdm_min(0.5, 0.55), 0.78) * s, l.r * m), 0.25 * s);
+                f.add(Ellipsoid(c, v(0.8, cfg.fdm_min(0.5, 0.68), 0.78) * s, l.r * m), 0.25 * s);
                 f.sub(Ellipsoid(c + l.r * m * v(0.0, -0.44, 0.06) * s, v(0.45, 0.26, 0.45) * s, l.r * m), 0.08 * s);
             }
             if self.gape < 5.0 {
@@ -150,15 +150,15 @@ impl Head {
             // lips drawn up from the teeth, canines, and the shearing teeth behind them
             f.add(tapered(&[l.p(x * 1.3, -1.5, -1.05), l.p(x * 1.05, -2.9, -0.82), l.p(x * 0.78, -4.1, -0.78), l.p(x * 0.3, -4.95, -0.72)], &[0.26 * s, 0.24 * s, 0.24 * s, 0.2 * s], 6), 0.1 * s);
             f.add(tapered(&[j.p(x * 0.95, -0.7, 0.05), j.p(x * 0.68, -2.1, 0.0), j.p(x * 0.45, -3.4, 0.0)], &[0.24 * s, 0.22 * s, 0.2 * s], 6), 0.1 * s);
-            f.add(tapered(&[l.p(x * 0.6, -4.2, -0.75), l.p(x * 0.62, -4.3, -1.4), l.p(x * 0.55, -4.12, -1.95)], &[r(0.3), r(0.24), cfg.tip(0.1 * s)], 5), 0.04);
-            f.add(tapered(&[j.p(x * 0.42, -3.35, 0.05), j.p(x * 0.46, -3.6, 0.7), j.p(x * 0.42, -3.5, 1.1)], &[r(0.27), r(0.22), cfg.tip(0.1 * s)], 5), 0.04);
-            for k in 0..cfg.choose(4, 3) {
-                let t = f64::from(k) / cfg.pick(3.0, 2.0);
+            f.add(tapered(&[l.p(x * 0.6, -4.2, -0.75), l.p(x * 0.62, -4.3, -1.4), l.p(x * 0.55, -4.12, -1.95)], &[r(0.3), r(0.24), cfg.pick(0.1 * s, 0.4)], 5), 0.04);
+            f.add(tapered(&[j.p(x * 0.42, -3.35, 0.05), j.p(x * 0.46, -3.6, 0.7), j.p(x * 0.42, -3.5, 1.1)], &[cfg.pick(r(0.27), 0.38), cfg.pick(r(0.22), 0.36), cfg.pick(0.1 * s, 0.34)], 5), 0.04);
+            for k in 0..cfg.choose(4, 0) {
+                let t = f64::from(k) / 3.0;
                 let (a, b) = (l.p(x * (0.72 + 0.3 * t), -3.45 + 1.5 * t, -0.85), j.p(x * (0.5 + 0.22 * t), -2.75 + 1.6 * t, 0.1));
                 f.add(Cone(a, a - l.dir(0.0, 0.0, 1.0) * (0.42 + 0.14 * t) * s, r(0.24), cfg.tip(0.12 * s)), 0.04);
                 f.add(Cone(b, b + j.dir(0.0, 0.0, 1.0) * (0.34 + 0.14 * t) * s, r(0.22), cfg.tip(0.12 * s)), 0.04);
             }
-            for k in 0..2 {
+            for k in 0..cfg.choose(2, 0) {
                 let a = x * (0.14 + 0.24 * f64::from(k));
                 f.add(Cone(l.p(a, -4.75, -0.75), l.p(a, -4.8, -1.12), r(0.15), cfg.tip(0.12 * s)), 0.03);
             }
@@ -199,7 +199,7 @@ impl Paw {
             let len = self.claw * [0.78, 0.95, 1.0, 0.95, 0.78][k];
             let a = t + d * 0.3 - down * 0.18;
             let pts = [a, a + d * len * 0.45 - down * 0.12 * len, a + d * len * 0.8 + down * 0.06 * len, a + d * len + down * 0.38 * len];
-            f.add(tapered(&pts, &[cfg.r_haft(0.36), cfg.r_haft(0.34), cfg.r_feature(0.27), cfg.tip(0.13)], 6), 0.06);
+            f.add(tapered(&pts, &[cfg.r_haft(0.45), cfg.r_haft(0.42), cfg.r_feature(0.34), cfg.tip(0.2)], 6), 0.06);
             if pads {
                 f.add(Ellipsoid(t + down * 0.38, v(0.38, 0.45, 0.25), self.m), 0.05);
             }
@@ -235,7 +235,7 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
     // legs: joints and radii from the body down
     let raised = facing(v(-0.25, -0.86, 0.45), v(-0.1, 0.42, 0.9));
     let paws = [
-        Paw { c: above(-7.0, -4.6, 12.0), m: raised, claw: 2.2, spread: 58.0 },
+        Paw { c: above(-7.0, -4.6, 12.0), m: raised, claw: cfg.pick(2.2, 1.8), spread: 58.0 },
         Paw { c: above(3.5, -6.6, 2.35), m: facing(v(-0.05, -1.0, -0.22), v(0.0, -0.2, 1.0)), claw: 2.0, spread: 50.0 },
         Paw { c: above(-4.6, 3.6, 1.0), m: facing(v(-0.3, -1.0, 0.0), UP), claw: 1.0, spread: 40.0 },
         Paw { c: above(4.2, 3.2, 1.0), m: facing(v(0.12, -1.0, 0.0), UP), claw: 1.0, spread: 40.0 },
@@ -277,6 +277,7 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
     let bare = |p: V3| weight(p, &heads).max(weight(p, &feet));
     let spots = scatter(f, cfg.pick(0.7, 0.95), &mut rng, |p| bare(p) < 0.35 && p[2] > H + 0.6);
     let wide = cfg.pick(1.0, 1.35);
+    let skin = Field { lo: f.lo, h: f.h, n: f.n, d: f.d.clone() };
     for (p, n) in spots {
         let back = flow(p);
         let d = back - n * back.dot(n);
@@ -288,8 +289,11 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
         let len = (if on_leg { 1.15 } else { 1.9 - 0.6 * front }) * rng.uniform(0.8, 1.25);
         let d = (d.unit() + n.cross(d.unit()) * rng.uniform(-0.28, 0.28)).unit();
         let w = (if on_leg { 0.36 } else { 0.52 }) * wide * rng.uniform(0.85, 1.15);
-        let (a, b) = (p - n * 0.16 - d * 0.2 * len, p + d * len * 0.8 + n * rng.uniform(-0.08, 0.05));
-        f.add(FlatCone::new(a, b, w, cfg.pick(0.09, 0.3), cfg.pick(0.42, 0.62), n.cross(d)).rounded(cfg.pick(0.18, 0.28)), 0.05);
+        // the tip lies on the skin, however that curves
+        let b = p + d * len * 0.8;
+        let m = skin.normal(b);
+        let (a, b) = (p - n * 0.16 - d * 0.2 * len, b - m * (skin.sample(b) - rng.uniform(-0.1, 0.04)));
+        f.add(FlatCone::new(a, b, w, cfg.pick(0.1, 0.3), cfg.pick(0.46, 0.64), n.cross(d)).rounded(cfg.pick(0.18, 0.28)), 0.05);
     }
     // ruff behind the cheeks and tuft of the tail
     for x in SIDES {
@@ -298,7 +302,7 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
             let o = head.l.dir(x * a.sin(), 0.25, a.cos() * 0.8 - 0.15);
             if let Some(p) = f.surface_point(head.l.p(x * 0.5, 1.0, -0.2), o, 5.0) {
                 let d = head.l.dir(x * a.sin() * 0.35, 1.0, -0.35);
-                f.add(FlatCone::new(p - o * 0.35 - d * 0.6, p + d * 1.0 - o * 0.05, 0.62, cfg.pick(0.12, 0.3), cfg.pick(0.5, 0.62), o.cross(d)).rounded(0.2), 0.12);
+                f.add(FlatCone::new(p - o * 0.35 - d * 0.6, p + d * 1.0 - o * 0.05, cfg.pick(0.62, 0.8), cfg.pick(0.14, 0.45), cfg.pick(0.5, 0.95), o.cross(d)).rounded(0.2), 0.12);
             }
         }
     }
@@ -412,11 +416,11 @@ fn adder(cfg: &Cfg, f: &mut Field) {
     let (up, lo) = (Local::new(l.c, l.r * rot(-24.0, 0.0, 0.0), 1.0), Local::new(l.c, l.r * rot(30.0, 0.0, 0.0), 1.0));
     let mut ops = vec![
         add(l.ell([0.0, 0.1, 0.0], [1.0, 0.95, 0.75]), 0.3),
-        add(up.ell([0.0, -0.8, 0.12], [1.08, 1.25, 0.52]), 0.25),
-        add(up.ell([0.0, -2.0, 0.08], [0.72, 0.95, 0.42]), 0.3),
-        add(lo.ell([0.0, -0.7, -0.15], [0.92, 1.2, 0.46]), 0.2),
-        add(lo.ell([0.0, -1.8, -0.12], [0.6, 0.85, 0.4]), 0.2),
-        sub(lo.ell([0.0, -1.35, 0.25], [0.5, 1.1, 0.25]), 0.08),
+        add(up.ell([0.0, -0.8, 0.12], [1.08, 1.25, cfg.pick(0.54, 0.74)]), 0.25),
+        add(up.ell([0.0, -2.0, 0.08], [0.72, 0.95, cfg.pick(0.46, 0.68)]), 0.3),
+        add(lo.ell([0.0, -0.7, -0.15], [0.92, 1.2, cfg.pick(0.48, 0.72)]), 0.2),
+        add(lo.ell([0.0, -1.8, -0.12], [0.6, 0.85, cfg.pick(0.44, 0.68)]), 0.2),
+        sub(lo.ell([0.0, -1.35, cfg.pick(0.32, 0.62)], [0.5, 1.1, 0.25]), 0.08),
     ];
     for x in SIDES {
         ops.push(add(up.ell([x * 0.72, -1.25, 0.42], [0.3, 0.55, 0.2]), 0.1)); // brow plates
@@ -424,6 +428,8 @@ fn adder(cfg: &Cfg, f: &mut Field) {
         ops.push(add(tapered(&[up.p(x * 0.36, -2.35, -0.15), up.p(x * 0.38, -2.5, -0.7), up.p(x * 0.36, -2.25, -1.15)], &[cfg.r_feature(0.26), cfg.r_feature(0.2), cfg.tip(0.09)], 5), 0.04));
         if !cfg.fdm {
             ops.push(sub(up.sphere([x * 0.3, -2.92, 0.12], 0.1), 0.02));
+            // the dark V on the crown
+            ops.push(sub(tapered(&[up.p(0.0, -1.45, 0.66), up.p(x * 0.28, -0.8, 0.7), up.p(x * 0.62, 0.1, 0.62)], &[0.12, 0.15, 0.13], 5), 0.03));
         }
     }
     f.apply_ops(&ops);
@@ -440,10 +446,10 @@ fn sett(cfg: &Cfg, f: &mut Field) {
         // spoil heaped before the hole
         top += 0.75 * (-((x - 7.6) / 2.6).powi(2) - ((y + 4.6) / 2.6).powi(2)).exp();
         // furrows its hind claws have torn
-        for k in 0..4 {
-            let c = -6.2 + 0.75 * f64::from(k);
+        for k in 0..3 {
+            let c = -6.2 + 1.15 * f64::from(k);
             let d = (x - c - 0.12 * (y - 1.0)).abs() + 0.5 * ((y - 0.2).abs() - 1.7).max(0.0);
-            top -= 0.4 * smoothstep(0.34, 0.1, d);
+            top -= 0.36 * smoothstep(0.42, 0.05, d);
         }
         top *= smoothstep(r_top, r_top - 0.9, q);
         0.75 * (z - H - top)
@@ -458,7 +464,7 @@ fn sett(cfg: &Cfg, f: &mut Field) {
     ];
     let slope = Noise3::new(1.3, SEED + 11);
     let mut rng = Rng::new(SEED + 9);
-    for (x, y, z, r) in [(10.2, 0.6, 1.0, 0.95), (9.6, 6.0, 1.4, 1.0), (6.8, 9.0, 1.3, 1.1), (9.4, 3.0, 3.9, 0.8), (-9.2, 3.6, 0.5, 1.15), (-7.8, 6.6, 0.4, 0.75), (9.7, -5.0, 0.7, 0.7), (-9.7, 1.2, 0.35, 0.6), (4.2, 9.8, 0.5, 0.6), (0.6, -10.2, 0.35, 0.55)] {
+    for (x, y, z, r) in [(9.9, 0.6, 1.0, 0.95), (9.6, 6.0, 1.4, 1.0), (6.8, 9.0, 1.3, 1.1), (9.4, 3.0, 3.9, 0.8), (-9.2, 3.6, 0.5, 1.15), (-7.8, 6.6, 0.4, 0.75), (9.0, -5.0, 0.7, 0.7), (-9.7, 1.2, 0.35, 0.6), (4.2, 9.8, 0.5, 0.6), (0.6, -10.2, 0.35, 0.55)] {
         let m = rot(rng.uniform(-25.0, 25.0), rng.uniform(-25.0, 25.0), rng.uniform(0.0, 180.0));
         ops.push(add(Cuboid(above(x, y, z), v(r, r * 0.78, r * 0.62), r * 0.3, m), 0.1));
     }
@@ -467,12 +473,14 @@ fn sett(cfg: &Cfg, f: &mut Field) {
     // its outer side falls away inside the rim of the base
     bank.map(|p, d| smax(d, 0.93 * (p[0].hypot(p[1]) + 0.2 * (p[2] - H) - r_top + 0.35 + 0.3 * slope.at(p)), 1.0));
     // loose clods all over it
-    for (p, _) in scatter(&bank, cfg.pick(1.05, 1.3), &mut rng, |p| p[2] > H + 0.4 && (p - HOLE).len() > 2.6) {
-        let size = 0.3 + 0.6 * rng.unit().powi(2);
+    let (rough, blend) = (cfg.pick(0.32, 0.15), cfg.pick(0.14, 0.3));
+    for (p, _) in scatter(&bank, cfg.pick(1.1, 1.9), &mut rng, |p| p[2] > H + 0.4 && (p - HOLE).len() > 2.6 && p[0].hypot(p[1]) < 10.7) {
+        let size = cfg.pick(0.45, 0.75) + 0.42 * rng.unit().powi(2);
         let e = [0.0; 3].map(|_: f64| size * rng.uniform(0.75, 1.3));
         let m = rot(rng.uniform(0.0, 90.0), rng.uniform(0.0, 90.0), 0.0);
         let c = crumb.clone();
-        bank.add(Displace(egg(p, e, m), move |p| 0.55 * c(p * 1.7), 0.35), 0.16);
+        let r = 0.45 * e[0].min(e[1]).min(e[2]);
+        bank.add(Displace(Cuboid(p, V3(e), r, m), move |p| rough * c(p * 1.9), 0.25), blend);
     }
     f.d.iter_mut().zip(&bank.d).for_each(|(a, b)| *a = smin(f64::from(*a), f64::from(*b), 0.3) as f32);
     f.apply_ops(&[
@@ -494,14 +502,14 @@ fn sett(cfg: &Cfg, f: &mut Field) {
         f.add(tapered(&pts, &[r, r * 0.95, r * 0.8, e], 8), 0.18);
     }
     // grass: tufts of bent blades
-    for (x, y, z, n, h) in [(7.2, 4.6, 5.9, 8, 3.2), (-9.3, -1.4, 0.3, 7, 3.0), (-6.2, 8.0, 0.3, 9, 3.6)] {
+    for (x, y, z, n, h) in [(7.2, 4.6, 5.9, cfg.choose(6, 4), 3.0), (-9.3, -1.4, 0.3, cfg.choose(5, 4), 2.8), (-6.2, 8.0, 0.3, cfg.choose(7, 5), 3.4)] {
         for k in 0..n {
             let a = TAU * (f64::from(k) * 0.38 + rng.uniform(-0.05, 0.05));
             let lean = 0.12 + 0.62 * f64::from(k) / f64::from(n);
             let (o, h) = (v(a.cos(), a.sin(), 0.0), h * rng.uniform(0.8, 1.1) * (1.1 - 0.45 * lean));
             let at = |t: f64| above(x, y, z - 0.3) + o * (0.25 + lean * h * t * t) + UP * (h * (t - 0.35 * lean * t * t * t));
             let r = |r: f64| cfg.r_feature(r);
-            f.add(tapered(&[at(0.0), at(0.35), at(0.7), at(1.0)], &[r(0.34), r(0.33), r(0.3), cfg.tip(0.12)], 5), 0.06);
+            f.add(tapered(&[at(0.0), at(0.4), at(0.8), at(1.0)], &[r(0.4), r(0.38), r(0.35), cfg.tip(0.26)], 5), 0.08);
         }
     }
     for (x, y, z, s, lean) in [(-9.0, 5.8, 0.4, 1.25, 0.1), (-8.0, 4.6, 0.4, 0.95, -0.2), (-9.9, 4.6, 0.3, 0.8, -0.1)] {
@@ -523,8 +531,10 @@ fn cub(cfg: &Cfg, f: &mut Field) {
         for k in 0..3 {
             let k = f64::from(k) - 1.0;
             let t = c + v(k * 0.34, -0.42 + 0.1 * k.abs(), 0.0);
-            f.add(Sphere(t, 0.27), 0.06);
-            f.add(Cone(t, t + v(k * 0.08, -0.5, -0.22), cfg.r_feature(0.17), cfg.tip(0.1)), 0.03);
+            f.add(Sphere(t, cfg.pick(0.32, 0.42)), 0.06);
+            if !cfg.fdm {
+                f.add(Cone(t, t + v(k * 0.08, -0.5, -0.22), 0.3, 0.14), 0.03);
+            }
         }
     }
 }
