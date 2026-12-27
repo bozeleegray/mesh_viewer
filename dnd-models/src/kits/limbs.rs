@@ -5,9 +5,15 @@ use crate::sdf::{add, Cone, Op, Prim, Tube};
 
 /// Seamless limb: a curve through the joints, the radius eased from joint to joint (`_limb`, `limb_tube`).
 pub fn limb(joints: &[V3], radii: &[f64], n: usize) -> Tube {
+    limb_swell(joints, radii, n, &[])
+}
+
+/// `limb` with knuckles: (place along the limb from 0 to 1, how much thicker it is there).
+pub fn limb_swell(joints: &[V3], radii: &[f64], n: usize, swell: &[(f64, f64)]) -> Tube {
     let q = spline(joints, n);
     let knots: Vec<f64> = linspace(0.0, 1.0, radii.len()).collect();
-    let rs: Vec<f64> = linspace(0.0, 1.0, q.len()).map(|u| interp(u, &knots, radii)).collect();
+    let knuckles = |u: f64| swell.iter().map(|&(at, more)| more * (-((u - at) / 0.06).powi(2)).exp()).sum::<f64>();
+    let rs: Vec<f64> = linspace(0.0, 1.0, q.len()).map(|u| interp(u, &knots, radii) + knuckles(u)).collect();
     Tube::new(&q, &rs, true)
 }
 

@@ -1,6 +1,7 @@
 //! Parts shared by several models.
 pub mod arms;
 pub mod arthro;
+pub mod bands;
 pub mod bandit;
 pub mod beast;
 pub mod biped;
@@ -20,6 +21,7 @@ pub mod foliage;
 pub mod folk;
 pub mod fur;
 pub mod garb;
+pub mod gingerbread;
 pub mod gnoll;
 pub mod horse;
 pub mod human;
@@ -30,6 +32,7 @@ pub mod limbs;
 pub mod lion;
 pub mod loft;
 pub mod membrane;
+pub mod monster;
 pub mod orc;
 pub mod owlbear;
 pub mod panther;
