@@ -4,7 +4,7 @@ use crate::bases::{base_dims, bevel_base, heightfield, Style};
 use crate::geom::{linspace, modulo, v, M3, UP, V3};
 use crate::kits::human::Pchip;
 use crate::kits::limbs::limb;
-use crate::kits::monster::num::{largest, sign, Cells};
+use crate::kits::monster::num::{largest, sign, Cells, Cubic};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{smax, Ellipsoid, Field, Func, Prim, Sphere};
@@ -26,67 +26,11 @@ pub fn rod(cfg: &Cfg, pts: &[V3], rs: &[f64], n: usize) -> impl Prim {
     limb(pts, &rs.iter().map(|r| r.max(cfg.pick(0.31, 0.57))).collect::<Vec<_>>(), n)
 }
 
-/// A smooth curve through points at the parameters x (`scipy.interpolate.CubicSpline`, not-a-knot).
-pub struct Cubic {
-    x: Vec<f64>,
-    y: Vec<V3>,
-    d: Vec<V3>,
-}
-
-impl Cubic {
-    /// Points at even steps of 0..1.
-    pub fn new(y: &[V3]) -> Cubic {
-        let n = y.len();
-        assert!(n > 2);
-        let x: Vec<f64> = linspace(0.0, 1.0, n).collect();
-        let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
-        let m: Vec<V3> = (0..n - 1).map(|i| (y[i + 1] - y[i]) / h[i]).collect();
-        let mut a = vec![vec![0.0; n]; n];
-        let mut b = vec![V3::splat(0.0); n];
-        for i in 1..n - 1 {
-            (a[i][i - 1], a[i][i], a[i][i + 1]) = (h[i], 2.0 * (h[i - 1] + h[i]), h[i - 1]);
-            b[i] = (m[i - 1] * h[i] + m[i] * h[i - 1]) * 3.0;
-        }
-        let e = n - 1;
-        if n == 3 {
-            (a[0][0], a[0][1], a[2][1], a[2][2]) = (1.0, 1.0, 1.0, 1.0);
-            (b[0], b[2]) = (m[0] * 2.0, m[1] * 2.0);
-        } else {
-            let (p, q) = (x[2] - x[0], x[e] - x[e - 2]);
-            (a[0][0], a[0][1], a[e][e], a[e][e - 1]) = (h[1], p, h[e - 2], q);
-            b[0] = (m[0] * ((h[0] + 2.0 * p) * h[1]) + m[1] * (h[0] * h[0])) / p;
-            b[e] = (m[e - 2] * (h[e - 1] * h[e - 1]) + m[e - 1] * ((2.0 * q + h[e - 1]) * h[e - 2])) / q;
-        }
-        // the rows have at most three terms next to the diagonal
-        for i in 1..n {
-            let w = a[i][i - 1] / a[i - 1][i - 1];
-            for j in 0..n {
-                a[i][j] -= w * a[i - 1][j];
-            }
-            b[i] = b[i] - b[i - 1] * w;
-        }
-        let mut d = vec![V3::splat(0.0); n];
-        for i in (0..n).rev() {
-            let next = if i < e { d[i + 1] * a[i][i + 1] } else { V3::splat(0.0) };
-            d[i] = (b[i] - next) / a[i][i];
-        }
-        Cubic { x, y: y.to_vec(), d }
-    }
-    /// Point and slope at t.
-    pub fn at(&self, t: f64) -> (V3, V3) {
-        let i = self.x.partition_point(|&a| a <= t).clamp(1, self.x.len() - 1) - 1;
-        let h = self.x[i + 1] - self.x[i];
-        let m = (self.y[i + 1] - self.y[i]) / h;
-        let s = t - self.x[i];
-        let c = (self.d[i] + self.d[i + 1] - m * 2.0) / h;
-        let (c2, c3) = ((m - self.d[i]) / h - c, c / h);
-        (self.y[i] + self.d[i] * s + c2 * (s * s) + c3 * (s * s * s), self.d[i] + c2 * (2.0 * s) + c3 * (3.0 * s * s))
-    }
-}
-
 /// Cloth: a surface of half thickness `half`, from points of it 0.07 mm or less apart.
 pub struct Cloth {
     pts: Cells,
+    /// How far the relief rises at each point; empty for smooth cloth.
+    relief: Vec<f64>,
     half: f64,
     lo: V3,
     hi: V3,
@@ -96,11 +40,34 @@ impl Cloth {
     /// f: the surface, both parameters in 0..1; size: its length (mm).
     pub fn new(f: impl Fn(f64, f64) -> V3, half: f64, size: f64) -> Cloth {
         let n = (size / 0.07) as usize;
-        let t: Vec<f64> = linspace(0.0, 1.0, n).collect();
-        let pts: Vec<V3> = t.iter().flat_map(|&u| t.iter().map(move |&w| (u, w))).map(|(u, w)| f(u, w)).collect();
-        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), &p| (a.min(p), b.max(p)));
-        Cloth { pts: Cells::new(&pts, 0.3), half, lo: lo - V3::splat(half), hi: hi + V3::splat(half) }
+        Cloth::from_points(&grid(n, n).map(|(u, w)| f(u, w)).collect::<Vec<_>>(), Vec::new(), half, half)
     }
+
+    /// Cloth of u length size.0 and w length size.1 with holes and torn edges: it is left out where `keep` is false.
+    /// relief(u, w): how far the pattern of the weave rises (mm).
+    pub fn torn(
+        f: impl Fn(f64, f64) -> V3,
+        half: f64,
+        size: (f64, f64),
+        relief: impl Fn(f64, f64) -> f64,
+        keep: impl Fn(f64, f64) -> bool,
+    ) -> Cloth {
+        let (pts, relief): (Vec<_>, Vec<_>) = grid((size.0 / 0.07) as usize, (size.1 / 0.07) as usize)
+            .filter(|&(u, w)| keep(u, w))
+            .map(|(u, w)| (f(u, w), relief(u, w)))
+            .unzip();
+        Cloth::from_points(&pts, relief, half, half + 0.1)
+    }
+
+    fn from_points(pts: &[V3], relief: Vec<f64>, half: f64, pad: f64) -> Cloth {
+        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), &p| (a.min(p), b.max(p)));
+        Cloth { pts: Cells::new(pts, 0.3), relief, half, lo: lo - V3::splat(pad), hi: hi + V3::splat(pad) }
+    }
+}
+
+/// Points (u, w) of the unit square, n x m of them.
+fn grid(n: usize, m: usize) -> impl Iterator<Item = (f64, f64)> {
+    linspace(0.0, 1.0, n).flat_map(move |u| linspace(0.0, 1.0, m).map(move |w| (u, w)))
 }
 
 impl Prim for Cloth {
@@ -108,17 +75,19 @@ impl Prim for Cloth {
         (self.lo, self.hi)
     }
     fn at(&self, p: V3) -> f64 {
-        let [(_, d)] = self.pts.nearest_within(p, self.half + 1.2);
-        d.min(self.half + 1.2) - self.half
+        let far = self.half + 1.2;
+        let [(i, d)] = self.pts.nearest_within(p, far);
+        let relief = if d < far { self.relief.get(i).copied().unwrap_or(0.0) } else { 0.0 };
+        d.min(far) - relief - self.half
     }
 }
 
 /// Strap of kelp along the curve p, blade across `side` and w wide to each side, with a ruffled edge.
 pub fn kelp(p: &[V3], side: V3, w: f64, ruffle: f64, half: f64, phase: f64) -> Cloth {
     let side = side.unit();
-    let c = Cubic::new(p);
+    let c = Cubic::even(p);
     let surface = |u: f64, t: f64| {
-        let (p, d) = c.at(u);
+        let (p, d) = (c.at(u), c.slope(u));
         let n = d.unit().cross(side);
         let n = n / (n.len() + 1e-9);
         let b = (t - 0.5) * 2.0;
@@ -215,6 +184,16 @@ pub fn straw_hat(cfg: &Cfg, f: &mut Field, c: V3, m: M3, r: f64, h: f64, k: f64)
     f.add(Sphere(c + m * v(0.0, 0.0, h), 0.42), 0.12);
 }
 
+/// Middle joint of a two-bone limb from a to b, bent toward hint. The bones stretch if b is out of reach.
+pub fn ik(a: V3, b: V3, l1: f64, l2: f64, hint: V3) -> V3 {
+    let len = (b - a).len();
+    let d = (b - a) / len;
+    let s = (len / (0.985 * (l1 + l2))).max(1.0);
+    let (l1, l2) = (l1 * s, l2 * s);
+    let x = (l1 * l1 - l2 * l2 + len * len) / (2.0 * len);
+    a + d * x + (hint - d * hint.dot(d)).unit() * (l1 * l1 - x * x).max(0.0).sqrt()
+}
+
 /// Outermost surface point of the field from c along d, raised by lift; c itself if there is none within reach.
 pub fn on(f: &Field, c: V3, d: V3, lift: f64, reach: f64) -> V3 {
     let d = d.unit();
@@ -275,25 +254,4 @@ pub fn finish_whole(cfg: &Cfg, f: &mut Field, diam: f64, tol: f64) -> Result<Man
     let m = bevel_base(diam, cfg).union(&m.translate(0.0, 0.0, base_dims(diam).1));
     // simplifying can move the underside by a micron
     Ok(largest(m).simplify(tol).trim_by_plane([0.0, 0.0, 1.0], 0.0))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// `CubicSpline(np.linspace(0, 1, n), y)` at 0.3 and 0.9, value and slope.
-    #[test]
-    fn cubic_as_scipy() {
-        let y = [0.0, 1.0, -0.5, 2.0, 0.7];
-        for (n, want) in [
-            (3, [[0.8999999999999999, 1.5, -1.1102230246251565e-16, -4.5]]),
-            (5, [[0.5776000000000001, -8.910666666666668, 2.404, -7.326666666666668]]),
-        ] {
-            let c = Cubic::new(&y[..n].iter().map(|&a| V3::splat(a)).collect::<Vec<_>>());
-            let got = [c.at(0.3).0[0], c.at(0.3).1[0], c.at(0.9).0[0], c.at(0.9).1[0]];
-            for (a, b) in got.iter().zip(want[0]) {
-                assert!((a - b).abs() < 1e-9, "{n}: {got:?}");
-            }
-        }
-    }
 }
