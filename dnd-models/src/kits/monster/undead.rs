@@ -67,18 +67,10 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
     let j = |q: V3| hinge + rj * (q - hinge);
     ops.push(add(l.ell_r(j(v(0.0, -1.8, -2.68)).0, [0.8, 0.55, 0.48], rj), 0.25)); // chin
     for sx in [-1.0, 1.0] {
-        ops.push(add(
-            l.cone(j(v(sx * 0.55, -1.75, -2.68)).0, j(v(sx * 1.4, -0.5, -2.58)).0, rf(cfg, 0.4) / s, rf(cfg, 0.36) / s),
-            0.2,
-        )); // mandible body
-        ops.push(add(
-            l.cone(j(v(sx * 1.4, -0.5, -2.58)).0, j(v(sx * 1.6, -0.12, -1.35)).0, rf(cfg, 0.36) / s, rf(cfg, 0.3) / s),
-            0.15,
-        )); // ramus
-        ops.push(add(
-            l.cone(j(v(sx * 1.42, -0.6, -2.0)).0, j(v(sx * 1.4, -0.95, -1.5)).0, rf(cfg, 0.22) / s, rf(cfg, 0.18) / s),
-            0.1,
-        )); // coronoid process
+        ops.push(add(l.cone(j(v(sx * 0.55, -1.75, -2.68)).0, j(v(sx * 1.4, -0.5, -2.58)).0, rf(cfg, 0.4) / s, rf(cfg, 0.36) / s), 0.2)); // mandible body
+        ops.push(add(l.cone(j(v(sx * 1.4, -0.5, -2.58)).0, j(v(sx * 1.6, -0.12, -1.35)).0, rf(cfg, 0.36) / s, rf(cfg, 0.3) / s), 0.15)); // ramus
+        ops.push(add(l.cone(j(v(sx * 1.42, -0.6, -2.0)).0, j(v(sx * 1.4, -0.95, -1.5)).0, rf(cfg, 0.22) / s, rf(cfg, 0.18) / s), 0.1));
+        // coronoid process
     }
     for sx in [-1.0, 1.0] {
         // orbits, spaced so that the bridge of the nose between them stays thicker than the minimum feature
@@ -95,10 +87,7 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
             // upper teeth
             let a = (-60.0 + i as f64 * (120.0 / 7.0)).to_radians();
             ops.push(add(
-                l.ell(
-                    [0.92 * a.sin(), -1.62 - 0.88 * a.cos(), -2.08],
-                    [rf(cfg, 0.19) / s, rf(cfg, 0.16) / s, rf(cfg, 0.3) / s],
-                ),
+                l.ell([0.92 * a.sin(), -1.62 - 0.88 * a.cos(), -2.08], [rf(cfg, 0.19) / s, rf(cfg, 0.16) / s, rf(cfg, 0.3) / s]),
                 0.03,
             ));
         }
@@ -106,11 +95,7 @@ pub fn skull_ops(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) ->
             // lower teeth
             let a = (-58.0 + i as f64 * (116.0 / 7.0)).to_radians();
             ops.push(add(
-                l.ell_r(
-                    j(v(0.82 * a.sin(), -1.55 - 0.8 * a.cos(), -2.2)).0,
-                    [rf(cfg, 0.18) / s, rf(cfg, 0.15) / s, rf(cfg, 0.27) / s],
-                    rj,
-                ),
+                l.ell_r(j(v(0.82 * a.sin(), -1.55 - 0.8 * a.cos(), -2.2)).0, [rf(cfg, 0.18) / s, rf(cfg, 0.15) / s, rf(cfg, 0.27) / s], rj),
                 0.03,
             ));
         }

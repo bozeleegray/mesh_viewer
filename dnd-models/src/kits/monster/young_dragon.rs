@@ -146,8 +146,9 @@ pub fn head_ops(cfg: &Cfg, c: V3, rm: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, H
     (body, det, info)
 }
 
-pub fn eye_details(f: &mut Field, info: &HeadOpsInfo) {
-    for [o, d] in info.eyes.iter().copied() {
+/// Eyes set into the surface: a point inside the head and the direction the eye looks in, for each.
+pub fn eye_details(f: &mut Field, eyes: &[[V3; 2]]) {
+    for &[o, d] in eyes {
         let Some(p) = f.surface_point(o, d, 40.0) else {
             continue;
         };
