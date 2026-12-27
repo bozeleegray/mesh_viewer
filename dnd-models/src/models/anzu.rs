@@ -5,7 +5,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::{limb, FlatCone};
-use crate::kits::monster::num::{arange, interp3, sign, RngExt};
+use crate::kits::monster::num::{arange, interp3, sign};
 use crate::kits::monster::thunderbird;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;

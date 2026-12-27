@@ -4,7 +4,6 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, V3};
 use crate::kits::fur::catmull;
-use crate::kits::monster::num::FieldExt;
 use crate::kits::monster::sheet::Band;
 use crate::kits::monster::{bugbear, lion, parts, vrock, wolf};
 use crate::noise::Noise3;

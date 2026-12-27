@@ -5,7 +5,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::fur::catmull;
-use crate::kits::monster::num::{gradient, largest, FieldExt, RngExt};
+use crate::kits::monster::num::{gradient, largest};
 use crate::kits::monster::sheet::Band;
 use crate::kits::monster::{giant_lizard, otyugh, parts, spinefur, young_dragon};
 use crate::noise::Noise3;
@@ -150,7 +150,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         while i < 27 {
             let tg = (c[i + 1] - c[i - 1]).unit();
             f.sub(Ring(c[i], tg.unit(), rs[i] + 0.06, 0.15), 0.05);
-            i += rng.integers(2, 4);
+            i += rng.integers(2, 4) as usize;
         }
         for i in (2..28).step_by(2) {
             // belly plates down the front of each neck

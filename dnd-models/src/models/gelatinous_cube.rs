@@ -3,7 +3,7 @@
 //! shows where it breaks the faces.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
-use crate::kits::monster::num::{arange, mean, sign, FieldExt};
+use crate::kits::monster::num::{arange, mean, sign};
 use crate::kits::monster::{arms, goblin_boss, imp, parts};
 use crate::kits::place::Union;
 use crate::noise::Noise3;

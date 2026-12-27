@@ -2,7 +2,7 @@
 //! of gnawed bones, hackles up, one head raised and barking, the other low and growling.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, rot, v, M3, V3};
-use crate::kits::monster::num::{arange, sign, FieldExt};
+use crate::kits::monster::num::{arange, sign};
 use crate::kits::monster::pelt::{fur_pass, Pelt};
 use crate::kits::monster::{bugbear, canine, parts, wolf};
 use crate::rng::Rng;

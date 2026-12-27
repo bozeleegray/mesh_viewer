@@ -5,7 +5,7 @@
 //! mouth spreads into a stream across the ground (the river Ván).
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
-use crate::kits::monster::num::{arange, largest, FieldExt};
+use crate::kits::monster::num::{arange, largest};
 use crate::kits::monster::pelt::{fur_pass, seg_dist, Pelt};
 use crate::kits::monster::{biped, bugbear, canine, chain_devil, dire_wolf, parts, wolf};
 use crate::kits::place::frame;

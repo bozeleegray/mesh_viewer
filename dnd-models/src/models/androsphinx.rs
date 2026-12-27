@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, V3};
 use crate::kits::fur::catmull;
-use crate::kits::monster::num::{arange, FieldExt};
+use crate::kits::monster::num::{arange};
 use crate::kits::monster::pelt::{fur_pass, Pelt};
 use crate::kits::monster::sheet::Band;
 use crate::kits::monster::{bugbear, lion, parts, vrock, wolf};

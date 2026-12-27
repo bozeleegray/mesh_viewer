@@ -29,6 +29,8 @@ pub type Builder = fn(&Cfg) -> Result<Built>;
 pub struct Cfg {
     pub draft: bool,
     pub fdm: bool,
+    /// Set by `before_scaling`: the factor by which the model is scaled up in the end.
+    pub scaled: Option<f64>,
 }
 
 impl Cfg {
@@ -44,13 +46,18 @@ impl Cfg {
     pub fn min_feature(&self) -> f64 {
         self.pick(0.6, 1.0)
     }
+    /// For a model that is scaled up by `factor` in the end: `r_feature`, `r_haft` and `tip` let its parts be thinner by
+    /// that factor, so that they come out at the minimum (`_true_scale` of `lion.py`).
+    pub fn before_scaling(self, factor: f64) -> Cfg {
+        Cfg { scaled: Some(factor), ..self }
+    }
     /// Radius of a thin feature, at least the minimum of the print target.
     pub fn r_feature(&self, r: f64) -> f64 {
-        r.max(self.min_feature() / 2.0)
+        r.max(self.min_feature() / 2.0 / self.scaled.unwrap_or(1.0))
     }
     /// Radius of a haft, tail or leg tip: at least 0.9 mm thick on resin, 1.0 mm on FDM.
     pub fn r_haft(&self, r: f64) -> f64 {
-        r.max(self.pick(0.9, 1.0) / 2.0)
+        r.max(self.pick(0.9, 1.0) / 2.0 / self.scaled.unwrap_or(1.0))
     }
     /// Radius of a tooth or claw point: free on resin, clamped on FDM.
     pub fn tip(&self, r: f64) -> f64 {
@@ -61,6 +68,10 @@ impl Cfg {
         if self.fdm { x.max(m) } else { x }
     }
     pub fn pick(&self, resin: f64, fdm: f64) -> f64 {
+        self.choose(resin, fdm)
+    }
+    /// `pick` for values that are not lengths, such as counts.
+    pub fn choose<T>(&self, resin: T, fdm: T) -> T {
         if self.fdm { fdm } else { resin }
     }
 }
@@ -77,6 +88,11 @@ impl From<Manifold> for Built {
     fn from(solid: Manifold) -> Self {
         Built { pieces: vec![("", solid)], info: Vec::new() }
     }
+}
+
+/// The one solid of a figure with its numbers for the Python side.
+pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
+    Ok(Built { info: info.to_vec(), ..solid.into() })
 }
 
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
@@ -247,7 +263,7 @@ mod tests {
     fn every_model_builds() {
         for (key, _) in models::MODELS {
             for fdm in [false, true] {
-                let b = build(key, &Cfg { draft: true, fdm }).unwrap_or_else(|e| panic!("{key}: {e}"));
+                let b = build(key, &Cfg { draft: true, fdm, ..Cfg::default() }).unwrap_or_else(|e| panic!("{key}: {e}"));
                 if let [("", m)] = &b.pieces[..] {
                     assert_eq!(m.decompose().len(), 1, "{key}: loose parts");
                     close(m.bounding_box().unwrap().min()[2], 0.0, 1e-3);

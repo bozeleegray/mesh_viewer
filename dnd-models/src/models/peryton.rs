@@ -3,7 +3,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::limb;
-use crate::kits::monster::num::{arange, interp3, RngExt};
+use crate::kits::monster::num::{arange, interp3};
 use crate::kits::monster::pelt::{fur_pass, Pelt};
 use crate::kits::monster::{thunderbird, undead};
 use crate::kits::undead::spline;

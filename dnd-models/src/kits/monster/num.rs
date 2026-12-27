@@ -1,7 +1,6 @@
 //! Small numeric helpers that stand in for NumPy calls of the Python sources, and passes over whole fields.
 use crate::geom::{interp, linspace, M3, V3};
-use crate::rng::Rng;
-use crate::sdf::{Field, Op, Prim};
+use crate::sdf::{Field, Prim};
 use crate::Manifold;
 use std::sync::Arc;
 
@@ -127,20 +126,7 @@ impl MatExt for M3 {
     }
 }
 
-pub trait RngExt {
-    /// One integer, a <= i < b (`rng.integers(a, b)`).
-    fn integers(&mut self, a: usize, b: usize) -> usize;
-}
-
-impl RngExt for Rng {
-    fn integers(&mut self, a: usize, b: usize) -> usize {
-        self.choice(&(a..b).collect::<Vec<_>>())
-    }
-}
-
 pub trait FieldExt {
-    /// Each part now, in order (`f.apply(prim, op, k)`): the windows ignore later blends.
-    fn apply_each(&mut self, ops: &[Op]);
     /// d = g(point, d, value of `other`), for a field on the same grid.
     fn zip(&mut self, other: &Field, g: impl Fn(V3, f64, f64) -> f64 + Sync);
     /// Outward direction of the surface at p, from differences over e mm.
@@ -148,15 +134,6 @@ pub trait FieldExt {
 }
 
 impl FieldExt for Field {
-    fn apply_each(&mut self, ops: &[Op]) {
-        for o in ops {
-            if o.cut {
-                self.sub(&*o.prim, o.k)
-            } else {
-                self.add(&*o.prim, o.k)
-            }
-        }
-    }
     fn zip(&mut self, other: &Field, g: impl Fn(V3, f64, f64) -> f64 + Sync) {
         use rayon::prelude::*;
         assert_eq!(self.n, other.n);
@@ -174,18 +151,6 @@ impl FieldExt for Field {
 
 // Borrowed, boxed and shared parts are parts.
 impl<P: Prim + ?Sized> Prim for &P {
-    fn bbox(&self) -> (V3, V3) {
-        (**self).bbox()
-    }
-    fn at(&self, p: V3) -> f64 {
-        (**self).at(p)
-    }
-    fn pad(&self) -> f64 {
-        (**self).pad()
-    }
-}
-
-impl<P: Prim + ?Sized> Prim for Box<P> {
     fn bbox(&self) -> (V3, V3) {
         (**self).bbox()
     }

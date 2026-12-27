@@ -108,6 +108,7 @@ HP = {
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
     "gas_spore_fungus": None,  # no SRD stat block
+    "violet_fungus_necrohulk": None,  # no SRD stat block
     "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
     "poltergeist": None,  # no SRD stat block
@@ -514,12 +515,15 @@ HP = {
     "ferryman": "HP 4 (Commoner)",
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
+    "baker": "HP 4 (Commoner)",
+    "gem_cutter": "HP 4 (Commoner)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
     "flying_snake": "HP 5",
     "sphinx_of_wonder": "HP 24",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
+    "giant_seahorse": "HP 16",
     "giant_wolf_spider": "HP 11",
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",

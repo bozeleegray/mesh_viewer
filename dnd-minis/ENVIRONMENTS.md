@@ -217,6 +217,7 @@ Figures tagged `any` are listed once, at the end.
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
 | Umber Hulk | `umber_hulk` | monster | L | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Miner | `miner` | npc | M | assigned |
@@ -1152,6 +1153,7 @@ Figures tagged `any` are listed once, at the end.
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
@@ -1762,6 +1764,7 @@ Figures tagged `any` are listed once, at the end.
 | Umber Hulk | `umber_hulk` | monster | L | repo |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wight | `wight` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wraith | `wraith` | monster | M | srd |
@@ -1908,6 +1911,7 @@ Figures tagged `any` are listed once, at the end.
 | Zombie | `zombie` | monster | M | srd |
 | Alchemist | `alchemist` | npc | S | assigned |
 | Assassin | `assassin` | npc | M | srd |
+| Baker | `baker` | npc | S | assigned |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
@@ -1922,6 +1926,7 @@ Figures tagged `any` are listed once, at the end.
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
@@ -1989,6 +1994,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Seahorse | `giant_seahorse` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
