@@ -340,13 +340,20 @@ fn imports(rel: &str, text: &str) -> Vec<Import> {
     out
 }
 
-/// `detailed.wolf` -> dnd-minis, src, detailed, wolf; dots at the start are relative to the file `rel`.
+/// Packages of dnd-minis/src.
+const PACKAGES: [&str; 4] = ["detailed", "detailkit", "heroes", "village"];
+
+/// `detailed.wolf` -> dnd-minis, src, detailed, wolf; dots at the start are relative to the file `rel`. Programs in
+/// dnd-maps/src (trace_plans.py) load the packages of dnd-minis/src too.
 fn module_path(rel: &str, module: &str) -> Vec<String> {
     let mut path: Vec<String> = rel.split('/').map(String::from).collect();
     path.pop();
     let dots = module.len() - module.trim_start_matches('.').len();
     if dots == 0 {
         path.truncate(2); // dnd-minis/src or dnd-maps/src
+        if module.split('.').next().is_some_and(|m| PACKAGES.contains(&m)) {
+            path = vec!["dnd-minis".into(), "src".into()];
+        }
     } else {
         path.truncate(path.len().saturating_sub(dots - 1));
     }
@@ -417,7 +424,7 @@ fn add_needed(found: &mut BTreeMap<String, Source>, db: &Connection, summary: &m
             candidates.extend(import.names.iter().map(|n| format!("{base}/{n}.py")));
             candidates.retain(|c| exists(c));
             // A package of ours without this module. Other names (numpy, words in a text) are not ours.
-            let ours = import.module.len() > 2 && matches!(import.module[2].as_str(), "detailed" | "detailkit" | "heroes" | "village");
+            let ours = import.module.len() > 2 && PACKAGES.contains(&import.module[2].as_str());
             if ours && import.module.len() > 3 && !exists(&format!("{base}.py")) && !exists(&init) {
                 missing.insert(format!("{base}.py"));
             } else if ours && import.module.len() == 3 {
@@ -874,6 +881,17 @@ mod tests {
         let c = d.open();
         assert_eq!(c.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["Great Newt", "Toad"]);
         assert_eq!(c.items[0].values("environment").collect::<Vec<_>>(), ["caves"]);
+    }
+
+    #[test]
+    fn modules_of_the_other_folder() {
+        let of = |rel: &str, text: &str| imports(rel, text).iter().map(|i| i.module.join("/")).collect::<Vec<_>>();
+        let text = "    from village.buildings import BUILDINGS\n    from detailkit import config\nimport artkit\nfrom maplib.x import y\n";
+        assert_eq!(
+            of("dnd-maps/src/trace_plans.py", text),
+            ["dnd-minis/src/village/buildings", "dnd-minis/src/detailkit", "dnd-maps/src/artkit", "dnd-maps/src/maplib/x"]
+        );
+        assert_eq!(of("dnd-minis/src/village/a.py", "from .b import c\nfrom detailed import d\n"), ["dnd-minis/src/village/b", "dnd-minis/src/detailed"]);
     }
 
     #[test]
