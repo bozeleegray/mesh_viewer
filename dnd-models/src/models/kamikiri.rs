@@ -724,12 +724,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         smax(d, q - (if p[2] < 4.5 { r_top - 0.12 } else { r - 0.1 }), 0.12)
     });
     f.fill_voids();
-    let mut m = bevel_base(DIAM, cfg).union(&f.to_solid()?.translate(v(0.0, 0.0, h)[0], v(0.0, 0.0, h)[1], v(0.0, 0.0, h)[2]));
+    let m = bevel_base(DIAM, cfg).union(&f.to_solid()?.translate(0.0, 0.0, h));
     let head_top = HEAD.p(0.0, 0.3, 1.75)[2]; // -> info
-    let parts = m.decompose();
-    if parts.len() > 1 {
-        m = largest(m);
-    }
-    let solid = m.simplify(cfg.vox(0.004));
+
+    // after the simplification too: in a draft it closes off a hollow of 0.0002 mm3 under a foot
+    let solid = largest(largest(m).simplify(cfg.vox(0.004)));
     Ok(Built { pieces: vec![("", solid)], info: vec![("head_top", head_top)] })
 }
