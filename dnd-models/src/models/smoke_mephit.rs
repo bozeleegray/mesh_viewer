@@ -127,7 +127,7 @@ fn pot(o: &mut Vec<Op>, h: f64, cfg: &Cfg) {
 // ---------------------------------------------------------------- smoke
 
 /// Billowing smoke along a line: heads of cloud on a core, small ones on the large ones, with sharp creases between.
-fn billow(o: &mut Vec<Op>, line: &[V3], r: impl Fn(f64) -> f64, seed: u64, cfg: &Cfg) {
+pub(crate) fn billow(o: &mut Vec<Op>, line: &[V3], r: impl Fn(f64) -> f64, seed: u64, cfg: &Cfg) {
     let mut g = Rng::new(seed);
     let n = line.len();
     let at = |i: usize| i as f64 / (n - 1) as f64;
