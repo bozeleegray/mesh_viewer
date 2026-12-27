@@ -5,7 +5,7 @@
 //! her upper body with a hannya face: horns, a wide fanged mouth, wild hair and a kimono torn into scales.
 use crate::bases::{Style, base_dims};
 use crate::geom::{M3, UP, V3, linspace, modulo, rot, v};
-use crate::kits::figure::on_base;
+use crate::kits::common::on_base;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;

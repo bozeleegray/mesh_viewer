@@ -4,7 +4,7 @@
 //! raised beckoning and the other swinging a fan, its tail curling up, a ghostly will-o'-the-wisp flame floating by.
 use crate::bases::{Style, base_dims};
 use crate::geom::{M3, V3, interp, linspace, rot, v};
-use crate::kits::figure::on_base;
+use crate::kits::common::on_base;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Prim, Sphere, Tube};
