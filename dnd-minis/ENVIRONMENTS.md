@@ -1164,6 +1164,7 @@ Figures tagged `any` are listed once, at the end.
 | Lift Operator | `lift_operator` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Stonemason | `stonemason` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 

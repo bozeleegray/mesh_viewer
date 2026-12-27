@@ -237,6 +237,7 @@ ENVIRONMENTS = {
     "sauna_keeper": ("assigned", ["arctic"]),
     "village_chaplain": ("assigned", ["urban", "temple"]),
     "retired_sailor": ("assigned", ["coast", "urban"]),
+    "stonemason": ("assigned", ["mountain"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
