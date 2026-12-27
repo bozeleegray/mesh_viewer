@@ -198,3 +198,14 @@ pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(V3) -> f64 +
         lump + crack * (1.0 - n[1].at(p).abs() / 0.09).clamp(0.0, 1.0)
     }
 }
+
+/// Leaf lying at c with normal nrm, pointing along ax: a flat blade with a midrib and a tip (`_leaf` in `vine_blight.py`).
+pub fn leaf(cfg: &Cfg, c: V3, nrm: V3, ax: V3, size: f64) -> [Op; 2] {
+    let (n, sd) = (nrm.unit(), nrm.unit().cross(ax.unit()).unit());
+    let ax = sd.cross(n);
+    let t = cfg.pick(0.36, 0.5);
+    [
+        add(Ellipsoid(c + ax * size * 0.8, v(size * 0.55, size, t), M3([sd, ax, n])), 0.06),
+        add(Cone(c, c + ax * size * 1.8, t * 0.9, cfg.r_feature(0.2)), 0.04),
+    ]
+}
