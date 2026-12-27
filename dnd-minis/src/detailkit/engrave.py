@@ -519,6 +519,7 @@ HP = {
     "baker": "HP 4 (Commoner)",
     "fishmonger": "HP 4 (Commoner)",
     "miller": "HP 4 (Commoner)",
+    "retired_sailor": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",
     "swineherd": "HP 4 (Commoner)",
     "gem_cutter": "HP 4 (Commoner)",

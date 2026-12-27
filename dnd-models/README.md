@@ -67,7 +67,7 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `np.interp` | `interp` |
 | `np.random.default_rng(seed)`: `uniform`, `normal`, `choice` of one item | `Rng::new(seed)`: same values |
 | `spline(pts, n)` of `undead.py`, `catmull`, `_curve`; `Torus` of `folk.py` | `kits::undead::spline(&pts, n)`; `Ring` (unit axis) |
-| `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
+| `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `limb_swell`, `FlatCone` |
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
 | `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
@@ -89,6 +89,8 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
+| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
+| figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
 | `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
 | `Noise2`, `Noise3`, `textured_base` | same values |
