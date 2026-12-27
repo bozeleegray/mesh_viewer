@@ -45,6 +45,7 @@ pub mod spider;
 pub mod spinefur;
 pub mod steppe;
 pub mod talons;
+pub mod tentacle;
 pub mod undead;
 pub mod village;
 pub mod wing;
