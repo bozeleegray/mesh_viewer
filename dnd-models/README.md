@@ -1,0 +1,75 @@
+# D&D models in Rust
+
+Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
+this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+
+Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
+compiles the Manifold library.
+
+    cargo run --release -p dnd-models -- list
+    cargo run --release -p dnd-models -- build KEY [--draft] [--fdm] --out FILE
+
+| Path | Content |
+|---|---|
+| `src/models/KEY.rs` | one model each: `pub fn build(cfg: &Cfg) -> Result<Built>`. `build.rs` finds the files; there is no list to edit |
+| `src/kits/` | parts shared by several models; add new modules to `kits/mod.rs` |
+| `src/sdf.rs` | primitives, blends, `Field` |
+| `src/mesh.rs` | field to solid (marching cubes) |
+| `src/bases.rs` | beveled and textured bases |
+| `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
+| `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
+
+## Add a model
+
+1. Write `src/models/KEY.rs`. Millimeters, Z up, the figure faces -Y, x > 0 is its left side. A figure is one solid with
+   its base, its underside at z = 0: return `Ok(solid.into())`. A building returns named pieces in assembled position.
+2. Add the Python file with the description, `META`, `TAGS` and
+   `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
+   `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
+   `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
+3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+
+A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
+
+## Port a model
+
+1. Follow the original step by step: same numbers, same order of operations, same order of random draws.
+2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
+   use (`measure_height`; pass the numbers it needs through `Built::info`).
+3. Before removing Python code, search for imports of it. Many figures import helpers from other figures. Leave helpers
+   that Python files still use, and delete a Python kit when nothing imports it any more.
+4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:
+
+       python3 dnd-models/compare_port.py detailed.KEY
+       python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
+       python3 dnd-models/compare_port.py village.MODULE:BUILDER
+
+5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
+   file an issue; do not loosen the check.
+
+| Python | Rust |
+|---|---|
+| `ops += [("add", prim, k)]`, `"sub"` | `ops.push(add(prim, k))`, `sub(prim, k)` |
+| `Sphere`, `Ellipsoid`, `Cone`, `Ring`, `Func`, `Displace` | same names |
+| `Box` | `Cuboid` |
+| `Tube(pts, rs, exact=True)` | `Tube::new(&pts, &rs, true)` |
+| `field_from_ops(ops, h, pad)` | `Field::from_ops(&ops, h, pad)` |
+| `f.d = np.maximum(f.d, expression of X, Y, Z)` | `f.map(\|p, d\| d.max(expression of p))` |
+| `f.to_manifold()` | `f.to_solid()?` |
+| `config.vox(h)`, `r_feature`, `r_haft`, `fdm_min`, `fdm_pick`; `_tip` | `cfg.vox(h)`, ..., `cfg.pick`; `cfg.tip` |
+| `rot_matrix`, `_basis`, `_n(v)`, `R[:, i]` | `rot`, `basis`, `v.unit()`, `r.0[i]` |
+| `np.random.default_rng(seed)`: `uniform`, `normal` | `Rng::new(seed)`: same values |
+| `Noise2`, `Noise3`, `textured_base` | same values |
+
+Not here yet, add with a test when needed: other random draws (`integers`, `choice`, `shuffle`), k-d trees, Gaussian
+filter, distance transform.
+
+**Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
+`headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when
+both of its halves are ported.
+
+## Groups
+
+`python3 dnd-models/port_status.py` shows the progress of the seven groups, `port_status.py 3` what is left in group 3.
+The group follows from a file's folder, name and creature type.

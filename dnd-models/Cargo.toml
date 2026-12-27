@@ -1,0 +1,9 @@
+[package]
+name = "dnd-models"
+version = "0.1.0"
+edition = "2021"
+description = "D&D figures and buildings modeled in Rust (signed-distance fields meshed into printable solids)"
+
+[dependencies]
+manifold-csg = "0.5"   # solid booleans; compiles the Manifold C++ library: needs git, cmake and a C++ compiler
+rayon = "1"
