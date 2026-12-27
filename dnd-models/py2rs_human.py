@@ -73,8 +73,8 @@ LOCALM = {"sphere": F(("q", "v"), ("r", "f")), "ell": F(("q", "v"), ("radii", "v
 JF = {"s": "f", "hs": "f", "Rp": "m", "Rc": "m", "Rh": "m", "pelvis": "v", "chest": "v", "neck": "v", "head": "v", "crown": "v"}
 CRATE_USES = [("crate::bases", ["base_dims", "bevel_base", "textured_base", "on_base", "one_body", "heightfield", "Style"]),
               ("crate::geom", ["basis", "frame", "interp", "linspace", "modulo", "rot", "smoothstep", "Pair", "tangents", "v", "M3", "UP", "V3"]),
-              ("crate::kits::common", ["arange", "flat_ellipse"]), ("crate::kits::fur", ["fur_pass", "FurRegion", "LockFur"]), ("crate::kits::garb", ["Dress", "Gown"]),
-              ("crate::kits::limbs", ["FlatCone"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
+              ("crate::kits::common", ["arange", "flat_ellipse", "over"]), ("crate::kits::fur", ["fur_pass", "FurRegion", "LockFur"]), ("crate::kits::garb", ["Dress", "Gown"]),
+              ("crate::kits::limbs", ["FlatCone"]), ("crate::kits::monster::imp", ["Cyl"]), ("crate::kits::monster::undead", ["ik"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
               ("crate::kits::place", ["two_bone", "Union"]), ("crate::kits::pose", ["Pose", "Sides", "Joints"]),
               ("crate::kits::prims", ["Diff", "Inter", "Plane", "Blade"]), ("crate::kits::undead", ["spline"]),
               ("crate::mesh", ["largest"]), ("crate::noise", ["crust", "Noise2", "Noise3"]), ("crate::rng", ["Rng"]),
@@ -228,8 +228,14 @@ class Tr:
             if self.is33(a[0]): return "m"
             return "v" if t == "v" or (isinstance(a[0], ast.List) and len(a[0].elts) == 3 and all(self.ty(e) in ("f", "i", "?") for e in a[0].elts)) else t
         if f in ("np.cross", "_n"): return "v"
+        if f in ("_over", "_largest"): return "manifold"
+        if f in ("_ik", "ik", "_lerp", "lerp") and f not in self.funcs: return "v" if self.ty(a[0]) == "v" else "f"
+        if f == "np.full" and len(a) > 1: return ("L", "f")
+        if f == "np.sign": return "f"
         if f in ("np.abs", "np.clip", "np.maximum", "np.minimum", "abs", "np.sqrt", "np.exp", "np.sin", "np.cos"): return self.ty(a[0]) if self.ty(a[0]) == "v" else "f"
+        if f == "np.radians" and isinstance(self.ty(a[0]), tuple): return ("L", "f")
         if f.startswith("math.") or f in ("float", "np.linalg.norm", "np.dot", "np.interp", "np.hypot", "np.radians", "np.where", "np.arctan2"): return "f"
+        if f in ("rf", "rh", "fp", "_fp") and not self.env.get(f): return "f"
         if f in ("int", "len"): return "i"
         if f == "round": return "i" if len(a) == 1 else "f"
         if f in ("max", "min"):
@@ -417,7 +423,7 @@ class Tr:
             return f"{it}{flt}{body}.collect::<Vec<_>>()", 90
         if isinstance(n, ast.Call): return self.call(n, want)
         if isinstance(n, ast.Dict):
-            return "Pair([" + ", ".join(x(v_, "f" if ty(v_) == "i" else None) for v_ in n.values) + "])", 100
+            return "Pair([" + ", ".join(x(v_, "f" if ty(v_) == "i" else None) for _, v_ in sorted(zip(n.keys, n.values), key=lambda q: ast.literal_eval(q[0]))) + "])", 100  # -1 first
         if isinstance(n, ast.Starred): return "/*TODO*/ *" + x(n.value), 5
         return "TODO!(" + ast.unparse(n) + ")", 100
 
@@ -492,9 +498,14 @@ class Tr:
             if b == "v": return f"{flag}{x(n.right, 'v', 70)} * {x(n.left, 'f', 71)}", 70
             if a == "v": return f"{x(n.left, 'v', 70)} * {x(n.right, 'f', 71)}", 70
         if isinstance(o, ast.Div) and a == "v": return f"{x(n.left, 'v', 70)} / {x(n.right, 'f', 71)}", 70
+        lst = lambda t: isinstance(t, tuple) and t[0] == "L" and t[1] in ("f", "i")
+        if lst(a) and b in ("f", "i") and isinstance(o, (ast.Mult, ast.Div, ast.Sub)) and not (isinstance(n.left, ast.List) and len(n.left.elts) == 1):
+            return f"{self.iter(n.left, None, True)}.map(|q| q {'*' if isinstance(o, ast.Mult) else '/' if isinstance(o, ast.Div) else '-'} {x(n.right, 'f', 71)}).collect::<Vec<_>>()", 90
         if "v" in (a, b) and isinstance(o, (ast.Add, ast.Sub)):
             s = "+" if isinstance(o, ast.Add) else "-"
             wa, wb = ("v" if t in ("v", "?") else "f" for t in (a, b))
+            three = lambda q: isinstance(q, (ast.List, ast.Tuple)) and len(q.elts) == 3
+            wa, wb = "v" if three(n.left) else wa, "v" if three(n.right) else wb
             la, lb = x(n.left, wa, 60), x(n.right, wb, 61)
             if a in ("i", "f"): la = f"V3::splat({la})"
             if b in ("i", "f"): lb = f"V3::splat({lb})"
@@ -595,6 +606,7 @@ class Tr:
             return x(a[0], "v", 90) + ".len()", 90
         m1 = {"math.sin": "sin", "math.cos": "cos", "math.tan": "tan", "math.radians": "to_radians", "np.radians": "to_radians", "math.degrees": "to_degrees", "math.sqrt": "sqrt", "np.sqrt": "sqrt", "np.sin": "sin",
               "np.cos": "cos", "np.abs": "abs", "abs": "abs", "math.exp": "exp", "np.exp": "exp", "math.floor": "floor", "math.ceil": "ceil", "np.floor": "floor", "math.asin": "asin", "math.acos": "acos", "math.log": "ln", "math.atan": "atan"}
+        if f == "np.radians" and isinstance(ty(a[0]), tuple): return f"{self.iter(a[0], None, True)}.map(f64::to_radians).collect::<Vec<_>>()", 90
         if f in m1: return f"{self.recv(a[0])}.{m1[f]}()", 90
         m2 = {"math.hypot": "hypot", "np.hypot": "hypot", "math.atan2": "atan2", "np.arctan2": "atan2"}
         if f in m2: return f"{self.recv(a[0])}.{m2[f]}({x(a[1], 'f')})", 90
@@ -636,13 +648,24 @@ class Tr:
         if f in ("list",): return self._x(a[0], want)
         if f == "config.vox": return f"cfg.vox({x(a[0], 'f')})", 90
         if f == "config.min_feature": return "cfg.min_feature()", 90
-        t = self.env.get(f)
+        t = self.env.get(f) or {"rf": "rf", "rh": "rh", "fp": "pick", "_fp": "pick"}.get(f)
         if f == "config.fdm_pick" or t == "pick":
             if self.ty(a[0]) in ("f", "i") and (want == "f" or self.callty(n) == "f"): return f"cfg.pick({x(a[0], 'f')}, {x(a[1], 'f')})", 90
             return f"cfg.choose({x(a[0], want)}, {x(a[1], want)})", 90
         if f == "config.fdm_min": return f"cfg.fdm_min({x(a[0], 'f')}, {x(a[1], 'f') if len(a) > 1 else '1.1'})", 90
         if f in ("config.r_feature", "config.r_haft"): return f"cfg.{f[7:]}({x(a[0], 'f')})", 90
+        if t == "rh": return f"cfg.r_haft({x(a[0], 'f')})", 90
         if t == "rf": return f"cfg.r_feature({x(a[0], 'f')})", 90
+        if f == "_over": return f"over({x(a[0])}, {x(a[1], 'f')})", 90
+        if f == "_largest": return f"largest({x(a[0])})", 90
+        if f == "np.full" and len(a) > 1: return f"vec![{x(a[1], 'f')}; {x(a[0], 'i')}]", 100
+        if f == "np.sign": return f"{self.recv(a[0])}.signum()", 90
+        if f == "math.copysign" and ast.unparse(a[0]) == "1": return f"{self.recv(a[1])}.signum()", 90
+        if f in ("_lerp", "lerp") and f not in self.funcs:
+            w = "v" if ty(a[0]) == "v" else "f"
+            return f"{x(a[0], w, 60)} + ({x(a[1], w, 60)} - {x(a[0], w, 61)}) * {x(a[2], 'f', 71)}", 60
+        if f in ("_ik", "ik") and f not in self.funcs: return f"ik({', '.join(x(q, w) for q, w in zip(a, 'vvffv'))})", 90
+        if f == "_Cyl" and f not in self.funcs: return f"Cyl::new({', '.join(x(q, w) for q, w in zip(a, 'vvfff'))})", 90
         if f == "_tip": return f"cfg.tip({x(a[0], 'f')})", 90
         if t in ("noise3", "crust"):
             args = [ast.unparse(q) for q in a]
@@ -656,6 +679,7 @@ class Tr:
         if isinstance(t, tuple) and t[0] == "fn":
             nd = next((m for m in ast.walk(self.tree) if isinstance(m, ast.FunctionDef) and m.name == f), None)
             args = list(a)
+            nd = nd or next((m.value for m in ast.walk(self.fn) if isinstance(m, ast.Assign) and isinstance(m.targets[0], ast.Name) and m.targets[0].id == f and isinstance(m.value, ast.Lambda)), None)
             if nd:
                 ns = [q.arg for q in nd.args.args]
                 d = dict(zip(ns[len(ns) - len(nd.args.defaults):], nd.args.defaults)) | {k.arg: k.value for k in n.keywords}
@@ -750,6 +774,7 @@ class Tr:
                 return f"{r}.{'cuboid' if m == 'box' else m}({', '.join(self.bindargs(LOCALM[m], n))})", 90
             if m == "astype" or m == "copy": return self._x(n.func.value, want)
             if m == "bbox": return f"{r}.bbox()", 90
+            if m == "fill_voids": return f"{r}.fill_voids()", 90
             if m == "volume": return f"{r}.volume()", 90
         return f"TODO_{f}({', '.join(x(q) for q in a)}{''.join(', /*' + k.arg + '*/ ' + x(k.value) for k in n.keywords)})", 90
 
@@ -1100,7 +1125,10 @@ class Tr:
         if isinstance(tg, ast.Name) and isinstance(v_, ast.Attribute):
             a = ast.unparse(v_)
             if a == "config.r_feature": self.env[tg.id] = "rf"; return []
+            if a == "config.r_haft": self.env[tg.id] = "rh"; return []
             if a == "config.fdm_pick": self.env[tg.id] = "pick"; return []
+        if isinstance(tg, ast.Tuple) and isinstance(v_, ast.Tuple) and all(ast.unparse(e) in ("config.r_feature", "config.r_haft", "config.fdm_pick") for e in v_.elts):
+            return [r for a_, b_ in zip(tg.elts, v_.elts) for r in self.assign(ast.copy_location(ast.Assign([a_], b_), s), ind)]
         if re.fullmatch(r"D = META\['diam'\]", u): self.env["D"] = "f"; return [f"{ind}let {self.rn('D')} = {self.diam};"]
         if "base_dims(" in u:
             for nm in [e.id for e in tg.elts]: self.env[nm] = "f"
@@ -1170,7 +1198,9 @@ class Tr:
                     if z.startswith("(") and z.endswith(")"): z = z[1:-1]
                     return [f"{ind}{x(fo)}.within({z});"]
                 return [f"{ind}{x(fo)}.map(|p, d| d.max({e}));"]
-            return [f"{ind}/*TODO map*/ {x(fo)}.map(|p, d| {x(ex, 'f')});"]
+            fd = x(tg)
+            c = x(ex, "f").replace("(p[0].powi(2) + p[1].powi(2)).sqrt()", "p[0].hypot(p[1])").replace(fd, "d")
+            return [f"{ind}{x(fo)}.map(|{'p' if re.search(r'(?<![.])p[)\\[]', c) else '_'}, d| {c});"]
         if isinstance(tg, ast.Subscript):
             if isinstance(tg.value, ast.Name): self.mutset.add(self.declid.get(tg.value.id))
             return [f"{ind}{x(tg)} = {x(v_, 'f' if ty(v_) == 'i' else None)};"]
@@ -1224,7 +1254,11 @@ class Tr:
             return [f"{ind}let {o}{', '.join(ds)}{c} = {code};"]
         nm = tg.id
         t = ty(v_)
-        if not any(isinstance(q, ast.Name) and q.id == nm and isinstance(q.ctx, ast.Load) for q in ast.walk(self.fn)) and "rng" not in u and nm != "HEAD_TOP": return []
+        if not any(isinstance(q, ast.Name) and q.id == nm and isinstance(q.ctx, ast.Load) for q in ast.walk(self.fn)) and "rng" not in u and nm != "HEAD_TOP":
+            # an unused result; the call itself may still add parts to the field or the list it is given
+            if any(isinstance(q, ast.Call) and any(isinstance(a, ast.Name) and (a.id == "f" or a.id.endswith("ops")) for a in q.args) for q in ast.walk(v_)):
+                return self.stmt(ast.copy_location(ast.Expr(v_), s), ind)
+            return []
         keep = t == "i" and self.usedindex(nm, self.fn.body)
         if t == "i" and not keep and not (isinstance(v_, ast.Call) and ast.unparse(v_.func) in ("len", "int")) and "seed" not in nm and not self.isint(nm):
             t = "f"
@@ -1321,7 +1355,7 @@ class Tr:
         # signatures of local functions: from call sites in build, then each other
         called = {m.id for m in ast.walk(self.tree) if isinstance(m, ast.Name)}
         SH = {"troll": ["_frame", "_foot"], "bone_devil": ["_tube", "_wing", "_frame_z"], "flameskull": ["lick"]}
-        order = [f for f in fns if f.name != "build" and f.name in called and f.name != "_cubic" and f.name not in SH.get(self.key, [])]
+        order = [f for f in fns if f.name != "build" and f.name in called and f.name not in ("_cubic", "_n") and f.name not in SH.get(self.key, [])]
         build = next(f for f in fns if f.name == "build")
         for f in order:
             self.funcs[f.name] = {"rn": f.name.lstrip("_") + ("_part" if f.name.lstrip("_") in KW else ""), "sig": [(a.arg, "?") for a in f.args.args], "cfg": 1, "ret": None}
@@ -1389,6 +1423,7 @@ class Tr:
         sig = []
         for i, a in enumerate(f.args.args):
             t = types.get(i, g["sig"][i][1])
+            if t in ("i", "f") and self.env.get(a.arg, "f") in ("i", "f"): t = "i" if self.isint(a.arg) else "f"
             if a.arg == "rf" or a.arg == "fp": t = "skip"
             tt = "&mut" if t in ("ops", "rng", "field") else "&" if isinstance(t, tuple) and t[0] == "L" else t
             g["sig"][i] = (a.arg, t)
@@ -1432,12 +1467,50 @@ class Tr2(Tr):
         return super().bindargs(sig, n, cfg)
 
     def stmt(self, s, ind):
+        new = self.first_in_branches(s) if isinstance(s, ast.If) else []
         r = super().stmt(s, ind)
         for k, t in self.env.items(): self.note(k, t)
+        if new:  # declared before the branches that give them their value
+            rn = {self.rn(q) for q in new}
+            lets = r"\blet ((?:\x01\d+\x02)?(\w+)|\(((?:(?:\x01\d+\x02)?\w+(?:, )?)+)\)) ="
+            bare = lambda t: re.sub(r"\x01\d+\x02", "", t)
+            r = [re.sub(lets, lambda m: bare(m[1]) + " =" if set(re.findall(r"\w+", bare(m[1]))) <= rn else m[0], l) for l in r]
+            for q in new:
+                self.env[q], self.declid[q] = self.envs.get(getattr(self.cur, "name", "?"), {}).get(q, "?"), None
+            r[:0] = [f"{ind}let {self.rn(q)};" for q in new]
         return r
+
+    def first_in_branches(self, s):
+        """Names that only the branches of this `if` set and that are read after it."""
+        names = lambda t: [t.id] if isinstance(t, ast.Name) else [q.id for q in t.elts if isinstance(q, ast.Name)] if isinstance(t, ast.Tuple) else []
+        sets = []
+        while True:
+            sets.append({q for b in s.body if isinstance(b, ast.Assign) for q in names(b.targets[0])})
+            if len(s.orelse) == 1 and isinstance(s.orelse[0], ast.If): s = s.orelse[0]; continue
+            if not s.orelse: return []
+            sets.append({q for b in s.orelse if isinstance(b, ast.Assign) for q in names(b.targets[0])})
+            break
+        end = s.end_lineno
+        read = {m.id for m in ast.walk(self.fn) if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load) and end < m.lineno <= self.blockend[-1]}
+        blk = lambda q: self.declblock.get(q) in self.blocks and self.env.get(q) not in (None, "none")
+        return sorted(q for q in set.intersection(*sets) & read if not blk(q))
+
+
+def norm(src):
+    """The ends of build() in fewer words: one name for "without the crumbs" and "the largest piece", grid radii in place."""
+    src = re.sub(r"    (\w+) = f\.to_manifold\(\)\n    parts = \1\.decompose\(\)\n    if len\(parts\) > 1:\n(?:        print\(.*\n)?"
+                 r"        (\w+) = \[p for p in parts if p\.volume\(\) > ([\d.]+)\]\n        \1 = \2\[0\]\n        for \w+ in \2\[1:\]:\n            .*\n",
+                 r"    \1 = _over(f.to_manifold(), \3)\n", src)
+    src = re.sub(r"    parts = \((.*)\)\.decompose\(\)\n(?:    if len\(parts\) > 1:\n        print\(.*\n(?: {14,}.*\n)*)?    return max\(parts, key=.*\n", r"    return _largest(\1)\n", src)
+    src = re.sub(r"^( *)(\w+)\.d ([-+])= (.*?)( *#.*)?$", r"\1\2.d = \2.d \3 (\4)\5", src, flags=re.M)
+    src = re.sub(r"^( *)(\w+)\.d\[\2\.d == 0\] = (\S+)$", r"\1\2.d = np.where(\2.d == 0.0, \3, \2.d)", src, flags=re.M)
+    rad = r"^ +(\w+) = np\.broadcast_to\(np\.sqrt\(X \*\* 2 \+ Y \*\* 2\), f\.d\.shape\)\n"
+    for g in re.findall(rad, src, flags=re.M): src = re.sub(rf"\b{g}\b(?! =)", "np.sqrt(X ** 2 + Y ** 2)", src)
+    return re.sub(rad, "", src, flags=re.M)
 
 
 def translate(src, key):
+    src = norm(src)
     Tr2.envs = {}
     Tr2(src, key).module()  # the first pass finds the types of names that are used before their statement
     return Tr2(src, key).module()
