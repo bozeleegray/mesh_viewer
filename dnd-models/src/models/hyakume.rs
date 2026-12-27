@@ -33,7 +33,7 @@ fn eye(cfg: &Cfg, f: &mut Field, c: V3, out: V3, r: f64, look: V3, lids: bool, k
             ),
             0.05,
         );
-        f.add(Ring(c + out * r * 0.05, out.unit(), r * 1.02, (r * 0.2).max(rf(0.29))), 0.06);
+        f.add(Ring(c + out * r * 0.05, out.unit(), r * 1.02, (r * 0.2).max(rf(0.33))), 0.06);
         return;
     }
     // socket
@@ -47,7 +47,7 @@ fn eye(cfg: &Cfg, f: &mut Field, c: V3, out: V3, r: f64, look: V3, lids: bool, k
     f.sub(Sphere(c - out * r * 0.15 + g * r * 1.08, (r * 0.22).max(0.17)), 0.02);
     if lids {
         // lid rim
-        f.add(Ring(c + out * r * 0.05 + up * r * 0.15, out.unit(), r * 1.02, (r * 0.24).max(rf(0.29))), 0.06);
+        f.add(Ring(c + out * r * 0.05 + up * r * 0.15, out.unit(), r * 1.02, (r * 0.24).max(rf(0.33))), 0.06);
     }
     // veins creeping in over the white from the rim
     if kind == "bloodshot" && !cfg.fdm {
@@ -66,7 +66,7 @@ fn eye(cfg: &Cfg, f: &mut Field, c: V3, out: V3, r: f64, look: V3, lids: bool, k
     if kind == "lashed" && !cfg.fdm {
         for x in linspace(-0.6, 0.6, 3) {
             let q = c + out * r * 0.2 + up * r * (1.12 - 0.15 * x * x) + side * x * r;
-            f.add(Cone(q, q + up * 0.45 + out * 0.3 + side * x * 0.3, 0.3, 0.22), 0.03);
+            f.add(Cone(q, q + up * 0.45 + out * 0.3 + side * x * 0.3, 0.33, 0.29), 0.03);
         }
     }
 }
