@@ -34,6 +34,9 @@ impl Local {
     pub fn p(&self, x: f64, y: f64, z: f64) -> V3 {
         self.c + self.r * v(x, y, z) * self.s
     }
+    pub fn at(&self, q: V3) -> V3 {
+        self.p(q[0], q[1], q[2])
+    }
     pub fn sphere(&self, q: [f64; 3], r: f64) -> Sphere {
         Sphere(self.p(q[0], q[1], q[2]), r * self.s)
     }
@@ -48,7 +51,11 @@ impl Local {
         Cone(self.p(a[0], a[1], a[2]), self.p(b[0], b[1], b[2]), ra * self.s, rb * self.s)
     }
     pub fn cuboid(&self, q: [f64; 3], e: [f64; 3], round: f64) -> Cuboid {
-        Cuboid(self.p(q[0], q[1], q[2]), V3(e) * self.s, round * self.s, self.r)
+        self.cuboid_r(q, e, round, M3::ID)
+    }
+    /// Cuboid turned by `r` within the frame.
+    pub fn cuboid_r(&self, q: [f64; 3], e: [f64; 3], round: f64, r: M3) -> Cuboid {
+        Cuboid(self.p(q[0], q[1], q[2]), V3(e) * self.s, round * self.s, self.r * r)
     }
 }
 

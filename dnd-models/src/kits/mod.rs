@@ -9,6 +9,7 @@ pub mod human;
 pub mod insect;
 pub mod limbs;
 pub mod membrane;
+pub mod monster;
 pub mod place;
 pub mod steppe;
 pub mod undead;
