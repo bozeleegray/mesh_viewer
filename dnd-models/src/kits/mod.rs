@@ -16,6 +16,7 @@ pub mod dragon;
 pub mod dwarf;
 pub mod elf;
 pub mod eth;
+pub mod fiend;
 pub mod figure;
 pub mod foliage;
 pub mod folk;
