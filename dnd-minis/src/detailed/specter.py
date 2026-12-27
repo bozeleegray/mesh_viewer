@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/specter.py",
 #  "items": [
-#   {"id": "detail:specter", "name": "Specter", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/specter.jpg", "hp": 22, "armor_class": 12, "challenge": 1.0, "stat_block": "Specter (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:specter", "name": "Specter", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 22, "armor_class": 12, "challenge": 1.0, "stat_block": "Specter (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
