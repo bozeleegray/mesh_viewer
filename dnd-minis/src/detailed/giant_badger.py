@@ -34,15 +34,14 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_badger.py",
 #  "items": [
-#   {"id": "detail:giant_badger", "name": "Giant Badger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 11.0, "preview": "dnd-minis/previews/detail/giant_badger.jpg", "hp": 13, "armor_class": 10, "challenge": 0.25, "stat_block": "Giant Badger (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:giant_badger", "name": "Giant Badger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/giant_badger.jpg", "hp": 13, "armor_class": 10, "challenge": 0.25, "stat_block": "Giant Badger (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["piercing", "slashing"],
 #     "environment": ["forest", "grassland"],
-#     "features": ["coarse fur", "digging claws", "face stripes", "snarl"],
-#     "gear": ["bone"],
-#     "pose": ["braced, snarling"],
+#     "features": ["adder", "coarse fur", "cub", "digging claws", "face stripes", "mushrooms", "roots", "sett", "snarl"],
+#     "pose": ["rearing at its sett, one forepaw pinning an adder and the other drawn back to strike"],
 #     "race": ["giant badger"],
 #     "role": ["brawler"],
 #     "weapons": ["bite", "claws"]}}
