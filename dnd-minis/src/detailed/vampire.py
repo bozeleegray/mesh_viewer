@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/vampire.py",
 #  "items": [
-#   {"id": "detail:vampire", "name": "Vampire", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/vampire.jpg", "hp": 144, "armor_class": 16, "challenge": 13.0, "stat_block": "Vampire (SRD 5.1)", "engraved": "HP 144",
+#   {"id": "detail:vampire", "name": "Vampire", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 144, "armor_class": 16, "challenge": 13.0, "stat_block": "Vampire (SRD 5.1)", "engraved": "HP 144",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
