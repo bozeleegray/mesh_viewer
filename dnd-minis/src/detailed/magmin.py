@@ -29,7 +29,7 @@ from detailed.folk import Torus
 from detailed.rusalka import _limb
 from detailed.yokai_kit import A, axes, finish, ground, merge, new_field, rod
 
-META = {"name": "Magmin", "diam": 25.0, "size": "S", "height": 19.4, "color": (186, 104, 72)}
+META = {"name": "Magmin", "diam": 25.0, "size": "S", "height": 19.7, "color": (186, 104, 72)}
 TAGS = {"category": "monster", "race": "magmin", "creature_type": "elemental", "role": "arsonist",
         "weapons": ["ignited touch"], "gear": ["powder keg", "bombs"], "armor": "none",
         "features": ["magma body", "flame mane", "cracked crust", "grin", "lit fuse", "goblin sapper", "melted footprints"],
@@ -52,7 +52,7 @@ _N1 = Noise3(1.0, 501)
 def _LICK(X, Y, Z, w):
     """Lengthwise ribs in a flame, deeper on a thick one."""
     n = _N1(1.5 * X, 1.5 * Y - 0.35 * Z, 0.3 * Z)
-    return config.fdm_pick(0.3, 0.2) * np.clip(w - 0.45, 0, 0.6) * (1 - 2.6 * np.minimum(np.abs(n), 0.5))
+    return config.fdm_pick(0.27, 0.0) * np.clip(w - 0.6, 0, 0.5) * (1 - 2.6 * np.minimum(np.abs(n), 0.5))
 
 
 def _flame(f, p, d, ln, w, bend=(0, 0, 1.0), ph=0.0, k=0.25, fork=0.0, sway=0.11):
@@ -61,7 +61,7 @@ def _flame(f, p, d, ln, w, bend=(0, 0, 1.0), ph=0.0, k=0.25, fork=0.0, sway=0.11
     s = _n(np.cross(d, (0.3, 1.0, 0.25)))
     s = s * math.cos(ph) + np.cross(d, s) * math.sin(ph)
     P = [A(p) + d * ln * (t - 0.4 * t * t) + b * ln * 0.55 * t * t + s * ln * sway * math.sin(5.6 * t) * (0.5 + 0.8 * t) for t in np.linspace(0, 1, 7)]
-    tip = config.fdm_pick(0.31, 0.52)
+    tip = config.fdm_pick(0.33, 0.57)
     f.add(Displace(_limb(P, [max(w * q, tip) for q in (0.88, 1.02, 0.98, 0.84, 0.62, 0.38, 0.1)], 5), lambda X, Y, Z: _LICK(X, Y, Z, w), 0.25), k=k)
     if fork:
         q = P[3]
@@ -75,7 +75,7 @@ def _flame(f, p, d, ln, w, bend=(0, 0, 1.0), ph=0.0, k=0.25, fork=0.0, sway=0.11
 def _keg(f):
     pick = config.fdm_pick
     L = KEG
-    k = 15
+    k = pick(15, 11)
 
     def rad(y):
         return R_MID - (R_MID - R_END) * (y / HALF) ** 2
@@ -87,10 +87,12 @@ def _keg(f):
         R = rad(np.clip(y, -HALF, HALF))
         w = 2 * math.pi * R / k
         j = np.abs(((a * k / (2 * math.pi)) % 1.0) - 0.5) * w
-        joint = pick(0.24, 0.16) * np.exp(-((w / 2 - j) / pick(0.15, 0.24)) ** 2)
+        joint = pick(0.24, 0.2) * np.exp(-((w / 2 - j) / pick(0.15, 0.24)) ** 2)
+        if config.FDM:
+            joint = joint * np.clip((HALF - 0.7 - np.abs(y)) / 0.3, 0, 1)  # whole rim
         g = pick(0.05, 0.0) * grain(3.2 * a * 1.4, 0.35 * y, 3.0 * r)
         d = smax(r - R + joint + g, np.abs(y) - HALF, 0.15)
-        head = smax(r - (R - pick(0.62, 0.95)), HALF - pick(0.55, 0.45) - np.abs(y), 0.12)  # sunk heads
+        head = smax(r - (R - pick(0.65, 1.25)), HALF - pick(0.55, 0.45) - np.abs(y), 0.12)  # sunk heads
         plank = pick(0.12, 0.0) * np.exp(-((((x + 0.75) % 1.5) - 0.75) / 0.09) ** 2) * (r < R - 0.7)
         return np.maximum(d, -head) * 0.9 + plank
     f.add(Func(fn, L.c - 6.2, L.c + 6.2), k=0.0)
@@ -131,7 +133,7 @@ def _keg(f):
     f.add(rod(pts, [0.42] * 7, 6), k=0.06)
     f.add(Sphere(FUSE, 0.55), k=0.05)
     _flame(f, FUSE, A(0.35, -0.5, 1.0), 2.6, 0.6, (0, 0.2, 1.0), 0.4, 0.08)
-    for o in (A(1.0, -0.4, -0.25), A(0.2, -1.0, -0.5), A(-0.75, -0.75, 0.15), A(0.85, 0.35, 0.5)):  # sparks
+    for o in (A(1.0, -0.4, -0.25), A(0.2, -1.0, -0.5), A(-0.75, -0.75, 0.15), A(0.85, 0.35, 0.5))[:pick(4, 2)]:  # sparks
         o = _n(o)
         f.add(Cone(FUSE + o * 0.3, FUSE + o * 1.15, 0.36, pick(0.3, 0.5)), k=0.05)
 
@@ -153,7 +155,7 @@ def _hand(f, wr, d, side, spread, s=1.0, curl=0.0, r=0.42):
     pn = np.cross(d, side)
     f.add(Ellipsoid(wr + d * 0.65 * s, A(0.95, 0.95, 0.62) * s, np.stack([side, d, pn], 1)), k=0.25)
     tips = []
-    r = max(r * s, config.fdm_pick(0.31, 0.52))
+    r = max(r * s, config.fdm_pick(0.31, 0.66))
     for i in (-1, 0, 1):
         b = wr + d * 1.15 * s + side * i * 0.62 * s
         e = _n(d + side * i * spread)
@@ -249,29 +251,31 @@ def _magmin(f, m, rng, seed):
     m.add(H.ell((0, -2.0, 1.15), (2.0, 0.7, 0.55)), k=0.3)
     for s in (-1, 1):
         m.add(H.ell((s * 1.75, -1.55, -0.35), (0.85, 0.75, 0.65)), k=0.3)  # bunched cheek
-        m.sub(H.ell((s * 1.05, -2.6, 0.62), (0.88, 0.95, 0.72), rot_matrix(0, s * 18, 0)), k=0.1)
-        m.add(H.sphere((s * 1.0, -1.95, 0.55), 0.6), k=0.03)  # ember of an eye
-        m.sub(H.sphere((s * 0.88, -2.58, 0.5), 0.22), k=0.03)
-        a = [H.p(q) for q in ((s * 0.32, -2.55, 1.05), (s * 1.0, -2.5, 1.52), (s * 1.8, -1.95, 1.95), (s * 2.4, -1.45, 2.6))]
+        m.sub(H.ell((s * 1.08, -2.65, 0.68), (0.98, 1.0, 0.84), rot_matrix(0, s * 18, 0)), k=0.1)
+        m.add(H.sphere((s * 1.05, -1.98, 0.6), 0.68), k=0.03)  # ember of an eye
+        m.sub(H.sphere((s * 0.9, -2.72, 0.55), 0.24), k=0.03)
+        a = [H.p(q) for q in ((s * 0.32, -2.5, 1.2), (s * 1.0, -2.45, 1.78), (s * 1.8, -1.95, 2.2), (s * 2.4, -1.45, 2.8))]
         m.add(_limb(a, [0.36, 0.42, 0.42, pick(0.32, 0.52)], 5), k=0.12)  # brow, licking up like a flame
         m.sub(H.sphere((s * 0.22, -2.75, 0.1), 0.16), k=0.05)  # nostril slits
     mouth = [H.p(q) for q in ((-2.05, -1.65, -0.2), (-1.35, -2.25, -0.95), (0, -2.55, -1.3), (1.35, -2.25, -0.95), (2.05, -1.65, -0.2))]
-    m.sub(_limb(mouth, [0.2, 0.62, 0.85, 0.62, 0.2], 6), k=0.08)
+    m.sub(_limb(mouth, pick([0.2, 0.62, 0.85, 0.62, 0.2], [0.2, 0.55, 0.7, 0.55, 0.2]), 6), k=0.08)
     lip = lambda q, dz, r: _limb([H.p(A(x) + A(0, 0.05, z)) for x, z in zip(q, dz)], r, 6)  # noqa: E731
     arc = ((-2.1, -1.6, -0.15), (-1.35, -2.15, -0.95), (0, -2.45, -1.3), (1.35, -2.15, -0.95), (2.1, -1.6, -0.15))
-    m.add(lip(arc, (0.1, -0.7, -0.98, -0.7, 0.1), [0.25, 0.32, 0.36, 0.32, 0.25]), k=0.08)
+    m.add(lip(arc, (0.1, -0.7, -0.98, -0.7, 0.1), pick([0.25, 0.32, 0.36, 0.32, 0.25], [0.45, 0.56, 0.62, 0.56, 0.45])), k=pick(0.08, 0.2))
     for i, x in enumerate((-1.35, -0.72, -0.05, 0.62, 1.28)):  # teeth of slag, uneven
         y, z = -2.3 + 0.2 * x * x, -1.25 + 0.2 * x * x
+        if config.FDM and i in (1, 3):  # room for the mouth to stay open
+            continue
         up = i % 2 == 0
         a, b = (x, y, z + 0.8), (x + 0.05, y - 0.02, z + 0.12)
         c, e = (x, y, z - 0.85), (x, y, z - 0.18)
         p, q = (a, b) if up else (c, e)
-        m.add(H.cone(p, q, 0.55, pick(0.3, 0.5)), k=0.03)
+        m.add(H.cone(p, q, pick(0.55, 0.68), pick(0.32, 0.58)), k=0.03)
     # ---- mane of flames, blown back
     root = H.p((0, 0.3, 1.8))
     m.add(H.ell((0, 0.7, 1.7), (2.2, 2.1, 1.3)), k=0.3)
     F = []
-    for ring, (n, r, z, ln, w) in enumerate(((4, 0.75, 2.4, 6.6, 1.35), (8, 1.85, 1.8, 4.7, 1.12), (8, 2.45, 0.7, 3.2, 0.9))):
+    for ring, (n, r, z, ln, w) in enumerate(((4, 0.75, 2.4, 6.6, 1.35), (8, 1.85, 1.8, 4.7, 1.12), (pick(8, 6), 2.45, 0.7, 3.2, 0.9))):
         for i in range(n):
             a = 2 * math.pi * (i + 0.5 * (ring % 2)) / n + rng.uniform(-0.15, 0.15) - math.pi / 2
             if ring == 2 and math.sin(a) < 0.1:
@@ -345,11 +349,11 @@ def _goblin(f, seed):
         c = H.p((s * 0.72, -0.95, 1.5))
         o = _n(H.R @ A(s * 0.25, -1.0, 0.85))
         f.add(Cone(c - o * 0.3, c + o * 0.2, 0.62), k=0.04)
-        f.add(Torus(c + o * 0.62, o, 0.5, pick(0.24, 0.32)), k=0.03)
+        f.add(Torus(c + o * 0.62, o, pick(0.5, 0.42), pick(0.24, 0.5)), k=0.03)
         f.add(_limb([H.p((s * 1.2, -0.75, 1.35)), H.p((s * 1.72, 0.1, 0.95)), H.p((s * 1.2, 1.3, 0.8)), H.p((0, 1.72, 0.7))], [0.3, 0.33, 0.33, 0.33], 5), k=0.05)
         # long ear, bent down under the hand
         E = H.p((s * 1.5, 0.0, 0.3))
-        f.add(FlatCone(E, H.p((s * 4.0, 0.75, 0.95)), 0.85, pick(0.34, 0.55), pick(0.72, 1.15), side=H.R @ A(0.0, 0.35, 1.0), rr=0.25), k=0.15)
+        f.add(FlatCone(E, H.p((s * 4.0, 0.75, 0.95)), 0.85, pick(0.36, 0.62), pick(0.74, 1.25), side=H.R @ A(0.0, 0.35, 1.0), rr=0.25), k=0.15)
         # arm: elbow on the ground, hand clamped on the ear
         el = (s * 2.55, -1.9, 0.75)
         hp = (s * 2.15, -2.0, 2.85)
@@ -359,7 +363,7 @@ def _goblin(f, seed):
         f.add(G.ell((s * 2.05, -2.0, 3.25), (0.5, 0.75, 0.72)), k=0.12)
         for j in range(3):
             y = -2.45 + 0.52 * j
-            f.add(lm([(s * 2.15, y, 3.5), (s * 2.05, y + 0.12, 4.1), (s * 1.65, y + 0.25, 4.4)], [pick(0.31, 0.45), pick(0.31, 0.45), pick(0.3, 0.45)], 4), k=0.04)
+            f.add(lm([(s * 2.15, y, 3.5), (s * 2.05, y + 0.12, 4.1), (s * 1.65, y + 0.25, 4.4)], [pick(0.32, 0.52)] * 3, 4), k=pick(0.04, 0.12))
 
 
 # ------------------------------------------------------------------ the floor
@@ -368,7 +372,7 @@ def _bomb(g, c, r, d, lit=1.0):
     d = _n(d)
     g.add(Sphere(c, r), k=0.04)
     g.add(Cone(c + d * r * 0.85, c + d * (r + 0.22), 0.52), k=0.03)
-    g.add(rod([c + d * r, c + d * (r + 0.75), c + d * (r + 1.1) + A(0.35, 0.1, 0.0) * lit, c + d * (r + 1.0) + A(0.95, 0.2, 0.0) * lit], [0.33, 0.32, 0.32, 0.32], 4), k=0.04)
+    g.add(rod([c + d * r, c + d * (r + 0.75), c + d * (r + 1.1) + A(0.35, 0.1, 0.0) * lit, c + d * (r + 1.0) + A(0.95, 0.2, 0.0) * lit], [pick(0.33, 0.57)] * 4, 4), k=0.04)
     if not config.FDM:
         g.add(Torus(c, np.cross(d, (0.2, 0.5, 0.8)), r - 0.03, 0.14), k=0.05)  # casting seam
 
@@ -391,7 +395,7 @@ def _floor(g, rng, seed):
         q = np.maximum(np.maximum(np.abs(x) - w, np.abs(y) - d), np.abs(z) - h)
         gap = np.abs(((z + h) % 1.17) - 0.02)
         q = q + pick(0.2, 0.12) * np.exp(-(np.minimum(gap, 1.17 - gap) / 0.13) ** 2) + 0.05 * n2(X, Y, 4 * Z)
-        inner = np.maximum(np.maximum(np.abs(x) - w + pick(0.55, 0.85), np.abs(y) - d + pick(0.55, 0.85)), h - 1.0 - z)
+        inner = np.maximum(np.maximum(np.abs(x) - w + pick(0.65, 1.1), np.abs(y) - d + pick(0.65, 1.1)), h - 1.0 - z)
         return smax(q, -inner, 0.08) * 0.9
     g.add(Func(crate, L.c - 3.6, L.c + 3.6), k=0.03)
     for sx in (-1, 1):
@@ -399,7 +403,7 @@ def _floor(g, rng, seed):
             g.add(L.box((sx * w, sy * d, 0), (0.42, 0.42, h + 0.08), 0.08), k=0.02)
     _bomb(g, L.p((-0.2, 0.75, 1.55)), 1.1, A(-0.3, 0.2, 1.0), 0.6)
     _bomb(g, L.p((0.2, -1.15, 1.35)), 1.05, A(0.5, -0.4, 0.8), 0.6)
-    for i in range(pick(16, 8)):  # straw
+    for i in range(pick(14, 6)):  # straw
         a = rng.uniform(0, 6.28)
         c = L.p((rng.uniform(-1.2, 1.2), rng.uniform(-1.8, 1.8), 0.95))
         o = A(math.cos(a), math.sin(a), rng.uniform(0.0, 0.5))
@@ -411,8 +415,8 @@ def _floor(g, rng, seed):
         for j in (-1, 0, 1):
             g.add(M.ell((j * 0.85, -1.7 + 0.2 * abs(j), -0.15), (0.65, 0.75, 0.55)), k=0.3)
         g.sub(M.ell((0, 0.1, 0.45), (0.85, 1.25, 0.6)), k=0.15)
-        for j in (-1, 0, 1):
-            g.sub(M.sphere((j * 0.8, -1.65 + 0.2 * abs(j), 0.3), 0.4), k=0.12)
+        for j in (-1, 0, 1) if not config.FDM else ():
+            g.sub(M.sphere((j * 0.85, -1.75 + 0.2 * abs(j), 0.32), 0.34), k=0.12)
 
 
 def build(seed=1009):
@@ -444,15 +448,16 @@ if __name__ == "__main__":
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/magmin.py",
 #  "items": [
-#   {"id": "detail:magmin", "name": "Magmin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/magmin.jpg", "hp": 9, "armor_class": 14, "challenge": 0.5, "stat_block": "Magmin (SRD 5.1)", "engraved": "HP 9",
+#   {"id": "detail:magmin", "name": "Magmin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.7, "preview": "dnd-minis/previews/detail/magmin.jpg", "hp": 9, "armor_class": 14, "challenge": 0.5, "stat_block": "Magmin (SRD 5.1)", "engraved": "HP 9",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],
 #     "damage": ["fire"],
 #     "environment": ["caves", "desert", "laboratory", "mountain", "plane-of-fire"],
-#     "features": ["cracked crust", "flame crown", "grin", "magma body"],
+#     "features": ["cracked crust", "flame mane", "goblin sapper", "grin", "lit fuse", "magma body", "melted footprints"],
+#     "gear": ["bombs", "powder keg"],
 #     "immunity": ["fire"],
-#     "pose": ["capering, flame raised"],
+#     "pose": ["riding a powder keg, lighting its fuse"],
 #     "race": ["magmin"],
 #     "resistance": ["bludgeoning", "piercing", "slashing"],
 #     "role": ["arsonist"],
