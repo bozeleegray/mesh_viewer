@@ -1,6 +1,6 @@
 //! Masonry and wall styles beyond stone, plank and half-timber, from `village/vkit_masonry.py`.
 use crate::kits::village::{arange, bounds, bx, diff, face_ops, on_face, union, Opening};
-use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell};
+use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell, stone_texture};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 
@@ -208,4 +208,56 @@ pub fn masonry_walls(
         }
     }
     union(&[vec![diff(&s, &cuts)], adds].concat())
+}
+
+/// Face-local patches of coursed mud brick where the plaster has fallen away (proud 0.25-0.45 mm).
+/// avoid: face-local rectangles (u0, u1, za, zb) kept clear.
+pub fn brick_patches(cfg: &Cfg, l: f64, z0: f64, z1: f64, rng: &mut Rng, n: i64, avoid: &[[f64; 4]]) -> Manifold {
+    if l < 14.0 || z1 - z0 < 8.0 {
+        return Manifold::empty();
+    }
+    let tex = stone_texture(l, z0, z1, rng, 0, [2.0, 2.5], [3.8, 5.2], cfg.pick(0.4, 0.5), [0.25, 0.45], false, 0.0);
+    let mut blobs: Vec<Manifold> = Vec::new();
+    for _ in 0..n * 12 {
+        if (blobs.len() as i64) >= n {
+            break;
+        }
+        let (w, h) = (rng.uniform(6.0, 11.0), rng.uniform(4.0, 7.0));
+        if l / 2.0 - w / 2.0 - 3.0 <= -l / 2.0 + w / 2.0 + 3.0 || z1 - h - 3.0 <= z0 + 3.0 {
+            continue;
+        }
+        let u_ = rng.uniform(-l / 2.0 + w / 2.0 + 3.0, l / 2.0 - w / 2.0 - 3.0);
+        let z = rng.uniform(z0 + 3.0, z1 - h - 3.0);
+        if avoid
+            .iter()
+            .copied()
+            .any(|[a, b, c, d]| u_ + w / 2.0 + 1.0 > a && u_ - w / 2.0 - 1.0 < b && z + h + 3.0 > c && z - 3.0 < d)
+        {
+            continue;
+        }
+        blobs.push(union(&[
+            bx(u_ - w / 2.0, u_ + w / 2.0, -2.0, 1.0, z, z + h),
+            bx(
+                u_ - w / 2.0 + rng.uniform(1.0, 3.0),
+                u_ + w / 2.0 - rng.uniform(0.5, 2.0),
+                -2.0,
+                1.0,
+                z + h - 0.1,
+                z + h + rng.uniform(1.5, 2.6),
+            ),
+            bx(
+                u_ - w / 2.0 + rng.uniform(0.5, 2.0),
+                u_ + w / 2.0 - rng.uniform(1.0, 3.0),
+                -2.0,
+                1.0,
+                z - rng.uniform(1.5, 2.4),
+                z + 0.1,
+            ),
+        ]));
+    }
+    if !blobs.is_empty() {
+        &tex ^ &union(&blobs)
+    } else {
+        Manifold::empty()
+    }
 }

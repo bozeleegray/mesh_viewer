@@ -1,6 +1,6 @@
 //! Props that buildings of several sets share.
-use crate::geom::{v, V3};
-use crate::kits::village::{bx, diff, hull, rod, sphere, union};
+use crate::geom::{linspace, v, V3};
+use crate::kits::village::{at, bx, diff, hull, rod, sphere, union};
 use crate::{Cfg, Manifold};
 
 pub fn anvil(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
@@ -33,6 +33,19 @@ pub fn ladder(cfg: &Cfg, p0: [f64; 3], p1: [f64; 3], width: f64, rungs: i64, r_r
     for k in 1..rungs + 1 {
         let c = p0 + ax * (k as f64 / (rungs as f64 + 1.0));
         parts.push(rod(c - side * 1.05, c + side * 1.05, rg, cfg.seg(24)));
+    }
+    union(&parts)
+}
+
+/// Rope from a to b (3D points) hanging in a parabola `sag` mm below the chord at mid-span.
+pub fn walks_rope(cfg: &Cfg, a: [f64; 3], b: [f64; 3], sag: f64, r: f64, step: f64) -> Manifold {
+    let (a, b) = (V3(a), V3(b));
+    let n = (((b - a).len() / step).ceil() as i64).max(4) as usize;
+    let pts = linspace(0.0, 1.0, n + 1).map(|t| a + (b - a) * t - v(0.0, 0.0, sag * 4.0 * t * (1.0 - t))).collect::<Vec<_>>();
+    let s = cfg.seg(12);
+    let mut parts = pts.windows(2).map(|w| (w[0], w[1])).map(|(p, q)| rod(p, q, r, s)).collect::<Vec<_>>();
+    for p in pts[1..pts.len() - 1].iter().copied() {
+        parts.push(at(&sphere(r, s), p));
     }
     union(&parts)
 }

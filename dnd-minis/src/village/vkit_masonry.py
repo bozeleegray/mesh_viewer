@@ -27,7 +27,7 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import T, U, box, cyl_x, on_face, stone_texture
+from village.vkit import T, U, box, cyl_x, on_face
 
 
 # ------------------------------------------------------------------ ashlar
@@ -105,31 +105,6 @@ def rubble_texture(L, z0, z1, rng, proud=0.45, course=(2.8, 4.2), length=(3.2, 6
         z += ch
         row += 1
     return U(stones)
-
-
-# ------------------------------------------------------------------ mud brick / adobe
-def brick_patches(L, z0, z1, rng, n=3, avoid=()):
-    """Face-local patches of coursed mud brick where the plaster has fallen away (proud 0.25-0.45 mm).
-    avoid: face-local rectangles (u0, u1, za, zb) kept clear."""
-    if L < 14 or z1 - z0 < 8:
-        return Manifold()
-    tex = stone_texture(L, z0, z1, rng, course=(2.0, 2.5), length=(3.8, 5.2), gap=fdm_pick(0.4, 0.5),
-                        proud=(0.25, 0.45), quoins=False)
-    blobs = []
-    for _ in range(n * 12):
-        if len(blobs) >= n:
-            break
-        w, h = rng.uniform(6.0, 11.0), rng.uniform(4.0, 7.0)
-        if L / 2 - w / 2 - 3 <= -L / 2 + w / 2 + 3 or z1 - h - 3 <= z0 + 3:
-            continue
-        u = rng.uniform(-L / 2 + w / 2 + 3, L / 2 - w / 2 - 3)
-        z = rng.uniform(z0 + 3, z1 - h - 3)
-        if any(u + w / 2 + 1 > a and u - w / 2 - 1 < b and z + h + 3 > c and z - 3 < d for a, b, c, d in avoid):
-            continue
-        blobs.append(U([box(u - w / 2, u + w / 2, -2, 1, z, z + h),
-                        box(u - w / 2 + rng.uniform(1, 3), u + w / 2 - rng.uniform(0.5, 2), -2, 1, z + h - 0.1, z + h + rng.uniform(1.5, 2.6)),
-                        box(u - w / 2 + rng.uniform(0.5, 2), u + w / 2 - rng.uniform(1, 3), -2, 1, z - rng.uniform(1.5, 2.4), z + 0.1)]))
-    return tex ^ U(blobs) if blobs else Manifold()
 
 
 # ------------------------------------------------------------------ logs
