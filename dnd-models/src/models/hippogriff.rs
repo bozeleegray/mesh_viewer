@@ -4,19 +4,15 @@
 //! flowing horse tail.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, linspace, rot, v};
-use crate::kits::bones::bezier_tube;
+use crate::kits::lion::{SCALE, grass, sleek_coat};
 use crate::kits::parts::Band;
 use crate::kits::quadruped::{foreleg, front_of, hindleg, hoof, lion_stance, seg_ell};
-use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Op, Sphere, add, sub};
 use crate::{Built, Cfg, Result};
-use std::f64::consts::PI;
 
 const DIAM: f64 = 50.0;
 const SEED: u64 = 1557;
-
-const SCALE: f64 = 1.9;
 
 /// Eagle head in its frame (local -Y forward). Returns ops.
 fn eagle_head_ops(cfg: &Cfg, c: V3, r: M3) -> Vec<Op> {
@@ -218,15 +214,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         d + 0.09 * (9.0 * z.atan2(x) + 1.6 * p[1]).sin().abs() * (z.hypot(x) / 3.0).clamp(0.0, 1.0)
     });
     // coat: short and sleek, fine streaks (resin) over a faint ripple
-    let (n1, n2) = (Noise3::new(1.6, SEED), Noise3::new(0.45, SEED + 1));
-    f.map(|p, d| {
-        if d.abs() >= 0.5 {
-            return d;
-        }
-        let streak =
-            if cfg.fdm { 0.0 } else { 0.008 * (26.0 * (p[0] * 0.55 + p[2] * 0.85) + 2.5 * n2.at(v(p[0], p[1] * 0.3, p[2]))).sin() };
-        d + cfg.pick(0.035, 0.05) * n1.at(p) + streak
-    });
+    sleek_coat(cfg, &mut f, SEED);
     f.apply_ops(&ops[feathered..]); // the wings again over the coat, so that they stay smooth
     // keep everything above the ground plane
     f.map(|p, d| d.max(h - 0.6 - p[2]));
@@ -245,25 +233,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     gops.push(add(Cuboid(fp + v(0.0, 0.0, 2.2), v(0.6, 0.6, 2.4), 0.15, rot(4.0, -6.0, 20.0)), 0.1));
     gops.push(sub(Cuboid(fp + v(0.4, 0.0, 4.6), v(1.0, 1.0, 0.5), 0.0, rot(0.0, 35.0, 20.0)), 0.1)); // snapped top
     gops.push(add(Cuboid(fp + v(-1.6, -1.2, 1.0), v(2.2, 0.32, 0.45), 0.1, rot(0.0, 25.0, 38.0)), 0.1)); // fallen rail
-    let mut rng = Rng::new(SEED);
-    for (cx, cy) in [(7.5, -6.0), (-9.0, -1.5), (4.0, -9.4)] {
-        for _ in 0..9 {
-            let (a, r) = (rng.uniform(0.0, 2.0 * PI), rng.uniform(0.0, 0.8));
-            let p0 = v(cx + r * a.cos(), cy + r * a.sin(), h - 0.2);
-            let lean = rng.uniform(20.0, 45.0);
-            let ln = rng.uniform(1.1, 1.8);
-            let dd = v(a.cos() * lean.to_radians().sin(), a.sin() * lean.to_radians().sin(), lean.to_radians().cos());
-            gops.extend(bezier_tube(
-                p0,
-                p0 + v(0.0, 0.0, ln * 0.55) + dd * ln * 0.15,
-                p0 + dd * ln,
-                cfg.r_feature(0.3),
-                cfg.r_feature(0.2),
-                4,
-                0.05,
-            ));
-        }
-    }
+    gops.extend(grass(cfg, h, SEED));
     for (x, y, r) in [(9.4, 1.0, 0.7), (-2.0, -10.2, 0.6), (2.6, 10.4, 0.55)] {
         gops.push(add(Ellipsoid(v(x, y, h), v(r, r * 0.85, r * 0.6), rot(0.0, 0.0, x * 13.0)), 0.2));
     }

@@ -12,6 +12,7 @@ pub mod fur;
 pub mod human;
 pub mod insect;
 pub mod limbs;
+pub mod lion;
 pub mod membrane;
 pub mod parts;
 pub mod place;

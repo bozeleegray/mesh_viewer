@@ -2,8 +2,9 @@
 //! stance (`skeleton` in `detailed/lion.py`).
 use crate::Cfg;
 use crate::geom::{M3, V3, rot, v};
+use crate::kits::parts::paw_frame;
 use crate::kits::place::frame;
-use crate::sdf::{Cone, Ellipsoid, Op, Sphere, add};
+use crate::sdf::{Cone, Ellipsoid, Op, Sphere, add, sub};
 
 /// Joints of a standing cat, 25 mm frame. Forelegs: point of the shoulder, elbow, wrist, paw; hind legs: hip, stifle,
 /// hock, paw. The left forepaw is raised.
@@ -72,6 +73,33 @@ pub fn hindleg(cfg: &Cfg, j: &[V3; 4]) -> Vec<Op> {
         add(Sphere(hk + back * 0.38 + (hk - st).unit() * 0.08, 0.34), 0.18),
         add(Sphere(st - back * 0.35, 0.5), 0.3),
     ]
+}
+
+/// Compact oval paw of a wolf or lion, its sole centered at c; f: toe direction, u: dorsal direction, side: 1 left, -1
+/// right. Four arched toes with claws, a dewclaw on a forepaw, and pads where the sole shows. Body ops, then detail ops.
+#[allow(clippy::too_many_arguments)]
+pub fn wolf_paw(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, pads: bool) -> (Vec<Op>, Vec<Op>) {
+    let m = paw_frame(f, u);
+    let p = |x: f64, y: f64, z: f64| c + m * v(x, y, z) * s;
+    let claw = |a: V3, b: V3, ra: f64, rb: f64| add(Cone(a, b, cfg.r_feature(ra * s), cfg.r_feature(rb * s)), 0.04);
+    let mut body = vec![add(Ellipsoid(p(0.0, -0.15, 0.55), v(0.72, 0.98, 0.55) * s, m), 0.0)];
+    let mut det = Vec::new();
+    let toes = [(-0.47, 0.6), (-0.16, 0.9), (0.16, 0.9), (0.47, 0.6)];
+    for (x, y) in toes {
+        body.push(add(Ellipsoid(p(x, y, 0.4), v(0.25, 0.36, 0.34) * s, m), 0.14 * s));
+        det.push(claw(p(x, y + 0.28, 0.42), p(x * 1.04, y + 0.5, 0.1), 0.15, 0.1));
+    }
+    det.extend([-0.31, 0.0, 0.31].map(|x| sub(Cone(p(x, 0.58, 0.85), p(x, 1.2, 0.5), 0.07 * s, 0.07 * s), 0.06 * s))); // clefts
+    if front {
+        let x = -side * 0.6;
+        body.push(add(Sphere(p(x, -0.45, 1.3), 0.22 * s), 0.12 * s));
+        det.push(claw(p(x * 1.05, -0.35, 1.25), p(x * 1.12, -0.1, 0.95), 0.13, 0.1));
+    }
+    if pads {
+        det.push(add(Ellipsoid(p(0.0, -0.2, 0.06), v(0.46, 0.36, 0.2) * s, m), 0.05 * s));
+        det.extend(toes.map(|(x, y)| add(Ellipsoid(p(x * 0.95, y - 0.02, 0.08), v(0.2, 0.22, 0.14) * s, m), 0.03 * s)));
+    }
+    (body, det)
 }
 
 /// Hoof of scale r whose sole is centered at c: a flared cone raked forward, with a coronet band.

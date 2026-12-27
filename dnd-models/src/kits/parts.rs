@@ -283,3 +283,35 @@ pub fn scimitar(cfg: &Cfg, c: V3, ax: V3, flat: V3, length: f64, s: f64) -> Vec<
     }
     ops
 }
+
+/// A flat-ended frustum from a (radius ra) to b (radius rb); `Cone` has round ends.
+pub struct Drum {
+    a: V3,
+    n: V3,
+    len: f64,
+    ra: f64,
+    rb: f64,
+    lo: V3,
+    hi: V3,
+}
+
+impl Drum {
+    pub fn new(a: V3, b: V3, ra: f64, rb: f64) -> Drum {
+        let (lo, hi) = Cone(a, b, ra, rb).bbox();
+        Drum { a, n: (b - a).unit(), len: (b - a).len(), ra, rb, lo, hi }
+    }
+}
+
+impl Prim for Drum {
+    fn bbox(&self) -> (V3, V3) {
+        (self.lo, self.hi)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = p - self.a;
+        let t = q.dot(self.n);
+        let radial = (q.dot(q) - t * t).max(0.0).sqrt();
+        let dr = radial - (self.ra + (self.rb - self.ra) * (t / self.len).clamp(0.0, 1.0));
+        let dz = (t - 0.5 * self.len).abs() - 0.5 * self.len;
+        dr.max(dz).min(0.0) + dr.max(0.0).hypot(dz.max(0.0))
+    }
+}
