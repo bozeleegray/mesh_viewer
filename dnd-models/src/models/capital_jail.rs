@@ -2,15 +2,17 @@
 //!
 //! A stone gaol, 2x2 squares, two prints:
 //!
-//!     jail  - flagstone plate with a cobbled apron in front; dressed-stone walls (46 x 38 mm, 34 mm
-//!             high) with an arched, iron-bound entrance (strapped and studded plank leaf standing open,
-//!             the royal crest on a plaque over the arch, a lantern on a bracket),
-//!             barred windows (three bars and a cross bar in a stone frame) to the guard room and to
-//!             both cells. Inside: a guard room along the front with a desk, a stool, a key ring on a
-//!             wall hook and a bench; two cells along the back behind an iron grille, split by a stone
-//!             wall, each with a barred door (the left one standing open into the guard room, the right
-//!             one shut with a lock box), a straw pallet, a bucket and wall shackles.
-//!     roof  - removable slate gable roof with stone gables on a locating lip.
+//! ```text
+//! jail  - flagstone plate with a cobbled apron in front; dressed-stone walls (46 x 38 mm, 34 mm
+//!         high) with an arched, iron-bound entrance (strapped and studded plank leaf standing open,
+//!         the royal crest on a plaque over the arch, a lantern on a bracket),
+//!         barred windows (three bars and a cross bar in a stone frame) to the guard room and to
+//!         both cells. Inside: a guard room along the front with a desk, a stool, a key ring on a
+//!         wall hook and a bench; two cells along the back behind an iron grille, split by a stone
+//!         wall, each with a barred door (the left one standing open into the guard room, the right
+//!         one shut with a lock box), a straw pallet, a bucket and wall shackles.
+//! roof  - removable slate gable roof with stone gables on a locating lip.
+//! ```
 //!
 //! Frame: front = -Y, z up; everything inside 50.8 x 50.8 mm.
 use crate::geom::{linspace, v};

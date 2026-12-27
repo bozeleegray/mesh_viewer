@@ -2,16 +2,18 @@
 //!
 //! The tall tower of the mage academy, 2x2 squares, four prints:
 //!
-//!     tower        - flagstone plate; a round ashlar tower (r 14 mm, 70 mm) on a battered plinth with
-//!                    a 10 x 30 mm arched door, arrow-slit windows, and two balconies (z 38 and 54):
-//!                    45-degree corbelled rings with a coping rail on round balusters, each reached by
-//!                    an arched door. Inside, a 45-degree corbelled ledge at 38 mm carries the
-//!                    removable floor; a locating ring on the wall top takes the observatory.
-//!     floor        - removable upper floor resting on the ledge (flagstones, a trap door).
-//!     observatory  - the top room: a ring wall with four tall arched windows, a floor, a brass
-//!                    telescope on a tripod and a star-chart table; a locating ring for the spire.
-//!     spire        - removable slender slate spire with a 45-degree cavity, topped by an
-//!                    octahedral crystal finial on a collar.
+//! ```text
+//! tower        - flagstone plate; a round ashlar tower (r 14 mm, 70 mm) on a battered plinth with
+//!                a 10 x 30 mm arched door, arrow-slit windows, and two balconies (z 38 and 54):
+//!                45-degree corbelled rings with a coping rail on round balusters, each reached by
+//!                an arched door. Inside, a 45-degree corbelled ledge at 38 mm carries the
+//!                removable floor; a locating ring on the wall top takes the observatory.
+//! floor        - removable upper floor resting on the ledge (flagstones, a trap door).
+//! observatory  - the top room: a ring wall with four tall arched windows, a floor, a brass
+//!                telescope on a tripod and a star-chart table; a locating ring for the spire.
+//! spire        - removable slender slate spire with a 45-degree cavity, topped by an
+//!                octahedral crystal finial on a collar.
+//! ```
 //!
 //! Frame: centerd on the plate, z up; everything inside 50.8 x 50.8 mm.
 use crate::geom::{linspace, modulo, v, M3, V3};

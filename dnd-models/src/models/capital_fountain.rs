@@ -2,17 +2,19 @@
 //!
 //! The plaza centerpiece, 2x2 squares, one print:
 //!
-//!     - a flagstone plaza plate with a ring of radial kerb setts round the basin and four stone
-//!       benches (molded seats on solid end blocks) facing the fountain from the four sides;
-//!     - a round lower basin (r 15.5 mm) with a molded rim and a coursed outer wall, its water
-//!       surface carrying concentric ripple rings and a few splash rings;
-//!     - a tiered column: a fluted pedestal with a middle bowl (45-degree underside), a shorter stem
-//!       with an upper bowl; from each bowl lip eight streams of falling water drop to the tier below
-//!       and land in splash collars;
-//!     - on top, a statue of original design, the Lantern Bearer: a robed figure on a round plinth,
-//!       one arm raised holding a lantern, the other resting on a shield with the royal star;
-//!     - detail pass: two corner lamp posts, two corner planters with clipped shrubs, and pigeons on the
-//!       basin rim and the paving.
+//! ```text
+//! - a flagstone plaza plate with a ring of radial kerb setts round the basin and four stone
+//!   benches (molded seats on solid end blocks) facing the fountain from the four sides;
+//! - a round lower basin (r 15.5 mm) with a molded rim and a coursed outer wall, its water
+//!   surface carrying concentric ripple rings and a few splash rings;
+//! - a tiered column: a fluted pedestal with a middle bowl (45-degree underside), a shorter stem
+//!   with an upper bowl; from each bowl lip eight streams of falling water drop to the tier below
+//!   and land in splash collars;
+//! - on top, a statue of original design, the Lantern Bearer: a robed figure on a round plinth,
+//!   one arm raised holding a lantern, the other resting on a shield with the royal star;
+//! - detail pass: two corner lamp posts, two corner planters with clipped shrubs, and pigeons on the
+//!   basin rim and the paving.
+//! ```
 //!
 //! Frame: centerd on the plate, z up; everything inside 50.8 x 50.8 mm.
 use crate::geom::{v, V3};

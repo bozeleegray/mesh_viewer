@@ -2,18 +2,20 @@
 //!
 //! A quarry yard with a lifting crane, 2x2 squares. Two prints:
 //!
-//!     yard       - gravel yard plate carrying everything fixed: a timber jib crane (mast on a
-//!                  cross-foot with raking struts, a boom pivoted at the mast foot, topping and hoist
-//!                  ropes) lifting a dressed block in iron tongs off a sledge; the treadwheel that
-//!                  winds it (two spoked rims joined by tread slats, on A-frame trestles, with a rope
-//!                  drum on the axle); a stack of cut ashlar blocks with mason's marks and a block
-//!                  being split with iron wedges; a half-dressed statue on a stone banker (carved
-//!                  robed figure above, still rough quarry block below, chisel marks and chips); a
-//!                  dry-stone lean-to tool shed in the back-west corner (bench with mallet, chisels
-//!                  and square, frame saw, grindstone, water bucket); a rubble pile of broken stone
-//!                  against a low dry-stone boundary wall
-//!     shed_roof  - the lean-to's removable 45-degree mono-pitch slate roof, located by two sloped
-//!                  rails inside the shed's side walls
+//! ```text
+//! yard       - gravel yard plate carrying everything fixed: a timber jib crane (mast on a
+//!              cross-foot with raking struts, a boom pivoted at the mast foot, topping and hoist
+//!              ropes) lifting a dressed block in iron tongs off a sledge; the treadwheel that
+//!              winds it (two spoked rims joined by tread slats, on A-frame trestles, with a rope
+//!              drum on the axle); a stack of cut ashlar blocks with mason's marks and a block
+//!              being split with iron wedges; a half-dressed statue on a stone banker (carved
+//!              robed figure above, still rough quarry block below, chisel marks and chips); a
+//!              dry-stone lean-to tool shed in the back-west corner (bench with mallet, chisels
+//!              and square, frame saw, grindstone, water bucket); a rubble pile of broken stone
+//!              against a low dry-stone boundary wall
+//! shed_roof  - the lean-to's removable 45-degree mono-pitch slate roof, located by two sloped
+//!              rails inside the shed's side walls
+//! ```
 //!
 //! Frame: front = -Y, x along the front, z up. Everything stays inside the 50.8 mm footprint.
 use crate::geom::{linspace, v, M3, V3};

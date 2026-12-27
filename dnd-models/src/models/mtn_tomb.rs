@@ -5,8 +5,10 @@
 //! either side of the door, a flagged passage with a sun-disc relief on its back wall, and a flagstone
 //! path from the threshold to the front edge with a clay bowl and a candle stub. Two prints:
 //!
-//!     tomb - gravel plate, rock face, facade, frame, frieze, niches, statues, passage and path
-//!     door - the loose sealed stone door that seats in the opening (hidden in the open preview)
+//! ```text
+//! tomb - gravel plate, rock face, facade, frame, frieze, niches, statues, passage and path
+//! door - the loose sealed stone door that seats in the opening (hidden in the open preview)
+//! ```
 //!
 //! Frame: front = -Y, x across the facade, z up. The dressed facade stands at y = 2.
 use crate::geom::{rot, v, M3, V3};

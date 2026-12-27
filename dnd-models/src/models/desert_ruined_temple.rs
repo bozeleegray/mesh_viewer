@@ -2,16 +2,18 @@
 //!
 //! A partly buried temple ruin, 2x2 squares (50.8 x 50.8 mm), one print (solid scenery):
 //!
-//!     ruin - wind-rippled sand plate. A sandstone platform (two front steps) carries the stumps of a
-//!            columned hall: eight drum-jointed columns in two rows, some standing to their capitals with
-//!            an architrave block still spanning one pair, the rest broken off at jagged, sloping
-//!            fractures. At the back, a battered sandstone wall with a doorway under a cracked lintel,
-//!            its broken top stepping down toward the left; either side of the door a recessed panel
-//!            with an original carved relief (a sun disc borne on spread wings; a serpent coiled
-//!            under a crescent) and a zig-zag frieze above. An obelisk with a pyramidion stands
-//!            slightly askew on its plinth at the front right, carved down each face with a column of
-//!            original signs (discs and triangles only in FDM). A toppled column lies in drums in the sand at the front left. Sand drifts
-//!            bank against the wall and pour over the platform, burying column bases and the steps.
+//! ```text
+//! ruin - wind-rippled sand plate. A sandstone platform (two front steps) carries the stumps of a
+//!        columned hall: eight drum-jointed columns in two rows, some standing to their capitals with
+//!        an architrave block still spanning one pair, the rest broken off at jagged, sloping
+//!        fractures. At the back, a battered sandstone wall with a doorway under a cracked lintel,
+//!        its broken top stepping down toward the left; either side of the door a recessed panel
+//!        with an original carved relief (a sun disc borne on spread wings; a serpent coiled
+//!        under a crescent) and a zig-zag frieze above. An obelisk with a pyramidion stands
+//!        slightly askew on its plinth at the front right, carved down each face with a column of
+//!        original signs (discs and triangles only in FDM). A toppled column lies in drums in the sand at the front left. Sand drifts
+//!        bank against the wall and pour over the platform, burying column bases and the steps.
+//! ```
 //!
 //! Frame: front = -Y, z up; everything inside 50.8 x 50.8 mm.
 use crate::geom::{linspace, v, V3};

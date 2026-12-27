@@ -3,19 +3,21 @@
 //! A monumental city arch, 3x1 squares, one print. The road runs along Y through the central arch
 //! (front = -Y). Dressed limestone throughout:
 //!
-//!     - a 27 mm wide, 39.5 mm tall central arch and two 9 x 21.5 mm side arches, each with a proud
-//!       voussoir ring, keystone and impost blocks; transverse ribs under the central vault;
-//!     - four engaged columns on each face (on pedestals, fluted shafts on resin, flared capitals
-//!       with abaci) carrying an entablature: architrave, frieze with triglyph blocks and a cornice
-//!       with a 45-degree bed mold;
-//!     - relief panels (original designs) over the side arches on both faces: a trophy (round shield
-//!       with a boss over two crossed spears and a crested helm) and a laurel wreath with ribbon ends
-//!       round a five-point star; the royal crest (capital_kit.crest) on the central keystone;
-//!     - an attic story with a molded tablet on each face carrying an incised inscription
-//!       (front "PAX ET GLORIA", back "REX ET POPVLVS"), framed by pilaster blocks;
-//!     - a flat, paved roof 74 x 22 mm (the attic stands out over the cornice) with low corner plinths, so figures (25 mm bases) can stand
-//!       on it;
-//!     - a flagstone plate with a cobbled road through the central arch.
+//! ```text
+//! - a 27 mm wide, 39.5 mm tall central arch and two 9 x 21.5 mm side arches, each with a proud
+//!   voussoir ring, keystone and impost blocks; transverse ribs under the central vault;
+//! - four engaged columns on each face (on pedestals, fluted shafts on resin, flared capitals
+//!   with abaci) carrying an entablature: architrave, frieze with triglyph blocks and a cornice
+//!   with a 45-degree bed mold;
+//! - relief panels (original designs) over the side arches on both faces: a trophy (round shield
+//!   with a boss over two crossed spears and a crested helm) and a laurel wreath with ribbon ends
+//!   round a five-point star; the royal crest (capital_kit.crest) on the central keystone;
+//! - an attic story with a molded tablet on each face carrying an incised inscription
+//!   (front "PAX ET GLORIA", back "REX ET POPVLVS"), framed by pilaster blocks;
+//! - a flat, paved roof 74 x 22 mm (the attic stands out over the cornice) with low corner plinths, so figures (25 mm bases) can stand
+//!   on it;
+//! - a flagstone plate with a cobbled road through the central arch.
+//! ```
 //!
 //! Frame: x across the road, y along it; everything stays inside 76.2 x 25.4 mm.
 use crate::geom::V3;

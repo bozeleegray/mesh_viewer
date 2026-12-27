@@ -2,17 +2,19 @@
 //!
 //! A large stone smithy with twin hearths, 3x2 squares. Two prints:
 //!
-//!     hall  - thick dry-stone walls with big corner quoins on a flagstone floor; a large arched
-//!             double door with a dressed voussoir ring and a carved chevron lintel in the front,
-//!             two small windows each side of it and two high in the back wall. Inside, a forge
-//!             hearth at each end: a waist-high stone hearth table with a firepot of coals, set
-//!             against a chimney breast with an arched fire recess and a corbelled smoke hood, and
-//!             a foot bellows feeding the firepot. Each hearth has its own anvil on a stone block and
-//!             a stone quench trough. A tool rack with hanging tongs and hammers on the back wall,
-//!             a coal bin and a stack of bar iron complete the room; the middle of the floor is left
-//!             clear for figures.
-//!     roof  - removable 45-degree slate roof with dry-stone gables, dressed ridge stones and the two
-//!             stone chimney stacks that continue the breasts, dropping in on a locating lip
+//! ```text
+//! hall  - thick dry-stone walls with big corner quoins on a flagstone floor; a large arched
+//!         double door with a dressed voussoir ring and a carved chevron lintel in the front,
+//!         two small windows each side of it and two high in the back wall. Inside, a forge
+//!         hearth at each end: a waist-high stone hearth table with a firepot of coals, set
+//!         against a chimney breast with an arched fire recess and a corbelled smoke hood, and
+//!         a foot bellows feeding the firepot. Each hearth has its own anvil on a stone block and
+//!         a stone quench trough. A tool rack with hanging tongs and hammers on the back wall,
+//!         a coal bin and a stack of bar iron complete the room; the middle of the floor is left
+//!         clear for figures.
+//! roof  - removable 45-degree slate roof with dry-stone gables, dressed ridge stones and the two
+//!         stone chimney stacks that continue the breasts, dropping in on a locating lip
+//! ```
 //!
 //! Frame: front = -Y, x along the front, z up. The west half is built and mirrored to the east.
 use crate::geom::{linspace, modulo, v};

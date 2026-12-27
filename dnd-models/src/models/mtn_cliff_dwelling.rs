@@ -3,11 +3,13 @@
 //! A two-story dwelling carved into a cliff face, 2x1 squares. The rock mass is one SDF (stratified,
 //! cracked crag) that is cut at the two story lines into three stacked prints:
 //!
-//!     lower  - ground-floor room behind a dressed, recessed facade: carved door frame, window,
-//!              carved chevron lintel band (the string course), corbels for the balcony
-//!     upper  - upper room with its floor slab and a locating lip; balcony ledge with a stone rail
-//!              in front of the upper door; carved cornice band at the top of the facade
-//!     crown  - the craggy cliff top, with a lip that drops into the upper room
+//! ```text
+//! lower  - ground-floor room behind a dressed, recessed facade: carved door frame, window,
+//!          carved chevron lintel band (the string course), corbels for the balcony
+//! upper  - upper room with its floor slab and a locating lip; balcony ledge with a stone rail
+//!          in front of the upper door; carved cornice band at the top of the facade
+//! crown  - the craggy cliff top, with a lip that drops into the upper room
+//! ```
 //!
 //! Lifting the crown shows the upper room; lifting the upper story shows the ground-floor room.
 //! Frame: front = -Y (the facade), x along the facade, z up.

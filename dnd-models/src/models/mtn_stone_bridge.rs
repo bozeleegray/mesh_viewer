@@ -2,12 +2,14 @@
 //!
 //! A single-arch dressed-stone bridge over a chasm, 3x1 squares, laid along X. One print:
 //!
-//!     bridge - two craggy rock outcrops (one under each end, falling steeply into the chasm) carrying
-//!              ashlar end abutments; a segmental arch of radial voussoirs with a proud, carved
-//!              keystone springs from them, its soffit jointed in staggered barrel courses. Ashlar
-//!              spandrels rise to a projecting string course carved with a chevron band; above it a
-//!              flagstone deck runs between two parapets with weep holes at deck level, capped with
-//!              jointed, weathered coping, and ends in four terminal piers with pyramid caps.
+//! ```text
+//! bridge - two craggy rock outcrops (one under each end, falling steeply into the chasm) carrying
+//!          ashlar end abutments; a segmental arch of radial voussoirs with a proud, carved
+//!          keystone springs from them, its soffit jointed in staggered barrel courses. Ashlar
+//!          spandrels rise to a projecting string course carved with a chevron band; above it a
+//!          flagstone deck runs between two parapets with weep holes at deck level, capped with
+//!          jointed, weathered coping, and ends in four terminal piers with pyramid caps.
+//! ```
 //!
 //! The deck is flat and level with the top of the outcrops' cliff edges in a chasm layout, so it butts
 //! against rock-face or cliff-top pieces at each end. Frame: front = -Y, x along the bridge, z up.

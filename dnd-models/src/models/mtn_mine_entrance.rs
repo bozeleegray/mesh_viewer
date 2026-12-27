@@ -2,15 +2,17 @@
 //!
 //! A timber-propped adit driven into a rock face, 2x2 squares. Two prints:
 //!
-//!     mine  - gravel yard plate and the craggy rock face across the back half (one SDF, with the
-//!             spoil heap at the front-right corner); the adit cut into the rock with three timber
-//!             sets (posts, caps and lagging boards) and a carved rune lintel stone over the mouth;
-//!             a track of sleepers and flat-bottomed rails from the back of the adit to the front
-//!             edge; a small winding headframe over a timber-collared shaft at the front-left, with
-//!             a sheave wheel, rope, hanging kibble bucket and a hand windlass; a pick and an ore
-//!             pile by the mouth
-//!     cart  - a loose mine cart (tapered tub with iron bands, ore load, flanged wheels) that sits on
-//!             the rails and can be pushed in and out of the adit
+//! ```text
+//! mine  - gravel yard plate and the craggy rock face across the back half (one SDF, with the
+//!         spoil heap at the front-right corner); the adit cut into the rock with three timber
+//!         sets (posts, caps and lagging boards) and a carved rune lintel stone over the mouth;
+//!         a track of sleepers and flat-bottomed rails from the back of the adit to the front
+//!         edge; a small winding headframe over a timber-collared shaft at the front-left, with
+//!         a sheave wheel, rope, hanging kibble bucket and a hand windlass; a pick and an ore
+//!         pile by the mouth
+//! cart  - a loose mine cart (tapered tub with iron bands, ore load, flanged wheels) that sits on
+//!         the rails and can be pushed in and out of the adit
+//! ```
 //!
 //! Frame: front = -Y, x across the face, z up. The rock face stands at about y = 0.
 use crate::geom::{rot, v, M3, V3};

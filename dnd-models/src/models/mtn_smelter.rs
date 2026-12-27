@@ -2,12 +2,14 @@
 //!
 //! A stone smelting furnace with a bellows house, 2x2 squares. Two prints:
 //!
-//!     works  - gravel yard plate carrying everything fixed: the tapering dry-stone furnace stack
-//!              (east), the dry-stone bellows house (west) with a pair of treadle bellows feeding a
-//!              clay tuyere through the shared gap into the stack, the tap arch with a stone spout
-//!              and runner to an ingot-mold bed in front, and a slag heap in the back corner
-//!     roof   - the bellows house's removable 45-degree slate roof with dry-stone gables and ridge
-//!              stones, dropping in on a locating lip
+//! ```text
+//! works  - gravel yard plate carrying everything fixed: the tapering dry-stone furnace stack
+//!          (east), the dry-stone bellows house (west) with a pair of treadle bellows feeding a
+//!          clay tuyere through the shared gap into the stack, the tap arch with a stone spout
+//!          and runner to an ingot-mold bed in front, and a slag heap in the back corner
+//! roof   - the bellows house's removable 45-degree slate roof with dry-stone gables and ridge
+//!          stones, dropping in on a locating lip
+//! ```
 //!
 //! Frame: front = -Y, x along the front, z up. Everything stays inside the 50.8 mm footprint.
 use crate::geom::{linspace, modulo, v};
