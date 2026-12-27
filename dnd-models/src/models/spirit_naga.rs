@@ -1,12 +1,13 @@
 //! Spirit Naga, Large, 50 mm base: a great serpent with a cruel, human-like face, its body coiled in a spiral and its
 //! forepart rearing high in a pronounced S-curve, the head striking forward, a fan of ribbed crest fins flared behind
 //! the head, the mouth open to cast a spell, a necrotic orb floating at the tip of its tail.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, UP, V3, interp, linspace, rot, v};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
+use crate::kits::bones::{bezier_tube, bone};
 use crate::kits::common::arclen;
-use crate::kits::parts::{Panel, bezier_tube, bone, membrane, polyline, skull};
+use crate::kits::parts::{Panel, membrane, polyline, small_skull};
 use crate::rng::Rng;
-use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Ring, Sphere, add, sub};
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Ring, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 
@@ -277,7 +278,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     gops.extend(bone(cfg, v(-3.0, 5.8, z(0.45)), v(0.4, 8.2, z(0.45)), 0.5, 0.8));
     gops.extend(bone(cfg, v(14.6, -13.0, z(0.45)), v(17.3, -11.6, z(0.45)), 0.45, 0.7));
-    gops.extend(skull(cfg, aa_(0.6, 0.2, 3.05), -25.0, -5.0, 0.0, 0.7, false, None)); // on the altar
+    gops.extend(small_skull(cfg, aa_(0.6, 0.2, 3.05), -25.0, -5.0, 0.0, 0.7, false, None)); // on the altar
     let mut ground = Field::from_ops(&gops, cfg.vox(0.1), 0.6);
     ground.map(|p, d| d.max(h - 0.6 - p[2]));
     let base = textured_base(d, Style::Flagstone, SEED, cfg)?;

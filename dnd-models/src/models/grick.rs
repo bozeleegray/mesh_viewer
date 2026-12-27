@@ -1,14 +1,15 @@
 //! Grick, Medium, 25 mm base: a stone-skinned cave worm rearing out of its coil over the gear of its last victim, four
 //! thorned tentacles spread like a grasping claw round a gaping, hooked beak.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, V3, linspace, rot, v};
-use crate::kits::common::gradient;
-use crate::kits::parts::{bone, crust, stalagmite};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{linspace, rot, v, M3, V3};
+use crate::kits::bones::bone;
+use crate::kits::common::{crust, gradient};
+use crate::kits::parts::stalagmite;
 use crate::kits::place::Local;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Tube, add, sub};
+use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Tube};
 use crate::{Built, Cfg, Result};
 use rayon::prelude::*;
 use std::f64::consts::PI;

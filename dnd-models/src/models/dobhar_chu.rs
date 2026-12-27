@@ -3,14 +3,14 @@
 //! down to wash at the shore of Glenade Lough in Co. Leitrim, and its mate rose whistling out of the water after her
 //! husband. Here it heaves itself out of the lough onto a shore rock, forepaws planted, head raised and jaws open,
 //! with the woman's washing left behind on the stones.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, V3, interp, rot, v};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{interp, rot, v, M3, V3};
 use crate::kits::common::{gradient, largest};
 use crate::kits::fur::{LockFur, catmull, frame_at, fur_pass, limb_regions, spline_regions};
 use crate::kits::limbs::FlatCone;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Sphere, add};
+use crate::sdf::{add, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 

@@ -4,8 +4,8 @@
 //! front of a huge spider's body, her long hair loose, one hand plucking a thread of her web like a lute string, the
 //! other beckoning; the spider's eight striped legs stand on the stones of a waterfall pool, a wrapped victim hangs in
 //! the web strung between two dead trees behind her.
-use crate::bases::{Style, base_dims};
-use crate::geom::{M3, UP, V3, linspace, modulo, rot, v};
+use crate::bases::{base_dims, Style};
+use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::common::on_base;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;

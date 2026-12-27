@@ -2,8 +2,10 @@
 //! first used them: `_FlatEllipse` (`faerie_dragon.py`), `tube_chunks` (`undead.py`), `Blade` (`human.py`), `Local` (`sdf.py`).
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, v, M3, V3};
+use crate::noise::Noise3;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
 use crate::{Cfg, Manifold, Result};
+use std::sync::Arc;
 
 /// Cut the field to the base: nothing below 0.6 mm under its top (h), nothing farther than r from its axis.
 pub fn clip(f: &mut Field, h: f64, r: f64) {
@@ -175,4 +177,24 @@ pub fn nearest(pts: &[V3], p: V3) -> (usize, f64) {
         }
     });
     (near.0, near.1.sqrt())
+}
+
+/// 0 at a, 1 at b, eased between them; a may be the larger one.
+pub fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
+    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// 1 inside the capsules (a, b, r), 0 from 0.8 mm outside them (`capsule_weight` in `canine.py`).
+pub fn capsule_weight(p: V3, caps: &[(V3, V3, f64)]) -> f64 {
+    caps.iter().fold(0.0, |w, &(a, b, r)| w.max(smoothstep(r + 0.8, r - 0.2, Cone(a, b, 0.0, 0.0).at(p))))
+}
+
+/// Relief of a cracked crust: slabby lumps, and fissures where a second noise crosses zero (`crust_fn` in `magma_mephit.py`).
+pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(V3) -> f64 + Send + Sync + Clone + 'static {
+    let n = Arc::new([Noise3::new(cell, seed), Noise3::new(cell * 0.55, seed + 1), Noise3::new(0.3, seed + 2)]);
+    move |p| {
+        let lump = amp * (n[0].at(p) * 1.6).clamp(-1.0, 1.0) * 0.5 + 0.02 * n[2].at(p);
+        lump + crack * (1.0 - n[1].at(p).abs() / 0.09).clamp(0.0, 1.0)
+    }
 }

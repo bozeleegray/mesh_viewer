@@ -9,5 +9,8 @@ pub mod human;
 pub mod limbs;
 pub mod parts;
 pub mod place;
+pub mod pose;
+pub mod skeleton;
 pub mod snake;
 pub mod undead;
+pub mod wing;

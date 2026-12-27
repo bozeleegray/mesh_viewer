@@ -11,28 +11,8 @@ use crate::sdf::{Tube, add, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
 use crate::Cfg;
 use std::f64::consts::PI;
 
-/// 0 at e0, 1 at e1, with level ends (`_smoothstep`).
-pub fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
-
-/// Long bone with double-knob ends (`bone_ops`).
-pub fn bone(cfg: &Cfg, a: V3, b: V3, r: f64, knob: f64) -> Vec<Op> {
-    let d = (b - a).unit();
-    let u = frame(d, UP).0[0];
-    let r = cfg.r_haft(r);
-    let mut ops = vec![add(Cone(a, b, r, r * 0.9), 0.0)];
-    for (end, sgn) in [(a, 1.0), (b, -1.0)] {
-        for s in [-1.0, 1.0] {
-            ops.push(add(Cone(end + d * sgn * 0.4, end + u * s * knob * 0.55, knob * 0.62, knob * 0.62), 0.3));
-        }
-    }
-    ops
-}
-
 /// Human skull facing local -Y; c is the center of the cranium (`skull_ops`). `decay`: seed of dissolved pits.
-pub fn skull(cfg: &Cfg, c: V3, yaw: f64, pitch: f64, roll: f64, s: f64, jaw: bool, decay: Option<u64>) -> Vec<Op> {
+pub fn small_skull(cfg: &Cfg, c: V3, yaw: f64, pitch: f64, roll: f64, s: f64, jaw: bool, decay: Option<u64>) -> Vec<Op> {
     let l = Local::new(c, rot(pitch, roll, yaw), s);
     let mut ops = vec![
         add(l.ell([0.0, 0.2, 0.0], [1.95, 2.3, 2.0]), 0.0),
@@ -73,12 +53,6 @@ pub fn skull(cfg: &Cfg, c: V3, yaw: f64, pitch: f64, roll: f64, s: f64, jaw: boo
 /// Point at t of the quadratic Bezier curve.
 pub fn bez(p0: V3, p1: V3, p2: V3, t: f64) -> V3 {
     p0 * (1.0 - t).powi(2) + p1 * (2.0 * (1.0 - t) * t) + p2 * (t * t)
-}
-
-/// Tapered tube of n - 1 cones along a quadratic Bezier curve (`bezier_tube_ops`; n = 12, k = 0.05 by default).
-pub fn bezier_tube(p0: V3, p1: V3, p2: V3, r0: f64, r1: f64, n: usize, k: f64) -> Vec<Op> {
-    let q: Vec<(V3, f64)> = linspace(0.0, 1.0, n).map(|t| (bez(p0, p1, p2, t), r0 + (r1 - r0) * t)).collect();
-    q.windows(2).map(|w| add(Cone(w[0].0, w[1].0, w[0].1, w[1].1), k)).collect()
 }
 
 /// Hard union of parts as one part, for a chain that is blended into the field once and not joint by joint.
@@ -183,15 +157,6 @@ pub fn membrane(a: impl Fn(f64) -> V3, b: impl Fn(f64) -> V3, o: Panel) -> Vec<O
         }
     }
     ops
-}
-
-/// Relief of a cracked crust: slabby lumps plus fissures along the zero set of a noise field (`crust_fn`).
-pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(V3) -> f64 + Send + Sync + 'static {
-    let (n1, n2, n3) = (Noise3::new(cell, seed), Noise3::new(cell * 0.55, seed + 1), Noise3::new(0.3, seed + 2));
-    move |p| {
-        let lump = amp * (n1.at(p) * 1.6).clamp(-1.0, 1.0) * 0.5 + 0.02 * n3.at(p);
-        lump + crack * (1.0 - n2.at(p).abs() / 0.09).clamp(0.0, 1.0)
-    }
 }
 
 /// Ellipsoid on the segment a-b at fraction t (radii: to the side, up, along the segment), moved by off (`_seg_ell`).

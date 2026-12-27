@@ -1,14 +1,14 @@
 //! Gorgon, Large, 50 mm base: a great bull clad in overlapping plates of iron, head lowered and horns forward,
 //! snorting a rolling cloud of petrifying vapour from its nostrils across the ground in front of it, where a fleeing
 //! goat has already turned to stone mid-leap.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, V3, interp, linspace, rot, v};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::bull::{bull_head, cloven_hoof, on_bull_head, oval_horn};
 use crate::kits::common::gradient;
 use crate::kits::fur::{catmull, frame_at};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Ring, Sphere, add, sub};
+use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Ring, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 use std::sync::Arc;

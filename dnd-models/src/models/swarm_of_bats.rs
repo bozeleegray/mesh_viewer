@@ -1,11 +1,12 @@
 //! Swarm of Bats, Medium, 25 mm base: a roost bursting off a cave stalagmite, bats streaming outward on every side and
 //! one big bat leading them off the tip.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, V3, linspace, rot, v};
-use crate::kits::parts::{Panel, crust, membrane, polyline, skull, stalagmite, stone_r};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{linspace, rot, v, M3, V3};
+use crate::kits::common::crust;
+use crate::kits::parts::{Panel, membrane, polyline, small_skull, stalagmite, stone_r};
 use crate::kits::place::Local;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Op, Sphere, Tube, add, sub};
+use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Field, Op, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -199,7 +200,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let q = rng.uniform(0.35, 0.7);
         ops.push(add(Displace(Ellipsoid(v(rr * a.cos(), rr * a.sin(), h + 0.2), v(q * 1.25, q, q * 0.8), M3::ID), stone(), 0.1), 0.12));
     }
-    ops.extend(skull(cfg, v(6.3, -6.4, h + 1.0), 30.0, -10.0, 0.0, 0.72, false, None));
+    ops.extend(small_skull(cfg, v(6.3, -6.4, h + 1.0), 30.0, -10.0, 0.0, 0.72, false, None));
     ops.extend(torch_ops(cfg, v(-9.2, -2.6, h + 0.6), v(-6.6, -5.6, h + 0.75)));
     f.apply_ops(&ops);
     // the swarm

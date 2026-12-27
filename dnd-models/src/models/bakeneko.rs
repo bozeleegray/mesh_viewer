@@ -2,8 +2,8 @@
 //! uncanny powers: it walks on its hind legs, licks the lamp oil, and dances at night with a tenugui towel tied on its
 //! head. It dances on its hind legs on the tatami beside a toppled andon lamp, a cloth tied over its head, one paw
 //! raised beckoning and the other swinging a fan, its tail curling up, a ghostly will-o'-the-wisp flame floating by.
-use crate::bases::{Style, base_dims};
-use crate::geom::{M3, V3, interp, linspace, rot, v};
+use crate::bases::{base_dims, Style};
+use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::common::on_base;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;

@@ -3,8 +3,8 @@
 //! coiled round the bell and burned him alive inside it with her fury. A great bronze temple bell lies on the temple
 //! flagstones, its hanging dragon-loop on top; the serpent's coils wrap round it three times, and from the top rises
 //! her upper body with a hannya face: horns, a wide fanged mouth, wild hair and a kimono torn into scales.
-use crate::bases::{Style, base_dims};
-use crate::geom::{M3, UP, V3, linspace, modulo, rot, v};
+use crate::bases::{base_dims, Style};
+use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::common::on_base;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;

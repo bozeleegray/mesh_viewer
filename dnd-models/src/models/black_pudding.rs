@@ -1,14 +1,15 @@
 //! Black Pudding, Large, 50 mm base: a black, corrosive tide of slime rearing off a dungeon floor like a breaking
 //! wave, about to close over what is left of an adventurer, a skeleton half sunk in the slick that still claws at the
 //! flagstones. A smaller pudding is budding off behind.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, UP, V3, modulo, rot, v};
-use crate::kits::bones::{arm_ops, ribcage_ops, shoulder, skull_ops, spine_ops, thorax_spine};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{modulo, rot, v, M3, UP, V3};
+use crate::kits::bones::skull;
 use crate::kits::common::largest;
 use crate::kits::parts::tapered;
+use crate::kits::skeleton::{arm_ops, ribcage_ops, shoulder, spine_ops, thorax_spine};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smax, sub};
+use crate::sdf::{add, sub, smax, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 
@@ -62,7 +63,7 @@ fn skeleton(cfg: &Cfg, h: f64) -> Vec<Op> {
     let nk = sp[sp.len() - 1] + r * v(0.0, -0.7, 1.5);
     ops.extend(spine_ops(cfg, &[&[sp[0] - r * v(0.0, 0.0, 1.2)][..], &sp[..], &[nk][..]].concat(), r * v(0.0, 1.0, 0.0), 0.72, 0.42, 0.62));
     let sk = nk + v(0.1, -1.5, 2.1);
-    ops.extend(skull_ops(cfg, sk, rot(-20.0, 6.0, 24.0), 0.98, 26.0, !cfg.fdm));
+    ops.extend(skull(cfg, sk, rot(-20.0, 6.0, 24.0), 0.98, 26.0, !cfg.fdm));
     ops.push(add(tapered(&[nk, sk + v(0.0, 0.7, -1.0)], &[0.6, 0.6], 2), 0.15));
     for (sx, el, wr, f, up_) in [
         (1.0, v(7.2, -14.6, 3.4), v(7.0, -18.6, 2.0), v(-0.12, -1.0, -0.1), v(0.0, 0.0, 1.0)),

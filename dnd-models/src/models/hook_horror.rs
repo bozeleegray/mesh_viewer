@@ -1,7 +1,7 @@
 //! Hook Horror, Large, 50 mm base: a beetle-shelled, vulture-headed climber of the Underdark whose arms end in great
 //! hooks instead of hands.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, V3, interp, linspace, rot, v};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::common::largest;
 use crate::kits::parts::trim;
 use crate::kits::place::Local;

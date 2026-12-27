@@ -1,14 +1,14 @@
 //! Amphisbaena, Medium, 25 mm base: the two-headed serpent of Greek myth, with a head at each end of its body. It
 //! winds up the stump of a ruined column: one head strikes forward from the ground with its fangs bared, the other
 //! rears above the broken top and hisses to the side.
-use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, UP, V3, basis, interp, linspace, modulo, rot, v};
+use crate::bases::{base_dims, textured_base, Style};
+use crate::geom::{basis, interp, linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::common::{arclen, gradient, nearest};
 use crate::kits::parts::tapered;
 use crate::kits::snake;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
-use crate::sdf::{Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smax, sub};
+use crate::sdf::{add, sub, smax, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -238,7 +238,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut f = Field::new(v(-11.2, -14.0, h - 0.3), v(11.5, 9.5, h + 20.0), cfg.vox(0.085));
     for i in (0..(p.len() - 1)).step_by(6) {
         // short pieces, each over its own small window: one long tube takes two minutes
-        f.add(Tube::new(&p[i..i + 7], &rr[i..i + 7], true), 0.0);
+        f.add(Tube::new(&p[i..(i + 7).min(p.len())], &rr[i..(i + 7).min(p.len())], true), 0.0);
     }
     scales(cfg, &mut f, &b);
     head(cfg, &mut f, p[0], v(-0.05, -1.0, -0.1), v(0.0, 0.0, 1.0), 74.0, false);
