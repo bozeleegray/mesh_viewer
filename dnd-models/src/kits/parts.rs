@@ -3,12 +3,12 @@
 //! (`Band`), `bugbear.py` (`_seg_ell`), `canine.py` (`surface_groove`, `paw_frame`) and `swarm_of_bats.py` (`stalagmite`).
 use crate::bases::base_dims;
 use crate::geom::{basis, interp, linspace, modulo, rot, v, M3, UP, V3};
-use crate::kits::common::Blade;
+use crate::kits::common::{Blade, arclen};
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::kits::undead::spline;
-use crate::sdf::{Tube, add, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
+use crate::sdf::{Sphere, Tube, add, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -314,4 +314,24 @@ impl Prim for Drum {
         let dz = (t - 0.5 * self.len).abs() - 0.5 * self.len;
         dr.max(dz).min(0.0) + dr.max(0.0).hypot(dz.max(0.0))
     }
+}
+
+/// Two-strand twisted rope of thickness r along a line (`rope_ops` of `biped.py`).
+pub fn rope(pts: &[V3], r: f64) -> Vec<Op> {
+    let l = arclen(pts);
+    let total = l[l.len() - 1];
+    let n = ((total / (r * 0.55)) as usize).max(4);
+    let mut ops = Vec::new();
+    for i in 0..=n {
+        let t = total * i as f64 / n as f64;
+        let j = (l.partition_point(|x| *x <= t) - 1).min(pts.len() - 2);
+        let d = pts[j + 1] - pts[j];
+        let q = pts[j] + d * ((t - l[j]) / d.len().max(1e-9));
+        let m = frame(d, UP);
+        let a = 2.0 * PI * t / (6.4 * r);
+        for s in [0.0, PI] {
+            ops.push(add(Sphere(q + m * v((a + s).cos(), (a + s).sin(), 0.0) * (0.62 * r), r * 0.78), 0.05));
+        }
+    }
+    ops
 }

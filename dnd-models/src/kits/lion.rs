@@ -4,7 +4,7 @@ use crate::geom::{M3, UP, V3, rot, v};
 use crate::kits::bones::bezier_tube;
 use crate::kits::fur::catmull;
 use crate::kits::place::frame;
-use crate::kits::quadruped::{foreleg, front_of, hindleg, lion_stance, seg_ell, wolf_paw};
+use crate::kits::quadruped::{Stance, foreleg, front_of, hindleg, lion_stance, seg_ell, wolf_paw};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Op, Sphere, add, sub};
@@ -35,45 +35,7 @@ pub fn stalking(cfg: &Cfg, seed: u64, head_r: M3, head: impl Fn(&Cfg, V3, M3) ->
     let g = h + 0.15;
     let s = lion_stance(g);
     let hc = s.head;
-    // deep chest, slim loin, rump
-    let mut ops = vec![
-        add(Ellipsoid(v(0.0, -1.0, g + 8.5), v(2.25, 3.6, 2.4), rot(-3.0, 0.0, 0.0)), 0.0),
-        add(Ellipsoid(v(0.0, -3.6, g + 7.8), v(1.9, 1.7, 2.2), M3::ID), 0.9),
-        add(Ellipsoid(v(0.0, -4.5, g + 8.4), v(1.4, 1.1, 1.5), M3::ID), 0.6),
-        add(Ellipsoid(v(0.0, 2.6, g + 8.9), v(1.75, 2.6, 1.75), M3::ID), 0.9),
-        add(Ellipsoid(v(0.0, 5.6, g + 9.0), v(2.0, 2.0, 1.9), rot(-8.0, 0.0, 0.0)), 0.9),
-    ];
-    for sx in [-1.0, 1.0] {
-        ops.push(add(Ellipsoid(v(sx * 1.4, -3.0, g + 9.4), v(0.8, 1.5, 1.8), rot(-30.0, sx * 10.0, 0.0)), 1.0)); // shoulder blade
-        ops.push(add(Ellipsoid(v(sx * 1.15, -2.9, g + 10.3), v(0.55, 1.1, 0.4), rot(-20.0, 0.0, 0.0)), 0.9)); // its tip, standing up
-        ops.push(add(Ellipsoid(v(sx * 1.75, -3.3, g + 7.2), v(0.9, 1.3, 1.7), rot(20.0, 0.0, 0.0)), 0.6)); // deltoid
-        ops.push(add(Ellipsoid(v(sx * 1.45, 5.2, g + 7.2), v(1.15, 2.4, 2.4), rot(22.0, 0.0, 0.0)), 0.8)); // haunch
-    }
-    ops.push(add(Cone(v(0.0, -3.8, g + 9.2), v(0.25, -6.3, g + 8.4), 1.75, 1.35), 0.8)); // neck
-    ops.push(add(Ellipsoid(v(0.1, -5.0, g + 8.7), v(1.6, 1.6, 1.5), M3::ID), 0.7));
-    for j in [s.rf, s.lf] {
-        ops.extend(foreleg(cfg, &j));
-        let [_, el, wr, _] = j;
-        let f = front_of(el, wr);
-        ops.push(add(seg_ell(el, wr, 0.3, v(1.0, 1.05, 1.5), f * 0.15, f), 0.4));
-        ops.push(add(Cone(el, wr, 0.95, 0.72), 0.35));
-    }
-    for j in [s.lh, s.rh] {
-        ops.extend(hindleg(cfg, &j));
-        ops.push(add(seg_ell(j[0], j[1], 0.55, v(1.15, 1.3, 1.8), V3::default(), v(0.0, -1.0, 0.0)), 0.6));
-    }
-    let mut det = Vec::new();
-    let mut paw = |ops: &mut Vec<Op>, c: V3, f: V3, u: V3, front: bool, side: f64, scale: f64| {
-        let (b, d) = wolf_paw(cfg, c, f, u, scale, front, side, front && side > 0.0);
-        ops.extend(b);
-        det.extend(d);
-    };
-    let ahead = v(0.0, -1.0, 0.0);
-    let ground = |q: V3| v(q[0], q[1] - 0.2, g - 0.1);
-    paw(&mut ops, ground(s.rf[3]), ahead, UP, true, -1.0, 1.2);
-    paw(&mut ops, ground(s.lh[3]), ahead, UP, false, 1.0, 1.1);
-    paw(&mut ops, ground(s.rh[3]), ahead, UP, false, -1.0, 1.1);
-    paw(&mut ops, s.lf[3] + v(0.0, 0.45, -0.35), v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), true, 1.0, 1.15);
+    let (mut ops, mut det) = body(cfg, &s, g, None);
     // tail, tapering to the ground and lifting into a tuft scored into strands
     let (tail, tu) = catmull(&TAIL.map(|q| q + UP * g), 200);
     let r = |i: usize| cfg.r_haft(0.62 - 0.3 * tu[i]);
@@ -141,6 +103,52 @@ pub fn stalking(cfg: &Cfg, seed: u64, head_r: M3, head: impl Fn(&Cfg, V3, M3) ->
     Ok((fig.translate(0.0, 0.0, base_dims(50.0).1 - SCALE * h), (top[2] - h) * SCALE))
 }
 
+/// Trunk, neck, legs and paws of a stalking great cat (25 mm frame): the ops of the body and those laid over its coat.
+/// `belly`: applied after the trunk.
+pub fn body(cfg: &Cfg, s: &Stance, g: f64, belly: Option<Op>) -> (Vec<Op>, Vec<Op>) {
+    // deep chest, slim loin, rump
+    let mut ops = vec![
+        add(Ellipsoid(v(0.0, -1.0, g + 8.5), v(2.25, 3.6, 2.4), rot(-3.0, 0.0, 0.0)), 0.0),
+        add(Ellipsoid(v(0.0, -3.6, g + 7.8), v(1.9, 1.7, 2.2), M3::ID), 0.9),
+        add(Ellipsoid(v(0.0, -4.5, g + 8.4), v(1.4, 1.1, 1.5), M3::ID), 0.6),
+        add(Ellipsoid(v(0.0, 2.6, g + 8.9), v(1.75, 2.6, 1.75), M3::ID), 0.9),
+        add(Ellipsoid(v(0.0, 5.6, g + 9.0), v(2.0, 2.0, 1.9), rot(-8.0, 0.0, 0.0)), 0.9),
+    ];
+    ops.extend(belly);
+    for sx in [-1.0, 1.0] {
+        ops.push(add(Ellipsoid(v(sx * 1.4, -3.0, g + 9.4), v(0.8, 1.5, 1.8), rot(-30.0, sx * 10.0, 0.0)), 1.0)); // shoulder blade
+        ops.push(add(Ellipsoid(v(sx * 1.15, -2.9, g + 10.3), v(0.55, 1.1, 0.4), rot(-20.0, 0.0, 0.0)), 0.9)); // its tip, standing up
+        ops.push(add(Ellipsoid(v(sx * 1.75, -3.3, g + 7.2), v(0.9, 1.3, 1.7), rot(20.0, 0.0, 0.0)), 0.6)); // deltoid
+        ops.push(add(Ellipsoid(v(sx * 1.45, 5.2, g + 7.2), v(1.15, 2.4, 2.4), rot(22.0, 0.0, 0.0)), 0.8)); // haunch
+    }
+    ops.push(add(Cone(v(0.0, -3.8, g + 9.2), v(0.25, -6.3, g + 8.4), 1.75, 1.35), 0.8)); // neck
+    ops.push(add(Ellipsoid(v(0.1, -5.0, g + 8.7), v(1.6, 1.6, 1.5), M3::ID), 0.7));
+    for j in [s.rf, s.lf] {
+        ops.extend(foreleg(cfg, &j));
+        let [_, el, wr, _] = j;
+        let f = front_of(el, wr);
+        ops.push(add(seg_ell(el, wr, 0.3, v(1.0, 1.05, 1.5), f * 0.15, f), 0.4));
+        ops.push(add(Cone(el, wr, 0.95, 0.72), 0.35));
+    }
+    for j in [s.lh, s.rh] {
+        ops.extend(hindleg(cfg, &j));
+        ops.push(add(seg_ell(j[0], j[1], 0.55, v(1.15, 1.3, 1.8), V3::default(), v(0.0, -1.0, 0.0)), 0.6));
+    }
+    let mut det = Vec::new();
+    let mut paw = |ops: &mut Vec<Op>, c: V3, f: V3, u: V3, front: bool, side: f64, scale: f64| {
+        let (b, d) = wolf_paw(cfg, c, f, u, scale, front, side, front && side > 0.0);
+        ops.extend(b);
+        det.extend(d);
+    };
+    let ahead = v(0.0, -1.0, 0.0);
+    let ground = |q: V3| v(q[0], q[1] - 0.2, g - 0.1);
+    paw(&mut ops, ground(s.rf[3]), ahead, UP, true, -1.0, 1.2);
+    paw(&mut ops, ground(s.lh[3]), ahead, UP, false, 1.0, 1.1);
+    paw(&mut ops, ground(s.rh[3]), ahead, UP, false, -1.0, 1.1);
+    paw(&mut ops, s.lf[3] + v(0.0, 0.45, -0.35), v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), true, 1.0, 1.15);
+    (ops, det)
+}
+
 /// Short, sleek coat: fine streaks (resin) over a faint ripple.
 pub fn sleek_coat(cfg: &Cfg, f: &mut Field, seed: u64) {
     let (n1, n2) = (Noise3::new(1.6, seed), Noise3::new(0.45, seed + 1));
@@ -194,6 +202,13 @@ fn rocky_ledge(cfg: &Cfg, h: f64, seed: u64) -> Vec<Op> {
     for (x, y, r, a) in [(-3.8, 7.4, 0.45, 20.0), (-4.2, 8.3, 0.32, 70.0), (-9.3, 2.0, 0.38, 40.0), (-2.9, 6.0, 0.3, 0.0)] {
         ops.push(add(Cuboid(v(x, y, h + r * 0.4), v(r, r * 0.75, r * 0.55), r * 0.2, rot(8.0, -6.0, a)), 0.08)); // chips
     }
+    ops.extend(litter(cfg, h, seed));
+    ops
+}
+
+/// A gnawed bone, grass and pebbles (25 mm frame; h: top of the base).
+pub fn litter(cfg: &Cfg, h: f64, seed: u64) -> Vec<Op> {
+    let mut ops = Vec::new();
     let (bc, ba) = (v(-6.2, -6.6, h + 0.55), v(1.0, -0.5, 0.0).unit());
     ops.push(add(Cone(bc - ba * 1.8, bc + ba * 1.8, cfg.r_haft(0.36), cfg.r_haft(0.32)), 0.1));
     for e in [-1.0, 1.0] {
