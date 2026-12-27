@@ -1896,6 +1896,7 @@ Figures tagged `any` are listed once, at the end.
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
+| Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
