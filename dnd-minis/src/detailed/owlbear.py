@@ -32,20 +32,18 @@ out as a ball, and the palm's metacarpal pad on the raised paw is a broad low ba
 Conventions: millimetres, Z up, the owlbear faces -Y, x > 0 is its left side.
 """
 import math
-
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Field, Noise3, Sphere, field_from_ops, frame, rot_matrix
-from detailed.bugbear import LockFur, _seg_ell
+from detailkit import config, rustmodel
+from detailkit.sdf import Cone, Ellipsoid, Noise3, Sphere, frame, rot_matrix
+from detailed.bugbear import _seg_ell
 from detailed.canine import FlatCone, _n, _smoothstep, fur_pass, paw_frame, surface_groove
 from detailed.parts import bezier_tube_ops
 
 META = {"name": "Owlbear", "diam": 50.0, "size": "L", "height": 45.0, "color": (150, 128, 104)}
 TAGS = {"category": "monster", "race": "owlbear", "creature_type": "monstrosity", "role": "monster",
         "weapons": [], "gear": [], "armor": "none", "features": ["open mouth", "fur", "feathers", "claws", "beak"], "pose": "rearing"}
-HEAD_TOP = None
+INFO = {}
 
 
 def grad(f, p, e=None):
@@ -67,7 +65,6 @@ def bez(p0, p1, p2, t):
     return (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t ** 2 * p2
 
 
-# ------------------------------------------------------------------ feathers as a surface pass
 class FeatherFur:
     """Overlapping contour feathers for canine.fur_pass (duck-types FurRegion), carved into the
     surface. caps: capsules where it applies; flow: the way the feathers point (root to tip); width /
@@ -104,7 +101,6 @@ class FeatherFur:
         return self.amp * (0.55 - hgt)
 
 
-# ------------------------------------------------------------------ limbs
 def foreleg_ops(J, down):
     """Heavy bear forelimb: humerus, a deltoid / triceps mass, point of the elbow, a thick forearm
     with its muscle belly high on the extensor side, a mass of long hanging fur behind the forearm and
@@ -139,7 +135,6 @@ def hindleg_ops(J, sx):
     return ops
 
 
-# ------------------------------------------------------------------ paws and feet
 def forepaw_ops(c, fdir, udir, s=1.0, spread=1.0):
     """Bear forepaw: a broad, flat paw with five short toes in a shallow arc, long curved claws fanned
     out for a swipe, and pads on the palm. c: paw centre; fdir: toe direction; udir: back of the paw
@@ -195,7 +190,6 @@ def hindfoot_ops(heel, fwd, side, s=1.0, g=0.0):
     return body, det
 
 
-# ------------------------------------------------------------------ head
 def beak_ops(pts_fn, n, w0, w1, h0, h1, side, k=0.12):
     """Laterally compressed horn sheath along a curve: ellipsoids with half width w and half depth h
     (in the plane of the curve) tapering from the base to the tip."""
@@ -360,111 +354,13 @@ def side_vec(R, sx):
     return R @ np.array([float(sx), 0.0, 0.0])
 
 
-# ------------------------------------------------------------------ model
-def build(seed=73):
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(0.15)
-    g = H + 0.15
-    ops, det = [], []
-    # ---- torso: a long grizzly torso reared up and leaning forward; heavy haunches, a tucked
-    # abdomen, a deep ribcage and broad chest, and the big shoulder hump behind the neck
-    ops += [("add", Ellipsoid((0, 4.0, H + 13.8), (7.3, 6.4, 6.0)), 0.0),  # haunches / pelvis
-            ("add", Ellipsoid((0, 2.6, H + 19.0), (6.7, 5.5, 5.8), rot_matrix(8, 0, 0)), 2.5),  # abdomen, tucked
-            ("add", Ellipsoid((0, 0.2, H + 24.0), (8.2, 6.5, 7.2), rot_matrix(22, 0, 0)), 2.5),  # deep ribcage
-            ("add", Ellipsoid((0, -4.0, H + 26.0), (6.8, 3.6, 4.8), rot_matrix(20, 0, 0)), 2.2),  # broad chest
-            ("add", Ellipsoid((0, -0.4, H + 29.0), (10.0, 5.6, 4.8)), 2.5),  # shoulder girdle
-            ("add", Ellipsoid((0, 2.6, H + 28.6), (7.0, 4.6, 4.6), rot_matrix(-20, 0, 0)), 2.5),  # back rising into the hump
-            ("add", Ellipsoid((0, 3.4, H + 31.8), (6.2, 4.8, 4.8), rot_matrix(-30, 0, 0)), 2.5),  # shoulder hump
-            ("add", Ellipsoid((0, -3.4, H + 33.0), (5.6, 5.2, 4.4), rot_matrix(25, 0, 0)), 2.5)]  # thick neck
-    for sx in (-1, 1):
-        ops.append(("add", Ellipsoid((sx * 8.3, -1.2, H + 28.6), (4.2, 4.8, 4.9)), 2.0))  # shoulders
-        ops.append(("add", Ellipsoid((sx * 5.6, 2.4, H + 29.4), (3.2, 3.8, 4.6), rot_matrix(-22, 0, 0)), 2.0))  # shoulder blades
-        ops.append(("add", Ellipsoid((sx * 5.6, 1.0, H + 21.5), (2.4, 4.4, 5.0)), 2.0))  # flank
-    head_c = np.array([0.0, -6.2, H + 38.2])
-    head_R = rot_matrix(-4, 0, 0) @ rot_matrix(0, 5, 0) @ rot_matrix(0, 0, 9)
-    hb, hd, info = head_ops(head_c, head_R, s=1.22)
-    ops += hb
-    det += hd
-    # ---- hind legs: powerful, knees forward, on long plantigrade feet flat on the ground
-    legs = {}
-    for sx, dy in ((-1, 1.0), (1, -1.4)):  # left foot a little ahead of the right
-        J = [(sx * 5.0, 4.0 + dy * 0.3, H + 14.0), (sx * 5.8, -0.9 + dy, H + 8.7), (sx * 6.0, 3.9 + dy, g + 2.6)]
-        legs[sx] = J
-        ops += hindleg_ops(J, sx)
-        b, d = hindfoot_ops((sx * 6.1, 5.2 + dy, g - 0.15), (sx * 0.12, -1.0, 0), sx, s=1.15, g=g)
-        ops += b
-        det += d
-    # ---- forelimbs: the right raised high beside the head, the left swiping forward
-    arms = {-1: ([(-8.6, -1.4, H + 29.4), (-13.9, -2.4, H + 32.6), (-15.0, -5.8, H + 38.0)],
-                 (-15.5, -7.7, H + 41.0), (-0.12, -0.35, 1.0), (0.1, 1.0, 0.3), 1.12),
-            1: ([(8.6, -1.4, H + 29.0), (12.8, -4.6, H + 26.4), (13.4, -9.0, H + 29.4)],
-                (13.6, -11.0, H + 31.0), (0.05, -0.7, 0.7), (0.7, 0.35, 0.45), 1.2)}
-    for sx, (J, pc, fd, ud, spread) in arms.items():
-        ops += foreleg_ops(J, (sx * 0.2, 0.35, -1.0))
-        b, d = forepaw_ops(pc, fd, ud, s=1.42, spread=spread)
-        ops += b
-        det += d
-    ops.append(("add", Ellipsoid((0, 9.6, H + 12.4), (1.3, 0.9, 1.1), rot_matrix(-30, 0, 0)), 1.4))  # stub tail, short and tucked under the rump fur
-    # ---- field
-    los, his = zip(*[p.bbox() for op, p, _k in ops + det if op == "add"])
-    lo, hi = np.min(los, 0) - 1.5, np.max(his, 0) + 1.5
-    f = Field(lo, hi, h)
-    f.apply_ops(ops)  # windows sized to the largest later blend radius (#99)
-    # ---- feathers on the head, neck and breast grading into directional fur on the body
-    hc, hR = head_c, head_R
-    arm_caps = lambda a, b, r: [(lerp(J[0], J[1], a), lerp(J[1], J[2], b), r) for J, *_ in arms.values()]
-    regions = [
-        FeatherFur([(hc + hR @ np.array([0, -1.0, 2.5]), hc + hR @ np.array([0, 3.0, 1.5]), 4.6)], hR @ np.array([0, 1.0, -0.15]),
-                   0.75, 0.65, 0.13, seed),  # crown: small feathers swept back
-        FeatherFur([(hc + hR @ np.array([0, 3.5, -2.0]), (0, 1.2, H + 32.5), 4.6)], (0, 0.55, -0.85), 1.0, 0.9, 0.18, seed + 1),  # nape
-        FeatherFur([(hc + hR @ np.array([0, -1.5, -4.5]), (0, -6.2, H + 30.5), 4.2)], (0, 0.3, -1.0), 1.05, 0.9, 0.2, seed + 2),  # throat
-        FeatherFur([((0, -6.0, H + 29.0), (0, -5.4, H + 22.5), 5.6)], (0, 0.2, -1.0), 1.5, 1.25, 0.26, seed + 3),  # breast
-        LockFur([((0, 3.8, H + 33.5), (0, 4.8, H + 27.0), 5.2)], (0, 0.55, -0.85), 0.6, 2.2, 0.34, seed + 4),  # hump: long
-        LockFur([((sx * 7.2, 1.8, H + 24.5), (sx * 7.0, 3.0, H + 16.0), 4.4) for sx in (-1, 1)], (0, 0.35, -1.0), 0.55, 2.0, 0.32, seed + 5),  # flanks
-        LockFur([((0, -2.8, H + 20.0), (0, -1.0, H + 15.0), 4.2)], (0, 0.15, -1.0), 0.45, 1.2, 0.2, seed + 6),  # belly
-        LockFur(arm_caps(0.1, 0.0, 3.8), (0, 0.3, -1.0), 0.5, 1.6, 0.26, seed + 7),  # upper arms
-        LockFur(arm_caps(1.0, 0.75, 3.4), (0, 0.3, -1.0), 0.55, 2.1, 0.32, seed + 8),  # forearms: long hanging behind
-        LockFur([(np.asarray(J[2]), np.asarray(pc), 2.6) for J, pc, *_ in arms.values()], (0, 0.2, -1.0), 0.3, 0.45, 0.05, seed + 9),  # paws
-        LockFur([(np.asarray(J[0]), np.asarray(J[1]), 4.8) for J in legs.values()], (0, 0.35, -1.0), 0.5, 1.7, 0.28, seed + 10),  # thighs
-        LockFur([((sx * 6.4, 7.0, H + 13.0), (sx * 7.0, 5.0, H + 8.0), 3.6) for sx in (-1, 1)], (0, 0.4, -1.0), 0.55, 2.0, 0.3, seed + 11),  # breeches
-        LockFur([(np.asarray(J[1]), np.asarray(J[2]), 3.0) for J in legs.values()], (0, 0.2, -1.0), 0.4, 0.9, 0.14, seed + 12),  # lower legs
-        LockFur([(np.asarray(J[2]) + (0, 0, -1.5), np.asarray(J[2]) + (0, -6.5, -1.6), 2.4) for J in legs.values()], (0, 0.0, -1.0),
-                0.28, 0.4, 0.05, seed + 13),  # feet: short
-    ]
-    body_fur = LockFur([], (0, 0.4, -1.0), 0.5, 1.6, 0.26, seed + 14)
-    quiet = [(info["face"], info["beak"], 2.0)]
-    fur_pass(f, regions, body_fur, quiet=quiet, band=1.0)
-    for op, p, k in det:
-        f.apply(p, op, k)
-    face_details(f, info)
-    Z = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
-    m_body = f.to_manifold()
-    global HEAD_TOP
-    top = f.surface_point(head_c, (0, 0, 1))
-    HEAD_TOP = float(top[2] - H) if top is not None else None
-    # ---- a few stones on the ground
-    rng = np.random.default_rng(seed + 5)
-    gops = []
-    for (x, y) in ((-12.0, -10.0), (16.5, 6.0), (-10.0, 13.5), (4.0, 16.0), (15.5, -12.0)):
-        rad = np.array([rng.uniform(1.2, 2.0), rng.uniform(1.0, 1.6), rng.uniform(0.7, 1.1)])
-        gops.append(("add", Ellipsoid((x, y, H + 0.1), rad, rot_matrix(0, 0, rng.uniform(0, 180))), 0.2))
-    stones = field_from_ops(gops, config.vox(0.12), pad=0.6)
-    base, _ = textured_base(D, "earth", seed=seed)
-    return base + stones.to_manifold() + m_body
+def build():
+    return rustmodel.build("owlbear", INFO)  # dnd-models/src/models/owlbear.rs
 
 
 def measure_height(m):
     """Crown of the head above the base top (ear tufts excluded)."""
-    return HEAD_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+    return INFO["head_top"]
 
 
 # /// mesh_viewer
