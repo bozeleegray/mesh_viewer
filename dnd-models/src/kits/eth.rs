@@ -1,0 +1,254 @@
+//! Ethereal Mist Village (#1496): the parts of `village/eth_kit.py`, and of the kits below it, that Rust models use so
+//! far. Solids are built at the front (-Y) and turned into place; angles are in degrees.
+use crate::geom::{linspace, v, M3, V3};
+use crate::noise::Noise2;
+use crate::rng::Rng;
+use crate::sdf::{add, Ellipsoid, Field, Func, Op};
+use crate::{Cfg, Manifold, Result};
+use manifold_csg::CrossSection;
+
+/// Top of the ground plate.
+pub const PH: f64 = 2.0;
+/// Edge of a grid square.
+const G: f64 = 25.4;
+
+// ------------------------------------------------------------------ solids
+pub fn union(parts: Vec<Manifold>) -> Manifold {
+    Manifold::batch_union(&parts)
+}
+
+pub fn cuboid(x: [f64; 2], y: [f64; 2], z: [f64; 2]) -> Manifold {
+    Manifold::cube(x[1] - x[0], y[1] - y[0], z[1] - z[0], false).translate(x[0], y[0], z[0])
+}
+
+/// Cylinder or cone frustum on the Z axis from z0, h high.
+pub fn cyl(z0: f64, h: f64, r0: f64, r1: f64, seg: usize) -> Manifold {
+    Manifold::cylinder(h, r0, r1, seg as i32, false).translate(0.0, 0.0, z0)
+}
+
+pub fn ball(cfg: &Cfg, c: V3, r: f64, seg: usize) -> Manifold {
+    Manifold::sphere(r, cfg.seg(seg) as i32).translate(c[0], c[1], c[2])
+}
+
+pub fn hull(pts: &[V3]) -> Manifold {
+    Manifold::hull_pts(&pts.iter().map(|p| p.0).collect::<Vec<_>>())
+}
+
+/// Counterclockwise outline.
+pub fn shape(outline: &[[f64; 2]]) -> CrossSection {
+    CrossSection::from_polygons(&[outline.to_vec()])
+}
+
+/// Outline (radius, z) turned about the Z axis.
+pub fn lathe(cfg: &Cfg, outline: &[[f64; 2]], seg: usize) -> Manifold {
+    Manifold::revolve(&shape(outline), cfg.seg(seg) as i32, 360.0)
+}
+
+pub fn extrude(cs: &CrossSection, z0: f64, z1: f64) -> Manifold {
+    Manifold::extrude(cs, z1 - z0).translate(0.0, 0.0, z0)
+}
+
+/// Section (x, z) as relief on a wall at the front, from y0 to y1.
+pub fn upright(cs: &CrossSection, y0: f64, y1: f64) -> Manifold {
+    Manifold::extrude(cs, y1 - y0).rotate(90.0, 0.0, 0.0).translate(0.0, y1, 0.0)
+}
+
+/// Carry a solid built at the front round the Z axis.
+pub fn turn(m: &Manifold, ang: f64) -> Manifold {
+    m.rotate(0.0, 0.0, ang)
+}
+
+/// Point at distance r from (x, y); 0 = front.
+pub fn polar(x: f64, y: f64, r: f64, ang: f64) -> (f64, f64) {
+    let (s, c) = ang.to_radians().sin_cos();
+    (x + r * s, y - r * c)
+}
+
+/// Six-sided crystal: root, radius, height, tilt toward `ang`, twist about its axis.
+pub fn crystal(cfg: &Cfg, c: V3, r: f64, h: f64, tilt: f64, ang: f64, twist: f64) -> Manifold {
+    let r = r.max(cfg.pick(0.5, 0.65));
+    union(vec![cyl(-1.2, 1.2 + h * 0.7, r * 0.82, r, 6), cyl(h * 0.7 - 0.01, h * 0.3, r, r * 0.12, 6)])
+        .rotate(0.0, 0.0, twist)
+        .rotate(tilt, 0.0, 0.0)
+        .rotate(0.0, 0.0, ang)
+        .translate(c[0], c[1], c[2])
+}
+
+// ------------------------------------------------------------------ curves
+fn catmull(a: V3, b: V3, c: V3, d: V3, t: f64) -> V3 {
+    (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t)) * 0.5
+}
+
+/// Catmull-Rom curve through pts, k points a span.
+pub fn smooth(pts: &[V3], k: usize) -> Vec<V3> {
+    let n = pts.len();
+    let mut q = vec![pts[0] * 2.0 - pts[1]];
+    q.extend_from_slice(pts);
+    q.push(pts[n - 1] * 2.0 - pts[n - 2]);
+    let mut out = vec![pts[0]];
+    for w in q.windows(4) {
+        out.extend((1..=k).map(|j| catmull(w[0], w[1], w[2], w[3], j as f64 / k as f64)));
+    }
+    out
+}
+
+/// Ribbon of mist through pts, never thinner than the print target allows.
+pub fn wisp(cfg: &Cfg, pts: &[V3], r0: f64, r1: f64, seg: usize) -> Manifold {
+    let (r0, r1) = (r0.max(cfg.pick(0.6, 0.72)), r1.max(cfg.pick(0.45, 0.6)));
+    let c = smooth(pts, if cfg.draft { 3 } else { 5 });
+    let b: Vec<Manifold> = c.iter().zip(linspace(r0, r1, c.len())).map(|(&p, r)| ball(cfg, p, r, seg)).collect();
+    union(b.windows(2).map(Manifold::batch_hull).collect())
+}
+
+/// Points of a scroll that starts at p, rises and rolls over in the vertical plane toward `ang` (0 = +x), s high.
+fn curl_points(p: V3, s: f64, ang: f64) -> Vec<V3> {
+    let d = v(ang.to_radians().cos(), ang.to_radians().sin(), 0.0);
+    linspace(0.0, 1.0, 11)
+        .map(|t| {
+            let q = s * 0.5 * (1.0 - 0.72 * t);
+            let a = (-90.0 + 360.0 * 1.35 * t).to_radians();
+            p + d * (q * a.cos() + s * 0.10 * t) + v(0.0, 0.0, s * 0.5 + q * a.sin())
+        })
+        .collect()
+}
+
+/// Standing scroll of mist, s high, rooted at p.
+pub fn curl(cfg: &Cfg, p: V3, s: f64, ang: f64, r: f64) -> Manifold {
+    let c = curl_points(p, s, ang);
+    union(vec![wisp(cfg, &c, r, r * 0.62, 14), ball(cfg, c[10], (r * 0.95).max(cfg.pick(0.7, 0.8)), 14), ball(cfg, c[0], r * 1.25, 14)])
+}
+
+/// Block of masonry about s across that tumbles away. It stands on a corner, so it prints without supports.
+pub fn shard(p: V3, s: f64, rng: &mut Rng) -> Manifold {
+    let [a, b, c] = [(0.85, 1.1), (0.6, 0.8), (0.6, 0.8)].map(|(lo, hi)| s * rng.uniform(lo, hi));
+    let [rx, ry, rz] = [(-5.0, 5.0), (-4.0, 6.0), (0.0, 360.0)].map(|(lo, hi)| rng.uniform(lo, hi));
+    Manifold::cube(a, b, c, true)
+        .rotate(45.0 + rx, 0.0, 0.0)
+        .rotate(0.0, 35.3 + ry, 0.0)
+        .rotate(0.0, 0.0, rz)
+        .translate(p[0], p[1], p[2])
+}
+
+/// Ribbon of mist that carries blocks of masonry away from a broken edge and rolls up in a scroll.
+pub struct Drift {
+    /// Number of blocks, set on alternate sides, and the size of the first and the last.
+    pub n: usize,
+    pub size: [f64; 2],
+    /// Radius of the ribbon.
+    pub r: f64,
+    /// Height and direction of the scroll.
+    pub end: f64,
+    pub ang: f64,
+}
+
+pub fn drift(cfg: &Cfg, pts: &[V3], rng: &mut Rng, o: Drift) -> Manifold {
+    let p = smooth(pts, 5);
+    let mut cum = vec![0.0];
+    for w in p.windows(2) {
+        cum.push(cum[cum.len() - 1] + (w[1] - w[0]).len());
+    }
+    let total = cum[cum.len() - 1];
+    let at = |t: f64| {
+        let q = t.clamp(0.0, 1.0) * total;
+        let i = cum.partition_point(|&c| c <= q).clamp(1, p.len() - 1);
+        p[i - 1] + (p[i] - p[i - 1]) * ((q - cum[i - 1]) / (cum[i] - cum[i - 1]))
+    };
+    let mut path = pts.to_vec();
+    path.extend_from_slice(&curl_points(p[p.len() - 1], o.end, o.ang)[1..]);
+    let mut out = vec![wisp(cfg, &path, o.r, o.r * 0.72, 14), ball(cfg, path[path.len() - 1], 0.8, 14)];
+    for k in 0..o.n {
+        let t = (k as f64 + 0.65) / (o.n as f64 + 0.2);
+        let s = o.size[0] + (o.size[1] - o.size[0]) * k as f64 / (o.n.max(2) - 1) as f64;
+        let d = at(t + 0.05) - at(t - 0.05);
+        let side = v(d[1], -d[0], 0.0) / d[0].hypot(d[1]).max(1e-6) * if k % 2 == 1 { 1.0 } else { -1.0 };
+        out.push(shard(at(t) + side * (s * 0.26), s, rng));
+    }
+    union(out)
+}
+
+// ------------------------------------------------------------------ star motifs
+/// Star with n points, every second one 0.76 as long; q: depth of the notches.
+pub fn star(cfg: &Cfg, r: f64, n: usize, q: f64) -> CrossSection {
+    // FDM: broader arms; small stars keep four points
+    let (n, q) = if cfg.fdm { (if r < 1.9 { 4 } else { n }, q.max(0.5)) } else { (n, q) };
+    let w = r * cfg.pick(0.16, 0.3) * (2.0 / r).min(1.0); // blunt tips
+    let mut p = Vec::new();
+    for k in 0..n {
+        let l = if k % 2 == 0 { r } else { r * 0.76 };
+        let a = (360.0 * k as f64 / n as f64 + 90.0).to_radians();
+        let (s, c) = a.sin_cos();
+        let (sb, cb) = (a + std::f64::consts::PI / n as f64).sin_cos();
+        p.extend([[l * c + w * s, l * s - w * c], [l * c - w * s, l * s + w * c], [r * q * cb, r * q * sb]]);
+    }
+    shape(&p)
+}
+
+/// Invented mark k (0-2) of radius r as relief on a wall at the front: a star inside a broken ring; a scroll of mist
+/// with three sparks; a tall lozenge between two ripples.
+pub fn mark(cfg: &Cfg, k: usize, r: f64, y0: f64, y1: f64) -> Manifold {
+    let w = (0.2 * r).max(cfg.pick(0.7, 1.15));
+    let y0 = y0.max(y1 - cfg.pick(9.0, 0.85)); // lower relief on FDM, where its edges are blunt
+    let dot = |[x, z]: [f64; 2], q: f64| Manifold::cylinder(y1 - y0, q, q, 12, false).rotate(-90.0, 0.0, 0.0).translate(x, y0, z);
+    let line = |p: Vec<[f64; 2]>| {
+        let d: Vec<Manifold> = p.into_iter().map(|c| dot(c, w / 2.0)).collect();
+        d.windows(2).map(Manifold::batch_hull).collect::<Vec<_>>()
+    };
+    let arc = |q: f64, a: f64| [q * a.cos(), q * a.sin()];
+    match k % 3 {
+        0 => {
+            let mut m = line(linspace(-65.0, 245.0, 26).map(|a| arc(r, a.to_radians())).collect());
+            m.push(upright(&star(cfg, r * 0.62, 8, 0.40), y0, y1));
+            union(m)
+        }
+        1 => {
+            let p = linspace(0.0, 1.0, 26).map(|t| arc(r * (0.92 - 0.62 * t), std::f64::consts::PI * (3.0 * t - 0.5)));
+            let mut m = line(p.map(|[x, z]| [x, z + 0.05 * r]).collect());
+            m.extend([[-0.8, -0.85], [0.72, -0.85], [1.12, -0.35]].map(|[x, z]| dot([r * x, r * z], w * 0.62)));
+            union(m)
+        }
+        _ => {
+            let mut m = line(vec![[0.0, r], [0.36 * r, 0.0], [0.0, -r], [-0.36 * r, 0.0], [0.0, r]]);
+            for s in [-1.0, 1.0] {
+                for q in [0.72, 1.12] {
+                    m.extend(line(linspace(-38.0, 38.0, 7).map(|a| arc(r * q, a.to_radians())).map(|[x, z]| [s * x, z]).collect()));
+                }
+            }
+            union(m)
+        }
+    }
+}
+
+// ------------------------------------------------------------------ mist
+/// Heap of rounded billows on the plate, about r across the middle and h high.
+pub fn bank(x: f64, y: f64, r: f64, h: f64, rng: &mut Rng) -> Vec<Op> {
+    let e = |x, y, q, h| add(Ellipsoid(v(x, y, PH), v(q, q, h), M3::ID), 0.45);
+    let mut ops = vec![e(x, y, r * 0.62, h)];
+    let a0 = rng.uniform(0.0, 360.0);
+    for i in 0..6 {
+        let (q, s) = (r * rng.uniform(0.45, 0.72), rng.uniform(0.32, 0.5));
+        let (px, py) = polar(x, y, q, a0 + 60.0 * i as f64 + rng.uniform(-14.0, 14.0));
+        ops.push(e(px, py, r * s, h * rng.uniform(0.45, 0.8)));
+    }
+    ops
+}
+
+/// Ground plate of nx x ny squares covered in low mist. flat: circles (x, y, r) kept level at PH. ops: parts blended
+/// into the mist, clipped to the plate.
+pub fn mist_plate(cfg: &Cfg, nx: usize, ny: usize, seed: u64, flat: &[(f64, f64, f64)], ops: Vec<Op>) -> Result<Manifold> {
+    let [hx, hy] = [nx, ny].map(|n| n as f64 * G / 2.0 - 0.2);
+    let [n1, n2, w1, w2] = [(6.5, 0), (2.9, 1), (9.0, 2), (9.0, 3)].map(|(c, i)| Noise2::new(c, seed + i));
+    let flat = flat.to_vec();
+    let mist = move |p: V3| {
+        let [x, y, z] = p.0;
+        // warped and stretched: streaks along x, with sharp creases and round tops
+        let (qx, qy) = (x + 3.2 * w1.at(x, y), y * 1.7 + 3.2 * w2.at(x, y));
+        let b = 1.25 * (0.9 * n1.at(qx, qy).abs().powf(0.8) + 0.35 * n2.at(qx, qy).abs().powf(0.8));
+        let m: f64 = flat.iter().map(|f| (((x - f.0).hypot(y - f.1) - f.2) / 1.5).clamp(0.0, 1.0)).product();
+        let e = (hx - x.abs()).min(hy - y.abs());
+        ((z - PH - b * m) * 0.7).max((z - (PH - 0.7) - e) * 0.7).max(-e)
+    };
+    let mut all = vec![add(Func(mist, v(-hx, -hy, -1.0), v(hx, hy, PH + 2.4)), 0.0)];
+    all.extend(ops);
+    let m = Field::from_ops(&all, cfg.vox(0.3), 0.8).to_solid()?;
+    Ok(&m ^ &cuboid([-hx, hx], [-hy, hy], [0.0, 400.0]))
+}
