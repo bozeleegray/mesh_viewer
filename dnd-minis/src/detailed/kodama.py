@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kodama.py",
 #  "items": [
-#   {"id": "detail:kodama", "name": "Kodama", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "preview": "dnd-minis/previews/detail/kodama.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:kodama", "name": "Kodama", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

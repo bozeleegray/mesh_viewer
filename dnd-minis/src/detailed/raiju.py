@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/raiju.py",
 #  "items": [
-#   {"id": "detail:raiju", "name": "Raiju", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/raiju.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:raiju", "name": "Raiju", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

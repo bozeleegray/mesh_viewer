@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/fire_elemental.py",
 #  "items": [
-#   {"id": "detail:fire_elemental", "name": "Fire Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/fire_elemental.jpg", "hp": 102, "armor_class": 13, "challenge": 5.0, "stat_block": "Fire Elemental (SRD 5.1)", "engraved": "HP 102",
+#   {"id": "detail:fire_elemental", "name": "Fire Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "hp": 102, "armor_class": 13, "challenge": 5.0, "stat_block": "Fire Elemental (SRD 5.1)", "engraved": "HP 102",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

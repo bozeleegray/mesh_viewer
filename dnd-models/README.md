@@ -103,6 +103,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
+| `elemental.py` (`Vortex`, `rock`, `crystal_cluster`, `blade_ops`, `tube_ops`, `groove_cutter`, `CurlSheet`, `Octa`, ...; not `flame_ops`) | `kits::elemental` |
+| `DWARF`; torn hems of a dress; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::garb::Ragged`; `kits::common`: `clipped`, `whole`, `parts_over` |
 | `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)` | `kits::garb::mail`; `Rng::sample` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |

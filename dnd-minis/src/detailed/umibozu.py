@@ -93,7 +93,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/umibozu.py",
 #  "items": [
-#   {"id": "detail:umibozu", "name": "Umibozu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/umibozu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:umibozu", "name": "Umibozu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

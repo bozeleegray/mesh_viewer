@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/water_elemental.py",
 #  "items": [
-#   {"id": "detail:water_elemental", "name": "Water Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.0, "preview": "dnd-minis/previews/detail/water_elemental.jpg", "hp": 114, "armor_class": 14, "challenge": 5.0, "stat_block": "Water Elemental (SRD 5.1)", "engraved": "HP 114",
+#   {"id": "detail:water_elemental", "name": "Water Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.0, "hp": 114, "armor_class": 14, "challenge": 5.0, "stat_block": "Water Elemental (SRD 5.1)", "engraved": "HP 114",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

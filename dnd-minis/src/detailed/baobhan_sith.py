@@ -47,7 +47,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/baobhan_sith.py",
 #  "items": [
-#   {"id": "detail:baobhan_sith", "name": "Baobhan Sith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/baobhan_sith.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:baobhan_sith", "name": "Baobhan Sith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

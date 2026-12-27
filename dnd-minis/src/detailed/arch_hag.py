@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/arch_hag.py",
 #  "items": [
-#   {"id": "detail:arch_hag", "name": "Arch-hag", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/arch_hag.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:arch_hag", "name": "Arch-hag", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

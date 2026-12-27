@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/green_hag.py",
 #  "items": [
-#   {"id": "detail:green_hag", "name": "Green Hag", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/green_hag.jpg", "hp": 82, "armor_class": 17, "challenge": 3.0, "stat_block": "Green Hag (SRD 5.1)", "engraved": "HP 82",
+#   {"id": "detail:green_hag", "name": "Green Hag", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 82, "armor_class": 17, "challenge": 3.0, "stat_block": "Green Hag (SRD 5.1)", "engraved": "HP 82",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/earth_elemental.py",
 #  "items": [
-#   {"id": "detail:earth_elemental", "name": "Earth Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/earth_elemental.jpg", "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126",
+#   {"id": "detail:earth_elemental", "name": "Earth Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

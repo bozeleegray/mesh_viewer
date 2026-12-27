@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/leshy.py",
 #  "items": [
-#   {"id": "detail:leshy", "name": "Leshy", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/leshy.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:leshy", "name": "Leshy", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

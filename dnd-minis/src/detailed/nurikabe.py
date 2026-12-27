@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nurikabe.py",
 #  "items": [
-#   {"id": "detail:nurikabe", "name": "Nurikabe", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/nurikabe.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:nurikabe", "name": "Nurikabe", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

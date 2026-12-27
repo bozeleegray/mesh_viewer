@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/djinni.py",
 #  "items": [
-#   {"id": "detail:djinni", "name": "Djinni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/djinni.jpg", "hp": 161, "armor_class": 17, "challenge": 11.0, "stat_block": "Djinni (SRD 5.1)", "engraved": "HP 161",
+#   {"id": "detail:djinni", "name": "Djinni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 161, "armor_class": 17, "challenge": 11.0, "stat_block": "Djinni (SRD 5.1)", "engraved": "HP 161",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

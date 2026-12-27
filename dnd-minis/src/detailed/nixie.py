@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nixie.py",
 #  "items": [
-#   {"id": "detail:nixie", "name": "Nixie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/nixie.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:nixie", "name": "Nixie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

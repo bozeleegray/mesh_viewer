@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/efreeti.py",
 #  "items": [
-#   {"id": "detail:efreeti", "name": "Efreeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/efreeti.jpg", "hp": 200, "armor_class": 17, "challenge": 11.0, "stat_block": "Efreeti (SRD 5.1)", "engraved": "HP 200",
+#   {"id": "detail:efreeti", "name": "Efreeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 200, "armor_class": 17, "challenge": 11.0, "stat_block": "Efreeti (SRD 5.1)", "engraved": "HP 200",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

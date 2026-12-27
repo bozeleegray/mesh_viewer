@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/azer.py",
 #  "items": [
-#   {"id": "detail:azer", "name": "Azer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/azer.jpg", "hp": 39, "armor_class": 15, "challenge": 2.0, "stat_block": "Azer (SRD 5.1)", "engraved": "HP 39",
+#   {"id": "detail:azer", "name": "Azer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "hp": 39, "armor_class": 15, "challenge": 2.0, "stat_block": "Azer (SRD 5.1)", "engraved": "HP 39",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["elemental"],
