@@ -233,6 +233,7 @@ ENVIRONMENTS = {
     "baker": ("assigned", ["urban"]),
     "fishmonger": ("assigned", ["coast", "urban"]),
     "miller": ("assigned", ["urban", "grassland"]),
+    "retired_sailor": ("assigned", ["coast", "urban"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
