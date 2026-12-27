@@ -232,6 +232,7 @@ ENVIRONMENTS = {
     "ice_fisher": ("assigned", ["arctic"]),
     "baker": ("assigned", ["urban"]),
     "fishmonger": ("assigned", ["coast", "urban"]),
+    "goatherd": ("assigned", ["mountain"]),
     "lift_operator": ("assigned", ["mountain"]),
     "miller": ("assigned", ["urban", "grassland"]),
     "sauna_keeper": ("assigned", ["arctic"]),
