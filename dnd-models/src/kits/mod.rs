@@ -55,6 +55,7 @@ pub mod snake;
 pub mod spider;
 pub mod spinefur;
 pub mod steppe;
+pub mod steppe_camp;
 pub mod talons;
 pub mod tentacle;
 pub mod undead;

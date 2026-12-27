@@ -1,6 +1,6 @@
 //! Props that buildings of several sets share.
 use crate::geom::{linspace, v, V3};
-use crate::kits::village::{arange, at, bx, cone, cyl, diff, hull, minmax, rod, sphere, union, CLEAR};
+use crate::kits::village::{arange, at, bx, cone, cyl, diff, flat_rod, hull, minmax, rod, sphere, union, CLEAR};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 
@@ -158,4 +158,24 @@ pub fn deck(
         cuts.push(cone(sx, sy, z + hs - 0.01, rs, 0.05, rs, cfg.seg(24)));
     }
     (diff(&slab, &cuts), top)
+}
+
+/// Raised seam from p0 to p1 (half-width r) with n transverse stitch ticks evenly spaced along it.
+/// With a surface `normal` the seam and ticks are flat bands lying in the surface (ticks 0.6 mm
+/// resin / 1.2 mm FDM wide, 0.25 / 0.45 proud); without, a rod with small sphere ticks.
+pub fn stitch_seam(cfg: &Cfg, p0: V3, p1: V3, r: f64, n: i64, normal: V3) -> Manifold {
+    let (p0, p1) = (p0, p1);
+    let d = (p1 - p0) / (p1 - p0).len();
+    let nn = normal;
+    let nn = nn / nn.len();
+    let side = d.cross(nn);
+    let side = side / side.len();
+    let hh = cfg.pick(0.35, 0.5);
+    let mut parts = vec![flat_rod(cfg, p0, p1, r, hh, nn)];
+    let (tl, tw) = (cfg.pick(1.4, 2.0), cfg.pick(0.3, 0.6));
+    for i in 0..n {
+        let c = p0 + (p1 - p0) * (i as f64 + 0.5) / n as f64;
+        parts.push(flat_rod(cfg, c - side * tl, c + side * tl, tw, hh, nn));
+    }
+    union(&parts)
 }

@@ -24,7 +24,7 @@ from manifold3d import CrossSection, Manifold
 
 from detailkit import config
 from detailkit.config import fdm_pick
-from village.vkit import CYC, U, box, cyl, rod, stone_texture
+from village.vkit import CYC, U, box, cyl, stone_texture
 
 
 def lip_dims():
@@ -62,26 +62,6 @@ def lip(ix0, ix1, iy0, iy1, z, grow=0.0):
     return walls + roof
 
 
-def jar(x, y, z, R, h, handle=False):
-    """Revolved jar or jug (solid), after forest_market._jar but with a neck of at least 1.2 mm (1.6 mm
-    FDM) diameter and a rim band 0.35 mm (0.6 mm FDM) tall above its 45-degree flare."""
-    rn = max(0.5 * R, fdm_pick(0.6, 0.8))
-    fl = fdm_pick(0.4, 0.35)
-    rrim = rn + fl
-    ft = fdm_pick(0.35, 0.9)
-    R = max(R, rrim + 0.3)
-    prof = [(0.0, -0.3), (0.75 * R, -0.3), (0.75 * R, 0.0), (R, 0.38 * h), (0.8 * R, 0.62 * h), (rn, 0.8 * h),
-            (rn, h - ft - fl), (rrim, h - ft), (rrim, h), (0.0, h)]
-    jar = Manifold.revolve(CrossSection([prof]), config.seg(32)).translate((x, y, z))
-    parts = [jar]
-    if handle:
-        hr = config.r_haft(0.45)
-        pts = [(rn - 0.2, 0.78 * h), (1.0 * R + hr, 0.76 * h), (1.1 * R + hr, 0.55 * h), (0.85 * R + hr * 0.5, 0.4 * h), (0.7 * R, 0.4 * h)]
-        parts += [rod((x + a[0], y, z + a[1]), (x + b[0], y, z + b[1]), hr, config.seg(12)) for a, b in zip(pts[:-1], pts[1:])]
-        parts += [Manifold.sphere(hr, config.seg(12)).translate((x + a[0], y, z + a[1])) for a in pts[1:-1]]
-    return U(parts)
-
-
 def heap(x, y, z, r, hh):
     """Rounded heap of spice or grain."""
     return Manifold.sphere(r, config.seg(24)).scale((1.0, 1.0, hh / r)).translate((x, y, z)) ^ box(x - r, x + r, y - r, y + r, z, z + hh + 1)
@@ -99,22 +79,6 @@ def basket(x, y, z, r=1.8, h=1.6, fill=True):
     return U(parts)
 
 
-def open_sack(x, y, z, r=1.9, h=3.6):
-    body = Manifold.sphere(1.0, config.seg(24)).scale((r, r, h * 0.55)).translate((x, y, z + h * 0.45)) ^ box(x - r - 1, x + r + 1, y - r - 1, y + r + 1, z, z + h)
-    roll = cyl(x, y, z + h - 0.9, r * 0.8 + 0.4, 0.9, config.seg(24))
-    return U([body, roll, heap(x, y, z + h - 0.1, r * 0.8, 1.0)])
-
-
-def rug_stack(x, y, z, w=7.0, d=4.5, n=3, rng=None):
-    out = []
-    for k in range(n):
-        ww, dd = w - 0.5 * k, d - 0.3 * k
-        b = box(x - ww / 2, x + ww / 2, y - dd / 2, y + dd / 2, z + k * 1.1, z + k * 1.1 + 1.1)
-        stripe = box(x - ww / 2 - 1, x + ww / 2 + 1, y - dd / 2 - 0.3, y - dd / 2 + 0.25, z + k * 1.1 + 0.45, z + k * 1.1 + 0.7)
-        out.append(b - stripe if not config.FDM else b)
-    return U(out)
-
-
 def place(m, side, c):
     """Face-local (x along the face, y into the wall from its outer surface at y = 0, z up) to world,
     for a wall whose outer surface faces `side` ('-y', '+y', '-x', '+x') and lies at coordinate c.
@@ -128,13 +92,6 @@ def place(m, side, c):
     if side == "+x":
         return m.rotate((0, 0, 90)).translate((c, 0, 0))
     raise ValueError(side)
-
-
-# ------------------------------------------------------------------ props
-def cushion(x, y, z, sx=5.0, sy=4.0, h=1.8, rot=0.0):
-    c = Manifold.batch_hull([Manifold.sphere(1.0, config.seg(16)).scale((h / 2, h / 2, h / 2)).translate((dx, dy, h / 2))
-                             for dx in (-sx / 2 + h / 2, sx / 2 - h / 2) for dy in (-sy / 2 + h / 2, sy / 2 - h / 2)])
-    return c.rotate((0, 0, rot)).translate((x, y, z - 0.15))
 
 
 def ring_lip(ri, z, grow=0.0, seg=None):

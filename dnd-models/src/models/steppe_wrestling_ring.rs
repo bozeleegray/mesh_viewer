@@ -1,0 +1,395 @@
+//!
+use crate::geom::{v, V3};
+use crate::kits::steppe::{cloud_scroll, eagle_relief, frame, grass_plate, GP};
+use crate::kits::steppe_camp::{
+    arrow, arrow_basket, banner_stand, bowl, ell, felt_rug, horses_clip, horses_ring, horses_rope, low_table, rope_coil, ZUP,
+};
+use crate::kits::village::{bx, cone, cyl, cyl_x, cyl_y, hull, jar, revolve, rod, section, sphere, union, G};
+use crate::rng::Rng;
+use crate::{Built, Cfg, Manifold, Result};
+use manifold_csg::CrossSection;
+use std::f64::consts::PI;
+
+/// judges' awning
+const AW_CX: f64 = -21.2;
+const AW_CY: f64 = 26.4;
+const AW_HX: f64 = 14.6;
+const AW_HY: f64 = 9.6;
+const AW_ZE: f64 = 36.0;
+const AW_VAL: f64 = 3.4;
+
+pub fn build(cfg: &Cfg) -> Result<Built> {
+    let mut rng = Rng::new(184);
+    let h = 1.5 * G;
+    let (cx, cy, big_r) = (0.0, -10.6, 26.0);
+    let rr = cfg.pick(0.85, 1.0);
+    // x, y, radius, center height
+    let tg = vec![[5.6, 24.6, 4.4, 9.4], [18.4, 25.6, 5.0, 11.2], [31.2, 24.6, 4.4, 9.4]];
+    let (drum, ban1, ban2, ban3, feast) = ([-31.0, -31.0], [31.6, -31.6], [-33.4, 6.0], [-1.6, 33.2], [32.6, 7.6]);
+    let keep = &(&(&(&(&cyl(cx, cy, -1.0, big_r + 2.4, 60.0, cfg.seg(64))
+        + &bx(AW_CX - 13.2, AW_CX + 13.2, AW_CY - 9.4, AW_CY + 9.4, -1.0, 60.0))
+        + &union(
+            &tg.iter()
+                .copied()
+                .map(|[x, y, r, _]| bx(x - r - 1.2, x + r + 1.2, y - 1.6, y + 11.6, -1.0, 60.0))
+                .collect::<Vec<_>>(),
+        ))
+        + &union(&[drum, ban1, ban2, ban3].into_iter().map(|[x, y]| cyl(x, y, -1.0, 6.4, 60.0, 24)).collect::<Vec<_>>()))
+        + &cyl(feast[0], feast[1], -1.0, 6.0, 60.0, 24))
+        + &cyl(12.0, 19.6, -1.0, 3.2, 60.0, 24);
+    // the sunk ring bed is cut here rather than by grass_plate, to add its markings and scuffs
+    let plate = grass_plate(cfg, h, h, &mut rng, &keep, 26, 4, &[[AW_CX, 14.2, 6.0, 1.9]], &[[13.0, 34.6, 26.0, 36.2]]);
+    let bed = GP - 0.3;
+    let sg = cfg.seg(128);
+    let mut cuts = vec![cyl(cx, cy, bed, big_r - 0.9, 2.0, sg)];
+    let (gw, gd) = (cfg.pick(0.8, 1.1), cfg.pick(0.4, 0.5));
+    // center ring
+    cuts.push(&cyl(cx, cy, bed - gd, 7.0 + gw / 2.0, 2.0, 64) - &cyl(cx, cy, -1.0, 7.0 - gw / 2.0, 9.0, 64));
+    // starting lines
+    for sx in [-1.0, 1.0] {
+        cuts.push(bx(cx + sx * 11.0 - gw / 2.0, cx + sx * 11.0 + gw / 2.0, cy - 5.0, cy + 5.0, bed - gd, 9.0));
+    }
+    // heel scuffs in the earth
+    for _ in 0..26 {
+        let (a, f) = (rng.uniform(0.0, 2.0 * PI), rng.uniform(0.36, 0.86) * big_r);
+        let (x, y) = (cx + f * a.cos(), cy + f * a.sin());
+        if ((x - cx).abs() - 11.0).abs() < 2.6 && (y - cy).abs() < 7.4 || f < 9.6 {
+            continue;
+        }
+        cuts.push(sphere(1.0, 16).scale(rng.uniform(1.4, 2.2), 0.8, 0.45).rotate(0.0, 0.0, rng.uniform(0.0, 180.0)).translate(
+            x,
+            y,
+            bed + 0.05,
+        ));
+    }
+    let plate = &plate - &union(&cuts);
+    let cutm = union(&cuts[1..]);
+    let mut adds: Vec<Manifold> = Vec::new();
+    // clods, kept off the markings
+    for _ in 0..90 {
+        let (a, f) = (rng.uniform(0.0, 2.0 * PI), rng.uniform(0.05, 0.86).sqrt() * big_r);
+        let p = sphere(cfg.pick(0.5, 0.65) * rng.uniform(1.0, 1.4), 10).scale(1.0, 1.0, 0.7).translate(
+            cx + f * a.cos(),
+            cy + f * a.sin(),
+            bed,
+        );
+        if (&p ^ &cutm).is_empty() {
+            adds.push(p);
+        }
+    }
+    let mut parts = [vec![plate], adds, vec![twist_ring(cfg, cx, cy, GP - 0.05, big_r, rr)]].concat();
+    // pegs hold the rope down
+    for k in 0..12 {
+        let a = (15.0 + 30.0 * k as f64).to_radians();
+        let (px, py) = (cx + (big_r + 0.1) * a.cos(), cy + (big_r + 0.1) * a.sin());
+        parts.extend([
+            cyl(px, py, GP - 0.6, cfg.pick(0.75, 0.9), 2.6, 14),
+            ell(cfg, v(px, py, GP + 2.1), v(1.15, 1.15, 0.75), 16),
+        ]);
+    }
+    let shots = vec![
+        vec![[0.5, 0.6, 0.6, 1.2], [-1.8, -1.2, -0.7, 0.8]],
+        vec![[-0.7, 0.3, -0.5, 1.4], [2.3, 1.8, 0.8, 0.9], [0.9, -2.6, 0.6, 1.1]],
+        vec![[-1.4, 1.6, -0.4, 1.0], [1.6, -0.8, 0.9, 0.9]],
+    ];
+    for ([x, y, r, zc], sh) in tg.iter().copied().zip(shots.iter()) {
+        parts.push(target(cfg, x, y, GP + zc, r, sh));
+    }
+    parts.push(arrow_basket(cfg, 12.0, 19.6, GP, &mut rng));
+    parts.extend([aw_poles(cfg).translate(AW_CX, AW_CY, 0.0), judges(cfg).translate(AW_CX, AW_CY, 0.0)]);
+    parts.push(war_drum(cfg, drum[0], drum[1], GP, -40.0));
+    parts.extend([
+        banner_stand(cfg, ban1[0], ban1[1], GP, 34.0, 180.0, &mut rng),
+        banner_stand(cfg, ban2[0], ban2[1], GP, 34.0, -90.0, &mut rng),
+    ]);
+    // feast table on a rug beside the ring
+    let [fx, fy] = feast;
+    parts.push(felt_rug(cfg, fx - 4.6, fx + 4.6, fy - 4.8, fy + 4.8, GP, false));
+    let zf = GP + cfg.pick(0.6, 0.9);
+    parts.push(low_table(cfg, fx + 0.6, fy, zf, 4.6, 7.0, 2.8, 0.0));
+    let zt = zf + 2.8;
+    parts.extend([
+        ell(cfg, v(fx + 0.6, fy + 0.2, zt + 0.5), v(1.5, 1.2, 0.9), 24),
+        cyl(fx + 0.6, fy + 0.2, zt - 0.1, 1.9, cfg.pick(0.6, 0.9), 24),
+        bowl(cfg, fx + 1.2, fy - 2.4, zt, 0.9, 0.8),
+        bowl(cfg, fx - 0.5, fy + 2.6, zt, 0.8, 0.8),
+        jar(cfg, fx + 1.6, fy + 2.5, zt, 0.8, 2.4, false),
+    ]);
+    parts.push(jar(cfg, fx - 3.2, fy - 3.2, zf, 1.1, 3.6, false));
+    parts.push(rope_coil(cfg, -2.0, 33.4, GP - 0.15, 1.8, 3));
+    Ok(Built { pieces: vec![("base", horses_clip(&union(&parts), h, h)), ("awning", awning(cfg))], info: Vec::new() })
+}
+
+/// Twisted rope laid in a circle on the ground: a core torus wrapped in slanting strand turns.
+fn twist_ring(cfg: &Cfg, cx: f64, cy: f64, z: f64, big_r: f64, r: f64) -> Manifold {
+    let core = revolve(&CrossSection::circle(r * 0.85, 12 as i32).translate(big_r, 0.0), cfg.seg(128)).translate(cx, cy, z);
+    let n = (2.0 * PI * big_r / (r * 2.1)) as i64;
+    // one strand turn, along +X
+    let s = sphere(1.0, 12).scale(r * 1.15, r * 0.62, r).rotate(0.0, 0.0, 32.0);
+    let turns = (0..n)
+        .map(|k| {
+            s.rotate(0.0, 0.0, 360.0 * k as f64 / n as f64 + 90.0).translate(
+                cx + big_r * (2.0 * PI * k as f64 / n as f64).cos(),
+                cy + big_r * (2.0 * PI * k as f64 / n as f64).sin(),
+                z + r * 0.12,
+            )
+        })
+        .collect::<Vec<_>>();
+    union(&[vec![core], turns].concat())
+}
+
+/// Coiled-straw archery target of radius R centerd at height zc, leaning back 10 degrees on a
+/// three-legged stand and facing -Y: raised coil rings, a boss at the center and arrows
+/// shots = [(u, v, side lean, rise)] sticking in it.
+fn target(cfg: &Cfg, x: f64, y: f64, zc: f64, big_r: f64, shots: &[[f64; 4]]) -> Manifold {
+    let dep = 2.6;
+    let sg = cfg.seg(40);
+    let mut parts = vec![cyl_y(0.0, 0.0, big_r, 0.0, dep, sg)];
+    let (rw, rh) = (cfg.pick(0.7, 1.1), cfg.pick(0.35, 0.5));
+    // raised rings
+    for r in if cfg.fdm { vec![big_r, big_r * 0.68] } else { vec![big_r, big_r * 0.75, big_r * 0.5] } {
+        parts.push(&cyl_y(0.0, 0.0, r, -rh, 0.1, sg) - &cyl_y(0.0, 0.0, r - rw, -2.0, 1.0, sg));
+    }
+    parts.push(ell(cfg, v(0.0, -0.1, 0.0), v(big_r * 0.22, 0.7, big_r * 0.22), 16));
+    // binding straps over the rim
+    for k in 0..4 {
+        let a = 45.0 + 90.0 * k as f64;
+        let bw = cfg.pick(0.6, 0.8);
+        parts.push(bx(big_r - 1.2, big_r + cfg.pick(0.35, 0.45), -rh - 0.15, dep + 0.3, -bw, bw).rotate(0.0, a, 0.0));
+    }
+    for [u_, v_, du, dv] in shots.iter().copied() {
+        parts.push(arrow(cfg, [u_ + du, -5.6, v_ + dv], [u_, 0.0, v_], 1.2));
+    }
+    // battens across the back
+    for u_ in [-big_r * 0.4, big_r * 0.4] {
+        parts.push(bx(u_ - 0.6, u_ + 0.6, dep - 0.1, dep + 0.7, -big_r * 0.88, big_r * 0.88));
+    }
+    let disc = union(&parts).rotate(-10.0, 0.0, 0.0).translate(x, y, zc);
+    let lr = cfg.r_haft(0.6);
+    let zt = zc + big_r + 2.2;
+    let yb = y + dep + 0.5;
+    let mut legs = [-1.0, 1.0]
+        .into_iter()
+        .map(|sx| rod(v(x + sx * (big_r * 0.95), y - 0.4, GP - 0.4), v(x + sx * 0.5, yb + 1.2, zt), lr, 12))
+        .collect::<Vec<_>>();
+    legs.push(rod(v(x, yb + 7.4, GP - 0.4), v(x, yb + 1.0, zt), lr, 12));
+    // rope binding at the head
+    legs.push(ell(cfg, v(x, yb + 1.1, zt - 0.5), v(1.3, 1.1, 0.9), 16));
+    let zb = zc - big_r * 0.72;
+    // ledge the straw rests on
+    legs.push(cyl_x(y + 1.4, zb, lr, x - big_r * 0.95, x + big_r * 0.95, 12));
+    union(&[vec![disc], legs].concat())
+}
+
+/// Hipped roof solid with 45-degree faces, eave half-sizes hx x hy at height ze, lowered by d.
+fn hip(hx: f64, hy: f64, ze: f64, d: f64) -> Manifold {
+    let rx = hx - hy;
+    hull(&[bx(-hx, hx, -hy, hy, ze - d - 0.01, ze - d), bx(-rx, rx, -0.01, 0.01, ze + hy - d - 0.01, ze + hy - d)])
+}
+
+fn aw_t(cfg: &Cfg) -> f64 {
+    cfg.pick(1.3, 1.5)
+}
+
+/// Four awning poles, their tops cut to the 45-degree underside of the awning, so it sits on them.
+fn aw_poles(cfg: &Cfg) -> Manifold {
+    let pr = cfg.pick(0.95, 1.1);
+    let ins = cfg.pick(1.1, 1.3) + pr + cfg.pick(0.3, 0.4);
+    let mut out: Vec<Manifold> = Vec::new();
+    let seat = hip(AW_HX, AW_HY, AW_ZE, aw_t(cfg) * 2.0_f64.sqrt() + 0.05);
+    let below = bx(-50.0, 50.0, -50.0, 50.0, -1.0, AW_ZE - aw_t(cfg) * 2.0_f64.sqrt() - 0.05);
+    for sx in [-1.0, 1.0] {
+        for sy in [-1.0, 1.0] {
+            let (x, y) = (sx * (AW_HX - ins), sy * (AW_HY - ins));
+            let p = &cyl(x, y, GP - 0.4, pr, 40.0, 20) ^ &(&seat + &below);
+            out.extend([p, cone(x, y, GP - 0.2, pr + 0.9, pr + 0.1, 1.0, 20)]);
+            // painted bands
+            for zz in [GP + 9.0, GP + 11.0, GP + 22.0] {
+                out.push(cyl(x, y, zz, pr + cfg.pick(0.3, 0.45), cfg.pick(0.8, 1.2), 20));
+            }
+        }
+    }
+    union(&out)
+}
+
+/// Judges' stand under the awning (awning frame): a low plank dais with a rug, three seats (a
+/// high-backed one in the middle), and a table with the prize cup, bowls and a victor's belt.
+fn judges(cfg: &Cfg) -> Manifold {
+    let zd = GP + 1.6;
+    let mut dais = bx(-10.6, 10.6, -5.2, 6.6, GP - 0.1, zd);
+    if !cfg.fdm {
+        dais = &dais
+            - &union(
+                &[-2.4, 0.4, 3.2]
+                    .into_iter()
+                    .map(|y| bx(-11.0, 11.0, y - 0.12, y + 0.12, zd - 0.25, zd + 1.0))
+                    .collect::<Vec<_>>(),
+            );
+    }
+    let mut parts = vec![dais];
+    // scrolls on the dais front
+    for x in [-7.2, 0.0, 7.2] {
+        parts.push(cloud_scroll(cfg, &frame(v(x, -5.2, GP + 0.8), v(1.0, 0.0, 0.0), V3(ZUP)), 3.6, Some(cfg.pick(0.7, 0.5))));
+    }
+    parts.push(felt_rug(cfg, -9.6, 9.6, -4.6, 5.6, zd, false));
+    let zf = zd + cfg.pick(0.6, 0.9);
+    // side stools with cushions
+    for x in [-6.4, 6.4] {
+        parts.extend([
+            bx(x - 2.2, x + 2.2, 1.6, 5.2, zf - 0.1, zf + 3.0),
+            bx(x - 2.5, x + 2.5, 1.3, 5.5, zf + 2.6, zf + 3.6),
+            ell(cfg, v(x, 3.4, zf + 3.7), v(2.1, 1.7, 0.8), 24),
+        ]);
+        parts.push(cloud_scroll(cfg, &frame(v(x, 1.6, zf + 1.4), v(1.0, 0.0, 0.0), V3(ZUP)), 3.4, Some(cfg.pick(0.7, 0.5))));
+    }
+    parts.extend([
+        bx(-2.6, 2.6, 1.4, 6.4, zf - 0.1, zf + 3.8),
+        ell(cfg, v(0.0, 3.4, zf + 3.9), v(2.3, 1.9, 0.8), 24),
+        bx(-2.9, 2.9, 5.2, 6.5, zf - 0.1, zf + 11.0),
+        cyl_y(0.0, zf + 11.0, 2.9, 5.2, 6.5, cfg.seg(32)),
+    ]);
+    parts.push(eagle_relief(cfg, &frame(v(0.0, 5.2, zf + 9.6), v(1.0, 0.0, 0.0), V3(ZUP)), 4.8, None));
+    parts.push(eagle_relief(cfg, &frame(v(0.0, 6.5, zf + 8.6), v(-1.0, 0.0, 0.0), V3(ZUP)), 4.8, None));
+    for sx in [-1.0, 1.0] {
+        parts.push(bx(sx * 2.6 - 0.55, sx * 2.6 + 0.55, 1.6, 5.4, zf + 3.6, zf + 5.8));
+    }
+    parts.push(low_table(cfg, 0.0, -2.6, zf, 11.0, 3.4, 3.6, 0.0));
+    let zt = zf + 3.6;
+    let cup = vec![[0.0, -0.1], [1.0, -0.1], [1.0, 0.4], [0.55, 0.9], [0.55, 1.4], [1.35, 2.4], [1.4, 3.6], [0.0, 3.6]];
+    parts.push(revolve(&section(&cup), 24).translate(0.0, -2.6, zt));
+    for sx in [-1.0, 1.0] {
+        parts.push(horses_ring(0.75, cfg.pick(0.36, 0.52), "y").translate(sx * 1.55, -2.6, zt + 2.6));
+    }
+    parts.extend([
+        bowl(cfg, -3.4, -2.8, zt, 1.0, 0.8),
+        bowl(cfg, -4.6, -1.7, zt, 0.75, 0.8),
+        jar(cfg, 4.4, -2.2, zt, 0.9, 2.6, false),
+    ]);
+    // rolled victor's belt
+    parts.push(cyl(2.7, -3.0, zt - 0.1, 1.05, cfg.pick(0.7, 1.0) + 0.1, 20));
+    union(&parts)
+}
+
+/// Barrel war drum on a four-legged stand: laced heads with rims, a zigzag of lacing and
+/// two beaters lying across the head.
+fn war_drum(cfg: &Cfg, x: f64, y: f64, z: f64, ang: f64) -> Manifold {
+    let sg = cfg.seg(48);
+    let (r, h, zb) = (4.6, 7.4, z + 4.2);
+    let prof = vec![[0.0, 0.0], [r * 0.86, 0.0], [r, h * 0.33], [r, h * 0.67], [r * 0.86, h], [0.0, h]];
+    let mut parts = vec![revolve(&section(&prof), sg).translate(0.0, 0.0, zb)];
+    let rr = cfg.pick(0.42, 0.55);
+    // hoops holding the heads
+    for zz in [zb + 0.6, zb + h - 0.6] {
+        parts.push(cyl(0.0, 0.0, zz - cfg.pick(0.45, 0.6), r * 0.86 + 0.75, cfg.pick(0.9, 1.2), sg));
+    }
+    let n = cfg.choose(18, 12);
+    let pts = (0..n)
+        .map(|k| {
+            v(
+                (r + 0.1) * (2.0 * PI * k as f64 / n as f64).cos(),
+                (r + 0.1) * (2.0 * PI * k as f64 / n as f64).sin(),
+                zb + (if k % 2 != 0 { h * 0.33 } else { h * 0.67 }),
+            )
+        })
+        .collect::<Vec<_>>();
+    // lacing round the waist
+    parts.push(horses_rope(&pts, rr, true));
+    for k in 0..n {
+        let a = 2.0 * PI * k as f64 / n as f64;
+        let [zz, ze] = if k % 2 != 0 { [zb + h * 0.33, zb + 0.6] } else { [zb + h * 0.67, zb + h - 0.6] };
+        parts.push(rod(v((r + 0.1) * a.cos(), (r + 0.1) * a.sin(), zz), v(r * 0.9 * a.cos(), r * 0.9 * a.sin(), ze), rr, 8));
+    }
+    let lr = cfg.r_haft(cfg.pick(0.65, 0.75));
+    // splayed legs and stretchers
+    for k in 0..4 {
+        let (a, b) = ((45.0 + 90.0 * k as f64).to_radians(), (135.0 + 90.0 * k as f64).to_radians());
+        parts.push(rod(v(5.4 * a.cos(), 5.4 * a.sin(), z - 0.4), v(3.6 * a.cos(), 3.6 * a.sin(), zb + 1.0), lr, 12));
+        parts.push(rod(v(4.7 * a.cos(), 4.7 * a.sin(), z + 1.9), v(4.7 * b.cos(), 4.7 * b.sin(), z + 1.9), lr * 0.85, 10));
+    }
+    let zt = zb + h;
+    let br = cfg.pick(0.45, 0.6);
+    // beaters
+    for s in [-1.0, 1.0] {
+        let (p, q) = ([-3.6, s * 1.3, zt + br * 0.6], [2.0, s * 0.9, zt + br * 0.6]);
+        parts.extend([rod(V3(p), V3(q), br, 10), ell(cfg, V3(q), v(1.1, 0.9, 0.85), 14)]);
+    }
+    union(&parts).rotate(0.0, 0.0, ang).translate(x, y, 0.0)
+}
+
+/// Hipped felt awning: a 45-degree shell with seam ropes down the hips and slopes, cloud scrolls and
+/// an eagle on the slopes, a scalloped valance that drops round the poles, and two finials.
+fn awning(cfg: &Cfg) -> Manifold {
+    let (hx, hy, ze) = (AW_HX, AW_HY, AW_ZE);
+    let (rx, zr) = (hx - hy, ze + hy);
+    let d = aw_t(cfg) * 2.0_f64.sqrt();
+    let mut parts = vec![hip(hx, hy, ze, 0.0)];
+    let rr = cfg.pick(0.5, 0.65);
+    let mut seams = vec![cyl_x(0.0, zr - 0.2, rr * 1.2, -rx, rx, 12)];
+    for sx in [-1.0, 1.0] {
+        for sy in [-1.0, 1.0] {
+            seams.extend([
+                rod(v(sx * rx, 0.0, zr - 0.2), v(sx * hx, sy * hy, ze - 0.2), rr, 12),
+                rod(v(sx * rx, 0.0, zr - 0.2), v(sx * rx, sy * hy, ze - 0.2), rr, 12),
+            ]);
+        }
+    }
+    parts.push(union(&seams));
+    let q = 0.5_f64.sqrt();
+    // motifs on the long slopes
+    for sy in [-1.0, 1.0] {
+        let u_ = if sy < 0.0 { [1.0, 0.0, 0.0] } else { [-1.0, 0.0, 0.0] };
+        parts.push(eagle_relief(
+            cfg,
+            &frame(v(0.0, sy * hy * 0.58, zr - hy * 0.58 - 0.05), V3(u_), v(0.0, -sy * q, q)),
+            7.6,
+            None,
+        ));
+        for sx in [-1.0, 1.0] {
+            parts.push(cloud_scroll(
+                cfg,
+                &frame(v(sx * (rx + 3.1), sy * hy * 0.78, zr - hy * 0.78 - 0.05), V3(u_), v(0.0, -sy * q, q)),
+                4.6,
+                Some(cfg.pick(0.9, 0.6)),
+            ));
+        }
+    }
+    // and on the hip ends
+    for sx in [-1.0, 1.0] {
+        parts.push(cloud_scroll(
+            cfg,
+            &frame(v(sx * (rx + hy * 0.66), 0.0, zr - hy * 0.66 - 0.05), v(0.0, sx, 0.0), v(-sx * q, 0.0, q)),
+            6.4,
+            Some(cfg.pick(1.0, 0.7)),
+        ));
+    }
+    let vt = cfg.pick(1.1, 1.3);
+    let val = bx(-hx, hx, -hy, hy, ze - AW_VAL, ze + 0.05);
+    let (n_x, n_y) = (8, 5);
+    let (px, py) = (2.0 * hx / n_x as f64, 2.0 * hy / n_y as f64);
+    let mut cuts = (1..n_x).map(|k| cyl_y(-hx + px * k as f64, ze - AW_VAL, 1.15, -hy - 1.0, hy + 1.0, 24)).collect::<Vec<_>>();
+    for k in 1..n_y {
+        cuts.push(cyl_x(-hy + py * k as f64, ze - AW_VAL, 1.15, -hx - 1.0, hx + 1.0, 24));
+    }
+    parts.push(&val - &union(&cuts));
+    // border band along the eave
+    let hb = cfg.pick(0.3, 0.45);
+    parts.push(bx(-hx - hb, hx + hb, -hy - hb, hy + hb, ze - 1.1, ze));
+    let m = union(&parts);
+    let void = &(&hip(hx, hy, ze, d) + &bx(-hx, hx, -hy, hy, ze - AW_VAL - 3.0, ze - d + 0.005))
+        ^ &bx(-hx + vt, hx - vt, -hy + vt, hy - vt, 0.0, 99.0);
+    let m = &m - &void;
+    let mut fin: Vec<Manifold> = Vec::new();
+    for sx in [-1.0, 1.0] {
+        fin.extend([
+            cyl(sx * rx, 0.0, zr - 1.2, 0.9, 2.6, 16),
+            ell(cfg, v(sx * rx, 0.0, zr + 2.0), v(1.25, 1.25, 1.1), 20),
+            cone(sx * rx, 0.0, zr + 2.6, cfg.pick(0.6, 0.7), cfg.pick(0.35, 0.5), 2.0, 12),
+        ]);
+        // corner tassels
+        for sy in [-1.0, 1.0] {
+            fin.push(ell(cfg, v(sx * (hx - 0.6), sy * (hy - 0.6), ze - AW_VAL), v(0.95, 0.95, 1.3), 14));
+        }
+    }
+    let m = &m + &(&union(&fin) - &void);
+    m.translate(AW_CX, AW_CY, 0.0)
+}
