@@ -518,6 +518,7 @@ HP = {
     "baker": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",
     "gem_cutter": "HP 4 (Commoner)",
+    "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
     "flying_snake": "HP 5",

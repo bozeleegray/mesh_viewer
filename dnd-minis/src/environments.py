@@ -232,6 +232,7 @@ ENVIRONMENTS = {
     "ice_fisher": ("assigned", ["arctic"]),
     "baker": ("assigned", ["urban"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
+    "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),
     "baboon": ("srd", ["forest", "grassland", "hills", "jungle"]),

@@ -1772,6 +1772,7 @@ Figures tagged `any` are listed once, at the end.
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
+| Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Miner | `miner` | npc | M | assigned |
 
 ## urban
@@ -1924,6 +1925,7 @@ Figures tagged `any` are listed once, at the end.
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
+| Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
