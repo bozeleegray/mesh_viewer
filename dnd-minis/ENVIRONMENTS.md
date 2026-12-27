@@ -75,6 +75,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Owl | `owl` | monster | S | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
@@ -92,6 +93,7 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
+| Ice Fisher | `ice_fisher` | npc | M | assigned |
 
 ## astral-plane
 
@@ -362,9 +364,11 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
+| Scorpion | `scorpion` | monster | S | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
 | Set animal | `set_animal` | monster | M | repo |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
@@ -376,6 +380,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Potter | `potter` | npc | M | assigned |
@@ -565,6 +570,7 @@ Figures tagged `any` are listed once, at the end.
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Owl | `owl` | monster | S | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
@@ -722,6 +728,7 @@ Figures tagged `any` are listed once, at the end.
 | Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
+| Scorpion | `scorpion` | monster | S | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
@@ -926,6 +933,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Owl | `owl` | monster | S | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
@@ -951,6 +959,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 
 ## laboratory
@@ -987,6 +996,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
@@ -1327,6 +1337,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
@@ -1566,6 +1577,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 
 ## tomb
@@ -1876,6 +1888,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
+| Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
@@ -1884,6 +1897,7 @@ Figures tagged `any` are listed once, at the end.
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
+| Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Herbalist | `herbalist` | npc | M | assigned |
@@ -1904,6 +1918,7 @@ Figures tagged `any` are listed once, at the end.
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
+| Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |

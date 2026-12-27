@@ -471,6 +471,9 @@ fn build(
     let begun = Instant::now();
     let maps = t.script == "maps";
     let mut cmd = Command::new(python);
+    if let Ok(exe) = std::env::current_exe() {
+        cmd.env("DND_MODELS", exe); // figures modeled in Rust: this program builds them (main.rs)
+    }
     cmd.args(&args).current_dir(dir.join(if maps { "dnd-maps/src" } else { "dnd-minis/src" }));
     let (ok, last_line) = match run_logged(cmd, tx, cancel) {
         Ok(r) => r,
