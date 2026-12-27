@@ -211,6 +211,18 @@ mod tests {
         close(f.surface_point(v(0.0, 0.0, 0.0), v(1.0, 2.0, 0.0), 9.0).unwrap().len(), 5.0, 0.02);
     }
 
+    #[test]
+    fn blur_keeps_a_constant_and_the_sum_of_a_spike() {
+        let mut f = sdf::Field::new(v(0.0, 0.0, 0.0), v(8.0, 8.0, 8.0), 1.0);
+        f.d.fill(2.5);
+        f.blur(1.3);
+        assert!(f.d.iter().all(|&d| (d - 2.5).abs() < 1e-6));
+        f.d.fill(0.0);
+        f.d[4 * 81 + 4 * 9 + 1] = 100.0; // near an edge: the mirror gives back what leaves the grid
+        f.blur(1.3);
+        close(f.d.iter().map(|&d| f64::from(d)).sum(), 100.0, 1e-3);
+    }
+
     /// Every model builds for resin and FDM; a figure is one solid standing on z = 0. Slow without --release.
     #[test]
     fn every_model_builds() {

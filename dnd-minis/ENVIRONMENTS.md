@@ -76,6 +76,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owl | `owl` | monster | S | srd |
+| Polar Bear | `polar_bear` | monster | L | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
@@ -390,6 +391,7 @@ Figures tagged `any` are listed once, at the end.
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## ethereal-plane
 
@@ -1935,6 +1937,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## water
 
