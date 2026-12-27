@@ -1,6 +1,6 @@
 //! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm and the Spun-Sugar Wraith use. Port the rest here as
 //! the other `candy_*` figures need it.
-use crate::bases::{base_dims, textured_base, Style};
+use crate::bases::{base_dims, one_body, textured_base, Style};
 use crate::geom::{v, V3};
 use crate::rng::Rng;
 use crate::sdf::{add, ops_bounds, smax, Cone, Field, Func, Op};
@@ -74,13 +74,7 @@ pub fn assemble(cfg: &Cfg, diam: f64, seed: u64, bodies: Vec<Field>, ground: &[O
         f.map(|p, d| d.max(h - 0.6 - p[2]));
         all.push(f.to_solid()?);
     }
-    let mut parts = Manifold::batch_union(&all).decompose();
-    parts.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
-    let loose: f64 = parts.iter().skip(1).map(Manifold::volume).sum();
-    if loose > 1.0 {
-        return Err(format!("{} loose parts, {loose:.1} mm3", parts.len() - 1).into()); // a floating limb, not a crumb
-    }
-    Ok(parts.swap_remove(0))
+    one_body(&all)
 }
 
 /// Angle of item i of n round a circle, starting at the front (-Y).

@@ -1,5 +1,5 @@
 //! `np.random.default_rng(seed)`: the same numbers in the same order, so a ported model keeps its shape.
-//! PCG64 seeded through SeedSequence; `uniform`, `normal` and `choice` of one item as in NumPy. Other draws (arrays
+//! PCG64 seeded through SeedSequence; `uniform`, `normal`, `integers` and `choice` of one item as in NumPy. Other draws (arrays
 //! of integers, shuffle) are not here yet: add them with a test against NumPy when a model needs one.
 use std::sync::OnceLock;
 
@@ -98,6 +98,10 @@ impl Rng {
             }
         }
     }
+    /// lo <= x < hi, one draw (`rng.integers(lo, hi)`).
+    pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
+        self.choice(&(lo..hi).collect::<Vec<_>>())
+    }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
@@ -108,6 +112,10 @@ impl Rng {
     /// `rng.uniform(lo, hi, n)`; arrays of more dimensions are filled last axis first.
     pub fn uniforms(&mut self, lo: f64, hi: f64, n: usize) -> Vec<f64> {
         (0..n).map(|_| self.uniform(lo, hi)).collect()
+    }
+    /// `rng.normal(mean, sd, 3)`.
+    pub fn normal3(&mut self, mean: f64, sd: f64) -> crate::geom::V3 {
+        crate::geom::V3(std::array::from_fn(|_| self.normal(mean, sd)))
     }
     pub fn normal(&mut self, mean: f64, sd: f64) -> f64 {
         let (k, w, f) = ziggurat();
@@ -130,5 +138,24 @@ impl Rng {
                 return mean + sd * x;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod integer_draws {
+    use super::Rng;
+
+    /// `r = np.random.default_rng(7)`: six of `r.integers(4, 120)`, `r.normal(size=3)`, `r.integers(0, 5)`, `r.random()`.
+    #[test]
+    fn integers_and_normal3_as_numpy() {
+        let mut r = Rng::new(7);
+        let got: Vec<i64> = (0..6).map(|_| r.integers(4, 120)).collect();
+        assert_eq!(got, [113, 76, 83, 108, 71, 93]);
+        let n = r.normal3(0.0, 1.0);
+        for (a, b) in n.0.iter().zip([-0.8905918387572742, -0.45467078517172255, -0.9916465549964624]) {
+            assert!((a - b).abs() < 1e-8, "{a} {b}");
+        }
+        assert_eq!(r.integers(0, 5), 4);
+        assert!((r.unit() - 0.8212284183827663).abs() < 1e-15);
     }
 }
