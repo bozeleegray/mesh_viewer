@@ -3,8 +3,8 @@
 //! it: a clothes chest, a mirror and a candle stand. Base (flagstone): a dark room floor.
 use crate::bases::{base_dims, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
-use crate::kits::undead::{on_base, spline};
-use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
+use crate::kits::undead::{even, finish, spline};
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Func, Op, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -23,7 +23,7 @@ fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, up: V3, spread: f64) {
         let b = palm + side * o * 0.28 + d * 0.45;
         let fd = (d + side * o * 0.15 * spread).unit();
         let q = spline(&[b, b + fd * 0.8 + up * 0.15, b + fd * 1.4 - up * 0.2, b + fd * 1.7 - up * 0.6], 2);
-        ops.push(add(Tube::new(&q, &[fr; 7], false), 0.04));
+        ops.push(add(even(&q, fr), 0.04));
         for c in [b, q[2], q[4]] {
             ops.push(add(Sphere(c + up * 0.05, fr * 1.25), 0.04)); // knuckles
         }
@@ -31,7 +31,7 @@ fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, up: V3, spread: f64) {
     }
     let t = palm - side * 0.5;
     let q = spline(&[t, t - side * 0.5 + d * 0.4, t - side * 0.6 + d * 0.9], 2);
-    ops.push(add(Tube::new(&q, &[fr; 5], false), 0.04)); // thumb
+    ops.push(add(even(&q, fr), 0.04)); // thumb
     ops.push(add(Cone(q[4], q[4] + (q[4] - q[3]).unit() * 0.45, fr, cfg.r_feature(0.12)), 0.03));
 }
 
@@ -75,7 +75,7 @@ impl Cloth {
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     const DIAM: f64 = 25.0;
-    let (_, h, r_top) = base_dims(DIAM);
+    let (_, h, _) = base_dims(DIAM);
     let fp = |resin, fdm| cfg.pick(resin, fdm);
     let g = h + 0.2;
     let mut ops = Vec::new();
@@ -91,7 +91,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.push(add(Cuboid(v(0.0, yb, g + 13.6), v(6.2, bar, bar), 0.05, M3::ID), 0.03));
     for sx in [-1.0, 1.0] {
         let q = spline(&[v(sx * 6.0, yb, g + 13.6), v(sx * 7.3, yb, g + 13.8), v(sx * 8.0, yb, g + 14.6)], 2);
-        ops.push(add(Tube::new(&q, &[bar; 5], false), 0.05));
+        ops.push(add(even(&q, bar), 0.05));
     }
     ops.push(add(Cuboid(v(0.0, yb, g + 11.0), v(6.0, fp(0.3, 0.47), fp(0.3, 0.47)), 0.05, M3::ID), 0.03)); // lower bar
 
@@ -108,18 +108,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 v(x, cloth.body_y(x, z), z)
             })
             .collect();
-        ops.push(add(Tube::new(&side, &[hem; 10], false), 0.1));
+        ops.push(add(even(&side, hem), 0.1));
         let low: Vec<V3> = linspace(2.8, 6.5, 9)
             .map(|x| {
                 let z = cloth.sleeve_z(x) + 0.05;
                 v(sx * x, cloth.sleeve_y(x, z), z)
             })
             .collect();
-        ops.push(add(Tube::new(&low, &[hem; 9], false), 0.1));
+        ops.push(add(even(&low, hem), 0.1));
     }
-    ops.push(add(Tube::new(&[v(-6.6, yb, g + 13.45), v(6.6, yb, g + 13.45)], &[fp(0.62, 0.66); 2], false), 0.15)); // cloth over the bar
+    ops.push(add(even(&[v(-6.6, yb, g + 13.45), v(6.6, yb, g + 13.45)], fp(0.62, 0.66)), 0.15)); // cloth over the bar
     let collar = [v(-1.0, yk - 0.35, g + 13.3), v(-0.2, yk - 0.45, g + 7.5), v(0.6, yk - 0.45, g + 2.4)];
-    ops.push(add(Tube::new(&collar, &[fp(0.35, 0.5); 3], false), 0.08)); // collar band, front edge
+    ops.push(add(even(&collar, fp(0.35, 0.5)), 0.08)); // collar band, front edge
     ops.push(add(Cuboid(v(0.0, yk - 0.05, g + 2.4), v(3.2, fp(0.5, 0.6), 0.35), 0.1, M3::ID), 0.05)); // hem band
 
     // a raised cherry-blossom pattern, with a branch
@@ -143,11 +143,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             v(x, cloth.body_y(x, z) - cloth.thick + 0.05, z)
         })
         .collect();
-    ops.push(add(Tube::new(&branch, &[fp(0.14, 0.4); 9], false), 0.05));
+    ops.push(add(even(&branch, fp(0.14, 0.4)), 0.05));
     for sx in [-1.0, 1.0] {
         // sleeve cuffs, rolled and twisted toward the reaching arms
         let q = v(sx * 4.3, yk - 0.6, g + 9.0);
-        ops.push(add(Tube::new(&[q, q + v(sx * 0.8, -0.7, -0.4), v(sx * 5.8, yk - 0.9, g + 8.4)], &[fp(0.45, 0.5); 3], false), 0.08));
+        ops.push(add(even(&[q, q + v(sx * 0.8, -0.7, -0.4), v(sx * 5.8, yk - 0.9, g + 8.4)], fp(0.45, 0.5)), 0.08));
     }
 
     // the pale, bony hands reaching out
@@ -174,7 +174,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let ms = v(6.3, -5.0, g);
     ops.push(add(Cuboid(ms + v(0.0, 0.0, 0.4), v(1.2, 0.9, fp(0.4, 0.47)), 0.1, M3::ID), 0.03));
-    ops.push(add(Tube::new(&[ms + v(0.0, 0.0, 0.8), ms + v(0.0, 0.0, 3.0)], &[fp(0.3, 0.48); 2], false), 0.03));
+    ops.push(add(even(&[ms + v(0.0, 0.0, 0.8), ms + v(0.0, 0.0, 3.0)], fp(0.3, 0.48)), 0.03));
     ops.push(add(Ellipsoid(ms + v(0.0, 0.0, 4.0), v(1.1, fp(0.45, 0.6), 1.1), M3::ID), 0.05)); // round mirror
     ops.push(add(Ring(ms + v(0.0, -0.2, 4.0), v(0.0, 1.0, 0.0), 1.05, fp(0.28, 0.45)), 0.02));
 
@@ -183,9 +183,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let at = |x, y, z| cs + v(x, y, z);
     for a in [90f64, 210.0, 330.0] {
         let (s, c) = a.to_radians().sin_cos();
-        ops.push(add(Tube::new(&[at(0.0, 0.0, 0.9), at(c, s, 0.15)], &[fp(0.29, 0.47); 2], false), 0.05)); // tripod feet
+        ops.push(add(even(&[at(0.0, 0.0, 0.9), at(c, s, 0.15)], fp(0.29, 0.47)), 0.05)); // tripod feet
     }
-    ops.push(add(Tube::new(&[at(0.0, 0.0, 0.8), at(0.0, 0.0, 5.2)], &[fp(0.3, 0.47); 2], false), 0.04)); // stem
+    ops.push(add(even(&[at(0.0, 0.0, 0.8), at(0.0, 0.0, 5.2)], fp(0.3, 0.47)), 0.04)); // stem
     ops.push(add(Sphere(at(0.0, 0.0, 2.6), 0.4), 0.08)); // knop
     let half = fp(0.28, 0.46);
     let pan = move |p: V3| ((p[0] - cs[0]).hypot(p[1] - cs[1]) - 0.9).max((p[2] - cs[2] - 5.3).abs() - half);
@@ -194,8 +194,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.push(add(Tube::new(&[at(0.25, -0.2, 6.4), at(0.33, -0.27, 5.7)], &[fp(0.2, 0.3), fp(0.18, 0.3)], false), 0.05)); // wax
     ops.push(add(Cone(at(0.0, 0.0, 6.85), at(0.0, 0.0, 7.6), fp(0.3, 0.5), cfg.r_feature(0.1)), 0.1)); // flame
 
-    let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + 17.0), cfg.vox(0.07));
-    f.apply_ops(&ops);
-    let solid = on_base(cfg, f, DIAM, Style::Flagstone, 4747)?;
+    let solid = finish(cfg, DIAM, 17.0, 0.07, &ops, Style::Flagstone, 4747)?;
     Ok(Built { info: vec![("head_top", g + 14.8 - h)], ..solid.into() })
 }

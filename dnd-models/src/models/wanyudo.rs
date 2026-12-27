@@ -3,7 +3,7 @@
 //! scorched in its track. Base (earth): a rutted road.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
-use crate::kits::undead::{clip_to_base, spline};
+use crate::kits::undead::{even, over_base, relief, spline};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Op, Ring, Sphere, Tube};
@@ -88,7 +88,7 @@ fn head(cfg: &Cfg, ops: &mut Vec<Op>, hc: V3) {
                 hc + v(x, -2.5 * zz.max(0.02).sqrt() + 0.28, dz + 0.12 * (x * 1.8).cos())
             })
             .collect();
-        ops.push(add(Tube::new(&pts, &[rf(0.22); 7], false), 0.12));
+        ops.push(add(even(&pts, rf(0.22)), 0.12));
     }
     for x in linspace(-1.3, 1.3, 7) {
         // beard locks flicking back like flame
@@ -113,8 +113,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut ops = Vec::new();
 
     // felloe: six segments with joints, an iron tyre, nail heads
-    let grain = nz.clone();
-    ops.push(add(Displace(Ring(wc, AX, RW, 0.95), move |p| 0.03 * grain.at(p), 0.08), 0.1));
+    ops.push(add(Displace(Ring(wc, AX, RW, 0.95), relief(&nz, 0.03, V3::splat(1.0)), 0.08), 0.1));
     ops.push(add(Ring(wc, AX, RW + 0.75, 0.42), 0.15));
     for j in 0..6 {
         let a = j as f64 * PI / 3.0 + 0.2;
@@ -170,10 +169,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
 
     // the scorched track: a lumpy crust of char along the rut, embers, flames licking the ground
-    let char = |amp: f64| {
-        let nz = nz.clone();
-        move |p: V3| amp * nz.at(p * 3.0)
-    };
+    let char = |amp| relief(&nz, amp, V3::splat(3.0));
     for j in 0..7 {
         let i = j as f64;
         let c = v(wc[0] + 0.6 + 1.35 * i, 0.1 * (i * 2.3).sin(), h + cfg.pick(-0.05, 0.1));
@@ -194,10 +190,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let heap = Cuboid(v(wc[0], 0.0, g + 0.2), v(1.5, 1.05, 0.5), 0.35, M3::ID);
     ops.push(add(Displace(heap, char(0.1), 0.1), 0.35)); // char heaped against the tyre
 
-    let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + 23.5), cfg.vox(0.08));
-    f.apply_ops(&ops);
     let on_road = |p: &Manifold| p.bounding_box().is_some_and(|b| b.min()[2] < h + 0.05); // embers
-    let figure = clip_to_base(f, DIAM, |p| p.volume() > 1.0 || on_road(p))?;
+    let mut all = over_base(cfg, DIAM, 23.5, 0.08, &ops, |p| p.volume() > 1.0 || on_road(p))?;
 
     // the rut the burning wheel has cut through the road
     let rut: Vec<Op> = (0..21)
@@ -206,6 +200,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         .map(|x| add(Ellipsoid(v(x, 0.0, h + cfg.pick(0.1, 0.25)), v(0.6, 1.05, 0.42), M3::ID), 0.3))
         .collect();
     let rut = Field::from_ops(&rut, cfg.vox(0.08), 0.5).to_solid()?;
-    let solid = textured_base(DIAM, Style::Earth, SEED, cfg)?.difference(&rut).union(&figure);
+    all.push(textured_base(DIAM, Style::Earth, SEED, cfg)?.difference(&rut));
+    let solid = Manifold::batch_union(&all);
     Ok(Built { info: vec![("head_top", top.min(g + 21.5) - h)], ..solid.into() })
 }

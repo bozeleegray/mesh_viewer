@@ -3,10 +3,10 @@
 //! out of a bank of mist with no ox between its shafts. Base (cobblestone): a Kyoto street.
 use crate::bases::{base_dims, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
-use crate::kits::undead::{on_base, spline};
+use crate::kits::undead::{even, finish, relief, spline, taper};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
+use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 use std::sync::Arc;
@@ -51,7 +51,7 @@ fn roof(cfg: &Cfg, ops: &mut Vec<Op>, rz: f64, cz1: f64) {
     ops.push(add(Func(fill, v(-CX - 0.2, CY0 - 0.2, cz1 - 0.5), v(CX + 0.2, CY1 + 0.2, rz + 2.0)), 0.1));
     for sx in [-1.0, 1.0] {
         let eave: Vec<V3> = linspace(RY0 + 0.1, RY1 - 0.1, 12).map(|y| v(sx * 4.3, y, top_at(rz, 4.3, y))).collect();
-        ops.push(add(tube(&eave, &[rth + 0.08; 12]), 0.1));
+        ops.push(add(even(&eave, rth + 0.08), 0.1));
     }
     // upper layer of the shingled roof, stepped in from the edges
     let inset = fp(1.2, 1.6);
@@ -75,7 +75,7 @@ fn roof(cfg: &Cfg, ops: &mut Vec<Op>, rz: f64, cz1: f64) {
         }
         for sx in [-1.0, 1.0] {
             let at = |z: f64| v(sx * 4.2, yb + sg * 0.35, rz + 0.75 - rth + z); // tassel on the roof corner
-            ops.push(add(tube(&[at(0.0), at(-1.2)], &[fp(0.2, 0.5); 2]), 0.05));
+            ops.push(add(even(&[at(0.0), at(-1.2)], fp(0.2, 0.5)), 0.05));
             ops.push(add(Sphere(at(-1.25), fp(0.32, 0.5)), 0.05));
             ops.push(add(Cone(at(-1.4), at(-2.4), fp(0.38, 0.52), fp(0.45, 0.6)), 0.08));
         }
@@ -109,7 +109,7 @@ fn face(cfg: &Cfg, ops: &mut Vec<Op>, fc: V3) {
             ops.push(add(tube(&[w, w + v(sx * 0.7, 0.35, dz)], &[fp(0.13, 0.42), fp(0.1, 0.4)]), 0.06));
         }
         let fold = spline(&[p(sx * 0.75, -1.05, -0.3), p(sx * 1.15, -0.95, -1.0), p(sx * 1.35, -0.75, -1.7)], 2);
-        ops.push(add(tube(&fold, &[fp(0.18, 0.45); 5]), 0.12)); // deep folds from nose to mouth
+        ops.push(add(even(&fold, fp(0.18, 0.45)), 0.12)); // deep folds from nose to mouth
     }
     let m = |x, y, z| fc + v(x, y - 0.6, z - 1.55);
     ops.push(sub(Ellipsoid(m(0.0, 0.0, 0.0), v(1.5, 0.6, 0.5), M3::ID), 0.1)); // snarling mouth
@@ -121,16 +121,15 @@ fn face(cfg: &Cfg, ops: &mut Vec<Op>, fc: V3) {
     }
     ops.push(add(Ellipsoid(p(0.0, -0.3, -2.4), v(1.3, 0.6, 0.55), M3::ID), 0.2)); // heavy chin
     let tongue = spline(&[m(0.1, 0.1, -0.1), m(0.25, -0.9, -0.35), m(0.4, -1.3, -1.2), m(0.45, -1.15, -2.0)], 3);
-    let rs: Vec<f64> = linspace(0.62, fp(0.45, 0.55), tongue.len()).collect();
-    ops.push(add(tube(&tongue, &rs), 0.12));
+    ops.push(add(taper(&tongue, 0.62, fp(0.45, 0.55)), 0.12));
     if !cfg.fdm {
         let groove: Vec<V3> = tongue[3..].iter().map(|&q| q + v(0.0, -0.52, 0.0)).collect();
-        ops.push(sub(tube(&groove, &vec![0.1; groove.len()]), 0.05));
+        ops.push(sub(even(&groove, 0.1), 0.05));
     }
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let (_, h, r_top) = base_dims(DIAM);
+    let (_, h, _) = base_dims(DIAM);
     let fp = |resin, fdm| cfg.pick(resin, fdm);
     let g = h + 0.2;
     let ax_z = g + WR - 0.15;
@@ -174,9 +173,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 v(sx * (3.4 + 0.1 * k), CY0 - 0.8 + 0.25 * k, cz0 + 0.6 - 0.2 * k),
                 v(sx * (3.3 + 0.15 * k), CY0 - 0.5 + 0.5 * k + rng.uniform(-0.3, 0.3), cz0 - 1.6 - 0.25 * k),
             ];
-            let q = spline(&q, 3);
-            let rs: Vec<f64> = linspace(fp(0.5, 0.56), fp(0.36, 0.5), q.len()).collect();
-            ops.push(add(tube(&q, &rs), 0.2));
+            ops.push(add(taper(&spline(&q, 3), fp(0.5, 0.56), fp(0.36, 0.5)), 0.2));
         }
     }
 
@@ -192,27 +189,23 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             ops.push(add(tube(&[wc + d * 0.7, wc + d * (WR - 0.6)], &[fp(0.38, 0.52), fp(0.35, 0.5)]), 0.05));
         }
     }
-    ops.push(add(tube(&[v(-4.3, AX_Y, ax_z), v(4.3, AX_Y, ax_z)], &[fp(0.42, 0.52); 2]), 0.05));
+    ops.push(add(even(&[v(-4.3, AX_Y, ax_z), v(4.3, AX_Y, ax_z)], fp(0.42, 0.52)), 0.05));
 
     // shafts reaching forward to a stand (shiji)
     for sx in [-1.0, 1.0] {
         let q = [v(sx * 2.2, CY1 - 0.5, cz0 + 0.1), v(sx * 2.2, CY0 - 1.0, cz0 - 0.2), v(sx * 2.0, -10.2, g + 2.1)];
-        ops.push(add(tube(&spline(&q, 3), &[fp(0.45, 0.52); 7]), 0.05));
+        ops.push(add(even(&spline(&q, 3), fp(0.45, 0.52)), 0.05));
     }
-    ops.push(add(tube(&[v(-2.6, -9.6, g + 2.25), v(2.6, -9.6, g + 2.25)], &[fp(0.45, 0.52); 2]), 0.05)); // yoke bar
+    ops.push(add(even(&[v(-2.6, -9.6, g + 2.25), v(2.6, -9.6, g + 2.25)], fp(0.45, 0.52)), 0.05)); // yoke bar
     for sx in [-1.0, 1.0] {
-        ops.push(add(tube(&[v(sx * 1.4, -9.4, g - 0.3), v(sx * 1.6, -9.4, g + 2.0)], &[fp(0.42, 0.52); 2]), 0.05));
+        ops.push(add(even(&[v(sx * 1.4, -9.4, g - 0.3), v(sx * 1.6, -9.4, g + 2.0)], fp(0.42, 0.52)), 0.05));
     }
 
     // mist: a low bank under the cart, with wisps spiraling up out of it and curling over at the top
     let nz = Arc::new(Noise3::new(0.8, SEED));
-    let billow = |amp: f64, k: f64| {
-        let nz = nz.clone();
-        move |p: V3| amp * nz.at(p * k)
-    };
     for (x, y, z, s) in [(0.0, 5.5, 0.3, 2.2), (3.8, 7.6, 0.3, 1.6), (-3.8, 7.2, 0.3, 1.7), (0.0, 0.8, 0.2, 1.5)] {
         let bank = Ellipsoid(v(x, y, g + z), v(s * 1.4, s, s * 0.45), M3::ID);
-        ops.push(add(Displace(bank, billow(0.2, 1.4), 0.25), 0.6));
+        ops.push(add(Displace(bank, relief(&nz, 0.2, V3::splat(1.4)), 0.25), 0.6));
     }
     #[rustfmt::skip]
     let wisps = [(0.0, 7.8, 0.0, 6.0, 1.0), (3.8, 6.8, 1.5, 4.6, -1.0), (-3.8, 6.6, 3.0, 5.0, 1.0), (5.4, 2.6, 2.0, 3.0, -1.0),
@@ -225,11 +218,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         };
         let pts: Vec<V3> = ts.clone().map(at).collect();
         let rs: Vec<f64> = ts.map(|t| 1.5 * (1.0 - t).powf(1.3) + fp(0.32, 0.48)).collect();
-        ops.push(add(Displace(tube(&pts, &rs), billow(0.12, 2.0), 0.15), 0.5));
+        ops.push(add(Displace(tube(&pts, &rs), relief(&nz, 0.12, V3::splat(2.0)), 0.15), 0.5));
     }
 
-    let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + 17.0), cfg.vox(fp(0.075, 0.08)));
-    f.apply_ops(&ops);
-    let solid = on_base(cfg, f, DIAM, Style::Cobblestone, SEED)?;
+    let solid = finish(cfg, DIAM, 17.0, fp(0.075, 0.08), &ops, Style::Cobblestone, SEED)?;
     Ok(Built { info: vec![("head_top", rz + 2.3 - h)], ..solid.into() })
 }

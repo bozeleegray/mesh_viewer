@@ -1,42 +1,72 @@
-//! Shared by the undead figures, from `detailed/undead.py`: so far the spline, and the ending of the figures built in
-//! one field over their base.
+//! Helpers of the undead figures built as one field over their base: `spline` and `Tube` radii from
+//! `detailed/undead.py`, and the clipping and joining that ends each of those builders.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::V3;
-use crate::sdf::Field;
+use crate::geom::{linspace, v, V3};
+use crate::noise::Noise3;
+use crate::sdf::{Field, Op, Tube};
 use crate::{Cfg, Manifold, Result};
+use std::sync::Arc;
 
-/// Catmull-Rom spline through the points, n values per span and the last point.
+/// Catmull-Rom spline through the points, n points per span and the last one.
 pub fn spline(pts: &[V3], n: usize) -> Vec<V3> {
-    let last = pts.len() - 1;
-    let at = |i: isize| match i {
-        -1 => pts[0] * 2.0 - pts[1],
-        i if i as usize > last => pts[last] * 2.0 - pts[last - 1],
-        i => pts[i as usize],
-    };
-    let mut out = Vec::with_capacity(last * n + 1);
-    for i in 0..last as isize {
-        let [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-        for k in 0..n {
-            let t = k as f64 / n as f64;
-            out.push((b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * t.powi(3)) * 0.5);
+    let m = pts.len();
+    let mut p = vec![pts[0] * 2.0 - pts[1]];
+    p.extend(pts);
+    p.push(pts[m - 1] * 2.0 - pts[m - 2]);
+    let mut out = Vec::with_capacity((m - 1) * n + 1);
+    for q in p.windows(4) {
+        let (a, b, c, d) = (q[0], q[1], q[2], q[3]);
+        for i in 0..n {
+            let t = i as f64 / n as f64;
+            let (s, e) = (a * 2.0 - b * 5.0 + c * 4.0 - d, b * 3.0 - a - c * 3.0 + d);
+            out.push((b * 2.0 + (c - a) * t + s * (t * t) + e * t.powi(3)) * 0.5);
         }
     }
-    out.push(pts[last]);
+    out.push(pts[m - 1]);
     out
 }
 
-/// The field cut off just below the base top and inside its rim, as a solid without the loose pieces that `keep` rejects.
-pub fn clip_to_base(mut f: Field, diam: f64, keep: impl Fn(&Manifold) -> bool) -> Result<Manifold> {
+/// Tube of one radius.
+pub fn even(pts: &[V3], r: f64) -> Tube {
+    Tube::new(pts, &vec![r; pts.len()], false)
+}
+
+/// Tube whose radius runs from a to b in equal steps.
+pub fn taper(pts: &[V3], a: f64, b: f64) -> Tube {
+    Tube::new(pts, &linspace(a, b, pts.len()).collect::<Vec<_>>(), false)
+}
+
+/// Relief for `Displace`: amp times the noise at the point scaled by s.
+pub fn relief(nz: &Arc<Noise3>, amp: f64, s: V3) -> impl Fn(V3) -> f64 + Send + Sync + 'static {
+    let nz = Arc::clone(nz);
+    move |p| amp * nz.at(p.zip(s, |a, b| a * b))
+}
+
+/// Direction in the ground plane, a radians from +X.
+pub fn flat(a: f64) -> V3 {
+    v(a.cos(), a.sin(), 0.0)
+}
+
+/// The parts over the top of a round base (up to `height` above it), cut to the base's outline. Of loose pieces, only
+/// those that `keep` accepts.
+pub fn over_base(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], keep: impl Fn(&Manifold) -> bool) -> Result<Vec<Manifold>> {
     let (_, h, r_top) = base_dims(diam);
+    let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + height), cfg.vox(vox));
+    f.apply_ops(ops);
     f.map(|p, d| {
         let d = d.max(h - 0.6 - p[2]).max(p[0].hypot(p[1]) - (r_top - 0.3));
         if d == 0.0 { 1e-4 } else { d }
     });
-    let parts: Vec<Manifold> = f.to_solid()?.decompose().into_iter().filter(keep).collect();
-    Ok(Manifold::batch_union(&parts))
+    let mut all = f.to_solid()?.decompose();
+    if all.len() > 1 {
+        all.retain(keep);
+    }
+    Ok(all)
 }
 
-/// `clip_to_base` without the pieces up to 1 mm3, on a textured base.
-pub fn on_base(cfg: &Cfg, f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
-    Ok(textured_base(diam, style, seed, cfg)?.union(&clip_to_base(f, diam, |p| p.volume() > 1.0)?))
+/// The parts of `over_base` without crumbs, joined with a textured base.
+pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: Style, seed: u64) -> Result<Manifold> {
+    let mut all = over_base(cfg, diam, height, vox, ops, |p| p.volume() > 1.0)?;
+    all.push(textured_base(diam, style, seed, cfg)?);
+    Ok(Manifold::batch_union(&all))
 }

@@ -157,18 +157,12 @@ mod tests {
         close(x[2], -0.27413786, 1e-8);
         close(x.iter().sum(), 190.85261457580395, 1e-6);
         close(x.iter().copied().fold(0.0, f64::min), -4.502222241099144, 1e-12);
-    }
-
-    /// Reference values: NumPy. `choice` takes 32 of 64 random bits and keeps the rest for the next one.
-    #[test]
-    fn random_choices_match_numpy() {
-        let mut r = rng::Rng::new(2741);
-        let signs: Vec<i32> = (0..11).map(|_| r.choice(&[-1, 1])).collect();
-        assert_eq!(signs, [-1, 1, -1, 1, 1, -1, -1, -1, 1, -1, -1]);
-        close(r.unit(), 0.7018610371764066, 1e-12);
-        assert_eq!(r.choice(&[-1, 1]), 1);
-        close(r.unit(), 0.05163527816606017, 1e-12);
-        assert_eq!((0..100_000).map(|_| r.index(1_000_003)).sum::<usize>(), 49964363331);
+        // Single choices share one 64-bit word in pairs, across the draws between them.
+        let mut r = rng::Rng::new(4552);
+        for (x, a, b) in [(0.76761974, 0, 2), (0.12332538, 2, 0), (0.70308581, 2, 0), (0.71354975, 2, 1)] {
+            close(r.unit(), x, 1e-8);
+            assert_eq!((r.choice(&[0, 1, 2, 3]), r.choice(&[0, 1, 2])), (a, b));
+        }
     }
 
     /// Reference values: `Noise3`, `Noise2` and `heightfield` of the Python sources.

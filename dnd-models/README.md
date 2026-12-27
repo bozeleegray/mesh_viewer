@@ -59,11 +59,11 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `f.to_manifold()` | `f.to_solid()?` |
 | `config.vox(h)`, `r_feature`, `r_haft`, `fdm_min`, `fdm_pick`; `_tip` | `cfg.vox(h)`, ..., `cfg.pick`; `cfg.tip` |
 | `rot_matrix`, `_basis`, `_n(v)`, `R[:, i]` | `rot`, `basis`, `v.unit()`, `r.0[i]` |
-| `np.random.default_rng(seed)`: `uniform`, `normal`, `integers(n)`, `choice(list)` | `Rng::new(seed)`: `index(n)` for `integers(n)`,: same values |
-| `undead.spline` | `kits::undead::spline` |
+| `np.random.default_rng(seed)`: `uniform`, `normal`, `choice` of one item | `Rng::new(seed)`: same values |
+| `spline(pts, n)` of `undead.py`; `Torus` of `folk.py` | `kits::undead::spline(&pts, n)`; `Ring` (unit axis) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
-Not here yet, add with a test when needed: other random draws (`shuffle`, `choice` with options), k-d trees, Gaussian
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees, Gaussian
 filter, distance transform.
 
 **Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
