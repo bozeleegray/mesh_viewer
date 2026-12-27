@@ -75,6 +75,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre | `ogre` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Owl | `owl` | monster | S | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
@@ -373,6 +374,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -559,6 +561,7 @@ Figures tagged `any` are listed once, at the end.
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Owl | `owl` | monster | S | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
@@ -918,6 +921,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Owl | `owl` | monster | S | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
@@ -1867,6 +1871,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
+| Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
