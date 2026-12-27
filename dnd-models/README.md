@@ -93,6 +93,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `folk.py`: dresses, cloth noise, bow, arrows, quiver, rabbits; `strip_along` of `tailor.py` | `kits::garb` |
 | `hunter.build` with another hat; `kobold.py`; `candy.py`; `loft.py`, `figkit.py` | `kits::hunter`; `kits::kobold`; `kits::candy`; `kits::loft` |
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
+| hands, limbs and wings of the Rust mephits (no Python original) | `kits::mephit` |
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
 | `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
