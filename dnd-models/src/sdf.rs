@@ -30,7 +30,7 @@ pub trait Prim: Send + Sync {
     fn thicken(&mut self, _r: f64) {}
 }
 
-impl Prim for Box<dyn Prim> {
+impl<P: Prim + ?Sized> Prim for Box<P> {
     fn bbox(&self) -> (V3, V3) {
         (**self).bbox()
     }

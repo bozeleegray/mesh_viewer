@@ -30,6 +30,7 @@ pub mod limbs;
 pub mod lion;
 pub mod loft;
 pub mod membrane;
+pub mod monster;
 pub mod orc;
 pub mod owlbear;
 pub mod panther;

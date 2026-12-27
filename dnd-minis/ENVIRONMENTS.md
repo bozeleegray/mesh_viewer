@@ -286,6 +286,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Fishmonger | `fishmonger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
@@ -1933,6 +1934,7 @@ Figures tagged `any` are listed once, at the end.
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Fishmonger | `fishmonger` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
@@ -1958,6 +1960,7 @@ Figures tagged `any` are listed once, at the end.
 | Potter | `potter` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Swineherd | `swineherd` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
