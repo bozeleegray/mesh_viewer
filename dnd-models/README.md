@@ -86,7 +86,9 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
-| figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::yokai`; `kits::common::on_base` for the end of `build` |
+| figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
+| `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
+| `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees

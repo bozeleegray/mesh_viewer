@@ -104,6 +104,44 @@ impl Sweep {
     }
 }
 
+/// A point in body coordinates.
+pub struct Skin {
+    /// Distance to the center line.
+    pub dist: f64,
+    /// Length along the body.
+    pub s: f64,
+    /// Angle round the body: 0 on the spine, +-pi on the belly.
+    pub a: f64,
+    /// Body radius here.
+    pub r: f64,
+}
+
+impl Sweep {
+    /// Body coordinates of a point, from the nearest of the points every 0.1 mm along the center line.
+    pub fn skin(&self) -> impl Fn(V3) -> Skin + Sync {
+        let l = self.length();
+        let fine: Vec<f64> = linspace(0.0, l, (l / 0.1) as usize + 2).collect();
+        let at: Vec<Station> = fine.iter().map(|&s| self.at(s)).collect();
+        move |q| {
+            let (mut i, mut best) = (0, f64::INFINITY);
+            for (j, c) in at.iter().enumerate() {
+                let d = (q - c.p).dot(q - c.p);
+                if d < best {
+                    (i, best) = (j, d);
+                }
+            }
+            let c = &at[i];
+            let v = q - c.p;
+            Skin { dist: best.sqrt(), s: (fine[i] + v.dot(c.t)).clamp(0.0, l), a: v.dot(c.s).atan2(v.dot(c.d)), r: c.r }
+        }
+    }
+}
+
+/// Number of the segment that holds length s, between the `rings` of a body.
+pub fn segment(joints: &[f64], s: f64) -> usize {
+    joints.partition_point(|&j| j <= s).saturating_sub(1).min(joints.len() - 2)
+}
+
 /// A slightly curved horn from `base` along d, bending towards `bend`.
 pub fn spike(base: V3, d: V3, length: f64, r0: f64, r1: f64, bend: V3) -> Vec<Tube> {
     let d = d.unit();

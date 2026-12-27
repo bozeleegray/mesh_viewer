@@ -9,7 +9,7 @@ use crate::geom::{interp, rot, v, M3, UP, V3};
 use crate::kits::common::{flat_ellipse, on_base};
 use crate::kits::garb::Dress;
 use crate::kits::undead::{even, spline};
-use crate::kits::yokai::{capped_cone, side_frames, sweep, Section};
+use crate::kits::bands::{capped_cone, side_frames, sweep, Section};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{rod, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Prim, Ring, Sphere, Tube};
