@@ -43,17 +43,21 @@ fn lattice(seed: u64, n: usize, dims: u32) -> Vec<f64> {
 }
 
 pub struct Noise3 {
+    n: usize,
     cell: f64,
     c: Vec<f64>,
 }
 
 impl Noise3 {
-    const N: usize = 48;
     pub fn new(cell: f64, seed: u64) -> Self {
-        Noise3 { cell, c: lattice(seed, Self::N, 3) }
+        Noise3::sized(cell, seed, 48)
+    }
+    /// With n lattice points per period instead of 48.
+    pub fn sized(cell: f64, seed: u64, n: usize) -> Self {
+        Noise3 { n, cell, c: lattice(seed, n, 3) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {
-        let n = Self::N;
+        let n = self.n;
         let [(ix, wx), (iy, wy), (iz, wz)] = p.0.map(|a| weights(a / self.cell, n));
         let mut s = 0.0;
         for a in 0..4 {
@@ -80,5 +84,14 @@ impl Noise2 {
         let n = Self::N;
         let [(ix, wx), (iy, wy)] = [x, y].map(|a| weights(a / self.cell, n));
         (0..4).map(|a| wx[a] * (0..4).map(|b| wy[b] * self.c[ix[a] * n + iy[b]]).sum::<f64>()).sum()
+    }
+}
+
+/// Displacement of a cracked crust: slabby lumps `amp` high and fissures `crack` deep along the zero set of a noise field.
+pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(crate::geom::V3) -> f64 + Clone + Send + Sync + 'static {
+    let n = std::sync::Arc::new([Noise3::new(cell, seed), Noise3::new(cell * 0.55, seed + 1), Noise3::new(0.3, seed + 2)]);
+    move |p| {
+        let lump = amp * (n[0].at(p) * 1.6).clamp(-1.0, 1.0) * 0.5 + 0.02 * n[2].at(p);
+        lump + crack * (1.0 - n[1].at(p).abs() / 0.09).clamp(0.0, 1.0)
     }
 }

@@ -109,6 +109,10 @@ impl Rng {
     pub fn uniforms(&mut self, lo: f64, hi: f64, n: usize) -> Vec<f64> {
         (0..n).map(|_| self.uniform(lo, hi)).collect()
     }
+    /// `rng.normal(size=3)`
+    pub fn normal3(&mut self) -> crate::geom::V3 {
+        crate::geom::V3(std::array::from_fn(|_| self.normal(0.0, 1.0)))
+    }
     pub fn normal(&mut self, mean: f64, sd: f64) -> f64 {
         let (k, w, f) = ziggurat();
         loop {

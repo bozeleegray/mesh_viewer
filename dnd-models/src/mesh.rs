@@ -133,6 +133,11 @@ impl Field {
     }
 }
 
+/// The largest of the separate pieces of a solid.
+pub fn largest(m: Manifold) -> Manifold {
+    m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
+}
+
 /// Mesh file for `rustmodel.py`, little-endian. For each piece: length of its name (u32) and name, vertex and triangle
 /// counts (u32), xyz (f32), corner indices (u32).
 pub fn write(pieces: &[(&str, Manifold)], path: &Path) -> Result<()> {

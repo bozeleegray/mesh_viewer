@@ -1,0 +1,366 @@
+//! Primitives that many figures use beyond those of `sdf.rs`: boolean groups, blades, plates, discs, coat skirts,
+//! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
+//! `ghoul.py` and `kobold.py`.
+use crate::geom::{interp, modulo, v, M3, V3};
+use crate::sdf::{smax, smin, Prim};
+use std::f64::consts::{PI, TAU};
+
+const BIG: f64 = 1.0e3;
+
+/// A 2-D distance d2 across and dz through a slab, as one distance with edges rounded by r (both already moved in by r).
+pub fn round_edge(d2: f64, dz: f64, r: f64) -> f64 {
+    d2.max(0.0).hypot(dz.max(0.0)) + d2.max(dz).min(0.0) - r
+}
+
+/// Smooth union of parts with blend radius k, as one part.
+pub struct Union(pub Vec<Box<dyn Prim>>, pub f64);
+
+impl Prim for Union {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(1.5 * self.1);
+        let (lo, hi) = self.0.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.0.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, self.1)).unwrap()
+    }
+}
+
+/// a without b (smooth, radius k); the box is a's.
+pub struct Diff<A, B>(pub A, pub B, pub f64);
+
+impl<A: Prim, B: Prim> Prim for Diff<A, B> {
+    fn bbox(&self) -> (V3, V3) {
+        self.0.bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        smax(self.0.at(p), -self.1.at(p), self.2)
+    }
+}
+
+/// a intersected with b (smooth, radius k); the box is a's.
+pub struct Inter<A, B>(pub A, pub B, pub f64);
+
+impl<A: Prim, B: Prim> Prim for Inter<A, B> {
+    fn bbox(&self) -> (V3, V3) {
+        self.0.bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        smax(self.0.at(p), self.1.at(p), self.2)
+    }
+}
+
+/// Half-space through a point, inside on the side opposite its unit normal. Only for use inside `Diff` and `Inter`.
+pub struct Plane(pub V3, pub V3);
+
+impl Prim for Plane {
+    fn bbox(&self) -> (V3, V3) {
+        (V3::splat(-BIG), V3::splat(BIG))
+    }
+    fn at(&self, p: V3) -> f64 {
+        (p - self.0).dot(self.1)
+    }
+}
+
+/// Flat blade: a 2-D round shape round the center line `pts`, in the plane with normal `n`; half width hw[i] at pts[i],
+/// thickness t, rounded edges.
+pub struct Blade {
+    p: Vec<V3>,
+    hw: Vec<f64>,
+    t: f64,
+    n: V3,
+    round: f64,
+}
+
+impl Blade {
+    pub fn new(pts: &[V3], hw: &[f64], t: f64, normal: V3) -> Blade {
+        Blade::rounded(pts, hw, t, normal, 0.8 * (0.5 * t).min(0.25))
+    }
+    pub fn rounded(pts: &[V3], hw: &[f64], t: f64, normal: V3, round: f64) -> Blade {
+        assert_eq!(pts.len(), hw.len());
+        Blade { p: pts.to_vec(), hw: hw.iter().map(|w| w.max(round + 0.02)).collect(), t, n: normal.unit(), round }
+    }
+}
+
+impl Prim for Blade {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.hw.iter().copied().fold(self.t, f64::max) + 0.05);
+        let (lo, hi) = self.p.iter().fold((self.p[0], self.p[0]), |b, &q| (b.0.min(q), b.1.max(q)));
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let (n, round) = (self.n, self.round);
+        let dz = (p - self.p[0]).dot(n).abs() - (0.5 * self.t - round);
+        let mut d2 = BIG;
+        for i in 0..self.p.len() - 1 {
+            let (a, b) = (self.p[i], self.p[i + 1]);
+            let ab = (b - a) - n * (b - a).dot(n);
+            let q = p - a;
+            let t = (q.dot(ab) / (ab.dot(ab) + 1e-12)).clamp(0.0, 1.0);
+            let q = q - ab * t;
+            let q = q - n * q.dot(n);
+            d2 = d2.min(q.len() - (self.hw[i] + (self.hw[i + 1] - self.hw[i]) * t - round));
+        }
+        round_edge(d2, dz, round)
+    }
+}
+
+/// Flared coat skirt: a shell of thickness t round the vertical axis through c, from z_top down to a hem. Its radius
+/// rx, ry at the top grows by `flare` per mm downward; open at the front over the half angles open.0 (top) to open.1
+/// (hem); `folds` is the depth and number of the ripples.
+pub struct Skirt {
+    pub c: V3,
+    pub rx: f64,
+    pub ry: f64,
+    pub z_top: f64,
+    pub z_bot: f64,
+    pub t: f64,
+    pub flare: f64,
+    pub open: (f64, f64),
+    pub folds: (f64, f64),
+    pub hem_amp: f64,
+    pub vent: f64,
+    /// Degrees.
+    pub yaw: f64,
+}
+
+impl Skirt {
+    /// The usual flare, opening, folds, hem and back vent.
+    pub fn new(c: V3, rx: f64, ry: f64, z_top: f64, z_bot: f64, t: f64) -> Skirt {
+        Skirt { c, rx, ry, z_top, z_bot, t, flare: 0.25, open: (0.35, 0.9), folds: (0.22, 9.0), hem_amp: 0.35, vent: 0.12, yaw: 0.0 }
+    }
+}
+
+impl Prim for Skirt {
+    fn bbox(&self) -> (V3, V3) {
+        let r = self.rx.max(self.ry) + self.flare * (self.z_top - self.z_bot) + self.folds.0 + self.t + 0.5;
+        let c = self.c;
+        (v(c[0] - r, c[1] - r, self.z_bot - self.hem_amp - self.t), v(c[0] + r, c[1] + r, self.z_top + self.t))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let (x, y) = (p[0] - self.c[0], p[1] - self.c[1]);
+        let th = modulo(x.atan2(-y) - self.yaw.to_radians() + PI, TAU) - PI; // 0 at the front, positive toward +X
+        let depth = (self.z_top - p[2]).max(0.0);
+        let (amp, nf) = self.folds;
+        let ripple = (nf * th + 0.7).sin() * (depth / 3.0).clamp(0.0, 1.0);
+        let rc = 1.0 / (th.sin() / self.rx).hypot(th.cos() / self.ry) + self.flare * depth + amp * ripple;
+        let r = x.hypot(y);
+        let shell = (r - rc).abs() - 0.5 * self.t;
+        let zb = self.z_bot + self.hem_amp * ((nf / 2.0).round_ties_even() * th + 1.3).sin(); // whole waves: no step at the back
+        let dz = (p[2] - self.z_top).max(zb - p[2]);
+        let frac = (depth / (self.z_top - self.z_bot).max(1e-6)).clamp(0.0, 1.0);
+        let open = (self.open.0 + (self.open.1 - self.open.0) * frac - th.abs()) * rc; // arc length into the opening
+        let vent = (self.vent * ((frac - 0.45) / 0.55).clamp(0.0, 1.0) - (PI - th.abs())) * rc;
+        let d = shell.max(dz).max(open.max(vent));
+        // a bead along the free edges: a bare edge is the thinnest part of a thin shell
+        let rb = 0.62 * self.t;
+        let hem = ((r - rc).hypot(p[2] - zb - 0.3 * self.t) - rb).max(open.max(vent));
+        let facing = ((r - rc).hypot(open + 0.3 * self.t) - rb).max(dz);
+        d.min(hem.min(facing))
+    }
+}
+
+/// Hat brim turned up on three sides, one corner at the front. Local z of m is the hat's axis, local -y its front. The
+/// shell of thickness t rises from the crown radius rc outward to r_out (more by `corner` at the corners).
+pub struct TricornBrim {
+    pub c: V3,
+    pub m: M3,
+    pub rc: f64,
+    pub r_out: f64,
+    pub t: f64,
+    pub rise: f64,
+    pub corner: f64,
+}
+
+impl Prim for TricornBrim {
+    fn bbox(&self) -> (V3, V3) {
+        let r = self.r_out * (1.0 + self.corner) + self.t;
+        let e = self.m.extent(v(r, r, self.rise + self.t + 0.5)) + V3::splat(0.2);
+        (self.c - e, self.c + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = self.m.inv(p - self.c);
+        let (r, th, t) = (q[0].hypot(q[1]), q[0].atan2(-q[1]), self.t);
+        let rim = |a: f64| self.r_out * (1.0 + self.corner * (3.0 * a).cos().clamp(0.0, 1.0).powi(2));
+        let height = |a: f64| self.rise * (0.18 + 0.82 * 0.5 * (1.0 - (3.0 * a).cos()));
+        let z = |r: f64, a: f64| height(a) * ((r - self.rc) / (rim(a) - self.rc).max(1e-3)).clamp(0.0, 1.0).powf(1.6);
+        let e = 0.02;
+        let gr = (z(r + e, th) - z(r - e, th)) / (2.0 * e);
+        let gt = (z(r, th + e) - z(r, th - e)) / (2.0 * e * r.max(0.5));
+        let sheet = (q[2] - z(r, th)).abs() / (1.0 + gr * gr + gt * gt).sqrt() - 0.5 * t;
+        // The rim is cut square to the sheet: a radial cut would slice the steep sides into slivers.
+        let (ro, end) = (rim(th), height(th));
+        let slope = end * 1.6 / (ro - self.rc).max(1e-3);
+        let cut = ((r - ro) + (q[2] - end) * slope) / (1.0 + slope * slope).sqrt();
+        let dr = cut.max(r - ro - 0.6 * t).max(self.rc - 0.4 - r);
+        let round = 0.35 * t;
+        let bead = (r - (ro - 0.25 * t)).hypot(q[2] - end) - 0.68 * t; // braid round the rim
+        round_edge(sheet + round, dr + round, round).min(bead)
+    }
+}
+
+/// Triangle thickened to t: flat faces, rounded rims.
+pub struct Slab(pub [V3; 3], pub f64);
+
+impl Prim for Slab {
+    fn bbox(&self) -> (V3, V3) {
+        let ([a, b, c], t) = (self.0, V3::splat(self.1));
+        (a.min(b).min(c) - t, a.max(b).max(c) + t)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let [a, b, c] = self.0;
+        let (ba, cb, ac) = (b - a, c - b, a - c);
+        let n = ba.cross(ac);
+        let edges = [(ba, p - a), (cb, p - b), (ac, p - c)];
+        let side = |x: f64| if x == 0.0 { 0.0 } else { x.signum() };
+        let s: f64 = edges.iter().map(|(e, q)| side(e.cross(n).dot(*q))).sum();
+        let d2 = if s < 2.0 {
+            edges.iter().map(|&(e, q)| e * (e.dot(q) / e.dot(e)).clamp(0.0, 1.0) - q).map(|w| w.dot(w)).fold(f64::INFINITY, f64::min)
+        } else {
+            n.dot(p - a).powi(2) / n.dot(n)
+        };
+        d2.sqrt() - self.1 / 2.0
+    }
+}
+
+/// Cylinder: center, axis (unit), radius, half length, rounding of the edges.
+pub struct Disc(pub V3, pub V3, pub f64, pub f64, pub f64);
+
+impl Prim for Disc {
+    fn bbox(&self) -> (V3, V3) {
+        let e = V3::splat(self.2 + self.3);
+        (self.0 - e, self.0 + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let Disc(c, axis, r, half, round) = *self;
+        let q = p - c;
+        let t = q.dot(axis);
+        round_edge((q.dot(q) - t * t).max(0.0).sqrt() - r + round, t.abs() - half + round, round)
+    }
+}
+
+/// Polygon `pts` (in u, v coordinates) in the plane through c, t thick, thinning to `edge` thick over the distance
+/// `bevel` from its cutting edges (`sharp`, one flag per side).
+pub struct Plate {
+    c: V3,
+    m: M3,
+    pts: Vec<(f64, f64)>,
+    t: f64,
+    edge: f64,
+    bevel: f64,
+    sharp: Vec<bool>,
+    round: f64,
+}
+
+impl Plate {
+    pub fn new(c: V3, u: V3, w: V3, pts: &[(f64, f64)], t: f64) -> Plate {
+        let (u, w) = (u.unit(), w.unit());
+        Plate { c, m: M3([u, w, u.cross(w)]), pts: pts.to_vec(), t, edge: t, bevel: 0.0, sharp: vec![true; pts.len()], round: 0.05 }
+    }
+    pub fn beveled(self, edge: f64, bevel: f64, sharp: &[bool]) -> Plate {
+        assert_eq!(sharp.len(), self.pts.len());
+        Plate { edge, bevel, sharp: sharp.to_vec(), ..self }
+    }
+    pub fn rounded(self, round: f64) -> Plate {
+        Plate { round, ..self }
+    }
+}
+
+impl Prim for Plate {
+    fn bbox(&self) -> (V3, V3) {
+        let e = V3::splat(0.5 * self.t + 0.1);
+        let at = self.pts.iter().map(|&(a, b)| self.c + self.m.0[0] * a + self.m.0[1] * b);
+        let (lo, hi) = at.fold((V3::splat(f64::INFINITY), V3::splat(-f64::INFINITY)), |b, q| (b.0.min(q), b.1.max(q)));
+        (lo - e, hi + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = self.m.inv(p - self.c);
+        let (mut d2, mut to_edge, mut inside) = (BIG, BIG, false);
+        for (i, &a) in self.pts.iter().enumerate() {
+            let b = self.pts[(i + 1) % self.pts.len()];
+            let (e, w) = ((b.0 - a.0, b.1 - a.1), (q[0] - a.0, q[1] - a.1));
+            let t = ((w.0 * e.0 + w.1 * e.1) / (e.0 * e.0 + e.1 * e.1)).clamp(0.0, 1.0);
+            let d = (w.0 - e.0 * t).hypot(w.1 - e.1 * t);
+            d2 = d2.min(d);
+            if self.sharp[i] {
+                to_edge = to_edge.min(d);
+            }
+            let sides = [q[1] >= a.1, q[1] < b.1, e.0 * w.1 - e.1 * w.0 > 0.0];
+            inside ^= sides == [true; 3] || sides == [false; 3];
+        }
+        let d2 = if inside { -d2 } else { d2 };
+        let mut half = 0.5 * self.t;
+        if self.bevel > 0.0 {
+            half = half.min(0.5 * self.edge + 0.5 * (self.t - self.edge) * (to_edge / self.bevel).clamp(0.0, 1.0));
+        }
+        round_edge(d2 + self.round, q[2].abs() - half + self.round, self.round)
+    }
+}
+
+/// Limb segment from a to b with an elliptical section that follows a profile of rows [t, half width, half depth, offset
+/// toward `front`]; both ends close in a cap, so consecutive segments meet without a ball (`MuscleSeg`, `_Seg`).
+pub struct MuscleSeg {
+    a: V3,
+    b: V3,
+    m: M3,
+    len: f64,
+    /// t, half width, half depth, offset
+    rows: [Vec<f64>; 4],
+    margin: f64,
+}
+
+impl MuscleSeg {
+    pub fn new(a: V3, b: V3, front: V3, profile: &[[f64; 4]], r_min: f64) -> MuscleSeg {
+        let len = (b - a).len();
+        let e = (b - a) / len;
+        let fr = front - e * front.dot(e);
+        let fr = if fr.len() > 1e-6 { fr.unit() } else { e.cross(v(1.0, 0.0, 0.0)).unit() };
+        let mut rows = spline_rows(profile, 6);
+        rows.sort_by(|x, y| x[0].total_cmp(&y[0]));
+        let col = |i: usize, least: f64| rows.iter().map(|r| r[i].max(least)).collect::<Vec<f64>>();
+        let none = f64::NEG_INFINITY;
+        let rows = [col(0, none), col(1, r_min), col(2, r_min), col(3, none)];
+        let margin = (0..rows[0].len()).map(|i| rows[1][i].max(rows[2][i] + rows[3][i].abs())).fold(0.0, f64::max) + 0.1;
+        MuscleSeg { a, b, m: M3([e.cross(fr), fr, e]), len, rows, margin }
+    }
+}
+
+impl Prim for MuscleSeg {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.margin);
+        (self.a.min(self.b) - m, self.a.max(self.b) + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = self.m.inv(p - self.a);
+        let t = (q[2] / self.len).clamp(0.0, 1.0);
+        let [w, d, o] = [1, 2, 3].map(|i| interp(t, &self.rows[0], &self.rows[i]));
+        let past = if q[2] < 0.0 { q[2] } else { (q[2] - self.len).max(0.0) };
+        let r = w.min(d);
+        (v(q[0] / w, (q[1] - o) / d, past / r).len() - 1.0) * r
+    }
+}
+
+/// Catmull-Rom curve through rows of N columns, n rows per span and the last one (`catmull`).
+pub fn spline_rows<const N: usize>(rows: &[[f64; N]], n: usize) -> Vec<[f64; N]> {
+    let m = rows.len();
+    let past = |a: [f64; N], b: [f64; N]| std::array::from_fn(|k| 2.0 * a[k] - b[k]);
+    let mut p = vec![past(rows[0], rows[1])];
+    p.extend(rows);
+    p.push(past(rows[m - 1], rows[m - 2]));
+    let mut out = Vec::new();
+    for q in p.windows(4) {
+        for i in 0..n {
+            out.push(catmull_at(q, i as f64 / n as f64));
+        }
+    }
+    out.push(rows[m - 1]);
+    out
+}
+
+/// The curve between the middle two of four rows, at t in 0..1.
+pub fn catmull_at<const N: usize>(q: &[[f64; N]], t: f64) -> [f64; N] {
+    std::array::from_fn(|k| {
+        let (a, b, c, d) = (q[0][k], q[1][k], q[2][k], q[3][k]);
+        0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t.powi(3))
+    })
+}

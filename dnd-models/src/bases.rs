@@ -127,3 +127,10 @@ pub fn textured_base(diam: f64, style: Style, seed: u64, cfg: &Cfg) -> Result<Ma
     }
     Ok(bevel_base(diam, cfg).union(&f.to_solid()?))
 }
+
+/// A textured base with the solids that stand on it, as one solid.
+pub fn on_base(cfg: &Cfg, diam: f64, style: Style, seed: u64, parts: &[Manifold]) -> Result<Manifold> {
+    let mut all = vec![textured_base(diam, style, seed, cfg)?];
+    all.extend(parts.iter().cloned());
+    Ok(Manifold::batch_union(&all))
+}

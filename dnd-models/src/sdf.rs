@@ -28,6 +28,18 @@ pub trait Prim: Send + Sync {
     }
 }
 
+impl Prim for Box<dyn Prim> {
+    fn bbox(&self) -> (V3, V3) {
+        (**self).bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        (**self).at(p)
+    }
+    fn pad(&self) -> f64 {
+        (**self).pad()
+    }
+}
+
 pub struct Sphere(pub V3, pub f64);
 
 impl Prim for Sphere {
@@ -56,6 +68,11 @@ impl Prim for Ellipsoid {
 
 /// Tapered capsule from a (radius ra) to b (radius rb); the radius runs along the projection.
 pub struct Cone(pub V3, pub V3, pub f64, pub f64);
+
+/// Capsule of one radius (`Cone(a, b, r)` in Python).
+pub fn rod(a: V3, b: V3, r: f64) -> Cone {
+    Cone(a, b, r, r)
+}
 
 impl Prim for Cone {
     fn bbox(&self) -> (V3, V3) {
@@ -205,6 +222,41 @@ pub fn sub(p: impl Prim + 'static, k: f64) -> Op {
     Op { cut: true, prim: Box::new(p), k }
 }
 
+/// The parts of a list, cut out instead of added.
+pub fn cuts(ops: Vec<Op>) -> Vec<Op> {
+    ops.into_iter().map(|o| Op { cut: true, ..o }).collect()
+}
+
+/// Parts given in a local frame: world = c + s * R * local (`Local`).
+#[derive(Clone, Copy)]
+pub struct Local {
+    pub c: V3,
+    pub r: M3,
+    pub s: f64,
+}
+
+impl Local {
+    pub fn p(&self, q: V3) -> V3 {
+        self.c + self.r * q * self.s
+    }
+    pub fn sphere(&self, q: V3, r: f64) -> Sphere {
+        Sphere(self.p(q), r * self.s)
+    }
+    pub fn ell(&self, q: V3, radii: V3, r: M3) -> Ellipsoid {
+        Ellipsoid(self.p(q), radii * self.s, self.r * r)
+    }
+    /// Ellipsoid along the axes of the frame.
+    pub fn ball(&self, q: V3, radii: V3) -> Ellipsoid {
+        self.ell(q, radii, M3::ID)
+    }
+    pub fn cone(&self, a: V3, b: V3, ra: f64, rb: f64) -> Cone {
+        Cone(self.p(a), self.p(b), ra * self.s, rb * self.s)
+    }
+    pub fn cuboid(&self, q: V3, e: V3, round: f64, r: M3) -> Cuboid {
+        Cuboid(self.p(q), e * self.s, round * self.s, self.r * r)
+    }
+}
+
 fn bounds(b: impl Iterator<Item = (V3, V3)>) -> (V3, V3) {
     b.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
 }
@@ -255,7 +307,22 @@ impl Field {
         self.update([0; 3], self.n, |p, d| f(p, f64::from(d)) as f32);
     }
 
-    fn apply(&mut self, prim: &dyn Prim, cut: bool, k: f64, reach: f64) {
+    /// d = d + f(point) where |d| < band: relief on the surface.
+    pub fn ripple(&mut self, band: f64, f: impl Fn(V3) -> f64 + Sync) {
+        self.map(|p, d| if d.abs() < band { d + f(p) } else { d });
+    }
+
+    /// Cut off everything below z.
+    pub fn floor(&mut self, z: f64) {
+        self.map(|p, d| d.max(z - p[2]));
+    }
+
+    /// Cut off everything farther than r from the Z axis.
+    pub fn within(&mut self, r: f64) {
+        self.map(|p, d| d.max(p[0].hypot(p[1]) - r));
+    }
+
+    pub(crate) fn apply(&mut self, prim: &dyn Prim, cut: bool, k: f64, reach: f64) {
         let (lo, hi) = prim.bbox();
         let m = 1.5 * k.max(reach) + 2.0 * self.h + prim.pad();
         let i0: [usize; 3] = std::array::from_fn(|i| (((lo[i] - m - self.lo[i]) / self.h).floor().max(0.0) as usize).min(self.n[i]));
@@ -279,6 +346,11 @@ impl Field {
     /// Cut one part now (`f.sub(prim, k)` in Python).
     pub fn sub(&mut self, prim: impl Prim, k: f64) {
         self.apply(&prim, true, k, 0.0);
+    }
+
+    /// Add or cut the parts one by one, as calls of `add` and `sub` (`for op, p, k in ops: f.apply(p, op, k)`).
+    pub fn apply_each(&mut self, ops: &[Op]) {
+        ops.iter().for_each(|o| self.apply(&*o.prim, o.cut, o.k, 0.0));
     }
 
     /// Apply the parts in order, each over a window wide enough for every later blend that touches it.
@@ -313,6 +385,16 @@ impl Field {
             s += w * f64::from(self.d[at]);
         }
         s
+    }
+
+    /// Outward unit normal at p by central differences.
+    pub fn normal(&self, p: V3) -> V3 {
+        let g = V3(M3::ID.0.map(|o| self.sample(p + o * self.h) - self.sample(p - o * self.h)));
+        if g.len() > 1e-9 {
+            g.unit()
+        } else {
+            V3([0.0, -1.0, 0.0])
+        }
     }
 
     /// The outermost surface met on the way from a point inside along a direction, at most `reach` mm away.
