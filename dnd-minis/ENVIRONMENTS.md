@@ -76,6 +76,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owl | `owl` | monster | S | srd |
+| Polar Bear | `polar_bear` | monster | L | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
@@ -174,6 +175,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -208,12 +210,14 @@ Figures tagged `any` are listed once, at the end.
 | Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tsuchigumo | `tsuchigumo` | monster | L | repo |
 | Umber Hulk | `umber_hulk` | monster | L | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Miner | `miner` | npc | M | assigned |
@@ -389,6 +393,7 @@ Figures tagged `any` are listed once, at the end.
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## ethereal-plane
 
@@ -474,6 +479,7 @@ Figures tagged `any` are listed once, at the end.
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -598,7 +604,9 @@ Figures tagged `any` are listed once, at the end.
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
+| Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
@@ -644,6 +652,7 @@ Figures tagged `any` are listed once, at the end.
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -739,6 +748,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tenome | `tenome` | monster | M | repo |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
+| Tiger | `tiger` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -770,6 +780,7 @@ Figures tagged `any` are listed once, at the end.
 | Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -891,6 +902,7 @@ Figures tagged `any` are listed once, at the end.
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -952,6 +964,7 @@ Figures tagged `any` are listed once, at the end.
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
+| Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Treant | `treant` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
@@ -1004,6 +1017,7 @@ Figures tagged `any` are listed once, at the end.
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
+| Librarian | `librarian` | npc | M | assigned |
 
 ## mountain
 
@@ -1139,6 +1153,7 @@ Figures tagged `any` are listed once, at the end.
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
@@ -1508,6 +1523,7 @@ Figures tagged `any` are listed once, at the end.
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Taffy Ooze | `candy_taffy_ooze` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
@@ -1709,6 +1725,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
@@ -1740,12 +1757,14 @@ Figures tagged `any` are listed once, at the end.
 | Stirge | `stirge` | monster | S | srd |
 | Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Troglodyte | `troglodyte` | monster | M | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Umber Hulk | `umber_hulk` | monster | L | repo |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wight | `wight` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wraith | `wraith` | monster | M | srd |
@@ -1872,6 +1891,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
+| Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
 | Tofu-kozo | `tofu_kozo` | monster | S | repo |
@@ -1893,7 +1913,9 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Beggar | `beggar` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
+| Butcher | `butcher` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
@@ -1903,6 +1925,7 @@ Figures tagged `any` are listed once, at the end.
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
@@ -1914,6 +1937,7 @@ Figures tagged `any` are listed once, at the end.
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 | Jailer | `jailer` | npc | M | assigned |
 | Knight | `knight` | npc | M | assigned |
+| Librarian | `librarian` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
@@ -1933,6 +1957,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## water
 
@@ -1968,6 +1993,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Seahorse | `giant_seahorse` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
@@ -1982,6 +2008,7 @@ Figures tagged `any` are listed once, at the end.
 | Kappa | `kappa` | monster | S | repo |
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |

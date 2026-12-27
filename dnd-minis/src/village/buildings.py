@@ -1252,7 +1252,7 @@ from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_RUINS))
 
-# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179)
+# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179), Felt-Making Yard (#180)
 from village.steppe_crafts import STEPPE_CRAFTS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_CRAFTS))
@@ -1331,6 +1331,11 @@ BUILDINGS.update(filled(ETH_HOMES))
 from village.eth_sacred import ETH_SACRED  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SACRED))
+
+# Ethereal Mist Village (#1496), batch 2: Wayfinder Beacon (#1503)
+from village.eth_spires import ETH_SPIRES  # noqa: E402
+
+BUILDINGS.update(filled(ETH_SPIRES))
 
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402

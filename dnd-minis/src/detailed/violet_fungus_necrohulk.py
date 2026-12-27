@@ -20,3 +20,22 @@ TAGS = {"category": "monster", "race": "violet fungus", "creature_type": "plant"
 
 def build():
     return rustmodel.build("violet_fungus_necrohulk")  # dnd-models/src/models/violet_fungus_necrohulk.rs
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/violet_fungus_necrohulk.py",
+#  "items": [
+#   {"id": "detail:violet_fungus_necrohulk", "name": "Violet Fungus Necrohulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 53.1, "preview": "dnd-minis/previews/detail/violet_fungus_necrohulk.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["plant"],
+#     "environment": ["caves", "underdark"],
+#     "features": ["beast ribcage", "bracket fungi", "grafted adventurer", "great cap for a head", "matted roots", "mycelium", "ox skull", "toadstool colony"],
+#     "gear": ["round shield", "sword", "torch"],
+#     "pose": ["stooped, a club of fused skulls raised for a slam, an adventurer screaming from its chest"],
+#     "race": ["violet fungus"],
+#     "role": ["brute"],
+#     "theme": ["mushroom"],
+#     "weapons": ["root fist", "skull club", "tendrils"]}}
+#  ]}
+# ///

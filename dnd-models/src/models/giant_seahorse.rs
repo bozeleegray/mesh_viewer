@@ -163,7 +163,7 @@ impl Prim for Skin {
 }
 
 /// Membrane fin on bony rays. Frame: x across, y outward, z along its foot of half length b.
-fn fin(l: Place, b: f64, len: f64, rays: f64, half: f64, fan: f64, wave: f64) -> impl Prim {
+fn fin(l: Local, b: f64, len: f64, rays: f64, half: f64, fan: f64, wave: f64) -> impl Prim {
     let e = b * (1.0 + fan) + 0.6;
     let c = l.p(0.0, len / 2.0, 0.0);
     let ext = l.r.extent(v(half + wave + 0.6, len / 2.0 + 1.6, e));
@@ -228,42 +228,42 @@ fn seahorse(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let (p, d, _) = body.at(9.1, 180.0);
     let (q, _, _) = body.at(7.3, 180.0);
     let along = (q - p).unit();
-    let l = Place::new(p + along * 2.0 - d * 0.5, basis(along, d), 1.0);
+    let l = Local::new(p + along * 2.0 - d * 0.5, basis(along, d), 1.0);
     o.push(add(fin(l, 3.5, 7.0, 8.0, cfg.pick(0.42, 0.55), 0.45, 0.7), 0.35));
 
     pouch(cfg, &body, o);
-    head(cfg, Place::new(at(8.0, 0.0, 46.6), basis(UP, -(fwd + left * 0.12).unit()) * rot(17.0, 0.0, 0.0), 1.0), o);
+    head(cfg, Local::new(at(8.0, 0.0, 46.6), basis(UP, -(fwd + left * 0.12).unit()) * rot(17.0, 0.0, 0.0), 1.0), o);
 }
 
 /// Brood pouch at the root of the tail, its mouth stretched by the young one looking out.
 fn pouch(cfg: &Cfg, b: &Body, o: &mut Vec<Op>) {
     let (p, d, _) = b.at(TRUNK_RINGS + 0.7, 0.0);
     let down = (b.at(TRUNK_RINGS + 2.2, 0.0).0 - b.at(TRUNK_RINGS - 0.8, 0.0).0).unit();
-    let l = Place::new(p - d * 0.3, basis(-down, d), 1.0); // y outward, z up along the belly
+    let l = Local::new(p - d * 0.3, basis(-down, d), 1.0); // y outward, z up along the belly
     let nz = Arc::new(Noise3::new(1.2, 1093));
     let wrinkle = move |q: V3| {
         let k = l.local(q);
         0.05 * (3.4 * k[2] + 1.2 * nz.at(q)).sin() * step(-0.5, 1.0, k[1]) + 0.07 * nz.at(q * 0.9)
     };
-    o.push(add(Displace(l.ell([0.0, 0.5, -0.3], [2.9, 2.6, 4.9], ID), wrinkle, 0.15), 0.7));
-    let m = Place::new(l.p(0.0, 2.35, 2.9), l.r * rot(38.0, 0.0, 0.0), 1.0); // z: out of the mouth
+    o.push(add(Displace(l.ell([0.0, 0.5, -0.3], [2.9, 2.6, 4.9]), wrinkle, 0.15), 0.7));
+    let m = Local::new(l.p(0.0, 2.35, 2.9), l.r * rot(38.0, 0.0, 0.0), 1.0); // z: out of the mouth
     let lip: Vec<V3> = linspace(0.0, TAU, 25).map(|a| m.p(1.55 * a.sin(), 1.35 * a.cos(), 0.35 + 0.18 * (2.0 * a).cos())).collect();
     o.push(add(Tube::new(&lip, &[0.5; 25], false), 0.35));
     o.push(sub(Ellipsoid(m.p(0.0, 0.0, 0.9), v(1.25, 1.05, 1.1), m.r), 0.12));
     // head and shoulders of the young one, one fin over the lip
-    let f = Place::new(m.p(0.0, 0.1, 2.3), basis(UP, -d) * rot(4.0, 0.0, 24.0), 1.12);
+    let f = Local::new(m.p(0.0, 0.1, 2.3), basis(UP, -d) * rot(4.0, 0.0, 24.0), 1.12);
     o.push(add(Cone(m.p(0.0, 0.0, -0.6), f.p(0.0, 0.5, -0.4), 0.85, 0.7), 0.1));
     fry_head(cfg, &f, o);
 }
 
-fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
+fn head(cfg: &Cfg, l: Local, o: &mut Vec<Op>) {
     let fine = !cfg.fdm;
     // skull, cheeks, tube snout with a small upturned mouth
-    o.push(add(l.ell([0.0, 0.0, 0.3], [2.45, 3.5, 2.95], ID), 0.9));
+    o.push(add(l.ell([0.0, 0.0, 0.3], [2.45, 3.5, 2.95]), 0.9));
     o.push(add(l.cone([0.0, 1.0, -0.6], [0.0, 2.6, -2.2], 2.6, 2.3), 0.9));
     o.push(add(l.cone([0.0, -2.0, 0.0], [0.0, -4.6, -0.85], 2.0, 1.45), 0.7));
     o.push(add(l.vine(&[[0.0, -3.8, -0.8], [0.0, -6.4, -1.25], [0.0, -8.8, -1.45], [0.0, -10.2, -1.4]], &[1.5, 1.18, 1.12, 1.4]), 0.35));
-    o.push(add(l.ell([0.0, -10.5, -1.75], [1.15, 1.0, 1.05], ID), 0.3));
+    o.push(add(l.ell([0.0, -10.5, -1.75], [1.15, 1.0, 1.05]), 0.3));
     o.push(sub(l.vine(&[[-1.3, -10.4, -1.05], [-0.75, -11.3, -1.35], [0.0, -11.6, -1.45], [0.75, -11.3, -1.35], [1.3, -10.4, -1.05]], &[0.16, 0.24, 0.28, 0.24, 0.16]), 0.08));
     if fine {
         for y in [-5.6, -6.7, -7.8, -8.9] {
@@ -273,7 +273,7 @@ fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
     }
     for s in SIDES {
         // gill cover with ribs fanning from the eye, the slit behind it
-        o.push(add(l.ell([s * 1.35, 1.3, -1.3], [1.45, 2.5, 2.25], rot(12.0, 0.0, s * 8.0)), 0.45));
+        o.push(add(l.ell_r([s * 1.35, 1.3, -1.3], [1.45, 2.5, 2.25], rot(12.0, 0.0, s * 8.0)), 0.45));
         if fine {
             for a in linspace(-62.0, 58.0, 7) {
                 let (sn, cs) = f64::to_radians(a).sin_cos();
@@ -287,7 +287,7 @@ fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
         let e = l.p(s * 1.95, -1.35, 0.75);
         let d = l.dir(s, -0.42, 0.18);
         let m = basis(d, l.dir(0.0, 0.0, 1.0));
-        o.push(add(Disc(e - d * 1.6, e + d * 0.35, 2.0, 1.4, 0.4), 0.5));
+        o.push(add(disc(e - d * 1.6, e + d * 0.35, 2.0, 1.4, 0.4), 0.5));
         o.push(add(Ring(e + d * 0.45, d, 1.1, cfg.pick(0.34, 0.42)), 0.15));
         if fine {
             o.push(add(Ring(e, d, 1.52, 0.2), 0.12));
@@ -299,15 +299,15 @@ fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
         o.push(add(l.cone([s * 1.7, 0.2, -2.7], [s * 2.35, 0.1, -4.4], 0.6, cfg.pick(0.26, 0.45)), 0.2));
         o.push(add(l.cone([s * 1.9, 1.6, 1.3], [s * 3.1, 2.4, 2.0], 0.55, cfg.pick(0.26, 0.45)), 0.2));
         // small fin behind the gill
-        let q = Place::new(l.p(s * 2.2, 3.3, -1.0), M3([l.dir(0.95, -s * 0.3, 0.0), l.dir(s * 0.45, 1.0, -0.1), l.dir(0.0, 0.0, 1.0)]), 1.0);
+        let q = Local::new(l.p(s * 2.2, 3.3, -1.0), M3([l.dir(0.95, -s * 0.3, 0.0), l.dir(s * 0.45, 1.0, -0.1), l.dir(0.0, 0.0, 1.0)]), 1.0);
         let y = (q.r.0[1] - q.r.0[2] * q.r.0[1].dot(q.r.0[2])).unit();
-        let q = Place { r: M3([y.cross(q.r.0[2]), y, q.r.0[2]]), ..q };
+        let q = Local { r: M3([y.cross(q.r.0[2]), y, q.r.0[2]]), ..q };
         o.push(add(fin(q, 1.5, 3.4, 5.0, cfg.pick(0.36, 0.5), 0.4, 0.2), 0.2));
     }
     o.push(add(l.cone([0.0, -3.0, 1.3], [0.0, -3.9, 2.5], 0.6, cfg.pick(0.28, 0.45)), 0.25)); // nose spine
 
     // coronet: a waisted stalk opening into five points
-    let c = Place::new(l.p(0.0, 0.9, 2.6), l.r * rot(-14.0, 0.0, 0.0), 1.0);
+    let c = Local::new(l.p(0.0, 0.9, 2.6), l.r * rot(-14.0, 0.0, 0.0), 1.0);
     o.push(add(c.cone([0.0, 0.0, -0.3], [0.0, 0.0, 1.9], 1.55, 1.05), 0.5));
     o.push(add(c.disc([0.0, 0.0, 1.5], [0.0, 0.0, 2.8], 1.15, 1.6, 0.3), 0.3));
     for i in 0..5 {
@@ -316,7 +316,7 @@ fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
         o.push(add(c.vine(&[q(1.0, 2.0), q(1.75, 3.1), q(2.35, 4.7)], &[0.62, 0.55, cfg.pick(0.28, 0.46)]), 0.15));
         o.push(add(c.cone(q(1.35, 1.0), q(2.15, 1.35), 0.4, cfg.pick(0.24, 0.45)), 0.12));
     }
-    o.push(sub(c.ell([0.0, 0.0, 3.2], [1.0, 1.0, 0.75], ID), 0.2));
+    o.push(sub(c.ell([0.0, 0.0, 3.2], [1.0, 1.0, 0.75]), 0.2));
     // skin fronds down the nape
     let r0 = cfg.pick(0.42, 0.52);
     let r1 = cfg.pick(0.32, 0.47);
@@ -336,19 +336,19 @@ fn head(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
     let mut path: Vec<V3> = ring.into_iter().rev().collect();
     path.extend([q(-1.2, -0.9, 2.3), q(-0.6, -1.35, 3.4), q(0.2, -1.1, 4.7), q(0.25, -0.5, 5.9)]);
     path.reverse();
-    let f = Place::new(q(0.2, -0.75, 7.0), l.r * rot(-6.0, 0.0, -38.0), 1.1);
+    let f = Local::new(q(0.2, -0.75, 7.0), l.r * rot(-6.0, 0.0, -38.0), 1.1);
     fry(cfg, &path, &f, o);
 }
 
 // ---------------------------------------------------------------- the young
-fn fry_head(cfg: &Cfg, l: &Place, o: &mut Vec<Op>) {
-    o.push(add(l.ell([0.0, 0.0, 0.0], [0.78, 1.0, 0.85], ID), 0.2));
+fn fry_head(cfg: &Cfg, l: &Local, o: &mut Vec<Op>) {
+    o.push(add(l.ell([0.0, 0.0, 0.0], [0.78, 1.0, 0.85]), 0.2));
     o.push(add(l.cone([0.0, -0.6, -0.15], [0.0, -2.05, -0.45], 0.55, 0.42), 0.15));
-    o.push(add(l.ball([0.0, -2.15, -0.45], 0.47), 0.08));
+    o.push(add(l.sphere([0.0, -2.15, -0.45], 0.47), 0.08));
     for s in SIDES {
-        o.push(add(l.ball([s * 0.6, -0.42, 0.22], 0.42), 0.04));
+        o.push(add(l.sphere([s * 0.6, -0.42, 0.22], 0.42), 0.04));
         if !cfg.fdm {
-            o.push(sub(l.ball([s * 0.98, -0.55, 0.25], 0.17), 0.03));
+            o.push(sub(l.sphere([s * 0.98, -0.55, 0.25], 0.17), 0.03));
         }
     }
     for (x, y, z) in [(0.0, 0.25, 1.75), (-0.5, 0.5, 1.5), (0.5, 0.5, 1.5)] {
@@ -357,7 +357,7 @@ fn fry_head(cfg: &Cfg, l: &Place, o: &mut Vec<Op>) {
 }
 
 /// Small seahorse along a path from the neck to the tip of the tail, the head at its own place.
-fn fry(cfg: &Cfg, path: &[V3], head: &Place, o: &mut Vec<Op>) {
+fn fry(cfg: &Cfg, path: &[V3], head: &Local, o: &mut Vec<Op>) {
     let p = spline(path, 5);
     let n = p.len();
     let mut s = 0.0;
@@ -400,8 +400,8 @@ fn sand(h: f64, r_top: f64) -> Op {
 
 /// Fluted shaft on its molded foot, broken off, with a second drum joint and chips out of the arrises.
 fn column(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
-    let l = Place::new(COLUMN + UP * h, rot(-3.0, 2.0, 0.0), 1.0);
-    o.push(add(l.cuboid([0.0, 0.0, 0.2], [5.1, 5.1, 1.0], 0.25, rot(0.0, 0.0, 21.0)), 0.0));
+    let l = Local::new(COLUMN + UP * h, rot(-3.0, 2.0, 0.0), 1.0);
+    o.push(add(l.cuboid_r([0.0, 0.0, 0.2], [5.1, 5.1, 1.0], 0.25, rot(0.0, 0.0, 21.0)), 0.0));
     let (nz, n2) = (Noise3::new(2.2, 931), Noise2::new(3.4, 932));
     let flutes = cfg.pick(16.0, 12.0);
     let f = move |p: V3| {
@@ -421,7 +421,7 @@ fn column(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
 /// What fell off it: a drum, the capital with its scrolls; a jar.
 fn ruins(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     // drum on its side
-    let l = Place::new(v(-8.4, 14.2, h + 2.7), rot(90.0, 0.0, 62.0), 1.0);
+    let l = Local::new(v(-8.4, 14.2, h + 2.7), rot(90.0, 0.0, 62.0), 1.0);
     let nz = Noise3::new(2.0, 933);
     let f = move |p: V3| {
         let q = l.local(p);
@@ -434,15 +434,15 @@ fn ruins(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     o.push(add(Func(f, l.c - V3::splat(5.4), l.c + V3::splat(5.4)), 0.1));
 
     // Ionic capital, upside up and half sunk
-    let c = Place::new(v(13.6, -6.6, h + 2.3), rot(-34.0, -9.0, -24.0), 1.0);
-    o.push(add(c.cuboid([0.0, 0.0, 2.1], [4.1, 3.0, 0.5], 0.12, ID), 0.0));
-    o.push(add(c.cuboid([0.0, 0.0, 1.0], [3.4, 2.4, 0.8], 0.2, ID), 0.1));
+    let c = Local::new(v(13.6, -6.6, h + 2.3), rot(-34.0, -9.0, -24.0), 1.0);
+    o.push(add(c.cuboid([0.0, 0.0, 2.1], [4.1, 3.0, 0.5], 0.12), 0.0));
+    o.push(add(c.cuboid([0.0, 0.0, 1.0], [3.4, 2.4, 0.8], 0.2), 0.1));
     o.push(add(c.disc([0.0, 0.0, -2.2], [0.0, 0.0, 0.7], 2.4, 2.6, 0.2), 0.1));
-    o.push(sub(c.cuboid([0.0, 0.0, 2.6], [0.8, 0.8, 0.7], 0.05, ID), 0.05)); // dowel hole
-    o.push(sub(c.cuboid([3.9, 2.9, 2.4], [1.3, 0.9, 1.2], 0.1, rot(20.0, 0.0, 40.0)), 0.1)); // broken corner
+    o.push(sub(c.cuboid([0.0, 0.0, 2.6], [0.8, 0.8, 0.7], 0.05), 0.05)); // dowel hole
+    o.push(sub(c.cuboid_r([3.9, 2.9, 2.4], [1.3, 0.9, 1.2], 0.1, rot(20.0, 0.0, 40.0)), 0.1)); // broken corner
     for i in 0..cfg.pick(9.0, 7.0) as usize {
         let x = -2.0 + 4.0 * i as f64 / (cfg.pick(9.0, 7.0) - 1.0);
-        o.push(add(c.ell([x, -2.45, 0.55], [cfg.pick(0.3, 0.42), 0.45, 0.6], ID), 0.05)); // egg molding
+        o.push(add(c.ell([x, -2.45, 0.55], [cfg.pick(0.3, 0.42), 0.45, 0.6]), 0.05)); // egg molding
     }
     for sx in SIDES {
         o.push(add(c.disc([sx * 3.3, -2.35, -0.1], [sx * 3.3, 2.35, -0.1], 1.75, 1.75, 0.2), 0.1));
@@ -455,12 +455,12 @@ fn ruins(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
                 .collect();
             let end = if cfg.fdm { 24 } else { 40 };
             o.push(add(Tube::new(&scroll[..end], &vec![cfg.pick(0.27, 0.36); end], false), 0.06));
-            o.push(add(c.ball([sx * 3.3, sy * 2.4, -0.1], 0.42), 0.05));
+            o.push(add(c.sphere([sx * 3.3, sy * 2.4, -0.1], 0.42), 0.05));
         }
     }
 
     // amphora, half buried, sand running out of the mouth
-    let a = Place::new(v(-13.2, -9.6, h + 2.2), rot(0.0, 74.0, 32.0), 1.0); // z: toward the mouth
+    let a = Local::new(v(-13.2, -9.6, h + 2.2), rot(0.0, 74.0, 32.0), 1.0); // z: toward the mouth
     let prof = Profile(vec![
         [-5.6, 0.55, 0.55, 0.0, 0.0], [-4.4, 1.3, 1.3, 0.0, 0.0], [-2.0, 2.55, 2.55, 0.0, 0.0], [0.8, 3.0, 3.0, 0.0, 0.0],
         [2.8, 2.3, 2.3, 0.0, 0.0], [3.9, 1.25, 1.25, 0.0, 0.0], [5.4, 1.1, 1.1, 0.0, 0.0], [5.6, 1.5, 1.5, 0.0, 0.0], [6.1, 1.6, 1.6, 0.0, 0.0],
@@ -489,8 +489,8 @@ fn ruins(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
 fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let mut rng = Rng::new(1094);
     // sea fan: one flat, forking lattice, grown from a rock
-    let l = Place::new(v(-14.6, 3.2, h), rot(0.0, 0.0, 24.0), 1.0);
-    o.push(add(Displace(l.ell([0.0, 0.2, 0.7], [3.4, 2.5, 1.9], ID), relief(&Arc::new(Noise3::new(1.3, 940)), 0.3, V3::splat(1.0)), 0.35), 0.2));
+    let l = Local::new(v(-14.6, 3.2, h), rot(0.0, 0.0, 24.0), 1.0);
+    o.push(add(Displace(l.ell([0.0, 0.2, 0.7], [3.4, 2.5, 1.9]), relief(&Arc::new(Noise3::new(1.3, 940)), 0.3, V3::splat(1.0)), 0.35), 0.2));
     let mut tips = vec![([0.0, 0.0, 1.5], 0.0f64, 1.05f64, 0)];
     let mut top = l.p(0.0, 0.0, 12.0);
     while let Some((p, a, r, n)) = tips.pop() {
@@ -517,24 +517,24 @@ fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let mut path: Vec<V3> = linspace(0.0, 1.75, 14).map(|t| q(0.75 * (t * TAU).cos(), 0.75 * (t * TAU).sin(), -2.1 + 1.0 * t)).collect();
     path.extend([q(-0.2, -1.2, 0.5), q(-0.1, -1.6, 1.7), q(0.1, -1.1, 3.0), q(0.2, -0.4, 4.1)]);
     path.reverse();
-    fry(cfg, &path, &Place::new(q(0.25, -0.6, 5.2), rot(0.0, 0.0, 42.0), 1.1), o);
+    fry(cfg, &path, &Local::new(q(0.25, -0.6, 5.2), rot(0.0, 0.0, 42.0), 1.1), o);
 
     // brain coral
-    let b = Place::new(v(-4.6, -16.2, h + 0.4), ID, 1.0);
+    let b = Local::new(v(-4.6, -16.2, h + 0.4), ID, 1.0);
     let (nz, amp) = (Noise3::new(1.35, 941), cfg.pick(0.42, 0.34));
     let maze = move |p: V3| {
         let q = (p + V3::splat(0.5 * nz.at(p * 0.45))) * 2.35;
         let g = q[0].sin() * q[1].cos() + q[1].sin() * q[2].cos() + q[2].sin() * q[0].cos();
         amp * (1.0 - 1.9 * g.abs()).max(-0.4)
     };
-    o.push(add(Displace(b.ell([0.0, 0.0, 0.7], [4.0, 3.3, 3.0], rot(0.0, 0.0, 20.0)), maze, 0.45), 0.1));
+    o.push(add(Displace(b.ell_r([0.0, 0.0, 0.7], [4.0, 3.3, 3.0], rot(0.0, 0.0, 20.0)), maze, 0.45), 0.1));
     // tube sponges
     for (x, y, len, r, dx, dy) in [(17.2, 4.6, 7.6, 1.45, 0.12, 0.1), (19.2, 1.8, 5.2, 1.25, 0.25, -0.12), (15.6, 7.6, 5.6, 1.3, -0.1, 0.2), (19.0, 6.4, 3.8, 1.1, 0.25, 0.15)] {
         let a = v(x, y, h + 0.2);
         let d = v(dx, dy, 1.0).unit();
         let e = a + d * len;
         o.push(add(vine(&[a, a + d * (len * 0.4) + v(0.25, 0.1, 0.0), e], &[r * 1.15, r * 0.85, r]), 0.25));
-        o.push(add(Disc(e - d * 0.6, e + d * 0.75, r, r * 1.06, 0.25), 0.1));
+        o.push(add(disc(e - d * 0.6, e + d * 0.75, r, r * 1.06, 0.25), 0.1));
         let bore = cfg.pick(1.0, 0.55);
         o.push(sub(Cone(e - d * 1.2, e + d * 1.6, r * 0.42 * bore, r * 0.68 * bore), 0.12));
         if !cfg.fdm {
@@ -575,12 +575,12 @@ fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let mut path: Vec<V3> = linspace(0.0, 1.5, 12).map(|t| q(0.85 * (t * TAU).cos(), 0.85 * (t * TAU).sin(), -1.4 + 1.1 * t)).collect();
     path.extend([q(-1.5, -0.8, 0.9), q(-2.2, -1.2, 2.2), q(-1.9, -1.2, 3.6), q(-1.2, -0.9, 4.7)]);
     path.reverse();
-    fry(cfg, &path, &Place::new(q(-1.0, -1.2, 5.8), rot(0.0, 0.0, -28.0), 1.1), o);
+    fry(cfg, &path, &Local::new(q(-1.0, -1.2, 5.8), rot(0.0, 0.0, -28.0), 1.1), o);
 
-    helmet(cfg, Place::new(v(-2.6, -9.0, h + 2.3), rot(-22.0, 17.0, -16.0), 1.0), o);
+    helmet(cfg, Local::new(v(-2.6, -9.0, h + 2.3), rot(-22.0, 17.0, -16.0), 1.0), o);
     // starfish, scallop, pebbles
-    let s = Place::new(v(5.6, -15.8, h + 1.1), rot(-6.0, 5.0, 12.0), 1.0);
-    o.push(add(s.ell([0.0, 0.0, 0.05], [1.25, 1.25, 0.75], ID), 0.2));
+    let s = Local::new(v(5.6, -15.8, h + 1.1), rot(-6.0, 5.0, 12.0), 1.0);
+    o.push(add(s.ell([0.0, 0.0, 0.05], [1.25, 1.25, 0.75]), 0.2));
     for i in 0..5 {
         let a = TAU * i as f64 / 5.0 + 0.3;
         let q = |r: f64, z: f64, t: f64| [r * (a + t).cos(), r * (a + t).sin(), z];
@@ -588,11 +588,11 @@ fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         if !cfg.fdm {
             for k in 0..6 {
                 let r = 0.5 + 0.52 * k as f64;
-                o.push(add(s.ball(q(r, 1.0 - 0.135 * k as f64, 0.03 * k as f64), 0.23), 0.04));
+                o.push(add(s.sphere(q(r, 1.0 - 0.135 * k as f64, 0.03 * k as f64), 0.23), 0.04));
             }
         }
     }
-    let c = Place::new(v(14.6, -15.6, h + 0.6), rot(16.0, 0.0, -28.0), 1.0);
+    let c = Local::new(v(14.6, -15.6, h + 0.6), rot(16.0, 0.0, -28.0), 1.0);
     let ribs = cfg.pick(9.0, 7.0);
     let shell = move |p: V3| {
         let q = c.local(p);
@@ -604,7 +604,7 @@ fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         smax((q[2] - dome) * 0.75, ((r - edge) * 0.8).max((a.abs() - 1.05) * r * 0.8).max(-q[2] - 1.2), 0.15)
     };
     o.push(add(Func(shell, c.c - V3::splat(4.6), c.c + V3::splat(4.6)), 0.05));
-    o.push(add(c.cuboid([0.0, -1.75, 0.25], [1.25, 0.5, 0.4], 0.15, ID), 0.1));
+    o.push(add(c.cuboid([0.0, -1.75, 0.25], [1.25, 0.5, 0.4], 0.15), 0.1));
     let mut rng = Rng::new(1095);
     for _ in 0..16 {
         let (a, r) = (rng.uniform(0.0, TAU), rng.uniform(15.0, 22.0));
@@ -617,16 +617,16 @@ fn reef(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
 }
 
 /// Bronze helmet with cheek pieces and a crest, left by some diver.
-fn helmet(cfg: &Cfg, l: Place, o: &mut Vec<Op>) {
-    o.push(add(l.ell([0.0, 0.1, 0.3], [2.45, 2.95, 2.75], ID), 0.05));
+fn helmet(cfg: &Cfg, l: Local, o: &mut Vec<Op>) {
+    o.push(add(l.ell([0.0, 0.1, 0.3], [2.45, 2.95, 2.75]), 0.05));
     o.push(add(l.cone([0.0, 0.2, 0.0], [0.0, 0.5, -2.4], 2.35, 2.25), 0.3));
-    o.push(add(l.ell([0.0, 1.9, -2.5], [2.3, 1.7, cfg.pick(0.55, 0.75)], rot(-18.0, 0.0, 0.0)), 0.25)); // neck guard
+    o.push(add(l.ell_r([0.0, 1.9, -2.5], [2.3, 1.7, cfg.pick(0.55, 0.75)], rot(-18.0, 0.0, 0.0)), 0.25)); // neck guard
     for s in SIDES {
-        o.push(add(l.cuboid([s * 1.35, -1.75, -1.75], [0.85, 0.85, 1.75], 0.4, rot(-8.0, 0.0, s * 28.0)), 0.3)); // cheek piece
-        o.push(sub(l.ell([s * 1.02, -2.75, 0.0], [0.72, 1.1, 0.48], rot(0.0, s * 14.0, 0.0)), 0.08)); // eye
+        o.push(add(l.cuboid_r([s * 1.35, -1.75, -1.75], [0.85, 0.85, 1.75], 0.4, rot(-8.0, 0.0, s * 28.0)), 0.3)); // cheek piece
+        o.push(sub(l.ell_r([s * 1.02, -2.75, 0.0], [0.72, 1.1, 0.48], rot(0.0, s * 14.0, 0.0)), 0.08)); // eye
         o.push(add(l.vine(&[[s * 0.35, -2.95, 0.75], [s * 1.15, -2.7, 0.85], [s * 1.95, -1.95, 0.45]], &[cfg.pick(0.24, 0.34)]), 0.1)); // brow
     }
-    o.push(sub(l.cuboid([0.0, -2.6, -2.0], [0.42, 1.4, 1.6], 0.15, ID), 0.1));
+    o.push(sub(l.cuboid([0.0, -2.6, -2.0], [0.42, 1.4, 1.6], 0.15), 0.1));
     o.push(add(l.cone([0.0, -2.85, 0.7], [0.0, -3.1, -1.1], 0.38, 0.45), 0.1)); // nose guard
     let ribs = !cfg.fdm;
     let crest = move |p: V3| {

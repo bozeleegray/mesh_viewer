@@ -7,6 +7,7 @@
 //! a dropped torch.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+use crate::kits::figure::bone;
 use crate::kits::person;
 use crate::kits::sculpt::*;
 use crate::noise::{Noise2, Noise3};
@@ -82,7 +83,7 @@ fn rough(seed: u64, a: f64, b: f64) -> impl Fn(V3) -> f64 + Send + Sync + 'stati
 
 fn trunk(h: f64) -> Op {
     let q = |x: f64, y: f64, z: f64| v(x, y, z + h);
-    let lumps = Blend(
+    let lumps = Union(
         vec![
             Box::new(Ellipsoid(q(0.0, 3.0, 14.6), v(8.6, 7.4, 6.6), ID)),
             Box::new(Ellipsoid(q(0.0, 1.0, 21.5), v(9.6, 8.4, 8.0), rot(12.0, 0.0, 0.0))),
@@ -189,7 +190,7 @@ fn matting(cfg: &Cfg, skin: &Skin, o: &mut Vec<Op>) {
         let t = basis(n, UP);
         let a = f64::to_radians(tilt);
         let d = (n * 0.75 + t.0[0] * a.sin() + t.0[1] * a.cos() * 0.6).unit();
-        o.extend(person::bone(cfg, p - d * 2.0, p + d * len * 0.62, 0.5, 1.0));
+        bone(cfg, o, p - d * 2.0, p + d * len * 0.62, cfg.r_haft(0.5));
     }
 }
 
@@ -197,17 +198,17 @@ fn matting(cfg: &Cfg, skin: &Skin, o: &mut Vec<Op>) {
 fn leaf(cfg: &Cfg, c: V3, dir: V3, n: V3, s: f64, o: &mut Vec<Op>) {
     let d = (dir - n * dir.dot(n) + n * 0.12).unit();
     let m = basis(d, n); // b: off the surface, c: along the leaf
-    let l = Place::new(c, m, s);
+    let l = Local::new(c, m, s);
     let t = cfg.pick(0.38, 0.52) / s;
-    o.push(add(l.ell([0.0, 0.0, 0.0], [0.95, t, 1.6], ID), 0.1));
+    o.push(add(l.ell([0.0, 0.0, 0.0], [0.95, t, 1.6]), 0.1));
     if !cfg.fdm {
         o.push(sub(l.cone([0.0, 0.42 / s, -1.3], [0.0, 0.42 / s, 1.3], 0.24, 0.17), 0.05));
     }
 }
 
 fn belly(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
-    let l = Place::new(v(-4.4, -4.4, 16.6 + h), rot(0.0, 0.0, -24.0), 1.0);
-    o.push(sub(l.ell([0.0, -1.6, 0.0], [4.1, 4.4, 5.0], ID), 0.7));
+    let l = Local::new(v(-4.4, -4.4, 16.6 + h), rot(0.0, 0.0, -24.0), 1.0);
+    o.push(sub(l.ell([0.0, -1.6, 0.0], [4.1, 4.4, 5.0]), 0.7));
     // what it has eaten
     o.extend(person::skull(cfg, l.p(0.4, 0.5, -2.2), l.r * rot(-8.0, 10.0, 14.0), 0.95, false));
     for (x, z, r, len) in [(-2.4, 0.0, 1.35, 1.6), (2.5, 0.9, 1.2, 1.2), (-0.4, 1.6, 1.5, 1.4), (-2.6, -2.6, 1.0, 1.3)] {
@@ -233,13 +234,13 @@ fn belly(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
 fn relics(cfg: &Cfg, skin: &Skin, o: &mut Vec<Op>) {
     // ox skull on the left shoulder
     let (p, n) = skin.at(66.0, 40.0);
-    ox_skull(cfg, &Place::new(p + n * 1.0 + v(1.4, -1.6, 0.8), facing(v(0.5, -0.86, -0.22), v(0.3, 0.0, 1.0)), 0.98), o);
+    ox_skull(cfg, &Local::new(p + n * 1.0 + v(1.4, -1.6, 0.8), facing(v(0.5, -0.86, -0.22), v(0.3, 0.0, 1.0)), 0.98), o);
 
     // round shield, rim and boss, over the right hip
     let (p, n) = skin.at(-104.0, -30.0);
     let d = (n + UP * 0.35).unit();
     let m = basis(d, UP);
-    let l = Place::new(p + d * 0.6, m, 1.0);
+    let l = Local::new(p + d * 0.6, m, 1.0);
     o.push(add(l.disc([0.0, 0.0, -0.9], [0.0, 0.0, 0.35], 4.3, 4.3, 0.15), 0.1));
     if !cfg.fdm {
         for x in [-2.6, -1.3, 0.0, 1.3, 2.6] {
@@ -247,19 +248,19 @@ fn relics(cfg: &Cfg, skin: &Skin, o: &mut Vec<Op>) {
         }
     }
     o.push(add(crate::sdf::Ring(l.p(0.0, 0.0, 0.3), d, 4.1, cfg.pick(0.42, 0.55)), 0.05));
-    o.push(add(l.ell([0.0, 0.0, 0.3], [1.35, 1.35, 1.1], ID), 0.08));
+    o.push(add(l.ell([0.0, 0.0, 0.3], [1.35, 1.35, 1.1]), 0.08));
     for i in 0..10 {
         let a = TAU * i as f64 / 10.0;
-        o.push(add(l.ball([4.1 * a.cos(), 4.1 * a.sin(), 0.62], cfg.pick(0.25, 0.4)), 0.05));
+        o.push(add(l.sphere([4.1 * a.cos(), 4.1 * a.sin(), 0.62], cfg.pick(0.25, 0.4)), 0.05));
     }
     o.push(sub(l.cone([-3.4, 3.6, 1.0], [-1.6, 1.9, 0.6], 0.55, 0.12), 0.08)); // hewn
 
     // sword, run through its right breast
     let (p, n) = skin.at(-52.0, 12.0);
     let d = (n + UP * 0.25).unit();
-    let l = Place::new(p + d * 2.6, basis(d, UP), 1.0);
+    let l = Local::new(p + d * 2.6, basis(d, UP), 1.0);
     let t = cfg.pick(0.32, 0.5);
-    o.push(add(l.cuboid([0.0, 0.0, -1.0], [0.8, t, 3.6], 0.1, ID), 0.04));
+    o.push(add(l.cuboid([0.0, 0.0, -1.0], [0.8, t, 3.6], 0.1), 0.04));
     if !cfg.fdm {
         for s in SIDES {
             o.push(sub(l.cone([0.0, s * 0.42, -4.0], [0.0, s * 0.42, 2.4], 0.2, 0.2), 0.05)); // fuller
@@ -282,27 +283,27 @@ fn relics(cfg: &Cfg, skin: &Skin, o: &mut Vec<Op>) {
     o.extend(person::open_hand(cfg, p + d * 3.7, d, v(0.0, -0.6, 0.8), 1.05, 0.5, 0.45, true));
     let (p, n) = skin.at(-158.0, -44.0);
     let d = (n + v(0.0, 0.0, 0.15)).unit();
-    let l = Place::new(p + d * 1.2, facing(v(0.2, 0.3, -1.0), d), 0.92); // Z of the frame: out along the shin
+    let l = Local::new(p + d * 1.2, facing(v(0.2, 0.3, -1.0), d), 0.92); // Z of the frame: out along the shin
     o.push(add(l.cone([0.0, 0.0, -3.0], [0.0, 0.0, 1.4], 1.25, 1.15), 0.3));
-    o.push(add(l.ell([0.0, -0.6, 1.9], [1.1, 1.7, 1.05], ID), 0.4));
-    o.push(add(l.ell([0.0, -2.3, 2.1], [1.05, 1.3, 0.8], ID), 0.4));
-    o.push(add(l.cuboid([0.0, -1.2, 2.95], [1.1, 2.4, 0.22], 0.15, ID), 0.12));
-    o.push(add(l.cuboid([0.0, 0.75, 3.15], [0.95, 0.6, 0.35], 0.12, ID), 0.08));
+    o.push(add(l.ell([0.0, -0.6, 1.9], [1.1, 1.7, 1.05]), 0.4));
+    o.push(add(l.ell([0.0, -2.3, 2.1], [1.05, 1.3, 0.8]), 0.4));
+    o.push(add(l.cuboid([0.0, -1.2, 2.95], [1.1, 2.4, 0.22], 0.15), 0.12));
+    o.push(add(l.cuboid([0.0, 0.75, 3.15], [0.95, 0.6, 0.35], 0.12), 0.08));
 }
 
-fn ox_skull(cfg: &Cfg, l: &Place, o: &mut Vec<Op>) {
-    o.push(add(l.ell([0.0, 0.5, 0.2], [1.95, 1.9, 1.5], ID), 0.4));
+fn ox_skull(cfg: &Cfg, l: &Local, o: &mut Vec<Op>) {
+    o.push(add(l.ell([0.0, 0.5, 0.2], [1.95, 1.9, 1.5]), 0.4));
     o.push(add(l.cone([0.0, -0.6, 0.1], [0.0, -4.7, -0.9], 1.5, 0.95), 0.35));
-    o.push(add(l.ell([0.0, -5.3, -1.05], [1.2, 0.85, 0.6], ID), 0.3));
+    o.push(add(l.ell([0.0, -5.3, -1.05], [1.2, 0.85, 0.6]), 0.3));
     o.push(add(l.cone([0.0, -0.8, 1.05], [0.0, -4.4, 0.1], 0.5, 0.35), 0.35));
     for s in SIDES {
-        o.push(add(l.ell([s * 1.65, -0.9, 0.35], [0.6, 1.05, 0.95], ID), 0.3));
+        o.push(add(l.ell([s * 1.65, -0.9, 0.35], [0.6, 1.05, 0.95]), 0.3));
         o.push(add(l.cone([s * 1.75, -1.4, -0.5], [s * 1.0, -4.0, -1.1], 0.5, 0.4), 0.25));
-        o.push(sub(l.ball([s * 2.1, -1.35, 0.4], 0.72), 0.1));
+        o.push(sub(l.sphere([s * 2.1, -1.35, 0.4], 0.72), 0.1));
         o.push(sub(l.cone([s * 0.45, -4.7, 0.15], [s * 0.42, -5.9, -0.45], 0.24, 0.36), 0.08));
         for i in 0..cfg.pick(5.0, 3.0) as usize {
             let y = -1.9 - i as f64 * cfg.pick(0.5, 0.85);
-            o.push(add(l.ell([s * (1.05 + 0.08 * (y + 3.9)), y, -1.35], [cfg.pick(0.32, 0.5), cfg.pick(0.24, 0.42), 0.45], ID), 0.04));
+            o.push(add(l.ell([s * (1.05 + 0.08 * (y + 3.9)), y, -1.35], [cfg.pick(0.32, 0.5), cfg.pick(0.24, 0.42), 0.45]), 0.04));
         }
         let horn = [[s * 1.5, 0.9, 1.0], [s * 3.2, 1.0, 1.35], [s * 4.7, 0.3, 2.3], [s * 5.1, -0.9, 3.9]];
         o.push(add(l.vine(&horn, &[1.0, 0.9, 0.68, 0.42]), 0.12));
@@ -356,9 +357,9 @@ fn captive(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         let x = (v(1.0, 0.15, 0.0) - d * v(1.0, 0.15, 0.0).dot(d)).unit();
         M3([x, d.cross(x), d]) // -Y: its chest
     };
-    let l = Place::new(w, m, 1.0);
+    let l = Local::new(w, m, 1.0);
     // lip of the heap closing round the waist
-    o.push(add(Displace(l.ell([0.0, 0.3, -0.6], [4.4, 3.6, 2.2], ID), rough(1062, 0.6, 0.45), 0.9), 1.2));
+    o.push(add(Displace(l.ell([0.0, 0.3, -0.6], [4.4, 3.6, 2.2]), rough(1062, 0.6, 0.45), 0.9), 1.2));
     // quilted coat
     let quilt = move |p: V3| {
         let q = l.local(p);
@@ -366,10 +367,10 @@ fn captive(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         let g = |t: f64| (1.0 - (t * 1.7).cos().abs()).powi(3);
         -0.17 * g(a).max(g(b))
     };
-    let coat = Blend(
+    let coat = Union(
         vec![
-            Box::new(l.ell([0.0, 0.0, 0.9], [2.75, 1.95, 2.8], ID)),
-            Box::new(l.ell([0.0, -0.1, 4.6], [3.15, 2.15, 2.9], ID)),
+            Box::new(l.ell([0.0, 0.0, 0.9], [2.75, 1.95, 2.8])),
+            Box::new(l.ell([0.0, -0.1, 4.6], [3.15, 2.15, 2.9])),
             Box::new(l.cone([-2.5, 0.1, 6.2], [2.5, 0.1, 6.2], 1.45, 1.45)),
         ],
         1.0,
@@ -382,16 +383,16 @@ fn captive(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     for k in [-0.42, 0.0, 0.42] {
         o.push(add(l.vine(&strap.map(|q| [q[0] + 0.55 * k, q[1], q[2] + 0.8 * k]), &[0.36, 0.36]), 0.2));
     }
-    o.push(add(l.cuboid([0.1, -2.55, 4.5], [0.72, 0.26, 0.6], 0.1, rot(0.0, 45.0, 0.0)), 0.04));
-    o.push(sub(l.cuboid([0.1, -2.9, 4.5], [0.36, 0.3, 0.27], 0.05, rot(0.0, 45.0, 0.0)), 0.03));
+    o.push(add(l.cuboid_r([0.1, -2.55, 4.5], [0.72, 0.26, 0.6], 0.1, rot(0.0, 45.0, 0.0)), 0.04));
+    o.push(sub(l.cuboid_r([0.1, -2.9, 4.5], [0.36, 0.3, 0.27], 0.05, rot(0.0, 45.0, 0.0)), 0.03));
 
     // head thrown back, screaming
     let hm = facing(v(0.12, -0.95, 0.3), v(0.18, 0.25, 1.0));
     let hc = l.p(0.0, -0.75, 10.7);
     o.extend(person::head(cfg, hc, hm, 0.96, 1.5));
-    let k = Place::new(hc, hm, 0.96);
+    let k = Local::new(hc, hm, 0.96);
     let mut rng = Rng::new(1063);
-    o.push(add(k.ell([0.0, 0.75, 0.75], [1.92, 1.95, 1.92], ID), 0.2));
+    o.push(add(k.ell([0.0, 0.75, 0.75], [1.92, 1.95, 1.92]), 0.2));
     for i in 0..cfg.pick(28.0, 13.0) as usize {
         let a = f64::to_radians(-122.0 + 244.0 * (i as f64 + 0.5) / cfg.pick(28.0, 13.0));
         let (s, c) = (a.sin(), a.cos());
@@ -455,7 +456,7 @@ fn sleeve(cfg: &Cfg, s: V3, e: V3, w: V3, o: &mut Vec<Op>) {
 
 // ---------------------------------------------------------------- colony
 /// Cap of radius r and height t on the third axis of l, gills below, veil patches on top.
-fn cap(cfg: &Cfg, l: Place, r: f64, t: f64, seed: i64, o: &mut Vec<Op>) {
+fn cap(cfg: &Cfg, l: Local, r: f64, t: f64, seed: i64, o: &mut Vec<Op>) {
     let ph = seed as f64 * 1.7;
     let n = (TAU * r / cfg.pick(0.95, 1.9)).round().max(7.0);
     let amp = cfg.pick(0.16, 0.24).min(0.08 * r);
@@ -503,9 +504,9 @@ fn toadstool(cfg: &Cfg, p: V3, n: V3, r: f64, len: f64, seed: i64, o: &mut Vec<O
     let q = (0.3 * r).max(cfg.pick(0.38, 0.55));
     o.push(add(vine(&[p - n * 0.8, mid, top + up * (0.2 * r)], &[q * 1.5, q * 1.05, q]), 0.25));
     if r > 2.2 {
-        o.push(add(Disc(mid + up * (0.25 * len), mid + up * (0.25 * len + 0.75), q * 1.9, q * 1.2, 0.3), 0.15)); // ring
+        o.push(add(disc(mid + up * (0.25 * len), mid + up * (0.25 * len + 0.75), q * 1.9, q * 1.2, 0.3), 0.15)); // ring
     }
-    cap(cfg, Place::new(top + up * (0.3 * r), basis(up, v(0.2, 1.0, 0.0)), 1.0), r, 0.62 * r, seed, o);
+    cap(cfg, Local::new(top + up * (0.3 * r), basis(up, v(0.2, 1.0, 0.0)), 1.0), r, 0.62 * r, seed, o);
     top
 }
 
@@ -513,7 +514,7 @@ fn toadstool(cfg: &Cfg, p: V3, n: V3, r: f64, len: f64, seed: i64, o: &mut Vec<O
 fn bracket(cfg: &Cfg, p: V3, out: V3, r: f64, o: &mut Vec<Op>) {
     let x = v(out[0], out[1], 0.0).unit();
     let m = M3([x, UP.cross(x), UP]);
-    let l = Place::new(p - x * (0.35 * r), m, 1.0);
+    let l = Local::new(p - x * (0.35 * r), m, 1.0);
     let f = move |p: V3| {
         let q = l.local(p);
         let rho = q[0].hypot(q[1]);
@@ -532,7 +533,7 @@ fn colony(cfg: &Cfg, h: f64, skin: &Skin, o: &mut Vec<Op>) {
     // the great cap, where a head would be, a torn veil hanging under it
     let c = CROWN + UP * h;
     let m = rot(17.0, -9.0, 0.0);
-    let l = Place::new(c, m, 1.0);
+    let l = Local::new(c, m, 1.0);
     o.push(add(l.vine(&[[0.6, 3.6, -4.2], [0.1, 0.8, -2.2], [0.0, 0.0, 1.2]], &[3.0, 2.2, 1.9]), 0.8));
     cap(cfg, l, 7.4, 4.7, 41, o);
     for i in 0..cfg.pick(17.0, 11.0) as usize {
@@ -672,7 +673,7 @@ fn floor(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         toadstool(cfg, q(x, y, 0.9), v(0.12 * (2.0 * i as f64).sin(), 0.12 * (3.0 * i as f64).cos(), 1.0).unit(), r, r * 1.15, 200 + i as i64, o);
     }
     // the torch it dropped, gone out
-    let l = Place::new(q(-10.6, -17.4, 1.85), rot(0.0, 4.0, 24.0), 1.0);
+    let l = Local::new(q(-10.6, -17.4, 1.85), rot(0.0, 4.0, 24.0), 1.0);
     o.push(add(l.cone([-5.0, 0.0, 0.0], [2.6, 0.0, 0.0], 0.55, 0.72), 0.1));
     o.push(add(Displace(l.cone([2.4, 0.0, 0.0], [4.6, 0.0, 0.1], 1.15, 1.0), rough(1073, 0.2, 0.3), 0.4), 0.15));
     for i in 0..4 {
@@ -680,9 +681,9 @@ fn floor(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     }
     // leavings of earlier meals
     o.extend(person::skull(cfg, q(-3.4, -20.2, 2.4), rot(12.0, 14.0, -28.0), 0.95, false));
-    o.extend(person::bone(cfg, q(4.0, -21.2, 1.5), q(9.4, -20.0, 1.6), 0.5, 0.95));
-    o.extend(person::bone(cfg, q(-16.6, -13.2, 1.5), q(-12.4, -14.0, 1.7), 0.5, 0.95));
-    o.extend(person::bone(cfg, q(12.6, 13.6, 1.5), q(13.4, 18.4, 1.7), 0.5, 0.95));
+    bone(cfg, o, q(4.0, -21.2, 1.5), q(9.4, -20.0, 1.6), cfg.r_haft(0.5));
+    bone(cfg, o, q(-16.6, -13.2, 1.5), q(-12.4, -14.0, 1.7), cfg.r_haft(0.5));
+    bone(cfg, o, q(12.6, 13.6, 1.5), q(13.4, 18.4, 1.7), cfg.r_haft(0.5));
     let r = cfg.pick(0.45, 0.6);
     for i in 0..4 {
         let (x, y) = (-3.6 + 1.5 * i as f64, 19.0 + 0.3 * i as f64);
