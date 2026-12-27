@@ -624,11 +624,13 @@ class Fn:
         elif c == 'Displace': r = f'Displace({s.e(a[0])[0]}, {s.func_arg(a[1])}, {f(a[2])})'
         elif c == 'Func': r = f'Func({s.func_arg(a[0])}, {vec(a[1])}, {vec(a[2])})'
         elif c == '_FlatEllipse': r = f'flat_ellipse({", ".join([vec(q) for q in a[:4]] + [f(q) for q in a[4:]])})'
-        elif c == 'Dress' and not set(kw) & {'ragged', 'hollow', 'hollow_h', 'yaw'}:
+        elif c == 'Dress':
             g = lambda k, d: f(kw[k]) if k in kw else d
             fo = f'({f(kw["folds"].elts[0])}, {f(kw["folds"].elts[1])})' if 'folds' in kw else '(0.25, 10.0)'
             r = (f'Dress {{ c: {vec(a[0])}, rx: {f(a[1])}, ry: {f(a[2])}, z_top: {f(a[3])}, z_bot: {f(a[4])}, flare: {g("flare", "0.3")}, folds: {fo}, '
                  f'hem_amp: {g("hem_amp", "0.25")}, bead: {g("bead", "0.25")}, back_bulge: {g("back_bulge", "0.0")} }}')
+            if set(kw) & {'ragged', 'hollow', 'yaw'}:
+                r = f'Gown::new({r}, {g("ragged", "0.0")}, {s.seed(kw["seed"]) if "seed" in kw else 0}, {g("yaw", "0.0")}, ({g("hollow", "0.0")}, {g("hollow_h", "0.0")}))'
         else: raise No('call ' + c)
         return r, 'P', 100
     # ---- statements
@@ -932,7 +934,7 @@ def builder(fn, src):
 
 NAMES = {  # what the draft may use, by module
     'crate::bases': ('base_dims', 'textured_base', 'Style'), 'crate::geom': ('basis', 'frame', 'interp', 'linspace', 'modulo', 'rot', 'smoothstep', 'v', 'M3', 'UP', 'V3'),
-    'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'arclen', 'capsule_weight', 'crust', 'flat_ellipse', 'gradient', 'mushroom', 'on_base', 'tube_chunks'), 'crate::kits::garb': ('Dress',),
+    'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'arclen', 'capsule_weight', 'crust', 'flat_ellipse', 'gradient', 'mushroom', 'on_base', 'tube_chunks'), 'crate::kits::garb': ('Dress', 'Gown'),
     'crate::kits::undead': ('even', 'spline', 'taper'), 'crate::noise': ('Noise2', 'Noise3'), 'crate::rng': ('Rng',),
     'crate::sdf': ('add', 'rod', 'smax', 'smin', 'sub', 'Cone', 'Cuboid', 'Displace', 'Ellipsoid', 'Field', 'Func', 'Local', 'Op', 'Prim', 'Ring', 'Sphere', 'Tube'),
     'crate::kits::limbs': ('limb', 'limb_swell', 'FlatCone'), 'crate::kits::bones': ('skull',), 'crate::kits::skeleton': ('ribcage_ops',),

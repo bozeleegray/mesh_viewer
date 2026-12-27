@@ -47,7 +47,7 @@ fn folds(a: f64, z: f64, rad: f64) -> f64 {
     skirt + up + gather
 }
 
-/// TODO: what it makes.
+/// The cloth over the figure, falling in folds to a wavy hem.
 fn shroud(cfg: &Cfg, h: f64) -> impl Prim {
     let hem_r = cfg.pick(0.16, 0.2);
     let cloth = move |p: V3| {

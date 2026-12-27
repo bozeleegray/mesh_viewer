@@ -5,7 +5,7 @@
     python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python, deletes its pictures
     python3 dnd-models/port.py check KEY [KEY ...]                 # both comparisons with the original, and the validation
 
-draft translates statement by statement (`py2rs.py`). What it cannot translate stays in the draft as a comment that starts with TODO.
+draft translates statement by statement (`py2rs.py`; `py2rs_human.py` for posed people). What it cannot translate stays in the draft as a comment that starts with TODO.
 The types of a helper's parameters are guessed; give them where the guess is wrong, e.g. `straw=f:Field,top:V,n:I,k:F:0.12`.
 check works on a copy of the program, so the Rust files can be edited while it runs. It needs the packages named in CLAUDE.md."""
 import argparse
@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "dnd-minis", "src")
-FORMAT = ["rustfmt", "--edition", "2021", "--config", "max_width=130,use_small_heuristics=Max"]
+FORMAT = ["rustfmt", "--edition", "2024", "--config", "max_width=130,use_small_heuristics=Max"]
 
 
 def figure(key):
@@ -35,12 +35,19 @@ def read(path):
 
 def draft(a):
     import py2rs
+    import py2rs_human
     src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", a.key + ".rs")
     if "rustmodel." in src:
         sys.exit(f"{a.key} is ported already")
     if os.path.exists(out) and not a.force:
         sys.exit(f"{os.path.relpath(out)} exists; --force overwrites it")
     code = py2rs.translate(src, dict(s.split("=", 1) for s in a.helper))
+    if not a.helper:  # posed people: a second translator knows their helpers; the draft with fewer gaps stays
+        try:
+            other = py2rs_human.translate(src, a.key)
+            code = min(code, other, key=lambda c: c.count("TODO"))
+        except Exception as e:  # it covers that one style only
+            print(f"py2rs_human cannot read this figure ({type(e).__name__}): the draft is by py2rs")
     with open(out, "w", encoding="utf-8") as f:
         f.write(code)
     if subprocess.run(FORMAT + [out]).returncode:
