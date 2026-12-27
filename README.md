@@ -47,7 +47,7 @@ either side) and cached as PNG files in `~/Library/Caches/mesh_viewer/thumbs` (m
 `~/.cache/mesh_viewer/thumbs` (Linux) or `%LOCALAPPDATA%\mesh_viewer\thumbs` (Windows).
 The cache key is the file name, size and modification time, so moving or renaming a folder
 does not redraw its previews, and editing a model does. File → Clear cache
-deletes them all, and the drafts of catalog items (see below).
+deletes them all, and the pictures and models of catalog items (see below).
 
 ## Tags
 
@@ -82,7 +82,8 @@ pictures. To give someone the catalog, give them that file; they open it with **
    everywhere (environment `any`) and are hidden by an environment filter unless "Include items that fit everywhere"
    is ticked.
 2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
-   3D viewer. The first time, a draft of it is built, which takes a few seconds and needs Python (below); after that it
+   3D viewer. The first time, a draft of it is built, which takes a few seconds; an item still modeled in Python needs
+   Python for it (below). After that it
    opens at once. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
    sheets to print and have no 3D model.
 3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
@@ -107,10 +108,14 @@ stat block and the base has room: the last ones are left out if the text would b
 Click a tag in the details pane to filter by it; right-click to remove it from the item. Add your own as `boss` or
 `environment:arctic`. Campaigns, the basket and your own tags are stored in `~/.mesh_viewer_dnd.sqlite`, not in the index.
 
-**Drafts for the 3D viewer** are kept in the `figures` folder next to the thumbnails, and made again when the catalog file
-changes.
+**Models in Rust** need neither Python nor a stored picture. The program draws their cards when they come onto the screen,
+from a draft. The details show four views (front, three-quarter, side, back), and the 3D viewer the model itself, first
+as a draft, then in print quality after some seconds. The text under the base is only in the files you create.
 
-**Python.** Python 3.9 or newer with the 3D packages is needed only to create files and to view items in 3D. If none is found, "Set up Python"
+**Kept models and pictures.** The models shown in 3D are kept in the `figures` folder next to the thumbnails, the drawn
+pictures in `pictures`. They are made again when the program changes, the models also when the catalog file does.
+
+**Python.** Python 3.9 or newer with the 3D packages is needed only to create files and to view items that are still modeled in Python in 3D. If none is found, "Set up Python"
 installs them into a separate folder, shared with `stl-export`. `MESH_VIEWER_PYTHON` selects a certain interpreter,
 `MESH_VIEWER_DND` a certain catalog file (or the folder holding `catalog.sqlite`). Otherwise the file chosen last is
 used, then `dnd/catalog.sqlite` above the current folder or the program. To build, the sources are unpacked from the
@@ -155,7 +160,7 @@ The format is described in `dnd-minis/src/embedded.py`.
 | `tags`, `item_tags` | facet and value (environment, creature_type, race, role, weapons, origin, theme, set, ...) and where each link comes from |
 | `tagged` | view joining the three |
 | `map_items` | what each battle map places on the table |
-| `files` | the packed files: `source` (Python sources, map files, fonts; zlib-compressed) and `preview` (WebP, at most 960 px), keyed by the paths in `items.source` and `items.preview` |
+| `files` | the packed files: `source` (Python sources, map files, fonts; zlib-compressed) and `preview` (WebP, at most 960 px; none for a model in Rust), keyed by the paths in `items.source` and `items.preview` |
 | `meta` | `schema` (3) and `source_commit`, the revision the sources come from (`personal_commit` in a file built before the sources moved here from `Personal`) |
 
 **Hit points and damage.** `hp` is the standard number engraved under the base, from the table in
@@ -249,6 +254,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 68 MB 
     src/import.rs    imports D&D source files with embedded tags into a catalog of your own
     src/engine.rs    finds Python, runs the sources in dnd/, reports progress
     src/previews.rs  catalog pictures
+    src/figures.rs   builds and draws the models written in Rust
     src/anim.rs      start-up and export animations
     src/view.rs      camera, per-part display state, grid/axes/size box, render passes
     src/library.rs   folder scan, filtering, tags, move / rename

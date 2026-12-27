@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kraken.py",
 #  "items": [
-#   {"id": "detail:kraken", "name": "Kraken", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/kraken.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:kraken", "name": "Kraken", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["monstrosity"],

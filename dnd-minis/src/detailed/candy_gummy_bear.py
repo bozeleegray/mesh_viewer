@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_gummy_bear.py",
 #  "items": [
-#   {"id": "detail:candy_gummy_bear", "name": "Gummy Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/candy_gummy_bear.jpg", "hp": 34, "armor_class": 11, "challenge": 1.0, "stat_block": "Brown Bear (SRD 5.1)", "engraved": "HP 34 (Brown Bear)",
+#   {"id": "detail:candy_gummy_bear", "name": "Gummy Bear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "hp": 34, "armor_class": 11, "challenge": 1.0, "stat_block": "Brown Bear (SRD 5.1)", "engraved": "HP 34 (Brown Bear)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/rust_monster.py",
 #  "items": [
-#   {"id": "detail:rust_monster", "name": "Rust Monster", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.6, "preview": "dnd-minis/previews/detail/rust_monster.jpg", "hp": 27, "armor_class": 14, "challenge": 0.5, "stat_block": "Rust Monster (SRD 5.1)", "engraved": "HP 27",
+#   {"id": "detail:rust_monster", "name": "Rust Monster", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.6, "hp": 27, "armor_class": 14, "challenge": 0.5, "stat_block": "Rust Monster (SRD 5.1)", "engraved": "HP 27",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

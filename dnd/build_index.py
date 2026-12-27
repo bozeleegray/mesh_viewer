@@ -4,13 +4,15 @@ together with everything mesh_viewer needs to show and build them (the Python so
 preview pictures). The one file is all a copy of mesh_viewer needs.
 
     python3 dnd/build_index.py --src DIR [--commit SHA]   # DIR holds dnd-minis/ and dnd-maps/ (this repository)
-    python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no preview
+    python3 dnd/build_index.py --src DIR --check          # exit 1 if an item has no environment or no picture
     python3 dnd/build_index.py --src . --embed            # write each file's tags into the file itself, no catalog.sqlite
     python3 dnd/build_index.py --src . --embed --check    # exit 1 if a file's embedded tags are missing or out of date
 
 Exits with 1 and keeps the old file if a figure loses an origin or region tag it has in dnd/catalog.sqlite (a reworded
 description, #1376): add it to origins.py, or pass --allow-lost-origins if the tag was wrong. Also writes nothing if a
 building's key has a prefix that is not in BUILDING_SETS in extra_tags.py (#1501).
+
+Models written in Rust get no preview: the viewer draws them (src/figures.rs).
 
 Normally run by tools/import_dnd.sh. The Python sources are parsed, never imported. Needs Pillow (with WebP) to
 shrink the previews; without it they are stored as they are, which makes the file several times larger.
@@ -127,6 +129,12 @@ def docstring(rel):
 
 def first(*candidates):
     return next((c for c in candidates if os.path.isfile(os.path.join(ROOT, c))), None)
+
+
+def in_rust(rel, key):
+    """Whether the model is written in Rust (dnd-models/): the viewer draws its picture, so none is stored."""
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return re.search(rf'rustmodel\.(build|pieces)\("{key}"', f.read()) is not None
 
 
 def list_village():
@@ -301,6 +309,8 @@ def add_figures(ix, warnings):
             desc, preview = docstring(source), first(f"{base}/detail/{key}.jpg")
         else:
             desc, preview = "Baseline figure from catalog.py.", first(f"{base}/views/{key}.png")
+        if r["script"] == "detail" and in_rust(source, key):
+            preview = None
         newer = f"detail:{key}" if r["script"] == "catalog" and key in detailed else None
         # A baseline figure with a detailed version warns through that version only.
         cols, block = stats(key, r["name"], hp_table, [] if newer else warnings)
@@ -346,7 +356,8 @@ def add_village(ix):
     for kind, key, name, w, h, source, _ in list_village():
         item = f"village:{key}"
         ix.item(id=item, script="village", key=key, name=name, kind=kind, grid_w=w, grid_h=h, source=source,
-                preview=first(f"dnd-minis/previews/village/{key}.jpg"), description=docstring(source))
+                preview=None if in_rust(source, key) else first(f"dnd-minis/previews/village/{key}.jpg"),
+                description=docstring(source))
         if kind == "prop":
             ix.tag(item, "environment", extra.PROPS.get(key, "any").split(), "extra_tags.py: PROPS")
             continue
@@ -558,6 +569,9 @@ def main():
           f"{db.execute('SELECT count(*) FROM item_tags').fetchone()[0]} links")
     bad = db.execute("SELECT id, 'no environment' FROM items WHERE id NOT IN (SELECT id FROM tagged WHERE facet = 'environment') "
                      "UNION ALL SELECT id, 'no preview' FROM items WHERE preview IS NULL").fetchall()
+    drawn = {i for i, source, key in db.execute("SELECT id, source, key FROM items WHERE script IN ('detail', 'village')")
+             if in_rust(source, key)}
+    bad = [(i, what) for i, what in bad if what != "no preview" or i not in drawn]
     for item, what in bad:
         print(f"{item}: {what}")
     db.close()

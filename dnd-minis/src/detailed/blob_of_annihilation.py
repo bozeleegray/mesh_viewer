@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/blob_of_annihilation.py",
 #  "items": [
-#   {"id": "detail:blob_of_annihilation", "name": "Blob of Annihilation", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/blob_of_annihilation.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:blob_of_annihilation", "name": "Blob of Annihilation", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/set_animal.py",
 #  "items": [
-#   {"id": "detail:set_animal", "name": "Set animal", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/set_animal.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:set_animal", "name": "Set animal", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

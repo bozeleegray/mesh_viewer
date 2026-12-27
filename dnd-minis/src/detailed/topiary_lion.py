@@ -27,7 +27,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/topiary_lion.py",
 #  "items": [
-#   {"id": "detail:topiary_lion", "name": "Topiary Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/topiary_lion.jpg", "hp_note": "Construct", "engraved": "Construct",
+#   {"id": "detail:topiary_lion", "name": "Topiary Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "hp_note": "Construct", "engraved": "Construct",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

@@ -23,7 +23,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_jelly_bean_swarm.py",
 #  "items": [
-#   {"id": "detail:candy_jelly_bean_swarm", "name": "Jelly Bean Swarm", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/candy_jelly_bean_swarm.jpg", "hp": 24, "armor_class": 10, "challenge": 0.25, "stat_block": "Swarm of Rats (SRD 5.1)", "engraved": "HP 24 (Swarm of Rats)",
+#   {"id": "detail:candy_jelly_bean_swarm", "name": "Jelly Bean Swarm", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.0, "hp": 24, "armor_class": 10, "challenge": 0.25, "stat_block": "Swarm of Rats (SRD 5.1)", "engraved": "HP 24 (Swarm of Rats)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

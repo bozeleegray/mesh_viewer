@@ -103,7 +103,7 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.actions.push(Action::Refresh);
                     ui.close_menu();
                 }
-                if ui.button("Clear cache").on_hover_text("Thumbnails, and the drafts of catalog items shown in 3D").clicked() {
+                if ui.button("Clear cache").on_hover_text("Thumbnails, drawn catalog pictures, and the catalog items shown in 3D").clicked() {
                     app.actions.push(Action::ClearCache);
                     ui.close_menu();
                 }

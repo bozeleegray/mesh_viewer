@@ -116,8 +116,8 @@ pub enum Request {
     Reveal(PathBuf),
     /// Leave the catalog for the 3D view.
     ShowViewer,
-    /// Open a built item; `switch`: also leave the catalog.
-    ShowModel { path: PathBuf, name: String, switch: bool },
+    /// Open a built item; `switch`: also leave the catalog. `replaces`: only in place of this draft.
+    ShowModel { path: PathBuf, name: String, switch: bool, draft: bool, replaces: Option<PathBuf> },
 }
 
 pub struct CatalogUi {
@@ -201,7 +201,7 @@ impl CatalogUi {
     pub fn working(&self) -> bool {
         self.export.as_ref().is_some_and(|e| e.running.is_some())
             || self.setup.as_ref().is_some_and(|s| s.running.is_some())
-            || self.figure.as_ref().is_some_and(|f| f.busy())
+            || self.figure.as_ref().is_some_and(|f| f.busy() && !f.refining())
     }
 
     /// "3 / 12" while an export runs, for the top bar.
@@ -244,8 +244,10 @@ impl CatalogUi {
             }
         }
         if let Some(f) = &mut self.figure {
-            if let Some(path) = f.poll() {
-                self.requests.push(Request::ShowModel { path, name: f.name.clone(), switch: false });
+            if let Some(r) = f.poll() {
+                self.requests.push(Request::ShowModel { path: r.path, name: f.name.clone(), switch: false, draft: r.draft, replaces: r.replaces });
+            }
+            if f.finished() {
                 self.figure = None;
             }
         }
@@ -611,7 +613,7 @@ impl CatalogUi {
     fn basket_row(&mut self, ui: &mut egui::Ui, i: usize, n: u32) {
         let item = &self.catalog.items[i];
         let (id, name, kind) = (item.id.clone(), item.name.clone(), item.kind.clone());
-        let picture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        let picture = item.picture().and_then(|p| self.previews.get(p, Kind::Card));
         let mut copies = n;
         let row = egui::vec2(ui.available_width(), BASKET_ROW_H);
         ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -653,9 +655,13 @@ impl CatalogUi {
             self.requests.push(Request::Info("A battle map is a sheet to print: it has no 3D model".into()));
             return;
         }
-        if let Some(path) = figure_view::cached(&self.catalog.index, item) {
+        if let Some(r) = figure_view::cached(&self.catalog.index, item) {
             self.figure = None;
-            self.requests.push(Request::ShowModel { path, name: item.name.clone(), switch: true });
+            self.requests.push(Request::ShowModel { path: r.path, name: item.name.clone(), switch: true, draft: r.draft, replaces: None });
+            return;
+        }
+        if let Some(path) = self.figure.as_ref().filter(|f| f.item == i).and_then(|f| f.shown_draft()) {
+            self.requests.push(Request::ShowModel { path, name: item.name.clone(), switch: true, draft: true, replaces: None });
             return;
         }
         // A click while the same item is being built must not start it again.
@@ -666,8 +672,8 @@ impl CatalogUi {
     }
 
     fn figure_window(&mut self, ctx: &egui::Context) {
-        let Some(f) = &self.figure else { return };
-        let picture = self.catalog.items[f.item].preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        let Some(f) = self.figure.as_ref().filter(|f| !f.refining()) else { return };
+        let picture = self.catalog.items[f.item].picture().and_then(|p| self.previews.get(p, Kind::Card));
         match f.window(ctx, picture) {
             Answer::Nothing => {}
             Answer::Close => self.figure = None,
@@ -733,7 +739,7 @@ impl CatalogUi {
             return resp;
         }
         let item = &self.catalog.items[i];
-        let texture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Card));
+        let texture = item.picture().and_then(|p| self.previews.get(p, Kind::Card));
         let selected = self.selected.contains(&i);
         let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
         p.rect_filled(rect, 4.0, PARCHMENT);
@@ -746,7 +752,8 @@ impl CatalogUi {
                 p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), PARCHMENT);
             }
             None => {
-                p.text(pic.center(), egui::Align2::CENTER_CENTER, "…", egui::FontId::proportional(20.0), QUILL_WEAK);
+                let (text, px) = if item.picture().is_some_and(|p| !self.previews.failed(p)) { ("…", 20.0) } else { ("no picture", 13.0) };
+                p.text(pic.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(px), QUILL_WEAK);
             }
         }
         p.hline(pic.x_range(), pic.bottom() + 1.0, egui::Stroke::new(1.0_f32, BLOOD));
@@ -817,7 +824,7 @@ impl CatalogUi {
         };
         let item = &self.catalog.items[i];
         let id = item.id.clone();
-        let picture = item.preview.as_ref().and_then(|p| self.previews.get(p, Kind::Sheet));
+        let picture = item.picture().and_then(|p| self.previews.get(p, Kind::Sheet));
         theme::parchment(ui, |ui| stat_block(ui, item, picture));
         ui.add_space(2.0);
         if item.script != "maps" && ui.button("👁 View in 3D").on_hover_text("Or double-click the picture").clicked() {
@@ -1400,7 +1407,14 @@ fn stat_block(ui: &mut egui::Ui, item: &Item, picture: Option<egui::TextureHandl
     if let Some(t) = picture {
         let [w, h] = t.size();
         let width = ui.available_width();
-        ui.add(egui::Image::new((t.id(), egui::vec2(width, width * h as f32 / w as f32))).tint(PARCHMENT));
+        let r = ui.add(egui::Image::new((t.id(), egui::vec2(width, width * h as f32 / w as f32))).tint(PARCHMENT)).rect;
+        if item.preview.is_none() {
+            // A stored picture carries these labels itself.
+            for (i, (label, _)) in crate::figures::VIEWS.iter().enumerate() {
+                let at = r.min + egui::vec2((i % 2) as f32 * r.width() / 2.0 + 5.0, (i / 2) as f32 * r.height() / 2.0 + 3.0);
+                ui.painter().text(at, egui::Align2::LEFT_TOP, *label, egui::FontId::proportional(11.0), QUILL_WEAK);
+            }
+        }
     }
 }
 

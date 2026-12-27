@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mud_mephit.py",
 #  "items": [
-#   {"id": "detail:mud_mephit", "name": "Mud Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.9, "preview": "dnd-minis/previews/detail/mud_mephit.jpg", "hp": 27, "armor_class": 11, "challenge": 0.25, "stat_block": "Mud Mephit (Monster Manual 2014)", "engraved": "HP 27",
+#   {"id": "detail:mud_mephit", "name": "Mud Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.9, "hp": 27, "armor_class": 11, "challenge": 0.25, "stat_block": "Mud Mephit (Monster Manual 2014)", "engraved": "HP 27",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/amphisbaena.py",
 #  "items": [
-#   {"id": "detail:amphisbaena", "name": "Amphisbaena", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/amphisbaena.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:amphisbaena", "name": "Amphisbaena", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

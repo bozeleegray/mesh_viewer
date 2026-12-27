@@ -1,8 +1,9 @@
 # D&D models in Rust
 
 Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
-`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
-this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate and tag the result as before. Mesh Viewer contains
+this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`), and the Python
+programs run it as `mesh_viewer --dnd-model`, so its users need no Rust.
 
 Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
 compiles the Manifold library.
@@ -28,7 +29,8 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+3. Run the checks in `CLAUDE.md` and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+   commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
 
@@ -45,7 +47,9 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
 
-5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
+5. Delete the committed pictures of the model (`git rm dnd-minis/previews/detail/KEY*.jpg`, or `village/`; mind keys that
+   begin with the same word) and run `tools/embed_tags.sh`.
+6. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
    file an issue; do not loosen the check.
 
 | Python | Rust |

@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/manticore.py",
 #  "items": [
-#   {"id": "detail:manticore", "name": "Manticore", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/manticore.jpg", "hp": 68, "armor_class": 14, "challenge": 3.0, "stat_block": "Manticore (SRD 5.1)", "engraved": "HP 68",
+#   {"id": "detail:manticore", "name": "Manticore", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 68, "armor_class": 14, "challenge": 3.0, "stat_block": "Manticore (SRD 5.1)", "engraved": "HP 68",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

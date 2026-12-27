@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kobold_sorcerer.py",
 #  "items": [
-#   {"id": "detail:kobold_sorcerer", "name": "Kobold Sorcerer", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/kobold_sorcerer.jpg", "hp_note": "Kobold caster", "engraved": "Kobold caster",
+#   {"id": "detail:kobold_sorcerer", "name": "Kobold Sorcerer", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "hp_note": "Kobold caster", "engraved": "Kobold caster",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/duergar.py",
 #  "items": [
-#   {"id": "detail:duergar", "name": "Duergar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/duergar.jpg", "hp": 26, "armor_class": 16, "challenge": 1.0, "stat_block": "Duergar (SRD 5.1)", "engraved": "HP 26",
+#   {"id": "detail:duergar", "name": "Duergar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "hp": 26, "armor_class": 16, "challenge": 1.0, "stat_block": "Duergar (SRD 5.1)", "engraved": "HP 26",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["humanoid"],

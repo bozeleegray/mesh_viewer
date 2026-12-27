@@ -76,7 +76,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gynosphinx.py",
 #  "items": [
-#   {"id": "detail:gynosphinx", "name": "Gynosphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/gynosphinx.jpg", "hp": 136, "armor_class": 17, "challenge": 11.0, "stat_block": "Gynosphinx (SRD 5.1)", "engraved": "HP 136",
+#   {"id": "detail:gynosphinx", "name": "Gynosphinx", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 136, "armor_class": 17, "challenge": 11.0, "stat_block": "Gynosphinx (SRD 5.1)", "engraved": "HP 136",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/peryton.py",
 #  "items": [
-#   {"id": "detail:peryton", "name": "Peryton", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/peryton.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:peryton", "name": "Peryton", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

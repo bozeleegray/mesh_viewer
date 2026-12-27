@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/centaur.py",
 #  "items": [
-#   {"id": "detail:centaur", "name": "Centaur", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/centaur.jpg", "hp": 45, "armor_class": 12, "challenge": 2.0, "stat_block": "Centaur (SRD 5.1)", "engraved": "HP 45",
+#   {"id": "detail:centaur", "name": "Centaur", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 45, "armor_class": 12, "challenge": 2.0, "stat_block": "Centaur (SRD 5.1)", "engraved": "HP 45",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/remorhaz.py",
 #  "items": [
-#   {"id": "detail:remorhaz", "name": "Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/remorhaz.jpg", "hp": 195, "armor_class": 17, "challenge": 11.0, "stat_block": "Remorhaz (SRD 5.1)", "engraved": "HP 195",
+#   {"id": "detail:remorhaz", "name": "Remorhaz", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "hp": 195, "armor_class": 17, "challenge": 11.0, "stat_block": "Remorhaz (SRD 5.1)", "engraved": "HP 195",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

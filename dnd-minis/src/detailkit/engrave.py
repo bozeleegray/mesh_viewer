@@ -546,7 +546,7 @@ HP = {
     "tiger": "HP 37", "butcher": "HP 4 (Commoner)",
     "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1",
     "water_carrier": "HP 4 (Commoner)", "polar_bear": "HP 42",
-    "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
+    "beggar": "HP 4 (Commoner)", "lamplighter": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "executioner": "HP 58 (Veteran)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
