@@ -503,7 +503,7 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
-    "beacon_keeper": "HP 11 (Guard)",
+    "beacon_keeper": "HP 11 (Guard)", "jailer": "HP 11 (Guard)",
     "beekeeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)",
     "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
