@@ -19,11 +19,30 @@ pub fn clip(f: &mut Field, h: f64, r: f64) {
     });
 }
 
+/// `clip`, for a field that goes on into the mesher.
+pub fn clipped(mut f: Field, h: f64, r: f64) -> Field {
+    clip(&mut f, h, r);
+    f
+}
+
+/// The solid without its parts of at most `least` mm3.
+pub fn parts_over(m: Manifold, least: f64) -> Manifold {
+    let mut all = m.decompose();
+    if all.len() > 1 {
+        all.retain(|p| p.volume() > least);
+    }
+    Manifold::batch_union(&all)
+}
+
+/// The solid without crumbs: its parts of more than 1 mm3.
+pub fn whole(m: Manifold) -> Manifold {
+    parts_over(m, 1.0)
+}
+
 /// The figure in the field, clipped, without crumbs, joined with a textured base.
-pub fn on_base(cfg: &Cfg, mut f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
+pub fn on_base(cfg: &Cfg, f: Field, diam: f64, style: Style, seed: u64) -> Result<Manifold> {
     let (_, h, r_top) = base_dims(diam);
-    clip(&mut f, h, r_top - 0.3);
-    let mut all = f.to_solid()?.decompose();
+    let mut all = clipped(f, h, r_top - 0.3).to_solid()?.decompose();
     if all.len() > 1 {
         all.retain(|p| p.volume() > 1.0);
     }

@@ -12,14 +12,14 @@ import tokenize
 KW = {'in', 'as', 'fn', 'let', 'type', 'move', 'ref', 'box', 'loop', 'match', 'use', 'mod', 'where', 'v', 'add', 'sub', 'rot', 'cfg'}
 F, I, B, V, M, OP = 'F', 'I', 'B', 'V', 'M', 'OP'
 SIGS, TOP, CALLS, KITS, ALIAS, comments = {}, {}, {}, {}, {}, {}  # of the file being translated: signatures given, functions done, calls by name, imported helpers, other names of config functions
-RT = {'LV': '&[V3]', 'F': 'f64', 'I': 'usize', 'V': 'V3', '*V': 'V3', 'M': 'M3', 'Field': '&mut Field', 'N': '&Noise3', 'cfg': '&Cfg', 'LF': '&[f64]', 'S': '&str', 'B': 'bool', 'SEED': 'u64'}
+RT = {'LV': '&[V3]', 'F': 'f64', 'I': 'usize', 'V': 'V3', '*V': 'V3', 'M': 'M3', 'Field': '&mut Field', 'OPS': '&mut Vec<Op>', 'N': '&Noise3', 'cfg': '&Cfg', 'LF': '&[f64]', 'S': '&str', 'B': 'bool', 'SEED': 'u64'}
 
 
 class No(Exception):
     """There is no translation."""
 
 
-L = lambda t: ('L', t)
+L = lambda t: ('L', t)  # 'J' joints of a pose, 'PO' a pose, 'SD' a point per side, 'O' a point or None
 isL = lambda t: isinstance(t, tuple) and t[0] == 'L'
 isT = lambda t: isinstance(t, tuple) and t[0] == 'T'
 
@@ -46,6 +46,32 @@ KIT = {  # helpers of other files that Rust has: (module, name): (function, [par
     ('candy', 'sprinkle_ops'): ('sprinkles', [['cfg', 'cfg'], ['H', F], ['R_top', F], ['n', I], ['seed', 'SEED'], ['avoid', 'ANY', '&[]'], ['height', F, '0.6']], L(OP)),
     ('candy', 'wrapped_ops'): ('wrapped', [['cfg', 'cfg'], ['c', V], ['ax', V], ['r', F]], L(OP)),
 }
+J = ['J', 'J']
+KIT.update({  # human.py, elemental.py
+    ('human', 'solve_pose'): ('Pose::solve', [['pose', 'PO']], 'J'),
+    ('human', 'torso_ops'): ('torso', [J, ['belly', F, '0.0'], ['chest_mul', F, '1.0']], L(OP)),
+    ('human', 'arm_ops'): ('arm', [J, ['sx', F], ['sleeve', F, '1.15'], ['bare_forearm', B, 'false']], L(OP)),
+    ('human', 'leg_ops'): ('leg', [J, ['sx', F], ['trouser', F, '1.08']], L(OP)),
+    ('human', 'head_ops'): ('head', [['cfg', 'cfg'], J, ['ears', B, 'true'], ['hair', B, 'true'], ['jaw', F, '1.0'], ['masked', B, 'false']], ('T', [L(OP), L(OP)])),
+    ('human', 'fist_ops'): ('fist', [['cfg', 'cfg'], ['c', V], ['axis', V], ['back', V], ['s', F, '1.0'], ['rh', 'skip']], ('T', [L(OP), L(OP)])),
+    ('human', 'open_hand_ops'): ('open_hand', [['cfg', 'cfg'], ['c', V], ['fwd', V], ['palm', V], ['s', F, '1.0'], ['spread', F, '1.0']], L(OP)),
+    ('ghoul', '_hand'): ('hand', [['cfg', 'cfg'], ['ops', 'into'], ['wrist', V], ['fwd', V], ['palm_n', V], ['s', F, '1.0'], ['spread', F, '12.0'], ['curl', F, '22.0'], ['talon', F, '1.0']], L(OP)),
+    ('vine_blight', '_leaf'): ('leaf', [['cfg', 'cfg'], ['ops', 'into'], ['c', V], ['nrm', V], ['ax', V], ['size', F]], L(OP)),
+    ('flameskull', 'lick'): ('lick', [['cfg', 'cfg'], ['ops', 'OPS'], ['p0', V], ['d0', V], ['length', F], ['r0', F], ['rng', 'R'], ['curl', V, 'v(0.0, 1.0, 0.3)'], ['fork', B, 'true'], ['n', I, '9']], '()'),
+    ('bandit_captain', 'scimitar_ops'): ('scimitar', [['cfg', 'cfg'], ['c', V], ['ax', V], ['flat', V], ['length', F], ['s', F]], L(OP)),
+    ('human_fighter', 'shield'): ('shield', [['cfg', 'cfg'], ['f', 'Field'], ['c', V], ['nrm', V], ['up_hint', V], ['seed', 'SEED']], '()'),
+    ('dwarf', 'dwarf_face_ops'): ('dwarf_face_ops', [['cfg', 'cfg'], J, ['P', 'skip']], L(OP)),
+    ('dwarf', 'wide_belt'): ('wide_belt', [['cfg', 'cfg'], ['f', 'Field'], J], '()'),
+    ('bandit_kit', 'head_ops'): ('head_ops', [['cfg', 'cfg'], J, ['masked', B, 'false'], ['hair', B, 'true'], ['jaw', F, '1.0'], ['age', F, '0.0'], ['ears', B, 'true']], ('T', [L(OP), L(OP)])),
+    ('parts', 'skull_ops'): ('crate::kits::monster::parts::skull_ops', [['cfg', 'cfg'], ['c', V], ['yaw', F, '0.0'], ['pitch', F, '0.0'], ['roll', F, '0.0'], ['scale', F, '1.0'], ['jaw', B, 'false'], ['decay_seed', 'skip', 'None']], L(OP)),
+    ('elemental', 'catmull'): ('catmull', [['pts', 'LV'], ['n', I, '8']], L(V)),
+    ('elemental', 'tube_ops'): ('tube_ops', [['pts', 'LV'], ['r0', F], ['r1', F], ['n', I, '8'], ['k', F, '0.1'], ['ease', F, '1.0'], ['op', 'skip']], L(OP)),
+    ('elemental', 'rock'): ('rock', [['c', V], ['radii', V], ['R', M, 'M3::ID'], ['seed', 'SEED', '1'], ['amp', F, '0.6'], ['cell', F, '1.5']], 'P'),
+    ('elemental', 'Octa'): ('octa', [['c', V], ['r', F], ['R', M, 'M3::ID']], 'P'),
+    ('elemental', '_seg_frame'): ('seg_frame', [['a', V], ['b', V], ['hint', V]], M),
+    ('elemental', 'blade_ops'): ('blade_ops', [['cfg', 'cfg'], ['root', V], ['direction', V], ['length', F], ['w0', F], ['sway', V], ['face', V], ['k', F, '0.35'], ['n', I, '6'], ['flat', F, '0.45']], L(OP)),
+})
+JOINTS = {**dict.fromkeys(('s', 'hs'), F), **dict.fromkeys(('Rp', 'Rc', 'Rh'), M), **dict.fromkeys(('pelvis', 'chest', 'neck', 'head', 'crown'), V)}  # the others are pairs
 KIT.update({(m, '_limb'): ('limb', [['pts', 'LV'], ['rs', 'LF'], ['n', I, n]], 'P') for n, ms in
             (('5', ('darkmantle', 'giant_centipede', 'giant_snake', 'stirge', 'twig_blight', 'lamassu', 'nemean_lion', 'xiezhi')),
              ('6', ('apep', 'nekomata', 'sobek', 'thunderbird', 'dragon_turtle', 'gray_ooze'))) for m in ms})
@@ -86,6 +112,7 @@ def signature(name, fn):
     nodes = [n for b in body for n in ast.walk(b)]
     called = {n.func.id for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
     fields = {n.func.value.id for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ('add', 'sub', 'apply') and isinstance(n.func.value, ast.Name)}
+    lists = {n.func.value.id for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ('append', 'extend') and isinstance(n.func.value, ast.Name) and re.search(r'ops$', n.func.value.id)}
     counts = {q.id for n in nodes if isinstance(n, ast.Call) and ast.unparse(n.func) == 'range' for q in ast.walk(n) if isinstance(q, ast.Name)}
     dotted = {  # used as a point
         q.id for n in nodes if isinstance(n, ast.BinOp) and isinstance(n.op, ast.MatMult) and isinstance(n.right, ast.Name) for q in [n.right]}
@@ -103,6 +130,7 @@ def signature(name, fn):
         if any(isinstance(g, ast.Constant) and isinstance(g.value, bool) for g in given + [d]): t = B
         elif any(isinstance(g, ast.Constant) and isinstance(g.value, str) for g in given + [d]): t = 'S'
         elif p.arg in fields: t = 'Field'
+        elif p.arg in lists: t = 'OPS'
         elif p.arg in called: t = 'N'
         elif p.arg in counts: t = I
         elif p.arg in dotted or any(map(point, given)): t = V
@@ -110,6 +138,7 @@ def signature(name, fn):
         elif re.fullmatch(r'[RM][a-z]?|rot|mat', p.arg): t = M
         elif p.arg in ('i', 'j'): t = I
         else: t = V if re.fullmatch(r'[a-dpqovun]|[pqc][0-9a-z]|pos|center|top|tip|base|ax|axis|dir|out|up', p.arg) else F
+        if isinstance(d, ast.Constant) and d.value is None and any(isinstance(n, ast.IfExp) and ast.unparse(n.test) == f'{p.arg} is None' and isinstance(n.orelse, ast.BinOp) and isinstance(n.orelse.op, ast.MatMult) for n in nodes): out.append([p.arg, M, 'M3::ID']); continue
         if t in (B, 'S') and isinstance(d, ast.Constant): out.append([p.arg, t, s_lit(d.value)]); continue
         if d is not None and not (t in (F, I) and isinstance(d, ast.Constant) and isinstance(d.value, (int, float))): d = None
         out.append([p.arg, t] + ([] if d is None else [str(d.value) if t == I else num(d.value)]))
@@ -123,10 +152,24 @@ def num(x):
     return s
 def P(c, p, need): return f'({c})' if p < need else c
 
+class Captures(ast.NodeTransformer):
+    """lambda X, Y, Z, c=c, m=mat: ... only fixes the values of c and mat; a Rust closure does that by itself."""
+    def visit_Lambda(self, n):
+        self.generic_visit(n)
+        k = len(n.args.args) - len(n.args.defaults)
+        if k < 3 or not n.args.defaults or not all(isinstance(d, ast.Name) for d in n.args.defaults): return n
+        names = {a.arg: d.id for a, d in zip(n.args.args[k:], n.args.defaults)}
+        for q in ast.walk(n.body):
+            if isinstance(q, ast.Name): q.id = names.get(q.id, q.id)
+        n.args.args, n.args.defaults = n.args.args[:k], []
+        return n
+
+
 class Fn:
     def __init__(s, tree, names=()):
         s.env, s.map, s.taken = [{}], {}, set(KW) | set(names)
         s.out, s.muts, s.nid, s.needs = [], set(), 0, set()
+        s.stored = {q.id for n in ast.walk(tree) if is_op(n) for q in ast.walk(n) if isinstance(q, ast.Name)}  # names in parts that go into a list: the part must own them
         s.xyz, s.own = None, ''  # names of a closure's coordinates; `move ` where its result outlives the function
         s.pushed = {n.func.value.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'append' and isinstance(n.func.value, ast.Name)}
         s.pushed |= {n.target.id for n in ast.walk(tree) if isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name)}
@@ -239,6 +282,8 @@ class Fn:
     def e_Compare(s, n):
         xs = [n.left] + n.comparators; out = []
         for a, o, b in zip(xs, n.ops, xs[1:]):
+            if isinstance(o, (ast.Is, ast.IsNot)) and isinstance(b, ast.Constant) and b.value is None and s.e(a)[1] == 'O':
+                out.append(f'{s.e(a)[0]}.is_{"none" if isinstance(o, ast.Is) else "some"}()'); continue
             if isinstance(o, ast.In) and isinstance(b, ast.Tuple):
                 out.append(f'[{", ".join(s.i(q) for q in b.elts)}].contains(&{s.i(a)})'); continue
             op = {'Lt': '<', 'Gt': '>', 'LtE': '<=', 'GtE': '>=', 'Eq': '==', 'NotEq': '!='}.get(type(o).__name__)
@@ -254,6 +299,14 @@ class Fn:
         if isinstance(n.body, ast.Tuple) and isinstance(n.orelse, ast.Tuple) and not (len(n.body.elts) == 3 and s.elt_t(n.body.elts[0]) in (F, I)):
             a, b = s.e_seq(n.body), s.e_seq(n.orelse)
             if a[1] == b[1]: return f'if {s.cond(n.test)} {{ vec!{a[0]} }} else {{ vec!{b[0]} }}', a[1], 0
+        q = n.test
+        if isinstance(q, ast.Compare) and isinstance(q.ops[0], ast.Is) and isinstance(q.left, ast.Name) and s.look(q.left.id)[0] == M: return s.e(n.orelse)  # a rotation whose default is none
+        if isinstance(q, ast.Compare) and isinstance(q.ops[0], ast.IsNot) and isinstance(q.left, ast.Name) and s.look(q.left.id)[0] == 'O':
+            c = s.map[q.left.id]
+            s.env.append({q.left.id: (V, 0)})
+            try: a, t = (s.vec(n.body), V) if isinstance(n.body, ast.Tuple) or s.e(n.body)[1] == V else (s.f(n.body), F)
+            finally: s.env.pop()
+            return f'{c}.map_or({s.vec(n.orelse) if t == V else s.f(n.orelse)}, |{c}| {a})', t, 100
         a, b = s.e(n.body)[1] if not isinstance(n.body, ast.Tuple) else V, s.e(n.orelse)[1] if not isinstance(n.orelse, ast.Tuple) else V
         g, t = (s.vec, V) if V in (a, b) else (s.i, I) if a == b == I else (s.f, F) if {a, b} <= {F, I} else (lambda m: s.e(m)[0], a)
         return f'if {s.cond(n.test)} {{ {g(n.body)} }} else {{ {g(n.orelse)} }}', t, 0
@@ -307,6 +360,11 @@ class Fn:
     def e_Subscript(s, n):
         if ast.unparse(n) == "META['diam']": return 'DIAM', F, 100
         c, t, p = s.e(n.value); k = n.slice
+        if t == 'J' and isinstance(k, ast.Tuple): return f'{c}.{k.elts[0].value}[{s.f(k.elts[1])}]', V, 100
+        if t == 'J' and k.value in JOINTS: return f'{c}.{k.value.lower()}', JOINTS[k.value], 100
+        if t == M and isinstance(k, ast.Tuple) and all(s.lit(q) is not None for q in k.elts): return f'{c}.0[{s.lit(k.elts[1])}][{s.lit(k.elts[0])}]', F, 100
+        if t == 'SD': return f'{c}[{s.f(k)}]', V, 100
+        if t == M and isinstance(k, ast.Tuple) and len(k.elts) == 2 and isinstance(k.elts[0], ast.Slice) and s.lit(k.elts[1]) is not None: return f'{c}.0[{k.elts[1].value}]', V, 100
         c = P(c, p, 90)
         if isinstance(k, ast.Slice):
             ln = lambda q, d: d if q is None else (f'{c}.len() - {-s.lit(q)}' if (s.lit(q) or 0) < 0 else s.i(q))
@@ -343,10 +401,18 @@ class Fn:
         if t == V: return s.vec(e)
         if isT(t): return '(' + ', '.join(s.as_t(q, u) for q, u in zip(e.elts, t[1])) + ')'
         return s.e(e)[0]
+    def e_Dict(s, n):
+        ks = [s.lit(k) if s.lit(k) is not None else k.value for k in n.keys]
+        if sorted(ks, key=str) == [-1, 1]:
+            q = dict(zip(ks, map(s.vec, n.values))); return f'Sides({q[-1]}, {q[1]})', 'SD', 100
+        if 'pelvis' not in ks: s.bad(n)
+        return 'Pose { ' + ''.join(f'{k}: {s.e(q)[0] if isinstance(q, (ast.Dict, ast.Name)) and s.e(q)[1] == "SD" else s.vec(q) if isinstance(q, ast.Tuple) or s.e(q)[1] == V else s.f(q)}, ' for k, q in zip(ks, n.values)) + '..Pose::default() }', 'PO', 100
     def e_List(s, n): return s.e_seq(n)
     def e_Tuple(s, n):
         if is_op(n):
-            c, t, _ = s.e(n.elts[1])
+            own, s.own = s.own, 'move '
+            try: c, t, _ = s.e(n.elts[1])
+            finally: s.own = own
             if t != 'P': raise No('part wanted')
             return f'{n.elts[0].value}({c.lstrip("&")}, {s.f(n.elts[2])})', OP, 100
         return s.e_seq(n)
@@ -377,6 +443,7 @@ class Fn:
                 if x is None or y is None: raise No('conditional zip')
                 x = f'({x})' if re.match(r'[\w ()]+\.\.', x) else x
                 return f'{x}{".into_iter()" if x.startswith("[") else ""}.zip({y})', ('T', [t, u])
+            if c in ('np.radians', 'np.deg2rad') and isinstance(a[0], (ast.Tuple, ast.List)): return f'[{", ".join(s.f(q) for q in a[0].elts)}].map(f64::to_radians)', F
             if c == 'np.linspace' and any(k.arg == 'endpoint' for k in n.keywords): m = s.i(a[2]); return f'linspace({s.f(a[0])}, {s.f(a[1])}, {m} + 1).take({m})', F
             if c == 'np.linspace': return f'linspace({s.f(a[0])}, {s.f(a[1])}, {s.i(a[2])})', F
             if c == 'np.arange' and len(a) == 3: return f'arange({", ".join(s.f(q) for q in a)})', F
@@ -423,13 +490,14 @@ class Fn:
         finally: s.xyz = old
     def func_arg(s, n):
         if isinstance(n, ast.Lambda): return s.closure(None, [n.body], [a.arg for a in n.args.args][:3])
-        return '&' + s.map[n.id]
+        return s.map[n.id] + '.clone()' if s.own else '&' + s.map[n.id]
     # ---- calls
     def e_Call(s, n):
         c = ast.unparse(n.func); a = n.args; kw = {k.arg: k.value for k in n.keywords}
         f = s.f; c = ALIAS.get(c, c)
         if c in KITS and not any(c in e for e in s.env):
             fn, sig, ret = KITS[c]
+            if fn == 'tube_ops' and (o := kw.pop('op', None)): return f'cuts({s.e(ast.Call(n.func, a, [k for k in n.keywords if k.arg != "op"]))[0]})', L(OP), 100
             if fn == 'FlatCone::new' and 'rr' in kw:
                 rr = f(kw.pop('rr')); return f'{fn}({s.args(sig, a, kw)}).rounded({rr})', ret, 100
             if fn == 'limb' and 'swell' in kw:
@@ -442,6 +510,7 @@ class Fn:
         if isinstance(n.func, ast.Call): return f'{s.prim(n.func)[0]}.at({s.scaled(a)})', F, 100
         m = {'math.sin': 'sin', 'np.sin': 'sin', 'math.cos': 'cos', 'np.cos': 'cos', 'math.tan': 'tan', 'math.sqrt': 'sqrt', 'np.sqrt': 'sqrt', 'abs': 'abs', 'np.abs': 'abs',
              'np.tanh': 'tanh', 'math.exp': 'exp', 'np.exp': 'exp', 'math.radians': 'to_radians', 'np.radians': 'to_radians', 'math.degrees': 'to_degrees', 'np.floor': 'floor', 'math.asin': 'asin', 'math.acos': 'acos'}
+        if c in ('np.abs', 'abs') and s.e(a[0])[1] == V: return f'{s.vec(a[0], 90)}.max(-{s.vec(a[0], 90)})', V, 100
         if c in m: return f'{s.recv(a[0])}.{m[c]}()', F, 100
         m = {'np.maximum': 'max', 'np.minimum': 'min', 'math.atan2': 'atan2', 'np.arctan2': 'atan2', 'math.hypot': 'hypot', 'np.hypot': 'hypot', 'math.copysign': 'copysign'}
         if c in m: return f'{s.recv(a[0])}.{m[c]}({f(a[1])})', F, 100
@@ -521,6 +590,9 @@ class Fn:
                 far = a[2] if len(a) > 2 else kw.get('t_max'); return f'{s.map[o]}.surface_point({s.vec(a[0])}, {s.vec(a[1])}, {f(far) if far is not None else "40.0"})', 'O', 100
             if meth == 'tolist': return s.e(n.func.value)
             t = s.look(o)[0]
+            if t == 'Field' and meth == 'surface_point':
+                m = kw.get('t_max') or (a[2] if len(a) > 2 else ast.Constant(40.0))
+                return f'{s.map[o]}.surface_point({s.vec(a[0])}, {s.vec(a[1])}, {f(m)})', 'O', 100
             if t == 'LO':
                 l, R = s.map[o], kw.get('R', a[3 if meth == 'box' else 2] if len(a) > (3 if meth == 'box' else 2) and meth in ('box', 'ell') else None)
                 if meth == 'p': return f'{l}.p({s.vec(a[0])})', V, 100
@@ -538,6 +610,7 @@ class Fn:
                 if meth == 'random': return f'{r}.unit()', F, 100
                 if meth == 'normal' and 'size' in kw and s.lit(kw['size']) == 3: return f'{r}.normal3({f(a[0]) if a else "0.0"}, {f(a[1]) if len(a) > 1 else "1.0"})', V, 100
                 if meth == 'normal': return (f'{r}.normal3({f(a[0])}, {f(a[1])})', V, 100) if len(a) == 3 else (f'{r}.normal({f(a[0])}, {f(a[1])})', F, 100)
+                if meth == 'choice' and len(a) == 1 and isinstance(a[0], (ast.List, ast.Tuple)) and all(s.lit(q) is not None for q in a[0].elts): return f'{r}.choice(&[{", ".join(map(f, a[0].elts))}])', F, 100
                 if meth == 'integers' and len(a) == 2: return f'{r}.integers({s.i(a[0])}, {s.i(a[1])}) as usize', I, 75
             s.bad(n)
         if isinstance(n.func, ast.Attribute) and n.func.attr == 'tolist': return s.e(n.func.value)
@@ -563,19 +636,20 @@ class Fn:
             if q[1] == '*V': out.append(s.vec(a[0].value if len(a) == 1 and isinstance(a[0], ast.Starred) else ast.Tuple(a, ast.Load()))); continue
             if a and any(isinstance(x, ast.Starred) for x in a): raise No('starred')
             i += 1; x = a[i] if i < len(a) else kw.get(q[0])
-            if q[1] == 'skip': continue
+            if q == ['decay_seed', 'skip', 'None']: out.append(f'Some({s.seed(x)})' if x is not None else 'None'); continue
+            if q[1] in ('skip', 'into'): continue
             if x is None:
                 if len(q) < 3: raise No('argument ' + q[0])
                 out.append(q[2]); continue
-            out.append({'Field': lambda x: '&mut ' + s.map[x.id], 'F': s.f, 'I': s.i, 'V': s.vec, 'M': s.mat, 'LV': s.pts, 'LF': s.rads, 'N': lambda x: '&' + s.map[x.id], 'B': s.cond, 'SEED': s.seed,
+            out.append({'Field': lambda x: '&mut ' + s.map[x.id], 'OPS': lambda x: '&mut ' + s.map[x.id], 'R': lambda x: '&mut ' + s.map[x.id], 'J': lambda x: '&' + s.map[x.id], 'PO': lambda x: '&' + s.e(x)[0], 'F': s.f, 'I': s.i, 'V': s.vec, 'M': s.mat, 'LV': s.pts, 'LF': s.rads, 'N': lambda x: '&' + s.map[x.id], 'B': lambda x: str(bool(x.value)).lower() if isinstance(x, ast.Constant) else s.cond(x), 'SEED': s.seed,
                         'S': lambda x: s.e(x)[0], 'ANY': lambda x: '&' + s.e(x)[0]}[q[1]](x))
-            if q[1] == 'Field': s.muts.add(s.look(x.id)[1])
+            if q[1] in ('Field', 'OPS', 'R'): s.muts.add(s.look(x.id)[1])
         return ', '.join(out)
     def local(s, name, sig, body):  # a local lambda or def with typed parameters
         s.env.append({}); ps = []
         for q in sig:
             if q[1] == 'skip': continue
-            if q[1] != 'cfg': ps.append((s.decl(q[0], {'LV': L(V), 'LF': L(F), '*V': V}.get(q[1], q[1])), q))
+            if q[1] != 'cfg': ps.append((s.decl(q[0], {'LV': L(V), 'LF': L(F), '*V': V, 'OPS': L(OP)}.get(q[1], q[1])), q))
         keep, s.out = s.out, []
         if isinstance(body, list):
             ret = body[-1] if isinstance(body[-1], ast.Return) and body[-1].value is not None else None
@@ -661,9 +735,10 @@ class Fn:
                 s.put(('\n' if sec else '') + '// ' + c.lstrip('- '))
         s.last = max(a, e)
     def stmt(s, n):
-        s.comment(n); out, mark, depth = s.out, len(s.out), len(s.env)
-        try: getattr(s, 's_' + type(n).__name__, s.sbad)(n)
-        except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration) as x:
+        s.comment(n); mark = len(s.out); depth = len(s.env); out = s.out
+        try:
+            if not (getattr(s, 'ending', False) and s.end(n)): getattr(s, 's_' + type(n).__name__, s.sbad)(n)
+        except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration, SyntaxError) as x:
             s.out = out; del s.out[mark:]; del s.env[depth:]  # a nested function writes to a list of its own
             s.put('/* TODO ' + type(x).__name__ + ' ' + str(x) + '\n' + ast.unparse(n) + ' */')
             for q in ast.walk(n):
@@ -681,6 +756,9 @@ class Fn:
         if isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute) and isinstance(v.func.value, ast.Name):
             o, m = v.func.value.id, v.func.attr; t, i = s.look(o)
             if t == 'Field' and m == 'apply_ops':
+                if isinstance(v.args[0], ast.BinOp):
+                    for q in s.terms(v.args[0]): s.s_Expr(ast.Expr(ast.Call(v.func, [q], [])))
+                    return
                 c, ty, _ = s.e(v.args[0])
                 if ty != L(OP): raise No('list of parts wanted')
                 s.muts.add(i); s.put(f'{s.map[o]}.apply_ops(&{c});'); return
@@ -701,9 +779,13 @@ class Fn:
                     t = L(et)
                 s.muts.add(i); s.put(f'{s.map[o]}.push({s.as_t(a, t[1])});'); return
         if isinstance(v, ast.Call) and isinstance(v.func, ast.Name):
-            known = v.func.id in TOP or any(v.func.id in e for e in s.env)
+            known = v.func.id in KITS and KITS[v.func.id][2] == '()' or v.func.id in TOP or any(v.func.id in e for e in s.env)
             if known: s.put(s.e(v)[0] + ';'); return
+            if v.func.id in KITS and KITS[v.func.id][1][1:2] == [['ops', 'into']]:
+                o = v.args[0].id; s.muts.add(s.look(o)[1]); s.put(f'{s.map[o]}.extend({s.e(v)[0]});'); return
         raise No('expr')
+    def terms(s, n):
+        return s.terms(n.left) + s.terms(n.right) if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add) else [n]
     def extend(s, name, n):
         if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add): s.extend(name, n.left); s.extend(name, n.right); return
         c, t, _ = s.e(n); old, i = s.look(name)
@@ -761,9 +843,12 @@ class Fn:
                 ar = [a.arg for a in n.value.args.args]
                 if t.id not in SIGS and len(ar) == 3 and ar[0] in ('X', 'x'):
                     keep = len(s.out), len(s.env)
-                    try: c = s.closure(None, [n.value.body], ar); s.put(f'let {s.decl(t.id, "C3")} = {c};'); return
+                    try: c = ('move ' if t.id in s.stored and not s.own else '') + s.closure(None, [n.value.body], ar); s.put(f'let {s.decl(t.id, "C3")} = {c};'); return
                     except No: del s.out[keep[0]:]; del s.env[keep[1]:]
                 s.local(t.id, signature(t.id, n.value), n.value.body); return
+            if isinstance(n.value, ast.Call) and ast.unparse(n.value.func) == 'dict' and n.value.args and n.value.args[0].id == 'DWARF':
+                c = s.e(ast.Dict([ast.Constant(q.arg) for q in n.value.keywords], [q.value for q in n.value.keywords]))[0]
+                s.put(f'let {s.decl(t.id, "PO")} = {c.replace("Pose::default()", "dwarf()")};'); return
             if isinstance(n.value, ast.Call) and ast.unparse(n.value.func) == 'dict': s.__dict__.setdefault('dicts', {})[t.id] = n.value; return
             if t.id == 'HEAD_TOP' : s.head = True
             if isinstance(n.value, ast.Call) and ast.unparse(n.value.func) == 'Field':
@@ -774,6 +859,9 @@ class Fn:
             lp = getattr(s, 'loops', [])
             if lp and t.id not in {k for e in s.env[lp[-1][0]:] for k in e} and any(isinstance(q, ast.Name) and q.id == t.id and isinstance(q.ctx, ast.Load) and q.lineno < n.lineno for b in lp[-1][1] for q in ast.walk(b)): ref = True
             s.assign(t.id, c, ty, ref, getattr(s, 'branch', 0) == len(s.env)); return
+        if isinstance(t, ast.Tuple) and len(t.elts) == 3 and isinstance(n.value, ast.Call) and KITS.get(ast.unparse(n.value.func), [0])[0] in ('head', 'head_ops'):  # its third result places points on the head
+            c, ty, _ = s.e(n.value); s.put(f'let ({s.decl(t.elts[0].id, L(OP))}, {s.decl(t.elts[1].id, L(OP))}) = {c};')
+            j = s.map[n.value.args[0].id]; s.put(f'let {s.decl(t.elts[2].id, ("Fn", None, V, [["q", V]]))} = |q: V3| {j}.on_head(q);'); return
         if isinstance(t, ast.Tuple):
             if 'base_dims' in src: 
                 for q, u in zip(t.elts, (F, F, F)): s.decl(q.id, u)
@@ -787,6 +875,8 @@ class Fn:
                 s.put(f'let ({", ".join(pats)}) = ({", ".join(c for c, _ in vals)});'); return
             c, ty, _ = s.e(n.value)
             if ty == V or isT(ty): s.put(f'let {s.bind(t, ty)} = {c};'); return
+        if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and s.look(t.value.id)[0] == 'PO':
+            s.muts.add(s.look(t.value.id)[1]); s.put(f'{s.map[t.value.id]}.{t.slice.value} = {s.vec(n.value)};'); return
             if isL(ty): s.put(f'let [{", ".join(s.bind(q, ty[1]) for q in t.elts)}] = {c};'); return
         if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name):
             c, ty, _ = s.e(t); s.muts.add(s.look(t.value.id)[1]); s.put(f'{c} = {s.f(n.value)};'); return
@@ -803,10 +893,19 @@ class Fn:
             o, q, k = map(ast.unparse, n.target.elts)
             m = re.fullmatch(r'(\w+)\.apply\(%s, %s, (?:k=)?%s\)' % tuple(map(re.escape, (q, o, k))), ast.unparse(b))
             if m:
-                c, t, _ = s.e(n.iter); ft, i = s.look(m[1])
+                ft, i = s.look(m[1])
+                if isinstance(n.iter, ast.Call) and ast.unparse(n.iter.func) == 'sum' and s.e(n.iter.args[0])[1] == ('T', [L(OP), L(OP)]):
+                    s.muts.add(i); s.put(f'let (body, det) = {s.e(n.iter.args[0])[0]};\n{s.map[m[1]]}.apply_each(&body);\n{s.map[m[1]]}.apply_each(&det);'); return
+                if isinstance(n.iter, ast.BinOp):
+                    for q in s.terms(n.iter): s.s_For(ast.For(n.target, q, n.body, []))
+                    return
+                c, t, _ = s.e(n.iter)
                 if t != L(OP) or ft != 'Field': raise No('list of parts wanted')
                 s.muts.add(i); s.put(f'{s.map[m[1]]}.apply_each(&{c});'); return
-        c, t = s.it(n.iter, n.target)
+        it = n.iter
+        if isinstance(it, ast.Call) and isinstance(it.func, ast.Attribute) and it.func.attr == 'items' and s.e(it.func.value)[1] == 'SD':
+            c, t = f'{s.e(it.func.value)[0]}.both()', ('T', [F, V])
+        else: c, t = s.it(n.iter, n.target)
         if c is None:  # range(..) if not config.FDM else ()
             node, a, b = t
             empty = lambda q: isinstance(q, (ast.Tuple, ast.List)) and not q.elts
@@ -820,7 +919,7 @@ class Fn:
         at = len(s.out); s.put(''); s.__dict__.setdefault('loops', []).append((len(s.env) - 1, n.body)); s.stmts(n.body); s.loops.pop(); s.put('}'); s.env.pop()
         body = '\n'.join(s.out[at + 1:]); ids = re.findall(r'@(\d+)@(\w+)', pat)
         for i, q in ids:
-            if not re.search(rf'(?<![\w.@]){q}\b', body): pat = pat.replace(f'@{i}@{q}', '_')
+            if not re.search(rf'(?<![\w@])(?<![^.]\.){q}\b', body): pat = pat.replace(f'@{i}@{q}', '_')
         if c.endswith('.enumerate()') and pat.startswith('(_, '):  # the count is not used
             c = c[:-12]; pat = pat[4:-1]; ids = ids[1:]
             if c.startswith('['): c = re.sub(r'\.into_iter\(\)$', '', c)
@@ -858,7 +957,19 @@ class Fn:
         mark = len(s.out); go(n)
         pats = ', '.join(s.decl(q, ty[q]) for q in both)
         s.out[mark] = f'let {pats if len(both) == 1 else "(" + pats + ")"} = ' + s.out[mark]; s.put(';')
+    def some(s, n):  # `if q is None: continue`, `if q is not None: ...`
+        q = n.test
+        if not (isinstance(q, ast.Compare) and len(q.ops) == 1 and isinstance(q.left, ast.Name) and isinstance(q.comparators[0], ast.Constant) and q.comparators[0].value is None and s.look(q.left.id)[0] == 'O'): return False
+        name = q.left.id; c = s.map[name]
+        if isinstance(q.ops[0], ast.Is):
+            if n.orelse or not isinstance(n.body[-1], (ast.Continue, ast.Break, ast.Return)): return False
+            mark = len(s.out); s.block(n.body); inner = '\n'.join(s.out[mark:]); del s.out[mark:]
+            s.put(f'let Some({s.decl(name, V)}) = {c} else {{\n{inner}\n}};'); return True
+        s.env.append({}); s.put(f'if let Some({s.decl(name, V)}) = {c} {{'); s.stmts(n.body); s.env.pop()
+        if n.orelse: s.put('} else {'); s.block(n.orelse)
+        s.put('}'); return True
     def s_If(s, n):
+        if s.some(n): return
         def common(n):
             a = s.names(n.body)
             if not n.orelse: return set()
@@ -874,6 +985,39 @@ class Fn:
             old, s.branch = getattr(s, 'branch', 0), len(s.env) + 1
             s.block(b); s.branch = old
         s.put('}')
+    def end(s, n):
+        """A statement of the end of build(): clipping, crumbs, base, union. False if it is none of those."""
+        src = ast.unparse(n)
+        if isinstance(n, ast.Global) or re.match(r'[\w, ()]+ = (\(np\.broadcast_to\(g, f\.d\.shape\) for g in )?\w+\.grid\(\)', src) or re.match(r'(\w+)\.d\[\1\.d == 0', src): return True
+        m = re.fullmatch(r'(\w+)\.d = np\.maximum\(\1\.d, (.*)\)\.astype\(np\.float32\)', src)
+        if m and s.look(m[1])[0] == 'Field':
+            e = n.value.func.value.args[1]
+            if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Sub):
+                s.muts.add(s.look(m[1])[1])
+                if re.fullmatch(r'(np\.broadcast_to\()?(Zg?|\w+\.grid\(\)\[2\])(, \w+\.d\.shape\))?', ast.unparse(e.right)): s.put(f'{s.map[m[1]]}.floor({s.f(e.left)});'); return True
+                if re.fullmatch(r'np\.sqrt\([^*]*X[^*]*\*\* 2 \+ [^*]*Y[^*]*\*\* 2\)|np\.hypot\(X\w?, Y\w?\)', ast.unparse(e.left)): s.put(f'{s.map[m[1]]}.within({s.f(e.right)});'); return True
+        m = re.fullmatch(r'(\w+)\.d ([-+])= (.*)', src)
+        if m: s.muts.add(s.look(m[1])[1]); s.put(f'let by = {s.f(n.value)};\n{s.map[m[1]]}.map(|_, d| d {m[2]} by);'); return True
+        m = re.fullmatch(r'parts = (\w+)\.decompose\(\)', src)
+        if m: s.crumbs = m[1]; return True
+        if isinstance(n, ast.If) and src.startswith('if len(parts) > 1'):
+            m = s.crumbs; s.put(f'let {s.decl(m, "S")} = {"largest" if "max(parts" in src else "whole"}({s.map[m]});'); return True
+        if isinstance(n, ast.Assign) and re.match(r'base, _ = textured_base\(', src):
+            s.put(f'let {s.decl("base", "S")} = textured_base(DIAM, Style::{n.value.args[1].value.capitalize()}, SEED, cfg)?;'); return True
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and ('to_manifold()' in src or src.startswith('base = base - ')):
+            c = s.solid(n.value); s.put(f'let {s.decl(n.targets[0].id, "S")} = {c};'); return True
+        if isinstance(n, ast.Return):
+            c = [s.solid(q) for q in s.terms(n.value)]
+            top = '("head_top", head_top)' if any('HEAD_TOP' in e for e in s.env) or any('head_top' in q for q in s.out) else ''
+            s.put(f'figure(Manifold::batch_union(&[{", ".join(c)}]), &[{top}])'); return True
+        return False
+    def solid(s, n):
+        if isinstance(n, ast.Name) and s.look(n.id)[0] == 'SEED': return s.map[n.id]
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub): return f'{s.solid(n.left)}.difference(&{s.solid(n.right)})'
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'to_manifold': return f'{s.e(n.func.value)[0]}.to_solid()?'
+        m = re.fullmatch(r'max\((\w+)\.to_manifold\(\)\.decompose\(\), key=.*volume\(\)\)', ast.unparse(n))
+        if m: return f'largest({s.map[m[1]]}.to_solid()?)'
+        raise No('solid wanted')
     def text(s):
         t = '\n'.join(s.out)
         return re.sub(r'@(\d+)@', lambda m: 'mut ' if int(m[1]) in s.muts else '', t)
@@ -894,13 +1038,13 @@ def helper(fn):
     sig = signature(fn.name, fn)
     s = Fn(fn, [snake(k) for k in TOP]); s.last = fn.lineno; s.own = 'move '
     for q in sig:
-        if q[1] not in ('cfg', 'skip'): s.env[-1][q[0]] = ({'LV': L(V), 'LF': L(F), '*V': V}.get(q[1], q[1]), 0)
+        if q[1] not in ('cfg', 'skip'): s.env[-1][q[0]] = ({'LV': L(V), 'LF': L(F), '*V': V, 'OPS': L(OP)}.get(q[1], q[1]), 0)
     end = fn.body[-1] if isinstance(fn.body[-1], ast.Return) and fn.body[-1].value is not None else None
     s.stmts(fn.body[:-1] if end else fn.body)
     ret, last = '()', ''
     if end:
         try: last, ret = s.value(end.value)
-        except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration) as x: last = quote(ast.unparse(end), x) + '\ntodo!()'
+        except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration, SyntaxError) as x: last = quote(ast.unparse(end), x) + '\ntodo!()'
         if isinstance(end.value, ast.Name) and last in s.map.values(): last = last.lstrip('&')
     t = s.text(); TOP[fn.name] = (sig, ret)
     rust = lambda t: f'Vec<{rust(t[1])}>' if isL(t) else {F: 'f64', I: 'usize', V: 'V3', M: 'M3', OP: 'Op', B: 'bool', 'P': 'impl Prim'}.get(t if isinstance(t, str) else '', 'TODO')
@@ -912,19 +1056,19 @@ def helper(fn):
 def builder(fn, src):
     """build(): everything up to the first statement that cuts the grid, then the usual end, or the original one as far as it can be translated."""
     cut = next((i for i, q in enumerate(fn.body) if '.grid()' in ast.unparse(q) or 'textured_base' in ast.unparse(q) or isinstance(q, ast.Return)), len(fn.body))
+    fn = Captures().visit(fn)
     s = Fn(fn, [snake(k) for k in TOP]); s.last = fn.lineno
-    s.stmts(fn.body[:cut]); t = s.text()
-    for q in re.findall(r'let (?:mut )?(\w+) = (?:Rng|Noise3)::new', t):
-        if len(re.findall(rf'\b{q}\b', t)) == 1: t = re.sub(rf'let (?:mut )?{q} = .*\n', '', t)
+    s.stmts(fn.body[:cut])
     tail = '\n'.join(ast.unparse(q) for q in fn.body[cut:])
     style = re.search(r"textured_base\((?:META\['diam'\]|D), '(\w+)'", tail)
     plain = style and 'H - 0.6' in tail and 'R_top - 0.3' in tail and 'decompose()' in tail and tail.count('to_manifold') == 1 and s.env[0].get('f', (0,))[0] == 'Field'
-    if not plain and cut < len(fn.body):  # an end of its own: as much of it as there is a translation for
-        last = fn.body[-1]; own = fn.body[cut:-1] if isinstance(last, ast.Return) else fn.body[cut:]
-        s.stmts(own); t = s.text(); tail = ast.unparse(last)
-        end = 'figure(m, &[("head_top", head_top)])' if tail == 'return m' else quote(tail, 'end of build()') + '\ntodo!()'
-    elif plain: end = f'figure(on_base(cfg, f, DIAM, Style::{style[1].capitalize()}, SEED)?, &[("head_top", head_top)])'
-    else: end = quote(tail, 'end of build()') + '\ntodo!()'
+    if not plain: s.ending = True; s.stmts(fn.body[cut:])
+    t = s.text()
+    for q in re.findall(r'let (?:mut )?(\w+) = (?:Rng|Noise3)::new', t):
+        if len(re.findall(rf'\b{q}\b', t)) == 1: t = re.sub(rf'let (?:mut )?{q} = .*\n', '', t)
+    t = re.sub(r'let ds = DIAM;\n', '', t) if len(re.findall(r'\bds\b', t)) == 1 else t
+    if plain: end = f'figure(on_base(cfg, f, DIAM, Style::{style[1].capitalize()}, SEED)?, &[("head_top", head_top)])'
+    else: end = ''
     if 'head_top' not in t: end = end.replace('&[("head_top", head_top)]', '&[]')
     diam = re.search(r'"diam": ([\d.]+)', src); seed = fn.args.defaults[0] if fn.args.defaults else None
     head = f'const DIAM: f64 = {float(diam[1]) if diam else "TODO"};\n'
@@ -933,13 +1077,31 @@ def builder(fn, src):
 
 
 NAMES = {  # what the draft may use, by module
-    'crate::bases': ('base_dims', 'textured_base', 'Style'), 'crate::geom': ('basis', 'frame', 'interp', 'linspace', 'modulo', 'rot', 'smoothstep', 'v', 'M3', 'UP', 'V3'),
-    'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'arclen', 'capsule_weight', 'crust', 'flat_ellipse', 'gradient', 'mushroom', 'on_base', 'tube_chunks'), 'crate::kits::garb': ('Dress', 'Gown'),
-    'crate::kits::undead': ('even', 'spline', 'taper'), 'crate::noise': ('Noise2', 'Noise3'), 'crate::rng': ('Rng',),
-    'crate::sdf': ('add', 'rod', 'smax', 'smin', 'sub', 'Cone', 'Cuboid', 'Displace', 'Ellipsoid', 'Field', 'Func', 'Local', 'Op', 'Prim', 'Ring', 'Sphere', 'Tube'),
-    'crate::kits::limbs': ('limb', 'limb_swell', 'FlatCone'), 'crate::kits::monster::undead': ('skull_ops',), 'crate::kits::skeleton': ('ribcage_ops',),
-    'crate::kits::candy': ('frosting', 'gumdrop', 'sprinkles', 'wrapped'), 'crate::kits::true_dragon': ('claw',), 'crate::kits::parts': ('bezier_tube_ops', 'bone_ops'),
-    'crate': ('figure', 'Built', 'Cfg', 'Result'), 'std::f64::consts': ('PI', 'TAU')}
+    'crate::bases': ('base_dims', 'textured_base', 'Style'),
+    'crate::geom': ('basis', 'frame', 'linspace', 'modulo', 'rot', 'smoothstep', 'v', 'M3', 'UP', 'V3', 'interp'),
+    'crate::kits::bands': ('capped_cone',),
+    'crate::kits::common': ('arange', 'crust', 'flat_ellipse', 'largest', 'leaf', 'mushroom', 'on_base', 'whole', 'arclen', 'capsule_weight', 'gradient', 'tube_chunks'),
+    'crate::kits::garb': ('Dress', 'Gown'),
+    'crate::kits::fiend': ('lick',),
+    'crate::kits::props': ('shield',),
+    'crate::kits::dwarf': ('dwarf', 'dwarf_face_ops', 'wide_belt'),
+    'crate::kits::bandit': ('head_ops',),
+    'crate::kits::elemental': ('blade_ops', 'catmull', 'octa', 'rock', 'seg_frame', 'tube_ops'),
+    'crate::kits::talons': ('hand',),
+    'crate::kits::pose': ('arm', 'fist', 'head', 'leg', 'open_hand', 'torso', 'Pose', 'Sides'),
+    'crate::kits::undead': ('even', 'spline', 'taper'),
+    'crate::noise': ('Noise3', 'Noise2'),
+    'crate::rng': ('Rng',),
+    'crate::sdf': ('add', 'cuts', 'rod', 'smax', 'smin', 'sub', 'Cone', 'Cuboid', 'Displace', 'Ellipsoid', 'Field', 'Func', 'Local', 'Op', 'Prim', 'Ring', 'Sphere', 'Tube'),
+    'crate::kits::limbs': ('limb', 'FlatCone', 'limb_swell'),
+    'crate::kits::parts': ('scimitar', 'bezier_tube_ops', 'bone_ops'),
+    'crate': ('figure', 'Built', 'Cfg', 'Manifold', 'Result'),
+    'std::f64::consts': ('PI', 'TAU'),
+    'crate::kits::monster::undead': ('skull_ops',),
+    'crate::kits::skeleton': ('ribcage_ops',),
+    'crate::kits::candy': ('frosting', 'gumdrop', 'sprinkles', 'wrapped'),
+    'crate::kits::true_dragon': ('claw',),
+}
 
 
 def translate(src, sigs=None):
@@ -983,7 +1145,7 @@ def translate(src, sigs=None):
                     c, t = Fn(q).value(q.value)
                     if t in (F, V) or t == L(V) and c.startswith('['):
                         CONSTS[name] = t; consts.append(f'const {name}: {"f64" if t == F else "V3" if t == V else f"[V3; {len(q.value.elts)}]"} = {c};'); continue
-                except No: pass
+                except (No, AttributeError, TypeError, IndexError): pass
             parts.append(quote(ast.unparse(q), 'constant'))
         elif isinstance(q, ast.ClassDef): parts.append(quote(ast.unparse(q), 'class: an `impl Prim`, or a function that returns `Func`'))
     if not body: raise ValueError('no build() in this file')

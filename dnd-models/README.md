@@ -106,6 +106,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
+| `elemental.py` (`Vortex`, `rock`, `crystal_cluster`, `blade_ops`, `tube_ops`, `groove_cutter`, `CurlSheet`, `Octa`, ...; not `flame_ops`) | `kits::elemental` |
+| `DWARF`; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::common`: `clipped`, `whole`, `parts_over` |
 | `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
 | `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)`; `rng.permutation(n)` | `kits::garb::mail`; `Rng::sample`; `Rng::permutation` |
 | `Facet` of `galeb_duhr.py`; a kobold on something else than level ground (`pose["ground"]`) | `kits::prims::Stone`; `kits::kobold::build_on` |
