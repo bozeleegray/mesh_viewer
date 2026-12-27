@@ -15,6 +15,15 @@ pub fn round(c: V3, r: f64) -> Row {
     (c, r, r, r)
 }
 
+/// A place on the center line of a `Loft`: center, side, up, tangent, and the radii (half width, above, below).
+pub struct Station {
+    pub c: V3,
+    pub s: V3,
+    pub u: V3,
+    pub t: V3,
+    pub r: V3,
+}
+
 /// Tube round a smooth center line with an egg-shaped section, closed by round caps.
 pub struct Loft {
     /// Center, side, up, tangent.
@@ -70,6 +79,23 @@ impl Loft {
     /// it, as a fraction of the thickness.
     pub fn blade(self, strand: f64) -> Loft {
         Loft { blade: Some(strand), ..self }
+    }
+    /// The station at t in 0..1.
+    pub fn station(&self, t: f64) -> Station {
+        let q = t.clamp(0.0, 1.0) * (self.line.len() - 1) as f64;
+        let i = (q as usize).min(self.line.len() - 2);
+        let w = q - i as f64;
+        let [c, s, u, t] = [0, 1, 2, 3].map(|k| self.line[i][k].lerp(self.line[i + 1][k], w));
+        Station { c, s, u, t, r: self.size[i].lerp(self.size[i + 1], w) }
+    }
+    /// Point `out` beyond the surface at t, `ang` degrees round from the top on the side whose x has the sign of sx.
+    pub fn surf(&self, t: f64, ang: f64, sx: f64, out: f64) -> V3 {
+        let q = self.station(t);
+        let (sin, cos) = ang.to_radians().sin_cos();
+        let s = if q.s[0] * sx < 0.0 { -q.s } else { q.s };
+        let h = if ang <= 90.0 { q.r[1] } else { q.r[2] };
+        let n = (s * (sin / q.r[0]) + q.u * (cos / h)).unit();
+        q.c + s * (sin * q.r[0]) + q.u * (cos * h) + n * out
     }
 }
 

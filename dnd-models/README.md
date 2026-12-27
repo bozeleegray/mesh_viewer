@@ -75,6 +75,12 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
 | hands, limbs and wings of the Rust mephits (no Python original) | `kits::mephit` |
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
+| `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
+| `skull_ops`, `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops` | `kits::bones` |
+| `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
+| `young_dragon.py`; `horse.py`; `bow_ops` of `folk.py` | `kits::dragon`; `kits::horse`; `kits::bow` |
+| `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
+| `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
 | `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
