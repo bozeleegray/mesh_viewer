@@ -33,4 +33,5 @@ pub mod tsuchigumo;
 pub mod undead;
 pub mod vrock;
 pub mod wolf;
+pub mod yokai;
 pub mod young_dragon;

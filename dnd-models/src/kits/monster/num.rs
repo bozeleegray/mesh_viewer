@@ -1,7 +1,7 @@
 //! Small numeric helpers that stand in for NumPy calls of the Python sources, and passes over whole fields.
 use crate::geom::{interp, linspace, M3, V3};
 use crate::sdf::{Field, Prim};
-use crate::Manifold;
+use crate::{Manifold, Result};
 use std::sync::Arc;
 
 /// 0 below e0, 1 above e1, eased between (`_smoothstep`); e0 may be the larger one.
@@ -106,9 +106,102 @@ pub fn nearest(pts: &[V3], q: V3) -> (usize, f64) {
     (best.0, best.1.sqrt())
 }
 
+/// Points sorted into cells, to find the ones nearest to a place (`cKDTree`).
+pub struct Cells {
+    cell: f64,
+    lo: V3,
+    n: [i64; 3],
+    /// Where each cell starts in `pts`.
+    start: Vec<usize>,
+    pts: Vec<(V3, usize)>,
+}
+
+impl Cells {
+    /// cell: about the distance between neighbors.
+    pub fn new(points: &[V3], cell: f64) -> Cells {
+        let (lo, hi) = points.iter().fold((points[0], points[0]), |(a, b), &p| (a.min(p), b.max(p)));
+        let n: [i64; 3] = std::array::from_fn(|a| ((hi[a] - lo[a]) / cell) as i64 + 1);
+        let at = |p: V3| [0, 1, 2].iter().fold(0, |i, &a| i * n[a] as usize + ((p[a] - lo[a]) / cell) as usize);
+        let mut pts = points.iter().copied().enumerate().map(|(i, p)| (p, i)).collect::<Vec<_>>();
+        pts.sort_by_key(|&(p, _)| at(p));
+        let mut start = vec![0; n.iter().product::<i64>() as usize + 1];
+        pts.iter().for_each(|&(p, _)| start[at(p) + 1] += 1);
+        for i in 1..start.len() {
+            start[i] += start[i - 1];
+        }
+        Cells { cell, lo, n, start, pts }
+    }
+    /// Index and distance of the K points nearest to q, the nearest first.
+    pub fn nearest<const K: usize>(&self, q: V3) -> [(usize, f64); K] {
+        self.nearest_within(q, f64::INFINITY)
+    }
+    /// `nearest`, but points farther away than `reach` may be missing: their distance is then infinite.
+    pub fn nearest_within<const K: usize>(&self, q: V3, reach: f64) -> [(usize, f64); K] {
+        let mut best = [(0, f64::INFINITY); K];
+        let c: [i64; 3] = std::array::from_fn(|a| ((q[a] - self.lo[a]) / self.cell).floor() as i64);
+        let last = (0..3).map(|a| c[a].max(self.n[a] - 1 - c[a])).max().unwrap_or(0);
+        let first = (0..3).map(|a| (-c[a]).max(c[a] - self.n[a] + 1)).max().unwrap_or(0).max(0);
+        for ring in first..=last {
+            // whatever is not seen yet is farther away than this
+            if best[K - 1].1.min(reach) <= (ring - 1).max(0) as f64 * self.cell {
+                break;
+            }
+            let span = |a: usize| (c[a] - ring).max(0)..=(c[a] + ring).min(self.n[a] - 1);
+            for i in span(0) {
+                for j in span(1) {
+                    let side = (i - c[0]).abs() == ring || (j - c[1]).abs() == ring;
+                    let step = if side { 1 } else { (2 * ring).max(1) as usize };
+                    let from = if side { *span(2).start() } else { c[2] - ring };
+                    for k in (from..=c[2] + ring).step_by(step).filter(|k| (0..self.n[2]).contains(k)) {
+                        let o = ((i * self.n[1] + j) * self.n[2] + k) as usize;
+                        for &(p, id) in &self.pts[self.start[o]..self.start[o + 1]] {
+                            let d = (p - q).len();
+                            if d < best[K - 1].1 {
+                                best[K - 1] = (id, d);
+                                best.sort_by(|a, b| a.1.total_cmp(&b.1));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        best
+    }
+}
+
+#[cfg(test)]
+mod cells {
+    use super::*;
+
+    /// The same points as from comparing every distance, inside and outside the box of the points.
+    #[test]
+    fn nearest_as_brute_force() {
+        let mut r = crate::rng::Rng::new(3);
+        let mut draw = |s: f64| V3(std::array::from_fn(|_| r.uniform(-s, s)));
+        let pts: Vec<V3> = (0..500).map(|_| draw(5.0)).collect();
+        for cell in [0.4, 1.3, 20.0] {
+            let c = Cells::new(&pts, cell);
+            for _ in 0..200 {
+                let q = draw(9.0);
+                let mut d: Vec<f64> = pts.iter().map(|&p| (p - q).len()).collect();
+                d.sort_by(f64::total_cmp);
+                assert_eq!(c.nearest::<3>(q).map(|n| n.1), [d[0], d[1], d[2]]);
+            }
+        }
+    }
+}
+
 /// The largest of the loose parts of a solid.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
+}
+
+/// The largest part of a figure on its base; only crumbs up to 0.5 mm3, cut off by the rim, may be lost.
+pub fn one_piece(m: Manifold) -> Result<Manifold> {
+    if m.decompose().iter().filter(|q| q.volume() > 0.5).count() > 1 {
+        return Err("detached piece".into());
+    }
+    Ok(largest(m))
 }
 
 /// Rows of a matrix (`R[i]`, `R.T`).
