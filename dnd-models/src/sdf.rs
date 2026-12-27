@@ -45,6 +45,19 @@ impl Prim for Box<dyn Prim> {
     }
 }
 
+/// A part that is used again after it was added.
+impl<P: Prim + ?Sized> Prim for &P {
+    fn bbox(&self) -> (V3, V3) {
+        (**self).bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        (**self).at(p)
+    }
+    fn pad(&self) -> f64 {
+        (**self).pad()
+    }
+}
+
 pub struct Sphere(pub V3, pub f64);
 
 impl Prim for Sphere {
