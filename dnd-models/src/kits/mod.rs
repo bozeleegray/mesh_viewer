@@ -48,6 +48,7 @@ pub mod quadruped;
 pub mod rat;
 pub mod sculpt;
 pub mod sea;
+pub mod serpent;
 pub mod skeleton;
 pub mod slime;
 pub mod snake;
