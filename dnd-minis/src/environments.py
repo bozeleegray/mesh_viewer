@@ -233,6 +233,7 @@ ENVIRONMENTS = {
     "wagon_driver": ("assigned", ["grassland"]),
     "leech_collector": ("assigned", ["swamp"]),
     "jailer": ("assigned", ["urban"]),
+    "temple_abbot": ("assigned", ["urban", "temple"]),
     "green_hag": ("srd", ["caves", "feywild", "forest", "hills", "jungle", "ruins", "shadowfell", "swamp",
         "urban"]),
     "grick": ("srd", ["caves", "forest", "mountain", "plane-of-earth", "ruins", "sewer", "tomb",
