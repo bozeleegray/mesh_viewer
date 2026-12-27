@@ -1,205 +1,432 @@
-"""Magmin, Small, 25 mm base: a squat, round little fire imp of living magma capering on a smouldering
-cinder field, grinning an extra-wide, gap-toothed grin, one stubby arm flung up with tongues of flame
-dancing off its fingers, a crown of fire roaring off its bald head, its whole hide a cracked crust of
-cooling rock over molten fissures, a heap of kindling and a barrel already blazing beside it.
+"""Magmin, Small, 25 mm base: a fire imp of living magma that has found the powder store.
 
-Body on the human kit (`human.solve_pose`, `torso_ops`, `arm_ops`, `leg_ops`, `head_ops`), squat and round:
-a great pot belly bulging forward, a short torso, stubby limbs (leg_mul 0.5, arm_mul 0.68), stubby
-three-fingered hands and splayed round feet. Skin: a cracked lava crust (`crust`), slabs of cooled rock
-split by wide, deep molten fissures, applied as a displacement band. Head: a big round head, an extra-wide
-grin with its corners curling up into bunched cheeks, stubby gappy teeth, glowing ember eyes set deep in
-their sockets, a heavy brow. Fire: sharp, flickering, forked tongues of flame (`tongue`: a finely
-segmented capsule chain tapering evenly to a point) roaring off the scalp from one merged mass and off
-the raised hand.
+Detail pass, sculpted from scratch. SRD 5.1: a Small elemental that sets fire to whatever it touches (Touch), can burst
+into flame (Ignited Illumination) and explodes when it dies (Death Burst), so it has nothing to fear from a bang:
+- Magmin: rides a keg of black powder like a pony, one leg kicked out, a fistful of fire flung up in its left hand and one
+  burning fingertip of the right on the fuse. Plates of cooled crust with molten seams between them, a pot belly, a
+  furnace of a mouth, ember eyes, a mane of flames.
+- Keg: staves, riveted hoops, a skull and crossbones on the head, chocks under it, a leak of powder from a sprung stave.
+- Goblin sapper: down on its knees and elbows in front, goggles pushed up, eyes screwed shut, both hands clamped on its ears.
 
-Base (rocky): a cinder field with smouldering lumps, scattered embers, a heap of kindling blazing up, a
-barrel set alight (`doppelganger.barrel_ops`, its staves burnt to jagged ends, a hole burnt through its side,
-flames pouring out of it), and blistered scorch crusts round both fires.
+Base: flagstones, a pile of round bombs, a crate of more in straw, and the footprints that the magmin melted into the stone
+on its way in.
 
 Engraved HP 9 (SRD 5.1 Magmin).
 
-Conventions: millimetres, Z up, the magmin faces -Y, x > 0 is its left side.
+Conventions: millimetres, z = 0 at the base top, the magmin faces -Y, x > 0 is its left side.
 """
 import math
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
 
 from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Field, Noise3, Sphere, field_from_ops
-from detailed.canine import _n
-from detailed.doppelganger import barrel_ops
-from detailed.human import arm_ops, head_ops, leg_ops, solve_pose, torso_ops
+from detailkit.bases import base_dims
+from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Func, Local, Noise3, Sphere, rot_matrix, smax
+from detailed.canine import FlatCone, _n
+from detailed.folk import Torus
+from detailed.rusalka import _limb
+from detailed.yokai_kit import A, axes, finish, ground, merge, new_field, rod
 
-META = {"name": "Magmin", "diam": 25.0, "size": "S", "height": 16.0, "color": (90, 70, 62)}
+META = {"name": "Magmin", "diam": 25.0, "size": "S", "height": 19.4, "color": (186, 104, 72)}
 TAGS = {"category": "monster", "race": "magmin", "creature_type": "elemental", "role": "arsonist",
-        "weapons": ["ignited touch"], "gear": [], "armor": "none",
-        "features": ["magma body", "flame crown", "cracked crust", "grin"], "pose": "capering, flame raised"}
+        "weapons": ["ignited touch"], "gear": ["powder keg", "bombs"], "armor": "none",
+        "features": ["magma body", "flame mane", "cracked crust", "grin", "lit fuse", "goblin sapper", "melted footprints"],
+        "pose": "riding a powder keg, lighting its fuse"}
 HEAD_TOP = None
 
+KEG = Local(A(0.1, 2.3, 4.35), rot_matrix(0, 0, -10))   # local y along the keg, its head at -y
+HALF, R_END, R_MID = 4.7, 2.95, 3.55
+FUSE = A(-1.75, -4.1, 11.3)                             # burning end of the fuse
 
-def crust(seed, amp, crack, width, cell=1.1):
-    """Cracked lava crust: slabby lumps of cooled rock split by wide, deep molten fissures."""
-    n1, n2, n3 = Noise3(cell, seed), Noise3(cell * 0.6, seed + 1), Noise3(0.3, seed + 2)
+
+def _local(L, X, Y, Z):
+    q = (X - L.c[0], Y - L.c[1], Z - L.c[2])
+    return [(L.R[0, i] * q[0] + L.R[1, i] * q[1] + L.R[2, i] * q[2]) / L.s for i in range(3)]
+
+
+_N1 = Noise3(1.0, 501)
+
+
+def _LICK(X, Y, Z, w):
+    """Lengthwise ribs in a flame, deeper on a thick one."""
+    n = _N1(1.5 * X, 1.5 * Y - 0.35 * Z, 0.3 * Z)
+    return config.fdm_pick(0.3, 0.2) * np.clip(w - 0.45, 0, 0.6) * (1 - 2.6 * np.minimum(np.abs(n), 0.5))
+
+
+def _flame(f, p, d, ln, w, bend=(0, 0, 1.0), ph=0.0, k=0.25, fork=0.0, sway=0.11):
+    """A tongue of flame: swells from its root, sways and thins to a point that licks toward `bend`."""
+    d, b = _n(d), _n(bend)
+    s = _n(np.cross(d, (0.3, 1.0, 0.25)))
+    s = s * math.cos(ph) + np.cross(d, s) * math.sin(ph)
+    P = [A(p) + d * ln * (t - 0.4 * t * t) + b * ln * 0.55 * t * t + s * ln * sway * math.sin(5.6 * t) * (0.5 + 0.8 * t) for t in np.linspace(0, 1, 7)]
+    tip = config.fdm_pick(0.31, 0.52)
+    f.add(Displace(_limb(P, [max(w * q, tip) for q in (0.88, 1.02, 0.98, 0.84, 0.62, 0.38, 0.1)], 5), lambda X, Y, Z: _LICK(X, Y, Z, w), 0.25), k=k)
+    if fork:
+        q = P[3]
+        e = _n(P[4] - P[2]) + s * fork
+        Q = [q, q + e * ln * 0.16 + b * ln * 0.02, q + e * ln * 0.25 + b * ln * 0.12, q + e * ln * 0.27 + b * ln * 0.24]
+        f.add(_limb(Q, [max(w * v, tip) for v in (0.6, 0.5, 0.32, 0.1)], 5), k=0.12)
+    return P
+
+
+# ------------------------------------------------------------------ the keg
+def _keg(f):
+    pick = config.fdm_pick
+    L = KEG
+    k = 15
+
+    def rad(y):
+        return R_MID - (R_MID - R_END) * (y / HALF) ** 2
+    grain = Noise3(1.0, 31)
 
     def fn(X, Y, Z):
-        lump = amp * np.clip(n1(X, Y, Z) * 1.6, -1, 1) * 0.5 + 0.02 * n3(X, Y, Z)
-        a = np.abs(n2(X, Y, Z))
-        return lump + crack * np.clip(1.0 - a / width, 0.0, 1.0) ** 0.7
-    return fn
+        x, y, z = _local(L, X, Y, Z)
+        a, r = np.arctan2(z, x), np.sqrt(x * x + z * z)
+        R = rad(np.clip(y, -HALF, HALF))
+        w = 2 * math.pi * R / k
+        j = np.abs(((a * k / (2 * math.pi)) % 1.0) - 0.5) * w
+        joint = pick(0.24, 0.16) * np.exp(-((w / 2 - j) / pick(0.15, 0.24)) ** 2)
+        g = pick(0.05, 0.0) * grain(3.2 * a * 1.4, 0.35 * y, 3.0 * r)
+        d = smax(r - R + joint + g, np.abs(y) - HALF, 0.15)
+        head = smax(r - (R - pick(0.62, 0.95)), HALF - pick(0.55, 0.45) - np.abs(y), 0.12)  # sunk heads
+        plank = pick(0.12, 0.0) * np.exp(-((((x + 0.75) % 1.5) - 0.75) / 0.09) ** 2) * (r < R - 0.7)
+        return np.maximum(d, -head) * 0.9 + plank
+    f.add(Func(fn, L.c - 6.2, L.c + 6.2), k=0.0)
+    for y0 in (-3.95, -1.9, 1.9, 3.95):
+        R = rad(y0)
+
+        def hoop(X, Y, Z, y0=y0):
+            x, y, z = _local(L, X, Y, Z)
+            r = np.sqrt(x * x + z * z)
+            return smax(np.abs(r - rad(y)) - pick(0.27, 0.34), np.abs(y - y0) - pick(0.42, 0.5), 0.12) * 0.95
+        f.add(Func(hoop, L.c - 6.2, L.c + 6.2), k=0.02)
+        for a in (0.35, 0.62, 2.6, 3.9, 5.2):
+            f.add(Sphere(L.p(((R + 0.25) * math.cos(a), y0, (R + 0.25) * math.sin(a))), pick(0.24, 0.34)), k=0.03)
+    # skull and crossbones on the head
+    y = -HALF + pick(0.5, 0.42)
+    e = lambda x, z, rx, rz, d=0.42, dy=0.0: L.ell((x, y + dy, z), (rx, d, rz))  # noqa: E731
+    for s in (-1, 1):
+        a, b = A(s * 1.55, y, -1.65), A(-s * 1.55, y, 0.15)
+        f.add(L.cone(a, b, pick(0.27, 0.34)), k=0.03)
+        for q, dx, dz in ((a, s * 0.2, 0.26), (a, -s * 0.12, -0.24), (b, -s * 0.2, -0.24), (b, s * 0.1, 0.26)):
+            f.add(L.sphere(q + A(dx, 0, dz), pick(0.33, 0.4)), k=0.04)
+    f.add(e(0, 0.65, 1.2, 1.1, 0.62), k=0.03)
+    f.add(e(0, -0.35, 0.72, 0.6, 0.56), k=0.12)
+    for s in (-1, 1):
+        f.sub(e(s * 0.5, 0.52, 0.34, 0.38, 0.5, -0.6), k=0.05)
+        f.sub(L.cone((s * 0.17, y - 0.62, -0.5), (s * 0.17, y - 0.62, -0.95), pick(0.1, 0.12)), k=0.03)
+    f.sub(L.cone((0, y - 0.66, -0.02), (0, y - 0.62, -0.18), 0.17), k=0.03)
+    # chocks
+    for y0 in (-2.9, 2.9):
+        for s in (-1, 1):
+            c = L.p((s * 2.55, y0, 0))
+            c[2] = 0.75
+            f.add(Displace(Box(c, (1.35, 0.62, 0.95), 0.1, L.R @ rot_matrix(0, s * -24, 0)), lambda X, Y, Z: 0.05 * grain(0.6 * X, 2 * Y, 3 * Z), 0.06), k=0.04)
+    # bung, fuse and its fire
+    b = L.p((0.0, -3.0, rad(-3.0)))
+    f.add(Cone(b - A(0, 0, 0.3), b + A(0, 0, 0.45), 0.85, 0.7), k=0.05)
+    pts = [b + A(0, 0, 0.3), b + A(0.35, -0.3, 1.3), b + A(0.9, -1.1, 1.9), b + A(0.5, -2.1, 2.3), b + A(-0.7, -2.0, 2.7), FUSE + A(0.35, 0.35, -0.5), FUSE]
+    f.add(rod(pts, [0.42] * 7, 6), k=0.06)
+    f.add(Sphere(FUSE, 0.55), k=0.05)
+    _flame(f, FUSE, A(0.35, -0.5, 1.0), 2.6, 0.6, (0, 0.2, 1.0), 0.4, 0.08)
+    for o in (A(1.0, -0.4, -0.25), A(0.2, -1.0, -0.5), A(-0.75, -0.75, 0.15), A(0.85, 0.35, 0.5)):  # sparks
+        o = _n(o)
+        f.add(Cone(FUSE + o * 0.3, FUSE + o * 1.15, 0.36, pick(0.3, 0.5)), k=0.05)
 
 
-def tongue(ops, root, d, L, r0, rng, fork=True, n=9, rmin=None):
-    n = 2 * n  # fine segments, so the taper has no steps
-    """A sharp, flickering tongue of flame: a capsule chain swaying in an S, tapering fast to a needle tip,
-    with hard joints (no beads) and an optional forked side tongue."""
-    rmin = config.r_feature(0.3) if rmin is None else rmin
-    root, d = np.asarray(root, float), _n(d)
-    side = _n(np.cross(d, (0.3, 0.2, 1.0))) if abs(d[2]) < 0.95 else _n(np.cross(d, (1.0, 0, 0)))
-    ph = rng.uniform(0, 2 * math.pi)
-    pts = [root + d * L * t + side * 0.35 * L * 0.25 * math.sin(ph + 5.5 * t) * t + np.cross(d, side) * 0.2 * math.sin(ph * 1.3 + 4.0 * t) * t
-           for t in np.linspace(0, 1, n + 1)]
-    for i in range(n):
-        t0, t1 = i / n, (i + 1) / n
-        ra, rb = max(r0 * (1 - 0.92 * t0), rmin), max(r0 * (1 - 0.92 * t1), rmin)  # an even taper to a point
-        ops.append(("add", Cone(pts[i], pts[i + 1], ra, rb), 0.2 if i == 0 else 0.06))
-    if fork:
-        i = int(n * 0.45)
-        q = pts[i]
-        dv = _n(d + side * (0.9 if rng.uniform() < 0.5 else -0.9))
-        tongue(ops, q, dv, L * 0.45, max(r0 * 0.5, rmin), rng, fork=False, n=4, rmin=rmin)
-    return pts[-1]
+def _powder(g, seed):
+    """Black powder run out of the sprung stave, a grainy heap with a trail to the bombs."""
+    n = Noise3(0.42, seed + 3)
+    grit = lambda X, Y, Z: config.fdm_pick(0.17, 0.08) * n(X, Y, Z)  # noqa: E731
+    g.add(Displace(Cone(A(-1.9, -3.5, -0.5), A(-1.9, -3.4, 0.85), 2.1, 0.35), grit, 0.2), k=0.4)
+    P = [A(-1.9, -4.0, 0.1), A(-1.2, -6.2, 0.1), A(-2.4, -8.0, 0.1), A(-4.2, -8.0, 0.1), A(-5.6, -6.4, 0.1)]
+    g.add(Displace(_limb(P, [1.0, 0.75, 0.6, 0.65, 0.8], 6), grit, 0.2), k=0.3)
 
 
-def Rz(deg):
-    a = math.radians(deg)
-    return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+# ------------------------------------------------------------------ the magmin
+def _hand(f, wr, d, side, spread, s=1.0, curl=0.0, r=0.42):
+    """Three thick fingers and a thumb from the wrist along d; `side` points to the thumb."""
+    d = _n(d)
+    side = _n(side - d * float(side @ d))
+    pn = np.cross(d, side)
+    f.add(Ellipsoid(wr + d * 0.65 * s, A(0.95, 0.95, 0.62) * s, np.stack([side, d, pn], 1)), k=0.25)
+    tips = []
+    r = max(r * s, config.fdm_pick(0.31, 0.52))
+    for i in (-1, 0, 1):
+        b = wr + d * 1.15 * s + side * i * 0.62 * s
+        e = _n(d + side * i * spread)
+        m = b + e * 0.95 * s
+        t = m + _n(e + pn * curl) * 0.95 * s
+        f.add(_limb([b, m, t], [r * 1.1, r * 1.08, r * 0.8], 5), k=0.08)
+        tips.append(t)
+    b = wr + d * 0.4 * s + side * 0.7 * s
+    f.add(_limb([b, b + (side * 0.75 + d * 0.3) * s, b + (side * 0.95 + d * 1.05 + pn * curl * 0.5) * s], [r * 1.15, r * 1.05, r * 0.8], 5), k=0.12)
+    return tips
+
+
+HD = Local(A(-0.25, 1.0, 16.9), rot_matrix(6, 7, -9))
+
+
+def _plates(m, seed):
+    """Crust: every plate a cell of a random 3-D Voronoi pattern, slightly domed, with a molten seam round it."""
+    pick = config.fdm_pick
+    rng = np.random.default_rng(seed)
+    lo, hi = A(-8, -7, 3), A(8, 8, 22)
+    s = pick(1.75, 2.2)
+    G = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], s) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
+    C = G + rng.uniform(-0.42, 0.42, G.shape) * s
+    X, Y, Z = m.grid()
+    band = np.abs(m.d) < 1.0
+    P = np.stack([np.broadcast_to(q, m.d.shape)[band] for q in (X, Y, Z)], 1)
+    # take the pattern at the nearest surface point, so the seams cut straight in and leave no flakes
+    N = np.stack([q[band] for q in np.gradient(gaussian_filter(np.clip(m.d, -3, 3), 2.0), m.h)], 1)
+    P = P - N * (m.d[band] / np.maximum((N ** 2).sum(1), 0.3))[:, None]
+    n1 = Noise3(0.9, seed + 2)
+    W = P + 0.22 * np.stack([n1(P[:, 0] + o, P[:, 1], P[:, 2]) for o in (0, 11, 23)], 1)
+    d, i = cKDTree(C).query(W, k=2, workers=-1)
+    gap = 0.5 * (d[:, 1] ** 2 - d[:, 0] ** 2) / np.linalg.norm(C[i[:, 0]] - C[i[:, 1]], axis=1)  # distance to the seam
+    lift = rng.uniform(-0.09, 0.07, len(C))[i[:, 0]]
+    q = np.clip(gap / pick(0.34, 0.42), 0, 1)
+    fade = 1 - np.clip((HD.p((0, 0, 0))[2] - 1.9 - P[:, 2]) / -1.2, 0, 1) * np.clip((0.5 - P[:, 1]) / 1.0, 0, 1) * 0.8  # calmer round the face
+    seam = pick(0.4, 0.3) * (1 - np.sqrt(np.maximum(1 - (1 - q) ** 2, 0))) * 1.25
+    m.d[band] += (fade * (seam - 0.14 - lift) + 0.04 * n1(3 * P[:, 0], 3 * P[:, 1], 3 * P[:, 2])).astype(np.float32)
+    m.d = gaussian_filter(np.clip(m.d, -3, 3), 0.7)
+    m.d[m.d >= 2.9] = 1e3
+
+
+def _magmin(f, m, rng, seed):
+    global HEAD_TOP
+    pick = config.fdm_pick
+    # ---- body: a pot belly sat down on the keg
+    m.add(Ellipsoid(A(0, 2.7, 9.6), (2.9, 2.5, 1.9)), k=0)
+    m.add(Ellipsoid(A(0.05, 1.7, 10.7), (2.95, 2.85, 2.5)), k=0.8)
+    m.add(Ellipsoid(A(0, 2.4, 13.0), (2.75, 2.0, 1.75)), k=1.0)
+    for s in (-1, 1):
+        m.add(Ellipsoid(A(s * 2.2, 2.2, 13.6), (1.35, 1.25, 1.2)), k=0.4)
+    # legs
+    legs = ((-1, A(-1.7, 1.9, 9.2), A(-4.55, -0.2, 9.1), A(-4.75, 0.5, 5.7), A(-0.25, -1.0, -0.12)),
+            (1, A(1.7, 1.9, 9.3), A(4.7, -0.6, 10.2), A(6.3, -3.5, 8.6), A(0.35, -0.35, 1.0)))
+    toes = []
+    for s, hip, kn, an, toe in legs:
+        m.add(_limb([hip, (hip + kn) / 2 + A(0, 0, 0.2), kn], [1.75, 1.6, 1.2], 6), k=0.5)
+        m.add(_limb([kn, kn * 0.5 + an * 0.5, an], [1.2, 1.2, 0.95], 6), k=0.25)
+        toe = _n(toe)
+        sole = _n(an - kn)
+        sd = _n(np.cross(toe, sole))
+        c = an + toe * 0.7 + sole * 0.35
+        m.add(Ellipsoid(c, (1.15, 1.6, 0.8), np.stack([sd, toe, np.cross(sd, toe)], 1)), k=0.35)
+        toes.append((c, toe, sd))
+    # arms
+    la = [A(2.5, 2.2, 13.8), A(5.0, 2.1, 14.3), A(5.9, 1.2, 17.0)]
+    ra = [A(-2.5, 2.0, 13.6), A(-5.0, 0.0, 12.9), A(-3.9, -2.4, 12.8)]
+    for P in (la, ra):
+        m.add(_limb([P[0], (P[0] + P[1]) / 2, P[1]], [1.2, 1.1, 0.98], 6), k=0.4)
+        m.add(_limb([P[1], P[1] * 0.45 + P[2] * 0.55, P[2]], [0.98, 1.1, 0.78], 6), k=0.2)
+    # head
+    H = HD
+    m.add(H.ell((0, 0.2, 0.5), (2.85, 2.6, 2.3)), k=0.35)
+    m.add(H.ell((0, -0.35, -1.0), (2.75, 2.25, 1.6)), k=0.5)
+    _plates(m, seed)
+    for c, toe, sd in toes:
+        for i in (-1, 0, 1):
+            p = c + toe * 1.0 + sd * i * 0.78
+            m.add(Cone(p, p + _n(toe + sd * i * 0.35) * 0.95, 0.6, pick(0.45, 0.52)), k=0.12)
+    # ---- hands, smooth and hot
+    _hand(m, la[2], la[2] - la[1], A(-1.0, -0.5, 0), 0.55, 1.05, 0.25)
+    wr = ra[2]
+    d = _n(FUSE - wr + A(0, 0.2, 0.1))
+    m.add(Ellipsoid(wr + d * 0.5, (0.85, 0.85, 0.8)), k=0.25)
+    tip = FUSE + A(-0.35, 0.2, 0.35)
+    m.add(_limb([wr + d * 0.7, wr * 0.45 + tip * 0.55 + A(0, 0, 0.3), tip], [0.52, 0.46, pick(0.38, 0.5)], 5), k=0.08)  # pointing finger
+    for i, o in enumerate((A(-0.45, -0.45, -0.35), A(-0.55, 0.1, -0.7))):  # the others curled
+        b = wr + d * 0.9 + o
+        m.add(_limb([b, b + d * 0.5 + A(0, 0, -0.35), b + d * 0.05 + A(0.2, 0.1, -0.7)], [0.46, 0.45, pick(0.38, 0.5)], 5), k=0.06)
+    b = wr + d * 0.5 + A(0.35, 0.45, -0.35)
+    m.add(_limb([b, b + d * 0.6 + A(0.1, 0.1, -0.35)], [0.48, 0.42], 3), k=0.08)
+    # ---- the face
+    m.add(H.ell((0, -2.0, 1.15), (2.0, 0.7, 0.55)), k=0.3)
+    for s in (-1, 1):
+        m.add(H.ell((s * 1.75, -1.55, -0.35), (0.85, 0.75, 0.65)), k=0.3)  # bunched cheek
+        m.sub(H.ell((s * 1.05, -2.6, 0.62), (0.88, 0.95, 0.72), rot_matrix(0, s * 18, 0)), k=0.1)
+        m.add(H.sphere((s * 1.0, -1.95, 0.55), 0.6), k=0.03)  # ember of an eye
+        m.sub(H.sphere((s * 0.88, -2.58, 0.5), 0.22), k=0.03)
+        a = [H.p(q) for q in ((s * 0.32, -2.55, 1.05), (s * 1.0, -2.5, 1.52), (s * 1.8, -1.95, 1.95), (s * 2.4, -1.45, 2.6))]
+        m.add(_limb(a, [0.36, 0.42, 0.42, pick(0.32, 0.52)], 5), k=0.12)  # brow, licking up like a flame
+        m.sub(H.sphere((s * 0.22, -2.75, 0.1), 0.16), k=0.05)  # nostril slits
+    mouth = [H.p(q) for q in ((-2.05, -1.65, -0.2), (-1.35, -2.25, -0.95), (0, -2.55, -1.3), (1.35, -2.25, -0.95), (2.05, -1.65, -0.2))]
+    m.sub(_limb(mouth, [0.2, 0.62, 0.85, 0.62, 0.2], 6), k=0.08)
+    lip = lambda q, dz, r: _limb([H.p(A(x) + A(0, 0.05, z)) for x, z in zip(q, dz)], r, 6)  # noqa: E731
+    arc = ((-2.1, -1.6, -0.15), (-1.35, -2.15, -0.95), (0, -2.45, -1.3), (1.35, -2.15, -0.95), (2.1, -1.6, -0.15))
+    m.add(lip(arc, (0.1, -0.7, -0.98, -0.7, 0.1), [0.25, 0.32, 0.36, 0.32, 0.25]), k=0.08)
+    for i, x in enumerate((-1.35, -0.72, -0.05, 0.62, 1.28)):  # teeth of slag, uneven
+        y, z = -2.3 + 0.2 * x * x, -1.25 + 0.2 * x * x
+        up = i % 2 == 0
+        a, b = (x, y, z + 0.8), (x + 0.05, y - 0.02, z + 0.12)
+        c, e = (x, y, z - 0.85), (x, y, z - 0.18)
+        p, q = (a, b) if up else (c, e)
+        m.add(H.cone(p, q, 0.55, pick(0.3, 0.5)), k=0.03)
+    # ---- mane of flames, blown back
+    root = H.p((0, 0.3, 1.8))
+    m.add(H.ell((0, 0.7, 1.7), (2.2, 2.1, 1.3)), k=0.3)
+    F = []
+    for ring, (n, r, z, ln, w) in enumerate(((4, 0.75, 2.4, 6.6, 1.35), (8, 1.85, 1.8, 4.7, 1.12), (8, 2.45, 0.7, 3.2, 0.9))):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (ring % 2)) / n + rng.uniform(-0.15, 0.15) - math.pi / 2
+            if ring == 2 and math.sin(a) < 0.1:
+                continue
+            p = H.p((r * math.cos(a), 0.5 + r * 0.85 * math.sin(a), z))
+            out = H.R @ A(math.cos(a), math.sin(a) + 0.35, 0)
+            q = 1.0 - 0.28 * max(-math.sin(a), 0)
+            F.append((p, out * (0.35 + 0.25 * ring) + A(0, 0, 1.0 - 0.2 * ring), ln * q * rng.uniform(0.85, 1.15), w, rng.uniform(0, 6.28), i == 1 and ring < 2))
+    for p, d, ln, w, ph, fk in F:
+        _flame(m, p, d, ln, w, (0.12, 0.55, 1.0), ph, 0.2, 0.6 if fk else 0.0)
+    HEAD_TOP = float(H.p((0, 0.2, 2.8))[2])
+    # fire in the raised hand, and licks from the shoulders, elbow, knee and back
+    pm = la[2] + _n(la[2] - la[1]) * 1.6
+    m.add(Ellipsoid(pm + A(0, 0, 0.9), (1.25, 1.25, 1.4)), k=0.25)
+    for i in range(5):  # a ball of fire: one tall tongue with the others wrapped round it
+        a = 2 * math.pi * i / 5 + 0.3
+        o = A(math.cos(a), math.sin(a), 0)
+        _flame(m, pm + o * 0.7 + A(0, 0, 0.9), o * 0.35 + A(0, 0, 1.0), (3.0, 2.3, 3.2, 2.5, 2.8)[i], 0.72, A(0, 0.4, 1.0) - o * 0.5, a, 0.15)
+    _flame(m, pm + A(0, 0, 1.4), A(0, 0, 1.0), 4.6, 1.0, (0, 0.5, 1.0), 0.5, 0.2)
+    for p, d, ln, w in ((A(2.6, 2.9, 14.4), A(0.4, 0.6, 1.0), 2.3, 0.6), (A(-2.7, 2.7, 14.3), A(-0.4, 0.6, 1.0), 2.6, 0.62), (A(-5.4, 0.3, 13.2), A(-0.8, 0.4, 0.8), 2.1, 0.55),
+                        (A(5.0, -0.3, 10.9), A(0.4, 0.5, 1.0), 2.2, 0.58), (A(0.5, 4.2, 13.2), A(0.1, 1.0, 0.6), 2.6, 0.7), (A(-0.9, 4.7, 11.0), A(-0.2, 1.0, 0.4), 2.3, 0.65), (A(1.1, 4.8, 9.8), A(0.2, 1.0, 0.3), 1.9, 0.6)):
+        _flame(m, p, d, ln, w, (0, 0.4, 1.0), 1.0, 0.25)
+    # ---- drips of melt down the sides of the keg
+    for x, y, ln in ((-2.4, 2.4, 2.6), (2.5, 1.6, 2.9), (-2.4, 0.9, 1.5)):
+        s = 1 if x > 0 else -1
+        a0 = math.acos(min(abs(x) / 3.6, 1))
+        P = [KEG.p((s * (R_MID + 0.12) * math.cos(a0 - t * ln / R_MID), y - 0.2, (R_MID + 0.12) * math.sin(a0 - t * ln / R_MID))) for t in np.linspace(0, 1, 5)]
+        m.add(_limb(P, [0.75, 0.55, 0.42, 0.42, 0.56], 5), k=0.4)
+    f.d = np.minimum(f.d, m.d)
+
+
+# ------------------------------------------------------------------ the goblin
+def _goblin(f, seed):
+    """A sapper down on knees and elbows with its back to the keg."""
+    pick = config.fdm_pick
+    G = Local(A(4.7, -6.2, 0.15), rot_matrix(0, 0, 14))
+    p = G.p
+    n1 = Noise3(0.9, seed + 40)
+    lm = lambda q, r, n=5: _limb([p(x) for x in q], r, n)  # noqa: E731
+    fold = lambda X, Y, Z: pick(0.12, 0.06) * n1(X, Y, Z)  # noqa: E731
+    f.add(Displace(lm([(0, 2.6, 2.7), (0, 1.3, 3.2), (0, -0.2, 2.8)], [1.65, 1.6, 1.35], 6), fold, 0.15), k=0.15)  # humped back
+    for s in (-1, 1):
+        f.add(Displace(lm([(s * 1.0, 2.7, 2.3), (s * 1.85, 1.2, 1.1), (s * 1.75, 0.9, 0.85)], [1.2, 1.0, 0.9]), fold, 0.15), k=0.2)
+        f.add(lm([(s * 1.75, 0.9, 0.8), (s * 1.6, 2.4, 0.6), (s * 1.5, 3.3, 0.7)], [0.85, 0.7, 0.62]), k=0.12)  # shin along the ground
+        f.add(G.ell((s * 1.5, 3.6, 0.75), (0.6, 0.6, 0.85)), k=0.12)  # boot
+        f.add(Torus(p((s * 1.52, 3.0, 0.68)), G.R @ A(0, 1.0, 0), 0.68, pick(0.22, 0.32)), k=0.05)
+    f.add(Torus(p((0, 1.95, 2.95)), G.R @ A(0, 1.0, -0.35), 1.68, pick(0.34, 0.45)), k=0.05)  # belt
+    for s in (-1, 1):  # braces, buttoned to the belt
+        f.add(lm([(s * 1.0, -0.6, 3.75), (s * 0.55, 0.4, 4.55), (-s * 0.2, 1.3, 4.75), (-s * 0.75, 2.1, 4.35)], [pick(0.3, 0.42)] * 2, 6), k=0.05)
+    f.add(G.box((-1.35, 1.7, 3.95), (0.62, 0.5, 0.5), 0.15, rot_matrix(0, -35, 0)), k=0.05)  # pouch
+    f.add(G.box((-1.4, 1.7, 4.25), (0.68, 0.56, 0.22), 0.1, rot_matrix(0, -35, 0)), k=0.03)
+    f.add(lm([(0.7, 2.4, 4.3), (1.0, 1.3, 4.75), (1.3, 0.2, 4.6)], [0.36, 0.36, 0.36], 4), k=0.05)  # mallet across its back
+    f.add(G.box((1.32, 0.1, 4.55), (0.55, 0.62, 0.95), 0.12, rot_matrix(0, 20, 0)), k=0.04)
+    # head, up just far enough to show the face
+    H = Local(p((0, -1.8, 2.95)), G.R @ rot_matrix(-15, 0, 0), 1.06)
+    f.add(H.ell((0, 0.1, 0.35), (1.75, 1.6, 1.45)), k=0.2)
+    f.add(H.ell((0, -0.5, -0.7), (1.3, 1.15, 0.85)), k=0.3)
+    f.add(_limb([H.p((0, -1.35, 0.4)), H.p((0, -2.0, 0.1)), H.p((0, -2.25, -0.12))], [0.3, 0.38, pick(0.4, 0.5)], 5), k=0.12)  # nose
+    f.sub(H.ell((0, -1.75, -0.86), (1.08, 0.62, 0.52)), k=0.06)
+    f.add(H.box((0, -1.3, -0.86), (0.92, 0.25, 0.4), 0.08), k=0.03)  # gritted teeth
+    if not config.FDM:
+        f.sub(H.cone((-0.95, -1.6, -0.86), (0.95, -1.6, -0.86), 0.12), k=0.02)
+        for x in (-0.56, -0.18, 0.18, 0.56):
+            f.sub(H.cone((x, -1.6, -0.45), (x, -1.6, -1.25), 0.11), k=0.02)
+    for s in (-1, 1):
+        f.add(H.ell((s * 0.75, -1.25, 0.3), (0.55, 0.45, 0.45)), k=0.08)  # eye screwed shut
+        f.sub(_limb([H.p((s * 0.3, -1.72, 0.12)), H.p((s * 0.75, -1.78, 0.3)), H.p((s * 1.25, -1.45, 0.2))], [0.12, 0.14, 0.1], 4), k=0.04)
+        f.add(_limb([H.p((s * 0.36, -1.5, 1.02)), H.p((s * 0.85, -1.5, 0.92)), H.p((s * 1.42, -1.1, 0.6))], [0.24, 0.27, pick(0.24, 0.4)], 5), k=0.08)  # brow
+        f.add(H.ell((s * 1.0, -1.15, -0.35), (0.5, 0.45, 0.42)), k=0.12)
+        # goggles on the forehead
+        c = H.p((s * 0.72, -0.95, 1.5))
+        o = _n(H.R @ A(s * 0.25, -1.0, 0.85))
+        f.add(Cone(c - o * 0.3, c + o * 0.2, 0.62), k=0.04)
+        f.add(Torus(c + o * 0.62, o, 0.5, pick(0.24, 0.32)), k=0.03)
+        f.add(_limb([H.p((s * 1.2, -0.75, 1.35)), H.p((s * 1.72, 0.1, 0.95)), H.p((s * 1.2, 1.3, 0.8)), H.p((0, 1.72, 0.7))], [0.3, 0.33, 0.33, 0.33], 5), k=0.05)
+        # long ear, bent down under the hand
+        E = H.p((s * 1.5, 0.0, 0.3))
+        f.add(FlatCone(E, H.p((s * 4.0, 0.75, 0.95)), 0.85, pick(0.34, 0.55), pick(0.72, 1.15), side=H.R @ A(0.0, 0.35, 1.0), rr=0.25), k=0.15)
+        # arm: elbow on the ground, hand clamped on the ear
+        el = (s * 2.55, -1.9, 0.75)
+        hp = (s * 2.15, -2.0, 2.85)
+        f.add(Displace(lm([(s * 1.2, 0.1, 2.9), (s * 2.2, -0.7, 1.7), el], [0.95, 0.85, 0.75]), fold, 0.15), k=0.2)
+        f.add(lm([el, hp], [0.72, 0.52], 4), k=0.12)
+        f.add(Torus(p(A(el) * 0.35 + A(hp) * 0.65), _n(p(hp) - p(el)), 0.55, pick(0.25, 0.34)), k=0.05)
+        f.add(G.ell((s * 2.05, -2.0, 3.25), (0.5, 0.75, 0.72)), k=0.12)
+        for j in range(3):
+            y = -2.45 + 0.52 * j
+            f.add(lm([(s * 2.15, y, 3.5), (s * 2.05, y + 0.12, 4.1), (s * 1.65, y + 0.25, 4.4)], [pick(0.31, 0.45), pick(0.31, 0.45), pick(0.3, 0.45)], 4), k=0.04)
+
+
+# ------------------------------------------------------------------ the floor
+def _bomb(g, c, r, d, lit=1.0):
+    pick = config.fdm_pick
+    d = _n(d)
+    g.add(Sphere(c, r), k=0.04)
+    g.add(Cone(c + d * r * 0.85, c + d * (r + 0.22), 0.52), k=0.03)
+    g.add(rod([c + d * r, c + d * (r + 0.75), c + d * (r + 1.1) + A(0.35, 0.1, 0.0) * lit, c + d * (r + 1.0) + A(0.95, 0.2, 0.0) * lit], [0.33, 0.32, 0.32, 0.32], 4), k=0.04)
+    if not config.FDM:
+        g.add(Torus(c, np.cross(d, (0.2, 0.5, 0.8)), r - 0.03, 0.14), k=0.05)  # casting seam
+
+
+def _floor(g, rng, seed):
+    pick = config.fdm_pick
+    g.add(ground(base_dims(META["diam"])[2], "flagstone", seed, 0.12, pick(1.3, 1.0)))
+    _powder(g, seed)
+    r = 1.3
+    for x, y in ((-8.0, -4.9), (-6.0, -6.9), (-5.4, -4.2)):
+        _bomb(g, A(x, y, r), r, A(-0.3, -0.8, 0.45) if y < -6 else (A(-0.9, -0.1, 0.4) if x < -7 else A(0.3, 0.5, 0.8)))
+    _bomb(g, A(-6.5, -5.35, 3.2), r, A(0.1, -0.35, 1.0))
+    # crate of bombs in straw
+    L = Local(A(-7.6, 3.0, 1.75), rot_matrix(0, 0, 24))
+    w, d, h = 1.95, 2.4, 1.75
+    n2 = Noise3(0.8, seed + 8)
+
+    def crate(X, Y, Z):
+        x, y, z = _local(L, X, Y, Z)
+        q = np.maximum(np.maximum(np.abs(x) - w, np.abs(y) - d), np.abs(z) - h)
+        gap = np.abs(((z + h) % 1.17) - 0.02)
+        q = q + pick(0.2, 0.12) * np.exp(-(np.minimum(gap, 1.17 - gap) / 0.13) ** 2) + 0.05 * n2(X, Y, 4 * Z)
+        inner = np.maximum(np.maximum(np.abs(x) - w + pick(0.55, 0.85), np.abs(y) - d + pick(0.55, 0.85)), h - 1.0 - z)
+        return smax(q, -inner, 0.08) * 0.9
+    g.add(Func(crate, L.c - 3.6, L.c + 3.6), k=0.03)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            g.add(L.box((sx * w, sy * d, 0), (0.42, 0.42, h + 0.08), 0.08), k=0.02)
+    _bomb(g, L.p((-0.2, 0.75, 1.55)), 1.1, A(-0.3, 0.2, 1.0), 0.6)
+    _bomb(g, L.p((0.2, -1.15, 1.35)), 1.05, A(0.5, -0.4, 0.8), 0.6)
+    for i in range(pick(16, 8)):  # straw
+        a = rng.uniform(0, 6.28)
+        c = L.p((rng.uniform(-1.2, 1.2), rng.uniform(-1.8, 1.8), 0.95))
+        o = A(math.cos(a), math.sin(a), rng.uniform(0.0, 0.5))
+        g.add(rod([c - o * 0.9, c + o * 0.6 + A(0, 0, 0.35), c + o * 1.6 + A(0, 0, -0.1)], [0.31, 0.31, 0.31], 4), k=0.05)
+    # footprints melted into the stone
+    for i, (x, y, yaw) in enumerate(((7.9, 6.6, 60), (5.9, 4.9, 48), (8.3, 2.9, 40))):
+        M = Local(A(x, y, 0.45), rot_matrix(0, 0, yaw))
+        g.add(M.ell((0, 0, -0.15), (1.35, 1.75, 0.6)), k=0.5)
+        for j in (-1, 0, 1):
+            g.add(M.ell((j * 0.85, -1.7 + 0.2 * abs(j), -0.15), (0.65, 0.75, 0.55)), k=0.3)
+        g.sub(M.ell((0, 0.1, 0.45), (0.85, 1.25, 0.6)), k=0.15)
+        for j in (-1, 0, 1):
+            g.sub(M.sphere((j * 0.8, -1.65 + 0.2 * abs(j), 0.3), 0.4), k=0.12)
 
 
 def build(seed=1009):
-    D = META["diam"]
-    R, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.074, 0.077))
-    Z = lambda z: H + z  # noqa: E731
     rng = np.random.default_rng(seed)
-    rf = config.r_feature
-    pose = {"scale": 0.68, "pelvis": (0.0, 0.6, Z(5.4)), "pelvis_rot": (4, 0, 10), "chest_rot": (0, 0, 10),
-            "head_rot": (-8, 0, -14), "span_mul": 1.2, "head_scale": 1.6, "leg_mul": 0.5, "arm_mul": 0.68, "torso_mul": 0.72,
-            "ankle": {-1: (-2.2, -1.2, Z(1.0)), 1: (2.4, 2.0, Z(1.4))},
-            "toe": {-1: (-0.2, -1.0, 0.0), 1: (0.3, -1.0, 0.0)},
-            "hand": {-1: (-4.6, -1.0, Z(11.6)), 1: (4.4, -4.2, Z(5.0))},
-            "elbow_pole": {-1: (-1.0, 0.2, -0.4), 1: (1.0, 0.2, -0.4)}}
-    J = solve_pose(pose)
-    s = J["s"]
-    Rc = J["Rc"]
-    ops = torso_ops(J, belly=1.0, chest_mul=1.2)
-    ops.append(("add", Ellipsoid(J["chest"] + Rc @ np.array([0, -1.0, -2.6]) * s, np.array([4.7, 4.5, 4.3]) * s, Rc), 0.9))  # a great round pot belly
-    ops.append(("add", Ellipsoid(J["chest"] + Rc @ np.array([0, -1.8, -2.4]) * s, np.array([3.6, 3.2, 3.4]) * s, Rc), 0.9))  # bulging forward
-    for sx in (-1, 1):
-        ops += arm_ops(J, sx, sleeve=1.45, bare_forearm=False)
-        ops += leg_ops(J, sx, trouser=1.5)
-        an, tf = J[("ankle", sx)], J[("toe", sx)]
-        ops.append(("add", Ellipsoid(np.array([an[0], an[1], an[2] - 0.5]) + tf * 0.6, (1.3, 1.6, 0.75)), 0.4))  # round, splayed foot
-        wr = J[("wrist", sx)]
-        fd = _n(J[("hand", sx)] - J[("elbow", sx)])
-        hc = wr + fd * 0.6
-        ops.append(("add", Ellipsoid(hc, (0.8, 0.8, 0.8)), 0.3))
-        side = _n(np.cross(fd, (0, 0, 1)))
-        for a in (-1, 0, 1):  # three stubby fingers
-            d = _n(fd + side * a * 0.5)
-            ops.append(("add", Cone(hc + d * 0.4, hc + d * 1.5, 0.42, 0.36), 0.12))
-    hb, hd, P = head_ops(J, ears=False, hair=None, jaw=1.0)
-    ops += hb
-    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, Z(24.0)), h)
-    f.apply_ops(ops)
-    # ---- cracked lava crust over the whole body
-    X, Y, Zg = f.grid()
-    band = np.abs(f.d) < 0.45
-    Xb, Yb, Zb = (np.broadcast_to(A, f.d.shape)[band] for A in (X, Y, Zg))
-    skin = crust(seed, amp=0.12, crack=config.fdm_pick(0.16, 0.12), width=config.fdm_pick(0.2, 0.24), cell=1.6)  # deep molten cracks
-    f.d[band] = (f.d[band] + skin(Xb, Yb, Zb)).astype(np.float32)
-    hs, Rh = J["hs"], J["Rh"]
-    E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * hs, Rh)  # noqa: E731
-    # ---- face: heavy brow, round eyes, wide gap-toothed grin
-    f.add(E((0, -1.95, 0.45), (1.3, 0.38, 0.3)), k=0.15)
-    for sx in (-1, 1):  # deep sockets with a glowing ember of an eye set well back in each
-        f.sub(Ellipsoid(P((sx * 0.62, -2.2, 0.0)), np.array([0.48, 0.55, 0.42]) * hs, Rh), k=0.08)
-        f.add(Sphere(P((sx * 0.62, -1.82, 0.0)), 0.26 * hs), k=0.03)
-    f.sub(E((0, -2.15, -1.15), (1.55, 0.5, 0.36)), k=0.08)  # a wide, wide grin
-    for sx in (-1, 1):
-        f.sub(E((sx * 1.45, -1.9, -0.8), (0.35, 0.35, 0.3)), k=0.08)  # its corners curling up into the cheeks
-        f.add(E((sx * 1.1, -1.95, -0.55), (0.5, 0.35, 0.35)), k=0.15)  # bunched cheeks
-    for x in (-1.0, -0.55, -0.1, 0.4, 0.85):  # stubby, gappy teeth
-        f.add(Cone(P((x, -2.05, -0.92)), P((x, -2.15, -1.25)), rf(0.33), rf(0.3)), k=0.03)
-    # ---- fire: a crown roaring off the scalp and licks off the raised hand
-    fire = []
-    r0f = config.fdm_pick(0.95, 1.05)
-    fire.append(("add", Ellipsoid(P((0, 0.2, 1.6)), np.array([1.6, 1.6, 1.0]) * hs, Rh), 0.4))  # the flames' roots merge in one roaring mass
-    for j in range(9):  # a crown of sharp, flickering, forked tongues roaring off the scalp
-        a = 2 * math.pi * j / 9
-        root = P((1.25 * math.cos(a), 1.25 * math.sin(a) * 0.9 + 0.2, 1.5))
-        tongue(fire, root, (0.35 * math.cos(a), 0.35 * math.sin(a) + 0.15, 1.0), rng.uniform(2.4, 3.8), r0f, rng, fork=j % 2 == 0)
-    tongue(fire, P((0, 0.2, 1.8)), (0, 0.2, 1.0), 5.4, r0f * 1.15, rng, fork=True)
-    hc = J[("wrist", -1)] + _n(J[("hand", -1)] - J[("elbow", -1)]) * 1.4
-    for j in range(5):  # flames dancing off the raised fingers
-        a = 2 * math.pi * j / 5
-        tongue(fire, hc + np.array([0.4 * math.cos(a), 0.4 * math.sin(a), 0.3]), (0.25 * math.cos(a), 0.25 * math.sin(a), 1.0),
-               rng.uniform(2.0, 3.4), r0f * 0.85, rng, fork=j % 2 == 1, n=7)
-    f.apply_ops(fire)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    f.d = np.maximum(f.d, np.sqrt(np.broadcast_to(X, f.d.shape) ** 2 + np.broadcast_to(Y, f.d.shape) ** 2) - (R_top - 0.25)).astype(np.float32)
-    global HEAD_TOP
-    tp = f.surface_point(J["head"], (0, -1.0, 0.0), t_max=5.0)
-    HEAD_TOP = float(J["crown"][2] - H)
-    m_fig = f.to_manifold()
-    parts = m_fig.decompose()
-    if len(parts) > 1:
-        m_fig = max(parts, key=lambda q: q.volume())
-    # ---- cinder field: smouldering lumps, a pile of kindling catching alight
-    gops = []
-    for _ in range(8):
-        a, r = rng.uniform(0, 2 * math.pi), rng.uniform(5.0, 10.5)
-        gops.append(("add", Ellipsoid((r * math.cos(a), r * math.sin(a), Z(0.1)), (rng.uniform(0.6, 1.1), rng.uniform(0.5, 0.9), 0.5)), 0.2))
-    kc = np.array([6.0, -5.6, Z(0.4)])
-    for j in range(7):  # a heap of kindling
-        a = math.pi * j / 7
-        d = np.array([math.cos(a), math.sin(a), 0.3 * (-1) ** j])
-        gops.append(("add", Cone(kc - d * 2.0, kc + d * 2.0, config.fdm_pick(0.4, 0.52), config.fdm_pick(0.36, 0.5)), 0.05))
-    for j in range(5):  # catching well now: a blaze of tongues
-        a = 2 * math.pi * j / 5
-        tongue(gops, kc + np.array([0.6 * math.cos(a), 0.6 * math.sin(a), 0.6]), (0.3 * math.cos(a), 0.3 * math.sin(a), 1.0),
-               rng.uniform(2.0, 3.4), config.fdm_pick(0.6, 0.75), rng, fork=j % 2 == 0, n=7)
-    # a barrel it has already set alight: staves burnt through to jagged ends, flames pouring out of it
-    bc = np.array([-6.4, 5.4, Z(2.2)])
-    brng = np.random.default_rng(seed + 5)
-    gops += barrel_ops(bc, (0, 0, 1.0), 1.6, 2.2, 0.3, brng)
-    for j in range(9):  # burnt-out bites from the rim
-        a = 2 * math.pi * j / 9 + brng.uniform(-0.2, 0.2)
-        gops.append(("sub", Ellipsoid(bc + np.array([1.85 * math.cos(a), 1.85 * math.sin(a), 2.2]), (0.55, 0.55, brng.uniform(0.6, 1.2))), 0.05))
-    gops.append(("sub", Ellipsoid(bc + np.array([1.0, -1.3, 1.0]), (1.1, 0.9, 1.4)), 0.15))  # a hole burnt through the side
-    for j in range(6):
-        a = 2 * math.pi * j / 6
-        tongue(gops, bc + np.array([1.0 * math.cos(a), 1.0 * math.sin(a), 1.9]), (0.35 * math.cos(a), 0.35 * math.sin(a), 1.0),
-               brng.uniform(2.4, 3.8), config.fdm_pick(0.7, 0.8), brng, fork=j % 2 == 0, n=7)
-    tongue(gops, bc + np.array([1.3, -1.6, 1.0]), (0.6, -1.0, 0.8), 2.2, config.fdm_pick(0.6, 0.75), brng, fork=False, n=6)  # out of the hole
-    # embers scattered on the cinders, and scorch rings blistered round the two fires
-    erng = np.random.default_rng(seed + 9)
-    for _ in range(14):
-        a, r = erng.uniform(0, 2 * math.pi), erng.uniform(3.5, 10.5)
-        gops.append(("add", Sphere((r * math.cos(a), r * math.sin(a), Z(0.15)), config.fdm_pick(erng.uniform(0.32, 0.5), 0.55)), 0.05))
-    for c_ in (kc, bc):
-        for j in range(10):
-            a = 2 * math.pi * j / 10 + erng.uniform(-0.2, 0.2)
-            q = np.array([c_[0] + 3.0 * math.cos(a), c_[1] + 3.0 * math.sin(a), Z(0.05)])
-            if np.hypot(q[0], q[1]) < R_top - 1.0:
-                gops.append(("add", Ellipsoid(q, (erng.uniform(0.6, 1.1), 0.5, 0.25), Rz(math.degrees(a))), 0.2))  # blistered scorch crust
-    ground = field_from_ops(gops, config.vox(0.07), pad=0.6)
-    Xg, Yg, Zg = ground.grid()
-    ground.d = np.maximum(ground.d, (H - 0.6) - np.broadcast_to(Zg, ground.d.shape)).astype(np.float32)
-    ground.d = np.maximum(ground.d, np.sqrt(Xg ** 2 + Yg ** 2) - (R_top - 0.3)).astype(np.float32)
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + ground.to_manifold() + m_fig
+    g = new_field(META["diam"], 7.0, config.fdm_pick(0.085, 0.088))
+    f = new_field(META["diam"], 28.5, config.fdm_pick(0.085, 0.088))
+    m = new_field(META["diam"], 28.5, config.fdm_pick(0.085, 0.088))
+    _keg(f)
+    _magmin(f, m, rng, seed)
+    del m
+    _goblin(f, seed)
+    _floor(g, rng, seed)
+    merge(f, g)
+    return finish(f, META["diam"])
 
 
 def measure_height(m):
