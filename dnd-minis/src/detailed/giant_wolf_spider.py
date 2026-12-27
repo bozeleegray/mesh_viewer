@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_wolf_spider.py",
 #  "items": [
-#   {"id": "detail:giant_wolf_spider", "name": "Giant Wolf Spider", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.7, "preview": "dnd-minis/previews/detail/giant_wolf_spider.jpg", "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Wolf Spider (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:giant_wolf_spider", "name": "Giant Wolf Spider", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.7, "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Wolf Spider (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/copper_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:copper_dragon_wyrmling", "name": "Copper Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/copper_dragon_wyrmling.jpg", "hp": 22, "armor_class": 16, "challenge": 1.0, "stat_block": "Copper Dragon Wyrmling (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:copper_dragon_wyrmling", "name": "Copper Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 22, "armor_class": 16, "challenge": 1.0, "stat_block": "Copper Dragon Wyrmling (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

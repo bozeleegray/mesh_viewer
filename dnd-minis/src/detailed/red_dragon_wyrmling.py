@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/red_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:red_dragon_wyrmling", "name": "Red Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/red_dragon_wyrmling.jpg", "hp": 75, "armor_class": 17, "challenge": 4.0, "stat_block": "Red Dragon Wyrmling (SRD 5.1)", "engraved": "HP 75",
+#   {"id": "detail:red_dragon_wyrmling", "name": "Red Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 75, "armor_class": 17, "challenge": 4.0, "stat_block": "Red Dragon Wyrmling (SRD 5.1)", "engraved": "HP 75",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

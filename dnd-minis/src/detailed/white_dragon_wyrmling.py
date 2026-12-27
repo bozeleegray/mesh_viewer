@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/white_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:white_dragon_wyrmling", "name": "White Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/white_dragon_wyrmling.jpg", "hp": 32, "armor_class": 16, "challenge": 2.0, "stat_block": "White Dragon Wyrmling (SRD 5.1)", "engraved": "HP 32",
+#   {"id": "detail:white_dragon_wyrmling", "name": "White Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 32, "armor_class": 16, "challenge": 2.0, "stat_block": "White Dragon Wyrmling (SRD 5.1)", "engraved": "HP 32",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

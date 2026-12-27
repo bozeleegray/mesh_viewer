@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nothic.py",
 #  "items": [
-#   {"id": "detail:nothic", "name": "Nothic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/nothic.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:nothic", "name": "Nothic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/reef_shark.py",
 #  "items": [
-#   {"id": "detail:reef_shark", "name": "Reef Shark", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.6, "preview": "dnd-minis/previews/detail/reef_shark.jpg", "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Reef Shark (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:reef_shark", "name": "Reef Shark", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.6, "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Reef Shark (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

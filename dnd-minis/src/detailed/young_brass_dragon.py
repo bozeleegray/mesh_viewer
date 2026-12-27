@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_brass_dragon.py",
 #  "items": [
-#   {"id": "detail:young_brass_dragon", "name": "Young Brass Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_brass_dragon.jpg", "hp": 110, "armor_class": 17, "challenge": 6.0, "stat_block": "Young Brass Dragon (SRD 5.1)", "engraved": "HP 110",
+#   {"id": "detail:young_brass_dragon", "name": "Young Brass Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 110, "armor_class": 17, "challenge": 6.0, "stat_block": "Young Brass Dragon (SRD 5.1)", "engraved": "HP 110",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

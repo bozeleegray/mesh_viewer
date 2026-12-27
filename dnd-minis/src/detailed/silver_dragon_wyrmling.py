@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/silver_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:silver_dragon_wyrmling", "name": "Silver Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/silver_dragon_wyrmling.jpg", "hp": 45, "armor_class": 17, "challenge": 2.0, "stat_block": "Silver Dragon Wyrmling (SRD 5.1)", "engraved": "HP 45",
+#   {"id": "detail:silver_dragon_wyrmling", "name": "Silver Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 45, "armor_class": 17, "challenge": 2.0, "stat_block": "Silver Dragon Wyrmling (SRD 5.1)", "engraved": "HP 45",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

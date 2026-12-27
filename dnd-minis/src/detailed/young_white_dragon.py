@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_white_dragon.py",
 #  "items": [
-#   {"id": "detail:young_white_dragon", "name": "Young White Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_white_dragon.jpg", "hp": 133, "armor_class": 17, "challenge": 6.0, "stat_block": "Young White Dragon (SRD 5.1)", "engraved": "HP 133",
+#   {"id": "detail:young_white_dragon", "name": "Young White Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 133, "armor_class": 17, "challenge": 6.0, "stat_block": "Young White Dragon (SRD 5.1)", "engraved": "HP 133",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

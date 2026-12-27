@@ -3,7 +3,7 @@
 //! rings rippling out across the cave floor. It is ringed by a cluster of lesser toadstools and puffballs.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{frame, linspace, modulo, rot, v, M3, UP, V3};
-use crate::kits::bones::skull;
+use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::{crust, largest};
 use crate::rng::Rng;
 use crate::sdf::{add, smax, smin, sub, Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
@@ -241,7 +241,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             sub(Sphere(c + v(0.0, 0.0, r * 1.35), r * 0.24), 0.08),
         ]);
     }
-    gops.extend(skull(cfg, v(-7.3, -5.0, h + 1.45), rot(-14.0, -12.0, -30.0), fp(0.78, 0.9), 0.0, !cfg.fdm));
+    gops.extend(skull_ops(cfg, v(-7.3, -5.0, h + 1.45), rot(-14.0, -12.0, -30.0), fp(0.78, 0.9), 0.0, !cfg.fdm).0);
     for (x, y, r) in [(-4.6, -9.0, 0.6), (4.4, 9.4, 0.7), (-3.2, 9.6, 0.5), (5.4, -8.4, 0.5)] {
         gops.push(add(Ellipsoid(v(x, y, h + 0.1), v(r, r * 0.8, r * 0.65), rot(0.0, 0.0, 40.0 * x)), 0.15));
     }

@@ -5,7 +5,7 @@
 //! to spring.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, UP, V3};
-use crate::kits::bones::skull;
+use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::largest;
 use crate::kits::undead::{relief, spline, taper};
 use crate::noise::Noise3;
@@ -217,7 +217,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 
     // the skull, its cranium sawn open and empty
     let rk = rot(-6.0, 5.0, -14.0);
-    let mut sops = skull(cfg, sk, rk, 1.2, 0.0, !cfg.fdm);
+    let mut sops = skull_ops(cfg, sk, rk, 1.2, 0.0, !cfg.fdm).0;
     // the teeth are left out: close the jaws with one solid row, scored between the upper and lower
     if cfg.fdm {
         let q = |x: f64, y: f64, z: f64| sk + rk * v(x, y, z) * 1.2;

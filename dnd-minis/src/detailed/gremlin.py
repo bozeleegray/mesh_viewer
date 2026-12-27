@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gremlin.py",
 #  "items": [
-#   {"id": "detail:gremlin", "name": "Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.9, "preview": "dnd-minis/previews/detail/gremlin.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:gremlin", "name": "Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.9, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

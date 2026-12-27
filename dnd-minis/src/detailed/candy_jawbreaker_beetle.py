@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_jawbreaker_beetle.py",
 #  "items": [
-#   {"id": "detail:candy_jawbreaker_beetle", "name": "Jawbreaker Beetle", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/candy_jawbreaker_beetle.jpg", "hp": 39, "armor_class": 14, "challenge": 2.0, "stat_block": "Ankheg (SRD 5.1)", "engraved": "HP 39 (Ankheg)",
+#   {"id": "detail:candy_jawbreaker_beetle", "name": "Jawbreaker Beetle", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "hp": 39, "armor_class": 14, "challenge": 2.0, "stat_block": "Ankheg (SRD 5.1)", "engraved": "HP 39 (Ankheg)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

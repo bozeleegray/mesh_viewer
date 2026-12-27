@@ -4,11 +4,11 @@ use crate::geom::{frame, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::common::arclen;
 use crate::kits::dragon::{eyes, head_with, scale_pass, Marks, Trim};
 use crate::kits::fiend::placed;
+use crate::kits::griffon::feather_wing_ops;
 use crate::kits::limbs::limb;
 use crate::kits::parts::{bone_ops, small_skull};
 use crate::kits::true_dragon::{claw, dorsal_spines, hind_leg, Spine};
 use crate::kits::undead::spline;
-use crate::kits::wing::feather_wing;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, ops_bounds, Cone, Ellipsoid, Field, Tube};
@@ -213,7 +213,7 @@ fn dragon(cfg: &Cfg, h: f64) -> Result<(Manifold, f64, V3)> {
         let own = turn(v(sx * 6.1, 0.1, 7.0), v(0.0, 1.0, -0.3));
         let m = turn(span, down) * M3([v(1.0, 0.0, 0.0), v(0.0, 1.0, 0.0), UP].map(|e| own.inv(e)));
         // grown until thick enough to print
-        wings.extend(placed(feather_wing(cfg, sx, V3::splat(0.0)), 1.3, m, root, fp(0.26, 0.38)));
+        wings.extend(placed(feather_wing_ops(cfg, sx, V3::splat(0.0)), 1.3, m, root, fp(0.26, 0.38)));
         ops.push(add(Ellipsoid(root, v(2.2, 2.6, 1.9), ry), 1.0));
     }
     let ((lo, hi), (lo1, hi1)) = (ops_bounds(&ops), ops_bounds(&wings));

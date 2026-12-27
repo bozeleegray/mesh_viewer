@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_silver_dragon.py",
 #  "items": [
-#   {"id": "detail:young_silver_dragon", "name": "Young Silver Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_silver_dragon.jpg", "hp": 168, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Silver Dragon (SRD 5.1)", "engraved": "HP 168",
+#   {"id": "detail:young_silver_dragon", "name": "Young Silver Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 168, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Silver Dragon (SRD 5.1)", "engraved": "HP 168",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/yatagarasu.py",
 #  "items": [
-#   {"id": "detail:yatagarasu", "name": "Yatagarasu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/yatagarasu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:yatagarasu", "name": "Yatagarasu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_blue_dragon.py",
 #  "items": [
-#   {"id": "detail:young_blue_dragon", "name": "Young Blue Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_blue_dragon.jpg", "hp": 152, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Blue Dragon (SRD 5.1)", "engraved": "HP 152",
+#   {"id": "detail:young_blue_dragon", "name": "Young Blue Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 152, "armor_class": 18, "challenge": 9.0, "stat_block": "Young Blue Dragon (SRD 5.1)", "engraved": "HP 152",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

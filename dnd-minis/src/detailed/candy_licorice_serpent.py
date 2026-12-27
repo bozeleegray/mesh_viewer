@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_licorice_serpent.py",
 #  "items": [
-#   {"id": "detail:candy_licorice_serpent", "name": "Licorice Serpent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/candy_licorice_serpent.jpg", "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Constrictor Snake (SRD 5.1)", "engraved": "HP 13 (Constrictor Snake)",
+#   {"id": "detail:candy_licorice_serpent", "name": "Licorice Serpent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Constrictor Snake (SRD 5.1)", "engraved": "HP 13 (Constrictor Snake)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

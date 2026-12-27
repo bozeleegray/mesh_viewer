@@ -113,7 +113,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/shrieker.py",
 #  "items": [
-#   {"id": "detail:shrieker", "name": "Shrieker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/shrieker.jpg", "hp": 13, "armor_class": 5, "challenge": 0.0, "stat_block": "Shrieker (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:shrieker", "name": "Shrieker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp": 13, "armor_class": 5, "challenge": 0.0, "stat_block": "Shrieker (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

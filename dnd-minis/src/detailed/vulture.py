@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/vulture.py",
 #  "items": [
-#   {"id": "detail:vulture", "name": "Vulture", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/vulture.jpg", "hp": 5, "armor_class": 10, "challenge": 0.0, "stat_block": "Vulture (SRD 5.1)", "engraved": "HP 5",
+#   {"id": "detail:vulture", "name": "Vulture", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp": 5, "armor_class": 10, "challenge": 0.0, "stat_block": "Vulture (SRD 5.1)", "engraved": "HP 5",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

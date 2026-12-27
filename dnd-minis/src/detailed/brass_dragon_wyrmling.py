@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/brass_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:brass_dragon_wyrmling", "name": "Brass Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/brass_dragon_wyrmling.jpg", "hp": 16, "armor_class": 16, "challenge": 1.0, "stat_block": "Brass Dragon Wyrmling (SRD 5.1)", "engraved": "HP 16",
+#   {"id": "detail:brass_dragon_wyrmling", "name": "Brass Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 16, "armor_class": 16, "challenge": 1.0, "stat_block": "Brass Dragon Wyrmling (SRD 5.1)", "engraved": "HP 16",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

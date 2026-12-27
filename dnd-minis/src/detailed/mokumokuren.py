@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mokumokuren.py",
 #  "items": [
-#   {"id": "detail:mokumokuren", "name": "Mokumokuren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/mokumokuren.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:mokumokuren", "name": "Mokumokuren", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

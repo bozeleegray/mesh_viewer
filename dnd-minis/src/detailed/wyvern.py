@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wyvern.py",
 #  "items": [
-#   {"id": "detail:wyvern", "name": "Wyvern", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "preview": "dnd-minis/previews/detail/wyvern.jpg", "hp": 110, "armor_class": 13, "challenge": 6.0, "stat_block": "Wyvern (SRD 5.1)", "engraved": "HP 110",
+#   {"id": "detail:wyvern", "name": "Wyvern", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.0, "hp": 110, "armor_class": 13, "challenge": 6.0, "stat_block": "Wyvern (SRD 5.1)", "engraved": "HP 110",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

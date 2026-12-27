@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nidhogg.py",
 #  "items": [
-#   {"id": "detail:nidhogg", "name": "Níðhöggr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 14.2, "preview": "dnd-minis/previews/detail/nidhogg.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:nidhogg", "name": "Níðhöggr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 14.2, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],

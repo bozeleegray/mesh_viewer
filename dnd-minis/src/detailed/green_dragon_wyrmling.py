@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/green_dragon_wyrmling.py",
 #  "items": [
-#   {"id": "detail:green_dragon_wyrmling", "name": "Green Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/green_dragon_wyrmling.jpg", "hp": 38, "armor_class": 17, "challenge": 2.0, "stat_block": "Green Dragon Wyrmling (SRD 5.1)", "engraved": "HP 38",
+#   {"id": "detail:green_dragon_wyrmling", "name": "Green Dragon Wyrmling", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp": 38, "armor_class": 17, "challenge": 2.0, "stat_block": "Green Dragon Wyrmling (SRD 5.1)", "engraved": "HP 38",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

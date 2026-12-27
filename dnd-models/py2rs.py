@@ -37,7 +37,7 @@ KIT = {  # helpers of other files that Rust has: (module, name): (function, [par
     ('young_dragon', 'arclen'): ('arclen', [['P', 'LV']], L(F)),
     ('young_dragon', 'claw_ops'): ('claw', [['cfg', 'cfg'], ['a', V], ['d', V], ['down', V], ['L', F], ['r0', F]], L(OP)),
     ('undead', 'tube_chunks'): ('tube_chunks', [['Q', 'LV'], ['rs', 'LF'], ['n', I, '24'], ['exact', B, 'false']], L('P')),
-    ('undead', 'skull_ops'): ('skull', [['cfg', 'cfg'], ['c', V], ['R', M], ['s', F, '1.0'], ['jaw_open', F, '10.0'], ['teeth', B, 'true']], L(OP)),
+    ('undead', 'skull_ops'): ('skull_ops', [['cfg', 'cfg'], ['c', V], ['R', M], ['s', F, '1.0'], ['jaw_open', F, '10.0'], ['teeth', B, 'true']], ('T', [L(OP), 'info'])),
     ('undead', 'ribcage_ops'): ('ribcage_ops', [['cfg', 'cfg'], ['c', V], ['R', M], ['s', F, '1.1'], ['r', F, '0.34'], ['droop', F, '0.0']], L(OP)),
     ('canine', 'capsule_weight'): ('capsule_weight', [['X', V], ['caps', 'ANY']], F),
     ('magma_mephit', 'crust_fn'): ('crust', [['seed', 'SEED'], ['amp', F, '0.12'], ['crack', F, '0.14'], ['cell', F, '1.1']], 'C3'),
@@ -937,7 +937,7 @@ NAMES = {  # what the draft may use, by module
     'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'arclen', 'capsule_weight', 'crust', 'flat_ellipse', 'gradient', 'mushroom', 'on_base', 'tube_chunks'), 'crate::kits::garb': ('Dress', 'Gown'),
     'crate::kits::undead': ('even', 'spline', 'taper'), 'crate::noise': ('Noise2', 'Noise3'), 'crate::rng': ('Rng',),
     'crate::sdf': ('add', 'rod', 'smax', 'smin', 'sub', 'Cone', 'Cuboid', 'Displace', 'Ellipsoid', 'Field', 'Func', 'Local', 'Op', 'Prim', 'Ring', 'Sphere', 'Tube'),
-    'crate::kits::limbs': ('limb', 'limb_swell', 'FlatCone'), 'crate::kits::bones': ('skull',), 'crate::kits::skeleton': ('ribcage_ops',),
+    'crate::kits::limbs': ('limb', 'limb_swell', 'FlatCone'), 'crate::kits::monster::undead': ('skull_ops',), 'crate::kits::skeleton': ('ribcage_ops',),
     'crate::kits::candy': ('frosting', 'gumdrop', 'sprinkles', 'wrapped'), 'crate::kits::true_dragon': ('claw',), 'crate::kits::parts': ('bezier_tube_ops', 'bone_ops'),
     'crate': ('figure', 'Built', 'Cfg', 'Result'), 'std::f64::consts': ('PI', 'TAU')}
 

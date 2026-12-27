@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_gold_dragon.py",
 #  "items": [
-#   {"id": "detail:young_gold_dragon", "name": "Young Gold Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/young_gold_dragon.jpg", "hp": 178, "armor_class": 18, "challenge": 10.0, "stat_block": "Young Gold Dragon (SRD 5.1)", "engraved": "HP 178",
+#   {"id": "detail:young_gold_dragon", "name": "Young Gold Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 178, "armor_class": 18, "challenge": 10.0, "stat_block": "Young Gold Dragon (SRD 5.1)", "engraved": "HP 178",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],

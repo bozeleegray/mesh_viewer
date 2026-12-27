@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/oillipheist.py",
 #  "items": [
-#   {"id": "detail:oillipheist", "name": "Oilliphéist", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/oillipheist.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:oillipheist", "name": "Oilliphéist", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],
