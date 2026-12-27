@@ -1,11 +1,13 @@
 //! `np.random.default_rng(seed)`: the same numbers in the same order, so a ported model keeps its shape.
-//! PCG64 seeded through SeedSequence; `uniform` and `normal` as in NumPy. Other draws (integers, choice, shuffle) are
-//! not here yet: add them with a test against NumPy when a model needs one.
+//! PCG64 seeded through SeedSequence; `uniform`, `normal` and `choice` of one item as in NumPy. Other draws (arrays
+//! of integers, shuffle) are not here yet: add them with a test against NumPy when a model needs one.
 use std::sync::OnceLock;
 
 pub struct Rng {
     state: u128,
     inc: u128,
+    /// Upper half of the last word split by `next_u32`.
+    half: Option<u32>,
 }
 
 const MULT: u128 = 0x2360_ED05_1FC6_5DA4_4385_DF64_9FCC_F645;
@@ -63,7 +65,7 @@ fn ziggurat() -> &'static ([u64; 256], [f64; 256], [f64; 256]) {
 impl Rng {
     pub fn new(seed: u64) -> Rng {
         let w = seed_words(seed).map(u128::from);
-        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1 };
+        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1, half: None };
         r.step();
         r.state = r.state.wrapping_add(w[0] << 64 | w[1]);
         r.step();
@@ -75,6 +77,26 @@ impl Rng {
     pub fn next_u64(&mut self) -> u64 {
         self.step();
         ((self.state >> 64) as u64 ^ self.state as u64).rotate_right((self.state >> 122) as u32)
+    }
+    fn next_u32(&mut self) -> u32 {
+        self.half.take().unwrap_or_else(|| {
+            let x = self.next_u64();
+            self.half = Some((x >> 32) as u32);
+            x as u32
+        })
+    }
+    /// One item, each equally likely (`rng.choice(items)`, `items[rng.integers(len(items))]`).
+    pub fn choice<T: Copy>(&mut self, items: &[T]) -> T {
+        let n = items.len() as u32;
+        if n == 1 {
+            return items[0]; // NumPy draws nothing here
+        }
+        loop {
+            let m = u64::from(self.next_u32()) * u64::from(n);
+            if m as u32 >= n.wrapping_neg() % n {
+                return items[(m >> 32) as usize];
+            }
+        }
     }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {

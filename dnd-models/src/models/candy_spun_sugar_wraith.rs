@@ -4,7 +4,8 @@
 use crate::bases::base_dims;
 use crate::geom::{linspace, modulo, rot, v, M3, V3};
 use crate::kits::candy::{self, stout};
-use crate::kits::limbs::{catmull, limb};
+use crate::kits::limbs::limb;
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Sphere, Tube};
@@ -48,7 +49,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(limb(&q, &[2.1, 1.7, 1.5], 8), 0.8));
         for (u, l) in [(0.45, 4.6), (0.7, 5.6), (0.92, 4.2)] {
             let p = if u > 0.5 { q[1] + (q[2] - q[1]) * u } else { q[0] + (q[1] - q[0]) * (2.0 * u) };
-            let c = catmull(&[p, p + v(sx * 0.4, 0.7, -0.5 * l), p + v(sx * 0.1, 1.9, -l)], 5);
+            let c = spline(&[p, p + v(sx * 0.4, 0.7, -0.5 * l), p + v(sx * 0.1, 1.9, -l)], 5);
             ops.push(add(tube(&c, &linspace(1.25, 0.42, c.len()).collect::<Vec<_>>()), 0.6));
         }
     }
@@ -98,7 +99,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ([z(-3.4, 2.6, 13.0), z(-6.2, 4.4, 13.4), z(-7.2, 4.0, 15.4), z(-6.0, 3.6, 16.2)], 1.0),
         ([z(3.8, 3.2, 14.0), z(6.6, 4.6, 13.0), z(8.0, 3.8, 14.6), z(7.0, 3.2, 15.8)], 1.0),
     ] {
-        let c = catmull(&q, 6);
+        let c = spline(&q, 6);
         late.push(add(tube(&c, &linspace(r, 0.42, c.len()).collect::<Vec<_>>()), 0.4));
     }
     // paper cone: rolled, with the free edge of the paper as a spiral step

@@ -3,7 +3,8 @@
 //! turning to smoke behind it. Base: tatami mats, a paper lantern (andon) and an upset teacup.
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
-use crate::kits::limbs::{catmull, limb};
+use crate::kits::limbs::limb;
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::sdf::{smax, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Prim, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
@@ -241,7 +242,7 @@ fn monk(cfg: &Cfg) -> (Field, f64) {
     let string = [w(-6.4, -1.4, 10.4), w(-5.8, -3.0, 9.0), w(-4.6, -3.4, 8.2), w(-3.0, -3.2, 8.0), w(-1.6, -2.4, 8.6), w(-0.8, -1.2, 10.0)];
     f.add(limb(&string, &[0.4; 6], 8), 0.1);
     let (mut run, mut last) = (0.0, f64::NEG_INFINITY);
-    for s in catmull(&string, 8).windows(2) {
+    for s in spline(&string, 8).windows(2) {
         run += (s[1] - s[0]).len();
         if run - last >= 0.98 {
             last = run;
