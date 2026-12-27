@@ -244,6 +244,7 @@ ENVIRONMENTS = {
     "long_road_trader": ("assigned", ["grassland"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
     "customs_officer": ("assigned", ["coast", "urban"]),
+    "harbor_master": ("assigned", ["coast", "urban"]),
     "jaguar_warrior": ("assigned", ["jungle", "urban"]),
     "eagle_hunter": ("assigned", ["grassland"]),
     "camp_cook": ("assigned", ["grassland"]),

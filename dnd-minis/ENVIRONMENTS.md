@@ -287,6 +287,7 @@ Figures tagged `any` are listed once, at the end.
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1931,6 +1932,7 @@ Figures tagged `any` are listed once, at the end.
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Harbor Master | `harbor_master` | npc | M | assigned |
 | Herbalist | `herbalist` | npc | M | assigned |
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
 | Hunter | `hunter` | npc | M | assigned |
