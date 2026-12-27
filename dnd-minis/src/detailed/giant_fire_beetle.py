@@ -9,7 +9,7 @@ Engraved HP 4 (SRD 5.1 Giant Fire Beetle). Modeled in Rust: `dnd-models/src/mode
 """
 from detailkit import rustmodel
 
-META = {"name": "Giant Fire Beetle", "diam": 25.0, "size": "M", "height": 16.0, "color": (122, 96, 80)}
+META = {"name": "Giant Fire Beetle", "diam": 25.0, "size": "M", "height": 17.3, "color": (122, 96, 80)}
 TAGS = {"category": "monster", "race": "giant fire beetle", "creature_type": "beast", "role": "vermin",
         "weapons": ["mandibles"], "gear": ["lantern", "mine prop", "boot", "helmet", "candle", "pick", "ore", "mushrooms"],
         "armor": "none", "features": ["glowing glands", "open elytra", "wings", "mandibles", "antennae", "six legs"],
@@ -29,15 +29,15 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_fire_beetle.py",
 #  "items": [
-#   {"id": "detail:giant_fire_beetle", "name": "Giant Fire Beetle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 8.0, "preview": "dnd-minis/previews/detail/giant_fire_beetle.jpg", "hp": 4, "armor_class": 13, "challenge": 0.0, "stat_block": "Giant Fire Beetle (SRD 5.1)", "engraved": "HP 4",
+#   {"id": "detail:giant_fire_beetle", "name": "Giant Fire Beetle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.3, "hp": 4, "armor_class": 13, "challenge": 0.0, "stat_block": "Giant Fire Beetle (SRD 5.1)", "engraved": "HP 4",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["slashing"],
 #     "environment": ["caves", "underdark"],
-#     "features": ["antennae", "elytra", "glowing glands", "mandibles", "six legs"],
-#     "gear": ["candle", "cart wheel", "helmet", "ore", "pick head", "rail"],
-#     "pose": ["crawling"],
+#     "features": ["antennae", "glowing glands", "mandibles", "open elytra", "six legs", "wings"],
+#     "gear": ["boot", "candle", "helmet", "lantern", "mine prop", "mushrooms", "ore", "pick"],
+#     "pose": ["reared up, hugging a miner's lantern"],
 #     "race": ["giant fire beetle"],
 #     "role": ["vermin"],
 #     "weapons": ["mandibles"]}}
