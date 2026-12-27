@@ -164,7 +164,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let q1 = if sag > 3.2 { br_[1] + (br_[2] - br_[1]) * u1 } else { br_[3] + (br_[4] - br_[3]) * u1 };
         let pts = linspace(0.0, 1.0, 11).map(|t| q0 + (q1 - q0) * t + v(0.0, 0.5, -sag * (PI * t).sin())).collect::<Vec<_>>();
         f.add(Tube::new(&pts, &[cfg.r_feature(0.36); 11], false), 0.1);
-        for (i, q) in pts.iter().copied().skip(2).step_by(2).enumerate() {
+        for (i, q) in pts[..10].iter().copied().skip(2).step_by(2).enumerate() {
             leaf(cfg, &mut f, q, v(0.5 * if i % 2 == 0 { 1.0 } else { -1.0 }, -0.6, -0.7), 1.9);
         }
     }

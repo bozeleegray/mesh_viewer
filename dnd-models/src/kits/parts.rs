@@ -2,7 +2,8 @@
 //! relief. From `detailed/parts.py`, `membrane.py`, `undead.py` (`HardUnion`), `magma_mephit.py` (`crust_fn`), `mummy.py`
 //! (`Band`), `bugbear.py` (`_seg_ell`), `canine.py` (`surface_groove`, `paw_frame`) and `swarm_of_bats.py` (`stalagmite`).
 use crate::bases::base_dims;
-use crate::geom::{interp, linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{basis, interp, linspace, modulo, rot, v, M3, UP, V3};
+use crate::kits::common::Blade;
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -126,7 +127,7 @@ pub struct Panel {
 
 impl Default for Panel {
     fn default() -> Panel {
-        Panel { t: 0.6, nu: 4, nv: 4, scallop: 0.0, sag: 0.0, hint: UP, closed: false, ramp: 1.3, k: 0.05 }
+        Panel { t: 0.6, nu: 4, nv: 4, scallop: 0.0, sag: 0.0, hint: UP, closed: false, ramp: 1.3, k: 0.04 }
     }
 }
 
@@ -264,4 +265,26 @@ pub fn tapered(pts: &[V3], rs: &[f64], n: usize) -> Tube {
     let q = spline(pts, n);
     let at: Vec<f64> = linspace(0.0, 1.0, rs.len()).collect();
     Tube::new(&q, &linspace(0.0, 1.0, q.len()).map(|t| interp(t, &at, rs)).collect::<Vec<_>>(), true)
+}
+
+/// Scimitar gripped at c, its blade along `ax`, bending away from the edge side n x ax (n: normal of its flat faces).
+pub fn scimitar(cfg: &Cfg, c: V3, ax: V3, flat: V3, length: f64, s: f64) -> Vec<Op> {
+    let ax = ax.unit();
+    let n = (flat - ax * flat.dot(ax)).unit();
+    let e = n.cross(ax);
+    let (rh, t, rq) = (cfg.r_haft(0.45), cfg.pick(0.68, 1.15), cfg.r_feature(0.34) * s);
+    let g = c + ax * 1.15 * s;
+    let pts: Vec<V3> = linspace(0.0, 1.0, 10).map(|u| g + ax * length * u * s - e * 1.3 * u * u * s).collect();
+    let width = |u: f64| (0.45 + 0.25 * (PI * (u / 0.8).min(1.0) * 0.85).sin()) * (1.0 - u.powi(6));
+    let hw: Vec<f64> = linspace(0.0, 1.0, 10).map(|u| width(u).max(cfg.pick(0.34, 0.55)) * s).collect();
+    let mut ops = vec![add(Cone(c - ax * 1.1 * s, g, rh * 0.95, rh), 0.0), add(Blade::new(&pts, &hw, t, n), 0.05)];
+    let guard = [g + e * 1.3 * s - ax * 0.35 * s, g + e * 0.6 * s, g - e * 0.6 * s, g - e * 1.2 * s - ax * 0.4 * s];
+    ops.extend(guard.windows(2).map(|q| add(Cone(q[0], q[1], rq, rq), 0.06)));
+    ops.push(add(Ellipsoid(c - ax * 1.25 * s, v(0.48, 0.48, 0.62) * s, basis(ax, e)), 0.08)); // pommel
+    for sg in [-1.0, 1.0] {
+        // a line along the back
+        let o = n * sg * (0.5 * t - 0.05);
+        ops.push(add(Cone(pts[1] + o - e * 0.1 * s, pts[6] + o - e * 0.15 * s, 0.08 * s, 0.08 * s), 0.04));
+    }
+    ops
 }

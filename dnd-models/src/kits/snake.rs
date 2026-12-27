@@ -18,13 +18,16 @@ pub struct ProfileLimb {
 
 impl ProfileLimb {
     pub fn new(cfg: &Cfg, a: V3, b: V3, front: V3, prof: &[(f64, f64, f64, f64)]) -> ProfileLimb {
+        ProfileLimb::with_min(cfg.pick(0.28, 0.5), a, b, front, prof)
+    }
+    /// The same, with `min` the least half width and half depth.
+    pub fn with_min(min: f64, a: V3, b: V3, front: V3, prof: &[(f64, f64, f64, f64)]) -> ProfileLimb {
         let e = (b - a).unit();
         let f = (front - e * front.dot(e)).unit();
         let one = spline(&prof.iter().map(|q| v(q.0, q.1, q.2)).collect::<Vec<_>>(), 6);
         let two = spline(&prof.iter().map(|q| v(q.0, q.3, 0.0)).collect::<Vec<_>>(), 6);
         let mut rows: Vec<[f64; 4]> = one.iter().zip(&two).map(|(p, q)| [p[0], p[1], p[2], q[1]]).collect();
         rows.sort_by(|a, b| a[0].total_cmp(&b[0]));
-        let min = cfg.pick(0.28, 0.5);
         let column = |i: usize| rows.iter().map(|q| if i == 1 || i == 2 { q[i].max(min) } else { q[i] }).collect();
         ProfileLimb {
             a,
