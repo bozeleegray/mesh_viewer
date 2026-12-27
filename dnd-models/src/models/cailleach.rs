@@ -8,7 +8,7 @@
 use crate::bases::{base_dims, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::common::on_base;
-use crate::kits::garb::{Dress, Ragged};
+use crate::kits::garb::{Dress, Gown};
 use crate::kits::pose::{arm, fist, head, torso, Pose, Sides};
 use crate::kits::undead::{even, spline, taper};
 use crate::noise::Noise3;
@@ -178,7 +178,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         bead: fp(0.28, 0.45),
         back_bulge: 0.0,
     };
-    f.add(Ragged(gown, 0.12, Noise3::new(0.9, SEED)), 0.6);
+    f.add(Gown::new(gown, 0.12, SEED, 0.0, (0.0, 0.0)), 0.6);
     // the toes of her brogues just showing at the hem
     for sx in [-1.0, 1.0] {
         f.add(Ellipsoid(v(sx * 1.5, -5.4, g + 0.4), v(0.75, 1.0, 0.5), M3::ID), 0.2);

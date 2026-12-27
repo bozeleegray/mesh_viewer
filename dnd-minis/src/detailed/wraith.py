@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wraith.py",
 #  "items": [
-#   {"id": "detail:wraith", "name": "Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/wraith.jpg", "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67",
+#   {"id": "detail:wraith", "name": "Wraith", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 67, "armor_class": 13, "challenge": 5.0, "stat_block": "Wraith (SRD 5.1)", "engraved": "HP 67",
 #    "tags": {
 #     "armor": ["mail"],
 #     "creature_type": ["undead"],

@@ -423,9 +423,7 @@ class Fn:
                 x = f'({x})' if re.match(r'[\w ()]+\.\.', x) else x
                 return f'{x}{".into_iter()" if x.startswith("[") else ""}.zip({y})', ('T', [t, u])
             if c in ('np.radians', 'np.deg2rad') and isinstance(a[0], (ast.Tuple, ast.List)): return f'[{", ".join(s.f(q) for q in a[0].elts)}].map(f64::to_radians)', F
-            if c == 'np.linspace' and any(k.arg == 'endpoint' for k in n.keywords):
-                m = s.i(a[2])
-                return f'linspace({s.f(a[0])}, {s.f(a[1])}, {m} + 1).take({m})', F
+            if c == 'np.linspace' and any(k.arg == 'endpoint' for k in n.keywords): return f'linspace({s.f(a[0])}, {s.f(a[1])}, {s.i(a[2])} + 1).take({s.i(a[2])})', F
             if c == 'np.linspace': return f'linspace({s.f(a[0])}, {s.f(a[1])}, {s.i(a[2])})', F
             if c == 'np.arange' and len(a) == 3: return f'arange({", ".join(s.f(q) for q in a)})', F
         c, t, p = s.e(n)
@@ -652,11 +650,13 @@ class Fn:
         elif c == 'Displace': r = f'Displace({s.e(a[0])[0]}, {s.func_arg(a[1])}, {f(a[2])})'
         elif c == 'Func': r = f'Func({s.func_arg(a[0])}, {vec(a[1])}, {vec(a[2])})'
         elif c == '_FlatEllipse': r = f'flat_ellipse({", ".join([vec(q) for q in a[:4]] + [f(q) for q in a[4:]])})'
-        elif c == 'Dress' and not set(kw) & {'ragged', 'hollow', 'hollow_h', 'yaw'}:
+        elif c == 'Dress':
             g = lambda k, d: f(kw[k]) if k in kw else d
             fo = f'({f(kw["folds"].elts[0])}, {f(kw["folds"].elts[1])})' if 'folds' in kw else '(0.25, 10.0)'
             r = (f'Dress {{ c: {vec(a[0])}, rx: {f(a[1])}, ry: {f(a[2])}, z_top: {f(a[3])}, z_bot: {f(a[4])}, flare: {g("flare", "0.3")}, folds: {fo}, '
                  f'hem_amp: {g("hem_amp", "0.25")}, bead: {g("bead", "0.25")}, back_bulge: {g("back_bulge", "0.0")} }}')
+            if set(kw) & {'ragged', 'hollow', 'yaw'}:
+                r = f'Gown::new({r}, {g("ragged", "0.0")}, {s.seed(kw["seed"]) if "seed" in kw else 0}, {g("yaw", "0.0")}, ({g("hollow", "0.0")}, {g("hollow_h", "0.0")}))'
         else: raise No('call ' + c)
         return r, 'P', 100
     # ---- statements
@@ -673,11 +673,11 @@ class Fn:
                 s.put(('\n' if sec else '') + '// ' + c.lstrip('- '))
         s.last = max(a, e)
     def stmt(s, n):
-        s.comment(n); mark = len(s.out); depth = len(s.env)
+        s.comment(n); mark = len(s.out); depth = len(s.env); out = s.out
         try:
             if not (getattr(s, 'ending', False) and s.end(n)): getattr(s, 's_' + type(n).__name__, s.sbad)(n)
         except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration) as x:
-            del s.out[mark:]; del s.env[depth:]
+            s.out = out; del out[mark:]; del s.env[depth:]  # a closure that failed has left its own list in s.out
             s.put('/* TODO ' + type(x).__name__ + ' ' + str(x) + '\n' + ast.unparse(n) + ' */')
             for q in ast.walk(n):
                 if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Store): s.env[-1].setdefault(q.id, (F, 0))
@@ -998,7 +998,7 @@ def builder(fn, src):
 
 NAMES = {  # what the draft may use, by module
     'crate::bases': ('base_dims', 'textured_base', 'Style'), 'crate::geom': ('basis', 'frame', 'linspace', 'modulo', 'rot', 'smoothstep', 'v', 'M3', 'UP', 'V3'),
-    'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'crust', 'flat_ellipse', 'largest', 'leaf', 'mushroom', 'on_base', 'whole'), 'crate::kits::garb': ('Dress',),
+    'crate::kits::bands': ('capped_cone',), 'crate::kits::common': ('arange', 'crust', 'flat_ellipse', 'largest', 'leaf', 'mushroom', 'on_base', 'whole'), 'crate::kits::garb': ('Dress', 'Gown'),
     'crate::kits::fiend': ('lick',), 'crate::kits::props': ('shield',), 'crate::kits::dwarf': ('dwarf', 'dwarf_face_ops', 'wide_belt'), 'crate::kits::bandit': ('head_ops',),
     'crate::kits::monster::parts': ('skull_ops',),
     'crate::kits::elemental': ('blade_ops', 'catmull', 'octa', 'rock', 'seg_frame', 'tube_ops'), 'crate::kits::talons': ('hand',),

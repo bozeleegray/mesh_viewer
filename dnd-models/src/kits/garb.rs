@@ -84,6 +84,23 @@ impl Dress {
     }
 }
 
+impl Dress {
+    /// Distance, with the skirt turned by `yaw` radians, its hem raised by `torn(angle)` and hollowed (depth from the
+    /// outside, height above the hem).
+    fn sdf(&self, p: V3, yaw: f64, torn: impl Fn(f64) -> f64, hollow: (f64, f64)) -> f64 {
+        let (x, y, z) = (p[0] - self.c[0], p[1] - self.c[1], p[2]);
+        let th = x.atan2(-y) - yaw;
+        let rc = self.rc(th, (self.z_top - z).max(0.0));
+        let r = x.hypot(y);
+        // np.round: halves go to the even number
+        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin() + torn(th);
+        let d = ((r - rc) * 0.85).max(hem - z).max(z - self.z_top);
+        let bead = (r - rc + 0.15 * self.bead).hypot(z - hem - self.bead) - self.bead;
+        let d = d.min(bead.max(z - self.z_top));
+        if hollow.0 > 0.0 { d.max(-(r - (rc - hollow.0)).max(z - (hem + hollow.1))) } else { d }
+    }
+}
+
 impl Prim for Dress {
     fn bbox(&self) -> (V3, V3) {
         let r = self.rx.max(self.ry) + self.flare * (self.z_top - self.z_bot) + self.folds.0 + self.bead + self.back_bulge + 0.5;
@@ -91,35 +108,33 @@ impl Prim for Dress {
         (v(c[0] - r, c[1] - r, self.z_bot - self.hem_amp - self.bead - 0.2), v(c[0] + r, c[1] + r, self.z_top + 0.2))
     }
     fn at(&self, p: V3) -> f64 {
-        self.with_hem(p, |_| 0.0)
+        self.sdf(p, 0.0, |_| 0.0, (0.0, 0.0))
     }
 }
 
-impl Dress {
-    /// The value at p of a dress whose hem is `lift(angle)` higher.
-    fn with_hem(&self, p: V3, lift: impl Fn(f64) -> f64) -> f64 {
-        let (x, y, z) = (p[0] - self.c[0], p[1] - self.c[1], p[2]);
-        let th = x.atan2(-y);
-        let rc = self.rc(th, (self.z_top - z).max(0.0));
-        let r = x.hypot(y);
-        // np.round: halves go to the even number
-        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin() + lift(th);
-        let d = ((r - rc) * 0.85).max(hem - z).max(z - self.z_top);
-        let bead = (r - rc + 0.15 * self.bead).hypot(z - hem - self.bead) - self.bead;
-        d.min(bead.max(z - self.z_top))
+/// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
+pub struct Gown {
+    dress: Dress,
+    ragged: f64,
+    noise: Noise3,
+    yaw: f64,
+    hollow: (f64, f64),
+}
+
+impl Gown {
+    pub fn new(dress: Dress, ragged: f64, seed: u64, yaw: f64, hollow: (f64, f64)) -> Gown {
+        Gown { dress, ragged, noise: Noise3::new(0.9, seed), yaw: yaw.to_radians(), hollow }
     }
 }
 
-/// A dress with a ragged hem: noise of `1` mm on its height.
-pub struct Ragged(pub Dress, pub f64, pub Noise3);
-
-impl Prim for Ragged {
+impl Prim for Gown {
     fn bbox(&self) -> (V3, V3) {
-        let (lo, hi) = self.0.bbox();
-        (lo - v(0.0, 0.0, self.1), hi)
+        let (lo, hi) = self.dress.bbox();
+        (lo - v(0.0, 0.0, self.ragged), hi)
     }
     fn at(&self, p: V3) -> f64 {
-        self.0.with_hem(p, |th| self.1 * self.2.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)))
+        let torn = |th: f64| if self.ragged > 0.0 { self.ragged * self.noise.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)) } else { 0.0 };
+        self.dress.sdf(p, self.yaw, torn, self.hollow)
     }
 }
 

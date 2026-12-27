@@ -46,7 +46,9 @@ Start with the tool; for figures it does the mechanical part of each step:
    translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
    through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
    kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
-   nothing for some that are one `Field` of simple parts, most of it for those built on `human.py` or on arrays of the grid.
+   little for those that are one `Field` of simple parts or a person posed with `human.py`, most of it for those built on
+   arrays of the grid. Two translators read the figure, `py2rs.py` and, for posed people, `py2rs_human.py`; the draft with
+   fewer TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has: add a line when you port one.
    Where the tool guesses the types of a helper's parameters wrong, give them:
    `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
@@ -93,7 +95,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
-| `skull_ops`, `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops` | `kits::bones` |
+| `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
 | `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
 | `young_dragon.py`; `horse.py`; `bow_ops` of `folk.py` | `kits::dragon`; `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
@@ -104,13 +106,15 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
 | `elemental.py` (`Vortex`, `rock`, `crystal_cluster`, `blade_ops`, `tube_ops`, `groove_cutter`, `CurlSheet`, `Octa`, ...; not `flame_ops`) | `kits::elemental` |
-| `DWARF`; torn hems of a dress; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::garb::Ragged`; `kits::common`: `clipped`, `whole`, `parts_over` |
+| `DWARF`; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::common`: `clipped`, `whole`, `parts_over` |
+| `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
 | `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)` | `kits::garb::mail`; `Rng::sample` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
 | `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
+| `horse_ops` of `horse.py`; `_scales` of `spirit_naga.py`; `branch` of `treant.py` | `kits::horse::whole_horse`; `kits::serpent`; `kits::foliage` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
