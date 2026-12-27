@@ -1,7 +1,7 @@
 //! Bat-like wings: the bony one of `detailed/bone_devil.py`, and the leathery one built as a hand of `imp.py` (`_wing`),
 //! with the parts it is made of.
 use crate::geom::{interp, linspace, v, M3, UP, V3};
-use crate::kits::parts::{membrane, polyline, Panel, Slab};
+use crate::kits::parts::{membrane, polyline, Band, Panel, Slab};
 use crate::kits::undead::spline;
 use crate::sdf::{add, Cone, Displace, Ellipsoid, Op, Prim, Sphere, Tube};
 use crate::Cfg;
@@ -61,7 +61,7 @@ pub fn across(d: V3, e: V3) -> V3 {
 }
 
 /// Columns (x, y, z) with z along `z` and y as close as possible to `hint`.
-fn frame(z: V3, hint: V3) -> M3 {
+pub fn frame(z: V3, hint: V3) -> M3 {
     let z = z.unit();
     let y = across(hint, z);
     M3([y.cross(z), y, z])
@@ -74,12 +74,13 @@ pub fn turned(p: V3, axis: V3, deg: f64) -> V3 {
     p * c + a.cross(p) * s + a * (a.dot(p) * (1.0 - c))
 }
 
-fn bump(u: f64, c: f64, w: f64) -> f64 {
+/// A swelling at c, w wide.
+pub fn bump(u: f64, c: f64, w: f64) -> f64 {
     (-((u - c) / w).powi(2)).exp()
 }
 
 /// From the middle of a-b toward the joint j: the outside of the bend.
-fn bend_out(a: V3, j: V3, b: V3) -> V3 {
+pub fn bend_out(a: V3, j: V3, b: V3) -> V3 {
     (j - (a + b) * 0.5).unit()
 }
 
@@ -153,19 +154,19 @@ pub fn claw(cfg: &Cfg, p: V3, d: V3, axis: V3, r0: f64, length: f64, curl: f64) 
 
 /// Membrane between two edges, given as functions of 0..1 that start together, as a grid of `Slab`s t thick (`Panel` of
 /// `imp.py`; `parts::membrane` cuts the free edge along another curve).
-struct Skin<F> {
-    a: F,
-    b: F,
-    t: f64,
+pub struct Skin<F> {
+    pub a: F,
+    pub b: F,
+    pub t: f64,
     /// Steps along the edges and from edge to edge.
-    n: (usize, usize),
+    pub n: (usize, usize),
     /// Cut of the free edge at its middle, as a part of its length.
-    scallop: f64,
+    pub scallop: f64,
     /// Billow along the normal, on the side of `hint`.
-    sag: f64,
-    hint: V3,
+    pub sag: f64,
+    pub hint: V3,
     /// The edges also meet at u = 1.
-    closed: bool,
+    pub closed: bool,
 }
 
 impl<F: Fn(f64) -> V3> Skin<F> {
@@ -179,13 +180,13 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         }
     }
     /// Point at s along the edges and w from a to b.
-    fn point(&self, s: f64, w: f64) -> V3 {
+    pub fn point(&self, s: f64, w: f64) -> V3 {
         let u = (1.0 - self.scallop * (PI * w).sin().max(0.0).powf(0.75)) * s;
         let full = if self.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
         (self.a)(u) * (1.0 - w) + (self.b)(u) * w + self.axis() * (self.sag * (PI * w).sin() * full)
     }
     /// Direction out of the membrane at a point, on the side of `hint`.
-    fn normal(&self, s: f64, w: f64) -> V3 {
+    pub fn normal(&self, s: f64, w: f64) -> V3 {
         const E: f64 = 0.02;
         let du = self.point((s + E).min(1.0), w) - self.point((s - E).max(0.0), w);
         let dw = self.point(s, (w + E).min(1.0)) - self.point(s, (w - E).max(0.0));
@@ -199,12 +200,12 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         }
     }
     /// The free edge, thickened.
-    fn hem(&self, cfg: &Cfg) -> Op {
+    pub fn hem(&self, cfg: &Cfg) -> Op {
         let pts: Vec<V3> = linspace(0.0, 1.0, 3 * self.n.1 + 1).map(|w| self.point(1.0, w)).collect();
         add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05)
     }
     /// A raised line on one face (side: 1 toward `hint`, -1 away) along path(0..1) -> (s, w), fading out at both ends.
-    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
         let on = |x: f64| {
             let (s, w) = path(x);
             let off = self.t * 0.5 + rise * (PI * x).sin().max(0.0).powf(0.6) - r;
@@ -213,7 +214,7 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         let pts: Vec<V3> = linspace(0.0, 1.0, 10).map(on).collect();
         add(Tube::new(&pts, &[r; 10], false), 0.06)
     }
-    fn ops(&self, k: f64) -> Vec<Op> {
+    pub fn ops(&self, k: f64) -> Vec<Op> {
         let (n, m) = self.n;
         let q: Vec<Vec<V3>> =
             (0..=n).map(|i| (0..=m).map(|j| self.point(i as f64 / n as f64, j as f64 / m as f64)).collect()).collect();
@@ -319,4 +320,66 @@ pub fn bat_wing(
         }
     }
     (bones, mem)
+}
+
+/// Feathered wing raised high from the shoulder sh on side sx: arm bones, staggered primaries and secondaries with their
+/// shafts, two rows of coverts on both faces, tertials (`feather_wing_ops` of `detailed/griffon.py`).
+pub fn feather_wing(cfg: &Cfg, sx: f64, sh: V3) -> Vec<Op> {
+    // a feature built at the 25 mm scale and printed at x1.9
+    let thin = |r: f64| r.max(cfg.pick(0.16, 0.27));
+    let z = |x: f64, y: f64, z: f64| sh + v(sx * x, y, z);
+    let (el, wr, hd) = (z(2.5, 1.5, 2.2), z(4.7, 0.9, 4.6), z(6.1, 0.1, 7.0));
+    let span = (hd - wr).unit();
+    let nrm = span.cross(v(0.0, 1.0, -0.6)).unit() * sx;
+    let back = nrm.cross(span).unit() * sx;
+    let back = if back[1] < 0.0 { -back } else { back };
+    let mut ops = vec![add(Cone(sh, el, 0.62, 0.48), 0.3), add(Cone(el, wr, 0.48, 0.38), 0.2), add(Cone(wr, hd, 0.38, 0.28), 0.15)];
+    let hh = cfg.pick(0.17, 0.27);
+    let vane = |c: V3, d: V3, l: f64, w: f64, hh: f64, k: f64| add(Band::new(c, nrm, l, w, hh, Some(d)), k);
+    let feather = |ops: &mut Vec<Op>, root: V3, d: V3, l: f64, w: f64, off: f64| {
+        ops.push(vane(root + d * l * 0.5 + nrm * off, d, l * 0.5, w, hh, 0.03));
+        for sg in [-1.0, 1.0] {
+            // the shaft, standing on both faces
+            let (a, b) = (root + d * 0.15 + nrm * (off + sg * hh * 0.8), root + d * l * 0.9 + nrm * (off + sg * hh * 0.6));
+            ops.push(add(Cone(a, b, thin(0.11), thin(0.08)), 0.02));
+        }
+    };
+    // primaries, staggered so each vane steps over the next
+    for i in (0..9).map(f64::from) {
+        let t = i / 8.0;
+        let root = hd + (wr - hd) * t * 0.9;
+        let ph = (6.0 + 74.0 * t).to_radians();
+        let d = (span * ph.cos() + back * ph.sin()).unit();
+        let l = (4.3 - 1.1 * t) * if i % 2.0 == 0.0 { 0.94 } else { 1.0 };
+        feather(&mut ops, root, d, l, 0.48, 0.09 * i);
+        if i < 5.0 {
+            // the tip of the outer ones narrows to a separate finger
+            ops.push(vane(root + d * (l + 0.5) + nrm * 0.09 * i, d, 0.65, 0.3, hh, 0.03));
+        }
+    }
+    // secondaries along the forearm
+    for i in (0..7).map(f64::from) {
+        let t = i / 6.0;
+        feather(&mut ops, wr + (el - wr) * t, (back - span * 0.15).unit(), 3.2 - 0.4 * t, 0.55, -0.09 * i);
+    }
+    // greater and lesser covert rows, both faces
+    for (row, l, n, w) in [(0.0, 1.7, 9, 0.5), (1.0, 1.0, 8, 0.42)] {
+        for t in linspace(0.0, 1.0, n) {
+            let root = hd + (el - hd) * t + back * (0.15 + 0.35 * row);
+            let d = (back - span * 0.1).unit();
+            for sg in [-1.0, 1.0] {
+                ops.push(vane(root + d * l * 0.5 + nrm * sg * (hh * (2.0 + 1.6 * row)), d, l * 0.5, w, hh, 0.04));
+            }
+        }
+    }
+    // tertials by the body
+    for i in (0..3).map(f64::from) {
+        let d = (back - UP * 0.3).unit();
+        ops.push(vane(el + (sh - el) * (i / 3.0) + d * 1.2, d, 1.3, 0.55, hh, 0.05));
+    }
+    // marginal coverts over the arm
+    for (a, b) in [(sh, el), (el, wr), (wr, hd)] {
+        ops.push(vane((a + b) / 2.0 + back * 0.45, (b - a).unit(), (b - a).len() * 0.6, 0.75, hh + 0.12, 0.3));
+    }
+    ops
 }

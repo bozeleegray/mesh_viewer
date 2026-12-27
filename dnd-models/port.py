@@ -89,9 +89,11 @@ def reduce(a):
     left = list(users(a.key, {n.targets[0].id for n in keep} | {"build", "measure_height"}))
     if left and not a.force:
         sys.exit("other files use what would go. Keep those helpers and shorten the file by hand, or move them first:\n" + "\n".join(left))
-    out = source(tree.body[0]) + "\n" + "import numpy as np\n\n" * ("np" in found) + "from detailkit import rustmodel\n\n"
+    given = bool(told) or "INFO" in {n.targets[0].id for n in keep}  # or in the dict INFO, under the names it has there
+    out = source(tree.body[0]) + "\n" + "import numpy as np\n\n" * ("np" in found) + "from detailkit import rustmodel\n"
+    out += "from detailkit.bases import base_dims\n" * ("base_dims" in found) + "\n"
     out += "\n".join(map(source, keep)) + "\nINFO = {}" * bool(told)
-    out += f'\n\n\ndef build():\n    return rustmodel.build("{a.key}"{", INFO" * bool(told)})  # dnd-models/src/models/{a.key}.rs\n'
+    out += f'\n\n\ndef build():\n    return rustmodel.build("{a.key}"{", INFO" * given})  # dnd-models/src/models/{a.key}.rs\n'
     if measure:
         m = source(measure)
         for q in told:
@@ -107,7 +109,9 @@ def reduce(a):
             os.remove(picture)
             print(f"{os.path.relpath(picture)}: deleted")
     print("now run tools/embed_tags.sh")
-    loose = found - {"np", "m", "float", "max", "min", "abs", "len"} - set(told) - {n.targets[0].id for n in keep}
+    if given and not told:
+        print("Rust must return " + ", ".join(sorted(set(re.findall(r'INFO\["(\w+)"\]', source(measure))))))
+    loose = found - {"np", "base_dims", "m", "float", "max", "min", "abs", "len"} - set(told) - {n.targets[0].id for n in keep}
     if loose:
         print("look at measure_height, it may still need: " + ", ".join(sorted(loose)))
 
