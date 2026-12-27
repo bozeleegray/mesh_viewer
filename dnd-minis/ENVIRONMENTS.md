@@ -768,6 +768,7 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
+| Miller | `miller` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
@@ -1942,6 +1943,7 @@ Figures tagged `any` are listed once, at the end.
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
+| Miller | `miller` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
