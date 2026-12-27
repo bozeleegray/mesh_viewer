@@ -6,7 +6,8 @@ use crate::geom::{interp, linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
+use crate::kits::undead::spline;
+use crate::sdf::{Tube, add, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -291,4 +292,11 @@ pub fn trim(f: &mut Field, diam: f64) {
         let d = d.max(h - 0.6 - p[2]).max(q - (r - 0.05));
         if p[2] < h + 0.4 { d.max(q - (r_top - 0.2)) } else { d }
     });
+}
+
+/// Round tube along the spline through pts, n points per span, its radius interpolated between rs over the whole length.
+pub fn tapered(pts: &[V3], rs: &[f64], n: usize) -> Tube {
+    let q = spline(pts, n);
+    let at: Vec<f64> = linspace(0.0, 1.0, rs.len()).collect();
+    Tube::new(&q, &linspace(0.0, 1.0, q.len()).map(|t| interp(t, &at, rs)).collect::<Vec<_>>(), true)
 }
