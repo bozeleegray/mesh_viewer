@@ -62,6 +62,21 @@ pub struct LockFur {
     n_zig: Noise3,
 }
 
+/// Relief of a coat for `fur_pass`: where it applies and how it displaces the surface there.
+pub trait Coat: Sync {
+    fn caps(&self) -> &[Cap];
+    fn value(&self, p: V3) -> f64;
+}
+
+impl Coat for Box<dyn Coat> {
+    fn caps(&self) -> &[Cap] {
+        (**self).caps()
+    }
+    fn value(&self, p: V3) -> f64 {
+        (**self).value(p)
+    }
+}
+
 impl LockFur {
     /// On FDM the locks are 30 % wider and 30 % shallower.
     pub fn new(cfg: &Cfg, caps: Vec<Cap>, flow: V3, width: f64, length: f64, amp: f64, seed: u64) -> LockFur {
@@ -69,8 +84,12 @@ impl LockFur {
         let (n_clump, (n_tier, n_zig)) = rayon::join(|| noise(seed), || rayon::join(|| noise(seed + 31), || noise(seed + 57)));
         LockFur { caps, w: width * cfg.pick(1.0, 1.3), l: length, amp: amp * cfg.pick(1.0, 0.7), u: frame(flow, UP), n_clump, n_tier, n_zig }
     }
+}
 
-    /// Displacement of the surface at a point.
+impl Coat for LockFur {
+    fn caps(&self) -> &[Cap] {
+        &self.caps
+    }
     fn value(&self, p: V3) -> f64 {
         let [a, b, c] = self.u.inv(p).0;
         let (w, l) = (self.w, self.l);
@@ -129,14 +148,14 @@ fn capsule_weight(p: V3, caps: &[Cap]) -> f64 {
 
 /// Displace the band |d| < band of the field. `default` applies where no region does; in the `quiet` capsules the fur
 /// fades out (nose, lips, pads).
-pub fn fur_pass(f: &mut Field, regions: &[LockFur], default: &LockFur, quiet: &[Cap], band: f64) {
+pub fn fur_pass<C: Coat>(f: &mut Field, regions: &[C], default: &LockFur, quiet: &[Cap], band: f64) {
     f.map(|p, d| {
         if (d as f32).abs() >= band as f32 {
             return d;
         }
         let (mut wsum, mut acc) = (0.0, 0.0);
         for r in regions {
-            let w = capsule_weight(p, &r.caps);
+            let w = capsule_weight(p, r.caps());
             if w > 1e-3 {
                 acc += w * r.value(p);
                 wsum += w;
