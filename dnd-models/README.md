@@ -34,19 +34,34 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 
 ## Port a model
 
-1. Follow the original step by step: same numbers, same order of operations, same order of random draws.
+Start with the tool; for figures it does the mechanical part of each step:
+
+    python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
+    python3 dnd-models/port.py reduce KEY     # shortens the Python file
+    python3 dnd-models/port.py check KEY ...  # step 4 and 5
+
+1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
+   translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
+   through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
+   kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
+   nothing for some that are one `Field` of simple parts, most of it for those built on `human.py` or on arrays of the grid.
+   Where the tool guesses the types of a helper's parameters wrong, give them:
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
-   use (`measure_height`; pass the numbers it needs through `Built::info`).
-3. Before removing Python code, search for imports of it. Many figures import helpers from other figures. Leave helpers
-   that Python files still use, and delete a Python kit when nothing imports it any more.
+   use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
+   that would go.
+3. Before removing Python code by hand, search for imports of it. Many figures import helpers from other figures. Leave
+   helpers that Python files still use, and delete a Python kit when nothing imports it any more.
 4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:
 
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
 
+   Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
-   file an issue; do not loosen the check.
+   file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
+   fails `single_body`: root it deeper and say so in the pull request.
 
 | Python | Rust |
 |---|---|

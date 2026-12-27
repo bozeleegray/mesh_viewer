@@ -8,6 +8,9 @@ Rust desktop viewer (`src/`), a catalog of D&D figures and buildings (`dnd-minis
 - **New figure, building, prop or hero:** model it in `dnd-models/`. Do not add Python geometry.
 - **Detail pass on a Python model:** port it to Rust first, then add the detail there, in the same pull request.
   Small fixes to a Python model may stay in Python.
+- **Every port of a figure starts with the porting tool**, not with typing: `python3 dnd-models/port.py draft KEY` writes the
+  Rust draft, `reduce KEY` shortens the Python file, `check KEY` runs both comparisons and the validation. Finish the draft
+  by hand (its TODO comments, then the compiler's errors). Teach the tool what it lacks when several figures need it.
 - **Shared parts** go in `dnd-models/src/kits/`. If a helper exists only in Python, port what you need of it. Do not
   create a second crate or call Python from Rust.
 - Each model keeps a short Python file (description, `META`, `TAGS`, a `build()` that calls `rustmodel`). The roster,
