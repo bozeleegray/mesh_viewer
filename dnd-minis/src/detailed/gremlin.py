@@ -15,7 +15,7 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
 from detailkit import rustmodel
 
-META = {"name": "Gremlin", "diam": 25.0, "size": "S", "height": 17.0, "color": (106, 128, 90)}
+META = {"name": "Gremlin", "diam": 25.0, "size": "S", "height": 17.9, "color": (106, 128, 90)}
 TAGS = {"category": "monster", "race": "gremlin", "creature_type": "fey", "role": "saboteur",
         "weapons": ["saw", "claws"], "gear": ["flying helmet", "goggles", "scarf", "tool belt", "saw", "toolbox"],
         "armor": "none",

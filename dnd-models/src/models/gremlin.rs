@@ -66,7 +66,7 @@ fn propeller(o: &mut Vec<Op>, h: f64, cfg: &Cfg) {
         let w = if i % 2 == 0 { 0.2 } else { -0.2 };
         let q = b(2.6, 0.8 * u - 0.6 * w, 0.6 * u + 0.8 * w - 0.1);
         let e = q + v(-ln, 0.15 * u, 0.12 * u + 0.1);
-        o.push(add(Cone(q, e, cfg.pick(0.62, 0.7), cfg.pick(0.24, 0.5)), 0.04));
+        o.push(add(Cone(q, e, cfg.pick(0.62, 0.7), cfg.pick(0.31, 0.5)), 0.04));
     }
     // hub plate with bolts, the shaft nut
     let k = Local { c: b(0.0, 0.0, 0.0), r: basis(v(0.0, -1.0, 0.0), UP), s: 1.0 };
@@ -149,7 +149,7 @@ fn fist(o: &mut Vec<Op>, c: V3, axis: V3, back: V3, rod_r: f64, cfg: &Cfg) {
         o.push(add(taper(&arc, rf * 1.1, rf * 0.9), 0.04));
         o.push(add(Sphere(on(0.85, r + 0.16), rf * 1.18), 0.05));
         if !cfg.fdm {
-            o.push(add(Cone(on(3.3, 1.12 * r), on(4.0, 1.1 * r), rf * 0.85, 0.14), 0.03));
+            o.push(add(Cone(on(3.3, 1.12 * r), on(4.0, 1.1 * r), rf * 0.85, 0.2), 0.03));
         }
     }
     let arc: Vec<V3> = linspace(0.2, -2.3, 6).map(|t| c + w * (1.1 * gap) + (b * t.cos() + s * t.sin()) * (r + 0.05)).collect();
@@ -170,7 +170,7 @@ fn foot(o: &mut Vec<Op>, ankle: V3, fwd: V3, sole: V3, curl: f64, cfg: &Cfg) {
         let b = a + d * 0.95 + up * 0.14;
         let e = b + (d - up * curl).unit() * 0.7;
         o.push(add(Tube::new(&[a, b, e], &[r * 1.2, r * 1.08, r], true), 0.08));
-        o.push(add(Cone(e, e + (d - up * (curl + 0.5)).unit() * 0.6, r * 0.9, cfg.pick(0.15, 0.48)), 0.03));
+        o.push(add(Cone(e, e + (d - up * (curl + 0.5)).unit() * 0.6, r * 0.9, cfg.pick(0.18, 0.5)), 0.03));
     }
 }
 
@@ -179,13 +179,18 @@ const K: f64 = 1.3;
 
 /// One bat ear: skin with a scalloped edge between four ribs, hollow to the front.
 fn ear(o: &mut Vec<Op>, l: &Local, s: f64, droop: f64, cfg: &Cfg) {
-    let p = |x: f64, y: f64, z: f64| l.p(v(s * x, y, z + droop * (x - 1.8).max(0.0)));
+    let out = if s > 0.0 { 0.76 } else { 1.0 };
+    // the left one is swept back, to stay over the base
+    let p = |x: f64, y: f64, z: f64| {
+        let far = (x - 1.8).max(0.0);
+        l.p(v(s * (x - far * (1.0 - out)), y + far * 2.6 * (1.0 - out), z + droop * far))
+    };
     let root = [p(1.45, 0.25, 1.3), p(1.65, 0.3, 0.85), p(1.7, 0.3, 0.35), p(1.6, 0.25, -0.15)];
     let tips = [p(5.5, 1.0, 3.5), p(5.15, 0.75, 1.75), p(4.2, 0.55, 0.45), p(2.9, 0.4, -0.55)];
     let bow = [0.55, 0.35, 0.1, -0.15];
     let ribs: Vec<Vec<V3>> = (0..4).map(|i| spline(&[root[i], root[i].lerp(tips[i], 0.5) + l.r * v(0.0, 0.75, bow[i]), tips[i]], 7)).collect();
     for (i, w) in ribs.windows(2).enumerate() {
-        o.push(add(Sheet::new(&w[0], &w[1], [0.17, 0.2, 0.2][i], l.r * v(0.0, 0.3, 0.0), cfg.pick(0.34, 0.52)), 0.08));
+        o.push(add(Sheet::new(&w[0], &w[1], [0.17, 0.2, 0.2][i], l.r * v(0.0, 0.3, 0.0), cfg.pick(0.36, 0.54)), 0.08));
     }
     for (i, q) in ribs.iter().enumerate() {
         let r = if i == 0 { 0.56 } else { 0.42 };
@@ -214,10 +219,10 @@ fn head(late: &mut Vec<Op>, o: &mut Vec<Op>, l: &Local, cfg: &Cfg) {
     if !cfg.fdm {
         for up in [-1.0, 1.0] {
             for i in 0..6 {
-                let t = (f64::from(i) - 2.5) / 3.55 + if up < 0.0 { 0.04 } else { 0.0 };
+                let t = (f64::from(i) - 2.5) / 3.45 + if up < 0.0 { 0.04 } else { 0.0 };
                 let gap = 0.48 * (1.0 - t * t).sqrt();
                 let q = on(t, up * (gap + 0.1), 0.2);
-                late.push(add(Cone(q, on(t, up * 0.03, 0.08), 0.33, 0.13), 0.02));
+                late.push(add(Cone(q, on(t, up * 0.03, 0.08), 0.36, 0.16), 0.02));
             }
         }
     } else {
@@ -229,7 +234,7 @@ fn head(late: &mut Vec<Op>, o: &mut Vec<Op>, l: &Local, cfg: &Cfg) {
     // lips and the creases from nose to cheek
     for s in [-1.0, 1.0] {
         let fold = spline(&[p(s * 0.6, -2.15, -0.3), p(s * 1.5, -1.75, -0.35), p(s * 2.12, -0.95, 0.1)], 6);
-        late.push(add(taper(&fold, cfg.pick(0.24, 0.34), cfg.pick(0.2, 0.32)), 0.12));
+        late.push(add(taper(&fold, cfg.pick(0.24, 0.48), cfg.pick(0.2, 0.46)), cfg.pick(0.12, 0.2)));
     }
     // hooked nose with nostrils
     let nose = spline(&[p(0.0, -1.55, 0.6), p(0.0, -2.35, 0.3), p(0.0, -3.0, 0.0), p(0.0, -3.4, -0.5)], 6);
@@ -243,8 +248,8 @@ fn head(late: &mut Vec<Op>, o: &mut Vec<Op>, l: &Local, cfg: &Cfg) {
         late.push(add(Sphere(c, 0.94), 0.02));
         late.push(sub(Sphere(c + l.r * v(-0.12, -1.0, -0.1), cfg.pick(0.3, 0.34)), 0.03));
         let lid = |z: f64, bend: f64, r: f64| even(&linspace(-1.15, 1.15, 9).map(|t: f64| c + l.r * (v(t.sin(), -t.cos(), z + bend * t * t).unit() * 0.98)).collect::<Vec<_>>(), r);
-        late.push(add(lid(0.62 + up, -0.32, cfg.pick(0.21, 0.3)), 0.06));
-        late.push(add(lid(-0.62, 0.3, cfg.pick(0.17, 0.28)), 0.08));
+        late.push(add(lid(0.62 + up, -0.32, cfg.pick(0.21, 0.43)), cfg.pick(0.06, 0.15)));
+        late.push(add(lid(-0.62, 0.3, cfg.pick(0.17, 0.4)), cfg.pick(0.08, 0.15)));
     }
     // flying helmet: a leather cap down to the nape, rolled edge, seam over the crown
     let lc = *l;
@@ -268,8 +273,8 @@ fn head(late: &mut Vec<Op>, o: &mut Vec<Op>, l: &Local, cfg: &Cfg) {
     let look = l.r * v(0.0, -1.0, 0.85).unit();
     for s in [-1.0, 1.0] {
         let k = Local { c: p(s * 0.95, -1.2, 2.3), r: basis((look + l.r * v(s * 0.22, 0.0, 0.0)).unit(), UP), s: 1.0 };
-        late.push(add(cyl(&k, -0.6, 0.45, 1.0, 1.0, 0.15), 0.06));
-        late.push(sub(cyl(&k, 0.12, 1.2, 0.62, 0.66, 0.05), 0.03));
+        late.push(add(cyl(&k, -0.6, 0.45, 1.08, 1.05, 0.15), 0.06));
+        late.push(sub(cyl(&k, cfg.pick(0.18, 0.3), 1.2, cfg.pick(0.5, 0.55), cfg.pick(0.5, 0.55), 0.05), 0.1));
     }
     late.push(add(rod(p(-0.3, -1.6, 2.42), p(0.3, -1.6, 2.42), cfg.pick(0.32, 0.5)), 0.08));
     ear(late, l, -1.0, 0.0, cfg);
@@ -280,7 +285,7 @@ fn head(late: &mut Vec<Op>, o: &mut Vec<Op>, l: &Local, cfg: &Cfg) {
 fn saw(o: &mut Vec<Op>, grip: V3, d: V3, down: V3, long: f64, cfg: &Cfg) {
     let m = basis(d, down); // columns: across the plate, to the teeth, along
     let [_, dn, f] = m.0;
-    let half = cfg.pick(0.36, 0.5);
+    let half = cfg.pick(0.37, 0.54);
     let step = cfg.pick(0.72, 1.1);
     let heel = grip + f * 1.0 - dn * 0.35;
     let plate = move |p: V3| {
@@ -407,12 +412,12 @@ fn gremlin(cfg: &Cfg, h: f64, stand: V3) -> (Vec<Op>, Vec<Op>, V3) {
         let q = b(0.9, 1.3, 4.3);
         let at = |t: f64, w: f64| q + v(dx * t + 0.35 * w, ln * t, dz * t + 0.55 * (t * 5.5).sin() * t + w * 0.85);
         let edge = |w: f64| linspace(0.0, 1.0, 12).map(|t| at(t, w * (0.35 + 0.5 * t))).collect::<Vec<_>>();
-        late.push(add(Sheet::new(&edge(-1.0), &edge(1.0), 0.0, v(0.3, 0.0, 0.0), cfg.pick(0.37, 0.52)), 0.08));
+        late.push(add(Sheet::new(&edge(-1.0), &edge(1.0), 0.0, v(0.3, 0.0, 0.0), cfg.pick(0.42, 0.54)), 0.08));
         if !cfg.fdm {
             for i in 0..4 {
                 let w = (-1.0 + 2.0 * f64::from(i) / 3.0) * 0.8;
                 let e = at(1.0, w);
-                late.push(add(Cone(e, e + v(0.05, 0.75, -0.12), 0.32, 0.24), 0.05)); // fringe
+                late.push(add(Cone(e, e + v(0.05, 0.75, -0.12), 0.38, 0.31), 0.05)); // fringe
             }
         }
     }
@@ -432,7 +437,7 @@ fn nut(o: &mut Vec<Op>, c: V3, r: f64, t: f64, turn: f64, cfg: &Cfg) {
     };
     let e = V3::splat(1.3 * r + t);
     o.push(add(Func(at, c - e, c + e), 0.02));
-    o.push(sub(rod(c, c + UP * 2.0, cfg.pick(0.45, 0.4) * r), 0.03));
+    o.push(sub(rod(c, c + UP * 2.0, cfg.pick(0.34, 0.27) * r), 0.03));
 }
 
 /// Open-ended spanner lying along `d`.
@@ -442,8 +447,8 @@ fn spanner(o: &mut Vec<Op>, c: V3, d: V3, ln: f64, cfg: &Cfg) {
     o.push(add(Cuboid(c, v(0.45, ln, half), 0.15, m), 0.03));
     for s in [-1.0, 1.0] {
         let e = c + m.0[1] * (s * ln);
-        o.push(add(cyl(&Local { c: e, r: m, s: 1.0 }, -half, half, 1.0, 1.0, 0.12), 0.05));
-        o.push(sub(Cuboid(e + m.0[1] * (s * 0.75) , v(0.42, 0.75, 1.5), 0.05, m * rot(0.0, 0.0, 12.0)), 0.03));
+        o.push(add(cyl(&Local { c: e, r: m, s: 1.0 }, -half, half, cfg.pick(1.15, 1.4), cfg.pick(1.15, 1.4), 0.12), 0.05));
+        o.push(sub(Cuboid(e + m.0[1] * (s * cfg.pick(1.0, 1.6)), v(cfg.pick(0.4, 0.34), 0.75, 1.5), 0.05, m * rot(0.0, 0.0, 12.0)), 0.03));
     }
 }
 
@@ -470,18 +475,16 @@ fn ground(o: &mut Vec<Op>, cfg: &Cfg, h: f64, r_top: f64) -> V3 {
     }
     // toolbox with its lid thrown back, under the left foot
     let m = rot(0.0, 0.0, 14.0);
-    let c = a(8.1, -4.6, 1.45);
+    let c = a(7.45, -4.1, 1.45);
     let q = |x: f64, y: f64, z: f64| c + m * v(x, y, z);
-    o.push(add(Cuboid(c, v(1.75, 2.6, 1.6), 0.2, m), 0.05));
+    o.push(add(Cuboid(c, v(1.7, 2.2, 1.6), 0.2, m), 0.05));
     for z in [-0.9, 0.75] {
         for s in [-1.0, 1.0] {
-            o.push(add(Cuboid(q(0.0, s * 1.75, z), v(1.88, 0.35, 0.3), 0.12, m), 0.04)); // straps
+            o.push(add(Cuboid(q(0.0, s * 1.4, z), v(1.82, 0.42, 0.42), 0.12, m), 0.04)); // straps
         }
     }
-    o.push(add(Cuboid(q(0.0, 0.0, 1.55), v(1.92, 2.75, 0.28), 0.15, m), 0.04));
-    for s in [-1.0, 1.0] {
-        o.push(add(Ring(q(s * 0.0, -2.75, 0.1), m * v(0.0, 1.0, 0.0), 0.7, cfg.pick(0.3, 0.5)), 0.05));
-    }
+    o.push(add(Cuboid(q(0.0, 0.0, 1.55), v(cfg.pick(1.9, 1.72), cfg.pick(2.4, 2.22), cfg.pick(0.3, 0.48)), 0.15, m), 0.04));
+    o.push(add(Ring(q(0.0, -2.35, 0.1), m * v(0.0, 1.0, 0.0), 0.7, cfg.pick(0.32, 0.5)), 0.05)); // handle
     // landing wheel, leaning on a clod behind
     let w = rot(0.0, 0.0, 22.0) * rot(58.0, 0.0, 0.0);
     let c = a(4.8, 7.9, 2.6);
@@ -495,9 +498,9 @@ fn ground(o: &mut Vec<Op>, cfg: &Cfg, h: f64, r_top: f64) -> V3 {
     }
     o.push(add(Ellipsoid(a(4.6, 8.0, 0.3), v(2.4, 1.6, 0.9), M3::ID), 0.3));
     // loot: a spanner, nuts, bolts
-    spanner(o, a(-3.4, -9.0, 0.5), v(1.0, 0.28, 0.0), 2.2, cfg);
+    spanner(o, a(-3.2, -8.7, 0.5), v(1.0, 0.22, 0.0), 2.2, cfg);
     for (x, y, t) in [(1.2, -9.3, 0.3), (-6.6, -7.4, 0.7), (3.0, -5.6, 0.1), (10.2, 1.2, 0.5), (2.6, 9.6, 0.2)] {
-        nut(o, a(x, y, 0.45), cfg.pick(0.72, 0.95), cfg.pick(0.42, 0.55), t, cfg);
+        nut(o, a(x, y, 0.45), cfg.pick(0.95, 1.25), cfg.pick(0.45, 0.55), t, cfg);
     }
     for (x, y, t) in [(3.6, -9.6, 0.7), (-9.6, 4.8, 1.3), (9.3, 3.7, 2.2)] {
         let d = v(f64::cos(t), f64::sin(t), 0.0);
@@ -505,7 +508,7 @@ fn ground(o: &mut Vec<Op>, cfg: &Cfg, h: f64, r_top: f64) -> V3 {
         o.push(add(rod(c, c + d * 1.6, cfg.pick(0.35, 0.5)), 0.04));
         o.push(add(cyl(&Local { c, r: basis(d, UP), s: 1.0 }, -0.6, 0.05, 0.7, 0.7, 0.12), 0.02));
     }
-    a(8.0, -5.6, 3.28)
+    a(cfg.pick(7.4, 7.3), cfg.pick(-5.0, -4.85), 3.28)
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
