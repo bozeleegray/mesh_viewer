@@ -38,16 +38,16 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mud_mephit.py",
 #  "items": [
-#   {"id": "detail:mud_mephit", "name": "Mud Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/mud_mephit.jpg", "hp": 27, "armor_class": 11, "challenge": 0.25, "stat_block": "Mud Mephit (Monster Manual 2014)", "engraved": "HP 27",
+#   {"id": "detail:mud_mephit", "name": "Mud Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.9, "preview": "dnd-minis/previews/detail/mud_mephit.jpg", "hp": 27, "armor_class": 11, "challenge": 0.25, "stat_block": "Mud Mephit (Monster Manual 2014)", "engraved": "HP 27",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],
 #     "damage": ["bludgeoning"],
 #     "environment": ["swamp"],
-#     "features": ["claws", "dripping mud", "horns", "mud pool", "open jaw", "wings"],
-#     "gear": ["mud pool"],
+#     "features": ["dripping mud", "great helm", "horns", "mud pool", "paunch", "reeds", "shield", "sunken knight victim", "sword", "toad", "tongue out", "wings"],
+#     "gear": ["mud ball"],
 #     "immunity": ["poison"],
-#     "pose": ["standing on a boulder, wings spread, a mud ball raised to throw"],
+#     "pose": ["squatting on a sinking knight's helm, a handful of mud raised"],
 #     "race": ["mephit"],
 #     "role": ["trickster"],
 #     "weapons": ["fists", "mud breath"]}}

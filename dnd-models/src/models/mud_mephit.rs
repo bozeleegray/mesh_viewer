@@ -232,12 +232,14 @@ fn knight(o: &mut Vec<Op>, h: f64, helm: &Helm, shin: (V3, V3), cfg: &Cfg) {
     let g = hilt + blade * 1.75;
     o.push(add(Tube::new(&[g - side * 1.9 + blade * 0.35, g, g + side * 1.9 + blade * 0.35], &[0.5, 0.42, 0.5], true), 0.03));
     let long = 9.6;
+    let point = cfg.pick(2.75, 4.2); // the point is blunt on FDM
+    let (thick, ground, groove) = (cfg.pick(0.56, 0.72), cfg.pick(0.26, 0.18), cfg.pick(0.17, 0.12));
     let shape = move |p: V3| {
         let d = p - g;
         let (x, y, z) = (d.dot(blade), d.dot(side).abs(), d.dot(flat));
-        let w = 0.95 * (1.0 - ((x - long + 2.6) / 2.75).clamp(0.0, 1.0));
-        let bevel = (z.abs() - 0.48) * 0.92 + 0.32 * y;
-        let fuller = 0.2 * smoothstep(0.32, 0.12, y) * smoothstep(long - 2.4, long - 3.4, x);
+        let w = 0.95 * (1.0 - ((x - long + 2.6) / point).clamp(0.0, 1.0));
+        let bevel = (z.abs() - thick) * 0.94 + ground * y;
+        let fuller = groove * smoothstep(0.32, 0.12, y) * smoothstep(long - 2.4, long - 3.4, x);
         smax(bevel + fuller, (y - w).max(x - long).max(-x), 0.08)
     };
     let e = V3::splat(1.2);
@@ -246,6 +248,7 @@ fn knight(o: &mut Vec<Op>, h: f64, helm: &Helm, shin: (V3, V3), cfg: &Cfg) {
 
 /// The knight's shield, stuck in the mud on a slant: a boss-less heater with a rim, a bend and rivets.
 fn shield(o: &mut Vec<Op>, c: V3, r: M3, cfg: &Cfg) {
+    let (half, relief, round) = (cfg.pick(0.47, 0.74), cfg.pick(0.2, 0.13), cfg.pick(0.12, 0.4));
     let at = move |p: V3| {
         let q = r.inv(p - c);
         // outline: straight above, two arcs that meet in the point below
@@ -255,7 +258,7 @@ fn shield(o: &mut Vec<Op>, c: V3, r: M3, cfg: &Cfg) {
         let bow = q[1] - 0.09 * q[0] * q[0];
         let rim = smoothstep(-0.75, -0.55, edge);
         let bend = smoothstep(0.75, 0.6, (q[0] * 0.8 + (q[2] - 0.3) * 0.6).abs());
-        smax(bow.abs() * 0.88 - 0.4 - 0.2 * rim.max(bend), edge, 0.12)
+        smax(bow.abs() * 0.88 - half - relief * rim.max(bend), edge, round)
     };
     let e = V3::splat(6.0);
     o.push(add(Func(at, c - e, c + e), 0.04));
@@ -277,25 +280,28 @@ fn head(o: &mut Vec<Op>, late: &mut Vec<Op>, c: V3, r: M3, mud: &Runs, cfg: &Cfg
     let e = |x: f64, y: f64, z: f64, q: V3| Ellipsoid(p(x, y, z), q * K, r);
     o.push(mud.on_by(e(0.0, 0.25, 0.35, v(2.35, 2.0, 1.6)), 0.5, 0.8));
     o.push(add(e(0.0, -0.75, -0.05, v(2.2, 1.5, 0.95)), 0.5)); // upper lip and snout
-    o.push(add(e(0.0, -0.55, -1.15, v(2.25, 1.65, 0.8)), 0.35)); // jaw
+    o.push(add(e(0.0, -0.6, -1.25, v(2.3, 1.78, 0.9)), 0.35)); // jaw
     o.push(mud.on(e(0.0, 0.1, -1.75, v(1.9, 1.5, 0.95)), 0.5)); // throat, a bag of mud
     for s in [-1.0, 1.0] {
         o.push(add(e(s * 1.95, -0.75, -0.45, v(0.62, 0.75, 0.8)), 0.3)); // cheeks pushed up by the grin
     }
     // mouth: a wide smile, open in the middle
-    let smile: Vec<V3> = linspace(-1.0, 1.0, 13).map(|t| p(2.05 * t, -2.35 + 1.25 * t * t, -0.88 + 0.62 * t * t)).collect();
-    let gape: Vec<f64> = linspace(-1.0, 1.0, 13).map(|t: f64| K * (0.12 + 0.46 * (1.0 - t * t))).collect();
+    let smile: Vec<V3> = linspace(-1.0, 1.0, 13).map(|t| t * cfg.pick(1.0, 0.9)).map(|t| p(2.05 * t, -2.35 + 1.25 * t * t, -0.88 + 0.62 * t * t)).collect();
+    let gape: Vec<f64> = linspace(-1.0, 1.0, 13).map(|t: f64| K * (0.12 + cfg.pick(0.42, 0.34) * (1.0 - t * t))).collect();
     late.push(sub(Tube::new(&smile, &gape, true), 0.06));
-    late.push(sub(e(0.0, -1.35, -0.82, v(1.6, 1.25, 0.52)), 0.06));
+    late.push(sub(e(0.0, -1.35, -0.82, v(1.5, 1.2, cfg.pick(0.48, 0.42))), 0.08));
     // blunt teeth, no two alike
     for (x, up, ln) in [(-1.25, 1.0, 0.36), (-0.55, 1.0, 0.45), (0.95, 1.0, 0.42), (-0.95, -1.0, 0.3), (1.35, -1.0, 0.32)] {
+        if cfg.fdm && f64::abs(x) > 1.0 {
+            continue; // too close to the corner of the mouth
+        }
         let t = x / 2.05;
         let q = p(x, -1.98 + 1.25 * t * t, -0.88 + 0.62 * t * t + up * 0.55);
         late.push(add(Cone(q, q - r * UP * (up * ln * K), cfg.pick(0.38, 0.46), cfg.pick(0.32, 0.46)), 0.05));
     }
     let tongue = spline(&[p(0.15, -1.1, -1.05), p(0.2, -2.1, -0.98), p(0.35, -2.65, -1.35), p(0.45, -2.6, -2.1), p(0.5, -2.45, -2.75)], 6);
     let n = tongue.len();
-    let rs: Vec<f64> = linspace(0.0, 1.0, n).map(|t| 0.52 + 0.2 * (PI * t).sin()).collect();
+    let rs: Vec<f64> = linspace(0.0, 1.0, n).map(|t| cfg.pick(0.52, 0.68) + 0.2 * (PI * t).sin()).collect();
     late.push(add(Tube::new(&tongue, &rs, true), 0.05));
     if !cfg.fdm {
         late.push(sub(even(&tongue[8..n - 3].iter().map(|q| *q + r * v(0.0, -0.66, 0.12)).collect::<Vec<_>>(), 0.1), 0.05));
@@ -313,12 +319,12 @@ fn head(o: &mut Vec<Op>, late: &mut Vec<Op>, c: V3, r: M3, mud: &Runs, cfg: &Cfg
         let lid: Vec<V3> = linspace(-1.25, 1.25, 9).map(|t| c + r * (v(t.sin(), -t.cos(), 0.12 - 0.08 * s * t) * (0.86 * K))).collect();
         late.push(add(even(&lid, cfg.pick(0.24, 0.32)), 0.08));
         let bag: Vec<V3> = linspace(-0.9, 0.9, 7).map(|t| c + r * (v(t.sin(), -t.cos(), -0.85 + 0.25 * t * t) * (0.84 * K))).collect();
-        late.push(add(even(&bag, cfg.pick(0.17, 0.26)), 0.1));
+        late.push(add(even(&bag, cfg.pick(0.17, 0.34)), 0.15));
         // ears: long, limp, with a drop at the tip
         let (e0, e1, e2) = (p(s * 1.9, 0.5, 0.7), p(s * 3.3, 0.75, 1.15), p(s * 4.5, 0.7, 0.05));
         late.push(add(FlatCone::new(e0, e1, 0.85, 1.12, cfg.pick(0.75, 1.05), UP).rounded(0.3), 0.25));
         late.push(add(FlatCone::new(e1, e2, 1.12, cfg.pick(0.35, 0.5), cfg.pick(0.72, 1.05), UP).rounded(0.3), 0.12));
-        late.push(sub(Ellipsoid(e1.lerp(e2, 0.1) + r * v(0.0, -0.45, 0.0), v(1.25, 0.26, 0.62), r * rot(0.0, s * 18.0, 0.0)), 0.1));
+        late.push(sub(Ellipsoid(e1.lerp(e2, 0.1) + r * v(0.0, -0.45, 0.0), v(1.25, cfg.pick(0.26, 0.1), 0.62), r * rot(0.0, s * 18.0, 0.0)), 0.1));
         drip(late, e2, 0.8, 0.38, cfg);
         // stubby horns
         let horn = spline(&[p(s * 0.75, 0.35, 1.7), p(s * 1.15, 0.65, 2.75), p(s * 0.95, 1.25, 3.55)], 6);
@@ -363,7 +369,7 @@ fn wing(o: &mut Vec<Op>, mud: &Runs, root: V3, wrist: V3, tips: [V3; 3], foot: V
 
 /// The mephit on the helm. `seat` is the middle of the helm's top.
 fn mephit(cfg: &Cfg, seat: V3, helm: &Helm, feet: [(V3, V3); 2], h: f64) -> (Vec<Op>, Vec<Op>, V3) {
-    let mud = Runs::new(SEED + 10, 1.75, cfg.pick(0.26, 0.26));
+    let mud = Runs::new(SEED + 10, 1.75, cfg.pick(0.26, 0.19));
     let a = |x: f64, y: f64, z: f64| seat + v(x, y, z);
     let (mut o, mut late) = (Vec::new(), Vec::new());
     o.push(mud.on(Ellipsoid(a(0.0, 0.55, 1.1), v(3.3, 2.9, 1.8), M3::ID), 0.1)); // rump spread over the helm
@@ -403,7 +409,7 @@ fn mephit(cfg: &Cfg, seat: V3, helm: &Helm, feet: [(V3, V3); 2], h: f64) -> (Vec
     o.push(mud.on_by(limb(&[el, el.lerp(wr, 0.45) + v(-0.2, 0.1, 0.0), wr], &[1.0, 1.02, 0.68], 6), 0.15, 0.6));
     let hand = wr + v(0.0, -0.35, 0.75);
     paw(&mut o, hand, v(0.05, -1.0, 0.35), v(0.0, 0.3, 1.0), 1.25, 0.75, 0.6, 1.0, cfg);
-    let heap = Runs::new(SEED + 20, 1.1, 0.24);
+    let heap = Runs::new(SEED + 21, 2.0, 0.2);
     let g = hand + v(0.0, -0.35, 1.35);
     o.push(heap.on(Ellipsoid(g, v(1.8, 1.75, 1.3), M3::ID), 0.12));
     o.push(heap.on(Ellipsoid(g + v(0.15, 0.1, 0.95), v(1.0, 0.95, 0.8), M3::ID), 0.3));
@@ -441,8 +447,8 @@ fn toad(o: &mut Vec<Op>, c: V3, r: M3, s: f64, cfg: &Cfg) {
     for x in [-1.0, 1.0] {
         o.push(add(Sphere(p(x * 0.38, -0.6, 1.24), 0.24 * s), 0.05));
         o.push(add(e(x * 0.72, 0.55, 0.32, v(0.3, 0.62, 0.34), rot(0.0, 0.0, x * 25.0)), 0.08));
-        o.push(add(Tube::new(&[p(x * 0.55, -0.35, 0.5), p(x * 0.78, -0.5, 0.2), p(x * 0.72, -0.85, 0.02)], &[0.24 * s, cfg.r_feature(0.2 * s), cfg.r_feature(0.2 * s)], true), 0.08));
-        o.push(add(Tube::new(&[p(x * 0.8, 0.8, 0.1), p(x * 1.0, 0.2, 0.02)], &[cfg.r_feature(0.22 * s); 2], true), 0.06));
+        o.push(add(Tube::new(&[p(x * 0.55, -0.35, 0.5), p(x * 0.78, -0.5, 0.2), p(x * 0.72, -0.85, 0.02)], &[0.24 * s, cfg.pick(0.3, 0.55), cfg.pick(0.3, 0.55)], true), 0.08));
+        o.push(add(Tube::new(&[p(x * 0.8, 0.8, 0.1), p(x * 1.0, 0.2, 0.02)], &[cfg.pick(0.33, 0.55); 2], true), 0.06));
     }
     if !cfg.fdm {
         for (x, y, z) in [(-0.3, 0.25, 1.08), (0.25, 0.05, 1.14), (0.05, 0.6, 0.9), (-0.45, 0.65, 0.75), (0.45, 0.5, 0.85)] {
@@ -473,11 +479,11 @@ fn bog(cfg: &Cfg, h: f64, r_top: f64) -> Vec<Op> {
     let e = v(r_top, r_top, 0.0);
     let mut o = vec![add(Func(mud, -e + UP * (h - 0.6), e + UP * (h + 2.6)), 0.25)];
     // bubbles, and rings where one has burst
-    for (x, y, r) in [(-2.4, -6.4, 0.85), (-3.7, -5.9, 0.55), (1.2, -4.4, 0.6), (9.6, 0.4, 0.7), (-9.6, 1.2, 0.8), (-9.0, 2.6, 0.5), (3.4, 8.2, 0.65), (0.6, -10.3, 0.5)] {
+    for (x, y, r) in [(-2.4, -6.4, 0.85), (-3.7, -5.9, 0.55), (1.2, -4.4, 0.6), (9.2, 0.2, 0.7), (-9.3, 1.2, 0.8), (-8.8, 2.6, 0.5), (1.2, 8.6, 0.65), (0.8, -9.0, 0.55)] {
         o.push(add(Sphere(a(x, y, MUD + 0.15), r), 0.08));
     }
     for (x, y, r) in [(2.6, -5.6, 0.85), (-6.4, -7.0, 0.8), (-0.4, 7.6, 0.8)] {
-        o.push(add(Ring(a(x, y, MUD + 0.3), UP, r, cfg.pick(0.32, 0.4)), 0.12));
+        o.push(add(Ring(a(x, y, MUD + 0.3), UP, r, cfg.pick(0.32, 0.55)), 0.12));
         o.push(sub(Sphere(a(x, y, MUD + 0.75), 0.62 * r), 0.12));
     }
     // bank: stones, the toad
@@ -486,7 +492,7 @@ fn bog(cfg: &Cfg, h: f64, r_top: f64) -> Vec<Op> {
         let nz = nz.clone();
         o.push(add(Displace(Ellipsoid(a(x, y, z), v(r, 0.85 * r, 0.7 * r), rot(8.0, 0.0, 47.0 * x)), move |p: V3| 0.3 * nz.at(p), 0.3), 0.12));
     }
-    toad(&mut o, a(8.5, 4.2, 1.85), rot(0.0, 0.0, -50.0), 1.5, cfg);
+    toad(&mut o, a(8.5, 4.2, 1.85), rot(0.0, 0.0, -50.0), cfg.pick(1.5, 1.7), cfg);
     // reed mace: stems, brown heads, long bent leaves
     for (x, y, top, lx, ly) in [(4.6, 9.2, 10.6, 0.7, 0.5), (3.2, 9.7, 8.0, -0.6, 0.4), (5.9, 8.6, 7.2, 1.3, 0.2)] {
         let (q, t) = (a(x, y, 0.6), a(x + lx, y + ly, top));
