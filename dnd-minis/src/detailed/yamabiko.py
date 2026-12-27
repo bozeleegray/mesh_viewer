@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/yamabiko.py",
 #  "items": [
-#   {"id": "detail:yamabiko", "name": "Yamabiko", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/yamabiko.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:yamabiko", "name": "Yamabiko", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

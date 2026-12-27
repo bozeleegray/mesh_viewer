@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/enenra.py",
 #  "items": [
-#   {"id": "detail:enenra", "name": "Enenra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/enenra.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:enenra", "name": "Enenra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

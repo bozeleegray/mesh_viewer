@@ -29,7 +29,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_gingerbread_scout.py",
 #  "items": [
-#   {"id": "detail:candy_gingerbread_scout", "name": "Gingerbread Scout", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/candy_gingerbread_scout.jpg", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
+#   {"id": "detail:candy_gingerbread_scout", "name": "Gingerbread Scout", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

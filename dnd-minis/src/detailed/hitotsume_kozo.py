@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hitotsume_kozo.py",
 #  "items": [
-#   {"id": "detail:hitotsume_kozo", "name": "Hitotsume-kozo", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/hitotsume_kozo.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:hitotsume_kozo", "name": "Hitotsume-kozo", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
