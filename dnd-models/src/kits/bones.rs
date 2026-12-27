@@ -164,6 +164,15 @@ pub fn bone(cfg: &Cfg, a: V3, b: V3, r: f64, knob: f64) -> Vec<Op> {
     ops
 }
 
+/// Curved rib: an arc of the given radius around c from angle a0 to a1, in the XY plane of the frame m.
+pub fn rib(cfg: &Cfg, c: V3, m: M3, radius: f64, a0: f64, a1: f64, r: f64) -> Vec<Op> {
+    const N: usize = 10;
+    let r = cfg.r_feature(r);
+    let pts: Vec<V3> = linspace(a0, a1, N).map(|t| c + m * v(radius * t.cos(), radius * t.sin(), 0.0)).collect();
+    let rs = |i: usize| r * (1.0 - 0.25 * i as f64 / N as f64);
+    (0..N - 1).map(|i| add(Cone(pts[i], pts[i + 1], rs(i), rs(i + 1)), 0.05)).collect()
+}
+
 /// Tapered tube along a quadratic Bezier curve.
 pub fn bezier_tube(p0: V3, p1: V3, p2: V3, r0: f64, r1: f64, n: usize, k: f64) -> Vec<Op> {
     let ts = linspace(0.0, 1.0, n).collect::<Vec<_>>();
