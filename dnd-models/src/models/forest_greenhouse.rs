@@ -34,7 +34,6 @@ const TX: f64 = 21.0;
 const TY: f64 = 20.0;
 /// lattice branch radius
 const BR: f64 = 0.95;
-const SQ: f64 = 12.0;
 const W: f64 = 44.0;
 const DP: f64 = 42.0;
 /// 45-degree rafters (spec RIDGE = ZE + 18 adjusted)
@@ -50,13 +49,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 }
 
 /// Gently crooked branch from a to b: a chain through 5 points, the 3 interior ones jittered.
-fn branch(a: [f64; 3], b: [f64; 3], r: f64, rng: &mut Rng, wobble: f64) -> Manifold {
+fn branch(cfg: &Cfg, a: [f64; 3], b: [f64; 3], r: f64, rng: &mut Rng, wobble: f64) -> Manifold {
     let (a, b) = (V3(a), V3(b));
     let mut pts = linspace(0.0, 1.0, 5).map(|t| a + (b - a) * t).collect::<Vec<_>>();
     for p in &mut pts[1..4] {
         *p = *p + V3([rng.uniform(-wobble, wobble), rng.uniform(-wobble, wobble), rng.uniform(-wobble, wobble)]);
     }
-    chain(&pts, &[r], SQ as usize)
+    chain(&pts, &[r], cfg.seg(12))
 }
 
 fn greenhouse_ring(x: f64, y: f64, x_in: f64, y_in: f64, z0: f64, z1: f64) -> Manifold {
@@ -145,7 +144,7 @@ fn walls(cfg: &Cfg, rng: &mut Rng) -> (Vec<Manifold>, Vec<([f64; 3], f64)>) {
             }
         };
         for [p_, q] in segs.iter().copied() {
-            parts.push(branch(p(p_[0], p_[1]), p(q[0], q[1]), BR, rng, 0.35));
+            parts.push(branch(cfg, p(p_[0], p_[1]), p(q[0], q[1]), BR, rng, 0.35));
         }
         for [s, z] in knots.iter().copied() {
             parts.push(at(&sphere(BR * 1.4, cfg.seg(16)), V3(p(s, z))));
@@ -154,13 +153,13 @@ fn walls(cfg: &Cfg, rng: &mut Rng) -> (Vec<Manifold>, Vec<([f64; 3], f64)>) {
     }
     // door jambs and arched lintel
     for sx in [-1.0, 1.0] {
-        parts.push(branch([sx * 6.5, -TY, PH], [sx * 6.5, -TY, zt], BR * 1.4, rng, 0.35));
+        parts.push(branch(cfg, [sx * 6.5, -TY, PH], [sx * 6.5, -TY, zt], BR * 1.4, rng, 0.35));
     }
     let mut arch: Vec<V3> = Vec::new();
     for th in linspace(PI, 0.0, 9) {
         arch.push(v(6.5 * th.cos(), -TY, PH + 26.0 + 4.5 * th.sin()));
     }
-    parts.push(chain(&arch, &[BR * 1.3], SQ as usize));
+    parts.push(chain(&arch, &[BR * 1.3], cfg.seg(12)));
     (parts, knots3d)
 }
 
@@ -176,7 +175,7 @@ fn vines(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
             let s = 15.0 * (k as f64 * 0.95 + (if sx < 0.0 { 0.0 } else { 2.0 })).sin();
             pts.push(v(sx * (TX + 0.5), s, zb + 1.0 + f * (zt - zb - 2.0)));
         }
-        out.push(chain(&pts, &[vr], SQ as usize));
+        out.push(chain(&pts, &[vr], cfg.seg(12)));
         for k in (0..14).step_by(2) {
             out.push(leaf(cfg, pts[k as usize], yaw + rng.uniform(-60.0, 60.0), 30.0, 1.5));
         }
@@ -299,7 +298,7 @@ fn basket(cfg: &Cfg, x: f64, y: f64, zc: f64, r: f64, fall: f64, rng: &mut Rng, 
             v((rr + 0.5) * c, (rr + 0.5) * s, -fall * 0.66),
             v((rr + 0.4) * c, (rr + 0.4) * s, -fall),
         ];
-        parts.push(chain(&pts, &[sr], SQ as usize));
+        parts.push(chain(&pts, &[sr], cfg.seg(12)));
         parts.push(leaf(cfg, pts[pts.len() - 1], a + rng.uniform(-40.0, 40.0), 35.0, 1.4));
     }
     union(&parts).translate(x, y, zc)
@@ -315,7 +314,7 @@ fn watering_can(cfg: &Cfg, x: f64, y: f64) -> Manifold {
         cfg.seg(24),
     );
     let pts = linspace(PI, 0.0, 7).map(|th| v(x, y + 1.9 * th.cos(), PH + 2.8 + 2.6 * th.sin())).collect::<Vec<_>>();
-    union(&[body, spout, chain(&pts, &[cfg.r_haft(0.4)], SQ as usize)])
+    union(&[body, spout, chain(&pts, &[cfg.r_haft(0.4)], cfg.seg(12))])
 }
 
 fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
@@ -353,15 +352,15 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     for z in [PH + 1.2, ZE - 1.2] {
         // top rails stay low so the roof seat clears them
         let w = if z < PH + 5.0 { 0.35 } else { 0.12 };
-        parts.push(branch([-TX, TY, z], [TX, TY, z], rr, rng, w));
-        parts.push(branch([-TX, -TY, z], [-TX, TY, z], rr, rng, w));
-        parts.push(branch([TX, -TY, z], [TX, TY, z], rr, rng, w));
+        parts.push(branch(cfg, [-TX, TY, z], [TX, TY, z], rr, rng, w));
+        parts.push(branch(cfg, [-TX, -TY, z], [-TX, TY, z], rr, rng, w));
+        parts.push(branch(cfg, [TX, -TY, z], [TX, TY, z], rr, rng, w));
         // front sill stops at the door opening
         if z < PH + 5.0 {
-            parts.push(branch([-TX, -TY, z], [-6.5, -TY, z], rr, rng, 0.35));
-            parts.push(branch([6.5, -TY, z], [TX, -TY, z], rr, rng, 0.35));
+            parts.push(branch(cfg, [-TX, -TY, z], [-6.5, -TY, z], rr, rng, 0.35));
+            parts.push(branch(cfg, [6.5, -TY, z], [TX, -TY, z], rr, rng, 0.35));
         } else {
-            parts.push(branch([-TX, -TY, z], [TX, -TY, z], rr, rng, w));
+            parts.push(branch(cfg, [-TX, -TY, z], [TX, -TY, z], rr, rng, w));
         }
     }
     parts.push(greenhouse_ring(W / 2.0, DP / 2.0, 19.6, 18.6, ZE - 2.4, ZE));
@@ -414,14 +413,14 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let mut parts =
         vec![greenhouse_ring(W / 2.0, DP / 2.0, 18.0, 17.0, z0, z0 + 2.0), lip_frame(W, DP, z0 + 0.8, 3.29, 2.4, 1.6, 0.0)];
     let rr = BR * 1.3;
-    parts.push(branch([-22.6, 0.0, RIDGE], [22.6, 0.0, RIDGE], BR * 1.6, rng, 0.35));
+    parts.push(branch(cfg, [-22.6, 0.0, RIDGE], [22.6, 0.0, RIDGE], BR * 1.6, rng, 0.35));
     let xs = [-21.0, -14.0, -7.0, 0.0, 7.0, 14.0, 21.0];
     // (point_a, point_b, radius) for leaf placement
     let mut members: Vec<([f64; 3], [f64; 3], f64)> = Vec::new();
     for x in xs {
         for sy in [-1.0, 1.0] {
             let (a, b) = ([x, sy * 20.0, ZS], [x, 0.0, RIDGE]);
-            parts.push(branch(a, b, rr, rng, 0.35));
+            parts.push(branch(cfg, a, b, rr, rng, 0.35));
             members.push((a, b, rr));
         }
     }
@@ -429,15 +428,15 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         for f in [1.0 / 3.0, 2.0 / 3.0] {
             let (y, z) = (sy * 20.0 * (1.0 - f), ZS + 20.0 * f);
             let (a, b) = ([-21.0, y, z], [21.0, y, z]);
-            parts.push(branch(a, b, BR * 1.1, rng, 0.35));
+            parts.push(branch(cfg, a, b, BR * 1.1, rng, 0.35));
             members.push((a, b, BR * 1.1));
         }
     }
     for x in [-21.0, 21.0] {
         for sy in [-1.0, 1.0] {
-            parts.push(branch([x, sy * 7.0, ZS], [x, sy * 7.0, ZS + 13.0], BR, rng, 0.35));
+            parts.push(branch(cfg, [x, sy * 7.0, ZS], [x, sy * 7.0, ZS + 13.0], BR, rng, 0.35));
         }
-        parts.push(branch([x, -7.0, ZS + 0.5], [x, 7.0, ZS + 12.5], BR, rng, 0.35));
+        parts.push(branch(cfg, [x, -7.0, ZS + 0.5], [x, 7.0, ZS + 12.5], BR, rng, 0.35));
     }
     // leaf cover
     for _ in 0..60 {
@@ -455,7 +454,7 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
             let th = k as f64 * 0.9 + v_ as f64 * 2.1;
             pts.push(v(x, 1.3 * th.cos(), RIDGE + 1.3 * th.sin()));
         }
-        parts.push(chain(&pts, &[vr], SQ as usize));
+        parts.push(chain(&pts, &[vr], cfg.seg(12)));
     }
     // hanging baskets
     let big_r = 2.6;
