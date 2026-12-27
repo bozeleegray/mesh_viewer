@@ -9,15 +9,12 @@ over the back, the belt with its hunting horn (now a signal horn for the company
 fox tail and the flap pouch, and the cross-gartered boots. Base: the same forest floor with the
 cloven deer slots, forked twig and mossy stone, and a fern.
 
-Built from the Hunter model: the body, pose, bow, quiver, belt and base come from `hunter.build`, with
-the hood and rabbit ops swapped for the captain's hat and an empty set of rabbits for the build (the
-hunter module is restored afterwards). No SRD stat block: the base is engraved with the name only.
+Built from the Hunter's kit (`dnd-models/src/kits/hunter.rs`): the body, pose, bow, quiver, belt and base are the
+Hunter's, with the captain's hat on the head and no rabbits. No SRD stat block: the base is engraved with the name only.
 
 Conventions: millimetres, Z up, the captain faces -Y, x > 0 is his left side.
 """
-import detailed.hunter as hn
-from detailed import bandit_captain as bc
-from detailkit.bases import base_dims
+from detailkit import rustmodel
 
 META = {"name": "Scout Captain", "diam": 25.0, "size": "M", "height": 31.0, "color": (120, 118, 96)}
 TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "scout captain",
@@ -27,26 +24,13 @@ TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role":
 INFO = {}
 
 
-def _no_rabbits(*_a, **_k):
-    return []
-
-
-def build(seed=158):
-    saved = (hn.hood_ops, hn.rabbit_ops)
-    hn.hood_ops = bc.tricorn_ops
-    hn.rabbit_ops = _no_rabbits
-    try:
-        m = hn.build(seed)
-    finally:
-        hn.hood_ops, hn.rabbit_ops = saved
-    INFO.update(hn.INFO)
-    return m
+def build():
+    return rustmodel.build("scout_captain", INFO)  # dnd-models/src/models/scout_captain.rs
 
 
 def measure_height(m):
     """Highest point of the figure (the hat and plume rise above the crown) above the base top."""
-    _R, H, _ = base_dims(META["diam"])
-    return float(m.bounding_box()[5] - H)
+    return INFO["top"]
 
 
 # /// mesh_viewer

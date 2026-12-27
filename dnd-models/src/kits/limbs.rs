@@ -51,4 +51,12 @@ impl Prim for FlatCone {
         let thick = q[0].abs() - self.t / 2.0 + self.round;
         wide.max(0.0).hypot(thick.max(0.0)) + wide.max(thick).min(0.0) - self.round
     }
+    fn thicken(&mut self, r: f64) {
+        (self.t, self.r1) = (self.t.max(2.0 * r), self.r1.max(r));
+    }
+}
+
+/// `chain` of one radius.
+pub fn chain_even(pts: &[V3], r: f64, k: f64) -> Vec<Op> {
+    chain(pts, &vec![r; pts.len()], k)
 }

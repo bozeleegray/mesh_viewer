@@ -68,6 +68,10 @@ impl Cfg {
         if self.fdm { x.max(m) } else { x }
     }
     pub fn pick(&self, resin: f64, fdm: f64) -> f64 {
+        self.choose(resin, fdm)
+    }
+    /// `pick` for values that are not lengths, such as counts.
+    pub fn choose<T>(&self, resin: T, fdm: T) -> T {
         if self.fdm { fdm } else { resin }
     }
 }
@@ -84,6 +88,11 @@ impl From<Manifold> for Built {
     fn from(solid: Manifold) -> Self {
         Built { pieces: vec![("", solid)], info: Vec::new() }
     }
+}
+
+/// The one solid of a figure with its numbers for the Python side.
+pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
+    Ok(Built { info: info.to_vec(), ..solid.into() })
 }
 
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
