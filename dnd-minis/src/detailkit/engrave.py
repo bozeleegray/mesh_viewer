@@ -520,6 +520,7 @@ HP = {
     "crocodile_hunter": "HP 11 (Tribal Warrior)",
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
     "eagle_hunter": "HP 16 (Scout)",
+    "camp_cook": "HP 4 (Commoner)",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",

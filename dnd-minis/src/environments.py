@@ -227,6 +227,7 @@ ENVIRONMENTS = {
     "crocodile_hunter": ("assigned", ["swamp"]),
     "jaguar_warrior": ("assigned", ["jungle", "urban"]),
     "eagle_hunter": ("assigned", ["grassland"]),
+    "camp_cook": ("assigned", ["grassland"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "wagon_driver": ("assigned", ["grassland"]),
     "leech_collector": ("assigned", ["swamp"]),
