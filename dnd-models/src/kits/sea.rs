@@ -1,8 +1,8 @@
-//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`.
-use crate::geom::{rot, v, UP, V3};
+//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, and a fishing boat (`detailed/umibozu.py`).
+use crate::geom::{M3, UP, V3, frame, modulo, rot, v};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Displace, Ellipsoid, Field, Func, Ring};
+use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube, add, smax};
 use crate::Cfg;
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -59,4 +59,64 @@ pub fn sea(cfg: &Cfg, h: f64, r_top: f64, w: f64, seed: u64, rng: &mut Rng, tube
     sea.map(|p, d| d.max(p[0].hypot(p[1]) - (r_top - 0.3)));
     sea.map(|_, d| if d == 0.0 { 1e-4 } else { d });
     sea
+}
+
+/// Lapstrake fishing boat of half length l in the frame m (u to the bow, v across, w up) about c, with its boatman
+/// crouched against the forward thwart (`umibozu.py`).
+pub fn boat(cfg: &Cfg, c: V3, m: M3, l: f64) -> Vec<Op> {
+    let wall = cfg.pick(0.8, 1.6);
+    let hull = move |p: V3| {
+        let V3([u, vv, w]) = m.inv(p - c);
+        let t = (u / l).clamp(-1.0, 1.0);
+        let half = 2.75 * if t > -0.2 { (1.0 - ((t + 0.2) / 1.2).powi(2)).clamp(0.0, 1.0).sqrt() } else { 1.0 - 0.35 * (t + 0.2).powi(2) };
+        let keel = -1.7 + 1.5 * t.clamp(0.0, 1.0).powi(3); // the forefoot rises to the stem
+        let top = 1.15 + 1.35 * (t + 0.1).clamp(0.0, 2.0).powi(2) + 0.3 * t * t;
+        let q = ((w - keel) / (top - keel).max(0.3)).clamp(0.0, 1.0);
+        let lap = 0.16 * (1.0 - modulo(q * 4.0, 1.0));
+        let hb = half * q.powf(0.42);
+        let out = smax(smax(vv.abs() - hb - lap, keel - w, 0.1), (w - top).max(u.abs() - l), 0.1);
+        let inn = (vv.abs() - hb + wall).max(keel + 0.9 - w).max((u + 0.2).abs() - l + wall + 0.2);
+        smax(out, -inn, 0.1) * 0.75
+    };
+    let pp = |x: f64, y: f64, z: f64| c + m * v(x, y, z);
+    let mut ops = vec![
+        add(Func(hull, c - V3::splat(l + 1.5), c + V3::splat(l + 1.5)), 0.0),
+        add(
+            Tube::new(
+                &[pp(l * 0.86, 0.0, -0.4), pp(l * 0.97, 0.0, 1.2), pp(l * 1.04, 0.0, 3.4)],
+                &cfg.choose([0.5, 0.5, 0.42], [0.65, 0.65, 0.6]),
+                false,
+            ),
+            0.12,
+        ), // stem post
+    ];
+    for u in [-1.2, 3.3] {
+        // thwarts
+        let hw = 2.75 * (1.0 - ((u / l + 0.2) / 1.2f64).powi(2)).sqrt() - 0.2;
+        ops.push(add(Tube::new(&[pp(u, -hw, 0.75), pp(u, hw, 0.75)], &[cfg.pick(0.42, 0.56); 2], false), 0.08));
+    }
+    let mast = [pp(1.9, 0.0, -0.9), pp(1.75, 0.1, 3.0), pp(1.6, 0.2, 5.0)];
+    ops.push(add(Tube::new(&mast, &[0.5, 0.46, 0.42], false), 0.12)); // snapped mast
+    for [a, b, h] in [[0.22, 0.1, 6.1], [-0.2, -0.12, 5.7], [0.0, 0.26, 5.5]] {
+        let (p, q) = (pp(1.6 + a * 0.5, 0.2 + b * 0.5, 4.7), pp(1.55 + a, 0.2 + b, h));
+        ops.push(add(Cone(p, q, cfg.r_feature(0.3), cfg.r_feature(0.2)), 0.05));
+    }
+    // the boatman, his hat tipped back to look up
+    let k = pp(3.7, 0.1, 0.9);
+    ops.push(add(Ellipsoid(k + UP * 0.5, v(0.95, 0.9, 1.35), M3::ID), 0.15));
+    ops.push(add(Sphere(k + UP * 2.0, 0.66), 0.12));
+    for sx in [-1.0, 1.0] {
+        // arms flung over the head
+        let sh = k + UP * 1.25 + m.0[1] * 0.75 * sx;
+        let arm = [sh, sh + m.0[1] * 0.75 * sx + UP * 0.5, sh + m.0[1] * 0.45 * sx + UP * 1.55 - m.0[0] * 0.5];
+        ops.push(add(Tube::new(&arm, &[cfg.r_feature(0.36); 3], false), 0.1));
+    }
+    let ax = v(0.3, -0.25, 1.0).unit();
+    let (e1, e2, e3) = frame(ax, UP);
+    for i in 0..6 {
+        // conical straw hat, stepped by its courses
+        let r = 1.5 - 0.23 * i as f64;
+        ops.push(add(Ellipsoid(k + UP * 2.35 + ax * 0.2 * i as f64, v(r, r, 0.3), M3([e1, e2, e3])), 0.05));
+    }
+    ops
 }

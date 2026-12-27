@@ -267,6 +267,7 @@ impl Prim for Plate {
 
 /// Limb segment from a to b with an elliptical section that follows a profile of rows [t, half width, half depth, offset
 /// toward `front`]; both ends close in a cap, so consecutive segments meet without a ball (`MuscleSeg`, `_Seg`).
+#[derive(Clone)]
 pub struct MuscleSeg {
     a: V3,
     b: V3,

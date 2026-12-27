@@ -1,11 +1,12 @@
-//! Dresses, aprons, hanging cloth and hunting gear. From `detailed/folk.py`.
-use crate::geom::{basis, linspace, modulo, v, M3, UP, V3};
-use crate::kits::limbs::{chain, FlatCone};
-use crate::kits::prims::Slab;
+//! Dresses, aprons, hanging cloth and hunting gear. From `detailed/folk.py` and `detailed/arcanaloth.py` (sleeve).
+use crate::Cfg;
+use crate::geom::{M3, UP, V3, basis, linspace, modulo, v};
+use crate::kits::folk::Union;
+use crate::kits::limbs::{FlatCone, chain};
+use crate::kits::prims::{Diff, Plane, Slab};
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere};
-use crate::Cfg;
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, add, rod, sub};
 use std::f64::consts::PI;
 
 /// Hanging panel of cloth or hide centered on x0, folded along Y in vertical folds that deepen and widen toward a ragged
@@ -133,7 +134,8 @@ impl Prim for Gown {
         (lo - v(0.0, 0.0, self.ragged), hi)
     }
     fn at(&self, p: V3) -> f64 {
-        let torn = |th: f64| if self.ragged > 0.0 { self.ragged * self.noise.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)) } else { 0.0 };
+        let torn =
+            |th: f64| if self.ragged > 0.0 { self.ragged * self.noise.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)) } else { 0.0 };
         self.dress.sdf(p, self.yaw, torn, self.hollow)
     }
 }
@@ -159,7 +161,15 @@ pub fn strip_along(f: &mut Field, pts: &[V3], w: f64, t: f64, k: f64) {
         for i in 0..n as usize {
             let m = a + step * (i as f64 + 0.5);
             let normal = f.normal(m);
-            f.add(Cuboid(m + normal * (0.5 * t), v(0.5 * w, 0.5 * t, 0.5 * l / n + 0.08), (0.45 * t).min(0.12), basis(step, normal)), k);
+            f.add(
+                Cuboid(
+                    m + normal * (0.5 * t),
+                    v(0.5 * w, 0.5 * t, 0.5 * l / n + 0.08),
+                    (0.45 * t).min(0.12),
+                    basis(step, normal),
+                ),
+                k,
+            );
         }
     }
 }
@@ -214,7 +224,16 @@ pub fn arrow_ops(cfg: &Cfg, nock: V3, d: V3, length: f64, s: f64, crude: bool, s
 /// Strung shortbow (self bow with recurved tips): grip centre, limb axis `up`, `back` points from
 /// the belly toward the string. draw: string pulled back this far at its middle (0 = braced).
 /// Returns (ops, (top tip, bottom tip, string middle)).
-pub fn bow_ops(cfg: &Cfg, grip: V3, up: V3, back: V3, length: f64, s: f64, draw: f64, string_to: Option<V3>) -> (Vec<Op>, (V3, V3, V3)) {
+pub fn bow_ops(
+    cfg: &Cfg,
+    grip: V3,
+    up: V3,
+    back: V3,
+    length: f64,
+    s: f64,
+    draw: f64,
+    string_to: Option<V3>,
+) -> (Vec<Op>, (V3, V3, V3)) {
     let (g, u) = (grip, up.unit());
     let bk = (back - u * back.dot(u)).unit();
     let half = length / 2.0;
@@ -231,7 +250,8 @@ pub fn bow_ops(cfg: &Cfg, grip: V3, up: V3, back: V3, length: f64, s: f64, draw:
         for t in linspace(0.0, 1.0, 9) {
             let z = sg * (1.1 * s + (half - 1.1 * s) * t);
             // belly bends away from the string, tips recurve toward it
-            let off = -1.2 * s * (PI * 0.85 * t).sin() * (1.0 - t) - 1.0 * s * t.powi(2) + 1.6 * s * (t - 0.82).max(0.0).powf(1.2) * 3.0;
+            let off = -1.2 * s * (PI * 0.85 * t).sin() * (1.0 - t) - 1.0 * s * t.powi(2)
+                + 1.6 * s * (t - 0.82).max(0.0).powf(1.2) * 3.0;
             pts.push(g + u * z + bk * off);
         }
         let rr = linspace(0.0, 1.0, 9).map(|t| cfg.r_haft(0.62 * s * (1.0 - 0.4 * t))).collect::<Vec<_>>();
@@ -258,9 +278,9 @@ pub fn quiver_ops(cfg: &Cfg, bottom: V3, top: V3, r: f64, n_arrows: usize, s: f6
     let mut ops = vec![
         add(Cone(b, t, r * 0.85, r), 0.0),
         add(Sphere(b, r * 0.85), 0.1),
-        add(rod(t - qa * 0.35, t + qa * 0.05, r + 0.18), 0.08),       // rim band
+        add(rod(t - qa * 0.35, t + qa * 0.05, r + 0.18), 0.08), // rim band
         add(rod(b + qa * 0.5, b + qa * 0.85, r * 0.85 + 0.15), 0.08), // bottom band
-        sub(rod(t - qa * 1.2, t + qa * 0.5, r - 0.42), 0.05),         // open mouth
+        sub(rod(t - qa * 1.2, t + qa * 0.5, r - 0.42), 0.05),   // open mouth
     ];
     // stitched seam down the back
     for i in 0..8 {
@@ -301,7 +321,10 @@ pub fn rabbit_ops(cfg: &Cfg, tie: V3, down: V3, face: V3, s: f64) -> Vec<Op> {
     // forelegs dangling past the head
     for sg in [-1.0, 1.0] {
         let a = chest + fc * 0.45 * s + sd * sg * 0.35 * s;
-        ops.push(add(Cone(a, a + d * 1.6 * s + fc * 0.25 * s + sd * sg * 0.1 * s, cfg.r_feature(0.34 * s), cfg.r_feature(0.32 * s)), 0.1));
+        ops.push(add(
+            Cone(a, a + d * 1.6 * s + fc * 0.25 * s + sd * sg * 0.1 * s, cfg.r_feature(0.34 * s), cfg.r_feature(0.32 * s)),
+            0.1,
+        ));
     }
     let head = t + d * 5.15 * s + fc * 0.15 * s;
     ops.push(add(Ellipsoid(head, v(0.62, 0.68, 0.82) * s, basis(d, fc)), 0.25));
@@ -346,4 +369,44 @@ pub fn mail(f: &mut Field, part: impl Fn(V3) -> bool + Sync, c: V3, axis: V3, fr
         let g = ((du * pitch).hypot(dv * row) - 0.3 * pitch) / (0.13 * pitch);
         amp * (0.5 - (-g * g).exp())
     });
+}
+
+/// Bell sleeve: a fan of cones from the elbow to an open, bordered mouth hanging `drop` below the wrist. Cut as one
+/// part (Diff), so the hollow does not bite into the robe behind it.
+pub fn bell_sleeve(cfg: &Cfg, elbow: V3, wrist: V3, drop: f64) -> Vec<Op> {
+    let ax = (wrist - elbow).unit();
+    let dn = (v(0.0, 0.0, -1.0) + ax * ax[2]).unit();
+    let sd = ax.cross(dn);
+    let ts = linspace(0.0, 1.0, 6).collect::<Vec<_>>();
+    let mouth = ts.iter().copied().map(|t| wrist - ax * (0.7 + 0.5 * t) + dn * drop * t).collect::<Vec<_>>();
+    let r = ts.iter().copied().map(|t| 1.35 - 0.35 * t).collect::<Vec<_>>();
+    let wall = cfg.pick(0.78, 1.1);
+    let solid = mouth
+        .iter()
+        .copied()
+        .zip(r.iter().copied())
+        .map(|(m, q)| Box::new(Cone(elbow, m + ax * 0.4, 1.25, q)) as Box<dyn Prim>)
+        .collect::<Vec<_>>();
+    let mut cuts: Vec<Box<dyn Prim>> = vec![Box::new(Plane(mouth[0] + ax * 0.35, (-ax).unit()))];
+    // hollow: a fan, so its wall is smooth
+    let (a, b) = (mouth[0] - ax * 1.0, mouth[5] - ax * 0.6 - dn * 0.35);
+    for vv in linspace(0.0, 1.0, 16) {
+        let (m, q) = (a + (b - a) * vv, r[0] + (r[5] - r[0]) * vv - wall);
+        cuts.push(Box::new(Cone(m, m + ax * 3.5, q, q)));
+    }
+    for [t, z] in [[0.25, 0.1], [0.45, 0.45], [0.6, 0.8]] {
+        // drape creases fanning from the elbow
+        for s in [-1.0, 1.0] {
+            let a = elbow + (mouth[2] - elbow) * t * 0.5 + sd * s * 1.38;
+            let b = mouth[0] + (mouth[5] - mouth[0]) * z - ax * 0.7 + sd * s * 1.38;
+            cuts.push(Box::new(Cone(a, b, 0.12, 0.3)));
+        }
+    }
+    let edge = |sg: f64| mouth.iter().zip(&r).map(move |(&m, &q)| m + sd * q * sg).collect::<Vec<_>>();
+    let (first, last) = (mouth[0] - dn * r[0], mouth[5] + dn * r[5]);
+    let ring = [vec![first], edge(1.0), vec![last], edge(-1.0).into_iter().rev().collect(), vec![first]].concat();
+    let mut ops = vec![add(Diff(Union(solid, 0.3), Union(cuts, 0.0), 0.12), 0.2)];
+    let w = cfg.pick(0.42, 0.56);
+    ops.extend(ring.windows(2).map(|q| add(Cone(q[0] + ax * 0.1, q[1] + ax * 0.1, w, w), 0.08)));
+    ops
 }
