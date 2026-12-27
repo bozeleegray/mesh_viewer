@@ -15,6 +15,7 @@ pub mod fur;
 pub mod garb;
 pub mod gnoll;
 pub mod human;
+pub mod hunter;
 pub mod insect;
 pub mod kobold;
 pub mod limbs;
