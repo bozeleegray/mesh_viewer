@@ -464,7 +464,7 @@ Detail pass (Yanari; #1961): the walls are 8.5 mm tall (were 13.6), so the house
 
 **Werebear** (`detailed/werebear.py`, HP 135, M, 25 mm): a towering, shaggy man-bear rearing up on a mossy forest floor, both clawed paws raised and spread, jaws open in a roar, a rope belt round its gut, with a fallen log, pine cones and a woodsman's axe stuck in the ground. FDM: 0.2 mm layers, supports under both raised paws. Resin: support under the paws and the jaw.
 
-**Steam Mephit** (`detailed/steam_mephit.py`, HP 21, S, 25 mm): a hissing, slick-skinned imp of boiling vapour on a wet boulder beside a bubbling hot spring, bat wings spread, a ball of scalding steam boiling in its raised claws, vapour streaming off its scalp and shoulders and a steam column billowing from the pool. FDM: 0.12 mm layers, supports under the wings and raised arm. Resin: support under the wings and the steam ball.
+**Steam Mephit** (`detailed/steam_mephit.py`, HP 21, S, 25 mm): boils over out of a cook's cauldron, one foot on the rim, the lid for a shield and the ladle for a mace, whistling steam out of both ears; the pot stands on a hearth fire, and the lobster that was meant for it makes off past the cook's hat. Modeled in Rust. FDM: 0.12 mm layers, supports under the wings, the lid, the raised arm, the ears and the tail. Resin: supports under the same parts and the lobster's claws.
 
 **Dust Mephit** (`detailed/dust_mephit.py`, HP 17, S, 25 mm): a gaunt, cracked-skinned imp of dust and grit on a sun-baked desert boulder, bat wings spread, a swirling fistful of blinding dust raised, a dust devil spiralling up off the rippled sand beside it, and a half-buried skull. FDM: 0.12 mm layers, supports under the wings and raised arm. Resin: support under the wings and the dust devil.
 
