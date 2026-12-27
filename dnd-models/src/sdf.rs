@@ -312,6 +312,13 @@ impl Field {
         self.map(|p, d| if d.abs() < band { d + f(p) } else { d });
     }
 
+    /// The nodes with |d| < band: those a `ripple` moves.
+    pub fn near_surface(&self, band: f64) -> Vec<V3> {
+        let [_, ny, nz] = self.n;
+        let node = |i: usize| self.lo + V3([i / (ny * nz), i / nz % ny, i % nz].map(|k| self.h * k as f64));
+        self.d.par_iter().enumerate().filter(|(_, d)| f64::from(d.abs()) < band).map(|(i, _)| node(i)).collect()
+    }
+
     /// Cut off everything below z.
     pub fn floor(&mut self, z: f64) {
         self.map(|p, d| d.max(z - p[2]));
