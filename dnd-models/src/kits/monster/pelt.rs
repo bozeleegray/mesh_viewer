@@ -1,6 +1,6 @@
 //! Fur and feathers as relief on the surface of a field: `FurRegion` and `fur_pass` of `detailed/canine.py`, `LockFur` of
 //! `bugbear.py` and `bodyfur.py`.
-use crate::geom::{v, UP, V3};
+use crate::geom::{modulo, v, UP, V3};
 use crate::kits::fur::Cap;
 use crate::kits::monster::num::smoothstep;
 use crate::kits::place::frame;
@@ -49,6 +49,26 @@ impl Pelt {
             let fr = t - t.floor();
             let saw = if fr < 0.8 { fr / 0.8 } else { (1.0 - fr) / 0.2 }.powf(1.3); // rises to the lock tip, then tucks under
             amp * (0.7 * (0.5 - saw) + 0.65 * groove * (0.5 + 0.5 * saw) - 0.15)
+        })
+    }
+
+    /// Overlapping contour feathers (`owlbear.FeatherFur`): flow = the way they point (root to tip), w and l = feather size
+    /// (mm), amp = step between rows (mm). Rows across the flow, staggered by half a feather; each feather rises from its
+    /// root, tucked under the row above, to a scalloped tip over the root of the row below.
+    pub fn feathers(caps: &[Cap], flow: V3, w: f64, l: f64, amp: f64, seed: u64) -> Pelt {
+        let (m, (row, (na, nb))) = (frame(flow, UP), rayon::join(|| noise(seed), || rayon::join(|| noise(seed + 17), || noise(seed + 41))));
+        Pelt::new(caps, move |p| {
+            let [a, b, c] = m.inv(p).0;
+            let t = c / l + 0.3 * row.at(v(a / (w * 3.0), b / (w * 3.0), c / (l * 4.0))); // rows wave gently
+            let (r, fr) = (t.floor(), t - t.floor());
+            let st = 0.5 * modulo(r, 2.0); // stagger alternate rows
+            let q = v(a / (w * 2.0), b / (w * 2.0), r * 0.37);
+            let (aa, bb) = (a / w + st + 0.18 * na.at(q), b / w + st + 0.18 * nb.at(q));
+            let (ua, ub) = (aa - aa.floor() - 0.5, bb - bb.floor() - 0.5);
+            let u = (2.0 * (ua * ua + ub * ub).sqrt() / 1.15).clamp(0.0, 1.0); // 0 on the rachis, 1 at the edge
+            let tip = 0.95 - 0.7 * (u * u); // scalloped feather tip
+            let hgt = if fr <= tip { (fr / tip).clamp(0.0, 1.0).powf(0.75) } else { (1.0 - (fr - tip) / 0.1).clamp(0.0, 1.0) };
+            amp * (0.55 - hgt * (1.0 - 0.6 * smoothstep(0.62, 1.0, u))) // feathers part along their sides
         })
     }
 

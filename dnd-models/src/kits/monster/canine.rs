@@ -90,4 +90,13 @@ pub struct HeadInfo {
     pub eyes: Vec<[V3; 2]>,
     pub grooves: Vec<[V3; 3]>,
     pub scar: Vec<[V3; 3]>,
+    // landmarks, for the coat to follow
+    pub nose: V3,
+    pub muzzle0: V3,
+    pub muzzle1: V3,
+    pub jaw0: V3,
+    pub jaw1: V3,
+    pub brow: V3,
+    pub skull: V3,
+    pub nape: V3,
 }

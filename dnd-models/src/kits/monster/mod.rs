@@ -1,6 +1,17 @@
 //! Parts of the monstrosities, oozes and swarms, one file per Python module they come from.
+pub mod arms;
+pub mod biped;
+pub mod bugbear;
 pub mod canine;
+pub mod chain_devil;
 pub mod cockatrice;
+pub mod dire_wolf;
+pub mod faerie_dragon;
+pub mod giant_octopus;
+pub mod goblin_boss;
+pub mod human;
+pub mod imp;
+pub mod jormungandr;
 pub mod kobold;
 pub mod lion;
 pub mod loft;
@@ -13,3 +24,4 @@ pub mod roc;
 pub mod sheet;
 pub mod thunderbird;
 pub mod undead;
+pub mod wolf;
