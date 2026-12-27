@@ -5,8 +5,9 @@ use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::monster::num::{arange, sign};
 use crate::kits::monster::pelt::{fur_pass, Pelt};
 use crate::kits::monster::{bugbear, canine, parts, wolf};
+use crate::kits::wolf::long_bone;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Op, Sphere};
+use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 
@@ -27,19 +28,6 @@ fn skeleton(h: f64) -> SkeletonInfo {
     s.legs[2] = [v(1.5, 5.9, g + 11.5), v(1.75, 4.2, g + 7.4), v(1.8, 7.4, g + 3.7), v(1.8, 7.0, g + 0.85)];
     s.legs[3] = [v(-1.5, 5.9, g + 11.5), v(-1.75, 4.0, g + 7.4), v(-1.8, 7.6, g + 3.7), v(-1.8, 7.2, g + 0.85)];
     s
-}
-
-/// Long bone lying on the ground: a shaft with two knobbed ends.
-fn bone(cfg: &Cfg, ops: &mut Vec<Op>, a: V3, b: V3, r: f64) {
-    let (a, b) = (a, b);
-    let d = (b - a).unit();
-    let sd = d.cross(v(0.0, 0.0, 1.0)).unit();
-    ops.push(add(Cone(a, b, cfg.r_feature(r), cfg.r_feature(r * 0.85)), 0.05));
-    for p in [a, b] {
-        for sg in [-1.0, 1.0] {
-            ops.push(add(Sphere(p + sd * sg * r * 0.7, cfg.r_feature(r * 1.15)), 0.06));
-        }
-    }
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -272,8 +260,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let m_body = f.to_solid()?;
     // ---- ground: gnawed bones, pebbles and dry grass
     let mut gops = Vec::new();
-    bone(cfg, &mut gops, v(-3.6, -8.6, top + 0.3), v(1.2, -10.2, top + 0.3), 0.34); // femur between the fore paws
-    bone(cfg, &mut gops, v(4.2, -7.0, top + 0.25), v(6.8, -4.6, top + 0.25), 0.26); // split shin bone
+    long_bone(cfg, &mut gops, v(-3.6, -8.6, top + 0.3), v(1.2, -10.2, top + 0.3), 0.34); // femur between the fore paws
+    long_bone(cfg, &mut gops, v(4.2, -7.0, top + 0.25), v(6.8, -4.6, top + 0.25), 0.26); // split shin bone
     gops.push(sub(Cone(v(6.3, -5.0, top + 0.6), v(7.3, -4.1, top + 0.6), 0.22, 0.22), 0.04)); // split end
     let rib = linspace(0.2, 1.9, 7).map(|t| v(-7.8 + 2.2 * t.sin(), -3.0 + 2.6 * t.cos() - 2.6, top + 0.25)).collect::<Vec<_>>();
     for (a, b) in rib.windows(2).map(|w| (w[0], w[1])) {

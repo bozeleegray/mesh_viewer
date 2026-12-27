@@ -56,6 +56,22 @@ pub fn over(m: Manifold, min: f64) -> Manifold {
     Manifold::batch_union(&all)
 }
 
+/// The largest connected part. An error if another one has more than `crumb` mm3: something has come loose.
+pub fn one_piece(m: Manifold, crumb: f64) -> Result<Manifold> {
+    let mut all = m.decompose();
+    all.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
+    match all.get(1) {
+        Some(p) if p.volume() > crumb => Err(format!("detached piece of {:.2} mm3 at {:?}", p.volume(), p.bounding_box()).into()),
+        _ => Ok(all.swap_remove(0)),
+    }
+}
+
+/// The parts with blend radius k for all but the first one.
+pub fn soft_rest(mut ops: Vec<Op>, k: f64) -> Vec<Op> {
+    ops.iter_mut().skip(1).for_each(|o| o.k = k);
+    ops
+}
+
 /// The largest connected part.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
@@ -125,8 +141,13 @@ impl Prim for Blade {
 
 /// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.
 pub fn mushroom(cfg: &Cfg, base: V3, up: V3, s: f64) -> Vec<Op> {
-    let (u, cap) = (up.unit(), 0.9);
-    let (top, m, rf) = (base + u * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
+    mushroom_of(cfg, base, up, s, 0.9, 1.0)
+}
+
+/// `mushroom` with a cap of another radius and a stem of another height, both in units of s.
+pub fn mushroom_of(cfg: &Cfg, base: V3, up: V3, s: f64, cap: f64, stem: f64) -> Vec<Op> {
+    let u = up.unit();
+    let (top, m, rf) = (base + u * stem * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
     vec![
         add(Cone(base, top, rf(0.32), rf(0.26)), 0.05),
         add(Ellipsoid(top + u * 0.12 * s, v(cap, cap, (0.48 * cap).max(0.42)) * s, m), 0.1),

@@ -405,7 +405,7 @@ class Tr:
             if n.value is None: return "None", 100
             if isinstance(n.value, bool): return str(n.value).lower(), 100
             if isinstance(n.value, (int, float)):
-                if want == "i": return str(int(n.value)), 100
+                if want == "i" and float(n.value).is_integer(): return str(int(n.value)), 100  # 1.6 stays: rustc then asks for the type
                 if want in ("f", None) or isinstance(n.value, float):
                     return (self.num(n.value) if want == "f" or isinstance(n.value, float) else str(n.value)), 100
                 return str(n.value), 100
@@ -609,6 +609,8 @@ class Tr:
             return x(e, "i")
         if isinstance(k, ast.Slice):
             lo, hi = ix(k.lower) if k.lower else "", ix(k.upper) if k.upper else ""
+            if k.step and not (isinstance(k.step, ast.UnaryOp) and isinstance(k.step.op, ast.USub)):
+                return f"{nm}[{lo}..{hi}].iter().step_by({x(k.step, 'i')}).copied().collect::<Vec<_>>()", 90
             if k.step: return f"/*TODO step*/{nm}[{lo}..{hi}]", 90
             return f"{nm}[{lo}..{hi}]", 90
         if isinstance(b, tuple) and b[0] == "T": return f"{nm}.{x(k, 'i')}", 90

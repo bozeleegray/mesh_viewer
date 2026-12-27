@@ -16,12 +16,17 @@ pub struct SpineCoords {
 
 /// Coordinates of points about the spine pts with tangents tang.
 pub fn spine_coords(pts: &[V3], tang: &[V3]) -> impl Fn(V3) -> SpineCoords + Send + Sync + 'static {
+    spine_coords_up(pts, tang, v(0.0, 0.0, 1.0))
+}
+
+/// `spine_coords` with another direction for the top of the body.
+pub fn spine_coords_up(pts: &[V3], tang: &[V3], up: V3) -> impl Fn(V3) -> SpineCoords + Send + Sync + 'static {
     let s = arclen(pts);
     let frames = tang
         .iter()
         .map(|t| {
             let t = t.unit();
-            let x = t.cross(v(0.0, 0.0, 1.0));
+            let x = t.cross(up);
             let x = x / x.len().max(1e-9);
             (t, x, x.cross(t))
         })

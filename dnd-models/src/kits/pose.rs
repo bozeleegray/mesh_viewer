@@ -394,6 +394,24 @@ pub fn surface_ring(f: &Field, center: V3, axis: V3, ref_: V3, n: usize, out: f6
     pts
 }
 
+/// Gentle face over the head: soft jaw, cheeks, full lips, a half smile, lowered lids (`priestess.face_ops`).
+pub fn gentle_face(j: &Joints) -> Vec<Op> {
+    let (s, p) = (j.hs, |x: f64, y: f64, z: f64| j.on_head(v(x, y, z)));
+    let ell = |c: V3, r: V3| Ellipsoid(c, r * s, j.rh);
+    let mut ops = vec![
+        add(ell(p(0.0, -1.85, 0.3), v(1.4, 0.45, 0.55)), 0.5), // smooth forehead over the brow ridge
+        add(Cone(p(0.0, -2.18, 0.1), p(0.0, -2.55, -0.68), 0.2 * s, 0.27 * s), 0.18), // straight nose
+        add(ell(p(0.0, -2.12, -1.48), v(0.5, 0.24, 0.22)), 0.1), // full lips
+    ];
+    for sx in [-1.0, 1.0] {
+        ops.push(add(Sphere(p(sx * 0.95, -1.75, -0.75), 0.5 * s), 0.4)); // soft cheeks
+        ops.push(add(ell(p(sx * 0.6, -2.02, 0.05), v(0.36, 0.2, 0.22)), 0.06)); // lowered lids over the eyes
+    }
+    let mouth: Vec<V3> = linspace(-0.4, 0.4, 7).map(|x| p(x, -2.33 + 0.12 * x * x, -1.5 + 0.05 * x * x)).collect();
+    ops.extend(mouth.windows(2).map(|w| sub(Cone(w[0], w[1], 0.055 * s, 0.055 * s), 0.03)));
+    ops
+}
+
 /// Flat strap through surface points pts (from surface_ring), facing away from `center`.
 pub fn add_strap(f: &mut Field, pts: &[V3], center: V3, width: f64, thick: f64, closed: bool, k: f64, max_gap: f64) {
     let mut seq = pts.to_vec();

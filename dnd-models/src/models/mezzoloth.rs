@@ -34,7 +34,7 @@ fn horn(cfg: &Cfg, f: &mut Field, pts: &[V3], r0: f64, r1: f64, k: f64, p: f64, 
 
 fn limb(cfg: &Cfg, f: &mut Field, pts: &[V3], prof: &[[f64; 4]], up: V3, k: f64) {
     let mut ops = Vec::new();
-    let shell = Shell { flat: 0.88, square: 2.5, keels: 4, amp: cfg.pick(0.13, 0.0) };
+    let shell = Shell { flat: 0.88, square: 2.5, keels: 4, amp: cfg.pick(0.13, 0.0), phase: 0.0 };
     jointed_plated(cfg, &mut ops, pts, prof, |_| up, shell, 0.95, (k, 0.12));
     f.apply_ops(&ops);
 }
