@@ -24,7 +24,8 @@ def adobe_house():
     deck drops inside the parapet onto a 45-degree ledge; on it a hatch (the lifting grip), a mat of
     drying dates and a water jar. Two pieces: house (with the sand base) and roof."""
     pieces = rustmodel.pieces("desert_adobe_house")
-    pieces["house"] = engrave_key(pieces["house"], "desert_adobe_house", 2 * half, 2 * half)
+    base = 2 * (25.4 - 0.8)      # side of the sand base
+    pieces["house"] = engrave_key(pieces["house"], "desert_adobe_house", base, base)
     return pieces
 
 
