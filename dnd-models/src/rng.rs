@@ -1,11 +1,12 @@
 //! `np.random.default_rng(seed)`: the same numbers in the same order, so a ported model keeps its shape.
-//! PCG64 seeded through SeedSequence; `uniform` and `normal` as in NumPy. Other draws (integers, choice, shuffle) are
-//! not here yet: add them with a test against NumPy when a model needs one.
+//! PCG64 seeded through SeedSequence; `uniform`, `normal` and `choice` as in NumPy. Other draws (shuffle, choice with
+//! weights or without replacement) are not here yet: add them with a test against NumPy when a model needs one.
 use std::sync::OnceLock;
 
 pub struct Rng {
     state: u128,
     inc: u128,
+    half: Option<u32>, // the unused upper half of the last 64 bits drawn for a 32-bit number
 }
 
 const MULT: u128 = 0x2360_ED05_1FC6_5DA4_4385_DF64_9FCC_F645;
@@ -63,7 +64,7 @@ fn ziggurat() -> &'static ([u64; 256], [f64; 256], [f64; 256]) {
 impl Rng {
     pub fn new(seed: u64) -> Rng {
         let w = seed_words(seed).map(u128::from);
-        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1 };
+        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1, half: None };
         r.step();
         r.state = r.state.wrapping_add(w[0] << 64 | w[1]);
         r.step();
@@ -86,6 +87,30 @@ impl Rng {
     /// `rng.uniform(lo, hi, n)`; arrays of more dimensions are filled last axis first.
     pub fn uniforms(&mut self, lo: f64, hi: f64, n: usize) -> Vec<f64> {
         (0..n).map(|_| self.uniform(lo, hi)).collect()
+    }
+    fn next_u32(&mut self) -> u32 {
+        self.half.take().unwrap_or_else(|| {
+            let x = self.next_u64();
+            self.half = Some((x >> 32) as u32);
+            x as u32
+        })
+    }
+    /// 0 <= i < n (`rng.integers(n)`), for n below 2^32.
+    pub fn index(&mut self, n: usize) -> usize {
+        let n = u32::try_from(n).expect("n is below 2^32");
+        if n == 1 {
+            return 0; // NumPy draws nothing
+        }
+        loop {
+            let m = u64::from(self.next_u32()) * u64::from(n);
+            if m as u32 >= n.wrapping_neg() % n {
+                return (m >> 32) as usize;
+            }
+        }
+    }
+    /// One of the items (`rng.choice(items)`).
+    pub fn choice<T: Copy>(&mut self, items: &[T]) -> T {
+        items[self.index(items.len())]
     }
     pub fn normal(&mut self, mean: f64, sd: f64) -> f64 {
         let (k, w, f) = ziggurat();
