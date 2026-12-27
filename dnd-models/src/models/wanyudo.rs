@@ -70,9 +70,9 @@ fn head(cfg: &Cfg, ops: &mut Vec<Op>, hc: V3) {
     let mc = face(0.0, -0.05, -1.95);
     ops.push(sub(Ellipsoid(mc, v(1.95, 1.0, 1.08), M3::ID), 0.15)); // wide, roaring mouth
     for row in [1.0, -1.0] {
-        for x in linspace(-1.3, 1.3, if cfg.fdm { 5 } else { 7 }) {
+        for x in linspace(-1.3, 1.3, 5) {
             let c = mc + v(x, 0.25, row * (0.78 - 0.12 * x.abs()));
-            ops.push(add(Cuboid(c, v(cfg.pick(0.16, 0.3), 0.22, 0.25), 0.05, M3::ID), 0.03)); // teeth
+            ops.push(add(Cuboid(c, v(cfg.pick(0.27, 0.3), 0.22, 0.25), 0.05, M3::ID), 0.03)); // teeth; the seven of the Python version were 0.3 mm wide
         }
     }
     for sx in [-1.0, 1.0] {
