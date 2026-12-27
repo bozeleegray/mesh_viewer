@@ -4,8 +4,9 @@
 //! x > 0 is its left side; z = 0 is the base top until the figure is set on the base.
 use crate::bases::{base_dims, bevel_base, Style};
 use crate::geom::{basis, interp, linspace, modulo, rot, v, M3, V3, UP};
-use crate::kits::beast::{cat_head_ops, fur_pass, paw_ops, LockFur};
+use crate::kits::beast::{cat_head_ops, paw_ops};
 use crate::kits::figure::{ground, lay, lock, torus, Local};
+use crate::kits::fur::{fur_pass, LockFur};
 use crate::kits::limbs::{limb, FlatCone};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;

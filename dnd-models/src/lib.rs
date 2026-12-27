@@ -187,20 +187,20 @@ mod tests {
     /// Reference values: `scipy.interpolate.PchipInterpolator` and `Noise3(1.0, 71, n=96)`.
     #[test]
     fn pchip_matches_scipy() {
-        use kits::figure::Pchip;
+        use kits::human::Pchip;
         let x = [6.8, 8.0, 9.3, 10.4, 12.0, 13.2, 14.6, 15.7, 16.6];
         let at = [6.8, 7.3, 9.0, 11.7, 13.3, 16.2, 16.6];
         for (y, want) in [
             ([3.6, 3.7, 3.1, 2.85, 3.2, 3.4, 3.25, 2.1, 1.2], [3.6, 3.680150462962963, 3.2346700344340595, 3.1304714349224745, 3.399145967161947, 1.595354690086988, 1.2]),
             ([2.7, 2.65, 2.5, 2.25, 1.7, 1.35, 1.15, 0.85, 0.5], [2.7, 2.687517507971892, 2.544456787338099, 1.8006619168728044, 1.3316612154349963, 0.6685660955665416, 0.5]),
         ] {
-            let f = Pchip::new(&x, &y);
+            let f = Pchip::new(x.to_vec(), y.to_vec());
             at.into_iter().zip(want).for_each(|(a, w)| close(f.at(a), w, 1e-12));
         }
         // a turn and an overshooting end
-        let f = Pchip::new(&[0.0, 1.0, 3.0, 4.0], &[0.0, 5.0, 4.0, 4.5]);
+        let f = Pchip::new(vec![0.0, 1.0, 3.0, 4.0], vec![0.0, 5.0, 4.0, 4.5]);
         [(0.3, 2.0845), (2.0, 4.5), (3.5, 4.145833333333334)].into_iter().for_each(|(a, w)| close(f.at(a), w, 1e-12));
-        close(noise::Noise3::sized(1.0, 71, 96).at(v(1.234, -5.1, 107.7)), 0.24475552141666412, 1e-6);
+        close(noise::Noise3::with_size(1.0, 71, 96).at(v(1.234, -5.1, 107.7)), 0.24475552141666412, 1e-6);
     }
 
     #[test]
@@ -228,6 +228,18 @@ mod tests {
         assert_eq!(f.fill_voids(), 1);
         close(f.to_solid().unwrap().volume(), 523.6, 2.0);
         close(f.surface_point(v(0.0, 0.0, 0.0), v(1.0, 2.0, 0.0), 9.0).unwrap().len(), 5.0, 0.02);
+    }
+
+    #[test]
+    fn blur_keeps_a_constant_and_the_sum_of_a_spike() {
+        let mut f = sdf::Field::new(v(0.0, 0.0, 0.0), v(8.0, 8.0, 8.0), 1.0);
+        f.d.fill(2.5);
+        f.blur(1.3);
+        assert!(f.d.iter().all(|&d| (d - 2.5).abs() < 1e-6));
+        f.d.fill(0.0);
+        f.d[4 * 81 + 4 * 9 + 1] = 100.0; // near an edge: the mirror gives back what leaves the grid
+        f.blur(1.3);
+        close(f.d.iter().map(|&d| f64::from(d)).sum(), 100.0, 1e-3);
     }
 
     /// Every model builds for resin and FDM; a figure is one solid standing on z = 0. Slow without --release.

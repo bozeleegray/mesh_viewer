@@ -49,11 +49,12 @@ pub struct Noise3 {
 }
 
 impl Noise3 {
+    const N: usize = 48;
     pub fn new(cell: f64, seed: u64) -> Self {
-        Noise3::sized(cell, seed, 48)
+        Self::with_size(cell, seed, Self::N)
     }
-    /// `Noise3(cell, seed, n=n)`: a lattice of period n.
-    pub fn sized(cell: f64, seed: u64, n: usize) -> Self {
+    /// Lattice of n points a side (the `n=` of the Python class).
+    pub fn with_size(cell: f64, seed: u64, n: usize) -> Self {
         Noise3 { cell, n, c: lattice(seed, n, 3) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {

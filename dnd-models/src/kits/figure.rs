@@ -3,7 +3,7 @@
 use crate::bases::{heightfield, Style};
 use crate::geom::{basis, rot, v, V3, M3, UP};
 use crate::kits::limbs::limb;
-use crate::sdf::{add, smin, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
 use crate::Cfg;
 
 /// Places primitives given in a local frame: world = c + s * R @ local (R a rotation).
@@ -55,53 +55,6 @@ pub fn frame(direction: V3, up: V3) -> (V3, V3, V3) {
     (u, w.cross(u), w)
 }
 
-/// `scipy.interpolate.PchipInterpolator`: monotone cubic through (x, y); needs three or more points.
-pub struct Pchip {
-    x: Vec<f64>,
-    y: Vec<f64>,
-    d: Vec<f64>,
-}
-
-impl Pchip {
-    pub fn new(x: &[f64], y: &[f64]) -> Pchip {
-        let n = x.len();
-        assert!(n > 2 && y.len() == n);
-        let h: Vec<f64> = (0..n - 1).map(|k| x[k + 1] - x[k]).collect();
-        let m: Vec<f64> = (0..n - 1).map(|k| (y[k + 1] - y[k]) / h[k]).collect();
-        let sign = |a: f64| if a == 0.0 { 0.0 } else { a.signum() };
-        let mut d = vec![0.0; n];
-        for k in 1..n - 1 {
-            let (a, b) = (m[k - 1], m[k]);
-            if sign(a) == sign(b) && a != 0.0 && b != 0.0 {
-                let (w1, w2) = (2.0 * h[k] + h[k - 1], h[k] + 2.0 * h[k - 1]);
-                d[k] = 1.0 / ((w1 / a + w2 / b) / (w1 + w2));
-            }
-        }
-        let edge = |h0: f64, h1: f64, m0: f64, m1: f64| {
-            let e = ((2.0 * h0 + h1) * m0 - h0 * m1) / (h0 + h1);
-            if sign(e) != sign(m0) {
-                0.0
-            } else if sign(m0) != sign(m1) && e.abs() > 3.0 * m0.abs() {
-                3.0 * m0
-            } else {
-                e
-            }
-        };
-        d[0] = edge(h[0], h[1], m[0], m[1]);
-        d[n - 1] = edge(h[n - 2], h[n - 3], m[n - 2], m[n - 3]);
-        Pchip { x: x.to_vec(), y: y.to_vec(), d }
-    }
-    pub fn at(&self, x: f64) -> f64 {
-        let k = self.x.partition_point(|&a| a <= x).clamp(1, self.x.len() - 1) - 1;
-        let h = self.x[k + 1] - self.x[k];
-        let m = (self.y[k + 1] - self.y[k]) / h;
-        let t = (self.d[k] + self.d[k + 1] - 2.0 * m) / h;
-        let (c0, c1, c2, c3) = (t / h, (m - self.d[k]) / h - t, self.d[k], self.y[k]);
-        let s = x - self.x[k];
-        ((c0 * s + c1) * s + c2) * s + c3
-    }
-}
-
 /// Topmost point of the ground at (x, y).
 pub fn lay(f: &Field, x: f64, y: f64, top: f64) -> V3 {
     f.surface_point(v(x, y, -0.5), v(0.0, 0.0, 1.0), top).unwrap_or(v(x, y, 0.2))
@@ -110,45 +63,6 @@ pub fn lay(f: &Field, x: f64, y: f64, top: f64) -> V3 {
 /// `folk.Torus`: ring of major radius `major` and tube radius r round axis n through c.
 pub fn torus(c: V3, n: V3, major: f64, r: f64) -> Ring {
     Ring(c, n.unit(), major, r)
-}
-
-/// Smooth union of prims with blend radius k, evaluated as one part.
-pub struct Union(pub Vec<Box<dyn Prim>>, pub f64);
-
-impl Prim for Union {
-    fn bbox(&self) -> (V3, V3) {
-        let (lo, hi) = self.0.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
-        let m = V3::splat(1.5 * self.1);
-        (lo - m, hi + m)
-    }
-    fn at(&self, p: V3) -> f64 {
-        let mut d = self.0[0].at(p);
-        for q in &self.0[1..] {
-            d = smin(d, q.at(p), self.1);
-        }
-        d
-    }
-}
-
-/// Middle joint and end of a two-bone chain from root to target (clamped to reach), bending toward pole.
-pub fn two_bone(root: V3, target: V3, l1: f64, l2: f64, pole: V3) -> (V3, V3) {
-    let d = target - root;
-    let l = d.len();
-    let dirv = d / l;
-    let l = l.min(0.999 * (l1 + l2));
-    let a = (l1 * l1 - l2 * l2 + l * l) / (2.0 * l);
-    let hgt = (l1 * l1 - a * a).max(0.0).sqrt();
-    let p = (pole - dirv * pole.dot(dirv)).unit();
-    (root + dirv * a + p * hgt, root + dirv * l)
-}
-
-/// Outward normal of field f at p (central differences).
-pub fn grad(f: &Field, p: V3) -> V3 {
-    let g = V3(std::array::from_fn(|k| {
-        let o = M3::ID.0[k] * f.h;
-        f.sample(p + o) - f.sample(p - o)
-    }));
-    if g.len() > 1e-9 { g.unit() } else { v(0.0, -1.0, 0.0) }
 }
 
 /// A pointed lock of hair from p along d, its end carried by `bend`.

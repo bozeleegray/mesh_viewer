@@ -4,7 +4,9 @@
 //! x > 0 is her left side. `vz(x, y, z)` takes z above the base top.
 use crate::bases::{base_dims, bevel_base, Style};
 use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
-use crate::kits::figure::{arm_ops, bone, boot_ops, frame, grad, grip_ops, ground, head_ops, open_hand_ops, to_local, torus, two_bone, Local, Pchip, Union};
+use crate::kits::figure::{arm_ops, bone, boot_ops, frame, grip_ops, ground, head_ops, open_hand_ops, to_local, torus, Local};
+use crate::kits::human::{grad, Pchip};
+use crate::kits::place::{two_bone, Union};
 use crate::kits::undead::spline;
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Func, Op, Sphere, Tube};
@@ -59,7 +61,7 @@ fn shoulder(sx: f64) -> V3 {
 /// RX, RY, CX, CY over z.
 fn rows() -> [Pchip; 4] {
     let z = ROWS.map(|r| r[0]);
-    std::array::from_fn(|i| Pchip::new(&z, &ROWS.map(|r| r[i + 1])))
+    std::array::from_fn(|i| Pchip::new(z.to_vec(), ROWS.map(|r| r[i + 1]).to_vec()))
 }
 
 // ------------------------------------------------------------------ body and clothes
