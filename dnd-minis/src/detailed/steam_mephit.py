@@ -14,10 +14,7 @@ Engraved HP 21 (SRD 5.1 Steam Mephit).
 
 Conventions: millimetres, Z up, the mephit faces -Y, x > 0 is its left side.
 """
-import numpy as np
-
 from detailkit import rustmodel
-from detailkit.sdf import Displace, Sphere
 
 META = {"name": "Steam Mephit", "diam": 25.0, "size": "S", "height": 22.7, "color": (196, 200, 206)}
 TAGS = {"category": "monster", "race": "mephit", "creature_type": "elemental", "role": "trickster",
@@ -26,20 +23,6 @@ TAGS = {"category": "monster", "race": "mephit", "creature_type": "elemental", "
                      "cook's hat"],
         "pose": "boiling over out of a cauldron, the lid for a shield, a ladle raised to strike"}
 INFO = {}
-
-
-def puffs(ops, pts, r0, r1, noise, k=0.35):
-    """Billowing steam: overlapping displaced spheres along a polyline, swelling from r0 to r1."""
-    n = len(pts)
-    rng = np.random.default_rng(int(abs(np.asarray(pts[0]).sum()) * 100))
-    for i, q in enumerate(pts):
-        r = r0 + (r1 - r0) * i / max(n - 1, 1)
-        q = np.asarray(q, float)
-        ops.append(("add", Displace(Sphere(q, r), noise, 0.25), k))
-        for _ in range(3):  # cumulus lobes
-            d = rng.normal(size=3)
-            d = d / np.linalg.norm(d)
-            ops.append(("add", Displace(Sphere(q + d * r * 0.75, r * rng.uniform(0.5, 0.7)), noise, 0.25), k * 0.6))
 
 
 def build():
