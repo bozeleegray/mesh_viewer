@@ -73,6 +73,7 @@ ENVIRONMENTS = {
         "urban"]),
     "bullywug": ("repo", ["swamp", "water"]),
     "bullywug_bog_sage": ("variant", ["swamp", "water"]),
+    "kuo_toa": ("repo", ["caves", "underdark", "water"]),
     "candy_bitter_baroness": ("assigned", ["feywild", "urban"]),
     "candy_caramel_dragon": ("assigned", ["feywild", "mountain"]),
     "candy_confectioner": ("assigned", ["urban", "feywild"]),

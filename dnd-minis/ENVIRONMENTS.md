@@ -174,6 +174,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -1709,6 +1710,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
@@ -1982,6 +1984,7 @@ Figures tagged `any` are listed once, at the end.
 | Kappa | `kappa` | monster | S | repo |
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
+| Kuo-toa | `kuo_toa` | monster | M | repo |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
