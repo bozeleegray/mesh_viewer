@@ -31,6 +31,16 @@ pub fn on_base(cfg: &Cfg, mut f: Field, diam: f64, style: Style, seed: u64) -> R
     Ok(Manifold::batch_union(&all))
 }
 
+/// Without the crumbs: only the parts of more than `min` mm3, unless there is just one.
+pub fn over(m: Manifold, min: f64) -> Manifold {
+    let mut all = m.decompose();
+    if all.len() < 2 {
+        return m;
+    }
+    all.retain(|p| p.volume() > min);
+    Manifold::batch_union(&all)
+}
+
 /// The largest connected part.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)

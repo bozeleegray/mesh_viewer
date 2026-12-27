@@ -52,6 +52,85 @@ pub fn jointed(cfg: &Cfg, ops: &mut Vec<Op>, pts: &[V3], prof: &[(f64, f64, f64,
     ops.push(add(HardUnion(rest.collect()), k_rest));
 }
 
+/// Section of a flattened limb segment: `flat` scales the half axis along the segment's `up`, `square` is the exponent (2 an
+/// ellipse, higher a rounded square), `keels` lengthwise ridges stand `amp` high and fade out near both ends.
+#[derive(Clone, Copy)]
+pub struct Shell {
+    pub flat: f64,
+    pub square: f64,
+    pub keels: usize,
+    pub amp: f64,
+}
+
+/// `Podomere` with such a section.
+struct Plated {
+    a: V3,
+    d: V3,
+    side: V3,
+    up: V3,
+    len: f64,
+    t: [f64; 5],
+    r: [f64; 5],
+    shell: Shell,
+}
+
+impl Prim for Plated {
+    fn bbox(&self) -> (V3, V3) {
+        let b = self.a + self.d * self.len;
+        let m = V3::splat(self.r.iter().copied().fold(0.0, f64::max) + self.shell.amp + 0.05);
+        (self.a.min(b) - m, self.a.max(b) + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let Shell { flat, square, keels, amp } = self.shell;
+        let q = p - self.a;
+        let (s, u, w) = (q.dot(self.d), q.dot(self.side), q.dot(self.up) / flat);
+        let t = (s / self.len).clamp(0.0, 1.0);
+        let e = if square == 2.0 { u.hypot(w) } else { (u.abs().powf(square) + w.abs().powf(square)).powf(1.0 / square) };
+        let ridge = if keels > 0 && amp > 0.0 {
+            let ends = (t / 0.18).clamp(0.0, 1.0) * ((1.0 - t) / 0.18).clamp(0.0, 1.0);
+            amp * (keels as f64 * u.atan2(w)).cos().max(0.0).powi(6) * ends
+        } else {
+            0.0
+        };
+        ((e - interp(t, &self.t, &self.r) - ridge) * flat.min(1.0)).max(-s).max(s - self.len)
+    }
+}
+
+/// `jointed` with segments of the section `shell`; `up(i)` is the back of segment i, `membrane` the width of the joints'
+/// skin against the narrower rim.
+#[allow(clippy::too_many_arguments)]
+pub fn jointed_plated(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    pts: &[V3],
+    prof: &[[f64; 4]],
+    up: impl Fn(usize) -> V3,
+    shell: Shell,
+    membrane: f64,
+    (k_base, k_rest): (f64, f64),
+) {
+    let n = pts.len() - 1;
+    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
+    let segment = |i: usize| {
+        let [ra, rm, rb, tm] = prof[i];
+        let (ra, rb) = if i == n - 1 { (cfg.r_haft(ra), cfg.r_haft(rb)) } else { (ra, rb) };
+        let neck = if i == 0 { 1.0 } else { 0.72 };
+        let r = [ra * neck, ra, rm, rb, rb * 1.06].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
+        let (a, d) = (pts[i], (pts[i + 1] - pts[i]).unit());
+        let u = up(i) - d * up(i).dot(d);
+        let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
+        let len = (pts[i + 1] - a).len();
+        Plated { a, d, side: u.cross(d), up: u, len, t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+    };
+    let skin = |i: usize| {
+        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell.flat.min(1.0);
+        Sphere(pts[i], r.max(cfg.r_haft(0.3)).max(cfg.pick(0.0, 0.55)))
+    };
+    ops.push(add(segment(0), k_base));
+    let rest = (1..n).map(|i| Box::new(segment(i)) as Box<dyn Prim>).chain((1..n).map(|i| Box::new(skin(i)) as Box<dyn Prim>));
+    ops.push(add(HardUnion(rest.collect()), k_rest));
+}
+
 /// A spline body: points, tangents, back and side directions, radii, and the length up to each point.
 pub struct Sweep {
     pub p: Vec<V3>,
