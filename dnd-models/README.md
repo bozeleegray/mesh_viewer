@@ -54,11 +54,15 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `Sphere`, `Ellipsoid`, `Cone`, `Ring`, `Func`, `Displace` | same names |
 | `Box` | `Cuboid` |
 | `Tube(pts, rs, exact=True)` | `Tube::new(&pts, &rs, true)` |
+| `f.add(prim, k)`, `f.sub(prim, k)`, `f.apply(prim, op, k)` | `f.add(prim, k)`, `f.sub(prim, k)` |
+| `_limb`, `limb_tube`; `catmull`, `_curve`, `spline`; `FlatCone` | `kits::limbs`: `limb`, `catmull`, `FlatCone` |
+| `folk.Torus` | `Ring` with a unit axis |
 | `field_from_ops(ops, h, pad)` | `Field::from_ops(&ops, h, pad)` |
 | `f.d = np.maximum(f.d, expression of X, Y, Z)` | `f.map(\|p, d\| d.max(expression of p))` |
 | `f.to_manifold()` | `f.to_solid()?` |
 | `config.vox(h)`, `r_feature`, `r_haft`, `fdm_min`, `fdm_pick`; `_tip` | `cfg.vox(h)`, ..., `cfg.pick`; `cfg.tip` |
 | `rot_matrix`, `_basis`, `_n(v)`, `R[:, i]` | `rot`, `basis`, `v.unit()`, `r.0[i]` |
+| `np.interp` | `interp` |
 | `np.random.default_rng(seed)`: `uniform`, `normal` | `Rng::new(seed)`: same values |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 

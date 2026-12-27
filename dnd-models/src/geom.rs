@@ -128,6 +128,18 @@ pub fn linspace(a: f64, b: f64, n: usize) -> impl Iterator<Item = f64> + Clone {
     (0..n).map(move |i| a + (b - a) * i as f64 / (n.max(2) - 1) as f64)
 }
 
+/// Piecewise linear value at x through (xs, ys), xs ascending; constant beyond the ends (`np.interp`).
+pub fn interp(x: f64, xs: &[f64], ys: &[f64]) -> f64 {
+    let i = xs.partition_point(|&a| a <= x);
+    if i == 0 {
+        ys[0]
+    } else if i == xs.len() {
+        ys[i - 1]
+    } else {
+        ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+    }
+}
+
 /// Remainder with the sign of the divisor (`%` in Python).
 pub fn modulo(a: f64, m: f64) -> f64 {
     a - m * (a / m).floor()

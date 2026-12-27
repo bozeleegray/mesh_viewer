@@ -255,21 +255,30 @@ impl Field {
         self.update([0; 3], self.n, |p, d| f(p, f64::from(d)) as f32);
     }
 
-    fn apply(&mut self, op: &Op, reach: f64) {
-        let (lo, hi) = op.prim.bbox();
-        let m = 1.5 * op.k.max(reach) + 2.0 * self.h + op.prim.pad();
+    fn apply(&mut self, prim: &dyn Prim, cut: bool, k: f64, reach: f64) {
+        let (lo, hi) = prim.bbox();
+        let m = 1.5 * k.max(reach) + 2.0 * self.h + prim.pad();
         let i0: [usize; 3] = std::array::from_fn(|i| (((lo[i] - m - self.lo[i]) / self.h).floor().max(0.0) as usize).min(self.n[i]));
         let i1: [usize; 3] = std::array::from_fn(|i| (((hi[i] + m - self.lo[i]) / self.h).ceil() + 1.0).max(0.0) as usize);
         let i1: [usize; 3] = std::array::from_fn(|i| i1[i].min(self.n[i]));
         if (0..3).any(|i| i1[i] <= i0[i]) {
             return;
         }
-        let k = op.k;
-        if op.cut {
-            self.update(i0, i1, |p, d| smax(f64::from(d), -op.prim.at(p), k) as f32);
+        if cut {
+            self.update(i0, i1, |p, d| smax(f64::from(d), -prim.at(p), k) as f32);
         } else {
-            self.update(i0, i1, |p, d| smin(f64::from(d), op.prim.at(p), k) as f32);
+            self.update(i0, i1, |p, d| smin(f64::from(d), prim.at(p), k) as f32);
         }
+    }
+
+    /// Add one part now (`f.add(prim, k)` in Python). Its window ignores later blends: for a list, use `apply_ops`.
+    pub fn add(&mut self, prim: impl Prim, k: f64) {
+        self.apply(&prim, false, k, 0.0);
+    }
+
+    /// Cut one part now (`f.sub(prim, k)` in Python).
+    pub fn sub(&mut self, prim: impl Prim, k: f64) {
+        self.apply(&prim, true, k, 0.0);
     }
 
     /// Apply the parts in order, each over a window wide enough for every later blend that touches it.
@@ -282,7 +291,7 @@ impl Field {
                 let near = (0..3).all(|a| boxes[i].0[a] - e <= boxes[j].1[a] + w && boxes[i].1[a] + e >= boxes[j].0[a] - w);
                 if near { r.max(ops[j].k) } else { r }
             });
-            self.apply(op, reach);
+            self.apply(&*op.prim, op.cut, op.k, reach);
         }
     }
 

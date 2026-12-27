@@ -1,4 +1,4 @@
-//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm uses. Port the rest here as
+//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm and the Spun-Sugar Wraith use. Port the rest here as
 //! the other `candy_*` figures need it.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{v, V3};
@@ -51,6 +51,19 @@ pub fn figure_field(cfg: &Cfg, ops: &[Op], h: f64, vox: f64) -> Field {
     let mut f = Field::new(v(lo[0], lo[1], lo[2].max(h - 0.8)), hi, cfg.vox(vox));
     f.apply_ops(ops);
     f
+}
+
+/// As `figure_field`, with room for parts added later: `pad` round the parts, and down to the base top in any case.
+pub fn open_field(cfg: &Cfg, ops: &[Op], h: f64, vox: f64, pad: f64) -> Field {
+    let (lo, hi) = ops_bounds(ops);
+    let mut f = Field::new(v(lo[0] - pad, lo[1] - pad, h - 0.8), hi + V3::splat(pad), cfg.vox(vox));
+    f.apply_ops(ops);
+    f
+}
+
+/// Radius of a rod, claw or wisp of candy: at least 0.58 mm on FDM (`stout`).
+pub fn stout(cfg: &Cfg, r: f64) -> f64 {
+    cfg.fdm_min(r, 0.58)
 }
 
 /// Base, ground and figure as one solid.
