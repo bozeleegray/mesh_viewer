@@ -157,6 +157,12 @@ mod tests {
         close(x[2], -0.27413786, 1e-8);
         close(x.iter().sum(), 190.85261457580395, 1e-6);
         close(x.iter().copied().fold(0.0, f64::min), -4.502222241099144, 1e-12);
+        // Single choices share one 64-bit word in pairs, across the draws between them.
+        let mut r = rng::Rng::new(4552);
+        for (x, a, b) in [(0.76761974, 0, 2), (0.12332538, 2, 0), (0.70308581, 2, 0), (0.71354975, 2, 1)] {
+            close(r.unit(), x, 1e-8);
+            assert_eq!((r.choice(&[0, 1, 2, 3]), r.choice(&[0, 1, 2])), (a, b));
+        }
     }
 
     /// Reference values: `Noise3`, `Noise2` and `heightfield` of the Python sources.
