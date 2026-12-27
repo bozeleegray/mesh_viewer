@@ -947,6 +947,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 
 ## laboratory
@@ -1881,6 +1882,7 @@ Figures tagged `any` are listed once, at the end.
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
+| Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Herbalist | `herbalist` | npc | M | assigned |
