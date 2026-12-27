@@ -1327,6 +1327,11 @@ from village.eth_homes import ETH_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_HOMES))
 
+# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505)
+from village.eth_sacred import ETH_SACRED  # noqa: E402
+
+BUILDINGS.update(filled(ETH_SACRED))
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 

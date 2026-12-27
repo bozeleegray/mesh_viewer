@@ -503,7 +503,7 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
-    "beacon_keeper": "HP 11 (Guard)",
+    "beacon_keeper": "HP 11 (Guard)", "jailer": "HP 11 (Guard)", "temple_abbot": "HP 27 (Priest)",
     "beekeeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)",
     "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
@@ -523,6 +523,7 @@ HP = {
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
     "eagle_hunter": "HP 16 (Scout)",
     "camp_cook": "HP 4 (Commoner)",
+    "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
