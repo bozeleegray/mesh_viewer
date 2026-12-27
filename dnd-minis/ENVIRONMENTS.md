@@ -770,6 +770,7 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
+| Miller | `miller` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
@@ -965,6 +966,7 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
@@ -1524,6 +1526,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrieker | `shrieker` | monster | M | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
@@ -1948,6 +1951,7 @@ Figures tagged `any` are listed once, at the end.
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
+| Miller | `miller` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
@@ -2048,6 +2052,7 @@ Figures tagged `any` are listed once, at the end.
 | Sobek | `sobek` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Storm Giant | `storm_giant` | monster | L | repo |
+| Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |

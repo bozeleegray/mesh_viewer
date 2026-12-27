@@ -1,12 +1,12 @@
 //! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm, the Spun-Sugar Wraith, the Master
-//! Confectioner and the Baroness Bittersweet use. Port the rest here as
-//! the other `candy_*` figures need it.
+//! Confectioner, the Baroness Bittersweet, the Gummy Bear, the Taffy Ooze and the Cupcake Mimic use. Port the rest here
+//! as the other `candy_*` figures need it.
 use crate::bases::{base_dims, one_body, textured_base, Style};
-use crate::geom::{interp, linspace, modulo, tangents, v, UP, V3};
+use crate::geom::{basis, interp, linspace, modulo, tangents, v, UP, V3};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, ops_bounds, smax, Cone, Displace, Field, Func, Op, Prim};
+use crate::sdf::{add, ops_bounds, smax, Cone, Displace, Ellipsoid, Field, Func, Op, Prim};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -78,16 +78,19 @@ pub fn stout_ops(cfg: &Cfg, ops: &mut [Op]) {
 
 /// Rope of n round strands, `amp` deep and one turn per `pitch`, along the curve through ctrl.
 pub struct TwistTube {
-    r: f64,
     n: f64,
     amp: f64,
     pitch: f64,
-    /// Points `step` apart with their arc length, tangent and two normals that do not turn about it.
-    line: Vec<(V3, f64, [V3; 3])>,
+    /// Points of the line with their radius, arc length, tangent and two normals that do not turn about it.
+    line: Vec<(V3, f64, f64, [V3; 3])>,
 }
 
 impl TwistTube {
     pub fn new(ctrl: &[V3], r: f64, n: usize, amp: f64, pitch: f64) -> TwistTube {
+        TwistTube::tapered(ctrl, &[r, r], n, amp, pitch)
+    }
+    /// With radii spread evenly along the curve.
+    pub fn tapered(ctrl: &[V3], radii: &[f64], n: usize, amp: f64, pitch: f64) -> TwistTube {
         let q = spline(ctrl, 24);
         let mut at = vec![0.0];
         for w in q.windows(2) {
@@ -95,35 +98,57 @@ impl TwistTube {
         }
         let axis = [0, 1, 2].map(|k| q.iter().map(|p| p[k]).collect::<Vec<f64>>());
         let len = at[at.len() - 1];
-        let u: Vec<f64> = linspace(0.0, len, ((len / 0.16) as usize).max(3)).collect();
-        let p: Vec<V3> = u.iter().map(|&u| V3([0, 1, 2].map(|k| interp(u, &at, &axis[k])))).collect();
-        let tangents = tangents(&p);
+        let s: Vec<f64> = linspace(0.0, len, ((len / 0.16) as usize).max(3)).collect();
+        let p: Vec<V3> = s.iter().map(|&u| V3([0, 1, 2].map(|k| interp(u, &at, &axis[k])))).collect();
+        let knots: Vec<f64> = linspace(0.0, 1.0, radii.len()).collect();
+        let r: Vec<f64> = linspace(0.0, 1.0, p.len()).map(|u| interp(u, &knots, radii)).collect();
+        TwistTube::along(&p, &s, &r, n, amp, pitch)
+    }
+    /// Round a line of points with their arc length and radius.
+    fn along(p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64) -> TwistTube {
+        let tangents = tangents(p);
         let mut side = tangents[0].cross(v(0.31, 0.52, 0.8));
         let mut line = Vec::new();
-        for ((&q, &u), t) in p.iter().zip(&u).zip(tangents) {
+        for (i, t) in tangents.into_iter().enumerate() {
             side = (side - t * side.dot(t)).unit();
-            line.push((q, u, [t, side, t.cross(side)]));
+            line.push((p[i], r[i], s[i], [t, side, t.cross(side)]));
         }
-        TwistTube { r, n: n as f64, amp, pitch, line }
+        TwistTube { n: n as f64, amp, pitch, line }
+    }
+    /// Distance from the line, its radius there, and the height of the strands (0 in the grooves, 1 on top).
+    fn near(&self, p: V3) -> (f64, f64, f64) {
+        let d2 = |q: V3| (p - q).dot(p - q);
+        let &(q, r, s, [t, side, up]) = self.line.iter().min_by(|a, b| d2(a.0).total_cmp(&d2(b.0))).expect("a rope has points");
+        let rel = p - q;
+        // the arc length is carried on past the point along the tangent: no steps in the grooves
+        let turn = rel.dot(up).atan2(rel.dot(side)) - TAU * (s + rel.dot(t)) / self.pitch;
+        (rel.len(), r, (0.5 * self.n * turn).sin().abs().sqrt())
     }
 }
 
 impl Prim for TwistTube {
     fn bbox(&self) -> (V3, V3) {
-        let m = V3::splat(self.r + self.amp + 0.1);
+        let m = V3::splat(self.line.iter().map(|q| q.1).fold(0.0, f64::max) + self.amp + 0.1);
         let p = self.line[0].0;
         let (lo, hi) = self.line.iter().fold((p, p), |b, q| (b.0.min(q.0), b.1.max(q.0)));
         (lo - m, hi + m)
     }
     fn at(&self, p: V3) -> f64 {
-        let d2 = |q: V3| (p - q).dot(p - q);
-        let &(q, s, [t, side, up]) = self.line.iter().min_by(|a, b| d2(a.0).total_cmp(&d2(b.0))).expect("a rope has points");
-        let rel = p - q;
-        // the arc length is carried on past the point along the tangent: no steps in the grooves
-        let turn = rel.dot(up).atan2(rel.dot(side)) - TAU * (s + rel.dot(t)) / self.pitch;
-        let w = (0.5 * self.n * turn).sin().abs();
-        (rel.len() - self.r - self.amp * (w.sqrt() - 0.6) * self.r.min(1.0)) * 0.85
+        let (d, r, w) = self.near(p);
+        (d - r - self.amp * (w - 0.6) * r.min(1.0)) * 0.85
     }
+}
+
+/// Cut n twisted strands into the body round the line p (arc length s, radii r) in the field.
+#[allow(clippy::too_many_arguments)]
+pub fn twist_pass(f: &mut Field, p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64, band: f64, limit: f64) {
+    let rope = TwistTube::along(p, s, r, n, amp, pitch);
+    let top = r.iter().copied().fold(0.0, f64::max);
+    f.ripple(band, |q| {
+        let (d, r, w) = rope.near(q);
+        let fade = ((limit - d / r) / 0.2).clamp(0.0, 1.0);
+        -fade * amp * (w - 0.7) * (r / top + 0.2).min(1.0)
+    });
 }
 
 /// Layer of thickness t poured over a part: it covers everything above z0 and runs down in n uneven drips of up to
@@ -153,6 +178,35 @@ pub fn sugar<P: Prim>(prim: P, seed: u64, amp: f64) -> impl Prim + use<P> {
 /// Sugared gumdrop of radius r standing on c, 1.5 r high.
 pub fn gumdrop(c: V3, r: f64, seed: u64) -> Op {
     add(sugar(Cone(c, c + UP * (0.9 * r), r, 0.62 * r), seed, 0.09), 0.05)
+}
+
+/// Soft cylinder: center, axis, radius r, half height hh, edge rounding rr.
+pub fn marshmallow(c: V3, axis: V3, r: f64, hh: f64, rr: f64) -> impl Prim {
+    let ax = axis.unit();
+    let e = V3(std::array::from_fn(|i| (1.0 - ax[i] * ax[i]).max(0.0).sqrt() * r + ax[i].abs() * hh + 0.1));
+    let body = move |p: V3| {
+        let d = p - c;
+        let a = d.dot(ax);
+        let (p, q) = ((d.dot(d) - a * a).max(0.0).sqrt() - r + rr, a.abs() - hh + rr);
+        p.max(0.0).hypot(q.max(0.0)) + p.max(q).min(0.0) - rr
+    };
+    Func(body, c - e, c + e)
+}
+
+/// Wrapped sweet: a round center and a pleated fan of paper at both ends (`wrapped_ops`).
+pub fn wrapped(cfg: &Cfg, c: V3, ax: V3, r: f64) -> Vec<Op> {
+    let ax = ax.unit();
+    let m = basis(ax, if ax[2].abs() < 0.9 { UP } else { v(0.0, 1.0, 0.0) });
+    let mut ops = vec![add(Ellipsoid(c, v(r, r, 1.15 * r), m), 0.0)];
+    for sg in [-1.0, 1.0] {
+        let a = c + ax * sg * r;
+        ops.push(add(Cone(a, a + ax * sg * 0.35 * r, 0.42 * r, 0.42 * r), 0.1));
+        for t in linspace(-0.9, 0.9, 5) {
+            let e = a + (ax * sg * t.cos() + m.0[1] * t.sin()) * 1.25 * r;
+            ops.push(add(Cone(a, e, cfg.r_feature(0.22 * r), cfg.r_feature(0.3 * r)), 0.08));
+        }
+    }
+    ops
 }
 
 /// Base, ground and figure as one solid.
