@@ -85,22 +85,25 @@ impl Rng {
             x as u32
         })
     }
-    /// One item, each equally likely (`rng.choice(items)`, `items[rng.integers(len(items))]`).
-    pub fn choice<T: Copy>(&mut self, items: &[T]) -> T {
-        let n = items.len() as u32;
+    /// 0 <= x < n, each equally likely.
+    fn below(&mut self, n: u32) -> u32 {
         if n == 1 {
-            return items[0]; // NumPy draws nothing here
+            return 0; // NumPy draws nothing here
         }
         loop {
             let m = u64::from(self.next_u32()) * u64::from(n);
             if m as u32 >= n.wrapping_neg() % n {
-                return items[(m >> 32) as usize];
+                return (m >> 32) as u32;
             }
         }
     }
-    /// lo <= x < hi, one draw (`rng.integers(lo, hi)`).
+    /// One item, each equally likely (`rng.choice(items)`, `items[rng.integers(len(items))]`).
+    pub fn choice<T: Copy>(&mut self, items: &[T]) -> T {
+        items[self.below(items.len() as u32) as usize]
+    }
+    /// lo <= x < hi, one draw (`rng.integers(lo, hi)`); hi - lo must fit in 32 bits.
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
-        self.choice(&(lo..hi).collect::<Vec<_>>())
+        lo + i64::from(self.below((hi - lo) as u32))
     }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {
@@ -157,5 +160,12 @@ mod integer_draws {
         }
         assert_eq!(r.integers(0, 5), 4);
         assert!((r.unit() - 0.8212284183827663).abs() < 1e-15);
+    }
+
+    /// `np.random.default_rng(7)`: three of `r.integers(1 << 30)`.
+    #[test]
+    fn integers_of_a_wide_range_as_numpy() {
+        let mut r = Rng::new(7);
+        assert_eq!([(); 3].map(|()| r.integers(0, 1 << 30)), [1014583970, 671191146, 734632613]);
     }
 }
