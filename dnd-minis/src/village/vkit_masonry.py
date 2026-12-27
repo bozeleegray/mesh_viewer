@@ -23,11 +23,10 @@ every texture stands proud toward -y and reaches 0.3 mm into the wall so it fuse
   masonry_walls          a vkit wall shell faced in any of the styles above, openings cut and dressed.
 
 Units mm, Z up, front = -Y."""
-import numpy as np
 from manifold3d import Manifold
 
 from detailkit import config
-from detailkit.config import fdm_min, fdm_pick
+from detailkit.config import fdm_pick
 from village.vkit import FLOOR, T, D, U, box, cyl_x, face_len, on_face, opening_cut, opening_dress, shell, stone_texture
 
 STYLES = ("ashlar", "rubble", "drystone", "mudbrick", "ice", "log", "plaster")
@@ -222,43 +221,6 @@ def plaster_timber_texture(L, z0, z1, cuts=(), post_pitch=10.0, bw=None, proud=0
         x0, y0, cz0, x1, y1, cz1 = c.bounding_box()
         grown.append(box(x0 - 1.2, x1 + 1.2, -5, 5, cz0 - 1.2, cz1 + 1.2))
     return D(U(t), grown)
-
-
-def shoji_panel(x0, x1, z0, z1, rail=13.0):
-    """Face-local sliding lattice screen slid open along the outer wall face, with its rail above
-    running `rail` mm past x0. The paper panes are shallow pockets between proud lattice bars (no
-    through holes); the bottom 4 mm is a solid kick panel."""
-    y0 = fdm_pick(-1.2, -1.5)
-    panel = box(x0, x1, y0, 0.05, z0, z1)
-    fr = fdm_min(1.2, 1.4)                                   # outer frame
-    bw = fdm_min(0.6, 1.0)                                   # lattice bar
-    dep = fdm_pick(0.4, 0.5)
-    pockets = []
-    cols = max(2, int(round((x1 - x0 - 2 * fr) / 2.8)))
-    rows = max(3, int(round((z1 - z0 - 2 * fr - 4.0) / 3.4)))
-    pw = (x1 - x0 - 2 * fr - (cols - 1) * bw) / cols
-    ph = (z1 - z0 - 2 * fr - 4.0 - (rows - 1) * bw) / rows
-    for i in range(cols):
-        for j in range(rows):
-            px = x0 + fr + i * (pw + bw)
-            pz = z0 + fr + 4.0 + j * (ph + bw)
-            pockets.append(box(px, px + pw, y0 - 0.1, y0 + dep, pz, pz + ph))
-    rail_ = box(x0 - rail, x1 + 0.5, y0 - 0.6, 0.05, z1 + 0.3, z1 + 1.8)
-    return U([D(panel, pockets), rail_])
-
-
-def lattice_screen(u, z0, w, h, t=T):
-    """Face-local square lattice filling a window opening at mid-depth of the wall (bars 0.6 mm,
-    1.0 mm FDM, at 2.0 mm pitch, 2.6 mm FDM)."""
-    bw = fdm_min(0.6, 1.0)
-    pitch = fdm_pick(2.0, 2.6)
-    y0, y1 = t * 0.3, t * 0.3 + fdm_min(0.8, 1.1)
-    bars = []
-    for x in np.arange(u - w / 2 + pitch, u + w / 2 - pitch / 3, pitch):
-        bars.append(box(x - bw / 2, x + bw / 2, y0, y1, z0 - 0.1, z0 + h + 0.1))
-    for z in np.arange(z0 + pitch, z0 + h - pitch / 3, pitch):
-        bars.append(box(u - w / 2 - 0.1, u + w / 2 + 0.1, y0, y1, z - bw / 2, z + bw / 2))
-    return U(bars)
 
 
 # ------------------------------------------------------------------ walls

@@ -20,6 +20,8 @@ import numpy as np
 from detailkit import config
 module, function, out, quality, fdm = sys.argv[1:]
 config.set_mode(quality, fdm == "1")
+if module.startswith("village."):
+    importlib.import_module("village.buildings")  # first: some village modules import each other
 r = getattr(importlib.import_module(module), function)()
 r = r if isinstance(r, dict) else {"figure": r}
 r = {k: m.to_mesh() for k, m in r.items()}
