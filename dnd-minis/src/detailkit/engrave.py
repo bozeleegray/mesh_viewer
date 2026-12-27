@@ -518,6 +518,7 @@ HP = {
     "ice_fisher": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
     "fishmonger": "HP 4 (Commoner)",
+    "lift_operator": "HP 4 (Commoner)",
     "miller": "HP 4 (Commoner)",
     "retired_sailor": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",

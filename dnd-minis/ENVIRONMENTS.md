@@ -1160,6 +1160,7 @@ Figures tagged `any` are listed once, at the end.
 | Berserker | `berserker` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Lift Operator | `lift_operator` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
