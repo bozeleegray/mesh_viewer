@@ -15,14 +15,14 @@ fn top() -> f64 {
 }
 
 /// Monotone cubic through (x, y), as `scipy.interpolate.PchipInterpolator`.
-struct Pchip {
+pub struct Pchip {
     x: Vec<f64>,
     y: Vec<f64>,
     d: Vec<f64>,
 }
 
 impl Pchip {
-    fn new(x: Vec<f64>, y: Vec<f64>) -> Pchip {
+    pub fn new(x: Vec<f64>, y: Vec<f64>) -> Pchip {
         let n = x.len();
         let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
         let m: Vec<f64> = (0..n - 1).map(|k| (y[k + 1] - y[k]) / h[k]).collect();
@@ -55,7 +55,7 @@ impl Pchip {
     }
 
     /// Value at z within the range of x.
-    fn at(&self, z: f64) -> f64 {
+    pub fn at(&self, z: f64) -> f64 {
         let i = self.x[1..self.x.len() - 1].iter().take_while(|&&a| a <= z).count();
         let h = self.x[i + 1] - self.x[i];
         let slope = (self.y[i + 1] - self.y[i]) / h;
