@@ -1,10 +1,11 @@
 //! Parts of the fiends, ghouls and trolls that several of them share: torn bone wings (`bone_devil.py`), licking flames
-//! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`).
+//! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`), smoke ribbons
+//! (`shadow.py`).
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, frame, linspace, rot, v};
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Func, Local, Op, Prim, Sphere, add, smax, sub};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Local, Op, Prim, Sphere, add, smax, sub};
 
 /// Point at t of a cubic Bezier curve (`_cubic`).
 pub fn cubic(c: &[V3], t: f64) -> V3 {
@@ -208,5 +209,32 @@ impl Prim for Placed {
     }
     fn pad(&self) -> f64 {
         self.p.pad() * self.k + self.grow
+    }
+}
+
+/// A flat smoke ribbon peeling off at p0: it drifts along d, then rolls up at its tip like a
+/// scroll (turning about the axis across d and up). Built as a chain of flattened ellipsoids,
+/// wide across the curl axis, a printable sheet thick.
+#[allow(clippy::too_many_arguments)]
+pub fn ribbon(cfg: &Cfg, f: &mut Field, p0: V3, d: V3, up: V3, ll: f64, sign: f64, w0: f64, n: usize, curl: f64, twist: f64) {
+    let (d, up) = (d.unit(), up.unit());
+    let ax = (d.cross(up) + V3::splat(1e-06)).unit();
+    let th = cfg.pick(0.34, 0.76);
+    let wmin = cfg.pick(0.34, 0.76);
+    let (mut head, mut p) = (d, p0);
+    let ds = ll / n as f64;
+    for i in 0..n {
+        let t = i as f64 / (n as f64 - 1.0);
+        let a = sign * ds * curl * (0.2 + 3.2 * t.powi(2)); // curvature rises toward the tip
+        let (c, sn) = (a.cos(), a.sin());
+        head = (head * c + ax.cross(head) * sn + ax * ax.dot(head) * (1.0 - c)).unit();
+        let q = p + head * ds;
+        let tw = twist * t;
+        let wdir = (ax * tw.cos() + head.cross(ax) * tw.sin()).unit();
+        let ndir = head.cross(wdir).unit();
+        let mm = M3([wdir, ndir, head]);
+        let w = wmin.max(w0 * (1.0 - t).powf(0.5) + 0.32 * t);
+        f.add(Ellipsoid((p + q) / 2.0, v(w, th, ds * 0.9 + th), mm), 0.12);
+        p = q;
     }
 }
