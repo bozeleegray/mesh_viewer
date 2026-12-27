@@ -37,8 +37,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         bx(-20.6, 3.2, 16.4, 23.0, -1.0, 40.0),
         bx(7.4, 23.0, 8.2, 21.0, -1.0, 40.0),
     ]));
-    let trampled = [(7.4, -6.8, 3.0, 6.4), (6.4, 4.4, 4.0, 3.0)];
-    let plate = grass_plate(cfg, hp, hp, &mut rng, &keep, 18, 4, &trampled, &[(4.8, 9.0, 4.8, 23.4)]);
+    let trampled = [[7.4, -6.8, 3.0, 6.4], [6.4, 4.4, 4.0, 3.0]];
+    let plate = grass_plate(cfg, hp, hp, &mut rng, &keep, 18, 4, &trampled, &[[4.8, 9.0, 4.8, 23.4]]);
     let base = clip(&plate.union(&work), hp, hp);
     Ok(Built { pieces: vec![("base", base)], info: Vec::new() })
 }

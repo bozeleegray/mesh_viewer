@@ -111,7 +111,12 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
 | `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)`; `rng.permutation(n)` | `kits::garb::mail`; `Rng::sample`; `Rng::permutation` |
 | `Facet` of `galeb_duhr.py`; a kobold on something else than level ground (`pose["ground"]`) | `kits::prims::Stone`; `kits::kobold::build_on` |
-| `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
+| `vkit.py`: `box`, `cyl`, `rod`, `U`, `D`, `hull`, `make_room`, ...; `_clip`; `scipy.spatial.Voronoi`; `CrossSection.bounds` | `kits::village`: `bx`, `cyl`, `rod`, `union`, `diff`, `hull`, `make_room`; `clip`; `voronoi`; `section_bounds` |
+| `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
+| `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
+| `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |

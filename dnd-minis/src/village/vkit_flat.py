@@ -5,9 +5,9 @@ import numpy as np
 from manifold3d import Manifold
 
 from detailkit import config
-from detailkit.config import fdm_min, fdm_pick
+from detailkit.config import fdm_pick
 from village.stilts import ladder
-from village.vkit import CLEAR, T, D, U, box, cyl, floor_flags, prism
+from village.vkit import CLEAR, T, D, U, box, floor_flags, prism
 
 # vkit.prism axis map for a profile in the XZ plane extruded along y: (a, b, e) -> (x = a, y = e, z = b)
 XZ = [[1, 0, 0], [0, 0, 1], [0, 1, 0]]
@@ -90,30 +90,6 @@ def roof_deck(w, d, z_top, rng, deck=2.4, t=T, flags=True, skip=(), extras=()):
             joints = D(joints, list(skip))
         slab = D(slab, [joints])
     return U([slab] + list(extras))
-
-
-def roof_hatch(x0, x1, y0, y1, z, lid_side, rng, depth=2.0):
-    """Open hatch through a floor whose top is z: returns (hole cutter, lid). The plank lid lies
-    flipped back on the floor on lid_side ('+x' or '-y'), with two straps and a ring.
-    Returns (hole cutter, lid). Shared from the Stone Guard Tower (#175)."""
-    hole = box(x0, x1, y0, y1, z - depth - 1, z + 1)
-    th = fdm_min(0.9, 1.0)
-    if lid_side == "+x":
-        lx0, lx1, ly0, ly1 = x1 + 0.4, x1 + 0.4 + (x1 - x0), y0, y1
-    else:
-        lx0, lx1, ly0, ly1 = x0, x1, y0 - 0.4 - (y1 - y0), y0 - 0.4
-    lid = box(lx0, lx1, ly0, ly1, z - 0.05, z + th)
-    gw = fdm_pick(0.34, 0.55)
-    along_x = lid_side == "+x"
-    if along_x:
-        g = [box(lx0 - 1, lx1 + 1, y - gw / 2, y + gw / 2, z + th - 0.3, z + th + 1) for y in np.linspace(ly0, ly1, 4)[1:-1]]
-        st = [box(x - 0.5, x + 0.5, ly0 - 0.15, ly1 + 0.15, z - 0.05, z + th + 0.3) for x in (lx0 + 1.3, lx1 - 1.3)]
-        ring = cyl(lx1 - 1.4, (ly0 + ly1) / 2, z + th - 0.05, 0.8, 0.45, 16)
-    else:
-        g = [box(x - gw / 2, x + gw / 2, ly0 - 1, ly1 + 1, z + th - 0.3, z + th + 1) for x in np.linspace(lx0, lx1, 4)[1:-1]]
-        st = [box(lx0 - 0.15, lx1 + 0.15, y - 0.5, y + 0.5, z - 0.05, z + th + 0.3) for y in (ly0 + 1.3, ly1 - 1.3)]
-        ring = cyl((lx0 + lx1) / 2, ly0 + 1.4, z + th - 0.05, 0.8, 0.45, 16)
-    return hole, U([D(lid, g)] + st + [ring])
 
 
 def hatch_ladder(x, y_wall, z_floor, z_top, width=5.0, sgn=1):
