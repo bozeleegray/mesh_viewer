@@ -1,4 +1,4 @@
-//! Limbs, clawed hands and feet, and bat wings of the mephits.
+//! Parts of the mephits: clawed hands and feet, bony limbs, bat wings.
 use crate::geom::{basis, v, M3, UP, V3};
 use crate::kits::limbs::limb;
 use crate::kits::membrane::Sheet;
@@ -6,13 +6,13 @@ use crate::kits::undead::{spline, taper};
 use crate::sdf::{add, Ellipsoid, Op, Sphere, Tube};
 use crate::Cfg;
 
-/// Hand or foot of three clawed digits: the palm at c, digits along `fwd`, bent toward `palm` by `bend` at each joint.
+/// Hand or foot of three clawed digits, `fat` times as thick as the thinnest that print: the palm at c, digits along `fwd`, bent toward `palm` by `bend` at each joint.
 #[allow(clippy::too_many_arguments)]
-pub fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread: f64, thumb: f64, cfg: &Cfg) {
+pub fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread: f64, thumb: f64, fat: f64, cfg: &Cfg) {
     let m = basis(fwd, palm);
     let [x, n, f] = m.0;
     o.push(add(Ellipsoid(c, v(0.8, 0.5, 0.92) * s, m), 0.2));
-    let r = cfg.pick(0.35, 0.52);
+    let r = fat * cfg.pick(0.35, 0.52);
     let mut digit = |a: V3, d: V3, ln: f64, bend: f64| {
         let to = |k: f64| d * (k * bend).cos() + n * (k * bend).sin();
         let b = a + to(0.0) * (0.95 * ln);
@@ -21,7 +21,7 @@ pub fn claw(o: &mut Vec<Op>, c: V3, fwd: V3, palm: V3, s: f64, bend: f64, spread
         o.push(add(Tube::new(&[a, b, e], &[r * 1.1, r, r * 0.92], true), 0.1));
         o.push(add(Sphere(b - n * 0.06, r * 1.2), 0.08));
         o.push(add(Sphere(e - n * 0.04, r * 1.1), 0.05));
-        o.push(add(Tube::new(&[e, e.lerp(t, 0.5) - n * 0.1, t], &[r * 0.98, r * cfg.pick(0.82, 0.97), cfg.pick(0.24, 0.5)], true), 0.02));
+        o.push(add(Tube::new(&[e, e.lerp(t, 0.5) - n * 0.1, t], &[r * 0.98, r * cfg.pick(0.82, 0.97), fat * cfg.pick(0.24, 0.5)], true), 0.02));
     };
     for i in [-1.0, 0.0, 1.0] {
         digit(c + x * (0.54 * i * s) + f * (0.45 * s), (f + x * (spread * i)).unit(), s * if i == 0.0 { 1.08 } else { 0.95 }, bend);

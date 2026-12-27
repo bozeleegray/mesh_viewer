@@ -256,19 +256,19 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     // right leg hangs down the front of the stack
     let (hip, knee, ankle) = (j(-0.95, 0.3, 9.5), j(-1.7, -3.1, 10.0), j(-1.75, -2.35, 5.9));
     bones(&mut o, hip, knee, ankle, [1.2, 1.12, 0.78, 0.48], cfg);
-    claw(&mut o, ankle + v(-0.05, -0.45, -0.6), v(-0.12, -0.75, -0.65), v(0.0, 0.65, -0.75), 0.92, 0.3, 0.5, 0.0, cfg);
+    claw(&mut o, ankle + v(-0.05, -0.45, -0.6), v(-0.12, -0.75, -0.65), v(0.0, 0.65, -0.75), 0.92, 0.3, 0.5, 0.0, 1.0, cfg);
     late.push(add(Cone(ankle + v(0.0, 0.2, -0.1), ankle + v(0.0, 0.85, -0.45), 0.45, cfg.pick(0.3, 0.52)), 0.1));
     // left leg crossed over it
     let (hip, knee, ankle) = (j(1.2, 0.3, 9.6), j(3.3, -2.5, 11.3), j(-1.0, -3.5, 11.35));
     bones(&mut o, hip, knee, ankle, [1.2, 1.12, 0.78, 0.48], cfg);
-    claw(&mut o, ankle + v(-0.75, -0.25, 0.1), v(-0.85, -0.35, 0.4), v(-0.4, -0.35, -0.85), 0.92, 0.3, 0.5, 0.0, cfg);
+    claw(&mut o, ankle + v(-0.75, -0.25, 0.1), v(-0.85, -0.35, 0.4), v(-0.4, -0.35, -0.85), 0.92, 0.3, 0.5, 0.0, 1.0, cfg);
     late.push(add(Cone(ankle + v(0.1, -0.1, -0.1), ankle + v(0.35, -0.75, -0.35), 0.45, cfg.pick(0.3, 0.52)), 0.1));
 
     // left hand behind the head
     let (sh, el, wr) = (j(1.95, 1.75, 13.7), j(5.0, 1.6, 15.3), j(2.75, 2.5, 17.1));
     o.push(add(Sphere(sh, 0.98), 0.3));
     bones(&mut o, sh, el, wr, [0.85, 0.82, 0.62, 0.45], cfg);
-    claw(&mut late, wr + v(-0.6, 0.15, 0.1), v(-1.0, 0.15, 0.15), v(-0.1, -1.0, 0.0), 0.95, 0.3, 0.3, 0.0, cfg);
+    claw(&mut late, wr + v(-0.6, 0.15, 0.1), v(-1.0, 0.15, 0.15), v(-0.1, -1.0, 0.0), 0.95, 0.3, 0.3, 0.0, 1.0, cfg);
     // right hand with the pipe
     let (sh, el, wr) = (j(-1.75, 1.55, 13.6), j(-4.6, 0.9, 12.0), j(-5.6, -1.75, 12.7));
     o.push(add(Sphere(sh, 0.98), 0.3));
@@ -279,7 +279,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     // the palm lies under the stem, the fingers close over it from the front
     let over = UP.perp(along);
     let to = v(0.0, -1.0, 0.0).perp(along).perp(over);
-    claw(&mut late, grip - to * 0.75 - over * 0.72, to, over, 0.85, 1.12, 0.12, 0.0, cfg);
+    claw(&mut late, grip - to * 0.75 - over * 0.72, to, over, 0.85, 1.12, 0.12, 0.0, 1.0, cfg);
     late.push(add(Tube::new(&[grip - to * 0.9 - over * 0.5 - along * 0.6, grip - to * 0.85 + over * 0.25 - along * 0.8, grip - to * 0.1 + over * 0.7 - along * 0.75], &[0.45, 0.42, cfg.pick(0.3, 0.5)], true), 0.1)); // thumb
     let r = cfg.pick(0.34, 0.5);
     late.push(add(taper(&spline(&[tip, tip.lerp(bowl, 0.5) - UP * 0.15, bowl - UP * 0.3], 6), r, r * 1.25), 0.05));

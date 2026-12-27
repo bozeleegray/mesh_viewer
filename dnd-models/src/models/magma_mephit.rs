@@ -359,7 +359,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     for s in [-1.0, 1.0] {
         let (hip, knee, ankle) = (j(s * 1.15, 1.6, 9.5), j(s * 4.1, -0.9, 11.6), j(s * 2.35, 0.75, 8.35));
         bones(&mut o, hip, knee, ankle, [1.25, 1.15, 0.8, 0.52], cfg);
-        claw(&mut late, ankle + v(s * 0.1, -0.75, -0.3), v(s * 0.25, -1.0, -0.12), v(0.0, 0.1, -1.0), 0.95, 0.42, 0.45, 0.0, cfg);
+        claw(&mut late, ankle + v(s * 0.1, -0.75, -0.3), v(s * 0.25, -1.0, -0.12), v(0.0, 0.1, -1.0), 0.95, 0.42, 0.45, 0.0, 1.0, cfg);
         late.push(add(Cone(ankle + v(0.0, 0.1, -0.1), ankle + v(s * 0.1, 0.95, -0.4), 0.48, cfg.pick(0.3, 0.52)), 0.1));
     }
 
@@ -419,7 +419,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     bones(&mut o, sh, el, wr, [0.95, 0.9, 0.68, 0.48], cfg);
     let over = v(0.0, -0.45, 1.0).perp(d); // palm up under the grip, fingers over it
     let to = d.cross(over) * if d.cross(over)[1] < 0.0 { 1.0 } else { -1.0 };
-    claw(&mut late, right - to * 0.72 - over * 0.72, to, over, 0.9, 1.1, 0.14, 0.0, cfg);
+    claw(&mut late, right - to * 0.72 - over * 0.72, to, over, 0.9, 1.1, 0.14, 0.0, 1.0, cfg);
     late.push(add(Tube::new(&[right - to * 0.8 - over * 0.4 + d * 0.6, right - to * 0.75 + over * 0.3 + d * 0.7, right - to * 0.1 + over * 0.72 + d * 0.65], &[0.45, 0.42, cfg.pick(0.3, 0.5)], true), 0.1));
     let (sh, el, wr) = (j(2.0, 0.55, 13.7), j(5.0, 0.7, 13.1), left + v(0.0, 1.35, -0.7));
     o.push(add(Sphere(sh, 1.05), 0.3));
@@ -427,7 +427,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     let x = v(1.0, -0.05, 0.1).unit();
     let over = v(0.0, -0.35, 1.0).perp(x);
     let to = v(0.0, -1.0, 0.0).perp(x).perp(over);
-    claw(&mut late, left - to * 0.95 - over * 0.8, to, over, 0.98, 1.0, 0.2, 0.0, cfg);
+    claw(&mut late, left - to * 0.95 - over * 0.8, to, over, 0.98, 1.0, 0.2, 0.0, 1.0, cfg);
     late.push(add(Tube::new(&[left - to * 0.9 - over * 0.4 - x * 0.7, left - to * 0.8 + over * 0.4 - x * 0.75, left + over * 0.95 - x * 0.7], &[0.45, 0.42, cfg.pick(0.3, 0.5)], true), 0.1));
 
     head(&mut o, &mut late, &mut hot, hc, r, cfg);
