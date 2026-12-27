@@ -217,6 +217,7 @@ ENVIRONMENTS = {
     "vulture": ("srd", ["desert", "grassland", "hills"]),
     "alchemist": ("assigned", ["urban"]),
     "ferryman": ("assigned", ["swamp", "water"]),
+    "dove_keeper": ("assigned", ["desert", "urban"]),
     "hedge_witch": ("assigned", ["swamp"]),
     "drow_tutor": ("assigned", ["underdark", "urban"]),
     "town_crier": ("assigned", ["urban"]),

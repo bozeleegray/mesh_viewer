@@ -509,6 +509,7 @@ HP = {
     "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
     "alchemist": "HP 4 (Commoner)",
     "ferryman": "HP 4 (Commoner)",
+    "dove_keeper": "HP 4 (Commoner)",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
     "drow_tutor": "HP 40 (Mage)",

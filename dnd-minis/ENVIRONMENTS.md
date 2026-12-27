@@ -372,6 +372,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -1868,6 +1869,7 @@ Figures tagged `any` are listed once, at the end.
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
