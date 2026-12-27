@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/village_chaplain.py",
 #  "items": [
-#   {"id": "detail:village_chaplain", "name": "Village Chaplain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 21.9, "preview": "dnd-minis/previews/detail/village_chaplain.jpg", "hp": 9, "armor_class": 10, "challenge": 0.25, "stat_block": "Acolyte (SRD 5.1)", "engraved": "HP 9 (Acolyte)",
+#   {"id": "detail:village_chaplain", "name": "Village Chaplain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 21.9, "hp": 9, "armor_class": 10, "challenge": 0.25, "stat_block": "Acolyte (SRD 5.1)", "engraved": "HP 9 (Acolyte)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
