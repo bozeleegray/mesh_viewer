@@ -14,6 +14,7 @@ from village.ud_kit import (PH, ball, basket, bracket, cabinet, cave_plate, ches
                             hearth, lancet, lathe, polar, portal, puffball, rock, room, seat_cut, seat_plug, spider, spire, stool, table,
                             toadstool, trumpet, turn, urn, web_panel)
 from village.vkit import D, U, box, cyl, cyl_x, cyl_y, pointed_shape, prism, rod
+from village.vkit_fit import make_room
 
 
 # ------------------------------------------------------------------ goods and props
@@ -255,6 +256,7 @@ def _silk_rack(r_in, z, ang, cx, cy):
     return turn(U(m) ^ cyl(0, 0, z - 2, r_in + 0.7, 40, 96), cx, cy, ang)
 
 
+@make_room(("base", "roof"))
 def silk_weaver(seed=106):
     """Spider-Silk Weaver (#106), 2x2. Pieces: base, roof."""
     rng = np.random.default_rng(seed)

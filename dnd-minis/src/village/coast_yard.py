@@ -99,7 +99,7 @@ def _dock_base(rng, posts=(), extra=()):
     plate = water_plate(1, 1, rng, piles=[(x, y, DPR) for x, y in DPILES] + [(x, y, 1.5) for x, y in posts])
     piles = [round_pile(x, y, 0.6, zp, DPR, rng) for x, y in DPILES]
     feet = [footing(x, y, WATER, DPR, rng, kind="stone") for x, y in DPILES]
-    br = [cross_brace((-6.5, y), (6.5, y), 3.8, zp - 1.4, DPR) for y in (-6.0, 6.0)]
+    br = [cross_brace((-6.5, y), (6.5, y), 3.8, zp - fdm_pick(1.4, 1.7), DPR) for y in (-6.0, 6.0)]
     mp = [_mooring_post(x, y, QZ + 5.5, rng) for x, y in posts]
     h = G / 2 - 0.05
     return U([plate] + piles + feet + br + mp + list(extra)) ^ box(-h, h, -h, h, -1, 100)

@@ -27,6 +27,7 @@ from village.mtn_gatehouse import face_xf
 from village.swamp_walks import _rope
 from village.vkit import (G, T, D, U, bevel_plate, box, cyl, cyl_x, cyl_y, opening_cut, opening_dress,
                           pointed_shape, rod)
+from village.vkit_fit import make_room
 
 
 # ================================================================== #275 Bazaar Stall Row
@@ -316,6 +317,7 @@ def _arcade_roof(rng):
     return U([roof, par, hatch(26.0, -18.6, zt, 5.0, 5.0)] + domes + spouts)
 
 
+@make_room(("base", "roof"))
 def desert_bazaar_arcade(seed=276):
     """Covered Bazaar (3x2). Pieces: base (sand plate, walls, arcades with six shops, paved street,
     entrances, goods) and roof (flat terraces with parapets and domes, pointed vault with light openings)."""
@@ -595,6 +597,7 @@ def _carav_roofs(rng):
     return out
 
 
+@make_room(("roof_front", "base"))
 def desert_caravanserai(seed=277):
     """Caravanserai (4x4). Pieces: base (walls, corner towers, gate with pishtaq, rooms, courtyard with
     well) and four removable roof sections (front, back, left, right)."""

@@ -1,0 +1,478 @@
+# Royal Capital (issue #33): village map for the dnd-minis Royal Capital set (#17).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# The castle ward (AE2-AS14) stands 10 ft above the city. Its gatehouse opens on the Grand Avenue (AJ-AL), which
+# crosses the Processional Way (rows 18-20) and passes the city arch at AJ28-AL28. A canal runs along rows 33-34.
+#
+# Wall pieces: the parapet of capital_curtain_wall and capital_wall_tower is on their front, so `front` faces outward.
+# The gatehouse has its wall stubs in its back row, so the south wall runs along row 13.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_capital
+title: The Crown Quarter
+subtitle: Castle ward, cathedral close and market of the royal capital
+set: "dnd-maps (set of dnd-minis #17)"
+version: "1.0"
+date: "2026-12-26"
+issue: 33
+base: grass
+
+terrain:
+  - {kind: stone_floor, render: flagstones, name: city paving, rect: A1-AT34, tone: market, slab: 0.7, edge: 0}
+  # cathedral close
+  - {kind: grass, render: lawn, name: churchyard, rects: [A4-D10, A11-B17], edge: 0}
+  - {kind: stone_floor, render: flagstones, name: parvis, rect: C11-J17, tone: limestone, slab: 0.86, edge: 0}
+  - {kind: stone_floor, render: flagstones, name: cloister walk, rect: I4-L10, tone: ashlar, slab: 0.45, edge: 0}
+  - {kind: grass, render: lawn, name: cloister garth, rect: J5-K9, edge: 0}
+  - {kind: grass, render: lawn, name: mage lawn, rect: M6-O11, edge: 0}
+  - {kind: court, render: gravel_walk, name: canons garden, rect: K12-O17, edge: 0}
+  - {kind: flowerbed, render: parterre, name: canons beds, rects: [K13-L14], pattern: knot, edge: 0}
+  - {kind: flowerbed, render: parterre, name: canons beds east, rects: [N13-O14], pattern: lozenge, edge: 0}
+  # civic square
+  - {kind: stone_floor, render: flagstones, name: civic square, rect: R1-AC17, tone: ashlar, slab: 0.8, edge: 0}
+  - {kind: flowerbed, render: parterre, name: bank beds west, rect: S2-T4, pattern: quarters, edge: 0}
+  - {kind: flowerbed, render: parterre, name: bank beds east, rect: AA2-AB4, pattern: quarters, edge: 0}
+  # castle ward and the green under its walls
+  - {kind: stone_floor, render: flagstones, name: ward court, rect: AE2-AS13, tone: limestone, slab: 0.78, edge: 0}
+  - {kind: grass, render: lawn, name: ward lawn, rects: [AO2-AR6, AG2-AH6], edge: 0}
+  - {kind: flowerbed, render: parterre, name: queens parterre, rect: AO3-AP5, pattern: lozenge, edge: 0}
+  - {kind: flowerbed, render: parterre, name: queens parterre east, rect: AQ3-AR5, pattern: knot, edge: 0}
+  - {kind: flowerbed, render: parterre, name: kings parterre, rect: AG3-AH5, pattern: quarters, edge: 0}
+  - {kind: grass, render: glacis, name: glacis, rects: [AD1-AD17, AE14-AI14, AM14-AR14], edge: 0}
+  - {kind: rock_wall, render: ward_cliff, name: ward cliff, rects: [AE1-AT1, AT2-AT14, AS13-AS14], inner: [30, 1, 45, 12], edge: 0}
+  - {kind: grass, render: lawn, name: tilting green, rect: AM15-AT17, edge: 0}
+  - {kind: grass, render: lawn, name: castle green, rect: AE15-AI17, edge: 0}
+  # market place, players' green, courts and gardens south of the Way
+  - {kind: stone_floor, render: flagstones, name: market place, rect: J21-X30, tone: granite, slab: 0.56, edge: 0}
+  - {kind: grass, render: lawn, name: players green, rect: A27-G30, edge: 0}
+  - {kind: court, render: gravel_walk, name: playhouse walk, rect: A21-G26, edge: 0}
+  - {kind: court, render: gravel_walk, name: weavers garden, rect: AA24-AE29, edge: 0}
+  - {kind: flowerbed, render: parterre, name: weavers beds, rects: [AB25-AC26, AB28-AC29], pattern: quarters, edge: 0}
+  - {kind: grass, render: lawn, name: manor grounds, rects: [AM21-AO25, AM28-AT29], edge: 0}
+  - {kind: hedge, render: box_hedge, name: manor hedge, rects: [AP21-AT21, AQ28-AT28], edge: 0}
+  # lanes, quay and canal
+  - {kind: cobbles, render: setts, name: scholars lane, rect: P1-Q17, edge: 0}
+  - {kind: cobbles, render: setts, name: players row, rect: H21-I30, edge: 0}
+  - {kind: cobbles, render: setts, name: goose lane, rect: Y21-Z30, edge: 0}
+  - {kind: cobbles, render: setts, name: manor lane, rect: AM26-AT27, edge: 0}
+  - {kind: water_deep, render: canal, name: canal, rect: A33-AT34, edge: 0}
+  - {kind: stone_floor, render: quay, name: quay, rect: A31-AT32, edge: 0}
+  # the two royal streets
+  - {kind: cobbles, render: avenue, name: processional way, rect: A18-AT20, edge: 0}
+  - {kind: cobbles, render: avenue, name: grand avenue, rect: AJ15-AL32, edge: 0}
+
+elevation:
+  - {area: AE2-AS13, height: 10, bank: 1, label: "Castle ward +10 ft - ramp under the gatehouse"}
+spot_heights:
+  - {at: AK10, text: "+10"}
+  - {at: AK14, text: "+5"}
+  - {at: AK17, text: "0"}
+  - {at: W12, text: "0"}
+  - {at: E15, text: "+2"}
+  - {at: S24, text: "0"}
+  - {at: M34, text: "-10"}
+  - {at: AD10, text: "0"}
+
+buildings:
+  # castle ward
+  - {key: capital_palace, issue: 387, col: AJ, row: 3, w: 4, h: 4, front: s, doors: [{side: s, offset: 1, at: 2}]}
+  - {key: capital_gatehouse, issue: 388, col: AJ, row: 13, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}, {side: n, offset: 1, at: 1.5, open: true}]}
+  - {key: capital_barracks, issue: 397, col: AG, row: 8, w: 3, h: 2, rot: 90, front: e, doors: [{side: e, offset: 2, at: 2.0}, {side: e, offset: 0, at: 0.6, open: true}]}
+  - {key: capital_royal_stables, issue: 404, col: AQ, row: 8, w: 3, h: 2, rot: 90, front: w, doors: [{side: w, offset: 2, at: 2.13}, {side: w, offset: 0, at: 0.95}]}
+  - {key: capital_wall_tower, copy: 1, issue: 389, col: AE, row: 2, w: 2, h: 2, front: w, solid: true}
+  - {key: capital_curtain_wall, copy: 1, issue: 389, col: AE, row: 4, w: 3, h: 1, rot: 90, front: w, solid: true}
+  - {key: capital_wall_tower, copy: 2, issue: 389, col: AE, row: 7, w: 2, h: 2, front: w, solid: true}
+  - {key: capital_curtain_wall, copy: 2, issue: 389, col: AE, row: 9, w: 3, h: 1, rot: 90, front: w, solid: true}
+  - {key: capital_wall_tower, copy: 3, issue: 389, col: AE, row: 12, w: 2, h: 2, front: s, solid: true}
+  - {key: capital_curtain_wall, copy: 3, issue: 389, col: AG, row: 13, w: 3, h: 1, front: s, solid: true}
+  - {key: capital_curtain_wall, copy: 4, issue: 389, col: AM, row: 13, w: 3, h: 1, front: s, solid: true}
+  - {key: capital_curtain_wall, copy: 5, issue: 389, col: AP, row: 13, w: 3, h: 1, front: s, solid: true}
+  # cathedral close
+  - {key: capital_cathedral, issue: 390, col: E, row: 5, w: 4, h: 6, front: s, doors: [{side: s, offset: 1, at: 2}]}
+  - {key: capital_library, issue: 395, col: M, row: 2, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.5}]}
+  - {key: capital_mage_tower, issue: 400, col: M, row: 8, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  # civic square
+  - {key: capital_bank, issue: 394, col: W, row: 2, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.99}]}
+  - {key: capital_courthouse, issue: 396, col: S, row: 7, w: 3, h: 2, rot: 90, front: e, doors: [{side: e, offset: 1, at: 1.5}]}
+  - {key: capital_guildhall, issue: 393, col: AB, row: 7, w: 3, h: 2, rot: 90, front: w, doors: [{side: w, offset: 1, at: 1.5}]}
+  - {key: capital_jail, issue: 405, col: S, row: 13, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 1}]}
+  - {key: capital_fountain, issue: 402, col: W, row: 9, w: 2, h: 2, front: s, solid: true}
+  # market district
+  - {key: capital_market_hall, issue: 401, col: O, row: 25, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}, {side: n, offset: 1, at: 1.5, open: true}]}
+  - {key: capital_grand_inn, issue: 408, col: K, row: 29, w: 3, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.5}]}
+  - {key: capital_row_houses, copy: 1, issue: 392, col: O, row: 30, w: 3, h: 1, front: n, doors: [{side: n, offset: 0, at: 0.72}, {side: n, offset: 1, at: 1.38}, {side: n, offset: 2, at: 2.64}]}
+  - {key: capital_row_houses, copy: 2, issue: 392, col: R, row: 30, w: 3, h: 1, front: n, doors: [{side: n, offset: 0, at: 0.72}, {side: n, offset: 1, at: 1.38}, {side: n, offset: 2, at: 2.64}]}
+  - {key: capital_townhouse, copy: 1, issue: 391, col: V, row: 29, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.52}]}
+  - {key: capital_playhouse, issue: 399, col: C, row: 23, w: 3, h: 3, front: e, doors: [{side: e, offset: 1, at: 1.5}]}
+  # terraces and residences
+  - {key: capital_row_houses, copy: 3, issue: 392, col: AA, row: 22, w: 3, h: 1, front: n, doors: [{side: n, offset: 0, at: 0.72}, {side: n, offset: 1, at: 1.38}, {side: n, offset: 2, at: 2.64}]}
+  - {key: capital_row_houses, copy: 4, issue: 392, col: AD, row: 22, w: 3, h: 1, front: n, doors: [{side: n, offset: 0, at: 0.72}, {side: n, offset: 1, at: 1.38}, {side: n, offset: 2, at: 2.64}]}
+  - {key: capital_townhouse, copy: 2, issue: 391, col: AG, row: 28, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.48}]}
+  - {key: capital_townhouse, copy: 3, issue: 391, col: AN, row: 23, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.48}]}
+  - {key: capital_manor, issue: 398, col: AQ, row: 22, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5}]}
+  - {key: capital_city_arch, issue: 403, col: AJ, row: 28, w: 3, h: 1, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}, {side: n, offset: 1, at: 1.5, open: true}]}
+
+auto_dressing: false
+dressing:
+  # street lamps, one every 6 squares along the Grand Avenue and the Processional Way
+  - {prop: street_lamp, at: [34.7, 15.5]}
+  - {prop: street_lamp, at: [38.3, 15.5]}
+  - {prop: street_lamp, at: [34.7, 21.5], on_road: true}
+  - {prop: street_lamp, at: [38.3, 21.5]}
+  - {prop: street_lamp, at: [34.7, 27.5], on_road: true}
+  - {prop: street_lamp, at: [38.3, 27.5]}
+  - {prop: street_lamp, at: [35.4, 33.5]}
+  - {prop: street_lamp, at: [37.6, 33.5]}
+  - {prop: street_lamp, at: [2.5, 16.7], on_road: true}
+  - {prop: street_lamp, at: [8.5, 16.7], on_road: true}
+  - {prop: street_lamp, at: [14.5, 16.7]}
+  - {prop: street_lamp, at: [20.5, 16.7], on_road: true}
+  - {prop: street_lamp, at: [26.5, 16.7], on_road: true}
+  - {prop: street_lamp, at: [32.5, 16.7]}
+  - {prop: street_lamp, at: [44.5, 16.7]}
+  - {prop: street_lamp, at: [5.5, 20.3]}
+  - {prop: street_lamp, at: [11.5, 20.3], on_road: true}
+  - {prop: street_lamp, at: [17.5, 20.3], on_road: true}
+  - {prop: street_lamp, at: [23.5, 20.3], on_road: true}
+  - {prop: street_lamp, at: [29.5, 19.85], on_road: true}
+  - {prop: street_lamp, at: [41.5, 20.3], over_blocked: true}
+  # churchyard, parvis and cloister
+  - {prop: gravestone, at: [0.8, 4.6], style: 2}
+  - {prop: gravestone, at: [1.9, 4.5], style: 0}
+  - {prop: gravestone, at: [3.1, 4.7], style: 1}
+  - {prop: gravestone, at: [0.7, 6.1], style: 0}
+  - {prop: gravestone, at: [2.0, 6.2], style: 1}
+  - {prop: gravestone, at: [3.2, 6.3], style: 2}
+  - {prop: gravestone, at: [0.8, 7.7], style: 1}
+  - {prop: gravestone, at: [3.1, 7.9], style: 0}
+  - {prop: gravestone, at: [0.7, 9.3], style: 0}
+  - {prop: gravestone, at: [3.2, 9.4], style: 1}
+  - {prop: gravestone, at: [0.6, 11.0], style: 2}
+  - {prop: flower_patch, at: [1.8, 7.0], r: 0.35}
+  - {prop: flower_patch, at: [2.4, 9.2], r: 0.3}
+  - {prop: bench, at: [1.2, 14.2]}
+  - {prop: city_statue, at: [3.4, 13.4], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [8.6, 13.4], r: 0.42, on_road: true}
+  - {prop: flower_urn, at: [4.4, 10.4], on_road: true}
+  - {prop: flower_urn, at: [7.6, 10.4], on_road: true}
+  - {prop: pigeons, at: [7.4, 12.0], n: 9, on_road: true}
+  - {prop: pigeons, at: [4.0, 15.6], n: 8, on_road: true}
+  - {prop: market_booth, at: [9.2, 15.3], rot: 90, w: 1.2, color: "#7d5689", on_road: true}
+  - {prop: stone_well, at: [10.0, 6.5]}
+  - {prop: topiary, at: [9.4, 4.4]}
+  - {prop: topiary, at: [10.6, 4.4]}
+  - {prop: topiary, at: [9.4, 8.6]}
+  - {prop: topiary, at: [10.6, 8.6]}
+  - {prop: bench, at: [8.4, 6.5], rot: 90, on_road: true}
+  # library court, mage tower and canons' garden
+  - {prop: sundial, at: [12.5, 4.5], on_road: true}
+  - {prop: book_stall, at: [11.0, 3.4], on_road: true}
+  - {prop: flower_urn, at: [14.6, 3.4], on_road: true}
+  - {prop: topiary, at: [14.6, 6.4], shape: spiral}
+  - {prop: topiary, at: [14.6, 10.4], shape: spiral}
+  - {prop: topiary, at: [12.4, 10.6], shape: spiral}
+  - {prop: city_statue, at: [12.5, 13.0], r: 0.38}
+  - {prop: bench, at: [12.5, 11.4]}
+  - {prop: flower_urn, at: [10.4, 11.5]}
+  - {prop: flower_urn, at: [14.6, 11.5]}
+  # Scholars' Lane
+  - {prop: handcart, at: [15.5, 5.5], rot: 80, on_road: true}
+  - {prop: barrels, at: [16.6, 2.4], on_road: true}
+  - {prop: drain, at: [16.0, 9.0], on_road: true}
+  - {prop: drain, at: [16.0, 15.0], on_road: true}
+  - {prop: signpost, at: [15.3, 16.6], on_road: true}
+  # civic square
+  - {prop: carriage, at: [24.8, 13.6], rot: 8, on_road: true}
+  - {prop: pigeons, at: [20.9, 10.9], n: 10, on_road: true}
+  - {prop: pigeons, at: [25.4, 11.6], n: 8, on_road: true}
+  - {prop: city_statue, at: [20.7, 5.0], r: 0.42, on_road: true}
+  - {prop: city_statue, at: [25.3, 5.0], r: 0.42, on_road: true}
+  - {prop: flower_urn, at: [21.4, 3.4], on_road: true}
+  - {prop: flower_urn, at: [24.6, 3.4], on_road: true}
+  - {prop: notice_board, at: [20.4, 9.6], on_road: true}
+  - {prop: stocks, at: [21.5, 14.6], on_road: true}
+  - {prop: royal_banner, at: [26.5, 6.4], color: "#4d7f58", on_road: true}
+  - {prop: royal_banner, at: [26.5, 9.6], color: "#4d7f58", on_road: true}
+  - {prop: market_booth, at: [27.8, 12.0], w: 1.5, color: "#3f6a94", on_road: true}
+  - {prop: market_booth, at: [27.8, 14.4], w: 1.5, color: "#a93f3a", on_road: true}
+  - {prop: barrels, at: [28.4, 10.6], on_road: true}
+  - {prop: bench, at: [17.6, 11.4], on_road: true}
+  - {prop: bollards, at: [23.0, 16.6], length: 4.0, n: 6, on_road: true}
+  - {prop: drain, at: [22.0, 13.0], on_road: true}
+  - {prop: bench, at: [23.0, 5.6], on_road: true}
+  - {prop: flower_urn, at: [20.6, 6.6], on_road: true}
+  - {prop: flower_urn, at: [25.4, 6.6], on_road: true}
+  - {prop: flower_urn, at: [20.6, 11.8], on_road: true}
+  - {prop: flower_urn, at: [26.4, 11.0], on_road: true}
+  - {prop: book_stall, at: [21.4, 15.8], rot: 4, on_road: true}
+  - {prop: handcart, at: [26.5, 13.0], rot: 60, on_road: true}
+  # castle ward
+  - {prop: royal_banner, at: [35.3, 6.5], on_road: true}
+  - {prop: royal_banner, at: [38.5, 6.5], on_road: true}
+  - {prop: brazier, at: [35.4, 11.4], on_road: true}
+  - {prop: brazier, at: [37.6, 11.4], on_road: true}
+  - {prop: topiary, at: [34.5, 2.5], shape: spiral, on_road: true}
+  - {prop: topiary, at: [39.5, 2.5], shape: spiral, on_road: true}
+  - {prop: topiary, at: [39.5, 5.5], on_road: true}
+  - {prop: topiary, at: [34.5, 5.5], on_road: true}
+  - {prop: city_statue, at: [35.2, 8.0], r: 0.4, color: "#b99a55", on_road: true}
+  - {prop: city_statue, at: [38.8, 8.0], r: 0.4, color: "#b99a55", on_road: true}
+  - {prop: stone_well, at: [33.4, 11.3], on_road: true}
+  - {prop: hay_bale, at: [41.5, 10.6], on_road: true}
+  - {prop: trough, at: [40.6, 7.4], on_road: true}
+  - {prop: carriage, at: [40.6, 11.4], rot: 180, color: "#31538a", on_road: true}
+  - {prop: weapon_rack, at: [32.6, 6.4], on_road: true}
+  - {prop: archery_target, at: [44.5, 11.4], on_road: true}
+  - {prop: barrels, at: [44.5, 6.5], on_road: true}
+  # tilting green and castle green
+  - {prop: training_dummy, at: [40.4, 15.0]}
+  - {prop: training_dummy, at: [42.0, 15.0]}
+  - {prop: archery_target, at: [45.3, 14.5], rot: 90}
+  - {prop: archery_target, at: [45.3, 15.6], rot: 90}
+  - {prop: royal_banner, at: [39.4, 14.4], color: "#a93f3a"}
+  - {prop: royal_banner, at: [43.4, 14.4], color: "#c08a35"}
+  - {prop: bench, at: [42.4, 16.4]}
+  - {prop: bench, at: [32.5, 15.4]}
+  # playhouse and players' green
+  - {prop: flower_urn, at: [5.4, 22.4]}
+  - {prop: flower_urn, at: [5.4, 25.6]}
+  - {prop: topiary, at: [0.6, 22.4]}
+  - {prop: topiary, at: [0.6, 25.6]}
+  - {prop: notice_board, at: [6.4, 22.4]}
+  - {prop: produce_crates, at: [6.4, 25.4]}
+  - {prop: street_stage, at: [3.4, 28.2], w: 2.0, h: 1.0}
+  - {prop: bench, at: [2.6, 29.5]}
+  - {prop: bench, at: [4.3, 29.5]}
+  - {prop: market_booth, at: [6.2, 28.4], rot: 90, w: 1.3, color: "#c08a35"}
+  - {prop: bunting, at: [3.4, 27.2], length: 4}
+  # market place: rows of booths
+  - {prop: market_booth, at: [10.4, 21.7], color: "#a93f3a", on_road: true}
+  - {prop: market_booth, at: [12.4, 21.7], color: "#3f6a94", on_road: true}
+  - {prop: market_booth, at: [14.4, 21.7], color: "#4d7f58", on_road: true}
+  - {prop: market_booth, at: [18.6, 21.7], color: "#c08a35", on_road: true}
+  - {prop: market_booth, at: [20.6, 21.7], color: "#7d5689", on_road: true}
+  - {prop: market_booth, at: [22.6, 21.7], color: "#a93f3a", on_road: true}
+  - {prop: market_booth, at: [10.2, 24.6], rot: 90, color: "#4d7f58", on_road: true}
+  - {prop: market_booth, at: [10.2, 26.6], rot: 90, color: "#c08a35", on_road: true}
+  - {prop: market_booth, at: [12.4, 24.6], rot: 270, color: "#3f6a94", on_road: true}
+  - {prop: market_booth, at: [19.4, 24.4], color: "#3f6a94", on_road: true}
+  - {prop: market_booth, at: [21.6, 24.4], color: "#4d7f58", on_road: true}
+  - {prop: market_booth, at: [19.4, 26.6], rot: 180, color: "#a93f3a", on_road: true}
+  - {prop: market_booth, at: [21.6, 26.6], rot: 180, color: "#7d5689", on_road: true}
+  - {prop: produce_crates, at: [12.5, 26.4], on_road: true}
+  - {prop: sacks, at: [13.4, 25.6], on_road: true}
+  - {prop: barrels, at: [17.5, 26.6], on_road: true}
+  - {prop: handcart, at: [18.5, 23.3], rot: 20, on_road: true}
+  - {prop: handcart, at: [23.3, 25.6], rot: 100, on_road: true}
+  - {prop: pigeons, at: [16.5, 22.8], n: 9, on_road: true}
+  - {prop: stone_well, at: [22.6, 23.0], on_road: true}
+  - {prop: jars, at: [20.5, 25.5], on_road: true}
+  - {prop: bunting, at: [16.4, 21.0], length: 5, on_road: true}
+  - {prop: signpost, at: [9.5, 27.6], on_road: true}
+  - {prop: barrels, at: [13.5, 29.4], on_road: true}
+  - {prop: flower_urn, at: [20.5, 29.4], on_road: true}
+  - {prop: drain, at: [8.0, 24.0], on_road: true}
+  - {prop: drain, at: [25.0, 24.0], on_road: true}
+  - {prop: sacks, at: [7.4, 28.6], on_road: true}
+  - {prop: woodpile, at: [25.6, 28.4], on_road: true}
+  # Weavers' Court and the terraces
+  - {prop: laundry_line, at: [28.0, 22.7], length: 2.6, on_road: true}
+  - {prop: laundry_line, at: [32.6, 23.5], length: 2.0, on_road: true}
+  - {prop: stone_well, at: [32.4, 25.6], on_road: true}
+  - {prop: barrels, at: [30.5, 22.5], on_road: true}
+  - {prop: bench, at: [30.6, 26.4], rot: 90}
+  - {prop: topiary, at: [29.5, 24.5]}
+  - {prop: topiary, at: [29.5, 28.5]}
+  - {prop: handcart, at: [31.4, 28.5], rot: 80, on_road: true}
+  - {prop: flower_urn, at: [31.4, 27.3], on_road: true}
+  # manor grounds and lane
+  - {prop: flower_urn, at: [42.4, 25.4], on_road: true}
+  - {prop: flower_urn, at: [44.6, 25.4], on_road: true}
+  - {prop: carriage, at: [42.6, 26.6], rot: 176, color: "#4d7f58", on_road: true}
+  - {prop: bench, at: [38.6, 25.0], rot: 90, on_road: true}
+  - {prop: beehives, at: [38.7, 28.4]}
+  - {prop: kitchen_garden, at: [45.4, 23.0], rot: 90, on_road: true}
+  # quay and canal
+  - {prop: bollards, at: [3.0, 31.7], length: 4.0, n: 4, on_road: true}
+  - {prop: bollards, at: [16.5, 31.7], length: 7.0, n: 6, on_road: true}
+  - {prop: bollards, at: [30.5, 31.7], length: 6.0, n: 5, on_road: true}
+  - {prop: barge, at: [12.6, 33.0], rot: 2}
+  - {prop: barge, at: [20.4, 33.4], rot: 181}
+  - {prop: barge, at: [30.4, 33.0], rot: 0}
+  - {prop: rowboat, at: [3.6, 33.2], rot: 4}
+  - {prop: ducks, at: [23.0, 33.4]}
+  - {prop: ducks, at: [5.8, 33.5]}
+  - {prop: produce_crates, at: [9.6, 30.7], on_road: true}
+  - {prop: sacks, at: [12.6, 30.6], on_road: true}
+  - {prop: barrels, at: [14.4, 30.7], on_road: true}
+  - {prop: barrels, at: [21.4, 30.6], on_road: true}
+  - {prop: lumber_stack, at: [28.4, 30.6], on_road: true}
+  - {prop: sacks, at: [30.0, 30.6], on_road: true}
+  - {prop: handcart, at: [19.4, 30.9], rot: 5, on_road: true}
+
+features:
+  - {name: gatehouse passage, type: none, rect: AK13-AK14, passable: true}
+  - {name: arch passage, type: none, rect: AK28, passable: true}
+  - {name: palace steps, type: steps, rect: AK7-AL7, box: [35.6, 6.0, 38.4, 6.55], down: s, treads: 4, tone: limestone}
+  - {name: cathedral steps, type: steps, rect: F11-G11, box: [4.7, 10.0, 7.3, 10.75], down: s, treads: 4, tone: limestone}
+  - {name: gate ramp, type: steps, rect: AK15, box: [35.95, 14.0, 37.05, 14.5], down: s, treads: 3, tone: granite, cheeks: false}
+  - {name: royal rosette, type: inlay, style: compass, center: [36.5, 18.5], radius: 1.42}
+  - {name: fountain rosette, type: inlay, style: compass, center: [23.0, 9.0], radius: 2.75}
+  - {name: ward rosette, type: inlay, style: sun, center: [37.0, 9.0], radius: 1.4}
+  - {name: arcane circle, type: inlay, style: arcane, center: [13.0, 8.0], radius: 1.48}
+  - {name: parvis inlay, type: inlay, style: garden, center: [6.0, 13.6], radius: 1.35}
+  - {name: bridge of the players, type: canal_bridge, rect: H33-I34, passable: true}
+  - {name: goose bridge, type: canal_bridge, rect: Y33-Z34, passable: true}
+  - {name: avenue bridge, type: canal_bridge, rect: AJ33-AL34, passable: true}
+  - {name: avenue limes, type: planted, style: lime, radius: 0.62, pit: square, at: [[34.4, 23.5], [34.4, 25.5], [34.4, 29.6], [38.6, 23.0], [38.6, 28.8]]}
+  - {name: square limes, type: planted, style: lime, radius: 0.6, pit: square, at: [[17.6, 15.5], [19.4, 15.6], [25.5, 15.4], [27.5, 15.9], [17.6, 5.4], [28.4, 5.4], [20.6, 1.0], [25.4, 1.0], [17.6, 10.4]]}
+  - {name: close trees, type: planted, style: plane, radius: 0.85, at: [[1.0, 12.6], [1.0, 15.8], [2.0, 8.6], [10.8, 15.8], [12.5, 15.9], [14.3, 15.7]]}
+  - {name: green trees, type: planted, style: plane, radius: 0.8, at: [[31.2, 15.4], [33.8, 15.9], [30.8, 16.6], [0.8, 27.6], [0.8, 29.4], [6.4, 27.0]]}
+  - {name: court trees, type: planted, style: orchard, radius: 0.6, at: [[30.8, 24.3], [26.5, 27.4], [30.4, 28.8], [33.4, 24.4], [39.8, 28.6], [38.8, 21.9], [40.7, 21.7], [41.3, 24.4]]}
+  - {name: ward trees, type: planted, style: lime, radius: 0.5, at: [[40.5, 1.6], [42.0, 1.6], [43.5, 1.6], [32.6, 1.6], [33.6, 1.6]]}
+
+trees: {density: {}}
+
+routes:
+  - {name: Grand Avenue from the gatehouse to the arch, width: 3, kinds: [cobbles], from: AJ15, to: AJ27}
+  - {name: Processional Way from edge to edge, width: 3, kinds: [cobbles], from: A18, to: AT18}
+  - {name: gatehouse passage into the ward, width: 1, kinds: [cobbles, stone_floor], features: [gatehouse passage], from: AK16, to: AK11}
+  - {name: Grand Avenue through the arch to the canal bridge, width: 1, kinds: [cobbles, stone_floor], features: [arch passage, avenue bridge], from: AK27, to: AK34}
+  - {name: Large creatures from the avenue to the civic square, width: 2, kinds: [cobbles, stone_floor], from: AJ19, to: V13}
+  - {name: "Large creatures by Players' Row to its bridge", width: 2, kinds: [cobbles, stone_floor], features: [bridge of the players], from: H20, to: H34}
+  - {name: Large creatures by Goose Lane to its bridge, width: 2, kinds: [cobbles, stone_floor], features: [goose bridge], from: Y20, to: Y34}
+  - {name: Large creatures around the arch by the quay, width: 2, kinds: [cobbles, stone_floor], from: Y30, to: AJ31}
+  - {name: "Scholars' Lane", width: 2, kinds: [cobbles, stone_floor], from: P1, to: P18}
+
+labels:
+  - {text: Castle Ward, at: [36.9, 1.35], size: 18}
+  - {text: Royal Palace, at: [37.0, 4.2], size: 14}
+  - {text: Barracks, at: [33.0, 9.9], size: 12}
+  - {text: Royal Stables, at: [43.0, 9.9], size: 12}
+  - {text: Castle Gatehouse, at: [36.5, 13.45], size: 13}
+  - {text: Grand Avenue, at: [36.5, 24.4], size: 18, angle: 90}
+  - {text: Processional Way, at: [12.5, 18.5], size: 18}
+  - {text: Processional Way, at: [28.0, 18.5], size: 18}
+  - {text: City Arch, at: [36.5, 28.35], size: 12}
+  - {text: Cathedral, at: [6.0, 6.9], size: 14}
+  - {text: Churchyard, at: [2.0, 5.4], size: 13}
+  - {text: Parvis, at: [6.0, 15.4], size: 14}
+  - {text: Cloister, at: [10.0, 9.55], size: 13}
+  - {text: Royal Library, at: [13.5, 0.75], size: 13}
+  - {text: Mage Tower, at: [13.0, 5.75], size: 12}
+  - {text: "Scholars' Lane", at: [16.0, 12.0], size: 14, angle: 90}
+  - {text: Civic Square, at: [23.3, 12.4], size: 18}
+  - {text: Royal Bank, at: [23.0, 0.75], size: 13}
+  - {text: Courthouse, at: [19.0, 5.6], size: 13}
+  - {text: Guildhall, at: [28.0, 9.6], size: 13}
+  - {text: City Jail, at: [19.0, 14.4], size: 12}
+  - {text: Tilting Green, at: [42.0, 15.8], size: 14}
+  - {text: Playhouse, at: [3.5, 22.0], size: 14}
+  - {text: "Players' Green", at: [2.4, 27.3], size: 14}
+  - {text: "Players' Row", at: [8.0, 26.5], size: 14, angle: 90}
+  - {text: Market Place, at: [16.5, 23.6], size: 18}
+  - {text: Market Hall, at: [15.5, 26.75], size: 13}
+  - {text: Grand Inn, at: [11.5, 30.85], size: 13}
+  - {text: Row houses, at: [17.0, 29.0], size: 12}
+  - {text: Townhouse, at: [22.0, 29.6], size: 12}
+  - {text: Goose Lane, at: [25.0, 26.2], size: 14, angle: 90}
+  - {text: Row houses, at: [29.0, 21.6], size: 12}
+  - {text: "Weavers' Court", at: [31.2, 24.9], size: 14}
+  - {text: Townhouse, at: [33.0, 28.6], size: 12}
+  - {text: Townhouse, at: [40.0, 23.3], size: 12}
+  - {text: Manor, at: [43.5, 21.6], size: 14}
+  - {text: Manor Lane, at: [40.0, 26.0], size: 14}
+  - {text: Quay Street, at: [23.0, 31.2], size: 14}
+  - {text: Royal Canal, at: [16.6, 33.3], size: 16}
+
+lighting:
+  ambient: dark
+  lights:
+    - {at: [34.7, 15.5], bright: 2.5, dim: 4.5}
+    - {at: [38.3, 15.5], bright: 2.5, dim: 4.5}
+    - {at: [34.7, 21.5], bright: 2.5, dim: 4.5}
+    - {at: [38.3, 21.5], bright: 2.5, dim: 4.5}
+    - {at: [34.7, 27.5], bright: 2.5, dim: 4.5}
+    - {at: [38.3, 27.5], bright: 2.5, dim: 4.5}
+    - {at: [35.4, 33.5], bright: 2, dim: 4}
+    - {at: [37.6, 33.5], bright: 2, dim: 4}
+    - {at: [2.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [8.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [14.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [20.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [26.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [32.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [44.5, 16.7], bright: 2.5, dim: 4.5}
+    - {at: [5.5, 20.3], bright: 2.5, dim: 4.5}
+    - {at: [11.5, 20.3], bright: 2.5, dim: 4.5}
+    - {at: [17.5, 20.3], bright: 2.5, dim: 4.5}
+    - {at: [23.5, 20.3], bright: 2.5, dim: 4.5}
+    - {at: [29.5, 19.85], bright: 2.5, dim: 4.5}
+    - {at: [41.5, 20.3], bright: 2.5, dim: 4.5}
+    - {at: [35.4, 11.4], bright: 2.5, dim: 5}
+    - {at: [37.6, 11.4], bright: 2.5, dim: 5}
+    - {at: [37.0, 6.6], bright: 2, dim: 4}
+    - {at: [13.0, 9.6], bright: 1.5, dim: 3}
+    - {at: [11.5, 27.4], bright: 2, dim: 4}
+    - {at: [5.6, 23.5], bright: 2, dim: 4}
+    - {at: [43.5, 25.4], bright: 1.5, dim: 3}
+  note: "Night: street lamps stand every 6 squares along the Grand Avenue and the Processional Way; the watch keeps fires at the gate. The close, the market and the quay are dark. Walls stop the light."
+light: {vignette: 0.2}
+
+layout:
+  cartouche: A1-K3
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: AJ17-AL20, text: "Wide avenues are open ground: no cover. Archers on walls and towers have the high ground."}
+    - {near: A33-AT34, text: "The canal is swim terrain; use the footbridges."}
+    - {near: N21-R22, text: "Large buildings have several storeys; your DM will place the upper floors of the 3D models when you go inside."}
+    - {near: AK13-AK14, text: "The gatehouse passage and the city arch are 1 square wide inside. Large creatures squeeze through or go around."}
+    - {near: K13-O14, text: "Flower beds with box edging are difficult terrain: each square costs 10 ft of movement."}
+
+secrets:
+  - {id: S1, at: S14, text: "City jail: the floor of the left cell lifts (DC 15 Intelligence, Investigation). A brick tunnel, 1 square wide, runs south under the market to the canal (see S1b)."}
+  - {id: S1b, at: T32, text: "Mouth of the jail tunnel: an iron grating in the quay wall, 3 ft above the water. DC 13 Dexterity with thieves' tools, or DC 16 Strength."}
+  - {id: S2, at: W3, text: "Royal bank: behind the ledgers of the counting room a second vault holds the crown's debts. DC 16 Wisdom (Perception) to see the worn floor. Glyph on the inner door: DC 14 Dexterity save, 4d6 thunder damage, half on a success."}
+  - {id: S3, at: D24, text: "Playhouse: the trapdoor of the stage leads to the cellar where the cult meets. It opens from above with the prop rope, from below with a bolt. DC 12 Wisdom (Perception)."}
+
+encounters:
+  - {key: bandit_dagger, at: M24}
+  - {key: bandit_dagger, at: S28}
+  - {key: bandit_dagger, at: X22}
+  - {key: bandit_crossbow, at: J29}
+  - {key: bandit_crossbow, at: T23}
+  - {key: bandit_captain, at: R24}
+  - {key: cultist, at: B23}
+  - {key: cultist, at: B25}
+  - {key: cultist, at: D26}
+  - {key: cultist, at: F22}
+  - {key: guard_captain, at: AK17}
+  - {key: town_guard_halberd, at: AI15}
+  - {key: town_guard_halberd, at: AM15}
+  - {key: town_guard_halberd, at: AJ11}
+  - {key: town_guard_halberd, at: AL11}
+  - {key: mayor, at: U8}
+  - {key: priestess, at: E12}
+  - {key: wizard_mentor, at: N10}
+party:
+  - {id: P, at: AK29}
+encounter_text: >-
+  The street chase. The party enters by the city arch (P) as a purse of tax silver changes hands in the market. Three
+  bandits with daggers scatter between the booths, two crossbow bandits cover them from the inn corner and the well, and
+  their captain makes for Players' Row. Crowded booths give half cover; the avenues give none. Whoever is caught talks:
+  the silver pays four cultists who meet in the cellar under the playhouse (S3; their markers stand around the building).
+  The guard captain at the gatehouse sends help once the party shows proof. The mayor at the courthouse, the
+  priestess on the parvis and the mentor at the mage tower each know one of the three ways below ground (S1, S2, S3).
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_capital.yaml",
+#  "items": [
+#   {"id": "maps:village_capital", "name": "The Crown Quarter", "kind": "map", "preview": "dnd-maps/previews/village_capital_player.png", "description": "Castle ward, cathedral close and market of the royal capital", "uses": {"detail:bandit_captain": 1, "detail:bandit_crossbow": 2, "detail:bandit_dagger": 3, "detail:cultist": 4, "detail:guard_captain": 1, "detail:mayor": 1, "detail:priestess": 1, "detail:town_guard_halberd": 4, "detail:wizard_mentor": 1, "village:capital_bank": 1, "village:capital_barracks": 1, "village:capital_cathedral": 1, "village:capital_city_arch": 1, "village:capital_courthouse": 1, "village:capital_curtain_wall": 5, "village:capital_fountain": 1, "village:capital_gatehouse": 1, "village:capital_grand_inn": 1, "village:capital_guildhall": 1, "village:capital_jail": 1, "village:capital_library": 1, "village:capital_mage_tower": 1, "village:capital_manor": 1, "village:capital_market_hall": 1, "village:capital_palace": 1, "village:capital_playhouse": 1, "village:capital_row_houses": 4, "village:capital_royal_stables": 1, "village:capital_townhouse": 3, "village:capital_wall_tower": 3},
+#    "tags": {
+#     "environment": ["urban"]}}
+#  ]}
+# ///

@@ -58,6 +58,7 @@ HP = {
     "wyvern": "HP 110",
     "ettin": "HP 85",
     "hill_giant": "HP 105",  # SRD 5.1 and 5.2
+    "killer_whale": "HP 90",  # SRD 5.1 exact name
     "chimera": "HP 114",
     "hydra": "HP 172",
     "treant": "HP 138",
@@ -107,6 +108,7 @@ HP = {
     "fomorian": None,  # no SRD stat block
     "yochlol": None,  # no SRD stat block
     "gas_spore_fungus": None,  # no SRD stat block
+    "violet_fungus_necrohulk": None,  # no SRD stat block
     "grick_ancient": None,  # no SRD stat block
     "ultroloth": None,  # no SRD stat block
     "poltergeist": None,  # no SRD stat block
@@ -115,7 +117,9 @@ HP = {
     "cockatrice_regent": None,  # no SRD stat block
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
+    "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
+    "kuo_toa": None,  # no SRD stat block
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
     "death_knight_aspirant": None,  # no SRD stat block
@@ -255,8 +259,11 @@ HP = {
     "kudan": "Folklore",
     "faerie_dragon": "HP 14",
     "swarm_of_crawling_claws": "HP 49",  # SRD 5.2
+    "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
+    "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
     "swarm_of_piranhas": "HP 28",  # SRD 5.2
+    "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
     "hyakume": "Folklore",
     "death_knight": "Undead knight",
@@ -409,6 +416,9 @@ HP = {
     "behir": "HP 168",
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
+    "modron_quadrone": None,  # no SRD stat block
+    "modron_duodrone": None,  # no SRD stat block
+    "crawling_claw": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
     "dragon_turtle": "HP 356",  # SRD 5.2, the edition issue #1124 names
     "hook_horror": None,  # no SRD stat block
@@ -437,6 +447,7 @@ HP = {
     "nidhogg": "Myth",
     "sleipnir": "Myth",
     "ratatoskr": "Myth",
+    "normal_squirrel": "HP 1",  # comic outlier: the numbers of the SRD 5.1 Weasel, see dnd/other_stat_blocks.json
     "hulder": "Folklore",
     "kraken": "Folklore",
     "valkyrie": "Myth",
@@ -467,14 +478,20 @@ HP = {
     "giant_axe_beak": None,  # no SRD stat block
     "giant_owl": "HP 19",
     "allosaurus": "HP 51",
+    "wrestler": "HP 11 (Tribal Warrior)",
+    "mountain_hermit": "HP 4 (Commoner)",
     "gladiator": "HP 112",
+    "knight": "HP 52",
+    "berserker": "HP 67",
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
     "triceratops": "HP 114",
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
+    "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
+    "giant_ape": "HP 168",  # SRD 5.2
     "awakened_tree": "HP 59",  # SRD 5.2 (SRD 5.1 has the same)
     "ankylosaurus": "HP 68",
     "plesiosaurus": "HP 68",  # SRD 5.2 (SRD 5.1 has the same)
@@ -490,11 +507,47 @@ HP = {
     # SRD 5.2 exact name
     "goblin_boss": "HP 21", "guard_captain": "HP 75",
     # villagers, SRD 5.1 stand-in stat blocks
-    "gravedigger": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)",
+    "beacon_keeper": "HP 11 (Guard)", "jailer": "HP 11 (Guard)", "temple_abbot": "HP 27 (Priest)",
+    "beekeeper": "HP 4 (Commoner)",
+    "dove_keeper": "HP 4 (Commoner)",
+    "rice_farmer": "HP 4 (Commoner)", "glyph_carver": "HP 4 (Commoner)",
+    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
+    "alchemist": "HP 4 (Commoner)",
+    "ferryman": "HP 4 (Commoner)",
+    "potter": "HP 4 (Commoner)",
+    "ice_fisher": "HP 4 (Commoner)",
+    "baker": "HP 4 (Commoner)",
+    "gem_cutter": "HP 4 (Commoner)",
+    "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
+    "scorpion": "HP 1",
+    "flying_snake": "HP 5",
+    "sphinx_of_wonder": "HP 24",
+    "hedge_witch": "HP 27 (Druid)",
+    "octopus": "HP 3",
+    "giant_seahorse": "HP 16",
+    "giant_wolf_spider": "HP 11",
+    "archelon": "HP 90",  # SRD 5.2
+    "drow_tutor": "HP 40 (Mage)",
+    "town_crier": "HP 4 (Commoner)",
+    "court_herald": "HP 9 (Noble)",
+    "tomb_robber": "HP 11 (Bandit)",
+    "gravedigger": "HP 4 (Commoner)", "leech_collector": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
+    "eel_catcher": "HP 4 (Commoner)", "wagon_driver": "HP 4 (Commoner)", "long_road_trader": "HP 4 (Commoner)",
+    "crocodile_hunter": "HP 11 (Tribal Warrior)",
+    "customs_officer": "HP 11 (Guard)",
+    "jaguar_warrior": "HP 11 (Tribal Warrior)",
+    "eagle_hunter": "HP 16 (Scout)",
+    "camp_cook": "HP 4 (Commoner)",
+    "tiger": "HP 37", "butcher": "HP 4 (Commoner)",
+    "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1",
+    "water_carrier": "HP 4 (Commoner)", "polar_bear": "HP 42",
     "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
+    "executioner": "HP 58 (Veteran)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
+    "cormorant_fisher": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
+    "court_jester": "HP 4 (Commoner)",
     "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
     "wizard_mentor": "HP 40 (Mage)",
     # player characters
@@ -526,6 +579,7 @@ HP = {
     "ooze": None, "twig_blight": None, "hooded_stranger": None,
     "flameskull": None,  # no SRD stat block
     "flaming_skeleton": None,  # no SRD stat block
+    "quaggoth": None,  # no SRD stat block
     "tree_blight": None,  # no SRD stat block
     "demilich": None,  # no SRD stat block
     "death_tyrant": None,  # no SRD stat block
@@ -541,6 +595,8 @@ HP = {
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
+    "colossus": None,  # no SRD stat block
+    "blob_of_annihilation": None,  # no SRD stat block
 }
 
 

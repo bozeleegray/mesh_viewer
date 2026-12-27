@@ -168,7 +168,7 @@ def jp_farmhouse(seed=231):
                 continue
             body = body - on_face(box(o["u"] - o["w"] / 2, o["u"] + o["w"] / 2, -0.1, T + 0.1, o["z0"], o["z0"] + o["h"]), face, w, d)
             body = body + on_face(_lattice(o["u"], o["z0"], o["w"], o["h"]), face, w, d)
-    body = body + on_face(_sliding_door(dz + dw / 2 + 0.3, dz + dw / 2 + 0.3 + dw, FLOOR + 0.2, FLOOR + 31.0), "front", w, d)
+    body = body + on_face(_sliding_door(dz + dw / 2 + 0.3, dz + dw / 2 + 0.3 + dw, FLOOR + 0.2, FLOOR + 30.2), "front", w, d)
 
     ix0, ix1, iy0, iy1 = -w / 2 + T, w / 2 - T, -d / 2 + T, d / 2 - T
     # ---- earth-floor work area (doma): packed earth, stove against the back wall, water jar, step up

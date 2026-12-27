@@ -41,6 +41,7 @@ from village.capital_houses import cove, drop, xz_prism
 from village.mtn_gatehouse import face_xf, flag_joints
 from village.vkit import (CLEAR, T, D, U, box, cyl, cyl_y, gable_roof, opening_cut, opening_dress, pointed_shape,
                           rod, _planks)
+from village.vkit_fit import make_room
 
 HX, HY = 50.8, 76.2
 YS = -47.0                 # module seam (west front / nave)
@@ -226,7 +227,12 @@ def west_front(rng):
     for s in (-1, 1):
         a, b = sorted((s * NI, s * NX))
         parts.append(box(a, b, YW1 - 0.01, YS, ZG - 0.4, ZN))
-    return U(parts)
+    # the towers' ashlar stands proud of the seam: flush where the nave butts against it (#1649)
+    top = T / math.cos(math.radians(45.0)) + 1.2                         # aisle roof and its rolls
+    nave_end = [(-NX - 1.0, -1), (NX + 1.0, -1), (NX + 1.0, ZN + 0.01), (-NX - 1.0, ZN + 0.01)]
+    aisle_end = [(0, -1), (AX + 2.0, -1), (AX + 2.0, ZA - 2.0 + top), (NX - 0.01, ZA + 13.0 + top), (0, ZA + 13.0 + top)]
+    butt = [xz_prism(q, YS, YS + 3.0) for q in (nave_end, aisle_end)]
+    return D(U(parts), butt + [butt[1].mirror((1, 0, 0))])
 
 
 # ------------------------------------------------------------------ nave
@@ -440,6 +446,7 @@ def spire(cx, cy):
     return U([sp, plug] + fin + luc)
 
 
+@make_room(("nave_roof", "west_front"))
 def cathedral(seed=213):
     """Cathedral (#213), 4x6. See the module docstring."""
     rng = np.random.default_rng(seed)

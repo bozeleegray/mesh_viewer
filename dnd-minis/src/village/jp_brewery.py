@@ -16,6 +16,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _pits, _sliding_door
 from village.vkit import FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, on_face, prism, rod, shell
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import lattice_screen, plaster_timber_texture
 
@@ -355,6 +356,7 @@ def _roof(seed):
     return D(roof, cuts).translate((CX, CY, 0))
 
 
+@make_room(("walls", "roof"))
 def jp_brewery(seed=242):
     rng = np.random.default_rng(seed)
     return {"walls": _walls(rng), "roof": _roof(seed)}

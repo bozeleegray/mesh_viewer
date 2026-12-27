@@ -14,6 +14,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_pick
 from village.vkit import G, T, D, U, _slope_xf, box, cyl, cyl_x, cyl_y, gable_roof, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, lashing, plank_platform, round_pile
 from village.swamp import WATER, _jar, _ridge_bands, _sack, _wattle_house, lily_pad, reeds, water_plate
 from village.swamp_dock import dock_punt
@@ -193,6 +194,7 @@ def _frog(x, y, z, rot=0.0):
     return U(p).rotate((0, 0, rot)).translate((x, y, z))
 
 
+@make_room(("base", "tavern"), ("tavern", "roof"))
 def swamp_tavern(seed=311):
     """Leaning Tavern (3x2): a ramshackle wattle tavern on twelve braced log piles, its walls leaning over
     towards the back-left and its patched reed-thatch roof slumped further to the left. The plank

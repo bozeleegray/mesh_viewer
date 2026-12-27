@@ -114,8 +114,9 @@ def _rock(c, rad, seed, n=16):
     return Func(fn, c - rad - 0.3, c + rad + 0.3)
 
 
-def _folded(pts, rs, amp, n, twist=0.0, seed=0, m=8):
-    """Baggy cloth over a limb: a tube of radii rs with n lengthwise folds of depth amp (a list along it)."""
+def _folded(pts, rs, amp, n, twist=0.0, seed=0, m=8, soft=0.0):
+    """Baggy cloth over a limb: a tube of radii rs with n lengthwise folds of depth amp (a list along it). soft > 0
+    rounds the valleys."""
     Q = _curve(pts, 80)
     r = np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(rs)), rs)
     am = np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(amp)), amp)
@@ -133,7 +134,7 @@ def _folded(pts, rs, amp, n, twist=0.0, seed=0, m=8):
         q = P - Q[i]
         t = (i / (len(Q) - 1.0))
         a = np.arctan2(q @ v, q @ u) + twist * t
-        w = np.abs(np.sin(0.5 * n * a + 0.6 * np.sin(2 * a + seed) + 0.8 * np.sin(3 * t + seed)))
+        w = np.hypot(np.sin(0.5 * n * a + 0.6 * np.sin(2 * a + seed) + 0.8 * np.sin(3 * t + seed)), soft)
         return g + (am[i] * (0.75 - 1.5 * np.sqrt(w))).reshape(XX.shape)
     pad = max(r) + max(amp)
     return Func(fn, Q.min(0) - pad, Q.max(0) + pad)

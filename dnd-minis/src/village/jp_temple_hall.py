@@ -18,6 +18,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_teahouse import _lantern
 from village.vkit import CLEAR, FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, on_face, prism, rod, shell
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import ashlar_texture, lattice_screen, plaster_timber_texture, shoji_panel
 
@@ -270,6 +271,7 @@ def _roof(seed):
     return roof.translate((0, CY, 0))
 
 
+@make_room(("walls", "roof"))
 def jp_temple_hall(seed=235):
     rng = np.random.default_rng(seed)
     return {"walls": _walls(rng), "roof": _roof(seed)}

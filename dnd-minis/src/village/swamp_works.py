@@ -14,6 +14,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.buildings import anvil
 from village.mtn_smelter import foot_bellows
 from village.vkit import G, T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, lashing, plank_platform, round_pile
 from village.swamp import (WATER, _jar, _ridge_bands, _ridge_vent, _sack, _wattle_house, lily_pad, punt, reeds,
                            water_plate)
@@ -510,6 +511,7 @@ def _tool_board(x, y0, y1, z, rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def swamp_bog_forge(seed=313):
     """Bog-Iron Forge (2x2): a smithy on a raised mud island that fills the back of a water base.
     A wattle smithy with a wide 30 mm doorway holds a raised clay smithing hearth with glowing coals,

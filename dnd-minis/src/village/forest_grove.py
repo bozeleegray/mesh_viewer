@@ -32,6 +32,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import CLEAR, G, T, D, U, box, cyl, cyl_x, cyl_y, floorboards, gable_roof, rod, \
     shell
+from village.vkit_fit import make_room
 from village.forest_small import _bark_trunk, _roots
 from village.forest_moonwell import _chain, _leaf, _offering_bowl, _rock, _standing_stone, _toadstool
 from village.vkit_organic import leaf_shingle as _leaf_shingle, leaf_shingle_cone
@@ -204,6 +205,7 @@ def _ring_floor(rng):
     return D(floor, cuts), zf
 
 
+@make_room(("base", "canopy"))
 def forest_council_hall(seed=319):
     """Root Council Hall (3x3). Pieces: base, canopy."""
     rng = np.random.default_rng(seed)
@@ -428,6 +430,7 @@ def _arrow_basket(x, y, rng, r=2.0, h=3.6):
     return U([body] + arrows)
 
 
+@make_room(("base", "roof"))
 def forest_archery_lodge(seed=321):
     """Archery Range Lodge (3x1). Pieces: base, roof."""
     rng = np.random.default_rng(seed)

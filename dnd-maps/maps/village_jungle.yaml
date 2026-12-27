@@ -1,0 +1,381 @@
+# Jungle Temple City (issue #1634): village map for the dnd-minis Jungle Temple City set (#120).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# The white causeway (rows 16-18) runs from the stone gate at the west edge to the plaza M9-AA22 (+5 ft). The pyramid
+# stands on its own terrace Q7-W12 (+15 ft), reached by the steps S13-U13. The river (3 wide, swim) runs from the north
+# edge at AG to the south edge at AD; the rope bridge AF12-AH12 and the ford at rows 27-28 cross it. The east bank is
+# older ground: fallen terraces, a stone head and the lost temple.
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_jungle
+title: City Under the Ceibas
+subtitle: A living temple city on the white causeway, with older ruins across the river
+set: "dnd-maps (set of dnd-minis #120)"
+version: "1.0"
+date: "2026-12-26"
+issue: 1634
+base: forest_floor
+rules_overlay: true
+
+terrain:
+  - {kind: forest_floor, render: jungle_floor, name: jungle floor, rect: A1-AT34, edge: 0}
+  # undergrowth closes in from the edges
+  - {kind: undergrowth, render: thicket, name: thicket north-west, poly: [[-0.6, -0.6], [11.0, -0.6], [10.4, 0.9], [6.8, 1.7], [2.6, 1.5], [1.5, 4.4], [1.3, 9.6], [1.0, 13.4], [-0.6, 14.2]]}
+  - {kind: undergrowth, render: thicket, name: thicket north, poly: [[12.4, -0.6], [29.6, -0.6], [29.8, 2.2], [27.4, 3.4], [25.0, 2.6], [22.0, 3.9], [18.6, 3.2], [15.6, 4.6], [13.4, 3.6]]}
+  - {kind: undergrowth, render: thicket, name: thicket gate, blobs: [{center: [6.6, 12.4], radius: [1.3, 1.6]}, {center: [10.6, 12.2], radius: [1.0, 1.7]}]}
+  - {kind: undergrowth, render: thicket, name: thicket plaza east, blobs: [{center: [28.6, 7.4], radius: [1.5, 2.0]}, {center: [28.7, 15.0], radius: [1.0, 1.4]}]}
+  - {kind: undergrowth, render: thicket, name: thicket south-west, poly: [[-0.6, 19.6], [0.9, 19.8], [1.2, 24.0], [1.0, 28.4], [2.4, 31.8], [6.0, 32.6], [10.6, 32.4], [12.0, 34.6], [-0.6, 34.6]]}
+  - {kind: undergrowth, render: thicket, name: thicket south-east, poly: [[31.6, 30.4], [34.4, 29.4], [37.6, 29.8], [39.8, 28.6], [46.6, 28.2], [46.6, 34.6], [31.2, 34.6]]}
+  - {kind: undergrowth, render: thicket, name: thicket east, poly: [[43.6, 2.8], [46.6, 2.8], [46.6, 22.8], [44.6, 22.6], [43.8, 19.4], [44.8, 15.4], [43.9, 11.0], [44.4, 7.0]]}
+  - {kind: undergrowth, render: thicket, name: thicket ruins, blobs: [{center: [36.4, 7.0], radius: [1.2, 2.3]}, {center: [35.3, 20.6], radius: [1.1, 1.8]}, {center: [41.6, 15.4], radius: [1.4, 1.2]}, {center: [38.0, 4.0], radius: [2.4, 1.0]}]}
+  # village clearing, lanes and trails
+  - {kind: packed_earth, render: village_earth, name: village clearing, poly: [[1.6, 19.6], [4.4, 18.7], [8.4, 19.2], [11.8, 19.4], [12.0, 22.6], [15.6, 22.9], [25.6, 22.9], [27.4, 24.0], [28.2, 26.0], [27.8, 28.2], [23.4, 28.8], [16.2, 28.7], [15.8, 31.6], [12.0, 32.0], [9.8, 31.8], [6.0, 31.8], [2.6, 31.2], [1.6, 28.0], [1.8, 24.0]], edge: 0.2}
+  - {kind: road, render: street_earth, name: village lane, width: 2.6, curve: [[6.0, 18.4], [6.0, 20.6], [6.0, 24.2], [7.2, 26.6], [10.0, 27.4], [14.0, 27.6], [18.0, 27.9], [23.0, 27.6], [26.0, 27.0], [29.6, 27.0]]}
+  - {kind: road, render: street_earth, name: plaza lane, width: 2.7, curve: [[23.5, 22.4], [23.5, 24.4], [24.4, 26.4], [26.0, 27.0]]}
+  - {kind: trail, name: ruin trail, width: 2.9, curve: [[30.4, 27.0], [33.6, 27.0], [36.2, 25.8], [37.5, 23.4], [38.0, 20.0], [38.4, 16.4], [39.6, 13.6], [40.5, 11.6]]}
+  - {kind: trail, name: bridge trail, width: 1.2, curve: [[33.6, 11.5], [36.0, 11.4], [38.4, 11.0]]}
+  - {kind: trail, name: bridge path west, width: 1.2, curve: [[26.8, 11.5], [29.0, 11.5], [31.4, 11.5]]}
+  # river, ford and banks
+  - {kind: water_deep, render: river, name: river, width: 3, curve: [[33.4, -1.5], [32.9, 4], [32.5, 11.5], [32.1, 15.5], [31.5, 18.5], [30.7, 23], [30.0, 27], [29.4, 31], [29.0, 35.5]]}
+  - {kind: water_deep, render: channel, name: channel, width: 2, within: river, curve: [[33.4, -1.5], [33.0, 4], [32.4, 11.5], [32.1, 15.5], [31.4, 18.5], [30.8, 23], [30.0, 27], [29.4, 31], [29.0, 35.5]]}
+  - {kind: water_shallow, render: ford, name: ford, within: river, poly: [[28.0, 25.9], [32.0, 25.9], [32.0, 28.1], [28.0, 28.1]], edge: 0.08}
+  - {kind: reeds, render: reeds, name: reeds, blobs: [{center: [30.6, 5.0], radius: [0.7, 1.8]}, {center: [34.9, 8.2], radius: [0.6, 1.4]}, {center: [33.7, 18.8], radius: [0.7, 2.0]}, {center: [28.7, 22.4], radius: [0.7, 1.4]}, {center: [27.4, 31.4], radius: [0.7, 1.6]}]}
+  - {kind: water_shallow, render: pool, name: caiman pool, poly: [[40.5, 25.2], [41.6, 24.1], [43.2, 24.0], [44.4, 24.7], [44.3, 26.1], [43.0, 26.9], [41.4, 26.6]], edge: 0.12}
+  - {kind: reeds, render: reeds, name: pool reeds, blobs: [{center: [44.8, 24.6], radius: [0.8, 1.2]}, {center: [40.4, 27.2], radius: [1.2, 0.55]}]}
+  # fields
+  - {kind: field, render: milpa, name: milpa, rects: [R30-W34], edge: 0.06}
+  # white causeways, plaza and pyramid terrace
+  - {kind: road, render: causeway, name: causeway, rects: [A16-L18, H10-I15], edge: 0}
+  - {kind: stone_floor, render: plaza, name: sinkhole court, rect: C7-I9, slab: 0.6, edge: 0}
+  - {kind: stone_floor, render: plaza, name: plaza, rect: M9-AA22, edge: 0}
+  - {kind: stone_floor, render: terrace, name: pyramid terrace, rect: Q7-W12, courses: 3, tread: 0.17, edge: 0}
+  - {kind: stone_floor, render: terrace, name: dance platform, rect: N19-O20, courses: 2, tread: 0.13, edge: 0}
+  # east bank: old temple court and its fallen terraces
+  - {kind: stone_floor, render: flagstones, name: lost court, poly: [[38.2, 9.0], [42.9, 9.0], [42.8, 11.6], [41.6, 12.0], [38.1, 11.9]], tone: limestone, slab: 0.62, edge: 0.05}
+  - {kind: rubble, render: ruin_terrace, name: fallen terrace, rects: [AL5-AL9, AM5-AO5, AR6-AR10, AQ12-AR12, AL13-AM13], edge: 0.12}
+  - {kind: rubble, render: ruin_terrace, name: old wall, rects: [AJ14-AL14, AJ15-AJ16, AO18-AQ18, AI22-AI24, AN20-AP20], edge: 0.12}
+  - {kind: rubble, render: ruin_terrace, name: gate ruins, rects: [B13-B15, B19-B20], edge: 0.12}
+
+elevation:
+  - {area: M9-AA22, height: 5, bank: 1, label: "Plaza +5 ft"}
+  - {area: Q7-W12, height: 15, bank: 1, label: "Pyramid terrace +15 ft"}
+  - {area: C7-I9, height: 5, bank: 1, label: "Sinkhole court +5 ft"}
+spot_heights:
+  - {at: G17, text: "+5"}
+  - {at: I12, text: "+5"}
+  - {at: W19, text: "+5"}
+  - {at: R11, text: "+15"}
+  - {at: J27, text: "0"}
+  - {at: W25, text: "0"}
+  - {at: AO12, text: "+5"}
+  - {at: AF22, text: "-5"}
+  - {at: AG4, text: "-5"}
+soundings:
+  - {at: [32.8, 6.6], text: "10 ft"}
+  - {at: [32.0, 16.0], text: "9 ft"}
+  - {at: [30.0, 26.6], text: "2 ft"}
+  - {at: [29.4, 31.4], text: "8 ft"}
+current:
+  - [[33.0, 2.0], [32.8, 5.4]]
+  - [[31.4, 20.0], [30.8, 23.4]]
+  - [[29.6, 29.6], [29.2, 32.6]]
+
+wildlife:
+  - {type: heron, at: [28.8, 24.2], rot: 30}
+  - {type: fish, at: [32.6, 9.0], rot: 1.5, n: 3}
+  - {type: fish, at: [29.4, 30.2], rot: 1.6, n: 4}
+
+buildings:
+  # ceremonial plaza
+  - {key: jungle_step_pyramid, issue: 121, col: S, row: 8, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_sun_altar, issue: 122, col: T, row: 17, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 1.0, open: true}]}
+  - {key: jungle_observatory, issue: 123, col: N, row: 10, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 0.98}]}
+  - {key: jungle_ball_court, issue: 124, col: T, row: 21, w: 3, h: 2, front: s, doors: [{side: w, offset: 0, at: 1.0, open: true}]}
+  - {key: jungle_palace, issue: 125, col: Z, row: 13, w: 3, h: 2, rot: 90, front: w, doors: [{side: w, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_skull_rack, issue: 126, col: P, row: 21, w: 2, h: 1, front: n, doors: [{side: n, offset: 0, at: 1.0, open: true}]}
+  # sinkhole precinct
+  - {key: jungle_sacred_pool, issue: 133, col: D, row: 4, w: 3, h: 3, front: n, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_shaman_hut, issue: 138, col: C, row: 11, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.98}]}
+  # gate and watch
+  - {key: jungle_stone_gate, issue: 136, col: B, row: 16, w: 3, h: 1, rot: 90, front: w, doors: [{side: w, offset: 1, at: 1.5, open: true}, {side: e, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_watch_platform, issue: 137, col: AA, row: 25, w: 1, h: 1, front: s, doors: [{side: s, offset: 0, at: 0.5, open: true}]}
+  # dwellings and crafts
+  - {key: jungle_thatch_house, copy: 1, issue: 127, col: C, row: 21, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 0.98}]}
+  - {key: jungle_thatch_house, copy: 2, issue: 127, col: C, row: 25, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 0.98}]}
+  - {key: jungle_thatch_house, copy: 3, issue: 127, col: D, row: 30, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.98}]}
+  - {key: jungle_thatch_house, copy: 4, issue: 127, col: H, row: 30, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 0.98}]}
+  - {key: jungle_long_house, issue: 128, col: I, row: 21, w: 3, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.67}, {side: s, offset: 2, at: 2.3}]}
+  - {key: jungle_market, issue: 130, col: N, row: 25, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}, {side: n, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_cacao_house, issue: 131, col: T, row: 25, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.87}]}
+  - {key: jungle_feather_worker, issue: 132, col: N, row: 30, w: 2, h: 2, front: n, doors: [{side: n, offset: 0, at: 1.0}]}
+  # river
+  - {key: jungle_canoe_landing, issue: 135, col: AB, row: 19, w: 3, h: 1, front: n, doors: [{side: w, offset: 0, open: true}]}
+  - {key: jungle_rope_bridge, issue: 134, col: AF, row: 12, w: 3, h: 1, front: s, doors: [{side: w, offset: 0, open: true}, {side: e, offset: 0, open: true}]}
+  # east bank
+  - {key: jungle_lost_temple, issue: 139, col: AN, row: 7, w: 3, h: 3, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  - {key: jungle_stone_head, issue: 140, col: AK, row: 17, w: 1, h: 1, front: s, solid: true}
+  - {key: jungle_tree_shelter, issue: 129, col: AN, row: 22, w: 1, h: 1, front: w, doors: [{side: w, offset: 0, at: 0.5}]}
+
+auto_dressing: false
+dressing:
+  # causeway and gate
+  - {prop: stone_brazier, at: [2.6, 15.4], on_road: true}
+  - {prop: stone_brazier, at: [2.6, 17.6], on_road: true}
+  - {prop: jaguar_statue, at: [11.4, 15.4], rot: 0, on_road: true}
+  - {prop: jaguar_statue, at: [11.4, 17.6], rot: 180, on_road: true}
+  - {prop: handcart, at: [7.6, 17.4], rot: 8, on_road: true}
+  # plaza
+  - {prop: stone_brazier, at: [17.4, 12.6], on_road: true}
+  - {prop: stone_brazier, at: [21.6, 12.6], on_road: true}
+  - {prop: stone_brazier, at: [17.4, 15.5], on_road: true}
+  - {prop: stone_brazier, at: [22.6, 15.5], on_road: true}
+  - {prop: stone_brazier, at: [17.4, 18.5], on_road: true}
+  - {prop: stone_brazier, at: [22.6, 18.5], on_road: true}
+  - {prop: jaguar_statue, at: [24.5, 12.4], rot: 90, on_road: true}
+  - {prop: jaguar_statue, at: [24.5, 14.6], rot: 90, on_road: true}
+  - {prop: incense_burner, at: [18.4, 14.5], on_road: true}
+  - {prop: incense_burner, at: [21.6, 14.5], on_road: true}
+  - {prop: incense_burner, at: [16.5, 7.5], on_road: true}
+  - {prop: incense_burner, at: [22.4, 7.5], on_road: true}
+  - {prop: stone_brazier, at: [16.6, 11.3], on_road: true}
+  - {prop: stone_brazier, at: [22.4, 11.3], on_road: true}
+  - {prop: offerings, at: [18.4, 16.6], rot: 90, on_road: true}
+  - {prop: offerings, at: [21.6, 17.4], rot: 90, on_road: true}
+  - {prop: offerings, at: [18.5, 11.5], on_road: true}
+  - {prop: jars, at: [26.4, 11.4], on_road: true}
+  - {prop: produce_crates, at: [25.5, 16.5], on_road: true}
+  - {prop: sacks, at: [26.4, 17.5], on_road: true}
+  - {prop: drum, at: [23.5, 20.4], on_road: true}
+  - {prop: drum, at: [24.5, 20.5], rot: 20, on_road: true}
+  - {prop: skull_heap, at: [17.5, 20.5], on_road: true}
+  - {prop: feather_line, at: [25.4, 9.5], on_road: true}
+  - {prop: clan_flag, at: [9.6, 17.6], color: "#b8513a", on_road: true}
+  - {prop: clan_flag, at: [9.6, 15.4], color: "#b8513a", on_road: true}
+  - {prop: clan_flag, at: [5.4, 17.6], color: "#3f9384", on_road: true}
+  - {prop: clan_flag, at: [5.4, 15.4], color: "#3f9384", on_road: true}
+  - {prop: rug, at: [22.5, 19.5], rot: 0, on_road: true}
+  - {prop: market_booth, at: [24.4, 17.9], on_road: true}
+  - {prop: market_booth, at: [25.6, 19.6], on_road: true}
+  - {prop: feather_line, at: [14.0, 19.5], on_road: true}
+  - {prop: drum, at: [14.5, 18.6], rot: 15, on_road: true}
+  - {prop: drum, at: [13.6, 18.6], on_road: true}
+  - {prop: feather_line, at: [13.4, 8.5], on_road: true}
+  # sinkhole court
+  - {prop: incense_burner, at: [2.6, 6.6], on_road: true}
+  - {prop: incense_burner, at: [6.5, 6.6], on_road: true}
+  - {prop: offerings, at: [5.6, 7.5], on_road: true}
+  - {prop: offerings, at: [3.4, 7.6], on_road: true}
+  - {prop: jaguar_statue, at: [8.5, 6.6], on_road: true}
+  - {prop: flower_patch, at: [8.4, 5.4], r: 0.4}
+  - {prop: kitchen_garden, at: [4.6, 10.8], rot: 90}
+  - {prop: jars, at: [2.5, 12.5]}
+  - {prop: feather_line, at: [3.6, 12.6]}
+  - {prop: hammock, at: [5.5, 12.6], rot: 70}
+  # houses
+  - {prop: hearth, at: [4.6, 22.6]}
+  - {prop: hammock, at: [2.8, 22.8]}
+  - {prop: maize_rack, at: [2.8, 19.5]}
+  - {prop: jars, at: [4.5, 19.6]}
+  - {prop: hearth, at: [4.6, 27.4]}
+  - {prop: jars, at: [2.4, 26.6]}
+  - {prop: maize_rack, at: [2.8, 27.5]}
+  - {prop: woodpile, at: [2.6, 23.5]}
+  - {prop: kitchen_garden, at: [2.4, 29.0], rot: 90}
+  - {prop: hammock, at: [6.0, 30.6], rot: 90}
+  - {prop: hearth, at: [5.6, 28.4]}
+  - {prop: maize_rack, at: [9.6, 30.4], rot: 90}
+  - {prop: jars, at: [9.5, 28.6], on_road: true}
+  - {prop: chickens, at: [8.4, 24.4], n: 5}
+  - {prop: hearth, at: [9.5, 23.4]}
+  - {prop: hammock, at: [11.5, 23.6], rot: 80}
+  - {prop: maize_rack, at: [8.6, 19.6]}
+  - {prop: produce_crates, at: [11.4, 21.4]}
+  # market, crafts, fields
+  - {prop: produce_crates, at: [12.4, 24.6]}
+  - {prop: jars, at: [12.5, 25.6]}
+  - {prop: sacks, at: [16.5, 24.6]}
+  - {prop: produce_crates, at: [16.5, 25.6]}
+  - {prop: rug, at: [13.4, 23.5]}
+  - {prop: rug, at: [16.4, 23.4], rot: 8}
+  - {prop: market_booth, at: [18.5, 23.6]}
+  - {prop: market_booth, at: [20.6, 23.5]}
+  - {prop: handcart, at: [11.5, 26.0], rot: 160, on_road: true}
+  - {prop: drying_rack, at: [21.6, 25.6], rot: 90}
+  - {prop: sacks, at: [18.5, 26.5]}
+  - {prop: feather_line, at: [15.6, 30.4], rot: 90}
+  - {prop: feather_line, at: [12.4, 29.6], rot: 90}
+  - {prop: jars, at: [11.6, 31.0]}
+  - {prop: maize_rack, at: [16.5, 29.5], rot: 90}
+  - {prop: sacks, at: [22.5, 28.6], on_road: true}
+  - {prop: scarecrow, at: [19.6, 31.6], over_blocked: true}
+  # river
+  - {prop: canoe, at: [30.9, 20.4], rot: 96}
+  - {prop: canoe, at: [32.6, 13.9], rot: 84}
+  - {prop: canoe, at: [28.4, 20.5], rot: 80}
+  - {prop: fishing_net, at: [28.5, 17.4]}
+  - {prop: fish_rack, at: [28.4, 16.6]}
+  - {prop: signpost, at: [27.5, 25.5]}
+  # wild plants
+  - {prop: broadleaf, at: [10.5, 8.6]}
+  - {prop: bromeliad, at: [11.4, 10.4]}
+  - {prop: broadleaf, at: [11.4, 14.4]}
+  - {prop: bromeliad, at: [6.5, 14.5]}
+  - {prop: broadleaf, at: [14.6, 7.3]}
+  - {prop: bromeliad, at: [24.6, 7.3]}
+  - {prop: broadleaf, at: [27.6, 9.6]}
+  - {prop: broadleaf, at: [26.6, 29.6]}
+  - {prop: bromeliad, at: [35.4, 12.6]}
+  - {prop: broadleaf, at: [36.5, 13.4]}
+  - {prop: broadleaf, at: [39.5, 24.4]}
+  - {prop: bromeliad, at: [35.5, 24.4], on_road: true}
+  - {prop: broadleaf, at: [33.6, 25.2]}
+  - {prop: bromeliad, at: [43.5, 14.5]}
+  - {prop: fallen_giant, at: [34.6, 28.6], rot: 12}
+  - {prop: fallen_giant, at: [41.0, 21.4], rot: -20}
+  - {prop: macaw, at: [28.6, 9.6], rot: 30, over_blocked: true}
+  - {prop: macaw, at: [29.4, 10.4], rot: 15, over_blocked: true}
+  - {prop: macaw, at: [10.4, 19.0], rot: 200, over_blocked: true}
+  # east bank
+  - {prop: skull_heap, at: [38.6, 9.6], on_road: true}
+  - {prop: bones, at: [42.4, 9.6], on_road: true}
+  - {prop: fallen_block, at: [39.5, 9.5], on_road: true}
+  - {prop: offerings, at: [36.4, 17.6]}
+  - {prop: bones, at: [40.6, 23.6]}
+  - {prop: campfire_pit, at: [39.5, 22.6]}
+  - {prop: bedroll, at: [40.4, 22.5]}
+
+features:
+  - {name: gate passage, type: none, rect: B17, passable: true}
+  - {name: rope bridge deck, type: none, rect: AF12-AH12, passable: true}
+  - {name: terrace steps, type: steps, rect: S13-U13, down: s, treads: 6, tone: limestone, passable: true}
+  - {name: plaza south steps, type: steps, rect: W23-Y23, down: s, treads: 5, tone: limestone, passable: true}
+  - {name: causeway steps, type: steps, rect: F19-G19, down: s, treads: 5, tone: limestone, passable: true}
+  - {name: landing steps, type: steps, rect: AA19, down: e, treads: 5, tone: limestone, passable: true}
+  - {name: bridge steps, type: steps, rect: AB12, down: e, treads: 5, tone: limestone, passable: true}
+  - {name: sun inlay, type: inlay, style: sun, center: [20, 17], radius: 2.3}
+  - {name: plaza stelae, type: stela, at: [[14.5, 13.5], [16.5, 13.5], [23.5, 10.5], [12.8, 17.6], [13.4, 14.9]]}
+  - {name: ruin stelae, type: stela, at: [[39.4, 12.5], [35.5, 10.4]], rot: 8}
+  - {name: great ceibas, type: ceiba, radius: 2.1, at: [[10.5, 3.5], [41.5, 17.5], [34.5, 4.5]], cells: [K4, AP18, AI5], blocks: true, cover: three-quarters}
+  - {name: village ceiba, type: ceiba, radius: 1.8, at: [[24.5, 30.5]], cells: [Y31], blocks: true, cover: three-quarters}
+  - {name: cacao grove, type: planted, style: cacao, radius: 0.55, pit: none, at: [[25.4, 22.9], [26.6, 22.8], [27.6, 23.4], [27.7, 24.6], [25.3, 24.1], [16.6, 30.6], [16.5, 31.7], [16.6, 32.7], [16.5, 33.6]]}
+  - {name: fruit trees, type: planted, style: orchard, radius: 0.65, pit: none, at: [[7.6, 23.3], [1.6, 23.0], [11.4, 28.9], [6.6, 32.4]]}
+  - {name: temple vines, type: vines, track: [[38.6, 9.4], [39.4, 10.6], [38.9, 11.6]]}
+  - {name: temple vines east, type: vines, track: [[42.6, 9.2], [42.0, 10.4], [42.6, 11.4]]}
+  - {name: terrace vines, type: vines, track: [[16.2, 6.4], [17.2, 6.9], [16.5, 8.4]]}
+  - {name: plaza vines, type: vines, track: [[12.2, 11.0], [12.5, 12.4], [12.2, 13.8]]}
+  - {name: plaza vines south, type: vines, track: [[13.0, 21.7], [14.6, 21.5], [16.4, 21.8]]}
+
+trees: {placement: free, crowns: jungle, spacing: 0.68, radius: [0.7, 1.25], conifer_share: 0.0, density: {forest_floor: 1.0, undergrowth: 0.3}, tries: 12}
+
+routes:
+  - {name: gate to the plaza for a Large creature, width: 2, kinds: [road, stone_floor], from: C16, to: N16}
+  - {name: Large route from the gate to the lost temple, width: 2, kinds: [road, stone_floor, trail, packed_earth, water_shallow], features: [plaza south steps], from: C16, to: AN11}
+  - {name: through the gate, width: 1, kinds: [road], features: [gate passage], from: A17, to: D17}
+  - {name: causeway to the sinkhole, width: 2, kinds: [road, stone_floor], from: H16, to: H7}
+  - {name: up to the pyramid, width: 2, kinds: [stone_floor], features: [terrace steps], from: S15, to: S11}
+  - {name: over the rope bridge, width: 1, kinds: [trail, stone_floor], features: [bridge steps, rope bridge deck], from: Y12, to: AM11}
+  - {name: causeway to the village, width: 2, kinds: [road, trail, packed_earth], features: [causeway steps], from: F17, to: K27}
+
+labels:
+  - {text: Pyramid of the Dawn, at: [19.5, 6.55], size: 16}
+  - {text: Sun Altar, at: [20.0, 18.5], size: 14}
+  - {text: Observatory, at: [14.0, 11.45], size: 14}
+  - {text: Ball Court, at: [20.5, 19.6], size: 14}
+  - {text: Palace, at: [26.0, 15.4], size: 16}
+  - {text: Skull Rack, at: [16.0, 21.5], size: 14}
+  - {text: Plaza of the Stelae, at: [14.9, 16.2], size: 20}
+  - {text: White Causeway, at: [7.0, 16.5], size: 18}
+  - {text: Stone Gate, at: [1.6, 14.6], size: 14}
+  - {text: Sacred Sinkhole, at: [4.5, 2.5], size: 16}
+  - {text: Shaman, at: [3.0, 9.65], size: 14}
+  - {text: Longhouse, at: [9.6, 22.4], size: 14}
+  - {text: Market, at: [14.5, 26.5], size: 15}
+  - {text: Cacao House, at: [20.2, 27.25], size: 14}
+  - {text: Feather Worker, at: [14.0, 31.6], size: 14}
+  - {text: Milpa, at: [20.0, 32.0], size: 16}
+  - {text: Canoe Landing, at: [28.5, 19.4], size: 14}
+  - {text: Rope Bridge, at: [32.5, 12.5], size: 14}
+  - {text: Ford, at: [30.0, 28.5], size: 15}
+  - {text: Watch, at: [26.5, 23.7], size: 14}
+  - {text: Serpent River, at: [30.9, 23.4], size: 18, angle: 90}
+  - {text: Lost Temple, at: [40.5, 5.6], size: 18}
+  - {text: Stone Head, at: [36.5, 15.6], size: 14}
+  - {text: Tree Shelter, at: [40.0, 20.6], size: 14}
+  - {text: Caiman Pool, at: [42.4, 25.4], size: 14}
+
+lighting:
+  ambient: dark
+  lights:
+    - {at: [2.6, 15.4], bright: 2, dim: 4}
+    - {at: [2.6, 17.6], bright: 2, dim: 4}
+    - {at: [17.4, 12.6], bright: 3, dim: 6}
+    - {at: [21.6, 12.6], bright: 3, dim: 6}
+    - {at: [17.4, 15.5], bright: 3, dim: 6}
+    - {at: [22.6, 15.5], bright: 3, dim: 6}
+    - {at: [17.4, 18.5], bright: 3, dim: 6}
+    - {at: [22.6, 18.5], bright: 3, dim: 6}
+    - {at: [16.6, 11.3], bright: 2, dim: 5}
+    - {at: [22.4, 11.3], bright: 2, dim: 5}
+    - {at: [2.6, 6.6], bright: 0, dim: 3}
+    - {at: [6.5, 6.6], bright: 0, dim: 3}
+    - {at: [4.6, 22.6], bright: 2, dim: 4}
+    - {at: [4.6, 27.4], bright: 2, dim: 4}
+    - {at: [5.6, 28.4], bright: 1, dim: 3}
+    - {at: [9.5, 23.4], bright: 2, dim: 4}
+    - {at: [39.5, 22.6], bright: 2, dim: 4}
+  note: "Night: braziers light the plaza and the gate, hearths burn between the houses. The river, the undergrowth and the east bank are dark except for one camp fire at the tree shelter."
+light: {vignette: 0.26}
+
+layout:
+  cartouche: AJ1-AT3
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: H12-I15, text: "Undergrowth is difficult terrain and lightly obscures: you can try to hide in it."}
+    - {near: S13-U13, text: "The pyramid terrace is 10 ft above the plaza: use the steps, or climb the wall."}
+    - {near: AF12-AH12, text: "The rope bridge is 1 square wide; it sways, so ask before you run on it."}
+    - {near: AC27-AF28, text: "The ford is the only place where a Large creature can cross on foot. It is difficult terrain."}
+    - {near: AO18-AQ18, text: "A ceiba trunk gives three-quarters cover (+5 AC and Dexterity saves)."}
+
+secrets:
+  - {id: S1, at: U9, text: "Pyramid of the Dawn: the third riser on the east side turns on a pivot (DC 15 Intelligence, Investigation). Behind it a passage 1 square wide leads to the burial chamber under the stairs, with a jade mask and a sealed stone coffin."}
+  - {id: S2, at: E5, text: "Sacred sinkhole: 20 ft down, a ledge opens into a flooded passage (DC 13 Strength, Athletics, to swim it in one breath). It comes up in the crypt of the lost temple (S3)."}
+  - {id: S3, at: AO8, text: "Lost temple: the floor stone before the idol lifts (DC 16 Wisdom, Perception). A shaft leads 20 ft down to the crypt and the mouth of the flooded passage."}
+  - {id: T1, at: T12, text: "Dart plate on the terrace before the pyramid door. DC 14 Wisdom (Perception) to see it; +5 to hit, 1d4 piercing and DC 11 Constitution or poisoned for 1 minute. Priests step over it."}
+  - {id: T2, at: AO11, text: "Rotten paving over a pit, 10 ft deep, in the court of the lost temple. DC 12 Dexterity save or fall: 1d6 bludgeoning."}
+  - {id: T3, at: AL20, text: "Hunter's snare across the trail. DC 13 Wisdom (Perception) to see it, DC 12 Dexterity save or restrained; DC 12 Strength to break free."}
+
+encounters:
+  - {key: lizardfolk, at: AI26}
+  - {key: lizardfolk, at: AJ28}
+  - {key: lizardfolk, at: AH30}
+  - {key: panther, at: AL11}
+  - {key: vine_blight, at: AK12}
+  - {key: vine_blight, at: AR14}
+  - {key: mummy, at: AO13}
+  - {key: cultist, at: AM12}
+  - {key: cultist, at: AQ11}
+  - {key: crocodile, at: AN27}
+  - {key: human_druid, at: D10}
+  - {key: merchant, at: O28}
+  - {key: couatl, at: T15}
+party:
+  - {id: P, at: C17}
+encounter_text: >-
+  The stolen dawn. The party (P) comes through the gate on the morning of the sun feast. The feathered guardian of the
+  plaza waits at the altar: two cultists carried the jade sun disk over the river in the night, and without it the feast
+  cannot begin. Three lizardfolk hold the ford for them; the rope bridge is free but creaks, and the panther hears it.
+  At the lost temple the cultists wake a mummy with the disk. The shaman at the sinkhole knows the flooded passage (S2)
+  that comes up behind them. If the disk is back on the altar before noon, the guardian answers one question truthfully.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_jungle.yaml",
+#  "items": [
+#   {"id": "maps:village_jungle", "name": "City Under the Ceibas", "kind": "map", "preview": "dnd-maps/previews/village_jungle_player.png", "description": "A living temple city on the white causeway, with older ruins across the river", "uses": {"detail:couatl": 1, "detail:crocodile": 1, "detail:cultist": 2, "detail:human_druid": 1, "detail:lizardfolk": 3, "detail:merchant": 1, "detail:mummy": 1, "detail:panther": 1, "detail:vine_blight": 2, "village:jungle_ball_court": 1, "village:jungle_cacao_house": 1, "village:jungle_canoe_landing": 1, "village:jungle_feather_worker": 1, "village:jungle_long_house": 1, "village:jungle_lost_temple": 1, "village:jungle_market": 1, "village:jungle_observatory": 1, "village:jungle_palace": 1, "village:jungle_rope_bridge": 1, "village:jungle_sacred_pool": 1, "village:jungle_shaman_hut": 1, "village:jungle_skull_rack": 1, "village:jungle_step_pyramid": 1, "village:jungle_stone_gate": 1, "village:jungle_stone_head": 1, "village:jungle_sun_altar": 1, "village:jungle_thatch_house": 4, "village:jungle_tree_shelter": 1, "village:jungle_watch_platform": 1},
+#    "tags": {
+#     "environment": ["jungle", "ruins", "urban"]}}
+#  ]}
+# ///

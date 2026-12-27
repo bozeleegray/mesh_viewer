@@ -15,6 +15,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import G, D, U, box, cyl, cyl_x, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, lashing, round_pile
 from village.palisade import _log
 from village.swamp import WATER, lily_pad, reeds, water_plate
@@ -107,6 +108,7 @@ def _segment(seed, skulls):
     return U(parts) ^ box(-HX, HX, -HX, HX, 0, 100)
 
 
+@make_room(("deck", "base"), reach=1.0)
 def palisade_gate(seed=309):
     """Spiked Palisade Gate (3x1): a gate on stilts in a sharpened-stake palisade. Middle square: a
     boardwalk deck (separate print, on the pins of four braced log piles) passes between two tall
@@ -128,7 +130,7 @@ def palisade_gate(seed=309):
     plate = water_plate(1, 1, rng, piles=[] if config.FDM else [(x, y, PR) for x, y in pile_xy])
     piles = [round_pile(x, y, 0.6, Z_P, PR, rng) for x, y in pile_xy]
     feet = [footing(x, y, WATER, PR, rng) for x, y in pile_xy]
-    braces = [cross_brace((-6.5, y), (6.5, y), 3.6, Z_P - 1.2, PR) for y in (-7.0, 7.0)]
+    braces = [cross_brace((-6.5, y), (6.5, y), 3.6, Z_P - fdm_pick(1.2, 1.6), PR) for y in (-7.0, 7.0)]
     z_lin = top + 35.0                  # lintel axis: the opening is 33.4 mm clear above the deck
     gh = z_lin + 7.0                    # gatepost sawn height before the point
     posts, deco = [], []

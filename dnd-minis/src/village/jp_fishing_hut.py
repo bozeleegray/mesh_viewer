@@ -14,6 +14,7 @@ from village.coast_kit import hanging_fish, wall_net
 from village.jp_farmhouse import _lattice, _pits
 from village.swamp_walks import _net
 from village.vkit import FLOOR, T, D, U, bevel_plate, box, cyl, cyl_x, on_face, prism, rod, walls
+from village.vkit_fit import make_room
 from village.vkit_hip import hip_roof
 
 ZW, ZS, SHORE = 1.2, 2.4, -6.0         # water surface, sand top, sand front edge (y)
@@ -114,6 +115,7 @@ def _fish_basket(x, y, rng):
     return U(parts)
 
 
+@make_room(("walls", "roof"))
 def jp_fishing_hut(seed=248):
     rng = np.random.default_rng(seed)
     # ---- water plate with drifting ripples

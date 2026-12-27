@@ -26,6 +26,7 @@ from village.hell_kit import ball, basalt_face, chain, chained_figure, corner_ir
 from village.jungle_ceremonial import skull
 from village.ud_outskirts import shackles
 from village.vkit import CLEAR, D, G, T, U, box, cyl, cyl_y, on_face, prism, rod
+from village.vkit_fit import make_room
 from village.vkit_arch import arch_cut, springing, voussoirs
 from village.vkit_organic import chain as limb
 
@@ -455,6 +456,7 @@ def tower_platform(rng, stair, dress):
     return U([m] + add + dress) ^ box(-hp, hp, -hp, hp, Z2, 200)
 
 
+@make_room(("library", "platform"))
 def summoning_tower(seed=235):
     rng = np.random.default_rng(seed)
     st = stair_solids()

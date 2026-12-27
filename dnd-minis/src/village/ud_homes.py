@@ -13,6 +13,7 @@ from village.ud_kit import (PH, ball, basket, bed, bracket, cabinet, cave_plate,
                             glow_lamp, hearth, lancet, lathe, morel, polar, portal, puffball, rock, room, seat_cut, seat_plug,
                             small_spire, spider, spire, stool, table, toadstool, trumpet, turn, urn, web_panel)
 from village.vkit import D, U, box, cyl, cyl_y, face_len, on_face, pointed_shape, rod, stone_texture
+from village.vkit_fit import make_room
 from village.vkit_arch import column
 
 
@@ -36,6 +37,7 @@ def path(pts, rng, z=PH, r=(1.9, 2.7)):
 
 
 # ------------------------------------------------------------------ Stalagmite House
+@make_room(("upper", "cap"))
 def stalagmite_house(seed=100):
     """Stalagmite House (#100), 2x2. Pieces: ground, upper, cap."""
     rng = np.random.default_rng(seed)
@@ -250,6 +252,7 @@ def _rack(x, y, z, ang):
     return turn(U(m), x, y, ang)
 
 
+@make_room(("base", "east_cap"), ("great_chamber", "great_cap"))
 def noble_house(seed=102):
     """Noble House Spire (#102), 3x3. Pieces: base, great_chamber, great_cap, west_cap, east_cap."""
     rng = np.random.default_rng(seed)

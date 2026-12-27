@@ -16,6 +16,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.vkit import G, T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, rod
+from village.vkit_fit import make_room
 from village.stilts import cross_brace, footing, handrail, ladder, lashing, plank_platform, round_pile
 from village.swamp import WATER, _hearth, _jar, _reed_mat, _ridge_bands, _wattle_house, lily_pad, reeds, water_plate
 from village.swamp_water import _bottle, _cabinet, _herb_bundle, _mushroom_string, _shelf_load, _toadstool
@@ -178,6 +179,7 @@ def _crow(s=1.0):
     return U(p)
 
 
+@make_room(("base", "hut"))
 def swamp_witch_hut(seed=298):
     """Crooked Witch's Hut (2x2): a wattle hut on six braced log piles in a water base, its walls
     leaning over towards the front-right and its reed-thatch roof slumped further to the right on a

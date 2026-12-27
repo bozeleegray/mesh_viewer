@@ -29,7 +29,12 @@ _HEX = {
     "gravel_dark": "#9d917a",
     "moss": "#7f9a4a",
     "fungus_glow": "#9fd3b4",
+    "alpine": "#b0ac84",
+    "islet": "#b0b06e",
+    "moss_floor": "#93a55c",
     # water
+    "water_murk": "#8ba08a",
+    "water_murk_deep": "#4d736f",
     "water_shallow": "#86bccc",
     "water_deep": "#4b86a6",
     "water_line": "#2f5f78",
