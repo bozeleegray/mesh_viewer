@@ -35,6 +35,7 @@ from village.capital_houses import (_balconette, _column_door, _pediment, bed, c
 from village.capital_kit import ZG
 from village.mtn_gatehouse import face_xf
 from village.vkit import FLOOR, T, D, U, box, cyl, floorboards, gable_roof, lip_frame, prism, rod
+from village.vkit_fit import make_room
 from village.vkit_masonry import masonry_walls
 
 G = 25.4
@@ -451,6 +452,7 @@ def roof(rng):
     return U([r, ped, rake, ocu] + dorm + stacks).translate((0, YC, 0))
 
 
+@make_room(("ground", "upper"), ("upper", "roof"))
 def manor(seed=221):
     rng = np.random.default_rng(seed)
     return {"ground": ground(rng), "upper": upper(rng), "roof": roof(rng)}

@@ -60,6 +60,10 @@ fn window_icon_loads() {
 }
 
 fn main() {
+    // The D&D Python programs call back for figures modeled in Rust (engine.rs sets DND_MODELS).
+    if std::env::args_os().nth(1).is_some_and(|a| a == "--dnd-model") {
+        std::process::exit(dnd_models::run(std::env::args().skip(2)));
+    }
     let arg = std::env::args_os().nth(1).map(PathBuf::from);
 
     let window = open_window().unwrap_or_else(|e| {

@@ -15,6 +15,7 @@ from manifold3d import Manifold
 from detailkit import config
 from detailkit.config import fdm_pick
 from village.vkit import G, D, U, box, cyl, rod
+from village.vkit_fit import make_room
 from village.stilts import lashing
 from village.swamp import WATER, _jar, lily_pad, reeds
 from village.swamp_walks import EDGE, _basket, _coil, _deck, _rope, _walk_base
@@ -80,6 +81,7 @@ def _mooring_post(x, y, z_top, rng):
     return U([post, cap, lashing(x, y, z_top - 4.0, r, turns=2)])
 
 
+@make_room(("deck_w", "base"), ("deck_m", "base"), ("deck_e", "base"), reach=1.0)
 def punt_dock(seed=300):
     """Punt Dock (3x1): a plank dock for flat-bottomed boats on twelve log piles along the back half of
     a water strip. The deck is three removable one-square modules at boardwalk height, each on the pins

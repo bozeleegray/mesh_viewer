@@ -1,0 +1,94 @@
+# D&D models in Rust
+
+Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
+this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+
+Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
+compiles the Manifold library.
+
+    cargo run --release -p dnd-models -- list
+    cargo run --release -p dnd-models -- build KEY [--draft] [--fdm] --out FILE
+
+| Path | Content |
+|---|---|
+| `src/models/KEY.rs` | one model each: `pub fn build(cfg: &Cfg) -> Result<Built>`. `build.rs` finds the files; there is no list to edit |
+| `src/kits/` | parts shared by several models; add new modules to `kits/mod.rs` |
+| `src/sdf.rs` | primitives, blends, `Field` |
+| `src/mesh.rs` | field to solid (marching cubes) |
+| `src/bases.rs` | beveled and textured bases |
+| `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
+| `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
+
+## Add a model
+
+1. Write `src/models/KEY.rs`. Millimeters, Z up, the figure faces -Y, x > 0 is its left side. A figure is one solid with
+   its base, its underside at z = 0: return `Ok(solid.into())`. A building returns named pieces in assembled position.
+2. Add the Python file with the description, `META`, `TAGS` and
+   `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
+   `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
+   `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
+3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+
+A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
+
+## Port a model
+
+1. Follow the original step by step: same numbers, same order of operations, same order of random draws.
+2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
+   use (`measure_height`; pass the numbers it needs through `Built::info`).
+3. Before removing Python code, search for imports of it. Many figures import helpers from other figures. Leave helpers
+   that Python files still use, and delete a Python kit when nothing imports it any more.
+4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:
+
+       python3 dnd-models/compare_port.py detailed.KEY
+       python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
+       python3 dnd-models/compare_port.py village.MODULE:BUILDER
+
+5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
+   file an issue; do not loosen the check.
+
+| Python | Rust |
+|---|---|
+| `ops += [("add", prim, k)]`, `"sub"` | `ops.push(add(prim, k))`, `sub(prim, k)` |
+| `Sphere`, `Ellipsoid`, `Cone`, `Ring`, `Func`, `Displace` | same names |
+| `Box` | `Cuboid` |
+| `Tube(pts, rs, exact=True)` | `Tube::new(&pts, &rs, true)` |
+| `f.add(prim, k)`, `f.sub(prim, k)`, `f.apply(prim, op, k)` | `f.add(prim, k)`, `f.sub(prim, k)` |
+| `field_from_ops(ops, h, pad)` | `Field::from_ops(&ops, h, pad)` |
+| `f.d = np.maximum(f.d, expression of X, Y, Z)` | `f.map(\|p, d\| d.max(expression of p))` |
+| `f.to_manifold()` | `f.to_solid()?` |
+| `config.vox(h)`, `r_feature`, `r_haft`, `fdm_min`, `fdm_pick`; `_tip` | `cfg.vox(h)`, ..., `cfg.pick`; `cfg.tip` |
+| `rot_matrix`, `_basis`, `_n(v)`, `R[:, i]` | `rot`, `basis`, `v.unit()`, `r.0[i]` |
+| `np.interp` | `interp` |
+| `np.random.default_rng(seed)`: `uniform`, `normal`, `choice` of one item | `Rng::new(seed)`: same values |
+| `spline(pts, n)` of `undead.py`, `catmull`, `_curve`; `Torus` of `folk.py` | `kits::undead::spline(&pts, n)`; `Ring` (unit axis) |
+| `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
+| `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
+| the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
+| `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
+| skull of `parts.py`, an open hand of either side, a screaming head | `kits::person` |
+| more of `human.py`: `boot_ops`, `mask_ops`, `surface_ring`, `add_strap`, `sleeve_folds`; its `Skirt`, `Blade`, `Inter`, `Plane` | `kits::pose`; `kits::prims` |
+| `bandit_kit.py`, `tricorn_ops`; `grip_ops` | `kits::bandit`; `kits::human` |
+| `folk.py`: dresses, cloth noise, bow, arrows, quiver, rabbits; `strip_along` of `tailor.py` | `kits::garb` |
+| `hunter.build` with another hat; `kobold.py`; `candy.py`; `loft.py`, `figkit.py` | `kits::hunter`; `kits::kobold`; `kits::candy`; `kits::loft` |
+| `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
+| `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
+| `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
+| `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
+| `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
+| `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
+| `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
+| `Noise2`, `Noise3`, `textured_base` | same values |
+
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
+(`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
+
+**Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
+`headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when
+both of its halves are ported.
+
+## Groups
+
+`python3 dnd-models/port_status.py` shows the progress of the seven groups, `port_status.py 3` what is left in group 3.
+The group follows from a file's folder, name and creature type.

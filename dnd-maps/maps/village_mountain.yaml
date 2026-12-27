@@ -1,0 +1,348 @@
+# Mountain Stone Town (issue #31): village map for the dnd-minis Mountain Stone Town set (#14).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9"; [x, y] = squares from the north-west corner.
+#
+# Three terraces step down from north to south: rows 1-9 (+30 ft), rows 11-21 (+15 ft), rows 23-34 (0 ft). Cliff bands
+# fill rows 10 and 22; the gorge fills columns T-V. Ways between the parts: two cliff stairs (L10, L22), the rope lift
+# (AF7 to AF23), the stone bridge (T16) and the plank bridge (T28).
+#
+# Buildings are drawn from the finished models (src/modelplan.py): `front` is the map side the model's front faces,
+# `at` the exact place of the door along its side, `open: true` an entrance without a door leaf.
+key: village_mountain
+title: Karrdun's Stair
+subtitle: Slate roofs, forge smoke and a beacon on three terraces above the gorge
+set: "dnd-maps (set of dnd-minis #14)"
+version: "1.0"
+date: "2026-12-26"
+issue: 31
+base: alpine
+
+terrain:
+  # the three terraces
+  - {kind: alpine, render: alpine, level: 2, name: upper terrace, rect: A1-AT9}
+  - {kind: alpine, render: alpine, level: 1, name: middle terrace, rect: A10-AT21}
+  - {kind: alpine, render: alpine, level: 0, name: lower terrace, rect: A22-AT34}
+  # snow that outlasts the summer
+  - {kind: snow, render: snow_patch, name: snow west, blobs: [{center: [6.2, 7.9], radius: [1.3, 0.6]}, {center: [1.3, 4.4], radius: [1.1, 1.5]}, {center: [14.9, 7.8], radius: [1.0, 0.6]}]}
+  - {kind: snow, render: snow_patch, name: snow east, blobs: [{center: [28.6, 2.4], radius: [1.5, 0.9]}, {center: [33.6, 2.6], radius: [1.9, 0.8]}, {center: [39.7, 6.2], radius: [1.2, 0.6]}, {center: [24.0, 8.0], radius: [0.9, 0.5]}]}
+  # cliffs: the mountain in the north and the two bands between the terraces, with gaps for the stairs
+  - {kind: cliff_band, render: cliff_band, name: north cliff, rects: [A1-S1, W1-AT1]}
+  - {kind: cliff_band, render: cliff_band, name: upper cliff, rects: [A10-K10, N10-S10, W10-AT10]}
+  - {kind: cliff_band, render: cliff_band, name: lower cliff, rects: [A22-K22, N22-S22, W22-AT22]}
+  # water
+  - {kind: water_shallow, render: tarn, name: tarn, poly: [[23.4, 3.4], [24.8, 2.9], [26.4, 3.2], [27.3, 4.2], [26.7, 5.5], [25.0, 6.1], [23.5, 5.6], [22.6, 4.6]]}
+  - {kind: hot_spring, render: tarn, hot: true, name: hot spring, poly: [[43.2, 11.5], [44.5, 11.4], [45.3, 12.2], [45.2, 13.4], [44.2, 14.0], [43.1, 13.6], [42.6, 12.5]]}
+  # rock
+  - {kind: crag, render: crag, name: beacon crag, blob: {center: [43.4, 7.15], radius: [2.3, 1.6], irregular: 0.16}}
+  - {kind: crag, render: crag, name: quarry, blob: {center: [31.2, 19.3], radius: [1.8, 1.3], irregular: 0.22}}
+  # roads: upper terrace
+  - {kind: trail, render: mountain_road, name: upper lane, width: 1.5, curve: [[3.6, 5.6], [8.0, 6.2], [12.4, 5.9], [17.2, 5.6]]}
+  - {kind: trail, render: mountain_road, name: stair head, width: 1.5, curve: [[12.5, 9.4], [12.4, 7.8], [12.2, 5.8]]}
+  - {kind: trail, render: mountain_road, name: tomb path, width: 1.1, curve: [[4.0, 3.0], [4.0, 5.8]]}
+  - {kind: trail, render: mountain_road, name: smelter path, width: 1.1, curve: [[12.5, 3.3], [12.5, 5.8]]}
+  - {kind: trail, render: mountain_road, name: dwelling path, width: 1.1, curve: [[16.8, 1.4], [16.8, 5.6]]}
+  - {kind: trail, render: mountain_road, name: pilgrim path, width: 1.2, curve: [[31.2, 8.5], [34.0, 8.5], [36.0, 7.2], [36.0, 6.2]]}
+  - {kind: trail, render: mountain_road, name: crag path, width: 1.0, curve: [[35.6, 7.7], [38.6, 7.9], [41.4, 8.4], [43.4, 8.4]]}
+  - {kind: trail, render: mountain_road, name: tarn path, width: 1.0, curve: [[31.6, 8.5], [28.6, 8.0], [26.4, 6.9]]}
+  # roads: middle terrace
+  - {kind: trail, render: mountain_road, name: high street, rects: [B15-S16, W15-AT16, L11-M21], edge: 0.1}
+  - {kind: trail, render: mountain_road, name: longhouse path, width: 1.2, curve: [[4.8, 12.6], [4.8, 14.4]]}
+  - {kind: trail, render: mountain_road, name: mead hall path, width: 1.3, curve: [[5.5, 15.6], [5.5, 17.2]]}
+  - {kind: trail, render: mountain_road, name: forge path, width: 1.4, curve: [[16.5, 12.6], [16.5, 14.4]]}
+  - {kind: trail, render: mountain_road, name: gemcutter path, width: 1.1, curve: [[24.6, 12.8], [24.6, 14.4]]}
+  - {kind: trail, render: mountain_road, name: mason path, width: 1.7, curve: [[28.0, 15.6], [28.0, 17.3]]}
+  - {kind: trail, render: mountain_road, name: cistern path, width: 1.1, curve: [[36.0, 12.8], [36.0, 14.4]]}
+  - {kind: trail, render: mountain_road, name: bathhouse path, width: 1.2, curve: [[41.0, 12.8], [41.0, 14.4]]}
+  - {kind: stone_floor, render: flag_yard, name: town square, rect: I14-O17, edge: 0.1}
+  # roads: lower terrace
+  - {kind: trail, render: mountain_road, name: pass road, rects: [W27-AT28, K27-S28, L23-M26], edge: 0.1}
+  - {kind: trail, render: mountain_road, name: farm lane, width: 1.3, curve: [[10.4, 27.1], [7.0, 26.9], [4.4, 26.9], [1.8, 27.4]]}
+  - {kind: trail, render: mountain_road, name: landing path, width: 1.4, curve: [[32.0, 23.6], [32.0, 26.4]]}
+  - {kind: trail, render: mountain_road, name: tower path, width: 1.1, curve: [[38.1, 24.8], [38.1, 26.4]]}
+  - {kind: trail, render: mountain_road, name: byre path, width: 1.2, curve: [[25.5, 30.8], [25.6, 27.8]]}
+  # terraced fields behind dry-stone walls
+  - {kind: field, render: terrace_field, crop: barley, name: field 1, rect: F24-I24}
+  - {kind: field, render: terrace_field, crop: cabbage, name: field 2, rect: F25-J25}
+  - {kind: field, render: terrace_field, crop: turnip, name: field 3, rect: B29-H29}
+  - {kind: field, render: terrace_field, crop: barley, name: field 4, rect: C30-J30}
+  - {kind: field, render: terrace_field, crop: fallow, name: field 5, rect: D31-I31}
+  # town wall from the gatehouse to the cliff and to the south edge
+  - {kind: town_wall, render: ashlar_wall, name: town wall, rects: [AP23-AP25, AP29-AP34]}
+  # the gorge cuts through all of it
+  - {kind: chasm, render: abyss, bottom: river, wall: 0.95, name: gorge, rect: T1-V34, edge: 0.14, depth: "60 ft deep", depth_at: [[20.5, 6.0], [20.5, 19.5], [20.5, 31.0]]}
+
+contours:
+  - {ft: 30, labels: 4, line: [[-1, 8.95], [47, 8.95]]}
+  - {ft: 15, labels: 4, line: [[-1, 20.95], [47, 20.95]]}
+spot_heights:
+  - {at: H7, text: "Upper terrace +30"}
+  - {at: X7, text: "Upper terrace +30"}
+  - {at: AN9, text: "+30"}
+  - {at: AS6, text: "Crag +38"}
+  - {at: H19, text: "Middle terrace +15"}
+  - {at: AI18, text: "Middle terrace +15"}
+  - {at: P31, text: "Lower terrace 0"}
+  - {at: AI31, text: "Lower terrace 0"}
+  - {at: U14, text: "Gorge floor -60"}
+  - {at: U25, text: "Gorge floor -60"}
+
+buildings:
+  # upper terrace west
+  - {key: mtn_tomb, issue: 366, col: D, row: 1, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: mtn_mine_entrance, issue: 350, col: I, row: 1, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.3, open: true}]}
+  - {key: mtn_smelter, issue: 351, col: M, row: 2, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.6}]}
+  - {key: mtn_cliff_dwelling, issue: 349, col: Q, row: 1, w: 2, h: 1, front: s, doors: [{side: s, offset: 0, at: 0.8}]}
+  # upper terrace east
+  - {key: mtn_lift_station, issue: 363, col: AF, row: 7, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.3, open: true}]}
+  - {key: mtn_shrine, issue: 356, col: AJ, row: 4, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  - {key: mtn_beacon, issue: 361, col: AR, row: 7, w: 1, h: 1, front: s, doors: [{side: s, offset: 0}]}
+  # between the terraces and over the gorge
+  - {key: mtn_cliff_stair, copy: 1, issue: 362, col: L, row: 10, w: 2, h: 1, front: s, doors: [{side: s, offset: 0, open: true}, {side: n, offset: 1, open: true}]}
+  - {key: mtn_cliff_stair, copy: 2, issue: 362, col: L, row: 22, w: 2, h: 1, front: s, doors: [{side: s, offset: 0, open: true}, {side: n, offset: 1, open: true}]}
+  - {key: mtn_stone_bridge, issue: 353, col: T, row: 16, w: 3, h: 1, front: s, doors: [{side: w, offset: 0, open: true}, {side: e, offset: 0, open: true}]}
+  # middle terrace west
+  - {key: mtn_longhouse, issue: 348, col: D, row: 12, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.85}]}
+  - {key: mtn_mead_hall, issue: 357, col: E, row: 18, w: 3, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.5}]}
+  - {key: mtn_forge_hall, issue: 352, col: P, row: 12, w: 3, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.46}]}
+  # middle terrace east
+  - {key: mtn_gemcutter, issue: 365, col: Y, row: 12, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 0.6}]}
+  - {key: mtn_masons_yard, issue: 358, col: AB, row: 18, w: 2, h: 2, front: n, doors: [{side: n, offset: 1, at: 1.0, open: true}]}
+  - {key: mtn_cistern, issue: 15, col: AJ, row: 12, w: 2, h: 2, front: s, doors: [{side: s, offset: 0, at: 1, open: true}]}
+  - {key: mtn_bathhouse, issue: 364, col: AO, row: 11, w: 2, h: 3, front: s, doors: [{side: s, offset: 0, at: 1}]}
+  # lower terrace
+  - {key: mtn_terrace_store, issue: 360, col: D, row: 25, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.5, open: true}]}
+  - {key: mtn_goat_byre, issue: 359, col: X, row: 31, w: 2, h: 2, front: e, doors: [{side: e, offset: 0, at: 0.94}]}
+  - {key: mtn_guard_tower, issue: 355, col: AL, row: 24, w: 2, h: 2, front: s, doors: [{side: s, offset: 1, at: 1.06}]}
+  # The issue gives AP26-AR27; across an east-west road the passage only lines up when the model is turned.
+  - {key: mtn_gatehouse, issue: 354, col: AP, row: 26, w: 3, h: 2, rot: 90, front: e, doors: [{side: e, offset: 1, open: true}, {side: w, offset: 1, open: true}]}
+
+auto_dressing: false
+dressing:
+  # upper terrace west: tomb, mine and smelter
+  - {prop: rune_stone, at: [2.4, 3.3], rot: 8}
+  - {prop: rune_stone, at: [5.6, 3.3], rot: -10}
+  - {prop: cold_brazier, at: [6.6, 2.4]}
+  - {prop: ore_cart, at: [9.4, 5.0], rot: 86, on_road: true}
+  - {prop: ore_pile, at: [6.5, 4.4]}
+  - {prop: ore_pile, at: [11.4, 2.6], r: 0.34}
+  - {prop: coal_pile, at: [14.6, 3.4]}
+  - {prop: ingots, at: [14.6, 4.4]}
+  - {prop: handcart, at: [10.6, 4.6], rot: -20}
+  - {prop: lumber_stack, at: [6.6, 1.9]}
+  - {prop: woodpile, at: [15.4, 2.6]}
+  - {prop: barrels, at: [18.4, 2.5]}
+  - {prop: laundry_line, at: [17.9, 4.4], rot: 12, length: 1.4}
+  - {prop: signpost, at: [13.6, 7.4]}
+  - {prop: cairn, at: [2.0, 7.4]}
+  - {prop: cairn, at: [17.6, 8.0]}
+  # upper terrace east: tarn, shrine and beacon
+  - {prop: rune_stone, at: [33.6, 5.6], rot: 12}
+  - {prop: rune_stone, at: [37.6, 5.6], rot: -8}
+  - {prop: pennant, at: [34.4, 4.0], rot: -8}
+  - {prop: pennant, at: [37.4, 3.9], rot: 6}
+  - {prop: cairn, at: [38.5, 8.6]}
+  - {prop: cairn, at: [22.7, 7.4]}
+  - {prop: bench, at: [28.5, 6.4], rot: 70}
+  - {prop: sacks, at: [33.6, 7.3]}
+  - {prop: produce_crates, at: [30.4, 7.4]}
+  - {prop: woodpile, at: [40.4, 7.3]}
+  # middle terrace west: square, halls and moot ring
+  - {prop: statue, at: [9.2, 14.0], on_road: true}
+  - {prop: trough, at: [14.4, 13.5], on_road: true}
+  - {prop: notice_board, at: [10.6, 16.5], on_road: true}
+  - {prop: bench, at: [8.5, 16.5], rot: 90, on_road: true}
+  - {prop: brazier, at: [14.5, 16.5], on_road: true}
+  - {prop: woodpile, at: [2.5, 12.0]}
+  - {prop: barrels, at: [7.5, 17.6]}
+  - {prop: barrels, at: [3.5, 18.4]}
+  - {prop: kitchen_garden, at: [7.6, 12.0], w: 1.7, h: 0.8}
+  - {prop: laundry_line, at: [2.4, 10.6], rot: 4, length: 1.6}
+  - {prop: coal_pile, at: [14.4, 11.5]}
+  - {prop: ingots, at: [18.5, 13.2]}
+  - {prop: weapon_rack, at: [18.5, 12.0], rot: 90}
+  - {prop: hay_bale, at: [8.6, 19.4]}
+  - {prop: handcart, at: [10.4, 19.2], rot: 30}
+  - {prop: campfire_pit, at: [16.0, 19.2]}
+  - {prop: archery_target, at: [1.6, 20.3]}
+  - {prop: training_dummy, at: [2.7, 19.7]}
+  - {prop: woodpile, at: [4.6, 20.4]}
+  # middle terrace east: workshops, cistern and baths
+  - {prop: produce_crates, at: [26.5, 12.3]}
+  - {prop: bench, at: [23.4, 12.6], rot: 90}
+  - {prop: stone_blocks, at: [26.4, 17.6]}
+  - {prop: stone_blocks, at: [29.6, 17.4], rot: 20}
+  - {prop: stone_blocks, at: [28.4, 20.4], rot: 8}
+  - {prop: ore_pile, at: [33.4, 20.1], r: 0.4}
+  - {prop: handcart, at: [26.4, 19.2], rot: 70}
+  - {prop: trough, at: [37.5, 13.5]}
+  - {prop: jars, at: [34.5, 13.4]}
+  - {prop: planter, at: [39.4, 13.4]}
+  - {prop: laundry_line, at: [38.4, 11.4], rot: -6, length: 1.6}
+  - {prop: woodpile, at: [39.4, 12.3]}
+  - {prop: bench, at: [42.5, 10.6], rot: 6}
+  - {prop: kitchen_garden, at: [37.0, 18.2], w: 1.8, h: 0.9}
+  - {prop: kitchen_garden, at: [39.4, 18.2], w: 1.8, h: 0.9}
+  - {prop: beehives, at: [41.6, 18.4]}
+  - {prop: orchard_tree, at: [36.4, 20.0]}
+  - {prop: orchard_tree, at: [38.4, 20.1]}
+  - {prop: orchard_tree, at: [40.4, 19.9]}
+  # lower terrace west: farm and stair foot
+  - {prop: beehives, at: [1.5, 24.4]}
+  - {prop: hay_bale, at: [2.4, 25.5]}
+  - {prop: scarecrow, at: [9.5, 23.5]}
+  - {prop: signpost, at: [13.6, 25.5]}
+  - {prop: sacks, at: [5.6, 25.6]}
+  - {prop: ore_cart, at: [14.6, 29.0], rot: 12}
+  - {prop: lumber_stack, at: [16.6, 24.4], rot: 6}
+  - {prop: stump, at: [15.0, 25.0]}
+  - {prop: woodpile, at: [17.6, 25.5]}
+  # lower terrace east: landing, byre and gate
+  - {prop: barrels, at: [30.4, 23.4]}
+  - {prop: produce_crates, at: [33.6, 23.6]}
+  - {prop: sacks, at: [33.5, 24.5]}
+  - {prop: goat, at: [29.4, 31.6], rot: 200}
+  - {prop: goat, at: [30.4, 30.4], rot: 150}
+  - {prop: goat, at: [29.7, 32.7], rot: 30}
+  - {prop: goat, at: [24.0, 29.4], rot: 170}
+  - {prop: goat, at: [30.5, 32.0], rot: 90}
+  - {prop: hay_bale, at: [23.6, 33.5]}
+  - {prop: trough, at: [27.4, 32.6]}
+  - {prop: bones, at: [28.5, 29.5]}
+  - {prop: weapon_rack, at: [36.4, 24.4], rot: 90}
+  - {prop: brazier, at: [40.4, 24.4]}
+  - {prop: brazier, at: [43.6, 24.4]}
+  - {prop: toll_barrier, at: [44.6, 25.5]}
+  - {prop: pennant, at: [43.6, 29.0], rot: 10}
+  - {prop: training_dummy, at: [36.4, 25.5]}
+  - {prop: signpost, at: [44.6, 29.0]}
+
+features:
+  - {name: upper stair, type: none, rect: L10-M10, passable: true}
+  - {name: lower stair, type: none, rect: L22-M22, passable: true}
+  - {name: stone bridge, type: none, rect: T16-V16, passable: true}
+  - {name: gate passage, type: none, rect: AP27-AQ27, passable: true}
+  - {name: plank bridge, type: plank_bridge, rect: T28-V28, passable: true}
+  - {name: plank bridge ends, type: bridge_ends, rect: T28-V28, passable: true}
+  - {name: lift landing, type: cable_landing, rect: AF23-AG24}
+  - {name: rope lift, type: cableway, from: [32.0, 8.6], to: [32.0, 22.7], pylons: [[32.0, 12.4], [32.0, 17.6]], basket: 0.62}
+  - {name: mine rails, type: rails, line: [[9.3, 2.1], [9.35, 4.0], [9.7, 5.6], [11.2, 6.1]]}
+  - {name: moot ring, type: ring_stones, radius: 0.32, at: [[14.6, 18.3], [16.0, 17.7], [17.4, 18.3], [17.8, 19.6], [16.9, 20.6], [15.1, 20.6], [14.2, 19.6]]}
+  - {name: paddock, type: rail_fence, line: [[22.6, 28.7], [31.6, 28.7], [31.6, 33.7], [22.7, 33.7]], gaps: [[0, 3], [1, 2], [1, 3]]}
+
+trees:
+  placement: free
+  conifer_share: 3.0
+  spacing: 0.86
+  radius: [0.6, 1.1]
+  clump_scale: 4.0
+  density: {alpine: 0.62}
+  clear: [A1-R5, B6-K7, W2-AT5, AE6-AT7, B11-R14, C17-H20, N17-R21, W11-AP14, Z17-AI20, AJ17-AP20, B24-E26, W29-AG34, AF23-AO26, AQ23-AT29]
+
+routes:
+  - {name: pass road from the gate to the gorge, width: 2, kinds: [trail], from: W27, to: AN27}
+  - {name: pass road through the gatehouse, width: 1, kinds: [trail], features: [gate passage], from: AT27, to: AN27}
+  - {name: plank bridge over the gorge, width: 1, kinds: [trail], features: [plank bridge], from: S28, to: W28}
+  - {name: lower road from the gorge to the stair, width: 2, kinds: [trail], from: R27, to: L23}
+  - {name: lower stair, width: 1, kinds: [trail], features: [lower stair], from: L23, to: M21}
+  - {name: high street west of the gorge, width: 2, kinds: [trail, stone_floor], from: B15, to: R15}
+  - {name: high street from stair to stair, width: 2, kinds: [trail, stone_floor], from: L20, to: L11}
+  - {name: stone bridge, width: 1, kinds: [trail], features: [stone bridge], from: S16, to: W16}
+  - {name: high street east of the gorge, width: 2, kinds: [trail], from: W15, to: AS15}
+  - {name: upper stair to the mine, width: 1, kinds: [trail, alpine], features: [upper stair], from: L11, to: J4}
+
+labels:
+  - {text: Upper Terrace, at: [8.0, 8.45], size: 16}
+  - {text: Upper Terrace, at: [27.0, 8.8], size: 14}
+  - {text: Middle Terrace, at: [10.0, 11.9], size: 16}
+  - {text: Middle Terrace, at: [35.0, 21.0], size: 16}
+  - {text: Lower Terrace, at: [16.0, 31.2], size: 16}
+  - {text: Lower Terrace, at: [37.2, 31.6], size: 16}
+  - {text: The Gorge, at: [20.8, 11.0], size: 18, angle: 90}
+  - {text: The Gorge, at: [20.8, 24.0], size: 18, angle: 90}
+  - {text: Ancestral Tomb, at: [4.0, 3.75], size: 10}
+  - {text: Mine, at: [7.4, 3.2], size: 12}
+  - {text: Smelter, at: [14.7, 2.1], size: 10}
+  - {text: Cliff Dwelling, at: [17.0, 2.6], size: 10}
+  - {text: Tarn, at: [25.0, 4.6], size: 13}
+  - {text: Lift Station, at: [32.0, 6.3], size: 10}
+  - {text: Mountain Shrine, at: [36.0, 2.8], size: 11}
+  - {text: Beacon, at: [43.5, 5.25], size: 12}
+  - {text: Stair, at: [10.4, 9.0], size: 10}
+  - {text: Stair, at: [13.9, 22.75], size: 10}
+  - {text: Longhouse, at: [4.5, 10.75], size: 11}
+  - {text: Mead Hall, at: [5.5, 19.75], size: 12}
+  - {text: Forge Hall, at: [16.5, 10.75], size: 12}
+  - {text: Town Square, at: [11.6, 15.05], size: 13}
+  - {text: Moot Ring, at: [16.0, 18.5], size: 11}
+  - {text: Stone Bridge, at: [20.5, 14.75], size: 11}
+  - {text: Gem Cutter, at: [25.0, 10.75], size: 11}
+  - {text: "Mason's Yard", at: [28.0, 19.75], size: 11}
+  - {text: Quarry, at: [31.3, 19.5], size: 11}
+  - {text: Cistern, at: [36.0, 10.75], size: 11}
+  - {text: Bathhouse, at: [41.0, 14.15], size: 11}
+  - {text: Hot Spring, at: [44.1, 12.8], size: 10}
+  - {text: Terrace Store, at: [4.0, 23.75], size: 11}
+  - {text: Terraced Fields, at: [6.6, 28.55], size: 11}
+  - {text: Plank Bridge, at: [20.5, 26.75], size: 11}
+  - {text: Lift Landing, at: [32.0, 24.6], size: 10}
+  - {text: Goat Byre, at: [24.0, 32.6], size: 11}
+  - {text: Guard Tower, at: [38.0, 22.8], size: 11}
+  - {text: Pass Gate, at: [42.1, 28.55], size: 12}
+  - {text: pass road, at: [36.0, 27.15], size: 12}
+
+lighting:
+  tint: true
+  dark: {areas: [gorge]}
+  dim: {rects: [I3-J4]}
+  note: "Daylight. The sun never reaches the bottom of the gorge: it is dark. The mine mouth is dim, and the adit behind it is dark."
+
+light: {vignette: 0.2}
+
+layout:
+  cartouche: A32-K34
+  scale: AM1-AT5
+
+beginner:
+  callouts:
+    - {near: N10-S10, text: "Cliff bands cannot be walked through; use the stairs or the rope lift."}
+    - {near: W22-AD22, text: "Falling from a cliff band is 15 ft (1d6 per 10 ft is a common rule - your DM decides)."}
+    - {near: AI17-AL19, text: "Contour layer (06) shows height: each terrace is 15 ft higher than the one below; higher ground can see farther."}
+    - {near: T19-V22, text: "The gorge is 60 ft deep. Cross it on the stone bridge or the plank bridge; both are 1 square wide."}
+    - {near: AH27-AK28, text: "The road is 2 squares wide, so a Large creature on a 50 mm base fits. The gate passage is only 1 square wide."}
+    - {near: AS8-AT9, text: "The crag under the beacon is steep rock: difficult terrain, each square costs 10 ft of movement."}
+
+secrets:
+  - {id: S1, at: M1, reveal: [K1-N1], text: "Hidden side passage. A slab behind the smelter turns on a pin; from it a crawlway, 1 square wide, runs west behind the cliff face into the mine adit. DC 15 Wisdom (Perception) from the smelter yard, DC 12 when the furnace is lit and smoke draws into the crack. The kobolds use it to come out behind the smelter."}
+  - {id: T1, at: M22, text: "Collapsing step. The fifth tread of the lower stair is propped on a wedge that the kobolds have loosened. DC 13 Wisdom (Perception) to notice. Whoever steps on it makes a DC 13 Dexterity save or falls 10 ft to L23; the stair is difficult terrain afterwards."}
+  - {id: T2, at: D3, text: "Tomb seal. The bronze disc in the sealed door is pressure-set: when the door is moved without turning the disc to the forge rune, stones drop from the lintel on this square and the next. DC 14 Intelligence (Investigation) to find the rune, DC 13 Dexterity save for half damage."}
+
+encounters:
+  - {key: kobold_spear, at: I4}
+  - {key: kobold_spear, at: K3}
+  - {key: kobold_spear, at: L5}
+  - {key: kobold_dagger, at: H3}
+  - {key: kobold_dagger, at: H5}
+  - {key: kobold_dagger, at: L4}
+  - {key: ogre, at: AA30}
+  - {key: dwarf_fighter, at: K16}
+  - {key: blacksmith, at: Q15}
+  - {key: town_guard_halberd, at: AO26}
+  - {key: town_guard_halberd, at: AR26}
+party:
+  - {id: P, at: AT27}
+encounter_text: >-
+  Two raids at once. The party comes up the pass at dusk; the two guards at the gate have shut the portcullis because an
+  ogre has climbed out of the gorge and is among the goats at AA30. It flees down the gorge wall when it drops to a third
+  of its hit points or gets a goat. The noise is what the kobolds waited for: six of them come out of the mine and the
+  passage behind the smelter (S1) to steal ingots. Three spears hold the rails while three daggers carry. The dwarf fighter
+  on the square and the blacksmith at the forge hall can reach the upper terrace by the stair in two rounds; the party is
+  faster with the rope lift, which carries two Medium creatures and takes one round.
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_mountain.yaml",
+#  "items": [
+#   {"id": "maps:village_mountain", "name": "Karrdun's Stair", "kind": "map", "preview": "dnd-maps/previews/village_mountain_player.png", "description": "Slate roofs, forge smoke and a beacon on three terraces above the gorge", "uses": {"detail:blacksmith": 1, "detail:dwarf_fighter": 1, "detail:kobold_dagger": 3, "detail:kobold_spear": 3, "detail:ogre": 1, "detail:town_guard_halberd": 2, "village:mtn_bathhouse": 1, "village:mtn_beacon": 1, "village:mtn_cistern": 1, "village:mtn_cliff_dwelling": 1, "village:mtn_cliff_stair": 2, "village:mtn_forge_hall": 1, "village:mtn_gatehouse": 1, "village:mtn_gemcutter": 1, "village:mtn_goat_byre": 1, "village:mtn_guard_tower": 1, "village:mtn_lift_station": 1, "village:mtn_longhouse": 1, "village:mtn_masons_yard": 1, "village:mtn_mead_hall": 1, "village:mtn_mine_entrance": 1, "village:mtn_shrine": 1, "village:mtn_smelter": 1, "village:mtn_stone_bridge": 1, "village:mtn_terrace_store": 1, "village:mtn_tomb": 1},
+#    "tags": {
+#     "environment": ["hills", "mountain", "urban"]}}
+#  ]}
+# ///

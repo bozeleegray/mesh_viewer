@@ -1,5 +1,5 @@
 """Steppe Nomad Camp (#162), batch 4: the horn-bow maker's tent, the field forge and the mare's milk
-dairy, built on the set kit (village/steppe_kit.py). #180 (felt-making yard) belongs in this module too.
+dairy and the felt-making yard, built on the set kit (village/steppe_kit.py).
 
   steppe_bowyer       Horn-Bow Maker (#177, 2x2): a felt tent set back in one corner; inside, two bows
                       lashed onto curved wooden forms, a glue pot with a brush on a hearth, a stock
@@ -13,6 +13,10 @@ dairy, built on the set kit (village/steppe_kit.py). #180 (felt-making yard) bel
                       inside, a leather milk skin with a paddle hung in a frame, a churn, jars, a ladle
                       rack, a low table and a cauldron on the hearth; outside, a milking stand with a
                       stool and a bucket, a foal line and two storage jars. Pieces: base, roof.
+  steppe_felt_yard    Felt-Making Yard (#180, 2x2): fleece laid out on a reed mat with two beating sticks and a
+                      sprinkling jug; a felt roll lashed round its pole, drag ropes run out to a toggle bar;
+                      a cauldron of dye over a fire with a felt half lifted out, two cold dye pots; a stack
+                      of finished felts with a cloud scroll; a patterned felt drying on a frame. One piece.
 
 Units mm, Z up, front = -Y."""
 import math
@@ -20,7 +24,7 @@ import math
 import numpy as np
 from manifold3d import CrossSection, Manifold
 
-from detailkit import config
+from detailkit import config, rustmodel
 from detailkit.config import fdm_min, fdm_pick
 from village.arctic_kit import flat_rod, stitch_seam
 from village.desert_kit import jar, lip_gap
@@ -31,6 +35,7 @@ from village.steppe_kit import (GP, bow, bowl, cloud_scroll, eagle_relief, felt_
 from village.steppe_tents import _tether
 from village.swamp_works import _stump_anvil
 from village.vkit import G, T, U, box, cyl, cyl_x, rod
+from village.vkit_fit import make_room
 
 
 # ------------------------------------------------------------------ shared parts
@@ -202,6 +207,7 @@ def _hewing_stump(x, y, z, rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def bowyer(seed=177):
     rng = np.random.default_rng(seed)
     hp = G
@@ -572,6 +578,7 @@ def _curd_board(W, L, rng):
     return U(parts)
 
 
+@make_room(("base", "roof"))
 def dairy_tent(seed=179):
     rng = np.random.default_rng(seed)
     hp = G
@@ -607,16 +614,23 @@ def dairy_tent(seed=179):
     return {"base": base, "roof": _clip(roof.translate((cx, cy, 0)), hp, hp)}
 
 
+# ================================================================== #180 Felt-Making Yard
+def felt_yard():
+    return rustmodel.pieces("steppe_felt_yard")
+
+
 STEPPE_CRAFTS = {
+    "steppe_felt_yard": ("Felt-Making Yard", (2, 2), felt_yard),
     "steppe_bowyer": ("Horn-Bow Maker", (2, 2), bowyer),
     "steppe_field_forge": ("Field Forge", (2, 1), field_forge),
     "steppe_dairy_tent": ("Mare's Milk Dairy", (2, 2), dairy_tent),
 }
 
 bowyer.open_view = dairy_tent.open_view = (("roof",),)
-field_forge.open_view = ((),)
+field_forge.open_view = felt_yard.open_view = ((),)
 bowyer.open_el = dairy_tent.open_el = 74.0
 field_forge.open_el = 45.0
+felt_yard.open_el = 50.0
 
 
 # /// mesh_viewer
@@ -624,15 +638,19 @@ field_forge.open_el = 45.0
 #  "items": [
 #   {"id": "village:steppe_bowyer", "name": "Horn-Bow Maker", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_bowyer.jpg", "function": "bowyer",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_dairy_tent", "name": "Mare's Milk Dairy", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_dairy_tent.jpg", "function": "dairy_tent",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}},
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
+#   {"id": "village:steppe_felt_yard", "name": "Felt-Making Yard", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/steppe_felt_yard.jpg", "function": "felt_yard",
+#    "tags": {
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}},
 #   {"id": "village:steppe_field_forge", "name": "Field Forge", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/steppe_field_forge.jpg", "function": "field_forge",
 #    "tags": {
-#     "environment": ["urban"],
-#     "set": ["rustic"]}}
+#     "environment": ["grassland"],
+#     "set": ["steppe"]}}
 #  ]}
 # ///

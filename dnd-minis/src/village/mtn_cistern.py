@@ -25,6 +25,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _pits
 from village.vkit import CLEAR, D, U, box, cyl, cyl_x, cyl_y, rod
+from village.vkit_fit import make_room
 from village.vkit_dome import _ccw
 from village.mountain import rune_band
 
@@ -341,6 +342,7 @@ def _dome():
     return D(U([dome, band, capstone, ring, ring_post]), [cavity])
 
 
+@make_room(("walls", "dome"))
 def mtn_cistern(seed=187):
     rng = np.random.default_rng(seed)
     # no packed-earth pits under or beside the apron, duct, trough and bench (pits cut at their edges leave slivers)

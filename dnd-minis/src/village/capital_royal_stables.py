@@ -29,6 +29,7 @@ from detailkit.config import fdm_pick
 from village.capital_houses import faced_shell, plate
 from village.capital_kit import ZG, ashlar_face
 from village.vkit import T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, prism, rod
+from village.vkit_fit import make_room
 
 G = 25.4
 HX, HY = 1.5 * G, G
@@ -400,6 +401,7 @@ def roof(rng):
     return U([r, cupola(rng, HW, DP)]).translate((0, YC, 0))
 
 
+@make_room(("stables", "roof"))
 def royal_stables(seed=227):
     rng = np.random.default_rng(seed)
     return {"stables": stables(rng), "roof": roof(rng)}

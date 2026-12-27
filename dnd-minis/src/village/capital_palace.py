@@ -40,6 +40,7 @@ from village.capital_kit import ZG, ashlar_face, conical_roof, round_ashlar as _
 from village.mtn_gatehouse import face_xf, flag_joints
 from village.capital_houses import chest, hearth, stool
 from village.vkit import CLEAR, FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, lip_frame, prism, rod
+from village.vkit_fit import make_room
 
 HX = 50.8
 Z1 = 8.0
@@ -435,6 +436,7 @@ def make_roof(rng):
     return roof + lip
 
 
+@make_room(("base", "upper"))
 def palace(seed=210):
     rng = np.random.default_rng(seed)
     out = {"base": make_base(rng), "upper": make_upper(rng), "roof": make_roof(rng)}

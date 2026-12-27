@@ -16,6 +16,7 @@ from village.vkit_masonry import shoji_panel
 from detailkit.config import fdm_min, fdm_pick
 from village.jp_farmhouse import _lattice, _pits
 from village.vkit import FLOOR, T, D, U, box, cyl, cyl_x, on_face, prism, rod, walls
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 
 W_, D_, HW = 30.0, 24.0, 37.0          # wall shell; the roof adds a 4 mm eave all round
@@ -85,6 +86,7 @@ def _basin(x, y):
     return U([D(bowl, [hollow]), water, post, spout, ladle])
 
 
+@make_room(("roof", "walls"))
 def jp_teahouse(seed=238):
     rng = np.random.default_rng(seed)
     w, d, hw = W_, D_, HW

@@ -601,9 +601,10 @@ def potted_palm(x, y, z, rng):
     return U([pot] + blades)
 
 
-def date_palm(x, y, z, h, rng, n=9, L=11.0):
+def date_palm(x, y, z, h, rng, n=9, L=11.0, lip=0.35):
     """Date palm: a slightly leaning trunk of stacked leaf-base rings, a crown of arching fronds
-    (flat midrib ribbons with paired leaflets) and two hanging clusters of dates."""
+    (flat midrib ribbons with paired leaflets) and two hanging clusters of dates. lip: how far each trunk ring
+    steps out over the next."""
     seg = config.seg(20)
     lean = np.array([rng.uniform(-1, 1), rng.uniform(-1, 1), 0.0]) * 0.06
     parts = []
@@ -613,7 +614,7 @@ def date_palm(x, y, z, h, rng, n=9, L=11.0):
         f = (zc - z) / h
         cx, cy = x + lean[0] * (zc - z), y + lean[1] * (zc - z)
         r0 = 2.2 - 0.5 * f
-        parts.append(cyl(cx, cy, zc, r0, 1.5, seg, r2=r0 - 0.35))
+        parts.append(cyl(cx, cy, zc, r0, 1.5, seg, r2=r0 - lip))
         zc += 1.3
         k += 1
     top = np.array([x + lean[0] * h, y + lean[1] * h, z + h])

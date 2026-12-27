@@ -11,6 +11,7 @@ from detailkit.config import fdm_min, fdm_pick
 from village.vkit import (CLEAR, FLOOR, G, T, D, U, _planks, _slope_xf, bevel_plate, box, clapboard_texture, cyl,
                           cyl_x, cyl_y, floor_flags, floorboards, gable_roof, lip_frame, on_face, opening_cut,
                           opening_dress, prism, rod, roof_rows, shell, stone_texture, walls)
+from village.vkit_fit import make_room
 
 INSET = 8.0
 
@@ -263,6 +264,7 @@ def anvil(x, y, z):
     return D(U([body, waist, foot, horn, face, hammer]), [hardy]).translate((x, y, z))
 
 
+@make_room(("roof", "forge"))
 def forge(seed=4):
     rng = np.random.default_rng(seed)
     w = d = W(2)
@@ -478,10 +480,12 @@ def watchtower(seed=6):
     body = body - floorboards(w, d, FLOOR)
     # ladder on the inner back wall
     yi = d / 2 - T
-    rails = [box(x - 0.6, x + 0.6, yi - 1.4, yi + 0.1, FLOOR, hw - 2) for x in (-4, 4)]
-    rungs = [rod((-4, yi - 0.8, z), (4, yi - 0.8, z), config.r_haft(0.5)) for z in np.arange(FLOOR + 4, hw - 3, 4.5)]
+    rails = [box(x - 0.6, x + 0.6, yi - 1.4, yi + 0.1, FLOOR, hw - 3.1) for x in (-4, 4)]           # up to the lip of the platform
+    rungs = [rod((-4, yi - 0.8, z), (4, yi - 0.8, z), config.r_haft(0.5)) for z in np.arange(FLOOR + 4, hw - 3.8, 4.5)]
     body = body + U(rails + rungs)
     body = U([body] + _tower_floor(w, d))
+    # the corbels of the platform reach 2 mm down, 0.2 mm off the wall: stones stand no more than 0.1 mm proud there (#1649)
+    body = body ^ (box(-w, w, -d, d, -1, hw - 2.05) + box(-w / 2 - 0.1, w / 2 + 0.1, -d / 2 - 0.1, d / 2 + 0.1, hw - 2.1, hw + 1))
     # platform
     P = 22.0
     plate = box(-P, P, -P, P, 0, 2.4)
@@ -1248,7 +1252,7 @@ from village.jungle_ruins import JUNGLE_RUINS  # noqa: E402
 
 BUILDINGS.update(filled(JUNGLE_RUINS))
 
-# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179)
+# Steppe Nomad Camp (#162), batch 4: Horn-Bow Maker (#177), Field Forge (#178), Mare's Milk Dairy (#179), Felt-Making Yard (#180)
 from village.steppe_crafts import STEPPE_CRAFTS  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_CRAFTS))
@@ -1288,7 +1292,12 @@ from village.hell_punishment import HELL_PUNISHMENT  # noqa: E402
 
 BUILDINGS.update(filled(HELL_PUNISHMENT))
 
-# Infernal Citadel (#229), batch 5: Fiends' Bazaar (#245)
+# Infernal Citadel (#229), batch 4: Soul Forge (#240), War Machine Yard (#241), Contract Archive (#242)
+from village.hell_industry import HELL_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(filled(HELL_INDUSTRY))
+
+# Infernal Citadel (#229), batch 5: Legion Barracks (#243), Brimstone Tavern (#244), Fiends' Bazaar (#245)
 from village.hell_life import HELL_LIFE  # noqa: E402
 
 BUILDINGS.update(filled(HELL_LIFE))
@@ -1303,10 +1312,30 @@ from village.hell_terrain import HELL_TERRAIN  # noqa: E402
 
 BUILDINGS.update(filled(HELL_TERRAIN))
 
+# Fallen City and Sewers (#211), batch 4: Aqueduct (#219), Collapsed Bridge (#220), City Wall (#222)
+from village.ruin_works import RUIN_WORKS  # noqa: E402
+
+BUILDINGS.update(filled(RUIN_WORKS))
+
 # Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227)
 from village.ruin_sewer import RUIN_SEWER  # noqa: E402
 
 BUILDINGS.update(filled(RUIN_SEWER))
+
+# Ethereal Mist Village (#1496), batch 1: Mist Cottage (#1497), Veil-Weaver's House (#1498), Fading Manor (#1499)
+from village.eth_homes import ETH_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(ETH_HOMES))
+
+# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505)
+from village.eth_sacred import ETH_SACRED  # noqa: E402
+
+BUILDINGS.update(filled(ETH_SACRED))
+
+# Ethereal Mist Village (#1496), batch 2: Wayfinder Beacon (#1503)
+from village.eth_spires import ETH_SPIRES  # noqa: E402
+
+BUILDINGS.update(filled(ETH_SPIRES))
 
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402

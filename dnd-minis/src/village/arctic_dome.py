@@ -20,6 +20,7 @@ from village.arctic_kit import SP, flat_rod, fur, snow_cap, snow_plate, stitch_s
 from village.desert_kit import dome_cavity, lip_dims, lip_gap, ring_lip, xprism
 from village.desert_water import _course_grooves
 from village.vkit import D, U, box, cyl, cyl_x, rod
+from village.vkit_fit import make_room
 from village.vkit_terrain import engrave_key
 
 G = 25.4
@@ -233,6 +234,7 @@ def _block_stack(x, y, rot=0.0):
     return U(parts + [blade, handle]).rotate((0, 0, rot)).translate((x, y, 0))
 
 
+@make_room(("dome", "base"))
 def snow_dome(seed=189):
     rng = np.random.default_rng(seed)
     keep = U([cyl(DX, DY, 0, 21.0, 40, config.seg(64)), box(-8.0, 8.0, -27.0, -10.0, 0, 40),
@@ -427,6 +429,7 @@ def _tent_fittings():
     return out
 
 
+@make_room(("base", "cover"))
 def hide_tent(seed=192):
     rng = np.random.default_rng(seed)
     plate = snow_plate(12.7, rng, cyl(0, 0, 0, 12.0, 10, config.seg(64)), drifts=2, rocks=0)

@@ -177,7 +177,7 @@ def healer_hut(seed=138):
     for a in (230, 130):
         px, py = polar(cx, cy, ri, a)
         ins.append(jaguar_mask(0, zi + 16.0, 2.6, -1.2, 0.6).rotate((0, 0, a + 180)).translate((px, py, 0)))
-    ins.append(jaguar_mask(0, PZ + dh + 3.6, 2.8, -1.2, 0.4).translate((0, yf, 0)))
+    ins.append(jaguar_mask(0, PZ + dh - 2.6, 2.6, -1.2, 0.6).translate((0, yf, 0)))                   # in the peak of the door, clear of the thatch (#1649)
     base = U([base] + tp + ins)
     sb = Surface(base)
     gr = [vine(sb, [(-18, PH + 0.4), (-15, PH + 2.4)], rng, 0), root(sb, [(17, PH + 0.4), (14, PH + 2.4)], 0, 1.3, 0.8),
@@ -255,6 +255,9 @@ def jaguar_gate(seed=136):
         ov += [fern(-hx + 3.4, -hy + 3.6, ZL, 3.2, rng), fern(hx - 3.4, hy - 3.6, ZL, 3.2, rng), broadleaf(XG + 3.0, -hy + 2.4, PH + 0.1, 2.6, rng, 5)]
     gate = U([m] + ov) ^ box(-hx, hx, -hy, hy, 0, 200)
     return {"gate": gate, "clip": dogbone_clip(27.6, 0.0, ZL + 0.01, 0)}                # spare clip shown lying on the ledge
+
+
+jaguar_gate.loose = ("clip",)       # only laid there for the picture, and it overlaps the gate
 
 
 

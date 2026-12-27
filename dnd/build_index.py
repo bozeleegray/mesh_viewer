@@ -9,7 +9,8 @@ preview pictures). The one file is all a copy of mesh_viewer needs.
     python3 dnd/build_index.py --src . --embed --check    # exit 1 if a file's embedded tags are missing or out of date
 
 Exits with 1 and keeps the old file if a figure loses an origin or region tag it has in dnd/catalog.sqlite (a reworded
-description, #1376): add it to origins.py, or pass --allow-lost-origins if the tag was wrong.
+description, #1376): add it to origins.py, or pass --allow-lost-origins if the tag was wrong. Also writes nothing if a
+building's key has a prefix that is not in BUILDING_SETS in extra_tags.py (#1501).
 
 Normally run by tools/import_dnd.sh. The Python sources are parsed, never imported. Needs Pillow (with WebP) to
 shrink the previews; without it they are stored as they are, which makes the file several times larger.
@@ -340,6 +341,8 @@ def add_heroes(ix):
 
 
 def add_village(ix):
+    """Returns the buildings whose set is not known: they get no set or environment."""
+    unknown = []
     for kind, key, name, w, h, source, _ in list_village():
         item = f"village:{key}"
         ix.item(id=item, script="village", key=key, name=name, kind=kind, grid_w=w, grid_h=h, source=source,
@@ -347,8 +350,11 @@ def add_village(ix):
         if kind == "prop":
             ix.tag(item, "environment", extra.PROPS.get(key, "any").split(), "extra_tags.py: PROPS")
             continue
-        prefix = key.split("_")[0]
-        set_name, envs = extra.BUILDING_SETS.get(prefix, extra.BUILDING_SETS[""])
+        prefix = "rustic" if key in extra.FIRST_SET else key.split("_")[0]
+        if prefix not in extra.BUILDING_SETS:
+            unknown.append(key)
+            continue
+        set_name, envs = extra.BUILDING_SETS[prefix]
         ix.tag(item, "set", set_name, "key prefix")
         ix.tag(item, "environment", envs.split(), "extra_tags.py: BUILDING_SETS")
         for word, env in extra.BUILDING_WORDS.items():
@@ -358,6 +364,13 @@ def add_village(ix):
             ix.tag(item, "origin", "japanese", "key prefix")
         if FUNGUS.search(name):
             ix.tag(item, "theme", "mushroom", "name or description")
+    return unknown
+
+
+def report_unknown_sets(keys):
+    print(f"nothing written: no village set for {', '.join(keys)}. Add the key prefix to BUILDING_SETS in dnd/extra_tags.py",
+          file=sys.stderr)
+    return 1
 
 
 def add_maps(ix):
@@ -495,7 +508,9 @@ def main():
         ix = Index(db)
         add_figures(ix, [])
         add_heroes(ix)
-        add_village(ix)
+        unknown = add_village(ix)
+        if unknown:
+            return report_unknown_sets(unknown)
         add_maps(ix)
         return embed(db)
     path = os.path.abspath(ARGS.out)
@@ -508,7 +523,11 @@ def main():
     warnings = []
     add_figures(ix, warnings)
     add_heroes(ix)
-    add_village(ix)
+    unknown = add_village(ix)
+    if unknown:
+        db.close()
+        os.remove(tmp)
+        return report_unknown_sets(unknown)
     add_maps(ix)
     lost = lost_origins(db, os.path.join(HERE, "catalog.sqlite"))
     for item, facet, value in lost:

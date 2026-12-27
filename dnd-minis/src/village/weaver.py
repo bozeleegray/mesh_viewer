@@ -14,6 +14,7 @@ from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
 from village.carpenter import _earth, _ell
 from village.vkit import (FLOOR, T, D, U, box, cyl, cyl_x, cyl_y, door_leaf, floorboards, gable_roof, rod, walls)
+from village.vkit_fit import make_room
 
 BODY_DY = 6.5       # body shifted back so the yard lies in front of it
 
@@ -290,6 +291,7 @@ def _drying_line():
     return U(parts)
 
 
+@make_room(("cottage", "roof"))
 def weaver(seed=160):
     """Weaver's cottage, 2x2. Half-timber walls on a fieldstone plinth, a door in the front wall right of a
     wide mullioned workshop window (stone sill with drip chamfer, timber lintel, transom) that shows a floor

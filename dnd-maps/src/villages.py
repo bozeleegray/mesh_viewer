@@ -527,7 +527,7 @@ def legend_items(cv, ctx, sq):
         cv.setStrokeColor(C["ink"])
         cv.setLineWidth(1.0)
         cv.drawPath(p, fill=1, stroke=1)
-    if any(modelplan.has_plan(b["key"]) for b in ctx.m.buildings):
+    if any(modelplan.uses_plan(ctx.m, b) for b in ctx.m.buildings):
         out.append(("Yellow arrow: way in; the door is behind it", way_in))
     add("snow_path" in renders, "Trampled snow: normal ground", H("#dcd8d2"))
     add("sea_ice" in kinds, "Sea ice with a crust of snow: normal ground", ICE)
@@ -536,7 +536,7 @@ def legend_items(cv, ctx, sq):
     add("ice_wall" in kinds, "Ice wall: blocks movement and sight", H("#a9cfe0"), H("#d3e8f0"))
     add("packed_earth" in kinds, "Packed earth and roads: normal ground", EARTH)
     add("dune" in kinds, "Dune: loose sand, difficult terrain", H("#ecd29a"), H("#cfae72"))
-    add("town_wall" in kinds, "Town wall: blocks movement and sight", ADOBE, ADOBE_LIGHT)
+    add("town_wall" in kinds and "ashlar_wall" not in renders, "Town wall: blocks movement and sight", ADOBE, ADOBE_LIGHT)
     add("breakwater" in renders, "Breakwater: normal ground, 1 square wide", RUBBLE[0], RUBBLE[2])
 
     def palm(x, y):

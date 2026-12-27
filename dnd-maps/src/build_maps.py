@@ -9,6 +9,7 @@ Writes dnd-maps/pdf/<key>.pdf plus the Letter reference sheets
 hex + low ink) and a 50 dpi PNG of page 1 of each sheet.
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -18,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from compose import compose, set_visibility  # noqa: E402
+import modelplan  # noqa: E402
 import sheets  # noqa: E402
 from layers import LAYERS, layers_for  # noqa: E402
 from mapdata import ROOT, all_keys, load  # noqa: E402
@@ -72,6 +74,22 @@ def preview(pdf_path, key, model=None):
     return out
 
 
+def record_models(key, model):
+    """Note in previews/models.json which state of the dnd-minis models the previews of a map show (#1675)."""
+    path = os.path.join(PREV_DIR, "models.json")
+    seen = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            seen = json.load(f)
+    seen.pop(key, None)
+    now = modelplan.digests(model)
+    if now:
+        seen[key] = now
+    with open(path, "w") as f:
+        json.dump(seen, f, indent=1, sort_keys=True)
+        f.write("\n")
+
+
 def sheet_preview(pdf_path):
     stem = os.path.join(PREV_DIR, os.path.splitext(os.path.basename(pdf_path))[0])
     subprocess.run(["pdftoppm", "-r", str(SHEET_DPI), "-png", "-singlefile", pdf_path, stem], check=True)
@@ -100,6 +118,7 @@ def main(argv=None):
             pngs = preview(out, key + suffix, model)
             if a.paper == "archE":
                 pngs += [sheet_preview(p) for p in sheet_paths]
+                record_models(key, model)
             for p in pngs:
                 print("  preview", os.path.relpath(p, ROOT))
     return 0

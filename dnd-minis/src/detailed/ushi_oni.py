@@ -1,283 +1,419 @@
-"""Ushi-oni, Large, 50 mm base: the ox demon of western Japanese folklore, a monster with the horned head of
-an ox on the body of a huge spider that haunts rocky coasts and river mouths, poisons with its breath and
-devours fishermen. It crouches on the shore rocks at the water's edge, forelegs raised to strike, its ox head
-low and lowing, horns swept forward, a fang-filled maw under its muzzle, a ruff of coarse hair round its
-neck, and a tiger-banded, bristly spider abdomen behind. A fisherman's broken oar and a fish basket lie on the
-rocks.
+"""Ushi-oni, Large, 50 mm base: the ox demon of western Japan's coasts, a bull-headed, fanged giant on the body of a
+spider, that comes out of the surf to take fishermen.
 
-Built directly as one signed-distance field in the 50 mm frame: a cephalothorax and a big tiger-banded
-abdomen with coarse hair, bristles and spinnerets; eight segmented legs (coxa, femur, patella, tibia,
-metatarsus, tarsus) with joint bands, hair and hooked claws, the front pair raised high and out to strike; an
-ox head with a long muzzle, nostrils and a nose ring, heavy brow, small fierce eyes, ears, smooth horns sweeping
-forward, a toothed maw with tusks and drool, chelicera-like fangs under the jaw and a long, shaggy ruff;
-layered shore rocks with barnacles, seaweed and a tidal pool; a broken oar and a basket of fish.
-
-FDM: every surface grows by 0.2 mm.
-
-Base (rocky): wet shore rocks.
+Second detail pass, sculpted from scratch:
+- Pose: it hauls itself over the tide rocks, forequarters high, bellowing, both forelegs thrown up to strike and one of
+  the second pair crushing the bow of a fishing boat.
+- Head: much larger than before. Wide, sweeping, ridged horns, a furrowed brow over bulging eyes, flared
+  nostrils with a ring, a gaping mouth with ox teeth, tusks above and below, tongue and strings of spittle; a shaggy
+  mane and beard.
+- Body: a high spider's abdomen in bands of fur locks with bald, ringed skin between, on a furred thorax; eight jointed
+  legs with muscle, joint collars, combs of bristles and a great hooked claw each.
+- Base: bedded shore rocks in a running swell, the broken bow with its split planks and frames, an oar, a straw hat, a
+  basket with its catch spilled, kelp, barnacles and limpets.
+In FDM the bristles, claws and kelp are thicker, and the fine fur, wood grain, barnacle pits and small teeth are left out.
 
 Folklore creature (no SRD statistics).
 
-Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
+Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
 """
 import math
 
 import numpy as np
+from scipy.interpolate import CubicSpline
 
 from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Displace, Ellipsoid, Field, Noise3, Sphere, rot_matrix
+from detailkit.bases import base_dims
+from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Noise3, Sphere, rot_matrix, smax
+from detailed.canine import _n
 from detailed.folk import Torus
-from detailed.undead import Tube, spline
+from detailed.rusalka import _limb
+from detailed.sazae_oni import _kelp
+from detailed.tengu import _rock
+from detailed.yokaikit import A, axes, finish, straw_hat, top_at
 
-META = {"name": "Ushi-oni", "diam": 50.0, "size": "L", "height": 24.0, "color": (92, 74, 64)}
+META = {"name": "Ushi-oni", "diam": 50.0, "size": "L", "height": 32.9, "color": (92, 74, 64)}
 TAGS = {"category": "monster", "race": "ushi-oni", "creature_type": "monstrosity", "role": "brute",
-        "weapons": [], "gear": [], "armor": "none",
-        "features": ["ox head", "spider body", "eight legs", "horns", "fangs", "hair ruff"],
-        "pose": "crouched on shore rocks, forelegs raised"}
-HEAD_TOP = None
+        "weapons": ["horns", "claws", "bite"], "gear": [], "armor": "none",
+        "features": ["ox head", "spider body", "eight legs", "horns", "fangs", "hair ruff", "broken boat", "shore rocks"],
+        "pose": "hauling itself over the shore rocks, bellowing, forelegs raised, a claw through a fishing boat"}
+
+HEAD = Local((0.6, -8.6, 18.2), rot_matrix(-15, -6, -12), 1.05)
+THORAX = [(0.0, 5.5, 13.0), (0.1, 1.5, 13.6), (0.2, -2.5, 14.8), (0.4, -6.0, 16.6)]
+# coxa, knee, ankle, claw tip for each leg; right side x < 0
+LEGS = [((3.4, -3.6, 14.6), (10.4, -7.6, 24.0), (14.4, -15.0, 24.4), (13.0, -19.4, 17.6), "strike"),
+        ((-3.4, -3.6, 14.6), (-11.6, -6.6, 22.4), (-15.6, -13.6, 21.0), (-13.8, -17.4, 13.8), "strike"),
+        ((4.2, -0.8, 13.4), (13.6, -3.4, 17.6), (14.6, -10.2, 9.4), (13.6, -12.9, 3.0), "plant"),
+        ((-4.2, -0.8, 13.4), (-13.6, -1.6, 17.0), (-19.4, -4.4, 7.2), (-20.4, -5.8, 1.6), "plant"),
+        ((4.2, 2.2, 13.0), (14.0, 4.0, 17.2), (20.0, 5.0, 7.0), (20.9, 5.2, 1.4), "plant"),
+        ((-4.2, 2.2, 13.0), (-14.0, 5.4, 17.0), (-19.4, 8.4, 7.0), (-20.0, 9.0, 1.4), "plant"),
+        ((3.2, 5.0, 12.6), (11.2, 11.6, 16.6), (14.2, 17.2, 6.4), (14.4, 18.4, 1.0), "plant"),
+        ((-3.2, 5.0, 12.6), (-10.6, 12.6, 16.4), (-12.2, 18.6, 6.4), (-12.2, 19.8, 1.0), "plant")]
 
 
-def _n(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+# ------------------------------------------------------------------ shore
+def _sea(f, R, seed):
+    pick = config.fdm_pick
+    n1, n2 = Noise3(5.0, seed), Noise3(1.5, seed + 1)
+
+    def fn(X, Y, Z):
+        O = 0 * Z
+        r = np.sqrt(X * X + Y * Y)
+        a = np.arctan2(Y - 1, X)
+        n = n1(X, Y, O)
+        w = ((r + 1.5 * n + 0.8 * np.sin(3 * a)) / 3.9) % 1.0
+        crest = w ** 2.2 * np.clip((1 - w) / 0.14, 0, 1)
+        h = 0.35 + 1.25 * crest + 0.22 * n + pick(0.08, 0) * np.sin(12 * w + 4 * n2(X, Y, O)) * (1 - w)
+        return (Z - 0.05 - h * np.clip((R - 0.25 - r) / 1.2, 0, 1)) * 0.65
+    f.add(Func(fn, (-R, -R, -0.7), (R, R, 2.4)))
+
+
+def _boat(f, B):
+    """Bow of a fishing boat, broken off amidships: local x runs to the stem, z up."""
+    pick = config.fdm_pick
+    L, th = 10.8, pick(0.5, 0.62)
+    nz = Noise3(0.35, 5)
+
+    def loc(X, Y, Z):
+        q = (X - B.c[0], Y - B.c[1], Z - B.c[2])
+        return (B.R[0, i] * q[0] + B.R[1, i] * q[1] + B.R[2, i] * q[2] for i in range(3))
+
+    def fn(X, Y, Z):
+        x, y, z = loc(X, Y, Z)
+        rake = 0.35 * z
+        u = np.clip((x - rake) / L, 0, 1)
+        w = 3.6 * np.sqrt(np.clip(1 - u ** 2.2, 0, 1)) * (0.62 + 0.38 * np.clip(z / 3.6, 0, 1))
+        plank = 0.0 if config.FDM else 0.2 * np.clip(1 - np.abs((z / 1.3) % 1 - 0.5) * 2 / 0.22, 0, 1) - 0.06 * nz(x * 0.1, y, z)
+        out = np.maximum(np.abs(y) - w, x - rake - L) * 0.8 + 0.5 * plank
+        inn = np.maximum(np.abs(y) - w + 2 * th, x - rake - L + 1.8) * 0.8
+        hollow = np.maximum(inn, 0.8 - z)
+        top = z - 3.7 - 1.5 * u * u
+        jag = -x + 0.9 * np.sin(2.1 * z + 1.0) + 0.7 * np.sin(4.4 * y + 2 * z)
+        return np.maximum(np.maximum(np.maximum(out, -hollow), np.maximum(top, -z - 0.6)), jag)
+    P = A([B.p((x, y, z)) for x in (-1.6, L + 2.4) for y in (-3.9, 3.9) for z in (-0.8, 5.6)])
+    f.add(Func(fn, P.min(0), P.max(0)), k=0.05)
+    # gunwales, stem post, frames
+    for s in (-1, 1):
+        G = [B.p((x + 0.35 * 3.7, s * (3.6 * math.sqrt(max(1 - (x / L) ** 2.2, 0)) - 0.35), 3.7 + 1.5 * (x / L) ** 2)) for x in (0.2, 3.0, 5.6, 8.0, 9.7, 10.6)]
+        f.add(_limb(G, [pick(0.5, 0.62)] * 6, 5), k=0.05)
+        for x in (1.7, 4.2, 6.7):
+            w = 3.6 * math.sqrt(1 - (x / L) ** 2.2)
+            f.add(_limb([B.p((x, 0, 0.8)), B.p((x + 0.3, s * (w * 0.62 - 0.9), 1.0)), B.p((x + 1.0, s * (w - 1.05), 3.4))], [pick(0.42, 0.58)] * 3, 5), k=0.05)
+    f.add(_limb([B.p((L - 0.3, 0, -0.3)), B.p((L + 1.0, 0, 2.6)), B.p((L + 2.4, 0, 6.2))], [0.75, 0.72, 0.6], 5), k=0.08)
+    f.add(B.box((8.0, 0, 3.6), (0.7, 2.3, 0.35), 0.12), k=0.05)  # thwart
+    # planks sprung where the claw went through
+    for x, y, a, ln in ((5.6, 2.4, 40, 3.2), (3.9, 3.1, 75, 2.6), (6.9, 1.6, 15, 2.4), (0.0, -2.2, 200, 2.6), (-0.2, 2.0, 160, 2.8)):
+        t = math.radians(a)
+        d = _n(A([0.8 * math.cos(t), math.sin(t) * 0.8, 0.75]))
+        c = B.p(A([x, y, 2.6]) + d * ln * 0.4)
+        f.add(Box(c, (ln * 0.62, pick(0.55, 0.62), pick(0.32, 0.57)), 0.1, B.R @ axes(d)[:, [2, 0, 1]]), k=0.05)
+
+
+def _shore(f, rng, seed):
+    pick = config.fdm_pick
+    # oar, snapped
+    a, b = A([-20.0, -9.6, 1.6]), A([-10.6, -19.4, 2.0])
+    d = _n(b - a)
+    f.add(_limb([a, (a + b) / 2, b], [0.62, 0.6, 0.6], 4), k=0.08)
+    f.add(Box(b + d * -1.0 + A([0, 0, 0.1]), (3.2, 1.15, pick(0.42, 0.55)), 0.3, np.stack([d, _n(np.cross((0, 0, 1), d)), A([0, 0, 1])], 1)), k=0.15)
+    for j in range(pick(4, 3)):
+        f.add(Cone(a + rng.uniform(-0.25, 0.25, 3), a - d * rng.uniform(1.0, 2.2) + A([0, 0, 0.25 * j]), 0.45, pick(0.3, 0.57)), k=0.05)
+    # hat on the rock
+    p = top_at(f, -8.6, -13.6, reach=8)
+    straw_hat(f, p + A([0, 0, 0.5]), rot_matrix(16, 12, 0), 3.4, 1.9)
+    # basket on its side, fish spilled out
+    c, ax = top_at(f, 0.4, -18.4, reach=6) + A([0, 0, 1.5]), _n(A([-0.75, -0.55, 0.12]))
+    M = axes(ax, (0, 0, 1))
+
+    def basket(X, Y, Z):
+        q = (X - c[0], Y - c[1], Z - c[2])
+        x, y, z = (M[0, i] * q[0] + M[1, i] * q[1] + M[2, i] * q[2] for i in range(3))
+        r, t = np.sqrt(x * x + y * y), np.arctan2(y, x)
+        w = 2.0 + 0.16 * z
+        weave = pick(0.13, 0.0) * np.sin(9 * t) * np.sin(2 * math.pi * z / 1.1)
+        return np.maximum(np.maximum(r - w - weave, np.abs(z) - 2.1), -np.maximum(r - w + pick(0.75, 1.15), 0.9 - z)) * 0.85
+    f.add(Func(basket, c - 3.4, c + 3.4), k=0.06)
+    f.add(Torus(c + ax * 2.0, ax, 2.2, pick(0.42, 0.55)), k=0.06)
+    for x, y, yaw, s in ((-3.2, -20.0, 200, 1.0), (-4.6, -17.4, 120, 0.85), (-0.9, -21.8, 250, 0.9), (-2.0, -18.8, 170, 0.8)):
+        p = top_at(f, x, y, reach=6)
+        F = Local(p + A([0, 0, 0.35]), rot_matrix(10, 0, yaw), s)
+        f.add(F.ell((0, 0, 0), (1.9, 0.62, 0.75)), k=0.05)
+        f.add(_limb([F.p((-1.4, 0, 0)), F.p((-2.2, 0, 0.35)), F.p((-2.9, 0, 0.9))], [0.5 * s, 0.4, pick(0.32, 0.57)], 3), k=0.1)
+        f.add(_limb([F.p((-1.8, 0, 0)), F.p((-2.4, 0, -0.1)), F.p((-3.0, 0, -0.35))], [0.45 * s, 0.4, pick(0.32, 0.57)], 3), k=0.1)
+        if not config.FDM:
+            for q in (-1, 1):
+                f.sub(F.sphere((1.35, q * 0.5, 0.22), 0.16), k=0.03)
+                f.sub(_limb([F.p((0.85, q * 0.66, 0.6)), F.p((0.65, q * 0.72, 0)), F.p((0.85, q * 0.66, -0.5))], [0.07, 0.12, 0.07], 3), k=0.03)
+    # kelp over the rocks
+    for i, (x, y, a, ln) in enumerate(((-9, 3, 200, 7), (9.5, 7.5, 20, 6.5), (-6, 12, 120, 7), (5, 14.5, 70, 6.5), (-15, -10.5, 230, 6), (8.5, -4, -60, 6), (-3, -11, 260, 6))):
+        t = math.radians(a)
+        P = []
+        for k in np.linspace(0, 1, 5):
+            q = A([x + math.cos(t) * ln * k + 0.8 * math.sin(5 * k + i), y + math.sin(t) * ln * k + 0.8 * math.cos(4 * k + i)])
+            P.append(top_at(f, q[0], q[1], reach=9) + A([0, 0, 0.25]))
+        f.add(_kelp(P, A([-math.sin(t), math.cos(t), 0]), 0.95, 0.3, pick(0.36, 0.56), i), k=0.12)
+    # barnacles and limpets
+    n = 0
+    for i in range(400):
+        x, y = rng.uniform(-21, 21, 2)
+        if math.hypot(x, y) > 21.5:
+            continue
+        p = top_at(f, x, y, reach=9)
+        if p[2] < 1.9 or p[2] > 9:
+            continue
+        r = rng.uniform(0.5, 0.95)
+        f.add(Cone(p - A([0, 0, 0.3]), p + A([0, 0, r * 0.75]), r, r * 0.6), k=0.08)
+        if not config.FDM and r > 0.62:
+            f.sub(Sphere(p + A([0, 0, r * 1.35]), r * 0.42), k=0.04)
+        n += 1
+        if n > 44:
+            break
+
+
+# ------------------------------------------------------------------ the beast
+def _along(P, rs, t):
+    """Point, direction and radius at the fraction t of the path P."""
+    C = CubicSpline(np.linspace(0, 1, len(P)), A(P))
+    return C(t), _n(C(t, 1)), float(np.interp(t, np.linspace(0, 1, len(rs)), rs))
+
+
+def _coat(f, P, rows, span, w, seed):
+    """Rows of pointed fur locks lying backward over the body round the path P: (place, locks, length). span = degrees
+    from the ridge of the back to the last lock on each side."""
+    pick = config.fdm_pick
+    rng = np.random.default_rng(seed)
+    sg = 1.0 if P[-1][1] > P[0][1] else -1.0  # the hair always points to the tail
+    for j, (t, n, ln) in enumerate(rows):
+        c, d, _r = _along(P, [1, 1], t)
+        d = d * sg
+        x = _n(np.cross(d, (0, 0, 1)))
+        z = np.cross(x, d)
+        m = pick(n, int(n * 0.72))
+        for i in range(m):
+            a = math.radians(-span + 2 * span * (i + 0.5 + 0.35 * (-1) ** j + rng.uniform(-0.2, 0.2)) / m)
+            o = z * math.cos(a) + x * math.sin(a)
+            p = f.surface_point(c, o, 9.0)
+            if p is None:
+                continue
+            q = f.surface_point(c + d * 0.6 * ln, o, 9.0)
+            v = _n((q - p) if q is not None else d) if q is not None and np.linalg.norm(q - p) < 1.4 * ln else d
+            L = ln * rng.uniform(0.8, 1.2)
+            sw = np.cross(v, o) * rng.uniform(-0.35, 0.35)
+            f.add(_limb([p - o * 0.35, p + v * L * 0.35 + o * 0.28 + sw, p + v * L * 0.72 + o * 0.22 + sw * 0.4, p + v * L + o * 0.42 - sw], [w * 0.8, w, w * 0.72, pick(0.33, 0.57)], 5), k=0.12)
+
+
+def _body(f, rng):
+    pick = config.fdm_pick
+    f.add(_limb(THORAX, [4.4, 4.9, 4.6, 3.7], 10), k=0.0)
+    _coat(f, THORAX, ((0.05, 9, 3.0), (0.28, 11, 3.4), (0.5, 11, 3.6)), 105, 0.8, 1)
+    # abdomen: raised and heavy, tapering to the spinnerets; tufted tiger bands with bald, ringed skin between
+    P = [(0, 7.2, 13.6), (0, 10.5, 15.8), (0.1, 14.4, 16.6), (0.1, 18.2, 14.6), (0.1, 20.4, 11.4)]
+    body = _limb(P, [3.0, 6.2, 7.2, 5.4, 1.9], 12)
+    body.near = 4.0
+    f.add(body, k=0.7)
+    for t in (0.33, 0.515, 0.7, 0.86):
+        c, d, r = _along(P, [3.0, 6.2, 7.2, 5.4, 1.9], t)
+        for o in pick((-0.42, 0.42), (0.0,)):
+            f.sub(Torus(c + d * o, d, r + 0.12, pick(0.26, 0.3)), k=0.22)
+    _coat(f, P, ((0.22, 13, 3.4), (0.4, 17, 3.6), (0.455, 17, 2.9), (0.595, 17, 3.5), (0.645, 16, 2.8), (0.775, 14, 3.0), (0.82, 12, 2.4), (0.93, 9, 1.9)), 128, 0.72, 2)
+    for s in (-1, 0, 1):
+        f.add(_limb([(0.1 + s * 0.7, 20.6, 11.0), (0.1 + s * 1.0, 21.9, 10.0), (0.1 + s * 0.9, 22.5, 9.2)], [0.75, 0.6, pick(0.42, 0.55)], 4), k=0.25)
+    # long guard hairs along the ridge of the back
+    for i in range(pick(34, 18)):
+        a = rng.uniform(-0.95, 0.95)
+        y = rng.uniform(7.5, 19.0)
+        c = A([0, y, np.interp(y, (7.2, 10.5, 14.4, 18.2, 20.4), (13.6, 15.8, 16.6, 14.6, 11.4))])
+        d = A([math.sin(a), 0.15, math.cos(a)])
+        p = f.surface_point(c, d, 11.0)
+        if p is None:
+            continue
+        ln = rng.uniform(1.3, 2.3)
+        o = _n(d + A([0, 0.9, 0]))
+        f.add(_limb([p - d * 0.3, p + o * ln * 0.55, p + o * ln - A([0, 0, 0.2])], [pick(0.48, 0.62), pick(0.4, 0.56), pick(0.31, 0.57)], 4), k=0.1)
+    # chelicerae under the throat
+    for s in (-1, 1):
+        f.add(_limb([(0.4 + s * 1.7, -6.0, 14.0), (0.5 + s * 2.1, -7.6, 11.8), (0.5 + s * 1.5, -7.6, 9.6)], [1.35, 1.1, pick(0.4, 0.55)], 6), k=0.3)
+
+
+def _leg(f, hip, knee, ank, tip, kind, i):
+    pick = config.fdm_pick
+    hip, knee, ank, tip = A(hip), A(knee), A(ank), A(tip)
+    up = A([0, 0, 1.0])
+    d1, d2, d3 = _n(knee - hip), _n(ank - knee), _n(tip - ank)
+    L1, L2 = np.linalg.norm(knee - hip), np.linalg.norm(ank - knee)
+    f.add(Ellipsoid(hip, (2.0, 1.9, 1.9)), k=0.6)
+    m1 = hip + d1 * L1 * 0.5 + up * 0.35
+    f.add(_limb([hip, m1, knee - d1 * 0.4], [1.55, 1.75, 1.15], 7), k=0.4)
+    f.add(Ellipsoid(m1 + up * 0.45, (1.35, 1.35, L1 * 0.33), axes(d1)), k=0.35)  # thigh
+    f.add(Ellipsoid(knee + up * 0.1, (1.25, 1.25, 1.35), axes(d1 - d2)), k=0.7)
+    k2 = knee + d2 * 2.0
+    f.add(_limb([knee, k2, knee + d2 * L2 * 0.45, ank], [1.25, 1.3, 1.2, 0.85], 6), k=0.2)
+    f.add(Sphere(ank, 1.05), k=0.2)
+    # hooked claw: one great talon and a spur
+    side = _n(np.cross(d3, up) + A([1e-3, 0, 0]))
+    bow = _n(np.cross(side, d3))
+    bow = bow * (1 if np.dot(bow, A([hip[0], hip[1], 0]) - A([ank[0], ank[1], 0])) < 0 else -1)
+    mid = (ank + tip) / 2 + bow * 0.9
+    f.add(_limb([ank, mid, tip], [1.0, 0.85, pick(0.42, 0.55)], 8), k=0.12)
+    f.add(_limb([ank - bow * 0.4, ank - bow * 1.4 + d3 * 0.7, ank - bow * 1.7 + d3 * 1.8], [0.7, 0.52, pick(0.33, 0.57)], 5), k=0.15)
+    # collars at the joints
+    for p, d, r in ((hip + d1 * 2.1, d1, 1.72), (knee - d1 * 1.5, d1, 1.32), (knee + d2 * 1.6, d2, 1.36), (ank - d2 * 0.9, d2, 1.05)):
+        f.add(Torus(p, d, r - 0.05, pick(0.33, 0.4)), k=0.15)
+    if not config.FDM:  # tendon grooves in the femur
+        for q in (-0.75, 0.0, 0.75):
+            n = _n(np.cross(d1, up) * math.sin(q + 1.57) + np.cross(np.cross(d1, up), d1) * math.sin(q))
+            c = [hip + d1 * L1 * t + n * w for t, w in ((0.36, 1.82), (0.55, 1.95), (0.75, 1.62))]
+            f.sub(_limb(c, [0.08, 0.2, 0.08], 4), k=0.12)
+    # comb of bristles along the back of each segment
+    out = _n(np.cross(np.cross(d2, up), d2))
+    for t in pick((0.26, 0.4, 0.55, 0.7, 0.84), (0.25, 0.5, 0.75)):
+        r = np.interp(t, (0, 0.45, 1), (1.25, 1.2, 0.85))
+        for q in (-0.75, 0.75) if not config.FDM else (0.0,):
+            jt = t + 0.05 * math.sin(9 * t + 3 * q + i)
+            wv = 0.35 * math.sin(23 * t + 2 * q + i)
+            n = _n(out * math.cos(q + wv) + np.cross(d2, out) * math.sin(q + wv))
+            m = 1.05 + 0.4 * math.sin(17 * t + q + 2 * i)
+            b = knee + d2 * L2 * jt + n * r * 0.75
+            e = _n(n + d2 * 0.95)
+            f.add(_limb([b, b + e * 0.95 * m, b + (e * 1.6 + d2 * 0.55) * m], [pick(0.52, 0.6), pick(0.38, 0.57), pick(0.31, 0.57)], 3), k=0.08)
+    for t in pick((0.36, 0.5, 0.64, 0.78), (0.4, 0.7)):
+        n = _n(up - d1 * float(np.dot(up, d1)))
+        for q in (-0.5, 0.5) if not config.FDM else (0.0,):
+            v = _n(n * math.cos(q) + np.cross(d1, n) * math.sin(q))
+            b = hip + d1 * L1 * t + v * 1.75
+            e = _n(v + d1 * 0.9)
+            f.add(_limb([b - v * 0.2, b + e * 0.9, b + e * 1.6 + d1 * 0.2], [pick(0.46, 0.58), pick(0.38, 0.57), pick(0.31, 0.57)], 3), k=0.08)
+
+
+def _head(f, rng):
+    L, pick = HEAD, config.fdm_pick
+    # neck and skull
+    f.add(_limb([A(THORAX[2]), A(THORAX[3]), L.p((0, 1.5, 0.2))], [4.3, 3.9, 3.5], 8), k=0.8)
+    f.add(L.ell((0, 0.2, 1.2), (3.7, 3.6, 3.0)), k=0.6)
+    ops = []
+    ad = lambda p, k: ops.append(("add", p, k))  # noqa: E731
+    cut = lambda p, k: ops.append(("sub", p, k))  # noqa: E731
+    # upper jaw: the ox's long, broad-nosed face
+    ad(_limb([L.p((0, -1.5, 1.2)), L.p((0, -4.2, 0.4)), L.p((0, -7.0, -0.5))], [3.0, 2.35, 2.25], 8), 0.6)
+    ad(L.ell((0, -8.0, -0.6), (2.75, 1.5, 1.75)), 0.5)
+    ad(L.ell((0, -6.4, -1.7), (2.5, 2.7, 0.85)), 0.4)
+    # lower jaw, dropped
+    J = Local(L.p((0, -0.6, -1.9)), L.R @ rot_matrix(27, 0, 0))
+    ad(_limb([J.p((-2.6, 0.6, 0.6)), J.p((-2.1, -2.5, -0.6)), J.p((-1.2, -5.9, -0.6)), J.p((0, -6.9, -0.5)), J.p((1.2, -5.9, -0.6)), J.p((2.1, -2.5, -0.6)), J.p((2.6, 0.6, 0.6))], [1.2, 1.05, 0.95, 0.95, 0.95, 1.05, 1.2], 6), 0.5)
+    ad(J.ell((0, -3.0, -1.0), (2.0, 3.8, 0.75)), 0.5)
+    cut(L.ell((0, -3.6, -2.9), (2.0, 3.4, 1.05), rot_matrix(14, 0, 0)), 0.3)
+    for s in (-1, 1):  # cheeks, stretched at the corner of the mouth
+        ad(L.ell((s * 2.55, -0.8, -1.1), (1.2, 2.0, 2.2), rot_matrix(18, 0, 0)), 0.5)
+        ad(_limb([L.p((s * 2.5, -1.7, -1.0)), J.p((s * 2.45, -1.9, 0.2))], [0.75, 0.75], 4), 0.3)
+    # tongue
+    ad(_limb([J.p((0, -1.0, 0.3)), J.p((0.1, -3.8, 0.6)), J.p((0.6, -6.6, 1.0)), J.p((1.3, -8.4, 0.3)), J.p((1.6, -9.0, -1.0))], [1.05, 1.1, 0.95, 0.8, pick(0.55, 0.62)], 8), 0.15)
+    # nose: nostrils, ring, wrinkles, lip
+    for s in (-1, 1):
+        ad(L.ell((s * 1.45, -8.7, -0.35), (1.15, 0.95, 1.0)), 0.3)
+        cut(L.ell((s * 1.4, -9.7, -0.35), (0.62, 0.8, 0.45), rot_matrix(0, s * 28, 0)), 0.15)
+        ad(_limb([L.p((s * 0.75, -9.4, 0.15)), L.p((s * 1.5, -9.5, 0.4)), L.p((s * 2.25, -9.0, 0.05))], [0.35, 0.42, 0.33], 4), 0.15)
+        if not config.FDM:
+            for j in range(4):
+                cut(_limb([L.p((s * 0.2, -7.3 + 1.1 * j, 1.95 + 0.42 * j)), L.p((s * 1.1, -7.0 + 1.1 * j, 1.65 + 0.45 * j)), L.p((s * 2.0, -6.7 + 1.1 * j, 0.7 + 0.45 * j))], [0.1, 0.24, 0.12], 5), 0.18)
+        # eye under a knotted brow
+        cut(L.ell((s * 2.5, -3.3, 2.0), (0.95, 1.15, 0.95)), 0.25)
+        ad(L.sphere((s * 2.15, -3.0, 2.0), 1.05), 0.05)
+        ad(_limb([L.p((s * 1.2, -4.7, 2.4)), L.p((s * 2.45, -4.2, 3.0)), L.p((s * 3.4, -2.6, 3.0)), L.p((s * 3.6, -1.2, 2.3))], [0.7, 0.85, 0.75, 0.5], 6), 0.25)
+        ad(_limb([L.p((s * 1.75, -4.3, 1.45)), L.p((s * 2.75, -3.5, 1.05)), L.p((s * 3.3, -2.2, 1.4))], [0.42, 0.48, 0.4], 5), 0.18)
+        cut(L.sphere((s * 2.95, -3.75, 2.02), pick(0.33, 0.4)), 0.05)
+        # ear
+        ad(_limb([L.p((s * 3.2, 0.6, 1.4)), L.p((s * 5.0, 1.0, 1.0)), L.p((s * 6.6, 0.8, 0.0)), L.p((s * 7.4, 0.5, -0.9))], [0.8, 1.15, 0.9, pick(0.42, 0.55)], 6), 0.3)
+        cut(_limb([L.p((s * 4.2, 0.0, 0.9)), L.p((s * 5.4, -0.1, 0.5)), L.p((s * 6.6, 0.0, -0.3))], [0.25, 0.5, 0.2], 5), 0.2)
+        # horn: out, forward and up, ridged at the root
+        H = [L.p(q) for q in ((s * 2.2, 0.0, 3.2), (s * 5.2, 0.2, 4.4), (s * 8.4, -1.2, 6.0), (s * 9.6, -2.8, 9.0), (s * 8.2, -3.8, 12.2))]
+        rr = [1.6, 1.45, 1.15, 0.8, pick(0.42, 0.55)]
+        ad(_limb(H, rr, 10), 0.3)
+        ad(Ellipsoid(H[0], (1.95, 1.9, 1.7)), 0.4)
+        for j in range(pick(8, 5)):
+            t = 0.2 + pick(0.21, 0.34) * j
+            k = int(t)
+            q = H[k] + (H[k + 1] - H[k]) * (t - k)
+            v = H[min(k + 1, 4)] - H[max(k - 1, 0)] if t - k < 0.5 else H[min(k + 2, 4)] - H[k]
+            bulge = 4 * (t - k) * (1 - (t - k)) * 0.22
+            q = q + _n(L.R @ A([s * 0.3, 0.3, -1.0])) * bulge * (1.0 if k else 0.3)
+            ad(Torus(q, _n(v), np.interp(t, range(5), rr) - 0.05, pick(0.27, 0.32)), 0.18)
+    # nose ring
+    ad(Torus(L.p((0, -9.7, -1.45)), _n(L.R @ A([0, 1, -0.5])), 0.85, pick(0.36, 0.57)), 0.05)
+    # upper lip edge and teeth
+    ad(_limb([L.p((-2.5, -3.6, -2.0)), L.p((-2.3, -6.6, -2.1)), L.p((0, -8.8, -2.0)), L.p((2.3, -6.6, -2.1)), L.p((2.5, -3.6, -2.0))], [0.5, 0.55, 0.55, 0.55, 0.5], 7), 0.2)
+    tr = pick(0.33, 0.57)
+    for s in (-1, 1):
+        ad(_limb([L.p((s * 1.75, -7.2, -2.0)), L.p((s * 1.95, -7.5, -3.3)), L.p((s * 1.75, -7.3, -4.5))], [0.68, 0.58, tr], 5), 0.08)  # fang
+        ad(_limb([J.p((s * 1.45, -5.6, -0.1)), J.p((s * 2.15, -6.0, 1.4)), J.p((s * 2.25, -5.4, 2.9))], [0.75, 0.62, tr], 6), 0.1)  # tusk
+        for y in pick((-6.0, -4.9, -3.8), (-5.2,)):
+            ad(L.box((s * 1.95, y, -2.45), (0.42, pick(0.42, 0.57), 0.62), 0.14), 0.05)
+        for y in pick((-4.4, -3.3, -2.3), (-3.6,)):
+            ad(J.box((s * 1.9, y, 0.5), (0.42, pick(0.42, 0.57), 0.6), 0.14), 0.05)
+    for x in pick((-0.75, 0.0, 0.75), (-0.6, 0.6)):
+        ad(J.box((x, -6.6, 0.45), (pick(0.32, 0.57), 0.36, 0.6), 0.1), 0.05)
+    # spittle
+    for x, y, z0, z1 in ((-1.35, -5.3, -2.3, 1.1),):
+        ad(_limb([L.p((x, -6.4, z0)), J.p((x, -5.2, 0.2))], [pick(0.31, 0.57), pick(0.31, 0.57)], 3), 0.12)
+    f.apply_ops(ops)
+    # beard
+    for i, (x, y, ln) in enumerate(((-1.9, -2.6, 3.4), (-1.1, -4.6, 4.0), (0.0, -6.0, 4.6), (1.1, -4.6, 4.2), (1.9, -2.6, 3.2), (0.0, -3.4, 4.4))):
+        p = J.p((x, y, -1.0))
+        f.add(_limb([p + A([0, 0, 0.4]), p + A([0.3 * math.sin(i), 0.5, -ln * 0.5]), p + A([0.7 * math.sin(2 * i), 1.3, -ln])], [0.9, 0.72, pick(0.36, 0.57)], 6), k=0.2)
+    # forelock and mane: thick locks swept back over neck and shoulders
+    n = 0
+    for row, (y, z, ln, m) in enumerate(((-1.6, 3.9, 3.0, 5), (0.8, 4.2, 5.0, 9), (3.0, 3.0, 6.0, 11), (5.2, 1.0, 6.4, 11))):
+        for j in range(m):
+            a = math.radians(-118 + 236 * (j + 0.5 * (row % 2)) / (m - 0.5)) if row else math.radians(-40 + 80 * j / (m - 1))
+            o = A([math.sin(a), 0, math.cos(a)])
+            c = L.p((0, y, 0.6 - 0.5 * row))
+            w = 3.1 + 0.35 * row
+            b = c + (L.R @ o) * w
+            back = A([0, 0.95 if row else -0.8, 0.12])
+            e = _n(back + o * A([0.75, 0, 0.55]) - A([0, 0, 0.28 * row * (1 - o[2])]))
+            q = _n(np.cross(e, o)) * 0.5 * math.sin(2.1 * n)
+            f.add(_limb([b - o * 0.5, b + e * ln * 0.4 + o * 0.5 + q, b + e * ln * 0.75 + o * 0.25 - q, b + e * ln + q * 0.8 - A([0, 0, 0.5])], [1.0, 0.95, 0.72, pick(0.36, 0.57)], 6), k=0.12)
+            n += 1
 
 
 def build(seed=5521):
-    global HEAD_TOP
     R, H, R_top = base_dims(META["diam"])
-    rf = config.r_feature
-    f = Field((-R_top, -R_top, H - 0.7), (R_top, R_top, H + 27.0), config.vox(0.145 if config.FDM else 0.137))
-    nz = Noise3(0.8, seed)
-    fine = Noise3(0.3, seed + 1)
     rng = np.random.default_rng(seed)
-    G = H + 0.3
-    hide = lambda X, Y, Z: 0.15 * nz(X, Y, Z) + 0.06 * fine(X, Y, Z)
-    rock = lambda X, Y, Z: 0.35 * nz(X * 0.6, Y * 0.6, Z * 0.6) + 0.1 * fine(X, Y, Z)
-    # ---- shore rocks: stacked, flat-faced strata with barnacles, seaweed and a tidal pool
-    strata = lambda X, Y, Z: 0.12 * nz(X * 0.7, Y * 0.7, Z * 2.0) + 0.04 * fine(X, Y, Z)
-    rocks = [(-2.0, 2.0, 9.0, 7.0, 4.4, 10, 3), (9.0, -6.0, 5.0, 4.0, 3.4, -30, 2), (-12.0, -6.0, 4.5, 3.5, 2.9, 40, 2),
-             (12.5, 9.0, 5.0, 4.0, 2.0, 15, 1)]
-    for (x, y, a, b, c, rz, nl) in rocks:
-        for k in range(nl):  # each layer a little smaller and twisted, so the edges step like bedded rock
-            sh = 1.0 - 0.22 * k
-            zc = G - 0.6 + (c / nl) * (k + 0.5)
-            off = np.array([0.5 * k * math.cos(rz), -0.4 * k, 0.0])
-            f.add(Displace(Box(np.array([x, y, zc]) + off, np.array([a * sh, b * sh, c / nl * 0.5 + 0.3]), min(0.9, c / nl * 0.45),
-                               rot_matrix(rng.uniform(-3, 3), rng.uniform(-3, 3), rz + 9 * k)), strata, 0.2), k=0.35)
-    pool = np.array([12.5, 9.0, G + 1.45])
-    f.sub(Ellipsoid(pool + np.array([0, 0, 0.55]), (3.4, 2.6, 0.95), rot_matrix(0, 0, 15)), k=0.3)  # tidal pool basin
-    f.add(Ellipsoid(pool + np.array([0, 0, -0.35]), (3.3, 2.5, 0.5), rot_matrix(0, 0, 15)), k=0.0)  # still water
-    for r_ in (0.7, 1.4):
-        f.add(Torus(pool + np.array([-0.6, 0.3, 0.13]), (0, 0, 1.0), r_, 0.1), k=0.03)  # ripples
-    for j in range(16):  # barnacles on the rock flanks and tops
-        x, y, a, b, c, rz, nl = rocks[j % 4]
-        ang = rng.uniform(0, 2 * math.pi)
-        R2 = rot_matrix(0, 0, rz)
-        q = np.array([x, y, 0]) + R2 @ np.array([a * 0.78 * math.cos(ang), b * 0.78 * math.sin(ang), 0])
-        bp = np.array([q[0], q[1], G - 0.6 + c * rng.uniform(0.55, 0.9)])
-        if np.hypot(bp[0] - pool[0], bp[1] - pool[1]) < 3.6:
-            continue
-        f.add(Cone(bp, bp + np.array([0, 0, 0.75]), 0.75, 0.42), k=0.1)
-        f.sub(Sphere(bp + np.array([0, 0, 0.95]), 0.3), k=0.03)  # opening
-    for j in range(7):  # strands of seaweed draped over the rock edges
-        x, y, a, b, c, rz, nl = rocks[j % 3]
-        ang = rng.uniform(0, 2 * math.pi)
-        d = np.array([math.cos(ang), math.sin(ang), 0])
-        top = np.array([x, y, G + c - 0.7]) + d * min(a, b) * 0.55
-        Q = spline([top, top + d * 1.6 + np.array([0, 0, 0.2]), top + d * 2.6 + np.array([0.4, 0.3, -c * 0.55]),
-                    np.array([x, y, G]) + d * (max(a, b) + 1.2) + np.array([0.5, -0.3, 0.0])], 4)
-        Q = [np.array([q_[0], q_[1], max(q_[2], G - 0.1)]) for q_ in Q]
-        f.add(Displace(Tube(Q, [rf(0.38)] * len(Q)), lambda X, Y, Z: 0.08 * fine(X * 3, Y * 3, Z * 3), 0.08), k=0.15)
-    # ---- cephalothorax and abdomen
-    th = np.array([0.0, -1.5, G + 8.5])
-    f.add(Displace(Ellipsoid(th, (5.0, 5.5, 3.4), rot_matrix(12, 0, 0)), hide, 0.22), k=0.8)
-    ab = np.array([0.0, 8.8, G + 10.0])
-    Ra = rot_matrix(-22, 0, 0)
-
-    def tiger(X, Y, Z):
-        """Tiger bands: raised chevron stripes round the abdomen, with coarse hair texture along it."""
-        dx, dy, dz = X - ab[0], Y - ab[1], Z - ab[2]
-        qx = Ra[0, 0] * dx + Ra[1, 0] * dy + Ra[2, 0] * dz
-        qy = Ra[0, 1] * dx + Ra[1, 1] * dy + Ra[2, 1] * dz
-        ph = qy / 8.0 * 5.2 * math.pi + 1.4 * np.abs(qx) / 7.0 * math.pi + 0.5 * nz(X * 0.5, Y * 0.5, Z * 0.5)
-        band = np.clip((np.sin(ph) - 0.15) / 0.45, 0, 1)
-        hair = 0.07 * nz(X * 2.2, Y * 0.5, Z * 2.2) + 0.03 * fine(X * 2, Y * 2, Z * 2)
-        return -0.38 * band + hair
-    f.add(Displace(Ellipsoid(ab, (7.0, 8.0, 6.2), Ra), tiger, 0.46), k=1.2)
-    f.add(Cone(th + np.array([0, 4.0, 0.3]), ab - Ra @ np.array([0, 6.5, 0]), 2.6, 2.6), k=1.0)  # pedicel
-    for j in range(22):  # coarse bristles along the back and flanks
-        t = rng.uniform(-0.6, 0.75)
-        s_ = rng.uniform(-0.75, 0.75)
-        p = ab + Ra @ np.array([7.0 * s_ * math.sqrt(1 - t * t), 8.0 * t, 6.2 * math.sqrt(max(1 - t * t - s_ * s_, 0.05)) * 0.98])
-        d = _n(p - ab + np.array([0, 3.0, 0.5]))
-        f.add(Cone(p - d * 0.2, p + d * rng.uniform(1.0, 1.7), 0.4, rf(0.3)), k=0.12)
-    sp = ab + Ra @ np.array([0, 8.0, -1.2])
-    for sx in (-1, 0, 1):  # spinnerets
-        f.add(Cone(sp + np.array([sx * 0.9, -0.6, 0.0]), sp + np.array([sx * 1.2, 0.9, -0.3]), 0.6, 0.4), k=0.3)
-    # ---- eight segmented legs: coxa, femur, patella, tibia, metatarsus, tarsus, with joint bands and hair;
-    # the front pair raised high and out to the sides, clear of the horns, the claws poised to strike
-    legs = [(-1, 0, None), (1, 0, None),
-            (-1, 1, (-19.0, -6.0, 0.0)), (1, 1, (19.5, -5.0, 0.0)),
-            (-1, 2, (-19.0, 6.0, 0.0)), (1, 2, (18.5, 8.0, 0.0)),
-            (-1, 3, (-14.0, 17.0, 0.0)), (1, 3, (13.5, 18.0, 0.0))]
-
-    def hairs(a_, b_, r_, n, out_hint, L=1.0):
-        ax = _n(b_ - a_)
-        u = _n(np.cross(ax, np.array([0, 0, 1.0])) if abs(ax[2]) < 0.9 else np.cross(ax, np.array([1.0, 0, 0])))
-        v = np.cross(ax, u)
-        for k in range(n):
-            t = (k + 0.5) / n
-            ang = k * 2.4 + rng.uniform(-0.3, 0.3)
-            o = math.cos(ang) * u + math.sin(ang) * v
-            if np.dot(o, out_hint) < -0.3:
-                o = -o
-            p = a_ + (b_ - a_) * t
-            f.add(Cone(p + o * (r_ * 0.8), p + o * (r_ + 0.6 * L) + ax * (0.9 * L), 0.33, rf(0.3)), k=0.08)
-
-    for sx, i, foot in legs:
-        root = th + np.array([sx * 3.8, -3.0 + 2.2 * i, -0.4])
-        side = np.array([sx, 0, 0.0])
-        if i == 0:
-            cox = root + np.array([sx * 1.6, -0.8, 0.9])
-            knee = root + np.array([sx * 6.8, -2.6, 8.2])
-            pat = knee + np.array([sx * 0.9, -1.2, 0.5])
-            ank = pat + np.array([sx * 1.1, -5.2, 0.3])
-            mt = ank + np.array([-sx * 0.3, -3.0, -1.9])
-            ft = mt + np.array([-sx * 0.3, -1.4, -1.5])
-        else:
-            ft = np.array(foot, float) + np.array([0, 0, G + 0.5])
-            cox = root + _n(np.array([ft[0] - root[0], ft[1] - root[1], 0])) * 1.6 + np.array([0, 0, 0.6])
-            mid = (root + ft) / 2
-            knee = np.array([mid[0] * 1.08 + sx * 1.5, mid[1], max(root[2], ft[2]) + 7.0 - 1.0 * i])
-            pat = knee + _n(ft - knee) * 1.3 + np.array([0, 0, 0.3])
-            ank = ft + (pat - ft) * 0.55
-            mt = ft + (pat - ft) * 0.18 + _n(np.array([ft[0], ft[1], 0])) * 0.3
-        f.add(Displace(Tube([root, cox], [1.7, 1.6]), hide, 0.2), k=0.6)  # coxa
-        f.add(Tube(spline([cox, (cox + knee) / 2 + np.array([0, 0, 0.6]), knee], 3), list(np.linspace(1.5, 1.25, 7))), k=0.15)  # femur
-        f.add(Tube([knee, pat], [1.2, 1.1]), k=0.12)  # patella
-        f.add(Tube([pat, ank], [1.05, 0.88]), k=0.12)  # tibia
-        f.add(Tube([ank, mt], [0.82, 0.68]), k=0.1)  # metatarsus
-        f.add(Tube([mt, ft], [0.62, 0.5]), k=0.1)  # tarsus
-        for jt, r_ in ((cox, 1.62), (knee, 1.28), (pat, 1.12), (ank, 0.9), (mt, 0.7)):  # joint bands
-            nxt = {id(cox): knee, id(knee): pat, id(pat): ank, id(ank): mt, id(mt): ft}[id(jt)]
-            f.add(Torus(jt, _n(nxt - jt), r_, 0.2), k=0.06)
-        d = _n(ft - mt)
-        claw = ft + d * 0.6 + (np.array([0, 0, -0.5]) if i else np.array([0, -0.5, -0.4]))
-        f.add(Cone(ft, claw, 0.48, rf(0.3)), k=0.08)  # hooked claw
-        hairs(cox, knee, 1.35, 9, side + np.array([0, 0, 0.5]), 1.1)
-        hairs(pat, ank, 0.95, 6, side, 0.9)
-    # ---- the ox head, low and forward, with a longer muzzle
-    hc = th + np.array([0, -8.2, 3.2])
-    Rh = rot_matrix(-18, 0, 0)
-    SC = 1.3
-    P = lambda v: hc + Rh @ (np.asarray(v, float) * SC)
-    f.add(Displace(Ellipsoid(P((0, 0, 0.4)), (4.42, 4.29, 4.03), Rh), hide, 0.2), k=0.6)  # skull
-    f.add(Displace(Ellipsoid(P((0, -3.0, -0.6)), (3.4, 3.0, 2.7), Rh), hide, 0.2), k=1.0)  # upper muzzle
-    f.add(Displace(Ellipsoid(P((0, -4.6, -1.1)), (3.3, 3.2, 2.55), Rh), hide, 0.2), k=1.0)  # long muzzle
-    f.add(Ellipsoid(P((0, -6.4, -1.2)), (3.1, 1.3, 2.3), Rh), k=0.6)  # nose pad
-    for sx in (-1, 1):
-        f.sub(Ellipsoid(P((sx * 0.95, -7.3, -1.0)), (0.62, 0.78, 0.85), Rh @ rot_matrix(0, sx * 15, 0)), k=0.15)  # nostrils
-    f.add(Torus(P((0, -7.25, -1.6)), Rh @ np.array([0, 1.0, 0]), 0.98, rf(0.4)), k=0.1)  # nose ring
-    f.add(Ellipsoid(P((0, -0.9, 2.3)), (4.16, 1.69, 1.23), Rh), k=0.6)  # heavy brow
-    for sx in (-1, 1):
-        e = P((sx * 2.2, -2.2, 1.35))
-        f.sub(Ellipsoid(e, (0.98, 0.78, 0.65), Rh), k=0.12)
-        f.add(Sphere(e + Rh @ np.array([sx * 0.05, 0.26, 0]), 0.66), k=0.04)  # small fierce eye
-        f.add(Ellipsoid(P((sx * 3.7, 0.6, 1.4)), (1.82, 0.72, 1.04), Rh @ rot_matrix(0, sx * 25, sx * 25)), k=0.3)  # ear
-        hp = [P((sx * 2.4, 0.2, 2.8)), P((sx * 5.2, -0.2, 3.4)), P((sx * 6.9, -2.2, 5.2)), P((sx * 6.4, -5.0, 6.9)),
-              P((sx * 5.0, -6.6, 7.2))]
-        Q = spline(hp, 5)
-        n = len(Q)
-        f.add(Tube(Q, [1.6 * (1 - i / (n - 1)) ** 0.8 + rf(0.32) * (i / (n - 1)) for i in range(n)]), k=0.4)  # smooth horn sweeping forward
-        for i in (1, 2):
-            f.add(Torus(Q[i], _n(Q[i + 1] - Q[i - 1]), 1.6 * (1 - i / (n - 1)) ** 0.8, 0.17), k=0.06)  # growth rings at the root
-    mc = P((0, -5.0, -2.7))
-    f.sub(Ellipsoid(mc, (2.9, 2.6, 0.95), Rh), k=0.2)  # gaping maw
-    for x in np.linspace(-2.0, 2.0, 7):  # teeth along the upper jaw
-        tb = mc + Rh @ np.array([x, -1.6 + 0.35 * abs(x), 0.75])
-        f.add(Cone(tb, tb + Rh @ np.array([0, -0.1, -1.0 + 0.15 * abs(x)]), 0.42, rf(0.3)), k=0.05)
-    for x in (-1.7, 1.7):  # lower tusks
-        tb = mc + Rh @ np.array([x, -1.4, -0.8])
-        f.add(Cone(tb, tb + Rh @ np.array([0, -0.2, 1.1]), 0.48, rf(0.3)), k=0.05)
-    dr = mc + Rh @ np.array([0.8, -2.2, -0.6])
-    Qd = spline([dr, dr + np.array([0.1, -0.3, -1.5]), dr + np.array([0.0, -0.2, -3.0])], 3)
-    f.add(Tube(Qd, list(np.linspace(0.5, rf(0.36), len(Qd)))), k=0.12)  # drool
-    f.add(Sphere(Qd[-1] + np.array([0, 0, -0.2]), rf(0.5)), k=0.1)
-    for sx in (-1, 1):  # chelicera fangs under the jaw
-        a = P((sx * 1.3, -3.6, -2.9))
-        f.add(Ellipsoid(a, (0.91, 1.17, 1.04), Rh), k=0.2)
-        f.add(Tube(spline([a, a + Rh @ np.array([sx * 0.26, -0.8, -1.8]), a + Rh @ np.array([-sx * 0.4, -1.7, -2.7])], 3),
-                   [0.8, 0.72, 0.62, 0.55, 0.48, 0.42, rf(0.34)]), k=0.12)
-    # a long, shaggy ruff of coarse hair round the neck, falling back over the thorax
-    for tier, (rr, L, z0) in enumerate(((3.3, 4.8, 0.0), (3.7, 3.4, 0.4))):
-        for j in range(15):
-            a = j * 2 * math.pi / 15 + tier * 0.2 + rng.uniform(-0.1, 0.1)
-            d = np.array([math.cos(a), 0.0, math.sin(a)])
-            if d[2] < -0.55:
-                continue
-            p0 = P((rr * d[0], 1.6 + 0.4 * tier, rr * 0.95 * d[2] + z0))
-            p1 = p0 + np.array([d[0] * 2.0, L * 0.55, d[2] * 1.2 + 0.4])
-            p2 = p0 + np.array([d[0] * 2.8 + rng.uniform(-0.4, 0.4), L, d[2] * 1.0 - 1.6])
-            Qr = spline([p0, p1, p2], 3)
-            f.add(Displace(Tube(Qr, list(np.linspace(0.85, rf(0.36), len(Qr)))), lambda X, Y, Z: 0.05 * fine(X * 3, Y * 3, Z * 3), 0.05), k=0.25)
-    HEAD_TOP = float(max(P((6.9, -2.2, 5.2))[2] + 2.0, ab[2] + 7.0) + 1.0 - H)
-    # ---- a broken oar and a fish basket, large enough to read at the table
-    f.add(Box(np.array([-6.5, -17.0, G + 0.35]), np.array([5.6, 0.62, 0.5]), 0.2, rot_matrix(0, 4, 18)), k=0.2)  # oar shaft
-    f.add(Box(np.array([-12.6, -19.2, G + 0.3]), np.array([2.4, 1.35, 0.42]), 0.2, rot_matrix(0, 4, 18)), k=0.2)  # blade
-    for j in range(3):  # splintered break at the shaft's end
-        f.add(Cone(np.array([-1.3, -15.1, G + 0.4]) + np.array([0, (j - 1) * 0.35, 0]),
-                   np.array([-0.2 + 0.3 * j, -14.6 + (j - 1) * 0.5, G + 0.5]), 0.36, rf(0.3)), k=0.08)
-    bc = np.array([8.5, -16.5, G + 2.3])
-    f.add(Cone(bc - np.array([0, 0, 1.9]), bc + np.array([0, 0, 1.2]), 2.0, 2.55), k=0.15)
-    f.add(Torus(bc + np.array([0, 0, 1.15]), (0, 0, 1.0), 2.05, 0.5), k=0.1)  # rolled rim
-    for z in (-1.1, -0.35, 0.4, 1.05):
-        f.add(Torus(bc + np.array([0, 0, z]), (0, 0, 1.0), 2.25 + 0.17 * z, 0.16), k=0.03)  # weave bands
-    for j in range(12):  # upright withies
-        a = j * 2 * math.pi / 12
-        f.add(Tube([bc + np.array([2.05 * math.cos(a), 2.05 * math.sin(a), -1.8]), bc + np.array([2.55 * math.cos(a), 2.55 * math.sin(a), 1.15])], [0.14, 0.14]), k=0.03)
-    for j, (dx, rz) in enumerate(((0.3, 20), (-0.5, -35))):  # fish over the rim
-        fc = bc + np.array([dx, -0.3 * j, 1.3])
-        f.add(Ellipsoid(fc, (0.65, 2.2, 0.6), rot_matrix(0, 30 - 20 * j, rz)), k=0.1)
-        tail = fc + rot_matrix(0, 30 - 20 * j, rz) @ np.array([0, -2.4, 0])
-        f.add(Ellipsoid(tail, (0.9, 0.35, 0.45), rot_matrix(0, 30 - 20 * j, rz)), k=0.1)
-    if config.FDM:
-        f.d = (f.d - 0.2).astype(np.float32)
-    # ---- clip to the base
-    Zg = f.grid()[2]
-    X, Y, _ = f.grid()
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    f.d = np.maximum(f.d, np.sqrt(np.broadcast_to(X, f.d.shape) ** 2 + np.broadcast_to(Y, f.d.shape) ** 2) - (R_top - 0.3)).astype(np.float32)
-    f.d[f.d == 0] = 1e-4
-    m = f.to_manifold()
-    parts = m.decompose()
-    if len(parts) > 1:
-        print("pieces", len(parts), sorted(round(p.volume(), 2) for p in parts)[-4:])
-        big = [p for p in parts if p.volume() > 1.0]
-        m = big[0]
-        for p in big[1:]:
-            m = m + p
-    base, _ = textured_base(META["diam"], "rocky", seed=seed)
-    return base + m
+    h = config.vox(0.14)
+    g = Field((-R, -R, -0.7), (R, R, 13.0), h)
+    _sea(g, R_top, seed)
+    for i, (c, rad, n) in enumerate((((0, 3.0, 0.5), (11.5, 11.0, 3.4), 18), ((-1.5, 5.5, 2.0), (8.0, 8.0, 5.4), 16), ((-3.0, -8.0, 0.5), (7.6, 6.6, 2.7), 16), ((-16.5, -8.0, 0.0), (5.0, 5.0, 2.2), 13),
+                                     ((17.0, 7.0, 0.0), (5.6, 5.0, 2.0), 13), ((-16.8, 9.6, 0.0), (5.6, 5.4, 2.0), 13), ((12.0, 17.0, 0.0), (4.6, 4.0, 1.7), 12), ((-10.5, 18.0, 0.0), (4.2, 3.6, 1.6), 12), ((3.0, 1.0, 3.0), (4.2, 4.6, 5.6), 14))):
+        g.add(_rock(c, rad, seed + i, n), k=0.1)
+    boat = Local((6.9, -12.4, 0.9), rot_matrix(0, 0, -7) @ rot_matrix(12, -8, 0), 1.0)
+    _boat(g, boat)
+    _shore(g, rng, seed)
+    f = Field((-R, -R, -0.7), (R, R, 33.0), h)
+    _body(f, rng)
+    for i, q in enumerate(LEGS):
+        _leg(f, *q, i)
+    _head(f, rng)
+    sl = (slice(None), slice(None), slice(0, g.d.shape[2]))
+    f.d[sl] = -smax(-f.d[sl], -g.d, 0.4)
+    return finish(f, META["diam"], "ushi_oni", config.vox(0.009))
 
 
 def measure_height(m):
-    """Top of the horns or the abdomen, whichever is higher, above the base top."""
-    return HEAD_TOP
+    """Highest point above the base top (the horns)."""
+    return m.bounding_box()[5] - base_dims(META["diam"])[1]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ushi_oni.py",
 #  "items": [
-#   {"id": "detail:ushi_oni", "name": "Ushi-oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/ushi_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:ushi_oni", "name": "Ushi-oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.9, "preview": "dnd-minis/previews/detail/ushi_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "environment": ["coast", "water"],
-#     "features": ["eight legs", "fangs", "hair ruff", "horns", "ox head", "spider body"],
-#     "origin": ["japanese"],
-#     "pose": ["crouched on shore rocks, forelegs raised"],
+#     "features": ["broken boat", "eight legs", "fangs", "hair ruff", "horns", "ox head", "shore rocks", "spider body"],
+#     "pose": ["hauling itself over the shore rocks, bellowing, forelegs raised, a claw through a fishing boat"],
 #     "race": ["ushi-oni"],
-#     "role": ["brute"]}}
+#     "role": ["brute"],
+#     "weapons": ["bite", "claws", "horns"]}}
 #  ]}
 # ///

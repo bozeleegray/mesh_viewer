@@ -36,6 +36,7 @@ from village.jp_lantern_garden import _pad, rock
 from village.jp_shop import _curtain
 from village.jp_teahouse import _basin, _lantern, _pent, _stone
 from village.vkit import FLOOR, T, D, U, box, cyl, cyl_x, floorboards, lip_frame, on_face, prism, rod, shell
+from village.vkit_fit import make_room
 from village.vkit_hip import gable_outline, hip_roof
 from village.vkit_masonry import lattice_screen, plaster_timber_texture, shoji_panel
 
@@ -485,6 +486,7 @@ def _walls(rng):
              + plinths + gwalls + stones + moss)
 
 
+@make_room(("walls", "upper"), ("walls", "back_roof"))
 def jp_townhouse(seed=232):
     rng = np.random.default_rng(seed)
     zf = _zf()

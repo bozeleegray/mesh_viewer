@@ -393,7 +393,7 @@ def soul_prison(seed=237):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
         tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
-        add.append(outer(frieze(L, ZW - 6.4, rng, 5 * i), f, r))
+        add.append(outer(frieze(L, ZW - 6.65, rng, 5 * i), f, r))
     for f, us, H in (("front", (-16.9, 12.2), 40), ("back", (-16.0, 0.0, 16.0), 23), ("left", (-2.0,), 38), ("right", (2.0,), 38)):
         add += [outer(claw(H if u or f != "back" else 17).translate((u, 0, 0)), f, r) for u in us]
     add.append(edge_irons(r, ZG - 0.3, ZW - 0.02))
@@ -598,7 +598,7 @@ def torture_works(seed=238):
         L = (r[1] - r[0]) if f in ("front", "back") else (r[3] - r[2])
         tex.append(outer(basalt_face(L, ZG, ZW - 7.0, rng, cuts=fc[f]), f, r))
         add += [outer(soul_face(*q), f, r) for q in fs]
-        add.append(outer(frieze(L, ZW - 6.4, rng, 4 * i + 2), f, r))
+        add.append(outer(frieze(L, ZW - 6.65, rng, 4 * i + 2), f, r))
     add += [outer(claw(38), f, r) for f in ("left", "right")]
     add.append(edge_irons(r, ZG - 0.3, ZW - 0.02))
     ins.append(outer(horned_mask(0.86).translate((0, -1.2, ZG + dh + 2.6)), "front", r))
@@ -916,3 +916,22 @@ HELL_PUNISHMENT = {
     "hell_torture_works": ("Hall of Torment", (2, 2), torture_works),
     "hell_arena": ("Blood Arena", (3, 3), arena),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/hell_punishment.py",
+#  "items": [
+#   {"id": "village:hell_arena", "name": "Blood Arena", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/hell_arena.jpg", "function": "arena",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_soul_prison", "name": "Soul Prison", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_soul_prison.jpg", "function": "soul_prison",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}},
+#   {"id": "village:hell_torture_works", "name": "Hall of Torment", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/hell_torture_works.jpg", "function": "torture_works",
+#    "tags": {
+#     "environment": ["nine-hells", "urban"],
+#     "set": ["infernal"]}}
+#  ]}
+# ///
