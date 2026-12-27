@@ -76,6 +76,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owl | `owl` | monster | S | srd |
+| Polar Bear | `polar_bear` | monster | L | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
@@ -317,6 +318,7 @@ Figures tagged `any` are listed once, at the end.
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Fire Giant | `fire_giant` | monster | L | srd |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -389,6 +391,7 @@ Figures tagged `any` are listed once, at the end.
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## ethereal-plane
 
@@ -507,6 +510,7 @@ Figures tagged `any` are listed once, at the end.
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -671,6 +675,7 @@ Figures tagged `any` are listed once, at the end.
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Gashadokuro | `gashadokuro` | monster | L | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -905,6 +910,7 @@ Figures tagged `any` are listed once, at the end.
 | Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
 | Ettercap | `ettercap` | monster | M | srd |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Ape | `giant_ape` | monster | L | assigned |
@@ -1934,6 +1940,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
+| Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## water
 
