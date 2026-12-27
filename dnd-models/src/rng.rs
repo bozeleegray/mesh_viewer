@@ -87,20 +87,22 @@ impl Rng {
     }
     /// One item, each equally likely (`rng.choice(items)`, `items[rng.integers(len(items))]`).
     pub fn choice<T: Copy>(&mut self, items: &[T]) -> T {
-        let n = items.len() as u32;
+        items[self.below(items.len() as u32) as usize]
+    }
+    fn below(&mut self, n: u32) -> u32 {
         if n == 1 {
-            return items[0]; // NumPy draws nothing here
+            return 0; // NumPy draws nothing here
         }
         loop {
             let m = u64::from(self.next_u32()) * u64::from(n);
             if m as u32 >= n.wrapping_neg() % n {
-                return items[(m >> 32) as usize];
+                return (m >> 32) as u32;
             }
         }
     }
     /// lo <= x < hi, one draw (`rng.integers(lo, hi)`).
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
-        self.choice(&(lo..hi).collect::<Vec<_>>())
+        lo + i64::from(self.below((hi - lo) as u32))
     }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {

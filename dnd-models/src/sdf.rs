@@ -30,7 +30,7 @@ pub trait Prim: Send + Sync {
     fn thicken(&mut self, _r: f64) {}
 }
 
-impl Prim for Box<dyn Prim> {
+impl<P: Prim + ?Sized> Prim for Box<P> {
     fn bbox(&self) -> (V3, V3) {
         (**self).bbox()
     }
@@ -42,6 +42,19 @@ impl Prim for Box<dyn Prim> {
     }
     fn thicken(&mut self, r: f64) {
         (**self).thicken(r);
+    }
+}
+
+/// A part that is used again after it was added.
+impl<P: Prim + ?Sized> Prim for &P {
+    fn bbox(&self) -> (V3, V3) {
+        (**self).bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        (**self).at(p)
+    }
+    fn pad(&self) -> f64 {
+        (**self).pad()
     }
 }
 
