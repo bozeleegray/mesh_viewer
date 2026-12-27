@@ -107,7 +107,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bone_devil.py",
 #  "items": [
-#   {"id": "detail:bone_devil", "name": "Bone Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/bone_devil.jpg", "hp": 142, "armor_class": 19, "challenge": 9.0, "stat_block": "Bone Devil (SRD 5.1)", "engraved": "HP 142",
+#   {"id": "detail:bone_devil", "name": "Bone Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 142, "armor_class": 19, "challenge": 9.0, "stat_block": "Bone Devil (SRD 5.1)", "engraved": "HP 142",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],
