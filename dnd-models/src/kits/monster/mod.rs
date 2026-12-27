@@ -9,6 +9,7 @@ pub mod nemean_lion;
 pub mod num;
 pub mod parts;
 pub mod pelt;
+pub mod roc;
 pub mod sheet;
 pub mod thunderbird;
 pub mod undead;
