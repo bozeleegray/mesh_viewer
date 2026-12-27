@@ -97,7 +97,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
 | `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
 | `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
-| `young_dragon.py`; `horse.py`; `bow_ops` of `folk.py` | `kits::dragon`; `kits::horse`; `kits::bow` |
+| `young_dragon.py`: head, horns, eyes, scales; the body, legs, wings, spines and boulder; `wyrmling.py`; `dragon_heads.py` (one head per color) | `kits::dragon`; `kits::true_dragon` (`Spine::along`, `young`, `wyrmling`); `kits::dragon_heads` |
+| `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
@@ -106,16 +107,17 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
 | `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
-| `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)` | `kits::garb::mail`; `Rng::sample` |
+| `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)`; `rng.permutation(n)` | `kits::garb::mail`; `Rng::sample`; `Rng::permutation` |
+| `Facet` of `galeb_duhr.py`; a kobold on something else than level ground (`pose["ground"]`) | `kits::prims::Stone`; `kits::kobold::build_on` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
-| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn`, `crystal`; `kits::gingerbread` |
+| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
 | `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
 | `horse_ops` of `horse.py`; `_scales` of `spirit_naga.py`; `branch` of `treant.py` | `kits::horse::whole_horse`; `kits::serpent`; `kits::foliage` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
-Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
 (`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
 
 **Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,

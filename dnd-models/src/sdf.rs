@@ -307,6 +307,7 @@ pub fn ops_bounds(ops: &[Op]) -> (V3, V3) {
 }
 
 /// Distances on a grid with edge h; x is the slowest index.
+#[derive(Clone)]
 pub struct Field {
     pub lo: V3,
     pub h: f64,

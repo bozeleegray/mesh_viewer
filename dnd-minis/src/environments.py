@@ -234,6 +234,7 @@ ENVIRONMENTS = {
     "fishmonger": ("assigned", ["coast", "urban"]),
     "lift_operator": ("assigned", ["mountain"]),
     "miller": ("assigned", ["urban", "grassland"]),
+    "sauna_keeper": ("assigned", ["arctic"]),
     "village_chaplain": ("assigned", ["urban", "temple"]),
     "retired_sailor": ("assigned", ["coast", "urban"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
