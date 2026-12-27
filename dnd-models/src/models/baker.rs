@@ -59,29 +59,9 @@ fn peel(cfg: &Cfg) -> Vec<Op> {
             o.push(sub(c.tube(&cut, &[cfg.pick(0.18, 0.24), cfg.pick(0.32, 0.38), cfg.pick(0.18, 0.24)]), 0.07));
         }
     }
-    o.extend(mouse(cfg, l.p(1.35, -0.75, t + 1.8)));
-    o
-}
-
-/// Mouse sitting up with a crumb, turned to the front.
-fn mouse(cfg: &Cfg, c: V3) -> Vec<Op> {
-    let l = Local(c, rot(0.0, 0.0, -20.0), cfg.pick(1.25, 1.45));
-    let mut o = vec![
-        add(l.ell([0.0, 0.15, 0.55], [0.72, 0.75, 0.85]), 0.1),
-        add(l.ell([0.0, -0.05, 1.45], [0.55, 0.62, 0.52]), 0.18),
-        add(l.cone([0.0, -0.3, 1.4], [0.0, -0.85, 1.28], 0.36, cfg.pick(0.17, 0.3)), 0.12),
-        add(l.sphere([0.0, -0.72, 0.72], cfg.pick(0.32, 0.42)), 0.04), // crumb
-        add(l.tube(&[[0.0, 0.7, 0.25], [0.5, 1.15, 0.0], [1.15, 0.9, -0.35], [1.5, 0.1, -0.75]], &[cfg.pick(0.33, 0.48), cfg.pick(0.32, 0.48)]), 0.1),
-    ];
-    for s in [-1.0, 1.0] {
-        o.push(add(l.ell_r([s * 0.52, 0.12, 1.98], [0.5, cfg.pick(0.27, 0.38), 0.5], rot(0.0, 0.0, s * 14.0)), 0.06));
-        o.push(add(l.cone([s * 0.5, -0.25, 0.85], [s * 0.2, -0.68, 0.8], cfg.pick(0.22, 0.38), cfg.pick(0.2, 0.36)), 0.06));
-        o.push(add(l.ell([s * 0.42, -0.5, 0.05], [0.24, 0.45, 0.2]), 0.08));
-        if !cfg.fdm {
-            o.push(sub(l.ell([s * 0.52, -0.1, 2.02], [0.25, 0.14, 0.25]), 0.04));
-            o.push(add(l.sphere([s * 0.3, -0.48, 1.6], 0.13), 0.02));
-        }
-    }
+    // with a crumb, turned to the front
+    let m = Local(l.p(1.35, -0.75, t + 1.8), rot(0.0, 0.0, -20.0), cfg.pick(1.25, 1.45));
+    o.extend(mouse(cfg, &m, &[[0.0, 0.7, 0.25], [0.5, 1.15, 0.0], [1.15, 0.9, -0.35], [1.5, 0.1, -0.75]]));
     o
 }
 
