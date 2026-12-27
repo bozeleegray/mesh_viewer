@@ -91,15 +91,35 @@ impl Prim for Dress {
         (v(c[0] - r, c[1] - r, self.z_bot - self.hem_amp - self.bead - 0.2), v(c[0] + r, c[1] + r, self.z_top + 0.2))
     }
     fn at(&self, p: V3) -> f64 {
+        self.with_hem(p, |_| 0.0)
+    }
+}
+
+impl Dress {
+    /// The value at p of a dress whose hem is `lift(angle)` higher.
+    fn with_hem(&self, p: V3, lift: impl Fn(f64) -> f64) -> f64 {
         let (x, y, z) = (p[0] - self.c[0], p[1] - self.c[1], p[2]);
         let th = x.atan2(-y);
         let rc = self.rc(th, (self.z_top - z).max(0.0));
         let r = x.hypot(y);
         // np.round: halves go to the even number
-        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin();
+        let hem = self.z_bot + self.hem_amp * ((self.folds.1 / 2.0).round_ties_even() * th + 1.3).sin() + lift(th);
         let d = ((r - rc) * 0.85).max(hem - z).max(z - self.z_top);
         let bead = (r - rc + 0.15 * self.bead).hypot(z - hem - self.bead) - self.bead;
         d.min(bead.max(z - self.z_top))
+    }
+}
+
+/// A dress with a ragged hem: noise of `1` mm on its height.
+pub struct Ragged(pub Dress, pub f64, pub Noise3);
+
+impl Prim for Ragged {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.0.bbox();
+        (lo - v(0.0, 0.0, self.1), hi)
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.0.with_hem(p, |th| self.1 * self.2.at(v(th.cos() * 3.0, th.sin() * 3.0, 0.0)))
     }
 }
 

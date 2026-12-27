@@ -14,6 +14,7 @@ pub mod claws;
 pub mod common;
 pub mod dragon;
 pub mod dwarf;
+pub mod elemental;
 pub mod elf;
 pub mod eth;
 pub mod fiend;

@@ -42,10 +42,12 @@ fn lattice(seed: u64, n: usize, dims: u32) -> Vec<f64> {
     c
 }
 
+/// A copy shares the lattice.
+#[derive(Clone)]
 pub struct Noise3 {
     cell: f64,
     n: usize,
-    c: Vec<f64>,
+    c: std::sync::Arc<Vec<f64>>,
 }
 
 impl Noise3 {
@@ -55,7 +57,7 @@ impl Noise3 {
     }
     /// Lattice of n points a side (the `n=` of the Python class).
     pub fn with_size(cell: f64, seed: u64, n: usize) -> Self {
-        Noise3 { cell, n, c: lattice(seed, n, 3) }
+        Noise3 { cell, n, c: std::sync::Arc::new(lattice(seed, n, 3)) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {
         let n = self.n;

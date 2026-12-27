@@ -25,7 +25,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     const DIAM: f64 = 25.0;
     const SEED: u64 = 3535;
     let fp = |resin, fdm| cfg.pick(resin, fdm);
-    let rf = |r| cfg.r_feature(r);
     let (_, h, r_top) = base_dims(DIAM);
     let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + 14.0), cfg.vox(0.065));
     let g = h + 0.2;
@@ -50,10 +49,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // little footprints in the ash
     if !cfg.fdm {
         for (dx, dy) in [(-0.6, -0.8), (0.4, -0.2), (-0.2, 0.7)] {
-            f.sub(
-                Ellipsoid(v(hc[0] + dx, hc[1] + dy, ts - 0.35), v(0.3, 0.45, 0.2), M3::ID),
-                0.02,
-            );
+            f.sub(Ellipsoid(v(hc[0] + dx, hc[1] + dy, ts - 0.35), v(0.3, 0.45, 0.2), M3::ID), 0.02);
         }
     }
     // embers / kettle stand
