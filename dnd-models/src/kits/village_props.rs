@@ -1,7 +1,15 @@
 //! Props that buildings of several sets share.
 use crate::geom::{linspace, v, V3};
-use crate::kits::village::{at, bx, diff, hull, rod, sphere, union};
+use crate::kits::village::{arange, at, bx, cone, cyl, diff, hull, minmax, rod, sphere, union, CLEAR};
+use crate::rng::Rng;
 use crate::{Cfg, Manifold};
+
+/// pin height above the pile top
+pub const PIN_H: f64 = 1.6;
+/// plank pitch
+pub const PLANK: f64 = 2.8;
+/// socket depth beyond the pin
+pub const SOCKET_EXTRA: f64 = 0.3;
 
 pub fn anvil(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
     let body = bx(-2.4, 2.4, -1.2, 1.2, 1.5, 3.4);
@@ -48,4 +56,106 @@ pub fn walks_rope(cfg: &Cfg, a: [f64; 3], b: [f64; 3], sag: f64, r: f64, step: f
         parts.push(at(&sphere(r, s), p));
     }
     union(&parts)
+}
+
+/// Rope lashing round a pile of radius r at height z: `turns` bands 0.45 mm proud.
+pub fn stilts_lashing(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, turns: i64) -> Manifold {
+    let bh = cfg.fdm_min(0.8, 1.1);
+    union(&(0..turns).map(|k| cyl(x, y, z + k as f64 * (bh + 0.25), r + 0.45, bh, cfg.seg(32))).collect::<Vec<_>>())
+}
+
+/// Locating-pin radius: 1.0 mm resin, 1.2 mm FDM.
+pub fn pin_r(cfg: &Cfg) -> f64 {
+    cfg.pick(1.0, 1.2)
+}
+
+pub fn pin(cfg: &Cfg, x: f64, y: f64, z1: f64) -> Manifold {
+    let pr = pin_r(cfg);
+    cone(x, y, z1 - 0.1, pr, pr - 0.25, PIN_H + 0.1, cfg.seg(24))
+}
+
+/// Deck thickness (stringer band + planks): 4.2 mm resin, 4.6 mm FDM, as in stilts.plank_platform.
+/// The pin sockets need it: socket plus 45-degree cone tops out 1.0 mm below the deck surface.
+pub fn deck_h(cfg: &Cfg) -> f64 {
+    cfg.pick(4.2, 4.6)
+}
+
+/// Plank deck made of rectangles [(x0, x1, y0, y1, travel, open_sides), ...] from z to z + deck_h().
+/// travel ('x' or 'y') is the walking direction; planks run across it, with seams 0.34 mm wide and
+/// 0.3 mm deep on a PLANK pitch. open_sides ({'x0', 'x1', 'y0', 'y1'}) are the rectangle sides on the
+/// deck's outer edge: seams run out through them, and (resin) plank ends there fall short of the edge
+/// by up to 0.6 mm. A side not listed joins another rectangle; a seam marks the join. sockets: pile
+/// positions (x, y) whose locating pins the deck receives. The underside is flat, so the deck prints in
+/// its assembled orientation without supports. Returns (deck, top_z).
+pub fn deck(
+    cfg: &Cfg,
+    rects: &[(f64, f64, f64, f64, &'static str, Vec<&'static str>)],
+    rng: &mut Rng,
+    z: f64,
+    sockets: &[[f64; 2]],
+) -> (Manifold, f64) {
+    let top = z + deck_h(cfg);
+    let gw = 0.34;
+    let slab = union(&rects.iter().map(|&(x0, x1, y0, y1, _, _)| bx(x0, x1, y0, y1, z, top)).collect::<Vec<_>>());
+    let mut cuts: Vec<Manifold> = Vec::new();
+    for &(x0, x1, y0, y1, tr, ref op) in rects {
+        let ex = [x0 - (if op.contains(&"x0") { 1.0 } else { 0.0 }), x1 + (if op.contains(&"x1") { 1.0 } else { 0.0 })];
+        let ey = [y0 - (if op.contains(&"y0") { 1.0 } else { 0.0 }), y1 + (if op.contains(&"y1") { 1.0 } else { 0.0 })];
+        // planks along X, seams at y steps
+        let seams: Vec<f64>;
+        let ends: Vec<(&'static str, f64)>;
+        let lo: f64;
+        let hi: f64;
+        if tr == "y" {
+            lo = y0;
+            hi = y1;
+            seams = arange(lo + PLANK, hi - 0.5 * PLANK, PLANK);
+            let joins =
+                [(y0, "y0"), (y1, "y1")].into_iter().filter(|&(_, s)| !op.contains(&s)).map(|(v_, _)| v_).collect::<Vec<_>>();
+            for v_ in [seams.clone(), joins.clone()].concat() {
+                cuts.push(bx(ex[0], ex[1], v_ - gw / 2.0, v_ + gw / 2.0, top - 0.3, top + 1.0));
+            }
+            ends =
+                [("x0", x0), ("x1", x1)].into_iter().filter(|&(s, _)| op.contains(&s)).map(|(s, v_)| (s, v_)).collect::<Vec<_>>();
+        } else {
+            // planks along Y, seams at x steps
+            lo = x0;
+            hi = x1;
+            seams = arange(lo + PLANK, hi - 0.5 * PLANK, PLANK);
+            let joins =
+                [(x0, "x0"), (x1, "x1")].into_iter().filter(|&(_, s)| !op.contains(&s)).map(|(v_, _)| v_).collect::<Vec<_>>();
+            for v_ in [seams.clone(), joins].concat() {
+                cuts.push(bx(v_ - gw / 2.0, v_ + gw / 2.0, ey[0], ey[1], top - 0.3, top + 1.0));
+            }
+            ends =
+                [("y0", y0), ("y1", y1)].into_iter().filter(|&(s, _)| op.contains(&s)).map(|(s, v_)| (s, v_)).collect::<Vec<_>>();
+        }
+        if cfg.fdm {
+            continue;
+        }
+        let edges = [vec![lo], seams, vec![hi]].concat();
+        // ragged plank ends on the outer sides
+        for (a, b) in edges.windows(2).map(|w| (w[0], w[1])) {
+            for (s, v_) in ends.iter().copied() {
+                let dd = rng.uniform(0.0, 0.6);
+                if dd < 0.15 {
+                    continue;
+                }
+                let sgn = if matches!(s, "x0" | "y0") { -1 } else { 1 };
+                let [c0, c1] = minmax(v_ - sgn as f64 * dd, v_ + sgn as f64 * 1.0);
+                if tr == "y" {
+                    cuts.push(bx(c0, c1, a, b, top - 1.2, top + 1.0));
+                } else {
+                    cuts.push(bx(a, b, c0, c1, top - 1.2, top + 1.0));
+                }
+            }
+        }
+    }
+    for [sx, sy] in sockets.iter().copied() {
+        let rs = pin_r(cfg) + CLEAR;
+        let hs = PIN_H + SOCKET_EXTRA;
+        cuts.push(cyl(sx, sy, z - 0.5, rs, hs + 0.5, cfg.seg(24)));
+        cuts.push(cone(sx, sy, z + hs - 0.01, rs, 0.05, rs, cfg.seg(24)));
+    }
+    (diff(&slab, &cuts), top)
 }

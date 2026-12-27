@@ -8,6 +8,8 @@ use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
 use std::sync::Arc;
 
+pub const MOSS: f64 = 2.0;
+
 pub const SAND: f64 = 2.0;
 
 /// (groove width, pitch, depth) of rake lines for the current print target.
@@ -212,4 +214,60 @@ pub fn ripple_plate(cfg: &Cfg, hp: f64, rng: &mut Rng, keep_out: &Manifold, pebb
         }
     }
     union(&[parts, peb].concat())
+}
+
+/// Plate (half-sizes hx, hy; top at MOSS) with moss tufts and (resin) fallen leaves, kept off the discs
+/// keep_out [(x, y, r)] and boxes keep_box [(x0, x1, y0, y1)]. n_tuft, n_leaf: how many to place, in at most
+/// `tries` attempts (for tufts and for leaves); r_tuft: largest tuft radius; leaf_clear: clearance radius of a leaf;
+/// leaf_size: its half length and half width.
+pub fn moss_plate(
+    cfg: &Cfg,
+    hx: f64,
+    hy: f64,
+    rng: &mut Rng,
+    keep_out: &[[f64; 3]],
+    keep_box: &[[f64; 4]],
+    n_tuft: f64,
+    n_leaf: f64,
+    tries: [f64; 2],
+    r_tuft: f64,
+    leaf_clear: f64,
+    leaf_size: [f64; 2],
+) -> Manifold {
+    let plate = bevel_plate(-hx, hx, -hy, hy, MOSS, 0.6);
+    let free = |x: f64, y: f64, r: f64| -> bool {
+        keep_out.iter().copied().all(|[a, b, c]| (x - a).hypot(y - b) > c + r)
+            && keep_box.iter().copied().all(|[x0, x1, y0, y1]| !((x0 - r < x && x < x1 + r) && (y0 - r < y && y < y1 + r)))
+            && x.abs() < hx - r - 0.8
+            && y.abs() < hy - r - 0.8
+    };
+    let [try_tuft, try_leaf] = tries;
+    let (mut tufts, mut leaves) = (Vec::new(), Vec::new());
+    for _ in 0..try_tuft as i64 {
+        let (x, y) = (rng.uniform(-hx, hx), rng.uniform(-hy, hy));
+        let r = rng.uniform(1.0, r_tuft);
+        if free(x, y, r) {
+            tufts.push(sphere(r, cfg.seg(16)).scale(1.0, 1.0, 0.45).translate(x, y, MOSS - 0.1));
+        }
+        if (tufts.len() as f64) >= n_tuft {
+            break;
+        }
+    }
+    if !cfg.fdm {
+        for _ in 0..try_leaf as i64 {
+            let (x, y) = (rng.uniform(-hx, hx), rng.uniform(-hy, hy));
+            if free(x, y, leaf_clear) {
+                let a = rng.uniform(0.0, 180.0);
+                leaves.push(sphere(1.0, cfg.seg(16)).scale(leaf_size[0], leaf_size[1], 0.35).rotate(0.0, 0.0, a).translate(
+                    x,
+                    y,
+                    MOSS - 0.05,
+                ));
+            }
+            if (leaves.len() as f64) >= n_leaf {
+                break;
+            }
+        }
+    }
+    union(&[vec![plate], tufts, leaves].concat())
 }

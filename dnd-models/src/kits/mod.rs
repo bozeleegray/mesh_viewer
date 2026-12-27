@@ -65,6 +65,7 @@ pub mod village_flat;
 pub mod village_hip;
 pub mod village_join;
 pub mod village_masonry;
+pub mod village_organic;
 pub mod village_props;
 pub mod village_terrain;
 pub mod village_walls;

@@ -1,6 +1,7 @@
 //! Building helpers, from `village/vkit.py` and the kits round it: basic solids, polygons and fits. A part is a
 //! solid; `union` joins a list of them (`U` in Python).
 use crate::geom::{v, M3, V3};
+use crate::rng::Rng;
 use crate::sdf::Field;
 use crate::{Cfg, Manifold};
 use manifold_csg::CrossSection;
@@ -414,4 +415,18 @@ pub struct GableInfo {
 pub fn chain(pts: &[V3], rs: &[f64], seg: usize) -> Manifold {
     let ball = |i: usize| at(&sphere(rs[i.min(rs.len() - 1)], seg), pts[i]);
     union(&(1..pts.len()).map(|i| hull(&[ball(i - 1), ball(i)])).collect::<Vec<_>>())
+}
+
+/// `k` different numbers below `n` in random order, as numpy's `Generator.choice(n, k, replace=False)` draws them.
+pub fn pick_distinct(rng: &mut Rng, n: usize, k: usize) -> Vec<usize> {
+    let k = k.min(n);
+    let mut picks: Vec<usize> = Vec::with_capacity(k);
+    for j in n - k..n {
+        let i = rng.integers(0, j as i64 + 1) as usize;
+        picks.push(if picks.contains(&i) { j } else { i });
+    }
+    for i in (1..k).rev() {
+        picks.swap(i, rng.integers(0, i as i64 + 1) as usize);
+    }
+    picks
 }
