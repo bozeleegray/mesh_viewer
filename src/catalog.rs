@@ -701,7 +701,10 @@ mod tests {
         let mut f = Filter::default();
         f.toggle("theme", "mushroom");
         f.toggle("environment", "underdark");
-        let fungi = ["detail:gas_spore_fungus", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus", "village:ud_fungus_farm"];
+        let fungi = [
+            "detail:gas_spore_fungus", "detail:myconid_adult", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus",
+            "detail:violet_fungus_necrohulk", "village:ud_fungus_farm",
+        ];
         assert_eq!(keys(&c, &f), fungi.iter().map(|s| s.to_string()).collect());
         f.include_any = true; // heroes are "any" but not mushrooms
         assert_eq!(keys(&c, &f).len(), fungi.len());
