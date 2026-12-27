@@ -40,7 +40,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // head: seen in profile from the front, jaws toward -X
     let (hc, hr) = (v(2.6, -15.0, w + 17.0), rot(20.0, 0.0, -76.0));
     let qq = |q: V3| hc + hr * q;
-    let (hb, det, info) = dragon::head(cfg, hc, hr, 33.0);
+    let dragon::Skull { body: hb, det, marks: info } = dragon::head(cfg, hc, hr, 33.0);
     // the one body tube, ordered from the neck end back to the tail tip in the mouth
     let mut ctrl = vec![qq(v(0.0, 1.6, -0.4)), qq(v(0.0, 4.6, -0.2))];
     ctrl.extend([v(10.4, -13.6, w + 16.4), v(12.8, -11.4, w + 10.0), v(13.4, -9.4, w + 2.5)]);

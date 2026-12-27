@@ -72,21 +72,21 @@ const EAGLE_R: [(f64, f64); 16] = [
     (5.8, 5.6), (6.6, 5.0), (5.2, 4.5), (5.6, 3.8), (3.8, 3.6), (1.2, 3.0), (1.9, 0.0), (0.0, 0.8),
 ];
 
-/// Galloping-horse silhouette, `width` mm across.
-pub fn horse_relief(cfg: &Cfg, fr: &Frame, width: f64) -> Manifold {
-    relief(cfg, &HORSE, fr, width / 10.2, cfg.pick(0.4, 0.6), false)
+/// Galloping-horse silhouette, `width` mm across, standing `h` proud of the face.
+pub fn horse_relief(cfg: &Cfg, fr: &Frame, width: f64, h: Option<f64>) -> Manifold {
+    relief(cfg, &HORSE, fr, width / 10.2, h.unwrap_or(cfg.pick(0.4, 0.6)), false)
 }
 
 /// Spread-winged eagle silhouette, `width` mm across, its feather tips blunted to a printable width.
-pub fn eagle_relief(cfg: &Cfg, fr: &Frame, width: f64) -> Manifold {
+pub fn eagle_relief(cfg: &Cfg, fr: &Frame, width: f64, h: Option<f64>) -> Manifold {
     let mut poly = EAGLE_R.to_vec();
     poly.extend(EAGLE_R[1..EAGLE_R.len() - 1].iter().rev().map(|&(x, y)| (-x, y)));
-    relief(cfg, &poly, fr, width / 13.8, cfg.pick(0.4, 0.6), true)
+    relief(cfg, &poly, fr, width / 13.8, h.unwrap_or(cfg.pick(0.4, 0.6)), true)
 }
 
 /// Cloud scroll: two opposed spirals joined by an S stroke, as flat raised bands on the face.
-pub fn cloud_scroll(cfg: &Cfg, fr: &Frame, width: f64) -> Manifold {
-    let turns = cfg.pick(1.15, 0.8);
+pub fn cloud_scroll(cfg: &Cfg, fr: &Frame, width: f64, turns: Option<f64>) -> Manifold {
+    let turns = turns.unwrap_or(cfg.pick(1.15, 0.8));
     let rmax = width / 4.6;
     let n = (24.0 * turns) as usize + 4;
     let sp: Vec<(f64, f64)> = (0..=n)
@@ -123,7 +123,7 @@ fn grass_tuft(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng) -> Manifold {
 }
 
 /// Cutter for one hoof print: an oval with a notched heel, `depth` deep in the plate top.
-fn hoof_print(x: f64, y: f64, ang: f64, depth: f64) -> Manifold {
+pub fn hoof_print(x: f64, y: f64, ang: f64, depth: f64) -> Manifold {
     let o = Manifold::cylinder(1.0, 1.0, 1.0, 20, false).scale(1.05, 1.25, 1.0);
     let notch = Manifold::cylinder(1.0, 0.45, 0.45, 3, false).scale(1.0, 1.6, 1.0).translate(0.0, -1.25, 0.0);
     let c = o.difference(&notch).scale(1.0, 1.0, depth + 0.5);
@@ -145,8 +145,8 @@ fn hoof_trail(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Manifold> {
         .collect()
 }
 
-fn stone(x: f64, y: f64, r: f64, rng: &mut Rng) -> Manifold {
-    let z = GP;
+/// Rough stone of radius about `r`, set 0.4 mm into the ground at height `z`.
+pub fn stone(x: f64, y: f64, r: f64, rng: &mut Rng, z: f64) -> Manifold {
     let off: Vec<f64> = (0..12).map(|_| rng.normal(0.0, r * 0.3)).collect();
     let pts: Vec<Manifold> = off
         .chunks(3)
@@ -166,12 +166,12 @@ pub fn grass_plate(
     keep_out: &Manifold,
     tufts: usize,
     stones: usize,
-    trampled: &[(f64, f64, f64, f64)],
-    prints: &[(f64, f64, f64, f64)],
+    trampled: &[[f64; 4]],
+    prints: &[[f64; 4]],
 ) -> Manifold {
     let mut plate = bevel_plate(-hx, hx, -hy, hy, GP, 0.6);
     let (mut cuts, mut adds) = (Vec::new(), Vec::new());
-    for &(x, y, rx, ry) in trampled {
+    for &[x, y, rx, ry] in trampled {
         cuts.push(Manifold::cylinder(1.0, 1.0, 1.0, 40, false).scale(rx, ry, 1.0).translate(x, y, GP - 0.3));
         for _ in 0..(rx * ry / 8.0) as usize {
             let (a, f) = (rng.uniform(0.0, TAU), rng.uniform(0.0, 0.8));
@@ -180,7 +180,7 @@ pub fn grass_plate(
             adds.push(sphere(pr, 10).scale(1.0, 1.0, 0.7).translate(px, py, GP - 0.3));
         }
     }
-    for &(x0, y0, x1, y1) in prints {
+    for &[x0, y0, x1, y1] in prints {
         cuts.extend(hoof_trail(x0, y0, x1, y1));
     }
     let mut keep = keep_out.clone();
@@ -209,7 +209,7 @@ pub fn grass_plate(
         }
         let r = rng.uniform(1.0, 1.7);
         let (x, y) = (rng.uniform(-hx + 3.0, hx - 3.0), rng.uniform(-hy + 3.0, hy - 3.0));
-        let s = stone(x, y, r, rng);
+        let s = stone(x, y, r, rng, GP);
         if s.intersection(&keep).is_empty() {
             adds.push(s);
             placed += 1;
@@ -454,7 +454,7 @@ pub fn felt_stack(cfg: &Cfg, x: f64, y: f64, z: f64, wd: f64, d: f64, rng: &mut 
     let outer = bx(-w / 2.0, w / 2.0, 0.1 - d / 2.0, 0.1 + d / 2.0, zz - 0.1, zz + hh);
     let inner = bx(-w / 2.0 + bw, w / 2.0 - bw, 0.1 - d / 2.0 + bw, 0.1 + d / 2.0 - bw, zz - 1.0, zz + 2.0);
     parts.push(outer.difference(&inner));
-    parts.push(cloud_scroll(cfg, &fr, w - 4.2));
+    parts.push(cloud_scroll(cfg, &fr, w - 4.2, None));
     for sx in [-1.0, 1.0] {
         for sy in [-1.0, 1.0] {
             parts.push(cyl(sx * (w / 2.0 - 2.0), 0.1 + sy * (d / 2.0 - 1.9), zz - 0.1, cfg.pick(0.6, 0.75), hh + 0.1, 4));
@@ -488,14 +488,14 @@ pub fn drying_frame(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, h: f64, rng: &mut
     let fw = cfg.pick(0.6, 1.0);
     let hh = cfg.pick(0.35, 0.5);
     let zm = (zb + zr) / 2.0;
-    type Motif = fn(&Cfg, &Frame, f64) -> Manifold;
+    type Motif = fn(&Cfg, &Frame, f64, Option<f64>) -> Manifold;
     for (s, motif) in [(-1.0, horse_relief as Motif), (1.0, eagle_relief as Motif)] {
         let fr = frame(v(x, y + s * (0.7 + th), zm - 0.2), v(-s, 0.0, 0.0), v(0.0, 0.0, 1.0));
         let bz = zr - zb - 1.8;
         let outer = bx(-l / 2.0 + 0.7, l / 2.0 - 0.7, -bz / 2.0, bz / 2.0, -0.1, hh);
         let inner = bx(-l / 2.0 + 0.7 + fw, l / 2.0 - 0.7 - fw, -bz / 2.0 + fw, bz / 2.0 - fw, -1.0, 2.0);
         parts.push(fr.on(&outer.difference(&inner)));
-        parts.push(motif(cfg, &fr, f64::min(l - 5.0, (bz - 3.4) * 1.35)));
+        parts.push(motif(cfg, &fr, f64::min(l - 5.0, (bz - 3.4) * 1.35), None));
         let nb = (l / cfg.pick(1.35, 1.9)) as usize;
         for k in 0..nb {
             // fringe

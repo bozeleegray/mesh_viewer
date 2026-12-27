@@ -191,6 +191,7 @@ pub struct Tube {
 
 impl Tube {
     /// `exact` uses `RoundCone` segments: for chains of short, steeply tapered pieces.
+    #[track_caller]
     pub fn new(pts: &[V3], rs: &[f64], exact: bool) -> Tube {
         assert!(pts.len() == rs.len() && pts.len() > 1, "a tube needs two or more points, each with a radius");
         let segs: Vec<Box<dyn Prim>> = (1..pts.len())
@@ -307,6 +308,7 @@ pub fn ops_bounds(ops: &[Op]) -> (V3, V3) {
 }
 
 /// Distances on a grid with edge h; x is the slowest index.
+#[derive(Clone)]
 pub struct Field {
     pub lo: V3,
     pub h: f64,
@@ -347,6 +349,16 @@ impl Field {
         self.update([0; 3], self.n, |p, d| f(p, f64::from(d)) as f32);
     }
 
+    /// The same for the nodes of the box lo..hi only (and the next node beyond each face).
+    pub fn map_box(&mut self, lo: V3, hi: V3, f: impl Fn(V3, f64) -> f64 + Sync) {
+        let at = |k: usize, x: f64| ((x - self.lo[k]) / self.h, self.n[k]);
+        let i0 = std::array::from_fn(|k| at(k, lo[k]).0.floor().clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        let i1 = std::array::from_fn(|k| (at(k, hi[k]).0.ceil() + 1.0).clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        if (0..3).all(|k| i0[k] < i1[k]) {
+            self.update(i0, i1, |p, d| f(p, f64::from(d)) as f32);
+        }
+    }
+
     /// d = d + f(point) where |d| < band: relief on the surface.
     pub fn ripple(&mut self, band: f64, f: impl Fn(V3) -> f64 + Sync) {
         self.map(|p, d| if d.abs() < band { d + f(p) } else { d });
@@ -357,6 +369,17 @@ impl Field {
         let [_, ny, nz] = self.n;
         let node = |i: usize| self.lo + V3([i / (ny * nz), i / nz % ny, i % nz].map(|k| self.h * k as f64));
         self.d.par_iter().enumerate().filter(|(_, d)| f64::from(d.abs()) < band).map(|(i, _)| node(i)).collect()
+    }
+
+    /// An empty field on the same grid.
+    pub fn like(&self) -> Field {
+        Field { lo: self.lo, h: self.h, n: self.n, d: vec![FAR; self.d.len()] }
+    }
+
+    /// Join a field on the same grid (hard union).
+    pub fn merge(&mut self, other: &Field) {
+        assert!(self.n == other.n, "fields on different grids");
+        self.d.iter_mut().zip(&other.d).for_each(|(a, b)| *a = a.min(*b));
     }
 
     /// Cut off everything below z.

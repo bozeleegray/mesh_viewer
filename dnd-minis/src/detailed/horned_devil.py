@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/horned_devil.py",
 #  "items": [
-#   {"id": "detail:horned_devil", "name": "Horned Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/horned_devil.jpg", "hp": 178, "armor_class": 18, "challenge": 11.0, "stat_block": "Horned Devil (SRD 5.1)", "engraved": "HP 178",
+#   {"id": "detail:horned_devil", "name": "Horned Devil", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 178, "armor_class": 18, "challenge": 11.0, "stat_block": "Horned Devil (SRD 5.1)", "engraved": "HP 178",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

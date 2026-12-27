@@ -21,7 +21,7 @@ ETH_SPIRES = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/eth_spires.py",
 #  "items": [
-#   {"id": "village:eth_beacon", "name": "Wayfinder Beacon", "kind": "building", "grid_w": 1, "grid_h": 1, "preview": "dnd-minis/previews/village/eth_beacon.jpg", "function": "beacon",
+#   {"id": "village:eth_beacon", "name": "Wayfinder Beacon", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "beacon",
 #    "tags": {
 #     "environment": ["astral-plane", "ethereal-plane"],
 #     "set": ["ethereal"]}}

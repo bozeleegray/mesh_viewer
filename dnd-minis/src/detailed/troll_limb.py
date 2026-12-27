@@ -34,7 +34,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/troll_limb.py",
 #  "items": [
-#   {"id": "detail:troll_limb", "name": "Troll Limb", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.4, "preview": "dnd-minis/previews/detail/troll_limb.jpg", "hp": 14, "armor_class": 13, "challenge": 0.5, "stat_block": "Troll Limb (SRD 5.2)", "engraved": "HP 14",
+#   {"id": "detail:troll_limb", "name": "Troll Limb", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.4, "hp": 14, "armor_class": 13, "challenge": 0.5, "stat_block": "Troll Limb (SRD 5.2)", "engraved": "HP 14",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

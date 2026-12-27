@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tarrasque.py",
 #  "items": [
-#   {"id": "detail:tarrasque", "name": "Tarrasque", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/tarrasque.jpg", "hp": 697, "armor_class": 25, "challenge": 30.0, "stat_block": "Tarrasque (SRD 5.2)", "engraved": "HP 697",
+#   {"id": "detail:tarrasque", "name": "Tarrasque", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp": 697, "armor_class": 25, "challenge": 30.0, "stat_block": "Tarrasque (SRD 5.2)", "engraved": "HP 697",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

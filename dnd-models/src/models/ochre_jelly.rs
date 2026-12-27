@@ -18,7 +18,8 @@
 //! Conventions: millimetres, Z up, the stairs descend toward -Y, x > 0 is its left side.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{rot, v, M3, UP, V3};
-use crate::kits::bones::{bone, skull};
+use crate::kits::bones::bone;
+use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::largest;
 use crate::kits::limbs::limb;
 use crate::noise::Noise3;
@@ -233,7 +234,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // the victim: skull, ribs, a reaching arm
     let s = pick(1.0, 1.1);
     let sk = pp(-1.4, -9.4, 5.0);
-    f.apply_ops(&skull(cfg, sk, rot(-14.0, 10.0, -16.0), s, 14.0, !cfg.fdm));
+    f.apply_ops(&skull_ops(cfg, sk, rot(-14.0, 10.0, -16.0), s, 14.0, !cfg.fdm).0);
     f.add(Displace(Ellipsoid(sk + v(1.2, 2.5, -0.9), v(3.4, 2.4, 2.7), M3::ID), lip.clone(), 0.2), 0.8);
     let spine = vec![pp(2.0, -10.2, 4.6), pp(4.6, -11.6, 4.3), pp(7.4, -12.2, 3.5)];
     f.add(limb(&spine, &[0.8, 0.8, 0.8], 6), 0.2);

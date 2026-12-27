@@ -114,14 +114,14 @@ impl TwistTube {
         }
         TwistTube { n: n as f64, amp, pitch, line }
     }
-    /// Distance from the line, its radius there, and the height of the strands (0 in the grooves, 1 on top).
-    fn near(&self, p: V3) -> (f64, f64, f64) {
+    /// Distance from the line, its radius and arc length there, and the height of the strands (0 in the grooves, 1 on top).
+    fn near(&self, p: V3) -> (f64, f64, f64, f64) {
         let d2 = |q: V3| (p - q).dot(p - q);
         let &(q, r, s, [t, side, up]) = self.line.iter().min_by(|a, b| d2(a.0).total_cmp(&d2(b.0))).expect("a rope has points");
         let rel = p - q;
         // the arc length is carried on past the point along the tangent: no steps in the grooves
         let turn = rel.dot(up).atan2(rel.dot(side)) - TAU * (s + rel.dot(t)) / self.pitch;
-        (rel.len(), r, (0.5 * self.n * turn).sin().abs().sqrt())
+        (rel.len(), r, s, (0.5 * self.n * turn).sin().abs().sqrt())
     }
 }
 
@@ -133,7 +133,7 @@ impl Prim for TwistTube {
         (lo - m, hi + m)
     }
     fn at(&self, p: V3) -> f64 {
-        let (d, r, w) = self.near(p);
+        let (d, r, _, w) = self.near(p);
         (d - r - self.amp * (w - 0.6) * r.min(1.0)) * 0.85
     }
 }
@@ -141,12 +141,18 @@ impl Prim for TwistTube {
 /// Cut n twisted strands into the body round the line p (arc length s, radii r) in the field.
 #[allow(clippy::too_many_arguments)]
 pub fn twist_pass(f: &mut Field, p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64, band: f64, limit: f64) {
+    twist_pass_from(f, p, s, r, n, amp, pitch, band, limit, |_| 1.0);
+}
+
+/// `twist_pass` with the depth of the strands times weight(arc length).
+#[allow(clippy::too_many_arguments)]
+pub fn twist_pass_from(f: &mut Field, p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64, band: f64, limit: f64, weight: impl Fn(f64) -> f64 + Sync) {
     let rope = TwistTube::along(p, s, r, n, amp, pitch);
     let top = r.iter().copied().fold(0.0, f64::max);
     f.ripple(band, |q| {
-        let (d, r, w) = rope.near(q);
+        let (d, r, s, w) = rope.near(q);
         let fade = ((limit - d / r) / 0.2).clamp(0.0, 1.0);
-        -fade * amp * (w - 0.7) * (r / top + 0.2).min(1.0)
+        -fade * weight(s) * amp * (w - 0.7) * (r / top + 0.2).min(1.0)
     });
 }
 
@@ -225,12 +231,17 @@ pub fn crystal(a: V3, d: V3, r: f64, len: f64, tip: f64, spin: f64) -> impl Prim
 
 /// Candy corn from the middle of its broad end a along d: a plump tapering kernel, its three colors parted by grooves.
 pub fn corn(cfg: &Cfg, a: V3, d: V3, len: f64, r: f64) -> Vec<Op> {
+    corn_in(cfg, a, d, len, r, 0.06, 0.09)
+}
+
+/// `corn` blended by k into what it stands in; groove: radius of the two between its colors.
+pub fn corn_in(cfg: &Cfg, a: V3, d: V3, len: f64, r: f64, k: f64, groove: f64) -> Vec<Op> {
     let d = d.unit();
     let t = cfg.r_feature(0.26 * r);
-    let mut ops = vec![add(Cone(a + d * (0.6 * r), a + d * (len - t), r, t), 0.06)];
+    let mut ops = vec![add(Cone(a + d * (0.6 * r), a + d * (len - t), r, t), k)];
     for u in [0.4, 0.7] {
         let at = r + (t - r) * (u * len - 0.6 * r) / (len - t - 0.6 * r);
-        ops.push(sub(Ring(a + d * (u * len), d, at * 1.04, 0.09), 0.06));
+        ops.push(sub(Ring(a + d * (u * len), d, at * 1.04, groove), 0.06));
     }
     ops
 }

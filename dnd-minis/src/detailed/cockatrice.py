@@ -95,7 +95,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cockatrice.py",
 #  "items": [
-#   {"id": "detail:cockatrice", "name": "Cockatrice", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/cockatrice.jpg", "hp": 27, "armor_class": 11, "challenge": 0.5, "stat_block": "Cockatrice (SRD 5.1)", "engraved": "HP 27",
+#   {"id": "detail:cockatrice", "name": "Cockatrice", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 22.0, "hp": 27, "armor_class": 11, "challenge": 0.5, "stat_block": "Cockatrice (SRD 5.1)", "engraved": "HP 27",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

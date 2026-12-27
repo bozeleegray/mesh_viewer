@@ -65,7 +65,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/death_dog.py",
 #  "items": [
-#   {"id": "detail:death_dog", "name": "Death Dog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/death_dog.jpg", "hp": 39, "armor_class": 12, "challenge": 1.0, "stat_block": "Death Dog (SRD 5.1)", "engraved": "HP 39",
+#   {"id": "detail:death_dog", "name": "Death Dog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp": 39, "armor_class": 12, "challenge": 1.0, "stat_block": "Death Dog (SRD 5.1)", "engraved": "HP 39",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bakezori.py",
 #  "items": [
-#   {"id": "detail:bakezori", "name": "Bakezori", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/bakezori.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:bakezori", "name": "Bakezori", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 15.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

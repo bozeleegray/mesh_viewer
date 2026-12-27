@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/miller.py",
 #  "items": [
-#   {"id": "detail:miller", "name": "Miller", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.6, "preview": "dnd-minis/previews/detail/miller.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:miller", "name": "Miller", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.6, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

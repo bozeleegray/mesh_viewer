@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/shiro_uneri.py",
 #  "items": [
-#   {"id": "detail:shiro_uneri", "name": "Shiro-uneri", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/shiro_uneri.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:shiro_uneri", "name": "Shiro-uneri", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

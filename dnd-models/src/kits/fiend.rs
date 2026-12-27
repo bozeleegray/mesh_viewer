@@ -1,10 +1,11 @@
 //! Parts of the fiends, ghouls and trolls that several of them share: torn bone wings (`bone_devil.py`), licking flames
-//! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`).
+//! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`), smoke ribbons
+//! (`shadow.py`).
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, frame, linspace, rot, v};
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Func, Local, Op, Prim, Sphere, add, smax, sub};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Local, Op, Prim, Sphere, add, smax, sub};
 
 /// Point at t of a cubic Bezier curve (`_cubic`).
 pub fn cubic(c: &[V3], t: f64) -> V3 {
@@ -180,4 +181,60 @@ pub fn shard(cfg: &Cfg, c: V3, size: f64, rng: &mut Rng, lean: [f64; 2]) -> impl
         planes.iter().fold(q[2] - 3.0 * size, cut) - grow
     };
     Func(f, c - V3::splat(3.2 * size), c + V3::splat(3.2 * size))
+}
+
+/// Parts built round the origin, scaled by k, turned by m, moved to c and then grown by `grow` mm, so that thin parts
+/// stay printable (`_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py`).
+pub fn placed(ops: Vec<Op>, k: f64, m: M3, c: V3, grow: f64) -> Vec<Op> {
+    ops.into_iter().map(|o| Op { cut: o.cut, prim: Box::new(Placed { p: o.prim, k, m, c, grow }), k: o.k * k }).collect()
+}
+
+struct Placed {
+    p: Box<dyn Prim>,
+    k: f64,
+    m: M3,
+    c: V3,
+    grow: f64,
+}
+
+impl Prim for Placed {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.p.bbox();
+        let mid = self.c + self.m * ((lo + hi) / 2.0) * self.k;
+        let e = self.m.extent((hi - lo) / 2.0) * self.k + V3::splat(self.grow);
+        (mid - e, mid + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.p.at(self.m.inv(p - self.c) / self.k) * self.k - self.grow
+    }
+    fn pad(&self) -> f64 {
+        self.p.pad() * self.k + self.grow
+    }
+}
+
+/// A flat smoke ribbon peeling off at p0: it drifts along d, then rolls up at its tip like a
+/// scroll (turning about the axis across d and up). Built as a chain of flattened ellipsoids,
+/// wide across the curl axis, a printable sheet thick.
+#[allow(clippy::too_many_arguments)]
+pub fn ribbon(cfg: &Cfg, f: &mut Field, p0: V3, d: V3, up: V3, ll: f64, sign: f64, w0: f64, n: usize, curl: f64, twist: f64) {
+    let (d, up) = (d.unit(), up.unit());
+    let ax = (d.cross(up) + V3::splat(1e-06)).unit();
+    let th = cfg.pick(0.34, 0.76);
+    let wmin = cfg.pick(0.34, 0.76);
+    let (mut head, mut p) = (d, p0);
+    let ds = ll / n as f64;
+    for i in 0..n {
+        let t = i as f64 / (n as f64 - 1.0);
+        let a = sign * ds * curl * (0.2 + 3.2 * t.powi(2)); // curvature rises toward the tip
+        let (c, sn) = (a.cos(), a.sin());
+        head = (head * c + ax.cross(head) * sn + ax * ax.dot(head) * (1.0 - c)).unit();
+        let q = p + head * ds;
+        let tw = twist * t;
+        let wdir = (ax * tw.cos() + head.cross(ax) * tw.sin()).unit();
+        let ndir = head.cross(wdir).unit();
+        let mm = M3([wdir, ndir, head]);
+        let w = wmin.max(w0 * (1.0 - t).powf(0.5) + 0.32 * t);
+        f.add(Ellipsoid((p + q) / 2.0, v(w, th, ds * 0.9 + th), mm), 0.12);
+        p = q;
+    }
 }

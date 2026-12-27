@@ -39,12 +39,13 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ushi_oni.py",
 #  "items": [
-#   {"id": "detail:ushi_oni", "name": "Ushi-oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.9, "preview": "dnd-minis/previews/detail/ushi_oni.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:ushi_oni", "name": "Ushi-oni", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.9, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "environment": ["coast", "water"],
 #     "features": ["broken boat", "eight legs", "fangs", "hair ruff", "horns", "ox head", "shore rocks", "spider body"],
+#     "origin": ["japanese"],
 #     "pose": ["hauling itself over the shore rocks, bellowing, forelegs raised, a claw through a fishing boat"],
 #     "race": ["ushi-oni"],
 #     "role": ["brute"],

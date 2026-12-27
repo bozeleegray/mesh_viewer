@@ -42,7 +42,7 @@ pub fn ik(s: V3, top: V3, a: f64, b: f64, pole: V3) -> V3 {
 
 /// Radius of a thin feature: at least half the minimum feature size plus a 0.04 mm margin, so that marching
 /// cubes cannot erode it below the wall-thickness limit.
-fn rf(cfg: &Cfg, r: f64) -> f64 {
+pub fn rf(cfg: &Cfg, r: f64) -> f64 {
     r.max(cfg.min_feature() / 2.0 + 0.04)
 }
 

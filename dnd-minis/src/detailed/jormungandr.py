@@ -84,7 +84,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/jormungandr.py",
 #  "items": [
-#   {"id": "detail:jormungandr", "name": "Jörmungandr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.3, "preview": "dnd-minis/previews/detail/jormungandr.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:jormungandr", "name": "Jörmungandr", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 20.3, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["monstrosity"],

@@ -97,7 +97,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/human_monk.py",
 #  "items": [
-#   {"id": "detail:human_monk", "name": "Human Monk", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/human_monk.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:human_monk", "name": "Human Monk", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

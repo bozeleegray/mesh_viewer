@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/harpy.py",
 #  "items": [
-#   {"id": "detail:harpy", "name": "Harpy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/harpy.jpg", "hp": 38, "armor_class": 11, "challenge": 1.0, "stat_block": "Harpy (SRD 5.1)", "engraved": "HP 38",
+#   {"id": "detail:harpy", "name": "Harpy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp": 38, "armor_class": 11, "challenge": 1.0, "stat_block": "Harpy (SRD 5.1)", "engraved": "HP 38",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

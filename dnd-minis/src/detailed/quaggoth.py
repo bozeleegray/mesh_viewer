@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/quaggoth.py",
 #  "items": [
-#   {"id": "detail:quaggoth", "name": "Quaggoth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.5, "preview": "dnd-minis/previews/detail/quaggoth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:quaggoth", "name": "Quaggoth", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.5, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

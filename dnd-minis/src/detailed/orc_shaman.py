@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/orc_shaman.py",
 #  "items": [
-#   {"id": "detail:orc_shaman", "name": "Orc Shaman", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/orc_shaman.jpg", "hp_note": "Orc caster", "engraved": "Orc caster",
+#   {"id": "detail:orc_shaman", "name": "Orc Shaman", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp_note": "Orc caster", "engraved": "Orc caster",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

@@ -28,7 +28,6 @@ from detailed.folk import Torus
 from detailed.human import solve_pose
 from detailed.mummy import Band
 from detailed.parts import bezier_tube_ops
-from detailed.stone_golem import _seg_box as _sb
 
 META = {"name": "Iron Golem", "diam": 50.0, "size": "L", "height": 50.0, "color": (96, 98, 104)}
 TAGS = {"category": "monster", "race": "iron golem", "creature_type": "construct", "role": "brute",
@@ -36,6 +35,51 @@ TAGS = {"category": "monster", "race": "iron golem", "creature_type": "construct
         "features": ["iron plates", "rivets", "vent grille", "horned great helm", "glowing visor", "poison vapour"],
         "pose": "advancing, greatsword point down"}
 HEAD_TOP = None
+
+
+class TBox(Box):
+    """Rounded box whose local x and y half extents taper linearly along local z: scaled by 1 + t * z / ez
+    (t > 0 widens the +z end). An approximate distance, fine for tapers of a few tenths."""
+
+    def __init__(self, c, e, r=0.0, R=None, t=(0.0, 0.0)):
+        super().__init__(c, e, r, R)
+        self.t = (float(t[0]), float(t[1]))
+
+    def bbox(self):
+        ext = np.abs(self.R) @ (self.e * np.array([1 + abs(self.t[0]), 1 + abs(self.t[1]), 1.0]))
+        return self.c - ext, self.c + ext
+
+    def __call__(self, X, Y, Z):
+        dx, dy, dz = X - self.c[0], Y - self.c[1], Z - self.c[2]
+        R = self.R
+        lx, ly, lz = (R[0, i] * dx + R[1, i] * dy + R[2, i] * dz for i in range(3))
+        g = np.clip(lz / self.e[2], -1.0, 1.0)
+        ex = self.e[0] * (1 + self.t[0] * g)
+        ey = self.e[1] * (1 + self.t[1] * g)
+        q = [np.abs(lx) - (ex - self.r), np.abs(ly) - (ey - self.r), np.abs(lz) - (self.e[2] - self.r)]
+        out = np.sqrt(sum(np.maximum(qi, 0.0) ** 2 for qi in q))
+        inside = np.minimum(np.maximum(np.maximum(q[0], q[1]), q[2]), 0.0)
+        return out + inside - self.r
+
+
+def _frame(a, b, up):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ax = _n(b - a)
+    u = np.asarray(up, float)
+    u = u - ax * (u @ ax)
+    if np.linalg.norm(u) < 1e-6:
+        u = np.array([0, 1.0, 0]) - ax * ax[1]
+    u = _n(u)
+    return ax, u, np.cross(u, ax)
+
+
+def _sb(a, b, w, d, up=(0, 0, 1), r=0.4, pad=0.0, t=0.0):
+    """Bevelled block from a to b, half-width w (across), half-depth d (along `up` projected), tapering by
+    t towards b (t < 0 narrows it)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ax, u, s = _frame(a, b, up)
+    half = 0.5 * np.linalg.norm(b - a) + pad
+    return TBox(0.5 * (a + b), np.array([w, d, half]), r, np.stack([s, u, ax], 1), t=(t, t))
 
 
 def _frame_z(ax, ref=(0.0, 0.0, 1.0)):

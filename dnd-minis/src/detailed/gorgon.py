@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gorgon.py",
 #  "items": [
-#   {"id": "detail:gorgon", "name": "Gorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/gorgon.jpg", "hp": 114, "armor_class": 19, "challenge": 5.0, "stat_block": "Gorgon (SRD 5.1)", "engraved": "HP 114",
+#   {"id": "detail:gorgon", "name": "Gorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "hp": 114, "armor_class": 19, "challenge": 5.0, "stat_block": "Gorgon (SRD 5.1)", "engraved": "HP 114",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["monstrosity"],

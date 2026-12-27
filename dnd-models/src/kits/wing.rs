@@ -61,7 +61,7 @@ pub fn across(d: V3, e: V3) -> V3 {
 }
 
 /// Columns (x, y, z) with z along `z` and y as close as possible to `hint`.
-fn frame(z: V3, hint: V3) -> M3 {
+pub fn frame(z: V3, hint: V3) -> M3 {
     let z = z.unit();
     let y = across(hint, z);
     M3([y.cross(z), y, z])
@@ -74,12 +74,13 @@ pub fn turned(p: V3, axis: V3, deg: f64) -> V3 {
     p * c + a.cross(p) * s + a * (a.dot(p) * (1.0 - c))
 }
 
-fn bump(u: f64, c: f64, w: f64) -> f64 {
+/// A swelling at c, w wide.
+pub fn bump(u: f64, c: f64, w: f64) -> f64 {
     (-((u - c) / w).powi(2)).exp()
 }
 
 /// From the middle of a-b toward the joint j: the outside of the bend.
-fn bend_out(a: V3, j: V3, b: V3) -> V3 {
+pub fn bend_out(a: V3, j: V3, b: V3) -> V3 {
     (j - (a + b) * 0.5).unit()
 }
 
@@ -153,19 +154,19 @@ pub fn claw(cfg: &Cfg, p: V3, d: V3, axis: V3, r0: f64, length: f64, curl: f64) 
 
 /// Membrane between two edges, given as functions of 0..1 that start together, as a grid of `Slab`s t thick (`Panel` of
 /// `imp.py`; `parts::membrane` cuts the free edge along another curve).
-struct Skin<F> {
-    a: F,
-    b: F,
-    t: f64,
+pub struct Skin<F> {
+    pub a: F,
+    pub b: F,
+    pub t: f64,
     /// Steps along the edges and from edge to edge.
-    n: (usize, usize),
+    pub n: (usize, usize),
     /// Cut of the free edge at its middle, as a part of its length.
-    scallop: f64,
+    pub scallop: f64,
     /// Billow along the normal, on the side of `hint`.
-    sag: f64,
-    hint: V3,
+    pub sag: f64,
+    pub hint: V3,
     /// The edges also meet at u = 1.
-    closed: bool,
+    pub closed: bool,
 }
 
 impl<F: Fn(f64) -> V3> Skin<F> {
@@ -179,13 +180,13 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         }
     }
     /// Point at s along the edges and w from a to b.
-    fn point(&self, s: f64, w: f64) -> V3 {
+    pub fn point(&self, s: f64, w: f64) -> V3 {
         let u = (1.0 - self.scallop * (PI * w).sin().max(0.0).powf(0.75)) * s;
         let full = if self.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
         (self.a)(u) * (1.0 - w) + (self.b)(u) * w + self.axis() * (self.sag * (PI * w).sin() * full)
     }
     /// Direction out of the membrane at a point, on the side of `hint`.
-    fn normal(&self, s: f64, w: f64) -> V3 {
+    pub fn normal(&self, s: f64, w: f64) -> V3 {
         const E: f64 = 0.02;
         let du = self.point((s + E).min(1.0), w) - self.point((s - E).max(0.0), w);
         let dw = self.point(s, (w + E).min(1.0)) - self.point(s, (w - E).max(0.0));
@@ -199,12 +200,12 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         }
     }
     /// The free edge, thickened.
-    fn hem(&self, cfg: &Cfg) -> Op {
+    pub fn hem(&self, cfg: &Cfg) -> Op {
         let pts: Vec<V3> = linspace(0.0, 1.0, 3 * self.n.1 + 1).map(|w| self.point(1.0, w)).collect();
         add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05)
     }
     /// A raised line on one face (side: 1 toward `hint`, -1 away) along path(0..1) -> (s, w), fading out at both ends.
-    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
         let on = |x: f64| {
             let (s, w) = path(x);
             let off = self.t * 0.5 + rise * (PI * x).sin().max(0.0).powf(0.6) - r;
@@ -213,7 +214,7 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         let pts: Vec<V3> = linspace(0.0, 1.0, 10).map(on).collect();
         add(Tube::new(&pts, &[r; 10], false), 0.06)
     }
-    fn ops(&self, k: f64) -> Vec<Op> {
+    pub fn ops(&self, k: f64) -> Vec<Op> {
         let (n, m) = self.n;
         let q: Vec<Vec<V3>> =
             (0..=n).map(|i| (0..=m).map(|j| self.point(i as f64 / n as f64, j as f64 / m as f64)).collect()).collect();

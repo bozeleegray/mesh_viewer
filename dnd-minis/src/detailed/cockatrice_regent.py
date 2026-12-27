@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cockatrice_regent.py",
 #  "items": [
-#   {"id": "detail:cockatrice_regent", "name": "Cockatrice Regent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/cockatrice_regent.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:cockatrice_regent", "name": "Cockatrice Regent", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

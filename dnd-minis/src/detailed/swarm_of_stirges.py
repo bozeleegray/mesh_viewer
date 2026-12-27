@@ -27,7 +27,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_stirges.py",
 #  "items": [
-#   {"id": "detail:swarm_of_stirges", "name": "Swarm of Stirges", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.4, "preview": "dnd-minis/previews/detail/swarm_of_stirges.jpg", "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Swarm of Bats (SRD 5.1)", "engraved": "HP 22 (Swarm of Bats)",
+#   {"id": "detail:swarm_of_stirges", "name": "Swarm of Stirges", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.4, "hp": 22, "armor_class": 12, "challenge": 0.25, "stat_block": "Swarm of Bats (SRD 5.1)", "engraved": "HP 22 (Swarm of Bats)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

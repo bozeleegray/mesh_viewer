@@ -11,7 +11,7 @@ CREATE TABLE items (
     grid_w        INTEGER,            -- footprint in 1 in squares (buildings, props)
     grid_h        INTEGER,
     source        TEXT NOT NULL,      -- Python or YAML file, relative to dnd/
-    preview       TEXT,               -- image, relative to dnd/
+    preview       TEXT,               -- image, relative to dnd/; NULL: a model in Rust, drawn by the viewer
     description   TEXT,
     superseded_by TEXT REFERENCES items(id),  -- baseline figure that has a detailed version
     hp            INTEGER,            -- standard hit points, as engraved under the base (detailkit/engrave.py)

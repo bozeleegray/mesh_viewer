@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_taffy_ooze.py",
 #  "items": [
-#   {"id": "detail:candy_taffy_ooze", "name": "Taffy Ooze", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/candy_taffy_ooze.jpg", "hp": 45, "armor_class": 8, "challenge": 2.0, "stat_block": "Ochre Jelly (SRD 5.1)", "engraved": "HP 45 (Ochre Jelly)",
+#   {"id": "detail:candy_taffy_ooze", "name": "Taffy Ooze", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 29.0, "hp": 45, "armor_class": 8, "challenge": 2.0, "stat_block": "Ochre Jelly (SRD 5.1)", "engraved": "HP 45 (Ochre Jelly)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],

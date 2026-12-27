@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_rock_candy_elemental.py",
 #  "items": [
-#   {"id": "detail:candy_rock_candy_elemental", "name": "Rock Candy Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/candy_rock_candy_elemental.jpg", "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126 (Earth Elemental)",
+#   {"id": "detail:candy_rock_candy_elemental", "name": "Rock Candy Elemental", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "hp": 126, "armor_class": 17, "challenge": 5.0, "stat_block": "Earth Elemental (SRD 5.1)", "engraved": "HP 126 (Earth Elemental)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

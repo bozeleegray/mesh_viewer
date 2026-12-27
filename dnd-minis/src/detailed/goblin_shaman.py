@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/goblin_shaman.py",
 #  "items": [
-#   {"id": "detail:goblin_shaman", "name": "Goblin Shaman", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/goblin_shaman.jpg", "hp_note": "Goblin caster", "engraved": "Goblin caster",
+#   {"id": "detail:goblin_shaman", "name": "Goblin Shaman", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "Goblin caster", "engraved": "Goblin caster",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

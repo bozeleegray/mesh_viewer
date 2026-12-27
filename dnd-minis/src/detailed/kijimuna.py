@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kijimuna.py",
 #  "items": [
-#   {"id": "detail:kijimuna", "name": "Kijimuna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/kijimuna.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:kijimuna", "name": "Kijimuna", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/serpopard.py",
 #  "items": [
-#   {"id": "detail:serpopard", "name": "Serpopard", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/serpopard.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:serpopard", "name": "Serpopard", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
