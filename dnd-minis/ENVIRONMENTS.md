@@ -92,6 +92,7 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
+| Ice Fisher | `ice_fisher` | npc | M | assigned |
 
 ## astral-plane
 
@@ -359,9 +360,11 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
+| Scorpion | `scorpion` | monster | S | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
 | Set animal | `set_animal` | monster | M | repo |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
@@ -715,6 +718,7 @@ Figures tagged `any` are listed once, at the end.
 | Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
 | Scarecrow | `scarecrow` | monster | M | repo |
+| Scorpion | `scorpion` | monster | S | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
 | Stirge | `stirge` | monster | S | srd |
@@ -979,6 +983,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 
@@ -1318,6 +1323,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
+| Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
