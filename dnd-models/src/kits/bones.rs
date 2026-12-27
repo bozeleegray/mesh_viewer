@@ -1,6 +1,7 @@
 //! Bones, skulls and a sword, from `detailed/undead.py` and `parts.py`.
-use crate::geom::{linspace, rot, v, M3, V3};
-use crate::kits::common::{frame, Local};
+use crate::geom::{linspace, rot, v, M3, UP, V3};
+use crate::kits::common::Local;
+use crate::kits::place::frame;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Op};
 use crate::Cfg;
@@ -73,7 +74,7 @@ pub fn skull(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) -> Vec
 /// Arming sword from its blade tip along direction (toward the pommel).
 /// Blade with a fuller on both faces, cross-guard with knobbed ends, wrapped grip, wheel pommel.
 pub fn sword(cfg: &Cfg, tip: V3, direction: V3, blade_len: f64, spin: f64) -> Vec<Op> {
-    let l = Local { c: tip, r: frame(direction) * rot(0.0, 0.0, spin), s: 1.0 };
+    let l = Local { c: tip, r: frame(direction, UP) * rot(0.0, 0.0, spin), s: 1.0 };
     let tt = (cfg.min_feature() / 2.0 + 0.2).max(0.5); // half thickness of the blade
     let mut ops = Vec::new();
     ops.push(add(l.cuboid(v(0.0, 0.0, blade_len / 2.0), v(0.95, tt, blade_len / 2.0), 0.25, M3::ID), 0.0));
@@ -152,7 +153,7 @@ pub fn plain_skull(cfg: &Cfg, c: V3, r: M3, s: f64, decay_seed: Option<u64>) -> 
 /// Long bone with double-knob ends.
 pub fn bone(cfg: &Cfg, a: V3, b: V3, r: f64, knob: f64) -> Vec<Op> {
     let d = (b - a).unit();
-    let u = frame(d).0[0];
+    let u = frame(d, UP).0[0];
     let r = cfg.r_haft(r);
     let mut ops = vec![add(Cone(a, b, r, r * 0.9), 0.0)];
     for (end, sgn) in [(a, 1.0), (b, -1.0)] {

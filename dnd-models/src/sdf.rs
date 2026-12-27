@@ -300,6 +300,31 @@ impl Field {
         self.apply(&*op.prim, op.cut, op.k, 0.0);
     }
 
+    /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
+    pub fn blur(&mut self, sigma: f64) {
+        let radius = (4.0 * sigma + 0.5) as usize;
+        let mut w: Vec<f64> = (0..=2 * radius).map(|i| (-0.5 * ((i as f64 - radius as f64) / sigma).powi(2)).exp()).collect();
+        let total: f64 = w.iter().sum();
+        w.iter_mut().for_each(|x| *x /= total);
+        let [_, ny, nz] = self.n;
+        for (axis, stride) in [ny * nz, nz, 1].into_iter().enumerate() {
+            let (len, src) = (self.n[axis], &self.d);
+            let out: Vec<f32> = (0..src.len())
+                .into_par_iter()
+                .map(|i| {
+                    let k = i / stride % len;
+                    let start = i - k * stride;
+                    let at = |j: usize| {
+                        let m = (k as i64 + j as i64 - radius as i64).rem_euclid(2 * len as i64) as usize;
+                        f64::from(src[start + m.min(2 * len - 1 - m) * stride])
+                    };
+                    w.iter().enumerate().map(|(j, w)| w * at(j)).sum::<f64>() as f32
+                })
+                .collect();
+            self.d = out;
+        }
+    }
+
     /// Trilinear value at a point (clamped to the grid).
     pub fn sample(&self, p: V3) -> f64 {
         let c: [(usize, f64); 3] = std::array::from_fn(|i| {

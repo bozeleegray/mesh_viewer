@@ -190,31 +190,6 @@ pub fn capsule_weight(p: V3, caps: &[(V3, V3, f64)]) -> f64 {
     caps.iter().fold(0.0, |w, &(a, b, r)| w.max(smoothstep(r + 0.8, r - 0.2, Cone(a, b, 0.0, 0.0).at(p))))
 }
 
-/// Columns (u, v, w) with w along the direction (`frame` in `sdf.py`).
-pub fn frame(direction: V3) -> M3 {
-    let w = direction.unit();
-    let up = if w[2].abs() <= 0.95 {
-        v(0.0, 0.0, 1.0)
-    } else if w[0].abs() < 0.9 {
-        v(1.0, 0.0, 0.0)
-    } else {
-        v(0.0, 1.0, 0.0)
-    };
-    let u = up.cross(w).unit();
-    M3([u, w.cross(u), w])
-}
-
-/// Outward normal of the field at p (`grad` in `biped.py`).
-pub fn grad(f: &Field, p: V3) -> V3 {
-    let step = |k: usize| V3(std::array::from_fn(|i| if i == k { f.h } else { 0.0 }));
-    let g = V3(std::array::from_fn(|k| f.sample(p + step(k)) - f.sample(p - step(k))));
-    if g.len() > 1e-9 {
-        g.unit()
-    } else {
-        v(0.0, -1.0, 0.0)
-    }
-}
-
 /// Relief of a cracked crust: slabby lumps, and fissures where a second noise crosses zero (`crust_fn` in `magma_mephit.py`).
 pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(V3) -> f64 + Send + Sync + Clone + 'static {
     let n = Arc::new([Noise3::new(cell, seed), Noise3::new(cell * 0.55, seed + 1), Noise3::new(0.3, seed + 2)]);

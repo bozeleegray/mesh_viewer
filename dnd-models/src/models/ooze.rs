@@ -9,7 +9,8 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::bones::{bezier_tube, bone, plain_skull, sword};
-use crate::kits::common::{arange, grad};
+use crate::kits::common::arange;
+use crate::kits::human::grad;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
