@@ -1,7 +1,8 @@
 //! Leaves, and scattering things over a sculpted surface.
-use crate::geom::{v, M3, V3};
+use crate::geom::{v, M3, UP, V3};
+use crate::kits::parts::bezier_tube_ops;
 use crate::rng::Rng;
-use crate::sdf::{smax, Field, Prim};
+use crate::sdf::{smax, Field, Op, Prim};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
@@ -83,4 +84,30 @@ pub fn scatter(f: &Field, gap: f64, rng: &mut Rng, keep: impl Fn(V3) -> bool) ->
         out.push((p - n * f64::from(f.d[i]), n));
     }
     out
+}
+
+/// Tapered limb of a tree along a quadratic curve (`limb` in `treant.py`): n points, the first joint blended by k.
+pub fn bough(ops: &mut Vec<Op>, [a, b, c]: [V3; 3], (r0, r1): (f64, f64), n: usize, k: f64) {
+    let limb = bezier_tube_ops(a, b, c, r0, r1, n, 0.12);
+    ops.extend(limb.into_iter().enumerate().map(|(i, op)| if i == 0 { Op { k, ..op } } else { op }));
+}
+
+/// Branch that forks `depth` times into smaller twigs (`branch` in `treant.py`); collects the ends of the last ones.
+#[allow(clippy::too_many_arguments)]
+pub fn branch(ops: &mut Vec<Op>, from: V3, d: V3, length: f64, r: f64, rng: &mut Rng, depth: usize, tips: &mut Vec<V3>) {
+    let d = d.unit();
+    let side = d.cross(UP);
+    let side = if side.len() > 1e-3 { side.unit() } else { v(1.0, 0.0, 0.0) };
+    let bend = (d + UP * 0.3 + side * rng.uniform(-0.3, 0.3)).unit();
+    let end = from + bend * length;
+    bough(ops, [from, from + d * length * 0.5, end], (r, r * 0.6), 10, 0.3);
+    if depth == 0 {
+        tips.push(end);
+        return;
+    }
+    for sg in [-1.0, 1.0] {
+        let turned = (bend + side * sg * rng.uniform(0.5, 0.9) + UP * rng.uniform(-0.1, 0.4)).unit();
+        let shorter = length * rng.uniform(0.55, 0.7);
+        branch(ops, end, turned, shorter, r * 0.6, rng, depth - 1, tips);
+    }
 }
