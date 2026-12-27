@@ -1,5 +1,6 @@
 //! Parts shared by several models.
 pub mod beast;
+pub mod body;
 pub mod bones;
 pub mod candy;
 pub mod common;
@@ -8,13 +9,16 @@ pub mod eth;
 pub mod figure;
 pub mod folk;
 pub mod fur;
+pub mod horse;
 pub mod human;
 pub mod insect;
 pub mod limbs;
+pub mod loft;
 pub mod membrane;
 pub mod place;
 pub mod sea;
 pub mod slime;
+pub mod spider;
 pub mod steppe;
 pub mod undead;
 pub mod village;
