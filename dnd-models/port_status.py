@@ -5,7 +5,7 @@
     python3 dnd-models/port_status.py 3          # what is left in group 3, smallest first
 
 Nothing is listed by hand: a file's group follows from its folder, name and creature type, so new files are included,
-and a file counts as ported once it uses `rustmodel`. Battle maps (dnd-maps/) are printed sheets, not models."""
+and a file counts as ported once all its models use `rustmodel`. Battle maps (dnd-maps/) are printed sheets, not models."""
 import os
 import re
 import sys
@@ -25,6 +25,12 @@ TYPES = {"monstrosity": 1, "ooze": 1, "swarm": 1, "fey": 2, "elemental": 2, "con
 SETS = ("capital", "jp", "mtn", "mountain", "hell", "desert", "forest", "steppe")
 
 
+def ported(text):
+    """A file with several buildings is ported when each of them calls rustmodel."""
+    calls = len(re.findall(r"\brustmodel\.(?:build|pieces)\(", text))
+    return calls >= max(1, len(re.findall(r'^# +\{"id": "', text, re.M)))
+
+
 def items():
     """(group, path below dnd-minis/src, lines, ported) of every file that holds a model; shared kits hold none."""
     for folder in ("detailed", "village", "heroes/races", "heroes/classes", "."):
@@ -40,7 +46,7 @@ def items():
                 group = TYPES.get(kind.group(1) if kind else "", 1)
             else:
                 group = 6 if folder == "village" and f[:-3].split("_")[0] in SETS else 7
-            yield group, os.path.normpath(os.path.join(folder, f)).replace(os.sep, "/"), text.count("\n"), "rustmodel" in text
+            yield group, os.path.normpath(os.path.join(folder, f)).replace(os.sep, "/"), text.count("\n"), ported(text)
 
 
 def main():
