@@ -1,6 +1,7 @@
 //! Parts shared by several models.
 pub mod beast;
 pub mod candy;
+pub mod folk;
 pub mod eth;
 pub mod figure;
 pub mod fur;

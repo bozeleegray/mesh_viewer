@@ -478,6 +478,7 @@ Figures tagged `any` are listed once, at the end.
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -650,6 +651,7 @@ Figures tagged `any` are listed once, at the end.
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -777,6 +779,7 @@ Figures tagged `any` are listed once, at the end.
 | Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -898,6 +901,7 @@ Figures tagged `any` are listed once, at the end.
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Baboon | `baboon` | monster | S | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -1012,6 +1016,7 @@ Figures tagged `any` are listed once, at the end.
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
+| Librarian | `librarian` | npc | M | assigned |
 
 ## mountain
 
@@ -1907,6 +1912,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
@@ -1927,6 +1933,7 @@ Figures tagged `any` are listed once, at the end.
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 | Jailer | `jailer` | npc | M | assigned |
 | Knight | `knight` | npc | M | assigned |
+| Librarian | `librarian` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
