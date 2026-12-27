@@ -2,7 +2,6 @@
 //! song, wings half raised and mantled over her prey, talons hooked over the lip of the rock.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
-use crate::kits::fur::catmull;
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::num::{arange, arclen, FieldExt};
 use crate::kits::monster::{human, kobold, undead};
@@ -184,7 +183,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, hip: V3, t_top: f64) -> (V3, V3) {
     // thigh "trousers"
     let c = (hip + hock) * 0.5 + v(sx * 0.2, -0.4, 0.4);
     ops.push(add(Ellipsoid(c, v(1.6, 2.2, 1.55), rot(-10.0, 0.0, sx * 8.0)), 0.6));
-    let (tp, _) = catmull(&[hip + (hock - hip) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 5);
+    let tp = kobold::catmull(&[hip + (hock - hip) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 5);
     let shank = |u: f64| cfg.r_haft(0.72 - 0.12 * u) + 0.1 * bump(u, 0.3, 0.1) + 0.08 * bump(u, 1.0, 0.08);
     seam(ops, &tp, shank, 0.2);
     let mut toes = Vec::new();
@@ -212,7 +211,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, hip: V3, t_top: f64) -> (V3, V3) {
                 r + (cfg.tip(0.1) - r) * ((u - 0.68) / 0.32).powf(0.9)
             }
         };
-        seam(ops, &catmull(pts, 5).0, toe_r, 0.07);
+        seam(ops, &kobold::catmull(pts, 5), toe_r, 0.07);
         for &p in &pts[1..n - 2] {
             ops.push(add(Ellipsoid(p - v(0.0, 0.0, 0.18), v(0.42, 0.42, 0.26), M3::ID), 0.1));
             // digital pad
