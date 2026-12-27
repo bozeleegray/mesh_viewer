@@ -1,4 +1,5 @@
 //! Parts shared by several models.
+pub mod arthro;
 pub mod beast;
 pub mod bones;
 pub mod bull;
@@ -15,6 +16,7 @@ pub mod membrane;
 pub mod parts;
 pub mod place;
 pub mod pose;
+pub mod quadruped;
 pub mod skeleton;
 pub mod snake;
 pub mod spider;

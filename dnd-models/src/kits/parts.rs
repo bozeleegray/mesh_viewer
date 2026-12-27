@@ -160,11 +160,6 @@ pub fn membrane(a: impl Fn(f64) -> V3, b: impl Fn(f64) -> V3, o: Panel) -> Vec<O
     ops
 }
 
-/// Ellipsoid on the segment a-b at fraction t (radii: to the side, up, along the segment), moved by off (`_seg_ell`).
-pub fn seg_ell(a: V3, b: V3, t: f64, radii: V3, off: V3) -> Ellipsoid {
-    Ellipsoid(a + (b - a) * t + off, radii, frame(b - a, UP))
-}
-
 /// Columns (side, toe direction, dorsal) for a paw.
 pub fn paw_frame(f: V3, u: V3) -> M3 {
     let (f, u) = (f.unit(), u.unit());
