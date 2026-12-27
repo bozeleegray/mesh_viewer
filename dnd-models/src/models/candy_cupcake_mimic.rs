@@ -10,7 +10,7 @@
 //! Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 use crate::bases::base_dims;
 use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
-use crate::kits::candy;
+use crate::kits::candy::{self, TwistTube};
 use crate::kits::common::{gradient, tube_chunks};
 use crate::kits::limbs::limb;
 use crate::kits::undead::{even, spline};
@@ -139,7 +139,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // wafer stick in the frosting
     let (w0, wd) = (p(3.0, 2.2, 5.0), (rj * v(0.5, 0.25, 1.0)).unit());
-    ops.push(add(candy::twist_tube(&[w0, w0 + wd * 3.2, w0 + wd * 6.4], &[0.95], 2, 0.14, 1.8), 0.05));
+    ops.push(add(TwistTube::new(&[w0, w0 + wd * 3.2, w0 + wd * 6.4], 0.95, 2, 0.14, 1.8), 0.05));
     ops.push(sub(Cone(w0 + wd * cfg.pick(5.6, 7.0), w0 + wd * 7.5, 0.42, 0.42), 0.03)); // its wall is too thin for FDM
     let f = candy::figure_field(cfg, &ops, h, 0.116);
     let ground = [candy::frosting(h, r_top, SEED, 0.5, 1.0)]

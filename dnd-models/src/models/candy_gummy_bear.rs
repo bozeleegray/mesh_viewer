@@ -139,7 +139,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         (-16.2, -7.0, 5.0, 35.0, 1.6),
         (15.6, 11.0, 1.9, 10.0, 1.9),
     ] {
-        ground.push(add(candy::sugar(Cuboid(zz(x, y, z), v(e, e, e), 0.25, rot(0.0, 0.0, a)), SEED, 0.09, 0.42), 0.05));
+        ground.push(add(candy::sugar(Cuboid(zz(x, y, z), v(e, e, e), 0.25, rot(0.0, 0.0, a)), SEED, 0.09), 0.05));
     }
     ground.extend(candy::sprinkles(
         cfg,

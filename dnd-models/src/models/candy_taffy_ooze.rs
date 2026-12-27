@@ -10,7 +10,7 @@
 //! Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 use crate::bases::base_dims;
 use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
-use crate::kits::candy;
+use crate::kits::candy::{self, TwistTube};
 use crate::kits::common::{arclen, tube_chunks};
 use crate::kits::undead::{even, spline};
 use crate::noise::Noise3;
@@ -117,7 +117,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         (vec![zz(-5.6, 8.4, 9.4), zz(-12.6, 11.0, 12.0), zz(-16.8, 10.4, 7.6), zz(-17.0, 10.0, 0.8)], vec![2.4, 1.5, 1.2, 2.2]),
     ];
     for (q, rr) in ropes {
-        more.push(add(candy::twist_tube(&q, &rr, 4, 0.3, 11.0), 0.9));
+        more.push(add(TwistTube::tapered(&q, &rr, 4, 0.3, 11.0), 0.9));
     }
     // the free end splays into fingers
     for a in (0..5).map(|i| 2.0 * PI * f64::from(i) / 5.0) {

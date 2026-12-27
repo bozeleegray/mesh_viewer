@@ -1,8 +1,8 @@
-//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm, the Spun-Sugar Wraith, the
-//! Gummy Bear, the Taffy Ooze and the Cupcake Mimic use. Port the rest here as the other `candy_*` figures need it.
+//! Confectionery kit (#481), from `detailed/candy.py`: so far what the Jelly Bean Swarm, the Spun-Sugar Wraith, the Master
+//! Confectioner, the Baroness Bittersweet, the Gummy Bear, the Taffy Ooze and the Cupcake Mimic use. Port the rest here
+//! as the other `candy_*` figures need it.
 use crate::bases::{base_dims, one_body, textured_base, Style};
-use crate::geom::{basis, interp, linspace, v, UP, V3};
-use crate::kits::common::{arclen, frames, nearest};
+use crate::geom::{basis, interp, linspace, modulo, tangents, v, UP, V3};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -69,86 +69,115 @@ pub fn stout(cfg: &Cfg, r: f64) -> f64 {
     cfg.fdm_min(r, 0.58)
 }
 
-/// Base, ground and figure as one solid.
-pub fn assemble(cfg: &Cfg, diam: f64, seed: u64, bodies: Vec<Field>, ground: &[Op], vox: f64) -> Result<Manifold> {
-    let (_, h, _) = base_dims(diam);
-    let mut all = vec![textured_base(diam, Style::Earth, seed, cfg)?];
-    for mut f in std::iter::once(Field::from_ops(ground, cfg.vox(vox), 0.6)).chain(bodies) {
-        f.map(|p, d| d.max(h - 0.6 - p[2]));
-        all.push(f.to_solid()?);
+/// The added rods, blades and rings of finished parts, thickened in the same way.
+pub fn stout_ops(cfg: &Cfg, ops: &mut [Op]) {
+    if cfg.fdm {
+        ops.iter_mut().filter(|o| !o.cut).for_each(|o| o.prim.thicken(0.58));
     }
-    one_body(&all)
 }
 
-/// Angle of item i of n round a circle, starting at the front (-Y).
-pub fn round_angle(i: f64, n: usize) -> f64 {
-    TAU * i / n as f64 - PI / 2.0
-}
-
-/// Curve through ctrl resampled to an even step of about 0.16 mm, with the arc length at each point (`dense`).
-fn dense(ctrl: &[V3]) -> (Vec<V3>, Vec<f64>) {
-    let q = spline(ctrl, 24);
-    let s = arclen(&q);
-    let end = s[s.len() - 1];
-    let u: Vec<f64> = linspace(0.0, end, ((end / 0.16) as usize).max(3)).collect();
-    let axis = |i: usize| q.iter().map(|p| p[i]).collect::<Vec<_>>();
-    let (x, y, z) = (axis(0), axis(1), axis(2));
-    (u.iter().map(|&u| v(interp(u, &s, &x), interp(u, &s, &y), interp(u, &s, &z))).collect(), u)
-}
-
-/// Strands twisted round a line: |sin| profile of n of them at the offset from its nearest point. The arc length is
-/// carried on past that point along the tangent, or every point would leave a step in the groove.
-struct Strands {
-    p: Vec<V3>,
-    s: Vec<f64>,
-    t: Vec<V3>,
-    n: Vec<V3>,
-    b: Vec<V3>,
-    count: f64,
+/// Rope of n round strands, `amp` deep and one turn per `pitch`, along the curve through ctrl.
+pub struct TwistTube {
+    n: f64,
+    amp: f64,
     pitch: f64,
+    /// Points of the line with their radius, arc length, tangent and two normals that do not turn about it.
+    line: Vec<(V3, f64, f64, [V3; 3])>,
 }
 
-impl Strands {
-    fn new(p: Vec<V3>, s: Vec<f64>, count: usize, pitch: f64) -> Strands {
-        let (t, n, b) = frames(&p);
-        Strands { p, s, t, n, b, count: count as f64, pitch }
+impl TwistTube {
+    pub fn new(ctrl: &[V3], r: f64, n: usize, amp: f64, pitch: f64) -> TwistTube {
+        TwistTube::tapered(ctrl, &[r, r], n, amp, pitch)
     }
-    fn at(&self, j: usize, p: V3) -> f64 {
-        let rel = p - self.p[j];
-        let a = rel.dot(self.b[j]).atan2(rel.dot(self.n[j]));
-        (0.5 * self.count * (a - TAU * (self.s[j] + rel.dot(self.t[j])) / self.pitch)).sin().abs()
+    /// With radii spread evenly along the curve.
+    pub fn tapered(ctrl: &[V3], radii: &[f64], n: usize, amp: f64, pitch: f64) -> TwistTube {
+        let q = spline(ctrl, 24);
+        let mut at = vec![0.0];
+        for w in q.windows(2) {
+            at.push(at[at.len() - 1] + (w[1] - w[0]).len());
+        }
+        let axis = [0, 1, 2].map(|k| q.iter().map(|p| p[k]).collect::<Vec<f64>>());
+        let len = at[at.len() - 1];
+        let s: Vec<f64> = linspace(0.0, len, ((len / 0.16) as usize).max(3)).collect();
+        let p: Vec<V3> = s.iter().map(|&u| V3([0, 1, 2].map(|k| interp(u, &at, &axis[k])))).collect();
+        let knots: Vec<f64> = linspace(0.0, 1.0, radii.len()).collect();
+        let r: Vec<f64> = linspace(0.0, 1.0, p.len()).map(|u| interp(u, &knots, radii)).collect();
+        TwistTube::along(&p, &s, &r, n, amp, pitch)
+    }
+    /// Round a line of points with their arc length and radius.
+    fn along(p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64) -> TwistTube {
+        let tangents = tangents(p);
+        let mut side = tangents[0].cross(v(0.31, 0.52, 0.8));
+        let mut line = Vec::new();
+        for (i, t) in tangents.into_iter().enumerate() {
+            side = (side - t * side.dot(t)).unit();
+            line.push((p[i], r[i], s[i], [t, side, t.cross(side)]));
+        }
+        TwistTube { n: n as f64, amp, pitch, line }
+    }
+    /// Distance from the line, its radius there, and the height of the strands (0 in the grooves, 1 on top).
+    fn near(&self, p: V3) -> (f64, f64, f64) {
+        let d2 = |q: V3| (p - q).dot(p - q);
+        let &(q, r, s, [t, side, up]) = self.line.iter().min_by(|a, b| d2(a.0).total_cmp(&d2(b.0))).expect("a rope has points");
+        let rel = p - q;
+        // the arc length is carried on past the point along the tangent: no steps in the grooves
+        let turn = rel.dot(up).atan2(rel.dot(side)) - TAU * (s + rel.dot(t)) / self.pitch;
+        (rel.len(), r, (0.5 * self.n * turn).sin().abs().sqrt())
     }
 }
 
-/// Rope of n round strands twisted along the curve through ctrl; radii: one value or one per control point (`TwistTube`).
-pub fn twist_tube(ctrl: &[V3], radii: &[f64], n: usize, amp: f64, pitch: f64) -> impl Prim {
-    let (p, s) = dense(ctrl);
-    let knots: Vec<f64> = linspace(0.0, 1.0, radii.len()).collect();
-    let r: Vec<f64> =
-        linspace(0.0, 1.0, p.len()).map(|u| if radii.len() == 1 { radii[0] } else { interp(u, &knots, radii) }).collect();
-    let m = V3::splat(r.iter().copied().fold(0.0, f64::max) + amp + 0.1);
-    let (lo, hi) = p.iter().fold((p[0], p[0]), |(lo, hi), q| (lo.min(*q), hi.max(*q)));
-    let st = Strands::new(p, s, n, pitch);
-    let rope = move |q: V3| {
-        let (j, d) = nearest(&st.p, q);
-        (d - r[j] - amp * (st.at(j, q).sqrt() - 0.6) * r[j].min(1.0)) * 0.85
-    };
-    Func(rope, lo - m, hi + m)
+impl Prim for TwistTube {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.line.iter().map(|q| q.1).fold(0.0, f64::max) + self.amp + 0.1);
+        let p = self.line[0].0;
+        let (lo, hi) = self.line.iter().fold((p, p), |b, q| (b.0.min(q.0), b.1.max(q.0)));
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let (d, r, w) = self.near(p);
+        (d - r - self.amp * (w - 0.6) * r.min(1.0)) * 0.85
+    }
 }
 
 /// Cut n twisted strands into the body round the line p (arc length s, radii r) in the field.
 #[allow(clippy::too_many_arguments)]
 pub fn twist_pass(f: &mut Field, p: &[V3], s: &[f64], r: &[f64], n: usize, amp: f64, pitch: f64, band: f64, limit: f64) {
-    let st = Strands::new(p.to_vec(), s.to_vec(), n, pitch);
+    let rope = TwistTube::along(p, s, r, n, amp, pitch);
     let top = r.iter().copied().fold(0.0, f64::max);
-    f.map(|q, d| {
-        if d.abs() >= band {
-            return d;
-        }
-        let (j, e) = nearest(p, q);
-        let w = ((limit - e / r[j]) / 0.2).clamp(0.0, 1.0);
-        d - w * amp * (st.at(j, q).sqrt() - 0.7) * (r[j] / top + 0.2).min(1.0)
+    f.ripple(band, |q| {
+        let (d, r, w) = rope.near(q);
+        let fade = ((limit - d / r) / 0.2).clamp(0.0, 1.0);
+        -fade * amp * (w - 0.7) * (r / top + 0.2).min(1.0)
     });
+}
+
+/// Layer of thickness t poured over a part: it covers everything above z0 and runs down in n uneven drips of up to
+/// `drip` mm round the vertical axis through c.
+pub fn coat(prim: impl Prim + 'static, t: f64, z0: f64, drip: f64, n: usize, seed: u64, c: (f64, f64)) -> impl Prim {
+    let mut rng = Rng::new(seed);
+    let ph = rng.uniforms(0.0, TAU, 3)[0];
+    let am = rng.uniforms(0.45, 1.0, n);
+    let (lo, hi) = prim.bbox();
+    let (lo, hi) = (lo - V3::splat(t + 0.3), hi + V3::splat(t + 0.3));
+    let f = move |p: V3| {
+        let a = modulo((p[1] - c.1).atan2(p[0] - c.0), TAU);
+        let u = a / TAU * n as f64;
+        let w = (PI * u.fract()).sin().powi(2);
+        let z = z0 - drip * am[u as usize % n] * w.powf(1.5) + 0.12 * (3.0 * a + ph).sin();
+        smax(prim.at(p) - t, z - p[2], 0.35)
+    };
+    Func(f, v(lo[0], lo[1], lo[2].max(z0 - drip - 0.8)), hi)
+}
+
+/// Coarse sugar grains, `amp` high, over a part.
+pub fn sugar<P: Prim>(prim: P, seed: u64, amp: f64) -> impl Prim + use<P> {
+    let n = Noise3::new(0.42, seed);
+    Displace(prim, move |p: V3| amp * (0.5 - 1.6 * n.at(p).abs()), amp * 1.7)
+}
+
+/// Sugared gumdrop of radius r standing on c, 1.5 r high.
+pub fn gumdrop(c: V3, r: f64, seed: u64) -> Op {
+    add(sugar(Cone(c, c + UP * (0.9 * r), r, 0.62 * r), seed, 0.09), 0.05)
 }
 
 /// Soft cylinder: center, axis, radius r, half height hh, edge rounding rr.
@@ -162,12 +191,6 @@ pub fn marshmallow(c: V3, axis: V3, r: f64, hh: f64, rr: f64) -> impl Prim {
         p.max(0.0).hypot(q.max(0.0)) + p.max(q).min(0.0) - rr
     };
     Func(body, c - e, c + e)
-}
-
-/// Coarse sugar grains over a part.
-pub fn sugar(prim: impl Prim, seed: u64, amp: f64, cell: f64) -> impl Prim {
-    let n = Noise3::new(cell, seed);
-    Displace(prim, move |p: V3| -amp * n.at(p).abs() * 1.6 + amp * 0.5, amp * 1.7)
 }
 
 /// Wrapped sweet: a round center and a pleated fan of paper at both ends (`wrapped_ops`).
@@ -184,4 +207,20 @@ pub fn wrapped(cfg: &Cfg, c: V3, ax: V3, r: f64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Base, ground and figure as one solid.
+pub fn assemble(cfg: &Cfg, diam: f64, seed: u64, bodies: Vec<Field>, ground: &[Op], vox: f64) -> Result<Manifold> {
+    let (_, h, _) = base_dims(diam);
+    let mut all = vec![textured_base(diam, Style::Earth, seed, cfg)?];
+    for mut f in std::iter::once(Field::from_ops(ground, cfg.vox(vox), 0.6)).chain(bodies) {
+        f.map(|p, d| d.max(h - 0.6 - p[2]));
+        all.push(f.to_solid()?);
+    }
+    one_body(&all)
+}
+
+/// Angle of item i of n round a circle, starting at the front (-Y).
+pub fn round_angle(i: f64, n: usize) -> f64 {
+    TAU * i / n as f64 - PI / 2.0
 }

@@ -1,8 +1,11 @@
 //! The clothed human body in a pose (`detailed/human.py`): `Pose` gives the joints, the other functions its parts.
 use crate::Cfg;
-use crate::geom::{M3, V3, basis, rot, v};
-use crate::kits::place::two_bone;
-use crate::sdf::{Cone, Ellipsoid, Op, Sphere, add, sub};
+use crate::geom::{M3, V3, basis, linspace, rot, v};
+use crate::kits::limbs::chain_even;
+use crate::kits::place::{Union, two_bone};
+use crate::kits::prims::{Inter, Plane};
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Op, Prim, Sphere, add, cuts, rod, sub};
+use std::f64::consts::PI;
 use std::ops::Index;
 
 /// A point or a direction on either side: the right one (x < 0) and the left one, indexed with the sign of x.
@@ -287,4 +290,155 @@ pub fn open_hand(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, spread: f64) -> Ve
     }
     ops.push(add(Cone(c - sd * 0.75 * s, c - sd * 1.35 * s + f * 0.6 * s + pn * 0.3 * s, 0.26 * s, 0.2 * s), 0.12 * s));
     ops
+}
+
+/// Boot: shaft from the ankle to `top` of the shin, turned-down cuff, foot with sole and heel.
+/// ground: Z of the sole bottom. Returns (body ops, detail ops).
+pub fn boot_ops(jt: &Joints, sx: f64, cuff: bool, top: f64, ground: f64) -> (Vec<Op>, Vec<Op>) {
+    let s = jt.s;
+    let (kn, an) = (jt.knee[sx], jt.ankle[sx]);
+    let f = jt.toe[sx];
+    let f = v(f[0], f[1], 0.0).unit();
+    let side = f.cross(v(0.0, 0.0, 1.0));
+    let g = ground;
+    let tp = an + (kn - an) * top;
+    let mut body = vec![add(Cone(an, tp, 0.92 * s, 1.08 * s), 0.25)];
+    let mut det = Vec::new();
+    if cuff {
+        body.push(add(Cone(tp - (tp - an) * 0.12, tp + (tp - an) * 0.06, 1.3 * s, 1.36 * s), 0.12));
+    }
+    let m = basis(v(0.0, 0.0, 1.0), f); // columns: side, forward, up
+    let foot_c = v(an[0], an[1], g) + f * 1.05 * s;
+    body.push(add(Ellipsoid(foot_c + v(0.0, 0.0, 0.75 * s), v(0.98, 2.3, 0.85) * s, m), 0.5));
+    body.push(add(Ellipsoid(foot_c + f * 1.55 * s + v(0.0, 0.0, 0.5 * s), v(0.92, 0.95, 0.55) * s, m), 0.4)); // toe box
+                                                                                                              // heel
+    body.push(add(Ellipsoid(an + v(0.0, 0.0, -0.3) * s - f * 0.35 * s, v(0.95, 0.95, 0.9) * s, m), 0.3));
+    // sole and heel block: a slab below the foot
+    let sole_c = foot_c + v(0.0, 0.0, 0.18 * s);
+    body.push(add(Ellipsoid(sole_c + f * 0.2 * s, v(1.05, 2.55, 0.32) * s, m), 0.1));
+    // sole welt groove and heel line
+    det.push(sub(rod(sole_c + f * 2.3 * s + v(0.0, 0.0, 0.32 * s), sole_c - f * 1.6 * s + v(0.0, 0.0, 0.32 * s), 0.07 * s), 0.05));
+    // creases at the ankle
+    for k in 0..3 {
+        let c0 = an + (tp - an) * (0.08 + 0.12 * (k as f64));
+        det.push(sub(rod(c0 - side * 0.9 * s - f * 0.1, c0 + f * 0.95 * s, 0.07 * s), 0.05));
+    }
+    (body, det)
+}
+
+/// Cloth mask over the lower face (use with head_ops(masked=True)): from just under the eyes, over
+/// the nose, round the jaw to the ears and down to the neck; a rolled top hem and draping folds.
+pub fn mask_ops(jt: &Joints, top: f64, folds: usize) -> (Vec<Op>, Vec<Op>) {
+    let (s, r0) = (jt.hs, jt.rh);
+    let p = |q: V3| jt.on_head(q);
+    let e = |q: V3, r: V3| -> Box<dyn Prim> { Box::new(Ellipsoid(p(q), r * s, r0)) };
+    let up = r0 * v(0.0, 0.0, 1.0);
+    let fwd = r0 * v(0.0, -1.0, 0.0);
+    let (cy, rr) = (-0.68, 1.9);
+    let cloth = Union(
+        vec![
+            e(v(0.0, cy, -1.15), v(1.9, rr, 1.8)),
+            e(v(0.0, -2.4, -0.62), v(0.62, 0.55, 0.62)), // over the nose
+            e(v(0.0, -0.1, -2.6), v(1.6, 1.6, 1.1)),
+        ],
+        0.45 * s,
+    );
+    let nrm = up + fwd * 0.1; // the hem dips toward the front, under the eyes
+    let top_p = p(v(0.0, 0.0, top));
+    let mut ops = vec![add(Inter(cloth, Plane(top_p, nrm.unit()), 0.05 * s), 0.08 * s)];
+    let hem = Inter(
+        Inter(
+            Union(vec![e(v(0.0, cy, -1.15), v(2.0, rr + 0.12, 1.9)), e(v(0.0, -2.4, -0.62), v(0.72, 0.66, 0.72))], 0.45 * s),
+            Plane(top_p, nrm.unit()),
+            0.04 * s,
+        ),
+        Plane(top_p - nrm.unit() * 0.32 * s, -nrm.unit()),
+        0.04 * s,
+    );
+    ops.push(add(hem, 0.05 * s));
+    let mut det = Vec::new();
+    // sagging folds under the nose, following the cloth round the face
+    for k in 0..folds {
+        let z = top - 0.75 - 0.5 * (k as f64);
+        let mut pts = Vec::new();
+        for a in linspace(-1.05, 1.05, 9) {
+            let sag = 0.18 * (a * 1.4).cos() * (1.0 + 0.4 * (k as f64));
+            pts.push(p(v(a.sin() * 1.92, cy - a.cos() * (rr + 0.04), z - sag)));
+        }
+        det.extend(cuts(chain_even(&pts, 0.09 * s, 0.05 * s)));
+    }
+    (ops, det)
+}
+
+/// Points on the field surface around `axis` through `center` (rays perpendicular to the axis,
+/// starting at angle `ref`), pushed out by `out`; returns the point list (closed if arc is None).
+pub fn surface_ring(f: &Field, center: V3, axis: V3, ref_: V3, n: usize, out: f64, t_max: f64, arc: Option<(f64, f64)>) -> Vec<V3> {
+    let ax = axis.unit();
+    let u = (ref_ - ax * ref_.dot(ax)).unit();
+    let vv = ax.cross(u);
+    let (a0, a1) = arc.unwrap_or((0.0, 2.0 * PI * (n as f64 - 1.0) / n as f64));
+    let mut pts = Vec::new();
+    for a in linspace(a0, a1, n) {
+        let d = u * a.cos() + vv * a.sin();
+        if let Some(p) = f.surface_point(center, d, t_max) {
+            pts.push(p + d * out);
+        }
+    }
+    pts
+}
+
+/// Flat strap through surface points pts (from surface_ring), facing away from `center`.
+pub fn add_strap(f: &mut Field, pts: &[V3], center: V3, width: f64, thick: f64, closed: bool, k: f64, max_gap: f64) {
+    let mut seq = pts.to_vec();
+    if closed && pts.len() > 2 {
+        seq.push(pts[0]);
+    }
+    for (a, b) in seq.windows(2).map(|w| (w[0], w[1])) {
+        let l = (b - a).len();
+        if l < 1e-06 || l > max_gap {
+            continue;
+        }
+        let m = (a + b) / 2.0;
+        f.add(Cuboid(m, v(0.5 * width, 0.5 * thick, 0.5 * l + 0.06), (0.45 * thick).min(0.12), basis(b - a, m - center)), k);
+    }
+}
+
+/// Fold grooves round a sleeve or trouser leg near the joint a, on the inner side of the bend.
+pub fn sleeve_folds(f: &mut Field, a: V3, b: V3, r: f64, n: usize, s: f64, side: V3) {
+    let ax = (b - a).unit();
+    let m = basis(ax, side);
+    for i in 0..n {
+        let c = a + ax * (0.45 + 0.42 * (i as f64)) * s;
+        let from = PI / 2.0 + if i % 2 == 1 { 0.3 } else { -0.2 };
+        let pts = linspace(from - 1.0, from + 1.0, 6)
+            .map(|t| c + (m.0[0] * t.cos() + m.0[1] * t.sin()) * r + ax * 0.12 * (2.0 * t + i as f64).sin() * s)
+            .collect::<Vec<_>>();
+        for (p0, p1) in pts.windows(2).map(|w| (w[0], w[1])) {
+            f.sub(rod(p0, p1, 0.085 * s), 0.06 * s);
+        }
+    }
+}
+
+pub fn add_ring(f: &mut Field, pts: &[V3], r: f64, closed: bool, k: f64) {
+    let mut seq = pts.to_vec();
+    if closed && pts.len() > 2 {
+        seq.push(pts[0]);
+    }
+    for (a, b) in seq.windows(2).map(|w| (w[0], w[1])) {
+        f.add(rod(a, b, r), k);
+    }
+}
+
+/// Helical leather wrap on a grip (applied directly to the field).
+pub fn grip_wrap(f: &mut Field, c: V3, axis: V3, length: f64, rh: f64, turns: f64, s: f64) {
+    let ax = axis.unit();
+    let u = ax.cross(v(0.3, 0.5, 0.8)).unit();
+    let vv = ax.cross(u);
+    let n = 40;
+    for i in 0..n {
+        let t = i as f64 / (n as f64 - 1.0);
+        let a = t * 2.0 * PI * turns;
+        let p = c + ax * (t - 0.5) * length + (u * a.cos() + vv * a.sin()) * rh;
+        f.add(Sphere(p, 0.13 * s), 0.05);
+    }
 }
