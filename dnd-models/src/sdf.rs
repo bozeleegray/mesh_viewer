@@ -295,6 +295,11 @@ impl Field {
         }
     }
 
+    /// Apply one part of a list now, as `add` and `sub` do.
+    pub fn apply_op(&mut self, op: &Op) {
+        self.apply(&*op.prim, op.cut, op.k, 0.0);
+    }
+
     /// Trilinear value at a point (clamped to the grid).
     pub fn sample(&self, p: V3) -> f64 {
         let c: [(usize, f64); 3] = std::array::from_fn(|i| {
