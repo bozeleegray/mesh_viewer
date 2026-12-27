@@ -147,12 +147,18 @@ pub fn membrane(a: impl Fn(f64) -> V3, b: impl Fn(f64) -> V3, o: Panel) -> Vec<O
             (0..=o.nv).map(point).collect()
         })
         .collect();
+    sheet(&q, o.t, o.k)
+}
+
+/// Slabs `t` thick over a net of points, given as its columns.
+pub fn sheet(q: &[Vec<V3>], t: f64, k: f64) -> Vec<Op> {
     let mut ops = Vec::new();
-    for i in 0..o.nu {
-        for j in 0..o.nv {
-            for tri in [[q[i][j], q[i + 1][j], q[i + 1][j + 1]], [q[i][j], q[i + 1][j + 1], q[i][j + 1]]] {
+    for w in q.windows(2) {
+        let (a, b) = (&w[0], &w[1]);
+        for j in 0..a.len() - 1 {
+            for tri in [[a[j], b[j], b[j + 1]], [a[j], b[j + 1], a[j + 1]]] {
                 if (tri[1] - tri[0]).cross(tri[2] - tri[0]).len() > 1e-4 {
-                    ops.push(add(Slab(tri, o.t), o.k));
+                    ops.push(add(Slab(tri, t), k));
                 }
             }
         }

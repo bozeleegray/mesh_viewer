@@ -1,6 +1,6 @@
-//! Parts of the Ogre (`ogre.py`) that other giants share: its head.
+//! Parts of the Ogre (`ogre.py`) that other giants share: its head and its grip.
 use crate::Cfg;
-use crate::geom::{M3, V3, linspace, rot, v};
+use crate::geom::{M3, V3, basis, frame, linspace, rot, v};
 use crate::kits::bones;
 use crate::kits::common::arange;
 use crate::sdf::{Cone, Ellipsoid, Op, Sphere, add, sub};
@@ -128,4 +128,60 @@ pub fn head_ops(cfg: &Cfg, c: V3, rrr: M3, s: f64) -> (Vec<Op>, Vec<Op>) {
     det.push(sub(Cone(pp(v(0.25, -3.35, 1.85)), pp(v(0.15, -3.25, 1.3)), 0.09 * s, 0.09 * s), 0.05));
     det.push(sub(Cone(pp(v(1.1, -2.0, 3.2)), pp(v(2.4, -0.2, 2.8)), 0.13 * s, 0.13 * s), 0.06)); // old scar across the scalp
     (body, det)
+}
+
+/// Huge hand gripping a haft of radius rh at c, back of the hand toward `out`: four fingers of three phalanges wrapped
+/// round the haft, a fleshy heel and thumb pad, and the thumb over the index and middle fingers at the `thumb_end`
+/// (-1 / +1 along axis). wrist: forearm end to bridge to.
+pub fn grip(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, wrist: Option<V3>, thumb_end: f64) -> Vec<Op> {
+    let (u, vv, w) = frame(axis, out);
+    let mm = M3([u, vv, w]);
+    // back of the hand heel of the palm
+    let mut ops = vec![
+        add(Ellipsoid(c + vv * (rh + 0.85) + u * 0.2, v(1.75, 1.05, 2.75), mm), 0.6),
+        add(Ellipsoid(c - u * (rh + 0.55) + vv * 0.5, v(1.0, 1.4, 2.4), mm), 0.6),
+    ];
+    if let Some(wrist) = wrist {
+        ops.push(add(Cone(wrist, c + vv * (rh + 0.6) - w * thumb_end * 0.6, 1.75, 1.55), 0.8));
+    }
+    for k in 0..4 {
+        // k = 0 index ... 3 little finger
+        let z = -thumb_end * (-1.95 + 1.3 * k as f64);
+        let rr = [0.68, 0.7, 0.66, 0.58][k];
+        let ln = [1.0, 1.06, 1.0, 0.86][k];
+        let r0 = rh + rr * 0.95;
+        let ring = |a: f64, r: f64| c + w * z + (vv * a.cos() + u * a.sin()) * r;
+        let angs = [-30.0_f64, 30.0 + 40.0 * ln, 110.0 + 55.0 * ln, 160.0 + 85.0 * ln].map(f64::to_radians);
+        ops.push(add(Sphere(ring(angs[0], r0 + 0.18), rr * 1.22), 0.15)); // knuckle
+        for (p, q) in angs.windows(2).map(|w| (w[0], w[1])) {
+            ops.push(add(Cone(ring(p, r0), ring(q, r0), rr, rr * 0.92), 0.1));
+        }
+        for q in angs[1..3].iter().copied() {
+            ops.push(add(Sphere(ring(q, r0 + 0.06), rr * 1.06), 0.08)); // finger joints
+            if !cfg.fdm {
+                // knuckle-skin wrinkles over the joints
+                ops.push(sub(
+                    Cone(ring(q, r0 + rr * 0.95) - w * rr * 0.7, ring(q, r0 + rr * 0.95) + w * rr * 0.7, 0.07, 0.07),
+                    0.03,
+                ));
+            }
+        }
+        let tip = ring(angs[3], r0 + rr * 0.55);
+        if !cfg.fdm {
+            ops.push(add(Ellipsoid(tip, v(0.42, 0.42, 0.2), basis((tip - c - w * z).unit(), w)), 0.05)); // thick nail
+        }
+    }
+    let zt = thumb_end * 2.6;
+    let t0 = c - u * (rh + 0.7) + vv * 0.4 + w * zt;
+    let t1 = c - vv * (rh + 0.85) - u * 0.2 + w * thumb_end * 1.5;
+    let t2 = c - vv * (rh + 0.55) + u * (rh * 0.7 + 0.4) + w * thumb_end * 0.9;
+    // thumb pad thumb over the fingers
+    ops.push(add(Ellipsoid(c - u * (rh + 0.8) + vv * 0.2 + w * thumb_end * 2.4, v(1.1, 1.2, 1.5), mm), 0.5));
+    ops.push(add(Cone(t0, t1, 0.85, 0.78), 0.2));
+    ops.push(add(Cone(t1, t2, 0.78, 0.68), 0.12));
+    ops.push(add(Sphere(t1, 0.86), 0.1));
+    if !cfg.fdm {
+        ops.push(add(Ellipsoid(t2 - vv * 0.45, v(0.45, 0.2, 0.5), basis(-vv, w)), 0.05)); // thumbnail
+    }
+    ops
 }

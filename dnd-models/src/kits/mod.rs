@@ -1,4 +1,5 @@
 //! Parts shared by several models.
+pub mod anatomy;
 pub mod arms;
 pub mod arthro;
 pub mod bands;
@@ -24,6 +25,7 @@ pub mod foliage;
 pub mod folk;
 pub mod fur;
 pub mod garb;
+pub mod ghoul;
 pub mod gingerbread;
 pub mod gnoll;
 pub mod griffon;

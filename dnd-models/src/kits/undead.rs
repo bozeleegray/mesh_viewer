@@ -3,7 +3,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, v, V3};
 use crate::noise::Noise3;
-use crate::sdf::{Field, Op, Tube};
+use crate::sdf::{Field, Op, Prim, Tube, smax, smin};
 use crate::{Cfg, Manifold, Result};
 use std::sync::Arc;
 
@@ -69,4 +69,48 @@ pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: St
     let mut all = over_base(cfg, diam, height, vox, ops, |p| p.volume() > 1.0)?;
     all.push(textured_base(diam, style, seed, cfg)?);
     Ok(Manifold::batch_union(&all))
+}
+
+/// Cloth layer (`Garment` of `undead.py`): the smooth union of `parts` grown by t, kept where `keep` < 0, minus `holes`.
+/// Edges and hole rims are bevelled by `edge`: a square step on a curved limb reads as a sliver to the wall check.
+pub struct Garment {
+    parts: Vec<Box<dyn Prim>>,
+    t: f64,
+    k: f64,
+    keep: Option<Box<dyn Fn(V3) -> f64 + Send + Sync>>,
+    holes: Vec<Box<dyn Prim>>,
+    edge: f64,
+}
+
+impl Garment {
+    pub fn new(cfg: &Cfg, parts: Vec<Box<dyn Prim>>, t: f64) -> Garment {
+        Garment { parts, t, k: 0.6, keep: None, holes: Vec::new(), edge: cfg.pick(0.22, 0.35) }
+    }
+    pub fn blend(self, k: f64) -> Garment {
+        Garment { k, ..self }
+    }
+    pub fn keep(self, keep: impl Fn(V3) -> f64 + Send + Sync + 'static) -> Garment {
+        Garment { keep: Some(Box::new(keep)), ..self }
+    }
+    pub fn holes(self, holes: Vec<Box<dyn Prim>>) -> Garment {
+        Garment { holes, ..self }
+    }
+    pub fn edge(self, edge: f64) -> Garment {
+        Garment { edge, ..self }
+    }
+}
+
+impl Prim for Garment {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.t + 0.2);
+        let (lo, hi) = self.parts.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("a garment has parts");
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let mut d = self.parts.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, self.k)).unwrap_or(f64::MAX) - self.t;
+        if let Some(keep) = &self.keep {
+            d = smax(d, keep(p), self.edge);
+        }
+        self.holes.iter().fold(d, |d, h| smax(d, -h.at(p), self.edge))
+    }
 }

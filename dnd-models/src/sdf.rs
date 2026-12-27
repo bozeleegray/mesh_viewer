@@ -191,6 +191,7 @@ pub struct Tube {
 
 impl Tube {
     /// `exact` uses `RoundCone` segments: for chains of short, steeply tapered pieces.
+    #[track_caller]
     pub fn new(pts: &[V3], rs: &[f64], exact: bool) -> Tube {
         assert!(pts.len() == rs.len() && pts.len() > 1, "a tube needs two or more points, each with a radius");
         let segs: Vec<Box<dyn Prim>> = (1..pts.len())
@@ -368,6 +369,17 @@ impl Field {
         let [_, ny, nz] = self.n;
         let node = |i: usize| self.lo + V3([i / (ny * nz), i / nz % ny, i % nz].map(|k| self.h * k as f64));
         self.d.par_iter().enumerate().filter(|(_, d)| f64::from(d.abs()) < band).map(|(i, _)| node(i)).collect()
+    }
+
+    /// An empty field on the same grid.
+    pub fn like(&self) -> Field {
+        Field { lo: self.lo, h: self.h, n: self.n, d: vec![FAR; self.d.len()] }
+    }
+
+    /// Join a field on the same grid (hard union).
+    pub fn merge(&mut self, other: &Field) {
+        assert!(self.n == other.n, "fields on different grids");
+        self.d.iter_mut().zip(&other.d).for_each(|(a, b)| *a = a.min(*b));
     }
 
     /// Cut off everything below z.
