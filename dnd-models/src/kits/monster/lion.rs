@@ -16,6 +16,18 @@ pub struct Skeleton {
     pub rh: [V3; 4],
 }
 
+impl Skeleton {
+    /// Joints of a leg by its key: rf, lf, lh or rh.
+    pub fn leg(&self, key: &str) -> &[V3; 4] {
+        match key {
+            "rf" => &self.rf,
+            "lf" => &self.lf,
+            "lh" => &self.lh,
+            _ => &self.rh,
+        }
+    }
+}
+
 pub fn skeleton(g: f64) -> Skeleton {
     Skeleton {
         head_c: v(0.3, -7.2, g + 8.2),

@@ -28,4 +28,5 @@ pub mod sheet;
 pub mod thunderbird;
 pub mod tsuchigumo;
 pub mod undead;
+pub mod vrock;
 pub mod wolf;

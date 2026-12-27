@@ -311,8 +311,12 @@ pub fn boot_ops(j: &Joints, sx: f64, cuff: bool, top: f64, ground: Option<f64>) 
 
 /// Head in the head frame: (body ops, detail ops). `hair`: a cap of short hair.
 pub fn head_ops(cfg: &Cfg, j: &Joints, ears: bool, hair: bool, jaw: f64, masked: bool) -> (Vec<Op>, Vec<Op>) {
-    let s = j.hs;
-    let (c, rm) = (j.head, j.rh);
+    head_at(cfg, j.head, j.rh, j.hs, ears, hair, jaw, masked)
+}
+
+/// Head of size s at c, turned by rm. Returns (body, detail) ops.
+#[allow(clippy::too_many_arguments)]
+pub fn head_at(cfg: &Cfg, c: V3, rm: M3, s: f64, ears: bool, hair: bool, jaw: f64, masked: bool) -> (Vec<Op>, Vec<Op>) {
     let p = |q: V3| c + rm * (q * s);
     let e = |q: V3, r: V3, rr: Option<M3>| Ellipsoid(p(q), r * s, rr.map_or(rm, |rr| rm * rr));
     let mut body = vec![
