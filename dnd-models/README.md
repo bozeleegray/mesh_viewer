@@ -66,6 +66,8 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
+| `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
+| skull of `parts.py`, an open hand of either side, a screaming head | `kits::person` |
 | `fur_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur`; `kits::beast` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
