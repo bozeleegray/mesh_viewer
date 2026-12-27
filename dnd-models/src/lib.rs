@@ -184,6 +184,25 @@ mod tests {
         }
     }
 
+    /// Reference values: `scipy.interpolate.PchipInterpolator` and `Noise3(1.0, 71, n=96)`.
+    #[test]
+    fn pchip_matches_scipy() {
+        use kits::human::Pchip;
+        let x = [6.8, 8.0, 9.3, 10.4, 12.0, 13.2, 14.6, 15.7, 16.6];
+        let at = [6.8, 7.3, 9.0, 11.7, 13.3, 16.2, 16.6];
+        for (y, want) in [
+            ([3.6, 3.7, 3.1, 2.85, 3.2, 3.4, 3.25, 2.1, 1.2], [3.6, 3.680150462962963, 3.2346700344340595, 3.1304714349224745, 3.399145967161947, 1.595354690086988, 1.2]),
+            ([2.7, 2.65, 2.5, 2.25, 1.7, 1.35, 1.15, 0.85, 0.5], [2.7, 2.687517507971892, 2.544456787338099, 1.8006619168728044, 1.3316612154349963, 0.6685660955665416, 0.5]),
+        ] {
+            let f = Pchip::new(x.to_vec(), y.to_vec());
+            at.into_iter().zip(want).for_each(|(a, w)| close(f.at(a), w, 1e-12));
+        }
+        // a turn and an overshooting end
+        let f = Pchip::new(vec![0.0, 1.0, 3.0, 4.0], vec![0.0, 5.0, 4.0, 4.5]);
+        [(0.3, 2.0845), (2.0, 4.5), (3.5, 4.145833333333334)].into_iter().for_each(|(a, w)| close(f.at(a), w, 1e-12));
+        close(noise::Noise3::with_size(1.0, 71, 96).at(v(1.234, -5.1, 107.7)), 0.24475552141666412, 1e-6);
+    }
+
     #[test]
     fn mesher_closes_every_cube_case() {
         let mut r = rng::Rng::new(1);
