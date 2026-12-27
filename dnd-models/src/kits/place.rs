@@ -2,7 +2,7 @@
 //! blended into one, and the finish of a figure that is a single field over its base.
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, V3, v};
-use crate::sdf::{smax, smin, Cone, Cuboid, Ellipsoid, Field, Prim, Sphere};
+use crate::sdf::{smax, smin, Cone, Cuboid, Ellipsoid, Field, Prim, Sphere, Tube};
 use crate::{Cfg, Manifold, Result};
 
 /// Right-handed columns (u, v, w) with w along `dir` (`frame` of `sdf.py`).
@@ -48,7 +48,29 @@ impl Local {
         Cone(self.p(a[0], a[1], a[2]), self.p(b[0], b[1], b[2]), ra * self.s, rb * self.s)
     }
     pub fn cuboid(&self, q: [f64; 3], e: [f64; 3], round: f64) -> Cuboid {
-        Cuboid(self.p(q[0], q[1], q[2]), V3(e) * self.s, round * self.s, self.r)
+        self.cuboid_r(q, e, round, M3::ID)
+    }
+    /// Cuboid turned by `r` within the frame.
+    pub fn cuboid_r(&self, q: [f64; 3], e: [f64; 3], round: f64, r: M3) -> Cuboid {
+        Cuboid(self.p(q[0], q[1], q[2]), V3(e) * self.s, round * self.s, self.r * r)
+    }
+    pub fn disc(&self, a: [f64; 3], b: [f64; 3], ra: f64, rb: f64, ease: f64) -> Disc {
+        let s = self.s;
+        Disc { a: self.p(a[0], a[1], a[2]), b: self.p(b[0], b[1], b[2]), ra: ra * s, rb: rb * s, ease: ease * s }
+    }
+    /// Smooth tube (`sculpt::vine`).
+    pub fn vine(&self, pts: &[[f64; 3]], radii: &[f64]) -> Tube {
+        let p: Vec<V3> = pts.iter().map(|q| self.p(q[0], q[1], q[2])).collect();
+        let r: Vec<f64> = radii.iter().map(|r| r * self.s).collect();
+        crate::kits::sculpt::vine(&p, &r)
+    }
+    /// World direction (length 1) of a local one.
+    pub fn dir(&self, x: f64, y: f64, z: f64) -> V3 {
+        (self.r * v(x, y, z)).unit()
+    }
+    /// Local coordinates of a point.
+    pub fn local(&self, p: V3) -> V3 {
+        self.r.inv(p - self.c) / self.s
     }
 }
 
