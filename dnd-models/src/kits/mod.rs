@@ -14,6 +14,7 @@ pub mod insect;
 pub mod limbs;
 pub mod lion;
 pub mod membrane;
+pub mod owlbear;
 pub mod panther;
 pub mod parts;
 pub mod place;

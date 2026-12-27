@@ -215,7 +215,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     });
     // coat: short and sleek, fine streaks (resin) over a faint ripple
     sleek_coat(cfg, &mut f, SEED);
-    f.apply_ops(&ops[feathered..]); // the wings again over the coat, so that they stay smooth
+    ops[feathered..].iter().for_each(|op| f.apply_op(op)); // the wings again over the coat, so that they stay smooth
     // keep everything above the ground plane
     f.map(|p, d| d.max(h - 0.6 - p[2]));
     let top = f.surface_point(v(-1.25, -2.85, g + 9.0), v(0.0, 0.0, 1.0), 4.0);

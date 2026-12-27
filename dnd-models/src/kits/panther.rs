@@ -55,7 +55,7 @@ pub fn stalking(cfg: &Cfg, seed: u64, s: &Stance, head: (Vec<Op>, Vec<Op>), mark
         let hair = Hair { pitch: 0.3, amp: 0.013, band: 0.45, slant: 0.5, clump: 0.9, seed: seed + 1 };
         spines.hair(&mut f, hair, |j, _| if j < nape { 0.5 } else { 1.0 });
     }
-    f.apply_ops(&det);
+    det.iter().for_each(|op| f.apply_op(op));
     f.map(|p, d| d.max(h - 0.6 - p[2]));
     // weathered boulder with a fractured face and a crack
     let mut rock = vec![

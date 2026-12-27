@@ -93,8 +93,7 @@ pub fn stalking(cfg: &Cfg, seed: u64, head_r: M3, head: impl Fn(&Cfg, V3, M3) ->
         det.push(add(Cone(q - n * 0.35, q + flow * rng.uniform(0.8, 1.3), 0.36, cfg.r_feature(0.06)), 0.3));
     }
     sleek_coat(cfg, &mut f, seed);
-    f.apply_ops(&det);
-    f.apply_ops(&head_det);
+    det.iter().chain(&head_det).for_each(|op| f.apply_op(op));
     f.map(|p, d| d.max(h - 0.6 - p[2]));
     let top = f.surface_point(v(-1.25, -2.85, g + 10.0), UP, 4.0).ok_or("no shoulder")?;
     let mut ledge = Field::from_ops(&rocky_ledge(cfg, h, seed), cfg.vox(0.08), 0.6);

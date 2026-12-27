@@ -230,7 +230,7 @@ fn head(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
     ops.push(add(limb(&[l.p(v(0.0, 0.6, -0.1)), l.p(v(0.0, 2.0, -0.2))], &[2.7, 2.7], 2), 0.9));
     f.apply_ops(&ops);
     let quiet = [(l.p(v(0.0, -1.5, -0.2)), l.p(v(0.0, -3.0, -0.4)), 2.2)];
-    fur_pass(f, &[], &LockFur::new(cfg, vec![], l.r * v(0.0, 1.0, -0.2), 0.5, 1.4, 0.09, 71), &quiet, 0.45);
+    fur_pass(f, &[] as &[LockFur], &LockFur::new(cfg, vec![], l.r * v(0.0, 1.0, -0.2), 0.5, 1.4, 0.09, 71), &quiet, 0.45);
     let r = cfg.pick(0.2, 0.3);
 
     // bars of the face, laid on the surface
