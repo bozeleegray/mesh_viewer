@@ -238,6 +238,8 @@ ENVIRONMENTS = {
     "eagle_hunter": ("assigned", ["grassland"]),
     "camp_cook": ("assigned", ["grassland"]),
     "carpet_seller": ("assigned", ["desert", "urban"]),
+    "water_carrier": ("assigned", ["desert", "urban"]),
+    "polar_bear": ("srd", ["arctic"]),
     "gravedigger": ("assigned", ["tomb", "urban"]),
     "wagon_driver": ("assigned", ["grassland"]),
     "leech_collector": ("assigned", ["swamp"]),
