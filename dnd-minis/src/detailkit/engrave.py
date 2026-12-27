@@ -517,6 +517,7 @@ HP = {
     "ice_fisher": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",
+    "swineherd": "HP 4 (Commoner)",
     "gem_cutter": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
