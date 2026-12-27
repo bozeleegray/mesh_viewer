@@ -17,7 +17,7 @@
 //! Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 use crate::bases::{base_dims, Style};
 use crate::geom::{linspace, v, M3, UP, V3};
-use crate::kits::figure::{flat_ellipse, on_base};
+use crate::kits::common::{flat_ellipse, on_base};
 use crate::kits::undead::{even, spline};
 use crate::noise::Noise3;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Ring, Sphere, Tube};

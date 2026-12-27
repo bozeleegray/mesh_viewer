@@ -11,7 +11,7 @@
 use crate::bases::base_dims;
 use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy;
-use crate::kits::figure::{arclen, tube_chunks};
+use crate::kits::common::{arclen, tube_chunks};
 use crate::kits::undead::{even, spline};
 use crate::noise::Noise3;
 use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Ring, Sphere, Tube};

@@ -513,6 +513,7 @@ HP = {
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
     "scorpion": "HP 1",
+    "flying_snake": "HP 5",
     "sphinx_of_wonder": "HP 24",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",

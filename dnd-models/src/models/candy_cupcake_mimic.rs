@@ -11,7 +11,7 @@
 use crate::bases::base_dims;
 use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy;
-use crate::kits::figure::{gradient, tube_chunks};
+use crate::kits::common::{gradient, tube_chunks};
 use crate::kits::limbs::limb;
 use crate::kits::undead::{even, spline};
 use crate::rng::Rng;

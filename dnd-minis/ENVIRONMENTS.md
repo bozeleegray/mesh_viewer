@@ -316,6 +316,7 @@ Figures tagged `any` are listed once, at the end.
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Fire Giant | `fire_giant` | monster | L | srd |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -506,6 +507,7 @@ Figures tagged `any` are listed once, at the end.
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -669,6 +671,7 @@ Figures tagged `any` are listed once, at the end.
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Gashadokuro | `gashadokuro` | monster | L | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -903,6 +906,7 @@ Figures tagged `any` are listed once, at the end.
 | Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
 | Ettercap | `ettercap` | monster | M | srd |
+| Flying Snake | `flying_snake` | monster | S | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Ape | `giant_ape` | monster | L | assigned |

@@ -12,7 +12,7 @@
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy;
-use crate::kits::figure::Blade;
+use crate::kits::common::Blade;
 use crate::kits::limbs::limb;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};

@@ -2,7 +2,7 @@
 //! the other `candy_*` figures need it.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, interp, linspace, v, UP, V3};
-use crate::kits::figure::{arclen, frames, nearest};
+use crate::kits::common::{arclen, frames, nearest};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;

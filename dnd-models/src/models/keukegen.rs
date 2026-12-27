@@ -19,7 +19,7 @@
 //! Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 use crate::bases::{base_dims, Style};
 use crate::geom::{linspace, v, M3, V3};
-use crate::kits::figure::{arange, mushroom, on_base};
+use crate::kits::common::{arange, mushroom, on_base};
 use crate::kits::undead::{even, spline};
 use crate::noise::Noise3;
 use crate::rng::Rng;

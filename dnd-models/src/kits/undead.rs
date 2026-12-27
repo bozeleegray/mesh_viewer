@@ -47,8 +47,9 @@ pub fn flat(a: f64) -> V3 {
     v(a.cos(), a.sin(), 0.0)
 }
 
-/// The parts over the top of a round base (up to `height` above it), cut to the base's outline, joined with the base.
-pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: Style, seed: u64) -> Result<Manifold> {
+/// The parts over the top of a round base (up to `height` above it), cut to the base's outline. Of loose pieces, only
+/// those that `keep` accepts.
+pub fn over_base(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], keep: impl Fn(&Manifold) -> bool) -> Result<Vec<Manifold>> {
     let (_, h, r_top) = base_dims(diam);
     let mut f = Field::new(v(-r_top, -r_top, h - 0.7), v(r_top, r_top, h + height), cfg.vox(vox));
     f.apply_ops(ops);
@@ -62,8 +63,14 @@ pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: St
     });
     let mut all = f.to_solid()?.decompose();
     if all.len() > 1 {
-        all.retain(|p| p.volume() > 1.0); // crumbs
+        all.retain(keep);
     }
+    Ok(all)
+}
+
+/// The parts of `over_base` without crumbs, joined with a textured base.
+pub fn finish(cfg: &Cfg, diam: f64, height: f64, vox: f64, ops: &[Op], style: Style, seed: u64) -> Result<Manifold> {
+    let mut all = over_base(cfg, diam, height, vox, ops, |p| p.volume() > 1.0)?;
     all.push(textured_base(diam, style, seed, cfg)?);
     Ok(Manifold::batch_union(&all))
 }
