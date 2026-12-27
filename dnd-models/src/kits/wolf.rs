@@ -97,6 +97,8 @@ pub fn head_ops(cfg: &Cfg, c: V3, r: M3, s: f64, w: f64, mh: f64, jaw_open: f64,
     }
     // tongue
     body.push(add(Ellipsoid(jt(v(0.0, -3.3, -1.15)), v(0.42 * mh, 1.3, 0.2) * s, rj), 0.1 * s));
+    // its root, buried in the throat: at the draft resolution the tongue came loose without it (in the Python model too)
+    body.push(add(Cone(jt(v(0.0, -2.5, -1.15)), jt(v(0.0, -1.3, -1.1)), 0.18 * s, 0.26 * s), 0.1 * s));
     // crisp details (after the fur pass)
     det.push(add(e(v(0.0, -4.98, -0.12), v(0.46 * mh, 0.36, 0.33), r), 0.1 * s)); // nose leather
     for sx in [-1.0, 1.0] {

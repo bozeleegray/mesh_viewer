@@ -66,7 +66,14 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
-| `fur_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur`; `kits::beast` |
+| `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
+| skull of `parts.py`, an open hand of either side, a screaming head | `kits::person` |
+| `human.py`: `solve_pose`, `torso_ops`, `fist_ops`, `surface_ring`, `add_strap`, `sleeve_folds`; its `Skirt`, `Blade`, `Inter`, `Plane` | `kits::pose`; `kits::prims` |
+| `bandit_kit.py`, `tricorn_ops`; `grip_ops` | `kits::bandit`; `kits::human` |
+| `folk.py`: dresses, cloth noise, bow, arrows, quiver, rabbits; `strip_along` of `tailor.py` | `kits::garb` |
+| `hunter.build` with another hat; `kobold.py`; `candy.py`; `loft.py`, `figkit.py` | `kits::hunter`; `kits::kobold`; `kits::candy`; `kits::loft` |
+| `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
+| `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 

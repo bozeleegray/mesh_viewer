@@ -1,5 +1,5 @@
 //! Lean human anatomy, heads, masks, gripping hands, clothing, a scimitar and a tricorn. From `detailed/bandit_kit.py` and
-//! `detailed/bandit_captain.py`; joints as in `kits::human`.
+//! `detailed/bandit_captain.py`; joints as in `kits::pose`.
 use crate::geom::{basis, frame, linspace, rot, v, M3, UP, V3};
 pub use crate::kits::human::grip_ops;
 use crate::kits::limbs::{chain, chain_even};
