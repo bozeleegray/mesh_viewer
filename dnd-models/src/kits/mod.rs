@@ -21,6 +21,7 @@ pub mod candy;
 pub mod capital;
 pub mod carpenter;
 pub mod cavern;
+pub mod city;
 pub mod claws;
 pub mod coast;
 pub mod common;

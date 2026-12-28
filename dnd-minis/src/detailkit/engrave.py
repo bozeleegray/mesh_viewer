@@ -575,6 +575,9 @@ HP = {
     "giant_wolf_spider": "HP 11",
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",
+    "playwright": "HP 4 (Commoner)",
+    "coachman": "HP 4 (Commoner)",
+    "dressmaker": "HP 4 (Commoner)",
     "town_crier": "HP 4 (Commoner)",
     "court_herald": "HP 9 (Noble)",
     "tomb_robber": "HP 11 (Bandit)",
