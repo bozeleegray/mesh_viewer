@@ -239,6 +239,7 @@ ENVIRONMENTS = {
     "snow_block_builder": ("assigned", ["arctic"]),
     "baker": ("assigned", ["urban"]),
     "fishmonger": ("assigned", ["coast", "urban"]),
+    "carpenter": ("assigned", ["urban"]),
     "midwife": ("assigned", ["urban"]),
     "goatherd": ("assigned", ["mountain"]),
     "umbrella_maker": ("assigned", ["urban"]),

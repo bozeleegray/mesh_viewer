@@ -522,6 +522,7 @@ HP = {
     "snow_block_builder": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
     "fishmonger": "HP 4 (Commoner)",
+    "carpenter": "HP 4 (Commoner)",
     "midwife": "HP 4 (Commoner)",
     "goatherd": "HP 4 (Commoner)",
     "umbrella_maker": "HP 4 (Commoner)",
