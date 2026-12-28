@@ -9,6 +9,7 @@ use crate::kits::monster;
 use crate::kits::monster::yokai;
 use crate::kits::monster::yokai::lay;
 use crate::kits::parts::Slab;
+use crate::mesh::largest;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cuboid, Ellipsoid, Field, Func, Local, Prim, Sphere};
@@ -958,5 +959,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     litter(cfg, &mut f);
     imp(cfg, &mut f);
     tail(cfg, &mut f, &ff);
-    figure(yokai::finish(cfg, &mut f, 25.0, cfg.pick(0.009, 0.01))?, &[("head_top", head_top)])
+    let whole = yokai::finish(cfg, &mut f, 25.0, cfg.pick(0.009, 0.01))?;
+    // simplifying can part a sliver
+    figure(largest(whole), &[("head_top", head_top)])
 }

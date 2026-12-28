@@ -79,35 +79,6 @@ def _about(c, R, pivot, Rh):
     return pivot + Rh @ (c - pivot), Rh @ (np.eye(3) if R is None else R)
 
 
-def _torus(c, nrm, Rm, rm):
-    c, nrm = np.asarray(c, float), _n(nrm)
-
-    def fn(X, Y, Z):
-        dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
-        dn = dx * nrm[0] + dy * nrm[1] + dz * nrm[2]
-        dp = np.sqrt(np.maximum(dx * dx + dy * dy + dz * dz - dn * dn, 0.0))
-        return np.sqrt((dp - Rm) ** 2 + dn * dn) - rm
-    e = Rm + rm + 0.05
-    return Func(fn, c - e, c + e)
-
-
-def _rcyl(a, b, r, rr):
-    """Cylinder a-b of radius r with its rims rounded by rr."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = float(np.linalg.norm(b - a))
-    w = (b - a) / L
-
-    def fn(X, Y, Z):
-        px, py, pz = X - a[0], Y - a[1], Z - a[2]
-        t = px * w[0] + py * w[1] + pz * w[2]
-        rad = np.sqrt(np.maximum(px * px + py * py + pz * pz - t * t, 0.0))
-        dx = rad - (r - rr)
-        dy = np.abs(t - 0.5 * L) - (0.5 * L - rr)
-        return np.minimum(np.maximum(dx, dy), 0.0) + np.sqrt(np.maximum(dx, 0) ** 2 + np.maximum(dy, 0) ** 2) - rr
-    e = r + 0.1
-    return Func(fn, np.minimum(a, b) - e, np.maximum(a, b) + e)
-
-
 def _web(pts, zc, t, notches):
     """Flat webbing slab: convex polygon pts (counter-clockwise, XY) at height zc, half thickness t,
     with circular notches [(x, y, r)] cut into the free edge."""

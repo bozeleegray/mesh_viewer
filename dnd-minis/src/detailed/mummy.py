@@ -96,11 +96,6 @@ def wrap_ops(path, radii, rng, side=(1, 0, 0), w=0.8, step=0.62, lift=0.2, tilt_
     return ops
 
 
-def curve(p0, p1, p2, n=8):
-    p0, p1, p2 = (np.asarray(p, float) for p in (p0, p1, p2))
-    return [(1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t * t * p2 for t in np.linspace(0, 1, n)]
-
-
 def build():
     return rustmodel.build("mummy", INFO)  # dnd-models/src/models/mummy.rs
 
