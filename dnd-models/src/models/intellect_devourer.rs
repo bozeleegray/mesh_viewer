@@ -166,12 +166,11 @@ fn devourer(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     fold(cfg, &mut brain, m, c);
     let (lo, hi) = (brain.lo + V3::splat(brain.h), brain.lo + v(brain.n[0] as f64, brain.n[1] as f64, brain.n[2] as f64) * brain.h - V3::splat(2.0 * brain.h));
     o.push(add(Func(move |p| brain.sample(p), lo, hi), 0.0));
-    // cerebellum: two finely ridged lobes, and the stump of the brain stem
+    // cerebellum: two finely ridged lobes
     for sx in [-1.0, 1.0] {
         let ridge = |p: V3| 0.13 * (7.0 * (p[2] - 0.3 * p[1])).sin();
         o.push(add(Displace(Ellipsoid(l(sx * 1.35, 5.2, -2.3), e(2.1, 2.0, 1.8), m), ridge, 0.2), 0.12));
     }
-    o.push(add(limb(&[l(0.0, 3.6, -3.4), l(0.0, 5.0, -4.9), l(0.1, 5.7, -6.2)], &[1.1, 0.85, 0.7], 6), 0.4));
     o.push(add(Ellipsoid(l(0.0, -0.4, -3.3), e(3.7, 5.0, 1.5), m), 0.45)); // sinew
 
     let z = |x: f64, y: f64, z: f64| v(x, y, h + z);
@@ -366,13 +365,8 @@ fn wizard(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         let pts = [root, root.lerp(tip, 0.3) + out + v(w, 0.0, 0.0), root.lerp(tip, 0.62) + out * 0.9 - v(w, 0.0, 0.0), tip];
         o.push(add(limb(&pts, &[0.36, 0.46, 0.42, cfg.pick(0.22, 0.42)], 6), 0.06));
     }
-    snore(&hd, o);
-}
-
-/// Cut after the beard, which would fill it: the mouth, wide open.
-fn snore(hd: &Local, o: &mut Vec<Op>) {
-    o.push(sub(hd.ell([0.0, -2.3, -1.98], [0.62, 0.95, 0.52]), 0.12));
-    o.push(add(hd.ell([0.0, -1.55, -2.35], [0.45, 0.5, 0.22]), 0.08)); // tongue
+    // cut after the beard, which would fill it: the mouth, open in a snore
+    o.push(sub(hd.ell([0.0, -2.3, -2.05], [0.66, 2.0, 0.6]), 0.1));
 }
 
 /// The hat, dangling from the claws by its tip.
@@ -488,7 +482,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     wizard(cfg, h, &mut o);
     hat(cfg, h, &mut o);
     devourer(cfg, h, &mut o);
-    let solid = finish(cfg, DIAM, 0.1, cfg.pick(0.04, 0.09), &o)?;
+    let solid = finish(cfg, DIAM, 0.1, cfg.pick(0.05, 0.09), &o)?;
     let top = solid.bounding_box().ok_or("empty figure")?.max()[2] - h;
     figure(solid, &[("head_top", top)])
 }
