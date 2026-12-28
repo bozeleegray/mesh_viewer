@@ -1970,6 +1970,7 @@ Figures tagged `any` are listed once, at the end.
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
+| Sword Master | `sword_master` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |

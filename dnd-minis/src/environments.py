@@ -236,6 +236,7 @@ ENVIRONMENTS = {
     "midwife": ("assigned", ["urban"]),
     "goatherd": ("assigned", ["mountain"]),
     "umbrella_maker": ("assigned", ["urban"]),
+    "sword_master": ("assigned", ["urban"]),
     "lift_operator": ("assigned", ["mountain"]),
     "miller": ("assigned", ["urban", "grassland"]),
     "sauna_keeper": ("assigned", ["arctic"]),
