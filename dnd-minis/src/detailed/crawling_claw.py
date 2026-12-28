@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/crawling_claw.py",
 #  "items": [
-#   {"id": "detail:crawling_claw", "name": "Crawling Claw", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.5, "preview": "dnd-minis/previews/detail/crawling_claw.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:crawling_claw", "name": "Crawling Claw", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 12.5, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

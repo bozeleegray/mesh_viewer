@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/pegasus.py",
 #  "items": [
-#   {"id": "detail:pegasus", "name": "Pegasus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/pegasus.jpg", "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Pegasus (SRD 5.1)", "engraved": "HP 59",
+#   {"id": "detail:pegasus", "name": "Pegasus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Pegasus (SRD 5.1)", "engraved": "HP 59",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

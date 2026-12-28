@@ -4,7 +4,7 @@
 //! face writhe over its chest.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, linspace, rot, v};
-use crate::kits::common::mushroom_of;
+use crate::kits::common::mushroom_sized;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::kits::pose::{Pose, Sides};
 use crate::kits::undead::spline;
@@ -471,7 +471,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ([-9.2, -2.6], 0.65, v(-0.4, 0.2, 1.0)),
         ([-6.4, -3.4], 0.55, v(0.2, 0.3, 1.0)),
     ] {
-        gops.extend(mushroom_of(cfg, v(c[0], c[1], at_z(-0.1)), lean, sz * 1.6, 0.95, 1.2));
+        gops.extend(mushroom_sized(cfg, v(c[0], c[1], at_z(-0.1)), lean, sz * 1.6, 0.95, 1.2));
     }
     for (j, [dx, dy, ht, tl]) in
         [[0.0, 0.0, 3.4, 0.0], [0.9, 0.5, 2.4, 22.0], [-0.8, 0.6, 2.0, -25.0], [0.4, -0.8, 1.6, 15.0], [-0.5, -0.6, 1.3, -12.0]]

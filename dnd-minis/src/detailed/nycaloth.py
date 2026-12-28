@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nycaloth.py",
 #  "items": [
-#   {"id": "detail:nycaloth", "name": "Nycaloth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/nycaloth.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:nycaloth", "name": "Nycaloth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

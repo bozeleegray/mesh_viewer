@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_crab.py",
 #  "items": [
-#   {"id": "detail:giant_crab", "name": "Giant Crab", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.4, "preview": "dnd-minis/previews/detail/giant_crab.jpg", "hp": 13, "armor_class": 15, "challenge": 0.125, "stat_block": "Giant Crab (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:giant_crab", "name": "Giant Crab", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 14.4, "hp": 13, "armor_class": 15, "challenge": 0.125, "stat_block": "Giant Crab (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
