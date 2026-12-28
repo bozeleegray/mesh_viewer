@@ -79,6 +79,29 @@ KIT = {  # (module, name): (path below crate::, parameters in the order of Rust)
     ("human", "grip_wrap"): ("kits::pose::grip_wrap", "f:mf c:V axis:V length:F rh:F turns:F=4.0 s:F=1.0"),
     ("human", "two_bone"): ("kits::place::two_bone", "root:V target:V l1:F l2:F pole:V"),
     ("octopus", "finish"): ("kits::place::finish", "cfg f:own diam:F", "Result"),
+    ("canine", "_smoothstep"): ("geom::smoothstep", "e0:F e1:F x:F"),
+    **{(m, "cord"): ("kits::monster::loft::cord", "pts:LV rs:LF") for m in ("loft", "tsuchigumo")},
+    ("loft", "lock"): ("kits::monster::loft::lock", "cfg p0:V d0:V L:F w:F side:V bend:V t:F=0.34 n:I=11 wob:F=0.1"),
+    ("loft", "muscle"): ("kits::monster::loft::muscle", "a:V b:V ra:F rb:F k0:F=0.5"),
+    ("loft", "no_specks"): ("mesh::no_specks", "m:ref n:I=60", "Result"),
+    **{(m, "_limb"): ("kits::limbs::limb", "pts:LV rs:LF n:I=6") for m in ("rusalka", "thunderbird", "sobek", "apep")},
+    **{(m, "_limb"): ("kits::limbs::limb", "pts:LV rs:LF n:I=5") for m in ("nemean_lion", "giant_centipede", "giant_snake")},
+    ("mushhushshu", "scale_height"): ("kits::monster::mushhushshu::scale_height", "t:F th:F n_round:F belly:F"),
+    ("death_knight", "_finger"): ("kits::plate::finger", "P:LV r:F"),
+    ("death_knight", "rim"): ("kits::plate::rim", "t:F t0:F w:F h:F"),
+    ("death_knight", "lap"): ("kits::plate::lap", "fr:F"),
+    ("biped", "rays_points"): ("kits::biped::rays_points", "f:f rays:X off:F=0.0 t_max:F=15.0"),
+    ("biped", "grip_ops"): ("kits::biped::grip_ops", "cfg c:V axis:V out:V rh:F s:F=1.0 n_fingers:I=4 spacing:OF=None"),
+    ("krampus", "_along"): ("kits::limbs::along", "d:V"),
+    ("krampus", "_seg"): ("kits::limbs::seg", "a:V b:V r:F"),
+    ("young_dragon", "catmull"): ("kits::undead::spline", "pts:LV n_per:I=6"),
+    ("young_dragon", "arclen"): ("kits::common::arclen", "p:LV"),
+    ("unicorn", "_curve"): ("kits::undead::spline", "pts:LV n:I=5"),
+    ("gray_ooze", "_curve"): ("kits::undead::spline", "pts:LV n:I=6"),
+    ("figkit", "feather"): ("kits::loft::vane", "p0:V p1:V w:F side:V th:F sag:F=0.0 nrm:V=V3::default() tip:F=0.55 n:I=10"),
+    ("thunderbird", "_grad"): ("kits::monster::thunderbird::grad", "f:f p:V e:F=0.35"),
+    ("bugbear", "_seg_ell"): ("kits::pose::seg_ell", "a:V b:V t:F radii:V off:V=V3::default() up:V=v(0.0,-1.0,0.0)"),
+    ("undead", "ik"): ("kits::monster::undead::ik", "S:V H:V a:F b:F pole:V"),
     ("undead", "spline"): ("kits::undead::spline", "pts:LV n_per:I=6"),
     ("undead", "tube_ops"): ("kits::limbs::chain_even", "pts:LV r:F k:F"),
     ("parts", "bone_ops"): ("kits::parts::bone_ops", "cfg a:V b:V r:F=0.45 knob:F=0.85"),
@@ -98,6 +121,11 @@ CLS = {  # parts and other classes: (code before the parentheses, parameters)
     ("ghoul", "_Seg"): ("kits::ghoul::seg", "cfg a:V b:V front:V prof:rows4 rmin:OF=None"),
     ("thunderbird", "_feather"): ("kits::monster::thunderbird::feather", "cfg p:V d:V nrm:V L:F w:F t:F lift:F=0.0 sweep:F=0.0 barbs:F=0.0 point:F=4.0"),
     ("thunderbird", "_shard"): ("kits::monster::thunderbird::shard", "c:rAR H:F r:F h:F lean:rAR seed:U sides:I=6 slope:F=0.25"),
+    ("wulver", "Rock"): ("kits::parts::Boulder::faceted", "c:V rad:V top:F seed:U n:I=13"), ("bean_nighe", "Sleeve"): ("kits::parts::TwistSleeve::new", "a:V b:V ra:F rb:F amp:F pitch:F ph:F"),
+    ("undead", "HardUnion"): ("kits::parts::HardUnion", "prims:LP"),
+    ("loft", "Loft"): ("kits::monster::loft::Loft::new", "rows:rows6 up:OV n:I=14 cap:F=0.6 blade:X=False strand:F=0.0"),
+    ("mushhushshu", "Swept"): ("kits::monster::mushhushshu::Swept::new", "rows:rows6 dorsal:OV"), ("orc_warrior", "ShellCap"): ("kits::outfit::ShellCap", "S:V R:F t:F A:V alpha:F"),
+    ("chuul", "Cyl"): ("kits::parts::Drum::new", "a:V b:V ra:F rb:F=ra"),
     ("arms", "Plate"): ("kits::prims::Plate::new", "c:V u:V v:V pts:rT2 t:F te:F=\x00 bevel:F=0.0 edge_mask:X=\x00 rr:F=0.05"),
     "PchipInterpolator": ("kits::human::Pchip::new", "x:oLF y:oLF"), "Field": ("sdf::Field::new", "lo:V hi:V h:F"),
 }
@@ -183,6 +211,57 @@ class Tr:
             keep = [(q, d) for q, d in zip(a.args[k:], a.defaults) if not (isinstance(d, ast.Name) and d.id == q.arg)]
             a.args, a.defaults = a.args[:k] + [q for q, _ in keep], [d for _, d in keep]
 
+    def stars(self, tree):
+        """`P = lambda *q: ...` in a function takes one point: `P(x, y, z)` is `P((x, y, z))`. `A = np.asarray` is what it stands for."""
+        same = {n.targets[0].id: n.value for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and u(n.value) in ("np.asarray", "np.array")}
+        names = set()
+        for n in ast.walk(tree):
+            if n in tree.body: continue
+            f, name = (n.value, n.targets[0]) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) else (n, n) if isinstance(n, ast.FunctionDef) else (None, None)
+            if f is None or not f.args.vararg or f.args.args or f.args.kwonlyargs: continue
+            f.args.args, f.args.vararg = [f.args.vararg], None
+            names.add(name.id if isinstance(name, ast.Name) else name.name)
+
+        class R(ast.NodeTransformer):
+            def visit_Call(self, n):
+                self.generic_visit(n)
+                if isinstance(n.func, ast.Name) and n.func.id in same: n.func = ast.copy_location(ast.Attribute(ast.Name("np", ast.Load()), same[n.func.id].attr, ast.Load()), n.func)
+                if isinstance(n.func, ast.Name) and n.func.id in names and not n.keywords:
+                    if len(n.args) == 1 and isinstance(n.args[0], ast.Starred): n.args = [n.args[0].value]
+                    elif len(n.args) == 3:
+                        q = ast.copy_location(ast.Tuple(n.args, ast.Load()), n)
+                        q._t = "V"
+                        n.args = [q]
+                return n
+        R().visit(tree)
+
+    def whole(self, f):
+        """`parts = m.decompose()`, with a message when there are several and the largest kept, as `largest(m)`."""
+        body = f.body
+        for i, n in enumerate(body):
+            if not (isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and ".decompose()" in u(n.value)): continue
+            name, val = n.targets[0].id, n.value
+            order = isinstance(val, ast.Call) and u(val.func) == "sorted" and "-" in u(val.keywords[0].value) if isinstance(val, ast.Call) and val.keywords else False
+            if order: val = val.args[0]
+            if not (isinstance(val, ast.Call) and isinstance(val.func, ast.Attribute) and val.func.attr == "decompose"): continue
+            solid = val.func.value
+            rest = body[i + 1:]
+            only = lambda q: isinstance(q, ast.Raise) or isinstance(q, ast.Expr) and u(q).startswith("print(")
+            rest = [q for q in rest if not (isinstance(q, ast.If) and f"len({name})" in u(q.test) and all(map(only, q.body)) and not q.orelse)]
+
+            class P(ast.NodeTransformer):
+                def visit_IfExp(self, q): return self.it(q) if f"len({name})" in u(q.test) and u(q.body).startswith(f"max({name}") else self.generic_visit(q)
+                def visit_Call(self, q): return self.it(q) if u(q).startswith(f"max({name}") else self.generic_visit(q)
+                def visit_Subscript(self, q): return self.it(q) if u(q) == f"{name}[0]" and order else self.generic_visit(q)
+                def it(self, q):
+                    c = ast.copy_location(ast.Name(name, ast.Load()), q); c._t = "Solid"; return c
+            new = [P().visit(q) for q in rest]
+            if any(f"len({name})" in u(q) or f"{name}[" in u(q) or f"in {name}" in u(q) for q in new): continue
+            c = ast.copy_location(ast.Call(ast.Name("LARGEST_", ast.Load()), [solid], []), val); c._t = "Solid"
+            n.value = c
+            body[i + 1:] = new
+            return
+
     def plain(self, tree):
         """`name = lambda ...` at the top as a function, `module.name` of a helper file as an imported name."""
         mods = {a.asname or a.name: a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == "detailed" for a in n.names}
@@ -196,7 +275,9 @@ class Tr:
                     return ast.copy_location(ast.Name(n.value.id + "_" + n.attr, ast.Load()), n)
                 return n
         tree = R().visit(tree)
+        for f in [q for q in ast.walk(tree) if isinstance(q, ast.FunctionDef)]: self.whole(f)
         self.more, self.points = extra, set()
+        self.stars(tree)
         for i, n in enumerate(tree.body):
             if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and isinstance(n.targets[0], ast.Name):
                 l = n.value
@@ -418,6 +499,21 @@ class Tr:
         t = w if w is not None else self.ty(n)
         if w is None and isT(t) and len(n.elts) != len(t[1]): t = ("T", tuple(map(self.ty, n.elts)))
         if isO(t): t = t[1]
+        if isinstance(t, tuple) and t[0] == "AR" and any(isinstance(q, ast.Starred) for q in n.elts):
+            out, lets = [], []
+            for q in n.elts:
+                if not isinstance(q, ast.Starred): out.append(self.x(q, "F")); continue
+                k = self.ty(q.value)
+                c = self.x(q.value, None, 90)
+                if isT(k): out += [f"{c}.{i}" for i in range(len(k[1]))]; continue
+                size = 3 if k == "V" else k[1] if isinstance(k, tuple) and k[0] == "AR" else None
+                if size is None: raise No("starred " + str(k))
+                if not re.fullmatch(r"[\w.]+", c):
+                    name = "qwz"[len(lets)] + "0"
+                    lets.append(f"let {name} = {c}; "); c = name
+                out += [f"{c}[{i}]" for i in range(size)]
+            c = "[" + ", ".join(out) + "]"
+            return (f"{{ {''.join(lets)}{c} }}" if lets else c), 100, t
         if t == "V" and len(n.elts) == 3: return "v(" + ", ".join(self.x(q, "F") for q in n.elts) + ")", 90, "V"
         if t == "OP": return self.op(n)
         if isL(t): return self.list_(n.elts, t)
@@ -480,6 +576,8 @@ class Tr:
         return o.join(self.x(q, "B", p + 1) for q in n.values), p, "B"
 
     def e_Compare(self, n, w):
+        if u(n.left) in ("config.QUALITY", "QUALITY") and u(n.comparators[0]) in ("'print'", "'draft'"):
+            return ("" if (u(n.comparators[0]) == "'draft'") == isinstance(n.ops[0], ast.Eq) else "!") + self.cfg() + ".draft", 80, "B"
         out, left = [], n.left
         for o, r in zip(n.ops, n.comparators):
             if isinstance(o, (ast.Is, ast.IsNot)) and u(r) == "None":
@@ -942,6 +1040,8 @@ class Tr:
         return self.closure(n, [ast.copy_location(ast.Return(n.body), n.body)], w)
 
     def e_Attribute(self, n, w):
+        if n.attr in ("c", "T", "U", "S", "r") and self.ty(n.value) == "P" and isL(self.raw(n)):  # of a Loft
+            return self.x(n.value, None, 90) + "." + n.attr.lower(), 90, ("L", "V")
         a, s = n.attr, u(n)
         if s in ("math.pi", "np.pi"): return self.pi("PI"), 100, "F"
         if s in ("math.tau",): return self.pi("TAU"), 100, "F"
@@ -963,6 +1063,9 @@ class Tr:
         return c
 
     def e_Subscript(self, n, w):
+        c = n.value  # f.sample([p])[0]
+        if u(n.slice) == "0" and isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and c.func.attr == "sample" and self.ty(c.func.value) == "Field" and isinstance(c.args[0], ast.List) and len(c.args[0].elts) == 1:
+            return f"{self.x(c.func.value, None, 90)}.sample({self.x(c.args[0].elts[0], 'V')})", 90, "F"
         s, t, b = n.slice, self.ty(n.value), n.value
         if u(b) == "np.r_":
             m = re.search(r"np\.cumsum\((?:np\.linalg\.norm\(np\.diff\((?:np\.(?:array|asarray)\()?(\w+)\)?, axis=0\), axis=1\)|\[np\.linalg\.norm\(b - a\) for a, b in zip\((\w+)\[:-1\], \2\[1:\]\)\])\)", u(s))
@@ -1111,6 +1214,8 @@ class Tr:
         if t == "rows":
             c = self.x(a, ("L", ("AR", 5)))
             return "&" + c
+        if t == "rows6": return "&" + self.x(a, ("L", ("AR", 6)), 80)
+        if t == "OV": return "None" if u(a) == "None" else self.x(a) if isO(self.ty(a)) else f"Some({self.x(a, 'V')})"
         if t == "OF": return f"Some({self.x(a, 'F')})"
         if t == "rows4": return "&[" + ", ".join(self.x(q, ("AR", 4)) for q in a.elts) + "]" if isinstance(a, (ast.List, ast.Tuple)) else "&" + self.x(a, ("L", ("AR", 4)))
         if t == "rAR": return "&" + self.x(a, ("AR", 2))
@@ -1171,6 +1276,7 @@ class Tr:
         return self.x(a, "P")
 
     borrow = False
+    busy = []
 
     def uses_of(self, name):
         for s in reversed(self.scopes):
@@ -1304,6 +1410,8 @@ class Tr:
         if name == "rot_matrix": return f"{self.use('geom::rot')}({', '.join(self.args(n, 'rx:F=0.0 ry:F=0.0 rz:F=0.0'))})", 90, "M"
         if name == "frame": return f"{self.use('geom::frame')}({', '.join(self.args(n, 'direction:V up:V=UP'))})", 90, ("T", ("V", "V", "V"))
         if name == "lerp": return f"{x(a[0], 'V', 90)}.lerp({x(a[1], 'V')}, {x(a[2], 'F')})", 90, "V"
+        if name == "_tip" and mod == "canine": return f"{self.cfg()}.tip({x(a[0], 'F')})", 90, "F"
+        if name == "LARGEST_": return f"{self.use('kits::common::largest')}({x(a[0])})", 90, "Solid"
         if name in ("smax", "smin"): return f"{self.use('sdf::' + name)}({', '.join(x(q, 'F') for q in a)})", 90, "F"
         if name == "base_dims": return f"{self.use('bases::base_dims')}({x(a[0], 'F')})", 90, ("T", ("F", "F", "F"))
         if name == "bevel_base": return f"{self.use('bases::bevel_base')}({x(a[0], 'F')}, cfg)", 90, "Solid"
@@ -1362,7 +1470,13 @@ class Tr:
             t = self.ty(a[0])
             if isinstance(a[0], ast.Name) and isL(t): return x(a[0]) + (".to_vec()" if self.byref(a[0]) else ".clone()"), 90, t
             return self.e(a[0], w) + (t,)
-        if name in ("zip", "enumerate", "range", "reversed", "sorted"): return self.wrap(self.iter_(n), 5 if name == "range" else 90, 90) + ".collect::<Vec<_>>()", 90
+        if name in ("zip", "enumerate", "range", "reversed", "sorted"):
+            if n in self.busy: raise No("iterate over " + name)  # `iter_` came back here
+            self.busy.append(n)
+            try: it = self.iter_(n)
+            finally: self.busy.pop()
+            return self.wrap(it, 5 if name == "range" else 90, 90) + ".collect::<Vec<_>>()", 90
+        if name == "sorted_": return self.wrap(self.iter_(n), 5 if name == "range" else 90, 90) + ".collect::<Vec<_>>()", 90
         raise No("call of " + i)
 
     def hoist(self, a): return a
@@ -1401,6 +1515,9 @@ class Tr:
                 if a[7] == "\0": raise No("Plate with an edge")
                 c += f".beveled({a[5]}, {a[6]}, &{a[7]})"
             return c + (f".rounded({a[8]})" if a[8] != "0.05" else ""), 90, t
+        if name == "Loft" and mod == "loft":
+            if a[4] not in ("true", "false", "False"): raise No("Loft that is a blade at times")
+            return f"{short}({', '.join(a[:3])})" + (f".cap({a[3]})" if a[3] != "0.6" else "") + (f".blade({a[5]})" if a[4] == "true" else ""), 90, t
         if name == "FlatCone": return f"{short}({', '.join(a[:6])})" + (f".rounded({a[6]})" if a[6] != "0.12" else ""), 90, t
         if name == "Skirt":
             c, rx, ry, z1, z0, t_, fl, o0, o1, folds, hem, vent, yaw = a
@@ -1548,11 +1665,19 @@ class Tr:
         if t == "OpList" and m in ("add", "sub"):
             if isinstance(f.value, ast.Name): self.mutate(f.value.id)
             return f"{x(f.value, None, 90)}.push({self.use('sdf::' + m)}({', '.join(self.args(n, 'prim:P k:F=0.0'))}))", 90, "N"
+        if t == "Solid" and m == "simplify": return f"{x(f.value, None, 90)}.simplify({x(a[0], 'F')})", 90, "Solid"
+        if t == "Solid" and m == "translate":
+            if len(a) == 3: q = [x(p, "F") for p in a]
+            elif isinstance(a[0], (ast.Tuple, ast.List)): q = [x(p, "F") for p in a[0].elts]
+            else: raise No("translate by a point")
+            return f"{x(f.value, None, 90)}.translate({', '.join(q)})", 90, "Solid"
         if t == "Solid" and m == "volume": return x(f.value, None, 90) + ".volume()", 90, "F"
         if t == "P" and m == "bbox": return x(f.value, None, 90) + ".bbox()", 90, ("T", ("V", "V"))
         if t == "P":
             for c in self.classes.values():
                 if any(isinstance(q, ast.FunctionDef) and q.name == m for q in c.body): return self.call_fn(n, self.sig(c.name + "." + m), w, x(f.value, None, 90) + "." + self.snake(m))
+            if m == "surf": return f"{x(f.value, None, 90)}.surf({', '.join(self.args(n, 't:F ang:F sx:F=1.0 out:F=0.0'))})", 90, "V"
+            if m == "at": return f"{x(f.value, None, 90)}.at_t({x(a[0], 'F')})", 90, ("T", ("V",) * 5)
             if m == "fn": return f"{x(f.value, None, 90)}.at({self.triple(a)})", 90, "F"
             if m == "on": return f"{x(f.value, None, 90)}.on({', '.join(self.args(n, 'f:f deg:F z:F t_max:F=6.5'))})", 90
             if m == "axis": return f"{x(f.value, None, 90)}.axis({x(a[0], 'F')})", 90, "V"
@@ -1889,7 +2014,7 @@ class Tr:
     def stmt(self, q, rest):
         s = self.scopes[-1]
         k = type(q).__name__
-        if k in ("Import", "ImportFrom", "Global", "Pass", "Nonlocal"): return None
+        if k in ("Import", "ImportFrom", "Global", "Pass", "Nonlocal", "Delete"): return None
         if k == "Assert": return None
         if k == "Expr":
             if isinstance(q.value, ast.Constant): return "// " + str(q.value.value).replace("\n", "\n// ") if s["kind"] != "fn" else None
