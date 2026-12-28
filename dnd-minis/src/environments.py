@@ -258,6 +258,7 @@ ENVIRONMENTS = {
     "retired_sailor": ("assigned", ["coast", "urban"]),
     "stonemason": ("assigned", ["mountain"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
+    "lantern_maker": ("assigned", ["forest"]),
     "crystal_tender": ("assigned", ["underdark", "urban"]),
     "shopkeeper": ("assigned", ["urban"]),
     "ship_chandler": ("assigned", ["coast", "urban"]),

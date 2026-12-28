@@ -653,6 +653,7 @@ Figures tagged `any` are listed once, at the end.
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Lantern Maker | `lantern_maker` | npc | S | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
