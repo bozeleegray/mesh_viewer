@@ -188,6 +188,7 @@ fn leg_parts(cfg: &Cfg, hh: f64) -> (Vec<Op>, Vec<Op>, Vec<Swept>, Vec<Swept>) {
                 row(el, [1.25, 1.35, 1.4]),
                 row(el * 0.62 + wr * 0.38 + v(0.0, -0.1, 0.0), [1.2, 1.35, 1.3]),
                 row(wr, [0.95, 0.95, 0.95]),
+                row(pw, [1.0, 1.0, 1.0]),
             ],
             Some(v(0.0, -1.0, 0.0)),
         );
@@ -235,6 +236,7 @@ fn leg_parts(cfg: &Cfg, hh: f64) -> (Vec<Op>, Vec<Op>, Vec<Swept>, Vec<Swept>) {
                 row(kn * 0.4 + hk * 0.6, [0.95, 1.05, 1.05]),
                 row(hk, [0.8, 0.85, 0.85]),
                 row(hk * 0.5 + ft * 0.5, [0.68, 0.7, 0.7]),
+                row(ft, [0.78, 0.8, 0.8]),
             ],
             Some(v(0.0, -1.0, 0.25)),
         );
