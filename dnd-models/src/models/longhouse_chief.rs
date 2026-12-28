@@ -31,13 +31,13 @@ fn stand() -> Local {
 /// Trunk, held straight. Heights in it are those over the ground.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(-3.0, 0.0, 4.0);
+    let m = b.r * rot(-3.0, 0.0, 4.0);
     Local(b.p(0.0, 0.0, 10.0) - m * v(0.0, 0.0, 10.0), m, 1.0)
 }
 
 fn skull() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.4, 19.6), t.1 * rot(6.0, -4.0, -8.0), 1.0)
+    Local(t.p(0.0, -0.4, 19.6), t.r * rot(6.0, -4.0, -8.0), 1.0)
 }
 
 /// The fist round the ring: its middle, the direction of the ring there, the back of the hand.
@@ -81,7 +81,7 @@ fn bear(cfg: &Cfg) -> Vec<Op> {
     let bare = field(cfg, &[coat()], 0.2);
     let mut o = vec![coat()];
     let spine = [b.p(0.0, 1.5, 1.4), b.p(0.0, 1.1, 6.0), b.p(0.0, 0.8, 11.0), b.p(0.0, 0.4, 15.6)];
-    let covered = move |p: V3| { let q = b.1.inv(p - b.0); q[1] > edge(q[2]) + 0.35 && q[2] > 1.6 };
+    let covered = move |p: V3| { let q = b.r.inv(p - b.c); q[1] > edge(q[2]) + 0.35 && q[2] > 1.6 };
     o.extend(pelt(cfg, &bare, &spine, 1.05, (0.42, 1.9), 1794, move |_, out| out * 0.04 - UP, covered));
     // ruff round the neck
     let hair = Noise3::new(0.5, 1794);
@@ -293,7 +293,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     let comb = {
         let (teeth, amp) = (cfg.pick(5.5, 3.2), cfg.pick(0.1, 0.09));
         move |p: V3| {
-            let q = l.1.inv(p - l.0);
+            let q = l.r.inv(p - l.c);
             amp * (teeth * q[0] + 0.8 * (1.1 * q[1]).sin()).sin()
         }
     };
@@ -334,7 +334,7 @@ fn post(cfg: &Cfg) -> Vec<Op> {
     let waves = cfg.pick(1.15, 0.8);
     let grain = Noise2::new(0.5, 91);
     let shape = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let z = q[2];
         let (u, side) = if q[0].abs() > q[1].abs() { (q[1], q[0].abs()) } else { (q[0], q[1].abs()) };
         // two bands that cross, inside a frame
@@ -460,13 +460,13 @@ fn hearth(cfg: &Cfg) -> Vec<Op> {
     let worn = Noise3::new(1.4, 5);
     let e = v(3.9, 2.95, 0.7);
     let stone = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let corner = (q[0].abs() * 0.75 + q[1].abs() * 0.8) - 4.5;
         let side = smax(smax(q[0].abs() - e[0], q[1].abs() - e[1], 0.5), corner, 0.4);
         smax(side - 0.2 * worn.at(p), q[2] - e[2] - 0.05 * worn.at(p * 1.7), 0.25) * 0.85
     };
-    let r = l.1.extent(e + v(0.4, 0.4, 0.6));
-    let mut o = vec![add(Func(stone, l.0 - r, l.0 + r), 0.1)];
+    let r = l.r.extent(e + v(0.4, 0.4, 0.6));
+    let mut o = vec![add(Func(stone, l.c - r, l.c + r), 0.1)];
     // three loops in one line, cut into the corner that the boot leaves free
     let knot: Vec<[f64; 3]> = linspace(0.0, TAU, 73)
         .map(|a| {
