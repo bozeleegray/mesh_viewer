@@ -258,6 +258,7 @@ ENVIRONMENTS = {
     "ship_chandler": ("assigned", ["coast", "urban"]),
     "dockhand": ("assigned", ["coast", "urban"]),
     "rope_maker": ("assigned", ["coast", "urban"]),
+    "salt_raker": ("assigned", ["coast", "urban"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),

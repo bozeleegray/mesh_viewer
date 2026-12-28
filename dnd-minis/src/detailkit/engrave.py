@@ -543,6 +543,7 @@ HP = {
     "ship_chandler": "HP 4 (Commoner)",
     "dockhand": "HP 4 (Commoner)",
     "rope_maker": "HP 4 (Commoner)",
+    "salt_raker": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
