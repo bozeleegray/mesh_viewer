@@ -28,6 +28,12 @@ def figure(key):
     return os.path.join(SRC, "detailed", key + ".py")
 
 
+def roster_key(key):
+    """The figure's name in the roster, which some files do not share (rat.py is the giant_rat)."""
+    found = re.search(r'"id": "detail:(\w+)"', read(figure(key)))
+    return found[1] if found else key
+
+
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -36,7 +42,7 @@ def read(path):
 def draft(a):
     import py2rs
     import py2rs_human
-    src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", a.key + ".rs")
+    src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", roster_key(a.key) + ".rs")
     if "rustmodel." in src:
         sys.exit(f"{a.key} is ported already")
     if os.path.exists(out) and not a.force:
@@ -56,6 +62,38 @@ def draft(a):
     print(f"{os.path.relpath(out)}: {len(todo)} TODO")
     for n, line in todo:
         print(f"{n:6} {line[:120]}")
+
+
+def used_names(key):
+    """Top-level names of the figure's file that other files import, or read from the module."""
+    names = set()
+    for folder, _, files in os.walk(SRC):
+        for f in files:
+            path = os.path.join(folder, f)
+            if not f.endswith(".py") or path == figure(key) or key not in (text := read(path)):
+                continue
+            nodes = list(ast.walk(ast.parse(text)))
+            names |= {q.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module and n.module.split(".")[-1] == key for q in n.names}
+            alias = {q.asname or q.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module == "detailed" for q in n.names if q.name == key}
+            names |= {n.attr for n in nodes if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in alias}
+    return names - {"build", "measure_height"}
+
+
+def helpers(tree, wanted):
+    """The top-level statements that define the wanted names, with all they use themselves, and the imports for them."""
+    defines = lambda n: ([n.name] if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else
+                         [q.id for t in n.targets for q in ast.walk(t) if isinstance(q, ast.Name)] if isinstance(n, ast.Assign) else [])
+    stays, names = [], set(wanted)
+    while more := [n for n in tree.body if n not in stays and names & set(defines(n))]:
+        stays += more
+        names |= {q.id for n in more for q in ast.walk(n) if isinstance(q, ast.Name)}
+    imports = []
+    for n in tree.body:
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            q = [a for a in n.names if (a.asname or a.name).split(".")[0] in names]
+            if q:
+                imports.append(ast.unparse(ast.Import(q) if isinstance(n, ast.Import) else ast.ImportFrom(n.module, q, n.level)))
+    return [n for n in tree.body if n in stays], imports
 
 
 def users(key, kept):
@@ -82,25 +120,36 @@ def reduce(a):
     text = read(path)
     if "rustmodel." in text:
         sys.exit(f"{a.key} is reduced already")
-    if not os.path.isfile(os.path.join(HERE, "src", "models", a.key + ".rs")):
-        sys.exit(f"there is no src/models/{a.key}.rs yet")
+    if not os.path.isfile(os.path.join(HERE, "src", "models", roster_key(a.key) + ".rs")):
+        sys.exit(f"there is no src/models/{roster_key(a.key)}.rs yet")
     code, mark, block = text.partition("# /// mesh_viewer")
     tree, lines = ast.parse(code), code.splitlines()
-    source = lambda n: "\n".join(lines[n.lineno - 1:n.end_lineno])
+    source = lambda n: "\n".join(lines[min([n.lineno, *(d.lineno for d in getattr(n, "decorator_list", []))]) - 1:n.end_lineno])
     measure = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "measure_height"), None)
     found = {n.id for n in ast.walk(measure) if isinstance(n, ast.Name)} if measure else set()
     # numbers that build() leaves in a global come from Rust: `figure(solid, &[("head_top", head_top)])`
     told = sorted(found & {q for n in ast.walk(tree) if isinstance(n, ast.Global) for q in n.names})
     keep = [n for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and
             (n.targets[0].id in ("META", "TAGS") or n.targets[0].id in found and n.targets[0].id not in told)]
-    left = list(users(a.key, {n.targets[0].id for n in keep} | {"build", "measure_height"}))
+    stay, imports = helpers(tree, used_names(a.key) - {n.targets[0].id for n in keep}) if a.keep_used else ([], [])
+    left = [] if a.keep_used else list(users(a.key, {n.targets[0].id for n in keep} | {"build", "measure_height"}))
     if left and not a.force:
-        sys.exit("other files use what would go. Keep those helpers and shorten the file by hand, or move them first:\n" + "\n".join(left))
+        sys.exit("other files use what would go. Move them first, or keep them with --keep-used:\n" + "\n".join(left))
     given = bool(told) or "INFO" in {n.targets[0].id for n in keep}  # or in the dict INFO, under the names it has there
-    out = source(tree.body[0]) + "\n" + "import numpy as np\n\n" * ("np" in found) + "from detailkit import rustmodel\n"
-    out += "from detailkit.bases import base_dims\n" * ("base_dims" in found) + "\n"
-    out += "\n".join(map(source, keep)) + "\nINFO = {}" * bool(told)
-    out += f'\n\n\ndef build():\n    return rustmodel.build("{a.key}"{", INFO" * given})  # dnd-models/src/models/{a.key}.rs\n'
+    lines_ = {"from detailkit import rustmodel", *imports}
+    if "base_dims" in found and not any(i.startswith("from detailkit.bases") and "base_dims" in i for i in imports):
+        lines_.add("from detailkit.bases import base_dims")
+    if "np" in found:
+        lines_.add("import numpy as np")
+    blocks = [sorted(i for i in lines_ if test(i)) for test in (lambda i: i.startswith("import ") and "numpy" not in i, lambda i: "numpy" in i or
+              i.startswith(("from scipy", "from manifold3d")), lambda i: i.startswith(("from detail", "from .")))]
+    out = source(tree.body[0]) + "\n" + "\n\n".join("\n".join(b) for b in blocks if b) + "\n\n"
+    out += "\n".join(map(source, [n for n in keep if n not in stay])) + "\nINFO = {}" * bool(told)
+    out += f'\n\n\ndef build():\n    return rustmodel.build("{roster_key(a.key)}"{", INFO" * given})  # dnd-models/src/models/{roster_key(a.key)}.rs\n'
+    before = None
+    for n in stay:  # used by other files: assignments that stood together stay together
+        out += ("\n" if isinstance(n, ast.Assign) and isinstance(before, ast.Assign) else "\n\n# used by other figures\n" if before is None else "\n\n") + source(n) + "\n"
+        before = n
     if measure:
         m = source(measure)
         for q in told:
@@ -110,7 +159,7 @@ def reduce(a):
         f.write(out + "\n\n" + mark + block if mark else out)
     print(f"{os.path.relpath(path)}: {len(text.splitlines())} -> {len(read(path).splitlines())} lines" +
           "".join(f'; Rust must return "{q.lower()}"' for q in told))
-    for name in (a.key + ".jpg", a.key + "_fdm.jpg"):  # Mesh Viewer draws a Rust model itself
+    for name in (roster_key(a.key) + ".jpg", roster_key(a.key) + "_fdm.jpg"):  # Mesh Viewer draws a Rust model itself
         picture = os.path.join(ROOT, "dnd-minis", "previews", "detail", name)
         if os.path.exists(picture):
             os.remove(picture)
@@ -139,7 +188,7 @@ def check(a):
 
         def job(k, what):
             compare = [sys.executable, os.path.join(HERE, "compare_port.py"), "detailed." + k, "--rev", a.rev]
-            cmd = {"resin print": compare, "FDM draft": compare + ["--draft", "--fdm"], "validation": [sys.executable, "build_detail.py", k]}[what]
+            cmd = {"resin print": compare, "FDM draft": compare + ["--draft", "--fdm"], "validation": [sys.executable, "build_detail.py", roster_key(k)]}[what]
             r = subprocess.run(cmd, cwd=SRC, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
             last = [x for x in r.stdout.strip().splitlines() if not x.startswith("FAILED")][-1:] or ["no output"]
             print(f"{'FAIL' if r.returncode else 'ok  '} {k}, {what}: {last[0][:700 if r.returncode else 260]}", flush=True)
@@ -163,6 +212,7 @@ def main():
     r = sub.add_parser("reduce")
     r.add_argument("key")
     r.add_argument("--force", action="store_true", help="drop helpers that other files import")
+    r.add_argument("--keep-used", action="store_true", help="keep the helpers that other files import, with all they need")
     r.set_defaults(run=reduce)
     c = sub.add_parser("check")
     c.add_argument("key", nargs="+")

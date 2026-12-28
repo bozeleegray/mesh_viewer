@@ -1,8 +1,13 @@
-//! Leaves, and scattering things over a sculpted surface.
-use crate::geom::{v, M3, UP, V3};
+//! Leaves, branches in bark, and scattering things over a sculpted surface.
+use crate::Cfg;
+use crate::geom::{M3, UP, V3, interp, linspace, modulo, v};
+use crate::kits::common::{arclen, gradient};
+use crate::kits::monster::num::{Cells, interp3};
 use crate::kits::parts::bezier_tube_ops;
+use crate::kits::undead::spline;
+use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{smax, Field, Op, Prim};
+use crate::sdf::{Field, Func, Op, Prim, smax};
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
@@ -109,5 +114,110 @@ pub fn branch(ops: &mut Vec<Op>, from: V3, d: V3, length: f64, r: f64, rng: &mut
         let turned = (bend + side * sg * rng.uniform(0.5, 0.9) + UP * rng.uniform(-0.1, 0.4)).unit();
         let shorter = length * rng.uniform(0.55, 0.7);
         branch(ops, end, turned, shorter, r * 0.6, rng, depth - 1, tips);
+    }
+}
+
+/// Pointed leaf blade from p along d (its upper face towards up): bowed, cupped along the midrib, with a raised rib and
+/// side veins cut into the blade.
+pub fn bowed_leaf(cfg: &Cfg, p: V3, d: V3, up: V3, ln: f64) -> impl Prim + 'static {
+    let d = d.unit();
+    let n = up.perp(d);
+    let m = M3([d.cross(n), n, d]);
+    let th = cfg.pick(0.36, 0.56);
+    let at = move |q: V3| {
+        let V3([a, b, t]) = m.inv(q - p);
+        let u = (t / ln).clamp(0.0, 1.0);
+        let w = ln * 0.3 * ((PI * u.powf(0.8)).sin().max(0.0).powf(0.8) + 0.12 * (1.0 - u));
+        let aa = a.abs();
+        let mid = ln * (0.05 * (PI * u).sin() - 0.09 * u * u) + 0.22 * aa;
+        let vein = (1.0 - ((t - 0.9 * aa) * 4.6 / ln.sqrt()).sin().abs() / 0.35).clamp(0.0, 1.0);
+        let relief = (if aa > 0.12 { 0.07 * vein } else { 0.0 }) - 0.13 * (-(aa / 0.14).powi(2)).exp();
+        let face = (b - mid).abs() - th + if b > mid { relief } else { 0.0 };
+        smax(face, (aa - w).max((-t - 0.3).max(t - ln)), 0.12) * 0.8
+    };
+    let e = V3::splat(ln * 0.45 + 0.5);
+    Func(at, p.min(p + d * ln) - e, p.max(p + d * ln) + e)
+}
+
+/// A branch in furrowed bark (`Bark` of `detailed/twig_blight.py`): ridges that run along it, twist, wander, and are broken
+/// by cross cracks.
+pub struct Bark {
+    p: Vec<V3>,
+    t: Vec<V3>,
+    u: Vec<V3>,
+    s: Vec<f64>,
+    r: Vec<f64>,
+    cells: Cells,
+    ridges: f64,
+    twist: f64,
+    amp: f64,
+    noise: [Noise3; 2],
+    knots: Vec<(f64, f64, f64)>,
+    lo: V3,
+    hi: V3,
+}
+
+impl Bark {
+    /// Branch through `pts` with the radii `rs`, `ridges` of them round it, their relief `amp` deep.
+    pub fn new(cfg: &Cfg, pts: &[V3], rs: &[f64], seed: u64, ridges: usize, amp: f64) -> Bark {
+        let raw = spline(pts, 12);
+        let along = arclen(&raw);
+        let len = along[along.len() - 1];
+        let s: Vec<f64> = linspace(0.0, len, ((len / 0.12) as usize).max(8)).collect();
+        let p: Vec<V3> = s.iter().map(|&x| interp3(x, &along, &raw)).collect();
+        let knots: Vec<f64> = linspace(0.0, 1.0, rs.len()).collect();
+        let radii: Vec<f64> = linspace(0.0, 1.0, raw.len()).map(|k| interp(k, &knots, rs)).collect();
+        let sharp: Vec<f64> = s.iter().map(|&x| interp(x, &along, &radii)).collect();
+        // the radius eased over 9 points
+        let weight = |k: usize| (0.5 - 0.5 * (2.0 * PI * k as f64 / 8.0).cos()) / 4.0;
+        let near = |i: usize, k: usize| sharp[(i + k).saturating_sub(4).min(sharp.len() - 1)];
+        let r: Vec<f64> = (0..sharp.len()).map(|i| (0..9).map(|k| weight(k) * near(i, k)).sum()).collect();
+        let t: Vec<V3> = gradient(&p).into_iter().map(V3::unit).collect();
+        let mut u = vec![t[0].cross(v(0.31, 0.95, 0.02)).unit()];
+        for &t in &t[1..] {
+            u.push(u[u.len() - 1].perp(t));
+        }
+        let m = V3::splat(r.iter().copied().fold(0.0, f64::max) + amp + 0.45);
+        let (lo, hi) = p.iter().fold((p[0], p[0]), |(a, b), &q| (a.min(q), b.max(q)));
+        let noise = [Noise3::new(1.3, seed), Noise3::new(0.55, seed + 1)];
+        let (ridges, amp, cells) = (ridges as f64, amp * cfg.pick(1.0, 0.8), Cells::new(&p, 0.5));
+        Bark { p, t, u, s, r, cells, ridges, twist: 0.12, amp, noise, knots: Vec::new(), lo: lo - m, hi: hi + m }
+    }
+    /// The ridges twist by this many radians a millimeter instead of 0.12.
+    pub fn twisted(self, twist: f64) -> Bark {
+        Bark { twist, ..self }
+    }
+    /// With knots, each a raised ring round a sunken heart: (place 0..1, angle, size).
+    pub fn knots(self, knots: &[(f64, f64, f64)]) -> Bark {
+        Bark { knots: knots.to_vec(), ..self }
+    }
+}
+
+impl Prim for Bark {
+    fn bbox(&self) -> (V3, V3) {
+        (self.lo, self.hi)
+    }
+    fn at(&self, q: V3) -> f64 {
+        let [(i, dist)] = self.cells.nearest::<1>(q);
+        let (s, r) = (self.s[i], self.r[i]);
+        let d = dist - r;
+        if d.abs() >= 1.0 {
+            return d * 0.8;
+        }
+        let w = q - self.p[i];
+        let phi = w.dot(self.t[i].cross(self.u[i])).atan2(w.dot(self.u[i]));
+        let (a, b) = (self.noise[0].at(q), self.noise[1].at(q));
+        let th = 0.5 * self.ridges * (phi + self.twist * s) + 1.1 * a;
+        let furrow = 1.0 - th.sin().abs(); // 1 in a furrow
+        // cross cracks, staggered from ridge to ridge
+        let crack = (1.0 - (1.5 * s + 2.4 * (th / PI).floor() + 1.2 * b).sin().abs() / 0.16).clamp(0.0, 1.0);
+        let am = self.amp * (r / 0.9).clamp(0.35, 1.25);
+        let mut x = d + am * (furrow.powf(1.6) * 1.15 - 0.3) + 0.35 * am * crack * (1.0 - furrow) + 0.1 * am * b;
+        for &(t, angle, size) in &self.knots {
+            let dp = modulo(phi - angle + PI, 2.0 * PI) - PI;
+            let e = ((s - t * self.s[self.s.len() - 1]) * 0.8).hypot(dp * r) / size;
+            x -= 0.34 * size * (-((e - 0.85) / 0.33).powi(2)).exp() - 0.35 * size * (-(e / 0.42).powi(2)).exp();
+        }
+        x * 0.8
     }
 }

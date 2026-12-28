@@ -80,6 +80,7 @@ pub mod skeleton;
 pub mod slime;
 pub mod snake;
 pub mod spider;
+pub mod spine;
 pub mod spined;
 pub mod spinefur;
 pub mod steed;

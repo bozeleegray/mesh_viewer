@@ -240,6 +240,18 @@ impl<W: Fn(f64) -> f64 + Send + Sync> Prim for CurlSheet<W> {
     }
 }
 
+/// A crack cut along the surface, through the points seen from `center` in the directions `dirs`.
+pub fn crack(f: &mut Field, center: V3, dirs: &[V3], r: f64, k: f64) {
+    let ways = dirs.windows(2).flat_map(|w| (0..7).map(|i| w[0].lerp(w[1], i as f64 / 7.0).unit()));
+    let p: Vec<V3> = ways.filter_map(|d| f.surface_point(center, d, 14.0)).collect();
+    for (i, w) in p.windows(2).enumerate() {
+        if (w[1] - w[0]).len() < 2.0 {
+            let s = (PI * (i as f64 + 0.6) / p.len() as f64).sin().sqrt();
+            f.sub(Cone(w[0], w[1], r * s, r * s), k);
+        }
+    }
+}
+
 /// Eight-sided gem of radius r.
 pub fn octa(c: V3, r: f64, m: M3) -> impl Prim + 'static {
     let at = move |p: V3| {

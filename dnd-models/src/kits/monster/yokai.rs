@@ -151,6 +151,31 @@ pub fn rock(c: V3, rad: V3, seed: u64, n: usize) -> impl Prim {
     Func(f, c - rad - V3::splat(0.3), c + rad + V3::splat(0.3))
 }
 
+/// Slender fist round a pole of radius rp through c along axis; turn: +1 or -1, the way the fingers close.
+pub fn grip(cfg: &Cfg, f: &mut Field, wr: V3, axis: V3, c: V3, rp: f64, turn: f64) {
+    let ax = axis.unit();
+    let u = wr - c;
+    let u = (u - ax * u.dot(ax)).unit();
+    let vv = ax.cross(u) * turn;
+    let r = cfg.pick(0.5, 0.58);
+    f.add(limb(&[wr, wr * 0.4 + (c + u * (rp + 0.6)) * 0.6], &[0.95, 1.05], 6), 0.3);
+    f.add(Ellipsoid(c + u * (rp + 0.6) + vv * 0.25, v(1.35, 0.8, 0.75), M3([ax, u.cross(ax), u])), 0.3);
+    let mut arc = |z: f64, a0: f64, a1: f64, rr: f64, rad: [f64; 6]| {
+        let pp = linspace(a0.to_radians(), a1.to_radians(), 6)
+            .map(|a| c + ax * z + (u * a.cos() + vv * a.sin()) * rr)
+            .collect::<Vec<_>>();
+        f.add(limb(&pp, &rad, 3), 0.05);
+        for q in [1, 3] {
+            f.add(Sphere(pp[q], (rad[q] * 1.14).max(0.3)), 0.05); // knuckles
+        }
+    };
+    for i in 0..4 {
+        let z = (1.5 - i as f64) * cfg.pick(0.86, 0.95);
+        arc(z, 30.0, [255.0, 270.0, 262.0, 240.0][i], rp + r * 0.75, [r, r * 1.08, r, r, r * 0.94, r * 0.8]);
+    }
+    arc(1.5 * 0.86 + 0.75, -10.0, -165.0, rp + r * 0.8, [r * 1.1, r * 1.15, r * 1.05, r, r, r * 0.85]);
+}
+
 /// Hand closed round a shaft of radius rh along ax; out points from the shaft to the back of the hand; thumb: 1 or -1, the
 /// side of it along ax.
 pub fn fist(cfg: &Cfg, f: &mut Field, c: V3, ax: V3, out: V3, rh: f64, thumb: f64) {
