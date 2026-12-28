@@ -771,6 +771,7 @@ Figures tagged `any` are listed once, at the end.
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |

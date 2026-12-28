@@ -186,6 +186,7 @@ ENVIRONMENTS = {
     "mammoth": ("repo", ["arctic", "grassland"]),
     "giant_toad": ("assigned", ["forest", "jungle", "swamp", "water"]),
     "hippopotamus": ("assigned", ["grassland", "swamp", "water"]),
+    "horse_line_guard": ("srd", ["grassland"]),
     "giant_ape": ("assigned", ["jungle", "ruins"]),
     "tarrasque": ("repo", ["urban"]),
     "awakened_tree": ("repo", ["forest"]),
