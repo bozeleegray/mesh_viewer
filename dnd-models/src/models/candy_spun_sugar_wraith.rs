@@ -1,16 +1,105 @@
 //! Spun-Sugar Wraith, Medium, 25 mm base: what is left when a fairground closes in the wrong season. A hooded specter
-//! of cotton candy boils up out of its paper cone, with nothing in the hood but two burnt-sugar embers, one ragged
-//! hand stretched out to pull the warmth from the living. Base: piped frosting with sprinkles.
+//! of cotton candy boils up out of its paper cone, with nothing in the hood but two burnt-sugar embers and a small round
+//! mouth. Raccoons wash their food, and cotton candy dissolves in water: one has caught the wraith's sleeve and washes it
+//! in a goldfish bowl from the fair, looking the other way. The goldfish comes up for the sugar; the wraith snatches at
+//! the thief. Base: piped frosting with sprinkles, a strip of tickets, a pennant on a candy cane.
 use crate::bases::base_dims;
-use crate::geom::{linspace, modulo, rot, v, M3, V3};
-use crate::kits::candy::{self, stout};
+use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
+use crate::kits::candy::{self, stout, TwistTube};
 use crate::kits::limbs::limb;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
+
+/// Axes of something that faces along f: x to its left, y backward, z up.
+fn facing(f: V3) -> M3 {
+    let back = -f.unit();
+    let left = back.cross(UP).unit();
+    M3([left, back, left.cross(back)])
+}
+
+/// A raccoon on its haunches in the frame b, the head turned toward `look`, its paws together in front of it.
+fn raccoon(cfg: &Cfg, b: Local, look: V3, seed: u64) -> Field {
+    // left, forward, up
+    let q = |a: f64, f: f64, u: f64| v(a, -f, u);
+    let thin = |r: f64| cfg.r_feature(r * b.s) / b.s;
+    let hd = Local { c: b.p(q(0.0, 0.9, 6.5)), r: facing(look), s: b.s };
+
+    // furry parts: body, haunches, arms, head with its ruff
+    let mut fur = vec![
+        add(b.ball(q(0.0, -0.5, 2.1), v(2.0, 1.9, 2.3)), 0.0),
+        add(b.ball(q(0.0, 0.2, 4.1), v(1.55, 1.4, 1.9)), 0.7),
+        add(hd.ball(q(0.0, 0.0, 0.0), v(1.6, 1.4, 1.35)), 0.35),
+    ];
+    for s in [-1.0, 1.0] {
+        fur.push(add(b.ball(q(1.5 * s, 0.3, 1.3), v(0.95, 1.45, 1.35)), 0.2));
+        let arm = [b.p(q(1.2 * s, 0.6, 4.7)), b.p(q(1.75 * s, 1.7, 3.4)), b.p(q(0.65 * s, 3.0, 3.6))];
+        fur.push(add(limb(&arm, &[0.75 * b.s, 0.62 * b.s, 0.5 * b.s], 8), 0.2));
+        fur.push(add(hd.ball(q(1.2 * s, 0.1, -0.4), v(0.85, 0.65, 0.8)), 0.25));
+    }
+    // tail round its left side, thicker at the dark rings
+    let line = [q(0.0, -1.7, 0.9), q(0.6, -3.1, 0.9), q(2.0, -3.8, 1.1), q(3.2, -3.3, 1.5), q(3.7, -2.3, 2.3)];
+    let tail = spline(&line.map(|p| b.p(p)), 12);
+    let radii: Vec<f64> = linspace(0.0, 1.0, tail.len())
+        .map(|u| {
+            let taper = if u < 0.6 { 0.75 + 0.45 * u } else { 1.02 - 1.2 * (u - 0.6) };
+            b.s * (taper + 0.13 * (3.0 * (TAU * 5.0 * u).sin()).clamp(-1.0, 1.0))
+        })
+        .collect();
+    fur.push(add(Tube::new(&tail, &radii, false), 0.2));
+    let mut f = candy::open_field(cfg, &fur, b.c[2], 0.09, 1.6);
+    let hair = Noise3::new(0.55, seed);
+    f.ripple(0.6, |p| 0.2 * hair.at(v(p[0], p[1], 0.4 * p[2])));
+
+    // face: raised mask, eyes, pointed muzzle, ears
+    let ear = thin(cfg.fdm_min(0.36, 0.58));
+    let mut late = vec![
+        add(hd.cone(q(0.0, 0.9, -0.3), q(0.0, 2.2, -0.45), 0.78, 0.42), 0.15),
+        add(hd.sphere(q(0.0, 2.55, -0.36), 0.38), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        late.push(add(hd.ell(q(0.8 * s, 1.0, 0.2), v(0.72, 0.42, 0.42), rot(0.0, 20.0 * s, 0.0)), 0.05));
+        late.push(add(hd.sphere(q(0.62 * s, 1.38, 0.26), 0.3), 0.03));
+        late.push(add(hd.ell(q(1.05 * s, -0.1, 1.3), v(0.62, ear, 0.78), rot(0.0, 18.0 * s, 0.0)), 0.12));
+        if !cfg.fdm {
+            late.push(sub(hd.ell(q(1.08 * s, 0.32, 1.42), v(0.36, 0.2, 0.46), rot(0.0, 18.0 * s, 0.0)), 0.06));
+        }
+        // long hind foot beside the bowl; the hand closes on the floss with three fingers
+        late.push(add(b.cone(q(1.7 * s, 0.8, 0.35), q(2.3 * s, 2.5, 0.35), 0.55, 0.45), 0.1));
+        late.push(add(b.sphere(q(0.65 * s, 3.05, 3.6), 0.52), 0.08));
+        for t in [-0.32, 0.0, 0.32] {
+            let (a, e) = (q(0.65 * s, 3.2, 3.6 + t), q(0.1 * s, 3.75, 3.55 + 1.3 * t));
+            late.push(add(b.cone(a, e, thin(0.27), thin(0.22)), 0.04));
+        }
+    }
+    candy::stout_ops(cfg, &mut late);
+    f.apply_ops(&late);
+    f
+}
+
+/// Goldfish bowl standing on c, full to just below its lip, with rings on the water and the goldfish's head coming up on
+/// the side `out`, mouth open.
+fn fish_bowl(cfg: &Cfg, c: V3, out: V3) -> Vec<Op> {
+    let glass = Ellipsoid(c + UP * 1.6, v(2.05, 2.05, 1.75), M3::ID);
+    let filled = move |p: V3| {
+        let q = (p[0] - c[0]).hypot(p[1] - c[1]);
+        glass.at(p).max(p[2] - c[2] - 2.45 - 0.09 * (6.0 * q).cos())
+    };
+    let (lo, hi) = glass.bbox();
+    let at = c + out.unit() * 0.8;
+    let side = out.cross(UP).unit();
+    let mut ops = vec![
+        add(Func(filled, lo, hi), 0.1),
+        add(Ring(c + UP * 2.75, UP, 1.6, cfg.r_feature(0.33)), 0.05),
+        add(Cone(at + UP * 2.2, at + UP * 3.35, 0.5, 0.42), 0.05),
+        sub(Sphere(at + UP * 3.85, 0.3), 0.04),
+    ];
+    ops.extend([-1.0, 1.0].map(|s| add(Sphere(at + UP * 3.1 + side * (0.46 * s), 0.24), 0.03)));
+    ops
+}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     const DIAM: f64 = 25.0;
@@ -120,6 +209,19 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     late.push(add(Func(paper, v(-5.0, -3.6, h - 0.8), v(5.0, 6.4, h + 10.2)), 0.08));
     f.apply_ops(&late);
 
+    // the thief in front, side on, its face to the viewer; the bowl between its feet
+    let (rx, ry) = (2.8, -6.0);
+    let f_dir = v(-0.85, -0.53, 0.0).unit();
+    let thief = Local { c: z(rx, ry, 0.3), r: facing(f_dir), s: 0.88 };
+    let bowl = z(rx, ry, 0.3) + f_dir * 3.3;
+    let beast = raccoon(cfg, thief, v(-0.25, -0.92, 0.22), SEED + 2);
+    // floss pulled out of the right sleeve, through the paws and into the water
+    let paws = thief.p(v(0.0, -3.1, 3.6));
+    let [_, elbow, wrist] = arms[0].1;
+    let line = [elbow.lerp(wrist, 0.7), z(-5.0, -4.7, 14.0), z(-2.5, -6.7, 8.2), paws, bowl + UP * 2.2 - f_dir * 0.75];
+    let strand = TwistTube::tapered(&line, &[1.15, 0.9, 0.75, stout(cfg, 0.55), 0.65], 4, 0.18, 4.5);
+    let stolen = candy::figure_field(cfg, &[add(strand, 0.0)], h, 0.09);
+
     let coil: Vec<V3> = linspace(0.0, 12.5, 60)
         .map(|t| z(4.0 * t.cos() * (1.0 - t / 26.0), 1.4 + 3.9 * t.sin() * (1.0 - t / 26.0), 1.0 + 0.09 * t))
         .collect();
@@ -128,6 +230,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         add(Ellipsoid(z(0.0, 1.4, 0.4), v(4.8, 4.6, 2.3), M3::ID), 0.6),
         add(Tube::new(&coil, &[0.75; 60], false), 0.2),
     ];
-    ground.extend(candy::sprinkles(cfg, h, r_top, 26, SEED, &[(0.0, 1.4, 5.6)], 0.6));
-    Ok(candy::assemble(cfg, DIAM, SEED, vec![f], &ground, 0.106)?.into())
+    ground.extend(fish_bowl(cfg, bowl, f_dir));
+    let clear = [(0.0, 1.4, 5.6), (rx, ry, 3.2), (bowl[0], bowl[1], 2.6), (6.4, -6.8, 2.0)];
+    ground.extend(candy::sprinkles(cfg, h, r_top, 26, SEED, &clear, 0.6));
+    Ok(candy::assemble(cfg, DIAM, SEED, vec![f, beast, stolen], &ground, 0.106)?.into())
 }
