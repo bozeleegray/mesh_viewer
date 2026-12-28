@@ -203,3 +203,89 @@ pub fn skull(cfg: &Cfg, x: f64, y: f64, z: f64, s: f64, ang: f64) -> Manifold {
     }
     diff(&union(&m), &cut).rotate(0.0, 0.0, ang).translate(x, y, z)
 }
+
+/// Round log pile from z0 (bury the foot in the base plate) to its sawn top at z1, tapering from 1.08 r at the foot
+/// to r at the top, with a locating pin. Resin builds get bark detail as lengthwise axe flats and shallow horizontal
+/// ring cracks, plus a sawn check across the top.
+pub fn round_pile(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64, rng: &mut Rng) -> Manifold {
+    let s = cfg.seg(28);
+    let log = cone(x, y, z0, r * 1.08, r, z1 - z0, s);
+    let mut cuts = Vec::new();
+    if !cfg.fdm {
+        for a in rng.uniforms(0.0, 360.0, 4) {
+            let za = z0 + rng.uniform(1.0, 4.0);
+            let zb = (z1 - 0.8).min(za + rng.uniform(4.0, 8.0));
+            cuts.push(bx(r * 1.08 - 0.3, r + 2.0, -r * 2.0, r * 2.0, za, zb).rotate(0.0, 0.0, a).translate(x, y, 0.0));
+        }
+        for _ in 0..3 {
+            let zc = rng.uniform(z0 + 3.0, z1 - 2.0);
+            cuts.push(&cyl(x, y, zc, r * 1.2, 0.35, s) - &cyl(x, y, zc - 1.0, r * 1.08 - 0.3, 3.0, s));
+        }
+        let a = rng.uniform(0.0, 180.0);
+        cuts.push(bx(-r * 0.7, r * 0.7, -0.17, 0.17, z1 - 0.3, z1 + 1.0).rotate(0.0, 0.0, a).translate(x, y, 0.0));
+    }
+    union(&[diff(&log, &cuts), pin(cfg, x, y, z1)])
+}
+
+/// Removable plank platform, w (X) by d (Y), underside at height z, centered on (cx, cy). Joists run along X at the
+/// given y offsets (relative to the center); their ends stand 0.8 mm proud of the side faces. Deck planks run along Y
+/// with seams, staggered butt joints and (resin) uneven ends on the front and back edges. sockets: (x, y) pile
+/// positions (absolute) that receive the locating pins. The underside is flat, so the platform prints in its assembled
+/// orientation without supports. Returns (platform, top_z).
+#[allow(clippy::too_many_arguments)]
+pub fn plank_platform(
+    cfg: &Cfg,
+    w: f64,
+    d: f64,
+    z: f64,
+    rng: &mut Rng,
+    joist_ys: &[f64],
+    sockets: &[[f64; 2]],
+    plank: f64,
+    cx: f64,
+    cy: f64,
+) -> (Manifold, f64) {
+    let joist_w = 2.4;
+    let jh = cfg.pick(2.4, 2.8); // joist band
+    let top = z + jh + 1.8;
+    let (x0, x1, y0, y1) = (cx - w / 2.0, cx + w / 2.0, cy - d / 2.0, cy + d / 2.0);
+    let mut solid = vec![bx(x0, x1, y0, y1, z, top)];
+    let mut cuts = Vec::new();
+    // joist ends proud of the sides, and a seam line marking the deck layer
+    for jy in joist_ys {
+        for (s, xe) in [(-1.0, x0), (1.0, x1)] {
+            let [a, b] = minmax(xe, xe + s * cfg.fdm_min(0.8, 1.2));
+            solid.push(bx(a, b, cy + jy - joist_w / 2.0, cy + jy + joist_w / 2.0, z, z + jh));
+        }
+    }
+    for xe in [x0, x1] {
+        cuts.push(bx(xe - 0.3, xe + 0.3, y0 - 1.0, y1 + 1.0, z + jh - 0.17, z + jh + 0.17));
+    }
+    let gw = 0.34;
+    let xs = arange(x0 + plank, x1 - 0.5, plank);
+    // plank seams along Y
+    cuts.extend(xs.iter().map(|x| bx(x - gw / 2.0, x + gw / 2.0, y0 - 1.0, y1 + 1.0, top - 0.3, top + 1.0)));
+    let edges = [vec![x0], xs, vec![x1]].concat();
+    // one staggered butt joint per plank
+    for (xa, xb) in edges.windows(2).map(|q| (q[0], q[1])) {
+        let yb = rng.uniform(y0 + 0.3 * d, y1 - 0.3 * d);
+        cuts.push(bx(xa, xb, yb - gw / 2.0, yb + gw / 2.0, top - 0.3, top + 1.0));
+        if !cfg.fdm {
+            // how far each plank end falls short of the edge
+            let short = rng.uniforms(0.0, 0.6, 2);
+            if short[0] > 0.15 {
+                cuts.push(bx(xa, xb, y0 - 1.0, y0 + short[0], z + jh + 0.01, top + 1.0));
+            }
+            if short[1] > 0.15 {
+                cuts.push(bx(xa, xb, y1 - short[1], y1 + 1.0, z + jh + 0.01, top + 1.0));
+            }
+        }
+    }
+    for &[sx, sy] in sockets {
+        let rs = pin_r(cfg) + CLEAR;
+        let hs = PIN_H + SOCKET_EXTRA;
+        cuts.push(cyl(sx, sy, z - 0.5, rs, hs + 0.5, cfg.seg(24)));
+        cuts.push(cone(sx, sy, z + hs - 0.01, rs, 0.05, rs, cfg.seg(24))); // 45-degree conical top
+    }
+    (diff(&union(&solid), &cuts), top)
+}

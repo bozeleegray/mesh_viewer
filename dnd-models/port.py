@@ -5,6 +5,7 @@
     python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python, deletes its pictures
     python3 dnd-models/port.py check KEY [KEY ...]                 # both comparisons with the original, and the validation
 
+draft and reduce also take a building file of dnd-minis/src/village/ (KEY is its name without .py): all its buildings are drafted, or shortened, at once (`port_buildings.py`).
 draft translates statement by statement (`py2rs_traced.py`, which runs the figure to learn its types; `py2rs_human.py` for posed people; `py2rs.py`). What it cannot translate stays in the draft as a comment that starts with TODO.
 `py2rs.py` guesses the types of a helper's parameters; give them where the guess is wrong, e.g. `straw=f:Field,top:V,n:I,k:F:0.12`.
 check works on a copy of the program, so the Rust files can be edited while it runs. It needs the packages named in CLAUDE.md."""
@@ -18,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+
+import port_buildings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -50,6 +53,8 @@ def traced(src, key):
 
 
 def draft(a):
+    if port_buildings.is_building(a.key):
+        return port_buildings.draft([a.key], FORMAT, a.force)
     import py2rs
     import py2rs_human
     src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", roster_key(a.key) + ".rs")
@@ -130,6 +135,9 @@ def users(key, kept):
 
 
 def reduce(a):
+    if port_buildings.is_building(a.key):
+        port_buildings.reduce(a.key)
+        return print("now run tools/embed_tags.sh")
     path = figure(a.key)
     text = read(path)
     if "rustmodel." in text:
@@ -220,14 +228,24 @@ def check(a):
     sys.exit(bad > 0)
 
 
+def part(a):
+    import py2rs_village
+    print(py2rs_village.part(a.module, a.function))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = p.add_subparsers(required=True, metavar="draft | reduce | check")
+    sub = p.add_subparsers(required=True, metavar="draft | part | reduce | check")
     d = sub.add_parser("draft")
     d.add_argument("key")
     d.add_argument("helper", nargs="*", help="param:TYPE[:default],... with TYPE F (number), I (count), V (point), M (rotation), LV (points), N (noise), Field")
     d.add_argument("--force", action="store_true", help="overwrite an existing draft")
     d.set_defaults(run=draft)
+    v = sub.add_parser("part")
+    v.add_argument("module", help="village.MODULE")
+    v.add_argument("function", nargs="+", help="functions to translate; main=1: the last one is the model's build(); pub=1: public "
+                   "functions, for a kit; NAME=FILE::RUST_NAME: a helper that a kit has; FUNCTION.PARAM=TYPE: a type it guesses wrong")
+    v.set_defaults(run=part)
     r = sub.add_parser("reduce")
     r.add_argument("key")
     r.add_argument("--force", action="store_true", help="drop helpers that other files import")

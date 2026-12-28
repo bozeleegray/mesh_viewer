@@ -306,25 +306,6 @@ def course_joints(L, z0, z1, rng, course=4.4, length=8.0, dep=0.35, slope=0.0, g
     return U(out) if out else Manifold()
 
 
-def ring_joints(x, y, r, z0, z1, rng, course=4.4, n=14, dep=0.35):
-    """Cutters: block joints round a cylindrical wall of radius r."""
-    g = fdm_pick(0.35, 0.55)
-    k = max(1, int(round((z1 - z0) / course)))
-    zs = np.linspace(z0, z1, k + 1)
-    if config.FDM:                                                    # FDM: V joints, as in course_joints
-        d = max(dep, 0.45)
-        out = [lathe([(r - d, z), (r + 2, z - 2 - d), (r + 2, z + 2 + d)], x, y, 0, 96) for z in zs[1:-1]]
-        for i, (a, b) in enumerate(zip(zs[:-1], zs[1:])):
-            for j in range(n):
-                out.append(turn(hull([(e, q, zz) for zz in (a, b) for q, e in ((-r + d, 0.0), (-r - 2, -2 - d), (-r - 2, 2 + d))]), x, y, 360 / n * (j + 0.5 * (i % 2)) + rng.uniform(-3, 3)))
-        return U(out)
-    out = [cyl(x, y, z - g / 2, r + 2, g, config.seg(96)) - cyl(x, y, z - g, r - dep, 2 * g, config.seg(96)) for z in zs[1:-1]]
-    for i, (a, b) in enumerate(zip(zs[:-1], zs[1:])):
-        for j in range(n):
-            out.append(turn(box(-g / 2, g / 2, -r - 2, -r + dep, a, b), x, y, 360 / n * (j + 0.5 * (i % 2)) + rng.uniform(-3, 3)))
-    return U(out)
-
-
 def step_fret(u, z, s, y0, y1, flip=1):
     """Stepped hook motif, about 2 s wide and 1.6 s tall, centred on (u, z)."""
     b = lambda a0, a1, c0, c1: box(u + min(flip * a0, flip * a1) * s, u + max(flip * a0, flip * a1) * s, y0, y1, z + c0 * s, z + c1 * s)
@@ -472,21 +453,6 @@ def serpent_band(u0, u1, z, h, y0, y1, flip=1):
     return U(m)
 
 
-def serpent_head(x, y, z, s=1.0, ang=0.0):
-    """Serpent head at the foot of a balustrade, snout towards local -Y: open jaws, fangs, plumed crest. The foot
-    of the neck is at y, about 6 s long, 5 s wide and 6 s tall."""
-    P = lambda pts: hull([(q * a * s, b * s, c * s) for q in (-1, 1) for a, b, c in pts])
-    m = [P([(2.0, 1.5, -0.3), (2.0, 1.5, 5.0), (2.0, -1.2, 5.2), (2.2, -1.6, 2.4), (2.2, -1.6, -0.3)]),                                  # skull and neck
-         P([(2.0, -1.0, -0.3), (1.6, -5.4, -0.3), (1.6, -5.4, 0.9), (2.0, -1.0, 1.5)]),                                             # lower jaw
-         P([(2.0, -1.0, 5.0), (2.1, -1.0, 2.6), (1.7, -4.6, 2.7), (1.5, -5.6, 3.3), (1.3, -5.6, 4.6), (1.6, -3.0, 4.7)]),                      # upper jaw
-         P([(1.2, -1.0, 1.0), (1.2, -1.0, 3.0), (0.8, -3.2, 2.9), (0.8, -4.0, 0.7)])]                                               # tongue and throat
-    m += [ball(q * 1.75 * s, -2.2 * s, 4.5 * s, 0.85 * s, seg=14) for q in (-1, 1)] + [ball(q * 0.7 * s, -5.2 * s, 4.6 * s, 0.6 * s, seg=12) for q in (-1, 1)]
-    m += [hull([((q * 1.25 + a) * s, b * s, c * s) for a, b, c in ((-0.45, -5.2, 3.2), (0.45, -5.2, 3.2), (-0.45, -4.3, 3.0), (0.45, -4.3, 3.0), (-0.35, -5.1, 0.6), (0.35, -5.1, 0.6), (0.35, -4.5, 0.6), (-0.35, -4.5, 0.6))]) for q in (-1, 1)]
-    for k, (a, h) in enumerate(((-62, 2.6), (-31, 3.2), (0, 3.6), (31, 3.2), (62, 2.6))):                                                 # crest plumes
-        m.append(hull([(w, b, c) for w, b, c in ((-0.6, -0.4, 0), (0.6, -0.4, 0), (-0.6, 1.2, 0), (0.6, 1.2, 0), (-0.75, 0.1, h * 0.65), (0.75, 0.1, h * 0.65), (-0.75, 1.3, h * 0.65), (0.75, 1.3, h * 0.65), (0, 0.6, h), (0, 1.3, h))]).rotate((0, a, 0)).scale((s, s, s)).translate((0, 0, 3.9 * s)))
-    return turn(U(m).translate((0, 0, 0)), 0, 0, ang).translate((x, y, z))
-
-
 # ------------------------------------------------------------------ furnishings
 def bowl(x, y, z, r=2.0, h=1.7, fill="fruit"):
     """Offering bowl heaped with fruit or maize dough balls."""
@@ -622,17 +588,6 @@ def pole_daub_wall(cx, cy, ax, ay, ri, ro, z0, z1, rng, band=7.0, keep=None):
         cuts.append(hull([(x + nx * e - ny * u * w, y + ny * e + nx * u * w, zc + v * h) for e in (-0.5, 1.0)
                           for u, v in ((-1, 0), (-0.5, 0.8), (0.6, 0.9), (1, 0.1), (0.4, -0.8), (-0.6, -0.7))]))
     return U([D(m, cuts)] + poles)
-
-
-def three_stone_hearth(x, y, z, r=3.2, rng=None):
-    """Three hearth stones round a bed of ash and embers, a clay griddle resting on them."""
-    rng = rng or np.random.default_rng(3)
-    m = [cyl(x, y, z - 0.3, r * 0.95, 0.75, 24)]
-    a0 = rng.uniform(0, 120)
-    m += [ball(*polar(x, y, r * 0.78, a0 + 120 * k), z + 0.9, 1.25, (1.1, 1.0, 1.0), 14) for k in range(3)]
-    m += [ball(x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), z + 0.3, fdm_pick(0.55, 0.7), seg=8) for _ in range(4)]
-    m.append(lathe([(0, 0), (r * 0.9, 0), (r * 0.95, 0.7), (r * 0.85, 1.4), (0, 1.2)], x, y, z + 2.0, 28))   # griddle
-    return U(m)
 
 
 def metate(x, y, z, ang=0.0, L=7.0):

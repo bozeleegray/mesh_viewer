@@ -13,8 +13,8 @@ use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
 
 const CROWN: f64 = 32.0;
-const CRANIUM: V3 = v(1.75, 1.85, 1.6);
-const HEAD_SC: f64 = 1.05;
+pub const CRANIUM: V3 = v(1.75, 1.85, 1.6);
+pub const HEAD_SC: f64 = 1.05;
 const S: f64 = 1.12;
 const TAIL_YZ: [[f64; 2]; 10] =
     [[0.0, 0.0], [1.2, 0.2], [2.4, 0.9], [3.1, 2.0], [3.4, 3.3], [3.1, 4.6], [2.4, 5.7], [1.6, 6.4], [0.7, 6.6], [0.1, 6.2]];
@@ -52,7 +52,7 @@ fn pose(hh: f64) -> (Pose, f64) {
 }
 
 /// An ear: its direction, foot, tip, thickness and the direction across it.
-struct Ear {
+pub struct Ear {
     ax: V3,
     foot: V3,
     tip: V3,
@@ -61,7 +61,7 @@ struct Ear {
 }
 
 /// Feline head (local -Y forward, +X the figure's left). Returns (body ops, detail ops, ear/fur ops), the eyes and the ears.
-fn cat_head_ops(cfg: &Cfg, cc: V3, rrr: M3, s: f64) -> ([Vec<Op>; 3], Vec<V3>, Vec<Ear>) {
+pub fn cat_head_ops(cfg: &Cfg, cc: V3, rrr: M3, s: f64) -> ([Vec<Op>; 3], Vec<V3>, Vec<Ear>) {
     let pp = |q: V3| cc + rrr * (q * s);
     let ee = |q: V3, r: V3, rr: Option<M3>| Ellipsoid(pp(q), r * s, rr.map_or(rrr, |rr| rrr * rr));
     // rounded cranium jaw mass brow ridge nose bridge chin
