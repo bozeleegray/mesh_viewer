@@ -15,6 +15,23 @@ SIGS, TOP, CALLS, KITS, ALIAS, comments = {}, {}, {}, {}, {}, {}  # of the file 
 RT = {'LV': '&[V3]', 'F': 'f64', 'I': 'usize', 'V': 'V3', '*V': 'V3', 'M': 'M3', 'Field': '&mut Field', 'OPS': '&mut Vec<Op>', 'N': '&Noise3', 'cfg': '&Cfg', 'LF': '&[f64]', 'S': '&str', 'B': 'bool', 'SEED': 'u64'}
 
 
+def set_anew(fn, m, since):
+    """Whether the name read at `m` always gets a new value between line `since` and there."""
+    up = getattr(fn, "_up", None)
+    if up is None: up = fn._up = {c: q for q in ast.walk(fn) for c in ast.iter_child_nodes(q)}
+    at = m
+    while at is not fn:
+        inner, at = at, up[at]
+        if isinstance(at, (ast.For, ast.comprehension)) and inner is not at.iter and at.target.lineno >= since and any(isinstance(q, ast.Name) and q.id == m.id for q in ast.walk(at.target)): return True
+        if isinstance(at, (ast.ListComp, ast.GeneratorExp, ast.SetComp, ast.DictComp)) and any(q.id == m.id for g in at.generators for q in ast.walk(g.target) if isinstance(q, ast.Name)) and not any(m in ast.walk(g.iter) for g in at.generators[:1]): return True
+        if isinstance(at, (ast.Lambda, ast.FunctionDef)) and at.lineno >= since and any(q.arg == m.id for q in at.args.args) and m not in [n for d in at.args.defaults for n in ast.walk(d)]: return True
+        for body in (getattr(at, k, None) for k in ("body", "orelse")):
+            if not isinstance(body, list) or inner not in body: continue
+            for q in body[:body.index(inner)]:  # in the same block, before it: a plain assignment
+                if isinstance(q, ast.Assign) and q.lineno >= since and any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id == m.id for g in q.targets for n in ast.walk(g)) and not any(isinstance(n, ast.Name) and n.id == m.id for n in ast.walk(q.value)): return True
+    return False
+
+
 class No(Exception):
     """There is no translation."""
 
@@ -835,9 +852,13 @@ class Fn:
         return c, t
     def live(s, name, line):
         """Whether the value set at `line` is read after the block at hand, or in the next round of a loop."""
-        read = [q.lineno for q in ast.walk(s.tree) if isinstance(q, ast.Name) and q.id == name and isinstance(q.ctx, ast.Load)]
-        read += [q.lineno for q in ast.walk(s.tree) if isinstance(q, ast.AugAssign) and isinstance(q.target, ast.Name) and q.target.id == name]
-        return any(l > s.ends[-1] or any(a <= l <= line for a in s.loops) for l in read)
+        for q in ast.walk(s.tree):
+            if isinstance(q, ast.AugAssign): q = q.target
+            elif not (isinstance(q, ast.Name) and isinstance(q.ctx, ast.Load)): continue
+            if not isinstance(q, ast.Name) or q.id != name: continue
+            if q.lineno > s.ends[-1] and not set_anew(s.tree, q, s.ends[-1] + 1): return True
+            if any(a <= q.lineno <= line and not set_anew(s.tree, q, a) for a in s.loops): return True
+        return False
     def outer(s, name, t, line):
         """The variable of an enclosing block that Python updates here, as (type, id). None: a `let` does."""
         for i in range(len(s.env) - 1, s.base - 1, -1):

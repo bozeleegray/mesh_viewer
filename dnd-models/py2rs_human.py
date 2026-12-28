@@ -4,6 +4,8 @@
 their parameters and types; add a line there when a helper is ported."""
 import ast, io, re, sys, tokenize, os
 
+from py2rs import set_anew
+
 KW = {"in", "as", "fn", "mod", "loop", "type", "move", "ref", "box", "use", "let", "mut", "match", "impl", "dyn", "where", "pub",
       "v", "add", "sub", "rot", "frame", "basis", "rod", "linspace", "interp", "cfg", "cuts"}
 REQ = object()
@@ -1426,24 +1428,8 @@ class Tr:
             if isinstance(m, ast.AugAssign): m = m.target
             elif not (isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load)): continue
             if isinstance(m, ast.Name) and m.id == name:
-                if m.lineno > self.blockend[-1] and not self.set_anew(m, self.blockend[-1] + 1): return True
-                if any(a <= m.lineno <= stmt.end_lineno and not self.set_anew(m, a) for a, _ in self.loops): return True
-        return False
-
-    def set_anew(self, m, since):
-        """Whether the name read at `m` always gets a new value between line `since` and there."""
-        up = getattr(self.fn, "_up", None)
-        if up is None: up = self.fn._up = {c: q for q in walk(self.fn) for c in ast.iter_child_nodes(q)}
-        at = m
-        while at is not self.fn:
-            inner, at = at, up[at]
-            if isinstance(at, (ast.For, ast.comprehension)) and inner is not at.iter and at.target.lineno >= since and any(isinstance(q, ast.Name) and q.id == m.id for q in walk(at.target)): return True
-            if isinstance(at, (ast.ListComp, ast.GeneratorExp, ast.SetComp, ast.DictComp)) and any(q.id == m.id for g in at.generators for q in walk(g.target) if isinstance(q, ast.Name)) and not any(m in walk(g.iter) for g in at.generators[:1]): return True
-            if isinstance(at, (ast.Lambda, ast.FunctionDef)) and at is not self.fn and any(q.arg == m.id for q in at.args.args) and m not in [n for d in at.args.defaults for n in walk(d)]: return True
-            for body in (getattr(at, k, None) for k in ("body", "orelse")):
-                if not isinstance(body, list) or inner not in body: continue
-                for q in body[:body.index(inner)]:  # in the same block, before it: a plain assignment
-                    if isinstance(q, ast.Assign) and q.lineno >= since and any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id == m.id for g in q.targets for n in walk(g)) and not any(isinstance(n, ast.Name) and n.id == m.id for n in walk(q.value)): return True
+                if m.lineno > self.blockend[-1] and not set_anew(self.fn, m, self.blockend[-1] + 1): return True
+                if any(a <= m.lineno <= stmt.end_lineno and not set_anew(self.fn, m, a) for a, _ in self.loops): return True
         return False
 
     def lead(self, s, ind):
