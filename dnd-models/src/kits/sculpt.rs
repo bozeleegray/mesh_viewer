@@ -6,7 +6,8 @@ use crate::geom::{linspace, v, M3, V3};
 use crate::kits::human::grad;
 pub use crate::kits::place::{two_bone, Disc, Local, Union};
 pub use crate::kits::undead::{relief, spline};
-use crate::sdf::{add, ops_bounds, Ellipsoid, Field, Func, Op, Prim, Tube};
+use crate::rng::Rng;
+use crate::sdf::{Ellipsoid, Field, Func, Op, Prim, Tube, add, ops_bounds};
 use crate::{Cfg, Manifold, Result};
 
 pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
@@ -57,6 +58,19 @@ impl Prim for Facets {
         let q = p - self.0;
         self.1.iter().map(|(n, d)| q.dot(*n) - d).fold(f64::NEG_INFINITY, f64::max)
     }
+}
+
+/// Faceted boulder: random tangent planes of an ellipsoid with radii rad.
+pub fn boulder(c: V3, rad: V3, rng: &mut Rng, n: usize) -> Facets {
+    let mut planes = Vec::new();
+    for i in 0..n {
+        // Fibonacci directions with jitter, so that the facets stay even
+        let z = 1.0 - 2.0 * (i as f64 + 0.5) / n as f64;
+        let a = 2.39996 * i as f64;
+        let d = (v((1.0 - z * z).sqrt() * a.cos(), (1.0 - z * z).sqrt() * a.sin(), z) + rng.normal3(0.0, 1.0) * 0.16).unit();
+        planes.push((d, d.zip(rad, |a, b| a * b).len() * rng.uniform(0.86, 1.0)));
+    }
+    Facets(c, planes, rad[0].max(rad[1]).max(rad[2]) * 1.5)
 }
 
 /// `Facets` from normals of any length and their distances from c.

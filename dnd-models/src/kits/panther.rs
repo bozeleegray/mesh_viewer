@@ -22,10 +22,16 @@ pub const TAIL: [V3; 9] = [
     v(8.0, 1.0, 3.8),
 ];
 
-/// Panther stalking over a rocky ledge on the top of a 25 mm base (without the base). `s`: its stance and how its head is
+/// Panther stalking over a rocky ledge on the top of a 25 mm base (without the base), and the height of its shoulder blades. `s`: its stance and how its head is
 /// held; `head`: the ops of the head's body and those laid over the coat; `markings`: relief laid on the skin under the
 /// hair.
-pub fn stalking(cfg: &Cfg, seed: u64, s: &Stance, head: (Vec<Op>, Vec<Op>), markings: impl FnOnce(&mut Field)) -> Result<Manifold> {
+pub fn stalking(
+    cfg: &Cfg,
+    seed: u64,
+    s: &Stance,
+    head: (Vec<Op>, Vec<Op>),
+    markings: impl FnOnce(&mut Field),
+) -> Result<(Manifold, f64)> {
     let (_, h, _) = base_dims(25.0);
     let g = h + 0.15;
     // the loose belly skin that swings under a big cat's loin
@@ -57,6 +63,7 @@ pub fn stalking(cfg: &Cfg, seed: u64, s: &Stance, head: (Vec<Op>, Vec<Op>), mark
     }
     det.iter().for_each(|op| f.apply_op(op));
     f.map(|p, d| d.max(h - 0.6 - p[2]));
+    let top = f.surface_point(v(-1.25, -2.85, g + 10.0), UP, 4.0).ok_or("no shoulder")?;
     // weathered boulder with a fractured face and a crack
     let mut rock = vec![
         add(Ellipsoid(v(-6.6, 6.2, h + 0.4), v(3.0, 2.2, 1.6), rot(0.0, 8.0, 30.0)), 0.2),
@@ -68,5 +75,5 @@ pub fn stalking(cfg: &Cfg, seed: u64, s: &Stance, head: (Vec<Op>, Vec<Op>), mark
     rock.extend(lion::litter(cfg, h, seed));
     let mut ledge = Field::from_ops(&rock, cfg.vox(0.08), 0.6);
     ledge.map(|p, d| d.max(h - 0.6 - p[2]));
-    Ok(ledge.to_solid()?.union(&f.to_solid()?))
+    Ok((ledge.to_solid()?.union(&f.to_solid()?), top[2] - h))
 }

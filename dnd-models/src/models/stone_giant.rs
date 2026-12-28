@@ -5,7 +5,7 @@ use crate::geom::{M3, Pair, UP, V3, interp, linspace, rot, v};
 use crate::kits::common::{arange, grounded, smooth_loop};
 use crate::kits::place::two_bone;
 use crate::kits::pose::{Pose, Sides};
-use crate::kits::sculpt::Facets;
+use crate::kits::sculpt::{Facets, boulder};
 use crate::kits::undead::spline;
 use crate::kits::{ghoul, human, pose};
 use crate::noise::{Noise2, Noise3};
@@ -13,19 +13,6 @@ use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Ring, Sphere, Tube, add};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
-
-/// Faceted boulder: random tangent planes of an ellipsoid with radii rad.
-fn rock(c: V3, rad: V3, rng: &mut Rng, n: usize) -> Facets {
-    let mut planes = Vec::new();
-    for i in 0..n {
-        // Fibonacci directions with jitter, so that the facets stay even
-        let z = 1.0 - 2.0 * (i as f64 + 0.5) / n as f64;
-        let a = 2.39996 * i as f64;
-        let d = (v((1.0 - z * z).sqrt() * a.cos(), (1.0 - z * z).sqrt() * a.sin(), z) + rng.normal3(0.0, 1.0) * 0.16).unit();
-        planes.push((d, d.zip(rad, |a, b| a * b).len() * rng.uniform(0.86, 1.0)));
-    }
-    Facets(c, planes, rad[0].max(rad[1]).max(rad[2]) * 1.5)
-}
 
 /// Slightly domed round shield board with plank joints.
 fn disc(p: V3, c: V3, mm: M3, r: f64, t: f64) -> f64 {
@@ -97,7 +84,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let crag = |p: V3| 0.17 * nz.at(v(p[0] * 0.7, p[1] * 0.7, p[2] * 0.7)) + 0.06 * nz.at(v(p[0] * 2.2, p[1] * 2.2, p[2] * 2.2));
     // the boulder first: the hands are fitted to its surface
     let bcc = v(0.4, -0.6, zz(54.6));
-    f.add(Displace(rock(bcc, v(9.2, 7.4, 6.6), &mut rng, 20), crag, 0.25), 0.0);
+    f.add(Displace(boulder(bcc, v(9.2, 7.4, 6.6), &mut rng, 20), crag, 0.25), 0.0);
     for _ in 0..3 {
         // cracks running over it
         let a0 = rng.uniform(0.0, 6.28);
@@ -589,7 +576,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         (-19.8, -3.4, 1.5),
         (-8.6, -12.6, 2.0),
     ] {
-        f.add(Displace(rock(v(x, y, gg + rrr * 0.35), v(rrr * 1.15, rrr, rrr * 0.85), &mut rng, 12), crag, 0.25), 0.12);
+        f.add(Displace(boulder(v(x, y, gg + rrr * 0.35), v(rrr * 1.15, rrr, rrr * 0.85), &mut rng, 12), crag, 0.25), 0.12);
     }
     // for scale: a dented helmet and a round shield, half under the shards
     let hc = v(-0.8, -18.0, gg + 1.3);
