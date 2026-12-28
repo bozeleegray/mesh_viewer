@@ -37,12 +37,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         0.2,
     );
     let dx = -4.0;
-    let slits = |us: &[f64], z: f64| us.iter().map(|&u| Face::Slit(u, z)).collect::<Vec<_>>();
+    let slits = |us: &[f64], z: f64, h: f64| us.iter().map(|&u| Face::Slit { u, z, h }).collect::<Vec<_>>();
     let faces = [
-        ("front", [vec![Face::Door(dx)], slits(&[-29.0, -20.5, 13.0, 21.0, 29.0], 15.0)].concat()),
-        ("back", slits(&[-28.5, -14.5, 0.0, 14.5, 28.5], 21.0)),
-        ("left", slits(&[9.5, -11.0], 15.0)),
-        ("right", slits(&[-10.0, 0.0, 10.0], 15.0)),
+        ("front", [vec![Face::Door(dx)], slits(&[-29.0, -20.5, 13.0, 21.0, 29.0], 15.0, 13.0)].concat()),
+        ("back", slits(&[-28.5, -14.5, 0.0, 14.5, 28.5], 21.0, 9.0)),
+        ("left", slits(&[9.5, -11.0], 15.0, 13.0)),
+        ("right", slits(&[-10.0, 0.0, 10.0], 15.0, 13.0)),
     ];
     let (walls, cuts, inn) = fort(cfg, r, PH - 0.3, zw, 2.0, 3.2, &mut rng, &faces, true);
     let base = diff(&union(&[plate, walls]), &[seat_hole(inn, PH, zw, 2.2), cuts].concat());

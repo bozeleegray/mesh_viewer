@@ -27,6 +27,9 @@ pub struct Config {
     pub hide_thumbnails: bool,
     #[serde(default)]
     pub no_animations: bool,
+    /// `theme::Look::key`; empty: the default.
+    #[serde(default)]
+    pub theme: String,
     /// The D&D catalog file (`catalog.sqlite`, or older: its folder), once it was chosen by hand.
     #[serde(default, alias = "dnd_root")]
     pub dnd_index: Option<PathBuf>,

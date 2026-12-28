@@ -9,7 +9,8 @@
 STLs go to ../stl/heroes_rc/<race>/<key>.stl (git-ignored; removed after rendering unless --keep-stl),
 with <key>.tags.json beside them; four-view sheets to ../previews/heroes/<race>/<key>.jpg and a
 contact sheet per race to ../previews/heroes/<race>.jpg (--sheet). The sheets of a race modeled in Rust go to
-../previews/rust/ (git-ignored): Mesh Viewer draws its own. Exit status 1 if any figure fails.
+../previews/rust/ (git-ignored): Mesh Viewer draws its own. Exit status 3 if any figure fails
+validation, 1 if any could not be built.
 """
 import argparse
 import importlib
@@ -172,20 +173,24 @@ def main(argv=None):
         return 0
     cloud.no_builds()
     jobs = [(k, a.quality, a.fdm, not a.no_render, a.keep_stl) for k in keys]
-    failed = []
+    failed, stopped = [], []
     if a.jobs > 1 and len(jobs) > 1:
         from multiprocessing import Pool
         with Pool(a.jobs, maxtasksperchild=4) as pool:
             results = pool.imap_unordered(_worker, jobs)
             for key, ok, rep, err in results:
                 print(f"{key}: {'PASS' if ok else 'FAIL'} {json.dumps(rep) if rep else err}", flush=True)
-                if not ok:
+                if err:
+                    stopped.append(f"{key}: {err.strip().splitlines()[-1]}")
+                elif not ok:
                     failed.append(key)
     else:
         for j in jobs:
             key, ok, rep, err = _worker(j)
             print(f"{key}: {'PASS' if ok else 'FAIL'} {json.dumps(rep) if rep else err}", flush=True)
-            if not ok:
+            if err:
+                stopped.append(f"{key}: {err.strip().splitlines()[-1]}")
+            elif not ok:
                 failed.append(key)
     if a.sheet:
         suffix = ("_fdm" if a.fdm else "") + ("_draft" if a.quality == "draft" else "")
@@ -193,7 +198,11 @@ def main(argv=None):
             race_sheet(r, suffix)
     if failed:
         print("FAILED:", ", ".join(failed))
+    if stopped:
+        print("NOT BUILT:", "; ".join(stopped))
         return 1
+    if failed:
+        return config.CHECKS_FAILED
     return 0
 
 

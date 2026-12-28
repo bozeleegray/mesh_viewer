@@ -534,16 +534,51 @@ fn set_aside(path: &Path) -> Result<Option<PathBuf>> {
 /// Moves one file, refusing to overwrite. Falls back to copy + delete when a
 /// plain rename fails (for example across drives).
 fn move_file(src: &Path, dest: &Path) -> Result<()> {
-    if dest.exists() {
+    if is_same_file(src, dest) {
+        // Never copy + delete here: that would delete the only copy.
+        return std::fs::rename(src, dest).with_context(|| format!("cannot rename to {}", dest.display()));
+    }
+    if dest.symlink_metadata().is_ok() {
         bail!("{} already exists", dest.display());
     }
     if std::fs::rename(src, dest).is_ok() {
         return Ok(());
     }
-    std::fs::copy(src, dest).with_context(|| format!("cannot copy to {}", dest.display()))?;
-    if let Err(e) = std::fs::remove_file(src) {
-        // Leave both copies rather than lose data; report it.
-        bail!("copied to {}, but could not remove the original: {e}", dest.display());
+    copy_and_delete(src, dest, |a, b| std::fs::copy(a, b).map(|_| ()), |p| std::fs::remove_file(p))
+}
+
+/// True if `dest` is `src` under another spelling: "Wolf.stl" for "wolf.stl" on a file system that ignores case.
+fn is_same_file(src: &Path, dest: &Path) -> bool {
+    let is_link = |p: &Path| p.symlink_metadata().map_or(true, |m| m.file_type().is_symlink());
+    if is_link(src) || is_link(dest) {
+        return false; // a link to the other file is a file of its own
+    }
+    matches!((src.canonicalize(), dest.canonicalize()), (Ok(a), Ok(b)) if a == b)
+}
+
+/// The copy gets its name only when it is complete, and goes away again if the original cannot be deleted: after an
+/// error everything is as it was.
+fn copy_and_delete(
+    src: &Path,
+    dest: &Path,
+    copy: impl Fn(&Path, &Path) -> std::io::Result<()>,
+    delete: impl Fn(&Path) -> std::io::Result<()>,
+) -> Result<()> {
+    // Names with a leading dot are not listed in the library.
+    let part = dest.with_file_name(format!(".mesh_viewer_move_{}.part", std::process::id()));
+    if let Err(e) = copy(src, &part).and_then(|_| std::fs::rename(&part, dest)) {
+        let _ = std::fs::remove_file(&part);
+        return Err(e).with_context(|| format!("cannot copy to {}", dest.display()));
+    }
+    if let Err(e) = delete(src) {
+        // Give up the copy only while the original is certainly there.
+        if src.symlink_metadata().is_err() {
+            bail!("copied to {}, but the original cannot be reached any more: {e}", dest.display());
+        }
+        if std::fs::remove_file(dest).is_err() {
+            bail!("copied to {}, but could not remove the original: {e}", dest.display());
+        }
+        bail!("not moved, because the original cannot be removed: {e}");
     }
     Ok(())
 }
@@ -758,6 +793,59 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         lib.add_tag(&[dir.join("a.stl")], "new").unwrap();
         assert!(file.is_file() && !kept(4).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A linked folder gives one file two paths, as "a.stl" and "A.stl" are on a file system that ignores case.
+    #[cfg(unix)]
+    #[test]
+    fn move_to_another_spelling_of_the_same_file() {
+        let dir = scratch("same");
+        std::os::unix::fs::symlink(&dir, dir.join("link")).unwrap();
+        move_file(&dir.join("a.stl"), &dir.join("link/a.stl")).unwrap();
+        assert_eq!(std::fs::read(dir.join("a.stl")).unwrap(), b"x");
+
+        // Links to a file are files of their own, whether they lead anywhere or not.
+        std::os::unix::fs::symlink(dir.join("a.stl"), dir.join("A.stl")).unwrap();
+        std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("dead.stl")).unwrap();
+        for name in ["A.stl", "dead.stl"] {
+            assert!(move_file(&dir.join("a.stl"), &dir.join(name)).unwrap_err().to_string().contains("already exists"));
+        }
+        assert!(dir.join("a.stl").is_file());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// On macOS and Windows this renames one file; elsewhere the two names are two files.
+    #[test]
+    fn rename_that_changes_only_case() {
+        let dir = scratch("case");
+        let mut lib = Library::open(&dir).unwrap();
+        lib.add_tag(&[dir.join("a.stl")], "t").unwrap();
+        lib.rename(&dir.join("a.stl"), "A.stl").unwrap();
+        let e = lib.entries.iter().find(|e| e.rel == "A.stl").expect("renamed");
+        assert!(lib.tags_of(e).unwrap().contains("t"));
+        assert!(lib.entries.iter().all(|e| e.rel != "a.stl"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn failed_copy_changes_nothing() {
+        let dir = scratch("copy");
+        let (src, dest) = (dir.join("a.stl"), dir.join("sub/a.stl"));
+        let files = |p: &Path| std::fs::read_dir(p).unwrap().count();
+        let before = files(&dir.join("sub"));
+        let fail = || Err(std::io::Error::new(std::io::ErrorKind::Other, "stopped"));
+        let copy = |a: &Path, b: &Path| std::fs::copy(a, b).map(|_| ());
+
+        let partial = |_: &Path, b: &Path| std::fs::write(b, b"pa").and_then(|_| fail());
+        assert!(copy_and_delete(&src, &dest, partial, |p| std::fs::remove_file(p)).is_err());
+        assert!(copy_and_delete(&src, &dest, copy, |_| fail()).unwrap_err().to_string().contains("not moved"));
+        assert_eq!(files(&dir.join("sub")), before);
+        assert_eq!(std::fs::read(&src).unwrap(), b"x");
+
+        copy_and_delete(&src, &dest, copy, |p| std::fs::remove_file(p)).unwrap();
+        assert!(!src.exists() && files(&dir.join("sub")) == before + 1);
+        assert_eq!(std::fs::read(&dest).unwrap(), b"x");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

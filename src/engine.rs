@@ -112,7 +112,7 @@ pub fn setup_managed_python(log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) ->
         }
         let mut cmd = Command::new(&base);
         cmd.args(["-m", "venv"]).arg(&dir);
-        if !run_cmd(cmd, log, cancel)? {
+        if run_cmd(cmd, log, cancel)? != Some(0) {
             return Err(fail("creating the Python environment failed; see the log"));
         }
     }
@@ -120,7 +120,7 @@ pub fn setup_managed_python(log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) ->
     log("\n== updating pip ==");
     let mut cmd = Command::new(&py);
     cmd.args(["-m", "pip", "install", "--disable-pip-version-check", "--upgrade", "pip"]);
-    if !run_cmd(cmd, log, cancel)? {
+    if run_cmd(cmd, log, cancel)? != Some(0) {
         return Err(fail("updating pip failed; see the log"));
     }
     // --prefer-binary: take the newest release with a prebuilt wheel for this machine instead of
@@ -128,7 +128,7 @@ pub fn setup_managed_python(log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) ->
     let pip = |deps: &[&str]| {
         let mut cmd = Command::new(&py);
         cmd.args(["-m", "pip", "install", "--disable-pip-version-check", "--prefer-binary"]).args(deps);
-        run_cmd(cmd, log, cancel)
+        run_cmd(cmd, log, cancel).map(|code| code == Some(0))
     };
     log("\n== installing packages (a few minutes the first time) ==");
     if !pip(&PY_DEPS[..CORE_DEPS])? {
@@ -296,6 +296,9 @@ pub struct Job {
     pub workers: usize,
     pub tasks: Vec<Task>,
 }
+
+/// Exit code of the build programs for `Outcome::Flagged`: CHECKS_FAILED in dnd-minis/src/detailkit/config.py.
+const CHECKS_FAILED: i32 = 3;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
@@ -477,7 +480,7 @@ fn build(
         cmd.env("DND_MODELS", exe);
     }
     cmd.args(&args).current_dir(dir.join(if maps { "dnd-maps/src" } else { "dnd-minis/src" }));
-    let (ok, last_line) = match run_logged(cmd, tx, cancel) {
+    let (code, last_line) = match run_logged(cmd, tx, cancel) {
         Ok(r) => r,
         Err(e) => return (Outcome::Failed(e), Vec::new()),
     };
@@ -487,12 +490,24 @@ fn build(
     }
 
     // One item was built in this copy, so everything found belongs to it.
-    let mut files = Vec::new();
     let places: &[(&str, &str)] = if maps {
         &[("dnd-maps/pdf", "maps")]
     } else {
         &[("dnd-minis/stl", ""), ("dnd-minis/stl_draft", "draft")]
     };
+    if !matches!(code, Some(0 | CHECKS_FAILED)) {
+        // The program stopped part way: its files are not a complete item, must not replace an earlier export, and must
+        // not be taken for files of the next item.
+        for (from, _) in places {
+            let from = dir.join(from);
+            if let Err(e) = if from.exists() { fs::remove_dir_all(&from) } else { Ok(()) } {
+                let _ = tx.send(Event::Log(format!("could not remove {}: {e}", from.display())));
+            }
+        }
+        let why = if last_line.is_empty() { "the build program stopped".into() } else { last_line };
+        return (Outcome::Failed(why), Vec::new());
+    }
+    let mut files = Vec::new();
     for (from, to) in places {
         let from = dir.join(from);
         if from.is_dir() {
@@ -504,10 +519,10 @@ fn build(
     files.retain(|f| !f.to_string_lossy().ends_with(".tags.json"));
     files.sort();
     let _ = tx.send(Event::Log(format!("== {}: {} file(s) in {:.1} s", t.name, files.len(), begun.elapsed().as_secs_f32())));
-    match (files.is_empty(), ok) {
+    match (files.is_empty(), code) {
         (true, _) => (Outcome::Failed(if last_line.is_empty() { "no file was written".into() } else { last_line }), files),
-        (false, false) => (Outcome::Flagged, files),
-        (false, true) => (Outcome::Built, files),
+        (false, Some(0)) => (Outcome::Built, files),
+        (false, _) => (Outcome::Flagged, files),
     }
 }
 
@@ -540,10 +555,10 @@ fn copy_whole(from: &Path, dest: &Path) -> io::Result<()> {
     result
 }
 
-/// Runs a program, passing its output on. Returns (success, last line printed).
-fn run_logged(cmd: Command, tx: &Sender<Event>, cancel: &AtomicBool) -> Result<(bool, String), String> {
+/// Runs a program, passing its output on. Returns (exit code as in `run_cmd`, last line printed).
+fn run_logged(cmd: Command, tx: &Sender<Event>, cancel: &AtomicBool) -> Result<(Option<i32>, String), String> {
     let state = Mutex::new((tx.clone(), String::new()));
-    let ok = run_cmd(
+    let code = run_cmd(
         cmd,
         &|line: &str| {
             let mut st = state.lock().unwrap();
@@ -554,7 +569,7 @@ fn run_logged(cmd: Command, tx: &Sender<Event>, cancel: &AtomicBool) -> Result<(
         },
         cancel,
     )?;
-    Ok((ok, state.into_inner().unwrap().1))
+    Ok((code, state.into_inner().unwrap().1))
 }
 
 fn pump(r: impl Read, log: &(dyn Fn(&str) + Sync)) {
@@ -579,9 +594,9 @@ fn kill_tree(child: &mut std::process::Child) {
     let _ = child.kill();
 }
 
-/// Run `cmd`. Ok(true) if it exited successfully; Ok(false) if it failed or was cancelled.
+/// Run `cmd`. Ok(exit code), or Ok(None) if it was cancelled or ended by a signal.
 /// Each stdout/stderr line goes to `log`.
-fn run_cmd(mut cmd: Command, log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) -> Result<bool, String> {
+fn run_cmd(mut cmd: Command, log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) -> Result<Option<i32>, String> {
     cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).env("PYTHONUNBUFFERED", "1");
     #[cfg(unix)]
     {
@@ -602,7 +617,7 @@ fn run_cmd(mut cmd: Command, log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) -
                 killed = true;
             }
             match child.try_wait() {
-                Ok(Some(st)) => return Ok(st.success() && !killed),
+                Ok(Some(st)) => return Ok(st.code().filter(|_| !killed)),
                 Ok(None) => std::thread::sleep(Duration::from_millis(100)),
                 Err(e) => return Err(format!("waiting for {prog} failed: {e}")),
             }
@@ -749,6 +764,39 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
+    /// Only the exit code tells a complete building with a failed check from one with missing pieces.
+    #[cfg(unix)]
+    #[test]
+    fn a_build_that_stops_part_way_has_failed() {
+        let root = env::temp_dir().join(format!("mesh_viewer_export_test_{}_codes", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (out, work) = (root.join("out"), root.join("work"));
+        fs::create_dir_all(out.join("village")).unwrap();
+        fs::create_dir_all(work.join("dnd-minis/src")).unwrap();
+        let roof = out.join("village/inn_roof.stl");
+        fs::write(&roof, "OLD").unwrap();
+        let job = Job {
+            index: PathBuf::new(), out, print_quality: true, fdm: false, hit_points: true, workers: 1, tasks: Vec::new(),
+        };
+        let (tx, _rx) = channel();
+        // The shell takes "-u" too, so it can stand in for Python.
+        let run = |script: &str| {
+            fs::write(work.join("dnd-minis/src/build_village.py"), format!("mkdir -p ../stl/village; {script}")).unwrap();
+            build(&job, &task("village", "inn"), "sh", &work, &tx, &AtomicBool::new(false))
+        };
+        for end in ["exit 1", "exit 2", "kill -9 $$"] {
+            let (outcome, files) = run(&format!("printf NEW > ../stl/village/inn_roof.stl; echo 'ValueError: walls'; {end}"));
+            assert_eq!((outcome, files), (Outcome::Failed("ValueError: walls".into()), vec![]), "{end}");
+            assert_eq!(fs::read_to_string(&roof).unwrap(), "OLD");
+        }
+        // The roof of the failed builds must not show up here.
+        let (outcome, files) = run("printf NEW > ../stl/village/inn_base.stl; exit 3");
+        assert_eq!((outcome, files.len()), (Outcome::Flagged, 1));
+        assert_eq!(run("printf NEW > ../stl/village/inn_roof.stl").0, Outcome::Built);
+        assert_eq!(fs::read_to_string(&roof).unwrap(), "NEW");
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[cfg(unix)]
     #[test]
     fn cancel_stops_the_process_group() {
@@ -757,14 +805,14 @@ mod tests {
         let mut cmd = Command::new("sh");
         cmd.args(["-c", "echo out; sleep 30 & sleep 30"]);
         let lines = Mutex::new(Vec::new());
-        let ok = std::thread::scope(|s| {
+        let code = std::thread::scope(|s| {
             s.spawn(|| {
                 std::thread::sleep(Duration::from_millis(300));
                 cancel.store(true, Ordering::Relaxed);
             });
             run_cmd(cmd, &|l: &str| lines.lock().unwrap().push(l.to_string()), &cancel).unwrap()
         });
-        assert!(!ok && t.elapsed() < Duration::from_secs(5));
+        assert!(code.is_none() && t.elapsed() < Duration::from_secs(5));
         assert_eq!(*lines.lock().unwrap(), ["out"]);
     }
 }

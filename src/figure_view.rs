@@ -255,7 +255,7 @@ impl FigureView {
                 ui.set_width(340.0);
                 ui.horizontal(|ui| {
                     if let Some(t) = &picture {
-                        ui.add(egui::Image::new((t.id(), egui::vec2(96.0, 96.0))).tint(theme::PARCHMENT));
+                        ui.add(egui::Image::new((t.id(), egui::vec2(96.0, 96.0))).tint(theme::look().page));
                     }
                     ui.vertical(|ui| {
                         if let Some(e) = &self.error {
