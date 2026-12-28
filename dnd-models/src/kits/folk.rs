@@ -185,6 +185,21 @@ impl<F: Fn(f64, f64) -> f64 + Send + Sync> Prim for Gown<F> {
     }
 }
 
+/// Garment or plate of even thickness, open at the hem and the neck: the outside of a `Gown`, `wall` thick (in the units of its
+/// frame). What lies where `cut(local point)` is positive is left out, in mm for a frame of scale 1.
+pub fn shell<F: Fn(f64, f64) -> f64 + Send + Sync + 'static>(g: Gown<F>, wall: f64, cut: impl Fn(V3) -> f64 + Send + Sync + 'static) -> impl Prim {
+    let (lo, hi) = g.bbox();
+    let (z0, z1) = (g.rows[0][0] + 2.0 * wall, g.rows[g.rows.len() - 1][0] - 2.0 * wall);
+    let round = 0.4 * wall;
+    Func(move |p: V3| {
+        let l = g.frame;
+        let q = l.1.inv(p - l.0) / l.2;
+        // inside: the same cloth farther in, without its flat ends
+        let inner = g.at(l.p(q[0], q[1], q[2].clamp(z0, z1))) + wall * l.2;
+        smax(smax(g.at(p), -inner, round), cut(q) * l.2, round)
+    }, lo, hi)
+}
+
 /// Closed hand round a haft of radius rh at c: the back of the hand toward `out`, the thumb at the +1 or -1 end.
 pub fn grip(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64, thumb: f64) -> Vec<Op> {
     let m = basis(axis, out);

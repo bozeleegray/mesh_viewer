@@ -278,6 +278,8 @@ ENVIRONMENTS = {
     "court_herald": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "winter_storyteller": ("assigned", ["arctic"]),
+    "longhouse_chief": ("assigned", ["arctic"]),
+    "armorer": ("assigned", ["mountain"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "moonshiner": ("assigned", ["swamp"]),
     "sunken_shrine_keeper": ("assigned", ["swamp", "temple"]),

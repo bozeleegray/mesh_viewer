@@ -14,6 +14,9 @@ Detail pass, sculpted from scratch:
   a birch twig in it.
 In FDM the fingers, twigs, locks, chain and weave are thicker and fewer.
 
+The tufts of the fur stand on places fixed in space (`scattered` in the Rust kit), not on vertices of the body mesh as in the
+Python original, so they differ from it in place but no longer move with the mesher (#2112).
+
 Folklore creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.

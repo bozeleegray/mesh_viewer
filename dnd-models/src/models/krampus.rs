@@ -5,9 +5,9 @@ use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, Pair, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::arange;
 use crate::kits::limbs::limb;
-use crate::kits::monster::num::{cumsum, interp3, thinned};
+use crate::kits::monster::num::{cumsum, interp3, scattered};
 use crate::kits::undead::spline;
-use crate::mesh::{corners, largest};
+use crate::mesh::largest;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Prim, Ring, Sphere, smax};
@@ -85,7 +85,7 @@ fn hooves(cfg: &Cfg, f: &mut Field) {
 }
 
 /// Stranded locks on the body surface as it stands, combed along the nearest limb and hanging a little.
-fn fur(cfg: &Cfg, f: &mut Field, rng: &mut Rng) -> Result<()> {
+fn fur(cfg: &Cfg, f: &mut Field, seed: u64) {
     let segs = [
         vec![(v(0.0, -1.2, 18.8), v(0.0, 1.2, 12.2), 0.0)],
         BONES.iter().copied().flat_map(|(a, b, w)| [-1.0, 1.0].into_iter().map(move |s| (a[s], b[s], w))).collect::<Vec<_>>(),
@@ -123,11 +123,7 @@ fn fur(cfg: &Cfg, f: &mut Field, rng: &mut Rng) -> Result<()> {
         }
         Some(i)
     };
-    let skin = corners(&f.to_solid()?);
-    let order = rng.permutation(skin.len());
-    let mut kept = order.iter().map(|&i| skin[i]).collect::<Vec<_>>();
-    kept.retain(|&p| bone(p, f.normal(p)).is_some());
-    for p in thinned(&kept, gap) {
+    for (p, mut rng) in scattered(f, gap, seed, |p, n| bone(p, n).is_some()) {
         let n = f.normal(p);
         let Some(i) = bone(p, n) else { continue };
         let (a, b, w) = segs[i];
@@ -138,10 +134,10 @@ fn fur(cfg: &Cfg, f: &mut Field, rng: &mut Rng) -> Result<()> {
         if [3, 4, 5, 6].contains(&i) && n[1] > 0.3 {
             ll *= 1.25; // feathering behind the shanks
         }
-        out.push((p, n, d, ll));
+        out.push((p, n, d, ll, rng));
     }
     let r = cfg.pick(0.31, 0.55);
-    for (p, n, d, ll) in out.iter().copied() {
+    for (p, n, d, ll, mut rng) in out {
         let sd = n.cross(d);
         let c = sd * rng.uniform(-0.25, 0.25);
         let pp = vec![
@@ -156,7 +152,6 @@ fn fur(cfg: &Cfg, f: &mut Field, rng: &mut Rng) -> Result<()> {
             f.add(limb(&qq, &[r, r * 1.08, r, r * 0.95], 4), 0.04);
         }
     }
-    Ok(())
 }
 
 fn seg_dist(p: V3, a: V3, b: V3) -> f64 {
@@ -707,7 +702,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.ripple(0.3, |p| 0.04 * coarse.at(p));
     }
     hooves(cfg, &mut f);
-    fur(cfg, &mut f, &mut rng)?;
+    fur(cfg, &mut f, seed);
     basket(cfg, &mut f);
     belt(cfg, &mut f);
     child(cfg, &mut f);
