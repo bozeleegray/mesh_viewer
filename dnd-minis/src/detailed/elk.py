@@ -27,3 +27,22 @@ def build():
 def measure_height(m):
     """Top of the withers above the base top."""
     return _INFO["top"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/elk.py",
+#  "items": [
+#   {"id": "detail:elk", "name": "Elk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 21.0, "hp": 13, "armor_class": 10, "challenge": 0.25, "stat_block": "Elk (SRD 5.1)", "engraved": "HP 13",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["forest", "grassland", "hill"],
+#     "features": ["cloven hooves", "drawers on the line", "mossy log", "mushrooms", "shaggy mane", "six-point antlers", "wren"],
+#     "gear": ["clothes prop", "laundry basket", "washing line"],
+#     "pose": ["striding out with its head thrown up to bugle, a washing line strung between its antlers"],
+#     "race": ["elk"],
+#     "role": ["brute"],
+#     "weapons": ["antlers", "hooves"]}}
+#  ]}
+# ///
