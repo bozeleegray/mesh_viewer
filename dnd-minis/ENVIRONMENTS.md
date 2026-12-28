@@ -2042,6 +2042,7 @@ Figures tagged `any` are listed once, at the end.
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
+| Tanner | `tanner` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -2049,11 +2050,13 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Umbrella Maker | `umbrella_maker` | npc | M | assigned |
+| Village Brewer | `village_brewer` | npc | S | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 | Water Carrier | `water_carrier` | npc | M | assigned |
+| Weaver | `weaver` | npc | M | assigned |
 
 ## water
 
