@@ -220,3 +220,14 @@ impl Prim for Boulder {
         self.planes.iter().fold(self.core.at(p), |d, (n, o)| crate::sdf::smax(d, n.dot(p - self.core.0) - o, self.k))
     }
 }
+
+/// f of the coordinates in the frame m at c (`_local` of the Mezzoloth).
+pub fn in_frame(c: V3, m: M3, f: impl Fn(V3) -> f64) -> impl Fn(V3) -> f64 {
+    move |p: V3| f(m.inv(p - c))
+}
+
+/// Moving average with the given weights, of which the sum is 1; `weights.len() - 1` values shorter than `x`
+/// (`np.convolve(x, weights, "valid")` with symmetric weights).
+pub fn averaged(x: &[f64], weights: &[f64]) -> Vec<f64> {
+    x.windows(weights.len()).map(|w| w.iter().zip(weights).map(|(a, b)| a * b).sum()).collect()
+}

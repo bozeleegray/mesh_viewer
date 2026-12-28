@@ -62,6 +62,7 @@ pub mod prims;
 pub mod props;
 pub mod quadruped;
 pub mod rat;
+pub mod robed;
 pub mod satyr;
 pub mod sculpt;
 pub mod sea;
