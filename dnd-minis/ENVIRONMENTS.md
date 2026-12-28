@@ -96,6 +96,7 @@ Figures tagged `any` are listed once, at the end.
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Kayak Hunter | `kayak_hunter` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |

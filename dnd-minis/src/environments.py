@@ -238,6 +238,7 @@ ENVIRONMENTS = {
     "potter": ("assigned", ["desert", "urban"]),
     "ice_fisher": ("assigned", ["arctic"]),
     "snow_block_builder": ("assigned", ["arctic"]),
+    "kayak_hunter": ("assigned", ["arctic"]),
     "baker": ("assigned", ["urban"]),
     "fishmonger": ("assigned", ["coast", "urban"]),
     "carpenter": ("assigned", ["urban"]),

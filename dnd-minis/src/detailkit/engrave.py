@@ -521,6 +521,7 @@ HP = {
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
     "snow_block_builder": "HP 4 (Commoner)",
+    "kayak_hunter": "HP 11 (Tribal Warrior)",
     "baker": "HP 4 (Commoner)",
     "fishmonger": "HP 4 (Commoner)",
     "carpenter": "HP 4 (Commoner)",
