@@ -274,6 +274,7 @@ ENVIRONMENTS = {
     "dairymaid": ("assigned", ["urban"]),
     "toll_collector": ("assigned", ["urban", "water"]),
     "net_mender": ("assigned", ["coast", "urban"]),
+    "reed_cutter": ("assigned", ["swamp"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),

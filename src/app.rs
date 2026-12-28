@@ -265,6 +265,12 @@ impl App {
                 self.status = None;
             }
         }
+        // Waits for the message before it, which would otherwise hide it (or be hidden).
+        if self.status.is_none() {
+            if let Some(notice) = self.library.as_mut().and_then(|l| l.take_notice()) {
+                self.error(notice);
+            }
+        }
         self.status.is_some()
     }
 

@@ -63,7 +63,7 @@ fn crate_box(cfg: &Cfg, (c, e, turn): (V3, [f64; 3], f64)) -> Vec<Op> {
     let [x, y, z] = e;
     let gap = cfg.pick(0.13, 0.2);
     let slats = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let d = v(q[0].abs() - x, q[1].abs() - y, (q[2] - z).abs() - z);
         // boards round the sides, and front to back on the lid
         let on_lid = d[2] > d[0].max(d[1]);
@@ -203,7 +203,7 @@ fn needle(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let l = Local(PULL, basis(a, v(-0.35, -1.0, 0.0)), 1.0);
     let half = cfg.pick(0.34, 0.52);
     let blade = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let w = interp(q[2], &[(0.7, 0.45), (1.4, 0.8), (3.4, 0.8), (4.9, 0.3)]);
         smax((q[0].abs() - w) * 0.9, (q[1].abs() - half).max(q[2] - 4.9).max(0.5 - q[2]), 0.12)
     };
@@ -348,9 +348,9 @@ fn beach(cfg: &Cfg, rng: &mut Rng) -> Vec<Op> {
     }
     let l = Local(at(1.8, 9.4, 0.5), rot(-16.0, 0.0, 20.0), 1.0);
     let ribs = cfg.pick(0.09, 0.0);
-    let (c, e) = (l.0, V3::splat(1.9));
+    let (c, e) = (l.c, V3::splat(1.9));
     let shell = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (r, a) = ((q[0]).hypot(q[1] + 1.1), q[0].atan2(q[1] + 1.1));
         let dome = q[2] - 0.55 * (1.0 - ((r - 0.9) / 1.6).powi(2)).max(0.0) - ribs * (14.0 * a).cos();
         smax(smax(dome, r - 2.2, 0.15), (a.abs() - 0.85) * r.max(0.3), 0.15).max(-0.7 - q[2]) * 0.8
@@ -366,18 +366,18 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let tuft = Noise3::new(0.42, 36);
     let rough = cfg.pick(0.16, 0.1);
     let crop = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         let u = q - v(0.0, 0.3, 0.45);
         let cap = (u.zip(v(2.02, 2.28, 2.2), |a, r| a / r).len() - 1.0) * 2.05;
         // hairline: high in front with receding temples, down to the ears, low at the nape
         let line = interp(q[1], &[(-2.0, 1.35), (-1.2, 1.25), (-0.5, 0.35), (0.2, 0.15), (0.9, -0.6), (1.6, -1.35)]);
         let temple = 0.35 * smoothstep(0.5, 1.2, q[0].abs()) * smoothstep(-0.7, -1.4, q[1]);
         let stroke = (7.0 * q[0] + 1.6 * q[1]).sin() * 0.05;
-        smax(cap + rough * tuft.at(q) + stroke, (line + temple - q[2]) * 0.8, 0.12) * 0.75 * l.2
+        smax(cap + rough * tuft.at(q) + stroke, (line + temple - q[2]) * 0.8, 0.12) * 0.75 * l.s
     };
-    let e = V3::splat(3.0 * l.2);
+    let e = V3::splat(3.0 * l.s);
     let mut o = face(cfg, &l, Mouth::Purse, (-0.12, 0.14), (0.62, 0.34), 0.7);
-    o.push(add(Func(crop, l.0 - e, l.0 + e), 0.05));
+    o.push(add(Func(crop, l.c - e, l.c + e), 0.05));
     for s in [-1.0, 1.0] {
         // tips of the ears
         o.push(add(l.cone([s * 1.98, 0.2, 0.25], [s * 2.5, 0.75, 1.35], 0.42, cfg.pick(0.27, 0.46)), 0.14));

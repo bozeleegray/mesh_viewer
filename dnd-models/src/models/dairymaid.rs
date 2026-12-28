@@ -118,12 +118,12 @@ fn clothes(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     // apron
     let front = Func(
         move |p: V3| {
-            let q = l.1.inv(p - l.0);
+            let q = l.r.inv(p - l.c);
             let side = (q[0].atan2(-q[1]).abs() - apron_half(q[2]).to_radians()).clamp(-1.0, 1.0) * q[0].hypot(q[1]).max(0.5);
             (side * 0.8).max(q[2] - 2.7).max(-8.3 - q[2])
         },
-        l.0 - v(6.0, 7.0, 9.5),
-        l.0 + v(6.0, 3.0, 4.0),
+        l.c - v(6.0, 7.0, 9.5),
+        l.c + v(6.0, 3.0, 4.0),
     );
     o.push(add(Clip(skirt(cfg, j, cfg.pick(0.26, 0.4)), front, 0.1), 0.05));
     let edge = skirt(cfg, j, 0.2);
@@ -151,11 +151,11 @@ fn clothes(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     o.push(sub(c.ell([0.0, -1.75, 2.9], [1.05, 1.2, 1.2]), 0.25));
     let g = cfg.pick(0.24, 0.36);
     let scoop = move |p: V3| {
-        let q = c.1.inv(p - c.0);
+        let q = c.r.inv(p - c.c);
         (q[2] - 0.5 - 0.22 * q[0] * q[0]) * 0.75
     };
     let e = V3::splat(5.0);
-    o.push(add(Clip(union![0.7; blouse(j, g), bust(-1.0, g), bust(1.0, g)], Func(scoop, c.0 - e, c.0 + e), 0.1), 0.05));
+    o.push(add(Clip(union![0.7; blouse(j, g), bust(-1.0, g), bust(1.0, g)], Func(scoop, c.c - e, c.c + e), 0.1), 0.05));
     let laced = blouse(j, g);
     let r = cfg.pick(0.3, 0.46);
     for s in [-1.0, 1.0] {
@@ -228,24 +228,24 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
         mouth: [[-0.62, -1.84, -1.22], [-0.2, -2.1, -1.37], [0.3, -2.08, -1.35], [0.72, -1.8, -1.12]],
     });
     // the cap sits on a plane that rises toward the forehead
-    let m = Local(l.p(0.0, 0.35, 0.35), l.1 * rot(-32.0, 0.0, 0.0), l.2);
+    let m = Local(l.p(0.0, 0.35, 0.35), l.r * rot(-32.0, 0.0, 0.0), l.s);
     let pleat = cfg.pick(0.09, 0.0);
     let crown = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let u = q - v(0.0, 0.15, 0.55);
         let ball = (u.zip(v(2.35, 2.4, 2.15), |a, r| a / r).len() - 1.0) * 2.15;
         // gathers that rise from the band
         let gather = pleat * (22.0 * q[0].atan2(q[1])).cos() * smoothstep(2.2, 0.4, q[2]);
-        smax(ball + gather, -0.1 - q[2], 0.2) * 0.85 * m.2
+        smax(ball + gather, -0.1 - q[2], 0.2) * 0.85 * m.s
     };
-    let (n, half) = (cfg.choose(11.0, 7.0), cfg.pick(0.31, 0.46) / l.2);
+    let (n, half) = (cfg.choose(11.0, 7.0), cfg.pick(0.31, 0.46) / l.s);
     let frill = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let r = q[0].hypot(q[1]);
         let wave = 0.34 * smoothstep(2.1, 3.1, r) * (n * q[0].atan2(q[1])).cos();
-        smax((q[2] - wave).abs() - half, (r - 3.05).max(1.7 - r), 0.12) * 0.75 * m.2
+        smax((q[2] - wave).abs() - half, (r - 3.05).max(1.7 - r), 0.12) * 0.75 * m.s
     };
-    let (c, e) = (m.p(0.0, 0.0, 0.6), V3::splat(3.7 * m.2));
+    let (c, e) = (m.p(0.0, 0.0, 0.6), V3::splat(3.7 * m.s));
     o.push(add(Func(crown, c - e, c + e), 0.08));
     o.push(add(Func(frill, c - e, c + e), 0.08));
     let band: Vec<V3> = linspace(0.0, TAU, 41).map(|a| m.p(2.3 * a.sin(), 2.35 * a.cos(), 0.3)).collect();
@@ -266,7 +266,7 @@ fn pail(cfg: &Cfg, l: Local, level: f64) -> Vec<Op> {
     let (joint, wall) = (cfg.pick(0.12, 0.14), cfg.pick(0.55, 0.85));
     let surface = l.p(0.0, 0.0, level); // the milk stays level when the pail tilts
     let staves = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (r, a) = (q[0].hypot(q[1]), q[0].atan2(q[1]));
         let groove = joint * (1.0 - (0.5 * n * a).sin().abs() * 5.0).max(0.0);
         let out = smax((r - stave_r(q[2]) + groove) * 0.9, (q[2] - TALL).max(-q[2]), 0.1);
@@ -319,7 +319,7 @@ fn load(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     fall.push(v(last[0] - 0.2, last[1] - 0.75, H + 2.2));
     fall.push(v(last[0] - 0.25, last[1] - 0.8, H));
     o.push(add(curve(&fall, &[0.75, 0.7, 0.62, 0.5, 0.52, 0.68]), 0.15));
-    o.push(add(Ellipsoid(over[1] - UP * 0.15, v(1.0, 0.7, 0.4), l.1), 0.2));
+    o.push(add(Ellipsoid(over[1] - UP * 0.15, v(1.0, 0.7, 0.4), l.r), 0.2));
     // splashes round its foot
     let foot = fall[5];
     for a in round(cfg.choose(6, 4), 0.4) {
@@ -336,7 +336,7 @@ fn cat(cfg: &Cfg) -> Vec<Op> {
         add(l.tube(&[[0.0, 1.7, 1.5], [0.0, 0.2, 1.65], [0.0, -1.3, 1.3]], &[1.25, 1.12, 0.92]), 0.1),
         add(l.tube(&[[0.0, 2.6, 1.5], [0.35, 3.4, 2.1], [0.3, 3.55, 3.6], [-0.35, 3.2, 4.7]], &[0.55, 0.52, 0.5, cfg.pick(0.44, 0.52)]), 0.2),
     ];
-    let h = Local(l.p(0.0, -2.35, 1.4), l.1 * rot(22.0, 0.0, 0.0), 0.86);
+    let h = Local(l.p(0.0, -2.35, 1.4), l.r * rot(22.0, 0.0, 0.0), 0.86);
     o.push(add(h.ell([0.0, 0.0, 0.0], [1.3, 1.08, 1.02]), 0.25));
     o.push(add(h.ell([0.0, -0.9, -0.35], [0.64, 0.5, 0.42]), 0.14));
     o.push(add(h.sphere([0.0, -1.38, -0.16], cfg.pick(0.17, 0.28)), 0.05));

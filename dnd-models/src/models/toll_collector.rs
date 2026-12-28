@@ -190,20 +190,20 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
 
 /// Braid laid round the head like a crown: two rows of lobes that lean together.
 fn crown(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let m = Local(l.p(0.0, 0.25, 1.2), l.1 * rot(-14.0, 0.0, 0.0), l.2);
+    let m = Local(l.p(0.0, 0.25, 1.2), l.r * rot(-14.0, 0.0, 0.0), l.s);
     let n = cfg.choose(17, 10);
     let (a, b, w) = (1.85, 2.05, cfg.pick(0.74, 0.9));
     let mut o = Vec::new();
     let ring: Vec<V3> = linspace(0.0, TAU, 33).map(|t| m.p(a * t.sin(), b * t.cos(), 0.0)).collect();
-    o.push(add(Tube::new(&ring, &[0.5 * l.2; 33], true), 0.05));
+    o.push(add(Tube::new(&ring, &[0.5 * l.s; 33], true), 0.05));
     for t in round(n, 0.1) {
         let (s, c) = t.sin_cos();
         let (along, out) = (v(a * c, -b * s, 0.0).unit(), v(s, c, 0.55).unit());
         let across = along.cross(out);
         for k in [-1.0, 1.0] {
-            let lean = m.1 * (along + across * (0.62 * k)).unit();
-            let q = m.p(a * s, b * c, 0.0) + m.1 * (out * 0.12 - across * (0.4 * k * w));
-            o.push(add(Ellipsoid(q, v(0.6, 0.7, 0.92) * w, basis(lean, m.1 * out)), cfg.pick(0.04, 0.12)));
+            let lean = m.r * (along + across * (0.62 * k)).unit();
+            let q = m.p(a * s, b * c, 0.0) + m.r * (out * 0.12 - across * (0.4 * k * w));
+            o.push(add(Ellipsoid(q, v(0.6, 0.7, 0.92) * w, basis(lean, m.r * out)), cfg.pick(0.04, 0.12)));
         }
     }
     o
@@ -293,7 +293,7 @@ fn office(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let coin = cfg.pick(0.31, 0.5);
     o.push(add(Disc(b.p(-coin, 0.0, 1.75), b.p(coin, 0.0, 1.75), 0.75, 0.08), 0.03));
     // its strap over her right shoulder
-    let box_at = |y: f64| c.1.inv(b.p(-0.1, y, 1.3) - c.0).0;
+    let box_at = |y: f64| c.r.inv(b.p(-0.1, y, 1.3) - c.c).0;
     let strap = [
         box_at(-1.3),
         [2.75, -1.75, -1.7],
