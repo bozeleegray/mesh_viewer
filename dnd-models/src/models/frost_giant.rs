@@ -32,7 +32,7 @@ use crate::kits::pose::{Pose, Sides};
 use crate::kits::{ghoul, pose};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Field, Func, Prim, Sphere, add};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Sphere, add};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 

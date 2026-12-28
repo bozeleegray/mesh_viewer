@@ -195,7 +195,8 @@ pub fn dorsal_spines(cfg: &Cfg, b: &Spine, t_fin: f64) -> Vec<Op> {
         .collect()
 }
 
-fn tail_spade(cfg: &Cfg, p: V3, t: V3, t_fin: f64) -> Vec<Op> {
+/// The blade at the tip of the tail, p, which runs along t.
+pub fn tail_spade(cfg: &Cfg, p: V3, t: V3, t_fin: f64) -> Vec<Op> {
     let side = t.cross(UP).unit();
     let (a, c) = (p - t * 0.4, p + t * 1.7);
     let tip = c + t * 2.3;
