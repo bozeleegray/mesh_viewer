@@ -517,6 +517,11 @@ pub fn halfspace_y(s: f64, y0: f64) -> Manifold {
     }
 }
 
+/// From the frame of a roof slope (a up the slope, b away from it, e along the eave) to o + a dir + b n + e x.
+pub fn slope_xf(m: &Manifold, o: V3, x: V3, dir: V3, n: V3) -> Manifold {
+    place(m, M3([dir, n, x]), o)
+}
+
 /// Removable gable roof, ridge along X, sitting on a w x d shell of height hw.
 /// gable_ops: openings for the front (-X... see code) gable, in gable-local coords.
 /// row: roof-row pitch along the slope (default per kind; larger for big stone slabs).

@@ -1,5 +1,5 @@
 //! Masonry and wall styles beyond stone, plank and half-timber, from `village/vkit_masonry.py`.
-use crate::kits::village::{arange, bounds, bx, diff, face_ops, on_face, union, Opening};
+use crate::kits::village::{arange, bounds, bx, cyl_x, diff, face_ops, on_face, union, Opening, T};
 use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell, stone_texture};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
@@ -260,4 +260,28 @@ pub fn brick_patches(cfg: &Cfg, l: f64, z0: f64, z1: f64, rng: &mut Rng, n: i64,
     } else {
         Manifold::empty()
     }
+}
+
+/// Horizontal log courses of a face, each log running `ext` mm past both corners (corner notching); `offset` shifts the
+/// courses by half a pitch on alternate faces so the log ends interleave at the corners.
+#[allow(clippy::too_many_arguments)]
+pub fn log_texture(cfg: &Cfg, l: f64, z0: f64, z1: f64, ext: f64, offset: f64, r: f64, pitch: f64) -> Manifold {
+    let mut parts = Vec::new();
+    let mut z = z0 + r + offset;
+    while z + r <= z1 + 0.01 {
+        parts.push(cyl_x(0.4, z, r, -l / 2.0 - ext, l / 2.0 + ext, cfg.seg(20)));
+        z += pitch;
+    }
+    union(&parts)
+}
+
+/// Open-topped log shell w x d, walls 0..hw (no floor): a frame T thick faced with round-log courses that run `ext` past every
+/// corner, those on the side faces offset half a pitch (saddle-notched look).
+pub fn log_walls(cfg: &Cfg, w: f64, d: f64, hw: f64, r: f64, pitch: f64, ext: f64) -> Manifold {
+    let (hx, hy) = (w / 2.0, d / 2.0);
+    let mut parts = vec![&bx(-hx, hx, -hy, hy, 0.0, hw) - &bx(-hx + T, hx - T, -hy + T, hy - T, -1.0, hw + 1.0)];
+    for (face, l, off) in [("front", w, 0.0), ("right", d, pitch / 2.0), ("back", w, 0.0), ("left", d, pitch / 2.0)] {
+        parts.push(on_face(&log_texture(cfg, l, 0.0, hw - 1.0, ext, off, r, pitch), face, w, d));
+    }
+    union(&parts)
 }

@@ -3,8 +3,8 @@
 //! and the ladder are in `village_props`.
 use crate::geom::{V3, linspace, v};
 use crate::kits::village::{
-    CLEAR, G, add2, arange, at, bevel_plate, bx, cone, cyl, cyl_x, cylinder, diff, hull, len2, prism, rod, scale2,
-    section_bounds, sphere, sub2, union,
+    CLEAR, G, T, add2, arange, at, bevel_plate, bx, cone, cyl, cyl_x, cyl_y, cylinder, diff, hull, len2, minmax, on_face, prism, rod,
+    scale2, section_bounds, sphere, sub2, union,
 };
 use crate::kits::village_props::{PIN_H, SOCKET_EXTRA, pin, pin_r, stilts_lashing, walks_rope};
 use crate::rng::Rng;
@@ -706,4 +706,255 @@ pub fn mooring_post(cfg: &Cfg, x: f64, y: f64, z_top: f64) -> Manifold {
     let post = cone(x, y, 0.6, r * 1.06, r, z_top - 0.6, cfg.seg(24));
     let cap = sphere(r, cfg.seg(24)).scale(1.0, 1.0, 0.55).translate(x, y, z_top);
     union(&[post, cap, stilts_lashing(cfg, x, y, z_top - 4.0, r, 2)])
+}
+
+/// Woven-reed (wattle) panel texture in face-local coordinates (x along the face, y < 0
+/// outward, z up): vertical stakes with horizontal withies passing alternately in front of and
+/// behind them, rows offset by one stake.
+pub fn wattle_texture(cfg: &Cfg, l: f64, z0: f64, z1: f64, rng: &mut Rng, stake: f64) -> Manifold {
+    let r = cfg.pick(0.6, 0.7);
+    let pitch = 2.0 * r - 0.08;
+    let rs = if !cfg.fdm { 0.55 } else { 0.65 };
+    let mut xs = arange(-l / 2.0, l / 2.0 + 1e-06, stake);
+    if xs[xs.len() - 1] < l / 2.0 - 1.0 {
+        xs.push(l / 2.0);
+    }
+    let mut parts = xs[1..xs.len() - 1].iter().copied().map(|x| cyl(x, -0.2, z0, rs, z1 - z0, cfg.seg(12))).collect::<Vec<_>>();
+    for (k, zc) in arange(z0 + r, z1 - r + 1e-06, pitch).into_iter().enumerate() {
+        let jit = rng.uniform(-0.05, 0.05);
+        for (j, (xa, xb)) in xs[..xs.len() - 1].iter().copied().zip(xs[1..].iter().copied()).enumerate() {
+            let yc = if (j + k) % 2 == 0 { -0.35 } else { -0.05 };
+            parts.push(cyl_x(yc + jit, zc, r, xa - 0.3, xb + 0.3, cfg.seg(12)));
+        }
+    }
+    &union(&parts) ^ &bx(-l / 2.0, l / 2.0, -3.0, 1.0, z0, z1)
+}
+
+pub fn log_x(cfg: &Cfg, x0: f64, x1: f64, y: f64, z: f64, r: f64) -> Manifold {
+    cyl_x(y, z, r, x0, x1, cfg.seg(20))
+}
+
+/// Barred window on a wall face: (cut, dressing) with log sill and lintel and a cross of bars.
+pub fn window(cfg: &Cfg, face: &'static str, u: f64, z0: f64, ww: f64, wh: f64, w: f64, d: f64) -> (Manifold, Manifold) {
+    let cut = on_face(&bx(u - ww / 2.0, u + ww / 2.0, -3.0, T + 3.0, z0, z0 + wh), face, w, d);
+    let dress = vec![
+        log_x(cfg, u - ww / 2.0 - 2.0, u + ww / 2.0 + 2.0, -0.6, z0 - 0.9, 0.9),
+        log_x(cfg, u - ww / 2.0 - 2.0, u + ww / 2.0 + 2.0, -0.6, z0 + wh + 0.9, 0.9),
+        rod(v(u, T / 2.0, z0 - 0.5), v(u, T / 2.0, z0 + wh + 0.5), cfg.r_haft(0.5), cfg.seg(24)),
+        rod(
+            v(u - ww / 2.0 - 0.5, T / 2.0, z0 + wh / 2.0),
+            v(u + ww / 2.0 + 0.5, T / 2.0, z0 + wh / 2.0),
+            cfg.r_haft(0.5),
+            cfg.seg(24),
+        ),
+    ];
+    (cut, on_face(&union(&dress), face, w, d))
+}
+
+/// Front doorway: (cut, dressing) with log posts and lintel and (mat=True) a rolled reed mat.
+pub fn doorway(cfg: &Cfg, u: f64, dw: f64, dh: f64, w: f64, d: f64, mat: bool, post_r: f64) -> (Manifold, Manifold) {
+    let cut = on_face(&bx(u - dw / 2.0, u + dw / 2.0, -3.0, T + 3.0, -0.5, dh), "front", w, d);
+    let mut dress = [-1.0, 1.0]
+        .into_iter()
+        .map(|s| cyl(u + s * (dw / 2.0 + post_r - 0.1), -0.5, 0.0, post_r, dh + 2.5, cfg.seg(20)))
+        .collect::<Vec<_>>();
+    dress.push(log_x(cfg, u - dw / 2.0 - 2.5, u + dw / 2.0 + 2.5, -0.6, dh + 1.2, 1.2));
+    if mat {
+        let m = cyl_x(-1.7, dh + 3.0, 1.4, u - dw / 2.0 - 0.5, u + dw / 2.0 + 0.5, cfg.seg(24));
+        let ties = [u - dw / 4.0, u + dw / 4.0]
+            .into_iter()
+            .map(|x| bx(x - 0.5, x + 0.5, -3.3, -0.1, dh + 1.0, dh + 5.2))
+            .collect::<Vec<_>>();
+        dress.extend([m]);
+        dress.extend(ties);
+    }
+    (cut, on_face(&union(&dress), "front", w, d))
+}
+
+/// Wattle-walled house in a log frame, floor at z = 0: wall frame of thickness T, woven-reed
+/// texture on all four faces, corner posts, a front doorway door = (u, width, height) and barred
+/// windows [(face, u, z0, width, height), ...].
+pub fn wattle_house(
+    cfg: &Cfg,
+    w: f64,
+    d: f64,
+    hw: f64,
+    rng: &mut Rng,
+    door: [f64; 3],
+    windows: &[(&'static str, f64, f64, f64, f64)],
+    post_r: f64,
+    mat: bool,
+) -> Manifold {
+    let tex_top = hw - 2.0;
+    let frame = &bx(-w / 2.0, w / 2.0, -d / 2.0, d / 2.0, 0.0, hw)
+        - &bx(-w / 2.0 + T, w / 2.0 - T, -d / 2.0 + T, d / 2.0 - T, -1.0, hw + 1.0);
+    let mut cuts = Vec::new();
+    let mut adds = Vec::new();
+    let (c, a) = doorway(cfg, door[0], door[1], door[2], w, d, mat, 1.1);
+    cuts.push(c);
+    adds.push(a);
+    for &(face, u, z0, ww, wh) in windows {
+        let (c, a) = window(cfg, face, u, z0, ww, wh, w, d);
+        cuts.push(c);
+        adds.push(a);
+    }
+    for face in ["front", "right", "back", "left"] {
+        let l = if matches!(face, "front" | "back") { w } else { d };
+        adds.push(on_face(&wattle_texture(cfg, l - 0.2, 0.0, tex_top, rng, 5.0), face, w, d));
+    }
+    for sx in [-1.0, 1.0] {
+        for sy in [-1.0, 1.0] {
+            adds.push(cyl(sx * (w / 2.0 - 0.6), sy * (d / 2.0 - 0.6), 0.0, post_r, tex_top, cfg.seg(24)));
+        }
+    }
+    diff(&union(&[vec![frame], adds].concat()), &cuts)
+}
+
+/// Clay hearth of radius r with a ring of n stones, crossed firewood and (pot=True) a clay pot.
+pub fn hearth(cfg: &Cfg, x: f64, y: f64, r: f64, n: i64, pot: bool) -> Manifold {
+    let mut parts = vec![cyl(x, y, -0.1, r, 0.7, cfg.seg(40))];
+    for k in 0..n {
+        let a = 2.0 * PI * k as f64 / n as f64;
+        parts.push(sphere(1.0, cfg.seg(16)).scale(1.2, 0.9, 0.9).rotate(0.0, 0.0, a.to_degrees()).translate(
+            x + (r - 0.4) * a.cos(),
+            y + (r - 0.4) * a.sin(),
+            0.7,
+        ));
+    }
+    let lr = cfg.r_haft(0.55);
+    for a in [20.0_f64, 80.0, 140.0] {
+        let (c, s) = (a.to_radians().cos(), a.to_radians().sin());
+        let l = r * 0.55;
+        parts.push(rod(v(x - l * c, y - l * s, 0.6 + lr), v(x + l * c, y + l * s, 0.6 + lr), lr, cfg.seg(24)));
+    }
+    if pot {
+        let p = &sphere(2.2, cfg.seg(32)).translate(x, y, 2.6) ^ &bx(-500.0, 500.0, -500.0, 500.0, 0.5, 4.2);
+        let p =
+            &union(&[p.clone(), cyl(x, y, 4.0, 1.6, 0.8, cfg.seg(32))]) - &cyl(x, y, 3.0, cfg.pick(1.0, 0.6), 3.0, cfg.seg(24));
+        parts.push(p);
+    }
+    union(&parts)
+}
+
+/// Woven sleeping mat on the floor, with (resin) weave grooves across it.
+pub fn reed_mat(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64) -> Manifold {
+    let mut m = bx(x0, x1, y0, y1, -0.1, 0.8);
+    if !cfg.fdm {
+        if x1 - x0 > y1 - y0 {
+            m = diff(
+                &m,
+                &arange(x0 + 1.0, x1 - 0.5, 1.6)
+                    .into_iter()
+                    .map(|x| bx(x - 0.17, x + 0.17, y0 - 0.1, y1 + 0.1, 0.5, 1.0))
+                    .collect::<Vec<_>>(),
+            );
+        } else {
+            m = diff(
+                &m,
+                &arange(y0 + 1.0, y1 - 0.5, 1.6)
+                    .into_iter()
+                    .map(|y| bx(x0 - 0.1, x1 + 0.1, y - 0.17, y + 0.17, 0.5, 1.0))
+                    .collect::<Vec<_>>(),
+            );
+        }
+    }
+    m
+}
+
+/// Grain sack sitting on the floor at z: a squashed ellipsoid with a tied neck.
+pub fn sack(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64) -> Manifold {
+    let body = sphere(1.0, cfg.seg(24)).scale(r, r * 0.85, r * 1.15).translate(x, y, z + r * 1.0);
+    let body = &body ^ &bx(x - 5.0 * r, x + 5.0 * r, y - 5.0 * r, y + 5.0 * r, z, z + 5.0 * r);
+    let neck = cone(x, y, z + r * 1.9, r * 0.35, r * 0.5, r * 0.7, cfg.seg(16));
+    union(&[body, neck])
+}
+
+/// Split fish hanging tail-down by a cord from z_top: a flat body of even thickness (no thin
+/// rim) with a spread tail.
+pub fn fish(cfg: &Cfg, x: f64, y: f64, z_top: f64, l: f64, rot: f64) -> Manifold {
+    // half-thickness
+    let th = cfg.pick(0.5, 0.6);
+    let cord = rod(v(x, y, z_top), v(x, y, z_top - 1.4), cfg.r_haft(0.35), cfg.seg(24));
+    let zb = -1.2 - l;
+    // half-width at the head and the tail joint
+    let nw = cfg.pick(0.35, 0.6);
+    let body = hull(&[
+        bx(-nw, nw, -th, th, -1.4, -1.2),
+        bx(-0.95, 0.95, -th, th, -1.2 - l * 0.45, -1.2 - l * 0.3),
+        bx(-nw, nw, -th, th, zb, zb + 0.4),
+    ]);
+    let tail = hull(&[bx(-nw, nw, -th, th, zb + 0.1, zb + 0.5), bx(-1.1, 1.1, -th, th, zb - 0.9, zb - 0.5)]);
+    let fish = union(&[body, tail]).rotate(0.0, 0.0, rot).translate(x, y, z_top);
+    union(&[cord, fish])
+}
+
+/// Rope bindings round a thatch ridge roll (gable_roof, kind='thatch': radius 3.4 centered
+/// 0.2 mm below the ridge top) at the given x positions.
+pub fn ridge_bands(cfg: &Cfg, r_top: f64, xs: &[f64], r: f64) -> Manifold {
+    let bh = cfg.fdm_min(0.9, 1.1);
+    union(
+        &xs.iter()
+            .copied()
+            .map(|x| cyl_x(0.0, r_top - 0.2, r + 0.45, x - bh / 2.0, x + bh / 2.0, cfg.seg(32)))
+            .collect::<Vec<_>>(),
+    )
+}
+
+/// Pin socket opening downward from height z: bore plus a 45-degree conical top (prints without
+/// supports). Depth PIN_H + SOCKET_EXTRA, then the cone.
+pub fn socket(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    let rs = pin_r(cfg) + CLEAR;
+    let hs = PIN_H + SOCKET_EXTRA;
+    union(&[cyl(x, y, z - 0.5, rs, hs + 0.5, cfg.seg(24)), cone(x, y, z + hs - 0.01, rs, 0.05, rs, cfg.seg(24))])
+}
+
+/// Plank crate standing at z: a box with corner battens and (resin) a plank seam round the sides.
+pub fn wooden_crate(cfg: &Cfg, x: f64, y: f64, z: f64, sx: f64, sy: f64, h: f64) -> Manifold {
+    let b = cfg.fdm_min(0.6, 1.0);
+    let body = bx(x - sx / 2.0, x + sx / 2.0, y - sy / 2.0, y + sy / 2.0, z, z + h);
+    let mut bat = [-1.0, 1.0]
+        .into_iter()
+        .flat_map(|cx| {
+            [-1.0, 1.0].into_iter().map(move |cy| {
+                bx(x + cx * sx / 2.0 - b, x + cx * sx / 2.0 + b, y + cy * sy / 2.0 - b, y + cy * sy / 2.0 + b, z, z + h)
+            })
+        })
+        .collect::<Vec<_>>();
+    bat.push(bx(x - sx / 2.0 - 0.3, x + sx / 2.0 + 0.3, y - sy / 2.0 - 0.3, y + sy / 2.0 + 0.3, z + h - 0.9, z + h));
+    let mut out = union(&[vec![body], bat].concat());
+    if !cfg.fdm {
+        let zs = z + h * 0.45;
+        out = diff(
+            &out,
+            &[&bx(x - sx, x + sx, y - sy, y + sy, zs - 0.17, zs + 0.17)
+                - &bx(x - sx / 2.0 + 0.3, x + sx / 2.0 - 0.3, y - sy / 2.0 + 0.3, y + sy / 2.0 - 0.3, z, z + h)],
+        );
+    }
+    out
+}
+
+/// Plank sign board in the XZ plane at y with a raised border and, on both faces, a carved coin and fish.
+pub fn hanging_sign(cfg: &Cfg, x0: f64, x1: f64, y: f64, z_bot: f64, z_top: f64) -> Manifold {
+    let th = cfg.pick(1.2, 1.4);
+    let board = bx(x0, x1, y - th / 2.0, y + th / 2.0, z_bot, z_top);
+    let pr = cfg.fdm_min(0.4, 0.6);
+    let (xm, zm) = ((x0 + x1) / 2.0, (z_bot + z_top) / 2.0);
+    let mut adds = Vec::new();
+    for s in [-1.0, 1.0] {
+        let yf = y + s * th / 2.0;
+        let [y0, y1] = minmax(yf - s * 0.1, yf + s * pr);
+        let rw = cfg.pick(0.8, 1.2);
+        let rim = &bx(x0, x1, y0, y1, z_bot, z_top) - &bx(x0 + rw, x1 - rw, y0 - 1.0, y1 + 1.0, z_bot + rw, z_top - rw);
+        let coin = cyl_y(xm - 1.9, zm, 1.3, y0, y1, cfg.seg(24));
+        let fish =
+            hull(&[bx(xm + 0.6, xm + 0.61, y0, y1, zm - 0.3, zm + 0.3), bx(xm + 1.8, xm + 2.6, y0, y1, zm - 0.9, zm + 0.9)]);
+        let tail =
+            hull(&[bx(xm + 2.5, xm + 2.6, y0, y1, zm - 0.3, zm + 0.3), bx(xm + 3.4, xm + 3.6, y0, y1, zm - 1.0, zm + 1.0)]);
+        adds.extend([rim, coin, fish, tail]);
+    }
+    // plank seam across the board (on both faces, inside the border)
+    if !cfg.fdm {
+        adds = vec![diff(&union(&adds), &[bx(x0 - 1.0, x1 + 1.0, y - 3.0, y + 3.0, zm + 2.0 - 0.17, zm + 2.0 + 0.17)])];
+    }
+    union(&[vec![board], adds].concat())
 }

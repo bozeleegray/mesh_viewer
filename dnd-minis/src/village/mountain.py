@@ -6,8 +6,8 @@ right seen from outside), y into the wall (0 = outer surface, negative = proud),
 """
 from manifold3d import Manifold
 
-from detailkit import config, rustmodel
-from village.vkit import U, box, cyl_x
+from detailkit import rustmodel
+from village.vkit import box
 
 
 # ------------------------------------------------------------------ dry-stone kit
@@ -19,23 +19,6 @@ def _stone(xa, xb, za, zb, p, y_back=0.3):
     body = box(xa, xb, -p + bev, y_back, za, zb)
     face = box(xa + bev, xb - bev, -p, -p + 0.01, za + bev, zb - bev)
     return Manifold.batch_hull([body, face])
-
-
-def log_stack_x(x0, x1, y_wall, rng, r=1.5, rows=((0, 3), (1, 2))):
-    """Firewood stack with logs along X, laid against a wall face at y_wall (stack toward +y)."""
-    logs = []
-    for row, n in rows:
-        zc = r + row * (2 * r - 0.8)
-        for k in range(n):
-            yc = y_wall + r + row * (r - 0.1) + k * (2 * r - 0.3)
-            xa, xb = x0 + rng.uniform(0, 1.0), x1 - rng.uniform(0, 1.0)
-            lg = cyl_x(yc, zc, r * rng.uniform(0.95, 1.0), xa, xb, config.seg(32))
-            if not config.FDM:
-                for xe in (xa, xb):
-                    ring = cyl_x(yc, zc, r * 0.55, xe - 0.25, xe + 0.25, 24) - cyl_x(yc, zc, r * 0.55 - 0.3, xe - 1, xe + 1, 24)
-                    lg = lg - ring
-            logs.append(lg)
-    return U(logs) ^ box(-200, 200, -200, 200, 0, 100)
 
 
 def longhouse():
