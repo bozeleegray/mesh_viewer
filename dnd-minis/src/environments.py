@@ -248,6 +248,7 @@ ENVIRONMENTS = {
     "sword_master": ("assigned", ["urban"]),
     "moon_priestess": ("assigned", ["forest", "temple"]),
     "lift_operator": ("assigned", ["mountain"]),
+    "skald": ("assigned", ["mountain"]),
     "miller": ("assigned", ["urban", "grassland"]),
     "sauna_keeper": ("assigned", ["arctic"]),
     "village_chaplain": ("assigned", ["urban", "temple"]),
