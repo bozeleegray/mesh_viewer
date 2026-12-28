@@ -59,7 +59,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/treant.py",
 #  "items": [
-#   {"id": "detail:treant", "name": "Treant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "preview": "dnd-minis/previews/detail/treant.jpg", "hp": 138, "armor_class": 16, "challenge": 9.0, "stat_block": "Treant (SRD 5.1)", "engraved": "HP 138",
+#   {"id": "detail:treant", "name": "Treant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "hp": 138, "armor_class": 16, "challenge": 9.0, "stat_block": "Treant (SRD 5.1)", "engraved": "HP 138",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

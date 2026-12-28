@@ -80,7 +80,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/merfolk_wavebender_breaker.py",
 #  "items": [
-#   {"id": "detail:merfolk_wavebender_breaker", "name": "Merfolk Wavebender (Breaker)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/merfolk_wavebender_breaker.jpg", "hp": 97, "armor_class": 14, "challenge": 6.0, "stat_block": "Merfolk Wavebender (Monster Manual 2024)", "engraved": "HP 97",
+#   {"id": "detail:merfolk_wavebender_breaker", "name": "Merfolk Wavebender (Breaker)", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp": 97, "armor_class": 14, "challenge": 6.0, "stat_block": "Merfolk Wavebender (Monster Manual 2024)", "engraved": "HP 97",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

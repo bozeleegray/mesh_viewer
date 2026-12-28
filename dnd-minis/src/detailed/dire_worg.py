@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dire_worg.py",
 #  "items": [
-#   {"id": "detail:dire_worg", "name": "Dire Worg", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/dire_worg.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:dire_worg", "name": "Dire Worg", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

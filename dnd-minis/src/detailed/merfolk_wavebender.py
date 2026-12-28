@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/merfolk_wavebender.py",
 #  "items": [
-#   {"id": "detail:merfolk_wavebender", "name": "Merfolk Wavebender", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/merfolk_wavebender.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:merfolk_wavebender", "name": "Merfolk Wavebender", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

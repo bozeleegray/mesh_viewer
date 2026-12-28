@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/beholder_zombie.py",
 #  "items": [
-#   {"id": "detail:beholder_zombie", "name": "Beholder Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/beholder_zombie.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:beholder_zombie", "name": "Beholder Zombie", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

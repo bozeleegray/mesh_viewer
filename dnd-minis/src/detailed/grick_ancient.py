@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/grick_ancient.py",
 #  "items": [
-#   {"id": "detail:grick_ancient", "name": "Grick Ancient", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.3, "preview": "dnd-minis/previews/detail/grick_ancient.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:grick_ancient", "name": "Grick Ancient", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 43.3, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

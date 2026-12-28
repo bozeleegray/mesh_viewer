@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/zmey.py",
 #  "items": [
-#   {"id": "detail:zmey", "name": "Zmey Gorynych", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/zmey.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:zmey", "name": "Zmey Gorynych", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],

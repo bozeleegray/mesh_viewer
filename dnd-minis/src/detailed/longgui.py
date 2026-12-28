@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/longgui.py",
 #  "items": [
-#   {"id": "detail:longgui", "name": "Longgui", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/longgui.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:longgui", "name": "Longgui", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["dragon"],

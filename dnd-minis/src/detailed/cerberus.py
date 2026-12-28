@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cerberus.py",
 #  "items": [
-#   {"id": "detail:cerberus", "name": "Cerberus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.7, "preview": "dnd-minis/previews/detail/cerberus.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:cerberus", "name": "Cerberus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.7, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

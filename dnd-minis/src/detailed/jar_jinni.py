@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/jar_jinni.py",
 #  "items": [
-#   {"id": "detail:jar_jinni", "name": "Jinni of the Brass Jar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "preview": "dnd-minis/previews/detail/jar_jinni.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:jar_jinni", "name": "Jinni of the Brass Jar", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

@@ -32,7 +32,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/awakened_tree.py",
 #  "items": [
-#   {"id": "detail:awakened_tree", "name": "Awakened Tree", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/awakened_tree.jpg", "hp": 59, "armor_class": 13, "challenge": 2.0, "stat_block": "Awakened Tree (SRD 5.1)", "engraved": "HP 59",
+#   {"id": "detail:awakened_tree", "name": "Awakened Tree", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp": 59, "armor_class": 13, "challenge": 2.0, "stat_block": "Awakened Tree (SRD 5.1)", "engraved": "HP 59",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

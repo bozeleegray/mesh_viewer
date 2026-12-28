@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/grootslang.py",
 #  "items": [
-#   {"id": "detail:grootslang", "name": "Grootslang", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/grootslang.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#   {"id": "detail:grootslang", "name": "Grootslang", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 31.0, "hp_note": "Cryptid", "engraved": "Cryptid",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

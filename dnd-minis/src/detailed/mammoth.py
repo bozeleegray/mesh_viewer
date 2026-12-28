@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mammoth.py",
 #  "items": [
-#   {"id": "detail:mammoth", "name": "Mammoth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/mammoth.jpg", "hp": 126, "armor_class": 13, "challenge": 6.0, "stat_block": "Mammoth (SRD 5.1)", "engraved": "HP 126",
+#   {"id": "detail:mammoth", "name": "Mammoth", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 126, "armor_class": 13, "challenge": 6.0, "stat_block": "Mammoth (SRD 5.1)", "engraved": "HP 126",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

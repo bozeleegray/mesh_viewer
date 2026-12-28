@@ -85,7 +85,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hippocampus.py",
 #  "items": [
-#   {"id": "detail:hippocampus", "name": "Hippocampus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/hippocampus.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:hippocampus", "name": "Hippocampus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

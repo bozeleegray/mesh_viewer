@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/weretiger.py",
 #  "items": [
-#   {"id": "detail:weretiger", "name": "Weretiger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/weretiger.jpg", "hp": 120, "armor_class": 12, "challenge": 4.0, "stat_block": "Weretiger (SRD 5.1)", "engraved": "HP 120",
+#   {"id": "detail:weretiger", "name": "Weretiger", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 120, "armor_class": 12, "challenge": 4.0, "stat_block": "Weretiger (SRD 5.1)", "engraved": "HP 120",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

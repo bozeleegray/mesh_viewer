@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/abominable_yeti.py",
 #  "items": [
-#   {"id": "detail:abominable_yeti", "name": "Abominable Yeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "preview": "dnd-minis/previews/detail/abominable_yeti.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:abominable_yeti", "name": "Abominable Yeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 46.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

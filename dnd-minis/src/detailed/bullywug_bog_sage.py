@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bullywug_bog_sage.py",
 #  "items": [
-#   {"id": "detail:bullywug_bog_sage", "name": "Bullywug Bog Sage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.6, "preview": "dnd-minis/previews/detail/bullywug_bog_sage.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:bullywug_bog_sage", "name": "Bullywug Bog Sage", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.6, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/sleipnir.py",
 #  "items": [
-#   {"id": "detail:sleipnir", "name": "Sleipnir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/sleipnir.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:sleipnir", "name": "Sleipnir", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

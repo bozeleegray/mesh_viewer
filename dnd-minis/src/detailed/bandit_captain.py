@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bandit_captain.py",
 #  "items": [
-#   {"id": "detail:bandit_captain", "name": "Bandit Captain", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/bandit_captain.jpg", "hp": 65, "armor_class": 15, "challenge": 2.0, "stat_block": "Bandit Captain (SRD 5.1)", "engraved": "HP 65",
+#   {"id": "detail:bandit_captain", "name": "Bandit Captain", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 65, "armor_class": 15, "challenge": 2.0, "stat_block": "Bandit Captain (SRD 5.1)", "engraved": "HP 65",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
