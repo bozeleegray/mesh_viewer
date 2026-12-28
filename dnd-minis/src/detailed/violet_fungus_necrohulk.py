@@ -25,7 +25,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/violet_fungus_necrohulk.py",
 #  "items": [
-#   {"id": "detail:violet_fungus_necrohulk", "name": "Violet Fungus Necrohulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 53.1, "preview": "dnd-minis/previews/detail/violet_fungus_necrohulk.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:violet_fungus_necrohulk", "name": "Violet Fungus Necrohulk", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 53.1, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

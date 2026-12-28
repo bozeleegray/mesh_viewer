@@ -6,7 +6,8 @@
     python build_detail.py --no-render ooze
 
 The base underside is engraved with the name and hit points (detailkit/engrave.py).
-STLs go to ../stl/detail/<key>.stl (git-ignored) with <key>.tags.json ID tags beside them (tagging.py); four-view sheets to ../previews/detail/<key>.jpg.
+STLs go to ../stl/detail/<key>.stl (git-ignored) with <key>.tags.json ID tags beside them (tagging.py); four-view sheets to ../previews/detail/<key>.jpg,
+or ../previews/rust/<key>.jpg (git-ignored) for a model written in Rust.
 Exits with status 1 if any model fails validation.
 """
 import argparse
@@ -16,14 +17,18 @@ import os
 import sys
 import time
 
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import cloud  # noqa: E402
+if __name__ == "__main__":
+    cloud.no_builds()  # before the packages below are asked for
+
+import numpy as np  # noqa: E402
 
 from detailkit import config  # noqa: E402
 from detailkit.bases import base_dims  # noqa: E402
 from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, HP, add_arguments, engrave  # noqa: E402
+from detailkit import rustmodel  # noqa: E402
 from detailkit.render4 import four_view_sheet  # noqa: E402
 from detailkit.validate import to_trimesh, validate  # noqa: E402
 import embedded  # noqa: E402
@@ -58,6 +63,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "crawling_claw": "detailed.crawling_claw",
           "swarm_of_stirges": "detailed.swarm_of_stirges",
           "swarm_of_bats": "detailed.swarm_of_bats",
+          "swarm_of_ravens": "detailed.swarm_of_ravens",
           "swarm_of_venomous_snakes": "detailed.swarm_of_venomous_snakes",
           "wendigo": "detailed.wendigo",
           "death_knight": "detailed.death_knight",
@@ -89,13 +95,36 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "beekeeper": "detailed.beekeeper",
           "dove_keeper": "detailed.dove_keeper",
           "rice_farmer": "detailed.rice_farmer",
-          "miner": "detailed.miner", "goblin_minion": "detailed.goblin_minion", "vulture": "detailed.vulture",
+          "miner": "detailed.miner", "goblin_minion": "detailed.goblin_minion", "vulture": "detailed.vulture", "eagle": "detailed.eagle",
           "alchemist": "detailed.alchemist",
           "ferryman": "detailed.ferryman",
           "potter": "detailed.potter",
           "ice_fisher": "detailed.ice_fisher",
+          "snow_block_builder": "detailed.snow_block_builder",
+          "dockhand": "detailed.dockhand",
+          "rope_maker": "detailed.rope_maker",
           "baker": "detailed.baker",
+          "shopkeeper": "detailed.shopkeeper",
+          "ship_chandler": "detailed.ship_chandler",
+          "fishmonger": "detailed.fishmonger",
+          "midwife": "detailed.midwife",
+          "goatherd": "detailed.goatherd",
+          "umbrella_maker": "detailed.umbrella_maker",
+          "sword_master": "detailed.sword_master",
+          "moon_priestess": "detailed.moon_priestess",
+          "lift_operator": "detailed.lift_operator",
+          "miller": "detailed.miller",
+          "sauna_keeper": "detailed.sauna_keeper",
+          "village_chaplain": "detailed.village_chaplain",
+          "bishop": "detailed.bishop",
+          "bell_ringer": "detailed.bell_ringer",
+          "retired_sailor": "detailed.retired_sailor",
+          "harbor_master": "detailed.harbor_master",
+          "swineherd": "detailed.swineherd",
+          "stonemason": "detailed.stonemason",
           "gem_cutter": "detailed.gem_cutter",
+          "crystal_tender": "detailed.crystal_tender",
+          "duergar_runesmith": "detailed.duergar_runesmith",
           "cooper": "detailed.cooper", "librarian": "detailed.librarian", "baboon": "detailed.baboon",
           "hedge_witch": "detailed.hedge_witch",
           "drow_tutor": "detailed.drow_tutor",
@@ -109,7 +138,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "jaguar_warrior": "detailed.jaguar_warrior",
           "eagle_hunter": "detailed.eagle_hunter",
           "camp_cook": "detailed.camp_cook",
-          "tiger": "detailed.tiger", "butcher": "detailed.butcher",
+          "tiger": "detailed.tiger", "butcher": "detailed.butcher", "saddler": "detailed.saddler", "butler": "detailed.butler",
           "carpet_seller": "detailed.carpet_seller", "owl": "detailed.owl", "raven": "detailed.raven",
           "water_carrier": "detailed.water_carrier", "polar_bear": "detailed.polar_bear",
           "tatzelwurm": "detailed.tatzelwurm",
@@ -337,6 +366,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "wyvern": "detailed.wyvern",
           "ettin": "detailed.ettin",
           "hill_giant": "detailed.hill_giant",
+          "cyclops_sentry": "detailed.cyclops_sentry",
           "onyudo": "detailed.onyudo",
           "chimera": "detailed.chimera",
           "hydra": "detailed.hydra",
@@ -470,7 +500,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "vampire_spawn": "detailed.vampire_spawn",
           "ogre_zombie": "detailed.ogre_zombie",
           "specter": "detailed.specter",
-          "sprite": "detailed.sprite",
+          "sprite": "detailed.sprite", "spy": "detailed.spy",
           "planetar": "detailed.planetar",
           "incubus": "detailed.incubus",
           "succubus": "detailed.succubus",
@@ -615,6 +645,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "assassin": "detailed.assassin",
           "cloud_giant": "detailed.cloud_giant",
           "swarm_of_rats": "detailed.swarm_of_rats",
+          "swarm_of_piranhas": "detailed.swarm_of_piranhas",
           "swarm_of_insects": "detailed.swarm_of_insects",
           "air_elemental": "detailed.air_elemental", "earth_elemental": "detailed.earth_elemental",
           "fire_elemental": "detailed.fire_elemental", "water_elemental": "detailed.water_elemental",
@@ -627,6 +658,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "town_guard_halberd": "detailed.town_guard_halberd", "guard_captain": "detailed.guard_captain",
           "priestess": "detailed.priestess",
           "town_guard_spear": "detailed.town_guard_spear", "farmer": "detailed.farmer",
+          "horse_line_guard": "detailed.horse_line_guard",
           "merchant": "detailed.merchant",
           "village_elder": "detailed.village_elder", "blacksmith": "detailed.blacksmith", "barmaid": "detailed.barmaid",
           "innkeeper": "detailed.innkeeper", "human_fighter": "detailed.human_fighter",
@@ -683,7 +715,7 @@ def main(argv=None):
         if not ok:
             failed.append(k)
         if not a.no_render:
-            pdir = os.path.join(HERE, "..", "previews", "detail")
+            pdir = rustmodel.preview_dir(os.path.join(HERE, "..", "previews"), "detail", k)
             os.makedirs(pdir, exist_ok=True)
             note = f"{rep['tris']:,} triangles, {meta['diam']:.0f} mm base, {a.quality}{', FDM' if a.fdm else ''}"
             four_view_sheet(m, meta["name"], os.path.join(pdir, f"{k}{suffix}.jpg"), color=meta["color"], note=note)

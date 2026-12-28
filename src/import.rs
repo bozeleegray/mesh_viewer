@@ -340,13 +340,20 @@ fn imports(rel: &str, text: &str) -> Vec<Import> {
     out
 }
 
-/// `detailed.wolf` -> dnd-minis, src, detailed, wolf; dots at the start are relative to the file `rel`.
+/// Packages of dnd-minis/src.
+const PACKAGES: [&str; 4] = ["detailed", "detailkit", "heroes", "village"];
+
+/// `detailed.wolf` -> dnd-minis, src, detailed, wolf; dots at the start are relative to the file `rel`. Programs in
+/// dnd-maps/src (trace_plans.py) load the packages of dnd-minis/src too.
 fn module_path(rel: &str, module: &str) -> Vec<String> {
     let mut path: Vec<String> = rel.split('/').map(String::from).collect();
     path.pop();
     let dots = module.len() - module.trim_start_matches('.').len();
     if dots == 0 {
         path.truncate(2); // dnd-minis/src or dnd-maps/src
+        if module.split('.').next().is_some_and(|m| PACKAGES.contains(&m)) {
+            path = vec!["dnd-minis".into(), "src".into()];
+        }
     } else {
         path.truncate(path.len().saturating_sub(dots - 1));
     }
@@ -417,7 +424,7 @@ fn add_needed(found: &mut BTreeMap<String, Source>, db: &Connection, summary: &m
             candidates.extend(import.names.iter().map(|n| format!("{base}/{n}.py")));
             candidates.retain(|c| exists(c));
             // A package of ours without this module. Other names (numpy, words in a text) are not ours.
-            let ours = import.module.len() > 2 && matches!(import.module[2].as_str(), "detailed" | "detailkit" | "heroes" | "village");
+            let ours = import.module.len() > 2 && PACKAGES.contains(&import.module[2].as_str());
             if ours && import.module.len() > 3 && !exists(&format!("{base}.py")) && !exists(&init) {
                 missing.insert(format!("{base}.py"));
             } else if ours && import.module.len() == 3 {
@@ -764,6 +771,7 @@ fn import(paths: &[PathBuf], catalog: &Path, base: Option<&Path>, progress: &(dy
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::previews::Picture;
     use crate::catalog::Catalog;
 
     struct Dir(PathBuf);
@@ -876,6 +884,17 @@ mod tests {
     }
 
     #[test]
+    fn modules_of_the_other_folder() {
+        let of = |rel: &str, text: &str| imports(rel, text).iter().map(|i| i.module.join("/")).collect::<Vec<_>>();
+        let text = "    from village.buildings import BUILDINGS\n    from detailkit import config\nimport artkit\nfrom maplib.x import y\n";
+        assert_eq!(
+            of("dnd-maps/src/trace_plans.py", text),
+            ["dnd-minis/src/village/buildings", "dnd-minis/src/detailkit", "dnd-maps/src/artkit", "dnd-maps/src/maplib/x"]
+        );
+        assert_eq!(of("dnd-minis/src/village/a.py", "from .b import c\nfrom detailed import d\n"), ["dnd-minis/src/village/b", "dnd-minis/src/detailed"]);
+    }
+
+    #[test]
     fn a_file_on_its_own() {
         let d = Dir::new("alone");
         tree(&d);
@@ -905,7 +924,18 @@ mod tests {
         let monk = "# /// mesh_viewer\n# {\"path\": \"dnd-minis/src/heroes/classes/monk.py\", \"class\": {\"key\": \"monk\", \"name\": \"Monk\"}}\n# ///\n";
         let s = d.run(&[d.write("monk.py", monk)]).unwrap();
         assert_eq!(s.added, ["Half-Elf Monk"]);
-        assert!(d.open().index_of("heroes:half_elf_monk").is_some());
+        let model = |id| {
+            let c = d.open();
+            c.items[c.index_of(id).unwrap()].model.clone()
+        };
+        assert_eq!(model("heroes:half_elf_monk"), None);
+        // Drawn by this program once both the race and the class are handed to Rust.
+        let elf = "# /// mesh_viewer\n# {\"path\": \"dnd-minis/src/heroes/races/half_elf.py\", \"race\": {\"key\": \"half_elf\", \"name\": \"Half-Elf\"}}\n# ///\n";
+        d.run(&[d.write("half_elf.py", &format!("class HalfElf:\n    RUST = True\n    COLOR = (1, 2, 3)\n\n{elf}"))]).unwrap();
+        assert_eq!(model("heroes:half_elf_monk"), None);
+        d.run(&[d.write("monk.py", &format!("class Monk:\n    RUST = True\n\n{monk}"))]).unwrap();
+        assert_eq!(model("heroes:half_elf_monk"), Some(("hero-half_elf_monk".to_string(), [1, 2, 3])));
+        assert_eq!(model("heroes:half_elf_bard"), None);
     }
 
     #[test]
@@ -931,7 +961,11 @@ mod tests {
         let db = crate::catalog::open_index(&c.index).unwrap();
         for it in &c.items {
             assert!(it.values("environment").next().is_some(), "{} has no environment", it.id);
-            assert!(read_file(&db, it.preview.as_deref().unwrap_or_else(|| panic!("{} has no preview", it.id))).is_ok());
+            match it.picture() {
+                Some(Picture::Stored(p)) => assert!(read_file(&db, p).is_ok(), "{p}"),
+                Some(Picture::Model(..)) => {}
+                None => panic!("{} has no picture", it.id),
+            }
         }
         let copy = d.0.join("copy.sqlite");
         let wolf = repo.join("dnd-minis/src/detailed/wolf.py");

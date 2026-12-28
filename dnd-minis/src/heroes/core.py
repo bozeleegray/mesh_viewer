@@ -125,6 +125,7 @@ class RaceKit:
     """Defaults for a race: a human-proportioned, human-headed biped. Race modules subclass this."""
     KEY = "race"
     NAME = "Race"
+    RUST = False         # True: its parts are in dnd-models/src/heroes/races/, and the file has only the data below
     BODY = {}
     FLAGS = ()           # e.g. "tail", "wings", "shell", "no_cloak", "horns", "taur", "four_arms"
     FEET = None          # None: the class's footwear; else "bare", "paw", "hoof", "talon", "webbed"
@@ -173,6 +174,7 @@ class ClassKit:
     """Defaults for a class. Class modules subclass this."""
     KEY = "class"
     NAME = "Class"
+    RUST = False          # True: also in dnd-models/src/heroes/classes/; this one dresses the races that are still in Python
     FLAGS = ()
     HEADGEAR = ("none",)  # preferred headgear kinds, first one the race can wear wins
     BASE = "flagstone"

@@ -1,9 +1,9 @@
 //! Lofted bodies, cords, muscles and hair locks (`detailed/loft.py`), and the gripping fist, ground relief and finish of
 //! figures built from them (`detailed/figkit.py`).
 use crate::bases::{base_dims, bevel_base};
-use crate::geom::{basis, linspace, tangents, v, M3, UP, V3};
+use crate::geom::{M3, UP, V3, basis, linspace, tangents, v};
 use crate::mesh::largest;
-use crate::sdf::{Cone, Ellipsoid, Field, Func, Prim};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, add};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -15,6 +15,16 @@ pub fn round(c: V3, r: f64) -> Row {
     (c, r, r, r)
 }
 
+/// A place on the center line of a `Loft`: center, side, up, tangent, and the radii (half width, above, below).
+pub struct Station {
+    pub c: V3,
+    pub s: V3,
+    pub u: V3,
+    pub t: V3,
+    pub r: V3,
+}
+
+#[derive(Clone)]
 /// Tube round a smooth center line with an egg-shaped section, closed by round caps.
 pub struct Loft {
     /// Center, side, up, tangent.
@@ -45,7 +55,8 @@ impl Loft {
         let at = |u: f64, k: usize| {
             let (i, t) = (u as usize, u.fract());
             let [a, b, c, d] = [0, 1, 2, 3].map(|j| row(i + j, k));
-            (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t)) * 0.5
+            (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t))
+                * 0.5
         };
         let u: Vec<f64> = linspace(0.0, (m - 1) as f64 - 1e-9, n).collect();
         let c: Vec<V3> = u.iter().map(|&u| at(u, 0)).collect();
@@ -70,6 +81,42 @@ impl Loft {
     /// it, as a fraction of the thickness.
     pub fn blade(self, strand: f64) -> Loft {
         Loft { blade: Some(strand), ..self }
+    }
+    /// The loft in runs of m segments, so that each one's box holds only the points near it.
+    pub fn pieces(self, m: usize) -> Vec<Op> {
+        let n = self.line.len();
+        let run = |i: usize| {
+            let j = (i + m + 1).min(n);
+            add(Loft { line: self.line[i..j].to_vec(), size: self.size[i..j].to_vec(), ..self }, 0.0)
+        };
+        (0..n - 1).step_by(m).map(run).collect()
+    }
+    /// The same line with its 'above' turned to `up(i, above at i - 1)` at sample i.
+    pub fn roll(mut self, up: impl Fn(usize, V3) -> V3) -> Loft {
+        let mut last = V3::default();
+        for (i, [_, s, u, t]) in self.line.iter_mut().enumerate() {
+            let w = up(i, last);
+            *u = (w - *t * w.dot(*t)).unit();
+            (*s, last) = (t.cross(*u), *u);
+        }
+        self
+    }
+    /// The station at t in 0..1.
+    pub fn station(&self, t: f64) -> Station {
+        let q = t.clamp(0.0, 1.0) * (self.line.len() - 1) as f64;
+        let i = (q as usize).min(self.line.len() - 2);
+        let w = q - i as f64;
+        let [c, s, u, t] = [0, 1, 2, 3].map(|k| self.line[i][k].lerp(self.line[i + 1][k], w));
+        Station { c, s, u, t, r: self.size[i].lerp(self.size[i + 1], w) }
+    }
+    /// Point `out` beyond the surface at t, `ang` degrees round from the top on the side whose x has the sign of sx.
+    pub fn surf(&self, t: f64, ang: f64, sx: f64, out: f64) -> V3 {
+        let q = self.station(t);
+        let (sin, cos) = ang.to_radians().sin_cos();
+        let s = if q.s[0] * sx < 0.0 { -q.s } else { q.s };
+        let h = if ang <= 90.0 { q.r[1] } else { q.r[2] };
+        let n = (s * (sin / q.r[0]) + q.u * (cos / h)).unit();
+        q.c + s * (sin * q.r[0]) + q.u * (cos * h) + n * out
     }
 }
 
@@ -105,11 +152,7 @@ impl Prim for Loft {
         let k0 = v(s / ra, u / rb, q / rc).len();
         let k1 = v(s / (ra * ra), u / (rb * rb), q / (rc * rc)).len() + 1e-6;
         // on the axis k0 (k0 - 1) / k1 tends to 0: use the smaller radius there
-        if k0 < 0.25 {
-            -0.75 * ra.min(rb)
-        } else {
-            k0 * (k0 - 1.0) / k1
-        }
+        if k0 < 0.25 { -0.75 * ra.min(rb) } else { k0 * (k0 - 1.0) / k1 }
     }
 }
 
@@ -118,6 +161,41 @@ pub fn cord(pts: &[V3], rs: &[f64]) -> Loft {
     assert_eq!(pts.len(), rs.len());
     let rows: Vec<Row> = pts.iter().zip(rs).map(|(&p, &r)| round(p, r)).collect();
     Loft::free(&rows, 2 * pts.len()).cap(1.0)
+}
+
+/// `cord`, never thinner than 1.05 mm on FDM.
+pub fn tube(cfg: &Cfg, pts: &[V3], rs: &[f64]) -> impl Prim + 'static {
+    let cfg = *cfg;
+    cord(pts, &rs.iter().copied().map(|r| cfg.pick(r, r.max(0.53))).collect::<Vec<_>>())
+}
+
+/// Flat strip of cloth, half thickness t, through rows of (x, y, z, half width).
+pub fn band(cfg: &Cfg, rows: &[(V3, f64)], side: V3, t: f64) -> Loft {
+    let t = cfg.pick(t, 0.4);
+    Loft::new(&rows.iter().map(|&(q, w)| (q, t, w.max(t), w.max(t))).collect::<Vec<_>>(), side, 4 * rows.len()).blade(0.0)
+}
+
+/// Catmull-Rom curve through the points in n samples.
+pub fn curve(pts: &[V3], n: usize) -> Vec<V3> {
+    let m = pts.len();
+    let p = [&[pts[0] * 2.0 - pts[1]], pts, &[pts[m - 1] * 2.0 - pts[m - 2]]].concat();
+    let at = |u: f64| {
+        let (i, t) = (u as usize, u.fract());
+        let [a, b, c, d] = [0, 1, 2, 3].map(|k| p[i + k]);
+        (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * t * t + (b * 3.0 - a - c * 3.0 + d) * t.powi(3)) * 0.5
+    };
+    linspace(0.0, (m - 1) as f64 - 1e-9, n).map(at).collect()
+}
+
+/// Flat vane of a feather from p0 to p1, half width w across `side`, half thickness th, bowed by sag along nrm.
+#[allow(clippy::too_many_arguments)]
+pub fn vane(p0: V3, p1: V3, w: f64, side: V3, th: f64, sag: f64, nrm: V3, tip: f64, n: usize) -> Loft {
+    let row = |t: f64| {
+        let end = if t < 0.75 { 1.0 } else { 1.0 - (1.0 - tip) * ((t - 0.75) / 0.25).powi(2) };
+        let q = (w * (0.6 + 0.4 * (t / 0.3).min(1.0)) * end).max(th);
+        (p0 + (p1 - p0) * t + nrm * (sag * 4.0 * t * (1.0 - t)), th * (1.0 - 0.15 * t), q, q)
+    };
+    Loft::new(&linspace(0.0, 1.0, 7).map(row).collect::<Vec<_>>(), side, n).blade(0.0)
 }
 
 /// Muscle belly between two points: an ellipsoid along a-b, ra wide and rb deep, its half length `k0` of the distance.
@@ -131,15 +209,25 @@ pub fn muscle(a: V3, b: V3, ra: f64, rb: f64, k0: f64) -> Ellipsoid {
 /// the root, t its half thickness. `side` is the direction it is broad in, `wob` how far it waves.
 #[allow(clippy::too_many_arguments)]
 pub fn lock(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, wob: f64) -> Loft {
+    lock_of(cfg, (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47)), p0, d0, len, w, side, bend, 11, wob)
+}
+
+/// A thinner lock with a blunter tip, as `lock`; n: points along it.
+#[allow(clippy::too_many_arguments)]
+pub fn thin_lock(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, n: usize, wob: f64) -> Loft {
+    lock_of(cfg, (t.max(cfg.pick(0.32, 0.5)), cfg.pick(0.29, 0.48)), p0, d0, len, w, side, bend, n, wob)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn lock_of(cfg: &Cfg, (t, tip): (f64, f64), p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, n: usize, wob: f64) -> Loft {
     let (d0, bend, side) = (d0.unit(), bend.unit(), side.unit());
-    let (t, tip) = (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47));
     let row = |u: f64| {
         let p = p0 + (d0 * (u - 0.45 * u * u) + bend * (0.6 * u * u) + side * (wob * (1.9 * PI * u).sin())) * len;
         let wide = if u < 0.35 { 0.75 + 0.75 * u } else { 1.0 - ((u - 0.35) / 0.65).powf(1.5) };
         let hw = tip.max(w * wide);
         (p, tip.max(t * (1.0 - 0.45 * u * u)), hw, hw)
     };
-    Loft::new(&linspace(0.0, 1.0, 8).map(row).collect::<Vec<_>>(), side, 11).blade(cfg.pick(0.17, 0.0))
+    Loft::new(&linspace(0.0, 1.0, 8).map(row).collect::<Vec<_>>(), side, n).blade(cfg.pick(0.17, 0.0))
 }
 
 /// Fist round a bar of radius rh through c. back: from the bar to the back of the hand; turn: side the fingers come round
@@ -161,7 +249,8 @@ pub fn grip(cfg: &Cfg, f: &mut Field, c: V3, axis: V3, back: V3, rh: f64, s: f64
         }
     }
     let z = 1.75 * s;
-    let thumb = [pt(-20.0, z * 0.6, r + 0.2 * s), pt(-75.0, z * 0.95, r), pt(-135.0, z * 0.85, r), pt(-180.0, z * 0.7, r + 0.35 * s)];
+    let thumb =
+        [pt(-20.0, z * 0.6, r + 0.2 * s), pt(-75.0, z * 0.95, r), pt(-135.0, z * 0.85, r), pt(-180.0, z * 0.7, r + 0.35 * s)];
     f.add(cord(&thumb, &[0.8 * s, 0.75 * s, 0.68 * s, 0.6 * s]), 0.12);
     c + back * (rh + s)
 }

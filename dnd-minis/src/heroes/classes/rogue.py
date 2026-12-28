@@ -59,6 +59,7 @@ def hood_parts(J, P, ear_holes=False):
 class Rogue(ClassKit):
     KEY = "rogue"
     NAME = "Rogue"
+    RUST = True
     HEADGEAR = ("hood", "none")
     BASE = "earth"
     TAGS = TAGS

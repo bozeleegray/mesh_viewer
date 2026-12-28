@@ -1,8 +1,9 @@
 # D&D models in Rust
 
 Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
-`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate, tag and render the result as before. Mesh Viewer contains
-this crate and runs it as `mesh_viewer --dnd-model`, so its users need no Rust.
+`dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate and tag the result as before. Mesh Viewer contains
+this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`), and the Python
+programs run it as `mesh_viewer --dnd-model`, so its users need no Rust.
 
 Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
 compiles the Manifold library.
@@ -28,25 +29,50 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md`, look at the preview, and commit it.
+3. Run the checks in `CLAUDE.md` (Claude cloud sessions build no models, see there) and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+   commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
 
 ## Port a model
 
-1. Follow the original step by step: same numbers, same order of operations, same order of random draws.
+Start with the tool; for figures it does the mechanical part of each step:
+
+    python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
+    python3 dnd-models/port.py reduce KEY     # shortens the Python file (--keep-used: keeps the helpers other files import)
+    python3 dnd-models/port.py check KEY ...  # step 4 and 5; not in Claude cloud sessions
+
+1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
+   translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
+   through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
+   kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
+   little for those that are one `Field` of simple parts or a person posed with `human.py`, most of it for those built on
+   arrays of the grid. Three translators read the figure: `py2rs_traced.py` runs it once and notes the type of every
+   expression (`tracetypes.py`), `py2rs_human.py` knows posed people, `py2rs.py` goes by the text alone. The draft with the
+   fewest TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has, with their defaults: add a line
+   when you port one. Where `py2rs.py` guesses the types of a helper's parameters wrong, give them:
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
-   use (`measure_height`; pass the numbers it needs through `Built::info`).
-3. Before removing Python code, search for imports of it. Many figures import helpers from other figures. Leave helpers
-   that Python files still use, and delete a Python kit when nothing imports it any more.
+   use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
+   that would go; `--keep-used` keeps those, with all they use. It also deletes the model's pictures in `dnd-minis/previews/`,
+   which Mesh Viewer draws from now on; by hand, delete them too. Then run `tools/embed_tags.sh`.
+3. Before removing Python code by hand, search for imports of it. Many figures import helpers from other figures. Leave
+   helpers that Python files still use, and delete a Python kit when nothing imports it any more.
 4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:
 
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
+       python3 dnd-models/compare_port.py catalog:KEY               # a baseline figure of catalog.py
 
+   A missing limb can be less than 1 % of a figure with a large base. The program also lists the places where the two
+   surfaces are more than 0.25 mm apart ("far apart"), and so does `port.py check`. They do not fail the check: look at
+   each one, and correct it or say in the pull request why it differs.
+
+   Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
-   file an issue; do not loosen the check.
+   file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
+   fails `single_body`: root it deeper and say so in the pull request.
 
 | Python | Rust |
 |---|---|
@@ -63,7 +89,7 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `np.interp` | `interp` |
 | `np.random.default_rng(seed)`: `uniform`, `normal`, `choice` of one item | `Rng::new(seed)`: same values |
 | `spline(pts, n)` of `undead.py`, `catmull`, `_curve`; `Torus` of `folk.py` | `kits::undead::spline(&pts, n)`; `Ring` (unit axis) |
-| `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `FlatCone` |
+| `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `limb_swell`, `FlatCone` |
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
 | `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
@@ -73,20 +99,109 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 | `folk.py`: dresses, cloth noise, bow, arrows, quiver, rabbits; `strip_along` of `tailor.py` | `kits::garb` |
 | `hunter.build` with another hat; `kobold.py`; `candy.py`; `loft.py`, `figkit.py` | `kits::hunter`; `kits::kobold`; `kits::candy`; `kits::loft` |
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
+| hands, limbs and wings of the Rust mephits (no Python original) | `kits::mephit` |
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
+| `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
+| `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
+| `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
+| `young_dragon.py`: head, horns, eyes, scales; the body, legs, wings, spines and boulder; `wyrmling.py`; `dragon_heads.py` (one head per color) | `kits::dragon`; `kits::true_dragon` (`Spine::along`, `young`, `wyrmling`); `kits::dragon_heads` |
+| `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
+| `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
+| `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
 | `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
-| `vkit.py` (`box`, `cyl`, `rod`, `U`, ...); `steppe_kit.py` | `kits::village`, `kits::steppe` (what the Felt-Making Yard uses) |
+| `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
+| `elemental.py` (`Vortex`, `rock`, `crystal_cluster`, `blade_ops`, `tube_ops`, `groove_cutter`, `CurlSheet`, `Octa`, ...; not `flame_ops`) | `kits::elemental` |
+| `DWARF`; the end of `build` when it is not `on_base` | `kits::dwarf::dwarf`; `kits::common`: `clipped`, `whole`, `parts_over` |
+| `Dress` of `folk.py` with a ragged hem, a turn or a hollow; `_chela` of `giant_crab.py`; `eagle_head_ops`, `talon_ops`, `feather_wing_ops` of `griffon.py` | `kits::garb::Gown`; `kits::arthro::chela`; `kits::griffon` |
+| `mail_texture` of `tailor.py`; `rng.choice(n, size, replace=False)`; `rng.permutation(n)` | `kits::garb::mail`; `Rng::sample`; `Rng::permutation` |
+| `Facet` of `galeb_duhr.py`; a kobold on something else than level ground (`pose["ground"]`) | `kits::prims::Stone`; `kits::kobold::build_on` |
+| `vkit.py`: `box`, `cyl`, `rod`, `U`, `D`, `hull`, `make_room`, ...; `_clip`; `scipy.spatial.Voronoi`; `CrossSection.bounds` | `kits::village`: `bx`, `cyl`, `rod`, `union`, `diff`, `hull`, `make_room`; `clip`; `voronoi`; `section_bounds` |
+| `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
+| `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
+| `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
+| `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
+| figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
+| `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
+| `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai` (`Cloth::torn` for cloth with relief and holes, `ik`); the module of `kits::monster` with the name of the Python file |
+| robes, bare legs, arms and hands of `yokai_kit.py`, `rusalka.py`, `tengu.py` (`robe`, `seam`, `leg`, `open_end`, `_folded`, `_feather`) | `kits::robed` |
+| `_bone`, `_hand`, `_ribs` of `hone_onna.py`; `_skull`, `on_skull` of `skeleton_mage.py` | `kits::boned` |
+| `_path`, `_muscle`, `leg` of `balor_demon.py`; `fold_path` of `cultist.py`; a `Loft` whose rows give their own 'above' | `kits::fiend`: `path`, `muscle`, `goat_leg`; `kits::human::fold_path`; `Loft::roll` |
+| `shell`, `dome`, `lap`, `rim`, `_finger` of `death_knight.py` (plate armor); `bandit_kit.head_ops` without a rig | `kits::plate`; `kits::bandit::head_at` |
+| `distance_transform_edt`, `binary_fill_holes`; `_thicken` of `inugami.py`, `_tidy` of `nuckelavee.py` | `kits::edt`: `edt`, `thicken`, `close_open` |
+| `wulver.Rock`, `bean_nighe.Sleeve`; the convex hull of a few points as a part | `kits::parts`: `Boulder`, `TwistSleeve`, `hull` |
+| `kelpie.Loft`; `head_ops` of `hippocampus.py` | `kits::steed`: `Skin`, `neighing_head` |
+| `loft.py`: `Loft` with `blade`, `curve`; `figkit.feather` | `kits::loft`: `Loft::blade`, `curve`, `vane` |
+| `CubicSpline`; `PchipInterpolator(...)(t, 1)`; `rng.choice(n, p=...)`; `L.R.T @ (p - L.c)` | `kits::monster::num::Cubic`; `Pchip::slope`; `Rng::weighted`; `Local::inv` |
+| `horse_ops` of `horse.py`; `_scales` of `spirit_naga.py`; `branch` of `treant.py` | `kits::horse::whole_horse`; `kits::serpent`; `kits::foliage` |
+| `wrap_ops`, `strip_ops`, `tilt` of `mummy.py`; the ogre's head of `ogre.py`; flattened, keeled limb segments (`mezzoloth.py`) | `kits::linen`; `kits::ogre`; `kits::arthro::jointed_plated` |
+| parts of a skeleton (`pelvis_ops`, `femur_ops`, `foot_ops`, `bone_grip_ops`, ... of `undead.py`), whole legs, arms and trunk | `kits::anatomy`; `kits::skeleton` (`ribcage_with` for another shoulder blade) |
+| `rf` of `undead.py`: 0.04 mm more than `config.r_feature`. Look at which of the two a function means by `rf` | `kits::monster::undead::rf(cfg, r)` |
+| the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
+| `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
+| an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
+| a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop) | `kits::folk::wide_sleeve` |
+| bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
+| `Swept` (a body with relief that follows its spine) and `Sheet` (a web with folds and veins) of `stirge.py`, `darkmantle.py` | `kits::skin`: `Swept`, `Web` |
+| `_bone` and the carcass of the scavenging dogs; `priestess.face_ops`; `spine_coords` with another up; single plated segments, a leg that stands on the ground | `kits::wolf`: `long_bone`, `carcass`; `kits::pose::gentle_face`; `kits::monster::spinefur::spine_coords_up`; `kits::arthro`: `plated`, `jointed_shells`, `standing_leg` |
+| gilled caps, toadstools growing out of a surface, bracket fungi, a cavern floor; a goblin's head that winces, stares or grins | `kits::fungus`; `kits::goblin` |
+| a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
+| a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
+| a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
+| arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
+| a whole snake with keeled scales, belly plates and an adder's zigzag; axes of a paw or head from the way it points, for Rust figures (no Python original) | `kits::serpent::Serpent`; `kits::place::facing` |
+| a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai::grip` |
+| the scaled serpent body of `lindworm.py`; `jar` of `ammit.py` | `kits::wetland`: `Hide`, `Part`; `kits::nile::jar` |
+| an arrow standing in something, dressed stones (`knight.py`); dense cloth and the crossbow of `assassin.py`; turned cylinders, rings and a hand with set curls (`beacon_keeper.py`) | `kits::courtly`: `arrow`, `block`; `Sheet`, `crossbow`; `cyl`, `ring`, `hand` |
+| `boulder` of random planes; `_crack` along a surface; `_skull` of `skeleton_mage.py`; a helmet with a nasal | `kits::sculpt::boulder`; `kits::elemental::crack`; `kits::undead::speaking_skull`; `kits::pose::nasal_helm` |
+| plates, limbs and gears of the modrons (`modron_monodrone.py`); hooves and leaves of `satyr.py`; head, hair, hand and sleeve of `rusalka.py`; body, relief and fins as one skin along a spine (Hippocampus, Onamazu) | `kits::modron`; `kits::satyr`; `kits::robed`; `kits::swept` |
+| closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
+| `Worm`, `sword_ops`, `helm_ops` of `grick.py`; `bullywug.py`; `scimitar_ops` of `goblin_scimitar.py`; `_helmet` of `dire_worg.py` | `kits::grick`; `kits::monster::bullywug`; `kits::scimitar`; `kits::monster::parts::dented_helmet` |
+| head and paws of `black_shuck.py`; `ChitinBody`, `_eye`, `_stalk`, `_dir`, `_surf` of `beholder.py` | `kits::monster::black_shuck`; `kits::monster::beholder` |
+| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
+| `limb_regions` of `bodyfur.py`; `gaussian_filter(..., truncate=t)`; `np.nonzero(np.abs(f.d) < band)` | `kits::fur::limb_regions`; `Field::blur_cut`; `f.ripple(band, ..)`, `f.near_surface(band)` |
+| `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
+| `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
+| bony arms, slender hands and hanging sleeves of the robed yokai; `_feather` and rocky ground of `tengu.py`, maple leaf; `Skin` of `amabie.py` | `kits::thin_arms`; `kits::monster::yokai`; `kits::monster::loft` (`Skin`, `row`) |
+| the body of `faerie_dragon.py` and `pseudodragon.py`; `lizardfolk.py`; `bugbear.py`: head, arms, hands, feet, morningstar | `kits::monster::small_dragon`; `kits::monster::lizardfolk`; `kits::monster::bugbear` |
+| `_ribbon`, `_rope`, `_inside` of `scarecrow.py`; `sword_ops` of `grick.py`, `_lantern` of `rug_of_smothering.py` | `kits::strips`; `kits::litter` |
+| a part turned, moved or stretched (`Flat` of `sobek.py`); `_in` of `bulette.py`; a grooved flat strap | `kits::prims`: `Posed`, `Stretched`, `within`, `Strap` |
+| `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
+| `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
+| `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py` and `surface.py`; `humanoid.py`; skull, skeleton, sword, bow, round shield | `kits::baseline::Shapes`; `kits::node`; `kits::humanoid`; `kits::skull`. Name the model `baseline_KEY` |
+| a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
+| `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
+| the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
+| `goblin_scimitar.py`: head, sinewy limbs, clawed hands and feet, wraps; the head, skin and scutes of `lizardfolk.py` | `kits::skirmisher`; `kits::lizard` |
+| `giant_frog.py`: webbed feet, legs along a line; parts of `mushhushshu.py` that other figures use | `kits::monster::frog`; `kits::monster::mushhushshu` |
+| `band`, `tube`, `hand` of `la_llorona.py`; the plank floor of `domovoi.py`; a boulder cut by planes | `kits::loft`: `band`, `tube`; `kits::thin_arms::long_hand`; `kits::parts`: `plank_floor`, `Boulder::faceted` |
+| `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
+| a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
+| `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
+| `palisade.py` (`_strip`, `_wall_run`, `_leaf`, `_skull`, `_torch`, `_drop_bar`, `_walk`; the gate's `_log` stays in Python for `swamp_palisade.py`); `carpenter.py` (`_ell`, `_earth`) | `kits::palisade`; `kits::carpenter` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
-Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`, `shuffle`), k-d trees
-(`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
+Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
+(`kits::common::nearest` looks at every point), Gaussian filter.
 
-**Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
-`headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when
-both of its halves are ported.
+**Heroes** (`src/heroes/`) are combinations of a race and a class; the model of a pair has the key `hero-RACE_CLASS`.
+
+- `classes/`: all 13 classes. `races/`: 47 of the 69 races. `port_status.py 7` lists the races still in Python.
+- `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
+  `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+- The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
+- The Python classes say `RUST = True` too, but keep their code: they dress the races that are still in Python. Change an
+  outfit in both places. Once the last race is ported, delete that code, `parts.py`, `headgear.py` and most of `core.py`.
+- A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
+
+To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,
+reduce its Python file as in `races/elf.py`, delete its pictures in `dnd-minis/previews/heroes/` and compare it in every class:
+`python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft`.
 
 ## Groups
 

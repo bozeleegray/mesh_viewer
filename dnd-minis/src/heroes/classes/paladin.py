@@ -78,6 +78,7 @@ def heater_cross(f, c, nrm, up_hint, size=1.0):
 class Paladin(ClassKit):
     KEY = "paladin"
     NAME = "Paladin"
+    RUST = True
     HEADGEAR = ("none",)
     BASE = "flagstone"
     TAGS = TAGS

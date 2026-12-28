@@ -19,46 +19,32 @@ hanging feathering behind the forearms (over a feathering volume) and on the bre
 the neck ruff, chest bib and swept-back cheek ruff. A bushy, straight-hanging tail brush reaching the
 hocks, its long locks parted by shallow V grooves that twist slightly down the tail and converge on
 the pointed tip. Earth-and-pebble base with grass tufts."""
-import math
-
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Sphere, field_from_ops, frame, rot_matrix
-from detailed.bugbear import LockFur, _seg_ell, first_hit
-from detailed.canine import FlatCone, _n, _tip, fur_pass, paw_frame, surface_details
-from detailed.membrane import polyline
+from detailed.bugbear import _seg_ell
+from detailed.canine import FlatCone, _n, _tip, paw_frame
 from detailed.parts import bezier_tube_ops
+from detailkit import config
+from detailkit import rustmodel
+from detailkit.sdf import Cone, Ellipsoid, Sphere, rot_matrix
 
 META = {"name": "Wolf", "diam": 25.0, "size": "M", "height": 19.0, "color": (162, 156, 146)}
 TAGS = {"category": "monster", "race": "wolf", "creature_type": "beast", "role": "animal",
         "weapons": [], "gear": [], "armor": "none", "features": ["snarl", "fur", "claws", "tail"],
         "pose": "stalking"}
-HEAD_TOP = None
+INFO = {}
 
 
+def build():
+    return rustmodel.build("wolf", INFO)  # dnd-models/src/models/wolf.rs
+
+
+# used by other figures
 def lerp(a, b, t):
     a = np.asarray(a, float)
     return a + (np.asarray(b, float) - a) * t
 
 
-# ------------------------------------------------------------------ skeleton
-def skeleton(H):
-    g = H + 0.15  # paw soles sit just into the textured ground
-    S = {"g": g}
-    S["head_c"] = np.array([0.4, -6.0, g + 16.0])
-    S["head_R"] = rot_matrix(-10.0, 0.0, 12.0)
-    # legs: front = point of shoulder, elbow, carpus, paw; hind = hip, stifle, hock, paw.
-    # The chest is narrow, so the legs stand close together under it (x ~ +-1.5).
-    S["rf"] = [(-1.55, -4.1, g + 11.2), (-1.5, -2.5, g + 8.1), (-1.5, -3.0, g + 2.3), (-1.5, -3.55, g + 0.85)]
-    S["lf"] = [(1.55, -4.1, g + 11.2), (1.65, -2.9, g + 8.1), (1.7, -5.0, g + 5.7), (1.7, -4.75, g + 4.25)]
-    S["lh"] = [(1.55, 6.0, g + 11.6), (1.75, 4.0, g + 7.5), (1.7, 7.3, g + 3.75), (1.65, 6.75, g + 0.85)]
-    S["rh"] = [(-1.55, 6.0, g + 11.6), (-1.75, 4.6, g + 7.2), (-1.7, 8.25, g + 3.9), (-1.7, 8.5, g + 1.0)]
-    return S
-
-
-# ------------------------------------------------------------------ legs
 def foreleg_ops(J):
     """Upper arm, point of elbow, forearm with its muscle belly, flat carpus with the carpal pad on the
     back, and a short sloping pastern. No joint spheres: the segments blend smoothly."""
@@ -124,7 +110,6 @@ def paw_ops(c, f, u, s=1.0, front=True, side=1, pads=False):
     return body, det
 
 
-# ------------------------------------------------------------------ head
 def head_ops(c, R, s=1.0, w=0.9, mh=0.92, jaw_open=22.0, stretch=0.16):
     """Long wedge-shaped snarling wolf head, after canine.head_ops: narrower skull, a flat forehead that
     drops in a defined stop to the muzzle bridge, and the muzzle stretched forward (every point ahead of
@@ -224,158 +209,15 @@ def ear_ops(c, R, s=1.0):
     return ops
 
 
-# ------------------------------------------------------------------ build
-def build(seed=21, body_only=False, coat=1.0, ruff=1.0):
-    """body_only: return just the figure (no base or ground), for reuse at other scales.
-    coat: multiplier on the lock size and tier depth of the body coat, ruff, bib, breeches and tail (a
-    shaggier winter coat above 1); ruff: multiplier on the ruff mass and the reach of its long fur.
-    The defaults give the Wolf itself."""
-    D = META["diam"]
-    R, H, R_top = base_dims(D)
-    h = config.vox(0.095)
-    S = skeleton(H)
-    g = S["g"]
-    ops, det = [], []
-    # ---- torso: deep, narrow keel chest to the elbows, sharp tuck-up, slim loin, sloping croup
-    ops += [("add", Ellipsoid((0, -1.5, g + 11.5), (2.05, 3.8, 3.15), rot_matrix(-6, 0, 0)), 0.0),  # ribcage, narrow and deep
-            ("add", Ellipsoid((0, -3.2, g + 10.0), (1.45, 2.1, 2.0)), 0.9),  # keel of the brisket, down between the elbows
-            ("add", Ellipsoid((0, -4.3, g + 11.1), (1.35, 1.2, 1.5)), 0.7),  # point of the chest (prosternum)
-            ("add", Ellipsoid((0, -2.3, g + 14.0), (1.4, 2.2, 0.95)), 0.8),  # withers
-            ("add", Ellipsoid((0, 1.6, g + 11.6), (1.8, 1.9, 2.05), rot_matrix(18, 0, 0)), 0.9),  # last ribs rising to the tuck
-            ("add", Ellipsoid((0, 3.3, g + 12.95), (1.55, 2.6, 1.5)), 0.9),  # slim loin, tucked up
-            ("add", Ellipsoid((0, 6.0, g + 12.75), (1.85, 2.3, 2.0), rot_matrix(-12, 0, 0)), 0.9)]  # croup, sloping
-    for sx in (-1, 1):
-        ops.append(("add", Ellipsoid((sx * 1.35, -2.7, g + 12.3), (0.85, 1.9, 2.6), rot_matrix(-25, 0, 0)), 0.7))  # shoulder blade
-        ops.append(("add", Ellipsoid((sx * 1.4, 5.5, g + 10.5), (1.0, 2.3, 2.5), rot_matrix(24, 0, 0)), 0.8))  # thigh, one smooth mass
-    # ---- neck under the ruff
-    ops.append(("add", Cone((0, -3.4, g + 13.0), (0.3, -5.3, g + 15.0), 1.85, 1.5), 0.8))
-    ops.append(("add", Ellipsoid((0.1, -4.2, g + 13.6), np.array([2.1, 2.0, 2.4]) * ruff, rot_matrix(-25, 0, 0)), 0.8))  # ruff mass
-    ops.append(("add", Ellipsoid((0.05, -4.8, g + 11.6), (1.5, 1.2, 1.5)), 0.7))  # chest bib
-    # ---- legs
-    for key in ("rf", "lf"):
-        ops += foreleg_ops(S[key])
-    for key in ("lh", "rh"):
-        ops += hindleg_ops(S[key])
-    pw = [("rf", (0, -1, 0), (0, 0, 1), True, -1, False), ("lh", (0, -1, 0), (0, 0, 1), False, 1, False),
-          ("lf", (0, 0.34, -0.94), (0, -0.94, -0.34), True, 1, True), ("rh", (0, -0.8, -0.6), (0, -0.6, 0.8), False, -1, False)]
-    for key, f_, u, front, side, pads in pw:
-        foot = np.array(S[key][-1], float)
-        if key == "lf":
-            c = foot + np.array([0, 0.45, -0.35])
-        elif key == "rh":
-            c = foot + np.array([0, -0.4, -0.75])  # on its toes, heel raised, pushing off
-        else:
-            c = np.array([foot[0], foot[1] - 0.2, g - 0.1])
-        b, d = paw_ops(c, f_, u, s=1.0, front=front, side=side, pads=pads)
-        ops += b
-        det += d
-    # ---- tail: thin at the root, a bushy brush hanging straight down to the hocks
-    tail = [(0, 8.0, g + 13.3), (0.15, 9.3, g + 11.6), (0.3, 10.0, g + 8.7), (0.45, 10.35, g + 5.9)]
-    ops += bezier_tube_ops(tail[0], (0.1, 9.2, g + 12.6), tail[1], 0.95, 1.3, n=6, k=0.3)
-    ops += bezier_tube_ops(tail[1], (0.25, 9.9, g + 10.3), tail[2], 1.3, 1.4, n=6, k=0.3)
-    ops += bezier_tube_ops(tail[2], (0.4, 10.15, g + 7.2), tail[3], 1.4, config.r_haft(0.6), n=6, k=0.3)
-    # ---- head
-    hc, hR = S["head_c"], S["head_R"]
-    hb, hd, info = head_ops(hc, hR)
-    ops += hb
-    det += hd
-    f = field_from_ops(ops, h, pad=1.4)
-    # ---- fur: directional locks graded by region
-    neck0, neck1 = np.array([0, -3.4, g + 13.3]), np.array([0.25, -5.2, g + 15.0])
-    Jn = {k: [np.asarray(p, float) for p in S[k]] for k in S if k in ("rf", "lf", "lh", "rh")}
-    # lower legs: short and close from mid-forearm / mid-gaskin down; the upper-leg coat overlaps it so
-    # the fur grades down the leg instead of stopping at the elbow and stifle
-    LF = [(lerp(Jn[k][1], Jn[k][2], 0.5), Jn[k][3], 1.05) for k in ("rf", "lf")] + \
-         [(lerp(Jn[k][1], Jn[k][2], 0.55), Jn[k][3], 1.0) for k in ("lh", "rh")]
-    UF = [(Jn[k][0], lerp(Jn[k][1], Jn[k][2], 0.4), 1.25) for k in ("rf", "lf")] + \
-         [(Jn[k][1], lerp(Jn[k][1], Jn[k][2], 0.45), 1.25) for k in ("lh", "rh")]
-    C = lambda caps, flow, w_, l_, a_, sd: LockFur(caps, flow, w_ * coat, l_ * coat, a_ * coat, sd)  # noqa: E731  coat-scaled
-    regions = [
-        LockFur([(info["muzzle0"], info["muzzle1"], 1.1)], hR @ np.array([0, 1.0, 0.3]), 0.2, 0.32, 0.03, seed),  # muzzle: velvet
-        LockFur([(hc, info["skull"], 1.7), (info["brow"], info["muzzle0"], 1.0)], hR @ np.array([0, 1.0, 0.2]), 0.24, 0.45, 0.06, seed + 1),
-        C([(neck0, neck1, 2.9 * ruff)], (0, 0.85, -0.5), 0.5, 1.5, 0.28, seed + 9),  # neck ruff: long tiers back and down
-        C([((0, -5.0, g + 12.6), (0, -4.6, g + 10.2), 1.8 * ruff)], (0, 0.25, -0.97), 0.48, 1.4, 0.26, seed + 3),  # chest bib: down
-        LockFur([(hc + hR @ np.array([sx * 1.4, 0.3, -0.85]), hc + hR @ np.array([sx * 1.5, 1.2, -1.0]), 0.9) for sx in (-1, 1)],
-                hR @ _n((0, 1.0, -0.3)), 0.4 * coat, 1.1 * coat, 0.2 * coat, seed + 10),  # cheek ruff: swept back
-        LockFur([(lerp(Jn[k][1], Jn[k][2], 0.05), lerp(Jn[k][1], Jn[k][2], 0.55), 0.8) for k in ("rf", "lf")] +
-                [((sx * 1.5, 7.3, g + 11.0), (sx * 1.65, 6.0, g + 7.6), 1.0) for sx in (-1, 1)],
-                (0, 0.2, -1.0), 0.42 * coat, 1.2 * coat, 0.2 * coat, seed + 11),  # forearm feathering and breeches: longer, hanging
-        C([((0, -2.6, g + 14.2), (0, 1.5, g + 13.8), 1.9)], (0, 0.95, -0.3), 0.4, 0.95, 0.17, seed + 9),  # saddle: the body coat, deeper (same pattern, no seam)
-        C(UF, (0, 0.3, -1.0), 0.36, 0.8, 0.12, seed + 5),  # upper legs: the body coat carried down
-        LockFur(LF, (0, 0.15, -1.0), 0.22, 0.38, 0.035, seed + 6),  # lower legs: short and close
-        C([((sx * 1.4, 5.6, g + 11.6), (sx * 1.7, 4.6, g + 7.6), 1.9) for sx in (-1, 1)], (0, 0.45, -0.9), 0.4, 0.95, 0.15, seed + 7),
-        C([(np.asarray(tail[0]), np.asarray(tail[1]), 1.7), (np.asarray(tail[1]), np.asarray(tail[3]), 1.7)],
-          (0.05, 0.35, -0.94), 0.5, 1.5, 0.24, seed + 8),  # tail: down along it
-    ]
-    body_fur = C([], (0, 0.95, -0.3), 0.4, 0.95, 0.12, seed + 9)
-    quiet = [(info["muzzle1"], info["nose"], 0.75), (info["jaw0"], info["jaw1"], 0.75), (info["muzzle0"], info["muzzle1"], 0.5)]
-    fur_pass(f, regions, body_fur, quiet=quiet, band=0.8)
-    for op, p, k in det:
-        f.apply(p, op, k)
-    surface_details(f, info)
-    # tail brush: long locks parted by V grooves that run down the tail from the root, twisting slightly
-    # and converging on the pointed tip; the tiered lock fur above crosses them into shingled locks
-    tp = polyline([np.asarray(q, float) for q in tail])
-    for j in range(7):
-        a0 = 2 * math.pi * j / 7
-        pts = []
-        for u in np.linspace(0.3, 0.97, 13):
-            c = tp(u)
-            tg = _n(tp(min(u + 0.04, 1.0)) - tp(max(u - 0.04, 0.0)))
-            uu, vv, _w = frame(tg)
-            a = a0 + 0.5 * u + 0.25 * math.sin(7 * u + j)
-            dv = math.cos(a) * uu + math.sin(a) * vv
-            hit = first_hit(f, c, dv, t_max=3.0)
-            if hit is not None:
-                pts.append(hit + dv * 0.04)  # shallow V: the locks part, the brush stays solid
-        for q0, q1 in zip(pts[:-1], pts[1:]):
-            f.sub(Cone(q0, q1, config.fdm_pick(0.12, 0.2)), k=0.06)
-    # ears last, so no ruff lock lands on them
-    for op, p, k in ear_ops(hc, hR):
-        f.apply(p, op, k)
-    # keep everything above the ground plane and inside the base
-    Z = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Z, f.d.shape)).astype(np.float32)
-    global HEAD_TOP
-    top = f.surface_point(hc, (0, 0, 1))  # crown of the head on its centre line (between the ears)
-    HEAD_TOP = float(top[2] - H) if top is not None else None
-    m_body = f.to_manifold()
-    if body_only:
-        return m_body
-    # ---- ground: grass tufts
-    gops = []
-    rng = np.random.default_rng(seed)
-    for cx, cy in ((-7.5, 4.0), (6.5, -6.5), (-4.0, -9.0), (7.8, 3.5)):
-        for _ in range(10):
-            a, r = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.9)
-            p0 = np.array([cx + r * math.cos(a), cy + r * math.sin(a), H - 0.2])
-            lean = rng.uniform(20, 45)
-            ln = rng.uniform(1.2, 2.0)
-            d = np.array([math.cos(a) * math.sin(math.radians(lean)), math.sin(a) * math.sin(math.radians(lean)),
-                          math.cos(math.radians(lean))])
-            mid = p0 + np.array([0, 0, ln * 0.55]) + d * ln * 0.15
-            gops += bezier_tube_ops(p0, mid, p0 + d * ln, config.r_feature(0.32), config.r_feature(0.22), n=4, k=0.05)
-    ground = field_from_ops(gops, config.vox(0.08), pad=0.6)
-    base, _ = textured_base(D, "earth", seed=seed)
-    return base + ground.to_manifold() + m_body
-
-
 def measure_height(m):
     """Crown of the head above the base top (ears excluded)."""
-    return HEAD_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+    return INFO["head_top"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wolf.py",
 #  "items": [
-#   {"id": "detail:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/wolf.jpg", "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

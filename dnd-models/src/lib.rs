@@ -8,6 +8,7 @@
 //! The Python programs in dnd-minis/ call this through `detailkit/rustmodel.py`; Mesh Viewer runs it as `--dnd-model`.
 pub mod bases;
 pub mod geom;
+pub mod heroes;
 pub mod kits;
 pub mod mesh;
 pub mod noise;
@@ -95,12 +96,22 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
     Ok(Built { info: info.to_vec(), ..solid.into() })
 }
 
+/// Whether this program contains the model.
+pub fn has(key: &str) -> bool {
+    match key.strip_prefix(heroes::PREFIX) {
+        Some(hero) => heroes::find(hero).is_some(),
+        None => models::MODELS.iter().any(|(k, _)| *k == key),
+    }
+}
+
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
-    let (_, f) = models::MODELS
-        .iter()
-        .find(|(k, _)| *k == key)
-        .ok_or_else(|| format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it"))?;
-    let b = f(cfg)?;
+    let model = models::MODELS.iter().find(|(k, _)| *k == key);
+    let hero = key.strip_prefix(heroes::PREFIX).and_then(heroes::find);
+    let b = match (hero, model) {
+        (Some((race, class)), _) => heroes::build(race, class, cfg)?,
+        (_, Some((_, f))) => f(cfg)?,
+        _ => return Err(format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it").into()),
+    };
     for (name, m) in &b.pieces {
         m.status()?;
         if m.num_tri() == 0 {
@@ -127,9 +138,13 @@ fn command(args: Vec<String>) -> Result<()> {
     match it.next().as_deref() {
         Some("list") => {
             models::MODELS.iter().for_each(|(k, _)| println!("{k}"));
+            heroes::keys().for_each(|k| println!("{k}"));
             Ok(())
         }
         Some("build") => {
+            if std::env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
+                return Err("models are not built in Claude cloud sessions; see \"No builds in the cloud\" in CLAUDE.md".into());
+            }
             let (mut key, mut out, mut cfg) = (None, None, Cfg::default());
             while let Some(a) = it.next() {
                 match a.as_str() {
@@ -178,6 +193,18 @@ mod tests {
         for (x, a, b) in [(0.76761974, 0, 2), (0.12332538, 2, 0), (0.70308581, 2, 0), (0.71354975, 2, 1)] {
             close(r.unit(), x, 1e-8);
             assert_eq!((r.choice(&[0, 1, 2, 3]), r.choice(&[0, 1, 2])), (a, b));
+        }
+        // Draws without repetition: from many numbers by shuffling, from few by Floyd's method.
+        for (n, size, first, sum, next) in [
+            (20_000, 6000, [15072, 6594, 6178], 60_269_566, 0.20223500337931244),
+            (9000, 50, [4002, 3065, 7712], 245_105, 0.3612640590141576),
+            (12, 12, [3, 5, 2], 66, 0.2784256121007733),
+            (400_000, 6000, [300_761, 327_082, 52_133], 1_208_291_579, 0.3337278016233596),
+        ] {
+            let mut r = rng::Rng::new(7);
+            let x = r.sample(n, size);
+            assert_eq!((&x[..3], x.iter().sum::<usize>()), (&first[..], sum));
+            close(r.unit(), next, 1e-15);
         }
     }
 
@@ -259,9 +286,9 @@ mod tests {
     }
 
     /// Every model builds for resin and FDM; a figure is one solid standing on z = 0. Slow without --release.
-    #[test]
-    fn every_model_builds() {
-        for (key, _) in models::MODELS {
+    /// Builds every fourth model from number `part` on, at draft, for resin and FDM.
+    fn models_build(part: usize) {
+        for (key, _) in models::MODELS.iter().skip(part).step_by(4) {
             for fdm in [false, true] {
                 let b = build(key, &Cfg { draft: true, fdm, ..Cfg::default() }).unwrap_or_else(|e| panic!("{key}: {e}"));
                 if let [("", m)] = &b.pieces[..] {
@@ -270,5 +297,52 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn heroes_are_every_race_with_every_class() {
+        let keys: std::collections::BTreeSet<String> = heroes::keys().collect();
+        assert_eq!(keys.len(), heroes::races::ALL.len() * heroes::classes::ALL.len());
+        assert!(keys.iter().all(|k| has(k)));
+        let of = |key| heroes::find(key).map(|(race, class)| (race.key, class.key));
+        assert_eq!(of("half_elf_wizard"), Some(("half_elf", "wizard")));
+        assert_eq!((of("half_elf"), of("wizard"), of("elf_blacksmith")), (None, None, None));
+        // the name of a hero can be that of another figure
+        assert!(has("elf_wizard") && has("hero-elf_wizard") && !has("water_genasi_bard"));
+    }
+
+    /// Every race and every class at least once.
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn heroes_build() {
+        for (i, race) in heroes::races::ALL.iter().enumerate() {
+            let class = heroes::classes::ALL[i % heroes::classes::ALL.len()];
+            let key = format!("{}{}_{}", heroes::PREFIX, race.key, class.key);
+            let b = build(&key, &Cfg { draft: true, fdm: i % 2 == 1, ..Cfg::default() }).unwrap_or_else(|e| panic!("{key}: {e}"));
+            assert_eq!(b.pieces[0].1.decompose().len(), 1, "{key}: loose parts");
+            close(b.pieces[0].1.bounding_box().unwrap().min()[2], 0.0, 1e-3);
+        }
+    }
+
+    // four tests, so that they run at the same time
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn every_model_builds_1_of_4() {
+        models_build(0);
+    }
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn every_model_builds_2_of_4() {
+        models_build(1);
+    }
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn every_model_builds_3_of_4() {
+        models_build(2);
+    }
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn every_model_builds_4_of_4() {
+        models_build(3);
     }
 }

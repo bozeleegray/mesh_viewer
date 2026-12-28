@@ -1,10 +1,16 @@
-//! Parts of the wolves (dire wolf, werewolf): paws, snarling head and laid-back ears.
-use crate::geom::{rot, v, M3, V3};
-use crate::kits::fur::Head;
+//! Parts of the wolves (dire wolf, werewolf): paws, snarling head and laid-back ears; and the whole furred Wolf
+//! (`detailed/wolf.py`) on the legs of `quadruped.rs`, with its stance.
+use crate::bases::base_dims;
+use crate::geom::{linspace, rot, v, M3, UP, V3};
+use crate::kits::fur::{first_hit, fur_pass, surface_details, Cap, Head, LockFur};
 use crate::kits::limbs::FlatCone;
-use crate::kits::parts;
-use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Op, Sphere};
-use crate::Cfg;
+use crate::kits::parts::{self, polyline};
+use crate::kits::place::frame;
+use crate::kits::quadruped::{foreleg, hindleg, wolf_paw, Stance};
+use crate::rng::Rng;
+use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Op, Sphere};
+use crate::{Cfg, Manifold, Result};
+use std::f64::consts::PI;
 
 /// Compact oval canine paw (`fur::paw_ops`, tightened): sole centre c, toe direction f,
 /// dorsal direction u. Four arched toes, the middle two longest and close together, short claws, a
@@ -202,4 +208,165 @@ pub fn ear_ops(cfg: &Cfg, c: V3, r: M3, s: f64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Long bone lying on the ground: a shaft with two knobbed ends (`death_dog._bone`).
+pub fn long_bone(cfg: &Cfg, ops: &mut Vec<Op>, a: V3, b: V3, r: f64) {
+    let side = (b - a).unit().cross(v(0.0, 0.0, 1.0)).unit();
+    ops.push(add(Cone(a, b, cfg.r_feature(r), cfg.r_feature(r * 0.85)), 0.05));
+    for p in [a, b] {
+        for sg in [-1.0, 1.0] {
+            ops.push(add(Sphere(p + side * sg * r * 0.7, cfg.r_feature(r * 1.15)), 0.06));
+        }
+    }
+}
+
+/// What the scavengers left: a split shin bone, an arc of ribs on its spine and four pebbles, on a 25 mm base.
+pub fn carcass(cfg: &Cfg, ops: &mut Vec<Op>, h: f64, rng: &mut Rng) {
+    let (rib, spine) = (cfg.r_feature(0.22), cfg.r_feature(0.38));
+    long_bone(cfg, ops, v(5.6, -6.6, h + 0.25), v(7.8, -3.9, h + 0.25), 0.26);
+    ops.push(sub(Cone(v(7.3, -4.5, h + 0.6), v(8.2, -3.4, h + 0.6), 0.22, 0.22), 0.04));
+    let (a, b) = (v(5.2, 6.4, h + 0.45), v(8.4, 1.6, h + 0.45));
+    ops.push(add(Cone(a, b, spine, spine), 0.05));
+    let side = (b - a).cross(v(0.0, 0.0, 1.0)).unit(); // toward the center of the base
+    for k in 0..5 {
+        let c = a + (b - a) * (0.12 + 0.19 * k as f64);
+        let l = 2.0 - 0.18 * (k as f64 - 1.5).abs(); // longest ribs mid-chest
+        // arching up and over, curling back toward the ground
+        let arc = linspace(0.0, 2.0, 7).map(|t| c + side * l * (1.0 - t.cos()) * 0.9 + v(0.0, 0.0, l * t.sin() * 0.85));
+        ops.extend(arc.collect::<Vec<_>>().windows(2).map(|w| add(Cone(w[0], w[1], rib, rib), 0.04)));
+        ops.push(add(Sphere(c + v(0.0, 0.0, 0.3), cfg.r_feature(0.34)), 0.05)); // vertebra
+    }
+    for (x, y, r) in [(-6.8, 6.6, 0.55), (-8.4, -2.4, 0.45), (2.6, 9.6, 0.5), (0.4, -10.4, 0.42)] {
+        let turn = rot(0.0, 0.0, rng.uniform(0.0, 180.0));
+        ops.push(add(Ellipsoid(v(x, y, h + 0.1), v(r * 1.2, r, r * 0.7), turn), 0.12));
+    }
+}
+
+/// Joints of the Wolf standing on a base h thick.
+pub fn skeleton(h: f64) -> Stance {
+    let g = h + 0.15; // paw soles sit just into the textured ground
+    let at = |q: [[f64; 3]; 4]| q.map(|q| v(q[0], q[1], g + q[2]));
+    Stance {
+        head: v(0.4, -6.0, g + 16.0),
+        head_r: rot(-10.0, 0.0, 12.0),
+        // the chest is narrow, so the legs stand close together under it
+        rf: at([[-1.55, -4.1, 11.2], [-1.5, -2.5, 8.1], [-1.5, -3.0, 2.3], [-1.5, -3.55, 0.85]]),
+        lf: at([[1.55, -4.1, 11.2], [1.65, -2.9, 8.1], [1.7, -5.0, 5.7], [1.7, -4.75, 4.25]]),
+        lh: at([[1.55, 6.0, 11.6], [1.75, 4.0, 7.5], [1.7, 7.3, 3.75], [1.65, 6.75, 0.85]]),
+        rh: at([[-1.55, 6.0, 11.6], [-1.75, 4.6, 7.2], [-1.7, 8.25, 3.9], [-1.7, 8.5, 1.0]]),
+    }
+}
+
+/// The Wolf without base or ground, on a 25 mm base, and the height of the crown of its head. coat: size of the locks
+/// and depth of their tiers; ruff: bulk of the ruff and reach of its fur (1 for the Wolf itself).
+pub fn figure(cfg: &Cfg, seed: u64, coat: f64, ruff: f64) -> Result<(Manifold, Option<f64>)> {
+    let (_, h, _) = base_dims(25.0);
+    let s = skeleton(h);
+    let g = h + 0.15;
+    let at = |x: f64, y: f64, z: f64| v(x, y, g + z);
+    let ell = |c: V3, r: V3, rx: f64, k: f64| add(Ellipsoid(c, r, rot(rx, 0.0, 0.0)), k);
+    let mut ops = vec![
+        ell(at(0.0, -1.5, 11.5), v(2.05, 3.8, 3.15), -6.0, 0.0), // ribcage, narrow and deep
+        ell(at(0.0, -3.2, 10.0), v(1.45, 2.1, 2.0), 0.0, 0.9),   // keel of the brisket, between the elbows
+        ell(at(0.0, -4.3, 11.1), v(1.35, 1.2, 1.5), 0.0, 0.7),   // point of the chest
+        ell(at(0.0, -2.3, 14.0), v(1.4, 2.2, 0.95), 0.0, 0.8),   // withers
+        ell(at(0.0, 1.6, 11.6), v(1.8, 1.9, 2.05), 18.0, 0.9),   // last ribs rising to the tuck
+        ell(at(0.0, 3.3, 12.95), v(1.55, 2.6, 1.5), 0.0, 0.9),   // slim loin, tucked up
+        ell(at(0.0, 6.0, 12.75), v(1.85, 2.3, 2.0), -12.0, 0.9), // sloping croup
+    ];
+    for sx in [-1.0, 1.0] {
+        ops.push(ell(at(sx * 1.35, -2.7, 12.3), v(0.85, 1.9, 2.6), -25.0, 0.7)); // shoulder blade
+        ops.push(ell(at(sx * 1.4, 5.5, 10.5), v(1.0, 2.3, 2.5), 24.0, 0.8)); // thigh, one smooth mass
+    }
+    ops.push(add(Cone(at(0.0, -3.4, 13.0), at(0.3, -5.3, 15.0), 1.85, 1.5), 0.8)); // neck under the ruff
+    ops.push(ell(at(0.1, -4.2, 13.6), v(2.1, 2.0, 2.4) * ruff, -25.0, 0.8));
+    ops.push(ell(at(0.05, -4.8, 11.6), v(1.5, 1.2, 1.5), 0.0, 0.7)); // chest bib
+    for leg in [&s.rf, &s.lf] {
+        ops.extend(foreleg(cfg, leg));
+    }
+    for leg in [&s.lh, &s.rh] {
+        ops.extend(hindleg(cfg, leg));
+    }
+    let mut det = Vec::new();
+    let fwd = v(0.0, -1.0, 0.0);
+    let flat = |leg: &[V3; 4]| v(leg[3][0], leg[3][1] - 0.2, g - 0.1);
+    let raised = s.lf[3] + v(0.0, 0.45, -0.35);
+    let toes = s.rh[3] + v(0.0, -0.4, -0.75); // heel raised, pushing off
+    for (b, d) in [
+        wolf_paw(cfg, flat(&s.rf), fwd, UP, 1.0, true, -1.0, false),
+        wolf_paw(cfg, flat(&s.lh), fwd, UP, 1.0, false, 1.0, false),
+        wolf_paw(cfg, raised, v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34), 1.0, true, 1.0, true),
+        wolf_paw(cfg, toes, v(0.0, -0.8, -0.6), v(0.0, -0.6, 0.8), 1.0, false, -1.0, false),
+    ] {
+        ops.extend(b);
+        det.extend(d);
+    }
+    // tail: thin at the root, a bushy brush hanging straight down to the hocks
+    let tail = [at(0.0, 8.0, 13.3), at(0.15, 9.3, 11.6), at(0.3, 10.0, 8.7), at(0.45, 10.35, 5.9)];
+    ops.extend(parts::bezier_tube_ops(tail[0], at(0.1, 9.2, 12.6), tail[1], 0.95, 1.3, 6, 0.3));
+    ops.extend(parts::bezier_tube_ops(tail[1], at(0.25, 9.9, 10.3), tail[2], 1.3, 1.4, 6, 0.3));
+    ops.extend(parts::bezier_tube_ops(tail[2], at(0.4, 10.15, 7.2), tail[3], 1.4, cfg.r_haft(0.6), 6, 0.3));
+    let (hc, hr) = (s.head, s.head_r);
+    let (hb, hd, head) = head_ops(cfg, hc, hr, 1.0, 0.9, 0.92, 22.0, 0.16);
+    ops.extend(hb);
+    det.extend(hd);
+    let mut f = Field::from_ops(&ops, cfg.vox(0.095), 1.4);
+    // fur: directional locks graded by region
+    let mix = |a: V3, b: V3, t: f64| a + (b - a) * t;
+    let (fore, hind) = ([&s.rf, &s.lf], [&s.lh, &s.rh]);
+    // lower legs: short and close from mid-forearm down; the coat of the upper legs overlaps it
+    let mut lower: Vec<Cap> = fore.iter().map(|l| (mix(l[1], l[2], 0.5), l[3], 1.05)).collect();
+    lower.extend(hind.iter().map(|l| (mix(l[1], l[2], 0.55), l[3], 1.0)));
+    let mut upper: Vec<Cap> = fore.iter().map(|l| (l[0], mix(l[1], l[2], 0.4), 1.25)).collect();
+    upper.extend(hind.iter().map(|l| (l[1], mix(l[1], l[2], 0.45), 1.25)));
+    let mut long: Vec<Cap> = fore.iter().map(|l| (mix(l[1], l[2], 0.05), mix(l[1], l[2], 0.55), 0.8)).collect();
+    long.extend([-1.0, 1.0].map(|sx| (at(sx * 1.5, 7.3, 11.0), at(sx * 1.65, 6.0, 7.6), 1.0)));
+    let on = |x: f64, y: f64, z: f64| hc + hr * v(x, y, z);
+    let cheeks = [-1.0, 1.0].map(|sx| (on(sx * 1.4, 0.3, -0.85), on(sx * 1.5, 1.2, -1.0), 0.9)).to_vec();
+    let thighs = [-1.0, 1.0].map(|sx| (at(sx * 1.4, 5.6, 11.6), at(sx * 1.7, 4.6, 7.6), 1.9)).to_vec();
+    let short = |caps: Vec<Cap>, flow: V3, w: f64, l: f64, a: f64, seed: u64| LockFur::plain(&caps, flow, w, l, a, seed);
+    let shaggy = |caps: Vec<Cap>, flow: V3, w: f64, l: f64, a: f64, seed: u64| {
+        LockFur::plain(&caps, flow, w * coat, l * coat, a * coat, seed)
+    };
+    let regions = [
+        short(vec![(head.muzzle.0, head.muzzle.1, 1.1)], hr * v(0.0, 1.0, 0.3), 0.2, 0.32, 0.03, seed), // velvet
+        short(vec![(hc, head.skull, 1.7), (head.brow, head.muzzle.0, 1.0)], hr * v(0.0, 1.0, 0.2), 0.24, 0.45, 0.06, seed + 1),
+        // ruff: long tiers back and down; bib: down
+        shaggy(vec![(at(0.0, -3.4, 13.3), at(0.25, -5.2, 15.0), 2.9 * ruff)], v(0.0, 0.85, -0.5), 0.5, 1.5, 0.28, seed + 9),
+        shaggy(vec![(at(0.0, -5.0, 12.6), at(0.0, -4.6, 10.2), 1.8 * ruff)], v(0.0, 0.25, -0.97), 0.48, 1.4, 0.26, seed + 3),
+        shaggy(cheeks, hr * v(0.0, 1.0, -0.3).unit(), 0.4, 1.1, 0.2, seed + 10), // swept back
+        shaggy(long, v(0.0, 0.2, -1.0), 0.42, 1.2, 0.2, seed + 11),              // feathering of the forearms, breeches
+        // saddle: the body coat, deeper (same pattern, no seam)
+        shaggy(vec![(at(0.0, -2.6, 14.2), at(0.0, 1.5, 13.8), 1.9)], v(0.0, 0.95, -0.3), 0.4, 0.95, 0.17, seed + 9),
+        shaggy(upper, v(0.0, 0.3, -1.0), 0.36, 0.8, 0.12, seed + 5),
+        short(lower, v(0.0, 0.15, -1.0), 0.22, 0.38, 0.035, seed + 6),
+        shaggy(thighs, v(0.0, 0.45, -0.9), 0.4, 0.95, 0.15, seed + 7),
+        shaggy(vec![(tail[0], tail[1], 1.7), (tail[1], tail[3], 1.7)], v(0.05, 0.35, -0.94), 0.5, 1.5, 0.24, seed + 8),
+    ];
+    let body_fur = shaggy(vec![], v(0.0, 0.95, -0.3), 0.4, 0.95, 0.12, seed + 9);
+    let quiet = [(head.muzzle.1, head.nose, 0.75), (head.jaw.0, head.jaw.1, 0.75), (head.muzzle.0, head.muzzle.1, 0.5)];
+    fur_pass(&mut f, &regions, &body_fur, &quiet, 0.8);
+    det.iter().for_each(|o| f.apply_op(o));
+    surface_details(&mut f, &head);
+    // tail brush: V grooves that run down the tail from the root, twisting slightly, part the locks
+    let line = polyline(&tail);
+    for j in (0..7).map(f64::from) {
+        let mut pts = Vec::new();
+        for u in linspace(0.3, 0.97, 13) {
+            let m = frame(line((u + 0.04).min(1.0)) - line((u - 0.04).max(0.0)), UP);
+            let a = 2.0 * PI * j / 7.0 + 0.5 * u + 0.25 * (7.0 * u + j).sin();
+            let d = m.0[0] * a.cos() + m.0[1] * a.sin();
+            pts.extend(first_hit(&f, line(u), d, 3.0).map(|p| p + d * 0.04)); // shallow, the brush stays solid
+        }
+        let r = cfg.pick(0.12, 0.2);
+        for q in pts.windows(2) {
+            f.sub(Cone(q[0], q[1], r, r), 0.06);
+        }
+    }
+    // ears last, so no lock of the ruff lands on them
+    f.apply_each(&ear_ops(cfg, hc, hr, 1.0));
+    f.map(|p, d| d.max(h - 0.6 - p[2]));
+    let top = f.surface_point(hc, UP, 40.0).map(|p| p[2] - h);
+    Ok((f.to_solid()?, top))
 }

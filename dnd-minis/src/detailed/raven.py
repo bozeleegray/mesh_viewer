@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/raven.py",
 #  "items": [
-#   {"id": "detail:raven", "name": "Raven", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/raven.jpg", "hp": 2, "armor_class": 12, "challenge": 0.0, "stat_block": "Raven (SRD 5.2)", "engraved": "HP 2",
+#   {"id": "detail:raven", "name": "Raven", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 16.0, "hp": 2, "armor_class": 12, "challenge": 0.0, "stat_block": "Raven (SRD 5.2)", "engraved": "HP 2",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

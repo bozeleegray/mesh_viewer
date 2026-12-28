@@ -42,10 +42,12 @@ fn lattice(seed: u64, n: usize, dims: u32) -> Vec<f64> {
     c
 }
 
+/// A copy shares the lattice.
+#[derive(Clone)]
 pub struct Noise3 {
     cell: f64,
     n: usize,
-    c: Vec<f64>,
+    c: std::sync::Arc<Vec<f64>>,
 }
 
 impl Noise3 {
@@ -55,7 +57,7 @@ impl Noise3 {
     }
     /// Lattice of n points a side (the `n=` of the Python class).
     pub fn with_size(cell: f64, seed: u64, n: usize) -> Self {
-        Noise3 { cell, n, c: lattice(seed, n, 3) }
+        Noise3 { cell, n, c: std::sync::Arc::new(lattice(seed, n, 3)) }
     }
     pub fn at(&self, p: crate::geom::V3) -> f64 {
         let n = self.n;
@@ -71,6 +73,7 @@ impl Noise3 {
     }
 }
 
+#[derive(Clone)]
 pub struct Noise2 {
     cell: f64,
     c: Vec<f64>,
@@ -94,5 +97,36 @@ pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(crate::geom:
     move |p| {
         let lump = amp * (n[0].at(p) * 1.6).clamp(-1.0, 1.0) * 0.5 + 0.02 * n[2].at(p);
         lump + crack * (1.0 - n[1].at(p).abs() / 0.09).clamp(0.0, 1.0)
+    }
+}
+
+/// Pebbled hide: a low dome round each of a set of scattered points, with furrows between them.
+pub fn hide(cell: f64, seed: u64) -> impl Fn(crate::geom::V3) -> f64 + Send + Sync {
+    let hash = move |i: i64, j: i64, k: i64, c: u64| {
+        let mut x = (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (j as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+        x ^= (k as u64).wrapping_mul(0x1656_67B1_9E37_79F9) ^ (seed + 101 * c).wrapping_mul(0x27D4_EB2F_1656_67C5);
+        x = (x ^ (x >> 31)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        x = (x ^ (x >> 29)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((x ^ (x >> 32)) >> 11) as f64 / (1u64 << 53) as f64
+    };
+    move |p| {
+        let q = p * (1.0 / cell);
+        let b = [q[0].floor() as i64, q[1].floor() as i64, q[2].floor() as i64];
+        let (mut d1, mut d2) = (9.0f64, 9.0f64);
+        for i in b[0] - 1..=b[0] + 1 {
+            for j in b[1] - 1..=b[1] + 1 {
+                for k in b[2] - 1..=b[2] + 1 {
+                    let at = |a: i64, c: u64| a as f64 + 0.15 + 0.7 * hash(i, j, k, c);
+                    let d = (q - crate::geom::v(at(i, 0), at(j, 1), at(k, 2))).len();
+                    if d < d1 {
+                        (d1, d2) = (d, d1);
+                    } else {
+                        d2 = d2.min(d);
+                    }
+                }
+            }
+        }
+        // -1 on a dome, up to +1 in a furrow
+        1.0 - 1.5 * crate::geom::smoothstep(-0.12, 0.5, d2 - d1) - 0.9 * (0.55 - d1).max(0.0)
     }
 }

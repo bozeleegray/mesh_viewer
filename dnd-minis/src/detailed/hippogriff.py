@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hippogriff.py",
 #  "items": [
-#   {"id": "detail:hippogriff", "name": "Hippogriff", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hippogriff.jpg", "hp": 19, "armor_class": 11, "challenge": 1.0, "stat_block": "Hippogriff (SRD 5.1)", "engraved": "HP 19",
+#   {"id": "detail:hippogriff", "name": "Hippogriff", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 19, "armor_class": 11, "challenge": 1.0, "stat_block": "Hippogriff (SRD 5.1)", "engraved": "HP 19",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

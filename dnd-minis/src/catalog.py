@@ -11,9 +11,14 @@ import io
 import multiprocessing as mp
 import os
 
-import numpy as np
 import sys
 import time
+
+import cloud  # noqa: E402
+if __name__ == "__main__":
+    cloud.no_builds()  # before the packages below are asked for
+
+import numpy as np
 
 import creatures as C
 from detailkit import config
@@ -115,7 +120,7 @@ ROSTER = {
         H("elf", outfit="leather", hat="hood", cloak=True, lhand="bow", lpose="fwd_low", rpose="down",
           quiver=True)),
     "human_monk": ("heroes", "Human Monk", "M",
-        H("human", outfit="gi", hair="bald", rpose="fwd", lpose="chest", boots=False, stance=1.3)),
+        C.figure("human_monk")),
     "half_elf_sorcerer": ("heroes", "Half-Elf Sorcerer", "M",
         H("half-elf", outfit="robe", hair="long", rhand="lightning", rpose=(25, 35, 100, -15, 0), lhand="wand", lpose="fwd_low",
           bust=True)),
@@ -201,21 +206,21 @@ ROSTER = {
     "bugbear": ("monsters", "Bugbear", "M",
         H("bugbear", outfit="leather", hair=None, rhand="mace", rpose=(5, 25, 105, -10, 0), rdir=(0.0, 0.6, 1), lhand="shield", lpose=(-5, -14, 60, 13, 0),
           arm_bulk=1.3)),
-    "zombie": ("monsters", "Zombie", "M", C.zombie),
-    "skeleton_warrior": ("monsters", "Skeleton Warrior", "M", C.skeleton),
-    "skeleton_archer": ("monsters", "Skeleton Archer", "M", C.skeleton_archer),
-    "ghost": ("monsters", "Ghost", "M", C.ghost),
-    "giant_rat": ("monsters", "Giant Rat", "S", C.rat),
-    "wolf": ("monsters", "Wolf", "M", C.wolf),
-    "dire_wolf": ("monsters", "Dire Wolf", "L", lambda: C.wolf(1.75)),
-    "boar": ("monsters", "Boar", "M", C.boar),
-    "giant_bat": ("monsters", "Giant Bat", "M", C.giant_bat),
-    "giant_spider": ("monsters", "Giant Spider", "L", C.giant_spider),
-    "ooze": ("monsters", "Green Ooze", "M", C.ooze),
-    "owlbear": ("monsters", "Owlbear", "L", C.owlbear),
-    "young_dragon": ("monsters", "Young Green Dragon", "L", C.young_dragon),
-    "ogre": ("monsters", "Ogre", "L", C.ogre),
-    "killer_whale": ("monsters", "Killer Whale", "L", C.killer_whale),
+    "zombie": ("monsters", "Zombie", "M", C.figure("zombie")),
+    "skeleton_warrior": ("monsters", "Skeleton Warrior", "M", C.figure("skeleton_warrior")),
+    "skeleton_archer": ("monsters", "Skeleton Archer", "M", C.figure("skeleton_archer")),
+    "ghost": ("monsters", "Ghost", "M", C.figure("ghost")),
+    "giant_rat": ("monsters", "Giant Rat", "S", C.figure("giant_rat")),
+    "wolf": ("monsters", "Wolf", "M", C.figure("wolf")),
+    "dire_wolf": ("monsters", "Dire Wolf", "L", C.dire_wolf),
+    "boar": ("monsters", "Boar", "M", C.figure("boar")),
+    "giant_bat": ("monsters", "Giant Bat", "M", C.figure("giant_bat")),
+    "giant_spider": ("monsters", "Giant Spider", "L", C.figure("giant_spider")),
+    "ooze": ("monsters", "Green Ooze", "M", C.figure("ooze")),
+    "owlbear": ("monsters", "Owlbear", "L", C.figure("owlbear")),
+    "young_dragon": ("monsters", "Young Green Dragon", "L", C.figure("young_dragon")),
+    "ogre": ("monsters", "Ogre", "L", C.figure("ogre")),
+    "killer_whale": ("monsters", "Killer Whale", "L", C.figure("killer_whale")),
 }
 
 
@@ -744,6 +749,16 @@ if __name__ == "__main__":
 #     "pose": ["toasting"],
 #     "race": ["human"],
 #     "role": ["innkeeper"]}},
+#   {"id": "catalog:killer_whale", "name": "Killer Whale", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/killer_whale.png", "description": "Baseline figure from catalog.py.", "hp": 90, "armor_class": 12, "challenge": 3.0, "stat_block": "Killer Whale (SRD 5.1)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["beast"],
+#     "damage": ["piercing"],
+#     "environment": ["coast", "ocean"],
+#     "features": ["black back", "dorsal fin", "flukes", "pectoral fins", "white flanks"],
+#     "pose": ["surfacing"],
+#     "race": ["killer whale"],
+#     "role": ["predator"]}},
 #   {"id": "catalog:kobold_dagger", "name": "Kobold (dagger)", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/kobold_dagger.png", "description": "Baseline figure from catalog.py.", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
@@ -770,6 +785,18 @@ if __name__ == "__main__":
 #     "race": ["kobold"],
 #     "role": ["warrior"],
 #     "weapons": ["spear"]}},
+#   {"id": "catalog:lamplighter", "name": "Lamplighter", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/lamplighter.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["urban"],
+#     "features": ["beard", "belt pouches", "flat cap", "tunic"],
+#     "gear": ["lantern", "pouch"],
+#     "pose": ["raising torch"],
+#     "race": ["human"],
+#     "role": ["lamplighter"],
+#     "weapons": ["torch"]}},
 #   {"id": "catalog:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/mayor.png", "description": "Baseline figure from catalog.py.", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],

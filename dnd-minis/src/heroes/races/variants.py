@@ -5,9 +5,10 @@ import numpy as np
 
 from detailkit import config
 from detailkit.sdf import Cone, Ellipsoid, Sphere
+from detailed.bandit_kit import head_ops as natural_head_ops
 from detailed.biped import lerp, tube
 from detailed.canine import _basis, _n
-from detailed.folk import Torus
+from detailed.folk import Torus, hair_clumps
 
 
 def pointed_ear_ops(hero, P, length=1.0, up=0.55, back=0.55, width=0.5):
@@ -24,34 +25,22 @@ def pointed_ear_ops(hero, P, length=1.0, up=0.55, back=0.55, width=0.5):
     return ops
 
 
-def stitch_seam(f, pts, s=1.0):
-    """A sunken seam along surface points with raised cross-stitches every 0.45 mm."""
-    rf = config.r_feature
-    from detailed.biped import grad
-    for a, b in zip(pts[:-1], pts[1:]):
-        if np.linalg.norm(b - a) > 1.5:
-            continue
-        f.sub(Cone(a, b, 0.08), k=0.03)
-        d = _n(b - a)
-        n_ = grad(f, (a + b) / 2)
-        side = _n(np.cross(d, n_))
-        L = float(np.linalg.norm(b - a))
-        for t in np.arange(0.2, L, 0.45):
-            c = a + d * t
-            if not config.FDM:
-                f.add(Cone(c - side * 0.28 * s, c + side * 0.28 * s, rf(0.07)), k=0.02)
+CRANIUM = ((0, 0.3, 0.2), (1.82, 2.2, 2.15))
 
 
-def surface_line(f, origin, dirs, t_max):
-    out = []
-    for d in dirs:
-        q = f.surface_point(origin, d, t_max=t_max)
-        if q is not None:
-            out.append(q)
-    return out
-
-
-def head_line(f, hero, P, locs, t_max=5.0):
-    """Surface points of the head along rays from the head centre toward local points."""
-    c = P((0, 0.1, -0.2))
-    return surface_line(f, c, [_n(P(q) - c) for q in locs], t_max * hero.hs)
+def natural_head(hero, cover, jaw=1.05, age=0.2, ears=True, hair_n=55, hair_len=(1.4, 2.2), seed_off=0):
+    hair_n = int(hair_n)
+    """Natural head with hair suited to the headgear. Returns (body, detail, P)."""
+    J = hero.J
+    covered = cover in ("helm", "hood")
+    hb, hd, P = natural_head_ops(J, hair=None, jaw=jaw, age=age, ears=ears and not covered)
+    rng = np.random.default_rng(hero.seed + 101 + seed_off)
+    if hero.has("bald") or hair_n <= 0:
+        return hb, hd, P
+    if cover in ("none", "circlet", "goggles"):
+        hd += hair_clumps(P, hero.hs, rng, n=hair_n, whorl=(0.2, 0.6, 2.3), fringe=False, length=hair_len, r0=0.36,
+                          lift=0.12, cranium=CRANIUM)
+    elif cover in ("hat", "cap", "skullcap"):
+        hd += hair_clumps(P, hero.hs, rng, n=max(10, hair_n // 3), whorl=(0.0, 0.2, 2.6), fringe=False,
+                          length=(0.9, 1.4), r0=0.32, lift=0.05, cranium=CRANIUM)
+    return hb, hd, P

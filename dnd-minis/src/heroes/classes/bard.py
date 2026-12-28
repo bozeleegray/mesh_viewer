@@ -175,6 +175,7 @@ def feather_cap(f, hero, J2, P2):
 class Bard(ClassKit):
     KEY = "bard"
     NAME = "Bard"
+    RUST = True
     HEADGEAR = ("cap", "none")
     BASE = "cobblestone"
     TAGS = TAGS

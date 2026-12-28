@@ -24,7 +24,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kuo_toa.py",
 #  "items": [
-#   {"id": "detail:kuo_toa", "name": "Kuo-toa", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.9, "preview": "dnd-minis/previews/detail/kuo_toa.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:kuo_toa", "name": "Kuo-toa", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.9, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

@@ -7,70 +7,6 @@ use crate::sdf::{add, sub, Cone, Op};
 use crate::Cfg;
 use std::f64::consts::PI;
 
-/// Anatomical skull facing local -Y; c is the cranium center.
-pub fn skull(cfg: &Cfg, c: V3, r: M3, s: f64, jaw_open: f64, teeth: bool) -> Vec<Op> {
-    let l = Local { c, r, s };
-    let rf = |r: f64| cfg.r_feature(r);
-    let mut ops = Vec::new();
-    ops.push(add(l.ell(v(0.0, 0.3, 0.1), v(1.9, 2.3, 2.05), M3::ID), 0.0)); // cranium
-    ops.push(add(l.ell(v(0.0, -1.15, 0.5), v(1.7, 1.1, 1.45), M3::ID), 0.5)); // frontal bone
-    ops.push(add(l.ell(v(0.0, 1.55, -0.75), v(1.45, 0.9, 1.0), M3::ID), 0.5)); // occiput
-    ops.push(add(l.ell(v(0.0, -1.95, 0.0), v(1.55, 0.42, 0.4), M3::ID), 0.3)); // brow ridge
-    ops.push(add(l.ell(v(0.0, -1.7, -1.45), v(1.05, 0.85, 0.72), M3::ID), 0.45)); // maxilla
-    for sx in [-1.0, 1.0] {
-        ops.push(add(l.ell(v(sx * 1.3, -1.6, -0.78), v(0.55, 0.55, 0.42), M3::ID), 0.25)); // cheekbones
-
-        // zygomatic arches
-        ops.push(add(l.cone(v(sx * 1.45, -1.3, -0.85), v(sx * 1.85, 0.05, -0.75), rf(0.3) / s, rf(0.26) / s), 0.15));
-        // mastoid
-        ops.push(add(l.ell(v(sx * 1.7, 0.45, -1.25), v(0.3, 0.42, 0.42), M3::ID), 0.2));
-    }
-    // mandible, hinged at the temporomandibular joints and opened by jaw_open degrees
-    let hinge = v(0.0, -0.05, -1.2);
-    let (ca, sa) = (jaw_open.to_radians().cos(), jaw_open.to_radians().sin());
-    let rj = M3([v(1.0, 0.0, 0.0), v(0.0, ca, sa), v(0.0, -sa, ca)]);
-    let j = |q: V3| hinge + rj * (q - hinge);
-    ops.push(add(l.ell(j(v(0.0, -1.8, -2.68)), v(0.8, 0.55, 0.48), rj), 0.25)); // chin
-    for sx in [-1.0, 1.0] {
-        // mandible body
-        ops.push(add(l.cone(j(v(sx * 0.55, -1.75, -2.68)), j(v(sx * 1.4, -0.5, -2.58)), rf(0.4) / s, rf(0.36) / s), 0.2));
-        // ramus
-        ops.push(add(l.cone(j(v(sx * 1.4, -0.5, -2.58)), j(v(sx * 1.6, -0.12, -1.35)), rf(0.36) / s, rf(0.3) / s), 0.15));
-        // coronoid process
-        ops.push(add(l.cone(j(v(sx * 1.42, -0.6, -2.0)), j(v(sx * 1.4, -0.95, -1.5)), rf(0.22) / s, rf(0.18) / s), 0.1));
-    }
-    for sx in [-1.0, 1.0] {
-        // orbits, spaced so that the bridge of the nose between them stays thicker than the minimum feature
-        ops.push(sub(l.sphere(v(sx * 0.85, -2.1, -0.35), cfg.pick(0.54, 0.44)), 0.12));
-        ops.push(sub(l.sphere(v(sx * 0.8, -1.62, -0.42), cfg.pick(0.46, 0.38)), 0.15));
-        // temporal fossa
-        ops.push(sub(l.ell(v(sx * 2.05, -0.55, -0.25), v(0.35, 0.8, 0.7), M3::ID), 0.3));
-    }
-    // nasal aperture: an inverted heart (the two lobes overlap, so no paper-thin septum)
-    for sx in [-1.0, 1.0] {
-        ops.push(sub(l.cone(v(sx * 0.1, -2.42, -0.82), v(sx * 0.2, -2.42, -1.3), 0.17, 0.24), 0.06));
-    }
-    if teeth {
-        // upper teeth
-        for i in (0..8).map(f64::from) {
-            let a = (-60.0 + i * (120.0 / 7.0)).to_radians();
-            ops.push(add(
-                l.ell(v(0.92 * a.sin(), -1.62 - 0.88 * a.cos(), -2.08), v(rf(0.19) / s, rf(0.16) / s, rf(0.3) / s), M3::ID),
-                0.03,
-            ));
-        }
-        // lower teeth
-        for i in (0..8).map(f64::from) {
-            let a = (-58.0 + i * (116.0 / 7.0)).to_radians();
-            ops.push(add(
-                l.ell(j(v(0.82 * a.sin(), -1.55 - 0.8 * a.cos(), -2.2)), v(rf(0.18) / s, rf(0.15) / s, rf(0.27) / s), rj),
-                0.03,
-            ));
-        }
-    }
-    ops
-}
-
 /// Arming sword from its blade tip along direction (toward the pommel).
 /// Blade with a fuller on both faces, cross-guard with knobbed ends, wrapped grip, wheel pommel.
 pub fn sword(cfg: &Cfg, tip: V3, direction: V3, blade_len: f64, spin: f64) -> Vec<Op> {
@@ -162,6 +98,15 @@ pub fn bone(cfg: &Cfg, a: V3, b: V3, r: f64, knob: f64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Curved rib: an arc of the given radius around c from angle a0 to a1, in the XY plane of the frame m.
+pub fn rib(cfg: &Cfg, c: V3, m: M3, radius: f64, a0: f64, a1: f64, r: f64) -> Vec<Op> {
+    const N: usize = 10;
+    let r = cfg.r_feature(r);
+    let pts: Vec<V3> = linspace(a0, a1, N).map(|t| c + m * v(radius * t.cos(), radius * t.sin(), 0.0)).collect();
+    let rs = |i: usize| r * (1.0 - 0.25 * i as f64 / N as f64);
+    (0..N - 1).map(|i| add(Cone(pts[i], pts[i + 1], rs(i), rs(i + 1)), 0.05)).collect()
 }
 
 /// Tapered tube along a quadratic Bezier curve.

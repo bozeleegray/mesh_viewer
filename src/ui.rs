@@ -103,7 +103,7 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.actions.push(Action::Refresh);
                     ui.close_menu();
                 }
-                if ui.button("Clear cache").on_hover_text("Thumbnails, and the drafts of catalog items shown in 3D").clicked() {
+                if ui.button("Clear cache").on_hover_text("Thumbnails, drawn catalog pictures, and the catalog items shown in 3D").clicked() {
                     app.actions.push(Action::ClearCache);
                     ui.close_menu();
                 }
@@ -850,6 +850,13 @@ fn view_panel(ctx: &egui::Context, app: &mut App) {
         .width_range(220.0..=500.0)
         .show(ctx, |ui| {
             egui::ScrollArea::vertical().id_source("view_scroll").show(ui, |ui| {
+                if let (Some((path, name, _)), Some(cat), Some(model)) = (&app.figure, &mut app.catalog, &app.model) {
+                    if *path == model.path {
+                        if let Some(preset) = cat.viewed_sheet(ui, name) {
+                            app.actions.push(Action::Preset(preset));
+                        }
+                    }
+                }
                 camera_section(ui, app);
                 display_section(ui, app);
                 transparency_section(ui, app);

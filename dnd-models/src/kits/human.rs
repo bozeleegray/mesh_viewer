@@ -2,6 +2,7 @@
 //! gripping hand and the head (`detailed/bandit_kit.py`) and the bare foot (`detailed/folk.py`).
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+use crate::kits::folk::Union;
 use crate::kits::place::{frame, Local};
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Op, Prim, Sphere};
 use crate::Cfg;
@@ -15,6 +16,7 @@ fn top() -> f64 {
 }
 
 /// Monotone cubic through (x, y), as `scipy.interpolate.PchipInterpolator`.
+#[derive(Clone)]
 pub struct Pchip {
     x: Vec<f64>,
     y: Vec<f64>,
@@ -22,6 +24,10 @@ pub struct Pchip {
 }
 
 impl Pchip {
+    /// From its points [x, y].
+    pub fn points(p: &[[f64; 2]]) -> Pchip {
+        Pchip::new(p.iter().map(|q| q[0]).collect(), p.iter().map(|q| q[1]).collect())
+    }
     pub fn new(x: Vec<f64>, y: Vec<f64>) -> Pchip {
         let n = x.len();
         let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
@@ -62,6 +68,16 @@ impl Pchip {
         let t = (self.d[i] + self.d[i + 1] - 2.0 * slope) / h;
         let s = z - self.x[i];
         self.y[i] + self.d[i] * s + ((slope - self.d[i]) / h - t) * (s * s) + t / h * (s * s * s)
+    }
+
+    /// Derivative at z.
+    pub fn slope(&self, z: f64) -> f64 {
+        let i = self.x[1..self.x.len() - 1].iter().take_while(|&&a| a <= z).count();
+        let h = self.x[i + 1] - self.x[i];
+        let slope = (self.y[i + 1] - self.y[i]) / h;
+        let t = (self.d[i] + self.d[i + 1] - 2.0 * slope) / h;
+        let s = z - self.x[i];
+        self.d[i] + 2.0 * ((slope - self.d[i]) / h - t) * s + 3.0 * t / h * (s * s)
     }
 }
 
@@ -116,6 +132,12 @@ impl Swept {
         let q = f.surface_point(self.axis(z), v(a.sin(), -a.cos(), 0.0), t_max);
         (q, q.map_or(v(0.0, -1.0, 0.0), |q| grad(f, q)))
     }
+
+    /// The same where there must be a surface.
+    pub fn touch(&self, f: &Field, deg: f64, z: f64, t_max: f64) -> crate::Result<(V3, V3)> {
+        let (q, n) = self.on(f, deg, z, t_max);
+        Ok((q.ok_or("no surface here")?, n))
+    }
 }
 
 impl Prim for Swept {
@@ -151,6 +173,23 @@ pub fn grad(f: &Field, p: V3) -> V3 {
         f64::from(f.sample(p + o) as f32 - f.sample(p - o) as f32)
     }));
     if g.len() > 1e-9 { g.unit() } else { v(0.0, -1.0, 0.0) }
+}
+
+/// A fold laid on the surface: rays from inner centers along dirs give the points; a groove (`cut`) or ridge tapering from
+/// r0 to r1 runs through them, its axis `out` + 0.6 r above the skin, so it is wide and shallow (`cultist.fold_path`).
+#[allow(clippy::too_many_arguments)]
+pub fn fold_path(f: &mut Field, rays: &[(V3, V3)], r0: f64, r1: f64, k: f64, cut: bool, out: f64, t_max: f64, gap: f64) {
+    let pts: Vec<V3> = rays.iter().filter_map(|(c, d)| f.surface_point(*c, *d, t_max)).collect();
+    let r = |i: usize| r0 + (r1 - r0) * i as f64 / (pts.len() - 1).max(1) as f64;
+    let mut cones: Vec<Box<dyn Prim>> = Vec::new();
+    for (i, w) in pts.windows(2).enumerate().filter(|(_, w)| (w[1] - w[0]).len() < gap) {
+        let up = |p: V3, r: f64| p + grad(f, p) * (out + 0.6 * r);
+        cones.push(Box::new(Cone(up(w[0], r(i)), up(w[1], r(i + 1)), r(i), r(i + 1))));
+    }
+    if !cones.is_empty() {
+        let line = Union(cones, 0.0); // one part: no beads where the segments meet
+        f.apply_op(&if cut { sub(line, k) } else { add(line, k) });
+    }
 }
 
 /// Human hand gripping a haft of radius rh at c: back of the hand toward `out`, three-segment fingers wrapped round the

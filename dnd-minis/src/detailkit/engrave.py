@@ -58,6 +58,7 @@ HP = {
     "wyvern": "HP 110",
     "ettin": "HP 85",
     "hill_giant": "HP 105",  # SRD 5.1 and 5.2
+    "cyclops_sentry": "HP 138",  # Monster Manual 2024
     "killer_whale": "HP 90",  # SRD 5.1 exact name
     "chimera": "HP 114",
     "hydra": "HP 172",
@@ -187,6 +188,7 @@ HP = {
     "ogre_zombie": "HP 85",
     "specter": "HP 22",
     "sprite": "HP 2",
+    "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
     "planetar": "HP 200",
     "incubus": "HP 66",
     "succubus": "HP 71",  # SRD 5.2
@@ -262,6 +264,8 @@ HP = {
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
+    "swarm_of_ravens": "HP 11",  # SRD 5.2
+    "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
     "hyakume": "Folklore",
@@ -510,13 +514,36 @@ HP = {
     "beekeeper": "HP 4 (Commoner)",
     "dove_keeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)", "glyph_carver": "HP 4 (Commoner)",
-    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
+    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5", "eagle": "HP 3",
     "alchemist": "HP 4 (Commoner)",
     "ferryman": "HP 4 (Commoner)",
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
+    "snow_block_builder": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
+    "fishmonger": "HP 4 (Commoner)",
+    "midwife": "HP 4 (Commoner)",
+    "goatherd": "HP 4 (Commoner)",
+    "umbrella_maker": "HP 4 (Commoner)",
+    "sword_master": "HP 58 (Veteran)",
+    "moon_priestess": "HP 27 (Priest)",
+    "lift_operator": "HP 4 (Commoner)",
+    "miller": "HP 4 (Commoner)",
+    "sauna_keeper": "HP 4 (Commoner)",
+    "village_chaplain": "HP 9 (Acolyte)",
+    "bishop": "HP 27 (Priest)",
+    "bell_ringer": "HP 4 (Commoner)",
+    "retired_sailor": "HP 4 (Commoner)",
+    "harbor_master": "HP 9 (Noble)",
+    "swineherd": "HP 4 (Commoner)",
+    "stonemason": "HP 4 (Commoner)",
     "gem_cutter": "HP 4 (Commoner)",
+    "crystal_tender": "HP 4 (Commoner)",
+    "shopkeeper": "HP 4 (Commoner)",
+    "ship_chandler": "HP 4 (Commoner)",
+    "dockhand": "HP 4 (Commoner)",
+    "rope_maker": "HP 4 (Commoner)",
+    "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
     "flying_snake": "HP 5",
@@ -537,17 +564,17 @@ HP = {
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
     "eagle_hunter": "HP 16 (Scout)",
     "camp_cook": "HP 4 (Commoner)",
-    "tiger": "HP 37", "butcher": "HP 4 (Commoner)",
+    "tiger": "HP 37", "butcher": "HP 4 (Commoner)", "saddler": "HP 4 (Commoner)", "butler": "HP 4 (Commoner)",
     "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1", "raven": "HP 2",
     "water_carrier": "HP 4 (Commoner)", "polar_bear": "HP 42",
-    "beggar": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
+    "beggar": "HP 4 (Commoner)", "lamplighter": "HP 4 (Commoner)", "child": "HP 4 (Commoner)", "herbalist": "HP 4 (Commoner)",
     "executioner": "HP 58 (Veteran)",
     "farmer": "HP 4 (Commoner)", "merchant": "HP 4 (Commoner)", "village_elder": "HP 4 (Commoner)",
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
     "cormorant_fisher": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
     "court_jester": "HP 4 (Commoner)",
-    "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
+    "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)", "horse_line_guard": "HP 11 (Guard)",
     "wizard_mentor": "HP 40 (Mage)",
     # player characters
     "human_fighter": "Player character", "elf_wizard": "Player character", "dwarf_cleric": "Player character",

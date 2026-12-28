@@ -22,7 +22,7 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/baboon.py",
 #  "items": [
-#   {"id": "detail:baboon", "name": "Baboon", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "preview": "dnd-minis/previews/detail/baboon.jpg", "hp": 3, "armor_class": 12, "challenge": 0.0, "stat_block": "Baboon (SRD 5.1)", "engraved": "HP 3",
+#   {"id": "detail:baboon", "name": "Baboon", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 13.0, "hp": 3, "armor_class": 12, "challenge": 0.0, "stat_block": "Baboon (SRD 5.1)", "engraved": "HP 3",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

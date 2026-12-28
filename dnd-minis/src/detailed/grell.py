@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/grell.py",
 #  "items": [
-#   {"id": "detail:grell", "name": "Grell", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.9, "preview": "dnd-minis/previews/detail/grell.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:grell", "name": "Grell", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.9, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

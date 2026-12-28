@@ -16,6 +16,16 @@ pub fn level(s: f64, yaw: f64) -> V3 {
     v(s * a.cos(), a.sin(), 0.0)
 }
 
+/// Joints of a leg held in the air: every segment at its own elevation (degrees).
+pub fn raised_leg(hip: V3, s: f64, yaw: f64, yaw_step: f64, lens: &[f64], elevs: &[f64]) -> Vec<V3> {
+    let mut pts = vec![hip];
+    for (i, (l, e)) in lens.iter().zip(elevs).enumerate() {
+        let e = e.to_radians();
+        pts.push(pts[i] + (level(s, yaw + yaw_step * i as f64) * e.cos() + UP * e.sin()) * *l);
+    }
+    pts
+}
+
 /// Joints of a leg from its hip. `lens` covers every segment, `elevs` all but the last two: those are solved so that the
 /// tip lands at z = ground, with the last one 28 degrees flatter than the one before.
 pub fn leg_points(hip: V3, s: f64, yaw: f64, yaw_step: f64, lens: &[f64], elevs: &[f64], ground: f64) -> Vec<V3> {

@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wereboar.py",
 #  "items": [
-#   {"id": "detail:wereboar", "name": "Wereboar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/wereboar.jpg", "hp": 78, "armor_class": 11, "challenge": 4.0, "stat_block": "Wereboar (SRD 5.1)", "engraved": "HP 78",
+#   {"id": "detail:wereboar", "name": "Wereboar", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 78, "armor_class": 11, "challenge": 4.0, "stat_block": "Wereboar (SRD 5.1)", "engraved": "HP 78",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

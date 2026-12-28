@@ -30,7 +30,7 @@ pub trait Prim: Send + Sync {
     fn thicken(&mut self, _r: f64) {}
 }
 
-impl Prim for Box<dyn Prim> {
+impl<P: Prim + ?Sized> Prim for Box<P> {
     fn bbox(&self) -> (V3, V3) {
         (**self).bbox()
     }
@@ -45,6 +45,20 @@ impl Prim for Box<dyn Prim> {
     }
 }
 
+/// A part that is used again after it was added.
+impl<P: Prim + ?Sized> Prim for &P {
+    fn bbox(&self) -> (V3, V3) {
+        (**self).bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        (**self).at(p)
+    }
+    fn pad(&self) -> f64 {
+        (**self).pad()
+    }
+}
+
+#[derive(Clone, Copy)]
 pub struct Sphere(pub V3, pub f64);
 
 impl Prim for Sphere {
@@ -57,6 +71,7 @@ impl Prim for Sphere {
 }
 
 /// Ellipsoid: center, radii in its own frame, rotation.
+#[derive(Clone, Copy)]
 pub struct Ellipsoid(pub V3, pub V3, pub M3);
 
 impl Prim for Ellipsoid {
@@ -72,6 +87,7 @@ impl Prim for Ellipsoid {
 }
 
 /// Tapered capsule from a (radius ra) to b (radius rb); the radius runs along the projection.
+#[derive(Clone, Copy)]
 pub struct Cone(pub V3, pub V3, pub f64, pub f64);
 
 /// Capsule of one radius (`Cone(a, b, r)` in Python).
@@ -138,6 +154,7 @@ fn sign(x: f64) -> f64 {
 }
 
 /// Rounded box: center, half extents, rounding, rotation.
+#[derive(Clone, Copy)]
 pub struct Cuboid(pub V3, pub V3, pub f64, pub M3);
 
 impl Prim for Cuboid {
@@ -178,6 +195,7 @@ pub struct Tube {
 
 impl Tube {
     /// `exact` uses `RoundCone` segments: for chains of short, steeply tapered pieces.
+    #[track_caller]
     pub fn new(pts: &[V3], rs: &[f64], exact: bool) -> Tube {
         assert!(pts.len() == rs.len() && pts.len() > 1, "a tube needs two or more points, each with a radius");
         let segs: Vec<Box<dyn Prim>> = (1..pts.len())
@@ -255,7 +273,7 @@ pub fn cuts(ops: Vec<Op>) -> Vec<Op> {
 }
 
 /// Parts given in a local frame: world = c + s * R * local (`Local`).
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct Local {
     pub c: V3,
     pub r: M3,
@@ -265,6 +283,10 @@ pub struct Local {
 impl Local {
     pub fn p(&self, q: V3) -> V3 {
         self.c + self.r * q * self.s
+    }
+    /// The point p in the coordinates of this frame.
+    pub fn inv(&self, p: V3) -> V3 {
+        self.r.inv(p - self.c) / self.s
     }
     pub fn sphere(&self, q: V3, r: f64) -> Sphere {
         Sphere(self.p(q), r * self.s)
@@ -284,8 +306,9 @@ impl Local {
     }
 }
 
-fn bounds(b: impl Iterator<Item = (V3, V3)>) -> (V3, V3) {
-    b.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
+/// The box round several boxes.
+pub fn bounds(b: impl IntoIterator<Item = (V3, V3)>) -> (V3, V3) {
+    b.into_iter().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
 }
 
 /// The box round all added parts.
@@ -294,6 +317,7 @@ pub fn ops_bounds(ops: &[Op]) -> (V3, V3) {
 }
 
 /// Distances on a grid with edge h; x is the slowest index.
+#[derive(Clone)]
 pub struct Field {
     pub lo: V3,
     pub h: f64,
@@ -334,6 +358,16 @@ impl Field {
         self.update([0; 3], self.n, |p, d| f(p, f64::from(d)) as f32);
     }
 
+    /// The same for the nodes of the box lo..hi only (and the next node beyond each face).
+    pub fn map_box(&mut self, lo: V3, hi: V3, f: impl Fn(V3, f64) -> f64 + Sync) {
+        let at = |k: usize, x: f64| ((x - self.lo[k]) / self.h, self.n[k]);
+        let i0 = std::array::from_fn(|k| at(k, lo[k]).0.floor().clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        let i1 = std::array::from_fn(|k| (at(k, hi[k]).0.ceil() + 1.0).clamp(0.0, at(k, 0.0).1 as f64) as usize);
+        if (0..3).all(|k| i0[k] < i1[k]) {
+            self.update(i0, i1, |p, d| f(p, f64::from(d)) as f32);
+        }
+    }
+
     /// d = d + f(point) where |d| < band: relief on the surface.
     pub fn ripple(&mut self, band: f64, f: impl Fn(V3) -> f64 + Sync) {
         self.map(|p, d| if d.abs() < band { d + f(p) } else { d });
@@ -344,6 +378,17 @@ impl Field {
         let [_, ny, nz] = self.n;
         let node = |i: usize| self.lo + V3([i / (ny * nz), i / nz % ny, i % nz].map(|k| self.h * k as f64));
         self.d.par_iter().enumerate().filter(|(_, d)| f64::from(d.abs()) < band).map(|(i, _)| node(i)).collect()
+    }
+
+    /// An empty field on the same grid.
+    pub fn like(&self) -> Field {
+        Field { lo: self.lo, h: self.h, n: self.n, d: vec![FAR; self.d.len()] }
+    }
+
+    /// Join a field on the same grid (hard union).
+    pub fn merge(&mut self, other: &Field) {
+        assert!(self.n == other.n, "fields on different grids");
+        self.d.iter_mut().zip(&other.d).for_each(|(a, b)| *a = a.min(*b));
     }
 
     /// Cut off everything below z.
@@ -412,7 +457,12 @@ impl Field {
 
     /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
     pub fn blur(&mut self, sigma: f64) {
-        let radius = (4.0 * sigma + 0.5) as usize;
+        self.blur_cut(sigma, 4.0);
+    }
+
+    /// `blur`, cut at another multiple of sigma (`truncate`).
+    pub fn blur_cut(&mut self, sigma: f64, cut: f64) {
+        let radius = (cut * sigma + 0.5) as usize;
         let mut w: Vec<f64> = (0..=2 * radius).map(|i| (-0.5 * ((i as f64 - radius as f64) / sigma).powi(2)).exp()).collect();
         let total: f64 = w.iter().sum();
         w.iter_mut().for_each(|x| *x /= total);
@@ -453,6 +503,13 @@ impl Field {
             s += w * f64::from(self.d[at]);
         }
         s
+    }
+
+    /// This field between lo and hi on a grid of spacing h, for detail finer than its own.
+    pub fn refined(&self, lo: V3, hi: V3, h: f64) -> Field {
+        let mut f = Field::new(lo, hi, h);
+        f.map(|p, _| self.sample(p).min(5.0));
+        f
     }
 
     /// Outward unit normal at p by central differences.
