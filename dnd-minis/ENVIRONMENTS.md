@@ -1974,6 +1974,7 @@ Figures tagged `any` are listed once, at the end.
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Umbrella Maker | `umbrella_maker` | npc | M | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
