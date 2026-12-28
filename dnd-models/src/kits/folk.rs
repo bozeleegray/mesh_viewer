@@ -316,10 +316,81 @@ pub fn shoe(a: V3, fwd: V3, s: f64) -> Vec<Op> {
     ]
 }
 
+/// Arm with the sleeve tied up above the elbow, the forearm bare: shoulder, elbow, wrist, scale.
+pub fn sleeved(cfg: &Cfg, sh: V3, e: V3, w: V3, s: f64) -> Vec<Op> {
+    let d = (e - sh).unit();
+    let c = mix(sh, e, 0.72);
+    let mut o = vec![
+        add(union![0.6 * s; Sphere(sh, 1.42 * s), Cone(sh, c, 1.4 * s, 1.55 * s)], 0.3 * s),
+        add(Cone(c, e, 0.95 * s, 0.88 * s), 0.1),
+        add(union![0.4 * s; Cone(e, w, 0.86 * s, 0.62 * s), Ellipsoid(mix(e, w, 0.3), v(0.95, 0.95, 1.5) * s, basis(w - e, UP))], 0.2 * s),
+        add(hoop(c + d * (0.12 * s), d, 1.32 * s, cfg.pick(0.34, 0.45)), 0.08),
+    ];
+    // the bunched cloth hangs a little and falls in rolls
+    let m = basis(d, UP * -1.0);
+    o.push(add(Ellipsoid(c + m.0[1] * (0.75 * s) - d * (0.5 * s), v(1.0, 1.1, 1.1) * s, m), 0.4 * s));
+    for (t, tilt) in [(0.18, 0.35), (0.42, -0.35)] {
+        let line: Vec<V3> = linspace(-130.0, 130.0, 8).map(|x: f64| {
+            let (n, c) = x.to_radians().sin_cos();
+            mix(sh, e, t) + (m.0[0] * n - m.0[1] * c) * (1.4 * s) + d * (tilt * n * s)
+        }).collect();
+        o.push(add(curve(&line, &[0.2, cfg.pick(0.34, 0.42), 0.2]), 0.22 * s));
+    }
+    o
+}
+
+/// Wide sleeve from the shoulder over the elbow to `cut` of the forearm, open at the end with radius `mouth`, its cloth
+/// `wall` thick there; then the bare arm to the hand. Returns the parts, the elbow and the wrist.
+#[allow(clippy::too_many_arguments)]
+pub fn wide_sleeve(cfg: &Cfg, sh: V3, wrist: V3, pole: V3, cut: f64, hand: V3, mouth: f64, wall: f64) -> (Vec<Op>, V3, V3) {
+    let (e, w) = two_bone(sh, wrist, 4.1, 3.9, pole);
+    let (d1, d2) = ((e - sh).unit(), (w - e).unit());
+    let end = mix(e, w, cut);
+    let sag = (UP * -1.0 - d2 * -d2[2]) * 0.45;
+    let arm = union![0.6; Sphere(sh, 1.6), Cone(sh, e, 1.55, 1.5), Cone(e, end + sag, 1.5, mouth)];
+    let (lo, hi) = arm.bbox();
+    let along = (d1 + d2).unit();
+    let cloth = move |p: V3| {
+        let q = p - e;
+        // cut square at the opening, creased round the elbow
+        smax(arm.at(p) * 0.9 + 0.13 * (-q.dot(q) / 7.0).exp() * (4.4 * q.dot(along)).cos(), (p - end).dot(d2), 0.15)
+    };
+    let parts = vec![
+        add(Func(cloth, lo, hi), 0.35),
+        sub(Cone(end + sag + d2 * 0.5, end + sag * 0.8 - d2 * 1.0, mouth - wall, mouth - wall - 0.25), 0.1),
+        add(hoop(end + sag - d2 * 0.18, d2, mouth - 0.13, cfg.pick(0.3, 0.42)), 0.08),
+        add(Cone(e, w, 1.0, 0.7), 0.08),
+        add(Cone(w, hand, 0.7, 0.62), 0.2),
+    ];
+    (parts, e, w)
+}
+
 /// Tongue of flame, water or leaf: a curve that thins to its tip.
 pub fn tongue(cfg: &Cfg, a: V3, lean: V3, h: f64, r: f64) -> Op {
     let p = [a, a + UP * (h * 0.4) - lean * 0.3, a + UP * (h * 0.75) + lean * 0.35, a + UP * h + lean];
     add(curve(&p, &[r, r * 1.05, r * 0.65, cfg.pick(0.28, 0.5)]), 0.15)
+}
+
+/// Mouse sitting up with a crumb in its paws, in the frame l (feet at the origin, facing -Y, 2.4 units high). `tail`: points
+/// from the rump to the tip.
+pub fn mouse(cfg: &Cfg, l: &Local, tail: &[[f64; 3]]) -> Vec<Op> {
+    let mut o = vec![
+        add(l.ell([0.0, 0.15, 0.55], [0.72, 0.75, 0.85]), 0.1),
+        add(l.ell([0.0, -0.05, 1.45], [0.55, 0.62, 0.52]), 0.18),
+        add(l.cone([0.0, -0.3, 1.4], [0.0, -0.85, 1.28], 0.36, cfg.pick(0.17, 0.3)), 0.12),
+        add(l.sphere([0.0, -0.72, 0.72], cfg.pick(0.32, 0.42)), 0.04), // crumb
+        add(l.tube(tail, &[cfg.pick(0.33, 0.48), cfg.pick(0.32, 0.48)]), 0.1),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(l.ell_r([s * 0.52, 0.12, 1.98], [0.5, cfg.pick(0.27, 0.38), 0.5], rot(0.0, 0.0, s * 14.0)), 0.06));
+        o.push(add(l.cone([s * 0.5, -0.25, 0.85], [s * 0.2, -0.68, 0.8], cfg.pick(0.22, 0.38), cfg.pick(0.2, 0.36)), 0.06));
+        o.push(add(l.ell([s * 0.42, -0.5, 0.05], [0.24, 0.45, 0.2]), 0.08));
+        if !cfg.fdm {
+            o.push(sub(l.ell([s * 0.52, -0.1, 2.02], [0.25, 0.14, 0.25]), 0.04));
+            o.push(add(l.sphere([s * 0.3, -0.48, 1.6], 0.13), 0.02));
+        }
+    }
+    o
 }
 
 /// Closed book: frame with x across, y along the spine side (spine at -x), z through the pages; half sizes.

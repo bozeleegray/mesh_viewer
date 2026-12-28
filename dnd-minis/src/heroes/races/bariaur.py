@@ -10,7 +10,7 @@ from detailkit.sdf import Cone, Ellipsoid, Sphere
 from detailed.goblin import texture
 from detailed.tiefling_warlock import horn_field, horn_spine
 
-from heroes.races.human import natural_head
+from heroes.races.variants import natural_head
 from heroes.races.taur import TaurKit
 
 BODY = {"scale": 0.98, "head_scale": 1.12, "leg_mul": 0.15, "bulk": 1.04, "size": "L", "diam": 40.0}

@@ -37,6 +37,7 @@ TAGS = {"role": "barbarian", "weapons": ["greataxe"], "gear": ["belt", "forearm 
 class Barbarian(ClassKit):
     KEY = "barbarian"
     NAME = "Barbarian"
+    RUST = True
     HEADGEAR = ("none",)
     BASE = "rocky"
     TAGS = TAGS

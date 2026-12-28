@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/oboroguruma.py",
 #  "items": [
-#   {"id": "detail:oboroguruma", "name": "Oboroguruma", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/oboroguruma.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:oboroguruma", "name": "Oboroguruma", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

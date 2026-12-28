@@ -3,19 +3,32 @@ use crate::Cfg;
 use crate::geom::{M3, V3, basis, linspace, rot, v};
 use crate::kits::limbs::chain_even;
 use crate::kits::place::{Union, two_bone};
-use crate::kits::prims::{Inter, Plane};
+use crate::kits::prims::{Inter, Plane, Plate};
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Op, Prim, Sphere, add, cuts, rod, sub};
 use std::f64::consts::PI;
 use std::ops::Index;
 
 /// A point or a direction on either side: the right one (x < 0) and the left one, indexed with the sign of x.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Sides(pub V3, pub V3);
+
+impl Sides {
+    /// (sign of x, point) of the right side, then of the left one.
+    pub fn both(self) -> [(f64, V3); 2] {
+        [(-1.0, self.0), (1.0, self.1)]
+    }
+}
 
 impl Index<f64> for Sides {
     type Output = V3;
     fn index(&self, sx: f64) -> &V3 {
         if sx < 0.0 { &self.0 } else { &self.1 }
+    }
+}
+
+impl std::ops::IndexMut<f64> for Sides {
+    fn index_mut(&mut self, side: f64) -> &mut V3 {
+        if side < 0.0 { &mut self.0 } else { &mut self.1 }
     }
 }
 
@@ -64,7 +77,15 @@ impl Default for Pose {
     }
 }
 
+impl Default for Joints {
+    /// The joints of the default pose, for parts that need only some of them.
+    fn default() -> Joints {
+        Pose::default().solve()
+    }
+}
+
 /// The joints of a pose; rp, rc and rh are the frames of the pelvis, the chest and the head, hs is the head's scale.
+#[derive(Clone, Copy, Debug)]
 pub struct Joints {
     pub s: f64,
     pub hs: f64,
@@ -387,6 +408,24 @@ pub fn surface_ring(f: &Field, center: V3, axis: V3, ref_: V3, n: usize, out: f6
     pts
 }
 
+/// Gentle face over the head: soft jaw, cheeks, full lips, a half smile, lowered lids (`priestess.face_ops`).
+pub fn gentle_face(j: &Joints) -> Vec<Op> {
+    let (s, p) = (j.hs, |x: f64, y: f64, z: f64| j.on_head(v(x, y, z)));
+    let ell = |c: V3, r: V3| Ellipsoid(c, r * s, j.rh);
+    let mut ops = vec![
+        add(ell(p(0.0, -1.85, 0.3), v(1.4, 0.45, 0.55)), 0.5), // smooth forehead over the brow ridge
+        add(Cone(p(0.0, -2.18, 0.1), p(0.0, -2.55, -0.68), 0.2 * s, 0.27 * s), 0.18), // straight nose
+        add(ell(p(0.0, -2.12, -1.48), v(0.5, 0.24, 0.22)), 0.1), // full lips
+    ];
+    for sx in [-1.0, 1.0] {
+        ops.push(add(Sphere(p(sx * 0.95, -1.75, -0.75), 0.5 * s), 0.4)); // soft cheeks
+        ops.push(add(ell(p(sx * 0.6, -2.02, 0.05), v(0.36, 0.2, 0.22)), 0.06)); // lowered lids over the eyes
+    }
+    let mouth: Vec<V3> = linspace(-0.4, 0.4, 7).map(|x| p(x, -2.33 + 0.12 * x * x, -1.5 + 0.05 * x * x)).collect();
+    ops.extend(mouth.windows(2).map(|w| sub(Cone(w[0], w[1], 0.055 * s, 0.055 * s), 0.03)));
+    ops
+}
+
 /// Flat strap through surface points pts (from surface_ring), facing away from `center`.
 pub fn add_strap(f: &mut Field, pts: &[V3], center: V3, width: f64, thick: f64, closed: bool, k: f64, max_gap: f64) {
     let mut seq = pts.to_vec();
@@ -441,4 +480,40 @@ pub fn grip_wrap(f: &mut Field, c: V3, axis: V3, length: f64, rh: f64, turns: f6
         let p = c + ax * (t - 0.5) * length + (u * a.cos() + vv * a.sin()) * rh;
         f.add(Sphere(p, 0.13 * s), 0.05);
     }
+}
+
+/// Nasal helm: a peaked skull in riveted strips, a brow band and a bar over the nose (`helm_ops` of `human_fighter.py`).
+pub fn nasal_helm(cfg: &Cfg, j: &Joints) -> Vec<Op> {
+    let (s, r) = (j.hs, j.rh);
+    let p = |x: f64, y: f64, z: f64| j.on_head(v(x, y, z));
+    let rf = |q: f64| cfg.r_feature(q * s);
+    let dome = Ellipsoid(p(0.0, 0.25, 0.55), v(2.5, 2.7, 2.45) * s, r);
+    let peak = Cone(p(0.0, 0.25, 1.6), p(0.0, 0.35, 3.35), 1.85 * s, 0.35 * s);
+    let skull = Union(vec![Box::new(dome), Box::new(peak)], s);
+    let cut = Plane(p(0.0, 0.0, 0.5), -(r * v(0.0, 0.15, 1.0).unit()));
+    let mut ops = vec![add(Inter(skull, cut, cfg.pick(0.06, 0.25) * s), 0.08)];
+    let band = |a: f64| p(2.55 * a.sin(), 0.25 - 2.75 * a.cos(), 0.62);
+    let band: Vec<V3> = linspace(-PI, PI, 33).map(band).collect();
+    ops.extend(band.windows(2).map(|w| add(Cone(w[0], w[1], rf(0.32), rf(0.32)), 0.08)));
+    let mid = p(0.0, 0.25, 0.62);
+    ops.extend(band[..32].iter().step_by(4).map(|&q| add(Sphere(q + (q - mid).unit() * 0.3 * s, rf(0.22)), 0.04)));
+    // four raised strips from the band to the peak, riveted
+    let mid = p(0.0, 0.25, 0.6);
+    for a in [0.0, PI / 2.0, PI, -PI / 2.0] {
+        let strip = |t: f64| {
+            let (up, out) = (t * 1.45).sin_cos();
+            p(2.62 * out * a.sin(), 0.25 - 2.82 * out * a.cos(), 0.62 + 2.6 * up + 0.25 * t * t)
+        };
+        let pts: Vec<V3> = linspace(0.0, 1.0, 8).map(strip).collect();
+        ops.extend(pts.windows(2).map(|w| add(Cone(w[0], w[1], rf(0.3), rf(0.26)), 0.1)));
+        ops.extend([1, 3, 5].map(|i| add(Sphere(pts[i] + (pts[i] - mid).unit() * 0.22 * s, rf(0.2)), 0.04)));
+    }
+    // a bar from the band down over the nose bridge, flaring a little at the end
+    let side = r * v(1.0, 0.0, 0.0);
+    let (n0, n1) = (p(0.0, -2.6, 0.62), p(0.0, -2.95, -0.55));
+    let (w, len) = ((n0 - n1).unit(), (n0 - n1).len());
+    let bar = [(-0.32 * s, 0.0), (0.32 * s, 0.0), (0.38 * s, -len), (-0.38 * s, -len)];
+    ops.push(add(Plate::new(n0, side, w, &bar, cfg.pick(0.6, 1.05)).rounded(0.15), 0.1));
+    ops.push(add(Sphere(n0 - w * 0.35 * s + side.cross(w).unit() * 0.1, rf(0.2)), 0.04));
+    ops
 }

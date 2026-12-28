@@ -1,7 +1,8 @@
 //! Parts of the bulls (`detailed/minotaur.py`): head, horns and cloven hooves.
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, linspace, rot, v};
-use crate::sdf::{Cone, Cuboid, Ellipsoid, Op, Ring, Sphere, add, sub};
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Func, Op, Prim, Ring, Sphere, add, smax, sub};
+use std::f64::consts::PI;
 /// A point of the bull head in the world: the head's frame, with the muzzle short and blunt.
 pub fn on_bull_head(c: V3, r: M3, s: f64, q: V3) -> V3 {
     let y = if q[1] > -1.5 { q[1] } else { -1.5 + (q[1] + 1.5) * 0.68 };
@@ -109,4 +110,51 @@ pub fn cloven_hoof(cfg: &Cfg, ankle: V3, fwd: V3, g: f64, s: f64) -> (Vec<Op>, V
         det.push(add(Ellipsoid(a - f * 2.4 * s + sd * sxx * 0.8 * s - v(0.0, 0.0, 1.3 * s), v(0.45, 0.5, 0.55) * s, b), 0.12));
     }
     (ops, det)
+}
+
+/// One curl of hair or fleece (`lamassu.Curl`): a boss of radius r flattened along its outward direction n, with a spiral cut into
+/// it. turn: +1 or -1, the way it winds.
+pub fn curl(cfg: &Cfg, c: V3, n: V3, r: f64, turn: f64, phase: f64, flat: f64) -> impl Prim {
+    let m = basis(n, v(0.05, 0.1, 1.0));
+    let core = Ellipsoid(c, v(r, r, r * flat), m);
+    let (amp, pitch) = (cfg.pick(0.17, 0.1) * (r / 0.7).min(1.0), r * 0.72);
+    let (lo, hi) = core.bbox();
+    let spiral = move |p: V3| {
+        let V3([a, b, w]) = m.inv(p - c);
+        let rho = a.hypot(b);
+        let s = (2.0 * PI * rho / pitch + turn * b.atan2(a) + phase).cos();
+        let cut = if w > -0.1 * r { amp * (0.5 - 0.5 * s) * (rho / (0.25 * r)).clamp(0.0, 1.0) } else { 0.0 };
+        (core.at(p) + cut) * 0.8
+    };
+    Func(spiral, lo, hi)
+}
+
+/// Cloven hoof standing at c (sole center), toes toward the -Y of `turn` (`lamassu._hoof`).
+pub fn standing_hoof(c: V3, turn: M3, r: f64, ht: f64) -> impl Prim {
+    let hoof = move |p: V3| {
+        let V3([x, y, z]) = turn.inv(p - c);
+        let q = (z / ht).clamp(0.0, 1.0);
+        let y = y - 0.55 * q;
+        let k = (x / (r * (1.0 - 0.2 * q))).hypot(y / (r * (1.18 - 0.36 * q)));
+        let d = smax((k - 1.0) * r * 0.85, (z - ht).max(-z - 0.3), 0.35);
+        let slit = (x.abs() - (0.13 + 0.12 * (1.0 - q))).max(y + 0.1);
+        smax(d + 0.03 * (2.0 * PI * z / 0.62).cos(), -slit, 0.15) * 0.85
+    };
+    let e = (r * 1.5 + 0.6) * if turn.0[0][0].abs() > 0.999 { 1.0 } else { 1.2 };
+    Func(hoof, c - v(e, e, 0.4), c + v(e, e, ht.max(1.9)))
+}
+
+/// Raised daisy rosette of the Assyrian palaces, h high, facing n (`lamassu._rosette`).
+pub fn rosette(c: V3, n: V3, r: f64, petals: f64, h: f64) -> impl Prim {
+    let m = basis(n, UP);
+    let daisy = move |p: V3| {
+        let V3([a, b, w]) = m.inv(p - c);
+        let rho = a.hypot(b);
+        let p = (petals * b.atan2(a) / 2.0).cos().abs();
+        let top = h * if rho < 0.27 * r { 1.15 } else { (0.35 + 0.65 * p.sqrt()) * ((rho - 0.27 * r) / 0.12).clamp(0.2, 1.0) };
+        smax(rho - r * (0.88 + 0.12 * p), (w - top).max(-w - 0.5), 0.1) * 0.7
+    };
+    let q = v(r, r, h * 1.2 + 0.5);
+    let e = V3([0, 1, 2].map(|i| (0..3).map(|j| m.0[j][i].abs() * q[j]).sum()));
+    Func(daisy, c - e, c + e)
 }

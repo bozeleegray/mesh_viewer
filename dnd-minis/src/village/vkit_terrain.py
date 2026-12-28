@@ -193,48 +193,6 @@ def sand_plate(x0, x1, y0, y1, rng, keep=(), rip_boxes=(), pitch=2.4):
     return U([plate, U(rid)])
 
 
-def _dash_ripples(hp, rng, keep_out):
-    """Wind ripples: wavy two-tier dashes (1.6 mm wide x 0.3 mm, then 0.8 x 0.25 on top) running across
-    the plate at a slant, broken into short runs; a run that would cross keep_out (a Manifold) or the
-    plate edge is left out whole, so no run is trimmed to a sliver."""
-    runs = []
-    pitch = 4.6
-    xs = np.linspace(-hp * 1.5, hp * 1.5, 121)
-    inner = box(-hp + 0.9, hp - 0.9, -hp + 0.9, hp - 0.9, -1, 10)
-    for y0 in np.arange(-hp * 1.5, hp * 1.5, pitch):
-        a, lam, ph = rng.uniform(0.6, 1.2), rng.uniform(14, 22), rng.uniform(0, 2 * math.pi)
-        yc = y0 + a * np.sin(2 * math.pi * xs / lam + ph)
-        i = int(rng.integers(0, 4))
-        while i < len(xs) - 3:
-            n = int(rng.integers(6, 12))
-            sx, sy = xs[i:i + n], yc[i:i + n]
-            i += n + int(rng.integers(1, 3))
-            tiers = []
-            for w, z0, h in ((fdm_min(1.6, 2.0), SAND - 0.05, 0.3), (fdm_min(0.8, 1.1), SAND + 0.25, 0.25)):
-                poly = [(x, y - w / 2) for x, y in zip(sx, sy)] + [(x, y + w / 2) for x, y in zip(sx[::-1], sy[::-1])]
-                tiers.append(Manifold.extrude(CrossSection([poly]), h).translate((0, 0, z0)))
-            run = U(tiers).rotate((0, 0, 18.0))
-            if (run - inner).is_empty() and (run ^ keep_out).is_empty():
-                runs.append(run)
-    return U(runs)
-
-
-def ripple_plate(hp, rng, keep_out, pebbles=12):
-    """Square sand plate (half-size hp, 45-degree top bevel) with slanting two-tier wind-ripple dashes and
-    scattered pebbles, all kept off keep_out (a Manifold, e.g. the building footprints)."""
-    plate = bevel_plate(-hp, hp, -hp, hp, SAND, 0.6)
-    parts = [plate, _dash_ripples(hp, rng, keep_out)]
-    peb = []
-    for _ in range(200):
-        x, y = rng.uniform(-hp + 2, hp - 2, 2)
-        p = Manifold.sphere(1.0, config.seg(12)).scale((rng.uniform(0.8, 1.4), rng.uniform(0.7, 1.1), 0.5)).translate((x, y, SAND))
-        if (p ^ keep_out).is_empty():
-            peb.append(p)
-        if len(peb) >= pebbles:
-            break
-    return U(parts + peb)
-
-
 # ------------------------------------------------------------------ moss
 def moss_plate(hx, hy, rng, keep_out=(), keep_box=(), n_tuft=40, n_leaf=26, tries=600, r_tuft=2.2,
                leaf_clear=1.8, leaf_size=(1.7, 0.85)):

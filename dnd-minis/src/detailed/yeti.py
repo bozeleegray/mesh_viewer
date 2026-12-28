@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/yeti.py",
 #  "items": [
-#   {"id": "detail:yeti", "name": "Yeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/yeti.jpg", "hp": 51, "armor_class": 12, "challenge": 3.0, "stat_block": "Yeti (Monster Manual 2014)", "engraved": "HP 51",
+#   {"id": "detail:yeti", "name": "Yeti", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 51, "armor_class": 12, "challenge": 3.0, "stat_block": "Yeti (Monster Manual 2014)", "engraved": "HP 51",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

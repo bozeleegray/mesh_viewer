@@ -36,6 +36,7 @@ TAGS = {"role": "druid", "weapons": ["staff"], "gear": ["pouch", "herb bundle", 
 class Druid(ClassKit):
     KEY = "druid"
     NAME = "Druid"
+    RUST = True
     HEADGEAR = ("circlet", "none")
     BASE = "earth"
     TAGS = TAGS

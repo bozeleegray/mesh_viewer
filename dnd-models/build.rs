@@ -3,6 +3,12 @@
 use std::{env, fs, path::Path};
 
 fn main() {
+    // Claude cloud sessions build no models (CLAUDE.md): the tests that build them all are ignored there
+    println!("cargo:rerun-if-env-changed=CLAUDE_CODE_REMOTE");
+    println!("cargo:rustc-check-cfg=cfg(cloud)");
+    if env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
+        println!("cargo:rustc-cfg=cloud");
+    }
     let dir = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/models");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut keys: Vec<String> = fs::read_dir(&dir)

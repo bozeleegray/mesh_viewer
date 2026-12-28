@@ -35,6 +35,7 @@ TAGS = {"role": "sorcerer", "weapons": ["wand"], "gear": ["sash", "arcane ring"]
 class Sorcerer(ClassKit):
     KEY = "sorcerer"
     NAME = "Sorcerer"
+    RUST = True
     HEADGEAR = ("none",)
     BASE = "flagstone"
     TAGS = TAGS

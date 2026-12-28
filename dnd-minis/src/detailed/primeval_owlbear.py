@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/primeval_owlbear.py",
 #  "items": [
-#   {"id": "detail:primeval_owlbear", "name": "Primeval Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 42.0, "preview": "dnd-minis/previews/detail/primeval_owlbear.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:primeval_owlbear", "name": "Primeval Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 42.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -12,7 +12,7 @@ Order of the build (each step may be a no-op for a kit):
 """
 import numpy as np
 
-from detailkit import config
+from detailkit import config, rustmodel
 from detailkit.bases import textured_base
 from detailkit.sdf import Field
 
@@ -29,6 +29,10 @@ def apply_ops(f, ops, pad=None):
 def build(race, cls, seed=1):
     """Build race x class. Returns (Manifold, Hero)."""
     hero = Hero(race, cls, seed)
+    if race.RUST:
+        if not cls.RUST:
+            raise ValueError(f"{race.KEY} is modeled in Rust, {cls.KEY} is not: port the class first (dnd-models/README.md)")
+        return rustmodel.build(rustmodel.hero_key(race, cls), hero.info), hero  # the seed follows from the key
     hero.solve(cls.stance(hero))
     hero.cover = cls.pick_headgear(hero)
     cls.setup(hero)

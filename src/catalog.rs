@@ -11,6 +11,7 @@
 //! index keeps them.
 
 use anyhow::{bail, Context as _, Result};
+use crate::previews::Picture;
 use rusqlite::{params, Connection, OpenFlags};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::Read as _;
@@ -36,6 +37,8 @@ pub struct Item {
     pub source: String,
     /// Path of the preview picture inside the index (`files` table).
     pub preview: Option<String>,
+    /// Key and color of a model written in Rust, which this program builds and draws without Python.
+    pub model: Option<(String, [u8; 3])>,
     pub description: String,
     /// A baseline figure for which a detailed one exists.
     pub superseded: bool,
@@ -259,6 +262,14 @@ pub fn read_files(db: &Connection, kind: &str) -> Result<Vec<(String, Vec<u8>)>>
 pub fn user_db_path() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
     Some(PathBuf::from(home).join(".mesh_viewer_dnd.sqlite"))
+}
+
+impl Item {
+    /// Its picture: the stored one, or one that this program draws.
+    pub fn picture(&self) -> Option<Picture<'_>> {
+        let stored = self.preview.as_deref().map(Picture::Stored);
+        stored.or(self.model.as_ref().map(|(key, color)| Picture::Model(key, *color)))
+    }
 }
 
 impl Catalog {
@@ -637,6 +648,7 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
             grid: r.get::<_, Option<i64>>(8)?.zip(r.get::<_, Option<i64>>(9)?),
             source: r.get(10)?,
             preview: r.get(11)?,
+            model: None,
             description: r.get::<_, Option<String>>(12)?.unwrap_or_default(),
             superseded: r.get(13)?,
             hp: r.get(14)?,
@@ -648,7 +660,25 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
             search: String::new(),
         })
     })?;
-    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    let mut items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut hero_files = BTreeMap::new(); // each serves many items
+    for it in items.iter_mut().filter(|it| matches!(it.script.as_str(), "detail" | "village" | "heroes")) {
+        let key = crate::figures::model_key(&it.script, &it.key);
+        if !dnd_models::has(&key) {
+            continue;
+        }
+        // An imported file may hold a Python version of a figure that also exists in Rust: the file decides.
+        let read = |path: &str| String::from_utf8_lossy(&read_file(db, path).unwrap_or_default()).into_owned();
+        let source = match dnd_models::heroes::find(&it.key).filter(|_| it.script == "heroes") {
+            Some((_, class)) => {
+                let class = format!("dnd-minis/src/heroes/classes/{}.py", class.key);
+                [it.source.clone(), class].map(|p| hero_files.entry(p).or_insert_with_key(|p| read(p)).clone()).concat()
+            }
+            None => read(&it.source),
+        };
+        it.model = crate::figures::color(&it.script, &it.key, &source).map(|color| (key, color));
+    }
+    Ok(items)
 }
 
 #[cfg(test)]
@@ -683,7 +713,10 @@ mod tests {
         let mut f = Filter::default();
         f.toggle("theme", "mushroom");
         f.toggle("environment", "underdark");
-        let fungi = ["detail:gas_spore_fungus", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus", "village:ud_fungus_farm"];
+        let fungi = [
+            "detail:gas_spore_fungus", "detail:myconid_adult", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus",
+            "detail:violet_fungus_necrohulk", "village:ud_fungus_farm",
+        ];
         assert_eq!(keys(&c, &f), fungi.iter().map(|s| s.to_string()).collect());
         f.include_any = true; // heroes are "any" but not mushrooms
         assert_eq!(keys(&c, &f).len(), fungi.len());
@@ -704,8 +737,11 @@ mod tests {
         for it in &c.items {
             let source = read_file(&db, &it.source).unwrap();
             assert!(!source.is_empty(), "{}", it.source);
-            let preview = it.preview.as_deref().unwrap_or_else(|| panic!("{} has no preview", it.id));
-            assert!(!read_file(&db, preview).unwrap().is_empty(), "{preview}");
+            match it.picture() {
+                Some(Picture::Stored(p)) => assert!(!read_file(&db, p).unwrap().is_empty(), "{p}"),
+                Some(Picture::Model(..)) => {}
+                None => panic!("{} has no picture", it.id),
+            }
         }
         let sources = read_files(&db, "source").unwrap();
         assert!(sources.iter().any(|(p, _)| p == "dnd-minis/src/build_detail.py"));

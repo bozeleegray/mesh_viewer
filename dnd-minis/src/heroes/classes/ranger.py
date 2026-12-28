@@ -43,6 +43,7 @@ TAGS = {"role": "ranger", "weapons": ["longbow"], "gear": ["quiver", "arrows", "
 class Ranger(ClassKit):
     KEY = "ranger"
     NAME = "Ranger"
+    RUST = True
     HEADGEAR = ("hood", "none")
     BASE = "earth"
     TAGS = TAGS

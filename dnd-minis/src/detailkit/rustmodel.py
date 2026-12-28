@@ -11,12 +11,17 @@ import tempfile
 import numpy as np
 from manifold3d import Error, Manifold, Mesh
 
+import cloud
+
 from . import config
+
+BUILT = set()  # keys of the Rust models built by this program
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 
 
 def _program():
+    cloud.no_builds()
     if os.environ.get("DND_MODELS"):
         return [os.environ["DND_MODELS"], "--dnd-model"]
     manifest = os.path.join(ROOT, "dnd-models", "Cargo.toml")
@@ -28,6 +33,7 @@ def _program():
 def pieces(key, info=None):
     """{piece name: solid} of a Rust model in the current quality and print target: what a village builder returns.
     info: dict that takes the model's numbers."""
+    BUILT.add(key)
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "mesh")
         cmd = _program() + ["build", key, "--out", out]
@@ -55,6 +61,17 @@ def pieces(key, info=None):
             raise RuntimeError(f"{key} {name}: {m.status()}")
         solids[name] = m
     return solids
+
+
+def hero_key(race, cls):
+    """Key of the Rust model of a race and class (`heroes::PREFIX`): another figure can have the name without prefix."""
+    return f"hero-{race.KEY}_{cls.KEY}"
+
+
+def preview_dir(previews, folder, key):
+    """Where the preview sheet of `key` goes: a Rust model's is only for looking at (git-ignored), because Mesh Viewer
+    draws its own."""
+    return os.path.join(previews, "rust" if key in BUILT else folder)
 
 
 def build(key, info=None):

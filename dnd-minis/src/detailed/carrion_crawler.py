@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/carrion_crawler.py",
 #  "items": [
-#   {"id": "detail:carrion_crawler", "name": "Carrion Crawler", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/carrion_crawler.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:carrion_crawler", "name": "Carrion Crawler", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 28.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

@@ -19,6 +19,13 @@ pub fn frame(dir: V3, up: V3) -> M3 {
     M3([u, w.cross(u), w])
 }
 
+/// Axes of a paw or head: -y along `toes`, z toward `back` (its upper side).
+pub fn facing(toes: V3, back: V3) -> M3 {
+    let y = -toes.unit();
+    let z = back.perp(y);
+    M3([y.cross(z), y, z])
+}
+
 /// Places primitives given in a local frame: world = c + r * (s * local).
 #[derive(Clone, Copy)]
 pub struct Local {
@@ -33,6 +40,9 @@ impl Local {
     }
     pub fn p(&self, x: f64, y: f64, z: f64) -> V3 {
         self.c + self.r * v(x, y, z) * self.s
+    }
+    pub fn at(&self, q: V3) -> V3 {
+        self.p(q[0], q[1], q[2])
     }
     pub fn sphere(&self, q: [f64; 3], r: f64) -> Sphere {
         Sphere(self.p(q[0], q[1], q[2]), r * self.s)
