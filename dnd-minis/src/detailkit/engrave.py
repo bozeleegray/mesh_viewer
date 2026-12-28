@@ -262,6 +262,7 @@ HP = {
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
+    "swarm_of_ravens": "HP 11",  # SRD 5.2
     "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",

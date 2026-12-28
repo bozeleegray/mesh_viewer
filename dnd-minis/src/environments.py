@@ -406,6 +406,7 @@ ENVIRONMENTS = {
         "swamp", "underdark", "urban"]),
     "stone_golem": ("srd", ["any"]),
     "swarm_of_crawling_claws": ("assigned", ["laboratory", "ruins", "shadowfell", "tomb", "urban"]),
+    "swarm_of_ravens": ("assigned", ["forest", "grassland", "hills", "ruins", "shadowfell", "swamp", "tomb", "urban"]),
     "swarm_of_piranhas": ("assigned", ["jungle", "swamp", "water"]),
     "crawling_claw": ("assigned", ["laboratory", "ruins", "shadowfell", "tomb", "urban"]),
     "swarm_of_insects": ("assigned", ["desert", "ruins", "tomb"]),
