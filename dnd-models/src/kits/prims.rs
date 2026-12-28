@@ -4,7 +4,7 @@
 use crate::sdf::Local;
 use crate::geom::{interp, linspace, modulo, v, M3, V3};
 use crate::kits::monster::num::Cells;
-use crate::kits::monster::yokai::Cubic;
+use crate::kits::monster::num::Cubic;
 pub use crate::kits::parts::Slab;
 use crate::rng::Rng;
 use crate::sdf::{Func, smax, Ellipsoid, Prim};
@@ -50,6 +50,29 @@ impl Prim for Plane {
     }
     fn at(&self, p: V3) -> f64 {
         (p - self.0).dot(self.1)
+    }
+}
+
+/// Triangular plate a, b, c of half thickness r with round edges (skin between toes, frills).
+pub struct Tri(pub V3, pub V3, pub V3, pub f64);
+
+impl Prim for Tri {
+    fn bbox(&self) -> (V3, V3) {
+        (self.0.min(self.1).min(self.2) - V3::splat(self.3), self.0.max(self.1).max(self.2) + V3::splat(self.3))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let Tri(a, b, c, r) = *self;
+        let n = (b - a).cross(a - c);
+        let (mut e2, mut inside) = (f64::INFINITY, 0.0);
+        for (p0, p1) in [(a, b), (b, c), (c, a)] {
+            let (e, w) = (p1 - p0, p - p0);
+            let d = w - e * (w.dot(e) / e.dot(e)).clamp(0.0, 1.0);
+            e2 = e2.min(d.dot(d));
+            let side = w.dot(e.cross(n));
+            inside += if side == 0.0 { 0.0 } else { side.signum() };
+        }
+        let d2 = if inside < 2.0 { e2 } else { (p - a).dot(n).powi(2) / n.dot(n) };
+        d2.sqrt() - r
     }
 }
 
@@ -441,11 +464,10 @@ pub struct Strap {
 impl Strap {
     pub fn new(q: &[V3], side: &[V3], w: &[f64], h: &[f64], groove: f64) -> Strap {
         const N: usize = 160;
-        let (line, sides) = (Cubic::new(q), Cubic::new(side));
+        let (line, sides) = (Cubic::even(q), Cubic::even(side));
         let at = |t: f64| {
-            let (p, d) = line.at(t);
-            let d = d.unit();
-            let s = sides.at(t).0;
+            let (p, d) = (line.at(t), line.slope(t).unit());
+            let s = sides.at(t);
             let s = (s - d * s.dot(d)).unit();
             (p, M3([d, s, d.cross(s)]))
         };

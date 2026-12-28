@@ -3,8 +3,9 @@
 use crate::bases::{base_dims, Style};
 use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::limbs::{limb, FlatCone};
+use crate::kits::monster::num::Cubic;
 use crate::kits::monster::yokai;
-use crate::kits::monster::yokai::{axes, lay, Cubic, SKEW};
+use crate::kits::monster::yokai::{axes, lay, SKEW};
 use crate::kits::skeleton::speaking_skull;
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Func, Local, Ring, Sphere};
@@ -53,7 +54,7 @@ fn ivy(cfg: &Cfg, f: &mut Field, root: V3, d: V3, n: V3, ll: f64, bend: f64, k: 
 
 /// Points and rotation-minimizing frames along the curve.
 fn frames(s: &Cubic, n: usize) -> (Vec<V3>, Vec<V3>, Vec<V3>) {
-    let (pp, dd): (Vec<V3>, Vec<V3>) = linspace(0.0, 1.0, n).map(|t| s.at(t)).map(|(p, d)| (p, d.unit())).unzip();
+    let (pp, dd): (Vec<V3>, Vec<V3>) = linspace(0.0, 1.0, n).map(|t| (s.at(t), s.slope(t).unit())).unzip();
     let mut uu = vec![axes(dd[0], SKEW).0[0]];
     for &d in &dd[1..] {
         let u = uu[uu.len() - 1];
@@ -142,7 +143,7 @@ fn trunk(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
         let mut qq = Vec::new();
         for t in linspace(t0, t1, 20) {
             let a = ph + 2.0 * PI * turns * t;
-            let c = ss.at(t).0;
+            let c = ss.at(t);
             if let Some(p) = f.surface_point(c, v(a.cos(), a.sin(), 0.12), 8.0) {
                 let u = (p - c).unit();
                 qq.push(p + u * (0.12 + 0.28 * (9.4 * t + 2.1 * j as f64).sin()));
@@ -549,7 +550,7 @@ fn foliage(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
             let a = 90.0 + half * (2.0 * (j as f64 + 0.5 * (i % 2) as f64 * 0.5) / (n - 1.0) - 1.0) + rng.uniform(-5.0, 5.0);
             let w = a.to_radians();
             let u = CH.r * v(w.cos(), w.sin(), 0.22);
-            jobs.push((ss.at(t).0, u, v(0.0, 0.0, -1.0) + u * 0.32 + v(w.cos() * 0.35, 0.0, 0.0), rng.uniform(2.9, 3.5) * big));
+            jobs.push((ss.at(t), u, v(0.0, 0.0, -1.0) + u * 0.32 + v(w.cos() * 0.35, 0.0, 0.0), rng.uniform(2.9, 3.5) * big));
         }
     }
     // shoulder tufts
@@ -704,10 +705,10 @@ fn undergrowth(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
     ];
     for pp in runs.iter().copied() {
         let ss = Cubic::along(&pp.iter().map(|&[x, y]| v(x, y, 0.0)).collect::<Vec<_>>());
-        let qq = linspace(0.0, 1.0, 16).map(|t| lay(f, ss.at(t).0[0], ss.at(t).0[1], 0.1, 9.0)).collect::<Vec<_>>();
+        let qq = linspace(0.0, 1.0, 16).map(|t| lay(f, ss.at(t)[0], ss.at(t)[1], 0.1, 9.0)).collect::<Vec<_>>();
         f.add(limb(&qq, &[cfg.pick(0.52, 0.62), cfg.pick(0.5, 0.6), cfg.pick(0.36, 0.55)], 2), 0.12);
         for (i, t) in linspace(0.18, 0.95, 5).enumerate() {
-            let (p, d) = ss.at(t);
+            let (p, d) = (ss.at(t), ss.slope(t));
             let d = d.unit();
             let s = if i % 2 == 1 { 1.0 } else { -1.0 };
             let vv = v(-d[1] * s, d[0] * s, 0.0) + d * 0.4;

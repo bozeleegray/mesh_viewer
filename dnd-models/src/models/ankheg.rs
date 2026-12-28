@@ -2,9 +2,9 @@
 use crate::bases::{base_dims, heightfield, Style};
 use crate::geom::{interp, linspace, modulo, rot, smoothstep, v, M3, V3};
 use crate::kits::limbs::{limb, FlatCone};
-use crate::kits::monster::num::{arclen, Cells};
+use crate::kits::monster::num::{arclen, Cells, Cubic};
 use crate::kits::monster::yokai;
-use crate::kits::monster::yokai::{axes, lay, Cubic, Drape, SKEW};
+use crate::kits::monster::yokai::{axes, lay, Drape, SKEW};
 use crate::kits::prims::within;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -42,10 +42,10 @@ impl Shell {
         let sizes = [[3.9, 5.2, 6.1, 5.7, 6.2], [3.4, 4.6, 5.3, 5.0, 5.4], [3.0, 3.9, 4.7, 4.6, 5.0]];
         let curve = Cubic::along(&SPINE.map(|p| F.p(p)));
         let t: Vec<f64> = linspace(0.0, 1.0, 600).collect();
-        let c: Vec<V3> = t.iter().map(|&t| curve.at(t).0).collect();
+        let c: Vec<V3> = t.iter().map(|&t| curve.at(t)).collect();
         let dorsal = F.r * v(0.0, 0.72, 0.7);
         let frame = |&t: &f64| {
-            let d = curve.at(t).1.unit();
+            let d = curve.slope(t).unit();
             let n = (dorsal - d * d.dot(dorsal)).unit();
             M3([d.cross(n), n, d])
         };
@@ -358,11 +358,11 @@ fn head(cfg: &Cfg, f: &mut Field) {
         .into_iter()
         .map(|q| hh.p(q))
         .collect::<Vec<_>>();
-        let ss = Cubic::new(&pp);
+        let ss = Cubic::even(&pp);
         let n = 17;
         f.add(hh.sphere(v(s * 1.5, -4.5, 2.2), 0.85), 0.15);
         for i in 0..n {
-            let (a, b) = (ss.at(i as f64 / n as f64).0, ss.at((i as f64 + 1.0) / n as f64).0);
+            let (a, b) = (ss.at(i as f64 / n as f64), ss.at((i as f64 + 1.0) / n as f64));
             let r = 0.62 - 0.2 * i as f64 / n as f64;
             f.add(Cone(a, b, cfg.pick(r - 0.12, 0.53), cfg.pick(r, 0.6)), 0.03);
         }
