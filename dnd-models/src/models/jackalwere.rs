@@ -150,8 +150,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     gops.push(add(Displace(Cuboid(ob + mo * v(3.6, 0.0, 0.0), v(0.6, 1.2, 1.2), 0.1, mo * rot(0.0, 25.0, 0.0)), stone.clone(), 0.25), 0.1));
     let uc = v(6.8, 4.6, hh);
     gops.push(add(Ellipsoid(uc + v(0.0, 0.0, 0.8), v(1.6, 1.6, 1.8), M3::ID), 0.1)); // urn body
-    gops.push(add(Cone(uc + v(0.0, 0.0, 2.3), uc + v(0.0, 0.0, 3.0), 1.05, 1.22), 0.1)); // neck
-    gops.push(sub(Cone(uc + v(0.0, 0.0, 2.6), uc + v(0.0, 0.0, 3.6), 0.42, 0.55), 0.05)); // mouth
+    gops.push(add(Cone(uc + v(0.0, 0.0, 2.3), uc + v(0.0, 0.0, 3.0), cfg.pick(1.05, 1.4), cfg.pick(1.22, 1.55)), 0.1)); // neck
+    gops.push(sub(Cone(uc + v(0.0, 0.0, 2.6), uc + v(0.0, 0.0, 3.6), 0.42, cfg.pick(0.55, 0.45)), 0.05)); // mouth
+    gops.push(sub(Cuboid(uc + v(0.0, 0.0, 4.4), v(1.6, 1.6, 1.0), 0.05, M3::ID), 0.05)); // flat rim
     for j in 0..4 {
         let y = -8.0 + 4.2 * (j as f64);
         gops.push(add(Ellipsoid(v(3.0, y, hh - 0.1), v(6.0, 0.6, 0.3), rot(0.0, 0.0, 15.0)), 0.3));
