@@ -297,6 +297,7 @@ Figures tagged `any` are listed once, at the end.
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
+| Rope Maker | `rope_maker` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1989,6 +1990,7 @@ Figures tagged `any` are listed once, at the end.
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
+| Rope Maker | `rope_maker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
