@@ -13,7 +13,7 @@ check (mesh_viewer#1279). Sealed cavities are filled (vkit.fill_voids), and any 
 check (mesh_viewer#1318). Pieces of one building that cut into each other fail the "fit" line, because they cannot be
 put together (mesh_viewer#1639). Four-view sheets of the assembled model go to ../previews/village/<key>.jpg,
 or ../previews/rust/<key>.jpg (git-ignored) for a model written in Rust.
-Exit status 1 if any piece fails.
+Exit status 3 if any piece fails, 1 if the program stops before every piece is written.
 """
 import argparse
 import itertools
@@ -162,7 +162,7 @@ def main(argv=None):
         print(f"  {k}: {time.time() - t:.1f} s")
     if failed:
         print("FAILED:", ", ".join(failed))
-        return 1
+        return config.CHECKS_FAILED
     return 0
 
 

@@ -15,12 +15,30 @@ SIGS, TOP, CALLS, KITS, ALIAS, comments = {}, {}, {}, {}, {}, {}  # of the file 
 RT = {'LV': '&[V3]', 'F': 'f64', 'I': 'usize', 'V': 'V3', '*V': 'V3', 'M': 'M3', 'Field': '&mut Field', 'OPS': '&mut Vec<Op>', 'N': '&Noise3', 'cfg': '&Cfg', 'LF': '&[f64]', 'S': '&str', 'B': 'bool', 'SEED': 'u64'}
 
 
+def set_anew(fn, m, since):
+    """Whether the name read at `m` always gets a new value between line `since` and there."""
+    up = getattr(fn, "_up", None)
+    if up is None: up = fn._up = {c: q for q in ast.walk(fn) for c in ast.iter_child_nodes(q)}
+    at = m
+    while at is not fn:
+        inner, at = at, up[at]
+        if isinstance(at, (ast.For, ast.comprehension)) and inner is not at.iter and at.target.lineno >= since and any(isinstance(q, ast.Name) and q.id == m.id for q in ast.walk(at.target)): return True
+        if isinstance(at, (ast.ListComp, ast.GeneratorExp, ast.SetComp, ast.DictComp)) and any(q.id == m.id for g in at.generators for q in ast.walk(g.target) if isinstance(q, ast.Name)) and not any(m in ast.walk(g.iter) for g in at.generators[:1]): return True
+        if isinstance(at, (ast.Lambda, ast.FunctionDef)) and at.lineno >= since and any(q.arg == m.id for q in at.args.args) and m not in [n for d in at.args.defaults for n in ast.walk(d)]: return True
+        for body in (getattr(at, k, None) for k in ("body", "orelse")):
+            if not isinstance(body, list) or inner not in body: continue
+            for q in body[:body.index(inner)]:  # in the same block, before it: a plain assignment
+                if isinstance(q, ast.Assign) and q.lineno >= since and any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id == m.id for g in q.targets for n in ast.walk(g)) and not any(isinstance(n, ast.Name) and n.id == m.id for n in ast.walk(q.value)): return True
+    return False
+
+
 class No(Exception):
     """There is no translation."""
 
 
 L = lambda t: ('L', t)  # 'J' joints of a pose, 'PO' a pose, 'SD' a point per side, 'O' a point or None
 isL = lambda t: isinstance(t, tuple) and t[0] == 'L'
+LOOP = -1  # in place of the number of a variable: the variable of a loop that was not translated
 isT = lambda t: isinstance(t, tuple) and t[0] == 'T'
 
 
@@ -170,6 +188,7 @@ class Fn:
         s.env, s.map, s.taken = [{}], {}, set(KW) | set(names)
         s.out, s.muts, s.nid, s.needs = [], set(), 0, set()
         s.stored = {q.id for n in ast.walk(tree) if is_op(n) for q in ast.walk(n) if isinstance(q, ast.Name)}  # names in parts that go into a list: the part must own them
+        s.tree, s.base, s.ends, s.loops, s.tails = tree, 0, [], [], {}  # `base`: where the innermost function starts in `env`
         s.xyz, s.own = None, ''  # names of a closure's coordinates; `move ` where its result outlives the function
         s.pushed = {n.func.value.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == 'append' and isinstance(n.func.value, ast.Name)}
         s.pushed |= {n.target.id for n in ast.walk(tree) if isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Name)}
@@ -489,17 +508,18 @@ class Fn:
         ids = {n.id for q in body for n in ast.walk(q) if isinstance(n, ast.Name)}
         used_r = {s.map.get(x, x) for x in ids}
         pt = next(c for c in ('p', 'q', 'u', 'pt') if c not in used_r)
-        old = s.xyz; s.xyz = dict(zip(names, range(3)), pt=pt)
+        old, base = s.xyz, s.base; s.xyz = dict(zip(names, range(3)), pt=pt)
         try:
             if len(body) == 1 and not isinstance(body[0], ast.stmt): return f'{s.own}|{pt}: V3| {s.f(body[0])}'
             keep, s.out = s.out, []
-            s.env.append({})
+            s.env.append({}); s.base = len(s.env) - 1; s.ends.append(body[-1].end_lineno)
             for q in body[:-1]: s.stmt(q)
+            s.ends.pop()
             if not isinstance(body[-1], ast.Return): raise No('closure without return')
             r = s.f(body[-1].value); inner, s.out = s.out, keep
             s.env.pop()
             return f'{s.own}|{pt}: V3| {{\n' + '\n'.join(inner) + f'\n{r}\n}}'
-        finally: s.xyz = old
+        finally: s.xyz, s.base = old, base
     def func_arg(s, n):
         if isinstance(n, ast.Lambda): return s.closure(None, [n.body], [a.arg for a in n.args.args][:3])
         return s.map[n.id] + '.clone()' if s.own else '&' + s.map[n.id]
@@ -658,7 +678,7 @@ class Fn:
             if q[1] in ('Field', 'OPS', 'R'): s.muts.add(s.look(x.id)[1])
         return ', '.join(out)
     def local(s, name, sig, body):  # a local lambda or def with typed parameters
-        s.env.append({}); ps = []
+        s.env.append({}); ps = []; base, s.base = s.base, len(s.env) - 1
         for q in sig:
             if q[1] == 'skip': continue
             if q[1] != 'cfg': ps.append((s.decl(q[0], {'LV': L(V), 'LF': L(F), '*V': V, 'OPS': L(OP)}.get(q[1], q[1])), q))
@@ -668,7 +688,7 @@ class Fn:
             s.stmts(body[:-1] if ret else body)
             c, t = s.value(ret.value) if ret else ('', '()')
         else: c, t = s.value(body)
-        inner, s.out = s.out, keep; s.env.pop()
+        inner, s.out = s.out, keep; s.env.pop(); s.base = base
         ts = ', '.join(f'{d}: {RT[q[1]]}' for d, q in ps)
         s.put(f'let {s.decl(name, ("Fn", None, t, sig))} = |{ts}| ' + ('{\n' + '\n'.join(inner) + f'\n{c}\n}}' if inner else c) + ';')
     def seed(s, n):
@@ -723,6 +743,7 @@ class Fn:
     def put(s, c): s.out.append(c)
     def stmts(s, b):
         b = list(b)
+        s.ends.append(max((getattr(q, 'end_lineno', 0) for q in b), default=0))
         while b:
             q = b.pop(0); name = q.targets[0].id if isinstance(q, ast.Assign) and isinstance(q.targets[0], ast.Name) else None
             nxt = b[0] if b else None
@@ -737,6 +758,7 @@ class Fn:
                         d = s.decl(name, V); s.put(f'let Some({d}) = {c} else {{'); s.block(nxt.body); s.put('};')
                     continue
             s.stmt(q)
+        s.ends.pop()
     def block(s, b): s.env.append({}); s.stmts(b); s.env.pop()
     def comment(s, n):
         a = getattr(s, 'last', 0); e = n.lineno if isinstance(n, (ast.For, ast.If, ast.While, ast.FunctionDef)) else n.end_lineno
@@ -747,14 +769,16 @@ class Fn:
                 s.put(('\n' if sec else '') + '// ' + c.lstrip('- '))
         s.last = max(a, e)
     def stmt(s, n):
-        s.comment(n); mark = len(s.out); depth = len(s.env); out = s.out
+        s.comment(n); mark = len(s.out); depth = len(s.env); out = s.out; state = s.base, s.ends[:], s.loops[:], dict(s.tails)
         try:
             if not (getattr(s, 'ending', False) and s.end(n)): getattr(s, 's_' + type(n).__name__, s.sbad)(n)
         except (No, AttributeError, TypeError, IndexError, KeyError, ValueError, StopIteration, SyntaxError) as x:
+            s.base, s.ends, s.loops, s.tails = state
             s.out = out; del s.out[mark:]; del s.env[depth:]  # a nested function writes to a list of its own
             s.put('/* TODO ' + type(x).__name__ + ' ' + str(x) + '\n' + ast.unparse(n) + ' */')
+            loop = {e.id for q in ast.walk(n) if isinstance(q, (ast.For, ast.comprehension)) for e in ast.walk(q.target) if isinstance(e, ast.Name)}
             for q in ast.walk(n):
-                if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Store): s.env[-1].setdefault(q.id, (F, 0))
+                if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Store): s.env[-1].setdefault(q.id, (F, LOOP if q.id in loop else 0))
     def sbad(s, n): raise No(type(n).__name__)
     def s_Global(s, n): pass
     def s_Return(s, n):
@@ -826,12 +850,39 @@ class Fn:
         c, t, _ = s.e(n)
         if t == I and isinstance(n, ast.IfExp) is False: pass
         return c, t
-    def assign(s, name, c, t, self_ref=False, force=False):
-        outer = next((e for e in reversed(s.env) if name in e), None)
-        if outer is not None and (self_ref and outer is not s.env[-1] or force):
-            s.muts.add(outer[name][1]); s.put(f'{s.map[name]} = {c};'); return
-        c = c if t != I or not re.fullmatch(r'\d+', c) else c
-        d = s.decl(name, t); s.put(f'let {d} = {c};')
+    def live(s, name, line):
+        """Whether the value set at `line` is read after the block at hand, or in the next round of a loop."""
+        for q in ast.walk(s.tree):
+            if isinstance(q, ast.AugAssign): q = q.target
+            elif not (isinstance(q, ast.Name) and isinstance(q.ctx, ast.Load)): continue
+            if not isinstance(q, ast.Name) or q.id != name: continue
+            if q.lineno > s.ends[-1] and not set_anew(s.tree, q, s.ends[-1] + 1): return True
+            if any(a <= q.lineno <= line and not set_anew(s.tree, q, a) for a in s.loops): return True
+        return False
+    def outer(s, name, t, line):
+        """The variable of an enclosing block that Python updates here, as (type, id). None: a `let` does."""
+        for i in range(len(s.env) - 1, s.base - 1, -1):
+            if name in s.env[i]: break
+            if name in s.tails.get(i, ()): return None
+        else: return None
+        if i == len(s.env) - 1 or s.env[i][name][1] == LOOP or not s.live(name, line): return None
+        o, kind = s.env[i][name], lambda t: 'list' if isL(t) else 'tuple' if isT(t) else F if t == I else 'S' if t == 'S3' else V if t == 'O' else t
+        if '?' not in (o[0], t) and kind(o[0]) != kind(t): raise No(f'{name} gets a value of another type and is read after this block')
+        s.muts.add(o[1]); return o
+    def assign(s, name, c, t, n):
+        o = s.outer(name, t, n.end_lineno)
+        if o is None: s.put(f'let {s.decl(name, t)} = {c};'); return
+        if o[0] == F and t == I: c = c + '.0' if re.fullmatch(r'-?\d+', c) else f'({c}) as f64'
+        if o[0] == 'O' and t == V: c = f'Some({c})'
+        s.put(f'{s.map[name]} = {c};')
+    def assign_all(s, names, types, c, n, wrap='({})'):
+        """`a, b = c`: names of an enclosing block are updated, the others declared."""
+        old = [s.outer(q, t, n.end_lineno) for q, t in zip(names, types)]
+        if all(old): s.put(f'{wrap.format(", ".join(s.map[q] for q in names))} = {c};'); return
+        pats = [s.map[q] + '_new' if o else s.decl(q, t) for q, t, o in zip(names, types, old)]
+        s.put(f'let {wrap.format(", ".join(pats))} = {c};')
+        for q, o in zip(names, old):
+            if o: s.put(f'{s.map[q]} = {s.map[q]}_new;')
     def s_Assign(s, n):
         t, = n.targets; src = ast.unparse(n)
         if re.fullmatch(r'[\w, ()]+ = \w+\.grid\(\)(\[2\])?', src): return  # cuts of the grid: `floor`, `within`
@@ -867,10 +918,7 @@ class Fn:
                 a = n.value.args; d = s.decl(t.id, 'Field')
                 s.put(f'let {d} = Field::new({s.vec(a[0])}, {s.vec(a[1])}, {s.f(a[2])});'); return
             c, ty = s.value(n.value, t.id)
-            ref = any(isinstance(q, ast.Name) and q.id == t.id for q in ast.walk(n.value))
-            lp = getattr(s, 'loops', [])
-            if lp and t.id not in {k for e in s.env[lp[-1][0]:] for k in e} and any(isinstance(q, ast.Name) and q.id == t.id and isinstance(q.ctx, ast.Load) and q.lineno < n.lineno for b in lp[-1][1] for q in ast.walk(b)): ref = True
-            s.assign(t.id, c, ty, ref, getattr(s, 'branch', 0) == len(s.env)); return
+            s.assign(t.id, c, ty, n); return
         if isinstance(t, ast.Tuple) and len(t.elts) == 3 and isinstance(n.value, ast.Call) and KITS.get(ast.unparse(n.value.func), [0])[0] in ('head', 'head_ops'):  # its third result places points on the head
             c, ty, _ = s.e(n.value); s.put(f'let ({s.decl(t.elts[0].id, L(OP))}, {s.decl(t.elts[1].id, L(OP))}) = {c};')
             j = s.map[n.value.args[0].id]; s.put(f'let {s.decl(t.elts[2].id, ("Fn", None, V, [["q", V]]))} = |q: V3| {j}.on_head(q);'); return
@@ -883,9 +931,10 @@ class Fn:
                 return
             if isinstance(n.value, ast.Tuple):
                 vals = [s.value(q) for q in n.value.elts]
-                pats = [s.decl(q.id, ty) for q, (_, ty) in zip(t.elts, vals)]
-                s.put(f'let ({", ".join(pats)}) = ({", ".join(c for c, _ in vals)});'); return
+                s.assign_all([q.id for q in t.elts], [ty for _, ty in vals], f'({", ".join(c for c, _ in vals)})', n); return
             c, ty, _ = s.e(n.value)
+            if (ty == V or isT(ty)) and all(isinstance(q, ast.Name) for q in t.elts):
+                s.assign_all([q.id for q in t.elts], [F] * 3 if ty == V else ty[1], c, n, 'V3([{}])' if ty == V else '({})'); return
             if ty == V or isT(ty): s.put(f'let {s.bind(t, ty)} = {c};'); return
         if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and s.look(t.value.id)[0] == 'PO':
             s.muts.add(s.look(t.value.id)[1]); s.put(f'{s.map[t.value.id]}.{t.slice.value} = {s.vec(n.value)};'); return
@@ -928,7 +977,7 @@ class Fn:
             elif a[1] == b[1] and node.orelse.__class__ is ast.Call: c = f'(if {s.cond(node.test)} {{ {a[0]} }} else {{ {b[0]} }})'; t = a[1]
             else: raise No('conditional iterable')
         s.env.append({}); pat = s.bind(n.target, t)
-        at = len(s.out); s.put(''); s.__dict__.setdefault('loops', []).append((len(s.env) - 1, n.body)); s.stmts(n.body); s.loops.pop(); s.put('}'); s.env.pop()
+        at = len(s.out); s.put(''); s.loops.append(n.body[0].lineno); s.stmts(n.body); s.loops.pop(); s.put('}'); s.env.pop()
         body = '\n'.join(s.out[at + 1:]); ids = re.findall(r'@(\d+)@(\w+)', pat)
         for i, q in ids:
             if not re.search(rf'(?<![\w@])(?<![^.]\.){q}\b', body): pat = pat.replace(f'@{i}@{q}', '_')
@@ -951,7 +1000,7 @@ class Fn:
                 c = o + c[j:]
         s.out[at] = f'for {pat} in {c} {{'
 
-    def s_While(s, n): s.put(f'while {s.cond(n.test)} {{'); s.block(n.body); s.put('}')
+    def s_While(s, n): s.put(f'while {s.cond(n.test)} {{'); s.loops.append(n.lineno); s.block(n.body); s.loops.pop(); s.put('}')
     def names(s, b): return {q.targets[0].id for q in b if isinstance(q, ast.Assign) and isinstance(q.targets[0], ast.Name)}
     def tail(s, n, both):
         ty = {}
@@ -961,7 +1010,7 @@ class Fn:
                 if b is n.orelse:
                     if len(b) == 1 and isinstance(b[0], ast.If): s.put('} else '); go(b[0]); return
                     s.put('} else {')
-                s.env.append({}); s.stmts(b)
+                s.env.append({}); s.tails[len(s.env) - 1] = both; s.stmts(b); del s.tails[len(s.env) - 1]
                 for q in both: ty[q] = s.look(q)[0]
                 r = ', '.join(s.map[q] for q in both); s.put(r if len(both) == 1 else f'({r})')
                 s.env.pop()
@@ -987,15 +1036,14 @@ class Fn:
             if not n.orelse: return set()
             b = common(n.orelse[0]) if len(n.orelse) == 1 and isinstance(n.orelse[0], ast.If) else s.names(n.orelse)
             return a & b
-        both = sorted(common(n))
+        both = sorted(q for q in common(n) if not any(q in e for e in s.env[s.base:-1]))  # the others are updated in place
         if both: s.tail(n, both); return
         s.put(f'if {s.cond(n.test)} {{')
         for b in (n.body, n.orelse):
             if b is n.orelse:
                 if not b: break
                 s.put('} else {')
-            old, s.branch = getattr(s, 'branch', 0), len(s.env) + 1
-            s.block(b); s.branch = old
+            s.block(b)
         s.put('}')
     def end(s, n):
         """A statement of the end of build(): clipping, crumbs, base, union. False if it is none of those."""
@@ -1032,6 +1080,7 @@ class Fn:
         raise No('solid wanted')
     def text(s):
         t = '\n'.join(s.out)
+        t = re.sub(r'@\d+@(\w+: &mut )', r'\1', t)
         return re.sub(r'@(\d+)@', lambda m: 'mut ' if int(m[1]) in s.muts else '', t)
 
 
@@ -1050,7 +1099,8 @@ def helper(fn):
     sig = signature(fn.name, fn)
     s = Fn(fn, [snake(k) for k in TOP]); s.last = fn.lineno; s.own = 'move '
     for q in sig:
-        if q[1] not in ('cfg', 'skip'): s.env[-1][q[0]] = ({'LV': L(V), 'LF': L(F), '*V': V, 'OPS': L(OP)}.get(q[1], q[1]), 0)
+        if q[1] not in ('cfg', 'skip'): s.decl(q[0], {'LV': L(V), 'LF': L(F), '*V': V, 'OPS': L(OP)}.get(q[1], q[1]))
+    params, kinds = dict(s.env[0]), {q[0]: q[1] for q in sig}
     end = fn.body[-1] if isinstance(fn.body[-1], ast.Return) and fn.body[-1].value is not None else None
     s.stmts(fn.body[:-1] if end else fn.body)
     ret, last = '()', ''
@@ -1060,7 +1110,8 @@ def helper(fn):
         if isinstance(end.value, ast.Name) and last in s.map.values(): last = last.lstrip('&')
     t = s.text(); TOP[fn.name] = (sig, ret)
     rust = lambda t: f'Vec<{rust(t[1])}>' if isL(t) else {F: 'f64', I: 'usize', V: 'V3', M: 'M3', OP: 'Op', B: 'bool', 'P': 'impl Prim'}.get(t if isinstance(t, str) else '', 'TODO')
-    ps = ', '.join(f'{"cfg" if q[1] == "cfg" else s.map.get(q[0], snake(q[0]))}: {RT[q[1]]}' for q in sig if q[1] != 'skip')
+    mut = lambda q: 'mut ' if q in params and params[q][1] in s.muts and not RT[kinds[q]].startswith('&mut') else ''
+    ps = ', '.join(f'{mut(q[0])}{"cfg" if q[1] == "cfg" else s.map.get(q[0], snake(q[0]))}: {RT[q[1]]}' for q in sig if q[1] != 'skip')
     doc = ast.get_docstring(fn) or 'TODO: what it makes.'
     return '\n'.join('/// ' + x.strip() for x in doc.splitlines()) + f'\nfn {snake(fn.name)}({ps}){"" if ret == "()" else " -> " + rust(ret)} {{\n{closures(t + last)}{t}\n{last}\n}}\n'
 

@@ -34,7 +34,7 @@ pub fn paw_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, p
     }
     // dewclaw on the inner side, above the paw
     if front {
-        let dx = -side * 0.6;
+        let dx = side * 0.6;
         body.push(add(Sphere(p(v(dx, -0.45, 1.3)), 0.22 * s), 0.12 * s));
         det.push(add(Cone(p(v(dx * 1.05, -0.35, 1.25)), p(v(dx * 1.12, -0.1, 0.95)), cfg.r_feature(0.13 * s), cfg.r_feature(0.1 * s)), 0.04));
     }

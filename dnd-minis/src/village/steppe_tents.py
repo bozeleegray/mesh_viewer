@@ -1,5 +1,5 @@
 """Steppe Nomad Camp (#162), batch 1: three round felt tents on grass plates, built on the set kit
-(village/steppe_kit.py).
+(dnd-models/src/kits/steppe_camp.rs).
 
   steppe_felt_tent   Family Felt Tent (#163, 2x2): felt wall with skirt, upper felt layer, stitched
                      panel seams and three rope bands; inner lattice wall; a painted door frame with

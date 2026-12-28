@@ -1,5 +1,5 @@
 """Steppe Nomad Camp (#162), batch 3: the horse lines, the round corral and the saddler's open-sided
-tent, built on the set kit (village/steppe_kit.py).
+tent, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_horse_lines  Horse Lines (#168, 3x1): a high rope line on four posts (forked middle posts,
                       knobbed end posts with guy ropes to pegs); three standings marked by trampled

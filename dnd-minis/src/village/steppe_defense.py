@@ -1,4 +1,4 @@
-"""Steppe Nomad Camp (#162), batch 7: the camp's defences, built on the set kit (village/steppe_kit.py).
+"""Steppe Nomad Camp (#162), batch 7: the camp's defences, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_eagle_tower   Eagle Lookout (#188, 1x1): four leaning legs with lashed cross-braces carry a plank
                        deck 32 mm up, with a ladder on the front. The corners of the deck hold the posts, so a

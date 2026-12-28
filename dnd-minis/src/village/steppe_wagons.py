@@ -1,4 +1,4 @@
-"""Steppe Nomad Camp (#162), batch 2: wagons, built on the set kit (village/steppe_kit.py).
+"""Steppe Nomad Camp (#162), batch 2: wagons, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_tent_wagon  Rolling Tent Wagon (#166, 3x2): a felt tent riding on a plank wagon deck with
                      carved side boards, on four large spoked wheels with iron tyres; a drawbar with

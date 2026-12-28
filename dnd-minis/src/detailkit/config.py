@@ -1,6 +1,9 @@
 """Global build mode: quality (draft | print) and print target (resin | FDM)."""
 QUALITY = "print"
 FDM = False
+# Exit status of the build programs if every file was written but a printability check failed. Any other status but 0 means
+# that the build stopped, and files may be missing (src/engine.rs). Python itself uses 1, argparse 2.
+CHECKS_FAILED = 3
 
 
 def set_mode(quality="print", fdm=False):
