@@ -3,7 +3,7 @@
 //! hand raised in a gesture of binding with spread, clawed fingers.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, v, M3, UP, V3};
-use crate::kits::monster::parts::skull_ops;
+use crate::kits::parts::small_skull;
 use crate::kits::parts::bezier_tube_ops;
 use crate::kits::pose::{arm, fist, head, leg, torso, Pose, Sides};
 use crate::kits::talons::hand;
@@ -273,7 +273,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         gops.extend(bezier_tube_ops(a, (a + b) / 2.0 + v(0.0, 0.0, 0.9), b, rf(0.5), rf(0.3), 8, 0.1));
     }
     let mut ground = Field::from_ops(&gops, cfg.vox(0.09), 0.6);
-    ground.apply_each(&skull_ops(cfg, v(-6.8, 14.8, zs(1.4)), 40.0, -14.0, 0.0, 0.9, false, None));
+    ground.apply_each(&small_skull(cfg, v(-6.8, 14.8, zs(1.4)), 40.0, -14.0, 0.0, 0.9, false, None));
     // the stag skull, half in the loam
     ground.floor(h - 0.6);
     ground.within(r_top - 0.3);

@@ -20,13 +20,13 @@ fn run() -> Local {
 /// Trunk, leaning into the run. The hips are at z = 7.6.
 fn trunk() -> Local {
     let b = run();
-    let m = b.1 * rot(15.0, 5.0, 8.0);
+    let m = b.r * rot(15.0, 5.0, 8.0);
     Local(b.p(0.0, 0.3, 7.8) - m * v(0.0, 0.0, 7.6), m, 1.0)
 }
 
 fn piglet() -> Local {
     let b = run();
-    Local(b.p(3.75, -1.7, 10.3), b.1 * rot(-14.0, 6.0, 16.0), 1.0)
+    Local(b.p(3.75, -1.7, 10.3), b.r * rot(-14.0, 6.0, 16.0), 1.0)
 }
 
 /// Pig's head, facing -y, origin in the middle of the skull. `open`: squealing.
@@ -35,7 +35,7 @@ fn pig_head(cfg: &Cfg, l: &Local, open: bool) -> Vec<Op> {
         add(l.ell([0.0, 0.0, 0.0], [1.35, 1.5, 1.3]), 0.3),
         add(l.ell([0.0, -0.2, -0.55], [1.25, 1.15, 0.95]), 0.3),
         add(l.cone([0.0, -0.9, 0.0], [0.0, -2.1, -0.05], 0.88, 0.62), 0.25),
-        add(Disc(l.p(0.0, -2.0, -0.02), l.p(0.0, -2.55, 0.02), 0.74 * l.2, 0.14), 0.06),
+        add(Disc(l.p(0.0, -2.0, -0.02), l.p(0.0, -2.55, 0.02), 0.74 * l.s, 0.14), 0.06),
     ];
     if open {
         o.push(add(l.cone([0.0, -0.6, -0.95], [0.0, -1.75, -1.5], 0.62, cfg.pick(0.42, 0.55)), 0.12));
@@ -111,7 +111,7 @@ fn runaway(cfg: &Cfg) -> Vec<Op> {
         o.extend(trotter(cfg, k, l.p(h[0], h[1], h[2]), 0.46, l.dir(0.0, -0.4, -1.0)));
     }
     o.push(curl(cfg, &l, [0.0, 2.8, 0.7], 0.36));
-    o.extend(pig_head(cfg, &Local(l.p(0.1, -3.5, 1.35), l.1 * rot(-14.0, 0.0, 16.0), 0.94), true));
+    o.extend(pig_head(cfg, &Local(l.p(0.1, -3.5, 1.35), l.r * rot(-14.0, 0.0, 16.0), 0.94), true));
     o
 }
 
@@ -129,7 +129,7 @@ fn onlooker(cfg: &Cfg) -> Vec<Op> {
         o.extend(trotter(cfg, l.p(s * 2.1, -0.1, 0.55), l.p(s * 2.2, -1.2, 0.5), 0.5, l.dir(0.0, 0.0, 1.0)));
     }
     o.push(curl(cfg, &l, [0.0, 2.9, 1.7], 0.38));
-    o.extend(pig_head(cfg, &Local(l.p(0.0, -1.35, 6.6), l.1 * rot(-14.0, 6.0, 8.0), 1.12), false));
+    o.extend(pig_head(cfg, &Local(l.p(0.0, -1.35, 6.6), l.r * rot(-14.0, 6.0, 8.0), 1.12), false));
     o
 }
 
@@ -282,7 +282,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     let (e, w) = two_bone(sh, w, 3.5, 3.5, b.dir(1.0, 1.0, 0.25));
     let mut o = arm(cfg, sh, e, w);
     let palm = on(-14.0, -0.75, 0.32);
-    o.push(add(union![0.3; Cone(w, palm, 0.55, 0.62), Ellipsoid(palm, v(0.95, 0.5, 0.95), basis(l.dir(0.0, 1.0, 0.0), palm - l.0))], 0.08));
+    o.push(add(union![0.3; Cone(w, palm, 0.55, 0.62), Ellipsoid(palm, v(0.95, 0.5, 0.95), basis(l.dir(0.0, 1.0, 0.0), palm - l.c))], 0.08));
     let n = cfg.choose(4, 3);
     for i in 0..n {
         let y = -0.75 + (i as f64 - (n - 1) as f64 / 2.0) * cfg.pick(0.62, 0.95);
@@ -342,7 +342,7 @@ fn boy_face(cfg: &Cfg, l: &Local) -> Vec<Op> {
 
 fn head(cfg: &Cfg) -> Vec<Op> {
     let t = trunk();
-    let l = Local(t.p(0.1, -0.75, 17.6), run().1 * rot(-4.0, 5.0, 24.0), 0.98);
+    let l = Local(t.p(0.1, -0.75, 17.6), run().r * rot(-4.0, 5.0, 24.0), 0.98);
     let mut o = vec![add(Cone(t.p(0.0, 0.2, 14.6), l.p(0.0, 0.5, -1.0), 0.92, 0.85), 0.2)];
     o.extend(boy_face(cfg, &l));
     // a mop of hair, blown back from the forehead
@@ -366,7 +366,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
 
 /// Straw hat, slid off to the back of the head, one bite out of its brim; a cord under the chin still holds it.
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let h = Local(l.p(0.35, 1.45, 1.35), l.1 * rot(-52.0, 12.0, 0.0), 1.0);
+    let h = Local(l.p(0.35, 1.45, 1.35), l.r * rot(-52.0, 12.0, 0.0), 1.0);
     let t = cfg.pick(0.38, 0.52);
     let grooves = cfg.pick(0.055, 0.0);
     let warp = |x: f64, y: f64| {
@@ -374,7 +374,7 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         0.32 * (r / 3.9).powi(2) * (2.0 * y.atan2(x) + 0.7).sin() - 0.03 * r * r
     };
     let brim = move |p: V3| {
-        let q = h.1.inv(p - h.0);
+        let q = h.r.inv(p - h.c);
         let (r, a) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
         let edge = r - 3.85 - 0.06 * (9.0 * a).sin() - 0.03 * (23.0 * a + 1.0).sin();
         let bite = 0.75 - (q[0] - 3.7).hypot(q[1] - 1.7);
@@ -382,13 +382,13 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         smax(smax((q[2] - warp(q[0], q[1])).abs() - t - weave, edge, 0.15), bite, 0.12) * 0.8
     };
     let crown = move |p: V3| {
-        let q = h.1.inv(p - h.0);
+        let q = h.r.inv(p - h.c);
         let r = q[0].hypot(q[1] * 1.05);
         let weave = grooves * (TAU * q[2] / 0.52).cos();
         smax(r - 2.15 + 0.14 * q[2] - weave, q[2] - 2.0 + 0.35 * (1.0 - r / 1.6).max(0.0), 0.7).max(-0.3 - q[2]) * 0.85
     };
     let e = V3::splat(4.6);
-    let mut o = vec![add(Func(brim, h.0 - e, h.0 + e), 0.0), add(Func(crown, h.0 - e, h.0 + e), 0.1)];
+    let mut o = vec![add(Func(brim, h.c - e, h.c + e), 0.0), add(Func(crown, h.c - e, h.c + e), 0.1)];
     let ribbon: Vec<V3> = linspace(0.0, TAU, 25).map(|a| h.p(2.12 * a.cos(), 2.02 * a.sin(), 0.45)).collect();
     o.push(add(Tube::new(&ribbon, &[cfg.pick(0.32, 0.45); 25], true), 0.04));
     for (a, k) in [(2.5, 0.9), (4.2, 0.8), (5.4, 1.0), (0.9, 0.7)] {
@@ -408,7 +408,7 @@ fn trough(cfg: &Cfg) -> Vec<Op> {
     let (len, t) = (3.35, cfg.pick(0.36, 0.5));
     let mut o = vec![add(l.cuboid([0.0, 0.0, 1.35], [0.95, len - 0.3, 0.6], 0.2), 0.0)];
     for s in [-1.0, 1.0] {
-        o.push(add(Cuboid(l.p(s * 1.2, 0.0, 1.9), v(t, len, 1.35), 0.12, l.1 * rot(0.0, s * 27.0, 0.0)), 0.03));
+        o.push(add(Cuboid(l.p(s * 1.2, 0.0, 1.9), v(t, len, 1.35), 0.12, l.r * rot(0.0, s * 27.0, 0.0)), 0.03));
         o.push(add(l.cuboid([0.0, s * (len - 0.35), 1.75], [1.35, t, 1.05], 0.12), 0.04));
         for x in [-1.0, 1.0] {
             o.push(add(l.cone([x * 1.35, s * (len - 0.9), 0.0], [x * 0.7, s * (len - 0.9), 1.3], 0.5, 0.5), 0.05));

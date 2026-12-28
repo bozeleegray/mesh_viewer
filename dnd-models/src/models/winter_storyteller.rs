@@ -137,7 +137,7 @@ fn head(cfg: &Cfg, g: &Gown<impl Fn(f64, f64) -> f64 + Send + Sync>) -> Vec<Op> 
     let l = skull();
     let open = 0.7;
     let mut o = vec![add(Cone(at(0.0, -0.3, 11.6), l.p(0.0, 0.5, -1.3), 1.35, 1.2), 0.4)];
-    o.extend(person::head(cfg, l.0, l.1, l.2, open));
+    o.extend(person::head(cfg, l.c, l.r, l.s, open));
     if !cfg.fdm {
         let line = |a: [f64; 3], b: [f64; 3], c: [f64; 3], r: f64| sub(l.tube(&[a, b, c], &[r]), 0.04);
         for s in [-1.0, 1.0] {
@@ -160,7 +160,7 @@ fn head(cfg: &Cfg, g: &Gown<impl Fn(f64, f64) -> f64 + Send + Sync>) -> Vec<Op> 
     let teeth = cfg.pick(5.5, 3.2);
     let amp = cfg.pick(0.1, 0.09);
     let comb = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         let part = (-(q[0] / 0.16).powi(2)).exp() * smoothstep(0.4, 1.4, q[2]);
         amp * (teeth * q[1] + 1.2 * q[0].abs()).sin() * smoothstep(0.1, 0.6, q[0].abs()) + 0.2 * part
     };

@@ -7,8 +7,7 @@ use crate::kits::common::arange;
 use crate::kits::fiend;
 use crate::kits::fur::{Cap, Coat, LockFur, fur_pass};
 use crate::kits::ghoul;
-use crate::kits::monster::arms::Plate;
-use crate::kits::monster::biped::grad;
+use crate::kits::prims::Plate;
 use crate::kits::undead::spline;
 use crate::mesh::largest;
 use crate::noise::Noise3;
@@ -298,7 +297,7 @@ fn bolt(cfg: &Cfg, ops: &mut Vec<Op>, tip: V3, d: V3, ll: f64) {
         let a = 2.0 * PI * i as f64 / 3.0 + 0.4;
         let w = u * a.cos() + vv * a.sin();
         ops.push(add(
-            Plate::new(
+            Plate::shaped(
                 tip + d * (ll - 4.2),
                 d,
                 w,
@@ -518,7 +517,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // free locks: mane round the neck, chest ruff, elbows, fetlocks, tail tuft, forelock
     let nz = Noise3::new(0.55, seed + 11);
     let lock = |f: &Field, opss: &mut Vec<Op>, p: V3, d: V3, mut fall: V3, ln: f64, w: f64| {
-        let n = grad(f, p);
+        let n = f.normal(p);
         if fall.dot(n) < 0.12 {
             fall = (fall - n * (fall.dot(n) - 0.12)).unit();
         }
@@ -800,7 +799,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ];
     let (sc, ms) = (vv(12.6, -17.4, 1.6), rot(38.0, 0.0, 20.0));
     let pts = [[-2.3, 2.6], [2.3, 2.6], [2.4, 0.4], [1.5, -1.7], [0.0, -3.2], [-1.5, -1.7], [-2.4, 0.4]];
-    ops.push(add(Plate::new(sc, ms.0[0], ms.0[1], &pts, cfg.pick(0.95, 1.3), None, 0.0, None, 0.12), 0.0));
+    ops.push(add(Plate::shaped(sc, ms.0[0], ms.0[1], &pts, cfg.pick(0.95, 1.3), None, 0.0, None, 0.12), 0.0));
     ops.push(add(Sphere(sc + ms.0[2] * 0.35, 0.85), 0.1));
     ops.extend(
         (0..7)

@@ -1,7 +1,7 @@
 //! Parts of `detailed/lizardfolk.py` that other figures use: scales laid along the body, limbs, feet and crest scutes.
 use crate::geom::{basis, interp, smoothstep, v, M3, V3};
 use crate::kits::ghoul::{bend_out, seg};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::num::{arclen, gradient, Cells};
 use crate::rng::Rng;
 use crate::sdf::{add, Cone, Cuboid, Ellipsoid, Field, Op, Prim};
@@ -39,7 +39,7 @@ impl Spine {
         pitch: impl Fn(f64, f64, f64) -> f64,
         neck: V3,
     ) -> Spine {
-        let mut p = catmull(&[trunk, tail].concat(), 14);
+        let mut p = spline(&[trunk, tail].concat(), 14);
         p.dedup_by(|b, a| (*b - *a).len() <= 1e-6);
         let s = arclen(&p);
         let t: Vec<V3> = gradient(&p).into_iter().map(V3::unit).collect();

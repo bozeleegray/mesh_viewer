@@ -7,7 +7,8 @@ use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::fur::catmull;
 use crate::kits::monster::num::{gradient, largest};
 use crate::kits::monster::sheet::Band;
-use crate::kits::monster::{giant_lizard, otyugh, parts, spinefur, young_dragon};
+use crate::kits::monster::{giant_lizard, otyugh, spinefur, young_dragon};
+use crate::kits::parts;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, Cone, Ellipsoid, Field, Ring, Sphere};
@@ -300,7 +301,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     gops.push(add(Band::new(v(-9.0, -16.0, zz(0.5)), v(0.3, -0.2, 1.0).unit(), 2.6, 2.6, 0.45, None, 0.15), 0.0)); // sunken shield
     gops.push(add(Sphere(v(-9.0, -16.0, zz(0.8)), 0.8), 0.2)); // its boss
-    gops.extend(parts::skull_ops(cfg, v(5.0, -19.0, zz(1.0)), -20.0, -15.0, 0.0, 1.0, false, None));
+    gops.extend(parts::small_skull(cfg, v(5.0, -19.0, zz(1.0)), -20.0, -15.0, 0.0, 1.0, false, None));
     let mut ground = Field::from_ops(&gops, cfg.vox(0.1), 0.6);
     for (q, r_) in [([11.5, -9.5], 1.3), ([15.5, -13.0], 1.0), ([13.6, -15.0], 0.8)] {
         ground.sub(Cone(v(q[0], q[1], zz(0.9)), v(q[0] + r_ * 1.1, q[1] - r_ * 0.2, zz(0.9)), 0.12, 0.3), 0.0);

@@ -74,6 +74,10 @@ impl Local {
         let r: Vec<f64> = radii.iter().map(|r| r * self.s).collect();
         crate::kits::sculpt::vine(&p, &r)
     }
+    /// Smooth tube through local points (`folk::curve`); radii in mm, not scaled.
+    pub fn tube(&self, pts: &[[f64; 3]], radii: &[f64]) -> Tube {
+        crate::kits::folk::curve(&pts.iter().map(|q| self.p(q[0], q[1], q[2])).collect::<Vec<_>>(), radii)
+    }
     /// World direction (length 1) of a local one.
     pub fn dir(&self, x: f64, y: f64, z: f64) -> V3 {
         (self.r * v(x, y, z)).unit()

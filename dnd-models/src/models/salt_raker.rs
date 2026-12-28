@@ -108,7 +108,7 @@ fn clothes(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let l = cloth.frame;
     let (lo, hi) = cloth.bbox();
     let cut = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let a = q[0].atan2(-q[1]).to_degrees();
         smax(cloth.at(p), (hem(a) - q[2]) * 0.6, 0.15)
     };
@@ -207,22 +207,22 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
 /// Wide straw hat, pushed back: coils of plaited straw round a domed crown.
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
     const RIM: f64 = 4.3;
-    let m = Local(l.p(0.0, 0.15, 0.0), l.1 * rot(-11.0, 0.0, 0.0), l.2);
+    let m = Local(l.p(0.0, 0.15, 0.0), l.r * rot(-11.0, 0.0, 0.0), l.s);
     let brim_z = |r: f64| 1.15 - 0.1 * (r - 2.3) - 0.035 * (r - 2.3).max(0.0).powi(2);
-    let half = cfg.pick(0.3, 0.45) / l.2;
+    let half = cfg.pick(0.3, 0.45) / l.s;
     let ridge = cfg.pick(0.05, 0.0);
     let straw = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let r = q[0].hypot(q[1]);
         let wavy = 0.12 * (3.0 * q[0].atan2(q[1]) + 0.7).sin() * smoothstep(2.5, RIM, r);
         let brim = smax((q[2] - brim_z(r) - wavy).abs() - half, r - RIM, 0.12);
         let up = q - v(0.0, 0.0, 0.75);
         let crown = smax(up.len() - 2.4, 1.0 - q[2], 0.1);
         let run = if r > 2.4 { r } else { 2.4 * up[2].atan2(r) };
-        (brim.min(crown) + ridge * (TAU * run / 0.52).cos()) * 0.85 * m.2
+        (brim.min(crown) + ridge * (TAU * run / 0.52).cos()) * 0.85 * m.s
     };
     let c = m.p(0.0, 0.0, 1.5);
-    let e = V3::splat((RIM + 0.5) * m.2);
+    let e = V3::splat((RIM + 0.5) * m.s);
     let ring = |r: f64, z: f64| -> Vec<V3> {
         linspace(0.0, TAU, 49).map(|a| {
             let wavy = 0.12 * (3.0 * a + 0.7).sin() * smoothstep(2.5, RIM, r);
@@ -293,19 +293,19 @@ fn trimmings(cfg: &Cfg, j: &Joints) -> Vec<Op> {
 /// Wicker basket on her back, heaped with salt.
 fn basket(cfg: &Cfg, j: &Joints, rng: &mut Rng) -> Vec<Op> {
     let c = Local(j.chest, j.rc, 1.0);
-    let l = Local(c.p(0.0, 3.9, -0.4), c.1 * rot(-5.0, 0.0, 0.0), 1.0);
+    let l = Local(c.p(0.0, 3.9, -0.4), c.r * rot(-5.0, 0.0, 0.0), 1.0);
     let (bottom, top) = (-3.0, 2.5);
     let rad = |z: f64| 2.2 + 0.14 * z;
     let (n, amp) = cfg.choose((10.0, 0.1), (7.0, 0.09));
     let row = cfg.pick(0.62, 1.1);
     let wicker = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let r = q[0].hypot(q[1]);
         // every row of canes passes the stakes on the other side
         let weave = amp * (n * q[0].atan2(q[1])).sin() * (PI * q[2] / row).sin();
         smax((r - rad(q[2]) - weave) * 0.8, (q[2] - top).max(bottom - q[2]), 0.25)
     };
-    let e = l.1.extent(v(3.0, 3.0, 3.1));
+    let e = l.r.extent(v(3.0, 3.0, 3.1));
     let mid = l.p(0.0, 0.0, -0.25);
     let mut o = vec![add(Func(wicker, mid - e, mid + e), 0.05)];
     let axis = l.dir(0.0, 0.0, 1.0);
@@ -441,7 +441,7 @@ fn pan(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let feet = [j.ankle[-1.0], j.ankle[1.0]];
     let clay = Noise3::new(1.6, 7);
     let relief = move |x: f64, y: f64| {
-        let q = l.1.inv(v(x, y, H) - l.0);
+        let q = l.r.inv(v(x, y, H) - l.c);
         // bare clay in the furrows the teeth have drawn
         let raked = smoothstep(3.5, 3.0, q[0].abs()) * smoothstep(0.2, -0.3, q[1]);
         let furrow = 0.24 + 0.17 * (TAU * q[0] / 1.04).cos();

@@ -21,11 +21,11 @@ fn girl() -> Local {
 /// Trunk from the pelvis up, swaying with the tune.
 fn trunk() -> Local {
     let b = girl();
-    Local(b.p(0.0, 0.0, 8.0), b.1 * rot(3.0, -4.0, 0.0), 1.0)
+    Local(b.p(0.0, 0.0, 8.0), b.r * rot(3.0, -4.0, 0.0), 1.0)
 }
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.75, 11.5), t.1 * rot(4.0, -9.0, -5.0), 0.98)
+    Local(t.p(0.0, -0.75, 11.5), t.r * rot(4.0, -9.0, -5.0), 0.98)
 }
 /// Mouthpiece of the pipe and the direction to its bell.
 fn pipe() -> (V3, V3) {
@@ -56,12 +56,12 @@ fn legs(cfg: &Cfg) -> Vec<Op> {
     for (s, knee, ankle, out) in [(1.0, [2.0, -5.3, 8.7], [1.7, -5.0, 1.5], 14.0), (-1.0, [-2.1, -5.4, 8.4], [-1.9, -6.7, 1.5], -10.0)] {
         let (h, k, a) = (b.p(s * 1.35, 0.0, 8.4), b.p(knee[0], knee[1], knee[2]), b.p(ankle[0], ankle[1], ankle[2]));
         o.push(add(union![0.4; Cone(h, k, 1.7, 1.22), Sphere(k, 1.24)], 0.4));
-        let calf = mix(k, a, 0.38) + b.1 * v(0.0, 0.3, 0.0);
+        let calf = mix(k, a, 0.38) + b.r * v(0.0, 0.3, 0.0);
         o.push(add(union![0.5; Cone(k, a, 1.2, 0.85), Ellipsoid(calf, v(1.22, 1.3, 2.1), M3::ID)], 0.2));
         // leggings: a cloth cuff under the knee, thongs wound crosswise down the shin
         let d = (a - k).unit();
         o.push(add(hoop(mix(k, a, 0.17), d, 1.14, cfg.pick(0.34, 0.46)), 0.06));
-        let m = basis(d, b.1 * v(0.0, -1.0, 0.0));
+        let m = basis(d, b.r * v(0.0, -1.0, 0.0));
         for turn in [-1.0, 1.0] {
             let n = 40;
             let p: Vec<V3> = (0..=n)
@@ -69,14 +69,14 @@ fn legs(cfg: &Cfg) -> Vec<Op> {
                     let t = f64::from(i) / f64::from(n);
                     let u = 0.2 + 0.68 * t;
                     let w = turn * (1.5 + 4.7 * cfg.pick(1.0, 0.68) * t * 2.0);
-                    let c = mix(k, a, u) + b.1 * v(0.0, 0.3 * (1.0 - ((u - 0.38) / 0.45).powi(2)).max(0.0), 0.0);
+                    let c = mix(k, a, u) + b.r * v(0.0, 0.3 * (1.0 - ((u - 0.38) / 0.45).powi(2)).max(0.0), 0.0);
                     let r = interp(u, &[(0.2, 1.2), (0.4, 1.28), (0.6, 1.17), (0.88, 0.95)]);
                     c + (m.0[1] * w.sin() + m.0[0] * w.cos()) * r
                 })
                 .collect();
             o.push(add(crate::sdf::Tube::new(&p, &vec![cfg.pick(0.2, 0.3); p.len()], true), 0.05));
         }
-        let toe = b.1 * v(f64::to_radians(out).sin(), -f64::to_radians(out).cos(), 0.0);
+        let toe = b.r * v(f64::to_radians(out).sin(), -f64::to_radians(out).cos(), 0.0);
         o.extend(shoe(a - UP * 0.1, toe, 0.92));
         o.push(add(hoop(a + UP * 0.75, UP, 0.88, cfg.pick(0.36, 0.45)), 0.06));
         if !cfg.fdm {
@@ -187,7 +187,7 @@ fn arm(cfg: &Cfg, s: f64) -> Arm {
     let (c, rh) = (q + d * if s > 0.0 { 3.0 } else { 5.3 }, cfg.pick(0.44, 0.52));
     let sh = trunk().p(s * 2.85, 0.1, 7.9);
     let axis = d * -s;
-    let pole = girl().1 * v(s * 0.75, 0.25, -0.8);
+    let pole = girl().r * v(s * 0.75, 0.25, -0.8);
     let mut f = (c - sh).unit();
     let (mut e, mut w, mut out) = (c, c, c);
     for _ in 0..4 {
@@ -309,15 +309,15 @@ fn hat(cfg: &Cfg) -> Vec<Op> {
     let w = cfg.pick(0.09, 0.15);
     for r in if cfg.fdm { vec![2.9] } else { vec![2.45, 2.9, 3.35] } {
         for s in [-1.0, 1.0] {
-            o.push(sub(hoop(h.p(0.0, 0.0, s * (t + 0.02)), h.1 .0[2], r, w), 0.04));
+            o.push(sub(hoop(h.p(0.0, 0.0, s * (t + 0.02)), h.r.0[2], r, w), 0.04));
         }
     }
     for r in if cfg.fdm { vec![0.8] } else { vec![0.45, 0.95] } {
-        o.push(sub(hoop(h.p(0.0, 0.0, 2.12), h.1 .0[2], r, w), 0.04));
+        o.push(sub(hoop(h.p(0.0, 0.0, 2.12), h.r.0[2], r, w), 0.04));
     }
     // ribbon, bow, a flower stuck in it
     for z in [0.55, 0.85] {
-        o.push(add(hoop(h.p(0.0, 0.0, z), h.1 .0[2], 1.92, cfg.pick(0.24, 0.32)), 0.05));
+        o.push(add(hoop(h.p(0.0, 0.0, z), h.r.0[2], 1.92, cfg.pick(0.24, 0.32)), 0.05));
     }
     for (x, y, e) in [(-2.0, -2.3, -0.3), (-0.95, -3.1, 0.25)] {
         o.push(add(h.tube(&[[-1.05, -1.4, 0.75], [(x - 1.05) * 0.55, (y - 1.4) * 0.55, 0.75], [x, y, t + 0.12], [x * 1.1 + e, y * 1.18, t + 0.02]], &[cfg.pick(0.27, 0.42)]), 0.06));
@@ -455,7 +455,7 @@ fn kid(cfg: &Cfg) -> Vec<Op> {
         add(k.tube(&[[-1.0, -0.9, 0.6], [-1.9, -1.6, 0.35], [-3.0, -1.7, 0.3]], &[0.55, 0.42, cfg.pick(0.42, 0.5)]), 0.12),
         add(k.tube(&[[2.6, 0.5, 1.2], [3.1, 0.6, 1.6], [3.3, 0.5, 2.1]], &[0.45, cfg.pick(0.42, 0.5), cfg.pick(0.28, 0.48)]), 0.12),
     ];
-    let l = Local(k.p(-2.2, -0.85, 1.6), k.1 * rot(20.0, 6.0, -38.0), 0.86);
+    let l = Local(k.p(-2.2, -0.85, 1.6), k.r * rot(20.0, 6.0, -38.0), 0.86);
     o.push(add(l.ell([0.0, 0.0, 0.1], [0.98, 1.1, 0.95]), 0.15));
     o.push(add(l.cone([0.0, -0.7, -0.15], [0.0, -1.75, -0.45], 0.68, 0.5), 0.2));
     for s in [-1.0, 1.0] {
@@ -515,10 +515,10 @@ fn ledge(cfg: &Cfg) -> Vec<Op> {
     o.push(add(k.tube(&[[-1.75, -0.85, 2.45], [0.0, -1.0, 2.3], [1.75, -0.85, 2.45]], &[w]), 0.06));
     o.push(add(k.tube(&[[-1.75, 0.85, 2.6], [0.0, 1.05, 2.75], [1.75, 0.85, 2.6]], &[w * 1.6]), 0.12));
     // the slice that is gone, seen from the front
-    let (c, y) = (cheese(-0.9), k.1 .0[1]);
+    let (c, y) = (cheese(-0.9), k.r.0[1]);
     for a in if cfg.fdm { vec![34.0] } else { vec![24.0, 44.0] } {
         let (s, co) = f64::to_radians(a).sin_cos();
-        let d = k.1 * v(s, 0.0, co);
+        let d = k.r * v(s, 0.0, co);
         o.push(sub(Cuboid(c + d * 1.45 + y * 0.9, v(cfg.pick(0.24, 0.3), 1.6, 1.15), 0.05, M3([d.cross(y) * -1.0, y, d])), 0.02));
     }
     if !cfg.fdm {

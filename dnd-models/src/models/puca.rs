@@ -22,7 +22,7 @@ use crate::kits::monster::loft::cord;
 use crate::kits::monster::loft::curve;
 use crate::kits::monster::loft::curve3;
 use crate::kits::monster::loft::lock;
-use crate::kits::monster::loft::muscle;
+use crate::kits::loft::muscle;
 use crate::kits::monster::loft::row;
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::num::gradient;

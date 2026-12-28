@@ -152,7 +152,7 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let comb = move |a: f64| 0.6 * (teeth * a).sin() + 0.4 * (teeth * 1.7 * a + 1.0).sin();
     let amp = 0.1;
     let on_cap = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         amp * smoothstep(0.2, 1.1, q[0].hypot(q[1] - 0.5)) * comb(q[0].atan2(q[1] - 0.5))
     };
     o.push(add(Displace(l.ell([0.0, 0.6, 0.55], [2.12, 2.3, 2.2]), on_cap, amp), 0.08));

@@ -2,7 +2,8 @@
 //! mane, tail and fetlocks streaming fire, over ground that splits and burns where its hooves strike.
 use crate::bases::{Stones, base_dims, bevel_base};
 use crate::geom::{M3, Pair, V3, linspace, rot, v};
-use crate::kits::monster::loft::{Loft, cord, muscle};
+use crate::kits::loft::muscle;
+use crate::kits::monster::loft::{Loft, cord};
 use crate::mesh::largest;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;

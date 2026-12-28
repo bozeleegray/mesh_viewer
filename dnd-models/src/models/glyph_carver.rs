@@ -18,7 +18,7 @@ use crate::geom::v;
 use crate::kits::bandit;
 use crate::kits::common;
 use crate::kits::human;
-use crate::kits::monster::human::two_bone;
+use crate::kits::place::two_bone;
 use crate::kits::place;
 use crate::kits::place::Union;
 use crate::kits::pose::Joints;
@@ -276,7 +276,7 @@ fn loincloth(cfg: &Cfg, f: &mut Field) {
 fn arms(cfg: &Cfg, f: &mut Field, jt: &mut Joints) {
     // near hand on the hammer stone, resting on the thigh
     let (ax, out) = ((B.r * v(-0.75, -0.75, -0.25)).unit(), (B.r * v(0.35, 0.15, 1.0)).unit());
-    let [e, w] = two_bone(jt.sh[1.0], STONE + out * 1.0 + B.r * v(0.2, 0.95, 0.1), 4.2, 4.3, B.r * v(1.0, 0.9, -0.2));
+    let (e, w) = two_bone(jt.sh[1.0], STONE + out * 1.0 + B.r * v(0.2, 0.95, 0.1), 4.2, 4.3, B.r * v(1.0, 0.9, -0.2));
     (jt.elbow[1.0], jt.wrist[1.0]) = (e, w);
     f.apply_ops(&bandit::arm_ops(jt, 1.0, 1.0, true));
     f.add(Ellipsoid(STONE, v(1.0, 1.0, 2.55), place::frame(ax, UP)), 0.04);
@@ -284,7 +284,7 @@ fn arms(cfg: &Cfg, f: &mut Field, jt: &mut Joints) {
     f.apply_ops(&human::grip_ops(cfg, STONE, ax, out, 0.78, 1.12, 1.0, 245.0, true));
     // far hand with the chisel, wrist over the raised knee
     let out = (B.r * v(-0.45, 0.35, 0.75)).unit();
-    let [e, w] = two_bone(jt.sh[-1.0], CHISEL + out * 0.8 + B.r * v(0.0, 0.8, 0.0), 4.2, 4.2, B.r * v(-1.0, 0.5, -0.3));
+    let (e, w) = two_bone(jt.sh[-1.0], CHISEL + out * 0.8 + B.r * v(0.0, 0.8, 0.0), 4.2, 4.2, B.r * v(-1.0, 0.5, -0.3));
     (jt.elbow[-1.0], jt.wrist[-1.0]) = (e, w);
     f.apply_ops(&bandit::arm_ops(jt, -1.0, 1.0, true));
     f.add(Cone(w, CHISEL + out * 0.85, 0.5, 0.5), 0.2);

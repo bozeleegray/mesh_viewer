@@ -181,11 +181,11 @@ fn sign(cfg: &Cfg) -> Vec<Op> {
     let tri = |size: f64, y0: f64, y1: f64| {
         let e = V3::splat(size * 2.2);
         Func(move |p: V3| {
-            let q = l.1.inv(p - l.0);
+            let q = l.r.inv(p - l.c);
             let s = 0.75f64.sqrt();
             let d = [-q[2], s * q[0] + 0.5 * q[2], -s * q[0] + 0.5 * q[2]].into_iter().reduce(|a, b| smax(a, b, 0.5)).unwrap_or(0.0) - size;
             smax(d, (y0 - q[1]).max(q[1] - y1), 0.1)
-        }, l.0 - e, l.0 + e)
+        }, l.c - e, l.c + e)
     };
     let mut o = vec![
         add(l.cone([0.0, 0.5, 0.8], [0.0, 0.75, -4.4], cfg.pick(0.5, 0.62), cfg.pick(0.5, 0.62)), 0.05),
@@ -378,7 +378,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     let rag = overalls.on(143.0, 1.2, 0.2);
     o.push(add(overalls, 0.12));
     o.push(sub(Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         (bib(q[0].atan2(-q[1] - 0.15)) - q[2]) * 0.4
     }, t.p(0.0, 0.0, 5.0) - V3::splat(4.4), t.p(0.0, 0.0, 5.0) + V3::splat(4.4)), 0.05));
     // shirt, dragged up in creases toward the arms
@@ -410,7 +410,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     let down = t.dir(0.15, 0.0, -1.0);
     let x = down.cross(n).unit();
     let w = Local(p - down * 2.0, M3([x, down.cross(x), down]), 1.0);
-    o.extend(wrench(cfg, &Local(w.p(0.0, 0.0, 0.0), w.1, 0.95), 4.2));
+    o.extend(wrench(cfg, &Local(w.p(0.0, 0.0, 0.0), w.r, 0.95), 4.2));
     o.push(add(hoop(p + n * 0.05, down, 0.62, cfg.pick(0.27, 0.4)), 0.05));
     let (p, n) = rag;
     let side = UP.cross(n).unit();
@@ -444,7 +444,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
 /// goggles pushed up.
 fn head(cfg: &Cfg) -> Vec<Op> {
     let t = trunk();
-    let l = Local(t.p(0.05, -1.25, 9.05), t.1 * rot(-7.0, -4.0, 6.0), 1.0);
+    let l = Local(t.p(0.05, -1.25, 9.05), t.r * rot(-7.0, -4.0, 6.0), 1.0);
     let mut o = vec![add(Cone(t.p(0.0, 0.0, 6.6), l.p(0.0, 0.2, -0.8), 1.3, 1.2), 0.3)];
     o.extend(face(cfg, &l, Mouth::Grit, (0.08, 0.13), (0.95, 0.56), 0.0));
     for s in [-1.0, 1.0] {
@@ -474,7 +474,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
         o.extend(lock(cfg, &l, &[[x, -1.8, -2.4], [x * 1.1, -2.1, -2.8], [x * 0.6, -2.15, -3.35 + 0.4 * x.abs()]], [1.0, 0.0, 0.0], 0.2, 2, (0.34, 0.25), 0.1));
     }
     // cap
-    let cap = l.1 * rot(-10.0, 0.0, 0.0);
+    let cap = l.r * rot(-10.0, 0.0, 0.0);
     let dome = union![0.3; Ellipsoid(l.p(0.0, 0.15, 0.95), v(2.12, 2.3, 1.85), cap)];
     o.push(add(Clip(dome, Cuboid(l.p(0.0, 0.15, 3.1), v(3.0, 3.2, 1.95), 0.1, cap), 0.1), 0.05));
     let k = Local(l.p(0.0, 0.15, 1.28), cap, 1.0);

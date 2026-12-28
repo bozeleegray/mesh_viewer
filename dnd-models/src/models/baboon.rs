@@ -27,7 +27,7 @@ fn rocks() -> Vec<Op> {
     .enumerate()
     {
         let e = b.p(c[0], c[1], c[2]);
-        o.push(add(boulder(e, V3(r), b.1 * m, 20 + i as u64), if i == 0 { 0.0 } else { 0.12 }));
+        o.push(add(boulder(e, V3(r), b.r * m, 20 + i as u64), if i == 0 { 0.0 } else { 0.12 }));
     }
     o
 }
@@ -56,7 +56,7 @@ fn pose(b: &Local) -> Pose {
 }
 
 fn head_frame(b: &Local) -> Local {
-    Local(b.p(0.0, -4.9, 11.2), b.1 * rot(-4.0, 6.0, -20.0), 1.12)
+    Local(b.p(0.0, -4.9, 11.2), b.r * rot(-4.0, 6.0, -20.0), 1.12)
 }
 
 /// Trunk and limbs without fur.
@@ -98,8 +98,8 @@ fn paw(cfg: &Cfg, w: V3, fwd: V3, len: f64, thumb: f64) -> Vec<Op> {
 
 fn head(cfg: &Cfg, l: &Local) -> Vec<Op> {
     // muzzle axis -y; upper jaw lifted, lower jaw dropped
-    let up = Local(l.p(0.0, -0.9, -0.1), l.1 * rot(-13.0, 0.0, 0.0), l.2);
-    let lo = Local(l.p(0.0, -0.6, -0.85), l.1 * rot(33.0, 0.0, 0.0), l.2);
+    let up = Local(l.p(0.0, -0.9, -0.1), l.r * rot(-13.0, 0.0, 0.0), l.s);
+    let lo = Local(l.p(0.0, -0.6, -0.85), l.r * rot(33.0, 0.0, 0.0), l.s);
     let mut o = vec![
         add(l.ell([0.0, 0.15, 0.3], [1.4, 1.55, 1.35]), 0.3),
         add(union![0.4; up.ell([0.0, -0.6, 0.0], [1.0, 1.5, 0.8]), up.ell([0.0, -2.1, -0.02], [0.82, 1.35, 0.66]), up.ell([0.0, -3.0, 0.05], [0.72, 0.6, 0.6])], 0.2),
@@ -228,7 +228,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // the chest, which the cape leaves open
     let mid = b.p(0.0, -1.6, 8.4);
     let chest = [b.p(0.0, 0.8, 7.7), b.p(0.0, -1.2, 8.3), b.p(0.0, -2.6, 9.0), b.p(0.0, -3.5, 10.0)];
-    ops.extend(pelt(cfg, &bare, &chest, 0.7, (0.36, 1.1), 9, |_, o| back * 0.3 - UP + o * 0.15, move |p| b.1.inv(p - mid)[2] < 0.6));
+    ops.extend(pelt(cfg, &bare, &chest, 0.7, (0.36, 1.1), 9, |_, o| back * 0.3 - UP + o * 0.15, move |p| b.r.inv(p - mid)[2] < 0.6));
     ops.extend(cape(cfg, &bare, &b, &l));
     ops.extend(head(cfg, &l));
     // whiskers swept back from the cheeks, and the crest

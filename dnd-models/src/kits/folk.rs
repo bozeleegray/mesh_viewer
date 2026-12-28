@@ -2,6 +2,7 @@
 //! figure on its base. Ported as needed from `detailed/human.py`, `bandit_kit.py` and `ferryman.py`.
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+pub use crate::kits::place::{Local, two_bone};
 pub use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -28,36 +29,11 @@ pub fn interp(x: f64, t: &[(f64, f64)]) -> f64 {
     a.1 + (b.1 - a.1) * ((x - a.0) / (b.0 - a.0)).clamp(0.0, 1.0)
 }
 
-/// Frame of a head, a prop or an animal: origin, rotation, scale. Its parts take local coordinates and sizes.
-#[derive(Clone, Copy)]
-pub struct Local(pub V3, pub M3, pub f64);
-
-impl Local {
-    pub fn p(&self, x: f64, y: f64, z: f64) -> V3 {
-        self.0 + self.1 * (v(x, y, z) * self.2)
-    }
-    pub fn dir(&self, x: f64, y: f64, z: f64) -> V3 {
-        (self.1 * v(x, y, z)).unit()
-    }
-    pub fn ell(&self, c: [f64; 3], r: [f64; 3]) -> Ellipsoid {
-        self.ell_r(c, r, M3::ID)
-    }
-    pub fn ell_r(&self, c: [f64; 3], r: [f64; 3], m: M3) -> Ellipsoid {
-        Ellipsoid(self.p(c[0], c[1], c[2]), V3(r) * self.2, self.1 * m)
-    }
-    pub fn sphere(&self, c: [f64; 3], r: f64) -> Sphere {
-        Sphere(self.p(c[0], c[1], c[2]), r * self.2)
-    }
-    pub fn cone(&self, a: [f64; 3], b: [f64; 3], ra: f64, rb: f64) -> Cone {
-        Cone(self.p(a[0], a[1], a[2]), self.p(b[0], b[1], b[2]), ra * self.2, rb * self.2)
-    }
-    pub fn cuboid(&self, c: [f64; 3], e: [f64; 3], round: f64) -> Cuboid {
-        Cuboid(self.p(c[0], c[1], c[2]), V3(e) * self.2, round * self.2, self.1)
-    }
-    /// Smooth tube through local points; radii in mm, not scaled.
-    pub fn tube(&self, pts: &[[f64; 3]], r: &[f64]) -> Tube {
-        curve(&pts.iter().map(|q| self.p(q[0], q[1], q[2])).collect::<Vec<_>>(), r)
-    }
+/// `Local::new`: the frame of a head, a prop or an animal (origin, rotation, scale), whose parts take local coordinates
+/// and sizes.
+#[allow(non_snake_case)]
+pub fn Local(c: V3, r: M3, s: f64) -> Local {
+    Local::new(c, r, s)
 }
 
 /// Smooth tube through points; the radii are spread evenly along it.
@@ -67,16 +43,6 @@ pub fn curve(p: &[V3], r: &[f64]) -> Tube {
     let n = q.len();
     let rs: Vec<f64> = if r.len() == 1 { vec![r[0]; n] } else { linspace(0.0, (r.len() - 1) as f64, n).map(|x| interp(x, &table)).collect() };
     Tube::new(&q, &rs, true)
-}
-
-/// Middle joint and end of a two-bone chain (clamped to its reach), bent toward `pole`.
-pub fn two_bone(root: V3, target: V3, l1: f64, l2: f64, pole: V3) -> (V3, V3) {
-    let dir = (target - root).unit();
-    let l = (target - root).len().min(0.999 * (l1 + l2));
-    let a = (l1 * l1 - l2 * l2 + l * l) / (2.0 * l);
-    let h = (l1 * l1 - a * a).max(0.0).sqrt();
-    let p = (pole - dir * pole.dot(dir)).unit();
-    (root + dir * a + p * h, root + dir * l)
 }
 
 /// Smooth union of parts as one part, so that it blends with the rest by a radius of its own.
@@ -154,7 +120,7 @@ impl<F: Fn(f64, f64) -> f64 + Send + Sync> Gown<F> {
         let (s, c) = a.sin_cos();
         let q = 1.0 / (s / r[1]).hypot(c / r[2]) + (self.folds)(a, z);
         let n = v(s / r[1].powi(2), -c / r[2].powi(2), 0.0).unit();
-        (self.frame.p(r[3] + s * q, r[4] - c * q, z) + self.frame.1 * n * out, self.frame.1 * n)
+        (self.frame.p(r[3] + s * q, r[4] - c * q, z) + self.frame.r * n * out, self.frame.r * n)
     }
     /// Line on the cloth through (angle, height) points.
     pub fn line(&self, pts: &[(f64, f64)], out: f64) -> Vec<V3> {
@@ -171,18 +137,33 @@ impl<F: Fn(f64, f64) -> f64 + Send + Sync> Prim for Gown<F> {
         let big = |k: usize, c: usize| self.rows.iter().map(|r| r[k] + r[c].abs()).fold(0.0, f64::max) + 0.6;
         let (z0, z1) = (self.rows[0][0], self.rows[self.rows.len() - 1][0]);
         let c = self.frame.p(0.0, 0.0, (z0 + z1) / 2.0);
-        let e = self.frame.1.extent(v(big(1, 3), big(2, 4), (z1 - z0) / 2.0) * self.frame.2);
+        let e = self.frame.r.extent(v(big(1, 3), big(2, 4), (z1 - z0) / 2.0) * self.frame.s);
         (c - e, c + e)
     }
     fn at(&self, p: V3) -> f64 {
-        let q = self.frame.1.inv(p - self.frame.0) / self.frame.2;
+        let q = self.frame.r.inv(p - self.frame.c) / self.frame.s;
         let (z0, z1) = (self.rows[0][0], self.rows[self.rows.len() - 1][0]);
         let r = self.row(q[2].clamp(z0, z1));
         let (x, y) = (q[0] - r[3], q[1] - r[4]);
         let l = x.hypot(y);
         let edge = if l < 1e-6 { r[1].min(r[2]) } else { l / (x / r[1]).hypot(y / r[2]) } + (self.folds)(x.atan2(-y), q[2]);
-        smax((l - edge) * 0.85, (q[2] - z1).max(z0 - q[2]), 0.3) * self.frame.2
+        smax((l - edge) * 0.85, (q[2] - z1).max(z0 - q[2]), 0.3) * self.frame.s
     }
+}
+
+/// Garment or plate of even thickness, open at the hem and the neck: the outside of a `Gown`, `wall` thick (in the units of its
+/// frame). What lies where `cut(local point)` is positive is left out, in mm for a frame of scale 1.
+pub fn shell<F: Fn(f64, f64) -> f64 + Send + Sync + 'static>(g: Gown<F>, wall: f64, cut: impl Fn(V3) -> f64 + Send + Sync + 'static) -> impl Prim {
+    let (lo, hi) = g.bbox();
+    let (z0, z1) = (g.rows[0][0] + 2.0 * wall, g.rows[g.rows.len() - 1][0] - 2.0 * wall);
+    let round = 0.4 * wall;
+    Func(move |p: V3| {
+        let l = g.frame;
+        let q = l.1.inv(p - l.0) / l.2;
+        // inside: the same cloth farther in, without its flat ends
+        let inner = g.at(l.p(q[0], q[1], q[2].clamp(z0, z1))) + wall * l.2;
+        smax(smax(g.at(p), -inner, round), cut(q) * l.2, round)
+    }, lo, hi)
 }
 
 /// Closed hand round a haft of radius rh at c: the back of the hand toward `out`, the thumb at the +1 or -1 end.
@@ -296,7 +277,7 @@ pub fn lock(cfg: &Cfg, l: &Local, pts: &[[f64; 3]], side: [f64; 3], w: f64, n: u
             .enumerate()
             .map(|(j, &q)| {
                 let t = j as f64 / (m - 1) as f64;
-                q + s * ((u * w * (1.0 - 0.75 * t) + 0.1 * (t * 9.0 + i as f64 * 1.9).sin()) * l.2)
+                q + s * ((u * w * (1.0 - 0.75 * t) + 0.1 * (t * 9.0 + i as f64 * 1.9).sin()) * l.s)
             })
             .collect();
         let rs: Vec<f64> = linspace(cfg.fdm_min(r.0, 0.55), cfg.pick(r.1.max(0.27), 0.5), m).collect();
@@ -421,6 +402,37 @@ pub fn mouse(cfg: &Cfg, l: &Local, tail: &[[f64; 3]]) -> Vec<Op> {
             o.push(sub(l.ell([s * 0.52, -0.1, 2.02], [0.25, 0.14, 0.25]), 0.04));
             o.push(add(l.sphere([s * 0.3, -0.48, 1.6], 0.13), 0.02));
         }
+    }
+    o
+}
+
+/// Gull that has settled on something, head up. Origin at its feet, it faces -y. The beak is wide open, or shut with its tip
+/// at (0, -3.05, 2.2).
+pub fn gull(cfg: &Cfg, l: &Local, open: bool) -> Vec<Op> {
+    let mut o = vec![
+        add(union![0.5; l.ell_r([0.0, 0.1, 0.55], [1.1, 1.75, 1.0], rot(-10.0, 0.0, 0.0)), l.cone([0.0, -0.95, 0.95], [0.0, -1.3, 2.1], 0.72, 0.6)], 0.12),
+        add(l.ell([0.0, -1.45, 2.4], [0.68, 0.8, 0.66]), 0.12),
+        // tail
+        add(l.ell_r([0.0, 2.2, 0.75], [0.62, 1.1, cfg.pick(0.3, 0.45)], rot(8.0, 0.0, 0.0)), 0.15),
+    ];
+    if open {
+        o.push(add(l.cone([0.0, -1.95, 2.55], [0.0, -3.0, 3.0], 0.36, cfg.pick(0.25, 0.42)), 0.06));
+        o.push(add(l.sphere([0.0, -3.08, 2.86], cfg.pick(0.24, 0.42)), 0.05));
+        o.push(add(l.cone([0.0, -1.95, 2.2], [0.0, -2.75, 1.85], 0.33, cfg.pick(0.25, 0.42)), 0.06));
+    } else {
+        o.push(add(l.cone([0.0, -1.95, 2.4], [0.0, -2.95, 2.3], 0.4, cfg.pick(0.28, 0.42)), 0.06));
+        o.push(add(l.sphere([0.0, -3.0, 2.15], cfg.pick(0.24, 0.42)), 0.05));
+    }
+    for s in [-1.0, 1.0] {
+        // folded wings, tips crossed over the tail
+        o.push(add(l.ell_r([s * 0.92, 0.35, 0.8], [0.42, 1.55, 0.72], rot(-6.0, 0.0, s * 9.0)), 0.06));
+        o.push(add(l.cone([s * 0.75, 1.2, 1.05], [s * 0.28, 2.9, 1.2], 0.42, cfg.pick(0.27, 0.45)), 0.08));
+        if !cfg.fdm {
+            for z in [0.45, 0.85] {
+                o.push(sub(l.tube(&[[s * 1.33, -0.2, z], [s * 1.36, 0.6, z + 0.05], [s * 1.05, 1.5, z + 0.25]], &[0.09]), 0.04));
+            }
+        }
+        o.push(add(l.sphere([s * 0.56, -1.72, 2.6], cfg.pick(0.17, 0.26)), 0.02));
     }
     o
 }

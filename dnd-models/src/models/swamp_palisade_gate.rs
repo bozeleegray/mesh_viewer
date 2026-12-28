@@ -1,17 +1,19 @@
 //! Spiked Palisade Gate (3x1): a gate on stilts in a sharpened-stake palisade. Middle square: a
 //! boardwalk deck (separate print, on the pins of four braced log piles) passes between two tall
 //! lashed gateposts that rise from the water, sharpened, each crowned with an impaled skull; a lintel
-//! log tied across them carries three more skulls, with knee braces on the inside. On the deck stands
+//! log tied across them carries three more skulls, with knee braces on the inside. The gateposts with
+//! the lintel are a separate print: it is set down after the deck, through the notches of the deck, and
+//! a tenon under each post stands in the water plate. On the deck stands
 //! the double gate of pointed vertical logs with battens and a diagonal brace: the west leaf closed,
 //! the east leaf swung open into the village. Either side, a palisade segment (separate print, its
 //! own water plate): a run of sharpened stakes with mud at their feet, two lashed rails and a raking
 //! prop on the inside, three spikes leaning out over the water in front, and skull warnings impaled
-//! on stakes, on a spike and hung from the rail. Pieces: base, deck, palisade_w, palisade_e.
+//! on stakes, on a spike and hung from the rail. Pieces: base, deck, gate, palisade_w, palisade_e.
 use crate::geom::{V3, linspace, v};
 use crate::kits::palisade::{Log, log};
 use crate::kits::swamp::{EDGE, PR, WALK_W, WATER, Z_P, footing, lily_pad, reeds, round_pile, water_plate};
 use crate::kits::village::{G, bx, cone, cyl, cyl_x, diff, hull, make_room, rod, sphere, union};
-use crate::kits::village_props::{cross_brace, deck, deck_h, stilts_lashing};
+use crate::kits::village_props::{cross_brace, deck, deck_h, pin_r, stilts_lashing};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -21,6 +23,12 @@ const STAKE_R: f64 = 1.45;
 const GP_X: f64 = 10.8;
 /// gatepost centre (x) and top radius
 const GP_R: f64 = 1.7;
+/// foot of a gatepost: `round_pile` widens to this
+const FOOT_R: f64 = GP_R * 1.08;
+/// play round a gatepost and its tenon in the base
+const PLAY: f64 = 0.2;
+/// tenon axis, inward of the gatepost's: the tile ends right beside the post
+const TENON_IN: f64 = 0.6;
 /// half-width of one tile's crop
 const HX: f64 = G / 2.0 - 0.05;
 
@@ -42,7 +50,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let hw = WALK_W / 2.0;
     let pile_xy = [-7.0, 7.0].into_iter().flat_map(|y| [-6.5, 6.5].into_iter().map(move |x| [x, y])).collect::<Vec<_>>();
     let top = Z_P + deck_h(cfg);
-    // middle square: water, piles, gateposts, lintel
+    // middle square: water and piles; gateposts and lintel are set on it after the deck
     // FDM: no ripple rings round the piles; on this small, tall piece their 1.1 mm ridges are too large
     // a share of the sampled surface
     let plate = water_plate(
@@ -64,12 +72,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let z_lin = top + 35.0;
     // gatepost sawn height before the point
     let gh = z_lin + 7.0;
-    let mut posts = Vec::new();
+    let (mut posts, mut mounds, mut seats) = (Vec::new(), Vec::new(), Vec::new());
     for s in [-1.0, 1.0] {
         let x = s * GP_X;
-        posts.push(round_pile(cfg, x, 0.0, 0.6, gh, GP_R, &mut rng, false));
+        posts.push(&round_pile(cfg, x, 0.0, 0.6, gh, GP_R, &mut rng, false) ^ &bx(x - 5.0, x + 5.0, -5.0, 5.0, WATER, 120.0));
+        // tenon in the water plate; the mud round the post is open toward the tile edge, where it would be a sliver
+        let (xt, rt) = (x - s * TENON_IN, pin_r(cfg));
+        posts.push(cyl(xt, 0.0, 0.9, rt, WATER, cfg.seg(24)));
+        seats.push(cyl(xt, 0.0, 0.8, rt + PLAY, WATER, cfg.seg(24)));
+        seats.push(cyl(x, 0.0, WATER, FOOT_R + PLAY, 5.0, cfg.seg(32)));
+        seats.push(bx(x.min(x + s * 5.0), x.max(x + s * 5.0), -FOOT_R - PLAY, FOOT_R + PLAY, WATER, WATER + 5.0));
         posts.push(cone(x, 0.0, gh - 0.05, GP_R, cfg.r_feature(cfg.fdm_min(0.55, 0.7)), 2.4 * GP_R, cfg.seg(24)));
-        posts.push(footing(cfg, x, 0.0, WATER, GP_R * 1.08, &mut rng, "mud"));
+        mounds.push(footing(cfg, x, 0.0, WATER, FOOT_R + PLAY + 0.8, &mut rng, "mud"));
         for zl in [top + 4.0, z_lin - 3.2] {
             posts.push(stilts_lashing(cfg, x, 0.0, zl, GP_R * 1.05, 2));
         }
@@ -88,19 +102,21 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         reeds(cfg, 11.0, -10.5, 3, &mut rng, 2.4, 0.6, [5.0, 7.0]),
         reeds(cfg, -10.6, 10.2, 3, &mut rng, 2.4, 0.5, [5.0, 7.0]),
     ];
-    let base = &union(&[vec![plate], piles, feet, braces, posts, deco].concat()) ^ &bx(-HX, HX, -HX, HX, -1.0, 120.0);
+    let tile = bx(-HX, HX, -HX, HX, -1.0, 120.0);
+    let base = &diff(&union(&[vec![plate], piles, feet, braces, mounds, deco].concat()), &seats) ^ &tile;
+    let gate = &union(&posts) ^ &tile;
     // deck with the gate leaves; notched round the gateposts
     let (deck_, top) = deck(cfg, &[(-hw, hw, -EDGE, EDGE, "y", vec!["x0", "x1", "y0", "y1"])], &mut rng, 8.0, &pile_xy);
     let deck_ = diff(
         &deck_,
         &[-1.0, 1.0]
             .into_iter()
-            .map(|s| cyl(s * GP_X, 0.0, Z_P - 1.0, GP_R * 1.08 + 0.45, 10.0, cfg.seg(32)))
+            .map(|s| cyl(s * GP_X, 0.0, Z_P - 1.0, FOOT_R + 0.45, 10.0, cfg.seg(32)))
             .collect::<Vec<_>>(),
     );
     let zl0 = top - 0.1;
     // inner face of the gatepost notch
-    let x_in = GP_X - GP_R * 1.08 - 0.45;
+    let x_in = GP_X - FOOT_R - 0.45;
     let mut leaves = vec![leaf(cfg, -x_in, -0.15, zl0, &mut rng)];
     let east = leaf(cfg, 0.15, x_in, zl0, &mut rng);
     leaves.push(east.translate(-x_in, 0.0, 0.0).rotate(0.0, 0.0, -78.0).translate(x_in - 0.6, 0.8, 0.0));
@@ -108,10 +124,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut pieces = vec![
         ("base", base),
         ("deck", deck_),
+        ("gate", gate),
         ("palisade_w", segment(cfg, seed + 1, &[Stake(2), Stake(6), Rail(-6.0), Spike]).translate(-G, 0.0, 0.0)),
         ("palisade_e", segment(cfg, seed + 2, &[Stake(3), Stake(7), Rail(4.5), Spike]).translate(G, 0.0, 0.0)),
     ];
     make_room(&mut pieces, "deck", "base", 60.0, 1.0);
+    // the lashings of the gateposts come down past the hinge ends of the leaves
+    make_room(&mut pieces, "deck", "gate", 60.0, 80.0);
     Ok(Built { pieces, info: Vec::new() })
 }
 

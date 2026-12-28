@@ -1,9 +1,7 @@
 //! Parts of the monstrosities, oozes and swarms, one file per Python module they come from.
 pub mod abominable_yeti;
-pub mod arms;
 pub mod barlgura;
 pub mod beholder;
-pub mod biped;
 pub mod black_shuck;
 pub mod bugbear;
 pub mod bullywug;
@@ -19,11 +17,9 @@ pub mod goblin_boss;
 pub mod human;
 pub mod imp;
 pub mod jormungandr;
-pub mod kobold;
 pub mod lizardfolk;
 pub mod lion;
 pub mod loft;
-pub mod membrane;
 pub mod mushhushshu;
 pub mod nemean_lion;
 pub mod num;

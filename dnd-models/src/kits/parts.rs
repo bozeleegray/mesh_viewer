@@ -95,6 +95,11 @@ impl Prim for Slab {
     }
 }
 
+/// The quadratic Bezier curve as a function of u, 0 to 1.
+pub fn bezier(p0: V3, p1: V3, p2: V3) -> impl Fn(f64) -> V3 + Clone + Send + Sync + 'static {
+    move |u| bez(p0, p1, p2, u)
+}
+
 /// The line through points as a function of its length, 0 to 1 (`polyline`).
 pub fn polyline(pts: &[V3]) -> impl Fn(f64) -> V3 + Clone + Send + Sync + 'static {
     let pts = pts.to_vec();

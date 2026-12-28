@@ -6,7 +6,7 @@ use crate::kits::biped::{limb_ops, rays_points, strap, tube};
 use crate::kits::common::arange;
 use crate::kits::fur::{fur_pass, FurRegion, LockFur};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::place::two_bone;
 use crate::kits::pose;
 use crate::kits::satyr::{hoof_ops, leaf};
@@ -75,7 +75,7 @@ fn pipe_hand(cfg: &Cfg, f: &mut Field, c: V3, out: V3, fwd: V3, dn: V3, r: f64, 
 
 /// Goat horn from the forehead, sweeping up and back and turning outward at the tip; growth rings.
 pub fn horn(cfg: &Cfg, f: &mut Field, pp: impl Fn(V3) -> V3, sx: f64, s: f64) -> Vec<V3> {
-    let pts = catmull(
+    let pts = spline(
         &[
             pp(v(sx * 0.72, -1.25, 1.55)),
             pp(v(sx * 0.95, -0.85, 2.75)),

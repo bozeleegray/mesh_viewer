@@ -2,7 +2,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, frame, linspace, rot, v};
 use crate::kits::common::{arclen, grain};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::prims::Disc;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -245,7 +245,7 @@ fn dented(prim: impl Prim, seed: u64) -> impl Prim {
 
 /// Lumpy gum lining along pts: one seamless tube whose radius swells irregularly.
 fn gum(pts: &[V3], r: f64, seed: u64) -> impl Prim + use<> {
-    let qq = catmull(pts, 6);
+    let qq = spline(pts, 6);
     let nz = Noise3::new(0.9, seed);
     let rs = qq.iter().copied().map(|q| r * (1.0 + 0.22 * nz.at(q))).collect::<Vec<_>>();
     Displace(Tube::new(&qq, &rs, false), grain([(0.05, &Arc::new(Noise3::new(0.5, seed + 1)))]), 0.06)
@@ -611,7 +611,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         v(1.3, YC - EY - 4.3, hh + 0.95),
         v(1.2, YC - EY - 3.6, hh + 1.6),
     ];
-    let qq = catmull(&tp, 9);
+    let qq = spline(&tp, 9);
     let n = qq.len();
     let (mut wt, mut ttt) = (Vec::new(), Vec::new());
     for i in 0..n {
@@ -631,7 +631,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let p2 = v(sx * (EX + 0.7 + j[0]), YC + sy * (EY + 0.4 + j[1]), z0 - 0.6 + 0.5 * j[2]);
         let p3 = v(sx * (EX + 1.2), YC + sy * (EY + 0.7), hh + 0.8);
         let p4 = v(sx * (EX + 1.4), YC + sy * (EY + 0.85), hh + 0.45);
-        let lq = catmull(&[p0, p1, p2, p3, p4], 6);
+        let lq = spline(&[p0, p1, p2, p3, p4], 6);
         let m = lq.len() - 1;
         let mut rs = Vec::new();
         for i in 0..m + 1 {
@@ -696,7 +696,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 let cq =
                     vec![c + v(0.0, 0.0, 0.15), (c + tipp) * 0.5 + v(0.0, 0.0, 0.42), tipp + v(0.0, 0.0, 0.05 - (tipp[2] - hh))];
                 ops.push(add(
-                    Tube::new(&catmull(&cq, 3), &linspace(0.36, cfg.r_feature(0.15), 7).collect::<Vec<_>>(), false),
+                    Tube::new(&spline(&cq, 3), &linspace(0.36, cfg.r_feature(0.15), 7).collect::<Vec<_>>(), false),
                     0.12,
                 ));
             }
@@ -733,7 +733,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let a = v(sx * (EX - WALL + 0.2), YC + EY - 1.3, z1 - 0.2);
         let b = to_world(v(sx * (EX - WALL + 0.2), -2.2, 0.4));
         let mq = (a + b) * 0.5 + v(-sx * 0.25, 0.1, 0.0);
-        let mqq = catmull(&[a, mq, b], 5);
+        let mqq = spline(&[a, mq, b], 5);
         ops.push(add(
             Displace(
                 Tube::new(&mqq, &linspace(0.95, 0.75, mqq.len()).collect::<Vec<_>>(), false),

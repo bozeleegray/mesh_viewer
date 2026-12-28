@@ -5,7 +5,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, basis, interp, linspace, modulo, v};
 use crate::kits::common::arclen;
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::place::Union;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Diff, Inter, Plane, Skirt};
@@ -404,7 +404,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let sp_c = tail_pts[tail_pts.len() - 1] + td * 1.0 + v(0.0, 0.0, -0.1);
     let sdv = v(0.0, 0.0, 1.0).cross(td);
     let spade = vec![[-0.3, 0.0], [0.35, 0.8], [0.9, 1.0], [1.55, 0.55], [2.15, 0.0], [1.55, -0.55], [0.9, -1.0], [0.35, -0.8]];
-    f.add(Plate::new(sp_c, td, sdv, &spade, cfg.pick(0.7, 1.1), None, 0.0, None, 0.15), 0.1);
+    f.add(Plate::shaped(sp_c, td, sdv, &spade, cfg.pick(0.7, 1.1), None, 0.0, None, 0.15), 0.1);
     if !cfg.fdm {
         f.sub(Cone(sp_c + td * 0.1 + v(0.0, 0.0, 0.38), sp_c + td * 1.8 + v(0.0, 0.0, 0.38), 0.07, 0.07), 0.02); // midrib
     }

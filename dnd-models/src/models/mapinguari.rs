@@ -4,7 +4,8 @@
 //! raised to strike, and the belly roars.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, rot, v, M3, V3};
-use crate::kits::monster::loft::{cord, muscle, Loft};
+use crate::kits::loft::muscle;
+use crate::kits::monster::loft::{cord, Loft};
 use crate::kits::monster::num::{largest, sign, FieldExt};
 use crate::kits::monster::{barlgura, undead};
 use crate::kits::place::Local;

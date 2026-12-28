@@ -92,7 +92,7 @@ fn poor_box(cfg: &Cfg) -> Vec<Op> {
     // slot, the coin halfway in
     o.push(sub(l.cuboid([0.0, -1.05, 6.4], [1.2, 0.36, 0.42], 0.05), 0.04));
     let s = cfg.pick(1.32, 1.5);
-    let m = Local(l.p(0.0, 0.25, 6.25), l.1, s);
+    let m = Local(l.p(0.0, 0.25, 6.25), l.r, s);
     o.extend(donor(cfg, &m, &[[0.0, 0.7, 0.25], [0.5, 1.15, 0.05], [1.15, 1.0, 0.15], [1.6, 0.5, 0.1]]));
     // the next in line, on the ground before the step
     let m = Local(at(-3.4, -7.9, 0.35), rot(0.0, 0.0, 28.0), s);
@@ -245,7 +245,7 @@ fn chaplain(cfg: &Cfg) -> Vec<Op> {
     o.extend(bell(cfg));
 
     // prayer book against the chest, the left hand spread over the cover
-    let k = Local(b.p(1.45, -3.85, 12.1), b.1 * rot(-14.0, -10.0, 14.0) * M3([v(1.0, 0.0, 0.0), v(0.0, 0.0, 1.0), v(0.0, -1.0, 0.0)]), 1.0);
+    let k = Local(b.p(1.45, -3.85, 12.1), b.r * rot(-14.0, -10.0, 14.0) * M3([v(1.0, 0.0, 0.0), v(0.0, 0.0, 1.0), v(0.0, -1.0, 0.0)]), 1.0);
     o.extend(book(cfg, &k, [1.6, 2.1, 0.75]));
     if !cfg.fdm {
         for (x, y) in [(-1.25, 1.7), (1.25, 1.7), (-1.25, -1.7), (1.25, -1.7)] {
@@ -257,7 +257,7 @@ fn chaplain(cfg: &Cfg) -> Vec<Op> {
     let palm = k.p(1.05, -0.35, 1.05);
     let wrist = k.p(2.5, -1.0, 0.85);
     o.extend(sleeve(cfg, b.p(2.95, 0.2, 13.3), wrist, b.dir(1.0, 0.1, -0.9), 0.62, palm));
-    let hm = k.1 * rot(0.0, 0.0, 20.0);
+    let hm = k.r * rot(0.0, 0.0, 20.0);
     o.push(add(Ellipsoid(palm, v(1.15, 0.95, 0.48), hm), 0.15));
     let rf = cfg.pick(0.31, 0.46);
     let n = if cfg.fdm { 3 } else { 4 };
@@ -276,7 +276,7 @@ fn chaplain(cfg: &Cfg) -> Vec<Op> {
 /// Head thrown back in song: full cheeks, eyebrows up, a fringe of curls round the shaved crown.
 fn head(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
-    let l = Local(b.p(0.0, -0.95, 17.75), b.1 * rot(-8.0, 5.0, -14.0), 1.03);
+    let l = Local(b.p(0.0, -0.95, 17.75), b.r * rot(-8.0, 5.0, -14.0), 1.03);
     let mut o = vec![add(Cone(b.p(0.0, 0.1, 14.2), l.p(0.0, 0.3, -0.8), 1.5, 1.4), 0.35)];
     o.extend(face(cfg, &l, Mouth::Purse, (-0.1, 0.08), (0.38, 0.52), 0.0));
     for s in [-1.0, 1.0] {

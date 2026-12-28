@@ -3,6 +3,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, Pair, UP, V3, linspace, rot, smoothstep, v};
 use crate::kits::monster::abominable_yeti::ice;
+use crate::kits::loft::muscle;
 use crate::kits::monster::loft::{self, Loft};
 use crate::kits::monster::parts::dented_helmet;
 use crate::mesh::largest;
@@ -282,12 +283,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(Ellipsoid(sh, v(4.3, 4.2, 4.3), M3::ID), 1.4);
         f.add(Cone(sh, el, 3.5, 2.7), 1.0);
         f.add(
-            loft::muscle(sh + (el - sh) * 0.15 + v(0.0, -1.0, 0.0), sh + (el - sh) * 0.95 + v(0.0, -0.8, 0.0), 2.5, 2.7, 0.6),
+            muscle(sh + (el - sh) * 0.15 + v(0.0, -1.0, 0.0), sh + (el - sh) * 0.95 + v(0.0, -0.8, 0.0), 2.5, 2.7, 0.6),
             0.8,
         );
         f.add(Sphere(el, 2.8), 0.7);
         f.add(Cone(el, wr, 3.0, 2.0), 0.7);
-        f.add(loft::muscle(el, el + (wr - el) * 0.8, 3.1, 3.3, 0.55), 0.7);
+        f.add(muscle(el, el + (wr - el) * 0.8, 3.1, 3.3, 0.55), 0.7);
         let (hp, kn, an, so, yaw) = leg[sx];
         f.add(Ellipsoid(hp + v(sx * 0.6, 0.6, 0.4), v(4.0, 4.2, 4.2), M3::ID), 1.2);
         f.add(Cone(hp, kn, 4.0, 3.0), 1.0);

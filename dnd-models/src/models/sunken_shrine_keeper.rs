@@ -130,7 +130,7 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let teeth = cfg.pick(12.0, 7.0);
     let amp = 0.1;
     let comb = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         amp * smoothstep(2.4, 1.2, q[1]) * (teeth * q[0].atan2(q[2] + 0.7)).sin()
     };
     o.push(add(Displace(l.ell([0.0, 0.6, 0.5], [2.1, 2.25, 2.15]), comb, amp), 0.08));
