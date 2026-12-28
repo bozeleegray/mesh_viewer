@@ -250,7 +250,19 @@ class Fn:
         if isinstance(n, ast.List): return f'&[{", ".join(s.f(e) for e in n.elts)}]'
         c, t, p = s.e(n)
         return '&' + P(c, p, 80)
-    def e(s, n):
+    memo, depth = {}, 0
+    def e(s, n):  # every caller asks for code and type separately: without the memo, deep expressions take exponential time
+        key = id(n), s.nid, len(s.env), id(s.env[-1]) if s.env else 0, tuple(s.xyz.items()) if s.xyz else None
+        if not s.depth: s.memo = {}
+        if key not in s.memo:
+            s.depth += 1
+            try: s.memo[key] = n, s.e_new(n), None
+            except No as x: s.memo[key] = n, None, x
+            finally: s.depth -= 1
+        _, r, x = s.memo[key]
+        if x: raise x
+        return r
+    def e_new(s, n):
         x = s.lit(n)
         if x is not None: return (num(x), F, 80 if x < 0 else 100) if isinstance(x, float) or x < 0 else (str(x), I, 100)
         return getattr(s, 'e_' + type(n).__name__, s.bad)(n)

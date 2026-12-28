@@ -53,27 +53,6 @@ def _bump(u, c, w):
     return math.exp(-((u - c) / w) ** 2)
 
 
-def _seam(ops, pts, rfun, k=0.06):
-    """Seamless tube (one Tube primitive) along pts with radius rfun(u), u the normalised arc length."""
-    pts = np.asarray(pts, float)
-    L = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-    u = L / L[-1]
-    ops.add(Tube(pts, [float(rfun(x)) for x in u]), k)
-
-
-def _plate(ops, p, nrm, flow, length, w_root, w_tip, lift=0.18, k=0.03, rr=0.45, sink=0.12):
-    """A flat feather or scale lying on the surface at p: root tucked in, the free end lifted along
-    flow so it overlaps the row below (shingled)."""
-    flow = flow - nrm * np.dot(flow, nrm)
-    if np.linalg.norm(flow) < 1e-3:
-        return
-    flow = _n(flow)
-    side = np.cross(nrm, flow)
-    a = p - flow * length * 0.3 - nrm * sink
-    b = p + flow * length * 0.7 + nrm * lift
-    ops.add(FlatCone(a, b, _rf(w_root), _rf(w_tip), T_PLATE, side=side, rr=rr * T_PLATE), k)
-
-
 def _blade(ops, path, widths, t, normal, k=0.04):
     """A flat blade (sickle feather, comb, barb) along path in the plane perpendicular to `normal`."""
     for i in range(len(path) - 1):
