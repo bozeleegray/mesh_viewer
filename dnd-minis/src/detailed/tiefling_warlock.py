@@ -48,12 +48,12 @@ import math
 
 import numpy as np
 
-from detailed.biped import lerp, tube
-from detailed.canine import _basis, _n
+from detailed.biped import tube
+from detailed.canine import _n
 from detailed.folk import Torus
 from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Box, Cone, Ellipsoid, Func, Sphere
+from detailkit.sdf import Box, Cone, Sphere
 
 META = {"name": "Tiefling Warlock", "diam": 25.0, "size": "M", "height": 31.0, "color": (128, 112, 126)}
 TAGS = {"category": "hero", "race": "tiefling", "creature_type": "humanoid", "role": "warlock",
@@ -67,69 +67,6 @@ def build():
 
 
 # used by other Python models
-
-def horn_spine(P, sx, hs):
-    """Ram horn centreline (head frame): rooted at the top of the brow, sweeping up and back over the skull,
-    curling down behind the ear and forward again to a point beside the temple, the coil widening outward
-    as it turns. Returns (points, radii, plane normal)."""
-    pts, rr = [P((sx * 0.75, -0.8, 1.2))], [0.62 * hs]
-    n = 44
-    for i in range(n):
-        u = i / (n - 1)
-        a = math.radians(150 - 330 * u)
-        r = 1.6 * (1 - 0.48 * u)
-        x = sx * (1.0 + 1.25 * min(u / 0.42, 1.0) ** 0.8 + 0.3 * max(u - 0.42, 0.0) + 2.2 * max(u - 0.85, 0.0) ** 1.5)
-        pts.append(P((x, 0.5 + r * math.cos(a), 1.0 + r * math.sin(a))))
-        rr.append(max(config.r_feature((0.7 - 0.46 * u ** 0.8) * hs), config.fdm_pick(0.38, 0.62)))  # blunt tip, printable
-    return pts, rr
-
-
-def horn_field(pts, rr, side, seed, ridges=True):
-    """Horn body as one distance function: an elliptic section (broad across the coil's side face, flatter
-    in the plane of the coil) swept along pts, with shallow growth grooves ringing it at a steady pitch
-    that fade out toward the smooth tip."""
-    P0 = np.asarray(pts, float)
-    R0 = np.asarray(rr, float)
-    A, B = P0[:-1], P0[1:]
-    AB = B - A
-    L = np.linalg.norm(AB, axis=1)
-    T = AB / L[:, None]
-    side = _n(side)
-    Bn = np.array([_n(side - t * (t @ side)) for t in T])  # across the coil (about the head's left-right)
-    Nn = np.cross(T, Bn)
-    cum = np.r_[0.0, np.cumsum(L)]
-    Ltot = cum[-1]
-    pitch, amp = 0.3, (0.035 if ridges and not config.FDM else 0.0)
-    rng = np.random.default_rng(seed)
-    jit = rng.uniform(-0.25, 0.25, 64)
-
-    def fn(X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        best = np.full(X.shape, 1e3)
-        arc = np.zeros(X.shape)
-        for i in range(len(A)):
-            dx, dy, dz = X - A[i, 0], Y - A[i, 1], Z - A[i, 2]
-            tt = np.clip((dx * T[i, 0] + dy * T[i, 1] + dz * T[i, 2]) / L[i], 0.0, 1.0)
-            vx, vy, vz = dx - T[i, 0] * L[i] * tt, dy - T[i, 1] * L[i] * tt, dz - T[i, 2] * L[i] * tt
-            r = R0[i] + (R0[i + 1] - R0[i]) * tt
-            a_, b_ = r * 1.12, r * 0.84  # across, in-plane
-            db = vx * Bn[i, 0] + vy * Bn[i, 1] + vz * Bn[i, 2]
-            dn = vx * Nn[i, 0] + vy * Nn[i, 1] + vz * Nn[i, 2]
-            dt = vx * T[i, 0] + vy * T[i, 1] + vz * T[i, 2]  # beyond the segment ends (rounded caps)
-            e = np.sqrt((db / a_) ** 2 + (dn / b_) ** 2 + (dt / b_) ** 2)
-            d = (e - 1.0) * b_
-            m = d < best
-            best = np.where(m, d, best)
-            arc = np.where(m, cum[i] + tt * L[i], arc)
-        if amp > 0:
-            u = arc / Ltot
-            k = np.floor(arc / pitch).astype(int) % 64
-            fr = (arc / pitch + 0.25 * jit[k]) % 1.0 - 0.5
-            fade = np.clip((0.88 - u) / 0.2, 0.0, 1.0) * np.clip((u - 0.03) / 0.06, 0.0, 1.0)
-            best = best + amp * fade * np.exp(-(fr / 0.16) ** 2)
-        return best
-    lo, hi = P0.min(0) - R0.max() * 1.3 - 0.3, P0.max(0) + R0.max() * 1.3 + 0.3
-    return Func(fn, lo, hi)
 
 
 def tome(f, c, fwd, up, seed, sig=None):
@@ -175,41 +112,6 @@ def tome(f, c, fwd, up, seed, sig=None):
         e = sc + (sr * math.cos(a) + su * math.sin(a)) * 0.62 * ss - fwd * 0.08
         f.add(Cone(sc - fwd * 0.08, e, rs * 1.2, rs * 0.8), k=0.02)
     return c - sd * W, sd
-
-
-def face_ops(J, P):
-    """Tiefling features over the naturalistic head: sharp brows sweeping up at the outer ends, high, hard
-    cheekbones over hollow cheeks, a narrow pointed chin, a faint smirk; long ears swept back and out under
-    the horn coils. Returns (face ops, ear ops)."""
-    hs, Rh = J["hs"], J["Rh"]
-    rf = config.r_feature
-    E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * hs, Rh)
-    ops = [("add", Sphere(P((0, -1.97, -2.1)), 0.34 * hs), 0.3),  # narrow pointed chin
-           ("add", Cone(P((0, -2.2, 0.25)), P((0, -2.5, -0.55)), 0.17 * hs, 0.21 * hs), 0.1)]  # straight, narrow bridge
-    for sx in (-1, 1):
-        ops.append(("add", E((sx * 1.05, -1.6, -0.32), (0.52, 0.42, 0.27)), 0.2))  # high, hard cheekbones
-        ops.append(("sub", E((sx * 1.02, -2.0, -1.02), (0.32, 0.18, 0.34)), 0.25))  # hollow under them
-        if not config.FDM:  # brows: low at the nose, sweeping up to a sharp outer point
-            br = [P((sx * x, -2.17 + 0.13 * x * x, 0.4 + 0.32 * (x - 0.2) ** 1.4)) for x in np.linspace(0.2, 1.2, 6)]
-            for a_, b_ in zip(br[:-1], br[1:]):
-                ops.append(("add", Cone(a_, b_, 0.075 * hs, 0.065 * hs), 0.03))
-    if not config.FDM:  # smirk: the left mouth corner drawn up and in
-        ops.append(("sub", Cone(P((0.38, -2.3, -1.46)), P((0.62, -2.2, -1.34)), 0.06 * hs), 0.03))
-        ops.append(("add", E((0.62, -2.08, -1.32), (0.16, 0.12, 0.12)), 0.06))
-    ears = []
-    for sx in (-1, 1):
-        base = P((sx * 1.75, 0.35, -0.75))
-        tip = P((sx * 2.8, 1.45, -0.8))
-        mid = lerp(base, tip, 0.45) + Rh @ np.array([sx * 0.12, 0, 0.05]) * hs
-        nrm = _n(Rh @ np.array([sx * 1.0, -0.35, 0.25]))
-        M = _basis(nrm, tip - base)
-        Me = np.stack([M[:, 0], M[:, 1], M[:, 2]], 1)
-        ears.append(("add", Ellipsoid(lerp(base, tip, 0.42), np.array([0.62 * hs, 1.1 * hs, config.fdm_pick(0.32, 0.5)]), Me), 0.12))  # flat leaf blade
-        ears.append(("add", Cone(base, mid, 0.34 * hs, 0.26 * hs), 0.1))
-        ears.append(("add", Cone(mid, tip, 0.26 * hs, rf(0.13)), 0.12))
-        if not config.FDM:
-            ears.append(("sub", Ellipsoid(lerp(base, mid, 0.6) + nrm * 0.32, np.array([0.24, 0.42, 0.09]) * hs, Me), 0.08))  # inner fold
-    return ops, ears
 
 
 def measure_height(m):

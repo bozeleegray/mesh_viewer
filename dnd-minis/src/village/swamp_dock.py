@@ -9,21 +9,12 @@ boardwalk modules it is set beside. The deck runs along the back half of the str
 open water where the two punts are moored. Units mm, Z up, front = -Y."""
 import math
 
-import numpy as np
 from manifold3d import Manifold
 
-from detailkit import config
+from detailkit import config, rustmodel
 from detailkit.config import fdm_pick
-from village.vkit import G, D, U, box, cyl, rod
-from village.vkit_fit import make_room
+from village.vkit import U, box, cyl, rod
 from village.stilts import lashing
-from village.swamp import WATER, _jar, lily_pad, reeds
-from village.swamp_walks import EDGE, _basket, _coil, _deck, _rope, _walk_base
-from village.swamp_water import _barrel, _crate
-
-Y0, Y1 = -0.6, G / 2 - 0.15        # dock deck front and back edges
-PILE_DX, PILE_YS = 7.5, (2.4, 8.4)  # module piles: x offsets from the tile centre, y rows
-
 
 def dock_punt(x, y, z, L=24.0, W=8.0, rot=0.0):
     """Flat-bottomed punt like swamp.punt but with a wall that holds the print minimum in FDM too: raked
@@ -81,8 +72,7 @@ def _mooring_post(x, y, z_top, rng):
     return U([post, cap, lashing(x, y, z_top - 4.0, r, turns=2)])
 
 
-@make_room(("deck_w", "base"), ("deck_m", "base"), ("deck_e", "base"), reach=1.0)
-def punt_dock(seed=300):
+def punt_dock():
     """Punt Dock (3x1): a plank dock for flat-bottomed boats on twelve log piles along the back half of
     a water strip. The deck is three removable one-square modules at boardwalk height, each on the pins
     of its own four piles, with planks laid across the walk. In the open water at the front two punts
@@ -91,54 +81,7 @@ def punt_dock(seed=300):
     deck: two lashed bollards, a coiled rope, a basket of fish (a big jar in FDM builds, where the
     1.3 mm basket rim samples thin), a crate, a barrel, a jar and a spare pole.
     Reeds and lily pads in the water. Pieces: base, deck_w, deck_m, deck_e."""
-    rng = np.random.default_rng(seed)
-    xcs = (-G, 0.0, G)
-    pile_xy = [(xc + s * PILE_DX, y) for xc in xcs for s in (-1, 1) for y in PILE_YS]
-    braces = [((xc - PILE_DX, y), (xc + PILE_DX, y)) for xc in xcs for y in PILE_YS]
-    deco = [reeds(-34.5, -10.0, 5, rng, spread=1.1, h=(6.0, 9.5)), reeds(35.0, -2.5, 4, rng, spread=1.0, h=(6.0, 9.0)),
-            reeds(-35.0, 10.5, 4, rng, spread=1.0, h=(5.0, 7.5)),
-            lily_pad(-2.0, -10.8, 1.6, rng), lily_pad(33.0, -10.5, 1.8, rng), lily_pad(-35.5, -4.0, 1.5, rng)]
-    base = _walk_base(3, 1, pile_xy, rng, braces=braces, deco=deco)
-    # ---- punts, mooring posts, ropes and upright poles (base print)
-    zp = WATER - 0.9
-    pa = dock_punt(-19.5, -6.6, zp, L=24.0, W=8.0, rot=2.0)
-    pb = dock_punt(17.5, -6.8, zp, L=22.0, W=8.0, rot=-3.0)
-    top = 8.0 + fdm_pick(4.2, 4.6)
-    zt = top + 4.0
-    posts_xy = [(-35.2, -3.4), (-4.2, -3.4), (33.6, -3.6)]
-    posts = [_mooring_post(x, y, zt, rng) for x, y in posts_xy]
-    rr = config.r_haft(0.55)
-    z_gw = zp + 4.0          # gunwale height
-    ends = [(-30.8, -6.8), (-8.4, -6.3), (6.9, -6.2), (28.0, -7.6)]
-    knots = [Manifold.sphere(0.95, config.seg(16)).translate((x, y, z_gw + 0.2)) for x, y in ends]
-    ropes = knots + [_rope((-35.2, -4.5, zt - 3.4), (-30.8, -6.8, z_gw + 0.2), 1.2, rr),
-             _rope((-4.2, -4.5, zt - 3.4), (-8.4, -6.3, z_gw + 0.2), 1.2, rr),
-             _rope((-3.1, -4.4, zt - 3.4), (6.9, -6.2, z_gw + 0.2), 2.0, rr),
-             _rope((33.6, -4.7, zt - 3.4), (28.0, -7.6, z_gw + 0.2), 1.0, rr)]
-    pr = config.r_haft(0.55)
-    poles = [rod((-34.0, -10.6, 0.6), (-33.0, -8.9, 27.0), pr), rod((31.2, -10.9, 0.6), (30.4, -9.4, 25.0), pr)]
-    poles += [Manifold.sphere(pr + 0.25, config.seg(16)).translate(q) for q in ((-33.0, -8.9, 27.0), (30.4, -9.4, 25.0))]
-    hx, hy = 1.5 * G - 0.05, G / 2 - 0.05
-    base = U([base, pa, pb] + posts + ropes + poles) ^ box(-hx, hx, -hy, hy, -1, 100)
-
-    # ---- deck modules
-    hx_m = G / 2 - 0.15
-    out = {"base": base}
-    for name, xc in zip(("deck_w", "deck_m", "deck_e"), xcs):
-        socks = [(x, y) for x, y in pile_xy if abs(x - xc) < G / 2]
-        deck, top = _deck([(xc - hx_m, xc + hx_m, Y0, Y1, "x", {"x0", "x1", "y0", "y1"})], rng, sockets=socks)
-        out[name] = [deck]
-    zd = top - 0.1
-    out["deck_w"] += [_bollard(-G - 8.0, 1.2, zd), _coil(-G + 2.5, 6.5, zd, 3.2),
-                      rod((-G - 10.5, 10.6, zd + 0.5), (-G + 9.5, 11.4, zd + 0.5), config.r_haft(0.55))]
-    out["deck_m"] += [_basket(-3.5, 7.0, zd, 2.4, 3.0, 3.4, fish=3, rng=rng) if not config.FDM else _jar(-3.5, 7.0, zd, 2.2, 5.2),
-                      _crate(4.5, 6.6, zd, 5.0, rot=8.0),
-                      _jar(0.8, 10.4, zd, 1.6, 4.4)]
-    out["deck_e"] += [_bollard(G + 8.0, 1.2, zd), _barrel(G - 4.0, 7.5, zd, 2.2, 4.6),
-                      _coil(G + 4.5, 8.2, zd, 2.6, turns=2)]
-    for name in ("deck_w", "deck_m", "deck_e"):
-        out[name] = U(out[name])
-    return out
+    return rustmodel.pieces("swamp_punt_dock")
 
 
 SWAMP_DOCK = {
@@ -149,7 +92,7 @@ SWAMP_DOCK = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_dock.py",
 #  "items": [
-#   {"id": "village:swamp_punt_dock", "name": "Punt Dock", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/swamp_punt_dock.jpg", "function": "punt_dock",
+#   {"id": "village:swamp_punt_dock", "name": "Punt Dock", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "punt_dock",
 #    "tags": {
 #     "environment": ["swamp"],
 #     "set": ["swamp"]}}

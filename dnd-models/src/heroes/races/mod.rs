@@ -13,6 +13,7 @@ pub mod centaur;
 pub mod changeling;
 pub mod deep_gnome;
 pub mod dhampir;
+pub mod dragonborn;
 pub mod duergar;
 pub mod duskling;
 pub mod dwarf;
@@ -31,6 +32,7 @@ pub mod gnome;
 pub mod goblin;
 pub mod goliath;
 pub mod grung;
+pub mod hadozee;
 pub mod half_elf;
 pub mod half_orc;
 pub mod halfling;
@@ -42,7 +44,9 @@ pub mod kalashtar;
 pub mod kender;
 pub mod kenku;
 pub mod kithkin;
+pub mod kobold;
 pub mod leonin;
+pub mod lizardfolk;
 pub mod locathah;
 pub mod loxodon;
 pub mod lupin;
@@ -57,8 +61,10 @@ pub mod sea_elf;
 pub mod shadar_kai;
 pub mod shifter;
 pub mod simic_hybrid;
+pub mod tabaxi;
 pub mod taur;
 pub mod thri_kreen;
+pub mod tiefling;
 pub mod tortle;
 pub mod triton;
 pub mod variants;
@@ -134,4 +140,10 @@ pub const ALL: &[&Race] = &[
     &leonin::RACE,
     &satyr::RACE,
     &lupin::RACE,
+    &lizardfolk::RACE,
+    &dragonborn::RACE,
+    &kobold::RACE,
+    &tabaxi::RACE,
+    &tiefling::RACE,
+    &hadozee::RACE,
 ];

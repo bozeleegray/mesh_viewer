@@ -69,9 +69,14 @@ pub fn tail_path(hero: &Hero, length: f64, side: f64, lift: f64) -> Vec<V3> {
         .collect()
 }
 
+/// Radii of a tail of n points that tapers from r0 to r1.
+pub fn tail_radii(cfg: &Cfg, n: usize, r0: f64, r1: f64) -> Vec<f64> {
+    linspace(0.0, 1.0, n).map(|u| cfg.r_haft((r0 + (r1 - r0) * u.powf(0.9)).max(0.45))).collect()
+}
+
 /// Tail along the points, tapering from r0 to r1, with a round end.
 pub fn tail_ops(cfg: &Cfg, pts: &[V3], r0: f64, r1: f64) -> Vec<Op> {
-    let rs: Vec<f64> = linspace(0.0, 1.0, pts.len()).map(|u| cfg.r_haft((r0 + (r1 - r0) * u.powf(0.9)).max(0.45))).collect();
+    let rs = tail_radii(cfg, pts.len(), r0, r1);
     let mut ops = townsfolk::tube_ops(pts, &rs, 0.12);
     ops.push(add(Sphere(pts[pts.len() - 1], rs[rs.len() - 1]), 0.08));
     ops
