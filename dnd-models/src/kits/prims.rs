@@ -166,6 +166,45 @@ impl Prim for Skirt {
     }
 }
 
+/// A `Skirt` worn as a cloak (`detailed/hooded_stranger.py`): folds of three frequencies that deepen toward a ragged hem,
+/// fuller front edges that fall outward, no vent.
+pub struct Cloak(pub Skirt);
+
+impl Cloak {
+    /// Height of the hem at the angle th from the front.
+    pub fn hem(&self, th: f64) -> f64 {
+        self.0.z_bot + self.0.hem_amp * ((5.0 * th + 1.3).sin() + 0.4 * (13.0 * th + 0.4).sin())
+    }
+}
+
+impl Prim for Cloak {
+    fn bbox(&self) -> (V3, V3) {
+        self.0.bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        let k = &self.0;
+        let (x, y) = (p[0] - k.c[0], p[1] - k.c[1]);
+        let th = modulo(x.atan2(-y) - k.yaw.to_radians() + PI, 2.0 * PI) - PI;
+        let depth = (k.z_top - p[2]).max(0.0);
+        let (amp, n) = k.folds;
+        let frac = (depth / (k.z_top - k.z_bot).max(1e-6)).clamp(0.0, 1.0);
+        let half_open = k.open.0 + (k.open.1 - k.open.0) * frac;
+        let edge = (1.0 - (th.abs() - half_open) / 0.7).clamp(0.0, 1.0);
+        let fold = (n * th + 0.7).sin() + 0.55 * ((n - 4.0) * th + 2.3 + 0.8 * frac).sin() + 0.3 * ((n + 5.0) * th + 4.1).sin();
+        let ripple = fold * (depth / 4.0).clamp(0.0, 1.0) * (0.55 + 0.45 * frac) * (1.0 + 0.6 * edge) / 1.3;
+        let r0 = 1.0 / (th.sin() / k.rx).hypot(th.cos() / k.ry);
+        let rc = r0 + k.flare * depth + amp * ripple + 0.9 * edge * edge * (depth / 5.0).clamp(0.0, 1.0);
+        let r = x.hypot(y);
+        let hem = self.hem(th);
+        let d_z = (p[2] - k.z_top).max(hem - p[2]);
+        let d_open = (half_open - th.abs()) * rc;
+        let sheet = ((r - rc).abs() - 0.5 * k.t).max(d_z).max(d_open);
+        let bead_hem = ((r - rc).hypot(p[2] - hem - 0.3 * k.t) - 0.62 * k.t).max(d_open);
+        let bead_open = ((r - rc + 0.15 * k.t).hypot(d_open + 0.35 * k.t) - 0.75 * k.t).max(d_z);
+        sheet.min(bead_hem).min(bead_open)
+    }
+}
+
 /// Hat brim turned up on three sides, one corner at the front. Local z of m is the hat's axis, local -y its front. The
 /// shell of thickness t rises from the crown radius rc outward to r_out (more by `corner` at the corners).
 pub struct TricornBrim {

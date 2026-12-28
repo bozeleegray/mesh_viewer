@@ -979,7 +979,9 @@ class Tr:
             return f"{g['rn']}({', '.join(args)})", 90
         if f == "rot_matrix" and isinstance(a[0], ast.Starred):
             return f"{{ let r = {x(a[0].value, 'v')}; rot(r[0], r[1], r[2]) }}", 100
-        if f == "_perp" and f not in self.funcs: return f"{x(a[0], 'v', 90)}.perp({x(a[1], 'v')})", 90
+        if f == "_perp" and f not in self.funcs:
+            axis = x(a[1], 'v', 90)  # `V3::perp` wants a unit axis
+            return f"{x(a[0], 'v', 90)}.perp({axis if axis.endswith('.unit()') else axis + '.unit()'})", 90
         if f == "_flap" and f not in self.funcs:
             nms = ("top", "s", "n", "L", "w0", "w1", "t", "amp", "nf", "seed", "cup", "lean", "jag")
             kw = {k.arg: x(k.value, "f") for k in n.keywords} | {nm: x(q, "v" if nm in ("top", "s", "n") else None if nm == "seed" else "f") for nm, q in zip(nms, a)}
@@ -1990,6 +1992,7 @@ def polish(code, src):
                 if i == a: lines[i] = re.sub(r"= \|", f"= |{fv}: &mut Field, ", lines[i], count=1).replace("Field, |", "Field|")
         code = "\n".join(lines)
     code = re.sub(r"\.map\(\|(\w+)\| \1 \* (rng\.\w+\([^()]*\))\)", r".map({ let k = \2; move |\1| \1 * k })", code)  # drawn once
+    code = re.sub(r"\.map\(\|(q|tt)\| \1 ([+-]) (\w+\.(?:uniform|normal)\([^()]*\))\)", r".map({ let k = \3; move |\1| \1 \2 k })", code)
     code = re.sub(r"\[\[(\d)\.0, (\d)\.0\]\]", r".0[\2][\1]", code)  # an entry of a matrix, stored by columns
     code = re.sub(r"\.clamp\(([\d.-]+), None\)", r".max(\1)", code)
     # a part does not hold on to the settings

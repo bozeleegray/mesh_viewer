@@ -293,6 +293,62 @@ pub fn smooth_loop(ring: &[V3], n: usize) -> Vec<V3> {
         .collect()
 }
 
+/// Scattered points for lookups of the nearest ones (`cKDTree`).
+pub struct Sites {
+    pub pts: Vec<V3>,
+    cell: f64,
+    lo: V3,
+    n: [i64; 3],
+    /// The points of cell i are `order[start[i]..start[i + 1]]`.
+    start: Vec<usize>,
+    order: Vec<usize>,
+}
+
+impl Sites {
+    /// cell: about the distance between neighboring points.
+    pub fn new(pts: Vec<V3>, cell: f64) -> Sites {
+        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), q| (a.min(*q), b.max(*q)));
+        let n = std::array::from_fn(|k| ((hi[k] - lo[k]) / cell) as i64 + 1);
+        let at = |q: &V3| (0..3).fold(0, |i, k| i * n[k] as usize + ((q[k] - lo[k]) / cell) as usize);
+        let mut order: Vec<usize> = (0..pts.len()).collect();
+        order.sort_by_key(|&i| at(&pts[i]));
+        let mut start = vec![0; (n[0] * n[1] * n[2]) as usize + 1];
+        pts.iter().for_each(|q| start[at(q) + 1] += 1);
+        (1..start.len()).for_each(|i| start[i] += start[i - 1]);
+        Sites { pts, cell, lo, n, start, order }
+    }
+    /// The K nearest points, nearest first: index and distance. Points beyond `reach` may be missed (infinitely far then).
+    pub fn nearest<const K: usize>(&self, p: V3, reach: f64) -> [(usize, f64); K] {
+        let c: [i64; 3] = std::array::from_fn(|k| ((p[k] - self.lo[k]) / self.cell).floor() as i64);
+        let mut best = [(0, f64::INFINITY); K];
+        for ring in 0..=(reach / self.cell).ceil() as i64 {
+            let span = |k: usize| (c[k] - ring).max(0)..=(c[k] + ring).min(self.n[k] - 1);
+            for i in span(0) {
+                for j in span(1) {
+                    let side = (i - c[0]).abs() == ring || (j - c[1]).abs() == ring;
+                    let row = span(2).filter(|k| side || (k - c[2]).abs() == ring);
+                    for k in row {
+                        let q = ((i * self.n[1] + j) * self.n[2] + k) as usize;
+                        for &o in &self.order[self.start[q]..self.start[q + 1]] {
+                            let d = (p - self.pts[o]).dot(p - self.pts[o]);
+                            if d < best[K - 1].1 {
+                                let at = best.partition_point(|b| b.1 <= d);
+                                best[at..].rotate_right(1);
+                                best[at] = (o, d);
+                            }
+                        }
+                    }
+                }
+            }
+            // whatever is in the next ring is at least this far
+            if best[K - 1].1 <= (ring as f64 * self.cell).powi(2) {
+                break;
+            }
+        }
+        best.map(|(i, d)| (i, d.sqrt()))
+    }
+}
+
 /// A dense set of points as a solid: everything nearer than `half` to one of them. The distance is exact up to `reach` from
 /// the points, constant beyond.
 pub struct Cloud {
@@ -356,4 +412,9 @@ impl Prim for Cloud {
         }
         best - self.half
     }
+}
+
+/// The columns of m in another order.
+pub fn reorder(m: M3, order: [usize; 3]) -> M3 {
+    M3(order.map(|i| m.0[i]))
 }

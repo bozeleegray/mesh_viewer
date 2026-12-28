@@ -3,7 +3,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{basis, linspace, tangents, v, M3, UP, V3};
 use crate::mesh::largest;
-use crate::sdf::{Cone, Ellipsoid, Field, Func, Prim};
+use crate::sdf::{add, Cone, Ellipsoid, Field, Func, Op, Prim};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -79,6 +79,15 @@ impl Loft {
     /// it, as a fraction of the thickness.
     pub fn blade(self, strand: f64) -> Loft {
         Loft { blade: Some(strand), ..self }
+    }
+    /// The loft in runs of m segments, so that each one's box holds only the points near it.
+    pub fn pieces(self, m: usize) -> Vec<Op> {
+        let n = self.line.len();
+        let run = |i: usize| {
+            let j = (i + m + 1).min(n);
+            add(Loft { line: self.line[i..j].to_vec(), size: self.size[i..j].to_vec(), ..self }, 0.0)
+        };
+        (0..n - 1).step_by(m).map(run).collect()
     }
     /// The station at t in 0..1.
     pub fn station(&self, t: f64) -> Station {

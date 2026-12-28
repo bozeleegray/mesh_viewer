@@ -250,7 +250,7 @@ fn horn_ops(cfg: &Cfg, c: V3, r: M3) -> Vec<Op> {
 }
 
 /// How much of a region a point is in: 1 inside the capsules, 0 a quarter of their radius outside.
-fn capsule_w(p: V3, caps: &[Cap]) -> f64 {
+pub fn capsule_w(p: V3, caps: &[Cap]) -> f64 {
     let one = |&(a, b, r): &Cap| {
         let ba = b - a;
         let t = ((p - a).dot(ba) / (ba.dot(ba) + 1e-12)).clamp(0.0, 1.0);
@@ -260,7 +260,7 @@ fn capsule_w(p: V3, caps: &[Cap]) -> f64 {
 }
 
 /// Cells round the points of a jittered grid (`_vor`).
-struct Cells {
+pub struct Cells {
     lo: V3,
     n: [usize; 3],
     size: f64,
@@ -269,7 +269,7 @@ struct Cells {
 
 impl Cells {
     /// Grid over the box lo..hi of the points that will be looked up.
-    fn new((lo, hi): (V3, V3), size: f64, jitter: f64, seed: u64) -> Cells {
+    pub fn new((lo, hi): (V3, V3), size: f64, jitter: f64, seed: u64) -> Cells {
         let (lo, hi) = (lo - V3::splat(size), hi + V3::splat(size));
         let n: [usize; 3] = [0, 1, 2].map(|k| ((hi[k] - lo[k]) / size).ceil().max(0.0) as usize);
         let mut rng = Rng::new(seed);
@@ -285,7 +285,7 @@ impl Cells {
         Cells { lo, n, size, sites }
     }
     /// How much farther the second-nearest site is than the nearest, and the offset from the nearest.
-    fn at(&self, p: V3) -> (f64, V3) {
+    pub fn at(&self, p: V3) -> (f64, V3) {
         // the two nearest sites are at most two cells away along each axis
         let c = [0, 1, 2].map(|k| ((p[k] - self.lo[k]) / self.size).round() as usize);
         let span = |k: usize| c[k].saturating_sub(2)..(c[k] + 3).min(self.n[k]);

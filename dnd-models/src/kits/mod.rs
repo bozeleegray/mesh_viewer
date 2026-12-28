@@ -45,6 +45,7 @@ pub mod kobold;
 pub mod limbs;
 pub mod linen;
 pub mod lion;
+pub mod lizard;
 pub mod loft;
 pub mod membrane;
 pub mod mephit;

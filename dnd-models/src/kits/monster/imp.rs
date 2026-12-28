@@ -10,21 +10,21 @@ use crate::kits::undead::spline;
 use crate::sdf::{Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
 use std::f64::consts::PI;
 
-fn perp(d: V3, e: V3) -> V3 {
+pub fn perp(d: V3, e: V3) -> V3 {
     (d - e * d.dot(e)).unit()
 }
 
-fn rot_axis(d: V3, ax: V3, deg: f64) -> V3 {
+pub fn rot_axis(d: V3, ax: V3, deg: f64) -> V3 {
     let t = deg.to_radians();
     d * t.cos() + ax.cross(d) * t.sin() + ax * (ax.dot(d) * (1.0 - t.cos()))
 }
 
-fn bump(u: f64, c: f64, w: f64) -> f64 {
+pub fn bump(u: f64, c: f64, w: f64) -> f64 {
     (-((u - c) / w).powi(2)).exp()
 }
 
 /// Seamless tapered tube along a spline through ctrl; r(u) is the radius at the part u of its length. Returns its points too.
-fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
+pub fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
     let q = spline(ctrl, n_per);
     let l = arclen(&q);
     (Tube::new(&q, &l.iter().map(|x| r(x / l[l.len() - 1])).collect::<Vec<_>>(), false), q)
@@ -32,7 +32,7 @@ fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
 
 /// Limb from a to b with an elliptical section and rounded ends. prof rows: (t from a to b, half width, half depth, shift
 /// toward `front`).
-fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
+pub fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
     let l = (b - a).len();
     let e = (b - a) / l;
     let fr = perp(front, e);
@@ -102,8 +102,8 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         }
         n.unit() * if n.dot(self.up) >= 0.0 { 1.0 } else { -1.0 }
     }
-    /// The slabs, `n` = (rows, columns), with a thicker free edge if it is open.
-    pub fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
+    /// The slabs, `n` = (rows, columns), and a rim of radius `hem` along the free edge if it is open.
+    pub fn ops(&self, n: (usize, usize), hem: f64) -> Vec<Op> {
         let q = |i: usize, j: usize| self.point(i as f64 / n.0 as f64, j as f64 / n.1 as f64);
         let mut ops = Vec::new();
         for i in 0..n.0 {
@@ -117,17 +117,16 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         }
         if !self.closed {
             let pts: Vec<V3> = linspace(0.0, 1.0, 3 * n.1 + 1).map(|w| self.point(1.0, w)).collect();
-            ops.push(add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05));
+            ops.push(add(Tube::new(&pts, &vec![hem; pts.len()], false), 0.05));
         }
         ops
     }
-    /// Raised line on one face along path(x) -> (s, w), fading out at both ends.
-    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64) -> Op {
-        let r = 0.19;
+    /// Raised line on one face along path(x) -> (s, w), fading out at both ends. prot: its height, r: its radius.
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, prot: f64, r: f64) -> Op {
         let pts: Vec<V3> = linspace(0.0, 1.0, 10)
             .map(|x| {
                 let (s, w) = path(x);
-                let off = self.t * 0.5 + 0.12 * (PI * x).sin().max(0.0).powf(0.6) - r;
+                let off = self.t * 0.5 + prot * (PI * x).sin().max(0.0).powf(0.6) - r;
                 self.point(s, w) + self.normal(s, w) * (side * off)
             })
             .collect();
@@ -238,26 +237,27 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         hint,
         true,
     );
-    mem.extend(pro.ops(cfg, (6, 2)));
+    let hem = t_mem * 0.5 + cfg.pick(0.08, 0.05);
+    mem.extend(pro.ops((6, 2), 0.0));
     let mut hand = Vec::new();
     for (i, w) in digits.windows(2).enumerate() {
         let p = Panel::new(&w[0], &w[1], t_mem, 0.2 + 0.06 * i as f64, 0.42, hint, false);
-        mem.extend(p.ops(cfg, (11, 5)));
+        mem.extend(p.ops((11, 5), hem));
         hand.push(p);
     }
     let flank = z(0.5, 0.9, -2.2);
     let arm = [vec![sh, el, wr], linspace(0.1, 1.0, 6).map(|u| digits[digits.len() - 1](u)).collect::<Vec<_>>()].concat();
     let plag = Panel::new(membrane::polyline(&arm), membrane::polyline(&[sh, flank, hip_anchor]), t_mem, 0.18, 0.55, hint, false);
-    mem.extend(plag.ops(cfg, (14, 6)));
+    mem.extend(plag.ops((14, 6), hem));
     if !cfg.fdm {
         // tension ridges radiating from the wrist, on alternating faces
         for p in &hand {
             for (kk, vv) in [0.35, 0.68].into_iter().enumerate() {
-                mem.push(p.ridge(|x| (0.1 + 0.62 * x, vv + 0.05 * x), if kk == 0 { 1.0 } else { -1.0 }));
+                mem.push(p.ridge(|x| (0.1 + 0.62 * x, vv + 0.05 * x), if kk == 0 { 1.0 } else { -1.0 }, 0.12, 0.19));
             }
         }
         for vv in [0.3, 0.6] {
-            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, vv), 1.0));
+            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, vv), 1.0, 0.12, 0.19));
         }
     }
     (bones, mem)
