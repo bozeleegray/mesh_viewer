@@ -70,31 +70,6 @@ def _arrow(a, b, rng):
     return U([shaft] + vanes)
 
 
-def _coil_target(x, y, face_deg, rng):
-    """Round coiled-straw target (radius 6.5) on a tripod, leaning back 12 degrees, its face turned to
-    face_deg (direction it looks, degrees from +X). Coil rings and a bullseye; three arrows."""
-    R, dep = 6.5, 3.6
-    zc = PH + 3.4 + R
-    sg = config.seg(48)
-    boss = cyl_y(0, 0, R, 0.0, dep, sg)
-    gw, gd = fdm_pick(0.5, 0.9), fdm_min(0.4, 0.6)
-    rings = [cyl_y(0, 0, r + gw / 2, -1, gd, sg) - cyl_y(0, 0, r - gw / 2, -2, 2, sg) for r in fdm_pick((1.7, 3.3, 4.9), (2.2, 4.4))]
-    boss = D(boss, rings)
-    if not config.FDM:     # straw ends on the rim
-        boss = D(boss, [box(-0.2, 0.2, 0.4, dep - 0.4, R - 0.35, R + 1).rotate((0, 360.0 * k / 40, 0)) for k in range(40)])
-    eye = Manifold.sphere(1.0, config.seg(16)).scale((1.2, 0.5, 1.2))
-    arrows = [_arrow((ax, 1.5, az), (ax + dx, -6.5, az + dz), rng) for ax, az, dx, dz in
-              ((0.6, 0.4, 0.8, 1.2), (-2.8, 2.2, -0.9, 1.6), (3.1, -2.6, 1.4, -0.2))]
-    tgt = U([boss, eye] + arrows).rotate((-12.0, 0, 0)).translate((0, 0, zc))
-    # tripod: two front legs from the boss rim to the ground, one back leg
-    rl = config.r_haft(0.7)
-    legs = [rod((sx * 4.6, 1.6, zc - 3.6), (sx * 6.0, -1.0, PH - 0.2), rl, config.seg(10)) for sx in (-1, 1)]
-    legs.append(rod((0, 3.6, zc + 3.0), (0, 9.5, PH - 0.2), rl, config.seg(10)))
-    legs.append(rod((-5.3, 0.6, PH + 2.2), (5.3, 0.6, PH + 2.2), rl, config.seg(10)))
-    t = U([tgt] + legs)
-    return t.rotate((0, 0, face_deg + 90.0)).translate((x, y, 0))
-
-
 def forest_archery_lodge():
     """Archery Range Lodge (3x1). Pieces: base, roof."""
     return rustmodel.pieces("forest_archery_lodge")
