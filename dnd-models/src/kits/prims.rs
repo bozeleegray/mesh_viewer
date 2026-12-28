@@ -100,6 +100,7 @@ impl Prim for Blade {
 /// Flared coat skirt: a shell of thickness t round the vertical axis through c, from z_top down to a hem. Its radius
 /// rx, ry at the top grows by `flare` per mm downward; open at the front over the half angles open.0 (top) to open.1
 /// (hem); `folds` is the depth and number of the ripples.
+#[derive(Clone)]
 pub struct Skirt {
     pub c: V3,
     pub rx: f64,

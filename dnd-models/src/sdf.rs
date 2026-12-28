@@ -298,8 +298,9 @@ impl Local {
     }
 }
 
-fn bounds(b: impl Iterator<Item = (V3, V3)>) -> (V3, V3) {
-    b.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
+/// The box round several boxes.
+pub fn bounds(b: impl IntoIterator<Item = (V3, V3)>) -> (V3, V3) {
+    b.into_iter().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
 }
 
 /// The box round all added parts.

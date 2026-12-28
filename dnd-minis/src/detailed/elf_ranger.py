@@ -35,51 +35,28 @@ import math
 
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Field, Sphere
-from detailed import bandit_kit as kit
 from detailed.arms import Plate
 from detailed.biped import grad, lerp, tube
-from detailed.canine import _basis, _n
-from detailed.elf_wizard import face_ops
-from detailed.folk import Torus, arrow_ops, bow_ops, cloth_noise
+from detailed.canine import _n
 from detailed.cultist import fold_path
-from detailed.hooded_stranger import hood_hem, hood_ops
-from detailed.human import Inter, Plane, Skirt, Union, add_strap, fist_ops, solve_pose, surface_ring, torso_ops
-from detailed.hunter import jerkin_details
+from detailed.folk import Torus
+from detailed.human import Inter, Plane
+from detailkit import config
+from detailkit import rustmodel
+from detailkit.sdf import Cone, Ellipsoid, Sphere
 
 META = {"name": "Wood Elf Ranger", "diam": 25.0, "size": "M", "height": 32.0, "color": (122, 132, 108)}
 TAGS = {"category": "hero", "race": "elf", "creature_type": "humanoid", "role": "ranger",
         "weapons": ["longbow", "knife"], "gear": ["quiver", "arrows", "bracer", "belt"], "armor": "leather",
         "features": ["hood", "pointed ears", "cloak", "boots", "brooch", "spaulders"], "pose": "low ready"}
 INFO = {}
-CROWN = 31.6
-
-BOW_UP = _n((0.12, -0.42, 0.9))
-BOW_BACK = _n((0.0, 0.9, 0.44))
-GRIP = (1.7, -5.0, 14.2)  # z above the base top
-DRAW = 5.0  # string middle behind the grip (brace height plus a half draw)
 
 
-def pose(H):
-    s = 1.04
-    g = H - 0.15
-    za = g + 1.35 * s
-    bk = _n(BOW_BACK - BOW_UP * (BOW_BACK @ BOW_UP))
-    G = np.array([GRIP[0], GRIP[1], H + GRIP[2]])
-    nock = G + bk * DRAW
-    p = {"scale": s, "head_scale": 1.1, "pelvis": (0.0, 1.0, 0.0), "pelvis_rot": (2, 0, -14), "chest_rot": (4, 0, -6),
-         "head_rot": (-3, 0, 42),
-         "ankle": {1: (2.7, -3.0, za), -1: (-2.3, 4.0, za + 0.1)},
-         "toe": {1: (0.25, -1.0, 0), -1: (-0.5, -0.85, 0)},
-         "knee_pole": {1: (0.2, -1.0, 0.0), -1: (-0.2, -1.0, 0.0)},
-         "hand": {1: tuple(G), -1: tuple(nock + bk * 1.05)},
-         "elbow_pole": {1: (0.8, 0.3, -0.6), -1: (-1.0, 0.5, -0.2)}}
-    J0 = solve_pose(p)
-    p["pelvis"] = (0.0, 1.0, H + CROWN - (J0["crown"][2] - J0["pelvis"][2]))
-    return p, g, G, nock, bk
+def build():
+    return rustmodel.build("elf_ranger", INFO)  # dnd-models/src/models/elf_ranger.rs
 
+
+# used by other Python models
 
 def cloak_hem(cl, th):
     """Point on the hem of Skirt `cl` at angle th (0 = front, positive toward +X) and the outward normal."""
@@ -186,149 +163,9 @@ def brooch(f, J, s, Rc, up_c, fwd_c):
         f.sub(Cone(q + nq * 0.3 - _n(up * 0.8 + ax * 0.6) * 0.55, q + nq * 0.3 + _n(up * 0.8 + ax * 0.6) * 0.6, 0.05), k=0.02)
 
 
-def build(seed=29):
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.106, 0.11))
-    rf = config.r_feature
-    p, g, G, nock, bk = pose(H)
-    J = solve_pose(p)
-    s, hs = J["s"], J["hs"]
-    Rp, Rc, Rh = J["Rp"], J["Rc"], J["Rh"]
-    pel = J["pelvis"]
-    rng = np.random.default_rng(seed)
-    Pc = lambda q: J["chest"] + Rc @ (np.asarray(q, float) * s)
-    up_c = Rc @ np.array([0, 0, 1.0])
-    fwd_c = Rc @ np.array([0, -1.0, 0])
-    ops, det = [], []
-    ops += torso_ops(J, chest_mul=0.95)
-    for sx in (-1, 1):
-        ops += kit.arm_ops(J, sx, sleeve=1.04)
-        ops += kit.leg_ops(J, sx, trouser=1.02)
-        b, d_ = kit.boot_ops(J, sx, ground=g, top=0.66, cuff=False)
-        ops += b
-        det += d_
-    hb, hd, P = kit.head_ops(J, hair=None, jaw=0.84, ears=False)
-    face, _ears = face_ops(J, P)  # the long ears lie folded back under the hood
-    hood, hood_det = hood_ops(J)
-    skirt = Skirt((pel[0], pel[1] - 0.15, 0), 3.05 * s, 2.3 * s, pel[2] + 0.9, pel[2] - 3.0 * s, config.fdm_pick(0.85, 1.1),
-                  flare=0.17, open0=0.06, open1=0.22, folds=(0.14, 12), hem_amp=0.12, vent=0.14, yaw=-12)
-    z_sh = J["chest"][2] + 2.5 * s
-    # the cloak's top is narrow enough to tuck in under the hood's cowl, and flares out below it
-    cloak = Skirt((J["chest"][0], J["chest"][1] + 0.35, 0), 3.65 * s, 2.35 * s, z_sh - 0.7, J[("knee", 1)][2] - 1.2,
-                  config.fdm_pick(0.95, 1.45), flare=0.24, open0=1.35, open1=1.7, folds=(0.26, 13), hem_amp=0.3,
-                  vent=0.0, yaw=-20)
-    # ---- bow, arrow, hands
-    u = BOW_UP
-    bow, (t_top, t_bot, smid) = bow_ops(G, u, bk, 19.0, s=1.05, string_to=nock)
-    rest = G + u * 1.0 + np.cross(u, bk) * 0.55
-    ad = _n(rest - nock)
-    a_len = 9.4
-    arrow = arrow_ops(nock - ad * 0.1, ad, a_len, s=0.95, crude=False, seed=seed)
-    INFO["arrow_tip_r"] = float(np.hypot(*(nock + ad * (a_len + 1.3))[:2]))
-    INFO["bow_tips_r"] = [round(float(np.hypot(*t[:2])), 2) for t in (t_top, t_bot)]
-    # bow hand: knuckled fingers wrapped round the grip, thumb on top; draw hand: a hooked three-finger
-    # draw on the string (the kit fist, smaller and turned so the knuckles face out)
-    hand_l = kit.grip_ops(G, u, _n(-bk + np.array([0.6, 0, 0])), 0.62 * 1.05, s=s * 0.9, thumb_end=1, nails=False)
-    fb_r, fd_r = fist_ops(nock + bk * 0.7 - u * 0.05, u, bk - np.array([0.45, 0, 0]), s=s * 0.88, rh=0.3)
-    # ---- quiver on the back, mouth over the right shoulder
-    q_top, q_bot = Pc((-2.1, 4.1, 3.4)), Pc((1.7, 3.9, -3.3))
-    allops = (ops + det + hb + hood + [("add", skirt, 0), ("add", cloak, 0)] + hand_l + fb_r + bow + arrow
-              + [("add", Cone(q_bot, q_top + _n(q_top - q_bot) * 4.5, 1.6), 0)])
-    los, his = zip(*[q.bbox() for op, q, _k in allops if op == "add"])
-    lo, hi = np.min(los, 0) - 1.4, np.max(his, 0) + 1.4
-    lo[:2] = np.minimum(lo[:2], -R_top)
-    hi[:2] = np.maximum(hi[:2], R_top)
-    lo[2] = max(lo[2], H - 1.0)
-    f = Field(lo, hi, h)
-    for op, q, k in ops:
-        q.pad = max(q.pad, 2.5)
-        f.apply(q, op, k)
-    for op, q, k in det:
-        f.apply(q, op, k)
-    f.apply(skirt, "add", 0.25)
-    # ---- layered leather: moulded chest piece, waist lames, shoulder lames
-    f.add(Ellipsoid(Pc((0, -0.55, 0.35)), np.array([3.15, 2.0, 2.35]) * s, Rc), k=0.12)
-    border = []
-    for a in np.radians(np.linspace(-80, 80, 15)):
-        o = Pc((0, 0.3, 0.35))
-        dd = Rc @ np.array([math.sin(a) * 0.85, -1.0, math.cos(a) * 0.35 - 0.62])
-        q = f.surface_point(o, _n(dd), t_max=6.0)
-        if q is not None:
-            border.append(q)
-    if not config.FDM:
-        for q in border:  # stitches along the lower border of the chest piece
-            f.sub(Sphere(q + grad(f, q) * 0.02, 0.1), k=0.03)
-    up_p = Rp @ np.array([0, 0, 1.0])
-    for i, (zz, out) in enumerate(((1.15, -0.06), (1.95, 0.04), (2.75, 0.14))):  # upper lames lap over the lower
-        wc = pel + Rp @ (np.array([0, 0, zz]) * s)
-        ring = surface_ring(f, wc, up_p, Rp @ np.array([0, -1.0, 0]), 0.3, n=40, out=out)
-        add_strap(f, ring, wc, 0.95 * s, config.fdm_min(0.62, 0.9), k=0.06)
-    spaulders(f, J, s, Rc, up_c, fwd_c)
-    cloth_noise(f, J, seed, amp=0.04, cell=1.3, keep_clear=[(J["head"], 3.2 * hs), (G, 2.4), (nock, 2.4)])
-    jerkin_details(f, J)
-    # ---- cloak behind, leaf-edged hem
-    f.apply(cloak, "add", 0.3)
-    lt = config.fdm_pick(0.7, 1.3)
-    leaf = [(-0.7, 0.0), (-0.2, 0.42), (0.45, 0.52), (1.05, 0.3), (1.45, 0.0), (1.05, -0.3), (0.45, -0.52), (-0.2, -0.42)]
-    nleaf = 0
-    for th in np.linspace(cloak.o1 + 0.1, 2 * math.pi - cloak.o1 - 0.1, 26):
-        th = (th + math.pi) % (2 * math.pi) - math.pi
-        q, dn = cloak_hem(cloak, th)
-        tang = np.cross((0, 0, 1.0), dn)
-        down = _n(np.array([0, 0, -1.0]) + dn * 0.12)
-        c = q + dn * 0.12 + down * 0.15
-        la, lb = config.fdm_pick((1.0, 1.0), (0.85, 1.4))  # FDM: blunter, broader leaves (no sub-mm tips)
-        f.add(Plate(c, down, tang, [(a * la, b * lb) for a, b in leaf], lt, rr=0.12), k=0.06)
-        if not config.FDM:
-            nrm = np.cross(down, tang)
-            nrm = nrm if nrm @ dn > 0 else -nrm
-            f.sub(Cone(c + down * 0.0 + nrm * lt * 0.5, c + down * 1.1 + nrm * lt * 0.5, 0.07), k=0.02)  # midrib
-        nleaf += 1
-    INFO["leaves"] = nleaf
-    # ---- quiver and its strap
-    quiver(f, q_bot, q_top, 1.05, seed)
-    ax = Rc @ _n((-0.72, 0.0, 0.7))
-    strap = surface_ring(f, J["chest"] - up_c * 0.4 * s, ax, fwd_c, 0.3, n=48, out=0.05, t_max=10.0)
-    strap = [q for q in strap if (q - J["chest"]) @ fwd_c > -0.5 * s]
-    add_strap(f, strap, J["chest"], 0.85 * s, config.fdm_min(0.34, 1.0), closed=False, k=0.1)
-    # ---- head and face, then the hood round it (deep brim, rolled hem, cowl over the shoulders, drape folds)
-    for op, q, k in hb + hd:
-        q.pad = max(q.pad, 0.5)
-        f.apply(q, op, k)
-    for op, q, k in face:
-        f.apply(q, op, k)
-    for op, q, k in hood + hood_det:
-        f.apply(q, op, k)
-    hood_hem(f, J)
-    hood_folds(f, J)
-    brooch(f, J, s, Rc, up_c, fwd_c)
-    # ---- hands, bow, arrow
-    for op, q, k in bow + arrow + hand_l + fb_r + fd_r:
-        f.apply(q, op, k)
-    if not config.FDM:  # a shooting glove's cuff on the draw hand
-        wr, el = J[("wrist", -1)], J[("elbow", -1)]
-        axf = _n(wr - el)
-        f.add(Cone(wr - axf * 0.55, wr + axf * 0.25, 0.68 * s, 0.6 * s), k=0.1)
-        f.sub(Torus(wr - axf * 0.4, axf, 0.7 * s, 0.06), k=0.02)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    m_body = f.to_manifold()
-    INFO["crown"] = float(J["crown"][2] - H)
-    base, _ = textured_base(D, "earth", seed=seed)
-    return base + m_body
-
-
 def measure_height(m):
     """Crown of the skull above the base top (the hood rises about 1 mm above it)."""
     return INFO.get("crown")
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
 
 
 # /// mesh_viewer

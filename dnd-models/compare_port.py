@@ -62,8 +62,12 @@ def main():
         box = np.abs(np.subtract(old.bounding_box(), new.bounding_box())).max()
         diff = ((old - new).volume() + (new - old).volume()) / old.volume()
         bad |= bool(box > 0.1 or diff > 0.01)
+        where = ""
+        if box > 0.1 or diff > 0.003:  # the largest pieces, with their middle: + only in the new one, - only in the old one
+            parts = sorted(((q.volume(), sign, q.bounding_box()) for sign, m in (("-", old - new), ("+", new - old)) for q in m.decompose()), key=lambda q: -q[0])
+            where = "; " + ", ".join(f"{s}{v:.2f} at ({(b[0] + b[3]) / 2:.1f}, {(b[1] + b[4]) / 2:.1f}, {(b[2] + b[5]) / 2:.1f})" for v, s, b in parts[:5])
         print(f"{name}: triangles {old.num_tri()} -> {new.num_tri()}, volume {old.volume():.2f} -> {new.volume():.2f} mm3, "
-              f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %")
+              f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %{where}")
     return int(bad)
 
 

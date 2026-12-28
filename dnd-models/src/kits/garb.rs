@@ -115,7 +115,7 @@ impl Prim for Dress {
 
 /// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
 pub struct Gown {
-    dress: Dress,
+    pub dress: Dress,
     ragged: f64,
     noise: Noise3,
     yaw: f64,
@@ -409,4 +409,27 @@ pub fn bell_sleeve(cfg: &Cfg, elbow: V3, wrist: V3, drop: f64) -> Vec<Op> {
     let w = cfg.pick(0.42, 0.56);
     ops.extend(ring.windows(2).map(|q| add(Cone(q[0] + ax * 0.1, q[1] + ax * 0.1, w, w), 0.08)));
     ops
+}
+
+/// Standing collar: frustum shell round `axis` from base, radius r0 -> r1 over h, wall th, with a
+/// front sector of 2 * cut_deg cut away (toward fwd).
+pub fn collar_shell(base: V3, axis: V3, fwd: V3, h: f64, r0: f64, r1: f64, th: f64, cut_deg: f64) -> (impl Prim, V3, V3) {
+    let (base, axis) = (base, axis.unit());
+    let fw = (fwd - axis * fwd.dot(axis)).unit();
+    let sd = axis.cross(fw);
+    let cc = cut_deg.to_radians().cos();
+    let fn_ = move |p: V3| {
+        let (dx, dy, dz) = (p[0] - base[0], p[1] - base[1], p[2] - base[2]);
+        let t = dx * axis[0] + dy * axis[1] + dz * axis[2];
+        let pu = dx * fw[0] + dy * fw[1] + dz * fw[2];
+        let pv = dx * sd[0] + dy * sd[1] + dz * sd[2];
+        let r = (pu * pu + pv * pv).sqrt();
+        let rc = r0 + (r1 - r0) * (t / h).clamp(0.0, 1.0);
+        let d = (r - rc).abs() - th / 2.0;
+        let d = d.max((-t).max(t - h));
+        let cosang = pu / r.max(1e-06);
+        d.max((cosang - cc) * 1.5)
+    };
+    let e = r1 + h + 1.0;
+    (Func(fn_, base - V3::splat(e), base + V3::splat(e)), fw, sd)
 }

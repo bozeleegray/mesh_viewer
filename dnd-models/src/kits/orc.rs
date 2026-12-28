@@ -1,9 +1,10 @@
-//! Orc head: brow, tusks, long ringed ears and a crest of hair. From `detailed/orc_warrior.py`.
-use crate::geom::{linspace, v, M3, V3};
+//! Orc head (brow, tusks, long ringed ears and a crest of hair), arms and hide boots. From `detailed/orc_warrior.py`.
+use crate::geom::{basis, linspace, v, M3, UP, V3};
+use crate::kits::bandit::seg_ell;
 use crate::kits::limbs::FlatCone;
 use crate::kits::parts;
 use crate::rng::Rng;
-use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Func, Op, Sphere};
+use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Func, Op, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -141,4 +142,57 @@ pub fn crest_lock_ops(cfg: &Cfg, c: V3, r: M3, seed: u64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Heavy orc arm through shoulder, elbow and wrist: three-headed deltoid, biceps, triceps, olecranon, brachioradialis
+/// and flexors tapering to a flattened wrist.
+pub fn arm_ops(sh: V3, el: V3, wr: V3) -> Vec<Op> {
+    let (ua, fa) = (el - sh, wr - el);
+    let fl_u = fa.perp(ua.unit()); // flexion side of the upper arm
+    let fl_f = (-ua).perp(fa.unit());
+    let out_f = fa.cross(fl_f).unit();
+    let fwd = v(0.0, -1.0, 0.0);
+    let upper = |t: f64, r: V3, off: V3, k: f64| add(seg_ell(sh, el, t, r, off, fwd), k);
+    let fore = |t: f64, r: V3, off: V3, k: f64| add(seg_ell(el, wr, t, r, off, fwd), k);
+    vec![
+        add(Cone(sh, el, 1.6, 1.25), 0.6),
+        add(Sphere(el, 1.25), 0.4),
+        add(Cone(el, wr, 1.4, 0.85), 0.5),
+        upper(0.16, v(1.7, 1.7, 2.2), V3::default(), 0.7), // deltoid: middle, front and rear head
+        upper(0.18, v(1.2, 1.1, 1.9), fwd * 0.9, 0.45),
+        upper(0.18, v(1.2, 1.1, 1.9), -fwd * 0.9, 0.45),
+        upper(0.58, v(1.3, 1.35, 1.9), fl_u * 0.7, 0.45),  // biceps
+        upper(0.45, v(1.35, 1.35, 2.4), -fl_u * 0.6, 0.5), // triceps
+        add(Sphere(el - fl_u * 0.95, 0.7), 0.35),          // olecranon
+        fore(0.22, v(1.35, 1.25, 1.7), out_f * 0.55 + fl_f * 0.35, 0.45), // brachioradialis
+        fore(0.3, v(1.3, 1.2, 1.9), -out_f * 0.4 + fl_f * 0.15, 0.45), // flexors
+        fore(0.4, v(1.2, 1.1, 2.0), -fl_f * 0.35, 0.45),   // extensors
+        add(seg_ell(el, wr, 0.92, v(1.0, 0.75, 0.85), V3::default(), fl_f), 0.3), // flattened wrist
+    ]
+}
+
+/// Hide boot: raised heel, instep, a rounded toe box with the big toe pushing through and a sole; the shaft rises to
+/// mid-shin. Returns (ops, detail ops, points along the welt, for its stitches).
+pub fn boot_ops(a: V3, fwd: V3, s: f64, ground: f64) -> (Vec<Op>, Vec<Op>, Vec<V3>) {
+    let fw = v(fwd[0], fwd[1], 0.0).unit();
+    let sd = fw.cross(UP);
+    let m = basis(UP, fw);
+    let at = |p: V3, z: f64| v(p[0], p[1], ground + z * s);
+    let ell = |along: f64, z: f64, r: V3| Ellipsoid(at(a + fw * along * s, z), r * s, m);
+    let ops = vec![
+        add(ell(-0.35, 1.0, v(1.05, 1.1, 1.0)), 0.45), // heel
+        add(Cone(a - UP * 0.3 * s, at(a + fw * 1.9 * s, 0.9), 1.15 * s, 0.95 * s), 0.45), // instep
+        add(ell(1.7, 0.68, v(1.2, 1.7, 0.72)), 0.4),   // sole of the foot
+        add(ell(2.75, 0.6, v(1.1, 0.85, 0.6)), 0.35),  // toe box
+        add(Cone(a - UP * 0.4 * s, a + UP * 3.2 * s, 1.18 * s, 1.25 * s), 0.35), // shaft
+    ];
+    let det = vec![
+        add(Ellipsoid(at(a + fw * 2.95 * s + sd * 0.45 * s, 0.68), v(0.5, 0.55, 0.45) * s, m), 0.12), // big toe
+        add(Cuboid(at(a + fw * 1.25 * s, 0.17), v(1.12, 2.45, 0.17) * s, 0.12 * s, m), 0.08),         // sole
+    ];
+    let welt = |i: i32| {
+        let q = (i as f64 * 20.0).to_radians();
+        at(a + fw * (1.25 + 2.3 * q.sin()) * s + sd * 1.08 * q.cos() * s, 0.42)
+    };
+    (ops, det, (0..18).map(welt).collect())
 }

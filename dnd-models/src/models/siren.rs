@@ -4,6 +4,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::limb;
+use crate::kits::claws;
 use crate::kits::monster::num::{interp3, sign, sorted};
 use crate::kits::monster::{parts, thunderbird};
 use crate::kits::undead::spline;
@@ -291,31 +292,6 @@ fn head(g: &mut Field, hc: V3, hm: M3, cfg: &Cfg) {
     g.apply_ops(&ops);
 }
 
-/// A hand: d along the fingers, palm the way the palm faces, thumb the side the thumb is on.
-fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, palm: V3, thumb: V3, curl: f64, spread: f64, s: f64) -> V3 {
-    let d = d.unit();
-    let palm = (palm - d * palm.dot(d)).unit();
-    let t = d.cross(palm);
-    let t = if t.dot(thumb) > 0.0 { t } else { -t };
-    let c = wrist + d * 0.75 * s;
-    ops.push(add(Ellipsoid(c, v(0.72, 0.42, 0.9) * s, M3([t, palm, d])), 0.2));
-    let r = cfg.r_feature(0.3);
-    let ls = if cfg.fdm { &[1.25, 1.45, 1.15][..] } else { &[1.25, 1.4, 1.3, 1.05] }; // room for a gap between thicker fingers
-    for (i, l_) in ls.iter().enumerate() {
-        let k = 0.6 - 1.2 * i as f64 / (ls.len() as f64 - 1.0);
-        let a = c + (d * 0.55 + t * k) * s;
-        let b = a + (d * *l_ * 0.55 + t * k * 0.5 * spread + palm * curl * 0.35) * s;
-        let e = b + (d * *l_ * 0.5 * (1.0 - 0.5 * curl) + t * k * 0.45 * spread + palm * curl * 0.7) * s;
-        ops.push(add(limb(&[a, b, e], &[r * 1.05, r, r * 0.95], 4), 0.06));
-    }
-    let a = c + (t * 0.45 - d * 0.4) * s;
-    ops.push(add(
-        limb(&[a, a + (t * 0.6 + d * 0.45 + palm * 0.3) * s, a + (t * 0.75 + d * 1.0 + palm * 0.6) * s], &[r * 1.15, r * 1.05, r], 4),
-        0.08,
-    ));
-    c
-}
-
 /// Chelys lyre; M columns: across, toward the listener, up.
 fn lyre(cfg: &Cfg, _g: &Field, c: V3, m: M3) -> Vec<Op> {
     let l = |x: f64, y: f64, z: f64| c + m * v(x, y, z);
@@ -586,8 +562,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             0.03,
         ));
     }
-    hand(cfg, &mut ops, arm_l[2], lm.0[2] - lm.0[0] * 0.25, lm.0[1], -lm.0[0], 0.35, 0.9, 0.9);
-    let c = hand(cfg, &mut ops, arm_r[2], lm.0[0] - lm.0[2] * 0.05, -lm.0[1], lm.0[2], 0.45, 0.4, 0.9);
+    claws::slim_hand(cfg, &mut ops, arm_l[2], lm.0[2] - lm.0[0] * 0.25, lm.0[1], -lm.0[0], 0.35, 0.9, 0.9);
+    let c = claws::slim_hand(cfg, &mut ops, arm_r[2], lm.0[0] - lm.0[2] * 0.05, -lm.0[1], lm.0[2], 0.45, 0.4, 0.9);
     ops.push(add(
         limb(&[c + lm.0[0] * 0.9 - lm.0[1] * 0.5 + lm.0[2] * 0.7, ll(0.1, 0.65, 0.9)], &[cfg.r_feature(0.32), cfg.r_feature(0.32)], 2),
         0.05,
@@ -600,7 +576,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut ops = Vec::new();
     let wr = p0(6.9, -5.3, 3.3);
     ops.push(add(limb(&[p0(8.1, -6.1, -0.3), p0(7.6, -5.9, 1.4), wr], &[0.85, 0.72, 0.5], 6), 0.25));
-    hand(cfg, &mut ops, wr, v(-0.45, 0.35, 1.0), v(-0.7, 0.6, -0.2), v(0.4, 0.9, 0.2), 0.3, cfg.pick(1.3, 1.9), 1.05);
+    claws::slim_hand(cfg, &mut ops, wr, v(-0.45, 0.35, 1.0), v(-0.7, 0.6, -0.2), v(0.4, 0.9, 0.2), 0.3, cfg.pick(1.3, 1.9), 1.05);
     ops.extend(parts::skull_ops(cfg, p0(3.6, -3.4, top(&f, 3.6, -3.4) + 0.95), 24.0, -6.0, 0.0, 0.55, false, None));
     let (oa, ob) = (p0(-1.6, -8.7, 0.9), p0(4.6, -8.6, 1.15));
     ops.push(add(limb(&[oa, ob], &[0.44, 0.44], 2), 0.1));
