@@ -1581,6 +1581,7 @@ Figures tagged `any` are listed once, at the end.
 | Ferryman | `ferryman` | npc | M | assigned |
 | Hedge Witch | `hedge_witch` | npc | M | assigned |
 | Leech Collector | `leech_collector` | npc | M | assigned |
+| Moonshiner | `moonshiner` | npc | S | assigned |
 
 ## temple
 
