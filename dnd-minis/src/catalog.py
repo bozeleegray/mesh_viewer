@@ -182,9 +182,9 @@ def build_one(key, mode, fdm, views, do_validate=True, extra_stats=(), hp=True):
     buf = io.BytesIO()
     render_manifold(m, size=360).save(buf, format="PNG")
     if views:
-        vdir = os.path.join(PREV, "views" if print_mode else "views_draft")
+        vdir = os.path.join(PREV, "rust")  # git-ignored: Mesh Viewer draws its own
         os.makedirs(vdir, exist_ok=True)
-        four_view(m, size=1000, title=name).save(os.path.join(vdir, f"{key}.png"))
+        four_view(m, size=1000, title=name).save(os.path.join(vdir, f"baseline_{key}{'' if print_mode else '_draft'}.png"))
     return dict(key=key, cat=cat, name=name, size=size, tris=st["tris"], seconds=time.time() - t0,
                 validation=val, preview=buf.getvalue())
 
@@ -250,7 +250,7 @@ if __name__ == "__main__":
 # /// mesh_viewer
 # {"path": "dnd-minis/src/catalog.py",
 #  "items": [
-#   {"id": "catalog:bandit_captain", "name": "Bandit Captain", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/bandit_captain.png", "description": "Baseline figure from catalog.py.", "hp": 65, "armor_class": 15, "challenge": 2.0, "stat_block": "Bandit Captain (SRD 5.1)",
+#   {"id": "catalog:bandit_captain", "name": "Bandit Captain", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 65, "armor_class": 15, "challenge": 2.0, "stat_block": "Bandit Captain (SRD 5.1)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -262,7 +262,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["bandit captain"],
 #     "weapons": ["dagger", "scimitar"]}},
-#   {"id": "catalog:bandit_crossbow", "name": "Bandit (crossbow)", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/bandit_crossbow.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)",
+#   {"id": "catalog:bandit_crossbow", "name": "Bandit (crossbow)", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)",
 #    "tags": {
 #     "armor": ["padded"],
 #     "creature_type": ["humanoid"],
@@ -274,7 +274,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["bandit"],
 #     "weapons": ["crossbow"]}},
-#   {"id": "catalog:bandit_dagger", "name": "Bandit (daggers)", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/bandit_dagger.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)",
+#   {"id": "catalog:bandit_dagger", "name": "Bandit (daggers)", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -286,7 +286,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["bandit"],
 #     "weapons": ["dagger", "throwing knife"]}},
-#   {"id": "catalog:barmaid", "name": "Tavern Server", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/barmaid.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:barmaid", "name": "Tavern Server", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -297,7 +297,7 @@ if __name__ == "__main__":
 #     "pose": ["walking"],
 #     "race": ["human"],
 #     "role": ["tavern server"]}},
-#   {"id": "catalog:beggar", "name": "Beggar", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/beggar.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:beggar", "name": "Beggar", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -308,7 +308,7 @@ if __name__ == "__main__":
 #     "pose": ["shuffling"],
 #     "race": ["human"],
 #     "role": ["beggar"]}},
-#   {"id": "catalog:blacksmith", "name": "Blacksmith", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/blacksmith.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:blacksmith", "name": "Blacksmith", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -320,7 +320,7 @@ if __name__ == "__main__":
 #     "race": ["dwarf"],
 #     "role": ["blacksmith"],
 #     "weapons": ["hammer"]}},
-#   {"id": "catalog:boar", "name": "Boar", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/boar.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Boar (SRD 5.1)",
+#   {"id": "catalog:boar", "name": "Boar", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 11, "challenge": 0.25, "stat_block": "Boar (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -330,7 +330,7 @@ if __name__ == "__main__":
 #     "pose": ["charging"],
 #     "race": ["boar"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:bugbear", "name": "Bugbear", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/bugbear.png", "description": "Baseline figure from catalog.py.", "hp": 27, "armor_class": 16, "challenge": 1.0, "stat_block": "Bugbear (SRD 5.1)",
+#   {"id": "catalog:bugbear", "name": "Bugbear", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 27, "armor_class": 16, "challenge": 1.0, "stat_block": "Bugbear (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -343,7 +343,7 @@ if __name__ == "__main__":
 #     "race": ["bugbear"],
 #     "role": ["warrior"],
 #     "weapons": ["morningstar"]}},
-#   {"id": "catalog:child", "name": "Village Child", "kind": "npc", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/child.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:child", "name": "Village Child", "kind": "npc", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -354,7 +354,7 @@ if __name__ == "__main__":
 #     "pose": ["waving"],
 #     "race": ["human"],
 #     "role": ["child"]}},
-#   {"id": "catalog:cultist", "name": "Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/cultist.png", "description": "Baseline figure from catalog.py.", "hp": 9, "armor_class": 12, "challenge": 0.125, "stat_block": "Cultist (SRD 5.1)",
+#   {"id": "catalog:cultist", "name": "Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 9, "armor_class": 12, "challenge": 0.125, "stat_block": "Cultist (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -366,7 +366,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["cultist"],
 #     "weapons": ["sickle"]}},
-#   {"id": "catalog:dire_wolf", "name": "Dire Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/dire_wolf.png", "description": "Baseline figure from catalog.py.", "hp": 37, "armor_class": 14, "challenge": 1.0, "stat_block": "Dire Wolf (SRD 5.1)",
+#   {"id": "catalog:dire_wolf", "name": "Dire Wolf", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 37, "armor_class": 14, "challenge": 1.0, "stat_block": "Dire Wolf (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -377,7 +377,7 @@ if __name__ == "__main__":
 #     "pose": ["lunging"],
 #     "race": ["dire wolf"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:dragonborn_paladin", "name": "Dragonborn Paladin", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/dragonborn_paladin.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:dragonborn_paladin", "name": "Dragonborn Paladin", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["humanoid"],
@@ -388,7 +388,7 @@ if __name__ == "__main__":
 #     "race": ["dragonborn"],
 #     "role": ["paladin"],
 #     "weapons": ["longsword"]}},
-#   {"id": "catalog:dwarf_cleric", "name": "Dwarf Cleric", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/dwarf_cleric.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:dwarf_cleric", "name": "Dwarf Cleric", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -399,7 +399,7 @@ if __name__ == "__main__":
 #     "race": ["dwarf"],
 #     "role": ["cleric"],
 #     "weapons": ["mace"]}},
-#   {"id": "catalog:dwarf_fighter", "name": "Dwarf Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/dwarf_fighter.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:dwarf_fighter", "name": "Dwarf Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -410,7 +410,7 @@ if __name__ == "__main__":
 #     "race": ["dwarf"],
 #     "role": ["fighter"],
 #     "weapons": ["axe"]}},
-#   {"id": "catalog:elf_ranger", "name": "Wood Elf Ranger", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/elf_ranger.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:elf_ranger", "name": "Wood Elf Ranger", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -421,7 +421,7 @@ if __name__ == "__main__":
 #     "race": ["elf"],
 #     "role": ["ranger"],
 #     "weapons": ["knife", "longbow"]}},
-#   {"id": "catalog:elf_wizard", "name": "Elf Wizard", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/elf_wizard.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:elf_wizard", "name": "Elf Wizard", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -432,7 +432,7 @@ if __name__ == "__main__":
 #     "race": ["elf"],
 #     "role": ["wizard"],
 #     "weapons": ["staff"]}},
-#   {"id": "catalog:farmer", "name": "Farmer", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/farmer.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:farmer", "name": "Farmer", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -443,7 +443,7 @@ if __name__ == "__main__":
 #     "pose": ["leaning"],
 #     "race": ["human"],
 #     "role": ["farmer"]}},
-#   {"id": "catalog:ghost", "name": "Ghost", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/ghost.png", "description": "Baseline figure from catalog.py.", "hp": 45, "armor_class": 11, "challenge": 4.0, "stat_block": "Ghost (SRD 5.1)",
+#   {"id": "catalog:ghost", "name": "Ghost", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 45, "armor_class": 11, "challenge": 4.0, "stat_block": "Ghost (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
@@ -455,7 +455,7 @@ if __name__ == "__main__":
 #     "race": ["ghost"],
 #     "resistance": ["acid", "bludgeoning", "fire", "lightning", "piercing", "slashing", "thunder"],
 #     "role": ["spirit"]}},
-#   {"id": "catalog:giant_bat", "name": "Giant Bat", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/giant_bat.png", "description": "Baseline figure from catalog.py.", "hp": 22, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Bat (SRD 5.1)",
+#   {"id": "catalog:giant_bat", "name": "Giant Bat", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 22, "armor_class": 13, "challenge": 0.25, "stat_block": "Giant Bat (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -466,7 +466,7 @@ if __name__ == "__main__":
 #     "pose": ["swooping"],
 #     "race": ["giant bat"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:giant_rat", "name": "Giant Rat", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/giant_rat.png", "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 12, "challenge": 0.125, "stat_block": "Giant Rat (SRD 5.1)",
+#   {"id": "catalog:giant_rat", "name": "Giant Rat", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 12, "challenge": 0.125, "stat_block": "Giant Rat (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -476,7 +476,7 @@ if __name__ == "__main__":
 #     "pose": ["crouching"],
 #     "race": ["giant rat"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:giant_spider", "name": "Giant Spider", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/giant_spider.png", "description": "Baseline figure from catalog.py.", "hp": 26, "armor_class": 14, "challenge": 1.0, "stat_block": "Giant Spider (SRD 5.1)",
+#   {"id": "catalog:giant_spider", "name": "Giant Spider", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 26, "armor_class": 14, "challenge": 1.0, "stat_block": "Giant Spider (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -486,7 +486,7 @@ if __name__ == "__main__":
 #     "pose": ["crouching"],
 #     "race": ["giant spider"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:gnome_bard", "name": "Gnome Bard", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/gnome_bard.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:gnome_bard", "name": "Gnome Bard", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -496,7 +496,7 @@ if __name__ == "__main__":
 #     "pose": ["playing music"],
 #     "race": ["gnome"],
 #     "role": ["bard"]}},
-#   {"id": "catalog:goblin_archer", "name": "Goblin Archer", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/goblin_archer.png", "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)",
+#   {"id": "catalog:goblin_archer", "name": "Goblin Archer", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -509,7 +509,7 @@ if __name__ == "__main__":
 #     "race": ["goblin"],
 #     "role": ["archer"],
 #     "weapons": ["bow"]}},
-#   {"id": "catalog:goblin_boss", "name": "Goblin Boss", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/goblin_boss.png", "description": "Baseline figure from catalog.py.", "hp": 21, "armor_class": 17, "challenge": 1.0, "stat_block": "Goblin Boss (SRD 5.2)",
+#   {"id": "catalog:goblin_boss", "name": "Goblin Boss", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 21, "armor_class": 17, "challenge": 1.0, "stat_block": "Goblin Boss (SRD 5.2)",
 #    "tags": {
 #     "armor": ["mail"],
 #     "creature_type": ["humanoid"],
@@ -522,7 +522,7 @@ if __name__ == "__main__":
 #     "race": ["goblin"],
 #     "role": ["boss"],
 #     "weapons": ["scimitar"]}},
-#   {"id": "catalog:goblin_scimitar", "name": "Goblin (scimitar)", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/goblin_scimitar.png", "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)",
+#   {"id": "catalog:goblin_scimitar", "name": "Goblin (scimitar)", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],
@@ -535,7 +535,7 @@ if __name__ == "__main__":
 #     "race": ["goblin"],
 #     "role": ["warrior"],
 #     "weapons": ["scimitar"]}},
-#   {"id": "catalog:guard_captain", "name": "Guard Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/guard_captain.png", "description": "Baseline figure from catalog.py.", "hp": 75, "armor_class": 18, "challenge": 4.0, "stat_block": "Guard Captain (SRD 5.2)",
+#   {"id": "catalog:guard_captain", "name": "Guard Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 75, "armor_class": 18, "challenge": 4.0, "stat_block": "Guard Captain (SRD 5.2)",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -547,7 +547,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["guard captain"],
 #     "weapons": ["dagger", "longsword"]}},
-#   {"id": "catalog:half_elf_sorcerer", "name": "Half-Elf Sorcerer", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/half_elf_sorcerer.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:half_elf_sorcerer", "name": "Half-Elf Sorcerer", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -558,7 +558,7 @@ if __name__ == "__main__":
 #     "race": ["half-elf"],
 #     "role": ["sorcerer"],
 #     "weapons": ["wand"]}},
-#   {"id": "catalog:half_orc_barbarian", "name": "Half-Orc Barbarian", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/half_orc_barbarian.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:half_orc_barbarian", "name": "Half-Orc Barbarian", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -569,7 +569,7 @@ if __name__ == "__main__":
 #     "race": ["half-orc"],
 #     "role": ["barbarian"],
 #     "weapons": ["greataxe"]}},
-#   {"id": "catalog:halfling_rogue", "name": "Halfling Rogue", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/halfling_rogue.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:halfling_rogue", "name": "Halfling Rogue", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -580,7 +580,7 @@ if __name__ == "__main__":
 #     "race": ["halfling"],
 #     "role": ["rogue"],
 #     "weapons": ["dagger", "throwing knife"]}},
-#   {"id": "catalog:herbalist", "name": "Herbalist", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/herbalist.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:herbalist", "name": "Herbalist", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -591,7 +591,7 @@ if __name__ == "__main__":
 #     "pose": ["standing"],
 #     "race": ["gnome"],
 #     "role": ["herbalist"]}},
-#   {"id": "catalog:hooded_stranger", "name": "Hooded Stranger", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/hooded_stranger.png", "description": "Baseline figure from catalog.py.", "hp_note": "No SRD stat block",
+#   {"id": "catalog:hooded_stranger", "name": "Hooded Stranger", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "No SRD stat block",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -602,7 +602,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["stranger"],
 #     "weapons": ["dagger", "staff", "sword"]}},
-#   {"id": "catalog:human_druid", "name": "Human Druid", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/human_druid.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:human_druid", "name": "Human Druid", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -613,7 +613,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["druid"],
 #     "weapons": ["staff"]}},
-#   {"id": "catalog:human_fighter", "name": "Human Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/human_fighter.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:human_fighter", "name": "Human Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -624,7 +624,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["fighter"],
 #     "weapons": ["arming sword"]}},
-#   {"id": "catalog:human_monk", "name": "Human Monk", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/human_monk.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:human_monk", "name": "Human Monk", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -634,7 +634,7 @@ if __name__ == "__main__":
 #     "pose": ["horse stance"],
 #     "race": ["human"],
 #     "role": ["monk"]}},
-#   {"id": "catalog:hunter", "name": "Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/hunter.png", "description": "Baseline figure from catalog.py.", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)",
+#   {"id": "catalog:hunter", "name": "Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -646,7 +646,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["hunter"],
 #     "weapons": ["knife", "shortbow"]}},
-#   {"id": "catalog:innkeeper", "name": "Innkeeper", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/innkeeper.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:innkeeper", "name": "Innkeeper", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -657,7 +657,7 @@ if __name__ == "__main__":
 #     "pose": ["toasting"],
 #     "race": ["human"],
 #     "role": ["innkeeper"]}},
-#   {"id": "catalog:killer_whale", "name": "Killer Whale", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/killer_whale.png", "description": "Baseline figure from catalog.py.", "hp": 90, "armor_class": 12, "challenge": 3.0, "stat_block": "Killer Whale (SRD 5.1)",
+#   {"id": "catalog:killer_whale", "name": "Killer Whale", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 90, "armor_class": 12, "challenge": 3.0, "stat_block": "Killer Whale (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -667,7 +667,7 @@ if __name__ == "__main__":
 #     "pose": ["surfacing"],
 #     "race": ["killer whale"],
 #     "role": ["predator"]}},
-#   {"id": "catalog:kobold_dagger", "name": "Kobold (dagger)", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/kobold_dagger.png", "description": "Baseline figure from catalog.py.", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)",
+#   {"id": "catalog:kobold_dagger", "name": "Kobold (dagger)", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -680,7 +680,7 @@ if __name__ == "__main__":
 #     "race": ["kobold"],
 #     "role": ["warrior"],
 #     "weapons": ["dagger"]}},
-#   {"id": "catalog:kobold_spear", "name": "Kobold (spear)", "kind": "monster", "size": "S", "base_mm": 25.0, "preview": "dnd-minis/previews/views/kobold_spear.png", "description": "Baseline figure from catalog.py.", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)",
+#   {"id": "catalog:kobold_spear", "name": "Kobold (spear)", "kind": "monster", "size": "S", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Kobold (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -693,7 +693,7 @@ if __name__ == "__main__":
 #     "race": ["kobold"],
 #     "role": ["warrior"],
 #     "weapons": ["spear"]}},
-#   {"id": "catalog:lamplighter", "name": "Lamplighter", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/lamplighter.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:lamplighter", "name": "Lamplighter", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -705,7 +705,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["lamplighter"],
 #     "weapons": ["torch"]}},
-#   {"id": "catalog:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/mayor.png", "description": "Baseline figure from catalog.py.", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)",
+#   {"id": "catalog:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -716,7 +716,7 @@ if __name__ == "__main__":
 #     "pose": ["standing"],
 #     "race": ["human"],
 #     "role": ["mayor"]}},
-#   {"id": "catalog:merchant", "name": "Merchant", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/merchant.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:merchant", "name": "Merchant", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -727,7 +727,7 @@ if __name__ == "__main__":
 #     "pose": ["holding purse"],
 #     "race": ["halfling"],
 #     "role": ["merchant"]}},
-#   {"id": "catalog:ogre", "name": "Ogre", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/ogre.png", "description": "Baseline figure from catalog.py.", "hp": 59, "armor_class": 11, "challenge": 2.0, "stat_block": "Ogre (SRD 5.1)",
+#   {"id": "catalog:ogre", "name": "Ogre", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 59, "armor_class": 11, "challenge": 2.0, "stat_block": "Ogre (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],
@@ -739,7 +739,7 @@ if __name__ == "__main__":
 #     "race": ["ogre"],
 #     "role": ["brute"],
 #     "weapons": ["greatclub"]}},
-#   {"id": "catalog:ooze", "name": "Green Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/ooze.png", "description": "Baseline figure from catalog.py.", "hp_note": "No SRD stat block",
+#   {"id": "catalog:ooze", "name": "Green Ooze", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "No SRD stat block",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["ooze"],
@@ -750,7 +750,7 @@ if __name__ == "__main__":
 #     "race": ["green ooze"],
 #     "role": ["monster"],
 #     "weapons": ["sword"]}},
-#   {"id": "catalog:orc_warrior", "name": "Orc Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/orc_warrior.png", "description": "Baseline figure from catalog.py.", "hp": 15, "armor_class": 13, "challenge": 0.5, "stat_block": "Orc (SRD 5.1)",
+#   {"id": "catalog:orc_warrior", "name": "Orc Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 15, "armor_class": 13, "challenge": 0.5, "stat_block": "Orc (SRD 5.1)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],
@@ -763,7 +763,7 @@ if __name__ == "__main__":
 #     "race": ["orc"],
 #     "role": ["warrior"],
 #     "weapons": ["greataxe"]}},
-#   {"id": "catalog:owlbear", "name": "Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/owlbear.png", "description": "Baseline figure from catalog.py.", "hp": 59, "armor_class": 13, "challenge": 3.0, "stat_block": "Owlbear (SRD 5.1)",
+#   {"id": "catalog:owlbear", "name": "Owlbear", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 59, "armor_class": 13, "challenge": 3.0, "stat_block": "Owlbear (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
@@ -773,7 +773,7 @@ if __name__ == "__main__":
 #     "pose": ["rearing"],
 #     "race": ["owlbear"],
 #     "role": ["monster"]}},
-#   {"id": "catalog:priestess", "name": "Village Priestess", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/priestess.png", "description": "Baseline figure from catalog.py.", "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)",
+#   {"id": "catalog:priestess", "name": "Village Priestess", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -784,7 +784,7 @@ if __name__ == "__main__":
 #     "pose": ["standing"],
 #     "race": ["human"],
 #     "role": ["priest"]}},
-#   {"id": "catalog:skeleton_archer", "name": "Skeleton Archer", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/skeleton_archer.png", "description": "Baseline figure from catalog.py.", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)",
+#   {"id": "catalog:skeleton_archer", "name": "Skeleton Archer", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
@@ -798,7 +798,7 @@ if __name__ == "__main__":
 #     "role": ["archer"],
 #     "vulnerability": ["bludgeoning"],
 #     "weapons": ["bow"]}},
-#   {"id": "catalog:skeleton_warrior", "name": "Skeleton Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/skeleton_warrior.png", "description": "Baseline figure from catalog.py.", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)",
+#   {"id": "catalog:skeleton_warrior", "name": "Skeleton Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 13, "armor_class": 13, "challenge": 0.25, "stat_block": "Skeleton (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
@@ -812,7 +812,7 @@ if __name__ == "__main__":
 #     "role": ["warrior"],
 #     "vulnerability": ["bludgeoning"],
 #     "weapons": ["arming sword"]}},
-#   {"id": "catalog:tabaxi_rogue", "name": "Tabaxi Rogue", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/tabaxi_rogue.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:tabaxi_rogue", "name": "Tabaxi Rogue", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],
@@ -823,7 +823,7 @@ if __name__ == "__main__":
 #     "race": ["tabaxi"],
 #     "role": ["rogue"],
 #     "weapons": ["dagger", "scimitar"]}},
-#   {"id": "catalog:tabaxi_storm_cleric_hammer", "name": "Tabaxi Storm Cleric (hammer & shield)", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/tabaxi_storm_cleric_hammer.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:tabaxi_storm_cleric_hammer", "name": "Tabaxi Storm Cleric (hammer & shield)", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -834,7 +834,7 @@ if __name__ == "__main__":
 #     "race": ["tabaxi"],
 #     "role": ["cleric"],
 #     "weapons": ["warhammer"]}},
-#   {"id": "catalog:tabaxi_storm_cleric_lightning", "name": "Tabaxi Storm Cleric (calling lightning)", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/tabaxi_storm_cleric_lightning.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:tabaxi_storm_cleric_lightning", "name": "Tabaxi Storm Cleric (calling lightning)", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -844,7 +844,7 @@ if __name__ == "__main__":
 #     "pose": ["casting"],
 #     "race": ["tabaxi"],
 #     "role": ["cleric"]}},
-#   {"id": "catalog:tiefling_warlock", "name": "Tiefling Warlock", "kind": "hero", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/tiefling_warlock.png", "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
+#   {"id": "catalog:tiefling_warlock", "name": "Tiefling Warlock", "kind": "hero", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp_note": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -854,7 +854,7 @@ if __name__ == "__main__":
 #     "pose": ["standing"],
 #     "race": ["tiefling"],
 #     "role": ["warlock"]}},
-#   {"id": "catalog:town_guard_halberd", "name": "Town Guard (halberd)", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/town_guard_halberd.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)",
+#   {"id": "catalog:town_guard_halberd", "name": "Town Guard (halberd)", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
@@ -866,7 +866,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["guard"],
 #     "weapons": ["halberd", "sword"]}},
-#   {"id": "catalog:town_guard_spear", "name": "Town Guard (spear)", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/town_guard_spear.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)",
+#   {"id": "catalog:town_guard_spear", "name": "Town Guard (spear)", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)",
 #    "tags": {
 #     "armor": ["padded"],
 #     "creature_type": ["humanoid"],
@@ -878,7 +878,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["guard"],
 #     "weapons": ["knife", "spear"]}},
-#   {"id": "catalog:village_elder", "name": "Village Elder", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/village_elder.png", "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
+#   {"id": "catalog:village_elder", "name": "Village Elder", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -889,7 +889,7 @@ if __name__ == "__main__":
 #     "pose": ["stooped"],
 #     "race": ["human"],
 #     "role": ["elder"]}},
-#   {"id": "catalog:wizard_mentor", "name": "Old Wizard", "kind": "npc", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/wizard_mentor.png", "description": "Baseline figure from catalog.py.", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)",
+#   {"id": "catalog:wizard_mentor", "name": "Old Wizard", "kind": "npc", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
@@ -901,7 +901,7 @@ if __name__ == "__main__":
 #     "race": ["human"],
 #     "role": ["wizard"],
 #     "weapons": ["staff"]}},
-#   {"id": "catalog:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/wolf.png", "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)",
+#   {"id": "catalog:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
@@ -911,7 +911,7 @@ if __name__ == "__main__":
 #     "pose": ["stalking"],
 #     "race": ["wolf"],
 #     "role": ["animal"]}},
-#   {"id": "catalog:young_dragon", "name": "Young Green Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "preview": "dnd-minis/previews/views/young_dragon.png", "description": "Baseline figure from catalog.py.", "hp": 136, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Green Dragon (SRD 5.1)",
+#   {"id": "catalog:young_dragon", "name": "Young Green Dragon", "kind": "monster", "size": "L", "base_mm": 50.0, "description": "Baseline figure from catalog.py.", "hp": 136, "armor_class": 18, "challenge": 8.0, "stat_block": "Young Green Dragon (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["dragon"],
@@ -924,7 +924,7 @@ if __name__ == "__main__":
 #     "pose": ["rearing"],
 #     "race": ["young green dragon"],
 #     "role": ["dragon"]}},
-#   {"id": "catalog:zombie", "name": "Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "preview": "dnd-minis/previews/views/zombie.png", "description": "Baseline figure from catalog.py.", "hp": 22, "armor_class": 8, "challenge": 0.25, "stat_block": "Zombie (SRD 5.1)",
+#   {"id": "catalog:zombie", "name": "Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "description": "Baseline figure from catalog.py.", "hp": 22, "armor_class": 8, "challenge": 0.25, "stat_block": "Zombie (SRD 5.1)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

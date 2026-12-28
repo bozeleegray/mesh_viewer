@@ -8,6 +8,13 @@ use crate::geom::{M3, UP, V3, linspace, v};
 
 type Relief = Box<dyn Fn(V3) -> f64 + Send + Sync>;
 
+/// The skirt with a torn hem: all below a ragged line, up to 1.2 mm above its lower edge, is cut away.
+fn torn(skirt: Node, hem: f64) -> Node {
+    let far = V3::splat(1e3);
+    let below = Node::new(-far, far, move |p| p[2] - hem - 0.6 + 1.2 * (value_noise(p * 0.9, 4) - 0.5));
+    skirt.minus(vec![below], 0.0)
+}
+
 /// Clothes round the torso, the belt and what hangs on it, and what is worn over them.
 pub fn clothes(rig: &Rig, core: &Node, arms: &[Arm; 2]) -> Vec<Node> {
     let (cfg, who, g, h) = (rig.cfg, rig.who, rig.g, rig.h);
@@ -46,10 +53,7 @@ pub fn clothes(rig: &Rig, core: &Node, arms: &[Arm; 2]) -> Vec<Node> {
             };
             let mut skirt = frustum(y(0.05, hem), y(0.05, z_hip + 0.4), 3.5 * g, 3.05 * g);
             if who.dress == Dress::Rags {
-                // everything above the torn line is cut away, as in the original
-                let far = V3::splat(1e3);
-                let above = Node::new(-far, far, move |p| hem + 0.6 - p[2] - 1.2 * (value_noise(p * 0.9, 4) - 0.5));
-                skirt = skirt.minus(vec![above], 0.0);
+                skirt = torn(skirt, hem);
             }
             let cloth = folds(o, UP, 12.0, 0.08, -z_neck, z_neck - z_waist);
             let seams = if who.dress == Dress::Leather { 0.05 } else { 0.0 };
@@ -322,4 +326,20 @@ pub fn armor(rig: &Rig, l: &Leg) -> [Node; 4] {
         sphere(k + y(-0.45, 0.1), g).and(front(k)),
         rivet(rig.cfg, k + y(-1.4 * g, 0.1), 0.15),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The cloth above the torn line stays; the cut once took that part and left a loose ring (#2145).
+    #[test]
+    fn torn_skirt_keeps_its_upper_part() {
+        let skirt = torn(frustum(v(0.0, 0.0, 8.0), v(0.0, 0.0, 13.0), 3.5, 3.0), 8.0);
+        for a in linspace(0.0, 6.0, 13) {
+            let at = |z: f64| skirt.at(v(2.5 * a.cos(), 2.5 * a.sin(), z));
+            assert!(at(9.4) < 0.0 && at(12.5) < 0.0, "cloth missing at {a}");
+            assert!(at(7.9) > 0.0, "cloth below the hem at {a}");
+        }
+    }
 }

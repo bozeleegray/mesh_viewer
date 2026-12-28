@@ -283,7 +283,7 @@ fn arm(cfg: &Cfg, sh: V3, e: V3, w: V3) -> Vec<Op> {
 
 fn arms(cfg: &Cfg) -> Vec<Op> {
     let (t, b, p) = (trunk(), basket_frame(), papaya_frame());
-    // left: the papaya on her palm. The kit's flag gives the thumb of the other hand (#2186), so it is turned round here
+    // left: the papaya on her palm.
     let n = p.1 .0[2];
     let f = fingers(n);
     let c = p.0 - n * 1.5;
@@ -291,7 +291,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     let (e, w) = two_bone(sh, wrist, 4.4, 4.2, v(1.0, 0.2, -0.75));
     let mut o = arm(cfg, sh, e, w);
     o.push(add(Cone(w, c - f * 0.3, 0.6, 0.55), 0.2));
-    o.extend(open_hand(cfg, c, f, n, 1.0, 0.45, 0.35, false));
+    o.extend(open_hand(cfg, c, f, n, 1.0, 0.45, 0.35, true));
     // right: steadies the basket, fingers over the rim
     let d = b.dir(-0.95, -0.32, 0.0);
     let z = 1.2;
@@ -302,7 +302,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     let (e, w) = two_bone(sh, wrist, 4.4, 4.2, v(-1.0, -0.25, 0.1));
     o.extend(arm(cfg, sh, e, w));
     o.push(add(Cone(w, c - f * 0.3, 0.6, 0.55), 0.2));
-    o.extend(open_hand(cfg, c, f, n, 1.0, 0.35, 0.3, true));
+    o.extend(open_hand(cfg, c, f, n, 1.0, 0.35, 0.3, false));
     o
 }
 

@@ -661,8 +661,8 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
         })
     })?;
     let mut items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
-    let mut hero_files = BTreeMap::new(); // each serves many items
-    for it in items.iter_mut().filter(|it| matches!(it.script.as_str(), "detail" | "village" | "heroes")) {
+    let mut shared = BTreeMap::new(); // files that serve many items
+    for it in items.iter_mut().filter(|it| matches!(it.script.as_str(), "detail" | "village" | "heroes" | "catalog")) {
         let key = crate::figures::model_key(&it.script, &it.key);
         if !dnd_models::has(&key) {
             continue;
@@ -672,8 +672,9 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
         let source = match dnd_models::heroes::find(&it.key).filter(|_| it.script == "heroes") {
             Some((_, class)) => {
                 let class = format!("dnd-minis/src/heroes/classes/{}.py", class.key);
-                [it.source.clone(), class].map(|p| hero_files.entry(p).or_insert_with_key(|p| read(p)).clone()).concat()
+                [it.source.clone(), class].map(|p| shared.entry(p).or_insert_with_key(|p| read(p)).clone()).concat()
             }
+            None if it.script == "catalog" => shared.entry(it.source.clone()).or_insert_with_key(|p| read(p)).clone(),
             None => read(&it.source),
         };
         it.model = crate::figures::color(&it.script, &it.key, &source).map(|color| (key, color));
@@ -742,6 +743,7 @@ mod tests {
                 Some(Picture::Model(..)) => {}
                 None => panic!("{} has no picture", it.id),
             }
+            assert!(it.script != "catalog" || it.model.is_some(), "{} is not drawn by this program", it.id);
         }
         let sources = read_files(&db, "source").unwrap();
         assert!(sources.iter().any(|(p, _)| p == "dnd-minis/src/build_detail.py"));
