@@ -79,6 +79,7 @@ pub mod sweep;
 pub mod talons;
 pub mod tentacle;
 pub mod true_dragon;
+pub mod swept;
 pub mod undead;
 pub mod underdark;
 pub mod village;
