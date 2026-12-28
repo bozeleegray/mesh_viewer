@@ -280,6 +280,10 @@ impl Local {
     pub fn p(&self, q: V3) -> V3 {
         self.c + self.r * q * self.s
     }
+    /// The point p in the coordinates of this frame.
+    pub fn inv(&self, p: V3) -> V3 {
+        self.r.inv(p - self.c) / self.s
+    }
     pub fn sphere(&self, q: V3, r: f64) -> Sphere {
         Sphere(self.p(q), r * self.s)
     }
