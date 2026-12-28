@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/plesiosaurus.py",
 #  "items": [
-#   {"id": "detail:plesiosaurus", "name": "Plesiosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.5, "preview": "dnd-minis/previews/detail/plesiosaurus.jpg", "hp": 68, "armor_class": 13, "challenge": 2.0, "stat_block": "Plesiosaurus (SRD 5.1)", "engraved": "HP 68",
+#   {"id": "detail:plesiosaurus", "name": "Plesiosaurus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.5, "hp": 68, "armor_class": 13, "challenge": 2.0, "stat_block": "Plesiosaurus (SRD 5.1)", "engraved": "HP 68",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

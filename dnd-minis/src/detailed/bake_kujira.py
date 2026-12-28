@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bake_kujira.py",
 #  "items": [
-#   {"id": "detail:bake_kujira", "name": "Bake-kujira", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/bake_kujira.jpg", "hp_note": "Undead", "engraved": "Undead",
+#   {"id": "detail:bake_kujira", "name": "Bake-kujira", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Undead", "engraved": "Undead",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

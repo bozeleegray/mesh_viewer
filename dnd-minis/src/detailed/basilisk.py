@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/basilisk.py",
 #  "items": [
-#   {"id": "detail:basilisk", "name": "Basilisk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/basilisk.jpg", "hp": 52, "armor_class": 12, "challenge": 3.0, "stat_block": "Basilisk (SRD 5.1)", "engraved": "HP 52",
+#   {"id": "detail:basilisk", "name": "Basilisk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp": 52, "armor_class": 12, "challenge": 3.0, "stat_block": "Basilisk (SRD 5.1)", "engraved": "HP 52",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

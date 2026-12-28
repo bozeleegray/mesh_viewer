@@ -30,7 +30,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_toad.py",
 #  "items": [
-#   {"id": "detail:giant_toad", "name": "Giant Toad", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 25.6, "preview": "dnd-minis/previews/detail/giant_toad.jpg", "hp": 39, "armor_class": 11, "challenge": 1.0, "stat_block": "Giant Toad (SRD 5.1)", "engraved": "HP 39",
+#   {"id": "detail:giant_toad", "name": "Giant Toad", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 25.6, "hp": 39, "armor_class": 11, "challenge": 1.0, "stat_block": "Giant Toad (SRD 5.1)", "engraved": "HP 39",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

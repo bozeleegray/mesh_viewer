@@ -236,7 +236,12 @@ pub fn frame_at(t: V3) -> M3 {
 /// whose flow follows the spline tangent with a downward `droop`.
 #[allow(clippy::too_many_arguments)]
 pub fn spline_regions(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) -> (f64, f64), spans: &[(f64, f64, f64, f64, f64)], seed: u64, pieces: usize, droop: f64) -> Vec<LockFur> {
-    const PAD: f64 = 0.8;
+    spline_regions_near(cfg, pts, u, profile, spans, seed, pieces, droop, 0.8)
+}
+
+/// The same with the capsules reaching `pad` beyond the body.
+#[allow(clippy::too_many_arguments)]
+pub fn spline_regions_near(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) -> (f64, f64), spans: &[(f64, f64, f64, f64, f64)], seed: u64, pieces: usize, droop: f64, pad: f64) -> Vec<LockFur> {
     let mut regs = Vec::new();
     let n = (pts.len() - 1) as f64;
     let mut s = seed;
@@ -247,7 +252,7 @@ pub fn spline_regions(cfg: &Cfg, pts: &[V3], u: &[f64], profile: impl Fn(f64) ->
             if i1 <= i0 {
                 continue;
             }
-            let r = [i0, (i0 + i1) / 2, i1].iter().map(|&i| profile(u[i])).map(|(a, b)| a.max(b)).fold(f64::NEG_INFINITY, f64::max) + PAD;
+            let r = [i0, (i0 + i1) / 2, i1].iter().map(|&i| profile(u[i])).map(|(a, b)| a.max(b)).fold(f64::NEG_INFINITY, f64::max) + pad;
             let flow = ((pts[i1] - pts[i0]).unit() + v(0.0, 0.0, -droop)).unit();
             regs.push(LockFur::new(cfg, vec![(pts[i0], pts[i1], r)], flow, width, length, amp, s));
             s += 1;

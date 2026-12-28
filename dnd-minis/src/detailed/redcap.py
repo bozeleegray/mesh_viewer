@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/redcap.py",
 #  "items": [
-#   {"id": "detail:redcap", "name": "Redcap", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/redcap.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:redcap", "name": "Redcap", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["fey"],

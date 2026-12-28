@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_venomous_snakes.py",
 #  "items": [
-#   {"id": "detail:swarm_of_venomous_snakes", "name": "Swarm of Venomous Snakes", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.8, "preview": "dnd-minis/previews/detail/swarm_of_venomous_snakes.jpg", "hp": 36, "armor_class": 14, "challenge": 2.0, "stat_block": "Swarm of Venomous Snakes (SRD 5.2)", "engraved": "HP 36",
+#   {"id": "detail:swarm_of_venomous_snakes", "name": "Swarm of Venomous Snakes", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.8, "hp": 36, "armor_class": 14, "challenge": 2.0, "stat_block": "Swarm of Venomous Snakes (SRD 5.2)", "engraved": "HP 36",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

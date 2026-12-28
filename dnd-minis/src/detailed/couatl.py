@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/couatl.py",
 #  "items": [
-#   {"id": "detail:couatl", "name": "Couatl", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/couatl.jpg", "hp": 97, "armor_class": 19, "challenge": 4.0, "stat_block": "Couatl (SRD 5.1)", "engraved": "HP 97",
+#   {"id": "detail:couatl", "name": "Couatl", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 97, "armor_class": 19, "challenge": 4.0, "stat_block": "Couatl (SRD 5.1)", "engraved": "HP 97",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

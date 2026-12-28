@@ -57,7 +57,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/chuul.py",
 #  "items": [
-#   {"id": "detail:chuul", "name": "Chuul", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.4, "preview": "dnd-minis/previews/detail/chuul.jpg", "hp": 93, "armor_class": 16, "challenge": 4.0, "stat_block": "Chuul (SRD 5.1)", "engraved": "HP 93",
+#   {"id": "detail:chuul", "name": "Chuul", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.4, "hp": 93, "armor_class": 16, "challenge": 4.0, "stat_block": "Chuul (SRD 5.1)", "engraved": "HP 93",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

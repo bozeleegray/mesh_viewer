@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/konaki_jiji.py",
 #  "items": [
-#   {"id": "detail:konaki_jiji", "name": "Konaki-jiji", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.2, "preview": "dnd-minis/previews/detail/konaki_jiji.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:konaki_jiji", "name": "Konaki-jiji", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.2, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

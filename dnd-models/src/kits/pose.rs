@@ -26,6 +26,12 @@ impl Index<f64> for Sides {
     }
 }
 
+impl std::ops::IndexMut<f64> for Sides {
+    fn index_mut(&mut self, side: f64) -> &mut V3 {
+        if side < 0.0 { &mut self.0 } else { &mut self.1 }
+    }
+}
+
 /// Rotations are in degrees about x, y, z, each relative to the part before it. The `_mul` are proportions, 1 for a human:
 /// torso, legs and arms length, span of shoulders and hips.
 #[derive(Clone, Copy, Debug)]
@@ -68,6 +74,13 @@ impl Default for Pose {
             elbow_pole: sides(0.4, 0.6, -0.6),
             toe: sides(0.25, -1.0, 0.0),
         }
+    }
+}
+
+impl Default for Joints {
+    /// The joints of the default pose, for parts that need only some of them.
+    fn default() -> Joints {
+        Pose::default().solve()
     }
 }
 
@@ -393,6 +406,24 @@ pub fn surface_ring(f: &Field, center: V3, axis: V3, ref_: V3, n: usize, out: f6
         }
     }
     pts
+}
+
+/// Gentle face over the head: soft jaw, cheeks, full lips, a half smile, lowered lids (`priestess.face_ops`).
+pub fn gentle_face(j: &Joints) -> Vec<Op> {
+    let (s, p) = (j.hs, |x: f64, y: f64, z: f64| j.on_head(v(x, y, z)));
+    let ell = |c: V3, r: V3| Ellipsoid(c, r * s, j.rh);
+    let mut ops = vec![
+        add(ell(p(0.0, -1.85, 0.3), v(1.4, 0.45, 0.55)), 0.5), // smooth forehead over the brow ridge
+        add(Cone(p(0.0, -2.18, 0.1), p(0.0, -2.55, -0.68), 0.2 * s, 0.27 * s), 0.18), // straight nose
+        add(ell(p(0.0, -2.12, -1.48), v(0.5, 0.24, 0.22)), 0.1), // full lips
+    ];
+    for sx in [-1.0, 1.0] {
+        ops.push(add(Sphere(p(sx * 0.95, -1.75, -0.75), 0.5 * s), 0.4)); // soft cheeks
+        ops.push(add(ell(p(sx * 0.6, -2.02, 0.05), v(0.36, 0.2, 0.22)), 0.06)); // lowered lids over the eyes
+    }
+    let mouth: Vec<V3> = linspace(-0.4, 0.4, 7).map(|x| p(x, -2.33 + 0.12 * x * x, -1.5 + 0.05 * x * x)).collect();
+    ops.extend(mouth.windows(2).map(|w| sub(Cone(w[0], w[1], 0.055 * s, 0.055 * s), 0.03)));
+    ops
 }
 
 /// Flat strap through surface points pts (from surface_ring), facing away from `center`.

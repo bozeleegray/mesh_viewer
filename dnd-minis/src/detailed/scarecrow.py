@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/scarecrow.py",
 #  "items": [
-#   {"id": "detail:scarecrow", "name": "Scarecrow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.2, "preview": "dnd-minis/previews/detail/scarecrow.jpg", "hp": 36, "armor_class": 11, "challenge": 1.0, "stat_block": "Scarecrow (Monster Manual 2014)", "engraved": "HP 36",
+#   {"id": "detail:scarecrow", "name": "Scarecrow", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.2, "hp": 36, "armor_class": 11, "challenge": 1.0, "stat_block": "Scarecrow (Monster Manual 2014)", "engraved": "HP 36",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

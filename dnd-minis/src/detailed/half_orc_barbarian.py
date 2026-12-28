@@ -157,7 +157,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/half_orc_barbarian.py",
 #  "items": [
-#   {"id": "detail:half_orc_barbarian", "name": "Half-Orc Barbarian", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/half_orc_barbarian.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:half_orc_barbarian", "name": "Half-Orc Barbarian", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

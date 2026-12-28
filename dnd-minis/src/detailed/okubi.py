@@ -60,7 +60,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/okubi.py",
 #  "items": [
-#   {"id": "detail:okubi", "name": "Okubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/okubi.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:okubi", "name": "Okubi", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

@@ -128,7 +128,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/death_knight.py",
 #  "items": [
-#   {"id": "detail:death_knight", "name": "Death Knight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/death_knight.jpg", "hp_note": "Undead knight", "engraved": "Undead knight",
+#   {"id": "detail:death_knight", "name": "Death Knight", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp_note": "Undead knight", "engraved": "Undead knight",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["undead"],

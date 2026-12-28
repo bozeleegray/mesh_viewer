@@ -91,7 +91,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dragonborn_paladin.py",
 #  "items": [
-#   {"id": "detail:dragonborn_paladin", "name": "Dragonborn Paladin", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/dragonborn_paladin.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:dragonborn_paladin", "name": "Dragonborn Paladin", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["humanoid"],

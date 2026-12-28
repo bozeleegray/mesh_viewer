@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/rug_of_smothering.py",
 #  "items": [
-#   {"id": "detail:rug_of_smothering", "name": "Rug of Smothering", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/rug_of_smothering.jpg", "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Rug of Smothering (SRD 5.1)", "engraved": "HP 33",
+#   {"id": "detail:rug_of_smothering", "name": "Rug of Smothering", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 33, "armor_class": 12, "challenge": 2.0, "stat_block": "Rug of Smothering (SRD 5.1)", "engraved": "HP 33",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

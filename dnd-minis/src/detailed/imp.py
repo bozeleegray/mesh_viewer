@@ -352,7 +352,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/imp.py",
 #  "items": [
-#   {"id": "detail:imp", "name": "Imp", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/imp.jpg", "hp": 10, "armor_class": 13, "challenge": 1.0, "stat_block": "Imp (SRD 5.1)", "engraved": "HP 10",
+#   {"id": "detail:imp", "name": "Imp", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 24.0, "hp": 10, "armor_class": 13, "challenge": 1.0, "stat_block": "Imp (SRD 5.1)", "engraved": "HP 10",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/roper.py",
 #  "items": [
-#   {"id": "detail:roper", "name": "Roper", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.5, "preview": "dnd-minis/previews/detail/roper.jpg", "hp": 93, "armor_class": 20, "challenge": 5.0, "stat_block": "Roper (SRD 5.1)", "engraved": "HP 93",
+#   {"id": "detail:roper", "name": "Roper", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.5, "hp": 93, "armor_class": 20, "challenge": 5.0, "stat_block": "Roper (SRD 5.1)", "engraved": "HP 93",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

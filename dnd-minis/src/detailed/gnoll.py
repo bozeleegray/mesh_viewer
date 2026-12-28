@@ -50,7 +50,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gnoll.py",
 #  "items": [
-#   {"id": "detail:gnoll", "name": "Gnoll", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/gnoll.jpg", "hp": 22, "armor_class": 15, "challenge": 0.5, "stat_block": "Gnoll (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:gnoll", "name": "Gnoll", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "hp": 22, "armor_class": 15, "challenge": 0.5, "stat_block": "Gnoll (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

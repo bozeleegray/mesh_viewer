@@ -112,7 +112,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mushhushshu.py",
 #  "items": [
-#   {"id": "detail:mushhushshu", "name": "Mušḫuššu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/mushhushshu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:mushhushshu", "name": "Mušḫuššu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],

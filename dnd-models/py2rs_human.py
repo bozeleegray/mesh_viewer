@@ -632,7 +632,7 @@ class Tr:
             if n.value is None: return "None", 100
             if isinstance(n.value, bool): return str(n.value).lower(), 100
             if isinstance(n.value, (int, float)):
-                if want == "i": return str(int(n.value)), 100
+                if want == "i" and float(n.value).is_integer(): return str(int(n.value)), 100  # 1.6 stays: rustc then asks for the type
                 if want in ("f", None) or isinstance(n.value, float):
                     return (self.num(n.value) if want == "f" or isinstance(n.value, float) else str(n.value)), 100
                 return str(n.value), 100

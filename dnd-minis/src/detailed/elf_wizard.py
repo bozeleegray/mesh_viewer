@@ -216,7 +216,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/elf_wizard.py",
 #  "items": [
-#   {"id": "detail:elf_wizard", "name": "Elf Wizard", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/elf_wizard.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:elf_wizard", "name": "Elf Wizard", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 32.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

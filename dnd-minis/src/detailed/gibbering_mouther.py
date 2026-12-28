@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gibbering_mouther.py",
 #  "items": [
-#   {"id": "detail:gibbering_mouther", "name": "Gibbering Mouther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/gibbering_mouther.jpg", "hp": 67, "armor_class": 9, "challenge": 2.0, "stat_block": "Gibbering Mouther (SRD 5.1)", "engraved": "HP 67",
+#   {"id": "detail:gibbering_mouther", "name": "Gibbering Mouther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp": 67, "armor_class": 9, "challenge": 2.0, "stat_block": "Gibbering Mouther (SRD 5.1)", "engraved": "HP 67",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

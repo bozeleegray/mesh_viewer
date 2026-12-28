@@ -211,7 +211,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ogre.py",
 #  "items": [
-#   {"id": "detail:ogre", "name": "Ogre", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ogre.jpg", "hp": 59, "armor_class": 11, "challenge": 2.0, "stat_block": "Ogre (SRD 5.1)", "engraved": "HP 59",
+#   {"id": "detail:ogre", "name": "Ogre", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 59, "armor_class": 11, "challenge": 2.0, "stat_block": "Ogre (SRD 5.1)", "engraved": "HP 59",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

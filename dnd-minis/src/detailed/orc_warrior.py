@@ -342,7 +342,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/orc_warrior.py",
 #  "items": [
-#   {"id": "detail:orc_warrior", "name": "Orc Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/orc_warrior.jpg", "hp": 15, "armor_class": 13, "challenge": 0.5, "stat_block": "Orc (SRD 5.1)", "engraved": "HP 15 (Orc)",
+#   {"id": "detail:orc_warrior", "name": "Orc Warrior", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "hp": 15, "armor_class": 13, "challenge": 0.5, "stat_block": "Orc (SRD 5.1)", "engraved": "HP 15 (Orc)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

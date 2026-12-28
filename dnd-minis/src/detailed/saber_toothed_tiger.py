@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/saber_toothed_tiger.py",
 #  "items": [
-#   {"id": "detail:saber_toothed_tiger", "name": "Saber-Toothed Tiger", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/saber_toothed_tiger.jpg", "hp": 52, "armor_class": 12, "challenge": 2.0, "stat_block": "Saber-Toothed Tiger (SRD 5.1)", "engraved": "HP 52",
+#   {"id": "detail:saber_toothed_tiger", "name": "Saber-Toothed Tiger", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 26.0, "hp": 52, "armor_class": 12, "challenge": 2.0, "stat_block": "Saber-Toothed Tiger (SRD 5.1)", "engraved": "HP 52",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

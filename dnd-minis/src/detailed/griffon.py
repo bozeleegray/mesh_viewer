@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/griffon.py",
 #  "items": [
-#   {"id": "detail:griffon", "name": "Griffon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/griffon.jpg", "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Griffon (SRD 5.1)", "engraved": "HP 59",
+#   {"id": "detail:griffon", "name": "Griffon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 34.0, "hp": 59, "armor_class": 12, "challenge": 2.0, "stat_block": "Griffon (SRD 5.1)", "engraved": "HP 59",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

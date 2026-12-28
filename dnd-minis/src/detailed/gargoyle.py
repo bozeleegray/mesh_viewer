@@ -69,7 +69,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gargoyle.py",
 #  "items": [
-#   {"id": "detail:gargoyle", "name": "Gargoyle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/gargoyle.jpg", "hp": 52, "armor_class": 15, "challenge": 2.0, "stat_block": "Gargoyle (SRD 5.1)", "engraved": "HP 52",
+#   {"id": "detail:gargoyle", "name": "Gargoyle", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "hp": 52, "armor_class": 15, "challenge": 2.0, "stat_block": "Gargoyle (SRD 5.1)", "engraved": "HP 52",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

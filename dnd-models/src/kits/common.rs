@@ -56,6 +56,22 @@ pub fn over(m: Manifold, min: f64) -> Manifold {
     Manifold::batch_union(&all)
 }
 
+/// The largest connected part. An error if another one has more than `crumb` mm3: something has come loose.
+pub fn one_piece(m: Manifold, crumb: f64) -> Result<Manifold> {
+    let mut all = m.decompose();
+    all.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
+    match all.get(1) {
+        Some(p) if p.volume() > crumb => Err(format!("detached piece of {:.2} mm3 at {:?}", p.volume(), p.bounding_box()).into()),
+        _ => Ok(all.swap_remove(0)),
+    }
+}
+
+/// The parts with blend radius k for all but the first one.
+pub fn soft_rest(mut ops: Vec<Op>, k: f64) -> Vec<Op> {
+    ops.iter_mut().skip(1).for_each(|o| o.k = k);
+    ops
+}
+
 /// Height of the highest grid node inside the field.
 pub fn top_of(f: &Field) -> f64 {
     let nz = f.n[2];

@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/clockwork_soldier.py",
 #  "items": [
-#   {"id": "detail:clockwork_soldier", "name": "Clockwork Soldier", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/clockwork_soldier.jpg", "hp_note": "Construct", "engraved": "Construct",
+#   {"id": "detail:clockwork_soldier", "name": "Clockwork Soldier", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp_note": "Construct", "engraved": "Construct",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["construct"],

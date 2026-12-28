@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bakunawa.py",
 #  "items": [
-#   {"id": "detail:bakunawa", "name": "Bakunawa", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/bakunawa.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:bakunawa", "name": "Bakunawa", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],

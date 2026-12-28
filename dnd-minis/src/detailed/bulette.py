@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bulette.py",
 #  "items": [
-#   {"id": "detail:bulette", "name": "Bulette", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.1, "preview": "dnd-minis/previews/detail/bulette.jpg", "hp": 94, "armor_class": 17, "challenge": 5.0, "stat_block": "Bulette (SRD 5.1)", "engraved": "HP 94",
+#   {"id": "detail:bulette", "name": "Bulette", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 27.1, "hp": 94, "armor_class": 17, "challenge": 5.0, "stat_block": "Bulette (SRD 5.1)", "engraved": "HP 94",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

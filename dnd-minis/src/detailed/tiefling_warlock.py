@@ -220,7 +220,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tiefling_warlock.py",
 #  "items": [
-#   {"id": "detail:tiefling_warlock", "name": "Tiefling Warlock", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/tiefling_warlock.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:tiefling_warlock", "name": "Tiefling Warlock", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

@@ -344,7 +344,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let sx = 1.0_f64.copysign(hip[0]);
         let cx = hip + v(sx, 0.0, -0.25).unit() * 2.4;
         let mut ops = Vec::new();
-        let shell = Shell { flat: 0.88, square: 2.5, keels: 4, amp: cfg.pick(0.16, 0.0) };
+        let shell = Shell { flat: 0.88, square: 2.5, keels: 4, amp: cfg.pick(0.16, 0.0), phase: 0.0 };
         jointed_plated(
             cfg,
             &mut ops,
@@ -388,7 +388,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for (sx, el, wr) in [(-1.0, pp(-7.6, -7.4, 11.8), pp(-6.4, -12.8, 12.6)), (1.0, pp(7.4, -7.0, 11.4), pp(5.4, -12.4, 10.6))] {
         let sh = tt.p(v(sx * 3.2, -3.8, -2.8));
         let mut ops = Vec::new();
-        let shell = Shell { flat: 0.9, square: 2.0, keels: 0, amp: 0.0 };
+        let shell = Shell { flat: 0.9, ..Shell::default() };
         jointed_plated(
             cfg,
             &mut ops,

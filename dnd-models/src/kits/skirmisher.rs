@@ -8,7 +8,7 @@ use crate::kits::monster::{bugbear, imp};
 use crate::kits::place::Union;
 use crate::kits::prims::Diff;
 use crate::kits::snake::ProfileLimb;
-use crate::kits::{biped, garb, outfit};
+use crate::kits::{biped, garb};
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Op, Prim, Sphere, add, sub};
 use std::f64::consts::PI;
 

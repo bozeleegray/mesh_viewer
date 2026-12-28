@@ -536,7 +536,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lizardfolk.py",
 #  "items": [
-#   {"id": "detail:lizardfolk", "name": "Lizardfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/lizardfolk.jpg", "hp": 22, "armor_class": 13, "challenge": 0.5, "stat_block": "Lizardfolk (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:lizardfolk", "name": "Lizardfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 22, "armor_class": 13, "challenge": 0.5, "stat_block": "Lizardfolk (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

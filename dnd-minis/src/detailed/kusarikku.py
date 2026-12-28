@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/kusarikku.py",
 #  "items": [
-#   {"id": "detail:kusarikku", "name": "Kusarikku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/kusarikku.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:kusarikku", "name": "Kusarikku", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

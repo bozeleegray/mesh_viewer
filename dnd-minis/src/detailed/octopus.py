@@ -70,7 +70,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/octopus.py",
 #  "items": [
-#   {"id": "detail:octopus", "name": "Octopus", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "preview": "dnd-minis/previews/detail/octopus.jpg", "hp": 3, "armor_class": 12, "challenge": 0.0, "stat_block": "Octopus (SRD 5.1)", "engraved": "HP 3",
+#   {"id": "detail:octopus", "name": "Octopus", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "hp": 3, "armor_class": 12, "challenge": 0.0, "stat_block": "Octopus (SRD 5.1)", "engraved": "HP 3",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

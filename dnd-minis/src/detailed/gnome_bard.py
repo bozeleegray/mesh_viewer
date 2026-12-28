@@ -76,7 +76,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gnome_bard.py",
 #  "items": [
-#   {"id": "detail:gnome_bard", "name": "Gnome Bard", "kind": "hero", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/gnome_bard.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:gnome_bard", "name": "Gnome Bard", "kind": "hero", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

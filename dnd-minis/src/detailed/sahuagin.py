@@ -62,7 +62,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/sahuagin.py",
 #  "items": [
-#   {"id": "detail:sahuagin", "name": "Sahuagin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/sahuagin.jpg", "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Sahuagin (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:sahuagin", "name": "Sahuagin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "hp": 22, "armor_class": 12, "challenge": 0.5, "stat_block": "Sahuagin (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

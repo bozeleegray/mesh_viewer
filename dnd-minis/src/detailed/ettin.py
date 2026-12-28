@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ettin.py",
 #  "items": [
-#   {"id": "detail:ettin", "name": "Ettin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/ettin.jpg", "hp": 85, "armor_class": 12, "challenge": 4.0, "stat_block": "Ettin (SRD 5.1)", "engraved": "HP 85",
+#   {"id": "detail:ettin", "name": "Ettin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 85, "armor_class": 12, "challenge": 4.0, "stat_block": "Ettin (SRD 5.1)", "engraved": "HP 85",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],
