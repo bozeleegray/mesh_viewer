@@ -56,8 +56,8 @@ Start with the tool; for figures it does the mechanical part of each step:
    For a building or prop, `port.py part village.MODULE FUNCTION ... main=1` prints a draft (`py2rs_village.py`), which goes
    into `src/models/KEY.rs`; `pub=1` drafts shared parts for a kit. Reduce its Python file by hand.
 
-   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`), with all the
-   buildings in it. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
+   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`, `village/NAME` if a
+   figure has the same name), with all the buildings in it; `draft` takes several such names at once. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
    them with the helpers they reach: one that several buildings use goes to `src/kits/`, to `draft_KIT.rs` if that kit exists.
    It leaves out helpers that a kit has under the same name; the compiler says where their parameters differ. Add a line
    to its table `KIT` for those. Look at three things the compiler does not see: numbers in `KIT` that are defaults of the Python function,
@@ -133,13 +133,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
 | `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| what the buildings of the Rustic village share: casks, packed earth, walls, openings, hoists, hay bales; the parts of the ethereal houses (`eth_kit.py`, `eth_homes.py`) | `kits::rustic_village`; `kits::eth` (ground, mist, stars), `kits::eth_house` (openings, walls, roofs, stairs) |
 | `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
 | `arctic_kit.py` (deleted) and the shared parts of `arctic_*.py`; its `snow_plate`, `flat_rod`, `stitch_seam` | `kits::arctic_village` (domes, tents, snow roofs, lamps, pots, drifts), `arctic_walls` (log and ice-block walls), `arctic_shore` (ice, jetty); `kits::village_terrain::snow_plate`, `kits::village::flat_rod`, `kits::village_props::stitch_seam` |
 | wattle houses, hearths, mats, sacks, fish, crates and signs of `swamp.py`, `swamp_trade.py`; `socket` of `swamp_tower.py`; `fire_basket` of `mtn_beacon.py` | `kits::swamp`; `kits::mountain::fire_basket` |
 | `log_texture`, `log_walls` of `vkit_masonry.py`; `cradle`, `woven_wall` of `vkit_organic.py` | `kits::village_masonry`; `kits::village_organic` |
 | `ud_kit.py` with `filled`; shared parts of the other `ud_*.py` files | `kits::underdark` (`filled` closes sealed hollows); `kits::deepworks` (slab houses, rivets, `on_side`), `kits::cavern` (flags, niches, casks, cocoons, cables) |
-| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, thatch, corbels, serpents, masks; cane houses, feathers, baskets, cables, reeds, ripples) |
+| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, moss, thatch, corbels, serpents, masks, skulls; cane houses, feathers, baskets, cables, reeds, ripples) |
 | `ruin_kit.py`: broken walls, paving, rubble, columns, timbers, growth; props that several `ruin_*.py` files share | `kits::ruin`; `kits::ruin_props` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |
@@ -167,12 +168,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
 | a woman's head in a kerchief knotted under the chin, for Rust figures (Salt Raker, Reed Cutter) | `kits::folk::kerchief_head` |
 | a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
+| a woman's face with its own brows, nose and mouth, for Rust figures (Dairymaid, Toll Collector) | `kits::faces::woman` |
 | a garment or plate of even thickness from a `Gown`, open where a function says so, for Rust figures (Longhouse Chief, Armorer) | `kits::folk::shell` |
 | places for fur or scales spread over a field that do not depend on the order of mesh vertices (Krampus) | `kits::monster::num::scattered` |
 | fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
 | a fur-trimmed coat in layers, boots, sleeves with a hand or mitten round a rod, a woman's face with open or squeezed eyes, for Rust figures (Fish Smoker, Signal Watcher, Hide Scraper) | `kits::arctic`: `coat`, `hem_fur`, `boot_leg`, `sleeve`, `mitt`, `woman` |
 | a leg with stocking or boot, an arm that holds a rod, a ruffled sleeve, a mouth open in speech, eyebrows, combed hair, a garment open in front, for Rust figures (Playwright, Coachman, Dressmaker) | `kits::city`: `leg`, `reach` with `hold`, `ruffled_sleeve`, `talking`, `brows`, `combed`, `front_opening` |
 | a settled gull, beak open or shut (Harbor Master, Fish Smoker) | `kits::folk::gull` |
+| an arm in a tied-up sleeve with its hand round a rod, a sheet apron with a rolled edge, a woven basket, balls of yarn, for Rust figures (Weaver, Tanner, Village Brewer) | `kits::rustic` |
 | grazed ground with tufts, tall boots, sleeves with turned-back cuffs, closing edge, collar and sash of a side-fastened robe, elbow and wrist of an arm that holds a rod, for Rust figures (Horn Bowyer, Milk Churner, Field Smith) | `kits::steppe_folk`: `turf`, `boot_leg`, `sleeve`, `closing`, `sash`, `reach` |
 | a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop, Sunken Shrine Keeper) | `kits::folk::wide_sleeve`; `wide_sleeve_on` for an arm of given joints |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
@@ -192,7 +195,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
 | `Worm`, `sword_ops`, `helm_ops` of `grick.py`; `bullywug.py`; `scimitar_ops` of `goblin_scimitar.py`; `_helmet` of `dire_worg.py` | `kits::grick`; `kits::monster::bullywug`; `kits::scimitar`; `kits::monster::parts::dented_helmet` |
 | head and paws of `black_shuck.py`; `ChitinBody`, `_eye`, `_stalk`, `_dir`, `_surf` of `beholder.py` | `kits::monster::black_shuck`; `kits::monster::beholder` |
-| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
+| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; the gull of `fisherman.py`: `gull`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
 | `limb_regions` of `bodyfur.py`; `gaussian_filter(..., truncate=t)`; `np.nonzero(np.abs(f.d) < band)` | `kits::fur::limb_regions`; `Field::blur_cut`; `f.ripple(band, ..)`, `f.near_surface(band)` |
 | `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
 | `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |

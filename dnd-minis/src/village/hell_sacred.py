@@ -7,7 +7,7 @@
                     marked rune blocks held by claws, with fallen rune stones at its foot. The swirling portal surface is
                     a separate insert: its foot stands in a groove of the sill, its edge in a rebate open to the back.
 
-Shared parts come from `hell_kit.py`. Units mm, Z up, front = -Y."""
+Shared parts come from `kits::infernal` (dnd-models/). Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
 
 

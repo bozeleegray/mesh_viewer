@@ -1,7 +1,7 @@
 //! Trophy Skull Rack (#126), 2x1, one piece (solid scenery): skull-frieze platform, timber rack, two standards.
 use crate::geom::{v, V3};
 use crate::kits::deepworks::{on_side, side_len};
-use crate::kits::jungle::{broadleaf, flags, jar, jungle_plate, litter, root, serpent_head, stair, tier, vine, Surface, SIDES};
+use crate::kits::jungle::{broadleaf, flags, jar, jungle_plate, litter, root, serpent_head, skull_relief, stair, tier, vine, Surface, SIDES};
 use crate::kits::underdark::{ball, filled, inset, lathe, polar, Area, PH};
 use crate::kits::village::{bx, cyl, cyl_x, diff, hull_points, union};
 use crate::rng::Rng;
@@ -116,42 +116,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         litter(cfg, &sf, &[[-24.0, -8.0, -12.2, -6.0], [8.0, 24.0, -12.2, -6.0]], 8, &mut rng, [2.6, 3.8]),
     ];
     filled(vec![("rack", &union(&[vec![m], gr].concat()) ^ &bx(-25.3, 25.3, -12.6, 12.6, 0.0, 200.0))])
-}
-
-/// Carved skull in face-local relief, about 1.1 s wide and 1.3 s tall, centered on (u, z): domed cranium, deep
-/// eye sockets, a nose hole and a jaw.
-fn skull_relief(cfg: &Cfg, u: f64, z: f64, s: f64, y0: f64, y1: f64) -> Manifold {
-    let rz = 0.55 * s;
-    let mut m = vec![
-        &ball(cfg, u, y1, z + 0.18 * s, rz, [1.0, (y1 - y0) / rz, 0.95], 20) ^ &bx(u - s, u + s, y0 - 1.0, y1, z - s, z + s),
-    ];
-    m.push(hull_points(
-        &[y0 + 0.25 * (y1 - y0), y1]
-            .into_iter()
-            .flat_map(|y| {
-                [[-0.36, -0.2], [0.36, -0.2], [0.3, -0.62], [-0.3, -0.62]]
-                    .into_iter()
-                    .map(move |[a, b]| v(u + a * s, y, z + b * s))
-            })
-            .collect::<Vec<_>>(),
-    ));
-    let er = (0.15 * s).max(cfg.pick(0.4, 0.45));
-    let mut cut = [-1.0, 1.0]
-        .into_iter()
-        .map(|q| ball(cfg, u + q * cfg.pick(0.24, 0.3) * s, y0 - 0.15, z + 0.08 * s, er, [1.0, 1.0, 1.1], 12))
-        .collect::<Vec<_>>();
-    // nose hole (FDM: the bridge to the eyes would be too thin)
-    if !cfg.fdm {
-        cut.push(hull_points(
-            &[y0 - 1.0, y0 + 0.45]
-                .into_iter()
-                .flat_map(|y| {
-                    [[-0.08, -0.12], [0.08, -0.12], [0.0, 0.0]].into_iter().map(move |[a, b]| v(u + a * s, y, z + b * s))
-                })
-                .collect::<Vec<_>>(),
-        ));
-    }
-    diff(&union(&m), &cut)
 }
 
 /// Free-standing skull facing local -Y (turned by ang), cranium centered on (x, y, z): about 0.85 s wide. Cranium and

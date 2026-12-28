@@ -1,8 +1,8 @@
 //! Fishing village on the coast: shingle beach, whitewashed rubble walls, nets, floats, lobster pots, boats and small wares
 //! (`coast_kit.py`, `vkit_masonry.py`, `coastal.py`, `coast_market.py`, `coast_yard.py`).
 use crate::geom::{V3, v};
-use crate::kits::swamp::net;
-use crate::kits::village::{
+use crate::kits::swamp::{net, WATER};
+use crate::kits::village::{cone, 
     FLOOR, Opening, arange, bevel_plate, bx, cyl, cyl_x, cyl_y, diff, face_ops, hull, minmax, on_face, prism, rod, sphere, union,
 };
 use crate::kits::village_walls::{face_len, grow, opening_cut, opening_dress, shell};
@@ -323,3 +323,85 @@ pub fn rowing_boat(cfg: &Cfg, l: f64, w: f64, h: f64, oars: bool) -> Manifold {
     }
     union(&parts)
 }
+
+/// quay deck top (about 0.9 m above the water at heroic scale)
+pub const QZ: f64 = 16.0;
+/// coping course height; it stands 0.6 mm proud of the face on a 45-degree weathering
+pub const COPE: f64 = 3.0;
+
+/// A glass float in its rope cage, for resin only: in FDM the 0.6 mm cage bands are too thin.
+pub fn resin_float(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    if cfg.fdm { Manifold::empty() } else { glass_float(cfg, x, y, z, 1.6) }
+}
+
+/// Joints across the coping at x in xs: a groove on the deck top and down the proud face.
+pub fn coping_joints(xs: &[f64], y0: f64) -> Vec<Manifold> {
+    let mut out = Vec::new();
+    for x in xs.iter().copied() {
+        out.push(bx(x - 0.17, x + 0.17, y0 - 1.0, y0 + COPE, QZ - 0.35, QZ + 1.0));
+        out.push(bx(x - 0.17, x + 0.17, y0 - 1.0, y0 - 0.25, QZ - COPE, QZ + 1.0));
+    }
+    out
+}
+
+/// Cast-iron bollard: a footing flange, a waisted post and a domed head whose 45-degree flare
+/// prints without support.
+pub fn bollard(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    let r = 1.6;
+    let seg = cfg.seg(32);
+    let foot = cyl(x, y, z - 0.1, 2.1, 0.7, seg);
+    let post = cone(x, y, z + 0.5, r, r * 0.92, 3.4, seg);
+    let flare = hull(&[cyl(x, y, z + 3.8, r * 0.92, 0.01, seg), cyl(x, y, z + 4.4, r * 0.92 + 0.6, 0.6, seg)]);
+    let dome = sphere(r * 0.92 + 0.6, seg).scale(1.0, 1.0, 0.45).translate(x, y, z + 5.0);
+    union(&[foot, post, flare, dome])
+}
+
+/// Rounded rubble stone: hull of five jittered flattened spheres in a box of half-size rx, ry, rz.
+pub fn stone(cfg: &Cfg, cx: f64, cy: f64, cz: f64, rx: f64, ry: f64, rz: f64, rng: &mut Rng, yaw: Option<f64>) -> Manifold {
+    let s = sphere(1.0, cfg.seg(14));
+    let mut pts = Vec::new();
+    for _ in 0..5 {
+        let (a, b, c) = (rx * rng.uniform(0.45, 0.65), ry * rng.uniform(0.45, 0.65), rz * rng.uniform(0.5, 0.7));
+        pts.push(s.scale(a, b, c).translate(
+            rng.uniform(-1.0, 1.0) * (rx - a),
+            rng.uniform(-1.0, 1.0) * (ry - b),
+            rng.uniform(-1.0, 1.0) * (rz - c),
+        ));
+    }
+    let m = hull(&pts);
+    m.rotate(0.0, 0.0, yaw.unwrap_or_else(|| rng.uniform(0.0, 180.0))).translate(cx, cy, cz)
+}
+
+/// Swash line on the water: low rounded ridge through the plan points pts (x, y).
+pub fn wash(cfg: &Cfg, pts: &[[f64; 2]], rw: f64, rh: f64) -> Manifold {
+    let nub = sphere(1.0, cfg.seg(14)).scale(rw / 2.0, rw / 2.0, rh);
+    union(
+        &pts[..pts.len() - 1]
+            .iter()
+            .copied()
+            .zip(pts[1..].iter().copied())
+            .map(|(a, b)| hull(&[nub.translate(a[0], a[1], WATER - 0.05), nub.translate(b[0], b[1], WATER - 0.05)]))
+            .collect::<Vec<_>>(),
+    )
+}
+
+/// n flattened rounded pebbles strewn over x0..x1, y0..y1 on a surface at z, none touching keep.
+pub fn pebbles(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut Rng, keep: &Manifold, n: i64) -> Manifold {
+    let s = sphere(1.0, cfg.seg(16));
+    let (mut out, mut placed) = (Vec::new(), 0);
+    for _ in 0..n * 8 {
+        if placed >= n {
+            break;
+        }
+        let r = rng.uniform(0.9, 1.7) * cfg.pick(1.0, 1.2);
+        let (x, y) = (rng.uniform(x0 + r + 0.6, x1 - r - 0.6), rng.uniform(y0 + r + 0.6, y1 - r - 0.6));
+        let p = s.scale(r, r * rng.uniform(0.6, 0.95), cfg.pick(0.55, 0.75)).rotate(0.0, 0.0, rng.uniform(0.0, 180.0));
+        let p = p.translate(x, y, z - 0.15);
+        if (&p ^ keep).is_empty() {
+            out.push(p);
+            placed += 1;
+        }
+    }
+    union(&out)
+}
+

@@ -301,11 +301,13 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
+| Net Mender | `net_mender` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
+| Smuggler | `smuggler` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -2004,6 +2006,7 @@ Figures tagged `any` are listed once, at the end.
 | Court Jester | `court_jester` | npc | S | assigned |
 | Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dairymaid | `dairymaid` | npc | M | assigned |
 | Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Dressmaker | `dressmaker` | npc | M | assigned |
@@ -2037,6 +2040,7 @@ Figures tagged `any` are listed once, at the end.
 | Merchant | `merchant` | npc | M | assigned |
 | Midwife | `midwife` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
+| Net Mender | `net_mender` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
@@ -2050,21 +2054,26 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
+| Smuggler | `smuggler` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
+| Tanner | `tanner` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
+| Toll Collector | `toll_collector` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Umbrella Maker | `umbrella_maker` | npc | M | assigned |
+| Village Brewer | `village_brewer` | npc | S | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 | Water Carrier | `water_carrier` | npc | M | assigned |
+| Weaver | `weaver` | npc | M | assigned |
 
 ## water
 
@@ -2159,6 +2168,7 @@ Figures tagged `any` are listed once, at the end.
 | Ferryman | `ferryman` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
+| Toll Collector | `toll_collector` | npc | M | assigned |
 
 ## any
 

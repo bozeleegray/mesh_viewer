@@ -25,6 +25,7 @@ use crate::kits::place;
 use crate::kits::place::Union;
 use crate::kits::pose::Joints;
 use crate::kits::prims::Diff;
+use crate::kits::sea;
 use crate::kits::townsfolk;
 use crate::kits::undead;
 use crate::mesh::largest;
@@ -638,44 +639,6 @@ fn line_coil_ops(cfg: &Cfg, center: V3) -> Vec<Op> {
     }
 }
 
-/// Herring gull on the bollard, head turned toward the catch.
-fn gull_ops(cfg: &Cfg, foot: V3) -> Vec<Op> {
-    let l = Local { c: foot, r: rot(0.0, 0.0, -128.0), s: 1.3 };
-    let mut ops = vec![
-        add(l.ell(v(0.0, 0.2, 1.5), v(0.95, 1.65, 0.95), rot(-14.0, 0.0, 0.0)), 0.0),
-        add(l.ball(v(0.0, -1.05, 2.65), v(0.62, 0.72, 0.65)), 0.4),
-        add(Cone(l.p(v(0.0, -1.55, 2.6)), l.p(v(0.0, -2.55, 2.45)), 0.3, cfg.r_feature(0.16)), 0.08),
-        add(l.sphere(v(0.0, -2.45, 2.35), cfg.pick(0.17, 0.26)), 0.05),
-        add(l.cuboid(v(0.0, 2.05, 1.15), v(0.5, 0.9, cfg.pick(0.3, 0.42)), cfg.pick(0.15, 0.2), rot(-12.0, 0.0, 0.0)), 0.15),
-    ]; // hooked bill tip / gonys
-    for s in [-1.0, 1.0] {
-        ops.push(add(
-            l.ell(v(s * 0.78, 0.55, 1.6), v(cfg.pick(0.32, 0.44), 1.85, 0.7), rot(-10.0, 0.0, s * 4.0)),
-            cfg.pick(0.05, 0.3),
-        ));
-        ops.push(add(l.sphere(v(s * 0.5, -1.25, 2.85), 0.15), 0.03));
-        ops.push(add(
-            Cone(l.p(v(s * 0.4, 0.05, 0.9)), l.p(v(s * 0.42, -0.1, -0.05)), cfg.pick(0.3, 0.4), cfg.pick(0.3, 0.4)),
-            0.1,
-        ));
-        ops.push(add(l.cuboid(v(s * 0.42, -0.45, 0.06), v(0.4, 0.55, 0.12), 0.1, M3::ID), 0.05)); // webbed foot
-        if !cfg.fdm {
-            for k2 in 0..3 {
-                ops.push(sub(
-                    Cone(
-                        l.p(v(s * 1.1, 0.0 + 0.5 * k2 as f64, 1.85 - 0.1 * k2 as f64)),
-                        l.p(v(s * 1.0, 1.0 + 0.5 * k2 as f64, 1.3 - 0.1 * k2 as f64)),
-                        0.08,
-                        0.08,
-                    ),
-                    0.03,
-                )); // wing feather edges
-            }
-        }
-    }
-    ops
-}
-
 /// A lidded wicker creel set down on the planks, two tails sticking out from under the lid.
 fn creel_ops(cfg: &Cfg, c: V3) -> Vec<Op> {
     let l = Local { c, r: rot(0.0, 0.0, 25.0), s: 1.0 };
@@ -753,7 +716,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut gops = {
         let mut all: Vec<Op> = dock_ops(cfg, r_top, seed);
         all.extend(bops);
-        all.extend(gull_ops(cfg, perch));
+        all.extend(sea::gull(cfg, perch, -128.0, 1.3));
         all
     };
     gops.extend(creel_ops(cfg, at(5.6, -5.9, DECK - 0.3)));
