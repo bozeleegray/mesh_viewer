@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/merfolk.py",
 #  "items": [
-#   {"id": "detail:merfolk", "name": "Merfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.4, "preview": "dnd-minis/previews/detail/merfolk.jpg", "hp": 11, "armor_class": 11, "challenge": 0.125, "stat_block": "Merfolk (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:merfolk", "name": "Merfolk", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 23.4, "hp": 11, "armor_class": 11, "challenge": 0.125, "stat_block": "Merfolk (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

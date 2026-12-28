@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tikbalang.py",
 #  "items": [
-#   {"id": "detail:tikbalang", "name": "Tikbalang", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/tikbalang.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:tikbalang", "name": "Tikbalang", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

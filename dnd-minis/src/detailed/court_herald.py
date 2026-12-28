@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/court_herald.py",
 #  "items": [
-#   {"id": "detail:court_herald", "name": "Court Herald", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.4, "preview": "dnd-minis/previews/detail/court_herald.jpg", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
+#   {"id": "detail:court_herald", "name": "Court Herald", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.4, "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

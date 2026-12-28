@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/axe_beak.py",
 #  "items": [
-#   {"id": "detail:axe_beak", "name": "Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/axe_beak.jpg", "hp": 19, "armor_class": 11, "challenge": 0.25, "stat_block": "Axe Beak (SRD 5.1)", "engraved": "HP 19",
+#   {"id": "detail:axe_beak", "name": "Axe Beak", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "hp": 19, "armor_class": 11, "challenge": 0.25, "stat_block": "Axe Beak (SRD 5.1)", "engraved": "HP 19",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

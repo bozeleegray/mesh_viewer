@@ -228,7 +228,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dwarf_cleric.py",
 #  "items": [
-#   {"id": "detail:dwarf_cleric", "name": "Dwarf Cleric", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/dwarf_cleric.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:dwarf_cleric", "name": "Dwarf Cleric", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 23.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],

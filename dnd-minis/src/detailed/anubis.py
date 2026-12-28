@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/anubis.py",
 #  "items": [
-#   {"id": "detail:anubis", "name": "Anubis", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/anubis.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:anubis", "name": "Anubis", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

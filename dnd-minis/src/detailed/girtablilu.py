@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/girtablilu.py",
 #  "items": [
-#   {"id": "detail:girtablilu", "name": "Girtablilu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/girtablilu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:girtablilu", "name": "Girtablilu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

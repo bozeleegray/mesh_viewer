@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bean_nighe.py",
 #  "items": [
-#   {"id": "detail:bean_nighe", "name": "Bean-nighe", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "preview": "dnd-minis/previews/detail/bean_nighe.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:bean_nighe", "name": "Bean-nighe", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

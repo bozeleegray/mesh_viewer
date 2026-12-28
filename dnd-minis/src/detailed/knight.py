@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/knight.py",
 #  "items": [
-#   {"id": "detail:knight", "name": "Knight", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/knight.jpg", "hp": 52, "armor_class": 18, "challenge": 3.0, "stat_block": "Knight (SRD 5.1)", "engraved": "HP 52",
+#   {"id": "detail:knight", "name": "Knight", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "hp": 52, "armor_class": 18, "challenge": 3.0, "stat_block": "Knight (SRD 5.1)", "engraved": "HP 52",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["humanoid"],

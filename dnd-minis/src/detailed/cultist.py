@@ -74,7 +74,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cultist.py",
 #  "items": [
-#   {"id": "detail:cultist", "name": "Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/cultist.jpg", "hp": 9, "armor_class": 12, "challenge": 0.125, "stat_block": "Cultist (SRD 5.1)", "engraved": "HP 9",
+#   {"id": "detail:cultist", "name": "Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 9, "armor_class": 12, "challenge": 0.125, "stat_block": "Cultist (SRD 5.1)", "engraved": "HP 9",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

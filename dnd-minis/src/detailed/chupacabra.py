@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/chupacabra.py",
 #  "items": [
-#   {"id": "detail:chupacabra", "name": "Chupacabra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "preview": "dnd-minis/previews/detail/chupacabra.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#   {"id": "detail:chupacabra", "name": "Chupacabra", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 16.0, "hp_note": "Cryptid", "engraved": "Cryptid",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

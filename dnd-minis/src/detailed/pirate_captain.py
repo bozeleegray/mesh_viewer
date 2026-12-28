@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/pirate_captain.py",
 #  "items": [
-#   {"id": "detail:pirate_captain", "name": "Pirate Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/pirate_captain.jpg", "hp": 84, "armor_class": 17, "challenge": 6.0, "stat_block": "Pirate Captain (SRD 5.2)", "engraved": "HP 84",
+#   {"id": "detail:pirate_captain", "name": "Pirate Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 84, "armor_class": 17, "challenge": 6.0, "stat_block": "Pirate Captain (SRD 5.2)", "engraved": "HP 84",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

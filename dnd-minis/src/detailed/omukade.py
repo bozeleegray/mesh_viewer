@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/omukade.py",
 #  "items": [
-#   {"id": "detail:omukade", "name": "Omukade", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.7, "preview": "dnd-minis/previews/detail/omukade.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:omukade", "name": "Omukade", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.7, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

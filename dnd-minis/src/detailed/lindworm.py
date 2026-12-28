@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lindworm.py",
 #  "items": [
-#   {"id": "detail:lindworm", "name": "Lindworm", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "preview": "dnd-minis/previews/detail/lindworm.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:lindworm", "name": "Lindworm", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["dragon"],

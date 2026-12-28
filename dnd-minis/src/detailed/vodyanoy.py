@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/vodyanoy.py",
 #  "items": [
-#   {"id": "detail:vodyanoy", "name": "Vodyanoy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.1, "preview": "dnd-minis/previews/detail/vodyanoy.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:vodyanoy", "name": "Vodyanoy", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 18.1, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

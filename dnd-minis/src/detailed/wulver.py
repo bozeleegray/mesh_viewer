@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wulver.py",
 #  "items": [
-#   {"id": "detail:wulver", "name": "Wulver", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/wulver.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:wulver", "name": "Wulver", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

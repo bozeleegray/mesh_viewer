@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cu_sith.py",
 #  "items": [
-#   {"id": "detail:cu_sith", "name": "Cu-sith", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "preview": "dnd-minis/previews/detail/cu_sith.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:cu_sith", "name": "Cu-sith", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

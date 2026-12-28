@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/berserker.py",
 #  "items": [
-#   {"id": "detail:berserker", "name": "Berserker", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 23.6, "preview": "dnd-minis/previews/detail/berserker.jpg", "hp": 67, "armor_class": 13, "challenge": 2.0, "stat_block": "Berserker (SRD 5.1)", "engraved": "HP 67",
+#   {"id": "detail:berserker", "name": "Berserker", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 23.6, "hp": 67, "armor_class": 13, "challenge": 2.0, "stat_block": "Berserker (SRD 5.1)", "engraved": "HP 67",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

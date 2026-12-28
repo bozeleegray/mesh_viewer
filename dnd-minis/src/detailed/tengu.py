@@ -65,7 +65,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tengu.py",
 #  "items": [
-#   {"id": "detail:tengu", "name": "Tengu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.5, "preview": "dnd-minis/previews/detail/tengu.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:tengu", "name": "Tengu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.5, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["padded"],
 #     "creature_type": ["fey"],

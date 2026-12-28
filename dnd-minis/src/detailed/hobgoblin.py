@@ -123,7 +123,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hobgoblin.py",
 #  "items": [
-#   {"id": "detail:hobgoblin", "name": "Hobgoblin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/hobgoblin.jpg", "hp": 11, "armor_class": 18, "challenge": 0.5, "stat_block": "Hobgoblin (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:hobgoblin", "name": "Hobgoblin", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "hp": 11, "armor_class": 18, "challenge": 0.5, "stat_block": "Hobgoblin (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],

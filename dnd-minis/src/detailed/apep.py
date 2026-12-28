@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/apep.py",
 #  "items": [
-#   {"id": "detail:apep", "name": "Apep", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.5, "preview": "dnd-minis/previews/detail/apep.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:apep", "name": "Apep", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 40.5, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["monstrosity"],

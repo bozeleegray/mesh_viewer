@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ammit.py",
 #  "items": [
-#   {"id": "detail:ammit", "name": "Ammit", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "preview": "dnd-minis/previews/detail/ammit.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:ammit", "name": "Ammit", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 24.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

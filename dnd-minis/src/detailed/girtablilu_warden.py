@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/girtablilu_warden.py",
 #  "items": [
-#   {"id": "detail:girtablilu_warden", "name": "Girtablilu Warden", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/girtablilu_warden.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:girtablilu_warden", "name": "Girtablilu Warden", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 30.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

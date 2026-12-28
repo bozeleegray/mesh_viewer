@@ -218,7 +218,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/human_fighter.py",
 #  "items": [
-#   {"id": "detail:human_fighter", "name": "Human Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/human_fighter.jpg", "hp_note": "Player character", "engraved": "Player character",
+#   {"id": "detail:human_fighter", "name": "Human Fighter", "kind": "hero", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp_note": "Player character", "engraved": "Player character",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],

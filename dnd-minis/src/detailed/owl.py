@@ -31,7 +31,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/owl.py",
 #  "items": [
-#   {"id": "detail:owl", "name": "Owl", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "preview": "dnd-minis/previews/detail/owl.jpg", "hp": 1, "armor_class": 11, "challenge": 0.0, "stat_block": "Owl (SRD 5.1)", "engraved": "HP 1",
+#   {"id": "detail:owl", "name": "Owl", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "hp": 1, "armor_class": 11, "challenge": 0.0, "stat_block": "Owl (SRD 5.1)", "engraved": "HP 1",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

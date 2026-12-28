@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/normal_squirrel.py",
 #  "items": [
-#   {"id": "detail:normal_squirrel", "name": "Normal Squirrel", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.0, "preview": "dnd-minis/previews/detail/normal_squirrel.jpg", "hp": 1, "armor_class": 13, "challenge": 0.0, "stat_block": "Normal Squirrel (Homebrew)", "engraved": "HP 1",
+#   {"id": "detail:normal_squirrel", "name": "Normal Squirrel", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.0, "hp": 1, "armor_class": 13, "challenge": 0.0, "stat_block": "Normal Squirrel (Homebrew)", "engraved": "HP 1",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

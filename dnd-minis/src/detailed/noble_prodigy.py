@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/noble_prodigy.py",
 #  "items": [
-#   {"id": "detail:noble_prodigy", "name": "Noble Prodigy", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/noble_prodigy.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:noble_prodigy", "name": "Noble Prodigy", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

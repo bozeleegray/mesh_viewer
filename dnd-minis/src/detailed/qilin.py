@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/qilin.py",
 #  "items": [
-#   {"id": "detail:qilin", "name": "Qilin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.9, "preview": "dnd-minis/previews/detail/qilin.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:qilin", "name": "Qilin", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 33.9, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

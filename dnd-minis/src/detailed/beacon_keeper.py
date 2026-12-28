@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/beacon_keeper.py",
 #  "items": [
-#   {"id": "detail:beacon_keeper", "name": "Beacon Keeper", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "preview": "dnd-minis/previews/detail/beacon_keeper.jpg", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
+#   {"id": "detail:beacon_keeper", "name": "Beacon Keeper", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

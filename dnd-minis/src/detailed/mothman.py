@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mothman.py",
 #  "items": [
-#   {"id": "detail:mothman", "name": "Mothman", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "preview": "dnd-minis/previews/detail/mothman.jpg", "hp_note": "Cryptid", "engraved": "Cryptid",
+#   {"id": "detail:mothman", "name": "Mothman", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "hp_note": "Cryptid", "engraved": "Cryptid",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
