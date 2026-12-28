@@ -1925,6 +1925,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
 | Beggar | `beggar` | npc | M | assigned |
+| Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
