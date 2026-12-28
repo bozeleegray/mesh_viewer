@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/animated_armor.py",
 #  "items": [
-#   {"id": "detail:animated_armor", "name": "Animated Armor", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "preview": "dnd-minis/previews/detail/animated_armor.jpg", "hp": 33, "armor_class": 18, "challenge": 1.0, "stat_block": "Animated Armor (SRD 5.1)", "engraved": "HP 33",
+#   {"id": "detail:animated_armor", "name": "Animated Armor", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "hp": 33, "armor_class": 18, "challenge": 1.0, "stat_block": "Animated Armor (SRD 5.1)", "engraved": "HP 33",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["construct"],

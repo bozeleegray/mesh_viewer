@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mind_flayer_arcanist.py",
 #  "items": [
-#   {"id": "detail:mind_flayer_arcanist", "name": "Mind Flayer Arcanist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/mind_flayer_arcanist.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:mind_flayer_arcanist", "name": "Mind Flayer Arcanist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["aberration"],

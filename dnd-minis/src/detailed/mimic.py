@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mimic.py",
 #  "items": [
-#   {"id": "detail:mimic", "name": "Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.5, "preview": "dnd-minis/previews/detail/mimic.jpg", "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58",
+#   {"id": "detail:mimic", "name": "Mimic", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 17.5, "hp": 58, "armor_class": 12, "challenge": 2.0, "stat_block": "Mimic (SRD 5.1)", "engraved": "HP 58",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

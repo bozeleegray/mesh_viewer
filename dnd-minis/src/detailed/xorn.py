@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/xorn.py",
 #  "items": [
-#   {"id": "detail:xorn", "name": "Xorn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/xorn.jpg", "hp": 73, "armor_class": 19, "challenge": 5.0, "stat_block": "Xorn (SRD 5.1)", "engraved": "HP 73",
+#   {"id": "detail:xorn", "name": "Xorn", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.0, "hp": 73, "armor_class": 19, "challenge": 5.0, "stat_block": "Xorn (SRD 5.1)", "engraved": "HP 73",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

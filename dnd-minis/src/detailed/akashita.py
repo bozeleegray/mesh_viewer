@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/akashita.py",
 #  "items": [
-#   {"id": "detail:akashita", "name": "Akashita", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.9, "preview": "dnd-minis/previews/detail/akashita.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:akashita", "name": "Akashita", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.9, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

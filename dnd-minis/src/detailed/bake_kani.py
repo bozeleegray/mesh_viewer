@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bake_kani.py",
 #  "items": [
-#   {"id": "detail:bake_kani", "name": "Bake-kani", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.7, "preview": "dnd-minis/previews/detail/bake_kani.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:bake_kani", "name": "Bake-kani", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.7, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

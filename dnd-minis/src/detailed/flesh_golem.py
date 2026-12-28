@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/flesh_golem.py",
 #  "items": [
-#   {"id": "detail:flesh_golem", "name": "Flesh Golem", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "preview": "dnd-minis/previews/detail/flesh_golem.jpg", "hp": 93, "armor_class": 9, "challenge": 5.0, "stat_block": "Flesh Golem (SRD 5.1)", "engraved": "HP 93",
+#   {"id": "detail:flesh_golem", "name": "Flesh Golem", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 25.0, "hp": 93, "armor_class": 9, "challenge": 5.0, "stat_block": "Flesh Golem (SRD 5.1)", "engraved": "HP 93",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

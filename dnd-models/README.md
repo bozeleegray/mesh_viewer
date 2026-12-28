@@ -39,7 +39,7 @@ A Rust model is part of the program: users get it with a new version of Mesh Vie
 Start with the tool; for figures it does the mechanical part of each step:
 
     python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
-    python3 dnd-models/port.py reduce KEY     # shortens the Python file
+    python3 dnd-models/port.py reduce KEY     # shortens the Python file (--keep-used: keeps the helpers other files import)
     python3 dnd-models/port.py check KEY ...  # step 4 and 5
 
 1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
@@ -61,6 +61,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
+       python3 dnd-models/compare_port.py detailed.KEY --pieces 12     # lists the largest differences and where they are
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
 
    Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
@@ -132,10 +133,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | gilled caps, toadstools growing out of a surface, bracket fungi, a cavern floor; a goblin's head that winces or stares | `kits::fungus`; `kits::goblin` |
 | a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
+| a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
+| arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
+| `CubicSpline` through points, a cloth with a sunk pattern, a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai`: `Cubic::through`, `Cloth::embossed`, `grip` |
+| `boulder` of random planes; `_crack` along a surface; `_skull` of `skeleton_mage.py`; a helmet with a nasal; `distance_transform_edt` | `kits::sculpt::boulder`; `kits::elemental::crack`; `kits::undead::speaking_skull`; `kits::pose::nasal_helm`; `kits::monster::num::distance_transform` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
-(`kits::common::nearest` looks at every point), Gaussian filter, distance transform.
+(`kits::common::nearest` looks at every point), Gaussian filter.
 
 **Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
 `headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when

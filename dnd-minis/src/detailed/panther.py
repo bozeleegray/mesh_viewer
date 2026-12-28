@@ -133,7 +133,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/panther.py",
 #  "items": [
-#   {"id": "detail:panther", "name": "Panther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "preview": "dnd-minis/previews/detail/panther.jpg", "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Panther (SRD 5.1)", "engraved": "HP 13",
+#   {"id": "detail:panther", "name": "Panther", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Panther (SRD 5.1)", "engraved": "HP 13",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

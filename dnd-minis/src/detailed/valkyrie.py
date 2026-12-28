@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/valkyrie.py",
 #  "items": [
-#   {"id": "detail:valkyrie", "name": "Valkyrie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.7, "preview": "dnd-minis/previews/detail/valkyrie.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:valkyrie", "name": "Valkyrie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.7, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["mail"],
 #     "creature_type": ["celestial"],

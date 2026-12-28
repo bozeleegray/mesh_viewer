@@ -217,7 +217,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wolf.py",
 #  "items": [
-#   {"id": "detail:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/wolf.jpg", "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)", "engraved": "HP 11",
+#   {"id": "detail:wolf", "name": "Wolf", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp": 11, "armor_class": 13, "challenge": 0.25, "stat_block": "Wolf (SRD 5.1)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

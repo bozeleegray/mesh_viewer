@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/dao.py",
 #  "items": [
-#   {"id": "detail:dao", "name": "Dao", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "preview": "dnd-minis/previews/detail/dao.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:dao", "name": "Dao", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

@@ -156,7 +156,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_frog.py",
 #  "items": [
-#   {"id": "detail:giant_frog", "name": "Giant Frog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 11.8, "preview": "dnd-minis/previews/detail/giant_frog.jpg", "hp": 18, "armor_class": 11, "challenge": 0.25, "stat_block": "Giant Frog (SRD 5.1)", "engraved": "HP 18",
+#   {"id": "detail:giant_frog", "name": "Giant Frog", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 11.8, "hp": 18, "armor_class": 11, "challenge": 0.25, "stat_block": "Giant Frog (SRD 5.1)", "engraved": "HP 18",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

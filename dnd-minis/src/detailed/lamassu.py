@@ -97,7 +97,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lamassu.py",
 #  "items": [
-#   {"id": "detail:lamassu", "name": "Lamassu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/lamassu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:lamassu", "name": "Lamassu", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

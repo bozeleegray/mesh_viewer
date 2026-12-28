@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/homunculus.py",
 #  "items": [
-#   {"id": "detail:homunculus", "name": "Homunculus", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "preview": "dnd-minis/previews/detail/homunculus.jpg", "hp": 5, "armor_class": 13, "challenge": 0.0, "stat_block": "Homunculus (SRD 5.1)", "engraved": "HP 5",
+#   {"id": "detail:homunculus", "name": "Homunculus", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.0, "hp": 5, "armor_class": 13, "challenge": 0.0, "stat_block": "Homunculus (SRD 5.1)", "engraved": "HP 5",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

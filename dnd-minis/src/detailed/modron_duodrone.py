@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/modron_duodrone.py",
 #  "items": [
-#   {"id": "detail:modron_duodrone", "name": "Modron Duodrone", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.4, "preview": "dnd-minis/previews/detail/modron_duodrone.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:modron_duodrone", "name": "Modron Duodrone", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.4, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["construct"],

@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/pixiu.py",
 #  "items": [
-#   {"id": "detail:pixiu", "name": "Pixiu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/pixiu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:pixiu", "name": "Pixiu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["celestial"],

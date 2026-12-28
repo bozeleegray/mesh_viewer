@@ -44,7 +44,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gladiator.py",
 #  "items": [
-#   {"id": "detail:gladiator", "name": "Gladiator", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "preview": "dnd-minis/previews/detail/gladiator.jpg", "hp": 112, "armor_class": 16, "challenge": 5.0, "stat_block": "Gladiator (SRD 5.1)", "engraved": "HP 112",
+#   {"id": "detail:gladiator", "name": "Gladiator", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 30.0, "hp": 112, "armor_class": 16, "challenge": 5.0, "stat_block": "Gladiator (SRD 5.1)", "engraved": "HP 112",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],

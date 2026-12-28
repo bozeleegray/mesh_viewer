@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/awakened_shrub.py",
 #  "items": [
-#   {"id": "detail:awakened_shrub", "name": "Awakened Shrub", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.2, "preview": "dnd-minis/previews/detail/awakened_shrub.jpg", "hp": 10, "armor_class": 9, "challenge": 0.0, "stat_block": "Awakened Shrub (SRD 5.1)", "engraved": "HP 10",
+#   {"id": "detail:awakened_shrub", "name": "Awakened Shrub", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.2, "hp": 10, "armor_class": 9, "challenge": 0.0, "stat_block": "Awakened Shrub (SRD 5.1)", "engraved": "HP 10",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

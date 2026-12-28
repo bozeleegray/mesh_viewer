@@ -129,7 +129,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/lion.py",
 #  "items": [
-#   {"id": "detail:lion", "name": "Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/lion.jpg", "hp": 26, "armor_class": 12, "challenge": 1.0, "stat_block": "Lion (SRD 5.1)", "engraved": "HP 26",
+#   {"id": "detail:lion", "name": "Lion", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 22.0, "hp": 26, "armor_class": 12, "challenge": 1.0, "stat_block": "Lion (SRD 5.1)", "engraved": "HP 26",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mastiff.py",
 #  "items": [
-#   {"id": "detail:mastiff", "name": "Mastiff", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "preview": "dnd-minis/previews/detail/mastiff.jpg", "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Mastiff (SRD 5.1)", "engraved": "HP 5",
+#   {"id": "detail:mastiff", "name": "Mastiff", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 15.0, "hp": 5, "armor_class": 12, "challenge": 0.125, "stat_block": "Mastiff (SRD 5.1)", "engraved": "HP 5",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/invisible_stalker.py",
 #  "items": [
-#   {"id": "detail:invisible_stalker", "name": "Invisible Stalker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.1, "preview": "dnd-minis/previews/detail/invisible_stalker.jpg", "hp": 104, "armor_class": 14, "challenge": 6.0, "stat_block": "Invisible Stalker (SRD 5.1)", "engraved": "HP 104",
+#   {"id": "detail:invisible_stalker", "name": "Invisible Stalker", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.1, "hp": 104, "armor_class": 14, "challenge": 6.0, "stat_block": "Invisible Stalker (SRD 5.1)", "engraved": "HP 104",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],

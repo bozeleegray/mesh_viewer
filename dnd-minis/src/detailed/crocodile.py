@@ -49,7 +49,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/crocodile.py",
 #  "items": [
-#   {"id": "detail:crocodile", "name": "Crocodile", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 10.0, "preview": "dnd-minis/previews/detail/crocodile.jpg", "hp": 19, "armor_class": 12, "challenge": 0.5, "stat_block": "Crocodile (SRD 5.1)", "engraved": "HP 19",
+#   {"id": "detail:crocodile", "name": "Crocodile", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 10.0, "hp": 19, "armor_class": 12, "challenge": 0.5, "stat_block": "Crocodile (SRD 5.1)", "engraved": "HP 19",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

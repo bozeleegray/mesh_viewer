@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/colossus.py",
 #  "items": [
-#   {"id": "detail:colossus", "name": "Colossus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.0, "preview": "dnd-minis/previews/detail/colossus.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:colossus", "name": "Colossus", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.0, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

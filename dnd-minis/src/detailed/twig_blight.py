@@ -97,7 +97,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/twig_blight.py",
 #  "items": [
-#   {"id": "detail:twig_blight", "name": "Twig Blight", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.7, "preview": "dnd-minis/previews/detail/twig_blight.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:twig_blight", "name": "Twig Blight", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 23.7, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["plant"],

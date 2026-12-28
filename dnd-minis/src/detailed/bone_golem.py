@@ -69,7 +69,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bone_golem.py",
 #  "items": [
-#   {"id": "detail:bone_golem", "name": "Bone Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.4, "preview": "dnd-minis/previews/detail/bone_golem.jpg", "hp_note": "Construct", "engraved": "Construct",
+#   {"id": "detail:bone_golem", "name": "Bone Golem", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.4, "hp_note": "Construct", "engraved": "Construct",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],

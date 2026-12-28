@@ -155,7 +155,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/minotaur.py",
 #  "items": [
-#   {"id": "detail:minotaur", "name": "Minotaur", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "preview": "dnd-minis/previews/detail/minotaur.jpg", "hp": 76, "armor_class": 14, "challenge": 3.0, "stat_block": "Minotaur (SRD 5.1)", "engraved": "HP 76",
+#   {"id": "detail:minotaur", "name": "Minotaur", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 52.0, "hp": 76, "armor_class": 14, "challenge": 3.0, "stat_block": "Minotaur (SRD 5.1)", "engraved": "HP 76",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

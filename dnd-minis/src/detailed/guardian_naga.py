@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/guardian_naga.py",
 #  "items": [
-#   {"id": "detail:guardian_naga", "name": "Guardian Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 41.4, "preview": "dnd-minis/previews/detail/guardian_naga.jpg", "hp": 127, "armor_class": 18, "challenge": 10.0, "stat_block": "Guardian Naga (SRD 5.1)", "engraved": "HP 127",
+#   {"id": "detail:guardian_naga", "name": "Guardian Naga", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 41.4, "hp": 127, "armor_class": 18, "challenge": 10.0, "stat_block": "Guardian Naga (SRD 5.1)", "engraved": "HP 127",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],

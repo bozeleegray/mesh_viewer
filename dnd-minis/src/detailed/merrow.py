@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/merrow.py",
 #  "items": [
-#   {"id": "detail:merrow", "name": "Merrow", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/merrow.jpg", "hp": 45, "armor_class": 13, "challenge": 2.0, "stat_block": "Merrow (SRD 5.1)", "engraved": "HP 45",
+#   {"id": "detail:merrow", "name": "Merrow", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp": 45, "armor_class": 13, "challenge": 2.0, "stat_block": "Merrow (SRD 5.1)", "engraved": "HP 45",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
