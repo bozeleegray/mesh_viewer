@@ -276,9 +276,9 @@ mod tests {
     }
 
     /// Every model builds for resin and FDM; a figure is one solid standing on z = 0. Slow without --release.
-    #[test]
-    fn every_model_builds() {
-        for (key, _) in models::MODELS {
+    /// Builds every fourth model from number `part` on, at draft, for resin and FDM.
+    fn models_build(part: usize) {
+        for (key, _) in models::MODELS.iter().skip(part).step_by(4) {
             for fdm in [false, true] {
                 let b = build(key, &Cfg { draft: true, fdm, ..Cfg::default() }).unwrap_or_else(|e| panic!("{key}: {e}"));
                 if let [("", m)] = &b.pieces[..] {
@@ -287,5 +287,23 @@ mod tests {
                 }
             }
         }
+    }
+
+    // four tests, so that they run at the same time
+    #[test]
+    fn every_model_builds_1_of_4() {
+        models_build(0);
+    }
+    #[test]
+    fn every_model_builds_2_of_4() {
+        models_build(1);
+    }
+    #[test]
+    fn every_model_builds_3_of_4() {
+        models_build(2);
+    }
+    #[test]
+    fn every_model_builds_4_of_4() {
+        models_build(3);
     }
 }

@@ -247,7 +247,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut s = lion_stance(g);
     s.head = v(0.25, -8.1, g + 20.3);
     s.head_r = rot(14.0, 0.0, 10.0);
-    let fig = stalking(fine, SEED, &s, head(fine, s.head, s.head_r, g), |f| {
+    let (fig, _) = stalking(fine, SEED, &s, head(fine, s.head, s.head_r, g), |f| {
         scutes(fine, f, g);
         markings(fine, f, g);
         f.apply_ops(&leash(fine, g));

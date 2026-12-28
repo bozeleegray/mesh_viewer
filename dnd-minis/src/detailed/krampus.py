@@ -18,7 +18,11 @@ Folklore creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
 """
+import numpy as np
+
 from detailkit import rustmodel
+from detailkit.sdf import Ellipsoid
+from detailed.canine import _n
 
 META = {"name": "Krampus", "diam": 25.0, "size": "M", "height": 22.1, "color": (118, 88, 70)}
 TAGS = {"category": "monster", "race": "krampus", "creature_type": "fiend", "role": "brute",
@@ -26,6 +30,21 @@ TAGS = {"category": "monster", "race": "krampus", "creature_type": "fiend", "rol
         "features": ["horns", "fur", "goat legs", "hooves", "long tongue", "fangs", "claws", "beard", "captive child", "snow"],
         "pose": "stalking through snow, switch raised"}
 INFO = {}
+
+
+def _seg(a, b, r):
+    return Ellipsoid((a + b) / 2, (r, r, float(np.linalg.norm(b - a)) * 0.5), _along(b - a))
+
+
+def _along(d):
+    d = _n(d)
+    u = _n(np.cross(d, (0.3, 1.0, 0.2) if abs(d[2]) > 0.5 else (0.0, 0.0, 1.0)))
+    return np.stack([u, np.cross(d, u), d], 1)
+
+
+def _seg_dist(V, a, b):
+    t = np.clip((V - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+    return np.linalg.norm(V - a - t[:, None] * (b - a), axis=1)
 
 
 def build():
@@ -40,7 +59,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/krampus.py",
 #  "items": [
-#   {"id": "detail:krampus", "name": "Krampus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.1, "preview": "dnd-minis/previews/detail/krampus.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:krampus", "name": "Krampus", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.1, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

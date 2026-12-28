@@ -1,7 +1,13 @@
 //! Limbs, chains and flat blades that many figures use: from `detailed/young_dragon.py`, `gray_ooze.py`, `canine.py`.
-use crate::geom::{basis, interp, linspace, M3, V3, v};
+use crate::geom::{M3, V3, basis, interp, linspace, v};
 use crate::kits::undead::spline;
-use crate::sdf::{Cone, Ellipsoid, Op, Prim, Tube, add};
+use crate::sdf::{Cone, Ellipsoid, Local, Op, Prim, Tube, add};
+
+/// `limb` in the frame ll: points and radii are local, and no radius falls below r_min.
+pub fn limb_in(ll: &Local, pts: &[V3], rs: &[f64], n: usize, r_min: f64) -> Tube {
+    let pts = pts.iter().map(|&q| ll.p(q)).collect::<Vec<_>>();
+    limb(&pts, &rs.iter().map(|r| (r * ll.s).max(r_min)).collect::<Vec<_>>(), n)
+}
 
 /// Seamless limb: a curve through the joints, the radius eased from joint to joint (`_limb`, `limb_tube`).
 pub fn limb(joints: &[V3], radii: &[f64], n: usize) -> Tube {

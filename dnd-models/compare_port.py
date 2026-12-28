@@ -5,7 +5,8 @@
     python3 dnd-models/compare_port.py village.bakery:bakery
 
 Builds MODULE[:FUNCTION] (default function: build) from the working tree and from the revision --rev, which must still
-hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs."""
+hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
+and lists the largest differences."""
 import argparse
 import io
 import os
@@ -60,14 +61,15 @@ def main():
     for name, old in before.items():
         new = after[name]
         box = np.abs(np.subtract(old.bounding_box(), new.bounding_box())).max()
-        diff = ((old - new).volume() + (new - old).volume()) / old.volume()
-        bad |= bool(box > 0.1 or diff > 0.01)
-        where = ""
-        if box > 0.1 or diff > 0.003:  # the largest pieces, with their middle: + only in the new one, - only in the old one
-            parts = sorted(((q.volume(), sign, q.bounding_box()) for sign, m in (("-", old - new), ("+", new - old)) for q in m.decompose()), key=lambda q: -q[0])
-            where = "; " + ", ".join(f"{s}{v:.2f} at ({(b[0] + b[3]) / 2:.1f}, {(b[1] + b[4]) / 2:.1f}, {(b[2] + b[5]) / 2:.1f})" for v, s, b in parts[:5])
+        only = {"original": old - new, "port": new - old}
+        diff = sum(m.volume() for m in only.values()) / old.volume()
+        wrong = bool(box > 0.1 or diff > 0.01)
+        bad |= wrong
         print(f"{name}: triangles {old.num_tri()} -> {new.num_tri()}, volume {old.volume():.2f} -> {new.volume():.2f} mm3, "
-              f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %{where}")
+              f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %")
+        parts = [(q.volume(), where, q.bounding_box()) for where, m in only.items() for q in m.decompose()] if wrong else []
+        for volume, where, b in sorted(parts, reverse=True)[:8]:  # where to look for the mistake
+            print(f"  only in the {where}: {volume:.2f} mm3 at " + " ".join(f"{x:.1f}..{y:.1f}" for x, y in zip(b[:3], b[3:])))
     return int(bad)
 
 

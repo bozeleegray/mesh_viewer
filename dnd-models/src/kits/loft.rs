@@ -1,9 +1,9 @@
 //! Lofted bodies, cords, muscles and hair locks (`detailed/loft.py`), and the gripping fist, ground relief and finish of
 //! figures built from them (`detailed/figkit.py`).
 use crate::bases::{base_dims, bevel_base};
-use crate::geom::{basis, linspace, tangents, v, M3, UP, V3};
+use crate::geom::{M3, UP, V3, basis, linspace, tangents, v};
 use crate::mesh::largest;
-use crate::sdf::{add, Cone, Ellipsoid, Field, Func, Op, Prim};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, add};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -24,6 +24,7 @@ pub struct Station {
     pub r: V3,
 }
 
+#[derive(Clone)]
 /// Tube round a smooth center line with an egg-shaped section, closed by round caps.
 pub struct Loft {
     /// Center, side, up, tangent.
@@ -54,7 +55,8 @@ impl Loft {
         let at = |u: f64, k: usize| {
             let (i, t) = (u as usize, u.fract());
             let [a, b, c, d] = [0, 1, 2, 3].map(|j| row(i + j, k));
-            (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t)) * 0.5
+            (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t))
+                * 0.5
         };
         let u: Vec<f64> = linspace(0.0, (m - 1) as f64 - 1e-9, n).collect();
         let c: Vec<V3> = u.iter().map(|&u| at(u, 0)).collect();
@@ -88,6 +90,16 @@ impl Loft {
             add(Loft { line: self.line[i..j].to_vec(), size: self.size[i..j].to_vec(), ..self }, 0.0)
         };
         (0..n - 1).step_by(m).map(run).collect()
+    }
+    /// The same line with its 'above' turned to `up(i, above at i - 1)` at sample i.
+    pub fn roll(mut self, up: impl Fn(usize, V3) -> V3) -> Loft {
+        let mut last = V3::default();
+        for (i, [_, s, u, t]) in self.line.iter_mut().enumerate() {
+            let w = up(i, last);
+            *u = (w - *t * w.dot(*t)).unit();
+            (*s, last) = (t.cross(*u), *u);
+        }
+        self
     }
     /// The station at t in 0..1.
     pub fn station(&self, t: f64) -> Station {
@@ -140,11 +152,7 @@ impl Prim for Loft {
         let k0 = v(s / ra, u / rb, q / rc).len();
         let k1 = v(s / (ra * ra), u / (rb * rb), q / (rc * rc)).len() + 1e-6;
         // on the axis k0 (k0 - 1) / k1 tends to 0: use the smaller radius there
-        if k0 < 0.25 {
-            -0.75 * ra.min(rb)
-        } else {
-            k0 * (k0 - 1.0) / k1
-        }
+        if k0 < 0.25 { -0.75 * ra.min(rb) } else { k0 * (k0 - 1.0) / k1 }
     }
 }
 
@@ -153,6 +161,29 @@ pub fn cord(pts: &[V3], rs: &[f64]) -> Loft {
     assert_eq!(pts.len(), rs.len());
     let rows: Vec<Row> = pts.iter().zip(rs).map(|(&p, &r)| round(p, r)).collect();
     Loft::free(&rows, 2 * pts.len()).cap(1.0)
+}
+
+/// Catmull-Rom curve through the points in n samples.
+pub fn curve(pts: &[V3], n: usize) -> Vec<V3> {
+    let m = pts.len();
+    let p = [&[pts[0] * 2.0 - pts[1]], pts, &[pts[m - 1] * 2.0 - pts[m - 2]]].concat();
+    let at = |u: f64| {
+        let (i, t) = (u as usize, u.fract());
+        let [a, b, c, d] = [0, 1, 2, 3].map(|k| p[i + k]);
+        (b * 2.0 + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * t * t + (b * 3.0 - a - c * 3.0 + d) * t.powi(3)) * 0.5
+    };
+    linspace(0.0, (m - 1) as f64 - 1e-9, n).map(at).collect()
+}
+
+/// Flat vane of a feather from p0 to p1, half width w across `side`, half thickness th, bowed by sag along nrm.
+#[allow(clippy::too_many_arguments)]
+pub fn vane(p0: V3, p1: V3, w: f64, side: V3, th: f64, sag: f64, nrm: V3, tip: f64, n: usize) -> Loft {
+    let row = |t: f64| {
+        let end = if t < 0.75 { 1.0 } else { 1.0 - (1.0 - tip) * ((t - 0.75) / 0.25).powi(2) };
+        let q = (w * (0.6 + 0.4 * (t / 0.3).min(1.0)) * end).max(th);
+        (p0 + (p1 - p0) * t + nrm * (sag * 4.0 * t * (1.0 - t)), th * (1.0 - 0.15 * t), q, q)
+    };
+    Loft::new(&linspace(0.0, 1.0, 7).map(row).collect::<Vec<_>>(), side, n).blade(0.0)
 }
 
 /// Muscle belly between two points: an ellipsoid along a-b, ra wide and rb deep, its half length `k0` of the distance.
@@ -206,7 +237,8 @@ pub fn grip(cfg: &Cfg, f: &mut Field, c: V3, axis: V3, back: V3, rh: f64, s: f64
         }
     }
     let z = 1.75 * s;
-    let thumb = [pt(-20.0, z * 0.6, r + 0.2 * s), pt(-75.0, z * 0.95, r), pt(-135.0, z * 0.85, r), pt(-180.0, z * 0.7, r + 0.35 * s)];
+    let thumb =
+        [pt(-20.0, z * 0.6, r + 0.2 * s), pt(-75.0, z * 0.95, r), pt(-135.0, z * 0.85, r), pt(-180.0, z * 0.7, r + 0.35 * s)];
     f.add(cord(&thumb, &[0.8 * s, 0.75 * s, 0.68 * s, 0.6 * s]), 0.12);
     c + back * (rh + s)
 }

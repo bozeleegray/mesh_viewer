@@ -244,7 +244,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         (e, wr) = two_bone(sh, c - f * 1.2 + out * (rh + 0.25), 4.7, 4.3, v(-0.12, -0.5, -1.0));
         f = (wr - e).unit();
     }
-    o.extend(sleeved(cfg, sh, e, wr));
+    o.extend(sleeved(cfg, sh, e, wr, 1.0));
     o.extend(grip(cfg, c, axis, out, rh, 1.0, -1.0));
     o.push(add(Cone(c - tip * 3.0, c + tip * 3.6, rh * 0.9, rh), 0.03));
     o.push(add(hoop(c + tip * 3.5, tip, rh, cfg.pick(0.2, 0.28)), 0.04));
@@ -257,32 +257,9 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     let c = on(cfg, -3.3, 4.6, cfg.pick(0.45, 0.4));
     let fwd = u.dir(0.12, 1.0, -0.25);
     let (e, wr) = two_bone(sh, c - fwd * 1.35 + palm * -0.35, 4.7, 4.3, v(0.0, 0.5, -1.0));
-    o.extend(sleeved(cfg, sh, e, wr));
+    o.extend(sleeved(cfg, sh, e, wr, 1.0));
     o.push(add(Cone(wr, c - fwd * 0.3, 0.6, 0.5), 0.15));
     o.extend(open_hand(cfg, c, fwd, palm, 1.0, 0.25, 0.32, true));
-    o
-}
-
-/// Arm with the sleeve tied up above the elbow, the forearm bare.
-fn sleeved(cfg: &Cfg, sh: V3, e: V3, w: V3) -> Vec<Op> {
-    let d = (e - sh).unit();
-    let c = mix(sh, e, 0.72);
-    let mut o = vec![
-        add(union![0.6; Sphere(sh, 1.42), Cone(sh, c, 1.4, 1.55)], 0.3),
-        add(Cone(c, e, 0.95, 0.88), 0.1),
-        add(union![0.4; Cone(e, w, 0.86, 0.62), Ellipsoid(mix(e, w, 0.3), v(0.95, 0.95, 1.5), basis(w - e, UP))], 0.2),
-        add(hoop(c + d * 0.12, d, 1.32, cfg.pick(0.34, 0.45)), 0.08),
-    ];
-    // the bunched cloth hangs a little and falls in rolls
-    let m = basis(d, UP * -1.0);
-    o.push(add(Ellipsoid(c + m.0[1] * 0.75 - d * 0.5, v(1.0, 1.1, 1.1), m), 0.4));
-    for (t, tilt) in [(0.18, 0.35), (0.42, -0.35)] {
-        let line: Vec<V3> = linspace(-130.0, 130.0, 8).map(|x: f64| {
-            let (n, c) = x.to_radians().sin_cos();
-            mix(sh, e, t) + (m.0[0] * n - m.0[1] * c) * 1.4 + d * (tilt * n)
-        }).collect();
-        o.push(add(curve(&line, &[0.2, cfg.pick(0.34, 0.42), 0.2]), 0.22));
-    }
     o
 }
 

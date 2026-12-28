@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nightmare.py",
 #  "items": [
-#   {"id": "detail:nightmare", "name": "Nightmare", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "preview": "dnd-minis/previews/detail/nightmare.jpg", "hp": 68, "armor_class": 13, "challenge": 3.0, "stat_block": "Nightmare (SRD 5.1)", "engraved": "HP 68",
+#   {"id": "detail:nightmare", "name": "Nightmare", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.0, "hp": 68, "armor_class": 13, "challenge": 3.0, "stat_block": "Nightmare (SRD 5.1)", "engraved": "HP 68",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

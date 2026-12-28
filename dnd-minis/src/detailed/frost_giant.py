@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/frost_giant.py",
 #  "items": [
-#   {"id": "detail:frost_giant", "name": "Frost Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/frost_giant.jpg", "hp": 149, "armor_class": 15, "challenge": 8.0, "stat_block": "Frost Giant (SRD 5.2)", "engraved": "HP 149",
+#   {"id": "detail:frost_giant", "name": "Frost Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp": 149, "armor_class": 15, "challenge": 8.0, "stat_block": "Frost Giant (SRD 5.2)", "engraved": "HP 149",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["giant"],

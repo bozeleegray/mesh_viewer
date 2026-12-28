@@ -101,12 +101,27 @@ pub fn crystal(base: V3, d: V3, len: f64, r: f64, tip: f64, spin: f64) -> impl P
 
 /// n crystals that splay out from `base` around `normal`; lengths and apothems between the given limits.
 pub fn crystal_cluster(cfg: &Cfg, base: V3, normal: V3, rng: &mut Rng, n: usize, len: (f64, f64), r: (f64, f64)) -> Vec<Op> {
+    crystal_cluster_spread(cfg, base, normal, rng, n, len, r, 28.0)
+}
+
+/// `crystal_cluster` that leans out by up to `spread` degrees.
+#[allow(clippy::too_many_arguments)]
+pub fn crystal_cluster_spread(
+    cfg: &Cfg,
+    base: V3,
+    normal: V3,
+    rng: &mut Rng,
+    n: usize,
+    len: (f64, f64),
+    r: (f64, f64),
+    spread: f64,
+) -> Vec<Op> {
     let nrm = normal.unit();
     let (a, b, _) = frame(nrm, UP);
     let mut ops = Vec::new();
     for i in 0..n {
         let turn = TAU * (i as f64 / n as f64) + rng.uniform(-0.4, 0.4);
-        let tilt = (28.0 * if i == 0 { 0.3 } else { rng.uniform(0.6, 1.0) }).to_radians();
+        let tilt = (spread * if i == 0 { 0.3 } else { rng.uniform(0.6, 1.0) }).to_radians();
         let d = (nrm * tilt.cos() + (a * turn.cos() + b * turn.sin()) * tilt.sin()).unit();
         let ln = rng.uniform(len.0, len.1) * if i == 0 { 1.25 } else { 1.0 };
         let rr = rng.uniform(r.0, r.1).max(cfg.min_feature() * 0.8);
@@ -222,6 +237,18 @@ impl<W: Fn(f64) -> f64 + Send + Sync> Prim for CurlSheet<W> {
         }
         let (dx, r) = (x.abs() - (self.half)(u), self.r);
         0.9 * if best + r > 0.0 && dx + r > 0.0 { (best + r).hypot(dx + r) - r } else { best.max(dx) }
+    }
+}
+
+/// A crack cut along the surface, through the points seen from `center` in the directions `dirs`.
+pub fn crack(f: &mut Field, center: V3, dirs: &[V3], r: f64, k: f64) {
+    let ways = dirs.windows(2).flat_map(|w| (0..7).map(|i| w[0].lerp(w[1], i as f64 / 7.0).unit()));
+    let p: Vec<V3> = ways.filter_map(|d| f.surface_point(center, d, 14.0)).collect();
+    for (i, w) in p.windows(2).enumerate() {
+        if (w[1] - w[0]).len() < 2.0 {
+            let s = (PI * (i as f64 + 0.6) / p.len() as f64).sin().sqrt();
+            f.sub(Cone(w[0], w[1], r * s, r * s), k);
+        }
     }
 }
 

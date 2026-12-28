@@ -223,6 +223,11 @@ pub fn litter(cfg: &Cfg, h: f64, seed: u64) -> Vec<Op> {
     ops
 }
 
+/// Center of an eye of `head_ops` in the head's own coordinates (sx: 1 left, -1 right).
+pub fn eye(sx: f64) -> V3 {
+    v(sx * 0.68, -1.32, 0.2)
+}
+
 /// Short, broad snarling cat head (local -Y forward, +X the figure's left).
 /// Returns (body ops, detail ops, ear ops).
 pub fn head_ops(cfg: &Cfg, cc: V3, r: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>) {
@@ -269,7 +274,7 @@ pub fn head_ops(cfg: &Cfg, cc: V3, r: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Ve
     }
     for sx in [-1.0, 1.0] {
         let sl = rot(0.0, -sx * 12.0, 0.0);
-        let ec = v(sx * 0.68, -1.32, 0.2);
+        let ec = eye(sx);
         det.push(sub(e(v(ec[0], ec[1] - 0.08, ec[2]), v(0.46, 0.28, 0.28), sl), 0.08 * s)); // almond socket
         det.push(add(Sphere(p(ec), 0.32 * s), 0.03 * s)); // eyeball, forward-facing
         det.push(add(e(v(ec[0], ec[1] - 0.15, ec[2] + 0.25), v(0.44, 0.22, 0.12), sl), 0.06 * s)); // upper lid, lowered

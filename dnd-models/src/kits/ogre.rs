@@ -1,9 +1,11 @@
-//! Parts of the Ogre (`ogre.py`) that other giants share: its head and its grip.
+//! Parts of the Ogre (`ogre.py`) that other giants share: its head, limbs, hands and body hair.
 use crate::Cfg;
-use crate::geom::{M3, V3, basis, frame, linspace, rot, v};
+use crate::geom::{M3, UP, V3, basis, frame, linspace, rot, v};
 use crate::kits::bones;
 use crate::kits::common::arange;
-use crate::sdf::{Cone, Ellipsoid, Op, Sphere, add, sub};
+use crate::rng::Rng;
+use crate::sdf::{Cone, Ellipsoid, Field, Op, Sphere, add, sub};
+use std::f64::consts::PI;
 
 /// Big, fleshy human-shaped ear set low beside the jaw hinge: a thick shell tilted back, a rolled
 /// helix rim, the antihelix ridge inside it, a hollow concha, a tragus and a heavy hanging lobe, the
@@ -184,4 +186,105 @@ pub fn grip(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, wrist: Option<V3>, thu
         ops.push(add(Ellipsoid(t2 - vv * 0.45, v(0.45, 0.2, 0.5), basis(-vv, w)), 0.05)); // thumbnail
     }
     ops
+}
+
+/// Ellipsoid on the way from a to b (at the fraction t, moved by `off`), its radii: to the side, to the front, along it.
+fn seg_ell(a: V3, b: V3, t: f64, radii: V3, off: V3) -> Ellipsoid {
+    let (u, vv, w) = frame(b - a, v(0.0, -1.0, 0.0).perp((b - a).unit()));
+    Ellipsoid(a + (b - a) * t + off, radii, M3([u, vv, w]))
+}
+
+/// Heavy arm through shoulder, elbow and wrist.
+pub fn arm([s, e, w]: [V3; 3], sx: f64) -> Vec<Op> {
+    let (ua, fa) = (e - s, w - e);
+    let (front, side) = (v(0.0, -1.0, 0.0), v(sx, 0.0, 0.0));
+    let (fr_u, out_u, fr_f, out_f) = (front.perp(ua.unit()), side.perp(ua.unit()), front.perp(fa.unit()), side.perp(fa.unit()));
+    let upper = |t: f64, radii: V3, off: V3| seg_ell(s, e, t, radii, off);
+    let fore = |t: f64, radii: V3, off: V3| seg_ell(e, w, t, radii, off);
+    vec![
+        add(Cone(s, e, 2.9, 2.0), 1.0),
+        add(Sphere(e, 1.85), 0.6),
+        add(Cone(e, w, 2.1, 1.45), 0.8),
+        add(upper(0.12, v(3.6, 3.7, 3.6), out_u * 0.9 + v(0.0, 0.0, 0.6)), 1.2), // deltoid cap
+        add(upper(0.36, v(2.4, 2.5, 2.7), out_u * 1.4), 0.9),                    // deltoid insertion
+        add(upper(0.58, v(2.2, 2.2, 3.0), fr_u * 1.05), 0.8),                    // biceps
+        add(upper(0.45, v(2.3, 2.3, 3.6), -fr_u), 0.8),                          // triceps
+        add(Sphere(e - fr_u * 1.45, 0.95), 0.4),                                 // point of the elbow
+        add(fore(0.12, v(1.5, 1.4, 2.6), out_f * 1.1 + fr_f * 0.6 + ua.unit() * 0.6), 0.7), // brachioradialis ridge
+        add(fore(0.7, v(1.5, 1.2, 2.2), fr_f * 0.15), 0.6),                      // tendons narrowing to the wrist
+        add(fore(0.25, v(2.5, 2.3, 3.0), out_f * 0.5 - fr_f * 0.2), 0.8),        // forearm extensors
+        add(fore(0.3, v(2.0, 2.0, 2.6), fr_f * 0.6 - out_f * 0.4), 0.7),         // flexors
+        add(fore(0.95, v(1.65, 1.2, 1.2), V3::default()), 0.5),                  // thick, flattened wrist
+    ]
+}
+
+/// Massive leg through hip, knee and ankle.
+pub fn leg([hp, k, a]: [V3; 3], sx: f64) -> Vec<Op> {
+    let (th, sh) = (k - hp, a - k);
+    let front = v(0.0, -1.0, 0.0);
+    let (fr_t, fr_s, out_t) = (front.perp(th.unit()), front.perp(sh.unit()), v(sx, 0.0, 0.0).perp(th.unit()));
+    let thigh = |t: f64, radii: V3, off: V3| seg_ell(hp, k, t, radii, off);
+    let shin = |t: f64, radii: V3, off: V3| seg_ell(k, a, t, radii, off);
+    vec![
+        add(Cone(hp, k, 4.4, 2.9), 1.0),
+        add(Sphere(k, 2.95), 0.6),
+        add(Cone(k, a, 2.8, 2.25), 0.8),
+        add(thigh(0.38, v(4.4, 4.6, 5.4), out_t * 0.3), 1.2),
+        add(thigh(0.62, v(3.2, 2.6, 3.8), fr_t * 1.6), 0.9), // quadriceps
+        add(thigh(0.72, v(2.0, 2.2, 3.0), fr_t * 0.6 - out_t * 1.9), 0.8), // vastus medialis
+        add(Ellipsoid(k + fr_s * 2.1 - sh * 0.04, v(1.35, 1.0, 1.4), basis(fr_s, UP)), 0.7), // kneecap
+        add(thigh(0.55, v(3.4, 2.8, 4.6), -fr_t * 1.5), 0.9), // hamstrings
+        add(thigh(0.45, v(2.2, 3.0, 4.2), out_t * 2.0), 0.8), // vastus lateralis
+        add(shin(0.3, v(1.7, 2.1, 3.2), out_t * 0.9 - fr_s * 1.4), 0.7), // calf, outer head
+        add(shin(0.34, v(1.9, 2.3, 3.4), -fr_s * 1.5 - out_t * 0.9), 0.7), // calf, inner head
+        add(Cone(k - fr_s * 1.4 + sh * 0.55, a - fr_s * 1.35, 1.2, 0.95), 0.9), // Achilles tendon
+        add(shin(0.45, v(1.2, 1.3, 3.4), fr_s * 1.45), 0.5), // tibial crest
+        add(shin(0.5, v(1.9, 1.6, 3.0), fr_s * 0.7 - out_t * 0.3), 0.7),
+        add(Sphere(a, 2.35), 0.8),
+        add(Sphere(a - out_t * 1.75 + v(0.0, 0.0, 0.3), 0.85), 0.4), // inner ankle bone
+        add(Sphere(a + out_t * 1.8 - v(0.0, 0.0, 0.2), 0.8), 0.4),   // outer ankle bone, lower
+    ]
+}
+
+/// Clenched fist: knuckles toward `fwd`, back of the hand toward `up`.
+pub fn fist(c: V3, fwd: V3, up: V3, s: f64) -> Vec<Op> {
+    let m = basis(fwd, up);
+    let p = |x: f64, y: f64, z: f64| c + m * v(x, y, z) * s;
+    let mut ops = vec![add(Ellipsoid(c, v(1.95, 1.6, 2.0) * s, m), 0.4)];
+    for x in [-1.3, -0.44, 0.42, 1.28] {
+        ops.push(add(Sphere(p(x, 0.75, 1.6), 0.66 * s), 0.15)); // big knuckles
+        ops.push(add(Cone(p(x, 0.5, 1.95), p(x, -0.85, 1.85), 0.6 * s, 0.6 * s), 0.15)); // curled fingers
+        ops.push(add(Cone(p(x, -0.85, 1.85), p(x, -1.25, 0.6), 0.55 * s, 0.55 * s), 0.15));
+        ops.push(add(Sphere(p(x, -0.15, 2.32), 0.42 * s), 0.12)); // middle finger joints
+    }
+    ops.push(add(Cone(p(-1.95, -0.2, -0.5), p(-1.0, -1.4, 1.3), 0.66 * s, 0.66 * s), 0.25)); // thumb across the fingers
+    ops.push(add(Ellipsoid(p(-1.4, -0.4, -0.5), v(0.9, 1.0, 1.3) * s, m), 0.4)); // thumb pad
+    ops
+}
+
+/// n random directions within `half` degrees of `axis`.
+pub fn cone_dirs(axis: V3, half: f64, n: usize, rng: &mut Rng) -> Vec<V3> {
+    let (u, vv, w) = frame(axis, UP);
+    let mut dir = || {
+        let th = half.to_radians() * rng.unit().sqrt();
+        let ph = rng.uniform(0.0, 2.0 * PI);
+        (w * th.cos() + (u * ph.cos() + vv * ph.sin()) * th.sin()).unit()
+    };
+    (0..n).map(|_| dir()).collect()
+}
+
+/// Coarse body hair, on resin: a short groove where each of `dirs` leaves the skin, seen from o, lying along `flow` with a
+/// little scatter in angle and length.
+pub fn hair_patch(cfg: &Cfg, f: &mut Field, o: V3, dirs: &[V3], flow: V3, rng: &mut Rng, len: f64) {
+    if cfg.fdm {
+        return;
+    }
+    for &d in dirs {
+        let Some(p) = f.surface_point(o, d, 12.0) else { continue };
+        let slope = V3(M3::ID.0.map(|e| f.sample(p + e * f.h) - f.sample(p - e * f.h)));
+        let n = if slope.len() > 1e-9 { slope.unit() } else { v(0.0, -1.0, 0.0) };
+        let fl = (flow + rng.normal3(0.0, 0.35)).perp(n);
+        let half = fl * len * rng.uniform(0.6, 1.3) * 0.5;
+        f.sub(Cone(p + n * 0.05 - half, p + n * 0.05 + half, 0.075, 0.0375), 0.03);
+    }
 }

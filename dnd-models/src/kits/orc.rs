@@ -1,11 +1,12 @@
 //! Orc head (brow, tusks, long ringed ears and a crest of hair), arms and hide boots. From `detailed/orc_warrior.py`.
-use crate::geom::{basis, linspace, v, M3, UP, V3};
+use crate::Cfg;
+use crate::geom::{M3, UP, V3, basis, linspace, v};
 use crate::kits::bandit::seg_ell;
+use crate::kits::biped::{rays_points, tube};
 use crate::kits::limbs::FlatCone;
 use crate::kits::parts;
 use crate::rng::Rng;
-use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Func, Op, Sphere};
-use crate::Cfg;
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Sphere, add, rod, sub};
 use std::f64::consts::PI;
 
 /// Long swept-back orc ear from b0 to tip, its bowl opening toward n_hint: a tapering blade, a
@@ -22,7 +23,7 @@ pub fn ear_ops(cfg: &Cfg, b0: V3, tip: V3, n_hint: V3, rings: usize) -> (Vec<Op>
         add(Ellipsoid(b0 + e * 0.1 * l - n * 0.1, v(0.85, 0.6, 0.8), m), 0.35), // thick root
     ];
     ops.push(sub(Ellipsoid(b0 + e * 0.42 * l + n * (t * 0.5 + 0.22), v(0.42, 0.45, 0.33 * l), m), 0.12)); // bowl
-                                                                                                          // tragus
+    // tragus
     ops.push(add(Sphere(b0 + e * 0.1 * l + n * t * 0.35 + sd * 0.35, 0.3), 0.08));
     // notches bitten out of the upper rim
     for (u, w) in [(0.48, 0.22), (0.66, 0.18)] {
@@ -32,7 +33,10 @@ pub fn ear_ops(cfg: &Cfg, b0: V3, tip: V3, n_hint: V3, rings: usize) -> (Vec<Op>
     for j in 0..rings {
         let p = b0 + e * (0.3 + 0.13 * (j as f64)) * l - sd * (0.85 * (0.7 - 0.13 * (j as f64)) - 0.05);
         let ra = 0.42;
-        let pts = linspace(0.0, 360.0, 13).map(f64::to_radians).map(|q| p + (-sd * q.cos() + n * q.sin()) * ra - sd * 0.15).collect::<Vec<_>>();
+        let pts = linspace(0.0, 360.0, 13)
+            .map(f64::to_radians)
+            .map(|q| p + (-sd * q.cos() + n * q.sin()) * ra - sd * 0.15)
+            .collect::<Vec<_>>();
         det.push(pts);
     }
     (ops, det)
@@ -57,12 +61,12 @@ pub fn head_ops(cfg: &Cfg, c: V3, r: M3) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Vec<
     let e = |q: V3, rad: V3| Ellipsoid(p(q), rad, r);
     let mut body = vec![
         add(e(CRANIUM.0, CRANIUM.1), 0.0),
-        add(e(v(0.0, -1.85, 0.62), v(1.8, 0.62, 0.5)), 0.4),  // heavy brow ridge
+        add(e(v(0.0, -1.85, 0.62), v(1.8, 0.62, 0.5)), 0.4), // heavy brow ridge
         add(e(v(0.0, -1.25, -1.4), v(1.75, 1.45, 1.1)), 0.5), // massive jaw
         add(e(v(0.0, -2.25, -1.9), v(1.05, 0.7, 0.62)), 0.4), // underslung chin
         add(Cone(p(v(0.0, -2.0, 0.35)), p(v(0.0, -2.55, -0.35)), 0.42, 0.62), 0.25), // nose bridge
         add(e(v(0.0, -2.45, -0.45), v(0.78, 0.45, 0.42)), 0.25), // broad flat nose
-        add(e(v(0.0, -2.2, -0.9), v(1.05, 0.42, 0.3)), 0.2),  // upper lip, behind the lower
+        add(e(v(0.0, -2.2, -0.9), v(1.05, 0.42, 0.3)), 0.2), // upper lip, behind the lower
         add(e(v(0.0, -2.6, -1.3), v(1.22, 0.45, 0.33)), 0.22), // thick jutting lower lip
     ];
     for sx in [-1.0, 1.0] {
@@ -83,7 +87,7 @@ pub fn head_ops(cfg: &Cfg, c: V3, r: M3) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Vec<
         det.push(sub(e(v(sx * 0.33, -2.85, -0.68), v(0.18, 0.14, 0.12)), 0.05)); // nostrils
         det.push(sub(rod(p(v(sx * 0.72, -2.55, -0.5)), p(v(sx * 1.15, -2.3, -1.25)), 0.09), 0.05)); // nasolabial creases
         det.push(sub(rod(p(v(sx * 0.25, -2.42, 1.05)), p(v(sx * 0.15, -2.48, 0.55)), 0.08), 0.04)); // frown furrows
-                                                                                                    // crow's feet
+        // crow's feet
         det.push(sub(rod(p(v(sx * 1.2, -1.95, 0.1)), p(v(sx * 1.45, -1.75, -0.05)), 0.06), 0.03));
         // lower tusks: rooted in the jaw behind the lip, rising past the upper lip and splaying out
         det.extend(parts::bezier_tube_ops(
@@ -101,8 +105,13 @@ pub fn head_ops(cfg: &Cfg, c: V3, r: M3) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Vec<
     det.push(sub(rod(p(v(-1.2, -2.0, 1.05)), p(v(-0.55, -2.2, -0.85)), 0.11), 0.05)); // scar over the right eye
     let (mut ears, mut rings) = (Vec::new(), Vec::new());
     for sx in [-1.0, 1.0] {
-        let (eo, er) =
-            ear_ops(cfg, p(v(sx * 1.9, 0.0, 0.15)), p(v(sx * 3.55, 1.25, 0.95)), r * v(sx * 0.4, -1.0, 0.25), if sx > 0.0 { 2 } else { 0 });
+        let (eo, er) = ear_ops(
+            cfg,
+            p(v(sx * 1.9, 0.0, 0.15)),
+            p(v(sx * 3.55, 1.25, 0.95)),
+            r * v(sx * 0.4, -1.0, 0.25),
+            if sx > 0.0 { 2 } else { 0 },
+        );
         ears.extend(eo);
         rings.extend(er);
     }
@@ -161,12 +170,12 @@ pub fn arm_ops(sh: V3, el: V3, wr: V3) -> Vec<Op> {
         upper(0.16, v(1.7, 1.7, 2.2), V3::default(), 0.7), // deltoid: middle, front and rear head
         upper(0.18, v(1.2, 1.1, 1.9), fwd * 0.9, 0.45),
         upper(0.18, v(1.2, 1.1, 1.9), -fwd * 0.9, 0.45),
-        upper(0.58, v(1.3, 1.35, 1.9), fl_u * 0.7, 0.45),  // biceps
-        upper(0.45, v(1.35, 1.35, 2.4), -fl_u * 0.6, 0.5), // triceps
-        add(Sphere(el - fl_u * 0.95, 0.7), 0.35),          // olecranon
+        upper(0.58, v(1.3, 1.35, 1.9), fl_u * 0.7, 0.45),                 // biceps
+        upper(0.45, v(1.35, 1.35, 2.4), -fl_u * 0.6, 0.5),                // triceps
+        add(Sphere(el - fl_u * 0.95, 0.7), 0.35),                         // olecranon
         fore(0.22, v(1.35, 1.25, 1.7), out_f * 0.55 + fl_f * 0.35, 0.45), // brachioradialis
-        fore(0.3, v(1.3, 1.2, 1.9), -out_f * 0.4 + fl_f * 0.15, 0.45), // flexors
-        fore(0.4, v(1.2, 1.1, 2.0), -fl_f * 0.35, 0.45),   // extensors
+        fore(0.3, v(1.3, 1.2, 1.9), -out_f * 0.4 + fl_f * 0.15, 0.45),    // flexors
+        fore(0.4, v(1.2, 1.1, 2.0), -fl_f * 0.35, 0.45),                  // extensors
         add(seg_ell(el, wr, 0.92, v(1.0, 0.75, 0.85), V3::default(), fl_f), 0.3), // flattened wrist
     ]
 }
@@ -195,4 +204,32 @@ pub fn boot_ops(a: V3, fwd: V3, s: f64, ground: f64) -> (Vec<Op>, Vec<Op>, Vec<V
         at(a + fw * (1.25 + 2.3 * q.sin()) * s + sd * 1.08 * q.cos() * s, 0.42)
     };
     (ops, det, (0..18).map(welt).collect())
+}
+
+/// Healed scar along the surface points hit by rays (start, direction): a raised welt split by a groove of radius r,
+/// crossed by stitch marks.
+pub fn scar(cfg: &Cfg, f: &mut Field, rays: &[(V3, V3)], r: f64) {
+    let mut pts: Vec<(V3, V3)> = Vec::new();
+    for (p, n) in rays_points(f, rays, 0.0, 6.0) {
+        if pts.last().is_none_or(|q| (p - q.0).len() < 2.2) {
+            pts.push((p, n)); // hits that jump to another surface are dropped
+        }
+    }
+    if pts.len() < 2 {
+        return;
+    }
+    let rw = cfg.pick(0.4, 0.6);
+    let welt: Vec<V3> = pts.iter().map(|(p, n)| *p - *n * (rw - 0.16)).collect();
+    tube(f, &welt, &vec![rw; pts.len()], 0.12, false);
+    if cfg.fdm {
+        return;
+    }
+    let cut: Vec<V3> = pts.iter().map(|(p, n)| *p + *n * 0.1).collect();
+    tube(f, &cut, &vec![r; pts.len()], 0.05, true);
+    for w in pts.windows(2) {
+        let ((p, n), (q, _)) = (w[0], w[1]);
+        let m = (p + q) / 2.0 + n * 0.1;
+        let x = n.cross(q - p).unit() * 0.32;
+        f.sub(rod(m - x, m + x, 0.06), 0.02);
+    }
 }
