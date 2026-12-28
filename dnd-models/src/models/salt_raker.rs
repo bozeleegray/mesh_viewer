@@ -151,55 +151,11 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     o
 }
 
-/// Woman's face, one eyebrow up and the mouth drawn to one side; kerchief and straw hat.
+/// She looks down at the crab, her left eyebrow up and the mouth drawn to one side; kerchief and straw hat.
 fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let l = Local(j.head, j.rh, j.hs);
-    let mut o = vec![
-        add(l.ell([0.0, 0.3, 0.2], [1.78, 2.12, 2.1]), 0.2),
-        add(l.ell([0.0, -0.72, -0.75], [1.45, 1.35, 1.55]), 0.6),
-        add(l.sphere([0.0, -1.56, -1.95], 0.45), 0.45),
-    ];
-    for s in [-1.0, 1.0] {
-        o.push(add(l.sphere([s * 0.95, -1.45, -0.68], 0.55), 0.35));
-        o.push(sub(l.ell([s * 0.68, -2.2, 0.04], [0.5, 0.36, 0.36]), 0.2));
-        o.push(add(l.ell([s * 0.68, -1.74, 0.03], [0.43, 0.32, 0.37]), 0.04));
-        if !cfg.fdm {
-            // she looks down at the crab
-            o.push(sub(l.sphere([s * 0.68, -2.08, -0.1], 0.16), 0.02));
-            for (h, r) in [(0.33, 0.14), (-0.32, 0.09)] {
-                let lid: Vec<[f64; 3]> = linspace(-80.0, 80.0, 7)
-                    .map(|a: f64| {
-                        let (n, c) = a.to_radians().sin_cos();
-                        [s * (0.68 + 0.46 * n), -2.0 + 0.2 * n.abs(), 0.03 + h * c]
-                    })
-                    .collect();
-                o.push(add(l.tube(&lid, &[r]), 0.03));
-            }
-            // her left eyebrow is up
-            let lift = if s > 0.0 { 0.72 } else { 0.5 };
-            let brow: Vec<[f64; 3]> = linspace(0.25, 1.2, 6)
-                .map(|x: f64| [s * x, -2.0 + 0.27 * x * x, lift + 0.12 * (1.0 + s) * (PI * x / 1.3).sin()])
-                .collect();
-            o.push(add(l.tube(&brow, &[0.11, 0.13, 0.09]), 0.08));
-        }
-        o.push(add(l.sphere([s * 0.19, -2.17, -0.66], 0.19), 0.1));
-        // hair that shows in front of the kerchief
-        let wave = [[0.0, -1.55, 1.6], [s * 0.85, -1.62, 1.25], [s * 1.5, -1.2, 0.5], [s * 1.68, -0.8, -0.4]];
-        o.push(add(l.tube(&wave, &[cfg.pick(0.34, 0.45), 0.44, 0.44, cfg.pick(0.32, 0.45)]), 0.15));
-        // rolled edge of the kerchief, down to the knot under the chin
-        let edge = [[s * 1.2, -0.95, 1.6], [s * 1.85, -0.62, 0.5], [s * 1.88, -0.5, -0.8], [s * 1.3, -0.95, -2.0], [s * 0.2, -1.6, -2.55]];
-        o.push(add(l.tube(&edge, &[cfg.pick(0.34, 0.46)]), 0.12));
-        let end = [[s * 0.1, -1.75, -2.6], [s * 0.45, -1.95, -3.0], [s * 0.75, -1.9, -3.6]];
-        o.push(add(l.tube(&end, &[cfg.pick(0.32, 0.46), 0.42, cfg.pick(0.36, 0.48)]), 0.1));
-    }
-    o.push(add(l.cone([0.0, -1.88, 0.3], [0.0, -2.36, -0.54], 0.19, 0.21), 0.16));
-    o.push(add(l.sphere([0.0, -2.38, -0.56], 0.25), 0.1));
-    o.push(add(l.ell([0.05, -1.87, -1.22], [0.48, 0.24, 0.14]), 0.08));
-    o.push(add(l.ell([0.05, -1.84, -1.48], [0.42, 0.27, 0.17]), 0.08));
-    let w = cfg.pick(0.08, 0.13);
-    o.push(sub(l.tube(&[[-0.5, -1.92, -1.4], [-0.1, -2.12, -1.36], [0.35, -2.05, -1.3], [0.72, -1.82, -1.12]], &[w]), 0.03));
-    o.push(add(l.ell([0.0, 0.75, -0.05], [2.0, 1.85, 2.15]), 0.15)); // kerchief
-    o.push(add(l.sphere([0.0, -1.75, -2.6], cfg.pick(0.42, 0.52)), 0.06));
+    let mouth = [[-0.5, -1.92, -1.4], [-0.1, -2.12, -1.36], [0.35, -2.05, -1.3], [0.72, -1.82, -1.12]];
+    let mut o = kerchief_head(cfg, &l, (0.0, -0.1), [(0.5, 0.0), (0.72, 0.24)], &mouth);
     o.extend(hat(cfg, &l));
     o
 }
