@@ -114,12 +114,21 @@ impl Prim for Dress {
 }
 
 /// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
+#[derive(Clone)]
 pub struct Gown {
     dress: Dress,
     ragged: f64,
     noise: Noise3,
     yaw: f64,
     hollow: (f64, f64),
+}
+
+/// The dress has the measures of the gown.
+impl std::ops::Deref for Gown {
+    type Target = Dress;
+    fn deref(&self) -> &Dress {
+        &self.dress
+    }
 }
 
 impl Gown {

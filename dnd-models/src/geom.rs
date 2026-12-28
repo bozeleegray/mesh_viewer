@@ -98,6 +98,12 @@ impl Neg for V3 {
 #[derive(Clone, Copy, Debug)]
 pub struct M3(pub [V3; 3]);
 
+impl Default for M3 {
+    fn default() -> M3 {
+        M3::ID
+    }
+}
+
 impl M3 {
     pub const ID: M3 = M3([v(1.0, 0.0, 0.0), v(0.0, 1.0, 0.0), v(0.0, 0.0, 1.0)]);
 
@@ -157,7 +163,7 @@ pub fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
 }
 
 /// One value for each side of a figure, indexed by the side's sign: -1 right, +1 left.
-#[derive(Clone, Copy, Debug)]
+#[derive(Default, Clone, Copy, Debug)]
 pub struct Pair<T>(pub [T; 2]);
 
 impl<T> Index<f64> for Pair<T> {

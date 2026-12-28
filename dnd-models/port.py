@@ -77,6 +77,22 @@ def users(key, kept):
                     yield f"{os.path.relpath(path, ROOT)} imports the module"
 
 
+def needed(tree, names):
+    """The statements of a file that define the given names, with everything these use, in the order of the file."""
+    if "the module" in names:
+        sys.exit("a file imports the whole module: move what it uses first")
+    out, todo = [], set(names)
+    binds = lambda n: ({n.name} if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else
+                       {(q.asname or q.name).split(".")[0] for q in n.names} if isinstance(n, (ast.Import, ast.ImportFrom)) else
+                       {q.id for q in ast.walk(n) if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Store)} if isinstance(n, (ast.Assign, ast.AnnAssign)) else set())
+    while True:
+        more = [n for n in tree.body if n not in out and binds(n) & todo]
+        if not more:
+            return sorted(out, key=lambda n: n.lineno)
+        out += more
+        todo |= {q.id for n in more for q in ast.walk(n) if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Load)}
+
+
 def reduce(a):
     path = figure(a.key)
     text = read(path)
@@ -94,12 +110,25 @@ def reduce(a):
     keep = [n for n in tree.body if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and
             (n.targets[0].id in ("META", "TAGS") or n.targets[0].id in found and n.targets[0].id not in told)]
     left = list(users(a.key, {n.targets[0].id for n in keep} | {"build", "measure_height"}))
-    if left and not a.force:
-        sys.exit("other files use what would go. Keep those helpers and shorten the file by hand, or move them first:\n" + "\n".join(left))
+    if left and not a.force and not a.keep_helpers:
+        sys.exit("other files use what would go. Keep them with --keep-helpers, or move them first:\n" + "\n".join(left))
+    helpers = needed(tree, {q for x in left if " imports " in x for q in x.split(" imports ")[1].split(", ")}) if a.keep_helpers else []
+    helpers = [n for n in helpers if n not in keep]
     given = bool(told) or "INFO" in {n.targets[0].id for n in keep}  # or in the dict INFO, under the names it has there
     out = source(tree.body[0]) + "\n" + "import numpy as np\n\n" * ("np" in found) + "from detailkit import rustmodel\n"
     out += "from detailkit.bases import base_dims\n" * ("base_dims" in found) + "\n"
+    imports = [n for n in helpers if isinstance(n, (ast.Import, ast.ImportFrom))]
+    if helpers:  # only the names that the helpers use
+        used = {q.id for n in helpers for q in ast.walk(n) if isinstance(q, ast.Name)} | found
+        for n in imports:
+            n.names = [q for q in n.names if (q.asname or q.name).split(".")[0] in used]
+        lib = [ast.unparse(n) for n in imports if isinstance(n, ast.Import) and "numpy" not in ast.unparse(n)]
+        own = [ast.unparse(n) for n in imports if isinstance(n, ast.ImportFrom) and not ("detailkit.bases" in ast.unparse(n) and "base_dims" in found)]
+        out = source(tree.body[0]) + "\n" + "".join(x + "\n" for x in lib) + "import numpy as np\n" * ("np" in used) + "\nfrom detailkit import rustmodel\n"
+        out += "from detailkit.bases import base_dims\n" * ("base_dims" in found) + "\n".join(own) + "\n\n"
     out += "\n".join(map(source, keep)) + "\nINFO = {}" * bool(told)
+    kept = "".join(("\n\n\n" if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else "\n") + source(n) for n in helpers if n not in imports)
+    out += kept and "\n\n# used by other figures" + kept
     out += f'\n\n\ndef build():\n    return rustmodel.build("{a.key}"{", INFO" * given})  # dnd-models/src/models/{a.key}.rs\n'
     if measure:
         m = source(measure)
@@ -119,6 +148,7 @@ def reduce(a):
     if given and not told:
         print("Rust must return " + ", ".join(sorted(set(re.findall(r'INFO\["(\w+)"\]', source(measure))))))
     loose = found - {"np", "base_dims", "m", "float", "max", "min", "abs", "len"} - set(told) - {n.targets[0].id for n in keep}
+    loose -= {q.id for n in helpers for q in ast.walk(n) if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Store)}
     if loose:
         print("look at measure_height, it may still need: " + ", ".join(sorted(loose)))
 
@@ -163,6 +193,7 @@ def main():
     r = sub.add_parser("reduce")
     r.add_argument("key")
     r.add_argument("--force", action="store_true", help="drop helpers that other files import")
+    r.add_argument("--keep-helpers", action="store_true", help="keep the helpers that other files import, with what these use")
     r.set_defaults(run=reduce)
     c = sub.add_parser("check")
     c.add_argument("key", nargs="+")

@@ -15,6 +15,7 @@ fn top() -> f64 {
 }
 
 /// Monotone cubic through (x, y), as `scipy.interpolate.PchipInterpolator`.
+#[derive(Clone)]
 pub struct Pchip {
     x: Vec<f64>,
     y: Vec<f64>,
@@ -115,6 +116,12 @@ impl Swept {
         let a = deg.to_radians();
         let q = f.surface_point(self.axis(z), v(a.sin(), -a.cos(), 0.0), t_max);
         (q, q.map_or(v(0.0, -1.0, 0.0), |q| grad(f, q)))
+    }
+
+    /// The same where there must be a surface.
+    pub fn touch(&self, f: &Field, deg: f64, z: f64, t_max: f64) -> crate::Result<(V3, V3)> {
+        let (q, n) = self.on(f, deg, z, t_max);
+        Ok((q.ok_or("no surface here")?, n))
     }
 }
 

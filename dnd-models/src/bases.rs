@@ -78,6 +78,12 @@ impl Stones {
     }
 }
 
+/// Height of uneven stones over (x, y), a stone every `spacing`, the joints `joint` wide and `relief` deep.
+pub fn stones(spacing: f64, seed: u64, joint: f64, relief: f64) -> impl Fn(f64, f64) -> f64 + Send + Sync + 'static {
+    let s = Stones::new(spacing, seed, joint, relief);
+    move |x, y| s.at(x, y)
+}
+
 /// Height of the top's relief over (x, y).
 pub fn heightfield(style: Style, seed: u64) -> Box<dyn Fn(f64, f64) -> f64 + Send + Sync> {
     let noise = |cell, i| Noise2::new(cell, seed + i);

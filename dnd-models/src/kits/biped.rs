@@ -76,10 +76,11 @@ pub fn strap(cfg: &Cfg, f: &mut Field, pts_n: &[(V3, V3)], width: f64, thick: f6
     }
 }
 
-/// Tube of cones through a polyline of points, one radius per point, added (or cut) one cone at a time.
+/// Tube of cones through a polyline of points, one radius per point (or one for all), added (or cut) one cone at a time.
 pub fn tube(f: &mut Field, pts: &[V3], rs: &[f64], k: f64, cut: bool) {
+    let r = |i: usize| rs[i.min(rs.len() - 1)];
     for i in 0..pts.len() - 1 {
-        let c = Cone(pts[i], pts[i + 1], rs[i], rs[i + 1]);
+        let c = Cone(pts[i], pts[i + 1], r(i), r(i + 1));
         if cut {
             f.sub(c, k);
         } else {

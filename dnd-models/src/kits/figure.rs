@@ -178,6 +178,13 @@ pub fn grip_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64) -> Vec<Op>
 
 /// Relaxed open hand: fingers along fwd, slightly curled toward the palm; thumb apart.
 pub fn open_hand_ops(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spread: f64) -> Vec<Op> {
+    open_hand_min(cfg, c, fwd, palm, s, curl, spread, (0.0, 0.0))
+}
+
+/// The same with a least radius at both ends of the finger segments.
+#[allow(clippy::too_many_arguments)]
+pub fn open_hand_min(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spread: f64, least: (f64, f64)) -> Vec<Op> {
+    let seg = |a: V3, b: V3, ra: f64, rb: f64| Cone(a, b, ra.max(least.0), rb.max(least.1));
     let f = fwd.unit();
     let pn = perp(palm, f);
     let sd = pn.cross(f);
@@ -194,15 +201,15 @@ pub fn open_hand_ops(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spr
         let b = a + dirv * 0.55 * ln + pn * 0.08 * s;
         let cc = b + (dirv + pn * curl).unit() * 0.45 * ln;
         let d = cc + (dirv + pn * curl * 2.2).unit() * 0.35 * ln;
-        ops.push(add(Cone(a, b, rf * 1.05, rf), 0.06 * s));
-        ops.push(add(Cone(b, cc, rf, rf * 0.95), 0.04 * s));
-        ops.push(add(Cone(cc, d, rf * 0.95, rf * 0.85), 0.04 * s));
+        ops.push(add(seg(a, b, rf * 1.05, rf), 0.06 * s));
+        ops.push(add(seg(b, cc, rf, rf * 0.95), 0.04 * s));
+        ops.push(add(seg(cc, d, rf * 0.95, rf * 0.85), 0.04 * s));
         ops.push(add(Sphere(a, rf * 1.15), 0.05 * s));
     }
     let t0 = c - sd * 0.62 * s + pn * 0.12 * s;
     let t1 = t0 - sd * 0.45 * s + f * 0.55 * s + pn * 0.32 * s;
-    ops.push(add(Cone(t0, t1, 0.28 * s, 0.24 * s), 0.1 * s));
-    ops.push(add(Cone(t1, t1 + (f + pn * 0.6).unit() * 0.5 * s, 0.24 * s, rf), 0.05 * s));
+    ops.push(add(seg(t0, t1, 0.28 * s, 0.24 * s), 0.1 * s));
+    ops.push(add(seg(t1, t1 + (f + pn * 0.6).unit() * 0.5 * s, 0.24 * s, rf), 0.05 * s));
     ops
 }
 
