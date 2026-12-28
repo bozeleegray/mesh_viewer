@@ -485,6 +485,8 @@ HP = {
     "wrestler": "HP 11 (Tribal Warrior)",
     "mountain_hermit": "HP 4 (Commoner)",
     "winter_storyteller": "HP 4 (Commoner)",
+    "longhouse_chief": "HP 9 (Noble)",
+    "armorer": "HP 4 (Commoner)",
     "gladiator": "HP 112",
     "knight": "HP 52",
     "berserker": "HP 67",

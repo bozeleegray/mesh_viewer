@@ -166,6 +166,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
 | a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
+| a garment or plate of even thickness from a `Gown`, open where a function says so, for Rust figures (Longhouse Chief, Armorer) | `kits::folk::shell` |
+| places for fur or scales spread over a field that do not depend on the order of mesh vertices (Krampus) | `kits::monster::num::scattered` |
 | fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
 | a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop) | `kits::folk::wide_sleeve` |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |

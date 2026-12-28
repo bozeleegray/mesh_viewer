@@ -97,6 +97,7 @@ Figures tagged `any` are listed once, at the end.
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
 | Kayak Hunter | `kayak_hunter` | npc | M | assigned |
+| Longhouse Chief | `longhouse_chief` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |
@@ -1195,6 +1196,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
+| Armorer | `armorer` | npc | M | assigned |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
