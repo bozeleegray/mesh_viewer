@@ -1,12 +1,12 @@
 //! Parts of `detailed/imp.py` that other figures use.
 use crate::Cfg;
-use crate::geom::{V3, interp, linspace, v};
+use crate::geom::{M3, V3, interp, linspace, v};
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::sheet::Slab;
 use crate::kits::monster::{kobold, membrane};
 use crate::kits::place::frame;
 use crate::kits::undead::spline;
-use crate::sdf::{Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
+use crate::sdf::{Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
 use std::f64::consts::PI;
 
 fn perp(d: V3, e: V3) -> V3 {
@@ -259,4 +259,45 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         }
     }
     (bones, mem)
+}
+
+/// Digitigrade foot from the hock to the ball: a ridged metatarsus, a pad, three knuckled toes along `fwd` with their claws
+/// hooked over the ground at height `ground`, and a dewclaw. toe: radius of the toes.
+pub fn foot(cfg: &Cfg, ops: &mut Vec<Op>, hock: V3, ball: V3, fwd: V3, ground: f64, toe: f64) {
+    let f = v(fwd[0], fwd[1], 0.0).unit();
+    let (sd, up) = (v(-f[1], f[0], 0.0), v(0.0, 0.0, 1.0));
+    let ax = (ball - hock).unit();
+    let top = perp(up * 0.4 - f, ax); // front of the metatarsus
+    let prof = [[0.0, 0.4, 0.38, -0.03], [0.4, 0.34, 0.3, 0.0], [0.85, 0.44, 0.3, 0.0], [1.0, 0.5, 0.32, 0.0]];
+    ops.push(add(limb(hock, ball, top, &prof, cfg.pick(0.28, 0.5)), 0.18));
+    ops.push(add(Ellipsoid(ball - up * 0.02 - f * 0.05, v(0.6, 0.62, 0.36), M3([sd, f, up])), 0.18));
+    let tr = cfg.pick(0.1, 0.42);
+    for a in [-1.0_f64, 0.0, 1.0] {
+        let d = (rot_axis(f, up, a * 24.0) + up * 0.02).unit();
+        let mut st = ball + d * 0.3 + sd * a * 0.12;
+        st[2] = st[2].max(ground + toe * 0.95);
+        ops.push(add(Cone(hock + top * 0.28 + sd * a * 0.06, st + up * toe * 0.7, tr, tr), 0.1)); // extensor tendon
+        let n0 = 0.55 - 0.08 * a.abs();
+        digit(cfg, ops, st, d, up.cross(d), &[n0, n0 * 0.72], toe, 12.0, 0.55, 70.0, up);
+    }
+    let dc = ball + (hock - ball) * 0.38 - top * 0.25;
+    let d = (-f * 0.3 - up - top * 0.4).unit();
+    digit(cfg, ops, dc, d, sd, &[0.28], cfg.r_feature(0.27), 0.0, 0.38, 50.0, sd.cross(d));
+}
+
+/// Toe of waisted phalanges with swollen knuckles, turning about `ax` by `curl` degrees per joint, with a hooked claw.
+#[allow(clippy::too_many_arguments)]
+fn digit(cfg: &Cfg, ops: &mut Vec<Op>, base: V3, d: V3, ax: V3, lens: &[f64], r: f64, curl: f64, nail: f64, hook: f64, dorsal: V3) {
+    let (mut p, mut d, ax) = (base, d.unit(), ax.unit());
+    let least = cfg.pick(0.29, 0.5);
+    let mut rr = r;
+    for (i, l) in lens.iter().enumerate() {
+        let q = p + d * *l;
+        rr = r * (1.0 - 0.1 * i as f64);
+        let prof = [[0.0, rr * 1.16, rr * 1.12, 0.02], [0.5, rr * 0.88, rr * 0.84, 0.0], [1.0, rr * 1.04, rr, 0.01]];
+        ops.push(add(limb(p, q, perp(dorsal, d), &prof, least), 0.06));
+        p = q;
+        d = rot_axis(d, ax, curl).unit();
+    }
+    ops.push(claw(cfg, p, d, ax, (rr * 0.85).max(least + 0.02), nail, hook));
 }

@@ -18,7 +18,11 @@ dome, lapped fingers) are those of the Death Knight; the harness, pose and head 
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. Heights are above the base top.
 """
+import numpy as np
+from scipy.ndimage import map_coordinates
+
 from detailkit import rustmodel
+from detailkit.sdf import Func
 
 META = {"name": "Death Knight Aspirant", "diam": 25.0, "size": "M", "height": 19.0, "color": (122, 120, 134)}
 TAGS = {"category": "monster", "race": "death knight", "creature_type": "undead", "role": "warrior",
@@ -27,6 +31,17 @@ TAGS = {"category": "monster", "race": "death knight", "creature_type": "undead"
                      "rising souls", "ritual circle", "candles"],
         "pose": "kneeling on one knee, both hands on a sword driven into a ritual circle, head raised"}
 INFO = {}
+
+
+class Sampled(Func):
+    """A finished field as a primitive. Still used by the Knight (and through it the Berserker)."""
+
+    def __init__(self, g):
+        def fn(X, Y, Z):
+            X, Y, Z = np.broadcast_arrays(X, Y, Z)
+            c = np.stack([(q.ravel() - lo) / g.h for q, lo in zip((X, Y, Z), g.lo)])
+            return map_coordinates(g.d, c, order=1, mode="nearest").reshape(X.shape)
+        super().__init__(fn, g.lo + 0.4, g.lo + g.h * (g.n - 1) - 0.4)
 
 
 def build():
