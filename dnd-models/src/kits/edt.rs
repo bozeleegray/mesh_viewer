@@ -108,6 +108,17 @@ pub fn close_open(f: &mut Field, close: f64, open: f64) {
     f.d.iter_mut().zip(edt(&shell, n)).for_each(|(f, d)| *f = f.max((d * h - open - 0.6 * h) as f32));
 }
 
+/// Pare off fins and slivers that a ball of radius r does not fit into; everything thicker keeps its surface. What is left
+/// is smoothed over `sigma` voxels, and only what stands out more than `slack` goes (`_open` of `konaki_jiji.py`).
+pub fn open(f: &mut Field, r: f64, sigma: f64, slack: f64) {
+    let depth = edt(&f.d.iter().map(|&d| d < 0.0).collect::<Vec<_>>(), f.n);
+    let mut away = f.like();
+    away.d =
+        edt(&depth.iter().map(|&d| d * f.h < r).collect::<Vec<_>>(), f.n).into_iter().map(|d| (d * f.h - r) as f32).collect();
+    away.blur(sigma);
+    f.d.iter_mut().zip(&away.d).for_each(|(d, a)| *d = d.max(a - slack as f32));
+}
+
 #[cfg(test)]
 mod tests {
     use super::edt;

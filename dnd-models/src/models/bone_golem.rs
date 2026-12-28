@@ -1,6 +1,7 @@
 //! Bone Golem, Large, 50 mm base: the dead of a whole catacomb, raised as one body, tearing itself out of the wall they were stacked in.
 use crate::bases::{Style, base_dims};
 use crate::geom::{M3, UP, V3, interp, linspace, modulo, rot, v};
+use crate::kits::boned::{facing, long_bone};
 use crate::kits::limbs::{FlatCone, limb};
 use crate::kits::monster::num::Cubic;
 use crate::kits::monster::yokai::{self, SKEW, axes, lay, on};
@@ -27,35 +28,6 @@ const AN_R: V3 = v(-9.4, -2.6, 3.4);
 static HIP_L: LazyLock<V3> = LazyLock::new(|| PEL.p(v(4.2, 0.0, -0.8)));
 const KN_L: V3 = v(8.6, 3.0, 10.6);
 const AN_L: V3 = v(8.6, 12.0, 4.6);
-/// Frame of a skull at c that looks along n.
-fn facing(c: V3, n: V3, s: f64, up: V3, roll: f64) -> Local {
-    let n = n.unit();
-    let up = if n.dot(up.unit()).abs() < 0.95 { up } else { v(0.0, -1.0, 0.1) };
-    let z = (up - n * up.dot(n)).unit();
-    let rr = M3([(-n).cross(z), -n, z]);
-    Local { c, r: rr * rot(0.0, roll, 0.0), s }
-}
-
-/// A thigh or shin bone: waisted shaft with a pair of knuckles at each end (or a claw at b).
-fn long_bone(cfg: &Cfg, f: &mut Field, a: V3, b: V3, r: f64, k: f64, claw: bool) {
-    let r = r.max(cfg.pick(0.36, 0.62));
-    let d = b - a;
-    let ll = d.len();
-    let mm = axes(d, SKEW);
-    f.add(limb(&[a, a + d * 0.25, a + d * 0.75, b], &[r * 1.2, r * 0.92, r * 0.92, if claw { 0.3 } else { r * 1.2 }], 4), k);
-    for (e, s) in [(a, 1.0), (b, -1.0)] {
-        if claw && s < 0.0 {
-            continue;
-        }
-        for q in [-1.0, 1.0] {
-            f.add(
-                Ellipsoid(e + mm.0[0] * q * r * 0.8 + mm.0[2] * s * (0.2 * r).min(ll / 9.0), v(r * 1.05, r * 1.25, r * 1.2), mm),
-                0.08,
-            );
-        }
-    }
-}
-
 /// Limb of n long bones laid round a core from a (radius r0) to b (r1), with shorter ones wedged on top.
 fn sheaf(cfg: &Cfg, f: &mut Field, a: V3, b: V3, [r0, r1]: [f64; 2], rng: &mut Rng, n: usize, r: f64) {
     let (twist, core) = (0.35, 0.86);
