@@ -18,13 +18,18 @@ pub enum Mood {
 
 /// The head faces -Y of k, its middle at the origin, about 4 units wide. `ears`: where the ear tips are, (out, back, up).
 pub fn head(cfg: &Cfg, k: &Local, mood: Mood, ears: [f64; 3]) -> Vec<Op> {
+    head_ears(cfg, k, mood, [ears; 2])
+}
+
+/// `head` with each ear by itself: first the one at x < 0, the goblin's right.
+pub fn head_ears(cfg: &Cfg, k: &Local, mood: Mood, tips: [[f64; 3]; 2]) -> Vec<Op> {
     let fat = |r: f64| r.max(cfg.pick(0.0, 0.42));
     let mut o = vec![
         add(k.ell([0.0, 0.25, 0.4], [2.1, 2.15, 1.85]), 0.0),
         add(k.ell([0.0, -0.7, -0.9], [1.65, 1.45, 1.15]), 0.45),
         add(k.ell([0.0, -1.1, -1.8], [1.1, 0.95, 0.65]), 0.35), // chin
     ];
-    for s in [-1.0, 1.0] {
+    for (s, ears) in [(-1.0, tips[0]), (1.0, tips[1])] {
         o.push(add(k.ell([1.2 * s, -1.4, -0.45], [0.68, 0.6, 0.5]), 0.25)); // cheek
         let root = [1.75 * s, 0.35, 0.3];
         let (p, q) = (k.p(root[0], root[1], root[2]), k.p(ears[0] * s, ears[1], ears[2]));
