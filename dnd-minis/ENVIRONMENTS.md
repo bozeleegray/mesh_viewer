@@ -2026,6 +2026,7 @@ Figures tagged `any` are listed once, at the end.
 | Herbalist | `herbalist` | npc | M | assigned |
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
 | Hunter | `hunter` | npc | M | assigned |
+| Inn Hostess | `inn_hostess` | npc | M | assigned |
 | Innkeeper | `innkeeper` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 | Jailer | `jailer` | npc | M | assigned |
@@ -2052,11 +2053,13 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
+| Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
+| Tea Master | `tea_master` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Toll Collector | `toll_collector` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
