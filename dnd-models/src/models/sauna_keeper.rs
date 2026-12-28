@@ -24,7 +24,7 @@ fn stand() -> Local {
 
 fn head_frame() -> Local {
     let b = stand();
-    Local(b.p(0.1, -0.55, 17.5), b.1 * rot(-7.0, 4.0, -6.0), 1.0)
+    Local(b.p(0.1, -0.55, 17.5), b.r * rot(-7.0, 4.0, -6.0), 1.0)
 }
 
 /// Bowl of the ladle and the place on the stones where the water lands.
@@ -88,7 +88,7 @@ fn stove(cfg: &Cfg) -> Vec<Op> {
             let rad = 3.25 + rng.uniform(-0.1, 0.12);
             let half = PI * 3.4 / n as f64 * rng.uniform(0.86, 0.98);
             let c = l.p(rad * a.sin(), -rad * a.cos(), z);
-            o.push(add(Cuboid(c, v(half, 0.55, h / 2.0 - 0.05), 0.3, l.1 * rot(rng.uniform(-6.0, 6.0), rng.uniform(-5.0, 5.0), a.to_degrees())), 0.05));
+            o.push(add(Cuboid(c, v(half, 0.55, h / 2.0 - 0.05), 0.3, l.r * rot(rng.uniform(-6.0, 6.0), rng.uniform(-5.0, 5.0), a.to_degrees())), 0.05));
         }
     }
     // fire hole under a lintel
@@ -97,14 +97,14 @@ fn stove(cfg: &Cfg) -> Vec<Op> {
     o.push(add(l.cuboid([0.0, -3.35, 3.4], [1.75, 0.5, 0.36], 0.15), 0.04));
     for (x, a) in [(-0.6, 14.0), (0.45, -12.0)] {
         // logs, their cut ends out
-        let m = Local(l.p(x, -2.9, 1.45), l.1 * rot(0.0, 0.0, a), 1.0);
+        let m = Local(l.p(x, -2.9, 1.45), l.r * rot(0.0, 0.0, a), 1.0);
         o.push(add(Disc(m.p(0.0, 1.6, 0.0), m.p(0.0, -1.35, 0.0), cfg.pick(0.44, 0.52), 0.08), 0.04));
         if !cfg.fdm {
             o.push(sub(hoop(m.p(0.0, -1.38, 0.0), m.dir(0.0, 1.0, 0.0), 0.23, 0.05), 0.02));
         }
     }
     for (x, h) in [(-0.8, 1.0), (0.0, 1.5), (0.75, 1.1)] {
-        o.push(tongue(cfg, l.p(x, -2.5, 1.6), l.1 * v(0.2, 0.0, 0.0), h, cfg.pick(0.4, 0.5)));
+        o.push(tongue(cfg, l.p(x, -2.5, 1.6), l.r * v(0.2, 0.0, 0.0), h, cfg.pick(0.4, 0.5)));
     }
     // the heap
     o.push(add(l.ell([0.0, 0.0, WALL - 0.1], [2.9, 2.9, 1.75]), 0.1));
@@ -112,7 +112,7 @@ fn stove(cfg: &Cfg) -> Vec<Op> {
         for a in round(n, a0) {
             let q = l.p(r * a.sin(), -r * a.cos(), WALL + z + rng.uniform(-0.1, 0.12));
             let e = v(rng.uniform(0.78, 0.98), rng.uniform(0.7, 0.85), rng.uniform(0.55, 0.72));
-            o.push(add(boulder(q, e, l.1 * rot(rng.uniform(-22.0, 22.0), rng.uniform(-22.0, 22.0), rng.uniform(0.0, 180.0)), rng.integers(1, 9000) as u64), 0.03));
+            o.push(add(boulder(q, e, l.r * rot(rng.uniform(-22.0, 22.0), rng.uniform(-22.0, 22.0), rng.uniform(0.0, 180.0)), rng.integers(1, 9000) as u64), 0.03));
         }
     }
     o
@@ -174,7 +174,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         let (hip, f) = (b.p(s * 1.7, 0.0, 7.4), b.dir(t[0], t[1], t[2]));
         let (k, a) = two_bone(hip, b.p(a[0], a[1], a[2]), 3.2, 3.2, f);
         o.push(add(union![0.5; Cone(hip, k, 1.9, 1.35), Cone(k, a, 1.2, 0.8), Sphere(mix(k, a, 0.35) - f * 0.35, 1.15)], 0.2));
-        let (x, y) = bare_foot_ops(cfg, a, f, b.0[2] - 0.05, 1.0, 1.0);
+        let (x, y) = bare_foot_ops(cfg, a, f, b.c[2] - 0.05, 1.0, 1.0);
         o.extend(x);
         o.extend(y);
     }
@@ -326,10 +326,10 @@ fn head(cfg: &Cfg) -> Vec<Op> {
 
 /// Felt hat: a tall bell with a bent tip and a turned, stitched brim.
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let h = Local(l.p(0.0, 0.15, 1.15), l.1 * rot(-6.0, 0.0, 0.0), 1.0);
+    let h = Local(l.p(0.0, 0.15, 1.15), l.r * rot(-6.0, 0.0, 0.0), 1.0);
     let felt = Noise3::new(0.8, 5);
     let crown = move |p: V3| {
-        let q = h.1.inv(p - h.0);
+        let q = h.r.inv(p - h.c);
         let z = q[2].clamp(-0.2, 4.4);
         // the axis bends back and to his left near the tip
         let k = (z / 4.4).max(0.0).powi(2);
@@ -339,7 +339,7 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         smax((x.hypot(y) - edge + dent) * 0.85, (q[2] - 4.35).max(-0.2 - q[2]), 0.5) + 0.03 * felt.at(p)
     };
     let e = V3::splat(6.0);
-    let mut o = vec![add(Func(crown, h.0 - e, h.0 + e), 0.0)];
+    let mut o = vec![add(Func(crown, h.c - e, h.c + e), 0.0)];
     let rim = |r: f64, z: f64, n: usize| -> Vec<V3> {
         linspace(0.0, TAU, n).map(|a: f64| h.p(r * a.cos(), r * a.sin() * 1.02, z + 0.16 * (3.0 * a + 0.5).sin())).collect()
     };
@@ -376,7 +376,7 @@ fn seal(cfg: &Cfg) -> Vec<Op> {
         l.cone([0.0, -1.2, 2.1], [0.0, -2.1, 3.7], 1.65, 1.3),
         l.cone([0.0, 2.2, 1.2], [0.2, 4.6, 0.75], 1.5, 0.6),
     ], 0.1)];
-    let h = Local(l.p(0.0, -2.5, 4.5), l.1 * rot(-10.0, 5.0, 10.0), 1.0);
+    let h = Local(l.p(0.0, -2.5, 4.5), l.r * rot(-10.0, 5.0, 10.0), 1.0);
     o.push(add(union![0.4; h.ell([0.0, 0.0, 0.0], [1.6, 1.6, 1.4]), h.ell([0.0, -1.1, -0.35], [0.95, 0.85, 0.72])], 0.5));
     for s in [-1.0, 1.0] {
         // muzzle pads, smile, shut eyes
@@ -389,9 +389,9 @@ fn seal(cfg: &Cfg) -> Vec<Op> {
             }
         }
         // fore flipper spread on the snow, hind flippers together
-        let f = Local(l.p(s * 1.9, -1.0, 0.85), l.1 * rot(0.0, s * 14.0, s * 38.0), 1.0);
+        let f = Local(l.p(s * 1.9, -1.0, 0.85), l.r * rot(0.0, s * 14.0, s * 38.0), 1.0);
         o.push(add(f.ell([s * 0.1, -0.7, 0.0], [0.8, 1.6, 0.45]), 0.25));
-        let g = Local(l.p(0.2, 4.7, 0.8), l.1 * rot(12.0, 0.0, s * -24.0), 1.0);
+        let g = Local(l.p(0.2, 4.7, 0.8), l.r * rot(12.0, 0.0, s * -24.0), 1.0);
         o.push(add(g.ell([0.0, 0.9, 0.05], [0.75, 1.35, cfg.pick(0.42, 0.5)]), 0.2));
         if !cfg.fdm {
             for x in [-0.32, 0.05, 0.4] {
@@ -406,18 +406,18 @@ fn seal(cfg: &Cfg) -> Vec<Op> {
         o.push(sub(l.tube(&[[-1.75, y - 0.9, z - 0.3], [-1.2, y + 0.65, z + 0.55], [0.0, y + 1.15, z + 0.9], [1.2, y + 0.65, z + 0.55], [1.75, y - 0.9, z - 0.3]], &[0.06, 0.16, 0.06]), 0.18));
     }
     // folded towel, corners hanging
-    let t = Local(h.p(0.0, 0.15, 1.55), h.1 * rot(6.0, -4.0, 12.0), 1.0);
+    let t = Local(h.p(0.0, 0.15, 1.55), h.r * rot(6.0, -4.0, 12.0), 1.0);
     let lt = cfg.pick(0.36, 0.42);
     for i in 0..2 {
         let z = -0.1 + 1.75 * lt * i as f64;
         let k = 0.06 * i as f64;
         let sag = move |p: V3| {
-            let q = t.1.inv(p - t.0);
+            let q = t.r.inv(p - t.c);
             let d = q[2] - z + 0.13 * q[0] * q[0];
             let x = (q[0].abs() - 1.45 + k).max((q[1].abs() - 1.1 + k).max(d.abs() - lt));
             x * 0.8
         };
-        o.push(add(Func(sag, t.0 - V3::splat(2.6), t.0 + V3::splat(2.6)), 0.05));
+        o.push(add(Func(sag, t.c - V3::splat(2.6), t.c + V3::splat(2.6)), 0.05));
     }
     o
 }
@@ -428,12 +428,12 @@ fn bucket(cfg: &Cfg) -> Vec<Op> {
     let n = cfg.pick(12.0, 8.0);
     let groove = cfg.pick(0.09, 0.07);
     let staves = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (r, a) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
         let edge = 1.45 + 0.14 * q[2] - groove * (-(((a * n / TAU).rem_euclid(1.0) - 0.5) / 0.09).powi(2)).exp();
         smax((r - edge) * 0.9, (q[2] - 2.9).max(-q[2]), 0.1)
     };
-    let mut o = vec![add(Func(staves, l.0 - v(2.2, 2.2, 0.2), l.0 + v(2.2, 2.2, 3.2)), 0.03)];
+    let mut o = vec![add(Func(staves, l.c - v(2.2, 2.2, 0.2), l.c + v(2.2, 2.2, 3.2)), 0.03)];
     o.push(sub(Disc(l.p(0.0, 0.0, 2.35), l.p(0.0, 0.0, 3.6), 1.32, 0.05), 0.03));
     for r in [0.45, 0.95] {
         if !cfg.fdm {

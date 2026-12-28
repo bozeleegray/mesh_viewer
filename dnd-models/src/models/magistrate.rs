@@ -28,7 +28,7 @@ fn lectern_at() -> Local {
 /// Frame of its sloping board; the reader stands at +y, where the board is lower.
 fn board() -> Local {
     let l = lectern_at();
-    Local(l.p(0.0, 0.0, 8.9), l.1 * rot(-14.0, 0.0, 0.0), 1.0)
+    Local(l.p(0.0, 0.0, 8.9), l.r * rot(-14.0, 0.0, 0.0), 1.0)
 }
 
 /// 1 inside a band of half width w round 0, 0 outside, with a soft edge of 0.12.
@@ -94,7 +94,7 @@ fn lectern(cfg: &Cfg) -> Vec<Op> {
     o.push(add(b.cuboid([0.0, 0.0, 0.0], [2.95, 2.3, 0.38], 0.15), 0.08));
     o.push(add(b.cone([-2.7, 2.12, 0.42], [2.7, 2.12, 0.42], cfg.pick(0.32, 0.45), cfg.pick(0.32, 0.45)), 0.05)); // ledge
     let pages = move |p: V3| {
-        let q = b.1.inv(p - b.0) - v(0.0, -0.15, 0.85);
+        let q = b.r.inv(p - b.c) - v(0.0, -0.15, 0.85);
         let x = q[0].abs();
         let top = page(x) - if writing(q) { 0.07 } else { 0.0 };
         smax((q[2] - top) * 0.8, (x - 2.35).max(q[1].abs() - 1.75).max(-0.3 - q[2]), 0.05)
@@ -167,7 +167,7 @@ fn cheese(cfg: &Cfg) -> Vec<Op> {
     let l = Local(at(-1.9, -6.4, 0.2), rot(0.0, 0.0, -24.0), 1.0);
     // the point of the wedge toward -y, the rind at +y
     let wedge = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let flank = (q[0].abs() - 0.42 * (q[1] + 2.0)) * 0.92;
         let rind = q[0].hypot(q[1] + 2.0) - 3.5;
         smax(smax(flank, rind, 0.15), (q[2] - 1.55).max(-0.4 - q[2]), 0.15)
@@ -306,7 +306,7 @@ fn chain(cfg: &Cfg) -> Vec<Op> {
     for i in (0..m).step_by(cfg.choose(2, 4)) {
         o.push(add(Sphere(line[i], cfg.pick(0.43, 0.6)), 0.03));
     }
-    let c = Local(g.on(0.0, 8.7, 0.1).0, b.1, 1.0);
+    let c = Local(g.on(0.0, 8.7, 0.1).0, b.r, 1.0);
     let disc = |y0: f64, y1: f64, r: f64| Disc(c.p(0.0, y0, 0.0), c.p(0.0, y1, 0.0), r, 0.1);
     o.push(add(disc(0.9, -0.45, 1.25), 0.05));
     o.push(sub(disc(-0.3, -0.7, 0.92), 0.03));
@@ -322,7 +322,7 @@ fn chain(cfg: &Cfg) -> Vec<Op> {
 /// Lined, unforgiving old face, white hair drawn back to a knot, and the flat cap of the bench.
 fn head(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
-    let l = Local(b.p(0.0, -0.75, 17.6), b.1 * rot(7.0, 0.0, -9.0), 0.96);
+    let l = Local(b.p(0.0, -0.75, 17.6), b.r * rot(7.0, 0.0, -9.0), 0.96);
     let mut o = vec![add(Cone(b.p(0.0, 0.1, 14.0), l.p(0.0, 0.3, -0.8), 1.2, 1.05), 0.3)];
     o.extend(face(cfg, &l, Mouth::Purse, (-0.08, -0.1), (0.62, 0.36), 0.75));
     // hair: a smooth cap of it, strands to the knot at the nape
@@ -353,7 +353,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
             }
         }
     }
-    let k = Local(l.p(0.0, 2.75, -0.45), l.1 * rot(20.0, 0.0, 0.0), l.2);
+    let k = Local(l.p(0.0, 2.75, -0.45), l.r * rot(20.0, 0.0, 0.0), l.s);
     o.push(add(k.ell([0.0, 0.0, 0.0], [1.15, 0.95, 1.05]), 0.12));
     let coil: Vec<V3> = linspace(0.0, 1.0, 30).map(|t| {
         let (a, r) = (TAU * 1.9 * t, 0.98 - 0.72 * t);
@@ -362,19 +362,19 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Tube::new(&coil, &[cfg.pick(0.27, 0.42); 30], true), 0.05));
 
     // cap: a band round the brow, a soft square crown wider than the head, a knot of silk on top
-    let c = Local(l.p(0.0, 0.2, 1.05), l.1 * rot(-5.0, 4.0, 0.0), l.2);
+    let c = Local(l.p(0.0, 0.2, 1.05), l.r * rot(-5.0, 4.0, 0.0), l.s);
     o.push(add(Disc(c.p(0.0, 0.0, 0.0), c.p(0.0, 0.0, 1.35), 2.12, 0.15), 0.06));
     for z in cfg.choose(vec![0.18, 0.72], vec![0.3]) {
         o.push(add(hoop(c.p(0.0, 0.0, z), c.dir(0.0, 0.0, 1.0), 2.0, cfg.pick(0.24, 0.35)), 0.05));
     }
     let crown = move |p: V3| {
-        let q = c.1.inv(p - c.0) / c.2;
+        let q = c.r.inv(p - c.c) / c.s;
         let (x, y) = (q[0] * 0.5f64.sqrt() + q[1] * 0.5f64.sqrt(), q[1] * 0.5f64.sqrt() - q[0] * 0.5f64.sqrt());
         // between a circle and a square standing on its corner
         let r = (x.powi(4) + y.powi(4)).powf(0.25);
         let seam = 0.09 * (1.0 - x.abs().min(y.abs()) / 0.14).max(0.0);
         let mid = 1.55 - 0.03 * r * r;
-        smax(r - 2.72, (q[2] - mid).abs() - 0.52 + seam, 0.4) * 0.8 * c.2
+        smax(r - 2.72, (q[2] - mid).abs() - 0.52 + seam, 0.4) * 0.8 * c.s
     };
     let m = c.p(0.0, 0.0, 1.5);
     o.push(add(Func(crown, m - V3::splat(3.6), m + V3::splat(3.6)), 0.1));
@@ -412,7 +412,7 @@ fn gavel_arm(cfg: &Cfg) -> Vec<Op> {
 fn book_arm(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
     let k = board();
-    let h = Local(k.p(-0.95, 0.15, 0.85 + page(0.95) - 0.1), k.1 * rot(0.0, 0.0, 8.0), 1.0);
+    let h = Local(k.p(-0.95, 0.15, 0.85 + page(0.95) - 0.1), k.r * rot(0.0, 0.0, 8.0), 1.0);
     let sh = b.p(2.7, 0.1, 13.1);
     let (mut o, ..) = wide_sleeve(cfg, sh, h.p(0.1, 1.55, 0.95), b.dir(1.0, 0.3, -0.5), 0.5, h.p(0.0, 0.45, 0.5), 1.75, cfg.pick(0.55, 0.75));
     let r = cfg.pick(0.31, 0.5);
@@ -439,7 +439,7 @@ fn magistrate(cfg: &Cfg) -> Vec<Op> {
     let g = robe();
     let (lo, hi) = g.bbox();
     let open = move |p: V3| {
-        let q = b.1.inv(p - b.0);
+        let q = b.r.inv(p - b.c);
         let a = q[0].atan2(-q[1]).abs();
         let gap = (opening(q[2]) - a) * q[0].hypot(q[1]);
         smax(g.at(p), if a > 1.5 { -1.0 } else { gap * 0.9 }, 0.15)
@@ -447,7 +447,7 @@ fn magistrate(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Func(open, lo, hi), 0.06));
     // the two white bands at the throat
     for s in SIDES {
-        let t = Local(b.p(s * 0.5, -2.5, 12.7), b.1 * rot(-14.0, s * -7.0, 0.0), 1.0);
+        let t = Local(b.p(s * 0.5, -2.5, 12.7), b.r * rot(-14.0, s * -7.0, 0.0), 1.0);
         o.push(add(t.cuboid([0.0, 0.1, 0.0], [0.42, 0.48, 1.25], 0.12), 0.03));
     }
     o.push(add(b.cone([0.0, 0.0, 14.0], [0.0, -0.1, 15.0], 1.55, 1.4), 0.1)); // collar

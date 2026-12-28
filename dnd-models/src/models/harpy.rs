@@ -5,7 +5,8 @@ use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::avian::{bump, feather, grad, plate, seam};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::num::arange;
-use crate::kits::monster::{human, kobold, undead};
+use crate::kits::monster::{human, undead};
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Op, Sphere};
@@ -29,7 +30,7 @@ fn wing(cfg: &Cfg, sx: f64, sh: V3, t: f64) -> ([Vec<Op>; 3], V3) {
     }
     let hand_tip = wr + h * 1.5;
     let mut bones = Vec::new();
-    let arm = kobold::catmull(&[sh, (sh + el) * 0.5 + v(0.0, 0.0, 0.35), el, (el + wr) * 0.5 + v(sx * 0.1, 0.0, 0.1), wr, hand_tip], 6);
+    let arm = spline(&[sh, (sh + el) * 0.5 + v(0.0, 0.0, 0.35), el, (el + wr) * 0.5 + v(sx * 0.1, 0.0, 0.1), wr, hand_tip], 6);
     let arm_r = |u: f64| {
         let r = 1.05 - 0.5 * u;
         cfg.r_haft(0.45).max(r + 0.15 * bump(u, 0.18, 0.12) + 0.1 * bump(u, 0.42, 0.06) + 0.08 * bump(u, 0.75, 0.06))
@@ -45,7 +46,7 @@ fn wing(cfg: &Cfg, sx: f64, sh: V3, t: f64) -> ([Vec<Op>; 3], V3) {
         let p1 = p0 + dj * 0.75 - nrm * 0.05;
         let p2 = p1 + dj * 0.55 + v(0.0, 0.0, -0.35);
         let p3 = p2 + dj * 0.2 + v(0.0, 0.0, -0.5);
-        let line = kobold::catmull(&[p0, p1, p2, p3], 4);
+        let line = spline(&[p0, p1, p2, p3], 4);
         seam(
             &mut bones,
             &line,
@@ -129,7 +130,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, hip: V3, t_top: f64) -> (V3, V3) {
     // thigh "trousers"
     let c = (hip + hock) * 0.5 + v(sx * 0.2, -0.4, 0.4);
     ops.push(add(Ellipsoid(c, v(1.6, 2.2, 1.55), rot(-10.0, 0.0, sx * 8.0)), 0.6));
-    let tp = kobold::catmull(&[hip + (hock - hip) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 5);
+    let tp = spline(&[hip + (hock - hip) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 5);
     let shank = |u: f64| cfg.r_haft(0.72 - 0.12 * u) + 0.1 * bump(u, 0.3, 0.1) + 0.08 * bump(u, 1.0, 0.08);
     seam(ops, &tp, shank, 0.2);
     let mut toes = Vec::new();
@@ -157,7 +158,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, hip: V3, t_top: f64) -> (V3, V3) {
                 r + (cfg.tip(0.1) - r) * ((u - 0.68) / 0.32).powf(0.9)
             }
         };
-        seam(ops, &kobold::catmull(pts, 5), toe_r, 0.07);
+        seam(ops, &spline(pts, 5), toe_r, 0.07);
         for &p in &pts[1..n - 2] {
             ops.push(add(Ellipsoid(p - v(0.0, 0.0, 0.18), v(0.42, 0.42, 0.26), M3::ID), 0.1));
             // digital pad
@@ -329,7 +330,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let p2 = tor(v(xs * 0.6, 1.25, 7.6)) + h_x * side * 0.2;
         let p3 = tor(v(xs, 1.45, 5.6));
         let p4 = tor(v(xs * 1.1 + rng.uniform(-0.3, 0.3), 0.95, zt));
-        let line = kobold::catmull(&[q - d * 0.2, p1, p2, p3, p4], 5);
+        let line = spline(&[q - d * 0.2, p1, p2, p3, p4], 5);
         seam(
             &mut ops,
             &line,
@@ -350,7 +351,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             continue;
         };
         let cb = tor(v(sx * 1.5, -0.95, 6.8));
-        let line = kobold::catmull(
+        let line = spline(
             &[
                 q - h_r * v(0.0, 0.0, 0.2),
                 q + h_x * sx * 0.5 - h_z * 1.2,
@@ -442,7 +443,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         gops.push(add(Sphere(c + side * 0.35, 0.55), 0.15));
         gops.push(add(Sphere(c - side * 0.35, 0.5), 0.15));
     }
-    let rib = kobold::catmull(&[v(-7.8, 2.0, top + 0.3), v(-8.6, 0.2, top + 0.9), v(-7.9, -1.6, top + 0.4)], 5);
+    let rib = spline(&[v(-7.8, 2.0, top + 0.3), v(-8.6, 0.2, top + 0.9), v(-7.9, -1.6, top + 0.4)], 5);
     seam(&mut gops, &rib, &(|_| cfg.r_haft(0.4)), 0.06);
     // two moulted feathers lying on the ground
     for (c, yaw, l) in [([5.6, 6.6], 30.0, 4.2), ([-1.5, -8.6], -70.0, 3.6)] {

@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::common::grain;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::prims::Stone;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -16,7 +16,7 @@ use std::sync::Arc;
 
 /// Tube through the points, tapering from r0 to r1.
 fn tube(f: &mut Field, pts: &[V3], r0: f64, r1: f64, k: f64, n: usize) {
-    let c = catmull(pts, n);
+    let c = spline(pts, n);
     let m = c.len() - 1;
     let r = |i: usize| r1 + (r0 - r1) * (1.0 - i as f64 / m as f64);
     for i in 0..m {

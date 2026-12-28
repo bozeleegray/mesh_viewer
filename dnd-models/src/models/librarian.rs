@@ -62,7 +62,7 @@ fn grimoire(cfg: &Cfg) -> Vec<Op> {
     for (s, tilt) in [(1.0, 27.0), (-1.0, -20.0)] {
         // cover and its half of the pages, hinged at the spine (y = +2)
         let m = rot(-tilt, 0.0, 0.0);
-        let j = Local(l.p(0.0, 2.0, s * 0.2), l.1 * m, 1.0);
+        let j = Local(l.p(0.0, 2.0, s * 0.2), l.r * m, 1.0);
         o.push(add(j.cuboid([0.0, -2.3, s * 0.95], [2.1, 2.45, cfg.pick(0.29, 0.46)], 0.12), 0.04));
         o.push(add(j.cuboid([0.0, -2.15, s * 0.5], [1.95, 2.25, 0.5], 0.1), 0.04));
         if !cfg.fdm {

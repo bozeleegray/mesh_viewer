@@ -13,7 +13,7 @@ use crate::kits::garb;
 use crate::kits::hood;
 use crate::kits::human;
 use crate::kits::hunter;
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::outfit;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Inter, Plane, Skirt};
@@ -164,7 +164,7 @@ pub fn brooch(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, up_c: V3, f
     let up = ax.cross(nq);
     let leaf = vec![[-0.75, 0.0], [-0.25, 0.35], [0.35, 0.42], [0.8, 0.0], [0.35, -0.42], [-0.25, -0.35]];
     f.add(
-        Plate::new(
+        Plate::shaped(
             q + nq * 0.12,
             (up * 0.8 + ax * 0.6).unit(),
             nq.cross(up * 0.8 + ax * 0.6).unit(),
@@ -313,7 +313,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let c = q + dn * 0.12 + down * 0.15;
         let [la, lb] = cfg.choose([1.0, 1.0], [0.85, 1.4]); // FDM: blunter, broader leaves (no sub-mm tips)
         f.add(
-            Plate::new(
+            Plate::shaped(
                 c,
                 down,
                 tang,

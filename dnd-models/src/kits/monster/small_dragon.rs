@@ -6,7 +6,7 @@ use crate::kits::common::{arange, grain};
 use crate::kits::dragon::{scale_pass, Trunk};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::imp;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::num::{arclen, gradient};
 use crate::kits::place::frame;
 use crate::kits::wing::{bend_out, spline_tube, Segment};
@@ -60,7 +60,7 @@ fn head_ops(cfg: &Cfg, hc: V3, hf: V3, hu: V3) -> (Vec<Op>, Vec<Op>, Vec<Op>, Ve
             pp(v(sx * 0.86, 0.35, -0.42)),
             pp(v(sx * 0.86, 0.05, -0.25)),
         ];
-        cut.push(add(Tube::new(&catmull(&lip, 3), &vec![cfg.pick(0.06, 0.16); 13], false), 0.02));
+        cut.push(add(Tube::new(&spline(&lip, 3), &vec![cfg.pick(0.06, 0.16); 13], false), 0.02));
     }
     // two small fangs over the lower lip
     for sx in [-1.0, 1.0] {
@@ -190,7 +190,7 @@ pub fn perched(cfg: &Cfg, seed: u64) -> Perched {
     let rk = vec![0.82, 0.86, 1.02, 1.32, 1.28, 1.2, 0.98, 0.8, 0.7, 0.62, 0.55, 0.49, 0.44, 0.4];
     let rmin = cfg.pick(0.36, 0.64);
     let n_per = 8;
-    let psp = catmull(&ctrl, n_per);
+    let psp = spline(&ctrl, n_per);
     let knots: Vec<f64> = (0..ctrl.len()).map(|i| i as f64).collect();
     let rsp: Vec<f64> =
         (0..psp.len()).map(|i| (interp(i as f64 / n_per as f64, &knots, &rk) * cfg.pick(1.0, 1.15)).max(rmin)).collect();

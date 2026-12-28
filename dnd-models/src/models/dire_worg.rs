@@ -4,6 +4,7 @@ use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, Pair, UP, V3, linspace, modulo, rot, smoothstep, v};
 use crate::kits::common::arange;
 use crate::kits::monster::black_shuck::{head, paw};
+use crate::kits::loft::muscle;
 use crate::kits::monster::loft::{self, Loft};
 use crate::kits::{bones, monster, parts};
 use crate::mesh::largest;
@@ -171,12 +172,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let [sh, el, wr, pa] = fore[sx];
         let o = |x: f64, y: f64, z: f64| v(sx * x, y, z) * ss;
         // shoulder blade
-        f.add(loft::muscle(barrel.surf(0.8, 24.0, sx, -0.9), sh + o(0.5, 0.0, -0.6), 1.75 * ss, 2.9 * ss, 0.62), 0.9);
-        f.add(loft::muscle(sh + o(0.0, -1.0, 0.6), el, 1.75 * ss, 2.3 * ss, 0.75), 0.7);
-        f.add(loft::muscle(barrel.surf(0.66, 82.0, sx, -0.6), el + o(0.0, 0.8, 0.3), 1.3 * ss, 1.9 * ss, 0.6), 0.7);
+        f.add(muscle(barrel.surf(0.8, 24.0, sx, -0.9), sh + o(0.5, 0.0, -0.6), 1.75 * ss, 2.9 * ss, 0.62), 0.9);
+        f.add(muscle(sh + o(0.0, -1.0, 0.6), el, 1.75 * ss, 2.3 * ss, 0.75), 0.7);
+        f.add(muscle(barrel.surf(0.66, 82.0, sx, -0.6), el + o(0.0, 0.8, 0.3), 1.3 * ss, 1.9 * ss, 0.6), 0.7);
         f.add(Sphere(el + o(0.0, 0.7, 0.2), 1.1 * ss), 0.5);
         f.add(Cone(el, wr, 1.55 * ss, 1.12 * ss), 0.6);
-        f.add(loft::muscle(el, el + (wr - el) * 0.75, 1.65 * ss, 1.9 * ss, 0.55), 0.5);
+        f.add(muscle(el, el + (wr - el) * 0.75, 1.65 * ss, 1.9 * ss, 0.55), 0.5);
         f.add(Ellipsoid(wr, v(1.2, 1.2, 1.25) * ss, M3::ID), 0.3);
         f.add(
             loft::cord(
@@ -187,12 +188,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         );
         paw(cfg, &mut f, wr, pa, sx * 7.0, 1.05 * ss);
         let [hp, st, ho, pa] = hind[sx];
-        f.add(loft::muscle(hp + o(0.0, 1.0, 1.4), st + o(0.0, 0.5, 0.2), 2.35 * ss, 3.5 * ss, 0.62), 1.0);
-        f.add(loft::muscle(hp + o(0.0, 2.2, 0.0), st + (ho - st) * 0.45 + o(0.0, 0.9, 0.5), 1.6 * ss, 1.8 * ss, 0.6), 0.8);
+        f.add(muscle(hp + o(0.0, 1.0, 1.4), st + o(0.0, 0.5, 0.2), 2.35 * ss, 3.5 * ss, 0.62), 1.0);
+        f.add(muscle(hp + o(0.0, 2.2, 0.0), st + (ho - st) * 0.45 + o(0.0, 0.9, 0.5), 1.6 * ss, 1.8 * ss, 0.6), 0.8);
         f.add(Sphere(st, 1.5 * ss), 0.7);
-        f.add(loft::muscle(barrel.surf(0.4, 112.0, sx, -1.0), st + o(-0.8, 0.2, 0.5), 0.9 * ss, 1.5 * ss, 0.6), 1.1);
+        f.add(muscle(barrel.surf(0.4, 112.0, sx, -1.0), st + o(-0.8, 0.2, 0.5), 0.9 * ss, 1.5 * ss, 0.6), 1.1);
         f.add(Cone(st, ho, 1.55 * ss, 0.95 * ss), 0.5);
-        f.add(loft::muscle(st + o(0.2, 0.3, 0.1), st + (ho - st) * 0.65, 1.4 * ss, 1.7 * ss, 0.6), 0.5);
+        f.add(muscle(st + o(0.2, 0.3, 0.1), st + (ho - st) * 0.65, 1.4 * ss, 1.7 * ss, 0.6), 0.5);
         f.add(Cone(ho + (st - ho) * 0.5 + o(0.0, 1.4, 0.9), ho + o(0.0, 0.85, 0.6), 0.5 * ss, 0.55 * ss), 0.3);
         f.add(Ellipsoid(ho, v(1.0, 1.2, 1.25) * ss, M3::ID), 0.3);
         let w = pa + o(0.0, 0.6, 2.1);

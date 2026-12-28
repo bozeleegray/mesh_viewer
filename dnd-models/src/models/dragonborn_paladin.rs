@@ -8,8 +8,8 @@ use crate::kits::arms;
 use crate::kits::common::arange;
 use crate::kits::common::{capsule_weight, reorder};
 use crate::kits::lizard::{self, Granules};
-use crate::kits::monster::arms::Plate;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::prims::Plate;
+use crate::kits::undead::spline;
 use crate::kits::place::Union;
 use crate::kits::pose::{Pose, Sides};
 use crate::kits::prims::{Cloak, Disc, Skirt};
@@ -78,7 +78,7 @@ fn heater_shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3) -> (V3, 
     let vv = (up_hint - nrm * up_hint.dot(nrm)).unit();
     let u = vv.cross(nrm);
     let t = cfg.pick(0.85, 1.2);
-    f.add(Plate::new(c, u, vv, &HEATER, t, None, 0.0, None, 0.2), 0.0);
+    f.add(Plate::shaped(c, u, vv, &HEATER, t, None, 0.0, None, 0.2), 0.0);
     let front = c + nrm * t / 2.0;
     let ww = |x: f64, y: f64, z: f64| front + u * x + vv * y + nrm * z;
     let mut rim = Vec::new();
@@ -92,7 +92,7 @@ fn heater_shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3) -> (V3, 
     rim.push(rim[0]);
     biped::tube_even(f, &rim, (t * 0.5).max(cfg.r_feature(0.35)), 0.05, false);
     let et = cfg.pick(0.55, 0.9);
-    f.add(Plate::new(ww(0.1, 0.0, et / 2.0 - 0.15), u, vv, &DRAGON, et, None, 0.0, None, 0.12), 0.04); // raised emblem
+    f.add(Plate::shaped(ww(0.1, 0.0, et / 2.0 - 0.15), u, vv, &DRAGON, et, None, 0.0, None, 0.12), 0.04); // raised emblem
     f.sub(Sphere(ww(-1.1, 0.55, et - 0.1), cfg.pick(0.2, 0.3)), 0.03); // sunken eye
     if !cfg.fdm {
         f.sub(Cone(ww(-1.4, -0.35, et - 0.1), ww(0.1, -0.55, et - 0.1), 0.07, 0.07), 0.02); // mouth line
@@ -202,7 +202,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let fd_l = talon_ops(cfg, lh, l_ax, l_out, 0.4, s * 1.12, 245.0);
     // tail control points (from the small of the back, round to the figure's left on the base)
     let t0 = pel + rp * (v(0.0, 2.0, -0.2) * s);
-    let tail = catmull(
+    let tail = spline(
         &[
             t0,
             v(0.3, 4.6, hh + 7.6),
@@ -510,7 +510,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // langet
     f.add(
-        Plate::new(
+        Plate::shaped(
             gg - sax_up * 0.75,
             -sax_up,
             wd,

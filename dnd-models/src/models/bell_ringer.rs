@@ -20,7 +20,7 @@ fn stand() -> Local {
 /// Trunk: upright, hung back on the ropes.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(-12.0, 0.0, 0.0);
+    let m = b.r * rot(-12.0, 0.0, 0.0);
     Local(b.p(0.0, 0.0, 11.0) - m * v(0.0, 0.0, 11.0), m, 1.0)
 }
 

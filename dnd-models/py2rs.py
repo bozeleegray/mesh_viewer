@@ -63,7 +63,7 @@ KIT.update({  # human.py, elemental.py
     ('dwarf', 'dwarf_face_ops'): ('dwarf_face_ops', [['cfg', 'cfg'], J, ['P', 'skip']], L(OP)),
     ('dwarf', 'wide_belt'): ('wide_belt', [['cfg', 'cfg'], ['f', 'Field'], J], '()'),
     ('bandit_kit', 'head_ops'): ('head_ops', [['cfg', 'cfg'], J, ['masked', B, 'false'], ['hair', B, 'true'], ['jaw', F, '1.0'], ['age', F, '0.0'], ['ears', B, 'true']], ('T', [L(OP), L(OP)])),
-    ('parts', 'skull_ops'): ('crate::kits::monster::parts::skull_ops', [['cfg', 'cfg'], ['c', V], ['yaw', F, '0.0'], ['pitch', F, '0.0'], ['roll', F, '0.0'], ['scale', F, '1.0'], ['jaw', B, 'false'], ['decay_seed', 'skip', 'None']], L(OP)),
+    ('parts', 'skull_ops'): ('crate::kits::parts::small_skull', [['cfg', 'cfg'], ['c', V], ['yaw', F, '0.0'], ['pitch', F, '0.0'], ['roll', F, '0.0'], ['scale', F, '1.0'], ['jaw', B, 'false'], ['decay_seed', 'skip', 'None']], L(OP)),
     ('elemental', 'catmull'): ('catmull', [['pts', 'LV'], ['n', I, '8']], L(V)),
     ('elemental', 'tube_ops'): ('tube_ops', [['pts', 'LV'], ['r0', F], ['r1', F], ['n', I, '8'], ['k', F, '0.1'], ['ease', F, '1.0'], ['op', 'skip']], L(OP)),
     ('elemental', 'rock'): ('rock', [['c', V], ['radii', V], ['R', M, 'M3::ID'], ['seed', 'SEED', '1'], ['amp', F, '0.6'], ['cell', F, '1.5']], 'P'),

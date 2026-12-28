@@ -37,7 +37,7 @@ fn peel(cfg: &Cfg) -> Vec<Op> {
     let m = l;
     // blade: a rounded board, drawn in toward the haft
     let board = move |p: V3| {
-        let q = m.1.inv(p - m.0);
+        let q = m.r.inv(p - m.c);
         let half = interp(q[0], &[(-4.6, 0.5), (-2.9, 2.3), (-1.4, 2.95), (3.1, 2.75)]);
         let corner = (q[0] - 2.1).max(0.0).hypot((q[1].abs() - half + 1.0).max(0.0)) - 1.0;
         let d = corner.max((q[1].abs() - half) * 0.8).max(-4.6 - q[0]);
@@ -45,13 +45,13 @@ fn peel(cfg: &Cfg) -> Vec<Op> {
     };
     let e = V3::splat(5.4);
     let mut o = vec![
-        add(Func(board, l.0 - e, l.0 + e), 0.0),
+        add(Func(board, l.c - e, l.c + e), 0.0),
         add(Cone(hand - ax * 4.4, l.p(-3.4, 0.0, 0.1), r, r), 0.15),
         add(Sphere(hand - ax * 4.4, r + 0.18), 0.08),
     ];
     for (x, w, turn) in [(1.35, -0.75, 20.0), (-1.35, 1.45, 65.0), (-1.75, -1.45, 40.0)] {
         // round loaves, slashed crosswise
-        let c = Local(l.p(x, w, t + 0.75), l.1 * rot(0.0, 0.0, turn), 1.0);
+        let c = Local(l.p(x, w, t + 0.75), l.r * rot(0.0, 0.0, turn), 1.0);
         o.push(add(c.ell([0.0; 3], [1.6, 1.55, 1.15]), 0.06));
         for a in [0.0, 90.0f64] {
             let (s, k) = a.to_radians().sin_cos();
@@ -71,7 +71,7 @@ fn hearth(cfg: &Cfg) -> Vec<Op> {
     let depth = cfg.pick(0.2, 0.26);
     let wide = cfg.pick(0.16, 0.24);
     let f = move |p: V3| {
-        let q = m.1.inv(p - m.0);
+        let q = m.r.inv(p - m.c);
         let z = p[2] - H;
         let lip = if z > HEARTH - COURSE { 0.28 } else { 0.0 };
         let r = p[0].hypot(p[1]);
@@ -121,7 +121,7 @@ fn smooth_max(a: f64, b: f64) -> f64 {
 fn baker(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
     // the trunk leans back over the hips, left shoulder forward
-    let tm = b.1 * rot(0.0, 0.0, -18.0) * rot(-15.0, 0.0, 0.0);
+    let tm = b.r * rot(0.0, 0.0, -18.0) * rot(-15.0, 0.0, 0.0);
     let t = Local(b.p(0.0, 0.0, 5.0) - tm * v(0.0, 0.0, 5.0), tm, 1.0);
     let mut o = Vec::new();
     // short trousers, bare hairy feet: the left one braced toward the hearth
@@ -157,12 +157,12 @@ fn baker(cfg: &Cfg) -> Vec<Op> {
     let half = |z: f64| interp(z, &[(1.9, 2.9), (5.6, 2.65), (6.7, 1.9), (9.8, 1.45)]);
     let front = Func(
         move |p: V3| {
-            let q = t.1.inv(p - t.0);
+            let q = t.r.inv(p - t.c);
             let hollow = (v(q[0], q[1] + 0.25, 0.0).zip(v(hx, hy, 1.0), |a, r| a / r).len() - 1.0) * 2.0;
             (q[0].abs() - half(q[2])).max(q[1] + 0.9).max(-hollow - 0.6 * (q[2] - 3.6).max(0.0))
         },
-        t.0 - v(6.0, 6.0, 0.0),
-        t.0 + v(6.0, 6.0, 12.0),
+        t.c - v(6.0, 6.0, 0.0),
+        t.c + v(6.0, 6.0, 12.0),
     );
     let bib = apron.line(&[(-31.0, 9.65), (0.0, 9.75), (31.0, 9.65)], 0.05);
     let belt = apron.band(-180.0, 180.0, 5.9, 0.0, cfg.pick(0.34, 0.48));
@@ -233,7 +233,7 @@ fn baker(cfg: &Cfg) -> Vec<Op> {
 
 /// Round face with its mouth open at the mouse, curls, whiskers, a floppy flour cap.
 fn head(cfg: &Cfg, t: &Local) -> Vec<Op> {
-    let l = Local(t.p(0.0, -1.35, 12.45), stand().1 * rot(9.0, 4.0, -6.0), 1.02);
+    let l = Local(t.p(0.0, -1.35, 12.45), stand().r * rot(9.0, 4.0, -6.0), 1.02);
     let mut o = vec![add(Cone(t.p(0.0, 0.2, 10.4), l.p(0.0, 0.3, -0.8), 1.35, 1.3), 0.35)];
     o.extend(face(cfg, &l, Mouth::Purse, (0.1, -0.12), (0.35, 0.44), 0.0));
     // full cheeks and a second chin
@@ -335,7 +335,7 @@ fn floor(cfg: &Cfg) -> Vec<Op> {
     sack.push(sub(l.ell([-4.5, 0.0, -0.35], [1.35, 1.0, 1.0]), 0.1));
     sack.push(add(l.tube(&[[3.45, -1.9, 0.1], [3.8, -0.9, 0.2], [3.85, 0.0, 0.1], [3.8, 0.9, 0.2], [3.45, 1.9, 0.1]], &[cfg.pick(0.34, 0.46)]), 0.12)); // sewn end
     // a patch on the upper side
-    let patch = l.1 * rot(4.0, 3.0, 25.0);
+    let patch = l.r * rot(4.0, 3.0, 25.0);
     sack.push(add(Cuboid(l.p(1.6, -0.35, 1.93), v(0.85, 0.75, 0.24), 0.12, patch), 0.04));
     for (y, z) in [(-1.05, 1.3), (0.9, 1.4), (-1.75, 0.4), (-1.85, -0.5)] {
         sack.push(sub(l.tube(&[[-1.5, y * 0.75, z * 0.72 - 0.3], [-0.2, y * 1.05, z * 0.98 - 0.15], [0.7, y * 1.1, z * 1.08]], &[0.2, 0.17, 0.08]), 0.18));
@@ -367,7 +367,7 @@ fn cat(cfg: &Cfg) -> Vec<Op> {
         add(l.tube(&[[2.5, -0.6, 0.55], [2.0, -1.9, 0.5], [0.6, -2.35, 0.5], [-0.7, -2.4, 0.5]], &[cfg.pick(0.5, 0.58), 0.55, cfg.pick(0.52, 0.58), cfg.pick(0.4, 0.5)]), 0.08),
     ];
     // head on its paws, cheek down
-    let h = Local(l.p(-1.35, -1.15, 1.35), l.1 * rot(12.0, 14.0, -22.0), 0.95);
+    let h = Local(l.p(-1.35, -1.15, 1.35), l.r * rot(12.0, 14.0, -22.0), 0.95);
     o.push(add(h.ell([0.0, 0.0, 0.0], [1.3, 1.08, 1.02]), 0.2));
     o.push(add(h.ell([0.0, -0.9, -0.35], [0.64, 0.48, 0.4]), 0.14));
     o.push(add(h.sphere([0.0, -1.36, -0.16], cfg.pick(0.16, 0.26)), 0.05));

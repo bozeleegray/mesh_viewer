@@ -31,7 +31,7 @@ fn trunk() -> Local {
 
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.35, 9.25), t.1 * rot(-17.0, -8.0, -34.0), 1.0)
+    Local(t.p(0.0, -0.35, 9.25), t.r * rot(-17.0, -8.0, -34.0), 1.0)
 }
 
 /// Radius of a paper lantern at height z from its middle.
@@ -128,7 +128,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     let (lo, hi) = under.bbox();
     let thick = cfg.pick(0.32, 0.48);
     let apron = move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         let a = q[0].atan2(-q[1]).abs();
         let side = (a - interp(q[2], &[(-4.0, 0.84), (0.5, 0.8), (3.0, 0.55)])) * 2.4;
         let hem = -3.7 + 0.22 * (12.0 * a).cos();
@@ -176,7 +176,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Func(apron, lo - pad, hi + pad), 0.05));
     o.extend(trim);
     for s in [-1.0, 1.0] {
-        o.push(add(Ellipsoid(t.p(s * 0.9, -1.2, 4.75), v(1.0, 0.8, 0.95), t.1), 0.6));
+        o.push(add(Ellipsoid(t.p(s * 0.9, -1.2, 4.75), v(1.0, 0.8, 0.95), t.r), 0.6));
         o.extend(shoe(at(s * 1.45, -1.85, 1.55), v(s * 0.3 - 0.1, -1.0, 0.0), 1.0));
     }
     o
@@ -385,7 +385,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
         let m = basis(n + v(0.0, 0.25, 0.15 * (i as f64).sin()), v((2.1 * i as f64).sin(), (2.1 * i as f64).cos(), 0.2));
         let c = c0 + n * 2.68;
         o.push(add(l.ell_r(c.0, [0.5, 0.5, 0.45], M3::ID), 0.1)); // root in the hair
-        o.push(add(Cuboid(l.p(c[0], c[1], c[2]) + l.1 * n * 0.1, v(w * 1.25, w, t), 0.18, l.1 * m), 0.05));
+        o.push(add(Cuboid(l.p(c[0], c[1], c[2]) + l.r * n * 0.1, v(w * 1.25, w, t), 0.18, l.r * m), 0.05));
     }
     // and one curled strip
     o.push(add(l.tube(&[[-0.5, 0.2, 4.1], [-0.95, 0.1, 4.75], [-1.5, 0.35, 4.6], [-1.35, 0.55, 4.0]], &[cfg.pick(0.34, 0.48)]), 0.08));

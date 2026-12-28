@@ -94,19 +94,19 @@ fn trophy(cfg: &Cfg) -> Vec<Op> {
         o.push(add(l.tube(&[[s * 2.6, -0.8, 1.8], [s * 2.95, -0.5, 1.3], [s * 2.95, 0.5, 1.3], [s * 2.6, 0.8, 1.8]], &[cfg.pick(0.34, 0.48)]), 0.06)); // rope handle
     }
     // the plaque leans back on a strut
-    let k = Local(l.p(0.0, -0.75, 4.95), l.1 * rot(-14.0, 0.0, 0.0), 1.0);
+    let k = Local(l.p(0.0, -0.75, 4.95), l.r * rot(-14.0, 0.0, 0.0), 1.0);
     let oval = move |rx: f64, rz: f64, y0: f64, y1: f64| {
         let e = V3::splat(rx + 0.3);
         Func(move |p: V3| {
-            let q = k.1.inv(p - k.0);
+            let q = k.r.inv(p - k.c);
             let d = ((q[0] / rx).hypot(q[2] / rz) - 1.0) * rz * 0.9;
             smax(d, (y0 - q[1]).max(q[1] - y1), 0.12)
-        }, k.0 - e, k.0 + e)
+        }, k.c - e, k.c + e)
     };
     o.push(add(oval(2.85, 2.05, -0.1, cfg.pick(0.65, 1.0)), 0.03));
     o.push(add(oval(2.45, 1.65, -0.38, 0.4), 0.03));
     o.push(add(k.cone([0.0, 0.5, 0.4], [0.0, 1.75, -1.9], 0.45, 0.5), 0.1));
-    o.extend(fish(cfg, &Local(k.p(-0.1, -0.5, 0.28), k.1, 1.0)));
+    o.extend(fish(cfg, &Local(k.p(-0.1, -0.5, 0.28), k.r, 1.0)));
     o.push(add(k.cuboid([0.0, -0.42, -0.98], [0.95, 0.2, 0.27], 0.05), 0.02)); // name plate
     o
 }
@@ -205,9 +205,9 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     }
     o.push(add(strap, 0.06));
     o.push(add(hoop(clasp.0, clasp.1, 0.6, cfg.pick(0.28, 0.38)), 0.04));
-    let c = t.0;
+    let c = t.c;
     o.push(sub(Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         let a = q[0].atan2(-q[1] + 0.2).abs().to_degrees();
         ((a - open(q[2])).to_radians().clamp(-1.0, 1.0) * q[0].hypot(q[1]).max(0.3) * 0.8).max(KEG[2] + 6.4 - p[2])
     }, c + v(-3.6, -6.0, 5.6), c + v(3.6, 2.5, 17.0)), 0.05));
@@ -341,7 +341,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // knitted cap: ribs, rolled edge, the crown sagging back
     let rib = cfg.pick(0.07, 0.0);
     let ribs = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (x, y, z) = (q[0], q[1] - 0.2, q[2] - 1.5);
         let e = ((x / 2.08).powi(2) + (y / 2.2).powi(2) + (z / 1.75).powi(2)).sqrt();
         let rib = rib * (18.0 * y.atan2(x)).cos() * (x.hypot(y) / 1.2).min(1.0);

@@ -4,7 +4,9 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::monster::num::{arange, mean, sign};
-use crate::kits::monster::{arms, goblin_boss, imp, parts};
+use crate::kits::monster::{goblin_boss, imp};
+use crate::kits::arms;
+use crate::kits::parts;
 use crate::kits::place::Union;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -442,7 +444,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let sp = tip + ax * ((q[2] - tip[2]) / ax[2]);
     cusp(&mut f, sp, ax, v(0.0, 0.0, 1.0), 3.0, 0.75, 3.4, 0.8);
     arms::longsword(cfg, &mut f, tip, ax, v(1.0, -0.6, 0.0), 22.0, 3.6, None, None);
-    f.apply_each(&parts::skull_ops(cfg, sk, 14.0, -6.0, -12.0, 1.75, true, Some(seed)));
+    f.apply_each(&parts::small_skull(cfg, sk, 14.0, -6.0, -12.0, 1.75, true, Some(seed)));
     helmet(cfg, &mut f, helm_p + helm_n * 0.1, helm_ax, helm_n + v(-0.25, 0.0, 0.0));
     let (sops, _, _) = goblin_boss::shield_ops(cfg, shp + shn * 0.95, v(1.0, -0.12, 0.2), v(0.0, 0.35, 1.0), 4.2);
     f.apply_each(&sops);

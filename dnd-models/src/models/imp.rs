@@ -6,7 +6,7 @@ use crate::kits::claws::rot_axis;
 use crate::kits::common::grain;
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::imp::{Cyl, bump, digit, limb, perp, rtube, wing};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::undead::{self, rf};
 use crate::kits::parts::Slab;
 use crate::kits::place::frame;
@@ -432,7 +432,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             0.15,
         ));
     }
-    let back = catmull(
+    let back = spline(
         &[
             neck + v(0.0, 0.36, 0.1),
             chest + v(0.0, 0.98, 0.55),

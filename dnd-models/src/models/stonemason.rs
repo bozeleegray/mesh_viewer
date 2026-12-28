@@ -22,11 +22,11 @@ fn stand() -> Local {
 /// Trunk from the pelvis up: bent to the work, the right shoulder drawn back for the blow.
 fn trunk() -> Local {
     let b = stand();
-    Local(b.p(0.0, 0.0, 14.3), b.1 * rot(9.0, 5.0, -10.0), 1.0)
+    Local(b.p(0.0, 0.0, 14.3), b.r * rot(9.0, 5.0, -10.0), 1.0)
 }
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.15, -1.15, 13.5), t.1 * rot(13.0, 6.0, 22.0), 1.06)
+    Local(t.p(0.15, -1.15, 13.5), t.r * rot(13.0, 6.0, 22.0), 1.06)
 }
 fn block() -> Local {
     Local(at(5.1, -0.5, 0.0), rot(0.0, 0.0, -9.0), 1.0)
@@ -42,7 +42,7 @@ fn granite(cfg: &Cfg) -> Vec<Op> {
     let (coarse, fine) = (Noise3::new(2.6, 1772), Noise3::new(0.8, 72));
     let rough = cfg.pick(0.13, 0.05);
     let f = move |p: V3| {
-        let q = k.1.inv(p - k.0);
+        let q = k.r.inv(p - k.c);
         let n = 0.32 * coarse.at(q) + rough * fine.at(q);
         // split faces lean a little, the top slopes back
         let sides = smax(q[0].abs() - bx - 0.04 * (6.0 - q[2]), q[1].abs() - by - 0.03 * (6.0 - q[2]), 0.3);
@@ -51,7 +51,7 @@ fn granite(cfg: &Cfg) -> Vec<Op> {
         (d + n) * 0.85
     };
     let e = v(bx + 1.3, by + 1.3, 0.0);
-    let (lo, hi) = (k.0 - e - UP * 0.6, k.0 + e + UP * (bz + 1.4));
+    let (lo, hi) = (k.c - e - UP * 0.6, k.c + e + UP * (bz + 1.4));
     let mut o = vec![add(Func(f, lo, hi), 0.0)];
     // halves of the drill holes along which it was split off
     for x in [-2.7, -0.9, 0.9, 2.7] {
@@ -103,7 +103,7 @@ fn braid(cfg: &Cfg, l: &Local, root: [f64; 3], tip: [f64; 3]) -> Vec<Op> {
     let d: [f64; 3] = std::array::from_fn(|j| (tip[j] - root[j]) * 0.33);
     let e = [tip[0] + d[0], tip[1] + d[1], tip[2] + d[2]];
     o.push(add(l.cone(tip, e, cfg.pick(0.36, 0.45), cfg.pick(0.3, 0.52)), 0.05));
-    o.push(add(hoop(l.p(tip[0] + d[0] * 0.45, tip[1] + d[1] * 0.45, tip[2] + d[2] * 0.45), l.dir(d[0], d[1], d[2]), 0.36 * l.2, cfg.pick(0.24, 0.34)), 0.03));
+    o.push(add(hoop(l.p(tip[0] + d[0] * 0.45, tip[1] + d[1] * 0.45, tip[2] + d[2] * 0.45), l.dir(d[0], d[1], d[2]), 0.36 * l.s, cfg.pick(0.24, 0.34)), 0.03));
     o
 }
 
@@ -111,7 +111,7 @@ fn braid(cfg: &Cfg, l: &Local, root: [f64; 3], tip: [f64; 3]) -> Vec<Op> {
 fn portrait(cfg: &Cfg) -> Vec<Op> {
     let k = block();
     let c = k.p(-0.75, -1.0, 8.9);
-    let m = k.1 * rot(-4.0, 0.0, -6.0);
+    let m = k.r * rot(-4.0, 0.0, -6.0);
     let l = Local(c, m, 1.36);
     let mut o = person::head(cfg, c, m, 1.36, 0.0);
     // the corners of the mouth go up: well pleased with himself
@@ -266,7 +266,7 @@ fn markings(cfg: &Cfg, body: &[Op]) -> Vec<Op> {
     };
     // scalp: a pair of angular bands from the temple up, none on the crown: he is to look bald
     let c = l.p(0.0, 0.1, 0.4);
-    let on = |x: f64, y: f64, z: f64| l.1 * v(x, y, z);
+    let on = |x: f64, y: f64, z: f64| l.r * v(x, y, z);
     for s in [-1.0, 1.0] {
         line(c, vec![on(s * 0.95, -1.35, 0.75), on(s * 0.85, -0.7, 1.35), on(s * 1.2, 0.0, 1.05), on(s * 0.95, 0.8, 1.2)]);
         if cfg.fdm {
@@ -276,7 +276,7 @@ fn markings(cfg: &Cfg, body: &[Op]) -> Vec<Op> {
     }
     // chest, flank and back
     let c = t.p(0.0, 0.0, 7.6);
-    let on = |a: f64, z: f64| t.1 * v(a.to_radians().sin(), -a.to_radians().cos(), z);
+    let on = |a: f64, z: f64| t.r * v(a.to_radians().sin(), -a.to_radians().cos(), z);
     for s in [-1.0, 1.0] {
         line(c, vec![on(s * 12.0, 0.55), on(s * 32.0, 0.2), on(s * 52.0, 0.4)]);
         line(c, vec![on(s * 160.0, 0.6), on(s * 140.0, 0.2), on(s * 150.0, -0.3), on(s * 165.0, -0.8)]);
@@ -304,11 +304,11 @@ fn markings(cfg: &Cfg, body: &[Op]) -> Vec<Op> {
     };
     let c = l.p(0.0, 0.1, 0.4);
     for (x, y, z) in [(-0.45, 1.5, 0.9), (0.35, 1.7, 0.6), (0.9, 1.4, 0.7), (-0.95, 1.4, 0.4)] {
-        stud(c, l.1 * v(x, y, z), rng.uniform(0.9, 1.3));
+        stud(c, l.r * v(x, y, z), rng.uniform(0.9, 1.3));
     }
     for (a, s) in [(left(cfg), 1.0), (right(cfg), -1.0)] {
         for (x, y, z) in [(0.8, -0.5, 1.0), (1.0, 0.1, 0.75), (0.7, 0.6, 1.0), (1.0, -0.6, 0.35), (1.0, 0.7, 0.3)] {
-            stud(a.sh, t.1 * v(s * x, y, z), rng.uniform(0.9, 1.35));
+            stud(a.sh, t.r * v(s * x, y, z), rng.uniform(0.9, 1.35));
         }
     }
     o
@@ -317,7 +317,7 @@ fn markings(cfg: &Cfg, body: &[Op]) -> Vec<Op> {
 fn legs(cfg: &Cfg) -> Vec<Op> {
     let (b, t) = (stand(), trunk());
     let mut o = vec![add(union![0.8; b.ell([0.0, 0.25, 14.0], [2.85, 2.35, 1.9]), t.ell([0.0, 0.2, 0.9], [2.85, 2.2, 1.3])], 0.05)];
-    let toe = |a: f64| b.1 * v(a.to_radians().sin(), -a.to_radians().cos(), 0.0);
+    let toe = |a: f64| b.r * v(a.to_radians().sin(), -a.to_radians().cos(), 0.0);
     for (s, knee, ankle, out) in [(1.0, [2.1, -2.7, 8.7], [1.7, -2.5, STEP + 1.35], 8.0), (-1.0, [-2.35, -0.5, 7.7], [-2.5, 1.3, 1.35], -32.0)] {
         let (h, k, a) = (b.p(s * 1.5, 0.1, 13.6), b.p(knee[0], knee[1], knee[2]), b.p(ankle[0], ankle[1], ankle[2]));
         o.push(add(union![0.5; Cone(h, k, 1.95, 1.4), Sphere(k, 1.4)], 0.5));
@@ -377,13 +377,13 @@ fn apron(cfg: &Cfg) -> Vec<Op> {
     let front = Func(
         {
             move |p: V3| {
-                let q = b.1.inv(p - b.0);
+                let q = b.r.inv(p - b.c);
                 let a = q[0].atan2(-q[1]).abs().to_degrees();
                 (a - half(q[2])).to_radians() * q[0].hypot(q[1]).max(0.5)
             }
         },
-        b.0 - v(6.0, 6.0, 0.0) + UP * 7.5,
-        b.0 + v(6.0, 6.0, 17.0),
+        b.c - v(6.0, 6.0, 0.0) + UP * 7.5,
+        b.c + v(6.0, 6.0, 17.0),
     );
     let mut o = vec![add(Clip(g, front, 0.1), 0.05)];
     o.extend(belt);
@@ -426,7 +426,7 @@ fn tools(cfg: &Cfg) -> Vec<Op> {
 /// Wagtail on the uncut top of the block, head cocked at the portrait. Feet at the origin, it faces -y.
 fn bird(cfg: &Cfg) -> Vec<Op> {
     let k = block();
-    let l = Local(k.p(1.9, 1.0, BLOCK[2] - 0.45), k.1 * rot(0.0, 0.0, -48.0), 1.12);
+    let l = Local(k.p(1.9, 1.0, BLOCK[2] - 0.45), k.r * rot(0.0, 0.0, -48.0), 1.12);
     let mut o = vec![
         add(l.ell_r([0.0, 0.1, 1.25], [0.82, 1.25, 0.88], rot(-18.0, 0.0, 0.0)), 0.05),
         add(l.sphere([0.0, -0.95, 2.2], 0.72), 0.2),
@@ -448,10 +448,10 @@ fn bird(cfg: &Cfg) -> Vec<Op> {
 fn yard(cfg: &Cfg) -> Vec<Op> {
     let (b, k) = (stand(), block());
     let s = b.p(1.85, -3.1, 0.5);
-    let mut o = vec![add(boulder(s, v(2.5, 3.9, STEP - 0.4), b.1 * rot(0.0, 0.0, 8.0), 5), 0.05)];
+    let mut o = vec![add(boulder(s, v(2.5, 3.9, STEP - 0.4), b.r * rot(0.0, 0.0, 8.0), 5), 0.05)];
     // square: a long and a short arm of iron
     let y = -BLOCK[1] - 0.75;
-    let q = Local(k.p(0.9, y - 0.2, 0.4), k.1 * rot(-7.0, 10.0, 0.0), 1.0);
+    let q = Local(k.p(0.9, y - 0.2, 0.4), k.r * rot(-7.0, 10.0, 0.0), 1.0);
     let (w, t) = (cfg.pick(0.36, 0.5), cfg.pick(0.3, 0.45));
     o.push(add(q.cuboid([0.0, 0.0, 2.3], [w, t, 2.5], 0.08), 0.03));
     o.push(add(q.cuboid([1.0, 0.0, 4.5], [1.35, t, w], 0.08), 0.03));

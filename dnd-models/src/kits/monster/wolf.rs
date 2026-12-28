@@ -2,7 +2,8 @@
 use crate::geom::{rot, v, M3, V3};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::canine::HeadInfo;
-use crate::kits::monster::{bugbear, canine, parts};
+use crate::kits::monster::{bugbear, canine};
+use crate::kits::parts;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 

@@ -57,7 +57,7 @@ fn boards(cfg: &Cfg, l: Local, e: V3, n: usize, seed: u64) -> Op {
     let w = 2.0 * e[0] / n as f64;
     let deep = cfg.pick(0.28, 0.34);
     let shape = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let d = q.abs() - e + V3::splat(0.18);
         let block = d.max(V3::splat(0.0)).len() + d[0].max(d[1]).max(d[2]).min(0.0) - 0.18;
         let x = q[0] + e[0];
@@ -67,8 +67,8 @@ fn boards(cfg: &Cfg, l: Local, e: V3, n: usize, seed: u64) -> Op {
         let grain = 0.035 * (q[0] * 8.0 + 1.8 * noise.at(q[0] * 0.5 + 7.0 * i, q[1] * 0.35)).sin() + 0.05 * noise.at(q[0] * 2.5, q[1] * 0.3 + 5.0 * i);
         (block + gap - grain) * 0.85
     };
-    let r = l.1.extent(e + V3::splat(0.2));
-    add(Func(shape, l.0 - r, l.0 + r), 0.03)
+    let r = l.r.extent(e + V3::splat(0.2));
+    add(Func(shape, l.c - r, l.c + r), 0.03)
 }
 
 /// Floor of planks strewn with rushes, bench and table on their trestles.
@@ -144,13 +144,13 @@ fn supper(cfg: &Cfg) -> Vec<Op> {
     // mug: staves and two hoops, lying on its side with the mouth toward the front edge
     let l = Local(top(-6.7, -4.0, 1.12), basis(v(0.28, -0.96, -0.03), UP), 1.0); // z out of the mouth
     let staves = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let r = q[0].hypot(q[1]);
         let i = modulo(q[1].atan2(q[0]) / PI * 5.5, 1.0) - 0.5;
         smax((r - 1.18 + 0.12 * bump(0.5 - i.abs(), 0.2)) * 0.85, q[2].abs() - 1.4, 0.1)
     };
     let e = V3::splat(2.0);
-    o.push(add(Func(staves, l.0 - e, l.0 + e), 0.04));
+    o.push(add(Func(staves, l.c - e, l.c + e), 0.04));
     for z in [-0.9, 0.85] {
         o.push(add(hoop(l.p(0.0, 0.0, z), l.dir(0.0, 0.0, 1.0), 1.14, cfg.pick(0.26, 0.38)), 0.04));
     }
@@ -276,14 +276,14 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let teeth = cfg.pick(12.0, 7.0);
     let depth = 0.1;
     let hair = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         let e = v(q[0] / 2.08, (q[1] - 0.6) / 2.3, (q[2] - 0.5) / 2.2);
         let comb = depth * (teeth * q[2].atan2(q[1] - 0.3)).sin() * step(0.2, 0.8, q[0].abs());
         let part = 0.2 * bump(q[0], 0.3) * step(1.2, 0.2, q[1]);
-        ((e.len() - 1.0) * 2.05 - comb + part) * 0.8 * l.2
+        ((e.len() - 1.0) * 2.05 - comb + part) * 0.8 * l.s
     };
     let e = V3::splat(3.2);
-    o.push(add(Func(hair, l.0 - e, l.0 + e), 0.06));
+    o.push(add(Func(hair, l.c - e, l.c + e), 0.06));
     o.push(add(l.ell([0.0, 1.4, -0.9], [1.7, 1.3, 1.6]), 0.4));
     // a plait laid round the head like a crown
     let w = cfg.pick(0.5, 0.6);
@@ -340,7 +340,7 @@ fn cloak(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let wall = cfg.pick(0.95, 1.15);
     let cloth = move |p: V3| {
         let d = g.at(p);
-        let q = p - g.frame.0;
+        let q = p - g.frame.c;
         let z = q[2];
         let r = q[0].hypot(q[1]);
         let open = (opening(z).to_radians() - q[0].atan2(-q[1]).abs()) * r.min(5.0) * 0.8;

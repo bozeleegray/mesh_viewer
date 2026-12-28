@@ -62,7 +62,7 @@ FN = {
     "lick": ("fiend::lick", F(("ops", "&mut"), ("p0", "v"), ("d0", "v"), ("length", "f"), ("r0", "f"), ("rng", "&mut"), ("curl", "v", "v(0.0, 1.0, 0.3)"), ("fork", "b", "true"), ("n", "i", "9")), "()", 1),
     "_perp": ("PERP", F(("v", "v"), ("e", "v")), "v", 0),
     "rot_axis": ("claws::rot_axis", F(("v", "v"), ("ax", "v"), ("deg", "f")), "v", 0),
-    "catmull": ("catmull", F(("pts", "&"), ("n_per", "i")), ("L", "v"), 0),
+    "catmull": ("spline", F(("pts", "&"), ("n_per", "i")), ("L", "v"), 0),
     "_digit": ("claws::digit", F(("ops", "&mut"), ("base", "v"), ("d", "v"), ("curl_ax", "v"), ("lens", "&"), ("r", "f"), ("curl", "f"), ("talon", "f"), ("t_curl", "f", "40.0"), ("dorsal", "v")), "()", 1),
     "_bend_out": ("ghoul::bend_out", F(("a", "v"), ("j", "v"), ("b", "v")), "v", 0),
     "_Seg": ("ghoul::seg", F(("a", "v"), ("b", "v"), ("front", "v"), ("prof", "&4"), ("rmin", "opt", "None")), "prim", 1),
@@ -233,11 +233,11 @@ for module, names in {
     "detailed.young_dragon": {"catmull": ("spline", F(("pts", "&"), ("n_per", "i", "6")), ("L", "v"), 0)},
     "detailed.arms": {
         "longsword": ("arms::longsword", F(("f", "&mut"), ("tip", "v"), ("ax", "v"), ("flat", "v"), ("blade", "f", "14.0"), ("grip", "f", "3.0"), ("t", "opt", "None"), ("te", "opt", "None")), ("T", "v", "v", "v"), 1),
-        "Plate": ("monster::arms::Plate::new", F(("c", "v"), ("u", "v"), ("v", "v"), ("pts", "&"), ("t", "f"), ("te", "opt", "None"), ("bevel", "f", "0.0"), ("edge_mask", "optref", "None"), ("rr", "f", "0.08")), "prim", 0),
+        "Plate": ("prims::Plate::shaped", F(("c", "v"), ("u", "v"), ("v", "v"), ("pts", "&"), ("t", "f"), ("te", "opt", "None"), ("bevel", "f", "0.0"), ("edge_mask", "optref", "None"), ("rr", "f", "0.08")), "prim", 0),
     },
     "detailed.membrane": {
         "membrane_ops": ("membrane::membrane_ops", F(("A", "?"), ("B", "?"), ("t", "f"), ("nu", "open", "(8"), ("nv", "close", "4)"), ("scallop", "f", "0.0"), ("sag", "f", "0.0"), ("hint", "v", "UP"), ("closed", "skip"), ("k", "f", "0.04")), "ops", 0),
-        "bezier": ("monster::membrane::bezier", F(("p0", "v"), ("p1", "v"), ("p2", "v")), "curve", 0),
+        "bezier": ("parts::bezier", F(("p0", "v"), ("p1", "v"), ("p2", "v")), "curve", 0),
     },
     "detailed.undead": {
         "tube_chunks": ("common::tube_chunks", F(("Q", "&"), ("rs", "&"), ("n", "i", "24"), ("exact", "b", "false")), ("L", "prim"), 0),
@@ -265,10 +265,10 @@ JF = {"s": "f", "hs": "f", "Rp": "m", "Rc": "m", "Rh": "m", "pelvis": "v", "ches
 CRATE_USES = [("crate::bases", ["base_dims", "bevel_base", "textured_base", "on_base", "one_body", "heightfield", "Style"]),
               ("crate::geom", ["basis", "frame", "interp", "linspace", "modulo", "rot", "smoothstep", "Pair", "tangents", "v", "M3", "UP", "V3"]),
               ("crate::kits::arthro", ["spike"]), ("crate::kits::common", ["arange", "arclen", "cubic_line", "flat_ellipse", "grain", "grounded", "over", "polyfit", "polyval", "smooth_loop", "tube_chunks"]), ("crate::kits::fur", ["fur_pass", "FurRegion", "LockFur"]), ("crate::kits::garb", ["Dress", "Gown"]),
-              ("crate::kits::human", ["Pchip"]), ("crate::kits::limbs", ["FlatCone", "limb"]), ("crate::kits::monster", ["thunderbird"]), ("crate::kits::monster::num", ["Cubic", "interp3"]), ("crate::kits::monster::yokai", ["SKEW", "axes", "lay", "on", "Cloth", "Drape"]), ("crate::kits::robed", ["Folds"]), ("crate::kits::monster::imp", ["Cyl"]), ("crate::kits::monster::kobold", ["catmull"]), ("crate::kits::monster::undead", ["ik", "rf"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
+              ("crate::kits::human", ["Pchip"]), ("crate::kits::limbs", ["FlatCone", "limb"]), ("crate::kits::monster", ["thunderbird"]), ("crate::kits::monster::num", ["Cubic", "interp3"]), ("crate::kits::monster::yokai", ["SKEW", "axes", "lay", "on", "Cloth", "Drape"]), ("crate::kits::robed", ["Folds"]), ("crate::kits::monster::imp", ["Cyl"]), ("crate::kits::monster::undead", ["ik", "rf"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
               ("crate::kits::place", ["two_bone", "Union"]), ("crate::kits::pose", ["Pose", "Sides", "Joints"]),
               ("crate::kits::prims", ["Diff", "Inter", "Plane", "Tri", "Blade", "Skirt"]), ("crate::kits::sculpt", ["Facets"]), ("crate::kits::undead", ["spline", "Garment"]),
-              ("crate::kits::outfit", ["AxeBlade", "Layer", "ShellCap", "SideDrape", "Tufts"]), ("crate::kits::loft", ["Loft"]), ("crate::kits::snake", ["ProfileLimb"]), ("crate::kits::monster::arms", ["Plate"]), ("crate::kits::figure", ["disc"]), 
+              ("crate::kits::outfit", ["AxeBlade", "Layer", "ShellCap", "SideDrape", "Tufts"]), ("crate::kits::loft", ["Loft"]), ("crate::kits::snake", ["ProfileLimb"]), ("crate::kits::prims", ["Plate"]), ("crate::kits::figure", ["disc"]), 
               ("crate::mesh", ["largest"]), ("crate::noise", ["crust", "Noise2", "Noise3"]), ("crate::rng", ["Rng"]),
               ("crate::sdf", ["add", "bounds", "cuts", "ops_bounds", "rod", "smax", "smin", "sub", "Cone", "Cuboid", "Displace", "Ellipsoid", "Field", "Func", "Local", "Op", "Prim", "Ring", "RoundCone", "Sphere", "Tube"]),
               ("std::f64::consts", ["PI"]), ("std::sync", ["Arc", "LazyLock"])]

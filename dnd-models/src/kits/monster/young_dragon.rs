@@ -1,7 +1,7 @@
 //! Parts of `detailed/young_dragon.py` that other figures use.
 use crate::geom::{basis, interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::{membrane, parts};
+use crate::kits::parts;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Op, Prim, Tube};
 use crate::Cfg;
 
@@ -106,7 +106,7 @@ pub fn head_ops(cfg: &Cfg, c: V3, rm: M3, jaw_open: f64) -> (Vec<Op>, Vec<Op>, H
         let b2 = p(v(sx * 2.2, 7.0, 1.4));
         horns.push([b0, b1, b2]);
         det.extend(parts::bezier_tube_ops(b0, b1, b2, 0.82, cfg.tip(0.14), 14, 0.3));
-        let horn = membrane::bezier(b0, b1, b2);
+        let horn = parts::bezier(b0, b1, b2);
         for t in [0.18, 0.32, 0.46, 0.6] {
             let q = horn(t);
             let r = 0.82 + (cfg.tip(0.14) - 0.82) * t;

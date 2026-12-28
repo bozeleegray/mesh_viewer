@@ -3,7 +3,9 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::num::{arange, arclen};
-use crate::kits::monster::{cockatrice, kobold, membrane};
+use crate::kits::monster::cockatrice;
+use crate::kits::parts;
+use crate::kits::undead::spline;
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -167,12 +169,12 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
         .iter()
         .copied()
         .enumerate()
-        .map(|(i, tp)| membrane::bezier(wr, (wr + tp) / 2.0 + v(0.0, 1.0, 0.9 - 0.25 * i as f64), tp))
+        .map(|(i, tp)| parts::bezier(wr, (wr + tp) / 2.0 + v(0.0, 1.0, 0.9 - 0.25 * i as f64), tp))
         .collect::<Vec<_>>();
     let t = cfg.pick(1.0, 1.25);
     let hint = v(0.0, 1.0, -0.3);
     let mut bo = Vec::new();
-    let arm = kobold::catmull(&[sh, (sh + el) * 0.5 + v(0.0, 0.1, 0.4), el, (el + wr) * 0.5 + v(0.0, 0.2, 0.2), wr], 7);
+    let arm = spline(&[sh, (sh + el) * 0.5 + v(0.0, 0.1, 0.4), el, (el + wr) * 0.5 + v(0.0, 0.2, 0.2), wr], 7);
     let arm_r = |u: f64| {
         let base = if u < 0.5 { 2.1 - 1.95 * u } else { 1.125 - 0.45 * (u - 0.5) };
         base + 0.3 * cockatrice::bump(u, 0.5, 0.06) + 0.25 * cockatrice::bump(u, 1.0, 0.05) + 0.3 * cockatrice::bump(u, 0.66, 0.09)
@@ -180,7 +182,7 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
     cockatrice::seam(&mut bo, &arm, &arm_r, 0.8);
     cockatrice::seam(
         &mut bo,
-        &kobold::catmull(&[wr, wr + v(sx * 0.2, -2.0, 1.3), wr + v(sx * 0.4, -3.1, 1.3), wr + v(sx * 0.5, -3.7, 0.4)], 6),
+        &spline(&[wr, wr + v(sx * 0.2, -2.0, 1.3), wr + v(sx * 0.4, -3.1, 1.3), wr + v(sx * 0.5, -3.7, 0.4)], 6),
         &(|u: f64| 0.8 + (cfg.tip(0.16) - 0.8) * u.powf(1.3)),
         0.15,
     ); // thumb claw
@@ -198,32 +200,19 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
         );
     }
     let mut ops = bo;
-    ops.extend(membrane::membrane_ops(
-        &membrane::polyline(&[sh, wr]),
-        &membrane::polyline(&[sh, el, wr]),
-        t,
-        8,
-        4,
-        0.0,
-        0.4,
-        hint,
-        true,
-        0.04,
+    ops.extend(parts::membrane(
+        &parts::polyline(&[sh, wr]), &parts::polyline(&[sh, el, wr]),
+        parts::Panel { t, nu: 8, nv: 4, scallop: 0.0, sag: 0.4, hint, closed: true, ..Default::default() },
     ));
     for a in 0..3 {
-        ops.extend(membrane::membrane_ops(&digits[a], &digits[a + 1], t, 14, 7, 0.24, 1.3, hint, false, 0.06));
+        ops.extend(parts::membrane(
+            &digits[a], &digits[a + 1],
+            parts::Panel { t, nu: 14, nv: 7, scallop: 0.24, sag: 1.3, hint, k: 0.06, ..Default::default() },
+        ));
     }
-    ops.extend(membrane::membrane_ops(
-        &membrane::polyline(&[sh, el, wr, tips[3]]),
-        &membrane::polyline(&[sh, z(3.6, 4.6, 20.4), z(3.2, 8.6, 18.2)]),
-        t,
-        15,
-        8,
-        0.2,
-        1.4,
-        hint,
-        false,
-        0.06,
+    ops.extend(parts::membrane(
+        &parts::polyline(&[sh, el, wr, tips[3]]), &parts::polyline(&[sh, z(3.6, 4.6, 20.4), z(3.2, 8.6, 18.2)]),
+        parts::Panel { t, nu: 15, nv: 8, scallop: 0.2, sag: 1.4, hint, k: 0.06, ..Default::default() },
     ));
     let mut nrm = (el - sh).cross(tips[3] - sh).unit();
     if nrm.dot(hint) < 0.0 {
@@ -239,7 +228,7 @@ fn leg(cfg: &Cfg, f: &mut Field, h: f64, hip: V3, knee: V3, hock: V3, ankle: V3,
     let ax = (knee - hip).unit();
     ops.push(add(Ellipsoid(mid, v(2.7, 3.0, (knee - hip).len() / 2.0 + 2.3), frame(ax, UP)), 1.0));
     ops.push(add(Cone(knee, knee + (hock - knee) * 0.75, 2.6, 1.35), 1.0)); // drumstick
-    let tp = kobold::catmull(&[knee + (hock - knee) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 6);
+    let tp = spline(&[knee + (hock - knee) * 0.6, hock, hock + (ankle - hock) * 0.5, ankle], 6);
     cockatrice::seam(
         &mut ops,
         &tp,
@@ -251,7 +240,7 @@ fn leg(cfg: &Cfg, f: &mut Field, h: f64, hip: V3, knee: V3, hock: V3, ankle: V3,
     let s0 = hock + (ankle - hock) * 0.62 + back * 0.5;
     cockatrice::seam(
         &mut ops,
-        &kobold::catmull(&[s0, s0 + back * 1.3 - dn * 0.1, s0 + back * 2.3 - dn * 0.8, s0 + back * 2.7 - dn * 1.9], 5),
+        &spline(&[s0, s0 + back * 1.3 - dn * 0.1, s0 + back * 2.3 - dn * 0.8, s0 + back * 2.7 - dn * 1.9], 5),
         &(|u: f64| 0.72 + (cfg.tip(0.14) - 0.72) * u),
         0.12,
     ); // spur
@@ -269,7 +258,7 @@ fn leg(cfg: &Cfg, f: &mut Field, h: f64, hip: V3, knee: V3, hock: V3, ankle: V3,
         let c1 = p + d * 1.0 + v(0.0, 0.0, 0.35);
         let mut c2 = c1 + d * 0.9;
         c2.0[2] = (top(c2) + 0.05).max(c1[2] - 1.4);
-        let line = kobold::catmull(&[pts.clone(), vec![c1, c2]].concat(), 6);
+        let line = spline(&[pts.clone(), vec![c1, c2]].concat(), 6);
         let s = arclen(&line);
         let uj = (1..pts.len()).map(|i| s[6 * i] / s[s.len() - 1]).collect::<Vec<_>>();
         let uc = uj[uj.len() - 1];
@@ -306,7 +295,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.push(add(Ellipsoid(vv(0.0, 2.6, 19.4), v(5.2, 8.2, 5.6), rot(-24.0, 0.0, 0.0)), 0.0));
     ops.push(add(Ellipsoid(breast, v(4.7, 4.3, 5.2), rot(-12.0, 0.0, 0.0)), 1.4));
     ops.push(add(Ellipsoid(rump, v(3.6, 3.4, 3.4), M3::ID), 1.4));
-    let neck = kobold::catmull(&[vv(0.0, -3.0, 23.6), vv(-0.1, -6.8, 27.6), vv(-0.3, -6.9, 31.8), vv(-0.6, -9.4, 35.2)], 6);
+    let neck = spline(&[vv(0.0, -3.0, 23.6), vv(-0.1, -6.8, 27.6), vv(-0.3, -6.9, 31.8), vv(-0.6, -9.4, 35.2)], 6);
     cockatrice::seam(&mut ops, &neck, &(|u: f64| 4.0 - 2.0 * u.powf(0.8)), 1.2);
     let hc = vv(-0.8, -11.4, 36.0);
     let hd = v(-0.12, -1.0, -0.42).unit();
@@ -327,7 +316,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         leg(cfg, &mut f, top, vv(-3.4, 1.2, 18.0), vv(-4.6, -3.8, 16.2), vv(-4.8, -2.2, 10.4), vv(-4.6, -8.6, 6.9), -6.0),
     ];
     // ---- serpent tail round the left side of the base
-    let tail = kobold::catmull(
+    let tail = spline(
         &[
             vv(0.0, 9.4, 15.6),
             vv(0.8, 14.4, 10.4),
@@ -575,7 +564,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         (1.6, 7.2, 5.8, 1.15),
         (0.0, 6.6, 3.6, 1.1),
     ] {
-        let path = kobold::catmull(
+        let path = spline(
             &[root + v(ax_ * 0.35, -1.6, -0.6), root + v(ax_ * 0.8, ay * 0.5, az), root + v(ax_ * 1.35, ay, az * 0.42)],
             10,
         );
@@ -606,7 +595,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // ---- head: hooked beak agape, tongue, brow, eyes, triple comb, wattles
     let mut ops = Vec::new();
-    let upper = membrane::bezier(ww(0.0, 2.6, 0.45), ww(0.0, 5.6, 0.95), ww(0.0, 6.3, -1.75));
+    let upper = parts::bezier(ww(0.0, 2.6, 0.45), ww(0.0, 5.6, 0.95), ww(0.0, 6.3, -1.75));
     let ax_r = linspace(0.0, 1.0, 15).map(|u| interp(u, &[0.0, 0.5, 0.85, 1.0], &[1.45, 1.0, 0.55, cfg.tip(0.2)])).collect::<Vec<_>>();
     let beak = linspace(0.0, 1.0, 15).map(&upper).collect::<Vec<_>>();
     for i in 0..14 {
@@ -615,21 +604,21 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let ld = (hd - hu * 0.72).unit();
     let lb = ww(0.0, 1.9, -1.1);
-    let lower = membrane::bezier(lb, lb + ld * 2.4 - hu * 0.15, lb + ld * 3.9 + hu * 0.55);
+    let lower = parts::bezier(lb, lb + ld * 2.4 - hu * 0.15, lb + ld * 3.9 + hu * 0.55);
     cockatrice::seam(
         &mut ops,
         &linspace(0.0, 1.0, 9).map(|u| lower(u)).collect::<Vec<_>>(),
         &(|u: f64| 1.15 + (cfg.tip(0.3) - 1.15) * u.powf(1.2)),
         0.3,
     );
-    let tg = kobold::catmull(&[ww(0.0, 2.2, -0.75), ww(0.0, 3.6, -1.35), ww(0.15, 4.7, -1.45), ww(0.3, 5.3, -1.0)], 5);
+    let tg = spline(&[ww(0.0, 2.2, -0.75), ww(0.0, 3.6, -1.35), ww(0.15, 4.7, -1.45), ww(0.3, 5.3, -1.0)], 5);
     cockatrice::seam(&mut ops, &tg, &(|u: f64| cfg.pick(0.5, 0.58) - 0.12 * u), 0.1);
     // comb: a tall serrated middle blade and a splayed, lower one on each side: a crown
     let tc = cfg.pick(0.95, 1.2);
     for (x, tilt, hm) in [(0.0, 0.0, 1.0), (1.35, 0.42, 0.62), (-1.35, -0.42, 0.62)] {
         let cu = (hu + hs * tilt).unit();
         let cn = cu.cross(hd).unit();
-        let crown = membrane::bezier(ww(x * 0.7, 2.5, 1.35), ww(x, 0.4, 2.7 - 0.35 * x.abs()), ww(x * 0.9, -2.5, 1.35));
+        let crown = parts::bezier(ww(x * 0.7, 2.5, 1.35), ww(x, 0.4, 2.7 - 0.35 * x.abs()), ww(x * 0.9, -2.5, 1.35));
         cockatrice::blade(
             &mut ops,
             &linspace(0.0, 1.0, 8).map(|u| crown(u)).collect::<Vec<_>>(),

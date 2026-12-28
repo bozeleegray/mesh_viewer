@@ -209,11 +209,11 @@ fn bonnet(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let mid = v(0.0, 0.1, 0.35);
     let radius = |t: f64| 2.45 + 0.24 * t.max(0.0) + 0.055 * t.max(0.0).powi(2);
     let (front, low) = (2.6, -1.5);
-    let half = cfg.pick(0.27, 0.42) / l.2;
+    let half = cfg.pick(0.27, 0.42) / l.s;
     let ridge = cfg.pick(0.055, 0.0);
     let k = *l;
     let straw = move |p: V3| {
-        let q = k.1.inv(p - k.0) / k.2 - mid;
+        let q = k.r.inv(p - k.c) / k.s - mid;
         let (t, w) = (q.dot(ax), q.dot(up));
         let r = q[0].hypot(w);
         // the brim is a flaring shell, the crown a solid dome behind it
@@ -221,10 +221,10 @@ fn bonnet(cfg: &Cfg, l: &Local) -> Vec<Op> {
         let crown = smax(q.len() - 2.5, t - 0.1, 0.1);
         let run = if t > 0.0 { t } else { -2.5 * (-t).atan2(r) };
         let weave = ridge * (TAU * run / 0.52).cos();
-        smax((brim.min(crown) + weave) * 0.85, low - w, 0.12) * k.2
+        smax((brim.min(crown) + weave) * 0.85, low - w, 0.12) * k.s
     };
     let c = l.p(0.0, -0.3, 0.4);
-    let e = V3::splat(4.6 * l.2);
+    let e = V3::splat(4.6 * l.s);
     let mut o = vec![add(Func(straw, c - e, c + e), 0.05)];
     let rim = |deg: f64, t: f64, out: f64| {
         let (s, c) = deg.to_radians().sin_cos();

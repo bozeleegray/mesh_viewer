@@ -2,10 +2,10 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, interp, linspace, rot, v};
 use crate::kits::common::grain;
-use crate::kits::monster;
 use crate::kits::monster::imp::{Cyl, Panel};
 use crate::kits::monster::num::{Cells, thinned};
 use crate::kits::monster::undead::ik;
+use crate::kits::prims::Plate;
 use crate::kits::parts::polyline;
 use crate::kits::spined::{GROW, horn, limb, taper};
 use crate::kits::undead::spline;
@@ -171,7 +171,7 @@ fn axe(cfg: &Cfg, f: &mut Field, a: V3, b: V3, face: V3) {
     let pts = [[vec![[-1.7, 0.8], [-2.2, 2.4], [-3.8, 3.4]], arc].concat(), vec![[3.8, 3.4], [2.2, 2.4], [1.7, 0.8]]].concat();
     let mask = [[vec![false, false, false], vec![true; 24]].concat(), vec![false; 4]].concat();
     for g in [-1.0, 1.0] {
-        f.add(monster::arms::Plate::new(b, d, vv * g, &pts, 1.5, Some(cfg.pick(0.62, 0.95)), 1.9, Some(&mask), 0.08), 0.12);
+        f.add(Plate::shaped(b, d, vv * g, &pts, 1.5, Some(cfg.pick(0.62, 0.95)), 1.9, Some(&mask), 0.08), 0.12);
         for w in [-1.0, 1.0] {
             f.add(Sphere(b + vv * g * 1.0 + n * w * 1.3, 0.5), 0.05);
             f.add(Sphere(b + vv * g * 3.1 + n * w * 0.72, 0.5), 0.05);

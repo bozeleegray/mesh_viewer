@@ -120,7 +120,7 @@ fn stand() -> Local {
 /// Trunk: leans after the ship, right shoulder forward.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(5.0, -5.0, 0.0);
+    let m = b.r * rot(5.0, -5.0, 0.0);
     Local(b.p(0.0, 0.1, 9.0) - m * v(0.0, 0.0, 9.0), m, 1.0)
 }
 
@@ -139,14 +139,14 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     };
     let half = |z: f64| interp(z, &[(3.0, 1.9), (6.5, 1.35), (9.7, 0.35)]);
     let slit = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         smax(((q[0] - 0.15).abs() - half(q[2])) * 0.9, (q[1] + 0.35).max(q[2] - 9.8).max(2.4 - q[2]), 0.15)
-    }, t.0 - v(4.5, 6.0, 0.0), t.0 + v(4.5, 3.0, 11.0));
+    }, t.c - v(4.5, 6.0, 0.0), t.c + v(4.5, 3.0, 11.0));
     let hem = coat.band(32.0, 322.0, 3.45, 0.0, cfg.pick(0.36, 0.5));
     let edge = |s: f64| -> Tube {
         let pts: Vec<(f64, f64)> = [3.6, 5.2, 6.8, 8.4, 9.9].iter().map(|&z| {
             // angle at which the cloth passes the opening
-            let a = linspace(0.0, 60.0, 121).find(|&a| (t.1.inv(coat.on(s * a, z, 0.0).0 - t.0)[0] - 0.15).abs() >= half(z) + 0.12).unwrap_or(35.0);
+            let a = linspace(0.0, 60.0, 121).find(|&a| (t.r.inv(coat.on(s * a, z, 0.0).0 - t.c)[0] - 0.15).abs() >= half(z) + 0.12).unwrap_or(35.0);
             (s * a, z)
         }).collect();
         curve(&coat.line(&pts, 0.0), &[cfg.pick(0.34, 0.5)])
@@ -281,7 +281,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
 
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(-0.15, -0.55, 19.9), stand().1 * rot(-5.0, -3.0, -20.0), 0.95)
+    Local(t.p(-0.15, -0.55, 19.9), stand().r * rot(-5.0, -3.0, -20.0), 0.95)
 }
 
 /// Her face: narrow jaw, small nose, brows drawn together, mouth wide open. Same size and origin as `folk::face`.
@@ -365,17 +365,17 @@ fn brim(x: f64) -> f64 {
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let m = *l;
     let flaps = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let u = (q[0] / 4.0).abs().min(1.0);
         let lo = 1.2 + 0.45 * u * u;
         let hi = brim(q[0]);
         let t = ((q[2] - lo) / (hi - lo).max(0.3)).clamp(0.0, 1.0);
         let w = (0.45 + 1.95 * (1.0 - u.powf(2.4)).sqrt()) * (1.0 - 0.62 * t) + 0.12 * t;
         let d = smax(smax((q[1] - 0.15).abs() - w, (q[2] - hi) * 0.7, 0.2), (lo - q[2]) * 0.9, 0.2);
-        smax(d * 0.8, q[0].abs() - 4.0, 0.2) * m.2
+        smax(d * 0.8, q[0].abs() - 4.0, 0.2) * m.s
     };
     let e = V3::splat(5.2);
-    let mut o = vec![add(Func(flaps, l.0 - e, l.0 + e), 0.05)];
+    let mut o = vec![add(Func(flaps, l.c - e, l.c + e), 0.05)];
     // braid along the upper edge of both flaps
     for s in [-1.0, 1.0] {
         let p: Vec<[f64; 3]> = linspace(-3.75, 3.75, 15).map(|x| {

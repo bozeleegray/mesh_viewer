@@ -1,7 +1,7 @@
 //! Dwarven faces, braided beards, a riveted skull cap and a wide buckled belt. From `detailed/dwarf.py`.
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, linspace, v};
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::outfit;
 use crate::kits::pose;
 use crate::kits::pose::Joints;
@@ -189,7 +189,7 @@ pub fn cheek_guard(cfg: &Cfg, jt: &Joints, sx: f64, z_bot: f64) -> Op {
     let l = (bot - top).len();
     let poly =
         [[-0.75, 0.0], [0.75, 0.0], [0.62, l * 0.7], [0.5, l - 0.25], [0.2, l], [-0.2, l], [-0.5, l - 0.25], [-0.62, l * 0.7]];
-    add(Plate::new(top, u, down, &poly, cfg.pick(0.6, 1.0), None, 0.0, None, 0.12), 0.06)
+    add(Plate::shaped(top, u, down, &poly, cfg.pick(0.6, 1.0), None, 0.0, None, 0.12), 0.06)
 }
 
 /// Where a foot points, on the ground.

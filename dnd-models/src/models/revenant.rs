@@ -2,7 +2,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, V3, linspace, rot, v};
 use crate::kits::common::{arange, grain};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::undead::Garment;
 use crate::kits::{claws, ghoul};
 use crate::mesh::largest;
@@ -97,7 +97,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // coffin outline, head end at the back
     let rim = vec![[-1.7, 0.6], [-2.6, 5.9], [-1.6, 8.7], [1.6, 8.7], [2.6, 5.9], [1.7, 0.6]];
     let mut ops = Vec::new();
-    let path = catmull(
+    let path = spline(
         &rim.iter().copied().map(|[x, y]| v(gx + x * 1.42, y + (if y > 8.0 { 0.45 } else { 0.0 }), 0.0)).collect::<Vec<_>>(),
         5,
     );
@@ -327,7 +327,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             ),
             0.3,
         ));
-        let lp = catmull(
+        let lp = spline(
             &[
                 p3 + xa * sx * 1.5 - b * 0.7 + u * 0.35,
                 p3 + xa * sx * 1.55 + b * 0.35 + u * 0.55,
@@ -500,7 +500,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             qq(1.8 * sa - 0.4 * j, -0.8 - 2.05 * ca + 0.5 * j, -0.6 - 0.8 * ln) + wind * 0.8 * g,
             qq(1.85 * sa + 0.6 * j, -0.85 - 2.1 * ca, -0.6 - ln) + wind * 1.7 * g,
         ];
-        let c = catmull(&pts, 5);
+        let c = spline(&pts, 5);
         let rs = linspace(0.0, 1.0, c.len())
             .map(|t| {
                 if t < 0.6 {
@@ -531,7 +531,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.push(add(Cone(k0, k0 + kd * 1.8, 0.36, 0.36), 0.05));
     let grip = w_l + gf * (1.45 * 1.1 + 0.2) + gp.perp(gf) * 0.7;
     let k1 = k0 + kd * 1.8;
-    let tail = catmull(
+    let tail = spline(
         &[
             k1,
             k1 + v(0.7, -0.5, -1.3),

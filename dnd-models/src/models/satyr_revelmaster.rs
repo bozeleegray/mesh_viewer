@@ -5,7 +5,7 @@ use crate::geom::{M3, Pair, UP, V3, basis, linspace, rot, v};
 use crate::kits::common::{arange, grain};
 use crate::kits::fur::{FurRegion, LockFur, fur_pass};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::place::two_bone;
 use crate::kits::satyr::{hoof_ops, leaf};
 use crate::kits::{biped, human, monster};
@@ -221,7 +221,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     for sx in [-1.0, 1.0] {
         // rolled over the shoulders, forepaws knotted on the chest
-        let roll = catmull(
+        let roll = spline(
             &[tor(v(sx * 2.4, 1.7, 7.3)), tor(v(sx * 2.35, 0.5, 8.3)), tor(v(sx * 1.9, -1.2, 7.7)), tor(v(sx * 0.3, -2.35, 6.4))],
             4,
         );
@@ -387,7 +387,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let root = pp(v(a * 1.85, -1.75 + 1.35 * a * a, -3.15 + 2.0 * a * a));
         let ln = 3.0 - 1.35 * a.abs() + (if i % 2 == 1 { 0.35 } else { 0.0 });
         let s = if i % 2 == 1 { 1 } else { -1 };
-        let pts = catmull(
+        let pts = spline(
             &[
                 root,
                 root + v(a * 0.45 + s as f64 * 0.2, -0.45, -ln * 0.4),
@@ -563,7 +563,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let q = f.surface_point(tor(v(0.0, 0.0, 0.75)), ll(v(-1.0, -0.45, 0.0)), 5.5).ok_or("no skin where q belongs")?;
     let horn =
-        catmull(&[q + v(-0.3, -0.2, -0.3), q + v(-0.75, -0.35, -1.8), q + v(-0.6, -0.85, -3.3), q + v(-0.2, -1.7, -4.2)], 5);
+        spline(&[q + v(-0.3, -0.2, -0.3), q + v(-0.75, -0.35, -1.8), q + v(-0.6, -0.85, -3.3), q + v(-0.2, -1.7, -4.2)], 5);
     let rs = linspace(0.95, cfg.pick(0.34, 0.52), horn.len()).collect::<Vec<_>>();
     biped::tube(&mut f, &horn, &rs, 0.08, false);
     let ax = (horn[0] - horn[1]).unit();

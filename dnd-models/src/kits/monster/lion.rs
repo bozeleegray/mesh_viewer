@@ -1,7 +1,7 @@
 //! Parts of `detailed/lion.py` that other figures use.
 use crate::geom::{rot, v, M3, V3};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::parts;
+use crate::kits::parts;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 

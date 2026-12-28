@@ -1,6 +1,6 @@
 //! Parts of `detailed/undead.py` that other figures use.
 use crate::geom::{v, M3, V3};
-use crate::kits::place::Local;
+use crate::kits::place::{Local, two_bone};
 use crate::kits::undead::spline;
 use crate::sdf::{add, sub, Cuboid, Op, Tube};
 use crate::Cfg;
@@ -30,14 +30,7 @@ pub fn strap_ops(pts: &[V3], center: V3, w: f64, t: f64, k: f64, n_per: usize) -
 
 /// Two-bone chain from S to H with segment lengths a, b; the middle joint bends toward pole.
 pub fn ik(s: V3, top: V3, a: f64, b: f64, pole: V3) -> V3 {
-    let dd = top - s;
-    let l = dd.len();
-    let d = dd / l;
-    let l = l.min((a + b) * 0.999);
-    let x = (a * a - b * b + l * l) / (2.0 * l);
-    let h = (a * a - x * x).max(0.0).sqrt();
-    let p = pole - d * pole.dot(d);
-    s + d * x + p.unit() * h
+    two_bone(s, top, a, b, pole).0
 }
 
 /// Radius of a thin feature: at least half the minimum feature size plus a 0.04 mm margin, so that marching
