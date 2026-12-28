@@ -170,6 +170,28 @@ impl Cells {
     }
 }
 
+/// The points in order, without those `gap` or less from one that is kept already (thinning with a `cKDTree`).
+pub fn thinned(points: &[V3], gap: f64) -> Vec<V3> {
+    let cell = |p: V3| p.0.map(|x| (x / gap).floor() as i64);
+    let mut kept: std::collections::HashMap<[i64; 3], Vec<V3>> = Default::default();
+    let near = |i: usize| [i as i64 / 9 - 1, i as i64 / 3 % 3 - 1, i as i64 % 3 - 1];
+    let free = |kept: &std::collections::HashMap<_, Vec<V3>>, p: V3| {
+        let c = cell(p);
+        (0..27).all(|i| {
+            let o = near(i);
+            kept.get(&[c[0] + o[0], c[1] + o[1], c[2] + o[2]]).is_none_or(|q| q.iter().all(|&q| (p - q).len() > gap))
+        })
+    };
+    let mut out = Vec::new();
+    for &p in points {
+        if free(&kept, p) {
+            kept.entry(cell(p)).or_default().push(p);
+            out.push(p);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod cells {
     use super::*;

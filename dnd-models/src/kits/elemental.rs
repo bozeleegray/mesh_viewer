@@ -145,10 +145,15 @@ pub fn seg_frame(a: V3, b: V3, hint: V3) -> M3 {
     M3([x, z.cross(x), z])
 }
 
-/// Flat ribbon along the curve through pts: half width w.0 to w.1, half thickness t.0 to t.1 along `hint`,
-/// tapering as (1 - t) to the power `ease`.
+/// Flat ribbon along the curve through pts: half width w.0 to w.1, half thickness t.0 to t.1 along `hint`.
+pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64) -> Vec<Op> {
+    ribbon_ease(cfg, pts, w, t, hint, n, k, 1.0)
+}
+
+/// `ribbon_ops` with the taper eased: the width and thickness fall as (1 - s) to the power `ease`
+/// (`ease` of `ribbon_ops` in `detailed/elemental.py`).
 #[allow(clippy::too_many_arguments)]
-pub fn ribbon_eased(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64, ease: f64) -> Vec<Op> {
+pub fn ribbon_ease(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64, ease: f64) -> Vec<Op> {
     let c = catmull(pts, n);
     let m = c.len() - 1;
     let part = |i: usize| {
@@ -160,11 +165,6 @@ pub fn ribbon_eased(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V
         add(Ellipsoid((a + b) / 2.0, radii, seg_frame(a, b, hint)), k)
     };
     (0..m).map(part).collect()
-}
-
-/// `ribbon_eased` with an even taper.
-pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64) -> Vec<Op> {
-    ribbon_eased(cfg, pts, w, t, hint, n, k, 1.0)
 }
 
 /// A flame like a blade: half width w0 at the root, `flat` times as thick, swaying by `sway` to a point; its flat side faces `face`.

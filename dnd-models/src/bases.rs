@@ -29,7 +29,7 @@ pub enum Style {
 }
 
 /// Uneven stones with sunken joints.
-pub(crate) struct Stones {
+pub struct Stones {
     spacing: f64,
     joint: f64,
     relief: f64,
@@ -40,7 +40,7 @@ pub(crate) struct Stones {
 }
 
 impl Stones {
-    pub(crate) fn new(spacing: f64, seed: u64, joint: f64, relief: f64) -> Stones {
+    pub fn new(spacing: f64, seed: u64, joint: f64, relief: f64) -> Stones {
         let side = ((80.0 + spacing) / spacing).ceil() as usize;
         let mut rng = Rng::new(seed);
         let g = |i: usize| -40.0 + spacing * i as f64;
@@ -51,7 +51,7 @@ impl Stones {
         let off = rng.uniforms(-0.06, 0.06, pts.len());
         Stones { spacing, joint, relief, side, pts, tilt, off }
     }
-    pub(crate) fn at(&self, x: f64, y: f64) -> f64 {
+    pub fn at(&self, x: f64, y: f64) -> f64 {
         let cell = |a: f64| ((a + 40.0) / self.spacing).round() as i64;
         let (mut best, mut second) = ((f64::INFINITY, 0), f64::INFINITY);
         // A point lies at most 0.35 spacings from its node: the two nearest are within two nodes.

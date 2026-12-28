@@ -73,6 +73,28 @@ pub fn boulder(c: V3, rad: V3, rng: &mut Rng, n: usize) -> Facets {
     Facets(c, planes, rad[0].max(rad[1]).max(rad[2]) * 1.5)
 }
 
+/// `Facets` from normals of any length and their distances from c.
+pub fn hull(c: V3, normals: &[V3], dists: &[f64], reach: f64) -> Facets {
+    Facets(c, normals.iter().map(|n| n.unit()).zip(dists.iter().copied()).collect(), reach)
+}
+
+/// Six-sided ice crystal from `root` along d with an off-center point; blunt on FDM (`_crystal` of the Frost Giant).
+pub fn ice_crystal(cfg: &Cfg, root: V3, d: V3, len: f64, r: f64, spin: f64) -> Facets {
+    let d = d.unit();
+    let u = d.cross(v(0.3, 1.0, 0.1)).unit();
+    let w = d.cross(u);
+    let mut faces = vec![(-d, 1.0), (d, len * cfg.pick(0.985, 0.95))];
+    for i in 0..6 {
+        let i = f64::from(i);
+        let a = spin + i * std::f64::consts::PI / 3.0;
+        let e = u * a.cos() + w * a.sin();
+        faces.push(((e + d * 0.06).unit(), r * (1.0 + 0.12 * (3.1 * i + spin).sin())));
+        let q = (e + d * (0.62 + 0.18 * (2.3 * i + spin).sin())).unit();
+        faces.push((q, q.dot(d) * len));
+    }
+    Facets(root, faces, len + r + 1.0)
+}
+
 /// Brilliant-cut stone of girdle radius r, its table along the third axis of m.
 pub fn brilliant(c: V3, m: M3, r: f64, sides: usize) -> Facets {
     let mut f = vec![(m.0[2], 0.42 * r)];

@@ -72,6 +72,7 @@ impl Default for Pose {
 }
 
 /// The joints of a pose; rp, rc and rh are the frames of the pelvis, the chest and the head, hs is the head's scale.
+#[derive(Clone, Copy, Debug)]
 pub struct Joints {
     pub s: f64,
     pub hs: f64,

@@ -3,8 +3,8 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{basis, linspace, rot, smoothstep, v, M3, UP, V3};
 use crate::kits::limbs::{limb, FlatCone};
+use crate::kits::mephit::{bones, claw, wing};
 use crate::kits::undead::{even, spline, taper};
-use crate::models::smoke_mephit::{bones, claw, wing};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, RoundCone, Sphere, Tube};
@@ -266,7 +266,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Op>, V3) {
         let knee = j(s * 2.9, -0.3, 7.7);
         let ankle = j(s * 2.35, 1.1, top + 1.05);
         bones(&mut o, hip, knee, ankle, [1.1, 1.0, 0.72, 0.5], cfg);
-        claw(&mut o, ankle + v(s * 0.15, -0.6, -0.75), v(s * 0.2, -1.0, -0.12), v(0.0, -0.1, -1.0), 0.9, 0.22, 0.5, 0.0, cfg);
+        claw(&mut o, ankle + v(s * 0.15, -0.6, -0.75), v(s * 0.2, -1.0, -0.12), v(0.0, -0.1, -1.0), 0.9, 0.22, 0.5, 0.0, 1.0, cfg);
     }
 
     // right arm: the beater swung up
@@ -278,7 +278,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     let d = (knot - grip).unit();
     let front = v(0.0, -1.0, 0.0).perp(d);
     let across = front.cross(d);
-    claw(&mut late, grip - across * 0.75 - front * 0.25, across, front, 0.85, 1.15, 0.1, 0.0, cfg);
+    claw(&mut late, grip - across * 0.75 - front * 0.25, across, front, 0.85, 1.15, 0.1, 0.0, 1.0, cfg);
     late.push(add(Sphere(grip, 0.95), 0.2));
     late.push(add(Tube::new(&[wr, grip - across * 0.6], &[0.55, 0.65], true), 0.2));
     beater(&mut late, grip, knot, cfg);
@@ -288,7 +288,7 @@ fn mephit(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, Vec<Op>, V3) {
     o.push(add(Sphere(sh, 0.95), 0.3));
     bones(&mut o, sh, el, wr, [0.82, 0.8, 0.62, 0.48], cfg);
     let aim = v(0.35, -1.0, -0.75).unit();
-    claw(&mut late, wr + aim * 0.6, aim, v(-0.7, 0.0, -0.7), 0.8, 1.35, 0.1, 0.0, cfg);
+    claw(&mut late, wr + aim * 0.6, aim, v(-0.7, 0.0, -0.7), 0.8, 1.35, 0.1, 0.0, 1.0, cfg);
     let base = wr + aim * 0.8 + v(-0.2, 0.0, 0.45);
     late.push(add(Tube::new(&[base, base + aim * 1.3, base + aim * 2.5], &[0.5, 0.42, cfg.pick(0.26, 0.5)], true), 0.1));
     late.push(add(Sphere(base + aim * 1.3, cfg.pick(0.46, 0.55)), 0.05));
