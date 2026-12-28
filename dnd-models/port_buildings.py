@@ -127,6 +127,7 @@ def reduce(name):
                 kept.append(above + wrapped(new) + (note[0] if note else ""))
         elif i in stay:
             kept.append(i[1])
+    kept = [q for j, q in enumerate(kept) if q.strip() != "from detailkit import rustmodel" or q not in kept[:j]]
     if done and not had:  # first of the program's own modules
         at = next((j for j, q in enumerate(kept) if re.match(r"\s*from (detail|village)", q)), None)
         if at is None:
