@@ -661,6 +661,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Bowyer | `bowyer` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lantern Maker | `lantern_maker` | npc | S | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
@@ -1991,6 +1992,7 @@ Figures tagged `any` are listed once, at the end.
 | Alchemist | `alchemist` | npc | S | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
+| Banker | `banker` | npc | M | assigned |
 | Beggar | `beggar` | npc | M | assigned |
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
@@ -2049,6 +2051,7 @@ Figures tagged `any` are listed once, at the end.
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
+| Rice-Wine Brewer | `rice_wine_brewer` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
