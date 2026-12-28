@@ -1,17 +1,19 @@
 //! Assassin (#1100), Medium, 25 mm base: a hooded killer crouched astride the ridge of a tiled roof, a light crossbow
-//! levelled at someone in the street below, a poisoned shortsword held up and back in the other hand.
+//! levelled at someone in the street below, a poisoned shortsword held up and back in the other hand. Detail pass
+//! (#2091): the portrait of the target is pinned to the tiles, one tile has slipped, and the gull whose chimney holds the
+//! climbing rope shrieks for all the street to hear.
 use crate::bases::{base_dims, bevel_base};
-use crate::geom::{M3, UP, V3, basis, linspace, modulo, v};
-use crate::kits::bandit;
-use crate::kits::common::{arange, one_piece};
+use crate::geom::{M3, UP, V3, basis, interp, linspace, modulo, v};
+use crate::kits::common::{arange, flat_ellipse, one_piece};
 use crate::kits::courtly::{Sheet, crossbow};
 use crate::kits::pose::{Joints, Pose, Sides, add_strap, sleeve_folds, surface_ring, torso};
 use crate::kits::prims::{Blade, Skirt};
 use crate::kits::undead::{even, spline};
+use crate::kits::{bandit, folk, place};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube, add, rod, sub};
 use crate::{Built, Cfg, Manifold, Result, figure};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 const DIAM: f64 = 25.0;
 const SEED: u64 = 1100;
@@ -22,6 +24,9 @@ const SLOPE: f64 = 0.42;
 const CH: [f64; 2] = [5.1, 6.3];
 const CHW: [f64; 2] = [1.9, 1.65];
 const CH_TOP: f64 = 12.2;
+/// Row and place in the row of the tile that has slipped, on the right side of the roof.
+const SLIPPED: (f64, f64) = (2.0, -1.0);
+
 fn roof_height(ax: f64) -> f64 {
     RIDGE - SLOPE * ax
 }
@@ -104,7 +109,7 @@ fn roof_ops(cfg: &Cfg, h: f64, rw: f64) -> Vec<Op> {
             let a = 2.0 * (c - i) - 1.0;
             let b = (down / pr - row) / 1.42;
             let lim = 1.0 - 0.42 * (1.0 - (1.0 - 0.96 * a * a).sqrt());
-            if b < lim && row >= -1.0 {
+            if b < lim && row >= -1.0 && !(x < 0.0 && (row, i) == SLIPPED) {
                 let height = 0.12 + 0.5 * b + jit[modulo(row * 31.0 + i * 7.0 + side, 512.0) as usize];
                 best = best.max(height * ((0.985 - a.abs()) / 0.07).clamp(0.0, 1.0));
             }
@@ -191,6 +196,76 @@ fn rope(cfg: &Cfg, f: &mut Field, h: f64) {
     let knot = v(CH[0] - 0.3, CH[1] - CHW[1] - 0.45, z + 0.9);
     f.add(Ellipsoid(knot, v(0.75, 0.6, 0.85), M3::ID), 0.1);
     f.add(even(&spline(&[knot, knot + v(-0.5, -0.5, -0.9), knot + v(-0.7, -0.4, -2.0)], 4), r), 0.06);
+}
+
+/// The gull in her nest on the chimney pot, beak wide open. The nest closes the pot.
+fn gull_ops(cfg: &Cfg, h: f64) -> Vec<Op> {
+    let mut rng = Rng::new(SEED + 1);
+    let c = v(CH[0], CH[1], h + CH_TOP + 2.35);
+    let mut ops = vec![add(Ellipsoid(c + UP * 0.1, v(1.4, 1.4, 0.5), M3::ID), 0.1)];
+    for i in 0..cfg.choose(20, 12) {
+        let a = TAU * (f64::from(i) + rng.uniform(-0.2, 0.2)) / f64::from(cfg.choose(20, 12));
+        let out = v(a.cos(), a.sin(), 0.0);
+        let along = (UP.cross(out) + out * rng.uniform(-0.35, 0.1) + UP * rng.uniform(-0.3, 0.3)).unit();
+        let q = c + out * rng.uniform(1.15, 1.4) + UP * rng.uniform(0.0, 0.45);
+        ops.push(add(rod(q - along * 0.7, q + along * 0.7, cfg.pick(0.22, 0.36)), 0.05));
+    }
+    // she stands a little to the outside, clear of the cloak
+    let l = place::Local::new(c + v(0.25, 0.0, 0.35), M3::ID, 0.95);
+    ops.extend(folk::gull(cfg, &l, true));
+    ops
+}
+
+/// The right side of the roof: a frame at (x, y), z out of the slope, its y turned from the ridge toward the back by deg.
+fn on_slope(h: f64, x: f64, y: f64, lift: f64, deg: f64) -> place::Local {
+    let n = v(-SLOPE, 0.0, 1.0).unit();
+    let (s, c) = deg.to_radians().sin_cos();
+    let up = v(1.0, 0.0, SLOPE).unit() * c + v(0.0, 1.0, 0.0) * s;
+    place::Local::new(v(x, y, h + roof_height(-x)) + n * lift, M3([up.cross(n), up, n]), 1.0)
+}
+
+/// The order for the murder: a sheet with the target's crowned head, pinned to the tiles with a throwing knife.
+fn contract_ops(cfg: &Cfg, h: f64) -> Vec<Op> {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let l = on_slope(h, -4.9, -6.3, 0.55, 50.0);
+    let t = fp(0.3, 0.5);
+    let oval = |y: f64, a: f64, b: f64| flat_ellipse(l.p(0.0, y, t), l.r.0[0], l.r.0[1], l.r.0[2], a, b, 0.17);
+    let mut ops = vec![
+        add(l.cuboid([0.0; 3], [1.5, 2.0, t], 0.12), 0.05),
+        add(l.cone([-1.5, -2.0, t], [1.5, -2.0, t + 0.12], fp(0.32, 0.5), fp(0.36, 0.5)), 0.08), // the lower edge rolls up
+        add(oval(0.05, 0.5, 0.62), 0.03),
+        add(oval(-0.98, 0.95, 0.42), 0.03),
+    ];
+    for x in [-0.42, 0.0, 0.42] {
+        ops.push(add(l.cone([x * 0.8, 0.5, t], [x * 1.25, 1.02, t], fp(0.2, 0.26), fp(0.13, 0.22)), 0.03)); // crown
+    }
+    if !cfg.fdm {
+        for x in [-0.2, 0.2] {
+            ops.push(sub(l.sphere([x, 0.12, t + 0.2], 0.1), 0.02)); // eyes
+        }
+        // a line crosses the face out already
+        ops.push(sub(l.cone([-1.1, -0.75, t + 0.2], [1.1, 0.95, t + 0.2], 0.1, 0.1), 0.02));
+    }
+    // the knife
+    let d = l.dir(0.15, 0.25, 1.0).unit();
+    let q = l.p(0.0, 1.5, 0.0);
+    let side = l.r.0[0].perp(d).unit();
+    let at = |z: f64| q + d * z;
+    ops.push(add(Blade::new(&[at(-0.2), at(0.9), at(1.9)], &[fp(0.3, 0.5), 0.45, 0.5], fp(0.6, 1.0), side.cross(d)), 0.03));
+    ops.push(add(rod(at(1.9) - side * 0.75, at(1.9) + side * 0.75, cfg.r_feature(0.27)), 0.05));
+    ops.push(add(rod(at(1.9), at(3.4), cfg.r_haft(0.34)), 0.04));
+    ops.push(add(Ring(at(3.75), side.cross(d), 0.42, fp(0.24, 0.45)), 0.05)); // ring pommel
+    ops
+}
+
+/// The tile that has slipped out of its row, askew on the ones below it.
+fn loose_tile(cfg: &Cfg, h: f64) -> Vec<Op> {
+    let l = on_slope(h, -8.8, -3.5, 0.72, 28.0);
+    let t = cfg.pick(0.32, 0.5);
+    vec![
+        add(l.cuboid([0.0, 0.35, 0.0], [1.0, 1.1, t], 0.08), 0.03),
+        add(flat_ellipse(l.p(0.0, -0.7, 0.0), l.r.0[0], l.r.0[1], l.r.0[2], 1.0, 0.85, t), 0.03),
+    ]
 }
 
 /// The clothed body with the face, up to the leather skirt.
@@ -382,7 +457,11 @@ fn guards(cfg: &Cfg, f: &mut Field, j: &Joints) -> Result<()> {
     let m = M3([sd, out, ax]);
     let deep = fp(0.36, 0.52);
     f.add(Cuboid(q + out * 0.12, v(1.05, deep, 1.45), 0.2, m), 0.06);
+    f.add(Cuboid(q + out * 0.14 - ax * 1.2, v(1.13, deep + 0.12, 0.24), 0.1, m), 0.03); // band round the mouth
     for o in [-0.56, 0.56] {
+        // the blades show through the leather
+        let p = q + out * (deep + 0.02) + sd * o;
+        f.add(Cone(p - ax * 0.85, p + ax * 1.15, 0.4, 0.22), 0.06);
         let b = q + out * 0.3 + sd * o - ax * 1.35;
         f.add(rod(b, b - ax * 1.35, fp(0.32, 0.52)), 0.04);
         f.add(Sphere(b - ax * 1.55, fp(0.36, 0.52)), 0.04);
@@ -390,7 +469,8 @@ fn guards(cfg: &Cfg, f: &mut Field, j: &Joints) -> Result<()> {
     Ok(())
 }
 
-/// The hood, its front edge drawn out to a lip that shades the eyes.
+/// The hood, its front edge drawn out to a lip that shades the eyes, with creases and a seam over the crown and the cloth
+/// of the cowl gathered in front of the throat.
 fn hood(cfg: &Cfg, f: &mut Field, j: &Joints) {
     let fp = |resin, fdm| cfg.pick(resin, fdm);
     let hs = j.hs;
@@ -410,9 +490,61 @@ fn hood(cfg: &Cfg, f: &mut Field, j: &Joints) {
     };
     let c = j.on_head(v(0.0, -1.0, 0.0));
     f.add(Func(lip, c - V3::splat(4.6), c + V3::splat(4.6)), 0.2);
+
+    // a line over the crown: deg from the middle, from the lip (0) to behind the crown (1)
+    let line = |f: &Field, deg: f64, to: f64, bend: f64| -> Vec<V3> {
+        let c = j.on_head(v(0.0, 0.0, 0.1));
+        linspace(0.0, to, 9)
+            .filter_map(|u| {
+                let a = (deg + bend * (PI * u).sin()).to_radians();
+                let d = j.rh * v(a.sin(), -0.95 + 1.9 * u, a.cos());
+                f.surface_point(c, d, 5.0 * hs)
+            })
+            .collect()
+    };
+    let seam = line(f, 0.0, 0.75, 0.0);
+    f.add(even(&seam, cfg.r_feature(0.13 * hs)), 0.06);
+    if cfg.fdm {
+        return; // the creases would thin the lip below what FDM prints
+    }
+    // a crease with a soft roll of cloth beside it, the longest from the temples to the peak
+    for (deg, to, bend, r) in [(17.0, 0.55, 7.0, 0.13), (36.0, 0.85, -9.0, 0.17), (58.0, 0.6, 8.0, 0.14), (80.0, 0.9, -8.0, 0.17)]
+    {
+        for (sx, more) in [(-1.0, 0.0), (1.0, 5.0)] {
+            let (cut, roll) = (line(f, sx * (deg + more), to, sx * bend), line(f, sx * (deg + more + 9.0), to * 0.9, sx * bend));
+            for (pts, sign) in [(cut, -1.0), (roll, 1.0)] {
+                let radii: Vec<f64> = (0..pts.len())
+                    .map(|i| r * hs * interp(i as f64 / pts.len() as f64, &[0.0, 0.25, 0.7, 1.0], &[0.55, 1.0, 1.0, 0.5]))
+                    .collect();
+                if pts.len() < 2 {
+                    continue;
+                }
+                if sign < 0.0 {
+                    f.sub(Tube::new(&pts, &radii, false), 0.14);
+                } else {
+                    f.add(Tube::new(&pts, &radii, false), 0.25);
+                }
+            }
+        }
+    }
+    // the cowl sags in two rolls below the chin
+    let (up, fwd) = (j.rc * UP, j.rc * v(0.0, -1.0, 0.0));
+    for (z, w, sag) in [(0.35, 1.15, 0.45), (-0.2, 0.95, 0.4)] {
+        let pts: Vec<V3> = linspace(-w, w, 13)
+            .filter_map(|a| {
+                let from = j.neck + up * (z - sag * (a * PI / 2.0 / w).cos()) * j.s;
+                f.surface_point(from, j.rc * v(a.sin(), -a.cos(), 0.0), 5.0)
+            })
+            .map(|q| q - fwd * 0.05)
+            .collect();
+        if pts.len() > 2 {
+            f.add(even(&pts, 0.26 * j.s), 0.2);
+        }
+    }
 }
 
-/// The cloak from under the cowl, caught by the wind: a sheet of points.
+/// The cloak from under the cowl, caught by the wind: a sheet of points, its outer side toward +normal, with a seam down
+/// the back and two patches.
 fn cloak(cfg: &Cfg, f: &mut Field, j: &Joints, h: f64) {
     const NU: usize = 170;
     const NV: usize = 190;
@@ -449,6 +581,39 @@ fn cloak(cfg: &Cfg, f: &mut Field, j: &Joints, h: f64) {
     }
     let collar: Vec<V3> = sheet.iter().step_by(8).map(|row| row[2] + up * 0.15).collect();
     f.add(even(&collar, 0.62), 0.45); // rolled seam where it meets the cowl
+
+    let half = fp(0.39, 0.575);
+    let normal = |i: usize, k: usize| {
+        let n = (sheet[i + 1][k] - sheet[i - 1][k]).cross(sheet[i][k + 1] - sheet[i][k - 1]).unit();
+        if n.dot(gust) < 0.0 { -n } else { n }
+    };
+    if !cfg.fdm {
+        // the seam between the two widths of cloth
+        let seam: Vec<V3> = (24..170).step_by(5).map(|k| sheet[85][k] + normal(85, k) * (half + 0.03)).collect();
+        f.sub(even(&seam, 0.11), 0.06);
+    }
+    for (i0, i1, k0, k1) in [(100, 134, 62, 98), (34, 62, 106, 136)] {
+        let lift = half + 0.02;
+        let patch: Vec<V3> =
+            (i0..=i1).flat_map(|i| (k0..=k1).map(move |k| (i, k))).map(|(i, k)| sheet[i][k] + normal(i, k) * lift).collect();
+        f.add(Sheet::new(patch, fp(0.36, 0.5)), 0.03);
+        if cfg.fdm {
+            continue;
+        }
+        // stitches over its edges
+        let mut stitch = |(a, b): (usize, usize), (c, d): (usize, usize)| {
+            let at = |i: usize, k: usize, o: f64| sheet[i][k] + normal(i, k) * (half + o);
+            f.add(rod(at(a, b, 0.0), at(c, d, 0.2), cfg.r_feature(0.13)), 0.03);
+        };
+        for i in (i0 + 3..i1).step_by(8) {
+            stitch((i, k0 - 5), (i + 1, k0 + 4));
+            stitch((i, k1 + 5), (i + 1, k1 - 4));
+        }
+        for k in (k0 + 4..k1).step_by(8) {
+            stitch((i0 - 6, k), (i0 + 5, k + 1));
+            stitch((i1 + 6, k), (i1 - 5, k + 1));
+        }
+    }
 
     // clasp at the throat
     let fwd = j.rc * v(0.0, -1.0, 0.0);
@@ -487,7 +652,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     cloak(cfg, &mut f, &j, h);
     weapons(cfg, &mut f, &j);
     f.apply_ops(&roof_ops(cfg, h, r_top - 0.2));
+    f.apply_ops(&contract_ops(cfg, h));
+    f.apply_ops(&loose_tile(cfg, h));
     f.apply_ops(&chimney_ops(cfg, h));
+    f.apply_ops(&gull_ops(cfg, h));
     rope(cfg, &mut f, h);
 
     // clip to the base, the higher parts a little less

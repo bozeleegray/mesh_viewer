@@ -106,7 +106,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
 | skull of `parts.py`, an open hand of either side, a screaming head | `kits::person` |
 | more of `human.py`: `boot_ops`, `mask_ops`, `surface_ring`, `add_strap`, `sleeve_folds`; its `Skirt`, `Blade`, `Inter`, `Plane` | `kits::pose`; `kits::prims` |
-| `bandit_kit.py`, `tricorn_ops`; `grip_ops` | `kits::bandit`; `kits::human` |
+| `bandit_kit.py`, `tricorn_ops`; `hood_ops`, `hood_folds` of `bandit_dagger.py`; `grip_ops` | `kits::bandit` (the first four); `kits::human` |
 | `folk.py`: dresses, cloth noise, bow, arrows, quiver, rabbits; `strip_along` of `tailor.py` | `kits::garb` |
 | `hunter.build` with another hat; `kobold.py`; `candy.py`; `loft.py`, `figkit.py` | `kits::hunter`; `kits::kobold`; `kits::candy`; `kits::loft` |
 | `fur_pass`, `fur_region_pass`, `LockFur`; `paw_ops`, the Panther's head | `kits::fur` (`fur_pass`, `patch`, `LockFur`); `kits::beast` |
