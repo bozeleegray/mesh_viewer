@@ -525,6 +525,7 @@ HP = {
     "midwife": "HP 4 (Commoner)",
     "goatherd": "HP 4 (Commoner)",
     "umbrella_maker": "HP 4 (Commoner)",
+    "tomb_guardian": "HP 58 (Veteran)",
     "sword_master": "HP 58 (Veteran)",
     "moon_priestess": "HP 27 (Priest)",
     "lift_operator": "HP 4 (Commoner)",

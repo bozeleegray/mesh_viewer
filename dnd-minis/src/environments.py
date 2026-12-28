@@ -242,6 +242,7 @@ ENVIRONMENTS = {
     "midwife": ("assigned", ["urban"]),
     "goatherd": ("assigned", ["mountain"]),
     "umbrella_maker": ("assigned", ["urban"]),
+    "tomb_guardian": ("assigned", ["mountain"]),
     "sword_master": ("assigned", ["urban"]),
     "moon_priestess": ("assigned", ["forest", "temple"]),
     "lift_operator": ("assigned", ["mountain"]),
