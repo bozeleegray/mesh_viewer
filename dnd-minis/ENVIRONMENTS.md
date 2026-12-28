@@ -307,6 +307,7 @@ Figures tagged `any` are listed once, at the end.
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
+| Shipwright | `shipwright` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -667,6 +668,7 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Woodcarver | `woodcarver` | npc | M | assigned |
 
 ## grassland
 
@@ -2051,8 +2053,10 @@ Figures tagged `any` are listed once, at the end.
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
+| Shipwright | `shipwright` | npc | M | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
+| Stablehand | `stablehand` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
