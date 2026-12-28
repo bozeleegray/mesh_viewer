@@ -27,13 +27,14 @@ class Stub:
     def bounding_box(self): return (-10.0, -10.0, 0.0, 10.0, 10.0, 10.0)
     def bounds(self): return (-10.0, -10.0, 10.0, 10.0)
     def num_tri(self): return 24
+    def area(self): return 1.0
 
-    def to_mesh(self):  # a plate and a tower, for the rays of `Surface`
+    def to_mesh(self):  # a plate, a tower and the inner faces of a wide shaft, for the rays of `Surface`
         v, f = [], []
-        for x, z in ((40.0, 2.2), (10.0, 70.0)):
+        for x, z, turn in ((40.0, 2.2, 1), (10.0, 70.0, 1), (30.0, 40.0, -1)):
             n = len(v)
             v += [(a, b, c) for a in (-x, x) for b in (-x, x) for c in (0.0, z)]
-            f += [[n + i for i in t] for t in ((0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (1, 5, 7), (1, 7, 3))]
+            f += [[n + i for i in t[::turn]] for t in ((0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (1, 5, 7), (1, 7, 3))]
         return types.SimpleNamespace(vert_properties=np.array(v), tri_verts=np.array(f))
 
 
