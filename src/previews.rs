@@ -260,9 +260,8 @@ mod tests {
         assert_eq!(three_quarter(1280, 1350), Some((640, 70, 640)));
         assert_eq!(three_quarter(4000, 1092), Some((1000, 92, 1000)));
         assert_eq!(three_quarter(960, 720), None);
-        let index = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE);
-        let db = crate::catalog::open_index(&index).unwrap();
-        let wolf = crate::catalog::read_file(&db, "dnd-minis/previews/detail/wolf.jpg").unwrap();
-        assert_eq!(load(&wolf, Kind::Card).unwrap().size, [CARD_PX as usize; 2]);
+        let mut sheet = Vec::new();
+        image::DynamicImage::new_rgb8(960, 1013).write_to(&mut std::io::Cursor::new(&mut sheet), image::ImageFormat::Jpeg).unwrap();
+        assert_eq!(load(&sheet, Kind::Card).unwrap().size, [CARD_PX as usize; 2]);
     }
 }

@@ -30,10 +30,11 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/aarakocra_aeromancer.py",
 #  "items": [
-#   {"id": "detail:aarakocra_aeromancer", "name": "Aarakocra Aeromancer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp": 13, "engraved": "HP 13 (Aarakocra)",
+#   {"id": "detail:aarakocra_aeromancer", "name": "Aarakocra Aeromancer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 24.0, "hp": 13, "armor_class": 12, "challenge": 0.25, "stat_block": "Aarakocra (Monster Manual 2014)", "engraved": "HP 13 (Aarakocra)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],
+#     "damage": ["piercing", "slashing"],
 #     "environment": ["coast", "hills", "mountain"],
 #     "features": ["beak", "crest", "feathers", "talons", "wings"],
 #     "gear": ["feathers", "wind staff"],
