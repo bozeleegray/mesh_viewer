@@ -255,8 +255,9 @@ fn pylon(cfg: &Cfg) -> Manifold {
         let mut side =
             cfg.choose(vec![5.4, 19.4], vec![5.4, 12.4, 19.4, 26.0]).into_iter().map(|z| lozenge(DZ + z)).collect::<Vec<_>>();
         if !cfg.fdm {
-            for (k, z) in [(3, 12.4), (1, 26.0)] {
-                side.push(mark(cfg, k, 1.75, -0.5, 1.0, false, Some(0.6)).translate(0.0, 0.0, DZ + z));
+            // strokes and sizes that leave no sliver between them or at the edges of the 3.6 mm wide face
+            for (k, r, z) in [(3, 1.75, 12.4), (1, 1.25, 26.0)] {
+                side.push(mark(cfg, k, r, -0.5, 1.0, false, Some(0.45)).translate(0.0, 0.0, DZ + z));
             }
         }
         for z in [DZ + 1.6, DZ + 8.8, DZ + 15.8, DZ + 22.8, DZ + 28.8] {

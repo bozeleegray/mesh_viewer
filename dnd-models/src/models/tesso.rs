@@ -46,12 +46,12 @@ fn rat(cfg: &Cfg, f: &mut Field, p: V3, yaw: f64, s: f64) {
     f.add(Ellipsoid(h, v(0.55 * s, 0.62 * s, 0.5 * s), rot(0.0, 0.0, yaw)), 0.25); // head
 
     // snout
-    f.add(Cone(h + d * 0.3 * s, h + d * 1.15 * s + v(0.0, 0.0, -0.2 * s), fp(0.42, 0.5) * s, fp(0.18, 0.44) * s), 0.15);
-    f.add(Sphere(h + d * 1.2 * s + v(0.0, 0.0, -0.2 * s), fp(0.17, 0.44) * s), 0.05); // nose
+    f.add(Cone(h + d * 0.3 * s, h + d * 1.15 * s + v(0.0, 0.0, -0.2 * s), fp(0.42, 0.5) * s, fp(0.32, 0.44) * s), 0.15);
+    f.add(Sphere(h + d * 1.2 * s + v(0.0, 0.0, -0.2 * s), fp(0.32, 0.44) * s), 0.05); // nose
     for sx in [-1.0, 1.0] {
         let e = h + sd * sx * 0.48 * s + v(0.0, 0.0, 0.45 * s) - d * 0.15 * s;
         // ears
-        f.add(Ellipsoid(e, v(fp(0.34, 0.45) * s, fp(0.19, 0.45) * s, fp(0.38, 0.45) * s), rot(0.0, sx * 25.0, yaw)), 0.08);
+        f.add(Ellipsoid(e, v(fp(0.34, 0.45) * s, fp(0.32, 0.45) * s, fp(0.38, 0.45) * s), rot(0.0, sx * 25.0, yaw)), 0.08);
         f.add(Sphere(h + d * 0.5 * s + sd * sx * 0.38 * s + v(0.0, 0.0, 0.15 * s), fp(0.13, 0.2) * s), 0.03); // eyes
 
         // legs, planted on the ground
@@ -69,7 +69,7 @@ fn rat(cfg: &Cfg, f: &mut Field, p: V3, yaw: f64, s: f64) {
             f.add(
                 Ellipsoid(
                     p + d * (fb * 0.75 + 0.2) * s + sd * sx * 0.65 * s + v(0.0, 0.0, 0.0),
-                    v(fp(0.3, 0.5) * s, 0.45 * s, fp(0.22, 0.45) * s),
+                    v(fp(0.32, 0.5) * s, 0.45 * s, fp(0.32, 0.45) * s),
                     rot(0.0, 0.0, yaw),
                 ),
                 0.08,
@@ -157,7 +157,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let dr = bk * phi.to_radians().cos() + v(1.0, 0.0, 0.0) * phi.to_radians().sin();
             let pp = aa + dr * (r - 0.25) + rng.normal3(0.0, 0.12);
             let q = pp - ax_ * rng.uniform(1.2, 1.7) + dr * 0.45;
-            f.add(Tube::new(&[pp, (pp + q) / 2.0 + dr * 0.1, q], &[fp(0.4, 0.55), fp(0.36, 0.52), fp(0.22, 0.45)], false), 0.22);
+            f.add(Tube::new(&[pp, (pp + q) / 2.0 + dr * 0.1, q], &[fp(0.4, 0.55), fp(0.36, 0.52), fp(0.3, 0.45)], false), 0.22);
         }
     }
     // head raised, gnawing the scroll held up in its forepaws
@@ -186,7 +186,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         for k in (0..3).map(f64::from) {
             let d = v(sx * 1.0, -0.3, 0.25 - 0.25 * k).unit();
             let w0 = sn + v(sx * 0.35, 0.3, 0.1);
-            f.add(Cone(w0, w0 + d * 1.6, fp(0.17, 0.46), rf(0.15)), 0.03);
+            f.add(Cone(w0, w0 + d * 1.6, fp(0.3, 0.46), rf(0.15)), 0.03);
         }
     }
     // great iron incisors, banded, jutting from the snout

@@ -214,7 +214,9 @@ fn weird(cfg: &Cfg, o: &mut Vec<Op>) {
         let (c, m, r) = col.at(lerp(0.2, 0.9, t) * len);
         let f: f64 = if i % 2 == 0 { 0.5 } else { -0.5 };
         let out = m * v(f.sin(), f.cos(), 0.0);
-        breaker(cfg, c + out * (0.9 * r[0]), out, m.0[2] + m.0[0] * (0.5 * f), lerp(1.35, 0.95, t), o);
+        // crests of uneven height (#2108), so the row does not read as equal teeth; only ever larger, never thinner
+        let uneven = 1.0 + 0.2 * (1.3 * i as f64).sin().abs();
+        breaker(cfg, c + out * (0.9 * r[0]), out, m.0[2] + m.0[0] * (0.5 * f), lerp(1.35, 0.95, t) * uneven, o);
     }
     // and a few on the coil, away from the thief
     for (t, f) in [(0.15, 0.2), (0.7, -0.2), (0.84, 0.2)] {

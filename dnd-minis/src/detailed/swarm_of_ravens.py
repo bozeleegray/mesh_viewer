@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_ravens.py",
 #  "items": [
-#   {"id": "detail:swarm_of_ravens", "name": "Swarm of Ravens", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.9, "preview": "dnd-minis/previews/detail/swarm_of_ravens.jpg", "hp": 11, "armor_class": 12, "challenge": 0.25, "stat_block": "Swarm of Ravens (SRD 5.2)", "engraved": "HP 11",
+#   {"id": "detail:swarm_of_ravens", "name": "Swarm of Ravens", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 34.9, "hp": 11, "armor_class": 12, "challenge": 0.25, "stat_block": "Swarm of Ravens (SRD 5.2)", "engraved": "HP 11",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

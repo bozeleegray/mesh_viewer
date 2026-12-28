@@ -758,6 +758,11 @@ mod tests {
         assert!(wolf.has("damage", "piercing"));
         let hero = &c.items[c.index_of("heroes:elf_wizard").unwrap()];
         assert_eq!((hero.hp, hero.hp_note.as_deref()), (None, Some("Player character")));
+        // A race in Rust is drawn by this program, one in Python has a picture.
+        assert_eq!(hero.model, Some(("hero-elf_wizard".to_string(), [140, 138, 128])));
+        assert!(hero.preview.is_none());
+        let dwarf = &c.items[c.index_of("heroes:dwarf_wizard").unwrap()];
+        assert!(dwarf.model.is_none() && dwarf.preview.is_some());
         // Shapechanger forms merge: the werewolf bites (piercing) and claws (slashing).
         let were = &c.items[c.index_of("detail:werewolf").unwrap()];
         assert!(were.has("damage", "piercing") && were.has("damage", "slashing"));

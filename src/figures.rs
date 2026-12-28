@@ -348,6 +348,11 @@ mod tests {
         assert_eq!(color("detail", "giant_wasp", source), None);
         assert_eq!(color("catalog", "kuo_toa", source), None);
         assert_eq!(color("village", "eth_beacon", "    return rustmodel.pieces(\"eth_beacon\")\n"), Some(BUILDING));
+        let race = "class Elf(RaceKit):\n    RUST = True  # elf.rs\n    COLOR = (140, 138, 128)\n";
+        let class = "class Wizard(ClassKit):\n    RUST = True\n";
+        assert_eq!(color("heroes", "elf_wizard", &[race, class].concat()), Some([140, 138, 128]));
+        assert_eq!(color("heroes", "elf_wizard", race), None, "a class of its own in Python");
+        assert_eq!(color("heroes", "tiefling_wizard", &[race, class].concat()), None, "a race that is not in Rust");
         assert_eq!(color("detail", "newt", "rustmodel.build(\"newt\")"), None, "a model this version does not have");
     }
 

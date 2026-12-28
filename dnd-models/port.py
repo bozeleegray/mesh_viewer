@@ -187,6 +187,9 @@ def reduce(a):
 
 
 def check(a):
+    sys.path.insert(0, SRC)
+    import cloud
+    cloud.no_builds()
     for k in a.key:
         if "rustmodel." not in read(figure(k)):
             sys.exit(f"{k} is still built in Python, so it would be compared with itself: port.py reduce {k}")
@@ -204,8 +207,10 @@ def check(a):
             compare = [sys.executable, os.path.join(HERE, "compare_port.py"), "detailed." + k, "--rev", a.rev]
             cmd = {"resin print": compare, "FDM draft": compare + ["--draft", "--fdm"], "validation": [sys.executable, "build_detail.py", roster_key(k)]}[what]
             r = subprocess.run(cmd, cwd=SRC, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-            last = [x for x in r.stdout.strip().splitlines() if not x.startswith("FAILED")][-1:] or ["no output"]
-            print(f"{'FAIL' if r.returncode else 'ok  '} {k}, {what}: {last[0][:700 if r.returncode else 260]}", flush=True)
+            lines = r.stdout.strip().splitlines()
+            far = [x for x in lines if x.startswith("  far apart")]  # does not fail the check, but has to be looked at
+            last = [x for x in lines if not x.startswith("FAILED") and x not in far][-1:] or ["no output"]
+            print("\n".join([f"{'FAIL' if r.returncode else 'ok  '} {k}, {what}: {last[0][:700 if r.returncode else 260]}"] + far), flush=True)
             return r.returncode
 
         with ThreadPoolExecutor(a.jobs) as pool:
