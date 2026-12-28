@@ -36,7 +36,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let plate = cave_plate(cfg, 3.0, 2.0, seed, &[Area::Rect([-38.0, 38.0, -26.0, 26.0])], &[], &[], ops, 0.7, 0.2);
     // door axis
     let dx = -8.0;
-    let slits = |us: &[f64], z: f64| us.iter().map(|&u| Face::Slit(u, z)).collect::<Vec<_>>();
+    let slits = |us: &[f64], z: f64| us.iter().map(|&u| Face::Slit { u, z, h: 13.0 }).collect::<Vec<_>>();
     let faces = [
         ("front", [vec![Face::Door(dx - (r[0] + r[1]) / 2.0)], slits(&[-22.5, 12.5, 22.5], 14.0)].concat()),
         ("left", slits(&[-8.0, 8.0], 14.0)),
