@@ -1,10 +1,13 @@
-//! Primitives that many figures use beyond those of `sdf.rs`: boolean groups, blades, plates, discs, coat skirts,
+//! Primitives that many figures use beyond those of "sdf.rs": boolean groups, blades, plates, discs, coat skirts,
 //! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
 //! `ghoul.py` and `kobold.py`.
-use crate::geom::{interp, modulo, v, M3, V3};
+use crate::sdf::Local;
+use crate::geom::{interp, linspace, modulo, v, M3, V3};
+use crate::kits::monster::num::Cells;
+use crate::kits::monster::yokai::Cubic;
 pub use crate::kits::parts::Slab;
 use crate::rng::Rng;
-use crate::sdf::{smax, Ellipsoid, Prim};
+use crate::sdf::{Func, smax, Ellipsoid, Prim};
 use std::f64::consts::{PI, TAU};
 
 const BIG: f64 = 1.0e3;
@@ -368,5 +371,106 @@ impl Prim for Stone {
     fn at(&self, p: V3) -> f64 {
         let q = p - self.c;
         self.planes.iter().fold(self.shell.at(p), |d, (n, o)| smax(d, n.dot(q) - o, self.k))
+    }
+}
+
+/// A part built round the origin, turned by the rotation and moved to the point.
+pub struct Posed(pub Box<dyn Prim>, pub M3, pub V3);
+
+impl Prim for Posed {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.0.bbox();
+        let (m, e) = (self.2 + self.1 * ((lo + hi) / 2.0), (hi - lo) / 2.0);
+        let e = V3([0, 1, 2].map(|k| (0..3).map(|i| self.1.0[i][k].abs() * e[i]).sum()));
+        (m - e, m + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        self.0.at(self.1.inv(p - self.2))
+    }
+}
+
+/// f given in the local frame l (its scale is not used), inside the local box lo..hi (`_in` of `detailed/bulette.py`).
+pub fn within(l: &Local, f: impl Fn(V3) -> f64 + Sync + Send, lo: V3, hi: V3) -> impl Prim {
+    let (r, c) = (l.r, l.c);
+    let (m, e) = (c + r * ((lo + hi) / 2.0), (hi - lo) / 2.0);
+    let e = V3([0, 1, 2].map(|k| (0..3).map(|i| r.0[i][k].abs() * e[i]).sum()));
+    Func(move |p: V3| f(r.inv(p - c)), m - e, m + e)
+}
+
+/// A part built round the origin, stretched along its axes by `scale`, then turned by the rotation and moved to the point
+/// (`Flat` of `detailed/sobek.py`).
+pub struct Stretched {
+    prim: Box<dyn Prim>,
+    c: V3,
+    r: M3,
+    scale: V3,
+}
+
+impl Stretched {
+    pub fn new(prim: impl Prim + 'static, c: V3, r: M3, scale: V3) -> Stretched {
+        Stretched { prim: Box::new(prim), c, r, scale }
+    }
+}
+
+impl Prim for Stretched {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.prim.bbox();
+        let (m, e) = ((lo + hi) / 2.0, (hi - lo) / 2.0);
+        let m = self.c + self.r * V3([0, 1, 2].map(|k| m[k] * self.scale[k]));
+        let e = V3([0, 1, 2].map(|k| (0..3).map(|i| self.r.0[i][k].abs() * e[i] * self.scale[i]).sum()));
+        (m - e, m + e)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = self.r.inv(p - self.c);
+        let s = self.scale;
+        self.prim.at(V3([0, 1, 2].map(|k| q[k] / s[k]))) * s[0].min(s[1]).min(s[2])
+    }
+}
+
+/// Flat strap or tongue along points q with side vectors, half widths and half thicknesses; grooved down the middle.
+pub struct Strap {
+    cells: Cells,
+    q: Vec<V3>,
+    /// Along the strap, across it and out of it.
+    axes: Vec<M3>,
+    w: Vec<f64>,
+    h: Vec<f64>,
+    groove: f64,
+}
+
+impl Strap {
+    pub fn new(q: &[V3], side: &[V3], w: &[f64], h: &[f64], groove: f64) -> Strap {
+        const N: usize = 160;
+        let (line, sides) = (Cubic::new(q), Cubic::new(side));
+        let at = |t: f64| {
+            let (p, d) = line.at(t);
+            let d = d.unit();
+            let s = sides.at(t).0;
+            let s = (s - d * s.dot(d)).unit();
+            (p, M3([d, s, d.cross(s)]))
+        };
+        let (q, axes): (Vec<V3>, Vec<M3>) = linspace(0.0, 1.0, N).map(at).unzip();
+        let spread = |x: &[f64]| {
+            let knots = linspace(0.0, 1.0, x.len()).collect::<Vec<_>>();
+            linspace(0.0, 1.0, N).map(|t| interp(t, &knots, x)).collect::<Vec<_>>()
+        };
+        Strap { cells: Cells::new(&q, 0.3), q, axes, w: spread(w), h: spread(h), groove }
+    }
+}
+
+impl Prim for Strap {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.w.iter().copied().fold(0.0, f64::max));
+        let (lo, hi) = self.q.iter().fold((self.q[0], self.q[0]), |(lo, hi), &p| (lo.min(p), hi.max(p)));
+        (lo - m, hi + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let [(i, _)] = self.cells.nearest::<1>(p);
+        let V3([a, b, n]) = self.axes[i].inv(p - self.q[i]);
+        let end = if i == 0 || i == self.q.len() - 1 { a } else { 0.0 };
+        let n = n.abs() + if n > 0.0 { self.groove * (-(b / 0.22).powi(2)).exp() } else { 0.0 };
+        // rounded slab: distance to a flat strip of half width w - h, less h
+        let e = (b.abs() - (self.w[i] - self.h[i])).max(0.0);
+        ((e * e + n * n + end * end).sqrt() - self.h[i]) * 0.85
     }
 }

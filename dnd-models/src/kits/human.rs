@@ -22,6 +22,10 @@ pub struct Pchip {
 }
 
 impl Pchip {
+    /// From its points [x, y].
+    pub fn points(p: &[[f64; 2]]) -> Pchip {
+        Pchip::new(p.iter().map(|q| q[0]).collect(), p.iter().map(|q| q[1]).collect())
+    }
     pub fn new(x: Vec<f64>, y: Vec<f64>) -> Pchip {
         let n = x.len();
         let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
@@ -62,6 +66,16 @@ impl Pchip {
         let t = (self.d[i] + self.d[i + 1] - 2.0 * slope) / h;
         let s = z - self.x[i];
         self.y[i] + self.d[i] * s + ((slope - self.d[i]) / h - t) * (s * s) + t / h * (s * s * s)
+    }
+
+    /// Slope at z within the range of x.
+    pub fn slope(&self, z: f64) -> f64 {
+        let i = self.x[1..self.x.len() - 1].iter().take_while(|&&a| a <= z).count();
+        let h = self.x[i + 1] - self.x[i];
+        let slope = (self.y[i + 1] - self.y[i]) / h;
+        let t = (self.d[i] + self.d[i + 1] - 2.0 * slope) / h;
+        let s = z - self.x[i];
+        self.d[i] + 2.0 * ((slope - self.d[i]) / h - t) * s + 3.0 * t / h * (s * s)
     }
 }
 

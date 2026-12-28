@@ -118,6 +118,13 @@ MODULES = {  # names that mean something else in other modules
     "detailed.ghoul": GHOUL,
     **{f"detailed.{m}": ROBED for m in ("yokai_kit", "yokaikit", "tengu", "rusalka", "gray_ooze")},
     "detailed.loft": {"lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1)},
+    "detailed.elemental": {
+        "tube_ops": ("elemental::tube_ops", F(("pts", "&"), ("r0", "f"), ("r1", "f"), ("n", "i", "8"), ("k", "f", "0.1"), ("ease", "f", "1.0")), "ops", 0),
+        "HexCrystal": ("elemental::crystal", F(("base", "v"), ("direction", "v"), ("L", "f"), ("r", "f"), ("tip", "f", "0.3"), ("spin", "f", "0.0")), "prim", 0)},
+    "detailed.bandit_kit": {
+        "open_hand_ops": ("figure::open_hand_ops", F(("c", "v"), ("fwd", "v"), ("palm", "v"), ("s", "f", "1.0"), ("curl", "f", "0.35"), ("spread", "f", "0.12")), "ops", 1),
+        "grip_ops": ("figure::grip_ops_end", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("thumb_end", "f", "1.0")), "ops", 1)},
+    "detailed.amabie": {"Skin": ("loft::Skin::new", F(("pts", "&"), ("rx", "&"), ("ry", "&"), ("front", "v"), ("relief", "?")), "prim", 0)},
     "detailed.biped": {
         "rays_points": ("biped::rays_points", F(("f", "&"), ("rays", "&"), ("off", "f", "0.0"), ("t_max", "f", "15.0")), ("L", ("T", "v", "v")), 0),
         "grip_ops": ("biped::grip_ops", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("n_fingers", "i", "4"), ("spacing", "opt", "None")), "ops", 1),

@@ -36,9 +36,18 @@ pub struct Cubic {
 impl Cubic {
     /// Points at even steps of 0..1.
     pub fn new(y: &[V3]) -> Cubic {
+        Cubic::at_knots(linspace(0.0, 1.0, y.len()).collect(), y)
+    }
+    /// Points at steps of 0..1 in proportion to the distances between them.
+    pub fn along(y: &[V3]) -> Cubic {
+        let s = super::num::arclen(y);
+        let total = s[s.len() - 1];
+        Cubic::at_knots(s.iter().map(|a| a / total).collect(), y)
+    }
+    /// Points at the steps x.
+    pub fn at_knots(x: Vec<f64>, y: &[V3]) -> Cubic {
         let n = y.len();
-        assert!(n > 2);
-        let x: Vec<f64> = linspace(0.0, 1.0, n).collect();
+        assert!(n > 2 && x.len() == n);
         let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
         let m: Vec<V3> = (0..n - 1).map(|i| (y[i + 1] - y[i]) / h[i]).collect();
         let mut a = vec![vec![0.0; n]; n];
@@ -234,6 +243,71 @@ pub fn ground(r: f64, style: Style, seed: u64, h: f64, relief: f64) -> impl Prim
         (p[2] - (height(p[0], p[1]) * relief + h) * q) * 0.7
     };
     Func(f, v(-r, -r, -0.7), v(r, r, 1.4 + h))
+}
+
+/// Feather of the great wings (`tengu._feather`): half width w, half thickness t, face toward nrm; the tip bends toward nrm.
+pub struct Feather {
+    root: V3,
+    m: [V3; 3],
+    len: f64,
+    w: f64,
+    t: f64,
+    bend: f64,
+    ridge: f64,
+    barb: f64,
+}
+
+impl Feather {
+    /// From root along d. ridge: height of the quill; barb: depth of the slanting grooves (resin only).
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(cfg: &Cfg, root: V3, d: V3, nrm: V3, len: f64, w: f64, t: f64, bend: f64, ridge: f64, barb: f64) -> Feather {
+        let d = d.unit();
+        let n = (nrm - d * nrm.dot(d)).unit();
+        Feather { root, m: [d, n.cross(d), n], len, w, t, bend, ridge, barb: if cfg.fdm { 0.0 } else { barb } }
+    }
+}
+
+impl Prim for Feather {
+    fn bbox(&self) -> (V3, V3) {
+        let (e, n, m) = (self.root + self.m[0] * self.len, self.m[2] * self.bend, V3::splat(self.w + self.t + 0.3));
+        let (lo, hi) = (self.root.min(e), self.root.max(e));
+        (lo.min(lo + n) - m, hi.max(hi + n) + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let [a, b, c] = self.m.map(|e| e.dot(p - self.root));
+        let u = (a / self.len).clamp(0.0, 1.0);
+        let c = c - self.bend * u * u;
+        let w = self.w
+            * (0.6 + 0.4 * (PI / 2.0 * (u / 0.45).clamp(0.0, 1.0)).sin())
+            * (1.0 - 0.92 * ((u - 0.68) / 0.32).clamp(0.0, 1.0).powi(2)).sqrt();
+        let half = self.t + self.ridge * (-(b / 0.17).powi(2)).exp() + self.barb * (2.0 * PI * (a - 1.1 * b.abs()) / 0.75).sin();
+        let g = smax(b.abs() - w, (a - self.len).max(-a - 0.2), 0.2);
+        smax(g * 0.8, (c.abs() - half) * 0.85, 0.1)
+    }
+}
+
+/// Bare rocky ground out to radius r (`tengu.py`).
+pub fn rocky_ground(r: f64, seed: u64) -> impl Prim {
+    let height = heightfield(Style::Rocky, seed);
+    let f = move |p: V3| {
+        let q = ((r - 0.25 - p[0].hypot(p[1])) / 0.8).clamp(0.0, 1.0);
+        (p[2] - 0.05 - height(p[0], p[1]) * q) * 0.8
+    };
+    Func(f, v(-r, -r, -0.7), v(r, r, 1.0))
+}
+
+/// Five-lobed maple leaf, slightly cupped, lying on whatever is below it: n its upper side, ang its turn, r its size.
+pub fn maple_leaf(cfg: &Cfg, f: &mut Field, c: V3, n: V3, ang: f64, r: f64) {
+    let n = n.unit();
+    let u = v(0.0, 1.0, 0.1).cross(n).unit();
+    let w = n.cross(u);
+    let toward = |deg: f64| u * (deg + ang).to_radians().cos() + w * (deg + ang).to_radians().sin();
+    let vein = cfg.pick(0.36, 0.55);
+    for (a, l) in [(0.0, 1.0), (52.0, 0.88), (-52.0, 0.88), (108.0, 0.6), (-108.0, 0.6)] {
+        let d = toward(a) * (r * l);
+        f.add(limb(&[c, c + d * 0.55 + n * 0.05, c + d + n * 0.16], &[vein, vein, cfg.pick(0.29, 0.52)], 3), 0.05);
+    }
+    f.add(limb(&[c, c + toward(180.0) * (r * 0.8) + n * 0.12], &[0.3, cfg.pick(0.3, 0.52)], 3), 0.03);
 }
 
 /// Blend in a field of the same floor plan that may be lower than f.

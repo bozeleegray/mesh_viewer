@@ -42,8 +42,9 @@ impl Spines {
         self.up.push(up);
     }
 
-    /// `spine_hair`; `weight`: of the grooves nearest to a sample, at the angle from its `up`.
-    pub fn hair(&self, f: &mut Field, o: Hair, weight: impl Fn(usize, f64) -> f64 + Sync) {
+    /// Adds `groove` to the field within `band` of the surface: a function of the point, the nearest sample, the distance
+    /// round the body from its `up`, the distance along the lines and the angle from `up` (`spine_coords`).
+    pub fn relief(&self, f: &mut Field, band: f64, groove: impl Fn(V3, usize, f64, f64, f64) -> f64 + Sync) {
         let s = arclen(&self.p);
         let axes: Vec<[V3; 3]> = (0..self.p.len())
             .map(|i| {
@@ -53,18 +54,25 @@ impl Spines {
                 [t, x, x.cross(t)]
             })
             .collect();
-        let (n1, n2) = (Noise3::new(1.1 * o.clump, o.seed), Noise3::new(0.35, o.seed + 1));
         f.map(|p, d| {
-            if d.abs() >= o.band {
+            if d.abs() >= band {
                 return d;
             }
             let j = nearest(&self.p, p).0;
             let [va, vx, vz] = axes[j].map(|a| a.dot(p - self.p[j]));
             let ang = vx.atan2(vz); // 0 on the back, half a turn along the belly
-            let phase = 2.0 * PI * (ang * vx.hypot(vz) + o.slant * (s[j] + va) * ang.abs().sin()) / o.pitch;
+            d + groove(p, j, ang * vx.hypot(vz), s[j] + va, ang)
+        });
+    }
+
+    /// `spine_hair`; `weight`: of the grooves nearest to a sample, at the angle from its `up`.
+    pub fn hair(&self, f: &mut Field, o: Hair, weight: impl Fn(usize, f64) -> f64 + Sync) {
+        let (n1, n2) = (Noise3::new(1.1 * o.clump, o.seed), Noise3::new(0.35, o.seed + 1));
+        self.relief(f, o.band, |p, j, arc, along, ang| {
+            let phase = 2.0 * PI * (arc + o.slant * along * ang.abs().sin()) / o.pitch;
             // locks start and stop instead of running as endless ridges
             let lock = 0.55 + 0.45 * (n2.at(p) * 1.6 + 0.3).clamp(0.0, 1.0);
-            d + o.amp * lock * weight(j, ang) * (phase + 2.2 * n1.at(p)).sin()
+            o.amp * lock * weight(j, ang) * (phase + 2.2 * n1.at(p)).sin()
         });
     }
 }

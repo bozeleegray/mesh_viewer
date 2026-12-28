@@ -17,6 +17,13 @@ pub struct Podomere {
     r: [f64; 5],
 }
 
+impl Podomere {
+    /// Round segment from a to b with the radii at its base, belly (half way) and end, without neck or rim.
+    pub fn plain(cfg: &Cfg, a: V3, b: V3, ra: f64, rm: f64, rb: f64) -> Podomere {
+        Podomere { a, b, t: [0.0, 0.12, 0.5, 0.9, 1.0], r: [ra, ra, rm, rb, rb].map(|r| r.max(cfg.pick(0.0, 0.5))) }
+    }
+}
+
 impl Prim for Podomere {
     fn bbox(&self) -> (V3, V3) {
         let m = V3::splat(self.r.iter().copied().fold(0.0, f64::max) + 0.05);
