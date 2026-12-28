@@ -140,7 +140,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
 | gilled caps, toadstools growing out of a surface, bracket fungi, a cavern floor; a goblin's head that winces or stares | `kits::fungus`; `kits::goblin` |
 | a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
-| a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep`, `scales` (Giant Lizard, Allosaurus) |
+| a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees

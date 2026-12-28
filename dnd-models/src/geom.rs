@@ -35,6 +35,9 @@ impl V3 {
     pub const fn with_z(self, z: f64) -> V3 {
         v(self.0[0], self.0[1], z)
     }
+    pub fn abs(self) -> V3 {
+        V3(self.0.map(f64::abs))
+    }
     pub fn min(self, o: V3) -> V3 {
         self.zip(o, f64::min)
     }
