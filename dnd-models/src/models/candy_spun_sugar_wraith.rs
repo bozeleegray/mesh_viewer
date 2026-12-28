@@ -19,13 +19,16 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let z = |x: f64, y: f64, z: f64| v(x, y, h + z);
     let tube = |pts: &[V3], rs: &[f64]| Tube::new(pts, &rs.iter().map(|&r| stout(cfg, r)).collect::<Vec<_>>(), false);
 
+    // the hood is bent down and a little to its right
+    let bent = rot(18.0, 0.0, -6.0);
+
     // floss: trunk swaying up from the cone, shoulders, hood
     let mut ops = vec![
         add(Ellipsoid(z(0.0, 1.4, 10.2), v(4.3, 4.0, 3.0), M3::ID), 0.0),
         add(Ellipsoid(z(0.9, 1.2, 13.6), v(3.6, 3.2, 3.6), M3::ID), 1.4),
         add(Ellipsoid(z(0.4, 0.8, 18.4), v(4.3, 3.3, 4.0), M3::ID), 1.6),
         add(Ellipsoid(z(0.0, 0.6, 21.4), v(5.4, 3.0, 2.3), M3::ID), 1.4),
-        add(Ellipsoid(z(-0.2, -0.9, 25.6), v(3.5, 3.7, 4.2), rot(14.0, 0.0, 0.0)), 1.3),
+        add(Ellipsoid(z(-0.2, -1.5, 25.5), v(3.5, 3.7, 4.2), bent), 1.3),
         add(Cone(z(-0.2, 1.4, 28.0), z(0.8, 5.0, 29.6), 2.0, stout(cfg, 0.5)), 1.2),
     ];
     // billows: rings of (height, radius, puffs)
@@ -51,6 +54,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let p = if u > 0.5 { q[1] + (q[2] - q[1]) * u } else { q[0] + (q[1] - q[0]) * (2.0 * u) };
             let c = spline(&[p, p + v(sx * 0.4, 0.7, -0.5 * l), p + v(sx * 0.1, 1.9, -l)], 5);
             ops.push(add(tube(&c, &linspace(1.25, 0.42, c.len()).collect::<Vec<_>>()), 0.6));
+            // the floss is melting: a bead of syrup at every tip
+            ops.push(add(Sphere(c[c.len() - 1], stout(cfg, 0.58)), 0.15));
         }
     }
     let mut f = candy::open_field(cfg, &ops, h, 0.106, 4.0);
@@ -67,20 +72,21 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         d + 0.30 * (0.5 - fiber.sqrt()) + 0.13 * n2.at(p) + 0.3 * w
     });
 
-    // hood opening with two embers, then crisp parts
-    let m = rot(14.0, 0.0, 0.0);
-    let p = |x: f64, y: f64, up: f64| z(-0.2, -1.1, 25.3) + m * v(x, y, up);
+    // hood opening with two embers and a small round mouth, then crisp parts
+    let m = bent;
+    let p = |x: f64, y: f64, up: f64| z(-0.2, -1.7, 25.2) + m * v(x, y, up);
     let mut late = vec![
         sub(Ellipsoid(p(0.0, -3.0, -0.3), v(2.15, 2.8, 2.9), m), 0.35),
         add(Ellipsoid(p(0.0, -0.6, -0.4), v(1.7, 1.1, 2.3), m), 0.3),
+        sub(Ellipsoid(p(0.0, -1.7, -1.25), v(0.5, 0.6, 0.72), m), 0.08),
     ];
     let rim: Vec<V3> = linspace(0.0, TAU, 25).map(|t| p(2.35 * t.cos(), -2.6 - 0.35 * t.sin(), -0.3 + 3.1 * t.sin())).collect();
     late.push(add(tube(&rim, &linspace(0.0, TAU, 25).map(|t| 0.62 + 0.12 * (3.0 * t).sin()).collect::<Vec<_>>()), 0.35));
     let reach = cfg.pick(1.0, 0.86); // thicker fingertips stay inside the base
     for (sx, q) in arms {
-        late.push(add(Ellipsoid(p(sx * 0.75, -1.75, 0.35), v(0.5, 0.5, 0.34), m * rot(0.0, sx * 22.0, 0.0)), 0.05));
+        late.push(add(Ellipsoid(p(sx * 0.75, -1.75, 0.35), v(0.58, 0.5, 0.42), m * rot(0.0, sx * 26.0, 0.0)), 0.05));
         let hand = q[2];
-        let fw = if sx < 0.0 { v(0.12, -1.0, 0.1) } else { v(0.1, -0.5, 1.0) }.unit();
+        let fw = if sx < 0.0 { v(0.2, -0.85, -0.5) } else { v(0.1, -0.5, 1.0) }.unit();
         let side = fw.cross(v(0.0, 0.3, 1.0)).unit();
         let up = side.cross(fw);
         late.push(add(Sphere(hand + fw * 1.3, 0.95), 0.4));
@@ -102,12 +108,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let c = spline(&q, 6);
         late.push(add(tube(&c, &linspace(r, 0.42, c.len()).collect::<Vec<_>>()), 0.4));
     }
-    // paper cone: rolled, with the free edge of the paper as a spiral step
+    // paper cone: rolled, with the free edge of the paper as a spiral step and stripes printed round it
     let paper = move |p: V3| {
         let (x, y, up) = (p[0], p[1] - 1.4, p[2] - h);
         let a = y.atan2(x);
         let turn = modulo((a - 0.42 * up) / TAU, 1.0);
-        let d = (x.hypot(y) - (1.35 + 0.265 * up.clamp(0.0, 12.0) + 0.32 * turn)) * 0.9;
+        let print = 0.1 * (3.0 * (5.0 * a + 0.9 * up).sin()).clamp(-1.0, 1.0);
+        let d = (x.hypot(y) - (1.35 + 0.265 * up.clamp(0.0, 12.0) + 0.32 * turn + print)) * 0.9;
         smax(d, up - 9.6 - 0.25 * (3.0 * a).sin(), 0.3)
     };
     late.push(add(Func(paper, v(-5.0, -3.6, h - 0.8), v(5.0, 6.4, h + 10.2)), 0.08));
