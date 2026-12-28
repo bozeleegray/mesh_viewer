@@ -17,7 +17,11 @@ Engraved HP 97 (2024 Monster Manual Merfolk Wavebender, Medium, CR 6).
 
 Conventions: millimetres, Z up, she faces -Y, x > 0 is her left side.
 """
+import numpy as np
+
 from detailkit import rustmodel
+from detailkit.sdf import Prim
+from detailed.thunderbird import _limb
 
 META = {"name": "Merfolk Wavebender (Breaker)", "diam": 25.0, "size": "M", "height": 24.0, "color": (92, 146, 158)}
 TAGS = {"category": "monster", "race": "merfolk", "creature_type": "elemental", "role": "caster",
@@ -25,6 +29,43 @@ TAGS = {"category": "monster", "race": "merfolk", "creature_type": "elemental", 
         "features": ["fish tail", "scales", "fin ears", "forearm fins", "fluke", "long hair", "breaking wave", "waterspout"],
         "pose": "reared on a coiled tail, one hand raising a wave, the other thrust out over a waterspout"}
 INFO = {}
+
+
+class Tri(Prim):
+    """Triangle a, b, c thickened to radius r: a web between two fin rays."""
+
+    def __init__(self, a, b, c, r):
+        self.v, self.r = [np.asarray(q, float) for q in (a, b, c)], float(r)
+
+    def bbox(self):
+        return np.min(self.v, 0) - self.r, np.max(self.v, 0) + self.r
+
+    def __call__(self, X, Y, Z):
+        P = np.stack(np.broadcast_arrays(X, Y, Z), -1).astype(float)
+        a, b, c = self.v
+        n = np.cross(b - a, c - a)
+        edge, inside = None, True
+        for p, q in ((a, b), (b, c), (c, a)):
+            e, w = q - p, P - p
+            t = np.clip(w @ e / (e @ e), 0, 1)
+            d2 = ((w - t[..., None] * e) ** 2).sum(-1)
+            edge = d2 if edge is None else np.minimum(edge, d2)
+            inside = inside & (w @ np.cross(n, e) >= 0)
+        return np.sqrt(np.where(inside, (P - a) @ n * ((P - a) @ n) / (n @ n), edge)) - self.r
+
+
+def _fin(roots, tips, r_ray, r_web, scallop=0.78, k=0.05):
+    """A rayed fin: rays from roots to tips, webbed; the web's free edge dips between the rays."""
+    ops = []
+    for i, (a, b) in enumerate(zip(roots, tips)):
+        ops.append(("add", _limb([a, (a + b) / 2, b], [r_ray * 1.25, r_ray * 1.05, r_ray], 2), k))
+        if i + 1 < len(roots):
+            a2, b2 = roots[i + 1], tips[i + 1]
+            m = (a + a2) / 2 * (1 - scallop) + (b + b2) / 2 * scallop
+            for t in ((a, a2, m), (a, m, a + (b - a) * 0.93), (a2, m, a2 + (b2 - a2) * 0.93)):
+                if np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) > 1e-3:
+                    ops.append(("add", Tri(*t, r_web), k))
+    return ops
 
 
 def build():

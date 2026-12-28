@@ -7,6 +7,7 @@ use crate::kits::monster::black_shuck::{head, paw};
 use crate::kits::monster::loft::{self, Loft};
 use crate::kits::{bones, monster, parts};
 use crate::mesh::largest;
+use crate::models::dire_worg::monster::parts::dented_helmet;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Sphere, smax};
@@ -69,27 +70,6 @@ fn wheel(cfg: &Cfg, f: &mut Field, c: V3, mm: M3, rr: f64) {
         d.max(-bite).max(-(r - 0.42)) * 0.8 + 0.04 * n.at(p)
     };
     f.add(Func(fn_, c - V3::splat(rr) - V3::splat(1.2), c + V3::splat(rr) + V3::splat(1.2)), 0.06);
-}
-
-/// Open-faced helmet with a nasal, a riveted brow band and a dent.
-fn helmet(cfg: &Cfg, f: &mut Field, c: V3, mm: M3) {
-    let ll = Local { c: c, r: mm, s: 1.0 };
-    f.add(ll.ell(v(0.0, 0.0, 0.0), v(2.0, 2.25, 2.3), M3::ID), 0.05);
-    f.sub(ll.cuboid(v(0.0, 0.0, -3.0), v(4.0, 4.0, 2.0), 0.0, M3::ID), 0.03);
-    f.add(ll.cone(v(0.0, 0.0, 2.0), v(0.0, 0.0, 2.9), 0.5, cfg.pick(0.25, 0.42)), 0.12);
-    f.sub(ll.ell(v(0.0, -0.4, -1.2), v(1.35, 1.75, 1.5), M3::ID), 0.08);
-    f.add(
-        loft::cord(
-            &linspace(-2.6, 2.6, 15).map(|a| ll.p(v(2.05 * a.sin(), 2.3 * -a.cos(), -0.55))).collect::<Vec<_>>(),
-            &vec![0.36; 15],
-        ),
-        0.05,
-    );
-    f.add(ll.cuboid(v(0.0, -2.2, -1.1), v(0.36, 0.34, 1.0), 0.12, M3::ID), 0.06);
-    for a in linspace(-2.2, 2.2, 7) {
-        f.add(ll.sphere(v(2.35 * a.sin(), -2.6 * a.cos(), -0.55), 0.28), 0.04);
-    }
-    f.sub(ll.sphere(v(1.9, -0.6, 1.9), 0.9), 0.25);
 }
 
 /// Lids and brows over the Shuck's saucer eyes: a slit each side, slanting up and out.
@@ -437,7 +417,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         );
     }
     // ground and wreckage (the helmet first: hollowing it must not dig up the ground)
-    helmet(cfg, &mut f, vv(12.6, 14.6, 1.7), rot(24.0, 0.0, 0.0) * rot(0.0, -28.0, 35.0));
+    dented_helmet(cfg, &mut f, vv(12.6, 14.6, 1.7), rot(24.0, 0.0, 0.0) * rot(0.0, -28.0, 35.0));
     ground(&mut f, hhh, r_top, seed, &[-1.0, 1.0].map(|sx| [hind[sx][3][0], hind[sx][3][1], 2.6]));
     let ax = v(0.8, -0.12, 0.58).unit(); // the wheel leans on the crag to the left of the beast
     let all = v(0.0, 0.0, 1.0).cross(ax).unit();
