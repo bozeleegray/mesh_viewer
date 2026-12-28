@@ -62,6 +62,7 @@ pub mod mephit;
 pub mod modron;
 pub mod monster;
 pub mod mountain;
+pub mod nile;
 pub mod node;
 pub mod ogre;
 pub mod orc;
