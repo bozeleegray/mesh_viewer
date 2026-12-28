@@ -1958,6 +1958,7 @@ Figures tagged `any` are listed once, at the end.
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
+| Midwife | `midwife` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |

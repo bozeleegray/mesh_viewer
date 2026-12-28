@@ -238,17 +238,17 @@ fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3, disp: &Skin, amp: f64) -> (V
     }
     let mut mem = Vec::new();
     let pro = Panel::new(polyline(&[sh, wr]), polyline(&[sh, el + (wr - el) * 0.2, wr]), t_mem, 0.0, 0.3, hint, true);
-    mem.extend(pro.ops((6, 3), 0.0));
+    mem.extend(pro.ops_hem((6, 3), 0.0));
     let mut hand = Vec::new();
     for (i, (a, b)) in digits.windows(2).map(|w| (&w[0], &w[1])).enumerate() {
         let p = Panel::new(a, b, t_mem, 0.3 + 0.05 * i as f64, 0.95 + 0.1 * i as f64, hint, false);
-        mem.extend(p.ops((14, 7), hem));
+        mem.extend(p.ops_hem((14, 7), hem));
         hand.push(p);
     }
     let flank = z(0.7, 1.4, -3.4);
     let arm = [vec![sh, el, wr], linspace(0.1, 1.0, 6).map(|u| digits[3](u)).collect::<Vec<_>>()].concat();
     let plag = Panel::new(polyline(&arm), polyline(&[sh, flank, hip_anchor]), t_mem, 0.24, 0.95, hint, false);
-    mem.extend(plag.ops((16, 7), hem));
+    mem.extend(plag.ops_hem((16, 7), hem));
     if !cfg.fdm {
         // tension ridges radiating from the wrist, on alternating faces
         for p in &hand {

@@ -102,8 +102,12 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         }
         n.unit() * if n.dot(self.up) >= 0.0 { 1.0 } else { -1.0 }
     }
+    /// The slabs, `n` = (rows, columns), with the usual rim along the free edge if it is open.
+    pub fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
+        self.ops_hem(n, self.t * 0.5 + cfg.pick(0.08, 0.05))
+    }
     /// The slabs, `n` = (rows, columns), and a rim of radius `hem` along the free edge if it is open.
-    pub fn ops(&self, n: (usize, usize), hem: f64) -> Vec<Op> {
+    pub fn ops_hem(&self, n: (usize, usize), hem: f64) -> Vec<Op> {
         let q = |i: usize, j: usize| self.point(i as f64 / n.0 as f64, j as f64 / n.1 as f64);
         let mut ops = Vec::new();
         for i in 0..n.0 {
@@ -238,17 +242,17 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         true,
     );
     let hem = t_mem * 0.5 + cfg.pick(0.08, 0.05);
-    mem.extend(pro.ops((6, 2), 0.0));
+    mem.extend(pro.ops_hem((6, 2), 0.0));
     let mut hand = Vec::new();
     for (i, w) in digits.windows(2).enumerate() {
         let p = Panel::new(&w[0], &w[1], t_mem, 0.2 + 0.06 * i as f64, 0.42, hint, false);
-        mem.extend(p.ops((11, 5), hem));
+        mem.extend(p.ops_hem((11, 5), hem));
         hand.push(p);
     }
     let flank = z(0.5, 0.9, -2.2);
     let arm = [vec![sh, el, wr], linspace(0.1, 1.0, 6).map(|u| digits[digits.len() - 1](u)).collect::<Vec<_>>()].concat();
     let plag = Panel::new(membrane::polyline(&arm), membrane::polyline(&[sh, flank, hip_anchor]), t_mem, 0.18, 0.55, hint, false);
-    mem.extend(plag.ops((14, 6), hem));
+    mem.extend(plag.ops_hem((14, 6), hem));
     if !cfg.fdm {
         // tension ridges radiating from the wrist, on alternating faces
         for p in &hand {

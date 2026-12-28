@@ -32,73 +32,7 @@ BREAST, MERLON = 5.0, 4.5          # parapet breast height, merlon height above 
 CW = 3.6                           # crenel width
 
 
-def crenel_cuts(x0, x1, y0, y1, zb, k, along="x"):
-    """Cutters for k evenly spaced crenels in a parapet from zb (see crenellate)."""
-    zm, zt = zb + BREAST, zb + BREAST + MERLON
-    a0, a1 = (x0, x1) if along == "x" else (y0, y1)
-    L = a1 - a0
-    cuts = []
-    for i in range(k):
-        c = a0 + (i + 0.5) * L / k
-        if along == "x":
-            cuts.append(box(c - CW / 2, c + CW / 2, y0 - 1, y1 + 1, zm, zt + 1))
-        else:
-            cuts.append(box(x0 - 1, x1 + 1, c - CW / 2, c + CW / 2, zm, zt + 1))
-    return cuts
-
-
-def crenellate(x0, x1, y0, y1, zb, k, along="x"):
-    """Parapet from zb with BREAST then merlons; k crenels spaced evenly so the ends finish in
-    half-merlons that meet the next parapet (or a tower face) as solid corners."""
-    return D(box(x0, x1, y0, y1, zb, zb + BREAST + MERLON), crenel_cuts(x0, x1, y0, y1, zb, k, along))
-
-
-def flag_joints(x0, x1, y0, y1, z, rng, size=5.0, skip=()):
-    """Flagstone joint grooves on a floor at height z: rows along x, staggered cross joints."""
-    gw = fdm_pick(0.35, 0.55)
-    g = []
-    ys = list(np.arange(y0 + size * rng.uniform(0.7, 1.0), y1 - 1.2, size))
-    edges = [y0] + ys + [y1]
-    for y in ys:
-        g.append(box(x0, x1, y - gw / 2, y + gw / 2, z - 0.35, z + 1))
-    for ya, yb in zip(edges[:-1], edges[1:]):
-        for x in np.arange(x0 + rng.uniform(1.5, size), x1 - 1.2, size * rng.uniform(0.9, 1.2)):
-            g.append(box(x - gw / 2, x + gw / 2, ya, yb, z - 0.35, z + 1))
-    return [D(c, list(skip)) for c in g] if skip else g
-
-
 # ------------------------------------------------------------------ tower details
-def face_xf(m, face, x0, x1, y0, y1):
-    """Place a face-local part (x along the face, y = 0 on the surface, proud toward -y) on one
-    face of the box x0..x1, y0..y1."""
-    xc, yc = (x0 + x1) / 2, (y0 + y1) / 2
-    if face == "front":
-        return m.translate((xc, y0, 0))
-    if face == "back":
-        return m.rotate((0, 0, 180)).translate((xc, y1, 0))
-    if face == "right":
-        return m.rotate((0, 0, 90)).translate((x1, yc, 0))
-    if face == "left":
-        return m.rotate((0, 0, -90)).translate((x0, yc, 0))
-    raise ValueError(face)
-
-
-def arrow_loop(u, z0, h=9.0):
-    """Blind cross-shaped arrow loop in a dressed frame, face-local. Returns (frame, cut, clear),
-    clear being the area the rubble texture is removed from."""
-    w = fdm_pick(1.2, 1.5)
-    fw = 2.4
-    clear = box(u - fw - 0.6, u + fw + 0.6, -2, 0.0, z0 - 2.2, z0 + h + 2.4)
-    frame = U([_stone(u - fw, u + fw, z0 - 1.8, z0 + h + 2.0, 0.6),
-               _stone(u - fw - 0.5, u + fw + 0.5, z0 + h + 0.2, z0 + h + 2.2, 0.8)])     # lintel
-    zc = z0 + h * 0.55
-    cut = U([box(u - w / 2, u + w / 2, -2, 1.8, z0, z0 + h),
-             box(u - 1.9, u + 1.9, -2, 1.8, zc - w / 2, zc + w / 2),
-             # flared foot (the oillet), a short splay toward the bottom
-             box(u - w, u + w, -2, 1.8, z0, z0 + fdm_pick(1.2, 1.5))])
-    return frame, cut, clear
-
-
 # ------------------------------------------------------------------ builder
 def gatehouse():
     """Pass Gatehouse (#174), 3x2. See the module docstring."""
