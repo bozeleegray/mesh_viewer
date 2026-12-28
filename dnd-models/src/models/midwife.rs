@@ -1,7 +1,7 @@
 //! Midwife (#1715), Medium NPC, 25 mm base: a middle-aged woman hurrying out at night, lantern held out in front of her
-//! in the right hand, a folded blanket over the left forearm and a satchel on the left hip. Her cloak swings with the
-//! stride, sleeves pinned up above the elbow, and a kerchief knotted under the chin. She has just stepped off the garden
-//! path, the gate post at her back.
+//! in the right hand, a folded blanket over the left forearm and a satchel on the left hip. Her skirt falls in deep
+//! folds, the sleeves are pinned up above the elbow, and a kerchief is knotted under the chin. She has just stepped off
+//! the garden path, the gate post at her back.
 //! She stands on the left half of the base, turned toward the gate, the path slabs running under her.
 use crate::bases::{base_dims, heightfield, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
