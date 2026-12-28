@@ -517,6 +517,7 @@ HP = {
     "ferryman": "HP 4 (Commoner)",
     "potter": "HP 4 (Commoner)",
     "ice_fisher": "HP 4 (Commoner)",
+    "snow_block_builder": "HP 4 (Commoner)",
     "baker": "HP 4 (Commoner)",
     "fishmonger": "HP 4 (Commoner)",
     "midwife": "HP 4 (Commoner)",

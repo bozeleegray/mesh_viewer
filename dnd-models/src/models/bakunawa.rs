@@ -87,9 +87,11 @@ impl Body {
         Body { s: arclen(&p), r: along(3), sail: along(5), p, t, side, back, around }
     }
 
-    /// Where the line crosses the surface of the sea: point and radius.
+    /// Where the line crosses the surface of the sea: point and radius. A point right at the surface counts twice, which
+    /// doubles the splash round the neck.
     fn crossings(&self) -> Vec<(V3, f64)> {
-        let at = |i: usize| ((self.p[i][2] > W) != (self.p[i + 1][2] > W)).then(|| (self.p[i], self.r[i]));
+        let side = |i: usize| self.p[i][2].total_cmp(&W);
+        let at = |i: usize| (side(i) != side(i + 1)).then(|| (self.p[i], self.r[i]));
         (0..self.p.len() - 1).filter_map(at).collect()
     }
 
