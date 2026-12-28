@@ -126,6 +126,7 @@ ENVIRONMENTS = {
     "ettercap": ("srd", ["forest", "jungle", "swamp"]),
     "ettin": ("srd", ["hills", "mountain", "ruins", "underdark"]),
     "hill_giant": ("srd", ["feywild", "forest", "hills", "mountain", "plane-of-earth", "ruins"]),
+    "cyclops_sentry": ("assigned", ["hills", "mountain", "ruins"]),
     "farmer": ("assigned", ["urban"]),
     "fire_elemental": ("srd", ["laboratory", "plane-of-fire"]),
     "flameskull": ("repo", ["tomb"]),
