@@ -76,11 +76,11 @@ pub fn strap(cfg: &Cfg, f: &mut Field, pts_n: &[(V3, V3)], width: f64, thick: f6
     }
 }
 
-/// Tube of cones through a polyline of points, one radius per point (or one for all), added (or cut) one cone at a time.
+/// Tube of cones through a polyline of points, one radius per point, added (or cut) one cone at a time.
 pub fn tube(f: &mut Field, pts: &[V3], rs: &[f64], k: f64, cut: bool) {
-    let r = |i: usize| rs[i.min(rs.len() - 1)];
+    let rs = |i: usize| rs[i.min(rs.len() - 1)];
     for i in 0..pts.len() - 1 {
-        let c = Cone(pts[i], pts[i + 1], r(i), r(i + 1));
+        let c = Cone(pts[i], pts[i + 1], rs(i), rs(i + 1));
         if cut {
             f.sub(c, k);
         } else {
@@ -109,5 +109,19 @@ pub fn rope_ops(pts: &[V3], r: f64, twist: f64) -> Vec<Op> {
             ops.push(add(Sphere(q + (u * (a + s).cos() + vv * (a + s).sin()) * (0.62 * r), r * 0.78), 0.05));
         }
     }
+    ops
+}
+
+/// A closed fist: `fwd` from the wrist to the knuckles, `up` the back of the hand.
+pub fn fist_ops(c: V3, fwd: V3, up: V3, s: f64) -> Vec<Op> {
+    let m = basis(fwd, up);
+    let p = |x: f64, y: f64, z: f64| c + m * v(x, y, z) * s;
+    let mut ops = vec![add(Ellipsoid(c, v(0.95, 0.85, 1.0) * s, m), 0.2 * s)];
+    for k in 0..4 {
+        let x = -0.62 + 0.41 * k as f64;
+        ops.push(add(Sphere(p(x, 0.3, 0.78), 0.31 * s), 0.12 * s));
+        ops.push(add(rod(p(x, 0.2, 0.95), p(x, -0.45, 0.88), 0.3 * s), 0.1 * s));
+    }
+    ops.push(add(rod(p(-0.95, -0.1, -0.2), p(-0.5, -0.65, 0.6), 0.31 * s), 0.12 * s));
     ops
 }

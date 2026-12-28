@@ -5,11 +5,12 @@
     python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python, deletes its pictures
     python3 dnd-models/port.py check KEY [KEY ...]                 # both comparisons with the original, and the validation
 
-draft translates statement by statement (`py2rs.py`; `py2rs_human.py` for posed people). What it cannot translate stays in the draft as a comment that starts with TODO.
-The types of a helper's parameters are guessed; give them where the guess is wrong, e.g. `straw=f:Field,top:V,n:I,k:F:0.12`.
+draft translates statement by statement (`py2rs_traced.py`, which runs the figure to learn its types; `py2rs_human.py` for posed people; `py2rs.py`). What it cannot translate stays in the draft as a comment that starts with TODO.
+`py2rs.py` guesses the types of a helper's parameters; give them where the guess is wrong, e.g. `straw=f:Field,top:V,n:I,k:F:0.12`.
 check works on a copy of the program, so the Rust files can be edited while it runs. It needs the packages named in CLAUDE.md."""
 import argparse
 import ast
+import contextlib
 import os
 import re
 import shutil
@@ -33,6 +34,15 @@ def read(path):
         return f.read()
 
 
+def traced(src, key):
+    """Draft with the types noted while the figure runs in Python, which takes some seconds."""
+    import py2rs_traced
+    import tracetypes
+    with open(os.devnull, "w") as null, contextlib.redirect_stdout(null):
+        seen, values = tracetypes.trace(SRC, key)
+    return py2rs_traced.translate(src, key, seen, values)
+
+
 def draft(a):
     import py2rs
     import py2rs_human
@@ -41,13 +51,17 @@ def draft(a):
         sys.exit(f"{a.key} is ported already")
     if os.path.exists(out) and not a.force:
         sys.exit(f"{os.path.relpath(out)} exists; --force overwrites it")
-    code = py2rs.translate(src, dict(s.split("=", 1) for s in a.helper))
-    if not a.helper:  # posed people: a second translator knows their helpers; the draft with fewer gaps stays
-        try:
-            other = py2rs_human.translate(src, a.key)
-            code = min(code, other, key=lambda c: c.count("TODO"))
-        except Exception as e:  # it covers that one style only
-            print(f"py2rs_human cannot read this figure ({type(e).__name__}): the draft is by py2rs")
+    drafts = {}  # the one with the fewest gaps stays, the first of equals
+    if not a.helper:
+        for name in ("py2rs_traced", "py2rs_human"):
+            try:
+                drafts[name] = traced(src, a.key) if name == "py2rs_traced" else py2rs_human.translate(src, a.key)
+            except Exception as e:  # each covers some styles only
+                print(f"{name} cannot read this figure ({type(e).__name__}: {str(e)[:100]})")
+    drafts["py2rs"] = py2rs.translate(src, dict(s.split("=", 1) for s in a.helper))
+    name = min(drafts, key=lambda n: drafts[n].count("TODO"))
+    code = drafts[name]
+    print(f"draft by {name}; gaps: " + ", ".join(f"{n} {c.count('TODO')}" for n, c in drafts.items()))
     with open(out, "w", encoding="utf-8") as f:
         f.write(code)
     if subprocess.run(FORMAT + [out]).returncode:

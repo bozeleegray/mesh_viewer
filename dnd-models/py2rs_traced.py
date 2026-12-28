@@ -38,16 +38,16 @@ KIT = {  # (module, name): (path below crate::, parameters in the order of Rust)
     ("ferryman", "frog_ops"): ("kits::townsfolk::frog_ops", "cfg L:ref eyes:I=2 warts:I=0 puff:F=0.0 seed:U=5"),
     ("ghoul", "_frame"): ("geom::basis", "z:V y:V"),
     ("bandit_kit", "torso_extra_ops"): ("kits::bandit::torso_extra_ops", "J:J"),
-    ("arms", "first_hit"): ("kits::fur::first_hit", "f:f o:V d:V t_max:F"),
+    ("arms", "first_hit"): ("kits::fur::first_hit", "f:f o:V d:V t_max:F=8.0"),
     ("arms", "halberd"): ("kits::arms::halberd", "cfg f:mf B:V ax:V blade_dir:V length:F rs:F"),
-    ("arms", "rivet_grid"): ("kits::arms::rivet_grid", "f:mf pts_dirs:X r:F t_max:F=6.0 sink:F=0.05"),
+    ("arms", "rivet_grid"): ("kits::arms::rivet_grid", "f:mf pts_dirs:X r:F=0.17 t_max:F=8.0 sink:F=0.04"),
     ("arms", "longsword"): ("kits::arms::longsword", "cfg f:mf tip:V ax:V flat:V blade:F grip:F t:OF=None te:OF=None"),
     ("bandit_dagger", "hood_ops"): ("kits::bandit::hood_ops", "cfg J:J"),
     ("elf_wizard", "face_ops"): ("kits::elf::face_ops", "cfg J:J P:skip"),
     ("goblin_boss", "mail_pass"): ("kits::townsfolk::mail_pass", "f:mf inside:W seed:skip pitch:F=0.5 amp:F=0.075 band:F=0.35"),
     ("goblin_scimitar", "foot_ops"): ("kits::goblin::foot_ops", "cfg A:V fwd:V ground:F side:F heel_lift:F=0.0 s:F=1.0 shin:V=UP"),
-    ("goblin_scimitar", "grip_hand_ops"): ("kits::goblin::grip_hand_ops", "cfg c:V axis:V out:V rh:F thumb_end:F=1.0 a1:F=205.0"),
-    ("tailor", "band_panel"): ("kits::townsfolk::band_panel", "f:mf pts:LV w:F t:F k:F=0.06"),
+    ("goblin_scimitar", "grip_hand_ops"): ("kits::goblin::grip_hand_ops", "cfg c:V axis:V out:V rh:F thumb_end:F=1.0 a1:F=250.0"),
+    ("tailor", "band_panel"): ("kits::townsfolk::band_panel", "f:mf pts:LV w:F t:F k:F=0.08"),
     ("tailor", "shell_panel"): ("kits::townsfolk::shell_panel", "f:mf t:F region:C3 lo:V hi:V k:F=0.06 taper:C3=|_|1.0"),
     ("wizard_mentor", "moustache_ops"): ("kits::townsfolk::moustache_ops", "cfg J:J P:D3"),
     ("wizard_mentor", "old_face"): ("kits::townsfolk::old_face", "cfg J:J P:D3"),
@@ -599,7 +599,9 @@ class Tr:
     def leaves(self, n, out):
         """Replace the arrays in an elementwise expression by names of their elements."""
         t = self.ty(n)
-        if not isL(t): return n
+        if not isL(t):
+            if any(isinstance(q, ast.Call) and isinstance(q.func, ast.Attribute) and self.ty(q.func.value) == "R" for q in ast.walk(n)): raise No("one random number for the whole array")
+            return n
         c = None
         if isinstance(n, ast.BinOp) and not isinstance(n.op, ast.MatMult): c = ast.BinOp(self.leaves(n.left, out), n.op, self.leaves(n.right, out))
         elif isinstance(n, ast.BinOp): c = ast.BinOp(self.leaves(n.left, out), n.op, n.right)
@@ -711,6 +713,8 @@ class Tr:
         if isinstance(n, (ast.ListComp, ast.GeneratorExp)):
             r = self.comp(n, want, False)
             return r
+        if isL(t) and t[0] == "L" and isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):  # Python lists: one after the other
+            return self.wrap(self.iter_(n.left, want), 90, 90).replace("\x01", ".into_iter()") + f".chain({self.iter_(n.right, want)})"
         if isL(t) and (t[0] == "A" or isinstance(n, ast.BinOp)) and isinstance(n, (ast.BinOp, ast.UnaryOp, ast.Call)):
             try:
                 c, it, _ = self.each_it(n)
@@ -1326,6 +1330,9 @@ class Tr:
             if t in ("I", "J1") and w != "F": return x(a[0], None, 90) + ".abs()", 90, t
             return self.recv(a[0]) + ".abs()", 90, "F"
         if name == "round": return self.recv(a[0]) + ".round_ties_even()", 90, "F"
+        if name == "max" and len(n.args) == 2 and self.ty(n) == "I":  # a count cannot go below 0
+            for q, z in (n.args, n.args[::-1]):
+                if u(z) == "0" and isinstance(q, ast.BinOp) and isinstance(q.op, ast.Sub): return f"{self.x(q.left, 'I', 90)}.saturating_sub({self.x(q.right, 'I')})", 90, "I"
         if name in ("max", "min"): return self.extreme(n, name, w)
         if name == "sum":
             q = a[0]
@@ -2184,6 +2191,7 @@ class Tr:
         if isinstance(tg, ast.Name): self.mutate(tg.id)
         elif isinstance(tg, ast.Subscript) and isinstance(tg.value, ast.Name): self.mutate(tg.value.id)
         o = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}.get(type(q.op))
+        if t == "B" and isinstance(q.op, (ast.BitOr, ast.BitAnd)): return f"{self.x(tg)} {'|' if isinstance(q.op, ast.BitOr) else '&'}= {self.x(q.value, 'B')};"
         if not o or isL(t): raise No("augmented assignment")
         c = self.x(tg)
         if isinstance(tg, ast.Name) and u(q.value).startswith("np.linalg.norm(" + tg.id): return f"{c} = {c}.unit();"
@@ -2194,6 +2202,14 @@ class Tr:
         return f"{c} {o}= {self.x(q.value, 'I' if t == 'I' else 'F')};"
 
     def remap(self, d, val, mask):
+        """`remap_`, with noise made once instead of at every point."""
+        c = self.remap_(d, val, mask)
+        for i, q in enumerate(dict.fromkeys(re.findall(r"Noise[23]::new\([^()]*\)", c or ""))):
+            nm = "noise" + "_" * i
+            c = f"let {nm} = {q};\n" + c.replace(q, nm)
+        return c
+
+    def remap_(self, d, val, mask):
         """`f.d = expression of the grid`: `Field::map`."""
         s = self.scopes[-1]
         f = d.value
@@ -2432,7 +2448,10 @@ class Tr:
             for a, d in zip(n.args.args[::-1], n.args.defaults[::-1]):
                 t = self.arg_type(a.arg, n)
                 pre = f"let {self.lhs(ast.Name(a.arg, ast.Store()), t)} = {self.x(d, t)};\n" + pre
-            if self.state: pre += "let mut st = State::default();\n"
+            if self.state:
+                pre += "let mut st = State::default();\n"
+                fill = [q for q in self.tree.body if isinstance(q, (ast.For, ast.If, ast.With)) and any(isinstance(e, ast.Name) and e.id in self.state for e in ast.walk(q))]
+                if fill: pre += "// TODO fill the state as the module does:\n" + "".join(f"//   {l}\n" for q in fill for l in ast.get_source_segment(self.src, q).split("\n"))
         else:
             pre = ""
             if s.cfg: pars.append("cfg: &Cfg")

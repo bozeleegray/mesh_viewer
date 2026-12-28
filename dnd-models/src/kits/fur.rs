@@ -25,6 +25,18 @@ pub trait Coat: Sync {
     fn value(&self, p: V3) -> f64;
 }
 
+/// No fur: the default region of a `fur_pass` that only covers parts of a figure.
+pub struct Bald;
+
+impl Coat for Bald {
+    fn caps(&self) -> &[Cap] {
+        &[]
+    }
+    fn value(&self, _: V3) -> f64 {
+        0.0
+    }
+}
+
 /// Clumps along `flow`: ridged noise, `cell` wide, `stretch` times as long, `amp` deep (`canine.FurRegion`).
 pub struct FurRegion {
     caps: Vec<Cap>,
