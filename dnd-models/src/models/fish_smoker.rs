@@ -22,12 +22,12 @@ fn scene() -> Local {
 /// Trunk from the pelvis up.
 fn trunk() -> Local {
     let g = scene();
-    Local(g.p(-0.1, 1.2, 10.2), g.1 * rot(3.0, 0.0, 0.0), 1.0)
+    Local(g.p(-0.1, 1.2, 10.2), g.r * rot(3.0, 0.0, 0.0), 1.0)
 }
 /// Head, turned away from the smoke toward the fish.
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.2, -0.5, 11.4), scene().1 * rot(0.0, 0.0, -26.0) * rot(-5.0, 6.0, 0.0), 1.02)
+    Local(t.p(0.2, -0.5, 11.4), scene().r * rot(0.0, 0.0, -26.0) * rot(-5.0, 6.0, 0.0), 1.02)
 }
 /// Direction of the pole, forward, and the point s mm ahead of her shoulder.
 fn along() -> V3 {
@@ -48,7 +48,7 @@ fn snow(cfg: &Cfg) -> Op {
     let fine = cfg.pick(0.07, 0.03);
     let g = scene();
     ground(base_dims(DIAM).2, 1.4, move |x, y| {
-        let q = g.1.inv(v(x, y, 0.0));
+        let q = g.r.inv(v(x, y, 0.0));
         // melted round the pot
         let melt = (1.0 - ((q[0] - POT.0).hypot(q[1] - POT.1) - 2.4) / 1.3).clamp(0.0, 1.0);
         SNOW + 0.2 * big.at(x, y) + fine * small.at(x, y) - 0.45 * melt
@@ -58,17 +58,17 @@ fn snow(cfg: &Cfg) -> Op {
 /// Split log, the flat side up, bark below, year rings on the ends.
 fn log(cfg: &Cfg) -> Vec<Op> {
     let g = scene();
-    let l = Local(g.p(1.7, -1.9, LOG), g.1, 1.0);
+    let l = Local(g.p(1.7, -1.9, LOG), g.r, 1.0);
     let bark = cfg.pick(0.1, 0.06);
     let half = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let a = q[1].atan2(-q[2]);
         let r = q[1].hypot(q[2]) - 2.2 - bark * (9.0 * a + 0.8 * (1.7 * q[0]).sin()).cos();
         let wear = 0.18 * (-(q[0] / 1.4).powi(2)).exp();
         r.max(q[2] + wear).max(q[0].abs() - 3.1) * 0.85
     };
-    let e = g.1.extent(v(3.3, 2.5, 2.5));
-    let mut o = vec![add(Func(half, l.0 - e, l.0 + e), 0.08)];
+    let e = g.r.extent(v(3.3, 2.5, 2.5));
+    let mut o = vec![add(Func(half, l.c - e, l.c + e), 0.08)];
     if !cfg.fdm {
         for s in [-1.0, 1.0] {
             for r in [0.6, 1.1, 1.6] {
@@ -174,7 +174,7 @@ fn catch(cfg: &Cfg) -> Vec<Op> {
         o.push(add(hoop(pole(s) + UP * 0.35, along(), 0.55, cfg.pick(0.26, 0.4)), 0.05));
     }
     // the gull on the end, behind her back
-    let l = Local(pole(-8.1) + UP * 0.42, g.1 * rot(8.0, 0.0, -7.0), 0.95);
+    let l = Local(pole(-8.1) + UP * 0.42, g.r * rot(8.0, 0.0, -7.0), 0.95);
     o.extend(gull(cfg, &l, false));
     for s in [-1.0, 1.0] {
         // webbed feet over the pole
@@ -190,7 +190,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     let (g, t) = (scene(), trunk());
     let mut o = Vec::new();
     for (s, foot, turn, seed) in [(-1.0, [-1.8, 2.8, SNOW + 1.05], -20.0, 61), (1.0, [1.6, -1.0, LOG + 1.05], 8.0, 62)] {
-        let fwd = g.1 * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
+        let fwd = g.r * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
         o.extend(boot_leg(cfg, g.p(1.3 * s - 0.1, 1.2, 9.8), g.p(foot[0], foot[1], foot[2]), fwd, fwd + g.dir(0.25 * s, 0.0, 0.0), seed));
     }
     let c = coat(t, -4.4, 1.35, 0.0);
@@ -217,7 +217,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         trim.push(add(Cone(q - w, q + w, cfg.pick(0.3, 0.48), cfg.pick(0.3, 0.48)), 0.05));
     }
     // collar
-    let (p, x) = circle(t.p(0.0, 0.15, 8.55), t.1, 1.85, 1.75);
+    let (p, x) = circle(t.p(0.0, 0.15, 8.55), t.r, 1.85, 1.75);
     trim.extend(fur(cfg, &p, &x, 0.62, 0.8, UP * -0.5, 64));
     o.push(add(Cone(t.p(0.0, 0.3, 8.0), l.p(0.0, 0.4, -1.3), 1.45, 1.25), 0.4));
     o.push(add(t.cone([-2.5, 0.1, 7.0], [2.5, 0.1, 7.0], 1.45, 1.45), 0.5));
