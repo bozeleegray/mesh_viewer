@@ -26,12 +26,15 @@ coast_cottage.open_el = 75.0
 
 # ------------------------------------------------------------------ Net Loft (#253)
 def coast_net_loft():
-    """Net loft, 2x1. A tall, narrow tarred clapboard store on a shingle plot with its gable end to the
-    west. In the west end wall: a ground-floor doorway and, above it, a loft hatch with both doors
-    open and a bracketed hoist arm with pulley block, rope and hook over it. Inside, nets hang from
-    two cross poles below the roof; the open floor is reachable once the roof is lifted. In the yard: a
-    net drying between two posts, a tar barrel and a heap of net. Two pieces: loft and a removable
-    50-degree tarred-shingle gable roof."""
+    """Net loft, 2x1. A tall, narrow tarred clapboard store on a shingle plot. In the end wall towards the yard: a
+    ground-floor doorway and, above it, a loft hatch with both doors open and a bracketed hoist arm over it. The last
+    net was hoisted up with the catch still in it, and the catch is leaving: fish tails stick out of the sling on the
+    hook, an octopus makes off across the front wall with a crab, one arm still round the corner at the ring of the
+    hatch door and another feeling its way in at the window. More crabs cross the yard towards the sea; the gull on the
+    ridge has seen them. On the walls: a net with floats and a boathook, two oars, glass floats, a coil of rope, a patch
+    of new boards. Inside, nets hang from two cross poles below the roof over a mender's bench, a cask and a coil of
+    rope. In the yard: a net drying between two posts, torn at one place, a tar barrel with its brush and a heap of net.
+    Two pieces: loft and a removable 50-degree tarred-shingle gable roof."""
     return rustmodel.pieces("coast_net_loft")
 
 
