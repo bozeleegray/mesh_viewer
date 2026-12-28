@@ -186,6 +186,7 @@ HP = {
     "doppelganger": "HP 52",
     "vampire_spawn": "HP 82",
     "ogre_zombie": "HP 85",
+    "ogrillon_ogre": "HP 52",  # Monster Manual 2024
     "specter": "HP 22",
     "sprite": "HP 2",
     "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
@@ -266,6 +267,8 @@ HP = {
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
     "swarm_of_ravens": "HP 11",  # SRD 5.2
+    "swarm_of_dretches": "HP 45",  # Monster Manual 2024
+    "swarm_of_lemures": "HP 45",  # Monster Manual 2024
     "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",

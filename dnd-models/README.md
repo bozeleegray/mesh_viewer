@@ -103,6 +103,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `_limb`, `limb_tube`; `FlatCone` | `kits::limbs`: `limb`, `limb_swell`, `FlatCone` |
 | `two_bone`, `Union`; `PchipInterpolator`, `grad` | `kits::place`; `kits::human` |
 | the arm, open hand and boot of the bandit kit and `biped.py`; `ground` | `kits::figure` |
+| creatures of a swarm that stand and climb on a scene (no Python original) | `kits::mob` |
 | `Profile` of a body, `_finish` of a figure in one field with its scene; cut stones | `kits::sculpt` |
 | skull of `parts.py`, an open hand of either side, a screaming head | `kits::person` |
 | more of `human.py`: `boot_ops`, `mask_ops`, `surface_ring`, `add_strap`, `sleeve_folds`; its `Skirt`, `Blade`, `Inter`, `Plane` | `kits::pose`; `kits::prims` |

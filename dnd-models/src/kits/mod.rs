@@ -76,6 +76,7 @@ pub mod loft;
 pub mod membrane;
 pub mod mephit;
 pub mod modron;
+pub mod mob;
 pub mod monster;
 pub mod mountain;
 pub mod nile;

@@ -32,6 +32,7 @@ Figures tagged `any` are listed once, at the end.
 | Quasit | `quasit` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Shadow Demon | `shadow_demon` | monster | M | assigned |
+| Swarm of Dretches | `swarm_of_dretches` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 | Vrock | `vrock` | monster | L | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
@@ -74,6 +75,7 @@ Figures tagged `any` are listed once, at the end.
 | Medusa | `medusa` | monster | M | srd |
 | Namahage | `namahage` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owl | `owl` | monster | S | srd |
@@ -386,6 +388,7 @@ Figures tagged `any` are listed once, at the end.
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Pazuzu | `pazuzu` | monster | M | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -600,6 +603,7 @@ Figures tagged `any` are listed once, at the end.
 | Nixie | `nixie` | monster | M | repo |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oni | `oni` | monster | L | srd |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
@@ -760,6 +764,7 @@ Figures tagged `any` are listed once, at the end.
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Panther | `panther` | monster | M | srd |
@@ -901,6 +906,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
@@ -1160,6 +1166,7 @@ Figures tagged `any` are listed once, at the end.
 | Nian | `nian` | monster | L | repo |
 | Nue | `nue` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Omukade | `omukade` | monster | M | repo |
 | Onyudo | `onyudo` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -1250,6 +1257,7 @@ Figures tagged `any` are listed once, at the end.
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Spined Devil | `spined_devil` | monster | S | assigned |
+| Swarm of Lemures | `swarm_of_lemures` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 
 ## ocean
@@ -1578,6 +1586,7 @@ Figures tagged `any` are listed once, at the end.
 | Mud Mephit | `mud_mephit` | monster | S | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
@@ -1816,6 +1825,7 @@ Figures tagged `any` are listed once, at the end.
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Ogre | `ogre` | monster | L | srd |
+| Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
