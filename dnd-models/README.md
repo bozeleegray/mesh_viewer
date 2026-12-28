@@ -122,17 +122,42 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
 | `np.gradient`, `cumsum`, `interp` on points, `cKDTree.query`, the largest piece of a solid | `kits::monster::num`: `gradient`, `arclen`, `interp3`, `Cells`, `largest` |
-| `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai`; the module of `kits::monster` with the name of the Python file |
+| `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai` (`Cloth::torn` for cloth with relief and holes, `ik`); the module of `kits::monster` with the name of the Python file |
+| robes, bare legs, arms and hands of `yokai_kit.py`, `rusalka.py`, `tengu.py` (`robe`, `seam`, `leg`, `open_end`, `_folded`, `_feather`) | `kits::robed` |
+| `_bone`, `_hand`, `_ribs` of `hone_onna.py`; `_skull`, `on_skull` of `skeleton_mage.py` | `kits::boned` |
+| `_path`, `_muscle`, `leg` of `balor_demon.py`; `fold_path` of `cultist.py`; a `Loft` whose rows give their own 'above' | `kits::fiend`: `path`, `muscle`, `goat_leg`; `kits::human::fold_path`; `Loft::roll` |
+| `shell`, `dome`, `lap`, `rim`, `_finger` of `death_knight.py` (plate armor); `bandit_kit.head_ops` without a rig | `kits::plate`; `kits::bandit::head_at` |
+| `distance_transform_edt`, `binary_fill_holes`; `_thicken` of `inugami.py`, `_tidy` of `nuckelavee.py` | `kits::edt`: `edt`, `thicken`, `close_open` |
+| `wulver.Rock`, `bean_nighe.Sleeve`; the convex hull of a few points as a part | `kits::parts`: `Boulder`, `TwistSleeve`, `hull` |
+| `kelpie.Loft`; `head_ops` of `hippocampus.py` | `kits::steed`: `Skin`, `neighing_head` |
+| `loft.py`: `Loft` with `blade`, `curve`; `figkit.feather` | `kits::loft`: `Loft::blade`, `curve`, `vane` |
+| `CubicSpline`; `PchipInterpolator(...)(t, 1)`; `rng.choice(n, p=...)`; `L.R.T @ (p - L.c)` | `kits::monster::num::Cubic`; `Pchip::slope`; `Rng::weighted`; `Local::inv` |
 | `horse_ops` of `horse.py`; `_scales` of `spirit_naga.py`; `branch` of `treant.py` | `kits::horse::whole_horse`; `kits::serpent`; `kits::foliage` |
 | `wrap_ops`, `strip_ops`, `tilt` of `mummy.py`; the ogre's head of `ogre.py`; flattened, keeled limb segments (`mezzoloth.py`) | `kits::linen`; `kits::ogre`; `kits::arthro::jointed_plated` |
 | parts of a skeleton (`pelvis_ops`, `femur_ops`, `foot_ops`, `bone_grip_ops`, ... of `undead.py`), whole legs, arms and trunk | `kits::anatomy`; `kits::skeleton` (`ribcage_with` for another shoulder blade) |
 | `rf` of `undead.py`: 0.04 mm more than `config.r_feature`. Look at which of the two a function means by `rf` | `kits::monster::undead::rf(cfg, r)` |
 | the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
 | `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
+| an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
 | gilled caps, toadstools growing out of a surface, bracket fungi, a cavern floor; a goblin's head that winces or stares | `kits::fungus`; `kits::goblin` |
 | a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
+| plates, limbs and gears of the modrons (`modron_monodrone.py`); hooves and leaves of `satyr.py`; head, hair, hand and sleeve of `rusalka.py`; body, relief and fins as one skin along a spine (Hippocampus, Onamazu) | `kits::modron`; `kits::satyr`; `kits::robed`; `kits::swept` |
+| closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
+| `Worm`, `sword_ops`, `helm_ops` of `grick.py`; `bullywug.py`; `scimitar_ops` of `goblin_scimitar.py`; `_helmet` of `dire_worg.py` | `kits::grick`; `kits::monster::bullywug`; `kits::scimitar`; `kits::monster::parts::dented_helmet` |
+| head and paws of `black_shuck.py`; `ChitinBody`, `_eye`, `_stalk`, `_dir`, `_surf` of `beholder.py` | `kits::monster::black_shuck`; `kits::monster::beholder` |
+| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
+| `limb_regions` of `bodyfur.py`; `gaussian_filter(..., truncate=t)`; `np.nonzero(np.abs(f.d) < band)` | `kits::fur::limb_regions`; `Field::blur_cut`; `f.ripple(band, ..)`, `f.near_surface(band)` |
+| `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
+| `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
+| bony arms, slender hands and hanging sleeves of the robed yokai; `_feather` and rocky ground of `tengu.py`, maple leaf; `Skin` of `amabie.py` | `kits::thin_arms`; `kits::monster::yokai`; `kits::monster::loft` (`Skin`, `row`) |
+| the body of `faerie_dragon.py` and `pseudodragon.py`; `lizardfolk.py`; `bugbear.py`: head, arms, hands, feet, morningstar | `kits::monster::small_dragon`; `kits::monster::lizardfolk`; `kits::monster::bugbear` |
+| `_ribbon`, `_rope`, `_inside` of `scarecrow.py`; `sword_ops` of `grick.py`, `_lantern` of `rug_of_smothering.py` | `kits::strips`; `kits::litter` |
+| a part turned, moved or stretched (`Flat` of `sobek.py`); `_in` of `bulette.py`; a grooved flat strap | `kits::prims`: `Posed`, `Stretched`, `within`, `Strap` |
+| `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
+| `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
+| a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees

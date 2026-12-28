@@ -6,14 +6,14 @@ use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 
 /// Columns with the last along z and the first level.
-fn along(z: V3) -> M3 {
+pub fn along(z: V3) -> M3 {
     let z = z.unit();
     let x = UP.cross(z).unit();
     M3([x, z.cross(x), z])
 }
 
 /// Cones from point to point; the first joint is blended a little wider.
-fn run(ops: &mut Vec<Op>, pts: [V3; 2], r: [f64; 2], k: f64) {
+pub fn run(ops: &mut Vec<Op>, pts: [V3; 2], r: [f64; 2], k: f64) {
     ops.push(add(Cone(pts[0], pts[1], r[0], r[1]), k * 1.3));
 }
 
@@ -110,7 +110,7 @@ fn head(cfg: &Cfg, ops: &mut Vec<Op>, poll: V3, muzzle: V3, s: f64) -> [V3; 2] {
 }
 
 /// The four legs, one foreleg perhaps raised, and the root of the tail, whose end is returned.
-fn legs_and_dock(ops: &mut Vec<Op>, g: f64, raised: f64, s: f64, y0: f64) -> V3 {
+pub fn legs_and_dock(ops: &mut Vec<Op>, g: f64, raised: f64, s: f64, y0: f64) -> V3 {
     let at = |x: f64, y: f64, z: f64| v(x * s, y0 + y * s, g + z * s);
     let ell = |c: V3, r: V3, m: M3, k: f64| add(Ellipsoid(c, r * s, m), k);
     let fwd = v(0.0, -1.0, 0.0);

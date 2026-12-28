@@ -136,7 +136,12 @@ pub fn arm_ops(s: f64, sx: f64, sh: V3, el: V3, wr: V3, sleeve: f64) -> Vec<Op> 
 /// the haft (four on resin, three thicker ones on FDM) with knuckles, joints and nails, the thumb over the index
 /// finger at the +axis end.
 pub fn grip_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64) -> Vec<Op> {
-    let (thumb_end, a1) = (1.0, 245.0);
+    grip_ops_end(cfg, c, axis, out, rh, s, 1.0)
+}
+
+/// `grip_ops` with the thumb at the +axis (thumb_end = 1) or the -axis end (-1).
+pub fn grip_ops_end(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64, thumb_end: f64) -> Vec<Op> {
+    let a1 = 245.0;
     let (u, vv, w) = frame(axis, out);
     let nf = cfg.pick(4.0, 3.0);
     let rf = cfg.pick(0.27, 0.5) * s.max(0.9);
@@ -181,7 +186,13 @@ pub fn open_hand_ops(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spr
     open_hand_min(cfg, c, fwd, palm, s, curl, spread, (0.0, 0.0))
 }
 
-/// The same with a least radius at both ends of the finger segments.
+/// `open_hand_ops` with no finger thinner than the radius `least`.
+#[allow(clippy::too_many_arguments)]
+pub fn open_hand_least(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spread: f64, least: f64) -> Vec<Op> {
+    open_hand_min(cfg, c, fwd, palm, s, curl, spread, (least, least))
+}
+
+/// `open_hand_ops` with a least radius at both ends of the finger segments.
 #[allow(clippy::too_many_arguments)]
 pub fn open_hand_min(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spread: f64, least: (f64, f64)) -> Vec<Op> {
     let seg = |a: V3, b: V3, ra: f64, rb: f64| Cone(a, b, ra.max(least.0), rb.max(least.1));

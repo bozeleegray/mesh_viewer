@@ -437,3 +437,54 @@ pub fn bell_sleeve(cfg: &Cfg, elbow: V3, wrist: V3, drop: f64) -> Vec<Op> {
     ops.extend(ring.windows(2).map(|q| add(Cone(q[0] + ax * 0.1, q[1] + ax * 0.1, w, w), 0.08)));
     ops
 }
+
+/// Shape of a head of tousled hair: number of clumps, the whorl they flow from, their length, root radius and lift.
+pub struct Hair {
+    pub n: usize,
+    pub whorl: V3,
+    pub length: (f64, f64),
+    pub r0: f64,
+    pub lift: f64,
+    pub fringe: bool,
+}
+
+/// Tousled hair on a head (`at` maps its own frame to the world, s = its scale): a cap, and tapered clumps rooted on the
+/// skull that flow away from the whorl and lift at the tip.
+pub fn hair_clumps(cfg: &Cfg, at: impl Fn(V3) -> V3, s: f64, rng: &mut Rng, h: &Hair) -> Vec<Op> {
+    let (cc, cr) = (v(0.0, 0.2, 0.1), v(1.95, 2.25, 2.25));
+    let mut ops = vec![add(Ellipsoid(at(cc + v(0.0, 0.18, 0.18)), cr * 1.04 * s, M3::ID), 0.25 * s)];
+    let (mut k, mut tries) = (0, 0);
+    while k < h.n && tries < 20 * h.n {
+        tries += 1;
+        let u = rng.normal3(0.0, 1.0).unit();
+        let face = u[1] < -0.45 && u[2] < 0.55 && !h.fringe || u[1] < -0.55 && u[2] < 0.35;
+        if u[2] < -0.15 || face || u[0].abs() > 0.82 && u[2] < 0.2 {
+            continue; // below the hairline, over the face or on an ear
+        }
+        let root = cc + u.zip(cr, |a, b| a * b);
+        let nrm = u.zip(cr, |a, b| a / b).unit();
+        let d = root - h.whorl;
+        let d = d - nrm * d.dot(nrm);
+        let d = if d.len() < 1e-3 { v(0.0, 1.0, 0.0) } else { d };
+        let d = d.unit() + v(0.0, 0.0, -0.2) + rng.normal3(0.0, 0.3);
+        let mut d = (d - nrm * d.dot(nrm)).unit();
+        let mut ll = rng.uniform(h.length.0, h.length.1);
+        if u[1] < -0.3 && u[2] < 0.75 && !h.fringe {
+            continue;
+        }
+        if u[1] < -0.3 && u[2] > 0.2 {
+            // fringe: shorter, swept to one side
+            ll *= 0.75;
+            d = (d + v(0.5, -0.2, -0.3)).unit();
+        }
+        let ts = [0.0, 0.25, 0.5, 0.75, 1.0];
+        let pts = ts.map(|t| {
+            // on the scalp, lifting toward the tip
+            let q = root + d * ll * t - cc;
+            at(cc + q / q.zip(cr, |a, b| a / b).len().max(1e-6) * (1.02 + h.lift * t * t))
+        });
+        ops.extend(chain(&pts, &ts.map(|t| cfg.r_feature(h.r0 * s * (1.0 - 0.55 * t))), cfg.pick(0.12 * s, 0.3)));
+        k += 1;
+    }
+    ops
+}

@@ -143,6 +143,14 @@ impl Rng {
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
         lo + i64::from(self.below((hi - lo) as u32))
     }
+    /// `choice(len(w), p=w / sum(w))`: an index, drawn with these weights.
+    pub fn weighted(&mut self, w: &[f64]) -> usize {
+        let total: f64 = w.iter().sum();
+        let u = self.unit();
+        let mut c = 0.0;
+        let cdf: Vec<f64> = w.iter().map(|w| { c += w / total; c }).collect();
+        cdf.iter().position(|c| u < c / cdf[w.len() - 1]).unwrap_or(w.len() - 1)
+    }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64

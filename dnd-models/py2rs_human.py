@@ -110,6 +110,7 @@ ROBED = {
     "sandal_foot": ("robed::sandal_foot", F(("ankle", "v"), ("fwd", "v"), ("up", "v"), ("s", "f", "1.0")), "ops", 1),
     "grass": ("robed::grass", F(("f", "&mut"), ("rng", "&mut"), ("x", "f"), ("y", "f"), ("n", "i", "6"), ("h", "f", "1.8")), "()", 1),
     "Sheet": ("Cloth::new", F(("fn", "?"), ("half", "f"), ("size", "f")), "prim", 0),
+    "Tri": ("Tri", F(("a", "v"), ("b", "v"), ("c", "v"), ("r", "f")), "prim", 0),
     "straw_hat": ("yokai::straw_hat", F(("f", "&mut"), ("c", "v"), ("R", "m"), ("r", "f", "2.7"), ("h", "f", "1.5"), ("k", "f", "0.1")), "()", 1),
     # their arguments are gathered in `robed_call`
     "leg": ("", [], "()", 0), "robe": ("", [], "prim", 0), "cloth": ("", [], "prim", 0), "_folded": ("", [], "prim", 0),
@@ -117,7 +118,22 @@ ROBED = {
 MODULES = {  # names that mean something else in other modules
     "detailed.ghoul": GHOUL,
     **{f"detailed.{m}": ROBED for m in ("yokai_kit", "yokaikit", "tengu", "rusalka", "gray_ooze")},
-    "detailed.loft": {"lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1)},
+    "detailed.elemental": {
+        "tube_ops": ("elemental::tube_ops", F(("pts", "&"), ("r0", "f"), ("r1", "f"), ("n", "i", "8"), ("k", "f", "0.1"), ("ease", "f", "1.0")), "ops", 0),
+        "HexCrystal": ("elemental::crystal", F(("base", "v"), ("direction", "v"), ("L", "f"), ("r", "f"), ("tip", "f", "0.3"), ("spin", "f", "0.0")), "prim", 0)},
+    "detailed.bandit_kit": {
+        "open_hand_ops": ("figure::open_hand_ops", F(("c", "v"), ("fwd", "v"), ("palm", "v"), ("s", "f", "1.0"), ("curl", "f", "0.35"), ("spread", "f", "0.12")), "ops", 1),
+        "grip_ops": ("figure::grip_ops_end", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("thumb_end", "f", "1.0")), "ops", 1)},
+    "detailed.amabie": {"Skin": ("loft::Skin::new", F(("pts", "&"), ("rx", "&"), ("ry", "&"), ("front", "v"), ("relief", "?")), "prim", 0)},
+    "detailed.hone_onna": {
+        "_bone": ("boned::bone", F(("f", "&mut"), ("a", "v"), ("b", "v"), ("r", "f"), ("k", "f", "0.04"), ("knob", "f", "1.35")), "()", 1),
+        "_hand": ("boned::hand", F(("f", "&mut"), ("wr", "v"), ("d", "v"), ("pn", "v"), ("r", "f"), ("spread", "f", "1.0"), ("curl", "f", "0.5"), ("L", "f", "1.0"), ("side", "f", "1.0")), "()", 1),
+        "_ribs": ("boned::ribs", F(("f", "&mut"), ("L", "&"), ("rad", "v"), ("m", "i"), ("lo", "f", "-0.75"), ("hi", "f", "0.8"), ("core", "f", "0.8")), "()", 1)},
+    "detailed.skeleton_mage": {"_skull": ("boned::skull", F(("f", "&mut"), ("L", "&")), "()", 1)},
+    "detailed.hezrou": {"Tri": ("Tri", F(("a", "v"), ("b", "v"), ("c", "v"), ("r", "f")), "prim", 0)},
+    "detailed.loft": {"curve": ("loft::curve", F(("pts", "&"), ("n", "i")), ("L", "v"), 0), "lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1)},
+    "detailed.purple_worm": {"spike": ("spike", F(("base", "v"), ("d", "v"), ("length", "f"), ("r0", "f"), ("r1", "f"), ("bend", "v", "V3::default()")), ("L", "prim"), 0)},
+    "detailed.figkit": {"feather": ("loft::vane", F(("p0", "v"), ("p1", "v"), ("w", "f"), ("side", "v"), ("th", "f"), ("sag", "f", "0.0"), ("nrm", "v", "V3::default()"), ("tip", "f", "0.55"), ("n", "i", "10")), "prim", 0)},
     "detailed.biped": {
         "rays_points": ("biped::rays_points", F(("f", "&"), ("rays", "&"), ("off", "f", "0.0"), ("t_max", "f", "15.0")), ("L", ("T", "v", "v")), 0),
         "grip_ops": ("biped::grip_ops", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("n_fingers", "i", "4"), ("spacing", "opt", "None")), "ops", 1),
@@ -133,6 +149,7 @@ MODULES = {  # names that mean something else in other modules
         "first_hit": ("fur::first_hit", F(("f", "&"), ("o", "v"), ("d", "v"), ("t_max", "f", "9.0")), "v", 0),
     },
     "detailed.thunderbird": {
+        "_foot": ("monster::thunderbird::foot", F(("f", "skip"), ("c", "v"), ("fwd", "v"), ("up", "v"), ("s", "f"), ("toes", "&"), ("grip", "f")), "ops", 1),
         "_limb": ("limb", F(("pts", "&"), ("rs", "&"), ("n", "i", "6")), "prim", 0),
         "_feather": ("monster::thunderbird::feather", F(("p", "v"), ("d", "v"), ("nrm", "v"), ("L", "f"), ("w", "f"), ("t", "f"), ("lift", "f", "0.0"), ("sweep", "f", "0.0"), ("barbs", "f", "0.0"), ("point", "f", "4.0")), "prim", 1),
         "_shard": ("monster::thunderbird::shard", F(("c", "arr2"), ("H", "f"), ("r", "f"), ("h", "f"), ("lean", "arr2"), ("seed", "u"), ("sides", "i", "6"), ("slope", "f", "0.25")), "prim", 0),
@@ -177,10 +194,10 @@ LOCALM = {"sphere": F(("q", "v"), ("r", "f")), "ell": F(("q", "v"), ("radii", "v
 JF = {"s": "f", "hs": "f", "Rp": "m", "Rc": "m", "Rh": "m", "pelvis": "v", "chest": "v", "neck": "v", "head": "v", "crown": "v"}
 CRATE_USES = [("crate::bases", ["base_dims", "bevel_base", "textured_base", "on_base", "one_body", "heightfield", "Style"]),
               ("crate::geom", ["basis", "frame", "interp", "linspace", "modulo", "rot", "smoothstep", "Pair", "tangents", "v", "M3", "UP", "V3"]),
-              ("crate::kits::common", ["arange", "cubic_line", "flat_ellipse", "grain", "grounded", "over", "polyfit", "polyval", "smooth_loop"]), ("crate::kits::fur", ["fur_pass", "FurRegion", "LockFur"]), ("crate::kits::garb", ["Dress", "Gown"]),
-              ("crate::kits::limbs", ["FlatCone", "limb"]), ("crate::kits::monster::yokai", ["SKEW", "axes", "lay", "on", "Cloth", "Drape"]), ("crate::kits::robed", ["Folds"]), ("crate::kits::monster::imp", ["Cyl"]), ("crate::kits::monster::kobold", ["catmull"]), ("crate::kits::monster::undead", ["ik", "rf"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
+              ("crate::kits::arthro", ["spike"]), ("crate::kits::common", ["arange", "arclen", "cubic_line", "flat_ellipse", "grain", "grounded", "over", "polyfit", "polyval", "smooth_loop", "tube_chunks"]), ("crate::kits::fur", ["fur_pass", "FurRegion", "LockFur"]), ("crate::kits::garb", ["Dress", "Gown"]),
+              ("crate::kits::human", ["Pchip"]), ("crate::kits::limbs", ["FlatCone", "limb"]), ("crate::kits::monster", ["thunderbird"]), ("crate::kits::monster::num", ["Cubic", "interp3"]), ("crate::kits::monster::yokai", ["SKEW", "axes", "lay", "on", "Cloth", "Drape"]), ("crate::kits::robed", ["Folds"]), ("crate::kits::monster::imp", ["Cyl"]), ("crate::kits::monster::kobold", ["catmull"]), ("crate::kits::monster::undead", ["ik", "rf"]), ("crate::kits::parts", ["membrane", "polyline", "Band", "Panel", "Slab"]),
               ("crate::kits::place", ["two_bone", "Union"]), ("crate::kits::pose", ["Pose", "Sides", "Joints"]),
-              ("crate::kits::prims", ["Diff", "Inter", "Plane", "Blade"]), ("crate::kits::sculpt", ["Facets"]), ("crate::kits::undead", ["spline", "Garment"]),
+              ("crate::kits::prims", ["Diff", "Inter", "Plane", "Tri", "Blade"]), ("crate::kits::sculpt", ["Facets"]), ("crate::kits::undead", ["spline", "Garment"]),
               ("crate::mesh", ["largest"]), ("crate::noise", ["crust", "Noise2", "Noise3"]), ("crate::rng", ["Rng"]),
               ("crate::sdf", ["add", "cuts", "rod", "smax", "smin", "sub", "Cone", "Cuboid", "Displace", "Ellipsoid", "Field", "Func", "Local", "Op", "Prim", "Ring", "RoundCone", "Sphere", "Tube"]),
               ("std::f64::consts", ["PI"]), ("std::sync", ["Arc", "LazyLock"])]
@@ -194,6 +211,7 @@ def plain_args(tree):
         fn = n.value if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and isinstance(n.targets[0], ast.Name) else n if isinstance(n, ast.FunctionDef) else None
         if fn is None or not fn.args.vararg or fn.args.args or fn.args.kwonlyargs or fn.args.kwarg: continue
         p = fn.args.vararg.arg
+        if fn is not n and re.fullmatch(rf"np\.(as)?array\({p}(, float|, dtype=float)?\)", ast.unparse(fn.body)): continue  # `Tr.points`
         names.add(n.targets[0].id if fn is not n else n.name)
         if fn is n and len(n.body) == 1 and ast.unparse(n.body[0]) in (f"return np.array({p}, float)", f"return np.array({p}, dtype=float)"): points.add(n.name)
         fn.args.args, fn.args.vararg = [ast.copy_location(ast.arg(p), fn)], None
@@ -230,6 +248,9 @@ class Tr:
         self.lazy = set()  # constants behind a LazyLock
         self.uid = 0
         self.mutset = set()
+        # `V = lambda *a: np.array(a, float)`: a point by another name
+        self.points = {n.targets[0].id for n in ast.walk(self.tree) if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Lambda)
+                       and n.value.args.vararg and re.fullmatch(rf"np\.(as)?array\({n.value.args.vararg.arg}(, float|, dtype=float)?\)", ast.unparse(n.value.body))}
         self.imports = {}
         for n in walk(self.tree):
             if isinstance(n, ast.ImportFrom):
@@ -270,6 +291,7 @@ class Tr:
             return self.env.get(n.id, self.modconst(n.id))
         if isinstance(n, (ast.Tuple, ast.List)):
             ts = [ty(e) for e in n.elts]
+            if self.loftrow(n): return ("T", "v", *["f"] * (len(ts) - 1))
             if any(isinstance(e, ast.Starred) for e in n.elts): return ("L", "?")
             if isinstance(n, ast.Tuple):
                 if len(ts) == 3 and isinstance(n.elts[0], ast.Constant) and n.elts[0].value in ("add", "sub"): return "op"
@@ -303,7 +325,11 @@ class Tr:
             if a == b == "i": return "i"
             if "b" in (a, b): return "f"
             return "u" if "u" in (a, b) else "f" if "?" not in (a, b) else "?"
-        if isinstance(n, ast.Lambda): return "fn"
+        if isinstance(n, ast.Lambda):
+            if len(n.args.args) == 3 and not n.args.args[0].arg.startswith("X"):
+                self.lam(n)
+                return ("fn", self.lamret, "", "f", "f", "f")
+            return "fn"
         if isinstance(n, ast.Attribute):
             s = ast.unparse(n)
             if s in ("math.pi", "np.pi"): return "f"
@@ -319,7 +345,7 @@ class Tr:
                 if isinstance(k, ast.Constant): return JF.get(k.value, "?")
                 return "v"
             if isinstance(n.slice, ast.Slice): return b
-            if b == "m": return "v"
+            if b == "m": return "f" if isinstance(n.slice, ast.Tuple) and not any(isinstance(e, ast.Slice) for e in n.slice.elts) else "v"
             if b == "v": return "f"
             if b == "mask": return "f"
             if isinstance(b, tuple):
@@ -344,6 +370,28 @@ class Tr:
     def is33(self, n):
         return isinstance(n, (ast.List, ast.Tuple)) and len(n.elts) == 3 and all(isinstance(e, (ast.List, ast.Tuple)) and len(e.elts) == 3 for e in n.elts)
 
+    def loftrow(self, n):
+        """(*point, a, b, c): a row of a loft, in Rust a tuple of the point and the numbers."""
+        rest = n.elts[1:]
+        return bool(rest) and isinstance(n.elts[0], ast.Starred) and self.ty(n.elts[0].value) == "v" and not any(isinstance(e, ast.Starred) for e in rest)
+
+    def fnargs(self, name, k):
+        """Types of the k arguments of a closure that is only passed on: numbers, or one point."""
+        passed = any(isinstance(m, ast.Call) and any(isinstance(a, ast.Name) and a.id == name for a in m.args) for m in ast.walk(self.fn))
+        return ({0: "v"} if k == 1 else dict.fromkeys(range(k), "f")) if passed else {}
+
+    def loft(self, n):
+        """`Loft(rows, up, n, cap, blade, strand)` of loft.py."""
+        kw = dict(zip(("rows", "up", "n", "cap", "blade", "strand"), n.args)) | {k.arg: k.value for k in n.keywords}
+        rows = self.x(kw["rows"], "slice")
+        if not (isinstance(kw["rows"], ast.Name) and kw["rows"].id in self.params): rows = "&" + rows
+        k = self.x(kw["n"], "i") if "n" in kw else "14"
+        free = isinstance(kw["up"], ast.Constant) and kw["up"].value is None
+        c = f"loft::Loft::free({rows}, {k})" if free else f"loft::Loft::new({rows}, {self.x(kw['up'], 'v')}, {k})"
+        if "blade" in kw: c += f".blade({self.x(kw['strand'], 'f') if 'strand' in kw else '0.0'})"
+        if "cap" in kw: c += f".cap({self.x(kw['cap'], 'f')})"
+        return c
+
     def special(self, f):
         """The entry of a name that means something else in other modules."""
         mod = f"detailed.{self.key}" if self.key == "ghoul" else self.imports.get(f)
@@ -357,14 +405,19 @@ class Tr:
     def callty(self, n):
         f = ast.unparse(n.func)
         a = n.args
+        if f in self.points: return "v"
+        if f == "np.array" and re.fullmatch(r"\[(?:float\()?np\.interp\(.*\[:, (\w)\]\)\)? for \1 in range\(3\)\]", ast.unparse(a[0])): return "v"
         if f in ("np.array", "np.asarray"):
             t = self.ty(a[0])
             if self.is33(a[0]): return "m"
             return "v" if t == "v" or (isinstance(a[0], ast.List) and len(a[0].elts) == 3 and all(self.ty(e) in ("f", "i", "?") for e in a[0].elts)) else t
         if f in ("np.cross", "_n"): return "v"
+        if f == "Loft" and self.imports.get(f) == "detailed.loft": return "loft"
         if f in ("_over", "_largest", "_grounded"): return "manifold"
         if f in ("_ik", "ik", "_lerp", "lerp") and f not in self.funcs: return "v" if self.ty(a[0]) == "v" else "f"
         if f == "np.full" and len(a) > 1: return ("L", "f")
+        if f in ("np.arcsin", "np.arccos", "math.asin", "math.acos"): return f"{self.recv(a[0])}.a{f[-3:]}()", 90
+        if f == "np.round" and len(a) == 1: return f"{self.recv(a[0])}.round_ties_even()", 90
         if f == "np.sign": return "f"
         if f in ("np.abs", "np.clip", "np.maximum", "np.minimum", "abs", "np.sqrt", "np.exp", "np.sin", "np.cos"): return self.ty(a[0]) if self.ty(a[0]) == "v" else "f"
         if f == "np.radians" and isinstance(self.ty(a[0]), tuple): return ("L", "f")
@@ -390,9 +443,13 @@ class Tr:
             return "f"
         if f == "solve_pose": return "J"
         if f == "np.random.default_rng": return "rng"
+        if f == "_unlocal": return "v"
         if f == "OpList": return "ops"
         if f in ("Noise3",): return "noise3"
         if f in ("Noise2",): return "noise2"
+        if f == "CubicSpline": return "cubic"
+        if f == "PchipInterpolator": return "pchip"
+        if isinstance(n.func, ast.Name) and self.env.get(f) in ("cubic", "pchip"): return "v" if self.env[f] == "cubic" else "f"
         if f in ("Field", "field_from_ops"): return "field"
         if f == "Local": return "local"
         if f == "membrane_ops": return "ops"
@@ -517,6 +574,7 @@ class Tr:
         if isinstance(n, ast.Tuple) or isinstance(n, ast.List):
             t = ty(n)
             if t == "op": return self.op(n), 100
+            if self.loftrow(n): return f"({', '.join([x(n.elts[0].value, 'v'), *(x(e, 'f') for e in n.elts[1:])])})", 100
             if want == "v" or (t == "v" and isinstance(n, ast.Tuple)): return "v(" + ", ".join(x(e, "f") for e in n.elts) + ")", 100
             if want == "slice" : return "[" + ", ".join(x(e, "v" if ty(e) == "v" else "f" if t[1] == "f" else None) for e in n.elts) + "]", 100
             if isinstance(t, tuple) and t[0] == "T": return "(" + ", ".join(x(e, "f" if ty(e) == "i" else None) for e in n.elts) + ")", 100
@@ -572,8 +630,11 @@ class Tr:
             self.env = save
             return f"{mv}|p: V3| {b}"
         out = []
+        own = {q.arg for q, d in zip(n.args.args[len(args) - len(n.args.defaults):], n.args.defaults) if isinstance(d, ast.Name) and d.id == q.arg}
+        args = [a for a in args if a not in own]  # `lambda p, sx=sx:`
         for i, a in enumerate(args):
             t = (types or {}).get(i, "f")
+            if any(isinstance(m, ast.Subscript) and isinstance(m.value, ast.Name) and m.value.id == a and isinstance(m.slice, ast.Constant) for m in ast.walk(n.body)) and t == "f": t = "v"
             t = "f" if t == "i" else t
             self.env[a] = t
             out.append(f"{self.rn(a)}: {self.rt(t)}")
@@ -585,9 +646,10 @@ class Tr:
     def rt(self, t, param=True):
         if isinstance(t, tuple):
             if t[0] == "L": return ("&[%s]" if param else "Vec<%s>") % self.rt(t[1], False)
+            if t[0] == "fn" and len(t) > 3: return f"impl Fn({', '.join(self.rt(q) for q in t[3:])}) -> {self.rt(t[1], False)} + Copy"
             if t[0] == "T": return "(" + ", ".join(self.rt(q, False) for q in t[1:]) + ")"
         return {"f": "f64", "i": "usize", "v": "V3", "m": "M3", "b": "bool", "u": "u64", "ops": "&mut Vec<Op>" if param else "Vec<Op>", "rng": "&mut Rng", "J": "&Joints",
-                "field": "&mut Field", "noise3": "&Noise3", "op": "Op", "P": "impl Fn(V3) -> V3", "curve": "impl Fn(f64) -> V3", "prim": "impl Prim", "local": "&Local"}.get(t, "TODO")
+                "field": "&mut Field", "loft": "&loft::Loft" if param else "loft::Loft", "noise3": "&Noise3", "op": "Op", "P": "impl Fn(V3) -> V3", "curve": "impl Fn(f64) -> V3", "prim": "impl Prim", "local": "&Local" if param else "Local", "cubic": "&Cubic" if param else "Cubic", "pchip": "&Pchip" if param else "Pchip"}.get(t, "TODO")
 
     def compare(self, n):
         x, ty = self.x, self.ty
@@ -729,6 +791,7 @@ class Tr:
             elif t == "cut": out.append("true" if ast.unparse(a) == "'sub'" else "false")
             elif t == "optref": out.append("None" if isinstance(a, ast.Constant) and a.value is None else f"Some(&{self.x(a)})")
             elif t == "arr4": out.append("[" + ", ".join(self.x(q, "f") for q in a.elts) + "]" if isinstance(a, (ast.List, ast.Tuple)) else self.x(a))
+            elif isinstance(a, ast.Lambda) and isinstance(t, tuple): out.append(self.lam(a))
             else: out.append(self.x(a, t))
         return out
 
@@ -740,6 +803,10 @@ class Tr:
         ty, x = self.ty, self.x
         f = ast.unparse(n.func)
         a = n.args
+        if f in self.points: return x(a[0].value if len(a) == 1 and isinstance(a[0], ast.Starred) else ast.Tuple(a, ast.Load()), "v"), 100
+        if f == "np.array" and a and (m := re.fullmatch(r"\[(?:float\()?np\.interp\((.+), (.+?), (?:np\.asarray\()?(\w+(?:\[[^\]]*\])?)\)?\[:, (\w)\]\)\)? for \4 in range\(3\)\]", ast.unparse(a[0]))):
+            ip = a[0].elt.args[0] if ast.unparse(a[0].elt.func) == "float" else a[0].elt  # a point of a line of points
+            return f"interp3({x(ip.args[0], 'f')}, &{x(ip.args[1])}, &{x(ip.args[2].value if not isinstance(ip.args[2].value, ast.Call) else ip.args[2].value.args[0])})", 90
         if f in ("np.array", "np.asarray"):
             if self.is33(a[0]): return "M3([" + ", ".join("v(" + ", ".join(x(e.elts[j], "f") for e in a[0].elts) + ")" for j in range(3)) + "])", 100
             return self._x(a[0], "v" if self.callty(n) == "v" else want)
@@ -751,7 +818,9 @@ class Tr:
                 q = x(a[0].value, None, 90); return f"{q}[0].hypot({q}[1])", 90
             return x(a[0], "v", 90) + ".len()", 90
         m1 = {"math.sin": "sin", "math.cos": "cos", "math.tan": "tan", "math.radians": "to_radians", "np.radians": "to_radians", "math.degrees": "to_degrees", "math.sqrt": "sqrt", "np.sqrt": "sqrt", "np.sin": "sin",
-              "np.cos": "cos", "np.abs": "abs", "abs": "abs", "math.exp": "exp", "np.exp": "exp", "math.floor": "floor", "math.ceil": "ceil", "np.floor": "floor", "math.asin": "asin", "math.acos": "acos", "math.log": "ln", "math.atan": "atan"}
+              "np.cos": "cos", "np.abs": "abs", "abs": "abs", "math.exp": "exp", "np.exp": "exp", "math.floor": "floor", "math.ceil": "ceil", "np.floor": "floor", "math.asin": "asin", "math.acos": "acos", "math.log": "ln", "math.atan": "atan", "np.arcsin": "asin", "np.arccos": "acos"}
+        if f == "round" and len(a) == 1: return f"{self.recv(a[0])}.round_ties_even(){' as i64' if want == 'i' else ''}", 90
+        if f == "_arclen": return f"arclen(&{x(a[0], 'slice')})", 90
         if f == "np.radians" and isinstance(ty(a[0]), tuple): return f"{self.iter(a[0], None, True)}.map(f64::to_radians).collect::<Vec<_>>()", 90
         if f in m1: return f"{self.recv(a[0])}.{m1[f]}()", 90
         m2 = {"math.hypot": "hypot", "np.hypot": "hypot", "math.atan2": "atan2", "np.arctan2": "atan2"}
@@ -819,6 +888,10 @@ class Tr:
         if f in ("_ik", "ik") and f not in self.funcs: return f"ik({', '.join(x(q, w) for q, w in zip(a, 'vvffv'))})", 90
         if f == "_Cyl" and f not in self.funcs: return f"Cyl::new({', '.join(x(q, w) for q, w in zip(a, 'vvfff'))})", 90
         if f == "_tip": return f"cfg.tip({x(a[0], 'f')})", 90
+        if f == "_unlocal":
+            pt = self.pt if [self.ty(q) for q in a[1:]] == ["gx", "gy", "gz"] else "v(" + ", ".join(x(q, "f") for q in a[1:]) + ")"
+            return f"{x(a[0], None, 90)}.inv({pt})", 90
+        if t == "prim" and len(a) == 3 and [self.ty(q) for q in a] == ["gx", "gy", "gz"]: return f"{self.rn(f)}.at({self.pt})", 90
         if t in ("noise3", "crust"):
             args = [ast.unparse(q) for q in a]
             if [self.ty(q) for q in a] == ["gx", "gy", "gz"]: inner = self.pt
@@ -826,11 +899,20 @@ class Tr:
             else: inner = "v(" + ", ".join(x(q, "f") for q in a) + ")"
             return (f"{self.rn(f)}.at({inner})" if t == "noise3" else f"{self.rn(f)}({inner})"), 90
         if t == "noise2": return f"{self.rn(f)}.at({', '.join(x(q, 'f') for q in a)})", 90
+        if t in ("cubic", "pchip"): return f"{self.rn(f)}.{'at' if len(a) == 1 else 'slope'}({x(a[0], 'f')})", 90
+        if f == "CubicSpline":
+            at = f"(0..{ast.unparse(a[0].args[0])}).map(f64::from).collect::<Vec<_>>()" if ast.unparse(a[0]).startswith("range(") else x(a[0], "slice")
+            return f"Cubic::new(&{at}, &{x(a[1], 'slice')})", 90
+        if f == "PchipInterpolator": return f"Pchip::new({x(a[0])}, {x(a[1])})", 90
         if t == "P" or t == "curve":
             return f"{self.rn(f)}({x(a[0], 'v' if t == 'P' else 'f')})", 90
         if isinstance(t, tuple) and t[0] == "fn":
             nd = next((m for m in walk(self.tree) if isinstance(m, ast.FunctionDef) and m.name == f), None)
             args = list(a)
+            if len(a) > 1 and isinstance(a[0], ast.Starred) and isinstance(a[0].value, ast.Name) and len(t) > 3:  # `P(*TREE, 0.5)`
+                k = len(t) - 3 - len(a) + 1
+                return f"{self.rn(f)}({', '.join([f'{x(a[0].value)}[{i}]' for i in range(k)] + [x(q, 'f') for q in a[1:]])})", 90
+            if len(a) == 1 and isinstance(a[0], ast.Starred) and self.ty(a[0].value) == "v": return f"{{ let q = {x(a[0].value)}; {self.rn(f)}(q[0], q[1], q[2]) }}", 100
             nd = nd or next((m.value for m in walk(self.fn) if isinstance(m, ast.Assign) and isinstance(m.targets[0], ast.Name) and m.targets[0].id == f and isinstance(m.value, ast.Lambda)), None)
             if nd:
                 ns = [q.arg for q in nd.args.args]
@@ -899,6 +981,7 @@ class Tr:
             g = self.funcs[n.func.id]
             args = self.bindargs(g["sig"], n, g["cfg"])
             return f"{g['rn']}({', '.join(args)})", 90
+        if f == "Loft" and self.imports.get(f) == "detailed.loft": return self.loft(n), 90
         if f == "rot_matrix" and isinstance(a[0], ast.Starred):
             return f"{{ let r = {x(a[0].value, 'v')}; rot(r[0], r[1], {x(a[1].value if isinstance(a[1], ast.Starred) else a[1]) if len(a) > 1 else 'r[2]'}) }}", 100
         if f == "_perp" and f not in self.funcs: return f"{x(a[0], 'v', 90)}.perp({x(a[1], 'v')})", 90
@@ -940,12 +1023,19 @@ class Tr:
                     hi = hi if hi.isdigit() else f"({hi}) as i64"
                     c = f"{rn}.integers({lo}, {hi})"
                     return (c + (" as f64" if want == "f" else " as usize")), 75
+                if m == "choice" and "p" in kw:
+                    w = kw["p"].left if isinstance(kw["p"], ast.BinOp) and "sum()" in ast.unparse(kw["p"]) else kw["p"]
+                    i = f"{rn}.weighted(&{x(w, 'arr')})"
+                    return (i if ast.unparse(a[0]).startswith("len(") else f"{x(a[0], 'arr')}[{i}]"), 90
                 if m == "choice": return f"{rn}.choice(&{x(a[0], 'arr')})", 90
             if m == "surface_point":
                 tm = next((k.value for k in n.keywords), a[2] if len(a) > 2 else None)
                 return f"{r}.surface_point({x(a[0], 'v')}, {x(a[1], 'v')}, {x(tm, 'f') if tm else '40.0'})", 90
             if m == "to_manifold": return f"{r}.to_solid()?", 90
             if m == "sample": return f"{r}.sample({x(a[0])})", 90
+            if o == "loft" and m == "surf":
+                return f"{r}.surf({', '.join(self.bindargs(F(('t', 'f'), ('ang', 'f'), ('sx', 'f', '1.0'), ('out', 'f', '0.0')), n))})", 90
+            if o == "loft" and m == "at": return f"{r}.station({x(a[0], 'f')})", 90
             if o == "local":
                 return f"{r}.{'cuboid' if m == 'box' else m}({', '.join(self.bindargs(LOCALM[m], n))})", 90
             if m == "astype" or m == "copy": return self._x(n.func.value, want)
@@ -1032,6 +1122,9 @@ class Tr:
             c = x(n, "arr")
             if ty(n) == "v": c = "[" + c[2:-1] + "]"
             return c + ".into_iter()" if val else c
+        if isinstance(n, ast.Subscript) and isinstance(n.slice, ast.Slice) and isinstance(n.slice.step, ast.Constant):
+            whole = ast.Subscript(n.value, ast.Slice(n.slice.lower, n.slice.upper, None), n.ctx) if n.slice.lower or n.slice.upper else n.value
+            return self.iter(ast.copy_location(whole, n), None, True) + f".step_by({n.slice.step.value})"
         t = ty(n)
         if isinstance(n, ast.ListComp): return x(n, None, 90).replace(".collect::<Vec<_>>()", "") if val else x(n, None, 90)
         if isinstance(n, ast.Call): return x(n, None, 90) + (".into_iter()" if val else "")
@@ -1333,9 +1426,11 @@ class Tr:
             return [r for a_, b_ in zip(tg.elts, v_.elts) for r in self.assign(ast.copy_location(ast.Assign([a_], b_), s), ind)]
         if re.fullmatch(r"D = META\['diam'\]", u): self.env["D"] = "f"; return [f"{ind}let {self.rn('D')} = {self.diam};"]
         m = re.fullmatch(r"(\w+), (\w+), (\w+) = \((\w+(?:\.R)?)\[0, i\] \* (\w+)\[0\] \+ \4\[1, i\] \* \5\[1\] \+ \4\[2, i\] \* \5\[2\] for i in range\(3\)\)", u)
+        m = m or re.fullmatch(r"(\w+), (\w+), (\w+) = \(\((\w+(?:\.R)?)\[0, i\] \* (\w+)\[0\] \+ \4\[1, i\] \* \5\[1\] \+ \4\[2, i\] \* \5\[2\]\) / (\w+(?:\.s)?) for i in range\(3\)\)", u)
         if m:  # local coordinates
             for i in (1, 2, 3): self.env[m[i]] = "f"
-            return [f"{ind}let [{', '.join(self.rn(m[i]) for i in (1, 2, 3))}] = {x(ast.parse(m[4]).body[0].value)}.inv({x(ast.parse(m[5]).body[0].value)}).0;"]
+            return [f"{ind}let [{', '.join(self.rn(m[i]) for i in (1, 2, 3))}] = ({x(ast.parse(m[4]).body[0].value)}.inv({x(ast.parse(m[5]).body[0].value)}){' / ' + x(ast.parse(m[6]).body[0].value) if len(m.groups()) > 5 else ''}).0;"]
+        if q := re.search(r"= base_dims\(.*\)\[([01])\]$", u): return [f"{ind}let {self.rn(tg.id)} = base_dims({self.diam}).{q[1]};"]
         if re.search(r"= base_dims\(.*\)\[2\]$", u):
             self.env[tg.id] = "f"
             return [f"{ind}let {self.rn(tg.id)} = base_dims({self.diam}).2;"]
@@ -1435,14 +1530,20 @@ class Tr:
                 self.env[pn] = "P"
                 out.append(f"{ind}let {self.rn(pn)} = |q: V3| {x(v_.args[0])}.on_head(q);")
             return out
+        if isinstance(v_, ast.Attribute) and v_.attr == "p" and self.ty(v_.value) == "local" and isinstance(tg, ast.Name):  # `P = L.p`
+            self.env[tg.id] = "P"
+            return [f"{ind}let {self.rn(tg.id)} = |q: V3| {self.x(v_.value, None, 90)}.p(q);"]
+        if isinstance(tg, ast.Name) and tg.id in self.points: return []
         if isinstance(v_, ast.Lambda) and isinstance(tg, ast.Name):
             types = self.calltypes(tg.id, len(v_.args.args))
             an = [q.arg for q in v_.args.args]
+            types = types or self.fnargs(tg.id, len(an))
             if not types and not (len(an) == 3 and an[0].startswith("X") and an[2].startswith("Z")): return []
             if tg.id == "Z": types = {0: "f"}
             c = self.lam(v_, types)
             t = self.lamret if not c.startswith("|p: V3|") else "f"
-            self.env[tg.id] = ("fn", "f" if t == "i" else t)
+            self.env[tg.id] = ("fn", "f" if t == "i" else t, "", *[types.get(i, "f") for i in range(len(an))])
+            self.note(tg.id, self.env[tg.id])
             if types.get(0) == "v" and t == "v" and len(v_.args.args) == 1: self.env[tg.id] = "P"
             return [f"{ind}let {self.rn(tg.id)} = {c};"]
         if len(s.targets) > 1: return [f"{ind}/*TODO*/ {u};"]
@@ -1537,11 +1638,12 @@ class Tr:
             t = "f" if t == "i" else t
             self.env[a.arg] = t; self.declid[a.arg] = None
             args.append(f"{self.rn(a.arg)}: {self.rt(t)}")
+        outer = self.rett
         self.main, self.rett = False, None
         self.fn = s
         self.params = set(self.params) | {a.arg for a in s.args.args}
         body = self.block(s.body, ind + "    ")
-        rett = self.rett
+        rett, self.rett = self.rett, outer
         self.env, self.declid, self.declblock, self.fn, self.main, self.params = save
         self.pt = "p"
         self.env[s.name] = ("fn", rett or "()", "point" if point else "")
@@ -1566,13 +1668,13 @@ class Tr:
                 nm = s.targets[0].id
                 if nm == "META":
                     self.diam = next(repr(float(v_.value)) for k, v_ in zip(s.value.keys, s.value.values) if k.value == "diam")
-                elif nm not in ("TAGS", "HEAD_TOP", "HEIGHT") and not (isinstance(s.value, ast.Constant) and s.value.value is None):
+                elif nm not in ("TAGS", "HEAD_TOP", "HEIGHT") and nm not in self.points and not (isinstance(s.value, ast.Constant) and s.value.value is None):
                     self.reset(self.tree); self.params = set()
                     t = self.ty(s.value)
                     t = "f" if t == "i" else t
                     self.consts[nm] = (t,)
                     val = self.x(s.value, "f" if t == "f" else "arr")
-                    if t in ("local", "m") or t == "v" and re.search(r"[*/]|\)\.|\w\(.*\w\(", re.sub(r"^v\(", "", val)):
+                    if t in ("local", "m") or t == "v" and not re.fullmatch(r"v\([^()]*\)", val):
                         self.lazy.add(nm)
                         out.append(f"static {nm.lstrip('_')}: LazyLock<{self.rt(t, False)}> = LazyLock::new(|| {val});")
                         continue
@@ -1598,6 +1700,11 @@ class Tr:
         if self.lazy: code = re.sub(rf"(?<![\w)\]] )\*({'|'.join(q.lstrip('_') for q in self.lazy)})\b(?=[.\[])", r"\1", code)
         code = re.sub(r"\x01(\d+)\x02", lambda m: "mut " if int(m[1]) in self.mutset else "", code)
         code = "use crate::{figure, Built, Cfg, Result};\n\n" + polish(code, self.src)
+        code = re.sub(r"\.iter\(\)(\.enumerate\(\))?\.map\(\|\[", r".iter()\1.map(|&[", lists(code))
+        code = re.sub(r"TODO_(any|all)\((.+?)\.map\((\|[^|]*\| .*?)\)\.collect::<Vec<_>>\(\)\)", r"\2.\1(\3)", code)
+        code = re.sub(r"TODO_(\w+)\.(add|sub)\((.*), /\*k\*/ ([\w.]+)\)", r"\1.\2(\3, \4)", code)
+        code = re.sub(r"(yokai::finish\((?:[^()]|\([^()]*\))*\))(?!\?)", r"\1?", code)
+        if re.search(r"\byokai::", code): uses.append("use crate::kits::monster::yokai;")
         kits = sorted({m for m in re.findall(r"(?<!::)\b([a-z_]+)::", code) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", "kits", m + ".rs")) or m == "monster"})
         for path, names in CRATE_USES:
             got = [n for n in names if re.search(rf"(?<![\w.:]){n}\b(?!: )", re.sub(r"//.*", "", code))]
@@ -1624,6 +1731,7 @@ class Tr:
                 t = sig[i][1]
                 if a.arg in ("rf",): t = "rf"
                 if a.arg in ("fp",): t = "pick"
+                if a.arg == "seed" and re.search(r"(default_rng|Noise[23]\([^()]*, |_fbm\([^()]*)\(?seed\b", ast.unparse(f)): t = "u"
                 if t in ("?", "i") and a.arg in d and self.ty(d[a.arg]) not in ("none", "?"): t = self.ty(d[a.arg])
                 self.env[a.arg] = t if t != "i" or self.isint(a.arg) else "f"
                 self.declid[a.arg] = None
@@ -1651,7 +1759,9 @@ class Tr:
         sig = []
         for i, a in enumerate(f.args.args):
             t = types.get(i, g["sig"][i][1])
+            if t in ("gx", "gy", "gz") and not {"gx", "gy", "gz"} <= set(types.values()): t = "f"  # one coordinate of a point
             if t in ("i", "f") and self.env.get(a.arg, "f") in ("i", "f"): t = "i" if self.isint(a.arg) else "f"
+            if a.arg == "seed" and self.env.get("seed") == "u": t = "u"
             if a.arg == "rf" or a.arg == "fp": t = "skip"
             tt = "&mut" if t in ("ops", "rng", "field") else "&" if t == "noise3" or isinstance(t, tuple) and t[0] == "L" else t
             g["sig"][i] = (a.arg, t)
@@ -1867,7 +1977,26 @@ def polish(code, src):
             if val.strip() in ("None", "") or val.strip().startswith("Some"): continue
             out.append(code[pos:args[at]] + f" Some({val.strip()})"); pos = args[at + 1] - 1
         code = "".join(out) + code[pos:]
-    return code.replace("= Pair([]);", "= Pair([V3::default(); 2]);")
+    code = re.sub(r"^const (\w+): TODO = (Pair\(\[(?=v\(|\w+\.p\().*\));$", r"static \1: LazyLock<Pair<V3>> = LazyLock::new(|| \2);", code, flags=re.M)
+    code = params(code)
+    code = handed(triples(re.sub(r"\bTODO_f\.(add|sub)\(", r"f.\1(", code)))
+    code = re.sub(r"let q = v\(p\[0\] - (\w+)\.c\[0\], p\[1\] - \1\.c\[1\], p\[2\] - \1\.c\[2\]\);\s*let \[x, y, z\] = \(\1\.r\.inv\(q\)\)\.0;", r"let V3([x, y, z]) = \1.inv(p);", code)
+    for m in list(re.finditer(r"^((?:pub )?fn \w+\(.*\) -> )Vec<f64> \{\n(?:(?!\}\n).*\n)*? +(\[.*\])\n\}", code, re.M))[::-1]:  # `return x, y`
+        d = n = 0
+        for c in m[2][1:-1]:
+            d += {"(": 1, "[": 1, ")": -1, "]": -1}.get(c, 0); n += c == "," and not d
+        if n < 6 and "vec!" not in m[2] and ".." not in m[2]: code = code[:m.start()] + m[0].replace("Vec<f64>", f"[f64; {n + 1}]", 1) + code[m.end():]
+    return shapes(code.replace("= Pair([]);", "= Pair([V3::default(); 2]);"))
+
+
+def shapes(code):
+    """What was a tuple, a vector or a pair of indices in Python and is an array in Rust."""
+    for nm in set(re.findall(r"let (?:mut )?(\w+) = Pair\(\[\s*\[", code)):
+        code = re.sub(rf"let \(([^()]*)\) = {nm}\[", rf"let [\1] = {nm}[", code)
+    code = re.sub(r"&(v\([^()]*\) \* [\w.]+)(?=[,)])", r"&(\1).0", code)
+    code = re.sub(r"for _ in (\[-1\.0, 1\.0\] \{\s*let [^=]*= \w+\[)_\]", r"for sx in \1sx]", code)
+    code = re.sub(r"(let \[\w+, \w+, \w+\] = )\(0\.\.3\)(\.map\(.*\))\.collect::<Vec<_>>\(\);", r"\1[0, 1, 2]\2;", code)
+    return re.sub(r"(\w+)\[\[(\d)(?:\.0)?, (?:(\d)(?:\.0)?|(\w+)(?: as f64)?)\]\]", lambda m: f"{m[1]}.0[{m[3] or m[4]}][{m[2]}]", code)
 
 
 def by_element(src):
@@ -1913,9 +2042,9 @@ def by_element(src):
 
 
 def points(src):
-    """`A(x, y, z)` and `A(p)` of the yokai kits as `np.array`; the short name `pick` as `config.fdm_pick`."""
+    """`A(x, y, z)` and `A(p)` of the yokai kits as `np.array` (not an `A(q, H)` that lifts q); the short name `pick` as `config.fdm_pick`."""
     src = re.sub(r"^ *A = np\.(?:as)?array\n(?s:(.*))", lambda m: re.sub(r"\bA\(", "np.array(", m[1]), src, count=1, flags=re.M)
-    if re.search(r"^from detailed\.yokai_?kit import .*\bA\b|^A = lambda|^def A\(", src, re.M):
+    if re.search(r"^from detailed\.yokai_?kit import .*\bA\b|^A = lambda|^def A\((?!.*\bH\b)", src, re.M):
         src = re.sub(r"^A = lambda.*\n|^def A\(.*\n(?: .*\n)+", "", src, flags=re.M)
         raw = src.encode()
         starts = [0]
@@ -1925,6 +2054,8 @@ def points(src):
         for n in walk(ast.parse(src)):
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "A":
                 i, j = at(n.lineno, n.col_offset), at(n.end_lineno, n.end_col_offset)
+                if len(n.args) == 1 and isinstance(n.args[0], ast.Starred):  # `A(*p)`
+                    edits.append((i, at(n.args[0].value.lineno, n.args[0].value.col_offset), b"np.asarray(")); continue
                 three = len(n.args) == 3
                 edits += [(i, i + 2, b"np.array([" if three else b"np.asarray("), (j - 1, j, b"])" if three else b")")]
                 if len(n.args) == 2:  # the type
@@ -1937,6 +2068,33 @@ def points(src):
         src = re.sub(r"^( *)pick, (.+) = config\.fdm_pick, (.+)$", r"\1\2 = \3", src, flags=re.M)
         src = re.sub(r"\bpick\(", "config.fdm_pick(", src)
     return src
+
+
+def lists(code):
+    """`for x in cfg.choose(A, B)`: the two lists of literals as slices, as they may differ in length."""
+    def split(t):
+        out, d, a = [], 0, 0
+        for i, c in enumerate(t):
+            d += {"(": 1, "[": 1, ")": -1, "]": -1}.get(c, 0)
+            if c == "," and not d: out.append(t[a:i].strip()); a = i + 1
+        return [q for q in out + [t[a:].strip()] if q]
+    def either(m):
+        a, b = split(m[2]), split(m[3])
+        return m[0] if len(a) == len(b) else f"in (if {m[1]} {{ &[{m[2]}][..] }} else {{ &[{m[3]}] }}).iter().copied()"
+    code = re.sub(r"in \(if ([^{}]*) \{ \[([^{}]*)\] \} else \{ \[([^{}]*)\] \}\)\s*\.(?:iter\(\)\.copied|into_iter)\(\)", either, code)
+    at = 0
+    while m := re.search(r"\bin cfg\.choose\(", code[at:]):
+        i = e = at + m.end()
+        d = 1
+        while d: d += {"(": 1, "[": 1, ")": -1, "]": -1}.get(code[e], 0); e += 1
+        at = i
+        two = [re.sub(r"^v\((.*)\)$", r"[\1]", q, flags=re.S) if q != "()" else "[]" for q in split(code[i:e - 1])]
+        if len(two) != 2 or any(q[0] != "[" for q in two): continue
+        tail = re.match(r"\.into_iter\(\)", code[e:])
+        a, b = (split(q[1:-1]) for q in two)
+        new = f"[{', '.join(a)}], [{', '.join(b)}])" if len(a) == len(b) else f"&[{', '.join(a)}][..], &[{', '.join(b)}]).iter().copied()"
+        code = code[:i] + new + code[e + (tail.end() if tail and len(a) != len(b) else 0):]
+    return code
 
 
 def pushes(src):
@@ -1953,9 +2111,160 @@ def pushes(src):
     return re.sub(r"^ +\w+ = lambda p, k: ops\.append\(.*\n", "", src, flags=re.M)
 
 
+def components(src):
+    """`tuple(p[k] + R[k, 1] * x for k in range(3))` as the sum of vectors it is; `def flap(u, v, p=p)` without the `p=p`."""
+    raw = src.encode()
+    starts = [0]
+    for l in src.split("\n"): starts.append(starts[-1] + len(l.encode()) + 1)
+    at = lambda n: (starts[n.lineno - 1] + n.col_offset, starts[n.end_lineno - 1] + n.end_col_offset)
+    edits = []
+
+    class Whole(ast.NodeTransformer):
+        def __init__(self, k): self.k = k
+
+        def visit_Subscript(self, n):
+            i = n.slice
+            if isinstance(i, ast.Name) and i.id == self.k:
+                return ast.parse(f"np.array([{ast.unparse(n.value)[1:-1]}])", mode="eval").body if isinstance(n.value, (ast.Tuple, ast.List)) else n.value
+            if isinstance(i, ast.Tuple) and len(i.elts) == 2 and isinstance(i.elts[0], ast.Name) and i.elts[0].id == self.k:
+                return ast.parse(f"{ast.unparse(n.value)}[:, {ast.unparse(i.elts[1])}]", mode="eval").body
+            return self.generic_visit(n)
+
+        def visit_IfExp(self, n):  # `-h if k == 2 else 0`: one component only
+            t = n.test
+            if isinstance(t, ast.Compare) and ast.unparse(t.left) == self.k and isinstance(t.ops[0], ast.Eq) and ast.unparse(n.orelse) in ("0", "0.0") and not uses(n.body, self.k):
+                q = ["0.0"] * 3; q[t.comparators[0].value] = ast.unparse(n.body)
+                return ast.parse(f"np.array([{', '.join(q)}])", mode="eval").body
+            return self.generic_visit(n)
+
+    def terms(n): return terms(n.left) + terms(n.right) if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub)) else [n]
+    uses = lambda n, k: any(isinstance(q, ast.Name) and q.id == k for q in ast.walk(n))
+
+    def scan(n, inside):
+        for c in ast.iter_child_nodes(n): scan(c, inside or isinstance(n, ast.FunctionDef))
+        gen = None
+        if isinstance(n, ast.Call) and len(n.args) == 1 and ast.unparse(n.func) in ("tuple", "np.array", "np.asarray", "list"): gen = n.args[0]
+        if isinstance(n, ast.Return) and isinstance(n.value, ast.ListComp) and inside: gen = n = n.value
+        if isinstance(gen, (ast.GeneratorExp, ast.ListComp)) and len(gen.generators) == 1:
+            g = gen.generators[0]
+            if ast.unparse(g.iter) == "range(3)" and isinstance(g.target, ast.Name) and not g.ifs and all(uses(t, g.target.id) for t in terms(gen.elt)):
+                e = Whole(g.target.id).visit(ast.parse(ast.unparse(gen.elt), mode="eval").body)
+                if not uses(e, g.target.id): edits.append((*at(n), f"({ast.unparse(e)})".encode()))
+        if isinstance(n, ast.FunctionDef) and inside and n.args.defaults and [a.arg for a in n.args.args[:3]] != ["X", "Y", "Z"]:
+            a, d = n.args.args, n.args.defaults
+            keep = len(a) - len(d)
+            if all(isinstance(q, ast.Name) and q.id == b.arg for b, q in zip(a[keep:], d)):
+                i, j = (at(a[keep - 1])[1] if keep else at(a[0])[0]), at(d[-1])[1]
+                edits.append((i, j, b""))
+    scan(ast.parse(src), False)
+    done = len(raw) + 1
+    for a, b, t in sorted(edits, reverse=True):
+        if b <= done: raw = raw[:a] + t + raw[b:]; done = a
+    return raw.decode()
+
+
+def triples(code):
+    """`for a, b, c in zip(x, y, z)`: Rust pairs the pairs."""
+    for m in list(re.finditer(r"\.zip\(", code))[::-1]:
+        def close(i):
+            d = 1
+            while d: d += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(code[i], 0); i += 1
+            return i
+        i = close(m.end())
+        if not code.startswith(".zip(", i): continue
+        i = close(i + 5)
+        name = r"((?:\x01\d+\x02)?\w+)"
+        q = re.compile(rf"\.map\((?:move )?\|\({name}, {name}, {name}\)\|").match(code, i)
+        if not q and re.match(r" \{", code[i:]):
+            q = ([None] + [q for q in re.finditer(rf"for \({name}, {name}, {name}\) in ", code[:m.start()]) if "\n" not in code[q.end():m.start()]])[-1]
+        if q: code = code[:q.start()] + q[0].replace(f"({q[1]}, {q[2]}, ", f"(({q[1]}, {q[2]}), ") + code[q.end():]
+    return code
+
+
+def params(code):
+    """What a closure's parameters are used for: a count is usize, a list written in the call is a slice."""
+    def args(i):
+        out, d, a = [], 0, i
+        while d >= 0:
+            c = code[i]
+            d += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(c, 0)
+            if d < 0 or c == "," and not d: out.append((a, i)); a = i + 1
+            i += 1
+        return [(a, b) for a, b in out if code[a:b].strip()]
+    at = 0
+    while m := re.compile(r"let (?:\x01\d+\x02)?(\w+) = \|([^|]*)\| ?").search(code, at):
+        at = m.end()
+        stop = code.find("\n}\n", at)
+        i, d = at, 0
+        while d or code[i] != ";": d += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(code[i], 0); i += 1
+        body, end = code[at:i], i
+        ps, count = [q.strip() for q in re.split(r",(?![^()]*\))", m[2])], set()
+        for j, q in enumerate(ps):
+            n, _, t = q.partition(": ")
+            if t == "f64" and re.search(rf"\blimb\([^;]*, {n},?\s*\)|0\.\.{n}\b", body):
+                count.add(j); ps[j] = f"{n}: usize"
+                body = re.sub(rf"(/ |\(){n}(?= - 1\.0| [-+*/]|[;),])(?!,?\s*\)*[,;]?\s*0\.\d)", rf"\1{n} as f64", body) if re.search(rf"/ \(?{n}\b", body) else body
+        slices = {j for j, q in enumerate(ps) if ": &[" in q}
+        if not count and not slices: continue
+        edits = []
+        for c in re.compile(rf"(?<![\w.]){m[1]}\(").finditer(code, end, stop if stop > 0 else len(code)):
+            for j, (a, b) in enumerate(args(c.end())):
+                t = code[a:b]
+                if j in slices: t = re.sub(r"^(\s*)vec!\[", r"\1&[", t)
+                if j in count: t = re.sub(r"\bcfg\.pick\((\d+)\.0, (\d+)\.0\)", r"cfg.choose(\1, \2)", re.sub(r"^(\s*)(\d+)\.0(\s*)$", r"\1\2\3", t)).replace(" as f64", "")
+                if t != code[a:b]: edits.append((a, b, t))
+        for a, b, t in edits[::-1]: code = code[:a] + t + code[b:]
+        code = code[:m.start()] + m[0].replace(m[2], ", ".join(ps)) + body + code[end:]
+    return code
+
+
+def handed(code):
+    """Closures that change the field or draw numbers take the field and the generator as parameters."""
+    def close(i, stop):
+        d = 0
+        while i < len(code):
+            c = code[i]
+            d += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(c, 0)
+            if d < 0 or not d and c in stop: return i
+            i += 1
+        return i
+    at = 0
+    while m := re.compile(r"let (?:\x01\d+\x02)?(?:mut )?(\w+) = \|([^|]*)\| ?").search(code, at):
+        at = m.end()
+        end = close(m.end(), ";")
+        body = code[m.end():end]
+        take = [(n, t) for n, t, r in (("f", "&mut Field", r"(?<![\w.])f\.(?:add|sub|apply_ops)\(|\((?:cfg, )?f,"), ("rng", "&mut Rng", r"(?<![\w.])rng\.|\brng[,)]"))
+                if re.search(r, body) and not re.search(rf"\b{n}:", m[2]) and not re.search(rf"let mut {n}\b", body)]
+        if not take: continue
+        fn = code.rfind("\nfn ", 0, m.start()); fn = max(fn, code.rfind("\npub fn ", 0, m.start()))
+        stop = code.find("\n}\n", end)
+        head = code[fn:m.start()]
+        give = ", ".join(n if re.search(rf"\b{n}: &mut", head) else f"&mut {n}" for n, _ in take)
+        tail = re.sub(rf"(?<![\w.]){m[1]}\((\)?)", lambda q: f"{m[1]}({give}" + (")" if q[1] else ", "), code[end:stop])
+        code = code[:m.start()] + f"let {m[1]} = |{', '.join([f'{n}: {t}' for n, t in take] + ([m[2]] if m[2].strip() else []))}| " + body + tail + code[stop:]
+    return code
+
+
 def norm(src):
     """The ends of build() in fewer words: one name for "without the crumbs" and "the largest piece", grid radii in place."""
-    src = re.sub(r"\b([XY])\[:, :, :1\]", r"\1", pushes(points(src)))
+    # the end that `yokai_kit.merge` and `finish` were taken from
+    end = re.compile(r"(?:    # .*trim.*\n)?    X, Y, Z = f\.grid\(\)\n    \w+ = np\.(?:sqrt\(X \*\* 2 \+ Y \*\* 2\)|hypot\(X, Y\))\n    f\.d = np\.maximum\(f\.d, -0\.55 - .*\n"
+                     r"    f\.d = smax\(f\.d, \w+ - \(R_top - 0\.12 \+ \(R - R_top\) \* np\.clip\(\(Z - 0\.4\) / 2\.0, 0, 1\)\), 0\.12\).*\n    f\.fill_voids\(\)\n"
+                     r"    m = bevel_base\(META\[\"diam\"\]\) \+ f\.to_manifold\(\)\.translate\(\(0, 0, H\)\)\n((?:.*\n)*?)    parts = m\.decompose\(\)\n    if len\(parts\) > 1:\n(?: {8}.*\n)+((?:    HEAD_TOP.*\n)?)    return m\.simplify\(config\.vox\(0\.006\)\)")
+    if end.search(src):
+        src = end.sub(r'\1\2    return finish(f, META["diam"])', src)
+        src = re.sub(r"    (\w+) = \(slice\(None\), slice\(None\), slice\(0, (\w+)\.d\.shape\[2\]\)\)\n    f\.d\[\1\] = -smax\(-f\.d\[\1\], -\2\.d, ([\d.]+)\).*\n", r"    merge(f, \2, \3)\n", src)
+        src = src.replace("import numpy as np\n", "import numpy as np\nfrom detailed.yokai_kit import finish, merge\n", 1)
+    for m in re.finditer(r"^def (_\w+)\(L, X, Y, Z\):\n    q = \(X - L\.c\[0\], Y - L\.c\[1\], Z - L\.c\[2\]\)\n    return .*\n+", src, re.M):
+        src = re.sub(rf"\b{m[1]}\(", "_unlocal(", src.replace(m[0], ""))
+    src = re.sub(r"^( +)(\w+) = np\.stack\(\[X - (\w+)\.c\[0\], Y - \3\.c\[1\], Z - \3\.c\[2\]\], -1\) @ \3\.R\n +(\w+), (\w+), (\w+) = \2\[\.\.\., 0\], \2\[\.\.\., 1\], \2\[\.\.\., 2\]\n",
+                 r"\1\4, \5, \6 = _unlocal(\3, X, Y, Z)\n", src, flags=re.M)
+    # the point in a frame, written out: `[M[0, i] * (X - L.c[0]) + ... for i in range(3)]`
+    src = re.sub(r"[\[(](\w+(?:\.R)?)\[0, i\] \* \(X - (\w+)\.c\[0\]\) \+ \1\[1, i\] \* \(Y - \2\.c\[1\]\) \+ \1\[2, i\] \* \(Z - \2\.c\[2\]\) for i in (?:range\(3\)|\(0, 1, 2\))[\])]",
+                 r"_unlocal(\2, X, Y, Z)", src)
+    src = re.sub(r"^ +del \w+\n", "", src, flags=re.M)
+    src = re.sub(r"\bTri\(\*t, ", "Tri(t[0], t[1], t[2], ", src)
+    src = re.sub(r"\b([XY])\[:, :, :1\]", r"\1", pushes(points(src))).replace("[..., None]", "")
     src = re.sub(r"    (\w+) = f\.to_manifold\(\)\n    parts = \1\.decompose\(\)\n    if len\(parts\) > 1:\n(?:        print\(.*\n)?"
                  r"        (\w+) = \[p for p in parts if p\.volume\(\) > ([\d.]+)\]\n        \1 = \2\[0\]\n        for \w+ in \2\[1:\]:\n            .*\n",
                  r"    \1 = _over(f.to_manifold(), \3)\n", src)
@@ -1964,6 +2273,19 @@ def norm(src):
     src = re.sub(r"^( *)(\w+)\.d ([-+])= (.*?)( *#.*)?$", r"\1\2.d = \2.d \3 (\4)\5", src, flags=re.M)
     src = re.sub(r"^( *)(\w+)\.d\[\2\.d == 0\] = (\S+)$", r"\1\2.d = np.where(\2.d == 0.0, \3, \2.d)", src, flags=re.M)
     src = src.replace(".tolist()", "")
+    for m in list(re.finditer(r"^ +(\w+), (\w+) = (\w+)\.derivative\(\), (\w+)\.derivative\(\)\n", src, re.M)):
+        src = src.replace(m[0], "")
+        for d, p in ((m[1], m[3]), (m[2], m[4])): src = re.sub(rf"\b{d}\(([^()]*)\)", rf"{p}(\1, 1)", src)
+    src = re.sub(r"np\.(?:concatenate\(\[\[0(?:\.0)?\], |r_\[0(?:\.0)?, )np\.cumsum\(np\.linalg\.norm\(np\.diff\((?:np\.(?:as)?array\()?([\w.]+)\)?, axis=0\), axis=1\)\)(?:\]\)|\])", r"_arclen(\1)", src)
+    src = re.sub(r"np\.concatenate\(\[\[0\], np\.cumsum\(\[np\.linalg\.norm\(b - a\) for a, b in zip\((\w+)\[:-1\], \1\[1:\]\)\]\)\]\)", r"_arclen(\1)", src)
+    src = re.sub(r"\btuple\(float\((\w+)\) for \1 in ([^\n]+?\))\)(?= for |\n|,|\])", r"\2", src)
+    src = re.sub(r"\b(?:np\.array|np\.asarray|A)\(\[float\((\w+)\) for \1 in ([^\n\]]+)\]\)", r"\2", src)
+    src = re.sub(r"np\.stack\((frame\(.*?\)), 1\)", r"\1", src)
+    for q in re.findall(r"^    ([A-Z]) = (\w+)\.ell$", src, re.M):  # a short name of a method
+        src = re.sub(rf"^    {q[0]} = {q[1]}\.ell\n((?:    .*\n|\n)*)", lambda m: re.sub(rf"\b{q[0]}\(", f"{q[1]}.ell(", m[1]), src, flags=re.M)
+    src = re.sub(r"base_dims\(D\)", 'base_dims(META["diam"])', src)
+    src = re.sub(r"\bnp\.round\(([^(),]+)\)", r"round(\1)", src)
+    src = re.sub(r"^ +X, Y(?:, Z)? = np\.broadcast_arrays\(X, Y(?:, Z)?\)\n", "", src, flags=re.M)
     src = re.sub(r"np\.stack\(list\(frame\((.+?)\)\[:2\]\) \+ \[\1\], 1\)", r"frame_matrix(\1)", src)
     src = re.sub(r"^ +X, Y, Z = np\.broadcast_arrays\(X, Y, Z\)\n", "", src, flags=re.M)
     src = re.sub(r"np\.broadcast_to\((\w+), \w+\.d\.shape\)", r"\1", src)
@@ -2013,7 +2335,10 @@ def norm(src):
 
 
 def translate(src, key):
-    src = norm(src)
+    src = components(norm(src))
+    for n in ast.parse(src).body:  # `_timber(f, *STAKE, 1.0)`
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and isinstance(n.value, (ast.Tuple, ast.List)):
+            src = re.sub(rf"\*{n.targets[0].id}\b", ", ".join(f"{n.targets[0].id}[{i}]" for i in range(len(n.value.elts))), src)
     Tr2.envs = {}
     Tr2.undead_rf = bool(re.search(r"from detailed\.undead import [^)\n]*(\n[^)\n]*)*\brf\b", src))
     Tr2(src, key).module()  # the first pass finds the types of names that are used before their statement
