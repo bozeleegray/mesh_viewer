@@ -1,12 +1,21 @@
+pub mod aarakocra;
 pub mod aasimar;
 pub mod air_genasi;
 pub mod astral_elf;
 pub mod autognome;
+pub mod avian;
+pub mod bariaur;
 pub mod beast;
+pub mod beasthead;
+pub mod boggart;
+pub mod bugbear;
+pub mod centaur;
 pub mod changeling;
 pub mod deep_gnome;
 pub mod dhampir;
+pub mod duergar;
 pub mod duskling;
+pub mod dwarf;
 pub mod earth_genasi;
 pub mod eladrin;
 pub mod elemental;
@@ -19,6 +28,7 @@ pub mod giff;
 pub mod githyanki;
 pub mod githzerai;
 pub mod gnome;
+pub mod goblin;
 pub mod goliath;
 pub mod grung;
 pub mod half_elf;
@@ -26,19 +36,28 @@ pub mod half_orc;
 pub mod halfling;
 pub mod harengon;
 pub mod hexblood;
+pub mod hobgoblin;
 pub mod human;
 pub mod kalashtar;
 pub mod kender;
+pub mod kenku;
 pub mod kithkin;
+pub mod leonin;
 pub mod locathah;
 pub mod loxodon;
+pub mod lupin;
+pub mod minotaur;
+pub mod orc;
+pub mod owlin;
 pub mod plasmoid;
 pub mod reborn;
 pub mod rimekin;
+pub mod satyr;
 pub mod sea_elf;
 pub mod shadar_kai;
 pub mod shifter;
 pub mod simic_hybrid;
+pub mod taur;
 pub mod thri_kreen;
 pub mod tortle;
 pub mod triton;
@@ -99,4 +118,20 @@ pub const ALL: &[&Race] = &[
     &locathah::RACE,
     &tortle::RACE,
     &harengon::RACE,
+    &aarakocra::RACE,
+    &owlin::RACE,
+    &kenku::RACE,
+    &hobgoblin::RACE,
+    &centaur::RACE,
+    &bariaur::RACE,
+    &boggart::RACE,
+    &goblin::RACE,
+    &bugbear::RACE,
+    &duergar::RACE,
+    &dwarf::RACE,
+    &minotaur::RACE,
+    &orc::RACE,
+    &leonin::RACE,
+    &satyr::RACE,
+    &lupin::RACE,
 ];

@@ -13,7 +13,7 @@ use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
 
 /// Places on the head: roots of the forelock, the curves of the horns, the nose and the poll.
-struct Marks {
+pub struct Marks {
     curls: Vec<V3>,
     horns: Vec<[V3; 3]>,
     nose: V3,
@@ -21,7 +21,7 @@ struct Marks {
 }
 
 /// Bull head facing local -Y. Returns (body ops, detail ops, marks).
-fn bull_head_ops(cfg: &Cfg, c: V3, rrr: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks) {
+pub fn bull_head_ops(cfg: &Cfg, c: V3, rrr: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Marks) {
     let cc = c;
     // short, blunt muzzle
     let sq = |q: V3| v(q[0], if q[1] > -1.5 { q[1] } else { -1.5 + (q[1] + 1.5) * 0.68 }, q[2]);
@@ -115,7 +115,7 @@ fn oval_horn_ops(cfg: &Cfg, h0: V3, h1: V3, h2: V3, r0: f64, up: V3, flat: f64, 
 }
 
 /// Shaggy fetlock over a cloven hoof standing on the ground plane g. Returns (ops, det).
-fn hoof_ops(cfg: &Cfg, ankle: V3, fwd: V3, g: f64, s: f64) -> [Vec<Op>; 2] {
+pub fn hoof_ops(cfg: &Cfg, ankle: V3, fwd: V3, g: f64, s: f64) -> [Vec<Op>; 2] {
     let a = ankle;
     let f = v(fwd[0], fwd[1], 0.0).unit();
     let sd = f.cross(UP);

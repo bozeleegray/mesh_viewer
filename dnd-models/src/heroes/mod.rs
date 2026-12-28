@@ -51,6 +51,8 @@ pub struct Race {
     pub skull: (V3, V3),
     /// Claws, webs or fur on a gripping hand (center, axis of the haft, back of the hand).
     pub hand_detail: HandDetail,
+    /// Scale of the animal body of a taur, whose withers carry the humanoid half (`races/taur.rs`).
+    pub taur: Option<f64>,
     pub kit: fn() -> Box<dyn RaceKit>,
 }
 
@@ -65,6 +67,7 @@ impl Race {
             headgear: &["helm", "skullcap", "hood", "hat", "cap", "circlet", "goggles", "none"],
             skull: (v(0.0, 0.3, 0.2), v(1.85, 2.2, 2.15)),
             hand_detail: |_, _, _, _, _, _| Ok(()),
+            taur: None,
             kit,
         }
     }
@@ -72,6 +75,10 @@ impl Race {
 
 /// The parts of a race. A kit lives for one build and keeps what later parts need to know of earlier ones.
 pub trait RaceKit {
+    /// Skin that goes with the body of the class, such as the animal body of a taur.
+    fn body_ops(&mut self, _cfg: &Cfg, _hero: &Hero) -> Vec<Op> {
+        Vec::new()
+    }
     /// Body ops, detail ops and frame of the head under this kind of headgear.
     fn head(&mut self, cfg: &Cfg, hero: &Hero, cover: &str) -> (Vec<Op>, Vec<Op>, Local);
     /// Fur, scales and hair on the finished head.
@@ -170,7 +177,8 @@ pub fn build(race: &'static Race, class: &'static Class, cfg: &Cfg) -> Result<Bu
     let mut hero = Hero::new(race, class, seed);
     let (mut rk, mut ck) = ((race.kit)(), (class.kit)());
     ck.setup(cfg, &mut hero)?;
-    let (body, detail) = ck.body_ops(cfg, &hero);
+    let (mut body, detail) = ck.body_ops(cfg, &hero);
+    body.extend(rk.body_ops(cfg, &hero));
     let (head, head_detail, p) = rk.head(cfg, &hero, hero.cover);
     let garments = ck.prims(cfg, &hero);
 

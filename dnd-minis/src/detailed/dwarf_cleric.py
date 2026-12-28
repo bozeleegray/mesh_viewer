@@ -39,16 +39,14 @@ import math
 
 import numpy as np
 
-from detailed.biped import lerp, tube
-from detailed.blacksmith import plait
+from detailed.biped import tube
 from detailed.canine import _basis, _n
 from detailed.folk import Torus
-from detailed.goblin import texture
 from detailed.human import surface_ring
 from detailed.tailor import ridge_line
 from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Box, Cone, Ellipsoid, Sphere
+from detailkit.sdf import Box, Cone, Ellipsoid
 
 META = {"name": "Dwarf Cleric", "diam": 25.0, "size": "M", "height": 23.0, "color": (138, 130, 120)}
 TAGS = {"category": "hero", "race": "dwarf", "creature_type": "humanoid", "role": "cleric", "weapons": ["mace"],
@@ -62,91 +60,6 @@ def build():
 
 
 # used by other figures
-def face_features(f, J, P):
-    """Dwarven features on the naturalistic head: broad fleshy nose, heavy brow, strand-drawn brows, cheeks."""
-    hs, Rh = J["hs"], J["Rh"]
-    rf = config.r_feature
-    E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * hs, Rh)
-    f.add(Cone(P((0, -2.2, 0.15)), P((0, -2.62, -0.7)), 0.24 * hs, 0.33 * hs), k=0.12)  # broad nose bridge
-    f.add(Sphere(P((0, -2.66, -0.8)), 0.36 * hs), k=0.12)  # fleshy tip
-    f.add(E((0, -1.98, 0.47), (1.32, 0.36, 0.28)), k=0.22)  # heavy brow
-    for sx in (-1, 1):
-        f.add(E((sx * 0.36, -2.42, -0.9), (0.26, 0.25, 0.2)), k=0.08)  # nostril wings
-        f.add(E((sx * 1.05, -1.72, -0.62), (0.45, 0.38, 0.34)), k=0.3)  # cheeks
-        for j in range(6):  # bushy brows: fine strands swept up and out
-            x0 = 0.2 + 0.17 * j
-            b0 = P((sx * x0, -2.24 + 0.04 * j, 0.42 + 0.02 * j))
-            b1 = P((sx * (x0 + 0.4), -2.18 + 0.07 * j, 0.6 + 0.05 * j))
-            f.add(Cone(b0, b1, rf(0.12 * hs), rf(0.08 * hs)), k=0.04)
-    if not config.FDM:
-        for sx in (-1, 1):  # a single line of concentration between the brows
-            f.sub(Cone(P((sx * 0.12, -2.42, 0.36)), P((sx * 0.05, -2.42, 0.7)), 0.045 * hs), k=0.03)
-
-
-def beard_and_plaits(f, J, P, z_end, spread, seed):
-    """Flowing beard over the cheeks and jaw (strand grooves, combed texture), a parted drooping moustache, and
-    two three-strand plaits from the beard's point down the chest to z_end, `spread` (mm) either side."""
-    hs, Rh, Rc, s = J["hs"], J["Rh"], J["Rc"], J["s"]
-    rf = config.r_feature
-    E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * hs, Rh)
-    fwd_c = Rc @ np.array([0, -1.0, 0])
-    f.add(E((0, -1.55, -1.95), (1.75, 0.98, 1.05)), k=0.4)
-    f.add(E((0, -1.8, -2.9), (1.5, 0.88, 1.2)), k=0.45)  # flowing down under the chin
-    f.add(E((0, -1.8, -3.8), (1.15, 0.7, 0.9)), k=0.4)
-    for sx in (-1, 1):
-        f.add(E((sx * 1.32, -1.05, -1.35), (0.56, 0.82, 1.08)), k=0.35)  # over the cheeks, joining the sideburns
-        f.add(E((sx * 1.62, -0.2, -0.6), (0.36, 0.56, 0.86)), k=0.3)  # sideburn
-    for sx in (-1, 1):  # moustache drooping round the mouth into the beard
-        a0, a1, a2 = P((sx * 0.08, -2.64, -1.2)), P((sx * 0.78, -2.5, -1.45)), P((sx * 1.05, -2.32, -2.25))
-        f.add(Cone(a0, a1, 0.31 * hs, 0.27 * hs), k=0.1)
-        f.add(Cone(a1, a2, 0.27 * hs, rf(0.15 * hs)), k=0.08)
-        if not config.FDM:
-            for off in (-0.08, 0.1):
-                f.sub(Cone(lerp(a0, a1, 0.2) + Rh @ np.array([0, -0.22, off]) * hs,
-                           a2 + Rh @ np.array([0, -0.15, off]) * hs, 0.045 * hs), k=0.02)
-    if not config.FDM:
-        f.sub(Cone(P((0, -2.9, -1.05)), P((0, -2.88, -1.35)), 0.05 * hs), k=0.02)  # parting under the nose
-        f.sub(Cone(P((0, -2.5, -3.5)), P((0, -2.35, -4.5)), 0.07 * hs), k=0.04)  # fork of the beard point
-        rng = np.random.default_rng(seed + 11)
-        for x in np.linspace(-1.8, 1.8, 19):  # strand grooves combed down the beard
-            pts = []
-            z0 = -1.55 if abs(x) < 0.65 else -0.9 - 0.35 * (1.8 - abs(x))
-            for z in np.linspace(z0, -4.5, 10):
-                xx = x * (1.0 - 0.45 * (z0 - z) / 3.2) + rng.uniform(-0.04, 0.04)
-                q = f.surface_point(P((xx, -0.6, z)), Rh @ _n(np.array([xx * 0.35, -1.0, 0])), t_max=5.0)
-                if q is not None:
-                    pts.append(q)
-            for a_, b_ in zip(pts[:-1], pts[1:]):
-                if np.linalg.norm(b_ - a_) < 0.9:
-                    f.sub(Cone(a_, b_, 0.06), k=0.03)
-        C = J["head"]
-
-        def where(X):
-            ql = (X - C) @ Rh / hs
-            return (ql[:, 1] < -0.3) & (ql[:, 2] < -1.7) & (ql[:, 2] > -4.7) & (np.abs(ql[:, 0]) < 1.8 + 0.2 * (ql[:, 2] + 1.7))
-        texture(f, where, 0.05, 0.12, seed + 6, stretch=(1.4, 1.4, 0.4), band=0.25)
-    rb = config.fdm_pick(0.68, 0.8)
-    fwd_h = _n(fwd_c * np.array([1, 1, 0]))
-    side_h = _n(np.cross((0, 0, 1.0), fwd_h)) * -1.0  # +x side of the figure
-    ends = []
-    for sx in (-1, 1):
-        start = np.array(P((sx * 0.85, -1.85, -3.3)))
-        pts = [start]
-        for t_ in np.linspace(0.25, 1.0, 5):
-            z = start[2] + (z_end - start[2]) * t_
-            o = np.array([J["chest"][0], J["chest"][1], z]) + side_h * sx * (0.9 + (spread - 0.9) * min(1.0, t_ * 1.6))
-            q = f.surface_point(o, fwd_h, t_max=8.0)
-            if q is not None and q[2] < pts[-1][2] - 0.05:
-                pts.append(q + fwd_h * (rb * 0.6))
-        plait(f, pts, rb, fwd_h, seed + sx)
-        for z_band in (0.3, 0.8):  # two-band metal rings
-            q = lerp(pts[0], pts[-1], z_band)
-            ax = _n(pts[-1] - pts[0])
-            for o_ in (-0.18, 0.18):
-                f.add(Torus(q + ax * o_, ax, rb * 0.62, config.fdm_pick(0.18, 0.42)), k=0.04)
-        f.add(Sphere(pts[-1] - _n(pts[-1] - pts[-2]) * 0.0 + np.array([0, 0, -0.25]), rb * 0.55), k=0.15)  # tuft
-        ends.append(pts[-1])
-    return ends
 
 
 def cuirass(f, J):
