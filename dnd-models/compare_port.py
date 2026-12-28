@@ -6,7 +6,8 @@
 
 Builds MODULE[:FUNCTION] (default function: build) from the working tree and from the revision --rev, which must still
 hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
-and lists the largest differences."""
+and lists the largest differences. It also lists the places where the surfaces are farther than 0.25 mm apart: 1 % of a
+figure with a large base can hide a missing limb. These are no failure by themselves, but each needs an explanation."""
 import argparse
 import io
 import os
@@ -35,6 +36,33 @@ def start(src, a, out):
     env = {**os.environ, "PYTHONPATH": src, "PYTHONDONTWRITEBYTECODE": "1"}
     return subprocess.Popen([sys.executable, "-c", CHILD, module, function or "build", out, "draft" if a.draft else "print",
                              str(int(a.fdm))], cwd=src, env=env, stdout=subprocess.DEVNULL)
+
+
+def far(old, new, n=200000, limit=0.25):
+    """Places of one surface farther than the limit from the other, largest first: (points, greatest distance, center, whose)."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(0)
+
+    def points(m):
+        q = m.to_mesh()
+        a, b, c = np.moveaxis(np.asarray(q.vert_properties)[:, :3].astype(float)[np.asarray(q.tri_verts)], 1, 0)
+        area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+        i = rng.choice(len(a), n, p=area / area.sum())
+        r, t = np.sqrt(rng.random(n))[:, None], rng.random(n)[:, None]
+        return a[i] * (1 - r) + b[i] * r * (1 - t) + c[i] * r * t, area.sum() / 2
+    (p, area), (q, _) = points(old), points(new)
+    out, gap = [], 2.5 * (area / n) ** 0.5  # points are sparse on a large figure
+    for whose, x, y in (("original", p, q), ("port", q, p)):
+        d = cKDTree(y).query(x, workers=2)[0]
+        left = list(np.nonzero(d > limit + gap)[0])
+        while left:  # the farthest point and those within 2 mm of it
+            top = max(left, key=lambda i: d[i])
+            near = {i for i in left if np.linalg.norm(x[i] - x[top]) < 2.0}
+            out.append((len(near), d[top], x[top], whose))
+            left = [i for i in left if i not in near]
+            if len(out) > 60: break
+    return sorted(out, key=lambda t: -t[0] * t[1])
 
 
 def main():
@@ -67,6 +95,10 @@ def main():
         bad |= wrong
         print(f"{name}: triangles {old.num_tri()} -> {new.num_tri()}, volume {old.volume():.2f} -> {new.volume():.2f} mm3, "
               f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %")
+        places = far(old, new)
+        if places:
+            print(f"  surfaces apart at {len(places)} places: " + "; ".join(
+                f"{d:.2f} mm at " + " ".join(f"{t:.1f}" for t in c) + f" ({k} points, only in the {w})" for k, d, c, w in places[:6]))
         parts = [(q.volume(), where, q.bounding_box()) for where, m in only.items() for q in m.decompose()] if wrong else []
         for volume, where, b in sorted(parts, reverse=True)[:8]:  # where to look for the mistake
             print(f"  only in the {where}: {volume:.2f} mm3 at " + " ".join(f"{x:.1f}..{y:.1f}" for x, y in zip(b[:3], b[3:])))

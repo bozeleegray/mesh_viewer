@@ -204,8 +204,9 @@ def check(a):
             compare = [sys.executable, os.path.join(HERE, "compare_port.py"), "detailed." + k, "--rev", a.rev]
             cmd = {"resin print": compare, "FDM draft": compare + ["--draft", "--fdm"], "validation": [sys.executable, "build_detail.py", roster_key(k)]}[what]
             r = subprocess.run(cmd, cwd=SRC, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-            last = [x for x in r.stdout.strip().splitlines() if not x.startswith("FAILED")][-1:] or ["no output"]
-            print(f"{'FAIL' if r.returncode else 'ok  '} {k}, {what}: {last[0][:700 if r.returncode else 260]}", flush=True)
+            lines = [x.strip() for x in r.stdout.strip().splitlines() if not x.startswith("FAILED")]
+            last = [" | ".join(lines)] if what != "validation" and lines and not lines[-1].startswith("a build failed") else lines[-1:] or ["no output"]
+            print(f"{'FAIL' if r.returncode else 'ok  '} {k}, {what}: {last[0][:1500 if what != 'validation' else 700 if r.returncode else 260]}", flush=True)
             return r.returncode
 
         with ThreadPoolExecutor(a.jobs) as pool:
