@@ -32,8 +32,9 @@ To start it without a terminal window:
   background color, light and ambient levels; X-ray with opacity slider; show
   all / transparent only / opaque only; explode slider. Per part: show/hide, solo, color,
   opacity, and X/Y/Z offset to move it out of the way.
-* **Top bar.** File menu (open folder, open file, recent folders, rescan), View menu (panels,
-  camera presets, and **Theme**: Tavern, Underdark, Feywild, Frostfell, Avernus, or Basic, egui's own look), help, and the current model's name, part count and triangle count.
+* **Top bar.** File menu (open folder, open file, recent folders, rescan), View menu (panels, camera
+  presets, and **Theme**: Tavern, Underdark, Feywild, Frostfell, Avernus, or Basic, which is egui's
+  own look), help, and the current model's name, part count and triangle count.
 
 Models load on a background thread, so the window stays responsive with large files. When
 you step through the list faster than files load, the skipped files are never parsed.

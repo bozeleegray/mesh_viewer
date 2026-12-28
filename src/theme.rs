@@ -83,7 +83,7 @@ pub static LOOKS: [Look; 6] = [
         key: "underdark",
         name: "Underdark",
         hint: "Violet stone and glowing fungus",
-        rounding: 6.0,
+        rounding: 4.0,
         plain: false,
         ink: Color32::from_rgb(11, 9, 20),
         panel: Color32::from_rgb(24, 20, 38),
@@ -110,7 +110,7 @@ pub static LOOKS: [Look; 6] = [
         key: "feywild",
         name: "Feywild",
         hint: "Moss, bark and spring blossom",
-        rounding: 8.0,
+        rounding: 4.0,
         plain: false,
         ink: Color32::from_rgb(10, 18, 12),
         panel: Color32::from_rgb(21, 34, 24),
@@ -269,10 +269,15 @@ pub fn install(ctx: &egui::Context, key: &str) {
     // egui's own fonts stay behind these for symbols.
     let body = fonts.families.entry(FontFamily::Proportional).or_default();
     let mut heads = body.clone();
-    if !look.plain {
+    if look.plain {
+        body.push("body".into()); // for the arrows, which egui's fonts lack
+        heads.push("body".into());
+    } else {
         body.insert(0, "body".into());
         heads.splice(0..0, ["display".to_string(), "body".to_string()]);
-        fonts.font_data.insert("body".into(), FontData::from_static(include_bytes!("../assets/fonts/AlegreyaSans-Medium.ttf")));
+    }
+    fonts.font_data.insert("body".into(), FontData::from_static(include_bytes!("../assets/fonts/AlegreyaSans-Medium.ttf")));
+    if !look.plain {
         fonts.font_data.insert("display".into(), FontData::from_static(include_bytes!("../assets/fonts/Cinzel-Bold.ttf")));
     }
     fonts.families.insert(display(), heads);
