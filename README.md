@@ -200,7 +200,7 @@ given) into `dnd/catalog.sqlite`. Issue numbers in sources written before the mo
 repository; the issues moved here name their old number. Pillow with WebP support is needed to shrink
 the previews (`PYTHON=<interpreter>` picks one); without it the file grows several times larger. Adding `--check`
 (`tools/import_dnd.sh --check`) exits with an error if an item still needs an environment or
-a preview. The file stays below GitHub's 100 MB limit for one file: about 74 MB for 1,968 items.
+a preview. The file stays below GitHub's 100 MB limit for one file: about 62 MB for 1,974 items.
 
 ## Controls
 
@@ -279,4 +279,5 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 74 MB 
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
 `cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
-`MESH_VIEWER_PYTHON=<python> cargo test -- --ignored` also builds one item of each type from the Python sources.
+After `cargo build --release`, `DND_MODELS=$PWD/target/release/mesh_viewer MESH_VIEWER_PYTHON=<python> cargo test --release -- --ignored`
+also builds one item of each type.

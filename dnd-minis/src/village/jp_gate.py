@@ -20,10 +20,6 @@ from manifold3d import Manifold
 from detailkit import config, rustmodel
 
 
-def _ball(x, y, z, a, b=None, c=None, seg=20):
-    return Manifold.sphere(1.0, config.seg(seg)).scale((a, b or a, c or a)).translate((x, y, z))
-
-
 def jp_gate():
     return rustmodel.pieces("jp_gate")
 
