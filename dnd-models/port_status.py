@@ -37,7 +37,7 @@ def items():
     """(group, path below dnd-minis/src, lines, ported) of every file that holds a model; shared kits hold none."""
     for folder in ("detailed", "village", "heroes/races", "heroes/classes", "."):
         for f in sorted(os.listdir(os.path.join(SRC, folder))):
-            if not f.endswith(".py") or (folder == "." and f not in ("creatures.py", "humanoid.py")):
+            if not f.endswith(".py") or (folder == "." and f != "creatures.py"):
                 continue
             with open(os.path.join(SRC, folder, f), encoding="utf-8") as fh:
                 text = fh.read()

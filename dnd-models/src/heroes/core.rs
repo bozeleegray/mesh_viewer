@@ -3,6 +3,7 @@
 //!
 //! Stances are written once per class, free of proportions (units of the body scale), so a gesture is the same on every
 //! race; the height of the pelvis follows from the feet, the crouch and the race's legs.
+use super::races::taur;
 use super::{Class, Race};
 use crate::Cfg;
 use crate::bases::base_dims;
@@ -119,8 +120,12 @@ impl Hero {
     pub fn new(race: &'static Race, class: &'static Class, seed: u64) -> Hero {
         let body = race.body;
         let (_, h, r_top) = base_dims(body.diam);
-        let g = h - 0.15;
-        let pose = solve(&body, &class.stance, g, r_top);
+        // The humanoid half of a taur stands at the withers of its animal body, with its feet together.
+        let (g, stance) = match race.taur {
+            Some(sh) => (taur::ground(h, sh, body.scale), taur::stance(class.stance, sh, body.scale)),
+            None => (h - 0.15, class.stance),
+        };
+        let pose = solve(&body, &stance, g, r_top);
         let j = pose.solve();
         let cover = class.headgear.iter().copied().find(|k| race.headgear.contains(k)).unwrap_or("none");
         Hero {

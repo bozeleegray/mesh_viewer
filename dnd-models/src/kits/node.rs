@@ -57,6 +57,20 @@ impl Node {
             if d.abs() < amp * 2.0 + 0.05 { d - g(p) } else { d }
         })
     }
+    /// Bent: the point p of the result is the point g(p) of this solid, at most m away.
+    pub fn bent(self, m: f64, g: impl Fn(V3) -> V3 + Send + Sync + 'static) -> Node {
+        let m = V3::splat(m);
+        Node::new(self.lo - m, self.hi + m, move |p| self.at(g(p)))
+    }
+    pub fn moved(self, t: V3) -> Node {
+        Node::new(self.lo + t, self.hi + t, move |p| self.at(p - t))
+    }
+    /// The mirror image in x.
+    pub fn mirrored(self) -> Node {
+        let flip = |p: V3| v(-p[0], p[1], p[2]);
+        let (a, b) = (flip(self.lo), flip(self.hi));
+        Node::new(a.min(b), a.max(b), move |p| self.at(flip(p)))
+    }
     pub fn and(self, o: Node) -> Node {
         Node::new(self.lo.max(o.lo), self.hi.min(o.hi), move |p| self.at(p).max(o.at(p)))
     }
@@ -172,6 +186,11 @@ pub fn tube_by(pts: &[V3], n: usize, r: impl Fn(f64) -> f64) -> Node {
     join(p.windows(2).enumerate().map(|(i, w)| capsule(w[0], w[1], r(i as f64 / m), r((i + 1) as f64 / m))).collect(), 0.0)
 }
 
+/// Tube with straight pieces from point to point and one radius for each.
+pub fn bent_rod(pts: &[V3], rs: &[f64]) -> Node {
+    join((1..pts.len()).map(|i| capsule(pts[i - 1], pts[i], rs[i - 1], rs[i])).collect(), 0.0)
+}
+
 /// `tube_by` with one radius for each point.
 pub fn tube(pts: &[V3], rs: &[f64], n: usize) -> Node {
     let at: Vec<f64> = linspace(0.0, 1.0, rs.len()).collect();
@@ -215,6 +234,11 @@ pub fn torus(c: V3, big: f64, small: f64, axis: V3) -> Node {
     Node::new(-e, e, move |p| (p[0].hypot(p[1]) - big).hypot(p[2]) - small).placed(axes(axis), c)
 }
 
+/// Everything near the figure between two heights.
+pub fn slab(z0: f64, z1: f64) -> Node {
+    block(v(0.0, 0.0, (z0 + z1) / 2.0), v(40.0, 40.0, (z1 - z0) / 2.0), 0.0)
+}
+
 /// What lies behind the plane.
 pub fn plane(c: V3, n: V3) -> Node {
     let n = n.unit();
@@ -252,6 +276,22 @@ pub fn prism(poly: &[[f64; 2]], t: f64, m: M3, c: V3, round: f64) -> Node {
         edge(polygon([p[0], p[1]], &poly) + round, p[2].abs() - hz) - round
     })
     .placed(m, c)
+}
+
+/// Axes of a polygon that is drawn in x and z and thick along y.
+pub const UPRIGHT: M3 = M3([v(1.0, 0.0, 0.0), UP, v(0.0, 1.0, 0.0)]);
+
+/// Polygon in x and z of the thickness t round the plane at y.
+pub fn plate(poly: &[[f64; 2]], t: f64, y: f64, round: f64) -> Node {
+    prism(poly, t, UPRIGHT, v(0.0, y, 0.0), round)
+}
+
+/// Solid that a closed outline (radius, height) sweeps round the vertical through c.
+pub fn turned(outline: &[[f64; 2]], c: V3) -> Node {
+    let poly = outline.to_vec();
+    let r = poly.iter().fold(0.0, |r: f64, p| r.max(p[0]));
+    let (lo, hi) = poly.iter().fold((f64::INFINITY, -f64::INFINITY), |(lo, hi), p| (p[1].min(lo), p[1].max(hi)));
+    Node::new(v(-r, -r, lo), v(r, r, hi), move |p| polygon([p[0].hypot(p[1]), p[2]], &poly)).moved(c)
 }
 
 /// Rotation about an axis through the origin.
@@ -313,7 +353,7 @@ pub fn fractal(p: V3, octaves: i64, seed: i64) -> f64 {
 }
 
 /// Coordinates round an axis: the angle from `front`, the distance down the axis.
-fn round_axis(o: V3, axis: V3, front: V3) -> impl Fn(V3) -> (f64, f64) + Copy {
+pub fn round_axis(o: V3, axis: V3, front: V3) -> impl Fn(V3) -> (f64, f64) + Copy {
     let a = axis.unit();
     let r = front - a * front.dot(a);
     let e1 = if r.len() < 1e-6 { v(1.0, 0.0, 0.0) - a * a[0] } else { r }.unit();
@@ -326,9 +366,23 @@ fn round_axis(o: V3, axis: V3, front: V3) -> impl Fn(V3) -> (f64, f64) + Copy {
 
 /// n hanging folds round an axis that start `top` below o and are deepest `length` farther down.
 pub fn folds(o: V3, axis: V3, n: f64, amp: f64, top: f64, length: f64) -> impl Fn(V3) -> f64 + Send + Sync + Copy + 'static {
+    blown_folds(o, axis, n, amp, top, length, 0.0)
+}
+
+/// `folds` that turn round the axis by `wind` for each mm down.
+pub fn blown_folds(
+    o: V3,
+    axis: V3,
+    n: f64,
+    amp: f64,
+    top: f64,
+    length: f64,
+    wind: f64,
+) -> impl Fn(V3) -> f64 + Send + Sync + Copy + 'static {
     let uv = round_axis(o, axis, v(0.0, -1.0, 0.0));
     move |p| {
         let (th, down) = uv(p);
+        let th = th + wind * down;
         let s = ((down - top) / length).clamp(0.0, 1.0);
         let wob = 1.2 * (value_noise(v(th * 1.5, down * 0.25, 0.0), 5) - 0.5);
         let f = 0.5 + 0.5 * (n * th + wob * 3.0 + 0.7 * (down * 0.4).sin()).sin();

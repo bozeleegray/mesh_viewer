@@ -48,7 +48,7 @@ cargo run --release            # or target/release/stl-export
   interpreters found on the machine; if one without the packages is chosen, *Set up Python
   automatically* switches back to the tool's own environment.
 - **Options**: *Map sheet* picks ARCH E (36 x 48 in) or the 42 x 60 in roll for the maps.
-  *FDM-safe variants* grows every figure surface by 0.2 mm (`FDM_GROW` in `src/humanoid.py`), so parts
+  *FDM-safe variants* grows every figure surface by 0.2 mm (in Rust: `dnd-models/src/kits/humanoid.rs`), so parts
   that are 0.6 mm for resin come out at the 1.0 mm FDM minimum wall.
 - **Export** shows a progress bar and the scripts' output; *Cancel* stops the scripts and copies nothing.
   *Copy* puts the whole log on the clipboard and *Copy failures* only the FAIL lines, errors and Python

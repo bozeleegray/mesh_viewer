@@ -173,7 +173,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
 | `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
-| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py` and `surface.py`; `humanoid.py`; skull, skeleton, sword, bow, round shield | `kits::baseline::Shapes`; `kits::node`; `kits::humanoid`; `kits::skull`. Name the model `baseline_KEY` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py`; skull, skeleton | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`; `kits::skull`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
@@ -191,9 +191,12 @@ Not here yet, add with a test when needed: other random draws (arrays of `intege
 
 **Heroes** (`src/heroes/`) are combinations of a race and a class; the model of a pair has the key `hero-RACE_CLASS`.
 
-- `classes/`: all 13 classes. `races/`: 47 of the 69 races. `port_status.py 7` lists the races still in Python.
+- `classes/`: all 13 classes. `races/`: 63 of the 69 races. `port_status.py 7` lists the races still in Python.
 - `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
   `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+- Shared by several races: `races/avian.rs` (a `Bird` with its beak, crest and wings), `taur.rs` (set `Race::taur` to the
+  scale of the animal), `beasthead.rs` (the place of an animal's head), `beast.rs` (tails, claws, scales, clawed feet),
+  `variants.rs` (pointed ears).
 - The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
 - The Python classes say `RUST = True` too, but keep their code: they dress the races that are still in Python. Change an
   outfit in both places. Once the last race is ported, delete that code, `parts.py`, `headgear.py` and most of `core.py`.

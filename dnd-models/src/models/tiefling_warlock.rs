@@ -42,7 +42,7 @@ fn pose(hh: f64) -> (Pose, f64) {
 /// Ram horn centreline (head frame): rooted at the top of the brow, sweeping up and back over the skull,
 /// curling down behind the ear and forward again to a point beside the temple, the coil widening outward
 /// as it turns. Returns (points, radii, plane normal).
-fn horn_spine(cfg: &Cfg, pp: impl Fn(V3) -> V3, sx: f64, hs: f64) -> (Vec<V3>, Vec<f64>) {
+pub fn horn_spine(cfg: &Cfg, pp: impl Fn(V3) -> V3, sx: f64, hs: f64) -> (Vec<V3>, Vec<f64>) {
     let (mut pts, mut rr) = (vec![pp(v(sx * 0.75, -0.8, 1.2))], vec![0.62 * hs]);
     let n = 44;
     for i in 0..n {
@@ -60,7 +60,7 @@ fn horn_spine(cfg: &Cfg, pp: impl Fn(V3) -> V3, sx: f64, hs: f64) -> (Vec<V3>, V
 /// Horn body as one distance function: an elliptic section (broad across the coil's side face, flatter
 /// in the plane of the coil) swept along pts, with shallow growth grooves ringing it at a steady pitch
 /// that fade out toward the smooth tip.
-fn horn_field(cfg: &Cfg, pts: &[V3], rr: &[f64], side: V3, seed: u64, ridges: bool) -> impl Prim + 'static {
+pub fn horn_field(cfg: &Cfg, pts: &[V3], rr: &[f64], side: V3, seed: u64, ridges: bool) -> impl Prim + 'static {
     let side = side.unit();
     let cum = arclen(pts);
     let total = cum[cum.len() - 1];
