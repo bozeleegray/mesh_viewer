@@ -7,6 +7,7 @@ use crate::kits::limbs::FlatCone;
 use crate::kits::parts::{self, polyline};
 use crate::kits::place::frame;
 use crate::kits::quadruped::{foreleg, hindleg, wolf_paw, Stance};
+use crate::rng::Rng;
 use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Op, Sphere};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::PI;
@@ -207,6 +208,39 @@ pub fn ear_ops(cfg: &Cfg, c: V3, r: M3, s: f64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Long bone lying on the ground: a shaft with two knobbed ends (`death_dog._bone`).
+pub fn long_bone(cfg: &Cfg, ops: &mut Vec<Op>, a: V3, b: V3, r: f64) {
+    let side = (b - a).unit().cross(v(0.0, 0.0, 1.0)).unit();
+    ops.push(add(Cone(a, b, cfg.r_feature(r), cfg.r_feature(r * 0.85)), 0.05));
+    for p in [a, b] {
+        for sg in [-1.0, 1.0] {
+            ops.push(add(Sphere(p + side * sg * r * 0.7, cfg.r_feature(r * 1.15)), 0.06));
+        }
+    }
+}
+
+/// What the scavengers left: a split shin bone, an arc of ribs on its spine and four pebbles, on a 25 mm base.
+pub fn carcass(cfg: &Cfg, ops: &mut Vec<Op>, h: f64, rng: &mut Rng) {
+    let (rib, spine) = (cfg.r_feature(0.22), cfg.r_feature(0.38));
+    long_bone(cfg, ops, v(5.6, -6.6, h + 0.25), v(7.8, -3.9, h + 0.25), 0.26);
+    ops.push(sub(Cone(v(7.3, -4.5, h + 0.6), v(8.2, -3.4, h + 0.6), 0.22, 0.22), 0.04));
+    let (a, b) = (v(5.2, 6.4, h + 0.45), v(8.4, 1.6, h + 0.45));
+    ops.push(add(Cone(a, b, spine, spine), 0.05));
+    let side = (b - a).cross(v(0.0, 0.0, 1.0)).unit(); // toward the center of the base
+    for k in 0..5 {
+        let c = a + (b - a) * (0.12 + 0.19 * k as f64);
+        let l = 2.0 - 0.18 * (k as f64 - 1.5).abs(); // longest ribs mid-chest
+        // arching up and over, curling back toward the ground
+        let arc = linspace(0.0, 2.0, 7).map(|t| c + side * l * (1.0 - t.cos()) * 0.9 + v(0.0, 0.0, l * t.sin() * 0.85));
+        ops.extend(arc.collect::<Vec<_>>().windows(2).map(|w| add(Cone(w[0], w[1], rib, rib), 0.04)));
+        ops.push(add(Sphere(c + v(0.0, 0.0, 0.3), cfg.r_feature(0.34)), 0.05)); // vertebra
+    }
+    for (x, y, r) in [(-6.8, 6.6, 0.55), (-8.4, -2.4, 0.45), (2.6, 9.6, 0.5), (0.4, -10.4, 0.42)] {
+        let turn = rot(0.0, 0.0, rng.uniform(0.0, 180.0));
+        ops.push(add(Ellipsoid(v(x, y, h + 0.1), v(r * 1.2, r, r * 0.7), turn), 0.12));
+    }
 }
 
 /// Joints of the Wolf standing on a base h thick.

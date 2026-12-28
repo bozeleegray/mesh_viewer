@@ -59,6 +59,40 @@ pub fn jointed(cfg: &Cfg, ops: &mut Vec<Op>, pts: &[V3], prof: &[(f64, f64, f64,
     ops.push(add(HardUnion(rest.collect()), k_rest));
 }
 
+/// Joints of a leg by forward kinematics: segment i heads `yaw + step * i` degrees from the side `s`, forward negative.
+/// The last two segments' elevations are solved so that the tip stands at z = ground, the tarsus flatter by tar_rel degrees.
+#[allow(clippy::too_many_arguments)]
+pub fn standing_leg(hip: V3, s: f64, yaw: f64, step: f64, lens: &[f64], elevs: &[f64], ground: f64, tar_rel: f64) -> Vec<V3> {
+    let out = |i: usize| {
+        let a = (yaw + step * i as f64).to_radians();
+        v(s * a.cos(), a.sin(), 0.0)
+    };
+    let sin = |deg: f64| deg.to_radians().sin();
+    let n = lens.len() - 2;
+    let mut pts = vec![hip];
+    for i in 0..n {
+        let e = elevs[i].to_radians();
+        pts.push(pts[i] + (out(i) * e.cos() + v(0.0, 0.0, e.sin())) * lens[i]);
+    }
+    let (p, mut lm, mut lt) = (pts[n], lens[n], lens[n + 1]);
+    while lm * sin(85.0) + lt * sin(85.0 - tar_rel) < p[2] - ground {
+        lm *= 1.05;
+        lt *= 1.05;
+    }
+    let (mut lo, mut hi) = (-85.0, 0.0);
+    for _ in 0..40 {
+        let m = 0.5 * (lo + hi);
+        let z = p[2] + lm * sin(m) + lt * sin(m + tar_rel);
+        if z < ground { lo = m } else { hi = m }
+    }
+    let m = (0.5 * (lo + hi)).to_radians();
+    let t = m + tar_rel.to_radians();
+    let q = p + (out(n) * m.cos() + v(0.0, 0.0, m.sin())) * lm;
+    pts.push(q);
+    pts.push(q + (out(n + 1) * t.cos() + v(0.0, 0.0, t.sin())) * lt);
+    pts
+}
+
 /// Section of a flattened limb segment: `flat` scales the half axis along the segment's `up`, `square` is the exponent (2 an
 /// ellipse, higher a rounded square), `keels` lengthwise ridges stand `amp` high and fade out near both ends.
 #[derive(Clone, Copy)]
@@ -67,6 +101,15 @@ pub struct Shell {
     pub square: f64,
     pub keels: usize,
     pub amp: f64,
+    /// Turns the ridges round the section, in radians: pi with 4 keels puts them on the corners.
+    pub phase: f64,
+}
+
+impl Default for Shell {
+    /// A plain round section.
+    fn default() -> Shell {
+        Shell { flat: 1.0, square: 2.0, keels: 0, amp: 0.0, phase: 0.0 }
+    }
 }
 
 /// `Podomere` with such a section.
@@ -88,14 +131,14 @@ impl Prim for Plated {
         (self.a.min(b) - m, self.a.max(b) + m)
     }
     fn at(&self, p: V3) -> f64 {
-        let Shell { flat, square, keels, amp } = self.shell;
+        let Shell { flat, square, keels, amp, phase } = self.shell;
         let q = p - self.a;
         let (s, u, w) = (q.dot(self.d), q.dot(self.side), q.dot(self.up) / flat);
         let t = (s / self.len).clamp(0.0, 1.0);
         let e = if square == 2.0 { u.hypot(w) } else { (u.abs().powf(square) + w.abs().powf(square)).powf(1.0 / square) };
         let ridge = if keels > 0 && amp > 0.0 {
             let ends = (t / 0.18).clamp(0.0, 1.0) * ((1.0 - t) / 0.18).clamp(0.0, 1.0);
-            amp * (keels as f64 * u.atan2(w)).cos().max(0.0).powi(6) * ends
+            amp * (keels as f64 * u.atan2(w) - phase).cos().max(0.0).powi(6) * ends
         } else {
             0.0
         };
@@ -114,23 +157,43 @@ pub fn jointed_plated(
     up: impl Fn(usize) -> V3,
     shell: Shell,
     membrane: f64,
+    k: (f64, f64),
+) {
+    jointed_shells(cfg, ops, pts, prof, up, |_| shell, membrane, k);
+}
+
+/// One segment from a to b: radii and the place of the middle one as in `prof`, the base and the rim against them.
+#[allow(clippy::too_many_arguments)]
+pub fn plated(cfg: &Cfg, a: V3, b: V3, [ra, rm, rb, tm]: [f64; 4], up: V3, neck: f64, rim: f64, shell: Shell) -> impl Prim {
+    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
+    let r = [ra * neck, ra, rm, rb, rb * rim].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
+    let d = (b - a).unit();
+    let u = up - d * up.dot(d);
+    let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
+    Plated { a, d, side: u.cross(d), up: u, len: (b - a).len(), t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+}
+
+/// `jointed_plated` with a section for each segment.
+#[allow(clippy::too_many_arguments)]
+pub fn jointed_shells(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    pts: &[V3],
+    prof: &[[f64; 4]],
+    up: impl Fn(usize) -> V3,
+    shell: impl Fn(usize) -> Shell,
+    membrane: f64,
     (k_base, k_rest): (f64, f64),
 ) {
     let n = pts.len() - 1;
-    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
     let segment = |i: usize| {
         let [ra, rm, rb, tm] = prof[i];
         let (ra, rb) = if i == n - 1 { (cfg.r_haft(ra), cfg.r_haft(rb)) } else { (ra, rb) };
         let neck = if i == 0 { 1.0 } else { 0.72 };
-        let r = [ra * neck, ra, rm, rb, rb * 1.06].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
-        let (a, d) = (pts[i], (pts[i + 1] - pts[i]).unit());
-        let u = up(i) - d * up(i).dot(d);
-        let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
-        let len = (pts[i + 1] - a).len();
-        Plated { a, d, side: u.cross(d), up: u, len, t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+        plated(cfg, pts[i], pts[i + 1], [ra, rm, rb, tm], up(i), neck, 1.06, shell(i))
     };
     let skin = |i: usize| {
-        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell.flat.min(1.0);
+        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell(i).flat.min(1.0);
         Sphere(pts[i], r.max(cfg.r_haft(0.3)).max(cfg.pick(0.0, 0.55)))
     };
     ops.push(add(segment(0), k_base));
