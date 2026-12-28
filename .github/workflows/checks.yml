@@ -1,5 +1,5 @@
-# Compile errors, failing tests and stale embedded tags. Builds no figure, building, hero or prop: the checks that do
-# (CLAUDE.md, "Checks") run on a person's own computer.
+# Compile errors, failing tests and stale embedded tags. The only model it builds is the small figure of one viewer test:
+# the checks that build and validate models (CLAUDE.md, "Checks") run on a person's own computer.
 name: Checks
 
 on:
@@ -44,3 +44,4 @@ jobs:
           key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo check --locked --workspace --all-targets
       - run: cargo test --locked -p dnd-models --lib
+      - run: cargo test --locked -p mesh_viewer

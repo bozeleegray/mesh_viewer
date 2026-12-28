@@ -59,4 +59,7 @@ On a person's own computer; in the cloud, the section above applies.
     cd dnd-minis/src && python3 build_village.py KEY    # the same for a building
     tools/embed_tags.sh                          # after adding a model or changing its tags; commit the result
 
+GitHub runs `cargo check`, the viewer's tests, the tests of `dnd-models` that do not build every model, and
+`tools/embed_tags.sh --check` on every pull request and on `main` (`.github/workflows/checks.yml`). It does not replace the commands above.
+
 Python packages for the checks: `pip install manifold3d trimesh numpy scipy scikit-image pillow rtree`.
