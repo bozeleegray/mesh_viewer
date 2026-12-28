@@ -195,8 +195,15 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     gops.push(add(Ring(cc + v(0.0, 0.0, 3.6), UP, 1.5, cfg.r_feature(0.36)), 0.08)); // rim
     gops.push(sub(Ellipsoid(cc + v(0.0, 0.0, 3.8), v(1.3, 1.3, 0.6), M3::ID), 0.08)); // mouth
     gops.push(add(Ellipsoid(cc + v(0.0, 0.0, 3.4), v(1.25, 1.25, 0.22), M3::ID), 0.06)); // brew surface
-    let sm = [cc + v(0.0, 0.0, 3.6), cc + v(0.6, 0.3, 5.0), cc + v(-0.2, 0.6, 6.4), cc + v(0.5, 0.2, 7.6)];
-    gops.push(add(Tube::new(&sm, &[0.6, 0.7, 0.6, 0.45], false), 0.1)); // curl of smoke
+    // a split log under the pot, the fire it feeds
+    gops.push(add(Tube::new(&[cc + v(-2.3, -0.7, 0.35), cc + v(2.3, 0.9, 0.35)], &[0.32, 0.3], false), 0.05));
+    // a wisp of spirit smoke coiling up out of the brew: beads that shrink as they rise, close enough to join
+    for j in 0..7 {
+        let t = j as f64 / 6.0;
+        let a = t * PI * 1.8;
+        let q = cc + v(0.6 * t * a.sin() + 0.2, 0.5 * a.cos() * (1.0 - 0.3 * t), 3.9 + 0.6 * j as f64);
+        gops.push(add(Sphere(q, 0.8 - 0.07 * j as f64), 0.12));
+    }
     for (c, r) in [((-7.0, -5.6), 0.7), ((-8.4, 3.0), 0.5), ((3.0, -9.0), 0.6)] {
         gops.push(add(Ellipsoid(v(c.0, c.1, hh + 0.15), v(r * 1.2, r, r * 0.7), M3::ID), 0.15));
     }

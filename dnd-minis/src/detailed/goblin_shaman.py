@@ -11,8 +11,8 @@ Gear: a mantle of layered feathers over the shoulders, a necklace of finger bone
 hide loincloth, bone bracelets; the staff (a crooked shaft wound with cord) topped with a horned skull,
 two feathers and three dangling bone charms. Fire: the Imp's licking flame (`imp._flame_ops`).
 
-Base (rocky): a small three-legged cauldron over a ring of fire stones with a curl of smoke, a fallen
-feather, and pebbles.
+Base (rocky): a small three-legged cauldron over a ring of fire stones and a split log, a wisp of spirit
+smoke rising from the brew, a fallen feather, and pebbles.
 
 Generic goblin spellcaster (no SRD statistics).
 
