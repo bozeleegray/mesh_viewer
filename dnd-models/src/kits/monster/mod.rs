@@ -2,6 +2,7 @@
 pub mod abominable_yeti;
 pub mod arms;
 pub mod barlgura;
+pub mod beholder;
 pub mod biped;
 pub mod black_shuck;
 pub mod bugbear;

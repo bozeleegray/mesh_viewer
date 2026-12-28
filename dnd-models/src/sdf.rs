@@ -448,7 +448,12 @@ impl Field {
 
     /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
     pub fn blur(&mut self, sigma: f64) {
-        let radius = (4.0 * sigma + 0.5) as usize;
+        self.blur_cut(sigma, 4.0);
+    }
+
+    /// `blur`, cut at another multiple of sigma (`truncate`).
+    pub fn blur_cut(&mut self, sigma: f64, cut: f64) {
+        let radius = (cut * sigma + 0.5) as usize;
         let mut w: Vec<f64> = (0..=2 * radius).map(|i| (-0.5 * ((i as f64 - radius as f64) / sigma).powi(2)).exp()).collect();
         let total: f64 = w.iter().sum();
         w.iter_mut().for_each(|x| *x /= total);

@@ -1,9 +1,10 @@
-//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, and a fishing boat (`detailed/umibozu.py`).
-use crate::geom::{M3, UP, V3, frame, modulo, rot, v};
+//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, a fishing boat (`detailed/umibozu.py`), and
+//! the webbed hands and weeds of water folk (`detailed/vodyanoy.py`).
+use crate::geom::{M3, UP, V3, frame, linspace, modulo, rot, v};
 use crate::kits::limbs::limb;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube, add, smax};
+use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smax};
 use crate::Cfg;
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -147,4 +148,95 @@ pub fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, palm: V3, thumb: V3,
         0.08,
     ));
     c
+}
+
+/// Sizes of a webbed hand or foot (`web`).
+#[derive(Clone, Copy)]
+pub struct Web {
+    pub length: f64,
+    pub fingers: usize,
+    /// They are fanned over this angle to either side (radians).
+    pub spread: f64,
+    /// Height of the heel.
+    pub heel: f64,
+    /// The sheet bends down by curl * r^2.
+    pub curl: f64,
+    /// Thickness of the sheet above and below the middle, and height of the finger bones on it.
+    pub sheet: f64,
+    pub under: f64,
+    pub bone: f64,
+}
+
+/// A webbed hand or foot: finger bones on a web whose edge is scalloped between them. c: heel; columns of m: forward, side,
+/// normal.
+pub fn web(cfg: &Cfg, c: V3, m: M3, w: Web) -> impl Prim + 'static {
+    let l = w.length;
+    let (sheet, bone, under) = (cfg.pick(w.sheet, w.sheet + 0.2), cfg.pick(w.bone, w.bone + 0.1), cfg.pick(w.under, w.under + 0.2));
+    let places = linspace(-w.spread, w.spread, w.fingers).zip(linspace(-1.0, 1.0, w.fingers));
+    let fingers = places.map(|(t, u)| (t, l * (1.0 - 0.14 * u.abs().powf(1.5)))).collect::<Vec<_>>();
+    let wd = 0.085 * l + 0.1;
+    let shape = move |p: V3| {
+        let q = m.inv(p - c);
+        let (r, t) = ((q[0] * q[0] + q[1] * q[1]).sqrt() + 1e-6, q[1].atan2(q[0]));
+        let (mut ridge, mut edge) = (0.0_f64, 0.74 * l);
+        for &(ti, li) in &fingers {
+            let off = r * (t - ti).clamp(-1.5, 1.5).sin().abs();
+            let knuckle = 1.0 + 0.35 * (-((r / li - 0.5) / 0.08).powi(2)).exp() + 0.35 * (-((r / li - 0.93) / 0.08).powi(2)).exp();
+            ridge = ridge.max((-(off / wd).powi(2)).exp() * bone * knuckle);
+            edge = edge.max(0.74 * l + (li - 0.74 * l) * (-(off / (1.5 * wd)).powi(2)).exp());
+        }
+        let h = q[2] + w.curl * r * r;
+        let past = t.abs() - w.spread;
+        let side = match past {
+            past if past > 1.57 => r - wd,
+            past if past > 0.0 => r * past.min(1.57).sin() - wd,
+            _ => -wd,
+        };
+        let top = h - sheet - ridge - w.heel * (-(r / (0.36 * l)).powi(2)).exp();
+        smax(smax(smax(top, r - edge, 0.25), side, 0.2), -h - under, 0.2) * 0.7
+    };
+    let e = V3::splat(l + 0.8);
+    Func(shape, c - e, c + e)
+}
+
+/// How a strand falls: by its weight (`sag`), in `steps`, in waves of a height and phase.
+pub struct Fall {
+    pub sag: f64,
+    pub steps: usize,
+    pub wave: f64,
+    pub phase: f64,
+}
+
+/// Points of a strand from p along d, falling under its weight and lying `lift` above the surface of the field.
+pub fn drape(f: &Field, p: V3, d: V3, length: f64, lift: f64, fall: Fall) -> Vec<V3> {
+    let mut d = d.unit();
+    let side = d.cross(v(0.03, 0.02, 1.0)).unit();
+    let step = length / fall.steps as f64;
+    let mut pts = vec![p];
+    for i in 0..fall.steps {
+        let last = pts[i];
+        d = (d + v(0.0, 0.0, -fall.sag) + side * (fall.wave * (fall.phase + 1.5 * i as f64).cos())).unit();
+        let mut q = last + d * step;
+        for _ in 0..4 {
+            let above = f.sample(q);
+            if above >= lift {
+                break;
+            }
+            let near = |p: V3| f.sample(p).clamp(-3.0, 3.0);
+            let g = V3([v(0.12, 0.0, 0.0), v(0.0, 0.12, 0.0), v(0.0, 0.0, 0.12)].map(|a| near(q + a) - near(q - a)));
+            if g.len() < 1e-6 {
+                break;
+            }
+            q = q + g.unit() * (lift - above).min(0.6);
+        }
+        d = (q - last).unit();
+        pts.push(q);
+    }
+    pts
+}
+
+/// A lock of weed or wet hair: full in the middle, pointed at the end.
+pub fn strand(pts: &[V3], r: f64, tip: f64) -> Tube {
+    let rs = linspace(0.0, 1.0, pts.len()).map(|q| tip + (r - tip) * (1.15 * (1.0 - q.powf(2.2))).clamp(0.0, 1.0));
+    limb(pts, &rs.collect::<Vec<_>>(), 3)
 }
