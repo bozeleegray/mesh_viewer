@@ -23,8 +23,8 @@ import math
 import numpy as np
 
 from detailed.canine import _n
-from detailed.frost_giant import _hull
 from detailkit import rustmodel
+from detailkit.sdf import Func
 
 META = {"name": "Stone Giant", "diam": 50.0, "size": "L", "height": 45.0, "color": (178, 174, 165)}
 TAGS = {"category": "monster", "race": "stone giant", "creature_type": "giant", "role": "boulder thrower",
@@ -32,6 +32,21 @@ TAGS = {"category": "monster", "race": "stone giant", "creature_type": "giant", 
         "features": ["bald head", "fissured skin", "carved standing stone", "stalagmites", "cairn", "broken shield", "helmet"],
         "pose": "wide stance, boulder raised over his head in both hands"}
 INFO = {}
+
+
+def _hull(c, normals, dists, ext):
+    """Convex faceted solid: the intersection of half-spaces n . (p - c) <= d."""
+    c = np.asarray(c, float)
+    ns = [_n(np.asarray(n, float)) for n in normals]
+
+    def fn(X, Y, Z):
+        d = None
+        for n, e in zip(ns, dists):
+            v = (X - c[0]) * n[0] + (Y - c[1]) * n[1] + (Z - c[2]) * n[2] - e
+            d = v if d is None else np.maximum(d, v)
+        return d
+
+    return Func(fn, c - ext, c + ext)
 
 
 def _rock(c, rad, rng, n=16, ext=None, flat=None):
