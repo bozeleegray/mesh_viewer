@@ -152,6 +152,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
 | a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
 | arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
+| a whole snake with keeled scales, belly plates and an adder's zigzag; axes of a paw or head from the way it points, for Rust figures (no Python original) | `kits::serpent::Serpent`; `kits::place::facing` |
 | a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai::grip` |
 | the scaled serpent body of `lindworm.py`; `jar` of `ammit.py` | `kits::wetland`: `Hide`, `Part`; `kits::nile::jar` |
 | an arrow standing in something, dressed stones (`knight.py`); dense cloth and the crossbow of `assassin.py`; turned cylinders, rings and a hand with set curls (`beacon_keeper.py`) | `kits::courtly`: `arrow`, `block`; `Sheet`, `crossbow`; `cyl`, `ring`, `hand` |
