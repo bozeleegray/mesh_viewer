@@ -1665,6 +1665,7 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -1845,6 +1846,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 
 ## urban
 
@@ -2048,6 +2050,7 @@ Figures tagged `any` are listed once, at the end.
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
