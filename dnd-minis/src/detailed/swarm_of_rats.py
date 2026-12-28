@@ -1,20 +1,15 @@
-"""Swarm of Rats (new monster), Medium, 25 mm base: a seething heap of rats pouring out of a broken
-sewer grate across wet cobbles, some climbing over the others, heads up and snapping.
+"""Swarm of Rats, Medium, 25 mm base: the rats have come up the cellar drain for the cheese, and the cellar cat makes its
+last stand on top of it.
 
-Each rat is built from one parametric spline body (`rat_ops`, the swept-section technique of the
-Giant Weasel at small scale): a narrow pointed snout (sturdier on FDM) with large, thin round ears,
-beady eyes close to the snout, whisker pads dotted with follicles (resin), a nose and incisors, a
-plump body, short legs with small feet and a long, thin, naked tail that curls away. Each rat takes a
-size, a nose-up pitch, raised forepaws (rearing) or only its forequarters (emerging), and an open
-mouth (a dropped lower jaw on long incisors; resin). Eight rats: one scrambling steeply up over the
-others, one rearing on top of the heap, one coming up out of the drain between the broken bars, the
-rest at different headings and sizes with their tails tangled. Fur: short streaks lying back along
-each rat (anisotropic noise in the nearest rat's frame; resin).
+A keg stands on the cobbles with a wheel of cheese on it. Rats pour out of the broken grate and up the staves; one climbs
+over the back of another, one has a seat in the gap where a wedge was cut and eats with both paws, and the first has come
+over the edge of the wheel with its teeth bared. The cat meets it side on: back arched, hackles up, ears flat, tail like a
+bottle brush, one paw drawn back with its claws out.
 
-Base (cobblestone, a sewer): a broken iron grate (bars and a frame, riveted, pitted with rust on
-resin) over a drain pit cut into the base, with standing water rippling round the emerging rat; wet
-puddles (resin; on FDM they leave webs in the cobble joints), a broken crock, a rag, a dropped coin
-pouch with coins spilled from its mouth, a gnawed bone and a cheese rind.
+Ten rats, each about 6 mm long without the tail: coat of overlapping locks, cupped ears, beady eyes in their sockets,
+whisker pads, incisors (jaws parted on four of them), forepaws with toes, long hind feet and a ringed, naked tail.
+Cheese: holes, the marks of the cloth on the rind, rows of bites along the edge, crumbs on the floor.
+Base (cobblestone): the iron frame of the drain with its bars broken out and one bent up, a shaft with water in it.
 
 Engraved HP 24 (SRD 5.1 Swarm of Rats).
 
@@ -23,10 +18,10 @@ Conventions: millimetres, Z up, the swarm faces -Y, x > 0 is its left side.
 from detailkit import rustmodel
 from detailkit.bases import base_dims
 
-META = {"name": "Swarm of Rats", "diam": 25.0, "size": "M", "height": 8.0, "color": (122, 108, 100)}
+META = {"name": "Swarm of Rats", "diam": 25.0, "size": "M", "height": 18.0, "color": (122, 108, 100)}
 TAGS = {"category": "monster", "race": "swarm of rats", "creature_type": "beast", "role": "swarm",
-        "weapons": ["bites"], "gear": ["grate", "bone", "cheese"], "armor": "none",
-        "features": ["swarm", "tails", "whiskers", "climbing"], "pose": "pouring out of a drain"}
+        "weapons": ["bites"], "gear": ["grate", "keg", "cheese"], "armor": "none",
+        "features": ["swarm", "tails", "fur", "climbing", "cat"], "pose": "swarming up a keg"}
 
 
 def build():
@@ -34,7 +29,7 @@ def build():
 
 
 def measure_height(m):
-    """Top of the heap above the base top."""
+    """Top of the cat's tail above the base top."""
     return float(m.bounding_box()[5] - base_dims(META["diam"])[1])
 
 
