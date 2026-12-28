@@ -248,6 +248,7 @@ ENVIRONMENTS = {
     "stonemason": ("assigned", ["mountain"]),
     "gem_cutter": ("assigned", ["mountain", "urban"]),
     "shopkeeper": ("assigned", ["urban"]),
+    "dockhand": ("assigned", ["coast", "urban"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),

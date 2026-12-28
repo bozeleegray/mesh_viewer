@@ -49,6 +49,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Draugr | `draugr` | monster | M | repo |
+| Eagle | `eagle` | monster | S | srd |
 | Frost Giant | `frost_giant` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -286,6 +287,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
@@ -512,6 +514,7 @@ Figures tagged `any` are listed once, at the end.
 | Displacer Beast | `displacer_beast` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
+| Eagle | `eagle` | monster | S | srd |
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -683,6 +686,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
+| Eagle | `eagle` | monster | S | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
@@ -776,6 +780,7 @@ Figures tagged `any` are listed once, at the end.
 | Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
+| Saddler | `saddler` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
@@ -817,6 +822,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Eagle | `eagle` | monster | S | srd |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -1061,6 +1067,7 @@ Figures tagged `any` are listed once, at the end.
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
+| Eagle | `eagle` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
@@ -1943,6 +1950,7 @@ Figures tagged `any` are listed once, at the end.
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
@@ -1978,6 +1986,7 @@ Figures tagged `any` are listed once, at the end.
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
