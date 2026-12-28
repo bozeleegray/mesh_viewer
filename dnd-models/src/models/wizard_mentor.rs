@@ -2,7 +2,7 @@
 //! in his right hand with a heavy book tucked under his left arm.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, basis, linspace, v};
-use crate::kits::common::mushroom;
+use crate::kits::common::mushroom_sized;
 use crate::kits::outfit::Tufts;
 use crate::kits::place::Union;
 use crate::kits::pose::{Joints, Pose, Sides};
@@ -454,7 +454,7 @@ fn base_vignette(cfg: &Cfg, f: &mut Field, hh: f64, _seed: u64) {
     // mushrooms
     for (x, y, sz, tilt) in [(6.6, 6.2, 1.0, (0.2, 0.1)), (7.7, 4.9, 0.75, (0.3, -0.25)), (5.5, 7.4, 0.6, (-0.2, 0.3))] {
         let b = v(x, y, hh - 0.1);
-        f.apply_each(&mushroom(cfg, b, v(tilt.0, tilt.1, 1.0).unit(), sz * 1.3));
+        f.apply_each(&mushroom_sized(cfg, b, v(tilt.0, tilt.1, 1.0), sz * 1.3, 0.95, 1.25));
     }
 }
 
@@ -722,7 +722,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // thong end
     f.add(Cone(rh - sd * 2.9 + out * rs, rh - sd * 4.2 + out * (rs + 0.25), cfg.r_feature(0.2), cfg.r_feature(0.18)), 0.05);
-    let cr = cuffs[cuffs.len() - 1];
+    let cr = cuffs[0];
     f.add(Cone(jt.wrist[-1.0] - cr[1] * 1.0, rh + out * 0.75 + cr[1] * 0.1, 0.56 * s, 0.5 * s), 0.2); // wrist
     f.apply_each(&human::grip_ops(cfg, rh, sd, out, rs, s * 0.92, 1.0, 245.0, true));
     // pointed shoes peeking out under the lifted hem
