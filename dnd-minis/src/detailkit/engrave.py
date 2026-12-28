@@ -187,6 +187,7 @@ HP = {
     "ogre_zombie": "HP 85",
     "specter": "HP 22",
     "sprite": "HP 2",
+    "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
     "planetar": "HP 200",
     "incubus": "HP 66",
     "succubus": "HP 71",  # SRD 5.2

@@ -58,6 +58,7 @@ ENVIRONMENTS = {
     "beholder": ("repo", ["caves", "underdark"]),
     "beholder_zombie": ("repo", ["tomb", "shadowfell", "underdark", "urban"]),
     "spectator": ("repo", ["ruins", "underdark"]),
+    "spy": ("repo", ["urban"]),
     "black_bear": ("srd", ["forest", "mountain"]),
     "blink_dog": ("srd", ["feywild", "forest", "grassland", "jungle"]),
     "boar": ("srd", ["forest", "grassland", "hills"]),
