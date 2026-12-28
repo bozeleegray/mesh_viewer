@@ -71,6 +71,8 @@ The last library folders are remembered in `~/.mesh_viewer.json`.
 
 New models are written in Rust (`dnd-models/`), and the existing Python models are being ported. Both kinds are in the
 catalog. A Rust model is built by the program itself, so its Python file only works with a version that contains it.
+The program shows an item from its own Rust model whenever it contains one, also if the catalog file still holds the
+Python version. Only a file you imported yourself decides on its own.
 
 🎲 in the top bar (or `D`) opens an index of everything the D&D Python sources can build: monsters, NPCs,
 every race and class combination, buildings, props and battle maps. Everything the catalog needs is in one file,
