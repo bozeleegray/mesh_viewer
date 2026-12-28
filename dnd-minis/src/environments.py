@@ -225,6 +225,7 @@ ENVIRONMENTS = {
     "goblin_minion": ("variant", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "vulture": ("srd", ["desert", "grassland", "hills"]),
+    "eagle": ("srd", ["arctic", "forest", "grassland", "hills", "mountain"]),
     "owl": ("srd", ["arctic", "forest", "jungle"]),
     "alchemist": ("assigned", ["urban"]),
     "ferryman": ("assigned", ["swamp", "water"]),
