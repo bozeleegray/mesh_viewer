@@ -19,6 +19,8 @@ const SS: usize = 2;
 pub const VIEWS: [(&str, f32); 4] = [("front", 0.0), ("3/4", -40.0), ("side", -90.0), ("back", 180.0)];
 const ELEVATION: f32 = 18.0;
 const PAPER: [u8; 3] = [246, 244, 240];
+/// Baseline figures neither (`render.py`).
+const BASELINE: [u8; 3] = [178, 170, 160];
 /// Buildings have no color of their own (`build_village.py`).
 const BUILDING: [u8; 3] = [184, 172, 152];
 /// Stack of a thread that builds models; the main thread of the command line has 8 MB.
@@ -36,9 +38,14 @@ pub struct Piece {
 
 type Pieces = Arc<Vec<Piece>>;
 
-/// The key of the Rust model of an item: a hero has the key of another figure now and then ("human_fighter").
+/// The key of the Rust model of an item: a hero or a baseline figure can have the key of another figure ("human_fighter").
 pub fn model_key(script: &str, key: &str) -> String {
-    format!("{}{key}", if script == "heroes" { dnd_models::heroes::PREFIX } else { "" })
+    let prefix = match script {
+        "heroes" => dnd_models::heroes::PREFIX,
+        "catalog" => dnd_models::roster::PREFIX,
+        _ => "",
+    };
+    format!("{prefix}{key}")
 }
 
 /// The color in which this program draws an item, or None if it cannot build it: `source` (the item's Python file; of a
@@ -51,6 +58,8 @@ pub fn color(script: &str, key: &str, source: &str) -> Option<[u8; 3]> {
         "heroes" => (source.matches("\n    RUST = True").count() == 2).then(|| tuple_after(source, "\n    COLOR =").unwrap_or([150, 140, 128])),
         "detail" => source.contains(&format!("rustmodel.build(\"{key}\"")).then(|| tuple_after(source, "\"color\":").unwrap_or([176, 168, 156])),
         "village" => source.contains(&format!("rustmodel.pieces(\"{key}\"")).then_some(BUILDING),
+        // `C.dire_wolf` is the wolf, enlarged
+        "catalog" => (source.contains(&format!("C.figure(\"{key}\")")) || source.contains(&format!("C.{key})"))).then_some(BASELINE),
         _ => None,
     }
 }
@@ -347,6 +356,10 @@ mod tests {
         assert_eq!(color("detail", "kuo_toa", source), Some([92, 134, 138]));
         assert_eq!(color("detail", "giant_wasp", source), None);
         assert_eq!(color("catalog", "kuo_toa", source), None);
+        let roster = "    \"wolf\": (\"monsters\", \"Wolf\", \"M\", C.figure(\"wolf\")),\n    \"dire_wolf\": (\"monsters\", \"Dire Wolf\", \"L\", C.dire_wolf),\n";
+        assert_eq!(color("catalog", "wolf", roster), Some(BASELINE));
+        assert_eq!(color("catalog", "dire_wolf", roster), Some(BASELINE));
+        assert_eq!(color("catalog", "zombie", roster), None);
         assert_eq!(color("village", "eth_beacon", "    return rustmodel.pieces(\"eth_beacon\")\n"), Some(BUILDING));
         let race = "class Elf(RaceKit):\n    RUST = True  # elf.rs\n    COLOR = (140, 138, 128)\n";
         let class = "class Wizard(ClassKit):\n    RUST = True\n";

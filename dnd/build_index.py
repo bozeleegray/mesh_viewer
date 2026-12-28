@@ -138,6 +138,14 @@ def in_rust(rel, key):
 
 
 @functools.lru_cache(maxsize=None)
+def baseline_in_rust(rel, key):
+    """The same for a baseline figure of catalog.py, as `figures::color` in src/ reads it."""
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        text = f.read()
+    return f'C.figure("{key}")' in text or f"C.{key})" in text
+
+
+@functools.lru_cache(maxsize=None)
 def heroes_in_rust():
     """The race and class keys whose kit is written in Rust, as `figures::color` in src/ reads it."""
     tree = parse(os.path.join(SRC, "heroes", "roster.py"))
@@ -326,7 +334,7 @@ def add_figures(ix, warnings):
             desc, preview = docstring(source), first(f"{base}/detail/{key}.jpg")
         else:
             desc, preview = "Baseline figure from catalog.py.", first(f"{base}/views/{key}.png")
-        if r["script"] == "detail" and in_rust(source, key):
+        if (in_rust if r["script"] == "detail" else baseline_in_rust)(source, key):
             preview = None
         newer = f"detail:{key}" if r["script"] == "catalog" and key in detailed else None
         # A baseline figure with a detailed version warns through that version only.
@@ -588,6 +596,8 @@ def main():
                      "UNION ALL SELECT id, 'no preview' FROM items WHERE preview IS NULL").fetchall()
     drawn = {i for i, source, key in db.execute("SELECT id, source, key FROM items WHERE script IN ('detail', 'village')")
              if in_rust(source, key)}
+    drawn |= {i for i, source, key in db.execute("SELECT id, source, key FROM items WHERE script = 'catalog'")
+              if baseline_in_rust(source, key)}
     drawn |= {i for (i,) in db.execute("SELECT id FROM items WHERE script = 'heroes'") if hero_in_rust(i.split(":")[1])}
     bad = [(i, what) for i, what in bad if what != "no preview" or i not in drawn]
     for item, what in bad:

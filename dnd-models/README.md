@@ -18,6 +18,7 @@ compiles the Manifold library.
 | `src/sdf.rs` | primitives, blends, `Field` |
 | `src/mesh.rs` | field to solid (marching cubes) |
 | `src/bases.rs` | beveled and textured bases |
+| `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) scaled to its base and put on it, as `catalog.py` does; Mesh Viewer draws these |
 | `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
 | `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
 
