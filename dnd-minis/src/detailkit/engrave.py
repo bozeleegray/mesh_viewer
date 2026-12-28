@@ -538,6 +538,7 @@ HP = {
     "swineherd": "HP 4 (Commoner)",
     "stonemason": "HP 4 (Commoner)",
     "gem_cutter": "HP 4 (Commoner)",
+    "lantern_maker": "HP 4 (Commoner)",
     "crystal_tender": "HP 4 (Commoner)",
     "shopkeeper": "HP 4 (Commoner)",
     "ship_chandler": "HP 4 (Commoner)",
