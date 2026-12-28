@@ -532,6 +532,7 @@ HP = {
     "sauna_keeper": "HP 4 (Commoner)",
     "village_chaplain": "HP 9 (Acolyte)",
     "bishop": "HP 27 (Priest)",
+    "magistrate": "HP 9 (Noble)",
     "bell_ringer": "HP 4 (Commoner)",
     "retired_sailor": "HP 4 (Commoner)",
     "harbor_master": "HP 9 (Noble)",
