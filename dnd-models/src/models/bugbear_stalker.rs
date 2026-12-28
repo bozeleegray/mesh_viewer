@@ -1,5 +1,6 @@
 //! Bugbear Stalker (#1049), Medium, 25 mm base: a bugbear ambusher sneaking up on its victim, bent low, the long
-//! left arm stretched out with the claws open to seize it, the morningstar held back out of sight in the right hand.
+//! left arm stretched out with the claws open to seize it, the morningstar held back out of sight in the right hand. Leaves break up its outline;
+//! single boots of earlier victims hang on its belt. The latest one ran on without its left boot, and a mouse has moved in.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, frame, linspace, modulo, rot, v, Pair, M3, UP, V3};
 use crate::kits::foliage::bowed_leaf;
@@ -9,7 +10,7 @@ use crate::kits::fur::{fur_pass, Cap, LockFur};
 use crate::kits::monster::bugbear;
 use crate::kits::{claws, figure as body};
 use crate::rng::Rng;
-use crate::sdf::{add, ops_bounds, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere};
+use crate::sdf::{add, ops_bounds, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::PI;
 
@@ -125,6 +126,57 @@ fn trophy(cfg: &Cfg, f: &mut Field, b: V3, [x, y, z]: [f64; 3], fwd: [f64; 2], s
         f.add(Cone(b, top + side * sx * 1.0 * s, r, r), 0.05); // the cord, through both sides of the shaft
     }
     f.add(Sphere(b, cfg.pick(0.5, 0.6)), 0.08); // its knot
+}
+
+/// Mouse looking out of the boot whose mouth is at c, stock-still, its paws on the rim: -y is the way it looks.
+fn lodger(cfg: &Cfg, f: &mut Field, c: V3) {
+    f.add(Cone(c - UP * 0.9, c + UP * 0.5, 0.85, 0.72), 0.05); // fills the shaft
+    let m = rot(-20.0, 0.0, -12.0);
+    let at = |x: f64, y: f64, z: f64| c + UP * 1.05 + m * v(x, y, z);
+    let mut ops = vec![
+        add(Ellipsoid(at(0.0, 0.0, 0.0), v(0.78, 0.88, 0.74), m), 0.2),
+        add(Cone(at(0.0, -0.5, -0.12), at(0.0, -1.3, -0.16), 0.5, cfg.r_feature(0.3)), 0.15),
+        add(Sphere(at(0.0, -1.5, -0.1), cfg.r_feature(0.24)), 0.04),
+    ];
+    for sx in [-1.0, 1.0] {
+        ops.push(add(Ellipsoid(at(sx * 0.74, 0.3, 0.78), v(0.66, cfg.pick(0.33, 0.52), 0.68), m), 0.08));
+        if !cfg.fdm {
+            ops.push(sub(Ellipsoid(at(sx * 0.76, -0.06, 0.82), v(0.4, 0.2, 0.42), m), 0.05));
+        }
+        ops.push(add(Sphere(at(sx * 0.46, -0.66, 0.24), cfg.pick(0.22, 0.32)), 0.02)); // wide eyes
+        ops.push(add(Ellipsoid(c + v(sx * 0.62, -0.95, 0.12), v(0.3, 0.42, 0.32), M3::ID), 0.06)); // paws
+    }
+    f.apply_ops(&ops);
+}
+
+/// Tracks of the victim: two prints of its boots, then one of the bare left foot, which left its boot behind. Returns the
+/// mud pushed up round them and the prints to cut out.
+fn tracks(cfg: &Cfg, hh: f64) -> (Vec<Op>, Vec<Op>) {
+    let d = v(-0.8, -0.6, 0.0);
+    let left = v(0.6, -0.8, 0.0);
+    let m = basis(d, UP); // columns: across, up, along
+    let (mut mud, mut pits) = (Vec::new(), Vec::new());
+    for (x, y, shod) in [(0.2, -2.5, true), (-4.1, -2.7, true), (-5.6, -6.8, false)] {
+        let c = v(x, y, hh);
+        mud.push(add(Ellipsoid(c + d * 0.6, v(1.25, 0.42, 1.55), m), 0.0));
+        mud.push(add(Ellipsoid(c - d * 1.2, v(0.98, 0.42, 1.0), m), 0.3));
+        let mut pit = |along: f64, across: f64, half: [f64; 2]| {
+            pits.push(add(Ellipsoid(c + d * along + left * across + UP * 0.25, v(half[0], 0.55, half[1]), m), 0.04));
+        };
+        if shod {
+            pit(0.6, 0.0, [0.82, 1.15]); // sole and heel
+            pit(-1.3, 0.0, [0.6, 0.52]);
+        } else {
+            pit(0.45, 0.0, [0.76, 0.62]); // ball, outer edge, heel, toes
+            pit(-0.35, 0.28, [0.4, 0.9]);
+            pit(-1.2, 0.05, [0.52, 0.58]);
+            for (i, r) in [0.28_f64, 0.17, 0.16, 0.15, 0.15].into_iter().enumerate() {
+                let i = i as f64;
+                pit(1.45 - 0.09 * i * i.sqrt(), -0.74 + 0.42 * i, [r.max(cfg.pick(0.0, 0.3)), r + 0.1]);
+            }
+        }
+    }
+    (mud, pits)
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -394,13 +446,27 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         sub(Cuboid(v(0.2, -7.6, zz(5.0)), v(1.8, 1.8, 1.3), 0.0, rot(12.0, 14.0, 0.0)), 0.1),
         sub(Cone(v(0.2, -7.6, zz(cfg.pick(2.4, 3.9))), v(0.2, -7.6, zz(5.0)), cfg.pick(0.66, 0.6), 0.72), 0.1),
     ]);
+    // its laces, one end trailing on the ground
+    let (fw, across) = (v(-1.0, -0.35, 0.0).unit(), v(0.35, -1.0, 0.0).unit());
+    let boot = v(0.2, -7.6, 0.0);
+    let lace = cfg.r_feature(0.3);
+    for (z, half) in [(1.85, 0.6), (2.6, 0.55)] {
+        let c = boot + fw * 1.12 + UP * zz(z);
+        bo.push(add(Cone(c - across * half, c + across * half, lace, lace), 0.05));
+    }
+    let end = [(1.15, 0.5, 2.6), (1.35, 1.0, 1.4), (1.7, 1.7, 0.35), (2.9, 1.9, 0.3), (3.6, 1.3, 0.3)];
+    let end = end.map(|(a, b, z)| boot + fw * a + across * b + UP * zz(z));
+    bo.push(add(Tube::new(&end, &[lace; 5], true), 0.05));
     f.apply_ops(&bo);
+    lodger(cfg, &mut f, v(0.2, -7.6, zz(3.6)));
     for (x, y, r) in [(8.6, 4.6, 1.3), (7.2, 6.8, 0.9), (0.6, 9.4, 1.0)] {
         f.add(Ellipsoid(v(x, y, zz(0.2)), v(r, r * 0.8, r * 0.7), rot(10.0, 15.0, 40.0 * x)), 0.15);
     }
     f.floor(hh - 0.6);
     let cz = head_c + head_r * bugbear::CRANIUM.0;
     let head_top = cz[2] + (0..3).map(|i| (head_r.0[i][2] * bugbear::CRANIUM.1[i]).powi(2)).sum::<f64>().sqrt() - hh;
-    let base = textured_base(diam, Style::Earth, seed, cfg)?;
+    let (mud, pits) = tracks(cfg, hh);
+    let [mud, pits] = [mud, pits].map(|ops| Field::from_ops(&ops, cfg.vox(0.12), 0.5));
+    let base = textured_base(diam, Style::Earth, seed, cfg)?.union(&mud.to_solid()?).difference(&pits.to_solid()?);
     figure(base.union(&f.to_solid()?), &[("head_top", head_top)])
 }
