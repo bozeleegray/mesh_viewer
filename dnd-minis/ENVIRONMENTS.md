@@ -1920,6 +1920,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Specter | `specter` | monster | M | srd |
+| Spy | `spy` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
