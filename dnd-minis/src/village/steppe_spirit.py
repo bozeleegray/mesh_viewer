@@ -1,5 +1,5 @@
 """Steppe Nomad Camp (#162), batch 5: the camp's spirit places, built on the set kit
-(village/steppe_kit.py).
+(dnd-models/src/kits/steppe_camp.rs).
 
   steppe_sky_shrine    Sky Cairn Shrine (#181, 1x1, solid scenery): a cairn of stacked stones round a
                        central pole with a spear tip and a horsehair tassel; four cloth scarves tied

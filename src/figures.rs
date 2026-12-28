@@ -48,18 +48,20 @@ pub fn model_key(script: &str, key: &str) -> String {
     format!("{prefix}{key}")
 }
 
-/// The color in which this program draws an item, or None if it cannot build it: `source` (the item's Python file; of a
-/// hero, the files of its race and its class) must hand over to the Rust model, and this version must contain it.
-pub fn color(script: &str, key: &str, source: &str) -> Option<[u8; 3]> {
+/// The color in which this program draws an item, or None if it cannot build it. The models in this program decide, so a
+/// catalog file made before a figure was ported needs no Python for it. Only where the user `imported` the source (the
+/// item's Python file; of a hero, the files of its race and its class) must that hand over to the Rust model.
+pub fn color(script: &str, key: &str, source: &str, imported: bool) -> Option<[u8; 3]> {
     if !dnd_models::has(&model_key(script, key)) {
         return None;
     }
+    let rust = |handed_over: bool| handed_over || !imported;
     match script {
-        "heroes" => (source.matches("\n    RUST = True").count() == 2).then(|| tuple_after(source, "\n    COLOR =").unwrap_or([150, 140, 128])),
-        "detail" => source.contains(&format!("rustmodel.build(\"{key}\"")).then(|| tuple_after(source, "\"color\":").unwrap_or([176, 168, 156])),
-        "village" => source.contains(&format!("rustmodel.pieces(\"{key}\"")).then_some(BUILDING),
+        "heroes" => rust(source.matches("\n    RUST = True").count() == 2).then(|| tuple_after(source, "\n    COLOR =").unwrap_or([150, 140, 128])),
+        "detail" => rust(source.contains(&format!("rustmodel.build(\"{key}\""))).then(|| tuple_after(source, "\"color\":").unwrap_or([176, 168, 156])),
+        "village" => rust(source.contains(&format!("rustmodel.pieces(\"{key}\""))).then_some(BUILDING),
         // `C.dire_wolf` is the wolf, enlarged
-        "catalog" => (source.contains(&format!("C.figure(\"{key}\")")) || source.contains(&format!("C.{key})"))).then_some(BASELINE),
+        "catalog" => rust(source.contains(&format!("C.figure(\"{key}\")")) || source.contains(&format!("C.{key})"))).then_some(BASELINE),
         _ => None,
     }
 }
@@ -351,7 +353,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_items_handed_to_rust_are_drawn() {
+    fn only_imported_items_handed_to_rust_are_drawn() {
+        let color = |script: &str, key: &str, source: &str| super::color(script, key, source, true);
         let source = "META = {\"name\": \"Kuo-toa\", \"color\": (92, 134, 138)}\ndef build():\n    return rustmodel.build(\"kuo_toa\")\n";
         assert_eq!(color("detail", "kuo_toa", source), Some([92, 134, 138]));
         assert_eq!(color("detail", "giant_wasp", source), None);
@@ -367,6 +370,15 @@ mod tests {
         assert_eq!(color("heroes", "elf_wizard", race), None, "a class of its own in Python");
         assert_eq!(color("heroes", "nobody_wizard", &[race, class].concat()), None, "a race that is not in Rust");
         assert_eq!(color("detail", "newt", "rustmodel.build(\"newt\")"), None, "a model this version does not have");
+    }
+
+    #[test]
+    fn the_models_of_this_program_decide_for_a_catalog_file() {
+        let color = |script: &str, key: &str, source: &str| super::color(script, key, source, false);
+        assert_eq!(color("detail", "kuo_toa", "META = {\"color\": (92, 134, 138)}\ndef build():\n    return body()\n"), Some([92, 134, 138]));
+        assert_eq!(color("village", "eth_beacon", ""), Some(BUILDING));
+        assert_eq!(color("heroes", "elf_wizard", "class Elf(RaceKit):\n    COLOR = (140, 138, 128)\n"), Some([140, 138, 128]));
+        assert_eq!(color("detail", "newt", ""), None, "a model this version does not have");
     }
 
     #[test]
