@@ -31,6 +31,9 @@ impl V3 {
     pub fn unit(self) -> V3 {
         self / self.len()
     }
+    pub fn abs(self) -> V3 {
+        V3(self.0.map(f64::abs))
+    }
     pub fn min(self, o: V3) -> V3 {
         self.zip(o, f64::min)
     }

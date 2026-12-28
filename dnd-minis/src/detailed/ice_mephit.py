@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ice_mephit.py",
 #  "items": [
-#   {"id": "detail:ice_mephit", "name": "Ice Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/ice_mephit.jpg", "hp": 21, "armor_class": 11, "challenge": 0.5, "stat_block": "Ice Mephit (SRD 5.1)", "engraved": "HP 21",
+#   {"id": "detail:ice_mephit", "name": "Ice Mephit", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "hp": 21, "armor_class": 11, "challenge": 0.5, "stat_block": "Ice Mephit (SRD 5.1)", "engraved": "HP 21",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["elemental"],
