@@ -5,18 +5,15 @@
 //! 45-degree slate gable roof with a fish board on the west gable and two louvered smoke vents on the ridge. A gull
 //! stands on the east vent with the missing kipper; the cat has come up the roof ladder and stalks it along the ridge.
 use crate::geom::{V3, v};
-use crate::kits::coast::{SH, chopping_block, hanging_fish, log_pile, ridge_louver, rubble_walls, shingle_plate};
+use crate::kits::coast::{
+    SH, at_dir, chopping_block, egg, gull, hanging_fish, log_pile, ridge_louver, rubble_walls, shingle_plate,
+};
 use crate::kits::village::{
     FLOOR, G, Opening, T, arange, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, on_face, rod, sphere, union,
 };
 use crate::kits::village_walls::gable_roof;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
-
-/// Ellipsoid with the half-axes r round c.
-fn egg(cfg: &Cfg, c: V3, r: V3) -> Manifold {
-    sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(c[0], c[1], c[2])
-}
 
 /// Kipper lying on a wall, head down, its tail over the rail at zt (face-local: u along the wall, y < 0 outward).
 fn wall_kipper(cfg: &Cfg, u: f64, zt: f64, l: f64) -> Manifold {
@@ -95,40 +92,17 @@ fn brine_tub(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
     union(&parts).translate(x, y, z)
 }
 
-/// Gull facing -X with its feet on a ridge along X at the origin, its beak on the kipper that lies across the ridge in
-/// front of it; `fall` is the drop of the ridge's sides per mm.
-fn gull(cfg: &Cfg, fall: f64) -> Manifold {
+/// Gull with its feet on a ridge along X at the origin, its beak on the kipper that lies across the ridge in front of it;
+/// `fall` is the drop of the ridge's sides per mm.
+fn gull_with_kipper(cfg: &Cfg, fall: f64) -> Manifold {
     let e = |c: [f64; 3], r: [f64; 3]| egg(cfg, V3(c), V3(r));
-    let tip = cfg.pick(0.32, 0.5);
-    let head = v(-1.9, 0.0, 2.3);
-    let mut parts = vec![
-        hull(&[e([1.0, 0.0, 1.9], [2.4, 1.5, 1.45]), e([3.2, 0.0, 2.1], [1.2, 0.9, 0.8])]),
-        // tail
-        hull(&[e([3.0, 0.0, 2.1], [1.0, 0.8, 0.6]), e([4.8, 0.6, 2.2], [0.6, 0.5, 0.5]), e([4.8, -0.6, 2.2], [0.6, 0.5, 0.5])]),
-        // neck, head and beak
-        hull(&[e([-0.3, 0.0, 2.4], [1.15, 1.15, 1.15]), egg(cfg, head, V3::splat(1.05))]),
-        hull(&[e([-2.4, 0.0, 1.9], [0.6, 0.5, 0.55]), e([-3.1, 0.0, 0.7], [tip, tip, tip])]),
-    ];
-    for s in [-1.0, 1.0] {
-        // folded wing with its points over the tail, and a leg
-        parts.push(hull(&[e([0.6, s * 1.25, 2.2], [1.6, 0.55, 1.0]), e([4.0, s * 0.75, 2.6], [0.8, 0.5, 0.5])]));
-        parts.push(cone(0.8, s * 0.65, -0.8, cfg.pick(0.5, 0.6), cfg.pick(0.5, 0.6), 2.0, cfg.seg(16)));
-        if !cfg.fdm {
-            parts.push(at_dir(cfg, head, v(-0.5, s * 0.75, 0.43), 0.95, 0.3));
-        }
-    }
+    let mut parts = vec![gull(cfg)];
     // the kipper, bent over the ridge
     let k = |x: f64, y: f64, a: f64, b: f64| e([x - 3.2, y, 0.2 - y.abs() * fall], [a, b, 0.55]);
     parts.push(hull(&[k(0.0, -2.6, 0.9, 0.9), k(0.0, -1.3, 1.25, 1.0), k(0.0, 0.0, 1.1, 0.6)]));
     parts.push(hull(&[k(0.0, 0.0, 1.1, 0.6), k(0.0, 1.7, 0.55, 0.55)]));
     parts.push(hull(&[k(0.0, 1.7, 0.55, 0.55), k(-0.9, 2.7, 0.5, 0.5), k(0.9, 2.7, 0.5, 0.5)]));
     union(&parts)
-}
-
-/// Ball of radius r at the distance l from c in the direction d.
-fn at_dir(cfg: &Cfg, c: V3, d: V3, l: f64, r: f64) -> Manifold {
-    let p = c + d.unit() * l;
-    sphere(r, cfg.seg(12)).translate(p[0], p[1], p[2])
 }
 
 /// Cat crouched to spring, facing +X and looking up, on a ridge roll along X whose top is at the origin.
@@ -248,7 +222,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // the vents leave the middle of the ridge to the cat; the caps are 9.2 mm above the slab, their sides fall 2.6 in 4.4
     let xv = 10.0;
     let mut on_roof = [-xv, xv].map(|x| ridge_louver(x, r_top, 8.0)).to_vec();
-    on_roof.push(gull(cfg, 2.6 / 4.4).translate(xv + 1.4, 0.0, r_top + 9.2));
+    on_roof.push(gull_with_kipper(cfg, 2.6 / 4.4).translate(xv + 1.4, 0.0, r_top + 9.2));
     on_roof.push(cat(cfg).translate(0.2, 0.0, r_top + 1.8));
     on_roof.push(roof_ladder(cfg, 0.0, r_top, -11.0));
     on_roof.push(on_face(&fish_board(cfg, -0.3, 39.4), "left", w, d));
