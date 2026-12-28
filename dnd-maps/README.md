@@ -295,7 +295,8 @@ python check_pdf.py trail_forest_ambush
 ```
 Outputs: `pdf/<key>.pdf`, `pdf/<key>_player_sheet.pdf`, `pdf/<key>_dm_sheet.pdf` (git-ignored),
 `previews/<key>_player.png`, `_dm.png`, `_hex_lowink.png` (20 dpi) and `_player_sheet.png`,
-`_dm_sheet.png` (page 1, 50 dpi). Rebuilds are byte-stable: all randomness is seeded from the map key.
+`_dm_sheet.png` (page 1, 50 dpi). Only `_player.png` is committed, for the catalog of Mesh Viewer; the others are
+git-ignored. Rebuilds are byte-stable: all randomness is seeded from the map key.
 
 `check_pdf.py` verifies page size, layer names/order/defaults, the radio group, DM print state, the
 scale-check bars (measured from the PDF content stream, 100.0 mm +/- 0.1 mm), an empty plotter margin

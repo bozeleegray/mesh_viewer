@@ -1,3 +1,6 @@
 pdf/
 __pycache__/
 plans/
+# build_maps.py --previews writes more views; the catalog uses only the player view
+previews/*.png
+!previews/*_player.png
