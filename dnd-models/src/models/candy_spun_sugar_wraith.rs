@@ -10,7 +10,7 @@ use crate::kits::limbs::limb;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
 
@@ -99,6 +99,48 @@ fn fish_bowl(cfg: &Cfg, c: V3, out: V3) -> Vec<Op> {
     ];
     ops.extend([-1.0, 1.0].map(|s| add(Sphere(at + UP * 3.1 + side * (0.46 * s), 0.24), 0.03)));
     ops
+}
+
+/// Strip of tickets lying buckled on an arc of radius r round the axis, z high, from the angle a0 on (degrees).
+fn tickets(cfg: &Cfg, r: f64, z: f64, a0: f64, n: usize) -> Vec<Op> {
+    const LONG: f64 = 2.1;
+    let step = (LONG / r).to_degrees();
+    let at = |r: f64, a: f64, z: f64| v(r * a.to_radians().cos(), r * a.to_radians().sin(), z);
+    let thick = cfg.r_feature(0.32);
+    let (mut ops, mut holes) = (Vec::new(), Vec::new());
+    for i in 0..n {
+        let a = a0 + step * i as f64;
+        let m = rot(0.0, if i % 2 == 0 { 9.0 } else { -9.0 }, a + 90.0);
+        let c = at(r, a, z);
+        ops.push(add(Cuboid(c, v(0.55 * LONG, 0.85, thick), 0.12, m), 0.03));
+        // a number stamped into it, and the notches where it tears off
+        holes.push(sub(Cuboid(c + m * v(0.0, 0.0, thick), v(0.5, 0.32, 0.16), 0.08, m), 0.04));
+        if i + 1 < n {
+            for side in [-0.85, 0.85] {
+                let e = at(r + side, a + 0.5 * step, z);
+                holes.push(sub(Cone(e - UP, e + UP, 0.3, 0.3), 0.04));
+            }
+        }
+    }
+    ops.extend(holes);
+    ops
+}
+
+/// Three-cornered pennant of half thickness t, waving: `deep` along its staff from `top` down, `long` in the direction d.
+fn pennant(top: V3, d: V3, deep: f64, long: f64, t: f64) -> impl Prim {
+    let d = d.unit();
+    let across = UP.cross(d).unit();
+    let slope = 0.5 * deep / long;
+    let at = move |p: V3| {
+        let l = p - top;
+        let (u, w) = (l.dot(d), (l[2] + 0.5 * deep).abs());
+        let n = l.dot(across) - 0.3 * (1.5 * u).sin();
+        let edge = (w - slope * (long - u)) / (1.0 + slope * slope).sqrt();
+        smax((n.abs() - t) * 0.9, edge.max(-u), 0.15)
+    };
+    let (a, e) = (top - UP * deep, top + d * long);
+    let m = V3::splat(t + 0.5);
+    Func(at, a.min(e) - m, top.max(e) + m)
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -231,7 +273,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         add(Tube::new(&coil, &[0.75; 60], false), 0.2),
     ];
     ground.extend(fish_bowl(cfg, bowl, f_dir));
-    let clear = [(0.0, 1.4, 5.6), (rx, ry, 3.2), (bowl[0], bowl[1], 2.6), (6.4, -6.8, 2.0)];
+    // what the fair left behind
+    ground.extend(tickets(cfg, 8.4, h + 0.85, 150.0, 5));
+    let (cx, cy) = (7.2, 3.6);
+    ground.push(candy::cane(cfg, &[z(cx, cy, 0.0), z(cx + 0.15, cy, 4.0), z(cx + 0.4, cy + 0.1, 8.2)], 0.6));
+    ground.push(add(pennant(z(cx + 0.35, cy + 0.1, 7.8), v(-0.45, 0.89, 0.0), 2.8, 4.6, cfg.r_feature(0.35)), 0.06));
+    let mut clear = vec![(0.0, 1.4, 5.6), (rx, ry, 3.2), (bowl[0], bowl[1], 2.6), (6.4, -6.8, 2.0), (cx, cy, 1.4)];
+    clear.extend([150.0f64, 164.0, 179.0, 193.0, 207.0].map(|a| (8.4 * a.to_radians().cos(), 8.4 * a.to_radians().sin(), 1.7)));
     ground.extend(candy::sprinkles(cfg, h, r_top, 26, SEED, &clear, 0.6));
     Ok(candy::assemble(cfg, DIAM, SEED, vec![f, beast, stolen], &ground, 0.106)?.into())
 }
