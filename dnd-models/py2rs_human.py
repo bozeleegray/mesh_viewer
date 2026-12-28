@@ -4,6 +4,8 @@
 their parameters and types; add a line there when a helper is ported."""
 import ast, io, re, sys, tokenize, os
 
+from py2rs import set_anew
+
 KW = {"in", "as", "fn", "mod", "loop", "type", "move", "ref", "box", "use", "let", "mut", "match", "impl", "dyn", "where", "pub",
       "v", "add", "sub", "rot", "frame", "basis", "rod", "linspace", "interp", "cfg", "cuts"}
 REQ = object()
@@ -1412,23 +1414,23 @@ class Tr:
         self.declblock[name] = self.blocks[-1]
         return f"let \x01{self.uid}\x02{self.rn(name)}"
 
+    def parameter(self, name):
+        """A parameter, which the function may assign to."""
+        self.uid += 1
+        self.declid[name], self.declblock[name] = self.uid, "parameter"
+        return f"\x01{self.uid}\x02{self.rn(name)}"
+
     def reads_after(self, name, stmt):
         """is this assignment inside a nested block, to an outer variable that is read later or in the next loop round?"""
         blk = self.declblock.get(name)
-        if blk is None or blk == self.blocks[-1] or name not in self.env: return False
-        end = stmt.end_lineno
-        loop = self.loops[-1] if self.loops else None
+        if blk is None or blk == self.blocks[-1] or blk == "parameter" and len(self.blocks) == self.level or name not in self.env: return False
         for m in walk(self.fn):
-            if isinstance(m, ast.Name) and m.id == name and isinstance(m.ctx, ast.Load):
-                if m.lineno > self.blockend[-1]:
-                    # a store in between at outer level?
-                    st = [q.lineno for q in walk(self.fn) if isinstance(q, ast.Name) and q.id == name and isinstance(q.ctx, ast.Store) and self.blockend[-1] < q.lineno <= m.lineno]
-                    if not st: return True
-                if loop and loop[0] <= m.lineno <= stmt.lineno and not self.stored_before(name, loop[0], m.lineno, stmt): return True
+            if isinstance(m, ast.AugAssign): m = m.target
+            elif not (isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load)): continue
+            if isinstance(m, ast.Name) and m.id == name:
+                if m.lineno > self.blockend[-1] and not set_anew(self.fn, m, self.blockend[-1] + 1): return True
+                if any(a <= m.lineno <= stmt.end_lineno and not set_anew(self.fn, m, a) for a, _ in self.loops): return True
         return False
-
-    def stored_before(self, name, a, b, stmt):
-        return any(isinstance(q, ast.Name) and q.id == name and isinstance(q.ctx, ast.Store) and a <= q.lineno < b for q in walk(self.fn))
 
     def lead(self, s, ind):
         """comments above and beside a statement"""
@@ -1793,7 +1795,10 @@ class Tr:
             types = self.calltypes(tg.id, len(v_.args.args))
             an = [q.arg for q in v_.args.args]
             types = types or self.fnargs(tg.id, len(an))
-            if not types and not (len(an) == 3 and an[0].startswith("X") and an[2].startswith("Z")): return []
+            if not types and len(an) == 1 and (at := [q.slice for q in walk(v_.body) if isinstance(q, ast.Subscript) and isinstance(q.value, ast.Name) and q.value.id == an[0]]) and all(isinstance(q, ast.Constant) and q.value in (0, 1, 2) for q in at):
+                types = {0: "v"}  # called from another lambda only
+            if not types and not (len(an) == 3 and an[0].startswith("X") and an[2].startswith("Z")):
+                return [f"{ind}// TODO: {u}"] if any(isinstance(q, ast.Name) and q.id == tg.id and isinstance(q.ctx, ast.Load) for q in walk(self.fn)) else []
             if tg.id == "Z": types = {0: "f"}
             c = self.lam(v_, types)
             t = self.lamret if not c.startswith("|p: V3|") else "f"
@@ -1892,12 +1897,14 @@ class Tr:
         for i, a in enumerate(s.args.args if not point else []):
             t = types.get(i, self.ty(defaults[a.arg]) if a.arg in defaults else "f")
             t = "f" if t == "i" else t
-            self.env[a.arg] = t; self.declid[a.arg] = None
-            args.append(f"{self.rn(a.arg)}: {self.rt(t)}")
+            self.env[a.arg] = t
+            args.append(f"{self.parameter(a.arg)}: {self.rt(t)}")
         outer, self.main, self.rett = self.rett, False, None
         self.fn = s
         self.params = set(self.params) | {a.arg for a in s.args.args}
+        level, self.level = self.level, len(self.blocks) + 1
         body = self.block(s.body, ind + "    ")
+        self.level = level
         rett, self.rett = self.rett, outer
         self.env, self.declid, self.declblock, self.fn, self.main, self.params = save
         self.pt = "p"
@@ -1908,7 +1915,7 @@ class Tr:
 
     def reset(self, fn):
         self.names, self.env, self.declid, self.declblock = {}, {}, {}, {}
-        self.blocks, self.blockend, self.loops = [], [], []
+        self.blocks, self.blockend, self.loops, self.level = [], [], [], 1
         self.fn = fn
         self.allnames = {m.id for m in walk(fn) if isinstance(m, ast.Name)} | {a.arg for m in walk(fn) if isinstance(m, (ast.FunctionDef, ast.Lambda)) for a in m.args.args}
 
@@ -1958,6 +1965,7 @@ class Tr:
         out += texts["build"]
         code = "\n".join(out)
         if self.lazy: code = re.sub(rf"(?<![\w)\]] )\*({'|'.join(q.lstrip('_') for q in self.lazy)})\b(?=[.\[])", r"\1", code)
+        code = re.sub(r"\x01\d+\x02(\w+: &mut )", r"\1", code)
         code = re.sub(r"\x01(\d+)\x02", lambda m: "mut " if int(m[1]) in self.mutset else "", code)
         code = "use crate::{figure, Built, Cfg, Result};\n\n" + polish(code, self.src)
         code = re.sub(r"\.iter\(\)(\.enumerate\(\))?\.map\(\|\[", r".iter()\1.map(|&[", lists(code))
@@ -1994,10 +2002,9 @@ class Tr:
                 if a.arg == "seed" and re.search(r"(default_rng|Noise[23]\([^()]*, |_fbm\([^()]*)\(?seed\b", ast.unparse(f)): t = "u"
                 if t in ("?", "i") and a.arg in d and self.ty(d[a.arg]) not in ("none", "?"): t = self.ty(d[a.arg])
                 self.env[a.arg] = t if t != "i" or self.isint(a.arg) else "f"
-                self.declid[a.arg] = None
                 self.params.add(a.arg)
-                if t in ("rf", "pick"): continue
-                args.append(f"{self.rn(a.arg)}: {self.rt(self.env[a.arg])}")
+                if t in ("rf", "pick"): self.declid[a.arg] = None; continue
+                args.append(f"{self.parameter(a.arg)}: {self.rt(self.env[a.arg])}")
         body = self.block(f.body, "    ")
         if main:
             return ["pub fn build(cfg: &Cfg) -> Result<Built> {"] + pre + body + ["}"]
@@ -2091,7 +2098,7 @@ class Tr2(Tr):
             break
         end = s.end_lineno
         read = {m.id for m in walk(self.fn) if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load) and end < m.lineno <= self.blockend[-1]}
-        blk = lambda q: self.declblock.get(q) in self.blocks and self.env.get(q) not in (None, "none")
+        blk = lambda q: self.declblock.get(q) in [*self.blocks, "parameter"] and self.env.get(q) not in (None, "none")
         return sorted(q for q in set.intersection(*sets) & read if not blk(q))
 
 

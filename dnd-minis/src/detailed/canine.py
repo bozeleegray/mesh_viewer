@@ -168,7 +168,7 @@ def paw_ops(c, f, u, s=1.0, front=True, side=1, pads=False, spread=1.0):
     for x in (-0.39, 0.0, 0.39):  # clefts between the toes on the dorsal side
         det.append(("sub", Cone(P((x * spread, 0.65, 0.95)), P((x * spread, 1.35, 0.55)), 0.09 * s), 0.08 * s))
     if front:  # dewclaw on the inner side, above the paw
-        dx = -side * 0.78
+        dx = side * 0.78
         body.append(("add", Sphere(P((dx, -0.35, 1.45)), 0.3 * s), 0.15 * s))
         det.append(("add", Cone(P((dx * 1.05, -0.2, 1.4)), P((dx * 1.12, 0.1, 1.05)), rf(0.16 * s), rf(0.1 * s)), 0.04))
     if pads:  # metacarpal pad and four digital pads on the sole (visible on a raised paw)

@@ -165,11 +165,11 @@ pub fn slab_door(cfg: &Cfg, u: f64, w: f64, h: f64, z0: f64, y1: f64) -> (Manifo
     (union(&[out, hm].concat()), oct_slab(u, z0, w, h, -6.0, y1 + 3.0, 0.0, None))
 }
 
-/// Opening of a side of `fort`, at u along it: a door, or an arrow slit with its foot at a height
+/// Opening of a side of `fort`, at u along it: a door, or an arrow slit from its foot at z, h high.
 #[derive(Clone, Copy)]
 pub enum Face {
     Door(f64),
-    Slit(f64, f64),
+    Slit { u: f64, z: f64, h: f64 },
 }
 
 /// Battered slab house: outer rectangle r at z0 leaning in by `batter` at z1, vertical inner faces, wall t thick
@@ -197,9 +197,9 @@ pub fn fort(
         let mut fc = Vec::new();
         for o in ops {
             let (a, c) = match *o {
-                Face::Slit(u, z) => {
+                Face::Slit { u, z, h } => {
                     skip.push([u - 3.2, u + 3.2]);
-                    let (a, c) = slit(cfg, u, z, 13.0, 2.0, batter + t + 3.0);
+                    let (a, c) = slit(cfg, u, z, h, 2.0, batter + t + 3.0);
                     (lean_in(&a, z0, s), lean_in(&c, z0, s))
                 }
                 Face::Door(u) => {

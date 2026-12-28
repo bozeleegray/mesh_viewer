@@ -41,10 +41,12 @@ coast_net_loft.open_el = 75.0
 
 # ------------------------------------------------------------------ Smokehouse (#261)
 def coast_smokehouse():
-    """Fish smokehouse, 2x1. Whitewashed rubble walls with a door and no windows. Inside: a smoulder
-    trench of oak chips on the floor and two tiers of tenter rods across the room, each hung with split
-    fish. Outside on the west end: a stacked log pile and a chopping block with an axe. Two pieces:
-    smokehouse and a removable 45-degree slate gable roof with two louvred smoke vents on the ridge."""
+    """Fish smokehouse, 2x1. Whitewashed rubble walls with a door and one smoke slot. On the front wall: a rail of
+    kippers, the last of them picked to the bones. Inside: a smoulder trench of oak chips on the floor, two tiers of
+    tenter rods across the room hung with split fish (one place is empty), a basket of chips and a rake. In the yard on
+    the west end: a stacked log pile, a chopping block with an axe, split billets and a brine tub. Two pieces: smokehouse
+    and a removable 45-degree slate gable roof with a fish board on the west gable and two louvred smoke vents on the
+    ridge. A gull stands on the east vent with the missing kipper; the cat has come up the roof ladder and stalks it."""
     return rustmodel.pieces("coast_smokehouse")
 
 

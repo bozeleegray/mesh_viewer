@@ -3,7 +3,7 @@
 
 use crate::app::{Action, App, MoveDialog, RenameDialog, TagRenameDialog};
 use crate::library::{format_age, format_size, Format, SortKey};
-use crate::theme::{self, tag_color, BRIGHT, GOLD};
+use crate::theme::{self, look, tag_color};
 use crate::thumbs::{Thumb, THUMB_PX};
 use crate::view::{is_shown, RenderMode, ViewPreset, Visibility};
 use std::collections::BTreeSet;
@@ -117,6 +117,16 @@ fn top_bar(ctx: &egui::Context, app: &mut App) {
                     app.config.no_animations = !animate;
                     app.config.save();
                 }
+                ui.menu_button("Theme", |ui| {
+                    for l in &theme::LOOKS {
+                        if ui.radio(l.key == look().key, l.name).on_hover_text(l.hint).clicked() {
+                            theme::install(ui.ctx(), l.key);
+                            app.config.theme = l.key.to_string();
+                            app.config.save();
+                            ui.close_menu();
+                        }
+                    }
+                });
                 ui.separator();
                 ui.checkbox(&mut app.show_library, "Library panel   L");
                 ui.checkbox(&mut app.show_view_panel, "View tools panel   V");
@@ -548,13 +558,13 @@ fn list_row(
     let weak = visuals.weak_text_color();
     let font = egui::FontId::proportional(15.0);
     let small = egui::FontId::proportional(12.5);
-    let current_color = GOLD;
+    let current_color = look().gold;
 
     let Some(thumb) = thumb else {
         // Compact row: name, dim folder, tag pills on the right.
         let mut right = rect.right() - 4.0;
         for tag in row.tags.iter().rev() {
-            let galley = painter.layout_no_wrap(tag.clone(), small.clone(), BRIGHT);
+            let galley = painter.layout_no_wrap(tag.clone(), small.clone(), look().bright);
             let w = galley.size().x + 10.0;
             if right - w < rect.left() + 90.0 {
                 let more = painter.layout_no_wrap("…".into(), small.clone(), weak);
@@ -564,7 +574,7 @@ fn list_row(
             }
             let pill = egui::Rect::from_min_size(egui::pos2(right - w, rect.center().y - 7.5), egui::vec2(w, 15.0));
             painter.rect_filled(pill, 7.5, tag_color(tag));
-            painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, BRIGHT);
+            painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, look().bright);
             right = pill.left() - 3.0;
         }
         let mut x = rect.left() + 4.0;
@@ -591,7 +601,7 @@ fn list_row(
     }
     let side = rect.height() - 6.0;
     let tr = egui::Rect::from_min_size(egui::pos2(rect.left() + 6.0, rect.top() + 3.0), egui::vec2(side, side));
-    painter.rect_filled(tr, 4.0, theme::TILE);
+    painter.rect_filled(tr, 4.0, theme::look().tile);
     match thumb {
         Some(Thumb::Ready(tex)) => {
             let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
@@ -619,7 +629,7 @@ fn list_row(
     let mut px = x;
     let cy = top + 45.0;
     for tag in &row.tags {
-        let galley = painter.layout_no_wrap(tag.clone(), small.clone(), BRIGHT);
+        let galley = painter.layout_no_wrap(tag.clone(), small.clone(), look().bright);
         let w = galley.size().x + 10.0;
         if px + w > clip.right() {
             painter.text(egui::pos2(px, cy), egui::Align2::LEFT_CENTER, "…", small.clone(), weak);
@@ -627,7 +637,7 @@ fn list_row(
         }
         let pill = egui::Rect::from_min_size(egui::pos2(px, cy - 7.5), egui::vec2(w, 15.0));
         painter.rect_filled(pill, 7.5, tag_color(tag));
-        painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, BRIGHT);
+        painter.galley(egui::pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0), galley, look().bright);
         px = pill.right() + 3.0;
     }
     resp
@@ -1315,7 +1325,8 @@ fn tag_rename_dialog(ctx: &egui::Context, app: &mut App) {
             let resp = ui.add(egui::TextEdit::singleline(&mut dlg.new).desired_width(240.0));
             let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.horizontal(|ui| {
-                if ui.button("Rename").clicked() || enter {
+                let valid = crate::library::clean_tag(&dlg.new).is_some();
+                if ui.add_enabled(valid, egui::Button::new("Rename")).clicked() || (enter && valid) {
                     app.actions.push(Action::RenameTag(dlg.old.clone(), dlg.new.clone()));
                     close = true;
                 }

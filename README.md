@@ -32,8 +32,9 @@ To start it without a terminal window:
   background color, light and ambient levels; X-ray with opacity slider; show
   all / transparent only / opaque only; explode slider. Per part: show/hide, solo, color,
   opacity, and X/Y/Z offset to move it out of the way.
-* **Top bar.** File menu (open folder, open file, recent folders, rescan), panel toggles,
-  help, and the current model's name, part count and triangle count.
+* **Top bar.** File menu (open folder, open file, recent folders, rescan), View menu (panels, camera
+  presets, and **Theme**: Tavern, Underdark, Feywild, Frostfell, Avernus, or Basic, which is egui's
+  own look), help, and the current model's name, part count and triangle count.
 
 Models load on a background thread, so the window stays responsive with large files. When
 you step through the list faster than files load, the skipped files are never parsed.
@@ -48,6 +49,7 @@ either side) and cached as PNG files in `~/Library/Caches/mesh_viewer/thumbs` (m
 The cache key is the file name, size and modification time, so moving or renaming a folder
 does not redraw its previews, and editing a model does. File → Clear cache
 deletes them all, and the pictures and models of catalog items (see below).
+Files not used for 90 days are deleted when the program starts.
 
 ## Tags
 
@@ -65,12 +67,14 @@ tags until moved back.
 Moving never overwrites an existing file. "Move to…" lists every folder in the library,
 can create a new one (`name` or `sub/name`), or pick any other folder.
 
-The last library folders are remembered in `~/.mesh_viewer.json`.
+The last library folders and the theme are remembered in `~/.mesh_viewer.json`.
 
 ## D&D catalog
 
 New models are written in Rust (`dnd-models/`), and the existing Python models are being ported. Both kinds are in the
 catalog. A Rust model is built by the program itself, so its Python file only works with a version that contains it.
+The program shows an item from its own Rust model whenever it contains one, also if the catalog file still holds the
+Python version. Only a file you imported yourself decides on its own.
 
 🎲 in the top bar (or `D`) opens an index of everything the D&D Python sources can build: monsters, NPCs,
 every race and class combination, buildings, props and battle maps. Everything the catalog needs is in one file,
@@ -241,7 +245,9 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
 * 3MF: meshes, components, build-item transforms, and multi-file Production-extension
   packages (Bambu Studio / OrcaSlicer projects).
 * Not supported: textures, multiproperties, slicer paint data (painted areas show the
-  object's base colour). Sizes are shown in mm, the unit both formats use by default.
+  object's base colour).
+* Sizes are shown in mm. 3MF files in another unit (micron, centimeter, inch, foot, meter) are converted; STL files
+  carry no unit and are read as mm.
 
 ## Files
 
@@ -278,6 +284,6 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
     dnd-maps/            Python sources and previews of the battle maps
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
-`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
+`cargo test` runs the tests (library scan, filter, tags, move, rename; dropping an overtaken load; thumbnail drawing, cache keys and cleanup; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
 After `cargo build --release`, `DND_MODELS=$PWD/target/release/mesh_viewer MESH_VIEWER_PYTHON=<python> cargo test --release -- --ignored`
 also builds one item of each type.

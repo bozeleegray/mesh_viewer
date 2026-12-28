@@ -1,5 +1,5 @@
 """Steppe Nomad Camp (#162), batch 4: the horn-bow maker's tent, the field forge and the mare's milk
-dairy and the felt-making yard, built on the set kit (village/steppe_kit.py).
+dairy and the felt-making yard, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_bowyer       Horn-Bow Maker (#177, 2x2): a felt tent set back in one corner; inside, two bows
                       lashed onto curved wooden forms, a glue pot with a brush on a hearth, a stock

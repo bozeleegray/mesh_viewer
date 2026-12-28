@@ -2069,12 +2069,14 @@ class Tr:
                 s2["pos"] = nm = self.fresh("p q w pt"); s2["names"]["\x04"] = nm
                 for g, k in zip(fn.grid, "XYZ"): s2["env"][g] = k
                 pars.append(f"{nm}: V3"); continue
-            pars.append(f"{self.bind(p, {'mField': 'Field'}.get(t, t) if t != 'mo' else ('L', 'OP'))}: {self.par_type(t)}")
+            pars.append(f"\x05{self.bind(p, {'mField': 'Field'}.get(t, t) if t != 'mo' else ('L', 'OP'))}: {self.par_type(t)}")
             if t not in COPY and not copyable(t): s2["refs"].add(p)
+            else: s2.setdefault("values", set()).add(p)
         s2["ret"] = fn.ret if fn.ret != "?" else None
         body = self.muts(self.block(self.undoc(q)))
+        head = self.muts(", ".join(pars))
         self.scopes.pop()
-        return f"let {fn.name} = |{', '.join(pars)}| {{\n{body}\n}};"
+        return f"let {fn.name} = |{head}| {{\n{body}\n}};"
 
     def undoc(self, q): return q.body[1:] if isinstance(q.body[0], ast.Expr) and isinstance(q.body[0].value, ast.Constant) else q.body
 
@@ -2087,7 +2089,7 @@ class Tr:
         s = self.scopes[-1]
         for i, b in enumerate(reversed(s["blocks"])):
             if name in b: return i
-        return None
+        return len(s["blocks"]) - 1 if name in s.get("values", ()) and len(s["blocks"]) > 2 else None  # a parameter, in a block of the function
 
     def assign(self, q, rest):
         s = self.scopes[-1]
@@ -2515,7 +2517,7 @@ class Tr:
             if isinstance(b, ast.Assign):
                 for tg in b.targets:
                     for e in ast.walk(tg):
-                        if isinstance(e, ast.Name) and isinstance(e.ctx, ast.Store) and e.id in later and self.declared(e.id) is None and e.id not in self.state and self.raw(b.value) not in ("G", "GB") and e.id not in out: out.append(e.id)
+                        if isinstance(e, ast.Name) and isinstance(e.ctx, ast.Store) and e.id in later and self.declared(e.id) is None and e.id not in self.scopes[-1].get("values", ()) and e.id not in self.state and self.raw(b.value) not in ("G", "GB") and e.id not in out: out.append(e.id)
         r = ""
         for i in out:
             t = self.load_type(i, s["node"])
@@ -2593,6 +2595,7 @@ class Tr:
                 z["blocks"][0].add(p)
                 pars.append(f"\x05{nm}: {self.par_type(t)}")
                 if not copyable(t): z["refs"].add(p)
+                else: z.setdefault("values", set()).add(p)
             z["blocks"].pop(); z["blocks"].append(set())  # parameters are shadowed, not assigned to
         body = self.block(self.undoc(n))
         ret = "Result<Built>" if build else ("impl Prim + 'static" if s.ret == "P" else rust(s.ret) if s.ret not in ("?", "N") else "")
