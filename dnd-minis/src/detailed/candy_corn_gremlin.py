@@ -37,15 +37,15 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_corn_gremlin.py",
 #  "items": [
-#   {"id": "detail:candy_corn_gremlin", "name": "Candy Corn Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.5, "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
+#   {"id": "detail:candy_corn_gremlin", "name": "Candy Corn Gremlin", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 18.2, "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "damage": ["piercing", "slashing"],
 #     "environment": ["feywild", "forest", "grassland"],
-#     "features": ["candy corn body", "long ears", "sharp teeth", "wide grin"],
-#     "gear": ["candy corn"],
-#     "pose": ["leaping forward, fork raised"],
+#     "features": ["candy corn body", "giant's jawbone", "long ears", "stolen teeth", "wide grin"],
+#     "gear": ["chocolate coin", "cord of teeth", "pulled molar", "sack of teeth"],
+#     "pose": ["one foot on a giant's jaw, hoisting a molar on its fork, holding out a coin"],
 #     "race": ["candy corn gremlin"],
 #     "role": ["minion"],
 #     "theme": ["candy"],
