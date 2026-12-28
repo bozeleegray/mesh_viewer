@@ -1,5 +1,6 @@
 //! Krampus, Medium, 25 mm base: the horned winter demon of Alpine folklore, who walks beside Saint Nicholas on the eve of
 //! 6 December and carries the naughty children off.
+use crate::kits::limbs::{along, seg};
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, Pair, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::arange;
@@ -30,16 +31,6 @@ static SWITCH_AX: LazyLock<V3> = LazyLock::new(|| v(-0.12, 0.5, 0.86).unit());
 const BONES: [(Pair<V3>, Pair<V3>, f64); 5] =
     [(HIP, KNEE, 0.9), (KNEE, HOCK, 1.0), (HOCK, FETL, 1.0), (SHO, ELB, 0.45), (ELB, WRI, 0.35)];
 const PRINTS: [[f64; 2]; 3] = [[3.4, 6.6], [-3.6, 8.7], [6.6, 2.0]];
-fn seg(a: V3, b: V3, r: f64) -> impl Prim {
-    Ellipsoid((a + b) / 2.0, v(r, r, (b - a).len() * 0.5), along(b - a))
-}
-
-fn along(d: V3) -> M3 {
-    let d = d.unit();
-    let u = d.cross(if d[2].abs() > 0.5 { v(0.3, 1.0, 0.2) } else { v(0.0, 0.0, 1.0) }).unit();
-    M3([u, d.cross(u), d])
-}
-
 fn body(f: &mut Field) {
     f.add(Ellipsoid(v(0.0, 1.1, 11.9), v(2.35, 1.75, 1.6), M3::ID), 0.3);
     f.add(Ellipsoid(v(0.0, 0.4, 13.9), v(2.0, 1.5, 2.0), rot(14.0, 0.0, 0.0)), 0.6);

@@ -355,11 +355,11 @@ fn wing(
         // tension ridges radiating from the wrist, on alternating faces
         for p in &hand {
             for (w, side) in [(0.35, 1.0), (0.68, -1.0)] {
-                mem.push(p.ridge(|x| (0.1 + 0.62 * x, w + 0.05 * x), side));
+                mem.push(p.ridge(|x| (0.1 + 0.62 * x, w + 0.05 * x), side, 0.12, 0.19));
             }
         }
         for w in [0.3, 0.6] {
-            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, w), 1.0));
+            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, w), 1.0, 0.12, 0.19));
         }
     }
     (bones, mem)

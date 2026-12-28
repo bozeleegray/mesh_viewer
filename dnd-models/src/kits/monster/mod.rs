@@ -12,6 +12,7 @@ pub mod chain_devil;
 pub mod cockatrice;
 pub mod dire_wolf;
 pub mod faerie_dragon;
+pub mod frog;
 pub mod giant_lizard;
 pub mod giant_octopus;
 pub mod goblin_boss;

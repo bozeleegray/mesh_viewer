@@ -41,53 +41,31 @@ import math
 
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Sphere, frame, rot_matrix
-from detailed.biped import grad, lerp, rays_points, strap, tube
-from detailed.bugbear import Drape, _perp, _seg_ell
+from detailed.biped import lerp, rays_points, strap, tube
+from detailed.bugbear import _perp, _seg_ell
 from detailed.canine import FlatCone, _basis, _n, _tip
-from detailed.goblin import battered_shield, layer, member, pauldron, skin_pass, texture
-from detailed.human import Diff, Union, fist_ops, two_bone
+from detailed.human import Diff, Union
 from detailed.imp import _Limb, _digit
 from detailed.orc_warrior import _poly_sdf
+from detailkit import config
+from detailkit import rustmodel
+from detailkit.sdf import Box, Cone, Ellipsoid, Func, Sphere, frame, rot_matrix
 
 META = {"name": "Goblin (scimitar)", "diam": 25.0, "size": "S", "height": 19.0, "color": (118, 130, 92)}
 TAGS = {"category": "monster", "race": "goblin", "creature_type": "humanoid", "role": "warrior",
         "weapons": ["scimitar"], "gear": ["round shield", "pauldron", "pouch", "sack", "belt"], "armor": "hide",
         "features": ["pointed ears", "fangs", "warts", "hunched"], "pose": "crouching"}
-HEAD_TOP = None
-HEAD_C = None
-SWORD_C = None
+INFO = {}
+
+
+def build():
+    return rustmodel.build("goblin_scimitar", INFO)  # dnd-models/src/models/goblin_scimitar.rs
+
+
+# used by other Python models
 CRANIUM = ((0, 0.45, 0.3), (1.95, 2.0, 1.7))  # long, low skull: the forehead slopes back
 
 
-class Flap(Drape):
-    """Hanging hide flap (bugbear Drape) whose ragged hem has tongues of amplitude `rag` (Drape: 0.8 mm),
-    so the tongues stay broad enough to print."""
-
-    def __init__(self, *args, rag=0.45, **kw):
-        super().__init__(*args, **kw)
-        self.rag_amp = float(rag)
-
-    def _d(self, X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        x = X - self.x0
-        ys, s = self._ys(x, Z)
-        e = 0.03
-        gx = (self._ys(x + e, Z)[0] - self._ys(x - e, Z)[0]) / (2 * e)
-        gz = (self._ys(x, Z + e)[0] - self._ys(x, Z - e)[0]) / (2 * e)
-        dp = np.abs(Y - ys) / np.sqrt(1.0 + gx ** 2 + gz ** 2) - self.t / 2
-        dx = np.abs(x) - (self.h0 + (self.h1 - self.h0) * s)
-        hem = self.z1 + self.rag_amp * self.rag(x / 1.1, 3.0)
-        dz = np.maximum(hem - Z, Z - self.z0)
-        rr = 0.3 * self.t
-        q0, q1, q2 = dp + rr, dx + rr, dz + rr
-        out = np.sqrt(np.maximum(q0, 0) ** 2 + np.maximum(q1, 0) ** 2 + np.maximum(q2, 0) ** 2)
-        return out + np.minimum(np.maximum(np.maximum(q0, q1), q2), 0) - rr
-
-
-# ------------------------------------------------------------------ head
 def ear_ops(P, R, sx, torn=False):
     """Long goblin ear swept back and out from the side of the skull to a point. A flat cartilage leaf
     (thick at the root) with a rolled helix rim along the upper edge, a smaller rim on the lower edge,
@@ -234,41 +212,6 @@ def head_top(c, R):
     return float(cz[2] + math.sqrt(sum((R[2, i] * r) ** 2 for i, r in enumerate(CRANIUM[1]))))
 
 
-# ------------------------------------------------------------------ body
-def nape_ops(L, P):
-    """Back of the neck: the trapezius rising from the upper back into the base of the skull, a pair of
-    splenius cords either side of the nuchal furrow and a low occipital ridge, so the head sits on a
-    muscled nape rather than a stalk. L: trunk frame, P: head-local point map."""
-    fp = config.fdm_pick
-    ops = [("add", Cone(L.p((0, 0.85, 4.35)), P((0, 1.2, -0.75)), 0.85, 0.6), 0.5),  # nape
-           ("add", Ellipsoid(P((0, 1.55, -0.35)), (1.05, 0.32, 0.3)), 0.35)]  # occipital ridge
-    for sx in (-1, 1):
-        ops.append(("add", Cone(L.p((sx * 0.55, 0.95, 4.2)), P((sx * 0.5, 1.35, -0.55)), fp(0.3, 0.5), fp(0.26, 0.5)), 0.25))  # splenius
-        ops.append(("add", Cone(L.p((sx * 1.7, 0.35, 4.3)), P((sx * 0.35, 1.25, -0.85)), fp(0.4, 0.5), fp(0.3, 0.5)), 0.4))  # upper trapezius
-    if not config.FDM:
-        ops.append(("sub", Cone(L.p((0, 1.15, 4.45)), P((0, 1.42, -0.8)), 0.1, 0.09), 0.1))  # nuchal furrow
-    return ops
-
-
-def torso_ops(L):
-    """Lean goblin trunk in the local frame L (x left, -y forward, z up from the pelvis). Returns (ops,
-    clothing shells [(centre, radii, R, k)])."""
-    R = L.R
-    parts = [((0, 0.15, 0.0), (1.7, 1.25, 1.15), 0.0),  # pelvis
-             ((0, -0.4, 1.35), (1.45, 1.2, 1.1), 0.75),  # small pot belly
-             ((0, -0.05, 2.95), (1.85, 1.4, 1.6), 0.75),  # ribcage
-             ((0, 0.6, 3.85), (1.75, 1.15, 1.05), 0.65)]  # hunched upper back
-    shells = [(L.p(q), np.array(r), R, k) for q, r, k in parts]
-    ops = [("add", Ellipsoid(c_, r_, R_), k) for c_, r_, R_, k in shells]
-    for sx in (-1, 1):
-        ops += [("add", L.ell((sx * 0.82, -1.08, 3.72), (0.88, 0.36, 0.58)), 0.35),  # thin pectorals
-                ("add", L.cone((sx * 0.3, 0.5, 4.7), (sx * 2.0, 0.3, 4.35), 0.55, 0.36), 0.45),  # trapezius
-                ("add", L.ell((sx * 1.05, 1.3, 3.45), (0.8, 0.32, 1.05), rot_matrix(0, sx * 10, sx * 12)), 0.3),  # scapulae
-                ("add", L.ell((sx * 1.55, -0.25, 1.4), (0.45, 0.9, 0.85)), 0.5)]  # obliques over the hips
-    ops.append(("sub", L.cone((0, 1.58, 1.3), (0, 1.62, 4.0), 0.12), 0.12))  # spinal furrow
-    return ops, shells
-
-
 class _Ops(list):
     """Op list with the OpList `add` method, so the imp's digit and claw helpers can fill it."""
 
@@ -408,7 +351,6 @@ def grip_hand_ops(c, axis, out, rh, thumb_end=1, a1=250.0):
     return ops
 
 
-# ------------------------------------------------------------------ scimitar
 def _pl_dist(px, py, V):
     """Distance from 2-D points to the open polyline V (n, 2)."""
     d2 = np.full(px.shape, np.inf)
@@ -529,7 +471,6 @@ def scimitar(f, hc, axis, edge, seed, L=7.2):
     return O
 
 
-# ------------------------------------------------------------------ build
 def wrap_spiral(f, a, b, turns, w, seed, tail=None):
     """Cloth strip wound in a spiral round a limb from a to b (rays from the axis), with an optional loose
     tail hanging from the top end toward `tail`."""
@@ -560,257 +501,15 @@ def wrap_spiral(f, a, b, turns, w, seed, tail=None):
                   _basis(q - p, nn)), k=0.08)
 
 
-def build(seed=51):
-    global HEAD_TOP, HEAD_C, SWORD_C
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.07, 0.078))
-    Z = lambda z: H + z
-    g = H + 0.05
-    pelvis = np.array([0.1, 0.9, Z(7.5)])
-    lean = rot_matrix(28, 0, -10)  # hunched: pitched well forward, turned a little toward the shield side
-    L = Local(pelvis, lean)
-    Rl = lean
-    ops, shells = torso_ops(L)
-    sh = {sx: L.p((sx * 2.2, 0.2, 4.1)) for sx in (-1, 1)}
-    for sx in (-1, 1):
-        ops.append(("add", Sphere(sh[sx], 0.55), 0.3))
-    # ---- neck and head: thrust forward, chin up to look at the foe
-    neck0 = L.p((0, 0.25, 4.4))
-    head_c = L.p((0, -1.0, 7.6))
-    head_R = rot_matrix(-8, 3, 2)
-    P = lambda q: head_c + head_R @ np.asarray(q, float)
-    ops.append(("add", Cone(neck0, P((0, 0.35, -1.0)), 0.8, 0.62), 0.45))  # stringy neck
-    for sx in (-1, 1):
-        ops.append(("add", Cone(P((sx * 1.05, 0.55, -1.05)), L.p((sx * 0.28, -1.05, 4.5)), config.fdm_pick(0.33, 0.5), config.fdm_pick(0.3, 0.5)), 0.25))  # sternocleidomastoids
-    ops += nape_ops(L, P)
-    hb, hd, ears = head_ops(head_c, head_R)
-    ops += hb
-    det = list(hd)
-    # ---- crouched legs: weight on the forward left foot, right foot back on the ball with the heel up
-    hips = {sx: L.p((sx * 1.15, 0.2, -0.35)) for sx in (-1, 1)}
-    ankles = {1: np.array([2.55, -2.3, Z(1.05)]), -1: np.array([-2.5, 3.0, Z(1.55)])}
-    poles = {1: (0.25, -1.0, 0.1), -1: (-0.15, -1.0, -0.2)}
-    legs, feet = {}, []
-    for sx in (-1, 1):
-        K, A = two_bone(hips[sx], ankles[sx], 4.1, 3.95, poles[sx])
-        legs[sx] = [hips[sx], K, A]
-        lo_, _sf = leg_ops(hips[sx], K, A, sx)
-        ops += lo_
-        fo, fd = foot_ops(A, (0.3 * sx, -1.0, 0) if sx > 0 else (-0.2, -1.0, 0), g, sx, heel_lift=0.0 if sx > 0 else 0.55, shin=K - A)
-        ops += fo
-        feet += fd
-    # ---- arms: scimitar cocked back over the right shoulder, shield pushed forward on the left
-    r_hand = np.array([-4.3, 0.2, Z(14.0)])
-    s_axis = _n((-0.25, 0.55, 0.8))
-    r_out = _perp((-1.0, 0.15, 0.1), s_axis)
-    rh = config.r_haft(0.42)
-    r_el, _ = two_bone(sh[-1], r_hand + r_out * (rh + 0.7) - s_axis * 0.2, 2.9, 2.6, (-0.6, 0.5, -0.8))
-    arms = {-1: [sh[-1], r_el, r_hand + r_out * (rh + 0.55) - s_axis * 0.15]}
-    l_wr = np.array([2.35, -3.7, Z(10.0)])
-    l_el, _ = two_bone(sh[1], l_wr, 2.9, 2.75, (0.8, 0.3, -0.6))
-    arms[1] = [sh[1], l_el, l_wr]
-    for sx, J in arms.items():
-        ops += arm_ops(*J)
-    # ---- field
-    los, his = zip(*[p.bbox() for op, p, _k in ops + ears if op == "add"])
-    lo, hi = np.min(los, 0) - 1.5, np.max(his, 0) + 1.5
-    lo[:2] = np.minimum(lo[:2], -R_top)
-    hi[:2] = np.maximum(hi[:2], R_top)
-    hi[2] = max(hi[2], Z(25.0))
-    f = Field(lo, hi, h)
-    f.apply_ops(ops)
-    f.apply_ops(det)
-    skin_pass(f, seed)
-    head_wrinkles(f, head_c, head_R, seed)  # before the ears, so no wart or crease lands on an ear
-    f.apply_ops(ears)
-    f.apply_ops(feet)
-    rf = config.r_feature
-    # ---- ribs under taut skin, costal arch, sternal furrow, clavicles, vertebra knobs, navel
-    rc = L.p((0, -0.05, 2.95))
-    for j, z in enumerate((3.75, 3.3, 2.85, 2.42, 2.02)):
-        for sx in (-1, 1):
-            a_end = 28 + 7 * j
-            rays = [(rc + Rl @ np.array([0, 0, z - 2.95 - 0.55 * (1 - az / 130.0)]), Rl @ np.array([sx * math.sin(math.radians(az)), -math.cos(math.radians(az)), 0.0]))
-                    for az in np.linspace(a_end, 130, 7)]
-            pts = [p - nn * 0.07 for p, nn in rays_points(f, rays, t_max=4.0)]
-            if len(pts) > 2:
-                tube(f, pts, [0.1] + [0.13] * (len(pts) - 2) + [0.1], k=0.14)  # soft rib lines
-    if not config.FDM:
-        for sx in (-1, 1):  # costal arch: lower border of the ribs rising to the sternum
-            rays = [(rc, Rl @ _n((sx * x, -1.0, zz))) for x, zz in ((0.05, -0.35), (0.3, -0.55), (0.6, -0.72), (0.95, -0.8))]
-            tube(f, [p + nn * 0.02 for p, nn in rays_points(f, rays, t_max=4.0)], 0.07, k=0.06, op="sub")
-        rays = [(rc, Rl @ _n((0, -1.0, zz))) for zz in (-0.3, 0.05, 0.4, 0.75)]
-        tube(f, [p + nn * 0.03 for p, nn in rays_points(f, rays, t_max=4.0)], 0.1, k=0.08, op="sub")  # sternal furrow
-        p = f.surface_point(L.p((0, -0.3, 1.25)), Rl @ np.array([0, -1.0, -0.1]), t_max=4.0)
-        if p is not None:
-            f.sub(Sphere(p, 0.15), k=0.06)  # navel
-    for sx in (-1, 1):  # clavicles, with the hollow above them
-        rays = [(L.p((sx * x, -0.2, 4.15)), Rl @ _n((sx * 0.1, -1.0, 0.75))) for x in np.linspace(0.3, 1.95, 6)]
-        pts = [p - nn * 0.05 for p, nn in rays_points(f, rays, t_max=3.0)]
-        if len(pts) > 2:
-            tube(f, pts, [0.17, 0.15, 0.14, 0.14, 0.15, 0.17][:len(pts)], k=0.08)
-        if not config.FDM:
-            q = f.surface_point(L.p((sx * 0.95, 0.1, 4.45)), Rl @ _n((0, -0.6, 1.0)), t_max=3.0)
-            if q is not None:
-                f.sub(Sphere(q, 0.2), k=0.12)
-    for z in np.linspace(1.3, 4.6, 8):  # vertebra knobs along the hunched back
-        q = f.surface_point(L.p((0, 0.4, z)), Rl @ np.array([0, 1.0, 0.15]), t_max=3.0)
-        if q is not None:
-            f.add(Sphere(q - Rl @ np.array([0, 0.12, 0]), 0.2), k=0.08)
-    # ---- forearm tendons and veins
-    for sx, (S, E_, W) in arms.items():
-        fa = W - E_
-        u, v, _w = frame(fa)
-        for k_, ang in enumerate((20, 75, 200, 250)):
-            a_ = math.radians(ang)
-            d = math.cos(a_) * u + math.sin(a_) * v
-            rays = [(lerp(E_, W, t), d) for t in (0.4, 0.6, 0.8, 0.97)]
-            pts = [p - nn * 0.05 for p, nn in rays_points(f, rays, t_max=2.0)]
-            if len(pts) > 2:
-                tube(f, pts, [0.08, 0.1, 0.1, 0.09][:len(pts)], k=0.06)
-    # ---- hide half-vest over the left shoulder and chest, a ragged hem of uneven tongues
-    gr = config.fdm_pick(0.36, 0.45)
-    sops = [("add", Ellipsoid(c_, np.array(r_) + gr, R_), k) for c_, r_, R_, k in shells[1:]]
-    sops.append(("add", Sphere(sh[1], 0.55 + gr + 0.1), 0.5))
-    for sx in (-1, 1):  # the pectorals and obliques under the hide as well, so none pokes through
-        sops.append(("add", L.ell((sx * 0.82, -1.08, 3.72), (0.88 + gr, 0.36 + gr, 0.58 + gr)), 0.35))
-        sops.append(("add", L.ell((sx * 1.55, -0.25, 1.4), (0.45 + gr, 0.9 + gr, 0.85 + gr)), 0.5))
-    sops.append(("add", L.cone((0.3, 0.5, 4.7), (2.0, 0.3, 4.35), 0.55 + gr, 0.36 + gr), 0.45))
-
-    def vest_cut(X, Y, Zg, d):
-        dx, dy, dz = X - pelvis[0], Y - pelvis[1], Zg - pelvis[2]
-        lx = Rl[0, 0] * dx + Rl[1, 0] * dy + Rl[2, 0] * dz
-        ly = Rl[0, 1] * dx + Rl[1, 1] * dy + Rl[2, 1] * dz
-        lz = Rl[0, 2] * dx + Rl[1, 2] * dy + Rl[2, 2] * dz
-        # diagonal edge from the right side of the neck down to the left hip (in front) and to the right
-        # shoulder blade (behind): keep the left / upper side
-        wf = np.clip((0.9 - ly) / 1.2, 0.0, 1.0)  # 1 in front, 0 behind, blended over the flank
-        s_ = wf * ((lx - 0.15) * 0.72 + (lz - 4.5) * 0.69) + (1 - wf) * ((lx + 0.9) * 0.6 + (lz - 4.6) * 0.8)
-        rag = 0.15 * np.sin(lz * 4.0 + lx * 2.0) + 0.06 * np.sin(lz * 9.0 + 1.0)
-        e = np.minimum(np.minimum(s_ + 0.2 + rag, 4.95 - lz),
-                       lz - 1.65 - 0.25 * np.sin(np.arctan2(lx, -ly) * 4.0) - 0.08 * np.sin(lx * 5.0))  # ragged hem
-        # inside the edges (e > 0); the hide thins toward its cut edges, so no free-standing lip is left
-        return np.maximum(d, -e) + gr * 0.65 * np.clip(1.0 - e / 0.5, 0.0, 1.0)
-    dv = layer(f, sops, vest_cut)
-    in_v = member(f, dv)
-    texture(f, in_v, 0.03, 0.55, seed + 3, stretch=(1.0, 1.0, 1.4), band=0.2)
-    if not config.FDM:  # stitched seam down the vest and a stitched patch
-        rays = [(L.p((1.25, -0.2, z)), Rl @ _n((0.35, -1.0, 0.0))) for z in np.linspace(1.9, 4.2, 9)]
-        seam = rays_points(f, rays, t_max=4.0)
-        tube(f, [p + nn * 0.03 for p, nn in seam], 0.05, k=0.02, op="sub")
-        for (p, nn), (q, _m) in zip(seam[:-1], seam[1:]):
-            m = (p + q) / 2 + nn * 0.05
-            x = _n(np.cross(nn, q - p)) * 0.2
-            f.sub(Cone(m - x, m + x, 0.045), k=0.015)
-        pp = f.surface_point(L.p((1.2, 0.2, 2.6)), Rl @ _n((0.9, 0.4, 0.1)), t_max=4.0)
-        if pp is not None:
-            nn = grad(f, pp)
-            u_ = _n(np.cross(nn, Rl @ np.array([0, 0, 1.0])))
-            v_ = np.cross(nn, u_)
-            f.add(Box(pp - nn * 0.1, (0.6, 0.5, 0.2), 0.08, np.stack([u_, v_, nn], 1)), k=0.05)
-            for a in np.radians(np.arange(0, 360, 30)):
-                q = pp + u_ * 0.52 * math.cos(a) + v_ * 0.43 * math.sin(a) + nn * 0.1
-                f.sub(Sphere(q, 0.06), k=0.015)
-    # ---- iron pauldron on the left shoulder over the hide
-    out = _n(sh[1] - L.p((0, 0.1, 3.6)) + np.array([0, 0, 0.9]))
-    pauldron(f, sh[1] + out * 0.02, out, r=1.3, lames=1)
-    # ---- hide breech-wrap round the hips with a ragged hem over the tops of the thighs
-    bops = [("add", Ellipsoid(shells[0][0], shells[0][1] + gr, shells[0][2]), 0.0),
-            ("add", Ellipsoid(shells[1][0], shells[1][1] + gr, shells[1][2]), 0.6)]
-
-    def breech_cut(X, Y, Zg, d):
-        dx, dy, dz = X - pelvis[0], Y - pelvis[1], Zg - pelvis[2]
-        lx = Rl[0, 0] * dx + Rl[1, 0] * dy + Rl[2, 0] * dz
-        ly = Rl[0, 1] * dx + Rl[1, 1] * dy + Rl[2, 1] * dz
-        lz = Rl[0, 2] * dx + Rl[1, 2] * dy + Rl[2, 2] * dz
-        ang = np.arctan2(lx, -ly)
-        hem = -0.8 + 0.2 * np.sin(ang * 5.0 + 0.5) + 0.08 * np.sin(ang * 9.0)
-        e = np.minimum(1.05 - lz, lz - hem)
-        return np.maximum(d, -e) + gr * 0.65 * np.clip(1.0 - e / 0.5, 0.0, 1.0)
-    db = layer(f, bops, breech_cut)
-    texture(f, member(f, db), 0.03, 0.55, seed + 5, stretch=(1.0, 1.0, 1.4), band=0.2)
-    # ---- belt with a buckle, a flapped pouch and a tied sack; a hide flap hanging behind
-    belt = rays_points(f, [(L.p((0, 0.1, 0.95)), Rl @ np.array([math.cos(a), math.sin(a), 0.0])) for a in np.radians(np.arange(0, 360, 12))], t_max=5.0)
-    strap(f, belt, 0.65, 0.28, closed=True)
-    th = config.fdm_pick(0.85, 1.1)
-    pb = L.p((0, 1.6, 0.75))
-    f.add(Flap(pb[0] + 0.4, 0.75, 0.95, pb[1] + 0.15, pb[1] + 0.95, pb[2] + 0.1, pb[2] - 3.0, th, seed + 41, lam=1.2, fold=0.32, phase=1.7), k=0.1)
-    bk = f.surface_point(L.p((0, 0.1, 0.95)), Rl @ np.array([0, -1.0, 0]), t_max=5.0)
-    if bk is not None:
-        nb = Rl @ np.array([0, -1.0, 0])
-        bM = _basis(nb, Rl @ np.array([0, 0, 1.0]))
-        f.add(Box(bk + nb * 0.05, (0.45, 0.42, 0.3), 0.1, bM), k=0.04)  # buckle frame
-        f.sub(Box(bk + nb * 0.48, (0.24, 0.22, 0.15), 0.05, bM), k=0.02)
-        f.add(Cone(bk + nb * 0.25 + Rl @ np.array([0.0, 0, 0.3]), bk + nb * 0.25 - Rl @ np.array([0.0, 0, 0.3]), rf(0.09)), k=0.03)  # tongue
-    for a, kind in ((-140, "pouch"), (35, "sack")):
-        dirv = Rl @ np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0.0])
-        p = f.surface_point(L.p((0, 0.1, 0.95)), dirv, t_max=5.0)
-        if p is None:
-            continue
-        dn = np.array([0, 0, -1.0])
-        Mp = _basis(dirv, dn)  # columns: across, down, out
-        if kind == "pouch":
-            c0 = p + dirv * 0.22 + dn * 0.5
-            f.add(Box(c0, (0.55, 0.6, 0.38), 0.25, Mp), k=0.15)  # pouch body
-            f.add(Box(p + dirv * 0.15 + dn * 0.05, (0.3, 0.35, 0.3), 0.1, Mp), k=0.1)  # belt loop
-            f.add(Box(c0 - dn * 0.28 + dirv * 0.2, (0.58, 0.36, config.fdm_pick(0.24, 0.3)), 0.12, Mp), k=0.1)  # flap
-            f.add(Sphere(c0 + dirv * 0.46 - dn * 0.05, rf(0.13)), k=0.03)  # toggle
-            if not config.FDM:
-                for x in np.linspace(-0.45, 0.45, 6):
-                    f.sub(Sphere(c0 + Mp[:, 0] * x + Mp[:, 1] * 0.45 + dirv * 0.36, 0.05), k=0.01)  # stitching
-        else:
-            c0 = p + dirv * 0.3 + dn * 0.85
-            f.add(Ellipsoid(c0, (0.42, 0.5, 0.32), Mp), k=0.1)  # sack, hanging flat against the hip
-            f.add(Cone(c0 - dn * 0.45, p + dirv * 0.25, 0.22, 0.2), k=0.08)  # gathered neck
-            f.add(Sphere(c0 - dn * 0.5, rf(0.24)), k=0.04)  # tie
-    # ---- cloth wraps: spiralling round the ankles and lower shins, and round the sword forearm
-    for sx in (-1, 1):
-        _Hp, K, A = legs[sx]
-        wrap_spiral(f, lerp(A, K, -0.02), lerp(A, K, 0.42), 2.6, 0.42, seed + sx, tail=(sx * 0.2, -0.25, -0.4) if sx > 0 else None)
-    S, E_, W = arms[-1]
-    wrap_spiral(f, lerp(E_, W, 0.45), lerp(E_, W, 0.92), 2.2, 0.4, seed + 7)
-    # ---- scimitar in the right hand
-    for op, p, k in grip_hand_ops(r_hand, s_axis, r_out, rh, thumb_end=1):
-        f.apply(p, op, k)
-    edge = _perp((0.1, -0.8, 0.6), s_axis)
-    SWORD_C = scimitar(f, r_hand, s_axis, edge, seed + 50)
-    # ---- shield on the left forearm, the fist on its grip
-    el, wr = arms[1][1], arms[1][2]
-    fa = _n(wr - el)
-    fb, fd = fist_ops(wr + fa * 0.42, (0, 0, 1.0), (1.0, 0.0, 0.0), s=0.72, rh=0.35)
-    f.apply_ops(fb + fd)
-    nrm = _n(np.array([0.3, -0.95, 0.1]))
-    sc = lerp(el, wr, 0.55) + nrm * 1.05
-    for t_ in (0.3, 0.8):  # arm straps to the shield
-        a = lerp(el, wr, t_)
-        f.add(Cone(a, a + nrm * 0.75, 0.4), k=0.1)
-    battered_shield(f, sc, nrm, (0.1, 0, 1.0), seed + 9, t=config.fdm_pick(0.95, 1.1), chips=False)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    m_body = f.to_manifold()
-    HEAD_C = head_c
-    HEAD_TOP = head_top(head_c, head_R) - H
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + m_body
-
-
 def measure_height(m):
     """Crown of the head (ears excluded) above the base top."""
-    return HEAD_TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), HEAD_TOP, time.time() - t)
+    return INFO["head_top"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/goblin_scimitar.py",
 #  "items": [
-#   {"id": "detail:goblin_scimitar", "name": "Goblin (scimitar)", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/goblin_scimitar.jpg", "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
+#   {"id": "detail:goblin_scimitar", "name": "Goblin (scimitar)", "kind": "monster", "size": "S", "base_mm": 25.0, "height_mm": 19.0, "hp": 7, "armor_class": 15, "challenge": 0.25, "stat_block": "Goblin (SRD 5.1)", "engraved": "HP 7 (Goblin)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

@@ -267,7 +267,7 @@ fn spire_base(cfg: &Cfg, rng: &mut Rng, hatch: [f64; 2]) -> Manifold {
             ^ &warped(cfg, &(|_: f64, z: f64| spire_r(z) - 0.8), 0.0, S1 + 1.0, Some(2.0), None),
     );
     // floor: slabs like fused bone, a carved spiral, remains
-    let fl = &flags(cfg, -11.5, 11.5, -11.5, 11.5, ZG, rng, 4.2, 0xb5c84f) ^ &cyl(0.0, 0.0, 0.0, 11.4, 50.0, 48);
+    let fl = &flags(cfg, -11.5, 11.5, -11.5, 11.5, ZG, rng, 4.2) ^ &cyl(0.0, 0.0, 0.0, 11.4, 50.0, 48);
     add.extend([
         skull(cfg, -9.0, -10.6, ZG + 1.4, 3.3, -40.0),
         chain(&[v(-12.6, -7.2, ZG + 0.5), v(-9.2, -6.2, ZG + 0.5)], &[0.6], 10),
@@ -458,7 +458,7 @@ fn spire_mid(cfg: &Cfg, rng: &mut Rng, below: [f64; 2], hatch: [f64; 2]) -> Mani
         ],
     );
     let [cut, solid] = eye(cfg, 54.0, 7.4, 4.9);
-    let fl = &(&flags(cfg, -15.0, 15.0, -15.0, 15.0, zf, rng, 4.4, 0x66e15ca50cc5) ^ &cyl(0.0, 0.0, 0.0, 14.6, 90.0, 48))
+    let fl = &(&flags(cfg, -15.0, 15.0, -15.0, 15.0, zf, rng, 4.4) ^ &cyl(0.0, 0.0, 0.0, 14.6, 90.0, 48))
         - &sector(9.8, 17.0, below[0] - 5.0, below[1] + 5.0, 0.0, 90.0);
     let st = &bone_stair(cfg, zf, S2 - 0.2, 198.0, 242.0, 13, 10.6, 16.0)
         ^ &warped(cfg, &(|_: f64, z: f64| spire_r(z) - 0.8), S1, S2 + 1.0, Some(2.0), None);
@@ -545,7 +545,7 @@ fn spire_top(cfg: &Cfg, rng: &mut Rng, below: [f64; 2]) -> Manifold {
         }
         cut.push(union(&s.windows(2).map(|w| (&w[0], &w[1])).map(|(p, q)| hull(&[p.clone(), q.clone()])).collect::<Vec<_>>()));
     }
-    let fl = &(&flags(cfg, -13.5, 13.5, -13.5, 13.5, zf, rng, 4.2, 0x11873f7e6) ^ &cyl(0.0, 0.0, 0.0, 13.4, 90.0, 48))
+    let fl = &(&flags(cfg, -13.5, 13.5, -13.5, 13.5, zf, rng, 4.2) ^ &cyl(0.0, 0.0, 0.0, 13.4, 90.0, 48))
         - &sector(8.6, 17.0, below[0] - 5.0, below[1] + 5.0, 0.0, 90.0);
     let m = diff(&m, &[cut, vec![fl]].concat());
     // gristle rim round every lancet

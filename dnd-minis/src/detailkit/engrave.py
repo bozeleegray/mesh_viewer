@@ -262,6 +262,7 @@ HP = {
     "swarm_of_venomous_snakes": "HP 36",  # SRD 5.2
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
+    "swarm_of_ravens": "HP 11",  # SRD 5.2
     "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
@@ -511,7 +512,7 @@ HP = {
     "beekeeper": "HP 4 (Commoner)",
     "dove_keeper": "HP 4 (Commoner)",
     "rice_farmer": "HP 4 (Commoner)", "glyph_carver": "HP 4 (Commoner)",
-    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5",
+    "miner": "HP 4 (Commoner)", "goblin_minion": "HP 7", "vulture": "HP 5", "eagle": "HP 3",
     "alchemist": "HP 4 (Commoner)",
     "ferryman": "HP 4 (Commoner)",
     "potter": "HP 4 (Commoner)",
