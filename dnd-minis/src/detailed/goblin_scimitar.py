@@ -181,32 +181,6 @@ def head_ops(c, R):
     return body, det, ears
 
 
-def head_wrinkles(f, c, R, seed):
-    """Creases cut along the surface (rays from the head centre): forehead creases, frown furrows, crow's
-    feet, nasolabial folds, creases at the mouth corners; warts on the nose, cheek and brow."""
-    C = np.asarray(c, float)
-
-    def groove(dirs, r=0.08, depth=0.03):
-        pts = [p for p, _n_ in rays_points(f, [(C, R @ _n(d)) for d in dirs], t_max=5.0)]
-        if len(pts) > 1:
-            tube(f, [p + (p - C) / np.linalg.norm(p - C) * depth for p in pts], r, k=0.03, op="sub")
-    if config.FDM:
-        return
-    for j, z in enumerate((0.62, 0.8, 0.98)):  # forehead creases, wavering
-        groove([(x, -1.0, z + 0.05 * math.sin(4 * x + j)) for x in np.linspace(-0.6 + 0.1 * j, 0.6 - 0.05 * j, 7)])
-    for sx in (-1, 1):
-        groove([(sx * 0.14, -1.0, 0.36), (sx * 0.17, -1.0, 0.5), (sx * 0.21, -1.0, 0.64)], r=0.08)  # frown furrows
-        for dz in (-0.14, 0.0, 0.14):  # crow's feet
-            groove([(sx * 0.82, -0.62, 0.02 + dz * 0.3), (sx * 0.95, -0.42, 0.02 + dz)], r=0.07)
-        groove([(sx * 0.22, -1.0, -0.33), (sx * 0.32, -1.0, -0.45), (sx * 0.43, -1.0, -0.6), (sx * 0.52, -1.0, -0.72)], r=0.09)  # nasolabial
-        groove([(sx * 0.66, -0.85, -0.62), (sx * 0.7, -0.85, -0.76), (sx * 0.7, -0.85, -0.92)], r=0.07)  # mouth-corner creases
-    for q, r in (((0.13, -1.0, -0.12), 0.12), ((-0.55, -0.7, -0.35), 0.15), ((0.5, -0.9, 0.38), 0.11), ((-0.6, -0.3, 0.55), 0.13),
-                 ((0.75, -0.55, -0.62), 0.12)):
-        p = f.surface_point(C, R @ _n(q), t_max=5.0)
-        if p is not None:
-            f.add(Sphere(p - _n(p - C) * r * 0.45, r), k=0.05)  # warts, half sunk
-
-
 def head_top(c, R):
     cz = np.asarray(c, float) + R @ np.array(CRANIUM[0], float)
     return float(cz[2] + math.sqrt(sum((R[2, i] * r) ** 2 for i, r in enumerate(CRANIUM[1]))))
@@ -469,36 +443,6 @@ def scimitar(f, hc, axis, edge, seed, L=7.2):
     f.add(Cone(pc + eb * 0.3, pc + eb * 0.85 + ax * 0.25, rf(0.3), rf(0.2)), k=0.08)  # beak toward the edge
     f.add(Sphere(pc - ax * 0.4 + eb * 0.05, rf(0.22)), k=0.04)  # peened tang
     return O
-
-
-def wrap_spiral(f, a, b, turns, w, seed, tail=None):
-    """Cloth strip wound in a spiral round a limb from a to b (rays from the axis), with an optional loose
-    tail hanging from the top end toward `tail`."""
-    ax = _n(b - a)
-    u, v, _w = frame(ax)
-    n = int(turns * 12) + 1
-    rays = []
-    for i, t in enumerate(np.linspace(0, 1, n)):
-        ph = 2 * math.pi * turns * t
-        rays.append((lerp(a, b, t), math.cos(ph) * u + math.sin(ph) * v + ax * 0.15))
-    pts = []
-    for p, nn in rays_points(f, rays, t_max=1.0):  # keep hits on this limb only
-        q = p - a
-        if np.linalg.norm(q - ax * (q @ ax)) < 1.0:
-            pts.append((p, nn))
-    run = []
-    for pn in pts + [None]:  # strap each unbroken run (a ray that slipped past the limb breaks it)
-        if pn is not None and (not run or np.linalg.norm(pn[0] - run[-1][0]) < 0.9):
-            run.append(pn)
-            continue
-        if len(run) > 1:
-            strap(f, run, w, 0.2, k=0.06)
-        run = [pn] if pn is not None else []
-    if tail is not None and pts:
-        p, nn = pts[-1]
-        q = p + nn * 0.1 + np.asarray(tail, float)
-        f.add(Box(lerp(p, q, 0.5), (w / 2, config.fdm_pick(0.3, 0.5), float(np.linalg.norm(q - p)) / 2), 0.1,
-                  _basis(q - p, nn)), k=0.08)
 
 
 def measure_height(m):

@@ -34,11 +34,6 @@ def _n(v):
     return v / (np.linalg.norm(v) + 1e-12)
 
 
-def _step(a, b, x):
-    q = np.clip((x - a) / (b - a), 0, 1)
-    return q * q * (3 - 2 * q)
-
-
 def _limb(pts, rs, n=5):
     Q = np.array(spline([np.asarray(p, float) for p in pts], n))
     return Tube(Q, np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(rs)), rs), exact=True)

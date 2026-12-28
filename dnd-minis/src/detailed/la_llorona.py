@@ -22,7 +22,7 @@ import numpy as np
 
 from scipy.ndimage import distance_transform_edt
 from detailed.canine import _n, _smoothstep
-from detailed.loft import Loft, cord
+from detailed.loft import cord
 from detailkit import config, rustmodel
 from detailkit.sdf import Ellipsoid, Noise2
 
@@ -39,19 +39,6 @@ INFO = {}
 def tube(pts, rs):
     """`cord`, never thinner than 1.05 mm on FDM."""
     return cord(pts, [config.fdm_pick(r, max(r, 0.53)) for r in rs])
-
-
-def band(rows, side, t=0.27):
-    """Flat strip of wet cloth through rows of (x, y, z, half width)."""
-    t = config.fdm_pick(t, 0.4)
-    return Loft([(*q[:3], t, max(q[3], t), max(q[3], t)) for q in rows], side, n=4 * len(rows), blade=True)
-
-
-def drip(q, l):
-    """Water running off a hem: a short neck and a hanging drop."""
-    q = np.asarray(q, float)
-    r = config.fdm_pick(0.31, 0.5)
-    return Loft([(*(q + (0, 0, z)), a, a, a) for z, a in ((0.4, 0.45), (-0.35 * l, r), (-l, 1.15 * r))], None, n=8, cap=1.0)
 
 
 def hand(w, d, pn, thumb, fan, curl):
@@ -90,14 +77,6 @@ def river(f, H, seed):
     w = w + 0.12 * np.clip(1 - (n2(x, y) / 0.5) ** 2, 0, 1) ** 2 * np.exp(-(dr / 0.9) ** 2)
     w = w * (1 - 0.6 * _smoothstep(9.8, 11.6, np.hypot(x, y)))
     f.d = np.minimum(f.d, 0.8 * (Z - H - w)).astype(np.float32)
-
-
-def ground_z(f, x, y):
-    """Height of the top of field f at (x, y)."""
-    z = np.arange(f.lo[2], f.lo[2] + f.h * (f.n[2] - 1), f.h * 0.5)
-    d = f.sample(np.stack([np.full_like(z, x), np.full_like(z, y), z], 1))
-    i = np.nonzero(d < 0)[0]
-    return z[i[-1]] if len(i) else f.lo[2]
 
 
 def build():

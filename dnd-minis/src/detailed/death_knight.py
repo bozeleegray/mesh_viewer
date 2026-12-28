@@ -57,29 +57,6 @@ def _axes(w, front):
     return np.stack([np.cross(v, w), v, w], 1)
 
 
-def shell(a, b, front, rows, relief=None, keel=0.0, keel_w=0.28, amp=0.5, edge=0.12):
-    """Plate turned round the line a-b. rows: (t, half width, front depth, back depth), t in 0..1 from a to b.
-    keel raises a ridge down the front; relief(t, angle, mm from a) adds to the radius."""
-    a, b = A(a, float), A(b, float)
-    L = np.linalg.norm(b - a)
-    R = _axes(b - a, front)
-    T, rx, rf, rb = zip(*rows)
-    rx, rf, rb = (PchipInterpolator(T, q) for q in (rx, rf, rb))
-    m = max(rx(T).max(), rf(T).max(), rb(T).max()) + keel + amp
-
-    def fn(X, Y, Z):
-        u, v, w = _local(X, Y, Z, a, R)
-        t = np.clip(w / L, T[0], T[-1])
-        g, r = np.arctan2(u, v), np.hypot(u, v)
-        rad = 1 / np.sqrt((np.sin(g) / rx(t)) ** 2 + (np.cos(g) / np.where(v > 0, rf(t), rb(t))) ** 2)
-        rad = rad + keel * np.exp(-(g / keel_w) ** 2)
-        if relief is not None:
-            rad = rad + relief(t, g, w)
-        return smax((r - rad) * 0.8, np.maximum(T[0] * L - w, w - T[-1] * L), edge)
-    e0, e1 = a + (b - a) * T[0], a + (b - a) * T[-1]
-    return Func(fn, np.minimum(e0, e1) - m, np.maximum(e0, e1) + m)
-
-
 def rim(t, t0, w, h):
     """Rolled edge: a round bead of width w and height h at t0."""
     return h * np.sqrt(np.clip(1 - ((t - t0) / w) ** 2, 0, 1))

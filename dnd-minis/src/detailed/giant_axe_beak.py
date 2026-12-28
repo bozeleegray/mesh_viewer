@@ -32,19 +32,6 @@ TAGS = {"category": "monster", "race": "axe beak", "creature_type": "monstrosity
 INFO = {}
 
 
-def _outline(pts, n=8, sharp=()):
-    """Closed smooth outline through pts; the corners listed in `sharp` stay corners."""
-    p = np.asarray(pts, float)
-    m, out = len(p), []
-    for i in range(m):
-        a, b, c, d = p[i - 1], p[i], p[(i + 1) % m], p[(i + 2) % m]
-        ta = (c - b) if i in sharp else (c - a) / 2
-        tb = (c - b) if (i + 1) % m in sharp else (d - b) / 2
-        for t in np.arange(n) / n:
-            out.append((2 * t ** 3 - 3 * t ** 2 + 1) * b + (t ** 3 - 2 * t ** 2 + t) * ta + (3 * t ** 2 - 2 * t ** 3) * c + (t ** 3 - t ** 2) * tb)
-    return np.array(out)
-
-
 class _Axe(Prim):
     """A plate in the head's (y, z) plane. poly: its outline; edge: (first, last) outline points of the cutting edge;
     root: half thickness at the root; the plate thins toward the edge."""

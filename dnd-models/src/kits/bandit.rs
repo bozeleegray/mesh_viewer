@@ -151,7 +151,8 @@ pub fn head_ops(cfg: &Cfg, jt: &Joints, masked: bool, hair: bool, jaw: f64, age:
     head_at(cfg, (jt.head, jt.rh, jt.hs), masked, hair, jaw, age, ears)
 }
 
-/// Naturalistic adult head at c, turned by r0, of size s. Returns (body ops, detail ops).
+/// Naturalistic adult head at c, turned by r0, of size s; jaw: width of the jaw and chin, 1 for an average one, never 0.
+/// Returns (body ops, detail ops).
 pub fn head_at(
     cfg: &Cfg,
     (c, r0, s): (V3, M3, f64),
@@ -161,6 +162,7 @@ pub fn head_at(
     age: f64,
     ears: bool,
 ) -> (Vec<Op>, Vec<Op>) {
+    assert!(jaw > 0.0, "a jaw of no width turns the chin into a block (#2114)");
     let p = |q: V3| c + r0 * (q * s);
     let e = |q: V3, r: V3, rr: M3| Ellipsoid(p(q), r * s, r0 * rr);
     let mut body = vec![
