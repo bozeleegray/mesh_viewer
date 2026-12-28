@@ -16,6 +16,12 @@ use std::io::{Read, Seek};
 use std::path::Path;
 use std::str::FromStr;
 
+/// Most triangles a file may expand to. Objects can use each other many times over, so a tiny file can ask for billions.
+const MAX_TRIANGLES: usize = 20_000_000;
+/// Most text that all model parts of a file may unpack to, in bytes.
+const MAX_XML: usize = 1 << 30;
+const MAX_RELS: usize = 1 << 20;
+
 struct Tri {
     v: [usize; 3],
     pid: Option<u32>,
@@ -64,14 +70,13 @@ pub fn load(path: &Path) -> Result<Scene> {
     // Parse every .model part in the package up front.
     let names: Vec<String> = zip.file_names().map(|s| s.to_string()).collect();
     let mut files: HashMap<String, ModelFile> = HashMap::new();
+    let mut room = MAX_XML;
     for name in names {
         if !name.to_ascii_lowercase().ends_with(".model") {
             continue;
         }
-        let mut xml = String::new();
-        zip.by_name(&name)?
-            .read_to_string(&mut xml)
-            .with_context(|| format!("cannot read {name}"))?;
+        let xml = read_text(zip.by_name(&name)?, room).with_context(|| format!("cannot read {name}"))?;
+        room -= xml.len();
         let parsed = parse_model(&xml).with_context(|| format!("cannot parse {name}"))?;
         files.insert(normalize(&name), parsed);
     }
@@ -94,15 +99,23 @@ pub fn load(path: &Path) -> Result<Scene> {
         }
     };
 
+    build_scene(&files, &root, MAX_TRIANGLES)
+}
+
+/// Puts the objects of the build section together, up to `budget` triangles.
+fn build_scene(files: &HashMap<String, ModelFile>, root: &str, mut budget: usize) -> Result<Scene> {
     let mut builder = SceneBuilder::new();
-    let root_file = &files[&root];
+    let root_file = &files[root];
 
     if root_file.build.is_empty() {
         // No build section: show every object of the root part in place.
         let mut ids: Vec<u32> = root_file.objects.keys().copied().collect();
         ids.sort();
         for id in ids {
-            if let Err(e) = emit_object(&files, &root, id, Transform::IDENTITY, 0, &mut builder) {
+            if let Err(e) = emit_object(files, root, id, Transform::IDENTITY, 0, &mut budget, &mut builder) {
+                if budget == 0 {
+                    return Err(e);
+                }
                 eprintln!("warning: object {id}: {e:#}");
             }
         }
@@ -112,8 +125,11 @@ pub fn load(path: &Path) -> Result<Scene> {
                 .path
                 .as_deref()
                 .map(normalize)
-                .unwrap_or_else(|| root.clone());
-            if let Err(e) = emit_object(&files, &key, item.objectid, item.transform, 0, &mut builder) {
+                .unwrap_or_else(|| root.to_string());
+            if let Err(e) = emit_object(files, &key, item.objectid, item.transform, 0, &mut budget, &mut builder) {
+                if budget == 0 {
+                    return Err(e);
+                }
                 eprintln!("warning: build item {}: {e:#}", item.objectid);
             }
         }
@@ -122,12 +138,24 @@ pub fn load(path: &Path) -> Result<Scene> {
     Ok(builder.finish())
 }
 
+/// Reads an archive entry of at most `limit` bytes. The size in the archive's directory cannot be trusted.
+fn read_text(entry: impl Read, limit: usize) -> Result<String> {
+    let mut data = Vec::new();
+    entry.take(limit as u64 + 1).read_to_end(&mut data)?;
+    if data.len() > limit {
+        bail!("the file is too large when unpacked");
+    }
+    Ok(String::from_utf8(data)?)
+}
+
+/// `budget` goes down by the size of every object placed; it is 0 only after it did not suffice.
 fn emit_object(
     files: &HashMap<String, ModelFile>,
     file_key: &str,
     id: u32,
     xf: Transform,
     depth: usize,
+    budget: &mut usize,
     builder: &mut SceneBuilder,
 ) -> Result<()> {
     if depth > 32 {
@@ -140,6 +168,14 @@ fn emit_object(
         .objects
         .get(&id)
         .ok_or_else(|| anyhow!("object id {id} not found in '{file_key}'"))?;
+
+    // Vertices and empty objects take time too, so they count as well.
+    let cost = obj.mesh.as_ref().map_or(1, |m| m.triangles.len().max(m.vertices.len()).max(1));
+    if cost >= *budget {
+        *budget = 0;
+        bail!("the model is too large: its objects repeat to more than {MAX_TRIANGLES} triangles");
+    }
+    *budget -= cost;
 
     if let Some(mesh) = &obj.mesh {
         let world: Vec<[f32; 3]> = mesh
@@ -176,7 +212,7 @@ fn emit_object(
             .as_deref()
             .map(normalize)
             .unwrap_or_else(|| file_key.to_string());
-        emit_object(files, &key, c.objectid, c.transform.then(&xf), depth + 1, builder)?;
+        emit_object(files, &key, c.objectid, c.transform.then(&xf), depth + 1, budget, builder)?;
     }
     Ok(())
 }
@@ -310,8 +346,7 @@ fn parse_mesh(mesh: roxmltree::Node) -> MeshData {
 
 /// Finds the root model part from _rels/.rels.
 fn find_root_model<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Option<String> {
-    let mut s = String::new();
-    zip.by_name("_rels/.rels").ok()?.read_to_string(&mut s).ok()?;
+    let s = read_text(zip.by_name("_rels/.rels").ok()?, MAX_RELS).ok()?;
     let doc = roxmltree::Document::parse(&s).ok()?;
     let found = doc
         .descendants()
@@ -351,5 +386,50 @@ fn parse_color(s: &str) -> Option<[u8; 4]> {
         6 => Some([h(0)?, h(2)?, h(4)?, 255]),
         8 => Some([h(0)?, h(2)?, h(4)?, h(6)?]),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Objects 2, 3, ... each hold the object before them twice; object 1 is `mesh`.
+    fn doubling(levels: u32, mesh: &str) -> HashMap<String, ModelFile> {
+        let objects: String = (2..=levels + 1)
+            .map(|i| {
+                let c = format!(r#"<component objectid="{}"/>"#, i - 1);
+                format!(r#"<object id="{i}"><components>{c}{c}</components></object>"#)
+            })
+            .collect();
+        let xml = format!(
+            r#"<model><resources><object id="1">{mesh}</object>{objects}</resources><build><item objectid="{}"/></build></model>"#,
+            levels + 1
+        );
+        HashMap::from([("m".to_string(), parse_model(&xml).unwrap())])
+    }
+
+    const TRIANGLE: &str = r#"<mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices>
+        <triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh>"#;
+
+    #[test]
+    fn repeated_objects_are_limited() {
+        let count = |s: Scene| s.parts.iter().map(|p| p.positions.len() / 3).sum::<usize>();
+        assert_eq!(count(build_scene(&doubling(4, TRIANGLE), "m", 1000).unwrap()), 16);
+        // 2^30 triangles, and as many objects without any.
+        for mesh in [TRIANGLE, ""] {
+            let e = build_scene(&doubling(30, mesh), "m", 1000).err().expect("must stop");
+            assert!(e.to_string().contains("too large"), "{e}");
+        }
+        // Other faults of one item still leave the rest on the screen.
+        let mut files = doubling(1, TRIANGLE);
+        files.get_mut("m").unwrap().build.insert(0, BuildItem { objectid: 99, transform: Transform::IDENTITY, path: None });
+        assert_eq!(count(build_scene(&files, "m", 1000).unwrap()), 2);
+    }
+
+    #[test]
+    fn unpacked_size_is_limited() {
+        assert_eq!(read_text(&b"12345"[..], 5).unwrap(), "12345");
+        assert!(read_text(&b"123456"[..], 5).unwrap_err().to_string().contains("too large"));
+        assert!(read_text(std::io::repeat(b' '), 1 << 16).is_err());
     }
 }

@@ -10,6 +10,8 @@ use std::time::SystemTime;
 
 /// Tag file kept in the library's root folder. Keys are paths relative to the root.
 pub const TAG_FILE: &str = ".mesh_viewer_tags.json";
+/// Format of the tag file. Files of a later version are not read.
+const TAG_VERSION: u32 = 1;
 
 const MAX_DEPTH: usize = 32;
 
@@ -116,6 +118,10 @@ pub struct Library {
     /// Every folder under the root, relative, '/'-separated, sorted. Includes "" (the root).
     pub folders: Vec<String>,
     tags: BTreeMap<String, BTreeSet<String>>,
+    /// The tag file is there but could not be read: `save_tags` sets it aside instead of replacing it.
+    tags_unread: bool,
+    /// Something the user has to know about the tag file.
+    notice: Option<String>,
     /// Bumped on every change to entries or tags, so cached views can refresh.
     pub generation: u64,
 }
@@ -133,6 +139,8 @@ impl Library {
             entries: Vec::new(),
             folders: Vec::new(),
             tags: BTreeMap::new(),
+            tags_unread: false,
+            notice: None,
             generation: 0,
         };
         lib.load_tags();
@@ -363,22 +371,28 @@ impl Library {
 
     fn load_tags(&mut self) {
         let path = self.root.join(TAG_FILE);
-        self.tags = match std::fs::read_to_string(&path) {
-            Ok(text) => match serde_json::from_str::<TagFile>(&text) {
-                Ok(f) => f.files,
-                Err(e) => {
-                    eprintln!("warning: could not parse {}: {e}", path.display());
-                    BTreeMap::new()
-                }
-            },
-            Err(_) => BTreeMap::new(),
-        };
+        match read_tags(&path) {
+            Ok(tags) => self.tags = tags,
+            Err(e) => {
+                self.tags_unread = true;
+                self.notice = Some(format!(
+                    "The tags of this library could not be read: {}: {e:#}. Correct the file and open the library again. \
+                     If you change tags or move files before that, the file is kept under another name.",
+                    path.display()
+                ));
+            }
+        }
     }
 
-    fn save_tags(&self) -> Result<()> {
+    /// A message about the tag file that was not shown yet.
+    pub fn take_notice(&mut self) -> Option<String> {
+        self.notice.take()
+    }
+
+    fn save_tags(&mut self) -> Result<()> {
         let path = self.root.join(TAG_FILE);
         let file = TagFile {
-            version: 1,
+            version: TAG_VERSION,
             files: self
                 .tags
                 .iter()
@@ -390,6 +404,15 @@ impl Library {
         // Write to a temporary file first, so a crash never leaves a half-written tag file.
         let tmp = self.root.join(format!("{TAG_FILE}.tmp"));
         std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+        if self.tags_unread {
+            if let Some(kept) = set_aside(&path)? {
+                self.notice = Some(format!(
+                    "The tag file that could not be read is now {}. New tags go to a new file.",
+                    kept.display()
+                ));
+            }
+            self.tags_unread = false;
+        }
         std::fs::rename(&tmp, &path).with_context(|| format!("cannot write {}", path.display()))?;
         Ok(())
     }
@@ -476,6 +499,35 @@ impl Library {
         std::fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
         self.rescan();
         Ok(dir)
+    }
+}
+
+/// Reads a tag file. No file means no tags; a file that cannot be used is an error.
+fn read_tags(path: &Path) -> Result<BTreeMap<String, BTreeSet<String>>> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(e) => return Err(e.into()),
+    };
+    let file: TagFile = serde_json::from_str(&text)?;
+    if file.version > TAG_VERSION {
+        bail!("it was written by a newer version of this program (format {})", file.version);
+    }
+    Ok(file.files)
+}
+
+/// Renames a tag file that could not be read to a free name. Returns the new name, or None if the file is gone.
+fn set_aside(path: &Path) -> Result<Option<PathBuf>> {
+    let kept = (1..)
+        .map(|n| path.with_file_name(format!("{TAG_FILE}.unreadable-{n}")))
+        .find(|p| p.symlink_metadata().is_err())
+        .expect("a free number");
+    match std::fs::rename(path, &kept) {
+        Ok(()) => Ok(Some(kept)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e).with_context(|| {
+            format!("tags not saved: {} could not be read, and it cannot be renamed to keep it", path.display())
+        }),
     }
 }
 
@@ -668,6 +720,44 @@ mod tests {
 
         let renamed = lib.rename(&dir.join("a.stl"), "alpha").unwrap();
         assert_eq!(renamed.file_name().unwrap(), "alpha.stl");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Whatever is wrong with a tag file, the next change must not destroy it.
+    #[test]
+    fn unreadable_tag_file_is_kept() {
+        let dir = scratch("unread");
+        let file = dir.join(TAG_FILE);
+        let kept = |n: u32| dir.join(format!("{TAG_FILE}.unreadable-{n}"));
+        let bad: [&[u8]; 3] = [
+            br#"{"version": 1, "files": {"a.stl": ["Precious"],}}"#,
+            br#"{"version": 2, "files": {"a.stl": ["Precious"]}}"#,
+            b"\xff\xfe not UTF-8",
+        ];
+        for (n, content) in (1..).zip(bad) {
+            std::fs::write(&file, content).unwrap();
+            let mut lib = Library::open(&dir).unwrap();
+            assert!(lib.take_notice().unwrap().contains(TAG_FILE));
+            assert_eq!(std::fs::read(&file).unwrap(), content, "opening changes nothing");
+
+            lib.add_tag(&[dir.join("B.3MF")], "new").unwrap();
+            assert_eq!(std::fs::read(kept(n)).unwrap(), content);
+            assert!(lib.take_notice().unwrap().contains(&format!("unreadable-{n}")));
+
+            // The new file is an ordinary one: later changes replace it.
+            lib.add_tag(&[dir.join("a.stl")], "new").unwrap();
+            assert!(lib.take_notice().is_none() && !kept(n + 1).exists());
+            let mut lib = Library::open(&dir).unwrap();
+            assert!(lib.take_notice().is_none());
+            assert_eq!(lib.tag_counts(), [("new".to_string(), 2)]);
+        }
+
+        // Deleted while the library was open: nothing to keep.
+        std::fs::write(&file, "{").unwrap();
+        let mut lib = Library::open(&dir).unwrap();
+        std::fs::remove_file(&file).unwrap();
+        lib.add_tag(&[dir.join("a.stl")], "new").unwrap();
+        assert!(file.is_file() && !kept(4).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

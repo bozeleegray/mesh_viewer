@@ -7,6 +7,7 @@ use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::loader::stl_files;
 use crate::{figures, theme};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Instant, UNIX_EPOCH};
 use three_d::egui;
@@ -287,9 +288,18 @@ impl FigureView {
 
 impl Drop for FigureView {
     fn drop(&mut self) {
-        self.running = None; // stops the build
-        if self.models.is_none() {
-            let _ = std::fs::remove_dir_all(&self.part);
+        if self.models.is_some() {
+            return;
+        }
+        let _ = std::fs::remove_dir_all(&self.part);
+        if let Some(running) = self.running.take() {
+            running.cancel.store(true, Ordering::Relaxed);
+            // The build may still be writing: delete again what it made until it stopped.
+            let part = self.part.clone();
+            std::thread::spawn(move || {
+                running.events.iter().for_each(drop); // ends when the build's threads have
+                let _ = std::fs::remove_dir_all(part);
+            });
         }
     }
 }

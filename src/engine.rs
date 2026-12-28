@@ -14,7 +14,7 @@ use std::fs;
 use std::io::{self, BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -481,6 +481,10 @@ fn build(
         Ok(r) => r,
         Err(e) => return (Outcome::Failed(e), Vec::new()),
     };
+    // A stopped program leaves incomplete files: they must not replace an earlier export.
+    if cancel.load(Ordering::Relaxed) {
+        return (Outcome::Failed("cancelled".into()), Vec::new());
+    }
 
     // One item was built in this copy, so everything found belongs to it.
     let mut files = Vec::new();
@@ -516,12 +520,24 @@ fn move_tree(from: &Path, to: &Path, moved: &mut Vec<PathBuf>) -> io::Result<()>
         if e.file_type()?.is_dir() {
             move_tree(&p, &dest, moved)?;
         } else {
-            fs::copy(&p, &dest)?; // not rename: the output folder is often on another disk
+            copy_whole(&p, &dest)?; // not rename: the output folder is often on another disk
             fs::remove_file(&p)?;
             moved.push(dest);
         }
     }
     Ok(())
+}
+
+/// Copies a file by way of a temporary name next to `dest`, so that a copy that fails leaves an older `dest` as it was.
+fn copy_whole(from: &Path, dest: &Path) -> io::Result<()> {
+    static COPIES: AtomicUsize = AtomicUsize::new(0);
+    let n = COPIES.fetch_add(1, Ordering::Relaxed);
+    let part = dest.with_file_name(format!(".mesh-viewer-{}-{n}.part", std::process::id()));
+    let result = fs::copy(from, &part).and_then(|_| fs::rename(&part, dest));
+    if result.is_err() {
+        let _ = fs::remove_file(&part);
+    }
+    result
 }
 
 /// Runs a program, passing its output on. Returns (success, last line printed).
@@ -660,6 +676,77 @@ mod tests {
         assert!(out.join("detail/wolf_draft.stl").is_file() && out.join("detail/wolf_draft.tags.json").is_file());
         crate::loader::load_scene(&out.join("detail/wolf_draft.stl")).unwrap();
         fs::remove_dir_all(out).unwrap();
+    }
+
+    /// Runs `script` in place of build_detail.py over an older export, and cancels at its first line if asked to.
+    /// Returns the outcome and the names and contents in the output folder.
+    #[cfg(unix)]
+    fn build_over_old(name: &str, script: &str, cancel_it: bool) -> (Outcome, Vec<(String, String)>) {
+        let root = env::temp_dir().join(format!("mesh_viewer_export_test_{}_{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (out, work) = (root.join("out"), root.join("work"));
+        fs::create_dir_all(out.join("detail")).unwrap();
+        fs::create_dir_all(work.join("dnd-minis/src")).unwrap();
+        fs::write(out.join("detail/wolf.stl"), "OLD").unwrap();
+        fs::write(work.join("dnd-minis/src/build_detail.py"), script).unwrap();
+        let job = Job {
+            index: PathBuf::new(), out: out.clone(), print_quality: true, fdm: false, hit_points: true, workers: 1, tasks: Vec::new(),
+        };
+        let cancel = AtomicBool::new(false);
+        let (tx, rx) = channel();
+        let outcome = std::thread::scope(|s| {
+            let cancel = &cancel;
+            s.spawn(move || {
+                for ev in rx {
+                    if cancel_it && matches!(ev, Event::Log(l) if l == "written") {
+                        cancel.store(true, Ordering::Relaxed);
+                    }
+                }
+            });
+            // The shell takes "-u" too, so it can stand in for Python.
+            let (outcome, _) = build(&job, &task("detail", "wolf"), "sh", &work, &tx, cancel);
+            drop(tx);
+            outcome
+        });
+        let mut files: Vec<_> = fs::read_dir(out.join("detail"))
+            .unwrap()
+            .map(|e| e.unwrap())
+            .map(|e| (e.file_name().into_string().unwrap(), fs::read_to_string(e.path()).unwrap_or_default()))
+            .collect();
+        files.sort();
+        fs::remove_dir_all(root).unwrap();
+        (outcome, files)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cancel_keeps_the_older_export() {
+        let script = "mkdir -p ../stl/detail; printf PARTIAL > ../stl/detail/wolf.stl; echo written; exec sleep 30";
+        let (outcome, files) = build_over_old("cancel", script, true);
+        assert_eq!(files, [("wolf.stl".into(), "OLD".into())]);
+        assert_eq!(outcome, Outcome::Failed("cancelled".into()));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_finished_build_replaces_the_older_export() {
+        let script = "mkdir -p ../stl/detail; printf NEW > ../stl/detail/wolf.stl; echo written";
+        let (outcome, files) = build_over_old("replace", script, false);
+        assert_eq!(files, [("wolf.stl".into(), "NEW".into())]); // and no .part file
+        assert_eq!(outcome, Outcome::Built);
+    }
+
+    #[test]
+    fn a_failed_copy_leaves_no_trace() {
+        let dir = env::temp_dir().join(format!("mesh_viewer_export_test_{}_copy", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("dest.stl/full")).unwrap(); // a folder in the way: the rename fails
+        fs::write(dir.join("new.stl"), "NEW").unwrap();
+        assert!(copy_whole(&dir.join("new.stl"), &dir.join("dest.stl")).is_err());
+        let mut left: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        left.sort();
+        assert_eq!(left, ["dest.stl", "new.stl"]);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[cfg(unix)]

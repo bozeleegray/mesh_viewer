@@ -57,6 +57,10 @@ computer). Moving or renaming a file from inside the viewer keeps its tags. A fi
 outside the library loses its tags. Files moved or renamed with other programs lose their
 tags until moved back.
 
+If the tag file cannot be read (damaged, or written by a newer version), the viewer says so and
+never overwrites it: the next tag change renames it to `.mesh_viewer_tags.json.unreadable-1`
+and starts a new file.
+
 * Add: type in the details pane and press Enter, click a suggested tag, or right-click → Add tag.
 * Remove: click the ✖ on a tag chip.
 * Filter: click tag chips under the search box (several = must have all), or type `#name`.
@@ -242,6 +246,8 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
   packages (Bambu Studio / OrcaSlicer projects).
 * Not supported: textures, multiproperties, slicer paint data (painted areas show the
   object's base colour). Sizes are shown in mm, the unit both formats use by default.
+* 3MF files that expand to more than 20 million triangles, or unpack to more than 1 GiB of
+  model text, are refused.
 
 ## Files
 
