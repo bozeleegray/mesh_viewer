@@ -1,17 +1,20 @@
-use crate::geom::{linspace, v, V3};
+use crate::geom::{V3, linspace, v};
+use crate::kits::common::{arclen, gradient};
 use crate::kits::deepworks::{on_side, side_len};
-use crate::kits::underdark::{ball, frustum, inset, lathe, polar, turn, PH};
-use crate::kits::underdark::{rock, up, Area};
-use crate::kits::village::{arange, bx, cyl, cyl_x, cyl_y, diff, hull, hull_points, minmax, union, CLEAR};
-use crate::kits::village::{pick_distinct, G};
+use crate::kits::underdark::{Area, rock, up};
+use crate::kits::underdark::{PH, ball, frustum, inset, lathe, polar, turn};
+use crate::kits::village::{CLEAR, arange, at, bx, cyl, cyl_x, cyl_y, cylinder, diff, hull, hull_points, minmax, rod, union};
+use crate::kits::village::{G, pick_distinct};
 use crate::kits::village_props::stilts_lashing;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, Func, Op};
+use crate::sdf::{Func, Op, add};
 use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
 
 pub const SIDES: &[&'static str] = &["front", "right", "back", "left"];
+pub const WALL: f64 = 2.4;
+pub const KERB: f64 = 1.4;
 
 /// Face-local moulding u in (-L/2, L/2): projects p beyond the face, h tall above z, 45-degree soffit; bevel: its
 /// top slopes back to the face at 45 degrees too, so it has no thin ledge.
@@ -145,11 +148,7 @@ pub fn litter(cfg: &Cfg, surf: &Surface, areas: &[[f64; 4]], n: i64, rng: &mut R
             out.push(leaf(cfg, p, n, d, g, g * rng.uniform(0.5, 0.7)));
         }
     }
-    if !out.is_empty() {
-        union(&out)
-    } else {
-        Manifold::empty()
-    }
+    if !out.is_empty() { union(&out) } else { Manifold::empty() }
 }
 
 /// Upright leaf blade from the origin along +Y: rises at el degrees, then droops towards a blunt tip.
@@ -184,8 +183,12 @@ pub fn blade(l: f64, w: f64, t: f64, el: f64, droop: f64) -> Manifold {
 
 /// Clump of broad pointed leaves on short stems, inner ones steeper.
 pub fn broadleaf(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, rng: &mut Rng, n: i64, el: f64) -> Manifold {
+    reeds(cfg, v(x, y, z), l, rng, n, l * 0.5, el)
+}
+
+/// The same clump with leaves w wide: narrow and steep they are reeds.
+pub fn reeds(cfg: &Cfg, V3([x, y, z]): V3, l: f64, rng: &mut Rng, n: i64, w: f64, el: f64) -> Manifold {
     let t = cfg.pick(0.9, 1.6);
-    let w = l * 0.5;
     let mut out = vec![lathe(cfg, &[[0.0, -0.8], [1.5, -0.8], [1.3, 0.4], [0.9, 1.2], [0.0, 1.2]], x, y, z, 12)];
     let a0 = rng.uniform(0.0, 360.0);
     for k in 0..n {
@@ -198,6 +201,11 @@ pub fn broadleaf(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, rng: &mut Rng, n: i6
     }
     out.push(blade(l * 0.8, w * 0.8, t, 80.0, 0.5).rotate(0.0, 0.0, a0 + 40.0).translate(x, y, z + 0.4));
     union(&out)
+}
+
+/// A plant at p: a fern (kind 1) or a broadleaf (kind 0).
+pub fn plant(cfg: &Cfg, kind: f64, p: V3, l: f64, rng: &mut Rng) -> Manifold {
+    if kind != 0.0 { fern(cfg, p[0], p[1], p[2], l, rng, 8) } else { broadleaf(cfg, p[0], p[1], p[2], l, rng, 6, 52.0) }
 }
 
 /// Fern crown: narrow arching fronds with stepped edges round a scaly heart.
@@ -300,11 +308,7 @@ pub fn flags(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut Rn
             x += rng.uniform(0.8, 1.35) * size;
         }
     }
-    if !out.is_empty() {
-        union(&out)
-    } else {
-        Manifold::empty()
-    }
+    if !out.is_empty() { union(&out) } else { Manifold::empty() }
 }
 
 /// Cutters: block joints in a face (face-local), which may recede by slope per mm of height.
@@ -348,11 +352,7 @@ pub fn course_joints(
             u += length * rng.uniform(0.85, 1.2);
         }
     }
-    if !out.is_empty() {
-        union(&out)
-    } else {
-        Manifold::empty()
-    }
+    if !out.is_empty() { union(&out) } else { Manifold::empty() }
 }
 
 /// Cutters: block joints round a cylindrical wall of radius r.
@@ -571,11 +571,7 @@ pub fn corbel(cfg: &Cfg, u: f64, z0: f64, w: f64, h: f64, y0: f64, y1: f64, grow
                 .collect::<Vec<_>>(),
         ));
     }
-    if grow == 0.0 {
-        union(&m)
-    } else {
-        union(&[m, vec![bx(u - top, u + top, y0, y1, z0, z0 + h + grow)]].concat())
-    }
+    if grow == 0.0 { union(&m) } else { union(&[m, vec![bx(u - top, u + top, y0, y1, z0, z0 + h + grow)]].concat()) }
 }
 
 /// Raised block surround of a corbelled opening, with joints and a carved lintel disc; cut the opening after.
@@ -1262,6 +1258,567 @@ pub fn jungle_plate(
     &rock(cfg, &all, h) ^ &bx(-hx, hx, -hy, hy, 0.0, 400.0)
 }
 
+/// A line in space with points at most `step` apart
+fn dense3(pts: &[V3], step: f64) -> Vec<V3> {
+    let mut out = vec![pts[0]];
+    for (a, b) in pts[..pts.len() - 1].iter().zip(&pts[1..]) {
+        let k = (((*b - *a).len() / step).ceil() as i64).max(1);
+        out.extend((1..=k).map(|i| *a + (*b - *a) * i as f64 / k as f64));
+    }
+    out
+}
+
+/// Points along a rope from a to b that hangs `drop` low in the middle.
+pub fn sag(a: V3, b: V3, drop: f64, k: i64) -> Vec<V3> {
+    linspace(0.0, 1.0, (k + 1) as usize).map(|t| a + (b - a) * t - v(0.0, 0.0, 4.0 * drop * t * (1.0 - t))).collect::<Vec<_>>()
+}
+
+/// Twisted liana cable through 3D points: `strands` strands twisted round the path, about 2 r thick. Each strand is
+/// at least 1.0 mm thick in FDM mode and the strands overlap, so the cable is one body.
+pub fn liana(cfg: &Cfg, pts: &[V3], strands: i64, pitch: f64, step: f64, seg: i64) -> Manifold {
+    let r = cfg.pick(0.95, 1.1);
+    let rs = (0.6 * r).max(cfg.pick(0.45, 0.55));
+    let off = (r - rs).max(0.2);
+    let p = dense3(pts, step);
+    let t = gradient(&p).into_iter().map(|t| t / t.len().max(1e-9)).collect::<Vec<_>>();
+    let s = arclen(&p);
+    let mut out = Vec::new();
+    for k in 0..strands {
+        let mut q = Vec::new();
+        for ((&p, &t), &s) in p.iter().zip(&t).zip(&s) {
+            let e1 = t.cross(if t[2].abs() < 0.9 { v(0.0, 0.0, 1.0) } else { v(1.0, 0.0, 0.0) });
+            let e1 = e1 / e1.len();
+            let e2 = t.cross(e1);
+            let a = 2.0 * PI * (s / pitch + k as f64 / strands as f64);
+            q.push(p + (e1 * a.cos() + e2 * a.sin()) * off);
+        }
+        out.push(tube(cfg, &q, &vec![rs; q.len()], seg));
+    }
+    union(&out)
+}
+
+/// Carved stone head (original design) with its chin at z, face to local -Y (turned by ang), about 2.2 s wide and
+/// 2.4 s tall: broad flat face, helmet with a studded forehead band and ear flaps with spools, heavy brows, sunken
+/// almond eyes, a broad nose and thick lips.
+pub fn stone_head(cfg: &Cfg, x: f64, y: f64, z: f64, s: f64, ang: f64) -> Manifold {
+    // face plane
+    let fy = -0.84 * s;
+    // brow height, at least 1.1 mm in FDM
+    let bh = (cfg.pick(0.65, 1.1) / s).max(0.2);
+    // brow top: the brow stays clear of the eyes
+    let bt = (1.34 + bh).max(1.52);
+    let mut m = vec![&ball(cfg, 0.0, 0.0, 1.15 * s, s, [0.98, 0.9, 1.18], 40) ^ &bx(-2.0 * s, 2.0 * s, fy, 2.0 * s, -s, 3.0 * s)];
+    let cap = &ball(cfg, 0.0, 0.04 * s, 1.2 * s, s, [1.06, 0.98, 1.16], 40)
+        ^ &bx(-2.0 * s, 2.0 * s, -2.0 * s, 2.0 * s, 1.62 * s, 3.0 * s);
+    // helmet, rim chamfered
+    m.push(hull(&[cap, &m[0] ^ &bx(-2.0 * s, 2.0 * s, -2.0 * s, 2.0 * s, 1.3 * s, 1.63 * s)]));
+    // forehead band
+    m.push(
+        &bx(-0.94 * s, 0.94 * s, fy - 0.18 * s, 0.0, 1.52 * s, 1.92 * s)
+            ^ &ball(cfg, 0.0, 0.0, 1.2 * s, s, [1.08, 1.06, 1.2], 40),
+    );
+    let rs = (0.11 * s).max(cfg.pick(0.4, 0.55));
+    m.extend(
+        [-0.32, 0.0, 0.32]
+            .into_iter()
+            .map(|u| ball(cfg, u * s, -0.95 * s + 0.08 * u.abs() * s, 1.72 * s, rs, [1.0, 0.8, 1.0], 12)),
+    );
+    for q in [-1.0, 1.0] {
+        // ear flap
+        m.push(hull_points(
+            &[0.8, 1.13]
+                .into_iter()
+                .flat_map(|a| {
+                    [[-0.46, 1.5], [0.4, 1.5], [0.36, 0.62], [-0.2, 0.44], [-0.46, 0.62]]
+                        .into_iter()
+                        .map(move |[b, c]| v(q * a * s, b * s, c * s))
+                })
+                .collect::<Vec<_>>(),
+        ));
+        // spool
+        m.push(
+            cylinder((0.14 * s).max(cfg.pick(0.6, 1.0)), 0.26 * s, 0.26 * s, cfg.seg(24)).rotate(0.0, 90.0 * q, 0.0).translate(
+                q * 1.11 * s,
+                -0.04 * s,
+                1.0 * s,
+            ),
+        );
+        // brow
+        m.push(hull_points(
+            &[fy - 0.22 * s, fy + 0.1]
+                .into_iter()
+                .flat_map(|y_| {
+                    [[0.08, bt - bh], [0.8, bt - bh], [0.8, bt], [0.08, bt]]
+                        .into_iter()
+                        .map(move |[a, b]| v(q * a * s, y_, b * s))
+                })
+                .collect::<Vec<_>>(),
+        ));
+    }
+    let nose = [-1.0, 1.0]
+        .into_iter()
+        .flat_map(|q| {
+            [v(0.12, 0.05, 1.38), v(0.12, -0.12, 1.3), v(0.36, -0.4, 0.8), v(0.38, 0.05, 0.72), v(0.2, -0.36, 0.7)]
+                .into_iter()
+                .map(move |V3([a, b, c])| v(q * a * s, fy + b * s, c * s))
+        })
+        .collect::<Vec<_>>();
+    m.push(hull_points(&nose));
+    let up = [-1.0, 1.0]
+        .into_iter()
+        .flat_map(|q| {
+            [v(0.48, 0.08, 0.56), v(0.36, -0.24, 0.64), v(0.06, -0.3, 0.68), v(0.3, -0.22, 0.5), v(0.44, 0.08, 0.48)]
+                .into_iter()
+                .map(move |V3([a, b, c])| v(q * a * s, fy + b * s, c * s))
+        })
+        .collect::<Vec<_>>();
+    let lo = [-1.0, 1.0]
+        .into_iter()
+        .flat_map(|q| {
+            [v(0.42, 0.08, 0.48), v(0.3, -0.24, 0.48), v(0.06, -0.28, 0.46), v(0.24, -0.2, 0.28), v(0.36, 0.08, 0.26)]
+                .into_iter()
+                .map(move |V3([a, b, c])| v(q * a * s, fy + b * s, c * s))
+        })
+        .collect::<Vec<_>>();
+    let parted = !cfg.fdm && s >= 4.5;
+    // lips
+    m.extend(if parted { vec![hull_points(&up), hull_points(&lo)] } else { vec![hull_points(&[up, lo].concat())] });
+    // jaw: a flat lower face
+    m.push(hull_points(
+        &[-1.0, 1.0]
+            .into_iter()
+            .flat_map(|q| {
+                [
+                    v(0.62, -0.84, 0.1),
+                    v(0.66, -0.84, 1.05),
+                    v(0.92, -0.2, 0.3),
+                    v(0.95, -0.2, 1.05),
+                    v(0.6, 0.4, 0.0),
+                    v(0.7, 0.4, 0.9),
+                ]
+                .into_iter()
+                .map(move |V3([a, b, c])| v(q * a * s, b * s, c * s))
+            })
+            .collect::<Vec<_>>(),
+    ));
+    // chin
+    m.push(ball(cfg, 0.0, fy + 0.2 * s, 0.2 * s, 0.32 * s, [1.3, 0.8, 0.7], 20));
+    // neck
+    m.push(hull(&[
+        &m[0] ^ &bx(-2.0 * s, 2.0 * s, -2.0 * s, 2.0 * s, 0.25 * s, 0.5 * s),
+        bx(-0.75 * s, 0.75 * s, -0.7 * s, 0.7 * s, -0.3 * s, -0.29 * s),
+    ]));
+    let g = cfg.pick(0.35, 0.55);
+    // lips parted (closed in FDM and on small heads)
+    let mut cut = if !parted {
+        Vec::new()
+    } else {
+        vec![bx(-0.42 * s, 0.42 * s, fy - s, fy + 0.15 * s, 0.49 * s - g / 2.0, 0.49 * s + g / 2.0)]
+    };
+    // FDM: raised almond eyes instead of sunken ones with pupils
+    if !cfg.fdm {
+        // sunken eyes
+        cut.extend([-1.0, 1.0].into_iter().map(|q| ball(cfg, q * 0.4 * s, fy, 1.18 * s, 0.26 * s, [1.3, 0.75, 0.55], 20)));
+    }
+    if 0.09 * s > cfg.pick(0.3, 0.5) && !cfg.fdm {
+        // nostrils
+        cut.extend(
+            [-1.0, 1.0].into_iter().map(|q| ball(cfg, q * 0.21 * s, fy - 0.37 * s, 0.74 * s, 0.09 * s, [1.0, 1.0, 1.0], 10)),
+        );
+    }
+    let head = diff(&union(&m), &cut);
+    if cfg.fdm {
+        let eyes = [-1.0, 1.0].map(|q| ball(cfg, q * 0.4 * s, fy, 1.18 * s, 0.24 * s, [1.3, 0.6, 0.6], 20));
+        return turn(&union(&[vec![head], eyes.to_vec()].concat()), x, y, ang).translate(0.0, 0.0, z);
+    }
+    // pupils
+    let head = union(
+        &[
+            vec![head.clone()],
+            [-1.0, 1.0]
+                .into_iter()
+                .map(|q| ball(cfg, q * 0.4 * s, fy + 0.16 * s, 1.18 * s, (0.1 * s).max(cfg.pick(0.35, 0.5)), [1.1, 0.8, 1.0], 12))
+                .collect::<Vec<_>>(),
+        ]
+        .concat(),
+    );
+    turn(&head, x, y, ang).translate(0.0, 0.0, z)
+}
+
+/// Locating kerb on the inner edge of a wall ring with outside B and top zw.
+pub fn kerb(b: [f64; 4], zw: f64, wall: f64) -> Manifold {
+    let i = inset(b, wall);
+    &union(&[
+        {
+            let p = inset(i, -KERB);
+            bx(p[0], p[1], p[2], p[3], zw - 0.3, zw + 0.7)
+        },
+        frustum(&inset(i, -KERB), zw + 0.69, &inset(i, -KERB + 0.3), zw + 1.0),
+    ]) - &bx(i[0], i[1], i[2], i[3], zw - 1.0, zw + 2.0)
+}
+
+/// Palm-thatch hip roof resting on the wall ring B at zw: overlapping courses with frond grooves, a bound ridge
+/// bundle with crossed poles, hollow inside at the roof pitch.
+pub fn thatch_roof(
+    cfg: &Cfg,
+    b: [f64; 4],
+    zw: f64,
+    rng: &mut Rng,
+    over: f64,
+    pitch: f64,
+    wall: f64,
+    hc: f64,
+    gap: f64,
+) -> Manifold {
+    let tp = pitch.to_radians().tan();
+    let r0 = inset(b, -over);
+    let hd = (r0[1] - r0[0]).min(r0[3] - r0[2]) / 2.0;
+    let h = (hd - 1.6) * tp;
+    let n = ((h / hc).round_ties_even() as i64).max(2);
+    let zs = linspace(zw, zw + h, (n + 1) as usize).collect::<Vec<_>>();
+    let a = |z: f64| inset(r0, (z - zw) / tp);
+    let (lip, drip) = (cfg.pick(0.9, 1.1), 0.5);
+    let (sp, dep) = (cfg.pick(1.9, 3.0), cfg.pick(0.4, 0.45));
+    let mut body = Vec::new();
+    let mut cut = Vec::new();
+    for (k, (a_, b_)) in zs[..zs.len() - 1].iter().copied().zip(zs[1..].iter().copied()).enumerate() {
+        let (lo, hi) = (if k != 0 { inset(a(a_), -drip) } else { r0 }, a(b_));
+        body.extend([frustum(&lo, a_, &lo, a_ + lip), frustum(&lo, a_ + lip - 0.01, &hi, b_)]);
+        let d = hi[0] - lo[0];
+        for s in SIDES.iter().copied() {
+            let l = side_len(s, lo);
+            let m = ((l / sp) as i64).max(1);
+            for i in 0..m {
+                let u = -l / 2.0 + (i as f64 + 0.5) * l / m as f64 + rng.uniform(-0.25, 0.25) * sp;
+                let v_ = u + rng.uniform(-0.5, 0.5);
+                if u.abs() > l / 2.0 - 0.9 || v_.abs() > l / 2.0 - d - 0.4 {
+                    continue;
+                }
+                let e = dep + 0.35;
+                let sec = |w: f64, y: f64, z: f64| vec![v(w - e, y - 0.35, z), v(w + e, y - 0.35, z), v(w, y + dep, z)];
+                cut.push(on_side(
+                    &union(&[
+                        hull_points(&[sec(u, 0.0, a_ - 0.1), sec(u, 0.0, a_ + lip)].concat()),
+                        hull_points(&[sec(u, 0.0, a_ + lip), sec(v_, d, b_)].concat()),
+                    ]),
+                    s,
+                    lo,
+                ));
+            }
+        }
+    }
+    let h0 = inset(b, wall - KERB - gap);
+    let dv = (h0[1] - h0[0]).min(h0[3] - h0[2]) / 2.0 - 0.5;
+    let hollow =
+        vec![bx(h0[0], h0[1], h0[2], h0[3], zw - 1.0, zw + 1.3), frustum(&h0, zw + 1.29, &inset(h0, dv), zw + 1.3 + dv * tp)];
+    // ridge: bound bundle and crossed poles along the long side
+    let zt = zw + h;
+    let (xc, yc) = ((r0[0] + r0[1]) / 2.0, (r0[2] + r0[3]) / 2.0);
+    let along_x = r0[1] - r0[0] >= r0[3] - r0[2];
+    let hl = (r0[1] - r0[0] - (r0[3] - r0[2])).abs() / 2.0 + 1.6;
+    let mut c = [
+        vec![cyl_x(0.0, zt + 0.2, 1.9, -hl - 0.8, hl + 0.8, 24)],
+        linspace(-hl + 0.4, hl - 0.4, ((hl / 2.4) as i64).max(2) as usize)
+            .map(|u| cyl_x(0.0, zt + 0.2, 2.35, u - 0.6, u + 0.6, 24))
+            .collect::<Vec<_>>(),
+    ]
+    .concat();
+    let q = cfg.pick(0.65, 0.8);
+    for u in
+        if hl > 4.0 { linspace(-hl + 2.4, hl - 2.4, ((hl / 3.4) as i64).max(2) as usize).collect::<Vec<_>>() } else { vec![0.0] }
+    {
+        c.extend([-1.0, 1.0].into_iter().map(|s| rod(v(u, s * 2.6, zt - 1.6), v(u, -s * 2.4, zt + 4.8), q, 12)));
+    }
+    let c = if along_x { union(&c) } else { union(&c).rotate(0.0, 0.0, 90.0) };
+    union(&[diff(&union(&body), &[hollow, cut].concat()), c.translate(xc, yc, 0.0)])
+}
+
+/// Cutters: V-grooves between upright canes (face-local). skip: (u, half width) stretches left plain at openings.
+pub fn cane_cuts(cfg: &Cfg, l: f64, z0: f64, z1: f64, skip: &[[f64; 2]]) -> Manifold {
+    let (p, d) = (cfg.pick(2.1, 4.0), 0.4);
+    let n = ((l / p).round_ties_even() as i64).max(1);
+    union(&{
+        let mut list = Vec::new();
+        for u in arange(1.0, n as f64, 1.0).iter().map(|q| l / n as f64 * q).map(|q| -l / 2.0 + q).collect::<Vec<_>>() {
+            if skip.iter().copied().all(|[c, w]| (u - c).abs() > w) {
+                list.push(hull_points(
+                    &[z0, z1]
+                        .into_iter()
+                        .flat_map(|z| [[-d - 0.3, -0.3], [d + 0.3, -0.3], [0.0, d]].into_iter().map(move |[a, y]| v(u + a, y, z)))
+                        .collect::<Vec<_>>(),
+                ));
+            }
+        }
+        list
+    })
+}
+
+/// Corners of the rectangle (x0, x1, y0, y1) at height z.
+pub fn rect_at([x0, x1, y0, y1]: [f64; 4], z: f64) -> [V3; 4] {
+    [v(x0, y0, z), v(x0, y1, z), v(x1, y0, z), v(x1, y1, z)]
+}
+
+/// Horizontal binding cord on a face, with 45-degree edges.
+pub fn lash(l: f64, z: f64, p: f64, h: f64) -> Manifold {
+    hull_points(
+        &[-l / 2.0, l / 2.0]
+            .into_iter()
+            .flat_map(|u| {
+                [[0.2, -h / 2.0 - p], [-p, -h / 2.0], [-p, h / 2.0], [0.2, h / 2.0 + p]]
+                    .into_iter()
+                    .map(move |[y, e]| v(u, y, z + e))
+            })
+            .collect::<Vec<_>>(),
+    )
+}
+
+pub fn plinth(cfg: &Cfg, b: [f64; 4], z0: f64, z1: f64, rng: &mut Rng, grow: f64) -> Manifold {
+    let r = inset(b, -grow);
+    let m = union(&[frustum(&r, z0 - 0.3, &r, z1 - 0.5), frustum(&r, z1 - 0.51, &inset(r, 0.5), z1)]);
+    diff(
+        &m,
+        &SIDES
+            .iter()
+            .copied()
+            .map(|s| on_side(&course_joints(cfg, side_len(s, r), z0, z1, rng, 99.0, 6.5, 0.35, 0.0), s, r))
+            .collect::<Vec<_>>(),
+    )
+}
+
+/// Cane walls on a coursed stone foot, outside B, floor zf, top zw. door: (side, u); wins: (side, u, sill height).
+pub fn cane_house(
+    cfg: &Cfg,
+    b: [f64; 4],
+    zf: f64,
+    zw: f64,
+    rng: &mut Rng,
+    door: (&'static str, f64),
+    wins: &[(&'static str, f64, f64)],
+    dado: f64,
+) -> Manifold {
+    let i = inset(b, WALL);
+    let walls = &bx(b[0], b[1], b[2], b[3], zf - 0.3, zw) - &bx(i[0], i[1], i[2], i[3], zf, zw + 1.0);
+    let zd = zf + dado;
+    let ops = |s: &str| {
+        let mut o = if s == door.0 { vec![[door.1, 7.4]] } else { vec![] };
+        o.extend(wins.iter().filter(|w| w.0 == s).map(|w| [w.1, 4.0]));
+        o
+    };
+    let mut cu = Vec::new();
+    for s in SIDES.iter().copied() {
+        cu.push(on_side(&cane_cuts(cfg, side_len(s, b), zd + 0.8, zw - 1.6, &[]), s, b));
+        cu.push(on_side(&course_joints(cfg, side_len(s, b), zf, zd, rng, 4.0, 7.0, 0.35, 0.0), s, b));
+        let inner = cane_cuts(cfg, side_len(s, i) - 1.6, zf + 1.0, zw - 1.6, &ops(s));
+        cu.push(on_side(&inner.mirror([0.0, 1.0, 0.0]), s, i));
+    }
+    let mut ad = Vec::new();
+    for s in SIDES.iter().copied() {
+        ad.extend([zd + 0.2, (zd + zw) / 2.0, zw - 1.6].into_iter().map(|z| on_side(&lash(side_len(s, b), z, 0.5, 1.0), s, b)));
+        ad.extend(
+            [(zf + zw) / 2.0 + 1.0]
+                .into_iter()
+                .map(|z| on_side(&lash(side_len(s, i), z, 0.4, 1.0).mirror([0.0, 1.0, 0.0]), s, i)),
+        );
+    }
+    ad.extend(
+        [b[0] + 1.3, b[1] - 1.3]
+            .into_iter()
+            .flat_map(|x| [b[2] + 1.3, b[3] - 1.3].into_iter().map(move |y| cyl(x, y, zf - 0.3, 1.7, zw - zf + 0.3, 20))),
+    );
+    let (ds, du) = door;
+    ad.push(on_side(&corbel_frame(cfg, du, zf, 11.4, 31.0, 0.0, 1.0, 1.0, 2.0, false), ds, b));
+    let mut op = vec![on_side(&corbel(cfg, du, zf, 11.4, 31.0, -2.5, 4.0, 0.0, 4, None), ds, b)];
+    for (s, u, h) in wins.iter().copied() {
+        ad.push(on_side(&corbel_frame(cfg, u, zf + h, 4.6, 11.0, 0.0, 1.0, cfg.pick(0.9, 1.1), cfg.pick(1.8, 2.2), true), s, b));
+        op.push(on_side(&corbel(cfg, u, zf + h, 4.6, 11.0, -2.5, 4.0, 0.0, 4, None), s, b));
+    }
+    union(&[
+        &diff(&union(&[vec![diff(&walls, &cu)], ad].concat()), &op) ^ &bx(-200.0, 200.0, -200.0, 200.0, 0.0, zw),
+        kerb(b, zw, WALL),
+    ])
+}
+
+/// Upright feather in the XZ plane, foot at the origin: quill, broad vane, blunt tip, raised midrib on the larger ones.
+pub fn feather(cfg: &Cfg, l: f64, w: f64, t: f64) -> Manifold {
+    let v_ = hull_points(
+        &[-t / 2.0, t / 2.0]
+            .into_iter()
+            .flat_map(|q| {
+                [[-0.25 * w, -0.3], [0.25 * w, -0.3], [-0.5 * w, 0.6 * l], [0.5 * w, 0.6 * l], [-0.28 * w, l], [0.28 * w, l]]
+                    .into_iter()
+                    .map(move |[a, b]| v(a, q, b))
+            })
+            .collect::<Vec<_>>(),
+    );
+    // small feathers and FDM: no rib, its edges would be under the minimum
+    if cfg.fdm || w < 1.75 {
+        return v_.clone();
+    }
+    let r = 0.35;
+    union(&[v_, bx(-r, r, -t / 2.0 - 0.25, t / 2.0 + 0.25, 0.0, 0.9 * l)])
+}
+
+/// Round shield hung on a face (face-local): domed disc, rim, device, and a fringe of feathers below.
+pub fn feather_shield(cfg: &Cfg, u: f64, z: f64, r: f64, kind: f64, y0: f64) -> Manifold {
+    let t = cfg.pick(1.0, 1.3);
+    // rooted under the grooves of a cane wall
+    let yb = 0.7;
+    let mut m = vec![
+        cyl_y(u, z, r, y0 + cfg.pick(0.5, 0.35), yb, 36),
+        &cyl_y(u, z, r, y0, yb, 36) - &cyl_y(u, z, r - cfg.pick(0.7, 1.1), y0 - 1.0, yb + 0.1, 36),
+    ];
+    let k = r * 0.56;
+    if kind == 0.0 {
+        m.push(sun_disk(cfg, u, z, k * 1.15, y0 - 0.1, 0.2, 16));
+    } else if kind == 1.0 {
+        m.push(step_fret(cfg, u, z, k * 0.8, y0 - 0.1, 0.2, 1.0));
+    } else if kind == 2.0 {
+        m.push(&cyl_y(u, z, k, y0 - 0.1, 0.2, 24) - &cyl_y(u, z, k * 0.45, y0 - 1.0, y0 + 0.5, 16));
+    } else {
+        m.push(jaguar_mask(cfg, u, z, k * 0.95, y0 - 0.1, 0.2));
+    }
+    m.extend(cfg.choose(vec![-34.0_f64, -11.0, 11.0, 34.0], vec![-32.0, 0.0, 32.0]).into_iter().map(|a| {
+        feather(cfg, r * 1.25, r * cfg.pick(0.55, 0.75), t).rotate(0.0, 180.0 + a, 0.0).translate(
+            u - 0.9 * r * a.to_radians().sin(),
+            0.35 - t / 2.0,
+            z - 0.8 * r * a.to_radians().cos(),
+        )
+    }));
+    union(&m)
+}
+
+/// Ridged cacao pod lying on z.
+pub fn pod(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, r: f64, ang: f64) -> Manifold {
+    let b = hull(&[
+        ball(cfg, 0.0, 0.0, r, r, [1.0, 1.25, 1.0], 14),
+        ball(cfg, 0.0, l * 0.42, r * 0.9, r * 0.55, [1.0, 1.0, 1.0], 12),
+        ball(cfg, 0.0, -l * 0.36, r, r * 0.7, [1.0, 1.0, 1.0], 12),
+    ]);
+    let rib = if cfg.fdm {
+        Vec::new()
+    } else {
+        [[-0.6, 0.95 * r], [0.6, 0.95 * r], [0.0, 1.15 * r]]
+            .into_iter()
+            .map(|[q, h]| {
+                hull_points(
+                    &[v(q - 0.2, -0.5, 0.0), v(q + 0.2, -0.5, 0.0), v(q, -0.5, h), v(q, 0.9, h * 0.9)]
+                        .into_iter()
+                        .map(|V3([a, b_, c])| v(a * 1.02, b_, r + c))
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    union(&[vec![b], rib].concat()).rotate(0.0, 0.0, ang).translate(x, y, z - 0.15)
+}
+
+/// Ribbed basket, heaped solid: pods, beans or feathers.
+pub fn basket(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64, fill: &'static str) -> Manifold {
+    let n = 10;
+    let mut m = vec![lathe(
+        cfg,
+        &[[0.0, -0.3], [r * 0.8, -0.3], [r, h - 0.6], [r + 0.3, h - 0.3], [r + 0.3, h + 0.5], [r - 0.5, h + 0.5], [0.0, h + 0.5]],
+        x,
+        y,
+        z,
+        28,
+    )];
+    if !cfg.fdm {
+        m = vec![diff(
+            &union(&m),
+            &(0..n)
+                .map(|i| {
+                    turn(
+                        &hull_points(
+                            &[[0.2, 0.83], [h - 0.8, 1.0]]
+                                .into_iter()
+                                .flat_map(|[c, k]| {
+                                    [[-0.5, -r * k - 0.4], [0.5, -r * k - 0.4], [0.0, -r * k + 0.35]]
+                                        .into_iter()
+                                        .map(move |[a, b]| v(a, b, c))
+                                })
+                                .collect::<Vec<_>>(),
+                        ),
+                        0.0,
+                        0.0,
+                        360.0 / n as f64 * i as f64,
+                    )
+                    .translate(x, y, z)
+                })
+                .collect::<Vec<_>>(),
+        )];
+    }
+    if fill == "pods" {
+        m.extend([[20.0, 0.0], [140.0, 0.1], [260.0, 0.2]].into_iter().map(|[a, e]| {
+            let p = polar(x, y, r * 0.42, a);
+            pod(cfg, p[0], p[1], z + h + 0.1 + e, r * 1.1, r * 0.4, 90.0 + a)
+        }));
+    } else if fill == "beans" {
+        m.extend([(0.0, 1), (0.52, 6)].into_iter().flat_map(|(d, k)| {
+            (0..k).map(move |i| f64::from(i) * 360.0 / f64::from(k)).map(move |a| {
+                let p = polar(x, y, d * r, a);
+                ball(cfg, p[0], p[1], z + h + 0.6 + (if d < 0.3 { 0.5 } else { 0.0 }), cfg.pick(0.6, 0.75), [1.0, 1.2, 0.9], 10)
+            })
+        }));
+        m.push(ball(cfg, x, y, z + h + 0.2, r * 0.7, [1.0, 1.0, 0.45], 16));
+    } else {
+        let t = cfg.pick(1.0, 1.3);
+        m.extend([[14.0, 0.0], [14.0, 72.0], [14.0, 144.0], [14.0, 216.0], [14.0, 288.0]].into_iter().map(|[q, a]| {
+            at(
+                &feather(cfg, r * 2.4, r * 0.8, t).rotate(q, 0.0, 0.0).rotate(0.0, 0.0, a),
+                up(polar(x, y, 0.25 * r, a), z + h * 0.7),
+            )
+        }));
+    }
+    union(&m)
+}
+
+/// Stack of folded cloths.
+pub fn folded(cfg: &Cfg, x: f64, y: f64, z: f64, w: f64, d: f64, n: i64) -> Manifold {
+    let h = cfg.pick(1.1, 1.3);
+    let mut out = Vec::new();
+    for k in 0..n {
+        let (a, b, c) = (w / 2.0 - 0.15 * (k % 2) as f64, d / 2.0 - 0.15 * (k % 2) as f64, z + k as f64 * h);
+        out.push(hull_points(
+            &[-1.0, 1.0]
+                .into_iter()
+                .flat_map(|s| {
+                    [-1.0, 1.0].into_iter().flat_map(move |q| {
+                        [[0.3, -0.1], [0.0, 0.3], [0.0, h - 0.3], [0.3, h]]
+                            .into_iter()
+                            .map(move |[e, g]| v(x + s * (a - e), y + q * (b - e), c + g))
+                    })
+                })
+                .collect::<Vec<_>>(),
+        ));
+    }
+    union(&out)
+}
+
+/// A small plant; left out in FDM mode, where its leaf tips would be under the minimum.
+pub fn small(cfg: &Cfg, plant: impl FnOnce() -> Manifold) -> Manifold {
+    if cfg.fdm { Manifold::empty() } else { plant() }
+}
+
+/// Fallen leaves on a roof over rectangle r.
+pub fn litter_on(cfg: &Cfg, sf: &Surface, r: [f64; 4], n: i64, rng: &mut Rng) -> Manifold {
+    let xy = (0..n).map(|_| [rng.uniform(r[0], r[1]), rng.uniform(r[2], r[3])]).collect::<Vec<_>>();
+    let mut out = Vec::new();
+    for (p, n) in sf.down(&xy, 200.0).into_iter().flatten() {
+        if 0.4 < n[2] && n[2] < 0.95 {
+            let d = v(rng.normal(0.0, 1.0), rng.normal(0.0, 1.0), 0.0);
+            out.push(leaf(cfg, p, n, d, 3.0, 1.9));
+        }
+    }
+    if out.is_empty() { Manifold::empty() } else { union(&out) }
+}
+
+/// Ripple height on water flowing along Y: crests across the flow, broken up by noise.
+pub fn ripples(x: f64, y: f64, n: &Noise3, amp: f64) -> f64 {
+    let crest = (2.0 * PI * (y + 1.6 * n.at(v(x * 0.6, y, 0.0))) / 3.8).sin();
+    amp * crest * (0.65 + 0.35 * (x * 0.37 + y * 0.11).cos())
+}
+
 /// A point of a surface with the normal there
 pub type Hit = (V3, V3);
 
@@ -1328,7 +1885,9 @@ impl Surface {
     /// ledge, extra points follow the ledge.
     pub fn path(&self, pts: &[[f64; 2]], ang: Option<f64>, step: f64) -> Vec<Hit> {
         let pts = dense(pts, step);
-        let Some(ang) = ang else { return self.down(&pts, 200.0).into_iter().flatten().collect() };
+        let Some(ang) = ang else {
+            return self.down(&pts, 200.0).into_iter().flatten().collect();
+        };
         let hits: Vec<Hit> = self.side(&pts, ang, 80.0).into_iter().flatten().collect();
         if hits.len() < 2 {
             return hits;

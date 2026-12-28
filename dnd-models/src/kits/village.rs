@@ -2,7 +2,7 @@
 //! solid; `union` joins a list of them (`U` in Python).
 use crate::geom::{v, M3, V3};
 use crate::rng::Rng;
-use crate::sdf::Field;
+use crate::sdf::{Field, Op};
 use crate::{Cfg, Manifold};
 use manifold_csg::CrossSection;
 
@@ -69,6 +69,11 @@ pub fn revolve(x: &CrossSection, seg: usize) -> Manifold {
 /// The solid swept by turning a cross-section through `deg` degrees.
 pub fn revolve_part(x: &CrossSection, seg: usize, deg: f64) -> Manifold {
     Manifold::revolve(x, seg as i32, deg)
+}
+
+/// Field round the added parts, with all parts applied, at the voxel size h.
+pub fn field(cfg: &Cfg, ops: &[Op], h: f64, pad: f64) -> Field {
+    Field::from_ops(ops, cfg.vox(h), pad)
 }
 
 /// The solid of a field.

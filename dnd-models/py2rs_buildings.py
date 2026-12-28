@@ -17,7 +17,8 @@ from collections import namedtuple
 import tracetypes_buildings as tt
 
 HOME = {"ud_kit": "underdark", "ud_deepworks": "deepworks", "ud_defense": "cavern", "ud_crossings": "cavern", "ud_market": "cavern", "ud_homes": "cavern",
-        "ud_outskirts": "cavern", "ud_temple": "cavern", "jungle_kit": "jungle", "jungle_homes": "jungle", "jungle_ceremonial": "jungle", "jungle_pyramid": "jungle"}
+        "ud_outskirts": "cavern", "ud_temple": "cavern", "ruin_kit": "ruin", "ruin_houses": "ruin_props", "ruin_civic": "ruin_props", "ruin_sacred": "ruin_props", "ruin_sewer": "sewer",
+        "ruin_works": "rampart", "jungle_defense": "jungle", "jungle_market": "jungle", "jungle_water": "jungle", "jungle_kit": "jungle", "jungle_homes": "jungle", "jungle_ceremonial": "jungle", "jungle_pyramid": "jungle"}
 
 
 class Homes(dict):
@@ -69,14 +70,47 @@ KIT = {
     ("vkit", "stone_texture"): "village_walls::stone_texture L:F z0:F z1:F rng:R parity:I=0 course:N2=(3.0,3.8) length:N2=(4.0,7.5) gap:F=0.35 proud:N2=(0.15,0.4) quoins:B=True least:F=0.0 -> M",
     ("jungle_kit", "Surface"): "jungle::Surface::new m:M -> Surface",
     ("jungle_kit", "jungle_plate"): "jungle::jungle_plate cfg nx:F ny:F seed:I flat:L:Area=() ops:VOP=() rough:F=0.8 margin:F=0.2 dips:L:N5=() h:F=0.3 -> M",
+    ("desert_ruin", "halfspace_cut"): "ruin::halfspace_cut p:N3 n:N3 size:F=80.0 -> M",
+    ("desert_ruin", "pits_spalls"): "ruin::pits_spalls cfg pts_pits:L:N3 pts_spalls:L:N3 rng:R rs:F=1.0 -> L:M",
+    ("ruin_kit", "course"): "ruin::course cfg -> F",
+    ("ruin_kit", "courses"): "ruin::courses cfg h:F -> I",
+    ("ruin_kit", "gap"): "ruin::gap cfg -> F",
+    ("ruin_kit", "op_cut"): "ruin::op_cut cfg o:Hole t:F=2.4 -> M",
+    ("ruin_kit", "op_dress"): "ruin::op_dress cfg o:Hole t:F=2.4 -> M",
+    ("ruin_kit", "step_cuts"): "ruin::step_cuts cfg u0:F u1:F prof:L:N2 z0:F z1:F rng:R t:F=2.4 width:O:N2=None half:O:F=None -> L:M",
+    ("ruin_kit", "wall"): "ruin::wall cfg L:F z0:F n:I rng:R prof:L:N2=() ops:L:Hole=() parity:I=0 t:F=2.4 inset:F=2.4 cracks:L:L:N2=() quoins:B=True -> M",
+    ("ruin_kit", "crack"): "ruin::crack cfg pts:L:N2 y:F=0.0 dep:F=0.7 -> M",
+    ("ruin_kit", "sector"): "ruin::sector cfg r0:F r1:F a0:F a1:F z0:F z1:F -> M",
+    ("ruin_kit", "round_wall"): "ruin::round_wall cfg R:F z0:F n:I rng:R prof:L:N2=() a0:F=0.0 a1:F=360.0 t:F=2.4 block:O:F=None clear:L:M=() cuts:L:M=() -> M",
+    ("ruin_kit", "flags"): "ruin::flags cfg x0:F x1:F y0:F y1:F z0:F z1:F rng:R size:F=6.4 sunk:F=0.12 cracks:F=0.25 dep:O:F=None -> M",
+    ("ruin_kit", "paving_plate"): "ruin::paving_plate cfg hx:F hy:F rng:R size:F=6.4 -> M",
+    ("ruin_kit", "block"): "ruin::block cfg x:F y:F z:F s:F rng:R tilt:F=25.0 -> M",
+    ("ruin_kit", "rubble"): "ruin::rubble cfg zf:XYF bounds:N4 rng:R n:U=30 size:N2=(1.8,3.6) z:F=2.0 spots:L:N4=() rough:F=0.35 keep:L:M=() -> M",
+    ("ruin_kit", "mound"): "ruin::mound cx:F cy:F rx:F ry:F h:F -> XYF",
+    ("ruin_kit", "column_stump"): "ruin::column_stump cfg x:F y:F z:F h:F r:F rng:R -> M",
+    ("ruin_kit", "drum"): "ruin::drum cfg x:F y:F z:F r:F L:F yaw:F rng:N -> M",
+    ("ruin_kit", "beam"): "ruin::beam cfg a:N3 b:N3 w:F rng:R broken:BB=(False,True) char:B=False h:O:F=None roll:F=0.0 -> M",
+    ("ruin_kit", "creeper"): "ruin::creeper cfg path:L:N2 rng:R R:O:F=None leaf:O:F=None pitch:F=1.7 -> M",
+    ("ruin_kit", "tuft"): "ruin::tuft cfg x:F y:F z:F rng:R h:F=2.8 n:O:I=None -> M",
+    ("vkit_join", "grid_ends"): "ruin::grid_ends kind:S L:F=25.4 -> L:N3",
+    ("hell_kit", "bone"): "infernal::bone cfg p:N3 q:N3 r:F=1.0 -> M",
+    ("hell_kit", "skull"): "infernal::horned_skull cfg x:F y:F z:F s:F=2.4 ang:F=0.0 horns:B=True -> M",
+    ("ruin_sacred", "_field"): "village::field cfg ops:L:Op h:F pad:F=0.8 -> FL",
+    ("vkit_masonry", "ashlar_texture"): "village_masonry::ashlar_texture cfg L:F z0:F z1:F rng:R parity:I=0 quoins:B=True drafted:B=True course:O:N2=None length:N2=(6.0,8.5) -> M",
+    ("vkit_arch", "arch_shape"): "village_arch::arch_shape cfg kind:S u:F z0:F w:F h:F y0:F y1:F grow:F=0.0 seg:O:U=None -> M",
+    ("vkit_arch", "voussoirs"): "village_arch::voussoirs cfg kind:S u:F z0:F w:F h:F ring:F=2.4 y0:F=-0.6 y1:F=0.3 n:O:F=None key:B=True imposts:B=True seg:O:U=None -> M",
+    ("vkit", "bevel_plate"): "village::bevel_plate x0:F x1:F y0:F y1:F h:F bev:F=0.6 -> M",
+    ("vkit", "_ccw"): "village::ccw poly:L:N2 -> L:N2",
     ("jungle_homes", "_slab"): "jungle::slab cx:F cy:F ax:F ay:F d:F z0:F z1:F k:I=8 -> M",
 }
-CONST = {("vkit", "G"): "village::G", ("vkit", "CLEAR"): "village::CLEAR", ("ud_kit", "PH"): "underdark::PH", ("stilts", "PIN_H"): "village_props::PIN_H",
+CONST = {("ruin_kit", "PH"): "ruin::PH", ("ruin_kit", "STOREY"): "ruin::STOREY", ("ruin_kit", "SEWER_WALK"): "ruin::SEWER_WALK", ("ruin_kit", "SEWER_BED"): "ruin::SEWER_BED", ("ruin_kit", "SEWER_CLIP"): "ruin::SEWER_CLIP",
+         ("vkit", "G"): "village::G", ("vkit", "CLEAR"): "village::CLEAR", ("ud_kit", "PH"): "underdark::PH", ("stilts", "PIN_H"): "village_props::PIN_H",
          ("vkit", "T"): "village::T", ("stilts", "SOCKET_EXTRA"): "village_props::SOCKET_EXTRA"}
 METHOD = {("Surface", "path"): ("pts:L:N2 ang:O:F=None step:F=1.6", ("L", ("T", (("N", 3), ("N", 3))))), ("Surface", "down"): ("pts:L:N2 top:F=200.0", ("L", ("O", ("T", (("N", 3), ("N", 3)))))),
           ("Surface", "side"): ("pts:L:N2 ang:F=0.0 far:F=80.0", ("L", ("O", ("T", (("N", 3), ("N", 3))))))}
 WORDS = {"in", "fn", "ref", "type", "move", "loop", "match", "mod", "use", "box", "impl", "let", "mut", "pub", "self", "where", "final", "do", "become", "v", "add", "sub"}
-COPY = {"F", "I", "U", "B", "S", "N"}
+HOLE = ("u", "z0", "w", "h", "arch", "door")  # `dict(...)` of an opening
+COPY = {"Hole", "BB", "F", "I", "U", "B", "S", "N"}
 
 E = namedtuple("E", "c t own p", defaults=("v", 10))  # code, type, v value / p place / r reference, precedence
 Par = namedtuple("Par", "name t default")
@@ -89,6 +123,7 @@ def ty(s):
     """Type from the short form of KIT."""
     if s[:2] in ("L:", "O:"): return (s[0], ty(s[2:]))
     if s == "ZF": return ("Fn", (Par("z", "F", None),), "F")
+    if s == "XYF": return ("Fn", (Par("x", "F", None), Par("y", "F", None)), "F")
     if s == "PLAT": return ("T", ("M", "F"))
     return ("N", int(s[1:])) if re.fullmatch(r"N\d", s) else s
 
@@ -101,7 +136,7 @@ def rust(t, par=False):
     if t == "M": return "&Manifold" if par else "Manifold"
     if t == "P": return "impl Prim"
     if t in ("Surface", "Noise3"): return ("&" if par else "") + t
-    if isinstance(t, str): return {"F": "f64", "I": "i64", "U": "usize", "B": "bool", "S": "&'static str", "X": "CrossSection", "A3": "[f64; 3]", "Op": "Op", "Area": "Area"}.get(t, "_")
+    if isinstance(t, str): return {"F": "f64", "I": "i64", "U": "usize", "B": "bool", "S": "&'static str", "X": "CrossSection", "A3": "[f64; 3]", "Op": "Op", "Hole": "Hole", "BB": "[bool; 2]", "Area": "Area"}.get(t, "_")
     if t[0] == "N": return "V3" if t[1] == 3 else f"[f64; {t[1]}]"
     if t[0] == "L": return f"&[{rust(t[1])}]" if par else f"Vec<{rust(t[1])}>"
     if t[0] == "O": return f"Option<{rust(t[1], par)}>"
@@ -158,11 +193,16 @@ class World:
             if not os.path.exists(os.path.join(self.src, "village", m + ".py")): return m, name
         return None
 
+    def stack_hull(self, w):
+        """`hull(*solids)`, which is `village::hull`"""
+        d = self.mod(w[0]).defs.get(w[1])
+        return w[1] == "hull" and d is not None and d.args.vararg is not None
+
     def reach(self, m, name, out):
         """All own functions and constants that a function uses, first uses last."""
         node = self.mod(m).defs.get(name) or self.mod(m).consts.get(name)
         for q in ast.walk(node):
-            if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Load) and (w := self.find(m, q.id)) and w not in KIT and w not in CONST and w[0] in HOME and w not in out and w != (m, name):
+            if isinstance(q, ast.Name) and isinstance(q.ctx, ast.Load) and (w := self.find(m, q.id)) and w not in KIT and w not in CONST and w[0] in HOME and w not in out and not self.stack_hull(w) and w != (m, name):
                 out.append(w)
                 self.reach(*w, out)
         return out
@@ -331,6 +371,7 @@ class Fn:
                 return f"if {self.cond(n.test)} {{ {self.arg(n.body, t)} }} else {{ {self.arg(n.orelse, t)} }}"
             return self.ref(self.x(n, t))
         if t[0] == "Fn": return "&" + self.x(n).c
+        if t == "BB": return "[" + ", ".join(self.x(q).c for q in n.elts) + "]"
         if t == "F1": return f"&[{self.f(n)}]"
         if t == "VOP":
             e = self.x(n, ("L", "Op"))
@@ -472,6 +513,7 @@ class Fn:
         a, b = self.x(n.left), self.x(n.right)
         if op is ast.Mult and isinstance(n.left, ast.List) and len(n.left.elts) == 1 and b.t in ("I", "U"):  # [r] * n
             return E(f"vec![{self.f(n.left.elts[0])}; {self.to(b, 'U')}]", ("L", "F"))
+        if op is ast.BitOr and {a.t, b.t} <= {"I", "U"}: return E(f"{self.par(a, 5)} | {self.par(b, 5)}", "I", "v", 4)
         sym = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.Mod: "%", ast.BitXor: "^", ast.FloorDiv: "/"}[op]
         p = {"+": 6, "-": 6, "*": 7, "/": 7, "%": 7, "^": 5}[sym]
         if "M" in (a.t, b.t) or "X" in (a.t, b.t): return E(f"{self.ref(a)} {sym} {self.ref(b)}", a.t, "v", p if sym != "^" else 5)
@@ -592,6 +634,7 @@ class Fn:
         if a.t[0] == "T":
             return E(f"{c}.{lit(s)}", a.t[1][lit(s)], "p")
         if a.t[0] == "D" and isinstance(s, ast.Constant) and s.value.isidentifier(): return E(s.value.lower(), "F", "p")
+        if a.t == "Hole" and s.value in HOLE: return E(f"{a.c}.{s.value}", "B" if s.value in HOLE[4:] else "F", "p")
         if a.t[0] == "D": raise No("dictionary")
         t = a.t[1] if a.t[0] == "L" else "F"
         i = self.index(a, s)
@@ -767,7 +810,12 @@ class Fn:
                 if i >= len(ps): raise No("arguments")
                 got[ps[i].name] = a
                 i += 1
-        got.update({k.arg: k.value for k in n.keywords})
+        for k in n.keywords:
+            if k.arg: got[k.arg] = k.value
+            elif getattr(k.value, "id", "") == "SEWER_CLIP":
+                self.uses.add("ruin::SEWER_CLIP")
+                got.update({q: E(f"SEWER_CLIP[{j}]", "F") for j, q in enumerate(("bar", "r", "reach"))})
+            else: raise No("double star")
         return pre, got
 
     def put_args(self, n, ps, cfg, skip=()):
@@ -811,6 +859,9 @@ class Fn:
             t = "F" if "F" in (a.t, b.t) or want == "F" else a.t
             if t != "F" and not (a.t == b.t == "I"): t = tt.join(a.t, b.t)
             return E(f"cfg.{'pick' if t == 'F' else 'choose'}({self.to(a, t)}, {self.to(b, t)})", t)
+        if w and w not in KIT and w[0] in HOME and self.w.stack_hull(w):
+            self.uses.add("village::hull")
+            return E(f"hull(&{self.array(n.args, 'M')})", "M")
         if w and (w in KIT or w[0] in HOME and w[1] in self.w.mod(w[0]).defs):
             ps, res, cfg, path = self.w.sig(*w)
             self.uses.add(path.removesuffix("::new") if path else w)
@@ -821,7 +872,7 @@ class Fn:
         if w and w[0] == "sdf": return self.prim(n, f)
         return self.builtin(n, f, want)
 
-    def fn_name(self, w): return w[1].strip("_").lower()
+    def fn_name(self, w): return {"crate": "wooden_crate", "loop": "arrow_loop"}.get(n := w[1].strip("_").lower(), n)
 
     def wrap(self, pre, c, t): return E(f"{{ {pre}{c} }}" if pre else c, t)
 
@@ -911,6 +962,10 @@ class Fn:
             return E(c + ".collect::<Vec<_>>()", ("L", t))
         if f == "sum" and isinstance(a[0], ast.GeneratorExp): return E(self.x(a[0]).c.removesuffix(".collect::<Vec<_>>()") + ".sum::<f64>()", "F")
         if f == "map" or f == "range": raise No(f)
+        if f == "dict" and {k.arg for k in n.keywords} <= set(HOLE):
+            self.uses.add("ruin::Hole")
+            rest = "" if len(n.keywords) == len(HOLE) else ", ..Default::default()"
+            return E("Hole { " + ", ".join(f"{k.arg}: {self.x(k.value).c if k.arg in HOLE[4:] else self.f(k.value)}" for k in n.keywords) + rest + " }", "Hole")
         raise No("call of " + f)
 
     def m_config(self, n, f, want):
@@ -1006,12 +1061,18 @@ class Fn:
                     return E(f"at({self.ref(r)}, {e.c})", "M")
                 if e.t[0] == "N" and re.fullmatch(r"\w+", e.c): return E(f"{c}.{f}({', '.join(f'{e.c}[{i}]' for i in range(k))})", r.t)
             if f == "extrude": return E(f"Manifold::extrude({self.ref(r)}, {self.f(a[0])})", "M")
+            if f == "offset" and r.t == "X":
+                self.uses.add("manifold_csg::JoinType")
+                return E(f"{c}.offset({self.f(a[0])}, JoinType::{a[1].attr}, 2.0, 0)", "X")
             if f == "volume": return E(c + ".volume()", "F")
             if f == "transform" and (q := re.fullmatch(r"np\.array\(\[\[1, 0, 0, 0\], \[0, 1, (.+?), (.+)\], \[0, 0, 1, 0\]\], float\)", ast.unparse(a[0]))):
                 self.uses.add("underdark::shear")
                 l = a[0].args[0].elts[1].elts
                 return E(f"shear({self.ref(r)}, {self.f(l[2])}, {self.f(l[3])})", "M")
             if f == "decompose": return E(c + ".decompose()", ("L", "M"))
+        if r.t == "FL" and f == "to_manifold":
+            self.uses.add("village::solid")
+            return E(f"solid({r.c})", "M")
         if r.t == "Surface" and (r.t, f) in METHOD:
             ps, res = METHOD[r.t, f]
             ps = [Par(q.split(":")[0], ty(q.split(":", 1)[1].split("=")[0]), ast.parse(q.split("=")[1], mode="eval").body if "=" in q else None) for q in ps.split()]
@@ -1023,6 +1084,8 @@ class Fn:
         if any(isinstance(q, ast.Starred) for q in a):
             e = self.x(a[0].value)
             return E(f"{r.c}.uniform({e.c}[0], {e.c}[1])", "F")
+        if f == "uniform" and not a: return E(f"{r.c}.unit()", "F")
+        if f == "choice" and len(a) == 1: return E(f"{r.c}.choice({self.arg(a[0], ('L', 'F'))})", "F")
         if f == "uniform" and len(a) == 2: return E(f"{r.c}.uniform({self.f(a[0])}, {self.f(a[1])})", "F")
         if f == "uniform" and len(a) == 3: return E(f"{r.c}.uniforms({self.f(a[0])}, {self.f(a[1])}, {self.to(self.x(a[2]), 'U')})", ("L", "F"))
         if f == "normal":
@@ -1338,7 +1401,7 @@ def heading(uses, here, world, code):
         if isinstance(u, tuple):
             home = world.place.get(u)
             if home != here: paths.add(f"crate::kits::{home}::{u[1].strip('_') if u[1].isupper() else u[1].strip('_').lower()}")
-        elif u.startswith(("crate::", "std::")): paths.add(u)
+        elif u.startswith(("crate::", "std::", "manifold_csg::")): paths.add(u)
         elif u == "CrossSection": paths.add("manifold_csg::CrossSection")
         elif u.split("::")[0] != here: paths.add("crate::kits::" + "::".join(u.split("::")[:2]))
     for word, path in (("Rng", "crate::rng::Rng"), ("Op", "crate::sdf::Op"), ("Prim", "crate::sdf::Prim"), ("V3", "crate::geom::V3"), ("Area", "crate::kits::underdark::Area"), ("Surface", "crate::kits::jungle::Surface"), ("Noise3", "crate::noise::Noise3")):
@@ -1380,7 +1443,10 @@ def translate(src, runs, keys):
     order = lambda u: (u[0], getattr(w.mod(u[0]).defs.get(u[1]) or w.mod(u[0]).consts.get(u[1]), "lineno", 0))
     for u in sorted(owners, key=order):
         fn = isinstance(w.mod(u[0]).defs.get(u[1]), ast.FunctionDef)
-        code, uses = function(w, *u) if fn else constant(w, *u)
+        try: code, uses = function(w, *u) if fn else constant(w, *u)
+        except No as e:
+            if fn: raise
+            code, uses = "".join(f"// TODO {s}\n" for s in [f"constant ({e}):", *ast.unparse(w.mod(u[0]).consts[u[1]]).splitlines()]).replace("):\n", f"): {u[1]} =\n", 1), set()
         if fn and ported(w.place[u], code): continue
         if fn or all(code != q[1] for q in files.get(w.place[u], [])): files.setdefault(w.place[u], []).append((not fn, code, uses))
     for r in runs: files.setdefault(keys[r], []).insert(0, (False, *function(w, *r, model=keys[r])))

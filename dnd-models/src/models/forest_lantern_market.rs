@@ -22,7 +22,7 @@ use crate::kits::village::{
     add2, at, bx, chain, cone, cyl, cyl_x, diff, len2, prism, revolve, rod, scale2, section, sphere, sub2, union,
 };
 use crate::kits::village_organic::{bark_trunk, buttress_roots, leaf};
-use crate::kits::village_props::{deck, ladder, pin, pin_r, stilts_lashing, walks_rope, PIN_H, SOCKET_EXTRA};
+use crate::kits::village_props::{rope_coil, deck, ladder, pin, pin_r, stilts_lashing, walks_rope, PIN_H, SOCKET_EXTRA};
 use crate::kits::village_terrain::moss_plate;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -76,20 +76,6 @@ fn crate_block(x: f64, y: f64, z: f64, yaw: f64) -> Manifold {
     diff(&core, &g).rotate(0.0, 0.0, yaw).translate(x, y, z)
 }
 
-/// Coiled rope on the deck: stacked rings, each a little smaller.
-fn coil(cfg: &Cfg, x: f64, y: f64, z: f64, r_out: f64, turns: i64) -> Manifold {
-    let rr = cfg.pick(0.55, 0.6);
-    let mut parts: Vec<Manifold> = Vec::new();
-    for k in 0..turns {
-        let ro = r_out - k as f64 * 0.5;
-        let zz = z + k as f64 * (2.0 * rr - 0.25);
-        parts.push(
-            &cyl(x, y, zz, ro, 2.0 * rr, cfg.seg(32)) - &cyl(x, y, zz - 1.0, ro - 2.0 * rr - 0.2, 2.0 * rr + 2.0, cfg.seg(32)),
-        );
-    }
-    union(&parts)
-}
-
 /// Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate), clear of keep_out discs [(x, y, r)].
 fn market_plate(cfg: &Cfg, hx: f64, hy: f64, rng: &mut Rng, keep_out: &[[f64; 3]]) -> Manifold {
     moss_plate(cfg, hx, hy, rng, keep_out, &[], 50.0, 30.0, [900.0, 900.0], 2.2, 1.8, [1.7, 0.85])
@@ -127,7 +113,7 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         crate_block(-14.0, -5.0, PH - 0.2, 10.0),
         crate_block(-6.5, -4.0, PH - 0.2, -8.0),
         sack(cfg, 8.0, -6.0, PH - 0.2),
-        coil(cfg, 14.5, -9.0, PH - 0.2, 3.0, 3),
+        rope_coil(cfg, 14.5, -9.0, PH - 0.2, 3.0, 3),
     ]);
     parts.extend([
         small_toadstool(cfg, -23.0, -9.0, PH - 0.2, 2.4, 1.5),
