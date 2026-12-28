@@ -760,6 +760,7 @@ ENVIRONMENTS = {
     "vine_blight": ("repo", ["forest", "ruins"]),
     "vodyanoy": ("repo", ["swamp", "water"]),
     "wanyudo": ("repo", ["grassland"]),
+    "warhorse": ("repo", ["grassland", "hills"]),
     "warhorse_skeleton": ("srd", ["any"]),
     "wendigo": ("repo", ["arctic", "forest"]),
     "white_dragon_wyrmling": ("srd", ["arctic", "mountain"]),

@@ -220,6 +220,7 @@ HP = {
     "young_copper_dragon": "HP 119",
     "young_gold_dragon": "HP 178",
     "young_silver_dragon": "HP 168",
+    "warhorse": "HP 19",
     "warhorse_skeleton": "HP 22",
     "azer": "HP 39",
     "azer_pyromancer": None,  # no SRD stat block

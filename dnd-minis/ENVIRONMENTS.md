@@ -779,6 +779,7 @@ Figures tagged `any` are listed once, at the end.
 | Valkyrie | `valkyrie` | monster | M | repo |
 | Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
+| Warhorse | `warhorse` | monster | L | repo |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -914,6 +915,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Vulture | `vulture` | monster | M | srd |
+| Warhorse | `warhorse` | monster | L | repo |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
