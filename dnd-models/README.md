@@ -167,7 +167,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
 | a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
 | fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
-| a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop) | `kits::folk::wide_sleeve` |
+| a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop, Sunken Shrine Keeper) | `kits::folk::wide_sleeve`; `wide_sleeve_on` for an arm of given joints |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
 | `Swept` (a body with relief that follows its spine) and `Sheet` (a web with folds and veins) of `stirge.py`, `darkmantle.py` | `kits::skin`: `Swept`, `Web` |
 | `_bone` and the carcass of the scavenging dogs; `priestess.face_ops`; `spine_coords` with another up; single plated segments, a leg that stands on the ground | `kits::wolf`: `long_bone`, `carcass`; `kits::pose::gentle_face`; `kits::monster::spinefur::spine_coords_up`; `kits::arthro`: `plated`, `jointed_shells`, `standing_leg` |

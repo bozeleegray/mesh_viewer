@@ -280,6 +280,7 @@ ENVIRONMENTS = {
     "winter_storyteller": ("assigned", ["arctic"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "moonshiner": ("assigned", ["swamp"]),
+    "sunken_shrine_keeper": ("assigned", ["swamp", "temple"]),
     "long_road_trader": ("assigned", ["grassland"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
     "customs_officer": ("assigned", ["coast", "urban"]),
