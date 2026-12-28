@@ -31,11 +31,6 @@ TAGS = {"category": "monster", "race": "hippocampus", "creature_type": "beast", 
 INFO = {}
 
 
-def _step(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
 def head_ops(poll, R, s):
     """Neighing horse head; local x left, y forward along the face, z up from the face."""
     rf = config.r_feature
