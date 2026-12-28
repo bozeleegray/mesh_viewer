@@ -1601,6 +1601,7 @@ Figures tagged `any` are listed once, at the end.
 | Hedge Witch | `hedge_witch` | npc | M | assigned |
 | Leech Collector | `leech_collector` | npc | M | assigned |
 | Moonshiner | `moonshiner` | npc | S | assigned |
+| Reed Cutter | `reed_cutter` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 
 ## temple

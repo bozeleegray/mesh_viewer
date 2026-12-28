@@ -262,6 +262,57 @@ pub fn face(cfg: &Cfg, l: &Local, mouth: Mouth, look: (f64, f64), nose: (f64, f6
     o
 }
 
+/// Woman's head in the frame l: face, a wave of hair and a kerchief knotted under the chin; a hat goes on top.
+/// look: where the pupils point (left, up), 0.2 at most. brows: height and arch of the right and the left eyebrow.
+/// mouth: the line between the lips.
+pub fn kerchief_head(cfg: &Cfg, l: &Local, look: (f64, f64), brows: [(f64, f64); 2], mouth: &[[f64; 3]]) -> Vec<Op> {
+    let mut o = vec![
+        add(l.ell([0.0, 0.3, 0.2], [1.78, 2.12, 2.1]), 0.2),
+        add(l.ell([0.0, -0.72, -0.75], [1.45, 1.35, 1.55]), 0.6),
+        add(l.sphere([0.0, -1.56, -1.95], 0.45), 0.45),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(l.sphere([s * 0.95, -1.45, -0.68], 0.55), 0.35));
+        o.push(sub(l.ell([s * 0.68, -2.2, 0.04], [0.5, 0.36, 0.36]), 0.2));
+        o.push(add(l.ell([s * 0.68, -1.74, 0.03], [0.43, 0.32, 0.37]), 0.04));
+        if !cfg.fdm {
+            o.push(sub(l.sphere([s * 0.68 + look.0, -2.08, look.1], 0.16), 0.02));
+            for (h, r) in [(0.33, 0.14), (-0.32, 0.09)] {
+                let lid: Vec<[f64; 3]> = linspace(-80.0, 80.0, 7)
+                    .map(|a: f64| {
+                        let (n, c) = a.to_radians().sin_cos();
+                        [s * (0.68 + 0.46 * n), -2.0 + 0.2 * n.abs(), 0.03 + h * c]
+                    })
+                    .collect();
+                o.push(add(l.tube(&lid, &[r]), 0.03));
+            }
+            let (lift, arch) = if s > 0.0 { brows[1] } else { brows[0] };
+            let brow: Vec<[f64; 3]> = linspace(0.25, 1.2, 6)
+                .map(|x: f64| [s * x, -2.0 + 0.27 * x * x, lift + arch * (PI * x / 1.3).sin()])
+                .collect();
+            o.push(add(l.tube(&brow, &[0.11, 0.13, 0.09]), 0.08));
+        }
+        o.push(add(l.sphere([s * 0.19, -2.17, -0.66], 0.19), 0.1));
+        // hair that shows in front of the kerchief
+        let wave = [[0.0, -1.55, 1.6], [s * 0.85, -1.62, 1.25], [s * 1.5, -1.2, 0.5], [s * 1.68, -0.8, -0.4]];
+        o.push(add(l.tube(&wave, &[cfg.pick(0.34, 0.45), 0.44, 0.44, cfg.pick(0.32, 0.45)]), 0.15));
+        // rolled edge of the kerchief, down to the knot under the chin
+        let edge = [[s * 1.2, -0.95, 1.6], [s * 1.85, -0.62, 0.5], [s * 1.88, -0.5, -0.8], [s * 1.3, -0.95, -2.0], [s * 0.2, -1.6, -2.55]];
+        o.push(add(l.tube(&edge, &[cfg.pick(0.34, 0.46)]), 0.12));
+        let end = [[s * 0.1, -1.75, -2.6], [s * 0.45, -1.95, -3.0], [s * 0.75, -1.9, -3.6]];
+        o.push(add(l.tube(&end, &[cfg.pick(0.32, 0.46), 0.42, cfg.pick(0.36, 0.48)]), 0.1));
+    }
+    o.push(add(l.cone([0.0, -1.88, 0.3], [0.0, -2.36, -0.54], 0.19, 0.21), 0.16));
+    o.push(add(l.sphere([0.0, -2.38, -0.56], 0.25), 0.1));
+    o.push(add(l.ell([0.05, -1.87, -1.22], [0.48, 0.24, 0.14]), 0.08));
+    o.push(add(l.ell([0.05, -1.84, -1.48], [0.42, 0.27, 0.17]), 0.08));
+    let w = cfg.pick(0.08, 0.13);
+    o.push(sub(l.tube(mouth, &[w]), 0.03));
+    o.push(add(l.ell([0.0, 0.75, -0.05], [2.0, 1.85, 2.15]), 0.15)); // kerchief
+    o.push(add(l.sphere([0.0, -1.75, -2.6], cfg.pick(0.42, 0.52)), 0.06));
+    o
+}
+
 /// Lock of hair, beard or fur through local points: `n` strands side by side that wave and meet at the tip.
 /// side: the direction across the lock, w: half width at the root.
 pub fn lock(cfg: &Cfg, l: &Local, pts: &[[f64; 3]], side: [f64; 3], w: f64, n: usize, r: (f64, f64), k: f64) -> Vec<Op> {
