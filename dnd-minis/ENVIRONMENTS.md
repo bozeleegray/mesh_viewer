@@ -295,6 +295,7 @@ Figures tagged `any` are listed once, at the end.
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
+| Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1985,6 +1986,7 @@ Figures tagged `any` are listed once, at the end.
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
