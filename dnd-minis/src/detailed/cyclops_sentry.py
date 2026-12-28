@@ -35,10 +35,11 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cyclops_sentry.py",
 #  "items": [
-#   {"id": "detail:cyclops_sentry", "name": "Cyclops Sentry", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "hp": 138, "engraved": "HP 138",
+#   {"id": "detail:cyclops_sentry", "name": "Cyclops Sentry", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 45.0, "hp": 138, "armor_class": 14, "challenge": 6.0, "stat_block": "Cyclops Sentry (Monster Manual 2024)", "engraved": "HP 138",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],
+#     "damage": ["bludgeoning"],
 #     "environment": ["hills", "mountain", "ruins"],
 #     "features": ["brow ridge", "iron spikes", "muscular", "one eye"],
 #     "gear": ["belt", "hide loincloth", "iron rings"],

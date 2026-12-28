@@ -352,7 +352,7 @@ mod tests {
         let class = "class Wizard(ClassKit):\n    RUST = True\n";
         assert_eq!(color("heroes", "elf_wizard", &[race, class].concat()), Some([140, 138, 128]));
         assert_eq!(color("heroes", "elf_wizard", race), None, "a class of its own in Python");
-        assert_eq!(color("heroes", "tiefling_wizard", &[race, class].concat()), None, "a race that is not in Rust");
+        assert_eq!(color("heroes", "nobody_wizard", &[race, class].concat()), None, "a race that is not in Rust");
         assert_eq!(color("detail", "newt", "rustmodel.build(\"newt\")"), None, "a model this version does not have");
     }
 

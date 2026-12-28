@@ -137,6 +137,23 @@ def in_rust(rel, key):
         return re.search(rf'rustmodel\.(build|pieces)\("{key}"', f.read()) is not None
 
 
+@functools.lru_cache(maxsize=None)
+def heroes_in_rust():
+    """The race and class keys whose kit is written in Rust, as `figures::color` in src/ reads it."""
+    tree = parse(os.path.join(SRC, "heroes", "roster.py"))
+    found = []
+    for folder, roster in (("races", "RACES"), ("classes", "CLASSES")):
+        kits = {k: os.path.join(SRC, "heroes", folder, mod + ".py") for k, (_, mod) in tagging._literal(tree, roster).items()}
+        found.append({k for k, path in kits.items() if os.path.isfile(path) and "\n    RUST = True" in open(path, encoding="utf-8").read()})
+    return found
+
+
+def hero_in_rust(key):
+    """Whether both halves of `<race>_<class>` are written in Rust; both names can hold underscores."""
+    races, classes = heroes_in_rust()
+    return any(key == f"{r}_{c}" for r in races for c in classes)
+
+
 def list_village():
     """(group, key, name, w, h, source, function or None) from the rosters, following `BUILDINGS.update(SET)` and `BUILDINGS.update(filled(SET))` imports."""
     spec = importlib.util.spec_from_file_location("lm", os.path.join(ROOT, "dnd-minis", "stl-export", "src", "list_models.py"))
@@ -571,6 +588,7 @@ def main():
                      "UNION ALL SELECT id, 'no preview' FROM items WHERE preview IS NULL").fetchall()
     drawn = {i for i, source, key in db.execute("SELECT id, source, key FROM items WHERE script IN ('detail', 'village')")
              if in_rust(source, key)}
+    drawn |= {i for (i,) in db.execute("SELECT id FROM items WHERE script = 'heroes'") if hero_in_rust(i.split(":")[1])}
     bad = [(i, what) for i, what in bad if what != "no preview" or i not in drawn]
     for item, what in bad:
         print(f"{item}: {what}")
