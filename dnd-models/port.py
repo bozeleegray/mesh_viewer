@@ -80,7 +80,10 @@ def users(key, kept):
                     if gone:
                         yield f"{os.path.relpath(path, ROOT)} imports {', '.join(gone)}"
                 elif isinstance(n, ast.ImportFrom) and n.module == "detailed" and any(q.name == key for q in n.names):
-                    yield f"{os.path.relpath(path, ROOT)} imports the module"
+                    # what it takes from the module, under any name: the attributes that are names of the figure's file
+                    own = {q.name for q in ast.parse(read(figure(key))).body if isinstance(q, (ast.FunctionDef, ast.ClassDef))}
+                    gone = sorted(own & {q.attr for q in ast.walk(ast.parse(text)) if isinstance(q, ast.Attribute)} - set(kept))
+                    yield f"{os.path.relpath(path, ROOT)} imports {', '.join(gone) or 'the module'}"
 
 
 def needed(tree, names):

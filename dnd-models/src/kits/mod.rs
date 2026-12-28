@@ -67,6 +67,7 @@ pub mod sculpt;
 pub mod sea;
 pub mod serpent;
 pub mod skeleton;
+pub mod skirmisher;
 pub mod slime;
 pub mod snake;
 pub mod spider;

@@ -5,6 +5,7 @@ use crate::kits::monster::num::arclen;
 use crate::kits::monster::sheet::Slab;
 use crate::kits::monster::{kobold, membrane};
 use crate::kits::place::frame;
+use crate::kits::snake::ProfileLimb;
 use crate::kits::undead::spline;
 use crate::sdf::{Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
 use std::f64::consts::PI;
@@ -55,7 +56,8 @@ fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
 }
 
 /// Hooked claw from p along d, turning about ax by `curl` degrees over its length.
-fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
+#[allow(clippy::too_many_arguments)]
+pub fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
     let (mut pts, mut d) = (vec![p], d.unit());
     for i in 0..5 {
         d = rot_axis(d, ax, curl / 5.0 * (0.6 + 0.2 * i as f64)).unit();
@@ -259,4 +261,22 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         }
     }
     (bones, mem)
+}
+
+/// Finger or toe: waisted phalanges with swollen knuckles, curling about curl_ax by `curl` degrees per joint, ending in a
+/// hooked claw (its length and its own curl).
+#[allow(clippy::too_many_arguments)]
+pub fn digit(cfg: &Cfg, ops: &mut Vec<Op>, base: V3, d: V3, curl_ax: V3, lens: &[f64], r: f64, curl: f64, nail: (f64, f64), dorsal: Option<V3>) {
+    let (mut p, mut d, ax) = (base, d.unit(), curl_ax.unit());
+    let rmin = cfg.pick(0.29, 0.5);
+    let mut rr = r;
+    for (i, &l) in lens.iter().enumerate() {
+        let q = p + d * l;
+        rr = r * (1.0 - 0.1 * i as f64);
+        let prof = [(0.0, rr * 1.16, rr * 1.12, 0.02), (0.5, rr * 0.88, rr * 0.84, 0.0), (1.0, rr * 1.04, rr, 0.01)];
+        ops.push(add(ProfileLimb::with_min(rmin, p, q, perp(dorsal.unwrap_or(ax.cross(d)), d), &prof), 0.06));
+        p = q;
+        d = rot_axis(d, ax, curl).unit();
+    }
+    ops.push(claw(cfg, p, d, ax, (rr * 0.85).max(rmin + 0.02), nail.0, nail.1));
 }
