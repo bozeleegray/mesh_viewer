@@ -2,9 +2,9 @@
 use crate::geom::{basis, rot, v, M3, UP, V3};
 use crate::kits::fur::Head;
 use crate::kits::limbs::FlatCone;
-use crate::kits::parts;
+use crate::kits::parts::{self, paw_frame};
 use crate::kits::prims::Disc;
-use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Field, Op, Sphere};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, Sphere, add, rod, smax, sub};
 use crate::Cfg;
 
 /// Boar head: a long wedge. c: cranium centre; R: local-to-world rotation (local -Y forward).
@@ -146,4 +146,43 @@ pub fn eye_details(f: &mut Field, head: &Head) {
         f.sub(Ellipsoid(p + n * 0.06 * s, v(0.42, 0.28, 0.32) * s, re), 0.08 * s); // socket
         f.add(Sphere(p - n * 0.22 * s, 0.28 * s), 0.03 * s); // small eyeball, set deep
     }
+}
+
+/// Cloven hoof whose sole centre is c; f: toe direction, u: dorsal (up) direction.
+/// Two horn claws (Claw: flat inner faces either side of an open cleft, a straight sloping dorsal wall
+/// to a pointed toe, a flat sole), a coronet band where the hair meets the horn, soft heel bulbs, and
+/// two small dewclaws set high behind the fetlock, pointing down. Returns (body ops, detail ops); the
+/// details go on after the fur pass.
+pub fn hoof_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64) -> (Vec<Op>, Vec<Op>) {
+    let mm = paw_frame(f, u); // columns: side, forward, up
+    let pp = |q: V3| c + mm * q * s;
+    let (mut body, mut det) = (Vec::new(), Vec::new());
+    body.push(add(Ellipsoid(pp(v(0.0, -0.3, 0.8)), v(0.5, 0.42, 0.4) * s, mm), 0.2 * s)); // coronet / heel core
+    let cleft = cfg.pick(0.07, 0.09);
+    for sx in [-1.0, 1.0] {
+        det.push(add(claw(c, mm, s, sx, cleft, 0.06 * s), 0.1 * s));
+        det.push(add(Ellipsoid(pp(v(sx * 0.27, -0.66, 0.26)), v(0.26, 0.28, 0.26) * s, mm), 0.1 * s)); // heel bulb
+        // dewclaw: a small horn point behind the fetlock, close to the leg, aimed down and a little back
+        det.push(add(
+            Cone(pp(v(sx * 0.22, -0.55, 1.42)), pp(v(sx * 0.3, -0.9, 1.0)), cfg.r_feature(0.16 * s), cfg.tip(0.07 * s)),
+            0.08 * s,
+        ));
+    }
+    (body, det)
+}
+
+/// One horn claw of a cloven hoof, in the hoof frame m (side, forward, up) at sole centre c, scale s: a rounded horn body
+/// cut by a flat inner face along the cleft (x = sx * cleft), a straight dorsal wall sloping from the coronet down to the
+/// toe point, a flat sole and the coronet line, the cuts rounded by rr.
+fn claw(c: V3, m: M3, s: f64, sx: f64, cleft: f64, rr: f64) -> impl Prim + 'static {
+    let body = Ellipsoid(v(sx * 0.3, -0.05, 0.36), v(0.36, 0.86, 0.76), rot(0.0, 0.0, sx * 9.0)); // toes converging
+    let wall = v(0.0, 0.88, 0.95).unit(); // through the toe point (0, 0.86, 0) and the coronet front
+    let k = rr / s;
+    let d = move |p: V3| {
+        let q = m.inv(p - c) / s;
+        let d = smax(body.at(q), cleft / s - sx * q[0], k * 0.6); // flat inner face along the cleft
+        let d = smax(d, wall.dot(q) - wall[1] * 0.86, k);
+        smax(smax(d, q[2] - 0.86, k), -q[2] - 0.05, k) * s // coronet, sole
+    };
+    Func(d, c - V3::splat(1.3 * s), c + V3::splat(1.3 * s))
 }
