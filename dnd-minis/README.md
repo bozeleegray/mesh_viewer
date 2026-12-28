@@ -1219,6 +1219,8 @@ ears and blades at least 1.16 mm thick, so points come out blunter; pleats and h
 | `candy_bitter_baroness` | Baroness Bittersweet | M | villain | HP 40 (Mage) |
 | `candy_caramel_dragon` | Caramel Dragon | L | boss | HP 119 (Young Copper Dragon) |
 
+**Cupcake Mimic** (`candy_cupcake_mimic`), detail pass (#2156): sculpted from scratch; it had a hose for a tongue, tubes for arms and nothing to eat. A mouse came for the cupcake whose flag says EAT ME and is being reeled in: the tongue has gone twice round its waist and lifted its hindquarters off the plate, one hind foot is braced against the paper case, and its claws rip the lace doily. The mimic props itself up on a sticky arm and holds the fork ready in the other. Frosting piped with a star nozzle and melting over the gum, ribbed palate, fangs, strings of slobber, a lidded cherry eye with a slit pupil and two small eyes between the turns; pleated case, torn at the shoulders. Base: plate with a doily, crumbs, sprinkles, a mouse skull and bones. FDM: blunter teeth, claws and fork, solid wafer, smaller holes and no rips in the doily. Supports under the flag, the upper jaw, the raised hind foot, the mouse's belly and chin, and the drips.
+
 ## Printing notes
 General (resin): print upright on the base with the base tilted 30-45 degrees, supports on the underside of the base
 and under arms, weapon heads, shield rims and cloak hems. Hollowing is not needed at this size. FDM
