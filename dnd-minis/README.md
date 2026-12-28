@@ -23,7 +23,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 - default: print quality, all models -> `stl/<category>/<key>.stl`, preview sheets -> `previews/`
 - `--quality draft`: fast coarse build -> `stl_draft/` (no triangle-range check)
 - `--fdm`: FDM-safe minimum features (1.0 mm walls): figure surfaces grow by 0.2 mm (in Rust: `dnd-models/src/kits/humanoid.rs`), writes `<key>_fdm.stl`
-- `--views`: also write 4-view sheets to `previews/views/<key>.png`
+- `--views`: also write 4-view sheets to `previews/rust/baseline_<key>.png` (git-ignored: Mesh Viewer draws its own)
 - `--no-validate` skips the printability checks; `--jobs N` builds in N processes; exit code 1 on validation failure
 - Bases are textured per category (flagstone / cobble / rocky) and the model name is engraved underneath, with the hit points where there is a stat block (`src/detailkit/engrave.py`). `--no-hp` leaves them out; `--stat "AC 13"` (repeatable, one figure at a time) adds a stat if the base has room.
 
@@ -39,7 +39,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 | `src/creatures.py` | Beasts, undead, large monsters |
 | `src/catalog.py` | Roster (every model key, category, base size, configuration) and build entry point |
 | `src/render.py` | Smooth-shaded software renderer: contact sheets and four-view (front, 3/4, side, back) sheets |
-| `previews/*.png` | Preview sheets per category; `previews/views/<key>.png` four-view sheets (1000 px per view) |
+| `previews/*.png` | Preview sheets per category |
 
 Coordinate convention: millimeters, Z up, figures face -Y, character's right hand at -X.
 
