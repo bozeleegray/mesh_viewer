@@ -558,6 +558,7 @@ HP = {
     "court_herald": "HP 9 (Noble)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "leech_collector": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
+    "moonshiner": "HP 4 (Commoner)",
     "eel_catcher": "HP 4 (Commoner)", "wagon_driver": "HP 4 (Commoner)", "long_road_trader": "HP 4 (Commoner)",
     "crocodile_hunter": "HP 11 (Tribal Warrior)",
     "customs_officer": "HP 11 (Guard)",

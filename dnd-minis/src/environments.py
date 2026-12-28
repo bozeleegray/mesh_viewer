@@ -268,6 +268,7 @@ ENVIRONMENTS = {
     "court_herald": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "eel_catcher": ("assigned", ["swamp"]),
+    "moonshiner": ("assigned", ["swamp"]),
     "long_road_trader": ("assigned", ["grassland"]),
     "crocodile_hunter": ("assigned", ["swamp"]),
     "customs_officer": ("assigned", ["coast", "urban"]),
