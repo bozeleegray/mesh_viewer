@@ -2,7 +2,7 @@
 //! body swinging in an S-curve, the head turned toward the viewer and the tail sweeping round behind.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, interp, linspace, rot, v};
-use crate::kits::common::arange;
+use crate::kits::common::{arange, parts_over};
 use crate::kits::monster::num::{arclen, gradient, resample};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
@@ -473,5 +473,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let cf = Field::from_ops(&cops, cfg.vox(0.08), 0.4);
     let base = base.difference(&cf.to_solid()?);
-    figure(base.union(&gf.to_solid()?).union(&m_body), &[("body_top", body_top)])
+    // cutting the furrow can leave a sliver a few microns across
+    let m = parts_over(base.union(&gf.to_solid()?).union(&m_body), 1e-3);
+    figure(m, &[("body_top", body_top)])
 }
