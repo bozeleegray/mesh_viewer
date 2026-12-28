@@ -5,9 +5,7 @@ The rig is posed in an unscaled human space (head top ~31 mm) and every joint
 is then scaled by the race's (w, w, h) factors; parts are built directly in world
 space from the scaled joints, so surface textures are never stretched.
 
-Public API (unchanged from the baseline): humanoid(race, **cfg) -> Manifold,
-head_assembly(cfg, head_type) -> Manifold (head centered at origin, radius ~3),
-item_part(kind, hand_pos, side, direction) -> Manifold.
+Public API: humanoid(race, **cfg) -> Manifold. The figures ported to Rust use dnd-models/src/kits/humanoid.rs.
 """
 import math
 
@@ -35,9 +33,7 @@ RACES = {
     "goblin":   (0.80, 0.58, 1.02, "goblin", "goblin", None),
     "kobold":   (0.78, 0.55, 0.92, "dragon", None, "lizard"),
     "bugbear":  (1.30, 1.18, 1.12, "bear", "bear", None),
-    "ogre":     (1.75, 1.55, 1.45, "orc", "human", None),
     "child":    (0.80, 0.60, 0.92, "human", "human", None),
-    "zombie":   (1.00, 0.98, 1.00, "human", "human", None),
 }
 FURRY = {"tabaxi", "bugbear"}
 SCALY = {"dragonborn", "kobold"}
@@ -56,7 +52,6 @@ POSES = {
     "hip": (-22, 55, 88, -63, 0),
     "out": (25, 42, 100, -15, 0),
     "staff": (-40, 16, 116, 11, 0),
-    "zombie": (42, -4, 52, 0, 0),
     "both_l": (-6, -37, 85, 17, 0),
 }
 
@@ -435,23 +430,6 @@ def head_bear(cfg):
                                      lambda P: np.clip((P[:, 1] + 2.6) / 0.5, 0, 1)), 0.32)
 
 
-def head_skull(cfg):
-    sk = S.union(S.ellipsoid((0, 0.1, 0.35), (2.6, 2.85, 2.8)), S.ellipsoid((0, -1.3, -1.35), (1.9, 1.7, 1.35)),
-                 *[S.ellipsoid((s * 1.6, -1.8, -0.6), (0.6, 0.9, 0.5)) for s in (-1, 1)], k=0.5)
-    sk = S.subtract(sk, *[S.ellipsoid((s * 1.0, -2.5, 0.15), (0.72, 0.85, 0.72)) for s in (-1, 1)], k=0.15)
-    sk = S.subtract(sk, S.prism([(-0.35, 0), (0.35, 0), (0, 0.85)], 2.0, R=S.rot((1, 0, 0), 90), c=(0, -2.7, -1.35)))
-    sk = S.subtract(sk, *[S.ellipsoid((s * 2.35, -0.7, -0.3), (0.35, 0.9, 0.7)) for s in (-1, 1)], k=0.2)
-    jaw = S.union(S.round_cone((-1.5, -0.6, -2.0), (0, -2.1, -2.75), 0.45, 0.6),
-                  S.round_cone((1.5, -0.6, -2.0), (0, -2.1, -2.75), 0.45, 0.6),
-                  *[S.round_cone((s * 1.6, -0.5, -2.0), (s * 1.7, -0.3, -0.6), 0.4, 0.35) for s in (-1, 1)], k=0.2)
-    teeth = []
-    for i, x in enumerate(np.linspace(-0.95, 0.95, 7)):
-        y = -2.35 + 0.25 * (x / 0.95) ** 2
-        teeth.append(S.box((x, y, -1.95), (0.12, 0.13, 0.28), round=0.06))
-        teeth.append(S.box((x, y + 0.05, -2.45), (0.12, 0.13, 0.26), round=0.06))
-    return S.union(sk, jaw, *teeth, k=0.05)
-
-
 def ears(kind, cfg):
     out = []
     if kind == "human":
@@ -715,10 +693,10 @@ def head_assembly_sdf(cfg, head_type):
     """Full head in head space (center at origin, radius ~3)."""
     builders = {"human": lambda: head_human("human", cfg), "orc": lambda: head_human("orc", cfg),
                 "goblin": lambda: head_human("goblin", cfg), "cat": lambda: head_cat(cfg),
-                "dragon": lambda: head_dragon(cfg), "bear": lambda: head_bear(cfg), "skull": lambda: head_skull(cfg)}
+                "dragon": lambda: head_dragon(cfg), "bear": lambda: head_bear(cfg)}
     head = builders[head_type]()
     hat = cfg.get("hat")
-    extra = ears(cfg.get("ears_override") or cfg.get("_ears"), cfg) if head_type != "skull" else []
+    extra = ears(cfg.get("ears_override") or cfg.get("_ears"), cfg)
     covered = hat in ("hood", "helm_full", "cowl", "helm")
     hair = cfg.get("hair", "short")
     if head_type in ("human", "orc", "goblin") and not covered:
@@ -739,11 +717,6 @@ FDM_GROW = 0.2
 
 def _fdm(node):
     return S.offset(node, FDM_GROW) if QL.Q["fdm"] else node
-
-
-def head_assembly(cfg, head_type):
-    """Meshed head (Manifold) for creature builders."""
-    return S.mesh(_fdm(head_assembly_sdf(cfg, head_type)), QL.voxel()).translate((0.00041, 0.00023, 0.00031))
 
 
 # ------------------------------------------------------------------ clothing
@@ -1085,25 +1058,6 @@ def W0(rig, p):
     return rig.W(p)
 
 
-def item_part(kind, h, side, d=(0, 0, 1)):
-    """Meshed item at hand position h (for creature builders)."""
-    d = S.unit(d)
-    a = dict(H=np.asarray(h, float), f=S.unit(np.array([0, -1.0, 0.1])), d=d, side=side,
-             E=np.asarray(h, float) + np.array([0, 3.0, 1.0]), W=np.asarray(h, float) + np.array([0, 0.8, 0.0]))
-
-    class _R:
-        w, item_s, race = 1.0, 1.0, "human"
-
-        def W(self, p):
-            return np.asarray(p, float)
-
-    node, _ = place_item(_R(), a, kind, {})
-    if node is None:
-        return None
-    # sub-micron jitter keeps the meshed item's grid-aligned faces from coinciding with CSG faces
-    return S.mesh(_fdm(node), QL.voxel()).translate((0.00037, 0.00053, 0.00029))
-
-
 # ------------------------------------------------------------------ assembly
 def humanoid_sdf(race="human", **cfg):
     w, hz, hs, htype, ear_kind, tail = RACES[race]
@@ -1134,8 +1088,6 @@ def humanoid_sdf(race="human", **cfg):
         skin_tex = T.add(T.fur((0, 0, -1), 0.22 * cfg.get("fur_amp", 1.0), 0.5), T.spots(1.3, 0.1, 17, 0.6))
     elif race in SCALY:
         skin_tex = T.scales((0, 0, 0), (0, 0, 1), 3.0, size=0.9, amp=0.15)
-    elif race == "zombie":
-        skin_tex = lambda P: 0.18 * S.fbm(P * 0.9, 3, 13) - 0.06
     if skin_tex is not None:
         body = S.displace(body, skin_tex, 0.3)
     parts = [body]
@@ -1196,7 +1148,7 @@ def humanoid_sdf(race="human", **cfg):
             if it is not None:
                 parts.append(it)
         else:
-            open_kinds = {"zombie": "open", "down": "open", "hip": "fist"}
+            open_kinds = {"down": "open", "hip": "fist"}
             pose = cfg.get("rpose" if s < 0 else "lpose", "down")
             hk = open_kinds.get(pose, "fist") if isinstance(pose, str) else "fist"
             hand = S.transform(hand_local(hk, sc=g, claws=race in FURRY), hand_frame(a), a["H"])

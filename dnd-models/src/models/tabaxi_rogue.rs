@@ -634,7 +634,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f_a.merge(&f_b);
     let mut f = f_a;
     // tail support: a web from the lower tail curve down into the back of the rear thigh / hem
-    let (th, kn, ..) = legs[1];
+    let (th, kn, ..) = legs[0];
     if let Some(q) = f.surface_point(th + (kn - th) * 0.2, v(0.0, 1.0, 0.0), 6.0) {
         f.add(Cone(tpts[2] + v(0.0, 0.2, -0.2), q, 0.5, 0.6), 0.3);
     }
