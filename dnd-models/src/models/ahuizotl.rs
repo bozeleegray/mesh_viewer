@@ -6,6 +6,7 @@ use crate::geom::{M3, Pair, V3, linspace, rot, v};
 use crate::kits::common::{arange, smoothstep};
 use crate::kits::loft::Loft;
 use crate::kits::loft::Station;
+use crate::kits::loft::thin_lock;
 use crate::kits::loft::{cord, muscle as ell};
 use crate::mesh::largest;
 use crate::noise::Noise2;
@@ -16,23 +17,6 @@ use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
 
 const WATER: f64 = 0.6;
-/// A lock of hair: a flat blade from p0 leaving along d0 and falling toward `bend`, L long, w its half width
-/// near the root. `side` is the direction it is broad in.
-fn lock(cfg: &Cfg, p0: V3, d0: V3, ll: f64, w: f64, side: V3, bend: V3, t: f64, n: usize, wob: f64) -> impl Prim + 'static {
-    let cfg = *cfg;
-    let (p0, d0, bend, side) = (p0, d0.unit(), bend.unit(), side.unit());
-    let t = t.max(cfg.pick(0.32, 0.5));
-    let tip = cfg.pick(0.29, 0.48);
-    let mut rows = Vec::new();
-    for u in linspace(0.0, 1.0, 8) {
-        let p = p0 + (d0 * (u - 0.45 * u * u) + bend * 0.6 * u * u) * ll + side * ll * wob * (2.0 * PI * u * 0.95).sin();
-        let prof = if u < 0.35 { 0.75 + 0.75 * u } else { 1.0 - ((u - 0.35) / 0.65).powf(1.5) };
-        let hw = tip.max(w * prof);
-        rows.push((p, tip.max(t * (1.0 - 0.45 * u * u)), hw, hw));
-    }
-    Loft::new(&rows, side, n).blade(cfg.pick(0.17, 0.0))
-}
-
 /// A hand from the wrist along fwd, its back toward `back`. thumb: +1 or -1, the side (fwd x back) it is on. curl: bend
 /// in degrees at the three joints. Returns the finger tips.
 fn hand(
@@ -335,7 +319,7 @@ fn head(cfg: &Cfg, f: &mut Field, ll: &Local) {
         ] {
             let (q, d) = (ll.p(v(sx * q[0], q[1], q[2])), ll.r * v(sx * d[0], d[1], d[2]).unit());
             let o = (q - ll.p(v(0.0, -0.2, -0.3))).unit();
-            f.add(lock(cfg, q - o * 0.1, d, l, w, d.cross(o), d - o * 0.15, 0.25, 7, 0.05 * sx), 0.1);
+            f.add(thin_lock(cfg, q - o * 0.1, d, l, w, d.cross(o), d - o * 0.15, 0.25, 7, 0.05 * sx), 0.1);
         }
     }
     f.add(ll.ell(v(0.0, -4.0, 0.14), v(0.5, 0.36, 0.34), M3::ID), 0.06); // nose
@@ -446,14 +430,14 @@ fn fish(cfg: &Cfg, f: &mut Field, vv: impl Fn(f64, f64, f64) -> V3, x: f64, y: f
             }
         }
         let o = bb.surf(0.66, 120.0, sx, -0.15);
-        f.add(lock(cfg, o, v(sx * 0.8, 0.8, -0.35), 1.5, 0.5, v(0.0, 0.4, 1.0), v(sx * 0.4, 1.0, -0.4), 0.28, 7, 0.0), 0.08);
+        f.add(thin_lock(cfg, o, v(sx * 0.8, 0.8, -0.35), 1.5, 0.5, v(0.0, 0.4, 1.0), v(sx * 0.4, 1.0, -0.4), 0.28, 7, 0.0), 0.08);
     }
     let o = bb.surf(0.55, 0.0, 1.0, -0.2);
-    f.add(lock(cfg, o, v(0.0, 0.6, 1.0), 1.5, 0.75, v(0.0, 1.0, -0.7), v(0.0, 1.0, 0.3), 0.28, 7, 0.0), 0.1); // back fin
+    f.add(thin_lock(cfg, o, v(0.0, 0.6, 1.0), 1.5, 0.75, v(0.0, 1.0, -0.7), v(0.0, 1.0, 0.3), 0.28, 7, 0.0), 0.1); // back fin
     for (sg, r) in [(-1.0, 1.5), (1.0, 1.5)] {
         // tail fin just leaving the water
         f.add(
-            lock(
+            thin_lock(
                 cfg,
                 cc[0] + v(0.0, -0.1, 0.4),
                 v(sg * 0.55, 0.4, -0.6),
@@ -473,7 +457,7 @@ fn fish(cfg: &Cfg, f: &mut Field, vv: impl Fn(f64, f64, f64) -> V3, x: f64, y: f
         let a = 2.0 * PI * i as f64 / 7.0 + 0.3;
         let d = v(a.cos(), a.sin(), 0.0);
         f.add(
-            lock(
+            thin_lock(
                 cfg,
                 cc[0] + d * 0.55 - v(0.0, 0.0, 0.5),
                 d * 0.45 + v(0.0, 0.0, 1.0),
@@ -643,7 +627,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                     let o = (p - at.c).unit();
                     let d = (-at.t + o * lift + down * fall * 0.5 * a1.to_radians().sin()).unit();
                     f.add(
-                        lock(
+                        thin_lock(
                             cfg,
                             p,
                             d,
@@ -709,7 +693,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                     let p = p.map_or(c + o * r, |p| p);
                     let d = (w + o * 0.2 + down * 0.15).unit();
                     f.add(
-                        lock(
+                        thin_lock(
                             cfg,
                             p - o * 0.12,
                             d,
@@ -735,7 +719,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let o = uu * q.cos() + ss * q.sin();
             let d = (tt + o * 0.28).unit();
             f.add(
-                lock(
+                thin_lock(
                     cfg,
                     c + o * (r[0] - 0.12),
                     d,
@@ -766,7 +750,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 let s1 = tt.cross(oo);
                 let o = (oo + s1 * off * 0.7).unit();
                 f.add(
-                    lock(
+                    thin_lock(
                         cfg,
                         c + o * (r[1] - 0.3),
                         (bk * 0.65 + o).unit(),
@@ -816,7 +800,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let p = vv(6.2, 7.0, 0.4) + o * (0.5 + 0.1 * i as f64);
         let o = o - v(0.65, 0.7, 0.0) * (1.05 * (0.65 * o[0] + 0.7 * o[1])).max(0.0); // lean in from the rim
         f.add(
-            lock(
+            thin_lock(
                 cfg,
                 p,
                 o * 0.25 + v(0.0, 0.0, 1.0),

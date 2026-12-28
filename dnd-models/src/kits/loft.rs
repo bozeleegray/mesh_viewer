@@ -166,15 +166,25 @@ pub fn muscle(a: V3, b: V3, ra: f64, rb: f64, k0: f64) -> Ellipsoid {
 /// the root, t its half thickness. `side` is the direction it is broad in, `wob` how far it waves.
 #[allow(clippy::too_many_arguments)]
 pub fn lock(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, wob: f64) -> Loft {
+    lock_of(cfg, (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47)), p0, d0, len, w, side, bend, 11, wob)
+}
+
+/// A thinner lock with a blunter tip, as `lock`; n: points along it.
+#[allow(clippy::too_many_arguments)]
+pub fn thin_lock(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, n: usize, wob: f64) -> Loft {
+    lock_of(cfg, (t.max(cfg.pick(0.32, 0.5)), cfg.pick(0.29, 0.48)), p0, d0, len, w, side, bend, n, wob)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn lock_of(cfg: &Cfg, (t, tip): (f64, f64), p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, n: usize, wob: f64) -> Loft {
     let (d0, bend, side) = (d0.unit(), bend.unit(), side.unit());
-    let (t, tip) = (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47));
     let row = |u: f64| {
         let p = p0 + (d0 * (u - 0.45 * u * u) + bend * (0.6 * u * u) + side * (wob * (1.9 * PI * u).sin())) * len;
         let wide = if u < 0.35 { 0.75 + 0.75 * u } else { 1.0 - ((u - 0.35) / 0.65).powf(1.5) };
         let hw = tip.max(w * wide);
         (p, tip.max(t * (1.0 - 0.45 * u * u)), hw, hw)
     };
-    Loft::new(&linspace(0.0, 1.0, 8).map(row).collect::<Vec<_>>(), side, 11).blade(cfg.pick(0.17, 0.0))
+    Loft::new(&linspace(0.0, 1.0, 8).map(row).collect::<Vec<_>>(), side, n).blade(cfg.pick(0.17, 0.0))
 }
 
 /// Fist round a bar of radius rh through c. back: from the bar to the back of the hand; turn: side the fingers come round

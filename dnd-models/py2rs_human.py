@@ -170,7 +170,7 @@ MODULES = {  # names that mean something else in other modules
     "detailed.siren": {"_hand": ("claws::slim_hand", F(("ops", "&mut"), ("wrist", "v"), ("d", "v"), ("palm", "v"), ("thumb", "v"), ("curl", "f"), ("spread", "f", "1.0"), ("s", "f", "1.0")), "v", 1)},
     **{f"detailed.{m}": LIMB5 for m in ("nemean_lion", "giant_snake", "lamassu", "darkmantle", "giant_centipede", "stirge", "twig_blight", "xiezhi")},
     **{f"detailed.{m}": LIMB for m in ("thunderbird", "apep", "nekomata", "sobek", "dragon_turtle")},
-    "detailed.ahuizotl": LOFT, "detailed.lighthouse_keeper": {"Disc": ("", [], "prim", 0)},
+    "detailed.ahuizotl": {**LOFT, "_lock": ("loft::thin_lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("n", "i", "11"), ("wob", "f", "0.1")), "prim", 1)}, "detailed.lighthouse_keeper": {"Disc": ("", [], "prim", 0)},
     "detailed.arms": {"Plate": ("", [], "prim", 0)},
     "detailed.folk": {"cloth_noise": ("", [], "()", 0), "hair_clumps": ("", [], "ops", 0)},
     "detailed.tailor": TAILOR, "detailed.goblin": GOBLIN, "detailed.orc_warrior": SHELL,
@@ -183,7 +183,9 @@ MODULES = {  # names that mean something else in other modules
         "grip_hand_ops": SHELL["grip_hand_ops"],
     },
     **{f"detailed.{m}": ROBED for m in ("yokai_kit", "yokaikit", "tengu", "rusalka", "gray_ooze")},
-    "detailed.loft": {"lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1), "Loft": LOFT["Loft"]},
+    "detailed.loft": {"lock": ("loft::lock", F(("p0", "v"), ("d0", "v"), ("L", "f"), ("w", "f"), ("side", "v"), ("bend", "v"), ("t", "f", "0.34"), ("wob", "f", "0.1")), "prim", 1), "Loft": LOFT["Loft"], "cord": LOFT["_cord"], "muscle": LOFT["_ell"],
+                      "curve": ("monster::loft::curve3", F(("pts", "&"), ("n", "i")), ("L", "v"), 0)},
+    "detailed.krampus": {"_along": ("limbs::along", F(("d", "v")), "m", 0), "_seg": ("limbs::seg", F(("a", "v"), ("b", "v"), ("r", "f")), "prim", 0)},
     "detailed.ogre": {"grip_ops": ("ogre::grip", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("wrist", "v"), ("thumb_end", "f", "-1.0")), "ops", 1)},
 }
 for module, names in {
@@ -2201,7 +2203,8 @@ def by_element(src):
 
 def points(src):
     """`A(x, y, z)` and `A(p)` of the yokai kits as `np.array`; the short name `pick` as `config.fdm_pick`."""
-    src = re.sub(r"^ *A = np\.(?:as)?array\n(?s:(.*))", lambda m: re.sub(r"\bA\(", "np.array(", m[1]), src, count=1, flags=re.M)
+    src = re.sub(r"^ *([AV]) = np\.(?:as)?array\n(?s:(.*))", lambda m: re.sub(rf"\b{m[1]}\(", "np.array(", m[2]), src, count=1, flags=re.M)
+    src = re.sub(r"^def [AV]\(x, y, z\):\n    return np\.array\(\[x, y, z\], (?:dtype=)?float\)\n(?s:(.*))", lambda m: re.sub(r"\bV\(([^()]*)\)", r"np.array([\1])", m[1]), src, count=1, flags=re.M)
     if re.search(r"^from detailed\.yokai_?kit import .*\bA\b|^A = lambda|^def A\(", src, re.M):
         src = re.sub(r"^A = lambda.*\n|^def A\(.*\n(?: .*\n)+", "", src, flags=re.M)
         raw = src.encode()
@@ -2218,6 +2221,8 @@ def points(src):
                     edits[-1] = (at(n.args[0].end_lineno, n.args[0].end_col_offset), j, b")")
         for a, b, t in sorted(edits)[::-1]: raw = raw[:a] + t + raw[b:]
         src = raw.decode()
+    src = re.sub(r"^def _pick\(a, b\):\n    return config\.fdm_pick\(a, b\)\n", "_pick = config.fdm_pick\n", src, flags=re.M)
+    src = re.sub(r"\b(_?fp|_pick)\b(?=\(|( = |, .* = |$).*config\.fdm_pick)", "pick", src) if re.search(r"\b(_?fp|_pick)\b.* = .*config\.fdm_pick", src) else src
     if re.search(r"\bpick\b.* = .*config\.fdm_pick$", src, re.M):
         src = re.sub(r"^ *pick = config\.fdm_pick\n", "", src, flags=re.M)
         src = re.sub(r"^( *)(.+), pick = (.+), config\.fdm_pick$", r"\1\2 = \3", src, flags=re.M)
