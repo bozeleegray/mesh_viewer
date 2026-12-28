@@ -665,6 +665,7 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lantern Maker | `lantern_maker` | npc | S | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
+| Mushroom Gatherer | `mushroom_gatherer` | npc | S | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |

@@ -285,6 +285,7 @@ ENVIRONMENTS = {
     "toll_collector": ("assigned", ["urban", "water"]),
     "net_mender": ("assigned", ["coast", "urban"]),
     "glowcap_barkeep": ("assigned", ["underdark", "urban"]),
+    "mushroom_gatherer": ("assigned", ["forest"]),
     "reed_cutter": ("assigned", ["swamp"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
