@@ -173,7 +173,7 @@ pub fn tome(cfg: &Cfg, f: &mut Field, c: V3, fwd: V3, up: V3, _seed: u64, (sr, s
 /// Tiefling features over the naturalistic head: sharp brows sweeping up at the outer ends, high, hard
 /// cheekbones over hollow cheeks, a narrow pointed chin, a faint smirk; long ears swept back and out under
 /// the horn coils. Returns (face ops, ear ops).
-fn face_ops(cfg: &Cfg, jt: &Joints, pp: impl Fn(V3) -> V3) -> (Vec<Op>, Vec<Op>) {
+pub fn face_ops(cfg: &Cfg, jt: &Joints, pp: impl Fn(V3) -> V3) -> (Vec<Op>, Vec<Op>) {
     let (hs, rh) = (jt.hs, jt.rh);
     let ee = |q: V3, r: V3| Ellipsoid(pp(q), r * hs, rh);
     // narrow pointed chin straight, narrow bridge

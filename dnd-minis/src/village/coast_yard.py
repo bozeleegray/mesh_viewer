@@ -8,14 +8,14 @@ import math
 import numpy as np
 from manifold3d import Manifold
 
-from detailkit import config
+from detailkit import config, rustmodel
 from detailkit.config import fdm_min, fdm_pick
-from village.coast_harbor import QZ, glass_float
-from village.coast_kit import lobster_pot, log_pile, pot_stack
-from village.stilts import cross_brace, footing, ladder, lashing, round_pile, square_stilt
+from village.coast_harbor import glass_float
+from village.coast_kit import log_pile, pot_stack
+from village.stilts import ladder, square_stilt
 from village.swamp import WATER, water_plate
 from village.swamp_dock import _mooring_post
-from village.swamp_walks import EDGE, PLANK, _coil, _deck, _net, _rope, deck_h
+from village.swamp_walks import PLANK, _coil, _net, _rope
 from village.swamp_water import _barrel, _crate
 from village.vkit import G, T, D, U, box, cyl, cyl_x, cyl_y, gable_roof, prism, rod, walls
 
@@ -82,39 +82,7 @@ def rowing_boat(L=20.0, W=8.0, h=4.0, oars=True):
 
 
 # ------------------------------------------------------------------ Wooden Dock (#257)
-DHW = 8.5                       # half-width of the dock walkway
-DPR = 1.6                       # dock pile radius
-DPILES = [(x, y) for y in (-6.0, 6.0) for x in (-6.5, 6.5)]
-
-
-def _dock_zp():
-    """Pile-top height: the deck top lands at the Stone Quay deck height QZ."""
-    return QZ - deck_h()
-
-
-def _dock_base(rng, posts=(), extra=()):
-    """One-square water base for a dock module: plate, four log piles to the deck underside with
-    locating pins and stone footings, X braces along both pile rows, and mooring posts at `posts`."""
-    zp = _dock_zp()
-    plate = water_plate(1, 1, rng, piles=[(x, y, DPR) for x, y in DPILES] + [(x, y, 1.5) for x, y in posts])
-    piles = [round_pile(x, y, 0.6, zp, DPR, rng) for x, y in DPILES]
-    feet = [footing(x, y, WATER, DPR, rng, kind="stone") for x, y in DPILES]
-    br = [cross_brace((-6.5, y), (6.5, y), 3.8, zp - fdm_pick(1.4, 1.7), DPR) for y in (-6.0, 6.0)]
-    mp = [_mooring_post(x, y, QZ + 5.5, rng) for x, y in posts]
-    h = G / 2 - 0.05
-    return U([plate] + piles + feet + br + mp + list(extra)) ^ box(-h, h, -h, h, -1, 100)
-
-
-def _dock_ladder(x, rng):
-    """Pole ladder up the front (-Y) edge of the deck from the water, tied back to the pile at x."""
-    zp = _dock_zp()
-    lad = ladder((x, -DHW - 2.4, WATER - 0.3), (x, -DHW - 0.95, QZ), 5.0, rungs=5)
-    rr = config.r_haft(0.5)
-    ties = [rod((x + s * 2.5, -DHW - 1.2, zp - 2.0), (x, -6.0, zp - 2.0), rr, config.seg(12)) for s in (-1, 1)]
-    return U([lad] + ties)
-
-
-def coast_dock(seed=257):
+def coast_dock():
     """Modular pile dock, 3x1 in three one-square modules, each a base print (water plate, four log
     piles with locating pins, stone footings, X braces, mooring posts) and a removable plank deck
     seated on the pins: a straight (exits west and east), a T junction (exits west, east and north)
@@ -122,47 +90,7 @@ def coast_dock(seed=257):
     modules join the quay as well as each other. The straight has a pole ladder down to the water;
     coiled rope, crates, a barrel and a lobster pot stand on the decks. Pieces: straight,
     straight_deck, t_junction, t_deck, corner, corner_deck."""
-    rng = np.random.default_rng(seed)
-    hw = DHW
-    zp = _dock_zp()
-    out = {}
-    # ---- straight (x = -G)
-    r1 = np.random.default_rng(seed + 1)
-    base = _dock_base(r1, posts=[(6.0, -11.0)], extra=[_dock_ladder(-6.5, r1)])
-    deck, top = _deck([(-EDGE, EDGE, -hw, hw, "x", {"x0", "x1", "y0", "y1"})], r1, z=zp, sockets=DPILES)
-    zd = top - 0.1
-    deck = U([deck, _coil(-4.5, 3.6, zd, 3.0, turns=3), _crate(4.5, 3.4, zd + 0.05, 5.0, rot=6.0),
-              _crate(4.7, 3.3, zd + 5.0 * 0.85 - 0.05, 3.8, rot=-12.0), _crate(-0.6, -4.6, zd + 0.05, 4.2, rot=-4.0)])
-    out["straight"] = base.translate((-G, 0, 0))
-    out["straight_deck"] = deck.translate((-G, 0, 0))
-    # ---- T junction (x = 0): exits west, east and north
-    r2 = np.random.default_rng(seed + 2)
-    base = _dock_base(r2, posts=[(-5.0, -11.0)])
-    rects = [(-EDGE, -hw, -hw, hw, "x", {"x0", "y0", "y1"}),
-             (-hw, hw, -hw, hw, "x", {"y0"}),
-             (hw, EDGE, -hw, hw, "x", {"x1", "y0", "y1"}),
-             (-hw, hw, hw, EDGE, "y", {"x0", "x1", "y1"})]
-    deck, top = _deck(rects, r2, z=zp, sockets=DPILES)
-    zd = top - 0.1
-    # FDM: a crate in place of the lobster pot, whose hoops and eyes sample thin at the 1.0 mm minimum
-    pot = (_crate(-3.0, -4.6, zd + 0.05, 5.0, rot=8.0) if config.FDM
-           else lobster_pot(8.0, 5.6, 5.0).rotate((0, 0, 8.0)).translate((-3.0, -4.6, zd)))
-    deck = U([deck, _barrel(5.0, -4.6, zd + 0.05, 2.2, 4.6), pot, _coil(4.2, 4.4, zd, 2.4, turns=2)])
-    out["t_junction"] = base
-    out["t_deck"] = deck
-    # ---- corner (x = +G): exits west and south
-    r3 = np.random.default_rng(seed + 3)
-    base = _dock_base(r3, posts=[(11.0, 4.0), (4.0, 11.0)])
-    rects = [(-hw, hw, -hw, hw, "x", {"x1", "y1"}),
-             (-EDGE, -hw, -hw, hw, "x", {"x0", "y0", "y1"}),
-             (-hw, hw, -EDGE, -hw, "y", {"x0", "x1", "y0"})]
-    deck, top = _deck(rects, r3, z=zp, sockets=DPILES)
-    zd = top - 0.1
-    deck = U([deck, _coil(-3.8, 4.0, zd, 3.2, turns=3), _crate(4.2, 4.2, zd + 0.05, 5.0, rot=-8.0),
-              _crate(4.2, -3.2, zd + 0.05, 4.0, rot=14.0)])
-    out["corner"] = base.translate((G, 0, 0))
-    out["corner_deck"] = deck.translate((G, 0, 0))
-    return out
+    return rustmodel.pieces("coast_dock")
 
 
 # ------------------------------------------------------------------ Boathouse (#258)
@@ -567,7 +495,7 @@ COAST_YARD = {
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_dock", "name": "Wooden Dock", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_dock.jpg", "function": "coast_dock",
+#   {"id": "village:coast_dock", "name": "Wooden Dock", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "coast_dock",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},

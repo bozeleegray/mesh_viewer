@@ -51,7 +51,9 @@ Start with the tool; for figures it does the mechanical part of each step:
    expression (`tracetypes.py`), `py2rs_human.py` knows posed people, `py2rs.py` goes by the text alone. The draft with the
    fewest TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has, with their defaults: add a line
    when you port one. Where `py2rs.py` guesses the types of a helper's parameters wrong, give them:
-   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Heroes are ported by hand.
+   For a building or prop, `port.py part village.MODULE FUNCTION ... main=1` prints a draft (`py2rs_village.py`), which goes
+   into `src/models/KEY.rs`; `pub=1` drafts shared parts for a kit. Reduce its Python file by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
    use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
    that would go; `--keep-used` keeps those, with all they use. It also deletes the model's pictures in `dnd-minis/previews/`,
@@ -122,6 +124,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
 | `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
 | `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
@@ -191,15 +194,15 @@ Not here yet, add with a test when needed: other random draws (arrays of `intege
 
 **Heroes** (`src/heroes/`) are combinations of a race and a class; the model of a pair has the key `hero-RACE_CLASS`.
 
-- `classes/`: all 13 classes. `races/`: 63 of the 69 races. `port_status.py 7` lists the races still in Python.
+- `classes/`: all 13 classes. `races/`: all 69 races.
 - `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
   `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
 - Shared by several races: `races/avian.rs` (a `Bird` with its beak, crest and wings), `taur.rs` (set `Race::taur` to the
   scale of the animal), `beasthead.rs` (the place of an animal's head), `beast.rs` (tails, claws, scales, clawed feet),
   `variants.rs` (pointed ears).
 - The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
-- The Python classes say `RUST = True` too, but keep their code: they dress the races that are still in Python. Change an
-  outfit in both places. Once the last race is ported, delete that code, `parts.py`, `headgear.py` and most of `core.py`.
+- The Python classes say `RUST = True` too, but still hold their old code, which nothing uses now that every race is in
+  Rust. Change an outfit in Rust only; the old code, `parts.py`, `headgear.py` and most of `core.py` can be deleted.
 - A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
 
 To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,

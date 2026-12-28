@@ -220,14 +220,24 @@ def check(a):
     sys.exit(bad > 0)
 
 
+def part(a):
+    import py2rs_village
+    print(py2rs_village.part(a.module, a.function))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = p.add_subparsers(required=True, metavar="draft | reduce | check")
+    sub = p.add_subparsers(required=True, metavar="draft | part | reduce | check")
     d = sub.add_parser("draft")
     d.add_argument("key")
     d.add_argument("helper", nargs="*", help="param:TYPE[:default],... with TYPE F (number), I (count), V (point), M (rotation), LV (points), N (noise), Field")
     d.add_argument("--force", action="store_true", help="overwrite an existing draft")
     d.set_defaults(run=draft)
+    v = sub.add_parser("part")
+    v.add_argument("module", help="village.MODULE")
+    v.add_argument("function", nargs="+", help="functions to translate; main=1: the last one is the model's build(); pub=1: public "
+                   "functions, for a kit; NAME=FILE::RUST_NAME: a helper that a kit has; FUNCTION.PARAM=TYPE: a type it guesses wrong")
+    v.set_defaults(run=part)
     r = sub.add_parser("reduce")
     r.add_argument("key")
     r.add_argument("--force", action="store_true", help="drop helpers that other files import")

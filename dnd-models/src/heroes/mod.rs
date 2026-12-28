@@ -49,6 +49,8 @@ pub struct Race {
     pub headgear: &'static [&'static str],
     /// Offset and radii of the skull in units of the head, for fitting headgear.
     pub skull: (V3, V3),
+    /// A further offset of the skull, in the directions of the world (mm): the reptiles raise theirs on the neck.
+    pub skull_lift: V3,
     /// Claws, webs or fur on a gripping hand (center, axis of the haft, back of the hand).
     pub hand_detail: HandDetail,
     /// Scale of the animal body of a taur, whose withers carry the humanoid half (`races/taur.rs`).
@@ -66,6 +68,7 @@ impl Race {
             feet: "",
             headgear: &["helm", "skullcap", "hood", "hat", "cap", "circlet", "goggles", "none"],
             skull: (v(0.0, 0.3, 0.2), v(1.85, 2.2, 2.15)),
+            skull_lift: v(0.0, 0.0, 0.0),
             hand_detail: |_, _, _, _, _, _| Ok(()),
             taur: None,
             kit,
@@ -150,6 +153,7 @@ impl Prim for Wide<'_> {
     }
 }
 
+/// Parts whose windows are at least `pad` wider than their boxes.
 fn apply_wide(f: &mut Field, ops: &[Op], pad: f64) {
     for o in ops {
         let q = Wide(&*o.prim, pad);
