@@ -95,7 +95,9 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
+| Bone Carver | `bone_carver` | npc | M | assigned |
 | Fish Smoker | `fish_smoker` | npc | M | assigned |
+| Fur Trader | `fur_trader` | npc | M | assigned |
 | Hide Scraper | `hide_scraper` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
 | Kayak Hunter | `kayak_hunter` | npc | M | assigned |
@@ -103,6 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Signal Watcher | `signal_watcher` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
+| Trapper | `trapper` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |
 
 ## astral-plane

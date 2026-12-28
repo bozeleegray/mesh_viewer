@@ -173,6 +173,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | places for fur or scales spread over a field that do not depend on the order of mesh vertices (Krampus) | `kits::monster::num::scattered` |
 | fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
 | a fur-trimmed coat in layers, boots, sleeves with a hand or mitten round a rod, a woman's face with open or squeezed eyes, for Rust figures (Fish Smoker, Signal Watcher, Hide Scraper) | `kits::arctic`: `coat`, `hem_fur`, `boot_leg`, `sleeve`, `mitt`, `woman` |
+| a fur-trimmed hood, a sleeve on an arm of given joints, a hand with each finger bent by itself, the relief of long hair, a spring trap, for Rust figures (Bone Carver, Fur Trader, Trapper) | `kits::arctic`: `hood`, `sleeve_on`, `hand`, `locks`, `trap` |
 | a leg with stocking or boot, an arm that holds a rod, a ruffled sleeve, a mouth open in speech, eyebrows, combed hair, a garment open in front, for Rust figures (Playwright, Coachman, Dressmaker) | `kits::city`: `leg`, `reach` with `hold`, `ruffled_sleeve`, `talking`, `brows`, `combed`, `front_opening` |
 | a settled gull, beak open or shut (Harbor Master, Fish Smoker) | `kits::folk::gull` |
 | a cat asleep in a curl (Baker, Rice-Wine Brewer); pointed ears for a human head (Bowyer, Banker) | `kits::folk::sleeping_cat`; `kits::faces::pointed_ears` |

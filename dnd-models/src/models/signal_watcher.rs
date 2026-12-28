@@ -2,7 +2,7 @@
 //! the horizon. Her scarf has frozen stiff in the wind, and a snow bunting uses it as a perch.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
-use crate::kits::arctic::{boot_leg, circle, coat, fur, hem_fur, woman, Eyes};
+use crate::kits::arctic::{boot_leg, circle, coat, fur, hem_fur, hood, woman, Eyes};
 use crate::kits::folk::*;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
@@ -211,12 +211,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
         o.push(add(l.tube(&[[x * 0.9, 1.0 * y, 2.15], [x, 1.75 * y, 1.7], [x * 1.05, 2.12 * y, 0.98 + 0.16 * (i % 2) as f64]], &[r, r, r * 0.85]), 0.06));
     }
     // hood
-    let bag = union![0.8; l.ell([0.0, 0.55, 0.35], [2.55, 2.45, 2.6]), l.sphere([0.0, 1.5, 2.0], 1.1), l.ell([0.0, 0.9, -1.8], [2.2, 1.9, 1.5])];
-    let (lo, hi) = bag.bbox();
-    o.push(add(Func(move |p: V3| smax(bag.at(p), (l.c + l.r * v(0.0, -0.95 * l.s, 0.0) - p).dot(l.r.0[1]), 0.3), lo, hi), 0.12));
-    let m = l.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
-    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.35 * l.s, 2.58 * l.s);
-    o.extend(fur(cfg, &p, &x, 0.52, 0.9, l.dir(0.0, -1.0, 0.0) * 0.4, 78));
+    o.extend(hood(cfg, &l, 78));
     // scarf: over the mouth, round the neck, and round again
     for (z, rx, ry, r, tilt) in [(-1.55, 1.75, 2.05, 0.68, 0.1), (-2.45, 2.0, 2.2, 0.8, -0.1), (-3.35, 2.25, 2.35, 0.82, 0.08)] {
         let line: Vec<V3> = circle(V3::splat(0.0), M3::ID, rx, ry).0.iter().map(|q| l.p(q[0], q[1] - 0.05, z + tilt * q[0])).collect();
