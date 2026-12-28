@@ -336,6 +336,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         }
     }
     gops.push(add(Cuboid(kk(v(0.0, -1.5, 0.0)), v(0.2, 0.2, 1.75), 0.06, rk * rot(0.0, 42.0, 0.0)), 0.02)); // diagonal brace
+    if !cfg.fdm {
+        for z in [-0.45, 0.45] {
+            gops.push(add(Cuboid(kk(v(0.0, -1.6, z)), v(1.2, 0.12, 0.1), 0.05, rk), 0.01)); // raised plank seams
+        }
+    }
     // cobweb in the corner between the barrel and the crate: radial threads and two spiral rounds
     let wc = v(-6.6, 5.6, at_z(2.0));
     let anchors = vec![

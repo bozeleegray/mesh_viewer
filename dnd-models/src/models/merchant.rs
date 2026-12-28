@@ -310,7 +310,8 @@ fn pack(cfg: &Cfg, f: &mut Field, j: &Joints, seed: u64) -> Result<V3> {
     f.add(Cone(mp0, mp1, 0.48, 0.48), 0.06);
     f.add(Ring(mp0.lerp(mp1, 0.75), (mp1 - mp0).unit(), 0.5, cfg.r_feature(0.13)), 0.03);
     if !cfg.fdm {
-        f.sub(Cone(mp1 - (mp1 - mp0).unit() * 0.05, mp1 + (mp1 - mp0).unit() * 0.2, 0.25, 0.25), 0.03);
+        // the hollow of the roll: a dimple open at the rounded end
+        f.sub(Cone(mp1 + (mp1 - mp0).unit() * 0.3, mp1 + (mp1 - mp0).unit() * 0.7, 0.12, 0.26), 0.03);
     }
     Ok(sc)
 }
@@ -433,7 +434,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(Sphere(q + nq * 0.1, cfg.pick(0.26, 0.55)), 0.04); // knot
         for sg in (if !cfg.fdm { vec![-0.4, 0.4] } else { vec![] }).into_iter() {
             let e = q + nq * 0.05 + ax * 0.75 + rp * v(0.0, sg, 0.0);
-            f.add(Cone(q + nq * 0.05, e, cfg.pick(0.24, 0.42), cfg.pick(0.2, 0.42)), 0.06);
+            f.add(Cone(q + nq * 0.05, e, cfg.pick(0.31, 0.42), cfg.pick(0.31, 0.42)), 0.06);
         }
         if !cfg.fdm {
             // knitted ribs down the stocking
@@ -544,7 +545,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             for a in common::arange(0.0, 360.0, 45.0).map(|w| w.to_radians()) {
                 let d = (rc * v(sx * 0.6 + 0.0, a.cos(), a.sin())).unit();
                 let q = f.surface_point(c0, d, 3.0).ok_or("no surface here")?;
-                f.sub(Cone(q + up_c * 0.45, q - up_c * 0.45, 0.07, 0.07), 0.03);
+                let along = (up_c - d * up_c.dot(d)).unit(); // along the surface, so that no cut runs under it
+                f.sub(Cone(q + along * 0.45, q - along * 0.45, 0.07, 0.07), 0.03);
             }
         }
     }
@@ -650,7 +652,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.apply_each(&fb_r);
     f.apply_each(&fd_r);
     let neck = rh - v(0.0, 0.0, 0.75);
-    f.add(Cone(neck + v(0.0, 0.0, 0.45), neck - v(0.0, 0.0, 0.35), 0.35, 0.42), 0.08);
+    f.add(Cone(neck + v(0.0, 0.0, 0.45), neck - v(0.0, 0.0, 0.35), cfg.pick(0.55, 0.35), cfg.pick(0.55, 0.42)), 0.08);
     let pc = neck - v(0.0, 0.0, 1.45);
     f.add(Ellipsoid(pc, v(1.15, 1.05, 1.15), M3::ID), 0.25);
     f.add(Ring(neck, v(0.0, 0.0, 1.0).unit(), 0.45, cfg.r_feature(0.13)), 0.03); // drawstring
