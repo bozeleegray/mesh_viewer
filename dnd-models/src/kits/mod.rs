@@ -73,6 +73,7 @@ pub mod parts;
 pub mod person;
 pub mod place;
 pub mod plate;
+pub mod plumage;
 pub mod pose;
 pub mod prims;
 pub mod props;
