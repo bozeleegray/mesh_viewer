@@ -822,6 +822,7 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -1068,6 +1069,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
@@ -1313,6 +1315,7 @@ Figures tagged `any` are listed once, at the end.
 | Colossus | `colossus` | monster | L | assigned |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1954,6 +1957,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
+| Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
