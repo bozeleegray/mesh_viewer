@@ -159,10 +159,10 @@ pub fn shell<F: Fn(f64, f64) -> f64 + Send + Sync + 'static>(g: Gown<F>, wall: f
     let round = 0.4 * wall;
     Func(move |p: V3| {
         let l = g.frame;
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         // inside: the same cloth farther in, without its flat ends
-        let inner = g.at(l.p(q[0], q[1], q[2].clamp(z0, z1))) + wall * l.2;
-        smax(smax(g.at(p), -inner, round), cut(q) * l.2, round)
+        let inner = g.at(l.p(q[0], q[1], q[2].clamp(z0, z1))) + wall * l.s;
+        smax(smax(g.at(p), -inner, round), cut(q) * l.s, round)
     }, lo, hi)
 }
 

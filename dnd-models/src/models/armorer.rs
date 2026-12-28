@@ -28,19 +28,19 @@ fn stand() -> Local {
 /// Trunk, bent a little forward and toward the plate. Heights in it are those over the floor.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(8.0, 5.0, 0.0);
+    let m = b.r * rot(8.0, 5.0, 0.0);
     Local(b.p(0.0, 0.0, 6.5) - m * v(0.0, 0.0, 6.5), m, 1.0)
 }
 
 /// Her head, laid over to the left so that the ear is at the steel.
 fn skull() -> Local {
-    Local(trunk().p(-0.1, -0.9, 14.6), stand().1 * rot(8.0, 21.0, 6.0), 1.1)
+    Local(trunk().p(-0.1, -0.9, 14.6), stand().r * rot(8.0, 21.0, 6.0), 1.1)
 }
 
 /// The breastplate: its front is -y, z = 0 in the middle of its height.
 fn steel() -> Local {
     let b = stand();
-    Local(b.p(5.25, -3.25, 10.6), b.1 * rot(0.0, 0.0, -20.0), 1.0)
+    Local(b.p(5.25, -3.25, 10.6), b.r * rot(0.0, 0.0, -20.0), 1.0)
 }
 
 /// Middle of the hammer head, the direction of the blow, the direction from the head to the end of the handle.
@@ -80,7 +80,7 @@ fn armor_stand(cfg: &Cfg) -> Vec<Op> {
     for a in [35.0f64, 145.0] {
         // crossed feet, a brace on each
         let (s, c) = a.to_radians().sin_cos();
-        let (w, m) = (3.0, l.1 * rot(0.0, 0.0, a));
+        let (w, m) = (3.0, l.r * rot(0.0, 0.0, a));
         o.push(add(Cuboid(l.p(0.0, 0.0, 0.4), v(w, 0.55, 0.5), 0.12, m), 0.03));
         for k in SIDES {
             o.push(add(l.cone([k * c * 2.0, k * s * 2.0, 0.7], [0.0, 0.0, 3.0], r * 0.7, r * 0.7), 0.05));
@@ -100,7 +100,7 @@ fn armor_stand(cfg: &Cfg) -> Vec<Op> {
     }
 
     // helm: dome with a ridge, brow band, spectacle guard, cheek plates
-    let h = Local(l.p(0.0, 0.0, 12.3), l.1 * rot(-4.0, 0.0, -32.0), 1.0);
+    let h = Local(l.p(0.0, 0.0, 12.3), l.r * rot(-4.0, 0.0, -32.0), 1.0);
     o.push(add(union![0.3; Clip(h.ell([0.0, 0.0, 0.9], [2.0, 2.2, 2.35]), h.cuboid([0.0, 0.0, 2.0], [2.6, 2.8, 2.0], 0.1), 0.1), h.ell([0.0, 0.35, 0.2], [1.75, 1.75, 1.4])], 0.05));
     for s in SIDES {
         o.push(add(h.ell_r([s * 1.62, -0.75, -0.75], [0.5, 0.95, 1.35], rot(0.0, s * 8.0, 0.0)), 0.06));
@@ -124,13 +124,13 @@ fn armor_stand(cfg: &Cfg) -> Vec<Op> {
 /// Block, stake and the breastplate that hangs over it.
 fn work(cfg: &Cfg) -> Vec<Op> {
     let s = steel();
-    let foot = s.0 - UP * (s.0[2] - H - FLOOR);
+    let foot = s.c - UP * (s.c[2] - H - FLOOR);
     let bark = Noise3::new(0.9, 41);
     let hi = BLOCK - FLOOR;
     let mut o = vec![
         add(Displace(Disc(foot - UP * 0.3, foot + UP * hi, 2.3, 0.2), move |p: V3| 0.12 * bark.at(v(p[0] * 2.0, p[1] * 2.0, p[2] * 0.35)), 0.2), 0.05),
         // stake: square shank, neck, mushroom head
-        add(Cuboid(foot + UP * (hi + 0.2), v(1.0, 1.0, 0.4), 0.12, s.1), 0.04),
+        add(Cuboid(foot + UP * (hi + 0.2), v(1.0, 1.0, 0.4), 0.12, s.r), 0.04),
         add(Cone(foot + UP * hi, s.p(0.0, -0.1, -1.6), 0.95, 0.68), 0.05),
         add(Cone(s.p(0.0, -0.1, -1.6), s.p(0.0, -0.8, -0.3), 0.7, 0.85), 0.2),
         add(s.ell([0.0, -1.0, -0.2], [1.45, 1.15, 1.0]), 0.25),
@@ -280,7 +280,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     }
 
     // tongs through the string at the right hip
-    let q = Local(b.p(-3.65, -0.3, 5.6), b.1 * rot(4.0, 6.0, 10.0), 1.0);
+    let q = Local(b.p(-3.65, -0.3, 5.6), b.r * rot(4.0, 6.0, 10.0), 1.0);
     let r = cfg.pick(0.33, 0.48);
     for s in SIDES {
         o.push(add(q.tube(&[[0.0, s * 0.62, 3.6], [0.05, s * 0.5, 1.6], [0.0, 0.0, 0.0], [0.0, -s * 0.62, -0.8], [0.0, -s * 0.22, -2.0]], &[r]), 0.05));
@@ -352,7 +352,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // hair from the parting to both sides, held by a leather band
     let (teeth, amp) = (cfg.pick(5.5, 3.2), cfg.pick(0.1, 0.09));
     let comb = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         amp * (teeth * q[1] + 1.2 * q[0].abs()).sin() * (q[0].abs() / 0.5).min(1.0) + 0.22 * bump(q[0], 0.2)
     };
     o.push(add(Displace(l.ell([0.0, 0.5, 0.6], [2.08, 2.12, 2.05]), comb.clone(), 0.35), 0.06));
