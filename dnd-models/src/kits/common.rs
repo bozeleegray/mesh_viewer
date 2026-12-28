@@ -56,6 +56,28 @@ pub fn over(m: Manifold, min: f64) -> Manifold {
     Manifold::batch_union(&all)
 }
 
+/// The largest connected part. An error if another one has more than `crumb` mm3: something has come loose.
+pub fn one_piece(m: Manifold, crumb: f64) -> Result<Manifold> {
+    let mut all = m.decompose();
+    all.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
+    match all.get(1) {
+        Some(p) if p.volume() > crumb => Err(format!("detached piece of {:.2} mm3 at {:?}", p.volume(), p.bounding_box()).into()),
+        _ => Ok(all.swap_remove(0)),
+    }
+}
+
+/// The parts with blend radius k for all but the first one.
+pub fn soft_rest(mut ops: Vec<Op>, k: f64) -> Vec<Op> {
+    ops.iter_mut().skip(1).for_each(|o| o.k = k);
+    ops
+}
+
+/// Height of the highest grid node inside the field.
+pub fn top_of(f: &Field) -> f64 {
+    let nz = f.n[2];
+    f.lo[2] + f.h * (0..nz).rev().find(|k| f.d[*k..].iter().step_by(nz).any(|d| *d < 0.0)).unwrap_or(0) as f64
+}
+
 /// The largest connected part.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
@@ -125,8 +147,13 @@ impl Prim for Blade {
 
 /// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.
 pub fn mushroom(cfg: &Cfg, base: V3, up: V3, s: f64) -> Vec<Op> {
-    let (u, cap) = (up.unit(), 0.9);
-    let (top, m, rf) = (base + u * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
+    mushroom_sized(cfg, base, up, s, 0.9, 1.0)
+}
+
+/// `mushroom` with the radius of its cap and the length of its stem.
+pub fn mushroom_sized(cfg: &Cfg, base: V3, up: V3, s: f64, cap: f64, stem: f64) -> Vec<Op> {
+    let u = up.unit();
+    let (top, m, rf) = (base + u * stem * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
     vec![
         add(Cone(base, top, rf(0.32), rf(0.26)), 0.05),
         add(Ellipsoid(top + u * 0.12 * s, v(cap, cap, (0.48 * cap).max(0.42)) * s, m), 0.1),
@@ -293,6 +320,62 @@ pub fn smooth_loop(ring: &[V3], n: usize) -> Vec<V3> {
         .collect()
 }
 
+/// Scattered points for lookups of the nearest ones (`cKDTree`).
+pub struct Sites {
+    pub pts: Vec<V3>,
+    cell: f64,
+    lo: V3,
+    n: [i64; 3],
+    /// The points of cell i are `order[start[i]..start[i + 1]]`.
+    start: Vec<usize>,
+    order: Vec<usize>,
+}
+
+impl Sites {
+    /// cell: about the distance between neighboring points.
+    pub fn new(pts: Vec<V3>, cell: f64) -> Sites {
+        let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), q| (a.min(*q), b.max(*q)));
+        let n = std::array::from_fn(|k| ((hi[k] - lo[k]) / cell) as i64 + 1);
+        let at = |q: &V3| (0..3).fold(0, |i, k| i * n[k] as usize + ((q[k] - lo[k]) / cell) as usize);
+        let mut order: Vec<usize> = (0..pts.len()).collect();
+        order.sort_by_key(|&i| at(&pts[i]));
+        let mut start = vec![0; (n[0] * n[1] * n[2]) as usize + 1];
+        pts.iter().for_each(|q| start[at(q) + 1] += 1);
+        (1..start.len()).for_each(|i| start[i] += start[i - 1]);
+        Sites { pts, cell, lo, n, start, order }
+    }
+    /// The K nearest points, nearest first: index and distance. Points beyond `reach` may be missed (infinitely far then).
+    pub fn nearest<const K: usize>(&self, p: V3, reach: f64) -> [(usize, f64); K] {
+        let c: [i64; 3] = std::array::from_fn(|k| ((p[k] - self.lo[k]) / self.cell).floor() as i64);
+        let mut best = [(0, f64::INFINITY); K];
+        for ring in 0..=(reach / self.cell).ceil() as i64 {
+            let span = |k: usize| (c[k] - ring).max(0)..=(c[k] + ring).min(self.n[k] - 1);
+            for i in span(0) {
+                for j in span(1) {
+                    let side = (i - c[0]).abs() == ring || (j - c[1]).abs() == ring;
+                    let row = span(2).filter(|k| side || (k - c[2]).abs() == ring);
+                    for k in row {
+                        let q = ((i * self.n[1] + j) * self.n[2] + k) as usize;
+                        for &o in &self.order[self.start[q]..self.start[q + 1]] {
+                            let d = (p - self.pts[o]).dot(p - self.pts[o]);
+                            if d < best[K - 1].1 {
+                                let at = best.partition_point(|b| b.1 <= d);
+                                best[at..].rotate_right(1);
+                                best[at] = (o, d);
+                            }
+                        }
+                    }
+                }
+            }
+            // whatever is in the next ring is at least this far
+            if best[K - 1].1 <= (ring as f64 * self.cell).powi(2) {
+                break;
+            }
+        }
+        best.map(|(i, d)| (i, d.sqrt()))
+    }
+}
+
 /// A dense set of points as a solid: everything nearer than `half` to one of them. The distance is exact up to `reach` from
 /// the points, constant beyond.
 pub struct Cloud {
@@ -356,4 +439,9 @@ impl Prim for Cloud {
         }
         best - self.half
     }
+}
+
+/// The columns of m in another order.
+pub fn reorder(m: M3, order: [usize; 3]) -> M3 {
+    M3(order.map(|i| m.0[i]))
 }

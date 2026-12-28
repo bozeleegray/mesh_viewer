@@ -3,7 +3,8 @@
 use crate::bases::base_dims;
 use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::limbs::limb;
-use crate::kits::monster::yokai::{axes, finish_whole, kelp, lay, merge, rock, straw_hat, Cubic, SKEW};
+use crate::kits::monster::num::Cubic;
+use crate::kits::monster::yokai::{axes, finish_whole, kelp, lay, merge, rock, straw_hat, SKEW};
 use crate::kits::place::Local;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -208,7 +209,8 @@ fn shore(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
 
 /// Point, direction and radius at the fraction t of the path P.
 fn along(p: &[V3], rs: &[f64], t: f64) -> (V3, V3, f64) {
-    let (c, d) = Cubic::new(p).at(t);
+    let q = Cubic::even(p);
+    let (c, d) = (q.at(t), q.slope(t));
     (c, d.unit(), interp(t, &linspace(0.0, 1.0, rs.len()).collect::<Vec<_>>(), rs))
 }
 

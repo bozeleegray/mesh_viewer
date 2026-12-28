@@ -1,9 +1,13 @@
 //! Weapons with flat blades (`arms.py`).
 use crate::geom::{linspace, v, M3, V3};
+use crate::kits::fur::first_hit;
+use crate::kits::insect::polygon;
 use crate::kits::prims::Plate;
 use crate::kits::{biped, pose};
-use crate::sdf::{rod, Cone, Cuboid, Field, Ring, Sphere};
+use crate::noise::Noise2;
+use crate::sdf::{rod, Cone, Cuboid, Field, Func, Prim, Ring, Sphere};
 use crate::Cfg;
+use std::f64::consts::PI;
 
 /// Longsword with its point at `tip`, the blade running from the point back along +ax to the guard.
 /// t, te: optional blade and edge thickness (default: the print target's). Returns (guard centre,
@@ -52,4 +56,107 @@ pub fn longsword(cfg: &Cfg, f: &mut Field, tip: V3, ax: V3, flat: V3, blade: f64
     f.add(Cone(g + ax * (0.9 + grip), pc, rg * 0.9, rg * 0.8), 0.05);
     f.add(Sphere(pc + ax * 0.9, cfg.r_feature(0.3)), 0.06); // peen
     (g, gc, pc)
+}
+
+/// Halberd standing on its butt at B, shaft along ax for `length`, axe blade toward blade_dir.
+/// Returns the socket top point.
+pub fn halberd(cfg: &Cfg, f: &mut Field, b: V3, ax: V3, blade_dir: V3, length: f64, rs: f64) -> V3 {
+    let ax = ax.unit();
+    let bd = (blade_dir - ax * blade_dir.dot(ax)).unit();
+    let side = ax.cross(bd); // blade face normal
+    let tt = b + ax * length;
+    let pts = linspace(0.0, length, 8).map(|t| b + ax * t).collect::<Vec<_>>();
+    biped::tube(f, &pts, &[rs], 0.0, false);
+    f.add(Cone(b - ax * 0.05, b + ax * 1.1, rs * 1.25, rs * 1.15), 0.08); // iron butt cap
+    f.add(Ring(b + ax * 1.15, ax.unit(), rs * 1.1, cfg.r_feature(0.2)), 0.05);
+    let sock0 = tt - ax * 6.0; // socket and langets start here
+    let t_te = cfg.pick(0.5, 1.1);
+    let t_body = cfg.pick(0.85, 1.4);
+    // langets: two iron strips down the shaft on the blade-side and back-side faces, riveted
+    for sg in [-1.0, 1.0] {
+        let lc = sock0 - ax * 2.6 + bd * sg * (rs * 0.7);
+        let strip = [(-3.2, -0.42), (3.2, -0.35), (3.2, 0.35), (-3.2, 0.42)];
+        f.add(Plate::new(lc, ax, side, &strip, cfg.fdm_min(0.36, 1.05)).rounded(0.08), 0.04);
+        if !cfg.fdm {
+            for z in [-2.4, -0.6, 1.2] {
+                f.add(Sphere(lc + ax * z + bd * sg * 0.22, 0.2), 0.03);
+            }
+        }
+    }
+    f.add(Cone(sock0 - ax * 0.4, tt + ax * 0.2, rs * 1.2, rs * 1.1), 0.06); // socket
+    for z in [0.0, 5.5] {
+        f.add(Ring(sock0 + ax * z, ax.unit(), rs * 1.22, cfg.r_feature(0.22)), 0.04);
+        // collars
+    }
+    // axe blade: a plate on the blade side, a crescent cutting edge, a beard below
+    let c = sock0 + ax * 2.6;
+    // sample the crescent on the far edge for a smooth curve
+    let arc = linspace(0.0, 1.0, 9).map(|t| (3.2 - 7.0 * t, 4.0 + 1.75 * (PI * t).sin().max(0.0).powf(0.8))).collect::<Vec<_>>();
+    let edge = &arc[1..arc.len() - 1];
+    let poly = [&[(-0.9, 0.3), (3.0, 0.3), (4.2, 2.0), (3.6, 3.6)], edge, &[(-3.8, 4.0), (-2.6, 3.0), (-1.4, 1.5)]].concat();
+    let mask = [&[false, false, false, true], &vec![true; edge.len()][..], &[true, false, false]].concat();
+    f.add(Plate::new(c, ax, bd, &poly, t_body).beveled(t_te, 1.4, &mask), 0.08);
+    if !cfg.fdm {
+        // a pierced heart-shaped hole near the socket, as on period halberds
+        let hc = c + ax * 0.6 + bd * 2.0;
+        f.sub(Cone(hc - side * 1.0 + ax * 0.25, hc + side * 1.0 + ax * 0.25, 0.42, 0.42), 0.03);
+        f.sub(Cone(hc - side * 1.0 - ax * 0.35, hc + side * 1.0 - ax * 0.35, 0.3, 0.3), 0.03);
+    }
+    // back spike (fluke): tapered, curving down
+    let bp = c + ax * 1.0;
+    let fluke = [(-0.6, -0.2), (0.8, -0.2), (0.4, -2.1), (-0.5, -3.5), (-0.9, -1.9)];
+    f.add(Plate::new(bp, ax, bd, &fluke, t_body).beveled(t_te, 0.9, &[false, true, true, true, false]), 0.08);
+    // top spike: two crossed bevelled plates (a four-sided section), long and tapering
+    let sp0 = tt + ax * 0.1;
+    let spike = if !cfg.fdm {
+        vec![(-0.1, -0.55), (5.5, -0.32), (8.2, 0.0), (5.5, 0.32), (-0.1, 0.55)]
+    } else {
+        vec![(-0.1, -0.6), (5.5, -0.5), (8.0, -0.25), (8.0, 0.25), (5.5, 0.5), (-0.1, 0.6)]
+    };
+    let mut mask = vec![true; spike.len()];
+    mask[spike.len() - 1] = false;
+    for nrm in [side, bd] {
+        let blade = Plate::new(sp0, ax, nrm.cross(ax), &spike, cfg.pick(0.9, 1.3));
+        f.add(blade.beveled(cfg.pick(0.5, 1.0), 0.45, &mask), 0.05);
+    }
+    f.add(Cone(tt - ax * 0.2, tt + ax * 0.9, rs * 1.15, rs * 0.75), 0.06);
+    tt
+}
+
+/// Rivet heads at the first surface crossing along each (origin, direction). Returns their number.
+pub fn rivet_grid(f: &mut Field, rays: &[(V3, V3)], r: f64, t_max: f64, sink: f64) -> usize {
+    let mut n = 0;
+    for &(o, d) in rays {
+        if let Some(q) = first_hit(f, o, d, t_max) {
+            f.add(Sphere(q - d.unit() * sink, r), 0.04);
+            n += 1;
+        }
+    }
+    n
+}
+
+/// Forged axe blade in the plane of the haft: `outline` given in (a, b) = (along the haft `d` from the eye, out along
+/// `e`), the faces across `n`. Lens section: the half thickness rises from te / 2 at the edge along a ground bevel
+/// to the body, which tapers from t.0 at the eye to t.1 at b = t.2; a light hammered texture on the faces.
+pub fn axe_blade(eye: V3, axes: [V3; 3], outline: &[[f64; 2]], t: (f64, f64, f64), te: f64, bevel: f64, seed: u64) -> impl Prim {
+    let m = axes.map(V3::unit);
+    let hammer = Noise2::new(0.45, seed);
+    let (mut lo, mut hi) = (eye, eye);
+    for q in outline {
+        for (da, db) in [(-0.3, -0.3), (-0.3, 0.3), (0.3, -0.3), (0.3, 0.3)] {
+            for c in [-t.0, t.0] {
+                let p = eye + m[0] * (q[0] + da) + m[1] * (q[1] + db) + m[2] * c;
+                (lo, hi) = (lo.zip(p, f64::min), hi.zip(p, f64::max));
+            }
+        }
+    }
+    let outline = outline.to_vec();
+    let blade = move |p: V3| {
+        let [a, b, n] = m.map(|k| k.dot(p - eye));
+        let d2 = polygon([a, b], &outline);
+        let body = t.0 + (t.1 - t.0) * (b / t.2).clamp(0.0, 1.0) + 0.05 * hammer.at(a, b);
+        let half = (te / 2.0 + bevel * (-d2).max(0.0)).min(body / 2.0);
+        d2.max((n.abs() - half) * 0.85)
+    };
+    Func(blade, lo, hi)
 }

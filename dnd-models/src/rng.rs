@@ -62,6 +62,28 @@ fn ziggurat() -> &'static ([u64; 256], [f64; 256], [f64; 256]) {
     })
 }
 
+const RE: f64 = 7.697_117_470_131_05;
+
+/// The same tables for the exponential distribution.
+fn ziggurat_exp() -> &'static ([u64; 256], [f64; 256], [f64; 256]) {
+    static T: OnceLock<([u64; 256], [f64; 256], [f64; 256])> = OnceLock::new();
+    T.get_or_init(|| {
+        let (m, area) = ((1u64 << 53) as f64, 0.003_949_659_822_581_557);
+        let (mut k, mut w, mut f) = ([0; 256], [0.0; 256], [0.0; 256]);
+        let q = area / (-RE).exp();
+        (k[0], w[0], f[0]) = ((RE / q * m) as u64, q / m, 1.0);
+        (w[255], f[255]) = (RE / m, (-RE).exp());
+        let mut last = RE;
+        for i in (1..255).rev() {
+            let x = -(area / last + (-last).exp()).ln();
+            k[i + 1] = (x / last * m) as u64;
+            (w[i], f[i]) = (x / m, (-x).exp());
+            last = x;
+        }
+        (k, w, f)
+    })
+}
+
 impl Rng {
     pub fn new(seed: u64) -> Rng {
         let w = seed_words(seed).map(u128::from);
@@ -143,6 +165,14 @@ impl Rng {
     pub fn integers(&mut self, lo: i64, hi: i64) -> i64 {
         lo + i64::from(self.below((hi - lo) as u32))
     }
+    /// `choice(len(w), p=w / sum(w))`: an index, drawn with these weights.
+    pub fn weighted(&mut self, w: &[f64]) -> usize {
+        let total: f64 = w.iter().sum();
+        let u = self.unit();
+        let mut c = 0.0;
+        let cdf: Vec<f64> = w.iter().map(|w| { c += w / total; c }).collect();
+        cdf.iter().position(|c| u < c / cdf[w.len() - 1]).unwrap_or(w.len() - 1)
+    }
     /// 0 <= x < 1 (`rng.uniform()`, `rng.random()`).
     pub fn unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
@@ -157,6 +187,28 @@ impl Rng {
     /// `rng.normal(mean, sd, 3)`.
     pub fn normal3(&mut self, mean: f64, sd: f64) -> crate::geom::V3 {
         crate::geom::V3(std::array::from_fn(|_| self.normal(mean, sd)))
+    }
+    /// `rng.standard_exponential()`.
+    pub fn exponential(&mut self) -> f64 {
+        let (k, w, f) = ziggurat_exp();
+        loop {
+            let r = self.next_u64() >> 3;
+            let (i, m) = ((r & 255) as usize, r >> 8);
+            let x = m as f64 * w[i];
+            if m < k[i] {
+                return x;
+            }
+            if i == 0 {
+                return RE - (-self.unit()).ln_1p();
+            } else if (f[i - 1] - f[i]) * self.unit() + f[i] < (-x).exp() {
+                return x;
+            }
+        }
+    }
+    /// `rng.dirichlet((1, 1, 1))`: three shares that add up to 1.
+    pub fn shares(&mut self) -> [f64; 3] {
+        let e: [f64; 3] = std::array::from_fn(|_| self.exponential());
+        e.map(|x| x / (e[0] + e[1] + e[2]))
     }
     pub fn normal(&mut self, mean: f64, sd: f64) -> f64 {
         let (k, w, f) = ziggurat();
@@ -206,5 +258,17 @@ mod integer_draws {
         let mut r = Rng::new(7);
         assert_eq!(r.permutation(16), [3, 10, 6, 8, 1, 14, 0, 7, 4, 13, 15, 2, 12, 5, 9, 11]);
         assert!((r.unit() - 0.2784256121007733).abs() < 1e-15);
+    }
+
+    /// `r = np.random.default_rng(7)`: the sum of 2000 `r.standard_exponential()`, `r.dirichlet((1, 1, 1))`, `r.random()`.
+    #[test]
+    fn exponential_and_shares_as_numpy() {
+        let mut r = Rng::new(7);
+        let sum: f64 = (0..2000).map(|_| r.exponential()).sum();
+        assert!((sum - 1995.1470632476046).abs() < 1e-7, "{sum}");
+        for (a, b) in r.shares().iter().zip([0.18175108353241123, 0.6117710293575656, 0.20647788711002332]) {
+            assert!((a - b).abs() < 1e-8, "{a} {b}");
+        }
+        assert!((r.unit() - 0.11444101731165734).abs() < 1e-15);
     }
 }

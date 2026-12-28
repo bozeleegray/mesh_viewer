@@ -113,13 +113,40 @@ impl Prim for Dress {
     }
 }
 
+/// A skirt round a vertical axis.
+pub trait Skirt: Prim {
+    /// A point of the axis.
+    fn middle(&self) -> V3;
+}
+
+impl Skirt for Dress {
+    fn middle(&self) -> V3 {
+        self.c
+    }
+}
+
+impl Skirt for Gown {
+    fn middle(&self) -> V3 {
+        self.dress.c
+    }
+}
+
 /// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
+#[derive(Clone)]
 pub struct Gown {
-    dress: Dress,
+    pub dress: Dress,
     ragged: f64,
     noise: Noise3,
     yaw: f64,
     hollow: (f64, f64),
+}
+
+/// The dress has the measures of the gown.
+impl std::ops::Deref for Gown {
+    type Target = Dress;
+    fn deref(&self) -> &Dress {
+        &self.dress
+    }
 }
 
 impl Gown {
@@ -176,8 +203,8 @@ pub fn strip_along(f: &mut Field, pts: &[V3], w: f64, t: f64, k: f64) {
 
 /// Raised apron panel on the front of a Dress: the dress grown by t, kept inside |x - cx| < x_half,
 /// in front of the plane y = front_y and between z_bot and z_top (rounded corners).
-pub fn apron_ops(dress: &Dress, x_half: f64, z_top: f64, z_bot: f64, front_y: f64, t: f64, k: f64) -> Op {
-    let cx = dress.c[0];
+pub fn apron_ops(dress: &(impl Skirt + Clone + 'static), x_half: f64, z_top: f64, z_bot: f64, front_y: f64, t: f64, k: f64) -> Op {
+    let cx = dress.middle()[0];
     let (lo, hi) = dress.bbox();
     let dress = dress.clone();
     let panel = move |p: V3| {
@@ -408,5 +435,79 @@ pub fn bell_sleeve(cfg: &Cfg, elbow: V3, wrist: V3, drop: f64) -> Vec<Op> {
     let mut ops = vec![add(Diff(Union(solid, 0.3), Union(cuts, 0.0), 0.12), 0.2)];
     let w = cfg.pick(0.42, 0.56);
     ops.extend(ring.windows(2).map(|q| add(Cone(q[0] + ax * 0.1, q[1] + ax * 0.1, w, w), 0.08)));
+    ops
+}
+
+/// Standing collar: frustum shell round `axis` from base, radius r0 -> r1 over h, wall th, with a
+/// front sector of 2 * cut_deg cut away (toward fwd).
+pub fn collar_shell(base: V3, axis: V3, fwd: V3, h: f64, r0: f64, r1: f64, th: f64, cut_deg: f64) -> (impl Prim, V3, V3) {
+    let (base, axis) = (base, axis.unit());
+    let fw = (fwd - axis * fwd.dot(axis)).unit();
+    let sd = axis.cross(fw);
+    let cc = cut_deg.to_radians().cos();
+    let fn_ = move |p: V3| {
+        let (dx, dy, dz) = (p[0] - base[0], p[1] - base[1], p[2] - base[2]);
+        let t = dx * axis[0] + dy * axis[1] + dz * axis[2];
+        let pu = dx * fw[0] + dy * fw[1] + dz * fw[2];
+        let pv = dx * sd[0] + dy * sd[1] + dz * sd[2];
+        let r = (pu * pu + pv * pv).sqrt();
+        let rc = r0 + (r1 - r0) * (t / h).clamp(0.0, 1.0);
+        let d = (r - rc).abs() - th / 2.0;
+        let d = d.max((-t).max(t - h));
+        let cosang = pu / r.max(1e-06);
+        d.max((cosang - cc) * 1.5)
+    };
+    let e = r1 + h + 1.0;
+    (Func(fn_, base - V3::splat(e), base + V3::splat(e)), fw, sd)
+}
+
+/// Shape of a head of tousled hair: number of clumps, the whorl they flow from, their length, root radius and lift.
+pub struct Hair {
+    pub n: usize,
+    pub whorl: V3,
+    pub length: (f64, f64),
+    pub r0: f64,
+    pub lift: f64,
+    pub fringe: bool,
+}
+
+/// Tousled hair on a head (`at` maps its own frame to the world, s = its scale): a cap, and tapered clumps rooted on the
+/// skull that flow away from the whorl and lift at the tip.
+pub fn hair_clumps(cfg: &Cfg, at: impl Fn(V3) -> V3, s: f64, rng: &mut Rng, h: &Hair) -> Vec<Op> {
+    let (cc, cr) = (v(0.0, 0.2, 0.1), v(1.95, 2.25, 2.25));
+    let mut ops = vec![add(Ellipsoid(at(cc + v(0.0, 0.18, 0.18)), cr * 1.04 * s, M3::ID), 0.25 * s)];
+    let (mut k, mut tries) = (0, 0);
+    while k < h.n && tries < 20 * h.n {
+        tries += 1;
+        let u = rng.normal3(0.0, 1.0).unit();
+        let face = u[1] < -0.45 && u[2] < 0.55 && !h.fringe || u[1] < -0.55 && u[2] < 0.35;
+        if u[2] < -0.15 || face || u[0].abs() > 0.82 && u[2] < 0.2 {
+            continue; // below the hairline, over the face or on an ear
+        }
+        let root = cc + u.zip(cr, |a, b| a * b);
+        let nrm = u.zip(cr, |a, b| a / b).unit();
+        let d = root - h.whorl;
+        let d = d - nrm * d.dot(nrm);
+        let d = if d.len() < 1e-3 { v(0.0, 1.0, 0.0) } else { d };
+        let d = d.unit() + v(0.0, 0.0, -0.2) + rng.normal3(0.0, 0.3);
+        let mut d = (d - nrm * d.dot(nrm)).unit();
+        let mut ll = rng.uniform(h.length.0, h.length.1);
+        if u[1] < -0.3 && u[2] < 0.75 && !h.fringe {
+            continue;
+        }
+        if u[1] < -0.3 && u[2] > 0.2 {
+            // fringe: shorter, swept to one side
+            ll *= 0.75;
+            d = (d + v(0.5, -0.2, -0.3)).unit();
+        }
+        let ts = [0.0, 0.25, 0.5, 0.75, 1.0];
+        let pts = ts.map(|t| {
+            // on the scalp, lifting toward the tip
+            let q = root + d * ll * t - cc;
+            at(cc + q / q.zip(cr, |a, b| a / b).len().max(1e-6) * (1.02 + h.lift * t * t))
+        });
+        ops.extend(chain(&pts, &ts.map(|t| cfg.r_feature(h.r0 * s * (1.0 - 0.55 * t))), cfg.pick(0.12 * s, 0.3)));
+        k += 1;
+    }
     ops
 }

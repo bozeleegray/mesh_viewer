@@ -96,29 +96,9 @@ def wrap_ops(path, radii, rng, side=(1, 0, 0), w=0.8, step=0.62, lift=0.2, tilt_
     return ops
 
 
-def strip_ops(pts, width, thick, normal_hint=(0, -1, 0), k=0.06):
-    """A loose strip of linen along a polyline: thin boxes, slightly overlapping."""
-    ops = []
-    P = [np.asarray(p, float) for p in pts]
-    for a, b in zip(P[:-1], P[1:]):
-        d = b - a
-        L = float(np.linalg.norm(d))
-        t = _n(d)
-        nh = np.asarray(normal_hint, float)
-        nn = _n(nh - t * (nh @ t))
-        sd = np.cross(t, nn)
-        R = np.stack([sd, nn, t], 1)
-        ops.append(("add", Box((a + b) / 2, (width / 2, thick / 2, L / 2 + 0.12), 0.05, R), k))
-    return ops
-
-
 def curve(p0, p1, p2, n=8):
     p0, p1, p2 = (np.asarray(p, float) for p in (p0, p1, p2))
     return [(1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t * t * p2 for t in np.linspace(0, 1, n)]
-
-
-def lerp3(a, b, t):
-    return np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * t
 
 
 def build():

@@ -1,7 +1,13 @@
 //! Limbs, chains and flat blades that many figures use: from `detailed/young_dragon.py`, `gray_ooze.py`, `canine.py`.
-use crate::geom::{basis, interp, linspace, M3, V3};
+use crate::geom::{M3, V3, basis, interp, linspace, v};
 use crate::kits::undead::spline;
-use crate::sdf::{add, Cone, Op, Prim, Tube};
+use crate::sdf::{Cone, Ellipsoid, Local, Op, Prim, Tube, add};
+
+/// `limb` in the frame ll: points and radii are local, and no radius falls below r_min.
+pub fn limb_in(ll: &Local, pts: &[V3], rs: &[f64], n: usize, r_min: f64) -> Tube {
+    let pts = pts.iter().map(|&q| ll.p(q)).collect::<Vec<_>>();
+    limb(&pts, &rs.iter().map(|r| (r * ll.s).max(r_min)).collect::<Vec<_>>(), n)
+}
 
 /// Seamless limb: a curve through the joints, the radius eased from joint to joint (`_limb`, `limb_tube`).
 pub fn limb(joints: &[V3], radii: &[f64], n: usize) -> Tube {
@@ -65,4 +71,16 @@ impl Prim for FlatCone {
 /// `chain` of one radius.
 pub fn chain_even(pts: &[V3], r: f64, k: f64) -> Vec<Op> {
     chain(pts, &vec![r; pts.len()], k)
+}
+
+/// Turn whose third axis runs along d.
+pub fn along(d: V3) -> M3 {
+    let d = d.unit();
+    let u = d.cross(if d[2].abs() > 0.5 { v(0.3, 1.0, 0.2) } else { v(0.0, 0.0, 1.0) }).unit();
+    M3([u, d.cross(u), d])
+}
+
+/// Ellipsoid from a to b, r thick in the middle.
+pub fn seg(a: V3, b: V3, r: f64) -> Ellipsoid {
+    Ellipsoid((a + b) / 2.0, v(r, r, (b - a).len() * 0.5), along(b - a))
 }

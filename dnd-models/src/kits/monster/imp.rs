@@ -1,29 +1,30 @@
 //! Parts of `detailed/imp.py` that other figures use.
 use crate::Cfg;
-use crate::geom::{V3, interp, linspace, v};
+use crate::geom::{M3, V3, interp, linspace, v};
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::sheet::Slab;
 use crate::kits::monster::{kobold, membrane};
 use crate::kits::place::frame;
+use crate::kits::snake::ProfileLimb;
 use crate::kits::undead::spline;
-use crate::sdf::{Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
+use crate::sdf::{Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
 use std::f64::consts::PI;
 
-fn perp(d: V3, e: V3) -> V3 {
+pub fn perp(d: V3, e: V3) -> V3 {
     (d - e * d.dot(e)).unit()
 }
 
-fn rot_axis(d: V3, ax: V3, deg: f64) -> V3 {
+pub fn rot_axis(d: V3, ax: V3, deg: f64) -> V3 {
     let t = deg.to_radians();
     d * t.cos() + ax.cross(d) * t.sin() + ax * (ax.dot(d) * (1.0 - t.cos()))
 }
 
-fn bump(u: f64, c: f64, w: f64) -> f64 {
+pub fn bump(u: f64, c: f64, w: f64) -> f64 {
     (-((u - c) / w).powi(2)).exp()
 }
 
 /// Seamless tapered tube along a spline through ctrl; r(u) is the radius at the part u of its length. Returns its points too.
-fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
+pub fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
     let q = spline(ctrl, n_per);
     let l = arclen(&q);
     (Tube::new(&q, &l.iter().map(|x| r(x / l[l.len() - 1])).collect::<Vec<_>>(), false), q)
@@ -31,7 +32,7 @@ fn rtube(ctrl: &[V3], r: impl Fn(f64) -> f64, n_per: usize) -> (Tube, Vec<V3>) {
 
 /// Limb from a to b with an elliptical section and rounded ends. prof rows: (t from a to b, half width, half depth, shift
 /// toward `front`).
-fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
+pub fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
     let l = (b - a).len();
     let e = (b - a) / l;
     let fr = perp(front, e);
@@ -55,7 +56,8 @@ fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim {
 }
 
 /// Hooked claw from p along d, turning about ax by `curl` degrees over its length.
-fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
+#[allow(clippy::too_many_arguments)]
+pub fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
     let (mut pts, mut d) = (vec![p], d.unit());
     for i in 0..5 {
         d = rot_axis(d, ax, curl / 5.0 * (0.6 + 0.2 * i as f64)).unit();
@@ -100,8 +102,12 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         }
         n.unit() * if n.dot(self.up) >= 0.0 { 1.0 } else { -1.0 }
     }
-    /// The slabs, `n` = (rows, columns), with a thicker free edge if it is open.
+    /// The slabs, `n` = (rows, columns), with the usual rim along the free edge if it is open.
     pub fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
+        self.ops_hem(n, self.t * 0.5 + cfg.pick(0.08, 0.05))
+    }
+    /// The slabs, `n` = (rows, columns), and a rim of radius `hem` along the free edge if it is open.
+    pub fn ops_hem(&self, n: (usize, usize), hem: f64) -> Vec<Op> {
         let q = |i: usize, j: usize| self.point(i as f64 / n.0 as f64, j as f64 / n.1 as f64);
         let mut ops = Vec::new();
         for i in 0..n.0 {
@@ -115,17 +121,16 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         }
         if !self.closed {
             let pts: Vec<V3> = linspace(0.0, 1.0, 3 * n.1 + 1).map(|w| self.point(1.0, w)).collect();
-            ops.push(add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05));
+            ops.push(add(Tube::new(&pts, &vec![hem; pts.len()], false), 0.05));
         }
         ops
     }
-    /// Raised line on one face along path(x) -> (s, w), fading out at both ends.
-    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64) -> Op {
-        let r = 0.19;
+    /// Raised line on one face along path(x) -> (s, w), fading out at both ends. prot: its height, r: its radius.
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, prot: f64, r: f64) -> Op {
         let pts: Vec<V3> = linspace(0.0, 1.0, 10)
             .map(|x| {
                 let (s, w) = path(x);
-                let off = self.t * 0.5 + 0.12 * (PI * x).sin().max(0.0).powf(0.6) - r;
+                let off = self.t * 0.5 + prot * (PI * x).sin().max(0.0).powf(0.6) - r;
                 self.point(s, w) + self.normal(s, w) * (side * off)
             })
             .collect();
@@ -236,27 +241,81 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         hint,
         true,
     );
-    mem.extend(pro.ops(cfg, (6, 2)));
+    let hem = t_mem * 0.5 + cfg.pick(0.08, 0.05);
+    mem.extend(pro.ops_hem((6, 2), 0.0));
     let mut hand = Vec::new();
     for (i, w) in digits.windows(2).enumerate() {
         let p = Panel::new(&w[0], &w[1], t_mem, 0.2 + 0.06 * i as f64, 0.42, hint, false);
-        mem.extend(p.ops(cfg, (11, 5)));
+        mem.extend(p.ops_hem((11, 5), hem));
         hand.push(p);
     }
     let flank = z(0.5, 0.9, -2.2);
     let arm = [vec![sh, el, wr], linspace(0.1, 1.0, 6).map(|u| digits[digits.len() - 1](u)).collect::<Vec<_>>()].concat();
     let plag = Panel::new(membrane::polyline(&arm), membrane::polyline(&[sh, flank, hip_anchor]), t_mem, 0.18, 0.55, hint, false);
-    mem.extend(plag.ops(cfg, (14, 6)));
+    mem.extend(plag.ops_hem((14, 6), hem));
     if !cfg.fdm {
         // tension ridges radiating from the wrist, on alternating faces
         for p in &hand {
             for (kk, vv) in [0.35, 0.68].into_iter().enumerate() {
-                mem.push(p.ridge(|x| (0.1 + 0.62 * x, vv + 0.05 * x), if kk == 0 { 1.0 } else { -1.0 }));
+                mem.push(p.ridge(|x| (0.1 + 0.62 * x, vv + 0.05 * x), if kk == 0 { 1.0 } else { -1.0 }, 0.12, 0.19));
             }
         }
         for vv in [0.3, 0.6] {
-            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, vv), 1.0));
+            mem.push(plag.ridge(|x| (0.25 + 0.5 * x, vv), 1.0, 0.12, 0.19));
         }
     }
     (bones, mem)
+}
+
+/// Finger or toe: waisted phalanges with swollen knuckles, curling about curl_ax by `curl` degrees per joint, ending in a
+/// hooked claw (its length and its own curl).
+#[allow(clippy::too_many_arguments)]
+pub fn digit(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    base: V3,
+    d: V3,
+    curl_ax: V3,
+    lens: &[f64],
+    r: f64,
+    curl: f64,
+    nail: (f64, f64),
+    dorsal: Option<V3>,
+) {
+    let (mut p, mut d, ax) = (base, d.unit(), curl_ax.unit());
+    let rmin = cfg.pick(0.29, 0.5);
+    let mut rr = r;
+    for (i, &l) in lens.iter().enumerate() {
+        let q = p + d * l;
+        rr = r * (1.0 - 0.1 * i as f64);
+        let prof = [(0.0, rr * 1.16, rr * 1.12, 0.02), (0.5, rr * 0.88, rr * 0.84, 0.0), (1.0, rr * 1.04, rr, 0.01)];
+        ops.push(add(ProfileLimb::with_min(rmin, p, q, perp(dorsal.unwrap_or(ax.cross(d)), d), &prof), 0.06));
+        p = q;
+        d = rot_axis(d, ax, curl).unit();
+    }
+    ops.push(claw(cfg, p, d, ax, (rr * 0.85).max(rmin + 0.02), nail.0, nail.1));
+}
+
+/// Digitigrade foot from the hock to the ball: a ridged metatarsus, a pad, three knuckled toes along `fwd` with their claws
+/// hooked over the ground at height `ground`, and a dewclaw. toe: radius of the toes.
+pub fn foot(cfg: &Cfg, ops: &mut Vec<Op>, hock: V3, ball: V3, fwd: V3, ground: f64, toe: f64) {
+    let f = v(fwd[0], fwd[1], 0.0).unit();
+    let (sd, up) = (v(-f[1], f[0], 0.0), v(0.0, 0.0, 1.0));
+    let ax = (ball - hock).unit();
+    let top = perp(up * 0.4 - f, ax); // front of the metatarsus
+    let prof = [[0.0, 0.4, 0.38, -0.03], [0.4, 0.34, 0.3, 0.0], [0.85, 0.44, 0.3, 0.0], [1.0, 0.5, 0.32, 0.0]];
+    ops.push(add(limb(hock, ball, top, &prof, cfg.pick(0.28, 0.5)), 0.18));
+    ops.push(add(Ellipsoid(ball - up * 0.02 - f * 0.05, v(0.6, 0.62, 0.36), M3([sd, f, up])), 0.18));
+    let tr = cfg.pick(0.1, 0.42);
+    for a in [-1.0_f64, 0.0, 1.0] {
+        let d = (rot_axis(f, up, a * 24.0) + up * 0.02).unit();
+        let mut st = ball + d * 0.3 + sd * a * 0.12;
+        st[2] = st[2].max(ground + toe * 0.95);
+        ops.push(add(Cone(hock + top * 0.28 + sd * a * 0.06, st + up * toe * 0.7, tr, tr), 0.1)); // extensor tendon
+        let n0 = 0.55 - 0.08 * a.abs();
+        digit(cfg, ops, st, d, up.cross(d), &[n0, n0 * 0.72], toe, 12.0, (0.55, 70.0), Some(up));
+    }
+    let dc = ball + (hock - ball) * 0.38 - top * 0.25;
+    let d = (-f * 0.3 - up - top * 0.4).unit();
+    digit(cfg, ops, dc, d, sd, &[0.28], cfg.r_feature(0.27), 0.0, (0.38, 50.0), Some(sd.cross(d)));
 }

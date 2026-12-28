@@ -1,5 +1,6 @@
 //! Field to solid: marching cubes whose loops are traced over the cube faces. Both cubes at a face decide an ambiguous
 //! one from the same four values, so the surface is always closed.
+use crate::geom::V3;
 use crate::sdf::{Field, FAR};
 use crate::{Manifold, Result};
 use std::collections::HashMap;
@@ -133,9 +134,53 @@ impl Field {
     }
 }
 
+/// The corners of a solid's mesh, in the order manifold3d gives them in Python too.
+pub fn corners(m: &Manifold) -> Vec<V3> {
+    let (props, np, _) = m.to_mesh_f32();
+    props.chunks(np).map(|p| V3([0, 1, 2].map(|a| f64::from(p[a])))).collect()
+}
+
 /// The largest of the separate pieces of a solid.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
+}
+
+/// m without its sealed internal voids: the shells of its surface that enclose a negative volume are left out.
+pub fn fill_voids(m: &Manifold) -> Result<Manifold> {
+    let (props, np, tris) = m.to_mesh_f32();
+    let verts: Vec<f32> = props.chunks(np).flat_map(|v| v[..3].iter().copied()).collect();
+    let mut shell: Vec<usize> = (0..verts.len() / 3).collect();
+    fn root(shell: &mut [usize], mut i: usize) -> usize {
+        while shell[i] != i {
+            shell[i] = shell[shell[i]];
+            i = shell[i];
+        }
+        i
+    }
+    for t in tris.chunks(3) {
+        let a = root(&mut shell, t[0] as usize);
+        for &c in &t[1..] {
+            let b = root(&mut shell, c as usize);
+            shell[b] = a;
+        }
+    }
+    let p = |i: u32| V3([0, 1, 2].map(|k| verts[3 * i as usize + k] as f64));
+    let mut volume = vec![0.0; shell.len()];
+    for t in tris.chunks(3) {
+        volume[root(&mut shell, t[0] as usize)] += p(t[0]).dot(p(t[1]).cross(p(t[2]))) / 6.0;
+    }
+    let (mut index, mut kept) = (vec![u32::MAX; shell.len()], (Vec::new(), Vec::new()));
+    for t in tris.chunks(3).filter(|t| volume[root(&mut shell, t[0] as usize)] > 1e-3) {
+        for &c in t {
+            let i = c as usize;
+            if index[i] == u32::MAX {
+                index[i] = kept.0.len() as u32 / 3;
+                kept.0.extend(&verts[3 * i..3 * i + 3]);
+            }
+            kept.1.push(index[i]);
+        }
+    }
+    Ok(Manifold::from_mesh_f32(&kept.0, 3, &kept.1)?)
 }
 
 /// Mesh file for `rustmodel.py`, little-endian. For each piece: length of its name (u32) and name, vertex and triangle

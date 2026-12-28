@@ -28,7 +28,7 @@ pub fn foot_ops(cfg: &Cfg, heel: V3, f: V3, length: f64, width: f64) -> (Vec<Op>
 }
 
 /// Parallel-transported normals along a polyline (one per segment).
-fn transport_frames(pts: &[V3]) -> Vec<V3> {
+pub fn transport_frames(pts: &[V3]) -> Vec<V3> {
     let t = (0..(pts.len() - 1)).map(|i| (pts[i + 1] - pts[i]).unit()).collect::<Vec<_>>();
     let mut nn = vec![(if t[0][2].abs() < 0.9 { t[0].cross(UP) } else { t[0].cross(v(1.0, 0.0, 0.0)) }).unit()];
     for i in 1..t.len() {

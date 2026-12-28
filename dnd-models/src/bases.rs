@@ -29,7 +29,7 @@ pub enum Style {
 }
 
 /// Uneven stones with sunken joints.
-struct Stones {
+pub struct Stones {
     spacing: f64,
     joint: f64,
     relief: f64,
@@ -40,7 +40,7 @@ struct Stones {
 }
 
 impl Stones {
-    fn new(spacing: f64, seed: u64, joint: f64, relief: f64) -> Stones {
+    pub fn new(spacing: f64, seed: u64, joint: f64, relief: f64) -> Stones {
         let side = ((80.0 + spacing) / spacing).ceil() as usize;
         let mut rng = Rng::new(seed);
         let g = |i: usize| -40.0 + spacing * i as f64;
@@ -51,7 +51,7 @@ impl Stones {
         let off = rng.uniforms(-0.06, 0.06, pts.len());
         Stones { spacing, joint, relief, side, pts, tilt, off }
     }
-    fn at(&self, x: f64, y: f64) -> f64 {
+    pub fn at(&self, x: f64, y: f64) -> f64 {
         let cell = |a: f64| ((a + 40.0) / self.spacing).round() as i64;
         let (mut best, mut second) = ((f64::INFINITY, 0), f64::INFINITY);
         // A point lies at most 0.35 spacings from its node: the two nearest are within two nodes.
@@ -76,6 +76,12 @@ impl Stones {
         let e = ((second - best.0 - self.joint * 0.4) / self.joint).clamp(0.0, 1.0);
         (self.relief + plane) * e * e * (3.0 - 2.0 * e)
     }
+}
+
+/// Height of uneven stones over (x, y), a stone every `spacing`, the joints `joint` wide and `relief` deep.
+pub fn stones(spacing: f64, seed: u64, joint: f64, relief: f64) -> impl Fn(f64, f64) -> f64 + Send + Sync + 'static {
+    let s = Stones::new(spacing, seed, joint, relief);
+    move |x, y| s.at(x, y)
 }
 
 /// Height of the top's relief over (x, y).

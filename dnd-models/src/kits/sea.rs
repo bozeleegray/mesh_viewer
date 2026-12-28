@@ -1,8 +1,12 @@
-//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, and a fishing boat (`detailed/umibozu.py`).
-use crate::geom::{M3, UP, V3, frame, modulo, rot, v};
+//! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, a fishing boat (`detailed/umibozu.py`), and
+//! the webbed hands and weeds of water folk (`detailed/vodyanoy.py`).
+use crate::geom::{M3, UP, V3, frame, linspace, modulo, rot, v};
+use crate::kits::elemental::catmull;
+use crate::kits::limbs::limb;
+use crate::kits::monster::num::{Cells, arclen, gradient, interp3};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube, add, smax};
+use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smax};
 use crate::Cfg;
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -119,4 +123,173 @@ pub fn boat(cfg: &Cfg, c: V3, m: M3, l: f64) -> Vec<Op> {
         ops.push(add(Ellipsoid(k + UP * 2.35 + ax * 0.2 * i as f64, v(r, r, 0.3), M3([e1, e2, e3])), 0.05));
     }
     ops
+}
+
+/// Solid along a curve (`Sweep` of `detailed/merfolk_wavebender_crest.py`): `section(u, a, b)` is the distance to the
+/// cross-section at the fraction u of the length, a along the width axis and b along the thickness axis.
+pub struct Swept<F> {
+    /// Points 0.08 mm apart, and the frames there: along the curve, across it (width) and through it (thickness).
+    pub line: Vec<V3>,
+    pub frames: Vec<M3>,
+    cells: Cells,
+    len: f64,
+    reach: f64,
+    section: F,
+}
+
+impl<F: Fn(f64, f64, f64) -> f64 + Send + Sync> Swept<F> {
+    /// `hint(u)` is the wanted width axis, `reach` bounds the size of the section.
+    pub fn new(ctrl: &[V3], section: F, hint: impl Fn(f64) -> V3, reach: f64) -> Swept<F> {
+        let c = catmull(ctrl, 40);
+        let s = arclen(&c);
+        let len = s[s.len() - 1];
+        let n = (len / 0.08) as usize;
+        let line: Vec<V3> = linspace(0.0, len, n).map(|x| interp3(x, &s, &c)).collect();
+        let frame = |(u, t): (f64, V3)| {
+            let (t, w) = (t.unit(), hint(u));
+            let w = (w - t * w.dot(t)).unit();
+            M3([t, w, t.cross(w)])
+        };
+        let frames = linspace(0.0, 1.0, n).zip(gradient(&line)).map(frame).collect();
+        Swept { cells: Cells::new(&line, 0.5), line, frames, len, reach, section }
+    }
+    /// Index of the place at the fraction u.
+    pub fn index(&self, u: f64) -> usize {
+        (u.clamp(0.0, 1.0) * (self.line.len() - 1) as f64).round_ties_even() as usize
+    }
+}
+
+impl<F: Fn(f64, f64, f64) -> f64 + Send + Sync> Prim for Swept<F> {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.line.iter().fold((self.line[0], self.line[0]), |(a, b), &p| (a.min(p), b.max(p)));
+        (lo - V3::splat(self.reach), hi + V3::splat(self.reach))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let [(i, far)] = self.cells.nearest_within::<1>(p, self.reach + 1.5);
+        if far > self.reach + 1.5 {
+            return 50.0;
+        }
+        let last = self.line.len() - 1;
+        let V3([t, a, b]) = self.frames[i].inv(p - self.line[i]);
+        let d = (self.section)((self.len * i as f64 / last as f64 + t) / self.len, a, b);
+        d.max(if i == 0 { -t } else if i == last { t } else { -9.0 }) // flat ends
+    }
+}
+
+/// Slender webless hand: d along the fingers, palm the way the palm faces, thumb the side the thumb is on.
+/// Returns the middle of the palm.
+#[allow(clippy::too_many_arguments)]
+pub fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, palm: V3, thumb: V3, curl: f64, spread: f64, s: f64) -> V3 {
+    let d = d.unit();
+    let palm = (palm - d * palm.dot(d)).unit();
+    let t = d.cross(palm);
+    let t = if t.dot(thumb) > 0.0 { t } else { -t };
+    let c = wrist + d * 0.75 * s;
+    ops.push(add(Ellipsoid(c, v(0.72, 0.42, 0.9) * s, M3([t, palm, d])), 0.2));
+    let r = cfg.r_feature(0.3);
+    let ls = if cfg.fdm { &[1.25, 1.45, 1.15][..] } else { &[1.25, 1.4, 1.3, 1.05] }; // room for a gap between thicker fingers
+    for (i, l_) in ls.iter().enumerate() {
+        let k = 0.6 - 1.2 * i as f64 / (ls.len() as f64 - 1.0);
+        let a = c + (d * 0.55 + t * k) * s;
+        let b = a + (d * *l_ * 0.55 + t * k * 0.5 * spread + palm * curl * 0.35) * s;
+        let e = b + (d * *l_ * 0.5 * (1.0 - 0.5 * curl) + t * k * 0.45 * spread + palm * curl * 0.7) * s;
+        ops.push(add(limb(&[a, b, e], &[r * 1.05, r, r * 0.95], 4), 0.06));
+    }
+    let a = c + (t * 0.45 - d * 0.4) * s;
+    ops.push(add(
+        limb(&[a, a + (t * 0.6 + d * 0.45 + palm * 0.3) * s, a + (t * 0.75 + d * 1.0 + palm * 0.6) * s], &[r * 1.15, r * 1.05, r], 4),
+        0.08,
+    ));
+    c
+}
+
+/// Sizes of a webbed hand or foot (`web`).
+#[derive(Clone, Copy)]
+pub struct Web {
+    pub length: f64,
+    pub fingers: usize,
+    /// They are fanned over this angle to either side (radians).
+    pub spread: f64,
+    /// Height of the heel.
+    pub heel: f64,
+    /// The sheet bends down by curl * r^2.
+    pub curl: f64,
+    /// Thickness of the sheet above and below the middle, and height of the finger bones on it.
+    pub sheet: f64,
+    pub under: f64,
+    pub bone: f64,
+}
+
+/// A webbed hand or foot: finger bones on a web whose edge is scalloped between them. c: heel; columns of m: forward, side,
+/// normal.
+pub fn web(cfg: &Cfg, c: V3, m: M3, w: Web) -> impl Prim + 'static {
+    let l = w.length;
+    let (sheet, bone, under) = (cfg.pick(w.sheet, w.sheet + 0.2), cfg.pick(w.bone, w.bone + 0.1), cfg.pick(w.under, w.under + 0.2));
+    let places = linspace(-w.spread, w.spread, w.fingers).zip(linspace(-1.0, 1.0, w.fingers));
+    let fingers = places.map(|(t, u)| (t, l * (1.0 - 0.14 * u.abs().powf(1.5)))).collect::<Vec<_>>();
+    let wd = 0.085 * l + 0.1;
+    let shape = move |p: V3| {
+        let q = m.inv(p - c);
+        let (r, t) = ((q[0] * q[0] + q[1] * q[1]).sqrt() + 1e-6, q[1].atan2(q[0]));
+        let (mut ridge, mut edge) = (0.0_f64, 0.74 * l);
+        for &(ti, li) in &fingers {
+            let off = r * (t - ti).clamp(-1.5, 1.5).sin().abs();
+            let knuckle = 1.0 + 0.35 * (-((r / li - 0.5) / 0.08).powi(2)).exp() + 0.35 * (-((r / li - 0.93) / 0.08).powi(2)).exp();
+            ridge = ridge.max((-(off / wd).powi(2)).exp() * bone * knuckle);
+            edge = edge.max(0.74 * l + (li - 0.74 * l) * (-(off / (1.5 * wd)).powi(2)).exp());
+        }
+        let h = q[2] + w.curl * r * r;
+        let past = t.abs() - w.spread;
+        let side = match past {
+            past if past > 1.57 => r - wd,
+            past if past > 0.0 => r * past.min(1.57).sin() - wd,
+            _ => -wd,
+        };
+        let top = h - sheet - ridge - w.heel * (-(r / (0.36 * l)).powi(2)).exp();
+        smax(smax(smax(top, r - edge, 0.25), side, 0.2), -h - under, 0.2) * 0.7
+    };
+    let e = V3::splat(l + 0.8);
+    Func(shape, c - e, c + e)
+}
+
+/// How a strand falls: by its weight (`sag`), in `steps`, in waves of a height and phase.
+pub struct Fall {
+    pub sag: f64,
+    pub steps: usize,
+    pub wave: f64,
+    pub phase: f64,
+}
+
+/// Points of a strand from p along d, falling under its weight and lying `lift` above the surface of the field.
+pub fn drape(f: &Field, p: V3, d: V3, length: f64, lift: f64, fall: Fall) -> Vec<V3> {
+    let mut d = d.unit();
+    let side = d.cross(v(0.03, 0.02, 1.0)).unit();
+    let step = length / fall.steps as f64;
+    let mut pts = vec![p];
+    for i in 0..fall.steps {
+        let last = pts[i];
+        d = (d + v(0.0, 0.0, -fall.sag) + side * (fall.wave * (fall.phase + 1.5 * i as f64).cos())).unit();
+        let mut q = last + d * step;
+        for _ in 0..4 {
+            let above = f.sample(q);
+            if above >= lift {
+                break;
+            }
+            let near = |p: V3| f.sample(p).clamp(-3.0, 3.0);
+            let g = V3([v(0.12, 0.0, 0.0), v(0.0, 0.12, 0.0), v(0.0, 0.0, 0.12)].map(|a| near(q + a) - near(q - a)));
+            if g.len() < 1e-6 {
+                break;
+            }
+            q = q + g.unit() * (lift - above).min(0.6);
+        }
+        d = (q - last).unit();
+        pts.push(q);
+    }
+    pts
+}
+
+/// A lock of weed or wet hair: full in the middle, pointed at the end.
+pub fn strand(pts: &[V3], r: f64, tip: f64) -> Tube {
+    let rs = linspace(0.0, 1.0, pts.len()).map(|q| tip + (r - tip) * (1.15 * (1.0 - q.powf(2.2))).clamp(0.0, 1.0));
+    limb(pts, &rs.collect::<Vec<_>>(), 3)
 }

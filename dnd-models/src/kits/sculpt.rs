@@ -6,7 +6,8 @@ use crate::geom::{linspace, v, M3, V3};
 use crate::kits::human::grad;
 pub use crate::kits::place::{two_bone, Disc, Local, Union};
 pub use crate::kits::undead::{relief, spline};
-use crate::sdf::{add, ops_bounds, Ellipsoid, Field, Func, Op, Prim, Tube};
+use crate::rng::Rng;
+use crate::sdf::{Ellipsoid, Field, Func, Op, Prim, Tube, add, ops_bounds};
 use crate::{Cfg, Manifold, Result};
 
 pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
@@ -57,6 +58,41 @@ impl Prim for Facets {
         let q = p - self.0;
         self.1.iter().map(|(n, d)| q.dot(*n) - d).fold(f64::NEG_INFINITY, f64::max)
     }
+}
+
+/// Faceted boulder: random tangent planes of an ellipsoid with radii rad.
+pub fn boulder(c: V3, rad: V3, rng: &mut Rng, n: usize) -> Facets {
+    let mut planes = Vec::new();
+    for i in 0..n {
+        // Fibonacci directions with jitter, so that the facets stay even
+        let z = 1.0 - 2.0 * (i as f64 + 0.5) / n as f64;
+        let a = 2.39996 * i as f64;
+        let d = (v((1.0 - z * z).sqrt() * a.cos(), (1.0 - z * z).sqrt() * a.sin(), z) + rng.normal3(0.0, 1.0) * 0.16).unit();
+        planes.push((d, d.zip(rad, |a, b| a * b).len() * rng.uniform(0.86, 1.0)));
+    }
+    Facets(c, planes, rad[0].max(rad[1]).max(rad[2]) * 1.5)
+}
+
+/// `Facets` from normals of any length and their distances from c.
+pub fn hull(c: V3, normals: &[V3], dists: &[f64], reach: f64) -> Facets {
+    Facets(c, normals.iter().map(|n| n.unit()).zip(dists.iter().copied()).collect(), reach)
+}
+
+/// Six-sided ice crystal from `root` along d with an off-center point; blunt on FDM (`_crystal` of the Frost Giant).
+pub fn ice_crystal(cfg: &Cfg, root: V3, d: V3, len: f64, r: f64, spin: f64) -> Facets {
+    let d = d.unit();
+    let u = d.cross(v(0.3, 1.0, 0.1)).unit();
+    let w = d.cross(u);
+    let mut faces = vec![(-d, 1.0), (d, len * cfg.pick(0.985, 0.95))];
+    for i in 0..6 {
+        let i = f64::from(i);
+        let a = spin + i * std::f64::consts::PI / 3.0;
+        let e = u * a.cos() + w * a.sin();
+        faces.push(((e + d * 0.06).unit(), r * (1.0 + 0.12 * (3.1 * i + spin).sin())));
+        let q = (e + d * (0.62 + 0.18 * (2.3 * i + spin).sin())).unit();
+        faces.push((q, q.dot(d) * len));
+    }
+    Facets(root, faces, len + r + 1.0)
 }
 
 /// Brilliant-cut stone of girdle radius r, its table along the third axis of m.
@@ -197,4 +233,15 @@ impl Prim for Boulder {
     fn at(&self, p: V3) -> f64 {
         self.planes.iter().fold(self.core.at(p), |d, (n, o)| crate::sdf::smax(d, n.dot(p - self.core.0) - o, self.k))
     }
+}
+
+/// f of the coordinates in the frame m at c (`_local` of the Mezzoloth).
+pub fn in_frame(c: V3, m: M3, f: impl Fn(V3) -> f64) -> impl Fn(V3) -> f64 {
+    move |p: V3| f(m.inv(p - c))
+}
+
+/// Moving average with the given weights, of which the sum is 1; `weights.len() - 1` values shorter than `x`
+/// (`np.convolve(x, weights, "valid")` with symmetric weights).
+pub fn averaged(x: &[f64], weights: &[f64]) -> Vec<f64> {
+    x.windows(weights.len()).map(|w| w.iter().zip(weights).map(|(a, b)| a * b).sum()).collect()
 }

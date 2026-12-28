@@ -17,6 +17,19 @@ pub struct Podomere {
     r: [f64; 5],
 }
 
+impl Podomere {
+    /// Round segment from a to b with the radii at its base, belly (half way) and end, without neck or rim.
+    pub fn plain(cfg: &Cfg, a: V3, b: V3, ra: f64, rm: f64, rb: f64) -> Podomere {
+        Podomere { a, b, t: [0.0, 0.12, 0.5, 0.9, 1.0], r: [ra, ra, rm, rb, rb].map(|r| r.max(cfg.pick(0.0, 0.5))) }
+    }
+
+    /// Round segment from a to b; neck and rim: its first and last radius, as fractions of the radius next to them.
+    pub fn shaped(cfg: &Cfg, a: V3, b: V3, [ra, rm, rb]: [f64; 3], neck: f64, rim: f64) -> Podomere {
+        let r = [ra * neck, ra, rm, rb, rb * rim].map(|r| r.max(cfg.pick(0.0, 0.5)));
+        Podomere { a, b, t: [0.0, 0.12, 0.5, 0.9, 1.0], r }
+    }
+}
+
 impl Prim for Podomere {
     fn bbox(&self) -> (V3, V3) {
         let m = V3::splat(self.r.iter().copied().fold(0.0, f64::max) + 0.05);
@@ -52,6 +65,40 @@ pub fn jointed(cfg: &Cfg, ops: &mut Vec<Op>, pts: &[V3], prof: &[(f64, f64, f64,
     ops.push(add(HardUnion(rest.collect()), k_rest));
 }
 
+/// Joints of a leg by forward kinematics: segment i heads `yaw + step * i` degrees from the side `s`, forward negative.
+/// The last two segments' elevations are solved so that the tip stands at z = ground, the tarsus flatter by tar_rel degrees.
+#[allow(clippy::too_many_arguments)]
+pub fn standing_leg(hip: V3, s: f64, yaw: f64, step: f64, lens: &[f64], elevs: &[f64], ground: f64, tar_rel: f64) -> Vec<V3> {
+    let out = |i: usize| {
+        let a = (yaw + step * i as f64).to_radians();
+        v(s * a.cos(), a.sin(), 0.0)
+    };
+    let sin = |deg: f64| deg.to_radians().sin();
+    let n = lens.len() - 2;
+    let mut pts = vec![hip];
+    for i in 0..n {
+        let e = elevs[i].to_radians();
+        pts.push(pts[i] + (out(i) * e.cos() + v(0.0, 0.0, e.sin())) * lens[i]);
+    }
+    let (p, mut lm, mut lt) = (pts[n], lens[n], lens[n + 1]);
+    while lm * sin(85.0) + lt * sin(85.0 - tar_rel) < p[2] - ground {
+        lm *= 1.05;
+        lt *= 1.05;
+    }
+    let (mut lo, mut hi) = (-85.0, 0.0);
+    for _ in 0..40 {
+        let m = 0.5 * (lo + hi);
+        let z = p[2] + lm * sin(m) + lt * sin(m + tar_rel);
+        if z < ground { lo = m } else { hi = m }
+    }
+    let m = (0.5 * (lo + hi)).to_radians();
+    let t = m + tar_rel.to_radians();
+    let q = p + (out(n) * m.cos() + v(0.0, 0.0, m.sin())) * lm;
+    pts.push(q);
+    pts.push(q + (out(n + 1) * t.cos() + v(0.0, 0.0, t.sin())) * lt);
+    pts
+}
+
 /// Section of a flattened limb segment: `flat` scales the half axis along the segment's `up`, `square` is the exponent (2 an
 /// ellipse, higher a rounded square), `keels` lengthwise ridges stand `amp` high and fade out near both ends.
 #[derive(Clone, Copy)]
@@ -60,6 +107,15 @@ pub struct Shell {
     pub square: f64,
     pub keels: usize,
     pub amp: f64,
+    /// Turns the ridges round the section, in radians: pi with 4 keels puts them on the corners.
+    pub phase: f64,
+}
+
+impl Default for Shell {
+    /// A plain round section.
+    fn default() -> Shell {
+        Shell { flat: 1.0, square: 2.0, keels: 0, amp: 0.0, phase: 0.0 }
+    }
 }
 
 /// `Podomere` with such a section.
@@ -81,14 +137,14 @@ impl Prim for Plated {
         (self.a.min(b) - m, self.a.max(b) + m)
     }
     fn at(&self, p: V3) -> f64 {
-        let Shell { flat, square, keels, amp } = self.shell;
+        let Shell { flat, square, keels, amp, phase } = self.shell;
         let q = p - self.a;
         let (s, u, w) = (q.dot(self.d), q.dot(self.side), q.dot(self.up) / flat);
         let t = (s / self.len).clamp(0.0, 1.0);
         let e = if square == 2.0 { u.hypot(w) } else { (u.abs().powf(square) + w.abs().powf(square)).powf(1.0 / square) };
         let ridge = if keels > 0 && amp > 0.0 {
             let ends = (t / 0.18).clamp(0.0, 1.0) * ((1.0 - t) / 0.18).clamp(0.0, 1.0);
-            amp * (keels as f64 * u.atan2(w)).cos().max(0.0).powi(6) * ends
+            amp * (keels as f64 * u.atan2(w) - phase).cos().max(0.0).powi(6) * ends
         } else {
             0.0
         };
@@ -107,23 +163,43 @@ pub fn jointed_plated(
     up: impl Fn(usize) -> V3,
     shell: Shell,
     membrane: f64,
+    k: (f64, f64),
+) {
+    jointed_shells(cfg, ops, pts, prof, up, |_| shell, membrane, k);
+}
+
+/// One segment from a to b: radii and the place of the middle one as in `prof`, the base and the rim against them.
+#[allow(clippy::too_many_arguments)]
+pub fn plated(cfg: &Cfg, a: V3, b: V3, [ra, rm, rb, tm]: [f64; 4], up: V3, neck: f64, rim: f64, shell: Shell) -> impl Prim {
+    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
+    let r = [ra * neck, ra, rm, rb, rb * rim].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
+    let d = (b - a).unit();
+    let u = up - d * up.dot(d);
+    let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
+    Plated { a, d, side: u.cross(d), up: u, len: (b - a).len(), t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+}
+
+/// `jointed_plated` with a section for each segment.
+#[allow(clippy::too_many_arguments)]
+pub fn jointed_shells(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    pts: &[V3],
+    prof: &[[f64; 4]],
+    up: impl Fn(usize) -> V3,
+    shell: impl Fn(usize) -> Shell,
+    membrane: f64,
     (k_base, k_rest): (f64, f64),
 ) {
     let n = pts.len() - 1;
-    let flat = cfg.pick(shell.flat, shell.flat.max(0.92)); // FDM: near-round sections
     let segment = |i: usize| {
         let [ra, rm, rb, tm] = prof[i];
         let (ra, rb) = if i == n - 1 { (cfg.r_haft(ra), cfg.r_haft(rb)) } else { (ra, rb) };
         let neck = if i == 0 { 1.0 } else { 0.72 };
-        let r = [ra * neck, ra, rm, rb, rb * 1.06].map(|r| r.max(cfg.pick(0.0, 0.5 / flat)));
-        let (a, d) = (pts[i], (pts[i + 1] - pts[i]).unit());
-        let u = up(i) - d * up(i).dot(d);
-        let u = if u.len() < 1e-6 { v(1.0, 0.0, 0.0) - d * d[0] } else { u }.unit();
-        let len = (pts[i + 1] - a).len();
-        Plated { a, d, side: u.cross(d), up: u, len, t: [0.0, 0.12, tm, 0.9, 1.0], r, shell: Shell { flat, ..shell } }
+        plated(cfg, pts[i], pts[i + 1], [ra, rm, rb, tm], up(i), neck, 1.06, shell(i))
     };
     let skin = |i: usize| {
-        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell.flat.min(1.0);
+        let r = membrane * prof[i - 1][2].min(prof[i][0]) * shell(i).flat.min(1.0);
         Sphere(pts[i], r.max(cfg.r_haft(0.3)).max(cfg.pick(0.0, 0.55)))
     };
     ops.push(add(segment(0), k_base));
@@ -153,12 +229,21 @@ pub struct Station {
 impl Sweep {
     /// Body through `ctrl`, with a radius and a rough back direction at each of its points.
     pub fn new(ctrl: &[V3], radii: &[f64], back: &[V3]) -> Sweep {
-        let p = spline(ctrl, 12);
+        Sweep::with_steps(ctrl, radii, back, 12)
+    }
+    /// The same with `n` steps between two points.
+    pub fn with_steps(ctrl: &[V3], radii: &[f64], back: &[V3], n: usize) -> Sweep {
+        let p = spline(ctrl, n);
         let k: Vec<f64> = (0..ctrl.len()).map(|i| i as f64).collect();
         let u: Vec<f64> = linspace(0.0, k[k.len() - 1], p.len()).collect();
         let t: Vec<V3> = gradient(&p).into_iter().map(V3::unit).collect();
         let hint = [0, 1, 2].map(|i| back.iter().map(|b| b[i]).collect::<Vec<_>>());
-        let d: Vec<V3> = u.iter().map(|&u| V3([0, 1, 2].map(|i| interp(u, &k, &hint[i])))).zip(&t).map(|(h, &t)| (h - t * h.dot(t)).unit()).collect();
+        let d: Vec<V3> = u
+            .iter()
+            .map(|&u| V3([0, 1, 2].map(|i| interp(u, &k, &hint[i]))))
+            .zip(&t)
+            .map(|(h, &t)| (h - t * h.dot(t)).unit())
+            .collect();
         let s = d.iter().zip(&t).map(|(d, t)| d.cross(*t)).collect();
         Sweep { r: u.iter().map(|&u| interp(u, &k, radii)).collect(), len: arclen(&p), p, t, d, s }
     }
@@ -170,7 +255,13 @@ impl Sweep {
         let i = self.len.partition_point(|l| *l <= x).clamp(1, self.len.len() - 1);
         let w = ((x - self.len[i - 1]) / (self.len[i] - self.len[i - 1])).clamp(0.0, 1.0);
         let mix = |a: &[V3]| a[i - 1] + (a[i] - a[i - 1]) * w;
-        Station { p: mix(&self.p), t: mix(&self.t), d: mix(&self.d), s: mix(&self.s), r: self.r[i - 1] + (self.r[i] - self.r[i - 1]) * w }
+        Station {
+            p: mix(&self.p),
+            t: mix(&self.t),
+            d: mix(&self.d),
+            s: mix(&self.s),
+            r: self.r[i - 1] + (self.r[i] - self.r[i - 1]) * w,
+        }
     }
     /// Lengths at which the body's segments meet, each segment `pitch` body radii long.
     pub fn rings(&self, pitch: f64) -> Vec<f64> {
@@ -248,7 +339,16 @@ fn finger(cfg: &Cfg, ops: &mut Vec<Op>, root: V3, dd: V3, nn: V3, length: f64, r
 /// by `open` degrees (`_chela` of `giant_crab.py`). The teeth go into `det`, so that they sit on the finished fingers.
 /// Returns points along both fingers.
 pub fn chela(
-    cfg: &Cfg, ops: &mut Vec<Op>, det: &mut Vec<Op>, wrist: V3, d: V3, up: V3, palm_len: f64, palm_r: f64, finger_len: f64, open: f64,
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    det: &mut Vec<Op>,
+    wrist: V3,
+    d: V3,
+    up: V3,
+    palm_len: f64,
+    palm_r: f64,
+    finger_len: f64,
+    open: f64,
 ) -> (Vec<V3>, Vec<V3>) {
     let d = d.unit();
     let up = (up - d * up.dot(d)).unit();

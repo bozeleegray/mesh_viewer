@@ -58,6 +58,7 @@ impl<P: Prim + ?Sized> Prim for &P {
     }
 }
 
+#[derive(Clone, Copy)]
 pub struct Sphere(pub V3, pub f64);
 
 impl Prim for Sphere {
@@ -70,6 +71,7 @@ impl Prim for Sphere {
 }
 
 /// Ellipsoid: center, radii in its own frame, rotation.
+#[derive(Clone, Copy)]
 pub struct Ellipsoid(pub V3, pub V3, pub M3);
 
 impl Prim for Ellipsoid {
@@ -85,6 +87,7 @@ impl Prim for Ellipsoid {
 }
 
 /// Tapered capsule from a (radius ra) to b (radius rb); the radius runs along the projection.
+#[derive(Clone, Copy)]
 pub struct Cone(pub V3, pub V3, pub f64, pub f64);
 
 /// Capsule of one radius (`Cone(a, b, r)` in Python).
@@ -151,6 +154,7 @@ fn sign(x: f64) -> f64 {
 }
 
 /// Rounded box: center, half extents, rounding, rotation.
+#[derive(Clone, Copy)]
 pub struct Cuboid(pub V3, pub V3, pub f64, pub M3);
 
 impl Prim for Cuboid {
@@ -280,6 +284,10 @@ impl Local {
     pub fn p(&self, q: V3) -> V3 {
         self.c + self.r * q * self.s
     }
+    /// The point p in the coordinates of this frame.
+    pub fn inv(&self, p: V3) -> V3 {
+        self.r.inv(p - self.c) / self.s
+    }
     pub fn sphere(&self, q: V3, r: f64) -> Sphere {
         Sphere(self.p(q), r * self.s)
     }
@@ -298,8 +306,9 @@ impl Local {
     }
 }
 
-fn bounds(b: impl Iterator<Item = (V3, V3)>) -> (V3, V3) {
-    b.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
+/// The box round several boxes.
+pub fn bounds(b: impl IntoIterator<Item = (V3, V3)>) -> (V3, V3) {
+    b.into_iter().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts")
 }
 
 /// The box round all added parts.
@@ -448,7 +457,12 @@ impl Field {
 
     /// Gaussian blur, sigma in voxels (`scipy.ndimage.gaussian_filter`: cut at 4 sigma, mirrored at the edges).
     pub fn blur(&mut self, sigma: f64) {
-        let radius = (4.0 * sigma + 0.5) as usize;
+        self.blur_cut(sigma, 4.0);
+    }
+
+    /// `blur`, cut at another multiple of sigma (`truncate`).
+    pub fn blur_cut(&mut self, sigma: f64, cut: f64) {
+        let radius = (cut * sigma + 0.5) as usize;
         let mut w: Vec<f64> = (0..=2 * radius).map(|i| (-0.5 * ((i as f64 - radius as f64) / sigma).powi(2)).exp()).collect();
         let total: f64 = w.iter().sum();
         w.iter_mut().for_each(|x| *x /= total);
@@ -489,6 +503,13 @@ impl Field {
             s += w * f64::from(self.d[at]);
         }
         s
+    }
+
+    /// This field between lo and hi on a grid of spacing h, for detail finer than its own.
+    pub fn refined(&self, lo: V3, hi: V3, h: f64) -> Field {
+        let mut f = Field::new(lo, hi, h);
+        f.map(|p, _| self.sample(p).min(5.0));
+        f
     }
 
     /// Outward unit normal at p by central differences.
