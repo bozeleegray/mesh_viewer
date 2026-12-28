@@ -266,7 +266,18 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
 /// Finger or toe: waisted phalanges with swollen knuckles, curling about curl_ax by `curl` degrees per joint, ending in a
 /// hooked claw (its length and its own curl).
 #[allow(clippy::too_many_arguments)]
-pub fn digit(cfg: &Cfg, ops: &mut Vec<Op>, base: V3, d: V3, curl_ax: V3, lens: &[f64], r: f64, curl: f64, nail: (f64, f64), dorsal: Option<V3>) {
+pub fn digit(
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    base: V3,
+    d: V3,
+    curl_ax: V3,
+    lens: &[f64],
+    r: f64,
+    curl: f64,
+    nail: (f64, f64),
+    dorsal: Option<V3>,
+) {
     let (mut p, mut d, ax) = (base, d.unit(), curl_ax.unit());
     let rmin = cfg.pick(0.29, 0.5);
     let mut rr = r;
