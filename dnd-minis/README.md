@@ -20,7 +20,7 @@ pip install manifold3d trimesh numpy scipy scikit-image pillow
 cd src
 python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--jobs N] [keys...]
 ```
-- default: print quality, all models -> `stl/<category>/<key>.stl`, preview sheets -> `previews/`
+- default: print quality, all models -> `stl/<category>/<key>.stl`, preview sheets -> `previews/rust/` (git-ignored)
 - `--quality draft`: fast coarse build -> `stl_draft/` (no triangle-range check)
 - `--fdm`: FDM-safe minimum features (1.0 mm walls): figure surfaces grow by 0.2 mm (in Rust: `dnd-models/src/kits/humanoid.rs`), writes `<key>_fdm.stl`
 - `--views`: also write 4-view sheets to `previews/rust/baseline_<key>.png` (git-ignored: Mesh Viewer draws its own)
@@ -39,7 +39,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 | `src/creatures.py` | Beasts, undead, large monsters |
 | `src/catalog.py` | Roster (every model key, category, base size, configuration) and build entry point |
 | `src/render.py` | Smooth-shaded software renderer: contact sheets and four-view (front, 3/4, side, back) sheets |
-| `previews/*.png` | Preview sheets per category |
+| `previews/rust/*.png` | Preview sheets per category (git-ignored) |
 
 Coordinate convention: millimeters, Z up, figures face -Y, character's right hand at -X.
 
@@ -1160,6 +1160,8 @@ Dairymaid (`dairymaid`, new NPC, #1721, modeled in Rust, 25 mm, Medium, HP 4 as 
 Toll Collector (`toll_collector`, new NPC, #1688, modeled in Rust, 25 mm, Medium, HP 4 as Commoner, the townsfolk stand-in): behind her lowered barrier, one hand on the pole and the other held out flat for the coin. The one who has to pay is a snail that thought it could cross along the pole; it has drawn itself up to look at her, and she has one eyebrow up. Dwarf with a braid laid round the head and two more over the shoulders, long coat with large buttons, badge of office on a chain, coin box on a shoulder strap with a coin stuck in the slot, tally stick and keys at the belt. Base: bridge planks, the barrier with its post, fork and counterweight, a signboard with a crowned coin, a lantern on a bollard. FDM: plain pole without the painted spiral, chain as one cord, two keys, fewer notches and braid lobes, three-fingered hands. Not built in the cloud session; see the pull request for the checks still to run.
 
 Net Mender (`net_mender`, new NPC, #1736, modeled in Rust, 25 mm, Medium, HP 4 as Commoner, the townsfolk stand-in): seated on a crate with the torn net over his knees, its edge held taut with a bare toe, the netting needle drawn up high. A gull on the crate behind him has found the end of his twine and is unwinding the ball. Half-elf with cropped gray hair and short pointed ears, thick cabled sweater with a rolled collar, trousers rolled to the calf, a knife stuck in the lid of the crate. Base: wet sand, the net spread over it with a hole he has not come to yet, its rope with cork floats, a second crate, a starfish, a scallop. FDM: wider meshes with thicker cords, plain needle, fewer turns on the ball, three-fingered hands. Not built in the cloud session; see the pull request for the checks still to run.
+
+Glowcap Barkeep (`glowcap_barkeep`, new NPC, #1841, modeled in Rust, 25 mm, Small goblin, HP 4 as Commoner, the stand-in named in the issue): on a keg beside a giant mushroom he fills a tankard from the tap in its stalk and grins at the next guest instead of at the foam. What runs over trickles down into the mouth of a cave snail that has reared up for it. Shirt with rolled sleeves, open waistcoat, bow tie, short apron tied behind, bar cloth over the left shoulder, a ring in the left ear, five hairs combed over; the tap mallet is in his raised right hand. Base: cavern rock with a puddle, the keg with a glowcap in relief on its front, the mushroom with a torn skirt, gills and brackets, small glowcaps. Belongs to the Glowcap Tavern (`village:ud_inn`). FDM: three-fingered hands, fewer staves, bubbles and gills, no wood grain or buttonholes. Not built or validated yet (modeled in a cloud session).
 
 Reed Cutter (`reed_cutter`, new NPC, #1801, modeled in Rust, 25 mm, Medium, HP 4 as Commoner, the townsfolk stand-in): bent under a bundle of reeds longer than she is tall, one hand on the rope over her shoulder, the sickle hanging from the other. She rolls her eyes up at a noise behind her hat: a bittern stands in the bundle with its bill straight up and takes itself for a reed, both eyes looking down at her. Wide cone of plaited reed over a knotted kerchief, work jacket crossed in front, sash, patched skirt over trousers bound below the knee, wooden shoes with turned-up toes. Base: mud with cut stubble, a puddle, the last standing reeds and a bulrush with a dragonfly on it. FDM: fewer and thicker stems, plumes without tufts, thicker blade and wings, three-fingered hands, no patch. Not built in the cloud session; see the pull request for the checks still to run.
 
