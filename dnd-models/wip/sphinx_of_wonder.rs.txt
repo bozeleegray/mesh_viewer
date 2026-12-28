@@ -1,0 +1,533 @@
+//! Sphinx of Wonder (#1079), Tiny celestial on a 25 mm base: a kitten-sized sphinx that has found something that turns.
+use crate::bases::base_dims;
+use crate::geom::{M3, UP, V3, frame, linspace, modulo, rot, v};
+use crate::kits::limbs::FlatCone;
+use crate::kits::pose::{arm, head};
+use crate::kits::undead::{even, spline, taper};
+use crate::rng::Rng;
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Local, Ring, Sphere, Tube, rod, smax};
+use crate::{Built, Cfg, Result};
+use std::f64::consts::{PI, TAU};
+
+const Z0: f64 = 6.35;
+const GLOBE: V3 = v(-6.3, -5.7, 10.4);
+const GR: f64 = 2.75;
+/* TODO constant
+CROWN = None
+*/
+/* TODO constant
+HD = Local(V(-0.25, -1.9, Z0 + 10.0), rot_matrix(4, 11, -20), 1.32)
+*/
+/// Closed book lying flat, spine toward -x of its own frame: boards, page block, raised bands.
+fn book(cfg: &Cfg, f: &mut Field, c: V3, yaw: f64, w: f64, d: f64, t: f64, seed: f64) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let l = Local { c: c, r: rot(0.0, 0.0, yaw), s: 1.0 };
+    let fd = cfg.fdm;
+    let bt = fp(0.34, 0.5);
+    let pages = move |p: V3| {
+        /* TODO No name np
+        x, y, z = local(L, *np.broadcast_arrays(X, Y, Z)) */
+        let g = if fd { 0.0 } else { 0.05 * (z * 17.0 + 0.7 * (x * 0.9 + y * 0.7).sin()).sin() };
+        smax(((x + 0.1).abs() - w / 2.0 + 0.55).max(y.abs() - d / 2.0 + 0.5), z.abs() - t / 2.0 + 0.2, 0.1) + g
+    };
+
+    f.add(
+        Func(pages.clone(), l.p(V3::splat(0.0)) - V3::splat((w + d) / 2.0), l.p(V3::splat(0.0)) + V3::splat((w + d) / 2.0)),
+        0.0,
+    );
+    for s in [-1.0, 1.0] {
+        f.add(l.cuboid(v(0.0, 0.0, s * (t / 2.0 - bt)), v(w / 2.0, d / 2.0, bt), 0.14, M3::ID), 0.04);
+        if s > 0.0 {
+            // corner pieces
+            for x in [-1.0, 1.0] {
+                for y in [-1.0, 1.0] {
+                    f.add(
+                        l.cuboid(
+                            v(x * (w / 2.0 - 0.65), y * (d / 2.0 - 0.65), t / 2.0 - bt + 0.12),
+                            v(0.75, 0.75, bt + 0.02),
+                            0.12,
+                            M3::ID,
+                        ),
+                        0.04,
+                    );
+                }
+            }
+        }
+    }
+    let spine = move |p: V3| {
+        /* TODO No name np
+        x, y, z = local(L, *np.broadcast_arrays(X, Y, Z)) */
+        let band = fp(0.2, 0.16) * (1.0 - (modulo(y / d * 4.0 + 0.5, 1.0) - 0.5).abs() * d / 4.0 / 0.32).clamp(0.0, 1.0);
+        let q = (((x + w / 2.0 - 0.35) / 0.95).powi(2) + (z / (t / 2.0)).powi(2)).sqrt() - 1.0;
+        smax(q * 0.7 - band, (y.abs() - d / 2.0).max(x + w / 2.0 - 0.6), 0.1)
+    };
+
+    f.add(
+        Func(
+            spine.clone(),
+            l.p(V3::splat(0.0)) - V3::splat((w + d) / 2.0) - V3::splat(1.0),
+            l.p(V3::splat(0.0)) + V3::splat((w + d) / 2.0) + V3::splat(1.0),
+        ),
+        0.05,
+    );
+    // clasp on the fore edge
+    f.add(l.cuboid(v(w / 2.0 - 0.05, d * 0.18, 0.0), v(0.42, 0.62, t / 2.0 - 0.05), 0.15, M3::ID), 0.04);
+}
+
+/// Armillary sphere: a turned stand, a meridian, horizon, equator and tilted ecliptic round a small world.
+fn armillary(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let (c, r) = (GLOBE, fp(0.42, 0.56));
+    let b = v(c[0], c[1], 0.0);
+    for (z0, z1, ra, rb) in [
+        (-0.3, 0.95, 2.3, 2.1),
+        (0.95, 1.5, 1.7, 1.3),
+        (1.5, 2.6, 0.85, 0.62),
+        (3.0, 3.7, 0.95, 0.95),
+        (3.7, 6.6, 0.6, 0.6),
+        (5.6, 6.3, 0.9, 1.0),
+    ] {
+        /* TODO No call Disc
+        f.add(Disc(b + UP * z0, b + UP * z1, ra, rb), k=0.06) */
+    }
+    f.add(Sphere(b + UP * 2.8, 0.95), 0.08);
+    /* TODO No call D
+    pole = _n(D(0.42, 0.12, 1.0)) */
+    f.add(rod(b + UP * 6.4, c - UP * GR, 0.62), 0.1);
+    /* TODO No call D
+    u = _n(np.cross(pole, D(0.3, 1, 0))) */
+    // meridian
+    f.add(Ring(c, V3::splat(u).unit(), GR, r * 1.1), 0.05);
+    f.add(Ring(c, V3::splat(pole).cross(V3::splat(u)).unit(), GR, r), 0.05);
+    // equator
+    f.add(Ring(c, V3::splat(pole).unit(), GR, r), 0.05);
+    // ecliptic
+    f.add(Ring(c, V3::splat(pole + 0.55 * u).unit(), GR * 0.97, r), 0.05);
+    f.add(rod(c - V3::splat(pole * GR), c + V3::splat(pole * GR), r), 0.05);
+    f.add(Sphere(c, 1.12), 0.08);
+    for s in [-1.0, 1.0] {
+        f.add(Sphere(c + V3::splat(pole * s * (GR + 0.15)), r * 1.5), 0.06);
+    }
+    // degree marks on the equator
+    if !cfg.fdm {
+        let (e1, e2, us) = frame(V3::splat(pole), UP);
+        for i in 0..20 {
+            let a = TAU * i as f64 / 20.0;
+            let o = e1 * a.cos() + e2 * a.sin();
+            f.sub(rod(c + o * (GR + 0.42) - V3::splat(pole * 0.25), c + o * (GR + 0.42) + V3::splat(pole * 0.25), 0.09), 0.03);
+        }
+    }
+}
+
+/// The riddle: a scroll half unrolled on the floor, with a line of glyphs.
+fn scroll(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let l = Local { c: v(4.6, -7.6, 0.6), r: rot(0.0, 0.0, 24.0), s: 1.0 };
+    let t = fp(0.34, 0.5);
+    let sheet = move |u: V3| {
+        /* TODO No name np
+        x, y, z = local(L, *np.broadcast_arrays(X, Y, Z)) */
+        let m = 0.12 + 0.1 * (x * 1.3 + 0.5).sin() + 0.05 * x * 0.2;
+        let edge = y.abs() - 1.75 + 0.1 * (4.0 * x).sin() * (1.7 * x).sin();
+        let mut d = smax(((z - m).abs() - t) * 0.9, edge.max(x.abs() - 3.2), 0.1);
+        // eye, crook, star, wave
+        for (gx, k) in [(-1.7, 0), (-0.6, 1), (0.5, 2), (1.6, 3)] {
+            let (p, q) = (x - gx, y);
+            let g = if k == 0 {
+                let g = (p.hypot(q * 1.7) - 0.5).abs().min(p.hypot(q) - 0.05);
+                g
+            } else if k == 1 {
+                let g = (p + 0.25).abs().max((q + 0.2).abs() - 0.7).min((p.hypot(q - 0.5) - 0.27).abs());
+                g
+            } else if k == 2 {
+                let g = p.abs().min(q.abs()).min((p - q).abs() * 0.7) + (p.hypot(q) - 0.6).clamp(0.0, 9.0);
+                g
+            } else {
+                let g = (p - 0.25 * (q * 6.0).sin()).abs() + (q.abs() - 0.75).clamp(0.0, 9.0);
+                g
+            };
+            d = d.max(-(g - fp(0.1, 0.15)).max(m + t - 0.16 - z));
+        }
+        d
+    };
+
+    f.add(Func(sheet.clone(), l.c - V3::splat(4.2), l.c + V3::splat(4.2)), 0.0);
+    for (x, r) in [(-3.1, 0.72), (3.0, 0.95)] {
+        /* TODO No call Disc
+        f.add(Disc(L.p((x, -1.85, r - 0.35)), L.p((x, 1.85, r - 0.35)), r, ease=0.12), k=0.06) */
+        for s in [-1.0, 1.0] {
+            f.add(l.cone(v(x, s * 1.8, r - 0.35), v(x, s * 2.35, r - 0.35), fp(0.4, 0.55), fp(0.4, 0.55)), 0.05);
+        }
+    }
+}
+
+/// TODO: what it makes.
+fn candle(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let c = v(8.2, 0.4, 0.0);
+    /* TODO No call Disc
+    f.add(Disc(c - UP * 0.3, c + UP * 0.95, 1.75, 1.55), k=0.05) */
+    f.add(Ring(c + UP * 0.95, UP, 1.45, fp(0.32, 0.45)), 0.05);
+    /* TODO No call D
+    f.add(Torus(c + D(1.75, 0.4, 0.95), D(0.2, 1, 0), 0.6, config.fdm_pick(0.34, 0.5)), k=0.05) */
+    /* TODO No call Disc
+    f.add(Disc(c + UP * 0.8, c + UP * 4.7, 0.98, 0.9, ease=0.3), k=0.08) */
+    let mut rng = Rng::new(3);
+    // runs of wax
+    for i in 0..cfg.choose(7, 4) {
+        let a = TAU * (i as f64 + rng.uniform(-0.2, 0.2)) / cfg.choose(7, 4) as f64;
+        /* TODO No call D
+        o = D(math.cos(a), math.sin(a), 0) * 0.88 */
+        let z = rng.uniform(1.2, 3.4);
+        f.add(Cone(c + V3::splat(o) + UP * 4.5, c + V3::splat(o * 1.05) + UP * z, fp(0.25, 0.42), fp(0.36, 0.5)), 0.1);
+    }
+    /* TODO No call D
+    f.add(Tube([c + UP * 4.5, c + UP * 5.3, c + UP * 6.1 + D(0.05, 0, 0), c + UP * 7.1 + D(0.25, 0, 0)], [0.45, 0.72, 0.55, config.fdm_pick(0.2, 0.46)]), k=0.08) */
+}
+
+/// TODO: what it makes.
+fn floor(f: &mut Field, r_top: f64) {
+    /* TODO No name H
+    def fn(X, Y, Z):
+        X, Y, Z = np.broadcast_arrays(X, Y, Z)
+        x, y = (X[..., :1], Y[..., :1])
+        t = heightfield('flagstone', x, y, 24) * np.clip((R_top - 0.2 - np.hypot(x, y)) / 0.9, 0, 1)
+        return np.maximum(0.7 * (Z - H - t), np.hypot(x, y) - R_top - 1) */
+    f.add(Func(fns.clone(), v(-r_top - 1.0, -r_top - 1.0, -0.7), v(r_top + 1.0, r_top + 1.0, 1.2)), 0.0);
+}
+
+/// Round kitten paw with four toes.
+fn paw(cfg: &Cfg, f: &mut Field, c: V3, fwd: V3, up: V3, s: f64) {
+    let fw = fwd.unit();
+    let up = (up - fw * up.dot(fw)).unit();
+    let l = Local { c: c, r: M3([fw.cross(up), fw, up]), s: s };
+    f.add(l.ball(v(0.0, 0.1, 0.0), v(0.88, 1.05, 0.68)), 0.2);
+    for i in 0..4 {
+        let x = [-0.62, -0.22, 0.22, 0.62][i];
+        f.add(l.ball(v(x, 0.85 - 0.25 * x.abs(), -0.08), v(0.31, 0.5, 0.44)), 0.06);
+    }
+    if !cfg.fdm {
+        for x in [-0.42, 0.0, 0.42] {
+            f.sub(l.cone(v(x, 1.45, -0.2), v(x, 0.75, 0.42), 0.07, 0.07), 0.05);
+        }
+    }
+}
+
+/* TODO constant
+PAW = GLOBE + _n(D(0.62, 0.3, 0.72)) * (GR + 0.95)
+*/
+/// TODO: what it makes.
+fn body(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let z = |x: f64, y: f64, h: f64| v(x, y, Z0 + h);
+    /* TODO No call Union
+    f.add(Union([Ellipsoid(z(0, 2.1, 2.25), (2.55, 2.6, 2.4)), Ellipsoid(z(0, 0.6, 4.4), (2.0, 2.0, 2.5), rot_matrix(24, 0, 0)), Ellipsoid(z(0, -0.55, 5.9), (2.0, 1.85, 2.2)), Cone(z(0, -0.5, 7.0), z(-0.1, -1.2, 8.9), 1.55, 1.4)], 0.9), k=0.05) */
+    for sx in [-1.0, 1.0] {
+        // thigh
+        f.add(Ellipsoid(z(sx * 2.15, 1.2, 1.9), v(1.15, 2.2, 1.85), rot(-14.0, 0.0, 0.0)), 0.35);
+        f.add(Ellipsoid(z(sx * 2.35, -0.4, 0.55), v(0.8, 1.7, 0.62), M3::ID), 0.3);
+        /* TODO No call D
+        paw(f, z(sx * 2.45, -1.7, 0.58), D(sx * 0.15, -1, 0), s=0.95) */
+    }
+    /* TODO No call Union
+    f.add(Union([Cone(z(1.25, -1.0, 5.2), z(1.35, -1.6, 3.0), 1.15, 0.85), Cone(z(1.35, -1.6, 3.0), z(1.05, -2.2, 0.9), 0.85, 0.72)], 0.3), k=0.4) */
+    /* TODO No call D
+    paw(f, z(1.05, -2.55, 0.6), D(-0.05, -1, 0)) */
+    // the curious paw
+    let el = z(-2.55, -2.3, 4.6);
+    /* TODO No call Union
+    f.add(Union([Cone(z(-1.35, -1.1, 5.4), el, 1.15, 0.9), Cone(el, PAW + D(0.25, 0.4, 0.15), 0.88, 0.72)], 0.3), k=0.4) */
+    // tail down behind the books and up into a tuft
+    let p = spline(
+        &[
+            z(0.0, 4.0, 1.2),
+            z(0.4, 5.7, 0.7),
+            v(1.3, 6.6, 4.4),
+            v(3.2, 7.4, 2.2),
+            v(5.9, 7.2, 1.9),
+            v(7.7, 5.9, 3.6),
+            v(7.9, 5.0, 6.0),
+        ],
+        8,
+    );
+    f.add(taper(&p, 0.82, 0.58), 0.3);
+    f.add(Ellipsoid(p[p.len() - 1] + UP * 0.7, v(0.8, 0.8, 1.3), M3::ID), 0.35);
+    /* TODO No expr
+    fur_region_pass(f, [(z(0, 2.4, 2.0), z(0, -0.5, 7.5), 3.6), (P[-1], P[-1] + UP * 1.6, 1.6)], (0.05, 0.35, -1), 33, cell=0.5, stretch=3.5, amp=config.fdm_pick(0.15, 0.1), quiet=[(z(0, -3, 0.4), z(0, -2, 0.4), 3.0)]) */
+    let n = cfg.choose(6, 4);
+    // tuft: locks twisting together into one curved point, like a flame
+    for i in 0..n {
+        let q = Vec::new();
+        for (t, rad, h) in [(0.0, 0.45, 0.0), (0.3, 0.85, 1.0), (0.65, 0.6, 2.2), (1.0, 0.1, 3.7)] {
+            let a = TAU * i as f64 / n as f64 + 1.1 * t;
+            /* TODO No call D
+            q.append(P[-1] + D(math.cos(a) * rad - 0.9 * t * t, math.sin(a) * rad, h)) */
+        }
+        f.add(taper(&spline(&q, 5), 0.6, fp(0.32, 0.5)), 0.12);
+    }
+    // chest ruff: locks falling from the collar
+    let mut rng = Rng::new(7);
+    for (h, l, m) in [(5.9, 1.9, 7), (6.7, 1.7, 6)] {
+        for i in 0..(if !cfg.fdm { m } else { m - 3 }) {
+            let a = (i as f64 / ((if !cfg.fdm { m as f64 } else { m as f64 - 3.0 }) - 1.0) - 0.5) * 1.9;
+            /* TODO No call D
+            d = D(math.sin(a), -math.cos(a), 0) */
+            let Some(q) = f.surface_point(z(0.0, -0.5, h), V3::splat(d), 4.0) else {
+                continue;
+            };
+            let q = q - V3::splat(d * 0.25);
+            f.add(
+                taper(
+                    &spline(
+                        &[q, q + V3::splat(d * 0.4) - UP * l * 0.5, q + V3::splat(d * 0.12) - UP * l * rng.uniform(0.9, 1.1)],
+                        4,
+                    ),
+                    0.58,
+                    fp(0.22, 0.5),
+                ),
+                0.12,
+            );
+        }
+    }
+}
+
+/// TODO: what it makes.
+fn head(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    /* TODO No name HD
+    L, fd = (HD, config.FDM) */
+    /* TODO No call Union
+    f.add(Union([L.ell((0, 0.05, 0.1), (1.85, 1.75, 1.6)), L.ell((0, -0.55, -0.45), (1.5, 1.35, 1.05))], 0.5), k=0.3) */
+    // cheek ruffs
+    for sx in [-1.0, 1.0] {
+        for (y, _, ln) in
+            [(-0.55, -0.35, 1.25), (-0.15, -0.8, 1.3), (-0.6, -1.0, 1.0)][..cfg.choose(3, 2)].to_vec().iter().copied()
+        {
+            /* TODO No Call L.p((sx * 1.2, y, h))
+            a = L.p((sx * 1.2, y, h)) */
+            /* TODO No Call L.p((sx * (1.25 + ln), y + 0.45, h - 0.55))
+            b = L.p((sx * (1.25 + ln), y + 0.45, h - 0.55)) */
+            f.add(
+                taper(&spline(&[V3::splat(a), V3::splat((a + b) / 2.0) + UP * 0.1, V3::splat(b)], 4), 0.75, fp(0.22, 0.5)),
+                0.15,
+            );
+        }
+    }
+    // muzzle
+    /* TODO No Call L.ell((0, -1.35, -0.62), (0.72, 0.72, 0.5))
+    f.add(L.ell((0, -1.35, -0.62), (0.72, 0.72, 0.5)), k=0.3) */
+    for sx in [-1.0, 1.0] {
+        /* TODO No Call L.ell((sx * 0.34, -1.8, -0.68), (0.4, 0.36, 0.33))
+        f.add(L.ell((sx * 0.34, -1.8, -0.68), (0.4, 0.36, 0.33)), k=0.1) */
+        // eye: a large almond ball with a slit
+        /* TODO No Call L.ell((sx * 0.82, -1.72, 0.2), (0.6, 0.4, 0.55), rot_matrix(
+        f.sub(L.ell((sx * 0.82, -1.72, 0.2), (0.6, 0.4, 0.55), rot_matrix(0, sx * 14, 0)), k=0.12) */
+        /* TODO No Call L.ell((sx * 0.8, -1.3, 0.2), (0.52, 0.36, 0.48), rot_matrix(
+        f.add(L.ell((sx * 0.8, -1.3, 0.2), (0.52, 0.36, 0.48), rot_matrix(0, sx * 14, 0)), k=0.03) */
+        /* TODO No Call L.p((sx * 0.8, -0.9, 0.2))
+        q = L.p((sx * 0.8, -0.9, 0.2)) */
+        /* TODO No Attribute L.R
+        p = f.surface_point(q, L.R @ D(sx * 0.18, -1, 0.0), t_max=2.5) */
+        /* TODO No Compare p is not None
+        if p is not None:
+            w = L.R @ D(0, 0, 1)
+            f.sub(Cone(p - w * 0.28, p + w * 0.28, config.fdm_pick(0.15, 0.2)), k=0.03) */
+        if !fd {
+            /* TODO No float wanted: np.linspace(10, 170, 9) is ('L', 'F')
+            f.add(Tube([L.p((sx * (0.8 - 0.6 * math.cos(a)), -1.5 + 0.22 * abs(math.cos(a)) * (1 if math.cos(a) < 0 else -0.6), 0.2 + 0.52 * math.sin(a) + 0.12 * -math.cos(a))) for a in np.radians(np.linspace(10, 170, 9))], [0.17] * 9), k=0.06) */
+        }
+        // ear: a broad flat blade, hollowed in front
+        /* TODO No Call L.p((sx * 1.05, 0.05, 1.05))
+        b, t = (L.p((sx * 1.05, 0.05, 1.05)), L.p((sx * 2.05, 0.1, 3.45))) */
+        /* TODO No Attribute L.R
+        n = _n(L.R @ D(sx * 0.35, -1, 0.1)) */
+        let side = V3::splat(ns).cross(V3::splat(t - b).unit());
+        f.add(FlatCone::new(V3::splat(b), V3::splat(t), 1.2, fp(0.3, 0.52), fp(0.85, 1.15), side).rounded(0.3), 0.2);
+        let c = b + (t - b) * 0.12 + ns * 0.62;
+        /* TODO No call Union
+        f.sub(Union([Cone(c, b + (t - b) * 0.72 + n * 0.55, 0.62, 0.22), Cone(c + side * 0.28, b + (t - b) * 0.5 + n * 0.6 + side * 0.12, 0.42, 0.25)], 0.2), k=0.08) */
+        if !fd {
+            for i in 0..2 {
+                f.add(
+                    Cone(
+                        V3::splat(b + ns * 0.2) - side * sx * (0.35 - 0.3 * i as f64),
+                        V3::splat(b + (t - b) * 0.42 + ns * 0.32) - side * sx * (0.2 - 0.25 * i as f64),
+                        0.26,
+                        0.14,
+                    ),
+                    0.05,
+                );
+            }
+        }
+    }
+    // nose
+    /* TODO No Call L.ell((0, -2.05, -0.38), (0.3, 0.22, 0.2))
+    f.add(L.ell((0, -2.05, -0.38), (0.3, 0.22, 0.2)), k=0.05) */
+    /* TODO No Call L.cone((0, -1.45, 0.25), (0, -1.9, -0.25), 0.36, 0.28)
+    f.add(L.cone((0, -1.45, 0.25), (0, -1.9, -0.25), 0.36, 0.28), k=0.2) */
+    if !fd {
+        /* TODO No Call L.p((-0.5, -2.05, -0.88))
+        f.sub(Tube([L.p((-0.5, -2.05, -0.88)), L.p((-0.22, -2.2, -0.96)), L.p((0, -2.2, -0.78)), L.p((0.22, -2.2, -0.96)), L.p((0.5, -2.05, -0.88))], [0.09] * 5), k=0.04) */
+        /* TODO No Call L.cone((0, -2.25, -0.55), (0, -2.22, -0.8), 0.07)
+        f.sub(L.cone((0, -2.25, -0.55), (0, -2.22, -0.8), 0.07), k=0.03) */
+    }
+    // chin
+    /* TODO No Call L.ell((0, -1.62, -1.1), (0.42, 0.36, 0.26))
+    f.add(L.ell((0, -1.62, -1.1), (0.42, 0.36, 0.26)), k=0.12) */
+    // circlet with a star over the brow
+    let a1 = linspace(-1.3, 1.3, 15).collect::<Vec<_>>();
+    let ps = Vec::new();
+    for a in a1.iter().copied() {
+        /* TODO No Call L.p((0, 0.2, 0.5))
+        p = f.surface_point(L.p((0, 0.2, 0.5)), L.R @ D(math.sin(a), -math.cos(a), 0.55 + 0.1 * math.cos(a)), t_max=3.2) */
+        /* TODO No Compare p is not None
+        if p is not None and np.linalg.norm(p - L.p((0, 0, 0.6))) < 2.7:
+            P.append(p) */
+    }
+    f.add(even(&ps, fp(0.3, 0.45)), 0.05);
+    /* TODO No Call L.p((0, 0.2, 0.5))
+    o = L.p((0, 0.2, 0.5)) */
+    /* TODO No Attribute L.R
+    d = _n(L.R @ D(0, -1, 0.68)) */
+    let p = f.surface_point(V3::splat(o), V3::splat(d), 3.5);
+    /* TODO No Attribute L.R
+    u, v, w = frame(d, L.R[:, 2]) */
+    /* TODO No vec wanted: p is O
+    f.add(Sphere(p, 0.55), k=0.05) */
+    // a plain round gem: rays would print as a cross
+    if fd {
+        /* TODO No float wanted: p is O
+        f.add(Sphere(p + w * 0.05, 0.8), k=0.05) */
+    }
+    for i in 0..cfg.choose(8, 0) {
+        let a = TAU * i as f64 / 8.0 + PI / 2.0;
+        let r = if i % 2 == 0 { 1.15 } else { 0.8 };
+        /* TODO No float wanted: p is O
+        f.add(Cone(p + w * 0.05, p + w * 0.05 + (math.cos(a) * u + math.sin(a) * v) * r, 0.42, 0.2), k=0.04) */
+    }
+    /* TODO No Call L.p((2.05, 0.1, 3.7))
+    CROWN = float(L.p((2.05, 0.1, 3.7))[2] - H) */
+}
+
+/// Broad collar: rows of beads round the neck and a drop on the chest.
+fn collar(cfg: &Cfg, f: &mut Field) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let c = v(-0.05, -0.85, Z0 + 7.45);
+    /* TODO No call D
+    n = _n(D(0, -0.38, 1)) */
+    let (u, vs, us) = frame(V3::splat(ns), UP);
+    let fd = cfg.fdm;
+    for (j, (dz, r)) in [(0.45, 0.4), (-0.2, 0.42), (-0.9, 0.46)].into_iter().enumerate() {
+        let mut ps = Vec::new();
+        for a in linspace(0.0, TAU, 41).collect::<Vec<_>>()[..linspace(0.0, TAU, 41).collect::<Vec<_>>().len() - 1]
+            .to_vec()
+            .iter()
+            .copied()
+        {
+            let p = f.surface_point(c + V3::splat(ns * dz), u * a.cos() + vs * a.sin(), 3.4);
+            ps.push(p.map_or(c + V3::splat(ns * dz) + (u * a.cos() + vs * a.sin()) * 1.9, |p| p));
+        }
+        ps.push(ps[0]);
+        f.add(even(&ps, fp(r * 0.8, 0.5)), 0.06);
+        if !fd {
+            /* TODO No conditional iterable
+            for p in P[::2] if j != 1 else P[1::2]:
+                f.add(Sphere(p + (p - c) / np.linalg.norm(p - c) * 0.12, r * 0.95), k=0.03) */
+        }
+    }
+    /* TODO No call D
+    p = f.surface_point(c - n * 1.5, D(0.0, -1, 0.0), t_max=4) */
+    /* TODO No call Union
+    f.add(Union([Sphere(p - UP * 0.35, 0.72), Cone(p - UP * 0.2, p + UP * 0.8, 0.6, 0.35)], 0.15), k=0.05) */
+    /* TODO No call D
+    f.add(Torus(p - UP * 0.35 + D(0, -0.25, 0), D(0, 1, 0), 0.72, config.fdm_pick(0.25, 0.32)), k=0.04) */
+}
+
+/// Half-raised wing: long primaries fanned from the wrist, secondaries along the forearm, two rows of coverts.
+fn wing(cfg: &Cfg, f: &mut Field, sx: f64) {
+    let fp = |resin, fdm| cfg.pick(resin, fdm);
+    let fd = cfg.fdm;
+    /* TODO No call D
+    m = D(sx, 1, 1) */
+    let p = |x: f64, y: f64, z: f64| v(x, y, Z0 + z) * m;
+    let (ss, e, ws) = (p(1.3, 0.7, 6.4), p(3.3, 2.6, 7.6), p(4.6, 3.1, 10.6));
+    let ts = p(5.6, 3.6, 12.6);
+    // wing plane; made to face forward
+    /* TODO No call D
+    N = _n(np.cross(T - S, D(sx, 0.35, -0.4))) */
+    /* TODO No Subscript N[1]
+    N = N if N[1] < 0 else -N */
+    /* TODO No call Union
+    f.add(Union([Cone(S, E, 1.25, 0.9), Cone(E, W, 0.9, 0.75), Cone(W, T, 0.75, 0.55)], 0.4), k=0.4) */
+    let th = fp(0.33, 0.5);
+    let arm = |t: f64| if t < 0.55 { e + (ws - e) * (t / 0.55) } else { ws + (ts - ws) * ((t - 0.55) / 0.45) };
+    let ns = cfg.choose(12, 8);
+    // flight feathers: the innermost point down and out, the outermost up
+    for i in 0..ns {
+        let t = i as f64 / (ns as f64 - 1.0);
+        let a = (-58.0 + 128.0 * t.powf(0.9)).to_radians();
+        /* TODO No call D
+        d = _n(D(sx * math.cos(a) * 0.93, 0.32 * math.cos(a) + 0.1, math.sin(a))) */
+        let ln = 4.0 + 3.0 * (PI * 1.0_f64.min(0.18 + 0.62 * t)).sin();
+        let b = arm(t) - V3::splat(d * 0.3);
+        let w = fp(0.92, 1.25);
+        let side = V3::splat(n1).cross(V3::splat(d));
+        let off = n1 * (if i % 2 != 0 { 0.09 } else { -0.09 }) * fp(1.6, 1.0);
+        /* TODO No call feather
+        f.add(feather(b + off, b + d * ln + off, w, side, th, sag=0.25, nrm=N, tip=0.42), k=0.03) */
+        if !fd {
+            let q = [0.1, 0.35, 0.6, 0.85]
+                .map(|s: f64| b + V3::splat(off) + V3::splat(d * ln * s) + V3::splat(n1 * (0.25 * 4.0 * s * (1.0 - s))));
+            for g in [1.0, -1.0] {
+                f.add(
+                    Tube::new(
+                        &q.iter().copied().map(|x| x + V3::splat(n1 * g * th * 1.25)).collect::<Vec<_>>(),
+                        &[0.17, 0.16, 0.14, 0.1],
+                        false,
+                    ),
+                    0.06,
+                );
+            }
+        }
+    }
+    // coverts, both faces
+    for (row, (ln, m2, o)) in [(2.9, cfg.choose(10, 6), 0.45), (1.75, cfg.choose(9, 5), 0.72)].into_iter().enumerate() {
+        for i in 0..m2 {
+            let t = (i as f64 + 0.4 * row as f64) / (m2 as f64 - 0.4);
+            let a = (-55.0 + 122.0 * t.powf(0.9)).to_radians();
+            /* TODO No call D
+            d = _n(D(sx * math.cos(a) * 0.93, 0.32 * math.cos(a) + 0.1, math.sin(a))) */
+            let b = arm(t.min(1.0)) - V3::splat(d * 0.25);
+            for g in [1.0, -1.0] {
+                /* TODO No call feather
+                f.add(feather(b + N * g * o, b + d * ln + N * g * (o - 0.22), config.fdm_pick(0.72, 0.95), np.cross(N, d), config.fdm_pick(0.34, 0.45), tip=0.5), k=0.06) */
+            }
+        }
+    }
+}
+
+pub fn build(cfg: &Cfg) -> Result<Built> {
+    const DIAM: f64 = 25.0;
+    const SEED: u64 = 1079;
+    let (_, h, r_top) = base_dims(DIAM);
+    let mut f = Field::new(v(-r, -r, -0.7), v(r, r, 27.0), cfg.vox(0.125));
+    floor(&mut f, r_top);
+    book(cfg, &mut f, v(0.3, 1.0, 1.35), 7.0, 10.2, 8.6, 2.5, 1.0);
+    book(cfg, &mut f, v(0.0, 0.9, 3.55), -13.0, 9.2, 7.9, 2.1, 2.0);
+    book(cfg, &mut f, v(0.1, 0.7, 5.45), 4.0, 8.2, 7.6, 1.9, 3.0);
+    armillary(cfg, &mut f);
+    scroll(cfg, &mut f);
+    candle(cfg, &mut f);
+    body(cfg, &mut f);
+    for sx in [-1.0, 1.0] {
+        wing(cfg, &mut f, sx);
+    }
+    head(cfg, &mut f);
+    collar(cfg, &mut f);
+    /* TODO No name PAW
+    paw(f, PAW, _n(D(-0.75, -0.6, -0.1)), up=_n(PAW - GLOBE), s=0.95) */
+    /* TODO No Attribute f.d
+    f.d -= config.fdm_pick(0.0, 0.03) */
+    /* TODO No solid wanted
+    return finish(f, META['diam']) */
+}
