@@ -534,6 +534,7 @@ HP = {
     "lift_operator": "HP 4 (Commoner)",
     "miller": "HP 4 (Commoner)",
     "sauna_keeper": "HP 4 (Commoner)",
+    "fruit_vendor": "HP 4 (Commoner)",
     "village_chaplain": "HP 9 (Acolyte)",
     "bishop": "HP 27 (Priest)",
     "magistrate": "HP 9 (Noble)",

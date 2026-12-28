@@ -1010,6 +1010,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 
@@ -1990,6 +1991,7 @@ Figures tagged `any` are listed once, at the end.
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Flower Seller | `flower_seller` | npc | M | assigned |
+| Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
