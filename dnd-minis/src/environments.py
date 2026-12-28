@@ -271,6 +271,7 @@ ENVIRONMENTS = {
     "rope_maker": ("assigned", ["coast", "urban"]),
     "flower_seller": ("assigned", ["urban"]),
     "salt_raker": ("assigned", ["coast", "urban"]),
+    "glowcap_barkeep": ("assigned", ["underdark", "urban"]),
     "reed_cutter": ("assigned", ["swamp"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),

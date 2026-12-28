@@ -1840,6 +1840,7 @@ Figures tagged `any` are listed once, at the end.
 | Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
+| Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 
 ## urban
@@ -2009,6 +2010,7 @@ Figures tagged `any` are listed once, at the end.
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
+| Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
