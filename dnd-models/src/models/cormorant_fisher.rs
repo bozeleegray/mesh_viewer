@@ -247,7 +247,8 @@ impl Prim for Torso {
 
 fn on_torso(f: &Field, deg: f64, z: f64) -> Result<(V3, V3)> {
     let a = deg.to_radians();
-    let q = f.surface_point(T.p(v(0.0, 0.0, z)), T.r * v(a.sin(), -a.cos(), 0.0), 4.8).ok_or("no surface here")?;
+    let ray = |reach: f64| f.surface_point(T.p(v(0.0, 0.0, z)), T.r * v(a.sin(), -a.cos(), 0.0), reach);
+    let q = ray(4.8).or_else(|| ray(6.5)).ok_or("no surface here")?; // the thicker skirt for FDM can lie beyond the first reach
     Ok((q, human::grad(f, q)))
 }
 
