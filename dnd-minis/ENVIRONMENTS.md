@@ -95,7 +95,9 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
+| Bone Carver | `bone_carver` | npc | M | assigned |
 | Fish Smoker | `fish_smoker` | npc | M | assigned |
+| Fur Trader | `fur_trader` | npc | M | assigned |
 | Hide Scraper | `hide_scraper` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
 | Kayak Hunter | `kayak_hunter` | npc | M | assigned |
@@ -103,6 +105,7 @@ Figures tagged `any` are listed once, at the end.
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Signal Watcher | `signal_watcher` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
+| Trapper | `trapper` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |
 
 ## astral-plane
@@ -661,9 +664,11 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Bowyer | `bowyer` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lantern Maker | `lantern_maker` | npc | S | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
+| Mushroom Gatherer | `mushroom_gatherer` | npc | S | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -1667,6 +1672,7 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
@@ -1847,6 +1853,7 @@ Figures tagged `any` are listed once, at the end.
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 
 ## urban
 
@@ -1989,6 +1996,7 @@ Figures tagged `any` are listed once, at the end.
 | Alchemist | `alchemist` | npc | S | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
+| Banker | `banker` | npc | M | assigned |
 | Beggar | `beggar` | npc | M | assigned |
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
@@ -2048,6 +2056,7 @@ Figures tagged `any` are listed once, at the end.
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
+| Rice-Wine Brewer | `rice_wine_brewer` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
@@ -2055,6 +2064,7 @@ Figures tagged `any` are listed once, at the end.
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
+| Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |

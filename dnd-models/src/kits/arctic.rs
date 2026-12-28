@@ -1,9 +1,10 @@
 //! Clothes of the arctic people, for Rust figures (Snow-Block Builder, Kayak Hunter, Fish Smoker, Signal Watcher, Hide
-//! Scraper; no Python original): fur trim, coat, boots, sleeves and mittens; a woman's face.
-use crate::geom::{basis, linspace, v, M3, UP, V3};
+//! Scraper, Bone Carver, Fur Trader, Trapper; no Python original): fur trim, coat, hood, boots, sleeves, mittens and hands; a
+//! woman's face; a spring trap.
+use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::folk::{curve, grip, hoop, mix, shoe, two_bone, Gown, Local};
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube};
 use crate::{union, Cfg};
 use std::f64::consts::{PI, TAU};
 
@@ -109,6 +110,99 @@ pub fn mitt(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, thumb: f64) -> Vec<Op>
     ops
 }
 
+/// The sleeve of `sleeve` on an arm whose shoulder, elbow and wrist are known, and the bare end of the forearm (radii r0, r1).
+pub fn sleeve_on(cfg: &Cfg, [sh, e, w]: [V3; 3], (r0, r1): (f64, f64), seed: u64) -> Vec<Op> {
+    let (u, d) = ((e - sh).unit(), (w - e).unit());
+    let cuff = w - d * 0.7;
+    let mut o = vec![add(union![0.4; Sphere(sh, 1.7), Cone(sh, e, 1.6, 1.42), Cone(e, cuff, 1.42, 1.15)], 0.4)];
+    // creases on the inner side of the elbow
+    for (p, a, r) in [(mix(sh, e, 0.6), (u + d * 0.25).unit(), 1.68), (mix(sh, e, 0.84), (u + d * 0.5).unit(), 1.64), (mix(e, w, 0.18), (d + u * 0.5).unit(), 1.6)] {
+        o.push(sub(hoop(p + (mix(sh, w, 0.5) - e).unit() * 0.13, a, r, 0.18), 0.25));
+    }
+    let (p, x) = circle(cuff, basis(d, UP + v(0.1, 0.2, 0.0)), 1.14, 1.14);
+    o.extend(fur(cfg, &p, &x, 0.48, 0.7, d * -0.35, seed));
+    o.push(add(Cone(cuff, w, r0, r1), 0.1));
+    o
+}
+
+/// Hand whose fingers are bent one by one: palm center c, fingers along `fwd`, a left or a right one. fingers: from the
+/// index to the little finger, the bend at each joint in degrees and the length (1; a stump about 0.35). thumb: 0 spread,
+/// 1 laid across the palm.
+#[allow(clippy::too_many_arguments)]
+pub fn hand(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, left: bool, fingers: [(f64, f64); 4], thumb: f64) -> Vec<Op> {
+    let f = fwd.unit();
+    let pn = palm.perp(f);
+    let sd = pn.cross(f) * if left { -1.0 } else { 1.0 }; // away from the thumb
+    let r = cfg.pick(0.27, 0.42) * s;
+    let mut o = vec![add(Ellipsoid(c, v(0.88, 0.42, 0.95) * s, M3([sd, pn, f])), 0.18 * s)];
+    for (i, (bend, long)) in fingers.into_iter().enumerate() {
+        let x = -0.63 + 0.42 * i as f64;
+        let mut p = c + sd * (x * s) + f * (0.72 * s);
+        let d = (f + sd * (0.22 * x)).unit();
+        o.push(add(Sphere(p, 1.15 * r), 0.05));
+        let mut a = 0.0f64;
+        for l in [0.68, 0.55, 0.44] {
+            a += bend.to_radians();
+            let q = p + (d * a.cos() + pn * a.sin()) * (l * long * s * if i == 3 { 0.85 } else { 1.0 });
+            o.push(add(Cone(p, q, r, 0.95 * r), 0.04));
+            p = q;
+        }
+    }
+    let a = c - sd * (0.62 * s) - f * (0.3 * s);
+    let b = a - sd * ((0.5 - 0.35 * thumb) * s) + f * (0.6 * s) + pn * ((0.25 + 0.45 * thumb) * s);
+    o.push(add(Cone(a, b, 0.36 * s, 0.3 * s), 0.12));
+    o.push(add(Cone(b, b + (f * (1.0 - 0.6 * thumb) + pn * 0.3 + sd * (1.2 * thumb)).unit() * (0.62 * s), 0.3 * s, r), 0.05));
+    o
+}
+
+/// Hood drawn over the head l, cut off in front of the ears, with fur round the opening.
+pub fn hood(cfg: &Cfg, l: &Local, seed: u64) -> Vec<Op> {
+    let l = *l;
+    let bag = union![0.8; l.ell([0.0, 0.55, 0.35], [2.55, 2.45, 2.6]), l.sphere([0.0, 1.5, 2.0], 1.1), l.ell([0.0, 0.9, -1.8], [2.2, 1.9, 1.5])];
+    let (lo, hi) = bag.bbox();
+    let mut o = vec![add(Func(move |p: V3| smax(bag.at(p), (l.c + l.r * v(0.0, -0.95 * l.s, 0.0) - p).dot(l.r.0[1]), 0.3), lo, hi), 0.12)];
+    let m = l.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
+    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.35 * l.s, 2.58 * l.s);
+    o.extend(fur(cfg, &p, &x, 0.52, 0.9, l.dir(0.0, -1.0, 0.0) * 0.4, seed));
+    o
+}
+
+/// Relief of a coat of fur, 0 to 1: locks w wide and `len` long that lie along v (u: across them).
+pub fn locks(u: f64, v: f64, w: f64, len: f64) -> f64 {
+    let i = (u / w).floor();
+    let x = 2.0 * (u / w - i) - 1.0;
+    (v / len + 0.618 * i + 0.2 * x * x).rem_euclid(1.0) * (1.0 - x * x)
+}
+
+/// Iron spring trap in the frame l (origin on the ground, the springs at both ends of x), jaws of radius r: spread flat round
+/// the plate, or shut and upright.
+pub fn trap(cfg: &Cfg, l: &Local, r: f64, open: bool) -> Vec<Op> {
+    let t = cfg.pick(0.36, 0.5);
+    let mut o = vec![
+        add(l.cone([-r - 1.3, 0.0, 0.3], [r + 1.3, 0.0, 0.3], t + 0.08, t + 0.08), 0.06),
+        add(l.cone([0.0, -r, 0.3], [0.0, r, 0.3], t, t), 0.06),
+        add(l.ell([0.0, 0.0, 0.62], [0.85, 0.85, cfg.pick(0.32, 0.42)]), 0.05),
+    ];
+    for s in [-1.0, 1.0] {
+        // leaf spring, pressed down or sprung up against the jaws
+        let up = if open { 0.55 } else { 1.3 };
+        o.push(add(l.tube(&[[s * (r - 0.1), 0.0, up], [s * (r + 0.8), 0.0, up + 0.25], [s * (r + 1.45), 0.0, 0.4]], &[t]), 0.06));
+        let lean = if open { 84.0 } else { cfg.pick(5.0, 8.0) };
+        let m = l.r * rot(s * lean, 0.0, 0.0);
+        let q = |a: f64, k: f64| l.p(0.0, 0.0, 0.5) + m * v(k * a.sin(), 0.0, k * a.cos());
+        o.push(add(Tube::new(&linspace(-PI / 2.0, PI / 2.0, 17).map(|a| q(a, r)).collect::<Vec<_>>(), &[t; 17], true), 0.05));
+        // teeth, those of one jaw between those of the other
+        let n = cfg.choose(6, 3);
+        for i in 0..n {
+            let a = -1.15 + 2.3 * (i as f64 + 0.25 + if s > 0.0 { 0.5 } else { 0.0 }) / n as f64;
+            let p = q(a, r);
+            let e = if open { p + l.dir(0.0, 0.0, 1.0) * 0.95 } else { q(a, r - 1.0) };
+            o.push(add(Cone(p, e, t, cfg.tip(0.14)), 0.04));
+        }
+    }
+    o
+}
+
 /// Fur-trimmed sleeve from the shoulder sh, and the hand (or a mitten) round a rod of radius rh at c. s: -1 right, +1 left;
 /// the thumb lies toward `axis` * s. `pole`: where the elbow points.
 #[allow(clippy::too_many_arguments)]
@@ -122,17 +216,8 @@ pub fn sleeve(cfg: &Cfg, s: f64, sh: V3, c: V3, axis: V3, rh: f64, pole: V3, mit
         (e, w) = two_bone(sh, c - f * 1.2 + out * (rh + 0.3), 4.5, 4.2, pole);
         f = (w - e).unit();
     }
-    let (u, d) = ((e - sh).unit(), (w - e).unit());
-    let cuff = w - d * 0.7;
-    let mut o = vec![add(union![0.4; Sphere(sh, 1.7), Cone(sh, e, 1.6, 1.42), Cone(e, cuff, 1.42, 1.15)], 0.4)];
-    // creases on the inner side of the elbow
-    for (p, a, r) in [(mix(sh, e, 0.6), (u + d * 0.25).unit(), 1.68), (mix(sh, e, 0.84), (u + d * 0.5).unit(), 1.64), (mix(e, w, 0.18), (d + u * 0.5).unit(), 1.6)] {
-        o.push(sub(hoop(p + (mix(sh, w, 0.5) - e).unit() * 0.13, a, r, 0.18), 0.25));
-    }
-    let (p, x) = circle(cuff, basis(d, UP + v(0.1, 0.2, 0.0)), 1.14, 1.14);
-    o.extend(fur(cfg, &p, &x, 0.48, 0.7, d * -0.35, seed));
     let (r0, r1) = if mitten { (0.9, 0.85) } else { (0.72, 0.6) };
-    o.push(add(Cone(cuff, w, r0, r1), 0.1));
+    let mut o = sleeve_on(cfg, [sh, e, w], (r0, r1), seed);
     o.push(add(Cone(w, c + out * (rh + 0.4) - f.perp(axis) * 0.2, r1, r1 - 0.05), 0.2));
     o.extend(if mitten { mitt(cfg, c, axis, out, rh, s) } else { grip(cfg, c, axis, out, rh, 1.08, s) });
     o

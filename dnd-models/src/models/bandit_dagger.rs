@@ -141,32 +141,6 @@ fn hood_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, Vec<Op>) {
     (ops, det)
 }
 
-/// Soft folds radiating back from the face opening over the crown and down the sides. Traced on the
-/// built hood surface (outermost crossing), so each groove has an even shallow depth along its length
-/// instead of tunnelling in and out of the cloth. Resin only: they would thin the hood below the FDM
-/// minimum beside the opening.
-fn hood_folds(cfg: &Cfg, f: &mut Field, jt: &Joints) {
-    if cfg.fdm {
-        return;
-    }
-    let (s, rr) = (jt.hs, jt.rh);
-    let cc = jt.head + rr * (v(0.0, 0.45, 0.15) * s);
-    for a in [-72.0_f64, -46.0, -20.0, 8.0, 34.0, 60.0] {
-        let ar = a.to_radians();
-        let mut pts = Vec::new();
-        for u in linspace(0.28, 1.0, 5) {
-            let dl = v(ar.sin() * 0.95, -0.6 + 1.25 * u, ar.cos() * 0.95);
-            if let Some(q) = f.surface_point(cc, rr * dl, 5.0 * s) {
-                pts.push(q + rr * dl.unit() * 0.03);
-            }
-        }
-        for (i, (p0, p1)) in pts.windows(2).map(|w| (w[0], w[1])).enumerate() {
-            let r = (0.12 - 0.02 * i as f64) * s;
-            f.sub(Cone(p0, p1, r, (r - 0.02 * s).max(0.05 * s)), 0.1 * s);
-        }
-    }
-}
-
 fn jerkin_details(cfg: &Cfg, f: &mut Field, jt: &Joints) {
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
@@ -349,7 +323,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.apply_each(&md);
     f.apply_each(&hood);
     f.apply_each(&hood_det);
-    hood_folds(cfg, &mut f, &jt);
+    bandit::hood_folds(cfg, &mut f, &jt);
     bandit::garment_details(cfg, &mut f, &jt, true, 4);
     jerkin_details(cfg, &mut f, &jt);
     f.apply_each(&fb_r);

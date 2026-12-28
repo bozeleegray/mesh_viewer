@@ -405,3 +405,37 @@ pub fn pebbles(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut 
     union(&out)
 }
 
+/// Ellipsoid with the half-axes r round c.
+pub fn egg(cfg: &Cfg, c: V3, r: V3) -> Manifold {
+    sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(c[0], c[1], c[2])
+}
+
+/// Ball of radius r at the distance l from c in the direction d.
+pub fn at_dir(cfg: &Cfg, c: V3, d: V3, l: f64, r: f64) -> Manifold {
+    let p = c + d.unit() * l;
+    sphere(r, cfg.seg(12)).translate(p[0], p[1], p[2])
+}
+
+/// Gull facing -X and looking down, its feet on a ridge along X at the origin.
+pub fn gull(cfg: &Cfg) -> Manifold {
+    let e = |c: [f64; 3], r: [f64; 3]| egg(cfg, V3(c), V3(r));
+    let tip = cfg.pick(0.32, 0.5);
+    let head = v(-1.9, 0.0, 2.3);
+    let mut parts = vec![
+        hull(&[e([1.0, 0.0, 1.9], [2.4, 1.5, 1.45]), e([3.2, 0.0, 2.1], [1.2, 0.9, 0.8])]),
+        // tail
+        hull(&[e([3.0, 0.0, 2.1], [1.0, 0.8, 0.6]), e([4.8, 0.6, 2.2], [0.6, 0.5, 0.5]), e([4.8, -0.6, 2.2], [0.6, 0.5, 0.5])]),
+        // neck, head and beak
+        hull(&[e([-0.3, 0.0, 2.4], [1.15, 1.15, 1.15]), egg(cfg, head, V3::splat(1.05))]),
+        hull(&[e([-2.4, 0.0, 1.9], [0.6, 0.5, 0.55]), e([-3.1, 0.0, 0.7], [tip, tip, tip])]),
+    ];
+    for s in [-1.0, 1.0] {
+        // folded wing with its points over the tail, and a leg
+        parts.push(hull(&[e([0.6, s * 1.25, 2.2], [1.6, 0.55, 1.0]), e([4.0, s * 0.75, 2.6], [0.8, 0.5, 0.5])]));
+        parts.push(cone(0.8, s * 0.65, -0.8, cfg.pick(0.5, 0.6), cfg.pick(0.5, 0.6), 2.0, cfg.seg(16)));
+        if !cfg.fdm {
+            parts.push(at_dir(cfg, head, v(-0.5, s * 0.75, 0.43), 0.95, 0.3));
+        }
+    }
+    union(&parts)
+}
