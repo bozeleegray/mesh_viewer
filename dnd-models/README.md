@@ -64,6 +64,10 @@ Start with the tool; for figures it does the mechanical part of each step:
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
 
+   A missing limb can be less than 1 % of a figure with a large base. The program also lists the places where the two
+   surfaces are more than 0.25 mm apart ("far apart"), and so does `port.py check`. They do not fail the check: look at
+   each one, and correct it or say in the pull request why it differs.
+
    Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
    file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
