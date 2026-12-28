@@ -587,6 +587,7 @@ HP = {
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",
     "spider_priestess": "HP 27 (Priest)",
+    "vizier": "HP 9 (Noble)",
     "playwright": "HP 4 (Commoner)",
     "coachman": "HP 4 (Commoner)",
     "dressmaker": "HP 4 (Commoner)",

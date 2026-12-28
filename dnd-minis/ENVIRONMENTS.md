@@ -412,6 +412,7 @@ Figures tagged `any` are listed once, at the end.
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Vizier | `vizier` | npc | M | assigned |
 | Water Carrier | `water_carrier` | npc | M | assigned |
 
 ## ethereal-plane
@@ -2076,6 +2077,7 @@ Figures tagged `any` are listed once, at the end.
 | Village Child | `child` | npc | S | assigned |
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
+| Vizier | `vizier` | npc | M | assigned |
 | Water Carrier | `water_carrier` | npc | M | assigned |
 | Weaver | `weaver` | npc | M | assigned |
 

@@ -294,6 +294,7 @@ ENVIRONMENTS = {
     "hedge_witch": ("assigned", ["swamp"]),
     "drow_tutor": ("assigned", ["underdark", "urban"]),
     "spider_priestess": ("assigned", ["underdark", "urban", "temple"]),
+    "vizier": ("assigned", ["desert", "urban"]),
     "playwright": ("assigned", ["urban"]),
     "coachman": ("assigned", ["urban"]),
     "dressmaker": ("assigned", ["urban"]),
