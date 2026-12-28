@@ -51,7 +51,15 @@ Start with the tool; for figures it does the mechanical part of each step:
    expression (`tracetypes.py`), `py2rs_human.py` knows posed people, `py2rs.py` goes by the text alone. The draft with the
    fewest TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has, with their defaults: add a line
    when you port one. Where `py2rs.py` guesses the types of a helper's parameters wrong, give them:
-   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Heroes are ported by hand.
+
+   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`), with all the
+   buildings in it. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
+   them with the helpers they reach: one that several buildings use goes to `src/kits/`, to `draft_KIT.rs` if that kit exists.
+   It leaves out helpers that a kit has under the same name; the compiler says where their parameters differ. Add a line
+   to its table `KIT` for those. Look at three things the compiler does not see: numbers in `KIT` that are defaults of the Python function,
+   a variable that an inner scope declares again, and whether `village/buildings.py` wraps the building in `filled(...)`
+   (the draft always does).
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
    use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
    that would go; `--keep-used` keeps those, with all they use. It also deletes the model's pictures in `dnd-minis/previews/`,
@@ -123,6 +131,9 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `ud_kit.py` with `filled`; shared parts of the other `ud_*.py` files | `kits::underdark` (`filled` closes sealed hollows); `kits::deepworks` (slab houses, rivets, `on_side`), `kits::cavern` (flags, niches, casks, cocoons, cables) |
+| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, thatch, corbels, serpents, masks) |
+| `round_pile`, `plank_platform` of `stilts.py` | `kits::village_props` |
 | `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
