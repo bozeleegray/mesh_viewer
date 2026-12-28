@@ -29,7 +29,7 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md` and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+3. Run the checks in `CLAUDE.md` (Claude cloud sessions build no models, see there) and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
    commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
@@ -40,7 +40,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 
     python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
     python3 dnd-models/port.py reduce KEY     # shortens the Python file (--keep-used: keeps the helpers other files import)
-    python3 dnd-models/port.py check KEY ...  # step 4 and 5
+    python3 dnd-models/port.py check KEY ...  # step 4 and 5; not in Claude cloud sessions
 
 1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
    translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work

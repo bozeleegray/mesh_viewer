@@ -11,9 +11,14 @@ import io
 import multiprocessing as mp
 import os
 
-import numpy as np
 import sys
 import time
+
+import cloud  # noqa: E402
+if __name__ == "__main__":
+    cloud.no_builds()  # before the packages below are asked for
+
+import numpy as np
 
 import creatures as C
 from detailkit import config

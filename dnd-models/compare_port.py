@@ -102,6 +102,9 @@ def main():
     p.add_argument("--draft", action="store_true")
     p.add_argument("--fdm", action="store_true")
     a = p.parse_args()
+    sys.path.insert(0, os.path.join(ROOT, "dnd-minis", "src"))
+    import cloud
+    cloud.no_builds()
     import numpy as np
     from manifold3d import Manifold, Mesh
     with tempfile.TemporaryDirectory() as tmp:

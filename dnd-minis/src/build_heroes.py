@@ -21,6 +21,7 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import cloud  # noqa: E402
 import embedded  # noqa: E402
 from detailkit import config  # noqa: E402
 from heroes.roster import CLASSES, RACES  # noqa: E402
@@ -62,6 +63,7 @@ def load(key):
 
 
 def build_one(key, quality="print", fdm=False, render=True, keep_stl=False, seed=None):
+    cloud.no_builds()
     from detailkit.bases import base_dims
     from detailkit.engrave import DEPTH as ENGRAVE_DEPTH, engrave
     from detailkit.render4 import image_sheet, render_views
@@ -165,6 +167,7 @@ def main(argv=None):
     if a.list:
         print("\n".join(keys or available()))
         return 0
+    cloud.no_builds()
     jobs = [(k, a.quality, a.fdm, not a.no_render, a.keep_stl) for k in keys]
     failed = []
     if a.jobs > 1 and len(jobs) > 1:
