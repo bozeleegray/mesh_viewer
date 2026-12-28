@@ -24,7 +24,7 @@ ETH_SACRED = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/eth_sacred.py",
 #  "items": [
-#   {"id": "village:eth_spirit_well", "name": "Spirit Well", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/eth_spirit_well.jpg", "function": "spirit_well",
+#   {"id": "village:eth_spirit_well", "name": "Spirit Well", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "spirit_well",
 #    "tags": {
 #     "environment": ["astral-plane", "ethereal-plane"],
 #     "set": ["ethereal"]}}

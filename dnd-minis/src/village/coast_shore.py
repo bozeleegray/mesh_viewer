@@ -60,7 +60,7 @@ COAST_SHORE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/coast_shore.py",
 #  "items": [
-#   {"id": "village:coast_sea_shrine", "name": "Sea Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_sea_shrine.jpg", "function": "coast_sea_shrine",
+#   {"id": "village:coast_sea_shrine", "name": "Sea Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_sea_shrine",
 #    "tags": {
 #     "environment": ["coast", "temple"],
 #     "set": ["coastal"]}},

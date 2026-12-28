@@ -37,7 +37,7 @@ SWAMP_WITCH = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_witch.py",
 #  "items": [
-#   {"id": "village:swamp_witch_hut", "name": "Crooked Witch's Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_witch_hut.jpg", "function": "swamp_witch_hut",
+#   {"id": "village:swamp_witch_hut", "name": "Crooked Witch's Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "swamp_witch_hut",
 #    "tags": {
 #     "environment": ["swamp"],
 #     "set": ["swamp"]}}

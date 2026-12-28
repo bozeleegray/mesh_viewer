@@ -55,7 +55,7 @@ COAST_YARD = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/coast_yard.py",
 #  "items": [
-#   {"id": "village:coast_boathouse", "name": "Boathouse", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_boathouse.jpg", "function": "coast_boathouse",
+#   {"id": "village:coast_boathouse", "name": "Boathouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "coast_boathouse",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
@@ -63,7 +63,7 @@ COAST_YARD = {
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_shipwright", "name": "Shipwright's Slipway", "kind": "building", "grid_w": 4, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_shipwright.jpg", "function": "coast_shipwright",
+#   {"id": "village:coast_shipwright", "name": "Shipwright's Slipway", "kind": "building", "grid_w": 4, "grid_h": 2, "function": "coast_shipwright",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}}

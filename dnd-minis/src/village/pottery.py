@@ -29,7 +29,7 @@ POTTERY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/pottery.py",
 #  "items": [
-#   {"id": "village:rustic_pottery", "name": "Pottery and Kiln", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_pottery.jpg", "function": "pottery",
+#   {"id": "village:rustic_pottery", "name": "Pottery and Kiln", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "pottery",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

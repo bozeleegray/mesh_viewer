@@ -60,15 +60,15 @@ SWAMP_WATER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_water.py",
 #  "items": [
-#   {"id": "village:swamp_apothecary", "name": "Swamp Herbalist", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_apothecary.jpg", "function": "swamp_apothecary",
+#   {"id": "village:swamp_apothecary", "name": "Swamp Herbalist", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "swamp_apothecary",
 #    "tags": {
 #     "environment": ["swamp"],
 #     "set": ["swamp"]}},
-#   {"id": "village:swamp_raft_house", "name": "Floating Raft House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_raft_house.jpg", "function": "raft_house",
+#   {"id": "village:swamp_raft_house", "name": "Floating Raft House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "raft_house",
 #    "tags": {
 #     "environment": ["swamp"],
 #     "set": ["swamp"]}},
-#   {"id": "village:swamp_sunken_shrine", "name": "Sunken Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_sunken_shrine.jpg", "function": "sunken_shrine",
+#   {"id": "village:swamp_sunken_shrine", "name": "Sunken Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "sunken_shrine",
 #    "tags": {
 #     "environment": ["swamp", "temple"],
 #     "set": ["swamp"]}}

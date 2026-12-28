@@ -26,7 +26,7 @@ BUTCHER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/butcher.py",
 #  "items": [
-#   {"id": "village:rustic_butcher", "name": "Butcher's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_butcher.jpg", "function": "butcher",
+#   {"id": "village:rustic_butcher", "name": "Butcher's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "butcher",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

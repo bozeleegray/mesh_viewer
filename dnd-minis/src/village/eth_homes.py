@@ -44,15 +44,15 @@ ETH_HOMES = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/eth_homes.py",
 #  "items": [
-#   {"id": "village:eth_fading_manor", "name": "Fading Manor", "kind": "building", "grid_w": 3, "grid_h": 3, "preview": "dnd-minis/previews/village/eth_fading_manor.jpg", "function": "fading_manor",
+#   {"id": "village:eth_fading_manor", "name": "Fading Manor", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "fading_manor",
 #    "tags": {
 #     "environment": ["astral-plane", "ethereal-plane"],
 #     "set": ["ethereal"]}},
-#   {"id": "village:eth_mist_cottage", "name": "Mist Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/eth_mist_cottage.jpg", "function": "mist_cottage",
+#   {"id": "village:eth_mist_cottage", "name": "Mist Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "mist_cottage",
 #    "tags": {
 #     "environment": ["astral-plane", "ethereal-plane"],
 #     "set": ["ethereal"]}},
-#   {"id": "village:eth_veil_house", "name": "Veil-Weaver's House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/eth_veil_house.jpg", "function": "veil_house",
+#   {"id": "village:eth_veil_house", "name": "Veil-Weaver's House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "veil_house",
 #    "tags": {
 #     "environment": ["astral-plane", "ethereal-plane"],
 #     "set": ["ethereal"]}}

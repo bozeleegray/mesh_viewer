@@ -26,7 +26,7 @@ TANNERY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/tannery.py",
 #  "items": [
-#   {"id": "village:rustic_tannery", "name": "Tannery", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/rustic_tannery.jpg", "function": "tannery",
+#   {"id": "village:rustic_tannery", "name": "Tannery", "kind": "building", "grid_w": 2, "grid_h": 3, "function": "tannery",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

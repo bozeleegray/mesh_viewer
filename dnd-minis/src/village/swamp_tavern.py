@@ -36,7 +36,7 @@ SWAMP_TAVERN = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_tavern.py",
 #  "items": [
-#   {"id": "village:swamp_tavern", "name": "Leaning Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/swamp_tavern.jpg", "function": "swamp_tavern",
+#   {"id": "village:swamp_tavern", "name": "Leaning Tavern", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "swamp_tavern",
 #    "tags": {
 #     "environment": ["swamp"],
 #     "set": ["swamp"]}}

@@ -25,7 +25,7 @@ CARPENTER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/carpenter.py",
 #  "items": [
-#   {"id": "village:rustic_carpenter", "name": "Carpenter's Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_carpenter.jpg", "function": "carpenter",
+#   {"id": "village:rustic_carpenter", "name": "Carpenter's Workshop", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "carpenter",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

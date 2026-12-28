@@ -27,7 +27,7 @@ FARMYARD = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/farmyard.py",
 #  "items": [
-#   {"id": "village:rustic_farmyard", "name": "Coop and Pigsty", "kind": "building", "grid_w": 2, "grid_h": 1, "preview": "dnd-minis/previews/village/rustic_farmyard.jpg", "function": "farmyard",
+#   {"id": "village:rustic_farmyard", "name": "Coop and Pigsty", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "farmyard",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

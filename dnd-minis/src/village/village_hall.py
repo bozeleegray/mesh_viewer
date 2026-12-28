@@ -25,7 +25,7 @@ VILLAGE_HALL = {"rustic_village_hall": ("Village Hall", (3, 2), village_hall)}
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/village_hall.py",
 #  "items": [
-#   {"id": "village:rustic_village_hall", "name": "Village Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_village_hall.jpg", "function": "village_hall",
+#   {"id": "village:rustic_village_hall", "name": "Village Hall", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "village_hall",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

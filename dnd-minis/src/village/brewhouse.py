@@ -29,7 +29,7 @@ BREWHOUSE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/brewhouse.py",
 #  "items": [
-#   {"id": "village:rustic_brewhouse", "name": "Brewhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_brewhouse.jpg", "function": "brewhouse",
+#   {"id": "village:rustic_brewhouse", "name": "Brewhouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "brewhouse",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

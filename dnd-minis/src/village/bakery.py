@@ -25,7 +25,7 @@ BAKERY = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/bakery.py",
 #  "items": [
-#   {"id": "village:rustic_bakery", "name": "Bakery", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_bakery.jpg", "function": "bakery",
+#   {"id": "village:rustic_bakery", "name": "Bakery", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "bakery",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

@@ -28,7 +28,7 @@ COOPER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/cooper.py",
 #  "items": [
-#   {"id": "village:rustic_cooper", "name": "Cooper's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_cooper.jpg", "function": "cooper",
+#   {"id": "village:rustic_cooper", "name": "Cooper's Shop", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "cooper",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

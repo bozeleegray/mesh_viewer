@@ -38,11 +38,11 @@ COAST_ROCKS = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/coast_rocks.py",
 #  "items": [
-#   {"id": "village:coast_breakwater", "name": "Breakwater Light", "kind": "building", "grid_w": 3, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_breakwater.jpg", "function": "coast_breakwater",
+#   {"id": "village:coast_breakwater", "name": "Breakwater Light", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "coast_breakwater",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_smugglers_cave", "name": "Smugglers' Cave", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_smugglers_cave.jpg", "function": "coast_smugglers_cave",
+#   {"id": "village:coast_smugglers_cave", "name": "Smugglers' Cave", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_smugglers_cave",
 #    "tags": {
 #     "environment": ["caves", "coast"],
 #     "set": ["coastal"]}}

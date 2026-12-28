@@ -26,7 +26,7 @@ WEAVER = {"rustic_weaver": ("Weaver's Cottage", (2, 2), weaver)}
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/weaver.py",
 #  "items": [
-#   {"id": "village:rustic_weaver", "name": "Weaver's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_weaver.jpg", "function": "weaver",
+#   {"id": "village:rustic_weaver", "name": "Weaver's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "weaver",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}

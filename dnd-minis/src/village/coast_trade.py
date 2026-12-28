@@ -61,15 +61,15 @@ COAST_TRADE = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/coast_trade.py",
 #  "items": [
-#   {"id": "village:coast_chandlery", "name": "Chandlery", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_chandlery.jpg", "function": "coast_chandlery",
+#   {"id": "village:coast_chandlery", "name": "Chandlery", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_chandlery",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_customs_house", "name": "Customs House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_customs_house.jpg", "function": "coast_customs_house",
+#   {"id": "village:coast_customs_house", "name": "Customs House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_customs_house",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_ropewalk", "name": "Ropewalk", "kind": "building", "grid_w": 4, "grid_h": 1, "preview": "dnd-minis/previews/village/coast_ropewalk.jpg", "function": "coast_ropewalk",
+#   {"id": "village:coast_ropewalk", "name": "Ropewalk", "kind": "building", "grid_w": 4, "grid_h": 1, "function": "coast_ropewalk",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}}

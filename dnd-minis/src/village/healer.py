@@ -29,7 +29,7 @@ HEALER = {
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/healer.py",
 #  "items": [
-#   {"id": "village:rustic_apothecary", "name": "Healer's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/rustic_apothecary.jpg", "function": "healer",
+#   {"id": "village:rustic_apothecary", "name": "Healer's Cottage", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "healer",
 #    "tags": {
 #     "environment": ["urban"],
 #     "set": ["rustic"]}}
