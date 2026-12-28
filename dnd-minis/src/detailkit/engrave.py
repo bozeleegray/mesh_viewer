@@ -563,6 +563,7 @@ HP = {
     "ship_chandler": "HP 4 (Commoner)",
     "dockhand": "HP 4 (Commoner)",
     "rope_maker": "HP 4 (Commoner)",
+    "smuggler": "HP 11 (Bandit)",
     "flower_seller": "HP 4 (Commoner)",
     "salt_raker": "HP 4 (Commoner)",
     "dairymaid": "HP 4 (Commoner)",
