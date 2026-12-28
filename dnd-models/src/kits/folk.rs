@@ -421,6 +421,37 @@ pub fn mouse(cfg: &Cfg, l: &Local, tail: &[[f64; 3]]) -> Vec<Op> {
     o
 }
 
+/// Gull that has settled on something, head up. Origin at its feet, it faces -y. The beak is wide open, or shut with its tip
+/// at (0, -3.05, 2.2).
+pub fn gull(cfg: &Cfg, l: &Local, open: bool) -> Vec<Op> {
+    let mut o = vec![
+        add(union![0.5; l.ell_r([0.0, 0.1, 0.55], [1.1, 1.75, 1.0], rot(-10.0, 0.0, 0.0)), l.cone([0.0, -0.95, 0.95], [0.0, -1.3, 2.1], 0.72, 0.6)], 0.12),
+        add(l.ell([0.0, -1.45, 2.4], [0.68, 0.8, 0.66]), 0.12),
+        // tail
+        add(l.ell_r([0.0, 2.2, 0.75], [0.62, 1.1, cfg.pick(0.3, 0.45)], rot(8.0, 0.0, 0.0)), 0.15),
+    ];
+    if open {
+        o.push(add(l.cone([0.0, -1.95, 2.55], [0.0, -3.0, 3.0], 0.36, cfg.pick(0.25, 0.42)), 0.06));
+        o.push(add(l.sphere([0.0, -3.08, 2.86], cfg.pick(0.24, 0.42)), 0.05));
+        o.push(add(l.cone([0.0, -1.95, 2.2], [0.0, -2.75, 1.85], 0.33, cfg.pick(0.25, 0.42)), 0.06));
+    } else {
+        o.push(add(l.cone([0.0, -1.95, 2.4], [0.0, -2.95, 2.3], 0.4, cfg.pick(0.28, 0.42)), 0.06));
+        o.push(add(l.sphere([0.0, -3.0, 2.15], cfg.pick(0.24, 0.42)), 0.05));
+    }
+    for s in [-1.0, 1.0] {
+        // folded wings, tips crossed over the tail
+        o.push(add(l.ell_r([s * 0.92, 0.35, 0.8], [0.42, 1.55, 0.72], rot(-6.0, 0.0, s * 9.0)), 0.06));
+        o.push(add(l.cone([s * 0.75, 1.2, 1.05], [s * 0.28, 2.9, 1.2], 0.42, cfg.pick(0.27, 0.45)), 0.08));
+        if !cfg.fdm {
+            for z in [0.45, 0.85] {
+                o.push(sub(l.tube(&[[s * 1.33, -0.2, z], [s * 1.36, 0.6, z + 0.05], [s * 1.05, 1.5, z + 0.25]], &[0.09]), 0.04));
+            }
+        }
+        o.push(add(l.sphere([s * 0.56, -1.72, 2.6], cfg.pick(0.17, 0.26)), 0.02));
+    }
+    o
+}
+
 /// Closed book: frame with x across, y along the spine side (spine at -x), z through the pages; half sizes.
 pub fn book(cfg: &Cfg, l: &Local, e: [f64; 3]) -> Vec<Op> {
     let t = cfg.pick(0.2, 0.34);
