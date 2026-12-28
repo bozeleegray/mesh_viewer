@@ -60,18 +60,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         o.push(add(Cone(a, b.p(s * 1.3, 0.0, 5.0), 0.9, 1.1), 0.1));
         o.extend(shoe(a, f, 0.9));
     }
-    // cloak over the shoulders: open at the front, falling to the calf, hanging from a shoulder clasp
-    let cloak = Gown {
-        rows: vec![[9.0, 3.5, 3.05, 0.0, 0.0], [12.0, 3.35, 2.95, 0.0, 0.0], [14.6, 3.3, 2.6, 0.0, 0.1], [16.6, 2.4, 1.85, 0.0, 0.2], [17.7, 1.6, 1.25, 0.0, 0.25]],
-        folds: |a: f64, z: f64| ((13.0 - z) / 5.0).clamp(0.0, 1.0) * 0.18 * (5.0 * a + 0.4).cos(),
-        frame: t,
-    };
-    let front = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
-        (q[0].abs() - interp(q[2], &[(9.0, 1.3), (14.6, 0.9), (17.7, 0.4)])).max(-q[1] - 1.2)
-    }, t.0 - v(6.0, 6.0, 0.0), t.0 + v(6.0, 6.0, 20.0));
-    // o.push(add(Clip(cloak, front, 0.12), 0.05));
-    // clasp: a round brooch on the breastbone, and the cloak's edge curving down
+    // clasp: a round brooch on the breastbone
     o.push(add(Sphere(t.p(0.0, -1.5, 16.2), cfg.pick(0.34, 0.5)), 0.08));
     o
 }

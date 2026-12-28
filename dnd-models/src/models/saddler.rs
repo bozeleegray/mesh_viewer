@@ -72,7 +72,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let pel = jt.pelvis;
     f.add(Cone(pel + v(0.0, 0.2, -0.6), v(0.0, 1.0, g + 6.0), 2.8 * s, 3.6), 0.4);
     // leather apron over the front of the skirt, tied at the waist
-    let up = rp * UP;
     f.add(Cuboid(pel + rp * v(0.0, -2.9, -3.2) * s, v(1.9, 0.18, 3.2), 0.1, rp), 0.1);
     f.floor(h0 - 0.6);
     f.within(r_top - 0.25);

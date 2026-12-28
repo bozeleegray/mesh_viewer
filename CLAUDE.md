@@ -41,7 +41,8 @@ with a message there. Do not work around it (unset the variable, call `build()` 
 crate). Instead:
 
 - `cargo check -p dnd-models` after changing a model. Not `--release`: that compiles every model with optimization.
-- `cargo test -p dnd-models` only after changing the kernel or a kit; it skips the tests that build every model.
+- `cargo test -p dnd-models --lib` only after changing the kernel or a kit; it skips the tests that build every model.
+  Without `--lib`, cargo compiles the crate twice at once, which needs more memory than a cloud session has.
 - `tools/embed_tags.sh`, `port.py draft` and `port.py reduce` work as before. `draft` runs the Python original at draft
   quality to learn its types; that is the one exception.
 - State in the pull request that the model was not built, and list the commands under "Checks" that are still to be run on
