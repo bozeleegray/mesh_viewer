@@ -167,12 +167,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
 | a woman's head in a kerchief knotted under the chin, for Rust figures (Salt Raker, Reed Cutter) | `kits::folk::kerchief_head` |
 | a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
+| a woman's face with its own brows, nose and mouth, for Rust figures (Dairymaid, Toll Collector) | `kits::faces::woman` |
 | a garment or plate of even thickness from a `Gown`, open where a function says so, for Rust figures (Longhouse Chief, Armorer) | `kits::folk::shell` |
 | places for fur or scales spread over a field that do not depend on the order of mesh vertices (Krampus) | `kits::monster::num::scattered` |
 | fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
 | a fur-trimmed coat in layers, boots, sleeves with a hand or mitten round a rod, a woman's face with open or squeezed eyes, for Rust figures (Fish Smoker, Signal Watcher, Hide Scraper) | `kits::arctic`: `coat`, `hem_fur`, `boot_leg`, `sleeve`, `mitt`, `woman` |
 | a leg with stocking or boot, an arm that holds a rod, a ruffled sleeve, a mouth open in speech, eyebrows, combed hair, a garment open in front, for Rust figures (Playwright, Coachman, Dressmaker) | `kits::city`: `leg`, `reach` with `hold`, `ruffled_sleeve`, `talking`, `brows`, `combed`, `front_opening` |
 | a settled gull, beak open or shut (Harbor Master, Fish Smoker) | `kits::folk::gull` |
+| an arm in a tied-up sleeve with its hand round a rod, a sheet apron with a rolled edge, a woven basket, balls of yarn, for Rust figures (Weaver, Tanner, Village Brewer) | `kits::rustic` |
 | grazed ground with tufts, tall boots, sleeves with turned-back cuffs, closing edge, collar and sash of a side-fastened robe, elbow and wrist of an arm that holds a rod, for Rust figures (Horn Bowyer, Milk Churner, Field Smith) | `kits::steppe_folk`: `turf`, `boot_leg`, `sleeve`, `closing`, `sash`, `reach` |
 | a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop, Sunken Shrine Keeper) | `kits::folk::wide_sleeve`; `wide_sleeve_on` for an arm of given joints |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
@@ -192,7 +194,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
 | `Worm`, `sword_ops`, `helm_ops` of `grick.py`; `bullywug.py`; `scimitar_ops` of `goblin_scimitar.py`; `_helmet` of `dire_worg.py` | `kits::grick`; `kits::monster::bullywug`; `kits::scimitar`; `kits::monster::parts::dented_helmet` |
 | head and paws of `black_shuck.py`; `ChitinBody`, `_eye`, `_stalk`, `_dir`, `_surf` of `beholder.py` | `kits::monster::black_shuck`; `kits::monster::beholder` |
-| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
+| `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; the gull of `fisherman.py`: `gull`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
 | `limb_regions` of `bodyfur.py`; `gaussian_filter(..., truncate=t)`; `np.nonzero(np.abs(f.d) < band)` | `kits::fur::limb_regions`; `Field::blur_cut`; `f.ripple(band, ..)`, `f.near_surface(band)` |
 | `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
 | `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
