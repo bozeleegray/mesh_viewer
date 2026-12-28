@@ -323,7 +323,7 @@ fn tower_ground(cfg: &Cfg, rng: &mut Rng, stair: &Manifold, dress: &[Manifold]) 
         vec![
             &door_f + &bx(-5.0, 5.0, -W - 2.5, -W, ZG, ZG + 21.34),
             inner_joints(cfg, WI, ZG, Z1 - 2.6, rng),
-            flags(cfg, -WI + 0.1, WI - 0.1, -WI + 0.1, 0.4, ZG, rng, 4.6, cfg.choose(0x33a7, 0x77c0)),
+            flags(cfg, -WI + 0.1, WI - 0.1, -WI + 0.1, 0.4, ZG, rng, 4.6),
         ],
         cc,
         niches,
@@ -482,7 +482,7 @@ fn tower_library(cfg: &Cfg, rng: &mut Rng, stair: &Manifold, dress: &[Manifold])
             door,
             win,
             if cfg.fdm { Manifold::empty() } else { inner_joints(cfg, WI, zf, Z2 - 2.6, rng) },
-            flags(cfg, -WI + 0.1, WI - 0.1, -WI + 0.1, WI - 0.1, zf, rng, 5.0, cfg.choose(0x13c84f2, 0x5b682e)),
+            flags(cfg, -WI + 0.1, WI - 0.1, -WI + 0.1, WI - 0.1, zf, rng, 5.0),
         ],
         lan,
     ]
@@ -797,7 +797,7 @@ fn tower_platform(cfg: &Cfg, rng: &mut Rng, stair: &Manifold, dress: &[Manifold]
     ];
     let m = union(&[slab, vec![stair ^ &bx(-30.0, 30.0, -30.0, 30.0, Z2, 200.0)]].concat());
     let ring_keep = cyl(0.0, 0.0, 0.0, cfg.pick(11.3, 12.4), 200.0, 64);
-    let fl = &flags(cfg, -W, W, -W, W, zf, rng, 4.4, cfg.choose(0x7dee6ec84462, 0x122c67e5e4b8d)) - &ring_keep;
+    let fl = &flags(cfg, -W, W, -W, W, zf, rng, 4.4) - &ring_keep;
     let m = diff(&m, &[sq_groove(Z2), summoning_circle(cfg, zf), fl]);
     let mut add: Vec<Manifold> = Vec::new();
     // parapet with horned merlons on three sides; on the left it leaves the stair head open

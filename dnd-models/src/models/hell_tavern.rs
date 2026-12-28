@@ -54,7 +54,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ("back", -32.0, 34.0),
     ];
     let [m, cut, mut ins] =
-        shell(cfg, r, zw, &mut rng, [0.0, 16.0, 33.0], &wins, &gr, &clear, &claws, 4.0, [37.9, 25.2], 0x5f3788a54ec4e03de5c13);
+        shell(cfg, r, zw, &mut rng, [0.0, 16.0, 33.0], &wins, &gr, &clear, &claws, 4.0, [37.9, 25.2]);
     // outside: sign, bounty board, keg rack, chimney device
     let mut add = vec![
         outer(&horned_mask(cfg, 0.62).translate(0.0, -1.4, PH + 34.6), "front", r),
