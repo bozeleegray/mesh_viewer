@@ -793,10 +793,13 @@ Figures tagged `any` are listed once, at the end.
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Camp Cook | `camp_cook` | npc | M | assigned |
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
+| Field Smith | `field_smith` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Horn Bowyer | `horn_bowyer` | npc | M | assigned |
 | Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
+| Milk Churner | `milk_churner` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Saddler | `saddler` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1841,6 +1844,7 @@ Figures tagged `any` are listed once, at the end.
 | Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
+| Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 
 ## urban
@@ -1992,6 +1996,7 @@ Figures tagged `any` are listed once, at the end.
 | Butler | `butler` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Coachman | `coachman` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
@@ -2000,6 +2005,7 @@ Figures tagged `any` are listed once, at the end.
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
+| Dressmaker | `dressmaker` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
@@ -2010,6 +2016,7 @@ Figures tagged `any` are listed once, at the end.
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
+| Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
@@ -2033,6 +2040,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Playwright | `playwright` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
