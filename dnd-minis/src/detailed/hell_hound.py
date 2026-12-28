@@ -31,19 +31,6 @@ TAGS = {"category": "monster", "race": "hell hound", "creature_type": "fiend", "
 INFO = {}
 
 
-def flame_tongue(ops, p0, d0, length, r0, rng, curl=(0, 1.0, 0.3), n=6):
-    """For `flameskull.py`. One licking tongue of flame: rises from p0 along d0, bending toward `curl` and tapering to a fine
-    tip, with a slight sideways flicker."""
-    p0 = np.asarray(p0, float)
-    d0 = _n(d0)
-    cu = _n(curl)
-    side = _n(np.cross(d0, cu)) if np.linalg.norm(np.cross(d0, cu)) > 1e-3 else np.array([1.0, 0, 0])
-    wob = rng.uniform(-0.25, 0.25)
-    p1 = p0 + d0 * length * 0.55 + side * wob * length
-    p2 = p1 + _n(d0 * 0.45 + cu * 0.55) * length * 0.55 - side * wob * length * 0.6
-    ops += bezier_tube_ops(p0, p1, p2, r0, config.r_feature(0.16), n=n, k=0.12)
-
-
 def build():
     return rustmodel.build("hell_hound", INFO)  # dnd-models/src/models/hell_hound.rs
 
