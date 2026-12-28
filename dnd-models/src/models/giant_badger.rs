@@ -8,10 +8,11 @@ use crate::kits::foliage::scatter;
 use crate::kits::fur::{catmull, frame_at, patch, weight, Cap, LockFur};
 use crate::kits::limbs::{limb, FlatCone};
 use crate::kits::parts::{tapered, trim};
-use crate::kits::place::Local;
+use crate::kits::place::{facing, Local};
+use crate::kits::serpent::Serpent;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
+use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
 use std::sync::Arc;
@@ -31,13 +32,6 @@ fn above(x: f64, y: f64, z: f64) -> V3 {
 /// A turned ellipsoid.
 fn egg(c: V3, r: [f64; 3], m: M3) -> Ellipsoid {
     Ellipsoid(c, V3(r), m)
-}
-
-/// Axes of a paw or head: -y along `toes`, z toward `back` (its upper side).
-fn facing(toes: V3, back: V3) -> M3 {
-    let y = -toes.unit();
-    let z = back.perp(y);
-    M3([y.cross(z), y, z])
 }
 
 /// Half width and half height of the trunk at u, from the nape (0) to the rump (1).
@@ -323,62 +317,6 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
     top
 }
 
-/// Body of the adder: rows of keeled scales, a raised zigzag down the back and broad plates on the belly.
-struct Serpent {
-    pts: Vec<V3>,
-    r: Vec<f64>,
-    s: Vec<f64>,
-    back: Vec<V3>, // direction of its back at each point
-    relief: f64,
-    pad: f64,
-}
-
-impl Serpent {
-    fn new(cfg: &Cfg, pts: Vec<V3>, r: Vec<f64>, up: impl Fn(f64) -> V3) -> Serpent {
-        let s = crate::kits::common::arclen(&pts);
-        let (total, tang) = (s[s.len() - 1], tangents(&pts));
-        let back = tang.iter().zip(&s).map(|(t, s)| up(s / total).perp(*t)).collect();
-        let pad = r.iter().fold(0.0, |a: f64, b| a.max(*b)) + 0.2;
-        Serpent { pts, r, s, back, relief: cfg.pick(0.1, 0.0), pad }
-    }
-}
-
-impl Prim for Serpent {
-    fn bbox(&self) -> (V3, V3) {
-        let (lo, hi) = self.pts.iter().fold((self.pts[0], self.pts[0]), |(a, b), p| (a.min(*p), b.max(*p)));
-        (lo - V3::splat(self.pad), hi + V3::splat(self.pad))
-    }
-    fn at(&self, p: V3) -> f64 {
-        let mut best = (f64::INFINITY, 0, 0.0);
-        for i in 1..self.pts.len() {
-            let (a, d) = (self.pts[i - 1], self.pts[i] - self.pts[i - 1]);
-            let t = ((p - a).dot(d) / d.dot(d)).clamp(0.0, 1.0);
-            let e = (p - a - d * t).len() - (self.r[i - 1] + (self.r[i] - self.r[i - 1]) * t);
-            if e < best.0 {
-                best = (e, i, t);
-            }
-        }
-        let (e, i, t) = best;
-        if e.abs() > 0.4 {
-            return e;
-        }
-        let r = self.r[i - 1] + (self.r[i] - self.r[i - 1]) * t;
-        let s = self.s[i - 1] + (self.s[i] - self.s[i - 1]) * t;
-        let axis = (self.pts[i] - self.pts[i - 1]).unit();
-        let up = self.back[i - 1].lerp(self.back[i], t).perp(axis);
-        let q = p - self.pts[i - 1].lerp(self.pts[i], t);
-        let a = q.dot(axis.cross(up)).atan2(q.dot(up)); // 0 on the back
-        let saw = |x: f64| (x - x.floor() - 0.5).abs() * 2.0; // 0 mid-cell, 1 at its edge
-        let zigzag = smoothstep(0.42, 0.3, (a - 0.42 * (2.0 * saw(s / 1.9) - 1.0)).abs());
-        let belly = smoothstep(1.9, 2.1, a.abs());
-        let (n, pitch) = (11.0, 0.62);
-        let (x, y) = (a * n / TAU + s / pitch, a * n / TAU - s / pitch);
-        let scale = saw(x).max(saw(y)).powi(4) * (1.0 - belly) + saw(s / 0.55).powi(6) * belly;
-        let taper = (r / 0.8).min(1.0);
-        e + taper * (self.relief * (scale - 0.35) - 0.1 * zigzag * (1.0 - belly))
-    }
-}
-
 /// The adder: tail round the badger's foreleg, body under its paw, neck reared and jaws open at the badger's face.
 fn adder(cfg: &Cfg, f: &mut Field) {
     let axis = (WRIST - ELBOW).unit();
@@ -410,7 +348,7 @@ fn adder(cfg: &Cfg, f: &mut Field) {
     let end = pts[pts.len() - 1];
     let aim = v(-0.1, 0.62, 0.78).unit(); // at the badger's throat
     let away = v(-0.35, -0.9, 0.0);
-    f.add(Serpent::new(cfg, pts, r, |t| UP + away * (0.9 * smoothstep(0.72, 0.86, t))), 0.0);
+    f.add(Serpent::new(cfg, pts, r, 0.1, |t| UP + away * (0.9 * smoothstep(0.72, 0.86, t))), 0.0);
     // head: a flat spade, wide at the back, the mouth open
     let l = Local::new(end + aim * 0.3, facing(aim, v(0.0, -0.78, 0.62)), 1.0);
     let (up, lo) = (Local::new(l.c, l.r * rot(-24.0, 0.0, 0.0), 1.0), Local::new(l.c, l.r * rot(30.0, 0.0, 0.0), 1.0));

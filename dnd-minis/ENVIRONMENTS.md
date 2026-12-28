@@ -288,6 +288,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
@@ -295,6 +296,8 @@ Figures tagged `any` are listed once, at the end.
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
+| Rope Maker | `rope_maker` | npc | M | assigned |
+| Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1797,6 +1800,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
+| Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Miner | `miner` | npc | M | assigned |
@@ -1946,12 +1950,15 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
+| Butler | `butler` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
@@ -1986,7 +1993,9 @@ Figures tagged `any` are listed once, at the end.
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
+| Rope Maker | `rope_maker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |

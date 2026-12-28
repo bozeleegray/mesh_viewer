@@ -1,21 +1,17 @@
-"""Giant Weasel (new monster), Medium, 25 mm base: a long, sinuous weasel caught mid-bound across a
-woodland floor, back arched, head raised and jaws open, beside a bird's nest it has knocked down.
+"""Giant Weasel (#2138), Medium, 25 mm base: the weasel of the bestiaries, the one animal that can kill a cockatrice.
+It arches over a young one that lies on its back, jaws closed on the throat, a forepaw on the breast, while the serpent
+tail winds round its waist.
 
-Body: one seamless form swept along a Catmull-Rom spline with a changing section (as the Giant
-Badger, Giant Lizard and Crocodile): a small flat wedge head with a pointed muzzle, a long neck, a
-long tube of a body arched in the middle, narrow hips and a long, full tail. Head (realism pass):
-beady eyes with a highlight bump, round ears set low and wide, a nose pad, whisker pads with
-whiskers as fine raised strands along the muzzle (resin), the mouth open on small canines. Coat
-(realism pass): short, sleek directional lock fur (`canine.fur_pass`) following the body, fluffier
-on the tail and finer on its dark tip; the pale belly and throat bib meet the back at a colour-break
-line, a shallow step rather than a raised band.
+Weasel: long arched body on short legs, five clawed toes on each paw, a brushy tail curling up beside it; flat skull with
+round ears, small eyes between lids, whiskers (resin). Coat of overlapping pointed locks laid on the skin: short on the
+legs, longer over the loin and on the tail. Its other forepaw stands on a rock.
 
-Legs (realism pass): very short, in a bound: the forelegs reaching forward to land, the left one
-further ahead, and the hind legs stretched back pushing off with the heels raised; small clawed
-feet.
+Cockatrice: rounded feathers on body and thighs, pointed hackles on the neck, comb, wattles and a hooked beak agape; one
+leg claws at the weasel, the other kicks; one leathery wing beats behind it, the other is crushed on the ground. The
+snake's tail has rows of scales and a barb.
 
-Base (earth, a woodland floor, realism pass): a bird's nest knocked onto its side with a whole egg
-and a broken shell spilled from it, fallen leaves, grass tufts, mushrooms, a twig and pebbles.
+Base (earth): rue, the herb that protects the weasel; a mouse the cockatrice has turned to stone, cracked and with an ear
+broken off; lost feathers, stones and grass.
 
 Engraved HP 9 (SRD 5.1 Giant Weasel).
 
@@ -23,10 +19,10 @@ Conventions: millimetres, Z up, the weasel faces -Y, x > 0 is its left side.
 """
 from detailkit import rustmodel
 
-META = {"name": "Giant Weasel", "diam": 25.0, "size": "M", "height": 12.0, "color": (150, 118, 88)}
+META = {"name": "Giant Weasel", "diam": 25.0, "size": "M", "height": 11.4, "color": (150, 118, 88)}
 TAGS = {"category": "monster", "race": "giant weasel", "creature_type": "beast", "role": "hunter",
-        "weapons": ["bite"], "gear": ["egg", "nest", "leaves"], "armor": "none",
-        "features": ["sleek fur", "whiskers", "long tail", "pale belly"], "pose": "bounding, head raised"}
+        "weapons": ["bite"], "gear": ["cockatrice", "rue", "petrified mouse"], "armor": "none",
+        "features": ["fur", "whiskers", "long tail", "claws"], "pose": "arched over a cockatrice, jaws on its throat"}
 INFO = {}
 
 
@@ -42,15 +38,15 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_weasel.py",
 #  "items": [
-#   {"id": "detail:giant_weasel", "name": "Giant Weasel", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 12.0, "hp": 9, "armor_class": 13, "challenge": 0.125, "stat_block": "Giant Weasel (SRD 5.1)", "engraved": "HP 9",
+#   {"id": "detail:giant_weasel", "name": "Giant Weasel", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 11.4, "hp": 9, "armor_class": 13, "challenge": 0.125, "stat_block": "Giant Weasel (SRD 5.1)", "engraved": "HP 9",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["piercing"],
 #     "environment": ["feywild", "forest", "grassland", "hills"],
-#     "features": ["long tail", "pale belly", "sleek fur", "whiskers"],
-#     "gear": ["egg", "leaves", "nest"],
-#     "pose": ["bounding, head raised"],
+#     "features": ["claws", "fur", "long tail", "whiskers"],
+#     "gear": ["cockatrice", "petrified mouse", "rue"],
+#     "pose": ["arched over a cockatrice, jaws on its throat"],
 #     "race": ["giant weasel"],
 #     "role": ["hunter"],
 #     "weapons": ["bite"]}}

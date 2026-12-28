@@ -19,6 +19,13 @@ pub fn frame(dir: V3, up: V3) -> M3 {
     M3([u, w.cross(u), w])
 }
 
+/// Axes of a paw or head: -y along `toes`, z toward `back` (its upper side).
+pub fn facing(toes: V3, back: V3) -> M3 {
+    let y = -toes.unit();
+    let z = back.perp(y);
+    M3([y.cross(z), y, z])
+}
+
 /// Places primitives given in a local frame: world = c + r * (s * local).
 #[derive(Clone, Copy)]
 pub struct Local {
