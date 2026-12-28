@@ -38,6 +38,7 @@ def kind(x, deep=0):
         if len(x) == 3 and isinstance(x[0], str) and x[0] in ("add", "sub") and callable(x[1]): return "OP"
         if len(x) == 3 and all(isinstance(q, NUM) and not isinstance(q, bool) for q in x): return "V"
         if len(x) == 3 and all(isinstance(q, np.ndarray) and kind(q) == "G" for q in x): return "GV"
+        if len(x) == 6 and all(isinstance(q, NUM) and not isinstance(q, bool) for q in x): return ("AR", 6)  # a row of a loft
         if len(x) > 40: return ("L", kind(x[0], deep + 1))
         return ("T", tuple(kind(q, deep + 1) for q in x)) if deep < 6 else "?"
     if isinstance(x, list):

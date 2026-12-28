@@ -304,6 +304,7 @@ class Tr:
     def __init__(self, src, key):
         self.src, self.key = src, key
         self.tree = plain_args(ast.parse(src))
+        self.dicts = {t.id for n in ast.walk(self.tree) if isinstance(n, ast.Assign) and isinstance(n.value, (ast.Dict, ast.DictComp)) for t in n.targets if isinstance(t, ast.Name)}
         self.comments = {}
         lines = src.split("\n")
         for t in tokenize.generate_tokens(io.StringIO(src).readline):
@@ -856,7 +857,9 @@ class Tr:
             if isinstance(k, ast.Tuple) and isinstance(k.elts[0], ast.Slice): return f"{x(n.value, None, 90)}.0[{x(k.elts[1], 'i')}]", 90
         nm = x(n.value, None, 90)
         def ix(e):
-            if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub): return f"{nm}.len() - {x(e.operand, 'i')}"
+            if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub):
+                side = "/* TODO a dict: [-1] is its key, the right side */ " if ast.unparse(n.value) in self.dicts and ast.unparse(e) == "-1" else ""
+                return f"{side}{nm}.len() - {x(e.operand, 'i')}"
             return x(e, "i")
         if isinstance(k, ast.Slice):
             lo, hi = ix(k.lower) if k.lower else "", ix(k.upper) if k.upper else ""
