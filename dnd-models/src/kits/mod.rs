@@ -118,6 +118,7 @@ pub mod spinefur;
 pub mod steed;
 pub mod steppe;
 pub mod steppe_camp;
+pub mod steppe_folk;
 pub mod strips;
 pub mod swamp;
 pub mod sweep;

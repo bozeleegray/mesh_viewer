@@ -792,10 +792,13 @@ Figures tagged `any` are listed once, at the end.
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Camp Cook | `camp_cook` | npc | M | assigned |
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
+| Field Smith | `field_smith` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Horn Bowyer | `horn_bowyer` | npc | M | assigned |
 | Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
+| Milk Churner | `milk_churner` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Saddler | `saddler` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
