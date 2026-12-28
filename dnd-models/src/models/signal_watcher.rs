@@ -55,9 +55,9 @@ fn ice(cfg: &Cfg, deg: f64, r: f64, z: f64, e: V3, turn: f64, seed: u64) -> Op {
     let a = deg.to_radians();
     let l = Local(at(r * a.sin(), -r * a.cos(), z), rot(0.0, 0.0, deg + turn), 1.0);
     let (coarse, amp) = (Noise3::new(1.7, seed), cfg.pick(0.12, 0.08));
-    let ext = l.1.extent(e) + V3::splat(0.3);
-    let part = Cuboid(l.0, e, 0.22, l.1);
-    add(Func(move |p: V3| (part.at(p) + amp * coarse.at(p)) * 0.9, l.0 - ext, l.0 + ext), 0.04)
+    let ext = l.r.extent(e) + V3::splat(0.3);
+    let part = Cuboid(l.c, e, 0.22, l.r);
+    add(Func(move |p: V3| (part.at(p) + amp * coarse.at(p)) * 0.9, l.c - ext, l.c + ext), 0.04)
 }
 
 /// The parapet on her right: two courses of ice blocks with an embrasure, a cap of snow, icicles under the cap.
@@ -213,9 +213,9 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // hood
     let bag = union![0.8; l.ell([0.0, 0.55, 0.35], [2.55, 2.45, 2.6]), l.sphere([0.0, 1.5, 2.0], 1.1), l.ell([0.0, 0.9, -1.8], [2.2, 1.9, 1.5])];
     let (lo, hi) = bag.bbox();
-    o.push(add(Func(move |p: V3| smax(bag.at(p), (l.0 + l.1 * v(0.0, -0.95 * l.2, 0.0) - p).dot(l.1.0[1]), 0.3), lo, hi), 0.12));
-    let m = l.1 * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
-    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.35 * l.2, 2.58 * l.2);
+    o.push(add(Func(move |p: V3| smax(bag.at(p), (l.c + l.r * v(0.0, -0.95 * l.s, 0.0) - p).dot(l.r.0[1]), 0.3), lo, hi), 0.12));
+    let m = l.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
+    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.35 * l.s, 2.58 * l.s);
     o.extend(fur(cfg, &p, &x, 0.52, 0.9, l.dir(0.0, -1.0, 0.0) * 0.4, 78));
     // scarf: over the mouth, round the neck, and round again
     for (z, rx, ry, r, tilt) in [(-1.55, 1.75, 2.05, 0.68, 0.1), (-2.45, 2.0, 2.2, 0.8, -0.1), (-3.35, 2.25, 2.35, 0.82, 0.08)] {
@@ -232,14 +232,14 @@ fn scarf_end(cfg: &Cfg) -> Vec<Op> {
     let th = cfg.pick(0.4, 0.55);
     let knit = cfg.pick(0.05, 0.0);
     let cloth = move |p: V3| {
-        let q = f.1.inv(p - f.0);
+        let q = f.r.inv(p - f.c);
         let wide = 0.95 + 0.06 * q[0];
         let d = v((q[0] - 0.5 * FLAG).abs() - 0.5 * FLAG, (q[1] - wave(q[0])).abs() - th, (q[2] - 0.1 * wave(q[0] + 1.0)).abs() - wide);
         let rib = knit * (q[2] * 9.0).cos();
         (smax(smax(d[0], d[1] + rib, 0.2), d[2], 0.25)) * 0.85
     };
     let c = f.p(0.5 * FLAG, 0.0, 0.0);
-    let e = f.1.extent(v(0.5 * FLAG + 0.3, 1.1, 1.8));
+    let e = f.r.extent(v(0.5 * FLAG + 0.3, 1.1, 1.8));
     let mut o = vec![add(Func(cloth, c - e, c + e), 0.12)];
     for z in cfg.choose(vec![-1.05, -0.35, 0.35, 1.05], vec![-0.85, 0.85]) {
         let r = cfg.pick(0.32, 0.5);

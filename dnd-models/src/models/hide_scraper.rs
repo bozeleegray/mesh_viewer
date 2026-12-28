@@ -21,16 +21,16 @@ fn scene() -> Local {
 /// Trunk from the pelvis up, bent over the work.
 fn trunk() -> Local {
     let g = scene();
-    Local(g.p(0.0, 4.9, 4.1), g.1 * rot(34.0, 0.0, 0.0), 1.0)
+    Local(g.p(0.0, 4.9, 4.1), g.r * rot(34.0, 0.0, 0.0), 1.0)
 }
 /// Her head, bent to the right, away from the baby.
 fn head_frame() -> Local {
-    Local(trunk().p(-0.25, -0.4, 11.1), scene().1 * rot(13.0, -7.0, -5.0), 1.0)
+    Local(trunk().p(-0.25, -0.4, 11.1), scene().r * rot(13.0, -7.0, -5.0), 1.0)
 }
 /// The frame with the hide: x across, y toward her, z out of the hide; it slopes down to the front.
 fn easel() -> Local {
     let g = scene();
-    Local(g.p(0.0, -5.5, 2.6), g.1 * rot(17.0, 0.0, 0.0), 1.0)
+    Local(g.p(0.0, -5.5, 2.6), g.r * rot(17.0, 0.0, 0.0), 1.0)
 }
 /// Half distance of the poles, and half size of the hide.
 const POLES: (f64, f64) = (5.3, 3.5);
@@ -40,13 +40,13 @@ const CUT: f64 = 0.7;
 /// The knife: x along the handle, z up from the edge, leaning toward her.
 fn knife() -> Local {
     let f = easel();
-    Local(f.p(0.0, CUT, -0.05), f.1 * rot(-14.0, 0.0, 0.0), 1.0)
+    Local(f.p(0.0, CUT, -0.05), f.r * rot(-14.0, 0.0, 0.0), 1.0)
 }
 const HANDLE: f64 = 2.35;
 /// The baby's head, resting against hers.
 fn baby_frame() -> Local {
     let g = scene();
-    Local(g.p(3.35, 1.2, 14.5), g.1 * rot(6.0, -20.0, 14.0), 0.78)
+    Local(g.p(3.35, 1.2, 14.5), g.r * rot(6.0, -20.0, 14.0), 0.78)
 }
 
 // ---------------------------------------------------------------- base
@@ -71,7 +71,7 @@ fn hide(cfg: &Cfg) -> Vec<Op> {
     let (deep, bump) = (cfg.pick(0.07, 0.04), cfg.pick(0.13, 0.08));
     let sag = |t: f64| -0.4 * (1.0 - t * t).max(0.0);
     let sheet = move |p: V3| {
-        let q = f.1.inv(p - f.0);
+        let q = f.r.inv(p - f.c);
         let (x, y) = (q[0], q[1]);
         let t = rim(x, y);
         // pulled out to a point at each lace
@@ -80,8 +80,8 @@ fn hide(cfg: &Cfg) -> Vec<Op> {
         let relief = clean * (deep * (x * TAU / 0.75).cos() - 0.14) + (1.0 - clean) * bump * rough.at(x, y);
         smax(edge, (q[2] - sag(t) - 0.5 * relief).abs() - th - 0.5 * relief, 0.2) * 0.75
     };
-    let e = f.1.extent(v(5.1, 3.3, 1.4));
-    let mut o = vec![add(Func(sheet, f.0 - e, f.0 + e), 0.03)];
+    let e = f.r.extent(v(5.1, 3.3, 1.4));
+    let mut o = vec![add(Func(sheet, f.c - e, f.c + e), 0.03)];
     let r = cfg.pick(0.55, 0.62);
     let (px, py) = POLES;
     for s in [-1.0, 1.0] {
@@ -118,12 +118,12 @@ fn blade(cfg: &Cfg) -> Vec<Op> {
     let k = knife();
     let th = cfg.pick(0.3, 0.5);
     let moon = move |p: V3| {
-        let q = k.1.inv(p - k.0);
+        let q = k.r.inv(p - k.c);
         // a disc of radius 2.9, its lower part
         let disc = q[0].hypot(q[2] - 2.7) - 2.9;
         smax(smax(disc, q[2] - 1.25, 0.12), q[1].abs() - th, 0.12) * 0.9
     };
-    let e = k.1.extent(v(3.0, 0.7, 1.7));
+    let e = k.r.extent(v(3.0, 0.7, 1.7));
     let c = k.p(0.0, 0.0, 0.6);
     vec![
         add(Func(moon, c - e, c + e), 0.02),
@@ -137,7 +137,7 @@ fn blade(cfg: &Cfg) -> Vec<Op> {
 /// Bone needle case with a needle beside it, and a hank of sinew thread.
 fn tools(cfg: &Cfg) -> Vec<Op> {
     let g = scene();
-    let l = Local(g.p(-7.9, 0.2, SNOW + 0.5), g.1 * rot(0.0, 0.0, 24.0), 1.0);
+    let l = Local(g.p(-7.9, 0.2, SNOW + 0.5), g.r * rot(0.0, 0.0, 24.0), 1.0);
     let mut o = vec![add(Disc(l.p(0.0, -1.7, 0.0), l.p(0.0, 1.5, 0.0), 0.68, 0.12), 0.06), add(Disc(l.p(0.0, 1.4, 0.0), l.p(0.0, 2.3, 0.0), 0.82, 0.15), 0.04)];
     for y in [-1.4, -0.6, 0.9] {
         o.push(add(hoop(l.p(0.0, y, 0.0), l.dir(0.0, 1.0, 0.0), 0.68, cfg.pick(0.2, 0.3)), 0.03));
@@ -162,16 +162,16 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         // knees on the snow, sitting on her heels
         let (hip, knee, heel) = (g.p(1.4 * s, 4.7, 4.3), g.p(2.35 * s, -0.1, 1.95), g.p(1.85 * s, 5.4, 1.65));
         o.push(add(union![0.5; Cone(hip, knee, 1.95, 1.5), Cone(knee, heel, 1.45, 1.15)], 0.3));
-        o.push(add(union![0.4; Cone(heel, g.p(1.7 * s, 7.6, 1.45), 1.15, 0.95), Ellipsoid(g.p(1.65 * s, 8.1, 1.25), v(0.95, 0.8, 1.0), g.1)], 0.12));
-        let (p, x) = circle(g.p(1.95 * s, 4.3, 1.75), g.1 * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]), 1.25, 1.25);
+        o.push(add(union![0.4; Cone(heel, g.p(1.7 * s, 7.6, 1.45), 1.15, 0.95), Ellipsoid(g.p(1.65 * s, 8.1, 1.25), v(0.95, 0.8, 1.0), g.r)], 0.12));
+        let (p, x) = circle(g.p(1.95 * s, 4.3, 1.75), g.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]), 1.25, 1.25);
         o.extend(fur(cfg, &p, &x, 0.5, 0.7, g.dir(0.0, 0.7, 0.0), 81 + u64::from(s > 0.0)));
     }
     let c = coat(t, -1.5, 0.75, 0.1);
     let l = head_frame();
     let mut trim = Vec::new();
     // the short front flap over her lap and the long tail over her heels, both edged with fur
-    o.push(add(Ellipsoid(g.p(0.0, 1.9, 3.5), v(2.5, 2.6, 0.95), g.1 * rot(22.0, 0.0, 0.0)), 0.5));
-    let tail = g.1 * rot(-26.0, 0.0, 0.0);
+    o.push(add(Ellipsoid(g.p(0.0, 1.9, 3.5), v(2.5, 2.6, 0.95), g.r * rot(22.0, 0.0, 0.0)), 0.5));
+    let tail = g.r * rot(-26.0, 0.0, 0.0);
     let tc = g.p(0.0, 7.0, 3.35);
     trim.push(add(Ellipsoid(tc, v(2.75, 2.5, 0.85), tail), 0.45));
     let (p, x): (Vec<V3>, Vec<V3>) = linspace(-85.0, 85.0, 15).map(|a: f64| {
@@ -241,7 +241,7 @@ fn braid(s: f64) -> [V3; 4] {
 fn baby(cfg: &Cfg) -> Vec<Op> {
     let (g, l) = (scene(), baby_frame());
     let mut o = vec![
-        add(union![0.9; Ellipsoid(g.p(1.5, 3.5, 11.2), v(3.0, 2.5, 3.1), g.1 * rot(20.0, 0.0, 0.0)), Ellipsoid(g.p(0.4, 4.6, 8.4), v(2.7, 1.9, 2.6), g.1 * rot(28.0, 0.0, 0.0))], 0.5),
+        add(union![0.9; Ellipsoid(g.p(1.5, 3.5, 11.2), v(3.0, 2.5, 3.1), g.r * rot(20.0, 0.0, 0.0)), Ellipsoid(g.p(0.4, 4.6, 8.4), v(2.7, 1.9, 2.6), g.r * rot(28.0, 0.0, 0.0))], 0.5),
         // cap of the hood round its head
         add(l.ell([0.0, 0.75, 0.25], [2.55, 2.2, 2.55]), 0.35),
     ];
@@ -261,8 +261,8 @@ fn baby(cfg: &Cfg) -> Vec<Op> {
     // lips parted in its sleep
     o.push(add(l.ell([0.0, -1.85, -1.12], [0.42, 0.32, 0.32]), 0.1));
     o.push(sub(l.sphere([0.0, -2.2, -1.12], cfg.pick(0.17, 0.22)), 0.04));
-    let m = l.1 * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
-    let (p, x) = circle(l.p(0.0, -0.75, 0.05), m, 2.15 * l.2, 2.25 * l.2);
+    let m = l.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
+    let (p, x) = circle(l.p(0.0, -0.75, 0.05), m, 2.15 * l.s, 2.25 * l.s);
     o.extend(fur(cfg, &p, &x, 0.46, 0.7, l.dir(0.0, -1.0, 0.0) * 0.3, 88));
     // arm and mitten
     let b = braid(1.0);
