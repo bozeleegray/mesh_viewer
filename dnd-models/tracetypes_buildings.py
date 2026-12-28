@@ -57,7 +57,10 @@ def kind(x):
     if isinstance(x, np.ndarray):
         if x.ndim == 1: return ("N", len(x)) if len(x) in (2, 3) else ("L", "F")
         return ("L", kind(x[0])) if x.ndim == 2 and len(x) else "?"
-    if isinstance(x, dict): return "D"
+    if isinstance(x, dict):
+        if "kind" in x and "u" in x: return "OPEN"
+        if x and set(x) <= {"front", "right", "back", "left"} and all(isinstance(q, (list, tuple)) and all(kind(o) == "OPEN" for o in q) for q in x.values()): return "FACES"
+        return "D"
     if isinstance(x, tuple) and len(x) == 3 and x[0] in ("add", "sub") and not isinstance(x[1], NUMBER): return "Op"
     if isinstance(x, tuple) and len(x) > 1 and all(isinstance(q, NUMBER) and not isinstance(q, bool) for q in x): return ("N", len(x))
     if isinstance(x, (tuple, list)):
@@ -116,6 +119,7 @@ def trace(src, runs):
         if event == "call":
             for n in names: s.params[n] = join(s.params.get(n, "?"), kind(frame.f_locals.get(n)))
         else: s.result[0] = join(s.result[0], kind(arg))
+    importlib.import_module("village.buildings")  # the files import each other: this order works
     for fdm in (False, True):
         config.set_mode("draft", fdm)
         for module, name in runs:

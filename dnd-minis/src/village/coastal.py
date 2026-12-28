@@ -1,6 +1,6 @@
 """Coastal Fishing Village (#251): Fisherman's Cottage (#252), Net Loft (#253) and Smokehouse (#261).
 Builders return {piece_name: Manifold} in assembled position and are registered in buildings.BUILDINGS.
-Base plate, rubble walls, nets, floats, lobster pots, log pile and hung fish come from coast_kit.py;
+Base plate, rubble walls, nets, floats, lobster pots, log pile and hung fish come from kits::coast (dnd-models/);
 wall shells, openings and gable roofs from vkit.py; the louvred cowl from brewhouse.py.
 Units mm, Z up, front = -Y."""
 

@@ -1,4 +1,4 @@
-"""Infernal Citadel (#229), batch 7, on the set kit (village/hell_kit.py): terrain outside the walls.
+"""Infernal Citadel (#229), batch 7, on the set kit (`kits::infernal` in dnd-models/): terrain outside the walls.
 
   hell_lava_bridge  Chain Bridge over Lava (#248, 3x1). `base`: lava tile with a stepped basalt abutment at each end;
                     `deck`: iron deck with grates between two horned pylons, hung on two chains. The deck is flat

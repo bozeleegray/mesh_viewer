@@ -64,7 +64,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let base =
         &union(&[vec![plate], piles, feet, guards, braces, vec![lad], deco, rats].concat()) ^ &bx(-hx, hx, -hx, hx, -1.0, 100.0);
     let (plat, z_top) = plank_platform(cfg, pw, pd, z_p, &mut rng, &[-5.5, 5.5], &pile_xy, 2.6, 0.0, pcy);
-    let walls = wattle_house(cfg, w, d, hw, &mut rng, [-1.5, 6.5, 10.0], &[("right", 0.0, 6.0, 4.0, 4.0)], 1.3, false);
+    let walls = wattle_house(cfg, w, d, hw, &mut rng, [-1.5, 6.5, 10.0], &[("right", 0.0, 6.0, 4.0, 4.0)], None, 1.3, false);
     let (ix, iy) = (w / 2.0 - T, d / 2.0 - T);
     let inner = vec![
         sack(cfg, -ix + 2.0, iy - 2.0, -0.1, 1.8),

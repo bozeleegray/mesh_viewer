@@ -106,6 +106,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         &mut rng,
         [12.0, 14.0, 31.0],
         &[("left", 0.0, 15.0, 7.0, 8.0), ("right", 0.0, 15.0, 7.0, 8.0), ("back", -10.0, 15.0, 8.0, 8.0)],
+        None,
         1.9,
         true,
     );

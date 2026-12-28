@@ -773,7 +773,7 @@ pub fn doorway(cfg: &Cfg, u: f64, dw: f64, dh: f64, w: f64, d: f64, mat: bool, p
 
 /// Wattle-walled house in a log frame, floor at z = 0: wall frame of thickness T, woven-reed
 /// texture on all four faces, corner posts, a front doorway door = (u, width, height) and barred
-/// windows [(face, u, z0, width, height), ...].
+/// windows [(face, u, z0, width, height), ...]. The texture ends at tex_top (default hw - 2).
 pub fn wattle_house(
     cfg: &Cfg,
     w: f64,
@@ -782,10 +782,11 @@ pub fn wattle_house(
     rng: &mut Rng,
     door: [f64; 3],
     windows: &[(&'static str, f64, f64, f64, f64)],
+    tex_top: Option<f64>,
     post_r: f64,
     mat: bool,
 ) -> Manifold {
-    let tex_top = hw - 2.0;
+    let tex_top = tex_top.unwrap_or(hw - 2.0);
     let frame = &bx(-w / 2.0, w / 2.0, -d / 2.0, d / 2.0, 0.0, hw)
         - &bx(-w / 2.0 + T, w / 2.0 - T, -d / 2.0 + T, d / 2.0 - T, -1.0, hw + 1.0);
     let mut cuts = Vec::new();
@@ -957,4 +958,145 @@ pub fn hanging_sign(cfg: &Cfg, x0: f64, x1: f64, y: f64, z_bot: f64, z_top: f64)
         adds = vec![diff(&union(&adds), &[bx(x0 - 1.0, x1 + 1.0, y - 3.0, y + 3.0, zm + 2.0 - 0.17, zm + 2.0 + 0.17)])];
     }
     union(&[vec![board], adds].concat())
+}
+
+/// Corked glass bottle standing at z: round body, shoulder, neck and a cork.
+pub fn bottle(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64) -> Manifold {
+    let rn = cfg.pick(0.45, 0.55);
+    let body = cyl(x, y, z, r, h * 0.62, cfg.seg(20));
+    let shoulder = cone(x, y, z + h * 0.62 - 0.01, r, rn, h * 0.18, cfg.seg(20));
+    let neck = cyl(x, y, z + h * 0.78, rn, h * 0.22, cfg.seg(16));
+    let cork = cyl(x, y, z + h - 0.05, rn + 0.1, 0.6, cfg.seg(16));
+    union(&[body, shoulder, neck, cork])
+}
+
+/// Bundle of herbs hung head-down to dry: a cord, a tied band and a flaring bunch of stems with
+/// leafy sprigs at the bottom (resin), hanging from height z_top.
+pub fn herb_bundle(cfg: &Cfg, x: f64, y: f64, z_top: f64, l: f64, rng: &mut Rng) -> Manifold {
+    let cord = rod(v(x, y, z_top + 0.3), v(x, y, z_top - 1.2), cfg.r_haft(0.35), cfg.seg(24));
+    let band = cyl(x, y, z_top - 2.0, cfg.pick(0.8, 0.9), 0.9, cfg.seg(16));
+    let zb = z_top - 1.4 - l;
+    let mut bunch = cone(x, y, zb, 1.6, 0.6, l - 0.4, cfg.seg(20));
+    // fuller, and drawn in at the bottom, so that its rim is not a sharp edge
+    if cfg.fdm {
+        bunch = &cone(x, y, zb, 1.3, 1.8, 0.6, cfg.seg(20)) + &cone(x, y, zb + 0.6, 1.8, 0.7, l - 1.0, cfg.seg(20));
+    }
+    let mut parts = vec![cord, band, bunch];
+    if !cfg.fdm {
+        for a in rng.uniforms(0.0, 2.0 * PI, 5) {
+            parts.push(sphere(0.7, 12).scale(1.0, 1.0, 1.4).translate(
+                x + 1.3 * a.cos(),
+                y + 1.3 * a.sin(),
+                zb + rng.uniform(0.3, 1.4),
+            ));
+        }
+    }
+    union(&parts)
+}
+
+/// String of dried mushroom caps threaded on a cord hanging from z_top.
+pub fn mushroom_string(cfg: &Cfg, x: f64, y: f64, z_top: f64, n: i64, gap: f64) -> Manifold {
+    let l = 1.0 + n as f64 * gap;
+    let mut parts = vec![rod(v(x, y, z_top + 0.3), v(x, y, z_top - l), cfg.r_haft(0.4), cfg.seg(24))];
+    for k in 0..n {
+        let zc = z_top - 1.4 - k as f64 * gap;
+        let cap = sphere(1.0, cfg.seg(20)).scale(1.25, 1.25, 0.8).translate(x, y, zc);
+        parts.push(cap);
+    }
+    union(&parts)
+}
+
+/// Toadstool growing at z: a stem and a domed cap (flat underside 45-degree flared).
+pub fn toadstool(cfg: &Cfg, x: f64, y: f64, z: f64, h: f64, r: f64) -> Manifold {
+    let rs = cfg.pick((r * 0.35).max(0.45), (r * 0.35).max(0.6));
+    let stem = cyl(x, y, z - 0.4, rs, h + 0.4, cfg.seg(16));
+    let gill = cone(x, y, z + h - r * 0.5, rs, r, r * 0.5, cfg.seg(24));
+    let cap = &sphere(1.0, cfg.seg(24)).scale(r, r, r * 0.65).translate(x, y, z + h)
+        ^ &bx(x - 2.0 * r, x + 2.0 * r, y - 2.0 * r, y + 2.0 * r, z + h - 0.01, z + h + 2.0 * r);
+    union(&[stem, gill, cap])
+}
+
+/// Open shelf cabinet standing at z: back panel (on side `back`), two sides and shelf boards
+/// at the given heights above z. Shelves are carried on the back panel and both sides.
+pub fn cabinet(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, h: f64, shelves: &[f64], back: &'static str) -> Manifold {
+    let t = cfg.pick(0.8, 1.1);
+    let mut parts = vec![bx(x0, x0 + t, y0, y1, z, z + h), bx(x1 - t, x1, y0, y1, z, z + h)];
+    if back == "y1" {
+        parts.push(bx(x0, x1, y1 - t, y1, z, z + h));
+    } else {
+        parts.push(bx(x0, x1, y0, y0 + t, z, z + h));
+    }
+    for s in shelves.iter().copied() {
+        parts.push(bx(x0, x1, y0, y1, z + s - t, z + s));
+    }
+    // top board
+    parts.push(bx(x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, z + h, z + h + t));
+    union(&parts)
+}
+
+/// Alternating bottles and small jars along a shelf at height z, centered on y.
+pub fn shelf_load(cfg: &Cfg, xs: &[f64], y: f64, z: f64, rng: &mut Rng) -> Manifold {
+    let mut out = Vec::new();
+    for (k, x) in xs.iter().copied().enumerate() {
+        if k % 3 == 1 {
+            out.push(jar(cfg, x, y, z - 0.1, 1.15, 2.8));
+        } else {
+            out.push(bottle(cfg, x, y, z - 0.1, rng.uniform(0.8, 1.0), rng.uniform(2.6, 3.4)));
+        }
+    }
+    union(&out)
+}
+
+/// Hanging lantern under z_top: a cord, a hook ring, a conical cap, a glass body with four bars,
+/// and a base disc with a finial. About 8 mm tall below the cord.
+pub fn lantern(cfg: &Cfg, x: f64, y: f64, z_top: f64, drop: f64) -> Manifold {
+    let sg = cfg.seg(20);
+    let zr = z_top - drop;
+    let mut parts = vec![
+        rod(v(x, y, z_top + 0.3), v(x, y, zr), cfg.r_haft(0.4), cfg.seg(24)),
+        sphere(cfg.pick(0.6, 0.7), cfg.seg(16)).translate(x, y, zr),
+    ];
+    let zc = zr - 1.7;
+    // cap
+    parts.push(cone(x, y, zc, 1.8, 0.5, 1.6, sg));
+    let zb = zc - 3.2;
+    // glass
+    parts.push(cyl(x, y, zb, 1.25, 3.25, sg));
+    let br = cfg.r_haft(0.4);
+    // FDM: no bars (0.5 mm proud ribs sample thin)
+    for a in if cfg.fdm { Vec::new() } else { vec![45.0_f64, 135.0, 225.0, 315.0] } {
+        let (c, s) = (a.to_radians().cos(), a.to_radians().sin());
+        parts.push(cyl(x + 1.2 * c, y + 1.2 * s, zb, br, 3.25, cfg.seg(12)));
+    }
+    // base
+    parts.push(cone(x, y, zb - 0.75, 1.7, 1.6, 0.8, sg));
+    // finial (cone, 45 degrees up)
+    parts.push(cone(x, y, zb - 1.6, 0.4, 1.2, 0.9, cfg.seg(12)));
+    union(&parts)
+}
+
+/// Squatting frog sitting at height z, facing rot degrees from -Y: a sloping body, a broad head
+/// with two bulging eyes, folded hind legs and short front legs. About 4.5 s mm long; FDM builds
+/// are 25% larger so the eyes stay at the 1 mm minimum.
+pub fn frog(cfg: &Cfg, x: f64, y: f64, z: f64, rot: f64, mut s: f64) -> Manifold {
+    let sg = cfg.seg(24);
+    let body = sphere(1.0, sg).scale(1.45, 1.75, 0.95).rotate(-14.0, 0.0, 0.0).translate(0.0, 0.35, 1.0);
+    let head = sphere(1.0, sg).scale(1.25, 1.05, 0.75).translate(0.0, -1.35, 1.45);
+    let er = 0.5;
+    let eyes = [-1.0, 1.0].into_iter().map(|sx| sphere(er, cfg.seg(16)).translate(sx * 0.7, -1.55, 2.05)).collect::<Vec<_>>();
+    let legs = [-1.0, 1.0]
+        .into_iter()
+        .map(|sx| sphere(1.0, cfg.seg(16)).scale(0.65, 1.35, 0.55).translate(sx * 1.35, 0.75, 0.55))
+        .collect::<Vec<_>>();
+    let feet = [-1.0, 1.0]
+        .into_iter()
+        .map(|sx| sphere(1.0, cfg.seg(16)).scale(0.55, 0.9, 0.35).translate(sx * 1.55, -0.45, 0.3))
+        .collect::<Vec<_>>();
+    let arms = [-1.0, 1.0]
+        .into_iter()
+        .map(|sx| rod(v(sx * 0.75, -1.2, 1.0), v(sx * 1.05, -1.75, 0.3), 0.42, cfg.seg(12)))
+        .collect::<Vec<_>>();
+    let f = &union(&[vec![body, head], eyes, legs, feet, arms].concat()) ^ &bx(-4.0, 4.0, -4.0, 4.0, 0.0, 5.0);
+    s *= cfg.pick(1.0, 1.25);
+    f.scale(s, s, s).rotate(0.0, 0.0, rot).translate(x, y, z)
 }
