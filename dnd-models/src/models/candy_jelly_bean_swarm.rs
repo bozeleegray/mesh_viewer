@@ -27,8 +27,8 @@ fn bean(cfg: &Cfg, c: V3, fwd: V3, up: V3, s: f64, open: bool) -> Vec<Op> {
     }
     if open {
         ops.push(sub(Ellipsoid(p(0.0, -2.55, -0.32), v(0.78, 0.6, 0.5) * s, m), 0.05));
-        for x in [-0.45, 0.0, 0.45] {
-            ops.push(add(Cone(p(x, -2.25, 0.2), p(x, -2.42, -0.35), 0.24 * s, cfg.tip(0.1 * s)), 0.03));
+        for x in [-0.52, 0.0, 0.52] {
+            ops.push(add(Cone(p(x, -2.25, 0.2), p(x, -2.42, -0.35), 0.31 * s, cfg.tip(0.28 * s)), 0.03)); // blunt: a pointed tooth is too thin to print
         }
     } else {
         for a in linspace(-0.6, 0.6, 5) {
@@ -71,7 +71,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let p = |x: f64, y: f64, z: f64| v(5.9, 4.9, g + 1.6) + m * v(x, y, z);
     ops.push(add(Cone(p(0.0, 0.0, -0.5), p(0.0, 0.0, 4.6), 1.45, 1.2), 0.1));
     ops.push(add(Ellipsoid(p(0.0, -1.3, 5.6), v(1.2, 2.5, 1.1), m), 0.4));
-    ops.push(add(Ellipsoid(p(0.0, -1.2, 6.45), v(1.35, 2.7, 0.42), m), 0.05));
+    ops.push(add(Ellipsoid(p(0.0, -1.2, 6.45), v(1.35, 2.7, 0.52), m), 0.05));
     ops.push(add(Ring(p(0.0, 0.0, 1.2), m.0[2], 1.42, 0.38), 0.08));
 
     // the spoon, carried over the crest
