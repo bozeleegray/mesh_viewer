@@ -60,7 +60,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/demogorgon.py",
 #  "items": [
-#   {"id": "detail:demogorgon", "name": "Demogorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.0, "preview": "dnd-minis/previews/detail/demogorgon.jpg", "hp_note": "Demon prince", "engraved": "Demon prince",
+#   {"id": "detail:demogorgon", "name": "Demogorgon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 54.0, "hp_note": "Demon prince", "engraved": "Demon prince",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

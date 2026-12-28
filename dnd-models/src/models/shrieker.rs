@@ -2,79 +2,14 @@
 //! lumpy cap. Its pale stem is split by a ragged vertical mouth-slit that gapes as it shrieks, sound
 //! rings rippling out across the cave floor. It is ringed by a cluster of lesser toadstools and puffballs.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{frame, linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{frame, linspace, rot, v, M3, UP, V3};
 use crate::kits::monster::undead::skull_ops;
 use crate::kits::common::{crust, largest};
+use crate::kits::fungi::{gills, local, shell, toadstool};
 use crate::rng::Rng;
-use crate::sdf::{add, smax, smin, sub, Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Displace, Ellipsoid, Field, Func, Sphere, Tube};
 use crate::{figure, Built, Cfg, Manifold, Result};
 use std::f64::consts::{PI, TAU};
-
-/// f(u, v, w) in the frame m about c, valid within r of c.
-fn local(c: V3, m: M3, r: f64, f: impl Fn(V3) -> f64 + Send + Sync + 'static) -> impl Prim {
-    Func(move |p| f(m.inv(p - c)), c - V3::splat(r), c + V3::splat(r))
-}
-
-/// Cap outline: relative radius at azimuth a, irregular with one deep lobe.
-fn rim(a: f64) -> f64 {
-    1.0 + 0.035 * (2.0 * a + 0.6).sin() + 0.03 * (5.0 * a + 1.9).sin() + 0.018 * (9.0 * a).sin()
-}
-
-/// Cap flesh: the upper part of an ellipsoid (radius rc, height hc), hollowed below into a shallow cone zu
-/// deep at the rim, which leaves an inrolled lip round the edge.
-fn shell(rc: f64, hc: f64, zu: f64, wob: f64) -> impl Fn(V3) -> f64 {
-    move |V3([u, vs, w])| {
-        let a = vs.atan2(u);
-        let r = u.hypot(vs) / rim(a);
-        // the rim rises and falls
-        let w = w - wob * (r / rc).powi(2) * (3.0 * a + 0.8).sin();
-        let k0 = (r / rc).hypot(w / hc);
-        let k1 = (r / rc.powi(2)).hypot(w / hc.powi(2)) + 1e-6;
-        let dome = k0 * (k0 - 1.0) / k1;
-        let lip = (r - rc + 0.55).hypot(w + 0.1) - 0.75;
-        let under = (zu * (1.0 - r / rc).clamp(0.0, 1.0) - w) * 0.95;
-        smin(smax(dome, under, 0.25), lip, 0.4) * 0.92
-    }
-}
-
-/// Radial gills hanging from the hollow, every other one short, their lower edges level with the lip.
-fn gills(rc: f64, zu: f64, n: f64, w0: f64) -> impl Fn(V3) -> f64 {
-    move |V3([u, vs, w])| {
-        let a = vs.atan2(u);
-        let r = u.hypot(vs) / rim(a);
-        let w = w - 0.45 * (r / rc).powi(2) * (3.0 * a + 0.8).sin();
-        let blade = |off: f64, r_in: f64| {
-            let t = modulo(a + off + PI / n, TAU / n) - PI / n;
-            (t.abs() * r - w0 / 2.0).max(r_in - r).max(r - rc + 0.6)
-        };
-        let d = blade(0.0, 0.0).min(blade(PI / n, 0.62 * rc));
-        // bellied lower edge
-        let low = -0.12 - 0.5 * ((r / rc).clamp(0.0, 1.0) * PI).sin() - w;
-        d.max(low).max(w - zu * (1.0 - r / rc).clamp(0.0, 1.0) - 0.5) * 0.9
-    }
-}
-
-/// A lesser toadstool: a bent stem swollen at the foot and a domed cap with a nipple, flat beneath.
-fn toadstool(cfg: &Cfg, x: f64, y: f64, h: f64, hh: f64, rc: f64, lean: (f64, f64)) -> Vec<Op> {
-    let q = v(x, y, h - 0.2);
-    let d = v(lean.0, lean.1, 0.0);
-    let st = cfg.r_haft(rc * 0.36);
-    let top = q + d * 0.6 + v(0.0, 0.0, hh);
-    let axis = (d * 0.5 + UP).unit();
-    let stem = [q, q + d * 0.45 + v(0.0, 0.0, hh * 0.35), q + d * 0.7 + v(0.0, 0.0, hh * 0.7), top];
-    let (a, b, c) = frame(axis, UP);
-    let cap = move |V3([u, vs, w])| {
-        let r = f64::hypot(u, vs);
-        let k0 = (r / rc).hypot(w / (rc * 0.85));
-        let k1 = (r / rc.powi(2)).hypot(w / (rc * 0.85).powi(2)) + 1e-6;
-        smax(k0 * (k0 - 1.0) / k1, -0.12 * rc - w, 0.2)
-    };
-    vec![
-        add(Tube::new(&stem, &[st * 1.5, st * 1.1, st, st], false), 0.2),
-        add(local(top, M3([a, b, c]), rc * 1.1, cap), 0.1),
-        add(Sphere(top + axis * rc * 0.78, rc * 0.24), 0.25),
-    ]
-}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     const DIAM: f64 = 25.0;

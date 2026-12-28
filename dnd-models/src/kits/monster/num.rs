@@ -318,6 +318,13 @@ impl Cubic {
         Cubic::new(&crate::geom::linspace(0.0, 1.0, p.len()).collect::<Vec<_>>(), p)
     }
 
+    /// The points at steps of 0..1 in proportion to the distances between them.
+    pub fn along(p: &[V3]) -> Cubic {
+        let s = arclen(p);
+        let total = s[s.len() - 1];
+        Cubic::new(&s.iter().map(|a| a / total).collect::<Vec<_>>(), p)
+    }
+
     /// Point at t; the end cubics go on past the ends.
     pub fn at(&self, t: f64) -> V3 {
         let (i, s, c, e) = self.span(t);

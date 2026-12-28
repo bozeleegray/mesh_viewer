@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_insects.py",
 #  "items": [
-#   {"id": "detail:swarm_of_insects", "name": "Swarm of Insects", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/swarm_of_insects.jpg", "hp": 19, "armor_class": 11, "challenge": 0.5, "stat_block": "Swarm of Insects (SRD 5.2)", "engraved": "HP 19",
+#   {"id": "detail:swarm_of_insects", "name": "Swarm of Insects", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "hp": 19, "armor_class": 11, "challenge": 0.5, "stat_block": "Swarm of Insects (SRD 5.2)", "engraved": "HP 19",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

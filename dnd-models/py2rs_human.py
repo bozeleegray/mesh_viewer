@@ -118,6 +118,13 @@ ROBED = {
 MODULES = {  # names that mean something else in other modules
     "detailed.ghoul": GHOUL,
     **{f"detailed.{m}": ROBED for m in ("yokai_kit", "yokaikit", "tengu", "rusalka", "gray_ooze")},
+    "detailed.elemental": {
+        "tube_ops": ("elemental::tube_ops", F(("pts", "&"), ("r0", "f"), ("r1", "f"), ("n", "i", "8"), ("k", "f", "0.1"), ("ease", "f", "1.0")), "ops", 0),
+        "HexCrystal": ("elemental::crystal", F(("base", "v"), ("direction", "v"), ("L", "f"), ("r", "f"), ("tip", "f", "0.3"), ("spin", "f", "0.0")), "prim", 0)},
+    "detailed.bandit_kit": {
+        "open_hand_ops": ("figure::open_hand_ops", F(("c", "v"), ("fwd", "v"), ("palm", "v"), ("s", "f", "1.0"), ("curl", "f", "0.35"), ("spread", "f", "0.12")), "ops", 1),
+        "grip_ops": ("figure::grip_ops_end", F(("c", "v"), ("axis", "v"), ("out", "v"), ("rh", "f"), ("s", "f", "1.0"), ("thumb_end", "f", "1.0")), "ops", 1)},
+    "detailed.amabie": {"Skin": ("loft::Skin::new", F(("pts", "&"), ("rx", "&"), ("ry", "&"), ("front", "v"), ("relief", "?")), "prim", 0)},
     "detailed.hone_onna": {
         "_bone": ("boned::bone", F(("f", "&mut"), ("a", "v"), ("b", "v"), ("r", "f"), ("k", "f", "0.04"), ("knob", "f", "1.35")), "()", 1),
         "_hand": ("boned::hand", F(("f", "&mut"), ("wr", "v"), ("d", "v"), ("pn", "v"), ("r", "f"), ("spread", "f", "1.0"), ("curl", "f", "0.5"), ("L", "f", "1.0"), ("side", "f", "1.0")), "()", 1),

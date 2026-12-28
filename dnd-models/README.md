@@ -142,6 +142,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | gilled caps, toadstools growing out of a surface, bracket fungi, a cavern floor; a goblin's head that winces or stares | `kits::fungus`; `kits::goblin` |
 | a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
+| `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
+| `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
+| bony arms, slender hands and hanging sleeves of the robed yokai; `_feather` and rocky ground of `tengu.py`, maple leaf; `Skin` of `amabie.py` | `kits::thin_arms`; `kits::monster::yokai`; `kits::monster::loft` (`Skin`, `row`) |
+| the body of `faerie_dragon.py` and `pseudodragon.py`; `lizardfolk.py`; `bugbear.py`: head, arms, hands, feet, morningstar | `kits::monster::small_dragon`; `kits::monster::lizardfolk`; `kits::monster::bugbear` |
+| `_ribbon`, `_rope`, `_inside` of `scarecrow.py`; `sword_ops` of `grick.py`, `_lantern` of `rug_of_smothering.py` | `kits::strips`; `kits::litter` |
+| a part turned, moved or stretched (`Flat` of `sobek.py`); `_in` of `bulette.py`; a grooved flat strap | `kits::prims`: `Posed`, `Stretched`, `within`, `Strap` |
+| `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
+| `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 

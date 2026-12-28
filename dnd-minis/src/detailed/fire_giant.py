@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/fire_giant.py",
 #  "items": [
-#   {"id": "detail:fire_giant", "name": "Fire Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "preview": "dnd-minis/previews/detail/fire_giant.jpg", "hp": 162, "armor_class": 18, "challenge": 9.0, "stat_block": "Fire Giant (SRD 5.1)", "engraved": "HP 162",
+#   {"id": "detail:fire_giant", "name": "Fire Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 44.0, "hp": 162, "armor_class": 18, "challenge": 9.0, "stat_block": "Fire Giant (SRD 5.1)", "engraved": "HP 162",
 #    "tags": {
 #     "armor": ["plate"],
 #     "creature_type": ["giant"],

@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gashadokuro.py",
 #  "items": [
-#   {"id": "detail:gashadokuro", "name": "Gashadokuro", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.5, "preview": "dnd-minis/previews/detail/gashadokuro.jpg", "hp_note": "Undead", "engraved": "Undead",
+#   {"id": "detail:gashadokuro", "name": "Gashadokuro", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 38.5, "hp_note": "Undead", "engraved": "Undead",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

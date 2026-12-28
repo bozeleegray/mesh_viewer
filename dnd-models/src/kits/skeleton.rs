@@ -1,12 +1,13 @@
 //! The skeleton of the undead figures (`detailed/undead.py`): spine, ribcage, long bones and arms.
 use crate::Cfg;
-use crate::geom::{M3, V3, basis, interp, v};
+use crate::geom::{M3, V3, basis, interp, rot, v};
 use crate::kits::common::arclen;
+use crate::kits::limbs::limb;
 use crate::kits::monster::undead::rf;
 use crate::kits::parts::Slab;
 use crate::kits::place::Local;
 use crate::kits::undead::spline;
-use crate::sdf::{Cone, Ellipsoid, Op, Sphere, Tube, add};
+use crate::sdf::{Cone, Ellipsoid, Op, Sphere, Tube, add, sub};
 
 const RIB_W: [f64; 6] = [0.6, 0.8, 0.93, 1.0, 1.0, 0.93];
 const RIB_D: [f64; 6] = [0.78, 0.9, 0.97, 1.0, 0.98, 0.9];
@@ -190,4 +191,67 @@ pub fn arm_ops(cfg: &Cfg, s: V3, e: V3, w: V3, lateral: V3, r: f64) -> Vec<Op> {
     }
     ops.push(add(Sphere(e + out * 0.42, 0.42), 0.2)); // olecranon
     ops
+}
+
+/// Skull facing -y in l, 3.4 wide and 4.9 tall, the jaw dropped in speech (`detailed/skeleton_mage.py`).
+pub fn speaking_skull(cfg: &Cfg, l: &crate::sdf::Local) -> Vec<Op> {
+    let large = l.s > 0.9;
+    let whole = M3::ID;
+    // all of it lies against solid bone
+    let least = cfg.pick(0.33, if large { 0.4 } else { 0.32 });
+    let bone = |p: [V3; 4], r: [f64; 4]| limb(&p.map(|q| l.p(q)), &r.map(|r| (r * l.s).max(least)), 5);
+    let mut o = vec![
+        add(l.ell(v(0.0, 0.4, 0.7), v(1.62, 1.9, 1.6), whole), 0.0),
+        add(l.ell(v(0.0, -0.6, 0.35), v(1.3, 1.05, 1.15), whole), 0.3),
+        add(l.ell(v(0.0, -1.05, -0.75), v(0.86, 0.75, 0.78), whole), 0.25), // upper jaw
+    ];
+    for s in [-1.0, 1.0] {
+        let cheek = [v(s * 0.75, -1.4, -0.42), v(s * 1.22, -1.05, -0.4), v(s * 1.52, -0.3, -0.25), v(s * 1.5, 0.5, -0.2)];
+        let jaw = [v(s * 1.28, 0.1, -0.7), v(s * 1.22, -0.1, -1.75), v(s * 0.8, -1.05, -2.45), v(0.0, -1.55, -2.65)];
+        o.push(sub(l.ell(v(s * 1.75, -0.65, 0.35), v(0.42, 0.65, 0.75), whole), 0.2)); // temple
+        o.push(add(l.ell(v(s * 0.7, -1.22, 0.66), v(0.72, 0.42, 0.25), rot(0.0, -s * 10.0, s * 20.0)), 0.15)); // brow
+        o.push(add(bone(cheek, [0.27, 0.32, 0.26, 0.26]), cfg.pick(0.1, 0.35)));
+        o.push(add(bone(jaw, [0.33, 0.4, 0.4, 0.44]), cfg.pick(0.12, 0.35)));
+    }
+    o.push(add(l.ell(v(0.0, -0.4, -1.6), v(1.05, 0.95, 1.1), whole), 0.15)); // solid behind the teeth
+    if large && !cfg.fdm {
+        o.push(sub(l.ell(v(0.0, -1.1, -1.72), v(0.8, 0.8, 0.3), whole), 0.08));
+    } else {
+        // gums filling the gap, with a groove for the mouth
+        o.push(add(l.ell(v(0.0, -1.0, -1.7), v(0.85, cfg.pick(0.55, 0.72), 0.9), whole), 0.2));
+    }
+    for s in [-1.0, 1.0] {
+        let eye = v(cfg.pick(0.45, 0.42), cfg.pick(0.7, 0.6), 0.5);
+        o.push(sub(l.ell(v(s * cfg.pick(0.69, 0.76), -1.5, 0.12), eye, rot(0.0, -s * 14.0, 0.0)), 0.08));
+        if !cfg.fdm {
+            o.push(sub(l.cone(v(s * 0.68, -1.3, 0.12), v(s * 0.62, if large { -0.2 } else { -1.0 }, 0.1), 0.38, 0.28), 0.05));
+        }
+        let nose = (v(s * 0.17, -1.95, -0.68), v(s * 0.02, cfg.pick(-1.35, -1.6), -0.2));
+        o.push(sub(l.cone(nose.0, nose.1, cfg.pick(0.17, 0.2), 0.12), 0.04));
+    }
+    if cfg.fdm {
+        // teeth as grooves in the solid jaw
+        let g = 0.13 / l.s.sqrt();
+        let mouth = [v(-0.8, -1.4, -1.72), v(0.0, -1.8, -1.76), v(0.8, -1.4, -1.72)].map(|q| l.p(q));
+        o.push(sub(limb(&mouth, &[g * l.s; 3], 5), 0.05));
+        for x in [-0.36, 0.0, 0.36] {
+            let y = -1.76 + 0.4 * x * x;
+            o.push(sub(l.cone(v(x, y, -1.3), v(x, y, -2.15), g * 0.85, g * 0.85), 0.05));
+        }
+    } else {
+        let n = if large { 6 } else { 5 };
+        let r = f64::max(0.19, 0.17 / l.s);
+        for i in 0..n {
+            let b = (i as f64 - (n as f64 - 1.0) / 2.0) * 0.32;
+            let y = -1.62 + 0.42 * b * b;
+            o.push(add(l.cone(v(b, y, -1.1), v(b, y - 0.02, -1.5), r, r), 0.02));
+            o.push(add(l.cone(v(b * 0.95, y + 0.12, -2.4), v(b * 0.95, y + 0.06, -2.0), r * 1.15, r * 1.15), 0.02));
+        }
+    }
+    if large && !cfg.fdm {
+        // a crack over the brow
+        let on = |x: f64, z: f64| l.p(v(x, 0.4 - 1.9 * (1.0 - (x / 1.62).powi(2) - ((z - 0.7) / 1.6).powi(2)).max(0.0).sqrt(), z));
+        o.push(sub(limb(&[on(0.35, 1.2), on(0.6, 1.45), on(0.5, 1.75), on(0.85, 2.0)], &[0.05, 0.1, 0.09, 0.05], 3), 0.03));
+    }
+    o
 }
