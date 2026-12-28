@@ -166,7 +166,11 @@ pub struct Station {
 impl Sweep {
     /// Body through `ctrl`, with a radius and a rough back direction at each of its points.
     pub fn new(ctrl: &[V3], radii: &[f64], back: &[V3]) -> Sweep {
-        let p = spline(ctrl, 12);
+        Sweep::with_steps(ctrl, radii, back, 12)
+    }
+    /// The same with `n` steps between two points.
+    pub fn with_steps(ctrl: &[V3], radii: &[f64], back: &[V3], n: usize) -> Sweep {
+        let p = spline(ctrl, n);
         let k: Vec<f64> = (0..ctrl.len()).map(|i| i as f64).collect();
         let u: Vec<f64> = linspace(0.0, k[k.len() - 1], p.len()).collect();
         let t: Vec<V3> = gradient(&p).into_iter().map(V3::unit).collect();
