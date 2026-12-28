@@ -124,6 +124,10 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `yokai_kit.py`, `yokaikit.py`, `tengu.Sheet`; parts of the large beasts (roc, cockatrice, young dragon, dire wolf, pelts) | `kits::monster::yokai` (`Cloth::torn` for cloth with relief and holes, `ik`); the module of `kits::monster` with the name of the Python file |
 | robes, bare legs, arms and hands of `yokai_kit.py`, `rusalka.py`, `tengu.py` (`robe`, `seam`, `leg`, `open_end`, `_folded`, `_feather`) | `kits::robed` |
 | `_bone`, `_hand`, `_ribs` of `hone_onna.py`; `_skull`, `on_skull` of `skeleton_mage.py` | `kits::boned` |
+| `_path`, `_muscle`, `leg` of `balor_demon.py`; `fold_path` of `cultist.py`; a `Loft` whose rows give their own 'above' | `kits::fiend`: `path`, `muscle`, `goat_leg`; `kits::human::fold_path`; `Loft::roll` |
+| `shell`, `dome`, `lap`, `rim`, `_finger` of `death_knight.py` (plate armor); `bandit_kit.head_ops` without a rig | `kits::plate`; `kits::bandit::head_at` |
+| `distance_transform_edt`, `binary_fill_holes`; `_thicken` of `inugami.py`, `_tidy` of `nuckelavee.py` | `kits::edt`: `edt`, `thicken`, `close_open` |
+| `wulver.Rock`, `bean_nighe.Sleeve`; the convex hull of a few points as a part | `kits::parts`: `Boulder`, `TwistSleeve`, `hull` |
 | `kelpie.Loft`; `head_ops` of `hippocampus.py` | `kits::steed`: `Skin`, `neighing_head` |
 | `loft.py`: `Loft` with `blade`, `curve`; `figkit.feather` | `kits::loft`: `Loft::blade`, `curve`, `vane` |
 | `CubicSpline`; `PchipInterpolator(...)(t, 1)`; `rng.choice(n, p=...)`; `L.R.T @ (p - L.c)` | `kits::monster::num::Cubic`; `Pchip::slope`; `Rng::weighted`; `Local::inv` |

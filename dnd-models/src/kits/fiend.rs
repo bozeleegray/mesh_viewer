@@ -2,7 +2,9 @@
 //! (`flameskull.py`), the troll's foot (`troll.py`), jagged stones (`glabrezu.py`), smoke ribbons
 //! (`shadow.py`).
 use crate::Cfg;
-use crate::geom::{M3, UP, V3, frame, linspace, rot, v};
+use crate::geom::{M3, UP, V3, frame, interp, linspace, rot, v};
+use crate::kits::common::tube_chunks;
+use crate::kits::monster::young_dragon::catmull;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, Field, Func, Local, Op, Prim, Sphere, add, smax, sub};
@@ -237,4 +239,35 @@ pub fn ribbon(cfg: &Cfg, f: &mut Field, p0: V3, d: V3, up: V3, ll: f64, sign: f6
         f.add(Ellipsoid((p + q) / 2.0, v(w, th, ds * 0.9 + th), mm), 0.12);
         p = q;
     }
+}
+
+/// Tapered tube on a spline; rs are radii at the control points. Returns the spline (`_path` of `balor_demon.py`).
+pub fn path(ops: &mut Vec<Op>, pts: &[V3], rs: &[f64], k: f64, n_per: usize) -> Vec<V3> {
+    let q = catmull(pts, n_per);
+    let knots: Vec<f64> = (0..pts.len()).map(|i| i as f64).collect();
+    let r: Vec<f64> = linspace(0.0, pts.len() as f64 - 1.0, q.len()).map(|t| interp(t, &knots, rs)).collect();
+    ops.extend(tube_chunks(&q, &r, 10, true).into_iter().map(|c| add(c, k)));
+    q
+}
+
+/// Belly of a muscle from a to b: half width w, half thickness t, `over` how far it reaches past its ends.
+#[allow(clippy::too_many_arguments)]
+pub fn muscle(ops: &mut Vec<Op>, a: V3, b: V3, w: f64, t: f64, k: f64, over: f64, up: V3) {
+    let (x, y, d) = frame(b - a, up);
+    ops.push(add(Ellipsoid((a + b) / 2.0, v(w, t, (b - a).len() / 2.0 * over), M3([x, y, d])), k));
+}
+
+/// Goat-jointed leg on a cloven hoof whose sole is at ft (`leg` of `balor_demon.py`).
+pub fn goat_leg(ops: &mut Vec<Op>, hip: V3, kn: V3, hk: V3, ft: V3, sg: f64) {
+    let up = v(0.0, -1.0, 0.0);
+    ops.push(add(Cone(hip, kn, 2.9, 2.0), 0.7));
+    muscle(ops, hip + v(sg * 0.9, -0.8, 0.6), kn + (hip - kn) * 0.12, 2.6, 2.9, 0.6, 1.12, up);
+    muscle(ops, hip + v(-sg * 0.3, 1.5, -0.2), kn + (hip - kn) * 0.25 + v(0.0, 1.5, 0.0), 2.3, 2.1, 0.6, 1.12, up);
+    ops.push(add(Sphere(kn, 2.05), 0.4));
+    ops.push(add(Cone(kn, hk, 1.95, 1.4), 0.5));
+    muscle(ops, kn + (hk - kn) * 0.05 + v(0.0, 0.7, -0.8), kn + (hk - kn) * 0.72 + v(0.0, 0.2, -0.3), 2.0, 2.0, 0.5, 1.12, up);
+    ops.push(add(Sphere(hk, 1.65), 0.4));
+    let fet = ft + v(0.0, 0.5, 2.5);
+    ops.push(add(Cone(hk, fet, 1.5, 1.45), 0.4));
+    ops.push(add(Sphere(fet + v(0.0, -0.1, 0.1), 1.75), 0.35));
 }

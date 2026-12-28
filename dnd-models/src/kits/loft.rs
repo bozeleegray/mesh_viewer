@@ -82,6 +82,16 @@ impl Loft {
     pub fn blade(self, strand: f64) -> Loft {
         Loft { blade: Some(strand), ..self }
     }
+    /// The same line with its 'above' turned to `up(i, above at i - 1)` at sample i.
+    pub fn roll(mut self, up: impl Fn(usize, V3) -> V3) -> Loft {
+        let mut last = V3::default();
+        for (i, [_, s, u, t]) in self.line.iter_mut().enumerate() {
+            let w = up(i, last);
+            *u = (w - *t * w.dot(*t)).unit();
+            (*s, last) = (t.cross(*u), *u);
+        }
+        self
+    }
     /// The station at t in 0..1.
     pub fn station(&self, t: f64) -> Station {
         let q = t.clamp(0.0, 1.0) * (self.line.len() - 1) as f64;
