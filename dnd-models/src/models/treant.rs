@@ -11,7 +11,7 @@ use crate::kits::infernal::bezier;
 use crate::kits::parts::Band;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Op, Ring, Sphere, add};
+use crate::sdf::{Cone, Displace, Ellipsoid, Field, Op, Sphere, add};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -41,9 +41,10 @@ fn branch(
 ) {
     let d = d.unit();
     let side = if d.cross(up).len() > 0.001 { d.cross(up).unit() } else { v(1.0, 0.0, 0.0) };
+    let r1 = (r0 * 0.6).max(cfg.r_feature(0.3)); // the last twigs would else taper below the printable width
     let bend = (d + up * 0.3 + side * rng.uniform(-0.3, 0.3)).unit();
     let end = base + bend * length;
-    limb(ops, &[base, base + d * length * 0.5, end], r0, r0 * 0.6, 10, 0.3);
+    limb(ops, &[base, base + d * length * 0.5, end], r0.max(r1), r1, 10, 0.3);
     if depth == 0.0 {
         if let Some(tips) = tips {
             tips.push(end);
@@ -208,8 +209,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             p0,
             (p0 + p2) / 2.0 + v(0.2 * ((j % 2) as f64 - 0.5), -0.5, 0.0),
             p2,
-            cfg.r_feature(0.5),
-            cfg.tip(0.2),
+            cfg.r_feature(0.55),
+            cfg.pick(0.34, cfg.tip(0.2)),
             6,
             0.08,
         ));
@@ -224,8 +225,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let mm = M3([ax.cross(v(0.0, 0.0, 1.0)).unit(), v(0.0, 0.0, 1.0), ax]);
         f.add(Ellipsoid(sp - ax * 0.3, v(r * 1.6, r * 2.0, r * 0.6), mm), 0.9);
         for rg in cfg.choose(&[0.55, 0.95, 1.35][..], &[][..]).iter().copied() {
-            // growth rings swirling round it (resin only)
-            f.sub(Ring(sp + ax * (0.22 - 0.12 * rg) * r, ax.unit(), rg * r, cfg.pick(0.12, 0.16)), 0.06);
+            // growth rings swirling round it (resin only), traced on the bark: a flat ring would run under the domed
+            // surface and leave a hidden tunnel
+            let ring = linspace(0.0, 2.0 * PI, 33)
+                .map(|a| f.surface_point(sp + (mm.0[0] * a.cos() + mm.0[1] * a.sin()) * rg * r - ax * 2.0, ax, 5.0))
+                .collect::<Vec<_>>();
+            for w in ring.windows(2) {
+                if let (Some(a), Some(b)) = (w[0], w[1]) {
+                    if (b - a).len() < 1.0 {
+                        f.sub(Cone(a, b, 0.12, 0.12), 0.06);
+                    }
+                }
+            }
         }
         f.sub(Ellipsoid(sp + ax * 0.2, v(r * 0.35, r * 0.45, r * 0.4), mm), 0.15); // the sunken knot
     }

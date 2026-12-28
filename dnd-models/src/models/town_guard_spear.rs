@@ -243,12 +243,16 @@ fn kettle_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> (Vec<Op>, Vec<Op>)
 }
 
 /// Town crest: a tower with three merlons and an arched gate, raised along nrm at e (u right, v up).
-fn tower(cfg: &Cfg, f: &mut Field, e: V3, u: V3, vv: V3, nrm: V3, sc: f64, t: f64) {
+/// It reaches `seat` further into the surface behind it, so that it does not stand clear of a curved one (resin only).
+#[allow(clippy::too_many_arguments)]
+fn tower(cfg: &Cfg, f: &mut Field, e: V3, u: V3, vv: V3, nrm: V3, sc: f64, t: f64, seat: f64) {
     let tt = cfg.fdm_min(t, 0.45);
+    let seat = cfg.pick(seat / 2.0, 0.0);
+    let (b, tb) = (e - nrm * seat, tt + seat);
     let m = M3([u, vv, nrm]);
-    f.add(Cuboid(e - vv * 0.1 * sc, v(0.48, 0.62, tt).zip(v(sc, sc, 1.0), |a, b| a * b), 0.05, m), 0.03);
+    f.add(Cuboid(b - vv * 0.1 * sc, v(0.48, 0.62, tb).zip(v(sc, sc, 1.0), |a, b| a * b), 0.05, m), 0.03);
     for x in [-0.36, 0.0, 0.36] {
-        f.add(Cuboid(e + vv * 0.62 * sc + u * x * sc, v(0.12 * sc, 0.16 * sc, tt), 0.03, m), 0.03);
+        f.add(Cuboid(b + vv * 0.62 * sc + u * x * sc, v(0.12 * sc, 0.16 * sc, tb), 0.03, m), 0.03);
     }
     if !cfg.fdm {
         f.sub(Cuboid(e - vv * 0.52 * sc + nrm * tt * 0.9, v(0.15 * sc, 0.26 * sc, 0.12), 0.07, m), 0.02); // gate
@@ -287,7 +291,7 @@ fn spear(cfg: &Cfg, f: &mut Field, b: V3, ax: V3, flat: V3, length: f64, rs: f64
         (1.0, hw * 0.85),
         (0.0, 0.35),
     ];
-    let t = cfg.pick(0.7, 1.15);
+    let t = cfg.pick(0.86, 1.15);
     f.add(
         Plate::new(tt, ax, wd, &leaf, t)
             .beveled(cfg.pick(0.24, 0.75), 0.75, &&{
@@ -343,7 +347,7 @@ fn shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3) -> (M3, f64, f6
         .map(|a| w((rs - 1.05) * a.cos(), (rs - 1.05) * a.sin(), rel))
         .collect::<Vec<_>>();
     biped::tube(f, &ring2, &[cfg.r_feature(0.2)], 0.04, false);
-    tower(cfg, f, w(0.0, 0.1, rel), aa, b, nrm, 3.0, 0.22);
+    tower(cfg, f, w(0.0, 0.1, rel), aa, b, nrm, 3.0, 0.22, 0.0);
     (m, rs, t)
 }
 
@@ -450,9 +454,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         for sx in [-1.0, 1.0] {
             let (sh, el, wr) = (j.sh[sx], j.elbow[sx], j.wrist[sx]);
             for (a0, a1, r0, r1) in [(sh, el, 1.13, 0.88), (el, wr, 0.86, 0.74)] {
+                // no channels at the elbow: they would run under the bulge of the joint
+                let t0 = if a0 == el { 1.5 } else { 0.9 };
                 let ax = (a1 - a0).unit();
                 let l = (a1 - a0).len();
-                for t in common::arange(0.9, l - 0.3, 0.75) {
+                for t in common::arange(t0, if a1 == el { l - 0.9 } else { l - 0.3 }, 0.75) {
                     let rr = (r0 + (r1 - r0) * t / l) * s * 1.2 + 0.02;
                     f.sub(Ring(a0 + ax * t, ax.unit(), rr, 0.075), 0.04);
                 }
@@ -475,7 +481,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let tab_up = Inter(chest_shell, band, 0.15);
     f.add(tab_up, 0.12);
     f.sub(Cone(neck_c - up_c * 2.0, neck_c + up_c * 2.5, 1.35 * s, 1.35 * s), 0.2); // neck opening
-    f.add(Cone(neck_c - up_c * 0.9, neck_c + up_c * 0.25, 1.28 * s, 1.18 * s), 0.15); // gambeson standing collar
+    f.add(Cone(neck_c - up_c * 0.9, neck_c + up_c * 0.25, cfg.pick(1.38, 1.28) * s, cfg.pick(1.22, 1.18) * s), 0.15); // gambeson standing collar
     if !cfg.fdm {
         for a in common::arange(0.0, 360.0, 30.0).map(|w| w.to_radians()) {
             let d = rc * v(a.sin(), -a.cos(), 0.0);
@@ -539,7 +545,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         q + V3::splat(2.5),
     );
     f.add(esc, 0.05);
-    tower(cfg, &mut f, q + vv * 0.35 + nq * cfg.pick(0.2, 0.42), uu, vv, nq, 1.2, 0.14);
+    tower(cfg, &mut f, q + vv * 0.35 + nq * cfg.pick(0.2, 0.42), uu, vv, nq, 1.2, 0.14, 0.7);
     // belt over the tabard, buckle, pouch on the right hip
     let wc = v(pel[0], pel[1], z_belt);
     let belt = pose::surface_ring(&f, wc, v(0.0, 0.0, 1.0), v(0.0, -1.0, 0.0), 44, 0.1, 12.0, None);
@@ -627,7 +633,7 @@ fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, skirt: &garb::Gown, z_belt
         q + V3::splat(2.5),
     );
     f.add(esc, 0.05);
-    tower(cfg, f, q + vv * 0.35 + nq * cfg.pick(0.2, 0.42), uu, vv, nq, 1.2, 0.14);
+    tower(cfg, f, q + vv * 0.35 + nq * cfg.pick(0.2, 0.42), uu, vv, nq, 1.2, 0.14, 0.7);
     if !cfg.fdm {
         // centre seam down the lower back panel
         let mut seam: Vec<V3> = Vec::new();
@@ -648,7 +654,7 @@ fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, skirt: &garb::Gown, z_belt
         let top = q + nq * 0.45;
         f.add(Cone(top, top + ax * 3.4, 0.48, 0.36), 0.06); // scabbard
         f.add(Sphere(top + ax * 3.45, 0.38), 0.04); // chape
-        f.add(Cone(top - ax * 0.15 + nq * 0.02, top - ax * 1.45, 0.24, 0.27), 0.04); // grip
+        f.add(Cone(top - ax * 0.15 + nq * 0.02, top - ax * 1.45, 0.3, 0.32), 0.04); // grip
         f.add(Sphere(top - ax * 1.6, 0.32), 0.04); // pommel
         f.add(Ellipsoid(top - ax * 0.05, v(0.62, 0.3, 0.2), basis(ax, nq)), 0.04); // guard
     }
@@ -675,7 +681,8 @@ fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let c = v(5.6, -5.4, h + cfg.pick(0.85, 0.7));
     let ax = v(0.85, -0.5, 0.0).unit();
     ops.push(add(Cone(c - ax * 1.2, c + ax * 1.2, 1.1, 1.05), 0.45)); // staved body
-    ops.push(sub(Cone(c + ax * 0.75, c + ax * 1.6, 0.38, 0.38), 0.08)); // mouth (0.5 mm wall stays above the minimum)
+    ops.push(sub(Cuboid(c + ax * 2.6, v(1.4, 1.4, 1.0), 0.05, basis(ax, v(0.0, 0.0, 1.0))), 0.05)); // flat rim
+    ops.push(sub(Cone(c + ax * cfg.pick(0.9, 1.45), c + ax * 2.6, 0.36, 0.36), 0.08)); // mouth, open at the rim (0.6 mm wall)
     for t in [-0.75, 0.75] {
         ops.push(add(Ring(c + ax * t, ax.unit(), 1.05 + 0.04 * -t, cfg.r_feature(0.18)), 0.04)); // hoops
     }
