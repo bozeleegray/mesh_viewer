@@ -225,6 +225,7 @@ ENVIRONMENTS = {
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "vulture": ("srd", ["desert", "grassland", "hills"]),
     "owl": ("srd", ["arctic", "forest", "jungle"]),
+    "raven": ("srd", ["forest", "hills", "mountain"]),
     "alchemist": ("assigned", ["urban"]),
     "ferryman": ("assigned", ["swamp", "water"]),
     "butcher": ("assigned", ["urban"]),
