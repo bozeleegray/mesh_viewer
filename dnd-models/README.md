@@ -63,6 +63,7 @@ Start with the tool; for figures it does the mechanical part of each step:
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
+       python3 dnd-models/compare_port.py catalog:KEY               # a baseline figure of catalog.py
 
    A missing limb can be less than 1 % of a figure with a large base. The program also lists the places where the two
    surfaces are more than 0.25 mm apart ("far apart"), and so does `port.py check`. They do not fail the check: look at
@@ -152,6 +153,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
 | arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
 | a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai::grip` |
+| the scaled serpent body of `lindworm.py`; `jar` of `ammit.py` | `kits::wetland`: `Hide`, `Part`; `kits::nile::jar` |
+| an arrow standing in something, dressed stones (`knight.py`); dense cloth and the crossbow of `assassin.py`; turned cylinders, rings and a hand with set curls (`beacon_keeper.py`) | `kits::courtly`: `arrow`, `block`; `Sheet`, `crossbow`; `cyl`, `ring`, `hand` |
 | `boulder` of random planes; `_crack` along a surface; `_skull` of `skeleton_mage.py`; a helmet with a nasal | `kits::sculpt::boulder`; `kits::elemental::crack`; `kits::undead::speaking_skull`; `kits::pose::nasal_helm` |
 | plates, limbs and gears of the modrons (`modron_monodrone.py`); hooves and leaves of `satyr.py`; head, hair, hand and sleeve of `rusalka.py`; body, relief and fins as one skin along a spine (Hippocampus, Onamazu) | `kits::modron`; `kits::satyr`; `kits::robed`; `kits::swept` |
 | closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
@@ -167,6 +170,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a part turned, moved or stretched (`Flat` of `sobek.py`); `_in` of `bulette.py`; a grooved flat strap | `kits::prims`: `Posed`, `Stretched`, `within`, `Strap` |
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
+| `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py` and `surface.py`; `humanoid.py`; skull, skeleton, sword, bow, round shield | `kits::baseline::Shapes`; `kits::node`; `kits::humanoid`; `kits::skull`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |

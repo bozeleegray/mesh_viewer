@@ -18,7 +18,6 @@ Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import Func
 
 META = {"name": "Faerie Dragon", "diam": 25.0, "size": "S", "height": 15.0, "color": (120, 110, 168)}
 TAGS = {"category": "monster", "race": "faerie dragon", "creature_type": "dragon", "role": "trickster",
@@ -26,24 +25,6 @@ TAGS = {"category": "monster", "race": "faerie dragon", "creature_type": "dragon
         "features": ["butterfly wings", "scales", "horns", "frill", "claws", "fangs", "tail", "spines", "digitigrade"],
         "pose": "perched, forefeet on a stone, wings spread"}
 INFO = {}
-
-
-class _FlatEllipse(Func):
-    """Flat elliptical plate of even half-thickness t in the plane (u, v) through c, normal n."""
-
-    def __init__(self, c, u, v, n, a, b, t):
-        c, u, v, n = (np.asarray(q, float) for q in (c, u, v, n))
-        r = min(a, b)
-
-        def fn(X, Y, Z):
-            px, py, pz = X - c[0], Y - c[1], Z - c[2]
-            uu = px * u[0] + py * u[1] + pz * u[2]
-            vv = px * v[0] + py * v[1] + pz * v[2]
-            ww = px * n[0] + py * n[1] + pz * n[2]
-            e = (np.sqrt((uu / a) ** 2 + (vv / b) ** 2) - 1.0) * r
-            return np.maximum(e, np.abs(ww) - t)
-        m = max(a, b) + t + 0.2
-        super().__init__(fn, c - m, c + m)
 
 
 def build():
