@@ -178,6 +178,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a settled gull, beak open or shut (Harbor Master, Fish Smoker) | `kits::folk::gull` |
 | a cat asleep in a curl (Baker, Rice-Wine Brewer); pointed ears for a human head (Bowyer, Banker) | `kits::folk::sleeping_cat`; `kits::faces::pointed_ears` |
 | an arm in a tied-up sleeve with its hand round a rod, a sheet apron with a rolled edge, a woven basket, balls of yarn, for Rust figures (Weaver, Tanner, Village Brewer) | `kits::rustic` |
+| a woven basket that leans or flares; courses of dry stone on a wall of any shape, for Rust figures (Terrace Farmer, Smelter Worker) | `kits::rustic::basket_in`; `kits::sculpt::courses` |
 | grazed ground with tufts, tall boots, sleeves with turned-back cuffs, closing edge, collar and sash of a side-fastened robe, elbow and wrist of an arm that holds a rod, for Rust figures (Horn Bowyer, Milk Churner, Field Smith) | `kits::steppe_folk`: `turf`, `boot_leg`, `sleeve`, `closing`, `sash`, `reach` |
 | a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop, Sunken Shrine Keeper) | `kits::folk::wide_sleeve`; `wide_sleeve_on` for an arm of given joints |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
