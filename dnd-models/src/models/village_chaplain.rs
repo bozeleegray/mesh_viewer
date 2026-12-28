@@ -5,7 +5,7 @@ use crate::bases::{base_dims, heightfield, Style};
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::folk::*;
 use crate::noise::Noise2;
-use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Func, Op, Prim, Sphere};
+use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Func, Op, Sphere};
 use crate::{union, Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
