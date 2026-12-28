@@ -29,15 +29,15 @@ def build():
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/candy_gumball_seer.py",
 #  "items": [
-#   {"id": "detail:candy_gumball_seer", "name": "Gumball Seer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)", "engraved": "HP 27 (Priest)",
+#   {"id": "detail:candy_gumball_seer", "name": "Gumball Seer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 30.5, "hp": 27, "armor_class": 13, "challenge": 2.0, "stat_block": "Priest (SRD 5.1)", "engraved": "HP 27 (Priest)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["construct"],
 #     "damage": ["bludgeoning"],
 #     "environment": ["feywild", "grassland"],
-#     "features": ["brass arms", "glass globe head", "gumball eyes"],
-#     "gear": ["cane", "coin slot", "gumballs", "shawl"],
-#     "pose": ["holding up a gumball to read it"],
+#     "features": ["brass arms", "glass globe head", "goblin with its arm stuck in the chute", "gumball eyes", "signpost"],
+#     "gear": ["cane", "coin slot", "fortune slip", "gumballs", "kerchief", "shawl"],
+#     "pose": ["holding a goblin thief by the ear, a gumball held up to read"],
 #     "race": ["automaton"],
 #     "role": ["oracle"],
 #     "theme": ["candy"]}}
