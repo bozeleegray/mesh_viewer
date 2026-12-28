@@ -1,18 +1,14 @@
-"""Goblin Shaman, Small, 25 mm base: a wizened, hunched goblin witch-doctor capering beside a smoking
-ritual cauldron, a gnarled staff topped with a horned animal skull, feathers and dangling charms thrust up
-in its right hand, and the left hand flung out with a lick of witch-fire dancing on the palm.
+"""Goblin Shaman, Small, 25 mm base: the last ingredient. A crooked goblin witch-doctor stands on a flat rock beside his
+cauldron, leaning on a staff, and with a wide grin holds a frog by one leg over the brew. A horned skull has risen out of
+the steam to receive it, jaws open, one arm of vapor already at the frog.
 
-Body on the human kit (`human.solve_pose`, `torso_ops`, `arm_ops`, `leg_ops`) at goblin proportions
-(scale 0.7, big head, long arms, bandy legs). Head, built here: a large bald cranium, long drooping
-pointed ears, a long hooked nose, a wide fanged grin, heavy brow and beady eyes, warts. Hands: long
-clawed fingers (`ghoul._hand`) and a fist round the staff. Bare, long-toed feet.
+He wears the horned skull of a goat as a cap with a crest of feathers, three plaits, an earring, a mantle of three rows of
+feathers over hide, a cord of teeth with a small skull, a ragged skirt in two layers, and a gourd and a pouch on a double
+rope belt. The staff is a crooked root with a crow's skull in its fork, feathers and beads hanging from the binding.
 
-Gear: a mantle of layered feathers over the shoulders, a necklace of finger bones and teeth, a ragged
-hide loincloth, bone bracelets; the staff (a crooked shaft wound with cord) topped with a horned skull,
-two feathers and three dangling bone charms. Fire: the Imp's licking flame (`imp._flame_ops`).
-
-Base (rocky): a small three-legged cauldron over a ring of fire stones with a curl of smoke, a fallen
-feather, and pebbles.
+Base: the cauldron on a log fire in a ring of stones, froth running over its lip and a bony hand feeling its way out; a
+woven basket on its side, its lid off, one frog looking out, one already outside and one behind the rock; bones,
+toadstools, pebbles.
 
 Generic goblin spellcaster (no SRD statistics).
 
@@ -22,8 +18,11 @@ from detailkit import rustmodel
 
 META = {"name": "Goblin Shaman", "diam": 25.0, "size": "S", "height": 17.0, "color": (108, 124, 76)}
 TAGS = {"category": "monster", "race": "goblin", "creature_type": "humanoid", "role": "caster",
-        "weapons": ["staff", "witch-fire"], "gear": ["feather mantle", "bone necklace", "loincloth", "cauldron"], "armor": "hide",
-        "features": ["pointed ears", "hooked nose", "fangs", "warts", "claws", "flames"], "pose": "capering, staff raised"}
+        "weapons": ["staff"],
+        "gear": ["goat-skull headdress", "feather mantle", "tooth necklace", "hide skirt", "gourd", "pouch", "cauldron", "basket"],
+        "armor": "hide",
+        "features": ["pointed ears", "long nose", "fangs", "warts", "claws", "flames", "steam spirit", "frogs", "toadstools"],
+        "pose": "holding a frog over a cauldron, leaning on a staff"}
 INFO = {}
 
 
@@ -44,12 +43,12 @@ def measure_height(m):
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],
 #     "environment": ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills", "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"],
-#     "features": ["claws", "fangs", "flames", "hooked nose", "pointed ears", "warts"],
-#     "gear": ["bone necklace", "cauldron", "feather mantle", "loincloth"],
+#     "features": ["claws", "fangs", "flames", "frogs", "long nose", "pointed ears", "steam spirit", "toadstools", "warts"],
+#     "gear": ["basket", "cauldron", "feather mantle", "goat-skull headdress", "gourd", "hide skirt", "pouch", "tooth necklace"],
 #     "origin": ["britannic", "irish", "scottish"],
-#     "pose": ["capering, staff raised"],
+#     "pose": ["holding a frog over a cauldron, leaning on a staff"],
 #     "race": ["goblin"],
 #     "role": ["caster"],
-#     "weapons": ["staff", "witch-fire"]}}
+#     "weapons": ["staff"]}}
 #  ]}
 # ///
