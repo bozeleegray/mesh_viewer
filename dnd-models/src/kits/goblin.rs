@@ -14,6 +14,8 @@ pub enum Mood {
     Wince,
     /// Eyes wide open, a small round mouth.
     Stare,
+    /// Wide awake under slanting brows, a wide grin of crooked teeth.
+    Grin,
 }
 
 /// The head faces -Y of k, its middle at the origin, about 4 units wide. `ears`: where the ear tips are, (out, back, up).
@@ -66,9 +68,36 @@ pub fn head(cfg: &Cfg, k: &Local, mood: Mood, ears: [f64; 3]) -> Vec<Op> {
             }
             o.push(sub(k.ell([0.0, -2.05, -1.5], [0.5, 0.6, 0.42]), 0.08));
         }
+        Mood::Grin => {
+            for s in [-1.0, 1.0] {
+                o.push(sub(k.ell([0.95 * s, -2.0, 0.5], [0.8, 0.6, 0.72]), 0.1));
+                o.push(add(k.sphere([0.92 * s, -1.5, 0.5], 0.74), 0.03));
+                o.push(sub(k.sphere([0.84 * s, -2.24, 0.5], cfg.pick(0.24, 0.3)), 0.03));
+                o.push(add(k.vine(&[[0.25 * s, -2.1, 0.85], [0.95 * s, -2.1, 1.3], [1.95 * s, -1.2, 1.75]], &[0.3, 0.4, 0.26].map(fat)), 0.1));
+                o.push(add(k.vine(&[[0.4 * s, -1.95, 0.0], [1.0 * s, -2.0, -0.18], [1.7 * s, -1.5, 0.15]], &[0.2, 0.26, 0.18].map(fat)), 0.1));
+            }
+            // the grin, up to the cheeks, and its teeth
+            let lip = [[-1.75, -1.5, -0.8], [-1.05, -2.0, -1.38], [0.0, -2.3, -1.6], [1.05, -2.0, -1.38], [1.75, -1.5, -0.8]];
+            o.push(sub(k.vine(&lip, &[0.16, 0.4, 0.5, 0.4, 0.16]), 0.06));
+            let n = cfg.choose(6, 3);
+            for (i, x) in linspace(-1.0, 1.0, n).enumerate() {
+                let (y, z) = (-1.95 + 0.38 * x * x, -1.58 + 0.24 * x * x);
+                let lean = 0.1 * (2.3 * i as f64).sin();
+                let t = cfg.pick(0.2, 0.34);
+                if i % 2 == 0 || cfg.fdm {
+                    o.push(add(k.cone([x, y, z + 0.5], [x + lean, y - 0.08, z - 0.26], t, 0.6 * t), 0.02));
+                } else {
+                    o.push(add(k.cone([x, y, z - 0.5], [x + lean, y - 0.08, z + 0.24], t, 0.6 * t), 0.02));
+                }
+            }
+        }
     }
     // nose
-    let long = if mood == Mood::Wince { 1.0 } else { 0.6 };
+    let long = match mood {
+        Mood::Wince => 1.0,
+        Mood::Stare => 0.6,
+        Mood::Grin => 1.25,
+    };
     o.push(add(k.vine(&[[0.0, -1.7, 0.4], [0.0, -1.8 - 0.8 * long, 0.1], [0.0, -1.9 - 1.5 * long, -0.1]], &[0.4, 0.46, 0.42]), 0.15));
     for s in [-1.0, 1.0] {
         o.push(add(k.ell_r([0.4 * s, -1.75 - 0.7 * long, -0.15], [0.34, 0.42, 0.3], rot(20.0, 0.0, 0.0)), 0.1));
