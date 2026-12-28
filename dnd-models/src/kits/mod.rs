@@ -1,6 +1,9 @@
 //! Parts shared by several models.
 pub mod anatomy;
 pub mod arctic;
+pub mod arctic_shore;
+pub mod arctic_village;
+pub mod arctic_walls;
 pub mod avian;
 pub mod arms;
 pub mod arthro;
@@ -107,6 +110,7 @@ pub mod skin;
 pub mod skull;
 pub mod slime;
 pub mod snake;
+pub mod snow;
 pub mod spider;
 pub mod spine;
 pub mod spined;

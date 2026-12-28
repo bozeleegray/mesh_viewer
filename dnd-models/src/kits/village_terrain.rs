@@ -1,5 +1,6 @@
 //! Rock faces, moss and raked ground, from `village/vkit_terrain.py`.
 use crate::geom::{linspace, rot, v, M3, V3};
+use crate::kits::mountain::plate_boulder;
 use crate::kits::village::{arange, at, bevel_plate, bx, cyl, diff, hull, section, sphere, union};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -270,4 +271,62 @@ pub fn moss_plate(
         }
     }
     union(&[vec![plate], tufts, leaves].concat())
+}
+
+/// Snow surface.
+pub const SNOW: f64 = 2.0;
+
+/// Snow plate of half-size hp (z 0..SNOW; hy: half-size along Y if not square) with low drifts, wind-carved ridges and
+/// snow-capped boulders, all kept off `keep_out`.
+pub fn snow_plate(cfg: &Cfg, hp: f64, rng: &mut Rng, keep_out: &Manifold, drifts: i64, rocks: i64, hy: Option<f64>) -> Manifold {
+    let (hx, hy) = (hp, hy.unwrap_or(hp));
+    let mut parts = vec![bevel_plate(-hx, hx, -hy, hy, SNOW, 0.6)];
+    let free = |m: &Manifold| (m ^ keep_out).is_empty();
+    for _ in 0..drifts {
+        let (a, b, c) = (rng.uniform(4.0, 7.0), rng.uniform(2.5, 4.0), rng.uniform(0.8, 1.4));
+        for _ in 0..100 {
+            let x = rng.uniform(-hx + 0.8 + a, hx - 0.8 - a);
+            let y = rng.uniform(-hy + 0.8 + a, hy - 0.8 - a);
+            let turn = rng.uniform(0.0, 180.0);
+            let m = sphere(1.0, cfg.seg(32)).scale(a, b, c).rotate(0.0, 0.0, turn).translate(x, y, SNOW - 0.2);
+            if free(&m) {
+                parts.push(m);
+                break;
+            }
+        }
+    }
+    let wind = rng.uniform(0.0, 180.0);
+    let w = cfg.fdm_min(0.8, 1.0);
+    let e = sphere(1.0, cfg.seg(12)).scale(w / 2.0, w / 2.0, cfg.pick(0.4, 0.9));
+    let mut left = rng.integers(6, 11);
+    for _ in 0..left * 6 {
+        if left <= 0 {
+            break;
+        }
+        let l = rng.uniform(3.0, 6.0);
+        let (x, y) = (rng.uniform(-hx + 3.0, hx - 3.0), rng.uniform(-hy + 3.0, hy - 3.0));
+        let ang = (wind + rng.uniform(-15.0, 15.0)).to_radians();
+        let (dx, dy) = (ang.cos() * (l / 2.0 - w / 2.0), ang.sin() * (l / 2.0 - w / 2.0));
+        let r = hull(&[e.translate(x - dx, y - dy, SNOW - 0.1), e.translate(x + dx, y + dy, SNOW - 0.1)]);
+        if free(&r) {
+            parts.push(r);
+            left -= 1;
+        }
+    }
+    let mut placed = 0;
+    for _ in 0..rocks * 60 {
+        if placed >= rocks {
+            break;
+        }
+        let r = rng.uniform(1.6, 2.4);
+        let (x, y) = (rng.uniform(-hx + 4.0, hx - 4.0), rng.uniform(-hy + 4.0, hy - 4.0));
+        let rock = plate_boulder(cfg, x, y, r, SNOW, rng);
+        if rock.is_empty() || !free(&rock) {
+            continue;
+        }
+        parts.push(rock);
+        parts.push(sphere(1.0, cfg.seg(20)).scale(r * 0.7, r * 0.7, r * 0.4 * 0.7).translate(x, y, SNOW + r * 0.35));
+        placed += 1;
+    }
+    union(&parts)
 }

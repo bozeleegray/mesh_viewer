@@ -26,6 +26,7 @@ class Stub:
     def decompose(self): return [type(self)()]
     def bounding_box(self): return (-10.0, -10.0, 0.0, 10.0, 10.0, 10.0)
     def bounds(self): return (-10.0, -10.0, 10.0, 10.0)
+    def to_polygons(self): return [np.array([(-10.0, -10.0), (10.0, -10.0), (10.0, 10.0), (-10.0, 10.0)])]
     def num_tri(self): return 24
     def area(self): return 1.0
 
@@ -100,7 +101,9 @@ def trace(src, runs):
     fake.Error, fake.OpType, fake.JoinType, fake.FillRule = Stub(), Stub(), Stub(), Stub()
     sys.modules["manifold3d"] = fake
     sys.modules.setdefault("trimesh", types.ModuleType("trimesh"))
-    from detailkit import config, sdf
+    from detailkit import config, sdf, snow
+    snow.snow_pass = lambda m, *a, **k: m
+    snow.top_map = lambda m, h=0.4: (-10.0, -10.0, np.full((51, 51), 10.0), np.ones((51, 51)))
     sdf.field_from_ops = lambda ops, *a, **k: list(ops) and types.SimpleNamespace(to_manifold=Manifold)
     folder, seen = os.path.join(src, "village") + os.sep, {}
 

@@ -18,7 +18,10 @@ import tracetypes_buildings as tt
 
 HOME = {"ud_kit": "underdark", "ud_deepworks": "deepworks", "ud_defense": "cavern", "ud_crossings": "cavern", "ud_market": "cavern", "ud_homes": "cavern",
         "ud_outskirts": "cavern", "ud_temple": "cavern", "ruin_kit": "ruin", "ruin_houses": "ruin_props", "ruin_civic": "ruin_props", "ruin_sacred": "ruin_props", "ruin_sewer": "sewer",
-        "ruin_works": "rampart", "jungle_defense": "jungle", "jungle_market": "jungle", "jungle_water": "jungle", "jungle_kit": "jungle", "jungle_homes": "jungle", "jungle_ceremonial": "jungle", "jungle_pyramid": "jungle"}
+        "ruin_works": "rampart", "jungle_defense": "jungle", "jungle_market": "jungle", "jungle_water": "jungle", "jungle_kit": "jungle", "jungle_homes": "jungle", "jungle_ceremonial": "jungle", "jungle_pyramid": "jungle",
+        "arctic_kit": "arctic_village", "arctic_dome": "arctic_village", "arctic_halls": "arctic_village", "arctic_stores": "arctic_village", "arctic_logs": "arctic_village",
+        "arctic_lodges": "arctic_village", "arctic_works": "arctic_walls", "arctic_outer": "arctic_shore", "stilts": "village_props", "desert_kit": "desert", "desert_water": "desert",
+        "mtn_beacon": "mountain", "mtn_cliff": "mountain", "mtn_terrace": "mountain", **{"swamp_" + q: "swamp" for q in ("dock", "palisade", "tower", "trade", "tree", "walks", "water", "witch")}}
 
 
 class Homes(dict):
@@ -62,7 +65,7 @@ KIT = {
     ("stilts", "lashing"): "village_props::stilts_lashing cfg x:F y:F z:F r:F turns:I=2 -> M",
     ("stilts", "pin_r"): "village_props::pin_r cfg -> F",
     ("stilts", "_pin"): "village_props::pin cfg x:F y:F z1:F -> M",
-    ("stilts", "round_pile"): "village_props::round_pile cfg x:F y:F z0:F z1:F r:F rng:R -> M",
+    ("stilts", "round_pile"): "swamp::round_pile cfg x:F y:F z0:F z1:F r:F rng:R pin:B=True -> M",
     ("stilts", "plank_platform"): "village_props::plank_platform cfg w:F d:F z0:F rng:R joist_ys:L:F sockets:L:N2=() plank:F=3.0 cx:F=0.0 cy:F=0.0 -> PLAT",
     ("vkit_organic", "bark_trunk"): "village_organic::bark_trunk cfg x:F y:F z0:F z1:F r_of_z:ZF rng:R n_ridge:I=12 z_ridge:O:N2=None -> M",
     ("vkit_organic", "buttress_roots"): "village_organic::buttress_roots cfg x:F y:F r0:F angles:L:F rng:R z_top:F=7.0 reach:F=6.0 z_plate:F=2.0 -> M",
@@ -102,10 +105,54 @@ KIT = {
     ("vkit", "bevel_plate"): "village::bevel_plate x0:F x1:F y0:F y1:F h:F bev:F=0.6 -> M",
     ("vkit", "_ccw"): "village::ccw poly:L:N2 -> L:N2",
     ("jungle_homes", "_slab"): "jungle::slab cx:F cy:F ax:F ay:F d:F z0:F z1:F k:I=8 -> M",
+    ("vkit", "_planks"): "village_walls::planks x0:F x1:F z0:F z1:F y0:F y1:F vertical:B=True pitch:F=2.6 groove:F=0.3 -> M",
+    ("vkit", "_slope_xf"): "village_walls::slope_xf m:M o:N3 x:N3 dir:N3 n:N3 -> M",
+    ("vkit", "door_leaf"): "village_walls::door_leaf cfg x0:F x1:F z0:F z1:F -> M",
+    ("vkit", "floorboards"): "village_walls::floorboards w:F d:F z:F t:F=2.4 pitch:F=3.0 -> M",
+    ("vkit", "gable_roof"): "village_walls::gable_roof cfg w:F d:F hw:F rng:R pitch:F=45.0 kind:S='shingle' oe:F=2.6 og:F=2.0 t:F=2.4 gable:S='plank' gable_ops:O:L:Hole=None chimney:O:N3=None lip_depth:F=3.0 row:O:F=None -> GABLE",
+    ("vkit_masonry", "log_texture"): "village_masonry::log_texture cfg L:F z0:F z1:F ext:F offset:F r:F=1.3 pitch:F=2.5 -> M",
+    ("vkit_masonry", "log_walls"): "village_masonry::log_walls cfg w:F d:F hw:F r:F=1.3 pitch:F=2.5 ext:F=1.6 -> M",
+    ("vkit_organic", "cradle"): "village_organic::cradle cfg x:F y:F r_of_z:ZF z_top:F angles:L:F reach:F rng:R r:F=1.9 fork:F=26.0 gap:F=0.1 -> M",
+    ("vkit_organic", "woven_wall"): "village_organic::woven_wall cfg R:F z0:F z1:F n_stakes:U -> M",
+    ("vkit_terrain", "snow_plate"): "village_terrain::snow_plate cfg hp:F rng:R keep_out:M drifts:I=4 rocks:I=3 hy:O:F=None -> M",
+    ("vkit_terrain", "water_plate"): "swamp::water_plate cfg nx:F ny:F rng:R piles:L:N3=() bank:O:N4=None deep:L:L:N2=() -> M",
+    ("snow", "snow_pass"): "snow::snow_pass cfg m:M rng:R -> M",
+    ("snow", "icicles"): "snow::icicles cfg p0:N3 p1:N3 rng:R pitch:F=2.0 length:N2=(1.0,2.6) z_min:O:F=None embed:F=0.4 keep:F=0.75 -> M",
+    ("stilts", "footing"): "swamp::footing cfg x:F y:F z:F r:F rng:R kind:S='mud' -> M",
+    ("stilts", "ladder"): "village_props::ladder cfg p0:A3 p1:A3 width:F rungs:I=5 r_rail:F=0.65 r_rung:F=0.5 extend:F=2.5 -> M",
+    ("stilts", "handrail"): "swamp::handrail cfg pts:L:N2 z0:F h:F=8.0 post_r:F=0.7 rail_r:F=0.55 spacing:F=7.0 mid:B=True -> M",
+    ("stilts", "cross_brace"): "village_props::cross_brace cfg p:N2 q:N2 z_lo:F z_hi:F r_pile:F rng:SKIP=None lash:B=True -> M",
+    ("arctic_kit", "flat_rod"): "village::flat_rod cfg p0:N3 p1:N3 hw:F hh:F normal:N3 -> M",
+    ("arctic_kit", "stitch_seam"): "village_props::stitch_seam cfg p0:N3 p1:N3 r:F n:I normal:N3=None -> M",
+    ("desert_kit", "basket"): "desert::basket cfg x:F y:F z:F r:F=1.8 h:F=1.6 fill:B=True -> M",
+    ("desert_kit", "heap"): "desert::heap cfg x:F y:F z:F r:F hh:F -> M",
+    ("desert_kit", "dome_cavity"): "desert::dome_cavity cfg x:F y:F z:F r:F -> M",
+    ("desert_kit", "lip"): "desert::lip cfg ix0:F ix1:F iy0:F iy1:F z:F grow:F=0.0 -> M",
+    ("desert_kit", "lip_dims"): "desert::lip_dims cfg -> N2",
+    ("desert_kit", "lip_gap"): "desert::lip_gap cfg -> F",
+    ("desert_kit", "place"): "desert::kit_place m:M side:S c:F -> M",
+    ("desert_kit", "ring_lip"): "desert::ring_lip cfg ri:F z:F grow:F=0.0 seg:O:F=None -> M",
+    ("desert_kit", "xprism"): "desert::xprism cs:X x0:F x1:F -> M",
+    ("desert_water", "_course_grooves"): "desert::course_grooves cfg r:F z0:F z1:F rng:R pitch:F=2.6 -> L:M",
+    ("mtn_beacon", "fire_basket"): "mountain::fire_basket cfg cx:F cy:F z0:F rng:R -> M",
+    ("mtn_cliff", "barrel"): "mountain::barrel cfg x:F y:F z:F r:F=2.4 h:F=7.6 -> M",
+    ("mtn_terrace", "sack"): "mountain::sack cfg x:F y:F z:F rng:SKIP=None sx:F=4.6 sy:F=3.8 h:F=6.5 -> M",
+    ("swamp", "lily_pad"): "swamp::lily_pad cfg x:F y:F r:F rng:R -> M",
+    ("swamp", "punt"): "swamp::punt cfg x:F y:F z:F L:F=18.0 W:F=7.0 rot:F=0.0 -> M",
+    ("swamp", "reeds"): "swamp::reeds cfg cx:F cy:F n:I rng:R z:F=2.4 spread:F=3.0 h:N2=(7.0,12.0) -> M",
+    ("swamp", "_jar"): "swamp::jar cfg x:F y:F z:F r:F h:F -> M",
+    ("swamp_dock", "_bollard"): "swamp::bollard cfg x:F y:F z:F r:F=1.4 h:F=4.2 -> M",
+    ("swamp_dock", "dock_punt"): "swamp::dock_punt cfg x:F y:F z:F L:F=24.0 W:F=8.0 rot:F=0.0 -> M",
+    ("swamp_walks", "_basket"): "swamp::basket cfg x:F y:F z:F r0:F r1:F h:F fish:I=0 rng:O:R=None -> M",
+    ("swamp_walks", "_coil"): "swamp::coil cfg x:F y:F z:F r_out:F turns:I=3 -> M",
+    ("swamp_walks", "_rope"): "village_props::walks_rope cfg a:A3 b:A3 sag:F r:F step:F=2.5 -> M",
+    ("swamp_walks", "deck_h"): "village_props::deck_h cfg -> F",
+    ("swamp_walks", "_deck"): "village_props::deck cfg rects:L:RECT rng:R z:F=8.0 sockets:L:N2=() -> PLAT",
 }
 CONST = {("ruin_kit", "PH"): "ruin::PH", ("ruin_kit", "STOREY"): "ruin::STOREY", ("ruin_kit", "SEWER_WALK"): "ruin::SEWER_WALK", ("ruin_kit", "SEWER_BED"): "ruin::SEWER_BED", ("ruin_kit", "SEWER_CLIP"): "ruin::SEWER_CLIP",
          ("vkit", "G"): "village::G", ("vkit", "CLEAR"): "village::CLEAR", ("ud_kit", "PH"): "underdark::PH", ("stilts", "PIN_H"): "village_props::PIN_H",
-         ("vkit", "T"): "village::T", ("stilts", "SOCKET_EXTRA"): "village_props::SOCKET_EXTRA"}
+         ("vkit", "T"): "village::T", ("stilts", "SOCKET_EXTRA"): "village_props::SOCKET_EXTRA", ("vkit_terrain", "WATER"): "swamp::WATER",
+         ("vkit_terrain", "SNOW"): "village_terrain::SNOW", ("swamp_walks", "Z_P"): "swamp::Z_P", ("swamp_walks", "PR"): "swamp::PR", ("swamp_walks", "WALK_W"): "swamp::WALK_W", ("swamp_walks", "EDGE"): "swamp::EDGE"}
 METHOD = {("Surface", "path"): ("pts:L:N2 ang:O:F=None step:F=1.6", ("L", ("T", (("N", 3), ("N", 3))))), ("Surface", "down"): ("pts:L:N2 top:F=200.0", ("L", ("O", ("T", (("N", 3), ("N", 3)))))),
           ("Surface", "side"): ("pts:L:N2 ang:F=0.0 far:F=80.0", ("L", ("O", ("T", (("N", 3), ("N", 3))))))}
 WORDS = {"in", "fn", "ref", "type", "move", "loop", "match", "mod", "use", "box", "impl", "let", "mut", "pub", "self", "where", "final", "do", "become", "v", "add", "sub"}
@@ -125,6 +172,8 @@ def ty(s):
     if s == "ZF": return ("Fn", (Par("z", "F", None),), "F")
     if s == "XYF": return ("Fn", (Par("x", "F", None), Par("y", "F", None)), "F")
     if s == "PLAT": return ("T", ("M", "F"))
+    if s == "GABLE": return ("T", ("M", "Gable"))
+    if s == "RECT": return ("T", ("F", "F", "F", "F", "S", ("L", "S")))
     return ("N", int(s[1:])) if re.fullmatch(r"N\d", s) else s
 
 
@@ -633,6 +682,7 @@ class Fn:
             return E(f"{c}[{lo or ''}..{hi or ''}]", a.t if a.t[0] == "L" else ("L", "F"), "s")
         if a.t[0] == "T":
             return E(f"{c}.{lit(s)}", a.t[1][lit(s)], "p")
+        if a.t == "Gable": return E(f"{a.c}.{s.value}", "F", "p")
         if a.t[0] == "D" and isinstance(s, ast.Constant) and s.value.isidentifier(): return E(s.value.lower(), "F", "p")
         if a.t == "Hole" and s.value in HOLE: return E(f"{a.c}.{s.value}", "B" if s.value in HOLE[4:] else "F", "p")
         if a.t[0] == "D": raise No("dictionary")
@@ -773,6 +823,8 @@ class Fn:
         if not vs or any(e.t != t[1][1] for e in vs) or any(self.x(k).t != "S" for k in n.keys): raise No("dictionary")
         return E("vec![" + ", ".join(f"({self.x(k).c}, {e.c})" for k, e in zip(n.keys, vs)) + "]", ("L", t))
 
+    def x_Set(self, n, want): return self.x_List(ast.copy_location(ast.List(n.elts, ast.Load()), n), want)  # sides of a deck, in the order written
+
     def x_Lambda(self, n, want): return self.closure(n, [ast.Return(n.body)], tuple(a.arg for a in n.args.args), n)
 
     # ---- calls
@@ -823,7 +875,7 @@ class Fn:
         if bad := set(got) - {p.name for p in ps}: raise No("argument " + ", ".join(map(str, bad)))
         cs = ["cfg"] * cfg
         for p in ps:
-            if p.t == "N": continue
+            if p.t in ("N", "SKIP"): continue
             a = got.get(p.name, p.default)
             if a is None: raise No("no value for " + p.name)
             cs.append(a.c if isinstance(a, E) else self.arg(a, p.t))
@@ -1063,7 +1115,9 @@ class Fn:
             if f == "extrude": return E(f"Manifold::extrude({self.ref(r)}, {self.f(a[0])})", "M")
             if f == "offset" and r.t == "X":
                 self.uses.add("manifold_csg::JoinType")
-                return E(f"{c}.offset({self.f(a[0])}, JoinType::{a[1].attr}, 2.0, 0)", "X")
+                join = a[1].attr if len(a) > 1 else "Round"
+                seg = f"{self.x(a[3]).c} as i32" if len(a) > 3 else "0"
+                return E(f"{c}.offset({self.f(a[0])}, JoinType::{join}, 2.0, {seg})", "X")
             if f == "volume": return E(c + ".volume()", "F")
             if f == "transform" and (q := re.fullmatch(r"np\.array\(\[\[1, 0, 0, 0\], \[0, 1, (.+?), (.+)\], \[0, 0, 1, 0\]\], float\)", ast.unparse(a[0]))):
                 self.uses.add("underdark::shear")
@@ -1271,7 +1325,9 @@ class Fn:
             if room:
                 self.uses.add("village::make_room")
                 self.emit(f"let mut pieces = vec![{pieces}];")
-                for p in room[0].args: self.emit(f'make_room(&mut pieces, "{p.elts[0].value}", "{p.elts[1].value}", 60.0, 80.0);')
+                kw = {"limit": "60.0", "reach": "80.0", **{k.arg: self.f(k.value) for k in room[0].keywords}}
+                for p in room[0].args: self.emit(f'make_room(&mut pieces, "{p.elts[0].value}", "{p.elts[1].value}", {kw["limit"]}, {kw["reach"]});')
+            if self.m.startswith(("arctic", "swamp")): return self.emit("Ok(Built { pieces, info: Vec::new() })" if room else f"Ok(Built {{ pieces: vec![{pieces}], info: Vec::new() }})")
             self.uses.add("underdark::filled")
             return self.emit(f"filled({'pieces' if room else f'vec![{pieces}]'})")
         c = "" if q.value is None else self.to(self.x(q.value, self.ret if self.ret != "N" else "?"), self.ret)
