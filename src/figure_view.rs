@@ -82,9 +82,9 @@ pub fn cached(index: &Path, item: &Item) -> Option<Ready> {
     Some(Ready { path, draft: item.model.is_none(), replaces: None })
 }
 
-/// Builds a Rust model into `dir`, by way of `part`.
-fn build_model(key: &str, draft: bool, part: &Path, dir: &Path) -> Result<PathBuf, String> {
-    let pieces = figures::mesh(key, draft).map_err(|e| format!("{e:#}"))?;
+/// Builds a Rust model into `dir`, by way of `part`; `key` names the file.
+fn build_model(model: &str, key: &str, draft: bool, part: &Path, dir: &Path) -> Result<PathBuf, String> {
+    let pieces = figures::mesh(model, draft).map_err(|e| format!("{e:#}"))?;
     let write = || {
         figures::write_stl(&pieces, key, part)?;
         let _ = std::fs::remove_dir_all(dir);
@@ -129,14 +129,14 @@ impl FigureView {
             line: String::new(),
             error: None,
         };
-        if it.model.is_some() {
+        if let Some((model, _)) = &it.model {
             view.started = true; // needs no Python
             let (tx, rx) = channel();
-            let (key, part, dir) = (it.key.clone(), view.part.clone(), view.dir.clone());
+            let (model, key, part, dir) = (model.clone(), it.key.clone(), view.part.clone(), view.dir.clone());
             // Not stopped when the view is closed: the print version then waits in the cache folder.
             let run = move || {
                 for (draft, dir) in [(true, dir.with_extension("draft")), (false, dir)] {
-                    let result = build_model(&key, draft, &part, &dir);
+                    let result = build_model(&model, &key, draft, &part, &dir);
                     if result.is_err() {
                         let _ = std::fs::remove_dir_all(&part);
                     }

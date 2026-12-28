@@ -8,6 +8,7 @@
 //! The Python programs in dnd-minis/ call this through `detailkit/rustmodel.py`; Mesh Viewer runs it as `--dnd-model`.
 pub mod bases;
 pub mod geom;
+pub mod heroes;
 pub mod kits;
 pub mod mesh;
 pub mod noise;
@@ -97,15 +98,20 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
 
 /// Whether this program contains the model.
 pub fn has(key: &str) -> bool {
-    models::MODELS.iter().any(|(k, _)| *k == key)
+    match key.strip_prefix(heroes::PREFIX) {
+        Some(hero) => heroes::find(hero).is_some(),
+        None => models::MODELS.iter().any(|(k, _)| *k == key),
+    }
 }
 
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
-    let (_, f) = models::MODELS
-        .iter()
-        .find(|(k, _)| *k == key)
-        .ok_or_else(|| format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it"))?;
-    let b = f(cfg)?;
+    let model = models::MODELS.iter().find(|(k, _)| *k == key);
+    let hero = key.strip_prefix(heroes::PREFIX).and_then(heroes::find);
+    let b = match (hero, model) {
+        (Some((race, class)), _) => heroes::build(race, class, cfg)?,
+        (_, Some((_, f))) => f(cfg)?,
+        _ => return Err(format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it").into()),
+    };
     for (name, m) in &b.pieces {
         m.status()?;
         if m.num_tri() == 0 {
@@ -132,6 +138,7 @@ fn command(args: Vec<String>) -> Result<()> {
     match it.next().as_deref() {
         Some("list") => {
             models::MODELS.iter().for_each(|(k, _)| println!("{k}"));
+            heroes::keys().for_each(|k| println!("{k}"));
             Ok(())
         }
         Some("build") => {

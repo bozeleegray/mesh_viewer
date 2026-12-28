@@ -60,6 +60,11 @@ def pieces(key, info=None):
     return solids
 
 
+def hero_key(race, cls):
+    """Key of the Rust model of a race and class (`heroes::PREFIX`): another figure can have the name without prefix."""
+    return f"hero-{race.KEY}_{cls.KEY}"
+
+
 def preview_dir(previews, folder, key):
     """Where the preview sheet of `key` goes: a Rust model's is only for looking at (git-ignored), because Mesh Viewer
     draws its own."""

@@ -4,7 +4,7 @@ knees, hocks, fetlocks and hooves), a long hair tail falling from the dock; the 
 naturalistic head with a mane of long hair. Large, 50 mm base."""
 import numpy as np
 
-from heroes.races.human import natural_head
+from heroes.races.variants import natural_head
 from heroes.races.taur import TaurKit
 
 BODY = {"scale": 1.04, "head_scale": 1.12, "leg_mul": 0.15, "bulk": 1.04, "size": "L", "diam": 50.0}

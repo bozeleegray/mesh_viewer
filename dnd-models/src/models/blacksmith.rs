@@ -250,7 +250,7 @@ fn face_and_hair(cfg: &Cfg, f: &mut Field, jt: &Joints, seed: u64) {
 }
 
 /// Three-strand plait along a polyline: strands weave side to side and over/under each other.
-fn plait(cfg: &Cfg, f: &mut Field, pts: &[V3], r: f64, fwd: V3) {
+pub fn plait(cfg: &Cfg, f: &mut Field, pts: &[V3], r: f64, fwd: V3) {
     let ll = arclen(pts);
     let total = ll[ll.len() - 1];
     let n = ((total / 0.18) as usize).max(8);

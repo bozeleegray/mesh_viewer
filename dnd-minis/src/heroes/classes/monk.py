@@ -35,6 +35,7 @@ TAGS = {"role": "monk", "weapons": ["unarmed"], "gear": ["sash", "hand wraps"], 
 class Monk(ClassKit):
     KEY = "monk"
     NAME = "Monk"
+    RUST = True
     FLAGS = ("bald",)
     HEADGEAR = ("none",)
     BASE = "flagstone"

@@ -9,7 +9,7 @@ use std::f64::consts::PI;
 use std::ops::Index;
 
 /// A point or a direction on either side: the right one (x < 0) and the left one, indexed with the sign of x.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Sides(pub V3, pub V3);
 
 impl Sides {

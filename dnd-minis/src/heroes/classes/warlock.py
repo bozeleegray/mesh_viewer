@@ -39,6 +39,7 @@ TAGS = {"role": "warlock", "weapons": [], "gear": ["pact tome", "belt"], "armor"
 class Warlock(ClassKit):
     KEY = "warlock"
     NAME = "Warlock"
+    RUST = True
     HEADGEAR = ("none",)
     BASE = "flagstone"
     TAGS = TAGS

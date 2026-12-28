@@ -5,7 +5,7 @@
     python3 dnd-models/port_status.py 3          # what is left in group 3, smallest first
 
 Nothing is listed by hand: a file's group follows from its folder, name and creature type, so new files are included,
-and a file counts as ported once all its models use `rustmodel`. Battle maps (dnd-maps/) are printed sheets, not models."""
+and a file counts as ported once all its models use `rustmodel` (a race or a class: `RUST = True`). Battle maps (dnd-maps/) are printed sheets, not models."""
 import os
 import re
 import sys
@@ -26,7 +26,9 @@ SETS = ("capital", "jp", "mtn", "mountain", "hell", "desert", "forest", "steppe"
 
 
 def ported(text):
-    """A file with several buildings is ported when each of them calls rustmodel."""
+    """A file with several buildings is ported when each of them calls rustmodel, a race or class kit when it says so."""
+    if "\n    RUST = True" in text:
+        return True
     calls = len(re.findall(r"\brustmodel\.(?:build|pieces)\(", text))
     return calls >= max(1, len(re.findall(r'^# +\{"id": "', text, re.M)))
 

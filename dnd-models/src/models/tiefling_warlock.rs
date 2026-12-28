@@ -100,7 +100,7 @@ fn horn_field(cfg: &Cfg, pts: &[V3], rr: &[f64], side: V3, seed: u64, ridges: bo
 
 /// Closed book centred at c: covers face fwd, spine along -side; the sigil is on the -fwd cover, drawn in
 /// the axes `sr` (right) and `su` (up).
-fn tome(cfg: &Cfg, f: &mut Field, c: V3, fwd: V3, up: V3, _seed: u64, (sr, su): (V3, V3)) {
+pub fn tome(cfg: &Cfg, f: &mut Field, c: V3, fwd: V3, up: V3, _seed: u64, (sr, su): (V3, V3)) {
     let (fwd, up) = (fwd.unit(), up.unit());
     let sd = up.cross(fwd); // toward the fore-edge
     let mm = M3([sd, fwd, up]); // local x: width, y: thickness, z: height

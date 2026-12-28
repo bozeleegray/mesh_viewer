@@ -8,7 +8,8 @@
 
 STLs go to ../stl/heroes_rc/<race>/<key>.stl (git-ignored; removed after rendering unless --keep-stl),
 with <key>.tags.json beside them; four-view sheets to ../previews/heroes/<race>/<key>.jpg and a
-contact sheet per race to ../previews/heroes/<race>.jpg (--sheet). Exit status 1 if any figure fails.
+contact sheet per race to ../previews/heroes/<race>.jpg (--sheet). The sheets of a race modeled in Rust go to
+../previews/rust/ (git-ignored): Mesh Viewer draws its own. Exit status 1 if any figure fails.
 """
 import argparse
 import importlib
@@ -22,12 +23,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import embedded  # noqa: E402
-from detailkit import config  # noqa: E402
+from detailkit import config, rustmodel  # noqa: E402
 from heroes.roster import CLASSES, RACES  # noqa: E402
 
 embedded.add_heroes(RACES, CLASSES)  # a file imported on its own is in no roster
 
 PREVIEW_SIZE = 640
+PREVIEWS = os.path.join(HERE, "..", "previews")
 
 
 def kit_exists(kind, mod):
@@ -94,13 +96,13 @@ def build_one(key, quality="print", fdm=False, render=True, keep_stl=False, seed
         pass
     rep["seconds"] = round(time.time() - t, 1)
     if render:
-        pdir = os.path.join(HERE, "..", "previews", "heroes", r)
+        pdir = rustmodel.preview_dir(PREVIEWS, os.path.join("heroes", r), rustmodel.hero_key(race, cls))
         os.makedirs(pdir, exist_ok=True)
         color = getattr(race, "COLOR", (150, 140, 128))
         views = render_views(m, size=PREVIEW_SIZE, color=color)
         note = f"{rep['tris']:,} triangles, {hero.D:.0f} mm base, {quality}{', FDM' if fdm else ''}"
         image_sheet(views, name, os.path.join(pdir, f"{key}{suffix}.jpg"), size=PREVIEW_SIZE, note=note)
-        cache = os.path.join(HERE, "..", "previews", "heroes", ".cache")
+        cache = os.path.join(PREVIEWS, "heroes", ".cache")
         os.makedirs(cache, exist_ok=True)
         views[1][1].save(os.path.join(cache, f"{key}{suffix}.png"))
         with open(os.path.join(cache, f"{key}{suffix}.json"), "w") as fh:
@@ -114,7 +116,7 @@ def race_sheet(r, suffix=""):
     """Contact sheet of a race's figures (3/4 views from the cache), 5 per row."""
     from PIL import Image, ImageDraw
     from detailkit.render4 import _font
-    cache = os.path.join(HERE, "..", "previews", "heroes", ".cache")
+    cache = os.path.join(PREVIEWS, "heroes", ".cache")
     tiles = []
     for c in CLASSES:
         p = os.path.join(cache, f"{r}_{c}{suffix}.png")
@@ -131,7 +133,8 @@ def race_sheet(r, suffix=""):
         x, y = (i % cols) * 400, 60 + (i // cols) * 440
         sheet.paste(img, (x, y + 30))
         d.text((x + 12, y + 4), label, fill=(50, 50, 50), font=_font(24))
-    path = os.path.join(HERE, "..", "previews", "heroes", f"{r}{suffix}.jpg")
+    in_rust = importlib.import_module("heroes.races." + RACES[r][1]).KIT.RUST
+    path = os.path.join(PREVIEWS, "rust" if in_rust else "heroes", f"{r}{suffix}.jpg")
     sheet.save(path, quality=85, optimize=True)
     return path
 
