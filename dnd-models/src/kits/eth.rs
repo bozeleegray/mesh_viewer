@@ -1,5 +1,6 @@
 //! Ethereal Mist Village (#1496): the parts of `village/eth_kit.py`, and of the kits below it, that Rust models use so
 //! far. Solids are built at the front (-Y) and turned into place; angles are in degrees.
+use crate::kits::underdark::Area;
 use crate::geom::{linspace, v, M3, V3};
 use crate::noise::Noise2;
 use crate::rng::Rng;
@@ -136,7 +137,7 @@ pub struct Drift {
     pub size: [f64; 2],
     /// Radius of the ribbon.
     pub r: f64,
-    /// Height and direction of the scroll.
+    /// Height (0: no scroll) and direction of the scroll.
     pub end: f64,
     pub ang: f64,
 }
@@ -154,8 +155,12 @@ pub fn drift(cfg: &Cfg, pts: &[V3], rng: &mut Rng, o: Drift) -> Manifold {
         p[i - 1] + (p[i] - p[i - 1]) * ((q - cum[i - 1]) / (cum[i] - cum[i - 1]))
     };
     let mut path = pts.to_vec();
-    path.extend_from_slice(&curl_points(p[p.len() - 1], o.end, o.ang)[1..]);
-    let mut out = vec![wisp(cfg, &path, o.r, o.r * 0.72, 14), ball(cfg, path[path.len() - 1], 0.8, 14)];
+    let mut out = Vec::new();
+    if o.end > 0.0 {
+        path.extend_from_slice(&curl_points(p[p.len() - 1], o.end, o.ang)[1..]);
+        out.push(ball(cfg, path[path.len() - 1], 0.8, 14));
+    }
+    out.push(wisp(cfg, &path, o.r, o.r * 0.72, 14));
     for k in 0..o.n {
         let t = (k as f64 + 0.65) / (o.n as f64 + 0.2);
         let s = o.size[0] + (o.size[1] - o.size[0]) * k as f64 / (o.n.max(2) - 1) as f64;
@@ -169,12 +174,17 @@ pub fn drift(cfg: &Cfg, pts: &[V3], rng: &mut Rng, o: Drift) -> Manifold {
 // ------------------------------------------------------------------ star motifs
 /// Star with n points, every second one 0.76 as long; q: depth of the notches.
 pub fn star(cfg: &Cfg, r: f64, n: usize, q: f64) -> CrossSection {
+    star_points(cfg, r, n, q, 0.76)
+}
+
+/// The same star with every second point `short` as long.
+pub fn star_points(cfg: &Cfg, r: f64, n: usize, q: f64, short: f64) -> CrossSection {
     // FDM: broader arms; small stars keep four points
     let (n, q) = if cfg.fdm { (if r < 1.9 { 4 } else { n }, q.max(0.5)) } else { (n, q) };
     let w = r * cfg.pick(0.16, 0.3) * (2.0 / r).min(1.0); // blunt tips
     let mut p = Vec::new();
     for k in 0..n {
-        let l = if k % 2 == 0 { r } else { r * 0.76 };
+        let l = if k % 2 == 0 { r } else { r * short };
         let a = (360.0 * k as f64 / n as f64 + 90.0).to_radians();
         let (s, c) = a.sin_cos();
         let (sb, cb) = (a + std::f64::consts::PI / n as f64).sin_cos();
@@ -219,36 +229,53 @@ pub fn mark(cfg: &Cfg, k: usize, r: f64, y0: f64, y1: f64) -> Manifold {
 }
 
 // ------------------------------------------------------------------ mist
-/// Heap of rounded billows on the plate, about r across the middle and h high.
-pub fn bank(x: f64, y: f64, r: f64, h: f64, rng: &mut Rng) -> Vec<Op> {
+/// Heap of rounded billows on the plate, about r across the middle and h high; n: billows round the largest one.
+pub fn bank(x: f64, y: f64, r: f64, h: f64, rng: &mut Rng, n: usize) -> Vec<Op> {
     let e = |x, y, q, h| add(Ellipsoid(v(x, y, PH), v(q, q, h), M3::ID), 0.45);
     let mut ops = vec![e(x, y, r * 0.62, h)];
     let a0 = rng.uniform(0.0, 360.0);
-    for i in 0..6 {
+    for i in 0..n {
         let (q, s) = (r * rng.uniform(0.45, 0.72), rng.uniform(0.32, 0.5));
-        let (px, py) = polar(x, y, q, a0 + 60.0 * i as f64 + rng.uniform(-14.0, 14.0));
+        let (px, py) = polar(x, y, q, a0 + 360.0 * i as f64 / n as f64 + rng.uniform(-14.0, 14.0));
         ops.push(e(px, py, r * s, h * rng.uniform(0.45, 0.8)));
     }
     ops
 }
 
-/// Ground plate of nx x ny squares covered in low mist. flat: circles (x, y, r) kept level at PH. ops: parts blended
-/// into the mist, clipped to the plate.
-pub fn mist_plate(cfg: &Cfg, nx: usize, ny: usize, seed: u64, flat: &[(f64, f64, f64)], ops: Vec<Op>) -> Result<Manifold> {
+/// Ground plate of nx x ny squares covered in low mist. flat: areas kept level at PH. eddies: spiral swirls (x, y, r, hand).
+/// ops: parts blended into the mist, clipped to the plate. h: edge of the sampling grid.
+pub fn mist_plate(
+    cfg: &Cfg,
+    nx: usize,
+    ny: usize,
+    seed: u64,
+    flat: &[Area],
+    eddies: &[[f64; 4]],
+    ops: Vec<Op>,
+    h: f64,
+) -> Result<Manifold> {
     let [hx, hy] = [nx, ny].map(|n| n as f64 * G / 2.0 - 0.2);
     let [n1, n2, w1, w2] = [(6.5, 0), (2.9, 1), (9.0, 2), (9.0, 3)].map(|(c, i)| Noise2::new(c, seed + i));
-    let flat = flat.to_vec();
+    let (flat, eddies) = (flat.to_vec(), eddies.to_vec());
+    let pitch = cfg.pick(2.5, 3.2);
     let mist = move |p: V3| {
         let [x, y, z] = p.0;
         // warped and stretched: streaks along x, with sharp creases and round tops
         let (qx, qy) = (x + 3.2 * w1.at(x, y), y * 1.7 + 3.2 * w2.at(x, y));
-        let b = 1.25 * (0.9 * n1.at(qx, qy).abs().powf(0.8) + 0.35 * n2.at(qx, qy).abs().powf(0.8));
-        let m: f64 = flat.iter().map(|f| (((x - f.0).hypot(y - f.1) - f.2) / 1.5).clamp(0.0, 1.0)).product();
+        let mut b = 1.25 * (0.9 * n1.at(qx, qy).abs().powf(0.8) + 0.35 * n2.at(qx, qy).abs().powf(0.8));
+        for [ex, ey, er, hand] in eddies.iter().copied() {
+            let (dx, dy) = (x - ex, y - ey);
+            let rho = dx.hypot(dy);
+            let s = 0.5 + 0.5 * (dy.atan2(dx) * hand + 2.0 * std::f64::consts::PI * rho / pitch).cos();
+            let w = ((er - rho) / 1.6).clamp(0.0, 1.0);
+            b = b * (1.0 - w) + (0.15 + 1.05 * s.sqrt() * (1.15 - 0.5 * rho / er)) * w;
+        }
+        let m: f64 = flat.iter().map(|f| (f.dist(x, y) / 1.5).clamp(0.0, 1.0)).product();
         let e = (hx - x.abs()).min(hy - y.abs());
         ((z - PH - b * m) * 0.7).max((z - (PH - 0.7) - e) * 0.7).max(-e)
     };
     let mut all = vec![add(Func(mist, v(-hx, -hy, -1.0), v(hx, hy, PH + 2.4)), 0.0)];
     all.extend(ops);
-    let m = Field::from_ops(&all, cfg.vox(0.3), 0.8).to_solid()?;
+    let m = Field::from_ops(&all, cfg.vox(h), 0.8).to_solid()?;
     Ok(&m ^ &cuboid([-hx, hx], [-hy, hy], [0.0, 400.0]))
 }

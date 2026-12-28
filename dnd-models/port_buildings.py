@@ -4,6 +4,7 @@ import ast
 import os
 import re
 import subprocess
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "dnd-minis", "src")
@@ -17,6 +18,9 @@ def path(name):
 
 
 def is_building(name):
+    """`village/NAME` for a file whose name a figure has too"""
+    if name.startswith("village/"):
+        return os.path.isfile(path(name[8:]))
     return os.path.isfile(path(name)) and not os.path.isfile(os.path.join(SRC, "detailed", name + ".py"))
 
 
@@ -32,7 +36,10 @@ def builders(name):
 
 def draft(names, fmt, force=False):
     """Writes src/models/KEY.rs for the builders of the files. Helpers that several of them share go to a file of their own."""
+    if not sys.flags.optimize:  # the builders assert on sizes, which the stand-in for the solids cannot give
+        raise SystemExit(subprocess.run([sys.executable, "-O", *sys.argv]).returncode)
     import py2rs_buildings
+    names = [n.removeprefix("village/") for n in names]
     keys = {(n, f): k for n in names for f, k in builders(n).items() if "rustmodel." not in function(n, f)}
     for k in keys.values():
         if os.path.exists(os.path.join(MODELS, k + ".rs")) and not force:
@@ -78,6 +85,7 @@ def used_elsewhere(name):
 
 def reduce(name):
     """Builders with a Rust model become a call of it; helpers and imports that nothing uses any more go. Returns the keys."""
+    name = name.removeprefix("village/")
     text = read(path(name))
     code, mark, block = text.partition("# /// mesh_viewer")
     made = {f: k for f, k in (builders(name) if mark else {}).items() if os.path.isfile(os.path.join(MODELS, k + ".rs"))}

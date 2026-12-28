@@ -80,7 +80,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ("left", 0.0, 15.0, 8.0, 8.0),
         ("right", 0.0, 15.0, 8.0, 8.0),
     ];
-    let walls = wattle_house(cfg, w, d, hw, &mut rng, door, &windows, 1.9, true);
+    let walls = wattle_house(cfg, w, d, hw, &mut rng, door, &windows, None, 1.9, true);
     let (ix, iy) = (w / 2.0 - T, d / 2.0 - T);
     // communal fire pit with a pole tripod and hanging pot, sitting mats round it
     let (fx, fy) = (0.0, 1.0);
