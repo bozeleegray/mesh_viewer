@@ -40,15 +40,12 @@ import math
 
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Box, Cone, Ellipsoid, Field, Func, Local, Prim, Sphere
-from detailed.bandit_kit import grip_ops
-from detailed.bandit_kit import head_ops as natural_head_ops
-from detailed.biped import grad, lerp, rope_ops, tube
+from detailed.biped import lerp, tube
 from detailed.canine import _basis, _n
-from detailed.folk import Torus, cloth_noise, hair_clumps, mushroom_ops
-from detailed.human import Diff, Inter, Plane, Union, arm_ops, solve_pose, surface_ring, torso_ops
+from detailed.human import Union, surface_ring
+from detailkit import config
+from detailkit import rustmodel
+from detailkit.sdf import Box, Cone, Ellipsoid, Func, Local, Prim, Sphere
 
 META = {"name": "Old Wizard", "diam": 25.0, "size": "M", "height": 31.0, "color": (128, 124, 140)}
 TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "wizard",
@@ -56,44 +53,14 @@ TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role":
         "armor": "none", "features": ["wizard hat", "long hair", "moustache", "beard", "robe", "mantle", "hood"],
         "pose": "leaning"}
 INFO = {}
-CROWN = 29.6
+
+
+def build():
+    return rustmodel.build("wizard_mentor", INFO)  # dnd-models/src/models/wizard_mentor.rs
+
+
+# used by other Python models
 UP = np.array([0, 0, 1.0])
-
-
-# ------------------------------------------------------------------ primitives
-class Star(Prim):
-    """Five-pointed star: outer radius r, inner radius ratio rf, centre c on a surface with normal n, one
-    point toward `up`; extruded from `below` under the surface to `t` above it (subtract it to engrave)."""
-
-    def __init__(self, c, n, up, r, rf=0.45, t=0.2, below=0.35):
-        self.c = np.asarray(c, float)
-        self.M = _basis(n, up)  # columns: side, up, normal
-        self.r, self.rf, self.t, self.below = float(r), float(rf), float(t), float(below)
-
-    def bbox(self):
-        e = self.r + self.t + self.below + 0.1
-        return self.c - e, self.c + e
-
-    def __call__(self, X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        dx, dy, dz = X - self.c[0], Y - self.c[1], Z - self.c[2]
-        M = self.M
-        px = np.abs(M[0, 0] * dx + M[1, 0] * dy + M[2, 0] * dz)
-        py = M[0, 1] * dx + M[1, 1] * dy + M[2, 1] * dz
-        pz = M[0, 2] * dx + M[1, 2] * dy + M[2, 2] * dz
-        k1x, k1y = 0.809016994375, -0.587785252292
-        for kx, ky in ((k1x, k1y), (-k1x, k1y)):
-            dd = 2.0 * np.maximum(kx * px + ky * py, 0.0)
-            px, py = px - dd * kx, py - dd * ky
-        px = np.abs(px)
-        py = py - self.r
-        bax, bay = self.rf * 0.587785252292, self.rf * 0.809016994375 - 1.0
-        hh = np.clip((px * bax + py * bay) / (bax * bax + bay * bay), 0.0, self.r)
-        d2 = np.sqrt((px - bax * hh) ** 2 + (py - bay * hh) ** 2) * np.sign(py * bax - px * bay)
-        rr = 0.06
-        dz_ = np.abs(pz - (self.t - self.below) / 2) - (self.t + self.below) / 2 + rr
-        d2 = d2 + rr
-        return np.sqrt(np.maximum(d2, 0) ** 2 + np.maximum(dz_, 0) ** 2) + np.minimum(np.maximum(d2, dz_), 0) - rr
 
 
 class Crystal(Prim):
@@ -195,30 +162,6 @@ def sleeve_prim(a, b, ra, rb, da, db, ext0=0.0, ext1=0.0, pw=1.3):
     return Func(fn, pts.min(0) - e, pts.max(0) + e), g, vd
 
 
-# ------------------------------------------------------------------ pose
-def pose(H):
-    s = 1.1
-    g = H - 0.15
-    za = g + 1.35 * s
-    p = {"scale": s, "pelvis": (0.0, 0.5, 0.0), "pelvis_rot": (4, 0, 4), "chest_rot": (12, 0, -6),
-         "head_rot": (-9, 0, 10),
-         "ankle": {1: (1.7, -0.4, za), -1: (-1.8, 0.9, za)},
-         "toe": {1: (0.35, -1.0, 0), -1: (-0.35, -1.0, 0)},
-         "hand": {1: (3.2, -4.6, H + 16.4), -1: (-4.7, -4.1, H + 19.2)},
-         "elbow_pole": {1: (0.3, 1.0, -0.5), -1: (-0.35, 1.0, -0.6)}}
-    J0 = solve_pose(p)
-    p["pelvis"] = (0.0, 0.5, H + CROWN - (J0["crown"][2] - J0["pelvis"][2]))
-    J0 = solve_pose(p)
-    bc = book_centre(J0)
-    p["hand"][1] = tuple(bc + J0["Rc"] @ np.array([0.35, -0.6, -2.55]))
-    return p, g
-
-
-def book_centre(J):
-    return J["chest"] + J["Rc"] @ (np.array([4.15, -2.0, -2.4]) * J["s"])
-
-
-# ------------------------------------------------------------------ head parts
 def old_face(J, P):
     """Aged features over the naturalistic head: big hooked nose, bags, crow's feet, forehead
     wrinkles, bushy eyebrows, sideburns and a drooping moustache. Returns ops."""
@@ -267,72 +210,6 @@ def moustache_ops(J, P):
     return ops, det
 
 
-def hat_ops(J, P):
-    """Soft drooping brim with a worn rolled edge, a dented, crumpled crown flopping to a hanging tip,
-    a band with a buckle. Returns (ops, tip)."""
-    s, R = J["hs"], J["Rh"]
-    up = R @ np.array([0, 0, 1.0])
-    base = P((0, 0.3, 1.42))
-    ops = []
-    Rb, tb = 3.55 * s, config.fdm_pick(0.82, 1.25)
-    u, v = R @ np.array([1.0, 0, 0]), R @ np.array([0, 1.0, 0])
-    rb = config.fdm_pick(0.42, 0.68)
-
-    def brim(X, Y, Z):
-        dx, dy, dz = X - base[0], Y - base[1], Z - base[2]
-        lu = dx * u[0] + dy * u[1] + dz * u[2]
-        lv = dx * v[0] + dy * v[1] + dz * v[2]
-        lz = dx * up[0] + dy * up[1] + dz * up[2]
-        r = np.sqrt(lu * lu + lv * lv)
-        th = np.arctan2(lu, -lv)
-        rr = np.maximum(r - 1.7 * s, 0)
-        droop = (0.17 - 0.1 * np.cos(th) + 0.05 * np.cos(2 * th) + 0.04 * np.sin(3 * th + 0.4)) * rr ** 1.45
-        hz = -droop + 0.09 * np.sin(5 * th + 0.8) * rr
-        rim = Rb * (1 + 0.03 * np.sin(5 * th + 1.0) + 0.018 * np.sin(11 * th + 0.3))
-        d_sheet = np.abs(lz - hz) / 1.3 - tb / 2
-        d_r = r - rim
-        q = 0.3 * tb
-        q0, q1 = d_sheet + q, d_r + q
-        d = np.sqrt(np.maximum(q0, 0) ** 2 + np.maximum(q1, 0) ** 2) + np.minimum(np.maximum(q0, q1), 0) - q
-        bead = np.sqrt((r - rim + rb * 0.9) ** 2 + ((lz - hz) / 1.2) ** 2) - rb
-        return np.minimum(d, bead)
-    e = Rb + 2.5
-    ops.append(("add", Func(brim, base - e, base + e), 0.15))
-    # crown: a chain of cones, upright, then bending back and to the left and flopping over
-    pts, rs = [], []
-    L = 11.0
-    r_tip = config.fdm_pick(0.48, 0.62)
-    for t in np.r_[0.0, 0.2, 0.4, np.linspace(0.52, 1, 9)]:
-        kink = max(t - 0.4, 0.0) / 0.6
-        bend = R @ np.array([2.0 * kink ** 1.5, 3.6 * kink ** 1.3 + 0.7 * t, 0.0])
-        sag = -up * 4.6 * kink ** 2.6
-        pts.append(base + up * (L * t * (1 - 0.25 * kink ** 2)) + bend + sag)
-        rs.append(r_tip + (2.15 * s - r_tip) * (1 - t) ** 1.25)
-    for i in range(len(pts) - 1):
-        ops.append(("add", Cone(pts[i], pts[i + 1], rs[i], rs[i + 1]), 0.08))
-    # creases round the bends (grooves on the inside, a rumple ridge on the outside)
-    for i, j in ((3, 0.0), (5, 1.0), (7, 0.4), (9, 0.8)):
-        ax = _n(pts[i + 1] - pts[i - 1])
-        M = _basis(ax, up)
-        ring = []
-        for a in np.linspace(-1.2, 1.2, 7):
-            dirv = math.cos(a) * -M[:, 1] + math.sin(a) * M[:, 0]
-            ring.append(pts[i] + ax * 0.14 * math.cos(2 * a + j) + dirv * rs[i] * 0.97)
-        for a_, b_ in zip(ring[:-1], ring[1:]):
-            ops.append(("sub", Cone(a_, b_, 0.11 + 0.03 * j), 0.12))
-    ops.append(("sub", Ellipsoid(P((-0.55, -1.5, 3.9)), np.array([0.9, 0.5, 1.1]) * s, R), 0.4))  # dent in the crown
-    ops.append(("sub", Cone(P((-1.0, -1.45, 4.8)), P((0.2, -1.2, 2.9)), 0.1), 0.1))  # crease at the dent
-    # hat band and a buckle on the left
-    ops.append(("add", Cone(base + up * 0.4, base + up * 1.05, rs[0] * 0.97 + 0.22, rs[0] * 0.9 + 0.22), 0.08))
-    bq = base + up * 0.7 + R @ np.array([0.72, -0.69, 0]) * (rs[0] * 0.95 + 0.4)
-    Mq = _basis(_n(R @ np.array([0.72, -0.69, 0])), up)
-    ops.append(("add", Box(bq, np.array([0.45, 0.38, config.fdm_min(0.16, 0.4)]), 0.08, Mq), 0.04))
-    if not config.FDM:
-        ops.append(("sub", Box(bq + Mq[:, 2] * 0.15, np.array([0.22, 0.17, 0.2]), 0.05, Mq), 0.02))
-    return ops, pts[-1]
-
-
-# ------------------------------------------------------------------ props
 def book(f, c, R):
     """Book centred at c: local x toward the fore-edge, local y across the boards, z up the spine."""
     L = Local(c, R)
@@ -373,16 +250,6 @@ def book(f, c, R):
             f.add(Box(e + d * 0.3 + M[:, 0] * sg * w * 0.25, (w * 0.22, t / 2, 0.35), 0.08, M), k=0.04)
 
 
-def crescent(f, q, n, up, r):
-    """Engrave a crescent moon of radius r at surface point q (normal n), horns toward +side."""
-    M = _basis(n, up)
-    side = M[:, 0]
-    outer = Ellipsoid(q, np.array([r, r, 0.14]), M)
-    inner = Ellipsoid(q + side * r * 0.45, np.array([r * 0.85, r * 0.85, 0.4]), M)
-    f.sub(Diff(outer, inner, 0.02), k=0.02)
-
-
-# ------------------------------------------------------------------ build steps
 def make_sleeves(f, J, seed):
     """Bell sleeves with hanging drapes, hollow mouths, rolled stitched hems and drape folds."""
     s = J["s"]
@@ -444,20 +311,6 @@ def make_sleeves(f, J, seed):
     return cuffs
 
 
-def mantle(J):
-    """Shoulder mantle, open at the throat, longer at the back; and its hood lying down."""
-    s, Rc = J["s"], J["Rc"]
-    Pc = lambda q: J["chest"] + Rc @ (np.asarray(q, float) * s)
-    E = lambda q, r: Ellipsoid(Pc(q), np.asarray(r, float) * s, Rc)
-    up = Rc @ np.array([0, 0, 1.0])
-    fwd = Rc @ np.array([0, -1.0, 0])
-    outer = Union([E((0, 0.2, 1.55), (5.35, 3.2, 2.45)), E((0, 1.3, 0.1), (4.3, 2.55, 2.9))], k=0.8 * s)
-    m = Inter(outer, Plane(Pc((0, 0, 0.1)), -_n(up - fwd * 0.42)), 0.12)
-    v = Cone(Pc((0, -3.6, -1.6)), Pc((0, -2.7, 2.3)), 0.35 * s, 1.15 * s)
-    hood = Union([E((0, 2.95, 1.75), (2.5, 1.2, 1.5)), Cone(Pc((0, 3.15, 0.9)), Pc((0, 2.85, -0.75)), 1.05 * s, 0.45 * s)], k=0.7 * s)
-    return Diff(m, v, 0.25 * s), hood, Pc, up, fwd
-
-
 def mantle_details(f, J, Pc, up, fwd):
     s = J["s"]
     hc = Pc((0, 2.95, 1.75))
@@ -507,406 +360,9 @@ def mantle_details(f, J, Pc, up, fwd):
             f.sub(Cone(p0, p1, config.fdm_pick(0.12, 0.17)), k=0.12)
 
 
-def robe_band(f, J, g):
-    """Embroidered hem band: two raised borders, engraved stars and crescents between them."""
-    pel = J["pelvis"]
-    rf = config.r_feature
-    z0, z1 = g + 2.3, g + 3.75
-    o = (pel[0], pel[1] - 0.05)
-    rings = []
-    for z in (z0, z1):
-        ring = []
-        for th in np.linspace(0, 2 * math.pi, 96, endpoint=False):
-            q = f.surface_point((o[0], o[1], z), (math.sin(th), -math.cos(th), 0.0), t_max=9.0)
-            ring.append(q)
-        rings.append(ring)
-        for a_, b_ in zip(ring, ring[1:] + ring[:1]):
-            if a_ is not None and b_ is not None and np.linalg.norm(b_ - a_) < 0.9:
-                f.add(Cone(a_, b_, rf(config.fdm_pick(0.2, 0.42))), k=0.08)
-    zm = (z0 + z1) / 2
-    k = 0
-    for i, th in enumerate(np.linspace(0, 2 * math.pi, 22, endpoint=False)):
-        d = np.array([math.sin(th), -math.cos(th), 0.0])
-        q = f.surface_point((o[0], o[1], zm), d, t_max=9.0)
-        if q is None:
-            continue
-        n = grad(f, q)
-        if abs(n[2]) > 0.6:
-            continue
-        if i % 2 == 0:
-            f.sub(Star(q, n, UP, config.fdm_pick(0.48, 0.55), rf=0.45, t=0.3, below=config.fdm_pick(0.12, 0.2)), k=0.02)
-        else:
-            crescent(f, q, n, UP, config.fdm_pick(0.42, 0.5))
-        k += 1
-    return k
-
-
-def belt_and_gear(f, J, s, waist):
-    Rp = J["Rp"]
-    rf = config.r_feature
-    ax_up = Rp @ np.array([0, 0, 1.0])
-    rr = config.fdm_pick(0.4, 0.62)
-    ring = surface_ring(f, waist, ax_up, Rp @ np.array([0, -1.0, 0]), 0.3, n=56, out=rr * 0.5)
-    if len(ring) > 10:
-        if config.FDM:  # a plain cord: the twisted strands leave grooves under the FDM minimum
-            for a_, b_ in zip(ring, ring[1:] + ring[:1]):
-                f.add(Cone(a_, b_, rr), k=0.1)
-        else:
-            for op, q, k in rope_ops(ring + ring[:1], rr):
-                f.apply(q, op, k)
-
-    def at(ang, dz=0.0):
-        a = math.radians(ang)
-        d = Rp @ np.array([math.sin(a), -math.cos(a), 0.0])
-        q = f.surface_point(waist - UP * dz, d, t_max=9.0)
-        return q, d
-    # knot at the front left, two tasselled cord ends
-    q, d = at(34)
-    if q is not None:
-        kc = q + d * 0.25
-        f.add(Ellipsoid(kc, np.array([0.62, 0.5, 0.55]), _basis(d, UP)), k=0.1)
-        for j, (ox, ln) in enumerate(((-0.45, 4.6), (0.35, 3.5))):
-            pts = [kc]
-            for dz in np.linspace(0.7, ln, 5):
-                a = math.radians(34 + ox * 12 + 4 * math.sin(dz))
-                dd = Rp @ np.array([math.sin(a), -math.cos(a), 0.0])
-                q2 = f.surface_point(waist - UP * dz, dd, t_max=9.0)
-                if q2 is not None:
-                    pts.append(q2 + dd * rr * 0.9)
-            if len(pts) > 2:
-                if config.FDM:
-                    tube(f, pts, rr * 0.9, k=0.1)
-                else:
-                    for op, prim, k in rope_ops(pts, rr * 0.85, twist=2.6):
-                        f.apply(prim, op, k)
-                e = pts[-1]
-                f.add(Cone(e, e - UP * 0.25, rr * 0.9, rr * 1.0), k=0.05)  # whipping
-                f.add(Cone(e - UP * 0.3, e - UP * 1.15, rr * 0.85, rr * 1.15), k=0.1)  # tassel
-                if not config.FDM:
-                    for sgn in (-1, 0, 1):
-                        side = np.cross(UP, d) * sgn * 0.3
-                        f.sub(Cone(e - UP * 0.45 + side + d * rr, e - UP * 1.2 + side * 1.2 + d * rr * 1.1, 0.05), k=0.02)
-    # scroll case at the back left
-    q, d = at(150)
-    if q is not None:
-        rc_ = config.fdm_pick(0.62, 0.72)
-        sd = np.cross(UP, d)
-        axc = _n(-UP + d * 0.28 + sd * 0.38)
-        top = q + d * (rc_ + 0.35) - UP * 0.7
-        bot = top + axc * 4.6
-        f.add(Cone(q + d * 0.1, top - axc * 0.2, rf(0.25)), k=0.06)  # cord loop to the belt
-        f.add(Cone(top, bot, rc_), k=0.05)
-        for e_, sg in ((top, -1), (bot, 1)):
-            f.add(Cone(e_ - axc * sg * 0.75, e_ + axc * sg * 0.05, rc_ + 0.12), k=0.03)  # caps
-        for t in (0.35, 0.65):
-            f.add(Torus(lerp(top, bot, t), axc, rc_ - 0.05, rf(0.12)), k=0.03)
-    # flap pouch at the back right
-    q, d = at(-145, 0.2)
-    if q is not None:
-        M = _basis(UP, d)  # columns: side, out, up
-        c = q + d * 0.55 - UP * 1.4
-        f.add(Ellipsoid(c, np.array([1.0, 0.62, 1.05]), M[:, [0, 1, 2]]), k=0.12)
-        f.add(Box(c + d * 0.38 + UP * 0.45, np.array([1.02, config.fdm_min(0.18, 0.5), 0.7]), 0.15, M), k=0.06)  # flap
-        f.add(Sphere(c + d * 0.62 + UP * 0.0, rf(0.25)), k=0.04)  # toggle
-        f.add(Box(q + d * 0.2 - UP * 0.2, np.array([0.38, config.fdm_min(0.2, 0.5), 0.6]), 0.1, M), k=0.06)  # loop strap
-    # small potion flask on a cord at the front right
-    q, d = at(-30)
-    if q is not None:
-        bc = q + d * 0.72 - UP * 2.1
-        f.add(Sphere(bc, 0.78), k=0.1)
-        f.add(Cone(bc + UP * 0.5, bc + UP * 1.35, rf(0.32), rf(0.3)), k=0.08)  # neck
-        f.add(Torus(bc + UP * 1.3, UP, 0.32, rf(0.12)), k=0.03)  # lip
-        f.add(Cone(bc + UP * 1.35, bc + UP * 1.75, rf(0.34), rf(0.36)), k=0.04)  # cork
-        f.add(Cone(q + d * 0.15, bc + UP * 1.2 + d * 0.05, rf(0.16)), k=0.05)  # cord to the belt
-
-
-def staff(f, J, B, T, rs, seed):
-    rng = np.random.default_rng(seed + 3)
-    sd = _n(T - B)
-    u_ = _n(np.cross(sd, (0.3, 0.6, 0.1)))
-    v_ = np.cross(sd, u_)
-    Ls = float(np.linalg.norm(T - B))
-    ts = np.linspace(0, Ls, 22)
-    pts = [B + sd * t + u_ * 0.16 * math.sin(t * 0.55 + 0.4) + v_ * 0.13 * math.sin(t * 0.37 + 1.7) for t in ts]
-    rad = [rs * (1.15 if i == 0 else 1.0 + 0.08 * math.sin(i * 1.7)) for i in range(len(pts))]
-    tube(f, pts, rad, k=0.06)
-    for t_ in (0.1, 0.27, 0.46, 0.7, 0.86):  # knots
-        i = int(t_ * (len(pts) - 1))
-        a = rng.uniform(0, 2 * math.pi)
-        dr = u_ * math.cos(a) + v_ * math.sin(a)
-        f.add(Ellipsoid(pts[i] + dr * rs * 0.3, (rs * 1.12, rs * 1.12, rs * 2.4), _basis(sd, dr)), k=0.25)
-        if not config.FDM:
-            f.sub(Sphere(pts[i] + dr * rs * 1.25, 0.16), k=0.06)  # knot hole
-    for t_, a in ((0.38, 1.0), (0.6, 4.0)):  # twig stubs
-        i = int(t_ * (len(pts) - 1))
-        dr = u_ * math.cos(a) + v_ * math.sin(a)
-        f.add(Cone(pts[i], pts[i] + dr * 0.9 + sd * 0.7, rs * 0.65, config.r_haft(0.34)), k=0.12)
-    if not config.FDM:  # bark grooves twisting up the shaft
-        for j in range(3):
-            gp = []
-            for i, p in enumerate(pts[1:-3]):
-                a = j * 2.1 + i * 0.35
-                gp.append(p + (u_ * math.cos(a) + v_ * math.sin(a)) * rad[i + 1] * 1.0)
-            for a_, b_ in zip(gp[:-1], gp[1:]):
-                f.sub(Cone(a_, b_, 0.06), k=0.03)
-    # head: roots clutching a tall crystal
-    cr_c = T + sd * 2.1
-    f.add(Crystal(cr_c, sd, config.fdm_pick(0.68, 0.75), 1.0, 1.9, alpha=27, spin=10), k=0.02)
-    for a, ln in ((0.9, 1.0), (3.6, 0.75)):  # smaller crystals budding from its foot
-        dr = u_ * math.cos(a) + v_ * math.sin(a)
-        f.add(Crystal(cr_c - sd * 0.6 + dr * 0.55, _n(sd + dr * 0.75), config.fdm_pick(0.3, 0.5), 0.3, ln * 0.5, alpha=30), k=0.02)
-    f.add(Ellipsoid(T, (rs * 1.55, rs * 1.55, rs * 1.4), _basis(sd, (1, 0, 0))), k=0.2)
-    for k_ in range(4):
-        a = k_ * math.pi / 2 + 0.4 + 0.15 * math.sin(k_ * 2.3)
-        dr = u_ * math.cos(a) + v_ * math.sin(a)
-        claw = [T - sd * 0.6, T + dr * 1.0 + sd * 0.4, cr_c + dr * 1.4 - sd * 0.7, cr_c + dr * 1.15 + sd * 0.4,
-                cr_c + dr * 0.72 + sd * (0.95 + 0.2 * k_)]
-        rr = [rs * 0.8, rs * 0.7, config.r_haft(0.4), config.r_haft(0.36), config.r_feature(0.3)]
-        tube(f, claw, config.fdm_pick(rr, [max(x, 0.5) for x in rr]), k=0.12)
-        f.add(Sphere(claw[2], rr[2] * 1.25), k=0.08)  # knuckle
-    # leather grip binding under the hand
-    return sd
-
-
-def base_vignette(f, H, seed):
-    rf = config.r_feature
-    # dropped scroll, half unrolled
-    a = _n(np.array([1.0, 0.35, 0.0]))
-    c = np.array([4.8, -6.6, H + 0.45])
-    rr = config.fdm_pick(0.55, 0.65)
-    f.add(Cone(c - a * 1.5, c + a * 1.5, rr), k=0.05)
-    for sg in (-1, 1):
-        f.add(Cone(c + a * sg * 1.5, c + a * sg * 1.75, rr * 0.55), k=0.05)  # rod ends
-        f.add(Sphere(c + a * sg * 1.85, rf(0.28)), k=0.04)
-    n_ = np.cross(UP, a)  # toward the base edge
-    sh_t = config.fdm_min(0.42, 1.0)
-    sheet_c = c - n_ * 1.45 + UP * (sh_t / 2 - rr - 0.05)
-    f.add(Box(sheet_c, np.array([1.4, 1.2, sh_t / 2]), 0.12, np.stack([a, -n_, UP], 1)), k=0.15)
-    f.add(Cone(sheet_c - n_ * 1.1 - a * 1.35, sheet_c - n_ * 1.1 + a * 1.35, rf(0.32)), k=0.08)  # curled far edge
-    if not config.FDM:
-        for i in range(4):  # lines of writing
-            p0 = sheet_c - n_ * (0.75 - 0.38 * i) - a * 1.0 + UP * sh_t / 2
-            f.sub(Cone(p0, p0 + a * (2.0 - 0.3 * (i % 2)), 0.05), k=0.02)
-    # candle stub with drips in a dish
-    cc = np.array([-7.6, 5.0, H - 0.1])
-    f.add(Cone(cc, cc + UP * 0.45, 1.35, 1.45), k=0.1)
-    f.add(Torus(cc + UP * 0.45, UP, 1.35, rf(0.25)), k=0.05)
-    rc = 0.62
-    f.add(Cone(cc + UP * 0.4, cc + UP * 2.6, rc, rc * 0.95), k=0.06)
-    f.sub(Sphere(cc + UP * 3.15, 0.65), k=0.08)  # melted hollow top
-    f.add(Cone(cc + UP * 2.45, cc + UP * 2.95, rf(0.14)), k=0.04)  # wick
-    for i, ang in enumerate((0.4, 2.3, 4.4)):
-        dd = np.array([math.cos(ang), math.sin(ang), 0.0])
-        f.add(Cone(cc + UP * 2.55 + dd * rc * 0.9, cc + UP * (1.6 - 0.35 * i) + dd * rc * 0.95, rf(0.2), rf(0.24)), k=0.08)
-    f.add(Ellipsoid(cc + UP * 0.5 + np.array([0.6, -0.3, 0]), (0.6, 0.45, 0.16)), k=0.1)  # wax puddle
-    # mushrooms
-    for i, (x, y, sz, tilt) in enumerate(((6.6, 6.2, 1.0, (0.2, 0.1)), (7.7, 4.9, 0.75, (0.3, -0.25)), (5.5, 7.4, 0.6, (-0.2, 0.3)))):
-        b = np.array([x, y, H - 0.1])
-        for op, prim, k in mushroom_ops(b, _n((tilt[0], tilt[1], 1.0)), s=sz * 1.3, cap=0.95, stem=1.25):
-            f.apply(prim, op, k)
-
-
-# ------------------------------------------------------------------ model
-def build(seed=45):
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.112, 0.117))
-    p, g = pose(H)
-    J = solve_pose(p)
-    s = J["s"]
-    hs, Rh, Rc, Rp = J["hs"], J["Rh"], J["Rc"], J["Rp"]
-    rng = np.random.default_rng(seed)
-    rf = config.r_feature
-    # torso without the ball deltoids (the mantle and sleeve caps shape the shoulders)
-    ops = [o for o in torso_ops(J, belly=0.3, chest_mul=0.9)
-           if not (isinstance(o[1], Sphere) and any(np.allclose(o[1].c, J[("sh", sx)]) for sx in (-1, 1)))]
-    for sx in (-1, 1):
-        ops += arm_ops(J, sx, sleeve=0.8)
-    hb, hd, P = natural_head_ops(J, hair=None, jaw=0.95, age=1.0, ears=True)
-    face = old_face(J, P)
-    must, must_det = moustache_ops(J, P)
-    hair = hair_clumps(P, hs, rng, n=40, whorl=(0.0, 0.6, 2.3), fringe=False, length=(2.0, 3.2), r0=0.4, lift=0.12)
-    hair.append(("add", Ellipsoid(P((0, 0.95, -1.25)), np.array([1.95, 1.35, 2.0]) * hs, Rh), 0.5))  # hair down the nape
-    for sx in (-1, 1):
-        hair.append(("add", Ellipsoid(P((sx * 1.5, 0.5, -1.75)), np.array([0.7, 0.95, 1.75]) * hs, Rh), 0.5))  # locks behind the ears
-    hat, hat_tip = hat_ops(J, P)
-    pel = J["pelvis"]
-    waist = pel + Rp @ (np.array([0, 0, 1.3]) * s)
-    folds = []
-    for i in range(15):
-        th = -math.pi + 2 * math.pi * (i + rng.uniform(-0.3, 0.3)) / 15
-        if i % 2:
-            folds.append((th, rng.uniform(0.1, 0.17), -rng.uniform(0.5, 0.8), rng.uniform(0.0, 4.0)))
-        else:
-            folds.append((th, rng.uniform(0.18, 0.3), rng.uniform(0.5, 0.85), rng.uniform(0.0, 5.0)))
-    folds += [(math.radians(a), 0.14, -0.8, 1.0) for a in (-150, 165, 95, -95)]  # deep valleys at the back and sides
-    robe = Robe((pel[0], pel[1] - 0.05, 0), 3.2 * s, 2.6 * s, waist[2] + 0.6, g, flare=0.2, folds=folds,
-                pool=0.65, lift=config.fdm_pick(0.95, 1.1), back=0.6)
-    man, hood, Pc, up_c, fwd_c = mantle(J)
-    # ---- staff and hand
-    rh = J[("hand", -1)]
-    B = np.array([-6.0, -5.0, H - 0.2])
-    sd = _n(rh - B)
-    rs = config.r_haft(0.6)
-    T = B + sd * ((J["crown"][2] + 3.3 - B[2]) / sd[2])
-    bc = book_centre(J)
-    bR = np.stack([_n(Rc @ np.array([0.05, -1.0, -0.12])), _n(Rc @ np.array([1.0, 0.05, 0.0])), np.zeros(3)], 1)
-    bR[:, 2] = np.cross(bR[:, 0], bR[:, 1])
-    lo = np.array([-R_top - 0.4, -R_top - 0.4, H - 1.0])
-    hi = np.array([R_top + 0.4, R_top + 0.4, max(T[2] + 6.5, hat_tip[2] + 1.5)])
-    f = Field(lo, hi, h)
-    for op, q, k in ops:
-        q.pad = max(q.pad, 2.5)
-        f.apply(q, op, k)
-    f.apply(robe, "add", 0.8)
-    cloth_noise(f, J, seed, amp=0.06, cell=1.5, keep_clear=[(J["head"], 3.0 * hs)])
-    # robe: gathers under the belt
-    for x in np.linspace(-2.6, 2.6, config.fdm_pick(13, 7)):
-        for side in (-1, 1):
-            q = f.surface_point(waist - UP * 0.9 + Rp @ np.array([x, 0, 0]), Rp @ np.array([0, side * 1.0, 0]), t_max=6.0)
-            if q is not None:
-                f.sub(Cone(q + UP * 0.45, q - UP * (0.9 + 0.3 * abs(math.sin(x * 3))), 0.08, 0.04), k=0.04)
-    INFO["band_motifs"] = robe_band(f, J, g)
-    belt_and_gear(f, J, s, waist)  # before the sleeves, so the belt and its gear sit on the robe
-    cuffs = make_sleeves(f, J, seed)
-    f.apply(man, "add", 0.3)
-    f.apply(hood, "add", 0.35)
-    mantle_details(f, J, Pc, up_c, fwd_c)
-    # ---- head, face, hair
-    for op, q, k in hb + hd:
-        q.pad = max(q.pad, 0.5)
-        f.apply(q, op, k)
-    for op, q, k in face + hair:
-        f.apply(q, op, k)
-    # strand grooves through the long hair at the back and sides
-    for i, a in enumerate(np.linspace(-2.3, 2.3, 15)):
-        pts = []
-        for z in np.linspace(-0.3, -2.9, 6):
-            d = Rh @ _n(np.array([math.sin(a), math.cos(a), 0.0]))
-            q = f.surface_point(P((0, 0.4, z)), d, t_max=5.0)
-            if q is not None:
-                pts.append(q)
-        for a_, b_ in zip(pts[:-1], pts[1:]):
-            if np.linalg.norm(b_ - a_) < 1.2:
-                f.sub(Cone(a_, b_, config.fdm_pick(0.07, 0.13)), k=0.04)
-    # ---- beard: a mass from the jaw over the chest to below the belt, combed into strands
-    chin = P((0, -2.0, -2.0))
-    fy = _n(Rc @ np.array([0, -1.0, 0]) * np.array([1, 1, 0]))
-    sideb = np.cross(UP, fy)
-    zb = waist[2] - 0.6
-    beard_ax = []
-    n_b = 10
-    for i in range(n_b):
-        t = i / (n_b - 1)
-        z = chin[2] + 0.3 - (chin[2] + 0.3 - zb) * t
-        o = np.array([pel[0] + 0.2 * math.sin(t * 2.5), pel[1] - 0.6, z])
-        q = chin if i == 0 else f.surface_point(o, fy, t_max=10.0)
-        if q is None:
-            continue
-        w = (2.15 - 1.45 * t ** 1.2) * s
-        dep = (1.05 - 0.4 * t) * s
-        beard_ax.append((q, w, dep))
-    Mb = np.stack([sideb, fy, UP], 1)
-    for sx in (-1, 1):  # cheeks and jaw covered
-        f.add(Ellipsoid(P((sx * 1.1, -1.45, -1.6)), np.array([0.6, 0.65, 0.95]) * hs, Rh), k=0.4)
-    f.add(Ellipsoid(P((0, -1.9, -2.0)), np.array([1.0, 0.5, 0.7]) * hs, Rh), k=0.4)
-    for i, (q, w, dep) in enumerate(beard_ax):
-        if i == 0:
-            continue
-        f.add(Ellipsoid(q + fy * (dep * 0.4), (w, dep * (0.75 if i == 1 else 1.0), 1.2), Mb), k=0.7)
-    for x0 in np.linspace(-1.15, 1.15, config.fdm_pick(11, 6)):  # strands over the cheeks and chin
-        pts = []
-        for t in np.linspace(0, 1, 5):
-            loc = np.array([x0 * (1.15 - 0.3 * t), -1.45 - 0.5 * t - 0.25 * (1 - abs(x0)), -1.0 - 1.5 * t])
-            q = f.surface_point(J["head"], _n(P(loc) - J["head"]), t_max=6.0)
-            if q is not None:
-                pts.append(q)
-        for a_, b_ in zip(pts[:-1], pts[1:]):
-            if np.linalg.norm(b_ - a_) < 1.2:
-                f.sub(Cone(a_, b_, config.fdm_pick(0.07, 0.13)), k=0.03)
-    for op, q, k in must:
-        f.apply(q, op, k)
-    m = len(beard_ax)
-    lock_roots = []
-    if m > 2:
-        # three twisting locks at the end
-        q, w, dep = beard_ax[-1]
-        c_end = q + fy * dep * 0.45
-        for j, (dx, ln, cu) in enumerate(((-0.55, 2.0, 0.3), (0.05, 2.7, -0.25), (0.6, 1.8, 0.35))):
-            p0 = c_end + sideb * dx * w * 0.6 + UP * 0.4
-            p1 = c_end + sideb * dx * w * 0.9 + fy * 0.15 - UP * ln * 0.55
-            p2 = c_end + sideb * (dx * w * 0.8 + cu) + fy * 0.35 - UP * ln
-            tube(f, [p0, p1, p2], [0.55 * s, 0.4 * s, rf(0.2 * s)], k=0.2)
-            lock_roots.append((p0, p1, p2))
-        # strand grooves converging downward, gently waving
-        ng = config.fdm_pick(15, 7)
-        for j, a0 in enumerate(np.linspace(-1.25, 1.25, ng)):
-            pts = []
-            for i, (q, w, dep) in enumerate(beard_ax):
-                if i == 0:
-                    continue
-                t = i / (m - 1)
-                a = a0 * (1 - 0.55 * t) + 0.12 * math.sin(4.5 * t + j * 1.3)
-                d = _n(fy * math.cos(a) + sideb * math.sin(a) * 1.5)
-                sp = f.surface_point(q + fy * dep * 0.45, d, t_max=4.0)
-                if sp is not None:
-                    pts.append(sp)
-            for i, (a_, b_) in enumerate(zip(pts[:-1], pts[1:])):
-                if np.linalg.norm(b_ - a_) < 1.8:
-                    f.sub(Cone(a_, b_, config.fdm_pick(0.085, 0.15)), k=0.05)
-        for p0, p1, p2 in lock_roots:  # one groove down each lock
-            o = fy * config.fdm_pick(0.42, 0.45)
-            f.sub(Cone(p0 + o * 1.1, p1 + o * 0.85, config.fdm_pick(0.07, 0.12)), k=0.04)
-    for op, q, k in must_det:
-        f.apply(q, op, k)
-    for op, q, k in hat:
-        f.apply(q, op, k)
-    # ---- book under the left arm, fingers curled round its bottom
-    book(f, bc, bR)
-    Lb = Local(bc, bR)
-    f.add(Cone(J[("wrist", 1)] - cuffs[1][1] * 0.8, Lb.p((0.6, 0.0, -1.8)), 0.58 * s, 0.66 * s), k=0.3)  # wrist to palm
-    f.add(Lb.ell((0.6, 0.0, -2.05), (1.2, 0.95, 0.42)), k=0.25)  # palm under the book
-    for i, x in enumerate((-0.05, 0.5, 1.05, 1.6)[:config.fdm_pick(4, 3)]):
-        tube(f, [Lb.p((x, -0.75, -1.95)), Lb.p((x, -1.45, -1.55)), Lb.p((x + 0.05, -1.4, -0.85))], config.fdm_pick(0.27, 0.5), k=0.1)
-        if not config.FDM:
-            f.add(Sphere(Lb.p((x, -1.47, -1.55)), 0.3), k=0.04)  # finger joints
-    f.add(Cone(Lb.p((0.0, 0.85, -1.9)), Lb.p((0.3, 1.25, -1.0)), 0.3, 0.27), k=0.12)  # thumb
-    # ---- staff and the right hand round it
-    staff(f, J, B, T, rs, seed)
-    out = _n(np.array([-1.0, -0.3, 0.15]))
-    for k_ in range(4):  # leather binding below the hand
-        f.add(Torus(rh - sd * (1.35 + 0.42 * k_), sd + out * 0.12 * (-1) ** k_, rs - 0.05, rf(0.17)), k=0.04)
-    f.add(Cone(rh - sd * 2.9 + out * rs, rh - sd * 4.2 + out * (rs + 0.25), rf(0.2), rf(0.18)), k=0.05)  # thong end
-    cr_ = cuffs[-1]
-    f.add(Cone(J[("wrist", -1)] - cr_[1] * 1.0, rh + out * 0.75 + cr_[1] * 0.1, 0.56 * s, 0.5 * s), k=0.2)  # wrist
-    for op, q, k in grip_ops(rh, sd, out, rs, s=s * 0.92, thumb_end=1):
-        f.apply(q, op, k)
-    # ---- pointed shoes peeking out under the lifted hem
-    for sx, (x, y, yaw) in ((1, (1.7, -4.9, 15)), (-1, (-1.75, -4.3, -20))):
-        fw = np.array([math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0.0])
-        c0 = np.array([x, y, H + 0.5])
-        f.add(Ellipsoid(c0, (0.85, 1.3, 0.6), _basis((0, 0, 1), fw)), k=0.3)
-        tube(f, [c0 + fw * 0.8, c0 + fw * 1.7 + np.array([0, 0, 0.1]), c0 + fw * 2.2 + np.array([0, 0, 0.55])],
-             [0.6, 0.42, rf(0.3)], k=0.2)
-    base_vignette(f, H, seed)
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    m_body = f.to_manifold()
-    INFO["crown"] = float(J["crown"][2] - H)
-    base, _ = textured_base(D, "cobblestone", seed=seed)
-    return base + m_body
-
-
 def measure_height(m):
     """Crown of the skull above the base top (the hat rises well above it)."""
     return INFO.get("crown")
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), INFO, time.time() - t)
 
 
 # /// mesh_viewer

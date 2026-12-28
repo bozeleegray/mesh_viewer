@@ -1,10 +1,10 @@
 //! Primitives that many figures use beyond those of `sdf.rs`: boolean groups, blades, plates, discs, coat skirts,
 //! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
 //! `ghoul.py` and `kobold.py`.
-use crate::geom::{interp, modulo, v, M3, V3};
+use crate::geom::{M3, V3, interp, modulo, v};
 pub use crate::kits::parts::Slab;
 use crate::rng::Rng;
-use crate::sdf::{smax, Ellipsoid, Prim};
+use crate::sdf::{Ellipsoid, Prim, smax};
 use std::f64::consts::{PI, TAU};
 
 const BIG: f64 = 1.0e3;
@@ -120,7 +120,20 @@ pub struct Skirt {
 impl Skirt {
     /// The usual flare, opening, folds, hem and back vent.
     pub fn new(c: V3, rx: f64, ry: f64, z_top: f64, z_bot: f64, t: f64) -> Skirt {
-        Skirt { c, rx, ry, z_top, z_bot, t, flare: 0.25, open: (0.35, 0.9), folds: (0.22, 9.0), hem_amp: 0.35, vent: 0.12, yaw: 0.0 }
+        Skirt {
+            c,
+            rx,
+            ry,
+            z_top,
+            z_bot,
+            t,
+            flare: 0.25,
+            open: (0.35, 0.9),
+            folds: (0.22, 9.0),
+            hem_amp: 0.35,
+            vent: 0.12,
+            yaw: 0.0,
+        }
     }
 }
 
@@ -224,7 +237,16 @@ pub struct Plate {
 impl Plate {
     pub fn new(c: V3, u: V3, w: V3, pts: &[(f64, f64)], t: f64) -> Plate {
         let (u, w) = (u.unit(), w.unit());
-        Plate { c, m: M3([u, w, u.cross(w)]), pts: pts.to_vec(), t, edge: t, bevel: 0.0, sharp: vec![true; pts.len()], round: 0.05 }
+        Plate {
+            c,
+            m: M3([u, w, u.cross(w)]),
+            pts: pts.to_vec(),
+            t,
+            edge: t,
+            bevel: 0.0,
+            sharp: vec![true; pts.len()],
+            round: 0.05,
+        }
     }
     pub fn beveled(self, edge: f64, bevel: f64, sharp: &[bool]) -> Plate {
         assert_eq!(sharp.len(), self.pts.len());
@@ -369,5 +391,26 @@ impl Prim for Stone {
     fn at(&self, p: V3) -> f64 {
         let q = p - self.c;
         self.planes.iter().fold(self.shell.at(p), |d, (n, o)| smax(d, n.dot(q) - o, self.k))
+    }
+}
+
+/// Upright truncated cone from c (radius r.0) up by h (radius r.1), flat ends, edges rounded.
+pub struct Frustum {
+    pub c: V3,
+    pub h: f64,
+    pub r: (f64, f64),
+    pub round: f64,
+}
+
+impl Prim for Frustum {
+    fn bbox(&self) -> (V3, V3) {
+        let e = self.r.0.max(self.r.1) + 0.5;
+        (self.c - v(e, e, 0.5), self.c + v(e, e, self.h + 0.5))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = p - self.c;
+        let slope = (self.r.1 - self.r.0) / self.h;
+        let side = (q[0].hypot(q[1]) - (self.r.0 + slope * q[2].clamp(0.0, self.h))) / (1.0 + slope * slope).sqrt();
+        round_edge(side + self.round, (q[2] - self.h / 2.0).abs() - self.h / 2.0 + self.round, self.round)
     }
 }

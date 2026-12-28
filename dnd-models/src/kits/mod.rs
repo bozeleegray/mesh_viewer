@@ -93,4 +93,5 @@ pub mod village_props;
 pub mod village_terrain;
 pub mod village_walls;
 pub mod wing;
+pub mod wizard;
 pub mod wolf;

@@ -2220,7 +2220,9 @@ def shorter(src):
             b = getattr(n, f_, None)
             if not isinstance(b, list): continue
             gone = [q for q in b if drop(q)]
-            for q in gone: edits.append((*at(q), "pass"))
+            for q in gone:  # a part built on the way to a number that nobody asks for stays
+                built = next((c for c in ast.walk(q) if isinstance(c, ast.Call) and any(ast.unparse(a) == "f" for a in c.args)), None)
+                edits.append((*at(q), seg(built) if built else "pass"))
         if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and n.value.func.attr == "apply":
             c = n.value
             kw = {k.arg: k.value for k in c.keywords}
