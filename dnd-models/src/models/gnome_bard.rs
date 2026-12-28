@@ -47,7 +47,7 @@ fn pose(hh: f64) -> (Pose, f64) {
 }
 
 /// Long pointed shoe whose toe curls up. pitch (rad) tips the foot forward about the ball (heel up).
-fn shoe_ops(cfg: &Cfg, an: V3, fwd: V3, _ground: f64, sf: f64, pitch: f64) -> (Vec<Op>, Vec<Op>, V3) {
+pub fn shoe_ops(cfg: &Cfg, an: V3, fwd: V3, _ground: f64, sf: f64, pitch: f64) -> (Vec<Op>, Vec<Op>, V3) {
     let f = v(fwd[0], fwd[1], 0.0).unit();
     let z = v(0.0, 0.0, 1.0);
     let f3 = (f * pitch.cos() - z * pitch.sin()).unit();

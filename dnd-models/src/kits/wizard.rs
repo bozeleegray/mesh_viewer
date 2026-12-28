@@ -46,6 +46,7 @@ impl Prim for Crystal {
 /// Long robe round the vertical axis through c: radii r at z_top, growing by `flare` per mm downward, with a fuller back,
 /// irregular folds that widen toward the floor, gathers under the belt, and a beaded hem that pools on the floor and is
 /// lifted over the feet at the front.
+#[derive(Clone)]
 pub struct Robe {
     pub c: V3,
     pub r: (f64, f64),
@@ -113,7 +114,7 @@ fn sleeve_prim(a: V3, b: V3, ra: f64, rb: f64, da: f64, db: f64, ext0: f64, ext1
         let qv = dx * vd[0] + dy * vd[1] + dz * vd[2];
         let r = ra + (rb - ra) * t;
         let dr = da + (db - da) * t.powf(pw);
-        let uu = qu - qu.clamp(0.0, dr);
+        let uu = qu - qu.max(0.0).min(dr);
         let d2 = (uu * uu + qv * qv).sqrt() - r;
         let al = (-sp - ext0).max(sp - ll - ext1);
         (d2.max(0.0).powi(2) + al.max(0.0).powi(2)).sqrt() + d2.max(al).min(0.0)

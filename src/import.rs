@@ -924,7 +924,18 @@ mod tests {
         let monk = "# /// mesh_viewer\n# {\"path\": \"dnd-minis/src/heroes/classes/monk.py\", \"class\": {\"key\": \"monk\", \"name\": \"Monk\"}}\n# ///\n";
         let s = d.run(&[d.write("monk.py", monk)]).unwrap();
         assert_eq!(s.added, ["Half-Elf Monk"]);
-        assert!(d.open().index_of("heroes:half_elf_monk").is_some());
+        let model = |id| {
+            let c = d.open();
+            c.items[c.index_of(id).unwrap()].model.clone()
+        };
+        assert_eq!(model("heroes:half_elf_monk"), None);
+        // Drawn by this program once both the race and the class are handed to Rust.
+        let elf = "# /// mesh_viewer\n# {\"path\": \"dnd-minis/src/heroes/races/half_elf.py\", \"race\": {\"key\": \"half_elf\", \"name\": \"Half-Elf\"}}\n# ///\n";
+        d.run(&[d.write("half_elf.py", &format!("class HalfElf:\n    RUST = True\n    COLOR = (1, 2, 3)\n\n{elf}"))]).unwrap();
+        assert_eq!(model("heroes:half_elf_monk"), None);
+        d.run(&[d.write("monk.py", &format!("class Monk:\n    RUST = True\n\n{monk}"))]).unwrap();
+        assert_eq!(model("heroes:half_elf_monk"), Some(("hero-half_elf_monk".to_string(), [1, 2, 3])));
+        assert_eq!(model("heroes:half_elf_bard"), None);
     }
 
     #[test]

@@ -188,9 +188,19 @@ Start with the tool; for figures it does the mechanical part of each step:
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
 (`kits::common::nearest` looks at every point), Gaussian filter.
 
-**Heroes** (`heroes/`) are combinations of a race and a class. Port the shared layer first (`core.py`, `parts.py`,
-`headgear.py`, `compose.py`), then one race and one class to prove it, then the rest. A combination can use Rust only when
-both of its halves are ported.
+**Heroes** (`src/heroes/`) are combinations of a race and a class; the model of a pair has the key `hero-RACE_CLASS`.
+
+- `classes/`: all 13 classes. `races/`: 47 of the 69 races. `port_status.py 7` lists the races still in Python.
+- `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
+  `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+- The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
+- The Python classes say `RUST = True` too, but keep their code: they dress the races that are still in Python. Change an
+  outfit in both places. Once the last race is ported, delete that code, `parts.py`, `headgear.py` and most of `core.py`.
+- A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
+
+To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,
+reduce its Python file as in `races/elf.py`, delete its pictures in `dnd-minis/previews/heroes/` and compare it in every class:
+`python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft`.
 
 ## Groups
 

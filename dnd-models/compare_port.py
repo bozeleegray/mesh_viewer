@@ -4,10 +4,11 @@ no place where the surfaces are far apart.
 
     python3 dnd-models/compare_port.py detailed.candy_jelly_bean_swarm [--rev origin/main] [--draft] [--fdm]
     python3 dnd-models/compare_port.py village.bakery:bakery
+    python3 dnd-models/compare_port.py heroes:elf_wizard
     python3 dnd-models/compare_port.py catalog:wolf          (a baseline figure, by its key in catalog.py)
 
-Builds MODULE[:FUNCTION] (default function: build) from the working tree and from the revision --rev, which must still
-hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
+Builds MODULE[:FUNCTION] (default function: build), or the hero RACE_CLASS, from the working tree and from the revision
+--rev, which must still hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
 and lists the largest differences.
 
 One percent of the volume can hide a missing limb on a large base. The program therefore also lists the places where the
@@ -35,6 +36,10 @@ if module == "catalog":
     import catalog, quality
     quality.set_quality(config.QUALITY, config.FDM)
     quality.Q["size"], build = catalog.ROSTER[function][2:4]
+elif module == "heroes":
+    import build_heroes
+    from heroes import compose
+    build = lambda: compose.build(*build_heroes.load(function)[2:])[0]
 else:
     build = getattr(importlib.import_module(module), function)
 r = build()

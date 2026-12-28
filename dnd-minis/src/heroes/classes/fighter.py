@@ -37,6 +37,7 @@ GRIP = 2.0
 class Fighter(ClassKit):
     KEY = "fighter"
     NAME = "Fighter"
+    RUST = True
     HEADGEAR = ("helm", "none")
     BASE = "flagstone"
     TAGS = {"role": "fighter", "weapons": ["arming sword"], "gear": ["round shield", "pouch", "arrows"],

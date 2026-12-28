@@ -14,7 +14,7 @@ use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Sphere, add, ops_bounds, sub};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
 
-const CRESCENT: [[f64; 2]; 15] = [
+pub const CRESCENT: [[f64; 2]; 15] = [
     [0.95, 0.6],
     [1.25, 1.6],
     [2.05, 2.85],
@@ -33,7 +33,7 @@ const CRESCENT: [[f64; 2]; 15] = [
 ];
 /// Strand fur (realism pass): lock tiers along `flow`, streaked with fine hair strands, where the
 /// capsules apply; elsewhere the surface is left as it is.
-fn strand_fur(
+pub fn strand_fur(
     cfg: &Cfg,
     f: &mut Field,
     caps: &[(V3, V3, f64)],
@@ -48,7 +48,7 @@ fn strand_fur(
 }
 
 /// Scar cut as a groove of radius r along surface points hit by rays.
-fn groove_scar(f: &mut Field, rays: &[(V3, V3)], r: f64) {
+pub fn groove_scar(f: &mut Field, rays: &[(V3, V3)], r: f64) {
     let mut pts: Vec<V3> = Vec::new();
     for (p, _) in biped::rays_points(f, rays, 0.0, 6.0) {
         if pts.last().is_none_or(|&l| (p - l).len() < 2.2) {
@@ -62,7 +62,7 @@ fn groove_scar(f: &mut Field, rays: &[(V3, V3)], r: f64) {
 
 /// Haft from butt B to the eye centre T; two crescent blades along +-e, e being fwd_hint made
 /// perpendicular to the haft. Returns e.
-fn double_greataxe(cfg: &Cfg, f: &mut Field, bb: V3, tt: V3, fwd_hint: V3, seed: u64) -> V3 {
+pub fn double_greataxe(cfg: &Cfg, f: &mut Field, bb: V3, tt: V3, fwd_hint: V3, seed: u64) -> V3 {
     let d = (tt - bb).unit();
     let e = fwd_hint.perp(d);
     let nrm = d.cross(e);
@@ -137,7 +137,7 @@ fn double_greataxe(cfg: &Cfg, f: &mut Field, bb: V3, tt: V3, fwd_hint: V3, seed:
 }
 
 /// Leather strip spiralling round the forearm from the wrist toward the elbow, with a binding at each end.
-fn forearm_wrap(cfg: &Cfg, f: &mut Field, el: V3, wr: V3, seed: f64, turns: f64) {
+pub fn forearm_wrap(cfg: &Cfg, f: &mut Field, el: V3, wr: V3, seed: f64, turns: f64) {
     let ax = (wr - el).unit();
     let u = ax.cross(v(0.3, 0.2, 1.0)).unit();
     let vv = ax.cross(u);

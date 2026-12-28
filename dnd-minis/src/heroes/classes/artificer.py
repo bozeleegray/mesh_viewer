@@ -65,6 +65,7 @@ def gear(f, c, n, r, t, teeth=10, up=(0, 0, 1.0), hole=True):
 class Artificer(ClassKit):
     KEY = "artificer"
     NAME = "Artificer"
+    RUST = True
     HEADGEAR = ("goggles", "none")
     BASE = "cobblestone"
     TAGS = TAGS

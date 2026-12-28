@@ -273,7 +273,7 @@ pub fn cuts(ops: Vec<Op>) -> Vec<Op> {
 }
 
 /// Parts given in a local frame: world = c + s * R * local (`Local`).
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Default)]
 pub struct Local {
     pub c: V3,
     pub r: M3,

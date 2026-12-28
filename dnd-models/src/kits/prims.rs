@@ -194,6 +194,7 @@ impl Prim for Skirt {
 
 /// A `Skirt` worn as a cloak (`detailed/hooded_stranger.py`): folds of three frequencies that deepen toward a ragged hem,
 /// fuller front edges that fall outward, no vent.
+#[derive(Clone)]
 pub struct Cloak(pub Skirt);
 
 impl Cloak {

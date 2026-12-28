@@ -59,7 +59,7 @@ fn pose(hh: f64) -> (Pose, f64, V3, V3, V3) {
 }
 
 /// Point on the hem of Skirt `cl` at angle th (0 = front, positive toward +X) and the outward normal.
-fn cloak_hem(cl: &Skirt, th: f64) -> (V3, V3) {
+pub fn cloak_hem(cl: &Skirt, th: f64) -> (V3, V3) {
     let depth = cl.z_top - cl.z_bot;
     let (amp, nf) = cl.folds;
     let r0 = 1.0 / ((th.sin() / cl.rx).powi(2) + (th.cos() / cl.ry).powi(2)).sqrt();
@@ -72,7 +72,7 @@ fn cloak_hem(cl: &Skirt, th: f64) -> (V3, V3) {
 
 /// Boiled-leather spaulders: two lames per shoulder covering only the top and outside of the upper arm,
 /// the upper lapping over the lower, each with a proud, slightly flared lower edge (no ball shoulders).
-fn spaulders(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, _up_c: V3, _fwd_c: V3) {
+pub fn spaulders(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, _up_c: V3, _fwd_c: V3) {
     for sx in [-1.0, 1.0] {
         let (sh, el) = (jt.sh[sx], jt.elbow[sx]);
         let ax = (el - sh).unit();
@@ -89,7 +89,7 @@ fn spaulders(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, _up_c: V3, _
 
 /// Drape folds down the sides of the hood and round the back and sides of the cowl (none on the chest
 /// front, where the strap and jerkin are).
-fn hood_folds(cfg: &Cfg, f: &mut Field, jt: &Joints) {
+pub fn hood_folds(cfg: &Cfg, f: &mut Field, jt: &Joints) {
     let (hs, rr, s, rc) = (jt.hs, jt.rh, jt.s, jt.rc);
     let gw = cfg.pick(1.0, 1.35);
     let pp = |q: V3| jt.head + rr * (q * hs);
@@ -113,7 +113,7 @@ fn hood_folds(cfg: &Cfg, f: &mut Field, jt: &Joints) {
 /// Leather quiver from b to the open mouth t with a stitched back seam, a stiffened rim, a bottom cap and
 /// a carrying ring; seven arrows stand in it, their shafts fanning a little, each ending in a nock and three
 /// parabolic vanes that read as fletching (not knobs).
-fn quiver(cfg: &Cfg, f: &mut Field, b: V3, t: V3, r: f64, seed: u64) {
+pub fn quiver(cfg: &Cfg, f: &mut Field, b: V3, t: V3, r: f64, seed: u64) {
     let mut rng = Rng::new(seed + 9);
     let qa = (t - b).unit();
     let qu = qa.cross(v(0.2, 0.3, 1.0)).unit();
@@ -157,7 +157,7 @@ fn quiver(cfg: &Cfg, f: &mut Field, b: V3, t: V3, r: f64, seed: u64) {
 }
 
 /// A leaf-shaped cloak brooch pinning the cowl at the left collarbone.
-fn brooch(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, up_c: V3, fwd_c: V3) {
+pub fn brooch(cfg: &Cfg, f: &mut Field, jt: &Joints, s: f64, rc: M3, up_c: V3, fwd_c: V3) {
     let Some(q) = f.surface_point(jt.neck + rc * (v(1.3, -0.4, -1.1) * s) - fwd_c * 3.0, fwd_c, 6.0) else { return };
     let nq = f.normal(q);
     let ax = nq.cross(up_c).unit();

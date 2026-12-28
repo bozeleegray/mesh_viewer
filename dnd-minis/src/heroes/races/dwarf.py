@@ -15,7 +15,7 @@ from detailed.dwarf_cleric import beard_and_plaits, face_features
 from detailed.goblin import texture
 
 from heroes.core import RaceKit
-from heroes.races.human import natural_head
+from heroes.races.variants import natural_head
 
 BODY = {"scale": 1.0, "head_scale": 1.16, "torso_mul": 0.84, "leg_mul": 0.58, "arm_mul": 0.8, "span_mul": 1.22,
         "bulk": 1.12, "chest_mul": 1.08, "belly": 0.3, "hand_mul": 1.05}

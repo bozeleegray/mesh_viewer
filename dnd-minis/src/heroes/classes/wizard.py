@@ -38,6 +38,7 @@ TAGS = {"role": "wizard", "weapons": ["staff"], "gear": ["orb", "crystal", "sash
 class Wizard(ClassKit):
     KEY = "wizard"
     NAME = "Wizard"
+    RUST = True
     HEADGEAR = ("hat", "none")
     BASE = "flagstone"
     TAGS = TAGS

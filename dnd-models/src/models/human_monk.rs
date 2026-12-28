@@ -43,7 +43,7 @@ fn stance(h: f64, g: f64) -> Joints {
 
 /// Closed fist at c: knuckles toward fw (the punching face), back of the hand toward bk, thumb on the `thumb` side:
 /// (body ops, detail ops).
-fn fist(cfg: &Cfg, c: V3, fw: V3, bk: V3, thumb: V3, s: f64) -> (Vec<Op>, Vec<Op>) {
+pub fn fist(cfg: &Cfg, c: V3, fw: V3, bk: V3, thumb: V3, s: f64) -> (Vec<Op>, Vec<Op>) {
     let fw = fw.unit();
     let bk = bk.perp(fw).unit();
     let ax = (thumb.perp(fw).perp(bk)).unit();
@@ -73,13 +73,13 @@ fn fist(cfg: &Cfg, c: V3, fw: V3, bk: V3, thumb: V3, s: f64) -> (Vec<Op>, Vec<Op
 }
 
 /// Surface points of the chest along rays from the chest center toward targets in the frame of the chest.
-fn lapel_path(f: &Field, jt: &Joints, targets: &[V3]) -> Vec<V3> {
+pub fn lapel_path(f: &Field, jt: &Joints, targets: &[V3]) -> Vec<V3> {
     let o = jt.chest + jt.rc * (v(0.0, 0.25, 0.4) * jt.s);
     targets.iter().filter_map(|&q| f.surface_point(o, jt.rc * q, 8.0)).collect()
 }
 
 /// Bandage round a limb from a to b: six slanted turns of tube radius rr, their radius running from r0 to r1.
-fn wraps(f: &mut Field, a: V3, b: V3, r0: f64, r1: f64, rr: f64, side: V3) {
+pub fn wraps(f: &mut Field, a: V3, b: V3, r0: f64, r1: f64, rr: f64, side: V3) {
     let m = basis(b - a, side);
     for i in 0..6 {
         let t = (f64::from(i) + 0.5) / 6.0;

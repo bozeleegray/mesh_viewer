@@ -36,22 +36,28 @@ pub struct Piece {
 
 type Pieces = Arc<Vec<Piece>>;
 
-/// The color in which this program draws an item, or None if it cannot build it: `source` (the item's Python file) must
-/// hand over to the Rust model `key`, and this version must contain it.
+/// The key of the Rust model of an item: a hero has the key of another figure now and then ("human_fighter").
+pub fn model_key(script: &str, key: &str) -> String {
+    format!("{}{key}", if script == "heroes" { dnd_models::heroes::PREFIX } else { "" })
+}
+
+/// The color in which this program draws an item, or None if it cannot build it: `source` (the item's Python file; of a
+/// hero, the files of its race and its class) must hand over to the Rust model, and this version must contain it.
 pub fn color(script: &str, key: &str, source: &str) -> Option<[u8; 3]> {
-    if !dnd_models::has(key) {
+    if !dnd_models::has(&model_key(script, key)) {
         return None;
     }
     match script {
-        "detail" => source.contains(&format!("rustmodel.build(\"{key}\"")).then(|| meta_color(source).unwrap_or([176, 168, 156])),
+        "heroes" => (source.matches("\n    RUST = True").count() == 2).then(|| tuple_after(source, "\n    COLOR =").unwrap_or([150, 140, 128])),
+        "detail" => source.contains(&format!("rustmodel.build(\"{key}\"")).then(|| tuple_after(source, "\"color\":").unwrap_or([176, 168, 156])),
         "village" => source.contains(&format!("rustmodel.pieces(\"{key}\"")).then_some(BUILDING),
         _ => None,
     }
 }
 
-/// `"color": (92, 134, 138)` of a figure's META.
-fn meta_color(source: &str) -> Option<[u8; 3]> {
-    let rest = source.split_once("\"color\":")?.1.trim_start().strip_prefix('(')?;
+/// The numbers after `name`, as in `"color": (92, 134, 138)` of a figure's META.
+fn tuple_after(source: &str, name: &str) -> Option<[u8; 3]> {
+    let rest = source.split_once(name)?.1.trim_start().strip_prefix('(')?;
     let mut n = rest.split_once(')')?.0.split(',').map(|x| x.trim().parse().ok());
     Some([n.next()??, n.next()??, n.next()??])
 }
@@ -342,6 +348,11 @@ mod tests {
         assert_eq!(color("detail", "giant_wasp", source), None);
         assert_eq!(color("catalog", "kuo_toa", source), None);
         assert_eq!(color("village", "eth_beacon", "    return rustmodel.pieces(\"eth_beacon\")\n"), Some(BUILDING));
+        let race = "class Elf(RaceKit):\n    RUST = True  # elf.rs\n    COLOR = (140, 138, 128)\n";
+        let class = "class Wizard(ClassKit):\n    RUST = True\n";
+        assert_eq!(color("heroes", "elf_wizard", &[race, class].concat()), Some([140, 138, 128]));
+        assert_eq!(color("heroes", "elf_wizard", race), None, "a class of its own in Python");
+        assert_eq!(color("heroes", "tiefling_wizard", &[race, class].concat()), None, "a race that is not in Rust");
         assert_eq!(color("detail", "newt", "rustmodel.build(\"newt\")"), None, "a model this version does not have");
     }
 
