@@ -71,6 +71,19 @@ impl Sweep {
         let q = m.inv(p - c);
         (self.run[i] + t * (self.run[i + 1] - self.run[i]), q[0] / r[0], q[1] / r[1])
     }
+    /// The same, with the bends of the line rounded: on the outside of a tight coil, `coords` gives all points in the
+    /// wedge between two segments one distance along the line, which stretches the scales there.
+    pub fn round_coords(&self, p: V3) -> (f64, f64, f64) {
+        let (i, t) = self.near(p);
+        let mut s = self.run[i] + t * (self.run[i + 1] - self.run[i]);
+        for _ in 0..5 {
+            let (c, m, _) = self.at(s);
+            s = (s + 0.65 * m.0[2].dot(p - c)).clamp(0.0, self.len());
+        }
+        let (c, m, r) = self.at(s);
+        let q = m.inv(p - c);
+        (s, q[0] / r[0], q[1] / r[1])
+    }
 }
 
 /// Rows of domed scales round a body, each row set half a scale off the last: 1 on a dome, 0 in the grooves.
