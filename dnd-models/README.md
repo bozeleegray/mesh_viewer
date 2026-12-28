@@ -63,7 +63,10 @@ Start with the tool; for figures it does the mechanical part of each step:
        python3 dnd-models/compare_port.py detailed.KEY
        python3 dnd-models/compare_port.py detailed.KEY --draft --fdm
        python3 dnd-models/compare_port.py village.MODULE:BUILDER
+       python3 dnd-models/compare_port.py catalog:KEY               # a baseline figure of catalog.py
 
+   It also names the places where the surfaces are more than 0.25 mm apart: explain each of them, because 1 % of a figure
+   on a large base can hide a missing limb.
    Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
    file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
@@ -163,6 +166,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a part turned, moved or stretched (`Flat` of `sobek.py`); `_in` of `bulette.py`; a grooved flat strap | `kits::prims`: `Posed`, `Stretched`, `within`, `Strap` |
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
+| `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py` and `surface.py`; `humanoid.py`; skull, skeleton, sword, bow, round shield | `kits::baseline::Shapes`; `kits::node`; `kits::humanoid`; `kits::skull`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
