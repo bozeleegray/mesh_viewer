@@ -35,6 +35,7 @@ pub mod elemental;
 pub mod elf;
 pub mod edt;
 pub mod eth;
+pub mod faces;
 pub mod fiend;
 pub mod figure;
 pub mod flame;
