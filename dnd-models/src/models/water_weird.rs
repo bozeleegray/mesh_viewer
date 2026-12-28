@@ -131,7 +131,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let u = i as f64 / (n - 1) as f64;
         let r = rr(u);
         let base_ = spine[i] + up * r * 0.8;
-        let hgt = 2.4 + 1.4 * (PI * u).sin();
+        // detail: fins of uneven height, so the row reads as breaking waves, not as identical teeth
+        let hgt = (2.4 + 1.4 * (PI * u).sin()) * (0.7 + 0.6 * (i as f64 * 1.3).sin().abs());
         let c1 = base_ + up * hgt * 0.6 - tg * 0.8;
         let c2 = base_ + up * hgt - tg * 0.3;
         let c3 = c2 + tg * 1.0 - up * 0.5; // the lip curling over
@@ -154,7 +155,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // a point in the head's own frame (Fh @ q), and the same point in the world
     let loc = |q: [f64; 3]| side * q[0] + fwd * q[1] + up * q[2];
     let pp = |q: [f64; 3]| hc + loc(q);
-    f.add(Ellipsoid(pp([0.0, 1.0, 0.2]), v(2.4, 3.4, 2.0), fh), 0.8);
+    // detail: a larger head, so it reads as a serpent's head rather than a bill
+    f.add(Ellipsoid(pp([0.0, 1.0, 0.2]), v(2.8, 3.8, 2.3), fh), 0.8);
     f.add(Ellipsoid(pp([0.0, 2.8, -1.6]), v(1.9, 2.4, 0.8), fh), 0.6); // lower jaw
     f.sub(Ellipsoid(pp([0.0, 3.6, -0.75]), v(1.7, 2.4, 0.55), fh), 0.3); // gaping maw
     for sx in [-1.0, 1.0] {
