@@ -240,7 +240,7 @@ def main(argv=None):
         contact_sheet(items, cols=5, cell=300, title=cat.capitalize()).save(os.path.join(PREV, fname))
     if fails:
         print(f"{fails} validation failure(s)")
-    sys.exit(1 if fails else 0)
+    sys.exit(config.CHECKS_FAILED if fails else 0)
 
 
 if __name__ == "__main__":

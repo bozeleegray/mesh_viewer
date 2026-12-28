@@ -241,7 +241,9 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
 * 3MF: meshes, components, build-item transforms, and multi-file Production-extension
   packages (Bambu Studio / OrcaSlicer projects).
 * Not supported: textures, multiproperties, slicer paint data (painted areas show the
-  object's base colour). Sizes are shown in mm, the unit both formats use by default.
+  object's base colour).
+* Sizes are shown in mm. 3MF files in another unit (micron, centimeter, inch, foot, meter) are converted; STL files
+  carry no unit and are read as mm.
 
 ## Files
 
