@@ -298,6 +298,7 @@ ENVIRONMENTS = {
     "halfling_rogue": ("assigned", ["any"]),
     "harpy": ("srd", ["arctic", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain",
         "swamp"]),
+    "aarakocra_aeromancer": ("assigned", ["coast", "hills", "mountain"]),
     "hell_hound": ("srd", ["astral-plane", "desert", "laboratory", "mountain", "nine-hells", "plane-of-fire",
         "shadowfell", "underdark"]),
     "herbalist": ("assigned", ["urban"]),
