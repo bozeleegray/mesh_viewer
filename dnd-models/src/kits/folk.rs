@@ -316,6 +316,29 @@ pub fn shoe(a: V3, fwd: V3, s: f64) -> Vec<Op> {
     ]
 }
 
+/// Arm with the sleeve tied up above the elbow, the forearm bare: shoulder, elbow, wrist, scale.
+pub fn sleeved(cfg: &Cfg, sh: V3, e: V3, w: V3, s: f64) -> Vec<Op> {
+    let d = (e - sh).unit();
+    let c = mix(sh, e, 0.72);
+    let mut o = vec![
+        add(union![0.6 * s; Sphere(sh, 1.42 * s), Cone(sh, c, 1.4 * s, 1.55 * s)], 0.3 * s),
+        add(Cone(c, e, 0.95 * s, 0.88 * s), 0.1),
+        add(union![0.4 * s; Cone(e, w, 0.86 * s, 0.62 * s), Ellipsoid(mix(e, w, 0.3), v(0.95, 0.95, 1.5) * s, basis(w - e, UP))], 0.2 * s),
+        add(hoop(c + d * (0.12 * s), d, 1.32 * s, cfg.pick(0.34, 0.45)), 0.08),
+    ];
+    // the bunched cloth hangs a little and falls in rolls
+    let m = basis(d, UP * -1.0);
+    o.push(add(Ellipsoid(c + m.0[1] * (0.75 * s) - d * (0.5 * s), v(1.0, 1.1, 1.1) * s, m), 0.4 * s));
+    for (t, tilt) in [(0.18, 0.35), (0.42, -0.35)] {
+        let line: Vec<V3> = linspace(-130.0, 130.0, 8).map(|x: f64| {
+            let (n, c) = x.to_radians().sin_cos();
+            mix(sh, e, t) + (m.0[0] * n - m.0[1] * c) * (1.4 * s) + d * (tilt * n * s)
+        }).collect();
+        o.push(add(curve(&line, &[0.2, cfg.pick(0.34, 0.42), 0.2]), 0.22 * s));
+    }
+    o
+}
+
 /// Tongue of flame, water or leaf: a curve that thins to its tip.
 pub fn tongue(cfg: &Cfg, a: V3, lean: V3, h: f64, r: f64) -> Op {
     let p = [a, a + UP * (h * 0.4) - lean * 0.3, a + UP * (h * 0.75) + lean * 0.35, a + UP * h + lean];
