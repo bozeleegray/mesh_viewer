@@ -187,6 +187,9 @@ def reduce(a):
 
 
 def check(a):
+    sys.path.insert(0, SRC)
+    import cloud
+    cloud.no_builds()
     for k in a.key:
         if "rustmodel." not in read(figure(k)):
             sys.exit(f"{k} is still built in Python, so it would be compared with itself: port.py reduce {k}")

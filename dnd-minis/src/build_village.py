@@ -25,6 +25,10 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import cloud  # noqa: E402
+if __name__ == "__main__":
+    cloud.no_builds()  # before the packages below are asked for
+
 import numpy as np  # noqa: E402
 from manifold3d import Manifold, Mesh  # noqa: E402
 

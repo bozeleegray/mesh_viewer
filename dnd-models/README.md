@@ -29,7 +29,7 @@ compiles the Manifold library.
    `def build(): return rustmodel.build("KEY")`, and list it where a Python model would be listed (`MODELS` in
    `build_detail.py`, the HP table in `detailkit/engrave.py`, `environments.py`). A building's builder is
    `def KEY(): return rustmodel.pieces("KEY")`, with its attributes (`open_view`, `loose`, ...) and roster entry as before.
-3. Run the checks in `CLAUDE.md` and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
+3. Run the checks in `CLAUDE.md` (Claude cloud sessions build no models, see there) and look at the preview, `dnd-minis/previews/rust/KEY.jpg`. It is git-ignored: do not
    commit pictures of Rust models, Mesh Viewer draws them.
 
 A Rust model is part of the program: users get it with a new version of Mesh Viewer, not through File → Import.
@@ -40,7 +40,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 
     python3 dnd-models/port.py draft KEY      # writes src/models/KEY.rs
     python3 dnd-models/port.py reduce KEY     # shortens the Python file (--keep-used: keeps the helpers other files import)
-    python3 dnd-models/port.py check KEY ...  # step 4 and 5
+    python3 dnd-models/port.py check KEY ...  # step 4 and 5; not in Claude cloud sessions
 
 1. Finish the draft: same numbers, same order of operations, same order of random draws as the original. The draft
    translates statement by statement, and what it cannot translate stays in it as a TODO comment with the Python code. Work
@@ -152,6 +152,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
 | a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
 | arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
+| a whole snake with keeled scales, belly plates and an adder's zigzag; axes of a paw or head from the way it points, for Rust figures (no Python original) | `kits::serpent::Serpent`; `kits::place::facing` |
 | a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai::grip` |
 | the scaled serpent body of `lindworm.py`; `jar` of `ammit.py` | `kits::wetland`: `Hide`, `Part`; `kits::nile::jar` |
 | an arrow standing in something, dressed stones (`knight.py`); dense cloth and the crossbow of `assassin.py`; turned cylinders, rings and a hand with set curls (`beacon_keeper.py`) | `kits::courtly`: `arrow`, `block`; `Sheet`, `crossbow`; `cyl`, `ring`, `hand` |
@@ -179,6 +180,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `giant_frog.py`: webbed feet, legs along a line; parts of `mushhushshu.py` that other figures use | `kits::monster::frog`; `kits::monster::mushhushshu` |
 | `band`, `tube`, `hand` of `la_llorona.py`; the plank floor of `domovoi.py`; a boulder cut by planes | `kits::loft`: `band`, `tube`; `kits::thin_arms::long_hand`; `kits::parts`: `plank_floor`, `Boulder::faceted` |
 | `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
+| a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
 | `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 

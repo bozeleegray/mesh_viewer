@@ -11,6 +11,8 @@ import tempfile
 import numpy as np
 from manifold3d import Error, Manifold, Mesh
 
+import cloud
+
 from . import config
 
 BUILT = set()  # keys of the Rust models built by this program
@@ -19,6 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def _program():
+    cloud.no_builds()
     if os.environ.get("DND_MODELS"):
         return [os.environ["DND_MODELS"], "--dnd-model"]
     manifest = os.path.join(ROOT, "dnd-models", "Cargo.toml")
