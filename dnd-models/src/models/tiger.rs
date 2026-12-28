@@ -170,7 +170,7 @@ fn body(cfg: &Cfg, base: &Field, rng: &mut Rng, seed: u64) -> Field {
     ] {
         let pw = leg[3];
         let c = if !lifted { v(pw[0], pw[1] - 0.3, g(pw[0], pw[1] - 1.2).max(g(pw[0], pw[1]))) } else { pw - u * 1.1 };
-        let side = if left { -1.0 } else { 1.0 };
+        let side = if left { 1.0 } else { -1.0 };
         let (b, e) = paw_ops(c, d.unit(), u, s, front && !lifted, side, lifted, 1.12);
         ops.extend(b);
         let m = M3([d.unit().cross(u), d.unit(), u]);
