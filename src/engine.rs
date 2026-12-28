@@ -471,8 +471,10 @@ fn build(
     let begun = Instant::now();
     let maps = t.script == "maps";
     let mut cmd = Command::new(python);
-    if let Ok(exe) = std::env::current_exe() {
-        cmd.env("DND_MODELS", exe); // figures modeled in Rust: this program builds them (main.rs)
+    // Figures modeled in Rust: this program builds them (main.rs). Under `cargo test` it is the test harness, which
+    // cannot, so DND_MODELS then comes from the environment.
+    if let Some(exe) = std::env::current_exe().ok().filter(|_| !cfg!(test)) {
+        cmd.env("DND_MODELS", exe);
     }
     cmd.args(&args).current_dir(dir.join(if maps { "dnd-maps/src" } else { "dnd-minis/src" }));
     let (ok, last_line) = match run_logged(cmd, tx, cancel) {
@@ -634,7 +636,8 @@ mod tests {
         assert_eq!(task_args(&job, &t).unwrap()[4..], ["--stat=AC 13", "--stat=CR 1/4", "wolf"]);
     }
 
-    /// Needs Python with the 3D packages: cargo test -- --ignored
+    /// Needs Python with the 3D packages and the built program:
+    /// cargo build --release && DND_MODELS=$PWD/target/release/mesh_viewer cargo test --release -- --ignored
     #[test]
     #[ignore]
     fn builds_one_of_each() {
