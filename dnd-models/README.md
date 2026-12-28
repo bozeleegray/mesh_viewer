@@ -56,8 +56,8 @@ Start with the tool; for figures it does the mechanical part of each step:
    For a building or prop, `port.py part village.MODULE FUNCTION ... main=1` prints a draft (`py2rs_village.py`), which goes
    into `src/models/KEY.rs`; `pub=1` drafts shared parts for a kit. Reduce its Python file by hand.
 
-   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`), with all the
-   buildings in it. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
+   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`, `village/NAME` if a
+   figure has the same name), with all the buildings in it; `draft` takes several such names at once. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
    them with the helpers they reach: one that several buildings use goes to `src/kits/`, to `draft_KIT.rs` if that kit exists.
    It leaves out helpers that a kit has under the same name; the compiler says where their parameters differ. Add a line
    to its table `KIT` for those. Look at three things the compiler does not see: numbers in `KIT` that are defaults of the Python function,
@@ -133,13 +133,14 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
 | `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| what the buildings of the Rustic village share: casks, packed earth, walls, openings, hoists, hay bales; the parts of the ethereal houses (`eth_kit.py`, `eth_homes.py`) | `kits::rustic_village`; `kits::eth` (ground, mist, stars), `kits::eth_house` (openings, walls, roofs, stairs) |
 | `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
 | `arctic_kit.py` (deleted) and the shared parts of `arctic_*.py`; its `snow_plate`, `flat_rod`, `stitch_seam` | `kits::arctic_village` (domes, tents, snow roofs, lamps, pots, drifts), `arctic_walls` (log and ice-block walls), `arctic_shore` (ice, jetty); `kits::village_terrain::snow_plate`, `kits::village::flat_rod`, `kits::village_props::stitch_seam` |
 | wattle houses, hearths, mats, sacks, fish, crates and signs of `swamp.py`, `swamp_trade.py`; `socket` of `swamp_tower.py`; `fire_basket` of `mtn_beacon.py` | `kits::swamp`; `kits::mountain::fire_basket` |
 | `log_texture`, `log_walls` of `vkit_masonry.py`; `cradle`, `woven_wall` of `vkit_organic.py` | `kits::village_masonry`; `kits::village_organic` |
 | `ud_kit.py` with `filled`; shared parts of the other `ud_*.py` files | `kits::underdark` (`filled` closes sealed hollows); `kits::deepworks` (slab houses, rivets, `on_side`), `kits::cavern` (flags, niches, casks, cocoons, cables) |
-| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, thatch, corbels, serpents, masks; cane houses, feathers, baskets, cables, reeds, ripples) |
+| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, moss, thatch, corbels, serpents, masks, skulls; cane houses, feathers, baskets, cables, reeds, ripples) |
 | `ruin_kit.py`: broken walls, paving, rubble, columns, timbers, growth; props that several `ruin_*.py` files share | `kits::ruin`; `kits::ruin_props` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |

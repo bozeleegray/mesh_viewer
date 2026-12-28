@@ -54,7 +54,7 @@ def traced(src, key):
 
 def draft(a):
     if port_buildings.is_building(a.key):
-        return port_buildings.draft([a.key], FORMAT, a.force)
+        return port_buildings.draft([a.key, *a.helper], FORMAT, a.force)
     import py2rs
     import py2rs_human
     src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", roster_key(a.key) + ".rs")

@@ -9,7 +9,7 @@
                 The four hide canopies lift off.
 
 A stall is built in its own frame: x along the counter, customers at -y, counter front at y = 0, back wall at y = 11.
-Shared parts come from `hell_kit.py`. Units mm, Z up, front = -Y."""
+Shared parts come from `kits::infernal` (dnd-models/). Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
 
 

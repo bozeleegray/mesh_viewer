@@ -1923,3 +1923,85 @@ fn dense(pts: &[[f64; 2]], step: f64) -> Vec<[f64; 2]> {
     }
     out
 }
+
+/// Moss cushions: clusters of n soft lumps round each surface hit of pts ((x, y) from above, or (u, z) seen from
+/// direction ang), sunk to about half their size.
+#[allow(clippy::too_many_arguments)]
+pub fn moss(
+    cfg: &Cfg,
+    sf: &Surface,
+    pts: &[[f64; 2]],
+    rng: &mut Rng,
+    ang: Option<f64>,
+    r: [f64; 2],
+    n: i64,
+    spread: f64,
+) -> Manifold {
+    let mut out = Vec::new();
+    for c in pts {
+        let q = (0..n).map(|_| [c[0] + rng.normal(0.0, spread * 0.5), c[1] + rng.normal(0.0, spread * 0.5)]).collect::<Vec<_>>();
+        let hits = match ang {
+            None => sf.down(&q, 200.0),
+            Some(ang) => sf.side(&q, ang, 80.0),
+        };
+        for (p, n) in hits.into_iter().flatten() {
+            let rr = rng.uniform(r[0], r[1]);
+            let p = p - n * rr * 0.45;
+            out.push(ball(cfg, p[0], p[1], p[2], rr, [1.0, 1.0, 1.0], 12));
+        }
+    }
+    union(&out)
+}
+
+/// Ground plant: broad arching leaves round a short stem, the blades at least 1.1 mm thick (1.6 in FDM).
+pub fn tuft(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, rng: &mut Rng, n: i64, el: f64) -> Manifold {
+    let t = cfg.pick(1.1, 1.6);
+    let mut out = vec![lathe(cfg, &[[0.0, -0.8], [1.5, -0.8], [1.3, 0.4], [0.9, 1.2], [0.0, 1.2]], x, y, z, 12)];
+    let a0 = rng.uniform(0.0, 360.0);
+    for k in 0..n {
+        let g = l * rng.uniform(0.85, 1.1);
+        out.push(
+            blade(g, l * 0.55, t, el + rng.uniform(-4.0, 6.0), 0.7)
+                .rotate(0.0, 0.0, a0 + (360 * k) as f64 / n as f64 + rng.uniform(-8.0, 8.0))
+                .translate(x, y, z + 0.4),
+        );
+    }
+    out.push(blade(l * 0.75, l * 0.45, t, 78.0, 0.45).rotate(0.0, 0.0, a0 + 36.0).translate(x, y, z + 0.4));
+    union(&out)
+}
+
+/// Carved skull in face-local relief, about 1.1 s wide and 1.3 s tall, centered on (u, z): domed cranium, deep
+/// eye sockets, a nose hole and a jaw.
+pub fn skull_relief(cfg: &Cfg, u: f64, z: f64, s: f64, y0: f64, y1: f64) -> Manifold {
+    let rz = 0.55 * s;
+    let mut m = vec![
+        &ball(cfg, u, y1, z + 0.18 * s, rz, [1.0, (y1 - y0) / rz, 0.95], 20) ^ &bx(u - s, u + s, y0 - 1.0, y1, z - s, z + s),
+    ];
+    m.push(hull_points(
+        &[y0 + 0.25 * (y1 - y0), y1]
+            .into_iter()
+            .flat_map(|y| {
+                [[-0.36, -0.2], [0.36, -0.2], [0.3, -0.62], [-0.3, -0.62]]
+                    .into_iter()
+                    .map(move |[a, b]| v(u + a * s, y, z + b * s))
+            })
+            .collect::<Vec<_>>(),
+    ));
+    let er = (0.15 * s).max(cfg.pick(0.4, 0.45));
+    let mut cut = [-1.0, 1.0]
+        .into_iter()
+        .map(|q| ball(cfg, u + q * cfg.pick(0.24, 0.3) * s, y0 - 0.15, z + 0.08 * s, er, [1.0, 1.0, 1.1], 12))
+        .collect::<Vec<_>>();
+    // nose hole (FDM: the bridge to the eyes would be too thin)
+    if !cfg.fdm {
+        cut.push(hull_points(
+            &[y0 - 1.0, y0 + 0.45]
+                .into_iter()
+                .flat_map(|y| {
+                    [[-0.08, -0.12], [0.08, -0.12], [0.0, 0.0]].into_iter().map(move |[a, b]| v(u + a * s, y, z + b * s))
+                })
+                .collect::<Vec<_>>(),
+        ));
+    }
+    diff(&union(&m), &cut)
+}

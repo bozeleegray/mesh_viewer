@@ -278,6 +278,7 @@ ENVIRONMENTS = {
     "ship_chandler": ("assigned", ["coast", "urban"]),
     "dockhand": ("assigned", ["coast", "urban"]),
     "rope_maker": ("assigned", ["coast", "urban"]),
+    "smuggler": ("assigned", ["coast", "urban"]),
     "flower_seller": ("assigned", ["urban"]),
     "salt_raker": ("assigned", ["coast", "urban"]),
     "dairymaid": ("assigned", ["urban"]),

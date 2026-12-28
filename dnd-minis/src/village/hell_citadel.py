@@ -1,4 +1,4 @@
-"""Infernal Citadel (#229), batch 1, on the set kit (village/hell_kit.py): the walls and the ruler's hall.
+"""Infernal Citadel (#229), batch 1, on the set kit (`kits::infernal` in dnd-models/): the walls and the ruler's hall.
 
   hell_gatehouse    Fanged Gatehouse (#230, 3x2). The gate passage (26 x 40 mm pointed arch, wide enough for a 25 mm base)
                     is the maw of a devil's face between two octagonal towers. The citadel wall joins the back half: its walk

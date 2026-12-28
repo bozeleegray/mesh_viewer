@@ -6,7 +6,7 @@
 
 Common parts: `soul_face` (screaming face and hands pressing out of a wall), `grate`
 (barred cell front), `hip_cover` (lift-off roof of overlapping basalt slabs that prints without supports), `hung_cage`,
-`claw` (claw buttress), `maw` (fanged doorway with horns). The other infernal parts come from `hell_kit.py`.
+`claw` (claw buttress), `maw` (fanged doorway with horns). The other infernal parts come from `kits::infernal` (dnd-models/).
 
 Face-local frame: x along the face, y = 0 on the surface with -y outward, z up. Units mm, Z up, front = -Y."""
 from detailkit import rustmodel

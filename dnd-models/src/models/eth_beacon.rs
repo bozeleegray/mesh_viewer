@@ -1,6 +1,7 @@
 //! Wayfinder Beacon (#1503), 1x1, one piece: a tall crystal held by a stone claw on a plinth ringed with direction
 //! marks, three star lanterns on brackets round it, mist curling round its foot.
 use crate::geom::{linspace, v, V3};
+use crate::kits::underdark::Area;
 use crate::kits::eth::*;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -184,9 +185,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(SEED);
     let mut ops = Vec::new();
     for (x, y, r, h) in [(-10.4, -10.0, 2.9, 3.4), (10.2, -10.4, 2.6, 2.6), (-10.2, 10.4, 3.0, 4.2), (10.4, 10.0, 2.8, 3.2)] {
-        ops.extend(bank(x, y, r, h, &mut rng));
+        ops.extend(bank(x, y, r, h, &mut rng, 6));
     }
-    let mut parts = vec![mist_plate(cfg, 1, 1, SEED, &[(0.0, 0.0, 10.6)], ops)?];
+    let mut parts = vec![mist_plate(cfg, 1, 1, SEED, &[Area::Disc([0.0, 0.0, 10.6])], &[], ops, 0.3)?];
     parts.extend(plinth(cfg, &mut rng));
     parts.extend(great_crystal(cfg));
     parts.extend(claw(cfg));
