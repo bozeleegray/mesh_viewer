@@ -1219,6 +1219,8 @@ ears and blades at least 1.16 mm thick, so points come out blunter; pleats and h
 | `candy_bitter_baroness` | Baroness Bittersweet | M | villain | HP 40 (Mage) |
 | `candy_caramel_dragon` | Caramel Dragon | L | boss | HP 119 (Young Copper Dragon) |
 
+**Gummy Bear** (`candy_gummy_bear`), detail pass (#2135): sculpted from scratch; it was a smooth lump with its props stuck on. The bear sits as it came out of the mold, soles forward, with a meal that will not stay down. The knight it swallowed is cutting his way out: his shouting face, his spread hands and a knee push the belly out from inside, and his sword has come through its shoulder. The bear stares down, jaw hanging, and tries to press him back in; in its other paw a gingerbread man, one leg gone, throws up his arms. Its right ear has a bite out of it. Behind, gelatin has closed over half of the knight's shield, and an older meal, a skull and a groping arm, shows in the back. Molded coat, mold seam, bubbles, paw pads, claws and drips. Base: puddle, great helm, gingerbread leg and crumbs, sugar-cube wall, gumdrops, mint, sprinkles. FDM: blunter claws and teeth, no breaths in the helm, the skull without its jaw. Supports under the raised arm, the gingerbread man, the jaw and the sword.
+
 ## Printing notes
 General (resin): print upright on the base with the base tilted 30-45 degrees, supports on the underside of the base
 and under arms, weapon heads, shield rims and cloak hems. Hollowing is not needed at this size. FDM
