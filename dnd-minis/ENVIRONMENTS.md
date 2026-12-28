@@ -518,6 +518,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
+| Elk | `elk` | monster | L | srd |
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -691,6 +692,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Eagle | `eagle` | monster | S | srd |
+| Elk | `elk` | monster | L | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
@@ -790,6 +792,12 @@ Figures tagged `any` are listed once, at the end.
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
 | Wrestler | `wrestler` | npc | M | assigned |
 
+## hill
+
+| Figure | Key | Category | Size | Source |
+|---|---|---|---|---|
+| Elk | `elk` | monster | L | srd |
+
 ## hills
 
 | Figure | Key | Category | Size | Source |
@@ -822,6 +830,7 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -1068,6 +1077,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
@@ -1313,6 +1323,7 @@ Figures tagged `any` are listed once, at the end.
 | Colossus | `colossus` | monster | L | assigned |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
