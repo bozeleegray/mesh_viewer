@@ -1,5 +1,6 @@
 //! Parts of `detailed/human.py` that other figures use.
 use crate::geom::{basis, linspace, rot, v, M3, V3};
+use crate::kits::place::two_bone;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Op, Prim, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
@@ -50,20 +51,6 @@ impl Prim for Blade {
         }
         (d2.max(0.0).powi(2) + dz.max(0.0).powi(2)).sqrt() + d2.max(dz).min(0.0) - rr
     }
-}
-
-/// Middle joint of a two-bone chain from root to target (clamped to reach), bending toward pole.
-pub fn two_bone(root: V3, target: V3, l1: f64, l2: f64, pole: V3) -> [V3; 2] {
-    let (r, t) = (root, target);
-    let d = t - r;
-    let l = d.len();
-    let dirv = d / l;
-    let l = l.min(0.999 * (l1 + l2));
-    let a = (l1 * l1 - l2 * l2 + l * l) / (2.0 * l);
-    let hgt = (l1 * l1 - a * a).max(0.0).sqrt();
-    let p = pole;
-    let p = (p - dirv * p.dot(dirv)).unit();
-    [r + dirv * a + p * hgt, r + dirv * l]
 }
 
 /// Points on the field surface around `axis` through `center` (rays perpendicular to the axis,
@@ -210,9 +197,9 @@ pub fn solve_pose(pose: &Pose) -> Joints {
     };
     for (i, sx) in [-1.0, 1.0].into_iter().enumerate() {
         let hip = pel + rp * (v(sx * 1.85 * sm, 0.0, -0.55) * s);
-        let [knee, ankle] = two_bone(hip, pose.ankle[i], 7.3 * s * lm, 7.1 * s * lm, pose.knee_pole[i]);
+        let (knee, ankle) = two_bone(hip, pose.ankle[i], 7.3 * s * lm, 7.1 * s * lm, pose.knee_pole[i]);
         let sh = chest + rc * (v(sx * 4.05 * sm, 0.15, 2.35 * tm) * s);
-        let [elbow, hand] = two_bone(sh, pose.hand[i], 5.4 * s * am, 5.4 * s * am, pose.elbow_pole[i]);
+        let (elbow, hand) = two_bone(sh, pose.hand[i], 5.4 * s * am, 5.4 * s * am, pose.elbow_pole[i]);
         let wrist = elbow + (hand - elbow) * (4.6 / 5.4);
         (j.hip[i], j.knee[i], j.ankle[i]) = (hip, knee, ankle);
         (j.sh[i], j.elbow[i], j.wrist[i], j.hand[i]) = (sh, elbow, wrist, hand);
@@ -433,20 +420,6 @@ pub fn dagger_ops(cfg: &Cfg, c: V3, axis: V3, flat: V3, blade: f64, s: f64, guar
         ));
     }
     ops
-}
-
-/// Helical leather wrap on a grip (applied directly to the field).
-pub fn grip_wrap(f: &mut Field, c: V3, axis: V3, length: f64, rh: f64, turns: f64, s: f64) {
-    let ax = axis.unit();
-    let u = ax.cross(v(0.3, 0.5, 0.8)).unit();
-    let vv = ax.cross(u);
-    let n = 40;
-    for i in 0..n {
-        let t = i as f64 / (n as f64 - 1.0);
-        let a = t * 2.0 * PI * turns;
-        let p = c + ax * (t - 0.5) * length + (u * a.cos() + vv * a.sin()) * rh;
-        f.add(Sphere(p, 0.13 * s), 0.05);
-    }
 }
 
 /// Frames, joints and centers of a posed figure. Pairs are (right, left).

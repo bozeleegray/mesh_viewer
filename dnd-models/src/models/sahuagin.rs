@@ -4,7 +4,7 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, UP, V3, basis, frame, interp, linspace, rot, v};
 use crate::kits::common::{arange, arclen, smoothstep};
 use crate::kits::monster::imp;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::kits::prims::{Inter, Plane};
 use crate::kits::snake::ProfileLimb;
@@ -62,7 +62,7 @@ fn ray_fin(cfg: &Cfg, f: &mut Field, (roots, tips): (Vec<V3>, Vec<V3>), nrm: V3,
 /// n (root, tip) pairs: roots evenly along root0-root1, tips evenly by arc length along the
 /// smoothed edge curve.
 fn fan(root0: V3, root1: V3, edge: &[V3], n: usize) -> (Vec<V3>, Vec<V3>) {
-    let edge = catmull(edge, 8);
+    let edge = spline(edge, 8);
     let ll = arclen(&edge);
     let u = |j: usize| j as f64 / (n as f64 - 1.0);
     let tip =
@@ -546,7 +546,7 @@ fn trident(cfg: &Cfg, f: &mut Field, bb: V3, d: V3, length: f64, seed: u64) {
     // coral crossbar: a gnarled bar with a few polyp bumps, curving up at the ends
     let cb = tt + d * 0.4;
     let bar = vec![cb - s1 * 2.1 + d * 0.65, cb - s1 * 1.1, cb, cb + s1 * 1.1, cb + s1 * 2.1 + d * 0.65];
-    biped::tube_even(f, &catmull(&bar, 4), cfg.r_feature(0.48), 0.12, false);
+    biped::tube_even(f, &spline(&bar, 4), cfg.r_feature(0.48), 0.12, false);
     f.add(Sphere(cb, rh * 1.35), 0.2);
     if fine {
         for _ in 0..7 {
@@ -697,7 +697,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // tail
     let tail_ctrl =
         vec![tor(v(0.0, 1.6, -0.4)), z_at(0.4, 4.6, 9.2), z_at(1.3, 6.8, 5.0), z_at(2.3, 8.0, 2.4), z_at(2.9, 8.6, 1.6)];
-    let tail_pts = catmull(&tail_ctrl, 5);
+    let tail_pts = spline(&tail_ctrl, 5);
     let nt = tail_pts.len();
     let tr = (0..nt).map(|i| (2.0 * (1.0 - i as f64 / (nt as f64 - 1.0)).powf(0.9)).max(cfg.r_haft(0.5))).collect::<Vec<_>>();
     ops.push(add(Displace(Tube::new(&tail_pts, &tr, false), skin_t.clone(), amp), 0.6));

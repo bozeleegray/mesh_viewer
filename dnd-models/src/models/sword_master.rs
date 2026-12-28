@@ -19,12 +19,12 @@ fn master() -> Local {
 /// Trunk of the master from the pelvis up.
 fn trunk() -> Local {
     let b = master();
-    Local(b.p(0.0, 0.0, 12.9), b.1 * rot(4.0, 0.0, 0.0), 1.04)
+    Local(b.p(0.0, 0.0, 12.9), b.r * rot(4.0, 0.0, 0.0), 1.04)
 }
 /// His head, bowed over the bowl.
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.75, 11.6), t.1 * rot(9.0, 3.0, 17.0), 1.02)
+    Local(t.p(0.0, -0.75, 11.6), t.r * rot(9.0, 3.0, 17.0), 1.02)
 }
 
 /// The pupil, in mid-lunge from behind the master's right side.
@@ -35,11 +35,11 @@ fn pupil() -> Local {
 const BOY: f64 = 0.72;
 fn boy_trunk() -> Local {
     let b = pupil();
-    Local(b.p(0.0, 0.0, 7.3), b.1 * rot(20.0, 0.0, 0.0), BOY)
+    Local(b.p(0.0, 0.0, 7.3), b.r * rot(20.0, 0.0, 0.0), BOY)
 }
 fn boy_head() -> Local {
     let t = boy_trunk();
-    Local(t.p(0.0, -0.1, 12.3), pupil().1 * rot(-9.0, -6.0, -20.0), 0.9)
+    Local(t.p(0.0, -0.1, 12.3), pupil().r * rot(-9.0, -6.0, -20.0), 0.9)
 }
 
 /// The master's hand on the ladle, and the direction from it to the cup.
@@ -82,7 +82,7 @@ fn hold(cfg: &Cfg, sh: V3, c: V3, up: V3, rh: f64, s: f64, k: f64, pole: V3) -> 
 
 /// Practice jacket: crossed collars, a sash, the cord that ties the sleeves back.
 fn jacket(cfg: &Cfg, t: Local, neck: V3) -> Vec<Op> {
-    let k = t.2;
+    let k = t.s;
     let g = Gown {
         rows: vec![[0.2, 2.75, 2.35, 0.0, 0.1], [2.2, 2.55, 2.15, 0.0, 0.0], [4.4, 2.75, 2.1, 0.0, 0.0], [6.6, 3.05, 2.1, 0.0, 0.0], [8.3, 2.7, 1.8, 0.0, 0.15], [9.3, 1.55, 1.25, 0.0, 0.2]],
         folds: |a: f64, z: f64| 0.05 * (5.0 * a + 0.8 * z).cos() * ((z - 3.0) / 2.0).clamp(0.0, 1.0) * ((8.5 - z) / 2.0).clamp(0.0, 1.0),
@@ -142,7 +142,7 @@ fn stand(cfg: &Cfg) -> Vec<Op> {
     trim.push(add(g.band(0.0, 360.0, 0.95, -0.12, cfg.pick(0.3, 0.45)), 0.12));
     // tapes that tie the trousers, ends hanging from a knot in front
     let k = g.on(30.0, 13.5, 0.5).0;
-    trim.push(add(Ellipsoid(k, v(0.75, 0.55, 0.6), b.1), 0.08));
+    trim.push(add(Ellipsoid(k, v(0.75, 0.55, 0.6), b.r), 0.08));
     for (x, z) in [(-0.75, -4.6), (0.45, -3.8)] {
         let p = |t: f64| g.on(30.0 + 14.0 * x * t, 13.5 + z * t, 0.25).0;
         trim.push(add(curve(&[k, p(0.4), p(1.0)], &[cfg.pick(0.36, 0.52)]), 0.06));
@@ -154,7 +154,7 @@ fn stand(cfg: &Cfg) -> Vec<Op> {
     // body under the hem: the cloth stands on it
     for s in [-1.0, 1.0] {
         o.push(add(b.cone([s * 2.0, 0.0, 0.0], [s * 1.9, 0.0, 3.0], 1.5, 1.7), 0.3));
-        let fwd = b.1 * rot(0.0, 0.0, s * 14.0) * v(0.0, -1.0, 0.0);
+        let fwd = b.r * rot(0.0, 0.0, s * 14.0) * v(0.0, -1.0, 0.0);
         let a = b.p(s * 1.95, -2.0, 1.22);
         o.extend(shoe(a, fwd, 0.98));
         // straps of the sandal
@@ -360,17 +360,17 @@ fn boy(cfg: &Cfg) -> Vec<Op> {
         o.push(sub(Cone(m + d * cfg.pick(1.6, 1.9), m + d * 4.0, cfg.pick(1.05, 0.7), cfg.pick(1.7, 1.2)), 0.1));
         o.push(add(Cone(kn, a, 0.8, 0.62), 0.12));
         for (x, w) in [(-0.95, 0.5), (0.1, 0.0), (1.0, -0.5)] {
-            let u = (b.1 * v(x, -0.75, 0.75)).perp((kn - h).unit()).unit();
-            o.push(sub(curve(&[mix(h, kn, 0.3) + u * 1.65, mix(h, kn, 0.65) + u * 1.68 + b.1 * v(0.15 * w, 0.0, 0.0), kn + u * 1.72], &[0.12, 0.24, 0.14]), 0.2));
+            let u = (b.r * v(x, -0.75, 0.75)).perp((kn - h).unit()).unit();
+            o.push(sub(curve(&[mix(h, kn, 0.3) + u * 1.65, mix(h, kn, 0.65) + u * 1.68 + b.r * v(0.15 * w, 0.0, 0.0), kn + u * 1.72], &[0.12, 0.24, 0.14]), 0.2));
         }
         // pleats
-        let q = basis(d, b.1 * v(0.0, -1.0, 0.0));
+        let q = basis(d, b.r * v(0.0, -1.0, 0.0));
         for x in linspace(0.0, 360.0, if cfg.fdm { 6 } else { 9 }).skip(1) {
             let (n, c) = x.to_radians().sin_cos();
             let u = q.0[0] * n + q.0[1] * c;
             o.push(sub(curve(&[kn + u * 1.72 - d * 0.6, mix(kn, m, 0.5) + u * 1.8, m + d * 0.9 + u * 1.95], &[0.12, cfg.pick(0.24, 0.3), cfg.pick(0.3, 0.36)]), 0.12));
         }
-        let fwd = b.1 * v(0.0, -1.0, 0.0);
+        let fwd = b.r * v(0.0, -1.0, 0.0);
         if lift == 0.0 {
             o.extend(shoe(a, fwd, 0.78));
         } else {
@@ -396,7 +396,7 @@ fn boy(cfg: &Cfg) -> Vec<Op> {
     let (p, d) = sword(cfg);
     let r = blade(cfg);
     for (s, back) in [(-1.0, 0.0), (1.0, 1.75)] {
-        o.extend(hold(cfg, t.p(s * 2.9, -0.2, 7.8), p - d * back, d, r, s, k, b.1 * v(s * 0.9, 0.0, -0.8)));
+        o.extend(hold(cfg, t.p(s * 2.9, -0.2, 7.8), p - d * back, d, r, s, k, b.r * v(s * 0.9, 0.0, -0.8)));
     }
     let a = p - d * 3.0;
     o.extend(bokken(cfg, a, d, UP.perp(d).unit(), 10.6, r));

@@ -2,7 +2,8 @@
 //! house, one foot up on the tree trunk it has just chopped through, head high and turned over the next target.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{modulo, rot, v, M3, V3};
-use crate::kits::monster::loft::{cord, muscle, Loft};
+use crate::kits::loft::muscle;
+use crate::kits::monster::loft::{cord, Loft};
 use crate::kits::monster::num::{arange, largest, FieldExt};
 use crate::kits::monster::roc;
 use crate::kits::place::Local;

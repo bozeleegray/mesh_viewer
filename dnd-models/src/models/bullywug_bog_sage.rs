@@ -4,7 +4,7 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, basis, linspace, rot, v};
 use crate::kits::common::{arange, grain, mushroom_sized};
 use crate::kits::monster::bullywug;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::{biped, ghoul};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -126,7 +126,7 @@ fn spout_ops(cfg: &Cfg, c: V3, height: f64) -> Vec<Op> {
         // splash crown: tapering wavelets curling outward
         let a = 2.0 * PI * j as f64 / 7.0 + 0.3;
         let h = [1.0, 1.7, 1.25][j % 3];
-        let w = catmull(
+        let w = spline(
             &[
                 pp(1.0) + ring(a) * 1.2 + up * 0.2,
                 pp(1.0) + ring(a + 0.12) * 1.6 + up * (0.4 + 0.5 * h),
@@ -195,7 +195,7 @@ fn staff(cfg: &Cfg, f: &mut Field, bb: V3, tt: V3, seed: u64) {
         let a = 2.0 * PI * j as f64 / 3.0 + 0.5;
         let o = mm.0[0] * a.cos() + mm.0[1] * a.sin();
         let s = d.cross(o);
-        let claw = catmull(
+        let claw = spline(
             &[
                 tt - d * 0.8 + o * 0.2,
                 tt + d * 0.35 + o * 1.25,

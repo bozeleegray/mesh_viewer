@@ -3,7 +3,7 @@ use crate::Cfg;
 use crate::geom::{M3, V3, basis, frame as axes, linspace, v};
 use crate::kits::fur::Cap;
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::biped::tube;
+use crate::kits::biped::tube;
 use crate::kits::monster::num::arange;
 use crate::kits::place::frame;
 use crate::sdf::{Cone, Ellipsoid, Field, Op, Prim, Sphere, add, sub};

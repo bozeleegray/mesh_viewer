@@ -122,7 +122,7 @@ fn sack(cfg: &Cfg) -> Vec<Op> {
     let (lo, hi) = bag.bbox();
     // creases fan out from where it folds over the shoulder
     let cloth = move |p: V3| {
-        let q = b.1.inv(p - b.0) - v(4.5, 1.9, 14.2);
+        let q = b.r.inv(p - b.c) - v(4.5, 1.9, 14.2);
         let (r, a) = (q[1].hypot(q[2]), q[2].atan2(q[1]));
         bag.at(p) * 0.88 + 0.16 * (-((r - 1.2) / 1.5).powi(2)).exp() * (7.0 * a).cos() * (r / 1.2).min(1.0).powi(2)
     };
@@ -159,7 +159,7 @@ fn sack(cfg: &Cfg) -> Vec<Op> {
     o.push(add(b.tube(&seam, &[cfg.pick(0.25, 0.4)]), 0.1));
     let n = v(0.86, 0.33, 0.39).unit();
     let w = UP.cross(n).unit();
-    let f = Local(b.p(6.8, 5.5, 16.4), b.1 * M3([w, n.cross(w), n]), 1.0);
+    let f = Local(b.p(6.8, 5.5, 16.4), b.r * M3([w, n.cross(w), n]), 1.0);
     o.push(add(f.cuboid([0.0, 0.0, -0.4], [0.95, 0.85, 0.72], 0.12), 0.05));
     if !cfg.fdm {
         for x in linspace(-0.75, 0.75, 4) {
@@ -175,7 +175,7 @@ fn sack(cfg: &Cfg) -> Vec<Op> {
         let q = h + (m.0[0] * a.cos() + m.0[1] * a.sin()) * 0.95 - out * 0.1;
         o.push(add(Cone(q - out * 0.4, q + out * if i % 2 == 0 { 0.55 } else { 0.2 }, cfg.pick(0.36, 0.48), cfg.pick(0.24, 0.46)), 0.08));
     }
-    let m = Local(b.p(4.7, 3.4, 18.3), b.1 * rot(0.0, 0.0, 22.0), cfg.pick(1.38, 1.5));
+    let m = Local(b.p(4.7, 3.4, 18.3), b.r * rot(0.0, 0.0, 22.0), cfg.pick(1.38, 1.5));
     o.extend(mouse(cfg, &m, &[[0.0, 0.7, 0.25], [0.6, 1.2, -0.1], [1.2, 1.1, -0.7], [1.6, 0.4, -1.1]]));
     o
 }
@@ -311,7 +311,7 @@ fn fingers(cfg: &Cfg, palm: V3, tip: V3, fwd: V3, side: V3) -> Vec<Op> {
 /// Head bent toward the flour and away from the sack: one brow up, a beard caked in locks, a soft cap.
 fn head(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
-    let l = Local(b.p(-0.75, -1.15, 17.9), b.1 * rot(9.0, -7.0, -20.0), 1.0);
+    let l = Local(b.p(-0.75, -1.15, 17.9), b.r * rot(9.0, -7.0, -20.0), 1.0);
     let mut o = vec![add(Cone(b.p(0.0, 0.1, 14.2), l.p(0.0, 0.3, -0.8), 1.45, 1.35), 0.35)];
     o.extend(face(cfg, &l, Mouth::Purse, (-0.06, -0.12), (0.4, 0.5), 0.0));
     for s in [-1.0, 1.0] {
@@ -353,7 +353,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     let crown = union![0.8; l.ell([0.0, 0.15, 1.6], [1.95, 2.1, 1.35]), l.ell_r([-0.7, 0.35, 2.3], [1.75, 1.8, 1.0], rot(0.0, -20.0, 0.0)), l.ell([-2.0, 0.45, 1.85], [0.9, 1.0, 0.8])];
     let (lo, hi) = crown.bbox();
     let folds = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         crown.at(p) * 0.88 + 0.12 * (3.4 * q[1] + 0.7 * q[0] + (1.3 * q[0]).sin()).cos() * ((q[2] - 1.4) / 0.8).clamp(0.0, 1.0)
     };
     o.push(add(Func(folds, lo, hi), 0.1));

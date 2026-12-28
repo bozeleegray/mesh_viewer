@@ -183,7 +183,7 @@ STYLES = {
     "swamp_ferry": dict(top={"raft": WOODS[2]}),
     "swamp_fishing_platform": dict(low_paint=[(rect(37, 0, 51, 12), MUD)], top_paint=[(rect(2, 6, 24, 26), THATCH, 14)]),
     "swamp_longhouse": dict(lift=("roof",), level=16.5, fire=[(37.8, 16.6, 1.9)], low_paint=[(rect(68, 0, 77, 13), MUD)]),
-    "swamp_palisade_gate": dict(top={"palisade_w": H("#8a6844"), "palisade_e": H("#8a6844")}),
+    "swamp_palisade_gate": dict(top={"gate": H("#8a6844"), "palisade_w": H("#8a6844"), "palisade_e": H("#8a6844")}),
     "swamp_pens": dict(lift=(), low_paint=[(rect(35, 0, 51, 14), MUD)]),
     "swamp_raft_house": dict(room=rect(23, 10, 45, 29)),
     "swamp_smokehouse": dict(lift=("roof",), level=15.5, fire=[(12.7, 9.5, 1.4)]),

@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::one_piece;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube, add, sub};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
@@ -288,7 +288,7 @@ fn hand(cfg: &Cfg, o: &mut Vec<Op>, wr: V3, d: V3, palm: V3, grip: Option<[V3; 2
 /// A snail on the gear: foot, raised head with two eye stalks and a coiled shell.
 fn snail(cfg: &Cfg, o: &mut Vec<Op>, p: V3, yaw: f64) {
     let ss = Local { c: p, r: rot(0.0, 0.0, yaw), s: cfg.pick(1.0, 1.15) };
-    let qq = catmull(
+    let qq = spline(
         &[v(0.0, 1.9, 0.2), v(0.0, 0.9, 0.38), v(0.0, -0.7, 0.45), v(0.0, -1.6, 0.65), v(0.0, -2.0, 1.15)]
             .into_iter()
             .map(|q| ss.p(q))

@@ -21,18 +21,18 @@ fn man() -> Local {
 /// Trunk from the pelvis up, leaning back under the load.
 fn trunk() -> Local {
     let b = man();
-    Local(b.p(0.0, 0.4, 10.0), b.1 * rot(-6.0, 0.0, 0.0), 1.0)
+    Local(b.p(0.0, 0.4, 10.0), b.r * rot(-6.0, 0.0, 0.0), 1.0)
 }
 /// Head, bent toward the pup.
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.8, 11.45), man().1 * rot(0.0, 0.0, 10.0) * rot(7.0, -5.0, 0.0), 1.04)
+    Local(t.p(0.0, -0.8, 11.45), man().r * rot(0.0, 0.0, 10.0) * rot(7.0, -5.0, 0.0), 1.04)
 }
 /// The block in his arms: half sizes and frame.
 const BLOCK: V3 = v(3.2, 1.75, 2.1);
 fn load() -> Local {
     let b = man();
-    Local(b.p(0.1, -3.95, 14.0), b.1 * rot(-5.0, 5.0, 0.0), 1.0)
+    Local(b.p(0.1, -3.95, 14.0), b.r * rot(-5.0, 5.0, 0.0), 1.0)
 }
 /// The pup in the gap, side-on to the viewer, its head turned up to him.
 fn pup_frame() -> Local {
@@ -56,10 +56,10 @@ fn boxed(q: V3, e: V3, r: f64) -> f64 {
 fn cut_block(cfg: &Cfg, l: Local, e: V3, seed: u64) -> impl Prim {
     let (coarse, fine) = (Noise3::new(1.5, seed), Noise3::new(0.55, seed + 1));
     let (dent, grain) = (cfg.pick(0.12, 0.1), cfg.pick(0.06, 0.0));
-    let ext = l.1.extent(e + V3::splat(0.3));
-    let c = l.0;
+    let ext = l.r.extent(e + V3::splat(0.3));
+    let c = l.c;
     Func(move |p: V3| {
-        let q = l.1.inv(p - c);
+        let q = l.r.inv(p - c);
         let stroke = strokes(q[0] + 0.35 * q[2], q[2]) * (((q[1].abs() - e[1]) + 0.5) / 0.3).clamp(0.0, 1.0);
         (boxed(q, e, 0.42) + dent * coarse.at(p) + grain * fine.at(p) + stroke) * 0.85
     }, c - ext, c + ext)
@@ -159,7 +159,7 @@ fn legs(cfg: &Cfg) -> Vec<Op> {
     let b = man();
     let mut o = Vec::new();
     for (s, foot, turn) in [(-1.0, [-2.75, 0.9, 1.75], -24.0), (1.0, [2.5, -1.5, 1.75], 12.0)] {
-        let fwd = b.1 * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
+        let fwd = b.r * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
         let (hip, a) = (b.p(1.45 * s, 0.5, 9.6), b.p(foot[0], foot[1], foot[2]));
         let (k, a) = two_bone(hip, a, 4.35, 4.2, fwd + b.dir(0.3 * s, 0.0, 0.0));
         o.push(add(union![0.4; Cone(hip, k, 1.75, 1.35), Cone(k, a, 1.3, 1.05)], 0.3));
@@ -233,7 +233,7 @@ fn parka(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Cone(t.p(0.0, 0.3, 8.0), l.p(0.0, 0.3, -1.2), 1.4, 1.15), 0.3));
     o.push(add(t.cone([-2.5, 0.1, 7.0], [2.5, 0.1, 7.0], 1.45, 1.45), 0.5));
     // hood thrown back: a soft bag behind the neck, fur round its opening
-    let m = t.1 * rot(-24.0, 0.0, 0.0);
+    let m = t.r * rot(-24.0, 0.0, 0.0);
     let c = t.p(0.0, 0.75, 8.95);
     trim.push(add(union![0.7; Ellipsoid(c + m * v(0.0, 1.15, -0.9), v(2.45, 1.75, 1.5), m), Ellipsoid(c + m * v(0.0, 2.3, -1.9), v(1.5, 1.2, 1.7), m)], 0.3));
     trim.push(sub(Ellipsoid(c + m * v(0.0, 0.5, 0.5), v(1.95, 1.75, 1.1), m), 0.2));
@@ -277,7 +277,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
         let c = l.p(s * (x + 0.42), y, z);
         let w = l.p(s * (x + 0.85), y + 2.1, z - 0.75);
         let sh = t.p(s * 3.0, 0.1, 6.9);
-        let (e, w) = two_bone(sh, w, 4.5, 4.2, man().1 * v(s * 0.9, 0.6, -0.7));
+        let (e, w) = two_bone(sh, w, 4.5, 4.2, man().r * v(s * 0.9, 0.6, -0.7));
         let d = (w - e).unit();
         o.push(add(union![0.4; Sphere(sh, 1.7), Cone(sh, e, 1.6, 1.45), Cone(e, w - d * 0.4, 1.45, 1.2)], 0.4));
         // the sleeve creases at the elbow
@@ -292,9 +292,9 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
         let q = |a: f64, b: f64, h: f64| l.p(s * (x + a), y + b, z + h);
         o.push(add(union![0.45;
             Cone(w, c, 0.95, 1.0),
-            Ellipsoid(c, v(0.72, 1.35, 1.15), l.1),
-            Ellipsoid(q(0.35, -1.45, 0.05), v(0.72, 1.0, 1.1), l.1),
-            Ellipsoid(q(-0.75, -2.0, 0.1), v(1.55, 0.62, 1.05), l.1 * rot(0.0, 0.0, s * 8.0))], 0.08));
+            Ellipsoid(c, v(0.72, 1.35, 1.15), l.r),
+            Ellipsoid(q(0.35, -1.45, 0.05), v(0.72, 1.0, 1.1), l.r),
+            Ellipsoid(q(-0.75, -2.0, 0.1), v(1.55, 0.62, 1.05), l.r * rot(0.0, 0.0, s * 8.0))], 0.08));
         o.push(add(curve(&[q(0.45, 0.3, 0.7), q(0.4, -0.5, 1.45), q(0.25, -1.15, 1.95)], &[0.6, 0.55, 0.52]), 0.12));
         if !cfg.fdm {
             // seam round the edge of the mitten
@@ -306,7 +306,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     o.push(add(cut_block(cfg, l, BLOCK, 94), 0.02));
     // his chest carries part of the weight
     let b = man();
-    o.push(add(Cuboid(mix(l.p(0.0, 1.0, 0.0), t.p(0.0, -1.5, 4.0), 0.5), v(1.9, 1.2, 1.2), 0.4, b.1), 0.2));
+    o.push(add(Cuboid(mix(l.p(0.0, 1.0, 0.0), t.p(0.0, -1.5, 4.0), 0.5), v(1.9, 1.2, 1.2), 0.4, b.r), 0.2));
     o
 }
 
@@ -315,17 +315,17 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
 /// The snow knife in his teeth: a flat blade of bone toward his left, the handle wound with cord.
 fn knife(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let t = cfg.pick(0.27, 0.5);
-    let k = Local(l.p(0.0, -2.38, -1.3), l.1 * rot(2.0, 4.0, -4.0), 0.92);
+    let k = Local(l.p(0.0, -2.38, -1.3), l.r * rot(2.0, 4.0, -4.0), 0.92);
     let hw = cfg.pick(0.0, 0.06);
     let blade = Func(move |p: V3| {
-        let q = k.1.inv(p - k.0);
+        let q = k.r.inv(p - k.c);
         let x = q[0];
         // deepest near the end, one edge straight
         let up = 0.38 + hw + 0.02 * x;
         let dn = 0.36 + hw + 0.5 * (x / 4.6).clamp(0.0, 1.0).powf(1.3);
         let tip = (x - 5.3 + 0.9 * ((q[2] + dn) / (up + dn)).clamp(0.0, 1.0).powi(2) * 1.4).max(-1.2 - x);
         (q[2] - up).max(-dn - q[2]).max(q[1].abs() - t * (1.0 - 0.25 * ((-q[2]) / dn).clamp(0.0, 1.0))).max(tip) * 0.8
-    }, k.0 - V3::splat(5.6), k.0 + V3::splat(5.6));
+    }, k.c - V3::splat(5.6), k.c + V3::splat(5.6));
     let r = cfg.pick(0.4, 0.55);
     let mut o = vec![
         add(blade, 0.03),
@@ -395,7 +395,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
 fn pup(cfg: &Cfg) -> Vec<Op> {
     let l = pup_frame();
     let fd = cfg.fdm;
-    let thin = |r: f64| r.max(cfg.pick(0.24, 0.5) / l.2);
+    let thin = |r: f64| r.max(cfg.pick(0.24, 0.5) / l.s);
     let mut o = vec![
         add(l.ell([0.0, 1.05, 1.15], [1.35, 1.45, 1.25]), 0.0),
         add(l.ell_r([0.0, 0.1, 2.15], [1.2, 1.2, 1.75], rot(-24.0, 0.0, 0.0)), 0.5),
@@ -416,7 +416,7 @@ fn pup(cfg: &Cfg) -> Vec<Op> {
     // bushy tail, curled over the back
     o.push(add(l.tube(&[[0.0, 2.2, 0.9], [0.0, 3.0, 1.9], [0.0, 2.85, 3.1], [0.1, 1.95, 3.5], [0.2, 1.3, 3.0]], &[0.5, 0.68, 0.74, 0.66, 0.4]), 0.15));
     // head, too big for it, looking up at him and a little at you
-    let h = Local(l.p(0.0, -0.75, 4.75), l.1 * rot(-24.0, 12.0, 14.0), l.2 * 1.12);
+    let h = Local(l.p(0.0, -0.75, 4.75), l.r * rot(-24.0, 12.0, 14.0), l.s * 1.12);
     o.push(add(h.ell([0.0, 0.05, 0.1], [1.25, 1.2, 1.08]), 0.25));
     o.push(add(h.cone([0.0, -0.7, -0.25], [0.0, -1.4, -0.32], 0.68, 0.5), 0.2));
     o.push(add(h.ell([0.0, -1.78, -0.08], [0.34, 0.27, 0.25]), 0.04));

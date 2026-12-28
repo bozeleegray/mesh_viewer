@@ -4,7 +4,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, basis, linspace, v};
 use crate::kits::garb::Dress;
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Inter, Plane};
 use crate::kits::{bandit, biped, dwarf, garb, outfit, pose, props};
@@ -66,7 +66,7 @@ fn crest_op(cfg: &Cfg, jt: &Joints) -> Vec<Op> {
     let u = jt.rh * v(0.0, 1.0, 0.0);
     let vv = jt.rh * v(0.0, 0.0, 1.0);
     let t = cfg.pick(0.5, 1.0);
-    let mut ops = vec![add(Plate::new(c, u, vv, &poly, t, None, 0.0, None, 0.12), 0.1)];
+    let mut ops = vec![add(Plate::shaped(c, u, vv, &poly, t, None, 0.0, None, 0.12), 0.1)];
     let edge = outer.iter().map(|&[y, z]| pp(v(0.0, y, z))).collect::<Vec<_>>();
     // rounded top
     ops.extend(
@@ -390,7 +390,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let tb = cfg.pick(0.8, 1.2);
     let bc = top - up * 0.9;
     let nb = bd.unit().cross(up);
-    let blade = Plate::new(bc, bd, up, &poly, tb, Some(cfg.pick(0.25, 1.0)), 0.55, Some(&mask), 0.05);
+    let blade = Plate::shaped(bc, bd, up, &poly, tb, Some(cfg.pick(0.25, 1.0)), 0.55, Some(&mask), 0.05);
     f.add(blade, 0.05);
     for [aa, bb] in [[1.15, 0.2], [1.15, -0.5]] {
         for sg in [-1.0, 1.0] {

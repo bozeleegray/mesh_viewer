@@ -31,7 +31,7 @@ fn stand() -> Local {
 /// Trunk: bent forward over the plank, the left shoulder ahead. Heights in it are those of an upright figure.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(0.0, 0.0, -14.0) * rot(30.0, 0.0, 0.0);
+    let m = b.r * rot(0.0, 0.0, -14.0) * rot(30.0, 0.0, 0.0);
     Local(b.p(0.0, 0.0, 9.8) - m * v(0.0, 0.0, 10.5), m, 1.0)
 }
 
@@ -271,19 +271,19 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     };
     let half = |z: f64| interp(z, &[(3.6, 3.1), (8.0, 2.75), (10.9, 2.1)]);
     let front = Func(move |p: V3| {
-        let q = b.1.inv(p - b.0);
+        let q = b.r.inv(p - b.c);
         let side = (q[0] - 0.3 * ((9.0 - q[2]) / 3.0).clamp(0.0, 1.0)).abs() - half(q[2]);
         // hollow below the lap
         let inner = ((q[0] / 2.65).hypot(q[1] / 3.9) - 1.0) * 2.6 + 1.2 * (q[2] - 6.2).max(0.0);
         side.max(q[1] + 0.8).max(-inner)
-    }, b.0 - v(6.5, 6.5, 0.0), b.0 + v(6.5, 6.5, 12.0));
+    }, b.c - v(6.5, 6.5, 0.0), b.c + v(6.5, 6.5, 12.0));
     let bib = Gown {
         rows: vec![[10.3, 2.55, 2.25, 0.0, 0.0], [11.4, 2.45, 2.2, 0.0, 0.0], [13.3, 2.85, 2.75, 0.0, 0.0], [14.4, 2.85, 2.6, 0.0, 0.0], [15.1, 2.75, 2.2, 0.0, 0.0]],
         folds: |_, _| 0.0,
         frame: t,
     };
     let top = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         (q[0].abs() - interp(q[2], &[(10.8, 2.0), (15.1, 1.5)])).max(q[1] + 0.8)
     }, t.p(0.0, 0.0, 12.7) - V3::splat(5.0), t.p(0.0, 0.0, 12.7) + V3::splat(5.0));
     let seam = cfg.pick(0.3, 0.44);
@@ -323,7 +323,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Sphere(joint + n * 0.12, cfg.pick(0.42, 0.55)), 0.04));
 
     // mallet through a loop at her right hip
-    let m = Local(b.p(-3.15, 0.4, 9.2), b.1 * rot(0.0, 6.0, 8.0), 1.0);
+    let m = Local(b.p(-3.15, 0.4, 9.2), b.r * rot(0.0, 6.0, 8.0), 1.0);
     o.push(add(m.cuboid([0.0, 0.0, 0.0], [0.72, 1.3, 0.8], 0.14), 0.04));
     o.push(add(m.cone([0.0, 0.0, 1.1], [0.0, 0.0, -3.9], cfg.r_haft(0.45), cfg.r_haft(0.5)), 0.05));
     o.push(add(hoop(m.p(0.0, 0.0, -1.15), m.dir(0.0, 0.0, 1.0), 0.6, cfg.pick(0.3, 0.42)), 0.06));
@@ -422,12 +422,12 @@ fn sawing(cfg: &Cfg) -> Vec<Op> {
     let t = cfg.pick(0.31, 0.52);
     let teeth = cfg.pick(0.16, 0.0);
     let blade = move |p: V3| {
-        let q = s.1.inv(p - s.0);
+        let q = s.r.inv(p - s.c);
         let back = interp(q[0], &[(-3.8, 0.35), (2.9, 1.25)]);
         let edge = -0.6 + teeth * (modulo(q[0], 0.55) / 0.55 - 0.5).abs() * 2.0;
         smax(smax(q[2] - back, (edge - q[2]) * 0.8, 0.05), smax(q[0] - 2.9, -3.8 - q[0], 0.05), 0.05).max(q[1].abs() - t)
     };
-    o.push(add(Func(blade, s.0 - V3::splat(4.4), s.0 + V3::splat(4.4)), 0.02));
+    o.push(add(Func(blade, s.c - V3::splat(4.4), s.c + V3::splat(4.4)), 0.02));
     let r = cfg.pick(0.42, 0.55);
     o.push(add(s.tube(&[[2.6, 0.0, 0.95], [3.5, 0.0, 1.35], [4.25, 0.0, 0.75], [4.15, 0.0, -0.35], [3.4, 0.0, -0.75], [2.6, 0.0, -0.3]], &[r]), 0.06));
     o

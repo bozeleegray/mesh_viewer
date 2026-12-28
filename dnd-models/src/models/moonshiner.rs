@@ -26,19 +26,19 @@ fn stand() -> Local {
 /// Trunk, bent forward over the hips.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(10.0, 0.0, 0.0);
+    let m = b.r * rot(10.0, 0.0, 0.0);
     Local(b.p(0.0, 0.0, 5.0) - m * v(0.0, 0.0, 5.0), m, 1.0)
 }
 
 /// Head, turned back to the front.
 fn skull() -> Local {
-    Local(trunk().p(0.1, -1.3, 12.4), stand().1 * rot(2.0, -5.0, 14.0), 1.02)
+    Local(trunk().p(0.1, -1.3, 12.4), stand().r * rot(2.0, -5.0, 14.0), 1.02)
 }
 
 /// Jug; its middle at the origin.
 fn jug_frame() -> Local {
     let t = trunk();
-    Local(t.p(2.95, -3.3, 8.35), t.1 * rot(0.0, 13.0, 0.0), 0.92)
+    Local(t.p(2.95, -3.3, 8.35), t.r * rot(0.0, 13.0, 0.0), 0.92)
 }
 
 /// Possum on its back: x toward the head, z up.
@@ -58,12 +58,12 @@ fn turned(l: Local, profile: &[(f64, f64)], ease: f64) -> impl Prim + 'static {
     let (z0, z1) = (profile[0].0, profile[profile.len() - 1].0);
     let r = profile.iter().map(|q| q.1).fold(0.0, f64::max) + 0.3;
     let c = l.p(0.0, 0.0, (z0 + z1) / 2.0);
-    let e = l.1.extent(v(r, r, (z1 - z0) / 2.0) * l.2);
+    let e = l.r.extent(v(r, r, (z1 - z0) / 2.0) * l.s);
     Func(
         move |p: V3| {
-            let q = l.1.inv(p - l.0) / l.2;
+            let q = l.r.inv(p - l.c) / l.s;
             let side = q[0].hypot(q[1]) - interp(q[2], &table);
-            smax(side * 0.75, (q[2] - z1).max(z0 - q[2]), ease) * l.2
+            smax(side * 0.75, (q[2] - z1).max(z0 - q[2]), ease) * l.s
         },
         c - e,
         c + e,
@@ -199,7 +199,7 @@ fn possum(cfg: &Cfg) -> Vec<Op> {
     let amp = cfg.pick(0.16, 0.1);
     // hair: noise drawn out along the body
     let hair = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         amp * nz.at(v(q[0] * 0.35, q[1] * 1.5, q[2] * 1.5))
     };
     o.push(add(Displace(coat, hair, 0.2), 0.1));
@@ -216,8 +216,8 @@ fn possum(cfg: &Cfg) -> Vec<Op> {
     // tongue over the side of the jaw
     o.push(add(l.tube(&[q(0.75, 0.0, -0.3), q(1.12, -0.35, -0.4), q(0.95, -0.72, -0.45), q(0.4, -0.88, -0.5)], &[cfg.pick(0.27, 0.45), cfg.pick(0.3, 0.45)]), 0.05));
     for s in [-1.0, 1.0] {
-        let ear = basis(l.1 * d, l.1 * v(0.0, 1.0, 0.0));
-        let root = l.0 + l.1 * V3(q(0.05, s * 0.98, 0.52));
+        let ear = basis(l.r * d, l.r * v(0.0, 1.0, 0.0));
+        let root = l.c + l.r * V3(q(0.05, s * 0.98, 0.52));
         o.push(add(Ellipsoid(root, v(0.62, 0.62, cfg.pick(0.3, 0.45)), ear), 0.08));
         if !cfg.fdm {
             // eyes: crosses, like the marks on the jug
@@ -257,10 +257,10 @@ fn possum(cfg: &Cfg) -> Vec<Op> {
     }
 
     // tin cup on its belly
-    let k = Local(l.p(0.3, 0.0, 2.5), l.1 * rot(0.0, 10.0, 0.0), 1.0);
+    let k = Local(l.p(0.3, 0.0, 2.5), l.r * rot(0.0, 10.0, 0.0), 1.0);
     let wall = cfg.pick(0.36, 0.5);
     o.push(add(Disc(k.p(0.0, 0.0, 0.0), k.p(0.0, 0.0, 1.75), 1.02, 0.1), 0.04));
-    o.push(add(hoop(k.p(0.0, 0.0, 1.62), k.1.0[2], 0.95, cfg.pick(0.24, 0.3)), 0.04));
+    o.push(add(hoop(k.p(0.0, 0.0, 1.62), k.r.0[2], 0.95, cfg.pick(0.24, 0.3)), 0.04));
     o.push(sub(Disc(k.p(0.0, 0.0, 0.75), k.p(0.0, 0.0, 2.4), 1.1 - wall, 0.05), 0.05));
     let r = cfg.pick(0.3, 0.46);
     o.push(add(k.tube(&[[-0.85, 0.0, 1.35], [-1.6, 0.0, 1.35], [-1.65, 0.0, 0.65], [-0.85, 0.0, 0.4]], &[r]), 0.05));
@@ -273,7 +273,7 @@ fn swamp(cfg: &Cfg) -> Vec<Op> {
     let bag = union![0.9; l.ell([0.0, 0.0, 1.5], [2.25, 2.05, 1.75]), l.cone([0.0, 0.0, 2.2], [0.1, 0.0, 4.2], 1.85, 1.65)];
     let (lo, hi) = bag.bbox();
     let cloth = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let a = q[1].atan2(q[0]);
         let far = (q[0].hypot(q[1]) / 1.2).min(1.0);
         // it sags in rolls, and is drawn in below the mouth
@@ -343,7 +343,7 @@ fn tiptoe(cfg: &Cfg, a: V3, fwd: V3, ground: f64) -> Vec<Op> {
 fn jug(cfg: &Cfg) -> Vec<Op> {
     let j = jug_frame();
     let mut o = vec![add(turned(j, &[(-2.2, 1.35), (-1.75, 1.6), (-0.6, 1.7), (0.6, 1.6), (1.4, 1.12), (1.95, 0.64), (2.5, 0.58), (2.85, 0.6)], 0.15), 0.04)];
-    o.push(add(hoop(j.p(0.0, 0.0, 2.75), j.1.0[2], 0.55, cfg.pick(0.27, 0.36)), 0.05)); // lip
+    o.push(add(hoop(j.p(0.0, 0.0, 2.75), j.r.0[2], 0.55, cfg.pick(0.27, 0.36)), 0.05)); // lip
     o.push(add(j.cone([0.0, 0.0, 2.8], [0.05, 0.0, 3.45], 0.42, cfg.pick(0.42, 0.5)), 0.03)); // cork
     let (s, c) = 45.0f64.to_radians().sin_cos();
     let h = |r: f64, z: f64| [r * s, -r * c, z];
@@ -420,7 +420,7 @@ fn moonshiner(cfg: &Cfg) -> Vec<Op> {
     };
     let front = Func(
         move |p: V3| {
-            let q = t.1.inv(p - t.0);
+            let q = t.r.inv(p - t.c);
             (q[0].abs() - interp(q[2], &[(7.0, 2.0), (9.5, 1.5)])).max(q[1] + 0.8).max(q[2] - 9.45)
         },
         t.p(0.0, 0.0, 8.0) - V3::splat(5.0),
@@ -520,12 +520,12 @@ fn head(cfg: &Cfg, t: &Local, l: &Local) -> Vec<Op> {
 
 /// Straw hat pushed to the back of the head, its tall crown caved in, a row of teeth missing from the brim.
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let h = Local(l.p(0.0, 0.3, 1.45), l.1 * rot(-13.0, 5.0, 0.0), 1.0);
+    let h = Local(l.p(0.0, 0.3, 1.45), l.r * rot(-13.0, 5.0, 0.0), 1.0);
     let t = cfg.pick(0.38, 0.52);
     let grooves = cfg.pick(0.055, 0.0);
     let warp = |x: f64, y: f64| 0.3 * (x.hypot(y) / 3.6).powi(2) * (2.0 * y.atan2(x) + 0.5).sin() - 0.02 * (x * x + y * y);
     let brim = move |p: V3| {
-        let q = h.1.inv(p - h.0);
+        let q = h.r.inv(p - h.c);
         let (r, a) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
         let edge = r - 3.65 - 0.06 * (9.0 * a).sin() - 0.03 * (23.0 * a + 1.0).sin();
         // three teeth wide, on the right of the front
@@ -534,7 +534,7 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         smax(smax((q[2] - warp(q[0], q[1])).abs() - t - weave, edge, 0.15), bite, 0.1) * 0.8
     };
     let crown = move |p: V3| {
-        let q = h.1.inv(p - h.0);
+        let q = h.r.inv(p - h.c);
         let z = q[2].clamp(0.0, 3.0);
         // it leans to his left as it rises
         let (x, y) = (q[0] - 0.09 * z * z, q[1] - 0.05 * z * z);
@@ -544,7 +544,7 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         smax(r - 2.1 + 0.2 * z - weave, q[2] - 2.75 + dent, 0.6).max(-0.3 - q[2]) * 0.8
     };
     let e = V3::splat(4.4);
-    let mut o = vec![add(Func(brim, h.0 - e, h.0 + e), 0.0), add(Func(crown, h.0 - e, h.0 + e), 0.1)];
+    let mut o = vec![add(Func(brim, h.c - e, h.c + e), 0.0), add(Func(crown, h.c - e, h.c + e), 0.1)];
     let cord: Vec<[f64; 3]> = linspace(0.0, TAU, 25).map(|a| [2.05 * a.cos(), 2.0 * a.sin(), 0.5]).collect();
     o.push(add(h.tube(&cord, &[cfg.pick(0.32, 0.45)]), 0.05));
     for (a, k) in [(2.6, 0.9), (1.3, 0.8), (5.6, 1.0), (0.3, 0.7)] {

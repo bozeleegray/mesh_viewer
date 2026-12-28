@@ -121,11 +121,11 @@ fn dwarf(cfg: &Cfg) -> Vec<Op> {
     let m = b;
     let front = Func(
         move |p: V3| {
-            let q = m.1.inv(p - m.0);
+            let q = m.r.inv(p - m.c);
             (q[0].abs() - half(q[2])).max(q[1] + 0.9).max(-(v(q[0], q[1] - 0.1, 0.0).zip(v(2.7, 2.45, 1.0), |a, r| a / r).len() - 1.0) * 2.0 - 0.6 * (q[2] - 4.0).max(0.0))
         },
-        b.0 - v(5.0, 5.0, 0.0),
-        b.0 + v(5.0, 5.0, 12.0),
+        b.c - v(5.0, 5.0, 0.0),
+        b.c + v(5.0, 5.0, 12.0),
     );
     let edge: Vec<(f64, f64)> = vec![(-58.0, 6.2), (-38.0, 7.7), (-33.0, 9.5), (-30.0, 11.0), (0.0, 11.1), (30.0, 11.0), (33.0, 9.5), (38.0, 7.7), (58.0, 6.2)];
     let edge = apron.line(&edge, 0.1);
@@ -153,12 +153,12 @@ fn dwarf(cfg: &Cfg) -> Vec<Op> {
     }
     // the croze in the belt, at his right hip: a half-round board with its cutter post
     let c = b.p(-3.7, 0.3, 5.2);
-    let m = b.1 * rot(0.0, -8.0, -88.0);
+    let m = b.r * rot(0.0, -8.0, -88.0);
     o.push(add(Clip(Disc(c - m.0[1] * 0.5, c + m.0[1] * 0.5, 1.75, 0.1), Cuboid(c - UP * 0.9, v(2.2, 2.2, 1.1), 0.05, m), 0.05), 0.05));
     o.push(add(Cone(c + UP * 0.2 - m.0[1] * 0.15, c + UP * 1.9 - m.0[1] * 0.15, 0.45, 0.5), 0.08));
 
     // driver: an iron-shod wedge standing on the hoop, on his side of the barrel
-    let side = (b.0 - BARREL).zip(v(1.0, 1.0, 0.0), |a, k| a * k);
+    let side = (b.c - BARREL).zip(v(1.0, 1.0, 0.0), |a, k| a * k);
     let side = (side.unit() + v(-0.35, -0.35, 0.0)).unit();
     let foot = BARREL + side * (barrel_r(HOOP_Z) + 0.35) + UP * (HOOP_Z + 0.45);
     let up = (UP + side * 0.1).unit();
@@ -200,7 +200,7 @@ fn dwarf(cfg: &Cfg) -> Vec<Op> {
     }
 
     // head: teeth clenched, one eye on the driver
-    let l = Local(b.p(0.1, -1.0, 14.9), b.1 * rot(12.0, 3.0, 4.0), 1.1);
+    let l = Local(b.p(0.1, -1.0, 14.9), b.r * rot(12.0, 3.0, 4.0), 1.1);
     o.push(add(Cone(b.p(0.0, 0.3, 12.0), l.p(0.0, 0.3, -0.8), 1.6, 1.5), 0.4));
     o.extend(face(cfg, &l, Mouth::Grit, (0.05, -0.1), (0.75, 0.52), 0.0));
     for s in [-1.0, 1.0] {

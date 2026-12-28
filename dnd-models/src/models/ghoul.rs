@@ -3,7 +3,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, V3, linspace, rot, v};
 use crate::kits::common::grain;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::{bones, claws, ghoul, parts};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -119,7 +119,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(Cone(st0 + u * 0.1, sh[sx] + b * 0.2 + u * 0.1, cfg.pick(0.26, 0.42), 0.3), 0.18)); // collarbone
         ops.push(add(Ellipsoid(sh[sx] + u * 0.2, v(0.42, 0.45, 0.3), mm), 0.25)); // acromion
     }
-    let back = catmull(&[p0 - b_p * 1.0, p1 - b * 0.92, p2 - b * 1.0 + u * 0.2, p3 - b * 0.88, p4 - b * 0.55], 5);
+    let back = spline(&[p0 - b_p * 1.0, p1 - b * 0.92, p2 - b * 1.0 + u * 0.2, p3 - b * 0.88, p4 - b * 0.55], 5);
     ghoul::chain(&mut ops, &back, cfg.pick(0.24, 0.5), cfg.pick(0.24, 0.5), 0.25);
     for i in (1..back.len() - 1).step_by(2) {
         let dv = (back[i + 1] - back[i - 1]).unit();
@@ -352,7 +352,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let knot = belt[4] + (belt[4] - p0).unit() * 0.25;
     ops.push(add(Ellipsoid(knot, v(0.42, 0.36, 0.34), ghoul::frame((belt[5] - belt[3]).unit(), (knot - p0).unit())), 0.1));
-    let tail = catmull(&[knot, knot + v(0.35, -0.3, -0.7), knot + v(0.3, -0.25, -1.5)], 4);
+    let tail = spline(&[knot, knot + v(0.35, -0.3, -0.7), knot + v(0.3, -0.25, -1.5)], 4);
     ghoul::chain(&mut ops, &tail, cfg.pick(br, 0.5), cfg.pick(br * 0.9, 0.5), 0.06);
     let ct = cfg.pick(0.8, 1.25);
     let amp = cfg.pick(0.19, 0.16);

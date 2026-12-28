@@ -9,7 +9,9 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::monster::num::FieldExt;
 use crate::kits::monster::pelt::{fur_pass, Pelt};
-use crate::kits::monster::{biped, bugbear, canine, dire_wolf, membrane, parts, wolf};
+use crate::kits::monster::{bugbear, canine, dire_wolf, wolf};
+use crate::kits::biped;
+use crate::kits::parts;
 use crate::kits::place::frame;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -154,7 +156,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         canine::surface_groove(&mut f, c_, h_r * v(-1.0, 0.1, 0.75).unit(), h_r * v(1.0, 0.1, 0.75).unit(), 0.1 * sh, 0.06, 9, 0.0);
     }
     // tail brush: long locks parted by V grooves running down the tail, twisting toward the tip
-    let tp = membrane::polyline(&tail.iter().copied().collect::<Vec<_>>());
+    let tp = parts::polyline(&tail.iter().copied().collect::<Vec<_>>());
     let n_grooves = if cfg.fdm { 6 } else { 8 };
     for j in 0..n_grooves {
         let a0 = 2.0 * PI * j as f64 / n_grooves as f64;
@@ -334,7 +336,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             0.3,
         ));
     }
-    gops.extend(parts::skull_ops(cfg, v(-9.5, -15.5, top_ + 1.3), -35.0, 8.0, 12.0, 1.25, false, Some(seed)));
+    gops.extend(parts::small_skull(cfg, v(-9.5, -15.5, top_ + 1.3), -35.0, 8.0, 12.0, 1.25, false, Some(seed)));
     gops.extend(parts::bone_ops(cfg, v(9.0, -16.0, top_ + 0.5), v(16.0, -9.5, top_ + 0.6), 0.6, 0.95));
     for i in 0..4 {
         // tooth marks on the bone

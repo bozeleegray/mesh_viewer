@@ -4,7 +4,7 @@ use crate::Cfg;
 use crate::geom::{M3, V3, basis, linspace, rot, smoothstep, v};
 use crate::kits::common::arange;
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::num::Cells;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::kits::{biped, ghoul};
@@ -165,7 +165,7 @@ pub fn head_details(cfg: &Cfg, f: &mut Field, hc: V3) -> [Vec<V3>; 3] {
             // supratympanic fold: from behind the eye over the drum and down toward the shoulder
             let fold = vec![pp(v(sx * 2.0, 0.0, 1.45)), q + up * 1.0 + nt * 0.05, q + up * 0.55 + v(0.0, 1.0, 0.0), q + v(0.0, 1.6, -0.9)];
             let mut fp = Vec::new();
-            for p in catmull(&fold, 3) {
+            for p in spline(&fold, 3) {
                 if let Some(ss) = f.surface_point(p - nt * 1.2, nt + up * 0.3, 3.0) {
                     fp.push(ss);
                 }
@@ -202,7 +202,7 @@ pub fn toad_skin(cfg: &Cfg, f: &mut Field, hh: f64, hc: V3, [eyes, lip, tymps]: 
         g / (g.len() + 1e-9)
     };
     let near = |line: Vec<V3>| (!line.is_empty()).then(|| Cells::new(&line, 0.5));
-    let lip = near(if lip.is_empty() { Vec::new() } else { catmull(lip, 4) });
+    let lip = near(if lip.is_empty() { Vec::new() } else { spline(lip, 4) });
     // under the belt and baldric
     let gear = near(gear.windows(2).filter(|w| (w[1] - w[0]).len() < 3.0).flat_map(|w| linspace(0.0, 1.0, 6).map(|t| w[0] + (w[1] - w[0]) * t)).collect());
     let ss = smoothstep;
@@ -317,7 +317,7 @@ impl Sites {
 
 /// Strap leaf along pts: flat blade tapering from half width w0 to w1, broad side facing `face`.
 fn blade_ops(pts: &[V3], w0: f64, w1: f64, t: f64, face: V3, k: f64) -> Vec<Op> {
-    let pp = catmull(pts, 4);
+    let pp = spline(pts, 4);
     let n = pp.len();
     let ws = (0..n).map(|i| w0 + (w1 - w0) * (i as f64 / (n as f64 - 1.0)).powf(1.3)).collect::<Vec<_>>();
     let mut ops = Vec::new();
@@ -345,7 +345,7 @@ pub fn reed_clump_ops(cfg: &Cfg, c: [f64; 2], hh: f64, seed: u64) -> Vec<Op> {
         let lean_r = v(dx * 0.07 + rng.uniform(-0.08, 0.08), dy * 0.05 + rng.uniform(-0.05, 0.1), 1.0).unit();
         let bow = (lean_r.cross(v(0.0, 0.0, 1.0)) + v(0.0, 0.0, 0.001)).unit() * rng.uniform(-0.5, 0.5);
         let pts = [0.0, 0.35, 0.7, 1.0].into_iter().map(|t| b0 + lean_r * ln * t + bow * (t * t)).collect::<Vec<_>>();
-        let pp = catmull(&pts, 4);
+        let pp = spline(&pts, 4);
         let m = pp.len();
         let r_tip = cfg.r_feature(0.3);
         let rs = (0..m)

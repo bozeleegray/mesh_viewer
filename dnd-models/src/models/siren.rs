@@ -6,7 +6,8 @@ use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::limb;
 use crate::kits::claws;
 use crate::kits::monster::num::{interp3, sign, sorted};
-use crate::kits::monster::{parts, thunderbird};
+use crate::kits::monster::thunderbird;
+use crate::kits::parts;
 use crate::kits::undead::spline;
 use crate::noise::Noise2;
 use crate::rng::Rng;
@@ -577,7 +578,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let wr = p0(6.9, -5.3, 3.3);
     ops.push(add(limb(&[p0(8.1, -6.1, -0.3), p0(7.6, -5.9, 1.4), wr], &[0.85, 0.72, 0.5], 6), 0.25));
     claws::slim_hand(cfg, &mut ops, wr, v(-0.45, 0.35, 1.0), v(-0.7, 0.6, -0.2), v(0.4, 0.9, 0.2), 0.3, cfg.pick(1.3, 1.9), 1.05);
-    ops.extend(parts::skull_ops(cfg, p0(3.6, -3.4, top(&f, 3.6, -3.4) + 0.95), 24.0, -6.0, 0.0, 0.55, false, None));
+    ops.extend(parts::small_skull(cfg, p0(3.6, -3.4, top(&f, 3.6, -3.4) + 0.95), 24.0, -6.0, 0.0, 0.55, false, None));
     let (oa, ob) = (p0(-1.6, -8.7, 0.9), p0(4.6, -8.6, 1.15));
     ops.push(add(limb(&[oa, ob], &[0.44, 0.44], 2), 0.1));
     let ax = (ob - oa).unit();

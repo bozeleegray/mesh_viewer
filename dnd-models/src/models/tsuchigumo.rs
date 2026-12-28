@@ -7,7 +7,8 @@ use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::monster::loft::{lock, Loft};
 use crate::kits::monster::num::{arange, sorted};
 use crate::kits::monster::tsuchigumo::{cord, Furred};
-use crate::kits::monster::{mushhushshu, parts};
+use crate::kits::monster::mushhushshu;
+use crate::kits::parts;
 use crate::kits::place::frame;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -305,7 +306,7 @@ fn head_ops(cfg: &Cfg, cc: V3, rm: M3) -> [Vec<Op>; 3] {
 fn skulls(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops = vec![add(Ellipsoid(v(8.4, 14.9, h + 0.2), v(2.6, 2.7, 1.9), M3::ID), 0.0)]; // core of the heap, so that no pocket is sealed under it
     for [x, y, z, yaw, pit, rol] in SKULLS.iter().copied() {
-        ops.extend(parts::skull_ops(cfg, v(x, y, h + z), yaw, pit, rol, cfg.pick(0.7, 0.78), false, None));
+        ops.extend(parts::small_skull(cfg, v(x, y, h + z), yaw, pit, rol, cfg.pick(0.7, 0.78), false, None));
     }
     ops
 }

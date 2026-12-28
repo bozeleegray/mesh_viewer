@@ -2,7 +2,8 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, UP, V3, interp, linspace, rot, v};
 use crate::kits::monster::barlgura::{GROW, coat, horn, lock, tip};
-use crate::kits::monster::loft::{cord, muscle};
+use crate::kits::loft::muscle;
+use crate::kits::monster::loft::cord;
 use crate::kits::monster::undead::ik;
 use crate::kits::undead::spline;
 use crate::mesh::largest;

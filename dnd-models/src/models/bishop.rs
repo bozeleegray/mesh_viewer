@@ -122,7 +122,7 @@ fn cat_on_book(cfg: &Cfg) -> Vec<Op> {
     let l = Local(at(-5.3, -4.8, 0.2), rot(0.0, 0.0, -24.0), 1.0);
     let (lo, hi) = (l.p(0.0, 0.0, 0.9) - V3::splat(4.0), l.p(0.0, 0.0, 0.9) + V3::splat(4.0));
     let cushion = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (x, y) = (q[0].abs() / 3.2, q[1].abs() / 2.6);
         let full = (1.0 - x * x).max(0.0) * (1.0 - y * y).max(0.0);
         let half = 0.25 + 1.25 * full.powf(0.4);
@@ -140,7 +140,7 @@ fn cat_on_book(cfg: &Cfg) -> Vec<Op> {
     }
     // book: boards, then the two halves of the pages
     let pages = move |p: V3| {
-        let q = l.1.inv(p - l.0) - v(0.0, 0.0, 2.55);
+        let q = l.r.inv(p - l.c) - v(0.0, 0.0, 2.55);
         let x = q[0].abs();
         let top = 0.34 + 0.42 * (x / 0.75).min(1.0).powf(0.6) - 0.32 * (x / 2.5).powi(2);
         let lines = if writing(q) { 0.07 } else { 0.0 };
@@ -151,14 +151,14 @@ fn cat_on_book(cfg: &Cfg) -> Vec<Op> {
     o.push(add(l.tube(&[[0.3, -1.5, 2.9], [0.45, -2.05, 2.65], [0.5, -2.45, 1.7], [0.75, -2.65, 0.9]], &[cfg.pick(0.3, 0.45)]), 0.04)); // ribbon
 
     // the cat, curled up nose to tail
-    let c = Local(l.p(0.2, 0.45, 3.1), l.1 * rot(0.0, 0.0, 10.0), 0.84);
+    let c = Local(l.p(0.2, 0.45, 3.1), l.r * rot(0.0, 0.0, 10.0), 0.84);
     let ring = |a: f64, r: f64, z: f64| { let (s, k) = a.to_radians().sin_cos(); [r * k, r * s * 0.88, z] };
     let body: Vec<V3> = linspace(-20.0, 250.0, 15).map(|a| { let q = ring(a, 1.12, 0.72); c.p(q[0], q[1], q[2]) }).collect();
-    let rr: Vec<f64> = linspace(0.0, 1.0, 15).map(|t| c.2 * interp(t, &[(0.0, 0.62), (0.25, 0.86), (0.5, 0.9), (0.8, 1.05), (1.0, 0.95)])).collect();
+    let rr: Vec<f64> = linspace(0.0, 1.0, 15).map(|t| c.s * interp(t, &[(0.0, 0.62), (0.25, 0.86), (0.5, 0.9), (0.8, 1.05), (1.0, 0.95)])).collect();
     o.push(add(Tube::new(&body, &rr, true), 0.12));
     o.push(add(c.ell([0.0, 0.1, 0.4], [1.2, 1.0, 0.8]), 0.3));
     // head on its paws, toward the front
-    let hd = Local(c.p(0.75, -1.3, 0.85), c.1 * rot(12.0, 14.0, 24.0), 0.8);
+    let hd = Local(c.p(0.75, -1.3, 0.85), c.r * rot(12.0, 14.0, 24.0), 0.8);
     o.push(add(hd.ell([0.0, 0.0, 0.1], [0.88, 0.8, 0.72]), 0.1));
     o.push(add(hd.ell([0.0, -0.66, -0.14], [0.45, 0.36, 0.32]), 0.12));
     for s in SIDES {
@@ -308,7 +308,7 @@ fn blessing(cfg: &Cfg, l: &Local) -> Vec<Op> {
 /// Lean old face with a long beard, under the miter.
 fn head(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
-    let l = Local(b.p(0.0, -0.75, 17.75), b.1 * rot(3.0, 0.0, -7.0), 1.0);
+    let l = Local(b.p(0.0, -0.75, 17.75), b.r * rot(3.0, 0.0, -7.0), 1.0);
     let mut o = vec![add(Cone(b.p(0.0, 0.1, 14.2), l.p(0.0, 0.3, -0.8), 1.35, 1.25), 0.3)];
     o.extend(face(cfg, &l, Mouth::Purse, (-0.06, -0.06), (0.62, 0.42), 0.8));
     // amice: folded linen round the neck
@@ -353,10 +353,10 @@ fn head(cfg: &Cfg) -> Vec<Op> {
 
 /// Two stiff pointed shields with a cleft between them, banded and jeweled; two lappets down the back.
 fn miter(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let l = Local(l.p(0.0, 0.1, 0.95), l.1 * rot(-5.0, 0.0, 0.0), l.2);
+    let l = Local(l.p(0.0, 0.1, 0.95), l.r * rot(-5.0, 0.0, 0.0), l.s);
     const TOP: f64 = 7.4;
     let f = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         let (x, y, z) = (q[0], q[1], q[2]);
         let half = interp(z, &[(0.0, 2.12), (1.5, 2.3), (3.0, 2.45), (4.0, 2.32), (5.2, 1.72), (6.4, 0.92), (TOP, 0.12)]);
         let (rx, ry) = (interp(z, &[(0.0, 2.12), (3.0, 2.5), (TOP, 2.6)]), interp(z, &[(0.0, 2.32), (3.0, 2.3), (TOP, 1.45)]));
@@ -369,12 +369,12 @@ fn miter(cfg: &Cfg, l: &Local) -> Vec<Op> {
         let k = (x / rx).hypot(y / ry);
         let round = (k - 1.0) * rx.min(ry) - relief;
         let cleft = interp(z, &[(2.6, -0.4), (3.4, 0.25), (TOP, 0.62)]);
-        smax(smax(round * 0.85, (x.abs() - half) * 0.75, 0.12), smax((z - TOP).max(-z), cleft - y.abs(), 0.15), 0.12) * l.2
+        smax(smax(round * 0.85, (x.abs() - half) * 0.75, 0.12), smax((z - TOP).max(-z), cleft - y.abs(), 0.15), 0.12) * l.s
     };
     let c = l.p(0.0, 0.0, TOP / 2.0);
     let mut o = vec![add(Func(f, c - V3::splat(5.0), c + V3::splat(5.0)), 0.04)];
     // sun on the front
-    let s = Local(l.p(0.0, -2.2, 3.5), l.1, 1.0);
+    let s = Local(l.p(0.0, -2.2, 3.5), l.r, 1.0);
     o.push(add(s.ell([0.0, 0.0, 0.0], [0.72, 0.42, 0.72]), 0.05));
     if !cfg.fdm {
         for a in round(8, 0.0) {
@@ -409,7 +409,7 @@ fn bishop(cfg: &Cfg) -> Vec<Op> {
     let g = cope();
     let (lo, hi) = g.bbox();
     let open = move |p: V3| {
-        let q = b.1.inv(p - b.0);
+        let q = b.r.inv(p - b.c);
         let a = q[0].atan2(-q[1]).abs();
         let gap = (opening(q[2]) - a) * q[0].hypot(q[1]);
         smax(g.at(p), if a > 1.5 { -1.0 } else { gap * 0.9 }, 0.15)
@@ -421,11 +421,11 @@ fn bishop(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Sphere(t + n * 0.1, 0.52), 0.1));
     o.push(add(Cone(t + n * 0.05, t - UP * 1.7 + n * 0.1, 0.4, 0.62), 0.05));
     // clasp across the chest
-    let m = Local(g.on(0.0, 12.55, 0.05).0, b.1 * rot(-12.0, 0.0, 0.0), 1.0);
+    let m = Local(g.on(0.0, 12.55, 0.05).0, b.r * rot(-12.0, 0.0, 0.0), 1.0);
     o.push(add(m.cuboid([0.0, 0.1, 0.0], [1.35, 0.42, 0.62], 0.2), 0.08));
 
     // right arm raised in blessing, the cope hanging from it
-    let hand = Local(b.p(-5.7, -3.0, 17.2), b.1 * rot(-4.0, -8.0, 14.0), 1.02);
+    let hand = Local(b.p(-5.7, -3.0, 17.2), b.r * rot(-4.0, -8.0, 14.0), 1.02);
     let sh = b.p(-2.7, 0.1, 13.2);
     let (parts, e) = sleeve(cfg, sh, hand.p(0.0, 0.15, -1.3), b.dir(-1.0, 0.45, -0.9), 0.42, hand.p(0.0, 0.0, -0.6));
     o.extend(parts);

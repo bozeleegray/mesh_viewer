@@ -10,10 +10,10 @@ use crate::kits::common::{arange, arclen, gradient, grain};
 use crate::kits::dragon::{Trunk, scale_pass};
 use crate::kits::limbs::{FlatCone, limb_swell};
 use crate::kits::monster::young_dragon;
-use crate::kits::parts::{Panel, membrane, polyline};
+use crate::kits::parts::{Panel, bezier, membrane, polyline};
 use crate::kits::true_dragon::{Spine, claw, dorsal_spines, hind_leg, tail_spade};
 use crate::kits::undead::spline;
-use crate::kits::{bones, monster};
+use crate::kits::bones;
 use crate::mesh::largest;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -110,7 +110,7 @@ fn wing(cfg: &Cfg, sx: f64, hh: f64) -> Vec<Op> {
         .iter()
         .copied()
         .zip(bend.iter().copied())
-        .map(|(tp, bd)| monster::membrane::bezier(wr, (wr + tp) / 2.0 + bd, tp))
+        .map(|(tp, bd)| bezier(wr, (wr + tp) / 2.0 + bd, tp))
         .collect::<Vec<_>>();
     let t = cfg.pick(0.85, 1.1);
     let hint = v(0.0, 1.0, -0.25);

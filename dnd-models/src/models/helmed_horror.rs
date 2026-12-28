@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, linspace, modulo, rot, v, Pair, M3, UP, V3};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::undead::rf;
 use crate::kits::parts::{Drum, Slab};
@@ -518,7 +518,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let lb = 12.4;
     let hw = 1.02;
     let mut sw = vec![add(
-        Plate::new(
+        Plate::shaped(
             g,
             u,
             wd,

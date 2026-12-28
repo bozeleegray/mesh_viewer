@@ -8,7 +8,8 @@ use crate::kits::monster::num::{Cells, nearest};
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Inter, Plane};
 use crate::kits::undead::spline;
-use crate::kits::{ghoul, monster, pose};
+use crate::kits::prims::Plate;
+use crate::kits::{ghoul, pose};
 use crate::noise::Noise2;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smin, sub};
@@ -50,7 +51,7 @@ fn anvil(cfg: &Cfg, ops: &mut Vec<Op>, c: V3, yaw: f64) {
     let (u, vv) = (mm * v(0.25, 0.97, 0.0), mm * v(0.97, -0.25, 0.0));
     let t = cfg.pick(0.9, 1.2);
     ops.push(add(
-        monster::arms::Plate::new(
+        Plate::shaped(
             q(0.2, 0.0, 6.6),
             u,
             vv,
@@ -278,7 +279,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let fl =
         vec![[0.0, 1.35], [0.55, 0.35], [0.95, 0.55], [0.75, -0.55], [0.0, -1.1], [-0.75, -0.55], [-0.95, 0.55], [-0.55, 0.35]];
     // flame badge
-    f.add(monster::arms::Plate::new(bp + fw * 1.75, sd, UP, &fl, cfg.pick(0.9, 1.1), None, 0.0, None, 0.08), 0.08);
+    f.add(Plate::shaped(bp + fw * 1.75, sd, UP, &fl, cfg.pick(0.9, 1.1), None, 0.0, None, 0.08), 0.08);
     // greaves, knee cops, sabatons
     for sx in [-1.0, 1.0] {
         let (an, kn, toe) = (jt.ankle[sx], jt.knee[sx], jt.toe[sx].zip(v(1.0, 1.0, 0.0), |a, b| a * b).unit());
@@ -311,7 +312,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let o = side * (if side[0] * sx > 0.0 { 1.0 } else { -1.0 });
         let fan = vec![[0.0, -1.5], [1.6, -2.0], [2.1, -0.7], [1.75, 0.0], [2.1, 0.8], [1.6, 2.0], [0.0, 1.5]];
         f.add(
-            monster::arms::Plate::new(
+            Plate::shaped(
                 kc + o * 1.5 - fr * 0.1,
                 (o - fr * 0.35).unit(),
                 ax,
@@ -417,7 +418,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.add(Ring(hand - ax * 6.3, nrm.unit(), 1.25, 0.4), 0.08);
     let g = hand + ax * 3.4;
     f.add(
-        monster::arms::Plate::new(
+        Plate::shaped(
             g,
             bd,
             ax,
@@ -446,7 +447,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let bl = 23.0;
     let blade = vec![[-1.75, 0.3], [1.75, 0.3], [1.95, 3.0], [2.15, bl - 5.0], [0.0, bl], [-2.15, bl - 5.0], [-1.95, 3.0]];
     f.add(
-        monster::arms::Plate::new(
+        Plate::shaped(
             g,
             bd,
             ax,
@@ -589,7 +590,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // cheek guards
         let pl = [[-1.0, 0.9], [0.95, 0.9], [0.75, -0.6], [0.15, -1.9], [-0.7, -1.3]].map(|q: [f64; 2]| q.map(|x| x * hs));
         f.add(
-            monster::arms::Plate::new(
+            Plate::shaped(
                 ppp(v(sx * 1.98, -0.75, -0.2)),
                 rh * v(-sx * 0.28, -1.0, 0.0).unit(),
                 rh * UP,

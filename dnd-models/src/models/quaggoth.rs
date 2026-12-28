@@ -2,7 +2,8 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::monster::abominable_yeti;
-use crate::kits::monster::loft::{cord, lock, muscle, Loft};
+use crate::kits::loft::muscle;
+use crate::kits::monster::loft::{cord, lock, Loft};
 use crate::kits::monster::num::{arange, smoothstep, FieldExt};
 use crate::kits::place::Local;
 use crate::noise::{Noise2, Noise3};

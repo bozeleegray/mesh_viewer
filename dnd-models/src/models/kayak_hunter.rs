@@ -56,7 +56,7 @@ fn ice(cfg: &Cfg) -> Vec<Op> {
     // rings spread from the seal, the float and the bow
     let from = [(-5.0, -8.0), (1.6, -8.0)];
     let mut o = vec![ground(base_dims(DIAM).2, 2.4, move |x, y| {
-        let q = g.1.inv(v(x, y, 0.0));
+        let q = g.r.inv(v(x, y, 0.0));
         let r = from.iter().map(|c| (x - c.0).hypot(y - c.1)).fold(1e3, f64::min);
         let water = SEA + 0.12 * (r * 2.0 * PI / 1.5).cos() + 0.08 * big.at(x, y);
         let mut top = ICE + 0.16 * big.at(x, y) + fine * small.at(x, y);
@@ -79,10 +79,10 @@ fn ice(cfg: &Cfg) -> Vec<Op> {
         (6.4, 7.0, 1.7, v(1.6, 0.6, 1.6), rot(-28.0, 12.0, -46.0)),
         (1.9, 7.5, 1.5, v(1.4, 0.55, 1.0), rot(-38.0, -8.0, 16.0)),
     ] {
-        o.push(add(Cuboid(g.p(x, y, z), e, 0.16, g.1 * m), 0.08));
+        o.push(add(Cuboid(g.p(x, y, z), e, 0.16, g.r * m), 0.08));
     }
     for (x, y, r, turn) in [(-6.6, -8.4, 0.95, 20.0), (8.7, -3.2, 0.8, 50.0)] {
-        o.push(add(Cuboid(g.p(x, y, SEA), v(r, r * 0.8, 0.5), 0.15, g.1 * rot(4.0, -5.0, turn)), 0.08));
+        o.push(add(Cuboid(g.p(x, y, SEA), v(r, r * 0.8, 0.5), 0.15, g.r * rot(4.0, -5.0, turn)), 0.08));
     }
     o
 }
@@ -91,14 +91,14 @@ fn ice(cfg: &Cfg) -> Vec<Op> {
 fn kayak(cfg: &Cfg) -> Vec<Op> {
     let g = scene();
     // x from the tip of the bow toward the cockpit, z over the water
-    let k = Local(g.p(1.5, -6.7, SEA), g.1, 1.0);
+    let k = Local(g.p(1.5, -6.7, SEA), g.r, 1.0);
     let r_max = base_dims(DIAM).2 - 0.2;
     let half = |x: f64| 1.85 * (x.max(0.0) / 9.0).powf(0.62) + 0.3;
     let gun = |x: f64| 1.45 + 1.5 * (-x / 1.7).exp();
     let ridge = |x: f64| 0.75 * (x / 3.0).clamp(0.0, 1.0);
     let skin = cfg.pick(0.1, 0.0);
     let hull = move |p: V3| {
-        let q = k.1.inv(p - k.0);
+        let q = k.r.inv(p - k.c);
         let (x, y, z) = (q[0], q[1].abs(), q[2]);
         let (w, h) = (half(x), gun(x));
         // the skin is stretched over the ribs
@@ -108,7 +108,7 @@ fn kayak(cfg: &Cfg) -> Vec<Op> {
         let stem = (0.9 * (1.0 - z / 3.0) - x) * 0.72;
         smax(smax(smax(side, deck, 0.22), stem, 0.25), p[0].hypot(p[1]) - r_max, 0.05).max(-z - 1.0)
     };
-    let (lo, hi) = Cuboid(k.p(5.0, 0.0, 1.2), v(5.6, 2.6, 2.4), 0.0, k.1).bbox();
+    let (lo, hi) = Cuboid(k.p(5.0, 0.0, 1.2), v(5.6, 2.6, 2.4), 0.0, k.r).bbox();
     let mut o = vec![add(Func(hull, lo, hi), 0.06)];
     // the horn of the bow
     o.push(add(curve(&[k.p(1.3, 0.0, 2.2), k.p(0.45, 0.0, 2.95), k.p(-0.35, 0.0, 3.7)], &[0.62, 0.55, cfg.pick(0.42, 0.52)]), 0.2));
@@ -129,7 +129,7 @@ fn kayak(cfg: &Cfg) -> Vec<Op> {
         let line: Vec<V3> = linspace(-1.0, 1.0, 9).map(|t| deck(x, t)).collect();
         o.push(add(Tube::new(&line, &[cfg.pick(0.3, 0.42); 9], true), 0.05));
         let c = deck(x, -0.45);
-        o.push(add(Ellipsoid(c, v(0.62, 0.42, 0.42), k.1), 0.05));
+        o.push(add(Ellipsoid(c, v(0.62, 0.42, 0.42), k.r), 0.05));
     }
     o
 }
@@ -219,7 +219,7 @@ fn legs(cfg: &Cfg) -> Vec<Op> {
     let g = scene();
     let mut o = Vec::new();
     for (s, foot, turn) in [(-1.0, [-2.0, 5.6], -50.0), (1.0, [1.3, -0.6], 4.0)] {
-        let fwd = g.1 * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
+        let fwd = g.r * rot(0.0, 0.0, turn) * v(0.0, -1.0, 0.0);
         let hip = g.p(1.35 * s, 2.5 - 0.35 * s, 10.3);
         let (k, a) = two_bone(hip, g.p(foot[0], foot[1], ICE + 1.05), 4.35, 4.2, fwd + g.dir(0.3 * s, 0.0, 0.0));
         o.push(add(union![0.4; Cone(hip, k, 1.75, 1.35), Cone(k, a, 1.3, 1.05)], 0.3));
@@ -393,12 +393,12 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // the visor: one bent piece of wood, cut out over the nose
     let (rx, ry) = (2.02, 2.5);
     let wood = move |p: V3| {
-        let q = l.1.inv(p - l.0) / l.2;
+        let q = l.r.inv(p - l.c) / l.s;
         let around = ((q[0] / rx).hypot(q[1] / ry) - 1.0) * rx;
         let low = -0.52 + 0.5 * (-(q[0] / 0.48).powi(2)).exp();
-        smax(smax(around, (q[2] - 0.72).max(low - q[2]), 0.16), q[1] + 0.3, 0.1) * 0.85 * l.2
+        smax(smax(around, (q[2] - 0.72).max(low - q[2]), 0.16), q[1] + 0.3, 0.1) * 0.85 * l.s
     };
-    let e = l.1.extent(v(2.3, 1.5, 0.9) * l.2);
+    let e = l.r.extent(v(2.3, 1.5, 0.9) * l.s);
     let c = l.p(0.0, -1.4, 0.1);
     o.push(add(Func(wood, c - e, c + e), 0.03));
     let front = |x: f64, z: f64| [x, -ry * (1.0 - (x / rx).powi(2)).sqrt(), z];
@@ -414,9 +414,9 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // hood, a little peaked behind, open in front of the ears
     let bag = union![0.8; l.ell([0.0, 0.55, 0.35], [2.6, 2.5, 2.65]), l.sphere([0.0, 1.5, 2.1], 1.1), l.ell([0.0, 0.9, -1.8], [2.2, 1.9, 1.5])];
     let (lo, hi) = bag.bbox();
-    o.push(add(Func(move |p: V3| smax(bag.at(p), (l.0 + l.1 * v(0.0, -0.95 * l.2, 0.0) - p).dot(l.1.0[1]), 0.3), lo, hi), 0.12));
-    let m = l.1 * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
-    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.4 * l.2, 2.62 * l.2);
+    o.push(add(Func(move |p: V3| smax(bag.at(p), (l.c + l.r * v(0.0, -0.95 * l.s, 0.0) - p).dot(l.r.0[1]), 0.3), lo, hi), 0.12));
+    let m = l.r * M3([v(1.0, 0.0, 0.0), UP, v(0.0, -1.0, 0.0)]);
+    let (p, x) = circle(l.p(0.0, -0.95, 0.05), m, 2.4 * l.s, 2.62 * l.s);
     o.extend(fur(cfg, &p, &x, 0.52, 0.95, l.dir(0.0, -1.0, 0.0) * 0.4, 13));
     o
 }

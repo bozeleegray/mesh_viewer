@@ -1,7 +1,7 @@
 //! Parts of the dinosaurs (`triceratops.py`): pillar legs, scaly hide, and the ground they stand on.
 use crate::geom::{frame, linspace, rot, v, M3, UP, V3};
 use crate::kits::common::{arange, tube_chunks};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::num::Cells;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -58,7 +58,7 @@ pub fn fern(cfg: &Cfg, c: [f64; 2], hh: f64, n: usize, ln: f64, yaw: f64, rng: &
         let (o, s) = (v(t.cos(), t.sin(), 0.0), v(-t.sin(), t.cos(), 0.0));
         let k = ln * rng.uniform(0.85, 1.1);
         let b = v(c[0], c[1], hh + 0.4);
-        let ww = catmull(
+        let ww = spline(
             &[
                 b,
                 b + o * 0.3 * k + v(0.0, 0.0, 0.62 * k),

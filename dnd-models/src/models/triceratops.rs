@@ -5,7 +5,7 @@ use crate::geom::{frame, linspace, rot, v, M3, UP, V3};
 use crate::kits::arthro::{Station, Sweep};
 use crate::kits::common::tube_chunks;
 use crate::kits::dino::{fern, lattice, leg, log, mud, scale, track};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::num::one_piece;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -84,7 +84,7 @@ fn head(cfg: &Cfg, ll: &Local) -> (Vec<Op>, Vec<Op>, impl Fn(f64, f64) -> V3) {
     }
     hh.push(sub(ll.ell(v(0.0, -1.9, 10.3), v(2.4, 0.42, 2.4), rot(6.0, 0.0, 0.0)), 0.15));
     // beak: hooked above, scooped below
-    let bb = catmull(&[v(0.0, 0.5, 8.6), v(0.0, 0.35, 10.4), v(0.0, -0.7, 11.6), v(0.0, -1.75, 11.9)], 6);
+    let bb = spline(&[v(0.0, 0.5, 8.6), v(0.0, 0.35, 10.4), v(0.0, -0.7, 11.6), v(0.0, -1.75, 11.9)], 6);
     for q in tube_chunks(
         &bb.iter().copied().map(|p| ll.p(p)).collect::<Vec<_>>(),
         &linspace(1.62, cfg.pick(0.42, 0.55), bb.len()).map(|tt| tt * ll.s).collect::<Vec<_>>(),
@@ -93,7 +93,7 @@ fn head(cfg: &Cfg, ll: &Local) -> (Vec<Op>, Vec<Op>, impl Fn(f64, f64) -> V3) {
     ) {
         hh.push(add(q, 0.45));
     }
-    let bb = catmull(&[v(0.0, -2.75, 6.6), v(0.0, -3.05, 8.8), v(0.0, -2.6, 10.4)], 6);
+    let bb = spline(&[v(0.0, -2.75, 6.6), v(0.0, -3.05, 8.8), v(0.0, -2.6, 10.4)], 6);
     for q in tube_chunks(
         &bb.iter().copied().map(|p| ll.p(p)).collect::<Vec<_>>(),
         &linspace(1.25, cfg.pick(0.5, 0.6), bb.len()).map(|tt| tt * ll.s).collect::<Vec<_>>(),
@@ -112,7 +112,7 @@ fn head(cfg: &Cfg, ll: &Local) -> (Vec<Op>, Vec<Op>, impl Fn(f64, f64) -> V3) {
         hh.push(add(ll.sphere(e + v(sg * 0.36, -0.03, 0.05), 0.76), 0.0));
         hh.push(sub(ll.sphere(e + v(sg * 1.16, -0.02, 0.15), 0.27), 0.06));
         // brow horn, ringed at the root and grooved along its length
-        let ww = catmull(
+        let ww = spline(
             &[v(sg * 1.9, 2.0, 3.7), v(sg * 2.5, 4.3, 4.6), v(sg * 3.3, 6.2, 6.7), v(sg * 3.5, 7.7, 9.2), v(sg * 3.0, 9.8, 11.2)],
             7,
         );
@@ -131,7 +131,7 @@ fn head(cfg: &Cfg, ll: &Local) -> (Vec<Op>, Vec<Op>, impl Fn(f64, f64) -> V3) {
             hh.push(add(q, 0.35));
         }
     }
-    let ww = catmull(&[v(0.0, 1.5, 7.7), v(0.0, 3.0, 8.2), v(0.0, 4.3, 9.3)], 6);
+    let ww = spline(&[v(0.0, 1.5, 7.7), v(0.0, 3.0, 8.2), v(0.0, 4.3, 9.3)], 6);
     for q in tube_chunks(
         &ww.iter().copied().map(|p| ll.p(p)).collect::<Vec<_>>(),
         &linspace(1.3, cfg.pick(0.38, 0.54), ww.len()).map(|tt| tt * ll.s).collect::<Vec<_>>(),

@@ -5,7 +5,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, UP, V3, linspace, rot, v};
 use crate::kits::common::{arange, grain};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::{bones, claws, ghoul, parts};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -264,7 +264,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut ops = Vec::new();
     for sx in [-1.0, 1.0] {
         // horns
-        let hp = catmull(
+        let hp = spline(
             &[kc + v(sx * 0.9, 0.2, 0.7), kc + v(sx * 1.9, 0.4, 1.3), kc + v(sx * 2.2, 0.3, 2.4), kc + v(sx * 1.6, 0.0, 3.3)],
             5,
         );
@@ -272,7 +272,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // crook: a rib curving forward and down from under the skull, with the bell on its end
     let c0 = s1 - sax * 1.3;
-    let ck = catmull(&[c0, c0 + v(-1.1, -0.5, 0.9), c0 + v(-2.3, -0.9, 0.5), c0 + v(-2.7, -1.0, -0.6)], 6);
+    let ck = spline(&[c0, c0 + v(-1.1, -0.5, 0.9), c0 + v(-2.3, -0.9, 0.5), c0 + v(-2.7, -1.0, -0.6)], 6);
     ops.push(add(
         Tube::new(&ck, &linspace(cfg.pick(0.42, 0.55), cfg.pick(0.36, 0.5), ck.len()).collect::<Vec<_>>(), false),
         0.12,
@@ -327,7 +327,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.apply_ops(&hdet);
     let hs = hf.cross(hu).unit();
     let qq = |x: f64, y: f64, z: f64| hc + hs * x + hf * y + hu * z;
-    let tg = catmull(&[qq(0.0, 0.7, -2.2), qq(0.05, 1.5, -2.3), qq(0.2, 1.75, -3.1), qq(0.5, 1.6, -4.1), qq(0.95, 1.8, -4.8)], 5);
+    let tg = spline(&[qq(0.0, 0.7, -2.2), qq(0.05, 1.5, -2.3), qq(0.2, 1.75, -3.1), qq(0.5, 1.6, -4.1), qq(0.95, 1.8, -4.8)], 5);
     let mut ops = Vec::new();
     ghoul::chain(&mut ops, &tg, cfg.pick(0.38, 0.5), cfg.pick(0.27, 0.46), 0.05);
     f.apply_ops(&ops);
