@@ -229,7 +229,8 @@ def main(argv=None):
         pool.close()
     from PIL import Image
     from render import contact_sheet
-    os.makedirs(PREV, exist_ok=True)
+    sheets = os.path.join(PREV, "rust")  # git-ignored, like the views
+    os.makedirs(sheets, exist_ok=True)
     for cat in dict.fromkeys(r["cat"] for r in results.values()):
         full = [k for k, e in ROSTER.items() if e[0] == cat]
         done = [k for k in full if k in results]  # roster order
@@ -237,7 +238,7 @@ def main(argv=None):
         complete = len(done) == len(full)
         sfx = "" if args.quality == "print" else "_draft"
         fname = f"{cat}{sfx}.png" if complete else f"partial_{cat}.png"
-        contact_sheet(items, cols=5, cell=300, title=cat.capitalize()).save(os.path.join(PREV, fname))
+        contact_sheet(items, cols=5, cell=300, title=cat.capitalize()).save(os.path.join(sheets, fname))
     if fails:
         print(f"{fails} validation failure(s)")
     sys.exit(config.CHECKS_FAILED if fails else 0)
