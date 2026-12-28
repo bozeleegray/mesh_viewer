@@ -182,6 +182,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
 | a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
 | `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
+| `palisade.py` (`_strip`, `_wall_run`, `_leaf`, `_skull`, `_torch`, `_drop_bar`, `_walk`; the gate's `_log` stays in Python for `swamp_palisade.py`); `carpenter.py` (`_ell`, `_earth`) | `kits::palisade`; `kits::carpenter` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
 Not here yet, add with a test when needed: other random draws (arrays of `integers` or `choice`), k-d trees
