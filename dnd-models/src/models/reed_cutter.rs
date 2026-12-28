@@ -228,17 +228,17 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let mut o = kerchief_head(cfg, &l, (0.14, 0.17), [(0.52, 0.12), (0.66, 0.26)], &mouth);
     const RIM: f64 = 4.5;
     const RISE: f64 = 0.56;
-    let m = Local(l.p(0.0, 0.15, 0.0), l.1 * rot(-10.0, 0.0, 0.0), l.2);
+    let m = Local(l.p(0.0, 0.15, 0.0), l.r * rot(-10.0, 0.0, 0.0), l.s);
     let top = |r: f64| 3.55 - RISE * r.hypot(0.35);
-    let half = cfg.pick(0.31, 0.46) / l.2;
+    let half = cfg.pick(0.31, 0.46) / l.s;
     let (rows, ribs) = cfg.choose((0.05, 0.05), (0.0, 0.06));
     let hat = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let r = q[0].hypot(q[1]);
         let plait = rows * (TAU * r / 0.55).cos() + ribs * smoothstep(0.8, 2.5, r) * (16.0 * q[0].atan2(q[1])).cos();
-        smax((q[2] - top(r)).abs() * 0.87 - half + plait, (r - RIM) * 0.95, 0.12) * 0.9 * m.2
+        smax((q[2] - top(r)).abs() * 0.87 - half + plait, (r - RIM) * 0.95, 0.12) * 0.9 * m.s
     };
-    let (mid, e) = (m.p(0.0, 0.0, 2.2), V3::splat((RIM + 0.5) * m.2));
+    let (mid, e) = (m.p(0.0, 0.0, 2.2), V3::splat((RIM + 0.5) * m.s));
     o.push(add(m.ell([0.0, 0.1, 1.6], [1.9, 1.9, 1.5]), 0.1)); // pad between the kerchief and the hat
     o.push(add(Func(hat, mid - e, mid + e), 0.06));
     let edge: Vec<V3> = linspace(0.0, TAU, 49).map(|a| m.p((RIM - 0.08) * a.sin(), (RIM - 0.08) * a.cos(), top(RIM))).collect();
@@ -313,10 +313,10 @@ fn bundle(cfg: &Cfg, l: &Local, rng: &mut Rng) -> Vec<Op> {
     let n = cfg.choose(24, 15);
     let (lo, hi) = (ENDS.0 + 0.9, ENDS.1 - 0.9);
     let core = move |p: V3| {
-        let q = f.1.inv(p - f.0);
+        let q = f.r.inv(p - f.c);
         smax((q[0].hypot(q[1]) - girth(q[2]) + 0.25) * 0.9, (q[2] - hi).max(lo - q[2]), 0.2)
     };
-    let e = l.1.extent(v(4.1, 4.1, (hi - lo) / 2.0 + 0.2));
+    let e = l.r.extent(v(4.1, 4.1, (hi - lo) / 2.0 + 0.2));
     let mid = l.p(0.0, 0.0, (lo + hi) / 2.0);
     let mut o = vec![add(Func(core, mid - e, mid + e), 0.0)];
     let place = |a: f64, r: f64, z: f64| l.p(r * a.sin(), -r * a.cos(), z);
@@ -383,7 +383,7 @@ fn bundle(cfg: &Cfg, l: &Local, rng: &mut Rng) -> Vec<Op> {
 
 /// A bittern among the reeds: thin and upright, its bill to the sky, both eyes looking down past it.
 fn bittern(cfg: &Cfg, bundle: &Local) -> Vec<Op> {
-    let l = Local(bundle.0, bundle.1 * rot(0.0, 0.0, BIRD), 1.0);
+    let l = Local(bundle.c, bundle.r * rot(0.0, 0.0, BIRD), 1.0);
     // `out` mm in front of the reeds at height z
     let q = |x: f64, out: f64, z: f64| [x, -girth(z) - out, z];
     let mut o = vec![
@@ -435,8 +435,8 @@ fn dragonfly(cfg: &Cfg, p: V3, d: V3) -> Vec<Op> {
         o.push(add(l.sphere([s * 0.27, -0.85, 0.15], cfg.pick(0.38, 0.48)), 0.06));
         for (y, turn) in [(-0.3, -12.0), (0.42, 14.0)] {
             let m = rot(0.0, -s * 9.0, s * turn);
-            let c = l.p(s * 0.1, y, 0.4) + l.1 * m * v(s * 1.6, 0.0, 0.0);
-            o.push(add(Cuboid(c, v(1.55, 0.42, cfg.pick(0.31, 0.5)), 0.28, l.1 * m), 0.06));
+            let c = l.p(s * 0.1, y, 0.4) + l.r * m * v(s * 1.6, 0.0, 0.0);
+            o.push(add(Cuboid(c, v(1.55, 0.42, cfg.pick(0.31, 0.5)), 0.28, l.r * m), 0.06));
         }
     }
     o
