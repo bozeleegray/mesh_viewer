@@ -1,0 +1,46 @@
+# Compile errors, failing tests and stale embedded tags. Builds no figure, building, hero or prop: the checks that do
+# (CLAUDE.md, "Checks") run on a person's own computer.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: # a new push to a pull request stops the run of the previous one; every commit on main is checked
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  tags:
+    name: Embedded tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: tools/embed_tags.sh --check
+
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CLAUDE_CODE_REMOTE: "true" # leaves out the tests that build every model (dnd-models/build.rs)
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0" # no debug information: less memory and disk
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo check --locked --workspace --all-targets
+      - run: cargo test --locked -p dnd-models --lib
