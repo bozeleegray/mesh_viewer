@@ -5,7 +5,8 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::fur::catmull;
-use crate::kits::monster::{bugbear, canine, human, lion, parts, wolf};
+use crate::kits::monster::{bugbear, canine, human, lion, wolf};
+use crate::kits::parts;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Ring, Sphere};

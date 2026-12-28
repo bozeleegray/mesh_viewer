@@ -3,7 +3,7 @@
 //! hooked over the pot, long clawed fingers spread as she casts a pinch of something into the brew.
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, v, M3, UP, V3};
-use crate::kits::monster::parts::skull_ops;
+use crate::kits::parts::small_skull;
 use crate::kits::parts::{bezier_tube_ops, bone_ops};
 use crate::kits::pose::{arm, fist, head, leg, torso, Pose, Sides};
 use crate::kits::talons::hand;
@@ -200,7 +200,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for j in 0..5 {
         f.add(Ring(top - ax * (0.6 + 0.3 * j as f64), ax.unit(), cfg.r_haft(0.45) + 0.05, rf(0.16)), 0.03);
     }
-    let sk = skull_ops(cfg, top + ax * 1.0, -20.0, -10.0, 0.0, 0.68, false, None);
+    let sk = small_skull(cfg, top + ax * 1.0, -20.0, -10.0, 0.0, 0.68, false, None);
     f.apply_each(&sk);
     // antlers
     for sx in [-1.0, 1.0] {

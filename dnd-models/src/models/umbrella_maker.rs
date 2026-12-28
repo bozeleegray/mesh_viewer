@@ -19,11 +19,11 @@ fn man() -> Local {
 /// Trunk from the pelvis up, leaning back from the tongue.
 fn trunk() -> Local {
     let b = man();
-    Local(b.p(0.0, 0.3, 3.2), b.1 * rot(-9.0, -5.0, 0.0), 1.06)
+    Local(b.p(0.0, 0.3, 3.2), b.r * rot(-9.0, -5.0, 0.0), 1.06)
 }
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -0.6, 11.5), man().1 * rot(-6.0, -13.0, -26.0), 1.02)
+    Local(t.p(0.0, -0.6, 11.5), man().r * rot(-6.0, -13.0, -26.0), 1.02)
 }
 
 /// Radius of the open umbrella and the height of its cone.
@@ -52,14 +52,14 @@ fn on(cfg: &Cfg, x: f64, y: f64, out: f64) -> V3 {
 fn umbrella(cfg: &Cfg) -> Vec<Op> {
     let u = open();
     let (n, t) = (ribs(cfg), cfg.pick(0.48, 0.7));
-    let e = u.1.extent(v(R + 0.4, R + 0.4, RISE + 1.5));
+    let e = u.r.extent(v(R + 0.4, R + 0.4, RISE + 1.5));
     let sheet = move |p: V3| {
-        let q = u.1.inv(p - u.0);
+        let q = u.r.inv(p - u.c);
         let (x, y) = (q[0], q[1]);
         let rim = R - 0.38 * (0.5 - 0.5 * (n * x.atan2(y)).cos());
         crate::sdf::smax(((q[2] - paper(n, x, y)).abs() - t) * 0.92, x.hypot(y) - rim, 0.2)
     };
-    let mut o = vec![add(Func(sheet, u.0 - e, u.0 + e), 0.0)];
+    let mut o = vec![add(Func(sheet, u.c - e, u.c + e), 0.0)];
     // the paper is folded over a thread at the rim
     let hem: Vec<V3> = linspace(0.0, TAU, 141).map(|a: f64| {
         let r = R - 0.28 - 0.38 * (0.5 - 0.5 * (n * a).cos());
@@ -71,7 +71,7 @@ fn umbrella(cfg: &Cfg) -> Vec<Op> {
     o.push(add(u.cone([0.0, 0.0, 2.5], [0.0, 0.0, -7.2], w, w), 0.1));
     o.push(add(Disc(u.p(0.0, 0.0, -1.9), u.p(0.0, 0.0, -3.2), w + 0.5, 0.15), 0.08));
     for z in [-5.2, -5.7, -6.2] {
-        o.push(add(hoop(u.p(0.0, 0.0, z), u.1 .0[2], w, cfg.pick(0.2, 0.28)), 0.05));
+        o.push(add(hoop(u.p(0.0, 0.0, z), u.r.0[2], w, cfg.pick(0.2, 0.28)), 0.05));
     }
     for i in 0..n as usize {
         let (s, c) = (TAU * i as f64 / n).sin_cos();
@@ -96,7 +96,7 @@ fn umbrella(cfg: &Cfg) -> Vec<Op> {
     // the crown is its nose: a paper cap, tied, with a frill
     let top = RISE + t;
     o.push(add(u.cone([0.0, 0.0, top - 0.7], [0.0, 0.0, top + 0.75], 1.25, 0.72), 0.15));
-    o.push(add(hoop(u.p(0.0, 0.0, top + 0.45), u.1 .0[2], 0.74, cfg.pick(0.2, 0.3)), 0.04));
+    o.push(add(hoop(u.p(0.0, 0.0, top + 0.45), u.r.0[2], 0.74, cfg.pick(0.2, 0.3)), 0.04));
     o.push(add(u.ell([0.0, 0.0, top + 1.2], [0.82, 0.82, 0.55]), 0.08));
 
     // eye, wide open, turned to his face
@@ -104,8 +104,8 @@ fn umbrella(cfg: &Cfg) -> Vec<Op> {
     o.push(add(u.ell(c, [2.35, 2.1, 1.2]), 0.35));
     let ball = u.p(c[0], c[1], c[2] + 0.45);
     o.push(add(Sphere(ball, 1.62), 0.05));
-    let look = (head_frame().0 - ball).unit();
-    let look = (look + u.1 .0[2] * 0.75).unit();
+    let look = (head_frame().c - ball).unit();
+    let look = (look + u.r.0[2] * 0.75).unit();
     o.push(sub(hoop(ball + look * 1.33, look, 1.0, cfg.pick(0.13, 0.17)), 0.04));
     o.push(sub(Sphere(ball + look * 1.72, cfg.pick(0.62, 0.62)), 0.05));
     for (h, r) in [(1.0, cfg.pick(0.36, 0.46)), (-1.0, cfg.pick(0.28, 0.4))] {
@@ -118,7 +118,7 @@ fn umbrella(cfg: &Cfg) -> Vec<Op> {
     // painted lashes
     for a in if cfg.fdm { vec![-48.0, 0.0, 48.0] } else { vec![-60.0, -30.0, 0.0, 30.0, 60.0] } {
         let (s, co) = f64::to_radians(a).sin_cos();
-        let q = |r: f64, d: f64| u.p(c[0] + (1.95 + r) * s, c[1] + (1.5 + r) * co, 0.0) + u.1 .0[2] * (paper(n, c[0] + (1.95 + r) * s, c[1] + (1.5 + r) * co) + t + d);
+        let q = |r: f64, d: f64| u.p(c[0] + (1.95 + r) * s, c[1] + (1.5 + r) * co, 0.0) + u.r.0[2] * (paper(n, c[0] + (1.95 + r) * s, c[1] + (1.5 + r) * co) + t + d);
         o.push(add(Cone(q(-0.1, 0.4), q(1.15, 0.05), cfg.pick(0.27, 0.42), cfg.pick(0.2, 0.36)), 0.08));
     }
 
@@ -147,7 +147,7 @@ fn tongue_ops(cfg: &Cfg) -> Vec<Op> {
     let p = [u.p(0.0, -3.6, 1.2), u.p(-0.1, -4.0, 3.2), at(2.3, -3.7, 3.9), at(0.7, -3.6, 6.3), at(-0.6, -1.9, 9.6), l.p(2.7, -1.75, -2.6), l.p(1.95, -1.5, -0.75), l.p(2.12, -0.95, 0.75), l.p(2.0, -0.6, 1.75)];
     let q = spline(&p, 7);
     let m = q.len();
-    let (s0, s1) = (u.1 .0[0], l.dir(-0.25, -1.0, 0.0));
+    let (s0, s1) = (u.r.0[0], l.dir(-0.25, -1.0, 0.0));
     let mut o = Vec::new();
     for k in [-1.0, 0.0, 1.0] {
         let line: Vec<V3> = q.iter().enumerate().map(|(i, &c)| {
@@ -219,9 +219,9 @@ fn body(cfg: &Cfg) -> Vec<Op> {
         trim.push(add(g.band(0.0, 360.0, z, 0.08, 0.46), 0.05));
     }
     let k = g.on(180.0, 2.1, 0.5).0;
-    trim.push(add(Ellipsoid(k, v(0.8, 0.65, 0.7), t.1), 0.1));
+    trim.push(add(Ellipsoid(k, v(0.8, 0.65, 0.7), t.r), 0.1));
     for s in [-1.0, 1.0] {
-        let q = |x: f64, y: f64, z: f64| k + t.1 * v(s * x, y, z);
+        let q = |x: f64, y: f64, z: f64| k + t.r * v(s * x, y, z);
         trim.push(add(curve(&[q(0.2, 0.0, 0.1), q(1.3, 0.25, 0.75), q(1.9, 0.1, 0.1), q(1.1, 0.0, -0.2), q(0.2, 0.0, 0.0)], &[cfg.pick(0.36, 0.5)]), 0.08));
         trim.push(add(curve(&[q(0.2, 0.0, -0.2), q(0.7, 0.2, -1.2), q(0.9, 0.15, -2.1)], &[cfg.pick(0.4, 0.52)]), 0.1));
         // the cord that ties the sleeves back: round each shoulder, crossed behind
@@ -252,7 +252,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
 
     // left arm: palm against the brow of the umbrella
     let u = open();
-    let palm = u.1 .0[2] * -1.0;
+    let palm = u.r.0[2] * -1.0;
     let sh = t.p(3.0, 0.1, 7.8);
     let c = on(cfg, -3.3, 4.6, cfg.pick(0.45, 0.4));
     let fwd = u.dir(0.12, 1.0, -0.25);
@@ -327,10 +327,10 @@ fn folded(cfg: &Cfg) -> Vec<Op> {
     let n = cfg.pick(12.0, 8.0);
     let rad = move |z: f64| interp(z, &[(0.0, 0.85), (1.5, 1.25), (len, 1.8)]);
     let amp = cfg.pick(0.13, 0.2);
-    let e = u.1.extent(v(2.3, 2.3, len / 2.0 + 0.3));
+    let e = u.r.extent(v(2.3, 2.3, len / 2.0 + 0.3));
     let m = mix(a, b, 0.5);
     let shape = move |p: V3| {
-        let q = u.1.inv(p - u.0);
+        let q = u.r.inv(p - u.c);
         let r = q[0].hypot(q[1]);
         let d = r - rad(q[2].clamp(0.0, len)) - amp * (n * q[0].atan2(q[1])).cos();
         crate::sdf::smax(d * 0.85, (q[2] - len).max(-q[2]), 0.25)
@@ -343,7 +343,7 @@ fn folded(cfg: &Cfg) -> Vec<Op> {
     o.push(add(hoop(u.p(0.0, 0.0, 7.7), ax, rad(7.7) + 0.05, cfg.pick(0.32, 0.42)), 0.06));
     // eye: peeping under a half-shut lid
     let c = u.p(0.0, rad(4.4) - 0.35, 4.4);
-    let f = u.1 .0[1];
+    let f = u.r.0[1];
     let (s, up) = (ax, ax.cross(f) * if ax.cross(f)[2] > 0.0 { 1.0 } else { -1.0 });
     o.push(add(Ellipsoid(c, v(0.95, 0.85, 1.35), M3([up.cross(s) * -1.0, up, s])), 0.12));
     o.push(add(Sphere(c + f * 0.2, 0.92), 0.04));

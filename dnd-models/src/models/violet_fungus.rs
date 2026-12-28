@@ -4,7 +4,7 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, interp, linspace, rot, v};
 use crate::kits::common::{arclen, grain};
 use crate::kits::limbs::FlatCone;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::{bones, parts};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -51,7 +51,7 @@ fn stalk_axis(tt: f64) -> Vec<V3> {
         v(-0.5, -0.6, tt + 12.5),
         v(-0.6, -1.1, tt + 15.6),
     ];
-    resample(&catmull(&ctrl, 8), 0.35)
+    resample(&spline(&ctrl, 8), 0.35)
 }
 
 /// Stalk radius at fraction s of its length: flared foot, swollen middle, narrower neck.
@@ -158,7 +158,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             c0 + d * ll * 0.7 + d.cross(UP).perp(d) * rng.uniform(-0.8, 0.8) + v(0.0, 0.0, -1.0),
             c0 + d * ll + v(0.0, 0.0, -1.1),
         ];
-        let pts = clamp_footprint(resample(&catmull(&ctrl, 6), 0.3), rmax + 0.4, ttt + 0.25);
+        let pts = clamp_footprint(resample(&spline(&ctrl, 6), 0.3), rmax + 0.4, ttt + 0.25);
         chain(&mut ops, &pts, cfg.pick(0.9, 1.0), cfg.r_feature(0.32), 0.25, Some(&flesh), 0.12);
         if rng.unit() < 0.6 {
             // a side rootlet
@@ -338,7 +338,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for ctrl in &specs {
         let mut pts = ctrl.iter().map(|&c| root + c).collect::<Vec<_>>();
         pts[0] = root + (v(ctrl[0][0], ctrl[0][1], 0.0) + V3::splat(1e-06)).unit() * (rss - 0.3);
-        let pts = clamp_footprint(resample(&catmull(&pts, 7), 0.3), rmax, ttt + 0.5);
+        let pts = clamp_footprint(resample(&spline(&pts, 7), 0.3), rmax, ttt + 0.5);
         tendril_ops(cfg, &mut ops, &mut det, &mut cut, &pts, r0, cfg.r_feature(0.3), &skin, &mut rng);
     }
     // front-left: creeps along the ground and coils round the skull
@@ -355,7 +355,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let rrr = 2.0 - 0.06 * j as f64;
         ctrl.push(skull_c + v(rrr * a.cos(), rrr * a.sin(), -0.3 + 0.32 * j as f64));
     }
-    let pts = clamp_footprint(resample(&catmull(&ctrl, 6), 0.3), rmax, ttt + 0.5);
+    let pts = clamp_footprint(resample(&spline(&ctrl, 6), 0.3), rmax, ttt + 0.5);
     tendril_ops(cfg, &mut ops, &mut det, &mut cut, &pts, r0, cfg.r_feature(0.3), &skin, &mut rng);
     f.apply_ops(&ops);
     f.apply_ops(&det);

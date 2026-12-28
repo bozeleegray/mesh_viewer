@@ -24,17 +24,17 @@ fn stand() -> Local {
 /// Trunk from the hips up, swung a little to her left.
 fn trunk() -> Local {
     let b = stand();
-    Local(b.p(0.0, 0.0, 11.0), b.1 * rot(-2.0, 3.0, -4.0), 1.0)
+    Local(b.p(0.0, 0.0, 11.0), b.r * rot(-2.0, 3.0, -4.0), 1.0)
 }
 /// Her head is level: it has a load to carry.
 fn head_frame() -> Local {
     let b = stand();
-    Local(b.p(0.35, -0.35, 20.7), b.1 * rot(0.0, 0.0, 6.0), 1.0)
+    Local(b.p(0.35, -0.35, 20.7), b.r * rot(0.0, 0.0, 6.0), 1.0)
 }
 /// Middle of the basket's foot.
 fn basket_frame() -> Local {
     let l = head_frame();
-    Local(l.p(0.0, 0.45, 3.1), l.1 * rot(-1.5, 2.0, 0.0), 1.0)
+    Local(l.p(0.0, 0.45, 3.1), l.r * rot(-1.5, 2.0, 0.0), 1.0)
 }
 /// Cut papaya: z out of the cut face, x along the fruit.
 fn papaya_frame() -> Local {
@@ -56,7 +56,7 @@ fn pineapple(cfg: &Cfg, l: &Local, r: f64, h: f64) -> Vec<Op> {
     let (n, amp) = (cfg.pick(5.0, 4.0), cfg.pick(0.13, 0.12));
     let eyes = move |p: V3| {
         // two sets of spirals that cross: a diamond between each pair of grooves
-        let q = m.1.inv(p - m.0);
+        let q = m.r.inv(p - m.c);
         let (a, z) = (q[1].atan2(q[0]), q[2] * n / r * 0.9);
         let line = |x: f64| 1.0 - 2.0 * (1.0 - x.sin().abs()).powi(3);
         -amp * line(0.5 * (2.0 * n * a + z)).min(line(0.5 * (2.0 * n * a - z)))
@@ -103,7 +103,7 @@ fn melon(cfg: &Cfg, l: &Local, r: f64) -> Vec<Op> {
     let m = *l;
     let amp = cfg.pick(0.1, 0.12);
     let ribs = move |p: V3| {
-        let q = m.1.inv(p - m.0);
+        let q = m.r.inv(p - m.c);
         -amp * (1.0 - 2.0 * (1.0 - (4.5 * q[1].atan2(q[0])).sin().abs()).powi(3)) * (q[0].hypot(q[1]) / r).min(1.0)
     };
     vec![add(Displace(l.ell([0.0, 0.0, 0.0], [r, r, r * 0.9]), ribs, amp), 0.03), add(l.cone([0.0, 0.0, r * 0.6], [0.15, 0.0, r * 1.15], 0.34, cfg.pick(0.27, 0.5)), 0.08)]
@@ -140,9 +140,9 @@ struct Coati<'a> {
 
 fn coati(cfg: &Cfg, c: &Coati) -> Vec<Op> {
     let l = &c.l;
-    let s1 = l.2;
+    let s1 = l.s;
     let thin = |r: f64| cfg.fdm_min(r, 0.5).max(0.27) / s1;
-    let h = Local(l.p(0.0, -0.3, 4.4), l.1 * c.look, s1);
+    let h = Local(l.p(0.0, -0.3, 4.4), l.r * c.look, s1);
     let mut o = vec![
         add(union![0.7 * s1; l.ell([0.0, 0.35, 1.35], [1.35, 1.3, 1.5]), l.ell([0.0, 0.0, 2.9], [1.0, 0.95, 1.2]), Cone(l.p(0.0, -0.1, 3.4), h.p(0.0, 0.25, -0.1), 0.85 * s1, 0.75 * s1)], 0.12),
         // skull and the long snout, turned up at the end
@@ -211,7 +211,7 @@ fn coati(cfg: &Cfg, c: &Coati) -> Vec<Op> {
 /// The one in the basket, with a banana.
 fn thief(cfg: &Cfg) -> Vec<Op> {
     let (b, t) = (basket_frame(), trunk());
-    let l = Local(b.p(0.25, 0.75, DEEP + 0.55), b.1 * rot(0.0, 0.0, 14.0), 0.95);
+    let l = Local(b.p(0.25, 0.75, DEEP + 0.55), b.r * rot(0.0, 0.0, 14.0), 0.95);
     let tail = [
         l.p(0.0, 1.0, 0.75),
         b.p(0.7, 3.5, DEEP + 1.15),
@@ -284,9 +284,9 @@ fn arm(cfg: &Cfg, sh: V3, e: V3, w: V3) -> Vec<Op> {
 fn arms(cfg: &Cfg) -> Vec<Op> {
     let (t, b, p) = (trunk(), basket_frame(), papaya_frame());
     // left: the papaya on her palm.
-    let n = p.1 .0[2];
+    let n = p.r.0[2];
     let f = fingers(n);
-    let c = p.0 - n * 1.5;
+    let c = p.c - n * 1.5;
     let (sh, wrist) = (t.p(2.65, 0.1, 6.0), c - f * 1.05);
     let (e, w) = two_bone(sh, wrist, 4.4, 4.2, v(1.0, 0.2, -0.75));
     let mut o = arm(cfg, sh, e, w);
@@ -295,7 +295,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     // right: steadies the basket, fingers over the rim
     let d = b.dir(-0.95, -0.32, 0.0);
     let z = 1.2;
-    let f = (b.1 * UP + d * ((RIM - FOOT) / DEEP)).unit();
+    let f = (b.r * UP + d * ((RIM - FOOT) / DEEP)).unit();
     let n = (d * -1.0).perp(f).unit();
     let c = b.p(0.0, 0.0, z) + d * (FOOT + (RIM - FOOT) * z / DEEP) - n * 0.42;
     let (sh, wrist) = (t.p(-2.6, 0.1, 6.15), c - f * 1.05 - n * 0.1);
@@ -311,8 +311,8 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
     for (s, a, d) in [(1.0, [1.45, 0.3, 1.3], [0.4, -1.0, 0.0]), (-1.0, [-1.35, -0.6, 1.3], [-0.35, -1.0, 0.0])] {
         let (hip, an) = (b.p(s * 1.4, 0.1, 6.0), b.p(a[0], a[1], a[2]));
-        o.push(add(union![0.4; Cone(hip, an, 1.3, 0.72), Ellipsoid(mix(hip, an, 0.35) + b.1 * v(0.0, 0.35, 0.0), v(1.1, 1.1, 1.7), M3::ID)], 0.1));
-        let (x, y) = bare_foot_ops(cfg, an, b.dir(d[0], d[1], d[2]), b.0[2] - 0.05, 0.95, 1.0);
+        o.push(add(union![0.4; Cone(hip, an, 1.3, 0.72), Ellipsoid(mix(hip, an, 0.35) + b.r * v(0.0, 0.35, 0.0), v(1.1, 1.1, 1.7), M3::ID)], 0.1));
+        let (x, y) = bare_foot_ops(cfg, an, b.dir(d[0], d[1], d[2]), b.c[2] - 0.05, 0.95, 1.0);
         o.extend(x);
         o.extend(y);
         o.push(add(hoop(an + UP * 0.55, UP, 0.78, cfg.pick(0.29, 0.42)), 0.05)); // anklet
@@ -433,7 +433,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // hair drawn back from a parting into a braid
     let teeth = cfg.pick(13.0, 8.0);
     let comb = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (x, z) = (q[0].abs(), q[2] + 0.35 * q[1]);
         0.1 * (x / 0.6).min(1.0) * (teeth * 0.5 * z.atan2(x) * 2.0).sin()
     };
@@ -483,7 +483,7 @@ fn basket(cfg: &Cfg) -> Vec<Op> {
     let (n, rows) = (cfg.pick(15.0, 10.0), cfg.pick(5.0, 4.0));
     let amp = cfg.pick(0.14, 0.15);
     let wall = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (r, a, u) = (q[0].hypot(q[1]), q[1].atan2(q[0]), (q[2] / DEEP).clamp(0.0, 1.0));
         let k = u * rows;
         let (row, y) = (k.floor(), k - k.floor());
@@ -505,11 +505,11 @@ fn basket(cfg: &Cfg) -> Vec<Op> {
         }).collect();
         o.push(add(Tube::new(&p, &vec![t; p.len()], true), 0.05));
     }
-    o.push(add(hoop(l.p(0.0, 0.0, 0.15), l.1 * UP, FOOT, cfg.pick(0.32, 0.45)), 0.06));
+    o.push(add(hoop(l.p(0.0, 0.0, 0.15), l.r * UP, FOOT, cfg.pick(0.32, 0.45)), 0.06));
 
     // the goods, heaped round the coati
     o.push(add(l.ell([0.0, 0.0, DEEP - 0.1], [4.35, 4.35, 0.95]), 0.05));
-    let q = |x: f64, y: f64, z: f64, m: M3| Local(l.p(x, y, DEEP + z), l.1 * m, 1.0);
+    let q = |x: f64, y: f64, z: f64, m: M3| Local(l.p(x, y, DEEP + z), l.r * m, 1.0);
     o.extend(pineapple(cfg, &q(-2.1, 2.3, 0.1, rot(-16.0, -24.0, 0.0)), 1.3, 2.9));
     o.extend(melon(cfg, &q(2.95, 1.9, 0.75, rot(20.0, 30.0, 0.0)), 1.45));
     o.extend(bananas(cfg, &q(1.9, -1.9, 0.95, rot(0.0, 22.0, -28.0)), cfg.choose(4, 3), 3.5));
@@ -533,20 +533,20 @@ fn mat(cfg: &Cfg) -> Vec<Op> {
     let (hx, hy) = (3.4, 2.8);
     let (pitch, amp) = (cfg.pick(0.8, 1.2), cfg.pick(0.09, 0.08));
     let weave = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let (s, c) = ((q[0] * PI / pitch).sin(), (q[1] * PI / pitch).sin());
         let top = 0.4 + amp * (3.0 * s * c).tanh();
         smax((q[0].abs() - hx).max(q[1].abs() - hy), (q[2] - top).max(-0.6 - q[2]) * 0.8, 0.12)
     };
     let e = V3::splat(4.8);
-    let mut o = vec![add(Func(weave, l.0 - e, l.0 + e), 0.03)];
+    let mut o = vec![add(Func(weave, l.c - e, l.c + e), 0.03)];
     let k = cfg.choose(11, 6);
     for s in [-1.0, 1.0] {
         for y in linspace(-hy + 0.3, hy - 0.3, k) {
             o.push(add(l.cone([s * (hx - 0.2), y, 0.15], [s * (hx + 0.55), y + 0.12 * (y * 5.0).sin(), 0.08], cfg.pick(0.27, 0.4), cfg.pick(0.27, 0.4)), 0.04)); // fringe
         }
     }
-    let q = |x: f64, y: f64, z: f64, m: M3| Local(l.p(x, y, z), l.1 * m, 1.0);
+    let q = |x: f64, y: f64, z: f64, m: M3| Local(l.p(x, y, z), l.r * m, 1.0);
     o.extend(pineapple(cfg, &q(-1.95, 1.35, 0.25, rot(3.0, -5.0, 10.0)), 1.4, 3.3));
     for (x, y, z, a) in [(0.45, 1.65, 1.15, 0.0), (2.35, 1.6, 1.15, 70.0), (1.4, 0.1, 1.15, 140.0), (1.4, 1.1, 2.55, 30.0)] {
         o.extend(mango(cfg, &q(x, y, z, rot(8.0, 6.0, a)), 0.98)); // a pyramid

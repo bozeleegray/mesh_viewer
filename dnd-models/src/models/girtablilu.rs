@@ -21,11 +21,11 @@ use crate::geom::smoothstep;
 use crate::geom::v;
 use crate::kits::common;
 use crate::kits::monster::human::fist_ops;
-use crate::kits::monster::human::two_bone;
+use crate::kits::place::two_bone;
 use crate::kits::monster::loft::Loft;
 use crate::kits::monster::loft::cord as loft_cord;
 use crate::kits::monster::loft::lock;
-use crate::kits::monster::loft::muscle;
+use crate::kits::loft::muscle;
 use crate::kits::parts::Drum;
 use crate::kits::place;
 use crate::mesh::no_specks;
@@ -528,8 +528,8 @@ fn torso_ops(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>, (V3, V3, V3, V3))
     d.push(sub(Cone(t(0.0, 3.1, 1.6), t(0.0, 2.95, -5.6), 0.2, 0.2), 0.3));
     d.push(sub(Cone(t(0.0, -3.3, 2.0), t(0.0, -2.9, -6.0), 0.32, 0.32), 0.45));
     // arms
-    let [el, wl] = two_bone(sl, grip - (grip - sl).unit() * 0.9, 5.4, 5.0, v(0.7, 0.2, -0.8));
-    let [er, wr] = two_bone(sr, hand - AIM * 0.9 + RIGHT * 0.3, 5.3, 5.0, v(-1.0, 0.1, 0.55));
+    let (el, wl) = two_bone(sl, grip - (grip - sl).unit() * 0.9, 5.4, 5.0, v(0.7, 0.2, -0.8));
+    let (er, wr) = two_bone(sr, hand - AIM * 0.9 + RIGHT * 0.3, 5.3, 5.0, v(-1.0, 0.1, 0.55));
     let mut arms: Vec<Op> = Vec::new();
     for (sh, e, w) in [(sl, el, wl), (sr, er, wr)] {
         let (f, g) = ((e - sh).unit(), (w - e).unit());

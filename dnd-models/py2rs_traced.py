@@ -82,7 +82,7 @@ KIT = {  # (module, name): (path below crate::, parameters in the order of Rust)
     ("canine", "_smoothstep"): ("geom::smoothstep", "e0:F e1:F x:F"),
     **{(m, "cord"): ("kits::monster::loft::cord", "pts:LV rs:LF") for m in ("loft", "tsuchigumo")},
     ("loft", "lock"): ("kits::monster::loft::lock", "cfg p0:V d0:V L:F w:F side:V bend:V t:F=0.34 n:I=11 wob:F=0.1"),
-    ("loft", "muscle"): ("kits::monster::loft::muscle", "a:V b:V ra:F rb:F k0:F=0.5"),
+    ("loft", "muscle"): ("kits::loft::muscle", "a:V b:V ra:F rb:F k0:F=0.5"),
     ("loft", "no_specks"): ("mesh::no_specks", "m:ref n:I=60", "Result"),
     **{(m, "_limb"): ("kits::limbs::limb", "pts:LV rs:LF n:I=6") for m in ("rusalka", "thunderbird", "sobek", "apep")},
     **{(m, "_limb"): ("kits::limbs::limb", "pts:LV rs:LF n:I=5") for m in ("nemean_lion", "giant_centipede", "giant_snake")},

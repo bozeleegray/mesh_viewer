@@ -314,6 +314,13 @@ impl Plate {
             round: 0.05,
         }
     }
+    /// All at once, in the order of `Plate` in `detailed/arms.py`; None: edge as thick as the plate, every edge sharp.
+    #[allow(clippy::too_many_arguments)]
+    pub fn shaped(c: V3, u: V3, w: V3, pts: &[[f64; 2]], t: f64, edge: Option<f64>, bevel: f64, sharp: Option<&[bool]>, round: f64) -> Plate {
+        let pts: Vec<(f64, f64)> = pts.iter().map(|&[a, b]| (a, b)).collect();
+        let sharp = sharp.map_or(vec![true; pts.len()], <[bool]>::to_vec);
+        Plate::new(c, u, w, &pts, t).beveled(edge.unwrap_or(t), bevel, &sharp).rounded(round)
+    }
     pub fn beveled(self, edge: f64, bevel: f64, sharp: &[bool]) -> Plate {
         assert_eq!(sharp.len(), self.pts.len());
         Plate { edge, bevel, sharp: sharp.to_vec(), ..self }

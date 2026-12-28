@@ -20,7 +20,7 @@ fn stand() -> Local {
 /// Trunk: leans away from the weight of the fish.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(-2.0, 5.0, -4.0);
+    let m = b.r * rot(-2.0, 5.0, -4.0);
     Local(b.p(0.0, 0.0, 11.0) - m * v(0.0, 0.0, 11.0), m, 1.0)
 }
 
@@ -37,14 +37,14 @@ fn hold() -> (V3, V3) {
 /// Fish in its frame: x from the tail (0) to the snout (10), +y the belly, z across. `bend`: sag of the middle to +y.
 fn fish(cfg: &Cfg, l: &Local, bend: f64, scales: bool) -> Vec<Op> {
     let m = *l;
-    let s = m.2;
+    let s = m.s;
     let sag = move |x: f64| bend * (PI * (x / 10.0).clamp(0.0, 1.0)).sin();
     let least = cfg.pick(0.34, 0.52) / s;
     let deep = move |x: f64| least.max(interp(x, &[(-1.4, 0.62), (0.0, 0.5), (1.4, 0.6), (3.0, 1.15), (4.6, 1.62), (6.4, 1.8), (7.8, 1.6), (9.0, 1.1), (10.0, 0.5)]));
     let thick = move |x: f64| least.max(interp(x, &[(-1.4, 0.42), (1.4, 0.48), (3.0, 0.75), (4.6, 1.0), (6.6, 1.1), (8.0, 1.0), (9.0, 0.78), (10.0, 0.4)]));
     let relief = if scales && !cfg.fdm { 0.07 } else { 0.0 };
     let body = move |p: V3| {
-        let q = m.1.inv(p - m.0) / s;
+        let q = m.r.inv(p - m.c) / s;
         let (x, y, z) = (q[0], q[1] - sag(q[0]), q[2]);
         let r = y.hypot(z);
         let edge = if r < 1e-6 { thick(x) } else { r / (y / deep(x)).hypot(z / thick(x)) };
@@ -62,7 +62,7 @@ fn fish(cfg: &Cfg, l: &Local, bend: f64, scales: bool) -> Vec<Op> {
     let groove = cfg.pick(0.09, 0.05);
     let blunt = cfg.pick(0.5, 1.1);
     let tail = move |p: V3| {
-        let q = m.1.inv(p - m.0) / s;
+        let q = m.r.inv(p - m.c) / s;
         let u = -1.0 - q[0]; // away from the body
         let w = least.max(0.45) + 0.78 * u.max(0.0);
         let notch = u - 1.75 - 0.5 * q[1].abs();
@@ -126,7 +126,7 @@ fn stall(cfg: &Cfg) -> Vec<Op> {
         let turn = rot(rng.uniform(0.0, 60.0), rng.uniform(0.0, 60.0), rng.uniform(0.0, 90.0));
         let e = cfg.pick(0.38, 0.72) * rng.uniform(0.8, 1.2);
         if (x + 3.9).hypot(y - 0.2) > 1.6 && (x + 0.9).hypot(y + 1.3) > 1.7 {
-            o.push(add(Cuboid(l.p(x, y, 0.38), v(e, e * 0.8, e * 0.8), 0.06, l.1 * turn), 0.03));
+            o.push(add(Cuboid(l.p(x, y, 0.38), v(e, e * 0.8, e * 0.8), 0.06, l.r * turn), 0.03));
         }
     }
     for (x, y, len) in [(-1.6, -2.65, 1.5), (1.0, -2.68, 2.3), (4.2, -2.6, 1.2)] {
@@ -134,10 +134,10 @@ fn stall(cfg: &Cfg) -> Vec<Op> {
     }
     // small fish side by side, noses to the customers
     for (x, y, turn) in [(cfg.pick(1.75, 1.5), 0.8, -86.0), (3.55, 0.7, -91.0)] {
-        let f = Local(l.p(x, y, 0.82), l.1 * rot(0.0, 0.0, turn), cfg.pick(0.44, 0.55));
+        let f = Local(l.p(x, y, 0.82), l.r * rot(0.0, 0.0, turn), cfg.pick(0.44, 0.55));
         o.extend(fish(cfg, &f, 0.35, false));
     }
-    o.extend(crab(cfg, &Local(l.p(-0.85, -1.35, 0.95), l.1 * rot(0.0, 0.0, -22.0), 1.0)));
+    o.extend(crab(cfg, &Local(l.p(-0.85, -1.35, 0.95), l.r * rot(0.0, 0.0, -22.0), 1.0)));
     o
 }
 
@@ -288,7 +288,7 @@ fn crate_of_oysters(cfg: &Cfg) -> Vec<Op> {
     let mut rng = Rng::new(35);
     for (x, y, z) in [(-1.6, -0.9, 2.45), (0.0, -1.0, 2.5), (1.6, -0.8, 2.45), (-1.5, 0.8, 2.5), (0.1, 0.9, 2.5), (1.6, 0.8, 2.45), (-0.7, 0.0, 3.1), (0.8, 0.1, 3.05)] {
         let m = rot(rng.uniform(-22.0, 22.0), rng.uniform(-22.0, 22.0), rng.uniform(0.0, 360.0));
-        let s = Local(l.p(x, y, z), l.1 * m, 1.0);
+        let s = Local(l.p(x, y, z), l.r * m, 1.0);
         for (k, u) in [(0.0, 1.0), (0.24, 0.78), (0.44, 0.52)] {
             // the shell grows in layers
             o.push(add(s.ell([-0.3 * k, 0.0, k], [1.12 * u, 0.85 * u, t]), 0.04));
@@ -338,18 +338,18 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     };
     let half = |z: f64| interp(z, &[(3.0, 3.1), (8.0, 2.7), (11.4, 2.0)]);
     let front = Func(move |p: V3| {
-        let q = b.1.inv(p - b.0);
+        let q = b.r.inv(p - b.c);
         (q[0].abs() - half(q[2])).max(q[1] + 0.8)
-    }, b.0 - v(6.0, 6.0, 0.0), b.0 + v(6.0, 6.0, 13.0));
+    }, b.c - v(6.0, 6.0, 0.0), b.c + v(6.0, 6.0, 13.0));
     let bib = Gown {
         rows: vec![[10.8, 2.65, 2.25, 0.0, 0.0], [11.8, 2.65, 2.4, 0.0, 0.0], [13.5, 3.0, 2.95, 0.0, 0.0], [14.6, 3.0, 2.75, 0.0, 0.0], [15.3, 2.9, 2.3, 0.0, 0.0]],
         folds: |_, _| 0.0,
         frame: t,
     };
     let top = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         (q[0].abs() - interp(q[2], &[(11.0, 2.0), (15.3, 1.55)])).max(q[1] + 0.8)
-    }, t.0 - v(6.0, 6.0, 0.0), t.0 + v(6.0, 6.0, 17.0));
+    }, t.c - v(6.0, 6.0, 0.0), t.c + v(6.0, 6.0, 17.0));
     let edge = bib.line(&[(-31.0, 15.05), (0.0, 15.1), (31.0, 15.05)], 0.0);
     let lower: Vec<V3> = linspace(-45.0, 45.0, 13).map(|a| apron.on(a, 3.15, 0.0).0).collect();
     let string = bib.band(-180.0, 180.0, 11.3, 0.0, cfg.pick(0.34, 0.48));
@@ -419,13 +419,13 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     let th = cfg.pick(0.34, 0.56);
     let point = cfg.pick(0.45, 0.0);
     let blade = move |p: V3| {
-        let q = k.1.inv(p - k.0);
+        let q = k.r.inv(p - k.c);
         // back of the blade straight on +x, the edge curving up to the point
         let edge = interp(q[2], &[(0.0, -0.75), (2.6, -0.85), (3.8, -0.45), (4.8, point)]);
         let d = smax((edge - q[0]) * 0.85, q[0] - 0.6, 0.08);
         smax(smax(d, q[2] - 4.8, 0.1), -0.3 - q[2], 0.05).max(q[1].abs() - th)
     };
-    o.push(add(Func(blade, k.0 - V3::splat(5.2), k.0 + V3::splat(5.2)), 0.05));
+    o.push(add(Func(blade, k.c - V3::splat(5.2), k.c + V3::splat(5.2)), 0.05));
     o.push(add(Cone(k.p(-0.75, 0.0, 0.0), k.p(0.6, 0.0, 0.0), cfg.pick(0.45, 0.55), cfg.pick(0.45, 0.55)), 0.05));
     o
 }
@@ -470,14 +470,14 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     };
     let m = l;
     let cloth = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let r = v(q[0] / 2.05, (q[1] - 0.2) / 2.22, (q[2] - 0.4) / 2.2).len();
         let a = q[0].atan2(0.12 - q[1]);
         let low = 0.55 + 0.75 * a.cos();
         let crease = if q[2] < 2.2 { 0.07 * (9.0 * a + 3.0 * q[2]).sin() } else { 0.07 * (3.0 * q[0] + q[1]).sin() };
-        smax((r - 1.0) * 1.9 + crease, (low - q[2]) * 0.8, 0.1) * m.2 * 0.85
+        smax((r - 1.0) * 1.9 + crease, (low - q[2]) * 0.8, 0.1) * m.s * 0.85
     };
-    o.push(add(Func(cloth, l.0 - V3::splat(3.0), l.0 + V3::splat(3.1)), 0.04));
+    o.push(add(Func(cloth, l.c - V3::splat(3.0), l.c + V3::splat(3.1)), 0.04));
     o.push(add(l.tube(&ring(1.98, 0.05), &[cfg.pick(0.34, 0.46)]), 0.06));
     o.push(add(l.tube(&ring(2.0, 0.5), &[cfg.pick(0.32, 0.44)]), 0.06));
     o.push(add(l.ell([0.0, -2.1, 1.65], [0.62, 0.5, 0.55]), 0.06));

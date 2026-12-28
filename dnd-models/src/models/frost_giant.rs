@@ -16,7 +16,7 @@ use crate::kits::common::gradient;
 use crate::kits::common::grounded;
 use crate::figure;
 use crate::kits::fur::first_hit;
-use crate::kits::monster;
+use crate::kits::prims::Plate;
 use crate::kits::undead::spline;
 use crate::noise::Noise2;
 use crate::sdf::Cuboid;
@@ -430,7 +430,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let pts = poly.iter().map(|[u, vv]| [*u, vv * (if sg > 0.0 { 1.0 } else { 0.92 })]).collect::<Vec<_>>();
         let vvv = bd * sg;
         f.add(
-            monster::arms::Plate::new(hc, ax, vvv, &pts, cfg.pick(1.35, 1.7), Some(cfg.pick(0.42, 1.1)), 2.1, Some(&mask), 0.08),
+            Plate::shaped(hc, ax, vvv, &pts, cfg.pick(1.35, 1.7), Some(cfg.pick(0.42, 1.1)), 2.1, Some(&mask), 0.08),
             0.12,
         );
         if !fdm {

@@ -6,7 +6,7 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{basis, interp, linspace, rot, smoothstep, v, Pair, M3, V3};
 use crate::kits::biped::{rays_points, rope_ops};
 use crate::kits::common::{arange, grain};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::monster::lizardfolk::{self, scale_pass, Regions, Scute, Spine};
 use crate::kits::monster::num::arclen;
 use crate::kits::{claws, ghoul};
@@ -210,7 +210,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         zz(-8.5, 4.6, 0.95),
         zz(-9.0, 1.6, 0.9),
     ];
-    let tail_pts = catmull(&tail_ctrl, 6);
+    let tail_pts = spline(&tail_ctrl, 6);
     let n = tail_pts.len();
     let tr =
         (0..n).map(|i| (1.95 * (1.0 - i as f64 / (n as f64 - 1.0)).powf(0.95)).max(cfg.r_haft(0.0) + 0.12)).collect::<Vec<_>>();

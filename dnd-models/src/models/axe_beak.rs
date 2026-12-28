@@ -16,7 +16,7 @@ use crate::kits::common;
 use crate::kits::human::Pchip;
 use crate::kits::monster::loft::Loft;
 use crate::kits::monster::loft::cord;
-use crate::kits::monster::loft::muscle;
+use crate::kits::loft::muscle;
 use crate::kits::monster::roc;
 use crate::kits::monster::yokai::finish;
 use crate::kits::monster::yokai::ground;

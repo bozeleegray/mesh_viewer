@@ -5,7 +5,7 @@ use crate::geom::{M3, Pair, UP, V3, frame, linspace, rot, v};
 use crate::kits::common::grain;
 use crate::kits::human::grad;
 use crate::kits::monster::frog::{along, spindle, web};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::prims::Disc;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -270,7 +270,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         v(-2.05, -10.45, hh + 1.55),
         v(-2.2, -10.1, hh + 1.25),
     ];
-    let path = catmull(&tp, 7);
+    let path = spline(&tp, 7);
     let n = path.len();
     let uw = v(-0.3, -1.0, 0.0).unit().cross(UP).unit(); // width direction, normal to the arc
     let tht = cfg.pick(0.55, 0.62);
@@ -384,7 +384,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let p1 = v(root2[0] + 0.15 * lean[0], root2[1] + 0.15 * lean[1], hh + 0.45 * ht);
         let p2 = v(root2[0] + 0.5 * lean[0], root2[1] + 0.5 * lean[1], hh + 0.8 * ht);
         let p3 = v(root2[0] + lean[0], root2[1] + lean[1], hh + ht - droop);
-        let pts = catmull(&[p0, p1, p2, p3], 18);
+        let pts = spline(&[p0, p1, p2, p3], 18);
         let m = pts.len() - 1;
         let hw = (0..m + 1)
             .map(|i| {
@@ -409,7 +409,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             v(x + 0.25 * lean[0], y + 0.25 * lean[1], hh + 0.5 * (hb - hh)),
             v(x + lean[0], y + lean[1], hb),
         ];
-        let pts = catmull(&p, 6);
+        let pts = spline(&p, 6);
         chain(&mut ops, &pts, rs + 0.05, rs, 0.05);
         let ax = (pts[pts.len() - 1] - pts[pts.len() - 3]).unit();
         let h_bot = pts[pts.len() - 1];

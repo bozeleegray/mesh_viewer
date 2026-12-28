@@ -20,7 +20,7 @@ fn stand() -> Local {
 /// Trunk: upright, a little forward on the stride.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(3.0, 0.0, 0.0);
+    let m = b.r * rot(3.0, 0.0, 0.0);
     Local(b.p(0.0, 0.0, 11.0) - m * v(0.0, 0.0, 11.0), m, 1.0)
 }
 
@@ -127,8 +127,8 @@ fn satchel(cfg: &Cfg) -> Vec<Op> {
     let b = stand();
     let c = b.p(3.6, 0.8, 6.9);
     let mut o = vec![
-        add(Cuboid(c, v(1.35, 1.0, 1.25), 0.35, b.1 * rot(0.0, 0.0, 12.0)), 0.1),
-        add(Cuboid(c + UP * 1.3, v(1.35, 1.0, 0.25), 0.15, b.1 * rot(0.0, 0.0, 12.0)), 0.08), // flap
+        add(Cuboid(c, v(1.35, 1.0, 1.25), 0.35, b.r * rot(0.0, 0.0, 12.0)), 0.1),
+        add(Cuboid(c + UP * 1.3, v(1.35, 1.0, 0.25), 0.15, b.r * rot(0.0, 0.0, 12.0)), 0.08), // flap
     ];
     let strap = curve(&[c + UP * 1.2 + b.dir(0.0, 0.8, 0.0), b.p(0.5, 0.0, 14.4), b.p(-1.8, -0.5, 14.5)], &[cfg.pick(0.26, 0.36), 0.26, 0.26]);
     o.push(add(strap, 0.05));
@@ -161,14 +161,14 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     };
     let m = l;
     let cloth = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let r = v(q[0] / 2.05, (q[1] - 0.2) / 2.22, (q[2] - 0.4) / 2.2).len();
         let a = q[0].atan2(0.12 - q[1]);
         let low = 0.55 + 0.75 * a.cos();
         let crease = if q[2] < 2.2 { 0.06 * (9.0 * a + 3.0 * q[2]).sin() } else { 0.06 * (3.0 * q[0] + q[1]).sin() };
-        smax((r - 1.0) * 1.9 + crease, (low - q[2]) * 0.8, 0.1) * m.2 * 0.85
+        smax((r - 1.0) * 1.9 + crease, (low - q[2]) * 0.8, 0.1) * m.s * 0.85
     };
-    o.push(add(Func(cloth, l.0 - V3::splat(3.0), l.0 + V3::splat(3.1)), 0.04));
+    o.push(add(Func(cloth, l.c - V3::splat(3.0), l.c + V3::splat(3.1)), 0.04));
     o.push(add(l.tube(&ring(2.0, 0.1), &[cfg.pick(0.32, 0.42)]), 0.06));
     // knot under the chin with two ends hanging
     o.push(add(l.ell([0.0, -2.1, 1.6], [0.6, 0.5, 0.5]), 0.06));

@@ -3,7 +3,7 @@ use crate::Cfg;
 use crate::geom::{M3, V3, interp, linspace, v};
 use crate::kits::monster::num::arclen;
 use crate::kits::monster::sheet::Slab;
-use crate::kits::monster::{kobold, membrane};
+use crate::kits::parts;
 use crate::kits::place::frame;
 use crate::kits::snake::ProfileLimb;
 use crate::kits::undead::spline;
@@ -37,8 +37,8 @@ pub fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim 
     let e = (b - a) / l;
     let fr = perp(front, e);
     let sd = e.cross(fr);
-    let size = kobold::catmull(&prof.iter().map(|r| v(r[0], r[1], r[2])).collect::<Vec<_>>(), 6);
-    let shift = kobold::catmull(&prof.iter().map(|r| v(r[0], r[3], 0.0)).collect::<Vec<_>>(), 6);
+    let size = spline(&prof.iter().map(|r| v(r[0], r[1], r[2])).collect::<Vec<_>>(), 6);
+    let shift = spline(&prof.iter().map(|r| v(r[0], r[3], 0.0)).collect::<Vec<_>>(), 6);
     let col = |rows: &[V3], i: usize, lo: f64| rows.iter().map(|r| r[i].max(lo)).collect::<Vec<_>>();
     let ts = col(&size, 0, f64::NEG_INFINITY);
     let (ww, dd, oo) = (col(&size, 1, rmin), col(&size, 2, rmin), col(&shift, 1, f64::NEG_INFINITY));
@@ -229,12 +229,12 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
         let dend = (q[q.len() - 1] - q[q.len() - 3]).unit();
         let hook = perp(v(0.0, 1.0, -0.3), dend);
         bones.push(claw(cfg, q[q.len() - 1], dend, dend.cross(hook).unit(), r1 * 0.95, 0.6, 55.0));
-        digits.push(membrane::polyline(&q));
+        digits.push(parts::polyline(&q));
     }
     let mut mem = Vec::new();
     let pro = Panel::new(
-        membrane::polyline(&[sh, wr]),
-        membrane::polyline(&[sh, el + (wr - el) * 0.2, wr]),
+        parts::polyline(&[sh, wr]),
+        parts::polyline(&[sh, el + (wr - el) * 0.2, wr]),
         t_mem,
         0.0,
         0.2,
@@ -251,7 +251,7 @@ pub fn wing(cfg: &Cfg, sx: f64, sh: V3, hip_anchor: V3) -> (Vec<Op>, Vec<Op>) {
     }
     let flank = z(0.5, 0.9, -2.2);
     let arm = [vec![sh, el, wr], linspace(0.1, 1.0, 6).map(|u| digits[digits.len() - 1](u)).collect::<Vec<_>>()].concat();
-    let plag = Panel::new(membrane::polyline(&arm), membrane::polyline(&[sh, flank, hip_anchor]), t_mem, 0.18, 0.55, hint, false);
+    let plag = Panel::new(parts::polyline(&arm), parts::polyline(&[sh, flank, hip_anchor]), t_mem, 0.18, 0.55, hint, false);
     mem.extend(plag.ops_hem((14, 6), hem));
     if !cfg.fdm {
         // tension ridges radiating from the wrist, on alternating faces

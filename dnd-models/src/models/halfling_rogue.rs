@@ -4,7 +4,7 @@
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, V3, basis, linspace, modulo, v};
 use crate::kits::common::arange;
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::monster::human::dagger_ops;
 use crate::kits::outfit::Tufts;
 use crate::kits::place::Union;
@@ -534,7 +534,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 [-0.5 * wb * 0.9, 0.25],
             ];
             // leaf blade lying flat
-            f.add(Plate::new(base_c + nrm * tp * 0.45, u, ttt, &leaf, tp, None, 0.0, None, 0.05), 0.03);
+            f.add(Plate::shaped(base_c + nrm * tp * 0.45, u, ttt, &leaf, tp, None, 0.0, None, 0.05), 0.03);
         }
     }
     // belt, buckle, three pouches

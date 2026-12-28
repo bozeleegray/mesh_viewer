@@ -6,7 +6,7 @@ use crate::sdf::FAR;
 use crate::geom::M3;
 use crate::geom::{linspace, v, V3};
 use crate::kits::monster::num::{gradient, units};
-use crate::sdf::{Ellipsoid, Prim};
+use crate::sdf::Prim;
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -151,13 +151,6 @@ impl Prim for Loft {
 pub fn cord(pts: &[V3], rs: &[f64]) -> Loft {
     let rows: Vec<[f64; 6]> = pts.iter().zip(rs).map(|(p, &a)| [p[0], p[1], p[2], a, a, a]).collect();
     Loft::new(&rows, None, 2 * rows.len()).cap(1.0)
-}
-
-/// Muscle belly between two points: an ellipsoid along a-b, ra wide and rb deep.
-pub fn muscle(a: V3, b: V3, ra: f64, rb: f64, k0: f64) -> Ellipsoid {
-    let w = (b - a).unit();
-    let s = (v(1.0, 0.0, 0.0) - w * w[0]).unit();
-    Ellipsoid((a + b) / 2.0, v(ra, rb, (b - a).len() * k0), M3([s, w.cross(s), w]))
 }
 
 /// A lock of hair: a flat blade from p0 leaving along d0 and falling toward `bend`, l long, w its half width near the

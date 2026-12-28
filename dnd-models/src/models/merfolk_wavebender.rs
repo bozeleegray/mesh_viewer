@@ -7,7 +7,7 @@ use crate::kits::common::grain;
 use crate::kits::human::Pchip;
 use crate::kits::limbs::limb;
 use crate::kits::monster::imp::Panel;
-use crate::kits::monster::membrane::polyline;
+use crate::kits::parts::polyline;
 use crate::kits::monster::num::{Cells, arclen, gradient};
 use crate::kits::robed;
 use crate::kits::undead::spline;

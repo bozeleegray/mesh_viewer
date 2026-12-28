@@ -3,7 +3,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, Pair, UP, V3, linspace, modulo, rot, v};
 use crate::kits::common::{arange, grain};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::parts::{Panel, membrane, polyline};
 use crate::kits::{claws, ghoul};
 use crate::mesh::largest;
@@ -326,7 +326,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // fins: spine, forearms, calves
     let ft = cfg.pick(0.55, 1.0);
     let mut ops = Vec::new();
-    let back = catmull(&[p0 - b_p * 1.25, p1 - b * 1.05, p2 - b * 1.15, p3 - b * 0.95, p4 - b * 0.7 + u * 0.1], 5);
+    let back = spline(&[p0 - b_p * 1.25, p1 - b * 1.05, p2 - b * 1.15, p3 - b * 0.95, p4 - b * 0.7 + u * 0.1], 5);
     ops.push(add(Tube::new(&back, &vec![cfg.pick(0.34, 0.5); back.len()], false), 0.25));
     let ix = linspace(1.0, back.len() as f64 - 2.0, 8).map(|q| q.round_ties_even() as usize);
     let (mut roots, mut tips) = (Vec::new(), Vec::new());
@@ -499,14 +499,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // its rope sags from the hip down to the mesh, with a cork on it
     let q0 = p0 - b_p * 1.5 - xa * 1.2;
-    let rp = catmull(&[q0, vv(-1.9, 5.7, 6.0), vv(-1.8, 6.3, 4.9), deck(-1.2, 6.4, 0.1)], 6);
+    let rp = spline(&[q0, vv(-1.9, 5.7, 6.0), vv(-1.8, 6.3, 4.9), deck(-1.2, 6.4, 0.1)], 6);
     ops.push(add(Tube::new(&rp, &vec![cfg.pick(0.32, 0.5); rp.len()], false), 0.08));
     ops.push(add(Ellipsoid(rp[8], v(0.6, 0.6, 0.45), ghoul::frame(rp[9] - rp[7], xa)), 0.05));
     f.apply_ops(&ops);
     let mut kelp = Vec::new();
     let kt = cfg.pick(0.3, 0.5);
     let mut blade = |pts: &[V3], w: f64| {
-        let c = catmull(&pts.iter().copied().map(|p| p).collect::<Vec<_>>(), 6);
+        let c = spline(&pts.iter().copied().map(|p| p).collect::<Vec<_>>(), 6);
         for i in 0..c.len() - 1 {
             let t = i as f64 / (c.len() as f64 - 1.0);
             let d = (c[i + 1] - c[i]).unit();

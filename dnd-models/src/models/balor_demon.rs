@@ -6,8 +6,8 @@ use crate::geom::{M3, Pair, V3, interp, linspace, rot, v};
 use crate::kits::arthro::spike;
 use crate::kits::common::tube_chunks;
 use crate::kits::fiend;
-use crate::kits::monster::kobold::catmull;
-use crate::kits::monster::membrane::bezier;
+use crate::kits::undead::spline;
+use crate::kits::parts::bezier;
 use crate::kits::parts::{self, Panel, membrane, polyline};
 use crate::mesh::largest;
 use crate::noise::Noise3;
@@ -232,7 +232,7 @@ fn head(cfg: &Cfg, ops: &mut Vec<Op>, cc: V3, a: V3, up: V3, s: f64) {
                 ops.push(add(c, 0.25));
             }
         }
-        let hh = catmull(
+        let hh = spline(
             &[
                 qq(sg * 1.7, -0.6, 2.0),
                 qq(sg * 3.9, -0.9, 3.3),

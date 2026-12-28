@@ -27,7 +27,7 @@ fn trunk() -> Local {
 }
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(0.0, -1.1, 11.4), t.1 * rot(9.0, 0.0, 0.0), 1.18)
+    Local(t.p(0.0, -1.1, 11.4), t.r * rot(9.0, 0.0, 0.0), 1.18)
 }
 fn hammer() -> Local {
     Local(on(0.0, HAMMER, 0.0), rot(0.0, 0.0, 0.0), 1.0)
@@ -276,13 +276,13 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     let c = l;
     let (lo, hi) = {
         let e = V3::splat(3.6);
-        (l.0 - e, l.0 + e)
+        (l.c - e, l.c + e)
     };
     let edge = Func(
         move |p: V3| {
-            let q = c.1.inv(p - c.0) / c.2;
+            let q = c.r.inv(p - c.c) / c.s;
             // lower edge swings up beside the nose
-            (smax(-0.75 + 0.32 * (2.1 * q[0]).cos() - q[2], q[1] + 0.1, 0.1)).max(q[2] - 1.6) * c.2 * 0.85
+            (smax(-0.75 + 0.32 * (2.1 * q[0]).cos() - q[2], q[1] + 0.1, 0.1)).max(q[2] - 1.6) * c.s * 0.85
         },
         lo,
         hi,
@@ -309,7 +309,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     }
     o.push(add(l.cone([0.0, -2.35, 0.75], [0.0, -2.62, -0.3], 0.3, 0.36), 0.12)); // nasal
     // helmet: bowl, brow band with rivets, ridge, neck guard
-    let above = Func(move |p: V3| (1.0 - l.1.inv(p - l.0)[2] / l.2) * l.2, lo, hi + V3::splat(1.0));
+    let above = Func(move |p: V3| (1.0 - l.r.inv(p - l.c)[2] / l.s) * l.s, lo, hi + V3::splat(1.0));
     o.push(add(Clip(l.ell([0.0, 0.2, 1.0], [2.4, 2.65, 2.25]), above, 0.1), 0.03));
     let band = |a: f64, r: f64| l.p(2.4 * r * a.sin(), 0.2 - 2.65 * r * a.cos(), 1.05 + 0.1 * a.cos());
     let ring: Vec<V3> = linspace(0.0, std::f64::consts::TAU, 41).map(|a| band(a, 1.0)).collect();
@@ -338,7 +338,7 @@ fn beard(cfg: &Cfg) -> Vec<Op> {
     let (l, t) = (head_frame(), trunk());
     let mut o = vec![
         add(l.ell([0.0, -1.6, -2.0], [1.75, 1.0, 0.95]), 0.15),
-        add(union![1.0; Ellipsoid(mix(l.p(0.0, -1.9, -2.6), t.p(0.0, -3.4, 6.6), 0.4), v(2.1, 1.1, 1.9), rot(0.0, 0.0, 0.0)), Ellipsoid(t.p(0.0, -3.5, 5.4), v(2.15, 0.95, 2.6), t.1)], 0.3),
+        add(union![1.0; Ellipsoid(mix(l.p(0.0, -1.9, -2.6), t.p(0.0, -3.4, 6.6), 0.4), v(2.1, 1.1, 1.9), rot(0.0, 0.0, 0.0)), Ellipsoid(t.p(0.0, -3.5, 5.4), v(2.15, 0.95, 2.6), t.r)], 0.3),
     ];
     // strands: from the jaw to the root of the braid on their side
     let n = if cfg.fdm { 6 } else { 12 };
@@ -483,7 +483,7 @@ fn candles(cfg: &Cfg) -> Vec<Op> {
     let c = l.p(0.0, 0.2, 1.0);
     for (a, low) in [(-55.0, 0.35), (38.0, 0.75), (115.0, 0.3), (-140.0, 0.45)] {
         let (n, k) = f64::to_radians(a).sin_cos();
-        let p: Vec<V3> = [(0.25, 1.0), (0.65, 0.95), (1.0, low)].iter().filter_map(|&(q, z)| onto(c, l.1 * v(q * n, -q * k, z))).collect();
+        let p: Vec<V3> = [(0.25, 1.0), (0.65, 0.95), (1.0, low)].iter().filter_map(|&(q, z)| onto(c, l.r * v(q * n, -q * k, z))).collect();
         if p.len() == 3 {
             o.extend(wax(cfg, &p, 0.32));
         }

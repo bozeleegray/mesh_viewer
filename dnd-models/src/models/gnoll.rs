@@ -10,7 +10,7 @@ use crate::kits::fur::Cap;
 use crate::kits::fur::fur_pass;
 use crate::kits::garb::Drape;
 use crate::kits::gnoll::{grip_hand, lean_arm_ops, raised_claw_hand};
-use crate::kits::monster::arms::Plate;
+use crate::kits::prims::Plate;
 use crate::kits::monster::bugbear::{self as bug};
 use crate::kits::monster::canine;
 use crate::kits::parts::polyline;
@@ -174,7 +174,7 @@ fn barbed_spear(cfg: &Cfg, f: &mut Field, bb: V3, ax: V3, flat: V3, length: f64,
     ];
     let t = cfg.pick(0.95, 1.15);
     f.add(
-        Plate::new(
+        Plate::shaped(
             tt + ax * 0.2,
             ax,
             wd,

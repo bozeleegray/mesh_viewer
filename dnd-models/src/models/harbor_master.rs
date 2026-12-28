@@ -120,7 +120,7 @@ fn stand() -> Local {
 /// Trunk: leans after the ship, right shoulder forward.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(5.0, -5.0, 0.0);
+    let m = b.r * rot(5.0, -5.0, 0.0);
     Local(b.p(0.0, 0.1, 9.0) - m * v(0.0, 0.0, 9.0), m, 1.0)
 }
 
@@ -139,14 +139,14 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     };
     let half = |z: f64| interp(z, &[(3.0, 1.9), (6.5, 1.35), (9.7, 0.35)]);
     let slit = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         smax(((q[0] - 0.15).abs() - half(q[2])) * 0.9, (q[1] + 0.35).max(q[2] - 9.8).max(2.4 - q[2]), 0.15)
-    }, t.0 - v(4.5, 6.0, 0.0), t.0 + v(4.5, 3.0, 11.0));
+    }, t.c - v(4.5, 6.0, 0.0), t.c + v(4.5, 3.0, 11.0));
     let hem = coat.band(32.0, 322.0, 3.45, 0.0, cfg.pick(0.36, 0.5));
     let edge = |s: f64| -> Tube {
         let pts: Vec<(f64, f64)> = [3.6, 5.2, 6.8, 8.4, 9.9].iter().map(|&z| {
             // angle at which the cloth passes the opening
-            let a = linspace(0.0, 60.0, 121).find(|&a| (t.1.inv(coat.on(s * a, z, 0.0).0 - t.0)[0] - 0.15).abs() >= half(z) + 0.12).unwrap_or(35.0);
+            let a = linspace(0.0, 60.0, 121).find(|&a| (t.r.inv(coat.on(s * a, z, 0.0).0 - t.c)[0] - 0.15).abs() >= half(z) + 0.12).unwrap_or(35.0);
             (s * a, z)
         }).collect();
         curve(&coat.line(&pts, 0.0), &[cfg.pick(0.34, 0.5)])
@@ -281,7 +281,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
 
 fn head_frame() -> Local {
     let t = trunk();
-    Local(t.p(-0.15, -0.55, 19.9), stand().1 * rot(-5.0, -3.0, -20.0), 0.95)
+    Local(t.p(-0.15, -0.55, 19.9), stand().r * rot(-5.0, -3.0, -20.0), 0.95)
 }
 
 /// Her face: narrow jaw, small nose, brows drawn together, mouth wide open. Same size and origin as `folk::face`.
@@ -351,7 +351,7 @@ fn head(cfg: &Cfg) -> Vec<Op> {
         o.push(add(curve(&[k, k + v(-0.3, 0.5, s * 0.8), k + v(0.1, 0.45, s * 1.35), k + v(0.35, 0.2, s * 0.75), k], &[cfg.pick(0.32, 0.48)]), 0.06));
     }
     o.extend(hat(cfg, &l));
-    o.extend(gull(cfg, &Local(l.p(0.15, 0.2, 4.75), rot(0.0, 0.0, -48.0), cfg.pick(1.12, 1.2))));
+    o.extend(gull(cfg, &Local(l.p(0.15, 0.2, 4.75), rot(0.0, 0.0, -48.0), cfg.pick(1.12, 1.2)), true));
     o
 }
 
@@ -365,17 +365,17 @@ fn brim(x: f64) -> f64 {
 fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let m = *l;
     let flaps = move |p: V3| {
-        let q = m.1.inv(p - m.0) / m.2;
+        let q = m.r.inv(p - m.c) / m.s;
         let u = (q[0] / 4.0).abs().min(1.0);
         let lo = 1.2 + 0.45 * u * u;
         let hi = brim(q[0]);
         let t = ((q[2] - lo) / (hi - lo).max(0.3)).clamp(0.0, 1.0);
         let w = (0.45 + 1.95 * (1.0 - u.powf(2.4)).sqrt()) * (1.0 - 0.62 * t) + 0.12 * t;
         let d = smax(smax((q[1] - 0.15).abs() - w, (q[2] - hi) * 0.7, 0.2), (lo - q[2]) * 0.9, 0.2);
-        smax(d * 0.8, q[0].abs() - 4.0, 0.2) * m.2
+        smax(d * 0.8, q[0].abs() - 4.0, 0.2) * m.s
     };
     let e = V3::splat(5.2);
-    let mut o = vec![add(Func(flaps, l.0 - e, l.0 + e), 0.05)];
+    let mut o = vec![add(Func(flaps, l.c - e, l.c + e), 0.05)];
     // braid along the upper edge of both flaps
     for s in [-1.0, 1.0] {
         let p: Vec<[f64; 3]> = linspace(-3.75, 3.75, 15).map(|x| {
@@ -397,32 +397,6 @@ fn hat(cfg: &Cfg, l: &Local) -> Vec<Op> {
         }
     }
     o.push(add(l.tube(&[[-1.35, -1.75, 2.6], [-1.25, -2.02, 2.0], [-1.2, -2.2, 1.45]], &[cfg.pick(0.3, 0.45)]), 0.04));
-    o
-}
-
-/// Gull settled on the hat, head up, beak wide open. Origin at its feet, it faces -y.
-fn gull(cfg: &Cfg, l: &Local) -> Vec<Op> {
-    let mut o = vec![
-        add(union![0.5; l.ell_r([0.0, 0.1, 0.55], [1.1, 1.75, 1.0], rot(-10.0, 0.0, 0.0)), l.cone([0.0, -0.95, 0.95], [0.0, -1.3, 2.1], 0.72, 0.6)], 0.12),
-        add(l.ell([0.0, -1.45, 2.4], [0.68, 0.8, 0.66]), 0.12),
-        // tail
-        add(l.ell_r([0.0, 2.2, 0.75], [0.62, 1.1, cfg.pick(0.3, 0.45)], rot(8.0, 0.0, 0.0)), 0.15),
-        // beak
-        add(l.cone([0.0, -1.95, 2.55], [0.0, -3.0, 3.0], 0.36, cfg.pick(0.25, 0.42)), 0.06),
-        add(l.sphere([0.0, -3.08, 2.86], cfg.pick(0.24, 0.42)), 0.05),
-        add(l.cone([0.0, -1.95, 2.2], [0.0, -2.75, 1.85], 0.33, cfg.pick(0.25, 0.42)), 0.06),
-    ];
-    for s in [-1.0, 1.0] {
-        // folded wings, tips crossed over the tail
-        o.push(add(l.ell_r([s * 0.92, 0.35, 0.8], [0.42, 1.55, 0.72], rot(-6.0, 0.0, s * 9.0)), 0.06));
-        o.push(add(l.cone([s * 0.75, 1.2, 1.05], [s * 0.28, 2.9, 1.2], 0.42, cfg.pick(0.27, 0.45)), 0.08));
-        if !cfg.fdm {
-            for z in [0.45, 0.85] {
-                o.push(sub(l.tube(&[[s * 1.33, -0.2, z], [s * 1.36, 0.6, z + 0.05], [s * 1.05, 1.5, z + 0.25]], &[0.09]), 0.04));
-            }
-        }
-        o.push(add(l.sphere([s * 0.56, -1.72, 2.6], cfg.pick(0.17, 0.26)), 0.02));
-    }
     o
 }
 

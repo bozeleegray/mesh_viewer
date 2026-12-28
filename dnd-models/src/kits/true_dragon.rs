@@ -8,7 +8,7 @@ use crate::kits::common::{arange, arclen, gradient, tube_chunks};
 use crate::kits::dragon::{eyes, scale_pass, Trunk};
 use crate::kits::dragon_heads::{head, Color};
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
-use crate::kits::monster::membrane::{membrane_ops, polyline};
+use crate::kits::parts::{Panel, membrane, polyline};
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::sdf::{add, ops_bounds, Cone, Displace, Ellipsoid, Field, Op, Tube};
@@ -162,12 +162,21 @@ pub fn wing(cfg: &Cfg, sx: f64, h: f64) -> Vec<Op> {
         ops.extend(claw(cfg, dg(1.0), (dg(1.0) - dg(0.95)).unit(), v(0.0, 1.0, -0.3), 0.8, 0.32)); // finger-tip talon
     }
     // skin: shoulder to wrist, three panels between the fingers, and from the last finger to the flank and thigh
-    ops.extend(membrane_ops(polyline(&[sh, wr]), polyline(&[sh, el, wr]), t_mem, 12, 5, 0.0, 0.3, hint, true, 0.04));
+    ops.extend(membrane(
+        polyline(&[sh, wr]), polyline(&[sh, el, wr]),
+        Panel { t: t_mem, nu: 12, nv: 5, scallop: 0.0, sag: 0.3, hint, closed: true, ..Default::default() },
+    ));
     for (i, scallop, sag) in [(0, 0.14, 0.6), (1, 0.15, 0.7), (2, 0.15, 0.7)] {
-        ops.extend(membrane_ops(digit(i), digit(i + 1), t_mem, 18, 9, scallop, sag, hint, false, 0.04));
+        ops.extend(membrane(
+            digit(i), digit(i + 1),
+            Panel { t: t_mem, nu: 18, nv: 9, scallop, sag, hint, ..Default::default() },
+        ));
     }
     let flank = polyline(&[sh, z(2.6, 3.2, 17.0), z(3.0, 5.6, 12.6)]);
-    ops.extend(membrane_ops(polyline(&[sh, el, wr, tips[3]]), flank, t_mem, 22, 10, 0.12, 0.8, hint, false, 0.04));
+    ops.extend(membrane(
+        polyline(&[sh, el, wr, tips[3]]), flank,
+        Panel { t: t_mem, nu: 22, nv: 10, scallop: 0.12, sag: 0.8, hint, ..Default::default() },
+    ));
     // fold creases: soft ridges radiating from the wrist, midway between the fingers (on the back face)
     let n = (tips[1] - wr).cross(tips[2] - wr);
     let n = if n.dot(hint) > 0.0 { n.unit() } else { -n.unit() };

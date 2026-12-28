@@ -22,7 +22,7 @@ use crate::kits::monster::loft::Loft;
 use crate::kits::monster::loft::cord as lcord;
 use crate::kits::monster::loft::curve3;
 use crate::kits::monster::loft::lock;
-use crate::kits::monster::loft::muscle;
+use crate::kits::loft::muscle;
 use crate::mesh::no_specks;
 use crate::noise::Noise3;
 use crate::rng::Rng;

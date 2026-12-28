@@ -145,7 +145,7 @@ fn stand() -> Local {
 /// Trunk: chest out, shoulders back.
 fn trunk() -> Local {
     let b = stand();
-    let m = b.1 * rot(-4.0, 0.0, 0.0);
+    let m = b.r * rot(-4.0, 0.0, 0.0);
     Local(b.p(0.0, 0.0, 10.8) - m * v(0.0, 0.0, 10.8), m, 1.0)
 }
 
@@ -187,7 +187,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     let (lo, hi) = vest.bbox();
     let u = vest.clone();
     let cut = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         let neck = (q[2] - 14.6) * 0.38 - q[0].abs();
         let hem = 10.95 + 0.28 * (q[0].abs() - 0.45).abs() - q[2];
         smax(u.at(p), (if q[1] < 0.6 { neck * 0.9 } else { -1.0 }).max(hem * 0.9), 0.06)
@@ -222,7 +222,7 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     let (lap, slit) = (cfg.pick(0.24, 0.32), cfg.pick(9.0, 0.6)); // relief of the lapels, depth of the vent
     let u = coat.clone();
     let cloth = Func(move |p: V3| {
-        let q = t.1.inv(p - t.0);
+        let q = t.r.inv(p - t.c);
         let (x, y, z) = (q[0], q[1] - 0.1, q[2]);
         let (a, r) = (x.atan2(-y).abs().to_degrees(), x.hypot(y));
         let arc = r.min(3.0) * 0.0175 * 0.85;
@@ -251,10 +251,10 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
     // stand-up collar with its wings, and the bow tie
     o.push(add(union![0.1; Disc(t.p(0.0, 0.1, 18.7), t.p(0.0, 0.1, 19.95), 1.2, 0.12)], 0.05));
     let k = t.p(0.0, -1.2, 19.05);
-    let l = Local(k, t.1, 1.0);
+    let l = Local(k, t.r, 1.0);
     let thick = cfg.pick(0.3, 0.42);
     let bow = move |p: V3| {
-        let q = l.1.inv(p - l.0);
+        let q = l.r.inv(p - l.c);
         let x = q[0].abs();
         let fold = 0.09 * (1.0 - (q[2] / 0.12).abs()).max(0.0) * (1.0 - x / 0.9).max(0.0);
         smax(smax((q[2].abs() - 0.24 - 0.4 * x) * 0.9, (q[1] + 0.15 - 0.1 * x).abs() - thick + fold, 0.15), x - 1.3, 0.15)
@@ -271,15 +271,15 @@ fn clothes(cfg: &Cfg) -> Vec<Op> {
 /// Household keys on a ring, hanging from the waistband over his right thigh.
 fn keys(cfg: &Cfg, from: &V3) -> Vec<Op> {
     let b = stand();
-    let l = Local(*from, b.1 * rot(-8.0, 0.0, -14.0), 1.0);
+    let l = Local(*from, b.r * rot(-8.0, 0.0, -14.0), 1.0);
     let r = cfg.pick(0.3, 0.5);
     let near = cfg.pick(0.3, -0.05); // FDM: half sunk into the cloth
     let mut o = vec![
         add(l.sphere([0.0, 0.0, 0.1], cfg.pick(0.34, 0.45)), 0.06),
-        add(hoop(l.p(0.0, -near, -0.85), l.dir(0.0, 1.0, 0.0), 0.85 * l.2, r), 0.05),
+        add(hoop(l.p(0.0, -near, -0.85), l.dir(0.0, 1.0, 0.0), 0.85 * l.s, r), 0.05),
     ];
     for (x, swing, n) in [(-0.5, -13.0, 3.5), (0.45, 9.0, 3.0)].into_iter().take(if cfg.fdm { 1 } else { 2 }) {
-        let k = Local(l.p(x, -near - 0.1, -1.55), l.1 * rot(0.0, swing, 0.0), 1.0);
+        let k = Local(l.p(x, -near - 0.1, -1.55), l.r * rot(0.0, swing, 0.0), 1.0);
         o.push(add(hoop(k.p(0.0, 0.0, -0.35), k.dir(0.0, 1.0, 0.0), 0.45, r), 0.04));
         o.push(add(k.cone([0.0, 0.0, -0.7], [0.0, 0.05, -n], r, r), 0.05));
         o.push(add(k.cone([0.0, 0.05, -n + 0.75], [0.0, 0.5, -n + 0.75], r, r), 0.05)); // rests on the trousers
@@ -362,7 +362,7 @@ fn serving_arm(cfg: &Cfg) -> Vec<Op> {
 
 /// Round tray with a gallery rim and two handles; the dome on it, fluted at the foot, with a turned knob.
 fn tray(cfg: &Cfg, c: V3) -> Vec<Op> {
-    let l = Local(c, trunk().1 * rot(4.0, 0.0, 0.0), 1.0);
+    let l = Local(c, trunk().r * rot(4.0, 0.0, 0.0), 1.0);
     let r = 3.65;
     let mut o = vec![
         add(Disc(l.p(0.0, 0.0, 0.0), l.p(0.0, 0.0, cfg.pick(0.6, 0.9)), r, 0.15), 0.03),
@@ -376,7 +376,7 @@ fn tray(cfg: &Cfg, c: V3) -> Vec<Op> {
     let z0 = cfg.pick(0.55, 0.85);
     let m = l;
     let dome = move |p: V3| {
-        let q = m.1.inv(p - m.0) - v(0.0, 0.0, z0);
+        let q = m.r.inv(p - m.c) - v(0.0, 0.0, z0);
         let k = v(q[0] / 2.75, q[1] / 2.75, q[2] / 2.6);
         smax((k.len() - 1.0) * 2.6, -q[2] - 0.2, 0.05)
     };
@@ -429,7 +429,7 @@ fn guilty_arm(cfg: &Cfg) -> Vec<Op> {
 
 fn head(cfg: &Cfg) -> Vec<Op> {
     let t = trunk();
-    let l = Local(t.p(0.05, -0.1, 22.15), stand().1 * rot(-17.0, -4.0, 20.0), 1.0);
+    let l = Local(t.p(0.05, -0.1, 22.15), stand().r * rot(-17.0, -4.0, 20.0), 1.0);
     let mut o = vec![add(Cone(t.p(0.0, 0.2, 18.8), l.p(0.0, 0.4, -1.1), 0.98, 0.95), 0.2)];
     o.extend(face(cfg, &l));
     o.extend(hair(cfg, &l));

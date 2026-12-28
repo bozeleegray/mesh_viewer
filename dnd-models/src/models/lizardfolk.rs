@@ -8,7 +8,7 @@ use crate::kits::common::{arclen, nearest};
 use crate::kits::kobold::capsule_w;
 use crate::kits::limbs::FlatCone;
 use crate::kits::lizard::{self, Granules, Scute};
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::kits::prims::{Diff, Inter, Plane};
 use crate::kits::{biped, claws, ghoul};
 use crate::rng::Rng;
@@ -94,7 +94,7 @@ struct OnSpine {
 
 impl Spine {
     fn new(ctrl: &[V3], n_tail: usize, r: impl Fn(f64, f64) -> f64, back: V3, pitch: impl Fn(f64, f64, f64) -> f64) -> Spine {
-        let mut p = catmull(ctrl, 14);
+        let mut p = spline(ctrl, 14);
         p.dedup_by(|b, a| (*b - *a).len() <= 1e-6);
         let s = arclen(&p);
         let last = p.len() - 1;
@@ -706,7 +706,7 @@ fn turtle_shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up: V3, [a, b]: [f64;
 
 /// Strap leaf along pts: flat blade tapering from half width w0 to w1, broad side facing `face`.
 fn blade_ops(pts: &[V3], w0: f64, w1: f64, t: f64, face: V3, k: f64) -> Vec<Op> {
-    let pp = catmull(pts, 4);
+    let pp = spline(pts, 4);
     let n = pp.len();
     let ws = (0..n).map(|i| w0 + (w1 - w0) * (i as f64 / (n as f64 - 1.0)).powf(1.3)).collect::<Vec<_>>();
     let mut ops = Vec::new();
@@ -741,7 +741,7 @@ fn reed_clump_ops(cfg: &Cfg, c: [f64; 2], hh: f64, seed: u64) -> Vec<Op> {
         let lean_r = v(dx * 0.07 + rng.uniform(-0.08, 0.08), dy * 0.05 + rng.uniform(-0.05, 0.1), 1.0).unit();
         let bow = (lean_r.cross(v(0.0, 0.0, 1.0)) + v(0.0, 0.0, 0.001)).unit() * rng.uniform(-0.5, 0.5);
         let pts = [0.0, 0.35, 0.7, 1.0].into_iter().map(|t| b0 + lean_r * ln * t + bow * (t * t)).collect::<Vec<_>>();
-        let pp = catmull(&pts, 4);
+        let pp = spline(&pts, 4);
         let m = pp.len();
         let r_tip = cfg.r_feature(0.3);
         let rs =
@@ -847,7 +847,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         z_at(8.3, 5.0, 0.95),
         z_at(8.9, 2.2, 0.9),
     ];
-    let tail_pts = catmull(&tail_ctrl, 6);
+    let tail_pts = spline(&tail_ctrl, 6);
     let n = tail_pts.len();
     let tr =
         (0..n).map(|i| (2.1 * (1.0 - i as f64 / (n as f64 - 1.0)).powf(0.85)).max(cfg.r_haft(0.0) + 0.1)).collect::<Vec<_>>();

@@ -6,7 +6,6 @@ use crate::kits::bones;
 use crate::kits::common::{arclen, grain};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::imp::{Cyl, Panel};
-use crate::kits::monster::kobold::catmull;
 use crate::kits::monster::undead::rf;
 use crate::kits::parts::polyline;
 use crate::kits::snake::ProfileLimb;
@@ -583,7 +582,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             0.15,
         ));
     }
-    let back = catmull(
+    let back = spline(
         &[
             neck + v(0.0, 0.36, 0.1),
             chest + v(0.0, 0.98, 0.55),

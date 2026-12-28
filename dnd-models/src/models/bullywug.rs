@@ -22,7 +22,7 @@ use crate::kits::common::grain;
 use crate::kits::ghoul;
 use crate::kits::kobold::forged_spear;
 use crate::kits::monster::bullywug;
-use crate::kits::monster::kobold::catmull;
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::Cone;
@@ -307,7 +307,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // dorsolateral folds: tapering, broken
     for sx in [-1.0, 1.0] {
-        let path = catmull(
+        let path = spline(
             &[
                 hc + v(sx * 2.0, 1.7, 0.6),
                 zz(sx * 2.05, 2.1, 14.8),

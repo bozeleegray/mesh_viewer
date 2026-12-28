@@ -1,5 +1,6 @@
 //! Small numeric helpers that stand in for NumPy calls of the Python sources, and passes over whole fields.
-use crate::geom::{M3, V3, interp, linspace};
+use crate::geom::{M3, V3, interp, linspace, v};
+use crate::rng::Rng;
 use crate::sdf::{Field, Prim};
 use crate::{Manifold, Result};
 use std::sync::Arc;
@@ -165,8 +166,54 @@ impl Cells {
     }
 }
 
+/// Places on the surface of a field, more than `gap` apart, each with random numbers of its own. They come from a shaken grid
+/// fixed in space, not from the corners of a mesh: another mesher finds the same places, and a change to the body moves only
+/// those near it. `keep` leaves out places by point and outward normal.
+pub fn scattered(f: &Field, gap: f64, seed: u64, keep: impl Fn(V3, V3) -> bool) -> Vec<(V3, Rng)> {
+    let step = gap / 3.0;
+    // scrambled number of a grid cell
+    let hash = |c: [i64; 3]| {
+        c.iter().fold(seed, |h, &x| {
+            let h = (h ^ x as u64).wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let h = (h ^ (h >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            let h = (h ^ (h >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            h ^ (h >> 31)
+        })
+    };
+    let from = f.lo.0.map(|x| (x / step).ceil() as i64);
+    let to: [i64; 3] = std::array::from_fn(|i| ((f.lo[i] + (f.n[i] - 1) as f64 * f.h) / step).floor() as i64);
+    let mut places = Vec::new();
+    for x in from[0]..=to[0] {
+        for y in from[1]..=to[1] {
+            for z in from[2]..=to[2] {
+                let h = hash([x, y, z]);
+                let shake = |k: u32| ((h >> k) & 0xffff) as f64 / 65535.0 - 0.5;
+                let mut p = v(x as f64 + shake(0), y as f64 + shake(16), z as f64 + shake(32)) * step;
+                if f.sample(p).abs() > step {
+                    continue;
+                }
+                for _ in 0..3 {
+                    p = p - f.normal(p) * f.sample(p);
+                }
+                if f.sample(p).abs() < 0.05 * step && keep(p, f.normal(p)) {
+                    places.push((h, p));
+                }
+            }
+        }
+    }
+    places.sort_unstable_by_key(|q| q.0);
+    let seeds: Vec<u64> = places.iter().map(|q| q.0).collect();
+    let points: Vec<V3> = places.iter().map(|q| q.1).collect();
+    thinned_at(&points, gap).into_iter().map(|i| (points[i], Rng::new(seeds[i]))).collect()
+}
+
 /// The points in order, without those `gap` or less from one that is kept already (thinning with a `cKDTree`).
 pub fn thinned(points: &[V3], gap: f64) -> Vec<V3> {
+    thinned_at(points, gap).into_iter().map(|i| points[i]).collect()
+}
+
+/// `thinned`, as places in the list.
+fn thinned_at(points: &[V3], gap: f64) -> Vec<usize> {
     let cell = |p: V3| p.0.map(|x| (x / gap).floor() as i64);
     let mut kept: std::collections::HashMap<[i64; 3], Vec<V3>> = Default::default();
     let near = |i: usize| [i as i64 / 9 - 1, i as i64 / 3 % 3 - 1, i as i64 % 3 - 1];
@@ -178,10 +225,10 @@ pub fn thinned(points: &[V3], gap: f64) -> Vec<V3> {
         })
     };
     let mut out = Vec::new();
-    for &p in points {
+    for (i, &p) in points.iter().enumerate() {
         if free(&kept, p) {
             kept.entry(cell(p)).or_default().push(p);
-            out.push(p);
+            out.push(i);
         }
     }
     out
@@ -205,6 +252,41 @@ mod cells {
                 d.sort_by(f64::total_cmp);
                 assert_eq!(c.nearest::<3>(q).map(|n| n.1), [d[0], d[1], d[2]]);
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod places {
+    use super::*;
+    use crate::sdf::Sphere;
+
+    fn ball(bump: f64) -> Field {
+        let mut f = Field::new(V3::splat(-7.0), V3::splat(7.0), 0.2);
+        f.add(Sphere(V3::splat(0.0), 5.0), 0.0);
+        f.add(Sphere(v(4.6, 0.0, 0.0), bump), 0.3);
+        f
+    }
+
+    /// On the surface, evenly spread, and a change at one side leaves the other side as it was.
+    #[test]
+    fn scattered_stays_in_place() {
+        let gap = 0.8;
+        let places = |f: &Field| scattered(f, gap, 7, |p, _| p[0] < 6.0).into_iter().map(|q| q.0).collect::<Vec<V3>>();
+        let (a, b) = (places(&ball(0.8)), places(&ball(1.6)));
+        assert!(a.iter().all(|p| p[0] > 4.0 || (p.len() - 5.0).abs() < 0.03));
+        for (i, p) in a.iter().enumerate() {
+            assert!(a[..i].iter().all(|q| (*p - *q).len() > gap));
+        }
+        let left = |p: &[V3]| p.iter().copied().filter(|p| p[0] < 0.0).collect::<Vec<_>>();
+        let (l, r) = (left(&a), left(&b));
+        assert!(l.len() == r.len() && l.iter().zip(&r).all(|(p, q)| (*p - *q).len() < 1e-9));
+        // no bare patch: every point of the sphere has a place nearby
+        for i in 0..2000 {
+            let z = 1.0 - (i as f64 + 0.5) / 1000.0;
+            let (s, c) = (2.4 * i as f64).sin_cos();
+            let q = v(c * (1.0 - z * z).sqrt(), s * (1.0 - z * z).sqrt(), z) * 5.0;
+            assert!(q[0] > 3.0 || a.iter().any(|p| (*p - q).len() < 1.35 * gap), "bare at {q:?}");
         }
     }
 }

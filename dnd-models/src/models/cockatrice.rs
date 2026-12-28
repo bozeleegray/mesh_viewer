@@ -4,7 +4,8 @@ use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::cockatrice::{blade, bump, grad, plate, seam};
 use crate::kits::monster::num::{arange, arclen, sign};
-use crate::kits::monster::{kobold, membrane};
+use crate::kits::parts;
+use crate::kits::undead::spline;
 use crate::kits::place::frame;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -35,7 +36,7 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
         .iter()
         .copied()
         .enumerate()
-        .map(|(i, tp)| membrane::bezier(wr, (wr + tp) / 2.0 + bulge * (0.5 + 0.2 * i as f64), tp))
+        .map(|(i, tp)| parts::bezier(wr, (wr + tp) / 2.0 + bulge * (0.5 + 0.2 * i as f64), tp))
         .collect::<Vec<_>>();
     let t_mem = cfg.pick(0.8, 1.1);
     let hint = v(0.0, 1.0, -0.3);
@@ -43,14 +44,14 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
     // forearm, swelling into the elbow and wrist) instead of cones joined by ball spheres; thumb claw and
     // fingers are seamless tapering bones with only a faint swelling at the first joint
     let mut bo = Vec::new();
-    let arm_pts = kobold::catmull(&[sh, (sh + el) * 0.5 + v(0.0, 0.0, 0.2), el, (el + wr) * 0.5 + v(0.0, 0.1, 0.12), wr], 6);
+    let arm_pts = spline(&[sh, (sh + el) * 0.5 + v(0.0, 0.0, 0.2), el, (el + wr) * 0.5 + v(0.0, 0.1, 0.12), wr], 6);
     let (r_el, r_wr) = (cfg.r_haft(0.5), cfg.r_haft(0.46));
     let arm_r = |u: f64| {
         let base = if u < 0.5 { 0.95 + (r_el - 0.95) * (u / 0.5) } else { r_el + (r_wr - r_el) * ((u - 0.5) / 0.5) };
         base + 0.12 * bump(u, 0.5, 0.07) + 0.12 * bump(u, 1.0, 0.06) + 0.08 * bump(u, 0.62, 0.08)
     };
     seam(&mut bo, &arm_pts, &arm_r, 0.3);
-    let tq = kobold::catmull(&[wr, wr + v(sx * 0.2, -0.95, 0.7), wr + v(sx * 0.3, -1.45, 0.9), wr + v(sx * 0.35, -1.75, 0.5)], 5);
+    let tq = spline(&[wr, wr + v(sx * 0.2, -0.95, 0.7), wr + v(sx * 0.3, -1.45, 0.9), wr + v(sx * 0.35, -1.75, 0.5)], 5);
     seam(&mut bo, &tq, &(|u: f64| 0.42 + (cfg.tip(0.1) - 0.42) * u.powf(1.2)), 0.08);
     for (i, dg) in digits.iter().enumerate() {
         let us = linspace(0.0, 1.06, 25).collect::<Vec<_>>();
@@ -68,33 +69,20 @@ fn wing(cfg: &Cfg, sx: f64, h: f64) -> (Vec<Op>, [V3; 3], V3, Vec<V3>) {
         );
     }
     let mut ops = bo;
-    ops.extend(membrane::membrane_ops(
-        &membrane::polyline(&[sh, wr]),
-        &membrane::polyline(&[sh, el, wr]),
-        t_mem,
-        6,
-        3,
-        0.0,
-        0.25,
-        hint,
-        true,
-        0.04,
+    ops.extend(parts::membrane(
+        &parts::polyline(&[sh, wr]), &parts::polyline(&[sh, el, wr]),
+        parts::Panel { t: t_mem, nu: 6, nv: 3, scallop: 0.0, sag: 0.25, hint, closed: true, ..Default::default() },
     ));
     for a in 0..3 {
-        ops.extend(membrane::membrane_ops(&digits[a], &digits[a + 1], t_mem, 9, 5, 0.26, 0.75, hint, false, 0.04));
+        ops.extend(parts::membrane(
+            &digits[a], &digits[a + 1],
+            parts::Panel { t: t_mem, nu: 9, nv: 5, scallop: 0.26, sag: 0.75, hint, ..Default::default() },
+        ));
     }
     let flank = z(2.2, 2.6, 10.2);
-    ops.extend(membrane::membrane_ops(
-        &membrane::polyline(&[sh, el, wr, tips[3]]),
-        &membrane::polyline(&[sh, flank, z(2.0, 4.6, 9.0)]),
-        t_mem,
-        10,
-        5,
-        0.2,
-        0.8,
-        hint,
-        false,
-        0.04,
+    ops.extend(parts::membrane(
+        &parts::polyline(&[sh, el, wr, tips[3]]), &parts::polyline(&[sh, flank, z(2.0, 4.6, 9.0)]),
+        parts::Panel { t: t_mem, nu: 10, nv: 5, scallop: 0.2, sag: 0.8, hint, ..Default::default() },
     ));
     let mut nrm = (el - sh).cross(tips[3] - sh).unit();
     if nrm.dot(hint) < 0.0 {
@@ -130,7 +118,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, h: f64) -> [V3; 3] {
 
     // realism pass: hock to ankle is one seamless tarsus, slightly flattened toward the toes, with the joints
     // as soft swellings instead of ball spheres
-    let tp = kobold::catmull(&[hip + (hock - hip) * 0.55, hock, hock + (ankle - hock) * 0.5, ankle], 5);
+    let tp = spline(&[hip + (hock - hip) * 0.55, hock, hock + (ankle - hock) * 0.5, ankle], 5);
     seam(ops, &tp, &(|u: f64| cfg.r_haft(0.78 - 0.18 * u) + 0.1 * bump(u, 0.33, 0.1) + 0.06 * bump(u, 1.0, 0.08)), 0.18);
     // spur: from the back of the tarsus, curving back, up and in
     let s0 = hock + (ankle - hock) * 0.6 + v(0.0, 0.35, 0.0);
@@ -157,7 +145,7 @@ fn leg(cfg: &Cfg, ops: &mut Vec<Op>, sx: f64, h: f64) -> [V3; 3] {
         let tip = pts[pts.len() - 1];
         let c1 = tip + *d * 0.45 + dz * 0.04;
         let c2 = c1 + *d * 0.32 - dz * 0.34;
-        let line = kobold::catmull(&[pts.clone(), vec![c1, c2]].concat(), 5);
+        let line = spline(&[pts.clone(), vec![c1, c2]].concat(), 5);
         let l = arclen(&line);
         let u_j = pts[1..pts.len() - 1].iter().copied().map(|p| (p - pts[0]).len() / l[l.len() - 1]).collect::<Vec<_>>();
         let u_c = (l[l.len() - 1] - (c2 - c1).len() - (c1 - tip).len()) / l[l.len() - 1];
@@ -194,7 +182,7 @@ fn rat(cfg: &Cfg, ops: &mut Vec<Op>, sub_ops: &mut Vec<Op>, c: V3, yaw: f64) {
             ops.push(add(Cone(a, b, cfg.r_haft(0.4), cfg.r_haft(0.34)), 0.1));
         }
     }
-    let tail = kobold::catmull(&[w(0.0, 2.3, 1.0), w(0.4, 3.4, 0.45), w(1.6, 4.0, 0.35), w(2.4, 3.2, 0.35)], 4);
+    let tail = spline(&[w(0.0, 2.3, 1.0), w(0.4, 3.4, 0.45), w(1.6, 4.0, 0.35), w(2.4, 3.2, 0.35)], 4);
     tube(ops, &tail, cfg.r_haft(0.45), cfg.r_haft(0.34), 0.05);
     // a chip broken off the right ear and a crack running over the back
     sub_ops.push(sub(Sphere(w(-0.95, -1.55, 2.85), 0.42), 0.04));
@@ -219,7 +207,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // --------------------------------------------------------------- body, breast, neck, head
     let body_c = v(0.0, 1.2, top_ + 9.2);
     let breast = v(0.0, -1.4, top_ + 10.0);
-    let neck = kobold::catmull(
+    let neck = spline(
         &[v(0.0, -1.5, 11.0), v(0.0, -2.6, 13.3), v(0.0, -2.3, 15.4), v(0.0, -2.9, 17.0)]
             .into_iter()
             .map(|pt| pt + v(0.0, 0.0, top_))
@@ -255,7 +243,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     .into_iter()
     .map(|pt| pt + v(0.0, 0.0, top_))
     .collect::<Vec<_>>();
-    let tail = kobold::catmull(&tail_pts, 6);
+    let tail = spline(&tail_pts, 6);
     let n_t = tail.len();
     let rad = (0..n_t).map(|i| 1.7 - 1.2 * (i as f64 / (n_t as f64 - 1.0)).powf(0.85)).collect::<Vec<_>>();
     let rad = rad.iter().copied().map(|r| r.max(cfg.r_haft(0.5))).collect::<Vec<_>>();
@@ -434,7 +422,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for [ax_, ay, az, wmax] in sick {
         let top = root + v(ax_, ay * 0.55, az);
         let end = root + v(ax_ * 1.3, ay, az * 0.3);
-        let path = kobold::catmull(&[root - v(0.0, 0.8, 0.0), top, end], 8);
+        let path = spline(&[root - v(0.0, 0.8, 0.0), top, end], 8);
         let n = path.len();
         let ws = (0..n)
             .map(|i| {
@@ -493,7 +481,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // --------------------------------------------------------------- head: beak, tongue, comb, wattles, eyes
     let mut ops = Vec::new();
     let bb = hc + hdir * 1.2 + hu * 0.05; // beak base
-    let upper = membrane::bezier(bb + hu * 0.25, bb + hdir * 1.15 + hu * 0.3, bb + hdir * 1.5 - hu * 0.6);
+    let upper = parts::bezier(bb + hu * 0.25, bb + hdir * 1.15 + hu * 0.3, bb + hdir * 1.5 - hu * 0.6);
     for u in linspace(0.0, 1.0, 12) {
         let q = upper(u);
         let tg = (upper((u + 0.05).min(1.0)) - upper((u - 0.05).max(0.0))).unit();
@@ -507,7 +495,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let low_dir = (hdir - hu * 0.55).unit(); // gaping lower mandible
     let lb = bb - hu * 0.45;
-    let lower = membrane::bezier(lb, lb + low_dir * 0.7, lb + low_dir * 1.15 + hu * 0.12);
+    let lower = parts::bezier(lb, lb + low_dir * 0.7, lb + low_dir * 1.15 + hu * 0.12);
     for u in linspace(0.0, 1.0, 9) {
         let q = lower(u);
         let rm = M3([hs, low_dir, hs.cross(low_dir)]);
@@ -520,7 +508,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let c0 = hc + hdir * 1.15 + hu * 0.75;
     let c1 = hc + hdir * 0.2 + hu * 1.35;
     let c2 = hc - hdir * 1.3 + hu * 1.0;
-    let crown = membrane::bezier(c0, c1, c2);
+    let crown = parts::bezier(c0, c1, c2);
     let cpts = linspace(0.0, 1.0, 7).map(|u| crown(u)).collect::<Vec<_>>();
     blade(&mut ops, &cpts, &[0.45, 0.6, 0.65, 0.65, 0.6, 0.5, 0.4], tc, hs, 0.08);
     for (_, u) in linspace(0.08, 0.95, 6).enumerate() {

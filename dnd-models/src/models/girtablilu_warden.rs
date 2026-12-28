@@ -24,7 +24,7 @@ use crate::kits::human::Pchip;
 use crate::kits::monster::loft::Loft;
 use crate::kits::monster::loft::cord as lcord;
 use crate::kits::monster::loft::lock;
-use crate::kits::monster::loft::muscle;
+use crate::kits::loft::muscle;
 use crate::kits::monster::mushhushshu::Swept;
 use crate::kits::parts::Drum;
 use crate::kits::parts::HardUnion;
