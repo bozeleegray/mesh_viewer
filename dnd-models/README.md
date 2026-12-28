@@ -170,6 +170,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `giant_frog.py`: webbed feet, legs along a line; parts of `mushhushshu.py` that other figures use | `kits::monster::frog`; `kits::monster::mushhushshu` |
 | `band`, `tube`, `hand` of `la_llorona.py`; the plank floor of `domovoi.py`; a boulder cut by planes | `kits::loft`: `band`, `tube`; `kits::thin_arms::long_hand`; `kits::parts`: `plank_floor`, `Boulder::faceted` |
 | `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
+| a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
 | `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
 | `Noise2`, `Noise3`, `textured_base` | same values |
 
