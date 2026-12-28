@@ -86,8 +86,7 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
         let wrist = palm - f * 1.45;
         let (parts, e, w) = wide_sleeve(cfg, sh, wrist, v(sx, 0.1, -0.75), cut, palm - f * 0.5, 1.4, 0.45);
         o.extend(parts);
-        // the kit's thumb is on the inner side for the right hand when `left` is set (#2186)
-        o.extend(person::open_hand(cfg, palm, f, v(0.0, 0.15, -1.0), 1.15, 0.95, 0.42, sx < 0.0));
+        o.extend(person::open_hand(cfg, palm, f, v(0.0, 0.15, -1.0), 1.15, 0.95, 0.42, sx > 0.0));
         // cuff: tufts of fur round the opening, folded back along the sleeve
         let d = (w - e).unit();
         let sag = (UP * -1.0 - d * -d[2]) * 0.45;

@@ -5,11 +5,12 @@ use crate::kits::sculpt::Local;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::Cfg;
 
-/// Open hand: fingers along `fwd`, curled toward the palm, the thumb apart (on the side of -palm x fwd when `left`).
+/// Open hand: fingers along `fwd`, curled toward the palm, the thumb apart: that of a left hand (on the side of palm x fwd)
+/// when `left`, else that of a right one.
 pub fn open_hand(cfg: &Cfg, c: V3, fwd: V3, palm: V3, s: f64, curl: f64, spread: f64, left: bool) -> Vec<Op> {
     let f = fwd.unit();
     let pn = (palm - f * palm.dot(f)).unit();
-    let sd = pn.cross(f) * if left { 1.0 } else { -1.0 };
+    let sd = pn.cross(f) * if left { -1.0 } else { 1.0 }; // away from the thumb
     let m = M3([sd, pn, f]);
     let mut ops = vec![add(Ellipsoid(c, v(0.82, 0.36, 0.88) * s, m), 0.18 * s)];
     let rf = cfg.pick(0.23, 0.46) * s;
@@ -106,4 +107,19 @@ pub fn head(cfg: &Cfg, c: V3, m: M3, s: f64, open: f64) -> Vec<Op> {
         o.push(sub(l.cone([-0.52, -2.3, -1.47], [0.52, -2.3, -1.47], 0.07, 0.07), 0.03 * s));
     }
     o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Hands held out to the front (-Y), palm up: both thumbs point away from the body.
+    #[test]
+    fn thumbs_are_on_the_outer_side_of_upturned_palms() {
+        for (left, out) in [(true, 1.0), (false, -1.0)] {
+            let ops = open_hand(&Cfg::default(), V3::default(), v(0.0, -1.0, 0.0), v(0.0, 0.0, 1.0), 1.0, 0.3, 0.4, left);
+            let (lo, hi) = ops.last().unwrap().prim.bbox();
+            assert!((lo + hi)[0] * out > 1.0, "left: {left}");
+        }
+    }
 }

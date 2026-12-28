@@ -13,6 +13,7 @@ pub mod kits;
 pub mod mesh;
 pub mod noise;
 pub mod rng;
+pub mod roster;
 pub mod sdf;
 
 pub mod models {
@@ -98,6 +99,9 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
 
 /// Whether this program contains the model.
 pub fn has(key: &str) -> bool {
+    if let Some(figure) = key.strip_prefix(roster::PREFIX) {
+        return roster::has(figure);
+    }
     match key.strip_prefix(heroes::PREFIX) {
         Some(hero) => heroes::find(hero).is_some(),
         None => models::MODELS.iter().any(|(k, _)| *k == key),
@@ -105,6 +109,9 @@ pub fn has(key: &str) -> bool {
 }
 
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
+    if let Some(figure) = key.strip_prefix(roster::PREFIX) {
+        return roster::build(figure, cfg);
+    }
     let model = models::MODELS.iter().find(|(k, _)| *k == key);
     let hero = key.strip_prefix(heroes::PREFIX).and_then(heroes::find);
     let b = match (hero, model) {

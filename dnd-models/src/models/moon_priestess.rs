@@ -107,8 +107,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
         o.push(add(Cone(c(sx * 0.7, 0.75, 3.2), j.sh[sx] + UP * 0.35, 0.8 * S, 0.9 * S), 0.7));
         o.extend(bandit::arm_ops(j, sx, 0.74, false));
         let (h, f, p) = palm(sx);
-        // the kit calls the hand "left" whose thumb lies at f x p: that is the right one
-        o.extend(open_hand(cfg, h, f, p, 0.92, 0.2, 0.42, sx < 0.0));
+        o.extend(open_hand(cfg, h, f, p, 0.92, 0.2, 0.42, sx > 0.0));
         o.push(add(Cone(j.wrist[sx], h - f * 0.4, 0.46, 0.48), 0.25));
         // bracelet
         let (a, b) = (j.elbow[sx], j.wrist[sx]);

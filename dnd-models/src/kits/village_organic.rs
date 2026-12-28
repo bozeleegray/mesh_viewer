@@ -1,7 +1,7 @@
 //! Trunks, roots, leaves and chains, from `village/vkit_organic.py`.
 use crate::geom::{linspace, modulo, v, M3, V3};
 use crate::kits::village::{
-    at, chain, cyl, cylinder, hull, place, revolve, rod, section, sphere, union,
+    arange, at, bounds, bx, chain, cone, cyl, cylinder, hull, place, revolve, rod, section, sphere, union,
 };
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
@@ -254,4 +254,73 @@ pub fn living_wall(
         }
     }
     union(&out)
+}
+
+/// Branches that cradle a platform whose flat underside is at z_top. Each limb leaves the trunk at (x, y) (radius r_of_z(z)),
+/// sweeps up and out no flatter than 45 degrees, and forks into two arms, spread `fork` degrees either side, that end in flat
+/// pads `reach` mm from the trunk axis. The pads stop `gap` below z_top, so piles or a joint carry the platform and set its
+/// height. angles in degrees; r: limb radius.
+#[allow(clippy::too_many_arguments)]
+pub fn cradle(
+    cfg: &Cfg,
+    x: f64,
+    y: f64,
+    r_of_z: &dyn Fn(f64) -> f64,
+    z_top: f64,
+    angles: &[f64],
+    reach: f64,
+    rng: &mut Rng,
+    r: f64,
+    fork: f64,
+    gap: f64,
+) -> Manifold {
+    let seg = cfg.seg(20);
+    let on = |rad: f64, ang: f64, z: f64| v(x + rad * ang.to_radians().cos(), y + rad * ang.to_radians().sin(), z);
+    let z_pad = z_top - gap;
+    let rt = r_of_z(z_pad);
+    let rf = rt + 0.45 * (reach - rt); // fork radius
+    let mut out = Vec::new();
+    for &a in angles {
+        let tip = [-1.0, 1.0].map(|s| on(reach, a + s * fork * rng.uniform(0.9, 1.1), z_pad));
+        let f = on(rf, a, z_pad);
+        let arm = tip.iter().map(|p| (p[0] - f[0]).hypot(p[1] - f[1])).fold(0.0, f64::max);
+        let zf = z_pad - 1.08 * arm; // arms rise just over 45 degrees
+        let z0 = zf - 1.15 * (rf - rt) - 1.0;
+        let root = on(r_of_z(z0) - 0.8, a, z0);
+        let mid = on((rt + rf) / 2.0, a, (z0 + zf) / 2.0 - 0.3);
+        out.push(chain(&[root, mid, on(rf, a, zf)], &[r * 1.25, r, r * 0.9], seg));
+        for p in tip {
+            out.push(chain(&[on(rf, a, zf), p - v(0.0, 0.0, 1.2)], &[r * 0.9, r * 0.68], seg));
+            out.push(cone(p[0], p[1], z_pad - 1.2, 0.7 * r, r, 1.2, seg));
+        }
+    }
+    let m = union(&out);
+    let b = bounds(&m);
+    &m ^ &bx(b[0] - 1.0, b[3] + 1.0, b[1] - 1.0, b[4] + 1.0, b[2] - 1.0, z_top - gap)
+}
+
+/// Pie slice of radius r between the angles a0 and a1 (radians) round the Z axis.
+fn pie(r: f64, a0: f64, a1: f64, z0: f64, z1: f64) -> Manifold {
+    let n = (((a1 - a0) / 0.2).ceil() as usize).max(2);
+    let pts: Vec<[f64; 2]> = std::iter::once([0.0, 0.0]).chain(linspace(a0, a1, n + 1).map(|a| [r * a.cos(), r * a.sin()])).collect();
+    Manifold::extrude(&section(&pts), z1 - z0).translate(0.0, 0.0, z0)
+}
+
+/// Woven-reed texture round a round wall of outer radius r: vertical stakes, and horizontal withies passing alternately in
+/// front of and behind them, rows offset by one stake.
+pub fn woven_wall(cfg: &Cfg, r: f64, z0: f64, z1: f64, n_stakes: usize) -> Manifold {
+    let seg = cfg.seg(128);
+    let h = cfg.pick(1.0, 1.2);
+    let rows = arange(z0 + 0.1, z1 - h, h + 0.14);
+    let ann = |ro: f64, z: f64| &cyl(0.0, 0.0, z, ro, h, seg) - &cyl(0.0, 0.0, z - 1.0, r - 0.6, h + 2.0, seg);
+    let da = 2.0 * PI / n_stakes as f64;
+    let mut parts = vec![union(&rows.iter().map(|&z| ann(r + 0.15, z)).collect::<Vec<_>>())];
+    for p in 0..2 {
+        let hi = union(&rows.iter().skip(p).step_by(2).map(|&z| ann(r + 0.45, z)).collect::<Vec<_>>());
+        let wedge = |j: usize| pie(r + 2.0, j as f64 * da, (j + 1) as f64 * da, z0 - 1.0, z1 + 1.0);
+        parts.push(&hi ^ &union(&(p..n_stakes).step_by(2).map(wedge).collect::<Vec<_>>()));
+    }
+    let sr = cfg.pick(0.55, 0.65);
+    parts.extend((0..n_stakes).map(|j| j as f64 * da).map(|a| cyl((r + 0.2) * a.cos(), (r + 0.2) * a.sin(), z0, sr, z1 - z0, cfg.seg(12))));
+    union(&parts)
 }
