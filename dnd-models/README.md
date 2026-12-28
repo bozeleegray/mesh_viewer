@@ -139,6 +139,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
 | `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
+| a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop) | `kits::folk::wide_sleeve` |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
 | `Swept` (a body with relief that follows its spine) and `Sheet` (a web with folds and veins) of `stirge.py`, `darkmantle.py` | `kits::skin`: `Swept`, `Web` |
 | `_bone` and the carcass of the scavenging dogs; `priestess.face_ops`; `spine_coords` with another up; single plated segments, a leg that stands on the ground | `kits::wolf`: `long_bone`, `carcass`; `kits::pose::gentle_face`; `kits::monster::spinefur::spine_coords_up`; `kits::arthro`: `plated`, `jointed_shells`, `standing_leg` |

@@ -159,27 +159,9 @@ fn bell(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
-/// Wide sleeve of the habit from the shoulder over the elbow to `cut` of the forearm, open at the end; then the arm.
+/// Sleeve of the habit, cut off at `cut` of the forearm.
 fn sleeve(cfg: &Cfg, sh: V3, wrist: V3, pole: V3, cut: f64, hand: V3) -> Vec<Op> {
-    let (e, w) = two_bone(sh, wrist, 4.1, 3.9, pole);
-    let (d1, d2) = ((e - sh).unit(), (w - e).unit());
-    let end = mix(e, w, cut);
-    let sag = (UP * -1.0 - d2 * -d2[2]) * 0.45;
-    let arm = union![0.6; Sphere(sh, 1.6), Cone(sh, e, 1.55, 1.5), Cone(e, end + sag, 1.5, 1.75)];
-    let (lo, hi) = arm.bbox();
-    let along = (d1 + d2).unit();
-    let cloth = move |p: V3| {
-        let q = p - e;
-        // cut square at the opening, creased round the elbow
-        smax(arm.at(p) * 0.9 + 0.13 * (-q.dot(q) / 7.0).exp() * (4.4 * q.dot(along)).cos(), (p - end).dot(d2), 0.15)
-    };
-    vec![
-        add(Func(cloth, lo, hi), 0.35),
-        sub(Cone(end + sag + d2 * 0.5, end + sag * 0.8 - d2 * 1.0, 1.2, 0.95), 0.1),
-        add(hoop(end + sag - d2 * 0.18, d2, 1.62, cfg.pick(0.3, 0.42)), 0.08),
-        add(Cone(e, w, 1.0, 0.7), 0.08),
-        add(Cone(w, hand, 0.7, 0.62), 0.2),
-    ]
+    wide_sleeve(cfg, sh, wrist, pole, cut, hand, 1.75, 0.55).0
 }
 
 fn chaplain(cfg: &Cfg) -> Vec<Op> {
