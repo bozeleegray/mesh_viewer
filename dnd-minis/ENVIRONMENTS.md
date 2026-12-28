@@ -1991,6 +1991,7 @@ Figures tagged `any` are listed once, at the end.
 | Butler | `butler` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Coachman | `coachman` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
@@ -1999,6 +2000,7 @@ Figures tagged `any` are listed once, at the end.
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
+| Dressmaker | `dressmaker` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
@@ -2032,6 +2034,7 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
+| Playwright | `playwright` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
