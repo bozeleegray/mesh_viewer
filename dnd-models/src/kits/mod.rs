@@ -16,6 +16,7 @@ pub mod candy;
 pub mod capital;
 pub mod claws;
 pub mod common;
+pub mod courtly;
 pub mod desert;
 pub mod dino;
 pub mod dragon;
