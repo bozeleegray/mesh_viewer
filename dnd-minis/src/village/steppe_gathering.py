@@ -1,4 +1,4 @@
-"""Steppe Nomad Camp (#162), batch 6: gathering places, built on the set kit (village/steppe_kit.py).
+"""Steppe Nomad Camp (#162), batch 6: gathering places, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_wrestling_ring  Festival Ring (#184, 3x3): a wrestling circle marked by a twisted rope pegged to
                          the grass round a trampled bed (two 25 mm bases fit side by side), with starting
