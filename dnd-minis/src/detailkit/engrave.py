@@ -560,6 +560,7 @@ HP = {
     "flower_seller": "HP 4 (Commoner)",
     "salt_raker": "HP 4 (Commoner)",
     "glowcap_barkeep": "HP 4 (Commoner)",
+    "reed_cutter": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",

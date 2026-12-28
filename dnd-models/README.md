@@ -165,6 +165,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
 | `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
+| a woman's head in a kerchief knotted under the chin, for Rust figures (Salt Raker, Reed Cutter) | `kits::folk::kerchief_head` |
 | a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
 | a garment or plate of even thickness from a `Gown`, open where a function says so, for Rust figures (Longhouse Chief, Armorer) | `kits::folk::shell` |
 | places for fur or scales spread over a field that do not depend on the order of mesh vertices (Krampus) | `kits::monster::num::scattered` |
