@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/wagon_driver.py",
 #  "items": [
-#   {"id": "detail:wagon_driver", "name": "Wagon Driver", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "preview": "dnd-minis/previews/detail/wagon_driver.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:wagon_driver", "name": "Wagon Driver", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 34.0, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

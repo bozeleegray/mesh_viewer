@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/potter.py",
 #  "items": [
-#   {"id": "detail:potter", "name": "Potter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.3, "preview": "dnd-minis/previews/detail/potter.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:potter", "name": "Potter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.3, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

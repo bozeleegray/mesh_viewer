@@ -1,6 +1,5 @@
 //! Tomb Robber (#1756), Small NPC, 25 mm base: a goblin woman on tiptoe at an altar plinth, lifting a cat idol off its
 //! plate with her left hand while the right lowers a bag of sand into its place, tongue between her teeth.
-use crate::kits::monster;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
@@ -21,6 +20,7 @@ use crate::kits::biped;
 use crate::kits::common;
 use crate::kits::goblin;
 use crate::kits::human;
+use crate::kits::monster;
 use crate::kits::parts;
 use crate::kits::place;
 use crate::kits::place::Union;
@@ -541,8 +541,7 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
         }
         for (zm, zi, zo, r) in [(0.78, 0.3, 0.42, 0.18), (-0.5, -0.1, 0.0, 0.17)] {
             // lids
-            let qq =
-                undead::spline(&[l.p(v(sx * 0.28, -1.8, zi)), l.p(v(sx * 0.86, -1.86, zm)), l.p(v(sx * 1.5, -1.3, zo))], 5);
+            let qq = undead::spline(&[l.p(v(sx * 0.28, -1.8, zi)), l.p(v(sx * 0.86, -1.86, zm)), l.p(v(sx * 1.5, -1.3, zo))], 5);
             f.add(Tube::new(&qq, &vec![cfg.pick(r, r + 0.14); qq.len()], false), 0.06);
         }
         let qq =
@@ -610,8 +609,7 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
     }
     // hair: a fringe of locks from under the cap, the braid down her back
     let mut rng = Rng::new(1756);
-    for a in linspace(-112.0, -62.0, 4).chain(linspace(62.0, 112.0, 4)).chain(linspace(140.0, 220.0, 6))
-    {
+    for a in linspace(-112.0, -62.0, 4).chain(linspace(62.0, 112.0, 4)).chain(linspace(140.0, 220.0, 6)) {
         let t = a.to_radians();
         let d = v(t.sin(), -t.cos(), 0.0);
         let back = (modulo(a + 180.0, 360.0) - 180.0).abs() > 120.0;
@@ -827,12 +825,11 @@ fn plinth_ops(cfg: &Cfg) -> Vec<Op> {
                 .map(|z| linspace(-1.35, 1.35, 19).map(|x| ss(x, z + 0.2 * (4.2 * x).sin(), 0.0)).collect::<Vec<_>>())
                 .collect::<Vec<_>>();
             if !cfg.fdm {
-                lines.extend([0.0_f64, 45.0, 90.0, 135.0, 180.0].map(f64::to_radians).map(|a| {
-                    vec![
-                        ss(0.95 * a.cos(), 4.35 + 0.95 * a.sin(), 0.0),
-                        ss(1.3 * a.cos(), 4.35 + 1.3 * a.sin(), 0.0),
-                    ]
-                }));
+                lines.extend(
+                    [0.0_f64, 45.0, 90.0, 135.0, 180.0].map(f64::to_radians).map(|a| {
+                        vec![ss(0.95 * a.cos(), 4.35 + 0.95 * a.sin(), 0.0), ss(1.3 * a.cos(), 4.35 + 1.3 * a.sin(), 0.0)]
+                    }),
+                );
             }
             ops.push(add(Ellipsoid(ss(0.0, 4.35, 0.0), v(0.42, 0.72, 0.72), M3::ID), 0.03));
         }

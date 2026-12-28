@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/executioner.py",
 #  "items": [
-#   {"id": "detail:executioner", "name": "Executioner", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.6, "preview": "dnd-minis/previews/detail/executioner.jpg", "hp": 58, "armor_class": 17, "challenge": 3.0, "stat_block": "Veteran (SRD 5.1)", "engraved": "HP 58 (Veteran)",
+#   {"id": "detail:executioner", "name": "Executioner", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.6, "hp": 58, "armor_class": 17, "challenge": 3.0, "stat_block": "Veteran (SRD 5.1)", "engraved": "HP 58 (Veteran)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],

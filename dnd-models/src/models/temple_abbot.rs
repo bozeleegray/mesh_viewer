@@ -1,11 +1,10 @@
 //! Temple Abbot (#1808), Medium NPC, 25 mm base: an old abbot due to strike the wooden fish, and the cat asleep on it.
-use crate::figure;
-use crate::sdf::Func;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
 use crate::bases::base_dims;
 use crate::bases::bevel_base;
+use crate::figure;
 use crate::geom::M3;
 use crate::geom::Pair;
 use crate::geom::UP;
@@ -31,6 +30,7 @@ use crate::noise::Noise2;
 use crate::sdf::Cone;
 use crate::sdf::Ellipsoid;
 use crate::sdf::Field;
+use crate::sdf::Func;
 use crate::sdf::Local;
 use crate::sdf::Prim;
 use crate::sdf::Ring;
@@ -145,11 +145,7 @@ struct Cushion {
 
 impl Cushion {
     fn new(c: V3, r: f64, h: f64, n: f64) -> Cushion {
-        let c_ = c;
-        let rr_ = r;
-        let h_ = h;
-        let n_ = n;
-        Cushion { c: c_, rr: rr_, h: h_, n: n_, lo: c - v(r + 0.4, r + 0.4, 0.3), hi: c + v(r + 0.4, r + 0.4, h + 0.4) }
+        Cushion { c, rr: r, h, n, lo: c - v(r + 0.4, r + 0.4, 0.3), hi: c + v(r + 0.4, r + 0.4, h + 0.4) }
     }
 }
 
@@ -290,14 +286,12 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
 }
 
 /// Wide cuff hanging from the forearm E-W: a fan of tapering folds down to a hem `drop` below the arm at the wrist end.
-fn sleeve(cfg: &Cfg, f: &mut Field, e: V3, w: V3, drop: f64, seed: u64, spread: V3) {
+fn sleeve(cfg: &Cfg, f: &mut Field, e: V3, w: V3, drop: f64, seed: f64, spread: V3) {
     let d = (w - e).unit();
     let (mut tips, m) = (vec![], cfg.choose(8, 6) as f64);
     for (i, t) in linspace(0.02, 0.86, m as usize).enumerate() {
         let a = e + (w - e) * t;
-        let ln = drop
-            * (0.35 + 0.65 * (PI * 1.0_f64.min(0.18 + 0.75 * t)).sin())
-            * (1.0 + 0.05 * (3.1 * i as f64 + seed as f64).sin());
+        let ln = drop * (0.35 + 0.65 * (PI * 1.0_f64.min(0.18 + 0.75 * t)).sin()) * (1.0 + 0.05 * (3.1 * i as f64 + seed).sin());
         let b = a - UP * ln + spread * ln;
         f.add(Tube::new(&[a, (a + b) / 2.0, b], &[0.85, cfg.pick(0.58, 0.66), cfg.pick(0.46, 0.6)], false), 0.32);
         tips.push(b);
@@ -315,7 +309,7 @@ fn arms(cfg: &Cfg, f: &mut Field) {
     let (e, w) = place::two_bone(s, MALLET_HAND + out * 0.95 - UP * 0.4, 4.3, 4.4, v(-0.7, 0.4, -1.0));
     f.add(Union(vec![Box::new(Sphere(s, 1.45)), Box::new(Cone(s, e, 1.4, 1.2))], 0.3), 0.5);
     f.add(Cone(e, w, 0.85, 0.56), 0.15);
-    sleeve(cfg, f, e, w - (w - e) * 0.12, 2.6, 0.4 as u64, v(0.3, 0.1, 0.0));
+    sleeve(cfg, f, e, w - (w - e) * 0.12, 2.6, 0.4, v(0.3, 0.1, 0.0));
     let fan = linspace(0.42, 1.0, 6).zip([2.2, 3.4, 4.3, 4.9, 5.1, 4.6]).map(|(t, ln)| (s + (e - s) * t, ln)).collect::<Vec<_>>(); // the wide cuff, fallen back over the elbow
     let tips = fan
         .iter()
@@ -346,7 +340,7 @@ fn arms(cfg: &Cfg, f: &mut Field) {
     let (e, w) = place::two_bone(s, PRAY_HAND - UP * 1.05 + v(0.25, 0.2, 0.0), 4.0, 4.3, v(1.0, 0.1, -0.9));
     f.add(Union(vec![Box::new(Sphere(s, 1.4)), Box::new(Cone(s, e, 1.35, 1.2))], 0.3), 0.5);
     f.add(Cone(e, w, 0.85, 0.6), 0.15);
-    sleeve(cfg, f, e, w - (w - e) * 0.1, 3.4, 1.7 as u64, v(0.05, 0.0, 0.0));
+    sleeve(cfg, f, e, w - (w - e) * 0.1, 3.4, 1.7, v(0.05, 0.0, 0.0));
     f.add(Cone(w, PRAY_HAND, 0.6, 0.6), 0.15);
     f.apply_ops(&figure::open_hand_ops(cfg, PRAY_HAND, v(-0.08, -0.12, 1.0).unit(), v(-1.0, 0.25, 0.0), 1.2, 0.08, 0.0));
     let d = v(-0.08, -0.12, 1.0).unit();
@@ -510,10 +504,7 @@ fn head(cfg: &Cfg, f: &mut Field) -> Result<()> {
             let pp = {
                 let mut list = Vec::new();
                 for a in linspace(-w, w, 9) {
-                    list.push(
-                        f.surface_point(l.p(v(0.0, 0.0, z)), HEAD_R * v(a.sin(), -a.cos(), 0.06 * (5.0 * a).cos()), 3.6)
-                            .ok_or("no surface here")?,
-                    );
+                    list.extend(f.surface_point(l.p(v(0.0, 0.0, z)), HEAD_R * v(a.sin(), -a.cos(), 0.06 * (5.0 * a).cos()), 3.6));
                 }
                 list
             };
@@ -684,7 +675,7 @@ fn cat(cfg: &Cfg, f: &mut Field) -> Result<()> {
             let pp = {
                 let mut list = Vec::new();
                 for t in linspace(0.15, 1.5, 7) {
-                    list.push(f.surface_point(c, d * t.cos() + UP * t.sin(), 1.8).ok_or("no surface here")?);
+                    list.extend(f.surface_point(c, d * t.cos() + UP * t.sin(), 1.8));
                 }
                 list
             };

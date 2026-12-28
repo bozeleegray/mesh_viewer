@@ -79,7 +79,7 @@ fn pose(h: f64) -> (Pose, f64) {
 /// Stitched patch on the surface hit by the ray: a plate sunk deep enough that its corners stay on a
 /// curved trouser leg (no overhanging flaps), raised by its thickness, with a row of stitch holes.
 fn patch(cfg: &Cfg, f: &mut Field, origin: V3, direction: V3, w: f64, hgt: f64, seed: u64, up: V3) -> Result<()> {
-    let p = f.surface_point(origin, direction, 8.0).ok_or("no surface here")?;
+    let Some(p) = f.surface_point(origin, direction, 8.0) else { return Ok(()) };
     let n = human::grad(f, p);
     let u = up.cross(n).unit();
     let vv = n.cross(u);
@@ -93,7 +93,7 @@ fn patch(cfg: &Cfg, f: &mut Field, origin: V3, direction: V3, w: f64, hgt: f64, 
     }
     for a in common::arange(0.0, 360.0, 30.0).map(|t| t.to_radians()) {
         let q = p + u * (w / 2.0 - 0.28) * a.cos() * 1.08 + vv * (hgt / 2.0 - 0.28) * a.sin() * 1.08;
-        let q = f.surface_point(q - n * 0.8, n, 2.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(q - n * 0.8, n, 2.0) else { continue };
         f.sub(Sphere(q, 0.09), 0.02);
     }
     Ok(())
@@ -171,30 +171,12 @@ struct StrawBrim {
 
 impl StrawBrim {
     fn new(c: V3, r: M3, rc: f64, r0: f64, t: f64, drop: f64, seed: u64) -> StrawBrim {
-        let c_ = c;
-        let rr_ = r;
-        let rc_ = rc;
-        let r0_ = r0;
-        let t_ = t;
-        let drop_ = drop;
         let mut rng = Rng::new(seed);
         let k_ = (0..6).map(|_| rng.integers(3, 10) as f64).collect::<Vec<_>>();
         let ph_ = rng.uniforms(0.0, 2.0 * PI, 6);
         let am_ = rng.uniforms(0.008, 0.02, 6);
-        let e = r0_ * 1.3 + t_ + drop_ + 0.6;
-        StrawBrim {
-            c: c_,
-            rr: rr_,
-            rc: rc_,
-            r0: r0_,
-            t: t_,
-            drop: drop_,
-            k: k_,
-            ph: ph_,
-            am: am_,
-            lo: c_ - V3::splat(e),
-            hi: c_ + V3::splat(e),
-        }
+        let e = r0 * 1.3 + t + drop + 0.6;
+        StrawBrim { c, rr: r, rc, r0, t, drop, k: k_, ph: ph_, am: am_, lo: c - V3::splat(e), hi: c + V3::splat(e) }
     }
     fn edge(&self, th: f64) -> f64 {
         let w = self
@@ -260,7 +242,7 @@ fn hat(cfg: &Cfg, f: &mut Field, jj: &Joints, p: &dyn Fn(V3) -> V3, seed: u64) -
             let mut pts: Vec<V3> = Vec::new();
             for a in linspace(0.0, 2.0 * PI, 40) {
                 let d = u * a.sin() - vv * a.cos();
-                let q = f.surface_point(c + up * zz * s, d, 4.0 * s).ok_or("no surface here")?;
+                let Some(q) = f.surface_point(c + up * zz * s, d, 4.0 * s) else { continue };
                 pts.push(q);
             }
             for (aa, b) in pts.iter().copied().zip(pts.iter().copied().cycle().skip(1)) {
@@ -277,12 +259,9 @@ fn hat(cfg: &Cfg, f: &mut Field, jj: &Joints, p: &dyn Fn(V3) -> V3, seed: u64) -
                     continue;
                 }
                 let d = u * a.sin() - vv * a.cos();
-                let q = f.surface_point(c + d * rr + up * brim.zsurf(rr, a), up, 1.0).ok_or("no surface here")?;
-                pts.push(Some(q + up * 0.02));
+                pts.push(f.surface_point(c + d * rr + up * brim.zsurf(rr, a), up, 1.0).map(|q| q + up * 0.02));
             }
-            for (aa, b) in pts.iter().copied().zip(
-                pts.iter().copied().cycle().skip(1),
-            ) {
+            for (aa, b) in pts.iter().copied().zip(pts.iter().copied().cycle().skip(1)) {
                 if let (Some(aa), Some(b)) = (aa, b) {
                     f.sub(Cone(aa, b, 0.06, 0.06), 0.03);
                 }
@@ -393,7 +372,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &jj, false, true, 1.05, 0.7, true);
+    let (hb, hd) = bandit::head_ops(cfg, &jj, false, false, 1.05, 0.7, true);
     let pp2 = |q: V3| jj.on_head(q);
     let (fo, fd) = face_ops(cfg, &jj, &pp2);
     let hair = townsfolk::hair_clumps(
@@ -445,8 +424,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // shirt tucked in: puckered folds just above the waistband
         for a in common::arange(-170.0, 180.0, 24.0).map(|t| t.to_radians()) {
             let d = rp * v(a.sin(), -a.cos(), 0.0);
-            let q0 = f.surface_point(pp(v(0.0, 0.0, 2.15)), d, 7.0).ok_or("no surface here")?;
-            let q1 = f.surface_point(pp(v(0.0, 0.0, 3.4)), d, 7.0).ok_or("no surface here")?;
+            let Some(q0) = f.surface_point(pp(v(0.0, 0.0, 2.15)), d, 7.0) else { continue };
+            let Some(q1) = f.surface_point(pp(v(0.0, 0.0, 3.4)), d, 7.0) else { continue };
             f.sub(Cone(q0 + d * 0.05, q1 + d * 0.02, 0.09, 0.05), 0.05);
         }
     }
@@ -461,7 +440,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     patch(cfg, &mut f, jj.knee[1.0].lerp(jj.hip[1.0], 0.05), v(0.2, -1.0, 0.15).unit(), 1.7, 1.6, seed + 1, v(0.0, 0.0, 1.0))?;
     patch(cfg, &mut f, jj.hip[-1.0].lerp(jj.knee[-1.0], 0.45), v(-0.6, -0.8, 0.0).unit(), 1.5, 1.8, seed + 2, v(0.0, 0.0, 1.0))?;
     // rag in the back pocket
-    let mut q = f.surface_point(pp(v(1.3, 0.0, 0.6)), rp * v(0.2, 1.0, 0.0).unit(), 6.0).ok_or("no surface here")?;
+    let q = f.surface_point(pp(v(1.3, 0.0, 0.6)), rp * v(0.2, 1.0, 0.0).unit(), 6.0).ok_or("no surface here")?;
     let mut nq = human::grad(&f, q);
     let uu = up_p.cross(nq).unit();
     let mq = M3([uu, nq.cross(uu), nq]);
@@ -492,8 +471,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(Sphere(wr + axf.cross(v(0.0, 0.0, 1.0)) * 0.0 + axf.cross(up_c).unit() * sx * 0.45 * s, 0.22 * s), 0.12);
     }
     let collar = pose::surface_ring(&f, jj.neck - up_c * 0.55 * s, up_c, fwd_c, 30, 0.0, 4.0, None);
-    for (aa, bb2) in collar.iter().copied().zip(collar.iter().copied().cycle().skip(1))
-    {
+    for (aa, bb2) in collar.iter().copied().zip(collar.iter().copied().cycle().skip(1)) {
         if (bb2 - aa).len() < 1.4 {
             f.add(Cone(aa, bb2, cfg.r_feature(0.26), cfg.r_feature(0.26)), 0.12);
         }
@@ -527,21 +505,20 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let x = sx * (1.45 + 0.4 * t);
             let z = 1.95 + t * 8.3;
             let o = if z < 3.0 { pel + rp * (v(x, 0.2, z) * s) } else { jj.chest + rc * (v(x, 0.2, z - 5.7) * s) };
-            q = f.surface_point(o, (fwd_c * 1.0 + up_c * 0.25 * t.powi(3)).unit(), 6.0).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(o, (fwd_c * 1.0 + up_c * 0.25 * t.powi(3)).unit(), 6.0) else { continue };
             pts.push(q);
         }
         let top = jj.chest + rc * (v(sx * 1.95, 0.2, 2.95) * s);
-        q = f.surface_point(top - up_c * 1.0, up_c, 4.0).ok_or("no surface here")?;
-        pts.push(q);
+        pts.extend(f.surface_point(top - up_c * 1.0, up_c, 4.0));
         for t in linspace(0.0, 1.0, 16) {
             // back: crossing to the other side
             let x = sx * (1.95 - 3.4 * t);
             let z = 2.7 - t * 6.6;
             let o = if z > -2.6 { jj.chest + rc * (v(x, 0.2, z) * s) } else { pel + rp * (v(x, 0.0, z + 5.7) * s) };
-            q = f.surface_point(o, (-fwd_c + up_c * 0.25 * (1.0 - t).powi(3)).unit(), 6.0).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(o, (-fwd_c + up_c * 0.25 * (1.0 - t).powi(3)).unit(), 6.0) else { continue };
             pts.push(q);
         }
-        for (aa, bb2) in pts[..pts.len() - 1].iter().copied().zip(pts[1..].iter().copied()) {
+        for (aa, bb2) in pts.iter().copied().zip(pts[1..].iter().copied()) {
             let l = (bb2 - aa).len();
             if l < 1e-06 || l > 2.5 {
                 continue;
@@ -572,11 +549,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.apply_each(&hair);
     f.apply_each(&fd);
     hat(cfg, &mut f, &jj, &pp2, seed + 3)?;
-    farmer_extras(cfg, &mut f, &jj, &pp2, seed)?;
+    farmer_extras(cfg, &mut f, &jj, &pp2)?;
     // pitchfork and hands
     let side = ax_f.cross(v(0.35, -1.0, 0.0)).unit();
     st.fork_top = pitchfork(cfg, &mut f, bb, ax_f, side, (t_est - bb).dot(ax_f), rs, seed)[2] - hh;
-    base_props(cfg, &mut f, hh, seed);
+    base_props(cfg, &mut f, hh);
     f.apply_each(&fb_l);
     f.apply_each(&fd_l);
     f.apply_each(&fb_r);
@@ -597,7 +574,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 }
 
 /// Neckerchief, twig in the hat band, shirt placket, trouser pockets and seams, boot laces.
-fn farmer_extras(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Result<()> {
+fn farmer_extras(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3) -> Result<()> {
     let (s, hs, rc, rp) = (j.s, j.hs, j.rc, j.rp);
     let up = v(0.0, 0.0, 1.0);
     let up_c = rc * up;
@@ -659,7 +636,7 @@ fn farmer_extras(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3, _se
     }
     // shirt placket: three small buttons below the laced neck slit
     for (_i, z) in [-0.55, -1.35, -2.15].into_iter().enumerate() {
-        let q = f.surface_point(j.chest + rc * (v(0.05, 0.0, z) * s), fwd_c, 6.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(j.chest + rc * (v(0.05, 0.0, z) * s), fwd_c, 6.0) else { continue };
         let nq = human::grad(f, q);
         f.add(Disc(q + nq * 0.05, nq.unit(), 0.24, 0.24 / 2.0, 0.08), 0.04);
         f.sub(Sphere(q + nq * 0.2, 0.07), 0.02);
@@ -680,7 +657,7 @@ fn farmer_extras(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3, _se
             let o = if t <= 1.0 { hp.lerp(kn, t) } else { kn.lerp(an, (t - 1.0) * 0.85) };
             let seg = if t <= 1.0 { (kn - hp).unit() } else { (an - kn).unit() };
             let out = seg.cross((rp * v(sx * 1.0, 0.0, 0.0)).cross(seg)).unit();
-            let q = f.surface_point(o, out, 4.0).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(o, out, 4.0) else { continue };
             pts.push(q);
         }
         for (aa, bb) in pts.iter().copied().zip(pts[1..].iter().copied()) {
@@ -731,13 +708,8 @@ struct Frustum {
 
 impl Frustum {
     fn new(c: V3, h: f64, r0: f64, r1: f64, rr: f64) -> Frustum {
-        let c_ = c;
-        let h_ = h;
-        let r0_ = r0;
-        let r1_ = r1;
-        let rr_ = rr;
         let e = r0.max(r1) + 0.5;
-        Frustum { c: c_, h: h_, r0: r0_, r1: r1_, rr: rr_, lo: c_ - v(e, e, 0.5), hi: c_ + v(e, e, h + 0.5) }
+        Frustum { c, h, r0, r1, rr, lo: c - v(e, e, 0.5), hi: c + v(e, e, h + 0.5) }
     }
 }
 
@@ -756,7 +728,7 @@ impl Prim for Frustum {
 }
 
 /// A wooden bucket (staves, two hoops, a rope handle) and two turnips with leaf tufts.
-fn base_props(cfg: &Cfg, f: &mut Field, h: f64, _seed: u64) {
+fn base_props(cfg: &Cfg, f: &mut Field, h: f64) {
     let up = v(0.0, 0.0, 1.0);
     let c = v(5.6, 5.2, h - 0.1);
     f.add(Frustum::new(c, 3.1, 1.6, 1.95, 0.15), 0.15); // tapered bucket body

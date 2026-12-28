@@ -191,7 +191,9 @@ fn wing(cfg: &Cfg, f: &mut Field, l: Local, sx: f64) {
         .into_iter()
         .map(|(u, ph, ln)| (ss + (ww - ss) * u, ph, ln))
         .collect::<Vec<_>>();
-    fe.extend([(70.0, 3.2), (54.0, 3.6), (38.0, 4.0), (22.0, 4.3), (6.0, 4.2)].into_iter().map(|(ph, ln): (f64, f64)| (ww, ph, ln)));
+    fe.extend(
+        [(70.0, 3.2), (54.0, 3.6), (38.0, 4.0), (22.0, 4.3), (6.0, 4.2)].into_iter().map(|(ph, ln): (f64, f64)| (ww, ph, ln)),
+    );
     for (i, (p, ph, ln)) in fe.iter().copied().enumerate() {
         let q = ph.to_radians();
         let d = a * q.cos() + b * q.sin();
@@ -309,12 +311,20 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     f.add(Tube::new(&undead::spline(&nn, 3), &vec![0.55; 64], false), 0.15);
     for sx in [-1.0, 1.0] {
         // hemmed front edges of the coat
-        let e = linspace(20.6, 5.8, 12).map(|z| Ok(coat(cfg).touch(f, sx * (0.42 + 0.35 * ((21.5 - z) / 14.0_f64).clamp(0.0, 1.0)).to_degrees() * 0.94, z, 6.5)?.0)).collect::<Result<Vec<_>>>()?;
+        let e = linspace(20.6, 5.8, 12)
+            .map(|z| {
+                Ok(coat(cfg)
+                    .touch(f, sx * (0.42 + 0.35 * ((21.5 - z) / 14.0_f64).clamp(0.0, 1.0)).to_degrees() * 0.94, z, 6.5)?
+                    .0)
+            })
+            .collect::<Result<Vec<_>>>()?;
         f.add(Tube::new(&e, &vec![cfg.pick(0.36, 0.52); 12], false), 0.12);
     }
     // sash, its ends hanging in front
     for (z, r) in [(13.9, 0.62), (13.0, 0.62)] {
-        let p = linspace(-46.0, 46.0, 15).map(|a| Ok(robe(cfg).touch(f, a, z + 0.25 * (a / 14.0).sin(), 5.0)?.0)).collect::<Result<Vec<_>>>()?;
+        let p = linspace(-46.0, 46.0, 15)
+            .map(|a| Ok(robe(cfg).touch(f, a, z + 0.25 * (a / 14.0).sin(), 5.0)?.0))
+            .collect::<Result<Vec<_>>>()?;
         f.add(Tube::new(&p, &vec![r; 15], false), 0.08);
     }
     let (q, n) = robe(cfg).touch(f, 14.0, 13.4, 5.0)?;
@@ -325,7 +335,8 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
             all.extend(
                 [0.35, 0.7, 1.0]
                     .into_iter()
-                    .map(|t| Ok(robe(cfg).touch(f, 14.0 + dx * 9.0 * t, 13.4 - ln * t, 5.0)?.0)).collect::<Result<Vec<_>>>()?,
+                    .map(|t| Ok(robe(cfg).touch(f, 14.0 + dx * 9.0 * t, 13.4 - ln * t, 5.0)?.0))
+                    .collect::<Result<Vec<_>>>()?,
             );
             all
         };
@@ -621,7 +632,6 @@ fn ground(cfg: &Cfg, f: &mut Field, r_top: f64) {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1751;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(folk::at(-r, -r, -0.7), folk::at(r, r, 36.0), cfg.vox(0.125));

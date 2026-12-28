@@ -69,7 +69,6 @@ const TORSO: [[f64; 4]; 8] = [
     [8.7, 2.05, 1.55, 0.15],
     [9.6, 1.35, 1.3, 0.1],
 ];
-const FWD: V3 = v(-0.913174432976639, -0.4070777592787427, -0.020003821094778513);
 const C_R: M3 = M3([
     v(-0.4071592303947147, 0.9133571925070627, 0.0),
     v(-0.913174432976639, -0.4070777592787427, -0.020003821094778513),
@@ -78,10 +77,9 @@ const C_R: M3 = M3([
 static CR: LazyLock<Local> = LazyLock::new(|| Local { c: at(4.0, -3.7, 2.35), r: C_R, s: 1.0 });
 const HEAD_Y: [f64; 9] = [-3.4, 0.0, 2.0, 4.0, 6.0, 8.0, 9.4, 10.4, 11.1];
 static C_W: LazyLock<Pchip> = LazyLock::new(|| Pchip::new(HEAD_Y.to_vec(), vec![2.7, 3.15, 2.85, 2.2, 1.8, 1.6, 1.8, 1.6, 1.0]));
-static C_T: LazyLock<Pchip> = LazyLock::new(|| Pchip::new(HEAD_Y.to_vec(), vec![2.1, 2.05, 1.75, 1.3, 1.08, 0.98, 1.2, 1.1, 0.6]));
+static C_T: LazyLock<Pchip> =
+    LazyLock::new(|| Pchip::new(HEAD_Y.to_vec(), vec![2.1, 2.05, 1.75, 1.3, 1.08, 0.98, 1.2, 1.1, 0.6]));
 static C_B: LazyLock<Pchip> = LazyLock::new(|| Pchip::new(HEAD_Y.to_vec(), vec![2.2, 2.2, 1.9, 1.6, 1.4, 1.3, 1.3, 1.2, 0.8]));
-/// where the sole meets the snout
-const BOOT: V3 = v(0.09708389919983551, -5.439854165416941, 6.664743644609004);
 const LEGS: Pair<(V3, V3, V3, M3)> = Pair([
     (
         v(-2.6027317078975507, 0.9145402561167579, 13.521375528681869),
@@ -137,18 +135,10 @@ struct Torso {
 
 impl Torso {
     fn new(grow: f64, vest: bool) -> Torso {
-        let g_ = grow;
-        let vest_ = vest;
         let f_ = (1..4)
             .map(|i| Pchip::new(TORSO.iter().map(|r| r[0]).collect::<Vec<_>>(), TORSO.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Torso {
-            g: g_,
-            vest: vest_,
-            f: f_,
-            lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(7.6),
-            hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(7.6),
-        }
+        Torso { g: grow, vest, f: f_, lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(7.6), hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(7.6) }
     }
 }
 
@@ -345,9 +335,42 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     let lift = cfg.pick(0.12, 0.0);
     let pts = pts.iter().copied().map(|(q, n)| (q + n * lift, n)).collect::<Vec<_>>();
     // sling: from the shaft over the left shoulder, across the chest and under the right arm to the back again
-    let from = undead::spline(&[v(1.7, 0.0, 5.6), v(1.8, 0.0, 7.0), v(1.9, 0.0, 7.3), v(1.9, 0.0, 7.3), v(1.7, 0.0, 6.9), v(0.9, 0.0, 5.7), v(-0.2, 0.0, 4.6), v(-1.0, 0.0, 3.8), v(-1.0, 0.0, 3.3), v(-1.0, 0.0, 3.1), v(-0.6, 0.0, 3.4), v(0.4, 0.0, 3.9)], 3);
-    let toward = undead::spline(&[v(-0.1, 1.0, 0.0), v(0.0, 1.0, 0.3), v(0.0, 0.5, 0.9), v(0.0, -0.5, 0.9), v(0.0, -1.0, 0.1), v(0.0, -1.0, 0.0), v(0.0, -1.0, 0.0), v(-0.35, -1.0, 0.0), v(-1.0, -0.5, 0.0), v(-1.0, 0.3, 0.0), v(-0.6, 1.0, 0.0), v(0.0, 1.0, 0.0)], 3);
-    let sling = from.into_iter().zip(toward).filter_map(|(q, d)| f.surface_point(T.p(q), T.r * d.unit(), 4.0)).collect::<Vec<_>>();
+    let from = undead::spline(
+        &[
+            v(1.7, 0.0, 5.6),
+            v(1.8, 0.0, 7.0),
+            v(1.9, 0.0, 7.3),
+            v(1.9, 0.0, 7.3),
+            v(1.7, 0.0, 6.9),
+            v(0.9, 0.0, 5.7),
+            v(-0.2, 0.0, 4.6),
+            v(-1.0, 0.0, 3.8),
+            v(-1.0, 0.0, 3.3),
+            v(-1.0, 0.0, 3.1),
+            v(-0.6, 0.0, 3.4),
+            v(0.4, 0.0, 3.9),
+        ],
+        3,
+    );
+    let toward = undead::spline(
+        &[
+            v(-0.1, 1.0, 0.0),
+            v(0.0, 1.0, 0.3),
+            v(0.0, 0.5, 0.9),
+            v(0.0, -0.5, 0.9),
+            v(0.0, -1.0, 0.1),
+            v(0.0, -1.0, 0.0),
+            v(0.0, -1.0, 0.0),
+            v(-0.35, -1.0, 0.0),
+            v(-1.0, -0.5, 0.0),
+            v(-1.0, 0.3, 0.0),
+            v(-0.6, 1.0, 0.0),
+            v(0.0, 1.0, 0.0),
+        ],
+        3,
+    );
+    let sling =
+        from.into_iter().zip(toward).filter_map(|(q, d)| f.surface_point(T.p(q), T.r * d.unit(), 4.0)).collect::<Vec<_>>();
     let sling = sling.iter().copied().map(|q| (q + human::grad(f, q) * lift, human::grad(f, q))).collect::<Vec<_>>();
     // crocodile-hide vest: rows of keeled scutes over the back and flanks, smaller to the front
     let stp = cfg.pick(1.22, 1.7);
@@ -710,7 +733,8 @@ fn croc(cfg: &Cfg, f: &mut Field) -> Result<()> {
     let tn = (0..m).map(|i| (qq[(i + 1).min(m - 1)] - qq[i.saturating_sub(1)]).unit()).collect::<Vec<_>>();
     let s = common::arclen(&qq);
     let along = |sv: f64| {
-        let [p, t] = [&qq, &tn].map(|aa| V3(std::array::from_fn(|k| interp(sv, &s, &aa.iter().map(|r| r[k]).collect::<Vec<_>>()))));
+        let [p, t] =
+            [&qq, &tn].map(|aa| V3(std::array::from_fn(|k| interp(sv, &s, &aa.iter().map(|r| r[k]).collect::<Vec<_>>()))));
         let t = t.unit();
         // the back keeps facing up, and faces outward where the tail stands on end
         let ref_ = UP + v(p[0], p[1], 0.0).unit() * (1.2 * 0.0_f64.max(t[2])) * (if t[2] > 0.3 { 1.0 } else { 0.0 });
@@ -874,7 +898,8 @@ fn croc(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let d = v(a.cos(), a.sin(), 0.0);
         let l = cfg.pick(1.65, 1.45) + 0.35 * (PI * k as f64 / 4.0).sin();
         let (kn, tp) = (wr + d * l * 0.62 + UP * 0.18, wr + d * l * 1.15 - UP * 0.3);
-        let finger = Union(vec![Box::new(Cone(wr - UP * 0.1, kn, 0.45, 0.42)), Box::new(Cone(kn, tp, 0.42, cfg.pick(0.36, 0.55)))], 0.05);
+        let finger =
+            Union(vec![Box::new(Cone(wr - UP * 0.1, kn, 0.45, 0.42)), Box::new(Cone(kn, tp, 0.42, cfg.pick(0.36, 0.55)))], 0.05);
         f.add(finger, 0.12);
         f.add(Cone(tp, tp + d * cfg.pick(0.75, 0.4) - UP * 0.42, cfg.pick(0.34, 0.55), cfg.r_feature(0.16)), 0.05);
     }

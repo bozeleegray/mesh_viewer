@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/alchemist.py",
 #  "items": [
-#   {"id": "detail:alchemist", "name": "Alchemist", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "preview": "dnd-minis/previews/detail/alchemist.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:alchemist", "name": "Alchemist", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 20.0, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

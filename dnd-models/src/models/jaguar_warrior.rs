@@ -408,7 +408,7 @@ fn open_jaws(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
                 );
             }
             for (_i, (y, z)) in [(-3.95, 1.85), (-3.6, 1.65), (-3.55, 2.0), (-3.2, 1.8)].into_iter().enumerate() {
-                let q = f.surface_point(l.p(v(0.0, y, z)), HEAD_R * v(sx, -0.15, 0.0), 2.2).ok_or("no surface here")?;
+                let Some(q) = f.surface_point(l.p(v(0.0, y, z)), HEAD_R * v(sx, -0.15, 0.0), 2.2) else { continue };
                 f.sub(Sphere(q, 0.12), 0.03);
             }
         }
@@ -487,17 +487,7 @@ fn crest(cfg: &Cfg, f: &mut Field) {
                 l.p(r0 + d * ln * 0.8 + v(0.0, 1.0, 0.0)),
                 l.p(r0 + d * ln + v(0.0, 1.9, -0.15)),
             ];
-            f.add(
-                Feather::new(
-                    &pts,
-                    HEAD_R * v(a.cos(), 0.0, -a.sin()),
-                    w,
-                    cfg.pick(0.48, 0.64),
-                    !cfg.fdm,
-                    PLUME,
-                ),
-                0.06,
-            );
+            f.add(Feather::new(&pts, HEAD_R * v(a.cos(), 0.0, -a.sin()), w, cfg.pick(0.48, 0.64), !cfg.fdm, PLUME), 0.06);
         }
     }
     f.add(l.ball(v(0.0, 1.9, 1.75), v(1.75, 1.0, 1.45)), 0.25);
@@ -522,7 +512,11 @@ fn feet(cfg: &Cfg, st: &mut State, f: &mut Field) {
             ),
             0.12,
         );
-        let toes = if !cfg.fdm { vec![(-0.72, 0.42), (-0.24, 0.32), (0.13, 0.3), (0.47, 0.29), (0.8, 0.28)] } else { vec![(-0.6, 0.52), (0.1, 0.5), (0.72, 0.5)] };
+        let toes = if !cfg.fdm {
+            vec![(-0.72, 0.42), (-0.24, 0.32), (0.13, 0.3), (0.47, 0.29), (0.8, 0.28)]
+        } else {
+            vec![(-0.6, 0.52), (0.1, 0.5), (0.72, 0.5)]
+        };
         for (i, (mut x, r)) in toes.iter().copied().enumerate() {
             x *= sx; // big toe on the inside
             let y = -2.75 + 0.75 * (i as f64 / (toes.len() as f64 - 1.0)).powf(1.5);
@@ -625,9 +619,9 @@ fn belt(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let on = (if on.dot(out) > 0.0 { on } else { -on }).unit();
         if !fd {
             // stepped border and fringe
-            for (z, ww) in [(-5.0, 1.2), (-3.0, 1.3)] {
+            for (z, ww) in [(5, 1.2), (3, 1.3)] {
                 f.sub(
-                    Cone(p[z as usize] + on * (t2 + 0.05) - sd * ww, p[z as usize] + on * (t2 + 0.05) + sd * ww, 0.13, 0.13),
+                    Cone(p[p.len() - z] + on * (t2 + 0.05) - sd * ww, p[p.len() - z] + on * (t2 + 0.05) + sd * ww, 0.13, 0.13),
                     0.05,
                 );
             }
@@ -673,7 +667,7 @@ fn collar(cfg: &Cfg, f: &mut Field) -> Result<()> {
         (if !fd { vec![(8.1, 1.5, 0.36), (7.55, 1.7, 0.36)] } else { vec![(7.8, 1.6, 0.52)] }).into_iter().enumerate()
     {
         for a in common::arange(-84.0, 85.0, cfg.choose(12, 20) as f64) {
-            let (q, n) = on_torso(f, a, z0 - dip * a.to_radians().cos().powi(2))?;
+            let Ok((q, n)) = on_torso(f, a, z0 - dip * a.to_radians().cos().powi(2)) else { continue };
             f.add(Sphere(q + n * 0.1, r), 0.06);
         }
     }
@@ -814,7 +808,10 @@ fn shield(cfg: &Cfg, f: &mut Field) {
     let (z, e, k) = (t2, cfg.pick(0.24, 0.3), 0.03);
     let b = cfg.pick(0.25, 0.42);
     for g in [1.0, -1.0] {
-        let boxes = if fd { vec![(0.0, 0.62, 2.1, b), (1.7, 1.45, b, 0.95), (0.55, 2.15, 1.25, b)] } else { vec![
+        let boxes = if fd {
+            vec![(0.0, 0.62, 2.1, b), (1.7, 1.45, b, 0.95), (0.55, 2.15, 1.25, b)]
+        } else {
+            vec![
                 (0.0, 0.42, 2.7, b),
                 (2.1, 1.3, b, 1.05),
                 (1.05, 2.3, 1.25, b),
@@ -824,7 +821,8 @@ fn shield(cfg: &Cfg, f: &mut Field) {
                 (-1.9, 0.85, 0.5, 0.35),
                 (-1.9, 1.35, 0.5, 0.3),
                 (-2.05, 0.8, 0.4, 0.4),
-        ] };
+            ]
+        };
         for (x, y, w, h) in boxes {
             f.add(s.cuboid(v(g * x, g * y, z), v(w, h, e), 0.06, M3::ID), k);
         }
@@ -925,17 +923,14 @@ fn gate_stone_ops(cfg: &Cfg) -> Vec<Op> {
         // chips broken off it
         let (a, r) = (rng.uniform(2.6, 3.9), rng.uniform(6.5, 9.5));
         let s = rng.uniform(0.6, 0.95);
+        let turn: [f64; 3] = std::array::from_fn(|_| rng.uniform(-35.0, 35.0));
         ops.push(add(
-            Local {
-                c: at(r * a.cos(), r * a.sin(), 0.35),
-                r: rot(
-                    V3(std::array::from_fn(|_| rng.uniform(-35.0, 35.0)))[0],
-                    V3(std::array::from_fn(|_| rng.uniform(-35.0, 35.0)))[1],
-                    V3(std::array::from_fn(|_| rng.uniform(-35.0, 35.0)))[2],
-                ),
-                s: 1.0,
-            }
-            .cuboid(v(0.0, 0.0, 0.0), v(s, s * 0.85, s * 0.75), 0.28, M3::ID),
+            Local { c: at(r * a.cos(), r * a.sin(), 0.35), r: rot(turn[0], turn[1], turn[2]), s: 1.0 }.cuboid(
+                v(0.0, 0.0, 0.0),
+                v(s, s * 0.85, s * 0.75),
+                0.28,
+                M3::ID,
+            ),
             0.05,
         ));
     }
@@ -958,23 +953,19 @@ struct Leaf {
 
 impl Leaf {
     fn new(cfg: &Cfg, root: V3, az: f64, ln: f64, w: f64, rise: f64) -> Leaf {
-        let c_ = root;
         let a_ = az.to_radians();
-        let ln_ = ln;
-        let w_ = w;
-        let rise_ = rise;
         let k_ = rise * PI * 0.78 / ln * (PI * 0.82).cos();
         let t_ = cfg.pick(0.52, 0.7);
         Leaf {
-            c: c_,
+            c: root,
             a: a_,
-            ln: ln_,
-            w: w_,
-            rise: rise_,
+            ln,
+            w,
+            rise,
             k: k_,
             t: t_,
-            lo: c_ - v(ln + 0.5, ln + 0.5, 2.0),
-            hi: c_ + v(ln + 0.5, ln + 0.5, rise + 1.5),
+            lo: root - v(ln + 0.5, ln + 0.5, 2.0),
+            hi: root + v(ln + 0.5, ln + 0.5, rise + 1.5),
             cfg: *cfg,
         }
     }

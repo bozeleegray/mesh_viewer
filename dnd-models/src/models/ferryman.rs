@@ -1,6 +1,4 @@
 //! Ferryman (#1703), Medium NPC, 25 mm base: a gaunt ferryman leaning on his punt pole, the other hand out for the fare.
-use crate::kits::townsfolk;
-use crate::kits::human::Swept;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
@@ -15,11 +13,13 @@ use crate::geom::v;
 use crate::kits::bandit;
 use crate::kits::figure;
 use crate::kits::human;
+use crate::kits::human::Swept;
 use crate::kits::parts;
 use crate::kits::place;
 use crate::kits::place::Union;
 use crate::kits::pose::Joints;
 use crate::kits::sculpt;
+use crate::kits::townsfolk;
 use crate::kits::undead;
 use crate::noise::Noise2;
 use crate::rng::Rng;
@@ -29,7 +29,6 @@ use crate::sdf::Field;
 use crate::sdf::Func;
 use crate::sdf::Local;
 use crate::sdf::Op;
-use crate::sdf::Prim;
 use crate::sdf::Ring;
 use crate::sdf::Sphere;
 use crate::sdf::Tube;
@@ -110,7 +109,6 @@ fn at(x: f64, y: f64, z: f64) -> V3 {
 fn dir(x: f64, y: f64, z: f64) -> V3 {
     v(x, y, z)
 }
-
 
 fn on_pole(z: f64) -> V3 {
     POLE_A + PD * ((H + z - POLE_A[2]) / PD[2])
@@ -524,7 +522,6 @@ fn lantern(cfg: &Cfg, f: &mut Field) {
     }
 }
 
-
 fn raft(cfg: &Cfg, f: &mut Field, r_top: f64) {
     let (n1, n2) = (Noise2::new(4.0, 21), Noise2::new(1.6, 6));
     let drops = vec![(POLE_A[0] + 0.3, POLE_A[1] - 0.4), (8.6, 7.6)];
@@ -642,7 +639,14 @@ fn raft(cfg: &Cfg, f: &mut Field, r_top: f64) {
             0.06,
         );
     }
-    f.apply_ops(&townsfolk::frog_ops(cfg, &Local { c: at(4.9, -4.9, DECK - 0.05), r: rot(0.0, 0.0, -38.0), s: 0.92 }, 2, 0, 0.0, 5));
+    f.apply_ops(&townsfolk::frog_ops(
+        cfg,
+        &Local { c: at(4.9, -4.9, DECK - 0.05), r: rot(0.0, 0.0, -38.0), s: 0.92 },
+        2,
+        0,
+        0.0,
+        5,
+    ));
 }
 
 fn ln(a: f64, b: f64) -> f64 {
@@ -650,7 +654,6 @@ fn ln(a: f64, b: f64) -> f64 {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1703;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 32.0), cfg.vox(0.125));

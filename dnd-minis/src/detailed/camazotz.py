@@ -45,7 +45,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/camazotz.py",
 #  "items": [
-#   {"id": "detail:camazotz", "name": "Camazotz", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.7, "preview": "dnd-minis/previews/detail/camazotz.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:camazotz", "name": "Camazotz", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 20.7, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

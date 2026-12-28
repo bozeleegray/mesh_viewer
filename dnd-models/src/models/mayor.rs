@@ -143,7 +143,7 @@ fn face_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
 }
 
 /// Soft cap tilted to his right with a rolled band, a brooch and a long plume. Returns ops.
-fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
+fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
     let (s, r) = (j.hs, j.rh);
     let up = (r * v(-0.25, 0.08, 1.0)).unit();
     let c = p(v(0.0, 0.15, 1.15));
@@ -175,7 +175,7 @@ fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
         let (t0, t1) = (i as f64 / 9.0, (i as f64 + 1.0) / 9.0);
         let (w0, w1) = (0.9 * (PI * (0.15 + t0).min(1.0)).sin() + 0.2, 0.9 * (PI * (0.15 + t1).min(1.0)).sin() + 0.2);
         let side = (pts[i + 1] - pts[i]).cross(r * v(1.0, 0.0, 0.0)).unit();
-        ops.push(add(FlatCone::new(pts[i], pts[i + 1], w0 * s * 1.15, w1 * s * 1.15, tv, side), 0.1));
+        ops.push(add(FlatCone::new(pts[i], pts[i + 1], w0 * s * 1.15, w1 * s * 1.15, tv, side).rounded(0.25), 0.1));
         ops.push(add(Cone(pts[i], pts[i + 1], cfg.r_feature(0.22 * s), cfg.r_feature(0.19 * s)), 0.05)); // quill
         if !cfg.fdm && (0 < i && i < 8) {
             // barb grooves angled back from the quill
@@ -193,7 +193,7 @@ fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
 }
 
 /// Chain of office over the shoulders and down the chest to a medallion.
-fn chain(cfg: &Cfg, f: &mut Field, j: &Joints, _seed: u64) -> Result<()> {
+fn chain(cfg: &Cfg, f: &mut Field, j: &Joints) -> Result<()> {
     let (s, rc) = (j.s, j.rc);
     let fwd = rc * v(0.0, -1.0, 0.0);
     let up = rc * v(0.0, 0.0, 1.0);
@@ -203,7 +203,7 @@ fn chain(cfg: &Cfg, f: &mut Field, j: &Joints, _seed: u64) -> Result<()> {
         let x = 2.35 * (a * 1.35).sin();
         let z = 0.9 - 3.3 * (a * PI / 2.0).cos().powf(1.4);
         let o = j.chest + rc * (v(x, 0.6, z) * s);
-        let q = f.surface_point(o, (fwd + rc * v(x * 0.12, 0.0, 0.35 - 0.2 * a.abs())).unit(), 8.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(o, (fwd + rc * v(x * 0.12, 0.0, 0.35 - 0.2 * a.abs())).unit(), 8.0) else { continue };
         pts.push(q + human::grad(f, q) * 0.15);
     }
     let mut seq: Vec<V3> = Vec::new();
@@ -254,7 +254,7 @@ fn chain(cfg: &Cfg, f: &mut Field, j: &Joints, _seed: u64) -> Result<()> {
 }
 
 /// Rolled proclamation: the roll along ax, the end edge of the sheet, a ribbon and a hanging seal.
-fn scroll(cfg: &Cfg, f: &mut Field, c: V3, ax: V3, up_hint: V3, _seed: u64) {
+fn scroll(cfg: &Cfg, f: &mut Field, c: V3, ax: V3, up_hint: V3) {
     let ax = ax.unit();
     let u = ax.cross(up_hint).unit();
     let vv = ax.cross(u);
@@ -320,7 +320,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     };
     let pp2 = |q: V3| j.head + j.rh * (q * hs);
     let face = face_ops(cfg, &j, &pp2);
-    let cap = cap_ops(cfg, &j, &pp2, seed);
+    let cap = cap_ops(cfg, &j, &pp2);
     let zt = pel[2] + 1.9 * s;
     let coat = Skirt {
         c: v(pel[0], pel[1] + 0.1, 0.0),
@@ -342,7 +342,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let rh = j.hand[-1.0];
     let s_ax = v(-0.45, -0.55, 0.75).unit();
     let (fb_r, fd_r) = pose::fist(cfg, rh, s_ax, v(-0.85, 0.3, 0.2), s);
-    let props = base_props(cfg, hh, seed);
+    let props = base_props(cfg, hh);
     let (los, his) = townsfolk::bounds(&[&ops, &det, &hb, &hd, &face, &cap, &fb_l, &fb_r, &props], &[&coat]);
     let (mut lo, mut hi) = ((los) - V3::splat(1.2), (his) + V3::splat(1.2));
     lo[0] = lo[0].min(-r_top);
@@ -358,7 +358,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let up_c = rc * v(0.0, 0.0, 1.0);
     // waistcoat: buttons, scrollwork embroidery, pocket flaps
     for z in linspace(1.4, -4.6, 7) {
-        let q = f.surface_point(j.chest + rc * (v(0.0, -0.2, z) * s), fwd_c, 8.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(j.chest + rc * (v(0.0, -0.2, z) * s), fwd_c, 8.0) else { continue };
         let nq = human::grad(&f, q);
         f.add(Disc(q + nq * 0.08, nq.unit(), cfg.pick(0.32, 0.45), (cfg.pick(0.32, 1.0)) / 2.0, 0.1), cfg.pick(0.04, 0.12));
     }
@@ -370,7 +370,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                 for t in linspace(0.0, 2.0 * PI, 10) {
                     let x = sx * (1.15 + 0.35 * t.sin());
                     let zz = z + 0.45 * t.cos() * (if t < PI { 1.0 } else { -1.0 }) - 0.12 * t;
-                    let q = f.surface_point(j.chest + rc * (v(x, -0.2, zz) * s), fwd_c, 8.0).ok_or("no surface here")?;
+                    let Some(q) = f.surface_point(j.chest + rc * (v(x, -0.2, zz) * s), fwd_c, 8.0) else { continue };
                     pts.push(q - human::grad(&f, q) * 0.04);
                 }
                 if pts.len() > 3 {
@@ -381,7 +381,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     for sx in [-1.0, 1.0] {
         // pocket flaps low on the belly
-        let q = f.surface_point(pp(v(sx * 1.7, 0.0, 1.6)), rp * v(sx * 0.35, -1.0, 0.0).unit(), 8.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(pp(v(sx * 1.7, 0.0, 1.6)), rp * v(sx * 0.35, -1.0, 0.0).unit(), 8.0) else { continue };
         let nq = human::grad(&f, q);
         let uu = v(0.0, 0.0, 1.0).cross(nq).unit();
         f.add(Cuboid(q + nq * 0.05, v(0.75, 0.3, cfg.fdm_min(0.18, 0.5)), 0.1, M3([uu, nq.cross(uu), nq])), 0.05);
@@ -452,13 +452,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     for sx in [-1.0, 1.0] {
         // facings down the coat's front edges
-        let mut th = sx * (coat.open.0 + 0.05);
         let mut pts: Vec<V3> = Vec::new();
         for z in linspace(zt + 2.0, j.knee[1.0][2] - 0.6, 10) {
             let frac = ((zt - z) / (zt - coat.z_bot).max(1e-06)).clamp(0.0, 1.0);
-            th = sx * (coat.open.0 + (coat.open.1 - coat.open.0) * frac);
+            let th = sx * (coat.open.0 + (coat.open.1 - coat.open.0) * frac);
             let d = v(th.sin(), -th.cos(), 0.0);
-            let q = f.surface_point(v(pel[0], pel[1] + 0.1, z), d, 9.0).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(v(pel[0], pel[1] + 0.1, z), d, 9.0) else { continue };
             pts.push(q);
         }
         for (aa, bb) in pts[..pts.len() - 1].iter().copied().zip(pts[1..].iter().copied()) {
@@ -506,20 +505,20 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     townsfolk::apply_padded(&mut f, &hd, 0.5);
     f.apply_each(&face);
     f.apply_each(&cap);
-    chain(cfg, &mut f, &j, seed)?;
+    chain(cfg, &mut f, &j)?;
     // hands, scroll
     f.apply_each(&fb_l);
     f.apply_each(&fd_l);
     f.apply_each(&fb_r);
     f.apply_each(&fd_r);
-    scroll(cfg, &mut f, rh + s_ax * 0.1 + rc * v(0.15, -0.1, 0.0), s_ax, v(-1.0, -0.3, 0.0), seed);
-    mayor_extras(cfg, &mut f, &j, &coat, seed)?;
+    scroll(cfg, &mut f, rh + s_ax * 0.1 + rc * v(0.15, -0.1, 0.0), s_ax, v(-1.0, -0.3, 0.0));
+    mayor_extras(cfg, &mut f, &j, &coat)?;
     f.apply_each(&props);
     // shoe buckles
     for sx in [-1.0, 1.0] {
         let an = j.ankle[sx];
         let tdir = v(j.toe[sx][0], j.toe[sx][1], 0.0).unit();
-        let q = f.surface_point(v(an[0], an[1], g + 0.9) + tdir * 1.4, v(0.0, 0.0, 1.0), 4.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(v(an[0], an[1], g + 0.9) + tdir * 1.4, v(0.0, 0.0, 1.0), 4.0) else { continue };
         let m = M3([tdir.cross(v(0.0, 0.0, 1.0)), tdir, v(0.0, 0.0, 1.0)]);
         f.add(Cuboid(q, v(0.6, 0.45, cfg.fdm_min(0.16, 0.5)), 0.08, m), 0.04);
         f.sub(Cuboid(q + v(0.0, 0.0, 0.18), v(0.36, 0.22, 0.15), 0.05, m), 0.03);
@@ -544,7 +543,7 @@ fn button(cfg: &Cfg, f: &mut Field, q: V3, nq: V3, r: f64) {
     f.add(Disc(q + nq * 0.06, nq.unit(), r, (cfg.pick(0.3, 0.6)) / 2.0, 0.1), cfg.pick(0.04, 0.12));
 }
 
-fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) -> Result<()> {
+fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt) -> Result<()> {
     let (s, rp) = (j.s, j.rp);
     let up = v(0.0, 0.0, 1.0);
     let pel = j.pelvis;
@@ -559,7 +558,7 @@ fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) 
                 f.add(Cone(a, b, cfg.pick(0.2, 0.5), cfg.pick(0.2, 0.5)), 0.08);
             }
         }
-        let q = f.surface_point(c0, rp * v(sx * 1.0, -0.25, 0.0), 3.5).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(c0, rp * v(sx * 1.0, -0.25, 0.0), 3.5) else { continue };
         let o = (rp * v(sx * 1.0, -0.25, 0.0)).unit();
         let tg = ax.cross(o).unit();
         f.add(Sphere(q + o * 0.12, 0.3), 0.05); // knot
@@ -595,7 +594,7 @@ fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) 
     let zw = pel[2] + 1.7 * s;
     let mut seam: Vec<V3> = Vec::new();
     for z in linspace(j.chest[2] + 1.5 * s, zw, 9) {
-        let q = f.surface_point(v(pel[0], pel[1] + 0.6, z), v(0.0, 1.0, 0.0), 8.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(v(pel[0], pel[1] + 0.6, z), v(0.0, 1.0, 0.0), 8.0) else { continue };
         seam.push(q - human::grad(f, q) * 0.03);
     }
     for (a, b) in seam[..seam.len() - 1].iter().copied().zip(seam[1..].iter().copied()) {
@@ -605,7 +604,7 @@ fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) 
         }
     }
     for sx in [-1.0, 1.0] {
-        let q = f.surface_point(v(pel[0] + sx * 0.75, pel[1] + 0.6, zw - 0.2), v(0.0, 1.0, 0.0), 8.0).ok_or("no surface here")?;
+        let Some(q) = f.surface_point(v(pel[0] + sx * 0.75, pel[1] + 0.6, zw - 0.2), v(0.0, 1.0, 0.0), 8.0) else { continue };
         button(cfg, f, q, human::grad(f, q), 0.3);
     }
     let mut vent: Vec<V3> = Vec::new();
@@ -630,7 +629,7 @@ fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) 
         for t in [1.75, 2.3] {
             let c0 = wr - ax * t;
             let o = (ax.cross(v(0.0, 0.0, 1.0)) * -sx + v(0.0, 0.0, 0.3)).unit();
-            let q = f.surface_point(c0, o, 3.5).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(c0, o, 3.5) else { continue };
             button(cfg, f, q, human::grad(f, q), 0.2);
         }
     }
@@ -638,7 +637,7 @@ fn mayor_extras(cfg: &Cfg, f: &mut Field, j: &Joints, coat: &Skirt, _seed: u64) 
 }
 
 /// An inkwell with a quill standing in it and two coins on the flagstones.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     let c = v(5.9, -5.9, h);
     ops.push(add(Cone(c, c + v(0.0, 0.0, 1.7), 1.4, 1.05), 0.3)); // squat glass well
@@ -651,7 +650,7 @@ fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
     let side = d.cross(v(1.0, 0.4, 0.0)).unit();
     let mut nrm = d.cross(side);
     let t = cfg.pick(0.5, 0.9);
-    ops.push(add(FlatCone::new(q0 + d * 2.0, q0 + d * 5.4, 0.62, 0.2, t, side), 0.12)); // vane
+    ops.push(add(FlatCone::new(q0 + d * 2.0, q0 + d * 5.4, 0.62, 0.2, t, side).rounded(0.18), 0.12)); // vane
     if !cfg.fdm {
         for i in 0..6 {
             // barbs: slanted grooves on both halves of the vane

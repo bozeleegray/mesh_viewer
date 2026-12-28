@@ -86,7 +86,7 @@ fn pose(h: f64) -> (Pose, f64) {
 }
 
 /// Weathered face, heavy brow, broken nose, scar, cropped beard and moustache. Returns ops.
-fn face_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
+fn face_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
     let (s, rr) = (j.hs, j.rh);
     let e = |q: V3, r: V3| Ellipsoid(p(q), r * s, rr);
     // heavy brow
@@ -260,9 +260,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &jj, false, true, 1.05, 1.0, false);
+    let (hb, hd) = bandit::head_ops(cfg, &jj, false, false, 1.05, 1.0, false);
     let pp2 = |q: V3| jj.on_head(q);
-    let face = face_ops(cfg, &jj, &pp2, seed);
+    let face = face_ops(cfg, &jj, &pp2);
     let helm = helm_ops(cfg, &jj, &pp2);
     let zt = pel[2] + 1.0 * s;
     let skirt = Gown::new(
@@ -304,7 +304,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (fb_r, fd_r) = pose::fist(cfg, rh, sax, v(-0.7, -0.7, 0.1), s);
     let lh = jj.hand[1.0];
     let (fb_l, fd_l) = pose::fist(cfg, lh, v(0.0, 0.0, 1.0), v(0.7, 0.7, 0.0), s);
-    let props = base_props(cfg, hh, seed);
+    let props = base_props(cfg, hh);
     let (los, his) = townsfolk::bounds(&[&ops, &det, &hb, &hd, &face, &helm, &fb_r, &fb_l, &props], &[&skirt, &cloak]);
     let (mut lo, mut hi) = ((los) - V3::splat(1.2), (his) + V3::splat(1.2));
     lo[0] = lo[0].min(-r_top);
@@ -560,7 +560,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         v(1.0, 1.0, 0.35),
         0.35,
     );
-    captain_extras(cfg, &mut f, &jj, &cloak, z_sh, seed)?;
+    captain_extras(cfg, &mut f, &jj, &cloak, z_sh)?;
     f.apply_each(&props);
     // head, face, helm
     townsfolk::apply_padded(&mut f, &hb, 0.5);
@@ -590,7 +590,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     figure(base.union(&m_body), &[("crown", st.crown), ("pommel", st.pommel)])
 }
 
-fn captain_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, cloak: &Skirt, z_sh: f64, _seed: u64) -> Result<()> {
+fn captain_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, cloak: &Skirt, z_sh: f64) -> Result<()> {
     let (s, rc, rp) = (jj.s, jj.rc, jj.rp);
     let up = v(0.0, 0.0, 1.0);
     let pel = jj.pelvis;
@@ -705,7 +705,7 @@ fn captain_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, cloak: &Skirt, z_sh: f6
 
 /// A watch lantern on the flagstones: base, four posts with horn panes, a pierced conical cap,
 /// a ring handle.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     let c = v(6.6, -4.8, h);
     let w: f64 = 1.05;

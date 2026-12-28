@@ -97,22 +97,16 @@ struct KettleBrim {
 
 impl KettleBrim {
     fn new(c: V3, r: M3, rc: f64, r0: f64, t: f64, drop: f64) -> KettleBrim {
-        let c_ = c;
-        let rr_ = r;
-        let rc_ = rc;
-        let r0_ = r0;
-        let t_ = t;
-        let drop_ = drop;
-        let e = r0_ + t_ + 0.6;
+        let e = r0 + t + 0.6;
         KettleBrim {
-            c: c_,
-            rr: rr_,
-            rc: rc_,
-            r0: r0_,
-            t: t_,
-            drop: drop_,
-            lo: c_ - V3::splat(e) - V3::splat(drop.abs()),
-            hi: c_ + V3::splat(e) + V3::splat(drop.abs()),
+            c,
+            rr: r,
+            rc,
+            r0,
+            t,
+            drop,
+            lo: c - V3::splat(e) - V3::splat(drop.abs()),
+            hi: c + V3::splat(e) + V3::splat(drop.abs()),
         }
     }
 }
@@ -312,7 +306,7 @@ fn spear(cfg: &Cfg, f: &mut Field, b: V3, ax: V3, flat: V3, length: f64, rs: f64
 
 /// Round town shield: planks, rolled rim, nails, a domed boss on a riveted flange, and the town tower
 /// raised across the face. Returns (frame, radius, thickness).
-fn shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3, _seed: u64) -> (M3, f64, f64) {
+fn shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3) -> (M3, f64, f64) {
     let (c, nrm) = (c, nrm.unit());
     let m = basis(nrm, up_hint);
     let (aa, b) = (m.0[0], m.0[1]);
@@ -386,7 +380,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (hb, hd) = if cfg.fdm {
         pose::head(cfg, &j, true, true, 1.0, false)
     } else {
-        bandit::head_ops(cfg, &j, false, true, 1.0, 0.6, true)
+        bandit::head_ops(cfg, &j, false, false, 1.0, 0.6, true)
     };
     let pp2 = |q: V3| j.head + j.rh * (q * hs);
     let face = face_ops(cfg, &j, &pp2);
@@ -426,7 +420,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let sh_n = v(0.55, -1.0, 0.05).unit(); // shield face normal
     let (fb_l, fd_l) = pose::fist(cfg, lh, v(0.0, 0.0, 1.0), -sh_n + v(0.3, 0.0, 0.0), s * 0.98);
     let t_est = spear_point(hh, hh + 31.0);
-    let props = base_props(cfg, hh, seed);
+    let props = base_props(cfg, hh);
     let (los, his) = townsfolk::bounds(&[&ops, &det, &hb, &hd, &face, &helm, &fb_r, &fb_l, &props], &[&skirt]);
     let (mut lo, mut hi) = ((los) - V3::splat(1.2), (his) + V3::splat(1.2));
     lo[0] = lo[0].min(-r_top);
@@ -587,7 +581,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let el = j.elbow[1.0];
     let fa = (lh - el).unit();
     let sc = lh + sh_n * 1.25 - fa * 1.0;
-    let (_m, _rsrs, t) = shield(cfg, &mut f, sc, sh_n, v(0.0, 0.0, 1.0), seed);
+    let (_m, _rsrs, t) = shield(cfg, &mut f, sc, sh_n, v(0.0, 0.0, 1.0));
     // arm straps (enarmes) behind the shield round the forearm
     for tt in [0.25, 0.7] {
         let cpt = el.lerp(lh, tt);
@@ -601,7 +595,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             false,
         );
     }
-    guard_extras(cfg, &mut f, &j, &skirt, z_belt, tab_t, seed)?;
+    guard_extras(cfg, &mut f, &j, &skirt, z_belt)?;
     f.apply_each(&props);
     f.map(|w, dist| dist.max(hh - 0.6 - w[2]));
     let m_body = f.to_solid()?;
@@ -611,7 +605,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 }
 
 /// Back crest and centre seam on the tabard, a sheathed knife on the belt, hose wrinkles at the ankles.
-fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, skirt: &garb::Gown, z_belt: f64, _tab_t: f64, _seed: u64) -> Result<()> {
+fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, skirt: &garb::Gown, z_belt: f64) -> Result<()> {
     let (s, rc) = (j.s, j.rc);
     let pel = j.pelvis;
     let up = v(0.0, 0.0, 1.0);
@@ -676,7 +670,7 @@ fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, skirt: &garb::Gown, z_belt
 }
 
 /// A wooden tankard lying on its side and a loose, sunken cobble.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     let c = v(5.6, -5.4, h + cfg.pick(0.85, 0.7));
     let ax = v(0.85, -0.5, 0.0).unit();

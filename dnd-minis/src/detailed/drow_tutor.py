@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/drow_tutor.py",
 #  "items": [
-#   {"id": "detail:drow_tutor", "name": "Drow Tutor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.4, "preview": "dnd-minis/previews/detail/drow_tutor.jpg", "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
+#   {"id": "detail:drow_tutor", "name": "Drow Tutor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 26.4, "hp": 40, "armor_class": 12, "challenge": 6.0, "stat_block": "Mage (SRD 5.1)", "engraved": "HP 40 (Mage)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

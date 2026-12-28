@@ -187,7 +187,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &j, false, true, 1.0, 0.5, false);
+    let (hb, hd) = bandit::head_ops(cfg, &j, false, false, 1.0, 0.5, false);
     let pp2 = |q: V3| j.on_head(q);
     let hd = {
         let mut all: Vec<Op> = hd;
@@ -225,7 +225,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (fb_l, fd_l) = pose::fist(cfg, lh, -d_s, v(0.95, -0.2, 0.3), s * 0.98);
     let guard = lh + d_s * 1.35;
     let t_est = halberd_point(hh, hh + 31.5);
-    let props = base_props(cfg, hh, seed);
+    let props = base_props(cfg, hh);
     let (los, his) = townsfolk::bounds(&[&ops, &det, &hb, &hd, &helm, &fb_r, &fb_l, &props], &[&skirt]);
     let (mut lo, mut hi) = ((los) - V3::splat(1.2), (his) + V3::splat(1.2));
     lo[0] = lo[0].min(-r_top);
@@ -327,9 +327,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     if !cfg.fdm {
         for z in zs[..zs.len() - 1].iter().copied().map(|t| t + 0.475) {
             let ring = pose::surface_ring(&f, j.chest + rc * (v(0.0, 0.1, z) * s), up_c, fwd_c, 36, 0.0, 5.0, None);
-            for (aa, bb2) in
-                ring.iter().copied().zip(ring.iter().copied().cycle().skip(1))
-            {
+            for (aa, bb2) in ring.iter().copied().zip(ring.iter().copied().cycle().skip(1)) {
                 if (bb2 - aa).len() < 1.2
                     && [-1.0, 1.0].into_iter().map(|sx| (aa - j.sh[sx]).len()).fold(f64::INFINITY, f64::min) > 1.9 * s
                 {
@@ -434,7 +432,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // halberd and hands
     st.halberd_top = arms::halberd(cfg, &mut f, bb, ax_h, v(-0.9, 0.45, 0.0), (t_est - bb).dot(ax_h), rs)[2] - hh;
-    guard_extras(cfg, &mut f, &j, bb, ax_h, rs, &belt, seed)?;
+    guard_extras(cfg, &mut f, &j, bb, ax_h, rs, &belt)?;
     f.apply_each(&props);
     f.apply_each(&fb_r);
     f.apply_each(&fd_r);
@@ -466,7 +464,7 @@ fn face_extras(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
     ops
 }
 
-fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, b: V3, ax_h: V3, rs: f64, belt: &[V3], _seed: u64) -> Result<()> {
+fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, b: V3, ax_h: V3, rs: f64, belt: &[V3]) -> Result<()> {
     let (s, rcrc, rp) = (j.s, j.rc, j.rp);
     let up = v(0.0, 0.0, 1.0);
     let fwd_c = rcrc * v(0.0, -1.0, 0.0);
@@ -584,7 +582,7 @@ fn guard_extras(cfg: &Cfg, f: &mut Field, j: &Joints, b: V3, ax_h: V3, rs: f64, 
 }
 
 /// A horseshoe lying on the cobbles and a loose cobble sunk at one corner.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     let c = v(5.6, -6.4, h + 0.25);
     let rot_ = 35.0_f64.to_radians();

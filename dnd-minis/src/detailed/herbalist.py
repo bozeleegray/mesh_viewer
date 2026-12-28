@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/herbalist.py",
 #  "items": [
-#   {"id": "detail:herbalist", "name": "Herbalist", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "preview": "dnd-minis/previews/detail/herbalist.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:herbalist", "name": "Herbalist", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 19.0, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

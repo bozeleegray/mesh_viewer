@@ -71,7 +71,7 @@ fn at(x: f64, y: f64, z: f64) -> V3 {
 /// Solid coat; `grow` offsets the surface (belts and patches are cut from a grown copy).
 struct Coat {
     g: f64,
-    ph: u64,
+    ph: f64,
     f: Vec<Pchip>,
     lo: V3,
     hi: V3,
@@ -79,13 +79,11 @@ struct Coat {
 }
 
 impl Coat {
-    fn new(cfg: &Cfg, grow: f64, seed: u64) -> Coat {
-        let g_ = grow;
-        let ph_ = seed;
+    fn new(cfg: &Cfg, grow: f64, seed: f64) -> Coat {
         let f_ = (1..5)
             .map(|i| Pchip::new(COAT.iter().map(|r| r[0]).collect::<Vec<_>>(), COAT.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Coat { g: g_, ph: ph_, f: f_, lo: at(-5.9, -5.0, 6.2), hi: at(5.9, 6.0, 22.8), cfg: *cfg }
+        Coat { g: grow, ph: seed, f: f_, lo: at(-5.9, -5.0, 6.2), hi: at(5.9, 6.0, 22.8), cfg: *cfg }
     }
 }
 
@@ -103,8 +101,8 @@ impl Prim for Coat {
         let (th, r) = (x.atan2(-y), (x * x + y * y).sqrt());
         let rc = 1.0 / ((th.sin() / rx).powi(2) + (th.cos() / ry).powi(2)).sqrt();
         let low = ((12.6 - z) / 5.7).clamp(0.0, 1.0);
-        let t = th + 0.12 * (2.0 * th + 1.0).sin() + 0.1 * (3.0 * th + self.ph as f64).sin() * low;
-        let w = (10.0 * t + self.ph as f64).sin() + 0.5 * (7.0 * t + 2.0 + low).sin() + 0.25 * (15.0 * t + 4.0).sin();
+        let t = th + 0.12 * (2.0 * th + 1.0).sin() + 0.1 * (3.0 * th + self.ph).sin() * low;
+        let w = (10.0 * t + self.ph).sin() + 0.5 * (7.0 * t + 2.0 + low).sin() + 0.25 * (15.0 * t + 4.0).sin();
         let rc = rc + 0.36 * low.powf(0.8) * (if w > 0.0 { w } else { 1.2 * w });
         let rc = rc + self.cfg.pick(0.3, 0.0) * ((th + 0.08) / 0.08).clamp(0.0, 1.0) * (1.0 - (th - 0.2) / 0.7).clamp(0.0, 1.0); // lapped front
         let zb = COAT[0][0] + (0.22 * (4.0 * th + 0.5).sin() + 0.12 * (9.0 * th).sin()) * (r / 2.5 - 0.4).clamp(0.0, 1.0); // flat at the axis
@@ -228,7 +226,7 @@ fn dress(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let (q, n) = on_coat(f, z, 3.0)?;
         f.add(Ellipsoid(q + n * 0.05, v(0.38, 0.38, 0.28), basis(n, UP)), 0.03);
     }
-    let shell = Coat::new(cfg, cfg.pick(0.42, 0.52), 0.7 as u64);
+    let shell = Coat::new(cfg, cfg.pick(0.42, 0.52), 0.7);
     f.add(
         Func(|p: V3| shell.at(p).max((p[2] - H - 12.7 + 0.05 * p[0]).abs() - 0.62), at(-5.0, -4.0, 11.5), at(5.0, 5.0, 14.0)),
         0.05,
@@ -271,7 +269,11 @@ fn dress(cfg: &Cfg, f: &mut Field) -> Result<()> {
             loop_.push((q - c - nrm * off).len());
         }
         let r = loop_.clone();
-        let known = { let mut q: Vec<f64> = r.iter().copied().filter(|a| !a.is_nan()).collect(); q.sort_by(f64::total_cmp); q };
+        let known = {
+            let mut q: Vec<f64> = r.iter().copied().filter(|a| !a.is_nan()).collect();
+            q.sort_by(f64::total_cmp);
+            q
+        };
         let mid = 0.5 * (known[(known.len() - 1) / 2] + known[known.len() / 2]);
         let r: Vec<f64> = r.iter().map(|a| if a.is_nan() { mid } else { *a }).collect();
         // a taut rope bridges hollows: smooth the radii, never below the cloth
@@ -501,10 +503,18 @@ fn lantern(cfg: &Cfg, st: &mut State, f: &mut Field) {
     let c = hand - UP * 5.3;
     let l = Local { c, r: M3([a, UP.cross(a), UP]), s: 1.0 };
     let bail = undead::spline(
-        &[(-1.35, 0.0, 2.0), (-1.75, 0.0, 3.6), (-1.45, 0.0, 5.05), (0.0, 0.0, 5.3), (1.45, 0.0, 5.05), (1.75, 0.0, 3.6), (1.35, 0.0, 2.0)]
-            .into_iter()
-            .map(|q| l.p(v(q.0, q.1, q.2)))
-            .collect::<Vec<_>>(),
+        &[
+            (-1.35, 0.0, 2.0),
+            (-1.75, 0.0, 3.6),
+            (-1.45, 0.0, 5.05),
+            (0.0, 0.0, 5.3),
+            (1.45, 0.0, 5.05),
+            (1.75, 0.0, 3.6),
+            (1.35, 0.0, 2.0),
+        ]
+        .into_iter()
+        .map(|q| l.p(v(q.0, q.1, q.2)))
+        .collect::<Vec<_>>(),
         6,
     );
     f.add(Tube::new(&bail, &vec![r; bail.len()], false), 0.05);
@@ -553,13 +563,14 @@ fn mound_ops(seed: u64) -> Vec<Op> {
     let mut rng = Rng::new(seed);
     let ridge = || {
         Union(
-        vec![
-            Box::new(Ellipsoid(at(-6.9, -4.9, -0.1), v(3.6, 2.5, 1.55), rot(0.0, 0.0, -50.0))),
-            Box::new(Ellipsoid(at(-8.0, -2.0, -0.1), v(2.1, 2.7, 1.2), M3::ID)),
-            Box::new(Ellipsoid(at(-4.7, -7.4, -0.1), v(2.6, 2.0, 1.1), M3::ID)),
-        ],
-        0.6,
-    )};
+            vec![
+                Box::new(Ellipsoid(at(-6.9, -4.9, -0.1), v(3.6, 2.5, 1.55), rot(0.0, 0.0, -50.0))),
+                Box::new(Ellipsoid(at(-8.0, -2.0, -0.1), v(2.1, 2.7, 1.2), M3::ID)),
+                Box::new(Ellipsoid(at(-4.7, -7.4, -0.1), v(2.6, 2.0, 1.1), M3::ID)),
+            ],
+            0.6,
+        )
+    };
     let ns = Noise3::new(1.1, seed);
     let mut ops = vec![add(Displace(ridge(), move |p: V3| 0.3 * ns.at(p), 0.35), 0.0)];
     for _ in 0..46 {
@@ -571,14 +582,10 @@ fn mound_ops(seed: u64) -> Vec<Op> {
         let s = rng.uniform(0.42, 0.85);
         let z = -ridge().at(v(q[0], q[1], H + 0.3)); // higher inside the ridge
         ops.push(add(
-            Ellipsoid(
-                at(q[0], q[1], z.clamp(0.1, 1.15)),
-                v(s, s * rng.uniform(0.7, 1.0), s * 0.75),
-                {
-                    let a = rng.uniforms(0.0, 90.0, 3);
-                    rot(a[0], a[1], a[2])
-                },
-            ),
+            Ellipsoid(at(q[0], q[1], z.clamp(0.1, 1.15)), v(s, s * rng.uniform(0.7, 1.0), s * 0.75), {
+                let a = rng.uniforms(0.0, 90.0, 3);
+                rot(a[0], a[1], a[2])
+            }),
             0.12,
         ));
     }
@@ -676,7 +683,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         at(-1.6, -6.0, 5.5),
         at(2.2, -1.0, 10.4),
     );
-    f.add(Diff(Coat::new(cfg, 0.0, 0.7 as u64), flap, cfg.pick(0.25, 0.9)), 0.05);
+    f.add(Diff(Coat::new(cfg, 0.0, 0.7), flap, cfg.pick(0.25, 0.9)), 0.05);
     arms(&mut st, &mut f);
     dress(cfg, &mut f)?;
     head(cfg, &mut st, &mut f)?;

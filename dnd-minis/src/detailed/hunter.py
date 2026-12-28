@@ -115,7 +115,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hunter.py",
 #  "items": [
-#   {"id": "detail:hunter", "name": "Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/hunter.jpg", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
+#   {"id": "detail:hunter", "name": "Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],

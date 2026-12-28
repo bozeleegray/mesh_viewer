@@ -357,7 +357,16 @@ fn arms(cfg: &Cfg, f: &mut Field) {
 fn palm_hand(cfg: &Cfg, f: &mut Field, w: V3, d: V3) {
     let fwd = v(d[0], d[1], 0.1).unit();
     // fingertips no thinner than the print limit
-    let ops = figure::open_hand_min(cfg, PALM, fwd, UP, cfg.pick(1.4, 1.2), 0.5, cfg.pick(0.45, 0.35), (cfg.pick(0.33, 0.56), cfg.pick(0.32, 0.54)));
+    let ops = figure::open_hand_min(
+        cfg,
+        PALM,
+        fwd,
+        UP,
+        cfg.pick(1.4, 1.2),
+        0.5,
+        cfg.pick(0.45, 0.35),
+        (cfg.pick(0.33, 0.56), cfg.pick(0.32, 0.54)),
+    );
     f.apply_ops(&ops);
     f.add(Cone(w, PALM - UP * 0.1, 0.6, 0.55), 0.2);
 }
@@ -498,7 +507,6 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
     f.add(Cone(at(0.45, 0.8, 19.8), l.p(v(0.0, 0.4, -1.3)), 1.1, 1.02), 0.3);
     let jj = Joints { hs: HS, head: HEAD_C, rh: HEAD_R, ..Joints::default() };
     let (body, det) = bandit::head_ops(cfg, &jj, false, false, 0.82, 0.0, false);
-    let _pp = |q: V3| jj.on_head(q);
     let (face, _ears) = elf::face_ops(cfg, &jj);
     f.apply_ops(&{
         let mut all: Vec<Op> = body;
@@ -849,7 +857,6 @@ fn litter_ops(cfg: &Cfg) -> Vec<Op> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1842;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 28.5), cfg.vox(0.115));

@@ -34,7 +34,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/swarm_of_piranhas.py",
 #  "items": [
-#   {"id": "detail:swarm_of_piranhas", "name": "Swarm of Piranhas", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "preview": "dnd-minis/previews/detail/swarm_of_piranhas.jpg", "hp": 28, "armor_class": 13, "challenge": 1.0, "stat_block": "Swarm of Piranhas (SRD 5.2)", "engraved": "HP 28",
+#   {"id": "detail:swarm_of_piranhas", "name": "Swarm of Piranhas", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 26.0, "hp": 28, "armor_class": 13, "challenge": 1.0, "stat_block": "Swarm of Piranhas (SRD 5.2)", "engraved": "HP 28",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],

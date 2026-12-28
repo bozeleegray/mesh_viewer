@@ -90,7 +90,7 @@ CLS = {  # parts and other classes: (code before the parentheses, parameters)
     "Sphere": ("sdf::Sphere", "c:V r:F"), "Ellipsoid": ("sdf::Ellipsoid", "c:V radii:V R:M=M3::ID"), "Cone": ("sdf::Cone", "a:V b:V ra:F rb:F=ra"), "Box": ("sdf::Cuboid", "c:V e:V r:F=0.0 R:M=M3::ID"),
     "Func": ("sdf::Func", "fn:C3 lo:V hi:V"), "Displace": ("sdf::Displace", "prim:P fn:C3 amp:F"), "Torus": ("sdf::Ring", "c:V n:unit R:F r:F"), "Tube": ("sdf::Tube::new", "Q:LV rs:LF exact:B=false"),
     "Diff": ("kits::prims::Diff", "a:P b:P k:F=0.0"), "Inter": ("kits::prims::Inter", "a:P b:P k:F=0.0"), "Plane": ("kits::prims::Plane", "p:V n:unit"), "Union": ("kits::place::Union", "prims:LP k:F=0.0"),
-    "FlatCone": ("kits::limbs::FlatCone::new", "base:V tip:V r0:F r1:F t:F side:V rr:skip"), "Noise2": ("noise::Noise2::new", "cell:F seed:U"), "Noise3": ("noise::Noise3::new", "cell:F seed:U"),
+    "FlatCone": ("kits::limbs::FlatCone::new", "base:V tip:V r0:F r1:F t:F side:V rr:F=0.12"), "Noise2": ("noise::Noise2::new", "cell:F seed:U"), "Noise3": ("noise::Noise3::new", "cell:F seed:U"),
     ("goblin_boss", "Disc"): ("kits::prims::Disc", "c:V n:unit r:F t:F rr:F=0.15"), ("lighthouse_keeper", "Disc"): ("kits::sculpt::disc", "a:V b:V ra:F rb:F=ra ease:F=0.1"),
     ("human", "Skirt"): ("kits::prims::Skirt", "c:V rx:F ry:F z_top:F z_bot:F t:F flare:F=0.25 open0:F=0.35 open1:F=0.9 folds:X=(0.22,9.0) hem_amp:F=0.35 vent:F=0.12 yaw:F=0.0"),
     ("folk", "Dress"): ("kits::garb::Dress", "c:V rx:F ry:F z_top:F z_bot:F flare:F=0.3 folds:X=(0.25,10.0) hem_amp:F=0.25 bead:F=0.25 back_bulge:F=0.0 ragged:F=0.0 seed:U=0 yaw:F=0.0 hollow:F=0.0 hollow_h:F=0.0"),
@@ -1201,6 +1201,7 @@ class Tr:
         for a in args:
             if not isinstance(a, ast.Starred): out.append(a); continue
             z = a.value
+            if any(isinstance(q, ast.Call) and isinstance(q.func, ast.Attribute) and self.ty(q.func.value) == "R" for q in ast.walk(z)): raise No("random numbers spread over arguments")
             if u(z).startswith("np.broadcast_arrays("): out += z.args; continue
             if isinstance(z, ast.Name) and z.id in self.consts and not self.lookup(z.id): k = len(self.values[0][0][z.id])
             elif ":2]" in u(z): out += [self.part2(z, 0), self.part2(z, 1)]; continue
@@ -1319,7 +1320,7 @@ class Tr:
         if name in ("local", "to_local"):
             L_ = x(a[0], None, 90)
             c = self.triple(a[1:])
-            return f"{L_}.r.inv(({c} - {L_}.c)" + (" / " + L_ + ".s" if False else "") + ")", 90, "V"
+            return f"{L_}.r.inv(({c} - {L_}.c)" + ")" + (f" / {L_}.s" if name in self.funcs and re.search(r"/ \w+\.s\b", u(self.funcs[name])) else ""), 70, "V"
         if name == "len": return x(a[0], None, 90) + ".len()", 90, "I"
         if name == "float": return self.e(a[0], "F") + ("F",)
         if name == "int": 
@@ -1400,6 +1401,7 @@ class Tr:
                 if a[7] == "\0": raise No("Plate with an edge")
                 c += f".beveled({a[5]}, {a[6]}, &{a[7]})"
             return c + (f".rounded({a[8]})" if a[8] != "0.05" else ""), 90, t
+        if name == "FlatCone": return f"{short}({', '.join(a[:6])})" + (f".rounded({a[6]})" if a[6] != "0.12" else ""), 90, t
         if name == "Skirt":
             c, rx, ry, z1, z0, t_, fl, o0, o1, folds, hem, vent, yaw = a
             return f"Skirt {{ c: {c}, rx: {rx}, ry: {ry}, z_top: {z1}, z_bot: {z0}, t: {t_}, flare: {fl}, open: ({o0}, {o1}), folds: {folds}, hem_amp: {hem}, vent: {vent}, yaw: {yaw} }}", 100, t
@@ -1738,6 +1740,7 @@ class Tr:
                         t = join(t, k)
         if t == "?" and d is not None: t = tracetypes.kind(ast.literal_eval(d)) if not any(isinstance(q, (ast.Name, ast.Call)) for q in ast.walk(d)) else "F"
         if isO(t): i = t[1]; return ("O", "F" if i in ("I", "G") else i)
+        if t == "F" and "seed" in name and not re.search(rf"\b{name}\b[^\n]*\b(?:default_rng|Noise[23]|Rng)\(|(?:default_rng|Noise[23])\([^\n]*\b{name}\b", u(n)): return "F"  # a phase
         if t == "I" or t == "F" and "seed" in name:
             if "seed" in name: return "U"
             return "I" if self.counts(name, n.body if isinstance(n.body, list) else [ast.Expr(n.body)]) else "F"

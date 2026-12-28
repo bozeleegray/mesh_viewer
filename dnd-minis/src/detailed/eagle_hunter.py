@@ -35,7 +35,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/eagle_hunter.py",
 #  "items": [
-#   {"id": "detail:eagle_hunter", "name": "Eagle Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/eagle_hunter.jpg", "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
+#   {"id": "detail:eagle_hunter", "name": "Eagle Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "hp": 16, "armor_class": 13, "challenge": 0.5, "stat_block": "Scout (SRD 5.1)", "engraved": "HP 16 (Scout)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

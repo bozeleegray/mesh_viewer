@@ -1,5 +1,4 @@
 //! Cormorant Fisher (#1815), Medium NPC, 25 mm base: a night fisher in his punt, calling in a cormorant with its throat full.
-use crate::geom::Pair;
 use crate::Built;
 use crate::Cfg;
 use crate::Manifold;
@@ -9,6 +8,7 @@ use crate::bases::base_dims;
 use crate::bases::textured_base;
 use crate::figure;
 use crate::geom::M3;
+use crate::geom::Pair;
 use crate::geom::UP;
 use crate::geom::V3;
 use crate::geom::interp;
@@ -49,7 +49,6 @@ const DIAM: f64 = 25.0;
 const H: f64 = 3.2;
 /// water level above the base top
 const WATER: f64 = 0.5;
-const YAW: f64 = 0.3490658503988659;
 const KEEL: V3 = v(0.3420201433256687, -0.9396926207859084, 0.0);
 const PORT: V3 = v(0.9396926207859084, 0.3420201433256687, 0.0);
 const HULL_S: [f64; 8] = [-10.6, -7.0, -3.0, 1.0, 4.0, 7.0, 9.5, 11.7];
@@ -78,7 +77,6 @@ const TORSO: [[f64; 4]; 8] = [
     [8.6, 1.95, 1.5, 0.15],
     [9.4, 1.35, 1.3, 0.1],
 ];
-const DECK_Z: f64 = 3.450990297339593;
 const DK: V3 = v(3.094419523737621, -5.578043367625554, 8.400990297339593);
 /// hip, ankle, yaw of the foot
 static LEGS: LazyLock<Pair<(V3, V3, M3)>> = LazyLock::new(|| {
@@ -144,7 +142,8 @@ impl Prim for Hull {
         let side = vv.abs() - w * (0.8 + 0.2 * q);
         let lap =
             if self.cfg.fdm { 0.0 } else { -0.2 * ((-((q - 0.4) / 0.05).powi(2)).exp() + (-((q - 0.68) / 0.05).powi(2)).exp()) }; // plank seams
-        let out = smax(0.9 * (side - lap), (z - t).max((HULL_S[0] - s).max(s - HULL_S[HULL_S.len() - 1] + 0.6 * (1.0 - q))), 0.15);
+        let out =
+            smax(0.9 * (side - lap), (z - t).max((HULL_S[0] - s).max(s - HULL_S[HULL_S.len() - 1] + 0.6 * (1.0 - q))), 0.15);
         let wall = self.cfg.pick(0.95, 1.15);
         let hold = (0.9 * (side + wall)).max(HULL_S[0] + wall - s).max((s - DECK).max(FLOOR - z));
         let deck = (0.9 * (side + wall * 0.7)).max(DECK + 0.3 - s).max(t - 0.35 - z); // deck sunk inside the rail
@@ -220,11 +219,10 @@ struct Torso {
 
 impl Torso {
     fn new(grow: f64) -> Torso {
-        let g_ = grow;
         let f_ = (1..4)
             .map(|i| Pchip::new(TORSO.iter().map(|r| r[0]).collect::<Vec<_>>(), TORSO.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Torso { g: g_, f: f_, lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(7.6), hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(7.6) }
+        Torso { g: grow, f: f_, lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(7.6), hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(7.6) }
     }
 }
 
@@ -356,7 +354,15 @@ fn smooth(a: &[f64], sigma: f64) -> Vec<f64> {
     let (n, radius) = (a.len() as i64, (4.0 * sigma + 0.5) as i64);
     let w = (-radius..=radius).map(|i| (-0.5 * (i as f64 / sigma).powi(2)).exp()).collect::<Vec<_>>();
     let total: f64 = w.iter().sum();
-    let mirrored = |i: i64| a[(if i < 0 { -1 - i } else if i >= n { 2 * n - 1 - i } else { i }) as usize];
+    let mirrored = |i: i64| {
+        a[(if i < 0 {
+            -1 - i
+        } else if i >= n {
+            2 * n - 1 - i
+        } else {
+            i
+        }) as usize]
+    };
     (0..n).map(|i| (-radius..=radius).zip(&w).map(|(j, w)| mirrored(i + j) * w).sum::<f64>() / total).collect()
 }
 
@@ -479,7 +485,7 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
             for q in {
                 let mut out = Vec::new();
                 for (c, d) in rays.iter().copied() {
-                    out.push(f.surface_point(T.p(c), T.r * d.unit(), 4.0).ok_or("no surface here")?);
+                    out.extend(f.surface_point(T.p(c), T.r * d.unit(), 4.0));
                 }
                 out
             }
@@ -528,19 +534,7 @@ fn belt(cfg: &Cfg, f: &mut Field) -> Result<()> {
     for (x, y) in [(-0.5, 2.0), (0.6, 2.4)] {
         let e = q + n * 0.5 + T.r.0[0] * x - UP * y;
         f.add(
-            Tube::new(
-                &undead::spline(
-                    &[
-                        q,
-                        q + n * 0.55 - UP * 0.6
-                            + T.r.0[0] * x * 0.4,
-                        e,
-                    ],
-                    5,
-                ),
-                &vec![r * 0.95; 11],
-                false,
-            ),
+            Tube::new(&undead::spline(&[q, q + n * 0.55 - UP * 0.6 + T.r.0[0] * x * 0.4, e], 5), &vec![r * 0.95; 11], false),
             0.06,
         );
     }
@@ -1021,7 +1015,8 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
     }
     // hair at the nape
     for a in [130.0_f64, 150.0, 170.0, 190.0, 210.0, 230.0].map(f64::to_radians) {
-        let lock = [(1.75, 1.95, 0.2), (1.65, 1.8, -1.0), (1.3, 1.5, -1.9)].map(|(x, y, z)| l.p(v(x * a.sin(), 0.3 - y * a.cos(), z)));
+        let lock =
+            [(1.75, 1.95, 0.2), (1.65, 1.8, -1.0), (1.3, 1.5, -1.9)].map(|(x, y, z)| l.p(v(x * a.sin(), 0.3 - y * a.cos(), z)));
         f.add(Tube::new(&undead::spline(&lock, 4), &linspace(0.45, cfg.r_feature(0.28), 9).collect::<Vec<_>>(), false), 0.1);
     }
     st.crown = k.p(v(0.0, 0.8, 2.6))[2] - H;
@@ -1183,7 +1178,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut f = Field::new(at(-r, -r, 0.5), at(r, r, 31.5), h);
     legs(cfg, &mut f);
     f.add(Torso::new(0.0), 0.4);
-    let tiers: Vec<Box<dyn Prim>> = vec![Box::new(Skirt::new(cfg, &f, false, seed)), Box::new(Skirt::new(cfg, &f, true, seed + 1))];
+    let tiers: Vec<Box<dyn Prim>> =
+        vec![Box::new(Skirt::new(cfg, &f, false, seed)), Box::new(Skirt::new(cfg, &f, true, seed + 1))];
     for s in tiers.into_iter() {
         f.add(s, 0.05);
     }

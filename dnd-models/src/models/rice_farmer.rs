@@ -346,9 +346,6 @@ struct Cape {
 
 impl Cape {
     fn new(cfg: &Cfg, zt: f64, zb: f64, r0: f64, r1: f64, gap: f64, seed: u64) -> Cape {
-        let zt_ = zt;
-        let zb_ = zb;
-        let gap_ = gap;
         let rr_ = Pchip::new(vec![0.0, 0.25, 0.6, 1.0], vec![r0, r0 + 0.5 * (r1 - r0), r0 + 0.85 * (r1 - r0), r1]);
         let n_ = cfg.choose(34, 19) as f64;
         let mut rng = Rng::new(seed);
@@ -356,9 +353,9 @@ impl Cape {
         let hem_ = rng.uniforms(-0.6, 0.6, k as usize);
         let dep_ = rng.uniforms(-0.12, 0.14, k as usize);
         Cape {
-            zt: zt_,
-            zb: zb_,
-            gap: gap_,
+            zt,
+            zb,
+            gap,
             rr: rr_,
             n: n_,
             hem: hem_,
@@ -461,9 +458,7 @@ fn head(cfg: &Cfg, f: &mut Field) -> Result<()> {
     );
     let cut = l.ball(v(0.0, -2.6, -0.45), v(1.55, 1.9, 1.95));
     let (lo, hi) = k.bbox();
-    let scarf = {
-        move |p: V3| smax(k.at(p), -cut.at(p), 0.2)
-    };
+    let scarf = { move |p: V3| smax(k.at(p), -cut.at(p), 0.2) };
     f.add(Func(scarf, lo, hi), 0.05);
     let mut p: Vec<V3> = Vec::new();
     for t in linspace(-0.1 * PI, 1.1 * PI, 25) {
@@ -570,13 +565,11 @@ impl Leaf {
     fn new(p: &[V3], w: &[f64], t: f64, side: V3) -> Leaf {
         let p_ = p.to_vec();
         let w_ = w.to_vec();
-        let t_ = t;
-        let side_ = side;
         let m = w.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         Leaf {
             w: w_,
-            t: t_,
-            side: side_,
+            t,
+            side,
             lo: p_.iter().copied().reduce(V3::min).expect("points") - V3::splat(m),
             hi: p_.iter().copied().reduce(V3::max).expect("points") + V3::splat(m),
             p: p_,
@@ -779,7 +772,6 @@ fn dressing(cfg: &Cfg) -> Vec<Op> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1814;
     let mut st = State { crown: 0.0, hat: Local { c: v(0.0, 0.0, 0.0), r: M3::ID, s: 1.0 } };
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 25.5), cfg.vox(0.115));

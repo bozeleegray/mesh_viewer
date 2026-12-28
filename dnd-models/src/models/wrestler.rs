@@ -1,7 +1,7 @@
 //! Wrestler (#1846), Medium NPC, 25 mm base: a steppe champion dancing the eagle dance after his win.
-use crate::Manifold;
 use crate::Built;
 use crate::Cfg;
+use crate::Manifold;
 use crate::Result;
 use crate::bases::Style;
 use crate::bases::base_dims;
@@ -111,18 +111,10 @@ struct Torso {
 
 impl Torso {
     fn new(grow: f64, jacket: bool) -> Torso {
-        let g_ = grow;
-        let jacket_ = jacket;
         let f_ = (1..4)
             .map(|i| Pchip::new(TORSO.iter().map(|r| r[0]).collect::<Vec<_>>(), TORSO.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Torso {
-            g: g_,
-            jacket: jacket_,
-            f: f_,
-            lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(8.0),
-            hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(8.0),
-        }
+        Torso { g: grow, jacket, f: f_, lo: T.p(v(0.0, 0.0, 3.7)) - V3::splat(8.0), hi: T.p(v(0.0, 0.0, 3.7)) + V3::splat(8.0) }
     }
 }
 
@@ -266,7 +258,7 @@ fn legs(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let m = (fr - sh * fr.dot(sh)).unit();
         for (t0, rr2) in [(-0.4, 0.3), (-1.0, 0.27), (-1.6, 0.24)] {
             // creases over the instep
-                        let aa = linspace(-1.3, 1.3, 11).collect::<Vec<_>>();
+            let aa = linspace(-1.3, 1.3, 11).collect::<Vec<_>>();
             townsfolk::fold_path(
                 f,
                 &aa.iter().copied().map(|a| ankle + sh * (t0 + 0.2 * a * a)).collect::<Vec<_>>(),
@@ -328,7 +320,7 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     }
     // briefs: a band round the hips cut high over the thighs
     for a in linspace(-32.0, 32.0, 7) {
-        let (q, n) = on_torso(f, a, -1.0)?;
+        let Ok((q, n)) = on_torso(f, a, -1.0) else { continue };
         f.add(Ellipsoid(q - n * 0.35, v(0.8, 0.7, 1.25), T.r), 0.3);
     }
     f.add(Ellipsoid(T.p(v(0.0, -1.0, -2.1)), v(1.3, 1.35, 1.1), T.r), 0.5);
@@ -361,13 +353,14 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let mut pts: Vec<V3> = Vec::new();
         for z in linspace(3.5, 8.6, 13) {
             let x = sx * (2.05 + 0.17 * (z - 8.5).abs().powf(1.15));
-            let q = f.surface_point(T.p(v(x, 0.6, z)), -T.r.0[1], 5.0).ok_or("no surface here")?;
+            let Some(q) = f.surface_point(T.p(v(x, 0.6, z)), -T.r.0[1], 5.0) else { continue };
             pts.push(q);
         }
         f.add(Tube::new(&pts, &vec![cfg.pick(0.27, 0.42); pts.len()], false), 0.06);
     }
     // cord tied across the belly, holding the jacket
-    let pts = linspace(-78.0, 78.0, 23).map(|a| on_torso(f, a, 4.35 - 0.3 * a.to_radians().cos())).collect::<Result<Vec<_>>>()?;
+    let pts =
+        linspace(-78.0, 78.0, 23).filter_map(|a| on_torso(f, a, 4.35 - 0.3 * a.to_radians().cos()).ok()).collect::<Vec<_>>();
     let cc = pts.iter().copied().map(|(q, n)| q + n * 0.12).collect::<Vec<_>>();
     let r = cfg.pick(0.3, 0.5);
     f.add(Tube::new(&cc, &vec![r; cc.len()], false), 0.05);
@@ -377,7 +370,7 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     let (q, n) = on_torso(f, 0.0, 4.05)?;
     f.add(Ellipsoid(q, v(0.62, 0.5, 0.52), T.r), 0.06);
     for (sx, l) in (if !fd { vec![(-1.0, 1.1), (1.0, 1.35)] } else { vec![] }).into_iter() {
-        let e = f.surface_point(T.p(v(sx * 0.75, 0.0, 4.05 - l)), -T.r.0[1], 6.0).ok_or("no surface here")?;
+        let Some(e) = f.surface_point(T.p(v(sx * 0.75, 0.0, 4.05 - l)), -T.r.0[1], 6.0) else { continue };
         f.add(Tube::new(&[q, e + n * 0.1], &[r, r], false), 0.05);
         f.add(Sphere(e + n * 0.05, r * 1.4), 0.05);
     }
@@ -414,10 +407,10 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     let mut b0 = Field::new(T.c - V3::splat(9.0), T.c + V3::splat(9.0), 0.2); // the bare torso, so that the belt does not climb the raised thigh
     b0.add(Torso::new(0.12, false), 0.0);
     b0.add(Ellipsoid(T.p(v(0.0, -1.35, 2.9)), v(2.6, 2.25, 2.2), T.r), 0.5);
-    let pts = linspace(0.0, 360.0, 33).map(|a| on_torso(&b0, a, 1.55)).collect::<Result<Vec<_>>>()?;
+    let pts = linspace(0.0, 360.0, 33).filter_map(|a| on_torso(&b0, a, 1.55).ok()).collect::<Vec<_>>();
     biped::strap(cfg, f, &pts, 1.75, cfg.pick(0.4, 0.55), 0.05, false, 0, 0.28);
     for a in [-128.0, -88.0, -48.0, 48.0, 88.0, 128.0, 180.0] {
-        let (q, n) = on_torso(&b0, a, 1.55)?;
+        let Ok((q, n)) = on_torso(&b0, a, 1.55) else { continue };
         let m = M3([n.cross(T.r.0[2]).unit(), n, (T.r.0[2] - n * n.dot(T.r.0[2])).unit()]);
         let bb = Local { c: q, r: m, s: 1.0 };
         f.add(bb.cuboid(v(0.0, 0.0, 0.0), v(0.78, cfg.pick(0.36, 0.95), 0.78), 0.14, M3::ID), 0.05);
@@ -638,7 +631,15 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
             ],
             5,
         );
-        f.add(Ribbon::new(&q, &vec![k.r.0[0] + k.r.0[1] * 0.25; q.len()], &vec![cfg.pick(0.62, 0.72); q.len()], cfg.pick(0.34, 0.52)), 0.06);
+        f.add(
+            Ribbon::new(
+                &q,
+                &vec![k.r.0[0] + k.r.0[1] * 0.25; q.len()],
+                &vec![cfg.pick(0.62, 0.72); q.len()],
+                cfg.pick(0.34, 0.52),
+            ),
+            0.06,
+        );
     }
 }
 

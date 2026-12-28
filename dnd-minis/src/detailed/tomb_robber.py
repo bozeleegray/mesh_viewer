@@ -40,7 +40,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/tomb_robber.py",
 #  "items": [
-#   {"id": "detail:tomb_robber", "name": "Tomb Robber", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 19.7, "preview": "dnd-minis/previews/detail/tomb_robber.jpg", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)", "engraved": "HP 11 (Bandit)",
+#   {"id": "detail:tomb_robber", "name": "Tomb Robber", "kind": "npc", "size": "S", "base_mm": 25.0, "height_mm": 19.7, "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Bandit (SRD 5.1)", "engraved": "HP 11 (Bandit)",
 #    "tags": {
 #     "armor": ["leather"],
 #     "creature_type": ["humanoid"],

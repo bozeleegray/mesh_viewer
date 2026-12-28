@@ -286,7 +286,7 @@ fn tankard(cfg: &Cfg, f: &mut Field, hand: V3, ax: V3, back: V3, seed: u64) -> V
 /// A soft cloth strip laid along the surface points tpts (front end first): a cupped cross-section
 /// with ripples along it, the hanging ends lifting a little off the body, a rolled hem and two woven
 /// stripes at each end.
-fn towel(cfg: &Cfg, f: &mut Field, tpts: &[V3], tw: f64, tt: f64, _seed: u64) {
+fn towel(cfg: &Cfg, f: &mut Field, tpts: &[V3], tw: f64, tt: f64) {
     let p0 = tpts.iter().copied().collect::<Vec<_>>();
     let m = p0.len();
     let n = p0.iter().copied().map(|q| human::grad(f, q)).collect::<Vec<_>>();
@@ -374,13 +374,9 @@ struct Barrel {
 
 impl Barrel {
     fn new(c2: V3, d: V3, l: f64, r0: f64, r1: f64) -> Barrel {
-        let c_ = c2;
         let d_ = d.unit();
-        let ll_ = l;
-        let r0_ = r0;
-        let r1_ = r1;
         let e = (l / 2.0).max(r1) + 0.6;
-        Barrel { c: c_, d: d_, ll: ll_, r0: r0_, r1: r1_, lo: c_ - V3::splat(e), hi: c_ + V3::splat(e) }
+        Barrel { c: c2, d: d_, ll: l, r0, r1, lo: c2 - V3::splat(e), hi: c2 + V3::splat(e) }
     }
 }
 
@@ -403,7 +399,7 @@ impl Prim for Barrel {
 
 /// A small ale keg lying on its side (staves, four hoops, a bung, a wooden tap in one head) and a
 /// cork dropped on the flagstones.
-fn base_props(cfg: &Cfg, f: &mut Field, h: f64, _seed: u64) {
+fn base_props(cfg: &Cfg, f: &mut Field, h: f64) {
     let up = v(0.0, 0.0, 1.0);
     let d = v(62.0_f64.to_radians().cos(), 62.0_f64.to_radians().sin(), 0.0).unit();
     let (l, r0, r1) = (4.0, 1.35, 1.6);
@@ -477,7 +473,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let (b, _dd2) = pose::boot_ops(&j, sx, false, 0.33, g); // ankle creases dropped: the breeches hide them
         ops.extend(b);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &j, false, true, 1.12, 0.55, true);
+    let (hb, hd) = bandit::head_ops(cfg, &j, false, false, 1.12, 0.55, true);
     let p = |q: V3| j.on_head(q);
     let (fo, fd) = face_ops(cfg, &j, &p);
     let (mass, mouth, mous) = beard_ops(cfg, &j, &p);
@@ -703,7 +699,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let tpts = townsfolk::surface_path(&f, &rays, 7.0, 0.0);
     let (tw, tt) = (2.4, cfg.pick(0.75, 1.0));
     if tpts.len() > 3 {
-        towel(cfg, &mut f, &tpts, tw, tt, seed);
+        towel(cfg, &mut f, &tpts, tw, tt);
     }
     // head, beard, fringe
     townsfolk::apply_padded(&mut f, &hb, 0.5);
@@ -743,7 +739,18 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     if !cfg.fdm {
         for sx in [-1.0, 1.0] {
             let (el, wr) = (j.elbow[sx], j.wrist[sx]);
-            townsfolk::streak_texture(&mut f, el, wr, 1.35 * s, 0.05, (seed as f64 + 10.0 + sx) as u64, 0.2, 0.2, (0.2, 0.85), 0.2);
+            townsfolk::streak_texture(
+                &mut f,
+                el,
+                wr,
+                1.35 * s,
+                0.05,
+                (seed as f64 + 10.0 + sx) as u64,
+                0.2,
+                0.2,
+                (0.2, 0.85),
+                0.2,
+            );
         }
     }
     let top = tankard(cfg, &mut f, rh, t_ax, t_bk, seed + 2);
@@ -752,7 +759,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.apply_each(&fd_r);
     f.apply_each(&fb_l);
     f.apply_each(&fd_l);
-    base_props(cfg, &mut f, hh, seed);
+    base_props(cfg, &mut f, hh);
     f.map(|w, d| d.max(hh - 0.6 - w[2]));
     let m_body = f.to_solid()?;
     st.crown = j.crown[2] - hh;

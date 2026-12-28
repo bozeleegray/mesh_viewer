@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ice_fisher.py",
 #  "items": [
-#   {"id": "detail:ice_fisher", "name": "Ice Fisher", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 23.6, "preview": "dnd-minis/previews/detail/ice_fisher.jpg", "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#   {"id": "detail:ice_fisher", "name": "Ice Fisher", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 23.6, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

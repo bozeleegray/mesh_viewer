@@ -1,12 +1,12 @@
 //! Town Crier (#1720), Medium NPC, 25 mm base: a stout man in full voice, the bell swung high and the news unrolled.
-use crate::figure;
-use crate::bases::stones;
 use crate::Built;
 use crate::Cfg;
 use crate::Manifold;
 use crate::Result;
 use crate::bases::base_dims;
 use crate::bases::bevel_base;
+use crate::bases::stones;
+use crate::figure;
 use crate::geom::M3;
 use crate::geom::UP;
 use crate::geom::V3;
@@ -854,7 +854,6 @@ fn finish(f: &mut Field, extra: Option<bool>) -> Result<Manifold> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1720;
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 30.5), cfg.vox(0.12));
     legs(cfg, &mut f);

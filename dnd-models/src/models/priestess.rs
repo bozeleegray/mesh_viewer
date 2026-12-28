@@ -192,9 +192,7 @@ fn wimple_hem(cfg: &Cfg, f: &mut Field, j: &Joints, plane: (V3, V3)) {
         let t_out = t_out.min(t_in + 1.6);
         ring.push((c + d * (t_in + t_out) / 2.0 - n * 0.04, cfg.pick(0.34, 0.62).max((t_out - t_in) / 2.0 + 0.1)));
     }
-    for ((a, ra), (b, rb)) in
-        ring.iter().copied().zip(ring.iter().copied().cycle().skip(1))
-    {
+    for ((a, ra), (b, rb)) in ring.iter().copied().zip(ring.iter().copied().cycle().skip(1)) {
         if (b - a).len() < 2.5 {
             f.add(Cone(a, b, ra, rb), 0.15);
         }
@@ -305,7 +303,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         (hb, hd) = pose::head(cfg, &jj, false, true, 0.9, false);
         face = face_ops(&jj, &pp);
     } else {
-        (hb, hd) = bandit::head_ops(cfg, &jj, false, true, 0.82, 0.0, false);
+        (hb, hd) = bandit::head_ops(cfg, &jj, false, false, 0.82, 0.0, false);
         face = natural_face_ops(&jj, &pp);
     }
     let (wimple, plane) = wimple_parts(&jj);
@@ -579,7 +577,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ); // thumb over the page
     }
     veil_hem(cfg, &mut f, &jj)?;
-    f.apply_each(&base_props(cfg, hh, seed));
+    f.apply_each(&base_props(cfg, hh));
     f.map(|w, dist| dist.max(hh - 0.6 - w[2]));
     let m_body = f.to_solid()?;
     st.crown = jj.crown[2] - hh;
@@ -608,7 +606,7 @@ fn veil_hem(cfg: &Cfg, f: &mut Field, j: &Joints) -> Result<()> {
 }
 
 /// An iron pricket candlestick with a dripping candle and a small offering bowl.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     let c = v(-6.4, -4.6, h);
     for a in V3(v(90.0, 210.0, 330.0).0.map(f64::to_radians)).0.into_iter() {

@@ -1,7 +1,4 @@
 //! Executioner (#1733), Medium NPC, 25 mm base: the headsman waiting on his scaffold, both fists on the axe.
-use crate::noise::Noise3;
-use crate::kits::arms;
-use crate::kits::human::Pchip;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
@@ -19,10 +16,12 @@ use crate::geom::linspace;
 use crate::geom::modulo;
 use crate::geom::rot;
 use crate::geom::v;
+use crate::kits::arms;
 use crate::kits::biped;
 use crate::kits::common;
 use crate::kits::ghoul;
 use crate::kits::human;
+use crate::kits::human::Pchip;
 use crate::kits::parts;
 use crate::kits::place;
 use crate::kits::place::Union;
@@ -31,6 +30,7 @@ use crate::kits::townsfolk;
 use crate::kits::undead;
 use crate::mesh::largest;
 use crate::noise::Noise2;
+use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::Cone;
 use crate::sdf::Ellipsoid;
@@ -463,7 +463,8 @@ fn axe(cfg: &Cfg, f: &mut Field) {
     f.add(Cone(EYE + AXD * 1.5, at(EYE[0] - AXD[0], EYE[1], PL - 0.1), 0.62, 0.45), 0.1);
     // a broad headsman's blade, its beard reaching up the haft
     let edge = [[3.75, 4.3], [3.0, 5.35], [1.8, 6.1], [0.3, 6.5], [-1.4, 6.55], [-3.0, 6.2], [-4.5, 5.4], [-5.6, 4.2]];
-    let prof = [&[[1.25, 0.4], [1.4, 1.7], [2.3, 2.9]], &edge[..], &[[-4.4, 3.5], [-3.0, 2.75], [-1.8, 1.75], [-1.25, 0.4]]].concat();
+    let prof =
+        [&[[1.25, 0.4], [1.4, 1.7], [2.3, 2.9]], &edge[..], &[[-4.4, 3.5], [-3.0, 2.75], [-1.8, 1.75], [-1.25, 0.4]]].concat();
     let thick = (cfg.pick(1.5, 1.8), cfg.pick(1.05, 1.35), 3.4);
     f.add(arms::axe_blade(EYE, [AXD, out, nrm], &prof, thick, cfg.pick(0.6, 1.0), 0.22, 33), 0.12);
     for (a, b, r) in [(1.2, 6.25, 0.28), (-0.8, 6.6, 0.18), (-3.4, 6.05, 0.3)] {
@@ -558,7 +559,7 @@ fn arms(cfg: &Cfg, f: &mut Field) -> Result<()> {
                 let ps = {
                     let mut list = Vec::new();
                     for g in [-1.0, 0.0, 1.0] {
-                        list.push(f.surface_point(p0 + fa * 0.12 * g, lat + sd * 0.42 * g, 2.5).ok_or("no surface here")?);
+                        list.extend(f.surface_point(p0 + fa * 0.12 * g, lat + sd * 0.42 * g, 2.5));
                     }
                     list
                 };
@@ -617,9 +618,7 @@ fn hood(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
         let rim = {
             let mut list = Vec::new();
             for q in rim.iter().copied() {
-                list.push(
-                    f.surface_point(q + HEAD_R * v(0.0, 1.2, 0.0), HEAD_R * v(0.0, -1.0, 0.0), 2.6).ok_or("no surface here")?,
-                );
+                list.extend(f.surface_point(q + HEAD_R * v(0.0, 1.2, 0.0), HEAD_R * v(0.0, -1.0, 0.0), 2.6));
             }
             list
         };
@@ -655,10 +654,7 @@ fn hood(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
     let pp = {
         let mut list = Vec::new();
         for a in ang.iter().copied() {
-            list.push(
-                f.surface_point(l.p(v(0.0, 0.2, 0.7)), HEAD_R * v(0.0, -(a + 0.55).cos(), (a + 0.55).sin()), 5.0)
-                    .ok_or("no surface here")?,
-            );
+            list.extend(f.surface_point(l.p(v(0.0, 0.2, 0.7)), HEAD_R * v(0.0, -(a + 0.55).cos(), (a + 0.55).sin()), 5.0));
         }
         list
     };
@@ -676,7 +672,7 @@ fn hood(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
     let ring = {
         let mut list = Vec::new();
         for a in linspace(0.0, 2.0 * PI, 33) {
-            list.push(f.surface_point(c, u * a.cos() + vv * a.sin(), 4.0).ok_or("no surface here")?);
+            list.extend(f.surface_point(c, u * a.cos() + vv * a.sin(), 4.0));
         }
         list
     };

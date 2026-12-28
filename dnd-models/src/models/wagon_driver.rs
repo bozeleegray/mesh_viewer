@@ -157,7 +157,6 @@ impl Prim for Robe {
 struct Cloak {
     f: Vec<Pchip>,
     t: f64,
-    n: Noise3,
     lo: V3,
     hi: V3,
     cfg: Cfg,
@@ -170,11 +169,9 @@ impl Cloak {
             .map(|i| Pchip::new(CLOAK.iter().map(|r| r[0]).collect::<Vec<_>>(), CLOAK.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
         let t_ = cfg.pick(0.52, 0.82);
-        let n_ = Noise3::new(0.5, 51);
         Cloak {
             f: f_,
             t: t_,
-            n: n_,
             lo: T.p(v(0.0, 2.0, 0.0)) - V3::splat(11.5),
             hi: T.p(v(0.0, 2.0, 0.0)) + V3::splat(11.5),
             cfg: *cfg,
@@ -317,7 +314,9 @@ fn clothes(cfg: &Cfg, f: &mut Field) {
             (-62.0, 3.8),
             (-62.0, 2.6),
             (-62.0, 1.6),
-        ], 6.5);
+        ],
+        6.5,
+    );
     biped::strap(cfg, f, &front, 0.95, cfg.pick(0.32, 0.45), 0.05, false, 0, 0.28);
     if !cfg.fdm {
         for i in [2, 4, 6] {
@@ -342,7 +341,11 @@ fn clothes(cfg: &Cfg, f: &mut Field) {
     // sash: three wound turns, a knot at her right hip, two hanging ends
     let mut turns: Vec<Vec<(V3, V3)>> = Vec::new();
     for (z, w) in [(0.35, 0.1), (0.95, -0.12), (1.55, 0.08)] {
-        turns.push(rays(f, &linspace(0.0, 360.0, 41).map(|a| (a, z + w * (2.0 * a).to_radians().sin())).collect::<Vec<_>>(), 6.5));
+        turns.push(rays(
+            f,
+            &linspace(0.0, 360.0, 41).map(|a| (a, z + w * (2.0 * a).to_radians().sin())).collect::<Vec<_>>(),
+            6.5,
+        ));
     }
     for pp in turns.iter() {
         f.add(
@@ -357,10 +360,11 @@ fn clothes(cfg: &Cfg, f: &mut Field) {
     let (q, n) = ray(f, None, -34.0, 0.95, 6.5).expect("a point of the surface");
     f.add(Ellipsoid(q + n * 0.15, v(0.85, 0.6, 0.75), M3::ID), 0.1);
     for (s, ln) in [(-0.35, 4.6), (0.65, 3.6)] {
-        let pp = rays(f, &linspace(0.0, 1.0, 9).map(|t| (-34.0 + 10.0 * s * (1.0 + 0.5 * t), 0.7 - ln * t)).collect::<Vec<_>>(), 6.5)
-            .into_iter()
-            .map(|(p, m)| (p + m * 0.1, m))
-            .collect::<Vec<_>>();
+        let pp =
+            rays(f, &linspace(0.0, 1.0, 9).map(|t| (-34.0 + 10.0 * s * (1.0 + 0.5 * t), 0.7 - ln * t)).collect::<Vec<_>>(), 6.5)
+                .into_iter()
+                .map(|(p, m)| (p + m * 0.1, m))
+                .collect::<Vec<_>>();
         biped::strap(cfg, f, &pp, 1.05, cfg.pick(0.42, 0.55), 0.06, false, 0, 0.28);
         if !cfg.fdm {
             let (e, m) = pp[pp.len() - 1];
@@ -715,7 +719,7 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
     let crown = {
         let cfg = *cfg;
         move |p: V3| {
-            let V3([x, y, z]) = kk.r.inv(p - kk.c);
+            let V3([x, y, z]) = kk.r.inv(p - kk.c) / kk.s;
             let y = y / 1.06;
             let zz = z.clamp(0.0, 4.3);
             let (r, a) = (x.hypot(y), x.atan2(-y));
@@ -848,7 +852,7 @@ fn wagon_ops(cfg: &Cfg) -> Vec<Op> {
     let rim = {
         let cfg = *cfg;
         move |q: V3| {
-            let V3([x, y, z]) = w.r.inv(q - w.c);
+            let V3([x, y, z]) = w.r.inv(q - w.c) / w.s;
             let (r, a) = (x.hypot(y), y.atan2(x));
             let fel = cfg.pick(0.12, 0.08) * bump((2.5 * a).sin().abs() * rr / 2.5, 0.0, 0.14); // joints of the felloes
             let wood = smax((r - rr + 0.35).abs() - 0.6 + fel, z.abs() - 0.72 + fel, 0.12);
@@ -906,7 +910,7 @@ fn kettle_ops(cfg: &Cfg) -> Vec<Op> {
     let k = Local { c, r: rot(0.0, -7.0, 197.0), s: 0.92 };
     let prof = Pchip::new(vec![-1.7, -1.2, -0.2, 0.8, 1.4, 1.7], vec![1.2, 1.65, 1.95, 1.5, 0.95, 0.9]);
     let pot = move |p: V3| {
-        let V3([x, y, z]) = k.r.inv(p - k.c);
+        let V3([x, y, z]) = k.r.inv(p - k.c) / k.s;
         smax((x.hypot(y) - prof.at(z.clamp(-1.7, 1.7))) * 0.8, (z - 1.7).max(-1.7 - z), 0.15)
     };
     let mut ops = vec![

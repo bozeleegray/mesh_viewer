@@ -149,7 +149,7 @@ fn scarf_ops(cfg: &Cfg, jj: &Joints, p: &dyn Fn(V3) -> V3) -> (Vec<Op>, Vec<Op>)
         let base = knot + rr * v(sx * 0.3, 0.15, -0.3) * s;
         let tip = base + rr * v(sx * 0.9, 0.55, -2.6) * s;
         ops.push(add(
-            FlatCone::new(base, tip, 0.6 * s, cfg.pick(0.32 * s, 0.5), cfg.pick(0.62, 1.05), rr * v(1.0, 0.0, 0.0)),
+            FlatCone::new(base, tip, 0.6 * s, cfg.pick(0.32 * s, 0.5), cfg.pick(0.62, 1.05), rr * v(1.0, 0.0, 0.0)).rounded(0.25),
             0.15,
         ));
     }
@@ -297,7 +297,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     scarf_embroidery(&mut f, &j, &pp)?;
     f.apply_each(&apron);
     dress_details(cfg, &mut f, &j, &dress, seed)?;
-    herbalist_extras(cfg, &mut f, &j, &pp, seed)?;
+    herbalist_extras(cfg, &mut f, &j, &pp)?;
     f.apply_each(&fb_l);
     f.apply_each(&fd_l);
     f.apply_each(&fb_r);
@@ -454,7 +454,7 @@ fn plait_path(f: &Field, j: &Joints, p: &dyn Fn(V3) -> V3) -> Result<Vec<V3>> {
     Ok(pts)
 }
 
-fn herbalist_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Result<()> {
+fn herbalist_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, p: &dyn Fn(V3) -> V3) -> Result<()> {
     let (s, rp) = (jj.s, jj.rp);
     let up = v(0.0, 0.0, 1.0);
     // plait from under the scarf knot down the back: interlocking lobes alternating side to side,
@@ -541,7 +541,7 @@ fn herbalist_extras(cfg: &Cfg, f: &mut Field, jj: &Joints, p: &dyn Fn(V3) -> V3,
         let pp = cen + tg * r0 * b.cos() + up * r0 * 1.05 * b.sin() + d * 0.05;
         if let Some(prev) = prev {
             let w = 0.42 * (1.0 - i as f64 / 10.0) + 0.12;
-            f.add(FlatCone::new(prev, pp, w, (w - 0.05).max(0.1), cfg.pick(0.7, 1.05), (cen - pp).unit()), 0.05);
+            f.add(FlatCone::new(prev, pp, w, (w - 0.05).max(0.1), cfg.pick(0.7, 1.05), (cen - pp).unit()).rounded(0.15), 0.05);
         }
         prev = Some(pp);
     }

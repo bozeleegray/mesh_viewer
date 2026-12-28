@@ -120,7 +120,7 @@ fn motif(cfg: &Cfg, x: f64, y: f64) -> bool {
         // border: a row of lozenges between two lines
         let t = if RW / 2.0 - ax < RL / 2.0 - ay { y } else { x };
         m |= (modulo(t / 1.25, 1.0) - 0.5).abs() * 1.25 + (e - 1.25).abs() < 0.42;
-            }
+    }
     let field = e > cfg.pick(2.35, 2.9);
     let d = st(ax) + 0.62 * st(ay); // three stepped medallions down the middle
     let mut big = (d - 2.75).abs() < lw * 0.6;
@@ -345,7 +345,6 @@ fn fists(cfg: &Cfg, f: &mut Field) {
     }
 }
 
-
 fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     let fd = cfg.fdm;
     f.add(&*VEST, 0.05);
@@ -383,7 +382,8 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
         }
         for s in [-1.0, 1.0] {
             let tt = linspace(0.0, 1.0, 9)
-                .map(|t| Ok(VEST.touch(f, 180.0 + s * (16.0 + 13.0 * (3.4 * t).sin()), 11.3 + 3.0 * t, 6.5)?.0)).collect::<Result<Vec<_>>>()?;
+                .map(|t| Ok(VEST.touch(f, 180.0 + s * (16.0 + 13.0 * (3.4 * t).sin()), 11.3 + 3.0 * t, 6.5)?.0))
+                .collect::<Result<Vec<_>>>()?;
             f.add(Tube::new(&tt, &vec![0.19; 9], false), 0.04);
         }
         let rr = linspace(34.0, 326.0, 40).map(|a| Ok(VEST.touch(f, a, 11.0, 6.5)?.0)).collect::<Result<Vec<_>>>()?;
@@ -397,14 +397,19 @@ fn clothes(cfg: &Cfg, f: &mut Field) -> Result<()> {
     }
     if !fd {
         f.sub(
-            Tube::new(&linspace(14.6, 21.0, 9).map(|z| Ok(SHIRT.touch(f, 9.0, z, 6.5)?.0)).collect::<Result<Vec<_>>>()?, &vec![0.11; 9], false),
+            Tube::new(
+                &linspace(14.6, 21.0, 9).map(|z| Ok(SHIRT.touch(f, 9.0, z, 6.5)?.0)).collect::<Result<Vec<_>>>()?,
+                &vec![0.11; 9],
+                false,
+            ),
             0.05,
         );
     }
     // sash: three rolls of cloth and a hanging end on his right
     for (z, r) in [(13.4, 0.5), (12.8, 0.55), (12.2, 0.5)] {
-        let pp =
-            linspace(0.0, 360.0, 41).map(|a| Ok(SHIRT.touch(f, a, z + 0.15 * (3.0 * a).to_radians().sin(), 4.4)?.0)).collect::<Result<Vec<_>>>()?;
+        let pp = linspace(0.0, 360.0, 41)
+            .map(|a| Ok(SHIRT.touch(f, a, z + 0.15 * (3.0 * a).to_radians().sin(), 4.4)?.0))
+            .collect::<Result<Vec<_>>>()?;
         f.add(Tube::new(&pp, &vec![r; 41], false), 0.1);
     }
     let (q, n) = SHIRT.touch(f, -24.0, 12.8, 5.0)?;
@@ -489,9 +494,10 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
     f.add(l.ball(v(0.0, 1.2, -0.7), v(1.6, 1.2, 1.4)), 0.3);
     // turban: wound cloth over a cap, a jewel in front
     f.add(l.ball(v(0.0, 0.35, 1.7), v(2.1, 2.4, 1.75)), 0.1);
-    for (_i, (z, r, t, tw)) in [(1.0, 2.05, 0.72, 10.0), (1.65, 2.15, 0.78, -12.0), (2.35, 1.95, 0.75, 9.0), (3.0, 1.4, 0.7, -8.0)]
-        .into_iter()
-        .enumerate()
+    for (_i, (z, r, t, tw)) in
+        [(1.0, 2.05, 0.72, 10.0), (1.65, 2.15, 0.78, -12.0), (2.35, 1.95, 0.75, 9.0), (3.0, 1.4, 0.7, -8.0)]
+            .into_iter()
+            .enumerate()
     {
         let n = l.r * (rot(tw * 0.7, tw, 0.0) * v(0.0, 0.12, 1.0)).unit();
         let (u, w, _) = frame(n, UP);
@@ -633,7 +639,6 @@ fn bazaar(cfg: &Cfg, f: &mut Field, r_top: f64) {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1747;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(folk::at(-r, -r, -0.7), folk::at(r, r, 31.5), cfg.vox(0.128));

@@ -158,7 +158,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(pose::arm(&j, sx, 0.9, true));
         ops.extend(pose::leg(&j, sx, 0.95));
     }
-    let (hb, hd) = bandit::head_ops(cfg, &j, false, true, 0.8, 0.0, true);
+    let (hb, hd) = bandit::head_ops(cfg, &j, false, false, 0.8, 0.0, true);
     let pp2 = |q: V3| j.on_head(q);
     // skirt layers and apron
     let waist = pp(v(0.0, 0.0, 1.45));
@@ -234,7 +234,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let pts = {
                 let mut list = Vec::new();
                 for z in linspace(-3.5, 0.0, 5) {
-                    list.push(f.surface_point(pc(v(0.0, 0.0, z)), rc * v(sx, 0.1, 0.0), 6.0).ok_or("no surface here")?);
+                    list.extend(f.surface_point(pc(v(0.0, 0.0, z)), rc * v(sx, 0.1, 0.0), 6.0));
                 }
                 list
             };
@@ -274,9 +274,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // blouse: frilled neckline, puffed short sleeves with gathered bands
     let neck_c = j.neck - up_c * 1.05 * s;
     let collar = pose::surface_ring(&f, neck_c, (up_c - fwd_c * 0.35).unit(), fwd_c, 40, 0.0, 6.0, None);
-    for (_i, (aa, b)) in
-        collar.iter().copied().zip(collar.iter().copied().cycle().skip(1)).enumerate()
-    {
+    for (_i, (aa, b)) in collar.iter().copied().zip(collar.iter().copied().cycle().skip(1)).enumerate() {
         if (b - aa).len() < 1.5 {
             f.add(Cone(aa, b, cfg.r_feature(0.26), cfg.r_feature(0.26)), 0.1);
             f.add(Sphere(aa + up_c * 0.12 + human::grad(&f, aa) * 0.12, cfg.r_feature(0.24)), 0.12); // gathered frill, continuous
@@ -366,10 +364,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let part = {
             let mut list = Vec::new();
             for y in linspace(-1.6, 0.4, 5) {
-                list.push(
-                    f.surface_point(pp2(v(0.0, y * 0.3, 1.0)), (rhrh * v(0.0, y * 0.25, 1.0)).unit(), 4.0 * hs)
-                        .ok_or("no surface here")?,
-                );
+                list.extend(f.surface_point(pp2(v(0.0, y * 0.3, 1.0)), (rhrh * v(0.0, y * 0.25, 1.0)).unit(), 4.0 * hs));
             }
             list
         };

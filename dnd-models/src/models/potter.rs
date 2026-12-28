@@ -92,29 +92,13 @@ impl Turned {
         let r = rows.to_vec();
         let ll_ = Local { c, r: tilt.unwrap_or(M3::ID), s: 1.0 };
         let r_ = r.to_vec();
-        let wall_ = wall;
-        let deep_ = deep;
-        let ring_ = ring;
-        let pitch_ = pitch;
         let t_ = linspace(r[0].0, r[r.len() - 1].0, 80).collect::<Vec<_>>();
 
         let curve = Pchip::new(r.iter().map(|r| r.0).collect::<Vec<_>>(), r.iter().map(|r| r.1).collect::<Vec<_>>());
         let v_ = t_.iter().map(|&z| curve.at(z)).collect::<Vec<_>>();
-        let m = r[r.len() - 1].0
-            .max(r.iter().map(|r| r.1).collect::<Vec<_>>().iter().copied().fold(f64::NEG_INFINITY, f64::max))
+        let m = r[r.len() - 1].0.max(r.iter().map(|r| r.1).collect::<Vec<_>>().iter().copied().fold(f64::NEG_INFINITY, f64::max))
             + 0.6;
-        Turned {
-            ll: ll_,
-            r: r_,
-            wall: wall_,
-            deep: deep_,
-            ring: ring_,
-            pitch: pitch_,
-            t: t_,
-            v: v_,
-            lo: c - V3::splat(m),
-            hi: c + V3::splat(m),
-        }
+        Turned { ll: ll_, r: r_, wall, deep, ring, pitch, t: t_, v: v_, lo: c - V3::splat(m), hi: c + V3::splat(m) }
     }
 }
 
@@ -251,10 +235,7 @@ fn torso(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let pp = {
             let mut list = Vec::new();
             for t in linspace(0.0, 1.0, 6) {
-                list.push(
-                    f.surface_point(at(x + lean * t, 2.6, z0 + (z1 - z0) * t), dir(0.0, 1.0, 0.0), 5.0)
-                        .ok_or("no surface here")?,
-                );
+                list.extend(f.surface_point(at(x + lean * t, 2.6, z0 + (z1 - z0) * t), dir(0.0, 1.0, 0.0), 5.0));
             }
             list
         };
@@ -266,10 +247,7 @@ fn torso(cfg: &Cfg, f: &mut Field) -> Result<()> {
             let pp = {
                 let mut list = Vec::new();
                 for z in linspace(14.2, z1, 5) {
-                    list.push(
-                        f.surface_point(at(0.0, 3.0 - 0.18 * (z - 11.0), z), dir(sx * t.sin(), -t.cos(), 0.0), 5.0)
-                            .ok_or("no surface here")?,
-                    );
+                    list.extend(f.surface_point(at(0.0, 3.0 - 0.18 * (z - 11.0), z), dir(sx * t.sin(), -t.cos(), 0.0), 5.0));
                 }
                 list
             };
@@ -335,7 +313,7 @@ fn apron(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
         let mut pp = {
             let mut list = Vec::new();
             for t in linspace(0.0, PI, 13) {
-                list.push(f.surface_point(at(sx * 1.3, 2.3, 14.8), dir(0.0, -t.cos(), t.sin()), 4.5).ok_or("no surface here")?);
+                list.extend(f.surface_point(at(sx * 1.3, 2.3, 14.8), dir(0.0, -t.cos(), t.sin()), 4.5));
             }
             list
         };
@@ -343,14 +321,11 @@ fn apron(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
             {
                 let mut list = Vec::new();
                 for i in 0..6 {
-                    list.push(
-                        f.surface_point(
-                            at(sx * (1.3 - 0.2 * i as f64), 2.6 + 0.25 * i as f64, 14.2 - 0.7 * i as f64),
-                            dir(0.0, 1.0, 0.0),
-                            4.5,
-                        )
-                        .ok_or("no surface here")?,
-                    );
+                    list.extend(f.surface_point(
+                        at(sx * (1.3 - 0.2 * i as f64), 2.6 + 0.25 * i as f64, 14.2 - 0.7 * i as f64),
+                        dir(0.0, 1.0, 0.0),
+                        4.5,
+                    ));
                 }
                 list
             }
@@ -364,7 +339,7 @@ fn apron(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
         let ss = {
             let mut list = Vec::new();
             for t in linspace(0.0, PI, 13) {
-                list.push(f.surface_point(at(0.0, 3.9, 10.6), dir(t.sin() * sx, -t.cos(), 0.0), 5.0).ok_or("no surface here")?);
+                list.extend(f.surface_point(at(0.0, 3.9, 10.6), dir(t.sin() * sx, -t.cos(), 0.0), 5.0));
             }
             list
         };
@@ -525,14 +500,11 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) -> Result<()> {
         let qq = {
             let mut list = Vec::new();
             for b in linspace(0.45, -0.95, 7) {
-                list.push(
-                    f.surface_point(
-                        ll.p(v(0.0, 0.6, 0.4)),
-                        ll.r * dir(t.sin() * b.cos(), -b.sin(), t.cos() * b.cos() + 0.15),
-                        4.0,
-                    )
-                    .ok_or("no surface here")?,
-                );
+                list.extend(f.surface_point(
+                    ll.p(v(0.0, 0.6, 0.4)),
+                    ll.r * dir(t.sin() * b.cos(), -b.sin(), t.cos() * b.cos() + 0.15),
+                    4.0,
+                ));
             }
             list
         };
@@ -732,7 +704,6 @@ fn shop(cfg: &Cfg, f: &mut Field, r_top: f64) {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1696;
     let mut st = State::default();
     let (rr, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-rr, -rr, -0.7), at(rr, rr, 26.0), cfg.vox(0.115));

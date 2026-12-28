@@ -43,7 +43,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mayor.py",
 #  "items": [
-#   {"id": "detail:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/mayor.jpg", "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
+#   {"id": "detail:mayor", "name": "Mayor", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 9, "armor_class": 15, "challenge": 0.125, "stat_block": "Noble (SRD 5.1)", "engraved": "HP 9 (Noble)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

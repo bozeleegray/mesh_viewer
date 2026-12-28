@@ -1,10 +1,10 @@
 //! Camp Cook (#1850), Medium NPC, 25 mm base: a half-orc defending his pot with a ladle.
-use crate::figure;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
 use crate::bases::base_dims;
 use crate::bases::bevel_base;
+use crate::figure;
 use crate::geom::M3;
 use crate::geom::Pair;
 use crate::geom::UP;
@@ -893,7 +893,6 @@ fn block_ops(cfg: &Cfg) -> Vec<Op> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1850;
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 28.5), cfg.vox(cfg.pick(0.115, 0.12)));
     legs(cfg, &mut f);

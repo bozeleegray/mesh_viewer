@@ -41,7 +41,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/satyr_revelmaster.py",
 #  "items": [
-#   {"id": "detail:satyr_revelmaster", "name": "Satyr Revelmaster", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.1, "preview": "dnd-minis/previews/detail/satyr_revelmaster.jpg", "hp_note": "No SRD stat block", "engraved": null,
+#   {"id": "detail:satyr_revelmaster", "name": "Satyr Revelmaster", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.1, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fey"],

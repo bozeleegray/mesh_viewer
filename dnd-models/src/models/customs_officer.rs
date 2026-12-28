@@ -81,7 +81,6 @@ static CX: LazyLock<Pchip> =
     LazyLock::new(|| Pchip::new(COAT.iter().map(|r| r[0]).collect::<Vec<_>>(), COAT.iter().map(|r| r[3]).collect::<Vec<_>>()));
 static CY: LazyLock<Pchip> =
     LazyLock::new(|| Pchip::new(COAT.iter().map(|r| r[0]).collect::<Vec<_>>(), COAT.iter().map(|r| r[4]).collect::<Vec<_>>()));
-const SA: f64 = 0.24434609527920614;
 /// the way the list faces
 const SF: V3 = v(0.24192189559966773, -0.9702957262759965, 0.0);
 /// across it
@@ -462,7 +461,8 @@ fn cargo_list(cfg: &Cfg, f: &mut Field) {
     let h = LIST_HAND;
     let z0 = h[2] - H;
     let pp = undead::spline(
-        &[(-0.1, 0.9), (0.15, 0.0), (0.95, -1.3), (1.15, -3.0), (0.85, -4.8), (1.5, -6.0), (2.0, -5.4)].map(|(a, b)| v(a, z0 + b, 0.0)),
+        &[(-0.1, 0.9), (0.15, 0.0), (0.95, -1.3), (1.15, -3.0), (0.85, -4.8), (1.5, -6.0), (2.0, -5.4)]
+            .map(|(a, b)| v(a, z0 + b, 0.0)),
         5,
     );
     let seg = common::arclen(&pp);
@@ -519,8 +519,7 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
     for sx in [-1.0, 1.0] {
         f.add(l.ball(v(sx * 1.12, -1.6, -0.72), v(0.55, 0.5, 0.42)), 0.25); // cheeks, pulled up
         f.add(l.sphere(v(sx * 0.34, -2.42, -0.72), 0.27), 0.1);
-        let q =
-            undead::spline(&[l.p(v(sx * 0.28, -2.3, 0.5)), l.p(v(sx * 0.75, -2.25, 0.82)), l.p(v(sx * 1.3, -1.8, 0.5))], 5); // raised brows
+        let q = undead::spline(&[l.p(v(sx * 0.28, -2.3, 0.5)), l.p(v(sx * 0.75, -2.25, 0.82)), l.p(v(sx * 1.3, -1.8, 0.5))], 5); // raised brows
         f.add(Tube::new(&q, &linspace(cfg.r_feature(0.32), cfg.r_feature(0.22), q.len()).collect::<Vec<_>>(), false), 0.06);
     }
     f.add(l.cone(v(0.0, -2.1, 0.15), v(0.0, -2.65, -0.65), 0.28, 0.42), 0.1);
@@ -943,7 +942,6 @@ fn ring_ops(cfg: &Cfg) -> Vec<Op> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1739;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 31.0), cfg.vox(0.115));

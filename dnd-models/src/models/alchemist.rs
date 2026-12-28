@@ -108,7 +108,6 @@ fn legs(f: &mut Field) {
     }
 }
 
-
 /// Hem height round the coat: open in front, burnt away in bites on the side of the flask.
 fn hem_z(cfg: &Cfg, th: f64) -> f64 {
     let mut z = 3.45 + 0.18 * (5.0 * th + 1.0).sin() + 2.4 * (-(th.abs() / 0.33).powi(3)).exp();
@@ -489,8 +488,7 @@ fn head(cfg: &Cfg, st: &mut State, f: &mut Field) {
             f.sub(Sphere(c + n * 0.5 + l.r * v(-0.1, 0.0, 0.0), 0.2), 0.04);
         }
         // raised brow
-        let qq =
-            undead::spline(&[l.p(v(sx * 0.35, -2.3, 1.2)), l.p(v(sx * 0.9, -2.0, 1.5)), l.p(v(sx * 1.5, -1.45, 1.15))], 4);
+        let qq = undead::spline(&[l.p(v(sx * 0.35, -2.3, 1.2)), l.p(v(sx * 0.9, -2.0, 1.5)), l.p(v(sx * 1.5, -1.45, 1.15))], 4);
         f.add(Tube::new(&qq, &linspace(cfg.r_feature(0.32), cfg.r_feature(0.24), qq.len()).collect::<Vec<_>>(), false), 0.08);
     }
     f.add(l.cone(v(-0.2, -2.35, 0.25), v(0.2, -2.35, 0.25), cfg.r_feature(0.28), cfg.r_feature(0.28)), 0.05); // bridge
@@ -606,7 +604,9 @@ fn floor_ops(r_top: f64) -> Vec<Op> {
     let (tt, rot_) = (4.3, 28.0_f64.to_radians());
     let mut rng = Rng::new(5);
     let lev = (0..20).map(|_| -> [f64; 20] { std::array::from_fn(|_| rng.uniform(-0.1, 0.06)) }).collect::<Vec<_>>();
-    let tilt = (0..20).map(|_| -> [[f64; 2]; 20] { std::array::from_fn(|_| std::array::from_fn(|_| rng.uniform(-0.025, 0.025))) }).collect::<Vec<_>>();
+    let tilt = (0..20)
+        .map(|_| -> [[f64; 2]; 20] { std::array::from_fn(|_| std::array::from_fn(|_| rng.uniform(-0.025, 0.025))) })
+        .collect::<Vec<_>>();
     let fnfn = move |p: V3| {
         let (x, y) = (p[0], p[1]);
         let r = x.hypot(y);
@@ -729,7 +729,7 @@ fn glass_ops(cfg: &Cfg) -> Vec<Op> {
     .take(cfg.choose(6, 2))
     {
         let l = Local { c: at(x, y, FLOOR + 0.2), r: rot(cfg.choose(14, 4) as f64, cfg.choose(7, 3) as f64, a), s: s * big };
-        let h = cfg.pick(0.38, 0.65);
+        let (h, s) = (cfg.pick(0.38, 0.65), s * big);
         let shard = move |p: V3| {
             let V3([u, vv, w]) = l.r.inv(p - l.c);
             let (u, vv, w) = (u / s, vv / s, w);
@@ -801,7 +801,6 @@ fn books_ops(cfg: &Cfg) -> Vec<Op> {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1727;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(at(-r, -r, -0.7), at(r, r, 25.5), cfg.vox(0.115));

@@ -354,19 +354,13 @@ fn coat(cfg: &Cfg, f: &mut Field) -> Result<()> {
     }
     fur(cfg, f, &hem, |_| -T.r.0[2], 1.25, 0.42, 3, 0.3, 0.07);
     // broad belt with metal plaques
-    let pts = linspace(0.0, 360.0, 31).filter_map(|a| on_coat(f, a, 1.05, 6.5)).map(|(q, n)| (q + n * 0.1, n)).collect::<Vec<_>>();
+    let pts =
+        linspace(0.0, 360.0, 31).filter_map(|a| on_coat(f, a, 1.05, 6.5)).map(|(q, n)| (q + n * 0.1, n)).collect::<Vec<_>>();
     biped::strap(cfg, f, &pts, 1.35, cfg.pick(0.4, 0.5), 0.05, false, 0, 0.28);
     for (i, deg) in [0.0, 32.0, 64.0, 96.0, 128.0, 160.0, 200.0, 232.0, 264.0, 296.0, 328.0].into_iter().enumerate() {
         let Some((q, n)) = on_coat(f, deg, 1.05, 6.5) else { continue };
         let s = if i == 0 { 1.35 } else { 1.0 };
-        f.add(
-            Ellipsoid(
-                q + n * 0.02,
-                v(0.55, 0.55, 0.3) * s,
-                place::frame(n, UP),
-            ),
-            0.05,
-        );
+        f.add(Ellipsoid(q + n * 0.02, v(0.55, 0.55, 0.3) * s, place::frame(n, UP)), 0.05);
         if !cfg.fdm {
             f.sub(Sphere(q + n * 0.36 * s, 0.2 * s), 0.04);
         }
@@ -1216,7 +1210,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let base = textured_base(DIAM, Style::Rocky, seed, cfg)?;
     let mut out = base.clone();
     for (mut g, blur, grow) in [(b, 0.6, 0.05), (f, 0.6, 0.05), (e, 0.9, 0.12)] {
-        if cfg.fdm { // round off the thinnest edges and thicken everything a little
+        if cfg.fdm {
+            // round off the thinnest edges and thicken everything a little
             g.map(|_, d| d.clamp(-1.0, 1.0));
             g.blur(blur);
             g.map(|_, d| d - grow);

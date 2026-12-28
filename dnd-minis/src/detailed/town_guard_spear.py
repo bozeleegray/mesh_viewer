@@ -48,7 +48,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/town_guard_spear.py",
 #  "items": [
-#   {"id": "detail:town_guard_spear", "name": "Town Guard (spear)", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/town_guard_spear.jpg", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
+#   {"id": "detail:town_guard_spear", "name": "Town Guard (spear)", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
 #    "tags": {
 #     "armor": ["padded"],
 #     "creature_type": ["humanoid"],

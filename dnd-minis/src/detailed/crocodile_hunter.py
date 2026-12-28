@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/crocodile_hunter.py",
 #  "items": [
-#   {"id": "detail:crocodile_hunter", "name": "Crocodile Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "preview": "dnd-minis/previews/detail/crocodile_hunter.jpg", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Tribal Warrior (SRD 5.1)", "engraved": "HP 11 (Tribal Warrior)",
+#   {"id": "detail:crocodile_hunter", "name": "Crocodile Hunter", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 27.0, "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Tribal Warrior (SRD 5.1)", "engraved": "HP 11 (Tribal Warrior)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

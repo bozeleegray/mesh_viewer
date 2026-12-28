@@ -37,7 +37,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/customs_officer.py",
 #  "items": [
-#   {"id": "detail:customs_officer", "name": "Customs Officer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "preview": "dnd-minis/previews/detail/customs_officer.jpg", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
+#   {"id": "detail:customs_officer", "name": "Customs Officer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 28.0, "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

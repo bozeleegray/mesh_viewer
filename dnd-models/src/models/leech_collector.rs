@@ -322,14 +322,7 @@ fn coat(cfg: &Cfg, f: &mut Field) -> Result<()> {
             }
             list
         };
-        f.sub(
-            Tube::new(
-                &qq.iter().copied().collect::<Vec<_>>(),
-                &vec![0.12; qq.len()],
-                false,
-            ),
-            0.05,
-        );
+        f.sub(Tube::new(&qq.iter().copied().collect::<Vec<_>>(), &vec![0.12; qq.len()], false), 0.05);
     }
     // neckerchief
     f.add(Ring(T.p(v(0.0, -0.05, 9.0)), (T.r * v(0.0, -0.25, 1.0)).unit(), 1.4, 0.5), 0.1);

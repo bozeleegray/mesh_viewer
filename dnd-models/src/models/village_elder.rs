@@ -148,7 +148,7 @@ fn crook(cfg: &Cfg, f: &mut Field, b: V3, ax: V3, length: f64, rs: f64, seed: u6
 }
 
 /// Cord hanging from the hook tip, a bead and a carved disc with a sun sign.
-fn charm(cfg: &Cfg, f: &mut Field, tip: V3, _seed: u64) {
+fn charm(cfg: &Cfg, f: &mut Field, tip: V3) {
     let rc = cfg.pick(0.34, 0.52);
     let bot = tip - v(0.0, 0.0, 2.0);
     f.add(Cone(tip, bot, rc, rc), 0.05);
@@ -190,7 +190,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for sx in [-1.0, 1.0] {
         ops.extend(bandit::arm_ops(&jj, sx, 0.95, false));
     }
-    let (hb, hd) = bandit::head_ops(cfg, &jj, false, true, 0.95, 1.0, true);
+    let (hb, hd) = bandit::head_ops(cfg, &jj, false, false, 0.95, 1.0, true);
     let pp = |q: V3| jj.on_head(q);
     let face = townsfolk::old_face(cfg, &jj, &pp);
     let (must, must_det) = townsfolk::moustache_ops(cfg, &jj, &pp);
@@ -356,8 +356,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // knitted rows across the shawl
         for zz in [0.6, 1.4, 2.2] {
             let ring = pose::surface_ring(&f, pc(v(0.0, 0.55, zz)), up_c, fwd_c, 48, 0.0, 8.0, None);
-            for (aa, bb) in ring.iter().copied().zip(ring.iter().copied().cycle().skip(1))
-            {
+            for (aa, bb) in ring.iter().copied().zip(ring.iter().copied().cycle().skip(1)) {
                 if (bb - aa).len() < 1.2 && (aa - jj.chest).dot(fwd_c) < 1.0 * s {
                     f.sub(Cone(aa, bb, 0.07, 0.07), 0.03);
                 }
@@ -489,7 +488,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     // crook, charm, hands
     let (_tt2, tip, _dt, ck) = crook(cfg, &mut f, b, ax_s, l_staff, rs, seed);
-    charm(cfg, &mut f, tip, seed);
+    charm(cfg, &mut f, tip);
     st.hook_top = (ck + ax_s * 1.75)[2] - hh;
     f.apply_each(&fb_l);
     f.apply_each(&fd_l);
@@ -506,7 +505,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(Ellipsoid(c0, v(0.9, 1.35, 0.6), basis(v(0.0, 0.0, 1.0), fw)), 0.3);
         f.add(Ellipsoid(c0 + fw * 1.1 + v(0.0, 0.0, 0.0), v(0.75, 0.9, 0.5), basis(v(0.0, 0.0, 1.0), fw)), 0.25);
     }
-    f.apply_each(&base_props(cfg, hh, seed));
+    f.apply_each(&base_props(cfg, hh));
     for (x, y, r) in [(5.5, -6.0, 0.6), (6.3, -4.9, 0.45), (-7.0, 3.6, 0.55), (4.2, 6.5, 0.5)] {
         // pebbles
         f.add(Ellipsoid(v(x, y, hh + 0.05), v(r * 1.2, r, r * 0.6), M3::ID), 0.15);
@@ -519,7 +518,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 }
 
 /// A cloth bundle tied at the top, sitting on the ground beside his left foot.
-fn base_props(cfg: &Cfg, h: f64, _seed: u64) -> Vec<Op> {
+fn base_props(cfg: &Cfg, h: f64) -> Vec<Op> {
     let c = v(6.0, 1.8, h);
     // the sack
     // gathered neck

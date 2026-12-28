@@ -403,7 +403,9 @@ fn parka(cfg: &Cfg, f: &mut Field) -> Result<()> {
     fur(cfg, f, &p, &o, 0.6, 1.1, 3, 0.8, 0.75);
     // belt
     for z in [11.6] {
-        let bb = linspace(0.0, 360.0, 41).map(|a| PARKA.on(f, a, z, 4.5).0.ok_or_else(|| "no surface here".into())).collect::<Result<Vec<_>>>()?;
+        let bb = linspace(0.0, 360.0, 41)
+            .map(|a| PARKA.on(f, a, z, 4.5).0.ok_or_else(|| "no surface here".into()))
+            .collect::<Result<Vec<_>>>()?;
         for dz in [-0.3, 0.3] {
             f.add(
                 Tube::new(&bb.iter().copied().map(|b| b + UP * dz).collect::<Vec<_>>(), &vec![cfg.pick(0.42, 0.5); 41], false),
@@ -424,7 +426,8 @@ fn parka(cfg: &Cfg, f: &mut Field) -> Result<()> {
             let a0 = i as f64 * 360.0 / 26.0;
             let pts = [(a0, 9.0), (a0 + 6.9, 10.0), (a0 + 13.8, 9.0)]
                 .into_iter()
-                .map(|(a, z)| PARKA.on(f, a, z, 5.2).0.ok_or_else(|| "no surface here".into())).collect::<Result<Vec<_>>>()?;
+                .map(|(a, z)| PARKA.on(f, a, z, 5.2).0.ok_or_else(|| "no surface here".into()))
+                .collect::<Result<Vec<_>>>()?;
             f.sub(Tube::new(&pts, &vec![0.13; 3], false), 0.04);
         }
     }
@@ -813,7 +816,6 @@ fn snow_and_ice(cfg: &Cfg, f: &mut Field, r_top: f64) {
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
-    let _seed = 1701;
     let mut st = State::default();
     let (r, _, r_top) = base_dims(DIAM);
     let mut f = Field::new(folk::at(-r, -r, -0.7), folk::at(r, r, 26.0), cfg.vox(0.125));

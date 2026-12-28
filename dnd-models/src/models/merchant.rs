@@ -123,7 +123,7 @@ fn shoe_ops(cfg: &Cfg, j: &Joints, sx: f64, g: f64, fs: f64) -> (Vec<Op>, Vec<Op
 }
 
 /// Feathered cap slouched to his left: puffed crown, rolled band, a long feather swept back.
-fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
+fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
     let (s, r) = (j.hs, j.rh);
     let up = (r * v(0.35, 0.15, 1.0)).unit();
     let c = p(v(0.15, 0.2, 1.35));
@@ -147,7 +147,7 @@ fn cap_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3, _seed: u64) -> Vec<Op> {
         let (t0, t1) = (i as f64 / 8.0, (i as f64 + 1.0) / 8.0);
         let (w0, w1) = (0.62 * (PI * (0.12 + t0).min(1.0)).sin() + 0.12, 0.62 * (PI * (0.12 + t1).min(1.0)).sin() + 0.12);
         let side = (pts[i + 1] - pts[i]).cross(r * v(1.0, 0.0, 0.0)).unit();
-        ops.push(add(FlatCone::new(pts[i], pts[i + 1], w0 * s, w1 * s, tv, side), 0.08));
+        ops.push(add(FlatCone::new(pts[i], pts[i + 1], w0 * s, w1 * s, tv, side).rounded(0.22), 0.08));
         ops.push(add(Cone(pts[i], pts[i + 1], cfg.r_feature(0.18 * s), cfg.r_feature(0.15 * s)), 0.04));
         if !cfg.fdm && (0 < i && i < 7) {
             for sg in [-1.0, 1.0] {
@@ -340,7 +340,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &j, false, true, 1.12, 0.25, true);
+    let (hb, hd) = bandit::head_ops(cfg, &j, false, false, 1.12, 0.25, true);
     let pp2 = |q: V3| j.on_head(q);
     let (fo, fd) = face_ops(cfg, &j, &pp2);
     // short, thick curly hair: tight clumps lifting off the scalp, curling at the temples and nape under the cap
@@ -357,7 +357,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         0.22,
         (v(0.0, 0.2, 0.1), v(1.95, 2.25, 2.25)),
     );
-    let cap = cap_ops(cfg, &j, &pp2, seed);
+    let cap = cap_ops(cfg, &j, &pp2);
     // doublet skirt of tabs below the waist
     let wz = pp(v(0.0, 0.0, 1.25))[2];
     let skirt = Gown::new(
@@ -519,8 +519,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         }
     }
     let collar = pose::surface_ring(&f, j.neck - up_c * 0.45 * s, up_c, fwd_c, 26, 0.0, 4.0, None);
-    for (aa, bb) in collar.iter().copied().zip(collar.iter().copied().cycle().skip(1))
-    {
+    for (aa, bb) in collar.iter().copied().zip(collar.iter().copied().cycle().skip(1)) {
         if (bb - aa).len() < 1.3 {
             f.add(Cone(aa, bb + up_c * 0.15, cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.12);
         }

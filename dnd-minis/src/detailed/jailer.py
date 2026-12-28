@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/jailer.py",
 #  "items": [
-#   {"id": "detail:jailer", "name": "Jailer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "preview": "dnd-minis/previews/detail/jailer.jpg", "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
+#   {"id": "detail:jailer", "name": "Jailer", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 22.0, "hp": 11, "armor_class": 16, "challenge": 0.125, "stat_block": "Guard (SRD 5.1)", "engraved": "HP 11 (Guard)",
 #    "tags": {
 #     "armor": ["mail"],
 #     "creature_type": ["humanoid"],

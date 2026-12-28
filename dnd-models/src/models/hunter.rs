@@ -103,7 +103,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &jj, false, true, 1.0, 0.8, false);
+    let (hb, hd) = bandit::head_ops(cfg, &jj, false, false, 1.0, 0.8, false);
     let pp = |q: V3| jj.on_head(q);
     ops.extend(hb);
     det.extend(hd);
@@ -179,7 +179,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let (b, _dd2) = pose::boot_ops(&jj, sx, true, 0.42, g);
         ops.extend(b);
     }
-    ops.extend(bandit::head_ops(cfg, &jj, false, true, 1.0, 0.8, false).0);
+    ops.extend(bandit::head_ops(cfg, &jj, false, false, 1.0, 0.8, false).0);
     // quiver on the back, mouth over the right shoulder
     let rc = jj.rc;
     let pc = |q: V3| jj.chest + rc * (q * s);
@@ -219,7 +219,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                         cfg.pick(0.2, 0.46),
                         cfg.pick(0.78, 1.05),
                         d0,
-                    ),
+                    )
+                    .rounded(0.2),
                     0.06,
                 ));
             }
@@ -395,7 +396,7 @@ fn feather_ops(cfg: &Cfg, j: &Joints, p: &dyn Fn(V3) -> V3) -> Vec<Op> {
     let l: f64 = 5.4;
     let mut ops = vec![add(Cone(b - d * 0.6, b + d * l, cfg.r_feature(0.22), cfg.r_feature(0.16)), 0.05)]; // quill
     let t = cfg.pick(0.7, 1.05);
-    ops.push(add(FlatCone::new(b + d * 0.9, b + d * l, 0.72, 0.22, t, side), 0.14)); // vane
+    ops.push(add(FlatCone::new(b + d * 0.9, b + d * l, 0.72, 0.22, t, side).rounded(0.2), 0.14)); // vane
     let nrm = d.cross(side);
     for i in 0..8 {
         // barbs: slanted grooves on both halves of the vane

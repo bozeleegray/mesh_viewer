@@ -71,7 +71,7 @@ fn at(x: f64, y: f64, z: f64) -> V3 {
 /// Solid oilskin coat; `grow` offsets the surface (the belt is cut from a grown copy).
 struct Smock {
     g: f64,
-    ph: u64,
+    ph: f64,
     f: Vec<Pchip>,
     lo: V3,
     hi: V3,
@@ -79,13 +79,11 @@ struct Smock {
 }
 
 impl Smock {
-    fn new(cfg: &Cfg, grow: f64, seed: u64) -> Smock {
-        let g_ = grow;
-        let ph_ = seed;
+    fn new(cfg: &Cfg, grow: f64, seed: f64) -> Smock {
         let f_ = (1..5)
             .map(|i| Pchip::new(SMOCK.iter().map(|r| r[0]).collect::<Vec<_>>(), SMOCK.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Smock { g: g_, ph: ph_, f: f_, lo: at(-5.9, -5.0, 5.9), hi: at(5.9, 6.0, 22.8), cfg: *cfg }
+        Smock { g: grow, ph: seed, f: f_, lo: at(-5.9, -5.0, 5.9), hi: at(5.9, 6.0, 22.8), cfg: *cfg }
     }
 }
 
@@ -104,7 +102,7 @@ impl Prim for Smock {
         let rc = 1.0 / ((th.sin() / rx).powi(2) + (th.cos() / ry).powi(2)).sqrt();
         let low = ((12.6 - z) / 6.0).clamp(0.0, 1.0);
         let t = th + 0.1 * (2.0 * th + 0.4).sin();
-        let w = (7.0 * t + self.ph as f64).sin() + 0.35 * (11.0 * t + 1.7).sin(); // broad, stiff oilskin folds
+        let w = (7.0 * t + self.ph).sin() + 0.35 * (11.0 * t + 1.7).sin(); // broad, stiff oilskin folds
         let rc = rc + 0.34 * low.powf(0.7) * (if w > 0.0 { w } else { 0.8 * w });
         let rc = rc + self.cfg.pick(0.3, 0.0) * ((th + 0.08) / 0.08).clamp(0.0, 1.0) * (1.0 - (th - 0.2) / 0.7).clamp(0.0, 1.0); // lapped front
         let zb = SMOCK[0][0] + (0.15 * (3.0 * th + 0.5).sin() + 0.08 * (7.0 * th).sin()) * (r / 2.5 - 0.4).clamp(0.0, 1.0);
@@ -223,7 +221,7 @@ fn dress(cfg: &Cfg, f: &mut Field) -> Result<()> {
         let l = tangent_frame(q + n * 0.08, n);
         f.add(l.cone(v(-0.55, 0.0, 0.0), v(0.55, 0.0, 0.0), cfg.pick(0.44, 0.5), cfg.pick(0.44, 0.5)), 0.04); // wooden toggle
     }
-    let shell = Smock::new(cfg, cfg.pick(0.42, 0.52), 1.3 as u64);
+    let shell = Smock::new(cfg, cfg.pick(0.42, 0.52), 1.3);
     f.add(
         Func(|p: V3| shell.at(p).max((p[2] - H - 12.7 + 0.04 * p[0]).abs() - 0.6), at(-5.0, -4.0, 11.5), at(5.0, 5.0, 14.0)),
         0.05,
@@ -274,7 +272,11 @@ fn dress(cfg: &Cfg, f: &mut Field) -> Result<()> {
             loop_.push((q - c - nrm * off).len());
         }
         let r = loop_.clone();
-        let known = { let mut q: Vec<f64> = r.iter().copied().filter(|a| !a.is_nan()).collect(); q.sort_by(f64::total_cmp); q };
+        let known = {
+            let mut q: Vec<f64> = r.iter().copied().filter(|a| !a.is_nan()).collect();
+            q.sort_by(f64::total_cmp);
+            q
+        };
         let mid = 0.5 * (known[(known.len() - 1) / 2] + known[known.len() / 2]);
         let r: Vec<f64> = r.iter().map(|a| if a.is_nan() { mid } else { *a }).collect();
         let sm = (0..60).map(|i| (57..64).map(|j| r[(i + j) % 60]).sum::<f64>() / 7.0).collect::<Vec<_>>();
@@ -620,7 +622,7 @@ fn bollard_ops(cfg: &Cfg) -> (Vec<Op>, V3) {
 }
 
 /// A flat coil of line on the planks: a spiral of four turns, the end leading off.
-fn line_coil_ops(cfg: &Cfg, center: V3, _seed: u64) -> Vec<Op> {
+fn line_coil_ops(cfg: &Cfg, center: V3) -> Vec<Op> {
     let rr = cfg.pick(0.38, 0.45);
     let mut pts: Vec<V3> = Vec::new();
     for a in linspace(0.0, 4.0 * 2.0 * PI, 160) {
@@ -733,7 +735,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         at(-1.6, -6.0, 5.5),
         at(2.2, -1.0, 10.4),
     );
-    f.add(Diff(Smock::new(cfg, 0.0, 1.3 as u64), flap, cfg.pick(0.25, 0.9)), 0.05);
+    f.add(Diff(Smock::new(cfg, 0.0, 1.3), flap, cfg.pick(0.25, 0.9)), 0.05);
     arms(&mut st, &mut f);
     dress(cfg, &mut f)?;
     head(cfg, &mut st, &mut f);
@@ -755,7 +757,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         all
     };
     gops.extend(creel_ops(cfg, at(5.6, -5.9, DECK - 0.3)));
-    gops.extend(line_coil_ops(cfg, at(5.4, 5.6, DECK - 0.05), seed));
+    gops.extend(line_coil_ops(cfg, at(5.4, 5.6, DECK - 0.05)));
     let mut ground = Field::from_ops(&gops, cfg.vox(0.1), 0.6);
     ground.map(|p, d| d.max(H - 0.6 - p[2]));
     ground.map(|p, d| d.max((p[0].powi(2) + p[1].powi(2)).sqrt() - (r_top - 0.2)));

@@ -91,11 +91,10 @@ struct Coat {
 
 impl Coat {
     fn new(cfg: &Cfg, grow: f64) -> Coat {
-        let g_ = grow;
         let f_ = (1..5)
             .map(|i| Pchip::new(COAT.iter().map(|r| r[0]).collect::<Vec<_>>(), COAT.iter().map(|r| r[i]).collect::<Vec<_>>()))
             .collect::<Vec<_>>();
-        Coat { g: g_, f: f_, lo: at(-5.4, -5.0, 4.6), hi: at(7.6, 7.2, 22.6), cfg: *cfg }
+        Coat { g: grow, f: f_, lo: at(-5.4, -5.0, 4.6), hi: at(7.6, 7.2, 22.6), cfg: *cfg }
     }
 }
 
@@ -146,36 +145,16 @@ struct Flap {
 
 impl Flap {
     fn new(cfg: &Cfg, p0: V3, d: V3, length: f64, z0: f64, z1: f64, lift: f64, wave: f64, ph: f64, t: f64) -> Flap {
-        let p0_ = p0;
         let d_ = d.unit();
         let s_ = UP.cross(d_);
-        let ll_ = length;
-        let z0_ = z0;
-        let z1_ = z1;
-        let lift_ = lift;
         let wave_ = wave * cfg.pick(0.9, 0.62);
-        let ph_ = ph;
         let t_ = cfg.pick(t, 1.1);
-        let e = p0_ + d_ * (length + 1.2);
-        let (mut lo, mut hi) = (p0_.min(e) - V3::splat(2.0), p0_.max(e) + V3::splat(2.0));
+        let e = p0 + d_ * (length + 1.2);
+        let (mut lo, mut hi) = (p0.min(e) - V3::splat(2.0), p0.max(e) + V3::splat(2.0));
         let (new0, new1) = (H + z0 - 1.5, H + z1 + lift + 1.5);
         lo[2] = new0;
         hi[2] = new1;
-        Flap {
-            p0: p0_,
-            d: d_,
-            s: s_,
-            ll: ll_,
-            z0: z0_,
-            z1: z1_,
-            lift: lift_,
-            wave: wave_,
-            ph: ph_,
-            t: t_,
-            lo: lo,
-            hi: hi,
-            cfg: *cfg,
-        }
+        Flap { p0, d: d_, s: s_, ll: length, z0, z1, lift, wave: wave_, ph, t: t_, lo, hi, cfg: *cfg }
     }
 }
 
@@ -204,7 +183,6 @@ impl Prim for Flap {
 /// Flat-ended round section of a turned part, from a to b with radii ra and rb and slightly eased edges.
 struct Disc {
     a: V3,
-    b: V3,
     ra: f64,
     rb: f64,
     e: f64,
@@ -216,25 +194,10 @@ struct Disc {
 
 impl Disc {
     fn new(a: V3, b: V3, ra: f64, rb: f64, ease: f64) -> Disc {
-        let a_ = a;
-        let b_ = b;
-        let ra_ = ra;
-        let rb_ = rb;
-        let e_ = ease;
-        let ll_ = (b_ - a_).len();
-        let u_ = (b_ - a_) / ll_;
-        let m = ra_.max(rb_);
-        Disc {
-            a: a_,
-            b: b_,
-            ra: ra_,
-            rb: rb_,
-            e: e_,
-            ll: ll_,
-            u: u_,
-            lo: a_.min(b_) - V3::splat(m),
-            hi: a_.max(b_) + V3::splat(m),
-        }
+        let ll_ = (b - a).len();
+        let u_ = (b - a) / ll_;
+        let m = ra.max(rb);
+        Disc { a, ra, rb, e: ease, ll: ll_, u: u_, lo: a.min(b) - V3::splat(m), hi: a.max(b) + V3::splat(m) }
     }
 }
 
@@ -253,10 +216,7 @@ impl Prim for Disc {
 }
 
 /// Discs along the z axis of L: rows of (z0, z1, r0, r1).
-fn turned(
-    l: Local,
-    rows: &[(f64, f64, f64, f64)],
-) -> Vec<Box<dyn Prim>> {
+fn turned(l: Local, rows: &[(f64, f64, f64, f64)]) -> Vec<Box<dyn Prim>> {
     rows.iter()
         .copied()
         .map(|(a, b, ra, rb)| {
@@ -612,10 +572,18 @@ fn lantern(cfg: &Cfg, st: &mut State, f: &mut Field) -> Local {
     let c = hand - ax * 5.7;
     let l = Local { c, r: M3([a, ax.cross(a), ax]), s: 1.0 };
     let bail = undead::spline(
-        &[(-1.75, 0.0, 1.6), (-1.95, 0.0, 3.4), (-1.5, 0.0, 5.2), (0.0, 0.0, 5.7), (1.5, 0.0, 5.2), (1.95, 0.0, 3.4), (1.75, 0.0, 1.6)]
-            .into_iter()
-            .map(|q| l.p(v(q.0, q.1, q.2)))
-            .collect::<Vec<_>>(),
+        &[
+            (-1.75, 0.0, 1.6),
+            (-1.95, 0.0, 3.4),
+            (-1.5, 0.0, 5.2),
+            (0.0, 0.0, 5.7),
+            (1.5, 0.0, 5.2),
+            (1.95, 0.0, 3.4),
+            (1.75, 0.0, 1.6),
+        ]
+        .into_iter()
+        .map(|q| l.p(v(q.0, q.1, q.2)))
+        .collect::<Vec<_>>(),
         6,
     );
     f.add(Tube::new(&bail, &vec![r; bail.len()], false), 0.05);

@@ -1,13 +1,12 @@
 //! Jailer (#1690), Medium NPC, 25 mm base: a thickset half-orc on the night round, robbed while he looks for the right key.
-use crate::figure;
-use crate::bases::heightfield;
-use crate::bases::Style;
-use crate::geom::modulo;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
+use crate::bases::Style;
 use crate::bases::base_dims;
 use crate::bases::bevel_base;
+use crate::bases::heightfield;
+use crate::figure;
 use crate::geom::M3;
 use crate::geom::Pair;
 use crate::geom::UP;
@@ -15,6 +14,7 @@ use crate::geom::V3;
 use crate::geom::frame;
 use crate::geom::interp;
 use crate::geom::linspace;
+use crate::geom::modulo;
 use crate::geom::rot;
 use crate::geom::v;
 use crate::kits::bandit;
@@ -546,10 +546,7 @@ fn head(cfg: &Cfg, f: &mut Field) -> Result<()> {
                     &{
                         let mut list = Vec::new();
                         for a in linspace(-0.55, 0.55, 8) {
-                            list.push(
-                                f.surface_point(l.p(v(0.0, 0.0, z)), HEAD_R * v(a.sin(), -a.cos(), 0.05), 3.5)
-                                    .ok_or("no surface here")?,
-                            );
+                            list.extend(f.surface_point(l.p(v(0.0, 0.0, z)), HEAD_R * v(a.sin(), -a.cos(), 0.05), 3.5));
                         }
                         list
                     },
@@ -696,21 +693,11 @@ fn prisoner(cfg: &Cfg, f: &mut Field) -> Result<()> {
                 let qq = {
                     let mut list = Vec::new();
                     for a in linspace(0.35, 1.5, 7) {
-                        list.push(
-                            f.surface_point(at(-2.3, 9.4, z - 0.6 * a), v(g * a.sin(), a.cos(), 0.0), 4.0)
-                                .ok_or("no surface here")?,
-                        );
+                        list.extend(f.surface_point(at(-2.3, 9.4, z - 0.6 * a), v(g * a.sin(), a.cos(), 0.0), 4.0));
                     }
                     list
                 };
-                f.sub(
-                    Tube::new(
-                        &qq,
-                        &vec![0.15; qq.len()],
-                        false,
-                    ),
-                    0.08,
-                );
+                f.sub(Tube::new(&qq, &vec![0.15; qq.len()], false), 0.08);
             }
         }
     }
@@ -852,16 +839,16 @@ fn rat(cfg: &Cfg, f: &mut Field, x: f64, y: f64, z: f64, a: f64, s: f64) {
 struct Floor {
     lo: V3,
     hi: V3,
-    cfg: Cfg,
+    flags: Box<dyn Fn(f64, f64) -> f64 + Send + Sync>,
 }
 
 impl Floor {
-    fn new(cfg: &Cfg, r: f64) -> Floor {
-        Floor { lo: at(-r, -r, -0.6), hi: at(r, r, 1.0), cfg: *cfg }
+    fn new(r: f64) -> Floor {
+        Floor { lo: at(-r, -r, -0.6), hi: at(r, r, 1.0), flags: heightfield(Style::Flagstone, 6) }
     }
     fn height(&self, x: f64, y: f64) -> f64 {
         let fade = ((11.45 - x.hypot(y)) / 0.9).clamp(0.0, 1.0);
-        (heightfield(Style::Flagstone, 6)(x, y) + 0.15) * fade - 0.12
+        ((self.flags)(x, y) + 0.15) * fade - 0.12
     }
 }
 
@@ -875,7 +862,7 @@ impl Prim for Floor {
 }
 
 fn base_props(cfg: &Cfg, f: &mut Field) {
-    f.add(Floor::new(cfg, 12.5), 0.0);
+    f.add(Floor::new(12.5), 0.0);
     // bowl of gruel pushed out for the prisoner, and who got to it first
     let b = at(6.6, -6.2, 0.2);
     f.add(sculpt::disc(b, b + UP * 1.5, 1.35, 2.15, 0.2), 0.05);

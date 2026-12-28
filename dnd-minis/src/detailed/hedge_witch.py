@@ -33,7 +33,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hedge_witch.py",
 #  "items": [
-#   {"id": "detail:hedge_witch", "name": "Hedge Witch", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/hedge_witch.jpg", "hp": 27, "armor_class": 11, "challenge": 2.0, "stat_block": "Druid (SRD 5.1)", "engraved": "HP 27 (Druid)",
+#   {"id": "detail:hedge_witch", "name": "Hedge Witch", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "hp": 27, "armor_class": 11, "challenge": 2.0, "stat_block": "Druid (SRD 5.1)", "engraved": "HP 27 (Druid)",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["humanoid"],

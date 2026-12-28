@@ -32,7 +32,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/jaguar_warrior.py",
 #  "items": [
-#   {"id": "detail:jaguar_warrior", "name": "Jaguar Warrior", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "preview": "dnd-minis/previews/detail/jaguar_warrior.jpg", "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Tribal Warrior (SRD 5.1)", "engraved": "HP 11 (Tribal Warrior)",
+#   {"id": "detail:jaguar_warrior", "name": "Jaguar Warrior", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 25.5, "hp": 11, "armor_class": 12, "challenge": 0.125, "stat_block": "Tribal Warrior (SRD 5.1)", "engraved": "HP 11 (Tribal Warrior)",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["humanoid"],

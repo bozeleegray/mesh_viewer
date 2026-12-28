@@ -1,9 +1,6 @@
 //! Plague Doctor (#2512), Medium NPC, 25 mm base: a beak-masked physician halted on a cobbled street, a
 //! crook-topped staff planted in the right hand with a smoking censer slung from the crook, the left hand
 //! holding a round-bellied flask of physic up to the light, the mask turned to look at it.
-use std::sync::Arc;
-use crate::kits::human::Pchip;
-use crate::geom::UP;
 use crate::Built;
 use crate::Cfg;
 use crate::Result;
@@ -13,6 +10,7 @@ use crate::bases::textured_base;
 use crate::figure;
 use crate::geom::M3;
 use crate::geom::Pair;
+use crate::geom::UP;
 use crate::geom::V3;
 use crate::geom::basis;
 use crate::geom::interp;
@@ -21,6 +19,7 @@ use crate::geom::rot;
 use crate::geom::v;
 use crate::kits::common;
 use crate::kits::human;
+use crate::kits::human::Pchip;
 use crate::kits::parts;
 use crate::kits::place;
 use crate::kits::place::Union;
@@ -44,6 +43,7 @@ use crate::sdf::Sphere;
 use crate::sdf::Tube;
 use crate::sdf::add;
 use crate::sdf::sub;
+use std::sync::Arc;
 
 const DIAM: f64 = 25.0;
 const H: f64 = 3.2;
@@ -97,24 +97,8 @@ struct Robe {
 }
 
 impl Robe {
-    fn new(
-        prof: &[Row],
-        amp: f64,
-        nf: f64,
-        phase: f64,
-        z_fold: f64,
-        hem_wave: f64,
-        lap: Option<(f64, f64)>,
-        trim: f64,
-    ) -> Robe {
+    fn new(prof: &[Row], amp: f64, nf: f64, phase: f64, z_fold: f64, hem_wave: f64, lap: Option<(f64, f64)>, trim: f64) -> Robe {
         let p_ = prof.to_vec();
-        let amp_ = amp;
-        let nf_ = nf;
-        let ph_ = phase;
-        let lap_ = lap;
-        let hw_ = hem_wave;
-        let trim_ = trim;
-        let zf_ = z_fold;
         let q = &p_;
         let curves = [1, 2, 3, 4].map(|i| Pchip::new(q.iter().map(|r| r[0]).collect(), q.iter().map(|r| r[i]).collect()));
         let (z0, z1) = (q[0][0], q[q.len() - 1][0]);
@@ -124,13 +108,13 @@ impl Robe {
         );
         Robe {
             curves,
-            amp: amp_,
-            nf: nf_,
-            ph: ph_,
-            lap: lap_,
-            hw: hw_,
-            trim: trim_,
-            zf: zf_,
+            amp,
+            nf,
+            ph: phase,
+            lap,
+            hw: hem_wave,
+            trim,
+            zf: z_fold,
             lo: at(
                 q.iter().map(|r| r[3]).fold(f64::INFINITY, f64::min) - rx,
                 q.iter().map(|r| r[4]).fold(f64::INFINITY, f64::min) - ry,
@@ -346,9 +330,7 @@ fn front(cfg: &Cfg, f: &mut Field) -> Result<()> {
             (shell.at(p) - t1).max(q).max(H + 12.6 - p[2])
         }
     };
-    let belt = {
-        move |p: V3| (shell.at(p) - t2).max((p[2] - H - 12.95 + 0.06 * p[0]).abs() - 0.58)
-    };
+    let belt = { move |p: V3| (shell.at(p) - t2).max((p[2] - H - 12.95 + 0.06 * p[0]).abs() - 0.58) };
     f.add(Func(strap, at(-5.0, -4.5, 12.0), at(5.0, 4.5, 20.0)), 0.05);
     f.add(Func(belt, at(-5.0, -4.5, 12.0), at(5.0, 4.5, 14.0)), 0.05);
     let mut q = ray(f, 12.95, 0.0, 6.0)?;

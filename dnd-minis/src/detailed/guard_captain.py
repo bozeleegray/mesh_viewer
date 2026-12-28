@@ -46,7 +46,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/guard_captain.py",
 #  "items": [
-#   {"id": "detail:guard_captain", "name": "Guard Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/guard_captain.jpg", "hp": 75, "armor_class": 18, "challenge": 4.0, "stat_block": "Guard Captain (SRD 5.2)", "engraved": "HP 75",
+#   {"id": "detail:guard_captain", "name": "Guard Captain", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 75, "armor_class": 18, "challenge": 4.0, "stat_block": "Guard Captain (SRD 5.2)", "engraved": "HP 75",
 #    "tags": {
 #     "armor": ["mixed"],
 #     "creature_type": ["humanoid"],
