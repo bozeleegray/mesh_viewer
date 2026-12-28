@@ -190,11 +190,11 @@ def check(a):
     for k in a.key:
         if "rustmodel." not in read(figure(k)):
             sys.exit(f"{k} is still built in Python, so it would be compared with itself: port.py reduce {k}")
-    if subprocess.run(["cargo", "build", "--release", "--quiet", "-p", "dnd-models"], cwd=ROOT).returncode:
+    if not a.program and subprocess.run(["cargo", "build", "--release", "--quiet", "-p", "dnd-models"], cwd=ROOT).returncode:
         sys.exit(1)
     with tempfile.TemporaryDirectory() as tmp:
         program, call = os.path.join(tmp, "dnd-models"), os.path.join(tmp, "call")
-        shutil.copy(os.path.join(os.environ.get("CARGO_TARGET_DIR") or os.path.join(ROOT, "target"), "release", "dnd-models"), program)
+        shutil.copy(a.program or os.path.join(os.environ.get("CARGO_TARGET_DIR") or os.path.join(ROOT, "target"), "release", "dnd-models"), program)
         with open(call, "w") as f:  # `rustmodel` puts --dnd-model first, for Mesh Viewer
             f.write(f'#!/bin/sh\nshift\nexec "{program}" "$@"\n')
         os.chmod(call, 0o755)
@@ -231,6 +231,7 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("key", nargs="+")
     c.add_argument("--rev", default="origin/main", help="revision that holds the Python original")
+    c.add_argument("--program", help="use this dnd-models program instead of building it")
     c.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     c.set_defaults(run=check)
     a = p.parse_args()

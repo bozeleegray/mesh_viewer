@@ -3,7 +3,7 @@
 //! out here. "It still does!" said a voice, and there it was.
 use crate::bases::{Stones, base_dims, bevel_base};
 use crate::geom::{M3, UP, V3, frame, interp, linspace, rot, v};
-use crate::kits::edt::edt;
+use crate::kits::edt::open;
 use crate::kits::human::Pchip;
 use crate::kits::limbs::limb;
 use crate::kits::monster::yokai::{self, Cloth};
@@ -677,20 +677,6 @@ fn props(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
     }
 }
 
-/// Pare off fins and slivers that a ball of radius r does not fit into; everything thicker keeps its surface.
-fn open(cfg: &Cfg, f: &mut Field, r: f64) {
-    if cfg.draft {
-        return;
-    }
-    let r = r / f.h;
-    let depth = edt(&f.d.iter().map(|&d| d < 0.0).collect::<Vec<_>>(), f.n);
-    let mut away = f.like();
-    away.d = edt(&depth.iter().map(|&d| d < r).collect::<Vec<_>>(), f.n).into_iter().map(|d| d as f32).collect();
-    away.map(|_, d| (d - r) * f.h);
-    away.blur(1.1);
-    f.d.iter_mut().zip(&away.d).for_each(|(d, a)| *d = d.max(a - 0.17));
-}
-
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 3131;
     let (rr, hh, r_top) = base_dims(25.0);
@@ -721,7 +707,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     yokai::grip(cfg, &mut f, left, STAFF[3] - STAFF[2], on_staff(left[2]), 0.56, 1.0);
     yokai::grip(cfg, &mut f, right, v(0.0, -0.05, 1.0), CORD, 0.42, -1.0);
     yokai::merge(&mut f, &g, 0.08);
-    open(cfg, &mut f, cfg.pick(0.25, 0.42));
+    if !cfg.draft {
+        open(&mut f, cfg.pick(0.25, 0.42), 1.1, 0.17);
+    }
     // evens out ragged creases
     f.map(|_, d| d.clamp(-0.8, 0.8));
     f.blur(0.6);

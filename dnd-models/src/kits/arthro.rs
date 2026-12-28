@@ -22,6 +22,12 @@ impl Podomere {
     pub fn plain(cfg: &Cfg, a: V3, b: V3, ra: f64, rm: f64, rb: f64) -> Podomere {
         Podomere { a, b, t: [0.0, 0.12, 0.5, 0.9, 1.0], r: [ra, ra, rm, rb, rb].map(|r| r.max(cfg.pick(0.0, 0.5))) }
     }
+
+    /// Round segment from a to b; neck and rim: its first and last radius, as fractions of the radius next to them.
+    pub fn shaped(cfg: &Cfg, a: V3, b: V3, [ra, rm, rb]: [f64; 3], neck: f64, rim: f64) -> Podomere {
+        let r = [ra * neck, ra, rm, rb, rb * rim].map(|r| r.max(cfg.pick(0.0, 0.5)));
+        Podomere { a, b, t: [0.0, 0.12, 0.5, 0.9, 1.0], r }
+    }
 }
 
 impl Prim for Podomere {
@@ -223,12 +229,21 @@ pub struct Station {
 impl Sweep {
     /// Body through `ctrl`, with a radius and a rough back direction at each of its points.
     pub fn new(ctrl: &[V3], radii: &[f64], back: &[V3]) -> Sweep {
-        let p = spline(ctrl, 12);
+        Sweep::with_steps(ctrl, radii, back, 12)
+    }
+    /// The same with `n` steps between two points.
+    pub fn with_steps(ctrl: &[V3], radii: &[f64], back: &[V3], n: usize) -> Sweep {
+        let p = spline(ctrl, n);
         let k: Vec<f64> = (0..ctrl.len()).map(|i| i as f64).collect();
         let u: Vec<f64> = linspace(0.0, k[k.len() - 1], p.len()).collect();
         let t: Vec<V3> = gradient(&p).into_iter().map(V3::unit).collect();
         let hint = [0, 1, 2].map(|i| back.iter().map(|b| b[i]).collect::<Vec<_>>());
-        let d: Vec<V3> = u.iter().map(|&u| V3([0, 1, 2].map(|i| interp(u, &k, &hint[i])))).zip(&t).map(|(h, &t)| (h - t * h.dot(t)).unit()).collect();
+        let d: Vec<V3> = u
+            .iter()
+            .map(|&u| V3([0, 1, 2].map(|i| interp(u, &k, &hint[i]))))
+            .zip(&t)
+            .map(|(h, &t)| (h - t * h.dot(t)).unit())
+            .collect();
         let s = d.iter().zip(&t).map(|(d, t)| d.cross(*t)).collect();
         Sweep { r: u.iter().map(|&u| interp(u, &k, radii)).collect(), len: arclen(&p), p, t, d, s }
     }
@@ -240,7 +255,13 @@ impl Sweep {
         let i = self.len.partition_point(|l| *l <= x).clamp(1, self.len.len() - 1);
         let w = ((x - self.len[i - 1]) / (self.len[i] - self.len[i - 1])).clamp(0.0, 1.0);
         let mix = |a: &[V3]| a[i - 1] + (a[i] - a[i - 1]) * w;
-        Station { p: mix(&self.p), t: mix(&self.t), d: mix(&self.d), s: mix(&self.s), r: self.r[i - 1] + (self.r[i] - self.r[i - 1]) * w }
+        Station {
+            p: mix(&self.p),
+            t: mix(&self.t),
+            d: mix(&self.d),
+            s: mix(&self.s),
+            r: self.r[i - 1] + (self.r[i] - self.r[i - 1]) * w,
+        }
     }
     /// Lengths at which the body's segments meet, each segment `pitch` body radii long.
     pub fn rings(&self, pitch: f64) -> Vec<f64> {
@@ -318,7 +339,16 @@ fn finger(cfg: &Cfg, ops: &mut Vec<Op>, root: V3, dd: V3, nn: V3, length: f64, r
 /// by `open` degrees (`_chela` of `giant_crab.py`). The teeth go into `det`, so that they sit on the finished fingers.
 /// Returns points along both fingers.
 pub fn chela(
-    cfg: &Cfg, ops: &mut Vec<Op>, det: &mut Vec<Op>, wrist: V3, d: V3, up: V3, palm_len: f64, palm_r: f64, finger_len: f64, open: f64,
+    cfg: &Cfg,
+    ops: &mut Vec<Op>,
+    det: &mut Vec<Op>,
+    wrist: V3,
+    d: V3,
+    up: V3,
+    palm_len: f64,
+    palm_r: f64,
+    finger_len: f64,
+    open: f64,
 ) -> (Vec<V3>, Vec<V3>) {
     let d = d.unit();
     let up = (up - d * up.dot(d)).unit();

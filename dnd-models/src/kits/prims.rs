@@ -1,13 +1,13 @@
 //! Primitives that many figures use beyond those of "sdf.rs": boolean groups, blades, plates, discs, coat skirts,
 //! hats and limb sections. From `detailed/human.py`, `membrane.py`, `imp.py`, `boar.py`, `goblin_boss.py`, `arms.py`,
 //! `ghoul.py` and `kobold.py`.
-use crate::sdf::Local;
-use crate::geom::{interp, linspace, modulo, v, M3, V3};
+use crate::geom::{M3, V3, interp, linspace, modulo, v};
 use crate::kits::monster::num::Cells;
 use crate::kits::monster::num::Cubic;
 pub use crate::kits::parts::Slab;
 use crate::rng::Rng;
-use crate::sdf::{Func, smax, Ellipsoid, Prim};
+use crate::sdf::Local;
+use crate::sdf::{Ellipsoid, Func, Prim, smax};
 use std::f64::consts::{PI, TAU};
 
 const BIG: f64 = 1.0e3;
@@ -126,6 +126,7 @@ impl Prim for Blade {
 /// Flared coat skirt: a shell of thickness t round the vertical axis through c, from z_top down to a hem. Its radius
 /// rx, ry at the top grows by `flare` per mm downward; open at the front over the half angles open.0 (top) to open.1
 /// (hem); `folds` is the depth and number of the ripples.
+#[derive(Clone)]
 pub struct Skirt {
     pub c: V3,
     pub rx: f64,
@@ -145,7 +146,20 @@ pub struct Skirt {
 impl Skirt {
     /// The usual flare, opening, folds, hem and back vent.
     pub fn new(c: V3, rx: f64, ry: f64, z_top: f64, z_bot: f64, t: f64) -> Skirt {
-        Skirt { c, rx, ry, z_top, z_bot, t, flare: 0.25, open: (0.35, 0.9), folds: (0.22, 9.0), hem_amp: 0.35, vent: 0.12, yaw: 0.0 }
+        Skirt {
+            c,
+            rx,
+            ry,
+            z_top,
+            z_bot,
+            t,
+            flare: 0.25,
+            open: (0.35, 0.9),
+            folds: (0.22, 9.0),
+            hem_amp: 0.35,
+            vent: 0.12,
+            yaw: 0.0,
+        }
     }
 }
 
@@ -175,6 +189,45 @@ impl Prim for Skirt {
         let hem = ((r - rc).hypot(p[2] - zb - 0.3 * self.t) - rb).max(open.max(vent));
         let facing = ((r - rc).hypot(open + 0.3 * self.t) - rb).max(dz);
         d.min(hem.min(facing))
+    }
+}
+
+/// A `Skirt` worn as a cloak (`detailed/hooded_stranger.py`): folds of three frequencies that deepen toward a ragged hem,
+/// fuller front edges that fall outward, no vent.
+pub struct Cloak(pub Skirt);
+
+impl Cloak {
+    /// Height of the hem at the angle th from the front.
+    pub fn hem(&self, th: f64) -> f64 {
+        self.0.z_bot + self.0.hem_amp * ((5.0 * th + 1.3).sin() + 0.4 * (13.0 * th + 0.4).sin())
+    }
+}
+
+impl Prim for Cloak {
+    fn bbox(&self) -> (V3, V3) {
+        self.0.bbox()
+    }
+    fn at(&self, p: V3) -> f64 {
+        let k = &self.0;
+        let (x, y) = (p[0] - k.c[0], p[1] - k.c[1]);
+        let th = modulo(x.atan2(-y) - k.yaw.to_radians() + PI, 2.0 * PI) - PI;
+        let depth = (k.z_top - p[2]).max(0.0);
+        let (amp, n) = k.folds;
+        let frac = (depth / (k.z_top - k.z_bot).max(1e-6)).clamp(0.0, 1.0);
+        let half_open = k.open.0 + (k.open.1 - k.open.0) * frac;
+        let edge = (1.0 - (th.abs() - half_open) / 0.7).clamp(0.0, 1.0);
+        let fold = (n * th + 0.7).sin() + 0.55 * ((n - 4.0) * th + 2.3 + 0.8 * frac).sin() + 0.3 * ((n + 5.0) * th + 4.1).sin();
+        let ripple = fold * (depth / 4.0).clamp(0.0, 1.0) * (0.55 + 0.45 * frac) * (1.0 + 0.6 * edge) / 1.3;
+        let r0 = 1.0 / (th.sin() / k.rx).hypot(th.cos() / k.ry);
+        let rc = r0 + k.flare * depth + amp * ripple + 0.9 * edge * edge * (depth / 5.0).clamp(0.0, 1.0);
+        let r = x.hypot(y);
+        let hem = self.hem(th);
+        let d_z = (p[2] - k.z_top).max(hem - p[2]);
+        let d_open = (half_open - th.abs()) * rc;
+        let sheet = ((r - rc).abs() - 0.5 * k.t).max(d_z).max(d_open);
+        let bead_hem = ((r - rc).hypot(p[2] - hem - 0.3 * k.t) - 0.62 * k.t).max(d_open);
+        let bead_open = ((r - rc + 0.15 * k.t).hypot(d_open + 0.35 * k.t) - 0.75 * k.t).max(d_z);
+        sheet.min(bead_hem).min(bead_open)
     }
 }
 
@@ -249,7 +302,16 @@ pub struct Plate {
 impl Plate {
     pub fn new(c: V3, u: V3, w: V3, pts: &[(f64, f64)], t: f64) -> Plate {
         let (u, w) = (u.unit(), w.unit());
-        Plate { c, m: M3([u, w, u.cross(w)]), pts: pts.to_vec(), t, edge: t, bevel: 0.0, sharp: vec![true; pts.len()], round: 0.05 }
+        Plate {
+            c,
+            m: M3([u, w, u.cross(w)]),
+            pts: pts.to_vec(),
+            t,
+            edge: t,
+            bevel: 0.0,
+            sharp: vec![true; pts.len()],
+            round: 0.05,
+        }
     }
     pub fn beveled(self, edge: f64, bevel: f64, sharp: &[bool]) -> Plate {
         assert_eq!(sharp.len(), self.pts.len());
@@ -394,6 +456,27 @@ impl Prim for Stone {
     fn at(&self, p: V3) -> f64 {
         let q = p - self.c;
         self.planes.iter().fold(self.shell.at(p), |d, (n, o)| smax(d, n.dot(q) - o, self.k))
+    }
+}
+
+/// Upright truncated cone from c (radius r.0) up by h (radius r.1), flat ends, edges rounded.
+pub struct Frustum {
+    pub c: V3,
+    pub h: f64,
+    pub r: (f64, f64),
+    pub round: f64,
+}
+
+impl Prim for Frustum {
+    fn bbox(&self) -> (V3, V3) {
+        let e = self.r.0.max(self.r.1) + 0.5;
+        (self.c - v(e, e, 0.5), self.c + v(e, e, self.h + 0.5))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let q = p - self.c;
+        let slope = (self.r.1 - self.r.0) / self.h;
+        let side = (q[0].hypot(q[1]) - (self.r.0 + slope * q[2].clamp(0.0, self.h))) / (1.0 + slope * slope).sqrt();
+        round_edge(side + self.round, (q[2] - self.h / 2.0).abs() - self.h / 2.0 + self.round, self.round)
     }
 }
 

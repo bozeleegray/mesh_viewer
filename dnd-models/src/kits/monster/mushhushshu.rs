@@ -1,12 +1,13 @@
 //! Parts of `detailed/mushhushshu.py` that other figures use.
-use crate::geom::{modulo, v, V3};
+use crate::geom::{V3, modulo, v};
 use crate::kits::monster::loft::curve;
-use crate::kits::monster::num::{cumsum, gradient, nearest, smoothstep, units};
+use crate::kits::monster::num::{cumsum, gradient, smoothstep, units};
 use crate::sdf::Prim;
 use std::f64::consts::PI;
 
 /// Tube with an egg-shaped section along a spline (rows: x, y, z, half width, height above, depth below). `coords` gives
 /// each point the conformal coordinates (length / radius, angle from the back) in which equal scales stay in proportion.
+#[derive(Clone)]
 pub struct Swept {
     pub c: Vec<V3>,
     pub r: Vec<V3>,
@@ -17,6 +18,8 @@ pub struct Swept {
     pub len: Vec<f64>,
     /// Length along the line, in radii.
     pub turns: Vec<f64>,
+    /// Longest step between two samples.
+    step: f64,
 }
 
 impl Swept {
@@ -37,12 +40,26 @@ impl Swept {
         let s = t.iter().zip(&u).map(|(t, &u)| t.cross(u)).collect();
         let ds: Vec<f64> = (0..n).map(|i| if i == 0 { 0.0 } else { (c[i] - c[i - 1]).len() }).collect();
         let turns = cumsum(&ds.iter().zip(&r).map(|(d, r)| d / ((r[0] + r[1] + r[2]) / 3.0)).collect::<Vec<_>>());
-        Swept { c, r, t, u, s, len: cumsum(&ds), turns }
+        let step = ds.iter().copied().fold(1e-9, f64::max);
+        Swept { c, r, t, u, s, len: cumsum(&ds), turns, step }
+    }
+
+    /// The sample nearest to p. Samples are at most `step` apart, so those which cannot be nearer than the best are skipped.
+    fn nearest(&self, p: V3) -> usize {
+        let (mut best, mut j, mut i) = (f64::INFINITY, 0, 0);
+        while i < self.c.len() {
+            let d = (p - self.c[i]).len();
+            if d < best {
+                (best, j) = (d, i);
+            }
+            i += (((d - best) / self.step) as usize).max(1);
+        }
+        j
     }
 
     /// Distance, sample index and angle from the back (-pi..pi) of p.
     pub fn coords(&self, p: V3) -> (f64, usize, f64) {
-        let j = nearest(&self.c, p).0;
+        let j = self.nearest(p);
         let d = p - self.c[j];
         let (a, u, q) = (d.dot(self.s[j]), d.dot(self.u[j]), d.dot(self.t[j]));
         let (ra, rb) = (self.r[j][0], if u > 0.0 { self.r[j][1] } else { self.r[j][2] });
