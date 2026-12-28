@@ -771,6 +771,7 @@ Figures tagged `any` are listed once, at the end.
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
+| Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1925,6 +1926,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
 | Beggar | `beggar` | npc | M | assigned |
+| Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
@@ -1969,6 +1971,7 @@ Figures tagged `any` are listed once, at the end.
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
+| Sword Master | `sword_master` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
