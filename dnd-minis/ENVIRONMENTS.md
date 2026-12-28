@@ -1797,6 +1797,7 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
+| Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Miner | `miner` | npc | M | assigned |
@@ -1950,6 +1951,7 @@ Figures tagged `any` are listed once, at the end.
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
 | Court Herald | `court_herald` | npc | M | assigned |
 | Court Jester | `court_jester` | npc | S | assigned |
+| Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
