@@ -64,9 +64,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     goblin(cfg, &mut o);
     o.push(frosting(H, r_top, SEED, 0.7, 1.0));
     litter(cfg, &mut o);
-    let clear = [(0.0, 4.0, 9.5), (13.5, -16.0, 3.2), (18.6, -2.0, 3.2), (-18.6, -2.0, 3.2), (14.6, 16.0, 3.0), (-14.6, 16.0, 3.0), (0.0, -20.0, 5.5), (15.8, 6.6, 3.8), (-16.6, 7.0, 3.6), (-9.5, -18.5, 3.4), (8.6, -20.6, 2.6)];
+    let clear = [(0.0, 4.0, 9.5), (13.5, -16.0, 3.2), (18.6, -2.0, 3.2), (-18.6, -2.0, 3.2), (14.6, 16.0, 3.0), (-14.6, 16.0, 3.0), (0.0, -20.0, 5.5), (15.8, 6.6, 3.8), (-16.6, 7.0, 3.6), (-9.5, -18.5, 3.4), (7.4, -18.4, 2.6), (0.6, 19.8, 3.0)];
     o.extend(sprinkles(cfg, H, r_top, 80, SEED, &clear, 0.7));
-    Ok(finish(cfg, DIAM, 0.15, cfg.pick(0.03, 0.08), &o)?.into())
+    Ok(finish(cfg, DIAM, 0.137, cfg.pick(0.03, 0.08), &o)?.into())
 }
 
 // ---------------------------------------------------------------- the wing case
@@ -305,6 +305,17 @@ fn goblin(cfg: &Cfg, o: &mut Vec<Op>) {
     o.push(add(Ellipsoid(hip, v(1.95, 1.65, 1.6), m), 0.12));
     o.push(add(Ellipsoid(belly, v(1.8, 1.5, 2.2), m), 0.5));
     o.push(add(Ellipsoid(chest, v(2.3, 1.55, 1.75), m), 0.5));
+    // backbone and shoulder blades of a goblin that lives on sweets
+    let back: Vec<V3> = spline(&[belly + m * v(0.0, 1.45, 0.4), chest + m * v(0.0, 1.5, -0.3), chest + m * v(0.1, 1.15, 1.7)], 4);
+    o.extend(back.iter().map(|p| add(Sphere(*p, cfg.pick(0.34, 0.5)), 0.12)));
+    for s in [-1.0, 1.0] {
+        o.push(add(FlatCone::new(chest + m * v(1.5 * s, 1.0, 0.6), chest + m * v(0.7 * s, 1.35, -0.9), 0.75, 0.4, 0.7, m.0[0]).rounded(0.25), 0.2));
+        for i in 0..3 {
+            let z = -0.7 - 0.75 * f64::from(i);
+            let rib = [m * v(0.6 * s, 1.5, z + 0.3), m * v(1.65 * s, 0.85, z), m * v(2.1 * s, -0.2, z - 0.1)].map(|q| chest + q);
+            o.push(add(vine(&rib, &[cfg.pick(0.22, 0.3)]), 0.15));
+        }
+    }
     // legs: the knees drawn up on both sides, toes dug in
     for (s, kx, ky, fx, fy) in [(1.0, 4.4, 6.4, 4.9, 11.2), (-1.0, -5.8, 7.6, -5.2, 12.4)] {
         let h = hip + v(1.0 * s, 0.1, -0.2);
@@ -370,6 +381,17 @@ fn goblin(cfg: &Cfg, o: &mut Vec<Op>) {
     o.push(add(s.vine(&[[-0.2, -1.2, 1.0], [0.0, -1.7, 1.6]], &[0.85, 1.0]), 0.2));
     o.push(add(Ring(s.p(-0.1, -1.35, 1.2), s.dir(0.1, -0.6, 0.8), 0.86, cfg.pick(0.28, 0.4)), 0.05));
     o.push(cane(cfg, &[s.p(0.0, -1.3, 1.2), s.p(0.2, -1.8, 3.4), s.p(0.5, -1.9, 4.6), s.p(1.5, -1.8, 5.0), s.p(2.1, -1.7, 4.1)], 0.5));
+    // a patch, sewn on
+    let q = s.p(0.9, 1.3, 1.2);
+    let n = (q - s.p(0.0, 0.3, 0.2)).unit();
+    o.push(add(Cuboid(q, v(0.75, 0.7, 0.3), 0.12, basis(n, UP)), 0.04));
+    if !cfg.fdm {
+        for i in 0..8 {
+            let (sn, cs) = (TAU * f64::from(i) / 8.0 + 0.4).sin_cos();
+            let e = basis(n, UP) * v(cs, sn, 0.0);
+            o.push(add(Cone(q + e * 0.55 + n * 0.25, q + e * 1.05 + n * 0.05, 0.13, 0.13), 0.03));
+        }
+    }
     let strap = [s.p(-1.2, -0.8, 0.8), chest + m * v(-1.5, 1.3, 0.3), chest + m * v(0.2, 1.62, 0.9), chest + m * v(1.9, 0.7, 0.6)];
     o.push(add(vine(&strap, &[cfg.pick(0.34, 0.48)]), 0.08));
 }
@@ -385,12 +407,12 @@ fn arm(cfg: &Cfg, sh: V3, el: V3, wr: V3, o: &mut Vec<Op>) {
 
 /// Head with the mouth wide open and both eyes crossed on the tip of its tongue.
 fn face(cfg: &Cfg, chest: V3, o: &mut Vec<Op>) {
-    let k = Local::new(chest + v(1.7, -3.6, 1.9), rot(0.0, 0.0, 10.0) * rot(14.0, 0.0, 0.0) * rot(0.0, 6.0, 0.0), 1.15);
+    let k = Local::new(chest + v(1.7, -3.6, 1.9), rot(0.0, 0.0, 10.0) * rot(4.0, 0.0, 0.0) * rot(0.0, 6.0, 0.0), 1.15);
     let fat = |r: f64| cfg.pick(r, 0.45);
     o.push(add(limb(&[chest + UP * 0.3, k.p(0.0, 1.2, -0.6)], &[1.15, 1.0], 4), 0.4));
     o.push(add(k.ell([0.0, 0.25, 0.4], [2.1, 2.15, 1.85]), 0.1));
     o.push(add(k.ell([0.0, -0.8, -1.0], [1.7, 1.5, 1.2]), 0.45));
-    o.push(add(k.ell([0.0, -1.0, -2.3], [1.25, 1.15, 0.65]), 0.4)); // jaw, dropped
+    o.push(add(k.ell([0.0, -1.05, -2.75], [1.4, 1.2, 0.7]), 0.4)); // jaw, dropped
     for s in [-1.0, 1.0] {
         o.push(add(k.ell([1.3 * s, -1.4, -0.35], [0.7, 0.6, 0.5]), 0.25)); // cheek
         // ear
@@ -402,21 +424,21 @@ fn face(cfg: &Cfg, chest: V3, o: &mut Vec<Op>) {
         // eye, brow
         o.push(sub(k.ell([0.92 * s, -2.0, 0.6], [0.95, 0.7, 0.9]), 0.12));
         o.push(add(k.sphere([0.92 * s, -1.5, 0.6], 0.88), 0.03));
-        o.push(sub(k.sphere([0.55 * s, -2.32, 0.28], cfg.pick(0.27, 0.32)), 0.03));
+        o.push(sub(k.sphere([0.68 * s, -2.38, 0.68], cfg.pick(0.32, 0.36)), 0.03));
         o.push(add(k.vine(&[[0.35 * s, -1.75, 1.75], [1.0 * s, -1.65, 1.85], [1.85 * s, -0.95, 1.25]], &[0.3, 0.36, 0.26].map(fat)), 0.12));
         // corner of the mouth drawn up
-        o.push(add(k.vine(&[[0.5 * s, -2.05, -0.75], [1.15 * s, -1.75, -0.9], [1.35 * s, -1.35, -1.5]], &[0.24, 0.27, 0.22].map(fat)), 0.12));
+        o.push(add(k.vine(&[[0.5 * s, -2.05, -0.75], [1.35 * s, -1.75, -0.8], [1.65 * s, -1.3, -1.6]], &[0.24, 0.27, 0.22].map(fat)), 0.12));
     }
-    o.push(sub(k.ell([0.0, -2.0, -1.65], [1.0, 1.1, 0.78]), 0.1));
-    for (x, l) in [(-0.72, 0.42), (-0.25, 0.3), (0.66, 0.5)] {
-        o.push(add(k.cone([x, -1.95 + 0.2 * x * x, -0.85], [x, -2.0 + 0.2 * x * x, -1.0 - l], fat(0.24), fat(0.1)), 0.03)); // the teeth it still has
+    o.push(sub(k.ell([0.0, -2.0, -1.75], [1.32, 1.15, 0.95]), 0.1));
+    for (x, l) in [(-1.0, 0.6), (-0.42, 0.35), (0.95, 0.65)] {
+        o.push(add(k.cone([x, -2.0 + 0.3 * x * x, -0.85], [x, -2.05 + 0.3 * x * x, -1.0 - l], fat(0.24), fat(0.1)), 0.03)); // the teeth it still has
     }
-    for x in [-0.8, 0.8] {
-        o.push(add(k.cone([x, -1.75, -2.2], [x, -1.85, -1.6], fat(0.24), fat(0.12)), 0.03));
+    for x in [-1.05, 1.0] {
+        o.push(add(k.cone([x, -1.7, -2.6], [x, -1.85, -1.85], fat(0.24), fat(0.12)), 0.03));
     }
-    o.push(add(k.vine(&[[0.0, -1.7, 0.45], [0.0, -2.5, 0.25], [0.0, -3.0, -0.15]], &[0.42, 0.48, 0.46]), 0.15)); // nose
+    o.push(add(k.vine(&[[0.0, -1.7, 0.45], [0.0, -2.5, 0.2], [0.0, -3.2, 0.05]], &[0.4, 0.44, 0.46]), 0.15)); // nose
     for s in [-1.0, 1.0] {
-        o.push(add(k.ell_r([0.42 * s, -2.35, -0.12], [0.36, 0.42, 0.3], rot(20.0, 0.0, 0.0)), 0.1));
+        o.push(add(k.ell_r([0.4 * s, -2.35, -0.12], [0.36, 0.42, 0.3], rot(20.0, 0.0, 0.0)), 0.1));
     }
     for (x, y) in [(-0.5, 0.2), (0.4, 0.6), (0.0, 1.3)] {
         o.push(add(k.vine(&[[x, y, 2.0], [1.4 * x, y + 0.6, 3.0], [2.4 * x, y + 1.6, 3.5]], &[0.5, 0.42, fat(0.28)]), 0.12));
@@ -426,10 +448,10 @@ fn face(cfg: &Cfg, chest: V3, o: &mut Vec<Op>) {
     let n = out(hit);
     let floor = hit - n * (COATS[4].1 - 0.25);
     let side = k.dir(1.0, 0.0, 0.0);
-    let line = [k.p(0.0, -0.6, -1.9), k.p(0.0, -2.3, -2.05), floor + n * 4.4 + v(-0.1, -1.5, -0.2), floor + n * 1.8 + v(0.0, -0.9, 0.0), floor + v(0.0, 0.3, 0.0)];
+    let line = [k.p(0.0, -0.6, -2.0), k.p(0.0, -2.3, -2.35), floor + n * 4.4 + v(-0.1, -1.5, -0.2), floor + n * 1.8 + v(0.0, -0.9, 0.0), floor + v(0.0, 0.3, 0.0)];
     for s in [-1.0, 1.0] {
-        let half: Vec<V3> = line.iter().zip([0.5, 0.55, 0.5, 0.45, 0.2]).map(|(p, w)| *p + side * (w * s)).collect();
-        o.push(add(vine(&half, &[0.6, 0.62, 0.62, 0.58, 0.5]), 0.16));
+        let half: Vec<V3> = line.iter().zip([0.4, 0.46, 0.46, 0.4, 0.12]).map(|(p, w)| *p + side * (w * s)).collect();
+        o.push(add(vine(&half, &[0.5, 0.56, 0.58, 0.55, 0.46]), 0.16));
     }
     // syrup and slobber: a puddle round the tip, runs over the lower rim
     o.push(add(Ellipsoid(floor - n * 0.2, v(1.3, 1.1, 0.4), basis(n, UP)), 0.2));
@@ -465,11 +487,11 @@ fn splinter(k: Local, e: f64, seed: u64) -> Op {
 /// Splinters of the case, the bent pickaxe and a blunted chisel in the frosting.
 fn litter(cfg: &Cfg, o: &mut Vec<Op>) {
     for (i, (x, y, z, e, r)) in [
-        (-9.6, -18.4, 1.7, 3.0, rot(24.0, -14.0, 20.0)),
-        (-17.2, 5.6, 2.0, 2.6, rot(-8.0, -26.0, 80.0)),
-        (-16.6, 9.6, 0.8, 1.9, rot(160.0, 14.0, 10.0)),
-        (8.6, -20.8, 1.4, 2.0, rot(16.0, 22.0, 130.0)),
-        (1.0, 20.6, 1.5, 2.4, rot(-20.0, 10.0, 40.0)),
+        (-9.4, -17.6, 2.4, 3.2, rot(38.0, -16.0, 20.0)),
+        (-16.8, 6.0, 2.5, 3.0, rot(-14.0, -36.0, 0.0)),
+        (-17.4, 10.2, 1.0, 1.7, rot(160.0, 14.0, 10.0)),
+        (7.4, -18.4, 1.5, 1.9, rot(24.0, 26.0, 30.0)),
+        (0.6, 19.8, 2.2, 2.7, rot(-36.0, 10.0, 0.0)),
     ]
     .into_iter()
     .enumerate()
