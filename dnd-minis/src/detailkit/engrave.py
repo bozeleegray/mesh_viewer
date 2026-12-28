@@ -570,6 +570,7 @@ HP = {
     "toll_collector": "HP 4 (Commoner)",
     "net_mender": "HP 4 (Commoner)",
     "glowcap_barkeep": "HP 4 (Commoner)",
+    "mushroom_gatherer": "HP 4 (Commoner)",
     "reed_cutter": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
