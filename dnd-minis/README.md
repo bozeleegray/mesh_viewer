@@ -24,7 +24,7 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 - `--quality draft`: fast coarse build -> `stl_draft/` (no triangle-range check)
 - `--fdm`: FDM-safe minimum features (1.0 mm walls): figure surfaces grow by 0.2 mm (in Rust: `dnd-models/src/kits/humanoid.rs`), writes `<key>_fdm.stl`
 - `--views`: also write 4-view sheets to `previews/rust/baseline_<key>.png` (git-ignored: Mesh Viewer draws its own)
-- `--no-validate` skips the printability checks; `--jobs N` builds in N processes; exit code 1 on validation failure
+- `--no-validate` skips the printability checks; `--jobs N` builds in N processes; exit code 3 on validation failure, 1 if the build stops
 - Bases are textured per category (flagstone / cobble / rocky) and the model name is engraved underneath, with the hit points where there is a stat block (`src/detailkit/engrave.py`). `--no-hp` leaves them out; `--stat "AC 13"` (repeatable, one figure at a time) adds a stat if the base has room.
 
 ## Layout
