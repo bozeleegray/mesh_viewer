@@ -1,17 +1,17 @@
 //! Giant Owl, Large, 50 mm base: a giant rat has stolen an egg out of the nest in the broken stump. The owl comes down on
 //! the rim with both wings raised and pins the thief by the tail; her owlet looks on from between her feet.
 use crate::bases::base_dims;
-use crate::geom::{M3, UP, V3, interp, linspace, rot, smoothstep, v};
+use crate::geom::{interp, linspace, rot, smoothstep, v, M3, UP, V3};
 use crate::kits::common::mushroom;
 use crate::kits::foliage::{Bark, Leaf};
 use crate::kits::fungus::bracket;
-use crate::kits::loft::{self, Loft, cord, curve};
+use crate::kits::loft::{self, cord, curve, Loft};
 use crate::kits::parts::small_skull;
 use crate::kits::plumage::Plume;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Local, Ring, Sphere, add, rod};
-use crate::{Built, Cfg, Result, figure};
+use crate::sdf::{add, rod, Cone, Displace, Ellipsoid, Field, Func, Local, Ring, Sphere};
+use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
 const SEED: u64 = 1937;
@@ -31,7 +31,8 @@ fn small(cfg: &Cfg, p: V3, d: V3, n: V3, len: f64, w: f64) -> Plume {
 /// Raised wing on side x. The flight feathers fan round from the hand (upward) to the elbow (downward), three rows of
 /// coverts over them on both faces.
 fn wing(cfg: &Cfg, f: &mut Field, x: f64, rng: &mut Rng) {
-    let joints = [v(3.8, 1.0, 22.6), v(8.6, 4.6, 25.0), v(13.2, 1.6, 31.4), v(15.6, 2.4, 35.0)].map(|q| v(x * q[0], q[1], q[2]));
+    let joints =
+        [v(3.8, 1.0, 22.6), v(8.6, 4.6, 25.0), v(13.2, 1.6, 31.4), v(15.6, 2.4, 35.0)].map(|q| v(x * q[0], q[1], q[2]));
     // place along the arm (0 shoulder, 1 elbow, 2 wrist, 3 fingertip), angle of the feathers from straight up, length
     let bone = |s: f64| {
         let i = (s as usize).min(2);
@@ -62,12 +63,15 @@ fn wing(cfg: &Cfg, f: &mut Field, x: f64, rng: &mut Rng) {
     let rs: Vec<f64> = linspace(0.0, 1.0, 14).map(|t| interp(t, &[0.0, 0.33, 0.7, 1.0], &[2.1, 1.6, 1.25, 0.8])).collect();
     f.add(cord(&arm, &rs), 0.4);
     for face in [1.0, -1.0] {
-        for (row, (len, w, lift, n)) in [(5.4, 1.15, 0.75, 19), (3.7, 1.0, 1.15, 18), (2.5, 0.9, 1.45, 17)].into_iter().enumerate() {
+        for (row, (len, w, lift, n)) in
+            [(5.4, 1.15, 0.75, 19), (3.7, 1.0, 1.15, 18), (2.5, 0.9, 1.45, 17)].into_iter().enumerate()
+        {
             for i in 0..n {
                 let s = 0.25 + 2.7 * (i as f64 + 0.5 * (row % 2) as f64) / n as f64;
                 let (p, d) = (bone(s), dir(s));
                 let nr = back(d) * face;
-                let lift = lift * interp(s, &[0.0, 1.0, 2.0, 3.0], &[1.25, 1.1, 0.9, 0.55]) + if face > 0.0 { 0.7 } else { 0.0 };
+                let lift =
+                    lift * interp(s, &[0.0, 1.0, 2.0, 3.0], &[1.25, 1.1, 0.9, 0.55]) + if face > 0.0 { 0.7 } else { 0.0 };
                 // the flight feathers bow to the rear
                 let low = if face > 0.0 { 1.2 } else { 0.45 };
                 let from = p + nr * lift - d * 0.5;
@@ -283,7 +287,10 @@ fn stump(cfg: &Cfg, f: &mut Field, rng: &mut Rng) {
     };
     f.add(Func(trunk, STUMP - v(10.0, 10.0, 0.6), STUMP + v(10.0, 10.0, RIM + 4.4)), 0.0);
     let roots: [(&[V3], &[f64]); 6] = [
-        (&[v(-3.4, 0.0, 5.0), v(-4.9, -5.0, 3.6), v(-5.3, -9.2, 2.6), v(-7.2, -14.0, 1.2), v(-8.6, -18.6, -0.3)], &[2.2, 1.9, 1.6, 1.2, 0.6]),
+        (
+            &[v(-3.4, 0.0, 5.0), v(-4.9, -5.0, 3.6), v(-5.3, -9.2, 2.6), v(-7.2, -14.0, 1.2), v(-8.6, -18.6, -0.3)],
+            &[2.2, 1.9, 1.6, 1.2, 0.6],
+        ),
         (&[v(5.6, 0.0, 3.6), v(9.0, -4.0, 1.7), v(13.5, -6.2, 0.7), v(17.0, -10.5, -0.4)], &[2.0, 1.6, 1.1, 0.6]),
         (&[v(6.6, 6.0, 3.4), v(11.2, 7.6, 1.4), v(15.4, 6.6, 0.7), v(20.0, 9.0, -0.4)], &[2.0, 1.5, 1.1, 0.6]),
         (&[v(-5.6, 4.6, 3.6), v(-10.4, 4.0, 1.5), v(-14.6, 6.6, 0.8), v(-20.0, 5.6, -0.4)], &[2.1, 1.6, 1.2, 0.6]),
@@ -369,15 +376,18 @@ fn rat(cfg: &Cfg, f: &mut Field) {
     // the egg, and arms round it
     let egg = q(2.55, -0.75, 3.7);
     let tilt = k.r * rot(12.0, 24.0, 0.0);
-    f.add(Func(
-        move |p: V3| {
-            let w = tilt.inv(p - egg);
-            let r = 1.62 * (1.0 - 0.09 * w[2]);
-            (v(w[0] / r, w[1] / r, w[2] / 2.1).len() - 1.0) * 1.5
-        },
-        egg - V3::splat(2.6),
-        egg + V3::splat(2.6),
-    ), 0.0);
+    f.add(
+        Func(
+            move |p: V3| {
+                let w = tilt.inv(p - egg);
+                let r = 1.62 * (1.0 - 0.09 * w[2]);
+                (v(w[0] / r, w[1] / r, w[2] / 2.1).len() - 1.0) * 1.5
+            },
+            egg - V3::splat(2.6),
+            egg + V3::splat(2.6),
+        ),
+        0.0,
+    );
     for (y, elbow, hand) in [(-1.0, v(1.5, -2.7, 3.9), v(3.3, -2.35, 3.5)), (1.0, v(2.2, 1.9, 4.2), v(3.9, 0.45, 3.0))] {
         pelt.add(Cone(q(1.3, y * 1.2, 5.4), k.p(elbow), 0.85, 0.6), 0.25);
         pelt.add(Cone(k.p(elbow), k.p(hand), 0.55, 0.45), 0.1);
@@ -416,10 +426,20 @@ fn rat(cfg: &Cfg, f: &mut Field) {
         }
     }
     // tail: taut up to the talons, then curling free
-    let tail = [q(-3.2, 0.0, 2.9), q(-5.6, 0.6, 3.7), PIN + v(0.4, -0.6, 0.15), PIN + v(-0.8, 2.0, 0.6), v(-9.0, -6.0, 3.2), v(-11.4, -8.4, 1.5), v(-11.0, -11.6, 0.6), v(-13.4, -12.6, 0.5)];
+    let tail = [
+        q(-3.2, 0.0, 2.9),
+        q(-5.6, 0.6, 3.7),
+        PIN + v(0.4, -0.6, 0.15),
+        PIN + v(-0.8, 2.0, 0.6),
+        v(-9.0, -6.0, 3.2),
+        v(-11.4, -8.4, 1.5),
+        v(-11.0, -11.6, 0.6),
+        v(-13.4, -12.6, 0.5),
+    ];
     let rs = [0.85, 0.72, 0.62, 0.58, 0.54, 0.5, 0.45, 0.4].map(|r| cfg.pick(r, f64::max(r, 0.55)));
     let line = curve(&tail, 60);
-    let radii: Vec<f64> = linspace(0.0, 7.0, 60).map(|u| interp(u, &[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], &rs)).collect();
+    let radii: Vec<f64> =
+        linspace(0.0, 7.0, 60).map(|u| interp(u, &[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], &rs)).collect();
     for i in 0..59 {
         f.add(Cone(line[i], line[i + 1], radii[i] + if i % 2 == 0 { 0.05 } else { 0.0 }, radii[i + 1]), 0.02);
     }
@@ -447,7 +467,15 @@ fn ground(cfg: &Cfg, g: &mut Field, r_top: f64, rng: &mut Rng) {
         }
     }
     let mut ops = Vec::new();
-    for (x, y, s) in [(12.6, 1.2, 1.7), (14.6, 2.6, 1.25), (12.4, 3.4, 1.0), (-13.2, 0.4, 1.4), (-15.0, 1.8, 1.0), (9.2, 15.4, 1.5), (10.8, 14.0, 1.0)] {
+    for (x, y, s) in [
+        (12.6, 1.2, 1.7),
+        (14.6, 2.6, 1.25),
+        (12.4, 3.4, 1.0),
+        (-13.2, 0.4, 1.4),
+        (-15.0, 1.8, 1.0),
+        (9.2, 15.4, 1.5),
+        (10.8, 14.0, 1.0),
+    ] {
         ops.extend(mushroom(cfg, v(x, y, 0.2), v(0.12, -0.1, 1.0), s));
     }
     for (a, z, r) in [(28.0, 4.4, 1.5), (40.0, 5.9, 1.15), (16.0, 6.1, 1.0), (196.0, 5.0, 1.3), (208.0, 6.3, 1.0)] {
@@ -483,10 +511,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         })
     };
     let rim = v(5.4, -1.0, RIM + 1.7);
-    let on_rim = toes(rim, [(-22.0, 2.7, RIM + 0.6), (14.0, 2.9, RIM + 0.6), (58.0, 2.6, RIM + 0.4), (188.0, 1.9, RIM + 0.6)]);
+    let on_rim =
+        toes(rim, [(-22.0, 2.7, RIM + 0.6), (14.0, 2.9, RIM + 0.6), (58.0, 2.6, RIM + 0.4), (188.0, 1.9, RIM + 0.6)]);
     leg(cfg, &mut f, [v(2.7, 1.6, 18.0), v(5.0, -1.2, 14.0), rim], on_rim, &mut rng);
     let pin = PIN + v(-0.2, 0.5, 2.0);
-    let on_tail = toes(pin, [(-34.0, 2.5, PIN[2] + 0.4), (4.0, 2.8, PIN[2] + 0.7), (42.0, 2.4, PIN[2] + 0.3), (176.0, 2.0, PIN[2] + 1.0)]);
+    let on_tail = toes(
+        pin,
+        [(-34.0, 2.5, PIN[2] + 0.4), (4.0, 2.8, PIN[2] + 0.7), (42.0, 2.4, PIN[2] + 0.3), (176.0, 2.0, PIN[2] + 1.0)],
+    );
     leg(cfg, &mut f, [v(-2.7, 0.8, 18.2), v(-4.6, -5.0, 14.0), pin], on_tail, &mut rng);
     for x in [-1.0, 1.0] {
         wing(cfg, &mut f, x, &mut rng);

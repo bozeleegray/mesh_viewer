@@ -1,6 +1,6 @@
 //! Feathers of large birds: one part for flight feathers, coverts and the small feathers of the body.
 use crate::geom::{M3, V3};
-use crate::sdf::{Prim, smax};
+use crate::sdf::{smax, Prim};
 use std::f64::consts::TAU;
 
 /// One feather: a cupped, bowed vane with a rounded end, a raised shaft and slanting barbs on both faces.
@@ -35,7 +35,19 @@ impl Plume {
         let y = dir.unit();
         let n = normal.perp(y);
         let (shaft, bars) = ((0.16, 0.26), (0.0, 1.0));
-        Plume { root, frame: M3([y.cross(n), y, n]), len, wide, th, sag: 0.0, cup: 0.1 * wide, taper: 1.5, barbs: 0.0, shaft, bars }
+        Plume {
+            root,
+            frame: M3([y.cross(n), y, n]),
+            len,
+            wide,
+            th,
+            sag: 0.0,
+            cup: 0.1 * wide,
+            taper: 1.5,
+            barbs: 0.0,
+            shaft,
+            bars,
+        }
     }
     /// Turned about its shaft by `a` radians, so that neighbors overlap like shingles.
     pub fn rolled(mut self, a: f64) -> Plume {

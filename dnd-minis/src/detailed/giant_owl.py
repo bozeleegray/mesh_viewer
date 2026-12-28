@@ -44,14 +44,14 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_owl.py",
 #  "items": [
-#   {"id": "detail:giant_owl", "name": "Giant Owl", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 32.0, "hp": 19, "armor_class": 12, "challenge": 0.25, "stat_block": "Giant Owl (SRD 5.1)", "engraved": "HP 19",
+#   {"id": "detail:giant_owl", "name": "Giant Owl", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 36.0, "hp": 19, "armor_class": 12, "challenge": 0.25, "stat_block": "Giant Owl (SRD 5.1)", "engraved": "HP 19",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["slashing"],
 #     "environment": ["forest"],
-#     "features": ["bracket fungus", "ear tufts", "facial disc", "feathered wings", "giant owl", "leaves", "prey", "talons", "tree stump"],
-#     "pose": ["mantling over its prey on a stump, wings spread down to the ground, head turned"],
+#     "features": ["bracket fungus", "ear tufts", "egg", "facial disc", "feathered wings", "giant owl", "giant rat", "leaves", "nest", "owl pellet", "owlet", "talons", "toadstools", "tree stump"],
+#     "pose": ["landing on a stump with raised wings, pinning a giant rat by the tail"],
 #     "race": ["giant owl"],
 #     "role": ["beast"],
 #     "weapons": ["beak", "talons"]}}
