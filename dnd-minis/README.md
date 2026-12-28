@@ -105,8 +105,6 @@ python figtags.py check
   its own. Run `tools/embed_tags.sh` (repository root) after adding a figure or changing its tags. Format: `src/embedded.py`.
 - **Environments.** `src/environments.py` tags each figure for campaign settings; the sorted lists are in
   [ENVIRONMENTS.md](ENVIRONMENTS.md). Filter with `--where environment=arctic`.
-  The four committed Tabaxi Storm Cleric STLs in `stl/heroes/` have sidecars; their headers were left unstamped
-  (`stamp --no-header`) so the 20 MB files are not re-committed. A rebuild stamps them.
   Village buildings and props are not tagged.
 
 Realism pass (Brown Bear, Werewolf, Crocodile): Brown Bear: body and legs lowered and shortened to natural ground clearance (belly no longer stilted), deeper brisket and flank, shoulder and haunch muscle masses with rounded elbows and hocks, finer lower-amplitude fur strands in place of the coarse contour ripples. Werewolf: fuller quadriceps/haunch, rounded hocks, trapezius over the mane. Crocodile: heavy shoulder/thigh masses at the body wall and swelling forearms/shanks on the sprawling legs.
