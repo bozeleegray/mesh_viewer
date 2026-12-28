@@ -231,6 +231,7 @@ ENVIRONMENTS = {
     "ferryman": ("assigned", ["swamp", "water"]),
     "butcher": ("assigned", ["urban"]),
     "saddler": ("assigned", ["grassland"]),
+    "butler": ("assigned", ["urban"]),
     "potter": ("assigned", ["desert", "urban"]),
     "ice_fisher": ("assigned", ["arctic"]),
     "baker": ("assigned", ["urban"]),
