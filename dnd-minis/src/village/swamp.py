@@ -236,8 +236,12 @@ def stilt_longhouse():
 def stilt_storehouse():
     """Stilt Storehouse (1x1): a small wattle store raised on four tall log piles, each with an
     inverted-cone rat guard under the platform. The platform (separate print) carries the store and a
-    narrow porch; a small hatch doorway gives onto stacked grain sacks and clay jars. The reed-thatch
-    roof lifts off. A pole ladder climbs from the water to the porch. Pieces: base, store, roof."""
+    narrow porch; a small hatch doorway gives onto stacked grain sacks and clay jars. Onions,
+    a gourd and a flail hang on the left wall, a winnowing tray and a coil of rope on the back wall. The
+    reed-thatch roof lifts off. A pole ladder climbs from the water to the porch, and somebody left it
+    standing: one rat hangs baffled under a guard, one swims to the ladder, two climb it, one eats from a
+    torn sack on the porch and one is stuck head first in a jar inside. The cat sleeps on the ridge.
+    Pieces: base, store, roof."""
     return rustmodel.pieces("swamp_storehouse")
 
 
