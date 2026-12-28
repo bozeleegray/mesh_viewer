@@ -1219,6 +1219,8 @@ ears and blades at least 1.16 mm thick, so points come out blunter; pleats and h
 | `candy_bitter_baroness` | Baroness Bittersweet | M | villain | HP 40 (Mage) |
 | `candy_caramel_dragon` | Caramel Dragon | L | boss | HP 119 (Young Copper Dragon) |
 
+**Toasted Marshmallow Golem** (`candy_marshmallow_golem`), detail pass (#2152): sculpted from scratch; it was a stack of plain blocks with a face that could hardly be read. The golem is making a s'more. It presses a gingerbread man between two crackers, chocolate in front of him and molten marshmallow behind, holds him over the campfire and opens its mouth, strings and candy-corn teeth, for the first bite; he throws up his arms and screams. Its own head is on fire. A toasted crust, wrinkled and blistered, has split and lifted off the smooth core. Melting chocolate breastplate, cracker shoulders, licorice belt and bandolier; in its back the burning skewer and the forks of campers who thought it was done. A little marshmallow brings the next cracker. Base: campfire with logs and stones, chocolate in torn foil, a stack of crackers, the gingerbread man's cane and mint shield, gumdrops, sprinkles. FDM: blunter flames, thicker strings and crackers. Supports under the s'more, the forearms, the shoulder crackers, the skewer and the little one's cracker.
+
 ## Printing notes
 General (resin): print upright on the base with the base tilted 30-45 degrees, supports on the underside of the base
 and under arms, weapon heads, shield rims and cloak hems. Hollowing is not needed at this size. FDM
