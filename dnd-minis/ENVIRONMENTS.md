@@ -230,6 +230,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Amabie | `amabie` | monster | M | repo |
 | Archelon | `archelon` | monster | L | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
@@ -806,6 +807,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -1058,6 +1060,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
 | Air Elemental | `air_elemental` | monster | L | srd |
