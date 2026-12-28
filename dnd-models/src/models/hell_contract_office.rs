@@ -44,7 +44,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         &[("right", 0.0, 42.0), ("right", 19.6, 30.0), ("right", -19.6, 30.0)],
         2.0,
         [25.2, 25.2],
-        0xeee7d8951cde,
     );
     let mut add: Vec<Manifold> = Vec::new();
     // signatories in chains on the blind walls, each in a pointed niche

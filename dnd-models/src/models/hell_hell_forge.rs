@@ -78,7 +78,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ],
         0.0,
         [37.9, 25.2],
-        0xeba7f9c5188605cb45232,
     );
     let mut add: Vec<Manifold> = Vec::new();
     // chimney breast: open stone joints, glowing cracks, a face in the ash door, iron bands and the mark of the forge

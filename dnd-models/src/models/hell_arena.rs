@@ -570,7 +570,7 @@ fn lord_box(cfg: &Cfg, rng: &mut Rng) -> (Vec<Manifold>, Vec<Manifold>, Vec<[f64
     for q in [-1.0, 1.0] {
         s.push(bx(minmax(q * (x - 1.9), q * (x + 0.4))[0], minmax(q * (x - 1.9), q * (x + 0.4))[1], yf, yb, zb + 4.2, zb + 5.6));
     }
-    let mut s = vec![diff(&union(&s), &[flags(cfg, -x + 2.0, x - 2.0, yf + 2.0, yb - 0.6, zb, rng, 4.4, 0x39d)])];
+    let mut s = vec![diff(&union(&s), &[flags(cfg, -x + 2.0, x - 2.0, yf + 2.0, yb - 0.6, zb, rng, 4.4)])];
     let mut d_: Vec<Manifold> = Vec::new();
     // front of the parapet: devil mask, marks and fangs; the banner of the house below
     d_.push(horned_mask(cfg, 1.0).translate(0.0, yf + 0.2, zb + 1.6));

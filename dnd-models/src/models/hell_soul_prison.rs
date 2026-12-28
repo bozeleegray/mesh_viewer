@@ -28,7 +28,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut cut = [
         seat_hole(inn, ZG, zw, 1.7),
         vec![
-            slab_floor(cfg, inn, &mut rng, 0x61d57fdccb9912ab5389e),
+            slab_floor(cfg, inn, &mut rng),
             wall_joints(cfg, inn, ZG, zw - 2.5, &mut rng, ["front", "back", "left", "right"], 5.0),
         ],
     ]

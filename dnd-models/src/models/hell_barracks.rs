@@ -63,7 +63,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ]
     .concat();
     let [m, mut cut, mut ins] =
-        shell(cfg, r, zw, &mut rng, [0.0, 16.0, 33.0], &wins, &[], &clear, &claws, 1.0, [37.9, 25.2], 0x81d36d833389eb75d880e);
+        shell(cfg, r, zw, &mut rng, [0.0, 16.0, 33.0], &wins, &[], &clear, &claws, 1.0, [37.9, 25.2]);
     let mut add = vec![outer(
         &union(
             &[

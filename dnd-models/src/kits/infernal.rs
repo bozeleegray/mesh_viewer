@@ -1105,15 +1105,14 @@ pub fn lava_plate(cfg: &Cfg, hx: f64, hy: f64, rng: &mut Rng, pitch: f64, keep: 
     m
 }
 
-/// Cutter: cracked floor slabs, 0.35 mm deep. A joint is cut where the outline of a slab climbs. The slabs named by the
-/// bits of cw run clockwise, which leaves some joints out: each floor keeps the joints it was drawn with.
-pub fn flags(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut Rng, pitch: f64, cw: u128) -> Manifold {
+/// Cutter: cracked floor slabs, 0.35 mm deep. A joint is cut where the outline of a slab climbs: every slab
+/// runs counterclockwise, so that of the two slabs at a joint exactly one cuts it.
+pub fn flags(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut Rng, pitch: f64) -> Manifold {
     let g = cfg.pick(0.3, 0.6);
     let mut m: Vec<Manifold> = Vec::new();
-    for (i, c) in kit_cells(x0, x1, y0, y1, pitch, rng).into_iter().enumerate() {
+    for c in kit_cells(x0, x1, y0, y1, pitch, rng) {
         for k in 0..c.len() {
-            let (p, q) = (c[k], c[(k + 1) % c.len()]);
-            let [a, b] = if cw >> i & 1 == 1 { [q, p] } else { [p, q] };
+            let (a, b) = (c[k], c[(k + 1) % c.len()]);
             if (a[0] - b[0]).hypot(a[1] - b[1]) > 0.3 && a[0] + a[1] * 1.7 < b[0] + b[1] * 1.7 {
                 m.push(rod(v(a[0], a[1], z), v(b[0], b[1], z), g / 2.0 + 0.05, 8));
             }
@@ -1122,8 +1121,8 @@ pub fn flags(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, rng: &mut Rn
     &union(&m) ^ &bx(x0, x1, y0, y1, z - 0.35, z + 1.0)
 }
 
-pub fn slab_floor(cfg: &Cfg, r: [f64; 4], rng: &mut Rng, cw: u128) -> Manifold {
-    flags(cfg, r[0] + 0.3, r[1] - 0.3, r[2] + 0.3, r[3] - 0.3, ZG, rng, 5.4, cw)
+pub fn slab_floor(cfg: &Cfg, r: [f64; 4], rng: &mut Rng) -> Manifold {
+    flags(cfg, r[0] + 0.3, r[1] - 0.3, r[2] + 0.3, r[3] - 0.3, ZG, rng, 5.4)
 }
 
 /// Place a face-local solid on the inner face of the wall `face` of a room r (outward -y = into the room).
@@ -1506,7 +1505,6 @@ pub fn shell(
     claws: &[(&'static str, f64, f64)],
     k0: f64,
     plate: [f64; 2],
-    cw: u128,
 ) -> [Vec<Manifold>; 3] {
     let inn = inset(r, 3.0);
     let mut m = vec![
@@ -1515,7 +1513,7 @@ pub fn shell(
     ];
     let mut cut = [
         seat_hole(inn, PH, zw, 1.7),
-        vec![slab_floor(cfg, inn, rng, cw), wall_joints(cfg, inn, PH, zw - 2.5, rng, ["front", "back", "left", "right"], 5.0)],
+        vec![slab_floor(cfg, inn, rng), wall_joints(cfg, inn, PH, zw - 2.5, rng, ["front", "back", "left", "right"], 5.0)],
     ]
     .concat();
     let mut fc = ["front", "back", "left", "right"].map(|f| (f, face_ops(clear, f).to_vec())).to_vec();
