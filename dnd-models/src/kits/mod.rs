@@ -1,5 +1,6 @@
 //! Parts shared by several models.
 pub mod anatomy;
+pub mod arctic;
 pub mod arms;
 pub mod arthro;
 pub mod bandit;
