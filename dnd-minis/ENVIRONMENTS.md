@@ -98,6 +98,7 @@ Figures tagged `any` are listed once, at the end.
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
+| Winter Storyteller | `winter_storyteller` | npc | M | assigned |
 
 ## astral-plane
 

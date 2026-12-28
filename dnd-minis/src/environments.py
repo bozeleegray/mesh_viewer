@@ -271,6 +271,7 @@ ENVIRONMENTS = {
     "town_crier": ("assigned", ["urban"]),
     "court_herald": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
+    "winter_storyteller": ("assigned", ["arctic"]),
     "eel_catcher": ("assigned", ["swamp"]),
     "moonshiner": ("assigned", ["swamp"]),
     "long_road_trader": ("assigned", ["grassland"]),
