@@ -23,6 +23,7 @@ pub mod elf;
 pub mod eth;
 pub mod fiend;
 pub mod figure;
+pub mod flame;
 pub mod foliage;
 pub mod folk;
 pub mod forest;
