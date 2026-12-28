@@ -247,6 +247,7 @@ ENVIRONMENTS = {
     "lift_operator": ("assigned", ["mountain"]),
     "miller": ("assigned", ["urban", "grassland"]),
     "sauna_keeper": ("assigned", ["arctic"]),
+    "fruit_vendor": ("assigned", ["jungle", "urban"]),
     "village_chaplain": ("assigned", ["urban", "temple"]),
     "bishop": ("assigned", ["urban", "temple"]),
     "bell_ringer": ("assigned", ["urban"]),
