@@ -77,9 +77,8 @@ fn main() {
     });
     let context = window.gl();
     let mut gui = GUI::new(&context);
-    theme::install(gui.context());
-
     let mut app = App::new(context.clone(), window.viewport());
+    theme::install(gui.context(), &app.config.theme);
 
     match &arg {
         Some(p) if p.is_dir() => app.open_library(p),

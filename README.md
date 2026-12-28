@@ -32,8 +32,9 @@ To start it without a terminal window:
   background color, light and ambient levels; X-ray with opacity slider; show
   all / transparent only / opaque only; explode slider. Per part: show/hide, solo, color,
   opacity, and X/Y/Z offset to move it out of the way.
-* **Top bar.** File menu (open folder, open file, recent folders, rescan), panel toggles,
-  help, and the current model's name, part count and triangle count.
+* **Top bar.** File menu (open folder, open file, recent folders, rescan), View menu (panels, camera
+  presets, and **Theme**: Tavern, Underdark, Feywild, Frostfell, Avernus, or Basic, which is egui's
+  own look), help, and the current model's name, part count and triangle count.
 
 Models load on a background thread, so the window stays responsive with large files. When
 you step through the list faster than files load, the skipped files are never parsed.
@@ -65,7 +66,7 @@ tags until moved back.
 Moving never overwrites an existing file. "Move to…" lists every folder in the library,
 can create a new one (`name` or `sub/name`), or pick any other folder.
 
-The last library folders are remembered in `~/.mesh_viewer.json`.
+The last library folders and the theme are remembered in `~/.mesh_viewer.json`.
 
 ## D&D catalog
 
@@ -241,7 +242,9 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
 * 3MF: meshes, components, build-item transforms, and multi-file Production-extension
   packages (Bambu Studio / OrcaSlicer projects).
 * Not supported: textures, multiproperties, slicer paint data (painted areas show the
-  object's base colour). Sizes are shown in mm, the unit both formats use by default.
+  object's base colour).
+* Sizes are shown in mm. 3MF files in another unit (micron, centimeter, inch, foot, meter) are converted; STL files
+  carry no unit and are read as mm.
 
 ## Files
 

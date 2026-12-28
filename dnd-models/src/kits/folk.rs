@@ -423,6 +423,11 @@ pub fn sleeved(cfg: &Cfg, sh: V3, e: V3, w: V3, s: f64) -> Vec<Op> {
 #[allow(clippy::too_many_arguments)]
 pub fn wide_sleeve(cfg: &Cfg, sh: V3, wrist: V3, pole: V3, cut: f64, hand: V3, mouth: f64, wall: f64) -> (Vec<Op>, V3, V3) {
     let (e, w) = two_bone(sh, wrist, 4.1, 3.9, pole);
+    (wide_sleeve_on(cfg, [sh, e, w], cut, hand, mouth, wall), e, w)
+}
+
+/// `wide_sleeve` on an arm whose shoulder, elbow and wrist are known.
+pub fn wide_sleeve_on(cfg: &Cfg, [sh, e, w]: [V3; 3], cut: f64, hand: V3, mouth: f64, wall: f64) -> Vec<Op> {
     let (d1, d2) = ((e - sh).unit(), (w - e).unit());
     let end = mix(e, w, cut);
     let sag = (UP * -1.0 - d2 * -d2[2]) * 0.45;
@@ -434,14 +439,13 @@ pub fn wide_sleeve(cfg: &Cfg, sh: V3, wrist: V3, pole: V3, cut: f64, hand: V3, m
         // cut square at the opening, creased round the elbow
         smax(arm.at(p) * 0.9 + 0.13 * (-q.dot(q) / 7.0).exp() * (4.4 * q.dot(along)).cos(), (p - end).dot(d2), 0.15)
     };
-    let parts = vec![
+    vec![
         add(Func(cloth, lo, hi), 0.35),
         sub(Cone(end + sag + d2 * 0.5, end + sag * 0.8 - d2 * 1.0, mouth - wall, mouth - wall - 0.25), 0.1),
         add(hoop(end + sag - d2 * 0.18, d2, mouth - 0.13, cfg.pick(0.3, 0.42)), 0.08),
         add(Cone(e, w, 1.0, 0.7), 0.08),
         add(Cone(w, hand, 0.7, 0.62), 0.2),
-    ];
-    (parts, e, w)
+    ]
 }
 
 /// Tongue of flame, water or leaf: a curve that thins to its tip.

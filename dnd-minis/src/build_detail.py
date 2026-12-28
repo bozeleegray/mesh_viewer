@@ -8,7 +8,7 @@
 The base underside is engraved with the name and hit points (detailkit/engrave.py).
 STLs go to ../stl/detail/<key>.stl (git-ignored) with <key>.tags.json ID tags beside them (tagging.py); four-view sheets to ../previews/detail/<key>.jpg,
 or ../previews/rust/<key>.jpg (git-ignored) for a model written in Rust.
-Exits with status 1 if any model fails validation.
+Exits with status 3 if any model fails validation, 1 if the program stops before every file is written.
 """
 import argparse
 import importlib
@@ -144,6 +144,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "winter_storyteller": "detailed.winter_storyteller",
           "eel_catcher": "detailed.eel_catcher",
           "moonshiner": "detailed.moonshiner",
+          "sunken_shrine_keeper": "detailed.sunken_shrine_keeper",
           "long_road_trader": "detailed.long_road_trader",
           "crocodile_hunter": "detailed.crocodile_hunter",
           "customs_officer": "detailed.customs_officer",
@@ -735,7 +736,7 @@ def main(argv=None):
             four_view_sheet(m, meta["name"], os.path.join(pdir, f"{k}{suffix}.jpg"), color=meta["color"], note=note)
     if failed:
         print("FAILED:", ", ".join(failed))
-        return 1
+        return config.CHECKS_FAILED
     return 0
 
 
