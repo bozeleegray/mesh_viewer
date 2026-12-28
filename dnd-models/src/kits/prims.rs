@@ -50,6 +50,29 @@ impl Prim for Plane {
     }
 }
 
+/// Triangular plate a, b, c of half thickness r with round edges (skin between toes, frills).
+pub struct Tri(pub V3, pub V3, pub V3, pub f64);
+
+impl Prim for Tri {
+    fn bbox(&self) -> (V3, V3) {
+        (self.0.min(self.1).min(self.2) - V3::splat(self.3), self.0.max(self.1).max(self.2) + V3::splat(self.3))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let Tri(a, b, c, r) = *self;
+        let n = (b - a).cross(a - c);
+        let (mut e2, mut inside) = (f64::INFINITY, 0.0);
+        for (p0, p1) in [(a, b), (b, c), (c, a)] {
+            let (e, w) = (p1 - p0, p - p0);
+            let d = w - e * (w.dot(e) / e.dot(e)).clamp(0.0, 1.0);
+            e2 = e2.min(d.dot(d));
+            let side = w.dot(e.cross(n));
+            inside += if side == 0.0 { 0.0 } else { side.signum() };
+        }
+        let d2 = if inside < 2.0 { e2 } else { (p - a).dot(n).powi(2) / n.dot(n) };
+        d2.sqrt() - r
+    }
+}
+
 /// Flat blade: a 2-D round shape round the center line `pts`, in the plane with normal `n`; half width hw[i] at pts[i],
 /// thickness t, rounded edges.
 pub struct Blade {
