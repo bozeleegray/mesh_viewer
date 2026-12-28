@@ -5,6 +5,7 @@
     python3 dnd-models/port.py reduce KEY                          # shortens the Python file to what stays in Python, deletes its pictures
     python3 dnd-models/port.py check KEY [KEY ...]                 # both comparisons with the original, and the validation
 
+draft and reduce also take a building file of dnd-minis/src/village/ (KEY is its name without .py): all its buildings are drafted, or shortened, at once (`port_buildings.py`).
 draft translates statement by statement (`py2rs_traced.py`, which runs the figure to learn its types; `py2rs_human.py` for posed people; `py2rs.py`). What it cannot translate stays in the draft as a comment that starts with TODO.
 `py2rs.py` guesses the types of a helper's parameters; give them where the guess is wrong, e.g. `straw=f:Field,top:V,n:I,k:F:0.12`.
 check works on a copy of the program, so the Rust files can be edited while it runs. It needs the packages named in CLAUDE.md."""
@@ -18,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+
+import port_buildings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -50,6 +53,8 @@ def traced(src, key):
 
 
 def draft(a):
+    if port_buildings.is_building(a.key):
+        return port_buildings.draft([a.key], FORMAT, a.force)
     import py2rs
     import py2rs_human
     src, out = read(figure(a.key)), os.path.join(HERE, "src", "models", roster_key(a.key) + ".rs")
@@ -130,6 +135,9 @@ def users(key, kept):
 
 
 def reduce(a):
+    if port_buildings.is_building(a.key):
+        port_buildings.reduce(a.key)
+        return print("now run tools/embed_tags.sh")
     path = figure(a.key)
     text = read(path)
     if "rustmodel." in text:
