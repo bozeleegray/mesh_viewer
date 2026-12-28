@@ -1,7 +1,9 @@
 //! Water: the heaving sea of Jörmungandr, from `detailed/jormungandr.py`, a fishing boat (`detailed/umibozu.py`), and
 //! the webbed hands and weeds of water folk (`detailed/vodyanoy.py`).
 use crate::geom::{M3, UP, V3, frame, linspace, modulo, rot, v};
+use crate::kits::elemental::catmull;
 use crate::kits::limbs::limb;
+use crate::kits::monster::num::{Cells, arclen, gradient, interp3};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube, add, smax};
@@ -121,6 +123,57 @@ pub fn boat(cfg: &Cfg, c: V3, m: M3, l: f64) -> Vec<Op> {
         ops.push(add(Ellipsoid(k + UP * 2.35 + ax * 0.2 * i as f64, v(r, r, 0.3), M3([e1, e2, e3])), 0.05));
     }
     ops
+}
+
+/// Solid along a curve (`Sweep` of `detailed/merfolk_wavebender_crest.py`): `section(u, a, b)` is the distance to the
+/// cross-section at the fraction u of the length, a along the width axis and b along the thickness axis.
+pub struct Swept<F> {
+    /// Points 0.08 mm apart, and the frames there: along the curve, across it (width) and through it (thickness).
+    pub line: Vec<V3>,
+    pub frames: Vec<M3>,
+    cells: Cells,
+    len: f64,
+    reach: f64,
+    section: F,
+}
+
+impl<F: Fn(f64, f64, f64) -> f64 + Send + Sync> Swept<F> {
+    /// `hint(u)` is the wanted width axis, `reach` bounds the size of the section.
+    pub fn new(ctrl: &[V3], section: F, hint: impl Fn(f64) -> V3, reach: f64) -> Swept<F> {
+        let c = catmull(ctrl, 40);
+        let s = arclen(&c);
+        let len = s[s.len() - 1];
+        let n = (len / 0.08) as usize;
+        let line: Vec<V3> = linspace(0.0, len, n).map(|x| interp3(x, &s, &c)).collect();
+        let frame = |(u, t): (f64, V3)| {
+            let (t, w) = (t.unit(), hint(u));
+            let w = (w - t * w.dot(t)).unit();
+            M3([t, w, t.cross(w)])
+        };
+        let frames = linspace(0.0, 1.0, n).zip(gradient(&line)).map(frame).collect();
+        Swept { cells: Cells::new(&line, 0.5), line, frames, len, reach, section }
+    }
+    /// Index of the place at the fraction u.
+    pub fn index(&self, u: f64) -> usize {
+        (u.clamp(0.0, 1.0) * (self.line.len() - 1) as f64).round_ties_even() as usize
+    }
+}
+
+impl<F: Fn(f64, f64, f64) -> f64 + Send + Sync> Prim for Swept<F> {
+    fn bbox(&self) -> (V3, V3) {
+        let (lo, hi) = self.line.iter().fold((self.line[0], self.line[0]), |(a, b), &p| (a.min(p), b.max(p)));
+        (lo - V3::splat(self.reach), hi + V3::splat(self.reach))
+    }
+    fn at(&self, p: V3) -> f64 {
+        let [(i, far)] = self.cells.nearest_within::<1>(p, self.reach + 1.5);
+        if far > self.reach + 1.5 {
+            return 50.0;
+        }
+        let last = self.line.len() - 1;
+        let V3([t, a, b]) = self.frames[i].inv(p - self.line[i]);
+        let d = (self.section)((self.len * i as f64 / last as f64 + t) / self.len, a, b);
+        d.max(if i == 0 { -t } else if i == last { t } else { -9.0 }) // flat ends
+    }
 }
 
 /// Slender webless hand: d along the fingers, palm the way the palm faces, thumb the side the thumb is on.

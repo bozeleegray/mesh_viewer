@@ -56,6 +56,12 @@ pub fn over(m: Manifold, min: f64) -> Manifold {
     Manifold::batch_union(&all)
 }
 
+/// Height of the highest grid node inside the field.
+pub fn top_of(f: &Field) -> f64 {
+    let nz = f.n[2];
+    f.lo[2] + f.h * (0..nz).rev().find(|k| f.d[*k..].iter().step_by(nz).any(|d| *d < 0.0)).unwrap_or(0) as f64
+}
+
 /// The largest connected part.
 pub fn largest(m: Manifold) -> Manifold {
     m.decompose().into_iter().max_by(|a, b| a.volume().total_cmp(&b.volume())).unwrap_or(m)
@@ -125,11 +131,11 @@ impl Prim for Blade {
 
 /// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.
 pub fn mushroom(cfg: &Cfg, base: V3, up: V3, s: f64) -> Vec<Op> {
-    mushroom_of(cfg, base, up, s, 0.9, 1.0)
+    mushroom_sized(cfg, base, up, s, 0.9, 1.0)
 }
 
-/// `mushroom` with a cap of radius `cap` on a stem of length `stem`, both times s.
-pub fn mushroom_of(cfg: &Cfg, base: V3, up: V3, s: f64, cap: f64, stem: f64) -> Vec<Op> {
+/// `mushroom` with the radius of its cap and the length of its stem.
+pub fn mushroom_sized(cfg: &Cfg, base: V3, up: V3, s: f64, cap: f64, stem: f64) -> Vec<Op> {
     let u = up.unit();
     let (top, m, rf) = (base + u * stem * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
     vec![

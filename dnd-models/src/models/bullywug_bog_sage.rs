@@ -2,7 +2,7 @@
 //! spout of bog water up out of its open left palm.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, basis, linspace, rot, v};
-use crate::kits::common::{arange, grain, mushroom_of};
+use crate::kits::common::{arange, grain, mushroom_sized};
 use crate::kits::monster::bullywug;
 use crate::kits::monster::kobold::catmull;
 use crate::kits::{biped, ghoul};
@@ -498,7 +498,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ));
     gops.extend(small_frog_ops(cfg, pad + v(0.0, 0.1, cfg.pick(0.4, 0.5)), 158.0, 1.0));
     for [x, y, s, tl] in [[7.6, 4.6, 1.5, 0.1], [8.6, 2.2, 1.05, 0.2]] {
-        gops.extend(mushroom_of(cfg, zz(x, y, -0.1), v(tl, -0.05, 1.0), s, 1.0, 1.5));
+        gops.extend(mushroom_sized(cfg, zz(x, y, -0.1), v(tl, -0.05, 1.0), s, 1.0, 1.5));
     }
     for (x, y, r) in
         [(-9.4, -5.0, 0.8), (9.6, -4.6, 0.7), (1.6, 10.0, 0.75), (6.0, 7.9, 0.6), (-3.4, -9.6, 0.55), (4.0, 9.2, 0.45)]
