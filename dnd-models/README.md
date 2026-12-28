@@ -47,14 +47,15 @@ Start with the tool; for figures it does the mechanical part of each step:
    through those, then through the compiler's errors: most name a variable whose statement is still a TODO. Use the shared
    kits (table below) and remove names and comments that make no sense in Rust. How much is left depends on the figure:
    little for those that are one `Field` of simple parts or a person posed with `human.py`, most of it for those built on
-   arrays of the grid. Two translators read the figure, `py2rs.py` and, for posed people, `py2rs_human.py`; the draft with
-   fewer TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has: add a line when you port one.
-   Where the tool guesses the types of a helper's parameters wrong, give them:
+   arrays of the grid. Three translators read the figure: `py2rs_traced.py` runs it once and notes the type of every
+   expression (`tracetypes.py`), `py2rs_human.py` knows posed people, `py2rs.py` goes by the text alone. The draft with the
+   fewest TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has, with their defaults: add a line
+   when you port one. Where `py2rs.py` guesses the types of a helper's parameters wrong, give them:
    `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
    use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
-   that would go. It also deletes the model's pictures in `dnd-minis/previews/`, which Mesh Viewer draws from now on; by
-   hand, delete them too. Then run `tools/embed_tags.sh`.
+   that would go; `--keep-used` keeps those, with all they use. It also deletes the model's pictures in `dnd-minis/previews/`,
+   which Mesh Viewer draws from now on; by hand, delete them too. Then run `tools/embed_tags.sh`.
 3. Before removing Python code by hand, search for imports of it. Many figures import helpers from other figures. Leave
    helpers that Python files still use, and delete a Python kit when nothing imports it any more.
 4. Compare with the original. The boxes must agree within 0.1 mm and at most 1 % of the volume may differ:

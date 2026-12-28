@@ -113,13 +113,40 @@ impl Prim for Dress {
     }
 }
 
+/// A skirt round a vertical axis.
+pub trait Skirt: Prim {
+    /// A point of the axis.
+    fn middle(&self) -> V3;
+}
+
+impl Skirt for Dress {
+    fn middle(&self) -> V3 {
+        self.c
+    }
+}
+
+impl Skirt for Gown {
+    fn middle(&self) -> V3 {
+        self.dress.c
+    }
+}
+
 /// A `Dress` with a ragged hem, turned by `yaw` degrees or hollow under the hem.
+#[derive(Clone)]
 pub struct Gown {
     dress: Dress,
     ragged: f64,
     noise: Noise3,
     yaw: f64,
     hollow: (f64, f64),
+}
+
+/// The dress has the measures of the gown.
+impl std::ops::Deref for Gown {
+    type Target = Dress;
+    fn deref(&self) -> &Dress {
+        &self.dress
+    }
 }
 
 impl Gown {
@@ -176,8 +203,8 @@ pub fn strip_along(f: &mut Field, pts: &[V3], w: f64, t: f64, k: f64) {
 
 /// Raised apron panel on the front of a Dress: the dress grown by t, kept inside |x - cx| < x_half,
 /// in front of the plane y = front_y and between z_bot and z_top (rounded corners).
-pub fn apron_ops(dress: &Dress, x_half: f64, z_top: f64, z_bot: f64, front_y: f64, t: f64, k: f64) -> Op {
-    let cx = dress.c[0];
+pub fn apron_ops(dress: &(impl Skirt + Clone + 'static), x_half: f64, z_top: f64, z_bot: f64, front_y: f64, t: f64, k: f64) -> Op {
+    let cx = dress.middle()[0];
     let (lo, hi) = dress.bbox();
     let dress = dress.clone();
     let panel = move |p: V3| {

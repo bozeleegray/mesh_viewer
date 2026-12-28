@@ -26,6 +26,12 @@ impl Index<f64> for Sides {
     }
 }
 
+impl std::ops::IndexMut<f64> for Sides {
+    fn index_mut(&mut self, side: f64) -> &mut V3 {
+        if side < 0.0 { &mut self.0 } else { &mut self.1 }
+    }
+}
+
 /// Rotations are in degrees about x, y, z, each relative to the part before it. The `_mul` are proportions, 1 for a human:
 /// torso, legs and arms length, span of shoulders and hips.
 #[derive(Clone, Copy, Debug)]
@@ -68,6 +74,13 @@ impl Default for Pose {
             elbow_pole: sides(0.4, 0.6, -0.6),
             toe: sides(0.25, -1.0, 0.0),
         }
+    }
+}
+
+impl Default for Joints {
+    /// The joints of the default pose, for parts that need only some of them.
+    fn default() -> Joints {
+        Pose::default().solve()
     }
 }
 

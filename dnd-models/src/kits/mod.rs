@@ -91,6 +91,7 @@ pub mod sweep;
 pub mod talons;
 pub mod tentacle;
 pub mod thin_arms;
+pub mod townsfolk;
 pub mod true_dragon;
 pub mod swept;
 pub mod undead;

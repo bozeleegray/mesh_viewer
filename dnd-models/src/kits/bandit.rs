@@ -4,7 +4,7 @@ use crate::geom::{basis, frame, linspace, rot, v, M3, UP, V3};
 pub use crate::kits::human::grip_ops;
 use crate::kits::limbs::{chain, chain_even};
 use crate::kits::pose::{self, Joints};
-use crate::kits::prims::{Blade, TricornBrim};
+use crate::kits::prims::{self, Blade, TricornBrim};
 use crate::sdf::{add, cuts, rod, sub, Cone, Cuboid, Ellipsoid, Field, Op, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
@@ -372,6 +372,118 @@ pub fn tricorn_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, Vec<Op>) {
                 det.push(sub(rod(a + up * sg * 0.2 * s + o, a + up * sg * hw[i] * 1.1 - d * 0.35 * s + o, 0.06 * s), 0.03));
             }
         }
+    }
+    (ops, det)
+}
+
+/// Cloth hood: two panels sewn along a centre-back seam, sitting close over the skull and sagging
+/// behind it into a soft, drooping peak; a rolled hem round the face opening; a cowl that drapes over
+/// the shoulders and dips to a point on the chest and the back; folds radiating from the opening and
+/// hanging from the peak.
+pub fn hood_ops(cfg: &Cfg, j: &Joints) -> (Vec<Op>, Vec<Op>) {
+    let (s, rr) = (j.hs, j.rh);
+    let p = |q: V3| j.head + rr * (q * s);
+    let e = |q: V3, r: V3| Ellipsoid(p(q), r * s, rr);
+    let up_w = v(0.0, 0.0, 1.0);
+    let (rc, sc) = (j.rc, j.s);
+    let fw = rr * v(0.0, -1.0, 0.0);
+    let fw = (fw - up_w * fw.dot(up_w)).unit(); // facing direction, horizontal
+    let hc = j.head;
+    // slack cloth gathers into a soft point that falls back over the crown and lies down the back of the
+    // hood under its own weight, rather than standing off the skull as a stub
+    let peak_mid = hc - fw * 2.45 * s + up_w * 0.45 * s;
+    let peak_tip = hc - fw * 2.75 * s - up_w * 1.25 * s;
+    // loose over the skull, rounder and shallower (not an egg)
+    // gathered cloth behind the crown
+    // the point, draped down the back
+    // sides fall to the shoulders (no egg-shaped column)
+    // cowl on the shoulders
+    let outer = crate::union![
+        0.9 * s;
+            e(v(0.0, 0.45, 0.15), v(2.3, 2.4, 2.3)),
+            Cone(hc - fw * 1.2 * s + up_w * 1.2 * s, peak_mid, 1.3 * s, 0.75 * s),
+            Cone(peak_mid, peak_tip, 0.75 * s, cfg.pick(0.34, 0.5) * s),
+            Cone(hc - fw * 0.55 * s + up_w * 0.2 * s, j.neck - fw * 0.35 * s - up_w * 1.2 * sc, 2.2 * s, 2.42 * sc),
+            Ellipsoid(j.neck + rc * (v(0.0, 0.35, 0.2) * sc), v(3.35, 2.75, 1.25) * sc, rc),
+    ];
+    let opening = crate::union![
+        0.4 * s;
+            e(v(0.0, -2.4, -0.62), v(1.6, 1.9, 1.95)),
+            Cone(p(v(0.0, -2.7, -1.6)), p(v(0.0, -3.4, -4.2)), 1.3 * s, 1.7 * s),
+    ]; // open at the throat
+    let ops = vec![add(prims::Diff(outer, opening, 0.18 * s), 0.3)];
+    let mut det: Vec<Op> = Vec::new();
+    // rolled hem round the face opening
+    // the rim lies where the opening ellipsoid meets the outer shell: sample it by bisection along y
+    let mut rim: Vec<V3> = Vec::new();
+    for a in (0..21).map(|i| (-100.0 + 10.0 * i as f64).to_radians()) {
+        let (x, z) = (1.5 * a.sin(), -0.62 + 1.85 * a.cos());
+        let (mut lo, mut hi) = (-4.0_f64, 2.0_f64);
+        for _ in 0..30 {
+            // find y where the opening surface is
+            let m = 0.5 * (lo + hi);
+            let vv = (x / 1.6).powi(2) + ((m + 2.4) / 1.9).powi(2) + ((z + 0.62) / 1.95).powi(2) - 1.0;
+            if vv < 0.0 {
+                lo = m;
+            } else {
+                hi = m;
+            }
+        }
+        rim.push(p(v(x * 1.02, lo + 0.05, z)));
+    }
+    for (a, b) in rim[..rim.len() - 1].iter().copied().zip(rim[1..].iter().copied()) {
+        det.push(add(Cone(a, b, cfg.pick(cfg.r_feature(0.14 * s), 0.6), cfg.pick(cfg.r_feature(0.14 * s), 0.6)), 0.1 * s));
+    }
+    // centre-back seam over the crown to the peak
+    let seam = {
+        let mut all: Vec<V3> =
+            linspace(0.1, 0.75, 6).map(|t| p(v(0.0, 0.45 + 2.38 * t.sin(), 0.15 + 2.28 * t.cos()))).collect::<Vec<_>>();
+        all.extend(vec![hc - fw * 1.6 * s + up_w * 1.85 * s, peak_mid - fw * 0.7 * s, peak_tip - fw * 0.28 * s]);
+        all
+    };
+    for (a, b) in seam[..seam.len() - 1].iter().copied().zip(seam[1..].iter().copied()) {
+        det.push(add(Cone(a, b, cfg.r_feature(0.13 * s), cfg.r_feature(0.13 * s)), 0.06 * s));
+    }
+    // hanging folds round the cowl
+    for k in 0..12 {
+        let ar = (-150.0 + 30.0 * k as f64).to_radians();
+        let d = rc * v(ar.sin(), -ar.cos(), 0.0);
+        let c0 = j.neck + rc * (v(0.0, 0.35, 0.2) * sc);
+        let ridge = k % 2 == 1;
+        let p0 = c0 + d * (if ridge { 2.55 } else { 2.3 }) * sc + rc * v(0.0, 0.0, if ridge { 0.35 } else { 0.9 }) * sc; // ridges start on the cowl, not as knobs on the hood
+        let p1 = c0 + d * 3.2 * sc - rc * v(0.0, 0.0, 0.6) * sc;
+        det.push(if ridge {
+            add(Cone(p0, p1, 0.06 * s, 0.13 * s), 0.12 * s)
+        } else {
+            sub(Cone(p0, p1, 0.08 * s, 0.15 * s), 0.12 * s)
+        });
+    }
+    // folds sagging from the peak
+    // (projected onto the skull shell so they run along the cloth instead of tunnelling into it)
+    let shell = |w: V3, out: f64| {
+        let q = rr.inv(w - hc) / s - v(0.0, 0.45, 0.15);
+        let q = q / q.zip(v(2.3, 2.4, 2.3), |a, b| a / b).len();
+        p(q * (1.0 + out / 2.4) + v(0.0, 0.45, 0.15))
+    };
+    let side = fw.cross(up_w);
+    for sx in [-1.0, 1.0] {
+        if cfg.fdm {
+            break;
+        }
+        // resin only: narrow grooves measure as thin walls at FDM size
+        let a = vec![
+            shell(hc + up_w * 1.9 * s - fw * 0.4 * s + side * sx * 0.9 * s, 0.03),
+            shell(hc + up_w * 1.2 * s - fw * 1.6 * s + side * sx * 1.1 * s, 0.03),
+            peak_mid + side * sx * 0.6 * s + up_w * 0.2 * s,
+        ];
+        for (p0, p1) in a[..a.len() - 1].iter().copied().zip(a[1..].iter().copied()) {
+            det.push(sub(Cone(p0, p1, 0.1 * s, 0.07 * s), 0.06 * s));
+        }
+        let b = vec![
+            shell(hc - fw * 0.9 * s + side * sx * 2.2 * s + up_w * 0.4 * s, 0.03),
+            shell(hc - fw * 1.4 * s + side * sx * 2.2 * s - up_w * 0.9 * s, 0.03),
+        ];
+        det.push(sub(Cone(b[0], b[1], 0.11 * s, 0.08 * s), 0.08 * s));
     }
     (ops, det)
 }
