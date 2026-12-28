@@ -288,6 +288,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
@@ -1953,6 +1954,7 @@ Figures tagged `any` are listed once, at the end.
 | Court Jester | `court_jester` | npc | S | assigned |
 | Crystal Tender | `crystal_tender` | npc | S | assigned |
 | Customs Officer | `customs_officer` | npc | M | assigned |
+| Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |

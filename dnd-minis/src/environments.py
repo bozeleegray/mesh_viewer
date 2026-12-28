@@ -251,6 +251,7 @@ ENVIRONMENTS = {
     "crystal_tender": ("assigned", ["underdark", "urban"]),
     "shopkeeper": ("assigned", ["urban"]),
     "ship_chandler": ("assigned", ["coast", "urban"]),
+    "dockhand": ("assigned", ["coast", "urban"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),

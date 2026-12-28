@@ -537,6 +537,7 @@ HP = {
     "crystal_tender": "HP 4 (Commoner)",
     "shopkeeper": "HP 4 (Commoner)",
     "ship_chandler": "HP 4 (Commoner)",
+    "dockhand": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
