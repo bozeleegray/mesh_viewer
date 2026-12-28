@@ -2,6 +2,7 @@
 use crate::geom::{interp, linspace, M3, V3};
 use crate::sdf::{Field, Prim};
 use crate::{Manifold, Result};
+use rayon::prelude::*;
 use std::sync::Arc;
 
 /// 0 below e0, 1 above e1, eased between (`_smoothstep`); e0 may be the larger one.
@@ -252,5 +253,77 @@ impl<P: Prim + ?Sized> Prim for Arc<P> {
     }
     fn pad(&self) -> f64 {
         (**self).pad()
+    }
+}
+
+/// Distance of every node of a grid to the nearest node that is not in `set`, in steps of the grid, 0 for those outside
+/// the set (`scipy.ndimage.distance_transform_edt`). Exact: a lower envelope of parabolas along each axis in turn.
+pub fn distance_transform([nx, ny, nz]: [usize; 3], set: impl Fn(usize) -> bool + Sync) -> Vec<f32> {
+    const FAR: f32 = 1e12;
+    // d(i) = min over j of (i - j)^2 + d(j)
+    fn line(d: &mut [f32], stack: &mut Vec<(usize, f64, f64)>) {
+        stack.clear();
+        for (j, &g) in d.iter().enumerate().filter(|(_, g)| **g < FAR) {
+            let (g, q) = (f64::from(g), j as f64);
+            let mut from = f64::NEG_INFINITY;
+            while let Some(&(k, gk, start)) = stack.last() {
+                let p = k as f64;
+                from = (g + q * q - gk - p * p) / (2.0 * (q - p));
+                if from > start {
+                    break;
+                }
+                stack.pop();
+                from = f64::NEG_INFINITY;
+            }
+            stack.push((j, g, from));
+        }
+        let mut k = 0;
+        for (i, x) in d.iter_mut().enumerate().filter(|_| !stack.is_empty()) {
+            while k + 1 < stack.len() && stack[k + 1].2 < i as f64 {
+                k += 1;
+            }
+            let (j, g, _) = stack[k];
+            *x = ((i as f64 - j as f64).powi(2) + g) as f32;
+        }
+    }
+    let mut d = (0..nx * ny * nz).into_par_iter().map(|i| if set(i) { FAR } else { 0.0 }).collect::<Vec<f32>>();
+    d.par_chunks_mut(ny * nz).for_each(|slab| {
+        let (mut stack, mut row) = (Vec::new(), vec![0.0; ny]);
+        slab.chunks_mut(nz).for_each(|c| line(c, &mut stack));
+        for z in 0..nz {
+            row.iter_mut().enumerate().for_each(|(y, r)| *r = slab[y * nz + z]);
+            line(&mut row, &mut stack);
+            row.iter().enumerate().for_each(|(y, r)| slab[y * nz + z] = *r);
+        }
+    });
+    let rows = (0..ny * nz)
+        .into_par_iter()
+        .map_init(Vec::new, |stack, i| {
+            let mut row = (0..nx).map(|x| d[x * ny * nz + i]).collect::<Vec<_>>();
+            line(&mut row, stack);
+            row
+        })
+        .collect::<Vec<_>>();
+    d.par_chunks_mut(ny * nz).enumerate().for_each(|(x, slab)| slab.iter_mut().zip(&rows).for_each(|(d, r)| *d = r[x].sqrt()));
+    d
+}
+
+#[cfg(test)]
+mod distance {
+    use super::*;
+    use crate::rng::Rng;
+
+    /// The same distances as from comparing every pair of nodes.
+    #[test]
+    fn transform_as_brute_force() {
+        let n = [7, 9, 11];
+        let mut rng = Rng::new(3);
+        let set = rng.uniforms(0.0, 1.0, n.iter().product()).into_iter().map(|x| x < 0.93).collect::<Vec<_>>();
+        let at = |i: usize| [i / (n[1] * n[2]), i / n[2] % n[1], i % n[2]].map(|a| a as f64);
+        let far = |i: usize, j: usize| V3(at(i)) - V3(at(j));
+        for (i, d) in distance_transform(n, |i| set[i]).into_iter().enumerate() {
+            let nearest = (0..set.len()).filter(|&j| !set[j]).map(|j| far(i, j).len()).fold(f64::INFINITY, f64::min);
+            assert!((f64::from(d) - nearest).abs() < 1e-5, "{i}: {d} {nearest}");
+        }
     }
 }

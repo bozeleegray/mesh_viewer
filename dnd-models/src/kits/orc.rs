@@ -1,10 +1,11 @@
 //! Orc head: brow, tusks, long ringed ears and a crest of hair. From `detailed/orc_warrior.py`.
-use crate::geom::{linspace, v, M3, V3};
+use crate::Cfg;
+use crate::geom::{M3, V3, linspace, v};
+use crate::kits::biped::{rays_points, tube};
 use crate::kits::limbs::FlatCone;
 use crate::kits::parts;
 use crate::rng::Rng;
-use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Func, Op, Sphere};
-use crate::Cfg;
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Sphere, add, rod, sub};
 use std::f64::consts::PI;
 
 /// Long swept-back orc ear from b0 to tip, its bowl opening toward n_hint: a tapering blade, a
@@ -141,4 +142,32 @@ pub fn crest_lock_ops(cfg: &Cfg, c: V3, r: M3, seed: u64) -> Vec<Op> {
         }
     }
     ops
+}
+
+/// Healed scar along the surface points hit by rays (start, direction): a raised welt split by a groove of radius r,
+/// crossed by stitch marks.
+pub fn scar(cfg: &Cfg, f: &mut Field, rays: &[(V3, V3)], r: f64) {
+    let mut pts: Vec<(V3, V3)> = Vec::new();
+    for (p, n) in rays_points(f, rays, 0.0, 6.0) {
+        if pts.last().is_none_or(|q| (p - q.0).len() < 2.2) {
+            pts.push((p, n)); // hits that jump to another surface are dropped
+        }
+    }
+    if pts.len() < 2 {
+        return;
+    }
+    let rw = cfg.pick(0.4, 0.6);
+    let welt: Vec<V3> = pts.iter().map(|(p, n)| *p - *n * (rw - 0.16)).collect();
+    tube(f, &welt, &vec![rw; pts.len()], 0.12, false);
+    if cfg.fdm {
+        return;
+    }
+    let cut: Vec<V3> = pts.iter().map(|(p, n)| *p + *n * 0.1).collect();
+    tube(f, &cut, &vec![r; pts.len()], 0.05, true);
+    for w in pts.windows(2) {
+        let ((p, n), (q, _)) = (w[0], w[1]);
+        let m = (p + q) / 2.0 + n * 0.1;
+        let x = n.cross(q - p).unit() * 0.32;
+        f.sub(rod(m - x, m + x, 0.06), 0.02);
+    }
 }

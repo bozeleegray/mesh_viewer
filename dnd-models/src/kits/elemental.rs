@@ -145,12 +145,14 @@ pub fn seg_frame(a: V3, b: V3, hint: V3) -> M3 {
     M3([x, z.cross(x), z])
 }
 
-/// Flat ribbon along the curve through pts: half width w.0 to w.1, half thickness t.0 to t.1 along `hint`.
-pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64) -> Vec<Op> {
+/// Flat ribbon along the curve through pts: half width w.0 to w.1, half thickness t.0 to t.1 along `hint`,
+/// tapering as (1 - t) to the power `ease`.
+#[allow(clippy::too_many_arguments)]
+pub fn ribbon_eased(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64, ease: f64) -> Vec<Op> {
     let c = catmull(pts, n);
     let m = c.len() - 1;
     let part = |i: usize| {
-        let f = 1.0 - (i as f64 + 0.5) / m as f64;
+        let f = (1.0 - (i as f64 + 0.5) / m as f64).powf(ease);
         let wide = w.1 + (w.0 - w.1) * f;
         let thick = (t.1 + (t.0 - t.1) * f).max(cfg.min_feature() / 2.0 + 0.05);
         let (a, b) = (c[i], c[i + 1]);
@@ -158,6 +160,11 @@ pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3,
         add(Ellipsoid((a + b) / 2.0, radii, seg_frame(a, b, hint)), k)
     };
     (0..m).map(part).collect()
+}
+
+/// `ribbon_eased` with an even taper.
+pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64) -> Vec<Op> {
+    ribbon_eased(cfg, pts, w, t, hint, n, k, 1.0)
 }
 
 /// A flame like a blade: half width w0 at the root, `flat` times as thick, swaying by `sway` to a point; its flat side faces `face`.
@@ -215,6 +222,18 @@ impl<W: Fn(f64) -> f64 + Send + Sync> Prim for CurlSheet<W> {
         }
         let (dx, r) = (x.abs() - (self.half)(u), self.r);
         0.9 * if best + r > 0.0 && dx + r > 0.0 { (best + r).hypot(dx + r) - r } else { best.max(dx) }
+    }
+}
+
+/// A crack cut along the surface, through the points seen from `center` in the directions `dirs`.
+pub fn crack(f: &mut Field, center: V3, dirs: &[V3], r: f64, k: f64) {
+    let ways = dirs.windows(2).flat_map(|w| (0..7).map(|i| w[0].lerp(w[1], i as f64 / 7.0).unit()));
+    let p: Vec<V3> = ways.filter_map(|d| f.surface_point(center, d, 14.0)).collect();
+    for (i, w) in p.windows(2).enumerate() {
+        if (w[1] - w[0]).len() < 2.0 {
+            let s = (PI * (i as f64 + 0.6) / p.len() as f64).sin().sqrt();
+            f.sub(Cone(w[0], w[1], r * s, r * s), k);
+        }
     }
 }
 

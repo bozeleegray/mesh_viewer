@@ -36,9 +36,12 @@ pub struct Cubic {
 impl Cubic {
     /// Points at even steps of 0..1.
     pub fn new(y: &[V3]) -> Cubic {
+        Cubic::through(linspace(0.0, 1.0, y.len()).collect(), y)
+    }
+    /// Points at the parameters x.
+    pub fn through(x: Vec<f64>, y: &[V3]) -> Cubic {
         let n = y.len();
         assert!(n > 2);
-        let x: Vec<f64> = linspace(0.0, 1.0, n).collect();
         let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
         let m: Vec<V3> = (0..n - 1).map(|i| (y[i + 1] - y[i]) / h[i]).collect();
         let mut a = vec![vec![0.0; n]; n];
@@ -88,6 +91,8 @@ impl Cubic {
 pub struct Cloth {
     pts: Cells,
     half: f64,
+    /// How far the surface lies inside its plain one, at each point (none: a plain cloth).
+    sunk: Vec<f64>,
     lo: V3,
     hi: V3,
 }
@@ -99,7 +104,14 @@ impl Cloth {
         let t: Vec<f64> = linspace(0.0, 1.0, n).collect();
         let pts: Vec<V3> = t.iter().flat_map(|&u| t.iter().map(move |&w| (u, w))).map(|(u, w)| f(u, w)).collect();
         let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), &p| (a.min(p), b.max(p)));
-        Cloth { pts: Cells::new(&pts, 0.3), half, lo: lo - V3::splat(half), hi: hi + V3::splat(half) }
+        Cloth { pts: Cells::new(&pts, 0.3), half, sunk: Vec::new(), lo: lo - V3::splat(half), hi: hi + V3::splat(half) }
+    }
+
+    /// The same with a relief: `sunk` is how far the surface is let in at the parameters (u, w).
+    pub fn embossed(f: impl Fn(f64, f64) -> V3, sunk: impl Fn(f64, f64) -> f64, half: f64, size: f64) -> Cloth {
+        let t: Vec<f64> = linspace(0.0, 1.0, (size / 0.07) as usize).collect();
+        let sunk = t.iter().flat_map(|&u| t.iter().map(move |&w| (u, w))).map(|(u, w)| sunk(u, w)).collect();
+        Cloth { sunk, ..Cloth::new(f, half, size) }
     }
 }
 
@@ -108,8 +120,9 @@ impl Prim for Cloth {
         (self.lo, self.hi)
     }
     fn at(&self, p: V3) -> f64 {
-        let [(_, d)] = self.pts.nearest_within(p, self.half + 1.2);
-        d.min(self.half + 1.2) - self.half
+        let far = self.half + 1.2;
+        let [(i, d)] = self.pts.nearest_within(p, far);
+        d.min(far) - self.half + if d < far { self.sunk.get(i as usize).copied().unwrap_or(0.0) } else { 0.0 }
     }
 }
 
@@ -180,6 +193,31 @@ pub fn rock(c: V3, rad: V3, seed: u64, n: usize) -> impl Prim {
         (g + side * (0.2 * bed + 0.13 * nz) + 0.05 * fine.at(p)) * 0.85
     };
     Func(f, c - rad - V3::splat(0.3), c + rad + V3::splat(0.3))
+}
+
+/// Slender fist round a pole of radius rp through c along axis; turn: +1 or -1, the way the fingers close.
+pub fn grip(cfg: &Cfg, f: &mut Field, wr: V3, axis: V3, c: V3, rp: f64, turn: f64) {
+    let ax = axis.unit();
+    let u = wr - c;
+    let u = (u - ax * u.dot(ax)).unit();
+    let vv = ax.cross(u) * turn;
+    let r = cfg.pick(0.5, 0.58);
+    f.add(limb(&[wr, wr * 0.4 + (c + u * (rp + 0.6)) * 0.6], &[0.95, 1.05], 6), 0.3);
+    f.add(Ellipsoid(c + u * (rp + 0.6) + vv * 0.25, v(1.35, 0.8, 0.75), M3([ax, u.cross(ax), u])), 0.3);
+    let mut arc = |z: f64, a0: f64, a1: f64, rr: f64, rad: [f64; 6]| {
+        let pp = linspace(a0.to_radians(), a1.to_radians(), 6)
+            .map(|a| c + ax * z + (u * a.cos() + vv * a.sin()) * rr)
+            .collect::<Vec<_>>();
+        f.add(limb(&pp, &rad, 3), 0.05);
+        for q in [1, 3] {
+            f.add(Sphere(pp[q], (rad[q] * 1.14).max(0.3)), 0.05); // knuckles
+        }
+    };
+    for i in 0..4 {
+        let z = (1.5 - i as f64) * cfg.pick(0.86, 0.95);
+        arc(z, 30.0, [255.0, 270.0, 262.0, 240.0][i], rp + r * 0.75, [r, r * 1.08, r, r, r * 0.94, r * 0.8]);
+    }
+    arc(1.5 * 0.86 + 0.75, -10.0, -165.0, rp + r * 0.8, [r * 1.1, r * 1.15, r * 1.05, r, r, r * 0.85]);
 }
 
 /// Hand closed round a shaft of radius rh along ax; out points from the shaft to the back of the hand; thumb: 1 or -1, the

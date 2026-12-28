@@ -25,58 +25,26 @@ Engraved HP 13 (SRD 5.1 Panther).
 
 Conventions: millimetres, Z up, the panther faces -Y, x > 0 is its left side.
 """
-import math
-
 import numpy as np
 
-from detailkit import config
-from detailkit.bases import base_dims, textured_base
-from detailkit.sdf import Cone, Ellipsoid, Sphere, field_from_ops, rot_matrix
-from detailed.bugbear import _seg_ell
 from detailed.canine import FlatCone, _n, _tip
 from detailed.parts import bezier_tube_ops
-from detailed.spinefur import chain_samples, spine_hair, spine_noise
-from detailed.wolf import foreleg_ops, hindleg_ops, paw_ops
+from detailkit import config
+from detailkit import rustmodel
+from detailkit.sdf import Cone, Ellipsoid, Sphere, rot_matrix
 
 META = {"name": "Panther", "diam": 25.0, "size": "M", "height": 12.0, "color": (92, 92, 100)}
 TAGS = {"category": "monster", "race": "panther", "creature_type": "beast", "role": "ambusher",
         "weapons": ["bite", "claws"], "gear": ["bone"], "armor": "none",
         "features": ["snarl", "sleek fur", "long tail", "fangs", "whiskers"], "pose": "stalking low, paw raised"}
-TAIL = [(0.0, 7.4, 8.4), (0.2, 9.0, 6.6), (0.8, 10.0, 3.4), (2.6, 10.0, 1.0), (5.2, 8.8, 0.85),
-        (7.4, 6.6, 0.95), (8.6, 4.0, 1.5), (8.7, 2.0, 2.8), (8.0, 1.0, 3.8)]
-TOP = None
+INFO = {}
 
 
-def catmull(ctrl, n=200):
-    P = np.asarray(ctrl, float)
-    C = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
-    pts = []
-    for i in range(1, len(C) - 2):
-        p0, p1, p2, p3 = C[i - 1], C[i], C[i + 1], C[i + 2]
-        for t in np.linspace(0, 1, 30, endpoint=False):
-            t2, t3 = t * t, t * t * t
-            pts.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
-    pts.append(P[-1])
-    pts = np.asarray(pts)
-    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
-    si = np.linspace(0, s[-1], n)
-    return np.stack([np.interp(si, s, pts[:, k]) for k in range(3)], 1), si / s[-1]
+def build():
+    return rustmodel.build("panther", INFO)  # dnd-models/src/models/panther.rs
 
 
-# ------------------------------------------------------------------ skeleton
-def skeleton(g):
-    S = {}
-    S["head_c"] = np.array([0.3, -7.2, g + 8.2])
-    S["head_R"] = rot_matrix(-8.0, 0.0, 10.0)  # muzzle a little down, head turned to its left
-    # front: point of shoulder, elbow, carpus, paw; hind: hip, stifle, hock, paw
-    S["rf"] = [(-1.7, -3.9, g + 8.0), (-2.0, -2.5, g + 4.8), (-1.9, -4.3, g + 1.9), (-1.9, -4.8, g + 0.85)]
-    S["lf"] = [(1.7, -3.9, g + 8.0), (2.0, -2.4, g + 5.2), (2.0, -4.3, g + 3.9), (2.0, -5.0, g + 3.2)]
-    S["lh"] = [(1.65, 5.4, g + 8.4), (2.0, 2.6, g + 5.0), (1.9, 7.2, g + 2.9), (1.9, 6.5, g + 0.85)]
-    S["rh"] = [(-1.65, 5.4, g + 8.4), (-2.0, 3.2, g + 4.8), (-1.9, 7.8, g + 2.7), (-1.9, 7.2, g + 0.85)]
-    return S
-
-
-# ------------------------------------------------------------------ head
+# used by other figures
 def head_ops(c, R, s=1.0, jaw_open=30.0):
     """Short, broad snarling cat head (local -Y forward, +X the figure's left).
     Returns (body ops, detail ops, ear ops, info)."""
@@ -157,133 +125,9 @@ def head_ops(c, R, s=1.0, jaw_open=30.0):
     return body, det, ears, info
 
 
-# ------------------------------------------------------------------ build
-def build(seed=13):
-    global TOP
-    D = META["diam"]
-    R_b, H, R_top = base_dims(D)
-    h = config.vox(config.fdm_pick(0.08, 0.09))
-    rh, rf = config.r_haft, config.r_feature
-    g = H + 0.15
-    S = skeleton(g)
-    ops, det = [], []
-    # ---- torso: deep chest, heavy shoulders, straight back, slim loin, rounded haunches
-    ops += [("add", Ellipsoid((0, -1.0, g + 8.5), (2.25, 3.6, 2.4), rot_matrix(-3, 0, 0)), 0.0),  # ribcage
-            ("add", Ellipsoid((0, -3.6, g + 7.8), (1.9, 1.7, 2.2)), 0.9),  # deep chest
-            ("add", Ellipsoid((0, -4.5, g + 8.4), (1.4, 1.1, 1.5)), 0.6),  # point of the chest
-            ("add", Ellipsoid((0, 2.6, g + 8.9), (1.75, 2.6, 1.75)), 0.9),  # slim loin
-            ("add", Ellipsoid((0, 5.6, g + 9.0), (2.0, 2.0, 1.9), rot_matrix(-8, 0, 0)), 0.9),  # rump
-            # realism pass: the loose belly skin (primordial pouch) that swings under a big cat's loin
-            ("add", Ellipsoid((0, 3.6, g + 7.25), (1.25, 2.1, 0.75), rot_matrix(-6, 0, 0)), 0.9)]
-    for sx in (-1, 1):
-        ops.append(("add", Ellipsoid((sx * 1.4, -3.0, g + 9.4), (0.8, 1.5, 1.8), rot_matrix(-30, sx * 10, 0)), 1.0))  # shoulder blade
-        ops.append(("add", Ellipsoid((sx * 1.15, -2.9, g + 10.3), (0.55, 1.1, 0.4), rot_matrix(-20, 0, 0)), 0.9))  # blade tip, standing up in the stalk
-        ops.append(("add", Ellipsoid((sx * 1.75, -3.3, g + 7.2), (0.9, 1.3, 1.7), rot_matrix(20, 0, 0)), 0.6))  # deltoid / triceps mass
-        ops.append(("add", Ellipsoid((sx * 1.45, 5.2, g + 7.2), (1.15, 2.4, 2.4), rot_matrix(22, 0, 0)), 0.8))  # haunch
-    # ---- neck, carried low and forward
-    ops.append(("add", Cone((0, -3.8, g + 9.2), (0.25, -6.3, g + 8.4), 1.75, 1.35), 0.8))
-    ops.append(("add", Ellipsoid((0.1, -5.0, g + 8.7), (1.6, 1.6, 1.5)), 0.7))
-    # ---- legs
-    for key in ("rf", "lf"):
-        J = S[key]
-        ops += foreleg_ops(J)
-        sh, el, wr = (np.asarray(p, float) for p in J[:3])
-        fwd = _n(np.cross((1, 0, 0), _n(wr - el)))
-        if fwd[1] > 0:
-            fwd = -fwd
-        ops.append(("add", _seg_ell(el, wr, 0.3, (1.0, 1.05, 1.5), off=fwd * 0.15, up=fwd), 0.4))  # big cat forearm
-        ops.append(("add", Cone(el, wr, 0.95, 0.72), 0.35))  # heavy wrist and lower forearm
-    for key in ("lh", "rh"):
-        ops += hindleg_ops(S[key])
-        hp, st = np.asarray(S[key][0], float), np.asarray(S[key][1], float)
-        ops.append(("add", _seg_ell(hp, st, 0.55, (1.15, 1.3, 1.8)), 0.6))  # thick thigh
-    paws = [("rf", (0, -1, 0), (0, 0, 1), True, -1, False, 1.2), ("lh", (0, -1, 0), (0, 0, 1), False, 1, False, 1.1),
-            ("rh", (0, -1, 0), (0, 0, 1), False, -1, False, 1.1),
-            ("lf", (0, 0.34, -0.94), (0, -0.94, -0.34), True, 1, True, 1.15)]
-    for key, f_, u_, front, side, pads, sc in paws:
-        foot = np.array(S[key][-1], float)
-        c = foot + np.array([0, 0.45, -0.35]) if key == "lf" else np.array([foot[0], foot[1] - 0.2, g - 0.1])
-        b, d = paw_ops(c, f_, u_, s=sc, front=front, side=side, pads=pads)
-        ops += b
-        det += d
-    # ---- tail: long and thick, tapering gently from a heavy root to a rounded (not clubbed) tip
-    tpts, tu = catmull([(x, y, g + z) for x, y, z in TAIL])
-    tr = lambda q: 0.98 - 0.25 * q - 0.25 * max(0.0, q - 0.7) / 0.3
-    for i in range(len(tpts) - 1):
-        ops.append(("add", Cone(tpts[i], tpts[i + 1], rh(tr(tu[i])), rh(tr(tu[i + 1]))), 0.15 if i else 0.6))
-    ops.append(("add", Sphere(tpts[-1], rh(tr(1.0))), 0.1))
-    # ---- head
-    hc, hR = S["head_c"], S["head_R"]
-    hb, hd, he, info = head_ops(hc, hR)
-    ops += hb
-    f = field_from_ops(ops, h, pad=1.4)
-    # ---- coat (realism pass): short and sleek, a fine grain running along the body from the nape
-    # to the tail tip and down each leg (detailed/spinefur.py) over a faint ripple; the old
-    # world-aligned streaks drew contour rings round the haunches, shoulders and tail
-    spine = [hc + hR @ np.array([0, 0.6, 0.4]), (0.15, -5.2, g + 9.0), (0, -2.9, g + 10.1), (0, 1.0, g + 9.5),
-             (0, 4.0, g + 9.6), (0, 6.6, g + 9.0), (0.0, 7.4, g + 8.4)]
-    chains = [(spine, (0, 0, 1.0))] + [(S[k], (0, -1.0, 0)) for k in ("rf", "lf", "lh", "rh")]
-    cp, ct, cu = chain_samples(chains)
-    allp, allt = np.vstack([cp, tpts]), np.vstack([ct, np.gradient(tpts, axis=0)])
-    allu = np.vstack([cu, np.tile((0, 0, 1.0), (len(tpts), 1))])
-    spine_noise(f, config.fdm_pick(0.035, 0.03), 1.6, seed, band_w=0.5)
-    if not config.FDM:
-        nh = len(chain_samples([(spine, (0, 0, 1.0))])[0])
-
-        def wt(j, ang):  # finer on the head and neck
-            return np.where(j < nh // 4, 0.5, 1.0)
-        spine_hair(f, allp, allt, pitch=0.3, amp=0.013, seed=seed + 1, band_w=0.45, slant=0.5, clump=0.9,
-                   weight=wt, up=allu)
-    for op, p, k in det + hd + he:
-        f.apply(p, op, k)
-    # keep everything above the ground plane
-    Zg = f.grid()[2]
-    f.d = np.maximum(f.d, (H - 0.6) - np.broadcast_to(Zg, f.d.shape)).astype(np.float32)
-    top = f.surface_point((-1.25, -2.85, g + 10.0), (0, 0, 1), t_max=4.0)
-    TOP = float(top[2] - H) if top is not None else None
-    m_body = f.to_manifold()
-    # ---- rocky ledge: a slab, a gnawed bone, grass tufts, pebbles
-    T = H + 0.1
-    gops = [("add", Ellipsoid((-6.6, 6.2, H + 0.4), (3.0, 2.2, 1.6), rot_matrix(0, 8, 30)), 0.2),  # weathered boulder
-            ("add", Ellipsoid((-8.2, 3.6, H + 0.2), (1.6, 1.3, 1.1), rot_matrix(0, -10, 60)), 0.4),
-            ("add", Ellipsoid((-5.0, 8.8, H + 0.1), (1.3, 1.1, 0.8), rot_matrix(0, 0, 10)), 0.35),
-            ("sub", Ellipsoid((-4.6, 4.8, H + 2.4), (2.0, 2.0, 0.9), rot_matrix(0, 30, 30)), 0.2),  # fractured face
-            ("sub", Cone((-9.4, 5.0, H + 2.2), (-5.0, 8.6, H + 1.6), 0.16), 0.05)]  # crack
-    bc = np.array([-6.2, -6.6, T + 0.45])  # gnawed bone
-    ba = _n(np.array([1.0, -0.5, 0.0]))
-    gops.append(("add", Cone(bc - ba * 1.8, bc + ba * 1.8, rh(0.36), rh(0.32)), 0.1))
-    for e in (-1, 1):
-        for o in (-1, 1):
-            gops.append(("add", Sphere(bc + ba * e * 1.9 + np.array([-ba[1], ba[0], 0]) * o * 0.3, rh(0.42)), 0.15))
-    rng = np.random.default_rng(seed)
-    for cx, cy in ((7.5, -6.0), (-9.0, -1.5), (4.0, -9.4)):
-        for _ in range(9):
-            a, r = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.8)
-            p0 = np.array([cx + r * math.cos(a), cy + r * math.sin(a), H - 0.2])
-            lean = rng.uniform(20, 45)
-            ln = rng.uniform(1.1, 1.8)
-            d = np.array([math.cos(a) * math.sin(math.radians(lean)), math.sin(a) * math.sin(math.radians(lean)),
-                          math.cos(math.radians(lean))])
-            gops += bezier_tube_ops(p0, p0 + np.array([0, 0, ln * 0.55]) + d * ln * 0.15, p0 + d * ln,
-                                    rf(0.3), rf(0.2), n=4, k=0.05)
-    for (x, y, r) in [(9.4, 1.0, 0.7), (-2.0, -10.2, 0.6), (2.6, 10.4, 0.55)]:
-        gops.append(("add", Ellipsoid((x, y, H), (r, r * 0.85, r * 0.6), rot_matrix(0, 0, x * 13)), 0.2))
-    gf = field_from_ops(gops, config.vox(0.08), pad=0.6)
-    gf.d = np.maximum(gf.d, (H - 0.6) - np.broadcast_to(gf.grid()[2], gf.d.shape)).astype(np.float32)
-    base, _ = textured_base(D, "rocky", seed=seed)
-    return base + gf.to_manifold() + m_body
-
-
 def measure_height(m):
     """Top of the shoulder blades above the base top."""
-    return TOP
-
-
-if __name__ == "__main__":
-    import time
-    t = time.time()
-    m = build()
-    print(m.status(), m.num_tri(), len(m.decompose()), m.bounding_box(), TOP, time.time() - t)
+    return INFO["top"]
 
 
 # /// mesh_viewer

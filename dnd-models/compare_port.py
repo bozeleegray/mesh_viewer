@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare a model ported to Rust with its Python original: same box, same volume, little volume in only one of them.
 
-    python3 dnd-models/compare_port.py detailed.candy_jelly_bean_swarm [--rev origin/main] [--draft] [--fdm]
+    python3 dnd-models/compare_port.py detailed.candy_jelly_bean_swarm [--rev origin/main] [--draft] [--fdm] [--pieces N]
     python3 dnd-models/compare_port.py village.bakery:bakery
 
 Builds MODULE[:FUNCTION] (default function: build) from the working tree and from the revision --rev, which must still
@@ -42,6 +42,7 @@ def main():
     p.add_argument("--rev", default="origin/main")
     p.add_argument("--draft", action="store_true")
     p.add_argument("--fdm", action="store_true")
+    p.add_argument("--pieces", type=int, default=0, metavar="N", help="also list the N largest differences and the bodies of each version")
     a = p.parse_args()
     import numpy as np
     from manifold3d import Manifold, Mesh
@@ -64,6 +65,11 @@ def main():
         bad |= bool(box > 0.1 or diff > 0.01)
         print(f"{name}: triangles {old.num_tri()} -> {new.num_tri()}, volume {old.volume():.2f} -> {new.volume():.2f} mm3, "
               f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %")
+        for sign, d in [("-", old - new), ("+", new - old)] if a.pieces else []:
+            for q in sorted(d.decompose(), key=lambda q: -q.volume())[:a.pieces]:
+                print(f"  {sign} {q.volume():.3f} mm3, box {np.round(q.bounding_box(), 2).tolist()}")
+        for q in [old, new] if a.pieces else []:
+            print("  bodies, mm3:", [round(x.volume(), 4) for x in q.decompose()][:8])
     return int(bad)
 
 

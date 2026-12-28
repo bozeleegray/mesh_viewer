@@ -120,7 +120,7 @@ impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
         ops
     }
     /// Raised line on one face along path(x) -> (s, w), fading out at both ends.
-    fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64) -> Op {
+    pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64) -> Op {
         let r = 0.19;
         let pts: Vec<V3> = linspace(0.0, 1.0, 10)
             .map(|x| {
