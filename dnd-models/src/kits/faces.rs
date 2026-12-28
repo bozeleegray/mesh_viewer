@@ -1,4 +1,5 @@
-//! A woman's face for Rust figures (Dairymaid, Toll Collector; no Python original).
+//! A woman's face for Rust figures (Dairymaid, Toll Collector; no Python original), and the pointed ears of elves and
+//! tieflings.
 use crate::geom::linspace;
 use crate::kits::folk::Local;
 use crate::sdf::{add, sub, Op};
@@ -62,5 +63,21 @@ pub fn woman(cfg: &Cfg, l: &Local, w: &Woman) -> Vec<Op> {
     o.push(add(l.ell([0.0, -1.84, -1.48], [0.42, 0.26, 0.17]), 0.08));
     o.push(sub(l.tube(&w.mouth, &[cfg.pick(0.08, 0.13)]), 0.03));
     o.push(add(l.ell([0.0, 0.8, 0.0], [1.95, 1.75, 2.0]), 0.2)); // hair at the back
+    o
+}
+
+/// Two pointed ears for the heads of `folk::face` and `woman`: how far they stand out to the side, back and up from the root.
+pub fn pointed_ears(cfg: &Cfg, l: &Local, tip: [f64; 3]) -> Vec<Op> {
+    let mut o = Vec::new();
+    for s in [-1.0, 1.0] {
+        let root = [s * 1.8, 0.1, -0.15];
+        let q = |t: f64| [root[0] + s * tip[0] * t, root[1] + tip[1] * t, root[2] + tip[2] * t];
+        o.push(add(l.tube(&[root, q(0.45), q(1.0)], &[0.52, 0.46, cfg.pick(0.24, 0.42)]), 0.12));
+        if !cfg.fdm {
+            // hollow of the ear, open to the front
+            let hollow = [0.12, 0.45, 0.75].map(|t| { let p = q(t); [p[0] + s * 0.12, p[1] - 0.5 + 0.12 * t, p[2]] });
+            o.push(sub(l.tube(&hollow, &[0.22, 0.2, 0.1]), 0.06));
+        }
+    }
     o
 }

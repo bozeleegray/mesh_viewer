@@ -457,6 +457,42 @@ pub fn mouse(cfg: &Cfg, l: &Local, tail: &[[f64; 3]]) -> Vec<Op> {
     o
 }
 
+/// Cat asleep in a curl, head on its paws at the front right; lies on z = 0 of l, 6.5 units long.
+pub fn sleeping_cat(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let arc = |a0: f64, a1: f64, r: f64, z: f64, n: usize| -> Vec<[f64; 3]> {
+        linspace(a0, a1, n).map(|a| { let (s, c) = a.to_radians().sin_cos(); [r * 1.2 * c, r * s, z] }).collect()
+    };
+    let mut o = vec![
+        add(union![0.6; l.tube(&arc(200.0, -20.0, 1.45, 1.15, 9), &[1.05, 1.3, 1.45, 1.5, 1.35]), l.ell([0.1, 0.2, 0.8], [2.0, 1.5, 1.1])], 0.1),
+        add(l.ell([1.75, -0.75, 1.0], [1.15, 1.2, 1.05]), 0.35), // haunch
+        // tail along the front, its tip under the chin
+        add(l.tube(&[[2.5, -0.6, 0.55], [2.0, -1.9, 0.5], [0.6, -2.35, 0.5], [-0.7, -2.4, 0.5]], &[cfg.pick(0.5, 0.58), 0.55, cfg.pick(0.52, 0.58), cfg.pick(0.4, 0.5)]), 0.08),
+    ];
+    // head on its paws, cheek down
+    let h = Local(l.p(-1.35, -1.15, 1.35), l.r * rot(12.0, 14.0, -22.0), 0.95);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.3, 1.08, 1.02]), 0.2));
+    o.push(add(h.ell([0.0, -0.9, -0.35], [0.64, 0.48, 0.4]), 0.14));
+    o.push(add(h.sphere([0.0, -1.36, -0.16], cfg.pick(0.16, 0.26)), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([s * 0.75, 0.1, 0.6], [s * 1.12, 0.2, 1.5], 0.55, cfg.pick(0.24, 0.48)), 0.12));
+        o.push(sub(h.cone([s * 0.86, -0.38, 0.85], [s * 1.08, -0.12, 1.35], 0.2, 0.1), 0.05));
+        if !cfg.fdm {
+            // shut eyes
+            o.push(sub(h.tube(&[[s * 0.25, -1.08, 0.2], [s * 0.52, -1.02, 0.04], [s * 0.82, -0.82, 0.2]], &[0.1]), 0.03));
+        }
+        let x = -1.6 + s * 0.5;
+        o.push(add(l.cone([x, -1.3, 0.45], [x - 0.15, -2.25, 0.4], 0.48, 0.5), 0.08)); // forepaws
+    }
+    if !cfg.fdm {
+        for a in [150.0, 125.0, 100.0, 75.0, 50.0, 25.0f64] {
+            // tabby stripes over the back
+            let (s, c) = a.to_radians().sin_cos();
+            o.push(sub(l.tube(&[[0.75 * c, 0.75 * s, 2.42], [1.75 * c, 1.5 * s, 2.62], [2.9 * c, 2.45 * s, 2.05], [3.35 * c, 2.85 * s, 1.2]], &[0.1, 0.15, 0.1]), 0.08));
+        }
+    }
+    o
+}
+
 /// Gull that has settled on something, head up. Origin at its feet, it faces -y. The beak is wide open, or shut with its tip
 /// at (0, -3.05, 2.2).
 pub fn gull(cfg: &Cfg, l: &Local, open: bool) -> Vec<Op> {
