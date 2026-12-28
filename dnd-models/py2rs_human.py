@@ -1412,23 +1412,39 @@ class Tr:
         self.declblock[name] = self.blocks[-1]
         return f"let \x01{self.uid}\x02{self.rn(name)}"
 
+    def parameter(self, name):
+        """A parameter, which the function may assign to."""
+        self.uid += 1
+        self.declid[name], self.declblock[name] = self.uid, "parameter"
+        return f"\x01{self.uid}\x02{self.rn(name)}"
+
     def reads_after(self, name, stmt):
         """is this assignment inside a nested block, to an outer variable that is read later or in the next loop round?"""
         blk = self.declblock.get(name)
-        if blk is None or blk == self.blocks[-1] or name not in self.env: return False
-        end = stmt.end_lineno
-        loop = self.loops[-1] if self.loops else None
+        if blk is None or blk == self.blocks[-1] or blk == "parameter" and len(self.blocks) == self.level or name not in self.env: return False
         for m in walk(self.fn):
-            if isinstance(m, ast.Name) and m.id == name and isinstance(m.ctx, ast.Load):
-                if m.lineno > self.blockend[-1]:
-                    # a store in between at outer level?
-                    st = [q.lineno for q in walk(self.fn) if isinstance(q, ast.Name) and q.id == name and isinstance(q.ctx, ast.Store) and self.blockend[-1] < q.lineno <= m.lineno]
-                    if not st: return True
-                if loop and loop[0] <= m.lineno <= stmt.lineno and not self.stored_before(name, loop[0], m.lineno, stmt): return True
+            if isinstance(m, ast.AugAssign): m = m.target
+            elif not (isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load)): continue
+            if isinstance(m, ast.Name) and m.id == name:
+                if m.lineno > self.blockend[-1] and not self.set_anew(m, self.blockend[-1] + 1): return True
+                if any(a <= m.lineno <= stmt.end_lineno and not self.set_anew(m, a) for a, _ in self.loops): return True
         return False
 
-    def stored_before(self, name, a, b, stmt):
-        return any(isinstance(q, ast.Name) and q.id == name and isinstance(q.ctx, ast.Store) and a <= q.lineno < b for q in walk(self.fn))
+    def set_anew(self, m, since):
+        """Whether the name read at `m` always gets a new value between line `since` and there."""
+        up = getattr(self.fn, "_up", None)
+        if up is None: up = self.fn._up = {c: q for q in walk(self.fn) for c in ast.iter_child_nodes(q)}
+        at = m
+        while at is not self.fn:
+            inner, at = at, up[at]
+            if isinstance(at, (ast.For, ast.comprehension)) and inner is not at.iter and at.target.lineno >= since and any(isinstance(q, ast.Name) and q.id == m.id for q in walk(at.target)): return True
+            if isinstance(at, (ast.ListComp, ast.GeneratorExp, ast.SetComp, ast.DictComp)) and any(q.id == m.id for g in at.generators for q in walk(g.target) if isinstance(q, ast.Name)) and not any(m in walk(g.iter) for g in at.generators[:1]): return True
+            if isinstance(at, (ast.Lambda, ast.FunctionDef)) and at is not self.fn and any(q.arg == m.id for q in at.args.args) and m not in [n for d in at.args.defaults for n in walk(d)]: return True
+            for body in (getattr(at, k, None) for k in ("body", "orelse")):
+                if not isinstance(body, list) or inner not in body: continue
+                for q in body[:body.index(inner)]:  # in the same block, before it: a plain assignment
+                    if isinstance(q, ast.Assign) and q.lineno >= since and any(isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id == m.id for g in q.targets for n in walk(g)) and not any(isinstance(n, ast.Name) and n.id == m.id for n in walk(q.value)): return True
+        return False
 
     def lead(self, s, ind):
         """comments above and beside a statement"""
@@ -1793,7 +1809,10 @@ class Tr:
             types = self.calltypes(tg.id, len(v_.args.args))
             an = [q.arg for q in v_.args.args]
             types = types or self.fnargs(tg.id, len(an))
-            if not types and not (len(an) == 3 and an[0].startswith("X") and an[2].startswith("Z")): return []
+            if not types and len(an) == 1 and (at := [q.slice for q in walk(v_.body) if isinstance(q, ast.Subscript) and isinstance(q.value, ast.Name) and q.value.id == an[0]]) and all(isinstance(q, ast.Constant) and q.value in (0, 1, 2) for q in at):
+                types = {0: "v"}  # called from another lambda only
+            if not types and not (len(an) == 3 and an[0].startswith("X") and an[2].startswith("Z")):
+                return [f"{ind}// TODO: {u}"] if any(isinstance(q, ast.Name) and q.id == tg.id and isinstance(q.ctx, ast.Load) for q in walk(self.fn)) else []
             if tg.id == "Z": types = {0: "f"}
             c = self.lam(v_, types)
             t = self.lamret if not c.startswith("|p: V3|") else "f"
@@ -1892,12 +1911,14 @@ class Tr:
         for i, a in enumerate(s.args.args if not point else []):
             t = types.get(i, self.ty(defaults[a.arg]) if a.arg in defaults else "f")
             t = "f" if t == "i" else t
-            self.env[a.arg] = t; self.declid[a.arg] = None
-            args.append(f"{self.rn(a.arg)}: {self.rt(t)}")
+            self.env[a.arg] = t
+            args.append(f"{self.parameter(a.arg)}: {self.rt(t)}")
         outer, self.main, self.rett = self.rett, False, None
         self.fn = s
         self.params = set(self.params) | {a.arg for a in s.args.args}
+        level, self.level = self.level, len(self.blocks) + 1
         body = self.block(s.body, ind + "    ")
+        self.level = level
         rett, self.rett = self.rett, outer
         self.env, self.declid, self.declblock, self.fn, self.main, self.params = save
         self.pt = "p"
@@ -1908,7 +1929,7 @@ class Tr:
 
     def reset(self, fn):
         self.names, self.env, self.declid, self.declblock = {}, {}, {}, {}
-        self.blocks, self.blockend, self.loops = [], [], []
+        self.blocks, self.blockend, self.loops, self.level = [], [], [], 1
         self.fn = fn
         self.allnames = {m.id for m in walk(fn) if isinstance(m, ast.Name)} | {a.arg for m in walk(fn) if isinstance(m, (ast.FunctionDef, ast.Lambda)) for a in m.args.args}
 
@@ -1958,6 +1979,7 @@ class Tr:
         out += texts["build"]
         code = "\n".join(out)
         if self.lazy: code = re.sub(rf"(?<![\w)\]] )\*({'|'.join(q.lstrip('_') for q in self.lazy)})\b(?=[.\[])", r"\1", code)
+        code = re.sub(r"\x01\d+\x02(\w+: &mut )", r"\1", code)
         code = re.sub(r"\x01(\d+)\x02", lambda m: "mut " if int(m[1]) in self.mutset else "", code)
         code = "use crate::{figure, Built, Cfg, Result};\n\n" + polish(code, self.src)
         code = re.sub(r"\.iter\(\)(\.enumerate\(\))?\.map\(\|\[", r".iter()\1.map(|&[", lists(code))
@@ -1994,10 +2016,9 @@ class Tr:
                 if a.arg == "seed" and re.search(r"(default_rng|Noise[23]\([^()]*, |_fbm\([^()]*)\(?seed\b", ast.unparse(f)): t = "u"
                 if t in ("?", "i") and a.arg in d and self.ty(d[a.arg]) not in ("none", "?"): t = self.ty(d[a.arg])
                 self.env[a.arg] = t if t != "i" or self.isint(a.arg) else "f"
-                self.declid[a.arg] = None
                 self.params.add(a.arg)
-                if t in ("rf", "pick"): continue
-                args.append(f"{self.rn(a.arg)}: {self.rt(self.env[a.arg])}")
+                if t in ("rf", "pick"): self.declid[a.arg] = None; continue
+                args.append(f"{self.parameter(a.arg)}: {self.rt(self.env[a.arg])}")
         body = self.block(f.body, "    ")
         if main:
             return ["pub fn build(cfg: &Cfg) -> Result<Built> {"] + pre + body + ["}"]
@@ -2091,7 +2112,7 @@ class Tr2(Tr):
             break
         end = s.end_lineno
         read = {m.id for m in walk(self.fn) if isinstance(m, ast.Name) and isinstance(m.ctx, ast.Load) and end < m.lineno <= self.blockend[-1]}
-        blk = lambda q: self.declblock.get(q) in self.blocks and self.env.get(q) not in (None, "none")
+        blk = lambda q: self.declblock.get(q) in [*self.blocks, "parameter"] and self.env.get(q) not in (None, "none")
         return sorted(q for q in set.intersection(*sets) & read if not blk(q))
 
 
