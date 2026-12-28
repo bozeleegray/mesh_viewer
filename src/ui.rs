@@ -2,7 +2,7 @@
 //! dialogs and labels drawn over the 3D view.
 
 use crate::app::{Action, App, MoveDialog, RenameDialog, TagRenameDialog};
-use crate::library::{clean_tag, format_age, format_size, Format, SortKey};
+use crate::library::{format_age, format_size, Format, SortKey};
 use crate::theme::{self, tag_color, BRIGHT, GOLD};
 use crate::thumbs::{Thumb, THUMB_PX};
 use crate::view::{is_shown, RenderMode, ViewPreset, Visibility};
@@ -1315,7 +1315,7 @@ fn tag_rename_dialog(ctx: &egui::Context, app: &mut App) {
             let resp = ui.add(egui::TextEdit::singleline(&mut dlg.new).desired_width(240.0));
             let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.horizontal(|ui| {
-                let valid = clean_tag(&dlg.new).is_some();
+                let valid = crate::library::clean_tag(&dlg.new).is_some();
                 if ui.add_enabled(valid, egui::Button::new("Rename")).clicked() || (enter && valid) {
                     app.actions.push(Action::RenameTag(dlg.old.clone(), dlg.new.clone()));
                     close = true;
