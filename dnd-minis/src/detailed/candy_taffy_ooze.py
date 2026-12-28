@@ -1,6 +1,7 @@
 """Taffy Ooze, Large, 50 mm base: a vat of saltwater taffy that kept on pulling itself. It heaves up a twisted trunk
 that folds over at the top into a slack, stringing maw, and throws out ropes of itself to stick to anything that
-moves. A helmet, a wheel and a wrapped sweet are already on their way in.
+moves. It has caught a confectioner's halfling apprentice: he hangs level off a strand by the ankle, his arms round
+the hook post. A skein of the ooze's own taffy is looped over the hook, and a helmet is sunk in its body.
 
 Built from the confectionery kit (`candy.py`, #481): pulled strands wound round a leaning trunk, sagging folds at the
 foot, strings across the mouth.
@@ -13,7 +14,7 @@ from detailkit import rustmodel
 
 META = {"name": "Taffy Ooze", "diam": 50.0, "size": "L", "height": 29.0, "color": (150, 196, 178)}
 TAGS = {"category": "monster", "race": "taffy ooze", "creature_type": "ooze", "role": "engulfer", "weapons": ["sticky pseudopods"],
-        "gear": ["helmet", "cart wheel", "wrapped sweet"], "armor": "none", "features": ["pulled strands", "stringing maw", "ropes"],
+        "gear": ["helmet", "wrapped sweet", "taffy skein"], "armor": "none", "features": ["pulled strands", "stringing maw", "ropes", "hook post", "halfling apprentice"],
         "pose": "rearing up and folding over its prey"}
 
 
@@ -30,8 +31,8 @@ def build():
 #     "creature_type": ["ooze"],
 #     "damage": ["acid", "bludgeoning"],
 #     "environment": ["feywild", "swamp"],
-#     "features": ["pulled strands", "ropes", "stringing maw"],
-#     "gear": ["cart wheel", "helmet", "wrapped sweet"],
+#     "features": ["halfling apprentice", "hook post", "pulled strands", "ropes", "stringing maw"],
+#     "gear": ["helmet", "taffy skein", "wrapped sweet"],
 #     "immunity": ["lightning", "slashing"],
 #     "pose": ["rearing up and folding over its prey"],
 #     "race": ["taffy ooze"],

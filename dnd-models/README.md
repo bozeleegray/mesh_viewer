@@ -51,7 +51,17 @@ Start with the tool; for figures it does the mechanical part of each step:
    expression (`tracetypes.py`), `py2rs_human.py` knows posed people, `py2rs.py` goes by the text alone. The draft with the
    fewest TODOs is written. Their tables `KIT` and `FN` list the shared helpers that Rust has, with their defaults: add a line
    when you port one. Where `py2rs.py` guesses the types of a helper's parameters wrong, give them:
-   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Buildings and heroes are ported by hand.
+   `port.py draft KEY --force 'straw=f:Field,top:V,n:I,k:F:0.12'`. Heroes are ported by hand.
+   For a building or prop, `port.py part village.MODULE FUNCTION ... main=1` prints a draft (`py2rs_village.py`), which goes
+   into `src/models/KEY.rs`; `pub=1` drafts shared parts for a kit. Reduce its Python file by hand.
+
+   `draft` and `reduce` also take a building file of `dnd-minis/src/village/` (its name without `.py`), with all the
+   buildings in it. `py2rs_buildings.py` runs the builders with a stand-in for the solids, so nothing is modeled, and translates
+   them with the helpers they reach: one that several buildings use goes to `src/kits/`, to `draft_KIT.rs` if that kit exists.
+   It leaves out helpers that a kit has under the same name; the compiler says where their parameters differ. Add a line
+   to its table `KIT` for those. Look at three things the compiler does not see: numbers in `KIT` that are defaults of the Python function,
+   a variable that an inner scope declares again, and whether `village/buildings.py` wraps the building in `filled(...)`
+   (the draft always does).
 2. Reduce the Python file as above. Keep its description, `META`, `TAGS`, embedded block and any function other files
    use (`measure_height`; pass the numbers it needs through `Built::info`). `reduce` refuses when other files import a helper
    that would go; `--keep-used` keeps those, with all they use. It also deletes the model's pictures in `dnd-minis/previews/`,
@@ -122,7 +132,11 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `vkit.py`: walls, openings, stone, timber and clapboard faces, gable roofs, shingles | `kits::village_walls` |
 | `vkit_arch.py`, `vkit_dome.py`, `vkit_flat.py`, `vkit_hip.py`, `vkit_join.py`, `vkit_masonry.py`, `vkit_organic.py`, `vkit_terrain.py` | `kits::village_arch`, `village_dome`, ... (what the ported buildings use) |
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
+| `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `ud_kit.py` with `filled`; shared parts of the other `ud_*.py` files | `kits::underdark` (`filled` closes sealed hollows); `kits::deepworks` (slab houses, rivets, `on_side`), `kits::cavern` (flags, niches, casks, cocoons, cables) |
+| `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, thatch, corbels, serpents, masks) |
+| `round_pile`, `plank_platform` of `stilts.py` | `kits::village_props` |
 | `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | figures of Japanese folklore: a cone with flat ends, frames along a curve, a flat section swept along it | `kits::bands`; `kits::common::on_base` for the end of `build` |
@@ -144,6 +158,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | the ghouls (`ghoul.py`, `ghast_gravecaller.py`, `lacedon_ghoul.py`); `Garment` of `undead.py` | `kits::ghoul`; `kits::undead::Garment` |
 | `np.polyfit`, `CubicSpline`, a closed smooth curve; noise inside `Displace`; a sheet of cloth; a solid of dense points | `kits::common`: `polyfit`, `cubic_line`, `smooth_loop`, `grain`, `Cloud`; `kits::parts::sheet` |
 | an arm with the sleeve tied up above the elbow, for Rust figures (no Python original) | `kits::folk::sleeved` |
+| a plait of two rows of lobes with a tie and a tuft, for Rust figures (Goatherd, Skald) | `kits::folk::plait` |
+| fur trim with tufts round a hem, cuff or hood, for Rust figures (Snow-Block Builder, Kayak Hunter) | `kits::arctic`: `fur`, `circle` |
 | a wide sleeve, open at the forearm, with the arm in it, for Rust figures (Village Chaplain, Bishop) | `kits::folk::wide_sleeve` |
 | bell sleeve; open book, scroll, crossbow bolt; boat; faceted boulder of `galeb_duhr.py`; the ogre's grip | `kits::garb::bell_sleeve`; `kits::props`; `kits::sea::boat`; `kits::sculpt::Boulder`; `kits::ogre::grip` |
 | `Swept` (a body with relief that follows its spine) and `Sheet` (a web with folds and veins) of `stirge.py`, `darkmantle.py` | `kits::skin`: `Swept`, `Web` |
@@ -173,7 +189,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
 | `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
-| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py` and `surface.py`; `humanoid.py`; skull, skeleton, sword, bow, round shield | `kits::baseline::Shapes`; `kits::node`; `kits::humanoid`; `kits::skull`. Name the model `baseline_KEY` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py`; skull, skeleton | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`; `kits::skull`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
@@ -191,12 +207,15 @@ Not here yet, add with a test when needed: other random draws (arrays of `intege
 
 **Heroes** (`src/heroes/`) are combinations of a race and a class; the model of a pair has the key `hero-RACE_CLASS`.
 
-- `classes/`: all 13 classes. `races/`: 47 of the 69 races. `port_status.py 7` lists the races still in Python.
+- `classes/`: all 13 classes. `races/`: all 69 races.
 - `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
   `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+- Shared by several races: `races/avian.rs` (a `Bird` with its beak, crest and wings), `taur.rs` (set `Race::taur` to the
+  scale of the animal), `beasthead.rs` (the place of an animal's head), `beast.rs` (tails, claws, scales, clawed feet),
+  `variants.rs` (pointed ears).
 - The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
-- The Python classes say `RUST = True` too, but keep their code: they dress the races that are still in Python. Change an
-  outfit in both places. Once the last race is ported, delete that code, `parts.py`, `headgear.py` and most of `core.py`.
+- The Python classes say `RUST = True` too, but still hold their old code, which nothing uses now that every race is in
+  Rust. Change an outfit in Rust only; the old code, `parts.py`, `headgear.py` and most of `core.py` can be deleted.
 - A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
 
 To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,

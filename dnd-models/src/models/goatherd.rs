@@ -49,34 +49,6 @@ fn fleece(cfg: &Cfg, p: &[V3], r: f64, rng: &mut Rng) -> Vec<Op> {
     o
 }
 
-/// Plait along a line: two rows of lobes leaning together, a tie and a tuft.
-fn plait(cfg: &Cfg, p: &[V3], out: V3, w: f64) -> Vec<Op> {
-    let q = spline(p, 8);
-    let n = q.len();
-    let mut o = Vec::new();
-    let step = w * 0.95;
-    let mut run = step;
-    for i in 1..n - 5 {
-        run += (q[i] - q[i - 1]).len();
-        if run < step {
-            continue;
-        }
-        run = 0.0;
-        let k = w * (1.0 - 0.22 * i as f64 / n as f64);
-        let d = (q[i] - q[i - 1]).unit();
-        let m = basis(d, out);
-        for s in [-1.0, 1.0] {
-            let lean = (d + m.0[0] * (s * 0.62)).unit();
-            o.push(add(Ellipsoid(q[i] - m.0[0] * (s * k * 0.45), v(k * 0.62, k * 0.75, k * 0.95), basis(lean, out)), cfg.pick(0.04, 0.12)));
-        }
-    }
-    let (a, e) = (q[n - 6], q[n - 1]);
-    let d = (e - a).unit();
-    o.push(add(hoop(a, d, w * 0.52, cfg.pick(0.27, 0.4)), 0.04));
-    o.push(add(curve(&[a, mix(a, e, 0.5), e], &[w * 0.5, w * 0.68, cfg.pick(0.28, 0.5)]), 0.05));
-    o
-}
-
 fn legs(cfg: &Cfg) -> Vec<Op> {
     let b = girl();
     let mut o = vec![add(b.ell([0.0, 0.3, 8.4], [2.7, 2.35, 1.9]), 0.1)];

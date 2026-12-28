@@ -96,8 +96,10 @@ Figures tagged `any` are listed once, at the end.
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Kayak Hunter | `kayak_hunter` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
+| Winter Storyteller | `winter_storyteller` | npc | M | assigned |
 
 ## astral-plane
 
@@ -229,6 +231,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Amabie | `amabie` | monster | M | repo |
 | Archelon | `archelon` | monster | L | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
@@ -297,6 +300,7 @@ Figures tagged `any` are listed once, at the end.
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
+| Salt Raker | `salt_raker` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -518,6 +522,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dryad | `dryad` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
+| Elk | `elk` | monster | L | srd |
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -599,6 +604,7 @@ Figures tagged `any` are listed once, at the end.
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
+| Raven | `raven` | monster | S | srd |
 | Revenant | `revenant` | monster | M | assigned |
 | Rusalka | `rusalka` | monster | M | repo |
 | Saci | `saci` | monster | S | repo |
@@ -650,6 +656,7 @@ Figures tagged `any` are listed once, at the end.
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Lantern Maker | `lantern_maker` | npc | S | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -691,6 +698,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Eagle | `eagle` | monster | S | srd |
+| Elk | `elk` | monster | L | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
@@ -790,10 +798,17 @@ Figures tagged `any` are listed once, at the end.
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
 | Wrestler | `wrestler` | npc | M | assigned |
 
+## hill
+
+| Figure | Key | Category | Size | Source |
+|---|---|---|---|---|
+| Elk | `elk` | monster | L | srd |
+
 ## hills
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abhartach | `abhartach` | monster | M | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -822,6 +837,7 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -881,6 +897,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Raven | `raven` | monster | S | srd |
 | Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
@@ -997,6 +1014,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
 
@@ -1043,6 +1061,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
 | Air Elemental | `air_elemental` | monster | L | srd |
@@ -1068,6 +1087,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
@@ -1135,6 +1155,7 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
+| Raven | `raven` | monster | S | srd |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
@@ -1180,7 +1201,9 @@ Figures tagged `any` are listed once, at the end.
 | Lift Operator | `lift_operator` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Skald | `skald` | npc | M | assigned |
 | Stonemason | `stonemason` | npc | M | assigned |
+| Tomb Guardian | `tomb_guardian` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
@@ -1313,6 +1336,7 @@ Figures tagged `any` are listed once, at the end.
 | Colossus | `colossus` | monster | L | assigned |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Cultist | `cultist` | monster | M | srd |
+| Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1569,6 +1593,7 @@ Figures tagged `any` are listed once, at the end.
 | Ferryman | `ferryman` | npc | M | assigned |
 | Hedge Witch | `hedge_witch` | npc | M | assigned |
 | Leech Collector | `leech_collector` | npc | M | assigned |
+| Moonshiner | `moonshiner` | npc | S | assigned |
 
 ## temple
 
@@ -1954,6 +1979,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
+| Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
@@ -1969,6 +1995,8 @@ Figures tagged `any` are listed once, at the end.
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
+| Flower Seller | `flower_seller` | npc | M | assigned |
+| Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
@@ -1984,6 +2012,7 @@ Figures tagged `any` are listed once, at the end.
 | Knight | `knight` | npc | M | assigned |
 | Lamplighter | `lamplighter` | npc | M | assigned |
 | Librarian | `librarian` | npc | M | assigned |
+| Magistrate | `magistrate` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |
@@ -1997,6 +2026,7 @@ Figures tagged `any` are listed once, at the end.
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
+| Salt Raker | `salt_raker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |

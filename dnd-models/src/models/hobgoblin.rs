@@ -187,7 +187,7 @@ impl Prim for Cloth {
 }
 
 /// Hobgoblin head in the head frame. Returns (body ops, detail ops, ear ops, P).
-fn head_ops(cfg: &Cfg, j: &Joints) -> (Vec<Op>, Vec<Op>, Vec<Op>) {
+pub fn head_ops(cfg: &Cfg, j: &Joints) -> (Vec<Op>, Vec<Op>, Vec<Op>) {
     let (s, rr, c) = (j.hs, j.rh, j.head);
     let p = |q: V3| c + rr * (q * s);
     let e = |q: V3, r: V3, rr2: Option<M3>| {
