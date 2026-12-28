@@ -42,11 +42,6 @@ def _along(d):
     return np.stack([u, np.cross(d, u), d], 1)
 
 
-def _seg_dist(V, a, b):
-    t = np.clip((V - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
-    return np.linalg.norm(V - a - t[:, None] * (b - a), axis=1)
-
-
 def build():
     return rustmodel.build("krampus", INFO)  # dnd-models/src/models/krampus.rs
 

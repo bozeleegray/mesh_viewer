@@ -85,7 +85,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.extend(b);
         det.extend(d);
     }
-    let (hb, hd) = bandit::head_ops(cfg, &jt, false, true, 0.0, 0.0, true);
+    let (hb, hd) = bandit::head_ops(cfg, &jt, false, true, 1.0, 0.0, true);
     ops.extend(hb);
     det.extend(hd);
     ops.extend(cap_ops(&jt, s));
