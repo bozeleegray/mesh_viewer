@@ -7,7 +7,7 @@ use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::undead::{even, finish, flat, relief, spline, taper};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -82,10 +82,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for sx in [-1.0, 1.0] {
         o.push(add(even(&[ch + v(sx * 0.2, -0.85, 1.25), ch + v(sx * 1.45, -0.3, 1.05)], fp(0.27, 0.42)), 0.06)); // collarbone
     }
-    for j in 0..6 {
-        let p = pel + v(0.0, if j > 2 { 0.6 } else { 0.75 }, 0.6 + 0.65 * j as f64);
-        o.push(add(Sphere(p, fp(0.3, 0.46)), 0.1)); // spine knobs down the back
-    }
+    // spine knobs down the back, each half sunk: from behind, the first point of the body so far at that height
+    let body = |p: V3| {
+        o.iter().fold(1e3, |d, op| if op.cut { smax(d, -op.prim.at(p), op.k) } else { smin(d, op.prim.at(p), op.k) })
+    };
+    let knobs: Vec<V3> = (0..6)
+        .filter_map(|j| linspace(3.0, -1.0, 401).map(|y| pel + v(0.0, y, 0.6 + 0.65 * j as f64)).find(|&p| body(p) < 0.0))
+        .collect();
+    o.extend(knobs.into_iter().map(|p| add(Sphere(p, fp(0.3, 0.46)), 0.1)));
 
     // needle-thin neck and a gaunt, skull-like head: pointed chin, hollow temples, skin stretched tight
     let hc = ch + v(0.0, -0.9, 3.0);
@@ -215,11 +219,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let smoke = [ic + UP * 1.75, ic + v(0.5, -0.4, 3.2), ic + v(-0.4, -0.9, 4.6), oc + v(0.2, 0.3, -1.0)];
     o.push(add(even(&spline(&smoke, 4), fp(0.34, 0.47)), 0.1));
     o.push(add(Sphere(oc, 0.95), 0.2)); // body of the flame
-    let tongue = [v(0.0, 0.0, 0.6), v(0.35, 0.1, 1.5), v(-0.25, 0.0, 2.3), v(0.15, -0.1, 2.9)].map(|p| oc + p);
-    o.push(add(taper(&spline(&tongue, 3), 0.75, 0.3), 0.3)); // flickering tongue
-    for (dx, dz) in [(-0.8, 0.9), (0.85, 0.7)] {
-        o.push(add(Cone(oc + v(dx * 0.6, 0.0, 0.3), oc + v(dx, 0.0, dz + 0.6), 0.42, rf(0.2)), 0.2)); // side tongues
-    }
+    let tongue = [v(0.0, 0.0, 0.2), v(0.12, 0.05, 1.1), v(-0.2, 0.0, 2.05), v(0.3, -0.1, 3.0)].map(|p| oc + p);
+    o.push(add(taper(&spline(&tongue, 5), 0.9, fp(0.22, 0.45)), 0.2)); // drawn out into one curling tip; side tongues read as fingers
 
     let top = (hc[2] + 1.85).max(oc[2] + 3.1) - h;
     let solid = finish(cfg, DIAM, 15.0, 0.07, &o, Style::Earth, SEED)?;
