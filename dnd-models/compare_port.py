@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Compare a model ported to Rust with its Python original: same box, same volume, little volume in only one of them.
+"""Compare a model ported to Rust with its Python original: same box, same volume, little volume in only one of them,
+no place where the surfaces are far apart.
 
     python3 dnd-models/compare_port.py detailed.candy_jelly_bean_swarm [--rev origin/main] [--draft] [--fdm]
     python3 dnd-models/compare_port.py village.bakery:bakery
 
 Builds MODULE[:FUNCTION] (default function: build) from the working tree and from the revision --rev, which must still
 hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
-and lists the largest differences."""
+and lists the largest differences.
+
+One percent of the volume can hide a missing limb on a large base. The program therefore also lists the places where the
+surface of one is more than FAR mm from the surface of the other. They do not fail the comparison, because some ports
+differ on purpose (fur scattered by another routine): look at each of them."""
 import argparse
 import io
 import os
@@ -15,6 +20,8 @@ import sys
 import tarfile
 import tempfile
 
+FAR = 0.25  # mm
+POINTS = 400_000  # on each surface
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHILD = """import importlib, sys
 import numpy as np
@@ -35,6 +42,57 @@ def start(src, a, out):
     env = {**os.environ, "PYTHONPATH": src, "PYTHONDONTWRITEBYTECODE": "1"}
     return subprocess.Popen([sys.executable, "-c", CHILD, module, function or "build", out, "draft" if a.draft else "print",
                              str(int(a.fdm))], cwd=src, env=env, stdout=subprocess.DEVNULL)
+
+
+def sample(m, seed):
+    """POINTS random points on the surface of `m`, the triangle of each, and all triangles."""
+    import numpy as np
+    mesh = m.to_mesh()
+    tri = np.asarray(mesh.vert_properties)[:, :3].astype(float)[np.asarray(mesh.tri_verts)]
+    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    rng = np.random.default_rng(seed)
+    at = rng.choice(len(tri), POINTS, p=area / area.sum())
+    r, t = np.sqrt(rng.random((POINTS, 1))), rng.random((POINTS, 1))
+    return a[at] * (1 - r) + b[at] * r * (1 - t) + c[at] * r * t, at, tri
+
+
+def far_places(m, other):
+    """[(points, greatest distance, box)]: where the surface of `m` is more than FAR from the surface of `other`,
+    the places with the most points first."""
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    from trimesh.triangles import closest_point
+    points, _, _ = sample(m, 0)
+    near, at, tri = sample(other, 1)
+    tree = cKDTree(near)
+    dist, _ = tree.query(points, workers=-1)
+    points = points[dist > FAR]
+    if not len(points):
+        return []
+    # The distance to the nearest sample is too long where the samples are sparse: measure to the triangles near by.
+    dist = []
+    for part in np.array_split(points, len(points) // 20_000 + 1):
+        ids = tree.query(part, k=12, workers=-1)[1]
+        on = closest_point(tri[at[ids.ravel()]], np.repeat(part, ids.shape[1], axis=0))
+        dist.append(np.linalg.norm(on.reshape(*ids.shape, 3) - part[:, None], axis=2).min(axis=1))
+    dist = np.concatenate(dist)
+    points, dist = points[dist > FAR], dist[dist > FAR]
+    if not len(points):
+        return []
+    cells, cell = np.unique(np.floor(points / 0.5).astype(int), axis=0, return_inverse=True)  # touching cells: one place
+    pairs = cKDTree(cells).query_pairs(1.0, p=np.inf, output_type="ndarray")
+    links = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(cells),) * 2)
+    place = connected_components(links, directed=False)[1][cell.ravel()]
+    found = [(int((place == i).sum()), dist[place == i].max(), (*points[place == i].min(0), *points[place == i].max(0)))
+             for i in range(place.max() + 1)]
+    return sorted(found, reverse=True)
+
+
+def span(b):
+    return " ".join(f"{x:.1f}..{y:.1f}" for x, y in zip(b[:3], b[3:]))
 
 
 def main():
@@ -69,7 +127,12 @@ def main():
               f"largest box difference {box:.4f} mm, volume in only one of them {100 * diff:.3f} %")
         parts = [(q.volume(), where, q.bounding_box()) for where, m in only.items() for q in m.decompose()] if wrong else []
         for volume, where, b in sorted(parts, reverse=True)[:8]:  # where to look for the mistake
-            print(f"  only in the {where}: {volume:.2f} mm3 at " + " ".join(f"{x:.1f}..{y:.1f}" for x, y in zip(b[:3], b[3:])))
+            print(f"  only in the {where}: {volume:.2f} mm3 at {span(b)}")
+        for where, places in (("original", far_places(old, new)), ("port", far_places(new, old))):
+            for n, d, b in places[:5]:
+                print(f"  far apart, surface of the {where}: up to {d:.2f} mm at {span(b)} ({n} of {POINTS} points)")
+            if len(places) > 5:
+                print(f"  far apart, surface of the {where}: {len(places) - 5} smaller places")
     return int(bad)
 
 
