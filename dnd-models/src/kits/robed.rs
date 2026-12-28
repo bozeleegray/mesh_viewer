@@ -1,9 +1,9 @@
-//! Slender hand and hanging sleeve of the robed spirits (`detailed/rusalka.py`).
-use crate::geom::{linspace, v, M3, V3};
+//! Head, hair, slender hand and hanging sleeve of the robed spirits (`detailed/rusalka.py`).
+use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::human::Pchip;
 use crate::kits::limbs::limb;
 use crate::kits::monster::num::{arclen, gradient, Cells};
-use crate::sdf::{add, smax, Cone, Ellipsoid, Func, Op, Prim};
+use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Local, Op, Prim};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -68,4 +68,51 @@ pub fn sleeve(cfg: &Cfg, pts: &[V3], drop: &[f64], seed: f64) -> impl Prim + 'st
     let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), &p| (a.min(p), b.max(p)));
     let deepest = drop.iter().copied().fold(0.0, f64::max);
     Func(fn_, v(lo[0] - 1.9, lo[1] - 1.9, lo[2] - deepest - 0.4), hi + V3::splat(1.9))
+}
+
+/// Bare head in the frame l (-y forward, the cranium about 1.6 mm in radius): hollow cheeks, wide eyes with a pupil, lips.
+pub fn head_ops(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let mut ops = vec![
+        add(l.ball(v(0.0, 0.3, 0.45), v(1.5, 1.8, 1.6)), 0.0),
+        add(l.ball(v(0.0, -0.45, -0.55), v(1.2, 1.2, 1.5)), 0.4),
+        add(l.sphere(v(0.0, -1.12, -1.78), 0.42), 0.5),
+    ];
+    for s in [-1.0, 1.0] {
+        ops.push(add(l.ball(v(s * 0.78, -1.1, -0.45), v(0.4, 0.38, 0.3)), 0.3)); // cheekbone
+        ops.push(sub(l.ball(v(s * 0.88, -1.28, -1.15), v(0.3, 0.3, 0.42)), 0.4)); // sunken cheek
+        ops.push(sub(l.ball(v(s * 0.56, -1.72, 0.05), v(0.44, 0.42, 0.33)), 0.14));
+    }
+    ops.push(add(l.cone(v(0.0, -1.5, 0.25), v(0.0, -1.86, -0.52), 0.17, 0.23), 0.14));
+    ops.push(add(l.ball(v(0.0, -1.7, -0.62), v(0.34, 0.24, 0.15)), 0.1));
+    for s in [-1.0, 1.0] {
+        ops.push(add(l.sphere(v(s * 0.56, -1.22, 0.03), 0.34), 0.0));
+        ops.push(add(l.ell(v(s * 0.57, -1.4, 0.3), v(0.42, 0.24, 0.15), rot(0.0, s * 8.0, 0.0)), 0.06)); // upper lid
+        ops.push(add(l.ball(v(s * 0.57, -1.32, -0.27), v(0.36, 0.2, 0.14)), 0.1));
+        ops.push(sub(l.sphere(v(s * 0.54, -1.66, 0.02), cfg.pick(0.15, 0.17)), 0.02)); // pupil
+        // brow, raised at the inner end
+        ops.push(add(l.ell(v(s * 0.6, -1.5, 0.6), v(0.46, 0.2, 0.16), rot(0.0, -s * 12.0, 0.0)), 0.12));
+    }
+    ops.push(add(l.ball(v(0.0, -1.5, -1.03), v(0.42, 0.2, 0.12)), 0.08));
+    ops.push(add(l.ball(v(0.0, -1.46, -1.36), v(0.36, 0.22, 0.14)), 0.08));
+    ops.push(sub(l.ball(v(0.0, -1.72, -1.19), v(0.34, 0.3, cfg.pick(0.075, 0.09))), 0.04));
+    ops
+}
+
+/// Hair parted in the middle and combed down round that head, open over the face.
+pub fn hair_cap(cfg: &Cfg, l: &Local) -> impl Prim + 'static {
+    let (cfg, c, r) = (*cfg, l.c, l.r);
+    let fn_ = move |p: V3| {
+        let V3([x, y, z]) = r.inv(p - c);
+        let q = v(x / 1.92, (y - 0.42) / 2.1, (z - 0.42) / 1.95);
+        let side = q[0].abs();
+        let d = (q.len() + 1e-6 - 1.0) * 1.95;
+        let th = (q[1] + 0.15 * side).atan2(q[2] + 0.75); // strands leave the parting and run down and back
+        let d = d - cfg.pick(0.10, 0.08) * (cfg.pick(24.0, 15.0) * th + 1.2 * side).sin() * (side * 4.0).clamp(0.0, 1.0);
+        let d = d + cfg.pick(0.17, 0.2) * (-(x / 0.16).powi(2)).exp() * ((z - 0.4) * 2.0).clamp(0.0, 1.0);
+        // the face: hair opens from the parting in two swags down to the cheeks
+        let open = 1.62 - 0.82 * x.abs().powf(1.25);
+        let face = smax(z - open, y + 0.62 + 0.25 * (-z).clamp(0.0, 2.0), 0.25);
+        smax(d * 0.8, -face * 0.7, 0.2)
+    };
+    Func(fn_, c - V3::splat(2.6), c + V3::splat(2.6))
 }

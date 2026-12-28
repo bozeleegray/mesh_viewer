@@ -125,8 +125,13 @@ impl Prim for Blade {
 
 /// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.
 pub fn mushroom(cfg: &Cfg, base: V3, up: V3, s: f64) -> Vec<Op> {
-    let (u, cap) = (up.unit(), 0.9);
-    let (top, m, rf) = (base + u * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
+    mushroom_of(cfg, base, up, s, 0.9, 1.0)
+}
+
+/// `mushroom` with a cap of radius `cap` on a stem of length `stem`, both times s.
+pub fn mushroom_of(cfg: &Cfg, base: V3, up: V3, s: f64, cap: f64, stem: f64) -> Vec<Op> {
+    let u = up.unit();
+    let (top, m, rf) = (base + u * stem * s, basis(u, v(1.0, 0.0, 0.0)), |r: f64| cfg.r_feature(r * s));
     vec![
         add(Cone(base, top, rf(0.32), rf(0.26)), 0.05),
         add(Ellipsoid(top + u * 0.12 * s, v(cap, cap, (0.48 * cap).max(0.42)) * s, m), 0.1),
