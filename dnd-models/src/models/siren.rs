@@ -6,6 +6,7 @@ use crate::geom::{interp, linspace, rot, v, M3, V3};
 use crate::kits::limbs::limb;
 use crate::kits::monster::num::{interp3, sign, sorted};
 use crate::kits::monster::{parts, thunderbird};
+use crate::kits::sea::hand;
 use crate::kits::undead::spline;
 use crate::noise::Noise2;
 use crate::rng::Rng;
@@ -289,31 +290,6 @@ fn head(g: &mut Field, hc: V3, hm: M3, cfg: &Cfg) {
         ops.push(add(limb(&[p, p + hm * v(0.18 * f64::sin(a), -0.05, h)], &[0.4, cfg.pick(0.32, 0.4)], 2), 0.04));
     }
     g.apply_ops(&ops);
-}
-
-/// A hand: d along the fingers, palm the way the palm faces, thumb the side the thumb is on.
-fn hand(cfg: &Cfg, ops: &mut Vec<Op>, wrist: V3, d: V3, palm: V3, thumb: V3, curl: f64, spread: f64, s: f64) -> V3 {
-    let d = d.unit();
-    let palm = (palm - d * palm.dot(d)).unit();
-    let t = d.cross(palm);
-    let t = if t.dot(thumb) > 0.0 { t } else { -t };
-    let c = wrist + d * 0.75 * s;
-    ops.push(add(Ellipsoid(c, v(0.72, 0.42, 0.9) * s, M3([t, palm, d])), 0.2));
-    let r = cfg.r_feature(0.3);
-    let ls = if cfg.fdm { &[1.25, 1.45, 1.15][..] } else { &[1.25, 1.4, 1.3, 1.05] }; // room for a gap between thicker fingers
-    for (i, l_) in ls.iter().enumerate() {
-        let k = 0.6 - 1.2 * i as f64 / (ls.len() as f64 - 1.0);
-        let a = c + (d * 0.55 + t * k) * s;
-        let b = a + (d * *l_ * 0.55 + t * k * 0.5 * spread + palm * curl * 0.35) * s;
-        let e = b + (d * *l_ * 0.5 * (1.0 - 0.5 * curl) + t * k * 0.45 * spread + palm * curl * 0.7) * s;
-        ops.push(add(limb(&[a, b, e], &[r * 1.05, r, r * 0.95], 4), 0.06));
-    }
-    let a = c + (t * 0.45 - d * 0.4) * s;
-    ops.push(add(
-        limb(&[a, a + (t * 0.6 + d * 0.45 + palm * 0.3) * s, a + (t * 0.75 + d * 1.0 + palm * 0.6) * s], &[r * 1.15, r * 1.05, r], 4),
-        0.08,
-    ));
-    c
 }
 
 /// Chelys lyre; M columns: across, toward the listener, up.

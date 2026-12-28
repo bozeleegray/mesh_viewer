@@ -11,15 +11,6 @@ from detailkit.config import fdm_pick
 from village.vkit import U, cyl
 
 
-def _pits(x0, x1, y0, y1, z, rng, density=0.35):
-    """Packed-earth texture: shallow round pits scattered over a horizontal surface at height z."""
-    r0, r1 = fdm_pick((0.35, 0.6), (0.6, 0.85))
-    dep = fdm_pick(0.3, 0.45)
-    n = int((x1 - x0) * (y1 - y0) * density / 4.0)
-    pts = rng.uniform((x0 + 1, y0 + 1), (x1 - 1, y1 - 1), (n, 2))
-    return U([cyl(x, y, z - dep, rng.uniform(r0, r1), dep + 1, 12) for x, y in pts])
-
-
 def jp_farmhouse():
     return rustmodel.pieces("jp_farmhouse")
 

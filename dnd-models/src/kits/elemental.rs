@@ -147,10 +147,17 @@ pub fn seg_frame(a: V3, b: V3, hint: V3) -> M3 {
 
 /// Flat ribbon along the curve through pts: half width w.0 to w.1, half thickness t.0 to t.1 along `hint`.
 pub fn ribbon_ops(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64) -> Vec<Op> {
+    ribbon_ease(cfg, pts, w, t, hint, n, k, 1.0)
+}
+
+/// `ribbon_ops` with the taper eased: the width and thickness fall as (1 - s) to the power `ease`
+/// (`ease` of `ribbon_ops` in `detailed/elemental.py`).
+#[allow(clippy::too_many_arguments)]
+pub fn ribbon_ease(cfg: &Cfg, pts: &[V3], w: (f64, f64), t: (f64, f64), hint: V3, n: usize, k: f64, ease: f64) -> Vec<Op> {
     let c = catmull(pts, n);
     let m = c.len() - 1;
     let part = |i: usize| {
-        let f = 1.0 - (i as f64 + 0.5) / m as f64;
+        let f = (1.0 - (i as f64 + 0.5) / m as f64).powf(ease);
         let wide = w.1 + (w.0 - w.1) * f;
         let thick = (t.1 + (t.0 - t.1) * f).max(cfg.min_feature() / 2.0 + 0.05);
         let (a, b) = (c[i], c[i + 1]);

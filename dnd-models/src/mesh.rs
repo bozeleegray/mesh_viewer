@@ -1,5 +1,6 @@
 //! Field to solid: marching cubes whose loops are traced over the cube faces. Both cubes at a face decide an ambiguous
 //! one from the same four values, so the surface is always closed.
+use crate::geom::V3;
 use crate::sdf::{Field, FAR};
 use crate::{Manifold, Result};
 use std::collections::HashMap;
@@ -131,6 +132,12 @@ impl Field {
         let big: Vec<Manifold> = parts.into_iter().filter(|p| p.volume() > 20.0 * self.h.powi(3)).collect();
         Ok(if big.is_empty() { m } else { Manifold::batch_union(&big) })
     }
+}
+
+/// The corners of a solid's mesh, in the order manifold3d gives them in Python too.
+pub fn corners(m: &Manifold) -> Vec<V3> {
+    let (props, np, _) = m.to_mesh_f32();
+    props.chunks(np).map(|p| V3([0, 1, 2].map(|a| f64::from(p[a])))).collect()
 }
 
 /// The largest of the separate pieces of a solid.
