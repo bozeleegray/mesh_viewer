@@ -204,6 +204,7 @@ def plain_args(tree):
         fn = n.value if isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and isinstance(n.targets[0], ast.Name) else n if isinstance(n, ast.FunctionDef) else None
         if fn is None or not fn.args.vararg or fn.args.args or fn.args.kwonlyargs or fn.args.kwarg: continue
         p = fn.args.vararg.arg
+        if fn is not n and re.fullmatch(rf"np\.(as)?array\({p}(, float|, dtype=float)?\)", ast.unparse(fn.body)): continue  # `Tr.points`
         names.add(n.targets[0].id if fn is not n else n.name)
         if fn is n and len(n.body) == 1 and ast.unparse(n.body[0]) in (f"return np.array({p}, float)", f"return np.array({p}, dtype=float)"): points.add(n.name)
         fn.args.args, fn.args.vararg = [ast.copy_location(ast.arg(p), fn)], None
