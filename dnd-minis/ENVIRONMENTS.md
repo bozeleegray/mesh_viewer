@@ -1599,6 +1599,7 @@ Figures tagged `any` are listed once, at the end.
 | Hedge Witch | `hedge_witch` | npc | M | assigned |
 | Leech Collector | `leech_collector` | npc | M | assigned |
 | Moonshiner | `moonshiner` | npc | S | assigned |
+| Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 
 ## temple
 
@@ -1658,6 +1659,7 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |

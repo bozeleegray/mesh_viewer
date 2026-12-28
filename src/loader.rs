@@ -194,6 +194,22 @@ impl Loader {
         self.pending = Some(path.to_path_buf());
     }
 
+    /// Makes `path` the model on the screen, where `shown` is now: loads it unless it is shown or on its way, and
+    /// drops a pending request for another model. Returns true if a request was dropped without a new one.
+    pub fn show(&mut self, path: &Path, shown: Option<&Path>) -> bool {
+        if self.pending.as_deref().or(shown) == Some(path) {
+            return false;
+        }
+        if shown != Some(path) {
+            self.request(path);
+            return false;
+        }
+        self.latest += 1; // `poll` ignores the result if the load has already started
+        *self.shared.request.lock().unwrap() = None;
+        self.pending = None;
+        true
+    }
+
     /// Returns the result of the newest request once it is ready.
     pub fn poll(&mut self) -> Option<(PathBuf, Result<LoadedModel>)> {
         let mut out = None;
@@ -210,6 +226,35 @@ impl Loader {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn going_back_drops_the_pending_model() {
+        let missing = |name: &str| std::env::temp_dir().join(format!("mesh_viewer_missing_{}_{name}.stl", std::process::id()));
+        let (a, b, c) = (missing("a"), missing("b"), missing("c"));
+        let mut loader = Loader::new();
+        assert!(!loader.show(&b, Some(&a)));
+        assert_eq!(loader.pending.as_ref(), Some(&b));
+        let id = loader.latest;
+        assert!(!loader.show(&b, Some(&a)));
+        assert_eq!(loader.latest, id, "a model on its way is not requested again");
+        assert!(loader.show(&a, Some(&a)), "back to the model on the screen");
+        assert_eq!(loader.pending, None);
+        assert!(!loader.show(&a, Some(&a)));
+
+        // The worker answers in order, so the result for b, if there is one, comes before that for c.
+        assert!(!loader.show(&c, Some(&a)));
+        let start = Instant::now();
+        let (path, result) = loop {
+            if let Some(r) = loader.poll() {
+                break r;
+            }
+            assert!(start.elapsed() < Duration::from_secs(10), "no answer");
+            std::thread::sleep(Duration::from_millis(2));
+        };
+        assert_eq!(path, c);
+        assert!(result.is_err());
+        assert!(loader.poll().is_none());
+    }
 
     #[test]
     fn pieces_stand_side_by_side() {

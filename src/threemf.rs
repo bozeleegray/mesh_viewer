@@ -4,6 +4,7 @@
 //! * core spec meshes, components and build items with transforms
 //! * colours (including alpha / transparency) from <basematerials displaycolor="#RRGGBBAA">
 //!   and the Materials extension <m:colorgroup><m:color color="#RRGGBBAA">
+//! * the unit of each model part, converted to millimeters
 //! * Production extension multi-file packages (p:path), as written by Bambu Studio,
 //!   OrcaSlicer and others
 //!
@@ -184,6 +185,13 @@ fn emit_object(
 fn parse_model(xml: &str) -> Result<ModelFile> {
     let doc = roxmltree::Document::parse(xml)?;
     let mut mf = ModelFile::default();
+    // Lengths become millimeters here, part by part: a unit holds for the model element it is written in.
+    let scale = unit_mm(attr(doc.root_element(), "unit").as_deref());
+    let transform = |n| {
+        let mut t = attr(n, "transform").and_then(|t| Transform::parse(&t)).unwrap_or(Transform::IDENTITY);
+        t.m[3] = t.m[3].map(|v| v * scale);
+        t
+    };
 
     for node in doc.descendants().filter(|n| n.is_element()) {
         match node.tag_name().name() {
@@ -232,7 +240,7 @@ fn parse_model(xml: &str) -> Result<ModelFile> {
                 };
                 for child in node.children().filter(|n| n.is_element()) {
                     match child.tag_name().name() {
-                        "mesh" => obj.mesh = Some(parse_mesh(child)),
+                        "mesh" => obj.mesh = Some(parse_mesh(child, scale)),
                         "components" => {
                             for comp in child
                                 .children()
@@ -241,9 +249,7 @@ fn parse_model(xml: &str) -> Result<ModelFile> {
                                 if let Some(objectid) = attr_parse::<u32>(comp, "objectid") {
                                     obj.components.push(Component {
                                         objectid,
-                                        transform: attr(comp, "transform")
-                                            .and_then(|t| Transform::parse(&t))
-                                            .unwrap_or(Transform::IDENTITY),
+                                        transform: transform(comp),
                                         path: attr(comp, "path"),
                                     });
                                 }
@@ -265,9 +271,7 @@ fn parse_model(xml: &str) -> Result<ModelFile> {
                 if let Some(objectid) = attr_parse::<u32>(node, "objectid") {
                     mf.build.push(BuildItem {
                         objectid,
-                        transform: attr(node, "transform")
-                            .and_then(|t| Transform::parse(&t))
-                            .unwrap_or(Transform::IDENTITY),
+                        transform: transform(node),
                         path: attr(node, "path"),
                     });
                 }
@@ -278,7 +282,23 @@ fn parse_model(xml: &str) -> Result<ModelFile> {
     Ok(mf)
 }
 
-fn parse_mesh(mesh: roxmltree::Node) -> MeshData {
+/// Millimeters in one unit of a model part. Without a unit it is in millimeters.
+fn unit_mm(unit: Option<&str>) -> f64 {
+    match unit.map(str::trim) {
+        Some("micron") => 0.001,
+        Some("centimeter") => 10.0,
+        Some("inch") => 25.4,
+        Some("foot") => 304.8,
+        Some("meter") => 1000.0,
+        None | Some("millimeter") => 1.0,
+        Some(other) => {
+            eprintln!("warning: unknown unit '{other}', read as millimeters");
+            1.0
+        }
+    }
+}
+
+fn parse_mesh(mesh: roxmltree::Node, scale: f64) -> MeshData {
     let mut vertices = Vec::new();
     let mut triangles = Vec::new();
     for n in mesh.descendants().filter(|n| n.is_element()) {
@@ -287,7 +307,7 @@ fn parse_mesh(mesh: roxmltree::Node) -> MeshData {
                 let x = attr_parse::<f64>(n, "x").unwrap_or(0.0);
                 let y = attr_parse::<f64>(n, "y").unwrap_or(0.0);
                 let z = attr_parse::<f64>(n, "z").unwrap_or(0.0);
-                vertices.push([x, y, z]);
+                vertices.push([x * scale, y * scale, z * scale]);
             }
             "triangle" => {
                 if let (Some(v1), Some(v2), Some(v3)) = (
@@ -351,5 +371,73 @@ fn parse_color(s: &str) -> Option<[u8; 4]> {
         6 => Some([h(0)?, h(2)?, h(4)?, 255]),
         8 => Some([h(0)?, h(2)?, h(4)?, h(6)?]),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod unit_tests {
+    use super::*;
+    use std::io::Write;
+
+    /// Loads a package of the given (path, xml) parts and returns the lowest and highest corner.
+    fn bounds(name: &str, parts: &[(&str, String)]) -> ([f32; 3], [f32; 3]) {
+        let path = std::env::temp_dir().join(format!("mesh_viewer_test_{}_{name}.3mf", std::process::id()));
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        for (part, xml) in parts {
+            zip.start_file(*part, zip::write::FileOptions::default()).unwrap();
+            zip.write_all(xml.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let scene = load(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
+        for p in scene.parts.iter().flat_map(|p| &p.positions) {
+            for i in 0..3 {
+                lo[i] = lo[i].min(p[i]);
+                hi[i] = hi[i].max(p[i]);
+            }
+        }
+        (lo, hi)
+    }
+
+    fn close(a: [f32; 3], b: [f64; 3]) -> bool {
+        (0..3).all(|i| (a[i] as f64 - b[i]).abs() <= 1e-5 * b[i].abs().max(1e-3))
+    }
+
+    const MESH: &str = r#"<object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="2" z="3"/></vertices>
+        <triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object>"#;
+
+    #[test]
+    fn every_unit_becomes_millimeters() {
+        // Object 2 moves the mesh by 1 along x; the build item doubles that and moves it by 10 along z.
+        let model = |unit: &str| {
+            format!(
+                r#"<model {unit}><resources>{MESH}<object id="2"><components><component objectid="1" transform="1 0 0 0 1 0 0 0 1 1 0 0"/></components></object></resources>
+                <build><item objectid="2" transform="2 0 0 0 2 0 0 0 2 0 0 10"/></build></model>"#
+            )
+        };
+        let units = [
+            ("", 1.0),
+            (r#"unit="micron""#, 0.001),
+            (r#"unit="millimeter""#, 1.0),
+            (r#"unit="centimeter""#, 10.0),
+            (r#"unit="inch""#, 25.4),
+            (r#"unit="foot""#, 304.8),
+            (r#"unit="meter""#, 1000.0),
+        ];
+        for (unit, mm) in units {
+            let (lo, hi) = bounds("unit", &[("3D/3dmodel.model", model(unit))]);
+            assert!(close(lo, [2.0 * mm, 0.0, 10.0 * mm]), "{unit}: {lo:?}");
+            assert!(close(hi, [4.0 * mm, 4.0 * mm, 16.0 * mm]), "{unit}: {hi:?}");
+        }
+    }
+
+    /// The object is in inches, the part that places it in centimeters.
+    #[test]
+    fn each_part_has_its_own_unit() {
+        let root = r#"<model unit="centimeter" xmlns:p="p"><resources/><build><item objectid="1" p:path="/3D/b.model" transform="1 0 0 0 1 0 0 0 1 1 0 0"/></build></model>"#;
+        let part = format!(r#"<model unit="inch"><resources>{MESH}</resources></model>"#);
+        let (lo, hi) = bounds("parts", &[("3D/3dmodel.model", root.to_string()), ("3D/b.model", part)]);
+        assert!(close(lo, [10.0, 0.0, 0.0]) && close(hi, [35.4, 50.8, 76.2]), "{lo:?} {hi:?}");
     }
 }

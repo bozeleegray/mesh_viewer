@@ -617,6 +617,17 @@ fn raise(have: &BTreeMap<String, u32>, wanted: impl IntoIterator<Item = (String,
     max.into_iter().filter(|(id, n)| have.get(id).copied().unwrap_or(0) < *n).collect()
 }
 
+/// The files the user imported (`import.rs`); the catalog file as delivered has no such list.
+fn imported_files(db: &Connection) -> Result<BTreeSet<String>> {
+    let listed: bool = db.query_row("SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'imported')", [], |r| r.get(0))?;
+    if !listed {
+        return Ok(BTreeSet::new());
+    }
+    let mut stmt = db.prepare("SELECT path FROM imported")?;
+    let paths = stmt.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(paths)
+}
+
 fn load_items(db: &Connection) -> Result<Vec<Item>> {
     let mut stmt = db.prepare(
         "SELECT id, script, key, name, kind, size, base_mm, height_mm, grid_w, grid_h, source, preview, description,
@@ -662,22 +673,25 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
     })?;
     let mut items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
     let mut shared = BTreeMap::new(); // files that serve many items
+    let imported = imported_files(db)?;
     for it in items.iter_mut().filter(|it| matches!(it.script.as_str(), "detail" | "village" | "heroes" | "catalog")) {
         let key = crate::figures::model_key(&it.script, &it.key);
         if !dnd_models::has(&key) {
             continue;
         }
-        // An imported file may hold a Python version of a figure that also exists in Rust: the file decides.
+        // A file the user imported may hold a Python version of a figure that also exists in Rust: the file decides.
+        let mut own = imported.contains(&it.source);
         let read = |path: &str| String::from_utf8_lossy(&read_file(db, path).unwrap_or_default()).into_owned();
         let source = match dnd_models::heroes::find(&it.key).filter(|_| it.script == "heroes") {
             Some((_, class)) => {
                 let class = format!("dnd-minis/src/heroes/classes/{}.py", class.key);
+                own |= imported.contains(&class);
                 [it.source.clone(), class].map(|p| shared.entry(p).or_insert_with_key(|p| read(p)).clone()).concat()
             }
             None if it.script == "catalog" => shared.entry(it.source.clone()).or_insert_with_key(|p| read(p)).clone(),
             None => read(&it.source),
         };
-        it.model = crate::figures::color(&it.script, &it.key, &source).map(|color| (key, color));
+        it.model = crate::figures::color(&it.script, &it.key, &source, own).map(|color| (key, color));
     }
     Ok(items)
 }
@@ -744,6 +758,8 @@ mod tests {
                 None => panic!("{} has no picture", it.id),
             }
             assert!(it.script != "catalog" || it.model.is_some(), "{} is not drawn by this program", it.id);
+            let ported = it.script != "maps" && dnd_models::has(&crate::figures::model_key(&it.script, &it.key));
+            assert_eq!(it.model.is_some(), ported, "{}: a model of this program needs no Python", it.id);
         }
         let sources = read_files(&db, "source").unwrap();
         assert!(sources.iter().any(|(p, _)| p == "dnd-minis/src/build_detail.py"));

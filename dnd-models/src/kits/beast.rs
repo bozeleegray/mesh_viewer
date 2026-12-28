@@ -27,7 +27,7 @@ pub fn paw_ops(c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, pads: bool, 
     }
     if front {
         // dewclaw on the inner side, above the paw
-        body.push(add(Sphere(p(-side * 0.78, -0.35, 1.45), 0.3 * s), 0.15 * s));
+        body.push(add(Sphere(p(side * 0.78, -0.35, 1.45), 0.3 * s), 0.15 * s));
     }
     if pads {
         // metacarpal pad and four digital pads on the sole (visible on a raised paw)

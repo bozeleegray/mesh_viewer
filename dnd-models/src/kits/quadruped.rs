@@ -91,7 +91,7 @@ pub fn wolf_paw(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, 
     }
     det.extend([-0.31, 0.0, 0.31].map(|x| sub(Cone(p(x, 0.58, 0.85), p(x, 1.2, 0.5), 0.07 * s, 0.07 * s), 0.06 * s))); // clefts
     if front {
-        let x = -side * 0.6;
+        let x = side * 0.6;
         body.push(add(Sphere(p(x, -0.45, 1.3), 0.22 * s), 0.12 * s));
         det.push(claw(p(x * 1.05, -0.35, 1.25), p(x * 1.12, -0.1, 0.95), 0.13, 0.1));
     }
@@ -112,4 +112,34 @@ pub fn hoof(c: V3, fwd: V3, r: f64) -> [Op; 3] {
         add(Ellipsoid(c + up(0.3 * r) + f * 0.1 * r, v(1.15, 1.2, 0.32) * r, M3::ID), 0.15),
         add(Ellipsoid(top - up(0.05), v(0.92, 0.92, 0.25) * r, M3::ID), 0.12),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::{beast, fur, monster, wolf};
+
+    /// The left paw stands at x > 0 when the figure faces -y, so its inner side is toward -x. A raised paw that points
+    /// down with its sole to the rear keeps the same inner side.
+    #[test]
+    fn dewclaw_on_the_inner_side() {
+        let cfg = &Cfg::default();
+        for (f, u) in [(v(0.0, -1.0, 0.0), v(0.0, 0.0, 1.0)), (v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34))] {
+            for side in [-1.0, 1.0] {
+                let o = V3::default();
+                let bodies = [
+                    ("quadruped", wolf_paw(cfg, o, f, u, 1.0, true, side, false).0),
+                    ("wolf", wolf::paw_ops(cfg, o, f, u, 1.0, true, side, false).0),
+                    ("fur", fur::paw_ops(cfg, o, f, u, 1.0, true, side, false, 1.0).0),
+                    ("beast", beast::paw_ops(o, f, u, 1.0, true, side, false, 1.0).0),
+                    ("monster::wolf", monster::wolf::paw_ops(cfg, o, f, u, 1.0, true, side, false).into_iter().next().unwrap()),
+                    ("monster::canine", monster::canine::paw_ops(cfg, o, f, u, 1.0, true, side, false, 1.0).into_iter().next().unwrap()),
+                ];
+                for (kit, body) in bodies {
+                    let (lo, hi) = body.last().unwrap().prim.bbox(); // the dewclaw is the last part of the body
+                    assert!((lo[0] + hi[0]) * side < -0.5, "{kit}: dewclaw of side {side} at x {}", (lo[0] + hi[0]) / 2.0);
+                }
+            }
+        }
+    }
 }
