@@ -1995,6 +1995,7 @@ Figures tagged `any` are listed once, at the end.
 | Knight | `knight` | npc | M | assigned |
 | Lamplighter | `lamplighter` | npc | M | assigned |
 | Librarian | `librarian` | npc | M | assigned |
+| Magistrate | `magistrate` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
 | Merchant | `merchant` | npc | M | assigned |

@@ -249,6 +249,7 @@ ENVIRONMENTS = {
     "sauna_keeper": ("assigned", ["arctic"]),
     "village_chaplain": ("assigned", ["urban", "temple"]),
     "bishop": ("assigned", ["urban", "temple"]),
+    "magistrate": ("assigned", ["urban"]),
     "bell_ringer": ("assigned", ["urban"]),
     "retired_sailor": ("assigned", ["coast", "urban"]),
     "stonemason": ("assigned", ["mountain"]),
