@@ -65,6 +65,7 @@ pub mod quadruped;
 pub mod rat;
 pub mod robed;
 pub mod satyr;
+pub mod scimitar;
 pub mod sculpt;
 pub mod sea;
 pub mod serpent;
