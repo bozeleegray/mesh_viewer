@@ -488,8 +488,8 @@ impl App {
         if let Some(p) = self.path_at(idx) {
             self.select_single(&p);
             self.scroll_to_cursor = true;
-            if self.model.as_ref().map(|m| m.path != p).unwrap_or(true) {
-                self.loader.request(&p);
+            if self.loader.show(&p, self.model.as_ref().map(|m| m.path.as_path())) {
+                self.keep_camera = false; // was meant for the dropped model
             }
         }
     }
@@ -684,11 +684,12 @@ impl App {
             Action::RenameTag(old, new) => {
                 if let Some(lib) = &mut self.library {
                     match lib.rename_tag(&old, &new) {
-                        Ok(()) => {
+                        Ok(Some(new)) => {
                             if self.filter.tags.remove(&old) {
-                                self.filter.tags.insert(new.trim().trim_start_matches('#').to_string());
+                                self.filter.tags.insert(new);
                             }
                         }
+                        Ok(None) => {}
                         Err(e) => self.error(format!("{e:#}")),
                     }
                 }

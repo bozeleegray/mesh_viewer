@@ -291,11 +291,7 @@ impl Library {
     /// Cleans up a typed tag and reuses the spelling of an existing tag that
     /// differs only in case, so "Bracket" and "bracket" do not both appear.
     fn normalize_tag(&self, tag: &str) -> Option<String> {
-        let tag = tag.split_whitespace().collect::<Vec<_>>().join(" ");
-        let tag = tag.trim_start_matches('#').trim().to_string();
-        if tag.is_empty() {
-            return None;
-        }
+        let tag = clean_tag(tag)?;
         let lower = tag.to_lowercase();
         for set in self.tags.values() {
             if let Some(existing) = set.iter().find(|t| t.to_lowercase() == lower) {
@@ -345,12 +341,13 @@ impl Library {
         self.save_tags()
     }
 
-    /// Renames a tag on every file that carries it.
-    pub fn rename_tag(&mut self, old: &str, new: &str) -> Result<()> {
-        let new = new.split_whitespace().collect::<Vec<_>>().join(" ");
-        let new = new.trim_start_matches('#').trim().to_string();
-        if new.is_empty() || new == old {
-            return Ok(());
+    /// Renames a tag on every file that carries it. Returns the new tag as it is stored: in the spelling of an
+    /// existing tag, unless only the case of `old` changes. None: `new` is empty, and nothing was renamed.
+    pub fn rename_tag(&mut self, old: &str, new: &str) -> Result<Option<String>> {
+        let Some(new) = clean_tag(new) else { return Ok(None) };
+        let new = if new.to_lowercase() == old.to_lowercase() { new } else { self.normalize_tag(&new).unwrap_or(new) };
+        if new == old {
+            return Ok(Some(new));
         }
         for set in self.tags.values_mut() {
             if set.remove(old) {
@@ -358,7 +355,8 @@ impl Library {
             }
         }
         self.generation += 1;
-        self.save_tags()
+        self.save_tags()?;
+        Ok(Some(new))
     }
 
     fn load_tags(&mut self) {
@@ -541,6 +539,13 @@ fn scan_dir(root: &Path, dir: &Path, depth: usize, entries: &mut Vec<Entry>, fol
     }
 }
 
+/// A typed tag without extra spaces and the leading '#'. None if nothing is left.
+pub fn clean_tag(tag: &str) -> Option<String> {
+    let tag = tag.split_whitespace().collect::<Vec<_>>().join(" ");
+    let tag = tag.trim_start_matches('#').trim_start();
+    (!tag.is_empty()).then(|| tag.to_string())
+}
+
 pub fn format_size(bytes: u64) -> String {
     const UNITS: [&str; 4] = ["B", "KB", "MB", "GB"];
     let mut v = bytes as f64;
@@ -668,6 +673,33 @@ mod tests {
 
         let renamed = lib.rename(&dir.join("a.stl"), "alpha").unwrap();
         assert_eq!(renamed.file_name().unwrap(), "alpha.stl");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn renaming_tags() {
+        let dir = std::env::temp_dir().join(format!("mesh_viewer_rename_tag_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.stl"), b"x").unwrap();
+        std::fs::write(dir.join("b.stl"), b"x").unwrap();
+        let mut lib = Library::open(&dir).unwrap();
+        let (a, b) = (lib.root.join("a.stl"), lib.root.join("b.stl"));
+        lib.add_tag(&[a], "PETG").unwrap();
+        lib.add_tag(&[b], "new").unwrap();
+        let counts = |lib: &Library| lib.tag_counts().into_iter().map(|(t, n)| format!("{t} {n}")).collect::<Vec<_>>();
+
+        for empty in ["", "  ", "#", " # "] {
+            assert_eq!(lib.rename_tag("new", empty).unwrap(), None);
+        }
+        assert_eq!(counts(&lib), ["new 1", "PETG 1"]);
+        assert_eq!(lib.rename_tag("new", " #big  boss ").unwrap().as_deref(), Some("big boss"));
+        assert_eq!(counts(&lib), ["big boss 1", "PETG 1"]);
+        assert_eq!(lib.rename_tag("big boss", "petg").unwrap().as_deref(), Some("PETG"), "the existing spelling");
+        assert_eq!(counts(&lib), ["PETG 2"]);
+        assert_eq!(lib.rename_tag("PETG", "Petg").unwrap().as_deref(), Some("Petg"), "only the case changes");
+        assert_eq!(counts(&lib), ["Petg 2"]);
+        assert_eq!(counts(&Library::open(&dir).unwrap()), ["Petg 2"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

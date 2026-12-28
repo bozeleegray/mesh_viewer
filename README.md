@@ -48,6 +48,7 @@ either side) and cached as PNG files in `~/Library/Caches/mesh_viewer/thumbs` (m
 The cache key is the file name, size and modification time, so moving or renaming a folder
 does not redraw its previews, and editing a model does. File → Clear cache
 deletes them all, and the pictures and models of catalog items (see below).
+Files not used for 90 days are deleted when the program starts.
 
 ## Tags
 
@@ -278,6 +279,6 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
     dnd-maps/            Python sources and previews of the battle maps
     samples/transparent_demo.3mf   clear blue box around an opaque red block
 
-`cargo test` runs the tests (library scan, filter, tags, move, rename; thumbnail drawing and cache keys; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
+`cargo test` runs the tests (library scan, filter, tags, move, rename; dropping an overtaken load; thumbnail drawing, cache keys and cleanup; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
 After `cargo build --release`, `DND_MODELS=$PWD/target/release/mesh_viewer MESH_VIEWER_PYTHON=<python> cargo test --release -- --ignored`
 also builds one item of each type.

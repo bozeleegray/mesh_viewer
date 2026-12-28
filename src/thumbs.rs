@@ -4,7 +4,8 @@
 //! rasterizer (iso view, flat shading, 2×2 supersampling), so thumbnails never
 //! compete with the window for the GPU. Results are cached as PNG files in the
 //! user's cache folder, keyed by file name, size and modification time, so a
-//! thumbnail is drawn once and survives moves and renames of the folder.
+//! thumbnail is drawn once and survives moves and renames of the folder. Files
+//! that no list has used for a while are removed when the program starts.
 
 use crate::loader::load_scene;
 use crate::model::Scene;
@@ -13,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 use three_d::egui;
 
 /// Thumbnail edge length in pixels.
@@ -22,10 +23,24 @@ pub const THUMB_PX: usize = 160;
 const SS: usize = 2;
 /// Bump when the drawing changes, so old cached images are not reused.
 const RENDER_VERSION: u32 = 1;
+/// Textures kept in memory (about 100 kB each).
+const KEEP: usize = 500;
+const DAY: Duration = Duration::from_secs(24 * 60 * 60);
+/// Cached images not used for this long are deleted.
+const KEEP_FILES: Duration = Duration::from_secs(90 * 24 * 60 * 60);
 
 pub enum Thumb {
     Ready(egui::TextureHandle),
     Failed,
+}
+
+/// A finished thumbnail.
+struct Made {
+    /// The cache key it was made for.
+    key: String,
+    thumb: Thumb,
+    /// The last frame that used it.
+    used: u64,
 }
 
 struct Job {
@@ -47,8 +62,8 @@ struct Shared {
 pub struct Thumbnails {
     shared: Arc<Shared>,
     results: Receiver<(PathBuf, String, Result<Vec<u8>>)>,
-    /// Finished thumbnails, with the key they were made for.
-    map: HashMap<PathBuf, (String, Thumb)>,
+    map: HashMap<PathBuf, Made>,
+    frame: u64,
     cache_dir: Option<PathBuf>,
 }
 
@@ -59,6 +74,9 @@ impl Thumbnails {
         let cache_dir = cache_dir();
         if let Some(dir) = &cache_dir {
             let _ = std::fs::create_dir_all(dir);
+            let dir = dir.clone();
+            let clean = move || remove_unused_files(&dir, SystemTime::now());
+            std::thread::Builder::new().name("thumbnail-cleanup".into()).spawn(clean).expect("cannot start cleanup thread");
         }
         let workers = std::thread::available_parallelism().map(|n| n.get() / 2).unwrap_or(2).clamp(1, 4);
         for i in 0..workers {
@@ -87,11 +105,13 @@ impl Thumbnails {
                 })
                 .expect("cannot start thumbnail thread");
         }
-        Thumbnails { shared, results: rx, map: HashMap::new(), cache_dir }
+        Thumbnails { shared, results: rx, map: HashMap::new(), frame: 0, cache_dir }
     }
 
-    pub fn get(&self, path: &Path) -> Option<&Thumb> {
-        self.map.get(path).map(|(_, t)| t)
+    pub fn get(&mut self, path: &Path) -> Option<&Thumb> {
+        let made = self.map.get_mut(path)?;
+        made.used = self.frame;
+        Some(&made.thumb)
     }
 
     /// Sets the files that need thumbnails, most urgent first. Replaces the
@@ -101,7 +121,10 @@ impl Thumbnails {
         st.queue.clear();
         for (path, size, modified) in files {
             let key = cache_key(path, *size, *modified);
-            let done = self.map.get(path).map(|(k, _)| *k == key).unwrap_or(false);
+            let done = self.map.get_mut(path).is_some_and(|made| {
+                made.used = self.frame;
+                made.key == key
+            });
             if !done && !st.in_flight.contains(path) {
                 st.queue.push(Job { path: path.clone(), key });
             }
@@ -111,8 +134,10 @@ impl Thumbnails {
         }
     }
 
-    /// Turns finished images into textures. Returns true if any arrived.
+    /// Call once per frame before drawing: turns finished images into textures and drops those not used for longest.
+    /// Returns true if any arrived.
     pub fn poll(&mut self, ctx: &egui::Context) -> bool {
+        self.frame += 1;
         let mut any = false;
         while let Ok((path, key, result)) = self.results.try_recv() {
             self.shared.state.lock().unwrap().in_flight.remove(&path);
@@ -130,9 +155,10 @@ impl Thumbnails {
                     Thumb::Failed
                 }
             };
-            self.map.insert(path, (key, thumb));
+            self.map.insert(path, Made { key, thumb, used: self.frame });
             any = true;
         }
+        forget_unused(&mut self.map, KEEP, self.frame);
         any
     }
 
@@ -154,6 +180,40 @@ impl Thumbnails {
             }
         }
         Ok(n)
+    }
+}
+
+/// Keeps the `keep` most recently used thumbnails, and any that the last frames used.
+fn forget_unused(map: &mut HashMap<PathBuf, Made>, keep: usize, now: u64) {
+    if map.len() > keep {
+        let mut used: Vec<u64> = map.values().map(|m| m.used).collect();
+        used.sort_unstable_by(|a, b| b.cmp(a));
+        let limit = used[keep];
+        map.retain(|_, m| m.used > limit || m.used + 2 >= now);
+    }
+}
+
+/// How long ago the file was written or marked as used. None if that is unknown or in the future.
+fn unused_for(meta: &std::fs::Metadata, now: SystemTime) -> Option<Duration> {
+    now.duration_since(meta.modified().ok()?).ok()
+}
+
+/// Deletes cached images, and rests of interrupted writes, that were not used for `KEEP_FILES`.
+fn remove_unused_files(dir: &Path, now: SystemTime) {
+    for item in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = item.file_name().to_string_lossy().into_owned();
+        let ours = name.ends_with(".png") || name.ends_with(".png.tmp");
+        if ours && item.metadata().is_ok_and(|m| unused_for(&m, now).is_some_and(|t| t > KEEP_FILES)) {
+            let _ = std::fs::remove_file(item.path());
+        }
+    }
+}
+
+/// Notes that a cached image is in use, at most once a day. The modification time serves as the note, because many
+/// systems do not keep access times.
+fn mark_used(path: &Path, now: SystemTime) {
+    if std::fs::metadata(path).is_ok_and(|m| unused_for(&m, now).is_some_and(|t| t > DAY)) {
+        let _ = std::fs::File::options().write(true).open(path).and_then(|f| f.set_modified(now));
     }
 }
 
@@ -197,6 +257,7 @@ fn cache_key(path: &Path, size: u64, modified: Option<SystemTime>) -> String {
 fn make_thumbnail(path: &Path, cache: Option<&Path>) -> Result<Vec<u8>> {
     if let Some(c) = cache {
         if let Ok(rgba) = read_png(c) {
+            mark_used(c, SystemTime::now());
             return Ok(rgba);
         }
     }
@@ -424,6 +485,44 @@ mod tests {
         assert_eq!(alpha(0, 0), 0, "corner is background");
         let covered = (0..64 * 64).filter(|i| img[i * 4 + 3] > 0).count();
         assert!(covered > 64 * 64 / 3, "cube fills the frame: {covered}");
+    }
+
+    #[test]
+    fn forgets_the_oldest_thumbnails() {
+        let made = |used| Made { key: String::new(), thumb: Thumb::Failed, used };
+        let mut map: HashMap<PathBuf, Made> = (0..10).map(|i| (PathBuf::from(i.to_string()), made(i))).collect();
+        forget_unused(&mut map, 10, 100);
+        assert_eq!(map.len(), 10);
+        forget_unused(&mut map, 4, 100);
+        let mut left: Vec<u64> = map.values().map(|m| m.used).collect();
+        left.sort_unstable();
+        assert_eq!(left, [6, 7, 8, 9]);
+        map.values_mut().for_each(|m| m.used = 99);
+        forget_unused(&mut map, 1, 100);
+        assert_eq!(map.len(), 4, "what is on the screen stays");
+    }
+
+    #[test]
+    fn removes_unused_files() {
+        let dir = std::env::temp_dir().join(format!("mesh_viewer_thumbs_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let now = SystemTime::now();
+        let write = |name: &str, age: Duration| {
+            let f = std::fs::File::create(dir.join(name)).unwrap();
+            f.set_modified(now - age).unwrap();
+        };
+        write("old.png", KEEP_FILES + DAY);
+        write("old.png.tmp", KEEP_FILES + DAY);
+        write("old.txt", KEEP_FILES + DAY);
+        write("used.png", KEEP_FILES + DAY);
+        write("recent.png", KEEP_FILES - DAY);
+        mark_used(&dir.join("used.png"), now);
+        remove_unused_files(&dir, now);
+        let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        left.sort();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(left, ["old.txt", "recent.png", "used.png"]);
     }
 
     #[test]
