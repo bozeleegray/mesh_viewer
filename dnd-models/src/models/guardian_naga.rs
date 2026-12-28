@@ -5,7 +5,8 @@ use crate::kits::common::{arange, arclen};
 use crate::kits::human::Pchip;
 use crate::kits::limbs::{FlatCone, limb};
 use crate::kits::monster::num::Cells;
-use crate::kits::monster::yokai::{self, Cubic, SKEW, axes, lay};
+use crate::kits::monster::num::Cubic;
+use crate::kits::monster::yokai::{self, SKEW, axes, lay};
 use crate::mesh::largest;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Prim, Ring, Sphere, smax, smin};
@@ -84,9 +85,9 @@ impl Serpent {
         for e in x.windows(2) {
             u.push(u[u.len() - 1] + (e[1] - e[0]).len().powf(0.7));
         }
-        let line = Cubic::through(u.clone(), &x);
+        let line = Cubic::new(&u, &x);
         let q: Vec<f64> = linspace(0.0, u[u.len() - 1], 6000).collect();
-        let along = arclen(&q.iter().map(|&q| line.at(q).0).collect::<Vec<_>>());
+        let along = arclen(&q.iter().map(|&q| line.at(q)).collect::<Vec<_>>());
         let len = along[along.len() - 1];
         let s: Vec<f64> = arange(0.0, len, step).collect();
         let girth = Pchip::new(u.clone(), p.iter().map(|p| p.1).collect());
@@ -94,7 +95,7 @@ impl Serpent {
         let (mut c, mut m, mut r) = (Vec::new(), Vec::new(), Vec::new());
         for &s in &s {
             let q = interp(s, &along, &q);
-            let (at, t) = line.at(q);
+            let (at, t) = (line.at(q), line.slope(q));
             let t = t.unit();
             let d = V3([0, 1, 2].map(|k| back[k].at(q)));
             let d = (d - t * d.dot(t)).unit();

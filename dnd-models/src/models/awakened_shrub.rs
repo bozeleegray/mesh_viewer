@@ -5,7 +5,8 @@ use crate::geom::{M3, Pair, UP, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::arclen;
 use crate::kits::human::Pchip;
 use crate::kits::limbs::{FlatCone, limb};
-use crate::kits::monster::yokai::{self, Cubic, SKEW, axes, lay, on};
+use crate::kits::monster::num::Cubic;
+use crate::kits::monster::yokai::{self, SKEW, axes, lay, on};
 use crate::kits::place::Local;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -68,15 +69,15 @@ fn trunk(f: &mut Field, seed: u64) {
 /// Root or branch of n strands wound round each other along P.
 fn root(f: &mut Field, pp: &[V3], r0: f64, r1: f64, n: usize, twist: f64, k: f64) {
     let s = arclen(pp);
-    let ss = Cubic::through(s.iter().map(|q| q / s[s.len() - 1]).collect(), pp);
+    let ss = Cubic::new(&s.iter().map(|q| q / s[s.len() - 1]).collect::<Vec<_>>(), pp);
     let ts = linspace(0.0, 1.0, 14).collect::<Vec<_>>();
     let core = || ts.iter().copied().step_by(2).chain([1.0]);
     let rs = core().map(|t| (r0 + (r1 - r0) * t) * 0.9).collect::<Vec<_>>();
-    f.add(limb(&core().map(|t| ss.at(t).0).collect::<Vec<_>>(), &rs, 4), 0.25);
+    f.add(limb(&core().map(|t| ss.at(t)).collect::<Vec<_>>(), &rs, 4), 0.25);
     for i in 0..n {
         let mut qq = Vec::new();
         for t in ts.iter().copied() {
-            let (at, along) = ss.at(t);
+            let (at, along) = (ss.at(t), ss.slope(t));
             let mm = axes(along, SKEW);
             let w = 2.0 * PI * i as f64 / n as f64 + twist * t;
             qq.push(at + (mm.0[0] * w.cos() + mm.0[1] * w.sin()) * (r0 + (r1 - r0) * t) * 0.62);

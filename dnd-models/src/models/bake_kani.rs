@@ -479,7 +479,7 @@ fn kesa(cfg: &Cfg, f: &mut Field) {
         p + v(0.9 * vv.powf(1.5) + 0.8 * (u - 0.4) * vv, out, 0.25 * (5.0 * vv + 4.0 * u).sin() * vv - ln * vv)
     };
     let relief = |u: f64, vv: f64| patches(seam, 4.7 * u, 5.8 * vv, 1.57, 2.9);
-    f.add(Cloth::embossed(hang, relief, cfg.pick(0.43, 0.66), 7.5), 0.25);
+    f.add(Cloth::torn(hang, cfg.pick(0.43, 0.66), (7.5, 7.5), |u, w| -relief(u, w), |_, _| true), 0.25);
     // cord and ring on the breast
     let (p, n) = on_shell(f, 2.0, -0.55, -1.0);
     if let Some(p) = p {

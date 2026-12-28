@@ -146,10 +146,21 @@ pub fn boot_ops(cfg: &Cfg, jt: &Joints, sx: f64, ground: f64, top: f64, cuff: bo
     (body, det)
 }
 
-/// Naturalistic adult head. Returns (body ops, detail ops, P) with P(local) -> world.
+/// Naturalistic adult head on a figure's joints (`head_at`).
 pub fn head_ops(cfg: &Cfg, jt: &Joints, masked: bool, hair: bool, jaw: f64, age: f64, ears: bool) -> (Vec<Op>, Vec<Op>) {
-    let s = jt.hs;
-    let (c, r0) = (jt.head, jt.rh);
+    head_at(cfg, (jt.head, jt.rh, jt.hs), masked, hair, jaw, age, ears)
+}
+
+/// Naturalistic adult head at c, turned by r0, of size s. Returns (body ops, detail ops).
+pub fn head_at(
+    cfg: &Cfg,
+    (c, r0, s): (V3, M3, f64),
+    masked: bool,
+    hair: bool,
+    jaw: f64,
+    age: f64,
+    ears: bool,
+) -> (Vec<Op>, Vec<Op>) {
     let p = |q: V3| c + r0 * (q * s);
     let e = |q: V3, r: V3, rr: M3| Ellipsoid(p(q), r * s, r0 * rr);
     let mut body = vec![

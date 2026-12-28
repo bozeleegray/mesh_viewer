@@ -2,7 +2,8 @@
 use crate::bases::{Style, base_dims};
 use crate::geom::{M3, UP, V3, interp, linspace, modulo, rot, v};
 use crate::kits::limbs::{FlatCone, limb};
-use crate::kits::monster::yokai::{self, Cubic, SKEW, axes, lay, on};
+use crate::kits::monster::num::Cubic;
+use crate::kits::monster::yokai::{self, SKEW, axes, lay, on};
 use crate::kits::undead::speaking_skull;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Ring, Sphere, add, sub};
@@ -204,12 +205,12 @@ fn backbone(cfg: &Cfg, f: &mut Field) {
         u.push(u[u.len() - 1] + (w[1] - w[0]).len());
     }
     let total = u[u.len() - 1];
-    let curve = Cubic::through(u, &pp);
+    let curve = Cubic::new(&u, &pp);
     f.add(limb(&pp, &vec![1.7; 6], 6), 0.3);
     let n = cfg.choose(15, 11);
     for i in 0..n {
         let q = total * (0.06 + 0.86 * i as f64 / (n as f64 - 1.0));
-        let (c, t) = curve.at(q);
+        let (c, t) = (curve.at(q), curve.slope(q));
         let t = t.unit();
         let back = v(1.0, 0.0, 0.0).cross(t).unit();
         let back = if back[1] + back[2] > 0.0 { back } else { -back };

@@ -3,9 +3,9 @@
 //! out here. "It still does!" said a voice, and there it was.
 use crate::bases::{Stones, base_dims, bevel_base};
 use crate::geom::{M3, UP, V3, frame, interp, linspace, rot, v};
+use crate::kits::edt::edt;
 use crate::kits::human::Pchip;
 use crate::kits::limbs::limb;
-use crate::kits::monster::num::distance_transform;
 use crate::kits::monster::yokai::{self, Cloth};
 use crate::mesh::largest;
 use crate::noise::{Noise2, Noise3};
@@ -682,14 +682,15 @@ fn open(cfg: &Cfg, f: &mut Field, r: f64) {
     if cfg.draft {
         return;
     }
-    let r = (r / f.h) as f32;
-    let depth = distance_transform(f.n, |i| f.d[i] < 0.0);
+    let r = r / f.h;
+    let depth = edt(&f.d.iter().map(|&d| d < 0.0).collect::<Vec<_>>(), f.n);
     let mut away = f.like();
-    away.d = distance_transform(f.n, |i| depth[i] < r);
-    away.map(|_, d| (d - f64::from(r)) * f.h);
+    away.d = edt(&depth.iter().map(|&d| d < r).collect::<Vec<_>>(), f.n).into_iter().map(|d| d as f32).collect();
+    away.map(|_, d| (d - r) * f.h);
     away.blur(1.1);
     f.d.iter_mut().zip(&away.d).for_each(|(d, a)| *d = d.max(a - 0.17));
 }
+
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 3131;
     let (rr, hh, r_top) = base_dims(25.0);

@@ -1,8 +1,7 @@
 //! Small numeric helpers that stand in for NumPy calls of the Python sources, and passes over whole fields.
-use crate::geom::{interp, linspace, M3, V3};
+use crate::geom::{M3, V3, interp, linspace};
 use crate::sdf::{Field, Prim};
 use crate::{Manifold, Result};
-use rayon::prelude::*;
 use std::sync::Arc;
 
 /// 0 below e0, 1 above e1, eased between (`_smoothstep`); e0 may be the larger one.
@@ -13,11 +12,7 @@ pub fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
 
 /// `np.sign`: 0 for 0.
 pub fn sign(x: f64) -> f64 {
-    if x == 0.0 {
-        0.0
-    } else {
-        x.signum()
-    }
+    if x == 0.0 { 0.0 } else { x.signum() }
 }
 
 /// a, a + step, ... below b (`np.arange`).
@@ -278,74 +273,89 @@ impl<P: Prim + ?Sized> Prim for Arc<P> {
     }
 }
 
-/// Distance of every node of a grid to the nearest node that is not in `set`, in steps of the grid, 0 for those outside
-/// the set (`scipy.ndimage.distance_transform_edt`). Exact: a lower envelope of parabolas along each axis in turn.
-pub fn distance_transform([nx, ny, nz]: [usize; 3], set: impl Fn(usize) -> bool + Sync) -> Vec<f32> {
-    const FAR: f32 = 1e12;
-    // d(i) = min over j of (i - j)^2 + d(j)
-    fn line(d: &mut [f32], stack: &mut Vec<(usize, f64, f64)>) {
-        stack.clear();
-        for (j, &g) in d.iter().enumerate().filter(|(_, g)| **g < FAR) {
-            let (g, q) = (f64::from(g), j as f64);
-            let mut from = f64::NEG_INFINITY;
-            while let Some(&(k, gk, start)) = stack.last() {
-                let p = k as f64;
-                from = (g + q * q - gk - p * p) / (2.0 * (q - p));
-                if from > start {
-                    break;
-                }
-                stack.pop();
-                from = f64::NEG_INFINITY;
-            }
-            stack.push((j, g, from));
+/// Smooth curve through points at the places x, its first and last two spans one cubic each (`scipy.interpolate.CubicSpline`).
+pub struct Cubic {
+    x: Vec<f64>,
+    p: Vec<V3>,
+    d: Vec<V3>,
+}
+
+impl Cubic {
+    pub fn new(x: &[f64], p: &[V3]) -> Cubic {
+        let n = x.len();
+        assert!(n > 2 && p.len() == n);
+        let h: Vec<f64> = x.windows(2).map(|w| w[1] - w[0]).collect();
+        let m: Vec<V3> = (0..n - 1).map(|i| (p[i + 1] - p[i]) / h[i]).collect();
+        // rows (below, on, above the diagonal, right side) for the slope at each place
+        let mut rows = vec![if n == 3 {
+            (0.0, 1.0, 1.0, m[0] * 2.0)
+        } else {
+            (0.0, h[1], h[0] + h[1], (m[0] * ((h[0] + 2.0 * (h[0] + h[1])) * h[1]) + m[1] * h[0].powi(2)) / (h[0] + h[1]))
+        }];
+        for i in 1..n - 1 {
+            rows.push((h[i], 2.0 * (h[i - 1] + h[i]), h[i - 1], (m[i - 1] * h[i] + m[i] * h[i - 1]) * 3.0));
         }
-        let mut k = 0;
-        for (i, x) in d.iter_mut().enumerate().filter(|_| !stack.is_empty()) {
-            while k + 1 < stack.len() && stack[k + 1].2 < i as f64 {
-                k += 1;
-            }
-            let (j, g, _) = stack[k];
-            *x = ((i as f64 - j as f64).powi(2) + g) as f32;
+        let (a, b) = (h[n - 3], h[n - 2]);
+        rows.push(if n == 3 {
+            (1.0, 1.0, 0.0, m[1] * 2.0)
+        } else {
+            (a + b, a, 0.0, (m[n - 3] * b.powi(2) + m[n - 2] * ((2.0 * (a + b) + b) * a)) / (a + b))
+        });
+        for i in 1..n {
+            let w = rows[i].0 / rows[i - 1].1;
+            rows[i].1 -= w * rows[i - 1].2;
+            rows[i].3 = rows[i].3 - rows[i - 1].3 * w;
         }
+        let mut d = vec![rows[n - 1].3 / rows[n - 1].1; n];
+        for i in (0..n - 1).rev() {
+            d[i] = (rows[i].3 - d[i + 1] * rows[i].2) / rows[i].1;
+        }
+        Cubic { x: x.to_vec(), p: p.to_vec(), d }
     }
-    let mut d = (0..nx * ny * nz).into_par_iter().map(|i| if set(i) { FAR } else { 0.0 }).collect::<Vec<f32>>();
-    d.par_chunks_mut(ny * nz).for_each(|slab| {
-        let (mut stack, mut row) = (Vec::new(), vec![0.0; ny]);
-        slab.chunks_mut(nz).for_each(|c| line(c, &mut stack));
-        for z in 0..nz {
-            row.iter_mut().enumerate().for_each(|(y, r)| *r = slab[y * nz + z]);
-            line(&mut row, &mut stack);
-            row.iter().enumerate().for_each(|(y, r)| slab[y * nz + z] = *r);
-        }
-    });
-    let rows = (0..ny * nz)
-        .into_par_iter()
-        .map_init(Vec::new, |stack, i| {
-            let mut row = (0..nx).map(|x| d[x * ny * nz + i]).collect::<Vec<_>>();
-            line(&mut row, stack);
-            row
-        })
-        .collect::<Vec<_>>();
-    d.par_chunks_mut(ny * nz).enumerate().for_each(|(x, slab)| slab.iter_mut().zip(&rows).for_each(|(d, r)| *d = r[x].sqrt()));
-    d
+
+    /// The points at even steps of 0..1.
+    pub fn even(p: &[V3]) -> Cubic {
+        Cubic::new(&crate::geom::linspace(0.0, 1.0, p.len()).collect::<Vec<_>>(), p)
+    }
+
+    /// Point at t; the end cubics go on past the ends.
+    pub fn at(&self, t: f64) -> V3 {
+        let (i, s, c, e) = self.span(t);
+        self.p[i] + (self.d[i] + (c + e * s) * s) * s
+    }
+
+    /// Derivative at t.
+    pub fn slope(&self, t: f64) -> V3 {
+        let (i, s, c, e) = self.span(t);
+        self.d[i] + (c * 2.0 + e * (3.0 * s)) * s
+    }
+
+    fn span(&self, t: f64) -> (usize, f64, V3, V3) {
+        let i = self.x[1..self.x.len() - 1].iter().take_while(|&&a| a <= t).count();
+        let h = self.x[i + 1] - self.x[i];
+        let m = (self.p[i + 1] - self.p[i]) / h;
+        let e = (self.d[i] + self.d[i + 1] - m * 2.0) / h;
+        (i, t - self.x[i], (m - self.d[i]) / h - e, e / h)
+    }
 }
 
 #[cfg(test)]
-mod distance {
+mod cubic {
     use super::*;
-    use crate::rng::Rng;
 
-    /// The same distances as from comparing every pair of nodes.
+    /// `CubicSpline(np.linspace(0, 1, n), y)` at 0.3 and 0.9, value and slope.
     #[test]
-    fn transform_as_brute_force() {
-        let n = [7, 9, 11];
-        let mut rng = Rng::new(3);
-        let set = rng.uniforms(0.0, 1.0, n.iter().product()).into_iter().map(|x| x < 0.93).collect::<Vec<_>>();
-        let at = |i: usize| [i / (n[1] * n[2]), i / n[2] % n[1], i % n[2]].map(|a| a as f64);
-        let far = |i: usize, j: usize| V3(at(i)) - V3(at(j));
-        for (i, d) in distance_transform(n, |i| set[i]).into_iter().enumerate() {
-            let nearest = (0..set.len()).filter(|&j| !set[j]).map(|j| far(i, j).len()).fold(f64::INFINITY, f64::min);
-            assert!((f64::from(d) - nearest).abs() < 1e-5, "{i}: {d} {nearest}");
+    fn cubic_as_scipy() {
+        let y = [0.0, 1.0, -0.5, 2.0, 0.7];
+        for (n, want) in [
+            (3, [[0.8999999999999999, 1.5, -1.1102230246251565e-16, -4.5]]),
+            (5, [[0.5776000000000001, -8.910666666666668, 2.404, -7.326666666666668]]),
+        ] {
+            let c = Cubic::even(&y[..n].iter().map(|&a| V3::splat(a)).collect::<Vec<_>>());
+            let got = [c.at(0.3)[0], c.slope(0.3)[0], c.at(0.9)[0], c.slope(0.9)[0]];
+            for (a, b) in got.iter().zip(want[0]) {
+                assert!((a - b).abs() < 1e-9, "{n}: {got:?}");
+            }
         }
     }
 }

@@ -73,6 +73,7 @@ impl Noise3 {
     }
 }
 
+#[derive(Clone)]
 pub struct Noise2 {
     cell: f64,
     c: Vec<f64>,
