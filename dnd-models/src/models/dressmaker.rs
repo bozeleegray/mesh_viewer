@@ -78,8 +78,8 @@ fn gown(cfg: &Cfg) -> Vec<Op> {
     let mut pins = Vec::new();
     for z in cfg.choose(vec![3.0, 4.3, 8.3, 9.6], vec![3.2, 8.8]) {
         let (p, n) = over.on(-open(z) - 5.0, z, 0.0);
-        pins.push(add(rod(p, p + n * 0.75, cfg.pick(0.22, 0.4)), 0.04));
-        pins.push(add(Sphere(p + n * 0.8, cfg.pick(0.32, 0.45)), 0.02));
+        pins.push(add(rod(p, p + n * 0.75, cfg.pick(0.3, 0.4)), 0.04));
+        pins.push(add(Sphere(p + n * 0.8, cfg.pick(0.42, 0.48)), 0.02));
     }
     let mut o = vec![add(over, 0.0), front_opening(l, 1.2, 11.2, open)];
     let under = Gown {
@@ -236,13 +236,13 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
     let (p, n) = on(-46.0, 6.2, 4.15);
     let sh = t.p(-2.1, 0.1, 6.0);
     let c = p + n * 1.15;
-    let r = cfg.pick(0.24, 0.42);
+    let r = cfg.pick(0.3, 0.42);
     let ax = (n + UP * 0.35).unit() * -1.0;
     let (e, w, out) = reach(sh, c, ax, r, ARMS, v(-0.3, -0.9, -0.5));
     o.extend(sleeved(cfg, sh, e, w, 0.86));
     o.extend(hold(cfg, w, c, ax, out, r, 0.96, 1.0));
     o.push(add(rod(c - ax * 1.5, c + ax * 1.3, r), 0.02));
-    o.push(add(Sphere(c - ax * 1.6, cfg.pick(0.36, 0.48)), 0.02));
+    o.push(add(Sphere(c - ax * 1.6, cfg.pick(0.44, 0.5)), 0.02));
     // the fold he pulls out toward him
     let (p, n) = on(-108.0, 7.6, 3.75);
     let sh = t.p(2.1, 0.1, 6.0);
@@ -261,8 +261,8 @@ fn arms(cfg: &Cfg) -> Vec<Op> {
         let x = (up * 1.1 + d * (0.7 * a.cos()) + d.cross(up) * (0.7 * a.sin())).unit();
         let b = q + up * 0.95;
         let len = 1.3 + 0.12 * (i % 2) as f64;
-        o.push(add(rod(b + x * 0.4, b + x * len, cfg.pick(0.2, 0.4)), 0.03));
-        o.push(add(Sphere(b + x * len, cfg.pick(0.27, 0.42)), 0.02));
+        o.push(add(rod(b + x * 0.4, b + x * len, cfg.pick(0.3, 0.4)), 0.03));
+        o.push(add(Sphere(b + x * len, cfg.pick(0.4, 0.46)), 0.02));
     }
     o
 }
@@ -307,8 +307,8 @@ fn head(cfg: &Cfg) -> Vec<Op> {
     // pins between the lips
     for (x, dx, dz) in cfg.choose(vec![(-0.27, -0.45, 0.12), (0.02, 0.05, -0.15), (0.3, 0.5, 0.05)], vec![(-0.2, -0.4, 0.0), (0.25, 0.5, 0.0)]) {
         let (a, b) = ([x, -2.1, -1.28], [x + dx, -3.55, -1.28 + dz]);
-        o.push(add(l.cone(a, b, cfg.pick(0.2, 0.4), cfg.pick(0.2, 0.4)), 0.02));
-        o.push(add(l.sphere(b, cfg.pick(0.3, 0.42)), 0.02));
+        o.push(add(l.cone(a, b, cfg.pick(0.31, 0.42), cfg.pick(0.31, 0.42)), 0.02));
+        o.push(add(l.sphere(b, cfg.pick(0.4, 0.46)), 0.02));
     }
     // pointed beard and ears
     o.extend(lock(cfg, &l, &[[0.0, -1.95, -1.95], [0.0, -2.15, -2.6], [0.0, -2.35, -3.4]], [1.0, 0.0, 0.0], 0.28, 3, (0.32, 0.2), 0.1));
