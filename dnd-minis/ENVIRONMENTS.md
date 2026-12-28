@@ -600,6 +600,7 @@ Figures tagged `any` are listed once, at the end.
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
+| Raven | `raven` | monster | S | srd |
 | Revenant | `revenant` | monster | M | assigned |
 | Rusalka | `rusalka` | monster | M | repo |
 | Saci | `saci` | monster | S | repo |
@@ -890,6 +891,7 @@ Figures tagged `any` are listed once, at the end.
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Raven | `raven` | monster | S | srd |
 | Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
@@ -1145,6 +1147,7 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raijin | `raijin` | monster | M | repo |
+| Raven | `raven` | monster | S | srd |
 | Red Dragon Wyrmling | `red_dragon_wyrmling` | monster | M | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |

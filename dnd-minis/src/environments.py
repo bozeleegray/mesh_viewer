@@ -229,6 +229,7 @@ ENVIRONMENTS = {
     "vulture": ("srd", ["desert", "grassland", "hills"]),
     "eagle": ("srd", ["arctic", "forest", "grassland", "hills", "mountain"]),
     "owl": ("srd", ["arctic", "forest", "jungle"]),
+    "raven": ("srd", ["forest", "hills", "mountain"]),
     "alchemist": ("assigned", ["urban"]),
     "ferryman": ("assigned", ["swamp", "water"]),
     "butcher": ("assigned", ["urban"]),
