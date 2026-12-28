@@ -1,15 +1,15 @@
 //! Small parts that many figures share: bones and skulls, Bezier tubes, membranes and feathers' slabs, bands, stone
 //! relief. From `detailed/parts.py`, `membrane.py`, `undead.py` (`HardUnion`), `magma_mephit.py` (`crust_fn`), `mummy.py`
 //! (`Band`), `bugbear.py` (`_seg_ell`), `canine.py` (`surface_groove`, `paw_frame`) and `swarm_of_bats.py` (`stalagmite`).
+use crate::Cfg;
 use crate::bases::base_dims;
-use crate::geom::{basis, smoothstep, interp, linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{M3, UP, V3, basis, interp, linspace, modulo, rot, smoothstep, v};
 use crate::kits::common::{Blade, arclen};
-use crate::kits::place::{frame, Local};
+use crate::kits::place::{Local, frame};
+use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::kits::undead::spline;
-use crate::sdf::{Sphere, Tube, add, rod, sub, Cone, Ellipsoid, Field, Func, Op, Prim};
-use crate::Cfg;
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube, add, rod, sub};
 use std::f64::consts::PI;
 
 /// Human skull facing local -Y; c is the center of the cranium (`skull_ops`). `decay`: seed of dissolved pits.
@@ -413,15 +413,19 @@ pub struct Boulder {
 
 impl Boulder {
     pub fn new(c: V3, half: V3, top: f64, seed: u64) -> Boulder {
-        const N: usize = 13;
+        Boulder::faceted(c, half, top, seed, 13)
+    }
+    /// With n faces round it.
+    pub fn faceted(c: V3, half: V3, top: f64, seed: u64, n: usize) -> Boulder {
         let mut rng = Rng::new(seed);
-        let faces: Vec<V3> = (0..N)
+        let faces: Vec<V3> = (0..n)
             .map(|i| {
-                let a = 2.0 * PI * (i as f64 + rng.uniform(-0.3, 0.3)) / N as f64;
+                let a = 2.0 * PI * (i as f64 + rng.uniform(-0.3, 0.3)) / n as f64;
                 v(a.cos(), a.sin(), rng.uniform(-0.05, 0.5)).unit()
             })
             .collect();
-        let faces = faces.into_iter().map(|n| (n, v(n[0] * half[0], n[1] * half[1], n[2] * half[2]).len() * rng.uniform(0.82, 1.0)));
+        let faces =
+            faces.into_iter().map(|n| (n, v(n[0] * half[0], n[1] * half[1], n[2] * half[2]).len() * rng.uniform(0.82, 1.0)));
         let faces = faces.collect();
         Boulder { c, half, top, faces, beds: Noise3::new(1.5, seed + 1), grain: Noise3::new(0.5, seed + 2) }
     }

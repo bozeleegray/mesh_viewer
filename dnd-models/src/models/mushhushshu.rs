@@ -545,5 +545,5 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (beast, head_top) = beast(cfg, hh, seed)?;
     let base = textured_base(diam, Style::Flagstone, seed, cfg)?;
     let whole = base.union(&wall(cfg, hh, seed)?).union(&rubble(cfg, hh, seed)?).union(&beast);
-    figure(grounded(whole, 1.0, hh), &[("head_top", head_top)])
+    figure(grounded(whole, 1.0, f64::INFINITY), &[("head_top", head_top)])
 }

@@ -2,6 +2,7 @@
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, frame, interp, linspace, rot, v};
 use crate::kits::common::Local;
+use crate::kits::insect::polygon;
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::{bugbear, imp};
 use crate::kits::place::Union;
@@ -524,7 +525,7 @@ impl Prim for ScimitarBlade {
             let ramp = (a / 0.6).clamp(0.0, 1.0) * ((0.6 * self.len - a) / 1.2).clamp(0.0, 1.0);
             half -= 0.09 * ramp * (-((line_dist(a, b, spine) - 0.3) / 0.11).powi(2)).exp();
         }
-        outfit::polygon(a, b, &self.outline).max((n.abs() - half) * 0.85)
+        polygon([a, b], &self.outline).max((n.abs() - half) * 0.85)
     }
 }
 

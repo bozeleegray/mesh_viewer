@@ -2,6 +2,7 @@
 //! axes and shields (`tailor.py`, `goblin.py`, `orc_warrior.py`; tufts of hair of `folk.py`).
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, frame, linspace, modulo, v};
+use crate::kits::insect::polygon;
 use crate::kits::place::Union;
 use crate::kits::prims::Disc;
 use crate::kits::{biped, garb, limbs};
@@ -214,20 +215,6 @@ pub fn fold_path(f: &mut Field, rays: &[(V3, V3)], r: (f64, f64), k: f64, cut: b
     pts
 }
 
-/// Distance to a closed polygon, negative inside.
-pub fn polygon(x: f64, y: f64, pts: &[[f64; 2]]) -> f64 {
-    let (mut d2, mut inside) = (f64::INFINITY, false);
-    for (i, a) in pts.iter().enumerate() {
-        let b = pts[(i + 1) % pts.len()];
-        let (ex, ey, wx, wy) = (b[0] - a[0], b[1] - a[1], x - a[0], y - a[1]);
-        let t = ((wx * ex + wy * ey) / (ex * ex + ey * ey)).clamp(0.0, 1.0);
-        d2 = d2.min((wx - ex * t).powi(2) + (wy - ey * t).powi(2));
-        let side = [y >= a[1], y < b[1], ex * wy > ey * wx];
-        inside ^= side == [true; 3] || side == [false; 3];
-    }
-    if inside { -d2.sqrt() } else { d2.sqrt() }
-}
-
 /// A forged axe blade: its outline in (along the haft, out along the blade) from the eye, the thickness at the eye and at
 /// `body.2` out from it, a ground bevel to the edge (`edge`: thickness, slope), and hammer marks.
 pub struct AxeBlade {
@@ -281,7 +268,7 @@ impl Prim for AxeBlade {
     }
     fn at(&self, p: V3) -> f64 {
         let V3([a, b, n]) = self.m.inv(p - self.c);
-        let d = polygon(a, b, &self.outline);
+        let d = polygon([a, b], &self.outline);
         let (eye, body, out) = self.body;
         let thick = eye + (body - eye) * (b / out).clamp(0.0, 1.0) + 0.05 * self.hammer.at(a, b);
         let half = (self.edge.0 / 2.0 + self.edge.1 * (-d).max(0.0)).min(thick / 2.0);
