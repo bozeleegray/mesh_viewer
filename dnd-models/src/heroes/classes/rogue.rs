@@ -284,7 +284,7 @@ impl ClassKit for Kit {
     }
 
     fn prims(&mut self, _cfg: &Cfg, _hero: &Hero) -> Vec<Op> {
-        { vec![add(self.skirt.clone().expect("set by setup"), 0.0)] }
+        vec![add(self.skirt.clone().expect("set by setup"), 0.0)]
     }
 
     fn setup(&mut self, cfg: &Cfg, hero: &mut Hero) -> Result<()> {

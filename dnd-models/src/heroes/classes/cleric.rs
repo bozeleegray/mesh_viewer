@@ -110,7 +110,7 @@ impl ClassKit for Kit {
         let cc = j.chest;
         garb::mail(
             f,
-            { |x: V3| (x[2] > cc[2] + 1.0 * s && x[2] < j.neck[2] + 0.6) && (x - cc).len() < 6.5 * s * hero.girth },
+            |x: V3| (x[2] > cc[2] + 1.0 * s && x[2] < j.neck[2] + 0.6) && (x - cc).len() < 6.5 * s * hero.girth,
             cc,
             up_c,
             fwd_c,
