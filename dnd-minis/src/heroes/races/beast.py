@@ -5,7 +5,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.sdf import Cone, Sphere
-from detailed.biped import lerp, tube
+from detailed.biped import tube
 from detailed.canine import _n, _tip, capsule_weight
 from detailed.dragonborn_paladin import scale_skin
 

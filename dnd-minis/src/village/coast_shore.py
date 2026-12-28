@@ -9,18 +9,11 @@ import math
 import numpy as np
 from manifold3d import Manifold
 
-from detailkit import config
-from detailkit.config import fdm_min, fdm_pick
-from village.coast_kit import SH, glass_float, lobster_pot, pot_stack, rubble_walls, shingle_plate, wall_net
-from village.coast_market import _crate_open, _sack
-from village.coast_yard import rowing_boat
-from village.stilts import cross_brace, footing, handrail, ladder, plank_platform, round_pile
+from detailkit import config, rustmodel
+from detailkit.config import fdm_pick
+from village.coast_kit import glass_float, rubble_walls
 from village.swamp import WATER, water_plate
-from village.swamp_dock import _mooring_post
-from village.swamp_walks import _coil, _rope
-from village.swamp_water import _barrel, _crate, _table
-from village.vkit import (FLOOR, G, T, D, U, box, cyl, cyl_x, cyl_y, floor_flags, floorboards, gable_roof, lip_frame,
-                          on_face, opening_cut, opening_dress, rod, walls)
+from village.vkit import FLOOR, G, T, D, U, box, cyl, cyl_y, floor_flags, gable_roof, rod
 from village.vkit_fit import make_room
 
 
@@ -262,7 +255,7 @@ coast_sea_shrine.open_el = 60.0
 
 
 # ------------------------------------------------------------------ Stilt House (#268)
-def coast_stilt_house(seed=268):
+def coast_stilt_house():
     """Stilt House, 2x2. A clapboard fisher's house on a plank platform carried by six log piles
     standing in the harbor water. The platform runs out in front of the house as a veranda with a pole
     handrail; a ladder drops from the veranda's west end to the water, where a rowing boat lies moored
@@ -270,70 +263,7 @@ def coast_stilt_house(seed=268):
     hangs on the house front. Inside: a bed, a table with a stool, a sea chest and a stove. Pieces:
     base (water, piles, braces, ladder, boat), house (platform, veranda and walls; it seats on
     locating pins on the pile tops) and a removable 45-degree tarred-shingle gable roof."""
-    rng = np.random.default_rng(seed)
-    pw, pd, pcy = 44.0, 42.0, 1.5
-    z_p = 18.0
-    pr = 2.0
-    pile_xy = [(x, y) for y in (-16.0, 19.0) for x in (-18.0, 0.0, 18.0)]
-    joists = (-17.5, 0.0, 17.5)
-    w, d, hw = 34.0, 22.0, 36.0
-    hcy = pcy + pd / 2 - d / 2 - 1.0
-    y_front = pcy - pd / 2
-    # ---- base
-    plate = water_plate(2, 2, rng, piles=[(x, y, pr) for x, y in pile_xy])
-    piles = [round_pile(x, y, 0.6, z_p, pr, rng) for x, y in pile_xy]
-    feet = [footing(x, y, WATER, pr, rng, kind="stone") for x, y in pile_xy]
-    braces = []
-    for y in (-16.0, 19.0):
-        braces.append(cross_brace((-18.0, y), (0.0, y), 5.0, 14.0, pr))
-        braces.append(cross_brace((0.0, y), (18.0, y), 5.0, 14.0, pr))
-    for x in (-18.0, 18.0):
-        braces.append(cross_brace((x, -16.0), (x, 19.0), 5.0, 14.0, pr, lash=False))
-    lad_x = -13.0
-    plat_top = z_p + fdm_pick(2.4, 2.8) + 1.8
-    lad = ladder((lad_x, y_front - 3.6, WATER - 0.5), (lad_x, y_front - 1.4, plat_top - 0.2), 6.5, rungs=7)
-    boat = rowing_boat(16.0, 6.4, 3.4).translate((2.0, -21.8, WATER - 0.9))
-    rope = _rope((lad_x + 3.25, -22.6, WATER + 4.0), (-5.4, -21.8, WATER - 0.9 + 3.4 + 0.1), 0.6, config.r_haft(0.45))
-    hx_, hy_ = G - 0.05, G - 0.05
-    base = U([plate, lad, boat, rope] + piles + feet + braces) ^ box(-hx_, hx_, -hy_, hy_, -1, 100)
-    # ---- house: platform with veranda, clapboard walls, interior
-    plat, z_top = plank_platform(pw, pd, z_p, rng, joist_ys=joists, sockets=pile_xy, cx=0.0, cy=pcy)
-    faces = {"front": [{"kind": "door", "u": -7.0, "z0": FLOOR, "w": 12.0, "h": 30.0},
-                       {"kind": "window", "u": 9.0, "z0": 15.0, "w": 8.0, "h": 9.0}],
-             "right": [{"kind": "window", "u": 0.0, "z0": 15.0, "w": 7.0, "h": 8.0}],
-             "back": [{"kind": "window", "u": -6.0, "z0": 15.0, "w": 8.0, "h": 8.0, "shutters": False}],
-             "left": [{"kind": "window", "u": 0.0, "z0": 15.0, "w": 6.0, "h": 8.0, "shutters": False}]}
-    body = walls(w, d, hw, faces, "plank", rng) - floorboards(w, d, FLOOR)
-    body = body + on_face(wall_net(1.0, 14.5, 4.0, 13.0, rng), "front", w, d)
-    ix, iy = w / 2 - T, d / 2 - T
-    F = FLOOR
-    inner = []
-    bx = ix - 10.0                                                        # bed in the north-east corner
-    inner.append(box(bx, ix, iy - 15.0, iy, F - 0.1, F + 4.0))
-    inner.append(box(ix - 1.4, ix, iy - 15.0, iy, F - 0.1, F + 8.0))
-    inner.append(_hull(box(bx + 0.4, ix - 1.8, iy - 14.6, iy - 0.4, F + 3.9, F + 4.9), box(bx + 0.8, ix - 2.2, iy - 14.2, iy - 0.8, F + 5.3, F + 5.4)))
-    inner.append(_table(-ix + 1.0, -ix + 10.0, iy - 7.0, iy - 0.6, F - 0.05, 8.0))
-    inner.append(cyl(-ix + 5.5, iy - 10.0, F - 0.1, 1.6, 5.0, config.seg(24)))           # stool
-    inner += [_bowl(-ix + 4.0, iy - 3.5, F + 7.95, 1.4, "fish")]
-    cx0 = -2.0                                                                         # sea chest
-    inner.append(box(cx0, cx0 + 7.0, iy - 4.6, iy - 0.2, F - 0.1, F + 3.6))
-    inner.append(cyl_x(iy - 2.4, F + 3.6, 2.2, cx0, cx0 + 7.0, config.seg(24)) ^ box(cx0, cx0 + 7.0, iy - 4.6, iy - 0.2, F + 3.5, F + 7))
-    sx0, sy0 = ix - 4.5, -iy + 4.5                                                    # iron stove with a flue
-    inner.append(box(sx0 - 3.0, sx0 + 3.0, sy0 - 3.0, sy0 + 3.0, F - 0.1, F + 6.0))
-    inner.append(box(sx0 - 3.4, sx0 + 3.4, sy0 - 3.4, sy0 + 3.4, F + 6.0, F + 7.0))
-    inner.append(cyl(sx0 + 1.0, sy0 + 1.0, F + 6.9, 1.1, hw - F - 7.0 - 1.0, config.seg(20)))
-    inner.append(_barrel(-ix + 3.0, -iy + 3.0, F - 0.05, 2.2, 4.8))
-    house = U([body] + inner).translate((0, hcy, z_top))
-    # veranda gear and rail
-    yv = y_front + 0.9
-    rail = handrail([(-w / 2 + 0.5, hcy - d / 2 - 0.5), (-pw / 2 + 1.0, hcy - d / 2 - 0.5), (-pw / 2 + 1.0, yv), (lad_x - 4.5, yv)], z_top, h=8.0)
-    rail2 = handrail([(lad_x + 4.5, yv), (pw / 2 - 1.0, yv), (pw / 2 - 1.0, hcy - d / 2 - 0.5), (w / 2 - 0.5, hcy - d / 2 - 0.5)], z_top, h=8.0)
-    gear = [pot_stack(12.0, -12.0, yaw=90.0, z=z_top), _coil(-2.0, -15.5, z_top - 0.1, 2.8, turns=3),
-            _barrel(-17.5, -6.0, z_top - 0.05, 2.4, 5.2), lobster_pot(7.0, 5.0, 4.6).rotate((0, 0, 15)).translate((-15.0, -12.5, z_top - 0.1))]
-    house = U([plat, house, rail, rail2] + gear)
-    roof, _ = gable_roof(w, d, hw, np.random.default_rng(seed + 1), pitch=45, kind="shingle", gable="plank")
-    roof = roof.translate((0, hcy, z_top))
-    return {"base": base, "house": house, "roof": roof}
+    return rustmodel.pieces("coast_stilt_house")
 
 
 coast_stilt_house.open_view = (("roof",),)
@@ -341,110 +271,14 @@ coast_stilt_house.open_el = 65.0
 
 
 # ------------------------------------------------------------------ Harbor Warehouse (#269)
-WH_W, WH_D = 58.0, 40.0     # local frame: X along the building (gable ends at +-X), loading face at -X
-WH_CX = 3.0                 # local X of the building centre (room for the hoist beam in front)
-WH_H1, WH_H2 = 36.0, 32.0   # ground and upper storey wall heights
-
-
-def _sack_stack(x, y, z, rng, n=3, a=0.0):
-    """Sacks lying in a heap: n on the ground, one across them on top."""
-    parts = [_sack(-0.0, (k - (n - 1) / 2) * 3.5, 0.0, rng.uniform(-8, 8)) for k in range(n)]
-    parts.append(_sack(0.4, 0.0, 2.4, 90.0 + rng.uniform(-10, 10)))
-    return U(parts).rotate((0, 0, a)).translate((x, y, z))
-
-
-def _crate_stack(x, y, z, rng, a=0.0):
-    """Two plank crates side by side and a third on top."""
-    parts = [_crate(-3.0, 0.0, 0.0, 5.6, rot=rng.uniform(-4, 4)), _crate(3.0, 0.3, 0.0, 5.6, rot=rng.uniform(-4, 4)),
-             _crate(0.2, 0.0, 5.6 * 0.85 - 0.05, 5.0, rot=rng.uniform(-8, 8))]
-    return U(parts).rotate((0, 0, a)).translate((x, y, z))
-
-
-def _hoist(xg, zb):
-    """Hoist beam out of the loading gable at local x = xg (wall face), top at zb: a squared beam
-    with a cheek brace, a block on a strop at its end and the fall rope down to a hook with a
-    sling of two sacks. Local frame (gable face at -X)."""
-    bh = fdm_pick(2.2, 2.6)
-    beam = box(xg - 9.0, xg + 4.0, -bh / 2, bh / 2, zb - bh, zb)
-    brace = rod((xg - 0.2, 0.0, zb - 9.0), (xg - 5.5, 0.0, zb - bh + 0.2), fdm_pick(0.8, 0.9), config.seg(12))
-    xs = xg - 7.5
-    strop = box(xs - 0.7, xs + 0.7, -0.8, 0.8, zb - bh - 1.6, zb - bh + 0.1)
-    block = cyl_y(xs, zb - bh - 2.9, 1.5, -0.8, 0.8, config.seg(24))
-    rr = config.r_haft(0.45)
-    fall = rod((xs - 1.0, 0.0, zb - bh - 2.9), (xs - 1.0, 0.0, zb - bh - 10.5), rr, config.seg(12))
-    hook = cyl(xs - 1.0, 0.0, zb - bh - 12.0, 0.45, 1.7, config.seg(12), r2=fdm_pick(0.9, 1.0))
-    haul = rod((xs + 1.0, 0.0, zb - bh - 2.9), (xg - 0.3, 0.0, zb - bh - 6.0), rr, config.seg(12))   # hauling part into the loft door
-    return U([beam, brace, strop, block, fall, hook, haul])
-
-
-def coast_warehouse(seed=269):
+def coast_warehouse():
     """Harbor Warehouse, 2x3. A tall warehouse with its loading gable facing the quay (front): a
     whitewashed rubble ground storey with wide double loading doors, a tarred clapboard upper storey
     with its own loading doors stacked above, and a third loading door in the gable under a hoist beam
     with a block and tackle. Crates and sacks stand on the shingle in front of the doors and fill both
     floors inside. Pieces: ground storey, removable upper storey (seats on a locating lip) and a
     removable 45-degree slate gable roof carrying the hoist."""
-    rng = np.random.default_rng(seed)
-    w, d = WH_W, WH_D
-    h1, h2 = WH_H1, WH_H2
-    F = FLOOR
-    ix, iy = w / 2 - T, d / 2 - T
-    # ---- ground storey (local frame, centred on x = 0 here, shifted by WH_CX below)
-    faces1 = {"left": [{"kind": "door", "u": 0.0, "z0": F, "w": 16.0, "h": 30.0, "leaf": "both"}],
-              "front": [{"kind": "window", "u": -12.0, "z0": 16.0, "w": 7.0, "h": 8.0, "shutters": False},
-                        {"kind": "window", "u": 14.0, "z0": 16.0, "w": 7.0, "h": 8.0, "shutters": False}],
-              "back": [{"kind": "door", "u": 12.0, "z0": F, "w": 11.0, "h": 30.0},
-                       {"kind": "window", "u": -14.0, "z0": 16.0, "w": 7.0, "h": 8.0, "shutters": False}],
-              "right": [{"kind": "window", "u": 0.0, "z0": 16.0, "w": 7.0, "h": 8.0, "shutters": False}]}
-    ground = rubble_walls(w, d, h1, faces1, rng) - floor_flags(w, d, F, rng)
-    inner = [_crate_stack(ix - 6.0, -iy + 5.0, F - 0.05, rng), _crate_stack(ix - 6.0, iy - 5.0, F - 0.05, rng, a=180.0),
-             _sack_stack(ix - 17.0, iy - 4.0, F, rng, a=90.0), _sack_stack(2.0, -iy + 4.5, F, rng, n=2, a=90.0),
-             _barrel(-ix + 15.0, iy - 3.2, F - 0.05, 2.4, 5.4), _barrel(-ix + 20.5, iy - 3.2, F - 0.05, 2.4, 5.4),
-             _crate(6.0, 4.0, F - 0.05, 6.0, rot=12.0)]
-    # a ladder to the upper floor along the back wall (it stops under the upper storey's floor)
-    lad = ladder((-ix + 30.0, iy - 3.0, F), (-ix + 30.0, iy - 2.2, h1 - 4.0), 5.0, rungs=8, extend=0.0)
-    ground = U([ground] + inner + [lad]).translate((WH_CX, 0, 0))
-    # ---- upper storey
-    faces2 = {"left": [{"kind": "door", "u": 0.0, "z0": F, "w": 11.0, "h": 24.0, "leaf": "both"}],
-              "front": [{"kind": "window", "u": -14.0, "z0": 12.0, "w": 7.0, "h": 9.0},
-                        {"kind": "window", "u": 12.0, "z0": 12.0, "w": 7.0, "h": 9.0}],
-              "back": [{"kind": "window", "u": -12.0, "z0": 12.0, "w": 7.0, "h": 9.0},
-                       {"kind": "window", "u": 14.0, "z0": 12.0, "w": 7.0, "h": 9.0}],
-              "right": [{"kind": "window", "u": 0.0, "z0": 12.0, "w": 7.0, "h": 9.0}]}
-    upper = walls(w, d, h2, faces2, "plank", rng) - floorboards(w, d, F)
-    # trap hatch over the ground-floor ladder
-    hx0 = -ix + 30.0
-    hatch = box(hx0 - 4.0, hx0 + 4.0, iy - 6.0, iy + 0.1, -1, F + 1)
-    upper = upper - hatch
-    up = [upper, lip_frame(w, d, 0.0, 3.0) - hatch,
-          _crate_stack(ix - 6.0, -iy + 5.0, F - 0.05, rng, a=0.0), _sack_stack(ix - 6.0, iy - 6.0, F, rng, a=0.0),
-          _sack_stack(-4.0, -iy + 4.5, F, rng, n=2, a=90.0), _crate(8.0, 5.0, F - 0.05, 5.6, rot=-8.0),
-          _barrel(-ix + 6.0, iy - 3.2, F - 0.05, 2.3, 5.0)]
-    upper = U(up).translate((WH_CX, 0, h1))
-    # ---- roof with the gable loading door and the hoist
-    HT = h1 + h2
-    gdoor = {"kind": "door", "u": 0.0, "z0": HT + 2.0, "w": 9.0, "h": 11.0}
-    roof, info = gable_roof(w, d, HT, np.random.default_rng(seed + 1), pitch=45, kind="slate", gable="plank")
-    # loft loading door in the -X gable, cut and dressed after the gable's plank grooves
-    place = lambda m: m.rotate((0, 0, -90)).translate((-w / 2, 0, 0))
-    roof = U([roof - place(opening_cut(gdoor)), place(opening_dress(gdoor, "plank"))])
-    hoist = _hoist(-w / 2, HT + 16.5)
-    roof = U([roof, hoist]).translate((WH_CX, 0, 0))
-    # ---- into the world frame: the loading gable (local -X) faces the front (-Y)
-    rot = lambda m: m.rotate((0, 0, 90))
-    ground, upper, roof = rot(ground), rot(upper), rot(roof)
-    hx, hy = G - 0.2, 1.5 * G - 0.2
-    yf = -w / 2 + WH_CX                                   # world y of the loading face
-    yard = [_crate_stack(-14.0, yf - 6.0, SH - 0.05, rng, a=8.0), _sack_stack(14.0, yf - 6.0, SH, rng, a=-6.0),
-            _crate(2.0, yf - 7.6, SH - 0.05, 5.4, rot=20.0), _coil(17.0, yf - 9.0, SH - 0.1, 2.4, turns=2),
-            _barrel(-20.5, yf + 4.0 - 0.0 - 9.0, SH - 0.05, 2.2, 4.8)]
-    keep = U([box(-d / 2 - 2.5, d / 2 + 2.5, yf - 1.5, yf + w + 1.0, -1, 80), box(-21.0, -7.0, yf - 10.5, yf, -1, 80),
-              box(7.0, 21.0, yf - 10.5, yf, -1, 80), box(-2.0, 6.0, yf - 11.5, yf - 3.5, -1, 80),
-              box(14.0, 20.0, yf - 12.0, yf - 6.0, -1, 80), box(-23.5, -17.5, yf - 8.5, yf - 2.0, -1, 80),
-              box(-10.0, 10.0, yf - 4.0, yf, -1, 80)])
-    plate = shingle_plate(hx, hy, rng, keep, n=36)
-    ground = U([plate, ground] + yard)
-    return {"ground": ground, "upper": upper, "roof": roof}
+    return rustmodel.pieces("coast_warehouse")
 
 
 coast_warehouse.open_view = (("roof", "upper"), ("roof",))
@@ -465,11 +299,11 @@ COAST_SHORE = {
 #    "tags": {
 #     "environment": ["coast", "temple"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_stilt_house", "name": "Stilt House", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_stilt_house.jpg", "function": "coast_stilt_house",
+#   {"id": "village:coast_stilt_house", "name": "Stilt House", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_stilt_house",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_warehouse", "name": "Harbor Warehouse", "kind": "building", "grid_w": 2, "grid_h": 3, "preview": "dnd-minis/previews/village/coast_warehouse.jpg", "function": "coast_warehouse",
+#   {"id": "village:coast_warehouse", "name": "Harbor Warehouse", "kind": "building", "grid_w": 2, "grid_h": 3, "function": "coast_warehouse",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}}

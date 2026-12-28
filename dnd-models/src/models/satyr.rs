@@ -74,7 +74,7 @@ fn pipe_hand(cfg: &Cfg, f: &mut Field, c: V3, out: V3, fwd: V3, dn: V3, r: f64, 
 }
 
 /// Goat horn from the forehead, sweeping up and back and turning outward at the tip; growth rings.
-fn horn(cfg: &Cfg, f: &mut Field, pp: impl Fn(V3) -> V3, sx: f64, s: f64) -> Vec<V3> {
+pub fn horn(cfg: &Cfg, f: &mut Field, pp: impl Fn(V3) -> V3, sx: f64, s: f64) -> Vec<V3> {
     let pts = catmull(
         &[
             pp(v(sx * 0.72, -1.25, 1.55)),

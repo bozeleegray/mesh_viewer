@@ -8,11 +8,15 @@ pub struct Rng {
     inc: u128,
     /// Upper half of the last word split by `next_u32`.
     half: Option<u32>,
+    seed: u64,
+    /// Generators made with `spawn` so far.
+    children: u32,
 }
 
 const MULT: u128 = 0x2360_ED05_1FC6_5DA4_4385_DF64_9FCC_F645;
 
-fn seed_words(seed: u64) -> [u64; 4] {
+/// The words of `SeedSequence(seed)`, or of its child number `child`.
+fn seed_words(seed: u64, child: Option<u32>) -> [u64; 4] {
     let mut hc = 0x43b0_d7e5u32;
     let mut hash = |mut x: u32| {
         x ^= hc;
@@ -27,6 +31,12 @@ fn seed_words(seed: u64) -> [u64; 4] {
                 let x = pool[d].wrapping_mul(0xca01_f9dd).wrapping_sub(hash(pool[s]).wrapping_mul(0x4973_f715));
                 pool[d] = x ^ (x >> 16);
             }
+        }
+    }
+    if let Some(k) = child {
+        for p in &mut pool {
+            let x = p.wrapping_mul(0xca01_f9dd).wrapping_sub(hash(k).wrapping_mul(0x4973_f715));
+            *p = x ^ (x >> 16);
         }
     }
     let mut hc = 0x8b51_f9ddu32;
@@ -86,8 +96,16 @@ fn ziggurat_exp() -> &'static ([u64; 256], [f64; 256], [f64; 256]) {
 
 impl Rng {
     pub fn new(seed: u64) -> Rng {
-        let w = seed_words(seed).map(u128::from);
-        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1, half: None };
+        Rng::seeded(seed, None)
+    }
+    /// An independent generator (`rng.spawn(1)[0]`) of one made with `new`; it takes no draw from this one.
+    pub fn spawn(&mut self) -> Rng {
+        self.children += 1;
+        Rng::seeded(self.seed, Some(self.children - 1))
+    }
+    fn seeded(seed: u64, child: Option<u32>) -> Rng {
+        let w = seed_words(seed, child).map(u128::from);
+        let mut r = Rng { state: 0, inc: (w[2] << 64 | w[3]) << 1 | 1, half: None, seed, children: 0 };
         r.step();
         r.state = r.state.wrapping_add(w[0] << 64 | w[1]);
         r.step();
@@ -258,6 +276,16 @@ mod integer_draws {
         let mut r = Rng::new(7);
         assert_eq!(r.permutation(16), [3, 10, 6, 8, 1, 14, 0, 7, 4, 13, 15, 2, 12, 5, 9, 11]);
         assert!((r.unit() - 0.2784256121007733).abs() < 1e-15);
+    }
+
+    /// `r = np.random.default_rng(297)`: `r.uniform()`, the first `uniform()` of each of `r.spawn(2)`, `r.uniform()`.
+    #[test]
+    fn spawn_as_numpy() {
+        let mut r = Rng::new(297);
+        let got = [r.unit(), r.spawn().unit(), r.spawn().unit(), r.unit()];
+        for (a, b) in got.iter().zip([0.07455011019350122, 0.4765680469320218, 0.5643389056092794, 0.27540269719831956]) {
+            assert!((a - b).abs() < 1e-15, "{a} {b}");
+        }
     }
 
     /// `r = np.random.default_rng(7)`: the sum of 2000 `r.standard_exponential()`, `r.dirichlet((1, 1, 1))`, `r.random()`.

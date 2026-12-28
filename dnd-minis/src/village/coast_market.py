@@ -9,9 +9,9 @@ import math
 import numpy as np
 from manifold3d import CrossSection, Manifold
 
-from detailkit import config
+from detailkit import config, rustmodel
 from detailkit.config import fdm_min, fdm_pick
-from village.coast_kit import SH, glass_float, lobster_pot, rubble_walls, shingle_plate
+from village.coast_kit import SH, lobster_pot, rubble_walls, shingle_plate
 from village.coastal import _ridge_louvre
 from village.swamp_tavern import _bar, _mug, _stool
 from village.swamp_walks import _basket, _coil
@@ -42,16 +42,6 @@ def _fish(x, y, z, a=0.0, L=5.0):
                  s.scale((0.35, 0.3, t / 2)).translate((-L * 0.5, L * 0.13, t / 2)),
                  s.scale((0.35, 0.3, t / 2)).translate((-L * 0.5, -L * 0.13, t / 2)))
     return U([body, tail]).rotate((0, 0, a)).translate((x, y, z - 0.1))
-
-
-def _sack(x, y, z, a=0.0, L=5.2, W=3.4, H=2.6):
-    """Filled sack lying on a surface at z, tied neck toward +X before the yaw a."""
-    s = _sphere()
-    body = _hull(s.scale((L / 2 - 0.5, W / 2, H / 2)).translate((0, 0, H / 2)),
-                 box(-L / 2 + 0.9, L / 2 - 0.9, -W / 2 + 0.5, W / 2 - 0.5, 0.0, 0.6))
-    neck = cyl_x(0, H / 2, fdm_pick(0.7, 0.8), L / 2 - 0.8, L / 2 + 0.5, config.seg(16))
-    tuft = s.scale((0.6, 0.9, 0.9)).translate((L / 2 + 0.9, 0, H / 2))
-    return U([body, neck, tuft]).rotate((0, 0, a)).translate((x, y, z - 0.1))
 
 
 def _crate_open(x, y, z, sx, sy, h, rot=0.0):
@@ -201,50 +191,7 @@ coast_fish_market.open_el = 60.0
 
 
 # ------------------------------------------------------------------ Salt Works (#262)
-SW_CX, SW_CY = -9.0, 11.6       # boiling shed centre
-
-
-def _salt_pan(x0, x1, y0, y1, rng, state):
-    """Shallow clay-walled salt pan on the ground (top at SH): 1.4 mm walls 1.6 mm high. state is
-    'brine' (a level brine surface), 'crust' (a crystal crust with crystals standing proud) or
-    'heaps' (crust raked into conical salt heaps)."""
-    wt, wh = 1.4, 1.6
-    outer = box(x0, x1, y0, y1, SH - 0.1, SH + wh)
-    inner = box(x0 + wt, x1 - wt, y0 + wt, y1 - wt, SH + 0.2, SH + wh + 1)
-    parts = [outer - inner]
-    if state == "brine":
-        parts.append(box(x0 + wt - 0.05, x1 - wt + 0.05, y0 + wt - 0.05, y1 - wt + 0.05, SH + 0.1, SH + 0.9))
-    else:
-        parts.append(box(x0 + wt - 0.05, x1 - wt + 0.05, y0 + wt - 0.05, y1 - wt + 0.05, SH + 0.1, SH + 0.5))
-        if not config.FDM:
-            for _ in range(int((x1 - x0) * (y1 - y0) / 6.0)):
-                r = rng.uniform(0.35, 0.5)
-                parts.append(box(-r, r, -r, r, -r, r).rotate((0, 0, rng.uniform(0, 90)))
-                             .translate((rng.uniform(x0 + wt + 0.6, x1 - wt - 0.6), rng.uniform(y0 + wt + 0.6, y1 - wt - 0.6), SH + 0.55)))
-    if state == "heaps":
-        for k in range(2):
-            cx = x0 + (x1 - x0) * (0.3 + 0.4 * k) + rng.uniform(-0.6, 0.6)
-            cy = (y0 + y1) / 2 + rng.uniform(-0.8, 0.8)
-            parts.append(cyl(cx, cy, SH + 0.4, 2.3, 2.2, config.seg(24), r2=0.35))
-    return U(parts)
-
-
-def _rake(a, b, head=4.0):
-    """Wooden salt rake: a haft from a to b ending in a flat head board across it at b."""
-    rh = config.r_haft(0.5)
-    ax, ay, az = a
-    bx, by_, bz = b
-    v = np.array([bx - ax, by_ - ay, 0.0])
-    v /= max(np.linalg.norm(v), 1e-6)
-    n = np.array([-v[1], v[0], 0.0])
-    hb = fdm_pick(0.8, 1.0)
-    c = np.array(b)
-    p0, p1 = c - n * head / 2, c + n * head / 2
-    board = _hull(*[box(p[0] - hb / 2, p[0] + hb / 2, p[1] - hb / 2, p[1] + hb / 2, p[2] - 0.8, p[2] + 0.8) for p in (p0, p1)])
-    return U([rod(a, b, rh, config.seg(12)), board])
-
-
-def coast_salt_works(seed=262):
+def coast_salt_works():
     """Salt works, 2x2. Six shallow clay-walled salt pans on a shingle plot, two holding brine, two
     a crystal crust and two raked into conical salt heaps, with a salt rake left across one of
     them. A wooden brine cistern on a stone footing feeds a trough to the pans. Behind them stands
@@ -252,68 +199,7 @@ def coast_salt_works(seed=262):
     stone firebox with its flue up the west wall carries a wide iron boiling pan crusted with salt,
     with filled sacks and a shovel. Sacks of salt are stacked by the shed. Two pieces: works and a
     removable 45-degree slate gable roof whose stone chimney rises over the flue."""
-    rng = np.random.default_rng(seed)
-    hx = hy = G - 0.2
-    w, d, hw = 28.0, 21.0, 36.0
-    cx, cy = SW_CX, SW_CY
-    faces = {"front": [{"kind": "door", "u": 5.0, "z0": FLOOR, "w": 11.0, "h": 31.0}],
-             "right": [{"kind": "window", "u": 0.0, "z0": 15.0, "w": 6.0, "h": 8.0, "shutters": False}]}
-    body = rubble_walls(w, d, hw, faces, rng)
-    ix, iy = w / 2 - T, d / 2 - T
-    F = FLOOR
-    inside = []
-    # firebox along the west wall with its flue up the wall, and the boiling pan on it
-    fx1 = -ix + 11.0
-    fire = box(-ix - 0.1, fx1, -5.5, 5.5, F - 0.1, F + 6.0)
-    mouth = U([box(fx1 - 4.0, fx1 + 0.1, -2.0, 2.0, F - 0.2, F + 2.6), cyl_x(0.0, F + 2.6, 2.0, fx1 - 4.0, fx1 + 0.1, config.seg(24))])
-    joints = [box(-ix - 1, fx1 + 1, -6, 6, z - 0.17, z + 0.17) - box(-ix + 0.3, fx1 - 0.3, -5.2, 5.2, z - 1, z + 1) for z in (F + 2.0, F + 4.0)]
-    inside.append(D(fire, [mouth] + joints))
-    inside.append(box(-ix - 0.1, -ix + 4.6, -2.8, 2.8, F + 5.9, hw - 4.0))                         # flue stack
-    if not config.FDM:
-        inside += [Manifold.sphere(1.0, config.seg(12)).scale((0.8, 0.6, 0.5)).translate((fx1 - 1.8 + rng.uniform(-1, 1), rng.uniform(-1.2, 1.2), F + 0.2))
-                   for _ in range(4)]
-    pan = box(-ix + 4.6, fx1 + 0.4, -5.8, 5.8, F + 6.0, F + 7.6) - box(-ix + 5.4, fx1 - 0.4, -5.0, 5.0, F + 6.6, F + 9)
-    crust = [box(-ix + 5.35, fx1 - 0.35, -5.05, 5.05, F + 6.5, F + 7.0)]
-    for _ in range(7 if not config.FDM else 3):
-        crust.append(cyl(rng.uniform(-ix + 7, fx1 - 2), rng.uniform(-3.5, 3.5), F + 6.9, rng.uniform(0.9, 1.4), 0.8, config.seg(16), r2=0.3))
-    inside += [pan] + crust
-    # filled sacks and a shovel in the east half
-    inside += [_sack(ix - 3.5, -iy + 3.0, F, a=90), _sack(ix - 7.2, -iy + 3.0, F, a=95),
-               _sack(ix - 5.3, -iy + 3.1, F + 2.4, a=88), _sack(ix - 3.6, iy - 3.0, F, a=-80)]
-    rh = config.r_haft(0.5)
-    inside.append(rod((ix - 0.3 - rh, iy - 8.5, F + 20.0), (ix - 2.5, iy - 7.0, F + 3.0), rh, config.seg(12)))
-    inside.append(_hull(box(ix - 4.3, ix - 1.5, iy - 8.0, iy - 6.0, F - 0.05, F + 0.75),
-                        box(ix - 3.0, ix - 2.2, iy - 7.3, iy - 6.7, F + 3.0, F + 3.4)))
-    shed = U([body] + inside).translate((cx, cy, 0))
-    # salt pans in front of the shed: 3 x 2
-    pans = []
-    states = ("brine", "crust", "heaps", "heaps", "brine", "crust")
-    k = 0
-    for j, (y0, y1) in enumerate(((-24.4, -14.6), (-13.6, -3.8))):
-        for i, (x0, x1) in enumerate(((-24.4, -9.1), (-8.1, 7.2), (8.2, 23.4))):
-            pans.append(_salt_pan(x0, x1, y0, y1, rng, states[k]))
-            k += 1
-    pans.append(_rake((-5.9, -22.5, SH + 1.6), (3.0, -18.5, SH + 1.5)))
-    pans.append(box(-6.6, -5.2, -23.2, -21.8, SH - 0.1, SH + 1.65))                              # rest block under the haft end
-    # brine cistern on a stone footing and its trough down to the pans
-    tx, ty = 16.5, 15.0
-    cis = [cyl(tx, ty, SH - 0.1, 5.4, 2.4, config.seg(40)),
-           cyl(tx, ty, SH + 2.2, 4.6, 7.6, config.seg(40)) - cyl(tx, ty, SH + 3.4, 3.7, 9, config.seg(40)),
-           cyl(tx, ty, SH + 3.3, 3.75, 6.0, config.seg(40))]
-    for zh in (SH + 3.6, SH + 7.6):
-        cis.append(cyl(tx, ty, zh, 4.95, fdm_min(0.8, 1.0), config.seg(40)))
-    tro = box(tx - 1.6, tx + 1.6, -2.6, ty - 4.4, SH - 0.1, SH + 2.6) - box(tx - 0.9, tx + 0.9, -3.0, ty - 4.0, SH + 1.6, SH + 4)
-    tro = tro + box(tx - 1.6, tx + 1.6, ty - 4.8, ty - 3.4, SH + 2.0, SH + 4.2)                   # spout block at the cistern
-    cis.append(tro)
-    # sacks of salt stacked between the shed and the cistern
-    stack = [_sack(9.5, 21.0, SH, a=0), _sack(9.5, 17.4, SH, a=5), _sack(9.6, 19.2, SH + 2.4, a=-3), _sack(22.5, 5.0, SH, a=70)]
-    keep = U([box(cx - w / 2 - 1, cx + w / 2 + 1, cy - d / 2 - 1, cy + d / 2 + 1, -1, 80), box(-25, 25, -25, -3.0, -1, 20),
-              box(tx - 6, tx + 6, -3.5, ty + 6, -1, 30), box(6.0, 13.0, 14.5, 24.0, -1, 30), box(19.5, 25.5, 2.0, 8.0, -1, 30)])
-    ground = shingle_plate(hx, hy, rng, keep, n=18)
-    works = U([ground, shed] + pans + cis + stack)
-    roof, _ = gable_roof(w, d, hw, np.random.default_rng(seed + 1), pitch=45, kind="slate", gable="stone", og=1.4,
-                         chimney=(-ix + 2.6, 0.0, 4.6))
-    return {"works": works, "roof": roof.translate((cx, cy, 0))}
+    return rustmodel.pieces("coast_salt_works")
 
 
 coast_salt_works.open_view = (("roof",),)
@@ -563,7 +449,7 @@ COAST_MARKET = {
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},
-#   {"id": "village:coast_salt_works", "name": "Salt Works", "kind": "building", "grid_w": 2, "grid_h": 2, "preview": "dnd-minis/previews/village/coast_salt_works.jpg", "function": "coast_salt_works",
+#   {"id": "village:coast_salt_works", "name": "Salt Works", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "coast_salt_works",
 #    "tags": {
 #     "environment": ["coast"],
 #     "set": ["coastal"]}},

@@ -213,7 +213,7 @@ fn plait(cfg: &Cfg, f: &mut Field, pts: &[V3], r: f64, fwd: V3) {
 
 /// Flowing beard over the cheeks and jaw (strand grooves, combed texture), a parted drooping moustache, and
 /// two three-strand plaits from the beard's point down the chest to z_end, `spread` (mm) either side.
-fn beard_and_plaits(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3, z_end: f64, spread: f64, seed: u64) -> Vec<V3> {
+pub fn beard_and_plaits(cfg: &Cfg, f: &mut Field, j: &Joints, p: &dyn Fn(V3) -> V3, z_end: f64, spread: f64, seed: u64) -> Vec<V3> {
     let (hs, rh, rc) = (j.hs, j.rh, j.rc);
     let e = |q: V3, r: V3| Ellipsoid(p(q), r * hs, rh);
     let fwd_c = rc * v(0.0, -1.0, 0.0);
