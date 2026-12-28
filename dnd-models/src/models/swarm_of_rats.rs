@@ -271,14 +271,15 @@ fn cat(cfg: &Cfg, at: V3, fwd: V3, s: f64) -> Vec<Op> {
     let fur = LockFur::plain(&[], line[n - 1] - line[2], 0.45, 1.0, cfg.pick(0.2, 0.16), SEED + 60);
     let brush = Tube::new(&line, &(0..n).map(fat).collect::<Vec<_>>(), true);
     ops.push(add(Displace(brush, move |p| fur.value(p), 0.3), 0.2));
+    let tufts = cfg.choose(6, 4);
     for i in 1..n {
         let along = (line[i] - line[i - 1]).unit();
         let m = facing(along, l.r.0[0]);
-        for k in 0..6 {
-            let a = (k as f64 + 0.5 * (i % 2) as f64) / 6.0 * TAU;
+        for k in 0..tufts {
+            let a = (k as f64 + 0.5 * (i % 2) as f64) / tufts as f64 * TAU;
             let out = m * v(a.sin(), 0.0, a.cos());
             let point = line[i] + out * (fat(i) + 0.32 * s) + along * 0.85 * s;
-            ops.push(add(Cone(line[i] + out * fat(i) * 0.55, point, 0.5 * s, cfg.pick(0.29, 0.52)), 0.14));
+            ops.push(add(Cone(line[i] + out * fat(i) * 0.55, point, cfg.pick(0.5, 0.8) * s, cfg.pick(0.29, 0.52)), cfg.pick(0.14, 0.3)));
         }
     }
     let tip = (line[n - 1] - line[n - 2]).unit();
