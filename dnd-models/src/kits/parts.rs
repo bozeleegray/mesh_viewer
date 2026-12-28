@@ -7,7 +7,7 @@ use crate::geom::{M3, UP, V3, basis, interp, linspace, modulo, rot, smoothstep, 
 use crate::kits::common::{Blade, arclen};
 use crate::kits::place::{Local, frame};
 use crate::kits::undead::spline;
-use crate::noise::Noise3;
+use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube, add, rod, sub};
 use std::f64::consts::PI;
@@ -508,4 +508,31 @@ pub fn hull(pts: &[V3], r: f64) -> impl Prim + 'static {
     let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), p| (a.min(*p), b.max(*p)));
     let at = move |p: V3| faces.iter().map(|(n, e)| p.dot(*n) + e).fold(f64::NEG_INFINITY, f64::max) - r;
     Func(at, lo - V3::splat(r), hi + V3::splat(r))
+}
+
+/// Floor of worn planks with nail heads, top about 0.4 mm above z = 0, out to radius rt.
+pub fn plank_floor(seed: u64, rt: f64) -> impl Prim {
+    let (n1, n2) = (Noise2::new(2.6, seed), Noise2::new(0.5, seed + 1));
+    let mut rng = Rng::new(seed);
+    let w = 3.1;
+    let off = rng.uniforms(-0.05, 0.07, 32);
+    let cut = rng.uniforms(-6.0, 6.0, 32);
+    let (sn, cs) = 14f64.to_radians().sin_cos();
+    let height = move |x: f64, y: f64| {
+        let (u, along) = (x * cs + y * sn, -x * sn + y * cs);
+        let j = (u / w + 0.4).floor();
+        let across = (u / w + 0.4 - j - 0.5) * w;
+        let c = cut[(j + 12.0) as usize];
+        let edge = (w / 2.0 - across.abs()).min((along - c).abs());
+        let grain = ((u + 0.35 * n1.at(x * 0.6, y * 0.6)) * 9.0 + 1.2 * n1.at(x + 9.0, y)).sin();
+        let mut t = 0.4 + off[(j + 12.0) as usize] + 0.045 * grain + 0.03 * n2.at(x, y) - 0.34 * (-(edge / 0.16).powi(2)).exp();
+        for sv in [-0.45, 0.45] {
+            for su in [-0.8, 0.8] {
+                t += 0.14 * ((0.3 - (along - c + sv).hypot(across - su)) / 0.08).clamp(0.0, 1.0);
+            }
+        }
+        t * ((rt - x.hypot(y)) / 0.5).clamp(0.0, 1.0).sqrt()
+    };
+    let floor = move |p: V3| (p[2] - height(p[0], p[1])).max(-0.6 - p[2]).max(p[0].hypot(p[1]) - rt) * 0.8;
+    Func(floor, v(-rt, -rt, -0.7), v(rt, rt, 1.2))
 }

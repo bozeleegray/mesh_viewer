@@ -163,6 +163,18 @@ pub fn cord(pts: &[V3], rs: &[f64]) -> Loft {
     Loft::free(&rows, 2 * pts.len()).cap(1.0)
 }
 
+/// `cord`, never thinner than 1.05 mm on FDM.
+pub fn tube(cfg: &Cfg, pts: &[V3], rs: &[f64]) -> impl Prim + 'static {
+    let cfg = *cfg;
+    cord(pts, &rs.iter().copied().map(|r| cfg.pick(r, r.max(0.53))).collect::<Vec<_>>())
+}
+
+/// Flat strip of cloth, half thickness t, through rows of (x, y, z, half width).
+pub fn band(cfg: &Cfg, rows: &[(V3, f64)], side: V3, t: f64) -> Loft {
+    let t = cfg.pick(t, 0.4);
+    Loft::new(&rows.iter().map(|&(q, w)| (q, t, w.max(t), w.max(t))).collect::<Vec<_>>(), side, 4 * rows.len()).blade(0.0)
+}
+
 /// Catmull-Rom curve through the points in n samples.
 pub fn curve(pts: &[V3], n: usize) -> Vec<V3> {
     let m = pts.len();

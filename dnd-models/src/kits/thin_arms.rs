@@ -1,9 +1,10 @@
 //! Bony arms and slender hands of the robed yokai.
-use crate::geom::{frame, smoothstep, v, M3, V3};
-use crate::kits::limbs::limb;
-use crate::kits::monster::yokai::{axes, SKEW};
-use crate::sdf::{add, Cone, Ellipsoid, Field, Func, Op, Prim, Sphere};
 use crate::Cfg;
+use crate::geom::{M3, V3, frame, smoothstep, v};
+use crate::kits::limbs::limb;
+use crate::kits::loft;
+use crate::kits::monster::yokai::{SKEW, axes};
+use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, Sphere, add};
 use std::f64::consts::TAU;
 
 /// Bony arm: elbow knob, forearm with two tendons.
@@ -44,6 +45,42 @@ pub fn hand(cfg: &Cfg, wr: V3, d: V3, palm: V3, curls: [f64; 4], spread: f64, s:
     let p = wr + d * 0.55 * s + sd * 0.55 * s;
     let tip = [p, p + (sd * 0.55 + d * 0.5 + pn * 0.25) * s, p + (sd * 0.72 + d * 1.25 + pn * 0.45) * s];
     ops.push(add(limb(&tip, &[r * 1.25, r * 1.1, r * 0.92], 3), 0.1));
+    ops
+}
+
+/// Thin, long-fingered hand from the wrist w along d. pn: palm side; thumb: side of the thumb; fan: degrees between
+/// the fingers; curl: bend of each finger toward the palm, degrees per joint.
+pub fn long_hand(cfg: &Cfg, w: V3, d: V3, pn: V3, thumb: V3, fan: f64, curl: [f64; 4]) -> Vec<Op> {
+    let d = d.unit();
+    let pn = (pn - d * pn.dot(d)).unit();
+    let sd = pn.cross(d);
+    let sd = if sd.dot(thumb) > 0.0 { sd } else { -sd };
+    let mm = M3([sd, d.cross(sd), d]);
+    let r = cfg.pick(0.29, 0.5);
+    let mut ops = vec![
+        add(Ellipsoid(w + d * 0.72, v(0.72, 0.4, 0.92), mm), 0.2),
+        add(loft::tube(cfg, &[w - d * 0.4, w + d * 0.4], &[0.47, 0.5]), 0.2),
+    ];
+    for (i, (ll, c)) in [0.94, 1.05, 1.0, 0.82].into_iter().zip(curl).enumerate() {
+        let g = (fan * (1.5 - i as f64)).to_radians();
+        let o = d * g.cos() + sd * g.sin();
+        let mut q = vec![
+            w + d * 0.7 + sd * 0.3 * (1.5 - i as f64),
+            w + d * (1.35 - 0.07 * (i as f64 - 1.0).abs()) + sd * 0.38 * (1.5 - i as f64) - pn * 0.08,
+        ];
+        for (k, l) in [0.95, 0.72, 0.62].into_iter().enumerate() {
+            let a = (c * (k as f64 + 0.5)).to_radians();
+            q.push(q[q.len() - 1] + (o * a.cos() + pn * a.sin()) * (ll * l));
+        }
+        ops.push(add(loft::cord(&q, &[0.3, 0.35, r + 0.04, r + 0.02, r]), 0.05));
+    }
+    let q = [
+        w + d * 0.3 + sd * 0.35,
+        w + d * 0.75 + sd * 0.85 + pn * 0.2,
+        w + d * 1.35 + sd * 1.2 + pn * 0.42,
+        w + d * 1.95 + sd * 1.3 + pn * 0.6,
+    ];
+    ops.push(add(loft::cord(&q, &[0.36, 0.4, 0.34, r]), 0.12));
     ops
 }
 

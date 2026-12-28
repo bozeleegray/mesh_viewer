@@ -9,6 +9,7 @@ use crate::kits::human::Pchip;
 use crate::kits::loft::{self, Loft};
 use crate::kits::monster::num::Cells;
 use crate::kits::parts::{Boulder, TwistSleeve, hull};
+use crate::kits::thin_arms;
 use crate::mesh::largest;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
@@ -29,18 +30,6 @@ const BOAT: [f64; 2] = [4.9, -7.9];
 
 fn lift(q: V3, hh: f64) -> V3 {
     q + v(0.0, 0.0, hh)
-}
-
-/// `cord`, never thinner than 1.05 mm on FDM.
-fn tube(cfg: &Cfg, pts: &[V3], rs: &[f64]) -> impl Prim + 'static {
-    let cfg = *cfg;
-    loft::cord(pts, &rs.iter().copied().map(|r| cfg.pick(r, r.max(0.53))).collect::<Vec<_>>())
-}
-
-/// Flat strip of wet cloth through rows of (x, y, z, half width).
-fn band(cfg: &Cfg, rows: &[(V3, f64)], side: V3) -> Loft {
-    let t = cfg.pick(0.27, 0.4);
-    Loft::new(&rows.iter().map(|&(q, w)| (q, t, w.max(t), w.max(t))).collect::<Vec<_>>(), side, 4 * rows.len()).blade(0.0)
 }
 
 /// Water running off a hem: a short neck and a hanging drop.
@@ -129,7 +118,7 @@ fn body_ops(cfg: &Cfg, hh: f64) -> Vec<Op> {
     let k = lift(v(1.35, -0.62, 12.75), hh); // its knot and tails
     ops.push(add(Ellipsoid(k, v(0.5, 0.42, 0.45), M3::ID), 0.08));
     ops.push(add(
-        band(
+        loft::band(
             cfg,
             &[
                 (k, 0.32),
@@ -138,11 +127,12 @@ fn body_ops(cfg: &Cfg, hh: f64) -> Vec<Op> {
                 (lift(v(2.2, -2.45, 8.2), hh), 0.7),
             ],
             v(1.0, 0.4, 0.0),
+            0.27,
         ),
         0.08,
     ));
     ops.push(add(
-        band(
+        loft::band(
             cfg,
             &[
                 (k, 0.32),
@@ -151,12 +141,13 @@ fn body_ops(cfg: &Cfg, hh: f64) -> Vec<Op> {
                 (lift(v(3.0, -1.6, 9.2), hh), 0.62),
             ],
             v(0.6, 0.8, 0.0),
+            0.27,
         ),
         0.08,
     ));
     // neck, strained; collar bones; the frill of the neckline
     ops.push(add(
-        tube(
+        loft::tube(
             cfg,
             &[lift(v(-0.05, -0.55, 16.8), hh), lift(v(-0.05, -0.95, 18.1), hh), lift(v(-0.1, -1.3, 19.2), hh)],
             &[0.95, 0.72, 0.78],
@@ -189,48 +180,12 @@ fn body_ops(cfg: &Cfg, hh: f64) -> Vec<Op> {
     ops
 }
 
-/// Thin, long-fingered hand from the wrist w along d. pn: palm side; thumb: side of the thumb; fan: degrees between
-/// the fingers; curl: bend of each finger toward the palm, degrees per joint.
-fn hand(cfg: &Cfg, w: V3, d: V3, pn: V3, thumb: V3, fan: f64, curl: [f64; 4]) -> Vec<Op> {
-    let d = d.unit();
-    let pn = (pn - d * pn.dot(d)).unit();
-    let sd = pn.cross(d);
-    let sd = if sd.dot(thumb) > 0.0 { sd } else { -sd };
-    let mm = M3([sd, d.cross(sd), d]);
-    let r = cfg.pick(0.29, 0.5);
-    let mut ops = vec![
-        add(Ellipsoid(w + d * 0.72, v(0.72, 0.4, 0.92), mm), 0.2),
-        add(tube(cfg, &[w - d * 0.4, w + d * 0.4], &[0.47, 0.5]), 0.2),
-    ];
-    for (i, (ll, c)) in [0.94, 1.05, 1.0, 0.82].into_iter().zip(curl).enumerate() {
-        let g = (fan * (1.5 - i as f64)).to_radians();
-        let o = d * g.cos() + sd * g.sin();
-        let mut q = vec![
-            w + d * 0.7 + sd * 0.3 * (1.5 - i as f64),
-            w + d * (1.35 - 0.07 * (i as f64 - 1.0).abs()) + sd * 0.38 * (1.5 - i as f64) - pn * 0.08,
-        ];
-        for (k, l) in [0.95, 0.72, 0.62].into_iter().enumerate() {
-            let a = (c * (k as f64 + 0.5)).to_radians();
-            q.push(q[q.len() - 1] + (o * a.cos() + pn * a.sin()) * (ll * l));
-        }
-        ops.push(add(loft::cord(&q, &[0.3, 0.35, r + 0.04, r + 0.02, r]), 0.05));
-    }
-    let q = [
-        w + d * 0.3 + sd * 0.35,
-        w + d * 0.75 + sd * 0.85 + pn * 0.2,
-        w + d * 1.35 + sd * 1.2 + pn * 0.42,
-        w + d * 1.95 + sd * 1.3 + pn * 0.6,
-    ];
-    ops.push(add(loft::cord(&q, &[0.36, 0.4, 0.34, r]), 0.12));
-    ops
-}
-
 /// Upper sleeve, then a trumpet sleeve hanging open from the forearm, and the hand.
 fn arm_ops(cfg: &Cfg, hh: f64, s: f64) -> [Vec<Op>; 2] {
     let (sh, el, wr) = (lift(SH[s], hh), lift(EL[s], hh), lift(WR[s], hh));
     let d = (wr - el).unit();
     let mut ops = vec![add(TwistSleeve::new(sh, el, 1.0, 0.85, 0.13, 1.15, 1.0 + s), 0.45), add(Sphere(el, 0.84), 0.25)];
-    ops.push(add(tube(cfg, &[el, el * 0.5 + wr * 0.5, wr], &[0.72, 0.66, 0.48]), 0.1));
+    ops.push(add(loft::tube(cfg, &[el, el * 0.5 + wr * 0.5, wr], &[0.72, 0.66, 0.48]), 0.1));
     let down = v(0.0, 0.0, -1.0);
     let fold = Noise3::new(0.8, if s > 0.0 { 91 } else { 89 });
     if s > 0.0 {
@@ -251,7 +206,7 @@ fn arm_ops(cfg: &Cfg, hh: f64, s: f64) -> [Vec<Op>; 2] {
         };
         ops.push(add(Displace(ll, w, 0.16), 0.15));
         ops.push(sub(mouth, 0.1));
-        ops.push(add(tube(cfg, &[el + d * 0.5, wr], &[0.62, 0.48]), 0.05));
+        ops.push(add(loft::tube(cfg, &[el + d * 0.5, wr], &[0.62, 0.48]), 0.05));
         for (u, z, l) in [(0.55, 2.4, 0.7), (0.76, 3.3, 1.0)] {
             // drips off the hem
             let q = el * (1.0 - u) + wr * u + down * z;
@@ -283,9 +238,31 @@ fn arm_ops(cfg: &Cfg, hh: f64, s: f64) -> [Vec<Op>; 2] {
         }
     }
     if s > 0.0 {
-        [ops, hand(cfg, wr, d + v(0.06, 0.0, 0.12), v(0.15, 0.0, -1.0), v(-1.0, 0.0, 0.0), 15.0, [16.0, 7.0, 10.0, 24.0])]
+        [
+            ops,
+            thin_arms::long_hand(
+                cfg,
+                wr,
+                d + v(0.06, 0.0, 0.12),
+                v(0.15, 0.0, -1.0),
+                v(-1.0, 0.0, 0.0),
+                15.0,
+                [16.0, 7.0, 10.0, 24.0],
+            ),
+        ]
     } else {
-        [ops, hand(cfg, wr, v(0.34, 0.12, 1.0), v(0.9, 0.5, -0.3), v(0.3, -1.0, 0.0), 9.0, [20.0, 24.0, 26.0, 24.0])]
+        [
+            ops,
+            thin_arms::long_hand(
+                cfg,
+                wr,
+                v(0.34, 0.12, 1.0),
+                v(0.9, 0.5, -0.3),
+                v(0.3, -1.0, 0.0),
+                9.0,
+                [20.0, 24.0, 26.0, 24.0],
+            ),
+        ]
     }
 }
 
@@ -523,9 +500,9 @@ fn reed_ops(cfg: &Cfg, f: &Field) -> Vec<Op> {
         for i in 0..cat {
             let t = v(x + 0.7 * (i as f64 - 0.4), y - 0.5 * i as f64, z + hgt + 1.3 - 1.4 * i as f64);
             let b = v(x + 0.2 * i as f64, y, z);
-            ops.push(add(tube(cfg, &[b, (b + t) / 2.0 + v(0.1, 0.1, 0.0), t], &[0.42, 0.36, 0.33]), 0.06));
+            ops.push(add(loft::tube(cfg, &[b, (b + t) / 2.0 + v(0.1, 0.1, 0.0), t], &[0.42, 0.36, 0.33]), 0.06));
             ops.push(add(
-                tube(cfg, &[t - v(0.0, 0.0, 2.3), t - v(0.0, 0.0, 1.5), t - v(0.0, 0.0, 0.7)], &[0.55, 0.62, 0.55]),
+                loft::tube(cfg, &[t - v(0.0, 0.0, 2.3), t - v(0.0, 0.0, 1.5), t - v(0.0, 0.0, 0.7)], &[0.55, 0.62, 0.55]),
                 0.04,
             ));
         }
@@ -573,7 +550,7 @@ fn keepsake_ops(cfg: &Cfg, f: &Field, hh: f64) -> Vec<Op> {
     ops.push(add(Ellipsoid(c, v(1.05, 0.95, 0.35), M3::ID), 0.15));
     ops.push(add(Cone(above(-0.2), above(2.0), 0.62, 0.58), 0.12));
     ops.push(sub(Ellipsoid(above(2.7), v(0.42, 0.42, 0.3), M3::ID), 0.05));
-    ops.push(add(tube(cfg, &[above(2.2), above(3.0), above(3.7) + v(0.1, 0.05, 0.0)], &[0.33, 0.42, 0.3]), 0.05));
+    ops.push(add(loft::tube(cfg, &[above(2.2), above(3.0), above(3.7) + v(0.1, 0.05, 0.0)], &[0.33, 0.42, 0.3]), 0.05));
     for [a, l] in [[0.4_f64, 1.3_f64], [2.6, 0.9], [4.4, 1.6]] {
         // wax run down it
         let o = v(a.cos(), a.sin(), 0.0) * 0.52;
