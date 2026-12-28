@@ -560,7 +560,7 @@ HP = {
     "cormorant_fisher": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
     "court_jester": "HP 4 (Commoner)",
-    "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)",
+    "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)", "horse_line_guard": "HP 11 (Guard)",
     "wizard_mentor": "HP 40 (Mage)",
     # player characters
     "human_fighter": "Player character", "elf_wizard": "Player character", "dwarf_cleric": "Player character",
