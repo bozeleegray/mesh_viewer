@@ -15,29 +15,7 @@ radius) on a short drum with a finial and four small vent cowls. The lid is soli
 on its underside.
 
 Units mm, Z up, front = -Y."""
-import numpy as np
-
-from detailkit import config, rustmodel
-from detailkit.config import fdm_pick
-from village.vkit import box, cyl
-
-
-def _course_grooves(r, z0, z1, rng, pitch=2.6):
-    """Brick course grooves round a drum of radius r with staggered head joints."""
-    gw = fdm_pick(0.6, 1.0)
-    d = fdm_pick(0.3, 0.4)
-    sg = config.seg(128)
-    cuts = []
-    for k, z in enumerate(np.arange(z0 + pitch, z1 - 1.0, pitch)):
-        cuts.append(cyl(0, 0, z, r + 1, gw, sg) - cyl(0, 0, z - 1, r - d, gw + 2, sg))
-        n = 0 if config.FDM else 26     # FDM: course lines only (head joints leave sub-1 mm corners)
-        off = rng.uniform(0, 360.0 / max(n, 1))
-        for j in range(n):
-            if rng.uniform() < 0.25:
-                continue
-            a = off + 360.0 * (j + 0.5 * (k % 2)) / n
-            cuts.append(box(r - d, r + 1, -gw / 2, gw / 2, z - pitch + gw, z).rotate((0, 0, a)))
-    return cuts
+from detailkit import rustmodel
 
 
 def desert_cistern():

@@ -1,8 +1,8 @@
 //! Mountain Stone Town Beacon Tower (#181, set #167): a squat dry-stone signal-fire tower.
 //! Builder returns {piece_name: Manifold} in assembled position and is registered in buildings.BUILDINGS.
-use crate::geom::{modulo, v};
-use crate::kits::mountain::{drystone_texture, plate_boulder};
-use crate::kits::village::{arange, bx, cone, cyl, cyl_x, cyl_y, diff, hull, make_room, rod, sphere, union};
+use crate::geom::v;
+use crate::kits::mountain::{drystone_texture, fire_basket, plate_boulder};
+use crate::kits::village::{arange, bx, cyl, cyl_x, cyl_y, diff, hull, make_room, rod, sphere, union};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -235,60 +235,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut pieces = vec![("tower", &tower ^ &bx(-HALF, HALF, -HALF, HALF, 0.0, 200.0)), ("flame", lit)];
     make_room(&mut pieces, "tower", "flame", 60.0, 80.0);
     Ok(Built { pieces, info: Vec::new() })
-}
-
-/// Iron fire basket (cresset): a dished pan, six bars flaring up to a top ring, filled with
-/// split logs laid crosswise, unlit and ready to fire.
-fn fire_basket(cfg: &Cfg, cx: f64, cy: f64, z0: f64, rng: &mut Rng) -> Manifold {
-    let rb = cfg.pick(cfg.r_haft(0.45), 0.65);
-    let (r0, r1, h) = (2.4, 3.6, 5.0);
-    let pan = cone(cx, cy, z0, r0 - 0.6, r0, 1.2, cfg.seg(40));
-    let mut bars: Vec<Manifold> = Vec::new();
-    for k in 0..6 {
-        let a = (30.0 + 60.0 * k as f64).to_radians();
-        bars.push(rod(
-            v(cx + r0 * a.cos(), cy + r0 * a.sin(), z0 + 0.6),
-            v(cx + r1 * a.cos(), cy + r1 * a.sin(), z0 + h),
-            rb,
-            12,
-        ));
-        // curled finial
-        bars.push(rod(
-            v(cx + r1 * a.cos(), cy + r1 * a.sin(), z0 + h),
-            v(cx + (r1 + 0.9) * a.cos(), cy + (r1 + 0.9) * a.sin(), z0 + h + 1.4),
-            rb,
-            12,
-        ));
-    }
-    let ring_w = cfg.fdm_min(0.7, 1.0);
-    let rw = cfg.pick(0.4, 0.7);
-    let ring = &cyl(cx, cy, z0 + h - 0.8, r1 + rw, ring_w, cfg.seg(48)) - &cyl(cx, cy, z0 + h - 2.0, r1 - rw, 4.0, cfg.seg(48));
-    let mid = &cyl(cx, cy, z0 + h * 0.45 - 0.35, r0 + (r1 - r0) * 0.45 + rw, ring_w, cfg.seg(48))
-        - &cyl(cx, cy, z0, r0 + (r1 - r0) * 0.45 - rw, h, cfg.seg(48));
-    let mut logs: Vec<Manifold> = Vec::new();
-    let lr = 0.75;
-    for layer in 0..4 {
-        let zc = z0 + 1.2 + lr + layer as f64 * (2.0 * lr - 0.25);
-        let span = r0 + (r1 - r0) * (zc - z0) / h - 0.4;
-        let ang = 90.0 * modulo(layer as f64, 2.0) + rng.uniform(-12.0, 12.0);
-        for off in [-1.0, 1.0] {
-            let d = v(ang.to_radians().cos(), ang.to_radians().sin(), 0.0);
-            let n = v(-d[1], d[0], 0.0);
-            let c = v(cx, cy, zc) + n * off * 1.0;
-            logs.push(rod(c - d * span, c + d * span, lr * rng.uniform(0.9, 1.0), 16));
-        }
-    }
-    let kindling = (0..4)
-        .map(|_| {
-            rod(
-                v(cx + rng.uniform(-1.0, 1.0), cy + rng.uniform(-1.0, 1.0), z0 + h - 0.3),
-                v(cx + rng.uniform(-1.5, 1.5), cy + rng.uniform(-1.5, 1.5), z0 + h + 1.8),
-                rb,
-                10,
-            )
-        })
-        .collect::<Vec<_>>();
-    union(&[vec![pan, ring, mid], bars, logs, kindling].concat())
 }
 
 /// Flame sculpt for the lit variant: an ember disc with five twisting tongues round a tall
