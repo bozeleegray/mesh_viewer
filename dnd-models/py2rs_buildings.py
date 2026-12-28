@@ -22,7 +22,7 @@ HOME = {"ud_kit": "underdark", "ud_deepworks": "deepworks", "ud_defense": "caver
         "arctic_kit": "arctic_village", "arctic_dome": "arctic_village", "arctic_halls": "arctic_village", "arctic_stores": "arctic_village", "arctic_logs": "arctic_village",
         "arctic_lodges": "arctic_village", "arctic_works": "arctic_walls", "arctic_outer": "arctic_shore", "stilts": "village_props", "desert_kit": "desert", "desert_water": "desert",
         "mtn_beacon": "mountain", "mtn_cliff": "mountain", "mtn_terrace": "mountain", **{"swamp_" + q: "swamp" for q in ("dock", "palisade", "tower", "trade", "tree", "walks", "water", "witch")},
-        **{q: "rustic" for q in ("bakery", "brewhouse", "butcher", "carpenter", "chapel", "cooper", "farmyard", "healer", "pottery", "stable", "tannery", "tollbridge", "village_hall", "weaver")}, **{"coast_" + q: "coast" for q in ("kit", "harbor", "market", "rocks", "shore", "trade", "yard")}, "swamp_tavern": "swamp", "swamp_works": "swamp"}
+        **{q: "rustic_village" for q in ("bakery", "brewhouse", "butcher", "carpenter", "chapel", "cooper", "farmyard", "healer", "pottery", "stable", "tannery", "tollbridge", "village_hall", "weaver")}, **{"coast_" + q: "coast" for q in ("kit", "harbor", "market", "rocks", "shore", "trade", "yard")}, "swamp_tavern": "swamp", "swamp_works": "swamp"}
 
 
 class Homes(dict):

@@ -1,7 +1,7 @@
 //! Farmyard, 2x1. West half a fieldstone pigsty with pig house, trough and pig; east half a legged
 //! chicken coop with ramp, nest boxes and a wattle run. Two pieces: yard and lid (the coop roof).
 use crate::geom::{M3, v};
-use crate::kits::rustic::{earth, ell};
+use crate::kits::rustic_village::{earth, ell};
 use crate::kits::village::{add2, arange, bx, cone, cyl, cylinder, diff, hull, prism_on, rod, scale2, sub2, union};
 use crate::kits::village_walls::stone_texture;
 use crate::rng::Rng;

@@ -7,7 +7,7 @@
 //! undershot wheel, a separate print whose axle drops into notched bearing blocks.
 //! Four pieces: walls, upper, roof, wheel.
 use crate::geom::v;
-use crate::kits::rustic::{hoist, win};
+use crate::kits::rustic_village::{hoist, win};
 use crate::kits::village::{
     FLOOR, Opening, T, arange, bx, cone, cyl, cyl_x, diff, hull, linspace_open, make_room, rod, sphere, union,
 };

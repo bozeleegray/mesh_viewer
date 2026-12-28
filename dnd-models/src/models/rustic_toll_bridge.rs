@@ -6,7 +6,7 @@
 //! sides with posts 13.5 mm apart or more, so a 25 mm base fits between them under the rails. Lift
 //! barrier across the deck by the hut door. Two pieces: bridge and roof (the hut roof).
 use crate::geom::{M3, linspace, v};
-use crate::kits::rustic::{ell, wall};
+use crate::kits::rustic_village::{ell, wall};
 use crate::kits::village::{Opening, T, arange, at, bx, cone, cyl, diff, hull, on_face, prism_on, rod, sphere, union};
 use crate::kits::village_walls::{floorboards, gable_roof, stone_texture};
 use crate::rng::Rng;

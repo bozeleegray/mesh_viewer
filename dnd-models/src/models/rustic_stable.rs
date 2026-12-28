@@ -1,6 +1,6 @@
 //! rustic_stable
 use crate::geom::{V3, linspace, v};
-use crate::kits::rustic::hay_bale;
+use crate::kits::rustic_village::hay_bale;
 use crate::kits::village::{
     CLEAR, FLOOR, G, Opening, T, arange, bevel_plate, bx, cone, cyl, cyl_x, cyl_y, diff, hull, on_face, rod, sphere, union,
 };

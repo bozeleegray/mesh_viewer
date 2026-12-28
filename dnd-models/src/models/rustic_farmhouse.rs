@@ -1,7 +1,7 @@
 //! Longhouse: the family end (half-timber, stone chimney stack, split front door) and the byre
 //! (clapboard, wide double cart door in the end wall, manure-door slot) under one thatched roof.
 use crate::geom::{V3, v};
-use crate::kits::rustic::{door, win};
+use crate::kits::rustic_village::{door, win};
 use crate::kits::village::{CLEAR, FLOOR, G, T, bx, cone, cyl, diff, hull, on_face, union};
 use crate::kits::village_walls::{door_leaf, floor_flags, gable_roof, planks, stone_texture, walls};
 use crate::rng::Rng;

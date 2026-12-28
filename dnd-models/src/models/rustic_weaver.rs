@@ -3,7 +3,7 @@
 //! loom behind it; a cloth-bolt rack on the west wall and a worktable at the back. Outside by the door: three
 //! wool bales and a spinning wheel with stool. Two pieces: cottage and a removable 50-degree shingle roof.
 use crate::geom::v;
-use crate::kits::rustic::{earth, ell};
+use crate::kits::rustic_village::{earth, ell};
 use crate::kits::village::{FLOOR, Opening, arange, bx, cone, cyl, cyl_x, cyl_y, diff, hull, make_room, rod, sphere, union};
 use crate::kits::village_walls::{door_leaf, floorboards, gable_roof, walls};
 use crate::rng::Rng;

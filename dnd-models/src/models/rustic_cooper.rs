@@ -3,7 +3,7 @@
 //! 45-degree knee braces. A removable 50-degree shingle gable roof with timber gables. Two pieces:
 //! shop and roof.
 use crate::geom::{M3, V3, linspace, v};
-use crate::kits::rustic::{BASE, barrel, earth, ell, ring, wall};
+use crate::kits::rustic_village::{BASE, barrel, earth, ell, ring, wall};
 use crate::kits::village::{Opening, T, bx, cyl, diff, hull, on_face, prism_on, rod, union};
 use crate::kits::village_walls::gable_roof;
 use crate::rng::Rng;

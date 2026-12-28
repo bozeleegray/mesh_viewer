@@ -4,7 +4,7 @@
 //! tied sacks. Small vents under the eaves. Two pieces: the body (pad, staddles, granary) and the
 //! removable 50-degree shingle roof, which carries a ridge finial at each end.
 use crate::geom::v;
-use crate::kits::rustic::door;
+use crate::kits::rustic_village::door;
 use crate::kits::village::{FLOOR, Opening, T, arange, bevel_plate, bx, cone, cyl, cyl_y, diff, rod, sphere, union};
 use crate::kits::village_walls::{floorboards, gable_roof, planks, walls};
 use crate::rng::Rng;

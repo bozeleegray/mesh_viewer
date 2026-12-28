@@ -10,7 +10,7 @@
                          the wall through every storey; a toothed mouth is the door, an eye looks out of the middle
                          level, and cocoons and cages hang from claw arms at the four corners.
 
-The infernal parts shared with the rest of the set come from `hell_kit.py`.
+The infernal parts shared with the rest of the set come from `kits::infernal` (dnd-models/).
 
 Units mm, Z up, front = -Y. Every piece is centred on its plate.
 """

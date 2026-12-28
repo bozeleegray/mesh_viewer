@@ -3,7 +3,7 @@
 //! gable end with a hoist beam and pulley above it, and a steep shingled roof with a ridge cupola.
 //! Three pieces: walls, loft floor (drops onto corbels and the summer beam) and roof.
 use crate::geom::{V3, v};
-use crate::kits::rustic::{door, hay_bale, hoist, win};
+use crate::kits::rustic_village::{door, hay_bale, hoist, win};
 use crate::kits::village::{
     CLEAR, FLOOR, G, Opening, T, arange, bx, cyl, cyl_y, diff, face_ops, hull, on_face, rod, sphere, union,
 };

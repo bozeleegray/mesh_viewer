@@ -6,7 +6,7 @@
 //! tool rail, and a stickered stack of planks with squared beams beside it fills the east end.
 //! Two pieces: workshop and roof.
 use crate::geom::{linspace, v};
-use crate::kits::rustic::{earth, ell};
+use crate::kits::rustic_village::{earth, ell};
 use crate::kits::village::{CLEAR, G, T, arange, bx, cyl_x, cyl_y, diff, hull, linspace_open, prism, rod, sphere, union};
 use crate::kits::village_walls::{clapboard_texture, planks, roof_rows, slope_xf, stone_texture};
 use crate::rng::Rng;

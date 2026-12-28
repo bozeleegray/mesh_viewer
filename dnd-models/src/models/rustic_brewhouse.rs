@@ -2,7 +2,7 @@
 //! fixed pyramidal roof and louvred cowl on its east side, and barrels and an ale-stake sign in the yard.
 //! Two pieces: house and removable thatch roof.
 use crate::geom::{M3, interp, v};
-use crate::kits::rustic::{BASE, barrel, earth, ell, ring, wall};
+use crate::kits::rustic_village::{BASE, barrel, earth, ell, ring, wall};
 use crate::kits::village::{
     Opening, arange, bx, cone, cyl, cyl_x, cyl_y, cylinder, diff, hull, make_room, on_face, prism_on, revolve, rod, section,
     union,

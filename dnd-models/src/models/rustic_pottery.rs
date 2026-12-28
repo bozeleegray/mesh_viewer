@@ -4,7 +4,7 @@
 //! front to back. The bottle kiln stands in the east half. Two pieces: pottery (base, shed and kiln)
 //! and roof.
 use crate::geom::{V3, interp, linspace, v};
-use crate::kits::rustic::{earth, ell};
+use crate::kits::rustic_village::{earth, ell};
 use crate::kits::village::{Opening, T, arange, bx, cone, cyl, cyl_y, diff, hull, on_face, revolve, rod, section, union};
 use crate::kits::village_walls::{gable_roof, opening_cut, opening_dress, stone_texture, timber_texture};
 use crate::rng::Rng;

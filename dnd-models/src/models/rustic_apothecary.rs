@@ -3,7 +3,7 @@
 //! poles under the front and west eaves; raised herb beds, stepping stones and a path in front; worktable,
 //! cot and hearth with cauldron inside. Two pieces: cottage and a removable thatched roof.
 use crate::geom::{linspace, v};
-use crate::kits::rustic::{earth, ell};
+use crate::kits::rustic_village::{earth, ell};
 use crate::kits::village::{
     FLOOR, Opening, arange, bx, ccw, cone, cyl, cylinder, diff, hull, prism, revolve, rod, section, sphere, union,
 };

@@ -7,7 +7,7 @@
   hell_contract_office  Contract Archive (#242, 2x2): tall desk with scale and seals, scroll cases up to the roof, queue rail
                         and waiting bench, vault door; the roof lifts off and carries a balance.
 
-Shared parts come from `hell_kit.py` and `hell_punishment.py`. Face-local frame: x along the face, y = 0 on the surface with
+Shared parts come from `kits::infernal` (dnd-models/) and `hell_punishment.py`. Face-local frame: x along the face, y = 0 on the surface with
 -y outward, z up. Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
 AROUND = (("from SE", -35.0), ("from SW", 35.0), ("from NW", 145.0), ("from NE", -145.0))       # interior sheets: every wall
