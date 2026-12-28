@@ -7,7 +7,7 @@ use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::figure_view::{self, Answer, FigureView};
 use crate::previews::{Kind, Previews};
 use crate::view::ViewPreset;
-use crate::theme::{self, chip, display_font, BAD, BLOOD, BRIGHT, CRIMSON, GOLD, PARCHMENT, QUILL, QUILL_WEAK};
+use crate::theme::{self, chip, display_font, look, BAD};
 use crate::ui::group_digits;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -628,14 +628,14 @@ impl CatalogUi {
             stepper(ui, &mut copies, 1);
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 let (pic, _) = ui.allocate_exact_size(egui::Vec2::splat(BASKET_ROW_H - 4.0), egui::Sense::hover());
-                ui.painter().rect_filled(pic, 3.0, PARCHMENT);
+                ui.painter().rect_filled(pic, 3.0, look().page);
                 if let Some(t) = picture {
-                    egui::Image::new((t.id(), pic.size())).tint(PARCHMENT).paint_at(ui, pic);
+                    egui::Image::new((t.id(), pic.size())).tint(look().page).paint_at(ui, pic);
                 }
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 0.0;
                     ui.add_space(1.0);
-                    let label = egui::Label::new(RichText::new(name).color(BRIGHT)).truncate(true).sense(egui::Sense::click());
+                    let label = egui::Label::new(RichText::new(name).color(look().bright)).truncate(true).sense(egui::Sense::click());
                     if ui.add(label).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         self.focus = Some(i);
                         self.selected = BTreeSet::from([i]);
@@ -767,26 +767,26 @@ impl CatalogUi {
         let texture = item.picture().and_then(|p| self.previews.get(p, Kind::Card));
         let selected = self.selected.contains(&i);
         let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
-        p.rect_filled(rect, 4.0, PARCHMENT);
+        p.rect_filled(rect, 4.0, look().page);
         let pic = egui::Rect::from_min_size(rect.min + egui::vec2(4.0, 4.0), egui::vec2(CARD_W - 8.0, CARD_W - 8.0));
         match texture {
             Some(t) => {
                 let [w, h] = t.size();
                 let scale = pic.width() / w.max(h) as f32;
                 let r = egui::Rect::from_center_size(pic.center(), egui::vec2(w as f32, h as f32) * scale);
-                p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), PARCHMENT);
+                p.image(t.id(), r, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), look().page);
             }
             None => {
                 let (text, px) = if item.picture().is_some_and(|p| !self.previews.failed(p)) { ("…", 20.0) } else { ("no picture", 13.0) };
-                p.text(pic.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(px), QUILL_WEAK);
+                p.text(pic.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(px), look().quill_weak);
             }
         }
-        p.hline(pic.x_range(), pic.bottom() + 1.0, egui::Stroke::new(1.0_f32, BLOOD));
+        p.hline(pic.x_range(), pic.bottom() + 1.0, egui::Stroke::new(1.0_f32, look().heading));
         let font = egui::FontId::proportional(15.0);
-        let mut job = egui::text::LayoutJob::simple_singleline(item.name.clone(), font, BLOOD);
+        let mut job = egui::text::LayoutJob::simple_singleline(item.name.clone(), font, look().heading);
         job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0);
         let name = p.layout_job(job);
-        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 3.0), name, BLOOD);
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 3.0), name, look().heading);
         let sub = item.values("creature_type").next().or(item.values("set").next()).map_or(item.kind.clone(), |t| format!("{} · {t}", item.kind));
         let stat = match self.sort_by {
             SortBy::Challenge => item.challenge.map(|c| format!("CR {}", challenge_text(c))),
@@ -794,18 +794,18 @@ impl CatalogUi {
             SortBy::Name | SortBy::HitPoints => item.hp.map(|h| format!("HP {h}")),
         };
         let stat_w = stat.as_ref().map_or(0.0, |t| {
-            let g = p.layout_no_wrap(t.clone(), egui::FontId::proportional(12.5), QUILL);
+            let g = p.layout_no_wrap(t.clone(), egui::FontId::proportional(12.5), look().quill);
             let w = g.size().x;
-            p.galley(egui::pos2(rect.right() - 6.0 - w, pic.bottom() + 21.0), g, QUILL);
+            p.galley(egui::pos2(rect.right() - 6.0 - w, pic.bottom() + 21.0), g, look().quill);
             w + 6.0
         });
-        let mut sub_job = egui::text::LayoutJob::simple_singleline(sub, egui::FontId::proportional(12.5), QUILL_WEAK);
+        let mut sub_job = egui::text::LayoutJob::simple_singleline(sub, egui::FontId::proportional(12.5), look().quill_weak);
         sub_job.wrap = egui::text::TextWrapping::truncate_at_width(CARD_W - 12.0 - stat_w);
         let sub = p.layout_job(sub_job);
-        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0), sub, QUILL_WEAK);
+        p.galley(egui::pos2(rect.left() + 6.0, pic.bottom() + 21.0), sub, look().quill_weak);
         if let Some(n) = self.catalog.campaign(self.campaign).and_then(|c| c.items.get(&item.id)) {
             let badge = egui::Rect::from_min_size(egui::pos2(pic.right() - 32.0, pic.top() + 4.0), egui::vec2(28.0, 18.0));
-            p.rect(badge, 4.0, GOLD, egui::Stroke::new(1.0_f32, BLOOD));
+            p.rect(badge, 4.0, look().gold, egui::Stroke::new(1.0_f32, look().heading));
             p.text(badge.center(), egui::Align2::CENTER_CENTER, format!("×{n}"), egui::FontId::proportional(12.0), Color32::BLACK);
         }
         // Top left: into the basket, or how many are in it.
@@ -813,17 +813,17 @@ impl CatalogUi {
         let over = resp.hovered() && ui.input(|i| i.pointer.hover_pos()).is_some_and(|pos| plus.contains(pos));
         let copies = self.catalog.basket.get(&item.id);
         let (fill, ink) = match (over, copies) {
-            (true, _) | (_, Some(_)) => (CRIMSON, BRIGHT),
-            _ => (Color32::from_rgb(214, 196, 158), QUILL),
+            (true, _) | (_, Some(_)) => (look().accent, look().bright),
+            _ => (look().page_edge, look().quill),
         };
-        p.rect(plus, 4.0, fill, egui::Stroke::new(1.0_f32, if over { GOLD } else { fill }));
+        p.rect(plus, 4.0, fill, egui::Stroke::new(1.0_f32, if over { look().gold } else { fill }));
         let text = copies.map_or("+".to_string(), |n| format!("🎒{n}"));
         p.text(plus.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(if copies.is_some() { 13.0 } else { 18.0 }), ink);
         if selected {
-            p.rect_stroke(rect.shrink(1.5), 4.0, egui::Stroke::new(3.0_f32, CRIMSON));
-            p.rect_stroke(rect.shrink(0.5), 4.0, egui::Stroke::new(1.0_f32, GOLD));
+            p.rect_stroke(rect.shrink(1.5), 4.0, egui::Stroke::new(3.0_f32, look().accent));
+            p.rect_stroke(rect.shrink(0.5), 4.0, egui::Stroke::new(1.0_f32, look().gold));
         } else if resp.hovered() {
-            p.rect_stroke(rect.shrink(1.0), 4.0, egui::Stroke::new(2.0_f32, GOLD));
+            p.rect_stroke(rect.shrink(1.0), 4.0, egui::Stroke::new(2.0_f32, look().gold));
         }
         if over {
             return resp.on_hover_text("Put one into the basket");
@@ -841,7 +841,7 @@ impl CatalogUi {
         }
         let Some(i) = self.focus.filter(|i| self.selected.is_empty() || self.selected.contains(i)) else {
             ui.heading("D&D catalog");
-            theme::rule(ui, GOLD);
+            theme::rule(ui, look().gold);
             ui.label("Click a picture for details, double-click it for the 3D view. ⌘/Ctrl-click and Shift-click select several.");
             ui.add_space(6.0);
             ui.label("Press + to put an item into the basket below. A campaign, on the left, is a list to keep: use one for each adventure.");
@@ -1251,7 +1251,7 @@ impl CatalogUi {
                     let finished = e.ended.as_ref().map(|(t, _)| t.elapsed().as_secs_f32());
                     anim::draw_printer(ui.painter(), rect, e.begun.elapsed().as_secs_f32(), finished);
                 }
-                ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} of {total}")).fill(CRIMSON));
+                ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} of {total}")).fill(look().accent));
                 match &e.ended {
                     None => {
                         let secs = e.begun.elapsed().as_secs();
@@ -1288,7 +1288,7 @@ impl CatalogUi {
                     for i in order {
                         let (mark, text, color) = match &e.states[i] {
                             State::Waiting => ("·", "waiting".to_string(), ui.visuals().weak_text_color()),
-                            State::Working(t) if e.running.is_some() => ("⚒", clock(t.elapsed().as_secs()), GOLD),
+                            State::Working(t) if e.running.is_some() => ("⚒", clock(t.elapsed().as_secs()), look().gold),
                             State::Working(_) => ("·", "not finished".into(), ui.visuals().weak_text_color()),
                             State::Done(Outcome::Built) => ("✔", format!("{} file(s)", e.files[i].len()), theme::GOOD),
                             State::Done(Outcome::Flagged) => ("⚠", "check before printing".into(), theme::WARN),
@@ -1401,13 +1401,13 @@ fn stepper(ui: &mut egui::Ui, n: &mut u32, min: u32) {
 /// Name, facts, picture and the numbers, laid out as in a rule book.
 fn stat_block(ui: &mut egui::Ui, item: &Item, picture: Option<egui::TextureHandle>) {
     ui.spacing_mut().item_spacing.y = 3.0;
-    ui.label(RichText::new(&item.name).font(display_font(20.0)).color(BLOOD));
+    ui.label(RichText::new(&item.name).font(display_font(20.0)).color(look().heading));
     ui.label(RichText::new(facts(item)).italics());
-    theme::rule(ui, BLOOD);
+    theme::rule(ui, look().heading);
     let mut line = |name: &str, value: String| {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 5.0;
-            ui.label(RichText::new(name).font(display_font(13.0)).color(BLOOD));
+            ui.label(RichText::new(name).font(display_font(13.0)).color(look().heading));
             ui.label(value);
         });
     };
@@ -1427,7 +1427,7 @@ fn stat_block(ui: &mut egui::Ui, item: &Item, picture: Option<egui::TextureHandl
         (None, _, None) => {}
     }
     if item.hp.is_some() || item.hp_note.is_some() {
-        theme::rule(ui, BLOOD);
+        theme::rule(ui, look().heading);
     }
     if let Some(t) = picture {
         sheet(ui, item, &t);
@@ -1439,12 +1439,12 @@ fn sheet(ui: &mut egui::Ui, item: &Item, picture: &egui::TextureHandle) -> egui:
     let [w, h] = picture.size();
     let width = ui.available_width();
     let image = egui::Image::new((picture.id(), egui::vec2(width, width * h as f32 / w as f32)));
-    let resp = ui.add(image.tint(PARCHMENT).sense(egui::Sense::click()));
+    let resp = ui.add(image.tint(look().page).sense(egui::Sense::click()));
     if item.preview.is_none() {
         let r = resp.rect;
         for (i, (label, _)) in crate::figures::VIEWS.iter().enumerate() {
             let at = r.min + egui::vec2((i % 2) as f32 * r.width() / 2.0 + 5.0, (i / 2) as f32 * r.height() / 2.0 + 3.0);
-            ui.painter().text(at, egui::Align2::LEFT_TOP, *label, egui::FontId::proportional(11.0), QUILL_WEAK);
+            ui.painter().text(at, egui::Align2::LEFT_TOP, *label, egui::FontId::proportional(11.0), look().quill_weak);
         }
     }
     resp

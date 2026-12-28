@@ -1,7 +1,7 @@
 //! Animations: the start-up die, and the printer shown while files are built.
 //! Everything is drawn with egui shapes; nothing is loaded from disk.
 
-use crate::theme::{GOLD, INK};
+use crate::theme::look;
 use std::time::Instant;
 use three_d::egui;
 use three_d::egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Shape, Stroke};
@@ -95,11 +95,11 @@ fn draw_die(p: &Painter, center: Pos2, radius: f32, rotate: &dyn Fn(V3) -> V3, l
             continue;
         }
         let shade = 0.18 + 0.82 * dot(n, light).max(0.0);
-        let fill = mix(Color32::from_rgb(38, 12, 18), Color32::from_rgb(196, 44, 52), shade);
+        let fill = mix(look().die[0], look().die[1], shade);
         let t = [at(a), at(b), at(c)];
         p.add(Shape::convex_polygon(t.to_vec(), fill.gamma_multiply(alpha), Stroke::NONE));
         // Separate lines: a closed outline grows spikes at sharp corners.
-        let edge = Stroke::new((radius * 0.018).max(1.0), GOLD.gamma_multiply(alpha));
+        let edge = Stroke::new((radius * 0.018).max(1.0), look().gold.gamma_multiply(alpha));
         for i in 0..3 {
             p.line_segment([t[i], t[(i + 1) % 3]], edge);
         }
@@ -109,7 +109,7 @@ fn draw_die(p: &Painter, center: Pos2, radius: f32, rotate: &dyn Fn(V3) -> V3, l
     }
     if let (Some((z, mid)), Some(label)) = (front, label) {
         let show = ((z - 0.90) / 0.10).clamp(0.0, 1.0) * alpha;
-        p.text(at(mid), Align2::CENTER_CENTER, label, FontId::proportional(radius * 0.40), GOLD.gamma_multiply(show));
+        p.text(at(mid), Align2::CENTER_CENTER, label, FontId::proportional(radius * 0.40), look().gold.gamma_multiply(show));
     }
 }
 
@@ -153,7 +153,7 @@ impl Splash {
 
 fn draw_splash(p: &Painter, rect: Rect, t: f32) {
     let alpha = ((SPLASH_S - t) / FADE_S).clamp(0.0, 1.0);
-    p.rect_filled(rect, 0.0, INK.gamma_multiply(alpha));
+    p.rect_filled(rect, 0.0, look().ink.gamma_multiply(alpha));
     let r = (rect.height().min(rect.width()) * 0.17).max(40.0);
     let roll = ease_out(t / ROLL_S);
 
@@ -196,7 +196,7 @@ fn draw_splash(p: &Painter, rect: Rect, t: f32) {
             let (r0, r1) = (r * (1.15 + 0.5 * land), r * (1.2 + 0.95 * ease_out(land)));
             p.line_segment(
                 [center + egui::vec2(c, s) * r0, center + egui::vec2(c, s) * r1],
-                Stroke::new(2.0_f32, GOLD.gamma_multiply((1.0 - land) * alpha)),
+                Stroke::new(2.0_f32, look().gold.gamma_multiply((1.0 - land) * alpha)),
             );
         }
     }
@@ -216,7 +216,7 @@ fn draw_splash(p: &Painter, rect: Rect, t: f32) {
         Align2::CENTER_CENTER,
         "models  ·  miniatures  ·  maps",
         FontId::proportional(r * 0.16),
-        GOLD.gamma_multiply(text),
+        look().gold.gamma_multiply(text),
     );
 }
 
@@ -246,7 +246,7 @@ fn slice(v: &[V3], z: f32) -> Vec<[f32; 2]> {
 /// on and do not measure progress; the caller shows the real count. `finished`:
 /// seconds since everything was done.
 pub fn draw_printer(p: &Painter, rect: Rect, t: f32, finished: Option<f32>) {
-    p.rect_filled(rect, 8.0, INK);
+    p.rect_filled(rect, 8.0, look().ink);
     let p = p.with_clip_rect(rect);
     let s = (rect.height() * 0.30).min(rect.width() * 0.22);
     let origin = egui::pos2(rect.center().x, rect.bottom() - s * 0.62);
@@ -259,7 +259,7 @@ pub fn draw_printer(p: &Painter, rect: Rect, t: f32, finished: Option<f32>) {
             let speed = 0.9 + 0.8 * ((i * 7 % 11) as f32 / 11.0);
             let life = (f / 1.4).clamp(0.0, 1.0);
             let d = egui::vec2(a.cos(), a.sin()) * s * (0.9 + speed * ease_out(life));
-            let color = if i % 3 == 0 { EMBER } else { GOLD };
+            let color = if i % 3 == 0 { EMBER } else { look().gold };
             p.circle_filled(c + d + egui::vec2(0.0, s * 0.5 * life * life), 3.0, color.gamma_multiply(1.0 - life));
         }
         let grow = 0.85 + 0.15 * ease_out(f / 0.4);
@@ -302,8 +302,8 @@ pub fn draw_printer(p: &Painter, rect: Rect, t: f32, finished: Option<f32>) {
         }
         if !current {
             let shade = 0.35 + 0.65 * k as f32 / LAYERS as f32;
-            let fill = mix(Color32::from_rgb(60, 16, 24), Color32::from_rgb(196, 44, 52), shade);
-            p.add(Shape::convex_polygon(pts, fill, Stroke::new(1.0_f32, mix(fill, GOLD, 0.35))));
+            let fill = mix(look().die[0], look().die[1], 0.14 + 0.86 * shade);
+            p.add(Shape::convex_polygon(pts, fill, Stroke::new(1.0_f32, mix(fill, look().gold, 0.35))));
             continue;
         }
         // The nozzle runs around the outline of the layer in progress.
@@ -339,7 +339,7 @@ fn draw_nozzle(p: &Painter, rect: Rect, tip: Pos2, s: f32) {
     );
     p.add(Shape::convex_polygon(
         vec![egui::pos2(tip.x - w * 0.55, head), egui::pos2(tip.x + w * 0.55, head), tip],
-        GOLD,
+        look().gold,
         Stroke::NONE,
     ));
     p.circle_filled(tip, 7.0, EMBER.gamma_multiply(0.35));
