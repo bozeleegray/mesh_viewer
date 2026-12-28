@@ -1191,6 +1191,7 @@ Figures tagged `any` are listed once, at the end.
 | Miner | `miner` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Stonemason | `stonemason` | npc | M | assigned |
+| Tomb Guardian | `tomb_guardian` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 
