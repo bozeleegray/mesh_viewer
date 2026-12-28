@@ -135,6 +135,9 @@ fn command(args: Vec<String>) -> Result<()> {
             Ok(())
         }
         Some("build") => {
+            if std::env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
+                return Err("models are not built in Claude cloud sessions; see \"No builds in the cloud\" in CLAUDE.md".into());
+            }
             let (mut key, mut out, mut cfg) = (None, None, Cfg::default());
             while let Some(a) = it.next() {
                 match a.as_str() {
@@ -291,18 +294,22 @@ mod tests {
 
     // four tests, so that they run at the same time
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_1_of_4() {
         models_build(0);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_2_of_4() {
         models_build(1);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_3_of_4() {
         models_build(2);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_4_of_4() {
         models_build(3);
     }
