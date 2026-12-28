@@ -2,7 +2,7 @@
 //! relief. From `detailed/parts.py`, `membrane.py`, `undead.py` (`HardUnion`), `magma_mephit.py` (`crust_fn`), `mummy.py`
 //! (`Band`), `bugbear.py` (`_seg_ell`), `canine.py` (`surface_groove`, `paw_frame`) and `swarm_of_bats.py` (`stalagmite`).
 use crate::bases::base_dims;
-use crate::geom::{basis, interp, linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{basis, smoothstep, interp, linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::common::{Blade, arclen};
 use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
@@ -398,4 +398,110 @@ pub fn bezier_tube_ops(p0: V3, p1: V3, p2: V3, r0: f64, r1: f64, n: usize, k: f6
     let r = |t: f64| r0 + (r1 - r0) * t;
     let ts: Vec<f64> = linspace(0.0, 1.0, n).collect();
     ts.windows(2).map(|w| add(Cone(at(w[0]), at(w[1]), r(w[0]), r(w[1])), k)).collect()
+}
+
+/// Broken block: flat faces at the ellipsoid (c, half axes), a level top, tilted beds that weather in and out
+/// (`wulver.Rock`).
+pub struct Boulder {
+    c: V3,
+    half: V3,
+    top: f64,
+    faces: Vec<(V3, f64)>,
+    beds: Noise3,
+    grain: Noise3,
+}
+
+impl Boulder {
+    pub fn new(c: V3, half: V3, top: f64, seed: u64) -> Boulder {
+        const N: usize = 13;
+        let mut rng = Rng::new(seed);
+        let faces: Vec<V3> = (0..N)
+            .map(|i| {
+                let a = 2.0 * PI * (i as f64 + rng.uniform(-0.3, 0.3)) / N as f64;
+                v(a.cos(), a.sin(), rng.uniform(-0.05, 0.5)).unit()
+            })
+            .collect();
+        let faces = faces.into_iter().map(|n| (n, v(n[0] * half[0], n[1] * half[1], n[2] * half[2]).len() * rng.uniform(0.82, 1.0)));
+        let faces = faces.collect();
+        Boulder { c, half, top, faces, beds: Noise3::new(1.5, seed + 1), grain: Noise3::new(0.5, seed + 2) }
+    }
+}
+
+impl Prim for Boulder {
+    fn bbox(&self) -> (V3, V3) {
+        let e = self.half * 1.15;
+        (self.c - e, v(self.c[0] + e[0], self.c[1] + e[1], self.top + 0.3))
+    }
+    fn pad(&self) -> f64 {
+        0.4
+    }
+    fn at(&self, p: V3) -> f64 {
+        let d = self.faces.iter().fold(-9.0, |d: f64, (n, o)| d.max((p - self.c).dot(*n) - o));
+        let big = self.beds.at(p);
+        let t = (p[2] + 0.16 * p[0] - 0.1 * p[1] + 0.3 * big) / 1.15;
+        let t = t - t.floor();
+        let bed = 0.27 * smoothstep(0.0, 0.3, t) * (1.0 - 0.5 * smoothstep(0.55, 1.0, t)); // undercut joint, then a rounded face
+        let cap = smoothstep(self.top - 1.3, self.top - 0.7, p[2]); // no joint so near the top that it leaves a thin slab
+        let d = d + 0.16 - bed * (1.0 - cap) - 0.2 * cap;
+        d.max(p[2] - self.top - 0.1 * big) + 0.1 * big + 0.05 * self.grain.at(p)
+    }
+}
+
+/// Tapered sleeve from a to b with folds that wind round it, deepest toward b (`bean_nighe.Sleeve`).
+pub struct TwistSleeve {
+    a: V3,
+    b: V3,
+    ra: f64,
+    rb: f64,
+    amp: f64,
+    pitch: f64,
+    ph: f64,
+    axes: [V3; 3],
+}
+
+impl TwistSleeve {
+    pub fn new(a: V3, b: V3, ra: f64, rb: f64, amp: f64, pitch: f64, ph: f64) -> TwistSleeve {
+        TwistSleeve { a, b, ra, rb, amp, pitch, ph, axes: crate::geom::frame(b - a, UP).into() }
+    }
+}
+
+impl Prim for TwistSleeve {
+    fn bbox(&self) -> (V3, V3) {
+        let m = V3::splat(self.ra.max(self.rb) + self.amp);
+        (self.a.min(self.b) - m, self.a.max(self.b) + m)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let l = (self.b - self.a).len();
+        let [x, y, z] = self.axes.map(|q| (p - self.a).dot(q));
+        let t = (z / l).clamp(0.0, 1.0);
+        let g = y.atan2(x);
+        let wave = (2.0 * PI * z / self.pitch + 1.7 * (g + self.ph).sin() + 0.6 * (2.0 * g + z).sin()).sin();
+        let fold = smoothstep(0.0, 0.3, z / l) * smoothstep(1.0, 0.75, z / l) * wave;
+        let depth = self.amp * (0.35 + 0.65 * t) * fold * (0.65 + 0.35 * (g * 2.0 + self.ph + 2.0 * z).sin());
+        0.8 * (v(x, y, z - t * l).len() - (self.ra + (self.rb - self.ra) * t + depth))
+    }
+}
+
+/// Convex hull of a few points, grown by r, for folded paper.
+pub fn hull(pts: &[V3], r: f64) -> impl Prim + 'static {
+    let round = |x: f64| (x * 1e6).round_ties_even() / 1e6;
+    let mut faces = Vec::new();
+    for (i, &a) in pts.iter().enumerate() {
+        for (j, &b) in pts.iter().enumerate().skip(i + 1) {
+            for &c in &pts[j + 1..] {
+                let n = (b - a).cross(c - a);
+                if n.len() < 1e-9 {
+                    continue;
+                }
+                for n in [n.unit(), -n.unit()] {
+                    if pts.iter().all(|p| (*p - a).dot(n) < 1e-9) {
+                        faces.push((v(round(n[0]), round(n[1]), round(n[2])), round(-n.dot(a))));
+                    }
+                }
+            }
+        }
+    }
+    let (lo, hi) = pts.iter().fold((pts[0], pts[0]), |(a, b), p| (a.min(*p), b.max(*p)));
+    let at = move |p: V3| faces.iter().map(|(n, e)| p.dot(*n) + e).fold(f64::NEG_INFINITY, f64::max) - r;
+    Func(at, lo - V3::splat(r), hi + V3::splat(r))
 }
