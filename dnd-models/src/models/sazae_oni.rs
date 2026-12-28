@@ -118,7 +118,7 @@ fn spines(cfg: &Cfg, f: &mut Field) {
     }
 }
 
-/// Opens the tube and gives it a flared outer lip and a smooth inner one.
+/// Opens the tube and gives it a flared outer lip, a smooth inner one and, on resin, a thin nacre flange just inside them.
 fn mouth(cfg: &Cfg, f: &mut Field) {
     let [su, sv, sw, _] = *SHELL;
     let p =
@@ -133,6 +133,16 @@ fn mouth(cfg: &Cfg, f: &mut Field) {
             ring.push(MOUTH + (su * a.cos() + sw * a.sin()) * q - sv * (z + 0.25 * a.cos()));
         }
         f.add(limb(&ring, &vec![th; n + 1], 2), 0.12);
+    }
+    if !cfg.fdm {
+        // detail pass 3 (#72): the pearly inner lip, a thin flange of nacre set just inside the rim, tilted so that
+        // its edge catches the light; too thin for FDM
+        let mut ring = Vec::new();
+        for i in 0..n + 1 {
+            let a = 2.0 * PI * i as f64 / n as f64;
+            ring.push(MOUTH + (su * a.cos() + sw * a.sin()) * (A0 - 0.7) - sv * (-0.45 + 0.2 * a.cos()));
+        }
+        f.add(limb(&ring, &vec![0.22; n + 1], 2), 0.12);
     }
 }
 

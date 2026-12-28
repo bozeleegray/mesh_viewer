@@ -17,10 +17,13 @@ import os
 import sys
 import time
 
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import cloud  # noqa: E402
+if __name__ == "__main__":
+    cloud.no_builds()  # before the packages below are asked for
+
+import numpy as np  # noqa: E402
 
 from detailkit import config  # noqa: E402
 from detailkit.bases import base_dims  # noqa: E402
@@ -97,23 +100,30 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "ferryman": "detailed.ferryman",
           "potter": "detailed.potter",
           "ice_fisher": "detailed.ice_fisher",
+          "snow_block_builder": "detailed.snow_block_builder",
+          "dockhand": "detailed.dockhand",
+          "rope_maker": "detailed.rope_maker",
           "baker": "detailed.baker",
           "shopkeeper": "detailed.shopkeeper",
+          "ship_chandler": "detailed.ship_chandler",
           "fishmonger": "detailed.fishmonger",
           "midwife": "detailed.midwife",
           "goatherd": "detailed.goatherd",
           "umbrella_maker": "detailed.umbrella_maker",
           "sword_master": "detailed.sword_master",
+          "moon_priestess": "detailed.moon_priestess",
           "lift_operator": "detailed.lift_operator",
           "miller": "detailed.miller",
           "sauna_keeper": "detailed.sauna_keeper",
           "village_chaplain": "detailed.village_chaplain",
+          "bishop": "detailed.bishop",
           "bell_ringer": "detailed.bell_ringer",
           "retired_sailor": "detailed.retired_sailor",
           "harbor_master": "detailed.harbor_master",
           "swineherd": "detailed.swineherd",
           "stonemason": "detailed.stonemason",
           "gem_cutter": "detailed.gem_cutter",
+          "crystal_tender": "detailed.crystal_tender",
           "duergar_runesmith": "detailed.duergar_runesmith",
           "cooper": "detailed.cooper", "librarian": "detailed.librarian", "baboon": "detailed.baboon",
           "hedge_witch": "detailed.hedge_witch",
@@ -128,7 +138,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "jaguar_warrior": "detailed.jaguar_warrior",
           "eagle_hunter": "detailed.eagle_hunter",
           "camp_cook": "detailed.camp_cook",
-          "tiger": "detailed.tiger", "butcher": "detailed.butcher", "saddler": "detailed.saddler",
+          "tiger": "detailed.tiger", "butcher": "detailed.butcher", "saddler": "detailed.saddler", "butler": "detailed.butler",
           "carpet_seller": "detailed.carpet_seller", "owl": "detailed.owl",
           "water_carrier": "detailed.water_carrier", "polar_bear": "detailed.polar_bear",
           "tatzelwurm": "detailed.tatzelwurm",
@@ -356,6 +366,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "wyvern": "detailed.wyvern",
           "ettin": "detailed.ettin",
           "hill_giant": "detailed.hill_giant",
+          "cyclops_sentry": "detailed.cyclops_sentry",
           "onyudo": "detailed.onyudo",
           "chimera": "detailed.chimera",
           "hydra": "detailed.hydra",
@@ -489,7 +500,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "vampire_spawn": "detailed.vampire_spawn",
           "ogre_zombie": "detailed.ogre_zombie",
           "specter": "detailed.specter",
-          "sprite": "detailed.sprite",
+          "sprite": "detailed.sprite", "spy": "detailed.spy",
           "planetar": "detailed.planetar",
           "incubus": "detailed.incubus",
           "succubus": "detailed.succubus",

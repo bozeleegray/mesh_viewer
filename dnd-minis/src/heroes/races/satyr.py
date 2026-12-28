@@ -10,8 +10,7 @@ from detailed.canine import FurRegion, _n, fur_pass
 from detailed.satyr import _hoof_ops, _horn
 
 from heroes.core import RaceKit
-from heroes.races.human import natural_head
-from heroes.races.variants import pointed_ear_ops
+from heroes.races.variants import natural_head, pointed_ear_ops
 
 BODY = {"scale": 1.02, "head_scale": 1.12, "bulk": 0.96}
 TAGS = {"race": "satyr", "creature_type": "fey", "features": ["goat horns", "hooves", "goatee", "pointed ears"]}

@@ -11,6 +11,8 @@ import tempfile
 import numpy as np
 from manifold3d import Error, Manifold, Mesh
 
+import cloud
+
 from . import config
 
 BUILT = set()  # keys of the Rust models built by this program
@@ -19,6 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def _program():
+    cloud.no_builds()
     if os.environ.get("DND_MODELS"):
         return [os.environ["DND_MODELS"], "--dnd-model"]
     manifest = os.path.join(ROOT, "dnd-models", "Cargo.toml")
@@ -58,6 +61,11 @@ def pieces(key, info=None):
             raise RuntimeError(f"{key} {name}: {m.status()}")
         solids[name] = m
     return solids
+
+
+def hero_key(race, cls):
+    """Key of the Rust model of a race and class (`heroes::PREFIX`): another figure can have the name without prefix."""
+    return f"hero-{race.KEY}_{cls.KEY}"
 
 
 def preview_dir(previews, folder, key):

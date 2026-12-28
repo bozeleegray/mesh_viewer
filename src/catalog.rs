@@ -37,8 +37,8 @@ pub struct Item {
     pub source: String,
     /// Path of the preview picture inside the index (`files` table).
     pub preview: Option<String>,
-    /// The color of a model written in Rust, which this program builds and draws without Python.
-    pub model: Option<[u8; 3]>,
+    /// Key and color of a model written in Rust, which this program builds and draws without Python.
+    pub model: Option<(String, [u8; 3])>,
     pub description: String,
     /// A baseline figure for which a detailed one exists.
     pub superseded: bool,
@@ -268,7 +268,7 @@ impl Item {
     /// Its picture: the stored one, or one that this program draws.
     pub fn picture(&self) -> Option<Picture<'_>> {
         let stored = self.preview.as_deref().map(Picture::Stored);
-        stored.or(self.model.map(|color| Picture::Model(&self.key, color)))
+        stored.or(self.model.as_ref().map(|(key, color)| Picture::Model(key, *color)))
     }
 }
 
@@ -661,10 +661,22 @@ fn load_items(db: &Connection) -> Result<Vec<Item>> {
         })
     })?;
     let mut items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
-    for it in items.iter_mut().filter(|it| dnd_models::has(&it.key) && matches!(it.script.as_str(), "detail" | "village")) {
+    let mut hero_files = BTreeMap::new(); // each serves many items
+    for it in items.iter_mut().filter(|it| matches!(it.script.as_str(), "detail" | "village" | "heroes")) {
+        let key = crate::figures::model_key(&it.script, &it.key);
+        if !dnd_models::has(&key) {
+            continue;
+        }
         // An imported file may hold a Python version of a figure that also exists in Rust: the file decides.
-        let source = read_file(db, &it.source).unwrap_or_default();
-        it.model = crate::figures::color(&it.script, &it.key, &String::from_utf8_lossy(&source));
+        let read = |path: &str| String::from_utf8_lossy(&read_file(db, path).unwrap_or_default()).into_owned();
+        let source = match dnd_models::heroes::find(&it.key).filter(|_| it.script == "heroes") {
+            Some((_, class)) => {
+                let class = format!("dnd-minis/src/heroes/classes/{}.py", class.key);
+                [it.source.clone(), class].map(|p| hero_files.entry(p).or_insert_with_key(|p| read(p)).clone()).concat()
+            }
+            None => read(&it.source),
+        };
+        it.model = crate::figures::color(&it.script, &it.key, &source).map(|color| (key, color));
     }
     Ok(items)
 }

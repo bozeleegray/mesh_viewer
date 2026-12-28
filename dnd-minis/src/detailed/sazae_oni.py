@@ -12,6 +12,7 @@ Second detail pass, sculpted from scratch:
 - Body: muscular chest and arms, a belly ringed like a snail's, a frilled foot gripping the rock.
 - Base: split sea rock in a breaking swell, with what is left of the boat: an oar snapped in two, a rower's straw hat;
   her cast-off operculum, kelp, barnacles, limpets and a starfish.
+Third detail pass (#72): a thin nacre flange just inside the rim of the shell's mouth, the pearly inner lip (resin only).
 In FDM the fingers, horns and kelp are thicker, and the growth ridges, horn channels, straw and wood grain are left out.
 
 Folklore creature (no SRD statistics).

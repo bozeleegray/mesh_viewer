@@ -184,6 +184,7 @@ def tabard_sun(f, hero, z_top, z_hem):
 class Cleric(ClassKit):
     KEY = "cleric"
     NAME = "Cleric"
+    RUST = True
     HEADGEAR = ("skullcap", "none")
     BASE = "flagstone"
     TAGS = TAGS

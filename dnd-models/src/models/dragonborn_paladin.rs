@@ -103,7 +103,7 @@ fn heater_shield(cfg: &Cfg, f: &mut Field, c: V3, nrm: V3, up_hint: V3) -> (V3, 
 /// Scales on the bare skin only: domed, overlapping-looking scales on the neck and the tail root
 /// (each a dome raised toward its lower edge, so the rows read as shingled), fine granules on the head,
 /// the hands and the tail tip. Weights in [0, 1]; zero leaves the surface untouched (armour, cloth).
-fn scale_skin(cfg: &Cfg, f: &mut Field, big: &[Capsule], fine: &[Capsule], seed: u64) {
+pub fn scale_skin(cfg: &Cfg, f: &mut Field, big: &[Capsule], fine: &[Capsule], seed: u64) {
     let (sp_b, sp_f) = (cfg.pick(0.78, 1.1), cfg.pick(0.45, 0.85));
     let coarse = Granules::new(f, sp_b, 0.3, 0.6, 0.6, seed + 11);
     let small = Granules::new(f, sp_f, 0.38, 0.62, 0.5, seed + 12);

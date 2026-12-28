@@ -38,42 +38,6 @@ def cord(pts, rs):
     return _cord(pts, [config.fdm_pick(r, max(r, 0.55)) for r in rs])
 
 
-def fur_tiers(p, th, n_round, gap):
-    """Relief 0..1 of one tier of pointed locks per unit of p, n_round locks to the circumference, points toward
-    +p; `gap` (0..1) is the part of the tier left bare between the points and the next roots: the stripe."""
-    k = np.floor(p)
-    x = p - k
-    q = n_round * th / (2 * math.pi) + 0.5 * np.mod(k, 2)
-    cell = np.round(q)
-    v = q - cell + 0.2 * x * np.sin(cell * 2.7 + k * 1.9)  # locks lean a little to either side
-    y = np.abs(v)
-    end = (1 - gap) * (1 - 0.4 * np.clip(y / 0.5, 0, 1) ** 1.2) * (0.92 + 0.08 * np.sin(cell * 4.3 + k))
-    u = x / np.maximum(end, 0.05)
-    strands = config.fdm_pick(0.1, 0.0) * np.cos(v * 6 * math.pi)
-    h = (0.12 + 0.88 * np.clip(u, 0, 1)) * (1 - 0.55 * np.clip(y / 0.5, 0, 1.1) ** 1.6 + strands)
-    return h * _smoothstep(0.0, config.fdm_pick(0.2, 0.3), 1.08 - u)
-
-
-class Furred(Swept):
-    """Swept form in tiers of fur with smooth stripes between them. tiers(s, th) gives (tier coordinate, gap)."""
-
-    def __init__(self, rows, dorsal, n_round, amp, tiers):
-        super().__init__(rows, dorsal)
-        self.n_round, self.amp, self.tiers = n_round, amp, tiers
-        self.pad = amp
-
-    def __call__(self, X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        P = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
-        d, j, th = self.coords(P)
-        near = np.abs(d) < 1.2
-        j, th = j[near], th[near]
-        s = self.s[j] + ((P[near] - self.c[j]) * self.T[j]).sum(1)
-        p, gap = self.tiers(s, th)
-        d[near] -= self.amp * fur_tiers(p, th, self.n_round, gap)
-        return d.reshape(X.shape)
-
-
 def build():
     return rustmodel.build("tsuchigumo", INFO)  # dnd-models/src/models/tsuchigumo.rs
 

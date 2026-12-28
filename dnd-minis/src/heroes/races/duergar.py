@@ -7,7 +7,7 @@ from detailkit import config
 from detailkit.sdf import Cone, Ellipsoid, Sphere
 
 from heroes.races.dwarf import BODY as DWARF_BODY, Dwarf
-from heroes.races.human import natural_head
+from heroes.races.variants import natural_head
 
 BODY = dict(DWARF_BODY, bulk=1.05, chest_mul=1.02, belly=0.1)
 TAGS = {"race": "duergar", "creature_type": "humanoid", "features": ["beard", "braids", "bald", "pointed ears", "stout"]}

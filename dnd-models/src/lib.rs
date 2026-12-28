@@ -8,6 +8,7 @@
 //! The Python programs in dnd-minis/ call this through `detailkit/rustmodel.py`; Mesh Viewer runs it as `--dnd-model`.
 pub mod bases;
 pub mod geom;
+pub mod heroes;
 pub mod kits;
 pub mod mesh;
 pub mod noise;
@@ -97,15 +98,20 @@ pub fn figure(solid: Manifold, info: &[(&'static str, f64)]) -> Result<Built> {
 
 /// Whether this program contains the model.
 pub fn has(key: &str) -> bool {
-    models::MODELS.iter().any(|(k, _)| *k == key)
+    match key.strip_prefix(heroes::PREFIX) {
+        Some(hero) => heroes::find(hero).is_some(),
+        None => models::MODELS.iter().any(|(k, _)| *k == key),
+    }
 }
 
 pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
-    let (_, f) = models::MODELS
-        .iter()
-        .find(|(k, _)| *k == key)
-        .ok_or_else(|| format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it"))?;
-    let b = f(cfg)?;
+    let model = models::MODELS.iter().find(|(k, _)| *k == key);
+    let hero = key.strip_prefix(heroes::PREFIX).and_then(heroes::find);
+    let b = match (hero, model) {
+        (Some((race, class)), _) => heroes::build(race, class, cfg)?,
+        (_, Some((_, f))) => f(cfg)?,
+        _ => return Err(format!("no Rust model \"{key}\" in this program; a newer Mesh Viewer may have it").into()),
+    };
     for (name, m) in &b.pieces {
         m.status()?;
         if m.num_tri() == 0 {
@@ -132,9 +138,13 @@ fn command(args: Vec<String>) -> Result<()> {
     match it.next().as_deref() {
         Some("list") => {
             models::MODELS.iter().for_each(|(k, _)| println!("{k}"));
+            heroes::keys().for_each(|k| println!("{k}"));
             Ok(())
         }
         Some("build") => {
+            if std::env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
+                return Err("models are not built in Claude cloud sessions; see \"No builds in the cloud\" in CLAUDE.md".into());
+            }
             let (mut key, mut out, mut cfg) = (None, None, Cfg::default());
             while let Some(a) = it.next() {
                 match a.as_str() {
@@ -289,20 +299,49 @@ mod tests {
         }
     }
 
+    #[test]
+    fn heroes_are_every_race_with_every_class() {
+        let keys: std::collections::BTreeSet<String> = heroes::keys().collect();
+        assert_eq!(keys.len(), heroes::races::ALL.len() * heroes::classes::ALL.len());
+        assert!(keys.iter().all(|k| has(k)));
+        let of = |key| heroes::find(key).map(|(race, class)| (race.key, class.key));
+        assert_eq!(of("half_elf_wizard"), Some(("half_elf", "wizard")));
+        assert_eq!((of("half_elf"), of("wizard"), of("elf_blacksmith")), (None, None, None));
+        // the name of a hero can be that of another figure
+        assert!(has("elf_wizard") && has("hero-elf_wizard") && !has("water_genasi_bard"));
+    }
+
+    /// Every race and every class at least once.
+    #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
+    fn heroes_build() {
+        for (i, race) in heroes::races::ALL.iter().enumerate() {
+            let class = heroes::classes::ALL[i % heroes::classes::ALL.len()];
+            let key = format!("{}{}_{}", heroes::PREFIX, race.key, class.key);
+            let b = build(&key, &Cfg { draft: true, fdm: i % 2 == 1, ..Cfg::default() }).unwrap_or_else(|e| panic!("{key}: {e}"));
+            assert_eq!(b.pieces[0].1.decompose().len(), 1, "{key}: loose parts");
+            close(b.pieces[0].1.bounding_box().unwrap().min()[2], 0.0, 1e-3);
+        }
+    }
+
     // four tests, so that they run at the same time
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_1_of_4() {
         models_build(0);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_2_of_4() {
         models_build(1);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_3_of_4() {
         models_build(2);
     }
     #[test]
+    #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn every_model_builds_4_of_4() {
         models_build(3);
     }

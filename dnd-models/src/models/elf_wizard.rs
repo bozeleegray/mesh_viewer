@@ -85,7 +85,7 @@ fn face_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, Vec<Op>) {
 }
 
 /// Wide soft brim, tall crown that bends back and to the side, creases, band, crescent pin.
-fn hat_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, V3) {
+pub fn hat_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, V3) {
     let pp = |q: V3| jt.on_head(q);
     let (s, rrr) = (jt.hs, jt.rh);
     let up = rrr * v(0.0, 0.0, 1.0);
@@ -156,7 +156,7 @@ fn hat_ops(cfg: &Cfg, jt: &Joints) -> (Vec<Op>, V3) {
 }
 
 /// Shoulder mantle, open at the throat in a narrow V, longer at the back (no hood: the hair falls over it).
-fn mantle(jt: &Joints) -> (impl Prim, impl Fn(V3) -> V3, V3, V3) {
+pub fn mantle(jt: &Joints) -> (impl Prim, impl Fn(V3) -> V3, V3, V3) {
     let (s, rc) = (jt.s, jt.rc);
     let chest = jt.chest;
     let pc = move |q: V3| chest + rc * (q * s);
@@ -173,7 +173,7 @@ fn mantle(jt: &Joints) -> (impl Prim, impl Fn(V3) -> V3, V3, V3) {
 }
 
 /// Flap pouch hung on the sash at surface point q (normal n).
-fn pouch(cfg: &Cfg, f: &mut Field, q: V3, n: V3, s: f64) {
+pub fn pouch(cfg: &Cfg, f: &mut Field, q: V3, n: V3, s: f64) {
     let up = UP;
     let mm = basis(n, up); // columns: side, up, out
     let c = q + n * 0.55 - up * 1.3;
@@ -194,7 +194,7 @@ fn pouch(cfg: &Cfg, f: &mut Field, q: V3, n: V3, s: f64) {
 }
 
 /// Three quartz crystals in a cluster and two fallen leaves.
-fn base_props(cfg: &Cfg, f: &mut Field, hh: f64) {
+pub fn base_props(cfg: &Cfg, f: &mut Field, hh: f64) {
     let up = UP;
     let cc = v(6.6, 5.6, hh - 0.15);
     f.add(Ellipsoid(cc + up * 0.1, v(1.5, 1.2, 0.5), M3::ID), 0.2); // rock they grow from

@@ -50,14 +50,16 @@ fn pose(hh: f64) -> (Pose, f64) {
 
 /// Halfling features on the naturalistic head of the bandit kit (realism pass): soft round cheeks, a
 /// short nose with a rounded tip, a sly half-smile rising on one side, leaf-pointed ear tips.
-fn face_ops(cfg: &Cfg, jt: &Joints, pp: impl Fn(V3) -> V3) -> Vec<Op> {
+pub fn face_ops(cfg: &Cfg, jt: &Joints, pp: impl Fn(V3) -> V3, ears: bool) -> Vec<Op> {
     let (s, rr) = (jt.hs, jt.rh);
     let ee = |q: V3, r: V3| Ellipsoid(pp(q), r * s, rr);
     let mut ops = vec![add(Sphere(pp(v(0.0, -2.6, -0.74)), 0.31 * s), 0.12)]; // rounded nose tip
     for sx in [-1.0, 1.0] {
         ops.push(add(ee(v(sx * 0.98, -1.68, -0.82), v(0.55, 0.45, 0.45)), 0.35)); // round cheeks
-        // ear tip
-        ops.push(add(Cone(pp(v(sx * 1.84, 0.3, 0.2)), pp(v(sx * 2.22, 0.62, 0.95)), 0.24 * s, cfg.r_feature(0.11)), 0.1));
+        if ears {
+            // ear tip
+            ops.push(add(Cone(pp(v(sx * 1.84, 0.3, 0.2)), pp(v(sx * 2.22, 0.62, 0.95)), 0.24 * s, cfg.r_feature(0.11)), 0.1));
+        }
     }
     if !cfg.fdm {
         // the left mouth corner lifts into a crease: the half-smile
@@ -98,7 +100,7 @@ fn hood_parts(cfg: &Cfg, jt: &Joints, pp: impl Fn(V3) -> V3) -> (Vec<Op>, (V3, V
 }
 
 /// Rolled hem round the opening (see hooded_stranger.hood_hem).
-fn hood_hem(cfg: &Cfg, f: &mut Field, jt: &Joints, plane: (V3, V3)) {
+pub fn hood_hem(cfg: &Cfg, f: &mut Field, jt: &Joints, plane: (V3, V3)) {
     let (s, rr) = (jt.hs, jt.rh);
     let (o, n) = plane;
     let u = rr * v(1.0, 0.0, 0.0);
@@ -122,7 +124,7 @@ fn hood_hem(cfg: &Cfg, f: &mut Field, jt: &Joints, plane: (V3, V3)) {
 }
 
 /// Short shoulder cape under the hood, closed behind and over the shoulders, open at the throat.
-fn cape_ops(jt: &Joints) -> Vec<Op> {
+pub fn cape_ops(jt: &Joints) -> Vec<Op> {
     let (s, rc) = (jt.s, jt.rc);
     let pc = |q: V3| jt.chest + rc * (q * s);
     let ee = |q: V3, r: V3| Ellipsoid(pc(q), r * s, rc);
@@ -146,7 +148,7 @@ fn cape_ops(jt: &Joints) -> Vec<Op> {
 /// open at the front, whose radii grow from the shoulder yoke to the hem. Folds start as shallow ripples under the yoke
 /// and deepen and widen toward the hem, irregular in phase and depth; the hem rises toward the front edges.
 #[derive(Clone)]
-struct CloakShell {
+pub struct CloakShell {
     top: V3,
     hem: V3,
     r_top: [f64; 2],
@@ -162,6 +164,23 @@ struct CloakShell {
 }
 
 impl CloakShell {
+    /// `top` and `hem`: the axis; r_top, r_hem: half width and half depth there.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(top: V3, hem: V3, r_top: [f64; 2], r_hem: [f64; 2], t: f64, seed: u64, folds: f64, fold: f64) -> CloakShell {
+        CloakShell {
+            top,
+            hem,
+            r_top,
+            r_hem,
+            t,
+            arc: [125.0, 110.0].map(f64::to_radians),
+            folds,
+            fold,
+            rise: 2.3,
+            wob: Arc::new(Noise2::new(1.0, seed)),
+            rag: Arc::new(Noise2::new(1.0, seed + 3)),
+        }
+    }
     /// Height as a fraction of the way down, and the axis there.
     fn axis(&self, z: f64) -> (f64, V3) {
         let s = ((self.top[2] - z) / (self.top[2] - self.hem[2])).clamp(0.0, 1.1);
@@ -180,7 +199,7 @@ impl CloakShell {
     fn hem_z(&self, th: f64) -> f64 {
         self.hem[2] + self.rise * (th / self.arc[1]).powi(2) + 0.25 * self.rag.at(th * 3.0, 1.0)
     }
-    fn hem_points(&self, n: usize) -> Vec<V3> {
+    pub fn hem_points(&self, n: usize) -> Vec<V3> {
         let at = |th: f64| {
             let z = self.hem_z(th) + 0.3;
             let (c, r) = (self.axis(z).1, self.mid(th, z));
@@ -245,7 +264,7 @@ fn ray_line(f: &mut Field, origins: &[V3], dirs: &[V3], t_max: f64) -> Vec<V3> {
 }
 
 /// Jerkin closure ridge, the stitching beside it and along the shoulder and side seams.
-fn stitch_lines(cfg: &Cfg, f: &mut Field, jt: &Joints) {
+pub fn stitch_lines(cfg: &Cfg, f: &mut Field, jt: &Joints) {
     let s = jt.s;
     let (rc, rp) = (jt.rc, jt.rp);
     let (pel, chest, neck) = (jt.pelvis, jt.chest, jt.neck);
@@ -324,7 +343,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let (hb, hd) = bandit::head_ops(cfg, &jt, false, false, 0.95, 0.0, true);
     let ppp = |q: V3| jt.on_head(q);
-    let face = face_ops(cfg, &jt, ppp);
+    let face = face_ops(cfg, &jt, ppp, true);
     let (hood, plane) = hood_parts(cfg, &jt, ppp);
     let cape = cape_ops(&jt);
     // hair at the brow
@@ -568,19 +587,16 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // cloak: one draped shell from the shoulder yoke, trailing behind to a rolled hem
     let top_c = pc(v(0.0, 0.6, 2.4));
     // the yoke ring sits inside the back under the shoulder cape, so the cloth leaves the body smoothly
-    let cloak = CloakShell {
-        top: v(top_c[0], top_c[1] - 0.3, top_c[2] + 0.6),
-        hem: v(pel[0], pel[1] + 2.2, g + 0.6),
-        r_top: [3.3 * s, 1.3 * s],
-        r_hem: [5.2, 4.8],
-        t: cfg.pick(0.8, 1.2),
-        arc: [125.0, 110.0].map(f64::to_radians),
-        folds: 8.0,
-        fold: 0.8,
-        rise: 2.3,
-        wob: Arc::new(Noise2::new(1.0, seed + 31)),
-        rag: Arc::new(Noise2::new(1.0, seed + 34)),
-    };
+    let cloak = CloakShell::new(
+        v(top_c[0], top_c[1] - 0.3, top_c[2] + 0.6),
+        v(pel[0], pel[1] + 2.2, g + 0.6),
+        [3.3 * s, 1.3 * s],
+        [5.2, 4.8],
+        cfg.pick(0.8, 1.2),
+        seed + 31,
+        8.0,
+        0.8,
+    );
     f.add(cloak.clone(), 0.3);
     let hem = cloak.hem_points(44).into_iter().filter(|&q| q[0].hypot(q[1]) < 11.8).map(|q| q).collect::<Vec<_>>();
     for (aa, bb) in hem.windows(2).map(|w| (w[0], w[1])) {
