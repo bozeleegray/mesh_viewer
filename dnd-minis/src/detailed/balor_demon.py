@@ -89,7 +89,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/balor_demon.py",
 #  "items": [
-#   {"id": "detail:balor_demon", "name": "Balor", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "preview": "dnd-minis/previews/detail/balor_demon.jpg", "hp": 287, "armor_class": 19, "challenge": 19.0, "stat_block": "Balor (SRD 5.2)", "engraved": "HP 287",
+#   {"id": "detail:balor_demon", "name": "Balor", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.0, "hp": 287, "armor_class": 19, "challenge": 19.0, "stat_block": "Balor (SRD 5.2)", "engraved": "HP 287",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["fiend"],

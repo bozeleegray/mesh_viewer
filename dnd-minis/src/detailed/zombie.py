@@ -62,7 +62,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/zombie.py",
 #  "items": [
-#   {"id": "detail:zombie", "name": "Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "preview": "dnd-minis/previews/detail/zombie.jpg", "hp": 22, "armor_class": 8, "challenge": 0.25, "stat_block": "Zombie (SRD 5.1)", "engraved": "HP 22",
+#   {"id": "detail:zombie", "name": "Zombie", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 31.0, "hp": 22, "armor_class": 8, "challenge": 0.25, "stat_block": "Zombie (SRD 5.1)", "engraved": "HP 22",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

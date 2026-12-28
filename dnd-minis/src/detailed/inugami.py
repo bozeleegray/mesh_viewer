@@ -39,7 +39,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/inugami.py",
 #  "items": [
-#   {"id": "detail:inugami", "name": "Inugami", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "preview": "dnd-minis/previews/detail/inugami.jpg", "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:inugami", "name": "Inugami", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 21.0, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["undead"],

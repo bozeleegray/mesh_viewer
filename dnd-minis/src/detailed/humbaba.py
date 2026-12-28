@@ -38,7 +38,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/humbaba.py",
 #  "items": [
-#   {"id": "detail:humbaba", "name": "Humbaba", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "preview": "dnd-minis/previews/detail/humbaba.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:humbaba", "name": "Humbaba", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 50.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

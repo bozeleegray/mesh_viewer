@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cloud_giant.py",
 #  "items": [
-#   {"id": "detail:cloud_giant", "name": "Cloud Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "preview": "dnd-minis/previews/detail/cloud_giant.jpg", "hp": 200, "armor_class": 14, "challenge": 9.0, "stat_block": "Cloud Giant (SRD 5.1)", "engraved": "HP 200",
+#   {"id": "detail:cloud_giant", "name": "Cloud Giant", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 48.0, "hp": 200, "armor_class": 14, "challenge": 9.0, "stat_block": "Cloud Giant (SRD 5.1)", "engraved": "HP 200",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["giant"],

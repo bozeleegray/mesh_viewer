@@ -42,7 +42,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/pazuzu.py",
 #  "items": [
-#   {"id": "detail:pazuzu", "name": "Pazuzu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "preview": "dnd-minis/previews/detail/pazuzu.jpg", "hp_note": "Myth", "engraved": "Myth",
+#   {"id": "detail:pazuzu", "name": "Pazuzu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.0, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
 #     "armor": ["scale"],
 #     "creature_type": ["fiend"],
