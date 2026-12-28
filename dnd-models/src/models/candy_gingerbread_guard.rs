@@ -18,7 +18,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let r = rot(0.0, 0.0, 10.0);
     let (hx, hz) = (0.35, 20.6);
     let outline = strokes(((-5.6, 12.6), (-7.4, 14.6)), ((5.0, 13.2), (6.2, 13.0)), (hx, hz));
-    let ck = Cookie::new(v(0.0, 1.0, g), r, outline, 2.3, &[((5.2, 9.2), 1.25), ((4.4, 7.5), 1.0)], SEED);
+    // the bite out of its hip: overlapping rounds along the edge, a scalloped row of tooth marks, the biggest first
+    let bite = [((4.7, 9.1), 0.8), ((4.9, 7.0), 0.85), ((4.7, 8.0), 0.8), ((5.6, 7.7), 0.6), ((5.0, 6.0), 0.55)];
+    let ck = Cookie::new(v(0.0, 1.0, g), r, outline, 2.3, &bite, SEED);
     let mut ops = vec![add(ck.clone(), 0.0)];
 
     // candy eyes, icing brows, smile; the trim
