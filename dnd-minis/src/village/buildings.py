@@ -828,6 +828,11 @@ from village.war_halls import WAR_HALLS  # noqa: E402
 
 BUILDINGS.update(WAR_HALLS)
 
+# Goblinoid War Camp (#189), batch 2: Goblin Hovel Cluster (#193), Goblin Warren Entrance (#194), Wolf and Worg Pens (#195)
+from village.war_goblins import WAR_GOBLINS  # noqa: E402
+
+BUILDINGS.update(WAR_GOBLINS)
+
 # Goblinoid War Camp (#189): Fighting Pit (#203), War-God's Shrine (#204), Bone Shaman's Hut (#205)
 from village.war_arena import WAR_ARENA  # noqa: E402
 from village.war_ritual import WAR_RITUAL  # noqa: E402
