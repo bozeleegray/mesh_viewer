@@ -1617,6 +1617,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
+| Bog Smith | `bog_smith` | npc | M | assigned |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
 | Ferryman | `ferryman` | npc | M | assigned |
@@ -1625,6 +1626,8 @@ Figures tagged `any` are listed once, at the end.
 | Moonshiner | `moonshiner` | npc | S | assigned |
 | Reed Cutter | `reed_cutter` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
+| Swamp Guide | `swamp_guide` | npc | S | assigned |
+| Trap Fisher | `trap_fisher` | npc | M | assigned |
 
 ## temple
 
