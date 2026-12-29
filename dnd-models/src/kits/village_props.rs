@@ -322,3 +322,16 @@ pub fn cross_brace(cfg: &Cfg, p: [f64; 2], q: [f64; 2], z_lo: f64, z_hi: f64, r_
     }
     union(&parts)
 }
+
+/// A crow perched on a post top, facing rot degrees from +X: plump body, head, heavy beak and a
+/// wedge tail; feet tucked under (no thin legs).
+pub fn crow(cfg: &Cfg, x: f64, y: f64, z: f64, rot: f64) -> Manifold {
+    let k = cfg.pick(1.0, 1.25);
+    let body = sphere(1.0, 16).scale(1.4, 0.85, 0.95).translate(0.0, 0.0, 1.0);
+    let head = sphere(0.65, 14).translate(1.25, 0.0, 1.75);
+    let beak = hull(&[sphere(0.3, 8).translate(1.75, 0.0, 1.7), sphere(cfg.pick(0.12, 0.3), 6).translate(2.45, 0.0, 1.6)]);
+    let tw = cfg.pick(0.35, 0.5);
+    let tail = hull(&[bx(-1.2, -1.1, -0.45, 0.45, 0.8, 0.8 + 2.0 * tw), bx(-2.5, -2.45, -0.55, 0.55, 0.5, 0.5 + 2.0 * tw)]);
+    let feet = bx(-0.4, 0.4, -0.45, 0.45, -0.1, 0.4);
+    union(&[body, head, beak, tail, feet]).scale(k, k, k).rotate(0.0, 0.0, rot).translate(x, y, z)
+}

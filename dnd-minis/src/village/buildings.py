@@ -837,8 +837,17 @@ BUILDINGS.update(GOTHIC_CHURCH)
 from village.gothic_crypt import GOTHIC_CRYPT  # noqa: E402
 
 BUILDINGS.update(GOTHIC_CRYPT)
+# Haunted Gothic Town (#141), batch 6: Covered Bridge (#157), Lamplit Street (#158)
+from village.gothic_streets import GOTHIC_STREETS  # noqa: E402
 
-# batch 3: Graveyard Segments (#149); batch 4: Gallows Square (#150), Black Raven Inn (#151)
+BUILDINGS.update(GOTHIC_STREETS)
+
+# Haunted Gothic Town (#141), batch 7: Fortune Teller's Wagon (#159), Hanging Tree (#160), Blighted Farm (#161)
+from village.gothic_outskirts import GOTHIC_OUTSKIRTS  # noqa: E402
+
+BUILDINGS.update(GOTHIC_OUTSKIRTS)
+
+# Haunted Gothic Town (#141), batch 3: Graveyard Segments (#149); batch 4: Gallows Square (#150), Black Raven Inn (#151)
 from village.gothic_yard import GOTHIC_YARD  # noqa: E402
 from village.gothic_town import GOTHIC_TOWN  # noqa: E402
 
