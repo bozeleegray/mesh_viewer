@@ -1465,6 +1465,7 @@ python build_village.py haystack       # Haystack (detail pass #2336, modeled in
 python build_village.py rustic_farmhouse  # Rustic Town set (#146), src/village/rustic.py
 python build_village.py rustic_barn       # Timber Barn (#148): walls, loft and roof pieces
 python build_village.py rustic_watermill  # Watermill (#150): walls, upper, roof and wheel; also writes a roof-off interior sheet
+python build_village.py barrels        # Barrels (detail pass #2346, modeled in Rust): one piece, src/village/props.py
 python build_village.py rustic_granary    # Granary (#149): walls and roof pieces
 python build_village.py rustic_windmill   # Windmill (#151): tower, upper, cap and sails pieces
 python build_village.py rustic_stable     # Stable (#156): walls, loft and roof, src/village/stable.py
@@ -2250,6 +2251,7 @@ rod still gives short rays in every direction.
 | Giant Spider (50 mm) | Base flat on the plate | Supports under the knee joints and femora of all eight legs, the pedipalps, the abdomen underside and spinnerets, and the chelicerae and fangs. Web strands lie on the base and need none. On resin, tilt 30 degrees and hollow the base. |
 | Building walls and the tavern upper floor | As built: floor plate down | None. Window lintels and door frames bridge less than 18 mm. The cottage's and store's shelves sit on 45-degree cleats; table and counter tops and the mantel bridge less than 18 mm. The tavern upper floor seats on a 45-degree chamfer, which leaves at most a 1 mm horizontal ledge. The forge's grindstone axle bridges 4.8 mm between its uprights. |
 | Gable roofs (cottage, tavern, store, temple) | As placed, standing on the locating lip | None: the undersides are 45-50 degrees. Eaves end in a 0.9 mm horizontal soffit. The temple bell hangs inside the cupola and needs one support on FDM. |
+| Barrels (`barrels`, #2346) | As built: plate down | Supports under the dwarf's boots, right shin and tankard, the underside of the lying barrel between its chocks, its tap, the tips of the helmet's horns, the haft of the axe and the rat's snout and feet. The upright barrels need none. |
 | Forge lean-to roof | As placed, resting on the eave edge with a brim, or tilted on resin | The underside is 45 degrees. The rail behind the front beam stops the roof from sliding. |
 | Watchtower platform | As placed, standing on the lip | None: the corbel band is 45 degrees. The spear rack rails bridge 11 mm between its posts; the brazier bowl flares at 45 degrees on its legs. |
 | Well, market stall | As built | Both are single pieces: their roof and canopy slopes are 45 degrees and need no supports. The hanging bucket is on the rim, so the well needs no support. The market stall needs light supports under the goat's belly, head and ears, the raised scale pan, the goods on the rail and the rail itself, the valance, the canopy pole, and the crow's tail, beak and apple; the counter bridges 7 mm over the dog. |

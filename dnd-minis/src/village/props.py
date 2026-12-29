@@ -4,6 +4,11 @@ from detailkit import rustmodel
 
 # ------------------------------------------------------------------ barrels
 def barrels():
+    """Barrels (1x1): a dwarf has hacked the lid off a barrel of ale, leaned in to fill a tankard and fallen in head first.
+    The seat of the patched trousers fills the mouth of the barrel, two hobnailed boots kick the air, and one hand holds
+    the full tankard up over the rim. A second barrel lies on chocks; its tap drips into the mouth of a rat that lies on
+    its back. The third is a table for the dwarf's horned helmet and a candle. On the ground the split lid with the axe in
+    it, spare staves and a hoop. One piece."""
     return rustmodel.pieces("barrels")
 
 
