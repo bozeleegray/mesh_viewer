@@ -4,32 +4,30 @@ use crate::bases::Style;
 use crate::geom::{rot, smoothstep, v};
 use crate::kits::deer::grass;
 use crate::kits::dragon_heads::Color;
+use crate::kits::dragon_lairs::{bars, goblet, heap, pickaxe};
 use crate::kits::folk::{boulder, Local};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, up, TOWER};
-use crate::kits::lair::{bars, goblet, heap, on_wall, pickaxe};
+use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, pillar, up, TOWER};
 use crate::kits::litter::lantern;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, Func, Op, Sphere};
+use crate::sdf::{add, Op, Sphere};
 use crate::{Built, Cfg, Result};
 
 /// The crag: level at the top, where the claws hold on, rougher and wider toward the ground.
 fn crag() -> Op {
     let [r0, top] = TOWER;
-    let h = up(0.0, 0.0, 0.0)[2];
     let (rough, fine) = (Noise3::new(3.4, 10381), Noise3::new(1.1, 10382));
-    let wall = move |p: crate::geom::V3| {
-        let z = p[2] - h;
+    let wall = move |r: f64, a: f64, z: f64| {
+        let p = up(r * a.sin(), -r * a.cos(), z);
         let low = smoothstep(top, top - 5.0, z);
         let layer = (z + 0.22 * p[0] + 0.1 * p[1] + 0.3 * rough.at(p)) / 1.45;
         let k = layer - layer.floor();
         // every layer has a face that leans out and a crack under it
         let ledge = 0.22 * k - 0.3 * (1.0 - (k.min(1.0 - k) / 0.13).min(1.0)).powi(2);
         let edge = r0 + 0.06 * (top - z).max(0.0) + ledge + 0.45 * low * rough.at(p) + 0.12 * fine.at(p);
-        (0.8 * (p[0].hypot(p[1]) - edge)).max(z - top - 0.06 * fine.at(p))
+        (0.8 * (r - edge)).max(z - top - 0.06 * fine.at(p))
     };
-    let e = r0 + 2.0;
-    add(Func(wall, up(-e, -e, -0.6), up(e, e, top + 0.2)), 0.0)
+    pillar(wall, r0 + 2.0)
 }
 
 /// Copper in the wall, in two veins that the tail leaves free.
@@ -40,7 +38,7 @@ fn veins(cfg: &Cfg) -> Vec<Op> {
         for i in 0..cfg.choose(13, 9) {
             let t = (i as f64 + 0.5) / cfg.choose(13.0, 9.0);
             let (deg, z) = (a.0 + (b.0 - a.0) * t + rng.uniform(-3.0, 3.0), a.1 + (b.1 - a.1) * t + rng.uniform(-0.45, 0.45));
-            o.push(add(Sphere(on_wall(deg, -0.05, z), rng.uniform(0.5, 0.82)), 0.1));
+            o.push(add(Sphere(on_tower(deg, -0.05, z), rng.uniform(0.5, 0.82)), 0.1));
         }
     }
     o

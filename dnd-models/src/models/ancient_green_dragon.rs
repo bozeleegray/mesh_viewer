@@ -8,23 +8,21 @@ use crate::kits::common::mushroom_sized;
 use crate::kits::deer::grass;
 use crate::kits::dino::fern;
 use crate::kits::dragon_heads::Color;
-use crate::kits::folk::hoop;
+use crate::kits::dragon_lairs::shaft;
 use crate::kits::forest_folk::{ivy, root};
 use crate::kits::fungus::{bracket, toadstool};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, up, TOWER};
-use crate::kits::lair::on_wall;
+use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, pillar, up, TOWER};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, Cone, Func, Op};
+use crate::sdf::Op;
 use crate::{Built, Cfg, Result};
 
 /// The stump: furrowed bark that widens toward the ground, growth rings on the cut, a broken edge behind the hips.
 fn stump() -> Op {
     let [r0, top] = TOWER;
-    let h = up(0.0, 0.0, 0.0)[2];
     let (warp, fine) = (Noise3::new(2.6, 10401), Noise3::new(0.8, 10402));
-    let wall = move |p: V3| {
-        let (r, a, z) = (p[0].hypot(p[1]), p[0].atan2(-p[1]), p[2] - h);
+    let wall = move |r: f64, a: f64, z: f64| {
+        let p = up(r * a.sin(), -r * a.cos(), z);
         let n = warp.at(v(p[0], p[1], 0.35 * p[2]));
         let furrow = (13.0 * a + 1.5 * n + 0.12 * z).sin().abs().powf(0.6);
         // less relief at the top, where the claws hold on
@@ -34,8 +32,7 @@ fn stump() -> Op {
         let rings = 0.09 * (5.5 * r + 0.8 * n).sin();
         (0.75 * (r - edge)).max(z - top + broken + rings)
     };
-    let e = r0 + 2.2;
-    add(Func(wall, up(-e, -e, -0.6), up(e, e, top + 0.2)), 0.0)
+    pillar(wall, r0 + 2.2)
 }
 
 /// Roots in front and at the right, fungi and ivy where the tail leaves the bark free.
@@ -43,11 +40,11 @@ fn growth(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
     for (i, (deg, len)) in [(38.0, 5.0), (6.0, 4.4), (-26.0, 5.4), (-56.0, 5.0), (-88.0, 5.2)].into_iter().enumerate() {
         let z = if deg < -40.0 { 1.9 } else { 3.0 };
-        let line = [on_wall(deg, -0.9, z), on_wall(deg, 0.9, 0.55 * z), on_wall(deg + 6.0, 0.6 * len, 0.6), on_wall(deg + 1.0, len, 0.0)];
+        let line = [on_tower(deg, -0.9, z), on_tower(deg, 0.9, 0.55 * z), on_tower(deg + 6.0, 0.6 * len, 0.6), on_tower(deg + 1.0, len, 0.0)];
         o.push(root(cfg, &line, &[1.5, 1.3, 0.95, 0.5], 10403 + i as u64));
     }
     for (deg, z, r) in [(-64.0, 9.2, 1.25), (-90.0, 7.8, 1.4), (-112.0, 9.0, 1.1), (22.0, 3.9, 1.0), (52.0, 4.6, 1.15)] {
-        let p = on_wall(deg, 0.0, z);
+        let p = on_tower(deg, 0.0, z);
         bracket(cfg, p, v(p[0], p[1], 0.0), r, &mut o);
     }
     let out = |p: V3| v(p[0], p[1], 0.0);
@@ -55,7 +52,7 @@ fn growth(cfg: &Cfg) -> Vec<Op> {
         [(-14.0, 0.4), (-8.0, 1.8), (-14.0, 3.2), (-5.0, 4.6)],
         [(-124.0, 4.4), (-132.0, 6.2), (-124.0, 8.2), (-134.0, 10.2)],
     ] {
-        o.extend(ivy(cfg, &line.map(|(deg, z)| on_wall(deg, 0.15, z)), out, 0.8));
+        o.extend(ivy(cfg, &line.map(|(deg, z)| on_tower(deg, 0.15, z)), out, 0.8));
     }
     o
 }
@@ -86,20 +83,10 @@ fn ground(cfg: &Cfg) -> Vec<Op> {
 
 /// Three arrows in the left shoulder that have been there for a long time.
 fn arrows(cfg: &Cfg) -> Vec<Op> {
-    let r = cfg.r_haft(0.34);
-    let mut o = Vec::new();
-    for (a, d, l) in [(up(3.6, -3.0, 21.6), v(0.62, -0.72, 0.3), 4.6), (up(4.0, -1.2, 22.8), v(0.95, -0.3, 0.42), 4.0), (up(3.9, -2.2, 20.4), v(0.8, -0.6, 0.1), 3.4)] {
-        let d = d.unit();
-        let e = a + d * l;
-        o.push(add(Cone(a - d, e, r, r), 0.1));
-        // vanes
-        let s = d.cross(UP).unit();
-        for n in [s, s * -0.5 + UP * 0.8, s * -0.5 - UP * 0.8] {
-            o.push(add(Cone(e - d * 1.5 + n * 0.3, e - d * 0.4 + n * 0.5, cfg.r_feature(0.32), cfg.r_feature(0.32)), 0.06));
-        }
-        o.push(add(hoop(a + d * 1.1, d, r + 0.25, 0.3), 0.15)); // healed hide
-    }
-    o
+    [(up(3.8, -3.2, 21.7), v(0.62, -0.72, 0.3), 4.6), (up(4.1, -1.2, 22.8), v(0.95, -0.3, 0.42), 4.0), (up(3.9, -2.3, 20.4), v(0.8, -0.6, 0.1), 3.4)]
+        .into_iter()
+        .flat_map(|(a, d, len)| shaft(cfg, a, d, len, true))
+        .collect()
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {

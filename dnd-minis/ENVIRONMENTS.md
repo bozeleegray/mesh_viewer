@@ -249,7 +249,11 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
+| Adult Blue Dragon | `adult_blue_dragon` | monster | L | srd |
+| Adult Bronze Dragon | `adult_bronze_dragon` | monster | L | srd |
 | Amabie | `amabie` | monster | M | repo |
+| Ancient Blue Dragon | `ancient_blue_dragon` | monster | L | srd |
+| Ancient Bronze Dragon | `ancient_bronze_dragon` | monster | L | srd |
 | Archelon | `archelon` | monster | L | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Balor | `balor` | monster | L | repo |
@@ -336,7 +340,11 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adult Blue Dragon | `adult_blue_dragon` | monster | L | srd |
+| Adult Bronze Dragon | `adult_bronze_dragon` | monster | L | srd |
 | Amphisbaena | `amphisbaena` | monster | M | repo |
+| Ancient Blue Dragon | `ancient_blue_dragon` | monster | L | srd |
+| Ancient Bronze Dragon | `ancient_bronze_dragon` | monster | L | srd |
 | Androsphinx | `androsphinx` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Apep | `apep` | monster | L | repo |
@@ -2444,6 +2452,8 @@ Figures tagged `any` are listed once, at the end.
 | Tabaxi Storm Cleric (hammer & shield) | `tabaxi_storm_cleric_hammer` | hero | M | assigned |
 | Tiefling Warlock | `tiefling_warlock` | hero | M | assigned |
 | Wood Elf Ranger | `elf_ranger` | hero | M | assigned |
+| Adult Brass Dragon | `adult_brass_dragon` | monster | L | srd |
+| Ancient Brass Dragon | `ancient_brass_dragon` | monster | L | srd |
 | Clay Golem | `clay_golem` | monster | L | srd |
 | Flesh Golem | `flesh_golem` | monster | M | srd |
 | Incubus | `incubus` | monster | M | srd |

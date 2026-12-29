@@ -1,14 +1,14 @@
 //! Ancient Gold Dragon (#1038), Gargantuan, on the 50 mm base: `kits::great_dragon` with the gold dragon's head. It sits on the stump of a
 //! temple column, its tail wound round it, above a hoard of coins and pearls.
 use crate::bases::Style;
-use crate::geom::{rot, smoothstep, v, V3};
+use crate::geom::{rot, smoothstep, v};
 use crate::kits::deer::grass;
 use crate::kits::dragon_heads::Color;
+use crate::kits::dragon_lairs::{coin, goblet, heap, strongbox};
 use crate::kits::folk::{hoop, round, Local};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, up, TOWER};
-use crate::kits::lair::{coin, goblet, heap, strongbox};
+use crate::kits::great_dragon::{ancient_pose, build as dragon, pillar, up, TOWER};
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Func, Op};
+use crate::sdf::{add, sub, Op};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
 
@@ -16,9 +16,7 @@ use std::f64::consts::TAU;
 /// Behind the hips pieces of the edge are missing.
 fn column() -> Op {
     let [r0, top] = TOWER;
-    let h = up(0.0, 0.0, 0.0)[2];
-    let wall = move |p: V3| {
-        let (r, a, z) = (p[0].hypot(p[1]), p[0].atan2(-p[1]), p[2] - h);
+    let wall = move |r: f64, a: f64, z: f64| {
         let u = (a / TAU + 0.5) * 20.0;
         let k = 2.0 * (u - u.floor()) - 1.0;
         let flute = 0.42 * (1.0 - k * k) * smoothstep(1.7, 2.5, z) * smoothstep(10.3, 9.5, z);
@@ -28,8 +26,7 @@ fn column() -> Op {
         let broken = if a.abs() > 2.0 { 1.1 * (0.5 + 0.5 * (7.0 * a).sin()) } else { 0.0 };
         (0.8 * (r - edge)).max(z - top + broken).min(ring)
     };
-    let e = r0 + 1.2;
-    add(Func(wall, up(-e, -e, -0.6), up(e, e, top + 0.2)), 0.0)
+    pillar(wall, r0 + 1.2)
 }
 
 /// Crown with ball points, standing on the origin of l.

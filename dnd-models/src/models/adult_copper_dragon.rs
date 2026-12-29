@@ -6,7 +6,7 @@ use crate::kits::deer::grass;
 use crate::kits::dragon_heads::Color;
 use crate::kits::folk::{boulder, Local};
 use crate::kits::great_dragon::{adult_pose, build as dragon, up};
-use crate::kits::lair::{coin, heap, pickaxe, strongbox};
+use crate::kits::dragon_lairs::{coin, heap, pickaxe, strongbox};
 use crate::rng::Rng;
 use crate::sdf::{add, Op, Sphere};
 use crate::{Built, Cfg, Result};
