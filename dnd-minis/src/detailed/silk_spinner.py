@@ -17,8 +17,8 @@ from detailkit import rustmodel
 META = {"name": "Silk Spinner", "diam": 25.0, "size": "M", "height": 23.6, "color": (112, 104, 138)}
 TAGS = {"category": "npc", "race": "drow", "creature_type": "humanoid", "role": "silk spinner", "armor": "none",
         "weapons": ["none"], "gear": ["spindle", "finger hooks", "spools", "robe", "sash"], "features": ["spider",
-        "cocoons", "bone hairpins", "legs wound in silk", "toadstools", "pointed ears"], "pose": "holding a spindle
-        high and drawing thread from a spider"}
+        "cocoons", "bone hairpins", "legs wound in silk", "toadstools", "pointed ears"], "pose":
+        "holding a spindle high and drawing thread from a spider"}
 INFO = {}
 
 
@@ -29,3 +29,21 @@ def build():
 def measure_height(m):
     """Top of the head above the base top."""
     return INFO["crown"]
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/detailed/silk_spinner.py",
+#  "items": [
+#   {"id": "detail:silk_spinner", "name": "Silk Spinner", "kind": "npc", "size": "M", "base_mm": 25.0, "height_mm": 23.6, "hp": 4, "armor_class": 10, "challenge": 0.0, "stat_block": "Commoner (SRD 5.1)", "engraved": "HP 4 (Commoner)",
+#    "tags": {
+#     "armor": ["none"],
+#     "creature_type": ["humanoid"],
+#     "damage": ["bludgeoning"],
+#     "environment": ["underdark", "urban"],
+#     "features": ["bone hairpins", "cocoons", "legs wound in silk", "pointed ears", "spider", "toadstools"],
+#     "gear": ["finger hooks", "robe", "sash", "spindle", "spools"],
+#     "pose": ["holding a spindle high and drawing thread from a spider"],
+#     "race": ["drow"],
+#     "role": ["silk spinner"]}}
+#  ]}
+# ///
