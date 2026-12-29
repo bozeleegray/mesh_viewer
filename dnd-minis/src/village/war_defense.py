@@ -1,0 +1,78 @@
+"""Goblinoid War Camp (#189), batch 7: the defences of the camp. Modeled in Rust on the set kit kits::war; the parts of this
+batch are in kits::war_defense (dnd-models).
+
+`war_gate`              - Spiked War Gate (#207, 3x1): two plank towers with archers' decks at 28 and 36 mm, banners and
+                          skulls, a giant horned skull over the opening. Pieces: `gate`, and `leaf_left` and `leaf_right`,
+                          which turn on a pin and in a ring and stand ajar.
+`war_spike_wall`        - Spike Wall, straight (#208, 2x1): pointed logs and a bay of planks on a mud bank, ditch, outward
+                          stakes, fire-step. Pieces: `wall`, and `clip` for one joint.
+`war_spike_wall_corner` - Outer corner (1x1), joints at +X and +Y. Piece: `wall`.
+`war_spike_wall_breach` - Breached module (2x1): broken logs and a ramp of mud. Pieces: `wall`, `clip`.
+`war_watchtower`        - Rickety Watchtower (#209, 2x2): leans 8 degrees on two shores; decks at 36 and 68 mm, ladders, a
+                          hoist with a bucket on a rope, an alarm gong. Pieces: `base`, and `top`, the upper deck.
+
+Joint of gate and walls: a half dog-bone socket (vkit_join defaults) at each end of the fire-step, 8 mm up, at y = 2.4.
+
+Frame: front = -Y (the outer side), z up. Units mm."""
+from detailkit import rustmodel
+
+
+def gate():
+    return rustmodel.pieces("war_gate")
+
+
+def spike_wall():
+    return rustmodel.pieces("war_spike_wall")
+
+
+def spike_wall_corner():
+    return rustmodel.pieces("war_spike_wall_corner")
+
+
+def spike_wall_breach():
+    return rustmodel.pieces("war_spike_wall_breach")
+
+
+def watchtower():
+    return rustmodel.pieces("war_watchtower")
+
+
+gate.open_view = ((), ("leaf_left", "leaf_right"))
+spike_wall.open_view = spike_wall_corner.open_view = spike_wall_breach.open_view = ((),)
+watchtower.open_view = (("top",),)
+
+
+WAR_DEFENSE = {
+    "war_gate": ("Spiked War Gate", (3, 1), gate),
+    "war_spike_wall": ("Spike Wall: Straight", (2, 1), spike_wall),
+    "war_spike_wall_corner": ("Spike Wall: Corner", (1, 1), spike_wall_corner),
+    "war_spike_wall_breach": ("Spike Wall: Breached", (2, 1), spike_wall_breach),
+    "war_watchtower": ("Rickety Watchtower", (2, 2), watchtower),
+}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/war_defense.py",
+#  "items": [
+#   {"id": "village:war_gate", "name": "Spiked War Gate", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "gate",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_spike_wall", "name": "Spike Wall: Straight", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "spike_wall",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_spike_wall_breach", "name": "Spike Wall: Breached", "kind": "building", "grid_w": 2, "grid_h": 1, "function": "spike_wall_breach",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_spike_wall_corner", "name": "Spike Wall: Corner", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "spike_wall_corner",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_watchtower", "name": "Rickety Watchtower", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "watchtower",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}}
+#  ]}
+# ///

@@ -850,6 +850,11 @@ from village.war_ritual import WAR_RITUAL  # noqa: E402
 BUILDINGS.update(WAR_ARENA)
 BUILDINGS.update(WAR_RITUAL)
 
+# Goblinoid War Camp (#189), batch 7: Spiked War Gate (#207), Spike Wall Segments (#208), Rickety Watchtower (#209)
+from village.war_defense import WAR_DEFENSE  # noqa: E402
+
+BUILDINGS.update(WAR_DEFENSE)
+
 # Goblinoid War Camp (#189), batch 7: Plunder Store (#210)
 from village.war_loot import WAR_LOOT  # noqa: E402
 
