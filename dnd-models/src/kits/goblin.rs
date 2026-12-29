@@ -5,7 +5,7 @@ use crate::kits::claws::digit;
 use crate::kits::ghoul::seg;
 use crate::kits::limbs::FlatCone;
 use crate::kits::sculpt::Local;
-use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
+use crate::sdf::{add, smin, sub, Cone, Ellipsoid, Op, Prim, Sphere};
 use crate::Cfg;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -190,4 +190,33 @@ pub fn grip_hand_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, thumb_end: f6
     ops.push(add(Sphere(t0.lerp(t1, 0.45) + (t0.lerp(t1, 0.45) - c).unit() * 0.12, 0.3), 0.06)); // thumb knuckle
     ops.push(add(Cone(t1, t1 - u * 0.25 - vv * 0.15 + w * thumb_end * 0.05, cfg.r_feature(0.22), cfg.tip(0.07)), 0.04));
     ops
+}
+
+/// Hips, belly and chest of a standing goblin, blended; the soles are at the origin of its frame.
+#[derive(Clone, Copy)]
+pub struct Trunk(pub Local, [Ellipsoid; 3]);
+
+impl Trunk {
+    pub fn new(k: Local) -> Trunk {
+        let chest = k.ell_r([0.0, -0.05, 7.8], [2.0, 1.45, 1.7], rot(9.0, 0.0, 0.0));
+        Trunk(k, [k.ell([0.0, 0.4, 4.5], [1.7, 1.45, 1.3]), k.ell([0.0, -0.15, 5.9], [1.8, 1.75, 1.5]), chest])
+    }
+    pub fn at(&self, p: V3) -> f64 {
+        let [hips, belly, chest] = self.1.map(|e| e.at(p));
+        smin(smin(hips, belly, 0.5), chest, 0.5)
+    }
+    /// Point `out` over the skin at height z, at an angle from the front toward its left.
+    pub fn on(&self, w: f64, z: f64, out: f64) -> V3 {
+        let (c, d) = (self.0.p(0.0, 0.05, z), self.0.dir(w.sin(), -w.cos(), 0.0));
+        let (mut near, mut far) = (0.0, 4.0);
+        for _ in 0..30 {
+            let r = 0.5 * (near + far);
+            if self.at(c + d * r) < 0.0 {
+                near = r
+            } else {
+                far = r
+            }
+        }
+        c + d * (near + out)
+    }
 }

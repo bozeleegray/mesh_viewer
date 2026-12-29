@@ -4,11 +4,11 @@ use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::folk::sleeved;
 use crate::kits::fungus::{bracket, cap, toadstool};
-use crate::kits::goblin::{self, foot_ops, grip_hand_ops, Mood};
+use crate::kits::goblin::{self, foot_ops, grip_hand_ops, Mood, Trunk};
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
 use crate::kits::sculpt::*;
 use crate::noise::Noise2;
-use crate::sdf::{add, rod, smax, smin, sub, Cone, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, rod, smax, sub, Cone, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -246,35 +246,6 @@ fn snail(cfg: &Cfg, o: &mut Vec<Op>) {
 }
 
 // ---------------------------------------------------------------- the barkeep
-/// Hips, belly and chest, blended.
-#[derive(Clone, Copy)]
-struct Trunk(Local, [Ellipsoid; 3]);
-
-impl Trunk {
-    fn new(k: Local) -> Trunk {
-        let chest = k.ell_r([0.0, -0.05, 7.8], [2.0, 1.45, 1.7], rot(9.0, 0.0, 0.0));
-        Trunk(k, [k.ell([0.0, 0.4, 4.5], [1.7, 1.45, 1.3]), k.ell([0.0, -0.15, 5.9], [1.8, 1.75, 1.5]), chest])
-    }
-    fn at(&self, p: V3) -> f64 {
-        let [hips, belly, chest] = self.1.map(|e| e.at(p));
-        smin(smin(hips, belly, 0.5), chest, 0.5)
-    }
-    /// Point `out` over the skin at height z, at an angle from his front toward his left.
-    fn on(&self, w: f64, z: f64, out: f64) -> V3 {
-        let (c, d) = (self.0.p(0.0, 0.05, z), self.0.dir(w.sin(), -w.cos(), 0.0));
-        let (mut near, mut far) = (0.0, 4.0);
-        for _ in 0..30 {
-            let r = 0.5 * (near + far);
-            if self.at(c + d * r) < 0.0 {
-                near = r
-            } else {
-                far = r
-            }
-        }
-        c + d * (near + out)
-    }
-}
-
 /// Returns the height of the top of his head.
 fn barkeep(cfg: &Cfg, o: &mut Vec<Op>) -> f64 {
     let k = body();
