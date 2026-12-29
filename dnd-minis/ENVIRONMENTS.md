@@ -412,14 +412,18 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Bath Attendant | `bath_attendant` | npc | M | assigned |
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Dyer | `dyer` | npc | M | assigned |
+| Gate Sentry | `gate_sentry` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Nomad Chieftain | `nomad_chieftain` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
 | Spice Merchant | `spice_merchant` | npc | M | assigned |
+| Temple Scholar | `temple_scholar` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -672,17 +676,25 @@ Figures tagged `any` are listed once, at the end.
 | Young Green Dragon | `young_dragon` | monster | L | srd |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
+| Archery Instructor | `archery_instructor` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
+| Basket Weaver | `basket_weaver` | npc | M | assigned |
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Bowyer | `bowyer` | npc | M | assigned |
+| Council Speaker | `council_speaker` | npc | M | assigned |
+| Elk Groom | `elk_groom` | npc | M | assigned |
+| Grove Keeper | `grove_keeper` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lantern Maker | `lantern_maker` | npc | S | assigned |
+| Living Gate Warden | `living_gate_warden` | npc | M | assigned |
+| Lorekeeper | `lorekeeper` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mushroom Gatherer | `mushroom_gatherer` | npc | S | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Treetop Sentinel | `treetop_sentinel` | npc | M | assigned |
 | Woodcarver | `woodcarver` | npc | M | assigned |
 
 ## grassland
@@ -1710,6 +1722,7 @@ Figures tagged `any` are listed once, at the end.
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
+| Temple Scholar | `temple_scholar` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |
 
@@ -2035,6 +2048,7 @@ Figures tagged `any` are listed once, at the end.
 | Baker | `baker` | npc | S | assigned |
 | Ball Player | `ball_player` | npc | M | assigned |
 | Banker | `banker` | npc | M | assigned |
+| Bath Attendant | `bath_attendant` | npc | M | assigned |
 | Beggar | `beggar` | npc | M | assigned |
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
@@ -2068,6 +2082,7 @@ Figures tagged `any` are listed once, at the end.
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Flower Seller | `flower_seller` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
+| Gate Sentry | `gate_sentry` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
@@ -2093,6 +2108,7 @@ Figures tagged `any` are listed once, at the end.
 | Miller | `miller` | npc | M | assigned |
 | Net Mender | `net_mender` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
+| Nomad Chieftain | `nomad_chieftain` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
@@ -2125,6 +2141,7 @@ Figures tagged `any` are listed once, at the end.
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tea Master | `tea_master` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
+| Temple Scholar | `temple_scholar` | npc | M | assigned |
 | Toll Collector | `toll_collector` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Crier | `town_crier` | npc | M | assigned |
