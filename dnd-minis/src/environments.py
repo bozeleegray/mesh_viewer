@@ -204,6 +204,7 @@ ENVIRONMENTS = {
     "assassin": ("srd", ["desert", "forest", "jungle", "sewer", "urban"]),
     "cloud_giant": ("srd", ["mountain", "plane-of-air"]),
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
+    "cat": ("assigned", ["feywild", "grassland", "ruins", "urban"]),
     "tiger": ("srd", ["forest", "grassland", "jungle"]),
     "scorpion": ("srd", ["desert", "grassland"]),
     "crab": ("assigned", ["coast", "water"]),

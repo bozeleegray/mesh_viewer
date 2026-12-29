@@ -458,6 +458,7 @@ Figures tagged `any` are listed once, at the end.
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
+| Cat | `cat` | monster | S | assigned |
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Centaur | `centaur` | monster | L | srd |
 | Centaur Warden | `centaur_warden` | monster | L | variant |
@@ -738,6 +739,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
+| Cat | `cat` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Centaur Warden | `centaur_warden` | monster | L | variant |
 | Chimera | `chimera` | monster | L | srd |
@@ -1424,6 +1426,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
+| Cat | `cat` | monster | S | assigned |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Colossus | `colossus` | monster | L | assigned |
@@ -1979,6 +1982,7 @@ Figures tagged `any` are listed once, at the end.
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Cambion | `cambion` | monster | M | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
+| Cat | `cat` | monster | S | assigned |
 | Chochin-obake | `chochin_obake` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
