@@ -253,3 +253,23 @@ forest_mushroom_house: {w: 1, h: 1, issue: 502}
 forest_bowyer: {w: 2, h: 2, issue: 503}
 forest_elk_stables: {w: 3, h: 2, issue: 504}
 forest_overgrown_ruins: {w: 2, h: 2, issue: 505}
+# Steppe Nomad Camp set (#162)
+steppe_felt_tent: {w: 2, h: 2, issue: 163}
+steppe_small_tent: {w: 1, h: 1, issue: 164}
+steppe_great_tent: {w: 3, h: 3, issue: 165}
+steppe_tent_wagon: {w: 3, h: 2, issue: 166}
+steppe_cart_train: {w: 3, h: 2, issue: 167}
+steppe_horse_lines: {w: 3, h: 1, issue: 168}
+steppe_corral: {w: 3, h: 3, issue: 175}
+steppe_saddler: {w: 2, h: 2, issue: 176}
+steppe_bowyer: {w: 2, h: 2, issue: 177}
+steppe_field_forge: {w: 2, h: 1, issue: 178}
+steppe_dairy_tent: {w: 2, h: 2, issue: 179}
+steppe_felt_yard: {w: 2, h: 2, issue: 180}
+steppe_sky_shrine: {w: 1, h: 1, issue: 181}
+steppe_shaman_tent: {w: 2, h: 2, issue: 182}
+steppe_burial_mound: {w: 3, h: 3, issue: 183}
+steppe_wrestling_ring: {w: 3, h: 3, issue: 184}
+steppe_trade_tent: {w: 3, h: 2, issue: 185}
+steppe_cook_camp: {w: 2, h: 1, issue: 186}
+steppe_eagle_tower: {w: 1, h: 1, issue: 188}

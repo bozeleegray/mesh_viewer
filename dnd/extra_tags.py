@@ -144,6 +144,8 @@ MAPS = {  # from the title, subtitle and terrain of dnd-maps/maps/<key>.yaml
     "ruin_watchtower": "grassland hills ruins", "trail_forest_ambush": "forest",
     "underworld_chasm": "underdark caves water", "underworld_fungal": "underdark caves", "village_rustic": "urban",
     "village_infernal": "nine-hells urban",
+    "lake_frozen": "arctic water", "pass_volcanic": "mountain", "sewer_city": "sewer urban water",
+    "village_steppe": "grassland water urban",
     "village_arctic": "arctic coast urban", "village_coastal": "coast caves urban", "village_desert": "desert ruins urban",
     "village_forest": "forest ruins urban water", "village_mountain": "hills mountain urban", "village_swamp": "swamp urban water",
 }

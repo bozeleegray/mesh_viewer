@@ -10,7 +10,7 @@
 //! Units mm, Z up, front = -Y.
 use crate::geom::{v, V3};
 use crate::kits::steppe::{eagle_relief, frame, grass_plate, horse_relief, GP};
-use crate::kits::steppe_camp::{band, bedroll, pole_head, quiver, rope_coil, saddle};
+use crate::kits::steppe_camp::{band, bedroll, cross_lash, defense_lashing, pole_head, quiver, rope_coil, saddle};
 use crate::kits::village::{at, bx, cone, cyl, cyl_x, cylinder, hull, hull_points, rod, sphere, union, G};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -224,50 +224,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let plate = grass_plate(cfg, hp, hp, &mut rng, &keep, 9, 2, &[[0.0, -5.0, 5.2, 4.2]], &[[-9.0, -3.0, -8.0, 7.0]]);
     let m = &union(&[vec![plate], parts].concat()) ^ &bx(-hp, hp, -hp, hp, 0.0, 300.0);
     Ok(Built { pieces: vec![("tower", m)], info: Vec::new() })
-}
-
-/// Square lashing where two poles cross at c: a rope pad with two diagonal bands over the crossing.
-fn cross_lash(cfg: &Cfg, c: V3, d1: V3, d2: V3, r: f64) -> Manifold {
-    let d1 = d1 / d1.len();
-    let d2 = d2 / d2.len();
-    let mut n = d1.cross(d2);
-    n = n / n.len();
-    let rr = cfg.pick(0.42, 0.58);
-    let h = r + rr * 0.8;
-    let mut parts: Vec<Manifold> = Vec::new();
-    for v_ in [d1 + d2, d1 - d2] {
-        let v_ = v_ / v_.len();
-        for s in [-1.0, 1.0] {
-            let o = c + n * s * (h - rr * 0.6);
-            parts.push(rod(o - v_ * r * 1.5, o + v_ * r * 1.5, rr, 10));
-            for e in [-1.0, 1.0] {
-                parts.push(at(&sphere(rr, 10), o + v_ * r * 1.5 * e));
-            }
-        }
-    }
-    parts.push(at(&sphere(h * 0.98, 16), c));
-    union(&parts)
-}
-
-/// Rope lashing round a pole of radius r at c along axis: `turns` touching turns and a knot.
-fn defense_lashing(cfg: &Cfg, c: V3, axis: V3, r: f64, turns: i64) -> Manifold {
-    let rr = cfg.pick(0.38, 0.55);
-    let p = rr * 1.5;
-    let (c, d) = (c, axis);
-    let d = d / d.len();
-    let mut parts: Vec<Manifold> = Vec::new();
-    for i in 0..turns {
-        let o = c + d * (i as f64 - (turns as f64 - 1.0) / 2.0) * p;
-        // each turn is a beveled ring
-        for [s, k] in [[-1.0, 0.55], [1.0, 0.55]] {
-            let (a, _) = (o, o + d * s * rr);
-            let m = cylinder(rr, r + rr, r + rr * k, 20);
-            let th = (d[2] * s).min(1.0).max(-1.0).acos().to_degrees();
-            let ph = (d[1] * s).atan2(d[0] * s).to_degrees();
-            parts.push(at(&m.rotate(0.0, th, ph), a));
-        }
-    }
-    union(&parts)
 }
 
 fn ell(cfg: &Cfg, c: V3, r: V3, rot: [f64; 3], n: usize) -> Manifold {

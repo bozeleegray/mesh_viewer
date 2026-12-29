@@ -251,6 +251,10 @@ def _infernal(cv, ctx, b, i, top):
     if b["key"] in infernal.PLANS:
         infernal.draw_plan(cv, ctx, b, i, top)
         return True
+    import steppe
+    if b["key"] in steppe.PLANS:                  # Steppe Nomad Camp (#2375)
+        steppe.draw_plan(cv, ctx, b, i, top)
+        return True
     import modelplan
     if modelplan.uses_plan(ctx.m, b):             # plans cut from the dnd-minis models (#31, #32, #35 to #38)
         modelplan.draw_plan(cv, ctx, b, i, top)
