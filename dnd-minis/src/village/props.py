@@ -4,6 +4,11 @@ from detailkit import rustmodel
 
 # ------------------------------------------------------------------ barrels
 def barrels():
+    """Barrels (1x1): a dwarf has hacked the lid off a barrel of ale, leaned in to fill a tankard and fallen in head first.
+    The seat of the patched trousers fills the mouth of the barrel, two hobnailed boots kick the air, and one hand holds
+    the full tankard up over the rim. A second barrel lies on chocks; its tap drips into the mouth of a rat that lies on
+    its back. The third is a table for the dwarf's horned helmet and a candle. On the ground the split lid with the axe in
+    it, spare staves and a hoop. One piece."""
     return rustmodel.pieces("barrels")
 
 
@@ -19,6 +24,10 @@ def cart():
 
 # ------------------------------------------------------------------ haystack
 def haystack():
+    """Haystack (1x1): a goblin has stolen a hen and hides in the hay. Its head looks out from under the cap of the stack,
+    one hand holds the hen's beak shut, and its feet stick out at the bottom. The farmer's fork has just missed its ear.
+    The hen's chick has followed the trail of feathers from the nest and calls; the goblin lays a finger on its lips. The
+    stack is built round a pole, its combed cap held down by ropes with stones; behind it a rake and a jug. One piece."""
     return rustmodel.pieces("haystack")
 
 
@@ -48,6 +57,12 @@ def chest():
 
 # ------------------------------------------------------------------ gravestones
 def gravestones():
+    """Gravestones (1x1): the grave in front of the large headstone opens from below. A skeleton has its skull, its ribs and
+    both arms out of the broken earth: one hand pushes against the ground, the other one reaches up. The sexton is gone; his
+    spade still stands in the ground and his hat lies in front. A crow on the stone cross looks down and caws. The large
+    headstone carries a winged skull and worn lettering, and has lost a shoulder; the small one leans over a quiet grave with
+    a bunch of flowers on it. FDM builds have two pairs of ribs instead of three, one bone in each forearm, no teeth, and
+    coarser lettering. One piece."""
     return rustmodel.pieces("gravestones")
 
 

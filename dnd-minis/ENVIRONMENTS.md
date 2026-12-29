@@ -411,11 +411,14 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
+| Dyer | `dyer` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Potter | `potter` | npc | M | assigned |
+| Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -809,14 +812,17 @@ Figures tagged `any` are listed once, at the end.
 | Camp Cook | `camp_cook` | npc | M | assigned |
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
 | Field Smith | `field_smith` | npc | M | assigned |
+| Great Khan | `great_khan` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Gumball Seer | `candy_gumball_seer` | npc | M | assigned |
 | Horn Bowyer | `horn_bowyer` | npc | M | assigned |
+| Horse Herder | `horse_herder` | npc | M | assigned |
 | Horse Line Guard | `horse_line_guard` | npc | M | srd |
 | Long-Road Trader | `long_road_trader` | npc | M | assigned |
 | Milk Churner | `milk_churner` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Saddler | `saddler` | npc | M | assigned |
+| Sky Shaman | `sky_shaman` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
@@ -1040,13 +1046,16 @@ Figures tagged `any` are listed once, at the end.
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Ball Player | `ball_player` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
+| Spirit Healer | `spirit_healer` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
+| Sun King | `sun_king` | npc | M | assigned |
 
 ## laboratory
 
@@ -1692,9 +1701,11 @@ Figures tagged `any` are listed once, at the end.
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
@@ -2018,6 +2029,7 @@ Figures tagged `any` are listed once, at the end.
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Alchemist | `alchemist` | npc | S | assigned |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
 | Ball Player | `ball_player` | npc | M | assigned |
@@ -2029,8 +2041,11 @@ Figures tagged `any` are listed once, at the end.
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Castle Lord | `castle_lord` | npc | M | assigned |
+| Checkpoint Officer | `checkpoint_officer` | npc | M | assigned |
 | Coachman | `coachman` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
@@ -2044,6 +2059,7 @@ Figures tagged `any` are listed once, at the end.
 | Dressmaker | `dressmaker` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
+| Dyer | `dyer` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
@@ -2080,6 +2096,7 @@ Figures tagged `any` are listed once, at the end.
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Playwright | `playwright` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
+| Queen | `queen` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Rice-Wine Brewer | `rice_wine_brewer` | npc | M | assigned |
@@ -2089,13 +2106,18 @@ Figures tagged `any` are listed once, at the end.
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shipwright | `shipwright` | npc | M | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
+| Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
+| Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
+| Spirit Healer | `spirit_healer` | npc | M | assigned |
 | Stablehand | `stablehand` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
+| Sun King | `sun_king` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
+| Sworn Retainer | `sworn_retainer` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tea Master | `tea_master` | npc | M | assigned |

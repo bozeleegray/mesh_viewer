@@ -3,7 +3,7 @@
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::arctic::{coat, woman, Eyes};
 use crate::kits::folk::*;
-use crate::kits::steppe_folk::{boot_leg, closing, drip, sash, sleeve, turf, TURF};
+use crate::kits::steppe_folk::{boot_leg, closing, drip, foal_head, foal_mane, sash, sleeve, turf, TURF};
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Prim, Sphere};
 use crate::{figure, union, Built, Cfg, Result};
 use std::f64::consts::TAU;
@@ -164,25 +164,12 @@ fn foal(cfg: &Cfg) -> Vec<Op> {
     }
     // short mane that stands up
     let m = spline(&neck.map(|q| f.p(q[0], q[1], q[2])), 5);
-    let back = f.dir(-0.25, 1.0, 0.25);
-    for (i, p) in m.iter().enumerate().skip(2).step_by(cfg.choose(1, 2)) {
-        let r = interp(i as f64 / (m.len() - 1) as f64, &[(0.0, 1.3), (0.5, 1.0), (1.0, 0.8)]);
-        o.push(add(Cone(*p + back * (r - 0.2), *p + back * (r + 0.45) + UP * 0.35, 0.42, cfg.pick(0.27, 0.48)), 0.08));
-    }
+    o.extend(foal_mane(cfg, &m, f.dir(-0.25, 1.0, 0.25), &[(0.0, 1.3), (0.5, 1.0), (1.0, 0.8)]));
 
     // head thrown back toward her, the mouth open
     let q = Local(f.p(0.95, -3.1, 7.7), f.r * rot(0.0, 0.0, 48.0) * rot(-30.0, 0.0, 0.0), 1.0);
-    o.push(add(union![0.35; q.ell([0.0, 0.1, 0.0], [0.98, 1.2, 1.05]), q.cone([0.0, -0.7, 0.1], [0.0, -2.7, 0.0], 0.78, 0.55), q.ell([0.0, -2.85, 0.0], [0.6, 0.55, 0.52])], 0.3));
-    o.push(add(union![0.25; q.cone([0.0, -0.5, -0.55], [0.0, -2.1, -1.35], 0.55, 0.36), q.ell([0.0, -2.25, -1.42], [0.44, 0.45, 0.34])], 0.15));
-    o.push(add(q.cone([0.0, 0.0, -0.3], [0.0, 0.5, -0.9], 0.85, 0.85), 0.3));
-    for s in SIDES {
-        o.push(add(q.sphere([s * 0.78, -0.72, 0.38], cfg.pick(0.3, 0.38)), 0.04));
-        o.push(sub(q.sphere([s * 0.42, -3.3, 0.15], cfg.pick(0.16, 0.22)), 0.05));
-        // one ear up, one out to the side
-        let tip = if s > 0.0 { [0.7, 0.6, 2.4] } else { [-1.9, 0.9, 1.55] };
-        o.push(add(q.tube(&[[s * 0.5, 0.45, 0.75], [0.55 * (tip[0] + s * 0.5), 0.5, 0.6 * (tip[2] + 0.2)], tip], &[0.42, 0.5, cfg.pick(0.25, 0.48)]), 0.08));
-    }
-    o.push(add(q.tube(&[[0.0, 0.6, 1.0], [0.05, -0.1, 1.2], [0.1, -0.8, 0.85]], &[0.45, 0.42, cfg.pick(0.27, 0.48)]), 0.08));
+    // one ear up, one out to the side
+    o.extend(foal_head(cfg, &q, [[-1.9, 0.9, 1.55], [0.7, 0.6, 2.4]], true));
     // halter, and the rope to the post of the frame
     let r = cfg.pick(0.24, 0.38);
     o.push(add(hoop(q.p(0.0, -1.75, 0.05), q.dir(0.0, 1.0, 0.05), 0.68, r), 0.04));

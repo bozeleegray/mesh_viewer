@@ -1,10 +1,11 @@
-//! People of the Jungle Temple City, for Rust figures (Cacao Grinder, Ball Player, Star Reader; no Python original): worn
-//! paving, bare arms, legs and feet, ear spools, feathers and carved signs.
+//! People of the Jungle Temple City, for Rust figures (Cacao Grinder, Ball Player, Star Reader, Sun King, Altar Priestess,
+//! Spirit Healer; no Python original): worn paving, bare arms, legs and feet, ear spools, feathers, carved signs, bowls with
+//! smoke, strips of cloth and a monkey.
 use crate::bases::{base_dims, Stones};
 use crate::geom::{basis, linspace, M3, UP, V3};
-use crate::kits::folk::{curve, ground, hoop, mix, Disc, Local};
+use crate::kits::folk::{curve, ground, hoop, mix, two_bone, Disc, Local};
 use crate::noise::Noise2;
-use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
+use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Op, Sphere};
 use crate::{union, Cfg};
 use std::f64::consts::TAU;
 
@@ -151,4 +152,86 @@ pub fn sign(cfg: &Cfg, l: &Local, what: Sign) -> Vec<Op> {
             o
         }
     }
+}
+
+/// Bowl on three feet, 1.75 units wide on each side, its rim at z = 2; a lump of coal or a wick stands in it.
+pub fn tripod_bowl(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let mut o = Vec::new();
+    for i in 0..3 {
+        let (s, c) = (TAU * (i as f64 + 0.25) / 3.0).sin_cos();
+        o.push(add(l.cone([1.05 * s, 1.05 * c, 0.1], [0.8 * s, 0.8 * c, 1.0], 0.42, 0.5), 0.12));
+    }
+    o.push(add(l.ell([0.0, 0.0, 1.65], [1.75, 1.75, 1.15]), 0.08));
+    o.push(sub(l.disc([0.0, 0.0, 2.0], [0.0, 0.0, 3.4], 2.2, 2.2, 0.05), 0.03));
+    o.push(add(hoop(l.p(0.0, 0.0, 2.0), l.r.0[2], 1.55, cfg.pick(0.32, 0.42)), 0.05));
+    o.push(sub(l.ell([0.0, 0.0, 2.2], [1.25, 1.25, 0.5]), 0.05));
+    o.push(add(l.cone([0.0, 0.0, 1.4], [0.0, 0.0, 2.2], 0.55, 0.45), 0.1));
+    o
+}
+
+/// Smoke along a line, `r` its radii from the bottom to the top: a strand with a second one wound round it.
+pub fn smoke(cfg: &Cfg, p: &[V3], r: &[f64]) -> Vec<Op> {
+    let q = crate::kits::folk::spline(p, 8);
+    let n = q.len();
+    let radius = |t: f64| {
+        let x = t * (r.len() - 1) as f64;
+        let i = (x as usize).min(r.len() - 2);
+        r[i] + (r[i + 1] - r[i]) * (x - i as f64)
+    };
+    let wound: Vec<V3> = (0..n)
+        .map(|i| {
+            let t = i as f64 / (n - 1) as f64;
+            let (s, c) = (TAU * 1.6 * t).sin_cos();
+            q[i] + V3([c, s, 0.0]) * (0.75 * radius(t))
+        })
+        .collect();
+    let thin: Vec<f64> = r.iter().map(|r| cfg.r_haft(0.62 * r)).collect();
+    vec![add(curve(p, r), 0.15), add(curve(&wound, &thin), cfg.pick(0.12, 0.25))]
+}
+
+/// Strip of cloth through points, half as wide as `w` says and `2 * t` thick; `side` runs across it.
+pub fn strip(p: &[V3], side: V3, w: f64, t: f64) -> Vec<Op> {
+    let mut o = Vec::new();
+    for q in p.windows(2) {
+        let d = q[1] - q[0];
+        let x = side.perp(d.unit()).unit();
+        o.push(add(Cuboid(mix(q[0], q[1], 0.5), V3([w, 0.5 * d.len(), t]), 0.08, M3([x, d.unit(), x.cross(d.unit())])), 0.04));
+        o.push(add(rod(q[1] - x * (w - t), q[1] + x * (w - t), t + 0.02), 0.04));
+    }
+    o
+}
+
+/// Monkey sitting on the origin of l, facing -y, 4.6 units high, its tail hanging down behind. `hands`: where its right and
+/// its left hand are, in the units of l, at most 2.9 from the shoulders at (-0.8, -0.1, 2.35) and (0.8, -0.1, 2.35).
+/// look: turn of the head to its left and up, in degrees.
+pub fn monkey(cfg: &Cfg, l: &Local, hands: [[f64; 3]; 2], look: (f64, f64)) -> Vec<Op> {
+    let thin = |r: f64| cfg.r_haft(r * l.s) / l.s;
+    let mut o = vec![
+        add(l.ell([0.0, 0.1, 1.0], [1.0, 0.95, 1.1]), 0.1),
+        add(l.ell([0.0, -0.05, 2.05], [0.88, 0.75, 0.95]), 0.3),
+        add(l.tube(&[[0.0, 0.85, 0.5], [0.1, 1.45, 0.0], [0.15, 1.5, -1.4], [-0.1, 1.45, -2.8], [-0.6, 1.6, -3.4], [-0.9, 1.5, -2.9]], &[thin(0.4) * l.s]), 0.12),
+    ];
+    let h = Local(l.p(0.0, -0.3, 3.5), l.r * crate::geom::rot(-look.1, 0.0, look.0), l.s);
+    o.push(add(h.ell([0.0, 0.05, 0.1], [0.98, 0.98, 0.95]), 0.15));
+    o.push(add(h.ell([0.0, -0.75, -0.3], [0.58, 0.5, 0.42]), 0.12));
+    if !cfg.fdm {
+        o.push(sub(h.tube(&[[-0.4, -1.12, -0.36], [0.0, -1.27, -0.45], [0.4, -1.12, -0.36]], &[0.09]), 0.03));
+    }
+    for (s, to) in [(-1.0, hands[0]), (1.0, hands[1])] {
+        // face, ears
+        o.push(sub(h.ell([s * 0.38, -1.0, 0.22], [0.34, 0.3, 0.3]), 0.08));
+        o.push(add(h.sphere([s * 0.37, -0.76, 0.2], 0.24), 0.03));
+        o.push(add(h.ell([s * 1.02, 0.1, 0.15], [cfg.pick(0.32, 0.48), cfg.pick(0.3, 0.42), 0.45]), 0.08));
+        // legs drawn up, the feet in front
+        o.push(add(l.cone([s * 0.6, 0.0, 0.7], [s * 1.15, -1.2, 1.35], 0.6, 0.5), 0.12));
+        o.push(add(l.cone([s * 1.15, -1.2, 1.35], [s * 0.75, -1.05, 0.25], 0.46, thin(0.36)), 0.08));
+        o.push(add(l.ell([s * 0.75, -1.35, 0.2], [0.4, 0.65, 0.34]), 0.08));
+        // arms
+        let sh = l.p(s * 0.8, -0.1, 2.35);
+        let (e, w) = two_bone(sh, l.p(to[0], to[1], to[2]), 1.5 * l.s, 1.45 * l.s, l.dir(s, 0.5, -0.6));
+        o.push(add(Cone(sh, e, 0.48 * l.s, thin(0.4) * l.s), 0.1));
+        o.push(add(Cone(e, w, thin(0.42) * l.s, thin(0.36) * l.s), 0.05));
+        o.push(add(Sphere(w, thin(0.46) * l.s), 0.08));
+    }
+    o
 }
