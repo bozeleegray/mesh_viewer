@@ -1537,6 +1537,7 @@ python build_village.py campfire       # Campfire (detail pass #2381, modeled in
 python build_village.py cart           # Hand Cart (detail pass #2366, modeled in Rust): one piece, src/village/props.py
 python build_village.py chest          # Treasure Chest (detail pass #2362, modeled in Rust): one piece, src/village/props.py
 python build_village.py crates         # Crate Stack (detail pass #2359, modeled in Rust): one piece, src/village/props.py
+python build_village.py signpost       # Signpost (detail pass #2389, modeled in Rust): one piece, src/village/props.py
 python build_village.py rustic_granary    # Granary (#149): walls and roof pieces
 python build_village.py rustic_windmill   # Windmill (#151): tower, upper, cap and sails pieces
 python build_village.py rustic_stable     # Stable (#156): walls, loft and roof, src/village/stable.py
@@ -2327,6 +2328,7 @@ rod still gives short rays in every direction.
 | Campfire (`campfire`, #2381) | As built: plate down | Supports under the goose, the sword between its forks, the pommel and the guard, the dwarf's nose, beard and elbows, the toes of the boots, the chins of the foxes, the vixen's raised paw and the end of her brush, the plate, and the kicking leg of the cub in the pot. Two flames carry the goose from below. The stones, the logs, the scabbard and the jug need none. |
 | Hand Cart (`cart`, #2366) | As built: plate down | Supports under the bed of the cart, the shafts and their bar, the sow's snout, ears, hat brim, elbows and trotters, the stick and the carrot, the chins and bellies of the piglets, and the cleaver. The sack and the clog need none. |
 | Treasure Chest (`chest`, #2362) | As built: plate down | Supports under the back of the open lid, the king's chin, elbows and goblet, the pommel and guard of the dagger, the stub of the pick, the guard's chin, spear arm and shield, and the mouth of the bag. The chest, the coins on the floor and the cheese need none. |
+| Signpost (`signpost`, #2389) | As built: plate down | Supports under the three boards, the crows' tails, beaks and pointing wings, the halfling's hat brim, ears, elbows and hands and the lower edge of the map, the bedroll, the leaning stick, and the snail's head and bundle. The post, the pack and the stones need none. |
 | Forge lean-to roof | As placed, resting on the eave edge with a brim, or tilted on resin | The underside is 45 degrees. The rail behind the front beam stops the roof from sliding. |
 | Watchtower platform | As placed, standing on the lip | None: the corbel band is 45 degrees. The spear rack rails bridge 11 mm between its posts; the brazier bowl flares at 45 degrees on its legs. |
 | Well, market stall | As built | Both are single pieces: their roof and canopy slopes are 45 degrees and need no supports. The hanging bucket is on the rim, so the well needs no support. The market stall needs light supports under the goat's belly, head and ears, the raised scale pan, the goods on the rail and the rail itself, the valance, the canopy pole, and the crow's tail, beak and apple; the counter bridges 7 mm over the dog. |

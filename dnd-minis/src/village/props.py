@@ -92,6 +92,12 @@ def gravestones():
 
 # ------------------------------------------------------------------ signpost
 def signpost():
+    """Signpost (1x1): a halfling is lost at the crossroads. He studies his map with worried brows and holds it upside down:
+    the castle on it is the right way up only for the viewer. His own bare footprints already run round the post twice. Two
+    crows on the signpost show him the way, each with a wing in the opposite direction, and shout at each other. A snail with
+    a bundle on a stick overtakes him. The boards are carved with a tankard, a crown and a skull for those who cannot read;
+    his pack with bedroll and frying pan and his stick lean at the foot of the post. FDM builds have two toes to a foot
+    instead of four, no toes in the footprints, a simpler map, no pupils, no buttons and no grain on the boards. One piece."""
     return rustmodel.pieces("signpost")
 
 
