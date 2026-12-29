@@ -823,7 +823,7 @@ from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
 
-# Goblinoid War Camp (#189), batch 3: Barracks Tent Row (#197), Training Yard (#198)
+# Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
 BUILDINGS.update(WAR_DISCIPLINE)
