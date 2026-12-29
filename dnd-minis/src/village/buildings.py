@@ -803,10 +803,15 @@ from village.eth_sacred import ETH_SACRED  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SACRED))
 
-# Ethereal Mist Village (#1496), batch 2: Wayfinder Beacon (#1503)
+# Ethereal Mist Village (#1496), batch 2: Stargazer's Spire (#1500), Silent Bell Tower (#1502), Wayfinder Beacon (#1503)
 from village.eth_spires import ETH_SPIRES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SPIRES))
+
+# Ethereal Mist Village (#1496), batch 6: Mist Bridge (#1513)
+from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
+
+BUILDINGS.update(filled(ETH_CROSSINGS))
 
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402

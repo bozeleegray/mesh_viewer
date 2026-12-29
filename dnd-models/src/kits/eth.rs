@@ -2,7 +2,7 @@
 //! far. Solids are built at the front (-Y) and turned into place; angles are in degrees.
 use crate::kits::underdark::Area;
 use crate::geom::{linspace, v, M3, V3};
-use crate::noise::Noise2;
+use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, Ellipsoid, Field, Func, Op};
 use crate::{Cfg, Manifold, Result};
@@ -278,4 +278,43 @@ pub fn mist_plate(
     all.extend(ops);
     let m = Field::from_ops(&all, cfg.vox(h), 0.8).to_solid()?;
     Ok(&m ^ &cuboid([-hx, hx], [-hy, hy], [0.0, 400.0]))
+}
+
+/// Twisting column of mist from z0 to z1: narrowest (r0) at `waist` of its height, a spread foot, and above it a
+/// 45-degree flare that carries a floor. sx, sy stretch the plan of the waist, not the flare. clip: rectangle the
+/// flare stays inside.
+pub fn mist_column(
+    x: f64,
+    y: f64,
+    z0: f64,
+    z1: f64,
+    r0: f64,
+    seed: u64,
+    sx: f64,
+    sy: f64,
+    waist: f64,
+    flutes: f64,
+    twist: f64,
+    amp: f64,
+    clip: [f64; 4],
+) -> Op {
+    let zw = z0 + waist * (z1 - z0);
+    let n1 = Noise3::new(4.5, seed);
+    let fn_ = move |V3([gx, gy, gz]): V3| {
+        let (dx, dy) = (gx - x, gy - y);
+        let a = dy.atan2(dx);
+        let (c, s) = (a.cos(), a.sin());
+        // ellipse radius along a
+        let plan = r0 / ((c / sx).powi(2) + (s / sy).powi(2)).sqrt();
+        let rise = (gz - zw).max(0.0);
+        let foot = (zw - gz).max(0.0);
+        let r = plan + rise + 0.35 * foot.powf(1.6);
+        let fl = ((flutes * a / 2.0 + twist.to_radians() * (gz - z0) * flutes / 2.0).cos().powi(2) + 0.02).sqrt();
+        let r = r - amp * (1.0 - fl) + 0.5 * n1.at(v(gx, gy, gz));
+        let d = (((dx * dx + dy * dy).sqrt() - r) * 0.6).max(z0 - gz).max(gz - z1);
+        let e = (clip[0] - gx).max(gx - clip[1]).max((clip[2] - gy).max(gy - clip[3]));
+        d.max((e + 0.8 * (1.0 - fl)).min((gz - zw + 1.0) * 0.7))
+    };
+    let r_ = r0 * sx.max(sy) + (z1 - z0) + 1.5;
+    add(Func(fn_, v(x - r_, y - r_, z0), v(x + r_, y + r_, z1)), 0.6)
 }
