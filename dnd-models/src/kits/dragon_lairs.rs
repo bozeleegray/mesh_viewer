@@ -1,10 +1,12 @@
-//! Scenery round the dragons of `great_dragon`: sand, clay and brass ware, carpets, fulgurites, and what lies on a beach. All
+//! Scenery round the dragons of `great_dragon`: sand and snow, clay and brass ware, carpets, fulgurites, what lies on a beach,
+//! treasure, fluted columns, shields and ice. All
 //! sizes are in the units of the dragon, before it is enlarged.
 use crate::bases::base_dims;
-use crate::geom::{rot, v, UP, V3};
+use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::folk::{curve, hoop};
 use crate::kits::great_dragon::up;
 use crate::kits::place::{frame, Disc, Local};
+use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Func, Op, Sphere, Tube};
 use crate::Cfg;
@@ -240,6 +242,103 @@ pub fn shaft(cfg: &Cfg, a: V3, d: V3, len: f64, vanes: bool) -> Vec<Op> {
     } else {
         // splintered
         o.push(add(Cone(e - d * 0.2, e + d * 0.9 + frame(d, UP).0[0] * 0.25, 0.8 * r, cfg.tip(0.16)), 0.05));
+    }
+    o
+}
+
+/// Snow in soft drifts.
+pub fn snow(scale: f64, seed: u64) -> Op {
+    let drift = Noise3::new(3.4, seed);
+    cover(scale, 1.1, move |x, y| (0.55 + 0.4 * drift.at(v(x, 1.6 * y, 0.0))).clamp(0.1, 1.05))
+}
+
+/// Heap of n coins: a mound with the radii r round c, and coins lying all over it.
+pub fn coins(c: V3, r: V3, n: usize, seed: u64) -> Vec<Op> {
+    let mut rng = Rng::new(seed);
+    let mut o = vec![add(Ellipsoid(c, r, M3::ID), 0.1)];
+    for i in 0..n {
+        // spread evenly over the upper half
+        let z = 0.08 + 0.9 * (i as f64 + 0.5) / n as f64;
+        let a = 2.39996 * i as f64 + rng.uniform(-0.3, 0.3);
+        let q = (1.0 - z * z).sqrt();
+        let u = v(q * a.cos(), q * a.sin(), z);
+        let p = c + u.zip(r, |a, b| a * b);
+        let slope = u.zip(r, |a, b| a / b).unit();
+        let lean = v(rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45), 0.0);
+        let d = (slope + UP * 0.5 + lean).unit();
+        o.push(add(Disc { a: p - d * 0.3, b: p + d * 0.26, ra: 0.78, rb: 0.78, ease: 0.06 }, 0.03));
+    }
+    o
+}
+
+/// Goblet with a knob on its stem, 3.4 units high; its foot at the origin.
+pub fn goblet(l: &Local) -> Vec<Op> {
+    vec![
+        add(l.disc([0.0, 0.0, 0.0], [0.0, 0.0, 0.4], 1.0, 0.8, 0.1), 0.05),
+        add(l.cone([0.0, 0.0, 0.3], [0.0, 0.0, 1.8], 0.42, 0.4), 0.2),
+        add(l.sphere([0.0, 0.0, 1.1], 0.58), 0.1),
+        add(l.disc([0.0, 0.0, 1.7], [0.0, 0.0, 3.4], 0.7, 1.15, 0.1), 0.15),
+        sub(l.ell([0.0, 0.0, 3.6], [0.8, 0.8, 1.2]), 0.05),
+    ]
+}
+
+/// Crown with eight points, each with a pearl; r: its radius. It lies round the origin.
+pub fn crown(cfg: &Cfg, l: &Local, r: f64) -> Vec<Op> {
+    let t = cfg.r_haft(0.4);
+    let mut o = Vec::new();
+    for z in [0.0, 0.7] {
+        o.push(add(hoop(l.p(0.0, 0.0, z), l.dir(0.0, 0.0, 1.0), r * l.s, t), 0.1));
+    }
+    for i in 0..8 {
+        let (s, c) = (TAU * i as f64 / 8.0).sin_cos();
+        let h = if i % 2 == 0 { 2.2 } else { 1.7 };
+        o.push(add(l.cone([r * c, r * s, 0.6], [1.1 * r * c, 1.1 * r * s, h], 0.42, 0.34), 0.1));
+        o.push(add(l.sphere([1.1 * r * c, 1.1 * r * s, h + 0.15], 0.46), 0.05));
+    }
+    o
+}
+
+/// Six-sided spike of ice from c along d, `len` long and r thick, with a sharp end; `turn`: degrees round its axis.
+pub fn ice_spike(cfg: &Cfg, c: V3, d: V3, len: f64, r: f64, turn: f64) -> Op {
+    let d = d.unit();
+    let m = frame(d, v(0.0, 1.0, 0.0)) * rot(0.0, 0.0, turn);
+    let e = V3::splat(1.2 * r);
+    let (tip, b) = (cfg.pick(0.18, 0.4), c + d * len);
+    let f = move |p: V3| {
+        let q = m.inv(p - c);
+        let w = (r * (1.0 - 0.3 * q[2] / len)).min(tip + 0.42 * (len - q[2]));
+        let (x, y) = (q[0].abs(), q[1].abs());
+        (0.9 * (x.max(0.5 * x + 0.866 * y) - w)).max(q[2] - len).max(-q[2])
+    };
+    add(Func(f, c.min(b) - e, c.max(b) + e), 0.05)
+}
+
+/// Fluted drum of a column from a to b with n flutes.
+pub fn fluted(a: V3, b: V3, r: f64, n: usize) -> Op {
+    let (d, len) = ((b - a).unit(), (b - a).len());
+    let m = frame(d, UP);
+    let e = V3::splat(r + 0.1);
+    let f = move |p: V3| {
+        let q = m.inv(p - a);
+        let u = 2.0 * ((q[1].atan2(q[0]) / TAU + 0.5) * n as f64).fract() - 1.0;
+        let deep = (0.2 * r).min(0.45) * (1.0 - u * u);
+        (0.8 * (q[0].hypot(q[1]) - r + deep)).max(q[2] - len).max(-q[2])
+    };
+    add(Func(f, a.min(b) - e, a.max(b) + e), 0.05)
+}
+
+/// Round shield with a rim, a boss and rivets; its face looks along z of the frame.
+pub fn shield(l: &Local, r: f64) -> Vec<Op> {
+    let axis = l.dir(0.0, 0.0, 1.0);
+    let mut o = vec![
+        add(l.disc([0.0, 0.0, -0.4], [0.0, 0.0, 0.35], r, r, 0.12), 0.05),
+        add(hoop(l.p(0.0, 0.0, 0.2), axis, r - 0.1, 0.42), 0.05),
+        add(l.ell([0.0, 0.0, 0.3], [0.75, 0.75, 0.65]), 0.08),
+        add(hoop(l.p(0.0, 0.0, 0.35), axis, 0.95, 0.24), 0.05),
+    ];
+    for i in 0..8 {
+        let (s, c) = (TAU * i as f64 / 8.0).sin_cos();
+        o.push(add(l.sphere([0.68 * r * c, 0.68 * r * s, 0.35], 0.3), 0.04));
     }
     o
 }
