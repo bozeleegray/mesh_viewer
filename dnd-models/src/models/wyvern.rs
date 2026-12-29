@@ -7,7 +7,7 @@ use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::common::{arclen, largest};
 use crate::kits::dragon::{eyes, head_with, horns, scale_pass, Trim};
 use crate::kits::limbs::limb;
-use crate::kits::true_dragon::{dorsal_spines, hind_leg, rock_z, rocks, wing, wing_posed, Spine, WingPose};
+use crate::kits::true_dragon::{dorsal_spines, hind_leg, rock_z, rocks, wing, wing_posed, Spine, WingPose, RAISED};
 use crate::kits::undead::spline;
 use crate::sdf::{add, ops_bounds, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Manifold, Result};
@@ -64,6 +64,7 @@ fn planted() -> WingPose {
         tips: [v(10.6, -7.4, 19.1), v(13.6, -4.4, 15.5), v(15.4, 0.4, 11.9), v(13.0, 4.8, 8.3)],
         hint: v(-0.81, 0.47, 0.35),
         thumb: Some([on(5.9, -9.2), on(6.0, -10.6)]),
+        flank: RAISED.flank,
     }
 }
 

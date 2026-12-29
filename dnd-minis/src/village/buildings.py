@@ -855,6 +855,11 @@ from village.war_defense import WAR_DEFENSE  # noqa: E402
 
 BUILDINGS.update(WAR_DEFENSE)
 
+# Goblinoid War Camp (#189), batch 7: Plunder Store (#210)
+from village.war_loot import WAR_LOOT  # noqa: E402
+
+BUILDINGS.update(WAR_LOOT)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 

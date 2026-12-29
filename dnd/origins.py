@@ -131,6 +131,19 @@ ORIGINS = {
     "Wendigo": ("native american", "wendigo"),            # Algonquian-speaking peoples
     "Thunderbird (mythology)": ("native american", "thunderbird"),
     "Jersey Devil": ("american", "jersey_devil"),         # New Jersey, colonial era
+    # Read in the English Wikipedia on 2026-12-29 (#174, second part)
+    "Yara-ma-yha-who": ("australian", "yara_ma_yha_who"), # Aboriginal, southeastern Australia
+    "Yowie": ("australian", "yowie"),                     # Aboriginal oral history
+    "Mimi": ("australian", "mimi"),                       # Arnhem Land
+    "Muldjewangk": ("australian", "muldjewangk"),         # Ngarrindjeri
+    "Whowie": ("australian", "whowie"),                   # Ngarrindjeri / Riverina
+    "Lightning bird": ("african", "lightning_bird"),      # Zulu
+    "Inkanyamba": ("african", "inkanyamba"),              # Zulu and Xhosa
+    "Adze": ("african", "adze"),                          # Ewe
+    "Asanbosam": ("african", "asanbosam"),                # Akan
+    "Ninki Nanka": ("african", "ninki_nanka"),            # Mandinka
+    "Nandi bear": ("african", "nandi_bear"),              # Nandi
+    "Mokele-mbembe": ("african", "mokele_mbembe"),        # Congo Basin
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),

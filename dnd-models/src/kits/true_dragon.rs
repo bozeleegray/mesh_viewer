@@ -143,6 +143,8 @@ pub struct WingPose {
     pub hint: V3,
     /// The two joints of the thumb that carries the claw; None: a short thumb that points forward.
     pub thumb: Option<[V3; 2]>,
+    /// Where the skin is fixed to the body behind the shoulder: at the flank and at the thigh.
+    pub flank: [V3; 2],
 }
 
 /// Half spread, raised above the shoulders.
@@ -153,6 +155,7 @@ pub const RAISED: WingPose = WingPose {
     tips: [v(14.4, 0.2, 40.2), v(19.4, 3.2, 35.6), v(20.6, 7.6, 27.8), v(17.0, 11.6, 19.6)],
     hint: v(0.0, 1.0, -0.25),
     thumb: None,
+    flank: [v(2.6, 3.2, 17.0), v(3.0, 5.6, 12.6)],
 };
 
 /// One wing (sx = 1 left, -1 right), raised: the bones, then the skin.
@@ -206,7 +209,7 @@ pub fn wing_posed(cfg: &Cfg, sx: f64, h: f64, pose: &WingPose) -> Vec<Op> {
             Panel { t: t_mem, nu: 18, nv: 9, scallop, sag, hint, ..Default::default() },
         ));
     }
-    let flank = polyline(&[sh, z(2.6, 3.2, 17.0), z(3.0, 5.6, 12.6)]);
+    let flank = polyline(&[sh, put(pose.flank[0]), put(pose.flank[1])]);
     ops.extend(membrane(
         polyline(&[sh, el, wr, tips[3]]), flank,
         Panel { t: t_mem, nu: 22, nv: 10, scallop: 0.12, sag: 0.8, hint, ..Default::default() },
