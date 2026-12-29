@@ -269,6 +269,7 @@ ENVIRONMENTS = {
     "tea_master": ("assigned", ["urban"]),
     "inn_hostess": ("assigned", ["urban"]),
     "silk_merchant": ("assigned", ["urban"]),
+    "shrine_maiden": ("assigned", ["urban", "temple"]),
     "umbrella_maker": ("assigned", ["urban"]),
     "tomb_guardian": ("assigned", ["mountain"]),
     "sword_master": ("assigned", ["urban"]),

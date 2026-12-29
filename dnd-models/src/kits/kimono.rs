@@ -1,5 +1,5 @@
 //! Robes, sashes, pinned-up hair, straw sandals and the paper umbrella of the Japan-Inspired Village's people, for Rust figures
-//! (Tea Master, Inn Hostess, Silk Merchant; no Python original).
+//! (Tea Master, Inn Hostess, Silk Merchant, Shrine Maiden; no Python original).
 use crate::geom::{basis, linspace, v, UP, V3};
 use crate::kits::city::combed;
 use crate::kits::folk::{curve, grip, hoop, mix, two_bone, Disc, Gown, Local};
@@ -60,18 +60,24 @@ pub fn drum(cfg: &Cfg, l: &Local) -> Vec<Op> {
 
 /// Sleeve with its long pocket hanging from elbow and forearm; the bare arm comes out of it at `cut` of the forearm. s: scale of
 /// the arm, drop: how far the pocket hangs.
-pub fn sleeve(cfg: &Cfg, [sh, e, w]: [V3; 3], cut: f64, s: f64, drop: f64) -> Vec<Op> {
+pub fn sleeve(cfg: &Cfg, joints: [V3; 3], cut: f64, s: f64, drop: f64) -> Vec<Op> {
+    sleeve_flying(cfg, joints, cut, s, UP * -drop)
+}
+
+/// `sleeve` in motion: the pocket hangs or flies along `fall`, as far as that is long.
+pub fn sleeve_flying(cfg: &Cfg, [sh, e, w]: [V3; 3], cut: f64, s: f64, fall: V3) -> Vec<Op> {
+    let down = fall.unit();
     let d = (w - e).unit();
     let end = mix(e, w, cut);
     let mut o = vec![add(union![0.6 * s; Sphere(sh, 1.42 * s), Cone(sh, e, 1.4 * s, 1.3 * s), Cone(e, end, 1.3 * s, 1.25 * s)], 0.35)];
     let a = mix(e, sh, 0.25);
-    let side = (end - a).cross(UP).unit();
+    let side = (end - a).cross(-down).unit();
     let n = cfg.choose(6, 5);
     let mut low = Vec::new();
     for i in 0..n {
         let u = i as f64 / (n - 1) as f64;
         let q = mix(a, end, u);
-        let b = q - UP * (drop * (1.0 - 0.3 * (1.0 - u).powi(2)));
+        let b = q + fall * (1.0 - 0.3 * (1.0 - u).powi(2));
         o.push(add(curve(&[q, mix(q, b, 0.55) + side * (0.16 * (4.4 * u).sin()), b], &[0.75 * s, 0.52, 0.5]), 0.45));
         low.push(b);
     }
@@ -81,7 +87,7 @@ pub fn sleeve(cfg: &Cfg, [sh, e, w]: [V3; 3], cut: f64, s: f64, drop: f64) -> Ve
     o.push(add(hoop(end - d * 0.12, d, 1.2 * s, cfg.pick(0.3, 0.42)), 0.08));
     if !cfg.fdm {
         let f = d.with_z(0.0).unit() * 0.5;
-        o.push(sub(curve(&[end + f - UP * (1.3 * s), end + f - UP * (drop - 0.3)], &[0.14]), 0.06));
+        o.push(sub(curve(&[end + f + down * (1.3 * s), end + f + down * (fall.len() - 0.3)], &[0.14]), 0.06));
     }
     o.push(add(Cone(e, w, 0.85 * s, 0.62 * s), 0.08));
     o
@@ -90,10 +96,16 @@ pub fn sleeve(cfg: &Cfg, [sh, e, w]: [V3; 3], cut: f64, s: f64, drop: f64) -> Ve
 /// Arm in such a sleeve with the hand closed round something. Returns the parts, the elbow and the wrist.
 #[allow(clippy::too_many_arguments)]
 pub fn arm(cfg: &Cfg, sh: V3, hold: Hold, pole: V3, cut: f64, s: f64, hand: f64, drop: f64) -> (Vec<Op>, V3, V3) {
+    arm_flying(cfg, sh, hold, pole, cut, s, hand, UP * -drop)
+}
+
+/// `arm` in a `sleeve_flying`.
+#[allow(clippy::too_many_arguments)]
+pub fn arm_flying(cfg: &Cfg, sh: V3, hold: Hold, pole: V3, cut: f64, s: f64, hand: f64, fall: V3) -> (Vec<Op>, V3, V3) {
     let axis = hold.axis.unit();
     let out = hold.out.perp(axis);
     let (e, w) = two_bone(sh, hold.c + out * (hold.rh + 0.95 * hand), 4.1 * s, 3.9 * s, pole);
-    let mut o = sleeve(cfg, [sh, e, w], cut, s, drop);
+    let mut o = sleeve_flying(cfg, [sh, e, w], cut, s, fall);
     o.push(add(Cone(w - (w - e).unit() * 0.3, hold.c + out * (hold.rh + 0.45 * hand), 0.62 * s, 0.58 * hand), 0.15));
     o.extend(grip(cfg, hold.c, axis, out, hold.rh, hand, hold.thumb));
     (o, e, w)
