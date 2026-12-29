@@ -166,7 +166,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (hc, h_r) = (v(0.0, -7.1, h + 33.6), rot(10.0, 0.0, 0.0));
     let hp = |x: f64, y: f64, z: f64| hc + h_r * v(x, y, z);
     // the bare head: horns, frills and crest are of candy. The last teeth, at the corners of the gape, are left out
-    let head = skull(cfg, hc, h_r, 32.0);
+    let head = skull(cfg, hc, h_r, 32.0, V3::splat(1.0));
     let in_front = |o: &Op| {
         let (lo, hi) = o.prim.bbox();
         o.cut || h_r.inv((lo + hi) / 2.0 - hc)[1] < -1.2
