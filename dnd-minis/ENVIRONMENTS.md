@@ -274,6 +274,7 @@ Figures tagged `any` are listed once, at the end.
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
+| Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Shark | `giant_shark` | monster | L | assigned |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
@@ -614,6 +615,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Bat | `giant_bat` | monster | M | srd |
 | Giant Boar | `giant_boar` | monster | L | assigned |
+| Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
@@ -825,6 +827,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Boar | `giant_boar` | monster | L | assigned |
+| Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
@@ -992,6 +995,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Boar | `giant_boar` | monster | L | assigned |
+| Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
@@ -1288,6 +1292,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
