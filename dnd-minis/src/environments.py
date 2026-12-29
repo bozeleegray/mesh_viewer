@@ -186,6 +186,7 @@ ENVIRONMENTS = {
     "plesiosaurus": ("repo", ["water", "coast"]),
     "archelon": ("repo", ["water", "coast"]),
     "mammoth": ("repo", ["arctic", "grassland"]),
+    "elephant": ("assigned", ["grassland", "jungle"]),
     "giant_toad": ("assigned", ["forest", "jungle", "swamp", "water"]),
     "hippopotamus": ("assigned", ["grassland", "swamp", "water"]),
     "horse_line_guard": ("srd", ["grassland"]),

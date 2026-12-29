@@ -87,6 +87,7 @@ pub mod ogre;
 pub mod orc;
 pub mod outfit;
 pub mod owlbear;
+pub mod pachyderm;
 pub mod palisade;
 pub mod panther;
 pub mod parts;
