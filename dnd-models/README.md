@@ -131,7 +131,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
 | `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
-| (Rust only) deer: trunk and neck, legs, cloven hooves, head, eyes and ears, antler tines, a wren, tufts of grass (Elk, Giant Elk, Deer) | `kits::deer` |
+| (Rust only) deer: trunk and neck, legs, cloven hooves, head, eyes and ears, antler tines, a wren, tufts of grass (Elk, Giant Elk, Deer, Goat) | `kits::deer` |
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
 | `_cubic`, `_frame_z`, `_tube` and the torn `_wing` of `bone_devil.py`; `lick` of `flameskull.py`; `_foot`, `_frame` of `troll.py`; `_shard` of `glabrezu.py`; `notch_and_rust_ops`; `_Grown` of `couatl.py`, `_Xform` of `pit_fiend.py` | `kits::fiend` (the last two: `placed`) |
@@ -146,7 +146,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
 | what the buildings of the Rustic village share: casks, packed earth, walls, openings, hoists, hay bales; the parts of the ethereal houses (`eth_kit.py`, `eth_homes.py`) | `kits::rustic_village`; `kits::eth` (ground, mist, stars), `kits::eth_house` (openings, walls, roofs, stairs) |
 | `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
-| `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp` |
+| `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp`; `kits::steppe_stakes` (bank, leaning stakes and hides of the stake wall) |
 | `arctic_kit.py` (deleted) and the shared parts of `arctic_*.py`; its `snow_plate`, `flat_rod`, `stitch_seam` | `kits::arctic_village` (domes, tents, snow roofs, lamps, pots, drifts), `arctic_walls` (log and ice-block walls), `arctic_shore` (ice, jetty); `kits::village_terrain::snow_plate`, `kits::village::flat_rod`, `kits::village_props::stitch_seam` |
 | wattle houses, hearths, mats, sacks, fish, crates and signs of `swamp.py`, `swamp_trade.py`; `socket` of `swamp_tower.py`; `fire_basket` of `mtn_beacon.py` | `kits::swamp`; `kits::mountain::fire_basket` |
 | `log_texture`, `log_walls` of `vkit_masonry.py`; `cradle`, `woven_wall` of `vkit_organic.py` | `kits::village_masonry`; `kits::village_organic` |
@@ -210,20 +210,20 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a second field on the same grid, joined later; pieces that do not reach the ground left out | `Field::like`, `Field::merge`; `kits::common::grounded` |
 | a trunk, neck and tail swept along one line with an elliptical section; rows of scales that follow it | `kits::sweep`: `Sweep` (`round_coords` for tight coils), `scales` (Giant Lizard, Allosaurus, Constrictor Snake) |
 | a body along a curved center line (`_Coils` of `giant_snake.py`, `_Spine` of `giant_centipede.py`); ridged bark, a bowed leaf (blights) | `kits::spine`; `kits::foliage`: `Bark`, `bowed_leaf` |
-| arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars; an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
+| arms, legs, fists and patches of hair of the big humanoids; the cloven hoof and claws of the boars (also their head, legs and bristle crest: Boar, Giant Boar); an otyugh's or beholder's eye | `kits::ogre`: `arm`, `leg`, `fist`, `hair_patch`; `kits::boar::hoof_ops`; `kits::monster::otyugh::eye` |
 | a whole snake with keeled scales, belly plates and an adder's zigzag; axes of a paw or head from the way it points, for Rust figures (no Python original) | `kits::serpent::Serpent`; `kits::place::facing` |
 | a hand closed round a rod (`yokai_kit.py`) | `kits::monster::yokai::grip` |
 | the scaled serpent body of `lindworm.py`; `jar` of `ammit.py` | `kits::wetland`: `Hide`, `Part`; `kits::nile::jar` |
 | an arrow standing in something, dressed stones (`knight.py`); dense cloth and the crossbow of `assassin.py`; turned cylinders, rings and a hand with set curls (`beacon_keeper.py`) | `kits::courtly`: `arrow`, `block`; `Sheet`, `crossbow`; `cyl`, `ring`, `hand` |
 | `boulder` of random planes; `_crack` along a surface; `_skull` of `skeleton_mage.py`; a helmet with a nasal | `kits::sculpt::boulder`; `kits::elemental::crack`; `kits::undead::speaking_skull`; `kits::pose::nasal_helm` |
-| plates, limbs and gears of the modrons (`modron_monodrone.py`); hooves and leaves of `satyr.py`; head, hair, hand and sleeve of `rusalka.py`; body, relief and fins as one skin along a spine (Hippocampus, Onamazu) | `kits::modron`; `kits::satyr`; `kits::robed`; `kits::swept` |
+| plates, limbs, square faces and gears of the modrons, their hourglass and snail (`modron_monodrone.py`); hooves and leaves of `satyr.py`; head, hair, hand and sleeve of `rusalka.py`; body, relief and fins as one skin along a spine (Hippocampus, Onamazu) | `kits::modron`; `kits::satyr`; `kits::robed`; `kits::swept` |
 | closed fist of `biped.py`; `fur_pass` without a default coat; convex solids of planes, ice crystals; a shape written in local axes; `np.convolve(x, w, "valid")` | `kits::biped::fist_ops`; `kits::fur::Bald`; `kits::sculpt`: `hull`, `ice_crystal`, `in_frame`, `averaged` |
 | `Worm`, `sword_ops`, `helm_ops` of `grick.py`; `bullywug.py`; `scimitar_ops` of `goblin_scimitar.py`; `_helmet` of `dire_worg.py` | `kits::grick`; `kits::monster::bullywug`; `kits::scimitar`; `kits::monster::parts::dented_helmet` |
 | head and paws of `black_shuck.py`; `ChitinBody`, `_eye`, `_stalk`, `_dir`, `_surf` of `beholder.py` | `kits::monster::black_shuck`; `kits::monster::beholder` |
 | `_web`, `_drape`, `_strand` of `vodyanoy.py`; an open webbed hand; a tongue of fire; the blade at the tip of a dragon's tail | `kits::sea`: `web`, `drape`, `strand`, `hand`; the gull of `fisherman.py`: `gull`; `kits::fiend::tongue`; `kits::true_dragon::tail_spade` |
 | `limb_regions` of `bodyfur.py`; `gaussian_filter(..., truncate=t)`; `np.nonzero(np.abs(f.d) < band)` | `kits::fur::limb_regions`; `Field::blur_cut`; `f.ripple(band, ..)`, `f.near_surface(band)` |
 | `triceratops.py`: scales on a jittered lattice, pillar legs, ferns, logs, mud and tracks; flippers of `archelon.py` | `kits::dino` |
-| `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
+| `shrieker.py`, `myconid_adult.py`, `myconid_sovereign.py`: large caps with gills, the bell cap and fingers of the small myconids, veils, bracket fungi | `kits::fungi` (toadstools growing out of a surface: `kits::fungus`) |
 | bony arms, slender hands and hanging sleeves of the robed yokai; `_feather` and rocky ground of `tengu.py`, maple leaf; `Skin` of `amabie.py` | `kits::thin_arms`; `kits::monster::yokai`; `kits::monster::loft` (`Skin`, `row`) |
 | the body of `faerie_dragon.py` and `pseudodragon.py`; `lizardfolk.py`; `bugbear.py`: head, arms, hands, feet, morningstar | `kits::monster::small_dragon`; `kits::monster::lizardfolk`; `kits::monster::bugbear` |
 | `_ribbon`, `_rope`, `_inside` of `scarecrow.py`; `sword_ops` of `grick.py`, `_lantern` of `rug_of_smothering.py` | `kits::strips`; `kits::litter` |

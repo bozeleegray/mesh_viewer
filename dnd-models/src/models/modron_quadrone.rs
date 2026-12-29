@@ -2,7 +2,7 @@
 //! with a face on every side, four arms and four legs. It works two bows at once: one shoots level, the other in a high arc.
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, UP, V3, interp, linspace, modulo, rot, v};
-use crate::kits::modron::{GEAR_TOP, bolts, disc, floor_gear, foot, hand, tube_limb};
+use crate::kits::modron::{GEAR_TOP, az, bolts, disc, floor_gear, foot, hand, square_face, tube_limb};
 use crate::kits::monster::num::one_piece;
 use crate::sdf::{Cone, Cuboid, Field, Func, Local, Op, Ring, Sphere, Tube, add, smax, sub};
 use crate::{Built, Cfg, Result, figure};
@@ -10,11 +10,6 @@ use std::f64::consts::PI;
 
 const HC: f64 = 4.2;
 const CORNERS: [f64; 4] = [45.0, 135.0, 225.0, 315.0];
-fn az(deg: f64) -> V3 {
-    let t = deg.to_radians();
-    v(t.sin(), -t.cos(), 0.0)
-}
-
 fn body_ops(cfg: &Cfg, o: &mut Vec<Op>, bb: &Local) {
     let dep = cfg.pick(0.34, 0.3);
     let bb2 = *bb;
@@ -51,45 +46,6 @@ fn body_ops(cfg: &Cfg, o: &mut Vec<Op>, bb: &Local) {
     o.push(add(Cuboid(pp, v(w, 0.42, 0.72), 0.1, bb.r), 0.04));
     for x in linspace(-1.0, 1.0, 4).map(|tt| tt * cfg.pick(1.17, 1.65)).collect::<Vec<_>>() {
         o.push(sub(Cuboid(pp + bb.r * v(x, -0.45, 0.0), v(cfg.pick(0.17, 0.24), 0.26, 0.45), 0.02, bb.r), 0.02));
-    }
-}
-
-/// Eye, lid and mouth of the side at azimuth a. lid_drop: height of the lid's edge above the eye's middle.
-fn face_ops(cfg: &Cfg, o: &mut Vec<Op>, bb: &Local, a: f64, lid_drop: f64, look: &[f64]) {
-    let ff = bb.r * rot(0.0, 0.0, a); // x across, -y out, z up
-    let (nn, ss, uu) = (-ff.0[1], ff.0[0], ff.0[2]);
-    let on = |x: f64, z: f64, y: f64| bb.c + nn * (HC + y) + ss * x + uu * z;
-    let ee = on(0.0, 0.8, 0.0);
-    o.push(add(Cuboid(ee, v(cfg.pick(2.4, 2.55), 0.62, 2.4), 0.25, ff), 0.06));
-    for x in [-1.0, 1.0] {
-        for z in [-1.0, 1.0] {
-            o.push(add(Sphere(ee + (ss * x + uu * z) * cfg.pick(1.95, 2.05) + nn * 0.6, cfg.pick(0.36, 0.55)), 0.03));
-        }
-    }
-    o.push(sub(Sphere(ee + nn * 0.75, cfg.pick(1.78, 1.72)), 0.03));
-    let (er, ec) = (1.68, ee - nn * 0.05);
-    o.push(add(Sphere(ec, er), 0.0));
-    let gg = (nn + ss * look[0] + uu * look[1]).unit(); // line of sight
-    if !cfg.fdm {
-        o.push(sub(Ring(ec + gg * (er * er - 1.05_f64.powi(2)).sqrt(), gg.unit(), 1.05, 0.12), 0.03));
-    }
-    o.push(sub(Cone(ec + gg * (er + 0.3), ec + gg * (er - 0.32), 0.58, 0.46), 0.05));
-    o.push(add(Sphere(ec + gg * (er - 0.38) - ss * 0.2 + uu * 0.24, cfg.pick(0.3, 0.42)), 0.05));
-    let ln = (nn * 0.42 - uu).unit();
-    let p0 = ec + nn * 0.8 + uu * cfg.pick(lid_drop, lid_drop.min(0.7));
-    let cfg2 = *cfg;
-    let lid = move |p: V3| {
-        let q = ((p[0] - ec[0]).powi(2) + (p[1] - ec[1]).powi(2) + (p[2] - ec[2]).powi(2)).sqrt();
-        let s = (p[0] - p0[0]) * ln[0] + (p[1] - p0[1]) * ln[1] + (p[2] - p0[2]) * ln[2];
-        (q - er - cfg2.pick(0.7, 1.12)).max(s)
-    };
-    o.push(add(Func(lid, ec - V3::splat(er) - V3::splat(1.2), ec + V3::splat(er) + V3::splat(1.2)), 0.05));
-    // square-cornered mouth with grille bars
-    let (zc, w) = (-2.5, cfg.pick(1.8, 1.9));
-    o.push(add(Cuboid(on(0.0, zc, -0.2), v(w, 0.55, 0.8), 0.2, ff), 0.05));
-    o.push(sub(Cuboid(on(0.0, zc, cfg.pick(0.5, 0.72)), v(w - cfg.pick(0.55, 0.8), 0.55, cfg.pick(0.34, 0.28)), 0.06, ff), 0.02));
-    for &x in cfg.choose(&[-0.44, 0.44][..], &[0.0][..]) {
-        o.push(add(Cuboid(on(x, zc, -0.05), v(cfg.pick(0.27, 0.62), 0.3, 0.6), 0.04, ff), 0.02));
     }
 }
 
@@ -218,7 +174,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for (a, drop, look) in
         [(0.0, 0.75, [0.05, -0.32]), (90.0, 0.55, [-0.3, 0.0]), (180.0, 0.05, [0.1, -0.1]), (270.0, 1.05, [0.25, 0.3])]
     {
-        face_ops(cfg, &mut o, &bb, a, drop, &look);
+        square_face(cfg, &mut o, &bb, HC, a, drop, &look);
     }
     quiver(cfg, &mut o, &bb);
     // legs, one on each gear

@@ -6,17 +6,20 @@ import capital
 import infernal as I
 import japan
 import jungle
+import sewer
+import steppe
 import natural as N
 import artkit as A
 from maplib import style as ST
 from maplib.grid import rng_for
 from maplib.palette import C
 
-MODULES = (capital, japan, jungle)
-RENDERS, LOWINK, FEATURES, PROPS, CROWNS = {}, {}, dict(A.FEATURES), {}, {}
+MODULES = (capital, japan, jungle, sewer, steppe)
+RENDERS, LOWINK, LOWINK_DRAW, FEATURES, PROPS, CROWNS = {}, {}, {}, dict(A.FEATURES), {}, {}
 for _m in MODULES:
     RENDERS.update(_m.RENDERS)
     LOWINK.update(_m.LOWINK)
+    LOWINK_DRAW.update(getattr(_m, "LOWINK_DRAW", {}))
     FEATURES.update(_m.FEATURES)
     PROPS.update({k: I._prop(fn) for k, fn in _m.PROPS.items()})
     CROWNS.update(getattr(_m, "CROWNS", {}))
@@ -25,6 +28,8 @@ for _m in MODULES:
 def draw_area(cv, ctx, kind, g, spec, idx, lowink):
     r = spec["render"]
     if lowink:
+        if r in LOWINK_DRAW:                      # a module's own line drawing
+            return LOWINK_DRAW[r](cv, ctx, g, spec, rng_for(ctx.m.key, "settings%d" % idx))
         from layers import _hatch
         N.stroke_geom(cv, ctx, g, C["lowink_line"], 1.0)
         if r in LOWINK:
