@@ -828,6 +828,16 @@ from village.war_halls import WAR_HALLS  # noqa: E402
 
 BUILDINGS.update(WAR_HALLS)
 
+# Goblinoid War Camp (#189), batch 3: Barracks Tent Row (#197), Training Yard (#198)
+from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
+
+BUILDINGS.update(WAR_DISCIPLINE)
+
+# Goblinoid War Camp (#189), batch 4: War Forge (#199)
+from village.war_industry import WAR_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(WAR_INDUSTRY)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
