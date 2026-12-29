@@ -1060,7 +1060,10 @@ Figures tagged `any` are listed once, at the end.
 | Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Ball Player | `ball_player` | npc | M | assigned |
+| Blowgun Hunter | `blowgun_hunter` | npc | M | assigned |
+| Bridge Weaver | `bridge_weaver` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Canoe Paddler | `canoe_paddler` | npc | S | assigned |
 | Featherworker | `featherworker` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
@@ -2054,9 +2057,12 @@ Figures tagged `any` are listed once, at the end.
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
+| Blowgun Hunter | `blowgun_hunter` | npc | M | assigned |
+| Bridge Weaver | `bridge_weaver` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Canoe Paddler | `canoe_paddler` | npc | S | assigned |
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
