@@ -661,9 +661,8 @@ mod tests {
             ];
             parts.extend((0..3).map(|k| ("grave", grave(&cfg, k, 8.4))));
             parts.extend([Warning::Cross, Warning::Ring].map(|w| ("door", shut_door(&cfg, &d, w))));
-            for (name, m) in parts {
-                assert_eq!(m.decompose().len(), if name == "shut shutters" { 2 } else { 1 }, "{name}, fdm {fdm}");
-            }
+            let bodies: Vec<_> = parts.iter().map(|(name, m)| (*name, m.decompose().len())).filter(|p| p.1 != 1).collect();
+            assert!(bodies.is_empty(), "fdm {fdm}: {bodies:?}");
         }
     }
 }
