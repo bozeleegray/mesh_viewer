@@ -16,7 +16,7 @@ STYLES = {
                            paint=[(rect(38, 19, 64, 33), IVORY), (rect(45.5, 19, 56.5, 26.5), GOLD)],
                            top_paint=[(rect(38, 38, 64, 64), LEAD, 128), (disc(51, 51, 6.6), COPPER, 128)],
                            top=dict(upper=ASHLAR, **{"tower_roof_" + c: SLATE_BLUE for c in ("fl", "fr", "bl", "br")})),
-    "capital_gatehouse": dict(floor=None, roof=ASHLAR, top={"portcullis": STONE, "drawbridge": WOOD}, furn=[OCHRE], body=ASHLAR),
+    "capital_gatehouse": dict(floor=None, roof=ASHLAR, top={"portcullis": STONE, "drawbridge": WOOD, "spire_l": SLATE_BLUE, "spire_r": SLATE_BLUE}, furn=[OCHRE], body=ASHLAR),
     "capital_curtain_wall": dict(body=H("#b3aa9b"), wall=ASHLAR),
     "capital_wall_tower": dict(roof=SLATE_BLUE),
     "capital_cathedral": dict(lifted=["nave_roof", "spire_l", "spire_r"], water=[(rect(48.2, 34, 53.6, 121), RED)],

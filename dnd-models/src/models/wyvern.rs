@@ -1,5 +1,5 @@
 //! Wyvern, Large, 50 mm base: a two-legged dragon kin rearing on a rocky ledge, its great wings (its
-//! only forelimbs) spread and raised, jaws open in a hiss, and its long tail arched high over its back
+//! only forelimbs) half spread, one raised, the claw of the other hooked over the boulder, jaws open in a hiss, and its long tail arched high over its back
 //! like a scorpion's, the venomous stinger poised forward over its head, a bead of venom at the point.
 //! A broken lance is jammed into the boulder in front of it.
 use crate::bases::{base_dims, textured_base, Style};
@@ -7,13 +7,15 @@ use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::common::{arclen, largest};
 use crate::kits::dragon::{eyes, head_with, horns, scale_pass, Trim};
 use crate::kits::limbs::limb;
-use crate::kits::true_dragon::{dorsal_spines, hind_leg, rock_z, rocks, wing, Spine};
+use crate::kits::true_dragon::{dorsal_spines, hind_leg, rock_z, rocks, wing, wing_posed, Spine, WingPose};
 use crate::kits::undead::spline;
 use crate::sdf::{add, ops_bounds, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Manifold, Result};
 
 /// How far the head turns toward its left, to the viewer (degrees).
 const HEAD_YAW: f64 = 22.0;
+/// A wyvern's head is leaner than a dragon's: narrower, longer in the snout, flatter.
+const HEAD: V3 = v(0.8, 1.18, 0.88);
 /// Center of the tail's arc over the base top.
 const ARC: V3 = v(0.0, 10.5, 19.0);
 
@@ -50,6 +52,21 @@ fn arched_spine(cfg: &Cfg, h: f64) -> Spine {
     })
 }
 
+/// The right wing as a forelimb: the arm reaches down past the chest, the thumb claw hooks over the boulder beside the
+/// lance, and the fingers fold up, out and back from the wrist.
+fn planted() -> WingPose {
+    // joints of the thumb on the rock, which is given for x to the figure's left
+    let on = |x: f64, y: f64| v(x, y, rock_z(-x, y, 0.0) + 0.3);
+    WingPose {
+        shoulder: v(2.3, 1.0, 21.4),
+        elbow: v(6.05, -2.4, 15.6),
+        wrist: v(6.0, -7.8, 8.9),
+        tips: [v(10.6, -7.4, 19.1), v(13.6, -4.4, 15.5), v(15.4, 0.4, 11.9), v(13.0, 4.8, 8.3)],
+        hint: v(-0.81, 0.47, 0.35),
+        thumb: Some([on(5.9, -9.2), on(6.0, -10.6)]),
+    }
+}
+
 /// Swollen venom bulb, a long hooked barb curving down and forward, a bead of venom at the point.
 fn stinger(cfg: &Cfg, b: &Spine) -> Vec<Op> {
     let rf = |r| cfg.r_feature(r);
@@ -83,14 +100,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ] {
         ops.push(add(Ellipsoid(v(0.0, y, h + z), rad, rot(pitch, 0.0, 0.0)), k));
     }
-    // a wyvern's head is plainer than a dragon's: no webs and no crest fins, but the horns, the cheek spikes and the bare fin
-    // rays. The growth rings of the horns are shallow grooves: full discs would sever the tips of a turned head (#62)
+    // a wyvern's head is plainer than a dragon's: no frill and no crest fins, only the horns and the cheek
+    // spikes. The growth rings of the horns are shallow grooves: full discs would sever the tips of a turned head (#62)
     let (hc, hr) = (v(0.0, -7.1, h + 33.6), rot(10.0, 0.0, HEAD_YAW));
-    let head = head_with(cfg, hc, hr, 34.0, Trim { fins: false, chin: false, rings: false });
+    let head = head_with(cfg, hc, hr, 34.0, Trim { fins: false, chin: false, rings: false, rays: false, shape: HEAD });
     let (marks, mut det) = (head.marks, head.det);
     ops.extend(head.body);
     if !cfg.fdm {
-        for [b0, b1, b2] in horns(hc, hr) {
+        for [b0, b1, b2] in horns(hc, hr, HEAD) {
             let at = |t: f64| b0 * (1.0 - t).powi(2) + b1 * (2.0 * (1.0 - t) * t) + b2 * (t * t);
             for t in [0.16, 0.28, 0.4, 0.52] {
                 let r = 0.82 + (cfg.tip(0.14) - 0.82) * t;
@@ -104,7 +121,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // wing shoulders
         ops.push(add(Ellipsoid(v(sx * 2.9, -0.6, h + 21.0), v(1.9, 2.4, 2.4), M3::ID), 1.0));
     }
-    let wings: Vec<Op> = [-1.0, 1.0].into_iter().flat_map(|sx| wing(cfg, sx, h)).collect();
+    let wings: Vec<Op> = wing_posed(cfg, -1.0, h, &planted()).into_iter().chain(wing(cfg, 1.0, h)).collect();
     let sting = stinger(cfg, &b);
     let bounds = [&ops, &det, &wings, &sting].map(|o| ops_bounds(o));
     let (lo, hi) = bounds.into_iter().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).unwrap();

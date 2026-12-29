@@ -132,26 +132,60 @@ pub fn fore_leg(cfg: &Cfg, sx: f64, h: f64, ops: &mut Vec<Op>, det: &mut Vec<Op>
     det.extend(claw(cfg, b, (b - a).unit(), -UP, 1.0, 0.34));
 }
 
-/// One wing (sx = 1 left, -1 right): the bones, then the skin.
+/// Where the joints of a wing are, x outward and z over the base top.
+pub struct WingPose {
+    pub shoulder: V3,
+    pub elbow: V3,
+    pub wrist: V3,
+    /// Ends of the fingers, from the leading edge to the one nearest the body.
+    pub tips: [V3; 4],
+    /// Roughly where the back face of the skin looks; it billows to that side.
+    pub hint: V3,
+    /// The two joints of the thumb that carries the claw; None: a short thumb that points forward.
+    pub thumb: Option<[V3; 2]>,
+}
+
+/// Half spread, raised above the shoulders.
+pub const RAISED: WingPose = WingPose {
+    shoulder: v(2.3, 1.0, 21.4),
+    elbow: v(7.2, 4.6, 24.4),
+    wrist: v(11.6, 2.6, 30.2),
+    tips: [v(14.4, 0.2, 40.2), v(19.4, 3.2, 35.6), v(20.6, 7.6, 27.8), v(17.0, 11.6, 19.6)],
+    hint: v(0.0, 1.0, -0.25),
+    thumb: None,
+};
+
+/// One wing (sx = 1 left, -1 right), raised: the bones, then the skin.
 pub fn wing(cfg: &Cfg, sx: f64, h: f64) -> Vec<Op> {
+    wing_posed(cfg, sx, h, &RAISED)
+}
+
+pub fn wing_posed(cfg: &Cfg, sx: f64, h: f64, pose: &WingPose) -> Vec<Op> {
     let z = |x: f64, y: f64, z: f64| v(sx * x, y, h + z);
-    let (sh, el, wr) = (z(2.3, 1.0, 21.4), z(7.2, 4.6, 24.4), z(11.6, 2.6, 30.2));
-    let tips = [z(14.4, 0.2, 40.2), z(19.4, 3.2, 35.6), z(20.6, 7.6, 27.8), z(17.0, 11.6, 19.6)];
+    let put = |q: V3| z(q[0], q[1], q[2]);
+    let (sh, el, wr) = (put(pose.shoulder), put(pose.elbow), put(pose.wrist));
+    let tips = pose.tips.map(put);
     let bend = [v(0.0, -0.6, 0.6), v(0.0, -0.4, 0.5), v(0.0, -0.2, 0.2), v(0.0, 0.0, -0.2)];
     let digit = |i: usize| {
         let (mid, tip) = ((wr + tips[i]) / 2.0 + bend[i], tips[i]);
         move |u: f64| wr * (1.0 - u).powi(2) + mid * (2.0 * (1.0 - u) * u) + tip * (u * u)
     };
     let t_mem = cfg.pick(0.85, 1.1);
-    let hint = v(0.0, 1.0, -0.25);
+    let hint = v(sx * pose.hint[0], pose.hint[1], pose.hint[2]);
     let mut ops = vec![
         add(limb_swell(&[sh, el, wr], &[1.15, 0.86, cfg.r_haft(0.7)], 8, &[(0.5, 0.06), (0.97, 0.12)]), 0.4),
         add(Ellipsoid(sh + (el - sh) * 0.35, V3::splat(1.2), M3::ID), 0.6), // wing muscle
     ];
-    // wing thumb: a short hooked claw on the wrist, pointing forward
-    let th = wr + v(sx * 0.2, -1.2, 0.6);
-    ops.push(add(Tube::new(&[wr, th], &[0.5, 0.4], true), 0.15));
-    ops.extend(claw(cfg, th, (th - wr).unit(), -UP, 1.1, 0.36));
+    // wing thumb: a short hooked claw on the wrist, pointing forward, or a longer one that grips what lies under it
+    if let Some(joints) = pose.thumb {
+        let [a, b] = joints.map(put);
+        ops.push(add(Tube::new(&[wr, a, b], &[cfg.r_haft(0.62), 0.55, 0.48], true), 0.2));
+        ops.extend(claw(cfg, b, (b - a).unit(), -UP, 1.5, 0.42));
+    } else {
+        let th = wr + v(sx * 0.2, -1.2, 0.6);
+        ops.push(add(Tube::new(&[wr, th], &[0.5, 0.4], true), 0.15));
+        ops.extend(claw(cfg, th, (th - wr).unit(), -UP, 1.1, 0.36));
+    }
     for dg in [0, 1, 2, 3].map(digit) {
         // one seamless finger bone, swelling slightly at the knuckles
         let us: Vec<f64> = linspace(0.0, 1.0, 23).collect();

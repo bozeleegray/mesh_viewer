@@ -113,7 +113,7 @@ fn dragon(cfg: &Cfg, h: f64) -> Result<(Manifold, f64, V3)> {
     let hc = bite - h_r * v(0.0, -3.2, -2.5) * ks;
 
     // without the chin frill: its fins made the open lower jaw read as a second spiny tail
-    let head = head_with(cfg, V3::splat(0.0), M3::ID, 33.0, Trim { fins: true, chin: false, rings: true });
+    let head = head_with(cfg, V3::splat(0.0), M3::ID, 33.0, Trim { fins: true, chin: false, rings: true, rays: true, shape: V3::splat(1.0) });
     let at = |q: V3| hc + h_r * q * ks;
     let marks = Marks {
         eyes: head.marks.eyes.map(|(o, d)| (at(o), h_r * d)),
