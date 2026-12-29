@@ -245,3 +245,13 @@ pub fn in_frame(c: V3, m: M3, f: impl Fn(V3) -> f64) -> impl Fn(V3) -> f64 {
 pub fn averaged(x: &[f64], weights: &[f64]) -> Vec<f64> {
     x.windows(weights.len()).map(|w| w.iter().zip(weights).map(|(a, b)| a * b).sum()).collect()
 }
+
+/// Relief of a dry-stone wall, to be subtracted from the distance to its face: u along the wall, z up, courses `h` high and
+/// stones about `w` long. Joints are up to 0.35 deep, stones stand out by up to 0.1.
+pub fn courses(u: f64, z: f64, h: f64, w: f64) -> f64 {
+    let row = (z / h).floor();
+    let x = u / w + 0.5 * row + 0.21 * (2.3 * row).sin();
+    let i = x.floor();
+    let edge = ((x - i).min(i + 1.0 - x) * w).min((z / h - row).min(row + 1.0 - z / h) * h);
+    0.1 * (3.1 * i + 1.7 * row).sin() - 0.35 * (1.0 - (edge / 0.36).min(1.0)).powi(2)
+}
