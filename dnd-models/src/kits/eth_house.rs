@@ -690,6 +690,30 @@ pub fn star_finial(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64) -> Manifol
     union(&out)
 }
 
+/// Star lantern that hangs from the origin, 7.6 mm long.
+pub fn lantern_body(cfg: &Cfg, s: f64) -> Manifold {
+    let (r, b) = (cfg.pick(0.55, 0.7), 1.75 * s);
+    let prof = [
+        [0.0, -7.6],
+        [0.35, -7.6],
+        [b * 1.1, -5.9],
+        [b * 1.1, -5.5],
+        [b * 0.86, -5.2],
+        [b * 0.86, -3.2],
+        [b * 1.15, -2.9],
+        [b * 1.15, -2.5],
+        [b * 0.5, -1.4],
+        [r, -1.0],
+        [r, 0.2],
+        [0.0, 0.2],
+    ];
+    let mut out = vec![lathe(cfg, &prof, 0.0, 0.0, 0.0, 24)];
+    out.extend([0.0, 90.0, 180.0, 270.0].into_iter().map(|a| {
+        turn(&upright(&star(cfg, 1.25 * s, 4, 0.4), -b * 0.86 - 0.4, 0.0), 0.0, 0.0, a).translate(0.0, 0.0, -4.2)
+    }));
+    union(&out)
+}
+
 /// Star lantern hanging from a scrolled bracket on a front face at (x, y); z = height of the bracket.
 pub fn lantern(cfg: &Cfg, x: f64, y: f64, z: f64, reach: f64, ang: f64, s: f64) -> Manifold {
     let r = cfg.pick(0.55, 0.7);
@@ -705,33 +729,7 @@ pub fn lantern(cfg: &Cfg, x: f64, y: f64, z: f64, reach: f64, ang: f64, s: f64) 
         wisp(cfg, &[v(0.0, 0.5, 0.0), v(0.0, -reach * 0.5, 0.35), v(0.0, yy - 0.3, 0.0)], r * 1.25, r, 10),
         bx(-1.1, 1.1, -0.6, 0.5, -4.4, 1.2),
     ];
-    let b = 1.75 * s;
-    out.push(lathe(
-        cfg,
-        &vec![
-            [0.0, -7.6],
-            [0.35, -7.6],
-            [b * 1.1, -5.9],
-            [b * 1.1, -5.5],
-            [b * 0.86, -5.2],
-            [b * 0.86, -3.2],
-            [b * 1.15, -2.9],
-            [b * 1.15, -2.5],
-            [b * 0.5, -1.4],
-            [r, -1.0],
-            [r, 0.2],
-            [0.0, 0.2],
-        ],
-        0.0,
-        yy,
-        0.0,
-        24,
-    ));
-    out.extend(
-        [0.0, 90.0, 180.0, 270.0]
-            .into_iter()
-            .map(|a| turn(&upright(&star(cfg, 1.25 * s, 4, 0.4), -b * 0.86 - 0.4, 0.0), 0.0, yy, a).translate(0.0, 0.0, -4.2)),
-    );
+    out.push(lantern_body(cfg, s).translate(0.0, yy, 0.0));
     union(&out).rotate(0.0, 0.0, ang).translate(x, y, z)
 }
 
@@ -886,6 +884,74 @@ pub fn globe(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64) -> Manifold {
 
 pub fn oct(x: f64, y: f64, a: f64, z0: f64, z1: f64, a2: Option<f64>) -> Manifold {
     cylinder(z1 - z0, a / C8, a2.unwrap_or(a) / C8, 8).rotate(0.0, 0.0, 22.5).translate(x, y, z0)
+}
+
+/// Candlestick with three candles, h high, its arms s long.
+pub fn candles(cfg: &Cfg, x: f64, y: f64, z: f64, h: f64, s: f64) -> Manifold {
+    let r = cfg.pick(0.55, 0.8);
+    let mut out = vec![
+        lathe(cfg, &[[0.0, -0.2], [1.3, -0.2], [0.6, 0.8], [0.6, h * 0.55], [0.0, h * 0.55]], x, y, z, 16),
+        bx(x - s - r, x + s + r, y - r, y + r, z + h * 0.5, z + h * 0.5 + 2.0 * r),
+    ];
+    for [q, e] in [[-s, 0.0], [0.0, 0.9], [s, 0.0]] {
+        out.extend([
+            cyl(x + q, y, z + h * 0.5, r, h * 0.42 + e, 14),
+            ball(cfg, x + q, y, z + h * 0.92 + e + 0.3, r, [1.0, 1.0, 1.5], 12),
+        ]);
+    }
+    union(&out)
+}
+
+/// Ridge on the wall heads of r (45-degree flanks) that locates the storey above; g: clearance of its groove.
+pub fn key_ridge(r: [f64; 4], z: f64, g: f64) -> Manifold {
+    let (w, h) = (0.45 + g, 0.8 + g);
+    let c = inset(r, T / 2.0);
+    let mut out = Vec::new();
+    for V3([a, b, ax]) in [v(c[0], c[1], 0.0), v(c[2], c[3], 1.0)] {
+        for q in if ax == 0.0 { c[2..].to_vec() } else { c[..2].to_vec() } {
+            // the middle of every wall only
+            let e = 0.38 * (b - a);
+            let (p, k0, k1) = ([a + e - g, b - e + g], a + e - g + h, b - e + g - h);
+            let pts = vec![
+                v(p[0], q - w, z - 0.05),
+                v(p[0], q + w, z - 0.05),
+                v(p[1], q - w, z - 0.05),
+                v(p[1], q + w, z - 0.05),
+                v(k0, q, z + h),
+                v(k1, q, z + h),
+            ];
+            out.push(hull_points(
+                &pts.iter().copied().map(|V3([x, y, k])| if ax == 0.0 { v(x, y, k) } else { v(y, x, k) }).collect::<Vec<_>>(),
+            ));
+        }
+    }
+    union(&out)
+}
+
+/// Winding stair round a post: treads whose undersides rise at 45 degrees from the post.
+pub fn spiral_stair(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64, start: f64, step: f64, rise: f64, hand: f64) -> Manifold {
+    let n = (((z1 - z0) / rise).round_ties_even() as i64).max(2);
+    let dz = (z1 - z0) / n as f64;
+    // each tread rests on the one below
+    let e = dz + 0.6;
+    let mut out = vec![cyl(x, y, z0 - 0.3, 1.5, z1 - z0 + 0.3, cfg.seg(24))];
+    for k in 0..n {
+        let a = start + hand * step * k as f64;
+        let zt = z0 + dz * (k + 1) as f64;
+        let mut p = Vec::new();
+        for b in [-step * 0.62, step * 0.62] {
+            let q = polar(0.0, 0.0, r, b);
+            p.extend([
+                up(q, zt),
+                up(q, (z0 - 0.3).max(zt - e)),
+                up(scale2(q, 0.1), zt),
+                up(scale2(q, 0.1), (z0 - 0.3).max(zt - e - r * 0.8)),
+            ]);
+        }
+        p.extend([up(polar(0.0, 0.0, r, 0.0), zt), up(polar(0.0, 0.0, r, 0.0), (z0 - 0.3).max(zt - e))]);
+        out.push(turn(&hull_points(&p), x, y, a));
+    }
+    union(&out)
 }
 
 /// Lift-off eight-sided spire for an octagonal room of outer apothem a (flat sides to the axes) and wall head z:

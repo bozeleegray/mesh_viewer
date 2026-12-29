@@ -798,10 +798,20 @@ from village.eth_homes import ETH_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_HOMES))
 
-# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505)
+# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505), Temple of Dreams (#1504)
 from village.eth_sacred import ETH_SACRED  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SACRED))
+
+# Ethereal Mist Village (#1496), batch 4: Dreamers' Inn (#1509)
+from village.eth_trade import ETH_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(ETH_TRADE))
+
+# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511)
+from village.eth_crafts import ETH_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(ETH_CRAFTS))
 
 # Ethereal Mist Village (#1496), batch 2: Stargazer's Spire (#1500), Silent Bell Tower (#1502), Wayfinder Beacon (#1503)
 from village.eth_spires import ETH_SPIRES  # noqa: E402
@@ -856,6 +866,13 @@ BUILDINGS.update(GOTHIC_STREETS)
 from village.gothic_outskirts import GOTHIC_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(GOTHIC_OUTSKIRTS)
+
+# Haunted Gothic Town (#141), batch 3: Graveyard Segments (#149); batch 4: Gallows Square (#150), Black Raven Inn (#151)
+from village.gothic_yard import GOTHIC_YARD  # noqa: E402
+from village.gothic_town import GOTHIC_TOWN  # noqa: E402
+
+BUILDINGS.update(GOTHIC_YARD)
+BUILDINGS.update(GOTHIC_TOWN)
 
 BUILDINGS.update(engraved(BUILDINGS))
 

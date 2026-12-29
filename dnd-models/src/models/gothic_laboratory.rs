@@ -9,7 +9,7 @@ use crate::kits::eth_house::buttress;
 use crate::kits::gothic::{
     Coffin, Roof, Wear, ZF, ZG, boarded, coffin, dead_ivy, doorway, fence, shut_shutters, stone_skin, storey, wet_plate, window,
 };
-use crate::kits::gothic_props::{Specimen, cable, inner, lightning_coil, operating_slab, remains, specimen, switchboard, tank};
+use crate::kits::gothic_trades::{Specimen, cable, inner, lightning_coil, operating_slab, remains, specimen, switchboard, tank};
 use crate::kits::infernal::cog;
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin_props::{barrel, plan, wooden_crate};

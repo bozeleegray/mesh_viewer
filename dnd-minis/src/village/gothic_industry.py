@@ -1,5 +1,5 @@
 """Haunted Gothic Town (#141): Plague Doctor's House (#152) of batch 4; batch 5: Mad Scholar's Laboratory (#153), Stopped
-Clock Tower (#154), Candle and Wax Works (#155). Shared parts of the set: kits::gothic, kits::gothic_props (dnd-models).
+Clock Tower (#154), Candle and Wax Works (#155). Shared parts of the set: kits::gothic, kits::gothic_trades (dnd-models).
 
 `gothic_apothecary` - 2x2 squares, three prints:
     ground - plate with wet cobbles, fumigation brazier at the open 30 mm doorway, herb bed; consulting room with the beaked

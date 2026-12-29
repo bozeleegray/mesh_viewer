@@ -2,15 +2,15 @@
 use crate::geom::{V3, linspace, v};
 use crate::kits::eth::{Drift, bank, curl, drift, mark, mist_plate, star, upright};
 use crate::kits::eth_house::{
-    C8, T8, ashlar, buttress, constellation, courses, crystal_row, door_leaf, doorway, fade, fade_gable, gable_hollow,
-    gable_roof, globe, lantern, length, oct, pale_hearth, rose, round_table, seat_cut, star_disc, star_finial, steps,
+    C8, T8, ashlar, buttress, candles, constellation, courses, crystal_row, door_leaf, doorway, fade, fade_gable, gable_hollow,
+    gable_roof, globe, key_ridge, lantern, length, oct, pale_hearth, rose, round_table, seat_cut, spiral_stair, star_disc, star_finial, steps,
     string_course, walls, window,
 };
 use crate::kits::eth_house::{Joints, tracery};
 use crate::kits::infernal::{inner, outer};
 use crate::kits::underdark::Area;
-use crate::kits::underdark::{PH, ball, bed, chest, crystal, filled, frustum, inset, lathe, polar, stool, turn, up};
-use crate::kits::village::{T, bx, cyl, diff, hull_points, minmax, scale2, union};
+use crate::kits::underdark::{PH, bed, chest, crystal, filled, frustum, inset, lathe, polar, stool, turn};
+use crate::kits::village::{T, bx, cyl, diff, hull_points, minmax, union};
 use crate::kits::village_walls::{floor_flags, pointed_shape};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -686,47 +686,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     filled(vec![("manor", ground), ("upper", &up ^ &lim), ("roof", &rf ^ &lim)])
 }
 
-fn candles(cfg: &Cfg, x: f64, y: f64, z: f64, h: f64, s: f64) -> Manifold {
-    let r = cfg.pick(0.55, 0.8);
-    let mut out = vec![
-        lathe(cfg, &[[0.0, -0.2], [1.3, -0.2], [0.6, 0.8], [0.6, h * 0.55], [0.0, h * 0.55]], x, y, z, 16),
-        bx(x - s - r, x + s + r, y - r, y + r, z + h * 0.5, z + h * 0.5 + 2.0 * r),
-    ];
-    for [q, e] in [[-s, 0.0], [0.0, 0.9], [s, 0.0]] {
-        out.extend([
-            cyl(x + q, y, z + h * 0.5, r, h * 0.42 + e, 14),
-            ball(cfg, x + q, y, z + h * 0.92 + e + 0.3, r, [1.0, 1.0, 1.5], 12),
-        ]);
-    }
-    union(&out)
-}
-
-/// Ridge on the wall heads of r (45-degree flanks) that locates the storey above; g: clearance of its groove.
-fn key_ridge(r: [f64; 4], z: f64, g: f64) -> Manifold {
-    let (w, h) = (0.45 + g, 0.8 + g);
-    let c = inset(r, T / 2.0);
-    let mut out = Vec::new();
-    for V3([a, b, ax]) in [v(c[0], c[1], 0.0), v(c[2], c[3], 1.0)] {
-        for q in if ax == 0.0 { c[2..].to_vec() } else { c[..2].to_vec() } {
-            // the middle of every wall only
-            let e = 0.38 * (b - a);
-            let (p, k0, k1) = ([a + e - g, b - e + g], a + e - g + h, b - e + g - h);
-            let pts = vec![
-                v(p[0], q - w, z - 0.05),
-                v(p[0], q + w, z - 0.05),
-                v(p[1], q - w, z - 0.05),
-                v(p[1], q + w, z - 0.05),
-                v(k0, q, z + h),
-                v(k1, q, z + h),
-            ];
-            out.push(hull_points(
-                &pts.iter().copied().map(|V3([x, y, k])| if ax == 0.0 { v(x, y, k) } else { v(y, x, k) }).collect::<Vec<_>>(),
-            ));
-        }
-    }
-    union(&out)
-}
-
 fn long_table(cfg: &Cfg, x: f64, y: f64, z: f64, w: f64, l: f64, h: f64) -> Manifold {
     let top = cfg.fdm_min(1.1, 1.3);
     let mut out = vec![bx(x - w / 2.0, x + w / 2.0, y - l / 2.0, y + l / 2.0, z + h - top, z + h)];
@@ -859,32 +818,6 @@ fn turret(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, a: f64) -> Manifold {
                 vec![oct(x, y, a + 0.5, z, z + 1.2, None)]
             });
         }
-    }
-    union(&out)
-}
-
-/// Winding stair round a post: treads whose undersides rise at 45 degrees from the post.
-fn spiral_stair(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64, start: f64, step: f64, rise: f64, hand: f64) -> Manifold {
-    let n = (((z1 - z0) / rise).round_ties_even() as i64).max(2);
-    let dz = (z1 - z0) / n as f64;
-    // each tread rests on the one below
-    let e = dz + 0.6;
-    let mut out = vec![cyl(x, y, z0 - 0.3, 1.5, z1 - z0 + 0.3, cfg.seg(24))];
-    for k in 0..n {
-        let a = start + hand * step * k as f64;
-        let zt = z0 + dz * (k + 1) as f64;
-        let mut p = Vec::new();
-        for b in [-step * 0.62, step * 0.62] {
-            let q = polar(0.0, 0.0, r, b);
-            p.extend([
-                up(q, zt),
-                up(q, (z0 - 0.3).max(zt - e)),
-                up(scale2(q, 0.1), zt),
-                up(scale2(q, 0.1), (z0 - 0.3).max(zt - e - r * 0.8)),
-            ]);
-        }
-        p.extend([up(polar(0.0, 0.0, r, 0.0), zt), up(polar(0.0, 0.0, r, 0.0), (z0 - 0.3).max(zt - e))]);
-        out.push(turn(&hull_points(&p), x, y, a));
     }
     union(&out)
 }

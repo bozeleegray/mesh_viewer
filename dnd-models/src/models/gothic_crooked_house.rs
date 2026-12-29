@@ -6,10 +6,9 @@
 use crate::geom::v;
 use crate::kits::capital::{bed, bookcase, chest, hearth, stool, table};
 use crate::kits::gothic::{
-    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, gate, shut_shutters, shutter,
+    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, floor_joints, floor_lip, gate, shut_shutters, shutter, stair,
     stone_skin, storey, timber_skin, wet_plate, window,
 };
-use crate::kits::gothic_props::{boards, closed_stair, lip};
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin_props::{barrel, wooden_crate};
 use crate::kits::underdark::filled;
@@ -41,8 +40,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         bx(HATCH1[0] - 0.5, 14.0, HATCH1[2] - 0.5, 19.0, Z1 - 5.0, Z1 + 1.0), // stair
         bx(-12.0, -2.0, 13.6, 19.0, Z1 - 5.0, Z1 + 1.0),                     // chimney breast
     ];
-    let first = &lean1.of(&first(cfg, rng)) + &lip(R0, Z1, &keep1);
-    let second = &lean2.of(&second(cfg, rng)) + &lean1.of(&lip(R1, Z2, &[]));
+    let first = &lean1.of(&first(cfg, rng)) + &floor_lip(R0, Z1, &keep1);
+    let second = &lean2.of(&second(cfg, rng)) + &lean1.of(&floor_lip(R1, Z2, &[]));
     let roof = Roof {
         r: R2,
         z: Z3,
@@ -96,7 +95,7 @@ fn ground(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(cobweb_table(cfg));
     parts.push(stool(cfg, -13.6, -5.4, ZF, 4.4));
     parts.push(cyl(-2.4, -5.0, ZF - 0.3, 1.5, 3.2, 16)); // stump for a seat
-    parts.push(closed_stair(cfg, [6.2, 12.8], [-8.0, 17.8, 17.8], [ZF, Z1 - 0.6], 11));
+    parts.push(steps(cfg));
     // yard: barrel and crates at the left wall, railing with a gate at the right, tree in the front corner
     parts.push(barrel(cfg, -22.4, 13.0, ZG - 0.2, 2.5, 7.0, false));
     parts.push(wooden_crate(cfg, -22.4, 19.0, ZG - 0.2, 8.0, 4.0));
@@ -124,6 +123,19 @@ fn cobweb_table(cfg: &Cfg) -> Manifold {
     ])
 }
 
+/// Solid stair along the right wall with a cupboard door in its side.
+fn steps(cfg: &Cfg) -> Manifold {
+    let (x0, y0, y1) = (6.2, -8.0, 17.8);
+    let body = stair(x0, 12.8, [y0, ZF], [y1, Z1 - 0.6], 11);
+    let g = cfg.pick(0.2, 0.32);
+    let mut cuts: Vec<Manifold> = [9.2, 11.4, 13.6].map(|y| bx(x0 - 1.0, x0 + 0.35, y - g, y + g, ZF + 0.6, ZF + 14.0)).to_vec();
+    let frame = &bx(x0 - 1.0, x0 + 0.4, 6.6, 16.2, ZF, ZF + 14.6) - &bx(x0 - 2.0, x0 + 1.0, 7.1, 15.7, 0.0, ZF + 14.1);
+    cuts.push(frame);
+    // boards of the stringer in front of it
+    cuts.extend([-4.6, -1.4, 1.8].map(|y| bx(x0 - 1.0, x0 + 0.35, y - g, y + g, ZF, ZF + (y - y0) * 1.2 - 1.6)));
+    union(&[diff(&body, &cuts), sphere(0.75, 14).translate(x0 - 0.1, 14.6, ZF + 7.0)])
+}
+
 fn first(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let zf = Z1 + 2.0;
     let front = [window(-8.0, zf + 5.0, 5.6, 13.0), window(7.6, zf + 5.0, 5.6, 13.0)];
@@ -146,7 +158,7 @@ fn first(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let rail = &bx(hx0 - 1.5, hx0, hy0 - 0.4, hy1, zf - 0.4, zf + 7.0)
         - &union(&[2.6, 5.2, 7.8, 10.4, 13.0].map(|y| bx(hx0 - 2.5, hx0 - 1.2, y - g, y + g, zf + 0.8, zf + 5.8)));
     let parts = vec![
-        diff(&shell, &[boards(cfg, R1, zf), bx(HATCH1[0], HATCH1[1], hy0, hy1, Z1 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R1, zf), bx(HATCH1[0], HATCH1[1], hy0, hy1, Z1 - 1.0, zf + 1.0)]),
         // one shutter hangs by its last hinge, one has lost its partner
         on(shutter(cfg, &front[0], -1.0, 0.0), "front"),
         on(shutter(cfg, &front[0], 1.0, 13.0), "front"),
@@ -182,7 +194,7 @@ fn second(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let [hx0, hx1, hy0, hy1] = HATCH2;
     let c = |x: f64| x + XC;
     union(&[
-        diff(&shell, &[boards(cfg, R2, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R2, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
         // coaming of the hatch
         &bx(hx0 - 0.9, hx1 + 0.9, hy0 - 0.9, hy1 + 0.9, zf - 0.4, zf + 0.8) - &bx(hx0, hx1, hy0, hy1, zf - 1.0, zf + 2.0),
         on(shut_shutters(cfg, &front[0]), "front"),

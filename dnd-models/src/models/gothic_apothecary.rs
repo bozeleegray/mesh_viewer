@@ -6,12 +6,10 @@
 use crate::geom::v;
 use crate::kits::capital::{bed, bookcase, chest, houses_jar, shelf, stool, table};
 use crate::kits::gothic::{
-    Lean, Roof, Wear, ZF, ZG, boarded, dead_ivy, doorway, fence, shut_shutters, shutter, stone_skin, storey, timber_skin,
-    wet_plate, window,
+    Lean, Roof, Wear, ZF, ZG, boarded, dead_ivy, doorway, fence, floor_joints, floor_lip, shut_shutters, shutter,
+    stone_skin, storey, timber_skin, wet_plate, window,
 };
-use crate::kits::gothic_props::{
-    boards, candle, closed_stair, coat_rack, curtain, fumigator, inner, leech_jar, lip, mask_stand, patient, still,
-};
+use crate::kits::gothic_trades::{candle, closed_stair, coat_rack, curtain, fumigator, inner, leech_jar, mask_stand, patient, still};
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin::tuft;
 use crate::kits::ruin_props::barrel;
@@ -36,7 +34,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let rng = &mut rng;
     let lean = Lean::new(-0.05, -0.02, Z1);
     let stair = bx(HATCH[0] - 0.6, 14.6, HATCH[2] - 0.5, 19.6, Z1 - 5.0, Z1 + 1.0);
-    let ward = &lean.of(&ward(cfg, rng)) + &lip(R0, Z1, &[stair]);
+    let ward = &lean.of(&ward(cfg, rng)) + &floor_lip(R0, Z1, &[stair]);
     let roof = Roof {
         r: R1,
         z: Z2,
@@ -176,7 +174,7 @@ fn ward(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     // curtains before the beds: the left one drawn, the right one pushed aside
     let (yc, zc) = (2.2, zf + 16.0);
     let mut parts = vec![
-        diff(&shell, &[boards(cfg, R1, zf), bx(hx0, hx1, hy0, hy1, Z1 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R1, zf), bx(hx0, hx1, hy0, hy1, Z1 - 1.0, zf + 1.0)]),
         on(shut_shutters(cfg, &left[0]), "left"),
         on(shutter(cfg, &left[1], -1.0, -10.0), "left"),
         on(shutter(cfg, &front[0], -1.0, 0.0), "front"),

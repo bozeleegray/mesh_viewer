@@ -7,9 +7,9 @@ use crate::geom::{V3, v};
 use crate::kits::capital::{FACES, chest, dogbone, shelf, stool, walk_socket};
 use crate::kits::eth_house::string_course;
 use crate::kits::gothic::{
-    Wear, ZF, ZG, cobweb, dead_ivy, doorway, gate, stone, stone_skin, storey, wet_plate, window,
+    Wear, ZF, ZG, cobweb, dead_ivy, doorway, floor_lip, gate, stone, stone_skin, storey, wet_plate, window,
 };
-use crate::kits::gothic_props::{inner, lip, raven, spouting_gargoyle};
+use crate::kits::gothic_trades::{inner, spouting_gargoyle, vane_raven};
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, rod, sphere, torus, union};
@@ -40,7 +40,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     base.extend([-1.0, 1.0].map(|s| stub(cfg, s)));
     // nothing stands over the edge of the squares
     let base = &union(&base) ^ &bx(-1.5 * G, 1.5 * G, -G / 2.0, G / 2.0, -1.0, 100.0);
-    let cap = &crown(cfg, BOOTH, -9.0) + &lip(BOOTH, ZP, &[]);
+    let cap = &crown(cfg, BOOTH, -9.0) + &floor_lip(BOOTH, ZP, &[]);
     filled(vec![("base", base), ("cap", cap), ("clip", dogbone(cfg, 2.0, -8.6, ZG + 0.6))])
 }
 
@@ -199,6 +199,6 @@ fn overthrow(cfg: &Cfg) -> Manifold {
     let moon = &cyl_y(m[0], m[2], 2.0, -1.1, 1.1, 28) - &cyl_y(m[0] + 0.9, m[2] + 0.4, 1.5, -2.0, -0.4, 24);
     parts.extend([moon, cyl_x(0.0, high.0 + 0.2, 1.1, xa - 0.6, xa + 1.2, 16), cyl_x(0.0, high.0 + 0.2, 1.1, xb - 1.2, xb + 0.6, 16)]);
     parts.push(sphere(1.1, 16).translate(b[0], b[1], b[2] + 0.4));
-    parts.push(raven(cfg).rotate(0.0, 0.0, 25.0).translate(b[0], b[1], b[2] + 1.6));
+    parts.push(vane_raven(cfg).rotate(0.0, 0.0, 25.0).translate(b[0], b[1], b[2] + 1.6));
     union(&parts)
 }

@@ -6,7 +6,9 @@
                        to the pole and draped over the stones; four lines of prayer flags from the
                        pole to stakes in the corners; an offering slab with two bowls and a horse
                        skull, a second horse skull on the cairn; a worn ring path round it.
-                       Pieces: base.
+                       Detail pass (#2439): a marmot walks the ring path with a stone for the cairn;
+                       a second one pulls a stone back out for the door of its burrow; a pup eats
+                       the grain in the right bowl. Pieces: base.
   steppe_shaman_tent   Sky Shaman's Tent (#182, 2x2): felt wall and door from the kit, set back to
                        leave room for two carved spirit posts (faces, ribbon ties, eagles with raised
                        wings) at the door; inside a smoke altar with a censer and a rising smoke

@@ -1,4 +1,4 @@
-"""Haunted Gothic Town (#141), batch 6: Iron Town Gate (#156). Shared parts of the set: kits::gothic, kits::gothic_props
+"""Haunted Gothic Town (#141), batch 6: Iron Town Gate (#156). Shared parts of the set: kits::gothic, kits::gothic_trades
 (dnd-models).
 
 `gothic_town_gate` - 3x1 squares, three prints:

@@ -6,9 +6,10 @@
 use crate::geom::v;
 use crate::kits::capital::{stool, table};
 use crate::kits::gothic::{
-    Roof, Wear, ZF, ZG, boarded, dead_ivy, doorway, fence, shut_shutters, shutter, storey, timber_skin, wet_plate, window,
+    Roof, Wear, ZF, ZG, boarded, dead_ivy, doorway, fence, floor_joints, shut_shutters, shutter, storey, timber_skin,
+    wet_plate, window,
 };
-use crate::kits::gothic_props::{Specimen, Wax, boards, candle, dipping_rack, specimen, wax_figure, wax_vat};
+use crate::kits::gothic_trades::{Specimen, Wax, candle, dipping_rack, specimen, wax_figure, wax_vat};
 use crate::kits::mountain::face_xf;
 use crate::kits::ruin_props::{barrel, plan, wooden_crate};
 use crate::kits::underdark::filled;
@@ -68,7 +69,7 @@ fn shop(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let shell = storey(cfg, R, [1.4, ZH, ZF], &ops, &wear, "timber", &timber_skin(cfg, 1.5, ZH), rng);
     let on = |m: Manifold, face: &str| face_xf(&m, face, R[0], R[1], R[2], R[3]);
     union(&[
-        diff(&shell, &[boards(cfg, R, ZF)]),
+        diff(&shell, &[floor_joints(cfg, R, ZF)]),
         bx(-17.4, -2.6, -16.6, -12.8, 1.2, ZG + 0.5),
         on(shut_shutters(cfg, &left[0]), "left"),
         on(shutter(cfg, &left[1], 1.0, 12.0), "left"),

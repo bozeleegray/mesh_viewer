@@ -60,6 +60,7 @@ pub mod goblin;
 pub mod gothic;
 pub mod gothic_outskirts;
 pub mod gothic_props;
+pub mod gothic_trades;
 pub mod grick;
 pub mod griffon;
 pub mod horse;

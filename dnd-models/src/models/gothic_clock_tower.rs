@@ -7,10 +7,10 @@ use crate::geom::v;
 use crate::kits::capital::{bell, chest, stool, table};
 use crate::kits::eth_house::{buttress, string_course};
 use crate::kits::gothic::{
-    Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, grave, shut_shutters, stone_skin, storey, wet_plate,
-    window,
+    Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, floor_joints, floor_lip, grave, shut_shutters,
+    stone_skin, storey, wet_plate, window,
 };
-use crate::kits::gothic_props::{all_round, boards, candle, closed_stair, dial, lip, raven, spire, spouting_gargoyle};
+use crate::kits::gothic_trades::{all_round, candle, closed_stair, dial, spire, spouting_gargoyle, vane_raven};
 use crate::kits::infernal::cog;
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin::crack;
@@ -36,8 +36,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(154);
     let rng = &mut rng;
     let stair = bx(HATCH1[0] - 0.6, 14.6, HATCH1[2] - 0.5, 14.6, Z1 - 5.0, Z1 + 1.0);
-    let clock = &clock(cfg, rng) + &lip(R, Z1, &[stair]);
-    let belfry = &belfry(cfg, rng) + &lip(R, Z2, &[]);
+    let clock = &clock(cfg, rng) + &floor_lip(R, Z1, &[stair]);
+    let belfry = &belfry(cfg, rng) + &floor_lip(R, Z2, &[]);
     filled(vec![("base", base(cfg, rng)), ("clock", clock), ("belfry", belfry), ("spire", spire(cfg, A, Z3, 40.0, 1.4, 2.6, rng))])
 }
 
@@ -93,7 +93,7 @@ fn clock(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let rail = &bx(hx0 - 1.5, hx0, hy0 - 0.4, hy1, zf - 0.4, zf + 7.0)
         - &union(&[2.2, 4.4, 6.6, 8.6].map(|d| bx(hx0 - 2.5, hx0 - 1.2, hy0 + d - g, hy0 + d + g, zf + 0.8, zf + 5.8)));
     union(&[
-        diff(&shell, &[boards(cfg, R, zf), bx(hx0, hx1, hy0, hy1, Z1 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R, zf), bx(hx0, hx1, hy0, hy1, Z1 - 1.0, zf + 1.0)]),
         string_course(R, Z1 + 1.9, 1.3, 2.0),
         all_round(A, &dial(cfg, 0.0, ZD, 9.4)),
         rail,
@@ -157,7 +157,7 @@ fn belfry(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let r = cfg.pick(0.5, 0.65);
     let cracked = crack(cfg, &[[0.6, 0.0], [-0.3, -1.4], [0.7, -3.0], [0.0, -5.0]], 0.0, 1.2).translate(0.4, -4.4, zb - 4.8);
     let mut parts = vec![
-        diff(&shell, &[boards(cfg, R, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
         string_course(R, Z2 + 1.9, 1.3, 2.0),
         all_round(A, &sill),
         // coaming of the hatch
@@ -167,8 +167,8 @@ fn belfry(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         &bell(cfg, 0.0, 0.0, zb + 0.1, 5.6, 9.0) - &cracked,
         cyl(0.0, 0.0, zb - 11.2, 0.8, 4.0, 14),
         sphere(1.3, 16).translate(0.0, 0.0, zb - 11.2),
-        raven(cfg).rotate(0.0, 0.0, 60.0).translate(4.0, -15.0, zf + 4.0),
-        raven(cfg).rotate(0.0, 0.0, 200.0).translate(8.0, 0.0, zb + 3.0),
+        vane_raven(cfg).rotate(0.0, 0.0, 60.0).translate(4.0, -15.0, zf + 4.0),
+        vane_raven(cfg).rotate(0.0, 0.0, 200.0).translate(8.0, 0.0, zb + 3.0),
         // what is left of the bell rope
         chain(&[v(-9.0, 0.0, zb + 0.4), v(-9.2, 0.3, zb - 6.0), v(-8.7, 0.0, zb - 11.0)], &[r, r, r + 0.3], 10),
     ];
