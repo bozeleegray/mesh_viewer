@@ -508,6 +508,7 @@ HP = {
     "giant_elk": "HP 42",
     "deer": "HP 4",
     "giant_boar": "HP 42",
+    "goat": "HP 4",
     "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2
