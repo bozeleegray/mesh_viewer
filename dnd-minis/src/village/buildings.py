@@ -816,6 +816,11 @@ BUILDINGS.update(WAR_HALLS)
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
+# Haunted Gothic Town (#141), batch 1: Crooked House (#142), Shuttered Row Houses (#143), Undertaker's Shop (#144)
+from village.gothic_homes import GOTHIC_HOMES  # noqa: E402
+
+BUILDINGS.update(GOTHIC_HOMES)
+
 BUILDINGS.update(engraved(BUILDINGS))
 
 
