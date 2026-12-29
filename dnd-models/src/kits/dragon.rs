@@ -23,14 +23,15 @@ pub struct Skull {
 }
 
 /// Skull, jaws, teeth and forked tongue that all dragon heads share, without horns and frills. c: cranium center;
-/// r0: local-to-world rotation (local -Y forward, +Z up).
-pub fn skull(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> Skull {
-    let p = |q: V3| c + r0 * q;
-    let e = |q: V3, rad: V3, rr: M3| Ellipsoid(p(q), rad, r0 * rr);
+/// r0: local-to-world rotation (local -Y forward, +Z up). shape: stretch along the head's own axes, 1 for a dragon.
+pub fn skull(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64, shape: V3) -> Skull {
+    let wide = |q: V3| q.zip(shape, |a, b| a * b);
+    let p = |q: V3| c + r0 * wide(q);
+    let e = |q: V3, rad: V3, rr: M3| Ellipsoid(p(q), wide(rad), r0 * rr);
     let hinge = v(0.0, 1.0, -1.15);
     let rj = rot(jaw_open, 0.0, 0.0);
     let jj = |q: V3| p(hinge + rj * (q - hinge));
-    let ej = |q: V3, rad: V3| Ellipsoid(jj(q), rad, r0 * rj);
+    let ej = |q: V3, rad: V3| Ellipsoid(jj(q), wide(rad), r0 * rj);
     let rf = |r: f64| cfg.r_feature(r);
     let (mut body, mut det) = (Vec::new(), Vec::new());
     body.push(add(e(v(0.0, 0.6, 0.25), v(2.25, 2.55, 1.95), M3::ID), 0.0)); // cranium
@@ -90,9 +91,9 @@ pub fn skull(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> Skull {
     Skull { body, det, marks }
 }
 
-/// The curve of each main horn: root, control point, tip.
-pub fn horns(c: V3, r0: M3) -> [[V3; 3]; 2] {
-    [-1.0, 1.0].map(|sx| [v(sx * 1.15, 1.3, 1.45), v(sx * 1.8, 4.1, 2.4), v(sx * 2.2, 7.0, 1.4)].map(|q| c + r0 * q))
+/// The curve of each main horn: root, control point, tip. shape: as for the `skull`.
+pub fn horns(c: V3, r0: M3, shape: V3) -> [[V3; 3]; 2] {
+    [-1.0, 1.0].map(|sx| [v(sx * 1.15, 1.3, 1.45), v(sx * 1.8, 4.1, 2.4), v(sx * 2.2, 7.0, 1.4)].map(|q| c + r0 * q.zip(shape, |a, b| a * b)))
 }
 
 /// What a head may do without.
@@ -102,24 +103,28 @@ pub struct Trim {
     pub chin: bool,
     /// Growth rings cut across the horns.
     pub rings: bool,
+    /// The rays of the fan frill.
+    pub rays: bool,
+    /// Stretch of the head along its own axes (x across, y along, z up).
+    pub shape: V3,
 }
 
 /// Head of the green dragon: swept horns, cheek horns, fan frills, chin frill and a crest of spikes.
 pub fn head(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64) -> Skull {
-    head_with(cfg, c, r0, jaw_open, Trim { fins: true, chin: true, rings: true })
+    head_with(cfg, c, r0, jaw_open, Trim { fins: true, chin: true, rings: true, rays: true, shape: V3::splat(1.0) })
 }
 
 pub fn head_with(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64, trim: Trim) -> Skull {
-    let mut s = skull(cfg, c, r0, jaw_open);
+    let mut s = skull(cfg, c, r0, jaw_open, trim.shape);
     let det = &mut s.det;
-    let p = |q: V3| c + r0 * q;
+    let p = |q: V3| c + r0 * q.zip(trim.shape, |a, b| a * b);
     let hinge = v(0.0, 1.0, -1.15);
     let rj = rot(jaw_open, 0.0, 0.0);
     let jj = |q: V3| p(hinge + rj * (q - hinge));
     let rf = |r: f64| cfg.r_feature(r);
     let t_fin = cfg.pick(0.7, 1.1);
     // main horns: swept back from the top of the skull, with growth rings
-    for (sx, [b0, b1, b2]) in [-1.0, 1.0].into_iter().zip(horns(c, r0)) {
+    for (sx, [b0, b1, b2]) in [-1.0, 1.0].into_iter().zip(horns(c, r0, trim.shape)) {
         let at = |t: f64| b0 * (1.0 - t).powi(2) + b1 * (2.0 * (1.0 - t) * t) + b2 * (t * t);
         det.extend(bezier_tube(b0, b1, b2, 0.82, cfg.tip(0.14), 14, 0.3));
         for t in [0.18, 0.32, 0.46, 0.6].into_iter().filter(|_| trim.rings) {
@@ -141,7 +146,9 @@ pub fn head_with(cfg: &Cfg, c: V3, r0: M3, jaw_open: f64, trim: Trim) -> Skull {
                 det.push(add(FlatCone::new(a, b, 0.75, rf(0.22), t_fin, r0 * v(0.0, -dz, dy)).rounded(0.3 * t_fin), 0.2));
             }
             // fin ray
-            det.push(add(Cone(a, b, rf(0.3), cfg.tip(0.12)), 0.08));
+            if trim.rays {
+                det.push(add(Cone(a, b, rf(0.3), cfg.tip(0.12)), 0.08));
+            }
         }
     }
     // chin frill: a keel of short fins under the lower jaw
