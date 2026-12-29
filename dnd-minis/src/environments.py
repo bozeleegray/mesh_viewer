@@ -202,6 +202,7 @@ ENVIRONMENTS = {
     "tiger": ("srd", ["forest", "grassland", "jungle"]),
     "scorpion": ("srd", ["desert", "grassland"]),
     "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
+    "venomous_snake": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp", "urban"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),
     "giant_spider": ("srd", ["caves", "feywild", "forest", "jungle", "ruins", "shadowfell", "swamp",

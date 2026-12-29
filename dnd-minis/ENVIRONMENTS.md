@@ -409,6 +409,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -663,6 +664,7 @@ Figures tagged `any` are listed once, at the end.
 | Unicorn | `unicorn` | monster | L | srd |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Wendigo | `wendigo` | monster | M | repo |
@@ -821,6 +823,7 @@ Figures tagged `any` are listed once, at the end.
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
 | Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Warhorse | `warhorse` | monster | L | repo |
@@ -961,6 +964,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Warhorse | `warhorse` | monster | L | repo |
 | Werebear | `werebear` | monster | M | srd |
@@ -1059,6 +1063,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Unicorn | `unicorn` | monster | L | srd |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -1486,6 +1491,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -1651,6 +1657,7 @@ Figures tagged `any` are listed once, at the end.
 | Treant | `treant` | monster | L | srd |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Vodyanoy | `vodyanoy` | monster | M | repo |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -2052,6 +2059,7 @@ Figures tagged `any` are listed once, at the end.
 | Uwan | `uwan` | monster | M | repo |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |

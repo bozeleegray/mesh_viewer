@@ -647,6 +647,7 @@ HP = {
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
     "flying_snake": "HP 5",
+    "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
