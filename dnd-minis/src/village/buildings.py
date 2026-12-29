@@ -828,6 +828,16 @@ from village.war_halls import WAR_HALLS  # noqa: E402
 
 BUILDINGS.update(WAR_HALLS)
 
+# Goblinoid War Camp (#189), batch 4: Siege Workshop (#200), Grog Pit (#201)
+from village.war_industry import WAR_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(WAR_INDUSTRY)
+
+# Goblinoid War Camp (#189), batch 5: Prisoner Cages (#202)
+from village.war_prisoners import WAR_PRISONERS  # noqa: E402
+
+BUILDINGS.update(WAR_PRISONERS)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
