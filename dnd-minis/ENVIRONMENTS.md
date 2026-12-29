@@ -100,6 +100,7 @@ Figures tagged `any` are listed once, at the end.
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
 | Berserker | `berserker` | npc | M | assigned |
+| Berserker Commander | `berserker_commander` | npc | M | assigned |
 | Bone Carver | `bone_carver` | npc | M | assigned |
 | Fish Smoker | `fish_smoker` | npc | M | assigned |
 | Fur Trader | `fur_trader` | npc | M | assigned |
@@ -121,10 +122,12 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Couatl | `couatl` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
+| Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Gibbering Mouther | `gibbering_mouther` | monster | M | srd |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
+| Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Modron Duodrone | `modron_duodrone` | monster | M | assigned |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
 | Modron Pentadrone | `modron_pentadrone` | monster | L | assigned |
@@ -133,6 +136,7 @@ Figures tagged `any` are listed once, at the end.
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Planetar | `planetar` | monster | L | srd |
+| Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
@@ -490,6 +494,7 @@ Figures tagged `any` are listed once, at the end.
 | Displacer Beast | `displacer_beast` | monster | L | repo |
 | Drider | `drider` | monster | L | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
+| Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
@@ -503,6 +508,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
+| Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Leprechaun | `leprechaun` | monster | S | repo |
@@ -515,6 +521,7 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
+| Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Sea Hag | `sea_hag` | monster | M | srd |
@@ -597,6 +604,7 @@ Figures tagged `any` are listed once, at the end.
 | Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
+| Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Frog | `frog` | monster | S | assigned |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -640,6 +648,7 @@ Figures tagged `any` are listed once, at the end.
 | Hoko | `hoko` | monster | M | repo |
 | Hulder | `hulder` | monster | M | repo |
 | Humbaba | `humbaba` | monster | L | repo |
+| Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
 | Kapre | `kapre` | monster | L | repo |
@@ -684,6 +693,7 @@ Figures tagged `any` are listed once, at the end.
 | Revenant | `revenant` | monster | M | assigned |
 | Rusalka | `rusalka` | monster | M | repo |
 | Saci | `saci` | monster | S | repo |
+| Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
 | Satori | `satori` | monster | M | repo |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
@@ -740,6 +750,7 @@ Figures tagged `any` are listed once, at the end.
 | Basket Weaver | `basket_weaver` | npc | M | assigned |
 | Beekeeper | `beekeeper` | npc | S | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Berserker Commander | `berserker_commander` | npc | M | assigned |
 | Bowyer | `bowyer` | npc | M | assigned |
 | Council Speaker | `council_speaker` | npc | M | assigned |
 | Elk Groom | `elk_groom` | npc | M | assigned |
@@ -805,6 +816,7 @@ Figures tagged `any` are listed once, at the end.
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
+| Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Gashadokuro | `gashadokuro` | monster | L | repo |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -873,6 +885,7 @@ Figures tagged `any` are listed once, at the end.
 | Roc | `roc` | monster | L | srd |
 | Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
+| Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
 | Scarecrow | `scarecrow` | monster | M | repo |
 | Scorpion | `scorpion` | monster | S | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
@@ -1122,6 +1135,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Kapre | `kapre` | monster | L | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -1373,6 +1387,7 @@ Figures tagged `any` are listed once, at the end.
 | Armorer | `armorer` | npc | M | assigned |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
 | Berserker | `berserker` | npc | M | assigned |
+| Berserker Commander | `berserker_commander` | npc | M | assigned |
 | Gem Cutter | `gem_cutter` | npc | S | assigned |
 | Goatherd | `goatherd` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
@@ -2215,6 +2230,8 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
 | Ball Player | `ball_player` | npc | M | assigned |
+| Bandit Crime Lord | `bandit_crime_lord` | npc | M | assigned |
+| Bandit Deceiver | `bandit_deceiver` | npc | M | assigned |
 | Banker | `banker` | npc | M | assigned |
 | Bath Attendant | `bath_attendant` | npc | M | assigned |
 | Beggar | `beggar` | npc | M | assigned |
