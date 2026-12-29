@@ -35,6 +35,7 @@ pub mod dino;
 pub mod dragon;
 pub mod dragon_heads;
 pub mod dragon_lairs;
+pub mod dragon_peaks;
 pub mod drow_folk;
 pub mod dwarf;
 pub mod elemental;
