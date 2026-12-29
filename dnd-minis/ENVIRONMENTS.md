@@ -1888,6 +1888,7 @@ Figures tagged `any` are listed once, at the end.
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
+| Lizard Handler | `lizard_handler` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 
@@ -2085,6 +2086,7 @@ Figures tagged `any` are listed once, at the end.
 | Knight | `knight` | npc | M | assigned |
 | Lamplighter | `lamplighter` | npc | M | assigned |
 | Librarian | `librarian` | npc | M | assigned |
+| Lizard Handler | `lizard_handler` | npc | S | assigned |
 | Magistrate | `magistrate` | npc | M | assigned |
 | Master Confectioner | `candy_confectioner` | npc | M | assigned |
 | Mayor | `mayor` | npc | M | assigned |
