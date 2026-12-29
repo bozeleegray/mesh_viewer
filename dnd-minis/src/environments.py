@@ -214,6 +214,7 @@ ENVIRONMENTS = {
     "tiger": ("srd", ["forest", "grassland", "jungle"]),
     "scorpion": ("srd", ["desert", "grassland"]),
     "spider": ("assigned", ["forest", "ruins", "underdark", "urban"]),
+    "giant_vulture": ("assigned", ["desert", "grassland", "hills"]),
     "blood_hawk": ("assigned", ["arctic", "coast", "forest", "grassland", "hills", "mountain"]),
     "mule": ("assigned", ["grassland", "hills", "mountain", "urban"]),
     "camel": ("assigned", ["desert", "urban"]),
