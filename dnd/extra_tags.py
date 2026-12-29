@@ -25,6 +25,8 @@ SRD = {
     "young_red_dragon": "hills mountain",
     "young_blue_dragon": "coast desert",
     "young_black_dragon": "swamp",
+    "adult_black_dragon": "swamp",
+    "ancient_black_dragon": "swamp",
     "young_white_dragon": "arctic",
     "young_brass_dragon": "any desert",
     "young_bronze_dragon": "coast desert",
