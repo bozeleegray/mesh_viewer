@@ -810,6 +810,7 @@ Figures tagged `any` are listed once, at the end.
 | Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
+| Mule | `mule` | monster | M | assigned |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
 | Ogre | `ogre` | monster | L | srd |
@@ -958,6 +959,7 @@ Figures tagged `any` are listed once, at the end.
 | Lion | `lion` | monster | L | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
+| Mule | `mule` | monster | M | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oilliphéist | `oillipheist` | monster | L | repo |
@@ -1233,6 +1235,7 @@ Figures tagged `any` are listed once, at the end.
 | Magmin | `magmin` | monster | S | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Medusa | `medusa` | monster | M | srd |
+| Mule | `mule` | monster | M | assigned |
 | Nekomata | `nekomata` | monster | M | repo |
 | Nian | `nian` | monster | L | repo |
 | Nue | `nue` | monster | M | repo |
@@ -2049,6 +2052,7 @@ Figures tagged `any` are listed once, at the end.
 | Mokumokuren | `mokumokuren` | monster | M | repo |
 | Mothman | `mothman` | monster | L | repo |
 | Mujina | `mujina` | monster | S | repo |
+| Mule | `mule` | monster | M | assigned |
 | Mušḫuššu | `mushhushshu` | monster | L | repo |
 | Namahage | `namahage` | monster | M | repo |
 | Nian | `nian` | monster | L | repo |
