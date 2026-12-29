@@ -245,6 +245,63 @@
 "vulnerability": []
 },
 {
+"ac": 12,
+"cr": 1,
+"deals": [
+"piercing",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 52,
+"immunity": [],
+"name": "Ogrillon Ogre",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 4,
+"deals": [
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 45,
+"immunity": [
+"poison"
+],
+"name": "Swarm of Dretches",
+"resistance": [
+"bludgeoning",
+"cold",
+"fire",
+"lightning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 12,
+"cr": 3,
+"deals": [
+"poison"
+],
+"edition": "Monster Manual 2024",
+"hp": 45,
+"immunity": [
+"fire",
+"poison"
+],
+"name": "Swarm of Lemures",
+"resistance": [
+"bludgeoning",
+"cold",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
 "ac": 14,
 "cr": 6,
 "deals": [
@@ -306,5 +363,5 @@
 "vulnerability": []
 }
 ],
-"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014, or 2024 where the edition says so) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1). Cyclops Sentry, Merfolk Wavebender and Psychic Gray Ooze: Monster Manual (2024), as listed on aidedd.org. Normal Squirrel (edition Homebrew) is a joke of this repository, not from any book: hit points, armor class, challenge rating and bite of the SRD 5.1 Weasel, the immunities and resistances made up."
+"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014, or 2024 where the edition says so) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1). Cyclops Sentry, Ogrillon Ogre, Swarm of Dretches, Swarm of Lemures, Merfolk Wavebender and Psychic Gray Ooze: Monster Manual (2024), as listed on aidedd.org. Normal Squirrel (edition Homebrew) is a joke of this repository, not from any book: hit points, armor class, challenge rating and bite of the SRD 5.1 Weasel, the immunities and resistances made up."
 }
