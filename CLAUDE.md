@@ -15,7 +15,10 @@ Rust desktop viewer (`src/`), a catalog of D&D figures and buildings (`dnd-minis
 - **Shared parts** go in `dnd-models/src/kits/`. If a helper exists only in Python, port what you need of it. Do not
   create a second crate or call Python from Rust.
 - Each model keeps a short Python file (description, `META`, `TAGS`, a `build()` that calls `rustmodel`). The roster,
-  tags, engraving and validation still run in Python, and so do the battle maps.
+  tags and battle maps are still in Python.
+- **Engraving and validation exist twice:** in Python for `build_detail.py` and the other build programs, and in Rust
+  (`dnd-models/src/label.rs`, `check.rs`, `finish.rs`) for the files Mesh Viewer creates. Change both. The HP table in
+  `detailkit/engrave.py` serves both.
 - Do not commit pictures of Rust models: Mesh Viewer draws them. Porting a model deletes its pictures in
   `dnd-minis/previews/`.
 

@@ -7,3 +7,4 @@ description = "D&D figures and buildings modeled in Rust (signed-distance fields
 [dependencies]
 manifold-csg = "0.5"   # solid booleans; compiles the Manifold C++ library: needs git, cmake and a C++ compiler
 rayon = "1"
+ttf-parser = "0.25"   # letters of the text under the bases

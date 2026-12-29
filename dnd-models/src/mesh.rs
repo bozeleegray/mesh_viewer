@@ -155,37 +155,18 @@ pub fn no_specks(m: &Manifold, n: usize) -> Result<Manifold> {
     shells(m, |triangles, _| triangles >= n)
 }
 
+/// Volumes (mm3) of the sealed cavities in m. They count as part of the body around them, and resin inside one cannot drain.
+pub fn voids(m: &Manifold) -> Vec<f64> {
+    let s = Shells::of(m);
+    let volumes = s.size.iter().map(|&(_, volume)| volume);
+    volumes.filter(|v| *v < 0.0).map(|v| -v).collect()
+}
+
 /// The closed shells of the surface that `keep` wants, by their number of triangles and the volume they enclose.
 fn shells(m: &Manifold, keep: impl Fn(usize, f64) -> bool) -> Result<Manifold> {
-    let (props, np, tris) = m.to_mesh_f32();
-    let verts: Vec<f32> = props.chunks(np).flat_map(|v| v[..3].iter().copied()).collect();
-    let mut shell: Vec<usize> = (0..verts.len() / 3).collect();
-    fn root(shell: &mut [usize], mut i: usize) -> usize {
-        while shell[i] != i {
-            shell[i] = shell[shell[i]];
-            i = shell[i];
-        }
-        i
-    }
-    for t in tris.chunks(3) {
-        let a = root(&mut shell, t[0] as usize);
-        for &c in &t[1..] {
-            let b = root(&mut shell, c as usize);
-            shell[b] = a;
-        }
-    }
-    let p = |i: u32| V3([0, 1, 2].map(|k| verts[3 * i as usize + k] as f64));
-    let mut size = vec![(0, 0.0); shell.len()];
-    for t in tris.chunks(3) {
-        let s = &mut size[root(&mut shell, t[0] as usize)];
-        s.0 += 1;
-        s.1 += p(t[0]).dot(p(t[1]).cross(p(t[2]))) / 6.0;
-    }
-    let (mut index, mut kept) = (vec![u32::MAX; shell.len()], (Vec::new(), Vec::new()));
-    for t in tris.chunks(3).filter(|t| {
-        let (triangles, volume) = size[root(&mut shell, t[0] as usize)];
-        keep(triangles, volume)
-    }) {
+    let Shells { verts, tris, shell, size } = Shells::of(m);
+    let (mut index, mut kept) = (vec![u32::MAX; verts.len() / 3], (Vec::new(), Vec::new()));
+    for (t, _) in tris.chunks(3).zip(&shell).filter(|(_, &s)| keep(size[s].0, size[s].1)) {
         for &c in t {
             let i = c as usize;
             if index[i] == u32::MAX {
@@ -196,6 +177,51 @@ fn shells(m: &Manifold, keep: impl Fn(usize, f64) -> bool) -> Result<Manifold> {
         }
     }
     Ok(Manifold::from_mesh_f32(&kept.0, 3, &kept.1)?)
+}
+
+/// A mesh and the connected surfaces it consists of.
+struct Shells {
+    verts: Vec<f32>,
+    tris: Vec<u32>,
+    /// The surface of each triangle.
+    shell: Vec<usize>,
+    /// Triangles and enclosed volume of each surface; (0, 0) where a number stands for none.
+    size: Vec<(usize, f64)>,
+}
+
+impl Shells {
+    fn of(m: &Manifold) -> Shells {
+        let (props, np, tris) = m.to_mesh_f32();
+        let verts: Vec<f32> = props.chunks(np).flat_map(|v| v[..3].iter().copied()).collect();
+        let mut parent: Vec<usize> = (0..verts.len() / 3).collect();
+        fn root(parent: &mut [usize], mut i: usize) -> usize {
+            while parent[i] != i {
+                parent[i] = parent[parent[i]];
+                i = parent[i];
+            }
+            i
+        }
+        for t in tris.chunks(3) {
+            let a = root(&mut parent, t[0] as usize);
+            for &c in &t[1..] {
+                let b = root(&mut parent, c as usize);
+                parent[b] = a;
+            }
+        }
+        // volumes from the middle of the piece, so that a small cavity far from the origin keeps its digits
+        let n = (verts.len() / 3).max(1) as f64;
+        let mid = V3([0, 1, 2].map(|k| verts.iter().skip(k).step_by(3).map(|&x| f64::from(x)).sum::<f64>() / n));
+        let p = |i: u32| V3([0, 1, 2].map(|k| f64::from(verts[3 * i as usize + k]))) - mid;
+        let mut size = vec![(0, 0.0); parent.len()];
+        let shell = tris.chunks(3).map(|t| {
+            let r = root(&mut parent, t[0] as usize);
+            size[r].0 += 1;
+            size[r].1 += p(t[0]).dot(p(t[1]).cross(p(t[2]))) / 6.0;
+            r
+        });
+        let shell = shell.collect();
+        Shells { verts, tris, shell, size }
+    }
 }
 
 /// Mesh file for `rustmodel.py`, little-endian. For each piece: length of its name (u32) and name, vertex and triangle

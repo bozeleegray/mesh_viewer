@@ -12,6 +12,7 @@ mod app;
 mod catalog;
 mod catalog_ui;
 mod engine;
+mod figtags;
 mod figure_view;
 mod figures;
 mod import;
@@ -61,9 +62,12 @@ fn window_icon_loads() {
 }
 
 fn main() {
-    // The D&D Python programs call back for figures modeled in Rust (engine.rs sets DND_MODELS).
+    // The export runs this program for figures modeled in Rust, and so do the D&D Python programs (engine.rs).
     if std::env::args_os().nth(1).is_some_and(|a| a == "--dnd-model") {
-        std::process::exit(dnd_models::run(std::env::args().skip(2)));
+        // The main thread of Windows has too small a stack for some models.
+        let run = || dnd_models::run(std::env::args().skip(2));
+        let done = std::thread::Builder::new().stack_size(figures::STACK).spawn(run).ok().and_then(|t| t.join().ok());
+        std::process::exit(done.unwrap_or(1));
     }
     let arg = std::env::args_os().nth(1).map(PathBuf::from);
 

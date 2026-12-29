@@ -2,7 +2,8 @@
 
 Signed-distance modeling kernel and the models built with it. The Python programs in `dnd-minis/` call it through
 `dnd-minis/src/detailkit/rustmodel.py`, then engrave, validate and tag the result as before. Mesh Viewer contains
-this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`), and the Python
+this crate: it draws the catalog pictures and the 3D view of these models itself (`src/figures.rs`) and creates their STL files
+without Python, and the Python
 programs run it as `mesh_viewer --dnd-model`, so its users need no Rust.
 
 Building needs git, cmake and a C++ compiler besides Rust 1.85: [`manifold-csg`](https://crates.io/crates/manifold-csg)
@@ -10,6 +11,11 @@ compiles the Manifold library.
 
     cargo run --release -p dnd-models -- list
     cargo run --release -p dnd-models -- build KEY [--draft] [--fdm] --out FILE
+    cargo run --release -p dnd-models -- export wolf --name Wolf --base 25 --size M --out FOLDER
+    cargo run --release -p dnd-models -- export jp_gate --name "Shrine Gate" --grid 2x1 --out FOLDER
+
+`build` writes the bare mesh for `rustmodel.py`. `export` writes the STL files to print: text under the base, repairs and
+checks as in `build_detail.py` and the other build programs. Its options are at the top of `src/finish.rs`.
 
 | Path | Content |
 |---|---|
@@ -20,6 +26,9 @@ compiles the Manifold library.
 | `src/bases.rs` | beveled and textured bases |
 | `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) scaled to its base and put on it, as `catalog.py` does; Mesh Viewer draws these |
 | `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
+| `src/label.rs` | the text under a base, the key under a building (`detailkit/engrave.py`, `village/vkit_terrain.py`); the HP table is read from `engrave.py` when the program is compiled |
+| `src/check.rs` | checks before printing, welding of contacts (`detailkit/validate.py`, `village/vkit.py`, `build_village.py`) |
+| `src/finish.rs` | `export`: from a model to its STL files. Lists the buildings that Python gives a fixed key place, `loose` or `on_pins` |
 | `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
 
 ## Add a model

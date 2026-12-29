@@ -3,13 +3,18 @@
 //! ```text
 //! cargo run --release -p dnd-models -- list
 //! cargo run --release -p dnd-models -- build KEY [--draft] [--fdm] --out FILE
+//! cargo run --release -p dnd-models -- export KEY ... --out FOLDER      (finish.rs)
 //! ```
 //!
-//! The Python programs in dnd-minis/ call this through `detailkit/rustmodel.py`; Mesh Viewer runs it as `--dnd-model`.
+//! `build` is for the Python programs in dnd-minis/, which call it through `detailkit/rustmodel.py`; `export` writes the
+//! STL files that Mesh Viewer creates. Mesh Viewer runs both as `--dnd-model`.
 pub mod bases;
+pub mod check;
+pub mod finish;
 pub mod geom;
 pub mod heroes;
 pub mod kits;
+pub mod label;
 pub mod mesh;
 pub mod noise;
 pub mod rng;
@@ -131,7 +136,7 @@ pub fn build(key: &str, cfg: &Cfg) -> Result<Built> {
 /// The command line. Returns the exit code.
 pub fn run(args: impl Iterator<Item = String>) -> i32 {
     match command(args.collect()) {
-        Ok(()) => 0,
+        Ok(code) => code,
         Err(e) => {
             eprintln!("dnd-models: {e}");
             1
@@ -139,19 +144,21 @@ pub fn run(args: impl Iterator<Item = String>) -> i32 {
     }
 }
 
-fn command(args: Vec<String>) -> Result<()> {
-    const USAGE: &str = "usage: list | build KEY [--draft] [--fdm] --out FILE";
+fn command(args: Vec<String>) -> Result<i32> {
+    const USAGE: &str = "usage: list | build KEY [--draft] [--fdm] --out FILE | export KEY ... --out FOLDER";
     let mut it = args.into_iter();
     match it.next().as_deref() {
         Some("list") => {
             models::MODELS.iter().for_each(|(k, _)| println!("{k}"));
             heroes::keys().for_each(|k| println!("{k}"));
-            Ok(())
+            Ok(0)
+        }
+        Some("export") => {
+            no_cloud()?;
+            finish::command(it)
         }
         Some("build") => {
-            if std::env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
-                return Err("models are not built in Claude cloud sessions; see \"No builds in the cloud\" in CLAUDE.md".into());
-            }
+            no_cloud()?;
             let (mut key, mut out, mut cfg) = (None, None, Cfg::default());
             while let Some(a) = it.next() {
                 match a.as_str() {
@@ -167,10 +174,17 @@ fn command(args: Vec<String>) -> Result<()> {
             mesh::write(&b.pieces, out.as_ref())?;
             let info: Vec<String> = b.info.iter().map(|(k, v)| format!("{k:?}: {v}")).collect();
             println!("{{{}}}", info.join(", ")); // read by rustmodel.py
-            Ok(())
+            Ok(0)
         }
         _ => Err(USAGE.into()),
     }
+}
+
+fn no_cloud() -> Result<()> {
+    if std::env::var("CLAUDE_CODE_REMOTE").is_ok_and(|v| v == "true") {
+        return Err("models are not built in Claude cloud sessions; see \"No builds in the cloud\" in CLAUDE.md".into());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
