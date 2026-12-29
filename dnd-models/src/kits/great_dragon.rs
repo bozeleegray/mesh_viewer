@@ -286,13 +286,27 @@ pub fn build(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, style: Style, scen
     figure(on_base(cfg, 50.0, style, seed, &[body])?, &[("head_top", (top[2] - h) * k)])
 }
 
+/// What an ancient dragon perches on: a surface that is negative inside, given by the distance from the axis, the angle (0 at
+/// the front, positive on its left) and the height over the base top. It should keep close to the `TOWER`, round which the tail
+/// is wound, and be level at the rim, where the feet are.
+pub fn pillar(wall: impl Fn(f64, f64, f64) -> f64 + Send + Sync + 'static, r_max: f64) -> Op {
+    let h = base_dims(50.0).1;
+    let f = move |p: V3| wall(p[0].hypot(p[1]), p[0].atan2(-p[1]), p[2] - h);
+    add(crate::sdf::Func(f, up(-r_max, -r_max, -0.6), up(r_max, r_max, TOWER[1] + 0.2)), 0.0)
+}
+
+/// Point on the wall of the tower at an angle in degrees, 0 at the front, 90 on its left.
+pub fn on_tower(deg: f64, out: f64, z: f64) -> V3 {
+    let (s, c) = deg.to_radians().sin_cos();
+    let r = TOWER[0] + 0.06 * (TOWER[1] - z) + out;
+    up(r * s, -r * c, z)
+}
+
 /// The broken tower under an ancient dragon: courses of stone, joints set off from course to course, an edge that is broken away
-/// at the back, and fallen blocks round its foot.
+/// at the back.
 pub fn tower() -> Vec<Op> {
     let [r0, top] = TOWER;
-    let h = base_dims(50.0).1;
-    let wall = move |p: V3| {
-        let (r, a, z) = (p[0].hypot(p[1]), p[0].atan2(-p[1]), p[2] - h);
+    let wall = move |r: f64, a: f64, z: f64| {
         let course = (z / 1.9).floor();
         let up = z / 1.9 - course;
         let n = 13.0;
@@ -305,6 +319,5 @@ pub fn tower() -> Vec<Op> {
         let broken = if a.abs() > 2.0 { 1.3 * (0.5 + 0.5 * (u.floor() * 2.4).sin()) } else { 0.0 };
         (0.85 * (r - edge)).max(z - top + broken)
     };
-    let e = r0 + 1.4;
-    vec![add(crate::sdf::Func(wall, up(-e, -e, -0.6), up(e, e, top + 0.2)), 0.0)]
+    vec![pillar(wall, r0 + 1.4)]
 }
