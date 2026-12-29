@@ -155,6 +155,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, moss, thatch, corbels, serpents, masks, skulls; cane houses, feathers, baskets, cables, reeds, ripples) |
 | `ruin_kit.py`: broken walls, paving, rubble, columns, timbers, growth; props that several `ruin_*.py` files share | `kits::ruin`; `kits::ruin_props` |
 | (Rust only) parts of the Haunted Gothic Town: leaning storeys, sagging slate roofs, warped half-timber, boarded openings, bare trees, wet cobbles, iron fences, graves, coffins, gargoyles, ridge cresting, portraits, pews, a rose window, two rooms with a shared wall (`party_wall`) | `kits::gothic` |
+| (Rust only) more of the Haunted Gothic Town: closed stair, square slated spire, stopped dial, raven for a weathervane, gargoyle, curtain, wax figures, specimens, props of the doctor, the scholar and the chandler; `inner` puts a part on the inside of a wall | `kits::gothic_trades` |
 | (Rust only) props of the Haunted Gothic Town: grave markers, raven, chain, iron cage, noose, pillory, notice post, garlic, tavern sign, lantern, spade | `kits::gothic_props` |
 | (Rust only) edge of the Haunted Gothic Town: bare earth, street tiles, street lamp, hanging lantern, iron cage, rail fence, roof patches | `kits::gothic_outskirts` |
 | a perched crow without thin legs (Toll Bridge, Haunted Gothic Town) | `kits::village_props::crow` |

@@ -843,6 +843,16 @@ from village.gothic_church import GOTHIC_CHURCH  # noqa: E402
 BUILDINGS.update(GOTHIC_MANOR)
 BUILDINGS.update(GOTHIC_CHURCH)
 
+# Haunted Gothic Town (#141), batches 4 and 5: Plague Doctor's House (#152), Laboratory (#153), Clock Tower (#154), Wax Works (#155)
+from village.gothic_industry import GOTHIC_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(GOTHIC_INDUSTRY)
+
+# Haunted Gothic Town (#141), batch 6: Iron Town Gate (#156)
+from village.gothic_defense import GOTHIC_DEFENSE  # noqa: E402
+
+BUILDINGS.update(GOTHIC_DEFENSE)
+
 # Haunted Gothic Town (#141), batch 3: Crypt and Catacomb (#148)
 from village.gothic_crypt import GOTHIC_CRYPT  # noqa: E402
 
