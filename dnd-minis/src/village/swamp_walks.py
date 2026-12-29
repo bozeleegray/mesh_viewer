@@ -130,7 +130,9 @@ def rope_bridge():
     landing stands on two braced piles and carries a pair of tall anchor posts; two foot ropes hang
     between the landings and carry the loose planks, and two hand ropes hang from the anchor-post tops,
     tied down to the foot ropes by suspender cords. The landings stop 0.15 mm short of the tile ends at
-    boardwalk deck height, so boardwalk segments butt straight onto them. One print. Pieces: bridge."""
+    boardwalk deck height, so boardwalk segments butt straight onto them. One print. Pieces: bridge.
+    Detail pass (#2455): right of way. Two billy goats have met in the middle, forehead to forehead, and neither gives
+    way. A kid behind them eats the hand rope. A crocodile waits below with its mouth open, a frog watches."""
     pieces = rustmodel.pieces("swamp_rope_bridge")
     pieces["bridge"] = engrave_key(pieces["bridge"], "swamp_rope_bridge", 3 * G, G)
     return pieces
