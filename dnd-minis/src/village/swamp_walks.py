@@ -200,13 +200,15 @@ def _basket(x, y, z, r0, r1, h, fish=0, rng=None):
 
 
 def fishing_platform():
-    """Fishing Platform (2x2): a plank platform on six braced log piles over open water. The platform
-    (separate print) carries a small A-frame reed shelter with a woven back wall and a coil of rope, a
-    basket and a jar inside; a drying rack with a hanging net piled on the deck; three upright wicker fish
-    traps; a basket of fish; a fishing pole; and a pole handrail on the side and back. In the water (base
-    print) a stake-and-wattle weir funnels fish into a wicker trap lying half-submerged; a pole ladder
-    climbs from the water to the open front; a punt is moored alongside and a mud bank with reeds fills
-    the back corner. Pieces: base, platform."""
+    """Fishing Platform (2x2): a plank platform on six braced log piles over open water. A crocodile broke through the
+    stake-and-wattle weir for the fish, and its snout is stuck in the wicker trap: it paws at the trap, while a heron
+    stands on its back and pulls the fish out between the withies. The platform (separate print) carries a small A-frame
+    reed shelter with a woven back wall and a coil of rope, a basket and a jar inside; a drying rack with a hanging net
+    piled on the deck and the fishing pole leaned on it; three upright wicker fish traps; a cutting block with its knife;
+    a fish spear; and a pole handrail on the side and back with fish drying on it. An otter is head first in the fish
+    basket, another one stands at the edge with a fish in its paws and watches the crocodile. In the water (base print) a
+    pole ladder climbs to the open front; a punt is moored alongside, a third otter lying in it with a fish on its belly;
+    a mud bank with reeds fills the back corner. FDM builds leave out the punt and its otter. Pieces: base, platform."""
     return rustmodel.pieces("swamp_fishing_platform")
 
 

@@ -1446,7 +1446,7 @@ python build_village.py swamp_storehouse  # Stilt Storehouse (#301): base, store
 python build_village.py swamp_smokehouse  # Swamp Smokehouse (#302): base, hut and roof, src/village/swamp.py
 python build_village.py swamp_boardwalk swamp_boardwalk_corner swamp_boardwalk_t swamp_boardwalk_ramp  # Boardwalk modules (#296), src/village/swamp_walks.py
 python build_village.py swamp_rope_bridge       # Rope Bridge (#297): one piece, src/village/swamp_walks.py
-python build_village.py swamp_fishing_platform  # Fishing Platform (#299): base and platform, src/village/swamp_walks.py
+python build_village.py swamp_fishing_platform  # Fishing Platform (#299, detail pass #2322): base and platform, src/village/swamp_walks.py
 python build_village.py swamp_apothecary      # Swamp Herbalist (#306): base, hut and roof, src/village/swamp_water.py; also writes a roof-off interior sheet
 python build_village.py swamp_raft_house      # Floating Raft House (#307): base (water, raft and cabin) and roof, src/village/swamp_water.py; also writes a roof-off interior sheet
 python build_village.py swamp_sunken_shrine   # Sunken Shrine (#308): one piece, src/village/swamp_water.py
@@ -2246,8 +2246,8 @@ rod still gives short rays in every direction.
 | Boardwalk decks | As built: deck underside down | None under the deck (flat underside; pin sockets have 45-degree conical tops). Resin: supports under the rope spans between the rail posts. |
 | Boardwalk ramp (`swamp_boardwalk_ramp`) | As built: water plate down | None under the planks (they lie on the solid embankment). Resin: supports under the rope spans. |
 | Rope Bridge (`swamp_rope_bridge`, #297) | As built: water plate down | Resin: supports under the landings (flat undersides 4.2 mm above the piles' braces), under the span planks and foot ropes, and under the hand ropes. FDM: the same, with tree supports. |
-| Fishing Platform base (`swamp_fishing_platform`, #299) | As built: water plate down | Resin: supports under the ladder rungs and rails, the cross braces and the weir withies. The half-submerged trap needs none. |
-| Fishing Platform platform | As built: platform underside down | None under the platform, and none under the A-frame shelter (60-degree slopes). Resin: supports under the handrail rails, the drying-rack cross pole and the ridge pole ends. The net hangs from the cross pole to the deck and needs none. |
+| Fishing Platform base (`swamp_fishing_platform`, #299) | As built: water plate down | Resin: supports under the ladder rungs and rails, the cross braces, the weir withies, the trap on the crocodile's snout, its raised forefoot, and the heron's body, neck and bill. The crocodile's body lies in the water and needs none. FDM: tree supports under the trap and the heron. |
+| Fishing Platform platform | As built: platform underside down | None under the platform, and none under the A-frame shelter (60-degree slopes). Resin: supports under the handrail rails, the drying-rack cross pole and the ridge pole ends. The net hangs from the cross pole to the deck and needs none. Light supports under the fish on the handrail, the fish and forepaws of the standing otter, the feet of the one in the basket, and the prongs of the fish spear. |
 | Swamp Herbalist base (`swamp_apothecary`, #306) | As built: water plate down | Resin: supports under the ladder rungs and rails, the cross braces and the toadstool caps. FDM: the same, with tree supports. |
 | Swamp Herbalist hut | As built: platform underside down | None under the platform. Resin: supports under the drying-rack cross pole, the interior herb pole, the handrail rails, the door lintel log and the cabinet top boards. The herb bundles and mushroom strings hang from the poles and print downward from them once the poles are supported. Shelf boards are carried on the cabinet backs and sides. |
 | Swamp Herbalist roof | As placed, standing on the locating lip | None: the thatch slopes are 52 degrees. |
