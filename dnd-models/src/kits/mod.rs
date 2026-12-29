@@ -158,6 +158,7 @@ pub mod village_organic;
 pub mod village_props;
 pub mod village_terrain;
 pub mod village_walls;
+pub mod war;
 pub mod wetland;
 pub mod wing;
 pub mod wizard;

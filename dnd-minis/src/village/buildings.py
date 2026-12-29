@@ -790,6 +790,11 @@ from village.eth_spires import ETH_SPIRES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SPIRES))
 
+# Goblinoid War Camp (#189), batch 1: Warchief's Hall (#190), Orc Longhut (#191), Ogre's Den (#192)
+from village.war_halls import WAR_HALLS  # noqa: E402
+
+BUILDINGS.update(WAR_HALLS)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
