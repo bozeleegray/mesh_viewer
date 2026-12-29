@@ -1500,6 +1500,7 @@ python build_village.py rustic_farmhouse  # Rustic Town set (#146), src/village/
 python build_village.py rustic_barn       # Timber Barn (#148): walls, loft and roof pieces
 python build_village.py rustic_watermill  # Watermill (#150): walls, upper, roof and wheel; also writes a roof-off interior sheet
 python build_village.py barrels        # Barrels (detail pass #2346, modeled in Rust): one piece, src/village/props.py
+python build_village.py campfire       # Campfire (detail pass #2381, modeled in Rust): one piece, src/village/props.py
 python build_village.py cart           # Hand Cart (detail pass #2366, modeled in Rust): one piece, src/village/props.py
 python build_village.py chest          # Treasure Chest (detail pass #2362, modeled in Rust): one piece, src/village/props.py
 python build_village.py crates         # Crate Stack (detail pass #2359, modeled in Rust): one piece, src/village/props.py
@@ -2290,6 +2291,7 @@ rod still gives short rays in every direction.
 | Gable roofs (cottage, tavern, store, temple) | As placed, standing on the locating lip | None: the undersides are 45-50 degrees. Eaves end in a 0.9 mm horizontal soffit. The temple bell hangs inside the cupola and needs one support on FDM. |
 | Barrels (`barrels`, #2346) | As built: plate down | Supports under the dwarf's boots, right shin and tankard, the underside of the lying barrel between its chocks, its tap, the tips of the helmet's horns, the haft of the axe and the rat's snout and feet. The upright barrels need none. |
 | Crate Stack (`crates`, #2359) | As built: plate down | Light supports under the wyrmling's chin, the front and back of the lid, the wings, the straw that hangs over the rim and the upper end of the crowbar. The crates, the rope and the eggshell need none. |
+| Campfire (`campfire`, #2381) | As built: plate down | Supports under the goose, the sword between its forks, the pommel and the guard, the dwarf's nose, beard and elbows, the toes of the boots, the chins of the foxes, the vixen's raised paw and the end of her brush, the plate, and the kicking leg of the cub in the pot. Two flames carry the goose from below. The stones, the logs, the scabbard and the jug need none. |
 | Hand Cart (`cart`, #2366) | As built: plate down | Supports under the bed of the cart, the shafts and their bar, the sow's snout, ears, hat brim, elbows and trotters, the stick and the carrot, the chins and bellies of the piglets, and the cleaver. The sack and the clog need none. |
 | Treasure Chest (`chest`, #2362) | As built: plate down | Supports under the back of the open lid, the king's chin, elbows and goblet, the pommel and guard of the dagger, the stub of the pick, the guard's chin, spear arm and shield, and the mouth of the bag. The chest, the coins on the floor and the cheese need none. |
 | Forge lean-to roof | As placed, resting on the eave edge with a brim, or tilted on resin | The underside is 45 degrees. The rail behind the front beam stops the roof from sliding. |

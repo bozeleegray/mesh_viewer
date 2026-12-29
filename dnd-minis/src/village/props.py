@@ -58,6 +58,12 @@ def tree():
 
 # ------------------------------------------------------------------ campfire
 def campfire():
+    """Campfire (1x1): the night watch has fallen asleep, and a vixen has taken over the cooking. The dwarf snores on a seat
+    log in a blanket, the helmet down to the nose and the hands folded on the beard. On the other log the vixen turns the
+    spit with one paw on the guard: it is the dwarf's own sword, with a goose on it. One cub waits with a tin plate in its
+    mouth, the other one is head first in the cooking pot. By the dwarf the empty scabbard and a jug, at the back a stack of
+    firewood. FDM builds have two fingers to a hand instead of four, no rivets on the helmet, no wire on the grip, a closed
+    scabbard, no hollows in the ears and no rings on the sawn logs. One piece."""
     return rustmodel.pieces("campfire")
 
 
