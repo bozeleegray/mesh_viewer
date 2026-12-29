@@ -843,6 +843,11 @@ from village.gothic_defense import GOTHIC_DEFENSE  # noqa: E402
 
 BUILDINGS.update(GOTHIC_DEFENSE)
 
+# Haunted Gothic Town (#141), batch 3: Crypt and Catacomb (#148)
+from village.gothic_crypt import GOTHIC_CRYPT  # noqa: E402
+
+BUILDINGS.update(GOTHIC_CRYPT)
+
 BUILDINGS.update(engraved(BUILDINGS))
 
 

@@ -1,8 +1,8 @@
 //! Castle Gatehouse (#211), 3x2. The notes are in `dnd-minis/src/village/capital_walls.py`.
 use crate::geom::{linspace, v, M3, V3};
-use crate::kits::capital::{ashlar_face, wall_run, ZG};
+use crate::kits::capital::{ashlar_face, conical_roof, round_ashlar, wall_run, ZG};
 use crate::kits::mountain::{crenel_cuts, crenellate, face_xf, flag_joints, BREAST, MERLON};
-use crate::kits::village::{arange, bx, cyl_x, cyl_y, diff, hull, minmax, prism, prism_on, union, CLEAR};
+use crate::kits::village::{arange, bx, cyl, cyl_x, cyl_y, cylinder, diff, hull, minmax, prism, prism_on, union, CLEAR};
 use crate::kits::village_walls::planks;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -24,6 +24,13 @@ const PC_HW: f64 = 13.6;
 const ZF: f64 = 61.0;
 const PT: f64 = 1.8;
 const MO: f64 = 3.4;
+/// Round towers on the front corners (#49): center (x mirrored), radius, wall head, bore for the plug of the cone. Above
+/// the lowest edge of the roof platform (ZB - 3.1) nothing stands proud of the shaft, so the platform lifts off past them.
+const TX: f64 = 29.1;
+const TY: f64 = -16.4;
+const TR: f64 = 8.0;
+const TZ: f64 = 82.0;
+const TB: f64 = 5.8;
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(211);
@@ -33,9 +40,51 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             ("portcullis", portcullis(cfg)),
             ("drawbridge", drawbridge(cfg)),
             ("roof", roof(cfg, &mut rng)),
+            ("spire_l", spire(cfg, TX)),
+            ("spire_r", spire(cfg, -TX)),
         ],
         info: Vec::new(),
     })
+}
+
+/// Both towers grown by `r` to the height z1.
+fn shafts(cfg: &Cfg, r: f64, z0: f64, z1: f64) -> [Manifold; 2] {
+    [-TX, TX].map(|x| cyl(x, TY, z0, TR + r, z1 - z0, cfg.seg(96)))
+}
+
+/// Round ashlar tower on the front left corner: battered plinth, string course in line with the one of the front, blind
+/// cross arrow loops on two stories below the platform and all round above it, a bore for the plug of its cone.
+fn tower(cfg: &Cfg) -> Manifold {
+    let mut rng = Rng::new(49);
+    let seg = cfg.seg(96);
+    let shaft = diff(
+        &cyl(0.0, 0.0, 0.0, TR, TZ, seg),
+        &round_ashlar(cfg, 0.0, 0.0, TR, 6.0, TZ, &mut rng, cfg.pick(3.5, 5.0), cfg.pick(6.0, 9.0)),
+    );
+    let plinth = &cyl(0.0, 0.0, 0.0, TR + 0.6, 5.0, seg) + &cylinder(1.0, TR + 0.6, TR - 0.3, seg).translate(0.0, 0.0, 4.99);
+    let string = &cylinder(0.9, TR - 0.3, TR + 0.6, seg).translate(0.0, 0.0, 42.6) + &cyl(0.0, 0.0, 43.49, TR + 0.6, 1.5, seg);
+    // blind loops: [angle, foot]; -90 = front, 0 = outer side
+    let mut loops = Vec::new();
+    for z in [14.0, 29.0] {
+        loops.extend([-90.0, -10.0].map(|a| [a, z]));
+    }
+    loops.extend([-90.0, 0.0, 90.0, 180.0].map(|a| [a, ZF + 7.0]));
+    let w = cfg.pick(1.2, 1.5);
+    let mut cuts: Vec<Manifold> = loops
+        .into_iter()
+        .map(|[a, z]| {
+            let (r0, r1, zc) = (TR - 1.2, TR + 1.0, z + 5.0);
+            let slit = bx(r0, r1, -w / 2.0, w / 2.0, z, z + 9.0);
+            (&slit + &bx(r0, r1, -1.9, 1.9, zc - w / 2.0, zc + w / 2.0)).rotate(0.0, 0.0, a)
+        })
+        .collect();
+    cuts.push(cyl(0.0, 0.0, TZ - 3.4, TB, 5.0, seg));
+    diff(&union(&[shaft, plinth, string]), &cuts).translate(TX, TY, 0.0)
+}
+
+/// Slate cone of a tower; lifts off before the platform.
+fn spire(cfg: &Cfg, x: f64) -> Manifold {
+    conical_roof(cfg, x, TY, TR, TZ, 26.0, TB, 0.9, 3.0, cfg.pick(3.2, 4.0))
 }
 
 fn plate() -> Manifold {
@@ -143,8 +192,8 @@ fn gate(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     ];
     let mut hinge: Vec<Manifold> = Vec::new();
     for s in [-1.0, 1.0] {
-        // outer end cap 1.3 mm (was 0.5 mm: too thin for a 0.4 mm nozzle)
-        let [hx0, hx1] = minmax(s * 15.8, s * 20.3);
+        // the outer end runs into the plinth of the tower
+        let [hx0, hx1] = minmax(s * 15.8, s * 21.2);
         let hb = bx(hx0, hx1, -23.6, YF, ZG - 0.01, ZG + 4.0);
         let [nx0, nx1] = minmax(s * 15.0, s * 19.0);
         let hb = diff(
@@ -162,12 +211,15 @@ fn gate(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         eyes.push(&cyl_y(x, 47.0, 1.3, YF - 2.0, YF, cfg.seg(48)) - &cyl_y(x, 47.0, 1.3 - ew, YF - 3.0, YF + 1.0, cfg.seg(48)));
         eyes.push(bx(x - 1.5, x + 1.5, YF - 0.4, YF + 0.01, 45.5, 48.5));
     }
-    let m = union(&[parts, vec![blk], tex, vous, vec![sc, crest()], stubs, hinge, eyes].concat());
+    let left = tower(cfg);
+    let towers = vec![left.clone(), left.mirror([1.0, 0.0, 0.0])];
+    let recess = diff(&bx(-GX + 4.0, GX - 4.0, YF + 4.0, YB - 4.0, ZB - 3.0, ZB + 1.0), &shafts(cfg, 0.0, 0.0, TZ));
+    let m = union(&[parts, vec![blk], tex, vous, vec![sc, crest()], stubs, hinge, eyes, towers].concat());
     let m = diff(
         &m,
         &[
             bx(-PW + 0.1, PW - 0.1, SY - PC_T / 2.0 - CLEAR, SY + PC_T / 2.0 + CLEAR, ZG, ZB + 1.0),
-            bx(-GX + 4.0, GX - 4.0, YF + 4.0, YB - 4.0, ZB - 3.0, ZB + 1.0),
+            recess,
         ],
     );
     &m ^ &bx(-HX, HX, -HY, HY, -1.0, 200.0)
@@ -252,8 +304,9 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let plug = bx(-GX + 4.0 + CLEAR, GX - 4.0 - CLEAR, YF + 4.0 + CLEAR, YB - 4.0 - CLEAR, ZB - 2.7, ZB + 0.01);
     let hatch_skip = vec![bx(9.6, 16.4, 5.6, 14.4, 0.0, 200.0)];
     let slab = diff(&slab, &flag_joints(cfg, -GX + PT + 0.5, GX - PT - 0.5, YF + 0.5, YB - PT - 0.5, ZF, rng, 5.0, &hatch_skip));
-    let front = gallery(-GX - MO, GX + MO, 9).translate(0.0, YF, 0.0);
-    let right = gallery(YF - MO, YB, 6).rotate(0.0, 0.0, 90.0).translate(GX, 0.0, 0.0);
+    // the galleries run between and behind the towers; their ends are trimmed to the shafts below
+    let front = gallery(-22.0, 22.0, 5).translate(0.0, YF, 0.0);
+    let right = gallery(-9.2, YB, 4).rotate(0.0, 0.0, 90.0).translate(GX, 0.0, 0.0);
     let left = right.mirror([1.0, 0.0, 0.0]);
     let back = crenellate(-GX, GX, YB - PT, YB, ZF - 0.01, 7, "x");
     let posts =
@@ -268,5 +321,6 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         &panel,
         &[11.8, 14.2].into_iter().map(|x| bx(x - gv / 2.0, x + gv / 2.0, 6.0, 14.0, ZF + 0.1, ZF + 1.0)).collect::<Vec<_>>(),
     );
-    union(&[vec![slab, plug, front, right, left, back], posts, vec![drum], crank, vec![panel]].concat())
+    let m = union(&[vec![slab, plug, front, right, left, back], posts, vec![drum], crank, vec![panel]].concat());
+    diff(&m, &shafts(cfg, cfg.pick(0.4, 0.5), 0.0, 200.0))
 }

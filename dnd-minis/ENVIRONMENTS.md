@@ -45,6 +45,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Cailleach | `cailleach` | monster | M | repo |
 | Chimera | `chimera` | monster | L | srd |
@@ -253,6 +254,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
 | Crab | `crab` | monster | S | assigned |
@@ -534,6 +536,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
@@ -730,6 +733,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barghest | `barghest` | monster | L | repo |
 | Blink Dog | `blink_dog` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
@@ -884,6 +888,7 @@ Figures tagged `any` are listed once, at the end.
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
@@ -1159,6 +1164,7 @@ Figures tagged `any` are listed once, at the end.
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Bear | `black_bear` | monster | M | srd |
+| Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
