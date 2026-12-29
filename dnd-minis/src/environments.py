@@ -207,6 +207,7 @@ ENVIRONMENTS = {
     "cat": ("assigned", ["feywild", "grassland", "ruins", "urban"]),
     "tiger": ("srd", ["forest", "grassland", "jungle"]),
     "scorpion": ("srd", ["desert", "grassland"]),
+    "blood_hawk": ("assigned", ["arctic", "coast", "forest", "grassland", "hills", "mountain"]),
     "crab": ("assigned", ["coast", "water"]),
     "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
     "venomous_snake": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp", "urban"]),
