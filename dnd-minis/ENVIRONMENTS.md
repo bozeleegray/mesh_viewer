@@ -102,10 +102,12 @@ Figures tagged `any` are listed once, at the end.
 | Fur Trader | `fur_trader` | npc | M | assigned |
 | Hide Scraper | `hide_scraper` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Ice Shaman | `ice_shaman` | npc | M | assigned |
 | Kayak Hunter | `kayak_hunter` | npc | M | assigned |
 | Longhouse Chief | `longhouse_chief` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Signal Watcher | `signal_watcher` | npc | M | assigned |
+| Sled Driver | `sled_driver` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
 | Trapper | `trapper` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |
@@ -234,6 +236,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Fungus Farmer | `fungus_farmer` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 
 ## coast
@@ -414,6 +417,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
 | Bath Attendant | `bath_attendant` | npc | M | assigned |
+| Camel Driver | `camel_driver` | npc | M | assigned |
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
@@ -541,6 +545,7 @@ Figures tagged `any` are listed once, at the end.
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
+| Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
@@ -732,6 +737,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
+| Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1064,7 +1070,10 @@ Figures tagged `any` are listed once, at the end.
 | Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Ball Player | `ball_player` | npc | M | assigned |
+| Blowgun Hunter | `blowgun_hunter` | npc | M | assigned |
+| Bridge Weaver | `bridge_weaver` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Canoe Paddler | `canoe_paddler` | npc | S | assigned |
 | Featherworker | `featherworker` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
@@ -1260,7 +1269,9 @@ Figures tagged `any` are listed once, at the end.
 | Miner | `miner` | npc | M | assigned |
 | Mountain Guide | `mountain_guide` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Pass Warden | `pass_warden` | npc | M | assigned |
 | Skald | `skald` | npc | M | assigned |
+| Sled Driver | `sled_driver` | npc | M | assigned |
 | Smelter Worker | `smelter_worker` | npc | M | assigned |
 | Stonemason | `stonemason` | npc | M | assigned |
 | Terrace Farmer | `terrace_farmer` | npc | M | assigned |
@@ -1659,6 +1670,7 @@ Figures tagged `any` are listed once, at the end.
 | Hedge Witch | `hedge_witch` | npc | M | assigned |
 | Leech Collector | `leech_collector` | npc | M | assigned |
 | Moonshiner | `moonshiner` | npc | S | assigned |
+| Palisade Sentry | `palisade_sentry` | npc | M | assigned |
 | Reed Cutter | `reed_cutter` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Swamp Guide | `swamp_guide` | npc | S | assigned |
@@ -1903,13 +1915,19 @@ Figures tagged `any` are listed once, at the end.
 | Wraith | `wraith` | monster | M | srd |
 | Xorn | `xorn` | monster | M | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
+| Black Lake Boatman | `black_lake_boatman` | npc | S | assigned |
 | Crystal Tender | `crystal_tender` | npc | S | assigned |
+| Drow Matron | `drow_matron` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
+| Fungus Farmer | `fungus_farmer` | npc | S | assigned |
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Lizard Handler | `lizard_handler` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
 | Night Market Dealer | `night_market_dealer` | npc | S | assigned |
+| Ore Crusher | `ore_crusher` | npc | M | assigned |
+| Pit Warden | `pit_warden` | npc | M | assigned |
+| Silk Spinner | `silk_spinner` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 
 ## urban
@@ -2060,10 +2078,14 @@ Figures tagged `any` are listed once, at the end.
 | Beggar | `beggar` | npc | M | assigned |
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
+| Black Lake Boatman | `black_lake_boatman` | npc | S | assigned |
 | Blacksmith | `blacksmith` | npc | M | assigned |
+| Blowgun Hunter | `blowgun_hunter` | npc | M | assigned |
+| Bridge Weaver | `bridge_weaver` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Canoe Paddler | `canoe_paddler` | npc | S | assigned |
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
@@ -2080,6 +2102,7 @@ Figures tagged `any` are listed once, at the end.
 | Dockhand | `dockhand` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
 | Dressmaker | `dressmaker` | npc | M | assigned |
+| Drow Matron | `drow_matron` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
 | Dyer | `dyer` | npc | M | assigned |
@@ -2097,6 +2120,7 @@ Figures tagged `any` are listed once, at the end.
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 | Guard Captain | `guard_captain` | npc | M | variant |
+| Guildmaster | `guildmaster` | npc | M | assigned |
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Herbalist | `herbalist` | npc | M | assigned |
 | Hooded Stranger | `hooded_stranger` | npc | M | assigned |
@@ -2120,8 +2144,10 @@ Figures tagged `any` are listed once, at the end.
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Nomad Chieftain | `nomad_chieftain` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
+| Ore Crusher | `ore_crusher` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
+| Pit Warden | `pit_warden` | npc | M | assigned |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Playwright | `playwright` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
@@ -2138,6 +2164,7 @@ Figures tagged `any` are listed once, at the end.
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
 | Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
+| Silk Spinner | `silk_spinner` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
 | Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |

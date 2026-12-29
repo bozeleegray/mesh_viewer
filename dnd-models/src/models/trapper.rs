@@ -1,8 +1,8 @@
 //! Trapper (#1789), half-orc, Medium NPC, 25 mm base: she limps home, a hand on the knee and the crossbow over the shoulder.
 //! Her own trap has bitten her snowshoe in two. One hare hangs at her belt; another watches from the stump.
 use crate::bases::base_dims;
-use crate::geom::{linspace, rot, v, M3, UP, V3};
-use crate::kits::arctic::{boot_leg, circle, coat, fur, hand, hem_fur, hood, sleeve, sleeve_on, trap, woman, Eyes};
+use crate::geom::{rot, v, M3, UP, V3};
+use crate::kits::arctic::{boot_leg, circle, coat, fur, hand, hem_fur, hood, sleeve, sleeve_on, snowshoe, snowshoe_half as half, trap, woman, Eyes};
 use crate::kits::courtly::crossbow;
 use crate::kits::folk::*;
 use crate::kits::garb::rabbit_ops;
@@ -59,47 +59,6 @@ fn snow(cfg: &Cfg) -> Op {
         let d = ((x - 2.6) / 1.5).hypot((y + 2.0) / 2.6);
         z + 0.45 * (-((d - 1.15) / 0.22).powi(2)).exp()
     })
-}
-
-/// Half width of a snowshoe at y (its nose at -4.2, the end of its tail at 4.6), 0 beyond.
-fn half(y: f64) -> f64 {
-    interp(y, &[(-4.25, 0.0), (-4.0, 0.65), (-3.4, 1.2), (-2.4, 1.6), (-1.2, 1.7), (0.4, 1.45), (2.0, 0.85), (3.2, 0.4), (4.6, 0.2), (4.61, 0.0)])
-}
-
-/// Snowshoe in the frame l, its nose toward -y, between y0 and y1: bent frame, webbing, two bars. The ends are splintered
-/// where it is broken.
-fn snowshoe(cfg: &Cfg, l: Local, y0: f64, y1: f64) -> Vec<Op> {
-    let r = cfg.pick(0.4, 0.52);
-    let th = cfg.pick(0.27, 0.42);
-    let web = cfg.pick(0.13, 0.08);
-    let net = move |p: V3| {
-        let q = l.local(p);
-        let cords = web * (5.2 * (q[0] + q[1])).cos().max((5.2 * (q[0] - q[1])).cos());
-        let torn = 0.3 * (6.0 * q[0]).sin();
-        smax(smax((q[0].abs() - half(q[1])) * 0.7, (y0 - q[1] + torn).max(q[1] - y1 + torn), 0.1), q[2].abs() - th - cords, 0.1) * 0.8
-    };
-    let c = l.p(0.0, 0.5 * (y0 + y1), 0.0);
-    let e = l.r.extent(v(2.0, 0.5 * (y1 - y0) + 0.4, 0.7));
-    let mut o = vec![add(Func(net, c - e, c + e), 0.05)];
-    let (a, b) = (y0.max(-4.1), y1.min(4.6));
-    for s in [-1.0, 1.0] {
-        let line: Vec<V3> = linspace(a, b, 15).map(|y| l.p(s * half(y), y, 0.0)).collect();
-        o.push(add(curve(&line, &[r]), 0.06));
-        for (y, dir) in [(y0, -1.0), (y1, 1.0)] {
-            if y > -4.0 && y < 4.5 {
-                // splinters
-                let x = s * half(y);
-                o.push(add(l.cone([x, y, 0.0], [x + 0.25 * s, y + dir * (0.9 + 0.3 * s), 0.25], r, cfg.tip(0.12)), 0.05));
-                o.push(add(l.cone([x, y, 0.0], [x - 0.3 * s, y + dir * 0.7, -0.05], 0.8 * r, cfg.tip(0.12)), 0.05));
-            }
-        }
-    }
-    for y in [-2.3, 0.6] {
-        if y > a && y < b {
-            o.push(add(l.cone([-half(y), y, 0.05], [half(y), y, 0.05], r, r), 0.05));
-        }
-    }
-    o
 }
 
 /// The trap, shut on the front half of the left snowshoe; the tail half lies behind.
