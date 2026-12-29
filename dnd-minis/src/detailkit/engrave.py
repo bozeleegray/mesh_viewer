@@ -186,6 +186,7 @@ HP = {
     "doppelganger": "HP 52",
     "vampire_spawn": "HP 82",
     "ogre_zombie": "HP 85",
+    "ogrillon_ogre": "HP 52",  # Monster Manual 2024
     "specter": "HP 22",
     "sprite": "HP 2",
     "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
@@ -266,6 +267,8 @@ HP = {
     "swarm_of_stirges": "HP 22 (Swarm of Bats)",  # not in the SRD
     "swarm_of_bats": "HP 22",
     "swarm_of_ravens": "HP 11",  # SRD 5.2
+    "swarm_of_dretches": "HP 45",  # Monster Manual 2024
+    "swarm_of_lemures": "HP 45",  # Monster Manual 2024
     "swarm_of_piranhas": "HP 28",  # SRD 5.2
     "swarm_of_insects": "HP 19",  # SRD 5.2
     "wendigo": "Folklore",
@@ -537,6 +540,9 @@ HP = {
     "weaver": "HP 4 (Commoner)",
     "tanner": "HP 4 (Commoner)",
     "village_brewer": "HP 4 (Commoner)",
+    "shipwright": "HP 4 (Commoner)",
+    "woodcarver": "HP 4 (Commoner)",
+    "stablehand": "HP 4 (Commoner)",
     "horn_bowyer": "HP 4 (Commoner)",
     "milk_churner": "HP 4 (Commoner)",
     "field_smith": "HP 4 (Commoner)",
@@ -549,6 +555,9 @@ HP = {
     "midwife": "HP 4 (Commoner)",
     "goatherd": "HP 4 (Commoner)",
     "skald": "HP 4 (Commoner)",
+    "tea_master": "HP 4 (Commoner)",
+    "inn_hostess": "HP 4 (Commoner)",
+    "silk_merchant": "HP 4 (Commoner)",
     "umbrella_maker": "HP 4 (Commoner)",
     "tomb_guardian": "HP 58 (Veteran)",
     "sword_master": "HP 58 (Veteran)",
@@ -593,6 +602,7 @@ HP = {
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",
     "spider_priestess": "HP 27 (Priest)",
+    "vizier": "HP 9 (Noble)",
     "playwright": "HP 4 (Commoner)",
     "coachman": "HP 4 (Commoner)",
     "dressmaker": "HP 4 (Commoner)",
