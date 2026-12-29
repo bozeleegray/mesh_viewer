@@ -1,19 +1,13 @@
-"""Flameskull, Tiny (on a 25 mm base): the burning skull of a dead wizard hovering over the flagstones
-of its crypt, jaw dropped in a cackle, a pinpoint of light burning deep in each orbit, wreathed in a
-mane of flame that streams up and back off the cranium. Beneath it a twisting column of fire pours
-down from the base of the skull to a burning pool on the floor and holds it aloft, with two smaller
-licks spiralling round the column. Around it lies what is left of its study: a broken tomb slab, an
-open spellbook with fanned pages, two half-melted candle stubs with wax runs and a scatter of bones.
+"""Flameskull, Tiny (on a 25 mm base): the burning skull of a dead wizard has caught a goblin making off
+with its spellbook. It has shot off its stone pedestal in a sweeping trail of fire and comes down on the
+thief, jaw gaping, a pinpoint of light burning deep in each orbit, its mane of flame streaming back. The
+goblin runs with the book hugged to its chest, eyes wide and the seat of its breeches alight. Behind lie
+the pages it dropped, two half-melted candle stubs and a scatter of bones.
 
-Skull: the anatomical skull from the undead kit (`undead.skull_ops`) at scale 1.25, tilted back and
-turned toward its left; a few cracks across the cranium and a chipped brow. Flames: tapering,
-flickering Bezier tongues (`hell_hound.flame_tongue`) rooted over the cranium, temples and the back
-of the jaw, longest over the crown and swept back by the skull's motion.
-
-Detail pass: square-edged tooth crowns over the kit's rounded teeth; long licks rising and sweeping
-back off the back of the cap; the column braided from three thick strands with thin flicker ridges
-between them; a fan of pages lifting off the open spellbook; teardrop flames on the candle wicks; the
-tilted slab wedged on rubble so it is no bare overhang.
+Skull: the anatomical skull from the undead kit (`undead.skull_ops`) at scale 1.25, face down on the thief
+and turned toward the viewer; a few cracks across the cranium, a chipped brow and square-edged tooth crowns
+over the kit's rounded teeth. Trail: a tube of fire from the back of the skull down to the pedestal, braided
+with three strands; it holds the skull up. Goblin: the head, feet and book of the shared kits.
 
 Base (flagstone): the crypt floor.
 
@@ -29,9 +23,9 @@ from detailkit.sdf import Cone
 
 META = {"name": "Flameskull", "diam": 25.0, "size": "S", "height": 20.0, "color": (196, 184, 160)}
 TAGS = {"category": "monster", "race": "flameskull", "creature_type": "undead", "role": "spellcaster",
-        "weapons": ["fire ray"], "gear": ["spellbook", "candles", "bones", "tomb slab"], "armor": "none",
-        "features": ["skull", "flames", "glowing eyes", "open jaw", "floating"],
-        "pose": "hovering on a column of fire, cackling"}
+        "weapons": ["fire ray"], "gear": ["spellbook", "candles", "bones", "pedestal"], "armor": "none",
+        "features": ["skull", "flames", "glowing eyes", "open jaw", "floating", "goblin"],
+        "pose": "swooping down on a fleeing goblin thief"}
 INFO = {}
 
 
@@ -77,9 +71,9 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["undead"],
 #     "environment": ["tomb"],
-#     "features": ["flames", "floating", "glowing eyes", "open jaw", "skull"],
-#     "gear": ["bones", "candles", "spellbook", "tomb slab"],
-#     "pose": ["hovering on a column of fire, cackling"],
+#     "features": ["flames", "floating", "glowing eyes", "goblin", "open jaw", "skull"],
+#     "gear": ["bones", "candles", "pedestal", "spellbook"],
+#     "pose": ["swooping down on a fleeing goblin thief"],
 #     "race": ["flameskull"],
 #     "role": ["spellcaster"],
 #     "weapons": ["fire ray"]}}
