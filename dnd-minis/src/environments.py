@@ -332,6 +332,7 @@ ENVIRONMENTS = {
     "swamp_guide": ("assigned", ["swamp"]),
     "bog_smith": ("assigned", ["swamp"]),
     "trap_fisher": ("assigned", ["swamp"]),
+    "bog_trader": ("assigned", ["swamp"]),
     "duergar_runesmith": ("assigned", ["underdark", "urban"]),
     "cooper": ("assigned", ["urban"]),
     "librarian": ("assigned", ["laboratory", "urban"]),

@@ -627,6 +627,7 @@ HP = {
     "swamp_guide": "HP 16 (Scout)",
     "bog_smith": "HP 4 (Commoner)",
     "trap_fisher": "HP 11 (Tribal Warrior)",
+    "bog_trader": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
