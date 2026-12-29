@@ -97,6 +97,13 @@ def signpost():
 
 # ------------------------------------------------------------------ rocks
 def rocks():
+    """Rocks (1x1): a gnome prospector has driven his pick into the wrong boulder. It is alive and has woken up: cheek on its
+    fist, heavy lids, it looks up at the pick in its forehead. The gnome leans back on the haft, one boot against the stone
+    and his eyes squeezed shut, and has not noticed that he stands in an open hand whose fingers begin to close. A marmot on
+    top covers its eyes. Behind it the flag of his claim on a small cairn, in front his lantern and his sack, in which two
+    samples are awake as well. The other rocks are only rocks. FDM builds have two fingers to the gnome's hands instead of
+    three, no cracks round the pick, no lids and no gaps between the teeth in the gnome's face, no front teeth on the marmot
+    and no pupils on the samples. One piece."""
     return rustmodel.pieces("rocks")
 
 
