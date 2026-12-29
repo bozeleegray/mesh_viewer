@@ -58,6 +58,7 @@ pub mod gingerbread;
 pub mod gnoll;
 pub mod goblin;
 pub mod gothic;
+pub mod gothic_outskirts;
 pub mod grick;
 pub mod griffon;
 pub mod horse;

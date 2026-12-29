@@ -101,7 +101,7 @@ pub fn wet_plate(cfg: &Cfg, hx: f64, hy: f64, rng: &mut Rng, dry: &[[f64; 4]], p
 }
 
 /// Fallen leaf, half sunk in what it lies on.
-fn leaf(cfg: &Cfg, a: f64) -> Manifold {
+pub fn leaf(cfg: &Cfg, a: f64) -> Manifold {
     let s = cfg.pick(1.0, 1.35);
     let ball = |x: f64, r: [f64; 3]| sphere(1.0, 10).scale(r[0] * s, r[1] * s, r[2]).translate(x * s, 0.0, 0.0);
     hull(&[ball(0.0, [0.7, 0.75, 0.45]), ball(1.2, [0.3, 0.3, 0.35]), ball(-0.8, [0.3, 0.3, 0.35])]).rotate(0.0, 0.0, a)
