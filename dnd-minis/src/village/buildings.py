@@ -613,7 +613,8 @@ from village.ruin_houses import RUIN_HOUSES  # noqa: E402
 
 BUILDINGS.update(RUIN_HOUSES)
 
-# Fallen City and Sewers (#211), batch 2: Broken Keep (#212), Sunken Library (#213), Drained Bathhouse (#214)
+# Fallen City and Sewers (#211), batch 2: Broken Keep (#212), Sunken Library (#213), Drained Bathhouse (#214),
+# Ruined Amphitheater (#215)
 from village.ruin_civic import RUIN_CIVIC  # noqa: E402
 
 BUILDINGS.update(RUIN_CIVIC)
@@ -775,10 +776,15 @@ from village.ruin_works import RUIN_WORKS  # noqa: E402
 
 BUILDINGS.update(filled(RUIN_WORKS))
 
-# Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227)
+# Fallen City and Sewers (#211), batch 6: Sewer Tiles (#225, #226), Sewer Cistern Hall (#227), Black Market (#228)
 from village.ruin_sewer import RUIN_SEWER  # noqa: E402
 
 BUILDINGS.update(filled(RUIN_SEWER))
+
+# Fallen City and Sewers (#211), batch 5: Monster's Lair (#224)
+from village.ruin_lair import RUIN_LAIR  # noqa: E402
+
+BUILDINGS.update(RUIN_LAIR)
 
 # Ethereal Mist Village (#1496), batch 1: Mist Cottage (#1497), Veil-Weaver's House (#1498), Fading Manor (#1499)
 from village.eth_homes import ETH_HOMES  # noqa: E402
