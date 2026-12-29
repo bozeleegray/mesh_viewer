@@ -99,8 +99,11 @@ def _deck(rects, rng, z=Z_P, sockets=()):
 
 def boardwalk_straight():
     """Boardwalk, straight (1x3): a plank walkway running along Y on six log piles in a water base. The
-    deck (separate print) seats on locating pins on the pile tops; rope handrails on both sides. Pieces:
-    base, deck."""
+    deck (separate print) seats on locating pins on the pile tops; rope handrails on both sides. A duck leads
+    three ducklings along the deck and looks back to count them. The last in line hatched from the wrong egg: a
+    baby crocodile with a piece of shell on its head and a fourth duckling on its back. The nest they came from
+    stands behind it, its mother watches from the water, and a frog sits on a rail post. FDM builds have no wing
+    feathers and no slit pupils, and thicker bills, feet and eggshells. Pieces: base, deck."""
     return rustmodel.pieces("swamp_boardwalk")
 
 
