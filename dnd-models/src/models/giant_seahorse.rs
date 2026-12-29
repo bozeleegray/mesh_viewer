@@ -5,11 +5,12 @@
 //! head with eye turrets, striped gill covers and tube snout; rayed fins. Base: rippled sand, the column, a fallen
 //! capital, a drum, an amphora, brain coral, sponges, a starfish and a scallop.
 use crate::bases::base_dims;
-use crate::geom::{basis, linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+use crate::kits::seahorse::{fin, Body, Skin, TAIL, TRUNK};
 use crate::kits::sculpt::*;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 use std::sync::Arc;
@@ -33,153 +34,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 }
 
 // ---------------------------------------------------------------- body
-/// The body as a chain of cross-sections with raised rings and ridges.
-#[derive(Clone)]
-struct Body {
-    p: Vec<V3>,
-    r: Vec<f64>,
-    flat: Vec<f64>,  // half width over half depth
-    tail: Vec<f64>,  // 0 on the trunk, 1 on the tail
-    side: Vec<V3>,   // its left
-    front: Vec<V3>,  // toward the belly
-    phase: Vec<f64>, // rings from the nape
-    relief: f64,
-}
-
-/// Radius of a cross-section with corners at the given angles, 1 at the corners and flat between them.
-fn polygon(a: f64, corners: &[f64]) -> f64 {
-    let n = corners.len();
-    let i = (0..n).find(|&i| a < corners[i]).unwrap_or(0);
-    let hi = corners[i] + if a < corners[i] { 0.0 } else { 360.0 };
-    let lo = if i == 0 { corners[n - 1] - if a < corners[0] { 360.0 } else { 0.0 } } else { corners[i - 1] };
-    let (half, mid) = ((hi - lo) / 2.0, (hi + lo) / 2.0);
-    half.to_radians().cos() / (a - mid).to_radians().cos()
-}
-
-const TRUNK: [f64; 7] = [-152.0, -106.0, -54.0, 0.0, 54.0, 106.0, 152.0];
-const TAIL: [f64; 4] = [-135.0, -45.0, 45.0, 135.0];
-
-impl Body {
-    /// keys: center, half depth, half width over half depth, tail share. `side`: its left at the first key.
-    fn new(keys: &[(V3, f64, f64, f64)], n: usize, side: V3, relief: f64) -> Body {
-        let p = spline(&keys.iter().map(|k| k.0).collect::<Vec<_>>(), n);
-        let q = spline(&keys.iter().map(|k| v(k.1, k.2, k.3)).collect::<Vec<_>>(), n);
-        let m = p.len();
-        let (mut sides, mut fronts, mut phase) = (Vec::new(), Vec::new(), vec![0.0]);
-        let mut s = side;
-        for i in 0..m {
-            let t = (p[(i + 1).min(m - 1)] - p[i.saturating_sub(1)]).unit();
-            s = (s - t * s.dot(t)).unit();
-            sides.push(s);
-            fronts.push(s.cross(t)); // down the body x its left = belly side, see seahorse()
-            if i > 0 {
-                phase.push(phase[i - 1] + (p[i] - p[i - 1]).len() / (0.38 * q[i][0] + 1.1));
-            }
-        }
-        // whole numbers of rings on the trunk and on the tail
-        let k = (0..m).find(|&i| q[i][2] > 0.5).unwrap_or(m - 1);
-        let (a, b) = (phase[k], phase[m - 1] - phase[k]);
-        for x in &mut phase {
-            *x = if *x <= a { *x / a * TRUNK_RINGS } else { TRUNK_RINGS + (*x - a) / b * TAIL_RINGS };
-        }
-        let get = |c: usize| q.iter().map(|x| x[c]).collect::<Vec<_>>();
-        Body { r: get(0), flat: get(1), tail: get(2).iter().map(|x| x.clamp(0.0, 1.0)).collect(), p, side: sides, front: fronts, phase, relief }
-    }
-    /// Direction down the chain at a point.
-    fn down(&self, i: usize) -> V3 {
-        self.front[i].cross(self.side[i])
-    }
-    /// Radius toward an angle from the belly (degrees), at a place on the chain.
-    fn radius(&self, i: usize, t: f64, a: f64) -> f64 {
-        let g = |x: &[f64]| lerp(x[i], x[i + 1], t);
-        let (r, tail) = (g(&self.r), g(&self.tail));
-        let corner = lerp(polygon(a, &TRUNK), polygon(a, &TAIL), step(0.3, 0.8, tail));
-        let ring = modulo(g(&self.phase) + 0.5, 1.0) - 0.5;
-        let near = |c: &[f64]| c.iter().map(|x| (modulo(a - x + 180.0, 360.0) - 180.0).abs()).fold(f64::INFINITY, f64::min);
-        let ridge = lerp(bump(near(&TRUNK), 15.0), bump(near(&TAIL), 22.0), step(0.3, 0.8, tail));
-        let k = self.relief * lerp(0.07 * r + 0.12, 0.05 * r + 0.13, tail);
-        r * lerp(1.0, corner, 0.72) + k * (1.5 * (PI * ring).cos().powi(2) + 0.75 * ridge - 0.55)
-    }
-    /// Point on the skin and the direction outward, at a ring number and an angle from the belly.
-    fn at(&self, phase: f64, a: f64) -> (V3, V3, f64) {
-        let i = (0..self.p.len() - 1).find(|&i| self.phase[i + 1] >= phase).unwrap_or(self.p.len() - 2);
-        let t = ((phase - self.phase[i]) / (self.phase[i + 1] - self.phase[i])).clamp(0.0, 1.0);
-        let (sn, cs) = a.to_radians().sin_cos();
-        let mix = |x: &[V3]| x[i] * (1.0 - t) + x[i + 1] * t;
-        let d = mix(&self.front) * cs + mix(&self.side) * (sn * lerp(self.flat[i], self.flat[i + 1], t));
-        let r = self.radius(i, t, a);
-        (mix(&self.p) + d * r, d.unit(), lerp(self.r[i], self.r[i + 1], t))
-    }
-}
-
-/// The body with pitted plates between its rings.
-struct Skin(Body, Noise3);
-
-impl Prim for Skin {
-    fn bbox(&self) -> (V3, V3) {
-        let b = &self.0;
-        let e = |i: usize| V3::splat(b.r[i] * 1.12 + 0.3);
-        (0..b.p.len()).map(|i| (b.p[i] - e(i), b.p[i] + e(i))).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("points")
-    }
-    fn at(&self, p: V3) -> f64 {
-        let b = &self.0;
-        let (mut best, mut at) = (f64::INFINITY, (0, 0.0));
-        for i in 0..b.p.len() - 1 {
-            let (d, q) = (b.p[i + 1] - b.p[i], p - b.p[i]);
-            let t = (q.dot(d) / d.dot(d)).clamp(0.0, 1.0);
-            let e = (q - d * t).len() - lerp(b.r[i], b.r[i + 1], t);
-            if e < best {
-                (best, at) = (e, (i, t));
-            }
-        }
-        if best > 3.0 {
-            return best - 0.6;
-        }
-        // slide to the cross-section whose plane holds p: the planes turn evenly along the chain, so rings run through bends
-        let (mut i, mut t) = at;
-        for _ in 0..6 {
-            let (f0, f1) = ((p - b.p[i]).dot(b.down(i)), (p - b.p[i + 1]).dot(b.down(i + 1)));
-            if f0 < 0.0 && i > 0 && (p - b.p[i - 1]).dot(b.down(i - 1)) < -f0 * 8.0 {
-                i -= 1;
-            } else if f1 > 0.0 && i + 2 < b.p.len() {
-                i += 1;
-            } else {
-                t = if f0 - f1 > 1e-9 { (f0 / (f0 - f1)).clamp(0.0, 1.0) } else { t };
-                break;
-            }
-        }
-        let c = b.p[i] * (1.0 - t) + b.p[i + 1] * t;
-        let q = p - c;
-        let mix = |x: &[V3]| x[i] * (1.0 - t) + x[i + 1] * t;
-        let flat = lerp(b.flat[i], b.flat[i + 1], t);
-        let (x, y) = (q.dot(mix(&b.side)) / flat, q.dot(mix(&b.front)));
-        let l = x.hypot(y);
-        let r = b.radius(i, t, x.atan2(y).to_degrees());
-        // past the ends of the chain the rest of q counts too
-        let along = (q.dot(q) - q.dot(mix(&b.side)).powi(2) - y * y).max(0.0).sqrt();
-        let pits = 0.075 * b.relief * self.1.at(p) * step(1.4, 2.6, b.r[i]);
-        (l.hypot(along) - r - pits) * lerp(0.72, 0.85, flat)
-    }
-}
-
-/// Membrane fin on bony rays. Frame: x across, y outward, z along its foot of half length b.
-fn fin(l: Local, b: f64, len: f64, rays: f64, half: f64, fan: f64, wave: f64) -> impl Prim {
-    let e = b * (1.0 + fan) + 0.6;
-    let c = l.p(0.0, len / 2.0, 0.0);
-    let ext = l.r.extent(v(half + wave + 0.6, len / 2.0 + 1.6, e));
-    let f = move |p: V3| {
-        let q = l.local(p);
-        let y = q[1].max(0.0) / len;
-        let u = q[2] / (b * (1.0 + fan * y));
-        let ray = (u * rays * PI).cos();
-        let top = len * (1.0 - u * u).max(0.0).powf(0.42) * (1.0 + 0.05 * ray);
-        let x = q[0] - wave * (2.4 * u + 2.0 * y).sin() * y;
-        let t = half * lerp(1.12, 0.9, y) + 0.13 * ray;
-        smax(x.abs() - t, ((q[1] - top) * 0.7).max(-q[1] - 1.1).max((u.abs() - 1.0) * b * 0.8), 0.16) * 0.85
-    };
-    Func(f, c - ext, c + ext)
-}
-
 fn seahorse(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let fwd = v(-0.46, -0.89, 0.0).unit(); // it looks past the viewer's left shoulder
     let left = UP.cross(fwd);
@@ -204,12 +58,12 @@ fn seahorse(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
         keys.push((e + fwd * f + left * s + UP * z, cfg.pick(r, r.max(0.85)), 1.0, 1.0));
     }
     // `side` x (down the body) has to point to the belly: down x forward = its right, so its right goes in
-    let body = Body::new(&keys, 12, -left, cfg.pick(1.0, 0.8));
-    o.push(add(Skin(body.clone(), Noise3::new(0.75, 1096)), 0.0));
+    let body = Body::new(&keys, 12, -left, cfg.pick(1.0, 0.8), (TRUNK_RINGS, TAIL_RINGS));
+    o.push(add(Skin { body: body.clone(), pits: Noise3::new(0.75, 1096), c: v(0.0, 0.0, 0.0), s: 1.0 }, 0.0));
 
     // spines where rings and ridges cross, every third one longer
     let mut i = 1.0;
-    while i < TRUNK_RINGS + TAIL_RINGS - 5.0 {
+    while i < body.end() - 5.0 {
         let trunk = i < TRUNK_RINGS + 0.5;
         for &a in if trunk { &TRUNK[..] } else { &TAIL[..] } {
             let (p, d, r) = body.at(i, a);
@@ -229,7 +83,7 @@ fn seahorse(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let (q, _, _) = body.at(7.3, 180.0);
     let along = (q - p).unit();
     let l = Local::new(p + along * 2.0 - d * 0.5, basis(along, d), 1.0);
-    o.push(add(fin(l, 3.5, 7.0, 8.0, cfg.pick(0.42, 0.55), 0.45, 0.7), 0.35));
+    o.push(add(fin(l, 3.5, 7.0, 8.0, cfg.pick(0.42, 0.55), 0.45, 0.7, 0.13), 0.35));
 
     pouch(cfg, &body, o);
     head(cfg, Local::new(at(8.0, 0.0, 46.6), basis(UP, -(fwd + left * 0.12).unit()) * rot(17.0, 0.0, 0.0), 1.0), o);
@@ -302,7 +156,7 @@ fn head(cfg: &Cfg, l: Local, o: &mut Vec<Op>) {
         let q = Local::new(l.p(s * 2.2, 3.3, -1.0), M3([l.dir(0.95, -s * 0.3, 0.0), l.dir(s * 0.45, 1.0, -0.1), l.dir(0.0, 0.0, 1.0)]), 1.0);
         let y = (q.r.0[1] - q.r.0[2] * q.r.0[1].dot(q.r.0[2])).unit();
         let q = Local { r: M3([y.cross(q.r.0[2]), y, q.r.0[2]]), ..q };
-        o.push(add(fin(q, 1.5, 3.4, 5.0, cfg.pick(0.36, 0.5), 0.4, 0.2), 0.2));
+        o.push(add(fin(q, 1.5, 3.4, 5.0, cfg.pick(0.36, 0.5), 0.4, 0.2, 0.13), 0.2));
     }
     o.push(add(l.cone([0.0, -3.0, 1.3], [0.0, -3.9, 2.5], 0.6, cfg.pick(0.28, 0.45)), 0.25)); // nose spine
 

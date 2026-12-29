@@ -664,6 +664,7 @@ HP = {
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
     "giant_seahorse": "HP 16",
+    "seahorse": "HP 1",
     "giant_wolf_spider": "HP 11",
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",
