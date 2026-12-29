@@ -47,6 +47,7 @@ pub mod flame;
 pub mod foliage;
 pub mod folk;
 pub mod forest;
+pub mod forest_folk;
 pub mod fungi;
 pub mod fungus;
 pub mod fur;
