@@ -37,7 +37,7 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["beast"],
 #     "damage": ["bludgeoning"],
-#     "environment": ["forest", "grassland", "hill"],
+#     "environment": ["forest", "grassland", "hills"],
 #     "features": ["cloven hooves", "drawers on the line", "mossy log", "mushrooms", "shaggy mane", "six-point antlers", "wren"],
 #     "gear": ["clothes prop", "laundry basket", "washing line"],
 #     "pose": ["striding out with its head thrown up to bugle, a washing line strung between its antlers"],

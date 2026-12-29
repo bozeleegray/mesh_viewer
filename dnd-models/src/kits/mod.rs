@@ -27,6 +27,7 @@ pub mod coast;
 pub mod common;
 pub mod courtly;
 pub mod deepworks;
+pub mod deer;
 pub mod desert;
 pub mod dino;
 pub mod dragon;
