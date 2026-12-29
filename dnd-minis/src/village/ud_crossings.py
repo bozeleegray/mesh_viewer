@@ -14,7 +14,9 @@ web_bridge.open_view = (("deck",),)
 
 
 def stone_span():
-    """Stone Span (#115), 3x1. Pieces: span, clip. Crown 6 mm above the end decks; underside a rough pointed arch."""
+    """Stone Span (#115), 3x1. Pieces: span, clip. Crown 6 mm above the end decks; underside a rough pointed arch.
+    Detail pass (#2458): a traffic jam. A giant snail fills the crown and grazes on a toadstool, a goblin with a pack pushes
+    it from behind, and a little snail overtakes on the inside. The loose clip lies on the west end deck."""
     return rustmodel.pieces("ud_stone_span")
 
 
