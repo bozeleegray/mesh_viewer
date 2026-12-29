@@ -132,6 +132,7 @@ pub mod steed;
 pub mod steppe;
 pub mod steppe_camp;
 pub mod steppe_folk;
+pub mod steppe_stakes;
 pub mod strips;
 pub mod swamp;
 pub mod sweep;

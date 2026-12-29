@@ -623,6 +623,11 @@ from village.ruin_sacred import RUIN_SACRED  # noqa: E402
 
 BUILDINGS.update(RUIN_SACRED)
 
+# Fallen City and Sewers (#211), batch 5: Scavengers' Camp (#223)
+from village.ruin_survivors import RUIN_SURVIVORS  # noqa: E402
+
+BUILDINGS.update(RUIN_SURVIVORS)
+
 # Underdark Cavern City (#99), batch 1: Stalagmite House (#100), Fungus Farm (#101), Noble House Spire (#102)
 from village.ud_homes import UD_HOMES  # noqa: E402
 
@@ -725,7 +730,7 @@ from village.steppe_gathering import STEPPE_GATHERING  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_GATHERING))
 
-# Steppe Nomad Camp (#162), batch 7: Eagle Lookout (#188)
+# Steppe Nomad Camp (#162), batch 7: Eagle Lookout (#188), Stake Wall and Gate (#187)
 from village.steppe_defense import STEPPE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(STEPPE_DEFENSE))
