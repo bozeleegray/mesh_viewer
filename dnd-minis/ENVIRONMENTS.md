@@ -1232,9 +1232,12 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Lift Operator | `lift_operator` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
+| Mountain Guide | `mountain_guide` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Skald | `skald` | npc | M | assigned |
+| Smelter Worker | `smelter_worker` | npc | M | assigned |
 | Stonemason | `stonemason` | npc | M | assigned |
+| Terrace Farmer | `terrace_farmer` | npc | M | assigned |
 | Tomb Guardian | `tomb_guardian` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
