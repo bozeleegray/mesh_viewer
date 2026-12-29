@@ -1472,6 +1472,7 @@ python build_village.py rustic_farmhouse  # Rustic Town set (#146), src/village/
 python build_village.py rustic_barn       # Timber Barn (#148): walls, loft and roof pieces
 python build_village.py rustic_watermill  # Watermill (#150): walls, upper, roof and wheel; also writes a roof-off interior sheet
 python build_village.py barrels        # Barrels (detail pass #2346, modeled in Rust): one piece, src/village/props.py
+python build_village.py chest          # Treasure Chest (detail pass #2362, modeled in Rust): one piece, src/village/props.py
 python build_village.py crates         # Crate Stack (detail pass #2359, modeled in Rust): one piece, src/village/props.py
 python build_village.py rustic_granary    # Granary (#149): walls and roof pieces
 python build_village.py rustic_windmill   # Windmill (#151): tower, upper, cap and sails pieces
@@ -2260,6 +2261,7 @@ rod still gives short rays in every direction.
 | Gable roofs (cottage, tavern, store, temple) | As placed, standing on the locating lip | None: the undersides are 45-50 degrees. Eaves end in a 0.9 mm horizontal soffit. The temple bell hangs inside the cupola and needs one support on FDM. |
 | Barrels (`barrels`, #2346) | As built: plate down | Supports under the dwarf's boots, right shin and tankard, the underside of the lying barrel between its chocks, its tap, the tips of the helmet's horns, the haft of the axe and the rat's snout and feet. The upright barrels need none. |
 | Crate Stack (`crates`, #2359) | As built: plate down | Light supports under the wyrmling's chin, the front and back of the lid, the wings, the straw that hangs over the rim and the upper end of the crowbar. The crates, the rope and the eggshell need none. |
+| Treasure Chest (`chest`, #2362) | As built: plate down | Supports under the back of the open lid, the king's chin, elbows and goblet, the pommel and guard of the dagger, the stub of the pick, the guard's chin, spear arm and shield, and the mouth of the bag. The chest, the coins on the floor and the cheese need none. |
 | Forge lean-to roof | As placed, resting on the eave edge with a brim, or tilted on resin | The underside is 45 degrees. The rail behind the front beam stops the roof from sliding. |
 | Watchtower platform | As placed, standing on the lip | None: the corbel band is 45 degrees. The spear rack rails bridge 11 mm between its posts; the brazier bowl flares at 45 degrees on its legs. |
 | Well, market stall | As built | Both are single pieces: their roof and canopy slopes are 45 degrees and need no supports. The hanging bucket is on the rim, so the well needs no support. The market stall needs light supports under the goat's belly, head and ears, the raised scale pan, the goods on the rail and the rail itself, the valance, the canopy pole, and the crow's tail, beak and apple; the counter bridges 7 mm over the dog. |
