@@ -288,6 +288,7 @@ impl MapView {
             .id(egui::Id::new("map_view"))
             .open(&mut open)
             .collapsible(false)
+            .constrain_to(ctx.screen_rect())
             .default_size(screen * 0.85)
             .default_pos((screen * 0.06).to_pos2())
             .show(ctx, |ui| {
@@ -373,7 +374,7 @@ impl MapView {
             });
         }
         if let Some(pos) = resp.hover_pos() {
-            let wheel = ui.input(|i| (i.raw_scroll_delta.y / 200.0).exp() * i.zoom_delta());
+            let wheel = ui.input(|i| (i.raw_scroll_delta.y / 300.0).exp() * i.zoom_delta());
             let closer = if resp.double_clicked() { 2.0 } else { 1.0 };
             if wheel * closer != 1.0 {
                 by *= wheel * closer;
