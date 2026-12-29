@@ -2,7 +2,7 @@
 //! Scraper, Bone Carver, Fur Trader, Trapper; no Python original): fur trim, coat, hood, boots, sleeves, mittens and hands; a
 //! woman's face; a spring trap.
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
-use crate::kits::folk::{curve, grip, hoop, mix, shoe, two_bone, Gown, Local};
+use crate::kits::folk::{curve, grip, hoop, interp, mix, shoe, two_bone, Gown, Local};
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube};
 use crate::{union, Cfg};
@@ -198,6 +198,47 @@ pub fn trap(cfg: &Cfg, l: &Local, r: f64, open: bool) -> Vec<Op> {
             let p = q(a, r);
             let e = if open { p + l.dir(0.0, 0.0, 1.0) * 0.95 } else { q(a, r - 1.0) };
             o.push(add(Cone(p, e, t, cfg.tip(0.14)), 0.04));
+        }
+    }
+    o
+}
+
+/// Half width of a snowshoe at y (its nose at -4.2, the end of its tail at 4.6), 0 beyond.
+pub fn snowshoe_half(y: f64) -> f64 {
+    interp(y, &[(-4.25, 0.0), (-4.0, 0.65), (-3.4, 1.2), (-2.4, 1.6), (-1.2, 1.7), (0.4, 1.45), (2.0, 0.85), (3.2, 0.4), (4.6, 0.2), (4.61, 0.0)])
+}
+
+/// Snowshoe in the frame l, its nose toward -y, between y0 and y1: bent frame, webbing, two bars. The ends are splintered
+/// where it is broken.
+pub fn snowshoe(cfg: &Cfg, l: Local, y0: f64, y1: f64) -> Vec<Op> {
+    let r = cfg.pick(0.4, 0.52);
+    let th = cfg.pick(0.27, 0.42);
+    let web = cfg.pick(0.13, 0.08);
+    let net = move |p: V3| {
+        let q = l.local(p);
+        let cords = web * (5.2 * (q[0] + q[1])).cos().max((5.2 * (q[0] - q[1])).cos());
+        let torn = 0.3 * (6.0 * q[0]).sin();
+        smax(smax((q[0].abs() - snowshoe_half(q[1])) * 0.7, (y0 - q[1] + torn).max(q[1] - y1 + torn), 0.1), q[2].abs() - th - cords, 0.1) * 0.8
+    };
+    let c = l.p(0.0, 0.5 * (y0 + y1), 0.0);
+    let e = l.r.extent(v(2.0, 0.5 * (y1 - y0) + 0.4, 0.7));
+    let mut o = vec![add(Func(net, c - e, c + e), 0.05)];
+    let (a, b) = (y0.max(-4.1), y1.min(4.6));
+    for s in [-1.0, 1.0] {
+        let line: Vec<V3> = linspace(a, b, 15).map(|y| l.p(s * snowshoe_half(y), y, 0.0)).collect();
+        o.push(add(curve(&line, &[r]), 0.06));
+        for (y, dir) in [(y0, -1.0), (y1, 1.0)] {
+            if y > -4.0 && y < 4.5 {
+                // splinters
+                let x = s * snowshoe_half(y);
+                o.push(add(l.cone([x, y, 0.0], [x + 0.25 * s, y + dir * (0.9 + 0.3 * s), 0.25], r, cfg.tip(0.12)), 0.05));
+                o.push(add(l.cone([x, y, 0.0], [x - 0.3 * s, y + dir * 0.7, -0.05], 0.8 * r, cfg.tip(0.12)), 0.05));
+            }
+        }
+    }
+    for y in [-2.3, 0.6] {
+        if y > a && y < b {
+            o.push(add(l.cone([-snowshoe_half(y), y, 0.05], [snowshoe_half(y), y, 0.05], r, r), 0.05));
         }
     }
     o

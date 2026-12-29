@@ -3,7 +3,7 @@
 use crate::bases::{base_dims, Stones};
 use crate::geom::{linspace, rot, smoothstep, v, M3, UP, V3};
 use crate::kits::arctic::hand;
-use crate::kits::desert_folk::{bracelets, sash, Headcloth};
+use crate::kits::desert_folk::{bracelets, saddlebag, sash, Headcloth};
 use crate::kits::faces::{woman, Woman};
 use crate::kits::folk::*;
 use crate::noise::Noise2;
@@ -118,31 +118,6 @@ fn lamp(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let a = l.p(0.0, -2.4, 1.9);
     o.push(add(Ellipsoid(a + UP * 0.45, v(0.46, 0.46, 0.72), M3::ID), 0.08));
     o.push(tongue(cfg, a + UP * 0.6, l.dir(0.3, 1.0, 0.0) * 0.35, 1.7, 0.36));
-    o
-}
-
-/// One saddlebag in the frame l (on its bottom, the flap toward -y): half width w, height h.
-fn saddlebag(cfg: &Cfg, l: &Local, w: f64, h: f64, open: bool) -> Vec<Op> {
-    let mut o = vec![add(union![0.7; l.cuboid([0.0, 0.0, 0.45 * h], [w, 1.15, 0.45 * h], 0.6), l.ell([0.0, -0.35, 0.36 * h], [0.95 * w, 1.3, 0.38 * h])], 0.08)];
-    let r = cfg.pick(0.3, 0.42);
-    if open {
-        // the mouth gapes: a hollow with a thick rim, the flap thrown back
-        o.push(sub(l.ell([0.0, 0.0, h], [w - 0.5, 0.75, 1.1]), 0.1));
-        let rim: Vec<[f64; 3]> = linspace(0.0, 360.0, 21).map(|a: f64| { let (s, c) = a.to_radians().sin_cos(); [(w - 0.2) * s, -1.0 * c, 0.93 * h + 0.15 * c * c] }).collect();
-        o.push(add(l.tube(&rim, &[r + 0.05]), 0.08));
-        o.push(add(l.cuboid_r([0.0, 1.35, 0.72 * h], [0.85 * w, cfg.pick(0.32, 0.42), 0.32 * h], 0.2, rot(-12.0, 0.0, 0.0)), 0.12));
-    } else {
-        // flap with a bound edge, a strap and a buckle
-        o.push(add(l.cuboid_r([0.0, -1.3, 0.62 * h], [0.88 * w, cfg.pick(0.34, 0.44), 0.3 * h], 0.2, rot(8.0, 0.0, 0.0)), 0.08));
-        let edge = [[-0.88 * w, -1.45, 0.75 * h], [-0.8 * w, -1.62, 0.36 * h], [0.0, -1.68, 0.3 * h], [0.8 * w, -1.62, 0.36 * h], [0.88 * w, -1.45, 0.75 * h]];
-        o.push(add(l.tube(&edge, &[r]), 0.06));
-        o.push(add(l.tube(&[[0.0, -1.35, 0.9 * h], [0.0, -1.72, 0.5 * h], [0.0, -1.62, 0.14 * h]], &[cfg.pick(0.34, 0.46)]), 0.05));
-        o.push(add(hoop(l.p(0.0, -1.85, 0.34 * h), l.dir(0.0, 1.0, 0.1), 0.48, cfg.pick(0.24, 0.36)), 0.05));
-    }
-    // tassels at the lower corners
-    for s in [-1.0, 1.0] {
-        o.push(add(l.cone([s * 0.9 * w, -1.1, 0.42 * h], [s * 0.98 * w, -1.5, 0.12], cfg.pick(0.34, 0.45), cfg.pick(0.5, 0.55)), 0.06));
-    }
     o
 }
 

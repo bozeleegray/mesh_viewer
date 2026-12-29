@@ -90,8 +90,8 @@ pictures. To give someone the catalog, give them that file; they open it with **
    everywhere (environment `any`) and are hidden by an environment filter unless "Include items that fit everywhere"
    is ticked.
 2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
-   3D viewer. The first time, a draft of it is built, which takes a few seconds; an item still modeled in Python needs
-   Python for it (below). After that it
+   3D viewer. The first time, a draft of it is built, which takes a few seconds; a figure of your own
+   in Python needs Python for it (below). After that it
    opens at once. Its four views stand beside it, in the view tools; click one to turn the model to it. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps
    have no 3D model: they open in the map window (below).
 3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
@@ -99,7 +99,7 @@ pictures. To give someone the catalog, give them that file; they open it with **
    figures, heroes, buildings, props and maps from different searches can be mixed. Set the copies there or in the details
    pane. The basket is kept until you empty it, also when the program is closed. A battle map goes in alone; "Put the map
    and all of these into the basket" in its details also takes the figures and buildings it uses.
-4. **Create 3D files…** in the basket builds everything in it in one go. It runs the Python sources and writes STL files (PDF for maps) to a folder. *Draft* is a quick
+4. **Create 3D files…** in the basket builds everything in it in one go and writes STL files (PDF for maps) to a folder. Only battle maps need Python for it (below). *Draft* is a quick
    look; *Print* is full detail and takes much longer. Several items are built at the same time. The export can be hidden
    while it works, or cancelled; finished files are kept. `print_list.csv` in the folder lists the copies, the
    files and the items that failed or should be checked. "Open in viewer" opens the folder as a library, with the
@@ -118,7 +118,8 @@ Click a tag in the details pane to filter by it; right-click to remove it from t
 
 **Models in Rust** need neither Python nor a stored picture. The program draws their cards when they come onto the screen,
 from a draft. The details show four views (front, three-quarter, side, back), and the 3D viewer the model itself, first
-as a draft, then in print quality after some seconds. The text under the base is only in the files you create.
+as a draft, then in print quality after some seconds. The text under the base is only in the files you create: the program engraves, checks and writes those itself too, in a
+second process for each item.
 
 **Map window.** Double-click a battle map (or "View map") to zoom into it. The mouse wheel, a pinch or a double-click zooms at
 the pointer, dragging moves the page; `+`, `-`, the slider and the arrow keys do the same, and `0` or "Fit" shows the whole page. The
@@ -129,11 +130,11 @@ DM layers of the map stay hidden, as in the PDF.
 **Kept models and pictures.** The models shown in 3D and the pages of maps are kept in the `figures` folder next to the thumbnails, the drawn
 pictures in `pictures`. They are made again when the program changes, the models and pages also when the catalog file does.
 
-**Python.** Python 3.9 or newer with the 3D packages is needed only to create files, to view items that are still modeled in Python in 3D and to see maps in full detail. If none is found, "Set up Python"
+**Python.** Python 3.9 or newer with some packages is needed only to create battle maps or see them in full detail, and for figures from Python files you imported that this program has no Rust model for. If none is found, "Set up Python"
 installs them into a separate folder, shared with `stl-export`. `MESH_VIEWER_PYTHON` selects a certain interpreter,
 `MESH_VIEWER_DND` a certain catalog file (or the folder holding `catalog.sqlite`). Otherwise the file chosen last is
-used, then `dnd/catalog.sqlite` above the current folder or the program. To build, the sources are unpacked from the
-file into a temporary folder, which is removed afterwards. **Show source** in the details pane shows an item's
+used, then `dnd/catalog.sqlite` above the current folder or the program. To build with Python, the sources are
+unpacked from the file into a temporary folder, which is removed afterwards. **Show source** in the details pane shows an item's
 Python file.
 
 View → Animations switches off the start-up and export animations. A click or key skips the start-up one.
@@ -270,7 +271,8 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
     src/catalog.rs   D&D index, filters, campaigns, own tags (SQLite)
     src/catalog_ui.rs  catalog screen, export windows
     src/import.rs    imports D&D source files with embedded tags into a catalog of your own
-    src/engine.rs    finds Python, runs the sources in dnd/, reports progress
+    src/engine.rs    creates 3D files and maps: runs this program for Rust models, Python for the rest, reports progress
+    src/figtags.rs   tag files of the exported figures and their table
     src/previews.rs  catalog pictures
     src/map_view.rs  map window: zoom, pages; src/pdf_pages.py draws the PDFs for it
     src/figures.rs   builds and draws the models written in Rust
@@ -299,4 +301,4 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
 
 `cargo test` runs the tests (library scan, filter, tags, move, rename; dropping an overtaken load; thumbnail drawing, cache keys and cleanup; D&D filters, campaigns, hit points, damage tags, sorting and origins, every item's source and preview packed in the index; stopping a build).
 After `cargo build --release`, `DND_MODELS=$PWD/target/release/mesh_viewer MESH_VIEWER_PYTHON=<python> cargo test --release -- --ignored`
-also builds one item of each type.
+also builds one item of each type; `cargo test --release builds_models -- --ignored` with `DND_MODELS` alone those that need no Python.

@@ -1,13 +1,18 @@
-//! Builds 3D files from the Python sources packed into the index file and reports progress.
+//! Creates 3D files and battle maps and reports progress.
+//!
+//! Models written in Rust are built by this program itself, in a second process (`--dnd-model export`,
+//! `dnd-models/src/finish.rs`), so that a build can be stopped and cannot take the window down with it. The others, and
+//! all battle maps, come from the Python sources packed into the index file.
 //!
 //! Finding or creating a Python environment follows `dnd-minis/stl-export`, and
 //! shares its environment folder, so one set-up serves both programs.
 //!
 //! The Python programs write to fixed paths next to their source. Each worker
 //! gets a private copy of the sources, unpacked from the index into a temporary
-//! folder, builds one item at a time there, and moves the result to the output
-//! folder as soon as it is ready.
+//! folder if an item needs them, builds one item at a time there, and moves the
+//! result to the output folder as soon as it is ready. Rust models take the same way.
 
+use crate::figtags::{self, Record};
 use std::collections::VecDeque;
 use std::env;
 use std::fs;
@@ -283,6 +288,8 @@ pub struct Task {
     pub script: String,
     pub key: String,
     pub name: String,
+    /// Key of the Rust model (`Item::model`). None: a Python program builds the item.
+    pub model: Option<String>,
     /// Stats besides the hit points to engrave under the base if it has room, most important first: "AC 13".
     pub stats: Vec<String>,
 }
@@ -303,8 +310,8 @@ pub struct Job {
     pub tasks: Vec<Task>,
 }
 
-/// Exit code of the build programs for `Outcome::Flagged`: CHECKS_FAILED in dnd-minis/src/detailkit/config.py.
-const CHECKS_FAILED: i32 = 3;
+/// Exit code of the build programs for `Outcome::Flagged`: also CHECKS_FAILED in dnd-minis/src/detailkit/config.py.
+const CHECKS_FAILED: i32 = dnd_models::finish::CHECKS_FAILED;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
@@ -336,10 +343,13 @@ impl Drop for Running {
 
 pub fn start_export(job: Job) -> Running {
     spawn(move |tx, cancel| {
-        let maps = job.tasks.iter().any(|t| t.script == "maps");
-        let python = find_python(maps)?;
-        let _ = tx.send(Event::Log(format!("python: {python}")));
-        export(&job, &python, tx, cancel)
+        let mut python = None;
+        if job.tasks.iter().any(|t| t.model.is_none()) {
+            let found = find_python(job.tasks.iter().any(|t| t.script == "maps"))?;
+            let _ = tx.send(Event::Log(format!("python: {found}")));
+            python = Some(found);
+        }
+        export(&job, python.as_deref(), tx, cancel)
     })
 }
 
@@ -347,7 +357,7 @@ pub fn start_export(job: Job) -> Running {
 pub fn start_map_pages(job: Job) -> Running {
     spawn(move |tx, cancel| {
         let python = find_python(true)?;
-        export(&job, &python, tx, cancel)?;
+        export(&job, Some(&python), tx, cancel)?;
         let folder = job.out.join("maps");
         if !folder.is_dir() {
             return Ok(()); // the build failed and said why
@@ -383,13 +393,16 @@ fn spawn(f: impl FnOnce(&Sender<Event>, &AtomicBool) -> Result<(), String> + Sen
     Running { events, cancel }
 }
 
-fn export(job: &Job, python: &str, tx: &Sender<Event>, cancel: &AtomicBool) -> Result<(), String> {
+fn export(job: &Job, python: Option<&str>, tx: &Sender<Event>, cancel: &AtomicBool) -> Result<(), String> {
     fs::create_dir_all(&job.out).map_err(|e| format!("cannot create {}: {e}", job.out.display()))?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let work = env::temp_dir().join(format!("mesh-viewer-export-{}-{stamp}", std::process::id()));
-    let sources = crate::catalog::open_index(&job.index)
-        .and_then(|db| crate::catalog::read_files(&db, "source"))
-        .map_err(|e| format!("could not read the sources from {}: {e:#}", job.index.display()))?;
+    let sources = match python {
+        None => Vec::new(),
+        Some(_) => crate::catalog::open_index(&job.index)
+            .and_then(|db| crate::catalog::read_files(&db, "source"))
+            .map_err(|e| format!("could not read the sources from {}: {e:#}", job.index.display()))?,
+    };
     let queue: Mutex<VecDeque<usize>> = Mutex::new((0..job.tasks.len()).collect());
     let workers = job.workers.clamp(1, 16).min(job.tasks.len().max(1));
 
@@ -418,10 +431,11 @@ fn export(job: &Job, python: &str, tx: &Sender<Event>, cancel: &AtomicBool) -> R
     });
 
     if result.is_ok() && !cancel.load(Ordering::Relaxed) && job.tasks.iter().any(|t| t.script != "maps") {
-        let mut cmd = Command::new(python);
-        let out = fs::canonicalize(&job.out).unwrap_or_else(|_| job.out.clone());
-        cmd.args(["-u", "figtags.py", "index"]).arg(out).current_dir(work.join("0/dnd-minis/src"));
-        let _ = run_logged(cmd, tx, cancel);
+        let index = crate::catalog::open_index(&job.index).and_then(|db| figtags::write_index(&db, &job.out));
+        let _ = tx.send(Event::Log(match index {
+            Ok((n, untagged)) => format!("indexed {n} tagged STL(s); {untagged} STL(s) without tags"),
+            Err(e) => format!("could not write the table of figures: {e:#}"),
+        }));
     }
     if let Err(e) = fs::remove_dir_all(&work) {
         let _ = tx.send(Event::Log(format!("could not remove {}: {e}", work.display())));
@@ -434,6 +448,10 @@ fn export(job: &Job, python: &str, tx: &Sender<Event>, cancel: &AtomicBool) -> R
 
 /// Private copy of everything the programs read: the packed sources, each at its path.
 fn stage(sources: &[(String, Vec<u8>)], dir: &Path) -> io::Result<()> {
+    fs::create_dir_all(dir)?;
+    if sources.is_empty() {
+        return Ok(()); // only Rust models
+    }
     for (rel, data) in sources {
         // Paths come from the index: refuse anything that would leave the work folder.
         let rel = Path::new(rel);
@@ -452,6 +470,86 @@ fn stage(sources: &[(String, Vec<u8>)], dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Runs the Python program of an item in its copy of the sources.
+fn python_command(job: &Job, t: &Task, python: &str, dir: &Path) -> Result<Command, String> {
+    let mut cmd = Command::new(python);
+    // Python files the user imported may call back for a Rust model.
+    if let Some(exe) = models_program() {
+        cmd.env("DND_MODELS", exe);
+    }
+    cmd.args(task_args(job, t)?).current_dir(dir.join(if t.script == "maps" { "dnd-maps/src" } else { "dnd-minis/src" }));
+    Ok(cmd)
+}
+
+/// This program (main.rs). Under `cargo test` it is the test harness, which builds no models, so DND_MODELS names it.
+fn models_program() -> Option<PathBuf> {
+    if cfg!(test) { Some(env::var_os("DND_MODELS").map_or("no-program".into(), PathBuf::from)) } else { env::current_exe().ok() }
+}
+
+/// Runs this program for a Rust model. The files go where the Python programs would put them.
+fn model_command(job: &Job, t: &Task, model: &str, rec: &Record, dir: &Path) -> Result<Command, String> {
+    let exe = models_program().ok_or("this program could not find its own file")?;
+    let mut cmd = Command::new(exe);
+    cmd.current_dir(dir).args(["--dnd-model", "export", model, "--name", &rec.name, "--out"]).arg(dir.join(model_folder(job, rec)));
+    if !job.print_quality {
+        cmd.arg("--draft");
+    }
+    if job.fdm {
+        cmd.arg("--fdm");
+    }
+    // the drafts of baseline figures have a folder of their own
+    let draft = !job.print_quality;
+    let suffix = match rec.script.as_str() {
+        "catalog" if draft => String::new(),
+        _ => format!("{}{}", if job.fdm { "_fdm" } else { "" }, if draft { "_draft" } else { "" }),
+    };
+    cmd.args(["--suffix", &suffix]);
+    match rec.script.as_str() {
+        "village" => {
+            let (w, h) = rec.grid.ok_or_else(|| format!("the index has no size for {}", t.name))?;
+            cmd.args(["--grid", &format!("{w}x{h}")]);
+            if rec.kind == "prop" {
+                cmd.arg("--prop");
+            }
+        }
+        // the base of a hero follows from its race
+        "heroes" => {}
+        _ => {
+            let (base, size) = rec.base_mm.zip(rec.size.as_ref()).ok_or_else(|| format!("the index has no base for {}", t.name))?;
+            cmd.args(["--base", &base.to_string(), "--size", size, "--header", &rec.header(quality(job), job.fdm)]);
+            if !job.hit_points {
+                cmd.arg("--no-hp");
+            }
+            t.stats.iter().for_each(|s| { cmd.args(["--stat", s]); });
+        }
+    }
+    Ok(cmd)
+}
+
+/// Folder of an item's files below the copy of the sources, which need not be there.
+fn model_folder(job: &Job, rec: &Record) -> String {
+    match rec.script.as_str() {
+        "catalog" => {
+            let top = if job.print_quality { "stl" } else { "stl_draft" };
+            let group = match rec.kind.as_str() {
+                "hero" => "heroes",
+                "npc" => "npcs",
+                _ => "monsters",
+            };
+            format!("dnd-minis/{top}/{group}")
+        }
+        "heroes" => {
+            let race = dnd_models::heroes::find(&rec.key).map_or("other", |(race, _)| race.key);
+            format!("dnd-minis/stl/heroes_rc/{race}")
+        }
+        script => format!("dnd-minis/stl/{script}"),
+    }
+}
+
+fn quality(job: &Job) -> &'static str {
+    if job.print_quality { "print" } else { "draft" }
+}
+
 fn task_args(job: &Job, t: &Task) -> Result<Vec<String>, String> {
     let program = match t.script.as_str() {
         "catalog" => "catalog.py",
@@ -461,8 +559,7 @@ fn task_args(job: &Job, t: &Task) -> Result<Vec<String>, String> {
         "maps" => return Ok(vec!["-u".into(), "build_maps.py".into(), t.key.clone()]),
         other => return Err(format!("no program builds \"{other}\" items")),
     };
-    let quality = if job.print_quality { "print" } else { "draft" };
-    let mut a: Vec<String> = ["-u", program, "--quality", quality].map(String::from).into();
+    let mut a: Vec<String> = ["-u", program, "--quality", quality(job)].map(String::from).into();
     if job.fdm {
         a.push("--fdm".into());
     }
@@ -485,25 +582,40 @@ fn task_args(job: &Job, t: &Task) -> Result<Vec<String>, String> {
 fn build(
     job: &Job,
     t: &Task,
-    python: &str,
+    python: Option<&str>,
     dir: &Path,
     tx: &Sender<Event>,
     cancel: &AtomicBool,
 ) -> (Outcome, Vec<PathBuf>) {
-    let args = match task_args(job, t) {
-        Ok(a) => a,
+    let mut record = None;
+    let cmd = match (&t.model, python) {
+        (Some(model), _) => crate::catalog::open_index(&job.index)
+            .and_then(|db| figtags::record(&db, &t.item_id))
+            .map_err(|e| format!("{e:#}"))
+            .and_then(|rec| model_command(job, t, model, record.insert(rec), dir)),
+        (None, Some(python)) => python_command(job, t, python, dir),
+        (None, None) => Err("this item needs Python".into()),
+    };
+    let cmd = match cmd {
+        Ok(c) => c,
         Err(e) => return (Outcome::Failed(e), Vec::new()),
     };
-    let _ = tx.send(Event::Log(format!("== {}: {}", t.name, args[1..].join(" "))));
-    let begun = Instant::now();
+    run_build(job, t, cmd, record, dir, tx, cancel)
+}
+
+/// Runs the program that builds an item and moves its files to the output folder. `record`: of a Rust model.
+fn run_build(
+    job: &Job,
+    t: &Task,
+    cmd: Command,
+    record: Option<Record>,
+    dir: &Path,
+    tx: &Sender<Event>,
+    cancel: &AtomicBool,
+) -> (Outcome, Vec<PathBuf>) {
     let maps = t.script == "maps";
-    let mut cmd = Command::new(python);
-    // Figures modeled in Rust: this program builds them (main.rs). Under `cargo test` it is the test harness, which
-    // cannot, so DND_MODELS then comes from the environment.
-    if let Some(exe) = std::env::current_exe().ok().filter(|_| !cfg!(test)) {
-        cmd.env("DND_MODELS", exe);
-    }
-    cmd.args(&args).current_dir(dir.join(if maps { "dnd-maps/src" } else { "dnd-minis/src" }));
+    let _ = tx.send(Event::Log(format!("== {}: {} {}{}", t.name, t.key, quality(job), if job.fdm { ", FDM" } else { "" })));
+    let begun = Instant::now();
     let (code, last_line) = match run_logged(cmd, tx, cancel) {
         Ok(r) => r,
         Err(e) => return (Outcome::Failed(e), Vec::new()),
@@ -531,6 +643,11 @@ fn build(
         let why = if last_line.is_empty() { "the build program stopped".into() } else { last_line };
         return (Outcome::Failed(why), Vec::new());
     }
+    if let Some(rec) = record.filter(Record::tagged) {
+        if let Err(e) = tag_files(&dir.join(model_folder(job, &rec)), &rec, job, code == Some(0)) {
+            let _ = tx.send(Event::Log(format!("could not write the tags of {}: {e:#}", t.name)));
+        }
+    }
     let mut files = Vec::new();
     for (from, to) in places {
         let from = dir.join(from);
@@ -548,6 +665,16 @@ fn build(
         (false, Some(0)) => (Outcome::Built, files),
         (false, _) => (Outcome::Flagged, files),
     }
+}
+
+fn tag_files(dir: &Path, rec: &Record, job: &Job, passed: bool) -> anyhow::Result<()> {
+    for e in fs::read_dir(dir)? {
+        let path = e?.path();
+        if path.extension().is_some_and(|x| x == "stl") {
+            rec.write_tags(&path, quality(job), job.fdm, passed)?;
+        }
+    }
+    Ok(())
 }
 
 /// Moves every file below `from` to the same place below `to`, replacing older exports.
@@ -654,7 +781,7 @@ mod tests {
     use super::*;
 
     fn task(script: &str, key: &str) -> Task {
-        Task { item_id: format!("{script}:{key}"), script: script.into(), key: key.into(), name: key.into(), stats: Vec::new() }
+        Task { item_id: format!("{script}:{key}"), script: script.into(), key: key.into(), name: key.into(), model: None, stats: Vec::new() }
     }
 
     fn run(tasks: Vec<Task>, name: &str) -> (PathBuf, Vec<(usize, Outcome, Vec<PathBuf>)>, Result<(), String>) {
@@ -691,30 +818,117 @@ mod tests {
         assert_eq!(task_args(&job, &t).unwrap()[4..], ["--stat=AC 13", "--stat=CR 1/4", "wolf"]);
     }
 
-    /// Needs Python with the 3D packages and the built program:
-    /// cargo build --release && DND_MODELS=$PWD/target/release/mesh_viewer cargo test --release -- --ignored
+    fn model(script: &str, key: &str) -> Task {
+        Task { model: Some(crate::figures::model_key(script, key)), ..task(script, key) }
+    }
+
+    /// Needs the built program, and no Python:
+    /// cargo build --release && DND_MODELS=$PWD/target/release/mesh_viewer cargo test --release builds_models -- --ignored
     #[test]
     #[ignore]
-    fn builds_one_of_each() {
+    fn builds_models_without_python() {
         let tasks = vec![
-            task("detail", "wolf"),
-            task("heroes", "elf_wizard"),
-            task("village", "jp_gate"),
-            task("catalog", "giant_rat"),
-            task("maps", "river_ford"),
-            task("detail", "no_such_figure"),
+            model("detail", "wolf"),
+            model("heroes", "elf_wizard"),
+            model("village", "jp_gate"),
+            model("catalog", "giant_rat"),
+            model("detail", "no_such_figure"),
         ];
-        let (out, done, result) = run(tasks, "each");
+        let (out, done, result) = run(tasks, "models");
         result.unwrap();
-        assert_eq!(done.len(), 6);
-        for (i, outcome, files) in &done[..5] {
+        assert_eq!(done.len(), 5);
+        for (i, outcome, files) in &done[..4] {
             assert_eq!(*outcome, Outcome::Built, "task {i}");
             assert!(!files.is_empty() && files.iter().all(|f| f.is_file()));
         }
-        assert!(matches!(done[5].1, Outcome::Failed(_)), "{:?}", done[5].1);
-        assert!(out.join("detail/wolf_draft.stl").is_file() && out.join("detail/wolf_draft.tags.json").is_file());
+        assert!(matches!(done[4].1, Outcome::Failed(_)), "{:?}", done[4].1);
+        for name in ["detail/wolf_draft.stl", "detail/wolf_draft.tags.json", "heroes_rc/elf/elf_wizard_draft.stl", "draft/monsters/giant_rat.stl", "figures_index.csv"] {
+            assert!(out.join(name).is_file(), "{name}");
+        }
         crate::loader::load_scene(&out.join("detail/wolf_draft.stl")).unwrap();
         fs::remove_dir_all(out).unwrap();
+    }
+
+    /// Needs Python with the packages for the maps, and the built program (above).
+    #[test]
+    #[ignore]
+    fn builds_a_map() {
+        let (out, done, result) = run(vec![task("maps", "river_ford")], "map");
+        result.unwrap();
+        assert_eq!(done[0].1, Outcome::Built);
+        assert!(!done[0].2.is_empty());
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
+    fn rust_models_get_what_the_index_knows() {
+        let index = Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE);
+        let db = crate::catalog::open_index(&index).unwrap();
+        let mut job = Job {
+            index, out: PathBuf::new(), print_quality: true, fdm: true, hit_points: false, workers: 1, tasks: Vec::new(),
+        };
+        let args = |job: &Job, mut t: Task| -> Vec<String> {
+            t.stats = vec!["AC 13".into()];
+            let rec = figtags::record(&db, &t.item_id).unwrap();
+            let cmd = model_command(job, &t, t.model.as_ref().unwrap(), &rec, Path::new("/w")).unwrap();
+            let args: Vec<String> = cmd.get_args().map(|a| a.to_string_lossy().replace('\\', "/")).collect();
+            assert_eq!(args[..2], ["--dnd-model", "export"]);
+            args[2..].to_vec()
+        };
+        assert_eq!(
+            args(&job, model("detail", "wolf")),
+            [
+                "wolf", "--name", "Wolf", "--out", "/w/dnd-minis/stl/detail", "--fdm", "--suffix", "_fdm", "--base", "25", "--size", "M",
+                "--header", "dnd-minis detail:wolf q=print fdm wolf/animal M", "--no-hp", "--stat", "AC 13",
+            ]
+        );
+        (job.print_quality, job.fdm) = (false, false);
+        assert_eq!(
+            args(&job, model("heroes", "half_elf_wizard")),
+            ["hero-half_elf_wizard", "--name", "Half-Elf Wizard", "--out", "/w/dnd-minis/stl/heroes_rc/half_elf", "--draft", "--suffix", "_draft"]
+        );
+        assert_eq!(
+            args(&job, model("village", "jp_gate"))[4..],
+            ["/w/dnd-minis/stl/village", "--draft", "--suffix", "_draft", "--grid", &{
+                let (w, h) = figtags::record(&db, "village:jp_gate").unwrap().grid.unwrap();
+                format!("{w}x{h}")
+            }]
+        );
+        assert!(args(&job, model("village", "barrels")).contains(&"--prop".to_string()));
+        let rat = args(&job, model("catalog", "giant_rat"));
+        assert_eq!((&rat[0][..], &rat[4][..], &rat[7][..]), ("catalog-giant_rat", "/w/dnd-minis/stl_draft/monsters", ""));
+    }
+
+    /// A shell script in place of this program: the files arrive in the export folder with their tags, and nobody looks
+    /// for Python.
+    #[cfg(unix)]
+    #[test]
+    fn rust_models_need_no_python() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = env::temp_dir().join(format!("mesh_viewer_export_test_{}_native", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (work, out) = (root.join("work"), root.join("out"));
+        fs::create_dir_all(&work).unwrap();
+        let program = root.join("program");
+        // the folder is the argument after --out; 84 bytes are an STL file without triangles
+        let script = "#!/bin/sh\nwhile [ \"$1\" != --out ]; do shift; done\nmkdir -p \"$2\"; head -c 84 /dev/zero > \"$2/wolf.stl\"\necho 'wolf: FAIL'; exit 3\n";
+        fs::write(&program, script).unwrap();
+        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        let job = Job {
+            index: Path::new(env!("CARGO_MANIFEST_DIR")).join("dnd").join(crate::catalog::INDEX_FILE),
+            out: out.clone(), print_quality: true, fdm: false, hit_points: true, workers: 1, tasks: Vec::new(),
+        };
+        let rec = figtags::record(&crate::catalog::open_index(&job.index).unwrap(), "detail:wolf").unwrap();
+        let built = model_command(&job, &model("detail", "wolf"), "wolf", &rec, &work).unwrap();
+        let mut cmd = Command::new(&program);
+        cmd.args(built.get_args());
+        let (tx, _rx) = channel();
+        let (outcome, files) = run_build(&job, &task("detail", "wolf"), cmd, Some(rec), &work, &tx, &AtomicBool::new(false));
+        assert_eq!((outcome, files), (Outcome::Flagged, vec![out.join("detail/wolf.stl")]));
+        assert!(fs::read_to_string(out.join("detail/wolf.tags.json")).unwrap().contains("\"passed_validation\": false"));
+        let (outcome, _) = build(&job, &task("maps", "river_ford"), None, &work, &tx, &AtomicBool::new(false));
+        assert_eq!(outcome, Outcome::Failed("this item needs Python".into()));
+        fs::remove_dir_all(root).unwrap();
     }
 
     /// Runs `script` in place of build_detail.py over an older export, and cancels at its first line if asked to.
@@ -743,7 +957,7 @@ mod tests {
                 }
             });
             // The shell takes "-u" too, so it can stand in for Python.
-            let (outcome, _) = build(&job, &task("detail", "wolf"), "sh", &work, &tx, cancel);
+            let (outcome, _) = build(&job, &task("detail", "wolf"), Some("sh"), &work, &tx, cancel);
             drop(tx);
             outcome
         });
@@ -806,7 +1020,7 @@ mod tests {
         // The shell takes "-u" too, so it can stand in for Python.
         let run = |script: &str| {
             fs::write(work.join("dnd-minis/src/build_village.py"), format!("mkdir -p ../stl/village; {script}")).unwrap();
-            build(&job, &task("village", "inn"), "sh", &work, &tx, &AtomicBool::new(false))
+            build(&job, &task("village", "inn"), Some("sh"), &work, &tx, &AtomicBool::new(false))
         };
         for end in ["exit 1", "exit 2", "kill -9 $$"] {
             let (outcome, files) = run(&format!("printf NEW > ../stl/village/inn_roof.stl; echo 'ValueError: walls'; {end}"));

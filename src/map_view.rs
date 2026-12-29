@@ -204,7 +204,7 @@ impl MapView {
         };
         if view.pages.is_empty() {
             view.pages.push(Page { title: "Map".into(), path: PathBuf::new(), picture: None, zoom: Zoom::default() });
-            let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats: Vec::new() };
+            let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), model: None, stats: Vec::new() };
             view.running = Some(engine::start_map_pages(Job {
                 index: catalog.index.clone(),
                 out: view.part.clone(),
