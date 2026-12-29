@@ -37,7 +37,7 @@ pub fn head(cfg: &Cfg, color: Color, c: V3, r0: M3, jaw_open: f64) -> Skull {
     if color == Color::Green {
         return dragon::head(cfg, c, r0, jaw_open);
     }
-    let mut s = dragon::skull(cfg, c, r0, jaw_open);
+    let mut s = dragon::skull(cfg, c, r0, jaw_open, V3::splat(1.0));
     let (rj, mut det) = (rot(jaw_open, 0.0, 0.0), std::mem::take(&mut s.det));
     let p = |q: V3| c + r0 * q;
     let hinge = v(0.0, 1.0, -1.15);
