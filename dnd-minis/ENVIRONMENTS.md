@@ -42,6 +42,8 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abominable Yeti | `abominable_yeti` | monster | L | variant |
+| Adult White Dragon | `adult_white_dragon` | monster | L | srd |
+| Ancient White Dragon | `ancient_white_dragon` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -924,7 +926,9 @@ Figures tagged `any` are listed once, at the end.
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abhartach | `abhartach` | monster | M | repo |
 | Adult Copper Dragon | `adult_copper_dragon` | monster | L | srd |
+| Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
 | Ancient Copper Dragon | `ancient_copper_dragon` | monster | L | srd |
+| Ancient Red Dragon | `ancient_red_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
@@ -1220,7 +1224,11 @@ Figures tagged `any` are listed once, at the end.
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
+| Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
+| Adult Silver Dragon | `adult_silver_dragon` | monster | L | srd |
 | Air Elemental | `air_elemental` | monster | L | srd |
+| Ancient Red Dragon | `ancient_red_dragon` | monster | L | srd |
+| Ancient Silver Dragon | `ancient_silver_dragon` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Balor | `balor` | monster | L | repo |
@@ -2051,9 +2059,11 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adult Silver Dragon | `adult_silver_dragon` | monster | L | srd |
 | Adze | `adze` | monster | M | assigned |
 | Akaname | `akaname` | monster | S | repo |
 | Anansi | `anansi` | monster | M | assigned |
+| Ancient Silver Dragon | `ancient_silver_dragon` | monster | L | srd |
 | Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |

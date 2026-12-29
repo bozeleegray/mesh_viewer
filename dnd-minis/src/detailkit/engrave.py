@@ -216,6 +216,8 @@ HP = {
     "smoke_mephit": "HP 22",
     "mud_mephit": "HP 27",
     "young_red_dragon": "HP 178",
+    "adult_red_dragon": "HP 256",  # SRD 5.2
+    "ancient_red_dragon": "HP 507",  # SRD 5.2
     "young_blue_dragon": "HP 152",
     "adult_blue_dragon": "HP 212",  # SRD 5.2
     "ancient_blue_dragon": "HP 481",  # SRD 5.2
@@ -223,6 +225,8 @@ HP = {
     "adult_black_dragon": "HP 195",  # SRD 5.2
     "ancient_black_dragon": "HP 367",  # SRD 5.2
     "young_white_dragon": "HP 133",
+    "adult_white_dragon": "HP 200",  # SRD 5.2
+    "ancient_white_dragon": "HP 333",  # SRD 5.2
     "young_brass_dragon": "HP 110",
     "adult_brass_dragon": "HP 172",  # SRD 5.2
     "ancient_brass_dragon": "HP 332",  # SRD 5.2
@@ -236,6 +240,8 @@ HP = {
     "adult_gold_dragon": "HP 243",  # SRD 5.2
     "ancient_gold_dragon": "HP 546",  # SRD 5.2
     "young_silver_dragon": "HP 168",
+    "adult_silver_dragon": "HP 216",  # SRD 5.2
+    "ancient_silver_dragon": "HP 468",  # SRD 5.2
     "warhorse": "HP 19",
     "warhorse_skeleton": "HP 22",
     "azer": "HP 39",
