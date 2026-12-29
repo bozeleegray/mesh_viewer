@@ -146,6 +146,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `capital_*.py`, `desert_*.py`, `forest_*.py`, `japan_*.py`, `mtn_*.py`: parts that several buildings of a set share | `kits::capital`, `desert`, `forest`, `japan`, `mountain`; parts of several sets: `kits::village_props` |
 | what the buildings of the Rustic village share: casks, packed earth, walls, openings, hoists, hay bales; the parts of the ethereal houses (`eth_kit.py`, `eth_homes.py`) | `kits::rustic_village`; `kits::eth` (ground, mist, stars), `kits::eth_house` (openings, walls, roofs, stairs, lanterns) |
 | `village/buildings.py`, `props.py`: doors, windows, barrel, plate, bark; the shared parts of `swamp*.py` and `stilts.py`, of `coast*.py` | `kits::village_base`; `kits::swamp`; `kits::coast` |
+| Goblinoid War Camp, for Rust buildings (no Python original): churned mud with ruts and footprints, crooked logs and stakes, walls of scrap timber or boulders, a gable roof with lips, stitched hides, tusks, iron plates, clan marks, banners, weapons, trophies, crude tables | `kits::war`: `mud`, `log`, `stake`, `timber_walls`, `boulder_walls`, `Roof` (`frame`, `hides`, `ridge_log`), `tusk`, `iron_plate`, `clan_mark`, `banner`, `cleaver`, `axe`, `spear`, `trophy_pole`, `beast_skull`, `bone_heap`, `table`, `sleeping_place` |
 | `steppe_kit.py`; tents, carts and tack of the other `steppe_*.py` | `kits::steppe` (Felt-Making Yard); `kits::steppe_camp`; `kits::steppe_stakes` (bank, leaning stakes and hides of the stake wall) |
 | `arctic_kit.py` (deleted) and the shared parts of `arctic_*.py`; its `snow_plate`, `flat_rod`, `stitch_seam` | `kits::arctic_village` (domes, tents, snow roofs, lamps, pots, drifts), `arctic_walls` (log and ice-block walls), `arctic_shore` (ice, jetty); `kits::village_terrain::snow_plate`, `kits::village::flat_rod`, `kits::village_props::stitch_seam` |
 | wattle houses, hearths, mats, sacks, fish, crates and signs of `swamp.py`, `swamp_trade.py`; `socket` of `swamp_tower.py`; `fire_basket` of `mtn_beacon.py` | `kits::swamp`; `kits::mountain::fire_basket` |
@@ -153,6 +154,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `ud_kit.py` with `filled`; shared parts of the other `ud_*.py` files | `kits::underdark` (`filled` closes sealed hollows); `kits::deepworks` (slab houses, rivets, `on_side`), `kits::cavern` (flags, niches, casks, cocoons, cables) |
 | `jungle_kit.py`; what other files take from `jungle_homes.py`, `jungle_ceremonial.py`, `jungle_market.py`, `jungle_water.py` | `kits::jungle` (`Surface` casts rays at a solid; vines, moss, thatch, corbels, serpents, masks, skulls; cane houses, feathers, baskets, cables, reeds, ripples) |
 | `ruin_kit.py`: broken walls, paving, rubble, columns, timbers, growth; props that several `ruin_*.py` files share | `kits::ruin`; `kits::ruin_props` |
+| (Rust only) parts of the Haunted Gothic Town: leaning storeys, sagging slate roofs, warped half-timber, boarded openings, bare trees, wet cobbles, iron fences, graves, coffins | `kits::gothic` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |
 | `round_pile`, `plank_platform` of `stilts.py` | `kits::village_props` |
@@ -239,6 +241,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `giant_frog.py`: webbed feet, legs along a line; parts of `mushhushshu.py` that other figures use | `kits::monster::frog`; `kits::monster::mushhushshu` |
 | `band`, `tube`, `hand` of `la_llorona.py`; the plank floor of `domovoi.py`; a boulder cut by planes | `kits::loft`: `band`, `tube`; `kits::thin_arms::long_hand`; `kits::parts`: `plank_floor`, `Boulder::faceted` |
 | `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
+| a badger's head with its striped mask, digging paws, a coat of pointed locks laid along a flow, for Rust figures (Giant Badger, Badger) | `kits::badger`: `Head`, `Paw`, `locks` |
 | a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
 | `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
 | `palisade.py` (`_strip`, `_wall_run`, `_leaf`, `_skull`, `_torch`, `_drop_bar`, `_walk`; the gate's `_log` stays in Python for `swamp_palisade.py`); `carpenter.py` (`_ell`, `_earth`) | `kits::palisade`; `kits::carpenter` |

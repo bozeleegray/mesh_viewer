@@ -10,13 +10,23 @@
 //! stepping-stone path runs in from the front edge to a kneeling stone; an offering bowl with fruit
 //! stands by the back stone; toadstools, moss tufts and (resin) leaf litter dress the plate.
 //!
+//! Detail pass (#2423): a badger on the rim rakes the moon's reflection out of the water, because he takes it
+//! for a cheese. A mouse with a napkin round its neck holds out the bread for it. Across the pool a young wolf
+//! howls at the other moon, the charm on its cord, and the owl on the back stone presses its wings over its ears.
+//! Each of the three at the pool has a flat slab on top of the rim stones. FDM leaves out the engraved lines
+//! (badger's mouth, wolf's eyes), the hollows of the ears and the feather pattern.
+//!
 //! One printed piece (solid scenery: figures stand on the plate and the rim stones). Leaf thickness and
 //! the moss and toadstool forms follow forest_small.py (#331, #317, #322). Units mm, Z up, front = -Y.
-use crate::geom::{linspace, v, V3};
+use crate::geom::{linspace, rot, v, V3};
 use crate::kits::forest::{crescent_pts, glade_plate, offering_bowl, rock, standing_stone, toadstool, PH};
-use crate::kits::village::{add2, at, bx, chain, cone, cyl, cyl_y, diff, hull, rod, scale2, sphere, sub2, union, G};
+use crate::kits::limbs::FlatCone;
+use crate::kits::place::Local;
+use crate::kits::village::{add2, at, bx, chain, cone, cyl, cyl_y, diff, hull, rod, scale2, solid, sphere, sub2, union, G};
 use crate::kits::village_organic::leaf;
+use crate::noise::Noise3;
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Displace, Field, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -28,6 +38,8 @@ const R_RIM: f64 = 13.4;
 const ZW: f64 = 3.4;
 /// water radius
 const R_POOL: f64 = 11.5;
+/// top of the slabs on the rim, above the highest rim stone
+const Z_SLAB: f64 = 7.3;
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(320);
@@ -79,7 +91,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     keep_out.extend([[12.5, 21.5, 2.5], [-21.5, 9.5, 2.0], [22.3, -9.5, 2.0], [-13.5, -22.5, 2.0]]);
     let plate = glade_plate(cfg, &mut rng, &keep_out);
     let hx = G - 0.05;
-    let base = &union(&[vec![plate, pool_, path, bowl, b1, b2], knot, vec![charm], stones, shrooms].concat())
+    let visitors = vec![badger(cfg), mouse(cfg), wolf(cfg), owl(cfg)];
+    let base = &union(&[vec![plate, pool_, path, bowl, b1, b2], knot, vec![charm], stones, shrooms, visitors].concat())
         ^ &bx(-hx, hx, -hx, hx, 0.0, 100.0);
     Ok(Built { pieces: vec![("base", base)], info: Vec::new() })
 }
@@ -291,4 +304,261 @@ fn stepping_path(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         out.push(rock(cfg, x, y, PH - 0.3, rx, ry, 1.1, rng, yaw));
     }
     union(&out)
+}
+
+/// Flat slab lying on the rim stones, its top at Z_SLAB: half sizes rx, ry in the frame of the animal on it.
+fn slab(cfg: &Cfg, k: &Local, y: f64, rx: f64, ry: f64) -> Manifold {
+    let disc = |f: f64, z0: f64, z1: f64| {
+        cyl(0.0, 0.0, z0, 1.0, z1 - z0, cfg.seg(28)).scale(rx * f, ry * f, 1.0).translate(0.0, y, 0.0)
+    };
+    let front = k.dir(0.0, -1.0, 0.0);
+    let yaw = front[0].atan2(-front[1]).to_degrees();
+    hull(&[disc(0.62, -3.0, -2.9), disc(1.0, -1.1, -0.35), disc(0.93, -0.1, 0.0)]).rotate(0.0, 0.0, yaw).translate(
+        k.c[0],
+        k.c[1],
+        Z_SLAB,
+    )
+}
+
+/// Fur of depth amp, its tufts longer than wide.
+fn fur(amp: f64, seed: u64) -> impl Fn(V3) -> f64 + Clone + Send + Sync + 'static {
+    let n = Noise3::new(0.7, seed);
+    move |p: V3| amp * n.at(v(1.3 * p[0], 1.3 * p[1], 0.6 * p[2]))
+}
+
+/// Badger on his hind legs at the left of the pool. He leans back and pulls; the head of his rake lies in the water
+/// just past the moon's reflection.
+fn badger(cfg: &Cfg) -> Manifold {
+    let k = Local::new(v(-12.9, -4.6, Z_SLAB), rot(0.0, 0.0, 101.0), 1.0);
+    let coat = fur(cfg.pick(0.16, 0.06), 2423);
+    let fat = |r: f64| cfg.r_haft(r);
+
+    // the head comes first: its cuts must not touch the rest. It looks down at the moon and a little to the front.
+    let h = Local::new(k.p(0.0, 0.3, 10.6), rot(0.0, 0.0, 101.0) * rot(18.0, 0.0, -20.0), 1.0);
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [1.75, 1.6, 1.5]), 0.0),
+        add(h.cone([0.0, -1.0, -0.2], [0.0, -2.7, -0.55], 1.0, 0.55), 0.35),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.1 * s, -0.1, -0.55], [0.75, 0.95, 0.8]), 0.25)); // cheek
+        // the dark stripe from the snout over the eye to the ear, sunk between the white ones
+        let line = [
+            [0.35 * s, -2.5, 0.1],
+            [0.5 * s, -1.8, 0.37],
+            [0.93 * s, -0.95, 1.06],
+            [1.0 * s, -0.1, 1.38],
+            [0.95 * s, 0.7, 1.23],
+        ];
+        o.push(sub(h.vine(&line, &[0.25, 0.3, 0.4, 0.42, 0.3]), 0.06));
+        o.push(add(h.sphere([0.72 * s, -1.34, 0.56], cfg.pick(0.27, 0.36)), 0.03)); // eye
+        o.push(add(h.sphere([1.4 * s, 0.35, 1.15], 0.58), 0.12)); // ear
+        if !cfg.fdm {
+            o.push(sub(h.sphere([1.55 * s, -0.12, 1.3], 0.28), 0.05));
+            o.push(sub(h.cone([0.0, -3.05, -0.85], [0.75 * s, -1.75, -0.95], 0.1, 0.1), 0.03)); // mouth
+        }
+    }
+    o.push(add(h.sphere([0.0, -3.1, -0.4], cfg.pick(0.42, 0.52)), 0.06)); // nose
+
+    // body
+    o.extend([
+        add(Cone(h.p(0.0, 0.4, -0.4), k.p(0.0, 0.9, 8.4), 1.35, 1.7), 0.35),
+        add(Displace(k.ell([0.0, 0.9, 7.3], [2.3, 2.0, 2.2]), coat.clone(), 0.2), 0.4),
+        add(Displace(k.ell([0.0, 0.3, 4.2], [2.9, 2.5, 3.2]), coat.clone(), 0.2), 0.5),
+        add(Displace(k.cone([0.0, 2.3, 2.0], [0.0, 3.3, 1.1], 0.95, 0.6), coat.clone(), 0.2), 0.3), // tail
+    ]);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([1.6 * s, -0.2, 2.1], [1.2, 1.45, 1.7]), 0.3));
+        o.push(add(k.cone([1.65 * s, 0.5, 0.5], [1.8 * s, -1.9, 0.45], 0.65, 0.6), 0.2));
+        for d in cfg.choose(vec![-0.42, 0.0, 0.42], vec![]) {
+            o.push(add(k.cone([1.8 * s + d, -2.2, 0.35], [1.85 * s + 1.2 * d, -2.85, 0.2], 0.24, 0.17), 0.05)); // claw
+        }
+    }
+
+    // the rake: `head` is the middle of its bar in the water, `end` the end of the handle beside his right ear
+    let (head, end) = (v(-1.1, -2.2, ZW + 1.5), k.p(-3.0, 0.2, 10.0));
+    let run = (end - head).unit();
+    let across = run.cross(v(0.0, 0.0, 1.0)).unit();
+    let wood = cfg.pick(0.52, 0.62);
+    o.push(add(Cone(head, end, wood, wood), 0.0));
+    let half = 2.5;
+    o.push(add(Cone(head - across * half, head + across * half, cfg.pick(0.55, 0.65), cfg.pick(0.55, 0.65)), 0.1));
+    for s in [-1.0, 1.0] {
+        // braces from the handle to the bar
+        o.push(add(Cone(head + run * 2.4, head + across * (1.6 * s), fat(0.42), fat(0.42)), 0.08));
+    }
+    for t in linspace(-half, half, cfg.choose(5, 4)) {
+        let root = head + across * t;
+        o.push(add(Cone(root, v(root[0], root[1], ZW - 0.3), fat(0.45), cfg.pick(0.36, 0.5)), 0.08));
+    }
+
+    // arms: the right hand near the end of the handle, the left one reaches across the belly
+    for (shoulder, elbow, u) in
+        [([-1.9, 0.4, 8.2], [-3.5, 0.9, 6.7], 0.87), ([1.9, 0.2, 8.0], [0.8, -2.9, 6.6], 0.7)]
+    {
+        let hand = head.lerp(end, u);
+        let (a, b) = (k.p(shoulder[0], shoulder[1], shoulder[2]), k.p(elbow[0], elbow[1], elbow[2]));
+        o.push(add(Displace(Cone(a, b, 1.05, 0.85), coat.clone(), 0.2), 0.35));
+        o.push(add(Cone(b, hand, 0.8, 0.62), 0.15));
+        o.push(add(Sphere(hand, 0.82), 0.15));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.45, 0.45]) {
+            o.push(add(Ring(hand + run * d, run, wood + 0.2, cfg.pick(0.3, 0.42)), 0.04)); // fingers
+        }
+    }
+    &solid(Field::from_ops(&o, cfg.vox(0.1), 0.5)) + &slab(cfg, &k, 0.6, 3.4, 3.9)
+}
+
+/// Mouse at the back of the pool, ready for the cheese: napkin round its neck, a slice of bread held out. It has
+/// already taken a bite.
+fn mouse(cfg: &Cfg) -> Manifold {
+    let turn = rot(0.0, 0.0, 11.0);
+    let k = Local::new(v(-7.6, 10.9, Z_SLAB), turn, 1.0);
+    let h = Local::new(k.p(0.0, -0.25, 4.0), turn * rot(8.0, 0.0, 0.0), 1.0);
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [1.15, 1.15, 1.05]), 0.0),
+        add(h.cone([0.0, -0.7, -0.2], [0.0, -1.65, -0.35], 0.68, cfg.pick(0.36, 0.5)), 0.2),
+        add(h.sphere([0.0, -1.98, -0.25], cfg.pick(0.28, 0.45)), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.2 * s, 0.35, 1.15], [0.98, cfg.pick(0.42, 0.56), 0.98]), 0.12)); // ear
+        if !cfg.fdm {
+            o.push(sub(h.ell([1.25 * s, -0.12, 1.2], [0.62, 0.22, 0.62]), 0.05));
+        }
+        o.push(add(h.sphere([0.55 * s, -0.88, 0.3], cfg.pick(0.26, 0.34)), 0.03)); // eye
+    }
+    o.push(add(k.ell([0.0, 0.3, 1.7], [1.5, 1.4, 1.75]), 0.15));
+    // napkin: rolled round the neck, a point on the chest, two ends of the knot behind
+    let hem = cfg.pick(0.32, 0.45);
+    o.push(add(Ring(k.p(0.0, 0.0, 3.05), k.dir(0.0, 0.15, 1.0), 0.98, hem), 0.04));
+    let cloth = cfg.pick(0.62, 1.0);
+    o.push(add(
+        FlatCone::new(k.p(0.0, -0.9, 2.95), k.p(0.0, -1.3, 1.6), 0.88, cfg.pick(0.35, 0.5), cloth, k.dir(1.0, 0.0, 0.0)),
+        0.05,
+    ));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.0, 1.0, 3.05], [0.85 * s, 1.5, 3.5], hem, cfg.pick(0.38, 0.5)), 0.05));
+        // hind feet and arms
+        let limb = cfg.r_haft(0.42);
+        o.push(add(k.cone([0.8 * s, -0.5, 0.4], [0.9 * s, -1.9, 0.36], 0.5, limb), 0.12));
+        o.push(add(k.cone([1.05 * s, -0.4, 2.6], [1.6 * s, -1.3, 1.9], 0.5, limb), 0.12));
+        o.push(add(k.cone([1.6 * s, -1.3, 1.9], [1.3 * s, -2.4, 2.1], limb, limb), 0.06));
+    }
+    let bread = [0.0, -2.9, 2.6];
+    o.push(add(k.cuboid_r(bread, [1.55, 1.15, cfg.pick(0.42, 0.55)], 0.2, rot(6.0, 0.0, 0.0)), 0.04));
+    o.push(sub(k.sphere([1.35, -4.0, 2.7], 0.7), 0.03)); // the bite
+    // tail, round to the front along the slab
+    let tail = [[0.0, 1.5, 0.6], [-1.2, 2.0, 0.42], [-2.1, 1.3, 0.38], [-2.35, 0.2, 0.36], [-2.0, -0.7, 0.36]];
+    o.push(add(k.vine(&tail, &[cfg.r_haft(0.48); 5]), 0.1));
+    &solid(Field::from_ops(&o, cfg.vox(0.08), 0.5)) + &slab(cfg, &k, 0.2, 3.0, 2.7)
+}
+
+/// Young wolf at the right of the pool: sits, eyes shut, and howls at the moon on the cord.
+fn wolf(cfg: &Cfg) -> Manifold {
+    let turn = rot(0.0, 0.0, -62.0);
+    let k = Local::new(v(12.0, 6.4, Z_SLAB), turn, 1.0);
+    let coat = fur(cfg.pick(0.2, 0.07), 77);
+    let h = Local::new(k.p(0.0, -1.0, 9.4), turn * rot(-58.0, 0.0, 0.0), 1.0);
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [1.25, 1.3, 1.1]), 0.0),
+        add(h.cone([0.0, -0.9, 0.05], [0.0, -2.75, 0.1], 0.72, cfg.pick(0.42, 0.52)), 0.2),
+        // the lower jaw hangs open
+        add(h.cone([0.0, -0.6, -0.6], [0.0, -1.8, -1.6], 0.52, cfg.pick(0.36, 0.5)), 0.12),
+        add(h.sphere([0.0, -3.1, 0.25], cfg.pick(0.34, 0.5)), 0.05),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([0.75 * s, 0.4, 0.7], [1.05 * s, 1.75, 1.05], 0.55, cfg.pick(0.32, 0.5)), 0.1)); // ear, laid back
+        if !cfg.fdm {
+            // lids pressed together
+            o.push(sub(h.vine(&[[0.45 * s, -1.02, 0.62], [0.82 * s, -0.8, 0.62], [1.1 * s, -0.4, 0.42]], &[0.12, 0.15, 0.1]), 0.04));
+        }
+    }
+    o.extend([
+        add(Displace(k.cone([0.0, -0.95, 8.7], [0.0, -0.6, 6.4], 1.1, 1.5), coat.clone(), 0.25), 0.3),
+        add(Displace(k.ell([0.0, -1.0, 5.7], [1.6, 1.5, 2.0]), coat.clone(), 0.25), 0.3), // ruff on the chest
+        add(
+            Displace(
+                Tube::new(&[k.p(0.0, 1.9, 2.2), k.p(0.0, 0.6, 4.4), k.p(0.0, -0.6, 6.3)], &[1.75, 1.75, 1.5], false),
+                coat.clone(),
+                0.25,
+            ),
+            0.3,
+        ),
+        add(Displace(k.ell([0.0, 1.9, 1.9], [1.9, 1.9, 1.95]), coat.clone(), 0.25), 0.3),
+        // brush, laid round to the side of the viewer
+        add(
+            Displace(
+                Tube::new(
+                    &[k.p(0.0, 3.2, 0.9), k.p(1.6, 3.2, 0.75), k.p(2.7, 2.0, 0.7), k.p(2.85, 0.6, 0.6), k.p(2.6, -0.4, 0.5)],
+                    &[0.7, 0.88, 0.88, 0.7, cfg.pick(0.45, 0.5)],
+                    false,
+                ),
+                coat,
+                0.25,
+            ),
+            0.2,
+        ),
+    ]);
+    let leg = cfg.r_haft(0.5);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.95 * s, -0.9, 4.6], [0.95 * s, -1.5, 2.4], 0.85, 0.6), 0.25));
+        o.push(add(k.cone([0.95 * s, -1.5, 2.4], [0.9 * s, -1.6, 0.5], 0.6, leg), 0.1));
+        o.push(add(k.ell([0.9 * s, -2.0, 0.42], [0.6, 0.85, 0.46]), 0.15));
+        o.push(add(k.ell([1.5 * s, 1.2, 1.7], [0.85, 1.7, 1.5]), 0.2)); // thigh
+        o.push(add(k.cone([1.65 * s, 1.2, 0.45], [1.7 * s, -0.4, 0.42], leg, 0.55), 0.12));
+    }
+    &solid(Field::from_ops(&o, cfg.vox(0.1), 0.5)) + &slab(cfg, &k, 0.6, 3.6, 3.9)
+}
+
+/// Owl on the back stone. It glares at the wolf and holds its wings over its ears.
+fn owl(cfg: &Cfg) -> Manifold {
+    // the body sinks 0.9 mm into the top of the stone, which is 21.7 mm high there
+    let k = Local::new(v(0.7, 20.4, 20.6), rot(0.0, 0.0, 10.0), 1.0);
+    let h = Local::new(k.p(0.0, 0.0, 6.0), rot(6.0, 0.0, 0.0), 1.0);
+    let h = Local::new(h.c, rot(0.0, 0.0, 38.0) * h.r, 1.0);
+    let mut o = vec![add(h.ell([0.0, 0.0, 0.0], [2.0, 1.7, 1.6]), 0.0)];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([0.82 * s, -1.25, 0.05], [0.98, 0.5, 1.05]), 0.06)); // disc of the face
+        o.push(sub(h.sphere([0.8 * s, -2.05, 0.05], 0.6), 0.05));
+        o.push(add(h.sphere([0.78 * s, -1.5, 0.05], cfg.pick(0.5, 0.56)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.75 * s, -2.02, 0.0], 0.2), 0.02));
+        }
+        // brows, drawn down over the beak, and the tufts
+        let brow = cfg.pick(0.3, 0.45);
+        o.push(add(h.cone([0.15 * s, -1.85, 0.3], [1.5 * s, -1.4, 0.95], brow, brow), 0.08));
+        o.push(add(h.cone([1.1 * s, -0.3, 1.1], [1.65 * s, -0.1, 2.4], 0.55, cfg.pick(0.3, 0.5)), 0.12));
+    }
+    o.push(add(h.cone([0.0, -1.75, -0.1], [0.0, -2.1, -0.85], cfg.pick(0.38, 0.5), cfg.pick(0.26, 0.5)), 0.05)); // beak
+
+    // rows of round feathers on the breast
+    let amp = cfg.pick(0.16, 0.0);
+    let g = k;
+    let feathers = move |p: V3| {
+        let q = g.local(p);
+        let row = q[2] / 0.75;
+        let shift = if row.floor().rem_euclid(2.0) < 1.0 { 0.0 } else { 0.5 };
+        let arc = (PI * (2.2 * q[0].atan2(-q[1] + 1.0) + shift)).sin().abs();
+        amp * (row + 0.45 * arc).rem_euclid(1.0) - 0.5 * amp
+    };
+    o.push(add(Displace(k.ell([0.0, 0.3, 2.9], [2.0, 1.8, 2.75]), feathers, 0.2), 0.25));
+    let thick = cfg.pick(0.9, 1.15);
+    let flat = k.dir(0.0, 1.0, 0.0);
+    // tail down the back of the stone
+    o.push(add(FlatCone::new(k.p(0.0, 1.5, 1.6), k.p(0.0, 2.1, -1.6), 1.1, 0.9, thick, k.dir(1.0, 0.0, 0.0)), 0.2));
+    for s in [-1.0, 1.0] {
+        // wing: out to the elbow and back up to the ear. The ears are where the head has turned them.
+        let (root, elbow) = (k.p(1.6 * s, 0.4, 4.4), k.p(3.4 * s, 0.4, 4.1));
+        let ear = h.p(2.15 * s, -0.1, 0.5);
+        o.push(add(FlatCone::new(root, elbow, 1.0, 0.95, thick, flat), 0.25));
+        o.push(add(FlatCone::new(elbow, ear, 0.95, 0.8, thick, flat), 0.15));
+        let from = elbow.lerp(ear, 0.6);
+        for (y, z) in cfg.choose(vec![(-0.95, 0.85), (-0.25, 1.15), (0.5, 1.1)], vec![(-0.7, 0.9), (0.45, 1.1)]) {
+            let r = cfg.pick(0.42, 0.55);
+            o.push(add(Cone(from, h.p(1.75 * s, y, z), r, cfg.pick(0.32, 0.5)), 0.05)); // feathers, spread like fingers
+        }
+        for d in cfg.choose(vec![-0.3, 0.3], vec![0.0]) {
+            let r = cfg.pick(0.32, 0.5);
+            o.push(add(k.cone([0.75 * s + d, -1.0, 0.7], [0.75 * s + 1.3 * d, -1.7, 0.55], r, r), 0.08)); // talon
+        }
+    }
+    solid(Field::from_ops(&o, cfg.vox(0.08), 0.5))
 }

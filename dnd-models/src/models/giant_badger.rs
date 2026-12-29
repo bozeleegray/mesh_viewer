@@ -3,6 +3,7 @@
 //! gapes up at the badger's jaws. Base: trodden earth and the bank of the sett, the cub looking out of the hole.
 use crate::bases::{base_dims, bevel_base, one_body};
 use crate::geom::{basis, interp, rot, smoothstep, tangents, v, M3, UP, V3};
+use crate::kits::badger::{self, Head, Paw};
 use crate::kits::common::mushroom;
 use crate::kits::foliage::scatter;
 use crate::kits::fur::{catmull, frame_at, patch, weight, Cap, LockFur};
@@ -12,7 +13,7 @@ use crate::kits::place::{facing, Local};
 use crate::kits::serpent::Serpent;
 use crate::noise::{Noise2, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Sphere, Tube};
+use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
 use std::sync::Arc;
@@ -40,173 +41,6 @@ fn trunk(u: f64) -> (f64, f64) {
     (interp(u, &U, &[2.1, 2.6, 3.7, 4.2, 4.5, 4.5, 3.4, 2.0]), interp(u, &U, &[1.9, 2.5, 3.5, 3.7, 3.8, 3.9, 3.0, 1.9]))
 }
 
-/// How the head of a badger is set: its frame (-y forward, z up), and the angle of the gape in degrees.
-struct Head {
-    l: Local,
-    gape: f64,
-}
-
-impl Head {
-    /// Frame of the lower jaw, swung down about its hinge.
-    fn jaw(&self) -> Local {
-        let hinge = self.l.p(0.0, -0.5, -0.95);
-        Local::new(hinge, self.l.r * rot(self.gape, 0.0, 0.0), self.l.s)
-    }
-
-    /// Skull, muzzle and jaw: a broad wedge with full cheeks.
-    fn mass(&self) -> Vec<Op> {
-        let (l, j, s) = (&self.l, self.jaw(), self.l.s);
-        let mut ops = vec![
-            add(l.ell([0.0, 0.0, 0.0], [2.35, 2.6, 1.85]), 0.0),
-            add(l.ell([0.0, -1.7, 0.25], [1.6, 1.9, 1.15]), 0.7 * s),
-            add(l.cone([0.0, -1.8, 0.0], [0.0, -4.7, -0.3], 1.3, 0.78), 0.6 * s),
-            add(l.ell([0.0, -4.3, -0.35], [0.95, 0.95, 0.62]), 0.35 * s),
-        ];
-        for x in SIDES {
-            ops.push(add(l.ell([x * 1.45, -0.2, -0.75], [1.2, 1.75, 1.15]), 0.7 * s));
-        }
-        if self.gape > 5.0 {
-            // the open mouth, its roof arched
-            ops.push(sub(Ellipsoid(l.p(0.0, -3.3, -1.45), v(1.15, 2.35, 0.62) * s, l.r * rot(self.gape * 0.35, 0.0, 0.0)), 0.15 * s));
-        }
-        ops.push(add(j.cone([0.0, 0.0, -0.5], [0.0, -3.35, -0.42], 0.98, 0.62), 0.35 * s));
-        ops.push(add(j.ell([0.0, -3.4, -0.36], [0.66, 0.58, 0.5]), 0.2 * s));
-        if self.gape > 5.0 {
-            ops.push(sub(j.ell([0.0, -1.95, 0.2], [0.48, 1.7, 0.3]), 0.12 * s));
-        }
-        ops
-    }
-
-    /// Where p lies on the dark band of its side: 1 on it, 0 off it. The bands run from the nose over eye and ear.
-    fn band(&self, p: V3) -> f64 {
-        let q = self.l.local(p);
-        if q[1] > 2.6 || q[1] < -4.9 || q[2] < -0.9 {
-            return 0.0;
-        }
-        let a = q[0].abs().atan2(q[2] + 0.55).to_degrees();
-        let (lo, hi) = (interp(q[1], &[-4.6, -2.5, 0.5, 2.0], &[28.0, 25.0, 27.0, 30.0]), interp(q[1], &[-4.6, -2.5, 0.5, 2.0], &[72.0, 74.0, 72.0, 74.0]));
-        smoothstep(lo - 4.0, lo + 4.0, a) * smoothstep(hi + 4.0, hi - 4.0, a) * smoothstep(2.6, 1.6, q[1]) * smoothstep(-4.9, -4.3, q[1])
-    }
-
-    /// The bands raised over the pale stripes, both with fine short hair.
-    fn coat(&self, cfg: &Cfg, f: &mut Field) {
-        let (l, s) = (&self.l, self.l.s);
-        let n = [Noise3::new(1.0, SEED + 5), Noise3::new(1.0, SEED + 6)];
-        let (lift, hair) = (cfg.pick(0.27, 0.3) * s.sqrt(), cfg.pick(0.1, 0.0) * s);
-        f.ripple(0.8 * s, |p| {
-            let q = l.local(p);
-            if q[1] > 3.2 || q[1] < -4.95 || q[0].abs() > 3.4 || q[2].abs() > 3.2 {
-                return 0.0;
-            }
-            let b = self.band(p);
-            // hairs run back over the skull: grooves long in y
-            let g = |n: &Noise3, w: f64| (1.0 - n.at(v(q[0] / w, q[1] / (w * 6.0), q[2] / w)).abs() / 0.3).clamp(0.0, 1.0);
-            let eye = (v(q[0].abs(), q[1], q[2]) - v(1.35, -2.75, 0.75)).len();
-            let fade = smoothstep(3.2, 2.2, q[1]) * smoothstep(-4.9, -3.9, q[1]) * smoothstep(0.6, 1.1, eye);
-            -lift * b + fade * hair * (0.12 + 1.1 * b) * (g(&n[0], 0.3) + 0.5 * g(&n[1], 0.18))
-        });
-    }
-
-    /// Nose, eyes, ears, teeth and tongue.
-    fn features(&self, cfg: &Cfg, f: &mut Field) {
-        let (l, j, s) = (&self.l, self.jaw(), self.l.s);
-        let r = |r: f64| cfg.r_feature(r * s);
-        f.add(l.ell([0.0, -5.05, -0.12], [0.66, 0.42, 0.46]), 0.1 * s);
-        for x in SIDES {
-            f.sub(l.ell_r([x * 0.3, -5.45, -0.1], [0.15, 0.3, 0.17], rot(0.0, x * 25.0, 0.0)), 0.04 * s);
-            // small eye under a brow, in the dark band
-            let o = l.dir(x * 0.8, -0.42, 0.62);
-            if let Some(e) = f.surface_point(l.p(x * 0.2, -2.3, 0.0), o, 4.0) {
-                f.sub(Ellipsoid(e, v(0.5, 0.68, 0.44) * s, l.r), 0.1 * s);
-                f.add(Sphere(e - o * 0.12 * s, 0.42 * s), 0.02);
-                // heavy lid, low toward the nose: a scowl
-                let over = l.dir(-x * 0.62, 0.0, 0.8).perp(o);
-                let along = over.cross(o) * x;
-                f.add(Cone(e + over * 0.36 * s - along * 0.6 * s, e + over * 0.5 * s + along * 0.6 * s, 0.22 * s, 0.22 * s), 0.2 * s);
-            }
-            // round ear with a thick pale rim
-            let m = rot(-14.0, x * 38.0, x * 18.0);
-            if let Some(e) = f.surface_point(l.p(x * 0.6, 0.9, 0.0), l.dir(x * 0.85, 0.1, 0.62), 5.0) {
-                let c = e + l.dir(x * 0.6, 0.1, 0.75) * 0.22 * s;
-                f.add(Ellipsoid(c, v(0.8, cfg.fdm_min(0.5, 0.68), 0.78) * s, l.r * m), 0.25 * s);
-                f.sub(Ellipsoid(c + l.r * m * v(0.0, -0.44, 0.06) * s, v(0.45, 0.26, 0.45) * s, l.r * m), 0.08 * s);
-            }
-            if self.gape < 5.0 {
-                let lips: Vec<V3> = [(0.12f64, -4.95f64, -0.75), (0.75, -4.3, -0.85), (1.15, -2.9, -0.95), (1.5, -1.6, -0.85)]
-                    .iter()
-                    .filter_map(|&(a, b, c)| f.surface_point(l.p(x * a * 0.3, b.max(-4.6), c + 0.15), l.dir(x, if b < -4.8 { -1.5 } else { 0.0 }, -0.2), 3.0))
-                    .collect();
-                if lips.len() > 1 {
-                    f.sub(Tube::new(&lips, &vec![0.17 * s; lips.len()], false), 0.05);
-                }
-                continue;
-            }
-            // lips drawn up from the teeth, canines, and the shearing teeth behind them
-            f.add(tapered(&[l.p(x * 1.3, -1.5, -1.05), l.p(x * 1.05, -2.9, -0.82), l.p(x * 0.78, -4.1, -0.78), l.p(x * 0.3, -4.95, -0.72)], &[0.26 * s, 0.24 * s, 0.24 * s, 0.2 * s], 6), 0.1 * s);
-            f.add(tapered(&[j.p(x * 0.95, -0.7, 0.05), j.p(x * 0.68, -2.1, 0.0), j.p(x * 0.45, -3.4, 0.0)], &[0.24 * s, 0.22 * s, 0.2 * s], 6), 0.1 * s);
-            f.add(tapered(&[l.p(x * 0.6, -4.2, -0.75), l.p(x * 0.62, -4.3, -1.4), l.p(x * 0.55, -4.12, -1.95)], &[r(0.3), r(0.24), cfg.pick(0.1 * s, 0.4)], 5), 0.04);
-            f.add(tapered(&[j.p(x * 0.42, -3.35, 0.05), j.p(x * 0.46, -3.6, 0.7), j.p(x * 0.42, -3.5, 1.1)], &[cfg.pick(r(0.27), 0.38), cfg.pick(r(0.22), 0.36), cfg.pick(0.1 * s, 0.34)], 5), 0.04);
-            for k in 0..cfg.choose(4, 0) {
-                let t = f64::from(k) / 3.0;
-                let (a, b) = (l.p(x * (0.72 + 0.3 * t), -3.45 + 1.5 * t, -0.85), j.p(x * (0.5 + 0.22 * t), -2.75 + 1.6 * t, 0.1));
-                f.add(Cone(a, a - l.dir(0.0, 0.0, 1.0) * (0.42 + 0.14 * t) * s, r(0.24), cfg.tip(0.12 * s)), 0.04);
-                f.add(Cone(b, b + j.dir(0.0, 0.0, 1.0) * (0.34 + 0.14 * t) * s, r(0.22), cfg.tip(0.12 * s)), 0.04);
-            }
-            for k in 0..cfg.choose(2, 0) {
-                let a = x * (0.14 + 0.24 * f64::from(k));
-                f.add(Cone(l.p(a, -4.75, -0.75), l.p(a, -4.8, -1.12), r(0.15), cfg.tip(0.12 * s)), 0.03);
-            }
-        }
-        if self.gape > 5.0 {
-            f.add(tapered(&[j.p(0.0, -0.4, 0.0), j.p(0.0, -1.7, 0.18), j.p(0.0, -2.9, 0.34), j.p(0.0, -3.5, 0.6)], &[0.5 * s, 0.5 * s, 0.42 * s, r(0.28)], 6), 0.08);
-            if !cfg.fdm {
-                f.sub(Tube::new(&[j.p(0.0, -1.4, 0.72), j.p(0.0, -2.6, 0.72), j.p(0.0, -3.4, 0.95)], &[0.07 * s; 3], false), 0.04);
-            }
-        }
-    }
-}
-
-/// Paw with five toes and digging claws. c: middle of the palm; m: -y along the toes, z the back of the paw.
-/// `claw`: length of the longest claw; `spread`: how far the toes fan out, in degrees.
-struct Paw {
-    c: V3,
-    m: M3,
-    claw: f64,
-    spread: f64,
-}
-
-impl Paw {
-    fn toe(&self, k: usize) -> (V3, V3) {
-        let a = (self.spread * (k as f64 - 2.0) / 2.0).to_radians();
-        let reach = [1.3, 1.6, 1.7, 1.6, 1.3][k];
-        (self.c + self.m * v(a.sin() * reach * 1.15, -a.cos() * reach, -0.12), self.m * v(a.sin(), -a.cos(), 0.0))
-    }
-    fn mass(&self) -> Vec<Op> {
-        let mut ops = vec![add(Ellipsoid(self.c, v(1.45, 1.55, 0.85), self.m), 0.5)];
-        ops.extend((0..5).map(|k| add(Ellipsoid(self.toe(k).0, v(0.5, 0.62, 0.52), self.m), 0.22)));
-        ops
-    }
-    fn claws(&self, cfg: &Cfg, f: &mut Field, pads: bool) {
-        let down = self.m.0[2] * -1.0;
-        for k in 0..5 {
-            let (t, d) = self.toe(k);
-            let len = self.claw * [0.78, 0.95, 1.0, 0.95, 0.78][k];
-            let a = t + d * 0.3 - down * 0.18;
-            let pts = [a, a + d * len * 0.45 - down * 0.12 * len, a + d * len * 0.8 + down * 0.06 * len, a + d * len + down * 0.38 * len];
-            f.add(tapered(&pts, &[cfg.r_haft(0.45), cfg.r_haft(0.42), cfg.r_feature(0.34), cfg.tip(0.2)], 6), 0.06);
-            if pads {
-                f.add(Ellipsoid(t + down * 0.38, v(0.38, 0.45, 0.25), self.m), 0.05);
-            }
-        }
-        if pads {
-            f.add(Ellipsoid(self.c + down * 0.72, v(1.0, 0.62, 0.32), self.m), 0.08);
-            for x in SIDES {
-                f.add(Ellipsoid(self.c + self.m * v(x * 0.62, 0.75, -0.6), v(0.45, 0.4, 0.3), self.m), 0.06);
-            }
-        }
-    }
-}
-
 /// The joints of the planted foreleg: elbow and wrist. The adder's tail is wound round it.
 const ELBOW: V3 = v(4.5, -2.2, H + 5.4);
 const WRIST: V3 = v(3.7, -5.0, H + 3.0);
@@ -221,7 +55,7 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
         ops.push(add(Ellipsoid(pts[i], v(w, 0.8, h), frame_at(tang[i])), 0.7));
     }
     ops.push(add(egg(above(0.0, -2.4, 7.6), [3.0, 2.4, 2.6], M3::ID), 1.0)); // chest
-    let head = Head { l: Local::new(above(-0.9, -5.2, 11.7), rot(14.0, 6.0, -26.0), 1.0), gape: 34.0 };
+    let head = Head { l: Local::new(above(-0.9, -5.2, 11.7), rot(14.0, 6.0, -26.0), 1.0), gape: 34.0, seed: SEED };
     ops.extend(head.mass().into_iter().map(|o| if o.k == 0.0 { Op { k: 0.9, ..o } } else { o }));
     let nape = head.l.p(0.0, 1.6, -0.2);
     ops.push(add(Cone(pts[0], nape, 2.2, 2.0), 0.8));
@@ -269,37 +103,15 @@ fn badger(cfg: &Cfg, f: &mut Field) -> f64 {
     let feet: Vec<Cap> = paws.iter().map(|p| (p.c, p.c + p.m * v(0.0, -1.6, 0.0), 1.4)).collect();
     let mut rng = Rng::new(SEED);
     let bare = |p: V3| weight(p, &heads).max(weight(p, &feet));
-    let spots = scatter(f, cfg.pick(0.7, 0.95), &mut rng, |p| bare(p) < 0.35 && p[2] > H + 0.6);
     let wide = cfg.pick(1.0, 1.35);
-    let skin = Field { lo: f.lo, h: f.h, n: f.n, d: f.d.clone() };
-    for (p, n) in spots {
-        let back = flow(p);
-        let d = back - n * back.dot(n);
-        if d.len() < 0.2 {
-            continue;
-        }
+    let size = |p: V3| {
         let on_leg = weight(p, &segs[..]) > 0.5 && (p[2] < H + 4.6 || p[0].abs() > 4.8);
         let front = smoothstep(-0.5, -5.0, p[1]);
-        let len = (if on_leg { 1.15 } else { 1.9 - 0.6 * front }) * rng.uniform(0.8, 1.25);
-        let d = (d.unit() + n.cross(d.unit()) * rng.uniform(-0.28, 0.28)).unit();
-        let w = (if on_leg { 0.36 } else { 0.52 }) * wide * rng.uniform(0.85, 1.15);
-        // the tip lies on the skin, however that curves
-        let b = p + d * len * 0.8;
-        let m = skin.normal(b);
-        let (a, b) = (p - n * 0.16 - d * 0.2 * len, b - m * (skin.sample(b) - rng.uniform(-0.1, 0.04)));
-        f.add(FlatCone::new(a, b, w, cfg.pick(0.1, 0.3), cfg.pick(0.46, 0.64), n.cross(d)).rounded(cfg.pick(0.18, 0.28)), 0.05);
-    }
-    // ruff behind the cheeks and tuft of the tail
-    for x in SIDES {
-        for k in 0..6 {
-            let a = (20.0 + 26.0 * f64::from(k)).to_radians();
-            let o = head.l.dir(x * a.sin(), 0.25, a.cos() * 0.8 - 0.15);
-            if let Some(p) = f.surface_point(head.l.p(x * 0.5, 1.0, -0.2), o, 5.0) {
-                let d = head.l.dir(x * a.sin() * 0.35, 1.0, -0.35);
-                f.add(FlatCone::new(p - o * 0.35 - d * 0.6, p + d * 1.0 - o * 0.05, cfg.pick(0.62, 0.8), cfg.pick(0.14, 0.45), cfg.pick(0.5, 0.95), o.cross(d)).rounded(0.2), 0.12);
-            }
-        }
-    }
+        (if on_leg { 1.15 } else { 1.9 - 0.6 * front }, (if on_leg { 0.36 } else { 0.52 }) * wide)
+    };
+    badger::locks(cfg, f, &mut rng, |p| bare(p) < 0.35 && p[2] > H + 0.6, flow, size);
+    head.ruff(cfg, f);
+    // tuft of the tail
     for k in 0..20 {
         let (a, tip) = (TAU * f64::from(k) / 10.0 + 0.3 * f64::from(k / 10), f64::from(k / 10));
         let (t, c) = ((tail[2] - tail[1]).unit(), tail[1] - (tail[2] - tail[1]).unit() * (0.9 - 1.1 * tip));
@@ -457,7 +269,7 @@ fn sett(cfg: &Cfg, f: &mut Field) {
 
 /// The cub in the hole: head and two paws on the lip.
 fn cub(cfg: &Cfg, f: &mut Field) {
-    let head = Head { l: Local::new(HOLE + v(0.25, -1.1, 0.35), rot(4.0, -8.0, 6.0), 0.68), gape: 0.0 };
+    let head = Head { l: Local::new(HOLE + v(0.25, -1.1, 0.35), rot(4.0, -8.0, 6.0), 0.68), gape: 0.0, seed: SEED };
     let mut ops = head.mass();
     ops.push(add(Cone(head.l.p(0.0, 0.6, -0.4), HOLE + v(0.0, 2.6, -0.9), 1.25, 1.5), 0.4));
     f.apply_ops(&ops);

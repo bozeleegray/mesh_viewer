@@ -77,8 +77,11 @@ def punt_dock():
     a water strip. The deck is three removable one-square modules at boardwalk height, each on the pins
     of its own four piles, with planks laid across the walk. In the open water at the front two punts
     (raked ends, thwarts, ribs and a punting pole lying in each) are tied by sagging ropes to three
-    lashed mooring posts; a second punting pole stands upright in the mud beside each punt. On the
-    deck: two lashed bollards, a coiled rope, a basket of fish (a big jar in FDM builds, where the
+    lashed mooring posts; a second punting pole stands upright in the mud beside each punt. An otter in
+    a straw boater runs the ferry: one paw on the pole of the west punt, a finger of the other at its
+    lips. Its passenger, a frog with a hand over its mouth, hides under a lily leaf from the heron that
+    bends down from the dock (part of deck_w). The otter's two pups sleep on a bed of reeds in the east
+    punt, paw in paw. On the deck: two lashed bollards, a coiled rope, a basket of fish (a big jar in FDM builds, where the
     1.3 mm basket rim samples thin), a crate, a barrel, a jar and a spare pole.
     Reeds and lily pads in the water. Pieces: base, deck_w, deck_m, deck_e."""
     return rustmodel.pieces("swamp_punt_dock")
