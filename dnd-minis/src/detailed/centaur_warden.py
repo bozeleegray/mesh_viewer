@@ -37,10 +37,10 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:centaur_warden", "name": "Centaur Warden", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 39.8, "hp_note": "No SRD stat block", "engraved": null,
 #    "tags": {
-#     "armor": ["leaf armor"],
+#     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["feywild", "forest", "grassland"],
-#     "features": ["abandoned axe", "abandoned boot", "antler crown", "braided tail", "horse body", "human torso", "ivy", "long hair", "mushrooms", "owl", "pointed ears"],
+#     "features": ["abandoned axe", "abandoned boot", "antler crown", "braided tail", "horse body", "human torso", "ivy", "leaf armor", "long hair", "mushrooms", "owl", "pointed ears"],
 #     "gear": ["bracers", "ivy girth", "leaf barding", "living staff", "twig crown"],
 #     "pose": ["one palm raised to stop a trespasser, staff planted"],
 #     "race": ["centaur"],
