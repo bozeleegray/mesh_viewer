@@ -175,8 +175,9 @@ mod tests {
             let hole = |r: f64, z0: f64, z1: f64| cyl(0.0, 0.0, z0, r, z1 - z0, 28);
             let stone = &hole(STONE_R, DEEP, STONE) - &hole(1.0 + ROOM, SOCKET, STONE + 1.0);
             let ring = &hole(3.0, RING[0], RING[1]) - &hole(POLE + ROOM, RING[0] - 1.0, RING[1] + 1.0);
-            // planks of the bank, seen from the axis of the open leaf
-            let bank = bx(0.0, 20.0, BX - PIVOT[0] - 0.7, 9.0, 0.0, STEP_Z + 3.0);
+            // planks of the bank, seen from the axis of the open leaf, and the heads of their nails
+            let side = BX - PIVOT[0] - 0.7;
+            let bank = &bx(0.0, 20.0, side, 9.0, 0.0, STEP_Z + 3.0) + &bx(0.0, 20.0, side - 0.55, 9.0, 0.0, STEP_Z - 0.7);
             for other in [stone, ring, bank] {
                 assert!((&m ^ &other).volume() < 1e-6, "fdm {fdm}");
             }
