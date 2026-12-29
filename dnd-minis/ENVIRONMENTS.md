@@ -524,6 +524,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Ape | `ape` | monster | M | assigned |
 | Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
@@ -1020,6 +1021,7 @@ Figures tagged `any` are listed once, at the end.
 | Ahool | `ahool` | monster | L | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Ape | `ape` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
