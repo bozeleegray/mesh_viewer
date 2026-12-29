@@ -1,0 +1,43 @@
+"""Goblinoid War Camp (#189), batch 6: shrine and shaman. Modeled in Rust on kits::war and kits::war_ritual (dnd-models).
+
+`war_war_shrine` - War-God's Shrine (#204, 2x2, one piece): an idol of plate armor and bones with a beast's skull for a head
+                   and a crown of blades, an altar with a blood channel, a ring of captured banners and weapons, and two
+                   braziers made from skulls.
+`war_shaman_hut` - Bone Shaman's Hut (#205, 2x2): a round hut of hides over ribs, with a cauldron, shelves of potion gourds,
+                   charms, hanging skulls, and a ritual circle painted at the door. Pieces: `base`, and `roof`, hides on ribs
+                   that cross over a smoke hole.
+
+Frame: front = -Y, z up. Units mm."""
+from detailkit import rustmodel
+
+
+def war_shrine():
+    return rustmodel.pieces("war_war_shrine")
+
+
+def shaman_hut():
+    return rustmodel.pieces("war_shaman_hut")
+
+
+shaman_hut.open_view = (("roof",),)
+
+
+WAR_RITUAL = {
+    "war_war_shrine": ("War-God's Shrine", (2, 2), war_shrine),
+    "war_shaman_hut": ("Bone Shaman's Hut", (2, 2), shaman_hut),
+}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/war_ritual.py",
+#  "items": [
+#   {"id": "village:war_shaman_hut", "name": "Bone Shaman's Hut", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "shaman_hut",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_war_shrine", "name": "War-God's Shrine", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "war_shrine",
+#    "tags": {
+#     "environment": ["hills", "temple"],
+#     "set": ["warcamp"]}}
+#  ]}
+# ///
