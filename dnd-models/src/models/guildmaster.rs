@@ -124,7 +124,7 @@ fn papers(cfg: &Cfg) -> Vec<Op> {
     o.push(add(hoop(p.p(0.05, 0.0, 2.15), p.dir(0.05, 0.0, 1.0), 0.6, cfg.pick(0.28, 0.4)), 0.05));
     for (x, y, k) in [(1.4, -7.3, 3), (2.0, -6.4, 1), (0.95, -6.3, 2)] {
         for i in 0..k {
-            let b = at(x + 0.08 * f64::from(i), y - 0.05 * f64::from(i), z - 0.05 + 0.42 * f64::from(i));
+            let b = at(x + 0.08 * f64::from(i), y - 0.05 * f64::from(i), z - 0.05 + 0.34 * f64::from(i));
             o.push(add(Disc(b, b + UP * 0.38, cfg.pick(0.52, 0.6), 0.08), 0.03));
         }
     }
@@ -197,7 +197,7 @@ fn treasure(cfg: &Cfg) -> Vec<Op> {
     // shield
     let n = v(-0.82, -0.36, 0.4).unit();
     let m = basis(n, UP);
-    let s = Local(at(-6.1, -6.1, FLOOR + 2.85), M3([m.0[0], m.0[1], n]), 1.0);
+    let s = Local(at(-5.85, -6.0, FLOOR + 2.6), M3([m.0[0], m.0[1], n]), 1.0);
     let half = |y: f64| interp(y, &[(-2.9, 0.12), (-2.2, 1.0), (-1.2, 1.72), (0.2, 2.1), (2.4, 2.2)]);
     let bow = move |p: V3| {
         let q = s.local(p);
