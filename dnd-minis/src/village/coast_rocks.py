@@ -9,7 +9,9 @@ def coast_breakwater():
     1-square round head. The rubble mound stands 12.5 mm above the water base: armour stones in three
     courses on each flank, a capstone path along the crest, swash lines along both toes and round the
     head. The head carries a stone plinth with a small iron light (post, rungs, gallery, glazed lantern,
-    conical cap). Both ends of a segment are cut flat on one profile, so segments chain to any length."""
+    conical cap). Both ends of a segment are cut flat on one profile, so segments chain to any length.
+    Detail pass (#2479), on the head only: a giant moth has fallen in love with the light and hugs it. The goblin
+    keeper tries to lure it off with a hand lantern, a net behind its back; only a little moth has come."""
     return rustmodel.pieces("coast_breakwater")
 
 
