@@ -7,6 +7,7 @@ pub mod arctic_walls;
 pub mod avian;
 pub mod arms;
 pub mod arthro;
+pub mod badger;
 pub mod bandit;
 pub mod baseline;
 pub mod bands;

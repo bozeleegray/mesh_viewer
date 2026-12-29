@@ -525,6 +525,7 @@ Figures tagged `any` are listed once, at the end.
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baboon | `baboon` | monster | S | srd |
+| Badger | `badger` | monster | S | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -722,6 +723,7 @@ Figures tagged `any` are listed once, at the end.
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
+| Badger | `badger` | monster | S | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
@@ -872,6 +874,7 @@ Figures tagged `any` are listed once, at the end.
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
+| Badger | `badger` | monster | S | assigned |
 | Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
