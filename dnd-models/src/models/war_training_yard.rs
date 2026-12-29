@@ -63,6 +63,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.push(sculpted(cfg, &clinger(cfg)));
     parts.push(sculpted(cfg, &hen(cfg)));
     parts.extend(CHICKS.into_iter().map(|(at, turn, tilt)| sculpted(cfg, &chick(cfg, at, turn, tilt))));
+    parts.push(&sculpted(cfg, &beaten(cfg)) ^ &bx(-CX, CX, -CY, CY, DEEP, 30.0));
+    parts.push(&sculpted(cfg, &cooking_pot(cfg)) ^ &bx(-CX, CX, -CY, CY, DEEP, 30.0));
     filled(vec![("base", &union(&parts) ^ &bx(-CX, CX, -CY, CY, 0.0, 90.0))])
 }
 
@@ -237,6 +239,89 @@ fn clinger(cfg: &Cfg) -> Vec<Op> {
     let head = Local::new(k.p(0.0, -4.4, 3.1), k.r * rot(6.0, 0.0, 30.0), 0.9);
     o.extend(goblin::head(cfg, &head, Mood::Stare, [3.9, 0.3, 2.6]));
     o
+}
+
+/// The recruit that lost to the straw soldier: flat on its back, its head against the stones at the soldier's foot, a bump on
+/// the forehead, its tongue out and its wooden sword broken. The crosses over its eyes are those sewn on the winner.
+/// The frame lies on the mud with the head toward +Y, so -X is the right side.
+fn beaten(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(15.4, -11.2, PH - 0.1), rot(0.0, 0.0, 30.0), 0.95);
+    let finger = cfg.r_feature(0.36);
+    let mut o = vec![
+        add(k.ell([0.0, -2.6, 1.3], [1.75, 1.6, 1.4]), 0.0),
+        add(k.cone([0.0, -2.2, 1.3], [0.0, 1.0, 1.4], 1.4, 1.5), 0.4),
+        add(k.ell([0.0, 1.2, 1.5], [2.1, 1.8, 1.5]), 0.5),
+        add(k.ell([0.0, -0.8, 1.9], [1.6, 1.7, 1.3]), 0.4),
+        add(k.cone([0.0, 2.0, 1.6], [0.0, 3.4, 2.0], 1.05, 1.0), 0.3),
+        // belt
+        add(Ring(k.p(0.0, -1.9, 1.4), k.dir(0.0, 1.0, 0.1), 1.55, cfg.pick(0.35, 0.5)), 0.06),
+    ];
+    // right leg stretched out, left knee in the air
+    o.push(add(k.cone([-0.9, -3.0, 1.2], [-1.7, -5.0, 1.0], 1.15, 0.85), 0.3));
+    o.push(add(k.cone([-1.7, -5.0, 1.0], [-1.9, -7.0, 0.7], 0.8, 0.62), 0.15));
+    o.push(add(k.cone([0.9, -3.0, 1.4], [1.5, -4.6, 3.7], 1.15, 0.85), 0.3));
+    o.push(add(k.cone([1.5, -4.6, 3.7], [1.7, -5.9, 0.8], 0.8, 0.62), 0.15));
+    // the right foot points up, the left one stands on the mud
+    for (heel, ball, spread) in [([-1.9, -7.2, 0.7], [-2.1, -7.4, 2.1], [0.1, -0.1, 0.9]), ([1.7, -5.9, 0.6], [1.8, -7.2, 0.5], [0.0, -0.9, -0.1])] {
+        o.push(add(k.cone(heel, ball, 0.7, 0.62), 0.15));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.5, 0.5]) {
+            let toe = |f: f64, g: f64| [ball[0] + f * d + g * spread[0], ball[1] + g * spread[1], ball[2] + g * spread[2]];
+            o.push(add(k.cone(toe(0.7, 0.0), toe(1.2, 1.0), 0.42, finger), 0.06));
+        }
+    }
+    // left arm flung out, the hand open
+    o.push(add(k.cone([1.8, 1.6, 1.5], [3.7, 0.3, 0.8], 0.95, 0.68), 0.25));
+    o.push(add(k.cone([3.7, 0.3, 0.8], [5.1, 0.8, 0.7], 0.66, 0.55), 0.12));
+    o.push(add(k.ell([5.4, 1.0, 0.65], [0.8, 0.8, 0.5]), 0.12));
+    for (x, y) in cfg.choose(vec![(5.0, 2.5), (5.9, 2.5), (6.8, 1.8), (6.6, 0.6)], vec![(4.9, 2.5), (6.4, 2.4), (6.8, 0.7)]) {
+        o.push(add(k.cone([5.4, 1.0, 0.6], [x, y, 0.6], 0.42, finger), 0.06));
+    }
+    // right arm, the fist round what is left of the sword
+    let (fist, way) = (V3([-4.6, -0.7, 0.8]), V3([-0.75, -0.66, 0.0]));
+    let on = |t: f64, z: f64| {
+        let q = fist + way * t;
+        [q[0], q[1], q[2] + z]
+    };
+    o.push(add(k.cone([-1.8, 1.6, 1.5], [-3.6, 1.0, 0.8], 0.95, 0.68), 0.25));
+    o.push(add(k.cone([-3.6, 1.0, 0.8], on(0.0, 0.0), 0.66, 0.6), 0.12));
+    o.push(add(k.sphere(on(0.0, 0.0), 0.85), 0.12));
+    o.push(add(k.cone(on(-1.4, 0.0), on(1.4, 0.0), 0.5, 0.5), 0.05));
+    let blade = rot(0.0, 0.0, 41.3); // X along the sword
+    o.push(add(k.cuboid_r(on(1.3, 0.0), [0.38, 1.35, 0.5], 0.15, blade), 0.04)); // guard
+    o.push(add(k.cuboid_r(on(2.4, 0.0), [1.1, 0.7, cfg.pick(0.4, 0.55)], 0.12, blade), 0.04));
+    // the splinters of the break
+    for (side, l) in [(-0.4, 1.0), (0.05, 0.5), (0.45, 1.3)] {
+        let root = V3(on(3.2, 0.0)) + V3([way[1], -way[0], 0.0]) * side;
+        let tip = root + way * l;
+        o.push(add(k.cone([root[0], root[1], root[2]], [tip[0], tip[1], tip[2]], 0.4, cfg.r_feature(0.25)), 0.03));
+    }
+    // the face looks up and to the front
+    let h = Local::new(k.p(0.0, 4.0, 2.0), k.r * rot(-62.0, 0.0, 0.0), 0.95);
+    o.extend(goblin::head(cfg, &h, Mood::Wince, [4.2, 0.5, 0.9]));
+    let r = cfg.pick(0.27, 0.42);
+    for s in [-1.0, 1.0] {
+        // the lids filled up, and the cross on them
+        o.push(add(h.ell([0.98 * s, -1.65, 0.5], [0.85, 0.5, 0.8]), 0.1));
+        for q in [-1.0, 1.0] {
+            o.push(add(h.cone([(0.98 - 0.45 * q) * s, -2.08, 0.0], [(0.98 + 0.45 * q) * s, -2.08, 1.05], r, r), 0.03));
+        }
+    }
+    o.push(add(h.ell([0.75, -1.0, 2.1], [0.75, 0.75, 0.95]), 0.12)); // the bump
+    o.push(add(h.vine(&[[0.5, -1.9, -1.5], [0.95, -2.35, -1.75], [1.6, -2.0, -1.95]], &[0.4, 0.45, 0.42]), 0.05)); // tongue
+    o
+}
+
+/// The cooking pot it wore for a helmet, upright on the mud.
+fn cooking_pot(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(16.8, -3.1, PH), rot(0.0, 0.0, -8.0), 1.0);
+    vec![
+        add(k.disc([0.0, 0.0, -0.4], [0.0, 0.0, 2.6], 1.7, 2.1, 0.3), 0.0),
+        add(Ring(k.p(0.0, 0.0, 2.5), k.dir(0.0, 0.0, 1.0), 2.05, cfg.pick(0.35, 0.5)), 0.03),
+        add(k.cone([1.9, 0.0, 2.1], [5.0, 0.0, 2.4], 0.6, 0.5), 0.1),
+        sub(k.disc([0.0, 0.0, 0.7], [0.0, 0.0, 4.0], 0.95, 1.35, 0.1), 0.05),
+        // the dent
+        sub(k.sphere([-1.3, -2.3, 1.7], 0.8), 0.15),
+    ]
 }
 
 /// The hen on the recruit's back, in mid-stride, her head turned to the front.
