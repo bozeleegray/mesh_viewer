@@ -1040,13 +1040,16 @@ Figures tagged `any` are listed once, at the end.
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Ball Player | `ball_player` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
+| Spirit Healer | `spirit_healer` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
+| Sun King | `sun_king` | npc | M | assigned |
 
 ## laboratory
 
@@ -1689,6 +1692,7 @@ Figures tagged `any` are listed once, at the end.
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
@@ -2015,6 +2019,7 @@ Figures tagged `any` are listed once, at the end.
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Alchemist | `alchemist` | npc | S | assigned |
+| Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
 | Ball Player | `ball_player` | npc | M | assigned |
@@ -2089,8 +2094,10 @@ Figures tagged `any` are listed once, at the end.
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
+| Spirit Healer | `spirit_healer` | npc | M | assigned |
 | Stablehand | `stablehand` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
+| Sun King | `sun_king` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
