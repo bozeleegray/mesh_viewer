@@ -345,6 +345,7 @@ Figures tagged `any` are listed once, at the end.
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
+| Camel | `camel` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
@@ -1990,6 +1991,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
 | Cambion | `cambion` | monster | M | assigned |
+| Camel | `camel` | monster | L | assigned |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Cat | `cat` | monster | S | assigned |
 | Chochin-obake | `chochin_obake` | monster | M | repo |

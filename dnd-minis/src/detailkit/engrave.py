@@ -654,6 +654,7 @@ HP = {
     "scorpion": "HP 1",
     "blood_hawk": "HP 7",
     "mule": "HP 11",
+    "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
     "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
