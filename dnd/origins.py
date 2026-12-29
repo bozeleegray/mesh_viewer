@@ -131,6 +131,11 @@ ORIGINS = {
     "Wendigo": ("native american", "wendigo"),            # Algonquian-speaking peoples
     "Thunderbird (mythology)": ("native american", "thunderbird"),
     "Jersey Devil": ("american", "jersey_devil"),         # New Jersey, colonial era
+    # Read online on 2026-12-29 (#174)
+    "Drop bear": ("australian", "drop_bear"),
+    "Tiddalik": ("australian", "tiddalik"),               # Gunaikurnai
+    "Tokoloshe": ("african", "tokoloshe"),                # Nguni
+    "Anansi": ("african", "anansi"),                      # Akan
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),
