@@ -19,6 +19,10 @@ def cart():
 
 # ------------------------------------------------------------------ haystack
 def haystack():
+    """Haystack (1x1): a goblin has stolen a hen and hides in the hay. Its head looks out from under the cap of the stack,
+    one hand holds the hen's beak shut, and its feet stick out at the bottom. The farmer's fork has just missed its ear.
+    The hen's chick has followed the trail of feathers from the nest and calls; the goblin lays a finger on its lips. The
+    stack is built round a pole, its combed cap held down by ropes with stones; behind it a rake and a jug. One piece."""
     return rustmodel.pieces("haystack")
 
 
