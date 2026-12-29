@@ -14,7 +14,7 @@ use std::f64::consts::{PI, TAU};
 pub const H: f64 = 3.2;
 
 /// Point with z counted from the base top.
-pub fn at(x: f64, y: f64, z: f64) -> V3 {
+pub const fn at(x: f64, y: f64, z: f64) -> V3 {
     v(x, y, z + H)
 }
 

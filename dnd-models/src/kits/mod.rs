@@ -1,5 +1,6 @@
 //! Parts shared by several models.
 pub mod anatomy;
+pub mod animal_lord;
 pub mod arctic;
 pub mod arctic_shore;
 pub mod arctic_village;

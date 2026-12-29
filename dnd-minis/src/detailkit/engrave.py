@@ -192,6 +192,9 @@ HP = {
     "sprite": "HP 2",
     "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
     "planetar": "HP 200",
+    "sage_animal_lord": "HP 323",  # Monster Manual 2024
+    "hunter_animal_lord": "HP 323",  # Monster Manual 2024
+    "forager_animal_lord": "HP 323",  # Monster Manual 2024
     "incubus": "HP 66",
     "succubus": "HP 71",  # SRD 5.2
     "dire_worg": None,  # no SRD stat block
@@ -522,6 +525,9 @@ HP = {
     "gladiator": "HP 112",
     "knight": "HP 52",
     "berserker": "HP 67",
+    "berserker_commander": "HP 136",  # Monster Manual 2024
+    "bandit_deceiver": "HP 130",  # Monster Manual 2024
+    "bandit_crime_lord": "HP 169",  # Monster Manual 2024
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2

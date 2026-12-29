@@ -65,57 +65,6 @@ fn pose(h: f64) -> Pose {
     p
 }
 
-/// Flintlock: grip centre c, barrel along a, `u` up. Returns the grip axis.
-fn pistol(cfg: &Cfg, f: &mut Field, c: V3, a: V3, u: V3, s: f64) {
-    let a = a.unit();
-    let u = (u - a * u.dot(a)).unit();
-    let sd = a.cross(u);
-    let at = |x: f64, y: f64, z: f64| c + (a * x + u * y + sd * z) * s;
-    let rb = cfg.pick(0.36, 0.55);
-    f.add(
-        Tube::new(
-            &undead::spline(
-                &[at(-0.75, -1.35, 0.0), at(-0.35, -0.3, 0.0), at(0.25, 0.65, 0.0), at(1.4, 0.85, 0.0), at(3.6, 0.95, 0.0)],
-                4,
-            ),
-            &{
-                let mut all: Vec<f64> = vec![0.52 * s; 5];
-                all.extend(vec![0.55 * s; 7]);
-                all.extend(vec![(0.4 * s).max(rb); 5]);
-                all
-            },
-            false,
-        ),
-        0.05,
-    ); // stock
-    f.add(Cone(at(0.1, 1.3, 0.0), at(4.7, 1.3, 0.0), 0.45 * s, rb * s), 0.05); // barrel
-    f.add(Ring(at(4.7, 1.3, 0.0), a.unit(), 0.36 * s, cfg.pick(0.26, 0.32) * s), 0.05); // muzzle ring
-    if !cfg.choose(false, true) {
-        f.sub(Cone(at(4.45, 1.3, 0.0), at(5.6, 1.3, 0.0), 0.2 * s, 0.2 * s), 0.02); // bore
-    }
-    for x in [2.0, 3.4] {
-        f.add(Ring(at(x, 1.12, 0.0), a.unit(), 0.44 * s, 0.17 * s), 0.04);
-    }
-    f.add(Ellipsoid(at(-0.85, -1.6, 0.0), v(0.62, 0.62, 0.45) * s, basis(at(-0.85, -1.6, 0.0) - at(-0.35, -0.3, 0.0), a)), 0.05); // butt cap
-    for z in [-1.0, 1.0] {
-        // lock plate, cock and frizzen on both sides read as one mass from any view
-        f.add(Cuboid(at(0.8, 0.95, 0.42 * z), v(0.95, 0.35, 0.16) * s, 0.08 * s, M3([a, u, sd])), 0.04);
-    }
-    f.add(
-        Tube::new(&[at(0.3, 1.2, 0.25), at(-0.05, 1.95, 0.2), at(0.45, 2.3, 0.15)], &vec![cfg.pick(0.33, 0.55) * s; 3], false),
-        0.05,
-    );
-    f.add(Tube::new(&[at(1.05, 1.5, 0.15), at(1.25, 2.1, 0.1)], &vec![cfg.pick(0.33, 0.55) * s; 2], false), 0.05);
-    f.add(
-        Tube::new(
-            &undead::spline(&[at(1.6, 0.5, 0.0), at(1.2, -0.25, 0.0), at(0.35, -0.2, 0.0)], 4),
-            &vec![cfg.pick(0.2, 0.42) * s; 9],
-            false,
-        ),
-        0.04,
-    ); // trigger guard
-}
-
 /// Cup-hilted rapier: grip centre c, blade along ax; `out`: the knuckle side.
 fn rapier(cfg: &Cfg, f: &mut Field, c: V3, ax: V3, out: V3, l: f64) {
     let ax = ax.unit();
@@ -414,7 +363,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // second pistol, thrust through the sash at the left front
     let dl = (rp * v(0.62, -0.8, 0.0)).unit();
     let c = f.surface_point(wc, dl, 6.0).ok_or("no surface here")?;
-    pistol(cfg, &mut f, c + dl * 0.15 + UP * 1.5, v(0.45, 0.1, -1.0).unit(), dl.cross(v(0.45, 0.1, -1.0)).unit() * -1.0, 0.86);
+    bandit::pistol(cfg, &mut f, c + dl * 0.15 + UP * 1.5, v(0.45, 0.1, -1.0).unit(), dl.cross(v(0.45, 0.1, -1.0)).unit() * -1.0, 0.86);
     // arms: sleeves, folds, cuffs
     let mut ao: Vec<Op> = Vec::new();
     for sx in [-1.0, 1.0] {
@@ -534,7 +483,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let a_l = v(0.05, -1.0, 0.1).unit();
     let fa = (hl - jj.elbow[1.0]).unit();
     f.add(Cone(jj.wrist[1.0], hl - fa * 0.2, 0.55 * s, 0.62 * s), 0.2);
-    pistol(cfg, &mut f, hl, a_l, UP, 1.08);
+    bandit::pistol(cfg, &mut f, hl, a_l, UP, 1.08);
     f.apply_ops(&human::grip_ops(
         cfg,
         hl,
