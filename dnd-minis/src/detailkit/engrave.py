@@ -505,6 +505,7 @@ HP = {
     "elephant": "HP 76",
     "giant_elk": "HP 42",
     "deer": "HP 4",
+    "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
     "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2

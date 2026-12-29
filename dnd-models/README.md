@@ -239,6 +239,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `giant_frog.py`: webbed feet, legs along a line; parts of `mushhushshu.py` that other figures use | `kits::monster::frog`; `kits::monster::mushhushshu` |
 | `band`, `tube`, `hand` of `la_llorona.py`; the plank floor of `domovoi.py`; a boulder cut by planes | `kits::loft`: `band`, `tube`; `kits::thin_arms::long_hand`; `kits::parts`: `plank_floor`, `Boulder::faceted` |
 | `cKDTree(points).query(P, k)`; slivers pared off (`_open` of `konaki_jiji.py`); a field on a finer grid | `kits::common::Sites` (K nearest, within a reach); `kits::edt::open`; `Field::refined` |
+| a badger's head with its striped mask, digging paws, a coat of pointed locks laid along a flow, for Rust figures (Giant Badger, Badger) | `kits::badger`: `Head`, `Paw`, `locks` |
 | a bird's feather with shaft, barbs and cross bars, for Rust figures (no Python original) | `kits::plumage::Plume` (Giant Owl) |
 | `rng.standard_exponential()`, `rng.dirichlet((1, 1, 1))` | `Rng::exponential`, `Rng::shares` |
 | `palisade.py` (`_strip`, `_wall_run`, `_leaf`, `_skull`, `_torch`, `_drop_bar`, `_walk`; the gate's `_log` stays in Python for `swamp_palisade.py`); `carpenter.py` (`_ell`, `_earth`) | `kits::palisade`; `kits::carpenter` |
