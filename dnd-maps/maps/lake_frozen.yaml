@@ -1,0 +1,211 @@
+# Frozen Lake Crossing (issue #2376). Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9".
+# Natural shapes use continuous grid positions [x, y] in squares (x east, y south).
+# The staked trail runs over firm ice from the south shore past the islet to the north shore. Thin ice is normal ground
+# until something heavy stands on it (T1); the leads are open water.
+key: lake_frozen
+title: Frozen Lake Crossing
+subtitle: A staked trail, a ship the ice never gave back, and cracks that follow you
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-29"
+issue: 2376
+base: snow
+
+terrain:
+  - {kind: snow, render: snowfield, name: snowfield, rect: A1-AT34}
+  - {kind: sea_ice, render: sea_ice, name: lake ice, edge: 0.3,
+     poly: [[-1.5, 7.6], [3.0, 6.4], [7.6, 5.0], [12.4, 5.4], [17.0, 6.4], [21.6, 5.4], [26.0, 4.4], [31.0, 5.2], [36.0, 4.6], [41.0, 6.4],
+            [47.5, 6.0], [47.5, 26.4], [42.6, 27.6], [38.0, 26.2], [33.4, 27.2], [28.4, 29.4], [22.6, 29.8], [17.4, 28.4],
+            [12.6, 26.6], [7.4, 27.4], [3.0, 26.4], [-1.5, 26.8]]}
+  # thin ice lies round the leads and in two places of its own
+  - {kind: thin_ice, render: thin_ice, name: thin ice at the ship, poly: [[2.0, 16.4], [4.0, 13.2], [8.6, 11.9], [13.6, 12.1], [16.4, 13.6], [16.8, 16.4],
+     [15.0, 19.2], [10.6, 20.4], [5.4, 20.1], [2.8, 18.8]]}
+  - {kind: thin_ice, render: thin_ice, name: thin ice at the great lead, poly: [[29.6, 9.4], [33.6, 7.8], [37.4, 9.0], [39.6, 11.8], [41.6, 15.2], [44.0, 17.8],
+     [47.5, 19.0], [47.5, 24.4], [42.6, 24.0], [38.4, 21.6], [35.4, 18.2], [32.6, 14.8], [29.8, 12.6]]}
+  - {kind: thin_ice, render: thin_ice, name: thin ice on the trail, blobs: [{center: [23.8, 23.2], radius: [2.6, 1.5]}]}
+  - {kind: thin_ice, render: thin_ice, name: thin ice south-west, blobs: [{center: [9.4, 24.2], radius: [2.2, 1.2]}]}
+  - {kind: thin_ice, render: thin_ice, name: thin ice north, blobs: [{center: [15.4, 8.9], radius: [2.0, 1.1]}]}
+  # open water
+  - {kind: water_deep, render: lead, name: great lead, edge: 0.2,
+     poly: [[31.2, 10.4], [33.6, 9.4], [36.0, 10.4], [38.2, 13.0], [40.2, 16.4], [42.8, 19.0], [47.5, 20.4], [47.5, 22.8], [42.8, 22.4],
+            [39.4, 20.2], [36.8, 17.0], [34.2, 13.6], [31.6, 12.0]]}
+  - {kind: water_deep, render: lead, name: ship lead, edge: 0.16, poly: [[4.2, 17.6], [6.4, 17.3], [10.0, 17.5], [13.0, 17.3], [14.4, 17.9], [12.6, 18.8], [8.6, 19.1], [5.4, 18.8]]}
+  - {kind: water_deep, render: lead, name: seal hole, edge: 0.1, blob: {center: [30.4, 23.6], radius: [0.75, 0.6], irregular: 0.1}}
+  # the islet
+  - {kind: snow, render: snowfield, name: islet, edge: 0.25,
+     poly: [[20.4, 11.4], [23.4, 10.5], [26.8, 11.3], [28.6, 13.6], [28.4, 16.8], [26.4, 18.8], [23.2, 19.3], [20.4, 18.2], [18.9, 15.6], [19.1, 13.0]]}
+  - {kind: wall_low, name: beacon tower wall west, render: wall, width: 1.0, art_width: 0.8, line: [[23.5, 15.5], [21.5, 15.5], [21.5, 13.5]]}
+  - {kind: wall_high, name: beacon tower wall north, render: wall, width: 1.0, art_width: 0.9, line: [[21.5, 12.5], [25.5, 12.5], [25.5, 15.5]]}
+  - {kind: rubble, name: tower rubble, render: rubble, blobs: [{center: [25.4, 17.2], radius: [1.3, 0.8], irregular: 0.15}]}
+  # trampled snow: the way down to the ice and up the north shore
+  - {kind: trail, render: snow_path, name: south trail, width: 2.3, curve: [[20.0, 36.0], [20.4, 33.4], [21.4, 31.2], [21.6, 29.0]]}
+  - {kind: trail, render: snow_path, name: north trail, width: 3.0, curve: [[25.4, 6.0], [26.0, 3.6], [27.4, 1.8], [28.0, -1.5]]}
+  - {kind: trail, render: snow_path, name: staked trail, width: 2.8, edge: 0.2, curve: [[21.6, 29.4], [20.8, 26.0], [19.2, 22.4], [18.0, 18.4], [17.9, 13.4], [19.4, 9.8], [22.2, 7.6], [25.4, 6.0]]}
+  - {kind: trail, render: snow_path, name: camp path, width: 1.2, curve: [[21.4, 31.2], [26.0, 31.6], [30.4, 31.0], [33.0, 30.6]]}
+  - {kind: trail, render: snow_path, name: camp ground, blob: {center: [34.6, 30.8], radius: [2.7, 1.9], irregular: 0.12}}
+  # drifts of loose snow (difficult)
+  - {kind: loose_snow, render: snowdrift, name: drift north-west, blob: {center: [5.2, 3.0], radius: [2.8, 1.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift north, blob: {center: [19.6, 3.0], radius: [2.6, 1.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift north-east, blob: {center: [39.4, 3.4], radius: [2.8, 1.2]}}
+  - {kind: loose_snow, render: snowdrift, name: drift on the ice west, blob: {center: [5.4, 9.6], radius: [2.2, 1.0]}}
+  - {kind: loose_snow, render: snowdrift, name: drift on the ice south, blob: {center: [15.0, 23.4], radius: [2.4, 1.1]}}
+  - {kind: loose_snow, render: snowdrift, name: drift on the ice east, blob: {center: [36.4, 23.8], radius: [2.0, 1.0]}}
+  - {kind: loose_snow, render: snowdrift, name: drift behind the islet, blob: {center: [30.8, 16.8], radius: [1.3, 1.8]}}
+  # the lair under the north-east bank: pressure ridges of block ice
+  - {kind: ice_wall, render: ice_wall, name: pressure ridge west, rects: [AK7-AK9, AL9-AM9]}
+  - {kind: ice_wall, render: ice_wall, name: pressure ridge east, rects: [AQ9-AR9, AR10-AR13]}
+
+elevation:
+  - {terrain: islet, height: 5, bank: 0.7}
+  - {terrain: drift north, height: 5, bank: 0.9}
+  - {terrain: drift north-west, height: 5, bank: 0.9}
+  - {terrain: drift north-east, height: 5, bank: 0.9}
+contours:
+  - {ft: 5, labels: 4, line: [[-1, 28.6], [6, 29.2], [12.6, 28.2], [18, 30.2], [23, 31.4], [29, 31.0], [34, 28.4], [41, 29.4], [47, 28.4]]}
+spot_heights:
+  - {at: T33, text: "+7"}
+  - {at: V27, text: "0"}
+  - {at: X17, text: "Islet +5"}
+  - {at: L15, text: "Deck +10"}
+  - {at: AA3, text: "+6"}
+
+features:
+  - {name: trapped ship, type: ship, rect: F14-N16, passable: true, solid: [K15], cover: half, center: [9.5, 15.5], angle: 4,
+     length: 9.0, beam: 3.0, hatch: 2.0, masts: [[10.5, 15.5]]}
+  - {name: hull wreckage, type: wreck, rect: P19-Q20, difficult: true, cover: half, center: [16.0, 20.0], angle: 34, length: 2.4, beam: 0.9}
+  - {name: signal beacon, type: beacon, cells: [X14], blocks: true, cover: three-quarters}
+  - {name: fishing camp fire, type: fire_pit, cells: [AI31], blocks: true}
+  - {name: fishers' tent, type: tent, rect: AK30-AL31, door: w, canvas: hide, furnish: crew}
+  - {name: roost, type: roost, rect: AN7-AP9}
+
+trees:
+  placement: free
+  density: {snow: 0.5}
+  conifer_share: 3.0
+  spacing: 0.92
+  radius: [0.6, 1.05]
+  clear: [S28-X34, Y1-AD6, AF28-AN34, T11-U19, V13-Z17, A29-K34, AH5-AT9]
+
+dressing:
+  # stakes and cairns of the trail
+  - {prop: cairn, at: [19.4, 29.4]}
+  - {prop: cairn, at: [28.4, 6.6]}
+  - {prop: pennant, at: [19.3, 27.4]}
+  - {prop: pennant, at: [22.5, 25.5]}
+  - {prop: pennant, at: [17.4, 24.4]}
+  - {prop: pennant, at: [20.9, 21.6]}
+  - {prop: pennant, at: [16.5, 20.4]}
+  - {prop: pennant, at: [19.6, 18.4]}
+  - {prop: pennant, at: [15.8, 14.6]}
+  - {prop: pennant, at: [16.7, 11.6]}
+  - {prop: pennant, at: [20.4, 11.4]}
+  - {prop: pennant, at: [18.4, 7.6]}
+  - {prop: pennant, at: [22.6, 9.2]}
+  - {prop: signpost, at: [22.8, 32.4], rot: 8}
+  # fishers' camp
+  - {prop: sled, at: [33.4, 32.6], rot: 14}
+  - {prop: drying_rack, at: [31.5, 32.5]}
+  - {prop: woodpile, at: [35.5, 32.6], on_road: true}
+  - {prop: barrels, at: [32.5, 30.4], on_road: true}
+  - {prop: ice_blocks, at: [30.6, 29.4]}
+  - {prop: fishing_net, at: [32.5, 28.0], rot: 6}
+  - {prop: sled, at: [28.6, 24.6], rot: -30}
+  - {prop: ice_blocks, at: [31.6, 24.6]}
+  # round the ship
+  - {prop: barrels, at: [6.6, 12.4]}
+  - {prop: ice_blocks, at: [13.5, 12.5]}
+  - {prop: bones, at: [15.4, 16.6], rot: 30}
+  - {prop: sacks, at: [15.5, 13.4]}
+  # islet
+  - {prop: bedroll, at: [22.6, 14.5], rot: 80}
+  - {prop: bones, at: [21.5, 17.6], rot: 100}
+  - {prop: rocks, at: [27.4, 15.4], n: 5}
+  - {prop: rocks, at: [20.6, 12.4], n: 4}
+  # lair
+  - {prop: bones, at: [40.6, 10.6]}
+  - {prop: bones, at: [38.4, 7.6], rot: 60}
+  - {prop: ox_skull, at: [42.4, 7.5], rot: 20}
+  - {prop: ice_blocks, at: [37.5, 6.4]}
+  - {prop: ice_blocks, at: [44.5, 12.5]}
+  - {prop: kayak, at: [44.4, 25.2], rot: 12}
+
+labels:
+  - {text: Trail south, at: [21.0, 33.6], size: 14}
+  - {text: "Fishers' camp", at: [34.6, 28.4], size: 14}
+  - {text: Seal hole, at: [30.4, 22.6], size: 11}
+  - {text: The Great Lead, at: [38.9, 17.0], size: 18, angle: -52}
+  - {text: The Patient Gull, at: [9.4, 12.9], size: 14}
+  - {text: Beacon Islet, at: [24.4, 11.6], size: 17}
+  - {text: Pressure ridge, at: [41.0, 5.5], size: 14}
+  - {text: Thin ice, at: [23.8, 24.4], size: 12}
+  - {text: Thin ice, at: [9.4, 25.2], size: 12}
+  - {text: Thin ice, at: [33.4, 16.6], size: 12, angle: -52}
+  - {text: Frozen lake, at: [6.0, 22.4], size: 22}
+  - {text: North shore, at: [27.2, 4.0], size: 14}
+
+lighting:
+  ambient: dim
+  lights:
+    - {at: [34.5, 30.5], bright: 4, dim: 8}
+    - {at: [23.5, 13.5], bright: 3, dim: 6}
+  note: "Clear winter day by default. Layer 07 shows dusk: dim light everywhere, bright light inside the dashed rings of the fishers' fire (AI31) and of the beacon (X14), if someone lights it."
+
+light: {vignette: 0.2}
+
+layout:
+  cartouche: A30-K34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: R17-S29, text: "The pennants mark the safe way over firm ice, 2 squares wide."}
+    - {near: C12-Q20, text: "Thin ice carries one careful person. Ask your DM before a group or a horse stands on it."}
+    - {near: AF10-AT23, text: "Dark water is deep and freezing: you have to swim. It is 1 to 3 squares wide."}
+    - {near: F14-N16, text: "The ship's deck is normal ground, 10 ft above the ice. Climb over the rail from any side."}
+    - {near: AK7-AR13, text: "The blue blocks are walls of ice: they stop movement and sight."}
+
+secrets:
+  - {id: T1, at: X23, cells: [W23, X23, Y23, Z23], text: "Thin ice. A square of thin ice carries one Medium creature. It cracks aloud when a second creature, or one Large creature, enters it, and breaks at the start of the next turn unless they leave. A creature in a breaking square makes a DC 12 Dexterity save or falls into the water: restrained by the cold rim until it climbs out with a DC 12 Strength (Athletics) check; 1d6 cold damage at the start of each turn in the water. DC 12 Wisdom (Survival) tells thin ice from firm ice under the snow."}
+  - {id: T2, at: AN11, cells: [AM11, AN11, AO11], text: "Snow-covered crack in front of the lair: DC 14 Wisdom (Perception). The wyrmlings step over it; the first creature that walks in falls 10 ft (1d6 bludgeoning) and is wedged (DC 12 Strength (Athletics) to get out)."}
+  - {id: S1, at: H15, text: "The captain's cabin at the stern of the Patient Gull: the door is frozen shut (DC 15 Strength check, or fire). Inside: the log, whose last page says that the crew walked to the islet and did not come back; a chart of the lake with the firm ice marked (advantage on checks to notice T1); a chest with 140 gp and a potion of cold resistance."}
+  - {id: S2, at: Y14, text: "Under the bedroll in the beacon tower: an oilskin with a flint, a horn and one flask of lamp oil. Lighting the beacon (X14) brings four fishers from the camp in 10 minutes and drives the wolves off the islet."}
+
+encounters:
+  - {key: draugr, at: G15}
+  - {key: draugr, at: I16}
+  - {key: draugr, at: L14}
+  - {key: wolf, at: T13}
+  - {key: wolf, at: U17}
+  - {key: winter_wolf, at: AA13}
+  - {key: white_dragon_wyrmling, at: AO10}
+  - {key: white_dragon_wyrmling, at: AP11}
+  - {key: ice_mephit, at: AD15}
+  - {key: ice_mephit, at: AF8}
+  - {key: ice_fisher, at: AH30}
+party:
+  - {id: P, at: U33}
+encounter_text: >-
+  The ice fisher at the camp has lost two partners and pays 50 gp for news of them. The winter wolf and its two wolves
+  sleep on the islet and hunt along the staked trail: they drive prey toward the thin ice at X23 and keep off it
+  themselves. Three draugr, the crew of the Patient Gull, lie under the snow on the deck and rise when someone climbs the
+  rail or opens the cabin. Two white dragon wyrmlings lair behind the pressure ridge; they come out to the noise of
+  breaking ice, breathe once from the air and drag what they catch to the roost. The ice mephits watch the great lead
+  and freeze it over behind anyone who swims it.
+
+routes:
+  - {name: south edge to the ice, width: 2, kinds: [trail, sea_ice], from: U34, to: U28}
+  - {name: staked trail over firm ice to the north shore, width: 2, kinds: [trail, sea_ice, snow], from: U28, to: Z6}
+  - {name: north shore to the edge, width: 2, kinds: [trail], from: Z6, to: AC1}
+  - {name: camp path, width: 1, kinds: [trail], from: V31, to: AH30}
+  - {name: islet from the trail, width: 2, kinds: [snow, sea_ice, trail], from: R20, to: T11}
+  - {name: into the lair, width: 2, kinds: [snow, sea_ice], from: AO13, to: AO10}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/lake_frozen.yaml",
+#  "items": [
+#   {"id": "maps:lake_frozen", "name": "Frozen Lake Crossing", "kind": "map", "preview": "dnd-maps/previews/lake_frozen_player.png", "description": "A staked trail, a ship the ice never gave back, and cracks that follow you", "uses": {"detail:draugr": 3, "detail:ice_fisher": 1, "detail:ice_mephit": 2, "detail:white_dragon_wyrmling": 2, "detail:winter_wolf": 1, "detail:wolf": 2},
+#    "tags": {
+#     "environment": ["arctic", "water"]}}
+#  ]}
+# ///
