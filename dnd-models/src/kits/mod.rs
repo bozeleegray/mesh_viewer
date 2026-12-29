@@ -28,6 +28,7 @@ pub mod common;
 pub mod courtly;
 pub mod deepworks;
 pub mod desert;
+pub mod desert_folk;
 pub mod dino;
 pub mod dragon;
 pub mod dragon_heads;

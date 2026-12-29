@@ -411,11 +411,14 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
+| Dyer | `dyer` | npc | M | assigned |
 | Gladiator | `gladiator` | npc | M | srd |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Potter | `potter` | npc | M | assigned |
+| Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
@@ -2030,6 +2033,7 @@ Figures tagged `any` are listed once, at the end.
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Coachman | `coachman` | npc | M | assigned |
@@ -2045,6 +2049,7 @@ Figures tagged `any` are listed once, at the end.
 | Dressmaker | `dressmaker` | npc | M | assigned |
 | Drow Tutor | `drow_tutor` | npc | M | assigned |
 | Duergar Runesmith | `duergar_runesmith` | npc | M | assigned |
+| Dyer | `dyer` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
@@ -2093,6 +2098,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
+| Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Stablehand | `stablehand` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
