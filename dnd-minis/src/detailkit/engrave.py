@@ -507,6 +507,7 @@ HP = {
     "elephant": "HP 76",
     "giant_elk": "HP 42",
     "deer": "HP 4",
+    "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
     "giant_boar": "HP 42",
     "goat": "HP 4",
     "frog": "HP 1",
@@ -681,6 +682,7 @@ HP = {
     "jaguar_warrior": "HP 11 (Tribal Warrior)",
     "eagle_hunter": "HP 16 (Scout)",
     "camp_cook": "HP 4 (Commoner)",
+    "cat": "HP 2",
     "tiger": "HP 37", "butcher": "HP 4 (Commoner)", "saddler": "HP 4 (Commoner)", "butler": "HP 4 (Commoner)",
     "carpet_seller": "HP 4 (Commoner)", "owl": "HP 1", "elk": "HP 13", "raven": "HP 2",
     "water_carrier": "HP 4 (Commoner)", "polar_bear": "HP 42",

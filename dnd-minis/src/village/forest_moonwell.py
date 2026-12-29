@@ -10,6 +10,12 @@ flanking the open front), each with a crescent and a ring of dots cut into its i
 stepping-stone path runs in from the front edge to a kneeling stone; an offering bowl with fruit
 stands by the back stone; toadstools, moss tufts and (resin) leaf litter dress the plate.
 
+Detail pass (#2423): a badger on the rim rakes the moon's reflection out of the water, because he takes it
+for a cheese, and a mouse with a napkin round its neck holds out the bread. Across the pool a young wolf
+howls at the moon charm; the owl on the back stone presses its wings over its ears. The three at the pool
+have flat slabs on the rim stones. FDM leaves out the engraved lines (badger's mouth, wolf's eyes), the
+hollows of the ears and the feather pattern.
+
 One printed piece (solid scenery: figures stand on the plate and the rim stones). Leaf thickness and
 the moss and toadstool forms follow forest_small.py (#331, #317, #322). Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
