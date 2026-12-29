@@ -56,6 +56,7 @@ pub mod ghoul;
 pub mod gingerbread;
 pub mod gnoll;
 pub mod goblin;
+pub mod gothic;
 pub mod grick;
 pub mod griffon;
 pub mod horse;
