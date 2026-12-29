@@ -681,6 +681,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Weasel | `weasel` | monster | S | assigned |
 | Wendigo | `wendigo` | monster | M | repo |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
@@ -848,6 +849,7 @@ Figures tagged `any` are listed once, at the end.
 | Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Warhorse | `warhorse` | monster | L | repo |
+| Weasel | `weasel` | monster | S | assigned |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -993,6 +995,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Warhorse | `warhorse` | monster | L | repo |
+| Weasel | `weasel` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
@@ -2101,6 +2104,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
+| Weasel | `weasel` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |

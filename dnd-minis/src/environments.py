@@ -191,6 +191,7 @@ ENVIRONMENTS = {
     "giant_elk": ("assigned", ["forest", "grassland", "hills", "mountain"]),
     "deer": ("assigned", ["forest", "grassland"]),
     "badger": ("assigned", ["forest", "grassland", "hills"]),
+    "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "giant_boar": ("assigned", ["forest", "grassland", "hills"]),
     "goat": ("assigned", ["grassland", "hills", "mountain"]),
     "frog": ("assigned", ["forest", "jungle", "swamp", "water"]),
