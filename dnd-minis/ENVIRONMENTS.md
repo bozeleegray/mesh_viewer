@@ -709,6 +709,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Eagle | `eagle` | monster | S | srd |
+| Elephant | `elephant` | monster | L | assigned |
 | Elk | `elk` | monster | L | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
@@ -969,6 +970,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
+| Elephant | `elephant` | monster | L | assigned |
 | Ettercap | `ettercap` | monster | M | srd |
 | Flying Snake | `flying_snake` | monster | S | srd |
 | Ghost | `ghost` | monster | M | srd |
