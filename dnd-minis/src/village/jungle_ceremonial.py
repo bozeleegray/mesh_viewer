@@ -42,7 +42,10 @@ palace.open_view = (("roof",),)
 
 
 def skull_rack():
-    """Trophy Skull Rack (#126), 2x1, one piece (solid scenery): skull-frieze platform, timber rack, two standards."""
+    """Trophy Skull Rack (#126), 2x1, one piece (solid scenery): skull-frieze platform, timber rack, two standards.
+    Detail pass (#2446): a tomb robber hides in the place of a skull, his chin on the middle pole, teeth bared like his
+    neighbours; one hand is on the pole, the other on his sack. A coati in front holds up the skull he took out and compares
+    the two. A king vulture on the top beam looks down at him. Coins lead from the stair to the sack."""
     return rustmodel.pieces("jungle_skull_rack")
 
 
