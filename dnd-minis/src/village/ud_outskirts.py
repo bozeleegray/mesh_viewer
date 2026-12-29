@@ -20,7 +20,9 @@ prison_pits.open_view = (("grate_left", "grate_right"),)
 
 
 def crystal_garden():
-    """Crystal Garden (#119), 2x2. One piece of solid scenery; the main crystal is about 58 mm tall."""
+    """Crystal Garden (#119), 2x2. One piece of solid scenery; the main crystal is about 58 mm tall.
+    Detail pass (#2471): a goblin has licked a crystal and its tongue is stuck, a friend pulls it by the waist, and two
+    myconid sprouts watch from the bench. A sack of broken crystals and a pick lie on the flagstones."""
     return rustmodel.pieces("ud_crystal_garden")
 
 
