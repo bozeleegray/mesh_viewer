@@ -14,6 +14,11 @@ def barrels():
 
 # ------------------------------------------------------------------ crates
 def crates():
+    """Crate Stack (1x1): a dragon's egg was shipped in the top crate and has hatched on the way. The wyrmling looks out
+    with the lid still on its head, two small wings half folded, its claws hooked over the rim and its tail down the side.
+    The lower half of the eggshell lies on the crate next to it, a coil of rope on the small crate, and the crowbar that was
+    not needed leans against the stack. FDM builds have two claws to a paw instead of three, no nostrils, slit pupils or
+    nail heads. One piece."""
     return rustmodel.pieces("crates")
 
 
