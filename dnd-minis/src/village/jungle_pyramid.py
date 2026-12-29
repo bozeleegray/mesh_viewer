@@ -15,7 +15,10 @@ step_pyramid.open_view = (("sanctum",), ("upper", "sanctum"))
 
 
 def sun_altar():
-    """Sun Altar Platform (#122), 2x2. One piece: two steps, stairs front and back, sun disk altar, four braziers."""
+    """Sun Altar Platform (#122), 2x2. One piece: two steps, stairs front and back, sun disk altar, four braziers.
+    Detail pass (#2452): an eclipse that will take all day. A sloth hugs the sun disk and covers its face, its head turned
+    round, smiling. The high priest lies before the altar in terror, his feather crown on the floor. A novice lures the
+    sloth with a leafy branch; it chews the end and stays. A toucan helps itself from the offering bowl on the right."""
     return rustmodel.pieces("jungle_sun_altar")
 
 
