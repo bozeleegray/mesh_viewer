@@ -26,8 +26,8 @@ const PITCH: f64 = 46.0;
 const CORE: f64 = 1.6;
 /// The lips under a roof: length, thickness and room beside them. Nothing inside may stand proud of a wall above
 /// `LIP + 1.2` below its top.
-const LIP: f64 = 2.2;
-const LIP_T: f64 = 1.6;
+pub const LIP: f64 = 2.2;
+pub const LIP_T: f64 = 1.6;
 const LIP_GAP: f64 = 0.35;
 
 /// `m`, built upright on the origin, set down at (x, y, z) and turned by `ang` degrees.
@@ -206,7 +206,7 @@ impl Gap {
 
 /// Face-local wall of scrap timber, l long and z1 high, planked on both sides, with a log along it at each height of
 /// `rails`. Doors get posts and a lintel, slits a frame of boards.
-fn timber_face(cfg: &Cfg, l: f64, z1: f64, rng: &mut Rng, gaps: &[Gap], rails: &[f64]) -> Manifold {
+pub fn timber_face(cfg: &Cfg, l: f64, z1: f64, rng: &mut Rng, gaps: &[Gap], rails: &[f64]) -> Manifold {
     let e = l / 2.0;
     let inner = boards(cfg, [-e + T, e - T], [DEEP, z1 - LIP - 1.2], rng, [0.35, 0.7], false);
     let mut out = vec![

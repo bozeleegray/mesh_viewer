@@ -216,6 +216,7 @@ ENVIRONMENTS = {
     "crab": ("assigned", ["coast", "water"]),
     "piranha": ("assigned", ["jungle", "swamp", "water"]),
     "ape": ("assigned", ["forest", "jungle"]),
+    "hunter_shark": ("assigned", ["coast", "water"]),
     "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
     "venomous_snake": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp", "urban"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
