@@ -124,6 +124,7 @@ Figures tagged `any` are listed once, at the end.
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Modron Duodrone | `modron_duodrone` | monster | M | assigned |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Pentadrone | `modron_pentadrone` | monster | L | assigned |
 | Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Pegasus | `pegasus` | monster | L | srd |
@@ -1111,6 +1112,7 @@ Figures tagged `any` are listed once, at the end.
 | Mimic | `mimic` | monster | M | srd |
 | Modron Duodrone | `modron_duodrone` | monster | M | assigned |
 | Modron Monodrone | `modron_monodrone` | monster | M | assigned |
+| Modron Pentadrone | `modron_pentadrone` | monster | L | assigned |
 | Modron Quadrone | `modron_quadrone` | monster | M | assigned |
 | Modron Tridrone | `modron_tridrone` | monster | M | assigned |
 | Otyugh | `otyugh` | monster | L | srd |

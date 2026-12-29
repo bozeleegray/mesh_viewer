@@ -677,6 +677,7 @@ ENVIRONMENTS = {
     "modron_duodrone": ("assigned", ["astral-plane", "laboratory"]),
     "modron_tridrone": ("assigned", ["astral-plane", "laboratory"]),
     "modron_quadrone": ("assigned", ["astral-plane", "laboratory"]),
+    "modron_pentadrone": ("assigned", ["astral-plane", "laboratory"]),
     "copper_dragon_wyrmling": ("srd", ["hills", "mountain"]),
     "cu_sith": ("repo", ["feywild", "hills"]),
     "dobhar_chu": ("repo", ["water", "hills"]),
