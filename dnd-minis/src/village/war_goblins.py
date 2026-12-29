@@ -1,0 +1,57 @@
+"""Goblinoid War Camp (#189), batch 2: homes of the goblins and their mounts. Modeled in Rust on the set kit kits::war; the
+parts of this batch are in kits::war_goblin (dnd-models). The doors are made for Small figures: 20 to 22 mm high.
+
+`war_goblin_hovel`  - Goblin Hovel Cluster (#193, 2x2): three scrap huts round an alley, under stitched hides, an
+                      overturned boat, and a lean-to of planks and iron; a bridge of ropes and planks between two of the
+                      roofs, two heaps of junk and rats on a spit. Pieces: `base`, and `roof`, the hides of the back hut.
+`war_goblin_warren` - Goblin Warren Entrance (#194, 3x2): earth mound with two timbered tunnel mouths and a bolt-hole with
+                      a lid; in the den three beds, a coin heap, a chest and a fire; an alarm of pots and bones on a line.
+                      Pieces: `base`, and `top`, the upper part of the mound with a dead tree and a chimney.
+`war_wolf_pens`     - Wolf and Worg Pens (#195, 3x2): three pens with spiked gates, with a wolf at rest and one that
+                      howls, a rail with three goblin saddles, a feeding post and gnawed bones. Pieces: `base`, and
+                      `roof`, a lean-to of planks and scrap iron.
+
+Frame: front = -Y, z up. Units mm."""
+from detailkit import rustmodel
+
+
+def goblin_hovel():
+    return rustmodel.pieces("war_goblin_hovel")
+
+
+def goblin_warren():
+    return rustmodel.pieces("war_goblin_warren")
+
+
+def wolf_pens():
+    return rustmodel.pieces("war_wolf_pens")
+
+
+goblin_hovel.open_view = wolf_pens.open_view = (("roof",),)
+goblin_warren.open_view = (("top",),)
+
+
+WAR_GOBLINS = {
+    "war_goblin_hovel": ("Goblin Hovel Cluster", (2, 2), goblin_hovel),
+    "war_goblin_warren": ("Goblin Warren Entrance", (3, 2), goblin_warren),
+    "war_wolf_pens": ("Wolf and Worg Pens", (3, 2), wolf_pens),
+}
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/war_goblins.py",
+#  "items": [
+#   {"id": "village:war_goblin_hovel", "name": "Goblin Hovel Cluster", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "goblin_hovel",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_goblin_warren", "name": "Goblin Warren Entrance", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "goblin_warren",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}},
+#   {"id": "village:war_wolf_pens", "name": "Wolf and Worg Pens", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "wolf_pens",
+#    "tags": {
+#     "environment": ["hills"],
+#     "set": ["warcamp"]}}
+#  ]}
+# ///
