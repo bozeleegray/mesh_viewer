@@ -80,6 +80,7 @@ pub mod jungle;
 pub mod jungle_folk;
 pub mod kimono;
 pub mod kobold;
+pub mod lair;
 pub mod legends;
 pub mod limbs;
 pub mod linen;

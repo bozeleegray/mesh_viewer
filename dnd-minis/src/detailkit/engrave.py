@@ -222,7 +222,13 @@ HP = {
     "young_brass_dragon": "HP 110",
     "young_bronze_dragon": "HP 142",
     "young_copper_dragon": "HP 119",
+    "adult_copper_dragon": "HP 184",  # SRD 5.2
+    "ancient_copper_dragon": "HP 367",  # SRD 5.2
     "young_gold_dragon": "HP 178",
+    "adult_gold_dragon": "HP 243",  # SRD 5.2
+    "ancient_gold_dragon": "HP 546",  # SRD 5.2
+    "adult_green_dragon": "HP 207",  # SRD 5.2
+    "ancient_green_dragon": "HP 402",  # SRD 5.2
     "young_silver_dragon": "HP 168",
     "warhorse": "HP 19",
     "warhorse_skeleton": "HP 22",
