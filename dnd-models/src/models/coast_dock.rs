@@ -14,7 +14,7 @@ use crate::kits::place::Local;
 use crate::kits::village::{G, bx, rod, solid, union};
 use crate::kits::village_props::{deck, deck_h, ladder};
 use crate::rng::Rng;
-use crate::sdf::{Field, Op, add, sub};
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Half-width of the dock walkway.
@@ -83,13 +83,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ];
     let (t_deck, top) = deck(cfg, &rects, &mut rng, zp, &PILES);
     let zd = top - 0.1;
-    // FDM: a crate in place of the lobster pot, whose hoops and eyes sample thin at the 1.0 mm minimum
+    // FDM: a crate as high as the pot in place of the lobster pot, whose hoops and eyes sample thin at the 1.0 mm minimum
     let pot = if cfg.fdm {
-        crate_box(cfg, -3.0, -4.6, zd + 0.05, 5.0, 8.0)
+        crate_box(cfg, -3.0, -4.6, zd + 0.05, 5.8, 8.0)
     } else {
         lobster_pot(cfg, 8.0, 5.6, 5.0).rotate(0.0, 0.0, 8.0).translate(-3.0, -4.6, zd)
     };
-    let t_deck = union(&[t_deck, barrel(cfg, 5.0, -4.6, zd + 0.05, 2.2, 4.6), pot, coil(cfg, 4.2, 4.4, zd, 2.4, 2)]);
+    let rebel = sculpted(cfg, &lobster(cfg, v(-3.0, -4.6, zd + 4.95)));
+    let t_deck = union(&[t_deck, barrel(cfg, 5.0, -4.6, zd + 0.05, 2.2, 4.6), pot, coil(cfg, 4.2, 4.4, zd, 2.4, 2), rebel]);
     // corner (x = +G): exits west and south
     let mut rng = Rng::new(260);
     let corner = dock_base(cfg, &mut rng, &[[11.0, 4.0], [4.0, 11.0]], &[]);
@@ -102,9 +103,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let zd = top - 0.1;
     let corner_deck = union(&[
         corner_deck,
-        coil(cfg, -3.8, 4.0, zd, 3.2, 3),
+        coil(cfg, -9.0, 5.0, zd, 3.2, 3),
         crate_box(cfg, 4.2, 4.2, zd + 0.05, 5.0, -8.0),
         crate_box(cfg, 4.2, -3.2, zd + 0.05, 4.0, 14.0),
+        sculpted(cfg, &cat(cfg, v(4.2, 4.2, zd + 4.25), zd)),
     ]);
     Ok(Built {
         pieces: vec![
@@ -210,6 +212,94 @@ fn pelican(cfg: &Cfg, feet: V3) -> Vec<Op> {
         tip: v(0.8 * s, -2.7, -0.7),
         side: v(0.0, 1.0, 0.0),
     };
-    o.extend(crab(cfg, &on_bill, [1.2, -1.0], [hold(1.0), hold(-1.0)]));
+    o.extend(crab(cfg, &on_bill, [1.05, -1.0], [hold(1.0), hold(-1.0)]));
+    o
+}
+
+/// The lobster on top of its pot (a crate on FDM), reared up with both claws in the air. It lies along the pot.
+fn lobster(cfg: &Cfg, top: V3) -> Vec<Op> {
+    let k = Local::new(top, rot(0.0, 0.0, -82.0), 1.0);
+    let (leg, thin) = (cfg.r_haft(0.45), cfg.r_feature(0.35));
+    let mut o = vec![
+        // carapace with its spine, tail
+        add(k.cone([0.0, 0.6, 1.4], [0.0, -1.4, 3.8], 1.2, 0.95), 0.0),
+        add(k.cone([0.0, -1.6, 4.3], [0.0, -2.3, 5.3], 0.5, thin), 0.1),
+        add(k.vine(&[[0.0, 0.6, 1.3], [0.0, 1.8, 0.85], [0.0, 2.8, 0.7], [0.0, 3.5, 0.6]], &[1.15, 1.1, 1.0, 0.8]), 0.1),
+        // tail fan
+        add(k.ell([0.0, 4.0, 0.5], [0.6, 0.95, 0.5]), 0.08),
+    ];
+    if !cfg.fdm {
+        // joints of the tail, and the seam between head and back
+        for (y, z, r) in [(1.2, 1.05, 1.2), (2.0, 0.8, 1.14), (2.8, 0.7, 1.03)] {
+            o.push(sub(Ring(k.p(0.0, y, z), k.dir(0.0, 1.0, -0.25), r, 0.15), 0.04));
+        }
+        o.push(sub(Ring(k.p(0.0, -0.45, 2.65), k.dir(0.0, -2.0, 2.4), 1.12, 0.15), 0.04));
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([0.85 * s, 3.8, 0.5], [0.55, 1.0, 0.5], rot(0.0, 0.0, -35.0 * s)), 0.05));
+        o.push(add(k.sphere([0.7 * s, -1.95, 4.2], cfg.pick(0.4, 0.5)), 0.03));
+        // antennae, swept back
+        o.push(add(k.vine(&[[0.4 * s, -1.8, 4.4], [1.1 * s, -1.4, 6.0], [1.5 * s, 0.4, 7.2]], &[leg]), 0.06));
+        for (y0, z0, y1) in [(-0.7, 2.5, -1.5), (0.0, 1.8, 0.0), (0.7, 1.3, 1.5)] {
+            o.push(add(k.vine(&[[0.8 * s, y0, z0], [2.0 * s, 0.5 * (y0 + y1), z0], [1.9 * s, y1, -0.6]], &[leg]), 0.08));
+        }
+        // one claw higher than the other
+        let up = 0.35 * s;
+        let palm = v(2.5 * s, -2.2, 5.6 + up);
+        o.push(add(k.vine(&[[0.7 * s, -1.3, 3.3], [2.1 * s, -1.9, 4.0], palm.0], &[0.5, 0.5, 0.55]), 0.1));
+        o.extend(pincer(cfg, &k, palm, v(2.7 * s, -2.5, 9.0 + up), v(1.0, 0.0, 0.0), 1.3));
+    }
+    o
+}
+
+/// The cat on the crate, back arched and hair on end, looks round at its tail: the crab on the deck (height `deck`) has it.
+fn cat(cfg: &Cfg, feet: V3, deck: f64) -> Vec<Op> {
+    let turn = rot(0.0, 0.0, 115.0);
+    let k = Local::new(feet, turn, 1.0);
+    let mut o = vec![
+        add(
+            k.vine(
+                &[[0.0, -1.7, 3.4], [0.0, -0.9, 4.4], [0.0, 0.2, 4.8], [0.0, 1.1, 4.4], [0.0, 1.7, 3.4]],
+                &[1.15, 1.2, 1.15, 1.2, 1.15],
+            ),
+            0.0,
+        ),
+        add(k.cone([0.0, -1.9, 3.9], [-0.6, -2.5, 5.2], 1.0, 0.9), 0.3),
+        // the tail, as thick as a bottle brush, down the side of the crate
+        add(
+            k.vine(
+                &[[0.0, 2.1, 3.6], [0.0, 3.6, 3.7], [0.0, 4.5, 1.8], [0.0, 4.55, -0.7], [0.0, 5.4, -2.7]],
+                &[0.7, 0.85, 1.05, 1.0, 0.6],
+            ),
+            0.2,
+        ),
+    ];
+    // hair on end along the back
+    for (y, z, dy) in [(-1.6, 5.0, -0.5), (-0.5, 5.75, -0.2), (0.6, 5.7, 0.2), (1.7, 4.9, 0.55)] {
+        o.push(add(k.cone([0.0, y, z - 0.4], [0.0, y + dy, z + 0.9], 0.6, cfg.r_feature(0.32)), 0.08));
+    }
+    for s in [-1.0, 1.0] {
+        // on tiptoe
+        for (y, hip) in [(-1.6, 0.75), (1.6, 0.95)] {
+            o.push(add(k.cone([0.95 * s, y, 0.4], [0.7 * s, y * 0.95, 3.2], 0.5, hip), 0.15));
+            o.push(add(k.ell([0.95 * s, y - 0.25, 0.25], [0.6, 0.85, 0.5]), 0.1));
+        }
+    }
+    let h = Local::new(k.p(-0.7, -2.6, 5.9), turn * rot(0.0, 0.0, -120.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.4, 1.25, 1.2]), 0.2));
+    o.push(add(h.ell([0.0, -1.0, -0.35], [0.75, 0.6, 0.6]), 0.15));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([0.8 * s, 0.1, 0.7], [1.25 * s, 0.25, 2.0], 0.6, cfg.r_feature(0.32)), 0.08));
+        o.push(add(h.sphere([0.62 * s, -0.95, 0.35], cfg.pick(0.38, 0.48)), 0.02));
+    }
+    // the yowl
+    o.push(sub(h.ell([0.0, -1.6, -0.45], [0.38, 0.45, 0.35]), 0.04));
+    let mut on_deck = k.p(0.0, 8.2, 0.0);
+    on_deck.0[2] = deck;
+    let k = Local::new(on_deck, turn, 1.0);
+    // the left pincer round the tip of the tail, the right one ready for more
+    let holds = Arm { elbow: v(1.9, -1.6, 1.6), palm: v(1.2, -2.2, 1.7), tip: v(-0.7, -3.2, 1.7), side: v(0.47, -0.88, 0.0) };
+    let ready = Arm { elbow: v(-2.2, -1.2, 1.9), palm: v(-2.4, -1.6, 2.9), tip: v(-2.2, -2.1, 4.9), side: v(1.0, 0.0, 0.0) };
+    o.extend(crab(cfg, &k, [2.8, 0.35], [holds, ready]));
     o
 }
