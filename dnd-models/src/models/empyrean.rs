@@ -151,7 +151,7 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
         o.push(add(Ring(l.at(V3(q)), (l.r * d + rng.normal3(0.0, 0.2)).unit(), r * S, cfg.pick(0.34, 0.5)), 0.08));
     }
     for s in [-1.0, 1.0] {
-        o.push(add(l.tube(&[[s * 0.25, -2.05, 0.6], [s * 0.8, -2.02, 0.82], [s * 1.35, -1.6, 0.62]], &[0.3, 0.36, 0.24]), 0.1));
+        o.push(add(l.tube(&[[s * 0.25, -1.93, 0.6], [s * 0.8, -1.88, 0.82], [s * 1.35, -1.48, 0.62]], &[0.3, 0.36, 0.24]), 0.1));
         // wreath: a twig, and leaves in pairs toward the brow
         let twig: Vec<[f64; 3]> = (0..=12).map(|i| { let a = f64::to_radians(15.0 * f64::from(i)); [s * 1.95 * a.sin(), 0.45 - 2.0 * a.cos(), 1.35 - 0.1 * a] }).collect();
         o.push(add(l.tube(&twig, &[0.55]), 0.06));

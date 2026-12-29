@@ -3,7 +3,7 @@
 //! the same stance.
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::animal_lord::band;
-use crate::kits::folk::{at, boulder, curve, shoe, Gown, Local, Mouth, H};
+use crate::kits::folk::{at, boulder, curve, plait, shoe, Gown, Local, Mouth, H};
 use crate::kits::gith;
 use crate::kits::legends::floor;
 use crate::kits::pose::{self, Joints, Pose, Sides};
@@ -95,7 +95,9 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let mut o = gith::head(cfg, &l, Mouth::Shut, (-0.04, 0.0), false);
     let a = l.p(0.0, 1.7, 1.5);
     o.push(add(Sphere(a, 0.62), 0.2));
-    o.extend(crate::kits::folk::plait(cfg, &[a, a + v(1.0, 1.5, 0.3), a + v(2.8, 2.6, -1.0), a + v(4.4, 3.0, -3.2)], UP, 0.72));
+    let braid = [a, a + v(1.0, 1.5, 0.3), a + v(2.8, 2.6, -1.0), a + v(4.4, 3.0, -3.2)];
+    o.push(add(gith::cord(cfg, &braid, 0.42), 0.05)); // holds the lobes together
+    o.extend(plait(cfg, &braid, UP, 0.72));
     o
 }
 

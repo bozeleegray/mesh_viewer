@@ -124,7 +124,9 @@ fn head(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     // the braid floats, too
     let a = l.p(0.0, 1.7, 1.5);
     o.push(add(Sphere(a, 0.65), 0.2));
-    o.extend(plait(cfg, &[a, a + v(-0.6, 1.5, 0.7), a + v(0.2, 2.9, 2.2), a + v(-0.8, 3.3, 4.6)], v(1.0, 0.0, 0.0), 0.74));
+    let braid = [a, a + v(-0.6, 1.5, 0.7), a + v(0.2, 2.9, 2.2), a + v(-0.8, 3.3, 4.6)];
+    o.push(add(gith::cord(cfg, &braid, 0.42), 0.05));
+    o.extend(plait(cfg, &braid, v(1.0, 0.0, 0.0), 0.74));
     // two fingers point at the temple
     let h = j.hand[-1.0];
     let to = (l.p(-1.75, -0.5, 0.75) - h).unit();
