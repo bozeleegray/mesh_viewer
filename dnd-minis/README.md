@@ -1427,6 +1427,7 @@ python build_detail.py                 # Green Ooze, Giant Spider, Wolf, Dire Wo
 python build_detail.py wolf --fdm      # any key; --quality draft|print, --fdm, --no-render
 python build_village.py                # 8 buildings + 12 props   -> ../stl/village/, ../previews/village/
 python build_village.py tavern --fdm   # any key; --quality draft|print, --fdm, --no-render
+python build_village.py haystack       # Haystack (detail pass #2336, modeled in Rust): one piece, src/village/props.py
 python build_village.py rustic_farmhouse  # Rustic Town set (#146), src/village/rustic.py
 python build_village.py rustic_barn       # Timber Barn (#148): walls, loft and roof pieces
 python build_village.py rustic_watermill  # Watermill (#150): walls, upper, roof and wheel; also writes a roof-off interior sheet
@@ -2218,6 +2219,7 @@ rod still gives short rays in every direction.
 | Forge lean-to roof | As placed, resting on the eave edge with a brim, or tilted on resin | The underside is 45 degrees. The rail behind the front beam stops the roof from sliding. |
 | Watchtower platform | As placed, standing on the lip | None: the corbel band is 45 degrees. The spear rack rails bridge 11 mm between its posts; the brazier bowl flares at 45 degrees on its legs. |
 | Well, market stall | As built | Both are single pieces: their roof and canopy slopes are 45 degrees and print without supports. The hanging bucket is on the rim, so the well needs no support. |
+| Haystack (`haystack`, #2336) | As built: plate down | Light supports under the goblin's chin, elbows and left hand, the hen's breast, wing and tail, the hanging stones, the ends of the rake's head and the end of the fork's handle. The hay itself needs none; the courses of its cap stick out 0.6 mm. |
 | Rustic Farmhouse walls (`rustic_farmhouse`, #147) | As built: floor plate down | No supports on resin. The chimney stack's shoulder rises at about 67 degrees and its cap and drip course stick out 0.6-0.8 mm. The split-door ledge and the propped manure-door flap stick out under 1 mm. The lintel over the cross-passage bridges 13 mm. On FDM, put one support under the chimney cap's outer edge. |
 | Rustic Farmhouse roof | As placed, standing on the locating lip | None: the thatch slopes are 50 degrees. A slot in the roof's west overhang fits around the chimney stack with 0.3 mm clearance per side, so the roof lifts straight up. |
 | Timber Barn walls (`rustic_barn`, #148) | As built: floor plate down | Resin: put light supports under the summer beam and its knee braces (spans of about 13-20 mm between the walls and posts), under the ladder rungs and under the manger lip. The 45-degree loft corbels, the battens and the open door leaves need none. FDM: also support the lintels over the cart door and the hayloft door. |
