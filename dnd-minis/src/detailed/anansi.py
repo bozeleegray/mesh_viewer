@@ -25,7 +25,7 @@ TAGS = {"category": "monster",
         "weapons": ["webs", "wits"],
         "gear": ["pot of wisdom", "cap", "shoulder cloth"],
         "armor": "none",
-        "features": ["eight limbs", "human face", "string figure", "web relief", "Ntikuma"],
+        "features": ["eight limbs", "human face", "string figure", "web relief", "small spider son"],
         "pose": "seated on a pot, a string figure between two hands, one finger raised"}
 INFO = {}
 
@@ -47,7 +47,7 @@ def measure_height(m):
 #     "armor": ["none"],
 #     "creature_type": ["fey"],
 #     "environment": ["forest", "jungle", "urban"],
-#     "features": ["eight limbs", "human face", "ntikuma", "string figure", "web relief"],
+#     "features": ["eight limbs", "human face", "small spider son", "string figure", "web relief"],
 #     "gear": ["cap", "pot of wisdom", "shoulder cloth"],
 #     "origin": ["african"],
 #     "pose": ["seated on a pot, a string figure between two hands, one finger raised"],

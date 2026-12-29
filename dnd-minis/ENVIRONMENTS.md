@@ -266,6 +266,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hunter Shark | `hunter_shark` | monster | L | assigned |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
@@ -2316,6 +2317,7 @@ Figures tagged `any` are listed once, at the end.
 | Grindylow | `grindylow` | monster | S | repo |
 | Hippocampus | `hippocampus` | monster | L | repo |
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
+| Hunter Shark | `hunter_shark` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
