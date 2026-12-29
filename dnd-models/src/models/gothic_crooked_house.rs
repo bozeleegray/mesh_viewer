@@ -6,15 +6,14 @@
 use crate::geom::v;
 use crate::kits::capital::{bed, bookcase, chest, hearth, stool, table};
 use crate::kits::gothic::{
-    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, gate, shut_shutters, shutter, stair,
+    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, floor_joints, floor_lip, gate, shut_shutters, shutter, stair,
     stone_skin, storey, timber_skin, wet_plate, window,
 };
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin_props::{barrel, wooden_crate};
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, T, bx, cone, cyl, diff, prism, sphere, union};
+use crate::kits::village::{G, bx, cone, cyl, diff, prism, sphere, union};
 use crate::kits::village_props::ladder;
-use crate::kits::village_walls::{floorboards, lip_frame};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -41,8 +40,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         bx(HATCH1[0] - 0.5, 14.0, HATCH1[2] - 0.5, 19.0, Z1 - 5.0, Z1 + 1.0), // stair
         bx(-12.0, -2.0, 13.6, 19.0, Z1 - 5.0, Z1 + 1.0),                     // chimney breast
     ];
-    let first = &lean1.of(&first(cfg, rng)) + &lip(R0, Z1, &keep1);
-    let second = &lean2.of(&second(cfg, rng)) + &lean1.of(&lip(R1, Z2, &[]));
+    let first = &lean1.of(&first(cfg, rng)) + &floor_lip(R0, Z1, &keep1);
+    let second = &lean2.of(&second(cfg, rng)) + &lean1.of(&floor_lip(R1, Z2, &[]));
     let roof = Roof {
         r: R2,
         z: Z3,
@@ -56,17 +55,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     .build(cfg, rng);
     filled(vec![("ground", ground(cfg, rng)), ("first", first), ("second", second), ("roof", lean2.of(&roof))])
-}
-
-/// Locating lip under the floor at z inside the walls r of the floor below, without the solids `keep`.
-fn lip(r: [f64; 4], z: f64, keep: &[Manifold]) -> Manifold {
-    let m = lip_frame(r[1] - r[0], r[3] - r[2], z + 0.5, 3.5, T, 1.6, 0.0);
-    diff(&m.translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0), keep)
-}
-
-/// Boards of the floor at z between the walls r.
-fn boards(cfg: &Cfg, r: [f64; 4], z: f64) -> Manifold {
-    floorboards(r[1] - r[0], r[3] - r[2], z, T, cfg.pick(2.8, 3.6)).translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0)
 }
 
 fn ground(cfg: &Cfg, rng: &mut Rng) -> Manifold {
@@ -170,7 +158,7 @@ fn first(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let rail = &bx(hx0 - 1.5, hx0, hy0 - 0.4, hy1, zf - 0.4, zf + 7.0)
         - &union(&[2.6, 5.2, 7.8, 10.4, 13.0].map(|y| bx(hx0 - 2.5, hx0 - 1.2, y - g, y + g, zf + 0.8, zf + 5.8)));
     let parts = vec![
-        diff(&shell, &[boards(cfg, R1, zf), bx(HATCH1[0], HATCH1[1], hy0, hy1, Z1 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R1, zf), bx(HATCH1[0], HATCH1[1], hy0, hy1, Z1 - 1.0, zf + 1.0)]),
         // one shutter hangs by its last hinge, one has lost its partner
         on(shutter(cfg, &front[0], -1.0, 0.0), "front"),
         on(shutter(cfg, &front[0], 1.0, 13.0), "front"),
@@ -206,7 +194,7 @@ fn second(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let [hx0, hx1, hy0, hy1] = HATCH2;
     let c = |x: f64| x + XC;
     union(&[
-        diff(&shell, &[boards(cfg, R2, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
+        diff(&shell, &[floor_joints(cfg, R2, zf), bx(hx0, hx1, hy0, hy1, Z2 - 1.0, zf + 1.0)]),
         // coaming of the hatch
         &bx(hx0 - 0.9, hx1 + 0.9, hy0 - 0.9, hy1 + 0.9, zf - 0.4, zf + 0.8) - &bx(hx0, hx1, hy0, hy1, zf - 1.0, zf + 2.0),
         on(shut_shutters(cfg, &front[0]), "front"),
