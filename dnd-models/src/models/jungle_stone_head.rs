@@ -1,13 +1,16 @@
 //! Colossal Stone Head (#140), 1x1, one piece of solid scenery: a carved head tilted back and to one side, sunk
 //! to the chin in heaped soil with a clear soil line, cracked, mossy and overgrown, with offering bowls on a low
-//! stone ledge before the chin.
+//! stone ledge before the chin. A monkey with a bowl for a cap has its arm up the nose, a macaw sits where a plume has
+//! broken off, and an agouti eats the fruit out of the bowl.
 use crate::geom::{M3, V3, rot, v};
 use crate::kits::jungle::{Surface, bloom, jungle_plate, litter, moss, tuft, vine};
+use crate::kits::limbs::FlatCone;
+use crate::kits::place;
 use crate::kits::underdark::{Area, PH, ball, filled, lathe, rock};
-use crate::kits::village::{bx, union};
+use crate::kits::village::{bx, solid, union};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Func, Local, Op, Prim, add, sub};
+use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Local, Op, Prim, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -49,20 +52,30 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         .flatten()
         .collect::<Vec<_>>();
     // level ground under the ledge
-    let fl = [Area::Rect([lc[0] - 6.0, lc[0] + 6.0, lc[1] - 3.0, lc[1] + 2.0])];
+    let fl = [
+        Area::Rect([lc[0] - 6.0, lc[0] + 6.0, lc[1] - 3.0, lc[1] + 2.0]),
+        Area::Rect([AGOUTI[0] - 2.4, AGOUTI[0] + 2.4, AGOUTI[1] - 2.4, AGOUTI[1] + 2.4]),
+    ];
     let m = jungle_plate(cfg, 1.0, 1.0, seed, &fl, ops, 0.8, 0.2, &[], 0.22);
     let sf = Surface::new(&m);
     let mut ov = Vec::new();
     // offering bowls and flowers on the ledge
     let zt = lc[2] + 0.8;
-    for V3([u, r, hb]) in [v(-2.9, 1.45, cfg.pick(1.2, 1.4)), v(0.0, 1.7, cfg.pick(1.4, 1.6)), v(2.9, 1.4, cfg.pick(1.1, 1.35))] {
+    // the left bowl is on the monkey's head
+    for V3([u, r, hb]) in [v(0.0, 1.7, cfg.pick(1.4, 1.6)), v(2.9, 1.4, cfg.pick(1.1, 1.35))] {
         let V3([x, y, _]) = lc + ry * v(u, -0.2, 0.0);
         ov.push(offering_bowl(cfg, x, y, zt - 0.1, r, hb, &mut rng));
     }
-    for u in [-1.45, 1.45] {
-        let V3([x, y, _]) = lc + ry * v(u, 0.9, 0.0);
-        ov.push(bloom(cfg, v(x, y, zt + 0.2), v(0.0, -0.3, 1.0), 1.3));
-    }
+    let V3([x, y, _]) = lc + ry * v(1.45, 0.9, 0.0);
+    ov.push(bloom(cfg, v(x, y, zt + 0.2), v(0.0, -0.3, 1.0), 1.3));
+    let V3([x, y, _]) = lc + ry * v(-2.4, 0.25, 0.0);
+    let k = place::Local::new(v(x, y, zt), rot(0.0, 0.0, MONKEY_YAW), 1.0);
+    ov.push(solid(Field::from_ops(&monkey(cfg, &k, &l), cfg.vox(0.08), 0.5)));
+    ov.push(bowl_cap(cfg, &k, &mut rng));
+    ov.push(solid(Field::from_ops(&macaw(cfg, &l), cfg.vox(0.08), 0.5)));
+    ov.push(solid(Field::from_ops(&agouti(cfg), cfg.vox(0.08), 0.5)));
+    // the next fruit
+    ov.push(ball(cfg, 6.5, -11.4, PH + 0.35, cfg.pick(0.6, 0.7), [1.0, 1.0, 1.0], 14));
     // moss on the crown and the band top, creeping up from the soil on the buried side; creepers up the left flap,
     // over the cap and up the right cheek
     ov.push(moss(
@@ -104,7 +117,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ov.push(litter(
         cfg,
         &sf,
-        &[[-11.5, 11.5, -11.5, -9.0], [-11.5, -8.0, -9.0, 11.5], [8.0, 11.5, -9.0, 11.5]],
+        &[[-11.5, 5.5, -11.5, -9.0], [-11.5, -8.0, -9.0, 11.5], [8.0, 11.5, -6.5, 11.5]],
         cfg.choose(12, 8),
         &mut rng,
         [2.6, 3.8],
@@ -122,6 +135,175 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ]);
     }
     filled(vec![("head", &union(&[vec![m], ov].concat()) ^ &bx(-h, h, -h, h, 0.0, 200.0))])
+}
+
+/// Where the agouti sits.
+const AGOUTI: [f64; 2] = [9.0, -9.5];
+/// Turn of the monkey about Z.
+const MONKEY_YAW: f64 = -10.0;
+/// Head of the monkey in its frame: center, turn. The bowl sits on it.
+const MONKEY_HEAD: [f64; 3] = [0.0, -0.25, 5.4];
+const MONKEY_LOOK: [f64; 3] = [-22.0, 0.0, 8.0];
+
+/// The monkey in the frame k, standing on the ledge: the left arm is up the nostril of the head l, the right hand lies on
+/// the belly, and it looks up at the sky with pursed lips.
+fn monkey(cfg: &Cfg, k: &place::Local, l: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.25, 2.0], [0.85, 0.75, 0.8]), 0.0),
+        add(k.cone([0.0, 0.25, 2.1], [0.0, 0.0, 4.0], 0.78, 0.8), 0.2),
+        add(k.ell([0.0, -0.35, 2.7], [0.68, 0.6, 0.85]), 0.25),
+        add(k.cone([-0.6, 0.0, 4.05], [0.6, 0.0, 4.05], 0.5, 0.5), 0.25),
+    ];
+    let toe = cfg.pick(0.28, 0.42);
+    for s in [-1.0, 1.0] {
+        // legs bent at the knee, long feet
+        o.push(add(k.cone([0.5 * s, 0.1, 1.8], [0.92 * s, -0.5, 1.1], 0.52, 0.42), 0.15));
+        o.push(add(k.cone([0.92 * s, -0.5, 1.1], [0.72 * s, 0.15, 0.3], 0.42, 0.35), 0.06));
+        o.push(add(k.cone([0.72 * s, 0.15, 0.25], [0.84 * s, -0.85, 0.2], 0.36, toe), 0.08));
+    }
+    // left arm: elbow out, the hand from below into the nostril
+    let shoulder = k.p(0.72, 0.0, 4.1);
+    let (wrist, hand) = (l.p(v(-0.85, -9.35, 5.0)), l.p(v(-0.8, -8.5, 6.45)));
+    let elbow = (shoulder + wrist) / 2.0 + v(0.0, -0.25, -0.75);
+    let ra = cfg.pick(0.36, 0.5);
+    o.push(add(Cone(shoulder, elbow, 0.46, ra), 0.15));
+    o.push(add(Cone(elbow, wrist, ra + 0.02, ra), 0.04));
+    o.push(add(Cone(wrist, hand, ra, ra), 0.04));
+    // right arm
+    o.push(add(k.cone([-0.72, 0.0, 4.1], [-1.45, -0.1, 3.0], 0.46, ra), 0.15));
+    o.push(add(k.cone([-1.45, -0.1, 3.0], [-0.5, -0.9, 2.85], ra, ra), 0.04));
+    // tail along the ledge, its end curled up
+    let rt = cfg.pick(0.38, 0.52);
+    let tail = [[0.0, 0.7, 1.7], [-0.9, 1.1, 0.8], [-1.8, 0.7, 0.35], [-2.3, -0.2, 0.7], [-2.4, -1.0, 1.6], [-1.9, -1.3, 2.3]];
+    o.push(add(k.vine(&tail, &[rt + 0.08, rt, rt, rt, rt, rt]), 0.1));
+
+    let h = monkey_head(k);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.0, 1.0, 0.95]), 0.15));
+    o.push(add(h.ell([0.0, -0.8, -0.32], [0.56, 0.52, 0.42]), 0.1)); // muzzle
+    o.push(add(h.sphere([0.0, -1.27, -0.4], cfg.pick(0.27, 0.36)), 0.05)); // lips
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.05 * s, 0.05, -0.1], [0.36, cfg.pick(0.3, 0.42), 0.44]), 0.05)); // ear
+        o.push(add(h.sphere([0.38 * s, -0.85, 0.16], cfg.pick(0.29, 0.36)), 0.03)); // eye
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.38 * s, -1.12, 0.27], 0.12), 0.02));
+            o.push(sub(h.sphere([1.12 * s, -0.24, -0.1], 0.16), 0.03));
+        }
+    }
+    if !cfg.fdm {
+        o.push(sub(h.sphere([0.0, -1.55, -0.42], 0.13), 0.02));
+    }
+    o
+}
+
+fn monkey_head(k: &place::Local) -> place::Local {
+    let [x, y, z] = MONKEY_HEAD;
+    let [a, b, c] = MONKEY_LOOK;
+    place::Local::new(k.p(x, y, z), k.r * rot(a, b, c), 1.0)
+}
+
+/// The third offering bowl upside down on the monkey's head, a flower at the front like the medallion of the stone cap.
+fn bowl_cap(cfg: &Cfg, k: &place::Local, rng: &mut Rng) -> Manifold {
+    let (r, hb) = (1.45, cfg.pick(1.2, 1.4));
+    let h = monkey_head(k);
+    let rim = 0.42;
+    let [a, b, c] = MONKEY_LOOK;
+    let bowl = offering_bowl(cfg, 0.0, 0.0, 0.0, r, hb, rng)
+        .rotate(180.0, 0.0, 0.0)
+        .translate(0.0, 0.0, rim + hb)
+        .rotate(a, b, c + MONKEY_YAW)
+        .translate(h.c[0], h.c[1], h.c[2]);
+    let flower = bloom(cfg, h.p(0.0, -r + 0.15, rim + 0.5 * hb), h.dir(0.0, -1.0, 0.1), cfg.pick(0.95, 1.2));
+    union(&[bowl, flower])
+}
+
+/// The macaw on the stump of the outer left plume of the head l. It leans the way the plume did, the tail along the cap.
+fn macaw(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let turn = l.r * rot(-14.0, -40.0, 0.0);
+    // against the next plume, so that no slit stays between them
+    let k = place::Local::new(l.p(v(-1.6, -0.2, 17.6)) + turn * v(0.55, 0.0, 0.0), turn, 1.0);
+    // the tail lies on the cap, back and to the left
+    let (root, tip) = (k.p(-0.9, 0.6, 3.0), l.p(v(-6.6, 3.2, 16.4)));
+    let out = l.r * v(-0.75, 0.3, 0.6);
+    let mut o = vec![
+        add(k.ell_r([-0.8, -0.1, 4.2], [1.05, 1.05, 1.9], rot(0.0, -5.0, 0.0)), 0.0),
+        add(k.cone([-0.9, -0.2, 5.0], [-1.1, -0.45, 6.3], 0.85, 0.75), 0.25),
+        // tail
+        add(
+            FlatCone::new(root, tip, 0.75, cfg.pick(0.5, 0.6), cfg.pick(0.75, 1.1), (tip - root).cross(out)),
+            0.15,
+        ),
+    ];
+    let toe = cfg.pick(0.3, 0.45);
+    for s in [-1.0, 1.0] {
+        let x = -0.55 + 0.5 * s;
+        o.push(add(k.ell_r([-0.8 + 0.9 * s, 0.25, 3.9], [0.42, 0.85, 1.75], rot(10.0, 0.0, 0.0)), 0.08)); // folded wing
+        o.push(add(k.cone([x, -0.2, 3.0], [x, -0.3, 2.0], 0.45, 0.38), 0.12)); // leg
+        for d in cfg.choose(vec![-0.24, 0.24], vec![0.0]) {
+            o.push(add(k.cone([x, -0.3, 2.2], [x + d, -1.1, 1.9], toe, toe), 0.04));
+        }
+        if !cfg.fdm {
+            for (y, z) in [(-0.05, 3.7), (0.4, 3.3), (0.85, 3.0)] {
+                o.push(sub(k.cone([-0.8 + 1.33 * s, y, z + 0.7], [-0.8 + 1.2 * s, y + 0.25, z - 0.7], 0.13, 0.1), 0.03));
+            }
+        }
+    }
+
+    // head upright, turned to the left
+    let h = place::Local::new(k.p(-1.15, -0.5, 6.5), rot(0.0, 0.0, -35.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [0.82, 0.95, 0.85]), 0.15));
+    o.push(add(h.cone([0.0, -0.65, 0.1], [0.0, -1.35, -0.1], 0.52, 0.42), 0.06));
+    o.push(add(h.cone([0.0, -1.35, -0.1], [0.0, -1.5, -0.75], 0.42, cfg.pick(0.25, 0.45)), 0.05)); // hook
+    o.push(add(h.ell([0.0, -0.85, -0.5], [0.36, 0.42, 0.32]), 0.05)); // lower beak
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.6 * s, -0.42, 0.25], cfg.pick(0.3, 0.38)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.87 * s, -0.55, 0.27], 0.12), 0.02));
+            // lines across the bare cheek
+            for z in [-0.1, -0.35] {
+                o.push(sub(h.cone([0.68 * s, -0.55, z], [0.82 * s, -0.05, z - 0.05], 0.07, 0.07), 0.02));
+            }
+        }
+    }
+    o
+}
+
+/// The agouti at the front right, up on its haunches, gnawing at a fruit held in both paws.
+fn agouti(cfg: &Cfg) -> Vec<Op> {
+    let k = place::Local::new(v(AGOUTI[0], AGOUTI[1], PH - 0.1), rot(0.0, 0.0, -30.0), 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.6, 1.4], [1.2, 1.35, 1.4]), 0.0),
+        add(k.cone([0.0, 0.4, 1.8], [0.0, -0.5, 3.3], 1.1, 0.75), 0.3),
+        add(k.cone([0.0, 1.7, 1.3], [0.0, 2.15, 1.1], cfg.pick(0.38, 0.5), cfg.pick(0.32, 0.5)), 0.1), // stub of a tail
+    ];
+    let toe = cfg.pick(0.3, 0.42);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([0.9 * s, 0.1, 1.1], [0.5, 1.05, 1.0]), 0.15)); // haunch
+        o.push(add(k.cone([0.85 * s, 0.2, 0.3], [0.9 * s, -1.25, 0.3], 0.38, toe), 0.08));
+        o.push(add(k.cone([0.5 * s, -0.6, 3.0], [0.75 * s, -1.2, 2.3], 0.42, 0.34), 0.12));
+        o.push(add(k.cone([0.75 * s, -1.2, 2.3], [0.42 * s, -1.8, 2.75], 0.34, toe), 0.04));
+    }
+    let fruit = cfg.pick(0.62, 0.7);
+    o.push(add(k.sphere([0.0, -2.0, 2.9], fruit), 0.02));
+
+    let h = place::Local::new(k.p(0.0, -1.0, 4.2), rot(0.0, 0.0, -30.0) * rot(14.0, 0.0, 0.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [0.72, 0.9, 0.7]), 0.2));
+    o.push(add(h.cone([0.0, -0.5, -0.08], [0.0, -1.3, -0.2], 0.52, 0.36), 0.1));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([0.48 * s, 0.3, 0.62], [0.32, cfg.pick(0.3, 0.42), 0.4]), 0.05));
+        o.push(add(h.sphere([0.5 * s, -0.4, 0.25], cfg.pick(0.28, 0.36)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.72 * s, -0.54, 0.28], 0.12), 0.02));
+            o.push(sub(h.sphere([0.14 * s, -1.66, -0.12], 0.09), 0.01)); // nostril
+            o.push(sub(h.sphere([0.52 * s, 0.05, 0.72], 0.15), 0.03));
+        }
+    }
+    // coarse hair on the rump
+    if !cfg.fdm {
+        for (x, y) in [(-0.7, 1.2), (-0.25, 1.45), (0.25, 1.45), (0.7, 1.2)] {
+            o.push(sub(k.cone([x, y - 0.45, 2.75], [1.2 * x, y + 0.55, 1.7], 0.1, 0.08), 0.03));
+        }
+    }
+    o
 }
 
 /// SDF ops: a crack along surface hits H [(point, normal), ...]: a groove whose width wanders, with a narrower
