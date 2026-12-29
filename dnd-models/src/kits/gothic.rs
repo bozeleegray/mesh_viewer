@@ -9,7 +9,7 @@ use crate::kits::village::{
     Opening, T, arange, at, bevel_plate, bx, cone, cyl, cyl_y, diff, face_ops, hull, place, prism, rod, rope, sphere, union,
 };
 use crate::kits::village_masonry::ashlar_texture;
-use crate::kits::village_walls::{brace, gable_roof, opening_cut, opening_dress, planks, pointed_shape, slope_xf};
+use crate::kits::village_walls::{brace, floorboards, gable_roof, lip_frame, opening_cut, opening_dress, planks, pointed_shape, slope_xf};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
@@ -101,7 +101,7 @@ pub fn wet_plate(cfg: &Cfg, hx: f64, hy: f64, rng: &mut Rng, dry: &[[f64; 4]], p
 }
 
 /// Fallen leaf, half sunk in what it lies on.
-fn leaf(cfg: &Cfg, a: f64) -> Manifold {
+pub fn leaf(cfg: &Cfg, a: f64) -> Manifold {
     let s = cfg.pick(1.0, 1.35);
     let ball = |x: f64, r: [f64; 3]| sphere(1.0, 10).scale(r[0] * s, r[1] * s, r[2]).translate(x * s, 0.0, 0.0);
     hull(&[ball(0.0, [0.7, 0.75, 0.45]), ball(1.2, [0.3, 0.3, 0.35]), ball(-0.8, [0.3, 0.3, 0.35])]).rotate(0.0, 0.0, a)
@@ -219,6 +219,17 @@ pub fn storey(
     }
     let walls = diff(&union(&[vec![diff(&body, &inner)], skins].concat()), &cuts);
     union(&[vec![walls], dress].concat())
+}
+
+/// Locating lip under the floor at z inside the walls r = [x0, x1, y0, y1] of the floor below, without the solids `keep`.
+pub fn floor_lip(r: [f64; 4], z: f64, keep: &[Manifold]) -> Manifold {
+    let m = lip_frame(r[1] - r[0], r[3] - r[2], z + 0.5, 3.5, T, 1.6, 0.0);
+    diff(&m.translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0), keep)
+}
+
+/// Joints to cut into the boards of the floor at z between the walls r.
+pub fn floor_joints(cfg: &Cfg, r: [f64; 4], z: f64) -> Manifold {
+    floorboards(r[1] - r[0], r[3] - r[2], z, T, cfg.pick(2.8, 3.6)).translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0)
 }
 
 /// Pointed window with its foot at z0.

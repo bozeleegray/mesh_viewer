@@ -821,6 +821,13 @@ from village.gothic_homes import GOTHIC_HOMES  # noqa: E402
 
 BUILDINGS.update(GOTHIC_HOMES)
 
+# batch 3: Graveyard Segments (#149); batch 4: Gallows Square (#150), Black Raven Inn (#151)
+from village.gothic_yard import GOTHIC_YARD  # noqa: E402
+from village.gothic_town import GOTHIC_TOWN  # noqa: E402
+
+BUILDINGS.update(GOTHIC_YARD)
+BUILDINGS.update(GOTHIC_TOWN)
+
 BUILDINGS.update(engraved(BUILDINGS))
 
 
