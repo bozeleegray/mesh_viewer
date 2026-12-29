@@ -9,7 +9,7 @@ use crate::kits::eth_house::string_course;
 use crate::kits::gothic::{
     Wear, ZF, ZG, cobweb, dead_ivy, doorway, gate, stone, stone_skin, storey, wet_plate, window,
 };
-use crate::kits::gothic_props::{gargoyle, inner, lip, raven};
+use crate::kits::gothic_props::{inner, lip, raven, spouting_gargoyle};
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, rod, sphere, torus, union};
@@ -136,7 +136,7 @@ fn crown(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], turn: f64) -> Manifold {
         block(0.0, ZP + 4.0, ZP + 6.0),
     ];
     // it leans over the block toward the road
-    let beast = gargoyle(cfg, 1.0).rotate(0.0, 0.0, turn).translate(xc, yc - 0.4, ZP + 5.9);
+    let beast = spouting_gargoyle(cfg, 1.0).rotate(0.0, 0.0, turn).translate(xc, yc - 0.4, ZP + 5.9);
     &union(&low) + &beast
 }
 

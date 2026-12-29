@@ -157,8 +157,8 @@ fn limb(a: V3, b: V3, ra: f64, rb: f64, k: f64) -> Op {
 }
 
 /// Gargoyle that crouches on the origin and spouts toward -y: hound's head with swept ears, folded wings, a tail round its
-/// feet. 13 mm wide, 17 mm high at the size 1; parts keep the least thickness of the printer.
-pub fn gargoyle(cfg: &Cfg, size: f64) -> Manifold {
+/// feet. Larger than `gothic::gargoyle`: 13 mm wide, 17 mm high at the size 1; parts keep the least thickness of the printer.
+pub fn spouting_gargoyle(cfg: &Cfg, size: f64) -> Manifold {
     let least = cfg.pick(0.45, 0.6);
     let p = |x: f64, y: f64, z: f64| v(x, y, z) * size;
     let r = |a: f64| (a * size).max(least);
@@ -732,8 +732,8 @@ mod tests {
                 ("spire", spire(&cfg, 14.0, 0.0, 34.0, 1.2, 2.4, rng)),
                 ("raven", raven(&cfg)),
                 ("dial", dial(&cfg, 0.0, 0.0, 9.0)),
-                ("gargoyle", gargoyle(&cfg, 1.0)),
-                ("small gargoyle", gargoyle(&cfg, 0.62)),
+                ("gargoyle", spouting_gargoyle(&cfg, 1.0)),
+                ("small gargoyle", spouting_gargoyle(&cfg, 0.62)),
                 ("curtain", curtain(&cfg, 0.0, 11.0, 0.0, 18.0)),
                 ("mask", mask_stand(&cfg)),
                 ("coat", &coat_rack(&cfg) + &bx(-6.0, 6.0, 0.0, 0.3, 0.0, 24.0)),

@@ -10,7 +10,7 @@ use crate::kits::gothic::{
     Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, grave, shut_shutters, stone_skin, storey, wet_plate,
     window,
 };
-use crate::kits::gothic_props::{all_round, boards, candle, closed_stair, dial, gargoyle, lip, raven, spire};
+use crate::kits::gothic_props::{all_round, boards, candle, closed_stair, dial, lip, raven, spire, spouting_gargoyle};
 use crate::kits::infernal::cog;
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin::crack;
@@ -174,7 +174,7 @@ fn belfry(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     ];
     parts.extend([-2.6, 2.6].map(|x| bx(x - 0.8, x + 0.8, -1.7, 1.7, zb - 0.4, zb + 3.4)));
     // a gargoyle on a corbel at every corner
-    let beast = &gargoyle(cfg, 0.62) + &cone(0.0, 0.0, -4.4, 0.8, 3.8, 4.5, 24);
+    let beast = &spouting_gargoyle(cfg, 0.62) + &cone(0.0, 0.0, -4.4, 0.8, 3.8, 4.5, 24);
     for (sx, sy, turn) in [(-1.0, -1.0, -45.0), (1.0, -1.0, 45.0), (1.0, 1.0, 135.0), (-1.0, 1.0, 225.0)] {
         parts.push(beast.rotate(0.0, 0.0, turn).translate(sx * 16.8, sy * 16.8, zf + 5.0));
     }
