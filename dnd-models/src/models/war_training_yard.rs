@@ -2,17 +2,24 @@
 //! firing line, an obstacle beam over stakes, two pells, three straw soldiers, a rack of weapons, and the platform of the
 //! drill-master with a war drum.
 //!
+//! Detail pass (#2517): training goes badly. Halfway along the beam a goblin recruit has frozen over the stakes and hugs it;
+//! a hen on her way across has walked onto its back, and her three chicks wait in line behind it. The straw soldier with the
+//! shield has knocked out a second recruit. A crow sits on a butt, the safest place in the yard, with an arrow in its beak.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::v;
+use crate::geom::{V3, rot, v};
+use crate::kits::goblin::{self, Mood};
 use crate::kits::infernal::bone;
+use crate::kits::place::Local;
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, bx, cone, on_face, sphere, torus, union};
+use crate::kits::village::{G, bx, cone, on_face, solid, sphere, torus, union};
 use crate::kits::village_base::barrel;
 use crate::kits::war::{
     DEEP, Mud, PH, along, boards, clan_mark, cleaver, iron_plate, log, mud, put, round_shield, stake, table, tie, trophy_pole, weapon_rack,
 };
 use crate::kits::war_yard::{arrow, butt, dummy, pell, war_drum};
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Half sides of the plate.
@@ -53,6 +60,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.push(put(&weapon_rack(cfg, 12.0, rng), 3.4, 22.8, Z, 0.0));
     parts.push(platform(cfg, rng).translate(STAGE[0], STAGE[1], 0.0));
     parts.extend(stores(cfg, rng));
+    parts.push(sculpted(cfg, &clinger(cfg)));
+    parts.push(sculpted(cfg, &hen(cfg)));
+    parts.extend(CHICKS.into_iter().map(|(at, turn, tilt)| sculpted(cfg, &chick(cfg, at, turn, tilt))));
     filled(vec![("base", &union(&parts) ^ &bx(-CX, CX, -CY, CY, 0.0, 90.0))])
 }
 
@@ -173,4 +183,122 @@ fn stores(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(bone(cfg, v(x, y, PH + 0.2) - d, v(x, y, PH + 0.2) + d, 0.55));
     }
     out
+}
+
+// ---------------------------------------------------------------- the recruits
+// Each being is modeled in its own frame and faces -Y there. None of them draws random numbers: the yard stays as it was.
+
+/// Top of the beam under the recruit's belly; the recruit faces -X. The posts of the beam stand 6.4 mm to either side.
+const PERCH: V3 = V3([-11.6, BEAM[2], 9.85]);
+/// The chicks: feet, turn from -Y, and how far the head tips back. One on the end of the beam, one on each stump.
+const CHICKS: [(V3, f64, f64); 3] = [
+    (V3([-2.7, BEAM[2], 9.75]), -90.0, 0.0),
+    (V3([1.8, BEAM[2], PH + 4.1]), -90.0, -25.0),
+    (V3([6.3, BEAM[2] - 0.8, PH + 2.1]), -70.0, -25.0),
+];
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The recruit on the beam: flat on its belly, arms and legs wrapped round the wood, eyes wide open.
+/// z = 0 is the top of the beam, whose axis lies 1.43 lower.
+fn clinger(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(PERCH, rot(0.0, 0.0, -90.0), 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 2.8, 1.4], [1.75, 1.6, 1.6]), 0.0),
+        add(k.cone([0.0, 2.6, 1.4], [0.0, -1.0, 1.5], 1.45, 1.5), 0.4),
+        add(k.ell([0.0, -1.3, 1.5], [2.05, 1.7, 1.5]), 0.5),
+        add(k.cone([0.0, -2.0, 1.9], [0.0, -3.7, 2.6], 1.0, 0.95), 0.3),
+        // belt
+        add(Ring(k.p(0.0, 1.5, 1.4), k.dir(0.0, 1.0, 0.0), 1.45, cfg.pick(0.35, 0.5)), 0.06),
+    ];
+    let finger = cfg.r_feature(0.36);
+    for s in [-1.0, 1.0] {
+        // arm: down the side of the beam and under it, the fingers up the other side
+        let y = if s < 0.0 { -3.9 } else { -2.5 };
+        o.push(add(k.cone([1.8 * s, -1.6, 1.6], [1.95 * s, y + 0.3, -0.7], 0.95, 0.7), 0.25));
+        o.push(add(k.cone([1.95 * s, y + 0.3, -0.7], [1.7 * s, y, -2.2], 0.7, 0.58), 0.12));
+        o.push(add(k.cone([1.7 * s, y, -2.2], [0.5 * s, y, -3.1], 0.58, 0.6), 0.12));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.5, 0.5]) {
+            o.push(add(k.cone([0.4 * s, y + 0.8 * d, -3.1], [-0.75 * s, y + d, -3.05], finger, finger), 0.06));
+            o.push(add(k.cone([-0.75 * s, y + d, -3.05], [-1.45 * s, y + d, -2.35], finger, finger), 0.05));
+        }
+        // leg: the knee squeezes the beam, the feet are crossed under it
+        let y = if s < 0.0 { 4.4 } else { 3.3 };
+        o.push(add(k.cone([0.95 * s, 2.9, 1.3], [1.95 * s, 1.5, -0.5], 1.2, 0.9), 0.3));
+        o.push(add(k.cone([1.95 * s, 1.5, -0.5], [1.65 * s, y, -2.2], 0.88, 0.62), 0.15));
+        o.push(add(k.cone([1.65 * s, y, -2.2], [0.2 * s, y, -3.15], 0.62, 0.6), 0.12));
+        for d in cfg.choose(vec![-0.4, 0.05, 0.5], vec![-0.4, 0.45]) {
+            o.push(add(k.cone([0.2 * s, y + 0.7 * d, -3.1], [-1.2 * s, y + d, -2.75], 0.42, finger), 0.06));
+        }
+    }
+    // the head is turned a little to the front
+    let head = Local::new(k.p(0.0, -4.4, 3.1), k.r * rot(6.0, 0.0, 30.0), 0.9);
+    o.extend(goblin::head(cfg, &head, Mood::Stare, [3.9, 0.3, 2.6]));
+    o
+}
+
+/// The hen on the recruit's back, in mid-stride, her head turned to the front.
+fn hen(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(PERCH + v(1.0, 0.0, 2.8), rot(0.0, 0.0, -90.0), 1.0);
+    let mut o = vec![
+        add(k.ell_r([0.0, 0.3, 2.5], [1.4, 1.95, 1.4], rot(-10.0, 0.0, 0.0)), 0.0),
+        add(k.ell([0.0, -0.8, 2.6], [1.15, 1.2, 1.25]), 0.4),
+        add(k.cone([0.0, -1.1, 3.2], [0.0, -1.5, 4.7], 0.95, 0.65), 0.35),
+    ];
+    // tail: three feathers, one above the other
+    let quill = cfg.pick(0.42, 0.55);
+    for (y, z) in [(3.1, 4.0), (2.9, 4.8), (2.3, 5.3)] {
+        o.push(add(k.cone([0.0, 1.5, 2.9], [0.0, y, z], 0.75, quill), 0.15));
+    }
+    let toe = cfg.r_haft(0.42);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([1.2 * s, 0.5, 2.6], [0.45, 1.45, 0.9], rot(-12.0, 0.0, 0.0)), 0.06));
+        if !cfg.fdm {
+            // two joints between the feathers of the wing
+            for z in [2.35, 2.85] {
+                o.push(sub(k.cone([1.65 * s, 0.4, z], [1.5 * s, 1.6, z + 0.25], 0.13, 0.13), 0.04));
+            }
+        }
+        // one foot forward, one back; the toes sink into the shirt
+        let y = -0.75 * s;
+        o.push(add(k.cone([0.55 * s, 0.1, 1.6], [0.55 * s, y, 0.1], 0.6, toe), 0.12));
+        for d in [-0.55, 0.0, 0.55] {
+            o.push(add(k.cone([0.55 * s, y, 0.15], [0.55 * s + d, y - 0.9, 0.0], toe, toe), 0.05));
+        }
+    }
+    let h = Local::new(k.p(0.0, -1.55, 5.0), k.r * rot(0.0, 0.0, 55.0), 1.0);
+    let thin = cfg.r_feature(0.36);
+    o.push(add(h.sphere([0.0, 0.0, 0.0], 0.85), 0.2));
+    o.push(add(h.cone([0.0, -0.6, 0.0], [0.0, -1.6, -0.15], 0.42, cfg.r_feature(0.26)), 0.05));
+    for (y, z, r) in [(-0.55, 0.85, 0.36), (0.0, 1.05, 0.42), (0.55, 0.85, 0.36_f64)] {
+        o.push(add(h.sphere([0.0, y, z], r.max(thin)), 0.06)); // comb
+    }
+    o.push(add(h.ell([0.0, -0.8, -0.75], [thin, thin, 0.55]), 0.05)); // wattle
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.62 * s, -0.42, 0.2], cfg.pick(0.28, 0.36)), 0.02));
+    }
+    o
+}
+
+/// A chick in line, its beak open. `tilt`: turn of the head about X, below zero to look up.
+fn chick(cfg: &Cfg, at: V3, turn: f64, tilt: f64) -> Vec<Op> {
+    let k = Local::new(at, rot(0.0, 0.0, turn), cfg.pick(1.0, 1.2));
+    let mut o = vec![
+        add(k.ell([0.0, 0.25, 1.15], [0.9, 1.05, 0.85]), 0.0),
+        add(k.cone([0.0, 0.9, 1.4], [0.0, 1.45, 1.8], 0.42, 0.34), 0.2), // tail
+    ];
+    let h = Local::new(k.p(0.0, -0.45, 2.3), k.r * rot(tilt, 0.0, 0.0), k.s);
+    let point = cfg.pick(0.22, 0.4);
+    o.push(add(h.sphere([0.0, 0.0, 0.0], 0.75), 0.2));
+    o.push(add(h.cone([0.0, -0.45, 0.15], [0.0, -1.25, 0.4], 0.32, point), 0.05));
+    o.push(add(h.cone([0.0, -0.45, -0.15], [0.0, -1.15, -0.4], 0.3, point), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.55 * s, -0.35, 0.2], cfg.pick(0.24, 0.32)), 0.03));
+        o.push(add(k.ell([0.85 * s, 0.35, 1.25], [0.32, 0.7, 0.45]), 0.08)); // wing
+        o.push(add(k.cone([0.4 * s, 0.1, 0.6], [0.42 * s, 0.0, 0.2], 0.45, 0.42), 0.1));
+        o.push(add(k.cone([0.42 * s, 0.1, 0.2], [0.5 * s, -0.7, 0.2], 0.42, 0.36), 0.1)); // foot
+    }
+    o
 }
