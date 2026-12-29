@@ -375,6 +375,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
+| Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
@@ -601,6 +602,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
+| Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Owl | `giant_owl` | monster | L | repo |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -805,6 +807,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
+| Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
@@ -966,6 +969,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
+| Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
