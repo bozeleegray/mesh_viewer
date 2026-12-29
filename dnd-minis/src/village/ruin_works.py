@@ -11,6 +11,7 @@ at y = 1. The clip is `ruin_wall_segments_clip`. The bridge deck has the same he
 Aqueduct joint: two half sockets per end in the channel kerbs at y = +-RIM_Y, with the sewer clip (kits::ruin::SEWER_CLIP).
 
 `ruin_aqueduct`                - 3x1: two arches 30 mm wide and 38 mm high under a water channel; and one clip.
+                                 An ogre bathes in the channel, a goblin cooks with the water downstream.
 `ruin_aqueduct_broken`         - 3x1: one arch stands; the second is a springer over its own rubble, and the channel spills.
 `ruin_collapsed_bridge`        - 3x1: two abutments with the broken ends of an arch, one square apart, over a stream with the
                                  fallen stones; `planks` lifts off.
@@ -20,8 +21,9 @@ Aqueduct joint: two half sockets per end in the channel kerbs at y = +-RIM_Y, wi
 `ruin_city_gate`               - 3x2 gatehouse: the wall and its joints lie in the back row of squares (y = 12.7), the towers
                                  in the front row. One tower stands, the other is a rubble ramp to the walk.
 
-A 25 mm base is as wide as a square, so it stands on the aqueduct with its rim on both kerbs, over the channel, and on a
-walk or deck it stands against the parapet and overhangs the open side by up to 7 mm.
+A 25 mm base is as wide as a square, so it stands on the aqueduct with its rim on both kerbs, over the channel (on `ruin_aqueduct`
+only between the club and the bucket), and on a walk or deck it stands against the parapet and overhangs the open side by
+up to 7 mm.
 
 Frame: front = -Y (the outer side of a wall), z up. Units mm."""
 from detailkit import rustmodel
