@@ -82,16 +82,7 @@ fn mirror(cfg: &Cfg) -> Vec<Op> {
 /// Oil bowl on three feet, burning.
 fn bowl(cfg: &Cfg) -> Vec<Op> {
     let l = Local(at(-8.0, -3.7, PAVE - 0.1), M3::ID, 1.0);
-    let mut o = Vec::new();
-    for i in 0..3 {
-        let (s, c) = (TAU * (i as f64 + 0.25) / 3.0).sin_cos();
-        o.push(add(l.cone([1.05 * s, 1.05 * c, 0.1], [0.8 * s, 0.8 * c, 1.0], 0.42, 0.5), 0.12));
-    }
-    o.push(add(l.ell([0.0, 0.0, 1.65], [1.75, 1.75, 1.15]), 0.08));
-    o.push(sub(l.disc([0.0, 0.0, 2.0], [0.0, 0.0, 3.4], 2.2, 2.2, 0.05), 0.03));
-    o.push(add(hoop(l.p(0.0, 0.0, 2.0), UP, 1.55, cfg.pick(0.32, 0.42)), 0.05));
-    o.push(sub(l.ell([0.0, 0.0, 2.2], [1.25, 1.25, 0.5]), 0.05));
-    o.push(add(l.cone([0.0, 0.0, 1.4], [0.0, 0.0, 2.2], 0.55, 0.45), 0.1));
+    let mut o = tripod_bowl(cfg, &l);
     let a = l.p(0.0, 0.0, 1.9);
     o.push(tongue(cfg, a, v(0.35, 0.1, 0.0), 3.2, 0.72));
     o.push(tongue(cfg, a + v(-0.35, -0.2, 0.0), v(-0.45, -0.1, 0.0), 2.1, 0.5));
