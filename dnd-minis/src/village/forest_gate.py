@@ -27,7 +27,11 @@ forest_living_gate.open_view = (("perch",),)
 
 # ------------------------------------------------------------------ hedge wall segment
 def forest_hedge_wall():
-    """Hedge Wall Segment (1x1). Pieces: segment."""
+    """Hedge Wall Segment (1x1): a fox cub has dived into the hedge after a rabbit. On the front only its rump, its hind
+    legs and its brush show, one foot kicking a clod into the air. The rabbit looks out of the back, ears up and well
+    pleased, with a small one below it, and a wren on the crest, tail cocked, scolds the fox. The hedge profile and end
+    faces are unchanged, so segments line up. FDM builds have no toes on the fox and no hollows in the rabbit's ears, and
+    thicker ears, legs and beak. Pieces: segment."""
     return rustmodel.pieces("forest_hedge_wall")
 
 
