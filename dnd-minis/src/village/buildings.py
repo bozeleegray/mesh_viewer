@@ -823,6 +823,16 @@ from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
 
+# Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
+from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
+
+BUILDINGS.update(WAR_DISCIPLINE)
+
+# Goblinoid War Camp (#189), batch 4: War Forge (#199)
+from village.war_smithy import WAR_SMITHY  # noqa: E402
+
+BUILDINGS.update(WAR_SMITHY)
+
 # Goblinoid War Camp (#189), batch 1: Warchief's Hall (#190), Orc Longhut (#191), Ogre's Den (#192)
 from village.war_halls import WAR_HALLS  # noqa: E402
 
@@ -832,11 +842,6 @@ BUILDINGS.update(WAR_HALLS)
 from village.war_goblins import WAR_GOBLINS  # noqa: E402
 
 BUILDINGS.update(WAR_GOBLINS)
-
-# Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196)
-from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
-
-BUILDINGS.update(WAR_DISCIPLINE)
 
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
