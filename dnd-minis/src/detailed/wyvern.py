@@ -1,5 +1,5 @@
 """Wyvern, Large, 50 mm base: a two-legged dragon kin rearing on a rocky ledge, its great wings (its
-only forelimbs) spread and raised, jaws open in a hiss, and its long tail arched high over its back
+only forelimbs) half spread, one raised, the claw of the other hooked over the boulder, jaws open in a hiss, and its long tail arched high over its back
 like a scorpion's, the venomous stinger poised forward over its head, a bead of venom at the point.
 A broken lance is jammed into the boulder in front of it.
 
@@ -24,8 +24,12 @@ triangles and 43 MB, near both caps).
 Second detail pass (#62): the head turns 22 degrees toward its left, to the viewer. The kit's horn
 growth rings were full discs cut across each horn, which severed the tip once the head was off the
 voxel grid; here they are replaced by shallow ring grooves (tori, resin only) cut into the horn's
-surface, and the turned head is a single body with nothing dropped. The wing claws still do not reach
-the boulder (the wings are raised; reaching it needs the wing re-posed in the kit).
+surface, and the turned head is a single body with nothing dropped.
+
+Third detail pass (#62): the right wing reaches down as a forelimb and hooks its thumb claw over the
+boulder beside the lance, its fingers folded up and back (`WingPose` in `kits/true_dragon.rs`); the
+head is narrower, longer in the snout and flatter than the dragon's and has lost the bare rays of the
+fan frill (`Trim` in `kits/dragon.rs`).
 """
 from detailkit import rustmodel
 
@@ -33,7 +37,7 @@ META = {"name": "Wyvern", "diam": 50.0, "size": "L", "height": 40.0, "color": (1
 TAGS = {"category": "monster", "race": "wyvern", "creature_type": "dragon", "role": "flying predator",
         "weapons": ["bite", "stinger"], "gear": ["broken lance", "boulder"], "armor": "none",
         "features": ["wings", "stinger", "horns", "open mouth", "scales", "spines", "claws"],
-        "pose": "rearing, wings spread, tail arched to sting"}
+        "pose": "rearing, one wing claw on the boulder, tail arched to sting"}
 INFO = {}
 
 
@@ -58,7 +62,7 @@ def measure_height(m):
 #     "features": ["claws", "horns", "open mouth", "scales", "spines", "stinger", "wings"],
 #     "gear": ["boulder", "broken lance"],
 #     "origin": ["britannic"],
-#     "pose": ["rearing, wings spread, tail arched to sting"],
+#     "pose": ["rearing, one wing claw on the boulder, tail arched to sting"],
 #     "race": ["wyvern"],
 #     "role": ["flying predator"],
 #     "weapons": ["bite", "stinger"]}}

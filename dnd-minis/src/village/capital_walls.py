@@ -22,20 +22,25 @@ together, locked by separate dog-bone clips that sit in half-sockets at the segm
                    the bore.
     clip         - the dog-bone clip.
 
-`capital_gatehouse` (3x2) - four prints:
+`capital_gatehouse` (3x2) - six prints:
     gate         - a plate with a cobbled road through a 28 mm arched passage in a 60 mm wide
                    gate block, ashlar with quoins, a voussoir arch ring with keystone on both
                    faces, a carved string course and a royal crest (a shield bearing a tower) over
                    the front arch, chain eye bolts, drawbridge hinge blocks with open pin notches,
                    a portcullis slot and a roof recess. Wall stubs run off both sides at the back
-                   row so curtain walls line up.
+                   row so curtain walls line up. A round ashlar tower (16 mm, 82 mm tall) stands on
+                   each front corner: battered plinth, string course, blind cross arrow loops.
     portcullis   - an iron-shod grid with spiked feet and a heavy top beam; drops into the slot.
     drawbridge   - a plank leaf with iron straps, hinge pegs and chain eyes, raised against the
                    front arch (the pegs sit in the hinge blocks on the plate).
     roof         - the removable battlemented roof platform: a flagstone deck with a crenellated
                    parapet on pointed-arch machicolations along the front and both sides (open
                    slots between the corbels), a windlass over the portcullis slot, a plank hatch
-                   and a plug that drops into the recess.
+                   and a plug that drops into the recess. It is cut round the towers.
+    spire_l, spire_r - the slate cones of the towers with lead finials; plugs locate them in the
+                   tower tops. They lift off before the roof platform.
+
+Front with twin round towers (#49) after the closed Personal#522; the sockets are those of the set.
 
 Frame: x across, y along the road, z up; everything stays inside its footprint box."""
 from detailkit import rustmodel
@@ -61,7 +66,7 @@ def gatehouse():
     return rustmodel.pieces("capital_gatehouse")
 
 
-gatehouse.open_view = (("roof", "portcullis", "drawbridge"),)
+gatehouse.open_view = (("roof", "portcullis", "drawbridge", "spire_l", "spire_r"),)
 gatehouse.open_el = 60.0
 
 CAPITAL_WALLS = {
