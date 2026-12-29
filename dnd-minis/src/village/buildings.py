@@ -94,6 +94,11 @@ def well():
 
 # ------------------------------------------------------------------ market stall (one piece)
 def market_stall():
+    """Market Stall (2x1): the stallkeeper has left his hat on the stool and the dog on guard. The dog sleeps in the shade
+    under the counter, and a goat that has chewed through its rope stands with its forefeet on the counter and eats a bolt
+    of cloth. A crow on the pole of the canopy has an apple from the crate. On the counter crates of apples and loaves,
+    scales and a cheese; in front two trays of cabbages and carrots and the price slate; behind it a rail with sausages,
+    onions, a ham and a pan, a barrel with the stallkeeper's supper and a sack of grain. One piece."""
     return rustmodel.pieces("market_stall")
 
 
