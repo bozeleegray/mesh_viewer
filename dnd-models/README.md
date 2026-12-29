@@ -130,6 +130,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) scenery round a dragon: ground or water over the base, sand, jars, coffee pot, cushions, carpets, lightning glass, wheels, casks, starfish, barnacles, surf, arrows stuck in the hide | `kits::dragon_lairs` (Adult and Ancient Blue, Brass and Bronze Dragon) |
 | (Rust only) soil and water on a base, uneven hide, fur over a body, feathers or scales in rows, fins along a back, toes with claws, fingers with suckers, tree trunk, grass and reeds, horse's head, eye, a small person and a hat for scenes with a large creature | `kits::legends`: `soil`, `water`, `floor`, `hide`, `fur`, `shingles`, `fins`, `toes`, `suckers`, `trunk`, `blades`, `horse_head`, `eye`, `person`, `hat` (creatures of #174) |
 | (Rust only) rays of light on a ring, a bare body, neck, torc, fangs, bands on limbs, rabbit, butterfly; a flintlock and a dagger as lists of parts | `kits::animal_lord` (the three animal lords); `kits::bandit`: `pistol_op`, `dagger` |
+| (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |
 | `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |

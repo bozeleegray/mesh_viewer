@@ -542,8 +542,12 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adult Gold Dragon | `adult_gold_dragon` | monster | L | srd |
+| Adult Green Dragon | `adult_green_dragon` | monster | L | srd |
 | Adze | `adze` | monster | M | assigned |
 | Anansi | `anansi` | monster | M | assigned |
+| Ancient Gold Dragon | `ancient_gold_dragon` | monster | L | srd |
+| Ancient Green Dragon | `ancient_green_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Ape | `ape` | monster | M | assigned |
@@ -764,9 +768,11 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abhartach | `abhartach` | monster | M | repo |
+| Adult Gold Dragon | `adult_gold_dragon` | monster | L | srd |
 | Adze | `adze` | monster | M | assigned |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
+| Ancient Gold Dragon | `ancient_gold_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
@@ -930,6 +936,8 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abhartach | `abhartach` | monster | M | repo |
+| Adult Copper Dragon | `adult_copper_dragon` | monster | L | srd |
+| Ancient Copper Dragon | `ancient_copper_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
