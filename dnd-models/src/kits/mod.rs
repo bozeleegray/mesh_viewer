@@ -107,6 +107,7 @@ pub mod ruin;
 pub mod ruin_props;
 pub mod rustic;
 pub mod rustic_village;
+pub mod samurai;
 pub mod satyr;
 pub mod scimitar;
 pub mod sculpt;
