@@ -711,6 +711,7 @@ HP = {
     "ape": "HP 19",
     "hunter_shark": "HP 45",
     "giant_shark": "HP 126",  # SRD 5.1; 92 in SRD 5.2
+    "giant_crocodile": "HP 85",
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
