@@ -27,6 +27,9 @@ const PY_DEPS: [&str; 10] = [
 /// Import names matching PY_DEPS.
 const PY_MODULES: [&str; 10] = ["manifold3d", "trimesh", "numpy", "scipy", "skimage", "PIL", "reportlab", "pikepdf", "yaml", "shapely"];
 
+/// Draws PDFs for the map window (pdf_pages.py). Maps are built without it.
+const VIEW_DEP: &str = "pypdfium2";
+
 /// PY_DEPS[..CORE_DEPS] (and the same PY_MODULES) build the figures; the rest only the maps.
 const CORE_DEPS: usize = 6;
 
@@ -140,6 +143,9 @@ pub fn setup_managed_python(log: &(dyn Fn(&str) + Sync), cancel: &AtomicBool) ->
             return Err("cancelled".into());
         }
         log("warning: the battle-map packages could not be installed; figures still export, maps will not.");
+    }
+    if !pip(&[VIEW_DEP])? && !cancel.load(Ordering::Relaxed) {
+        log("warning: pypdfium2 could not be installed; the map window needs it, or pdftoppm, to show maps in full detail.");
     }
     let (_, missing) = check_python(&py_s)?;
     let blocking = blocking_missing(&missing, false);
@@ -334,6 +340,24 @@ pub fn start_export(job: Job) -> Running {
         let python = find_python(maps)?;
         let _ = tx.send(Event::Log(format!("python: {python}")));
         export(&job, &python, tx, cancel)
+    })
+}
+
+/// Builds a battle map and draws every page of its PDFs as a picture, `maps/00-Map.jpg` and so on, in the output folder.
+pub fn start_map_pages(job: Job) -> Running {
+    spawn(move |tx, cancel| {
+        let python = find_python(true)?;
+        export(&job, &python, tx, cancel)?;
+        let folder = job.out.join("maps");
+        if !folder.is_dir() {
+            return Ok(()); // the build failed and said why
+        }
+        let mut cmd = Command::new(&python);
+        cmd.args(["-u", "-c", include_str!("pdf_pages.py")]).arg(folder);
+        match run_logged(cmd, tx, cancel)? {
+            (Some(0), _) => Ok(()),
+            (_, last) => Err(if last.is_empty() { "the pages could not be drawn".into() } else { last }),
+        }
     })
 }
 

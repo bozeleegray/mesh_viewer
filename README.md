@@ -92,8 +92,8 @@ pictures. To give someone the catalog, give them that file; they open it with **
 2. **Look.** Click a picture for its stat block and tags. **Double-click** it (or "View in 3D") to see the model in the
    3D viewer. The first time, a draft of it is built, which takes a few seconds; an item still modeled in Python needs
    Python for it (below). After that it
-   opens at once. Its four views stand beside it, in the view tools; click one to turn the model to it. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps are
-   sheets to print and have no 3D model.
+   opens at once. Its four views stand beside it, in the view tools; click one to turn the model to it. A building in several pieces shows them side by side. `D` goes back to the catalog. Battle maps
+   have no 3D model: they open in the map window (below).
 3. **Fill the basket** (bottom right). Press **+** on a picture, or select several (⌘/Ctrl-click, Shift-click,
    "Select all shown") and choose **Add to basket**. Filters, searches and selections do not change the basket, so
    figures, heroes, buildings, props and maps from different searches can be mixed. Set the copies there or in the details
@@ -120,10 +120,16 @@ Click a tag in the details pane to filter by it; right-click to remove it from t
 from a draft. The details show four views (front, three-quarter, side, back), and the 3D viewer the model itself, first
 as a draft, then in print quality after some seconds. The text under the base is only in the files you create.
 
-**Kept models and pictures.** The models shown in 3D are kept in the `figures` folder next to the thumbnails, the drawn
-pictures in `pictures`. They are made again when the program changes, the models also when the catalog file does.
+**Map window.** Double-click a battle map (or "View map") to zoom into it. The mouse wheel, a pinch or a double-click zooms at
+the pointer, dragging moves the page; `+`, `-`, the slider and the arrow keys do the same, and `0` or "Fit" shows the whole page. The
+small catalog picture is there at once. The first time, the map's PDFs are built and drawn at 120 dpi, which takes some
+seconds and needs Python (below); the sharp picture then takes its place, with a tab for each page of the player and DM sheets. The
+DM layers of the map stay hidden, as in the PDF.
 
-**Python.** Python 3.9 or newer with the 3D packages is needed only to create files and to view items that are still modeled in Python in 3D. If none is found, "Set up Python"
+**Kept models and pictures.** The models shown in 3D and the pages of maps are kept in the `figures` folder next to the thumbnails, the drawn
+pictures in `pictures`. They are made again when the program changes, the models and pages also when the catalog file does.
+
+**Python.** Python 3.9 or newer with the 3D packages is needed only to create files, to view items that are still modeled in Python in 3D and to see maps in full detail. If none is found, "Set up Python"
 installs them into a separate folder, shared with `stl-export`. `MESH_VIEWER_PYTHON` selects a certain interpreter,
 `MESH_VIEWER_DND` a certain catalog file (or the folder holding `catalog.sqlite`). Otherwise the file chosen last is
 used, then `dnd/catalog.sqlite` above the current folder or the program. To build, the sources are unpacked from the
@@ -215,7 +221,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
 | Input                          | Action                                         |
 |--------------------------------|------------------------------------------------|
 | D                              | D&D catalog / back to the 3D viewer            |
-| Esc                            | Close a dialog, or leave the catalog           |
+| Esc                            | Close a dialog or the map window, or leave the catalog |
 | Left drag                      | Rotate                                         |
 | Right / middle drag, ⇧ drag    | Pan                                            |
 | Scroll                         | Zoom toward the cursor                         |
@@ -266,6 +272,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
     src/import.rs    imports D&D source files with embedded tags into a catalog of your own
     src/engine.rs    finds Python, runs the sources in dnd/, reports progress
     src/previews.rs  catalog pictures
+    src/map_view.rs  map window: zoom, pages; src/pdf_pages.py draws the PDFs for it
     src/figures.rs   builds and draws the models written in Rust
     src/anim.rs      start-up and export animations
     src/view.rs      camera, per-part display state, grid/axes/size box, render passes

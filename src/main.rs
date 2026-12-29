@@ -17,6 +17,7 @@ mod figures;
 mod import;
 mod library;
 mod loader;
+mod map_view;
 mod model;
 mod previews;
 mod stl;

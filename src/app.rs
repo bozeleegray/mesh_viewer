@@ -794,8 +794,8 @@ impl App {
             if !egui_wants_keyboard && events.iter().any(leave) {
                 self.show_catalog = false;
             } else if !egui_takes_esc && events.iter().any(esc) {
-                // An open dialog closes first; the next Esc leaves.
-                if !self.close_dialogs() {
+                // An open dialog, then the map window closes first; the next Esc leaves.
+                if !self.close_dialogs() && !self.catalog.as_mut().is_some_and(|c| c.close_map()) {
                     self.show_catalog = false;
                 }
             }

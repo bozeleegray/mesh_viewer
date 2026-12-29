@@ -1,0 +1,245 @@
+# City Sewers (issue #2377). Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9".
+# Tunnels are 4 squares wide: a channel 2 wide between two walkways 1 wide. Bridges and planks keep the walkways
+# continuous. A Large creature wades in the channel or uses the passages 2 squares wide.
+key: sewer_city
+title: City Sewers
+subtitle: Everything the city wants to forget ends up down here, and some of it has moved in
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-29"
+issue: 2377
+base: rock_wall
+underground: sewer
+
+terrain:
+  - {kind: rock_wall, name: ground, render: sewer_ground, rect: A1-AT34}
+  # main tunnel (west to east), north tunnel and south tunnel
+  - {kind: stone_floor, name: main walks, render: sewer_floor, rect: A15-AT18}
+  - {kind: stone_floor, name: north walks, render: sewer_floor, rect: M1-P14}
+  - {kind: stone_floor, name: south walks, render: sewer_floor, rect: AF19-AI34}
+  # the old cellar and its passage
+  - {kind: stone_floor, name: old cellar, render: sewer_floor, rects: [B4-H9, C10-G10]}
+  - {kind: stone_floor, name: cellar passage, render: sewer_floor, rect: I7-L8}
+  # the cistern
+  - {kind: stone_floor, name: cistern hall, render: sewer_floor, rect: U3-AF12}
+  - {kind: stone_floor, name: cistern passage, render: sewer_floor, rect: Y13-AB14}
+  # the pit in the north-east
+  - {kind: stone_floor, name: pit passage, render: sewer_floor, rect: AG7-AJ8}
+  - {kind: stone_floor, name: refuse pit, render: sewer_floor, rects: [AK4-AS10, AL11-AR11]}
+  - {kind: stone_floor, name: pit drain, render: sewer_floor, rect: AN12-AN14}
+  # the guild's den in the south-west
+  - {kind: stone_floor, name: den hall, render: sewer_floor, rect: E22-N28}
+  - {kind: stone_floor, name: den quarters, render: sewer_floor, rect: Q21-W24}
+  - {kind: stone_floor, name: den store, render: sewer_floor, rect: Q27-W30}
+  - {kind: stone_floor, name: den doors, render: sewer_floor, rects: [O23-P23, O28-P28]}
+  - {kind: stone_floor, name: den back passage, render: sewer_floor, rects: [X28-AE29, X22-AA22, AA23-AA27]}
+  # the shrine in the south-east
+  - {kind: stone_floor, name: shrine passage, render: sewer_floor, rect: AJ25-AL26}
+  - {kind: stone_floor, name: drowned shrine, render: sewer_floor, rects: [AM22-AS28, AN21-AR21]}
+  # channels
+  - {kind: water_shallow, name: main channel, render: sewage, edge: 0, flow: ew, rect: A16-AT17}
+  - {kind: water_shallow, name: north channel, render: sewage, edge: 0, flow: ns, rect: N1-O15}
+  - {kind: water_shallow, name: south channel, render: sewage, edge: 0, flow: ns, rect: AG18-AH34}
+  - {kind: water_shallow, name: overflow, render: sewage, edge: 0, flow: ns, rect: AB11-AB15}
+  - {kind: water_deep, name: cistern, render: sewage, edge: 0, deep: true, rect: W5-AD10}
+  - {kind: water_shallow, name: pit pool, render: sewage, edge: 0, rects: [AM6-AP9, AN10-AN15]}
+  - {kind: water_shallow, name: shrine pool, render: sewage, edge: 0, rects: [AO24-AP27, AM25-AN26, AK25-AL26]}
+
+spot_heights:
+  - {at: E8, text: "0"}
+  - {at: K7, text: "-5"}
+  - {at: F15, text: "-5"}
+  - {at: Y12, text: "-5"}
+  - {at: AQ5, text: "-5"}
+  - {at: K24, text: "0"}
+  - {at: AQ28, text: "-10"}
+  - {at: AI31, text: "-10"}
+
+features:
+  - {name: cellar stair, type: steps, rect: B5-B7, down: e, tone: granite}
+  - {name: shrine stair, type: steps, rect: AJ25-AJ26, down: e, tone: granite}
+  # crossings
+  - {name: north bridge, type: canal_bridge, rect: N14-O15, along: ew, passable: true}
+  - {name: cellar planks, type: planks, rect: N7-O8, along: ew, passable: true}
+  - {name: south bridge, type: canal_bridge, rect: AG18-AH19, along: ew, passable: true}
+  - {name: west bridge, type: canal_bridge, rect: J16-K17, along: ns, passable: true}
+  - {name: rotten planks, type: planks, rect: Y16-Y17, along: ns, rotten: true, passable: true}
+  - {name: overflow planks, type: planks, rect: AB15, along: ew, passable: true}
+  - {name: pit planks, type: planks, rect: AN15, along: ew, passable: true}
+  - {name: east bridge, type: canal_bridge, rect: AQ16-AR17, along: ns, passable: true}
+  - {name: den planks, type: planks, rect: AG28-AH29, along: ew, passable: true}
+  # grates, pipes, shafts
+  - {name: north grate, type: sewer_grate, line: [[13.0, 1.0], [15.0, 1.0]]}
+  - {name: south grate, type: sewer_grate, line: [[32.0, 33.0], [34.0, 33.0]]}
+  - {name: pit grate, type: sewer_grate, line: [[39.0, 11.95], [40.0, 11.95]]}
+  - {name: pipe 1, type: outfall, at: [5.5, 14.0], dir: s}
+  - {name: pipe 2, type: outfall, at: [20.5, 18.0], dir: n}
+  - {name: pipe 3, type: outfall, at: [42.6, 14.0], dir: s}
+  - {name: pipe 4, type: outfall, at: [26.5, 3.0], dir: s}
+  - {name: pipe 5, type: outfall, at: [40.4, 4.0], dir: s}
+  - {name: manhole west, type: manhole, at: [3.5, 14.5]}
+  - {name: manhole north, type: manhole, at: [15.5, 4.5]}
+  - {name: manhole east, type: manhole, at: [44.5, 14.5]}
+  # pillars of the cistern, the den and the shrine
+  - {name: cistern pillar 1, type: pillar, cells: [W5], blocks: true, blocks_sight: true, rect: W5-W5, cover: three-quarters}
+  - {name: cistern pillar 2, type: pillar, cells: [AD5], blocks: true, blocks_sight: true, rect: AD5-AD5, cover: three-quarters}
+  - {name: cistern pillar 3, type: pillar, cells: [W10], blocks: true, blocks_sight: true, rect: W10-W10, cover: three-quarters}
+  - {name: cistern pillar 4, type: pillar, cells: [AD10], blocks: true, blocks_sight: true, rect: AD10-AD10, cover: three-quarters}
+  - {name: cistern pillar 5, type: pillar, cells: [Z5], blocks: true, blocks_sight: true, rect: Z5-Z5, cover: three-quarters}
+  - {name: cistern pillar 6, type: pillar, cells: [Z10], blocks: true, blocks_sight: true, rect: Z10-Z10, cover: three-quarters}
+  - {name: den pillar 1, type: pillar, cells: [H24], blocks: true, blocks_sight: true, rect: H24-H24, cover: three-quarters}
+  - {name: den pillar 2, type: pillar, cells: [K24], blocks: true, blocks_sight: true, rect: K24-K24, cover: three-quarters}
+  - {name: den pillar 3, type: pillar, cells: [H27], blocks: true, blocks_sight: true, rect: H27-H27, cover: three-quarters}
+  - {name: den pillar 4, type: pillar, cells: [K27], blocks: true, blocks_sight: true, rect: K27-K27, cover: three-quarters}
+  - {name: shrine pillar 1, type: pillar, cells: [AN23], blocks: true, blocks_sight: true, rect: AN23-AN23, cover: three-quarters}
+  - {name: shrine pillar 2, type: pillar, cells: [AR23], blocks: true, blocks_sight: true, rect: AR23-AR23, cover: three-quarters}
+  - {name: shrine pillar 3, type: pillar, cells: [AN27], blocks: true, blocks_sight: true, rect: AN27-AN27, cover: three-quarters}
+  - {name: shrine pillar 4, type: pillar, cells: [AR27], blocks: true, blocks_sight: true, rect: AR27-AR27, cover: three-quarters}
+  - {name: shrine coffin, type: sarcophagus, rect: AR25-AR26, lid: broken, head: n, difficult: true, cover: half}
+  - {name: den crates, type: crate, cells: [Q30], difficult: true, cover: half}
+  - {name: den crates 2, type: crate, cells: [R30], difficult: true, cover: half}
+  - {name: den crates 3, type: crate, cells: [W27], difficult: true, cover: half}
+  - {name: den lantern, type: lantern, cells: [J22]}
+  - {name: store lantern, type: lantern, cells: [T27]}
+
+trees: {}
+
+dressing:
+  # old cellar
+  - {prop: barrels, at: [6.5, 4.5], on_road: true}
+  - {prop: barrels, at: [7.5, 4.5], on_road: true}
+  - {prop: sacks, at: [2.5, 9.4], on_road: true}
+  - {prop: bones, at: [6.5, 9.4], on_road: true}
+  # tunnels
+  - {prop: refuse, at: [10.5, 14.5], on_road: true}
+  - {prop: refuse, at: [22.5, 17.5], on_road: true, r: 0.36}
+  - {prop: refuse, at: [12.5, 9.5], on_road: true, r: 0.34}
+  - {prop: slime, at: [19.5, 14.5], on_road: true}
+  - {prop: slime, at: [31.5, 21.5], on_road: true, r: 0.34}
+  - {prop: slime, at: [34.5, 21.5], on_road: true, r: 0.36}
+  - {prop: bones, at: [28.5, 17.6], on_road: true}
+  - {prop: bones, at: [41.5, 17.6], on_road: true, rot: 80}
+  # cistern
+  - {prop: slime, at: [21.5, 7.5], on_road: true, r: 0.45}
+  - {prop: slime, at: [30.6, 4.4], on_road: true}
+  - {prop: bones, at: [24.5, 11.6], on_road: true, rot: 40}
+  - {prop: rocks, at: [30.6, 11.4], on_road: true, n: 4}
+  # refuse pit
+  - {prop: refuse, at: [37.4, 5.6], on_road: true, r: 0.7}
+  - {prop: refuse, at: [44.4, 4.6], on_road: true, r: 0.8}
+  - {prop: refuse, at: [43.4, 9.4], on_road: true, r: 0.75}
+  - {prop: refuse, at: [37.5, 9.5], on_road: true, r: 0.6}
+  - {prop: refuse, at: [41.4, 10.5], on_road: true, r: 0.5}
+  - {prop: bones, at: [42.6, 7.4], on_road: true}
+  - {prop: bones, at: [39.4, 4.6], on_road: true, rot: 70}
+  # den
+  - {prop: bench, at: [8.6, 25.4], on_road: true}
+  - {prop: bench, at: [9.6, 26.6], on_road: true}
+  - {prop: archery_target, at: [4.6, 24.5], on_road: true}
+  - {prop: training_dummy, at: [4.6, 27.4], on_road: true}
+  - {prop: weapon_rack, at: [12.5, 21.5], on_road: true}
+  - {prop: barrels, at: [13.4, 27.4], on_road: true}
+  - {prop: bedroll, at: [16.6, 20.6], on_road: true, rot: 90}
+  - {prop: bedroll, at: [18.6, 20.6], on_road: true, rot: 90}
+  - {prop: bedroll, at: [20.6, 20.6], on_road: true, rot: 90}
+  - {prop: bedroll, at: [16.6, 23.4], on_road: true, rot: 90}
+  - {prop: bedroll, at: [18.6, 23.4], on_road: true, rot: 90}
+  - {prop: strongbox, at: [21.5, 29.4], on_road: true, rot: 0}
+  - {prop: sacks, at: [18.6, 29.5], on_road: true}
+  - {prop: jars, at: [20.5, 29.4], on_road: true}
+  # shrine
+  - {prop: candle_ring, at: [42.5, 22.5], on_road: true}
+  - {prop: bones, at: [44.4, 27.4], on_road: true, rot: 15}
+  - {prop: bones, at: [41.6, 27.6], on_road: true, rot: 100}
+  - {prop: jars, at: [38.5, 22.5], on_road: true}
+
+labels:
+  - {text: Old cellar, at: [5.0, 2.7], size: 16}
+  - {text: Main tunnel, at: [16.0, 19.4], size: 16}
+  - {text: North tunnel, at: [17.3, 5.0], size: 15, angle: 90}
+  - {text: South tunnel, at: [30.2, 25.6], size: 15, angle: 90}
+  - {text: The Cistern, at: [26.0, 1.9], size: 22}
+  - {text: Refuse pit, at: [40.5, 2.9], size: 18}
+  - {text: The Lamplight Den, at: [9.0, 20.4], size: 18}
+  - {text: Quarters, at: [19.5, 19.5], size: 13}
+  - {text: Store, at: [19.5, 31.3], size: 13}
+  - {text: Drowned shrine, at: [41.5, 19.5], size: 18}
+  - {text: Planks, at: [24.5, 14.3], size: 10}
+
+lighting:
+  lights:
+    - {at: [9.5, 21.5], bright: 4, dim: 8}
+    - {at: [19.5, 26.5], bright: 3, dim: 6}
+    - {at: [42.5, 22.5], bright: 1.5, dim: 4, color: "#d8b05a"}
+    - {at: [3.5, 14.5], bright: 1, dim: 3, color: "#dfe6e0"}
+    - {at: [15.5, 4.5], bright: 1, dim: 3, color: "#dfe6e0"}
+    - {at: [44.5, 14.5], bright: 1, dim: 3, color: "#dfe6e0"}
+  note: "The sewers are dark. Three shafts let a little daylight in (D15, P5, AS15); at night they are dark too. The den keeps two lanterns (J22, T27), and candles burn in the drowned shrine."
+
+layout:
+  cartouche: A30-M34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: A16-AT17, text: "The channels are 2 ft deep and difficult terrain. The walkways beside them are 1 square wide."}
+    - {near: W5-AD10, text: "The cistern is deep: you have to swim."}
+    - {near: N7-O8, text: "Bridges and planks are normal ground. Test planks before you trust them."}
+    - {near: D15, text: "Iron rungs lead up to a manhole. Each foot climbed costs 1 extra foot of movement."}
+    - {near: AG34-AH34, text: "Grates let water and arrows through, but not people."}
+
+secrets:
+  - {id: T1, at: Y17, cells: [Y16, Y17], text: "Rotten planks: DC 12 Wisdom (Perception) or a look from below. The second creature to cross, or any Large one, breaks them: DC 12 Dexterity save or it falls into the channel, prone, and the noise wakes the cistern (gelatinous cube)."}
+  - {id: T2, at: AA24, cells: [AA24], text: "Bell wire at ankle height in the den's back passage: DC 14 Wisdom (Perception). It rings in the hall; the thieves snuff both lanterns and take cover behind the pillars."}
+  - {id: S1, at: I18, tunnel: [[8.5, 18.0], [8.5, 21.0]], reveal: [I19-I21], text: "The den's front door: a section of brick wall south of I18 that turns on a pivot, and a stair behind it (I19-I21) up to the hall. DC 15 Intelligence (Investigation), or DC 12 for anyone who sees the clean arc on the walkway. A knock in the right rhythm opens it. The player map shows solid ground here; the open way in is the back passage (AA24)."}
+  - {id: S2, at: V29, text: "The strongbox in the store (V30), DC 15 Dexterity with thieves' tools, holds 310 gp, a ledger of the guild's customers above ground and the key to the south grate (AG34-AH34)."}
+  - {id: S3, at: AR25, text: "Under the broken lid in the drowned shrine (AR25-AR26): a silver mask worth 250 gp. Whoever lifts it wakes the wererat's anger, and the two ghouls in the pool."}
+
+encounters:
+  - {key: gelatinous_cube, at: Z13}
+  - {key: otyugh, at: AQ6}
+  - {key: swarm_of_rats, at: M12}
+  - {key: swarm_of_rats, at: AF24}
+  - {key: giant_rat, at: S15}
+  - {key: giant_rat, at: T18}
+  - {key: giant_rat, at: M4}
+  - {key: bandit_dagger, at: G25}
+  - {key: bandit_dagger, at: L26}
+  - {key: bandit_crossbow, at: L22}
+  - {key: bandit_crossbow, at: S28}
+  - {key: spy, at: F22}
+  - {key: bandit_captain, at: U22}
+  - {key: wererat, at: AQ22}
+  - {key: ghoul, at: AN24}
+  - {key: ghoul, at: AM27}
+party:
+  - {id: P, at: D7}
+encounter_text: >-
+  The party comes down the stair of the old cellar. Rats follow them from the first turn, and each fight in the
+  tunnels brings one more swarm. The gelatinous cube stands in the cistern passage and fills it from wall to wall: DC 15
+  Wisdom (Perception) to see it before walking in. The otyugh lies in the pool of the refuse pit with only its eye out.
+  The Lamplight Den is a thieves' guild of six; its captain would rather sell passage (25 gp each) than fight, and
+  hates the wererat, who has taken two of the crew for the shrine. The wererat keeps two ghouls in the shrine pool and
+  flees through the south grate, to which it has the only other key.
+
+routes:
+  - {name: cellar to the north tunnel, width: 2, kinds: [stone_floor], from: D7, to: K7}
+  - {name: over the planks to the north walk, width: 1, kinds: [stone_floor], features: [cellar planks], from: K7, to: P8}
+  - {name: north walk of the main tunnel, width: 1, kinds: [stone_floor], features: [north bridge, overflow planks, pit planks], from: A15, to: AT15}
+  - {name: south walk of the main tunnel, width: 1, kinds: [stone_floor], features: [south bridge], from: A18, to: AT18}
+  - {name: across the main channel in the west, width: 2, kinds: [stone_floor], features: [west bridge], from: J16, to: J17}
+  - {name: Large creatures along the main channel, width: 2, kinds: [stone_floor, water_shallow], from: A16, to: AS16}
+  - {name: main tunnel to the cistern hall, width: 2, kinds: [stone_floor], from: Z14, to: Y11}
+  - {name: cistern hall to the refuse pit, width: 2, kinds: [stone_floor], from: AE8, to: AK7}
+  - {name: den back passage to the south tunnel, width: 1, kinds: [stone_floor], from: W28, to: AF28}
+  - {name: south tunnel to the shrine, width: 2, kinds: [stone_floor, water_shallow], from: AG26, to: AM25}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/sewer_city.yaml",
+#  "items": [
+#   {"id": "maps:sewer_city", "name": "City Sewers", "kind": "map", "preview": "dnd-maps/previews/sewer_city_player.png", "description": "Everything the city wants to forget ends up down here, and some of it has moved in", "uses": {"detail:bandit_captain": 1, "detail:bandit_crossbow": 2, "detail:bandit_dagger": 2, "detail:gelatinous_cube": 1, "detail:ghoul": 2, "detail:giant_rat": 3, "detail:otyugh": 1, "detail:spy": 1, "detail:swarm_of_rats": 2, "detail:wererat": 1},
+#    "tags": {
+#     "environment": ["sewer", "urban", "water"]}}
+#  ]}
+# ///
