@@ -429,6 +429,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Insects | `swarm_of_insects` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
+| Tiddalik | `tiddalik` | monster | L | assigned |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Water Elemental | `water_elemental` | monster | L | srd |
@@ -535,11 +536,13 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Adze | `adze` | monster | M | assigned |
+| Anansi | `anansi` | monster | M | assigned |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Ape | `ape` | monster | M | assigned |
 | Arch-hag | `arch_hag` | monster | L | repo |
 | Asanbosam | `asanbosam` | monster | M | assigned |
+| Aswang | `aswang` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
@@ -551,6 +554,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basan | `basan` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
+| Berberoka | `berberoka` | monster | L | assigned |
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
@@ -576,6 +580,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Drop bear | `drop_bear` | monster | M | assigned |
 | Dryad | `dryad` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
@@ -651,6 +656,7 @@ Figures tagged `any` are listed once, at the end.
 | Night Hag | `night_hag` | monster | M | srd |
 | Nixie | `nixie` | monster | M | repo |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
+| Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oni | `oni` | monster | L | srd |
@@ -675,6 +681,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
+| Sigbin | `sigbin` | monster | M | assigned |
 | Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sprite | `sprite` | monster | S | srd |
@@ -688,6 +695,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
+| Tiyanak | `tiyanak` | monster | S | assigned |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
@@ -838,6 +846,7 @@ Figures tagged `any` are listed once, at the end.
 | Mule | `mule` | monster | M | assigned |
 | Nandi bear | `nandi_bear` | monster | L | assigned |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
+| Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
@@ -862,7 +871,9 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tenome | `tenome` | monster | M | repo |
 | Thri-kreen Psion | `thri_kreen_psion` | monster | M | assigned |
+| Tiddalik | `tiddalik` | monster | L | assigned |
 | Tiger | `tiger` | monster | L | srd |
+| Tokoloshe | `tokoloshe` | monster | S | assigned |
 | Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -992,6 +1003,7 @@ Figures tagged `any` are listed once, at the end.
 | Mimi | `mimi` | monster | M | assigned |
 | Mule | `mule` | monster | M | assigned |
 | Nandi bear | `nandi_bear` | monster | L | assigned |
+| Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oilliphéist | `oillipheist` | monster | L | repo |
@@ -1047,6 +1059,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Ahool | `ahool` | monster | L | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
+| Anansi | `anansi` | monster | M | assigned |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Ape | `ape` | monster | M | assigned |
 | Asanbosam | `asanbosam` | monster | M | assigned |
@@ -1066,6 +1079,7 @@ Figures tagged `any` are listed once, at the end.
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
+| Drop bear | `drop_bear` | monster | M | assigned |
 | Dryad | `dryad` | monster | M | srd |
 | Elephant | `elephant` | monster | L | assigned |
 | Ettercap | `ettercap` | monster | M | srd |
@@ -1110,9 +1124,11 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Sarimanok | `sarimanok` | monster | M | assigned |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
+| Sigbin | `sigbin` | monster | M | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
@@ -1121,6 +1137,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
+| Tiyanak | `tiyanak` | monster | S | assigned |
 | Treant | `treant` | monster | L | srd |
 | Triceratops | `triceratops` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
@@ -1663,11 +1680,13 @@ Figures tagged `any` are listed once, at the end.
 | Adult Black Dragon | `adult_black_dragon` | monster | L | srd |
 | Ancient Black Dragon | `ancient_black_dragon` | monster | L | srd |
 | Arch-hag | `arch_hag` | monster | L | repo |
+| Aswang | `aswang` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Berberoka | `berberoka` | monster | L | assigned |
 | Black Dragon Wyrmling | `black_dragon_wyrmling` | monster | M | srd |
 | Bog Mummy | `bog_mummy` | monster | M | repo |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -1729,6 +1748,7 @@ Figures tagged `any` are listed once, at the end.
 | Revenant | `revenant` | monster | M | assigned |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
+| Sigbin | `sigbin` | monster | M | assigned |
 | Sprite | `sprite` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
@@ -1801,6 +1821,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Okubi | `okubi` | monster | M | repo |
 | Planetar | `planetar` | monster | L | srd |
+| Sarimanok | `sarimanok` | monster | M | assigned |
 | Set animal | `set_animal` | monster | M | repo |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
@@ -2024,9 +2045,11 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Adze | `adze` | monster | M | assigned |
 | Akaname | `akaname` | monster | S | repo |
+| Anansi | `anansi` | monster | M | assigned |
 | Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
+| Aswang | `aswang` | monster | M | assigned |
 | Bake-danuki | `bake_danuki` | monster | M | repo |
 | Bakeneko | `bakeneko` | monster | S | repo |
 | Bakezori | `bakezori` | monster | S | repo |
@@ -2126,6 +2149,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Revenant | `revenant` | monster | M | assigned |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
+| Sarimanok | `sarimanok` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
 | Shiro-uneri | `shiro_uneri` | monster | M | repo |
@@ -2147,6 +2171,7 @@ Figures tagged `any` are listed once, at the end.
 | Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
 | Tofu-kozo | `tofu_kozo` | monster | S | repo |
+| Tokoloshe | `tokoloshe` | monster | S | assigned |
 | Topiary Lion | `topiary_lion` | monster | L | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Vampire | `vampire` | monster | M | srd |
@@ -2303,6 +2328,7 @@ Figures tagged `any` are listed once, at the end.
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Bakunawa | `bakunawa` | monster | L | repo |
 | Bean-nighe | `bean_nighe` | monster | M | repo |
+| Berberoka | `berberoka` | monster | L | assigned |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Bronze Dragon Wyrmling | `bronze_dragon_wyrmling` | monster | M | srd |
@@ -2383,6 +2409,8 @@ Figures tagged `any` are listed once, at the end.
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Storm Giant | `storm_giant` | monster | L | repo |
 | Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
+| Tiddalik | `tiddalik` | monster | L | assigned |
+| Tokoloshe | `tokoloshe` | monster | S | assigned |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |
 | Ushi-oni | `ushi_oni` | monster | L | repo |

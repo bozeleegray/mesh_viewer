@@ -422,6 +422,16 @@ HP = {
     "likho": "Folklore",
     "zmey": "Folklore",
     "kapre": "Folklore",
+    "aswang": "Folklore",
+    "tiyanak": "Folklore",
+    "nuno_sa_punso": "Folklore",
+    "sigbin": "Folklore",
+    "sarimanok": "Folklore",
+    "berberoka": "Folklore",
+    "drop_bear": "Folklore",
+    "tiddalik": "Folklore",
+    "tokoloshe": "Folklore",
+    "anansi": "Folklore",
     "frost_giant": "HP 149",  # SRD 5.2
     "fire_giant": "HP 162",  # SRD 5.2
     "stone_giant": "HP 126",  # SRD 5.2

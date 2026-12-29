@@ -131,6 +131,11 @@ ORIGINS = {
     "Wendigo": ("native american", "wendigo"),            # Algonquian-speaking peoples
     "Thunderbird (mythology)": ("native american", "thunderbird"),
     "Jersey Devil": ("american", "jersey_devil"),         # New Jersey, colonial era
+    # Read online on 2026-12-29 (#174)
+    "Drop bear": ("australian", "drop_bear"),
+    "Tiddalik": ("australian", "tiddalik"),               # Gunaikurnai
+    "Tokoloshe": ("african", "tokoloshe"),                # Nguni
+    "Anansi": ("african", "anansi"),                      # Akan
     # Read in the English Wikipedia on 2026-12-29 (#174, second part)
     "Yara-ma-yha-who": ("australian", "yara_ma_yha_who"), # Aboriginal, southeastern Australia
     "Yowie": ("australian", "yowie"),                     # Aboriginal oral history

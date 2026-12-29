@@ -823,7 +823,7 @@ from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
 
-# Goblinoid War Camp (#189), batch 3: Barracks Tent Row (#197), Training Yard (#198)
+# Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
 BUILDINGS.update(WAR_DISCIPLINE)
@@ -843,12 +843,27 @@ from village.war_goblins import WAR_GOBLINS  # noqa: E402
 
 BUILDINGS.update(WAR_GOBLINS)
 
+# Goblinoid War Camp (#189), batch 4: Siege Workshop (#200), Grog Pit (#201)
+from village.war_industry import WAR_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(WAR_INDUSTRY)
+
+# Goblinoid War Camp (#189), batch 5: Prisoner Cages (#202)
+from village.war_prisoners import WAR_PRISONERS  # noqa: E402
+
+BUILDINGS.update(WAR_PRISONERS)
+
 # Goblinoid War Camp (#189): Fighting Pit (#203), War-God's Shrine (#204), Bone Shaman's Hut (#205)
 from village.war_arena import WAR_ARENA  # noqa: E402
 from village.war_ritual import WAR_RITUAL  # noqa: E402
 
 BUILDINGS.update(WAR_ARENA)
 BUILDINGS.update(WAR_RITUAL)
+
+# Goblinoid War Camp (#189), batch 7: Spiked War Gate (#207), Spike Wall Segments (#208), Rickety Watchtower (#209)
+from village.war_defense import WAR_DEFENSE  # noqa: E402
+
+BUILDINGS.update(WAR_DEFENSE)
 
 # Goblinoid War Camp (#189), batch 7: Plunder Store (#210)
 from village.war_loot import WAR_LOOT  # noqa: E402
