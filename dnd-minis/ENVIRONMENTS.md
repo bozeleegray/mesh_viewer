@@ -253,6 +253,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
+| Crab | `crab` | monster | S | assigned |
 | Djinni | `djinni` | monster | L | srd |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
@@ -2210,6 +2211,7 @@ Figures tagged `any` are listed once, at the end.
 | Chinese Dragon | `chinese_dragon` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
+| Crab | `crab` | monster | S | assigned |
 | Crocodile | `crocodile` | monster | L | srd |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Dorotabo | `dorotabo` | monster | M | repo |
