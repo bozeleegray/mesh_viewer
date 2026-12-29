@@ -16,6 +16,13 @@
                       to 0.15 mm short of both short edges and the posts stand on a 12.7 mm
                       pitch offset by a quarter square, so racks butt end to end on the grid and
                       the post rhythm and rail line continue across the join. One piece.
+                      Detail pass (#2417): in the middle bay a goblin thief hangs by the hood
+                      of his coat, tied over the top rail. Eyes shut, he hugs the largest fish
+                      with both arms, while an arctic fox on its hind legs pulls at the tail of it,
+                      a paw on his foot. His sack lies in the snow with two fish sliding out. The
+                      split fish vary in width and have notched tails and scored flesh; snow lies
+                      on the top rail. FDM builds leave out the cuts, scales, eye and ear
+                      hollows, and have fewer and thicker fingers and toes.
   arctic_ice_shelter  Ice-Fishing Shelter (#196, 1x1): an ice base plate with cracks and snow
                       patches; a four-course snow-block windbreak arc (stepped ends, snow caps,
                       drifts on the windward side) round a fishing hole with a slush rim. A jigging
