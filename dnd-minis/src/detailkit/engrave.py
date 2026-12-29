@@ -499,6 +499,7 @@ HP = {
     "triceratops": "HP 114",
     "tyrannosaurus_rex": "HP 136",
     "mammoth": "HP 126",
+    "elephant": "HP 76",
     "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2
@@ -590,6 +591,9 @@ HP = {
     "glowcap_barkeep": "HP 4 (Commoner)",
     "mushroom_gatherer": "HP 4 (Commoner)",
     "reed_cutter": "HP 4 (Commoner)",
+    "swamp_guide": "HP 16 (Scout)",
+    "bog_smith": "HP 4 (Commoner)",
+    "trap_fisher": "HP 11 (Tribal Warrior)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",

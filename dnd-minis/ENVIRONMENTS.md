@@ -716,6 +716,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Eagle | `eagle` | monster | S | srd |
+| Elephant | `elephant` | monster | L | assigned |
 | Elk | `elk` | monster | L | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
@@ -978,6 +979,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
 | Dryad | `dryad` | monster | M | srd |
+| Elephant | `elephant` | monster | L | assigned |
 | Ettercap | `ettercap` | monster | M | srd |
 | Flying Snake | `flying_snake` | monster | S | srd |
 | Ghost | `ghost` | monster | M | srd |
@@ -1620,6 +1622,7 @@ Figures tagged `any` are listed once, at the end.
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
+| Bog Smith | `bog_smith` | npc | M | assigned |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
 | Ferryman | `ferryman` | npc | M | assigned |
@@ -1628,6 +1631,8 @@ Figures tagged `any` are listed once, at the end.
 | Moonshiner | `moonshiner` | npc | S | assigned |
 | Reed Cutter | `reed_cutter` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
+| Swamp Guide | `swamp_guide` | npc | S | assigned |
+| Trap Fisher | `trap_fisher` | npc | M | assigned |
 
 ## temple
 
