@@ -5,7 +5,7 @@ use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::plain_skull;
 use crate::kits::dragon_heads::Color;
 use crate::kits::folk::{boulder, curve, hoop, Local};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, tower, up, wall};
+use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, tower, up};
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Op};
 use crate::{Built, Cfg, Result};
@@ -15,20 +15,20 @@ fn front(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
     for (deg, z) in [(-28.0, 7.0), (62.0, 4.4)] {
         let turn = rot(0.0, 0.0, deg);
-        o.push(sub(Cuboid(wall(deg, 0.0, z), v(0.38, 1.1, 1.25), 0.08, turn), 0.06));
-        o.push(add(Cuboid(wall(deg, 0.05, z - 1.55), v(1.0, 0.45, 0.28), 0.1, turn), 0.08));
+        o.push(sub(Cuboid(on_tower(deg, 0.0, z), v(0.38, 1.1, 1.25), 0.08, turn), 0.06));
+        o.push(add(Cuboid(on_tower(deg, 0.05, z - 1.55), v(1.0, 0.45, 0.28), 0.1, turn), 0.08));
     }
     // acid ran down from the edge and hardened into cords of slag
     let mut rng = Rng::new(10333);
     for deg in [-8.0, -2.0, 3.0, 9.0, 15.0] {
         let e = rng.uniform(4.6, 8.0);
-        let line = [wall(deg, -0.1, 11.4), wall(deg + 1.5, 0.05, 0.5 * (11.4 + e)), wall(deg + 1.0, 0.1, e)];
+        let line = [on_tower(deg, -0.1, 11.4), on_tower(deg + 1.5, 0.05, 0.5 * (11.4 + e)), on_tower(deg + 1.0, 0.1, e)];
         o.push(sub(Cone(line[0], line[1], 0.5, 0.3), 0.3));
         o.push(add(curve(&line, &[0.36, 0.34, 0.55]), 0.2));
     }
     // creepers
     for (deg, z) in [(-62.0, 10.6), (-84.0, 9.4), (38.0, 9.8)] {
-        let q = |a: f64, z: f64| wall(deg + a, 0.1, z);
+        let q = |a: f64, z: f64| on_tower(deg + a, 0.1, z);
         o.push(add(curve(&[q(0.0, z), q(6.0, 0.7 * z), q(-3.0, 0.4 * z), q(4.0, 0.3)], &[0.32, 0.36, 0.4, 0.5]), 0.1));
         for k in 0..5 {
             let t = (k as f64 + 0.5) / 5.0;

@@ -4,7 +4,7 @@ use crate::bases::Style;
 use crate::geom::{basis, rot, v, UP, V3};
 use crate::kits::dragon_heads::Color;
 use crate::kits::folk::{boulder, curve, Local};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, hoard, up, wall, TOWER};
+use crate::kits::great_dragon::{ancient_pose, build as dragon, hoard, on_tower, up, TOWER};
 use crate::kits::legends::blades;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -35,7 +35,7 @@ fn crag() -> Vec<Op> {
 
 /// Frame at the mouth of the adit: x across, -y out of the hill, z up from the ground.
 fn mouth() -> Local {
-    Local(wall(ADIT, 0.0, 0.0), rot(0.0, 0.0, ADIT), 1.0)
+    Local(on_tower(ADIT, 0.0, 0.0), rot(0.0, 0.0, ADIT), 1.0)
 }
 
 /// The adit with its timber, the rails and the cart full of ore. The tail passes over it at 5.8.
@@ -93,7 +93,7 @@ fn veins() -> Vec<Op> {
     .into_iter()
     .enumerate()
     {
-        let p = line.map(|(a, z)| wall(a, 0.05, z));
+        let p = line.map(|(a, z)| on_tower(a, 0.05, z));
         o.push(add(curve(&p, &[0.4, 0.6, 0.45, 0.6]), 0.12));
         for (i, q) in p.into_iter().enumerate() {
             let r = 0.75 + 0.2 * ((i + k) % 2) as f64;

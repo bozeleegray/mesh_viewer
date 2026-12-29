@@ -7,7 +7,7 @@ use crate::kits::dragon_heads::Color;
 use crate::kits::foliage::bowed_leaf;
 use crate::kits::folk::{boulder, curve, hoop, Local};
 use crate::kits::fungi::{bracket, toadstool};
-use crate::kits::great_dragon::{ancient_pose, build as dragon, up, wall, TOWER};
+use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, up, TOWER};
 use crate::noise::Noise3;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Func, Op, Sphere};
 use crate::{Built, Cfg, Result};
@@ -38,7 +38,7 @@ fn trunk() -> Vec<Op> {
 
 /// Hollow at the front with a thick, healed lip. Skulls lie in it and in front of it. The tail passes over it at 5.5.
 fn hollow(cfg: &Cfg) -> Vec<Op> {
-    let l = Local(wall(-4.0, 0.0, 0.0), rot(0.0, 0.0, -4.0), 1.0);
+    let l = Local(on_tower(-4.0, 0.0, 0.0), rot(0.0, 0.0, -4.0), 1.0);
     let lip: Vec<[f64; 3]> = [(-2.1, -0.2), (-2.05, 1.5), (-1.5, 3.4), (0.0, 4.8), (1.4, 3.5), (2.0, 1.6), (2.2, -0.2)].map(|(x, z)| [x, -0.15, z]).into();
     let mut o = vec![
         add(l.tube(&lip, &[0.75, 0.65, 0.6, 0.65, 0.6, 0.65, 0.8]), 0.25),
@@ -54,7 +54,7 @@ fn hollow(cfg: &Cfg) -> Vec<Op> {
 fn growth(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
     for (deg, z, foot) in [(-72.0, 11.4, 6.4), (-98.0, 10.6, 5.6), (34.0, 5.6, 0.2), (54.0, 6.6, 0.4)] {
-        let q = |a: f64, t: f64| wall(deg + a, 0.4, z + (foot - z) * t);
+        let q = |a: f64, t: f64| on_tower(deg + a, 0.4, z + (foot - z) * t);
         let r = cfg.r_haft(0.42);
         o.push(add(curve(&[q(0.0, 0.0), q(5.0, 0.35), q(-3.0, 0.7), q(3.0, 1.0)], &[r]), 0.15));
         for i in 0..6 {
@@ -65,11 +65,11 @@ fn growth(cfg: &Cfg) -> Vec<Op> {
         }
     }
     for (deg, z, w) in [(-34.0, 9.4, 1.9), (-46.0, 10.4, 1.4), (-24.0, 10.6, 1.3), (-38.0, 2.6, 1.5), (68.0, 4.2, 1.8), (76.0, 5.6, 1.4)] {
-        let out = wall(deg, 1.0, 0.0) - wall(deg, 0.0, 0.0);
-        o.extend(bracket(wall(deg, 0.25, z), out, w, cfg.pick(0.42, 0.5)));
+        let out = on_tower(deg, 1.0, 0.0) - on_tower(deg, 0.0, 0.0);
+        o.extend(bracket(on_tower(deg, 0.25, z), out, w, cfg.pick(0.42, 0.5)));
     }
     // stub of a branch with a knothole at its end
-    let (a, b) = (wall(-86.0, -0.6, 8.4), wall(-90.0, 3.2, 10.2));
+    let (a, b) = (on_tower(-86.0, -0.6, 8.4), on_tower(-90.0, 3.2, 10.2));
     let d = (b - a).unit();
     o.push(add(Cone(a, b, 1.3, 1.0), 0.6));
     o.push(add(hoop(b + d * 0.7, d, 0.75, 0.35), 0.1));
