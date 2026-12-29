@@ -89,6 +89,13 @@ watchtower.open_view = (("platform",),)
 
 # ------------------------------------------------------------------ well (one piece)
 def well():
+    """Well (1x1): an octopus has come up the shaft, and it has wound itself up: one arm turns the crank, and the bucket sits
+    upside down on its head as a hat, still tied to the rope. It gives back everything that was dropped in. One arm sets a
+    coin on a stack; more coins, a boot with a hole in the toe and a horseshoe lie beside it. Another arm dangles a fish
+    over a cat that stands up against the curb. At the back the frog of the well moves out: it sits on an upturned pail with
+    its belongings on a stick, and an arm waves after it. The water carrier has fled and left a spilled pail and a clog. The
+    curb is of rough stones, the ground cobbled, the posts have braces. FDM builds have no dimples in the suckers, plain
+    coins, no staves on the pails, no pegs in the timber, no gills on the fish and no mouth on the frog. One piece."""
     return rustmodel.pieces("well")
 
 
