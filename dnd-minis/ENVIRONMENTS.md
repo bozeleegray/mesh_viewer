@@ -197,6 +197,7 @@ Figures tagged `any` are listed once, at the end.
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
+| Mimi | `mimi` | monster | M | assigned |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
 | Mind Flayer Arcanist | `mind_flayer_arcanist` | monster | M | assigned |
@@ -238,6 +239,7 @@ Figures tagged `any` are listed once, at the end.
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wererat | `wererat` | monster | M | srd |
+| Whowie | `whowie` | monster | L | assigned |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Fungus Farmer | `fungus_farmer` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
@@ -263,6 +265,7 @@ Figures tagged `any` are listed once, at the end.
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
@@ -524,11 +527,13 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adze | `adze` | monster | M | assigned |
 | Anansi | `anansi` | monster | M | assigned |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Ape | `ape` | monster | M | assigned |
 | Arch-hag | `arch_hag` | monster | L | repo |
+| Asanbosam | `asanbosam` | monster | M | assigned |
 | Aswang | `aswang` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
@@ -630,6 +635,7 @@ Figures tagged `any` are listed once, at the end.
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
+| Lightning bird | `lightning_bird` | monster | M | assigned |
 | Likho | `likho` | monster | M | repo |
 | Lindworm | `lindworm` | monster | L | repo |
 | Lion | `lion` | monster | L | srd |
@@ -637,6 +643,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |
+| Nandi bear | `nandi_bear` | monster | L | assigned |
 | Needle Blight | `needle_blight` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nixie | `nixie` | monster | M | repo |
@@ -706,8 +713,10 @@ Figures tagged `any` are listed once, at the end.
 | Wolpertinger | `wolpertinger` | monster | S | repo |
 | Worg | `worg` | monster | L | srd |
 | Yama-jijii | `yamajijii` | monster | M | repo |
+| Yara-ma-yha-who | `yara_ma_yha_who` | monster | S | assigned |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Young Green Dragon | `young_dragon` | monster | L | srd |
+| Yowie | `yowie` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Archery Instructor | `archery_instructor` | npc | M | assigned |
@@ -736,6 +745,7 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Abhartach | `abhartach` | monster | M | repo |
+| Adze | `adze` | monster | M | assigned |
 | Akashita | `akashita` | monster | M | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -820,11 +830,13 @@ Figures tagged `any` are listed once, at the end.
 | Kudan | `kudan` | monster | M | repo |
 | Lamia | `lamia` | monster | L | srd |
 | Leprechaun | `leprechaun` | monster | S | repo |
+| Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
 | Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Mule | `mule` | monster | M | assigned |
+| Nandi bear | `nandi_bear` | monster | L | assigned |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
@@ -867,6 +879,7 @@ Figures tagged `any` are listed once, at the end.
 | Weasel | `weasel` | monster | S | assigned |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
+| Whowie | `whowie` | monster | L | assigned |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
@@ -967,6 +980,7 @@ Figures tagged `any` are listed once, at the end.
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
+| Inkanyamba | `inkanyamba` | monster | L | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -974,10 +988,13 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
 | Leprechaun | `leprechaun` | monster | S | repo |
+| Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
+| Mimi | `mimi` | monster | M | assigned |
 | Mule | `mule` | monster | M | assigned |
+| Nandi bear | `nandi_bear` | monster | L | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
@@ -1022,6 +1039,7 @@ Figures tagged `any` are listed once, at the end.
 | Yamata no Orochi | `yamata_no_orochi` | monster | L | repo |
 | Young Copper Dragon | `young_copper_dragon` | monster | L | srd |
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
+| Yowie | `yowie` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1036,6 +1054,7 @@ Figures tagged `any` are listed once, at the end.
 | Anansi | `anansi` | monster | M | assigned |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
 | Ape | `ape` | monster | M | assigned |
+| Asanbosam | `asanbosam` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
@@ -1087,6 +1106,7 @@ Figures tagged `any` are listed once, at the end.
 | Manticore | `manticore` | monster | L | srd |
 | Mapinguari | `mapinguari` | monster | L | repo |
 | Medusa | `medusa` | monster | M | srd |
+| Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
 | Ogre | `ogre` | monster | L | srd |
 | Owl | `owl` | monster | S | srd |
@@ -1120,6 +1140,7 @@ Figures tagged `any` are listed once, at the end.
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Yara-ma-yha-who | `yara_ma_yha_who` | monster | S | assigned |
 | Zombie | `zombie` | monster | M | srd |
 | Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
@@ -1249,6 +1270,7 @@ Figures tagged `any` are listed once, at the end.
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
+| Inkanyamba | `inkanyamba` | monster | L | assigned |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
 | Jinmenju | `jinmenju` | monster | M | repo |
 | Knocker | `knocker` | monster | S | repo |
@@ -1262,7 +1284,9 @@ Figures tagged `any` are listed once, at the end.
 | Magmin | `magmin` | monster | S | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Medusa | `medusa` | monster | M | srd |
+| Mimi | `mimi` | monster | M | assigned |
 | Mule | `mule` | monster | M | assigned |
+| Nandi bear | `nandi_bear` | monster | L | assigned |
 | Nekomata | `nekomata` | monster | M | repo |
 | Nian | `nian` | monster | L | repo |
 | Nue | `nue` | monster | M | repo |
@@ -1316,6 +1340,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
+| Yowie | `yowie` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Armorer | `armorer` | npc | M | assigned |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
@@ -1370,6 +1395,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Killer Whale | `killer_whale` | monster | L | srd |
 
 ## plane-of-air
@@ -1643,6 +1669,8 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adult Black Dragon | `adult_black_dragon` | monster | L | srd |
+| Ancient Black Dragon | `ancient_black_dragon` | monster | L | srd |
 | Arch-hag | `arch_hag` | monster | L | repo |
 | Aswang | `aswang` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
@@ -1695,8 +1723,11 @@ Figures tagged `any` are listed once, at the end.
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
+| Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
 | Mud Mephit | `mud_mephit` | monster | S | repo |
+| Muldjewangk | `muldjewangk` | monster | L | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
+| Ninki Nanka | `ninki_nanka` | monster | L | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Oilliphéist | `oillipheist` | monster | L | repo |
@@ -2004,6 +2035,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adze | `adze` | monster | M | assigned |
 | Akaname | `akaname` | monster | S | repo |
 | Anansi | `anansi` | monster | M | assigned |
 | Animated Broom | `animated_broom` | monster | S | repo |
@@ -2313,6 +2345,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Seahorse | `giant_seahorse` | monster | L | srd |
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
@@ -2322,6 +2355,7 @@ Figures tagged `any` are listed once, at the end.
 | Hunter Shark | `hunter_shark` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Hyosube | `hyosube` | monster | S | repo |
+| Inkanyamba | `inkanyamba` | monster | L | assigned |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jorogumo | `jorogumo` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
@@ -2338,8 +2372,11 @@ Figures tagged `any` are listed once, at the end.
 | Merfolk Wavebender (Breaker) | `merfolk_wavebender_breaker` | monster | M | variant |
 | Merfolk Wavebender (Crest) | `merfolk_wavebender_crest` | monster | M | variant |
 | Merrow | `merrow` | monster | L | srd |
+| Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
+| Muldjewangk | `muldjewangk` | monster | L | assigned |
 | Nian | `nian` | monster | L | repo |
 | Ningyo | `ningyo` | monster | M | repo |
+| Ninki Nanka | `ninki_nanka` | monster | L | assigned |
 | Nixie | `nixie` | monster | M | repo |
 | Nuckelavee | `nuckelavee` | monster | L | repo |
 | Nure-onna | `nure_onna` | monster | M | repo |
@@ -2372,6 +2409,7 @@ Figures tagged `any` are listed once, at the end.
 | Vodyanoy | `vodyanoy` | monster | M | repo |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Water Weird | `water_weird` | monster | L | repo |
+| Whowie | `whowie` | monster | L | assigned |
 | Wulver | `wulver` | monster | M | repo |
 | Ferryman | `ferryman` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |

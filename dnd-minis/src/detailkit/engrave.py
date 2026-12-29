@@ -216,6 +216,8 @@ HP = {
     "young_red_dragon": "HP 178",
     "young_blue_dragon": "HP 152",
     "young_black_dragon": "HP 127",
+    "adult_black_dragon": "HP 195",  # SRD 5.2
+    "ancient_black_dragon": "HP 367",  # SRD 5.2
     "young_white_dragon": "HP 133",
     "young_brass_dragon": "HP 110",
     "young_bronze_dragon": "HP 142",
@@ -459,6 +461,18 @@ HP = {
     "fear_gorta": "Folklore",
     "leprechaun": "Folklore",
     "knocker": "Folklore",
+    "yara_ma_yha_who": "Folklore",
+    "yowie": "Folklore",
+    "mimi": "Folklore",
+    "muldjewangk": "Folklore",
+    "whowie": "Folklore",
+    "lightning_bird": "Folklore",
+    "inkanyamba": "Folklore",
+    "adze": "Folklore",
+    "asanbosam": "Folklore",
+    "ninki_nanka": "Folklore",
+    "nandi_bear": "Folklore",
+    "mokele_mbembe": "Folklore",
     "grindylow": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",
@@ -671,6 +685,7 @@ HP = {
     "piranha": "HP 1",  # SRD 5.2; the Quipper of SRD 5.1 has the same
     "ape": "HP 19",
     "hunter_shark": "HP 45",
+    "giant_shark": "HP 126",  # SRD 5.1; 92 in SRD 5.2
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
