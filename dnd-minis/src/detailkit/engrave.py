@@ -128,6 +128,7 @@ HP = {
     "akashita": "Folklore",
     "vrock": "HP 104",
     "satyr_revelmaster": None,  # no SRD stat block
+    "centaur_warden": None,  # no SRD stat block
     "shojo": "Folklore",
     "dretch": "HP 18",
     "nure_onna": "Folklore",
@@ -641,6 +642,8 @@ HP = {
     "vizier": "HP 9 (Noble)",
     "playwright": "HP 4 (Commoner)",
     "coachman": "HP 4 (Commoner)",
+    "night_market_dealer": "HP 4 (Commoner)",
+    "sea_priest": "HP 27 (Priest)",
     "dressmaker": "HP 4 (Commoner)",
     "town_crier": "HP 4 (Commoner)",
     "court_herald": "HP 9 (Noble)",

@@ -312,6 +312,7 @@ Figures tagged `any` are listed once, at the end.
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
+| Sea Priest | `sea_priest` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shipwright | `shipwright` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
@@ -451,6 +452,7 @@ Figures tagged `any` are listed once, at the end.
 | Caramel Dragon | `candy_caramel_dragon` | monster | L | assigned |
 | Cat-sith | `cat_sith` | monster | M | repo |
 | Centaur | `centaur` | monster | L | srd |
+| Centaur Warden | `centaur_warden` | monster | L | variant |
 | Chimera | `chimera` | monster | L | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
@@ -531,6 +533,7 @@ Figures tagged `any` are listed once, at the end.
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
+| Centaur Warden | `centaur_warden` | monster | L | variant |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
@@ -722,6 +725,7 @@ Figures tagged `any` are listed once, at the end.
 | Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Centaur | `centaur` | monster | L | srd |
+| Centaur Warden | `centaur_warden` | monster | L | variant |
 | Chimera | `chimera` | monster | L | srd |
 | Chupacabra | `chupacabra` | monster | M | repo |
 | Cockatrice | `cockatrice` | monster | S | srd |
@@ -1718,6 +1722,7 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Sea Priest | `sea_priest` | npc | M | assigned |
 | Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
@@ -1903,6 +1908,7 @@ Figures tagged `any` are listed once, at the end.
 | Glowcap Barkeep | `glowcap_barkeep` | npc | S | assigned |
 | Lizard Handler | `lizard_handler` | npc | S | assigned |
 | Miner | `miner` | npc | M | assigned |
+| Night Market Dealer | `night_market_dealer` | npc | S | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 
 ## urban
@@ -2109,6 +2115,7 @@ Figures tagged `any` are listed once, at the end.
 | Midwife | `midwife` | npc | M | assigned |
 | Miller | `miller` | npc | M | assigned |
 | Net Mender | `net_mender` | npc | M | assigned |
+| Night Market Dealer | `night_market_dealer` | npc | S | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Nomad Chieftain | `nomad_chieftain` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
@@ -2124,6 +2131,7 @@ Figures tagged `any` are listed once, at the end.
 | Rope Maker | `rope_maker` | npc | M | assigned |
 | Salt Raker | `salt_raker` | npc | M | assigned |
 | Scout Captain | `scout_captain` | npc | M | assigned |
+| Sea Priest | `sea_priest` | npc | M | assigned |
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shipwright | `shipwright` | npc | M | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
