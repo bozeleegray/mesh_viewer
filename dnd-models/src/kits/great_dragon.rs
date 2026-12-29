@@ -203,6 +203,37 @@ pub fn ancient_pose() -> Pose {
     }
 }
 
+/// Heap of n coins: a mound about c with these radii, its surface covered with coins that lie on it at all angles.
+pub fn hoard(cfg: &Cfg, c: V3, r: V3, n: usize, seed: u64) -> Vec<Op> {
+    let mut rng = Rng::new(seed);
+    let mut o = vec![add(Ellipsoid(c, r, M3::ID), 0.3)];
+    let (rad, t) = (cfg.pick(0.8, 1.0), cfg.pick(0.26, 0.38));
+    for i in 0..n {
+        // spread evenly over the upper half, then shaken
+        let z = 1.0 - 0.95 * (i as f64 + 0.5) / n as f64;
+        let (a, q) = (2.39996 * i as f64 + rng.uniform(-0.25, 0.25), (1.0 - z * z).sqrt());
+        let e = v(q * a.cos(), q * a.sin(), z);
+        let p = c + e.zip(r, |a, b| a * b);
+        let axis = (e.zip(r, |a, b| a / b).unit() + v(rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.25)).unit();
+        o.push(add(Disc { a: p - axis * t, b: p + axis * t, ra: rad, rb: rad, ease: 0.1 }, 0.05));
+    }
+    o
+}
+
+/// Crown of radius r with blunt, beaded points, the lower edge of its band at the origin of l.
+pub fn crown(cfg: &Cfg, l: &Local, r: f64) -> Vec<Op> {
+    let t = cfg.r_feature(0.34);
+    let axis = l.dir(0.0, 0.0, 1.0);
+    let mut o: Vec<Op> = [0.1, 0.55].map(|z| add(Ring(l.p(0.0, 0.0, z), axis, r * l.s, t), 0.12)).into();
+    for i in 0..8 {
+        let (s, c) = (TAU * i as f64 / 8.0).sin_cos();
+        let (a, b) = (l.p(r * s, r * c, 0.5), l.p(1.12 * r * s, 1.12 * r * c, 1.7));
+        o.push(add(Cone(a, b, 1.25 * t, 0.9 * t), 0.12));
+        o.push(add(Sphere(b, 1.3 * t), 0.06));
+    }
+    o
+}
+
 /// Foot with three toes in front and one behind; the ball of the foot is one toe's thickness over what it stands on.
 fn foot(cfg: &Cfg, sx: f64, l: &Leg, s: f64, ops: &mut Vec<Op>, det: &mut Vec<Op>) {
     let q = l.joints[3];
@@ -340,35 +371,4 @@ pub fn tower() -> Vec<Op> {
         (0.85 * (r - edge)).max(z - top + broken)
     };
     vec![pillar(wall, r0 + 1.4)]
-}
-
-/// Heap of n coins: a mound about c with these radii, its surface covered with coins that lie on it at all angles.
-pub fn hoard(cfg: &Cfg, c: V3, r: V3, n: usize, seed: u64) -> Vec<Op> {
-    let mut rng = Rng::new(seed);
-    let mut o = vec![add(Ellipsoid(c, r, M3::ID), 0.3)];
-    let (rad, t) = (cfg.pick(0.8, 1.0), cfg.pick(0.26, 0.38));
-    for i in 0..n {
-        // spread evenly over the upper half, then shaken
-        let z = 1.0 - 0.95 * (i as f64 + 0.5) / n as f64;
-        let (a, q) = (2.39996 * i as f64 + rng.uniform(-0.25, 0.25), (1.0 - z * z).sqrt());
-        let e = v(q * a.cos(), q * a.sin(), z);
-        let p = c + e.zip(r, |a, b| a * b);
-        let axis = (e.zip(r, |a, b| a / b).unit() + v(rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.25)).unit();
-        o.push(add(Disc { a: p - axis * t, b: p + axis * t, ra: rad, rb: rad, ease: 0.1 }, 0.05));
-    }
-    o
-}
-
-/// Crown of radius r with blunt, beaded points, the lower edge of its band at the origin of l.
-pub fn crown(cfg: &Cfg, l: &Local, r: f64) -> Vec<Op> {
-    let t = cfg.r_feature(0.34);
-    let axis = l.dir(0.0, 0.0, 1.0);
-    let mut o: Vec<Op> = [0.1, 0.55].map(|z| add(Ring(l.p(0.0, 0.0, z), axis, r * l.s, t), 0.12)).into();
-    for i in 0..8 {
-        let (s, c) = (TAU * i as f64 / 8.0).sin_cos();
-        let (a, b) = (l.p(r * s, r * c, 0.5), l.p(1.12 * r * s, 1.12 * r * c, 1.7));
-        o.push(add(Cone(a, b, 1.25 * t, 0.9 * t), 0.12));
-        o.push(add(Sphere(b, 1.3 * t), 0.06));
-    }
-    o
 }
