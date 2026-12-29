@@ -153,7 +153,7 @@ impl FigureView {
             }
             return view;
         }
-        let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats: Vec::new() };
+        let task = Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), model: None, stats: Vec::new() };
         let job = Job {
             index: catalog.index.clone(),
             out: view.part.clone(),

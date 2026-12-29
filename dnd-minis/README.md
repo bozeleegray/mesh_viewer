@@ -1,7 +1,8 @@
 # D&D beginner-campaign miniatures (procedural, 3D-printable)
 
 **New models are written in Rust: see [`../dnd-models/README.md`](../dnd-models/README.md).** The Python geometry described
-here is being ported. Rosters, tags, engraving, validation and previews stay in Python.
+here is being ported. Rosters, tags, engraving, validation and previews stay in Python; Mesh Viewer
+has its own engraving and validation in Rust for the files it creates (`dnd-models/src/finish.rs`).
 
 Original miniatures generated with Python: a vectorized signed-distance (SDF) modeling kernel meshed by
 narrow-band marching cubes, plus [manifold3d](https://github.com/elalish/manifold) CSG for booleans and export.
