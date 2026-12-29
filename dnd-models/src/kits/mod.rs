@@ -132,6 +132,7 @@ pub mod strips;
 pub mod swamp;
 pub mod sweep;
 pub mod talons;
+pub mod temple_folk;
 pub mod tentacle;
 pub mod thin_arms;
 pub mod townsfolk;

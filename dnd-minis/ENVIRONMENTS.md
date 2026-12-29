@@ -1041,9 +1041,12 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Zombie | `zombie` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Ball Player | `ball_player` | npc | M | assigned |
+| Cacao Grinder | `cacao_grinder` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
+| Star Reader | `star_reader` | npc | M | assigned |
 
 ## laboratory
 
@@ -2014,6 +2017,7 @@ Figures tagged `any` are listed once, at the end.
 | Alchemist | `alchemist` | npc | S | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Baker | `baker` | npc | S | assigned |
+| Ball Player | `ball_player` | npc | M | assigned |
 | Banker | `banker` | npc | M | assigned |
 | Beggar | `beggar` | npc | M | assigned |
 | Bell Ringer | `bell_ringer` | npc | M | assigned |
@@ -2021,6 +2025,7 @@ Figures tagged `any` are listed once, at the end.
 | Blacksmith | `blacksmith` | npc | M | assigned |
 | Butcher | `butcher` | npc | M | assigned |
 | Butler | `butler` | npc | M | assigned |
+| Cacao Grinder | `cacao_grinder` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Coachman | `coachman` | npc | M | assigned |
@@ -2085,6 +2090,7 @@ Figures tagged `any` are listed once, at the end.
 | Smuggler | `smuggler` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Stablehand | `stablehand` | npc | M | assigned |
+| Star Reader | `star_reader` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
