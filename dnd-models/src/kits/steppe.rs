@@ -108,7 +108,8 @@ fn blade(cfg: &Cfg, x: f64, y: f64, z: f64, h: f64, lean: f64, az: f64) -> Manif
     Manifold::cylinder(h, r0, r1, 8, false).rotate(lean, 0.0, az).translate(x, y, z - 0.2)
 }
 
-fn grass_tuft(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng) -> Manifold {
+/// Tuft of short grass blades standing at height `z`.
+pub fn grass_tuft(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng) -> Manifold {
     let n = rng.choice(&[4, 5, 6]);
     let blades: Vec<Manifold> = (0..n)
         .map(|_| {

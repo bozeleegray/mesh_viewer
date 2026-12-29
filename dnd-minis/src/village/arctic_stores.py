@@ -16,11 +16,18 @@
                       to 0.15 mm short of both short edges and the posts stand on a 12.7 mm
                       pitch offset by a quarter square, so racks butt end to end on the grid and
                       the post rhythm and rail line continue across the join. One piece.
-  arctic_ice_shelter  Ice-Fishing Shelter (#196, 1x1): an ice base plate with cracks and snow
-                      patches; a four-course snow-block windbreak arc (stepped ends, snow caps,
-                      drifts on the windward side) round a fishing hole with a slush rim. A jigging
-                      stick rests on a forked prop with its line down into the hole; a three-legged
-                      stool and three caught fish lie on the ice. One piece (open scenery).
+                      Detail pass (#2417): in the middle bay a goblin thief hangs by the hood
+                      of his coat, tied over the top rail. Eyes shut, he hugs the largest fish
+                      with both arms, while an arctic fox on its hind legs pulls at the tail of it,
+                      a paw on his foot. His sack lies in the snow with two fish sliding out. The
+                      split fish vary in width and have notched tails and scored flesh; snow lies
+                      on the top rail. FDM builds leave out the cuts, scales, eye and ear
+                      hollows, and have fewer and thicker fingers and toes.
+  arctic_ice_shelter  Ice-Fishing Shelter (#196, detail pass #2414, 1x1): an ice base plate with cracks and
+                      snow patches; a four-course snow-block windbreak arc (stepped ends, snow caps,
+                      drifts on the windward side) round a fishing hole with a slush rim. A polar bear
+                      sits on the three-legged stool and fishes, a seal in a second hole takes the
+                      best fish, the fisherman peeks over the wall. One piece (open scenery).
 
 Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
@@ -35,6 +42,13 @@ def fish_racks():
 
 
 def ice_shelter():
+    """Ice-Fishing Shelter (1x1): a polar bear has taken over the fishing. It sits on the fisherman's stool in the lee of the
+    windbreak, elbows on its knees and the stick in both paws, and has eyes only for the line; the tip of its tongue shows
+    in the corner of its mouth. Beside it a seal has broken through the ice and makes off with the best fish of the catch,
+    with a straight face. The fisherman peeks over the wall, both mittens on the top course. His ice chisel and his bait
+    box lie where he dropped them. FDM builds have two toes to a forepaw instead of three, no tongue and no mouth line on
+    the bear, no gills on the seal's fish, no brows on the fisherman, no saw marks on the snow blocks and no cracks in the
+    ice. One piece."""
     return rustmodel.pieces("arctic_ice_shelter")
 
 

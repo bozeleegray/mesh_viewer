@@ -1,5 +1,5 @@
-"""Fallen City and Sewers (#211), batch 2: Broken Keep (#212, 3x3), Sunken Library (#213, 3x2) and Drained
-Bathhouse (#214, 3x2). Shared parts: kits::ruin, kits::ruin_props (dnd-models).
+"""Fallen City and Sewers (#211), batch 2: Broken Keep (#212, 3x3), Sunken Library (#213, 3x2), Drained
+Bathhouse (#214, 3x2) and Ruined Amphitheater (#215, 3x3). Shared parts: kits::ruin, kits::ruin_props (dnd-models).
 
 `ruin_broken_keep` - two prints:
     base   - what is left of the citadel: a round corner tower stump at the back left with a guardroom under
@@ -17,6 +17,11 @@ Bathhouse (#214, 3x2). Shared parts: kits::ruin, kits::ruin_props (dnd-models).
 `ruin_bathhouse` - one print: an empty pool with steps and a mosaic (two fish round a star, in a ring of
              waves), scummy water left in one corner, a colonnade broken to stumps but for one whole arch,
              floor-heating pillars where the floor has fallen in, a cracked basin, benches and clothes niches.
+
+`ruin_amphitheater` - one print: three tiers in a half circle, 14 mm deep, the top one a terrace that fills the square
+             corners; the right part has slid down into rubble with a level spot for a Medium figure. A passage from each
+             side, one under a whole gate arch, one between broken jambs. A stage with a trap before a scene wall with
+             three doors and two masks, whole on the left, broken down on the right.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel
@@ -43,16 +48,28 @@ def bathhouse():
 bathhouse.open_view = ((),)
 
 
+def amphitheater():
+    return rustmodel.pieces("ruin_amphitheater")
+
+
+amphitheater.open_view = ((),)
+
+
 RUIN_CIVIC = {
     "ruin_broken_keep": ("Broken Keep", (3, 3), broken_keep),
     "ruin_sunken_library": ("Sunken Library", (3, 2), sunken_library),
     "ruin_bathhouse": ("Drained Bathhouse", (3, 2), bathhouse),
+    "ruin_amphitheater": ("Ruined Amphitheater", (3, 3), amphitheater),
 }
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/ruin_civic.py",
 #  "items": [
+#   {"id": "village:ruin_amphitheater", "name": "Ruined Amphitheater", "kind": "building", "grid_w": 3, "grid_h": 3, "function": "amphitheater",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
 #   {"id": "village:ruin_bathhouse", "name": "Drained Bathhouse", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "bathhouse",
 #    "tags": {
 #     "environment": ["ruins", "sewer"],

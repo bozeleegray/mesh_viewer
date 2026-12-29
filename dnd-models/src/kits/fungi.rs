@@ -1,5 +1,6 @@
 //! Parts of the giant fungi: caps with gills, toadstools, torn veils and bracket fungi (`shrieker.py`, `myconid_*.py`).
-use crate::geom::{frame, modulo, v, M3, UP, V3};
+use crate::geom::{frame, linspace, modulo, v, M3, UP, V3};
+use crate::kits::undead::spline;
 use crate::rng::Rng;
 use crate::sdf::{add, smax, smin, Ellipsoid, Func, Op, Prim, Sphere, Tube};
 use crate::Cfg;
@@ -139,5 +140,75 @@ impl Outline {
         let (fx, fy) = (x - i as f64, y - j as f64);
         let at = |i: usize, j: usize| f64::from(self.d[i * self.n[1] + j]);
         (at(i, j) * (1.0 - fy) + at(i, j + 1) * fy) * (1.0 - fx) + (at(i + 1, j) * (1.0 - fy) + at(i + 1, j + 1) * fy) * fx
+    }
+}
+
+/// Section (radius, height) of the bell cap, outside and inside.
+const OUTER: [[f64; 2]; 11] = [
+    [8.55, 0.0],
+    [8.95, 0.8],
+    [8.6, 2.1],
+    [7.6, 3.7],
+    [6.1, 5.4],
+    [4.6, 7.2],
+    [3.3, 9.0],
+    [2.2, 10.8],
+    [1.45, 12.2],
+    [0.98, 13.2],
+    [0.55, 13.75],
+];
+const INNER: [[f64; 2]; 5] = [[7.7, 0.0], [7.35, 0.9], [6.7, 2.3], [5.3, 3.5], [3.6, 4.2]];
+/// Bell cap with its rim plane through c: hollow, on radial gills. bend: local xy shift of the tip.
+pub fn bell_cap(c: V3, mm: M3, s: f64, bend: [f64; 2], seed: u64, gills: f64, th: f64) -> impl Prim {
+    let sp = |pp: &[[f64; 2]]| {
+        spline(&pp.iter().map(|q| v(q[0], q[1], 0.0)).collect::<Vec<_>>(), 5).iter().map(|p| [p[0], p[1]]).collect::<Vec<_>>()
+    };
+    let (top, inn) = (sp(&OUTER), sp(&INNER));
+    let (lo, hi) = ([-1.0, -3.0], [13.0, 17.0]);
+    let outline = [
+        &[[-1.0, 13.95], [0.0, 13.95]][..],
+        &top.iter().rev().copied().collect::<Vec<_>>(),
+        &[[8.12, -0.3]],
+        &inn,
+        &[[-1.0, 4.3]],
+    ]
+    .concat();
+    let shell = Outline::new(&outline, lo, hi);
+    let lip = if th > 5.0 { v(-0.75, -0.75, -0.7) } else { v(1.5, 1.3, 1.2) }; // a small FDM cap is solid down to its rim
+    let mut core = vec![[0.0, lip[0]], [6.9, lip[1]], [if th > 5.0 { 8.0 } else { 7.6 }, lip[2]]];
+    core.extend(inn[4..].iter().map(|q| [q[0] + 0.35, q[1] + 0.35]));
+    core.push([0.0, 4.7]);
+    let fill = Outline::new(&core, lo, hi);
+    let ph = Rng::new(seed).uniforms(0.0, 6.28, 4);
+    let fn_ = move |p: V3| {
+        let [x, y, w] = (mm.inv(p - c) / s).0;
+        let q = ((w - 4.0) / 10.0).clamp(0.0, 1.3).powi(2);
+        let (x, y) = (x - q * bend[0], y - q * bend[1]);
+        let (a, r) = (y.atan2(x), x.hypot(y));
+        let e = (r / 8.5).clamp(0.0, 1.2).powi(3);
+        let w = w - e * (0.55 * (3.0 * a + ph[0]).sin() + 0.3 * (5.0 * a + ph[1]).sin());
+        let r = r * (1.0 + 0.02 * (4.0 * a + ph[2]).sin() + 0.012 * (9.0 * a + ph[3]).sin() * e);
+        let body = shell.at(r, w)
+            + (if s > 0.6 {
+                0.1 * (21.0 * a + 0.5 * (4.0 * a).sin()).sin().abs() * ((r - 5.2) / 2.5).clamp(0.0, 1.0)
+            } else {
+                0.0
+            });
+        let g = (modulo(a / (2.0 * PI) * gills, 1.0) - 0.5).abs() * 2.0 * PI / gills * r - th / s / 2.0;
+        let g = if r < 3.9 { g.min(r - 3.8) } else { g };
+        body.min(fill.at(r, w).max(g)) * s * 0.85
+    };
+    let e = 14.8 * s;
+    let ctr = c + mm * v(0.0, 0.0, 5.5 * s);
+    Func(fn_, ctr - V3::splat(e * 0.82), ctr + V3::splat(e * 0.82))
+}
+
+/// Fingers through the points of each list, knuckle and tip a little thicker.
+pub fn fingers(o: &mut Vec<Op>, pts_list: &[Vec<V3>], r0: f64, r1: f64, k: f64) {
+    for pts in pts_list {
+        let sp = spline(&pts, 4);
+        o.push(add(Tube::new(&sp, &linspace(r0, r1, sp.len()).collect::<Vec<_>>(), false), k));
+        o.push(add(Sphere(pts[pts.len() - 1], r1 * 1.18), 0.15));
+        o.push(add(Sphere(pts[1], (r0 + r1) / 2.0 * 1.14), 0.15));
     }
 }

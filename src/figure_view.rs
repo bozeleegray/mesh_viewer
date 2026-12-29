@@ -62,7 +62,7 @@ fn index_dir(index: &Path) -> PathBuf {
     root().join(format!("{size:x}-{time:x}-{}", figures::program_stamp()))
 }
 
-fn item_dir(index: &Path, id: &str) -> PathBuf {
+pub fn item_dir(index: &Path, id: &str) -> PathBuf {
     let name: String = id.chars().map(|c| if c.is_alphanumeric() || c == '-' { c } else { '_' }).collect();
     index_dir(index).join(name)
 }

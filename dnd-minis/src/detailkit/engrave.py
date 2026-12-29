@@ -128,6 +128,7 @@ HP = {
     "akashita": "Folklore",
     "vrock": "HP 104",
     "satyr_revelmaster": None,  # no SRD stat block
+    "centaur_warden": None,  # no SRD stat block
     "shojo": "Folklore",
     "dretch": "HP 18",
     "nure_onna": "Folklore",
@@ -424,6 +425,7 @@ HP = {
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
     "modron_quadrone": None,  # no SRD stat block
+    "modron_pentadrone": None,  # no SRD stat block
     "modron_duodrone": None,  # no SRD stat block
     "crawling_claw": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block
@@ -505,6 +507,9 @@ HP = {
     "elephant": "HP 76",
     "giant_elk": "HP 42",
     "deer": "HP 4",
+    "giant_boar": "HP 42",
+    "goat": "HP 4",
+    "frog": "HP 1",
     "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2
@@ -646,7 +651,9 @@ HP = {
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
+    "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
     "flying_snake": "HP 5",
+    "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
@@ -658,6 +665,8 @@ HP = {
     "vizier": "HP 9 (Noble)",
     "playwright": "HP 4 (Commoner)",
     "coachman": "HP 4 (Commoner)",
+    "night_market_dealer": "HP 4 (Commoner)",
+    "sea_priest": "HP 27 (Priest)",
     "dressmaker": "HP 4 (Commoner)",
     "town_crier": "HP 4 (Commoner)",
     "court_herald": "HP 9 (Noble)",
@@ -729,6 +738,7 @@ HP = {
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
+    "myconid_sprout": None,  # no SRD stat block
     "colossus": None,  # no SRD stat block
     "blob_of_annihilation": None,  # no SRD stat block
 }
