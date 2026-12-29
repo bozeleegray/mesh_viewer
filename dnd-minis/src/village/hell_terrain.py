@@ -6,7 +6,9 @@
   hell_ash_hovels   Ash-Waste Hovels (#249, 2x2). `base`: two huts of slag, bone and scrap, ash drifts, hearth, bedding,
                     begging bowl and broken chains; `roof_scrap`, `roof_slag`: lift off, hollow at more than 45 degrees.
   hell_fire_pit     Lava Pool and Vents (#250, 2x2). One piece: crusted flow, a fire vent, a steam vent and two
-                    clusters of basalt columns; the level top of the large one takes a 25 mm base.
+                    clusters of basalt columns; the level top of the large one takes a 25 mm base. Detail pass (#2464):
+                    an imp sells cold water to the hands in the lava. It takes a coin from one and pours for the other,
+                    just past its fingers. A keg with ice and a salamander at its tap fill the small cluster.
 
 `crust_tile` gives every lava tile the same edge: the crust plates along the edge repeat with each grid square and are
 symmetric about its middle, so cracks and heights run on from tile to tile, whichever way the tiles are turned.

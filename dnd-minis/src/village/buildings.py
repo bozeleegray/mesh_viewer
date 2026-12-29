@@ -838,6 +838,11 @@ from village.war_halls import WAR_HALLS  # noqa: E402
 
 BUILDINGS.update(WAR_HALLS)
 
+# Goblinoid War Camp (#189), batch 2: Goblin Hovel Cluster (#193), Goblin Warren Entrance (#194), Wolf and Worg Pens (#195)
+from village.war_goblins import WAR_GOBLINS  # noqa: E402
+
+BUILDINGS.update(WAR_GOBLINS)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
