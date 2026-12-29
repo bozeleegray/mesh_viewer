@@ -24,6 +24,12 @@ def crates():
 
 # ------------------------------------------------------------------ hand cart
 def cart():
+    """Hand Cart (1x1): the butcher's cart, taken over by the pigs. The sow sits in it in the butcher's straw hat, the price
+    still round her neck, her feet up on the front board. She eats the apple meant for her own roast and holds a carrot on a
+    stick before the piglet that pulls between the shafts. A second piglet trots off with the cleaver, a third one is getting
+    out of its sack. The tailboard carries the butcher's sign, a pig with the cuts marked on it; the butcher himself has left
+    a clog. FDM builds have no nostrils on the piglets, no lettering on the price tag, no cuts on the sign, no joints in the
+    wheel rims and no tracks. One piece."""
     return rustmodel.pieces("cart")
 
 
