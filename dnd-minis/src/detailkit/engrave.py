@@ -540,6 +540,7 @@ HP = {
     "fur_trader": "HP 4 (Commoner)",
     "trapper": "HP 16 (Scout)",
     "cacao_grinder": "HP 4 (Commoner)",
+    "featherworker": "HP 4 (Commoner)",
     "ball_player": "HP 11 (Tribal Warrior)",
     "star_reader": "HP 9 (Acolyte)",
     "spice_merchant": "HP 4 (Commoner)",
