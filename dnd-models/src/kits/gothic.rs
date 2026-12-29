@@ -1,5 +1,5 @@
 //! Haunted Gothic Town (#141): the set kit. Crooked storeys, sagging slate roofs, wet cobbles, boarded openings, dead
-//! growth, iron fences, graves and coffins. A face runs along x, y is the depth into the wall (0 = outer face), z is up.
+//! growth, iron fences, graves and coffins, gargoyles, pews, a rose window. A face runs along x, y is the depth into the wall (0 = outer face), z is up.
 use crate::geom::{M3, V3, v};
 use crate::kits::capital::{FACES, relief};
 use crate::kits::eth_house::courses;
@@ -487,6 +487,153 @@ pub fn stair(x0: f64, x1: f64, [y0, z0]: [f64; 2], [y1, z1]: [f64; 2], n: usize)
     prism(&poly, x0, x1)
 }
 
+/// Two storeys that share a wall: the right wall of `a` is the left wall of `b`. Each is given with its rectangle
+/// [x0, x1, y0, y1] and the height of its head. The facing of one does not stand in the room of the other. door: a pointed
+/// doorway through the wall, its middle u along y, dressed on both sides.
+pub fn party_wall(cfg: &Cfg, a: (&Manifold, [f64; 4], f64), b: (&Manifold, [f64; 4], f64), door: &Opening) -> Manifold {
+    let (x0, x1) = (b.1[0], a.1[1]);
+    let mid = (x0 + x1) / 2.0;
+    let far = 200.0;
+    let left = a.0 - &bx(mid + 0.1, far, b.1[2] + 1.0, b.1[3] - 1.0, -1.0, b.2);
+    let right = b.0 - &bx(-far, mid - 0.1, a.1[2] + 1.0, a.1[3] - 1.0, -1.0, a.2);
+    // the outline of the doorway between two values of x
+    let shape = |xa: f64, xb: f64, z0: f64, grow: f64| {
+        let m = pointed_shape(cfg, door.u, z0, door.w, door.h + door.z0 - z0, -xb, -xa, grow, None);
+        m.rotate(0.0, 0.0, 90.0)
+    };
+    let cut = shape(x0 - 1.5, x1 + 1.5, door.z0, 0.0);
+    let hole = shape(x0 - 3.0, x1 + 3.0, door.z0 - 1.0, 0.0);
+    let ring = |xa: f64, xb: f64| &shape(xa, xb, door.z0, 1.8) - &hole;
+    union(&[&(&left + &right) - &cut, ring(x0 - 0.6, x0 + 0.3), ring(x1 - 0.3, x1 + 0.6)])
+}
+
+/// Horned gargoyle crouching on z = 0 with its face to -Y, about 7 mm high at s = 1.
+pub fn gargoyle(cfg: &Cfg, s: f64) -> Manifold {
+    let thin = cfg.pick(0.42, 0.55) / s;
+    let ball = |x: f64, y: f64, z: f64, r: f64| sphere(r, 16).translate(x, y, z);
+    let mut out = vec![
+        bx(-2.3, 2.3, -2.5, 2.4, -0.5, 0.5),
+        hull(&[ball(0.0, 0.8, 1.7, 1.6), ball(0.0, -0.4, 3.7, 1.35)]),
+        hull(&[ball(0.0, -0.4, 3.9, 1.1), ball(0.0, -1.3, 5.0, 1.05)]),
+        // muzzle over a lower jaw
+        hull(&[ball(0.0, -1.5, 5.1, 0.85), ball(0.0, -2.7, 4.9, 0.55)]),
+        hull(&[ball(0.0, -1.3, 4.5, 0.7), ball(0.0, -2.4, 4.0, 0.45)]),
+    ];
+    for q in [-1.0, 1.0] {
+        out.extend([
+            // haunch, foot, foreleg
+            hull(&[ball(q * 1.35, 0.6, 1.6, 1.0), ball(q * 1.5, -0.7, 1.9, 0.7)]),
+            hull(&[ball(q * 1.5, -0.7, 1.9, 0.7), ball(q * 1.6, -0.9, 0.6, 0.55), ball(q * 1.7, -1.9, 0.5, 0.45)]),
+            hull(&[ball(q * 1.1, -0.6, 3.7, 0.7), ball(q * 0.8, -1.9, 0.7, 0.55)]),
+            // brow, horn, folded wing
+            hull(&[ball(q * 0.35, -2.0, 5.65, 0.35), ball(q * 0.95, -1.3, 5.9, 0.35)]),
+            hull(&[ball(q * 0.55, -1.0, 5.7, 0.5), ball(q * 1.15, -0.2, 7.0, thin)]),
+            hull(&[ball(q * 0.9, 0.7, 4.3, 0.6), ball(q * 1.9, 1.7, 6.6, thin), ball(q * 1.5, 1.9, 1.0, 0.5)]),
+        ]);
+    }
+    let eyes = [-1.0, 1.0].map(|q| ball(q * 0.62, -2.2, 5.35, 0.28));
+    let m = union(&out);
+    (if cfg.fdm { m } else { diff(&m, &eyes) }).scale(s, s, s)
+}
+
+/// Bat asleep under a ceiling at z = 0, wrapped in its wings, 4 mm long at s = 1.
+pub fn bat(cfg: &Cfg, s: f64) -> Manifold {
+    let r = cfg.pick(0.4, 0.55) / s;
+    let ball = |x: f64, y: f64, z: f64, r: f64| sphere(r, 14).translate(x, y, z);
+    let wing = |q: f64| hull(&[ball(q * 0.35, 0.0, -0.7, r), ball(q * 0.95, 0.15, -1.3, 0.45), ball(q * 0.25, -0.2, -3.0, 0.45)]);
+    let ear = |q: f64| hull(&[ball(q * 0.3, 0.0, -3.3, 0.35), ball(q * 0.75, 0.0, -3.65, 0.34)]);
+    let feet = cyl(0.0, 0.0, -1.0, 0.75, 1.3, 14);
+    let body = hull(&[ball(0.0, 0.2, -1.2, 0.8), ball(0.0, 0.1, -2.7, 0.65)]);
+    union(&[feet, body, wing(-1.0), wing(1.0), ball(0.0, -0.15, -3.3, 0.68), ear(-1.0), ear(1.0)]).scale(s, s, s)
+}
+
+/// Framed portrait of a bust on a face, its foot at (u, z), w x h inside the frame. torn: someone has slashed the canvas.
+pub fn portrait(cfg: &Cfg, u: f64, z: f64, w: f64, h: f64, torn: bool) -> Manifold {
+    let f = 0.9;
+    let zm = z + h * 0.58;
+    let rim = |g: f64, y: f64| bx(u - w / 2.0 - g, u + w / 2.0 + g, y, 0.3, z - g, z + h + g);
+    let frame = &rim(f, -1.1) - &bx(u - w / 2.0, u + w / 2.0, -3.0, -0.45, z, z + h);
+    let ball = |x: f64, z: f64, r: [f64; 3]| sphere(1.0, 20).scale(r[0], r[1], r[2]).translate(u + x, -0.4, z);
+    let bust = [
+        ball(0.0, zm, [w * 0.18, 0.65, h * 0.15]),
+        // shoulders and a high collar
+        hull(&[ball(0.0, zm - h * 0.2, [w * 0.12, 0.5, h * 0.05]), ball(-w * 0.26, z + h * 0.16, [w * 0.13, 0.5, h * 0.12]), ball(w * 0.26, z + h * 0.16, [w * 0.13, 0.5, h * 0.12])]),
+        hull(&[ball(-w * 0.2, zm - h * 0.08, [w * 0.05, 0.55, h * 0.05]), ball(0.0, zm - h * 0.24, [w * 0.08, 0.55, h * 0.04]), ball(w * 0.2, zm - h * 0.08, [w * 0.05, 0.55, h * 0.05])]),
+    ];
+    let bust = &union(&bust) ^ &bx(u - w / 2.0 - 0.1, u + w / 2.0 + 0.1, -2.0, 0.2, z - 0.1, z + h);
+    // knob on the frame
+    let m = union(&[frame, bust, cyl_y(u, z + h + f, 0.9, -1.4, 0.3, 18)]);
+    if !torn {
+        return m;
+    }
+    let slash = |d: f64| crack(cfg, &[[u - w * 0.36 + d, z + h * 0.8], [u + w * 0.2 + d, z + h * 0.24]], -0.6, 0.75);
+    diff(&m, &[slash(0.0), slash(w * 0.24)])
+}
+
+/// Candelabrum with three burned-down candles, its foot on z = 0 and its arms along x; h to the pans.
+pub fn candelabrum(cfg: &Cfg, h: f64) -> Manifold {
+    let (r, arm) = (cfg.pick(0.5, 0.7), cfg.pick(2.0, 2.4));
+    let mut out = vec![
+        cone(0.0, 0.0, -0.2, 1.5, 0.7, 1.2, 20),
+        cyl(0.0, 0.0, 0.5, r, h - 0.4, 14),
+        sphere(r + 0.35, 14).translate(0.0, 0.0, h * 0.5),
+    ];
+    for (q, up) in [(-1.0, 1.5), (0.0, 2.6), (1.0, 0.9)] {
+        let x = q * arm;
+        if q != 0.0 {
+            out.push(rod(v(0.0, 0.0, h - arm - 0.2), v(x, 0.0, h), r, 12));
+        }
+        out.extend([
+            cone(x, 0.0, h - 0.7, r, 1.05, 0.8, 16),
+            cyl(x, 0.0, h, cfg.pick(0.55, 0.75), up, 14),
+            // flame, wax that has run down
+            hull(&[sphere(cfg.pick(0.42, 0.6), 10).translate(x, 0.0, h + up + 0.2), sphere(cfg.pick(0.3, 0.5), 10).translate(x, 0.0, h + up + 1.0)]),
+            hull(&[sphere(0.4, 10).translate(x + 0.4, -0.3, h + up * 0.6), sphere(0.4, 10).translate(x + 0.45, -0.35, h)]),
+        ]);
+    }
+    union(&out)
+}
+
+/// Church pew l long centered on x = 0, facing +y, its back at y = 0, standing on z = 0.
+pub fn pew(cfg: &Cfg, l: f64) -> Manifold {
+    let t = cfg.pick(0.9, 1.2);
+    let (d, h) = (3.8, 8.0);
+    let end = |x: f64| {
+        let side = [[0.0, 0.0], [d, 0.0], [d, 4.6], [1.7, 5.4], [1.4, h + 0.8], [0.0, h + 0.8]];
+        prism(&side, x, x + t)
+    };
+    let panel = |k: i64| bx(-l / 2.0 + l * k as f64 / 4.0 + 0.5, -l / 2.0 + l * (k + 1) as f64 / 4.0 - 0.5, -1.0, 0.25, 4.4, h - 0.9);
+    let back = diff(&bx(-l / 2.0, l / 2.0, 0.0, t, 0.0, h), &(0..4).map(panel).collect::<Vec<_>>());
+    let seat = bx(-l / 2.0, l / 2.0, 0.1, d - 0.4, 3.9 - t, 3.9);
+    union(&[back, seat, end(-l / 2.0), end(l / 2.0 - t), bx(-l / 2.0, l / 2.0, -0.3, t + 0.3, h - 0.5, h + 0.5)])
+}
+
+/// Round window with eight spokes and a circle between each two, on a face at (u, z). lost: from which to which angle
+/// (degrees, from +x toward +z) the tracery has fallen out. Returns the solid and the cutter.
+pub fn rose_window(cfg: &Cfg, u: f64, z: f64, r: f64, lost: [f64; 2]) -> [Manifold; 2] {
+    let (b, s) = (cfg.pick(0.8, 1.15), cfg.seg(64));
+    let (y0, y1) = (T / 2.0 - 0.65, T / 2.0 + 0.65);
+    let ring = |r: f64, w: f64, ya: f64, yb: f64| &cyl_y(0.0, 0.0, r + w / 2.0, ya, yb, s) - &cyl_y(0.0, 0.0, r - w / 2.0, ya - 1.0, yb + 1.0, s);
+    let mut bars = vec![ring(r * 0.4, b, y0, y1), cyl_y(0.0, 0.0, b * 0.9, y0, y1, 20)];
+    for k in 0..8 {
+        bars.push(bx(-b / 2.0, b / 2.0, y0, y1, 0.0, r + 0.3).rotate(0.0, 45.0 * k as f64, 0.0));
+        if !cfg.fdm {
+            let a = PI * (k as f64 + 0.5) / 4.0;
+            bars.push(ring(r * 0.27, 0.7, y0, y1).translate(r * 0.72 * a.cos(), 0.0, r * 0.72 * a.sin()));
+        }
+    }
+    // the stubs in the rim stay
+    let n = 12;
+    let far = |a: f64, r: f64| [r * a.to_radians().cos(), r * a.to_radians().sin()];
+    let mut gap: Vec<[f64; 2]> = (0..=n).map(|k| far(lost[0] + (lost[1] - lost[0]) * k as f64 / n as f64, r - if k % 3 == 1 { 0.9 } else { 1.5 })).collect();
+    gap.push(far(lost[1], r * 0.3));
+    gap.push(far(lost[0], r * 0.3));
+    let bars = &union(&bars) - &relief(&gap, 9.0, 9.0);
+    let moldings = [ring(r + 0.6, 1.2, -1.0, 0.3), ring(r + 1.7, 1.2, -0.6, 0.3)];
+    let m = union(&[vec![bars], moldings.to_vec()].concat());
+    [m.translate(u, 0.0, z), cyl_y(u, z, r, -4.0, T + 4.0, s)]
+}
+
 /// Sagging slate roof on the walls round r = [x0, x1, y0, y1], whose head is at z; lifts off.
 pub struct Roof<'a> {
     pub r: [f64; 4],
@@ -507,6 +654,35 @@ pub struct Roof<'a> {
 }
 
 impl Roof<'_> {
+    /// Iron cresting along the sunken ridge: a band with pales, some of them lost, and a tall one at each end.
+    pub fn cresting(&self, cfg: &Cfg, rng: &mut Rng) -> Manifold {
+        let ([x0, x1, y0, y1], p) = (self.r, self.pitch.to_radians());
+        let (x, l) = ((x0 + x1) / 2.0, y1 - y0);
+        // the ridge roll of `gable_roof` stands 1.8 mm over the slabs
+        let top = self.z + (x1 - x0) / 2.0 * p.tan() + T / p.cos() + 1.8;
+        let height = |y: f64| top - self.sag * (1.0 - (2.0 * (y - (y0 + y1) / 2.0) / l).powi(2));
+        let n = (l / cfg.pick(2.4, 3.2)).round();
+        let (ya, step) = (y0 + 0.8, (l - 1.6) / n);
+        let t = cfg.pick(0.45, 0.6);
+        let foot = |y: f64| bx(x - t, x + t, y - 0.1, y + 0.1, height(y) - 0.7, height(y) + 1.0);
+        let mut out = Vec::new();
+        for k in 0..=n as usize {
+            let y = ya + k as f64 * step;
+            let end = k == 0 || k == n as usize;
+            if !end {
+                out.push(hull(&[foot(y), foot(y + step)]));
+                if rng.unit() < 0.14 {
+                    continue;
+                }
+            } else if k == 0 {
+                out.push(hull(&[foot(y), foot(y + step)]));
+            }
+            let h = if end { 5.0 } else if k % 2 == 0 { 3.0 } else { 1.7 };
+            out.push(pale(cfg, 0.0, height(y) - 0.5, height(y) + h).translate(x, y, 0.0));
+        }
+        union(&out)
+    }
+
     pub fn build(&self, cfg: &Cfg, rng: &mut Rng) -> Manifold {
         let ([x0, x1, y0, y1], z) = (self.r, self.z);
         // modeled with the ridge along x, front = -X, then turned: local (a, b) is (y, -x)
@@ -653,6 +829,31 @@ mod tests {
     }
 
     #[test]
+    fn cresting_stands_on_the_ridge() {
+        let cfg = Cfg::default();
+        let roof = Roof { r: [-8.0, 8.0, -9.0, 9.0], z: 20.0, pitch: 58.0, sag: 1.6, over: [1.8, 1.0], gable: "timber", window: None, stack: None, lost: &[] };
+        let m = &roof.build(&cfg, &mut Rng::new(3)) + &roof.cresting(&cfg, &mut Rng::new(4));
+        assert_eq!(m.decompose().len(), 1);
+    }
+
+    #[test]
+    fn rooms_on_both_sides_of_a_party_wall_are_empty() {
+        let (cfg, rng) = (Cfg::default(), &mut Rng::new(5));
+        let (ra, rb, z) = ([-20.0, 7.0, -12.0, 14.0], [4.6, 25.0, -6.0, 14.0], 38.0);
+        let [a, b] = [ra, rb].map(|r| storey(&cfg, r, [0.0, z, 2.0], &[], &[], "stone", &stone_skin(&cfg, 0.0, z), rng));
+        let door = doorway(3.0, 2.0, 8.0, 30.0);
+        let m = party_wall(&cfg, (&a, ra, z), (&b, rb, z), &door);
+        assert_eq!(m.decompose().len(), 1);
+        let empty = |x: [f64; 2], y: [f64; 2], z: [f64; 2]| (&m ^ &bx(x[0], x[1], y[0], y[1], z[0], z[1])).volume();
+        // 0.1 mm off the walls; the dressing of the doorway stays under 34 mm
+        assert!(empty([-17.5, 4.5], [-9.5, 11.5], [35.0, 37.0]) < 1e-6);
+        assert!(empty([7.1, 22.5], [-3.5, 11.5], [35.0, 37.0]) < 1e-6);
+        assert!(empty([3.0, 9.0], [0.0, 6.0], [2.5, 20.0]) < 1e-6);
+        // the wall itself is there
+        assert!(empty([5.0, 6.6], [9.0, 11.0], [10.0, 12.0]) > 6.39);
+    }
+
+    #[test]
     fn small_parts_are_whole() {
         for fdm in [false, true] {
             let cfg = Cfg { fdm, ..Cfg::default() };
@@ -671,6 +872,18 @@ mod tests {
                 ("done", coffin(&cfg, 24.0, 8.4, 4.6, Coffin::Done)),
             ];
             parts.extend((0..3).map(|k| ("grave", grave(&cfg, k, 8.4))));
+            let roof = Roof { r: [-10.0, 10.0, -20.0, 20.0], z: 30.0, pitch: 58.0, sag: 2.0, over: [1.8, 1.0], gable: "timber", window: None, stack: None, lost: &[] };
+            let rose = rose_window(&cfg, 0.0, 40.0, 5.8, [20.0, 110.0]);
+            parts.extend([
+                ("gargoyle", gargoyle(&cfg, 1.0)),
+                ("bat", bat(&cfg, 1.0)),
+                ("portrait", portrait(&cfg, 0.0, 10.0, 5.0, 7.6, false)),
+                ("torn portrait", portrait(&cfg, 0.0, 10.0, 5.0, 7.6, true)),
+                ("candelabrum", candelabrum(&cfg, 6.0)),
+                ("pew", pew(&cfg, 8.2)),
+                ("cresting", roof.cresting(&cfg, rng)),
+                ("rose", &(&bx(-9.0, 9.0, 0.0, T, 31.0, 49.0) - &rose[1]) + &rose[0]),
+            ]);
             parts.extend([Warning::Cross, Warning::Ring].map(|w| ("door", shut_door(&cfg, &d, w))));
             let bodies: Vec<_> = parts.iter().map(|(name, m)| (*name, m.decompose().len())).filter(|p| p.1 != 1).collect();
             assert!(bodies.is_empty(), "fdm {fdm}: {bodies:?}");
