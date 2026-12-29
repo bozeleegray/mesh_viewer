@@ -53,6 +53,12 @@ def stone_wall():
 
 # ------------------------------------------------------------------ tree
 def tree():
+    """Tree (1x1): a knight has climbed up to rescue a cat and is stuck. The ladder has fallen, one rung broken, and the
+    knight clings to the trunk with arms and legs, eyes wide, and calls for help. A hound with its forepaws on the trunk
+    has torn the end off the cloak. The cat came down long ago, as its claw marks in the bark show: it sits on the knight's
+    helmet and washes a paw. An owl on a dead branch has been woken by the noise. Furrowed bark, six roots, bracket fungi,
+    and a crown of overlapping leaves. FDM builds have larger leaves, two fingers to a hand instead of three, no claw marks,
+    no pupils, no lames on the feet and no breathing holes in the helmet. One piece."""
     return rustmodel.pieces("tree")
 
 
