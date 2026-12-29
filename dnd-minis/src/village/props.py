@@ -48,6 +48,12 @@ def chest():
 
 # ------------------------------------------------------------------ gravestones
 def gravestones():
+    """Gravestones (1x1): the grave in front of the large headstone opens from below. A skeleton has its skull, its ribs and
+    both arms out of the broken earth: one hand pushes against the ground, the other one reaches up. The sexton is gone; his
+    spade still stands in the ground and his hat lies in front. A crow on the stone cross looks down and caws. The large
+    headstone carries a winged skull and worn lettering, and has lost a shoulder; the small one leans over a quiet grave with
+    a bunch of flowers on it. FDM builds have two pairs of ribs instead of three, one bone in each forearm, no teeth, and
+    coarser lettering. One piece."""
     return rustmodel.pieces("gravestones")
 
 
