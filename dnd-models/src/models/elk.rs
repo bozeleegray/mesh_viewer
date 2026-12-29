@@ -5,9 +5,9 @@
 use crate::bases::{base_dims, Style};
 use crate::geom::{basis, linspace, rot, smoothstep, v, M3, UP, V3};
 use crate::kits::common::{mushroom, on_base};
+use crate::kits::deer;
 use crate::kits::foliage::Leaf;
-use crate::kits::fur::{catmull, frame_at, fur_pass, limb_regions, Cap, LockFur};
-use crate::kits::limbs::limb;
+use crate::kits::fur::{catmull, fur_pass, limb_regions, Cap, LockFur};
 use crate::kits::place::{Disc, Local};
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -47,19 +47,6 @@ fn leg(front: bool, side: f64) -> ([V3; 4], V3) {
     }
 }
 
-/// Cloven hoof with its dewclaws; sole centered at c, toes along f.
-fn hoof(cfg: &Cfg, c: V3, f: V3, fetlock: V3) -> Vec<Op> {
-    let side = f.cross(UP).unit();
-    let mut ops = vec![add(Cone(fetlock, c + v(0.0, 0.0, 1.0) - f * 0.1, 0.86, 0.8), 0.3)];
-    for s in [-1.0, 1.0] {
-        ops.push(add(Cone(c + side * s * 0.42 + UP * 0.8 - f * 0.2, c + side * s * 0.4 + UP * 0.3 + f * 0.95, 0.66, 0.4), 0.06));
-        ops.push(add(Cone(c + side * s * 0.45 + UP * 0.2 - f * 0.5, c + side * s * 0.45 + UP * 0.2 + f * 0.7, 0.66, 0.56), 0.06));
-        ops.push(add(Sphere(fetlock - f * 0.75 + side * s * 0.45 - UP * 0.35, cfg.r_feature(0.36)), 0.1));
-    }
-    ops.push(sub(Cone(c + f * 0.6 + UP * 1.0, c + f * 1.7 + UP * 0.1, 0.13, 0.2), 0.05));
-    ops
-}
-
 /// The beast without its antlers: body, neck, legs and head in one coat.
 fn elk(cfg: &Cfg, f: &mut Field) {
     let l = head_frame();
@@ -67,17 +54,7 @@ fn elk(cfg: &Cfg, f: &mut Field) {
         above(0.8, -10.4, 22.7), above(1.4, -12.0, 25.6), above(1.65, -12.5, 27.2)];
     // (half width, half height) at the control points
     const WIDE: [(f64, f64); 10] = [(1.7, 2.4), (3.0, 3.7), (3.7, 4.3), (4.2, 4.8), (3.9, 5.2), (3.4, 4.9), (2.7, 3.9), (2.15, 3.1), (1.75, 2.4), (1.5, 1.7)];
-    let (pts, u) = catmull(&ctrl, 260);
-    let at: Vec<f64> = ctrl.iter().map(|c| u[(0..pts.len()).min_by(|&i, &j| (pts[i] - *c).len().total_cmp(&(pts[j] - *c).len())).unwrap_or(0)]).collect();
-    let mut ops: Vec<Op> = Vec::new();
-    for i in (0..pts.len()).step_by(2) {
-        let k = at.partition_point(|&a| a <= u[i]).clamp(1, 9);
-        let t = smoothstep(at[k - 1], at[k], u[i]);
-        let mix = |a: f64, b: f64| a + (b - a) * t;
-        let r = v(mix(WIDE[k - 1].0, WIDE[k].0), 0.9, mix(WIDE[k - 1].1, WIDE[k].1));
-        let tang = pts[(i + 1).min(pts.len() - 1)] - pts[i.saturating_sub(1)];
-        ops.push(add(Ellipsoid(pts[i], r, frame_at(tang)), 0.7));
-    }
+    let mut ops = deer::torso(&ctrl, &WIDE, 1.0);
     ops.push(add(Ellipsoid(above(0.0, -2.8, 19.6), v(1.7, 3.2, 2.0), M3::ID), 1.4)); // withers
     ops.push(add(Ellipsoid(above(0.0, -7.6, 14.6), v(2.0, 1.8, 2.8), rot(-20.0, 0.0, 0.0)), 1.2)); // breast
     ops.push(add(Cone(above(0.0, 13.6, 17.6), above(0.0, 15.0, 15.6), 0.85, 0.65), 0.5)); // stub tail
@@ -85,39 +62,15 @@ fn elk(cfg: &Cfg, f: &mut Field) {
     let mut feet = Vec::new();
     for front in [true, false] {
         for s in [-1.0, 1.0] {
-            let ([a, b, c, d], sole) = leg(front, s);
-            let back = v(0.0, 1.0, 0.0);
-            if front {
-                ops.push(add(Ellipsoid(a.lerp(b, 0.25) + v(s * 0.2, 0.0, 0.0), v(1.7, 2.6, 3.9), rot(-14.0, 0.0, 0.0)), 1.1)); // shoulder
-                ops.push(add(limb(&[a, b, c.lerp(b, 0.12), d], &[1.9, 1.65, 0.98, 0.78], 8), 0.8));
-                ops.push(add(Ellipsoid(b.lerp(c, 0.25), v(1.3, 1.5, 2.3), rot(10.0, 0.0, 0.0)), 0.8)); // forearm
-                ops.push(add(Ellipsoid(c, v(0.98, 1.05, 1.15), M3::ID), 0.35)); // knee
-            } else {
-                ops.push(add(Ellipsoid(a.lerp(b, 0.35) + v(s * 0.2, 0.7, 0.0), v(1.9, 3.5, 4.6), rot(-22.0, 0.0, 0.0)), 1.2)); // thigh
-                ops.push(add(Cone(b, c, 1.95, 1.0), 0.8));
-                ops.push(add(Ellipsoid(b.lerp(c, 0.35) + back * 0.3, v(1.25, 1.8, 2.1), rot(35.0, 0.0, 0.0)), 0.8));
-                ops.push(add(Cone(b.lerp(c, 0.4) + back * 1.4, c + back * 0.55 + UP * 0.35, 0.6, 0.55), 0.5)); // Achilles
-                ops.push(add(Sphere(c + back * 0.3, 0.95), 0.3)); // hock
-                ops.push(add(Cone(c, d, 0.95, 0.8), 0.3));
-            }
-            ops.push(add(Sphere(d, 0.95), 0.3));
+            let (joints, sole) = leg(front, s);
+            ops.extend(deer::leg(&joints, front, s, 10.0, 1.0));
+            let [a, b, c, d] = joints;
             segs.extend([(a, b, 2.6), (b, c, 1.8), (c, d, 1.0)]);
             feet.push((sole, d));
         }
     }
     // head: skull, long muzzle, round cheeks, the jaw dropped for the bugle
-    ops.extend([
-        add(l.ell([0.0, 0.0, 0.0], [1.6, 2.0, 1.6]), 0.8),
-        add(l.cone([0.0, -0.9, -0.1], [0.0, -5.5, 0.0], 1.42, 0.9), 0.5),
-        add(l.ell([0.0, -6.1, 0.05], [0.98, 1.0, 0.82]), 0.35),
-        add(l.ell([0.0, -2.6, 0.75], [0.75, 2.6, 0.7]), 0.5),
-        add(l.cone([0.0, -0.6, -1.2], [0.0, -4.9, -2.75], 1.0, 0.58), 0.5),
-        add(l.ell([0.0, -5.0, -2.75], [0.68, 0.7, 0.5]), 0.25),
-    ]);
-    for s in [-1.0, 1.0] {
-        ops.push(add(l.ell([s * 0.75, -1.0, -0.75], [0.85, 1.6, 1.15]), 0.5));
-        ops.push(add(l.ell([s * 1.15, -1.75, 0.95], [0.45, 0.85, 0.32]), 0.3)); // brow
-    }
+    ops.extend(deer::head(&l, [[0.0, -0.6, -1.2], [0.0, -4.9, -2.75], [0.0, -5.0, -2.75]]));
     f.apply_ops(&ops);
 
     // coat: short on the body and legs, a shaggy mane from the throat to the breast
@@ -135,7 +88,7 @@ fn elk(cfg: &Cfg, f: &mut Field) {
     fur_pass(f, &reg, &rest, &[(l.p(0.0, -2.2, -0.3), l.p(0.0, -6.4, -0.4), 1.8)], 1.2);
 
     // hooves, and what the head needs on top of the coat
-    let mut det: Vec<Op> = feet.iter().flat_map(|&(c, d)| hoof(cfg, c, v(0.0, -1.0, 0.0), d)).collect();
+    let mut det: Vec<Op> = feet.iter().flat_map(|&(c, d)| deer::hoof(cfg, c, v(0.0, -1.0, 0.0), UP, d, 1.0)).collect();
     let mouth: Vec<V3> = [(-2.3, -1.2), (-3.6, -1.42), (-5.0, -1.62), (-6.6, -1.8)].map(|(y, z)| l.p(0.0, y, z)).to_vec();
     det.push(sub(Tube::new(&mouth, &[0.22, 0.4, 0.52, 0.62], true), 0.15));
     for s in [-1.0, 1.0] {
@@ -144,24 +97,7 @@ fn elk(cfg: &Cfg, f: &mut Field) {
     det.push(add(l.ell([0.0, -3.9, -1.98], [0.42, 1.3, 0.26]), 0.1)); // tongue
     det.push(sub(l.cone([0.0, -7.1, -0.75], [0.0, -7.1, -0.15], 0.1, 0.1), 0.05));
     f.apply_ops(&det);
-    for s in [-1.0, 1.0] {
-        let o = l.dir(s, -0.18, 0.3);
-        if let Some(e) = f.surface_point(l.p(0.0, -1.75, 0.15), o, 4.0) {
-            f.sub(Ellipsoid(e, v(0.62, 0.42, 0.3), M3([l.r.0[1], l.r.0[2], o])), 0.12);
-            f.add(Sphere(e - o * 0.26, 0.44), 0.03);
-        }
-        // the dark gland before the eye, and the flared nostril
-        if let (Some(a), Some(b)) = (f.surface_point(l.p(0.0, -2.75, 0.0), o, 4.0), f.surface_point(l.p(0.0, -3.5, -0.15), o, 4.0)) {
-            f.sub(Cone(a, b, 0.17, 0.12), 0.06);
-        }
-        f.sub(l.ell_r([s * 0.72, -6.6, 0.3], [0.24, 0.46, 0.28], rot(0.0, 0.0, s * 35.0)), 0.06);
-        // ears laid back
-        let (a, d) = (l.p(s * 1.25, 0.7, 0.55), l.dir(s * 1.0, 0.75, 0.05));
-        let m = basis(d, l.dir(s * 0.35, -0.6, 0.75)); // z: along the ear, y: out of its opening
-        f.add(Cone(a - d * 0.4, a + d * 0.8, 0.62, 0.7), 0.3);
-        f.add(Ellipsoid(a + d * 2.0, v(1.05, 0.62, 2.0), m), 0.2);
-        f.sub(Ellipsoid(a + d * 2.1 + m.0[1] * 0.62, v(0.6, 0.45, 1.4), m), 0.1);
-    }
+    deer::face(f, &l, (v(1.0, 0.75, 0.05), v(0.35, -0.6, 0.75))); // ears laid back
 }
 
 /// Main beam of an antler, from the burr to the tip.
@@ -198,11 +134,8 @@ fn antlers(cfg: &Cfg, f: &mut Field) -> V3 {
             (34, (-0.35, 0.9, 0.55), (-0.3, 0.45, 1.0), 4.2),
         ] {
             let (d0, d1): (V3, V3) = (l.dir(s * d0.0, d0.1, d0.2), l.dir(s * d1.0, d1.1, d1.2));
-            let mut line = vec![b[i]];
-            for t in linspace(0.0, 1.0, 8) {
-                line.push(line[line.len() - 1] + d0.lerp(d1, t).unit() * (len / 8.0));
-            }
-            let r: Vec<f64> = linspace(1.0, 0.0, line.len()).map(|t| cfg.pick(0.38, 0.6) + 0.36 * t).collect();
+            let r1 = cfg.pick(0.38, 0.6);
+            let (line, r) = deer::tine(b[i], d0, d1, len, r1 + 0.36, r1);
             ops.push(add(Tube::new(&line, &r, true), 0.35));
             if i == 27 && s < 0.0 {
                 perch = line[line.len() - 1];
@@ -211,27 +144,6 @@ fn antlers(cfg: &Cfg, f: &mut Field) -> V3 {
     }
     f.apply_ops(&ops);
     perch
-}
-
-/// Wren with its tail cocked and its beak open, feet at p, looking along `dir`.
-fn wren(cfg: &Cfg, p: V3, dir: V3) -> Vec<Op> {
-    let l = Local::new(p + UP * 1.15, basis(UP, -dir), 1.0); // local -y: the way it looks
-    let r = cfg.r_feature(0.32);
-    let mut ops = vec![
-        add(l.cone([0.0, 0.0, -1.2], [0.0, 0.0, 0.0], 0.62, 0.7), 0.2),
-        add(l.ell_r([0.0, 0.1, 0.2], [1.15, 1.5, 1.15], rot(-25.0, 0.0, 0.0)), 0.3),
-        add(l.sphere([0.0, -1.15, 1.35], 0.92), 0.3),
-        add(l.cone([0.0, -1.9, 1.62], [0.0, -2.75, 2.0], r, cfg.tip(0.16)), 0.1),
-        add(l.cuboid_r([0.0, 1.75, 1.35], [0.5, 1.15, 0.34], 0.15, rot(58.0, 0.0, 0.0)), 0.25),
-    ];
-    if !cfg.fdm {
-        ops.push(add(l.cone([0.0, -1.85, 1.3], [0.0, -2.65, 1.3], r, 0.16), 0.08)); // the beak is shut on FDM
-    }
-    for s in [-1.0, 1.0] {
-        ops.push(add(l.ell_r([s * 0.95, 0.35, 0.3], [0.35, 1.15, 0.7], rot(-20.0, 0.0, 0.0)), 0.08)); // wings
-        ops.push(sub(l.sphere([s * 0.78, -1.55, 1.6], 0.2), 0.03));
-    }
-    ops
 }
 
 /// A pair of drawers hanging from its waistband at `l`: x across, z up, the cloth waving in y.
@@ -386,16 +298,7 @@ fn forest_floor(cfg: &Cfg, f: &mut Field, r_top: f64) {
     }
     // grass, thickest at the log and the edge
     for (x, y) in [(-11.8, -12.4), (-18.6, -5.4), (-19.2, 1.6), (-13.4, 7.4), (-15.4, 13.6), (-8.6, 15.4), (11.6, -16.6), (17.6, -9.4), (7.0, -19.6), (20.6, 5.6), (15.4, 11.8), (-5.8, -20.6), (0.6, 14.8)] {
-        let k = cfg.choose(8, 5);
-        for i in 0..k {
-            let a = 2.0 * PI * (f64::from(i) + rng.uniform(-0.3, 0.3)) / f64::from(k);
-            let o = v(a.cos(), a.sin(), 0.0);
-            let (h, lean) = (rng.uniform(1.9, 3.3), rng.uniform(0.3, 0.8));
-            let root = above(x, y, -0.3) + o * 0.28;
-            let mid = root + UP * h * 0.6 + o * h * lean * 0.3;
-            let tip = mid + UP * h * 0.35 + o * h * lean * 0.7;
-            ops.push(add(limb(&[root, mid, tip], &[cfg.pick(0.52, 0.62), cfg.pick(0.48, 0.58), cfg.pick(0.34, 0.52)], 5), 0.12));
-        }
+        ops.extend(deer::grass(cfg, above(x, y, -0.3), &mut rng));
     }
     for (x, y) in [(3.6, -12.4), (-6.2, -13.4), (8.8, -11.8), (-8.4, 2.4), (-7.4, 9.4), (10.8, 19.0), (19.6, -4.4), (-3.0, 4.2), (13.8, -13.0)] {
         let a = rng.uniform(0.0, 2.0 * PI);
@@ -423,7 +326,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let withers = f.surface_point(above(0.0, -2.8, 17.0), UP, 8.0).ok_or("no withers")?[2] - H;
     let perch = antlers(cfg, &mut f);
     washing(cfg, &mut f);
-    f.apply_ops(&wren(cfg, perch, v(0.75, -0.7, 0.0).unit()));
+    f.apply_ops(&deer::wren(cfg, perch, v(0.75, -0.7, 0.0).unit()));
     basket(cfg, &mut f);
     forest_floor(cfg, &mut f, r_top);
     let mut built: Built = on_base(cfg, f, DIAM, Style::Earth, SEED)?.into();

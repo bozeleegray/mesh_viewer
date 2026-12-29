@@ -553,6 +553,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Bat | `giant_bat` | monster | M | srd |
+| Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Owl | `giant_owl` | monster | L | repo |
@@ -731,6 +732,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
+| Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -828,12 +830,6 @@ Figures tagged `any` are listed once, at the end.
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
 | Wrestler | `wrestler` | npc | M | assigned |
 
-## hill
-
-| Figure | Key | Category | Size | Source |
-|---|---|---|---|---|
-| Elk | `elk` | monster | L | srd |
-
 ## hills
 
 | Figure | Key | Category | Size | Source |
@@ -873,6 +869,7 @@ Figures tagged `any` are listed once, at the end.
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
+| Elk | `elk` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -883,6 +880,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
+| Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
@@ -1144,6 +1142,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
+| Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
