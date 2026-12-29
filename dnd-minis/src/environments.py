@@ -308,6 +308,7 @@ ENVIRONMENTS = {
     "smuggler": ("assigned", ["coast", "urban"]),
     "flower_seller": ("assigned", ["urban"]),
     "salt_raker": ("assigned", ["coast", "urban"]),
+    "pearl_diver": ("assigned", ["coast", "urban"]),
     "dairymaid": ("assigned", ["urban"]),
     "toll_collector": ("assigned", ["urban", "water"]),
     "net_mender": ("assigned", ["coast", "urban"]),
