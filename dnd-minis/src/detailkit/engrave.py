@@ -217,12 +217,18 @@ HP = {
     "mud_mephit": "HP 27",
     "young_red_dragon": "HP 178",
     "young_blue_dragon": "HP 152",
+    "adult_blue_dragon": "HP 212",  # SRD 5.2
+    "ancient_blue_dragon": "HP 481",  # SRD 5.2
     "young_black_dragon": "HP 127",
     "adult_black_dragon": "HP 195",  # SRD 5.2
     "ancient_black_dragon": "HP 367",  # SRD 5.2
     "young_white_dragon": "HP 133",
     "young_brass_dragon": "HP 110",
+    "adult_brass_dragon": "HP 172",  # SRD 5.2
+    "ancient_brass_dragon": "HP 332",  # SRD 5.2
     "young_bronze_dragon": "HP 142",
+    "adult_bronze_dragon": "HP 212",  # SRD 5.2
+    "ancient_bronze_dragon": "HP 444",  # SRD 5.2
     "young_copper_dragon": "HP 119",
     "adult_copper_dragon": "HP 184",  # SRD 5.2
     "ancient_copper_dragon": "HP 367",  # SRD 5.2
