@@ -2039,6 +2039,8 @@ Figures tagged `any` are listed once, at the end.
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpenter | `carpenter` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
+| Castle Lord | `castle_lord` | npc | M | assigned |
+| Checkpoint Officer | `checkpoint_officer` | npc | M | assigned |
 | Coachman | `coachman` | npc | M | assigned |
 | Cooper | `cooper` | npc | M | assigned |
 | Cormorant Fisher | `cormorant_fisher` | npc | M | assigned |
@@ -2107,6 +2109,7 @@ Figures tagged `any` are listed once, at the end.
 | Star Reader | `star_reader` | npc | M | assigned |
 | Swineherd | `swineherd` | npc | M | assigned |
 | Sword Master | `sword_master` | npc | M | assigned |
+| Sworn Retainer | `sworn_retainer` | npc | M | assigned |
 | Tanner | `tanner` | npc | M | assigned |
 | Tavern Server | `barmaid` | npc | M | assigned |
 | Tea Master | `tea_master` | npc | M | assigned |

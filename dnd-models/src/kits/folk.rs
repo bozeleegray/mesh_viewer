@@ -206,6 +206,8 @@ pub enum Mouth {
     Grit,
     /// Lips pushed forward: "shh".
     Purse,
+    /// Lips pressed together, corners down.
+    Shut,
 }
 
 /// Man's face and skull in the frame of the head: about 4 units wide and 4.6 high, the origin between the ears.
@@ -257,6 +259,13 @@ pub fn face(cfg: &Cfg, l: &Local, mouth: Mouth, look: (f64, f64), nose: (f64, f6
                 o.push(add(l.ell([0.0, -2.22, z], [0.4, 0.22, 0.17]), 0.05));
             }
             o.push(sub(l.sphere([0.0, -2.48, -1.28], 0.13), 0.04));
+        }
+        Mouth::Shut => {
+            o.push(add(l.ell([0.0, -1.7, -1.3], [0.72, 0.42, 0.42]), 0.2));
+            for (z, w) in [(-1.17, 0.52), (-1.45, 0.44)] {
+                o.push(add(l.ell([0.0, -1.98, z], [w, 0.22, 0.15]), 0.08));
+            }
+            o.push(sub(l.tube(&[[-0.62, -1.98, -1.42], [-0.25, -2.17, -1.29], [0.25, -2.17, -1.29], [0.62, -1.98, -1.42]], &[cfg.pick(0.08, 0.13)]), 0.03));
         }
     }
     o
