@@ -424,6 +424,7 @@ HP = {
     "umber_hulk": None,  # no SRD stat block
     "modron_monodrone": None,  # no SRD stat block
     "modron_quadrone": None,  # no SRD stat block
+    "modron_pentadrone": None,  # no SRD stat block
     "modron_duodrone": None,  # no SRD stat block
     "crawling_claw": None,  # no SRD stat block
     "displacer_beast": None,  # no SRD stat block

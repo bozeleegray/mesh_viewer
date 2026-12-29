@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, UP, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::Cloud;
-use crate::kits::modron::{GEAR_TOP, bolts, disc, floor_gear, foot, hand, tube_limb};
+use crate::kits::modron::{GEAR_TOP, az, bolts, disc, floor_gear, foot, hand, hourglass, tube_limb};
 use crate::kits::monster::num::one_piece;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube, add, smax, sub};
 use crate::{Built, Cfg, Result, figure};
@@ -17,11 +17,6 @@ const C0: f64 = 2.3;
 const C1: f64 = 6.2;
 const FACES: V3 = v(0.0, 120.0, 240.0);
 const CORNERS: V3 = v(60.0, 180.0, 300.0);
-fn az(deg: f64) -> V3 {
-    let t = deg.to_radians();
-    v(t.sin(), -t.cos(), 0.0)
-}
-
 fn body_ops(cfg: &Cfg, o: &mut Vec<Op>, bb: &Local) {
     let (sa, sc) = ((A1 - A0) / HB, (C1 - C0) / HB);
     let (ka, kc) = (1.0 / 1.0_f64.hypot(sa), 1.0 / 1.0_f64.hypot(sc));
@@ -173,24 +168,6 @@ fn standard(cfg: &Cfg, o: &mut Vec<Op>, p: V3, ax: V3, ll: f64) {
         o.push(add(Cloud::new(pts, half, half + 1.2), 0.08));
         // loop over the bar
         o.push(add(Cone(bar + s * (x - 0.4), bar + s * (x + 0.4), cfg.pick(0.58, 0.68), cfg.pick(0.58, 0.68)), 0.05));
-    }
-}
-
-fn hourglass(cfg: &Cfg, o: &mut Vec<Op>, c: V3, ax: V3) {
-    let ax = ax.unit();
-    let u = ax.cross(v(0.0, 1.0, 0.0)).unit();
-    let vv = ax.cross(u);
-    for sg in [-1.0, 1.0] {
-        o.push(add(disc(c + ax * sg * 2.45, ax, 1.75, cfg.pick(0.38, 0.58), 0.1), 0.04));
-        o.push(add(disc(c + ax * sg * 2.9, ax, 1.1, 0.25, 0.08), 0.04));
-        o.push(add(Ellipsoid(c + ax * sg * 1.3, v(1.12, 1.12, 1.15), M3([u, vv, ax])), 0.12));
-    }
-    o.push(add(Cone(c - ax * 0.6, c + ax * 0.6, 0.55, 0.55), 0.25));
-    for i in 0..3 {
-        let t = 2.0 * PI * i as f64 / 3.0 + 0.5;
-        let q = (u * t.cos() + vv * t.sin()) * 1.42;
-        o.push(add(Cone(c + q - ax * 2.4, c + q + ax * 2.4, cfg.pick(0.34, 0.58), cfg.pick(0.34, 0.58)), 0.03));
-        o.push(add(Sphere(c + q, cfg.pick(0.42, 0.64)), 0.04));
     }
 }
 
