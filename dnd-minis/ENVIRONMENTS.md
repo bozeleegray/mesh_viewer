@@ -1648,6 +1648,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 | Bog Smith | `bog_smith` | npc | M | assigned |
+| Bog Trader | `bog_trader` | npc | M | assigned |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
 | Ferryman | `ferryman` | npc | M | assigned |
