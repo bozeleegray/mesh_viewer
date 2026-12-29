@@ -652,6 +652,7 @@ HP = {
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
+    "spider": "HP 1",
     "blood_hawk": "HP 7",
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2

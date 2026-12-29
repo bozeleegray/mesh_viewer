@@ -657,6 +657,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
@@ -1512,6 +1513,7 @@ Figures tagged `any` are listed once, at the end.
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
@@ -1935,6 +1937,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrieker | `shrieker` | monster | M | srd |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Stone Giant | `stone_giant` | monster | L | repo |
@@ -2083,6 +2086,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Specter | `specter` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spy | `spy` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
