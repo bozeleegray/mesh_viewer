@@ -759,6 +759,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
+| Goat | `goat` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -906,6 +907,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
+| Goat | `goat` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -1171,6 +1173,7 @@ Figures tagged `any` are listed once, at the end.
 | Girtablilu | `girtablilu` | monster | L | repo |
 | Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
 | Gnoll | `gnoll` | monster | M | srd |
+| Goat | `goat` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
