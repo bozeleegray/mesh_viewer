@@ -563,6 +563,7 @@ Figures tagged `any` are listed once, at the end.
 | Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
+| Frog | `frog` | monster | S | assigned |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -1021,6 +1022,7 @@ Figures tagged `any` are listed once, at the end.
 | Elephant | `elephant` | monster | L | assigned |
 | Ettercap | `ettercap` | monster | M | srd |
 | Flying Snake | `flying_snake` | monster | S | srd |
+| Frog | `frog` | monster | S | assigned |
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Ape | `giant_ape` | monster | L | assigned |
@@ -1617,6 +1619,7 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Crocodile | `crocodile` | monster | L | srd |
 | Ettercap | `ettercap` | monster | M | srd |
+| Frog | `frog` | monster | S | assigned |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghost | `ghost` | monster | M | srd |
@@ -2243,6 +2246,7 @@ Figures tagged `any` are listed once, at the end.
 | Dorotabo | `dorotabo` | monster | M | repo |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
+| Frog | `frog` | monster | S | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
