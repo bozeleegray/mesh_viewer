@@ -1,9 +1,10 @@
 //! Parts of the modrons, march machines of brass (`modron_monodrone.py`): bolted plates, tube limbs, plate feet, three-fingered
-//! hands, wing vanes and the floor of gears under them.
+//! hands, wing vanes, square faces, the floor of gears under them, an hourglass and the snail that crosses it.
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, interp, linspace, modulo, rot, v};
 use crate::kits::prims::Disc;
-use crate::sdf::{Cone, Cuboid, Func, Local, Op, Prim, Sphere, Tube, add};
+use crate::kits::undead::spline;
+use crate::sdf::{Cone, Cuboid, Ellipsoid, Func, Local, Op, Prim, Ring, Sphere, Tube, add, sub};
 use std::f64::consts::PI;
 
 /// Top of the floor gears above the base.
@@ -116,5 +117,113 @@ pub fn hand(cfg: &Cfg, o: &mut Vec<Op>, wr: V3, d: V3, palm: V3, grip: Option<(V
         // rings of finger round the haft
         let p: Vec<V3> = linspace(-2.6, 2.2, 13).map(|t| g + ax * z + (u * t.cos() + w * t.sin()) * 0.68).collect();
         o.push(add(Tube::new(&p, &[cfg.pick(0.38, 0.46); 13], false), 0.04));
+    }
+}
+
+/// Level unit vector, `deg` degrees from -Y toward the left side.
+pub fn az(deg: f64) -> V3 {
+    let t = deg.to_radians();
+    v(t.sin(), -t.cos(), 0.0)
+}
+
+/// Eye in a square bezel, lid and mouth on the side at azimuth a, `hc` from the middle of the body.
+/// lid_drop: height of the lid's edge above the eye's middle.
+pub fn square_face(cfg: &Cfg, o: &mut Vec<Op>, bb: &Local, hc: f64, a: f64, lid_drop: f64, look: &[f64]) {
+    let ff = bb.r * rot(0.0, 0.0, a); // x across, -y out, z up
+    let (nn, ss, uu) = (-ff.0[1], ff.0[0], ff.0[2]);
+    let on = |x: f64, z: f64, y: f64| bb.c + nn * (hc + y) + ss * x + uu * z;
+    let ee = on(0.0, 0.8, 0.0);
+    o.push(add(Cuboid(ee, v(cfg.pick(2.4, 2.55), 0.62, 2.4), 0.25, ff), 0.06));
+    for x in [-1.0, 1.0] {
+        for z in [-1.0, 1.0] {
+            o.push(add(Sphere(ee + (ss * x + uu * z) * cfg.pick(1.95, 2.05) + nn * 0.6, cfg.pick(0.36, 0.55)), 0.03));
+        }
+    }
+    o.push(sub(Sphere(ee + nn * 0.75, cfg.pick(1.78, 1.72)), 0.03));
+    let (er, ec) = (1.68, ee - nn * 0.05);
+    o.push(add(Sphere(ec, er), 0.0));
+    let gg = (nn + ss * look[0] + uu * look[1]).unit(); // line of sight
+    if !cfg.fdm {
+        o.push(sub(Ring(ec + gg * (er * er - 1.05_f64.powi(2)).sqrt(), gg.unit(), 1.05, 0.12), 0.03));
+    }
+    o.push(sub(Cone(ec + gg * (er + 0.3), ec + gg * (er - 0.32), 0.58, 0.46), 0.05));
+    o.push(add(Sphere(ec + gg * (er - 0.38) - ss * 0.2 + uu * 0.24, cfg.pick(0.3, 0.42)), 0.05));
+    let ln = (nn * 0.42 - uu).unit();
+    let p0 = ec + nn * 0.8 + uu * cfg.pick(lid_drop, lid_drop.min(0.7));
+    let cfg2 = *cfg;
+    let lid = move |p: V3| {
+        let q = ((p[0] - ec[0]).powi(2) + (p[1] - ec[1]).powi(2) + (p[2] - ec[2]).powi(2)).sqrt();
+        let s = (p[0] - p0[0]) * ln[0] + (p[1] - p0[1]) * ln[1] + (p[2] - p0[2]) * ln[2];
+        (q - er - cfg2.pick(0.7, 1.12)).max(s)
+    };
+    o.push(add(Func(lid, ec - V3::splat(er) - V3::splat(1.2), ec + V3::splat(er) + V3::splat(1.2)), 0.05));
+    // square-cornered mouth with grille bars
+    let (zc, w) = (-2.5, cfg.pick(1.8, 1.9));
+    o.push(add(Cuboid(on(0.0, zc, -0.2), v(w, 0.55, 0.8), 0.2, ff), 0.05));
+    o.push(sub(Cuboid(on(0.0, zc, cfg.pick(0.5, 0.72)), v(w - cfg.pick(0.55, 0.8), 0.55, cfg.pick(0.34, 0.28)), 0.06, ff), 0.02));
+    for &x in cfg.choose(&[-0.44, 0.44][..], &[0.0][..]) {
+        o.push(add(Cuboid(on(x, zc, -0.05), v(cfg.pick(0.27, 0.62), 0.3, 0.6), 0.04, ff), 0.02));
+    }
+}
+
+/// Hourglass with its middle at c, along ax: two plates, two bulbs and three posts.
+pub fn hourglass(cfg: &Cfg, o: &mut Vec<Op>, c: V3, ax: V3) {
+    let ax = ax.unit();
+    let u = ax.cross(v(0.0, 1.0, 0.0)).unit();
+    let vv = ax.cross(u);
+    for sg in [-1.0, 1.0] {
+        o.push(add(disc(c + ax * sg * 2.45, ax, 1.75, cfg.pick(0.38, 0.58), 0.1), 0.04));
+        o.push(add(disc(c + ax * sg * 2.9, ax, 1.1, 0.25, 0.08), 0.04));
+        o.push(add(Ellipsoid(c + ax * sg * 1.3, v(1.12, 1.12, 1.15), M3([u, vv, ax])), 0.12));
+    }
+    o.push(add(Cone(c - ax * 0.6, c + ax * 0.6, 0.55, 0.55), 0.25));
+    for i in 0..3 {
+        let t = 2.0 * PI * i as f64 / 3.0 + 0.5;
+        let q = (u * t.cos() + vv * t.sin()) * 1.42;
+        o.push(add(Cone(c + q - ax * 2.4, c + q + ax * 2.4, cfg.pick(0.34, 0.58), cfg.pick(0.34, 0.58)), 0.03));
+        o.push(add(Sphere(c + q, cfg.pick(0.42, 0.64)), 0.04));
+    }
+}
+
+/// A snail on the gear: foot, raised head with two eye stalks and a coiled shell.
+pub fn snail(cfg: &Cfg, o: &mut Vec<Op>, p: V3, yaw: f64) {
+    let ss = Local { c: p, r: rot(0.0, 0.0, yaw), s: cfg.pick(1.0, 1.15) };
+    let qq = spline(
+        &[v(0.0, 1.9, 0.2), v(0.0, 0.9, 0.38), v(0.0, -0.7, 0.45), v(0.0, -1.6, 0.65), v(0.0, -2.0, 1.15)]
+            .into_iter()
+            .map(|q| ss.p(q))
+            .collect::<Vec<_>>(),
+        5,
+    );
+    o.push(add(
+        Tube::new(
+            &qq,
+            &linspace(0.0, 1.0, qq.len()).map(|t| interp(t, &[0.0, 0.3, 0.6, 1.0], &[0.3, 0.55, 0.6, 0.52])).collect::<Vec<_>>(),
+            false,
+        ),
+        0.05,
+    ));
+    for s in [-1.0, 1.0] {
+        o.push(add(ss.cone(v(s * 0.22, -2.05, 1.35), v(s * 0.55, -2.5, 2.0), cfg.pick(0.3, 0.46), cfg.pick(0.31, 0.5)), 0.05));
+    }
+    let c = v(0.0, 0.35, 1.5);
+    o.push(add(ss.ell(c, v(0.72, 1.15, 1.15), M3::ID), 0.08));
+    let t = linspace(0.0, 4.0 * PI, 60).collect::<Vec<_>>(); // raised coil on both faces
+    for s in [-1.0, 1.0] {
+        let rr = t.iter().copied().map(|tt| 0.12 + 0.95 * tt / t[59]).collect::<Vec<_>>();
+        o.push(add(
+            Tube::new(
+                &t.iter()
+                    .copied()
+                    .zip(rr.iter().copied())
+                    .map(|(a, q)| ss.p(c + v(s * (0.86 - 0.42 * (q / 1.07).powi(2)), q * a.sin(), -q * a.cos())))
+                    .collect::<Vec<_>>(),
+                &t.iter()
+                    .map(|&t| interp(t, &[0.0, 4.0 * PI], &[cfg.pick(0.17, 0.25), cfg.pick(0.32, 0.46)]))
+                    .collect::<Vec<_>>(),
+                false,
+            ),
+            0.04,
+        ));
     }
 }

@@ -4,7 +4,7 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{M3, V3, interp, linspace, modulo, rot, v};
 use crate::kits::common::one_piece;
-use crate::kits::undead::spline;
+use crate::kits::modron::snail;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube, add, sub};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
@@ -282,49 +282,6 @@ fn hand(cfg: &Cfg, o: &mut Vec<Op>, wr: V3, d: V3, palm: V3, grip: Option<[V3; 2
         // rings of finger round the haft
         let pp = linspace(-2.6, 2.2, 13).map(|t| g + ax * z + (u * t.cos() + vv * t.sin()) * 0.68).collect::<Vec<_>>();
         o.push(add(Tube::new(&pp, &vec![cfg.pick(0.38, 0.46); 13], false), 0.04));
-    }
-}
-
-/// A snail on the gear: foot, raised head with two eye stalks and a coiled shell.
-fn snail(cfg: &Cfg, o: &mut Vec<Op>, p: V3, yaw: f64) {
-    let ss = Local { c: p, r: rot(0.0, 0.0, yaw), s: cfg.pick(1.0, 1.15) };
-    let qq = spline(
-        &[v(0.0, 1.9, 0.2), v(0.0, 0.9, 0.38), v(0.0, -0.7, 0.45), v(0.0, -1.6, 0.65), v(0.0, -2.0, 1.15)]
-            .into_iter()
-            .map(|q| ss.p(q))
-            .collect::<Vec<_>>(),
-        5,
-    );
-    o.push(add(
-        Tube::new(
-            &qq,
-            &linspace(0.0, 1.0, qq.len()).map(|t| interp(t, &[0.0, 0.3, 0.6, 1.0], &[0.3, 0.55, 0.6, 0.52])).collect::<Vec<_>>(),
-            false,
-        ),
-        0.05,
-    ));
-    for s in [-1.0, 1.0] {
-        o.push(add(ss.cone(v(s * 0.22, -2.05, 1.35), v(s * 0.55, -2.5, 2.0), cfg.pick(0.3, 0.46), cfg.pick(0.31, 0.5)), 0.05));
-    }
-    let c = v(0.0, 0.35, 1.5);
-    o.push(add(ss.ell(c, v(0.72, 1.15, 1.15), M3::ID), 0.08));
-    let t = linspace(0.0, 4.0 * PI, 60).collect::<Vec<_>>(); // raised coil on both faces
-    for s in [-1.0, 1.0] {
-        let rr = t.iter().copied().map(|tt| 0.12 + 0.95 * tt / t[59]).collect::<Vec<_>>();
-        o.push(add(
-            Tube::new(
-                &t.iter()
-                    .copied()
-                    .zip(rr.iter().copied())
-                    .map(|(a, q)| ss.p(c + v(s * (0.86 - 0.42 * (q / 1.07).powi(2)), q * a.sin(), -q * a.cos())))
-                    .collect::<Vec<_>>(),
-                &t.iter()
-                    .map(|&t| interp(t, &[0.0, 4.0 * PI], &[cfg.pick(0.17, 0.25), cfg.pick(0.32, 0.46)]))
-                    .collect::<Vec<_>>(),
-                false,
-            ),
-            0.04,
-        ));
     }
 }
 

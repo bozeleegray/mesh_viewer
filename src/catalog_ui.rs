@@ -5,6 +5,7 @@ use crate::anim;
 use crate::catalog::{challenge_text, Catalog, Filter, Item, SortBy, ANY, USER_FACET};
 use crate::engine::{self, Event, Job, Outcome, Running, Task};
 use crate::figure_view::{self, Answer, FigureView};
+use crate::map_view::MapView;
 use crate::previews::{Kind, Previews};
 use crate::view::ViewPreset;
 use crate::theme::{self, chip, display_font, look, BAD};
@@ -140,6 +141,8 @@ pub struct CatalogUi {
     setup: Option<Setup>,
     /// The item being built for the 3D view.
     figure: Option<FigureView>,
+    /// The battle map in the map window.
+    map: Option<MapView>,
     /// The item opened last in the 3D view.
     viewed: Option<usize>,
     /// Result of looking for Python, filled by a background thread. Only items without a Rust model need it.
@@ -177,6 +180,7 @@ impl CatalogUi {
             export: None,
             setup: None,
             figure: None,
+            map: None,
             viewed: None,
             python: None,
             python_maps: false,
@@ -197,6 +201,7 @@ impl CatalogUi {
         export
             || self.setup.as_ref().is_some_and(|s| s.running.is_some())
             || self.figure.as_ref().is_some_and(|f| f.busy())
+            || self.map.as_ref().is_some_and(|m| m.busy())
             || self.python_rx.is_some()
             || self.previews.busy()
     }
@@ -245,7 +250,13 @@ impl CatalogUi {
                 if let Some(i) = self.figure.as_ref().filter(|f| ready && f.needs_python()).map(|f| f.item) {
                     self.figure = Some(FigureView::start(&self.catalog, i));
                 }
+                if let Some(i) = self.map.as_ref().filter(|m| ready && m.needs_python()).map(|m| m.item) {
+                    self.map = Some(MapView::start(&self.catalog, i));
+                }
             }
+        }
+        if let Some(m) = &mut self.map {
+            m.poll();
         }
         if let Some(f) = &mut self.figure {
             if let Some(r) = f.poll() {
@@ -326,6 +337,7 @@ impl CatalogUi {
             ui.separator();
             self.grid(ui);
         });
+        self.map_window(ctx);
     }
 
     /// Windows that may also be open above the 3D view. Call every frame, after `draw`.
@@ -652,11 +664,13 @@ impl CatalogUi {
 
     // ----- 3D view --------------------------------------------------------
 
-    /// Shows an item in the 3D view; the first time, a draft of it is built.
+    /// Shows an item in the 3D view; the first time, a draft of it is built. A battle map opens in the map window.
     fn view_item(&mut self, i: usize) {
         let item = &self.catalog.items[i];
         if item.script == "maps" {
-            self.requests.push(Request::Info("A battle map is a sheet to print: it has no 3D model".into()));
+            if self.map.as_ref().map(|m| m.item) != Some(i) {
+                self.map = Some(MapView::start(&self.catalog, i));
+            }
             return;
         }
         self.viewed = Some(i);
@@ -705,6 +719,22 @@ impl CatalogUi {
             Answer::SetUpPython if self.setup.is_none() => self.start_setup(),
             Answer::SetUpPython => {}
         }
+    }
+
+    fn map_window(&mut self, ctx: &egui::Context) {
+        let Some(m) = &mut self.map else { return };
+        let picture = self.catalog.items[m.item].picture().and_then(|p| self.previews.get(p, Kind::Sheet));
+        match m.window(ctx, picture) {
+            Answer::Nothing => {}
+            Answer::Close => self.map = None,
+            Answer::SetUpPython if self.setup.is_none() => self.start_setup(),
+            Answer::SetUpPython => {}
+        }
+    }
+
+    /// Returns true if the map window was open.
+    pub fn close_map(&mut self) -> bool {
+        self.map.take().is_some()
     }
 
     fn start_setup(&mut self) {
@@ -842,7 +872,7 @@ impl CatalogUi {
         let Some(i) = self.focus.filter(|i| self.selected.is_empty() || self.selected.contains(i)) else {
             ui.heading("D&D catalog");
             theme::rule(ui, look().gold);
-            ui.label("Click a picture for details, double-click it for the 3D view. ⌘/Ctrl-click and Shift-click select several.");
+            ui.label("Click a picture for details, double-click it for the 3D view, or to zoom into a map. ⌘/Ctrl-click and Shift-click select several.");
             ui.add_space(6.0);
             ui.label("Press + to put an item into the basket below. A campaign, on the left, is a list to keep: use one for each adventure.");
             return;
@@ -852,7 +882,8 @@ impl CatalogUi {
         let picture = item.picture().and_then(|p| self.previews.get(p, Kind::Sheet));
         theme::parchment(ui, |ui| stat_block(ui, item, picture));
         ui.add_space(2.0);
-        if item.script != "maps" && ui.button("👁 View in 3D").on_hover_text("Or double-click the picture").clicked() {
+        let label = if item.script == "maps" { "🔍 View map" } else { "👁 View in 3D" };
+        if ui.button(label).on_hover_text("Or double-click the picture").clicked() {
             self.view_item(i);
         }
 
