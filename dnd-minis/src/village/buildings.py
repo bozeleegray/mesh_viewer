@@ -826,6 +826,13 @@ from village.gothic_homes import GOTHIC_HOMES  # noqa: E402
 
 BUILDINGS.update(GOTHIC_HOMES)
 
+# Haunted Gothic Town (#141), batches 2 and 3: Vampire's Manor (#145), Ruined Castle Tower (#146), Desecrated Church (#147)
+from village.gothic_manor import GOTHIC_MANOR  # noqa: E402
+from village.gothic_church import GOTHIC_CHURCH  # noqa: E402
+
+BUILDINGS.update(GOTHIC_MANOR)
+BUILDINGS.update(GOTHIC_CHURCH)
+
 # Haunted Gothic Town (#141), batch 3: Crypt and Catacomb (#148)
 from village.gothic_crypt import GOTHIC_CRYPT  # noqa: E402
 
