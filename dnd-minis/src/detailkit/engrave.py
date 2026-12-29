@@ -508,6 +508,7 @@ HP = {
     "giant_elk": "HP 42",
     "deer": "HP 4",
     "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
+    "weasel": "HP 1",
     "giant_boar": "HP 42",
     "goat": "HP 4",
     "frog": "HP 1",
@@ -652,6 +653,7 @@ HP = {
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",
+    "spider": "HP 1",
     "blood_hawk": "HP 7",
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
@@ -663,6 +665,7 @@ HP = {
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
     "giant_seahorse": "HP 16",
+    "seahorse": "HP 1",
     "giant_wolf_spider": "HP 11",
     "archelon": "HP 90",  # SRD 5.2
     "drow_tutor": "HP 40 (Mage)",

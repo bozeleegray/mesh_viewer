@@ -295,6 +295,7 @@ Figures tagged `any` are listed once, at the end.
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
+| Seahorse | `seahorse` | monster | S | assigned |
 | Selkie | `selkie` | monster | M | repo |
 | Shisa | `shisa` | monster | M | repo |
 | Shojo | `shojo` | monster | M | repo |
@@ -657,6 +658,7 @@ Figures tagged `any` are listed once, at the end.
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Sprite | `sprite` | monster | S | srd |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
@@ -681,6 +683,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Weasel | `weasel` | monster | S | assigned |
 | Wendigo | `wendigo` | monster | M | repo |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
@@ -848,6 +851,7 @@ Figures tagged `any` are listed once, at the end.
 | Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
 | Warhorse | `warhorse` | monster | L | repo |
+| Weasel | `weasel` | monster | S | assigned |
 | Wereboar | `wereboar` | monster | M | srd |
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
@@ -993,6 +997,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Warhorse | `warhorse` | monster | L | repo |
+| Weasel | `weasel` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Werewolf | `werewolf` | monster | M | srd |
@@ -1513,6 +1518,7 @@ Figures tagged `any` are listed once, at the end.
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Spun-Sugar Wraith | `candy_spun_sugar_wraith` | monster | M | assigned |
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
@@ -1937,6 +1943,7 @@ Figures tagged `any` are listed once, at the end.
 | Shrieker | `shrieker` | monster | M | srd |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Stone Giant | `stone_giant` | monster | L | repo |
@@ -2085,6 +2092,7 @@ Figures tagged `any` are listed once, at the end.
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
 | Specter | `specter` | monster | M | srd |
+| Spider | `spider` | monster | S | assigned |
 | Spy | `spy` | monster | M | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
@@ -2101,6 +2109,7 @@ Figures tagged `any` are listed once, at the end.
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
+| Weasel | `weasel` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
@@ -2316,6 +2325,7 @@ Figures tagged `any` are listed once, at the end.
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
+| Seahorse | `seahorse` | monster | S | assigned |
 | Selkie | `selkie` | monster | M | repo |
 | Shellycoat | `shellycoat` | monster | S | repo |
 | Shojo | `shojo` | monster | M | repo |
