@@ -33,7 +33,11 @@ desert_temple.open_el = 60.0
 
 
 def desert_oasis_well():
-    """Oasis Well (2x2). Pieces: base (one print; solid scenery)."""
+    """Oasis Well (2x2): a stone well with a pulley frame under a cloth canopy, two water troughs, jars and date palms.
+    A camel calf has taken the front trough as a bathtub: eyes closed, a folded cloth on its head, its hind legs
+    crossed on the end wall. A thirsty fennec leans on the tub and licks the water off the hoof that hangs over the
+    rim. At the side trough a tortoise stands on another tortoise to reach the water. FDM builds have thicker ears,
+    eyes and engraved lines. Pieces: base (one print; solid scenery)."""
     return rustmodel.pieces("desert_oasis_well")
 
 
