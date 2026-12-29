@@ -307,6 +307,7 @@ Figures tagged `any` are listed once, at the end.
 | Harbor Master | `harbor_master` | npc | M | assigned |
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Net Mender | `net_mender` | npc | M | assigned |
+| Pearl Diver | `pearl_diver` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
@@ -2091,6 +2092,7 @@ Figures tagged `any` are listed once, at the end.
 | Net Mender | `net_mender` | npc | M | assigned |
 | Noble Prodigy | `noble_prodigy` | npc | M | assigned |
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
+| Pearl Diver | `pearl_diver` | npc | M | assigned |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Playwright | `playwright` | npc | M | assigned |

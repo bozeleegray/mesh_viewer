@@ -602,6 +602,7 @@ HP = {
     "smuggler": "HP 11 (Bandit)",
     "flower_seller": "HP 4 (Commoner)",
     "salt_raker": "HP 4 (Commoner)",
+    "pearl_diver": "HP 4 (Commoner)",
     "dairymaid": "HP 4 (Commoner)",
     "toll_collector": "HP 4 (Commoner)",
     "net_mender": "HP 4 (Commoner)",
