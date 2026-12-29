@@ -6,7 +6,10 @@ from detailkit import rustmodel
 
 def watch_platform():
     """Jungle Watch Platform (#137), 1x1. Pieces: tower (plate, four poles with X braces and vine lashings, plank deck,
-    railing, ladder, signal drum), roof (square palm thatch resting on the pole tops)."""
+    railing, ladder, signal drum), roof (square palm thatch resting on the pole tops).
+    Detail pass (#2421): the lookout at the front rail searches the jungle for the jaguar, a hand over his eyes. The jaguar
+    sits right behind him and looks the same way, a paw over its eyes. A monkey on the drum beats the alarm. Muddy paw prints
+    lead from the ladder to the jaguar (resin only)."""
     return rustmodel.pieces("jungle_watch_platform")
 
 
