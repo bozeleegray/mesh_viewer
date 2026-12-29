@@ -1,8 +1,9 @@
-//! People of the steppe camp, for Rust figures (Horn Bowyer, Milk Churner, Field Smith; no Python original): grazed ground
-//! with tufts, tall boots with turned-up toes, sleeves with turned-back cuffs, the side-fastened robe.
+//! People of the steppe camp, for Rust figures (Horn Bowyer, Milk Churner, Field Smith, Horse Herder, Sky Shaman, Great Khan; no
+//! Python original): grazed ground with tufts, tall boots with turned-up toes, sleeves with turned-back cuffs, the
+//! side-fastened robe, head and mane of a foal.
 use crate::bases::base_dims;
 use crate::geom::{basis, v, UP, V3};
-use crate::kits::folk::{at, curve, grip, ground, hoop, mix, shoe, two_bone, Gown};
+use crate::kits::folk::{at, curve, grip, ground, hoop, interp, mix, shoe, two_bone, Gown, Local};
 use crate::noise::Noise2;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
@@ -69,11 +70,8 @@ pub fn reach(sh: V3, c: V3, axis: V3, rh: f64, pole: V3, bones: (f64, f64)) -> (
     (e, w, out)
 }
 
-/// Long sleeve with a turned-back cuff, and the hand round a rod of radius rh at c; arguments as for `reach`.
-#[allow(clippy::too_many_arguments)]
-pub fn sleeve(cfg: &Cfg, s: f64, sh: V3, c: V3, axis: V3, rh: f64, pole: V3, bones: (f64, f64)) -> Vec<Op> {
-    let axis = axis.unit();
-    let (e, w, out) = reach(sh, c, axis, rh, pole, bones);
+/// Long sleeve with a turned-back cuff on an arm whose shoulder, elbow and wrist are known, and the bare wrist.
+pub fn sleeve_on(cfg: &Cfg, [sh, e, w]: [V3; 3]) -> Vec<Op> {
     let (u, d) = ((e - sh).unit(), (w - e).unit());
     let cuff = w - d * 0.75;
     let mut o = vec![add(union![0.4; Sphere(sh, 1.65), Cone(sh, e, 1.55, 1.35), Cone(e, cuff, 1.35, 1.0)], 0.4)];
@@ -85,7 +83,16 @@ pub fn sleeve(cfg: &Cfg, s: f64, sh: V3, c: V3, axis: V3, rh: f64, pole: V3, bon
     o.push(add(Cone(cuff - d * 0.75, cuff, 1.12, 1.24), 0.05));
     o.push(add(hoop(cuff + d * 0.1, d, 1.05, cfg.pick(0.27, 0.4)), 0.05));
     o.push(add(Cone(cuff, w, 0.72, 0.6), 0.08));
-    o.push(add(Cone(w, c + out * (rh + 0.4) - d.perp(axis) * 0.2, 0.6, 0.55), 0.2));
+    o
+}
+
+/// `sleeve_on` with the hand round a rod of radius rh at c; arguments as for `reach`.
+#[allow(clippy::too_many_arguments)]
+pub fn sleeve(cfg: &Cfg, s: f64, sh: V3, c: V3, axis: V3, rh: f64, pole: V3, bones: (f64, f64)) -> Vec<Op> {
+    let axis = axis.unit();
+    let (e, w, out) = reach(sh, c, axis, rh, pole, bones);
+    let mut o = sleeve_on(cfg, [sh, e, w]);
+    o.push(add(Cone(w, c + out * (rh + 0.4) - (w - e).unit().perp(axis) * 0.2, 0.6, 0.55), 0.2));
     o.extend(grip(cfg, c, axis, out, rh, 1.08, s));
     o
 }
@@ -140,4 +147,33 @@ pub fn drip(cfg: &Cfg, p: V3, len: f64) -> Vec<Op> {
 /// Grooves round a rod or horn from a to b, `n` of them.
 pub fn grooves(cfg: &Cfg, a: V3, b: V3, r: f64, n: usize) -> Vec<Op> {
     (0..n).map(|i| sub(hoop(mix(a, b, (i as f64 + 0.5) / n as f64), b - a, r, cfg.pick(0.1, 0.14)), 0.05)).collect()
+}
+
+/// Head of a foal in the frame q: origin at the poll, the face along -y, about 3.4 units long. tips: of the right and the
+/// left ear. The mouth is wide open or shut.
+pub fn foal_head(cfg: &Cfg, q: &Local, tips: [[f64; 3]; 2], open: bool) -> Vec<Op> {
+    let mut o = vec![add(union![0.35; q.ell([0.0, 0.1, 0.0], [0.98, 1.2, 1.05]), q.cone([0.0, -0.7, 0.1], [0.0, -2.7, 0.0], 0.78, 0.55), q.ell([0.0, -2.85, 0.0], [0.6, 0.55, 0.52])], 0.3)];
+    if open {
+        o.push(add(union![0.25; q.cone([0.0, -0.5, -0.55], [0.0, -2.1, -1.35], 0.55, 0.36), q.ell([0.0, -2.25, -1.42], [0.44, 0.45, 0.34])], 0.15));
+    } else {
+        o.push(add(union![0.25; q.cone([0.0, -0.4, -0.55], [0.0, -2.2, -0.45], 0.62, 0.42), q.ell([0.0, -2.7, -0.42], [0.45, 0.46, 0.34])], 0.12));
+        o.push(sub(q.tube(&[[-0.52, -2.5, -0.27], [-0.35, -3.12, -0.28], [0.0, -3.32, -0.29], [0.35, -3.12, -0.28], [0.52, -2.5, -0.27]], &[cfg.pick(0.1, 0.14)]), 0.03));
+    }
+    o.push(add(q.cone([0.0, 0.0, -0.3], [0.0, 0.5, -0.9], 0.85, 0.85), 0.3));
+    for (s, tip) in [(-1.0, tips[0]), (1.0, tips[1])] {
+        o.push(add(q.sphere([s * 0.78, -0.72, 0.38], cfg.pick(0.3, 0.38)), 0.04));
+        o.push(sub(q.sphere([s * 0.42, -3.3, 0.15], cfg.pick(0.16, 0.22)), 0.05));
+        o.push(add(q.tube(&[[s * 0.5, 0.45, 0.75], [0.55 * (tip[0] + s * 0.5), 0.5, 0.6 * (tip[2] + 0.2)], tip], &[0.42, 0.5, cfg.pick(0.25, 0.48)]), 0.08));
+    }
+    o.push(add(q.tube(&[[0.0, 0.6, 1.0], [0.05, -0.1, 1.2], [0.1, -0.8, 0.85]], &[0.45, 0.42, cfg.pick(0.27, 0.48)]), 0.08));
+    o
+}
+
+/// Short mane that stands up from the neck line `m` (withers to poll) toward `back`; radii: of the neck along the line (0 to 1).
+pub fn foal_mane(cfg: &Cfg, m: &[V3], back: V3, radii: &[(f64, f64)]) -> Vec<Op> {
+    let tuft = |(i, p): (usize, &V3)| {
+        let r = interp(i as f64 / (m.len() - 1) as f64, radii);
+        add(Cone(*p + back * (r - 0.2), *p + back * (r + 0.45) + UP * 0.35, 0.42, cfg.pick(0.27, 0.48)), 0.08)
+    };
+    m.iter().enumerate().skip(2).step_by(cfg.choose(1, 2)).map(tuft).collect()
 }
