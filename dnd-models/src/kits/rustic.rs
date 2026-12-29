@@ -1,7 +1,7 @@
 //! Parts that the working people of the Rustic Town share (Weaver, Tanner, Village Brewer): an arm with its hand round
 //! something, an apron, a woven basket.
 use crate::geom::{basis, linspace, v, M3, UP, V3};
-use crate::kits::folk::{curve, grip, hoop, interp, shell, sleeved, two_bone, Gown};
+use crate::kits::folk::{curve, grip, hoop, interp, shell, sleeved, two_bone, Gown, Local};
 use crate::sdf::{add, Cone, Func, Op};
 use crate::Cfg;
 use std::f64::consts::{PI, TAU};
@@ -60,24 +60,30 @@ pub fn apron<F: Fn(f64, f64) -> f64 + Send + Sync + 'static>(cfg: &Cfg, g: Gown<
 
 /// Basket of withies woven round stakes, with a plaited rim: radius at the foot, height. Filled to 1 mm below the rim.
 pub fn basket(cfg: &Cfg, c: V3, r: f64, h: f64) -> Vec<Op> {
+    basket_in(cfg, &Local::new(c, M3::ID, 1.0), r, h, 0.1)
+}
+
+/// `basket` in a frame of scale 1, for one that leans; `flare`: how much wider it gets per mm of height.
+pub fn basket_in(cfg: &Cfg, l: &Local, r: f64, h: f64, flare: f64) -> Vec<Op> {
+    let l = *l;
     let n = cfg.pick(9.0, 7.0);
     let rh = cfg.pick(0.62, 0.8);
     let weave = move |p: V3| {
-        let q = p - c;
-        let (l, a) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
+        let q = l.local(p);
+        let (d, a) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
         let row = (q[2] / rh).floor();
         let z = (q[2] / rh - row - 0.5) * 2.0;
-        let r0 = r + 0.1 * q[2];
+        let r0 = r + flare * q[2];
         let relief = 0.16 * (n * a + PI * row).cos() + 0.2 * (1.0 - z * z).max(0.0).sqrt();
-        ((l - r0 - relief) * 0.7).max(q[2] - h).max(-((l - r0 + 0.65).max(h - 1.0 - q[2])))
+        ((d - r0 - relief) * 0.7).max(q[2] - h).max(-((d - r0 + 0.65).max(h - 1.0 - q[2])))
     };
-    let e = r + 0.1 * h + 0.6;
-    let mut o = vec![add(Func(weave, c + v(-e, -e, -0.4), c + v(e, e, h + 0.2)), 0.0)];
-    let rim = r + 0.1 * h;
+    let rim = r + flare * h;
+    let (c, e) = (l.p(0.0, 0.0, 0.5 * h - 0.1), l.r.extent(v(rim + 0.6, rim + 0.6, 0.5 * h + 0.3)));
+    let mut o = vec![add(Func(weave, c - e, c + e), 0.0)];
     let t = cfg.pick(0.32, 0.46);
     for k in 0..24 {
         let a = TAU * k as f64 / 24.0;
-        let q = |a: f64, u: f64| c + v(a.cos() * (rim + u), a.sin() * (rim + u), h);
+        let q = |a: f64, u: f64| l.p(a.cos() * (rim + u), a.sin() * (rim + u), h);
         let s = if k % 2 == 0 { 0.13 } else { -0.13 };
         o.push(add(Cone(q(a, s), q(a + 0.3, -s), t, t), 0.04));
     }
