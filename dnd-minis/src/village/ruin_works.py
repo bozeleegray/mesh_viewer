@@ -1,5 +1,5 @@
-"""Fallen City and Sewers (#211), batch 4: public works. Broken Aqueduct (#219), Collapsed Bridge (#220) and Ruined City
-Wall (#222). The breached city gate (#221) has to match the wall joint below. Shared parts: kits::ruin (dnd-models).
+"""Fallen City and Sewers (#211), batch 4: public works. Broken Aqueduct (#219), Collapsed Bridge (#220) Ruined City
+Wall (#222) and Breached City Gate (#221). Shared parts: kits::ruin (dnd-models).
 
 Every module is one square (25.4 mm) deep, runs along X and butts on the next one at the grid line. The outer courses
 are dressed ashlar over a rubble core; where a module is broken, `broken` takes the facings and the core back course by
@@ -17,6 +17,8 @@ Aqueduct joint: two half sockets per end in the channel kerbs at y = +-RIM_Y, wi
 `ruin_wall_segments`           - 2x1 straight run; and one clip.
 `ruin_wall_segments_corner`    - 1x1 corner, joints at +X and +Y, parapet on -X and -Y.
 `ruin_wall_segments_breach`    - 2x1 run breached down to a rubble saddle with a level standing spot.
+`ruin_city_gate`               - 3x2 gatehouse: the wall and its joints lie in the back row of squares (y = 12.7), the towers
+                                 in the front row. One tower stands, the other is a rubble ramp to the walk.
 
 A 25 mm base is as wide as a square, so it stands on the aqueduct with its rim on both kerbs, over the channel, and on a
 walk or deck it stands against the parapet and overhangs the open side by up to 7 mm.
@@ -50,17 +52,23 @@ def bridge():
     return rustmodel.pieces("ruin_collapsed_bridge")
 
 
+def city_gate():
+    return rustmodel.pieces("ruin_city_gate")
+
+
 wall_straight.open_view = ((),)
 wall_corner.open_view = ((),)
 wall_breach.open_view = ((),)
 aqueduct.open_view = ((),)
 aqueduct_broken.open_view = ((),)
 bridge.open_view = ((), ("planks",))
+city_gate.open_view = ((),)
 
 
 RUIN_WORKS = {
     "ruin_aqueduct": ("Broken Aqueduct: Whole Segment", (3, 1), aqueduct),
     "ruin_aqueduct_broken": ("Broken Aqueduct: Broken Segment", (3, 1), aqueduct_broken),
+    "ruin_city_gate": ("Breached City Gate", (3, 2), city_gate),
     "ruin_collapsed_bridge": ("Collapsed Bridge", (3, 1), bridge),
     "ruin_wall_segments": ("Ruined City Wall: Straight", (2, 1), wall_straight),
     "ruin_wall_segments_corner": ("Ruined City Wall: Corner", (1, 1), wall_corner),
@@ -76,6 +84,10 @@ RUIN_WORKS = {
 #     "environment": ["ruins", "sewer"],
 #     "set": ["ruins"]}},
 #   {"id": "village:ruin_aqueduct_broken", "name": "Broken Aqueduct: Broken Segment", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "aqueduct_broken",
+#    "tags": {
+#     "environment": ["ruins", "sewer"],
+#     "set": ["ruins"]}},
+#   {"id": "village:ruin_city_gate", "name": "Breached City Gate", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "city_gate",
 #    "tags": {
 #     "environment": ["ruins", "sewer"],
 #     "set": ["ruins"]}},
