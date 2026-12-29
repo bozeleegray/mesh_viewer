@@ -1692,6 +1692,7 @@ Figures tagged `any` are listed once, at the end.
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
+| Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Sunken Shrine Keeper | `sunken_shrine_keeper` | npc | M | assigned |
 | Temple Abbot | `temple_abbot` | npc | M | assigned |
@@ -2086,6 +2087,7 @@ Figures tagged `any` are listed once, at the end.
 | Ship Chandler | `ship_chandler` | npc | S | assigned |
 | Shipwright | `shipwright` | npc | M | assigned |
 | Shopkeeper | `shopkeeper` | npc | S | assigned |
+| Shrine Maiden | `shrine_maiden` | npc | M | assigned |
 | Silk Merchant | `silk_merchant` | npc | M | assigned |
 | Smuggler | `smuggler` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |

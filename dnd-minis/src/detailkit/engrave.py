@@ -559,6 +559,7 @@ HP = {
     "tea_master": "HP 4 (Commoner)",
     "inn_hostess": "HP 4 (Commoner)",
     "silk_merchant": "HP 4 (Commoner)",
+    "shrine_maiden": "HP 9 (Acolyte)",
     "umbrella_maker": "HP 4 (Commoner)",
     "tomb_guardian": "HP 58 (Veteran)",
     "sword_master": "HP 58 (Veteran)",
