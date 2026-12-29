@@ -656,6 +656,7 @@ HP = {
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
     "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
+    "piranha": "HP 1",  # SRD 5.2; the Quipper of SRD 5.1 has the same
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
