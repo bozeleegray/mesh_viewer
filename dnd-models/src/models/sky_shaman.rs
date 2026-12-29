@@ -3,7 +3,7 @@
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::arctic::{woman, Eyes};
 use crate::kits::folk::{self, *};
-use crate::kits::steppe_folk::{boot_leg, closing, sash, sleeve, turf, TURF};
+use crate::kits::steppe_folk::{boot_leg, closing, frame_drum, sash, sleeve, turf, TURF};
 use crate::kits::temple_folk::feather;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Op, Sphere};
 use crate::{figure, union, Built, Cfg, Result};
@@ -244,18 +244,9 @@ fn cairn(cfg: &Cfg) -> Vec<Op> {
 /// Frame drum, open at the back, with the bar she holds it by.
 fn drum(cfg: &Cfg) -> Vec<Op> {
     let (c, n) = drum_face();
+    let mut o = frame_drum(cfg, c, n, 3.7);
     let up = UP.perp(n).unit();
     let side = up.cross(n);
-    let r = 3.7;
-    let mut o = vec![
-        add(folk::Disc(c - n * 1.6, c + n * 0.3, r, 0.2), 0.05),
-        sub(folk::Disc(c - n * 2.4, c - n * 0.35, r - cfg.pick(0.62, 0.75), 0.15), 0.05),
-        add(hoop(c + n * 0.05, n, r - 0.05, cfg.pick(0.33, 0.45)), 0.05),
-        add(hoop(c - n * 1.45, n, r - 0.1, cfg.pick(0.3, 0.42)), 0.05),
-    ];
-    let b = c - n * 0.95;
-    let q = cfg.r_haft(0.45);
-    o.push(add(Cone(b - up * 3.4, b + up * 3.4, q, q), 0.06));
     // sun, moon and a rider's track painted in relief on the skin
     let on = |x: f64, y: f64| c + n * 0.3 + side * x + up * y;
     let w = cfg.pick(0.24, 0.34);

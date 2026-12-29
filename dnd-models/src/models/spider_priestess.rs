@@ -3,11 +3,12 @@
 //! its mother.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+use crate::kits::drow_folk::{off, spun, thread, young};
 use crate::kits::folk::*;
 use crate::kits::person::open_hand;
 use crate::kits::place::facing;
 use crate::noise::Noise2;
-use crate::sdf::{add, rod, smax, sub, Cone, Displace, Ellipsoid, Func, Op, Prim, Sphere, Tube};
+use crate::sdf::{add, rod, smax, sub, Cone, Displace, Ellipsoid, Func, Op, Sphere, Tube};
 use crate::{figure, union, Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -41,15 +42,6 @@ fn arm(s: f64) -> [V3; 3] {
     let sh = b.p(s * 2.0, 0.15, 15.6);
     let (e, w) = two_bone(sh, c - f * 1.1 - p * 0.15, ARMS.0, ARMS.1, b.dir(s, 0.15, -0.1));
     [sh, e, w]
-}
-
-/// Thread of width 2w at distance d: 1 on it, 0 beside it.
-fn thread(d: f64, w: f64) -> f64 {
-    (1.0 - (d / w).powi(2)).max(0.0)
-}
-/// Distance of x from the nearest multiple of `step`.
-fn off(x: f64, step: f64) -> f64 {
-    (x / step - (x / step).round()).abs() * step
 }
 
 // ---------------------------------------------------------------- temple
@@ -97,18 +89,6 @@ fn candle_stand(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
-/// Bundle spun in silk about an ellipsoid: threads wound round it in two directions.
-fn spun(cfg: &Cfg, c: V3, r: V3, m: M3, seed: f64) -> impl Prim {
-    let amp = cfg.pick(0.13, 0.16);
-    let step = cfg.pick(0.62, 0.95);
-    Displace(Ellipsoid(c, r, m), move |p: V3| {
-        let q = m.inv(p - c);
-        let a = q[2] + 0.45 * q[0] + 0.25 * (1.3 * q[1] + seed).sin();
-        let b = q[2] - 0.7 * q[1] + 0.25 * (1.1 * q[0] - seed).sin();
-        amp * thread(off(a, step), 0.24).max(thread(off(b, 1.7 * step), 0.24))
-    }, amp)
-}
-
 /// Egg sacs moored to the floor, one of them open, and the rat that waits, wrapped, as the first meal.
 fn nursery(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
@@ -153,20 +133,6 @@ fn nursery(cfg: &Cfg) -> Vec<Op> {
 }
 
 // ---------------------------------------------------------------- spiders
-
-/// Young spider on a surface at p with the outward direction n, walking along d.
-fn young(cfg: &Cfg, p: V3, n: V3, d: V3, s: f64) -> Vec<Op> {
-    let l = Local(p, facing(d.perp(n), n), s * cfg.pick(1.0, 1.2));
-    let mut o = vec![add(l.ell([0.0, 0.55, 0.5], [0.62, 0.72, 0.58]), 0.05), add(l.ell([0.0, -0.4, 0.38], [0.45, 0.5, 0.4]), 0.05)];
-    let r = cfg.pick(0.26, 0.38);
-    for x in [-1.0, 1.0] {
-        for (y, turn) in cfg.choose(vec![(-0.6, -0.95), (-0.4, -0.35), (-0.2, 0.35), (-0.05, 1.05)], vec![(-0.5, -0.9), (-0.1, 0.8)]) {
-            let (e, f) = (turn * 0.75, turn * 1.25);
-            o.push(add(Tube::new(&[l.p(x * 0.3, y, 0.35), l.p(x * 0.95, y + e, 0.5), l.p(x * 1.5, y + f, 0.0)], &[r; 3], true), 0.04));
-        }
-    }
-    o
-}
 
 /// The spider: -Y toward her left hand, where it is going.
 fn spider_frame() -> Local {

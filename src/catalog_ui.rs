@@ -142,7 +142,7 @@ pub struct CatalogUi {
     figure: Option<FigureView>,
     /// The item opened last in the 3D view.
     viewed: Option<usize>,
-    /// Result of looking for Python, filled by a background thread.
+    /// Result of looking for Python, filled by a background thread. Only items without a Rust model need it.
     python: Option<Result<String, String>>,
     /// Whether it was looked for with the packages for battle maps.
     python_maps: bool,
@@ -1018,14 +1018,16 @@ impl CatalogUi {
 
     fn export_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut dlg) = self.dialog.take() else { return };
+        let items = self.scope_items(dlg.scope);
+        let needs_python = items.iter().any(|&(i, _)| self.catalog.items[i].model.is_none());
         // One map without its packages would stop the whole batch.
-        let maps = self.scope_items(dlg.scope).iter().any(|&(i, _)| self.catalog.items[i].script == "maps");
+        let maps = items.iter().any(|&(i, _)| self.catalog.items[i].script == "maps");
         if maps != self.python_maps {
             self.python_maps = maps;
             self.python = None;
             self.python_rx = None;
         }
-        if self.python.is_none() && self.python_rx.is_none() {
+        if needs_python && self.python.is_none() && self.python_rx.is_none() {
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
                 let _ = tx.send(engine::find_python(maps));
@@ -1095,6 +1097,7 @@ impl CatalogUi {
                 ui.label(RichText::new("Files of the same name in that folder are replaced. Battle maps are written as PDF.").weak().small());
                 ui.add_space(6.0);
                 let ready = match &self.python {
+                    _ if !needs_python => true,
                     None => {
                         ui.horizontal(|ui| {
                             ui.spinner();
@@ -1107,7 +1110,8 @@ impl CatalogUi {
                         true
                     }
                     Some(Err(e)) => {
-                        ui.label(RichText::new(format!("Python is not ready: {e}")).color(BAD));
+                        let what = if maps { "Battle maps need Python" } else { "Some of these items need Python" };
+                        ui.label(RichText::new(format!("{what}, which is not ready: {e}")).color(BAD));
                         if ui.button("Set up Python").on_hover_text("Downloads the 3D packages into their own folder (a few minutes, once).").clicked() {
                             setup = true;
                         }
@@ -1145,7 +1149,7 @@ impl CatalogUi {
                 let ac = it.armor_class.filter(|_| dlg.engrave.armor_class).map(|v| format!("AC {v}"));
                 let cr = it.challenge.filter(|_| dlg.engrave.challenge).map(|v| format!("CR {}", challenge_text(v)));
                 let stats = ac.into_iter().chain(cr).collect();
-                Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), stats }
+                Task { item_id: it.id.clone(), script: it.script.clone(), key: it.key.clone(), name: it.name.clone(), model: it.model.as_ref().map(|(key, _)| key.clone()), stats }
             })
             .collect();
         let label = match (dlg.scope, self.catalog.campaign(self.campaign)) {
