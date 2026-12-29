@@ -295,6 +295,7 @@ Figures tagged `any` are listed once, at the end.
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
+| Seahorse | `seahorse` | monster | S | assigned |
 | Selkie | `selkie` | monster | M | repo |
 | Shisa | `shisa` | monster | M | repo |
 | Shojo | `shojo` | monster | M | repo |
@@ -2311,6 +2312,7 @@ Figures tagged `any` are listed once, at the end.
 | Sahuagin | `sahuagin` | monster | M | srd |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
+| Seahorse | `seahorse` | monster | S | assigned |
 | Selkie | `selkie` | monster | M | repo |
 | Shellycoat | `shellycoat` | monster | S | repo |
 | Shojo | `shojo` | monster | M | repo |

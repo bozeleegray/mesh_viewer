@@ -122,6 +122,7 @@ pub mod satyr;
 pub mod scimitar;
 pub mod sculpt;
 pub mod sea;
+pub mod seahorse;
 pub mod serpent;
 pub mod sewer;
 pub mod skeleton;

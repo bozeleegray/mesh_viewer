@@ -167,6 +167,7 @@ ENVIRONMENTS = {
     "giant_octopus": ("srd", ["water"]),
     "octopus": ("srd", ["water"]),
     "giant_seahorse": ("srd", ["water"]),
+    "seahorse": ("assigned", ["coast", "water"]),
     "giant_wolf_spider": ("srd", ["coast", "desert", "feywild", "forest", "grassland", "hills", "ruins"]),
     "giant_rat": ("srd", ["caves", "forest", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "giant_owl": ("repo", ["forest"]),
