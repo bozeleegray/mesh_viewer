@@ -734,6 +734,7 @@ HP = {
     "piercer": None, "grell": None, "flumph": None,  # no SRD stat block
     "myconid_sovereign": None,  # no SRD stat block
     "myconid_adult": None,  # no SRD stat block
+    "myconid_sprout": None,  # no SRD stat block
     "colossus": None,  # no SRD stat block
     "blob_of_annihilation": None,  # no SRD stat block
 }

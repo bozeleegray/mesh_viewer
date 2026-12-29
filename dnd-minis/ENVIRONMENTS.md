@@ -202,6 +202,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
 | Nothic | `nothic` | monster | M | repo |
@@ -1883,6 +1884,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |

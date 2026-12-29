@@ -2,84 +2,16 @@
 //! stepped in front of its sprout and holds up an open palm; heavy pacifying spores pour out of the palm, down to the rock
 //! and over the torch that one of the intruders dropped.
 use crate::bases::{base_dims, textured_base, Style};
-use crate::geom::{frame, interp, linspace, modulo, rot, v, Pair, M3, UP, V3};
+use crate::geom::{frame, interp, linspace, rot, v, Pair, M3, UP, V3};
 use crate::kits::common::top_of;
-use crate::kits::fungi::{bracket, toadstool, veil, Outline};
+use crate::kits::fungi::{bell_cap, bracket, fingers, toadstool, veil};
 use crate::kits::monster::num::{one_piece, FieldExt};
 use crate::kits::undead::spline;
 use crate::noise::crust;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube};
+use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Field, Op, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::PI;
-
-const OUTER: [[f64; 2]; 11] = [
-    [8.55, 0.0],
-    [8.95, 0.8],
-    [8.6, 2.1],
-    [7.6, 3.7],
-    [6.1, 5.4],
-    [4.6, 7.2],
-    [3.3, 9.0],
-    [2.2, 10.8],
-    [1.45, 12.2],
-    [0.98, 13.2],
-    [0.55, 13.75],
-];
-const INNER: [[f64; 2]; 5] = [[7.7, 0.0], [7.35, 0.9], [6.7, 2.3], [5.3, 3.5], [3.6, 4.2]];
-/// Bell cap with its rim plane through c: hollow, on radial gills. bend: local xy shift of the tip.
-fn cap(c: V3, mm: M3, s: f64, bend: [f64; 2], seed: u64, gills: f64, th: f64) -> impl Prim {
-    let sp = |pp: &[[f64; 2]]| {
-        spline(&pp.iter().map(|q| v(q[0], q[1], 0.0)).collect::<Vec<_>>(), 5).iter().map(|p| [p[0], p[1]]).collect::<Vec<_>>()
-    };
-    let (top, inn) = (sp(&OUTER), sp(&INNER));
-    let (lo, hi) = ([-1.0, -3.0], [13.0, 17.0]);
-    let outline = [
-        &[[-1.0, 13.95], [0.0, 13.95]][..],
-        &top.iter().rev().copied().collect::<Vec<_>>(),
-        &[[8.12, -0.3]],
-        &inn,
-        &[[-1.0, 4.3]],
-    ]
-    .concat();
-    let shell = Outline::new(&outline, lo, hi);
-    let lip = if th > 5.0 { v(-0.75, -0.75, -0.7) } else { v(1.5, 1.3, 1.2) }; // a small FDM cap is solid down to its rim
-    let mut core = vec![[0.0, lip[0]], [6.9, lip[1]], [if th > 5.0 { 8.0 } else { 7.6 }, lip[2]]];
-    core.extend(inn[4..].iter().map(|q| [q[0] + 0.35, q[1] + 0.35]));
-    core.push([0.0, 4.7]);
-    let fill = Outline::new(&core, lo, hi);
-    let ph = Rng::new(seed).uniforms(0.0, 6.28, 4);
-    let fn_ = move |p: V3| {
-        let [x, y, w] = (mm.inv(p - c) / s).0;
-        let q = ((w - 4.0) / 10.0).clamp(0.0, 1.3).powi(2);
-        let (x, y) = (x - q * bend[0], y - q * bend[1]);
-        let (a, r) = (y.atan2(x), x.hypot(y));
-        let e = (r / 8.5).clamp(0.0, 1.2).powi(3);
-        let w = w - e * (0.55 * (3.0 * a + ph[0]).sin() + 0.3 * (5.0 * a + ph[1]).sin());
-        let r = r * (1.0 + 0.02 * (4.0 * a + ph[2]).sin() + 0.012 * (9.0 * a + ph[3]).sin() * e);
-        let body = shell.at(r, w)
-            + (if s > 0.6 {
-                0.1 * (21.0 * a + 0.5 * (4.0 * a).sin()).sin().abs() * ((r - 5.2) / 2.5).clamp(0.0, 1.0)
-            } else {
-                0.0
-            });
-        let g = (modulo(a / (2.0 * PI) * gills, 1.0) - 0.5).abs() * 2.0 * PI / gills * r - th / s / 2.0;
-        let g = if r < 3.9 { g.min(r - 3.8) } else { g };
-        body.min(fill.at(r, w).max(g)) * s * 0.85
-    };
-    let e = 14.8 * s;
-    let ctr = c + mm * v(0.0, 0.0, 5.5 * s);
-    Func(fn_, ctr - V3::splat(e * 0.82), ctr + V3::splat(e * 0.82))
-}
-
-fn fingers(o: &mut Vec<Op>, pts_list: &[Vec<V3>], r0: f64, r1: f64, k: f64) {
-    for pts in pts_list {
-        let sp = spline(&pts, 4);
-        o.push(add(Tube::new(&sp, &linspace(r0, r1, sp.len()).collect::<Vec<_>>(), false), k));
-        o.push(add(Sphere(pts[pts.len() - 1], r1 * 1.18), 0.15));
-        o.push(add(Sphere(pts[1], (r0 + r1) / 2.0 * 1.14), 0.15));
-    }
-}
 
 /// Child clinging to the leg at `leg` (point on the leg's axis at chest height). Returns the top of its cap.
 fn sprout(cfg: &Cfg, o: &mut Vec<Op>, foot: V3, yaw: f64, s: f64, leg: V3) -> (V3, M3, f64) {
@@ -102,7 +34,7 @@ fn sprout(cfg: &Cfg, o: &mut Vec<Op>, foot: V3, yaw: f64, s: f64, leg: V3) -> (V
     let mc = mm * rot(-16.0, 5.0, 0.0);
     let c = pp(0.0, 0.2, 5.9);
     let cs = 0.36 * s;
-    o.push(add(cap(c, mc, cs, [1.4, 1.6], 5, cfg.pick(12.0, 9.0), cfg.pick(0.62, 9.0)), 0.2));
+    o.push(add(bell_cap(c, mc, cs, [1.4, 1.6], 5, cfg.pick(12.0, 9.0), cfg.pick(0.62, 9.0)), 0.2));
     for sx in [-1.0, 1.0] {
         let e = pp(sx * 0.62, -1.2, 4.85);
         o.push(sub(Sphere(e, 0.55 * s), 0.08));
@@ -305,7 +237,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let cc = vv(0.4, 0.9, 20.2);
     let mm = rot(-13.0, -5.0, 0.0);
     let s = 1.0;
-    o.push(add(cap(cc, mm, s, [3.2, 3.4], seed, cfg.pick(22.0, 16.0), cfg.pick(0.66, 1.05)), 0.15));
+    o.push(add(bell_cap(cc, mm, s, [3.2, 3.4], seed, cfg.pick(22.0, 16.0), cfg.pick(0.66, 1.05)), 0.15));
     o.push(add(Cone(spine[spine.len() - 1] - UP * 1.0, cc + mm * v(0.0, 0.0, 3.6), 3.0, 3.3), 0.5));
     // sprout, with the right hand on its cap
     let leg = v(-3.5, -1.5, hhh + 3.5);
