@@ -44,6 +44,13 @@ def haystack():
 
 # ------------------------------------------------------------------ fence and dry-stone wall segments
 def fence():
+    """Fence Segment (1x1): a kobold has stolen an egg from a goose nest and got no farther than the middle post. It balances
+    there on one foot and screams; the gander, wings raised, has it by the tail, and the goose hisses up at it. The egg is
+    held out of reach, but it is hatching: the gosling looks out at the first face it sees. In front another gosling drags
+    off the empty sack by its cord, behind the fence are the robbed nest with two eggs and two more goslings. One rail is
+    broken and tied together. The end posts and the ends of the rails are where they were, so segments line up. FDM builds
+    have fewer wing feathers, less straw, no pegs in the rails, no tongue in the goose's bill and no nostrils, frill or belly
+    scutes on the kobold. One piece."""
     return rustmodel.pieces("fence")
 
 
