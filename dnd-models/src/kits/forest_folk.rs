@@ -349,3 +349,69 @@ pub fn frog(cfg: &Cfg, l: &Local) -> Vec<Op> {
     }
     o
 }
+
+/// Vessel turned on a wheel: radius by height, solid, in a frame of scale 1.
+pub fn turned(l: Local, profile: &'static [(f64, f64)]) -> impl crate::sdf::Prim {
+    let (z0, z1) = (profile[0].0, profile[profile.len() - 1].0);
+    let big = profile.iter().map(|q| q.1).fold(0.0, f64::max) + 0.3;
+    let (c, e) = (l.p(0.0, 0.0, 0.5 * (z0 + z1)), l.r.extent(v(big, big, 0.5 * (z1 - z0) + 0.2)));
+    crate::sdf::Func(move |p: V3| {
+        let q = l.local(p);
+        crate::sdf::smax((q[0].hypot(q[1]) - interp(q[2], profile)) * 0.8, (q[2] - z1).max(z0 - q[2]), 0.15)
+    }, c - e, c + e)
+}
+
+/// Height of the sand over the base top.
+pub const SAND: f64 = 0.55;
+
+/// Wind-blown sand with ripples across the direction `wind` (degrees).
+pub fn sand(cfg: &Cfg, diam: f64, seed: u64, wind: f64) -> Op {
+    let (big, bend) = (crate::noise::Noise2::new(3.6, seed), crate::noise::Noise2::new(2.2, seed + 1));
+    let (s, c) = wind.to_radians().sin_cos();
+    let deep = cfg.pick(0.11, 0.08);
+    crate::kits::folk::ground(crate::bases::base_dims(diam).2, 1.2, move |x, y| {
+        let u = x * c + y * s + 0.55 * bend.at(x, y);
+        // steep on the lee side
+        let t = (u / 1.25).rem_euclid(1.0);
+        SAND + 0.16 * big.at(x, y) + deep * if t < 0.7 { 2.0 * t / 0.7 - 1.0 } else { 1.0 - 2.0 * (t - 0.7) / 0.3 }
+    })
+}
+
+/// Wall of mud bricks: half sizes e in a frame of scale 1, the origin in the middle of its foot; h: height of a course.
+pub fn mud_wall(cfg: &Cfg, l: Local, e: [f64; 3], h: f64, seed: u64) -> impl crate::sdf::Prim {
+    let block = crate::sdf::Cuboid(l.p(0.0, 0.0, e[2]), V3(e), 0.3, l.r);
+    let (lo, hi) = crate::sdf::Prim::bbox(&block);
+    let worn = crate::noise::Noise3::new(1.4, seed);
+    let deep = cfg.pick(0.17, 0.2);
+    let half = cfg.pick(0.13, 0.2);
+    crate::sdf::Func(move |p: V3| {
+        let q = l.local(p);
+        // along the face that is nearest
+        let (u, top) = if q[0].abs() - e[0] > q[1].abs() - e[1] { (q[1], false) } else { (q[0], q[2] > 2.0 * e[2] - 0.12) };
+        let row = (q[2] / h).floor();
+        let (dz, w) = (((q[2] / h - row) - 0.5).abs() * h, 2.1 * h);
+        let t = u / w + 0.5 * row.rem_euclid(2.0);
+        let du = (0.5 - ((t - t.floor()) - 0.5).abs()) * w;
+        let joint = if top { du } else { du.min(0.5 * h - dz) };
+        crate::sdf::Prim::at(&block, p) * 0.9 + deep * (1.0 - (joint / half).powi(2)).max(0.0) + 0.08 * worn.at(p)
+    }, lo, hi)
+}
+
+/// Rows of round scales on a garment between two heights and angles, each row half a scale on from the last.
+pub fn scales(cfg: &Cfg, g: &Cloth, (z0, z1): (f64, f64), (a0, a1): (f64, f64), n: usize) -> Vec<Op> {
+    let mut o = Vec::new();
+    let (n, dz) = (cfg.choose(n, 2 * n / 3), cfg.pick(1.05, 1.5));
+    let rows = ((z1 - z0) / dz).round() as usize;
+    let step = (a1 - a0) / n as f64;
+    for i in 0..=rows {
+        let z = z0 + dz * i as f64;
+        for k in 0..n {
+            let a = a0 + step * (k as f64 + if i % 2 == 0 { 0.5 } else { 0.0 });
+            let (p, out) = g.on(a, z, 0.02);
+            let w = 0.56 * (g.on(a + step, z, 0.0).0 - p).len();
+            let m = basis(UP + out * 0.22, out);
+            o.push(add(Ellipsoid(p, v(w, cfg.pick(0.3, 0.42), 0.68 * dz), m), 0.04));
+        }
+    }
+    o
+}
