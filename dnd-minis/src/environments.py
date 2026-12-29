@@ -248,6 +248,7 @@ ENVIRONMENTS = {
     "fur_trader": ("assigned", ["arctic"]),
     "trapper": ("assigned", ["arctic"]),
     "cacao_grinder": ("assigned", ["jungle", "urban"]),
+    "featherworker": ("assigned", ["jungle", "urban"]),
     "ball_player": ("assigned", ["jungle", "urban"]),
     "star_reader": ("assigned", ["jungle", "urban"]),
     "spice_merchant": ("assigned", ["desert", "urban"]),

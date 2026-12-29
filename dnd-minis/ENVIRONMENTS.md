@@ -1049,6 +1049,7 @@ Figures tagged `any` are listed once, at the end.
 | Assassin | `assassin` | npc | M | srd |
 | Ball Player | `ball_player` | npc | M | assigned |
 | Cacao Grinder | `cacao_grinder` | npc | M | assigned |
+| Featherworker | `featherworker` | npc | M | assigned |
 | Fruit Vendor | `fruit_vendor` | npc | M | assigned |
 | Glyph Carver | `glyph_carver` | npc | M | assigned |
 | Jaguar Warrior | `jaguar_warrior` | npc | M | assigned |
@@ -2062,6 +2063,7 @@ Figures tagged `any` are listed once, at the end.
 | Dyer | `dyer` | npc | M | assigned |
 | Executioner | `executioner` | npc | M | assigned |
 | Farmer | `farmer` | npc | M | assigned |
+| Featherworker | `featherworker` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
 | Fishmonger | `fishmonger` | npc | M | assigned |
 | Flower Seller | `flower_seller` | npc | M | assigned |
