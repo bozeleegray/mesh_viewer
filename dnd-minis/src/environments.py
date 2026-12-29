@@ -210,6 +210,7 @@ ENVIRONMENTS = {
     "blood_hawk": ("assigned", ["arctic", "coast", "forest", "grassland", "hills", "mountain"]),
     "mule": ("assigned", ["grassland", "hills", "mountain", "urban"]),
     "crab": ("assigned", ["coast", "water"]),
+    "piranha": ("assigned", ["jungle", "swamp", "water"]),
     "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
     "venomous_snake": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp", "urban"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",

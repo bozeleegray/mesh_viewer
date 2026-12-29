@@ -1069,6 +1069,7 @@ Figures tagged `any` are listed once, at the end.
 | Owl | `owl` | monster | S | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
+| Piranha | `piranha` | monster | S | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -1673,6 +1674,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
+| Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Revenant | `revenant` | monster | M | assigned |
@@ -2304,6 +2306,7 @@ Figures tagged `any` are listed once, at the end.
 | Octopus | `octopus` | monster | S | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
+| Piranha | `piranha` | monster | S | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
