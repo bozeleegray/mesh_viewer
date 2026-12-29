@@ -11,7 +11,7 @@ and kits::war_yard (dnd-models).
                       `tent_right`, which lift off.
 `war_training_yard` - Training Yard (#198, 3x2), solid scenery: two archery butts behind a firing line, an obstacle beam over
                       stakes, two pell posts, three straw soldiers, a weapon rack, and the drill-master's platform with a war
-                      drum. One piece, `base`.
+                      drum. Two goblin recruits, a hen with three chicks, and a crow. One piece, `base`.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel
@@ -26,6 +26,12 @@ def tent_row():
 
 
 def training_yard():
+    """Training Yard (3x2): archery butts, an obstacle beam over stakes, pells, straw soldiers, a weapon rack and the
+    drill-master's platform with a war drum. Training goes badly: a goblin recruit has frozen halfway along the beam and
+    hugs it, while a hen walks over its back and her three chicks wait in line behind it. The straw soldier with the shield
+    has knocked out a second recruit, which lies there with crosses for eyes, its sword broken and its cooking-pot helmet
+    beside it. A crow sits on a butt with an arrow in its beak. FDM builds have fewer and thicker fingers and toes.
+    Pieces: base (one print; solid scenery)."""
     return rustmodel.pieces("war_training_yard")
 
 

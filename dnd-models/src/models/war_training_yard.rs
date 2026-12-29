@@ -65,6 +65,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.extend(CHICKS.into_iter().map(|(at, turn, tilt)| sculpted(cfg, &chick(cfg, at, turn, tilt))));
     parts.push(&sculpted(cfg, &beaten(cfg)) ^ &bx(-CX, CX, -CY, CY, DEEP, 30.0));
     parts.push(&sculpted(cfg, &cooking_pot(cfg)) ^ &bx(-CX, CX, -CY, CY, DEEP, 30.0));
+    parts.push(sculpted(cfg, &crow(cfg)));
     filled(vec![("base", &union(&parts) ^ &bx(-CX, CX, -CY, CY, 0.0, 90.0))])
 }
 
@@ -322,6 +323,38 @@ fn cooking_pot(cfg: &Cfg) -> Vec<Op> {
         // the dent
         sub(k.sphere([-1.3, -2.3, 1.7], 0.8), 0.15),
     ]
+}
+
+/// The crow on the rim of the right butt, beside the poles, with a stolen arrow across its beak.
+fn crow(cfg: &Cfg) -> Vec<Op> {
+    // the rim is 5.7 mm above the middle of the butt here
+    let k = Local::new(v(-15.6, 18.9, Z + 16.8), rot(0.0, 0.0, 12.0), 1.1);
+    let mut o = vec![
+        add(k.ell_r([0.0, 0.15, 1.55], [1.0, 1.6, 1.0], rot(-24.0, 0.0, 0.0)), 0.0),
+        add(k.cone([0.0, -0.6, 2.0], [0.0, -0.9, 2.9], 0.82, 0.68), 0.3),
+        // tail
+        add(k.cuboid_r([0.0, 2.1, 0.95], [0.6, 1.3, cfg.pick(0.36, 0.5)], 0.2, rot(-20.0, 0.0, 0.0)), 0.2),
+    ];
+    let leg = cfg.r_haft(0.42);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([0.8 * s, 0.55, 1.5], [0.38, 1.7, 0.75], rot(-26.0, 0.0, -5.0 * s)), cfg.pick(0.05, 0.2)));
+        o.push(add(k.cone([0.45 * s, 0.0, 1.0], [0.48 * s, -0.1, -0.3], leg, leg), 0.1));
+        o.push(add(k.ell([0.48 * s, -0.35, -0.05], [0.42, 0.7, 0.35]), 0.05));
+    }
+    // the head is held high and a little to one side
+    let h = Local::new(k.p(0.0, -1.0, 3.2), k.r * rot(0.0, 10.0, 0.0), 1.1);
+    o.push(add(h.sphere([0.0, 0.0, 0.0], 0.82), 0.2));
+    o.push(add(h.cone([0.0, -0.55, 0.0], [0.0, -1.9, -0.2], 0.48, cfg.r_feature(0.28)), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.55 * s, -0.48, 0.25], cfg.pick(0.26, 0.34)), 0.02));
+    }
+    // the arrow: shaft, point and feathers
+    let shaft = cfg.r_haft(0.45);
+    o.push(add(h.cone([-3.2, -1.25, -0.15], [3.4, -1.25, -0.15], shaft, shaft), 0.04));
+    o.push(add(h.cone([-3.1, -1.25, -0.15], [-4.4, -1.25, -0.15], 0.75, cfg.r_feature(0.25)), 0.03));
+    let vane = cfg.pick(0.3, 0.5);
+    o.push(add(h.cuboid([2.7, -1.25, -0.15], [0.9, vane, 1.0], 0.12), 0.03));
+    o
 }
 
 /// The hen on the recruit's back, in mid-stride, her head turned to the front.
