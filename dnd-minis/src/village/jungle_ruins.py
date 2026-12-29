@@ -7,7 +7,8 @@ from detailkit import rustmodel
 def stone_colossus():
     """Colossal Stone Head (#140), 1x1, one piece of solid scenery: a carved head tilted back and to one side, sunk
     to the chin in heaped soil with a clear soil line, cracked, mossy and overgrown, with offering bowls on a low
-    stone ledge before the chin."""
+    stone ledge before the chin. Detail pass (#2450): a monkey on the ledge has its arm up the statue's nostril and wears
+    the third bowl as a cap; a macaw sits where a plume has broken off; an agouti eats the fruit out of the bowl."""
     return rustmodel.pieces("jungle_stone_head")
 
 
