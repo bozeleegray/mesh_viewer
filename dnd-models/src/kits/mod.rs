@@ -169,6 +169,7 @@ pub mod village_walls;
 pub mod war_yard;
 pub mod war;
 pub mod war_goblin;
+pub mod war_ritual;
 pub mod weasel;
 pub mod wetland;
 pub mod wing;

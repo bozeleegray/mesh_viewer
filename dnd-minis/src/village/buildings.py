@@ -843,6 +843,13 @@ from village.war_goblins import WAR_GOBLINS  # noqa: E402
 
 BUILDINGS.update(WAR_GOBLINS)
 
+# Goblinoid War Camp (#189): Fighting Pit (#203), War-God's Shrine (#204), Bone Shaman's Hut (#205)
+from village.war_arena import WAR_ARENA  # noqa: E402
+from village.war_ritual import WAR_RITUAL  # noqa: E402
+
+BUILDINGS.update(WAR_ARENA)
+BUILDINGS.update(WAR_RITUAL)
+
 # Model key under every ground piece that does not carry one yet (#1240). Keep this last.
 from village.vkit_terrain import engraved  # noqa: E402
 
