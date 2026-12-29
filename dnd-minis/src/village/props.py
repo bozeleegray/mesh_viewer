@@ -55,6 +55,13 @@ def fence():
 
 
 def stone_wall():
+    """Dry-Stone Wall Segment (1x1): the wall has a sheep creep, a low hole under a lintel, and a ewe in full fleece is stuck
+    in it. In front she chews a thistle, not worried. Behind the wall a lamb pushes with its head; the other lamb has simply
+    climbed over, stands on the coping and eats the shepherd's hat. The stoat that lives in the wall stands next to it, paws
+    on its hips: the ewe blocks its front door. The shepherd has taken one coping stone off and gone for help; the crook
+    leans against the wall. On the back a snail goes over the top. The wall runs to both edges at the same thickness, and
+    only the middle of the plate is wider, so segments line up. FDM builds have larger stones and curls, no clefts in the
+    hooves, no nostrils, no brows on the stoat and no horns or whorl on the snail. One piece."""
     return rustmodel.pieces("stone_wall")
 
 
