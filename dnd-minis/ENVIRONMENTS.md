@@ -15,6 +15,7 @@ Figures tagged `any` are listed once, at the end.
 | Death Dog | `death_dog` | monster | M | srd |
 | Demogorgon | `demogorgon` | monster | L | repo |
 | Dretch | `dretch` | monster | S | srd |
+| Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
 | Ghoul | `ghoul` | monster | M | srd |
@@ -162,6 +163,7 @@ Figures tagged `any` are listed once, at the end.
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Deep Gnome | `deep_gnome` | monster | S | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Flumph | `flumph` | monster | S | repo |
 | Fomorian | `fomorian` | monster | L | assigned |
 | Gas Spore Fungus | `gas_spore_fungus` | monster | L | assigned |
@@ -270,9 +272,11 @@ Figures tagged `any` are listed once, at the end.
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
 | Crab | `crab` | monster | S | assigned |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Djinni | `djinni` | monster | L | srd |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Shark | `giant_shark` | monster | L | assigned |
@@ -370,10 +374,14 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Djinni | `djinni` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Fire Giant | `fire_giant` | monster | L | srd |
 | Flying Snake | `flying_snake` | monster | S | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -588,6 +596,8 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Curupira | `curupira` | monster | S | repo |
 | Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -640,6 +650,7 @@ Figures tagged `any` are listed once, at the end.
 | Grick | `grick` | monster | M | srd |
 | Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hill Giant | `hill_giant` | monster | L | srd |
@@ -804,6 +815,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -974,6 +986,9 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cu-sith | `cu_sith` | monster | L | repo |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
@@ -1107,6 +1122,8 @@ Figures tagged `any` are listed once, at the end.
 | Constrictor Snake | `constrictor_snake` | monster | L | srd |
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Curupira | `curupira` | monster | S | repo |
 | Drop bear | `drop_bear` | monster | M | assigned |
 | Dryad | `dryad` | monster | M | srd |
@@ -1270,12 +1287,14 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Eagle | `eagle` | monster | S | srd |
 | Efreeti | `efreeti` | monster | L | srd |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fenrir | `fenrir` | monster | L | repo |
@@ -1419,6 +1438,7 @@ Figures tagged `any` are listed once, at the end.
 | Chain Devil | `chain_devil` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
 | Erinyes | `erinyes` | monster | M | srd |
+| Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Horned Devil | `horned_devil` | monster | L | srd |
 | Ice Devil | `ice_devil` | monster | L | srd |
@@ -1518,6 +1538,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aberrant Cultist | `aberrant_cultist` | monster | M | assigned |
 | Amphisbaena | `amphisbaena` | monster | M | repo |
 | Androsphinx | `androsphinx` | monster | L | srd |
 | Animated Armor | `animated_armor` | monster | M | srd |
@@ -1537,13 +1558,18 @@ Figures tagged `any` are listed once, at the end.
 | Colossus | `colossus` | monster | L | assigned |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
+| Death Cultist | `death_cultist` | monster | M | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drider | `drider` | monster | L | srd |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Ettin | `ettin` | monster | L | srd |
+| Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Flying Sword | `flying_sword` | monster | M | srd |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
@@ -1629,6 +1655,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aberrant Cultist | `aberrant_cultist` | monster | M | assigned |
 | Aboleth | `aboleth` | monster | L | srd |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -1637,6 +1664,8 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -1669,6 +1698,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
+| Death Cultist | `death_cultist` | monster | M | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -1821,6 +1851,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aberrant Cultist | `aberrant_cultist` | monster | M | assigned |
 | Amanojaku | `amanojaku` | monster | S | repo |
 | Ammit | `ammit` | monster | L | repo |
 | Animated Armor | `animated_armor` | monster | M | srd |
@@ -1831,7 +1862,12 @@ Figures tagged `any` are listed once, at the end.
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
+| Death Cultist | `death_cultist` | monster | M | assigned |
 | Deva | `deva` | monster | M | srd |
+| Elemental Cultist | `elemental_cultist` | monster | M | assigned |
+| Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -1901,6 +1937,7 @@ Figures tagged `any` are listed once, at the end.
 | Bone Naga | `bone_naga` | monster | L | repo |
 | Cerberus | `cerberus` | monster | L | repo |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
+| Death Cultist | `death_cultist` | monster | M | assigned |
 | Death Knight | `death_knight` | monster | M | repo |
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -1952,6 +1989,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aberrant Cultist | `aberrant_cultist` | monster | M | assigned |
 | Aboleth | `aboleth` | monster | L | srd |
 | Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
@@ -1964,6 +2002,7 @@ Figures tagged `any` are listed once, at the end.
 | Chimera | `chimera` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
 | Cloaker | `cloaker` | monster | L | srd |
+| Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
@@ -2078,6 +2117,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Aberrant Cultist | `aberrant_cultist` | monster | M | assigned |
 | Adult Silver Dragon | `adult_silver_dragon` | monster | L | srd |
 | Adze | `adze` | monster | M | assigned |
 | Akaname | `akaname` | monster | S | repo |
@@ -2112,10 +2152,14 @@ Figures tagged `any` are listed once, at the end.
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Crocodile | `crocodile` | monster | L | srd |
 | Cultist | `cultist` | monster | M | srd |
+| Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
+| Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
+| Death Cultist | `death_cultist` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Fire Giant | `fire_giant` | monster | L | srd |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Futakuchi-onna | `futakuchi_onna` | monster | M | repo |
