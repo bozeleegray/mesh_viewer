@@ -5,13 +5,15 @@ use crate::kits::eth::{extrude, star, star_points, upright, wisp};
 use crate::kits::infernal::{horn, inner, outer};
 use crate::kits::underdark::{ball, crystal, frustum, inset, lathe, polar, turn, up};
 use crate::kits::village::{
-    CLEAR, T, add2, arange, at, bx, cyl, cyl_y, cylinder, diff, face_ops, hull, hull_points, len2, scale2, section, union,
+    CLEAR, T, add2, arange, at, bx, cyl, cyl_y, cylinder, diff, face_ops, hull, hull_points, len2, prism, revolve,
+    scale2, section, union,
 };
 use crate::kits::village_walls::pointed_shape;
 use crate::mesh::largest;
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
 use std::collections::BTreeMap;
+use std::f64::consts::PI;
 
 /// Joints of a slate roof: positions along the row, by (side or face, row).
 pub type Joints = BTreeMap<(i64, usize), Vec<f64>>;
@@ -950,4 +952,71 @@ pub fn spiral_stair(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64, start: 
         out.push(turn(&hull_points(&p), x, y, a));
     }
     union(&out)
+}
+
+/// Lift-off eight-sided spire for an octagonal room of outer apothem a (flat sides to the axes) and wall head z:
+/// concave slate faces, ribs on the hips, seat ring and hollow. Its top is at z + over + H.
+pub fn spire_roof(
+    cfg: &Cfg,
+    x: f64,
+    y: f64,
+    a: f64,
+    z: f64,
+    h: f64,
+    rng: &mut Rng,
+    n: i64,
+    over: f64,
+    bow: f64,
+    t: f64,
+    joints: &mut Joints,
+) -> Manifold {
+    let lap = cfg.pick(0.75, 0.95);
+    let gx = |q: f64| 0.7 + (a + over - 0.7) * (1.0 - q).powf(bow);
+    let (line, quads) = rows(cfg, &gx, h, n, lap);
+    let prof = [
+        vec![[0.0, 0.0], [a, 0.0], [a + over + lap, over + lap], [a + over + lap, over + lap + cfg.pick(0.5, 0.7)]],
+        line[2..].iter().map(|[p, q]| [*p, q + over]).collect(),
+        vec![[0.7, h + over], [0.0, h + over]],
+    ]
+    .concat();
+    let oct = |p: &[[f64; 2]]| {
+        revolve(&section(&p.iter().copied().map(|[p_, q]| [p_ / C8, q]).collect::<Vec<_>>()), 8)
+            .rotate(0.0, 0.0, 22.5)
+            .translate(x, y, z)
+    };
+    let m = vec![
+        oct(&prof),
+        oct(&[[0.0, -3.0], [a - T - CLEAR, -3.0], [a - T - CLEAR, -SEAT], [a - T + SEAT - CLEAR, 0.02], [0.0, 0.02]]),
+    ];
+    let (mut cu, gw) = (Vec::new(), cfg.pick(0.17, 0.28));
+    for k in 0..n as usize {
+        let q = quads[k].iter().map(|[p, w]| [-p, w + over + z]).collect::<Vec<_>>();
+        // at the top of the row, where it is narrowest
+        let l = 2.0 * gx((k + 1) as f64 / n as f64) * (PI / 8.0).tan();
+        for f in 0..8 {
+            let mut u = -l / 2.0 + 1.3 + rng.uniform(0.0, 2.4);
+            let row = joints.entry((f, k)).or_default();
+            while u < l / 2.0 - 1.3 {
+                row.push(u);
+                cu.push(turn(&prism(&q, u - gw, u + gw), x, y, 45.0 * f as f64));
+                u += rng.uniform(3.4, 5.2);
+            }
+        }
+    }
+    let hollow = [vec![[0.0, -5.0]], core(&gx, h, over, t, a - T - 1.7)].concat();
+    let m = diff(&diff(&union(&m), &cu), &[oct(&hollow)]);
+    let rr = cfg.pick(0.6, 0.7);
+    let mut ribs = Vec::new();
+    for f in 0..8 {
+        let p = linspace(0.0, 1.0, 13)
+            .map(|q| up(polar(x, y, (gx(q) + lap * 0.75) / C8, (45 * f) as f64 + 22.5), z + over + h * q))
+            .collect::<Vec<_>>();
+        let b = p.iter().copied().map(|p_| ball(cfg, p_[0], p_[1], p_[2], rr, [1.0, 1.0, 1.0], 10)).collect::<Vec<_>>();
+        ribs.extend(b[..b.len() - 1].iter().zip(&b[1..]).map(|(p_, q)| hull(&[p_.clone(), q.clone()])));
+        ribs.push({
+            let p = polar(x, y, (a + over) / C8 - 0.9, (45 * f) as f64 + 22.5);
+            crystal(cfg, p[0], p[1], z + over + 0.9, 0.95, 5.2, 0.0, 0.0, 0.0)
+        });
+    }
+    union(&[vec![m], ribs].concat())
 }
