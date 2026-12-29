@@ -563,6 +563,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Bat | `giant_bat` | monster | M | srd |
+| Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -751,6 +752,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Badger | `giant_badger` | monster | M | srd |
+| Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -899,6 +901,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
+| Giant Boar | `giant_boar` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
