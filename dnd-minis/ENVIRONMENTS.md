@@ -263,6 +263,7 @@ Figures tagged `any` are listed once, at the end.
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
@@ -525,6 +526,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Ankheg | `ankheg` | monster | L | srd |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Ape | `ape` | monster | M | assigned |
 | Arch-hag | `arch_hag` | monster | L | repo |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
@@ -1021,6 +1023,7 @@ Figures tagged `any` are listed once, at the end.
 | Ahool | `ahool` | monster | L | repo |
 | Allosaurus | `allosaurus` | monster | L | repo |
 | Ankylosaurus | `ankylosaurus` | monster | L | repo |
+| Ape | `ape` | monster | M | assigned |
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
 | Baboon | `baboon` | monster | S | srd |
@@ -1351,6 +1354,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Killer Whale | `killer_whale` | monster | L | srd |
 
 ## plane-of-air
@@ -2285,6 +2289,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Seahorse | `giant_seahorse` | monster | L | srd |
+| Giant Shark | `giant_shark` | monster | L | assigned |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
