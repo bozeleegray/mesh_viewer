@@ -57,6 +57,13 @@ def campfire():
 
 # ------------------------------------------------------------------ chest
 def chest():
+    """Treasure Chest (1x1): a rat has moved into the open chest and made itself king of it. It sits on the gold in front of
+    the thrown-back lid, a crown over one ear, a goblet raised and one paw on a coin with a rat's head; its tail hangs over
+    the rim beside the lock. A guard with a thimble for a helmet, a needle for a spear and a coin for a shield keeps watch in
+    front, and a subject bows over the cheese it has brought. The thief has gone: half the pick is still in the lock, the
+    bag stands full beside the chest. In the hoard a dagger, a cut stone and a string of pearls. FDM builds have two toes to
+    a foot instead of three, a crown with four points, plain coins, no fur, no rivets and no dimples in the thimble. One
+    piece."""
     return rustmodel.pieces("chest")
 
 
