@@ -8,9 +8,11 @@ use crate::kits::common::arclen;
 use crate::kits::dragon::{eyes, scale_pass};
 use crate::kits::dragon_heads::{head, Color};
 use crate::kits::limbs::{limb, limb_swell};
+use crate::kits::place::{Disc, Local};
 use crate::kits::true_dragon::{claw, dorsal_spines, tail_spade, wing_posed, Spine, WingPose};
 use crate::kits::undead::spline;
-use crate::sdf::{add, ops_bounds, sub, Ellipsoid, Field, Op, Sphere, Tube};
+use crate::rng::Rng;
+use crate::sdf::{add, ops_bounds, sub, Cone, Ellipsoid, Field, Op, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::TAU;
 
@@ -19,6 +21,8 @@ pub const ADULT: f64 = 1.2;
 pub const ANCIENT: f64 = 1.4;
 /// The tower of the ancient dragon: its radius and the height of its top.
 pub const TOWER: [f64; 2] = [6.6, 12.0];
+/// Height of a level thing on which the raised forefoot of an adult lies flat (`Pose::flat`).
+pub const REST: f64 = 5.5;
 
 /// Height of the base top, in the units of the dragon: `up(x, y, z)` counts z from there.
 pub fn up(x: f64, y: f64, z: f64) -> V3 {
@@ -56,6 +60,22 @@ pub struct Pose {
     pub wings: [WingPose; 2],
     /// Holes in the wings: side, finger in front of the hole, distance along it, radius.
     pub holes: Vec<(f64, usize, f64, f64)>,
+}
+
+impl Pose {
+    /// Bends the neck sideways, so that the head goes x to its left, and turns the head.
+    pub fn look(mut self, x: f64, pitch: f64, yaw: f64, jaws: f64) -> Pose {
+        for (q, w) in self.spine.iter_mut().zip([1.0, 0.8, 0.4]) {
+            q.0 = q.0 + v(w * x, 0.0, 0.0);
+        }
+        self.head = (self.head.0 + v(1.15 * x, 0.0, 0.0), [pitch, yaw], jaws);
+        self
+    }
+    /// The raised forefoot lies flat on something `REST` high, instead of bending its toes over an edge.
+    pub fn flat(mut self) -> Pose {
+        self.fore[0].curl = 0.0;
+        self
+    }
 }
 
 fn walking_back(p: V3) -> V3 {
@@ -307,4 +327,43 @@ pub fn tower() -> Vec<Op> {
     };
     let e = r0 + 1.4;
     vec![add(crate::sdf::Func(wall, up(-e, -e, -0.6), up(e, e, top + 0.2)), 0.0)]
+}
+
+/// Point on the wall of the `tower`, or of another perch of its shape, at an angle in degrees: 0 at the front, 90 on its left. The
+/// tail crosses the front at z = 5.5 to 8.8, 60 degrees farther left at 7.7 to 11.5 and 60 degrees to the right at 3.3 to 6.1.
+pub fn wall(deg: f64, out: f64, z: f64) -> V3 {
+    let (s, c) = deg.to_radians().sin_cos();
+    let r = TOWER[0] + 0.06 * (TOWER[1] - z) + out;
+    up(r * s, -r * c, z)
+}
+
+/// Heap of n coins: a mound about c with these radii, its surface covered with coins that lie on it at all angles.
+pub fn hoard(cfg: &Cfg, c: V3, r: V3, n: usize, seed: u64) -> Vec<Op> {
+    let mut rng = Rng::new(seed);
+    let mut o = vec![add(Ellipsoid(c, r, M3::ID), 0.3)];
+    let (rad, t) = (cfg.pick(0.8, 1.0), cfg.pick(0.26, 0.38));
+    for i in 0..n {
+        // spread evenly over the upper half, then shaken
+        let z = 1.0 - 0.95 * (i as f64 + 0.5) / n as f64;
+        let (a, q) = (2.39996 * i as f64 + rng.uniform(-0.25, 0.25), (1.0 - z * z).sqrt());
+        let e = v(q * a.cos(), q * a.sin(), z);
+        let p = c + e.zip(r, |a, b| a * b);
+        let axis = (e.zip(r, |a, b| a / b).unit() + v(rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 0.25)).unit();
+        o.push(add(Disc { a: p - axis * t, b: p + axis * t, ra: rad, rb: rad, ease: 0.1 }, 0.05));
+    }
+    o
+}
+
+/// Crown of radius r with blunt, beaded points, the lower edge of its band at the origin of l.
+pub fn crown(cfg: &Cfg, l: &Local, r: f64) -> Vec<Op> {
+    let t = cfg.r_feature(0.34);
+    let axis = l.dir(0.0, 0.0, 1.0);
+    let mut o: Vec<Op> = [0.1, 0.55].map(|z| add(Ring(l.p(0.0, 0.0, z), axis, r * l.s, t), 0.12)).into();
+    for i in 0..8 {
+        let (s, c) = (TAU * i as f64 / 8.0).sin_cos();
+        let (a, b) = (l.p(r * s, r * c, 0.5), l.p(1.12 * r * s, 1.12 * r * c, 1.7));
+        o.push(add(Cone(a, b, 1.25 * t, 0.9 * t), 0.12));
+        o.push(add(Sphere(b, 1.3 * t), 0.06));
+    }
+    o
 }
