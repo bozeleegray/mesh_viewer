@@ -504,6 +504,7 @@ HP = {
     "mammoth": "HP 126",
     "elephant": "HP 76",
     "giant_elk": "HP 42",
+    "deer": "HP 4",
     "giant_toad": "HP 39",
     "hippopotamus": "HP 82",
     "giant_ape": "HP 168",  # SRD 5.2
@@ -638,6 +639,7 @@ HP = {
     "swamp_guide": "HP 16 (Scout)",
     "bog_smith": "HP 4 (Commoner)",
     "trap_fisher": "HP 11 (Tribal Warrior)",
+    "bog_trader": "HP 4 (Commoner)",
     "duergar_runesmith": "HP 26 (Duergar)",
     "cooper": "HP 4 (Commoner)", "librarian": "HP 4 (Commoner)", "baboon": "HP 3",
     "scorpion": "HP 1",

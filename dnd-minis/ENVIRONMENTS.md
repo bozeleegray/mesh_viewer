@@ -542,6 +542,7 @@ Figures tagged `any` are listed once, at the end.
 | Couatl | `couatl` | monster | M | srd |
 | Cultist | `cultist` | monster | M | srd |
 | Curupira | `curupira` | monster | S | repo |
+| Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
@@ -732,6 +733,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Death Dog | `death_dog` | monster | M | srd |
+| Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
@@ -1654,6 +1656,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Black Dragon | `young_black_dragon` | monster | L | srd |
 | Bog Smith | `bog_smith` | npc | M | assigned |
+| Bog Trader | `bog_trader` | npc | M | assigned |
 | Crocodile Hunter | `crocodile_hunter` | npc | M | assigned |
 | Eel Catcher | `eel_catcher` | npc | M | assigned |
 | Ferryman | `ferryman` | npc | M | assigned |
