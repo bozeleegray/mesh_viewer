@@ -66,6 +66,7 @@ pub mod infernal;
 pub mod insect;
 pub mod japan;
 pub mod jungle;
+pub mod kimono;
 pub mod kobold;
 pub mod limbs;
 pub mod linen;
