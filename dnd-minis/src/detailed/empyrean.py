@@ -19,6 +19,7 @@ from detailkit import rustmodel
 
 META = {"name": "Empyrean", "diam": 50.0, "size": "L", "height": 45.0, "color": (214, 186, 140)}
 TAGS = {"category": "monster",
+        "race": "empyrean",
         "creature_type": "celestial",
         "role": "heir of a god",
         "weapons": ["warhammer"],
@@ -51,6 +52,7 @@ def measure_height(m):
 #     "gear": ["arm rings", "brooch", "petition", "sandals", "wreath"],
 #     "immunity": ["necrotic", "radiant"],
 #     "pose": ["leaning on a hammer, reading a petition that runs to the floor"],
+#     "race": ["empyrean"],
 #     "resistance": ["bludgeoning", "piercing", "slashing"],
 #     "role": ["heir of a god"],
 #     "weapons": ["warhammer"]}}

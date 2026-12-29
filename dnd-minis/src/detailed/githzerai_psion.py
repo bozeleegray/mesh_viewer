@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "role": "psion",
         "weapons": ["none"],
         "gear": ["teapot", "cup", "book", "beads", "circlet", "cushion", "slippers"],
-        "armor": "robe",
+        "armor": "none",
         "features": ["pointed ears", "flat nose", "gaunt", "braid", "shaved head", "levitation"],
         "pose": "floating cross-legged, a teapot pouring by itself into the cup in her hand"}
 INFO = {}
@@ -42,7 +42,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:githzerai_psion", "name": "Githzerai Psion", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.5, "hp": 169, "armor_class": 18, "challenge": 12.0, "stat_block": "Githzerai Psion (Monster Manual 2024)", "engraved": "HP 169",
 #    "tags": {
-#     "armor": ["robe"],
+#     "armor": ["none"],
 #     "creature_type": ["aberration"],
 #     "damage": ["psychic"],
 #     "environment": ["astral-plane"],

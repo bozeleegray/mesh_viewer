@@ -17,6 +17,7 @@ from detailkit import rustmodel
 
 META = {"name": "Empyrean Iota", "diam": 25.0, "size": "M", "height": 29.0, "color": (226, 206, 140)}
 TAGS = {"category": "monster",
+        "race": "empyrean",
         "creature_type": "celestial",
         "role": "messenger",
         "weapons": ["none"],
@@ -48,6 +49,7 @@ def measure_height(m):
 #     "features": ["cat", "floating eye", "glyphs", "rays", "wings"],
 #     "gear": ["altar", "incense bowl", "scroll"],
 #     "pose": ["hovering over an altar on a plume of smoke, unrolling a message"],
+#     "race": ["empyrean"],
 #     "resistance": ["bludgeoning", "piercing", "slashing"],
 #     "role": ["messenger"]}}
 #  ]}

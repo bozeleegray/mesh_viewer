@@ -23,7 +23,7 @@ TAGS = {"category": "monster",
         "role": "dragon mage",
         "weapons": ["none"],
         "gear": ["dragon scale mantle", "horned crown", "stole"],
-        "armor": "robe",
+        "armor": "none",
         "features": ["serrated pointed ears", "flat nose", "gaunt", "conjured dragon head", "red dragon wyrmling", "smoke ring", "flames"],
         "pose": "hovering on flames, conjuring a dragon's head"}
 INFO = {}
@@ -43,7 +43,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:githyanki_dracomancer", "name": "Githyanki Dracomancer", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 33.0, "hp": 255, "armor_class": 18, "challenge": 16.0, "stat_block": "Githyanki Dracomancer (Monster Manual 2024)", "engraved": "HP 255",
 #    "tags": {
-#     "armor": ["robe"],
+#     "armor": ["none"],
 #     "creature_type": ["aberration"],
 #     "damage": ["fire", "force", "slashing"],
 #     "environment": ["astral-plane"],
