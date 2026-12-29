@@ -2096,6 +2096,7 @@ Figures tagged `any` are listed once, at the end.
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
 | Playwright | `playwright` | npc | M | assigned |
 | Potter | `potter` | npc | M | assigned |
+| Queen | `queen` | npc | M | assigned |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rice Farmer | `rice_farmer` | npc | M | assigned |
 | Rice-Wine Brewer | `rice_wine_brewer` | npc | M | assigned |

@@ -329,6 +329,7 @@ ENVIRONMENTS = {
     "dressmaker": ("assigned", ["urban"]),
     "town_crier": ("assigned", ["urban"]),
     "court_herald": ("assigned", ["urban"]),
+    "queen": ("assigned", ["urban"]),
     "lighthouse_keeper": ("assigned", ["coast"]),
     "winter_storyteller": ("assigned", ["arctic"]),
     "longhouse_chief": ("assigned", ["arctic"]),

@@ -628,6 +628,7 @@ HP = {
     "dressmaker": "HP 4 (Commoner)",
     "town_crier": "HP 4 (Commoner)",
     "court_herald": "HP 9 (Noble)",
+    "queen": "HP 9 (Noble)",
     "tomb_robber": "HP 11 (Bandit)",
     "gravedigger": "HP 4 (Commoner)", "leech_collector": "HP 4 (Commoner)", "fisherman": "HP 4 (Commoner)", "lighthouse_keeper": "HP 4 (Commoner)",
     "moonshiner": "HP 4 (Commoner)",
