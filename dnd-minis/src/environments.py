@@ -203,6 +203,7 @@ ENVIRONMENTS = {
     "giant_scorpion": ("srd", ["desert", "forest", "jungle", "shadowfell"]),
     "tiger": ("srd", ["forest", "grassland", "jungle"]),
     "scorpion": ("srd", ["desert", "grassland"]),
+    "crab": ("assigned", ["coast", "water"]),
     "flying_snake": ("srd", ["desert", "forest", "grassland", "jungle"]),
     "giant_snake": ("srd", ["caves", "desert", "forest", "grassland", "hills", "jungle", "mountain", "ruins",
         "sewer", "swamp", "tomb", "underdark", "urban", "water"]),
