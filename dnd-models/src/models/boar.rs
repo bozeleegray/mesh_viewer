@@ -2,106 +2,14 @@
 //! forward, left fore folded under, right hind driving back. Packed-earth base with clods thrown up
 //! behind the driving hind hoof.
 use crate::bases::{Style, base_dims, textured_base};
-use crate::geom::{M3, UP, V3, basis, interp, linspace, rot, v};
-use crate::kits::boar::{ear_ops, eye_details, head_ops, hoof_ops};
-use crate::kits::fur::{LockFur, first_hit, fur_pass};
+use crate::geom::{M3, UP, V3, rot, v};
+use crate::kits::boar::{crest_ops, ear_ops, eye_details, head_ops, hoof_ops, joint_knob, ungulate_leg_ops};
+use crate::kits::fur::{LockFur, fur_pass};
 use crate::kits::limbs::FlatCone;
 use crate::kits::undead::spline;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube, add, smax, sub};
+use crate::sdf::{Cone, Ellipsoid, Field, Sphere, Tube, add, sub};
 use crate::{Built, Cfg, Result, figure};
-use std::f64::consts::PI;
-
-/// The leg as one seamless tapering tube through the joints (a single primitive, so no bead at each
-/// joint and no joint balls: the bony knobs are placed explicitly), the cannon and pastern waisted
-/// between their joints; plus muscle bellies [(centre, radii, R)].
-fn ungulate_leg_ops(cfg: &Cfg, jt: &[V3], r: &[f64], k: f64, muscles: &[(V3, V3, M3)]) -> Vec<Op> {
-    let (mut qq, mut rs) = (vec![jt[0]], vec![r[0]]);
-    for i in 0..jt.len() - 1 {
-        let (a, b) = (jt[i], jt[i + 1]);
-        if i >= 2 {
-            // cannon, pastern: slim between the carpus / hock, fetlock and coronet
-            qq.push((a + b) / 2.0);
-            rs.push(cfg.r_haft(0.5 * (r[i] + r[i + 1]) * (if i == 2 { 0.86 } else { 0.93 })));
-        }
-        qq.push(b);
-        rs.push(r[i + 1]);
-    }
-    let mut ops = vec![add(Tube::new(&qq, &rs, false), k)];
-    for (c, rad, rr) in muscles.iter().copied() {
-        ops.push(add(Ellipsoid(c, rad, rr), 0.5));
-    }
-    ops
-}
-
-/// Slight bony swelling at joint b between segments a-b and b-c, flattened across the leg, pushed
-/// `back` toward the outside of the bend (point of the hock, back of the fetlock).
-fn joint_knob(a: V3, b: V3, c: V3, rad: V3, k: f64, back: f64) -> Op {
-    let ax = ((c - b).unit() - (a - b).unit()).unit(); // bisector-ish: along the leg through the joint
-    let out = if ((a - b).unit() + (c - b).unit()).len() > 0.001 {
-        -((a - b).unit() + (c - b).unit()).unit()
-    } else {
-        v(0.0, 1.0, 0.0)
-    };
-    let mm = basis(ax, out); // columns: across, toward the outside of the bend, along the leg
-    add(Ellipsoid(b + out * back, rad, mm), k)
-}
-
-/// The dorsal crest from the nape to the loin (spine: [(y, z_inside, L)]): finds the skin along the
-/// spine line, then raises the bristle crest (Crest) on it, longest over the withers.
-fn crest_ops(cfg: &Cfg, f: &Field, spine: &[V3], x_in: impl Fn(f64) -> f64, seed: u64) -> impl Prim + 'static {
-    let [yk, zk, lk] = [0, 1, 2].map(|i| spine.iter().map(|q| q[i]).collect::<Vec<_>>());
-    let ys = linspace(yk[0], yk[yk.len() - 1], 24).collect::<Vec<_>>();
-    let (mut zs, mut keep) = (Vec::new(), Vec::new());
-    for y in ys.iter().copied() {
-        let p = first_hit(f, v(x_in(y), y, interp(y, &yk, &zk)), UP, 8.0);
-        if let Some(p) = p {
-            zs.push(p[2]);
-            keep.push(y);
-        }
-    }
-    let ys = keep;
-    let (first, last) = (ys[0], ys[ys.len() - 1]);
-    let ends = |y: f64| ((y - first) / 1.3).clamp(0.0, 1.0).powf(0.7) * ((last - y) / 1.6).clamp(0.0, 1.0).powf(0.7);
-    let ls: Vec<f64> = ys.iter().map(|&y| 0.7 * interp(y, &yk, &lk) * ends(y)).collect();
-    let xc = ys.iter().copied().map(|y| x_in(y)).collect::<Vec<_>>();
-    let (hw0, hw1) = (cfg.pick(1.15, 1.2), cfg.pick(0.58, 0.62));
-    let (pitch, amp) = (cfg.pick(1.0, 1.15), cfg.pick(0.42, 0.45));
-    let (lean, groove) = (38_f64.to_radians().tan(), cfg.pick(0.045, 0.0));
-    let phase = seed as f64;
-    let hash = move |i: f64| {
-        let h = (i * 12.9898 + phase * 78.233).sin() * 43758.5453;
-        h - h.floor()
-    };
-    let max = |a: &[f64]| a.iter().copied().fold(f64::MIN, f64::max);
-    let min = |a: &[f64]| a.iter().copied().fold(f64::MAX, f64::min);
-    let top = max(&zs.iter().zip(&ls).map(|(z, l)| z + l).collect::<Vec<_>>()) + 0.3;
-    let lo = v(min(&xc) - hw0 - 1.0, first - 0.3, min(&zs) - 0.9);
-    let hi = v(max(&xc) + hw0 + 1.0, last + top * lean + 0.3, top);
-    let d = move |p: V3| {
-        let zb0 = interp(p[1], &ys, &zs) - 0.6;
-        let yp = p[1] - (p[2] - zb0).max(0.0) * lean; // sheared back along the spine with height
-        let zb = interp(yp, &ys, &zs) - 0.6;
-        let height = if yp < first || yp > last { 0.6 } else { interp(yp, &ys, &ls) + 0.6 };
-        let q = yp / pitch + 0.35 * (yp * 1.7 + phase).sin(); // irregular spacing of the points
-        let i = q.floor();
-        let tri = 1.0 - (2.0 * (q - i) - 1.0).abs(); // 1 at a point, 0 between points
-        let top = zb + height * (0.7 + 0.32 * hash(i)) - amp * (0.8 + 0.4 * hash(i + 0.5)) * (1.0 - tri).powi(2);
-        let h = ((p[2] - zb) / height.max(0.1)).clamp(0.0, 1.0);
-        // the crest narrows as it shortens toward its ends, so it runs out into the coat
-        let hw = (hw0 + (hw1 - hw0) * h) * ((height - 0.6) / 0.9).clamp(0.35, 1.0);
-        // each point leans a little to one side or the other, so the crest splays like a brush
-        let lat = (hash(i + 0.25) - 0.5) * 1.4;
-        let xl = (p[0] - interp(yp, &ys, &xc) - lat * (p[2] - zb) * h).abs();
-        // each point is peaked across the crest: a roof, not a flat-topped slab
-        let d = smax(smax(xl - hw, (p[2] - top + 1.1 * xl) / 1.9, 0.1), zb - p[2], 0.1);
-        let d = smax(d, (first - yp).max(yp - last), 0.35); // nothing beyond the ends
-        // raked grooves scored into the faces, between the bristle bundles
-        let ph = yp / 0.24 + 0.6 * (p[2] * 3.1 + i).sin() + 0.5 * (yp * 2.3 + p[0] * 4.0).sin();
-        d + groove * (0.5 + 0.5 * (2.0 * PI * ph).cos()) * (h * 3.0).clamp(0.0, 1.0)
-    };
-    Func(d, lo, hi)
-}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 41;
@@ -189,7 +97,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ];
     for leg in [2, 0, 3, 1] {
         let (jt, r) = &legs[leg];
-        ops.extend(ungulate_leg_ops(cfg, jt, r, 0.3, &mus[leg]));
+        ops.extend(ungulate_leg_ops(cfg, jt, r, 0.3, &mus[leg], 1.0));
         // carpus / hock: a flat bony joint just wider than the cannon; fetlock: a small knob
         ops.push(joint_knob(jt[1], jt[2], jt[3], v(0.66, 0.6, 0.62), 0.2, 0.08));
         ops.push(joint_knob(jt[2], jt[3], jt[4], v(0.52, 0.5, 0.5), 0.15, 0.04));
@@ -318,7 +226,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         v(2.2, gb + 11.2, 1.25),
         v(3.2, gb + 11.0, 1.0),
     ];
-    let crest = crest_ops(cfg, &f, &spine, |y| if y < -3.5 { -0.15 } else { 0.0 }, seed);
+    let crest = crest_ops(cfg, &f, &spine, |y| if y < -3.5 { -0.15 } else { 0.0 }, 1.0, seed);
     f.add(crest, 0.25);
     f.floor(hh - 0.6);
     let m_body = f.to_solid()?;

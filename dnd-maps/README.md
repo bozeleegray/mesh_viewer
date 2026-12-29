@@ -175,7 +175,7 @@ to layer 07 and the preview `previews/<key>_squall.png`. `reveal: [regions]` on 
 does not show (a hidden room, a sunken causeway). `tag:` on a `pieces:` entry replaces the word "optional"; `""` leaves it out.
 
 ## Caves, mines and the underworld (#40, #41, #42)
-`src/under.py` adds underground art. `underground: limestone|mine|fungal` selects the tones and switches the map to
+`src/under.py` adds underground art. `underground: limestone|mine|fungal|sewer` selects the tones and switches the map to
 cave rules: put one `rock_wall` area with `render: deep_rock` over the sheet first; every square that later areas open
 draws as one complex with an inked wall line, and layer 07 is dark by default.
 - Terrain renders: `cavern` (floors; cell areas and curves join without inner edges), `dark_water` (`water_shallow` and
@@ -286,6 +286,26 @@ the complete model from above. Walls, doors, furniture and roofs therefore match
 - `src/planstyles.py` keys added for these sets: `lift` (pieces taken off for the open plan), `low_paint` (ground under a
   raised floor), `planks` and `planks_over` (boards of a deck), `scatter`.
 
+## City sewers and steppe nomad camp (#2377, #2375)
+Two more modules of `src/settings.py`. A module may also have `LOWINK_DRAW` (render -> drawing function) where the low-ink
+layer needs more than an outline and a hatch.
+
+`src/sewer.py`, with `underground: sewer` (dark by default, straight brick walls stop the light):
+- Renders `sewer_ground` (on a `rock_wall` rect over the sheet, listed first), `sewer_floor` (on `stone_floor`; walkways and rooms)
+  and `sewage` (on `water_shallow` or `water_deep`; `flow: ew|ns`, `deep: true` for a cistern, `edge: 0`). All floors and channels
+  draw as one complex with a brick wall round it.
+- Features `planks` (`rect`, `along: ew|ns`, `rotten: true`; use with `passable: true`), `sewer_grate` (`line`), `outfall` (`at`, `dir`)
+  and `manhole` (`at`). Props `refuse`, `slime`, `candle_ring`, `strongbox`.
+
+`src/steppe.py`, for the Steppe Nomad Camp set (#162):
+- Renders `steppe_grass` (on `grass`) and `camp_earth` (on `packed_earth`; all areas draw as one patch, `ruts: true` adds wheel ruts
+  to a `curve:`). Props `horse` (`coat: 0..5`), `horse_standard`, `sheep` (`n`), `round_rug`, `saddle_rack`, `hay_heap`.
+- `PLANS` has a roof and a floor plan for every `steppe_*` key but the stake wall (#187). They follow the descriptions in
+  `dnd-minis/src/village/steppe_*.py`, not slices of the models, and are to be compared with the models later.
+
+`rock_legend: "..."` in a map replaces the legend text of `cavern_rock` ("Cave rock: ...") where the rock is something else, as in
+`pass_volcanic`.
+
 ## Build and check
 ```
 pip install -r requirements.txt          # includes shapely          # pdftoppm (poppler-utils) is needed for previews
@@ -314,12 +334,12 @@ entries of that building, because neither follows a new layout.
 - `src/mapdata.py` - YAML loader, terrain kinds, tree placement, movement raster, roster/prop registries.
 - `src/layers.py` - one function per layer; `src/compose.py` - pikepdf OCG assembly;
   `src/sheets.py` - Letter player and DM reference sheets.
-- `src/settings.py`, `src/artkit.py`, `src/capital.py`, `src/japan.py`, `src/jungle.py` - ground art of the capital, Japan and jungle maps
-  (building sets #17, #18 and #120).
+- `src/settings.py`, `src/artkit.py`, `src/capital.py`, `src/japan.py`, `src/jungle.py`, `src/sewer.py`, `src/steppe.py` - ground art of the
+  capital, Japan, jungle, sewer and steppe maps (building sets #17, #18, #120 and #162).
 - `maps/<key>.yaml` - one data file per map, in grid coordinates (see `trail_forest_ambush.yaml`).
 - `footprints.yaml` - building sizes from the village set issues (Rustic Town #146 + #76, Infernal Citadel #229, Arctic Village #16,
   Coastal Fishing Village #27, Desert Oasis Town #28, Mountain Stone Town #14, Swamp Stilt Village #29, Forest Treetop
-  Village #30).
+  Village #30, Steppe Nomad Camp #162).
 - Village terrain kinds: `field` (normal), `hedge` and `palisade` (block movement); feature types
   `bridge` (plank deck, use with `passable: true`) and `lantern`.
 
@@ -349,6 +369,10 @@ entries of that building, because neither follows a new layout.
 | `village_mountain` | #31 (this repository) | built, checks pass |
 | `village_swamp` | #37 (this repository) | built, checks pass |
 | `village_forest` | #38 (this repository) | built, checks pass |
+| `lake_frozen` | #2376 (this repository) | built, checks pass |
+| `pass_volcanic` | #2378 (this repository) | built, checks pass |
+| `sewer_city` | #2377 (this repository) | built, checks pass |
+| `village_steppe` | #2375 (this repository) | built, checks pass |
 
 ## Manual checks still to do (once)
 - Plot one map at 100 % on the real plotter: measure the scale-check bar and a 10-square run of grid

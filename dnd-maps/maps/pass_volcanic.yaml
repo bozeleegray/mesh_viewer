@@ -1,0 +1,183 @@
+# Volcanic Pass (issue #2378). Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9".
+# Natural shapes use continuous grid positions [x, y] in squares (x east, y south).
+# A lava river runs from the crater (north-west) to the south edge and cuts the road. Three ways cross it: the old
+# causeway (2 wide), the natural arch (1 wide) and the cooling crust below the crater (difficult, may break).
+key: pass_volcanic
+title: Volcanic Pass
+subtitle: The road was here before the river of fire, and only one of them is still moving
+set: dnd-maps - Adventure maps
+version: "1.0"
+date: "2026-12-29"
+issue: 2378
+base: ash
+rock_legend: "Lava rock: blocks movement and sight"
+
+terrain:
+  - {kind: rock_wall, name: rock, render: cavern_rock, rect: A1-AT34}
+  - {kind: stone_floor, name: ash slope, render: cavern_floor, edge: 0.3,
+     poly: [[-1.5, 23.4], [4.0, 22.6], [8.4, 21.8], [11.4, 18.9], [12.6, 17.4], [8.4, 17.0], [4.0, 15.6], [1.4, 12.4], [0.9, 8.0], [2.4, 4.0], [6.0, 1.7],
+            [10.6, 1.5], [14.4, 3.4], [16.8, 6.4], [19.6, 7.8], [22.6, 7.4], [25.4, 5.6], [25.6, 2.0], [25.6, -1.5], [30.4, -1.5], [30.4, 2.4],
+            [32.4, 3.6], [36.0, 2.6], [41.0, 2.4], [44.4, 4.0], [44.8, 8.4], [43.6, 12.6], [42.4, 16.4], [43.6, 19.6], [47.5, 20.4], [47.5, 25.4],
+            [44.0, 26.4], [41.4, 28.6], [37.0, 30.2], [34.4, 31.8], [33.8, 35.5], [26.8, 35.5], [26.4, 32.2], [22.0, 31.2], [16.0, 31.6], [10.0, 30.4], [4.0, 31.0], [-1.5, 30.4]]}
+  # the crater and the river of fire
+  - {kind: lava, render: lava_flow, name: river of fire, width: 3.1, width_var: 0.12,
+     curve: [[10.4, 9.6], [14.4, 11.6], [18.4, 13.4], [22.0, 16.6], [25.0, 20.2], [27.8, 23.4], [29.4, 26.6], [30.0, 30.0], [30.2, 36.0]]}
+  - {kind: lava, render: lava_flow, name: crater lake, edge: 0.25,
+     poly: [[8.6, 4.2], [11.6, 5.0], [13.2, 7.4], [13.0, 10.4], [10.6, 12.6], [7.4, 12.9], [4.6, 11.4], [3.6, 8.6], [4.6, 5.8]]}
+  - {kind: lava, render: lava_flow, name: east pools, blobs: [{center: [40.4, 22.4], radius: [1.5, 1.0]}, {center: [35.6, 27.2], radius: [1.3, 0.8]}]}
+  # ways over
+  - {kind: scree, name: cooling crust, render: basalt_floor, step: 0.95, edge: 0.3, poly: [[15.0, 10.4], [17.2, 10.4], [19.4, 11.6], [19.6, 13.8], [18.6, 16.2], [16.6, 16.0], [15.0, 14.6], [14.6, 12.4]]}
+  - {kind: basalt, name: causeway, render: basalt_floor, step: 0.6, rect: Y25-AG26}
+  # the road
+  - {kind: basalt, name: road west, render: basalt_floor, step: 0.6, width: 3.0, edge: 0.12, curve: [[-1.5, 28.0], [4.0, 27.8], [9.0, 26.2], [15.0, 25.2], [21.0, 25.0], [25.4, 25.0]]}
+  - {kind: basalt, name: road north, render: basalt_floor, step: 0.6, width: 2.9, edge: 0.12, curve: [[30.6, 25.0], [32.8, 24.6], [33.0, 22.0], [31.0, 19.0], [29.4, 15.0], [28.8, 10.0], [28.2, 5.0], [28.0, -1.5]]}
+  # the forge court of the azers
+  - {kind: basalt, name: forge court, render: basalt_floor, step: 0.44, rects: [AH5-AQ11, AD8-AG9]}
+  - {kind: lava, render: lava_flow, name: forge channel, rects: [AK5-AL5]}
+  - {kind: wall_high, name: court wall north-west, render: wall, bare: true, width: 1.0, art_width: 0.85, line: [[33.5, 6.6], [33.5, 4.5], [35.5, 4.5]]}
+  - {kind: wall_high, name: court wall north-east, render: wall, bare: true, width: 1.0, art_width: 0.85, line: [[38.5, 4.5], [42.5, 4.5], [42.5, 7.6]]}
+  - {kind: wall_low, name: court wall south, render: wall, bare: true, width: 1.0, art_width: 0.8, line: [[42.5, 8.6], [42.5, 11.5], [38.4, 11.5]]}
+  - {kind: rubble, name: court rubble, render: rubble, blobs: [{center: [34.6, 11.4], radius: [1.7, 0.9], irregular: 0.15}]}
+  # loose ash and basalt columns
+  - {kind: ash_drift, render: ash_drift, name: ash west, blobs: [{center: [5.6, 25.0], radius: [2.4, 1.1]}]}
+  - {kind: ash_drift, render: ash_drift, name: ash south, blobs: [{center: [19.4, 29.4], radius: [2.6, 1.2]}]}
+  - {kind: ash_drift, render: ash_drift, name: ash east, blobs: [{center: [38.6, 17.2], radius: [2.4, 1.4]}]}
+  - {kind: ash_drift, render: ash_drift, name: ash north, blobs: [{center: [23.6, 10.4], radius: [2.0, 1.2]}]}
+  - {kind: rock_wall, render: basalt_columns, name: basalt columns, blobs: [{center: [14.4, 21.4], radius: [1.4, 1.2]}, {center: [24.0, 29.0], radius: [1.2, 1.0]},
+     {center: [36.0, 21.4], radius: [1.2, 1.4]}, {center: [25.6, 13.6], radius: [1.1, 1.0]}, {center: [9.4, 29.6], radius: [1.1, 0.8]}, {center: [42.4, 25.2], radius: [1.1, 0.8]}]}
+
+contours:
+  - {ft: 10, line: [[-1, 21.8], [8, 20.6], [13.6, 24.0], [19, 23.6], [24, 24.0], [30, 23.4], [36, 24.6], [42, 27.6], [47, 26.6]]}
+  - {ft: 20, line: [[-1, 17.6], [8, 18.6], [15, 18.4], [20, 17.8], [25, 17.0], [30, 15.6], [36, 14.6], [41, 14.0], [47, 13.6]]}
+spot_heights:
+  - {at: C27, text: "0"}
+  - {at: AB26, text: "Causeway +5"}
+  - {at: V18, text: "Arch +15"}
+  - {at: D7, text: "Crater rim +20"}
+  - {at: AC4, text: "+25"}
+  - {at: AI9, text: "+25"}
+
+features:
+  - {name: natural arch, type: rock_bridge, rect: T18-Y18, passable: true}
+  - {name: crack 1, type: glow_crack, at: [[15.4, 14.8], [16.6, 13.4], [17.4, 11.4]]}
+  - {name: crack 2, type: glow_crack, at: [[16.8, 15.4], [17.8, 14.0], [19.0, 12.8]]}
+  - {name: crack 3, type: glow_crack, at: [[11.6, 14.0], [13.6, 16.6], [15.8, 19.6]]}
+  - {name: crack 4, type: glow_crack, at: [[2.0, 9.6], [1.6, 12.0], [3.4, 14.2]]}
+  - {name: crack 5, type: glow_crack, at: [[39.4, 23.6], [38.0, 25.4], [36.6, 26.6]]}
+  - {name: crack 6, type: glow_crack, at: [[22.6, 13.0], [24.2, 11.8], [23.8, 8.6]]}
+  - {name: forge fire, type: fire_pit, cells: [AN7], blocks: true}
+  - {name: rock column 1, type: rock_column, cells: [AH14], blocks: true, cover: three-quarters}
+
+trees: {density: {}}
+
+dressing:
+  - {prop: signpost, at: [2.5, 26.3], rot: -10, on_road: true}
+  - {prop: handcart, at: [12.6, 27.5], rot: 30, on_road: true}
+  - {prop: bones, at: [14.4, 28.4], rot: 30, on_road: true}
+  - {prop: bones, at: [21.4, 21.4], on_road: true}
+  - {prop: ox_skull, at: [18.4, 23.4], rot: 12, on_road: true}
+  - {prop: steam_vent, at: [9.4, 24.4], on_road: true}
+  - {prop: steam_vent, at: [18.6, 21.4], on_road: true}
+  - {prop: steam_vent, at: [34.4, 16.4], on_road: true}
+  - {prop: steam_vent, at: [39.6, 19.8], on_road: true}
+  - {prop: steam_vent, at: [21.4, 9.0], on_road: true}
+  - {prop: cairn, at: [22.6, 23.8], on_road: true}
+  - {prop: cairn, at: [33.6, 24.4], on_road: true}
+  - {prop: cairn, at: [26.4, 3.4], on_road: true}
+  - {prop: cairn, at: [19.4, 18.5], on_road: true}
+  - {prop: rocks, at: [6.4, 15.4], n: 6, on_road: true}
+  - {prop: rocks, at: [15.4, 6.4], n: 6, on_road: true}
+  - {prop: rocks, at: [32.4, 29.4], n: 5, on_road: true}
+  - {prop: rocks, at: [40.4, 14.4], n: 6, on_road: true}
+  - {prop: rocks, at: [26.4, 9.4], n: 5, on_road: true}
+  # forge court
+  - {prop: ingots, at: [40.5, 6.5], on_road: true}
+  - {prop: ingots, at: [36.4, 10.5], on_road: true}
+  - {prop: coal_pile, at: [37.5, 7.5], on_road: true}
+  - {prop: weapon_rack, at: [39.6, 10.5], on_road: true}
+  - {prop: hell_brazier, at: [32.5, 6.4], on_road: true}
+  - {prop: hell_brazier, at: [32.5, 10.4], on_road: true}
+  - {prop: barrels, at: [35.5, 5.6], on_road: true}
+  - {prop: trough, at: [41.4, 8.5], on_road: true}
+
+labels:
+  - {text: The crater, at: [8.4, 8.6], size: 20}
+  - {text: River of fire, at: [27.2, 21.8], size: 18, angle: -50}
+  - {text: Cooling crust, at: [17.2, 9.6], size: 13}
+  - {text: Natural arch, at: [22.0, 16.0], size: 13}
+  - {text: Old causeway, at: [29.4, 24.3], size: 13}
+  - {text: Azer forge, at: [38.0, 3.2], size: 16}
+  - {text: Pass road, at: [5.0, 29.7], size: 15}
+  - {text: To the high pass, at: [28.0, 2.6], size: 12, angle: 90}
+
+lighting:
+  ambient: dim
+  lights:
+    - {at: [8.4, 8.6], bright: 7, dim: 10}
+    - {at: [15.0, 12.0], bright: 3, dim: 6}
+    - {at: [21.6, 16.2], bright: 3, dim: 6}
+    - {at: [26.4, 21.8], bright: 3, dim: 6}
+    - {at: [29.6, 27.4], bright: 3, dim: 6}
+    - {at: [30.2, 32.4], bright: 3, dim: 6}
+    - {at: [40.4, 22.4], bright: 2, dim: 5}
+    - {at: [35.6, 27.2], bright: 2, dim: 4}
+    - {at: [39.5, 6.5], bright: 4, dim: 8}
+  note: "Smoky daylight by default. Layer 07 shows dusk: dim light everywhere, bright light within the dashed rings round the lava and the forge fire."
+
+layout:
+  cartouche: A32-M34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: Y25-AG26, text: "The causeway is the safe way over the lava, 2 squares wide."}
+    - {near: T18-Y18, text: "The arch is 1 square wide and has no rail."}
+    - {near: O11-T16, text: "The dark slabs float on lava: difficult terrain, and they may break."}
+    - {near: D5-M13, text: "Never enter lava. If you are pushed toward it, tell your DM: you may get a save to stop at the edge."}
+    - {near: AH5-AQ11, text: "High walls block the way and give three-quarters cover. Broken walls can be climbed and give half cover."}
+
+secrets:
+  - {id: T1, at: Q13, cells: [P13, Q13, R13], text: "Cooling crust. Each creature that ends its turn on the crust rolls a d20 (Large creatures with disadvantage): on a 5 or lower the slab tips. DC 13 Dexterity save or the creature slides to the edge and takes 3d10 fire damage; on a success it jumps to the next slab. DC 12 Wisdom (Survival) shows which slabs are thick: roll with advantage."}
+  - {id: T2, at: R22, cells: [R22, J25, AI17, AN20, V10], text: "Steam vents. One vent (DM's choice, or 1d6) blows at initiative count 20: every creature within 1 square makes a DC 12 Constitution save, 2d6 fire damage, half on a success. A hiss one turn earlier can be heard with DC 11 Wisdom (Perception)."}
+  - {id: S1, at: AR9, reveal: [AR9, AS8-AT10], text: "Lava tube behind the east wall of the forge (AS8-AT10): the slab at AR9 is warm and swings inward, DC 14 Intelligence (Investigation). Inside the azers keep their finished work: a +1 weapon of the DM's choice, six ingots of fine steel (25 gp each) and a ring of 40 fire opals strung on wire (200 gp). The player map shows solid rock here."}
+
+encounters:
+  - {key: magmin, at: X24}
+  - {key: magmin, at: AI25}
+  - {key: magmin, at: AH27}
+  - {key: magma_mephit, at: S17}
+  - {key: magma_mephit, at: AA19}
+  - {key: fire_elemental, at: M15}
+  - {key: azer, at: AI7}
+  - {key: azer, at: AJ10}
+  - {key: azer_pyromancer, at: AM9}
+  - {key: salamander, at: AN9}
+party:
+  - {id: P, at: B28}
+encounter_text: >-
+  Three magmins play on the banks by the causeway and run at anything that looks as if it would burn; they burst among
+  the party if they can. Two magma mephits sit under the natural arch and drop on whoever is in the middle of it. The
+  fire elemental rises from the crater when someone steps on the crust or throws something into the lake, and does not
+  leave the lava by more than 6 squares. The azers and their pyromancer work for the salamander under a bond they hate.
+  They fight as long as it watches; if it falls or is driven off, they stop, offer the use of their forge and
+  show the hidden tube (S1) to anyone who asks what they were paid.
+
+routes:
+  - {name: west edge to the causeway, width: 2, kinds: [basalt], from: B27, to: X25}
+  - {name: over the causeway, width: 2, kinds: [basalt], from: X25, to: AF25}
+  - {name: causeway to the north edge, width: 2, kinds: [basalt], from: AF25, to: AB1}
+  - {name: road to the forge court, width: 2, kinds: [basalt], from: AC8, to: AJ7}
+  - {name: over the natural arch, width: 1, kinds: [stone_floor, basalt], features: [natural arch], from: R18, to: AB18}
+  - {name: over the crust, width: 2, kinds: [stone_floor, scree, ash_drift, basalt], from: N18, to: T10}
+  - {name: crater rim, width: 1, kinds: [stone_floor], from: L15, to: P7}
+  - {name: road to the east edge, width: 2, kinds: [stone_floor, ash_drift, basalt], from: AG22, to: AT24}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/pass_volcanic.yaml",
+#  "items": [
+#   {"id": "maps:pass_volcanic", "name": "Volcanic Pass", "kind": "map", "preview": "dnd-maps/previews/pass_volcanic_player.png", "description": "The road was here before the river of fire, and only one of them is still moving", "uses": {"detail:azer": 2, "detail:azer_pyromancer": 1, "detail:fire_elemental": 1, "detail:magma_mephit": 2, "detail:magmin": 3, "detail:salamander": 1},
+#    "tags": {
+#     "environment": ["mountain"]}}
+#  ]}
+# ///

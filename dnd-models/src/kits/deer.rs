@@ -1,5 +1,5 @@
-//! Parts of the deer, shared by the Elk, the Giant Elk and the Deer: trunk and neck in slices, legs, cloven hooves, head, eyes and
-//! ears; and what lives round them: grass and a wren. `s` scales a part from the Elk's size.
+//! Parts of the deer, shared by the Elk, the Giant Elk, the Deer and the Goat: trunk and neck in slices, legs, cloven hooves, head,
+//! eyes and ears; and what lives round them: grass and a wren. `s` scales a part from the Elk's size.
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, linspace, rot, smoothstep, v};
 use crate::kits::fur::{catmull, frame_at};

@@ -1,0 +1,231 @@
+# Steppe Nomad Camp (issue #2375): village map for the dnd-minis Steppe Nomad Camp set (#162).
+# Grid: columns A..AT, rows 1..34; regions are inclusive corners "C4-H9".
+#
+# A summer camp on the open steppe: tents in a ring round the festival ground, the khan's tent at its north end,
+# herds and crafts south of the caravan track, spirits in the north-west, and a stream with a ford in the east.
+# The set has no wall model: the stake wall (#187) is not part of the map.
+# `solid: true` marks scenery without a door; `front` turns such a piece.
+key: village_steppe
+title: Steppe Nomad Camp
+subtitle: Felt, smoke and horses on the open grass; by the first frost nothing will be left but the ring
+set: "dnd-maps (set of dnd-minis #162)"
+version: "1.0"
+date: "2026-12-29"
+issue: 2375
+base: grass
+
+terrain:
+  - {kind: grass, name: steppe, render: steppe_grass, rect: A1-AT34}
+  # trampled earth: the avenue, the festival ground, the caravan track and the paths
+  - {kind: packed_earth, name: avenue, render: camp_earth, width: 3, ruts: true, curve: [[20.5, 7.4], [20.5, 14], [20.5, 22], [20.5, 29], [20.5, 36]]}
+  - {kind: packed_earth, name: festival ground, render: camp_earth, blobs: [{center: [20.6, 14.4], radius: [5.9, 4.3], irregular: 0.08}]}
+  - {kind: packed_earth, name: caravan track west, render: camp_earth, width: 3, ruts: true, curve: [[-2, 19.5], [4, 19.5], [10, 18.5], [15, 18.5], [21, 18.5]]}
+  - {kind: packed_earth, name: caravan track east, render: camp_earth, width: 3, ruts: true, curve: [[20, 18.5], [28, 18.5], [36, 18.5], [42, 18.5], [48, 18.5]]}
+  - {kind: packed_earth, name: path to the spirits, render: camp_earth, width: 1.4, curve: [[16, 12.5], [13.5, 10.8], [10.2, 9.8], [7.4, 6.6], [8.6, 4.7]]}
+  - {kind: packed_earth, name: path to the east tents, render: camp_earth, width: 1.4, curve: [[25.5, 11.5], [27.2, 9.2], [28.6, 7.0], [30.6, 6.6]]}
+  - {kind: packed_earth, name: herders yard, render: camp_earth, blobs: [{center: [8.4, 22.8], radius: [4.6, 2.9], irregular: 0.1}]}
+  - {kind: packed_earth, name: craft yard, render: camp_earth, blobs: [{center: [28.4, 23.6], radius: [6.4, 2.2], irregular: 0.1}]}
+  # the stream
+  - {kind: water_shallow, name: stream, render: river, width: 4.4, width_var: 0.14, curve: [[40.6, -1.5], [39.6, 4], [38.0, 9], [37.4, 14], [38.0, 18.5], [39.2, 22.6], [42.0, 25.6], [47.8, 26.8]]}
+  - {kind: water_deep, name: stream pools, render: channel, width: 1.9, width_var: 0.2, within: stream, curve: [[40.8, -1.5], [39.9, 4], [37.8, 9], [37.1, 14], [38.0, 18.5], [39.6, 22.6], [42.2, 25.4], [47.8, 26.5]]}
+  - {kind: water_shallow, name: ford, render: ford, within: stream, edge: 0.12, poly: [[34.0, 16.7], [42.5, 16.7], [42.5, 20.3], [34.0, 20.3]]}
+  - {kind: reeds, name: reeds, render: reeds, blobs: [{center: [35.2, 11.6], radius: [0.9, 1.6]}, {center: [42.2, 5.4], radius: [0.9, 1.7]}, {center: [38.0, 25.2], radius: [1.5, 0.9]}, {center: [43.6, 23.0], radius: [1.6, 0.8]}]}
+  - {kind: gravel, name: gravel bar, render: gravel, blobs: [{center: [36.6, 6.6], radius: [0.8, 1.6], irregular: 0.15}, {center: [40.4, 14.2], radius: [0.7, 1.4], irregular: 0.15}]}
+
+spot_heights:
+  - {at: U12, text: "0"}
+  - {at: F6, text: "+5"}
+  - {at: AI24, text: "-2"}
+  - {at: AS12, text: "+5"}
+
+buildings:
+  # the khan and the spirits
+  - {key: steppe_great_tent, issue: 165, col: T, row: 5, w: 3, h: 3, roof: canvas, doors: [{side: s, offset: 1, at: 1.45}]}
+  - {key: steppe_shaman_tent, issue: 182, col: I, row: 3, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.0}]}
+  - {key: steppe_sky_shrine, issue: 181, col: F, row: 4, w: 1, h: 1, solid: true, front: s}
+  - {key: steppe_burial_mound, issue: 183, col: B, row: 2, w: 3, h: 3, solid: true, front: s}
+  # the ring of tents
+  - {key: steppe_felt_tent, copy: 1, issue: 163, col: O, row: 4, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.0}]}
+  - {key: steppe_felt_tent, copy: 2, issue: 163, col: L, row: 8, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.0}]}
+  - {key: steppe_felt_tent, copy: 3, issue: 163, col: Y, row: 4, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.0}]}
+  - {key: steppe_felt_tent, copy: 4, issue: 163, col: AC, row: 10, w: 2, h: 2, roof: canvas, doors: [{side: w, offset: 0, at: 1.0}]}
+  - {key: steppe_felt_tent, copy: 5, issue: 163, col: G, row: 11, w: 2, h: 2, roof: canvas, doors: [{side: e, offset: 0, at: 1.0}]}
+  - {key: steppe_felt_tent, copy: 6, issue: 163, col: AE, row: 4, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.0}]}
+  - {key: steppe_small_tent, copy: 1, issue: 164, col: R, row: 3, w: 1, h: 1, roof: canvas, doors: [{side: s, offset: 0}]}
+  - {key: steppe_small_tent, copy: 2, issue: 164, col: M, row: 3, w: 1, h: 1, roof: canvas, doors: [{side: s, offset: 0}]}
+  - {key: steppe_small_tent, copy: 3, issue: 164, col: K, row: 13, w: 1, h: 1, roof: canvas, doors: [{side: e, offset: 0}]}
+  - {key: steppe_small_tent, copy: 4, issue: 164, col: AC, row: 14, w: 1, h: 1, roof: canvas, doors: [{side: s, offset: 0}]}
+  - {key: steppe_small_tent, copy: 5, issue: 164, col: AG, row: 9, w: 1, h: 1, roof: canvas, doors: [{side: s, offset: 0}]}
+  - {key: steppe_small_tent, copy: 6, issue: 164, col: AB, row: 3, w: 1, h: 1, roof: canvas, doors: [{side: s, offset: 0}]}
+  - {key: steppe_small_tent, copy: 7, issue: 164, col: AF, row: 28, w: 1, h: 1, roof: canvas, doors: [{side: n, offset: 0}]}
+  - {key: steppe_small_tent, copy: 8, issue: 164, col: M, row: 28, w: 1, h: 1, roof: canvas, doors: [{side: n, offset: 0}]}
+  # festival, trade and food
+  - {key: steppe_wrestling_ring, issue: 184, col: T, row: 13, w: 3, h: 3, solid: true, front: s}
+  - {key: steppe_trade_tent, issue: 185, col: Z, row: 15, w: 3, h: 2, roof: canvas, doors: [{side: s, offset: 1, at: 1.2}]}
+  - {key: steppe_cook_camp, issue: 186, col: N, row: 14, w: 2, h: 1, solid: true, front: s}
+  # herds
+  - {key: steppe_corral, issue: 175, col: D, row: 23, w: 3, h: 3, roof: none, doors: [{side: n, offset: 1}]}
+  - {key: steppe_horse_lines, copy: 1, issue: 168, col: J, row: 22, w: 3, h: 1, solid: true, front: s}
+  - {key: steppe_horse_lines, copy: 2, issue: 168, col: J, row: 25, w: 3, h: 1, solid: true, front: n}
+  - {key: steppe_saddler, issue: 176, col: D, row: 15, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0}]}
+  # crafts
+  - {key: steppe_bowyer, issue: 177, col: Y, row: 22, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 0.82}]}
+  - {key: steppe_field_forge, issue: 178, col: AC, row: 22, w: 2, h: 1, solid: true, front: s}
+  - {key: steppe_dairy_tent, issue: 179, col: AG, row: 22, w: 2, h: 2, roof: canvas, doors: [{side: s, offset: 0, at: 1.08}]}
+  - {key: steppe_felt_yard, issue: 180, col: Y, row: 26, w: 2, h: 2, solid: true, front: n}
+  # wagons and watch
+  - {key: steppe_tent_wagon, issue: 166, col: O, row: 24, w: 3, h: 2, solid: true, front: s}
+  - {key: steppe_cart_train, copy: 1, issue: 167, col: P, row: 31, w: 3, h: 2, solid: true, front: s}
+  - {key: steppe_cart_train, copy: 2, issue: 167, col: W, row: 31, w: 3, h: 2, solid: true, front: s}
+  - {key: steppe_cart_train, copy: 3, issue: 167, col: H, row: 29, w: 3, h: 2, solid: true, front: s}
+  - {key: steppe_eagle_tower, copy: 1, issue: 188, col: R, row: 28, w: 1, h: 1, solid: true, front: s}
+  - {key: steppe_eagle_tower, copy: 2, issue: 188, col: AH, row: 15, w: 1, h: 1, solid: true, front: s}
+  - {key: steppe_eagle_tower, copy: 3, issue: 188, col: B, row: 13, w: 1, h: 1, solid: true, front: s}
+
+trees:
+  density: {grass: 0.004}
+  conifer_share: 0.0
+  clear: [A1-AH34, AM30-AT34]
+
+auto_dressing: false
+dressing:
+  # the khan's door and the festival ground
+  - {prop: horse_standard, at: [18.5, 7.6]}
+  - {prop: horse_standard, at: [22.5, 7.6]}
+  - {prop: horse_standard, at: [16.6, 11.5], on_road: true, color: "#8a5a35"}
+  - {prop: horse_standard, at: [24.6, 11.5], on_road: true, color: "#8a5a35"}
+  - {prop: round_rug, at: [17.5, 13.4], on_road: true}
+  - {prop: round_rug, at: [17.4, 14.5], on_road: true}
+  - {prop: round_rug, at: [23.6, 13.4], on_road: true}
+  - {prop: round_rug, at: [18.4, 16.6], on_road: true}
+  - {prop: barrels, at: [15.6, 14.5], on_road: true}
+  - {prop: jars, at: [24.4, 15.5], on_road: true}
+  - {prop: sacks, at: [28.5, 16.4]}
+  - {prop: campfire_pit, at: [22.6, 9.5]}
+  # between the tents
+  - {prop: campfire_pit, at: [14.6, 7.6]}
+  - {prop: campfire_pit, at: [32.4, 7.4]}
+  - {prop: horse, at: [17.0, 6.0], rot: 80, coat: 1}
+  - {prop: horse, at: [27.4, 5.6], rot: 160, coat: 3}
+  - {prop: saddle_rack, at: [13.5, 5.6], rot: 0}
+  - {prop: saddle_rack, at: [27.0, 7.6], rot: 30}
+  - {prop: woodpile, at: [9.5, 10.5], rot: 20}
+  - {prop: hay_heap, at: [8.5, 13.6]}
+  - {prop: bones, at: [4.6, 5.6], rot: 30}
+  - {prop: rocks, at: [6.6, 2.6], n: 3}
+  # herds
+  - {prop: hay_heap, at: [3.5, 26.6]}
+  - {prop: hay_heap, at: [8.5, 23.5], on_road: true}
+  - {prop: saddle_rack, at: [8.4, 21.6], rot: 90, on_road: true}
+  - {prop: horse, at: [2.4, 29.6], rot: 20, coat: 0}
+  - {prop: horse, at: [4.6, 30.6], rot: 200, coat: 2}
+  - {prop: horse, at: [3.0, 32.0], rot: -40, coat: 5}
+  - {prop: horse, at: [6.4, 32.6], rot: 120, coat: 4}
+  - {prop: horse, at: [12.4, 31.6], rot: 10, coat: 3}
+  - {prop: horse, at: [43.4, 9.4], rot: 150, coat: 2}
+  - {prop: horse, at: [44.6, 11.0], rot: 60, coat: 0}
+  - {prop: sheep, at: [42.6, 13.5], n: 6}
+  - {prop: sheep, at: [44.4, 14.4], n: 5}
+  - {prop: sheep, at: [30.6, 13.4], n: 5}
+  - {prop: sheep, at: [35.5, 27.4], n: 6}
+  # crafts
+  - {prop: horse, at: [30.6, 21.6], rot: 100, coat: 5, on_road: true}
+  - {prop: woodpile, at: [27.5, 21.5], rot: 90, on_road: true}
+  - {prop: barrels, at: [31.5, 23.4], on_road: true}
+  - {prop: archery_target, at: [28.5, 26.5]}
+  - {prop: archery_target, at: [30.0, 26.5]}
+  - {prop: sheep, at: [27.5, 28.0], n: 4}
+  # caravan
+  - {prop: sacks, at: [14.4, 26.5]}
+  - {prop: horse, at: [13.5, 24.4], rot: -80, coat: 0}
+  - {prop: campfire_pit, at: [16.5, 28.6]}
+  - {prop: bedroll, at: [15.4, 28.4], rot: 70}
+  - {prop: signpost, at: [18.5, 33.5]}
+
+labels:
+  - {text: "The Great Tent", at: [20.5, 3.4], size: 16}
+  - {text: Festival ground, at: [20.5, 16.8], size: 14}
+  - {text: Caravan track, at: [6.0, 18.2], size: 13, angle: 8}
+  - {text: Corral, at: [4.5, 25.7], size: 12}
+  - {text: Horse lines, at: [10.5, 23.4], size: 12}
+  - {text: Mound of the first khan, at: [3.4, 6.7], size: 11}
+  - {text: Sky shrine, at: [5.6, 4.9], size: 10}
+  - {text: Craft yard, at: [29.4, 24.6], size: 14}
+  - {text: The Cold Stream, at: [39.4, 11.4], size: 16, angle: 84}
+  - {text: The ford, at: [38.2, 20.7], size: 14}
+  - {text: to the winter pastures, at: [3.8, 21.6], size: 10}
+  - {text: to the long road, at: [43.8, 20.2], size: 10}
+
+lighting:
+  lights:
+    - {at: [14.5, 13.5], bright: 4, dim: 8}
+    - {at: [22.6, 9.5], bright: 4, dim: 8}
+    - {at: [14.6, 7.6], bright: 4, dim: 8}
+    - {at: [32.4, 7.4], bright: 4, dim: 8}
+    - {at: [28.5, 21.5], bright: 3, dim: 6}
+    - {at: [16.5, 28.6], bright: 4, dim: 8}
+  note: "At night the cooking fires (N14, W10, O8, AG8, Q29) and the forge (AC22) are the only light on the steppe."
+
+layout:
+  cartouche: Z30-AL34
+  scale: AM30-AT34
+
+beginner:
+  callouts:
+    - {near: T9-V12, text: "Trampled earth and short grass are both normal ground. The camp is open: cover comes from tents, carts and horses."}
+    - {near: AK17-AN20, text: "The ford is 2 ft deep and difficult terrain. The dark pools north and south of it are deep: you have to swim."}
+    - {near: AI11-AJ13, text: "Reeds are difficult terrain and lightly obscure creatures in them."}
+    - {near: T13-V15, text: "A bout on the ring: contested Strength (Athletics) checks. The first to be knocked prone three times loses."}
+    - {near: J22-L22, text: "A horse that takes damage or hears thunder breaks the line and runs for the nearest open edge."}
+
+secrets:
+  - {id: S1, at: C6, text: "The robbers' trench on the south side of the mound (C4) is fresh. Behind it lie a saddle with gold fittings (400 gp) and a curse: whoever takes it hears hooves every night until it is returned."}
+  - {id: S2, at: Y29, text: "Under the felts of the cart train (W31-Y32): forty spearheads with the mark of the gnolls' supplier. DC 14 Intelligence (Investigation). The trader knows about them."}
+  - {id: T1, at: AL18, cells: [AL17, AL18, AL19], text: "Horsehair rope under the water of the ford: DC 13 Wisdom (Perception). A creature that crosses at more than half speed falls prone, and bells ring at the eagle tower (AH15)."}
+  - {id: S3, at: R29, text: "The eagle of this tower returns at dusk with a strip of blue silk: a message from the camp of the khan's brother."}
+
+encounters:
+  - {key: great_khan, at: U10}
+  - {key: nomad_chieftain, at: S10}
+  - {key: sky_shaman, at: H5}
+  - {key: wrestler, at: S14}
+  - {key: winter_storyteller, at: Q16}
+  - {key: long_road_trader, at: Z18}
+  - {key: milk_churner, at: AF25}
+  - {key: horn_bowyer, at: AA25}
+  - {key: field_smith, at: AD24}
+  - {key: horse_herder, at: H21}
+  - {key: horse_line_guard, at: M24}
+  - {key: eagle_hunter, at: AG17}
+  - {key: wagon_driver, at: R26}
+  - {key: gnoll, at: AO16}
+  - {key: gnoll, at: AP20}
+  - {key: gnoll, at: AQ22}
+  - {key: gnoll, at: AO11}
+  - {key: hyena, at: AN21}
+  - {key: hyena, at: AR17}
+  - {key: worg, at: AS20}
+party:
+  - {id: P, at: U33}
+encounter_text: >-
+  Guests of the khan. The party rides in from the south during the summer games. The camp is a place to talk, trade,
+  wrestle and race; nobody draws a blade on the festival ground without shame. At dusk a gnoll pack comes over the
+  stream for the horses: two gnolls and the hyenas at the ford, the others through the reeds in the north. They want
+  the horse lines, not a battle, and flee when half of them have fallen. Each round, 1d4 nomads reach the ford. If the
+  lines break, twelve horses run down the avenue: DC 13 Dexterity save or 2d6 bludgeoning damage and prone.
+
+routes:
+  - {name: avenue from the south to the track, width: 3, kinds: [packed_earth], from: T34, to: T20}
+  - {name: caravan track from the west edge to the avenue, width: 2, kinds: [packed_earth], from: A19, to: T18}
+  - {name: caravan track over the ford, width: 2, kinds: [packed_earth, water_shallow], from: V19, to: AT19}
+  - {name: festival ground to the great tent, width: 3, kinds: [packed_earth], from: T11, to: T9}
+
+
+# /// mesh_viewer
+# {"path": "dnd-maps/maps/village_steppe.yaml",
+#  "items": [
+#   {"id": "maps:village_steppe", "name": "Steppe Nomad Camp", "kind": "map", "preview": "dnd-maps/previews/village_steppe_player.png", "description": "Felt, smoke and horses on the open grass; by the first frost nothing will be left but the ring", "uses": {"detail:eagle_hunter": 1, "detail:field_smith": 1, "detail:gnoll": 4, "detail:great_khan": 1, "detail:horn_bowyer": 1, "detail:horse_herder": 1, "detail:horse_line_guard": 1, "detail:hyena": 2, "detail:long_road_trader": 1, "detail:milk_churner": 1, "detail:nomad_chieftain": 1, "detail:sky_shaman": 1, "detail:wagon_driver": 1, "detail:winter_storyteller": 1, "detail:worg": 1, "detail:wrestler": 1, "village:steppe_bowyer": 1, "village:steppe_burial_mound": 1, "village:steppe_cart_train": 3, "village:steppe_cook_camp": 1, "village:steppe_corral": 1, "village:steppe_dairy_tent": 1, "village:steppe_eagle_tower": 3, "village:steppe_felt_tent": 6, "village:steppe_felt_yard": 1, "village:steppe_field_forge": 1, "village:steppe_great_tent": 1, "village:steppe_horse_lines": 2, "village:steppe_saddler": 1, "village:steppe_shaman_tent": 1, "village:steppe_sky_shrine": 1, "village:steppe_small_tent": 8, "village:steppe_tent_wagon": 1, "village:steppe_trade_tent": 1, "village:steppe_wrestling_ring": 1},
+#    "tags": {
+#     "environment": ["grassland", "urban", "water"]}}
+#  ]}
+# ///

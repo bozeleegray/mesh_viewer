@@ -1,5 +1,5 @@
 """Underground art (#40 limestone caves, #41 mine, #42 fungal cavern), used by maps
-with the key `underground: limestone | mine | fungal` (the tone set).
+with the key `underground: limestone | mine | fungal | sewer` (the tone set).
 
 The open space of such a map is every square that is not `rock_wall` inside the
 `deep_rock` area. All of it draws as one complex: walls follow the grid at one-square
@@ -49,6 +49,10 @@ TONES = {
     "fungal": dict(rock=H("#4d4660"), deep=H("#322d42"), light=H("#746b8b"), floor=H("#8d83a3"), hi=H("#aaa0bd"),
                    lo=H("#6b6285"), shade=H("#2a2440"), water=H("#79e0d2"), abyss=H("#1f3f58"), wet=H("#7e8aa0"),
                    stone=[H("#a59cb8"), H("#8b819f"), H("#bdb4cc")]),
+    # city sewers (#2377): sewer.py draws the ground, floors and channels
+    "sewer": dict(rock=H("#4a463e"), deep=H("#332f2a"), light=H("#625c50"), floor=H("#9d9b8c"), hi=H("#a7a596"),
+                  lo=H("#8a8878"), shade=H("#332f2a"), water=H("#7a8a52"), abyss=H("#36462f"), wet=H("#7d7b6c"),
+                  stone=[H("#b9b6a5"), H("#aba896"), H("#c6c3b2")]),
 }
 CAPS = {"teal": (H("#3fb8a8"), H("#b9fff0")), "violet": (H("#9a5fc4"), H("#ecc9ff")),
         "amber": (H("#dc9440"), H("#ffe9b0")), "rose": (H("#cf5b7c"), H("#ffd0dc"))}
@@ -57,6 +61,9 @@ RENDERS = ("deep_rock", "cavern", "dark_water", "wet_rock", "stalagmites", "rock
            "crevasse", "shrine_floor", "mountainside")
 FEATURES = ("column", "rope_drop", "webs", "guano", "rails", "minecart", "timbers", "mine_shaft", "ore_vein", "ore_heap",
             "office", "giant_mushroom", "natural_bridge", "shrine_altar")
+
+
+ROCK = ("deep_rock", "sewer_ground")          # solid ground: the squares that later areas open are the caves or vaults
 
 
 # ------------------------------------------------------------ geometry
@@ -91,7 +98,7 @@ def open_cells(m):
     if getattr(m, "_under_cells", None) is None:
         rock = set()
         for _, cs, sp in m.areas:
-            if sp.get("render") == "deep_rock":
+            if sp.get("render") in ROCK:
                 rock |= cs
         m._under_cells = {c for c in rock if m.kind[c] != "rock_wall"}
     return m._under_cells
@@ -102,6 +109,9 @@ def open_art(m):
     cut up to 0.4 squares into the rock."""
     if getattr(m, "_under_art", None) is None:
         base = _boxes(open_cells(m))
+        if m.d["underground"] == "sewer":          # built vaults: straight walls (#2377)
+            m._under_art = base
+            return base
         g = base.buffer(0.48, resolution=6).buffer(-0.27, resolution=6)
         g = O.fix(_rough(g, rng_for(m.key, "walls"), 0.17).union(base)).buffer(0)
         y1 = max(r for _, cs, sp in m.areas if sp.get("render") == "deep_rock" for _, r in cs) + 1

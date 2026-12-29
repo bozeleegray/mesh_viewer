@@ -1093,7 +1093,7 @@ def legend_items(cv, ctx, sq):
                 cv.circle(x + ((k % 3) - 1) * 0.15 * s, y + (k // 3 - 1) * 0.15 * s, 0.045 * s, fill=1, stroke=0)
         if test:
             out.append((label, draw))
-    add("cavern_rock" in renders, "Cave rock: blocks movement and sight", H("#56525f"))
+    add("cavern_rock" in renders, ctx.m.d.get("rock_legend", "Cave rock: blocks movement and sight"), H("#56525f"))
     add("mesa" in renders, "Cliff: blocks movement; climb only where marked", STRATA[0], rim=STRATA[5])
     add("alp" in renders, "Mountainside and cliffs: blocks movement", H("#a09b93"), rim=WHITE)
     add(any(sp.get("render") == "abyss" for _, _, sp in ctx.m.areas), "Chasm or drop: do not step in", VOID[0], rim=VOID[4])
