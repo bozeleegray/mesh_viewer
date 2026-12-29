@@ -843,6 +843,16 @@ from village.war_goblins import WAR_GOBLINS  # noqa: E402
 
 BUILDINGS.update(WAR_GOBLINS)
 
+# Goblinoid War Camp (#189), batch 4: Siege Workshop (#200), Grog Pit (#201)
+from village.war_industry import WAR_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(WAR_INDUSTRY)
+
+# Goblinoid War Camp (#189), batch 5: Prisoner Cages (#202)
+from village.war_prisoners import WAR_PRISONERS  # noqa: E402
+
+BUILDINGS.update(WAR_PRISONERS)
+
 # Goblinoid War Camp (#189): Fighting Pit (#203), War-God's Shrine (#204), Bone Shaman's Hut (#205)
 from village.war_arena import WAR_ARENA  # noqa: E402
 from village.war_ritual import WAR_RITUAL  # noqa: E402
