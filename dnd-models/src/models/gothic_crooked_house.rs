@@ -6,15 +6,15 @@
 use crate::geom::v;
 use crate::kits::capital::{bed, bookcase, chest, hearth, stool, table};
 use crate::kits::gothic::{
-    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, gate, shut_shutters, shutter, stair,
+    Lean, Roof, Wear, ZF, ZG, bare_tree, boarded, cobweb, dead_ivy, doorway, fence, gate, shut_shutters, shutter,
     stone_skin, storey, timber_skin, wet_plate, window,
 };
+use crate::kits::gothic_props::{boards, closed_stair, lip};
 use crate::kits::mountain::{face_xf, flag_joints};
 use crate::kits::ruin_props::{barrel, wooden_crate};
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, T, bx, cone, cyl, diff, prism, sphere, union};
+use crate::kits::village::{G, bx, cone, cyl, diff, prism, sphere, union};
 use crate::kits::village_props::ladder;
-use crate::kits::village_walls::{floorboards, lip_frame};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -58,17 +58,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     filled(vec![("ground", ground(cfg, rng)), ("first", first), ("second", second), ("roof", lean2.of(&roof))])
 }
 
-/// Locating lip under the floor at z inside the walls r of the floor below, without the solids `keep`.
-fn lip(r: [f64; 4], z: f64, keep: &[Manifold]) -> Manifold {
-    let m = lip_frame(r[1] - r[0], r[3] - r[2], z + 0.5, 3.5, T, 1.6, 0.0);
-    diff(&m.translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0), keep)
-}
-
-/// Boards of the floor at z between the walls r.
-fn boards(cfg: &Cfg, r: [f64; 4], z: f64) -> Manifold {
-    floorboards(r[1] - r[0], r[3] - r[2], z, T, cfg.pick(2.8, 3.6)).translate((r[0] + r[1]) / 2.0, (r[2] + r[3]) / 2.0, 0.0)
-}
-
 fn ground(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let front = [doorway(-8.0, ZF, 11.0, 30.0), window(7.0, 14.0, 6.0, 13.0)];
     let left = window(-6.0, 14.0, 5.4, 13.0);
@@ -107,7 +96,7 @@ fn ground(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(cobweb_table(cfg));
     parts.push(stool(cfg, -13.6, -5.4, ZF, 4.4));
     parts.push(cyl(-2.4, -5.0, ZF - 0.3, 1.5, 3.2, 16)); // stump for a seat
-    parts.push(steps(cfg));
+    parts.push(closed_stair(cfg, [6.2, 12.8], [-8.0, 17.8, 17.8], [ZF, Z1 - 0.6], 11));
     // yard: barrel and crates at the left wall, railing with a gate at the right, tree in the front corner
     parts.push(barrel(cfg, -22.4, 13.0, ZG - 0.2, 2.5, 7.0, false));
     parts.push(wooden_crate(cfg, -22.4, 19.0, ZG - 0.2, 8.0, 4.0));
@@ -133,19 +122,6 @@ fn cobweb_table(cfg: &Cfg) -> Manifold {
         cobweb(cfg, wick, &[v(x + 4.2, y - 2.6, top - 0.2), v(x + 4.4, y, top - 0.2), v(x + 4.2, y + 2.6, top - 0.2)]),
         cobweb(cfg, corner, &[wall(y - 5.0, top + 0.6), wall(y - 2.0, top + 4.0), wall(y + 1.6, top + 5.0), wall(y + 5.0, top + 1.4)]),
     ])
-}
-
-/// Solid stair along the right wall with a cupboard door in its side.
-fn steps(cfg: &Cfg) -> Manifold {
-    let (x0, y0, y1) = (6.2, -8.0, 17.8);
-    let body = stair(x0, 12.8, [y0, ZF], [y1, Z1 - 0.6], 11);
-    let g = cfg.pick(0.2, 0.32);
-    let mut cuts: Vec<Manifold> = [9.2, 11.4, 13.6].map(|y| bx(x0 - 1.0, x0 + 0.35, y - g, y + g, ZF + 0.6, ZF + 14.0)).to_vec();
-    let frame = &bx(x0 - 1.0, x0 + 0.4, 6.6, 16.2, ZF, ZF + 14.6) - &bx(x0 - 2.0, x0 + 1.0, 7.1, 15.7, 0.0, ZF + 14.1);
-    cuts.push(frame);
-    // boards of the stringer in front of it
-    cuts.extend([-4.6, -1.4, 1.8].map(|y| bx(x0 - 1.0, x0 + 0.35, y - g, y + g, ZF, ZF + (y - y0) * 1.2 - 1.6)));
-    union(&[diff(&body, &cuts), sphere(0.75, 14).translate(x0 - 0.1, 14.6, ZF + 7.0)])
 }
 
 fn first(cfg: &Cfg, rng: &mut Rng) -> Manifold {
