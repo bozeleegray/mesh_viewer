@@ -12,8 +12,10 @@ def coast_dock():
     seated on the pins: a straight (exits west and east), a T junction (exits west, east and north)
     and a corner (exits west and south). The deck top stands at the Stone Quay deck height, so the
     modules join the quay as well as each other. The straight has a pole ladder down to the water;
-    coiled rope, crates, a barrel and a lobster pot stand on the decks. Pieces: straight,
-    straight_deck, t_junction, t_deck, corner, corner_deck."""
+    coiled rope, crates, a barrel and a lobster pot stand on the decks. On each deck the shellfish
+    fight back: a crab holds a pelican's bill shut (straight), a lobster stands on its own pot with
+    its claws raised (T), a crab has a cat by the tail (corner). Pieces: straight, straight_deck,
+    t_junction, t_deck, corner, corner_deck."""
     return rustmodel.pieces("coast_dock")
 
 
