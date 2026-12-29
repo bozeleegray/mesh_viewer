@@ -3,7 +3,7 @@
 //! side-fastened robe, head and mane of a foal.
 use crate::bases::base_dims;
 use crate::geom::{basis, v, UP, V3};
-use crate::kits::folk::{at, curve, grip, ground, hoop, interp, mix, shoe, two_bone, Gown, Local};
+use crate::kits::folk::{at, curve, grip, ground, hoop, interp, mix, shoe, two_bone, Disc, Gown, Local};
 use crate::noise::Noise2;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
@@ -176,4 +176,20 @@ pub fn foal_mane(cfg: &Cfg, m: &[V3], back: V3, radii: &[(f64, f64)]) -> Vec<Op>
         add(Cone(*p + back * (r - 0.2), *p + back * (r + 0.45) + UP * 0.35, 0.42, cfg.pick(0.27, 0.48)), 0.08)
     };
     m.iter().enumerate().skip(2).step_by(cfg.choose(1, 2)).map(tuft).collect()
+}
+
+/// Frame drum of radius r, open at the back, with the upright bar it is held by, 0.95 mm behind the middle c of the skin; n: the
+/// way the skin faces.
+pub fn frame_drum(cfg: &Cfg, c: V3, n: V3, r: f64) -> Vec<Op> {
+    let up = UP.perp(n).unit();
+    let mut o = vec![
+        add(Disc(c - n * 1.6, c + n * 0.3, r, 0.2), 0.05),
+        sub(Disc(c - n * 2.4, c - n * 0.35, r - cfg.pick(0.62, 0.75), 0.15), 0.05),
+        add(hoop(c + n * 0.05, n, r - 0.05, cfg.pick(0.33, 0.45)), 0.05),
+        add(hoop(c - n * 1.45, n, r - 0.1, cfg.pick(0.3, 0.42)), 0.05),
+    ];
+    let b = c - n * 0.95;
+    let q = cfg.r_haft(0.45);
+    o.push(add(Cone(b - up * (r - 0.3), b + up * (r - 0.3), q, q), 0.06));
+    o
 }

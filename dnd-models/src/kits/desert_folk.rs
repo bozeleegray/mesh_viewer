@@ -1,10 +1,10 @@
 //! People of the Desert Oasis Town, for Rust figures (Spice Merchant, Dyer, Caravanserai Keeper; no Python original): a
 //! headcloth fitted to any skull, a wide sash with hanging ends, an arm in a wide sleeve round something, stacked bracelets.
-use crate::geom::{linspace, UP, V3};
+use crate::geom::{linspace, rot, UP, V3};
 use crate::kits::folk::{curve, grip, hoop, mix, two_bone, wide_sleeve_on, Gown, Local};
 use crate::kits::rustic::Hold;
 use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Func, Op, Prim, Sphere};
-use crate::Cfg;
+use crate::{union, Cfg};
 use std::f64::consts::TAU;
 
 /// Cloth bound round the head l: an ellipsoid (center, radii) a little larger than the skull, of which the part over a tilted
@@ -120,5 +120,48 @@ pub fn bracelets(cfg: &Cfg, e: V3, w: V3, t: f64, n: usize, r: f64) -> Vec<Op> {
             }
         }
     }
+    o
+}
+
+/// One saddlebag in the frame l (on its bottom, the flap toward -y): half width w, height h.
+pub fn saddlebag(cfg: &Cfg, l: &Local, w: f64, h: f64, open: bool) -> Vec<Op> {
+    let mut o = vec![add(union![0.7; l.cuboid([0.0, 0.0, 0.45 * h], [w, 1.15, 0.45 * h], 0.6), l.ell([0.0, -0.35, 0.36 * h], [0.95 * w, 1.3, 0.38 * h])], 0.08)];
+    let r = cfg.pick(0.3, 0.42);
+    if open {
+        // the mouth gapes: a hollow with a thick rim, the flap thrown back
+        o.push(sub(l.ell([0.0, 0.0, h], [w - 0.5, 0.75, 1.1]), 0.1));
+        let rim: Vec<[f64; 3]> = linspace(0.0, 360.0, 21).map(|a: f64| { let (s, c) = a.to_radians().sin_cos(); [(w - 0.2) * s, -1.0 * c, 0.93 * h + 0.15 * c * c] }).collect();
+        o.push(add(l.tube(&rim, &[r + 0.05]), 0.08));
+        o.push(add(l.cuboid_r([0.0, 1.35, 0.72 * h], [0.85 * w, cfg.pick(0.32, 0.42), 0.32 * h], 0.2, rot(-12.0, 0.0, 0.0)), 0.12));
+    } else {
+        // flap with a bound edge, a strap and a buckle
+        o.push(add(l.cuboid_r([0.0, -1.3, 0.62 * h], [0.88 * w, cfg.pick(0.34, 0.44), 0.3 * h], 0.2, rot(8.0, 0.0, 0.0)), 0.08));
+        let edge = [[-0.88 * w, -1.45, 0.75 * h], [-0.8 * w, -1.62, 0.36 * h], [0.0, -1.68, 0.3 * h], [0.8 * w, -1.62, 0.36 * h], [0.88 * w, -1.45, 0.75 * h]];
+        o.push(add(l.tube(&edge, &[r]), 0.06));
+        o.push(add(l.tube(&[[0.0, -1.35, 0.9 * h], [0.0, -1.72, 0.5 * h], [0.0, -1.62, 0.14 * h]], &[cfg.pick(0.34, 0.46)]), 0.05));
+        o.push(add(hoop(l.p(0.0, -1.85, 0.34 * h), l.dir(0.0, 1.0, 0.1), 0.48, cfg.pick(0.24, 0.36)), 0.05));
+    }
+    // tassels at the lower corners
+    for s in [-1.0, 1.0] {
+        o.push(add(l.cone([s * 0.9 * w, -1.1, 0.42 * h], [s * 0.98 * w, -1.5, 0.12], cfg.pick(0.34, 0.45), cfg.pick(0.5, 0.55)), 0.06));
+    }
+    o
+}
+
+/// Turban wound round a man's head (`folk::face`), the turns crossing over the brow, with a tuft of cloth at the top.
+pub fn turban(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let mut o = vec![add(l.ell([0.0, 0.2, 1.35], [2.15, 2.35, 1.75]), 0.08)];
+    let r = cfg.pick(0.44, 0.58);
+    for (i, (z, k)) in cfg.choose(vec![(0.95, 1.0), (1.5, 1.04), (2.05, 0.98), (2.55, 0.8)], vec![(1.05, 1.0), (1.85, 1.02), (2.5, 0.8)]).into_iter().enumerate() {
+        let tilt = if i % 2 == 0 { 0.34 } else { -0.34 };
+        let turn: Vec<[f64; 3]> = linspace(0.0, TAU, 25)
+            .map(|a| {
+                let (s, c) = a.sin_cos();
+                [2.2 * k * s, 0.2 - 2.4 * k * c, z + tilt * s + 0.14 * c]
+            })
+            .collect();
+        o.push(add(l.tube(&turn, &[r]), 0.07));
+    }
+    o.push(add(l.ell([0.25, 0.3, 3.0], [0.85, 0.8, 0.5]), 0.12));
     o
 }

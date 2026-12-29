@@ -102,10 +102,12 @@ Figures tagged `any` are listed once, at the end.
 | Fur Trader | `fur_trader` | npc | M | assigned |
 | Hide Scraper | `hide_scraper` | npc | M | assigned |
 | Ice Fisher | `ice_fisher` | npc | M | assigned |
+| Ice Shaman | `ice_shaman` | npc | M | assigned |
 | Kayak Hunter | `kayak_hunter` | npc | M | assigned |
 | Longhouse Chief | `longhouse_chief` | npc | M | assigned |
 | Sauna Keeper | `sauna_keeper` | npc | M | assigned |
 | Signal Watcher | `signal_watcher` | npc | M | assigned |
+| Sled Driver | `sled_driver` | npc | M | assigned |
 | Snow-Block Builder | `snow_block_builder` | npc | M | assigned |
 | Trapper | `trapper` | npc | M | assigned |
 | Winter Storyteller | `winter_storyteller` | npc | M | assigned |
@@ -412,6 +414,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
 | Assassin | `assassin` | npc | M | srd |
+| Camel Driver | `camel_driver` | npc | M | assigned |
 | Caravanserai Keeper | `caravanserai_keeper` | npc | M | assigned |
 | Carpet Seller | `carpet_seller` | npc | M | assigned |
 | Dove Keeper | `dove_keeper` | npc | M | assigned |
@@ -1245,6 +1248,7 @@ Figures tagged `any` are listed once, at the end.
 | Mountain Guide | `mountain_guide` | npc | M | assigned |
 | Mountain Hermit | `mountain_hermit` | npc | M | assigned |
 | Skald | `skald` | npc | M | assigned |
+| Sled Driver | `sled_driver` | npc | M | assigned |
 | Smelter Worker | `smelter_worker` | npc | M | assigned |
 | Stonemason | `stonemason` | npc | M | assigned |
 | Terrace Farmer | `terrace_farmer` | npc | M | assigned |
