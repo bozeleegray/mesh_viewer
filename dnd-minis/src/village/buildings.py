@@ -798,10 +798,20 @@ from village.eth_homes import ETH_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_HOMES))
 
-# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505)
+# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505), Temple of Dreams (#1504)
 from village.eth_sacred import ETH_SACRED  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SACRED))
+
+# Ethereal Mist Village (#1496), batch 4: Dreamers' Inn (#1509)
+from village.eth_trade import ETH_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(ETH_TRADE))
+
+# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511)
+from village.eth_crafts import ETH_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(ETH_CRAFTS))
 
 # Ethereal Mist Village (#1496), batch 2: Wayfinder Beacon (#1503)
 from village.eth_spires import ETH_SPIRES  # noqa: E402
