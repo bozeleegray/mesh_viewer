@@ -95,6 +95,7 @@ pub mod infernal;
 pub mod insect;
 pub mod isle;
 pub mod isle_house;
+pub mod isle_yard;
 pub mod japan;
 pub mod jungle;
 pub mod jungle_beasts;
