@@ -122,8 +122,14 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Couatl | `couatl` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
+| Empyrean | `empyrean` | monster | L | assigned |
+| Empyrean Iota | `empyrean_iota` | monster | M | assigned |
 | Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Gibbering Mouther | `gibbering_mouther` | monster | M | srd |
+| Githyanki Dracomancer | `githyanki_dracomancer` | monster | M | assigned |
+| Githyanki Knight | `githyanki_knight` | monster | M | assigned |
+| Githzerai Psion | `githzerai_psion` | monster | M | assigned |
+| Githzerai Zerth | `githzerai_zerth` | monster | M | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
@@ -385,6 +391,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
 | Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
@@ -831,6 +838,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
@@ -997,6 +1005,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
@@ -1745,6 +1754,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
 | Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
+| Giant Crocodile | `giant_crocodile` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -1836,6 +1846,8 @@ Figures tagged `any` are listed once, at the end.
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
+| Empyrean | `empyrean` | monster | L | assigned |
+| Empyrean Iota | `empyrean_iota` | monster | M | assigned |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
@@ -2393,6 +2405,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
+| Giant Crocodile | `giant_crocodile` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Octopus | `giant_octopus` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
