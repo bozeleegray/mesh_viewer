@@ -471,6 +471,7 @@ HP = {
     "panotti": "Myth",
     "bonnacon": "Myth",
     "myrmecoleon": "Myth",
+    "yale": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
