@@ -192,8 +192,9 @@ fn halfling(o: &mut Vec<Op>, b: &Local, cfg: &Cfg) {
         let eye = v(0.85 * s, -1.85, 0.5);
         o.push(add(f.sphere(eye, 0.62), 0.05));
         o.push(sub(f.sphere(eye + v(-0.12, -0.5, 0.25), cfg.pick(0.26, 0.33)), 0.03));
-        let lift = if s > 0.0 { 0.35 } else { 0.0 };
-        o.push(add(f.cone(v(0.4 * s, -2.0, 1.2 + lift), v(1.35 * s, -1.65, 1.25 + lift), 0.3, 0.3), 0.06));
+        // the raised brow lies further back, where the forehead curves away
+        let (lift, back) = if s > 0.0 { (0.35, 0.35) } else { (0.0, 0.05) };
+        o.push(add(f.cone(v(0.4 * s, back - 2.0, 1.2 + lift), v(1.35 * s, back - 1.6, 1.25 + lift), 0.3, 0.3), 0.06));
         o.push(add(f.ball(v(2.3 * s, 0.0, 0.0), v(0.55, 0.7, 0.85)), 0.1));
     }
     let w = cfg.pick(0.2, 0.28);
