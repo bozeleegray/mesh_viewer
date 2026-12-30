@@ -29,6 +29,8 @@ pub mod claws;
 pub mod coast;
 pub mod cog;
 pub mod cog_house;
+pub mod cog_rail;
+pub mod cog_works;
 pub mod common;
 pub mod courtly;
 pub mod cult;
