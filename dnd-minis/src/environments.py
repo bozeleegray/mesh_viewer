@@ -225,6 +225,7 @@ ENVIRONMENTS = {
     "sciapod": ("assigned", ["desert", "grassland"]),
     "vegetable_lamb": ("assigned", ["grassland", "hills"]),
     "blemmyes": ("assigned", ["desert", "grassland", "urban"]),
+    "panotti": ("assigned", ["coast", "grassland", "urban"]),
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
     "myrmecoleon": ("assigned", ["desert", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
