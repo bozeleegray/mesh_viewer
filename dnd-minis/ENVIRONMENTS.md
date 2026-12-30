@@ -494,6 +494,10 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Young Blue Dragon | `young_blue_dragon` | monster | L | srd |
 | Young Bronze Dragon | `young_bronze_dragon` | monster | L | srd |
+| Yuan-ti Abomination | `yuan_ti_abomination` | monster | L | assigned |
+| Yuan-ti Malison (Type 1) | `yuan_ti_malison_1` | monster | M | assigned |
+| Yuan-ti Malison (Type 2) | `yuan_ti_malison_2` | monster | M | assigned |
+| Yuan-ti Malison (Type 3) | `yuan_ti_malison_3` | monster | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
 | Bath Attendant | `bath_attendant` | npc | M | assigned |
 | Camel Driver | `camel_driver` | npc | M | assigned |
@@ -884,6 +888,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Dorotabo | `dorotabo` | monster | M | repo |
+| Draft Horse | `draft_horse` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
 | Elephant | `elephant` | monster | L | assigned |
 | Elk | `elk` | monster | L | srd |
@@ -962,10 +967,12 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pony | `pony` | monster | M | assigned |
 | Puca | `puca` | monster | L | repo |
 | Qilin | `qilin` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
+| Riding Horse | `riding_horse` | monster | L | assigned |
 | Roc | `roc` | monster | L | srd |
 | Saci | `saci` | monster | S | repo |
 | Sagari | `sagari` | monster | M | repo |
@@ -1017,6 +1024,9 @@ Figures tagged `any` are listed once, at the end.
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Wagon Driver | `wagon_driver` | npc | M | assigned |
+| Warrior Commander | `warrior_commander` | npc | M | assigned |
+| Warrior Infantry | `warrior_infantry` | npc | M | assigned |
+| Warrior Veteran | `warrior_veteran` | npc | M | assigned |
 | Wrestler | `wrestler` | npc | M | assigned |
 
 ## hills
@@ -1066,6 +1076,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Draft Horse | `draft_horse` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
 | Ettin | `ettin` | monster | L | srd |
@@ -1139,11 +1150,13 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pony | `pony` | monster | M | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Raven | `raven` | monster | S | srd |
+| Riding Horse | `riding_horse` | monster | L | assigned |
 | Roc | `roc` | monster | L | srd |
 | Satyr | `satyr` | monster | M | srd |
 | Satyr Revelmaster | `satyr_revelmaster` | monster | M | variant |
@@ -1178,6 +1191,9 @@ Figures tagged `any` are listed once, at the end.
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
+| Warrior Commander | `warrior_commander` | npc | M | assigned |
+| Warrior Infantry | `warrior_infantry` | npc | M | assigned |
+| Warrior Veteran | `warrior_veteran` | npc | M | assigned |
 
 ## jungle
 
@@ -1280,6 +1296,10 @@ Figures tagged `any` are listed once, at the end.
 | Weretiger | `weretiger` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Yara-ma-yha-who | `yara_ma_yha_who` | monster | S | assigned |
+| Yuan-ti Abomination | `yuan_ti_abomination` | monster | L | assigned |
+| Yuan-ti Malison (Type 1) | `yuan_ti_malison_1` | monster | M | assigned |
+| Yuan-ti Malison (Type 2) | `yuan_ti_malison_2` | monster | M | assigned |
+| Yuan-ti Malison (Type 3) | `yuan_ti_malison_3` | monster | M | assigned |
 | Zombie | `zombie` | monster | M | srd |
 | Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Assassin | `assassin` | npc | M | srd |
@@ -1549,6 +1569,7 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Giant Shark | `giant_shark` | monster | L | assigned |
+| Giant Squid | `giant_squid` | monster | H | assigned |
 | Killer Whale | `killer_whale` | monster | L | srd |
 
 ## plane-of-air
@@ -1664,6 +1685,7 @@ Figures tagged `any` are listed once, at the end.
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Dracolich | `dracolich` | monster | H | assigned |
 | Drider | `drider` | monster | L | srd |
 | Elemental Cultist | `elemental_cultist` | monster | M | assigned |
 | Ettin | `ettin` | monster | L | srd |
@@ -1753,6 +1775,10 @@ Figures tagged `any` are listed once, at the end.
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Wererat | `wererat` | monster | M | srd |
 | Winged Kobold | `winged_kobold` | monster | S | variant |
+| Yuan-ti Abomination | `yuan_ti_abomination` | monster | L | assigned |
+| Yuan-ti Malison (Type 1) | `yuan_ti_malison_1` | monster | M | assigned |
+| Yuan-ti Malison (Type 2) | `yuan_ti_malison_2` | monster | M | assigned |
+| Yuan-ti Malison (Type 3) | `yuan_ti_malison_3` | monster | M | assigned |
 | Knight | `knight` | npc | M | assigned |
 
 ## sewer
@@ -1806,6 +1832,7 @@ Figures tagged `any` are listed once, at the end.
 | Death Cultist | `death_cultist` | monster | M | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Dracolich | `dracolich` | monster | H | assigned |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
 | Ghast | `ghast` | monster | M | srd |
@@ -2030,6 +2057,10 @@ Figures tagged `any` are listed once, at the end.
 | Ubagabi | `ubagabi` | monster | S | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Water Weird | `water_weird` | monster | L | repo |
+| Yuan-ti Abomination | `yuan_ti_abomination` | monster | L | assigned |
+| Yuan-ti Malison (Type 1) | `yuan_ti_malison_1` | monster | M | assigned |
+| Yuan-ti Malison (Type 2) | `yuan_ti_malison_2` | monster | M | assigned |
+| Yuan-ti Malison (Type 3) | `yuan_ti_malison_3` | monster | M | assigned |
 | Altar Priestess | `altar_priestess` | npc | M | assigned |
 | Bishop | `bishop` | npc | M | assigned |
 | Moon Priestess | `moon_priestess` | npc | M | assigned |
@@ -2063,6 +2094,7 @@ Figures tagged `any` are listed once, at the end.
 | Death Knight Aspirant | `death_knight_aspirant` | monster | M | repo |
 | Death Tyrant | `death_tyrant` | monster | L | repo |
 | Demilich | `demilich` | monster | S | repo |
+| Dracolich | `dracolich` | monster | H | assigned |
 | Draugr | `draugr` | monster | M | repo |
 | Flameskull | `flameskull` | monster | S | repo |
 | Flaming Skeleton | `flaming_skeleton` | monster | M | repo |
@@ -2298,6 +2330,7 @@ Figures tagged `any` are listed once, at the end.
 | Death Cultist | `death_cultist` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
+| Draft Horse | `draft_horse` | monster | L | assigned |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Fiend Cultist | `fiend_cultist` | monster | M | assigned |
 | Fire Giant | `fire_giant` | monster | L | srd |
@@ -2372,11 +2405,13 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
 | Poltergeist | `poltergeist` | monster | M | assigned |
+| Pony | `pony` | monster | M | assigned |
 | Priest Acolyte | `priest_acolyte` | monster | M | srd |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
+| Riding Horse | `riding_horse` | monster | L | assigned |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
 | Sarimanok | `sarimanok` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
@@ -2553,6 +2588,9 @@ Figures tagged `any` are listed once, at the end.
 | Village Elder | `village_elder` | npc | M | assigned |
 | Village Priestess | `priestess` | npc | M | assigned |
 | Vizier | `vizier` | npc | M | assigned |
+| Warrior Commander | `warrior_commander` | npc | M | assigned |
+| Warrior Infantry | `warrior_infantry` | npc | M | assigned |
+| Warrior Veteran | `warrior_veteran` | npc | M | assigned |
 | Water Carrier | `water_carrier` | npc | M | assigned |
 | Weaver | `weaver` | npc | M | assigned |
 
@@ -2597,6 +2635,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Seahorse | `giant_seahorse` | monster | L | srd |
 | Giant Shark | `giant_shark` | monster | L | assigned |
+| Giant Squid | `giant_squid` | monster | H | assigned |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
