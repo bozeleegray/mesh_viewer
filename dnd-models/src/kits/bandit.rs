@@ -595,3 +595,26 @@ pub fn dagger(cfg: &Cfg, l: &Local, blade: f64) -> Vec<Op> {
     }
     o
 }
+
+/// Bandolier from the left shoulder to the right hip with five daggers in it, over a shirt.
+pub fn bandolier(cfg: &Cfg, j: &Joints) -> Vec<Op> {
+    let c = Local(j.chest, j.rc, j.s);
+    let line = [[3.1, -1.1, 2.5], [1.6, -2.3, 1.2], [0.0, -2.6, -0.4], [-1.5, -2.35, -2.2], [-2.7, -1.5, -3.8]];
+    let mut o = Vec::new();
+    for w in [-0.45, 0.0, 0.45] {
+        let q: Vec<[f64; 3]> = line.iter().map(|p| [p[0] + 0.65 * w, p[1], p[2] - 0.75 * w]).collect();
+        o.push(add(c.tube(&q, &[cfg.pick(0.4, 0.5)]), 0.1));
+    }
+    for t in [0.65, 1.35, 2.0, 2.65, 3.3f64] {
+        let (k, f) = (t as usize, t.fract());
+        let p: [f64; 3] = std::array::from_fn(|i| line[k][i] + (line[k + 1][i] - line[k][i]) * f);
+        let out = v(0.45 * p[0], -1.0, 0.0).unit();
+        // hilt up, blade down in its sheath
+        let m = basis(v(-0.45, 0.0, -1.0).perp(out), out);
+        let q = c.p(p[0], p[1], p[2]) + c.r * (out * 0.55);
+        let l = Local(q, c.r * m, 0.72);
+        o.extend(dagger(cfg, &l, 0.0));
+        o.push(add(l.cone([0.0, -0.1, 0.2], [0.0, -0.1, 2.4], 0.62, cfg.pick(0.4, 0.6)), 0.06));
+    }
+    o
+}

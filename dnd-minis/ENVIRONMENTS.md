@@ -24,6 +24,9 @@ Figures tagged `any` are listed once, at the end.
 | Goristro | `goristro` | monster | L | repo |
 | Hezrou | `hezrou` | monster | L | srd |
 | Lamia | `lamia` | monster | L | srd |
+| Larva | `larva` | monster | M | assigned |
+| Manes | `manes` | monster | S | assigned |
+| Manes Vaporspawn | `manes_vaporspawn` | monster | M | assigned |
 | Marilith | `marilith` | monster | L | srd |
 | Mezzoloth | `mezzoloth` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
@@ -34,6 +37,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Shadow Demon | `shadow_demon` | monster | M | assigned |
 | Swarm of Dretches | `swarm_of_dretches` | monster | L | assigned |
+| Swarm of Larvae | `swarm_of_larvae` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 | Vrock | `vrock` | monster | L | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
@@ -67,6 +71,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -208,6 +213,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -218,6 +226,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Spore Servant | `myconid_spore_servant` | monster | M | assigned |
 | Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
@@ -290,6 +299,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hunter Shark | `hunter_shark` | monster | L | assigned |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
@@ -299,6 +309,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kraken | `kraken` | monster | L | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -342,6 +355,8 @@ Figures tagged `any` are listed once, at the end.
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Net Mender | `net_mender` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
@@ -420,6 +435,7 @@ Figures tagged `any` are listed once, at the end.
 | Gynosphinx | `gynosphinx` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
@@ -525,6 +541,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
@@ -541,6 +558,8 @@ Figures tagged `any` are listed once, at the end.
 | Owlbear | `owlbear` | monster | L | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pixie | `pixie` | monster | T | assigned |
+| Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
@@ -661,6 +680,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -672,6 +692,7 @@ Figures tagged `any` are listed once, at the end.
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -698,6 +719,8 @@ Figures tagged `any` are listed once, at the end.
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
+| Lizardfolk Geomancer | `lizardfolk_geomancer` | monster | M | assigned |
+| Lizardfolk Sovereign | `lizardfolk_sovereign` | monster | M | assigned |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -717,6 +740,8 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pixie | `pixie` | monster | T | assigned |
+| Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raiju | `raiju` | monster | M | repo |
@@ -877,6 +902,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
@@ -884,6 +910,7 @@ Figures tagged `any` are listed once, at the end.
 | Grendel | `grendel` | monster | L | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -1054,6 +1081,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -1062,6 +1090,7 @@ Figures tagged `any` are listed once, at the end.
 | Grindylow | `grindylow` | monster | S | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -1366,6 +1395,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hihi | `hihi` | monster | M | repo |
 | Hill Giant | `hill_giant` | monster | L | srd |
@@ -1486,6 +1516,7 @@ Figures tagged `any` are listed once, at the end.
 | Horned Devil | `horned_devil` | monster | L | srd |
 | Ice Devil | `ice_devil` | monster | L | srd |
 | Imp | `imp` | monster | S | srd |
+| Larva | `larva` | monster | M | assigned |
 | Lemure | `lemure` | monster | M | srd |
 | Mezzoloth | `mezzoloth` | monster | M | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
@@ -1494,6 +1525,7 @@ Figures tagged `any` are listed once, at the end.
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Spined Devil | `spined_devil` | monster | S | assigned |
+| Swarm of Larvae | `swarm_of_larvae` | monster | L | assigned |
 | Swarm of Lemures | `swarm_of_lemures` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 
@@ -1585,6 +1617,7 @@ Figures tagged `any` are listed once, at the end.
 | Amphisbaena | `amphisbaena` | monster | M | repo |
 | Androsphinx | `androsphinx` | monster | L | srd |
 | Animated Armor | `animated_armor` | monster | M | srd |
+| Archmage | `archmage` | monster | M | assigned |
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -1654,6 +1687,7 @@ Figures tagged `any` are listed once, at the end.
 | Kyokotsu | `kyokotsu` | monster | M | repo |
 | Lich | `lich` | monster | M | srd |
 | Lizard | `lizard` | monster | S | assigned |
+| Mage Apprentice | `mage_apprentice` | monster | M | assigned |
 | Mimic | `mimic` | monster | M | srd |
 | Mokumokuren | `mokumokuren` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
@@ -1843,6 +1877,8 @@ Figures tagged `any` are listed once, at the end.
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
+| Lizardfolk Geomancer | `lizardfolk_geomancer` | monster | M | assigned |
+| Lizardfolk Sovereign | `lizardfolk_sovereign` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
 | Mud Mephit | `mud_mephit` | monster | S | repo |
@@ -2086,6 +2122,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
@@ -2103,6 +2140,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
@@ -2111,6 +2151,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Spore Servant | `myconid_spore_servant` | monster | M | assigned |
 | Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
@@ -2178,6 +2219,7 @@ Figures tagged `any` are listed once, at the end.
 | Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
+| Archmage | `archmage` | monster | M | assigned |
 | Aswang | `aswang` | monster | M | assigned |
 | Bake-danuki | `bake_danuki` | monster | M | repo |
 | Bakeneko | `bakeneko` | monster | S | repo |
@@ -2235,6 +2277,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Kamikiri | `kamikiri` | monster | S | repo |
@@ -2255,6 +2298,7 @@ Figures tagged `any` are listed once, at the end.
 | Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
 | Lizard | `lizard` | monster | S | assigned |
+| Mage Apprentice | `mage_apprentice` | monster | M | assigned |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -2402,6 +2446,11 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Ore Crusher | `ore_crusher` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
+| Performer | `performer` | npc | M | assigned |
+| Performer Legend | `performer_legend` | npc | M | assigned |
+| Performer Maestro | `performer_maestro` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Pit Warden | `pit_warden` | npc | M | assigned |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
@@ -2509,6 +2558,9 @@ Figures tagged `any` are listed once, at the end.
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
@@ -2559,6 +2611,8 @@ Figures tagged `any` are listed once, at the end.
 | Wulver | `wulver` | monster | M | repo |
 | Ferryman | `ferryman` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Toll Collector | `toll_collector` | npc | M | assigned |
 

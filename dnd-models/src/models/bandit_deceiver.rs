@@ -1,7 +1,7 @@
 //! Bandit Deceiver (#1046), Medium, 25 mm base: a robber who works with flashes and phantoms. A burst of light at the tip of the wand
 //! draws every eye, a smiling mask on a stick does the talking, and behind the back a ghostly hand makes off with your purse.
 use crate::geom::{basis, rot, v, M3, UP, V3};
-use crate::kits::bandit::{dagger, hood_ops};
+use crate::kits::bandit::{bandolier, dagger, hood_ops};
 use crate::kits::courtly::Sheet;
 use crate::kits::folk::{at, curve, face, grip, shoe, Gown, Local, Mouth, H};
 use crate::kits::legends::floor;
@@ -93,24 +93,7 @@ fn cape(cfg: &Cfg, j: &Joints) -> Vec<Op> {
 
 /// Five daggers in a bandolier; the sixth one pins a coin of the last customer to the pavement.
 fn daggers(cfg: &Cfg, j: &Joints) -> Vec<Op> {
-    let c = Local(j.chest, j.rc, S);
-    let line = [[3.1, -1.1, 2.5], [1.6, -2.3, 1.2], [0.0, -2.6, -0.4], [-1.5, -2.35, -2.2], [-2.7, -1.5, -3.8]];
-    let mut o = Vec::new();
-    for w in [-0.45, 0.0, 0.45] {
-        let q: Vec<[f64; 3]> = line.iter().map(|p| [p[0] + 0.65 * w, p[1], p[2] - 0.75 * w]).collect();
-        o.push(add(c.tube(&q, &[cfg.pick(0.4, 0.5)]), 0.1));
-    }
-    for t in [0.65, 1.35, 2.0, 2.65, 3.3f64] {
-        let (k, f) = (t as usize, t.fract());
-        let p: [f64; 3] = std::array::from_fn(|i| line[k][i] + (line[k + 1][i] - line[k][i]) * f);
-        let out = v(0.45 * p[0], -1.0, 0.0).unit();
-        // hilt up, blade down in its sheath
-        let m = basis(v(-0.45, 0.0, -1.0).perp(out), out);
-        let q = c.p(p[0], p[1], p[2]) + c.r * (out * 0.55);
-        let l = Local(q, c.r * m, 0.72);
-        o.extend(dagger(cfg, &l, 0.0));
-        o.push(add(l.cone([0.0, -0.1, 0.2], [0.0, -0.1, 2.4], 0.62, cfg.pick(0.4, 0.6)), 0.06));
-    }
+    let mut o = bandolier(cfg, j);
     let (p, d) = (at(-5.6, -7.2, 0.9), v(0.18, 0.12, 1.0).unit());
     let l = Local(p + d * 2.6, basis(-d, v(0.5, -1.0, 0.0)), 1.0);
     o.extend(dagger(cfg, &l, 3.4));

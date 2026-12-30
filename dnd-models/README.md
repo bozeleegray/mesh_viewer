@@ -131,12 +131,18 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) scenery round a dragon of the mountains or the ice: heaps of coins, crown, goblet, shield, charred beams, fire, a piece of wall, plates of lava or ice, snow, footprints, firs, icicles, banks of cloud | `kits::dragon_peaks` (Adult and Ancient Red, Silver and White Dragon) |
 | (Rust only) soil and water on a base, uneven hide, fur over a body, feathers or scales in rows, fins along a back, toes with claws, fingers with suckers, tree trunk, grass and reeds, horse's head, eye, a small person and a hat for scenes with a large creature | `kits::legends`: `soil`, `water`, `floor`, `hide`, `fur`, `shingles`, `fins`, `toes`, `suckers`, `trunk`, `blades`, `horse_head`, `eye`, `person`, `hat` (creatures of #174) |
 | (Rust only) rays of light on a ring, a bare body, neck, torc, fangs, bands on limbs, rabbit, butterfly; a flintlock and a dagger as lists of parts | `kits::animal_lord` (the three animal lords); `kits::bandit`: `pistol_op`, `dagger` |
+| (Rust only) boards of a stage or a deck, a dressed body, a coat open in front, boots, ruff, epaulet, plume, bicorne, a hat full of coins, a rose, a parrot, a bent sheet, a chest | `kits::troupe` (the three performers of #1069, Pirate, Pirate Admiral); `kits::bandit::bandolier`: five daggers (Bandit Deceiver, Pirate) |
+| (Rust only) a pixie: body, dress of petals, butterfly wings, head with a wreath, faerie dust, a star | `kits::pixie` (Pixie, Pixie Wonderbringer) |
 | (Rust only) robe, hem, belt, sleeve, cape, breastplate, pauldron, wavy pact blade, candle, sigil, wild hair, fire | `kits::cult` (the six cultists of #1052) |
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |
 | (Rust only) demonic gnoll: digitigrade body with fur, hyena's head, mane, tail, loincloth, chain of vertebrae | `kits::hyena` (Gnoll Pack Lord, Fang of Yeenoghu, Demoniac) |
 | (Rust only) plate armor by the scale of the body: cuirass, tassets, arm, leg; straight sword, slung longbow, arrow | `kits::harness` (Hobgoblin Captain and Warlord, Questing Knight) |
 | (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole` (Githyanki, Githzerai, Empyrean) |
+| (Rust only) bloated head with sunken eyes and ragged teeth, clawed hand, limb with dead skin, sores | `kits::manes`: `head`, `hand`, `limb`, `sores` (Manes, Manes Vaporspawn) |
+| (Rust only) body, limbs, fins, head and crest, harness of a kuo-toa in any stance (`Stance`), a hand round a haft or spread over something, scallop shell, wet rock, driftwood shaft | `kits::kuo_toa` (Kuo-toa, Whip, Monitor, Archpriest) |
+| body of the Lizardfolk in any stance (`Stance`, `Figure`): limbs, tail, regional scales, crest, clawed grip for either hand, loincloth, necklace | `kits::lizardfolk` (Lizardfolk, Geomancer, Sovereign) |
+| (Rust only) ringed maggot along a line, its human head, a frame that looks a given way | `kits::larva`: `body`, `head`, `facing` (Larva, Swarm of Larvae) |
 | `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |

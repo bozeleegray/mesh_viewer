@@ -130,6 +130,13 @@ HP = {
     "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
     "kuo_toa": None,  # no SRD stat block
+    "kuo_toa_whip": "HP 45",  # Monster Manual 2024
+    "kuo_toa_monitor": "HP 65",  # Monster Manual 2024
+    "kuo_toa_archpriest": "HP 105",  # Monster Manual 2024
+    "larva": "HP 9",  # Monster Manual 2024
+    "swarm_of_larvae": "HP 22",  # Monster Manual 2024
+    "lizardfolk_geomancer": "HP 33",  # Monster Manual 2024
+    "lizardfolk_sovereign": "HP 78",  # Monster Manual 2024
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
     "death_knight_aspirant": None,  # no SRD stat block
@@ -139,6 +146,11 @@ HP = {
     "satyr_revelmaster": None,  # no SRD stat block
     "centaur_warden": None,  # no SRD stat block
     "shojo": "Folklore",
+    "mage_apprentice": "HP 49",  # Monster Manual 2024
+    "archmage": "HP 170",  # SRD 5.2
+    "manes": "HP 9",  # Monster Manual 2024
+    "manes_vaporspawn": "HP 19",  # Monster Manual 2024
+    "myconid_spore_servant": "HP 37",  # Monster Manual 2024
     "dretch": "HP 18",
     "nure_onna": "Folklore",
     "bearded_devil": "HP 52",
@@ -471,6 +483,13 @@ HP = {
     "stone_giant": "HP 126",  # SRD 5.2
     "storm_giant": "HP 230",  # SRD 5.2
     "pirate_captain": "HP 84",  # SRD 5.2
+    "performer": "HP 27",  # Monster Manual 2024
+    "performer_maestro": "HP 110",  # Monster Manual 2024
+    "performer_legend": "HP 162",  # Monster Manual 2024
+    "pirate": "HP 33",  # SRD 5.2
+    "pirate_admiral": "HP 182",  # Monster Manual 2024
+    "pixie": "HP 9",  # Monster Manual 2024
+    "pixie_wonderbringer": "HP 60",  # Monster Manual 2024
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "behir": "HP 168",
@@ -563,6 +582,7 @@ HP = {
     "knight": "HP 52",
     "berserker": "HP 67",
     "berserker_commander": "HP 136",  # Monster Manual 2024
+    "goblin_hexer": "HP 45",  # Monster Manual 2024
     "bandit_deceiver": "HP 130",  # Monster Manual 2024
     "bandit_crime_lord": "HP 169",  # Monster Manual 2024
     "pteranodon": "HP 13",
@@ -726,6 +746,7 @@ HP = {
     "spider": "HP 1",
     "blood_hawk": "HP 7",
     "giant_eagle": "HP 26",
+    "hawk": "HP 1",
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
     "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
