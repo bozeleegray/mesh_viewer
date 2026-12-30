@@ -873,6 +873,16 @@ from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
 
+# Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
+from village.reef_homes import REEF_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(REEF_HOMES))
+
+# Sunken Reef Town (#1561), batch 5: Whalebone Gate (#1574), Reef Wall Segments (#1575), Watch Spire (#1576)
+from village.reef_defense import REEF_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_DEFENSE))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
