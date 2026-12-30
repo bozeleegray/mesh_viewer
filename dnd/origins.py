@@ -45,6 +45,7 @@ ORIGINS = {
     "Catoblepas": ("greek, roman", "catoblepas gorgon"),  # the bull with the deadly breath: Aelian; Pliny
     "Leucrocotta": ("greek, roman", "leucrotta"),         # Pliny: it imitates the human voice
     "Sciapod": ("greek, roman", "sciapod"),               # Pliny: the one-legged people who shade themselves
+    "Panotti": ("roman", "panotti"),                      # Pliny: the all-ears people of the northern islands
     "Bonnacon": ("greek, roman", "bonnacon"),            # Pliny's bonasus; the medieval bestiaries
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
