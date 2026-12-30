@@ -6,6 +6,7 @@ use crate::kits::dragon_heads::Color;
 use crate::kits::folk::{boulder, curve, Local};
 use crate::kits::great_dragon::{ancient_pose, build as dragon, hoard, on_tower, up, TOWER};
 use crate::kits::legends::blades;
+use crate::kits::litter::lantern;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Cuboid, Func, Op};
@@ -112,6 +113,8 @@ fn ground(cfg: &Cfg) -> Vec<Op> {
     for (i, (x, y, r)) in [(9.4, -9.6, 1.9), (-13.4, 1.4, 1.6), (-10.6, 8.6, 1.9), (-13.2, 5.4, 1.1), (12.6, -7.4, 1.0), (-3.6, -15.4, 1.0)].into_iter().enumerate() {
         o.push(add(boulder(up(x, y, 0.5), v(1.2 * r, r, 0.95 * r), rot(0.0, 12.0, 51.0 * i as f64), 10520 + i as u64), 0.1));
     }
+    // a miner's lantern, dropped beside the rails
+    o.extend(lantern(cfg, up(-1.4, -11.2, 1.6), -90.0));
     // pickaxe: its point has gone into the big boulder, the handle stands off to the front
     let (a, d) = (up(9.2, -8.7, 2.6), v(0.25, -0.75, 0.62).unit());
     let e = a + d * 5.2;

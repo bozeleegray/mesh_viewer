@@ -3,10 +3,10 @@
 use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::dragon_heads::Color;
-use crate::kits::folk::{book, boulder, curve, Local};
+use crate::kits::folk::{book, boulder, curve, hoop, round, Local};
 use crate::kits::great_dragon::{adult_pose, build as dragon, crown, hoard, up, REST};
 use crate::kits::legends::blades;
-use crate::sdf::{add, sub, Ellipsoid, Op, Sphere};
+use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Sphere};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::TAU;
 
@@ -88,6 +88,24 @@ fn flower(cfg: &Cfg, foot: V3, lean: V3, h: f64) -> Vec<Op> {
     o
 }
 
+/// Sheaf of wheat standing at c, tied round the middle.
+fn sheaf(cfg: &Cfg, c: V3) -> Vec<Op> {
+    let mut o = vec![add(Cone(c, c + v(0.0, 0.0, 5.6), 1.0, 0.85), 0.1)];
+    let n = cfg.choose(12, 8);
+    for (i, a) in round(n, 0.2).enumerate() {
+        let d = v(a.cos(), a.sin(), 0.0);
+        let z = 6.6 + 0.7 * (2.3 * i as f64).sin();
+        let line = [c + d * 1.5, c + d * 0.95 + v(0.0, 0.0, 3.2), c + d * 1.75 + v(0.0, 0.0, z)];
+        o.push(add(curve(&line, &[cfg.r_haft(0.42)]), 0.08));
+        // the ear nods outward
+        let e = line[2];
+        o.push(add(Cone(e, e + d * 0.6 + v(0.0, 0.0, 1.3), 0.62, cfg.r_feature(0.35)), 0.06));
+    }
+    o.push(add(hoop(c + v(0.0, 0.0, 3.1), v(0.0, 0.0, 1.0), 1.3, 0.36), 0.08));
+    o.push(add(Sphere(c + v(0.3, -1.6, 3.1), 0.55), 0.1));
+    o
+}
+
 /// Meadow: books, grass, flowers and two stones.
 fn meadow(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
@@ -100,6 +118,7 @@ fn meadow(cfg: &Cfg) -> Vec<Op> {
     for (x, y, lean, h) in [(-12.6, 5.6, v(-0.8, -0.6, 0.0), 6.4), (-10.4, 8.8, v(0.5, 0.6, 0.0), 7.6), (-14.4, 7.4, v(-0.9, 0.5, 0.0), 5.4), (-15.0, 1.8, v(-0.6, -0.6, 0.0), 4.6)] {
         o.extend(flower(cfg, up(x, y, 0.0), lean, h));
     }
+    o.extend(sheaf(cfg, up(-14.2, -2.8, -0.2)));
     for (i, (x, y, r)) in [(-7.0, 14.2, 1.7), (13.0, 0.4, 1.3)].into_iter().enumerate() {
         o.push(add(boulder(up(x, y, 0.4), v(1.2 * r, r, 0.9 * r), rot(0.0, 8.0, 40.0 * i as f64), 10400 + i as u64), 0.1));
     }

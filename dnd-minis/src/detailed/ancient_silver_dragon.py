@@ -9,8 +9,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 figures use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon fills it to the rim and grows
 upward.
 
-Base: banks of cloud between lower peaks with firs; before the crag a sword driven into a rock with a wreath on
-its hilt, and a shield leaning on it.
+Base: banks of cloud between lower peaks with firs, the head of a statue in a laurel wreath looking out of them;
+before the crag a sword driven into a rock with a wreath on its hilt, and a shield leaning on it.
 
 Engraved HP 468 (SRD 5.2 Ancient Silver Dragon).
 
@@ -24,7 +24,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["crag", "firs", "sword", "wreath", "shield", "lances"],
+        "gear": ["crag", "firs", "sword", "wreath", "shield", "lances", "statue head"],
         "armor": "none",
         "features": ["head frill", "chin frill", "open mouth", "scales", "wings", "claws", "tail", "spines", "torn wings", "clouds"],
         "pose": "perched on a crag"}
@@ -50,7 +50,7 @@ def measure_height(m):
 #     "damage": ["cold", "slashing"],
 #     "environment": ["mountain", "urban"],
 #     "features": ["chin frill", "claws", "clouds", "head frill", "open mouth", "scales", "spines", "tail", "torn wings", "wings"],
-#     "gear": ["crag", "firs", "lances", "shield", "sword", "wreath"],
+#     "gear": ["crag", "firs", "lances", "shield", "statue head", "sword", "wreath"],
 #     "immunity": ["cold"],
 #     "pose": ["perched on a crag"],
 #     "race": ["ancient silver dragon"],

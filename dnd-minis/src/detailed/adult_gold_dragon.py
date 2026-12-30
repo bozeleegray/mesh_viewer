@@ -7,8 +7,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 (`kits::dragon_heads`, `kits::dragon`, `kits::true_dragon`). Huge figures use the 50 mm base, as the Purple Worm
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
-Base: meadow with two heaps of coins, a crown, a goblet, a string of pearls, a stack of three books, flowers and
-grass.
+Base: meadow with two heaps of coins, a crown, a goblet, a string of pearls, a stack of three books, a sheaf of
+wheat, flowers and grass.
 
 Engraved HP 243 (SRD 5.2 Adult Gold Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["chest", "coins", "crown", "goblet", "pearls", "books"],
+        "gear": ["chest", "coins", "crown", "goblet", "pearls", "books", "sheaf of wheat"],
         "armor": "none",
         "features": ["whiskers", "swept horns", "frills", "open mouth", "scales", "wings", "claws", "tail", "spines", "flowers", "grass"],
         "pose": "standing, one forefoot on a chest"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["fire", "force", "slashing"],
 #     "environment": ["forest", "grassland"],
 #     "features": ["claws", "flowers", "frills", "grass", "open mouth", "scales", "spines", "swept horns", "tail", "whiskers", "wings"],
-#     "gear": ["books", "chest", "coins", "crown", "goblet", "pearls"],
+#     "gear": ["books", "chest", "coins", "crown", "goblet", "pearls", "sheaf of wheat"],
 #     "immunity": ["fire"],
 #     "pose": ["standing, one forefoot on a chest"],
 #     "race": ["adult gold dragon"],

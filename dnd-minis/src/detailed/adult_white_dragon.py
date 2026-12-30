@@ -8,7 +8,7 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: drifted snow and clusters of ice crystals; the warrior's skull, fingers and sword stick out of the block,
-which has icicles; the skull, tusks, ribs and a bone of a mammoth; a round shield.
+which has icicles; the skull, tusks, ribs and a bone of a mammoth; a round shield and a cask.
 
 Engraved HP 200 (SRD 5.2 Adult White Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["ice block", "skull", "sword", "mammoth skeleton", "shield", "ice crystals"],
+        "gear": ["ice block", "skull", "sword", "mammoth skeleton", "shield", "ice crystals", "cask"],
         "armor": "none",
         "features": ["crest frill", "beaked snout", "open mouth", "scales", "wings", "claws", "tail", "spines", "snow", "icicles"],
         "pose": "standing, one forefoot on a block of ice"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["bludgeoning", "cold", "piercing", "slashing"],
 #     "environment": ["arctic"],
 #     "features": ["beaked snout", "claws", "crest frill", "icicles", "open mouth", "scales", "snow", "spines", "tail", "wings"],
-#     "gear": ["ice block", "ice crystals", "mammoth skeleton", "shield", "skull", "sword"],
+#     "gear": ["cask", "ice block", "ice crystals", "mammoth skeleton", "shield", "skull", "sword"],
 #     "immunity": ["cold"],
 #     "pose": ["standing, one forefoot on a block of ice"],
 #     "race": ["adult white dragon"],

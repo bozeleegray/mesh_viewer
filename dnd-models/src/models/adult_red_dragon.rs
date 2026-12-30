@@ -2,6 +2,7 @@
 //! a castle it has taken: a forefoot on a fallen merlon, roof beams still burning behind it, the plunder already in a heap.
 use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
+use crate::kits::bones::plain_skull;
 use crate::kits::dragon_heads::Color;
 use crate::kits::dragon_peaks::{burnt_beam, coin, crown, fire, goblet, hoard, masonry, round_shield};
 use crate::kits::great_dragon::{adult_pose, build as dragon, up};
@@ -56,6 +57,8 @@ fn plunder(cfg: &Cfg) -> Vec<Op> {
     }
     o.extend(helm_ops(cfg, up(-4.6, -16.6, 1.3), 28.0, -14.0, 24.0));
     o.extend(round_shield(cfg, up(-11.8, -13.2, 1.0), v(-0.3, -0.45, 0.85), 2.4));
+    // what is left of the guard, beside his spear
+    o.extend(plain_skull(cfg, up(-13.8, -3.0, 1.0), rot(-12.0, 8.0, -85.0), 0.58, None));
     // spear of a guard, broken
     let r = cfg.r_haft(0.42);
     let (a, b): (V3, V3) = (up(-15.4, -8.8, 0.7), up(-12.0, -5.2, 0.7));
