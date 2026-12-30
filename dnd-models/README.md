@@ -137,6 +137,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) demonic gnoll: digitigrade body with fur, hyena's head, mane, tail, loincloth, chain of vertebrae | `kits::hyena` (Gnoll Pack Lord, Fang of Yeenoghu, Demoniac) |
 | (Rust only) plate armor by the scale of the body: cuirass, tassets, arm, leg; straight sword, slung longbow, arrow | `kits::harness` (Hobgoblin Captain and Warlord, Questing Knight) |
 | (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole` (Githyanki, Githzerai, Empyrean) |
+| (Rust only) bloated head with sunken eyes and ragged teeth, clawed hand, limb with dead skin, sores | `kits::manes`: `head`, `hand`, `limb`, `sores` (Manes, Manes Vaporspawn) |
 | `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
