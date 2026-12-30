@@ -479,6 +479,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
+| Sciapod | `sciapod` | monster | M | assigned |
 | Scorpion | `scorpion` | monster | S | srd |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
@@ -996,6 +997,7 @@ Figures tagged `any` are listed once, at the end.
 | Sagari | `sagari` | monster | M | repo |
 | Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
 | Scarecrow | `scarecrow` | monster | M | repo |
+| Sciapod | `sciapod` | monster | M | assigned |
 | Scorpion | `scorpion` | monster | S | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Sluagh | `sluagh` | monster | M | repo |
