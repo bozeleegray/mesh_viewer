@@ -713,6 +713,7 @@ HP = {
     "giant_shark": "HP 126",  # SRD 5.1; 92 in SRD 5.2
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
+    "giant_constrictor_snake": "HP 60",
     "sphinx_of_wonder": "HP 24",
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",

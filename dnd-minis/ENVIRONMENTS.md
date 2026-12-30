@@ -614,6 +614,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Badger | `giant_badger` | monster | M | srd |
 | Giant Bat | `giant_bat` | monster | M | srd |
 | Giant Boar | `giant_boar` | monster | L | assigned |
+| Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Elk | `giant_elk` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
@@ -1118,6 +1119,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
+| Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -1553,6 +1555,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Ape | `giant_ape` | monster | L | assigned |
 | Giant Centipede | `giant_centipede` | monster | M | srd |
+| Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
@@ -1741,6 +1744,7 @@ Figures tagged `any` are listed once, at the end.
 | Ghost | `ghost` | monster | M | srd |
 | Ghoul | `ghoul` | monster | M | srd |
 | Giant Axe Beak | `giant_axe_beak` | monster | L | variant |
+| Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
@@ -2387,6 +2391,7 @@ Figures tagged `any` are listed once, at the end.
 | Frog | `frog` | monster | S | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
+| Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Frog | `giant_frog` | monster | M | srd |
 | Giant Octopus | `giant_octopus` | monster | L | srd |
