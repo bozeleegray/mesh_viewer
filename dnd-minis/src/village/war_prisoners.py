@@ -2,7 +2,9 @@
 
 `war_prison_cages` - Prisoner Cages (#202, 2x1): a row of three pole cages, the left one with its door open, the middle one
                      under a hide with a captive in it, the right one with a skeleton; a round cage on a chain from the arm
-                     of a gibbet; the jailer's stool, whip and keys. One piece: `base`.
+                     of a gibbet; the jailer's stool, whip and keys. The goblin jailer has its head stuck between
+                     the bars of the middle cage; the captive holds his soup out of its reach and has it by
+                     the nose (#2652). One piece: `base`.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel
