@@ -234,6 +234,7 @@ ENVIRONMENTS = {
     "giant_vulture": ("assigned", ["desert", "grassland", "hills"]),
     "blood_hawk": ("assigned", ["arctic", "coast", "forest", "grassland", "hills", "mountain"]),
     "giant_eagle": ("assigned", ["coast", "forest", "grassland", "hills", "mountain"]),
+    "hawk": ("assigned", ["arctic", "coast", "desert", "forest", "grassland", "hills", "mountain", "urban"]),
     "mule": ("assigned", ["grassland", "hills", "mountain", "urban"]),
     "camel": ("assigned", ["desert", "urban"]),
     "crab": ("assigned", ["coast", "water"]),
