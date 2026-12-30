@@ -122,8 +122,14 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Couatl | `couatl` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
+| Empyrean | `empyrean` | monster | L | assigned |
+| Empyrean Iota | `empyrean_iota` | monster | M | assigned |
 | Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Gibbering Mouther | `gibbering_mouther` | monster | M | srd |
+| Githyanki Dracomancer | `githyanki_dracomancer` | monster | M | assigned |
+| Githyanki Knight | `githyanki_knight` | monster | M | assigned |
+| Githzerai Psion | `githzerai_psion` | monster | M | assigned |
+| Githzerai Zerth | `githzerai_zerth` | monster | M | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
@@ -1832,6 +1838,8 @@ Figures tagged `any` are listed once, at the end.
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Cultist | `cultist` | monster | M | srd |
 | Deva | `deva` | monster | M | srd |
+| Empyrean | `empyrean` | monster | L | assigned |
+| Empyrean Iota | `empyrean_iota` | monster | M | assigned |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
 | Ghast Gravecaller | `ghast_gravecaller` | monster | M | variant |
