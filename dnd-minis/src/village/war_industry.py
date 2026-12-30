@@ -2,7 +2,8 @@
 
 `war_siege_yard` - Siege Workshop (#200, 3x3): open yard with a part-built catapult (three wheels on, the fourth leaning
                    on the frame, its throwing arm on a hoist of poles), a battering ram on rollers, a beam on sawhorses
-                   with a saw in it, timber, rope coils and a pyramid of stone shot. One piece: `base`.
+                   with a saw in it, timber, rope coils and a pyramid of stone shot. A goblin with wings of hide sits in
+                   the spoon, its mate has its fingers in its ears. One piece: `base`.
 `war_brew_pit`   - Grog Pit (#201, 2x2): open drinking den round a fermenting vat with a ladder, a plank bar with casks
                    behind it, log benches and a gambling hide with dice and coins. A toad in a goblin's helmet has won them all and
                    turns a die over with its tongue; the goblin has only a cask on two straps left to wear. Pieces: `base`,
@@ -13,6 +14,10 @@ from detailkit import rustmodel
 
 
 def siege_yard():
+    """Siege Workshop (3x3): a muddy yard with a part-built catapult, a battering ram on rollers, a beam on sawhorses, timber,
+    rope and stone shot. The camp has found its first pilot: a goblin in cap and goggles sits in the spoon of the throwing
+    arm with wings of hide strapped to its arms, and begins to have doubts. Its mate stands beside the hoist with its eyes
+    shut and its fingers in its ears. Pieces: base (one print; solid scenery)."""
     return rustmodel.pieces("war_siege_yard")
 
 
