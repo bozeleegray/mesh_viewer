@@ -853,10 +853,15 @@ from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
-# Clockwork Artificer Town (#1603), batch 1: Tinker's House (#1604)
+# Clockwork Artificer Town (#1603), batch 1: Tinker's House (#1604), Stacked Flats (#1605), Inventor's Manor (#1606)
 from village.cog_homes import COG_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(COG_HOMES))
+
+# Clockwork Artificer Town, batch 2: Great Clock Hall (#1607), Artificers' Academy (#1608), Orrery Observatory (#1609)
+from village.cog_civic import COG_CIVIC  # noqa: E402
+
+BUILDINGS.update(filled(COG_CIVIC))
 
 # Feywild Court (#1582), batch 1: Teapot House (#1584), Bellflower Cottage (#1583), Acorn Row (#1585)
 from village.fey_homes import FEY_HOMES  # noqa: E402
