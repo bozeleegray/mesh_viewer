@@ -7,7 +7,8 @@ and kits::war_yard (dnd-models).
                       brazier. Pieces: `base`, and `roof`, a pyramid of canvas with a dagged valance and a pennant.
 `war_tent_row`      - Barracks Tent Row (#197, 3x1): three matching ridge tents, numbered by strokes on their roofs, with two
                       beds and a pack on the floor of each, a drainage ditch with planks over it, tent pegs, a row of shields,
-                      a stack of weapons and the standard of the company. Pieces: `base`, `tent_left`, `tent_middle` and
+                      a stack of weapons and the standard of the company. A bear sleeps in the third tent with a goblin
+                      in its arms; the other goblin sits outside. Pieces: `base`, `tent_left`, `tent_middle` and
                       `tent_right`, which lift off.
 `war_training_yard` - Training Yard (#198, 3x2), solid scenery: two archery butts behind a firing line, an obstacle beam over
                       stakes, two pell posts, three straw soldiers, a weapon rack, and the drill-master's platform with a war
@@ -22,6 +23,11 @@ def command_tent():
 
 
 def tent_row():
+    """Barracks Tent Row (3x1): three matching ridge tents in line, with beds, packs, a drainage ditch, shields, a stack of
+    weapons and the standard of the company. A bear has gone to bed in the third tent. It snores on its back with its feet
+    out of the door and hugs one of the two goblins who live there, who stretches a hand out for help. The other one sits
+    outside on its pack in a nightcap and a blanket. FDM builds have fewer and thicker fingers and toes.
+    Pieces: base, tent_left, tent_middle, tent_right (they lift off)."""
     return rustmodel.pieces("war_tent_row")
 
 
