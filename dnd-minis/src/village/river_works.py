@@ -1,5 +1,7 @@
 """River Trading Post (#1518), batch 6: works, on the set kit `kits::river` in dnd-models/.
 
+  river_sawmill  River Sawmill (#1535, 3x2): saw floor on a log crib with a water wheel as a separate piece, a sash saw, a
+                 half-cut log on its carriage and a log ramp out of the river; room for a 25 mm base beyond the log.
   river_crane  Treadwheel Crane (#1536, 2x2): wharf on a log crib with a walking wheel that takes a 25 mm base, and a
                jib that turns as a separate piece, with a pig in its cargo net.
   river_fish_weir  Fish Weir (#1537, 2x2): woven fences in a V across the side channel with a trap basket at the point, a
@@ -15,17 +17,24 @@ def crane():
     return rustmodel.pieces("river_crane")
 
 
+def sawmill():
+    """River Sawmill (#1535), 3x2. Pieces: mill (with river and ramp), wheel, roof."""
+    return rustmodel.pieces("river_sawmill")
+
+
 def fish_weir():
     """Fish Weir (#1537), 2x2. Pieces: weir (with river, bank and hut), roof."""
     return rustmodel.pieces("river_fish_weir")
 
 
 RIVER_WORKS = {
+    "river_sawmill": ("River Sawmill", (3, 2), sawmill),
     "river_crane": ("Treadwheel Crane", (2, 2), crane),
     "river_fish_weir": ("Fish Weir", (2, 2), fish_weir),
 }
 
 crane.open_view = (("jib",),)
+sawmill.open_view = (("roof",), ("roof", "wheel"))
 fish_weir.open_view = (("roof",),)
 
 
@@ -37,6 +46,10 @@ fish_weir.open_view = (("roof",),)
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}},
 #   {"id": "village:river_fish_weir", "name": "Fish Weir", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "fish_weir",
+#    "tags": {
+#     "environment": ["grassland", "water"],
+#     "set": ["river"]}},
+#   {"id": "village:river_sawmill", "name": "River Sawmill", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "sawmill",
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}}
