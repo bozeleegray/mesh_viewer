@@ -145,6 +145,7 @@ pub mod seahorse;
 pub mod serpent;
 pub mod sewer;
 pub mod shade;
+pub mod sheep;
 pub mod skeleton;
 pub mod skirmisher;
 pub mod skin;
