@@ -6,7 +6,12 @@
                        open plank shed (back and right walls, three posts) holding a dog sled with a
                        lashed bundle; harness pegs on the shed's back wall carry harness loops and
                        traces. The shed roof is a flat-bottomed lean-to slab under a snow blanket that
-                       lifts off locating pins on the posts and wall corners. Pieces: base, shed_roof.
+                       lifts off locating pins on the posts and wall corners. The dogs have the day off,
+                       because the musher has crept into the second kennel, where it is warm: only his legs
+                       stick out, one booted, one bare (#2525). A pup licks the bare sole, the lead dog sits in
+                       front with the missing boot in its jaws, the neighbor in the first kennel cannot sleep
+                       for the snoring, and one dog is curled up on the furs of the sled.
+                       Pieces: base, shed_roof.
   arctic_smokehouse    Smokehouse (#198, 2x1): a small round-log hut (courses interleaved at the
                        corners) with a low door and an open plank door leaf; inside a hearth under two
                        smoking poles hung with split fish and meat haunches. A stacked firewood pile
