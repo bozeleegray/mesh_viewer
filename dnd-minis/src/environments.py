@@ -220,6 +220,7 @@ ENVIRONMENTS = {
     "deer": ("assigned", ["forest", "grassland"]),
     "badger": ("assigned", ["forest", "grassland", "hills"]),
     "catoblepas": ("assigned", ["swamp", "grassland"]),
+    "leucrotta": ("assigned", ["desert", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),

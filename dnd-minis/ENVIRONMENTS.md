@@ -460,6 +460,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
+| Leucrotta | `leucrotta` | monster | L | assigned |
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
 | Magmin | `magmin` | monster | S | srd |
@@ -962,6 +963,7 @@ Figures tagged `any` are listed once, at the end.
 | Kudan | `kudan` | monster | M | repo |
 | Lamia | `lamia` | monster | L | srd |
 | Leprechaun | `leprechaun` | monster | S | repo |
+| Leucrotta | `leucrotta` | monster | L | assigned |
 | Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
@@ -1149,6 +1151,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
 | Leprechaun | `leprechaun` | monster | S | repo |
+| Leucrotta | `leucrotta` | monster | L | assigned |
 | Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
