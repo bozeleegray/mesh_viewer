@@ -88,6 +88,8 @@ fn shop(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let inner = Round { x: 0.0, y: CY, prof: body.prof.iter().map(|q| [q[0], q[1] - 3.0]).collect() };
     cuts.push(brain_column(cfg, &inner, FZ, 34.0, 0.35, 78));
     cuts.push(cyl(0.0, CY, 33.0, MOUTH, ZT - 32.0, cfg.seg(128)));
+    // the grooves go into the wall's own base too, which fills the floor
+    cuts.extend(circle(cfg));
     let shell = diff(&grown, &cuts);
     let floor = diff(&cyl(0.0, CY, 0.5, 17.0, FZ - 0.5, cfg.seg(96)), &circle(cfg));
     let fit = &union(&[potion(cfg, rng), union(&wares(cfg, &inner, rng))]) ^ &body.solid(cfg, -1.4, FZ - 0.4, ZT - 5.0);

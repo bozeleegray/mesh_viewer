@@ -118,6 +118,31 @@ pub fn column(cfg: &Cfg, body: &Round, z0: f64, z1: f64, swell: impl Fn(f64, f64
     warped_column(r, z0, z1, nz, nt).translate(body.x, body.y, 0.0)
 }
 
+/// Radius of a rounded rectangle with the half sizes `half` in the direction `ang` (0 = front, 90 = +X); n: how square it is.
+pub fn squarish(half: [f64; 2], n: f64, ang: f64) -> f64 {
+    let (s, c) = ang.to_radians().sin_cos();
+    ((s / half[0]).abs().powf(n) + (c / half[1]).abs().powf(n)).powf(-1.0 / n)
+}
+
+/// Point and outward normal on an upright wall round `mid` with that outline.
+pub fn on_squarish(mid: [f64; 2], half: [f64; 2], n: f64, ang: f64, z: f64) -> (V3, V3) {
+    let [x, y] = polar(0.0, 0.0, squarish(half, n, ang), ang);
+    let slope = |q: f64, h: f64| (q / h).abs().powf(n - 1.0) * q.signum() / h;
+    (v(mid[0] + x, mid[1] + y, z), v(slope(x, half[0]), slope(y, half[1]), 0.0).unit())
+}
+
+/// Body of brain coral with that outline between two heights; lumps up to `amp` deep.
+pub fn squarish_column(cfg: &Cfg, mid: [f64; 2], half: [f64; 2], n: f64, z: [f64; 2], amp: f64, seed: u64) -> Manifold {
+    let r = half[0].max(half[1]);
+    let lumps = Noise3::new(7.0, seed + 5);
+    let swell = |a: f64, z: f64| {
+        let q = squarish(half, n, a);
+        let [x, y] = polar(0.0, 0.0, q, a);
+        q - r - amp * (0.5 + lumps.at(v(x, y, z)).clamp(-0.5, 0.5))
+    };
+    column(cfg, &Round { x: mid[0], y: mid[1], prof: vec![[z[0], r], [z[1], r]] }, z[0], z[1], swell, 0.4, seed)
+}
+
 /// Head of brain coral of radius r round p.
 pub fn brain_ball(cfg: &Cfg, p: V3, r: f64, seed: u64) -> Manifold {
     let prof = linspace(-0.98, 0.98, 25).map(|t| [r * t, r * (1.0 - t * t).sqrt()]).collect();
@@ -384,6 +409,27 @@ pub fn oyster(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, ang: f64, open: bool) -
     union(&out).translate(0.0, 0.0, -0.3 * h - 0.15).rotate(0.0, 0.0, ang).translate(x, y, z)
 }
 
+/// Eel of radius r along the points, from the tip of its tail to its open mouth.
+pub fn eel(cfg: &Cfg, pts: &[V3], r: f64) -> Manifold {
+    let s = cfg.seg(18);
+    let n = pts.len() - 1;
+    let tip = cfg.pick(0.45, 0.6);
+    let rs: Vec<f64> = (0..=n).map(|i| (r * (0.35 + 1.3 * i as f64 / n as f64).min(1.0)).max(tip)).collect();
+    let end = pts[n];
+    let d = (end - pts[n - 1]).unit();
+    let m = facing(d);
+    let (side, up) = (m.0[0], m.0[1]);
+    let mut out = vec![chain(pts, &rs, s), at(&sphere(1.15 * r, s), end)];
+    // jaws
+    for (k, l) in [(0.55, 1.9), (-0.6, 1.6)] {
+        out.push(chain(&[end + up * (0.3 * k * r), end + (d * l + up * k) * r], &[0.8 * r, (0.42 * r).max(tip)], s));
+    }
+    for k in [-1.0, 1.0] {
+        out.push(at(&sphere((0.28 * r).max(cfg.pick(0.35, 0.5)), 12), end + side * (0.85 * k * r) + (up * 0.6 + d * 0.5) * r));
+    }
+    union(&out)
+}
+
 /// Conch of the length l, its point toward -X and its mouth toward +X and up; the origin is its middle.
 pub fn conch(cfg: &Cfg, l: f64) -> Manifold {
     let s = cfg.seg(24);
@@ -413,6 +459,34 @@ pub fn pearl_lamp(cfg: &Cfg, p: V3, n: V3) -> Manifold {
         cup,
         at(&sphere(1.65, cfg.seg(28)), c + UP * 1.6),
     ])
+}
+
+/// Net in the plane y between two posts, with a head rope and a foot rope of driftwood; the posts stand at the ends of `x`.
+pub fn net_panel(cfg: &Cfg, x: [f64; 2], y: f64, z: [f64; 2], foot: f64) -> Manifold {
+    let s = cfg.seg(20);
+    let r = cfg.pick(0.5, 0.65);
+    let mut out = Vec::new();
+    for q in x {
+        out.push(chain(&[v(q, y, foot), v(q + 0.25, y, 0.5 * z[1]), v(q, y, z[1] + 1.6)], &[1.4, 1.25, 1.1], s));
+        out.push(at(&sphere(1.5, s), v(q, y, z[1] + 2.0)));
+    }
+    for q in z {
+        out.push(chain(&[v(x[0] - 0.8, y, q), v(0.5 * (x[0] + x[1]), y, q + 0.25), v(x[1] + 0.8, y, q)], &[1.0], s));
+    }
+    // two sets of strands at 50 degrees
+    let (sn, c) = 50f64.to_radians().sin_cos();
+    let (mx, mz) = (0.5 * (x[0] + x[1]), 0.5 * (z[0] + z[1]));
+    let half = (x[1] - x[0]) + (z[1] - z[0]);
+    let n = (half / 4.0).ceil() as i32;
+    let mut strands = Vec::new();
+    for k in -n..=n {
+        for d in [v(c, 0.0, sn), v(-c, 0.0, sn)] {
+            let m = v(mx + 4.0 * f64::from(k), y, mz);
+            strands.push(chain(&[m - d * half, m + d * half], &[r], 12));
+        }
+    }
+    out.push(&union(&strands) ^ &bx(x[0], x[1], y - 2.0, y + 2.0, z[0], z[1]));
+    union(&out)
 }
 
 /// Trident from its butt a to the point of its middle tine b; `side`: direction in which the three tines lie side by side.
@@ -679,6 +753,9 @@ mod tests {
                 ("open oyster", oyster(cfg, 0.0, 0.0, 0.0, 2.0, 0.0, true), [-2.7, -2.7, -0.4], [2.7, 4.4, 4.8]),
                 ("trident", trident(cfg, o, v(0.0, 0.0, 30.0), v(1.0, 0.0, 0.0)), [-3.5, -1.7, -1.5], [3.5, 1.7, 30.7]),
                 ("vent", vent(cfg, &Round { x: 0.0, y: 0.0, prof: vec![[1.0, 7.0], [20.0, 4.0]] }, 20.0, [1.8, 6.0], 3, rng), [-8.2, -8.2, 0.99], [8.2, 8.2, 21.8]),
+                ("eel", eel(cfg, &[o, v(1.5, 0.0, 4.0), v(-1.0, 0.0, 8.0), v(0.0, -2.0, 12.0)], 1.0), [-2.6, -5.0, -0.7], [2.9, 1.7, 14.8]),
+                ("net", net_panel(cfg, [-7.0, 7.0], 0.0, [6.0, 28.0], 0.0), [-9.0, -1.6, -1.5], [9.0, 1.6, 31.6]),
+                ("squarish", squarish_column(cfg, [0.0, 0.0], [20.0, 12.0], 5.0, [1.0, 12.0], 1.0, 4), [-20.01, -12.01, 0.99], [20.01, 12.01, 12.01]),
                 ("conch", conch(cfg, 9.0), [-4.8, -2.5, -2.5], [5.0, 2.5, 3.2]),
                 ("lamp", pearl_lamp(cfg, o, front), [-1.8, -4.5, -1.2], [1.8, 1.6, 6.3]),
             ];
