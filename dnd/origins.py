@@ -46,6 +46,7 @@ ORIGINS = {
     "Leucrocotta": ("greek, roman", "leucrotta"),         # Pliny: it imitates the human voice
     "Sciapod": ("greek, roman", "sciapod"),               # Pliny: the one-legged people who shade themselves
     "Bonnacon": ("greek, roman", "bonnacon"),            # Pliny's bonasus; the medieval bestiaries
+    "Myrmecoleon": ("greek", "myrmecoleon"),             # the Greek Physiologus; the medieval bestiaries
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),

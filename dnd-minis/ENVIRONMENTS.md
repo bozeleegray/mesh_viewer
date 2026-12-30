@@ -471,6 +471,7 @@ Figures tagged `any` are listed once, at the end.
 | Mimic | `mimic` | monster | M | srd |
 | Mummy | `mummy` | monster | M | srd |
 | Mummy Lord | `mummy_lord` | monster | M | srd |
+| Myrmecoleon | `myrmecoleon` | monster | L | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Pazuzu | `pazuzu` | monster | M | repo |
@@ -974,6 +975,7 @@ Figures tagged `any` are listed once, at the end.
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
 | Mule | `mule` | monster | M | assigned |
+| Myrmecoleon | `myrmecoleon` | monster | L | assigned |
 | Nandi bear | `nandi_bear` | monster | L | assigned |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
@@ -1165,6 +1167,7 @@ Figures tagged `any` are listed once, at the end.
 | Mastiff | `mastiff` | monster | M | srd |
 | Mimi | `mimi` | monster | M | assigned |
 | Mule | `mule` | monster | M | assigned |
+| Myrmecoleon | `myrmecoleon` | monster | L | assigned |
 | Nandi bear | `nandi_bear` | monster | L | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
