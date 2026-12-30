@@ -2,7 +2,8 @@
 Shared parts: kits::gothic, kits::gothic_outskirts (dnd-models).
 
 `gothic_covered_bridge` - 3x2 squares, two prints:
-    base - dark stream with rocks, reeds and a drowned hand; stone abutments with ramps; planked deck 8 mm up with a
+    base - dark stream with rocks and reeds, and somebody drowned in it: in front one hand has closed on the line of an
+           angler, whose terrier holds on to the coat tail, behind the bridge the other hand scratches a cat; stone abutments with ramps; planked deck 8 mm up with a
            broken plank; boarded side walls with gaps to look in through; a lantern at each end. The passage is 26 mm
            wide and 30.5 mm high at the least.
     roof - sagging slates with gaps and a patch of boards; lifts off.
