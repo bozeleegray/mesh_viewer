@@ -557,6 +557,12 @@ HP = {
     "knight": "HP 52",
     "berserker": "HP 67",
     "berserker_commander": "HP 136",  # Monster Manual 2024
+    "gnoll_pack_lord": "HP 49",  # Monster Manual 2024
+    "gnoll_fang_of_yeenoghu": "HP 71",  # Monster Manual 2024
+    "gnoll_demoniac": "HP 135",  # Monster Manual 2024
+    "goblin_hexer": "HP 45",  # Monster Manual 2024
+    "hobgoblin_captain": "HP 58",  # SRD 5.2
+    "hobgoblin_warlord": "HP 112",  # Monster Manual 2024
     "bandit_deceiver": "HP 130",  # Monster Manual 2024
     "bandit_crime_lord": "HP 169",  # Monster Manual 2024
     "pteranodon": "HP 13",

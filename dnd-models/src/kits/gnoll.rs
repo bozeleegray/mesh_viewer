@@ -1,7 +1,7 @@
-//! Parts of the lean clawed humanoids (gnoll, wererat, werewolf): ropy arms, a raised claw and a gripping one.
-use crate::geom::{frame, v, M3, V3};
+//! Parts of the lean clawed humanoids (gnoll, wererat, werewolf): ropy arms, a raised claw and a gripping one; the ears and teeth of a hyena.
+use crate::geom::{basis, frame, linspace, rot, v, M3, V3};
 use crate::kits::bandit;
-use crate::sdf::{add, rod, Cone, Ellipsoid, Op, Sphere};
+use crate::sdf::{add, rod, sub, Cone, Ellipsoid, Op, Prim, Sphere};
 use crate::Cfg;
 
 /// Long, lean, ropy arm (the bugbear's muscle layout, scaled by s).
@@ -131,4 +131,132 @@ pub fn grip_hand(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, thumb_end: f64) -
     let tgt = (t2 - t1).unit();
     claws.push(add(Cone(t2, t2 + tgt * 0.4 - (t2 - c - w * (t2 - c).dot(w)).unit() * 0.15, cfg.r_feature(0.27), cfg.tip(0.12)), 0.05));
     (ops, claws)
+}
+
+/// Large, rounded, upright hyena ear from its root b0 toward tip, the bowl opening toward n_hint:
+/// a thin cupped blade with a round top (broadest above the middle), a rolled rim, a thickened base
+/// folding into the skull, an inner ridge (antihelix) and a tragus at the root of the bowl. Added
+/// after the fur pass so the rim stays crisp.
+pub fn hyena_ear_ops(cfg: &Cfg, b0: V3, tip: V3, n_hint: V3, s: f64) -> Vec<Op> {
+    let e = (tip - b0).unit();
+    let ll = (tip - b0).len();
+    let n = n_hint.perp(e);
+    let sd = n.cross(e);
+    let mm = M3([sd, n, e]);
+    let t = cfg.pick(0.68, 1.15);
+    let c = b0 + e * 0.52 * ll;
+    let (wo, ho) = (0.44 * ll * s, 0.52 * ll);
+    let dp = 0.3 * wo;
+    let cup = EarCup { c, m: mm, wo, ho, dp, t };
+    // base
+    let mut ops = vec![
+        add(Ellipsoid(b0 + e * 0.08 * ll - n * (dp + 0.1), v(0.62 * s, 0.38 * s, 0.3 * ll), mm), 0.3),
+        add(cup.clone(), 0.25),
+    ];
+    let loc = |x: f64, z: f64, off: f64| c + mm * v(x, cup.mid(x, z) + off, z);
+    if !cfg.fdm {
+        // hair lines fanning up the back of the ear from its root
+        for a in [-48.0_f64, -24.0, 0.0, 24.0, 48.0].into_iter().map(f64::to_radians).collect::<Vec<_>>() {
+            let (q0, q1) = ([-0.15 * a.sin() * wo, -0.55 * ho], [0.78 * a.sin() * wo, -0.55 * ho + 1.3 * ho * a.cos() * 0.95]);
+            let pts = linspace(0.0, 1.0, 5)
+                .map(|k| loc(q0[0] + (q1[0] - q0[0]) * k, q0[1] + (q1[1] - q0[1]) * k, -t / 2.0))
+                .collect::<Vec<_>>();
+            for (p0, p1) in pts.windows(2).map(|w| (w[0], w[1])) {
+                ops.push(sub(Cone(p0, p1, 0.07, 0.07), 0.03));
+            }
+        }
+    }
+    // inner ridge
+    ops.push(add(
+        Ellipsoid(b0 + e * 0.38 * ll - n * dp * 0.55 - sd * 0.12 * ll, v(0.24, 0.22, 0.3 * ll) * s, basis(e + sd * 0.25, n)),
+        0.1,
+    ));
+    ops.push(add(Sphere(b0 + e * 0.2 * ll - n * dp * 0.4 + sd * 0.25 * ll, 0.3 * s), 0.1)); // tragus
+    ops
+}
+
+/// Thin cupped ear blade of thickness t in an elliptical outline (half width wo, half height ho): a flat middle whose side
+/// edges curl forward. Concave toward the frame's second column; c: center of the outline; m: columns (across, bowl opening, up
+/// the ear); dp: depth of the bowl.
+#[derive(Clone)]
+struct EarCup {
+    c: V3,
+    m: M3,
+    wo: f64,
+    ho: f64,
+    dp: f64,
+    t: f64,
+}
+
+impl EarCup {
+    /// Local y of the middle of the blade.
+    fn mid(&self, x: f64, z: f64) -> f64 {
+        -self.dp * (1.0 - (x / self.wo).powi(4)) * (1.0 - 0.3 * (z / self.ho).powi(2))
+    }
+}
+
+impl Prim for EarCup {
+    fn bbox(&self) -> (V3, V3) {
+        let r = V3::splat(self.wo.max(self.ho) + self.t + self.dp);
+        (self.c - r, self.c + r)
+    }
+    fn at(&self, p: V3) -> f64 {
+        let V3([x, y, z]) = self.m.inv(p - self.c);
+        let (u, w) = (x / self.wo, z / self.ho);
+        let (cu, cw) = (1.0 - u.powi(4), 1.0 - 0.3 * w * w);
+        let (gx, gz) = (4.0 * self.dp * u.powi(3) * cw / self.wo, 0.6 * self.dp * cu * w / self.ho);
+        let face = (y - self.mid(x, z)).abs() / (1.0 + gx * gx + gz * gz).sqrt();
+        let rim = (u.hypot(w) - 1.0) * self.wo.min(self.ho) + self.t / 2.0;
+        face.max(0.0).hypot(rim.max(0.0)) + face.max(rim).min(0.0) - self.t / 2.0
+    }
+}
+
+/// Robust, blunt bone-crusher teeth over the slender ones of `canine::head_ops` (same roots, for a muzzle mass factor of 1.2), and a
+/// thick tongue. hc, h_r, s, jo: center, turn, scale and open jaw of that head.
+pub fn teeth(cfg: &Cfg, hc: V3, h_r: M3, s: f64, jo: f64) -> Vec<Op> {
+    let hp = |q: V3| hc + h_r * q * s;
+    let mut ops = Vec::new();
+    let jp = |q: V3| hp(v(0.0, -1.0, -0.9) + rot(jo, 0.0, 0.0) * (q - v(0.0, -1.0, -0.9)));
+    let mh = 1.2;
+    for sx in [-1.0, 1.0] {
+        ops.push(add(
+            Cone(hp(v(sx * 0.56 * mh, -4.15, -0.9)), hp(v(sx * 0.5 * mh, -4.28, -1.7)), cfg.r_feature(0.42), cfg.r_feature(0.3)),
+            0.05,
+        ));
+        ops.push(add(
+            Cone(jp(v(sx * 0.44 * mh, -4.0, -1.05)), jp(v(sx * 0.42 * mh, -3.85, -0.4)), cfg.r_feature(0.41), cfg.r_feature(0.3)),
+            0.05,
+        ));
+        for k in 0..3 {
+            let yk = -3.55 + 0.45 * k as f64;
+            ops.push(add(
+                Cone(
+                    hp(v(sx * 0.72 * mh, yk, -0.92)),
+                    hp(v(sx * 0.72 * mh, yk + 0.05, -1.3)),
+                    cfg.r_feature(0.4),
+                    cfg.r_feature(0.36),
+                ),
+                0.05,
+            ));
+            ops.push(add(
+                Cone(
+                    jp(v(sx * 0.58 * mh, yk + 0.1, -1.05)),
+                    jp(v(sx * 0.58 * mh, yk + 0.1, -0.72)),
+                    cfg.r_feature(0.4),
+                    cfg.r_feature(0.36),
+                ),
+                0.05,
+            ));
+        }
+    }
+    for k in 0..6 {
+        // incisors
+        let x = (-0.45 + 0.18 * k as f64) * mh;
+        ops.push(add(Sphere(hp(v(x, -4.82 + 0.06 * (k as f64 - 2.5).abs(), -0.98)), cfg.r_feature(0.36)), 0.05));
+        ops.push(add(Sphere(jp(v(x * 0.85, -4.55 + 0.05 * (k as f64 - 2.5).abs(), -0.98)), cfg.r_feature(0.35)), 0.05));
+    }
+    // tongue, low in the jaw
+    ops.push(add(Ellipsoid(jp(v(0.0, -2.9, -1.38)), v(0.44 * mh, 1.3, 0.24) * s, h_r * rot(jo, 0.0, 0.0)), 0.12));
+    ops.push(sub(Cone(jp(v(0.0, -3.9, -1.08)), jp(v(0.0, -2.4, -1.05)), 0.1, 0.1), 0.05)); // its median groove
+    ops
 }
