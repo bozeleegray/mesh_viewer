@@ -29,6 +29,10 @@ pub const END: f64 = G / 2.0 - 0.15;
 const LOG0: f64 = 1.8;
 pub const LOG: f64 = (DECK - PLANK_H - LOG0) / 5.0;
 const PLANK_H: f64 = 2.0;
+/// Where the clips of the wharf lie across a deck: this far behind the middle of its square.
+pub const MID: f64 = 3.25;
+/// Joint of the wharf: depth, bar, radius and reach of the clip (`village_join`). It leaves 1.6 mm of wood beside the stair.
+pub const JOINT: [f64; 4] = [3.0, 2.4, 1.9, 3.2];
 /// How far the stone filling lies behind the front of the logs.
 const FILL: f64 = 1.1;
 
@@ -539,6 +543,43 @@ pub fn mooring_line(cfg: &Cfg, a: [f64; 3], b: [f64; 3], sag: f64) -> Manifold {
     crate::kits::village_props::walks_rope(cfg, a, b, sag, cfg.r_haft(0.5), 2.5)
 }
 
+/// Trade sign on two posts in the ground at the origin: w x h, its lower edge at z, its face toward -Y.
+pub fn standing_sign(cfg: &Cfg, w: f64, h: f64, z: f64, emblem: Emblem) -> Manifold {
+    let mut parts = vec![trade_sign(cfg, w, h, emblem).translate(0.0, 0.0, z)];
+    for x in [1.6 - w / 2.0, w / 2.0 - 1.6] {
+        parts.push(bx(x - 0.9, x + 0.9, -0.2, 1.6, -1.0, z + h + 1.0));
+        parts.push(bx(x - 1.3, x + 1.3, -0.6, 2.0, z + h + 0.8, z + h + 2.0));
+    }
+    union(&parts)
+}
+
+/// Capstan at the origin on z = 0, 8.6 mm high: a ribbed drum on a footplate with turns of rope round its waist (at z = 3 to 4.4,
+/// 2.5 mm from the axis) and four bars through its head that reach `reach` out.
+pub fn capstan(cfg: &Cfg, reach: f64) -> Manifold {
+    let seg = cfg.seg(32);
+    let mut parts = vec![
+        cyl(0.0, 0.0, 0.0, 3.4, 0.9, seg),
+        cone(0.0, 0.0, 0.8, 2.7, 2.0, 2.2, seg),
+        cyl(0.0, 0.0, 2.9, 2.0, 1.8, seg),
+        // the head widens at 45 degrees
+        cone(0.0, 0.0, 4.6, 2.0, 2.8, 0.8, seg),
+        cyl(0.0, 0.0, 5.3, 2.8, 2.3, seg),
+        sphere(1.0, seg).scale(2.2, 2.2, 1.0).translate(0.0, 0.0, 7.6),
+    ];
+    for k in 0..6 {
+        let rib = hull(&[bx(1.0, 3.0, -0.45, 0.45, 0.8, 1.0), bx(1.0, 2.3, -0.45, 0.45, 2.8, 3.0)]);
+        parts.push(rib.rotate(0.0, 0.0, 60.0 * k as f64));
+    }
+    let r = cfg.pick(0.45, 0.55);
+    parts.extend([3.2, 4.1].map(|z| crate::kits::village::torus(2.05, r, 12, seg).translate(0.0, 0.0, z)));
+    let bar = cfg.pick(0.6, 0.7);
+    for k in 0..4 {
+        let a = std::f64::consts::FRAC_PI_2 * k as f64 + 0.6;
+        parts.push(rod(v(0.0, 0.0, 6.4), v(reach * a.cos(), reach * a.sin(), 6.4), bar, 16));
+    }
+    union(&parts)
+}
+
 /// Every piece of a building is one body, and none cuts into another, at both print targets. (For the tests of the models.)
 #[cfg(test)]
 pub fn whole_and_fit(build: fn(&Cfg) -> crate::Result<crate::Built>) {
@@ -592,6 +633,8 @@ mod tests {
                 ("rack", rack(cfg, 19.0, 0), 0.0, 21.0),
                 ("cask_tier", cask_tier(cfg, 3), 0.0, 12.2),
                 ("stretched_hide", stretched_hide(cfg), -7.2, 7.3),
+                ("standing_sign", standing_sign(cfg, 14.0, 7.6, 13.0, Emblem::Boat), -1.0, 22.6),
+                ("capstan", capstan(cfg, 6.0), 0.0, 8.6),
             ];
             for (name, m, low, high) in parts {
                 m.status().unwrap();
