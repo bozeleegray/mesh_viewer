@@ -863,6 +863,32 @@ from village.cog_civic import COG_CIVIC  # noqa: E402
 
 BUILDINGS.update(filled(COG_CIVIC))
 
+# Clockwork Artificer Town, batch 3: Brass Foundry (#1610), Automaton Works (#1611), Alchemist's Laboratory (#1612)
+from village.cog_industry import COG_INDUSTRY  # noqa: E402
+
+BUILDINGS.update(filled(COG_INDUSTRY))
+
+# Clockwork Artificer Town, batch 4: Boiler House (#1613), Lightning Tower (#1614), Water Tower (#1615)
+from village.cog_power import COG_POWER  # noqa: E402
+
+BUILDINGS.update(filled(COG_POWER))
+
+# Clockwork Artificer Town, batch 5: Piston and Pint Tavern (#1616), Gadget Shop (#1617), Message-Tube Office (#1618)
+from village.cog_trade import COG_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(COG_TRADE))
+
+# Clockwork Artificer Town, batch 6: Airship Dock (#1619), Tram Station (#1620), Raised Rail (#1621), Raised Rail, Curve
+# (#1621)
+from village.cog_transport import COG_TRANSPORT  # noqa: E402
+
+BUILDINGS.update(filled(COG_TRANSPORT))
+
+# Clockwork Artificer Town, batch 7: Cog Gate (#1622), Scrapyard (#1623)
+from village.cog_defense import COG_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(COG_DEFENSE))
+
 # Feywild Court (#1582), batch 1: Teapot House (#1584), Bellflower Cottage (#1583), Acorn Row (#1585)
 from village.fey_homes import FEY_HOMES  # noqa: E402
 
