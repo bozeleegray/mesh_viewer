@@ -2,12 +2,15 @@
 //! pleats, posts with iron bands, straps at one height, pegs at equal distances. Pieces: `base`, with the walls, a map table, an armor
 //! stand, a banner rack, a camp bed, a strongbox and a brazier; `roof`, a pyramid of canvas on hip poles, which lifts off.
 //!
+//! Detail pass (#2658): the enemy fortress on the map moves. It is on the back of a tortoise, which walks off over the edge of
+//! the table. A goblin aide has thrown itself on the map, holds on to two of the towers and is dragged along.
+//!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{V3, linspace, v};
 use crate::kits::infernal::flame;
 use crate::kits::underdark::{filled, lathe};
 use crate::kits::village::{G, bx, chain, cone, cyl, diff, hull, make_room, on_face, prism, relief_slab, rod, section, sphere, union};
-use crate::kits::war::{DEEP, Mud, PH, banner, clan_mark, cleaver, log, mud, put, round_shield, sleeping_place, spear, stake, table, tie};
+use crate::kits::war::{DEEP, Mood, Mud, PH, banner, clan_mark, cleaver, goblin_head, log, mud, put, round_shield, sleeping_place, spear, stake, table, tie};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
@@ -28,6 +31,8 @@ const EAVE: f64 = 22.2;
 const ROOM: f64 = 17.6;
 const PITCH: f64 = 46.0;
 const HANG: f64 = 2.2;
+/// Where the tortoise stands on the map table, from the middle of the table.
+const FORT: [f64; 2] = [4.6, 1.6];
 /// Height of the strap on the walls.
 const STRAP: f64 = 22.0;
 
@@ -223,7 +228,8 @@ fn banner_rack(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     union(&out)
 }
 
-/// Table with a map in relief: hills, a river, a wall, and the troops as markers. Front to back 9, 15 wide, 7.4 high.
+/// Table with a map in relief: hills, a river, the enemy fortress on its tortoise, and the troops as markers. Front to back 9,
+/// 15 wide, 7.4 high.
 fn map_table(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let h = 7.4;
     let mut out = vec![table(cfg, 15.0, 9.4, h, rng)];
@@ -239,20 +245,18 @@ fn map_table(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     for q in [-1.0, 1.0] {
         out.push(rod(v(q * hx, -hy, h + 0.5), v(q * hx, hy, h + 0.5), 0.75, 14));
     }
-    // the fortress: a keep with four towers
+    // the fortress that walks away, and the aide who holds on to it
+    out.push(tortoise(cfg).translate(FORT[0], FORT[1], h + 0.7));
+    out.push(dragged_aide(cfg));
     let z = h + 0.6;
-    out.push(bx(3.3, 5.5, 1.1, 3.1, z, z + 1.7));
-    for (x, y) in [(3.3, 1.1), (5.5, 1.1), (5.5, 3.1), (3.3, 3.1)] {
-        out.push(cyl(x, y, z, 0.55, 2.4, 12));
-    }
     // ranks of markers, and the flag of the general
     for i in 0..3 {
         for k in 0..2 {
             out.push(cone(-4.4 + 1.5 * i as f64, -2.8 + 1.5 * k as f64, z, 0.62, 0.45, 1.6, 12));
         }
     }
-    out.push(rod(v(-0.6, -1.2, z), v(-0.6, -1.2, z + 4.6), cfg.pick(0.45, 0.55), 12));
-    let flag = prism(&[[0.0, 4.5], [2.6, 3.6], [0.0, 1.9]], -0.4, 0.4).rotate(0.0, 0.0, -90.0).translate(-0.6, -1.2, z);
+    out.push(rod(v(-5.9, -2.0, z), v(-5.9, -2.0, z + 4.6), cfg.pick(0.45, 0.55), 12));
+    let flag = prism(&[[0.0, 4.5], [2.6, 3.6], [0.0, 1.9]], -0.4, 0.4).rotate(0.0, 0.0, -90.0).translate(-5.9, -2.0, z);
     out.push(flag);
     // a dagger driven through the place that comes next
     let blade = cleaver(cfg, 5.4).rotate(180.0, 0.0, 0.0).translate(0.0, 0.0, 5.0);
@@ -421,4 +425,101 @@ fn roof(cfg: &Cfg) -> Manifold {
         out.push(rod(v(a[0], 0.0, z + a[1]), v(b[0], 0.0, z + b[1]), cfg.pick(0.75, 0.85), 10));
     }
     &union(&out) ^ &bx(-C, C, -C, C, ZW - HANG - 0.01, 120.0)
+}
+
+/// Tortoise with the fortress of the map on its back: a keep with a gate, four towers and a flag. It walks toward +X; the
+/// origin is on the ground under its shell.
+fn tortoise(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(24);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, s).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        e([0.0, 0.0, 1.3], [2.5, 2.0, 1.7]),
+        // the rim of the shell
+        e([0.0, 0.0, 1.0], [2.85, 2.3, 0.6]),
+        chain(&[v(1.9, 0.0, 1.2), v(3.4, -0.1, 1.7), v(4.2, -0.15, 2.3)], &[0.75, 0.65, 0.7], s),
+        e([4.5, -0.2, 2.5], [1.05, 0.85, 0.8]),
+        chain(&[v(-2.4, 0.0, 0.9), v(-3.4, 0.0, 0.5)], &[0.5, cfg.pick(0.35, 0.5)], 10),
+    ];
+    for q in [-1.0, 1.0] {
+        // the legs: one pair forward, one pair back, as in a step
+        out.push(chain(&[v(1.4, q * 1.3, 0.9), v(1.9 + 0.35 * q, q * 1.9, 0.35)], &[0.75, 0.62], 14));
+        out.push(chain(&[v(-1.4, q * 1.3, 0.9), v(-1.9 - 0.35 * q, q * 1.9, 0.35)], &[0.75, 0.62], 14));
+        // eyes
+        out.push(sphere(cfg.pick(0.34, 0.42), 10).translate(4.8, -0.2 + 0.62 * q, 2.85));
+    }
+    // plates round the shell
+    for k in 0..cfg.choose(10, 6) {
+        let a = 2.0 * PI * k as f64 / cfg.choose(10.0, 6.0);
+        out.push(e([2.15 * a.cos(), 1.72 * a.sin(), 1.85], [0.55, 0.5, 0.45]));
+    }
+    // the keep
+    let z = 1.9;
+    let keep = bx(-1.1, 1.1, -1.0, 1.0, z, z + 2.2);
+    out.push(diff(&keep, &[bx(-0.38, 0.38, -1.4, -0.65, z + 0.7, z + 1.6)]));
+    for (x, y) in TOWERS {
+        out.push(cyl(x, y, z - 0.2, 0.58, 3.2, 14));
+        out.push(cyl(x, y, z + 2.6, 0.75, 0.6, 14));
+    }
+    out.push(rod(v(0.0, 0.0, z + 1.0), v(0.0, 0.0, z + 5.6), cfg.pick(0.42, 0.55), 12));
+    let flag = prism(&[[0.0, 5.7], [2.4, 4.8], [0.0, 3.9]], -0.4, 0.4).rotate(0.0, 0.0, 90.0);
+    out.push(flag.translate(0.0, 0.0, z));
+    // its mouth is a thin smile
+    diff(&union(&out), &[chain(&[v(4.6, -1.15, 2.15), v(5.5, -0.75, 2.2), v(5.7, -0.2, 2.25), v(5.4, 0.4, 2.2)], &[cfg.pick(0.16, 0.22)], 8)])
+}
+
+/// Towers of the fortress, from the middle of the shell.
+const TOWERS: [(f64, f64); 4] = [(-1.1, -1.0), (1.1, -1.0), (1.1, 1.0), (-1.1, 1.0)];
+
+/// Goblin aide in the frame of `map_table`, flat on the hills of the map: its hands on the rear towers, its face to the
+/// front, one foot against the end of the table, the other in the air.
+fn dragged_aide(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let y = FORT[1];
+    let (hips, chest) = (v(-4.5, y, 10.2), v(-1.0, y, 10.0));
+    let mut out = vec![
+        chain(&[hips, chest], &[1.35, 1.2], s),
+        // skirts of its jerkin
+        chain(&[hips + v(-0.7, 0.0, -0.1), hips + v(0.6, 0.0, 0.0)], &[1.55, 1.3], s),
+        goblin_head(cfg, Mood::Winces, [v(1.8, 0.6, 1.3), v(2.1, 1.0, 2.6)])
+            .rotate(0.0, 0.0, 35.0)
+            .translate(0.6, y - 0.3, 11.9),
+        // the leg in the air
+        chain(&[v(-4.7, y + 0.7, 10.3), v(-6.9, y + 1.1, 10.1), v(-8.6, y + 1.2, 11.3)], &[0.85, 0.7, 0.55], s),
+        e([-9.0, y + 1.2, 11.7], [0.6, 0.65, 1.0]),
+        // the leg that brakes: its toes hook over the end of the table
+        chain(&[v(-4.7, y - 0.7, 10.0), v(-6.5, y - 1.0, 9.4), v(-7.7, y - 1.1, 8.0)], &[0.85, 0.7, 0.55], s),
+        e([-7.5, y - 1.1, 7.3], [0.6, 0.65, 1.05]),
+    ];
+    for q in [-1.0, 1.0] {
+        let tower = v(FORT[0] - 1.1, y + q, 11.4);
+        let hand = tower + v(-0.5, 0.2 * q, 0.0);
+        out.push(chain(&[chest + v(0.2, q * 0.9, 0.2), v(1.3, y + 2.1 * q, 9.7), hand], &[0.66, 0.58, 0.56], s));
+        out.push(e([hand[0] + 0.1, hand[1], hand[2]], [0.75, 0.75, 0.7]));
+    }
+    union(&out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// Tortoise and aide are one body each; both are fast on the table, and the head of the tortoise is beyond its edge.
+    #[test]
+    fn the_fortress_walks() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let beast = tortoise(cfg).translate(FORT[0], FORT[1], 8.1);
+            let aide = dragged_aide(cfg);
+            assert_eq!([bodies(&beast), bodies(&aide)], [1, 1], "fdm {fdm}");
+            assert!((&beast ^ &aide).volume() > 0.2, "no hold on the towers, fdm {fdm}");
+            assert_eq!(bodies(&map_table(cfg, &mut Rng::new(196))), 1, "fdm {fdm}");
+            assert!(crate::kits::village::bounds(&beast)[3] > 9.0);
+        }
+    }
 }
