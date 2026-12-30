@@ -25,7 +25,8 @@ def skull_relief(u, z, s, y0, y1):
 
 
 def ball_court():
-    """Ball Court (#124), 3x2, one piece. Alley along X between two bench-and-slope walls; spectator steps at +X."""
+    """Ball Court (#124), 3x2, one piece. Alley along X between two bench-and-slope walls; spectator steps at +X.
+    The ball was an armadillo: it is stuck in the back ring, one monkey pulls, one pushes, and the spare ball leaves."""
     return rustmodel.pieces("jungle_ball_court")
 
 

@@ -823,10 +823,25 @@ from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
 
+# River Trading Post (#1518), batch 1: Trading House (#1519), River Warehouse (#1520), Wharf Segments (#1521)
+from village.river_post import RIVER_POST  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_POST))
+
+# River Trading Post (#1518), batch 2: Moored Keelboat (#1522), Boatyard (#1524), Floating Gaming House (#1525)
+from village.river_boats import RIVER_BOATS  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_BOATS))
+
 # Ethereal Mist Village (#1496), batch 7: Drifting Isle (#1516), Phase-Spider Ruin (#1517)
 from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
+
+# Feywild Court (#1582), batch 1: Teapot House (#1584)
+from village.fey_homes import FEY_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(FEY_HOMES))
 
 # Island Fortress (#1540), batch 1: Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402

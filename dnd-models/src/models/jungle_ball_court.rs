@@ -1,13 +1,21 @@
 //! Ball Court (#124), 3x2, one piece. Alley along X between two bench-and-slope walls; spectator steps at +X.
-use crate::geom::{v, V3};
+//!
+//! Detail pass (#2567): somebody has put the ball through the ring at last, and the ball was an armadillo. It has uncurled
+//! halfway and is stuck. A monkey on the wall hauls at its tail, another one in the player's helmet and hip yoke pushes at
+//! its snout from the bench. The spare ball, a second armadillo, tiptoes off the court, and a sloth in the front row has
+//! slept through it all.
+use crate::geom::{rot, v, M3, V3};
 use crate::kits::deepworks::on_side;
 use crate::kits::jungle::{
     broadleaf, cornice, course_joints, fern, flags, jaguar_mask, jungle_plate, litter, root, serpent_band, step_fret, sun_disk,
     vine, Surface,
 };
+use crate::kits::jungle_beasts::{monkey_head, sloth_head};
+use crate::kits::place::Local;
 use crate::kits::underdark::{ball, filled, polar, Area, PH};
-use crate::kits::village::{arange, bx, cyl, cyl_x, cyl_y, diff, hull_points, union};
+use crate::kits::village::{arange, bx, cyl, cyl_x, cyl_y, diff, hull_points, solid, union};
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Field, Op, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -278,10 +286,319 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             [2.6, 3.8],
         ),
     ];
-    filled(vec![("court", &union(&[vec![m], gr].concat()) ^ &bx(-38.0, 38.0, -25.3, 25.3, 0.0, 200.0))])
+    // the back ring with the armadillo in it: its head points to the open end of the court
+    let stuck = Local::new(v(xr, yr, zr), rot(0.0, 0.0, -90.0), 1.0);
+    let scene = [
+        stuck_ball(cfg, &stuck),
+        hauler(cfg, &Local::new(v(xr + 7.6, yu + 1.3, zt), M3::ID, 1.0), &stuck),
+        pusher(cfg, &Local::new(v(xr - 13.2, (ya + ys) / 2.0, zb), rot(0.0, 0.0, 90.0), 1.0), &stuck),
+        spare_ball(cfg, &Local::new(v(-28.0, -7.5, PH + 3.4), rot(0.0, 0.0, -90.0), 1.0)),
+        sleeper(cfg, &Local::new(v(xb + 1.4, -5.5, PH + dz), rot(0.0, 0.0, -90.0), 1.0)),
+    ]
+    .iter()
+    .map(|o| solid(Field::from_ops(o, cfg.vox(0.1), 0.6)))
+    .collect::<Vec<_>>();
+    filled(vec![("court", &union(&[vec![m], gr, scene].concat()) ^ &bx(-38.0, 38.0, -25.3, 25.3, 0.0, 200.0))])
 }
 
 /// Face-local relief (outward -Y) laid flat on a floor, facing up, its face plane at height z.
 fn flat(m: &Manifold, x: f64, y: f64, z: f64) -> Manifold {
     m.rotate(-90.0, 0.0, 0.0).translate(x, y, z)
+}
+
+// ---------------------------------------------------------------- the armadillos
+/// Armor of an armadillo round the Y axis of k: an ellipsoid about [0, y, 0] with the radii r (across) and l (along).
+struct Shell {
+    y: f64,
+    r: f64,
+    l: f64,
+}
+
+impl Shell {
+    /// Radius of the armor at y.
+    fn at(&self, y: f64) -> f64 {
+        self.r * (1.0 - ((y - self.y) / self.l).powi(2)).max(0.0).sqrt()
+    }
+
+    /// The armor with raised hoops at `bands` and rows of pitted plates at `plates`.
+    fn ops(&self, cfg: &Cfg, k: &Local, bands: &[f64], plates: &[f64]) -> Vec<Op> {
+        let mut o = vec![add(k.ell([0.0, self.y, 0.0], [self.r, self.l, self.r]), 0.3)];
+        for &y in bands {
+            o.push(add(Ring(k.p(0.0, y, 0.0), k.dir(0.0, 1.0, 0.0), self.at(y) - 0.1, cfg.pick(0.34, 0.5)), 0.04));
+        }
+        if !cfg.fdm {
+            for (i, &y) in plates.iter().enumerate() {
+                let r = self.at(y);
+                let step = 0.8 / r;
+                let n = (1.75 / step) as i64;
+                for j in -n..=n {
+                    let (s, c) = ((j as f64 + 0.5 * (i % 2) as f64) * step).sin_cos();
+                    o.push(sub(k.sphere([(r + 0.04) * s, y, (r + 0.04) * c], 0.2), 0.03));
+                }
+            }
+        }
+        o
+    }
+}
+
+/// Head of an armadillo in the frame h: long snout toward -Y, a plate on the brow, tall ears, eyes wide open.
+fn armadillo_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [1.1, 1.3, 1.05]), 0.3),
+        add(h.cone([0.0, -0.7, -0.2], [0.0, -2.3, -0.55], 0.78, 0.52), 0.25),
+        add(h.ell([0.0, -0.15, 0.55], [0.95, 1.25, 0.65]), 0.06),
+        // mouth, a little open
+        sub(h.vine(&[[-0.75, -1.4, -0.75], [-0.45, -2.45, -0.85], [0.0, -2.9, -0.8], [0.45, -2.45, -0.85], [0.75, -1.4, -0.75]], &[cfg.pick(0.13, 0.2); 5]), 0.03),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell_r([0.72 * s, 0.6, 1.5], [0.48, cfg.pick(0.34, 0.5), 1.05], rot(-14.0, 16.0 * s, 0.0)), 0.08));
+        o.push(add(h.sphere([0.82 * s, -0.85, 0.22], cfg.pick(0.36, 0.45)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([1.05 * s, -1.12, 0.26], 0.13), 0.02));
+            o.push(sub(h.ell_r([0.76 * s, 0.24, 1.6], [0.24, 0.16, 0.65], rot(-14.0, 16.0 * s, 0.0)), 0.03));
+            o.push(sub(h.sphere([0.2 * s, -2.8, -0.45], 0.11), 0.02));
+        }
+    }
+    o
+}
+
+/// Leg of an armadillo through three points of the frame k, with claws from its end along `toe`.
+fn armadillo_leg(cfg: &Cfg, k: &Local, pts: [[f64; 3]; 3], toe: [f64; 3]) -> Vec<Op> {
+    let mut o = vec![add(k.vine(&pts, &[0.95, 0.72, 0.6]), 0.15)];
+    let (paw, t) = (k.at(V3(pts[2])), k.dir(toe[0], toe[1], toe[2]));
+    let side = k.dir(1.0, 0.0, 0.0).perp(t);
+    let claw = cfg.r_feature(0.3);
+    for d in cfg.choose(vec![-0.42, 0.0, 0.42], vec![-0.35, 0.35]) {
+        o.push(add(Cone(paw + side * d, paw + side * (1.3 * d) + t * 1.05, claw + 0.05, claw), 0.04));
+    }
+    o
+}
+
+/// The armadillo in the ring, whose middle is the origin of k and whose hole runs along Y. +x is the side of the alley.
+fn stuck_ball(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    // the waist fills the hole, and bulges on both sides of it
+    let mut o = vec![add(k.cone([0.0, -1.6, 0.0], [0.0, 1.6, 0.0], 2.42, 2.42), 0.0)];
+    for y in [-1.45, 1.45] {
+        o.push(add(Ring(k.p(0.0, y, 0.0), k.dir(0.0, 1.0, 0.0), 2.05, 0.62), 0.1));
+    }
+    o.extend(Shell { y: -2.8, r: 2.6, l: 2.9 }.ops(cfg, k, &[-2.3, -3.1, -4.6], &[-3.6, -4.15]));
+    o.extend(Shell { y: 3.0, r: 2.75, l: 2.8 }.ops(cfg, k, &[2.3], &[2.95, 3.55, 4.15, 4.7]));
+    // soft belly below the armor
+    o.push(add(k.ell([0.0, -3.0, -1.1], [1.75, 2.1, 1.75]), 0.15));
+    o.push(add(k.ell([0.0, 3.2, -1.1], [1.85, 2.0, 1.85]), 0.15));
+    for s in [-1.0, 1.0] {
+        // the forepaws push against the ring, the hind legs kick
+        o.extend(armadillo_leg(cfg, k, [[1.5 * s, -3.8, -1.3], [2.9 * s, -3.7, -1.7], [2.85 * s, -1.6, -1.6]], [0.5 * s, 0.15, -1.0]));
+        o.extend(armadillo_leg(cfg, k, [[1.4 * s, 3.9, -1.4], [1.9 * s, 4.9, -2.7], [1.9 * s, 6.3, -2.6 - 0.5 * s]], [0.0, 1.0, 0.3]));
+    }
+    o.push(add(k.cone([0.0, -4.7, 0.0], [0.0, -6.0, 0.1], 1.35, 1.05), 0.2));
+    o.extend(armadillo_head(cfg, &Local::new(k.p(0.0, -6.2, 0.2), k.r, 1.0)));
+    // the tail, pulled up to the top of the wall
+    let line = TAIL.map(|[x, y, z]| k.p(x, y, z));
+    let radii = [0.95, 0.8, 0.68, 0.6, 0.55, 0.5];
+    o.push(add(k.vine(&TAIL, &radii), 0.2));
+    if !cfg.fdm {
+        for i in 1..3 {
+            o.push(add(Ring(line[i], (line[i + 1] - line[i - 1]).unit(), radii[i], 0.2), 0.04));
+        }
+    }
+    o
+}
+
+/// Tail of the armadillo in the ring; the monkey holds it at the points `GRIPS`.
+const TAIL: [[f64; 3]; 6] = [[0.0, 5.2, 0.5], [-0.1, 6.6, 1.6], [-0.6, 7.5, 3.8], [-1.3, 7.6, 6.4], [-1.9, 7.55, 7.6], [-2.0, 7.9, 8.8]];
+const GRIPS: [usize; 2] = [3, 4];
+
+/// The second armadillo, on the tips of its claws, one forepaw raised. k is the middle of its body, 3.4 mm above the floor;
+/// it looks back at the ring.
+fn spare_ball(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = Shell { y: 0.0, r: 2.6, l: 4.0 }.ops(
+        cfg,
+        k,
+        &[-2.9, -0.9, 0.0, 0.9],
+        &[-2.35, -1.75, 1.6, 2.2, 2.8, 3.3],
+    );
+    o.push(add(k.ell([0.0, 0.0, -1.0], [1.8, 3.1, 1.9]), 0.15));
+    let down = [0.0, -0.35, -1.0];
+    for (s, pts, toe) in [
+        (1.0, [[1.4, -2.3, -1.2], [1.8, -2.5, -2.2], [1.7, -2.9, -2.75]], down),
+        (-1.0, [[-1.4, -2.4, -1.2], [-1.8, -4.1, -1.7], [-1.7, -4.9, -1.1]], [0.0, -0.6, -1.0]),
+        (1.0, [[1.4, 2.2, -1.2], [1.9, 1.7, -2.1], [1.75, 1.4, -2.75]], down),
+        (-1.0, [[-1.4, 2.3, -1.2], [-1.9, 2.9, -2.1], [-1.75, 3.1, -2.75]], down),
+    ] {
+        o.push(add(k.ell([1.5 * s, pts[0][1], -1.1], [1.0, 1.2, 1.1]), 0.2));
+        o.extend(armadillo_leg(cfg, k, pts, toe));
+    }
+    o.push(add(k.cone([0.0, -3.0, 0.3], [-0.2, -4.7, 1.0], 1.4, 1.05), 0.25));
+    o.extend(armadillo_head(cfg, &Local::new(k.p(-0.3, -5.0, 1.2), k.r * rot(-6.0, 0.0, -78.0), 1.0)));
+    // the tail trails on the floor
+    let tip = cfg.r_haft(0.45);
+    o.push(add(k.vine(&[[0.0, 3.5, -0.3], [0.2, 4.9, -1.6], [0.7, 6.2, -2.85], [0.4, 7.8, -3.1]], &[0.95, 0.75, 0.6, tip]), 0.2));
+    o
+}
+
+// ---------------------------------------------------------------- the monkeys
+/// Joints of a monkey in its frame, which stands on z = 0 and faces -Y. Limbs: right (-x), then left.
+struct Pose {
+    hip: [f64; 3],
+    chest: [f64; 3],
+    neck: [f64; 3],
+    /// knee, ankle, toes
+    legs: [[[f64; 3]; 3]; 2],
+    elbows: [[f64; 3]; 2],
+    /// in the world
+    hands: [V3; 2],
+    tail: [[f64; 3]; 6],
+}
+
+/// A monkey without its head and hands.
+fn monkey(cfg: &Cfg, k: &Local, p: &Pose) -> Vec<Op> {
+    let ([hx, hy, hz], [cx, cy, cz]) = (p.hip, p.chest);
+    let thin = cfg.pick(0.5, 0.55);
+    let mut o = vec![
+        add(k.ell(p.hip, [1.35, 1.25, 1.2]), 0.0),
+        add(k.cone(p.hip, p.chest, 1.15, 1.1), 0.3),
+        add(k.cone([cx - 0.75, cy, cz], [cx + 0.75, cy, cz], 0.85, 0.85), 0.3),
+        add(k.cone(p.chest, p.neck, 0.95, 0.85), 0.25),
+        add(k.vine(&p.tail, &[0.6, 0.55, thin, thin, thin, thin]), 0.2),
+    ];
+    for (i, s) in [-1.0, 1.0].into_iter().enumerate() {
+        let [knee, ankle, toes] = p.legs[i];
+        o.push(add(k.cone([hx + 0.75 * s, hy, hz - 0.2], knee, 0.88, 0.62), 0.2));
+        o.push(add(k.cone(knee, ankle, 0.6, thin), 0.1));
+        o.push(add(k.cone(ankle, toes, thin, thin), 0.1));
+        let (shoulder, elbow) = (k.p(cx + 1.1 * s, cy, cz + 0.1), k.at(V3(p.elbows[i])));
+        o.push(add(Cone(shoulder, elbow, 0.75, 0.58), 0.2));
+        o.push(add(Cone(elbow, p.hands[i], 0.57, thin), 0.08));
+    }
+    o
+}
+
+/// The monkey on the wall top, its toes over the edge, both hands round the tail of the armadillo `ball`.
+fn hauler(cfg: &Cfg, k: &Local, ball: &Local) -> Vec<Op> {
+    let hold = GRIPS.map(|i| ball.at(V3(TAIL[i])));
+    let along = (hold[1] - hold[0]).unit();
+    let leg = |s: f64| [[1.9 * s, -0.9, 2.9], [1.5 * s, -1.3, 0.8], [1.6 * s, -2.1, 0.35]];
+    let mut o = monkey(
+        cfg,
+        k,
+        &Pose {
+            hip: [0.0, 0.7, 1.6],
+            chest: [0.0, -0.7, 4.2],
+            neck: [0.0, -1.0, 5.2],
+            legs: [leg(-1.0), leg(1.0)],
+            elbows: [[-1.8, -2.9, 2.6], [1.8, -2.7, 3.0]],
+            hands: hold,
+            tail: [[0.0, 1.4, 1.0], [0.0, 2.4, 1.6], [0.0, 2.9, 3.2], [0.0, 2.6, 4.7], [0.0, 1.9, 5.2], [0.0, 1.6, 4.5]],
+        },
+    );
+    for hand in hold {
+        o.push(add(Cone(hand - along * 0.3, hand + along * 0.3, 0.85, 0.85), 0.1));
+        if !cfg.fdm {
+            o.extend([-0.5, 0.0, 0.5].map(|q| add(Ring(hand + along * q, along, 0.72, 0.27), 0.04)));
+        }
+    }
+    o.extend(monkey_head(cfg, &Local::new(k.p(0.0, -1.3, 6.3), k.r * rot(12.0, 0.0, 0.0), 1.0), false));
+    o
+}
+
+/// The monkey on the bench, leaning into its push at the snout of the armadillo `ball`, in the gear of a player that is too
+/// big for it.
+fn pusher(cfg: &Cfg, k: &Local, ball: &Local) -> Vec<Op> {
+    // palms on both sides of the nose; its right hand is on the side of the alley
+    let palms = [1.0, -1.0].map(|s| ball.p(0.6 * s, -8.75, -0.35));
+    let hip = [0.0, 0.3, 4.3];
+    let mut o = monkey(
+        cfg,
+        k,
+        &Pose {
+            hip,
+            chest: [0.5, -0.9, 8.2],
+            neck: [0.5, -1.3, 9.5],
+            legs: [[[-0.85, 1.2, 2.6], [-0.75, 2.1, 0.9], [-0.72, 1.1, 0.4]], [[0.9, -1.3, 3.0], [0.75, -0.9, 0.8], [0.72, -1.9, 0.4]]],
+            elbows: [[-2.2, -2.6, 10.9], [3.0, -2.6, 10.9]],
+            hands: palms,
+            tail: [[0.0, 1.3, 3.9], [0.0, 3.0, 3.2], [0.0, 4.3, 4.0], [0.0, 4.5, 5.6], [0.0, 3.7, 6.4], [0.0, 3.0, 5.8]],
+        },
+    );
+    let finger = cfg.r_feature(0.3);
+    for (palm, s) in palms.into_iter().zip([1.0, -1.0]) {
+        o.push(add(Sphere(palm, 0.68), 0.1));
+        for d in cfg.choose(vec![-0.4, 0.0, 0.4], vec![-0.3, 0.3]) {
+            let base = palm + ball.dir(0.0, 0.0, 1.0) * d;
+            o.push(add(Cone(base, base + ball.dir(0.25 * s, 1.0, 0.3 * d) * 1.35, finger, finger), 0.05));
+        }
+    }
+    // hip yoke: a padded horseshoe, open at the back, tied with a cord
+    let spine = (V3([0.5, -0.9, 8.2]) - V3(hip)).unit();
+    let yoke = Local::new(k.at(V3(hip) + spine * 0.4), k.r * rot(16.0, 0.0, 0.0), 1.0);
+    let r = cfg.pick(0.72, 0.8);
+    let path = [[1.15, 1.2, 0.0], [1.75, 0.3, 0.0], [1.35, -1.2, 0.0], [0.0, -1.75, 0.0], [-1.35, -1.2, 0.0], [-1.75, 0.3, 0.0], [-1.15, 1.2, 0.0]];
+    o.push(add(yoke.vine(&path, &[r; 7]), 0.05));
+    if !cfg.fdm {
+        o.push(add(yoke.cone([-1.15, 1.3, 0.0], [1.15, 1.3, 0.0], 0.32, 0.32), 0.05));
+        for i in 1..6 {
+            o.push(add(Ring(yoke.at(V3(path[i])), (yoke.at(V3(path[i + 1])) - yoke.at(V3(path[i - 1]))).unit(), r, 0.17), 0.04));
+        }
+    }
+    // the head is thrown back to see what it pushes; quilted helmet with a fan of plumes
+    let h = Local::new(k.p(0.5, -1.6, 10.6), k.r * rot(-24.0, 0.0, 0.0), 1.0);
+    o.extend(monkey_head(cfg, &h, true));
+    o.push(add(h.ell([0.0, 0.35, 0.8], [1.65, 1.6, 1.15]), 0.03));
+    o.push(add(Ring(h.p(0.0, 0.3, 0.75), h.dir(0.0, -0.1, 1.0), 1.45, cfg.pick(0.36, 0.5)), 0.05));
+    for a in cfg.choose(vec![-60.0, -30.0, 0.0, 30.0, 60.0], vec![-50.0, 0.0, 50.0]) {
+        let (s, c) = f64::to_radians(a).sin_cos();
+        let q = [1.9 * s, 0.95, 1.2 + 1.9 * c];
+        o.push(add(h.ell_r(q, [0.62, cfg.pick(0.42, 0.55), 1.45], rot(0.0, a, 0.0)), 0.05));
+        if !cfg.fdm {
+            // quills
+            for y in [0.5, 1.4] {
+                o.push(sub(h.cone([1.3 * s, y, 1.2 + 1.3 * c], [2.9 * s, y, 1.2 + 2.9 * c], 0.12, 0.1), 0.03));
+            }
+        }
+    }
+    o
+}
+
+// ---------------------------------------------------------------- the spectator
+/// The sloth in the front row. k is the step it sits on, 1.4 mm behind the edge; the next riser is 1.5 mm behind k and
+/// 6.5 mm high, and it has laid both arms along the top of it. Head back, mouth open, fast asleep.
+fn sleeper(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let claw = cfg.pick(0.34, 0.5);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 1.6], [2.2, 1.8, 1.8]), 0.0),
+        add(k.cone([0.0, 0.1, 2.3], [0.0, 0.3, 5.4], 1.9, 1.55), 0.5),
+        add(k.cone([0.0, 0.3, 5.6], [0.0, 0.3, 7.4], 1.35, 1.25), 0.3),
+    ];
+    for s in [-1.0, 1.0] {
+        // the longer arm of the two lies straighter
+        let (reach, lift) = if s > 0.0 { (6.2, 0.0) } else { (5.4, 0.15) };
+        o.push(add(k.cone([1.2 * s, 0.3, 5.5], [3.6 * s, 1.5, 7.0 + lift], 1.1, 0.9), 0.35));
+        o.push(add(k.cone([3.6 * s, 1.5, 7.0 + lift], [reach * s, 1.5, 7.0], 0.9, 0.75), 0.15));
+        for d in cfg.choose(vec![-0.72, 0.0, 0.72], vec![-0.6, 0.6]) {
+            let x = (reach + 0.1) * s + d;
+            // over the edge and against the molding of the riser
+            o.push(add(k.vine(&[[x, 1.2, 7.1], [x, 0.4, 7.0], [x, 0.25, 6.0], [x, 0.55, 5.0]], &[claw + 0.08, claw, claw, claw]), 0.05));
+        }
+        // the legs hang over the front of the step
+        let foot = [2.1 * s, -2.75, -1.0 - 0.3 * s];
+        o.push(add(k.cone([1.1 * s, -0.5, 1.4], [1.9 * s, -2.2, 1.7], 1.25, 1.0), 0.35));
+        o.push(add(k.cone([1.9 * s, -2.2, 1.7], foot, 0.98, 0.75), 0.15));
+        for d in cfg.choose(vec![-0.6, 0.0, 0.6], vec![-0.5, 0.5]) {
+            let [x, y, z] = foot;
+            o.push(add(k.vine(&[[x + d, y, z - 0.3], [x + d, y - 0.25, z - 1.2], [x + d, y + 0.15, z - 1.9]], &[claw; 3]), 0.05));
+        }
+        if !cfg.fdm {
+            // coarse coat: strokes down the chest and the belly
+            for (x, z, l) in [(0.3, 5.3, 1.3), (0.85, 4.9, 1.4), (0.35, 3.5, 1.2), (1.0, 3.1, 1.1)] {
+                let skin = |z: f64| {
+                    let r = 1.9 - 0.35 * ((z - 2.3) / 3.1).clamp(0.0, 1.0);
+                    [x * s, 0.1 - f64::sqrt(r * r - x * x), z]
+                };
+                o.push(sub(k.cone(skin(z), skin(z - l), 0.16, 0.12), 0.04));
+            }
+        }
+    }
+    o.extend(sloth_head(cfg, &Local::new(k.p(0.2, 0.5, 8.5), k.r * rot(-34.0, 8.0, 0.0), 1.0), true));
+    o
 }
