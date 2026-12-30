@@ -883,6 +883,16 @@ from village.fey_wilds import FEY_WILDS  # noqa: E402
 
 BUILDINGS.update(filled(FEY_WILDS))
 
+# Feywild Court (#1582), batch 4: Goblin Market (#1592), Upside-Down Tavern (#1593), Moonbeam Tailor (#1594)
+from village.fey_trade import FEY_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(FEY_TRADE))
+
+# Feywild Court (#1582), batch 6: Thorn Gate (#1598), Thorn Wall and its corner (#1599)
+from village.fey_defense import FEY_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(FEY_DEFENSE))
+
 # Island Fortress (#1540), batch 1: Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
 
