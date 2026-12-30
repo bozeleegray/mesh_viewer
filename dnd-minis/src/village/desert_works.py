@@ -46,7 +46,9 @@ desert_pottery.open_el = 80.0
 
 
 def desert_dye_pits():
-    """Dye Pits (3x2). Pieces: base (plate, pit platform, drying lines, shed walls and fittings), roof."""
+    """Dye Pits (3x2). Pieces: base (plate, pit platform, drying lines, shed walls and fittings), roof.
+    The dyer dyes sheep whole: one soaks in a pit, one hangs over a line to dry, one hides on the roof, and the ram has
+    butted the dyer into a pit."""
     return rustmodel.pieces("desert_dye_pits")
 
 
