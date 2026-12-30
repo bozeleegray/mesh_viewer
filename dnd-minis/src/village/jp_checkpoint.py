@@ -2,7 +2,9 @@
 
 A guarded road barrier: a roofed timber gate with a barrier pole across the road, a small guard hut
 with a tiled hip-and-gable roof, a timber fence running off from the gate, a spear rack on the hut
-wall and a notice board; two loose modular fence segments. Pieces: walls (base, gate, fixed fence,
+wall and a notice board; two loose modular fence segments. Three raccoon dogs on each other's shoulders under
+one cloak show the guard a leaf as their pass; he scratches his head, and behind his back the smallest one
+creeps under the barrier with the luggage. Pieces: walls (base, gate, fixed fence,
 hut walls, spear rack, notice board), roof (hut roof), fence_a, fence_b. Original design; not a copy
 of a specific building."""
 from detailkit import rustmodel
