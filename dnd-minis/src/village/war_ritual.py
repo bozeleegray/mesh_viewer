@@ -12,6 +12,12 @@ from detailkit import rustmodel
 
 
 def war_shrine():
+    """War-God's Shrine (2x2): an idol of plate armor and bones with a beast's skull for a head and a crown of blades, an
+    altar with a blood channel, and a ring of captured banners and weapons. Today the god speaks. The voice is a goblin on a
+    cask behind the idol, who shouts through a horn past its hip and lives on the offerings: a hen's leg in its belt, a
+    cheese with a slice gone at the foot of the cask. A believer on its knees holds up the next roast hen in awe. A goblin
+    child on the other side of the altar has seen everything and points. A 25 mm base has room between the braziers. FDM
+    builds have thicker fingers, ears and rings. One piece."""
     return rustmodel.pieces("war_war_shrine")
 
 

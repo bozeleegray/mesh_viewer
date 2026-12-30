@@ -336,6 +336,7 @@ Figures tagged `any` are listed once, at the end.
 | Nure-onna | `nure_onna` | monster | M | repo |
 | Ogre | `ogre` | monster | L | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
+| Panotti | `panotti` | monster | M | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Pteranodon | `pteranodon` | monster | M | repo |
@@ -986,6 +987,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Panotti | `panotti` | monster | M | assigned |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
@@ -2444,6 +2446,7 @@ Figures tagged `any` are listed once, at the end.
 | Oboroguruma | `oboroguruma` | monster | M | repo |
 | Okiku | `okiku` | monster | M | repo |
 | Oni | `oni` | monster | L | srd |
+| Panotti | `panotti` | monster | M | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
 | Poltergeist | `poltergeist` | monster | M | assigned |

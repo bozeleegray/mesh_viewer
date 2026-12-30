@@ -2,15 +2,22 @@
 //! a hide with a captive in it, and in the last one sits a skeleton. A round cage hangs from the arm of a gibbet beside
 //! them; the jailer's stool, whip and keys are in front. The cages are 20 mm high, so captives cannot stand up. One piece, `base`.
 //!
+//! Detail pass (#2652): the goblin jailer was after the captive's soup. Its head went in between the bars of the middle cage and
+//! does not come out again, because of the ears. It pulls with both hands and a foot against the bars; the captive holds the
+//! bowl up out of reach and has the goblin by the nose. Its spoon lies in the mud.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::{V3, linspace, v};
+use crate::geom::{V3, linspace, rot, v};
+use crate::kits::goblin::{self, Mood};
 use crate::kits::infernal::bone;
+use crate::kits::place::Local;
 use crate::kits::steppe_camp::rock;
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, at, bx, chain, cone, cyl, cyl_y, diff, hull, relief_slab, section, sphere, torus, union};
+use crate::kits::village::{G, at, bx, chain, cone, cyl, cyl_y, diff, hull, relief_slab, section, solid, sphere, torus, union};
 use crate::kits::village_props::{crow, skull};
-use crate::kits::war::{DEEP, Mud, PH, clan_mark, iron_plate, log, mud, put, stake, tie, tusk};
+use crate::kits::war::{DEEP, Mud, PH, along, clan_mark, iron_plate, log, mud, put, stake, tie, tusk};
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -31,6 +38,9 @@ const GY: f64 = 9.0;
 const HY: f64 = -3.6;
 /// Axis of its arm.
 const ARM: f64 = 39.0;
+/// Middle of the captive's cage, and where he sits in it.
+const MID: f64 = 0.5 * (XS[1] + XS[2]);
+const SEAT: V3 = V3([MID, 6.3, PH + 0.3]);
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(202);
@@ -45,6 +55,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.extend(cages(cfg, rng));
     parts.push(door(cfg, rng));
     parts.extend(inmates(cfg, rng));
+    parts.push(stuck_jailer(cfg));
+    parts.push(spoon(cfg));
     parts.extend(gibbet(cfg, rng));
     parts.extend(jailer(cfg, rng));
     parts.extend(litter(cfg, rng));
@@ -195,15 +207,19 @@ fn inmates(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(sphere(link + 0.3, 12).translate(x, Y1 - 0.95 - 0.4 * k as f64, z));
     }
     out.push(torus(1.2, link + 0.05, 8, 20).translate(x, 3.0, PH + 1.1));
-    out.push(captive(cfg).translate(mid(1), 5.4, PH + 0.3));
+    out.push(at(&captive(cfg), SEAT));
     out.push(remains(cfg).translate(mid(2), Y1 - 2.6, PH + 0.3));
-    // a bowl for the captive
-    let bowl = diff(&cone(0.0, 0.0, -0.4, 0.9, 1.5, 1.5, 20), &[cone(0.0, 0.0, 0.4, cfg.pick(0.5, 0.3), cfg.pick(1.0, 0.7), 1.0, 16)]);
-    out.push(bowl.translate(mid(1) + 3.2, 1.2, PH + 0.2));
     out
 }
 
-/// Man who sits with his arms round his knees, looking out through the bars. About 11 mm high, facing -Y.
+/// The goblin's head in the cage, 0.78 of the size of `goblin::head`: 3.3 mm wide where the bars leave 2.7 (2.1 on FDM). The
+/// back of the skull is wedged between the two bars and the ears lie against them from inside.
+fn stuck_head() -> Local {
+    Local::new(v(MID, -0.85, 8.9), rot(-6.0, 0.0, 180.0), 0.78)
+}
+
+/// Man who sits with his knees up, facing -Y, about 11 mm high to the crown. His right hand has the goblin by the nose over his
+/// knees, the left one holds his bowl up behind him, out of its reach.
 fn captive(cfg: &Cfg) -> Manifold {
     let s = cfg.seg(18);
     let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(24)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
@@ -217,17 +233,90 @@ fn captive(cfg: &Cfg) -> Manifold {
         chain(&[v(-0.75, -1.3, 9.5), v(0.75, -1.3, 9.5)], &[0.38], 10),
         hull(&[e([0.0, 0.3, 9.5], [1.45, 1.4, 1.35]), e([0.0, 0.9, 7.4], [1.1, 0.7, 0.7])]),
         hull(&[e([0.0, -1.0, 8.0], [0.95, 0.7, 0.6]), e([0.0, -1.3, 6.7], [0.45, 0.45, 0.45])]),
-        // hands clasped in front of the shins
-        chain(&[v(-0.7, -3.3, 3.6), v(0.7, -3.3, 3.4)], &[0.7], s),
     ];
+    // right arm: thumb and finger on both sides of the tip of the nose
+    let nose = stuck_head().p(0.0, -3.3, -0.1) - SEAT;
+    let fist = nose + v(-0.1, 1.55, 0.15);
+    let mut arm = |shoulder: V3, elbow: V3, hand: V3| {
+        out.push(chain(&[shoulder, elbow, hand], &[0.8, 0.7, 0.6], s));
+        // cuff
+        out.push(along(&torus(0.7, cfg.pick(0.35, 0.5), 8, 16), elbow.lerp(hand, 0.66), hand));
+    };
+    arm(v(-1.9, 0.6, 6.2), v(-2.6, -1.2, 6.3), fist);
+    // left arm: straight up, the bowl on the hand
+    let palm = v(3.0, -0.2, 10.3);
+    arm(v(1.9, 0.6, 6.2), v(3.7, 0.4, 7.7), palm);
+    for q in [-1.0, 1.0] {
+        let tip = nose + v(q * cfg.pick(0.55, 0.62), 0.1, 0.0);
+        out.push(chain(&[fist + v(q * 0.3, -0.3, 0.0), fist + v(q * 0.75, -0.8, 0.0), tip], &[cfg.pick(0.35, 0.5)], 12));
+    }
+    let bowl = diff(&cone(0.0, 0.0, -0.4, 0.9, 1.5, 1.5, 20), &[cone(0.0, 0.0, 0.4, cfg.pick(0.5, 0.3), cfg.pick(1.0, 0.7), 1.0, 16)]);
+    out.push(at(&bowl, palm + v(0.0, 0.0, 0.75)));
     for q in [-1.0, 1.0] {
         out.push(chain(&[v(q * 0.9, 0.9, 1.1), v(q * 1.15, -2.0, 5.0), v(q * 0.95, -2.3, 0.6)], &[1.1, 0.9, 0.7], s));
         out.push(hull(&[e([q * 0.95, -2.3, 0.4], [0.65, 0.7, 0.6]), e([q * 1.05, -3.6, 0.3], [0.65, 0.7, 0.45])]));
-        out.push(chain(&[v(q * 1.9, 0.6, 6.2), v(q * 2.5, -1.0, 4.2), v(q * 0.7, -3.2, 3.5)], &[0.8, 0.7, 0.6], s));
-        // cuffs
-        out.push(at(&torus(0.7, cfg.pick(0.35, 0.5), 8, 16).rotate(0.0, 60.0 * q, 0.0), v(q * 1.3, -2.55, 3.75)));
     }
     union(&out)
+}
+
+/// The goblin jailer in front of the middle cage, bent forward, its head inside. It stands on its right leg; both fists and
+/// the left foot push against the bars. In its frame -Y points into the cage and +X to the left of the row.
+fn stuck_jailer(cfg: &Cfg) -> Manifold {
+    let k = Local::new(v(MID, -8.0, PH - 0.1), rot(0.0, 0.0, 180.0), 1.0);
+    // x of the two bars and y of their axes in this frame
+    let (bar, axis) = ((XS[2] - XS[1]) / 6.0, -8.0 - Y0);
+    let mut o: Vec<Op> = vec![
+        add(k.ell([0.0, 0.2, 4.4], [1.55, 1.4, 1.35]), 0.0),
+        add(k.ell([0.0, -1.3, 5.0], [1.65, 1.6, 1.35]), 0.5),
+        add(k.ell([0.0, -2.7, 5.8], [1.85, 1.6, 1.4]), 0.5),
+        // the neck, between the bars
+        add(k.cone([0.0, -3.7, 6.1], [0.0, -6.2, 6.7], 0.95, 0.85), 0.3),
+        // belt, and a patch on the seat of its breeches
+        add(Ring(k.p(0.0, -0.6, 4.65), k.dir(0.0, -0.93, 0.37), 1.55, cfg.pick(0.32, 0.5)), 0.06),
+        add(k.cuboid_r([0.35, 1.4, 4.7], [0.62, 0.35, 0.6], 0.15, rot(12.0, 0.0, 14.0)), 0.04),
+        // the leg it stands on
+        add(k.cone([-0.75, 0.3, 4.0], [-1.05, -0.8, 2.2], 1.1, 0.82), 0.3),
+        add(k.cone([-1.05, -0.8, 2.2], [-0.85, 0.5, 0.6], 0.8, 0.64), 0.15),
+        // the leg it pushes with: heel on the bottom rail, sole against the bar
+        add(k.cone([0.85, -0.2, 4.3], [2.2, -2.6, 4.4], 1.1, 0.82), 0.3),
+        add(k.cone([2.2, -2.6, 4.4], [bar, -4.1, 2.5], 0.8, 0.64), 0.15),
+    ];
+    // braces that cross on its back
+    for s in [-1.0, 1.0] {
+        let strap = [[0.95 * s, -0.4, 5.75], [0.0, -1.95, 7.0], [-0.95 * s, -3.0, 7.0], [-1.1 * s, -3.7, 6.4]];
+        o.push(add(k.vine(&strap, &[cfg.pick(0.32, 0.5)]), 0.05));
+    }
+    let toe_r = cfg.r_feature(0.34);
+    // heel, ball, and the direction of the toes
+    let sole = axis + bar_r(cfg) + 0.42;
+    let feet = [([-0.85, 0.6, 0.42], [-0.95, -0.8, 0.35], [0.0, -1.0, -0.05]), ([bar, sole + 0.1, 2.05], [bar, sole, 3.35], [0.0, -0.1, 1.0])];
+    for (heel, ball, d) in feet {
+        o.push(add(k.cone(heel, ball, 0.66, 0.58), 0.15));
+        for t in cfg.choose(vec![-0.5, 0.0, 0.5], vec![-0.5, 0.5]) {
+            let toe = |f: f64, l: f64| [ball[0] + f * t, ball[1] + l * d[1], ball[2] + l * d[2]];
+            o.push(add(k.cone(toe(0.7, 0.0), toe(1.25, 0.95), 0.4, toe_r), 0.06));
+        }
+    }
+    for s in [-1.0, 1.0] {
+        let (elbow, fist) = ([2.85 * s, -3.5, 5.35], [bar * s, axis + 0.25, 5.95]);
+        o.push(add(k.cone([1.55 * s, -2.9, 6.3], elbow, 0.92, 0.68), 0.25));
+        o.push(add(k.cone(elbow, fist, 0.66, 0.56), 0.12));
+        o.push(add(k.sphere(fist, 0.86), 0.12));
+        // knuckles
+        for z in cfg.choose(vec![-0.5, 0.0, 0.5], vec![]) {
+            o.push(add(k.sphere([fist[0] + 0.45 * s, fist[1] + 0.55, fist[2] + z], 0.34), 0.08));
+        }
+    }
+    o.extend(goblin::head(cfg, &stuck_head(), Mood::Wince, [4.8, 0.45, 0.9]));
+    solid(Field::from_ops(&o, cfg.vox(0.1), 0.6))
+}
+
+/// The jailer's spoon, dropped in the mud beside its foot.
+fn spoon(cfg: &Cfg) -> Manifold {
+    let (a, b) = (v(-1.9, -8.3, PH + 0.15), v(1.8, -9.6, PH + 0.2));
+    let bowl = diff(&sphere(1.0, 20).scale(1.35, 1.0, 0.6), &[sphere(1.0, 16).scale(0.9, 0.6, 0.45).translate(0.0, 0.0, 0.55)]);
+    let turn = (b[1] - a[1]).atan2(b[0] - a[0]).to_degrees();
+    union(&[chain(&[a, b], &[cfg.pick(0.42, 0.55)], 12), put(&bowl, a[0], a[1], a[2] + 0.1, turn)])
 }
 
 /// Skeleton slumped against the back wall, facing -Y.
