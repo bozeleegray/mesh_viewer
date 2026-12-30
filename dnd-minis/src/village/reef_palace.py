@@ -38,6 +38,10 @@ REEF_PALACE = {
 #   {"id": "village:reef_pearl_vault", "name": "Pearl Vault", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "vault",
 #    "tags": {
 #     "environment": ["plane-of-water", "water"],
+#     "set": ["underwater"]}},
+#   {"id": "village:reef_sea_palace", "name": "Sea Ruler's Palace", "kind": "building", "grid_w": 4, "grid_h": 4, "function": "sea_palace",
+#    "tags": {
+#     "environment": ["plane-of-water", "water"],
 #     "set": ["underwater"]}}
 #  ]}
 # ///

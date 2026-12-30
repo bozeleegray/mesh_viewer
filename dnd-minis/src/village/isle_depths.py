@@ -29,3 +29,18 @@ ISLE_DEPTHS = {
     "isle_tidal_dungeon": ("Tidal Dungeon", (3, 2), tidal_dungeon),
     "isle_sea_stack": ("Outlying Sea Stack", (1, 1), sea_stack),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/isle_depths.py",
+#  "items": [
+#   {"id": "village:isle_sea_stack", "name": "Outlying Sea Stack", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "sea_stack",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_tidal_dungeon", "name": "Tidal Dungeon", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "tidal_dungeon",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}}
+#  ]}
+# ///

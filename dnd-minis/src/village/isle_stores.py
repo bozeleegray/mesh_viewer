@@ -49,6 +49,14 @@ ISLE_STORES = {
 #   {"id": "village:isle_cistern", "name": "Rain Cistern", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "cistern",
 #    "tags": {
 #     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_smithy", "name": "Fortress Smithy", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "smithy",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_storehouse", "name": "Siege Storehouse", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "storehouse",
+#    "tags": {
+#     "environment": ["coast", "water"],
 #     "set": ["island"]}}
 #  ]}
 # ///
