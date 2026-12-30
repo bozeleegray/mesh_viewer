@@ -3,11 +3,14 @@
 //! weapons and the standard of the company; `tent_left`, `tent_middle` and `tent_right`, which lift off. One, two and three
 //! strokes on their roofs number them.
 //!
+//! A bear has gone to bed in the third tent. Its feet stick out of the door, and it hugs one of the two goblins who live
+//! there; the other one sits outside on its pack, in a nightcap and a blanket.
+//!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{linspace, v};
 use crate::kits::infernal::{bone, horned_skull};
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, bx, chain, diff, make_room, relief_slab, sphere, union};
+use crate::kits::village::{G, bx, chain, diff, hull, make_room, relief_slab, sphere, union};
 use crate::kits::village_base::barrel;
 use crate::kits::war::{DEEP, Mud, PH, along, axe, banner, log, mud, put, round_shield, sleeping_place, spear, tie};
 use crate::kits::war_yard::{ROPES, STAGGER, TENT_GABLE, TENT_L, pack, soldier_tent, tent_room};
@@ -73,12 +76,13 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     // the third tent has a guest
     parts.push(bear(cfg).translate(STEP, Y, PAD - 0.1));
     parts.push(hugged_goblin(cfg).translate(STEP, Y, PAD - 0.1));
+    parts.push(evicted_goblin(cfg).translate(17.7, -9.3, Z));
     parts.extend(shields(cfg, rng));
     parts.extend(weapons(cfg, STEP / 2.0, -10.0, rng));
     parts.extend(standard(cfg, -33.4, rng));
     parts.push(barrel(cfg, 33.8, -9.9, Z, 2.3, 6.2));
     parts.push(barrel(cfg, 30.1, -10.9, Z, 1.5, 3.8));
-    for (x, y, a) in [(8.2, -11.6, 12.0), (17.4, -11.4, 160.0)] {
+    for (x, y, a) in [(8.2, -11.6, 12.0), (-1.5, -11.7, 170.0)] {
         let d = v(f64::to_radians(a).cos(), f64::to_radians(a).sin(), 0.0) * 1.5;
         parts.push(bone(cfg, v(x, y, PH + 0.2) - d, v(x, y, PH + 0.2) + d, 0.5));
     }
@@ -170,6 +174,56 @@ fn hugged_goblin(cfg: &Cfg) -> Manifold {
     out.push(chain(&[v(0.9, -2.5, 11.6), v(2.2, -3.4, 12.0), hand], &[0.65, 0.58, 0.55], s));
     let fingers = cfg.choose(&[-0.45, 0.0, 0.45][..], &[-0.4, 0.4][..]);
     out.extend(fingers.iter().map(|&d| chain(&[hand, hand + v(0.2 + d, -0.35, 0.95)], &[cfg.pick(0.3, 0.45)], 10)));
+    diff(&union(&out), &cut)
+}
+
+/// Goblin turned out of its bed, 14 mm high with its seat: it sits on its pack in a nightcap, a blanket round its shoulders,
+/// its chin on its fists and its bare feet off the ground. Faces -Y; the origin is under the middle of the pack.
+fn evicted_goblin(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        // the pack stands on the edge of the ditch: a clod of earth under it
+        pack(cfg),
+        bx(-1.5, 1.5, -1.1, 1.2, DEEP - Z, 0.8),
+        e([0.0, 0.0, 6.6], [1.7, 1.4, 1.2]),
+        chain(&[v(0.0, 0.0, 6.8), v(0.0, -0.2, 9.4)], &[1.35, 1.1], s),
+        // head, chin and long nose
+        e([0.0, -0.5, 11.3], [1.7, 1.55, 1.55]),
+        e([0.0, -1.2, 10.4], [0.95, 0.8, 0.7]),
+        chain(&[v(0.0, -1.8, 11.3), v(0.0, -2.8, 10.8)], &[0.52, cfg.pick(0.42, 0.5)], 12),
+        // nightcap: a rolled brim, and its tip with a bobble hangs down to the right
+        e([0.0, -0.3, 12.4], [1.7, 1.55, 0.5]),
+        chain(&[v(0.0, -0.2, 12.5), v(0.6, 0.1, 13.6), v(1.7, 0.3, 13.6), v(2.4, 0.4, 12.8)], &[1.3, 0.95, 0.65, cfg.pick(0.45, 0.55)], s),
+        sphere(0.75, 14).translate(2.6, 0.4, 12.3),
+        // blanket over the shoulders and the back
+        hull(&[
+            sphere(0.8, 14).translate(-1.6, 0.4, 9.3),
+            sphere(0.8, 14).translate(1.6, 0.4, 9.3),
+            sphere(0.7, 14).translate(-2.2, 0.4, 5.9),
+            sphere(0.7, 14).translate(2.2, 0.4, 5.9),
+            sphere(0.8, 14).translate(0.0, 0.8, 9.1),
+            sphere(0.8, 14).translate(0.0, 1.0, 6.0),
+        ]),
+    ];
+    let mut cut = Vec::new();
+    for q in [-1.0, 1.0] {
+        // the ears hang down on the blanket
+        out.push(chain(&[v(q * 1.4, -0.3, 11.3), v(q * 2.3, -0.1, 10.8), v(q * 2.7, 0.1, 9.8)], &[0.8, 0.65, cfg.pick(0.4, 0.55)], 12));
+        // edge of the blanket
+        out.push(chain(&[v(q * 1.6, -0.5, 9.2), v(q * 2.1, -0.7, 6.2)], &[0.6, 0.65], 12));
+        // elbows on the knees, fists under the chin
+        out.push(chain(&[v(q * 1.4, -0.5, 8.9), v(q * 1.3, -2.0, 7.2), v(q * 0.65, -1.8, 9.6)], &[0.6, 0.55, 0.52], s));
+        out.push(e([q * 0.65, -1.8, 9.7], [0.62, 0.62, 0.6]));
+        // bare legs against the pack
+        out.push(chain(&[v(q * 0.9, -0.5, 6.4), v(q * 1.1, -1.9, 6.2), v(q * 1.1, -1.9, 2.8)], &[0.85, 0.72, 0.55], s));
+        out.push(e([q * 1.1, -2.2, 2.4], [0.65, 1.0, 0.55]));
+        // brows that rise towards the middle, tired eyes
+        out.push(chain(&[v(q * 0.35, -1.95, 12.05), v(q * 1.15, -1.75, 11.7)], &[cfg.pick(0.3, 0.45)], 10));
+        cut.push(chain(&[v(q * 0.55, -2.0, 11.4), v(q * 1.1, -1.8, 11.25)], &[cfg.pick(0.18, 0.28)], 8));
+    }
+    // the corners of the mouth point down
+    cut.push(chain(&[v(-0.6, -1.85, 10.3), v(0.0, -2.05, 10.65), v(0.6, -1.85, 10.3)], &[cfg.pick(0.18, 0.28)], 8));
     diff(&union(&out), &cut)
 }
 
