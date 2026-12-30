@@ -6,7 +6,9 @@ stepping-stone path through a raked-gravel garden, past a stone lantern, rinse a
 fed by a bamboo spout, and crawl in through a low guest entrance under its own small pent roof. A
 plank veranda runs along the front with a full-height sliding lattice screen (the doorway a Medium
 mini fits through). Inside: a tatami floor with a sunken hearth and kettle, and a raised alcove with a
-hanging scroll and a vase. Two pieces: walls (with base, garden and interior) and the roof.
+hanging scroll and a vase. An oni has come to tea: too big for the low entrance, it sits on the veranda
+with a bowl far too small for it, its club put aside and its sandals off, as manners ask. The samurai who
+was there first leaves through the low entrance on his hands and knees, a finger on his lips. Two pieces: walls (with base, garden and interior) and the roof.
 Original design; not a copy of a specific building."""
 from detailkit import rustmodel
 
