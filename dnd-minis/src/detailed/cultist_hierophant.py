@@ -20,7 +20,7 @@ TAGS = {"category": "monster",
         "role": "head of a cult",
         "weapons": ["pact blade", "radiance"],
         "gear": ["miter", "cope", "stole", "holy symbol", "candles"],
-        "armor": "breastplate",
+        "armor": "plate",
         "features": ["rays of light", "sun over the palm", "burning train", "mouse", "altar steps"],
         "pose": "on the steps of an altar, a sun over one palm, the other hand on the pact blade"}
 INFO = {}
@@ -40,7 +40,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:cultist_hierophant", "name": "Cultist Hierophant", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 32.6, "hp": 144, "armor_class": 16, "challenge": 10.0, "stat_block": "Cultist Hierophant (Monster Manual 2024)", "engraved": "HP 144",
 #    "tags": {
-#     "armor": ["breastplate"],
+#     "armor": ["plate"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["radiant", "slashing"],
 #     "environment": ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"],

@@ -472,6 +472,102 @@
 "vulnerability": []
 },
 {
+"ac": 22,
+"cr": 23,
+"deals": [
+"force",
+"necrotic",
+"radiant"
+],
+"edition": "Monster Manual 2024",
+"hp": 346,
+"immunity": [
+"necrotic",
+"radiant"
+],
+"name": "Empyrean",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 13,
+"cr": 1,
+"deals": [
+"necrotic",
+"radiant"
+],
+"edition": "Monster Manual 2024",
+"hp": 22,
+"immunity": [],
+"name": "Empyrean Iota",
+"resistance": [
+"bludgeoning",
+"piercing",
+"slashing"
+],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 8,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 117,
+"immunity": [],
+"name": "Githyanki Knight",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 16,
+"deals": [
+"fire",
+"force",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 255,
+"immunity": [],
+"name": "Githyanki Dracomancer",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 6,
+"deals": [
+"bludgeoning",
+"psychic"
+],
+"edition": "Monster Manual 2024",
+"hp": 84,
+"immunity": [],
+"name": "Githzerai Zerth",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 18,
+"cr": 12,
+"deals": [
+"psychic"
+],
+"edition": "Monster Manual 2024",
+"hp": 169,
+"immunity": [],
+"name": "Githzerai Psion",
+"resistance": [],
+"vulnerability": []
+},
+{
 "ac": 16,
 "cr": 10,
 "deals": [
@@ -574,102 +670,6 @@
 "fire",
 "necrotic"
 ],
-"vulnerability": []
-},
-{
-"ac": 22,
-"cr": 23,
-"deals": [
-"force",
-"necrotic",
-"radiant"
-],
-"edition": "Monster Manual 2024",
-"hp": 346,
-"immunity": [
-"necrotic",
-"radiant"
-],
-"name": "Empyrean",
-"resistance": [
-"bludgeoning",
-"piercing",
-"slashing"
-],
-"vulnerability": []
-},
-{
-"ac": 13,
-"cr": 1,
-"deals": [
-"necrotic",
-"radiant"
-],
-"edition": "Monster Manual 2024",
-"hp": 22,
-"immunity": [],
-"name": "Empyrean Iota",
-"resistance": [
-"bludgeoning",
-"piercing",
-"slashing"
-],
-"vulnerability": []
-},
-{
-"ac": 18,
-"cr": 8,
-"deals": [
-"psychic",
-"slashing"
-],
-"edition": "Monster Manual 2024",
-"hp": 117,
-"immunity": [],
-"name": "Githyanki Knight",
-"resistance": [],
-"vulnerability": []
-},
-{
-"ac": 18,
-"cr": 16,
-"deals": [
-"fire",
-"force",
-"slashing"
-],
-"edition": "Monster Manual 2024",
-"hp": 255,
-"immunity": [],
-"name": "Githyanki Dracomancer",
-"resistance": [],
-"vulnerability": []
-},
-{
-"ac": 17,
-"cr": 6,
-"deals": [
-"bludgeoning",
-"psychic"
-],
-"edition": "Monster Manual 2024",
-"hp": 84,
-"immunity": [],
-"name": "Githzerai Zerth",
-"resistance": [],
-"vulnerability": []
-},
-{
-"ac": 18,
-"cr": 12,
-"deals": [
-"psychic"
-],
-"edition": "Monster Manual 2024",
-"hp": 169,
-"immunity": [],
-"name": "Githzerai Psion",
-"resistance": [],
 "vulnerability": []
 }
 ],

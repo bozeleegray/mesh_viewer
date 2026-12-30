@@ -17,7 +17,7 @@ META = {"name": "Aberrant Cultist", "diam": 25.0, "size": "M", "height": 28.8, "
 TAGS = {"category": "monster",
         "race": "human",
         "creature_type": "humanoid",
-        "role": "servant of the Far Realm",
+        "role": "servant of the far realm",
         "weapons": ["tentacles"],
         "gear": ["robe", "teacup"],
         "armor": "none",

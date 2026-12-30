@@ -20,7 +20,7 @@ TAGS = {"category": "monster",
         "role": "servant of a fiend",
         "weapons": ["burning axe"],
         "gear": ["contract", "robe"],
-        "armor": "breastplate",
+        "armor": "plate",
         "features": ["horns", "fire", "imp", "quill", "sigil circle"],
         "pose": "a burning axe over one shoulder, reading a contract that reaches the ground"}
 INFO = {}
@@ -40,7 +40,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:fiend_cultist", "name": "Fiend Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.7, "hp": 127, "armor_class": 16, "challenge": 8.0, "stat_block": "Fiend Cultist (Monster Manual 2024)", "engraved": "HP 127",
 #    "tags": {
-#     "armor": ["breastplate"],
+#     "armor": ["plate"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["fire", "slashing"],
 #     "environment": ["abyss", "nine-hells", "ruins", "temple", "urban"],
