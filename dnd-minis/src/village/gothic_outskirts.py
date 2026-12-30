@@ -6,7 +6,9 @@ Shared parts: kits::gothic, kits::gothic_outskirts (dnd-models).
            stools, bunk, shelf with jars; steps let down on chains, lantern, campfire, tethering post.
     roof - bow roof with hoops, a patch, a stovepipe and a crow; two rails inside the walls hold it; lifts off.
 `gothic_hanging_tree` - 1x1, one piece, 75 mm high: twisted dead tree with a face in its trunk, an iron cage on a chain, crows,
-    a small grave at the roots with a hand coming out of it.
+    a small grave at the roots with a hand coming out of it. A vampire sleeps upside down on the limb opposite the cage, in a
+    sleeping mask and a nightcap, between a bat that hangs and one that sits upright; his shoes and his top hat, with a rat in
+    it, stand below.
 `gothic_scarecrow_farm` - 3x2 squares, two prints:
     base - half-timbered farmhouse with one furnished room and a 30 mm doorway; five rows of withered corn, rotten pumpkins,
            scarecrow with a crow on its arm; cart that has lost a wheel; empty pen with a broken rail.
