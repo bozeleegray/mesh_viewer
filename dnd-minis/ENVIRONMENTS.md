@@ -776,6 +776,7 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Queensland tiger | `queensland_tiger` | monster | M | assigned |
+| Questing Beast | `questing_beast` | monster | L | assigned |
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
@@ -994,6 +995,7 @@ Figures tagged `any` are listed once, at the end.
 | Pony | `pony` | monster | M | assigned |
 | Puca | `puca` | monster | L | repo |
 | Qilin | `qilin` | monster | L | repo |
+| Questing Beast | `questing_beast` | monster | L | assigned |
 | Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
@@ -1189,6 +1191,7 @@ Figures tagged `any` are listed once, at the end.
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Puca | `puca` | monster | L | repo |
+| Questing Beast | `questing_beast` | monster | L | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Raven | `raven` | monster | S | srd |
 | Riding Horse | `riding_horse` | monster | L | assigned |
