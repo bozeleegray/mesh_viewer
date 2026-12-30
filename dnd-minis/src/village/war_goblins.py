@@ -8,8 +8,9 @@ parts of this batch are in kits::war_goblin (dnd-models). The doors are made for
                       a lid; in the den three beds, a coin heap, a chest and a fire; an alarm of pots and bones on a line.
                       Pieces: `base`, and `top`, the upper part of the mound with a dead tree and a chimney.
 `war_wolf_pens`     - Wolf and Worg Pens (#195, 3x2): three pens with spiked gates, with a wolf at rest and one that
-                      howls, a rail with three goblin saddles, a feeding post and gnawed bones. Pieces: `base`, and
-                      `roof`, a lean-to of planks and scrap iron.
+                      howls, a rail with three goblin saddles, a feeding post and gnawed bones. A goblin and a wolf pup
+                      pull at the same bone, another pup sleeps on the sleeping wolf. Pieces: `base`, and `roof`, a
+                      lean-to of planks and scrap iron.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel

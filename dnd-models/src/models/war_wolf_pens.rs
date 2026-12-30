@@ -1,7 +1,8 @@
 //! Goblinoid War Camp (#189), batch 2: Wolf and Worg Pens (#195), 3x2. Three pens in a row behind spiked gates: a wolf
 //! sleeps in the first, one howls in the second, and the third is open and has room for a 25 mm base. In the yard in front
-//! are a rail with goblin saddles, a feeding post and gnawed bones. Pieces: `base`; `roof`, a lean-to of planks and scrap
-//! iron over the back of the pens, which lifts off.
+//! are a rail with goblin saddles, a feeding post and gnawed bones. It is feeding time: a goblin and a wolf pup pull at
+//! the same bone in front of the open pen, and another pup sleeps on the back of the sleeping wolf. Pieces: `base`; `roof`,
+//! a lean-to of planks and scrap iron over the back of the pens, which lifts off.
 //!
 //! Units mm, Z up, front = -Y.
 use crate::geom::v;
@@ -65,6 +66,8 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     // the beasts
     parts.push(put(&hound(cfg, Hound::Lying), -25.2, 8.2, Z, 0.0));
     parts.push(put(&hound(cfg, Hound::Howling), -4.4, 4.4, Z, -6.0));
+    parts.push(sleeping_pup(cfg).translate(-25.2, 11.4, Z + 6.7));
+    parts.extend(tug_of_war(cfg));
     // straw for the third one and a bone it left, in the corner, clear of a 25 mm base
     let nest = sphere(1.0, cfg.seg(28)).scale(2.5, 2.3, 1.5).translate(31.0, 17.9, PH - 0.4);
     parts.push(nest);
@@ -170,6 +173,97 @@ fn fronts(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     let right = gate(cfg, 12.4, 13.0, false, rng).mirror([1.0, 0.0, 0.0]);
     out.push(put(&right, ends[3] + 0.5, FRONT - 1.0, Z, 91.0));
     out
+}
+
+/// A goblin leans back and a pup, its rump in the air, pulls the other way, with one bone between them. Along X in the
+/// yard in front of the open pen, clear of both leaves of its gate.
+fn tug_of_war(cfg: &Cfg) -> Vec<Manifold> {
+    let (pup, gob, y) = (20.5, 24.6, -15.5);
+    vec![
+        put(&bowing_pup(cfg).scale(1.2, 1.2, 1.2), pup, y, Z, 90.0),
+        put(&tugging_goblin(cfg).scale(1.3, 1.3, 1.3), gob, y, Z, -90.0),
+        // from inside the muzzle to behind the fists
+        bone(cfg, v(pup - 0.7, y, Z + 4.55), v(gob + 1.3, y, Z + 5.25), 0.6),
+    ]
+}
+
+/// Wolf pup in a play bow, facing -Y: forelegs stretched out, rump and tail up. Its jaws close round (0, 0.3, 3.8).
+fn bowing_pup(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        e([0.0, 1.7, 4.0], [1.5, 1.5, 1.35]),
+        chain(&[v(0.0, 1.4, 3.8), v(0.0, 0.1, 3.8)], &[0.85, 0.65], s),
+        sphere(cfg.pick(0.45, 0.55), 12).translate(0.0, -0.2, 4.25),
+        // neck, chest, back and the raised rump
+        chain(&[v(0.0, 2.1, 3.7), v(0.0, 3.8, 3.1)], &[1.25, 1.35], s),
+        e([0.0, 4.3, 2.7], [1.8, 1.9, 1.7]),
+        chain(&[v(0.0, 4.3, 3.0), v(0.0, 7.4, 3.9)], &[1.55, 1.6], s),
+        e([0.0, 7.5, 3.9], [1.9, 1.8, 1.9]),
+        // the tail wags up high
+        chain(&[v(0.0, 8.5, 4.6), v(0.0, 9.6, 6.2), v(0.0, 9.3, 7.8)], &[0.85, 0.75, cfg.pick(0.5, 0.65)], s),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.85, 2.0, 4.8), v(q * 1.45, 2.5, 6.5)], &[0.7, cfg.pick(0.35, 0.55)], 12));
+        out.push(e([q * 0.65, 0.55, 4.55], [0.35, 0.35, 0.35]));
+        out.push(chain(&[v(q * 1.1, 4.0, 2.4), v(q * 1.4, 2.4, 0.5), v(q * 1.4, 1.2, 0.35)], &[0.8, 0.72, 0.7], s));
+        out.push(e([q * 1.4, 0.8, 0.4], [0.8, 1.0, 0.65]));
+        out.push(chain(&[v(q * 1.3, 7.5, 3.2), v(q * 1.6, 8.6, 1.7), v(q * 1.6, 7.7, 0.3)], &[1.1, 0.8, 0.75], s));
+        out.push(e([q * 1.6, 7.2, 0.3], [0.8, 1.1, 0.65]));
+    }
+    union(&out)
+}
+
+/// Goblin that leans back on its heels, facing -Y, both fists round the end of a bone at (0, 0.3, 4).
+fn tugging_goblin(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        e([0.0, 4.8, 3.2], [1.6, 1.3, 1.3]),
+        chain(&[v(0.0, 4.8, 3.4), v(0.0, 5.4, 5.0), v(0.0, 5.7, 6.4)], &[1.4, 1.35, 1.2], s),
+        // the flap of the loincloth drags on the ground and props the back
+        hull(&[e([0.0, 5.0, 3.0], [1.2, 0.6, 0.6]), e([0.0, 6.0, 0.1], [1.3, 0.6, 0.5])]),
+        // head, chin and long nose
+        e([0.0, 5.3, 8.3], [1.7, 1.6, 1.55]),
+        e([0.0, 4.5, 7.4], [0.95, 0.8, 0.65]),
+        chain(&[v(0.0, 4.1, 8.4), v(0.0, 2.9, 7.9)], &[0.55, cfg.pick(0.42, 0.5)], 12),
+    ];
+    for q in [-1.0, 1.0] {
+        // big ears, a heavy brow
+        out.push(chain(&[v(q * 1.4, 5.5, 8.4), v(q * 2.5, 5.9, 9.3), v(q * 3.3, 6.2, 10.3)], &[0.85, 0.65, cfg.pick(0.35, 0.55)], 12));
+        out.push(chain(&[v(q * 0.2, 3.95, 9.0), v(q * 1.15, 4.15, 9.35)], &[cfg.pick(0.35, 0.55)], 10));
+        out.push(chain(&[v(q * 1.3, 5.6, 6.3), v(q * 1.7, 3.3, 4.9), v(q * 0.55, 0.9, 4.1)], &[0.7, 0.58, 0.55], s));
+        // one fist in front of the other
+        out.push(e([q * 0.4, 0.3 + 0.35 * q, 4.0], [0.75, 0.75, 0.7]));
+        // braced legs, heels dug in
+        out.push(chain(&[v(q * 0.9, 4.6, 3.0), v(q * 1.6, 2.6, 2.9), v(q * 1.4, 1.5, 0.5)], &[0.9, 0.78, 0.65], s));
+        out.push(e([q * 1.4, 0.9, 0.3], [0.75, 1.35, 0.65]));
+    }
+    // eyes screwed up and teeth clenched
+    let mut cut = Vec::new();
+    for q in [-1.0, 1.0] {
+        cut.push(chain(&[v(q * 0.35, 3.75, 8.6), v(q * 1.0, 3.9, 8.75)], &[cfg.pick(0.18, 0.28)], 8));
+    }
+    cut.push(chain(&[v(-0.75, 3.75, 7.45), v(0.0, 3.6, 7.3), v(0.75, 3.75, 7.45)], &[cfg.pick(0.2, 0.3)], 8));
+    diff(&union(&out), &cut)
+}
+
+/// Pup curled up asleep, its chin on its paws and its tail round to its nose. The origin is the middle of its body.
+fn sleeping_pup(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        e([0.0, 0.6, 1.0], [2.5, 2.3, 1.7]),
+        e([-1.1, -1.4, 1.5], [1.4, 1.35, 1.2]),
+        chain(&[v(-0.9, -2.1, 1.3), v(0.3, -2.7, 0.9)], &[0.7, 0.55], s),
+        chain(&[v(1.9, 1.6, 0.8), v(2.4, -0.6, 0.7), v(1.2, -2.3, 0.7), v(0.1, -2.6, 0.7)], &[0.85, 0.75, 0.65, 0.55], s),
+        e([-0.2, -1.9, 0.5], [1.3, 0.8, 0.55]),
+    ];
+    for q in [-1.0, 1.0] {
+        let x = -1.1 + q * 0.85;
+        out.push(chain(&[v(x, -1.1, 2.3), v(x + q * 0.5, -0.8, 3.4)], &[0.6, cfg.pick(0.35, 0.55)], 12));
+    }
+    union(&out)
 }
 
 /// Three saddles for goblins on a rail along X, with stirrups that hang down beside it.
