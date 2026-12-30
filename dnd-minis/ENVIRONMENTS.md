@@ -427,6 +427,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lamia | `lamia` | monster | L | srd |
 | Lion | `lion` | monster | L | srd |
+| Lizard | `lizard` | monster | S | assigned |
 | Magmin | `magmin` | monster | S | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -685,6 +686,7 @@ Figures tagged `any` are listed once, at the end.
 | Likho | `likho` | monster | M | repo |
 | Lindworm | `lindworm` | monster | L | repo |
 | Lion | `lion` | monster | L | srd |
+| Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
@@ -887,6 +889,7 @@ Figures tagged `any` are listed once, at the end.
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
+| Lizard | `lizard` | monster | S | assigned |
 | Mammoth | `mammoth` | monster | L | repo |
 | Manananggal | `manananggal` | monster | M | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -1056,6 +1059,7 @@ Figures tagged `any` are listed once, at the end.
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
+| Lizard | `lizard` | monster | S | assigned |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Mimi | `mimi` | monster | M | assigned |
@@ -1172,6 +1176,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
+| Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Manticore | `manticore` | monster | L | srd |
 | Mapinguari | `mapinguari` | monster | L | repo |
@@ -1626,6 +1631,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kyokotsu | `kyokotsu` | monster | M | repo |
 | Lich | `lich` | monster | M | srd |
+| Lizard | `lizard` | monster | S | assigned |
 | Mimic | `mimic` | monster | M | srd |
 | Mokumokuren | `mokumokuren` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
@@ -1813,6 +1819,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
+| Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
 | Merrow | `merrow` | monster | L | srd |
 | Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
@@ -2223,6 +2230,7 @@ Figures tagged `any` are listed once, at the end.
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
+| Lizard | `lizard` | monster | S | assigned |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |
