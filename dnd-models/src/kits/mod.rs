@@ -130,6 +130,7 @@ pub mod quadruped;
 pub mod quaggoth;
 pub mod rat;
 pub mod relief;
+pub mod river;
 pub mod robed;
 pub mod rampart;
 pub mod ruin;

@@ -188,6 +188,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) more of the Haunted Gothic Town: closed stair, square slated spire, stopped dial, raven for a weathervane, gargoyle, curtain, wax figures, specimens, props of the doctor, the scholar and the chandler; `inner` puts a part on the inside of a wall | `kits::gothic_trades` |
 | (Rust only) props of the Haunted Gothic Town: grave markers, raven, chain, iron cage, noose, pillory, notice post, garlic, tavern sign, lantern, spade | `kits::gothic_props` |
 | (Rust only) edge of the Haunted Gothic Town: bare earth, street tiles, street lamp, hanging lantern, iron cage, rail fence, roof patches | `kits::gothic_outskirts` |
+| (Rust only) River Trading Post: flowing water with wakes and eddies round posts, stone-filled log crib, planks and stair of a deck 16 mm high, bale, tapped cask | `kits::river`: `water`, `crib_face`, `crib_body`, `planks`, `stair`, `bale`, `tapped_cask` (Wharf Segments); `DECK`, `FRONT`, `WATER` are the same for the whole set |
 | a perched crow without thin legs (Toll Bridge, Haunted Gothic Town) | `kits::village_props::crow` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |
