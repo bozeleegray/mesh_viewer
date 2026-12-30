@@ -247,10 +247,13 @@ Figures tagged `any` are listed once, at the end.
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Quaggoth | `quaggoth` | monster | M | repo |
+| Quaggoth Thonot | `quaggoth_thonot` | monster | M | assigned |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
+| Salamander Fire Snake | `salamander_fire_snake` | monster | M | assigned |
+| Salamander Inferno Master | `salamander_inferno_master` | monster | L | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shrieker | `shrieker` | monster | M | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
@@ -337,6 +340,8 @@ Figures tagged `any` are listed once, at the end.
 | Pteranodon | `pteranodon` | monster | M | repo |
 | Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
+| Sahuagin Baron | `sahuagin_baron` | monster | L | assigned |
+| Sahuagin Priest | `sahuagin_priest` | monster | M | assigned |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Seahorse | `seahorse` | monster | S | assigned |
@@ -691,6 +696,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
+| Graveyard Revenant | `graveyard_revenant` | monster | H | assigned |
 | Green Dragon Wyrmling | `green_dragon_wyrmling` | monster | M | srd |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grick | `grick` | monster | M | srd |
@@ -1598,6 +1604,8 @@ Figures tagged `any` are listed once, at the end.
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Salamander | `salamander` | monster | L | srd |
+| Salamander Fire Snake | `salamander_fire_snake` | monster | M | assigned |
+| Salamander Inferno Master | `salamander_inferno_master` | monster | L | assigned |
 | Smoke Mephit | `smoke_mephit` | monster | S | repo |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 
@@ -1683,6 +1691,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gynosphinx | `gynosphinx` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Haunting Revenant | `haunting_revenant` | monster | G | assigned |
 | Helmed Horror | `helmed_horror` | monster | M | repo |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hyena | `hyena` | monster | M | srd |
@@ -1706,6 +1715,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Poltergeist | `poltergeist` | monster | M | assigned |
+| Rat | `rat` | monster | S | assigned |
 | Redcap | `redcap` | monster | S | repo |
 | Revenant | `revenant` | monster | M | assigned |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
@@ -1772,6 +1782,7 @@ Figures tagged `any` are listed once, at the end.
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
+| Rat | `rat` | monster | S | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
@@ -1798,6 +1809,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grimlock | `grimlock` | monster | M | srd |
+| Haunting Revenant | `haunting_revenant` | monster | G | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
@@ -1873,6 +1885,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
+| Graveyard Revenant | `graveyard_revenant` | monster | H | assigned |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
 | Grindylow | `grindylow` | monster | S | repo |
@@ -1904,6 +1917,7 @@ Figures tagged `any` are listed once, at the end.
 | Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
@@ -1950,6 +1964,7 @@ Figures tagged `any` are listed once, at the end.
 | Ammit | `ammit` | monster | L | repo |
 | Animated Armor | `animated_armor` | monster | M | srd |
 | Anubis | `anubis` | monster | M | repo |
+| Archpriest | `archpriest` | monster | M | assigned |
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Bennu | `bennu` | monster | M | repo |
 | Biwa-bokuboku | `biwa_bokuboku` | monster | M | repo |
@@ -1988,6 +2003,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogre Zombie | `ogre_zombie` | monster | L | srd |
 | Okubi | `okubi` | monster | M | repo |
 | Planetar | `planetar` | monster | L | srd |
+| Priest Acolyte | `priest_acolyte` | monster | M | srd |
 | Sarimanok | `sarimanok` | monster | M | assigned |
 | Set animal | `set_animal` | monster | M | repo |
 | Shield Guardian | `shield_guardian` | monster | L | srd |
@@ -2177,9 +2193,12 @@ Figures tagged `any` are listed once, at the end.
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
 | Purple Worm | `purple_worm` | monster | L | repo |
 | Quaggoth | `quaggoth` | monster | M | repo |
+| Quaggoth Thonot | `quaggoth_thonot` | monster | M | assigned |
 | Roper | `roper` | monster | L | srd |
 | Rust Monster | `rust_monster` | monster | M | srd |
 | Salamander | `salamander` | monster | L | srd |
+| Salamander Fire Snake | `salamander_fire_snake` | monster | M | assigned |
+| Salamander Inferno Master | `salamander_inferno_master` | monster | L | assigned |
 | Shadow | `shadow` | monster | M | srd |
 | Shadow Dragon | `shadow_dragon` | monster | L | assigned |
 | Shrieker | `shrieker` | monster | M | srd |
@@ -2232,6 +2251,7 @@ Figures tagged `any` are listed once, at the end.
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
 | Archmage | `archmage` | monster | M | assigned |
+| Archpriest | `archpriest` | monster | M | assigned |
 | Aswang | `aswang` | monster | M | assigned |
 | Bake-danuki | `bake_danuki` | monster | M | repo |
 | Bakeneko | `bakeneko` | monster | S | repo |
@@ -2286,10 +2306,12 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Boss | `goblin_boss` | monster | S | variant |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
+| Graveyard Revenant | `graveyard_revenant` | monster | H | assigned |
 | Gray Slaad | `gray_slaad` | monster | M | assigned |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Haunting Revenant | `haunting_revenant` | monster | G | assigned |
 | Hawk | `hawk` | monster | S | assigned |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
@@ -2336,8 +2358,10 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
 | Poltergeist | `poltergeist` | monster | M | assigned |
+| Priest Acolyte | `priest_acolyte` | monster | M | srd |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
 | Sarimanok | `sarimanok` | monster | M | assigned |
@@ -2601,6 +2625,8 @@ Figures tagged `any` are listed once, at the end.
 | Roc | `roc` | monster | L | srd |
 | Rusalka | `rusalka` | monster | M | repo |
 | Sahuagin | `sahuagin` | monster | M | srd |
+| Sahuagin Baron | `sahuagin_baron` | monster | L | assigned |
+| Sahuagin Priest | `sahuagin_priest` | monster | M | assigned |
 | Sazae-oni | `sazae_oni` | monster | M | repo |
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Seahorse | `seahorse` | monster | S | assigned |
