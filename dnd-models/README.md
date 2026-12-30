@@ -202,6 +202,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) River Trading Post, crossings: capstan with turns of rope, trade sign on two posts, joint of the wharf (Wagon Ferry, Lift Bridge, River Lock) | `kits::river`: `capstan`, `standing_sign`, `JOINT` with `MID` |
 | (Rust only) River Trading Post, outskirts: trodden ground with ruts, woven fence, heron, woodpecker, standing lantern (Fish Weir, Stockade) | `kits::river`: `trodden`, `woven_fence`, `heron`, `woodpecker`, `standing_lantern` |
 | (Rust only) Island Fortress, gate and walls: portcullis that lifts out, windlass, octopus on a wall (Sea Gate, Sea Wall Segments) | `kits::isle`: `portcullis`, `windlass`, `octopus` |
+| (Rust only) River Trading Post, houses on the wharf: a whole plate of wharf with its sockets, a pile of hides, an open ledger, otters with tankards (Fur Trader's Store, Weigh House, Boatmen's Inn) | `kits::river`: `quay`, `wharf_socket`, `hides`, `ledger`, `otter_upright`, `otter_afloat`, `tankard`, `sculpted`; `Emblem::Pelt` |
 | a perched crow without thin legs (Toll Bridge, Haunted Gothic Town) | `kits::village_props::crow` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |

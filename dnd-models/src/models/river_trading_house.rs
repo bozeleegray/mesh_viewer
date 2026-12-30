@@ -5,7 +5,6 @@
 //! quarters with a fireplace, bed, table and chest. The roof of shakes has a chimney and a lookout cupola with a flagpole.
 //! The river runs along the front, where a loaded boat is tied up; a stair leads from the back door to the bank. Pieces:
 //! ground, upper, roof.
-use crate::geom::v;
 use crate::kits::capital::bed;
 use crate::kits::coast::{gull, rowing_boat, sack};
 use crate::kits::desert::rug;
@@ -39,32 +38,6 @@ const LAND: f64 = 5.0;
 const PART: [f64; 2] = [1.0, 3.4];
 /// Hatch over the ladder: x0, x1, y0, y1.
 const HATCH: [f64; 4] = [-26.4, -18.6, 0.0, 8.0];
-
-/// Hides in a pile, n of them.
-fn hides(cfg: &Cfg, n: usize) -> Manifold {
-    let t = cfg.pick(0.8, 1.1);
-    let layers: Vec<Manifold> = (0..n)
-        .map(|k| {
-            let (z, turn) = (k as f64 * (t - 0.05), [0.0, 7.0, -6.0, 3.0][k % 4]);
-            hull(&[bx(-3.6, 3.6, -1.8, 1.8, z, z + t), bx(-2.4, 2.4, -2.6, 2.6, z, z + t)]).rotate(0.0, 0.0, turn)
-        })
-        .collect();
-    union(&layers)
-}
-
-/// Open ledger, its pages rising from the fold; about 5 x 3.4 mm, on z = 0.
-fn ledger(cfg: &Cfg) -> Manifold {
-    let page = [[0.0, 0.0], [2.5, 0.0], [2.5, 0.6], [1.0, 0.95], [0.0, 0.6]];
-    let side = prism_on_y(&page, -1.7, 1.7);
-    let lines: Vec<Manifold> =
-        if cfg.fdm { vec![] } else { [-0.9, 0.0, 0.9].map(|y| bx(0.6, 2.2, y - 0.12, y + 0.12, 0.55, 2.0)).to_vec() };
-    let right = diff(&side, &lines);
-    union(&[right.mirror([1.0, 0.0, 0.0]), right])
-}
-
-fn prism_on_y(poly: &[[f64; 2]], y0: f64, y1: f64) -> Manifold {
-    crate::kits::village::prism_on(poly, y0, y1, AXZ, v(0.0, 0.0, 0.0))
-}
 
 fn ground_walls(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     // the trade hatch is a door that begins at the counter
