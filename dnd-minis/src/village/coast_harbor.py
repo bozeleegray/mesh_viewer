@@ -9,7 +9,9 @@ def coast_quay():
     the water and a 1-square outer corner. The deck stands 16 mm above the water base on a coursed
     ashlar face with a proud coping, iron bollards on the deck and mooring rings on the face. Every
     piece meets its neighbours at the same deck height and face line, so straights and corners chain
-    into any length of quay or a pier head."""
+    into any length of quay or a pier head. Here the sea fishes for the land: at the straight a merman
+    in a straw hat angles with a full tankard, and a goblin is about to bite; at the corner the last
+    one who did has left his boots, and a gull on the bollard wears his cap."""
     return rustmodel.pieces("coast_quay")
 
 
