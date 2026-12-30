@@ -1033,6 +1033,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
+| Yale | `yale` | monster | L | assigned |
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Camp Cook | `camp_cook` | npc | M | assigned |
 | Eagle Hunter | `eagle_hunter` | npc | M | assigned |
@@ -1218,6 +1219,7 @@ Figures tagged `any` are listed once, at the end.
 | Wolf | `wolf` | monster | M | srd+user |
 | Worg | `worg` | monster | L | srd |
 | Wyvern | `wyvern` | monster | L | srd |
+| Yale | `yale` | monster | L | assigned |
 | Yamata no Orochi | `yamata_no_orochi` | monster | L | repo |
 | Young Copper Dragon | `young_copper_dragon` | monster | L | srd |
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |

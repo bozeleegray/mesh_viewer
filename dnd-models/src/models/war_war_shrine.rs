@@ -225,7 +225,7 @@ fn voice(cfg: &Cfg) -> Manifold {
         out.push(e([q * 0.9, -0.3, 0.45], [0.7, 1.1, 0.6]));
     }
     // cheeks full of air
-    let mut head = vec![goblin_head(cfg, Mood::Laughs, [v(2.3, 0.9, 0.9), v(2.8, 1.5, 1.9)])];
+    let mut head = vec![goblin_head(cfg, Mood::Winces, [v(2.3, 0.9, 0.9), v(2.8, 1.5, 1.9)])];
     head.extend([-1.0, 1.0].map(|q| e([q * 1.0, -0.9, -0.65], [0.75, 0.75, 0.65])));
     out.push(union(&head).rotate(-15.0, 0.0, 0.0).translate(-0.2, -2.0, 10.2));
     // the horn, bound with two rings, and its bell
