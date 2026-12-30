@@ -3,6 +3,10 @@
 //! grog and plunder; `roof`, stitched hides on a boarded frame with tusks at both ends of the ridge and the skull of a giant
 //! beast over the door, which lies on the walls and lifts off.
 //!
+//! Detail pass (#2657): the warchief is out. A kitchen goblin has climbed on his throne, with a soup pot for a crown and a ladle
+//! for a scepter, and gives a speech. The pot has slipped over its eyes, so it does not see who listens: only a wolf, which
+//! howls.
+//!
 //! Units mm, Z up, front = -Y.
 use crate::geom::v;
 use crate::kits::arctic_village::fur;
@@ -13,9 +17,10 @@ use crate::kits::village::{G, T, bx, chain, cone, cyl, cyl_y, diff, hull, make_r
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
 use crate::kits::war::{
-    DEEP, Gap, Mud, PH, Roof, along, axe, banner, beast_skull, bone_heap, boards, clan_mark, cleaver, iron_plate, log, mud, put,
-    round_shield, spear, stake, table, timber_walls, trophy_pole, tusk,
+    DEEP, Gap, Mood, Mud, PH, Roof, along, axe, banner, beast_skull, bone_heap, boards, clan_mark, cleaver, goblin_head, iron_plate, log, mud,
+    put, round_shield, spear, stake, table, timber_walls, trophy_pole, tusk,
 };
+use crate::kits::war_goblin::{Hound, hound, pot};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -33,6 +38,10 @@ const Y1: f64 = CY + D - T;
 const Z: f64 = PH - 0.3;
 /// Fire trench: half width and ends.
 const TRENCH: [f64; 3] = [3.2, -5.0, 12.0];
+
+/// Where the throne stands, and the wolf between the fire and the left table, with its turn (degrees).
+const THRONE: [f64; 3] = [0.0, 24.6, Z + 2.6];
+const WOLF: [f64; 3] = [-9.6, -2.0, 165.0];
 
 const ROOF: Roof = Roof { hw: W, hl: D, z1: ZW, t: T, over: 2.2 };
 
@@ -67,7 +76,9 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(union(&[vec![walls], dressing(cfg, rng)].concat()).translate(0.0, CY, 0.0));
     parts.extend(fire(cfg, rng));
     parts.extend(dais(cfg, rng));
-    parts.push(put(&throne(cfg, rng), 0.0, 24.6, Z + 2.6, 0.0));
+    parts.push(put(&throne(cfg, rng), THRONE[0], THRONE[1], THRONE[2], 0.0));
+    parts.push(put(&pretender(cfg), THRONE[0], THRONE[1], THRONE[2], 0.0));
+    parts.push(put(&hound(cfg, Hound::Howling), WOLF[0], WOLF[1], Z, WOLF[2]));
     parts.extend(feast(cfg, rng));
     parts.extend(stores(cfg, rng));
     parts.extend(yard(cfg, rng));
@@ -377,4 +388,68 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let m = union(&out).rotate(0.0, 0.0, -90.0).translate(0.0, CY, 0.0);
     // nothing hangs below the top of the walls but the lips and the lower edge of the hides
     &m ^ &bx(-C, C, -C, C, ZW - 3.4, 120.0)
+}
+
+/// The kitchen goblin on the throne, in the frame of `throne`: its feet do not reach the edge of the dais, one hand holds
+/// up the ladle, the other one stresses a word.
+fn pretender(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let head = v(0.0, -1.3, 12.4);
+    let mut out = vec![
+        chain(&[v(0.0, -0.5, 6.7), v(0.0, -0.8, 10.0)], &[1.45, 1.2], s),
+        // a full belly, and the knot of its apron on it
+        e([0.0, -1.3, 7.7], [1.5, 1.35, 1.45]),
+        e([0.0, -2.6, 8.0], [0.5, 0.45, 0.45]),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, -0.5), v(3.3, 0.7, -1.2)]).translate(head[0], head[1], head[2]),
+    ];
+    // the pot, upside down: its rim lies on the nose, and its handle is the chin strap
+    let r = 2.0;
+    let crown = pot(cfg, r).translate(0.0, 0.0, 2.55 * r).rotate(180.0, 0.0, 0.0);
+    out.push(crown.rotate(0.0, 6.0, 0.0).translate(head[0], head[1] + 0.1, head[2] + 0.15 + 1.75 * r));
+    for q in [-1.0, 1.0] {
+        // the legs stick out over the edge of the seat
+        out.push(chain(&[v(q * 0.8, -0.9, 6.5), v(q * 1.2, -4.0, 6.7), v(q * 1.3, -4.9, 4.5)], &[0.9, 0.72, 0.58], s));
+        out.push(e([q * 1.35, -5.4, 4.1], [0.7, 1.15, 0.55]));
+    }
+    // the ladle, its bowl open to the front
+    let (hand, top) = (v(-2.9, -3.9, 11.8), v(-3.4, -4.4, 17.2));
+    let handle = hand - (top - hand) * 0.35;
+    out.push(chain(&[v(-1.2, -0.8, 9.8), v(-2.8, -2.0, 9.9), hand], &[0.68, 0.6, 0.58], s));
+    out.push(e([hand[0], hand[1], hand[2]], [0.85, 0.85, 0.75]));
+    out.push(chain(&[handle, top], &[cfg.pick(0.45, 0.58)], 12));
+    let bowl = diff(&sphere(1.6, cfg.seg(24)), &[sphere(cfg.pick(1.1, 0.95), 16).translate(0.0, -0.95, 0.1)]);
+    out.push(bowl.translate(top[0], top[1], top[2] + 1.2));
+    // the other hand, open
+    let palm = v(2.9, -4.2, 12.0);
+    out.push(chain(&[v(1.2, -0.8, 9.8), v(2.8, -2.1, 10.0), palm], &[0.68, 0.6, 0.58], s));
+    out.push(e([palm[0], palm[1], palm[2] + 0.2], [0.8, 0.6, 0.75]));
+    for t in cfg.choose(vec![-0.75, 0.0, 0.75], vec![-0.6, 0.6]) {
+        out.push(chain(&[palm + v(0.6 * t, 0.0, 0.5), palm + v(1.1 * t, -0.3, 1.7 - 0.3 * t.abs())], &[cfg.pick(0.36, 0.5)], 10));
+    }
+    union(&out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// The goblin is one body and sits on the throne; the wolf keeps clear of the spit.
+    #[test]
+    fn the_court_is_in_its_place() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let goblin = pretender(cfg);
+            assert_eq!(bodies(&goblin), 1, "fdm {fdm}");
+            assert_eq!(bodies(&(&goblin + &throne(cfg, &mut Rng::new(190)))), 1, "with the throne, fdm {fdm}");
+            let wolf = put(&hound(cfg, Hound::Howling), WOLF[0], WOLF[1], Z, WOLF[2]);
+            let spit = bx(-TRENCH[0] - 3.9, 0.0, 6.2, 7.8, 5.0, 16.0);
+            assert!((&wolf ^ &spit).is_empty(), "fdm {fdm}");
+        }
+    }
 }
