@@ -472,6 +472,7 @@ HP = {
     "bonnacon": "Myth",
     "myrmecoleon": "Myth",
     "yale": "Myth",
+    "giant_snail": "Myth",
     "questing_beast": "Myth",
     "aspidochelone": "Myth",
     "yamauba": "Folklore",

@@ -229,6 +229,7 @@ ENVIRONMENTS = {
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
     "myrmecoleon": ("assigned", ["desert", "grassland", "hills"]),
     "yale": ("assigned", ["grassland", "hills"]),
+    "giant_snail": ("assigned", ["forest", "grassland", "swamp"]),
     "questing_beast": ("assigned", ["forest", "grassland", "hills"]),
     "aspidochelone": ("assigned", ["water", "coast"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
