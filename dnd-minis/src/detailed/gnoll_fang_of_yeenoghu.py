@@ -1,23 +1,30 @@
-"""Gnoll Fang of Yeenoghu (#1058), Medium, 25 mm base: it hears the voice of its god in a skull; the voice is a mouse.
+"""Gnoll Fang of Yeenoghu (#1058), Medium, 25 mm base: the omen.
 
-- Pose: weight on both feet, the head tilted toward a skull in the left hand; the flail hangs forgotten in the right.
-- Skull: a mouse lives in it. It stands on the crown and tells the gnoll what it thinks of the noise.
-- Flail: a thighbone, a chain and a skull set with spikes. Poison runs in threads from the jaw.
-- Dress: the hide of a beast down the back with its paws tied on the breast, torc and fangs, a jawbone and knuckles on
-  the belt.
-- Base: soil with the omen bones, thrown inside a scratched circle, a second skull, a stone, grass.
+The fanatic has thrown the bones to learn the will of the demon lord. Two skulls and a curved rib have fallen so that they smile. The
+gnoll has never seen anything so terrible: one claw is raised against it, the bone flail is already in the air.
 
-Statistics: Gnoll Fang of Yeenoghu from the Monster Manual (2024), as listed on aidedd.org (AC 14, HP 71, CR 4); no such
-stat block in SRD 5.1 or 5.2. The height is the intended one: the figure has not been built yet. Conventions:
-millimeters, Z up above the base top, it faces -Y, x > 0 is its left.
+Hyena's head bent over the omen, a tall mane with the smoke of the possession in it, a necklace of fangs, two skulls at the belt; a flail
+of a thighbone, a chain of vertebrae and a skull full of spikes. Base: earth with a ring drawn in it, two candles.
+
+Size, hit points 71, armor class 14 and challenge 4 from the Monster Manual (2024), as listed on aidedd.org; no such stat block in SRD 5.1
+or 5.2. Bone Flail and Bite are the attacks of the stat block; the search for omens is in its description.
+
+The height is the intended one: the figure has not been built yet.
+
+Conventions: millimeters, Z up, the figure faces -Y, x > 0 is its left side.
 """
 from detailkit import rustmodel
 
-META = {"name": "Gnoll Fang of Yeenoghu", "diam": 25.0, "size": "M", "height": 27.8, "color": (142, 112, 78)}
-TAGS = {"category": "monster", "race": "gnoll", "creature_type": "fiend", "role": "omen seeker",
-        "weapons": ["bone flail", "fangs"], "gear": ["hide cloak", "torc", "belt", "skull"], "armor": "hide",
-        "features": ["hyena head", "fur", "spots", "mane", "tail", "claws", "digitigrade", "fang necklace", "poison drool", "talking skull", "mouse", "thrown bones"],
-        "pose": "head tilted, listening to a skull held at its ear, flail lowered"}
+META = {"name": "Gnoll Fang of Yeenoghu", "diam": 25.0, "size": "M", "height": 28.4, "color": (140, 112, 84)}
+TAGS = {"category": "monster",
+        "race": "gnoll",
+        "creature_type": "fiend",
+        "role": "fanatic",
+        "weapons": ["bone flail"],
+        "gear": ["fang necklace", "skulls", "candles", "throwing bones"],
+        "armor": "none",
+        "features": ["mane", "fur", "digitigrade", "round ears", "tail", "loincloth", "smiling omen"],
+        "pose": "recoiling from thrown bones, flail raised, one claw held up"}
 INFO = {}
 
 
@@ -26,24 +33,24 @@ def build():
 
 
 def measure_height(m):
-    """Crown of the head above the base top."""
+    """Top of the head above the base top."""
     return INFO["top"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gnoll_fang_of_yeenoghu.py",
 #  "items": [
-#   {"id": "detail:gnoll_fang_of_yeenoghu", "name": "Gnoll Fang of Yeenoghu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.8, "hp": 71, "armor_class": 14, "challenge": 4.0, "stat_block": "Gnoll Fang of Yeenoghu (Monster Manual 2024)", "engraved": "HP 71",
+#   {"id": "detail:gnoll_fang_of_yeenoghu", "name": "Gnoll Fang of Yeenoghu", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.4, "hp": 71, "armor_class": 14, "challenge": 4.0, "stat_block": "Gnoll Fang of Yeenoghu (Monster Manual 2024)", "engraved": "HP 71",
 #    "tags": {
-#     "armor": ["hide"],
+#     "armor": ["none"],
 #     "creature_type": ["fiend"],
 #     "damage": ["piercing", "poison"],
-#     "environment": ["abyss", "desert", "forest", "grassland", "hills", "jungle", "mountain", "urban"],
-#     "features": ["claws", "digitigrade", "fang necklace", "fur", "hyena head", "mane", "mouse", "poison drool", "spots", "tail", "talking skull", "thrown bones"],
-#     "gear": ["belt", "hide cloak", "skull", "torc"],
-#     "pose": ["head tilted, listening to a skull held at its ear, flail lowered"],
+#     "environment": ["desert", "forest", "grassland", "hills"],
+#     "features": ["digitigrade", "fur", "loincloth", "mane", "round ears", "smiling omen", "tail"],
+#     "gear": ["candles", "fang necklace", "skulls", "throwing bones"],
+#     "pose": ["recoiling from thrown bones, flail raised, one claw held up"],
 #     "race": ["gnoll"],
-#     "role": ["omen seeker"],
-#     "weapons": ["bone flail", "fangs"]}}
+#     "role": ["fanatic"],
+#     "weapons": ["bone flail"]}}
 #  ]}
 # ///

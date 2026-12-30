@@ -1,25 +1,30 @@
-"""Gnoll Pack Lord (#1058), Medium, 25 mm base: his whip is somebody's backbone, and the smallest of the pack thinks it is a game.
+"""Gnoll Pack Lord (#1058), Medium, 25 mm base: the best piece belongs to the leader.
 
-- Pose: left foot on a heap of bones, the right fist high behind the whip, looking down over his left shoulder at the
-  cub.
-- Whip: a thighbone for a handle, vertebrae for the lash. It runs behind his back and down to the cub, which has its
-  teeth in the end and leans back.
-- Left hand: a haunch with a bite out of it, held by the bone where the cub cannot get at it.
-- Dress: loincloth on a belt of cord with scalps, torc and fangs, a skull on the left shoulder, three bone javelins in
-  a quiver.
-- Base: soil with skulls, long bones and the ribs of something large.
+He cracks his bone whip over the pack and holds up a haunch as his share. A pup on a rock has its teeth in the other end and has never
+heard of rank.
 
-Statistics: Gnoll Pack Lord from the Monster Manual (2024), as listed on aidedd.org (AC 15, HP 49, CR 2); no such stat
-block in SRD 5.1 or 5.2. The height is the intended one: the figure has not been built yet. Conventions: millimeters, Z
-up above the base top, it faces -Y, x > 0 is its left.
+Hyena's head with round ears, a mane, digitigrade legs, fur, a brush of a tail; a whip of vertebrae on a tibia that runs behind him down
+to the ground, three bone javelins in a hide case, a loincloth. Base: trodden earth with a rock.
+
+Size, hit points 49, armor class 15 and challenge 2 from the Monster Manual (2024), as listed on aidedd.org; no such stat block in SRD 5.1
+or 5.2. Bone Whip and Bone Javelin are the weapons of the stat block; claiming the best of the spoils is in its description.
+
+The height is the intended one: the figure has not been built yet.
+
+Conventions: millimeters, Z up, the figure faces -Y, x > 0 is its left side.
 """
 from detailkit import rustmodel
 
-META = {"name": "Gnoll Pack Lord", "diam": 25.0, "size": "M", "height": 27.8, "color": (150, 122, 84)}
-TAGS = {"category": "monster", "race": "gnoll", "creature_type": "fiend", "role": "pack leader",
-        "weapons": ["bone whip", "bone javelin"], "gear": ["quiver", "torc", "belt", "haunch of meat", "skull trophies"], "armor": "hide",
-        "features": ["hyena head", "fur", "spots", "mane", "tail", "claws", "digitigrade", "fang necklace", "skull pauldron", "hyena cub", "bones"],
-        "pose": "one foot on a heap of bones, cracking a whip, holding a haunch out of reach of a cub"}
+META = {"name": "Gnoll Pack Lord", "diam": 25.0, "size": "M", "height": 28.5, "color": (156, 128, 88)}
+TAGS = {"category": "monster",
+        "race": "gnoll",
+        "creature_type": "fiend",
+        "role": "pack leader",
+        "weapons": ["bone whip", "bone javelins"],
+        "gear": ["haunch of meat", "hide case", "strap"],
+        "armor": "hide",
+        "features": ["mane", "fur", "digitigrade", "round ears", "tail", "loincloth", "hyena pup"],
+        "pose": "cracking a whip overhead, holding up a haunch that a pup hangs on to"}
 INFO = {}
 
 
@@ -28,24 +33,24 @@ def build():
 
 
 def measure_height(m):
-    """Crown of the head above the base top."""
+    """Top of the head above the base top."""
     return INFO["top"]
 
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/gnoll_pack_lord.py",
 #  "items": [
-#   {"id": "detail:gnoll_pack_lord", "name": "Gnoll Pack Lord", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 27.8, "hp": 49, "armor_class": 15, "challenge": 2.0, "stat_block": "Gnoll Pack Lord (Monster Manual 2024)", "engraved": "HP 49",
+#   {"id": "detail:gnoll_pack_lord", "name": "Gnoll Pack Lord", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 28.5, "hp": 49, "armor_class": 15, "challenge": 2.0, "stat_block": "Gnoll Pack Lord (Monster Manual 2024)", "engraved": "HP 49",
 #    "tags": {
 #     "armor": ["hide"],
 #     "creature_type": ["fiend"],
 #     "damage": ["piercing", "slashing"],
-#     "environment": ["abyss", "desert", "forest", "grassland", "hills", "jungle", "mountain", "urban"],
-#     "features": ["bones", "claws", "digitigrade", "fang necklace", "fur", "hyena cub", "hyena head", "mane", "skull pauldron", "spots", "tail"],
-#     "gear": ["belt", "haunch of meat", "quiver", "skull trophies", "torc"],
-#     "pose": ["one foot on a heap of bones, cracking a whip, holding a haunch out of reach of a cub"],
+#     "environment": ["desert", "forest", "grassland", "hills"],
+#     "features": ["digitigrade", "fur", "hyena pup", "loincloth", "mane", "round ears", "tail"],
+#     "gear": ["haunch of meat", "hide case", "strap"],
+#     "pose": ["cracking a whip overhead, holding up a haunch that a pup hangs on to"],
 #     "race": ["gnoll"],
 #     "role": ["pack leader"],
-#     "weapons": ["bone javelin", "bone whip"]}}
+#     "weapons": ["bone javelins", "bone whip"]}}
 #  ]}
 # ///

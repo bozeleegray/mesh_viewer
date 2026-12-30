@@ -301,7 +301,7 @@ impl Prim for Brim {
 
 /// Bowl helm: all-round brim, swept crest plate, a ring of rivets, curved cheek plates, three-lame
 /// neck guard. Returns ops.
-pub fn helm_ops(cfg: &Cfg, j: &Joints) -> Vec<Op> {
+fn helm_ops(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let (s, rr, c) = (j.hs, j.rh, j.head);
     let p = |q: V3| c + rr * (q * s);
     let e = |q: V3, r: V3| Ellipsoid(p(q), r * s, rr);
