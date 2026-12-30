@@ -24,6 +24,15 @@ pub fn ashlar_box(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], room: bool, rows: usize
     union(&sides).translate(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.0)
 }
 
+/// From a wall that looks to -Y at y = 0 to a wall of the rectangle [x0, x1, y0, y1], `u` from its middle: to one of the outer faces
+/// (0 = front, 1 = right, 2 = back, 3 = left) or, with `room`, to a wall of the room (0 = back, 1 = left, 2 = front, 3 = right).
+/// `u` runs to +X, +Y, -X and -Y on the four.
+pub fn on_wall(m: &Manifold, [x0, x1, y0, y1]: [f64; 4], room: bool, face: usize, u: f64) -> Manifold {
+    let half = 0.5 * if face % 2 == 0 { y1 - y0 } else { x1 - x0 };
+    let off = if room { half } else { -half };
+    m.translate(u, off, 0.0).rotate(0.0, 0.0, 90.0 * face as f64).translate(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.0)
+}
+
 /// Half length of a key, and the height of its upright sides.
 const KEY: [f64; 2] = [2.0, 0.9];
 
@@ -280,6 +289,22 @@ mod tests {
 
     fn bodies(m: &Manifold) -> usize {
         m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// What is built for a wall lands on the walls of a rectangle that is not square, outside or in the room.
+    #[test]
+    fn walls_of_a_rectangle() {
+        let rect = [-10.0, 20.0, -4.0, 8.0];
+        // one corner 1 mm along the wall, 2 mm before it
+        let m = bx(0.0, 1.0, -2.0, 0.0, 0.0, 1.0);
+        let place = |room: bool| [0, 1, 2, 3].map(|f| bounds(&on_wall(&m, rect, room, f, 3.0)));
+        let want = |got: [[f64; 6]; 4], want: [[f64; 4]; 4]| {
+            for (b, w) in got.iter().zip(want) {
+                assert!([b[0], b[3], b[1], b[4]].iter().zip(w).all(|(p, q)| (p - q).abs() < 1e-6), "{b:?} {w:?}");
+            }
+        };
+        want(place(false), [[8.0, 9.0, -6.0, -4.0], [20.0, 22.0, 5.0, 6.0], [1.0, 2.0, 8.0, 10.0], [-12.0, -10.0, -2.0, -1.0]]);
+        want(place(true), [[8.0, 9.0, 6.0, 8.0], [-10.0, -8.0, 5.0, 6.0], [1.0, 2.0, -4.0, -2.0], [18.0, 20.0, -2.0, -1.0]]);
     }
 
     /// Every fitting is one body and stays within the room its description gives.

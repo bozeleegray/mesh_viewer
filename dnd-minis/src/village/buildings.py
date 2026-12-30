@@ -951,17 +951,22 @@ from village.isle_defense import ISLE_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_DEFENSE))
 
-# Island Fortress (#1540), batch 6: Rain Cistern (#1556)
+# Island Fortress (#1540), batch 6: Rain Cistern (#1556), Siege Storehouse (#1557), Fortress Smithy (#1558)
 from village.isle_stores import ISLE_STORES  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_STORES))
+
+# Island Fortress (#1540), batch 7: Tidal Dungeon (#1559), Outlying Sea Stack (#1560)
+from village.isle_depths import ISLE_DEPTHS  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_DEPTHS))
 
 # Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
 from village.reef_homes import REEF_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(REEF_HOMES))
 
-# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567)
+# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567), Sea Ruler's Palace (#1565)
 from village.reef_palace import REEF_PALACE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_PALACE))
