@@ -2,9 +2,14 @@
 //!
 //! What the pieces of the set share: the river runs along +X on every plate with its surface at `WATER`; decks lie at `DECK`,
 //! the height of the Stone Quay and the Wooden Dock; the front of a wharf stands `FRONT` before the middle of its square.
-use crate::geom::{linspace, v};
-use crate::kits::coast::stone;
-use crate::kits::village::{G, bx, cyl, diff, hull, prism, relief_slab, sphere, union};
+use crate::geom::{M3, V3, linspace, v};
+use crate::kits::coast::{sack, stone};
+use crate::kits::swamp::{barrel, cabinet, crate_box};
+use crate::kits::village::{
+    G, Opening, T, bounds, bx, cone, cyl, cyl_x, cyl_y, diff, face_ops, hull, hull_points, jar, on_face, prism, prism_on, relief_slab,
+    rod, section, sphere, union,
+};
+use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell};
 use crate::noise::Noise2;
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
@@ -226,10 +231,331 @@ pub fn tapped_cask(cfg: &Cfg, r: f64, h: f64) -> Manifold {
     &union(&parts) ^ &bx(-20.0, 20.0, -20.0, 20.0, 0.0, 40.0)
 }
 
+/// Axes that take a profile (a, b) extruded over e to x = a, y = e, z = b.
+pub const AXZ: M3 = M3([v(1.0, 0.0, 0.0), v(0.0, 0.0, 1.0), v(0.0, 1.0, 0.0)]);
+
+/// Muddy bank over [x0, x1, y0, y1], solid down to z = 0: it comes out of the water at y0, reaches the height z `slope` further
+/// back and is level along the other three sides.
+pub fn bank(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], z: f64, slope: f64, seed: u64) -> Manifold {
+    let (lumps, ruts) = (Noise2::new(5.0, seed), Noise2::new(1.7, seed + 1));
+    let step = cfg.vox(0.35);
+    let grid = |a: f64, b: f64| linspace(a, b, ((b - a) / step).ceil() as usize + 1).collect::<Vec<f64>>();
+    let low = WATER - 0.6;
+    relief_slab(&grid(x0, x1), &grid(y0, y1), 0.0, |x, y| {
+        let t = ((y - y0) / slope).clamp(0.0, 1.0);
+        let up = t * t * (3.0 - 2.0 * t);
+        let edge = ((x - x0).min(x1 - x).min(y1 - y) / 1.6).clamp(0.0, 1.0);
+        let rough = (0.3 * lumps.at(x + 80.0, y + 80.0) + cfg.pick(0.12, 0.0) * ruts.at(0.4 * x + 80.0, y + 80.0)).clamp(-0.35, 0.35);
+        low + up * (z - low) + rough * up * edge
+    })
+}
+
+/// Crib over [x0, x1, y0, y1] with a `crib_face` on each of its `open` sides [x0, x1, y0, y1]. Where two of them meet, the logs
+/// cross and stand 0.7 mm out.
+pub fn crib(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], open: [bool; 4], rng: &mut Rng) -> Manifold {
+    // a face from a to b along the wall, seen from outside, between the sides before and after it
+    let mut face = |a: f64, b: f64, before: bool, after: bool| {
+        let (from, to) = (a + LOG / 2.0, b - LOG / 2.0);
+        let n = ((to - from) / (G / 3.0)).round().max(1.0) as usize;
+        let heads: Vec<f64> = linspace(from, to, n + 1).collect();
+        crib_face(cfg, a - if before { 0.7 } else { 0.0 }, b + if after { 0.7 } else { 0.0 }, &heads, rng)
+    };
+    let [left, right, front, back] = open;
+    let mut parts = vec![crib_body([x0, x1, y0, y1], open)];
+    if front {
+        parts.push(face(x0, x1, left, right).translate(0.0, y0, 0.0));
+    }
+    if right {
+        parts.push(face(y0, y1, front, back).rotate(0.0, 0.0, 90.0).translate(x1, 0.0, 0.0));
+    }
+    if back {
+        parts.push(face(-x1, -x0, right, left).rotate(0.0, 0.0, 180.0).translate(0.0, y1, 0.0));
+    }
+    if left {
+        parts.push(face(-y1, -y0, back, front).rotate(0.0, 0.0, -90.0).translate(x0, 0.0, 0.0));
+    }
+    union(&parts)
+}
+
+/// Door of a log or plank wall; `leaf` as in `Opening`.
+pub fn doorway(u: f64, z0: f64, w: f64, h: f64, leaf: &'static str) -> Opening {
+    Opening { kind: "door", u, z0, w, h, leaf, ..Opening::default() }
+}
+
+pub fn window(u: f64, z0: f64, w: f64, h: f64, shutters: bool) -> Opening {
+    Opening { kind: "window", u, z0, w, h, shutters, ..Opening::default() }
+}
+
+/// Walls of squared logs, w x d outside and hw high, from z = 0: joints between the courses outside and inside, axe marks on
+/// resin, and at the corners the dovetailed ends of the logs, by turns on either face. `floor`: thickness of a floor slab;
+/// without one the walls are an open ring that stands on a deck.
+pub fn log_walls(cfg: &Cfg, w: f64, d: f64, hw: f64, floor: Option<f64>, faces: &[(&str, Vec<Opening>)], rng: &mut Rng) -> Manifold {
+    let n = (hw / 4.2).round().max(1.0) as usize;
+    let course = hw / n as f64;
+    let (g, deep) = (cfg.pick(0.22, 0.3), cfg.pick(0.35, 0.45));
+    let (mut cuts, mut adds) = (Vec::new(), Vec::new());
+    for (i, face) in ["front", "right", "back", "left"].into_iter().enumerate() {
+        let l = face_len(face, w, d);
+        let ops = face_ops(faces, face);
+        // no joints and marks under doors, frames and shutters
+        let dress: Vec<Manifold> = ops.iter().map(|o| opening_dress(cfg, o, "plank", T)).collect();
+        let keep: Vec<Manifold> = dress
+            .iter()
+            .map(|m| {
+                let b = bounds(m);
+                bx(b[0], b[3], -3.0, 1.0, b[2], b[5])
+            })
+            .collect();
+        let mut marks = Vec::new();
+        for k in 0..n {
+            let z = k as f64 * course;
+            if k > 0 {
+                marks.push(bx(-l / 2.0 - 1.0, l / 2.0 + 1.0, -1.0, deep, z - g, z + g));
+                if floor.is_none_or(|f| z > f + 1.0) {
+                    cuts.push(on_face(&bx(-l / 2.0 + T, l / 2.0 - T, T - 0.25, T + 1.0, z - g, z + g), face, w, d));
+                }
+            }
+            if !cfg.fdm {
+                let m = (l / 7.0) as usize;
+                marks.extend((0..m).map(|j| {
+                    let x = (j as f64 + rng.uniform(0.25, 0.75)) * (l - 8.0) / m as f64 - l / 2.0 + 4.0;
+                    bx(-0.17, 0.17, -1.0, 0.22, -1.0, 1.0).rotate(0.0, rng.uniform(18.0, 38.0), 0.0).translate(x, 0.0, z + course / 2.0)
+                }));
+            }
+            if (k + i) % 2 == 0 {
+                for s in [-1.0, 1.0] {
+                    let (edge, inner) = (s * l / 2.0, s * (l / 2.0 - 2.9));
+                    let tail = [[edge, z + g], [edge, z + course - g], [inner, z + course - g - 0.7], [inner, z + g + 0.7]];
+                    adds.push(on_face(&prism_on(&tail, -0.35, 0.6, AXZ, v(0.0, 0.0, 0.0)), face, w, d));
+                }
+            }
+        }
+        cuts.push(on_face(&diff(&union(&marks), &keep), face, w, d));
+        cuts.extend(ops.iter().map(|o| on_face(&opening_cut(cfg, o, T), face, w, d)));
+        adds.extend(dress.iter().map(|m| on_face(m, face, w, d)));
+    }
+    union(&[vec![diff(&shell(w, d, hw, T, floor.unwrap_or(-1.0), 0.0), &cuts)], adds].concat())
+}
+
+/// What a trade sign shows.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Emblem {
+    /// A pair of scales: the trading house.
+    Scales,
+    /// A corded bale: stores and carriers.
+    Bale,
+    /// A keelboat with its mast: boat builders.
+    Boat,
+    /// Two dice and a diamond of the cards: games.
+    Dice,
+}
+
+/// Trade sign: a board of planks with a raised border and an emblem in relief. x from -w/2 to w/2, z from 0 to h, its back at
+/// y = 0 and its face toward -Y. `h` at least 6.
+pub fn trade_sign(cfg: &Cfg, w: f64, h: f64, emblem: Emblem) -> Manifold {
+    let (t, up, rim) = (cfg.pick(1.1, 1.3), cfg.pick(0.45, 0.6), cfg.pick(0.8, 1.1));
+    let raised = |poly: &[[f64; 2]]| prism_on(poly, -t - up, -t + 0.1, AXZ, v(0.0, 0.0, h / 2.0));
+    let rect = |x0: f64, x1: f64, z0: f64, z1: f64| raised(&[[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+    let disc = |x: f64, z: f64, r: f64| cyl_y(x, h / 2.0 + z, r, -t - up, -t + 0.1, cfg.seg(24));
+    // half height of the picture
+    let s = h / 2.0 - rim - 0.5;
+    let thin = cfg.pick(0.35, 0.55);
+    let picture = match emblem {
+        Emblem::Scales => vec![
+            rect(-thin, thin, -s, s),
+            rect(-0.45 * s, 0.45 * s, -s, -s + 2.0 * thin),
+            rect(-1.3 * s, 1.3 * s, 0.6 * s, 0.6 * s + 2.0 * thin),
+            raised(&[[-1.7 * s, -0.2 * s], [-0.7 * s, -0.2 * s], [-1.2 * s, 0.7 * s]]),
+            raised(&[[0.7 * s, -0.2 * s], [1.7 * s, -0.2 * s], [1.2 * s, 0.7 * s]]),
+        ],
+        Emblem::Bale => {
+            let cord = |x: f64| bx(x - 0.25, x + 0.25, -t - 2.0, -t, h / 2.0 - s - 1.0, h / 2.0 + s + 1.0);
+            let bale = rect(-1.5 * s, 1.5 * s, -0.8 * s, 0.8 * s);
+            vec![diff(&bale, &[cord(-0.7 * s), cord(0.7 * s), bx(-2.0 * s, 2.0 * s, -t - 2.0, -t, h / 2.0 - 0.25, h / 2.0 + 0.25)])]
+        }
+        Emblem::Boat => vec![
+            raised(&[[-1.7 * s, -0.1 * s], [-1.3 * s, -0.9 * s], [1.1 * s, -0.9 * s], [1.8 * s, 0.05 * s]]),
+            rect(-thin, thin, -0.3 * s, s),
+            raised(&[[thin - 0.05, 0.1 * s], [1.1 * s, 0.1 * s], [thin - 0.05, 0.9 * s]]),
+        ],
+        Emblem::Dice => {
+            let die = |x: f64, pips: &[[f64; 2]]| {
+                let q = 0.62 * s;
+                let holes: Vec<Manifold> =
+                    pips.iter().map(|[a, b]| cyl_y(x + a * q, h / 2.0 + b * q, 0.2 * q, -t - 2.0, -t - 0.05, cfg.seg(16))).collect();
+                diff(&rect(x - q, x + q, -q, q), &holes)
+            };
+            let mut out = vec![
+                die(-1.7 * s, &[[-0.5, -0.5], [0.0, 0.0], [0.5, 0.5]]),
+                die(1.7 * s, &[[-0.5, -0.5], [-0.5, 0.5], [0.5, -0.5], [0.5, 0.5]]),
+                raised(&[[-0.65 * s, 0.0], [0.0, -s], [0.65 * s, 0.0], [0.0, s]]),
+            ];
+            out.extend([-1.0, 1.0].map(|e| disc(e * (w / 2.0 - rim - 0.9), s - 0.3, 0.5)));
+            out
+        }
+    };
+    let board = bx(-w / 2.0, w / 2.0, -t, 0.0, 0.0, h);
+    let hollow = bx(-w / 2.0 + rim, w / 2.0 - rim, -5.0, 5.0, rim, h - rim);
+    let frame = &bx(-w / 2.0, w / 2.0, -t - up, -t + 0.1, 0.0, h) - &hollow;
+    // the joints between its planks, on the back too
+    let joints = if cfg.fdm {
+        Manifold::empty()
+    } else {
+        union(&[1.0, 2.0].map(|k| bx(-w, w, -t - 1.0, -t + 0.2, k * h / 3.0 - 0.15, k * h / 3.0 + 0.15)))
+    };
+    union(&[vec![&board - &joints, frame], picture].concat())
+}
+
+/// Railing from a to b (x, y) on a floor at z, h high: squared posts, a handrail, and crossed braces in every bay, which print
+/// without support.
+pub fn railing(cfg: &Cfg, a: [f64; 2], b: [f64; 2], z: f64, h: f64) -> Manifold {
+    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+    let l = dx.hypot(dy);
+    let bays = (l / (0.85 * h)).round().max(1.0) as usize;
+    let (p, r, hr) = (cfg.pick(0.75, 0.85), cfg.r_haft(0.45), cfg.pick(0.6, 0.65));
+    let xs: Vec<f64> = linspace(0.0, l, bays + 1).collect();
+    let mut parts: Vec<Manifold> = xs.iter().map(|&x| bx(x - p, x + p, -p, p, z - 0.2, z + h)).collect();
+    parts.push(bx(-p - 0.2, l + p + 0.2, -p - 0.2, p + 0.2, z + h - 2.0 * hr, z + h + 0.2));
+    for q in xs.windows(2) {
+        let (lo, hi) = (z + 0.4, z + h - hr);
+        parts.push(rod(v(q[0], 0.0, lo), v(q[1], 0.0, hi), r, 12));
+        parts.push(rod(v(q[1], 0.0, lo), v(q[0], 0.0, hi), r, 12));
+    }
+    union(&parts).rotate(0.0, 0.0, dy.atan2(dx).to_degrees()).translate(a[0], a[1], 0.0)
+}
+
+/// Plan of a river boat of length l and beam b, its rounded bow toward +X and a square stern, `off` inside its outline.
+pub fn boat_plan(l: f64, b: f64, off: f64) -> Vec<[f64; 2]> {
+    let (nose, half) = (0.55 * b, b / 2.0 - off);
+    let mut side = vec![[-l / 2.0 + off, half - 0.07 * b], [-l / 2.0 + 0.3 * b, half]];
+    side.extend((0..=12).map(|k| {
+        let a = std::f64::consts::FRAC_PI_2 * (1.0 - k as f64 / 12.0);
+        [l / 2.0 - nose + (nose - off) * a.cos(), half * a.sin()]
+    }));
+    let other: Vec<[f64; 2]> = side.iter().rev().skip(1).map(|&[x, y]| [x, -y]).collect();
+    side.extend(other);
+    side
+}
+
+/// Hull of such a boat as a solid from the bottom at z0 to the gunwale at z1; its sides flare. With `off` > 0 it is the hollow:
+/// that far inside the outline and above the bottom, and open at the top.
+pub fn boat_body(l: f64, b: f64, z0: f64, z1: f64, off: f64) -> Manifold {
+    let plan = boat_plan(l, b, off);
+    let mut pts: Vec<V3> = plan.iter().map(|p| v(0.94 * p[0], 0.8 * p[1], z0 + off)).collect();
+    pts.extend(plan.iter().map(|p| v(p[0], p[1], z1)));
+    if off > 0.0 {
+        pts.extend(plan.iter().map(|p| v(p[0], p[1], z1 + 5.0)));
+    }
+    hull_points(&pts)
+}
+
+/// The plan of a boat as a solid from z0 to z1.
+pub fn boat_slab(l: f64, b: f64, off: f64, z0: f64, z1: f64) -> Manifold {
+    let mut plan = boat_plan(l, b, off);
+    plan.reverse();
+    Manifold::extrude(&section(&plan), z1 - z0).translate(0.0, 0.0, z0)
+}
+
+/// Balance on a foot, its beam along X, standing at the origin; 7 mm high.
+pub fn scales(cfg: &Cfg) -> Manifold {
+    let r = cfg.r_haft(0.45);
+    let mut parts = vec![
+        cyl(0.0, 0.0, 0.0, 1.5, 0.9, cfg.seg(24)),
+        cyl(0.0, 0.0, 0.5, cfg.pick(0.55, 0.65), 6.0, 16),
+        bx(-3.7, 3.7, -0.5, 0.5, 5.8, 6.9),
+        sphere(0.75, 16).translate(0.0, 0.0, 7.0),
+    ];
+    for x in [-3.2, 3.2] {
+        parts.push(rod(v(x, 0.0, 2.0), v(x, 0.0, 6.2), r, 12));
+        parts.push(cone(x, 0.0, 1.2, 0.8, 1.8, 1.0, cfg.seg(24)));
+        parts.push(cyl(x, 0.0, 2.1, 1.8, cfg.pick(0.6, 0.9), cfg.seg(24)));
+    }
+    // what is weighed
+    parts.push(sphere(1.0, 16).scale(1.2, 1.0, 0.8).translate(3.2, 0.0, 3.0));
+    union(&parts)
+}
+
+/// Flagpole at the origin, h high, with a pennant toward +X whose lower edge rises at 45 degrees.
+pub fn pennant(cfg: &Cfg, h: f64) -> Manifold {
+    let t = cfg.pick(0.4, 0.55);
+    union(&[
+        cone(0.0, 0.0, -0.3, 0.95, 0.65, h + 0.3, cfg.seg(16)),
+        sphere(1.0, cfg.seg(16)).translate(0.0, 0.0, h),
+        prism_on(&[[0.0, h - 8.0], [6.5, h - 1.5], [6.5, h - 0.8], [0.0, h - 0.8]], -t, t, AXZ, v(0.0, 0.0, 0.0)),
+    ])
+}
+
+/// Goods rack of length l along X at the origin, 6 mm deep and 14 mm high, its back toward +Y, standing on z = 0: bales, wine
+/// jars, crates and sacks on the ground, on the shelf and on top, in another order for every `first`.
+pub fn rack(cfg: &Cfg, l: f64, first: usize) -> Manifold {
+    let t = cfg.pick(0.8, 1.1);
+    let mut parts = vec![cabinet(cfg, -l / 2.0, l / 2.0, -3.0, 3.0, 0.0, 13.4, &[t, 7.0], "y1")];
+    let bays = ((l - 2.0 * t - 0.4) / 6.2).floor().max(1.0) as usize;
+    let wide = (l - 2.0 * t - 0.4) / bays as f64;
+    for (level, z) in [t, 7.0, 13.4 + t].into_iter().enumerate() {
+        for bay in 0..bays {
+            let (x, y) = ((bay as f64 + 0.5) * wide - (l - 2.0 * t - 0.4) / 2.0, -0.5);
+            let load = match (first + bay + 2 * level) % 4 {
+                0 => bale(cfg, 5.0, 4.2, 4.2),
+                1 => union(&[-1.45, 1.45].map(|e| jar(cfg, e, 0.0, 0.2, 1.3, 4.8, false))),
+                2 => crate_box(cfg, 0.0, 0.0, 0.0, 4.0, 0.0),
+                _ => union(&[sack(cfg, -0.4, 0.0, 0.1, 0.0, 4.4, 3.6, 2.4), sack(cfg, 0.4, 0.0, 2.2, 180.0, 4.2, 3.4, 2.2)]),
+            };
+            parts.push(load.translate(x, y, z - 0.1));
+        }
+    }
+    union(&parts)
+}
+
+/// Casks lying in two tiers on a pair of rails, `n` below and one less above, their heads toward -Y; centered at the origin, on
+/// z = 0. Each takes 6.2 mm in x; 9 mm deep, 12 mm high.
+pub fn cask_tier(cfg: &Cfg, n: usize) -> Manifold {
+    let (r, h, pitch) = (2.9, 8.6, 6.1);
+    let lying = |x: f64, z: f64| barrel(cfg, 0.0, 0.0, 0.0, r, h).rotate(90.0, 0.0, 0.0).translate(x, h / 2.0, z);
+    let mut parts: Vec<Manifold> = [-2.6, 2.6].map(|y| bx(-(n as f64) * pitch / 2.0, n as f64 * pitch / 2.0, y - 0.8, y + 0.8, 0.0, 1.8)).to_vec();
+    parts.extend((0..n).map(|k| lying((k as f64 - (n as f64 - 1.0) / 2.0) * pitch, r + 0.8)));
+    parts.extend((1..n).map(|k| lying((k as f64 - n as f64 / 2.0) * pitch, r + 0.8 + 5.1)));
+    union(&parts)
+}
+
+/// Hide stretched on a frame of four poles against a wall whose face is y = 0, its middle at the origin: 11 mm wide, 14.5 high.
+pub fn stretched_hide(cfg: &Cfg) -> Manifold {
+    let half = [
+        [0.0, 6.0], [1.3, 6.3], [2.0, 4.6], [4.7, 5.9], [3.4, 2.4], [3.1, -1.6], [4.8, -5.7], [2.3, -4.6], [0.7, -5.2], [0.0, -6.4],
+    ];
+    let mut hide = half.to_vec();
+    hide.extend(half[1..9].iter().rev().map(|&[x, z]| [-x, z]));
+    let r = cfg.pick(0.6, 0.7);
+    let mut parts = vec![prism_on(&hide, -cfg.pick(0.75, 1.0), 0.1, AXZ, v(0.0, 0.0, 0.0))];
+    for s in [-1.0, 1.0] {
+        parts.push(cyl(s * 5.0, -0.3, -7.2, r, 14.4, 12));
+        parts.push(cyl_x(-0.3, s * 6.2, r, -5.8, 5.8, 12));
+    }
+    union(&parts)
+}
+
+/// Rope `r` thick from a post to a boat, hanging `sag` low in the middle.
+pub fn mooring_line(cfg: &Cfg, a: [f64; 3], b: [f64; 3], sag: f64) -> Manifold {
+    crate::kits::village_props::walks_rope(cfg, a, b, sag, cfg.r_haft(0.5), 2.5)
+}
+
+/// Every piece of a building is one body, and none cuts into another, at both print targets. (For the tests of the models.)
+#[cfg(test)]
+pub fn whole_and_fit(build: fn(&Cfg) -> crate::Result<crate::Built>) {
+    for fdm in [false, true] {
+        let built = build(&Cfg { draft: true, fdm, ..Cfg::default() }).unwrap();
+        for (name, m) in &built.pieces {
+            let bodies: Vec<f64> = m.decompose().iter().map(Manifold::volume).filter(|x| *x > 0.01).collect();
+            assert_eq!(bodies.len(), 1, "{name}, fdm {fdm}: {bodies:?}");
+        }
+        let all: Vec<(&str, &Manifold)> = built.pieces.iter().map(|(name, m)| (*name, m)).collect();
+        assert!(crate::check::overlaps(&all).is_empty(), "fdm {fdm}: {:?}", crate::check::overlaps(&all));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::kits::village::bounds;
 
     /// Each part is one closed body of the expected height, at both print targets.
     #[test]
@@ -238,12 +564,34 @@ mod tests {
             let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
             let rng = &mut Rng::new(1518);
             let heads = [-G / 3.0, 0.0, G / 3.0];
+            let faces = [
+                ("front", vec![doorway(-5.0, 2.0, 12.0, 30.0, "right")]),
+                ("back", vec![window(0.0, 14.0, 7.0, 8.0, true)]),
+                ("left", vec![window(0.0, 14.0, 6.0, 8.0, false)]),
+            ];
             let parts = [
                 ("water", water(cfg, 1.0, 1.0, &[[-4.0, -6.0, 1.5]], 1), 0.0, WATER + 0.75),
                 ("crib_face", crib_face(cfg, -END, END, &heads, rng), LOG0, DECK - PLANK_H),
                 ("stair", stair(cfg, [-5.0, 5.0], 5.5, 2.8, 4, 3.6), 0.5, DECK - 2.4),
                 ("bale", bale(cfg, 7.0, 5.0, 4.0), 0.0, 5.2),
                 ("tapped_cask", tapped_cask(cfg, 2.6, 6.4), 0.0, 6.2),
+                ("bank", bank(cfg, [-12.0, 12.0, -10.0, 10.0], 5.0, 8.0, 3), 0.0, 5.36),
+                ("crib", crib(cfg, [-12.0, 14.0, -9.0, 9.0], [true, false, true, true], rng), 0.5, DECK),
+                ("ring", log_walls(cfg, 34.0, 24.0, 35.0, None, &faces, rng), 0.0, 35.0),
+                ("storey", log_walls(cfg, 34.0, 24.0, 35.0, Some(2.0), &faces, rng), 0.0, 35.0),
+                ("scales sign", trade_sign(cfg, 13.0, 7.0, Emblem::Scales), 0.0, 7.0),
+                ("bale sign", trade_sign(cfg, 13.0, 7.0, Emblem::Bale), 0.0, 7.0),
+                ("boat sign", trade_sign(cfg, 13.0, 7.0, Emblem::Boat), 0.0, 7.0),
+                ("dice sign", trade_sign(cfg, 18.0, 8.0, Emblem::Dice), 0.0, 8.0),
+                ("railing", railing(cfg, [3.0, 2.0], [3.0, 30.0], 2.0, 9.0), 1.8, 11.2),
+                ("boat_body", boat_body(60.0, 20.0, 0.5, 10.0, 0.0), 0.5, 10.0),
+                ("boat shell", &boat_body(60.0, 20.0, 0.5, 10.0, 0.0) - &boat_body(60.0, 20.0, 0.5, 10.0, 1.3), 0.5, 10.0),
+                ("boat_slab", boat_slab(60.0, 20.0, 1.0, 2.0, 5.0), 2.0, 5.0),
+                ("scales", scales(cfg), 0.0, 7.8),
+                ("pennant", pennant(cfg, 13.0), -0.3, 14.0),
+                ("rack", rack(cfg, 19.0, 0), 0.0, 21.0),
+                ("cask_tier", cask_tier(cfg, 3), 0.0, 12.2),
+                ("stretched_hide", stretched_hide(cfg), -7.2, 7.3),
             ];
             for (name, m, low, high) in parts {
                 m.status().unwrap();
