@@ -13,7 +13,9 @@
   arctic_cairn_shrine   Cairn Shrine (#207, 2x2): a snow plate with a ring of seven snow-capped standing
                         stones open to the front, a stacked-stone figure cairn (legs, hip slab, torso,
                         arm slab and head) at the centre back, two small stacked cairns, and a flat
-                        offering stone carrying a fish, a pot and a stone lamp. One piece (solid scenery).
+                        offering stone carrying a fish, a pot and a stone lamp. A snowy owl on the arm of
+                        the figure looks for three lemmings: one poses as a stone figure on a cairn, one
+                        plays dead beside the fish, one hides in the pot. One piece (solid scenery).
   arctic_jetty          Frozen Harbor Jetty (#208, 3x1): an ice plate with cracks, snow patches and heave
                         collars round the piles; a plank jetty on two rows of log piles (cross braced,
                         stringers under the deck) runs to the -X edge and ends at a log crib carrying a

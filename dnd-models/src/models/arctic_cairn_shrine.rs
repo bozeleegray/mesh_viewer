@@ -1,10 +1,18 @@
 //! Cairn Shrine (2x2). Piece: base.
-use crate::geom::{V3, v};
+//!
+//! Detail pass (#2570): a snowy owl has landed on the arm of the stone figure to hunt, and three lemmings pretend to be part of
+//! the shrine. One stands on the west cairn in the pose of the stone figure, arms out, with snow on its head. One lies on its
+//! back beside the fish and plays the offering, one eye open. The third is stuffed into the pot and looks out from under the lid.
+//! The owl leans forward, head on one side: it is sure that there was only one fish.
+use crate::geom::{V3, rot, v};
 use crate::kits::arctic_shore::G;
 use crate::kits::arctic_village::{drift, lying_fish, pot, snow_cap, stone_lamp};
-use crate::kits::village::{at, bx, cyl, cyl_x, hull, rod, sphere, union};
+use crate::kits::limbs::FlatCone;
+use crate::kits::place::{Local, facing};
+use crate::kits::village::{at, bx, cyl, cyl_x, hull, rod, solid, sphere, union};
 use crate::kits::village_terrain::{SNOW, snow_plate};
 use crate::rng::Rng;
+use crate::sdf::{Displace, Field, Op, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -43,6 +51,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ]);
     // detail pass: a whalebone rib arch across the open front of the circle, antlers laid before the figure
     parts.extend([rib_arch(cfg, -r - 0.6, 5.2, 16.0), antler_offering(cfg, 0.0, 0.6, 180.0)]);
+    // second detail pass: the owl and the lemmings. They draw no random numbers, so the stones stay as they were.
+    let scene = [owl(cfg), stone_lemming(cfg), offered_lemming(cfg), pot_lemming(cfg)];
+    parts.extend(scene.map(|o| solid(Field::from_ops(&o, cfg.vox(0.08), 0.5))));
     let keep = union(&[
         &cyl(0.0, 0.0, 0.0, r + 4.0, 40.0, cfg.seg(48)) - &cyl(0.0, 0.0, -1.0, r - 4.0, 42.0, cfg.seg(48)),
         bx(-9.0, 9.0, -12.0, 9.0, 0.0, 40.0),
@@ -175,4 +186,127 @@ fn antler_offering(cfg: &Cfg, x: f64, y: f64, rot: f64) -> Manifold {
         }
     }
     union(&parts).rotate(0.0, 0.0, rot).translate(x, y, 0.0)
+}
+
+/// Snowy owl on the right arm of the stone figure, whose top is at z = 20.4 there. It bends forward to the offering stone.
+fn owl(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-4.9, 5.0, 20.3), rot(0.0, 0.0, 8.0), 1.0);
+    let lean = rot(22.0, 0.0, 0.0);
+    // the face down and toward the stone, the crown tipped to one side
+    let h = Local::new(k.p(0.0, -1.35, 5.75), rot(26.0, 0.0, 18.0) * rot(0.0, 32.0, 0.0), 1.0);
+
+    // rows of round feathers
+    let amp = cfg.pick(0.16, 0.0);
+    let feathers = move |p: V3| {
+        let q = k.local(p);
+        let row = (q[2] - 0.4 * q[1]) / 0.75;
+        let shift = if row.floor().rem_euclid(2.0) < 1.0 { 0.0 } else { 0.5 };
+        let arc = (PI * (2.2 * q[0].atan2(1.0 - q[1]) + shift)).sin().abs();
+        amp * (row + 0.45 * arc).rem_euclid(1.0) - 0.5 * amp
+    };
+    let mut o = vec![
+        add(Displace(k.ell_r([0.0, 0.1, 2.6], [1.95, 1.75, 2.65], lean), feathers, 0.2), 0.0),
+        add(h.ell([0.0, 0.0, 0.0], [1.85, 1.65, 1.6]), 0.3),
+    ];
+    let thick = cfg.pick(0.9, 1.15);
+    // tail, over the back edge of the arm
+    o.push(add(FlatCone::new(k.p(0.0, 1.2, 1.5), k.p(0.0, 3.1, -0.5), 1.0, 0.85, thick, k.dir(1.0, 0.0, 0.0)), 0.2));
+    for s in [-1.0, 1.0] {
+        // folded wing and its long feathers
+        o.push(add(Displace(k.ell_r([1.6 * s, 0.55, 2.8], [0.7, 1.45, 2.3], lean), feathers, 0.2), 0.1));
+        for (y, z) in [(1.9, 0.9), (2.5, 1.25)] {
+            let (root, tip) = (k.p(1.6 * s, 0.9, 2.6), k.p(0.95 * s, y, z));
+            o.push(add(FlatCone::new(root, tip, 0.7, 0.45, cfg.pick(0.7, 1.0), k.dir(0.0, 0.6, 1.0)), 0.08));
+        }
+        // feathered foot, the toes over the front edge
+        o.push(add(k.ell([0.8 * s, -0.75, 0.45], [0.68, 0.85, 0.55]), 0.15));
+        for d in cfg.choose(vec![-0.36, 0.0, 0.36], vec![-0.3, 0.3]) {
+            let r = cfg.pick(0.3, 0.5);
+            o.push(add(k.cone([0.8 * s + d, -1.0, 0.4], [0.8 * s + 1.2 * d, -1.6, 0.0], r, r), 0.06));
+        }
+        // disc of the face, eye, brow
+        o.push(add(h.ell([0.78 * s, -1.2, 0.05], [0.95, 0.5, 1.05]), 0.06));
+        o.push(sub(h.sphere([0.76 * s, -2.0, 0.05], 0.6), 0.05));
+        o.push(add(h.sphere([0.74 * s, -1.45, 0.05], cfg.pick(0.52, 0.56)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.7 * s, -1.99, 0.03], 0.2), 0.02)); // pupil
+        }
+        // one brow up, one down
+        let brow = cfg.pick(0.3, 0.45);
+        let up = if s > 0.0 { 0.35 } else { 0.0 };
+        o.push(add(h.cone([0.2 * s, -1.75, 0.5 + up], [1.4 * s, -1.35, 0.8 + 0.6 * up], brow, brow), 0.08));
+    }
+    o.push(add(h.cone([0.0, -1.65, -0.1], [0.0, -2.0, -0.85], cfg.pick(0.38, 0.5), cfg.pick(0.3, 0.5)), 0.05)); // beak
+    o
+}
+
+/// Head of a lemming, 1.9 mm wide at scale 1. `open`: whether the eye on its right and the one on its left are open.
+fn lemming_head(cfg: &Cfg, h: &Local, open: [bool; 2]) -> Vec<Op> {
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [0.97, 0.98, 0.84]), 0.2),
+        add(h.ell([0.0, -0.8, -0.2], [0.5, 0.45, 0.4]), 0.15),
+        add(h.sphere([0.0, -1.22, -0.08], cfg.pick(0.2, 0.3)), 0.04), // nose
+    ];
+    for (s, open) in [(-1.0, open[0]), (1.0, open[1])] {
+        o.push(add(h.ell([0.45 * s, -0.55, -0.3], [0.48, 0.45, 0.42]), 0.1)); // cheek
+        o.push(add(h.sphere([0.72 * s, 0.2, 0.58], cfg.pick(0.32, 0.45)), 0.06)); // ear
+        if open {
+            o.push(add(h.sphere([0.46 * s, -0.76, 0.3], cfg.pick(0.27, 0.36)), 0.02));
+        } else if !cfg.fdm {
+            // squeezed shut
+            o.push(sub(h.vine(&[[0.24 * s, -0.94, 0.3], [0.47 * s, -0.84, 0.17], [0.72 * s, -0.62, 0.32]], &[0.12; 3]), 0.03));
+        }
+    }
+    o
+}
+
+/// The lemming on the west cairn, whose top is at z = 7.1: the stone figure once more, snow included.
+fn stone_lemming(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-10.5, 9.5, 6.95), rot(0.0, 0.0, 0.0), 1.0);
+    let arm = cfg.r_haft(0.45);
+    let mut o = vec![add(k.ell([0.0, 0.0, 1.45], [1.15, 1.05, 1.45]), 0.0)];
+    o.extend(lemming_head(cfg, &Local::new(k.p(0.0, -0.15, 3.2), rot(0.0, 0.0, 0.0), 1.0), [true, true]));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.65 * s, -0.1, 0.35], [0.8 * s, -1.0, 0.25], 0.45, cfg.pick(0.36, 0.5)), 0.1)); // foot
+        o.push(add(k.cone([0.6 * s, 0.0, 2.05], [2.25 * s, 0.0, 2.1], arm + 0.1, arm), 0.12));
+        o.push(add(k.ell([1.85 * s, 0.0, 2.55], [0.62, 0.48, 0.32]), 0.03)); // snow on the arm
+    }
+    o.push(add(k.ell([0.0, 0.0, 4.0], [0.6, 0.65, 0.42]), 0.03)); // and on the head
+    o
+}
+
+/// The lemming on the offering stone (top at z = 4.6): on its back beside the fish, legs in the air, tongue out.
+/// Here x runs along the body, the head at -x.
+fn offered_lemming(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-2.95, -8.75, 4.5), rot(0.0, 0.0, 10.0), 1.0);
+    let mut o = vec![add(k.ell([0.3, 0.0, 0.75], [1.2, 0.85, 0.8]), 0.0)];
+    // the face up and a little to the front, the open eye toward the owl
+    let h = Local::new(k.p(-1.1, 0.0, 0.75), k.r * facing(v(-0.2, -0.45, 1.0), v(-1.0, 0.0, 0.0)), 0.85);
+    o.extend(lemming_head(cfg, &h, [false, true]));
+    let (r, tongue) = (cfg.pick(0.33, 0.5), cfg.pick(0.6, 1.0));
+    o.push(add(FlatCone::new(h.p(-0.2, -0.95, -0.5), h.p(-0.75, -1.0, -0.95), 0.32, 0.3, tongue, h.dir(0.6, 0.0, -0.8)), 0.04));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([-0.3, 0.45 * s, 1.1], [-0.25, 0.55 * s, 2.0], 0.4, r), 0.1));
+        o.push(add(k.cone([0.95, 0.45 * s, 1.0], [1.15, 0.55 * s, 2.15], 0.45, r), 0.1));
+        o.push(add(k.cone([1.15, 0.55 * s, 2.15], [0.8, 0.6 * s, 2.3], r, r), 0.05)); // hind foot
+    }
+    o
+}
+
+/// The lemming in the pot, whose rim is at z = 6.3: head and forepaws over the rim, the lid on its head.
+fn pot_lemming(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(2.6, -6.1, 6.3), rot(0.0, 0.0, -14.0), 1.0);
+    // it fills the pot, so nothing stays hollow under it
+    let mut o = vec![add(k.cone([0.0, 0.0, -0.6], [0.0, 0.0, 0.5], 0.9, 0.85), 0.0)];
+    let h = Local::new(k.p(0.0, -0.1, 0.7), k.r * rot(-12.0, 0.0, 0.0), 1.0);
+    o.extend(lemming_head(cfg, &h, [true, true]));
+    let r = cfg.pick(0.34, 0.5);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.85 * s, -0.6, 0.2], [0.95 * s, -1.4, -0.15], r, r), 0.06));
+    }
+    // the lid, lifted in front, with its knob
+    let l = Local::new(k.p(0.0, 0.1, 1.35), k.r * rot(-14.0, 7.0, 0.0), 1.0);
+    o.push(add(l.disc([0.0, 0.0, 0.0], [0.0, 0.0, cfg.pick(0.65, 1.0)], 1.5, 1.45, 0.12), 0.03));
+    o.push(add(l.sphere([0.0, 0.0, cfg.pick(0.85, 1.2)], cfg.pick(0.42, 0.55)), 0.05));
+    o
 }
