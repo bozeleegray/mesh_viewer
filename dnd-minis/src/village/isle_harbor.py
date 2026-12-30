@@ -38,3 +38,22 @@ ISLE_HARBOR = {
     "isle_chain_tower": ("Harbor Chain Tower", (2, 2), chain_tower),
     "isle_landing": ("Cliff Landing", (3, 1), landing),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/isle_harbor.py",
+#  "items": [
+#   {"id": "village:isle_chain_tower", "name": "Harbor Chain Tower", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "chain_tower",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_galley_shed", "name": "Galley Shed", "kind": "building", "grid_w": 4, "grid_h": 2, "function": "galley_shed",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_landing", "name": "Cliff Landing", "kind": "building", "grid_w": 3, "grid_h": 1, "function": "landing",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}}
+#  ]}
+# ///

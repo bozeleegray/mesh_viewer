@@ -29,3 +29,18 @@ ISLE_GARRISON = {
     "isle_barracks": ("Garrison Barracks", (3, 2), barracks),
     "isle_armory": ("Armory", (2, 2), armory),
 }
+
+
+# /// mesh_viewer
+# {"path": "dnd-minis/src/village/isle_garrison.py",
+#  "items": [
+#   {"id": "village:isle_armory", "name": "Armory", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "armory",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}},
+#   {"id": "village:isle_barracks", "name": "Garrison Barracks", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "barracks",
+#    "tags": {
+#     "environment": ["coast", "water"],
+#     "set": ["island"]}}
+#  ]}
+# ///
