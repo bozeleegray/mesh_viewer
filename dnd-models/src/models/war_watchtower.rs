@@ -13,7 +13,7 @@ use crate::kits::steppe_camp::{bucket, rock, sack, wheel};
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, at, bx, chain, cone, cyl_x, diff, field, make_room, on_face, rod, solid, sphere, union};
 use crate::kits::village_props::{crow, ladder, skull};
-use crate::kits::war::{DEEP, Mud, PH, banner, clan_mark, iron_plate, log, mud, put, round_shield, stake, tie};
+use crate::kits::war::{DEEP, Mood, Mud, PH, banner, clan_mark, goblin_head, iron_plate, log, mud, put, round_shield, stake, tie};
 use crate::kits::war_defense::{decking, gong, pickets, plank_wall, within};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, add, sub};
@@ -284,31 +284,6 @@ fn pig(cfg: &Cfg) -> Manifold {
     diff(&out, &nostrils)
 }
 
-/// Head of a goblin, 3 mm high, its mouth wide open. It faces -Y with the origin in the middle. It laughs with its eyes
-/// shut, or it stares in terror. `ears`: middle and tip of the right ear, mirrored for the left one.
-fn goblin_head(cfg: &Cfg, laughs: bool, ears: [V3; 2]) -> Manifold {
-    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
-    let mut out = vec![
-        e([0.0, 0.0, 0.0], [1.65, 1.5, 1.5]),
-        e([0.0, -0.7, -0.95], [0.95, 0.8, 0.8]),
-        chain(&[v(0.0, -1.3, -0.05), v(0.0, -2.3, -0.35)], &[0.5, cfg.pick(0.4, 0.5)], 12),
-    ];
-    let mouth = if laughs { [0.62, 0.45, 0.42] } else { [0.42, 0.45, 0.5] };
-    let mut cut = vec![e([0.0, -1.6, -1.1], mouth)];
-    for q in [-1.0, 1.0] {
-        let side = |p: V3| v(q * p[0], p[1], p[2]);
-        out.push(chain(&[v(q * 1.2, 0.2, 0.0), side(ears[0]), side(ears[1])], &[0.85, 0.65, cfg.pick(0.35, 0.55)], 12));
-        if laughs {
-            let lid = [v(q * 0.4, -1.38, 0.45), v(q * 0.75, -1.2, 0.75), v(q * 1.1, -1.05, 0.45)];
-            cut.push(chain(&lid, &[cfg.pick(0.2, 0.3)], 8));
-        } else {
-            out.push(sphere(0.52, 14).translate(q * 0.7, -1.2, 0.55));
-            cut.push(sphere(cfg.pick(0.22, 0.3), 10).translate(q * 0.7, -1.72, 0.55));
-        }
-    }
-    diff(&union(&out), &cut)
-}
-
 /// Goblin that the pig has pulled up: it clings to the rope over its head, one foot against the planks of the deck, the
 /// other in the air. Faces -Y, 14 mm high; the origin is between its hips, right under the rope.
 fn hoisted_goblin(cfg: &Cfg) -> Manifold {
@@ -317,7 +292,7 @@ fn hoisted_goblin(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.2, 0.3), v(0.0, 0.2, 3.7)], &[1.35, 1.15], s),
         cone(0.0, 0.2, -0.6, 1.75, 1.4, 1.7, s),
-        goblin_head(cfg, false, [v(2.4, 0.7, -0.8), v(2.9, 0.9, -1.8)]).translate(0.0, 0.0, 5.6),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.7, -0.8), v(2.9, 0.9, -1.8)]).translate(0.0, 0.0, 5.6),
         // the leg that kicks
         chain(&[v(0.8, 0.1, 0.2), v(1.6, -1.8, -1.2), v(2.0, -1.2, -3.6)], &[0.85, 0.7, 0.55], s),
         e([2.0, -1.7, -3.9], [0.65, 1.1, 0.55]),
@@ -342,7 +317,7 @@ fn lookout(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.0, 4.2), v(0.0, -0.7, 8.2)], &[1.35, 1.2], s),
         cone(0.0, 0.0, 2.9, 1.8, 1.4, 1.8, s),
-        goblin_head(cfg, true, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -1.4, 10.7),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -1.4, 10.7),
         chain(&[v(-1.3, -0.7, 8.0), v(-2.7, -1.4, 8.5), rail], &[0.65, 0.58, 0.55], s),
         e([rail[0], rail[1], rail[2]], [0.75, 0.75, 0.6]),
         chain(&[v(1.3, -0.7, 8.0), v(2.0, -3.2, 8.9), hand], &[0.65, 0.58, 0.58], s),

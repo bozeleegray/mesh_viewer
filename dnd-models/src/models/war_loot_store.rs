@@ -3,18 +3,22 @@
 //! loot, a stolen statue and a guard post; `door`, a scrap door with chain and padlock, which stands in the doorway on two pegs and
 //! can be taken out; `roof`, a gable of stitched hides, which lifts off.
 //!
+//! One of the stolen chests is a mimic. A goblin that wanted more coins is stuck in it up to the hips, and a small mimic
+//! waits on the crate for its turn. The guard outside has heard the screams and covers its ears.
+//!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{linspace, v};
 use crate::kits::infernal::{bone, horned_skull};
 use crate::kits::mountain::statue;
 use crate::kits::steppe_camp::{self, big_wheel, rock, sack};
 use crate::kits::swamp::crate_box;
-use crate::kits::underdark::{self, filled, urn};
-use crate::kits::village::{G, T, bx, chain, cyl, cyl_y, diff, hull, make_room, on_face, prism, sphere, torus, union};
+use crate::kits::underdark::{filled, urn};
+use crate::kits::village::{G, T, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, make_room, on_face, prism, sphere, torus, union};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
 use crate::kits::war::{
-    DEEP, Gap, Mud, PH, Roof, banner, boards, clan_mark, iron_plate, log, mud, put, round_shield, spear, stake, tie, timber_face, trophy_pole,
+    DEEP, Gap, Mood, Mud, PH, Roof, banner, boards, clan_mark, goblin_head, iron_plate, log, mud, put, round_shield, spear, stake, tie,
+    timber_face, trophy_pole,
 };
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -241,6 +245,105 @@ fn knights_shield(cfg: &Cfg) -> Manifold {
     union(&[edge(1.0, -0.2), rim, cross])
 }
 
+/// Width, depth and height (without the lid) of the two mimics.
+const BIG: [f64; 3] = [8.0, 5.2, 4.2];
+const SMALL: [f64; 3] = [4.6, 3.2, 2.2];
+
+/// Mimic in the shape of a chest, its lid open: `n` teeth on each jaw, none on the lower one nearer to the middle than
+/// `gap`, and two eyes on the lid. Front = -Y; the origin is on the ground in the middle.
+fn mimic(cfg: &Cfg, [w, d, h]: [f64; 3], n: usize, gap: f64) -> Manifold {
+    let s = cfg.seg(32);
+    let (e, f, t) = (w / 2.0, d / 2.0, cfg.pick(0.8, 1.0));
+    let rise = 0.4 * d;
+    let mut jaw = vec![&bx(-e, e, -f, f, 0.0, h) - &bx(t - e, e - t, t - f, f - t, 0.35 * h, h + 1.0)];
+    // the lid as if it were shut, hollow like the chest
+    let arch = |r: f64, x: f64, z0: f64, z1: f64| &cyl_x(0.0, h, r, -x, x, s) ^ &bx(-w, w, -d, d, h + z0, h + z1);
+    let mut lid = vec![&arch(f, e, 0.0, rise) - &arch(f - t, e - t, -1.0, rise - t)];
+    // straps and a lock plate
+    let k = cfg.pick(0.4, 0.55);
+    for x in [-0.32 * w, 0.32 * w] {
+        let on = |m: Manifold| &m ^ &bx(x - k, x + k, -d, d, 0.0, h + d);
+        jaw.push(&on(bx(-w, w, -f - 0.35, f, 0.0, h)) - &bx(-w, w, t - f, f + 1.0, 0.35 * h, h + 1.0));
+        lid.push(&on(arch(f + 0.35, w, 0.0, rise + 0.3)) - &arch(f - 0.2, w, -1.0, rise - 0.2));
+    }
+    jaw.push(bx(-0.8, 0.8, -f - 0.6, t - f, h - 1.6, h - 0.1));
+    // teeth: the outer ones are longer
+    let (root, tip, long) = (0.48, cfg.pick(0.3, 0.42), 0.75 + 0.12 * h);
+    let up = |x: f64, y: f64, l: f64| cone(x, y, h - 0.3, root, tip, l + 0.3, 12);
+    let down = |x: f64, y: f64, l: f64| cone(x, y, h - l, tip, root, l + 0.3, 12);
+    for (i, x) in linspace(0.5 - e, e - 0.5, n).enumerate() {
+        let l = if i == 0 || i == n - 1 { 1.4 * long } else { long };
+        if x.abs() > gap {
+            jaw.push(up(x, t / 2.0 - f, l));
+        }
+        lid.push(down(x, t / 2.0 - f, l));
+    }
+    for q in [-1.0, 1.0] {
+        jaw.push(up(q * (e - t / 2.0), -0.2 * d, 0.8 * long));
+        lid.push(down(q * (e - t / 2.0), -0.2 * d, 0.8 * long));
+        // eyes under heavy lids; they look down at what is in the mouth
+        let r = 0.45 + 0.1 * h;
+        let c = v(q * 0.21 * w, -0.86 * f, h + 0.55 * rise);
+        let look = v(0.0, -0.94, -0.34) * r;
+        let ball = &sphere(r, cfg.seg(24)) - &sphere(cfg.pick(0.35, 0.42) * r, 12).translate(look[0], look[1], look[2]);
+        let hood = &sphere(1.22 * r, cfg.seg(24)) ^ &bx(-3.0, 3.0, -3.0, 3.0, 0.3 * r, 3.0);
+        lid.push(union(&[ball, hood]).translate(c[0], c[1], c[2]));
+    }
+    // the hinge holds the open lid
+    jaw.push(cyl_x(f - 0.4, h, 0.7, 0.3 - e, e - 0.3, cfg.seg(16)));
+    jaw.push(union(&lid).translate(0.0, -f, -h).rotate(-50.0, 0.0, 0.0).translate(0.0, f, h));
+    union(&jaw)
+}
+
+/// The goblin in the big mimic, head first in its mouth: it braces one foot against the chest and kicks with the other,
+/// round which the mimic has put its tongue. In the frame of `mimic`.
+fn prey(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let (knee, ankle) = (v(-1.3, -6.2, 7.6), v(-1.7, -5.6, 10.2));
+    let mut out = vec![
+        chain(&[v(0.0, -3.6, 6.1), v(0.0, 0.2, 2.8)], &[1.35, 1.25], s),
+        e([0.0, -3.6, 6.1], [1.75, 1.55, 1.55]),
+        // patch on the seat of its trousers
+        bx(-0.6, 0.6, -0.6, 0.6, 0.0, 1.85).rotate(50.0, 0.0, 0.0).translate(0.4, -3.6, 6.1),
+        // the leg that kicks
+        chain(&[v(-0.8, -3.9, 6.3), knee, ankle], &[0.9, 0.7, 0.55], s),
+        e([-1.7, -6.0, 10.5], [0.65, 1.1, 0.55]),
+        // the leg that pushes
+        chain(&[v(0.8, -3.9, 5.9), v(2.5, -5.9, 4.7), v(2.6, -3.9, 2.6)], &[0.9, 0.7, 0.55], s),
+        e([2.6, -3.3, 2.7], [0.7, 0.65, 1.1]),
+    ];
+    // the tongue: out over the left lip and once round the shin
+    let mut tongue = vec![v(-1.9, 0.6, 2.2), v(-2.5, -1.3, 5.2), v(-3.0, -3.1, 6.9), v(-2.9, -4.6, 7.9), v(-2.6, -5.7, 8.2)];
+    for k in 0..=14 {
+        let (a, z) = (f64::to_radians(220.0 + 30.0 * k as f64), 8.4 + 0.09 * k as f64);
+        let c = knee.lerp(ankle, (z - knee[2]) / (ankle[2] - knee[2]));
+        tongue.push(c + v(a.cos(), a.sin(), 0.0) * 0.9);
+    }
+    out.push(chain(&tongue, &[1.0, 0.9, 0.75, 0.65, 0.55, cfg.pick(0.45, 0.55)], 12));
+    union(&out)
+}
+
+/// The guard on its seat, 13 mm high with its feet on the ground: it covers its ears and squeezes its eyes shut. Faces -Y;
+/// the origin is on the ground in the middle of the seat, which is 4 mm high.
+fn guard(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        chain(&[v(0.0, 0.0, 5.3), v(0.0, -0.6, 9.0)], &[1.35, 1.2], s),
+        cone(0.0, 0.0, 3.8, 1.75, 1.4, 1.7, s),
+        // the hands push the ears up
+        goblin_head(cfg, Mood::Winces, [v(1.8, 0.6, 1.4), v(2.1, 1.0, 2.6)]).translate(0.0, -1.1, 11.3),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.8, -0.2, 5.0), v(q * 1.35, -2.7, 5.0), v(q * 1.0, -2.4, 0.8)], &[0.9, 0.7, 0.6], s));
+        out.push(e([q * 0.95, -2.8, 0.5], [0.7, 1.0, 0.6]));
+        out.push(chain(&[v(q * 1.2, -0.5, 8.8), v(q * 2.6, -1.0, 9.0), v(q * 1.75, -1.3, 11.2)], &[0.65, 0.58, 0.55], s));
+        out.push(e([q * 1.75, -1.3, 11.4], [0.6, 0.8, 0.85]));
+    }
+    union(&out)
+}
+
 /// Coins in a heap round (x, y): `r` its radius, `h` its height.
 fn coins(cfg: &Cfg, x: f64, y: f64, r: f64, h: f64, rng: &mut Rng) -> Manifold {
     let mut out = vec![sphere(1.0, cfg.seg(28)).scale(r, r, h).translate(x, y, Z)];
@@ -254,7 +357,7 @@ fn coins(cfg: &Cfg, x: f64, y: f64, r: f64, h: f64, rng: &mut Rng) -> Manifold {
     union(&out)
 }
 
-/// The plunder; the middle of the floor stays free for a 25 mm base.
+/// The plunder; the middle of the floor stays free, but the goblin in the mimic kicks over its edge.
 fn loot(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     let s = cfg.seg(24);
     // the statue on a sledge, a rope round its neck and a pot for a hat
@@ -269,8 +372,7 @@ fn loot(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     let mut out = vec![put(&union(&art), -10.6, 9.6, Z, 24.0)];
 
     // chests, no two alike
-    out.push(underdark::chest(cfg, 0.6, 11.4, Z, 0.0, 8.4, 5.2, 4.2));
-    out.push(underdark::chest(cfg, 0.2, 11.8, Z + 6.0, 11.0, 5.6, 3.8, 2.6));
+    out.push(union(&[mimic(cfg, BIG, 7, 1.6), prey(cfg)]).translate(0.4, 11.7, Z));
     out.push(steppe_camp::chest(cfg, -12.6, -1.6, Z, 8.0, 5.0, 5.4, 90.0, "clouds"));
     out.push(union(&[bx(-2.0, 2.0, -1.4, 1.4, 0.0, 2.6), bx(-2.2, 2.2, -1.6, 1.6, 2.0, 2.7), sphere(0.6, 12).translate(0.0, -1.5, 1.9)])
         .rotate(0.0, 0.0, 70.0)
@@ -283,6 +385,9 @@ fn loot(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     out.push(sack(cfg, 13.0, -3.0, Z, 97.0, 1.15));
     out.push(sack(cfg, 12.8, 0.6, Z + 1.9, 88.0, 0.95));
     out.push(crate_box(cfg, -12.4, -10.6, Z, 5.4, 8.0));
+    // the small mimic on the crate licks its lips
+    let lick = chain(&[v(0.2, 0.0, 1.4), v(0.3, -1.6, 2.6), v(0.4, -2.2, 1.7)], &[0.6, 0.6, 0.5], 12);
+    out.push(put(&union(&[mimic(cfg, SMALL, 5, 0.6), lick]), -12.4, -10.6, Z + 4.5, 98.0));
     out.push(coins(cfg, -4.2, 7.6, 2.6, 1.7, rng));
     // a crown and a goblet on the coins
     let mut crown = vec![&cyl(0.0, 0.0, 0.0, 1.5, 1.0, s) - &cyl(0.0, 0.0, -1.0, 0.95, 4.0, s)];
@@ -311,7 +416,8 @@ fn loot(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     out
 }
 
-/// In front, to the right of the door: a lean-to on posts over a seat, with a cask as a table, dice, a mug and a gong.
+/// In front, to the right of the door: a lean-to on posts over a seat, with the guard on it, and a cask as a table
+/// with dice and a mug.
 fn guard_post(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     let mut out = Vec::new();
     let (x0, x1, y) = (13.0, 24.2, -24.0);
@@ -334,7 +440,8 @@ fn guard_post(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     }
     out.push(round_shield(cfg, 3.0).rotate(-43.0, 0.0, 0.0).translate(19.0, -22.3, 27.5));
     // seat, cask, dice and mug
-    out.push(cyl(16.6, -20.4, DEEP, 1.8, Z + 4.0 - DEEP, cfg.seg(24)));
+    out.push(cyl(16.6, -21.0, DEEP, 1.8, Z + 4.0 - DEEP, cfg.seg(24)));
+    out.push(guard(cfg).translate(16.6, -21.0, Z));
     out.push(barrel(cfg, 21.4, -20.8, Z, 2.1, 5.6));
     let top = Z + 5.6;
     out.push(bx(-0.5, 0.5, -0.5, 0.5, -0.4, 0.7).rotate(0.0, 0.0, 20.0).translate(20.6, -21.6, top));
@@ -401,6 +508,22 @@ mod tests {
                 &[-1.0, 1.0].map(|q| cyl(q * PEG[0], 1.15, SILL - PEG[2] - 0.4, PEG[1] + 0.35, 4.0, 24)),
             );
             assert!((&m ^ &sill).volume() < 1e-6, "fdm {fdm}");
+        }
+    }
+
+    /// The mimics hold together, with and without the goblin, and so does the guard, who stays on the plate.
+    #[test]
+    fn creatures_are_one_body() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let big = mimic(cfg, BIG, 7, 1.6);
+            let eating = union(&[big.clone(), prey(cfg)]);
+            for (name, m) in [("eating", eating), ("big", big), ("small", mimic(cfg, SMALL, 5, 0.6)), ("guard", guard(cfg))] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.001).count(), 1, "{name}, fdm {fdm}");
+            }
+            let low = guard(cfg).bounding_box().unwrap().min();
+            assert!(low[1] - 21.0 > -C, "fdm {fdm}");
         }
     }
 }
