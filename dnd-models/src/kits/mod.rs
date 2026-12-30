@@ -94,6 +94,7 @@ pub mod humanoid_head;
 pub mod infernal;
 pub mod insect;
 pub mod isle;
+pub mod isle_life;
 pub mod isle_yard;
 pub mod japan;
 pub mod jungle;
