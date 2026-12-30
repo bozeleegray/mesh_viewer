@@ -1,11 +1,17 @@
 //! Sauna Hut (2x1). Pieces: base, roof.
-use crate::geom::{V3, v};
+//!
+//! Detail pass (#2544): a snowman takes a sauna. He leans back on the lower bench in a felt hat, blissful, and melts: an eye and a
+//! button have slid down and his carrot droops. Two hares want that carrot. One pours more water on the stones, the other waits
+//! below with a napkin round its neck. A leveret that came for the sauna lies on a towel with a cloth over its eyes.
+use crate::geom::{M3, V3, rot, v};
 use crate::kits::arctic_village::snow_cap;
 use crate::kits::arctic_walls::{G, H, LP, LR, LX, TW, inner_log_lines, logs_x, logs_y, snow_roof};
 use crate::kits::desert::{lip, lip_gap};
-use crate::kits::village::{arange, bx, cone, cyl, cyl_x, diff, hull, rod, sphere, union};
+use crate::kits::place::Local;
+use crate::kits::village::{arange, bx, cone, cyl, cyl_x, diff, hull, rod, solid, sphere, union};
 use crate::kits::village_terrain::{SNOW, snow_plate};
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// outer wall half sizes
@@ -178,8 +184,8 @@ fn benches(cfg: &Cfg) -> Manifold {
     union(&parts)
 }
 
-/// Stave bucket of water with two hoops and a ladle resting in it, handle over the rim.
-fn bucket_ladle(cfg: &Cfg, x: f64, y: f64) -> Manifold {
+/// Stave bucket of water with two hoops; a hare has the ladle.
+fn bucket(cfg: &Cfg, x: f64, y: f64) -> Manifold {
     let (r, h) = (2.2, 3.6);
     let wt = cfg.pick(0.7, 1.1);
     let tub = &cone(x, y, FL - 0.1, r * 0.85, r, h, cfg.seg(32)) - &cone(x, y, FL + 0.7, r * 0.85 - wt, r - wt, h, cfg.seg(32));
@@ -192,12 +198,7 @@ fn bucket_ladle(cfg: &Cfg, x: f64, y: f64) -> Manifold {
                 - &cyl(x, y, FL + hh - 1.0, r * 0.85 - wt + 0.1, bh + 2.0, cfg.seg(32))
         })
         .collect::<Vec<_>>();
-    let zw = FL + h - 0.8;
-    let cup_r = 0.95;
-    let cup = sphere(cup_r, cfg.seg(20)).scale(1.0, 1.0, 0.8).translate(x - 0.5, y + 0.3, zw);
-    let hr = cfg.r_haft(0.45);
-    let handle = rod(v(x - 0.5, y + 0.3, zw + 0.3), v(x + 3.6, y - 1.0, FL + h + 2.6), hr, cfg.seg(12));
-    union(&[vec![tub, water, cup, handle], hoops].concat())
+    union(&[vec![tub, water], hoops].concat())
 }
 
 /// Plank door standing open inward, hinged at the left jamb, flat against nothing: it stands at
@@ -270,7 +271,10 @@ fn sauna_base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         &bx(SX - 0.4, SX + 1.0, -2.0 - vw, 2.0 + vw, FL + 19.0 - vw, FL + 23.0 + vw)
             - &bx(SX - 1.0, SX + 2.0, -2.0, 2.0, FL + 19.0, FL + 23.0),
     );
-    parts.extend([door_leaf(cfg), benches(cfg), stove(cfg, rng), bucket_ladle(cfg, 4.0, -3.2)]);
+    parts.extend([door_leaf(cfg), benches(cfg), stove(cfg, rng), bucket(cfg, 6.6, -5.2)]);
+    // the guests
+    parts.extend([log_seat(cfg), hat_and_scarf(cfg)]);
+    parts.extend([snowman(cfg), pouring_hare(cfg), waiting_hare(cfg), leveret(cfg), steam()].map(|o| solid(Field::from_ops(&o, cfg.vox(0.1), 0.6))));
     // snow caps on the projecting log ends at the four corners (top course)
     let zc = z0 + LR + LP * (((SZT - z0 - 2.0 * LR) / LP).floor() as i64) as f64 + LR;
     for sx in [-1.0, 1.0] {
@@ -281,4 +285,223 @@ fn sauna_base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     // lip for the roof
     parts.push(lip(cfg, -SIX, SIX, -SIY, SIY, SZT, 0.0));
     &union(&parts) ^ &bx(-G, G, -H, H, 0.0, 200.0)
+}
+
+/// The snowman on the lower bench, leaning against the upper one, and the meltwater that runs off the bench.
+fn snowman(cfg: &Cfg) -> Vec<Op> {
+    // the seat is z = 0, the floor z = -7, the edge of the upper bench y = 1.3, z = 6.2
+    let k = Local::new(v(1.6, 2.6, FL + 7.0), M3::ID, 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 2.5], [3.5, 3.3, 2.9]), 0.0),
+        add(k.ell([0.0, 0.0, 0.3], [4.2, 3.1, 0.85]), 0.5),
+        add(k.ell([-0.1, 0.1, 6.2], [2.6, 2.4, 2.2]), 0.45),
+        // puddle on the floor
+        add(k.ell([0.0, -4.0, -7.0], [3.6, 2.4, 0.5]), 0.0),
+    ];
+    // rivulets over the nosing and down the skirt; the first and the third reach the puddle
+    let r = cfg.pick(0.45, 0.55);
+    for (x, z) in [(-1.9, -6.9), (-0.5, -4.2), (0.9, -6.9), (2.3, -3.2)] {
+        o.push(add(k.tube(&[[x, -1.9, 0.6], [x, -2.75, 0.1], [x + 0.1, -2.75, -1.1], [x, -2.3, -2.1], [x + 0.1, -2.25, z]], &[r]), 0.15));
+        if z > -6.0 {
+            o.push(add(k.ell([x + 0.1, -2.3, z], [r + 0.15, r + 0.1, r + 0.35]), 0.1));
+        }
+    }
+    // arms of twigs, laid along the edge of the upper bench
+    let r = cfg.r_haft(0.45);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.tube(&[[1.9 * s, 0.3, 6.9], [2.9 * s, 1.0, 6.75], [3.8 * s, 2.0, 6.5]], &[r]), 0.12));
+        o.push(add(k.cone([3.5 * s, 1.7, 6.55], [3.7 * s, 3.0, 6.45], r, cfg.pick(0.35, 0.5)), 0.08));
+        o.push(add(k.cone([3.5 * s, 1.7, 6.55], [4.3 * s, 2.4, 6.45], r, cfg.pick(0.35, 0.5)), 0.08));
+    }
+    // buttons of coal: the lowest has slid onto his belly
+    let lump = cfg.pick(0.38, 0.5);
+    for q in [[0.0, -1.98, 7.3], [-0.05, -2.3, 6.2], [0.5, -3.1, 3.4]] {
+        o.push(add(k.sphere(q, lump), 0.03));
+    }
+    // head, leaning to one side
+    let h = Local::new(k.p(0.25, -0.1, 9.9), rot(-4.0, 9.0, 0.0), 1.0);
+    o.extend([
+        add(h.ell([0.0; 3], [2.0, 1.95, 1.9]), 0.3),
+        // felt hat
+        add(h.ell([0.0, 0.1, 1.2], [2.3, 2.2, cfg.pick(0.38, 0.5)]), 0.08),
+        add(h.ell([0.0, 0.1, 1.5], [1.6, 1.55, 1.9]), 0.12),
+        add(h.sphere([0.0, 0.1, 3.4], 0.42), 0.12),
+    ]);
+    if !cfg.fdm {
+        // the track of the eye that has slid, seam of the hat
+        o.push(sub(h.tube(&[[0.72, -1.78, 0.6], [0.74, -1.88, 0.2]], &[0.2]), 0.05));
+        o.push(sub(h.tube(&[[0.0, -1.42, 1.8], [0.0, -1.2, 2.5], [0.0, -0.6, 3.15]], &[0.13]), 0.04));
+    }
+    o.push(add(h.sphere([-0.72, -1.72, 0.5], lump), 0.03));
+    o.push(add(h.sphere([0.74, -1.82, 0.08], lump), 0.03));
+    // smile
+    if cfg.fdm {
+        o.push(sub(h.tube(&[[-1.1, -1.6, -0.55], [0.0, -1.68, -1.15], [1.1, -1.6, -0.6]], &[0.28]), 0.03));
+    } else {
+        for [x, y, z] in [[-1.2, -1.48, -0.42], [-0.65, -1.58, -0.9], [0.0, -1.57, -1.12], [0.65, -1.58, -0.9], [1.25, -1.43, -0.5]] {
+            o.push(add(h.sphere([x, y, z], 0.26), 0.02));
+        }
+    }
+    // the carrot
+    let nose = [[-0.05, -1.7, 0.05], [-0.05, -2.9, -0.05], [0.0, -3.8, -0.6], [0.05, -4.2, -1.5]];
+    o.push(add(h.tube(&nose, &[0.62, 0.56, 0.46, cfg.pick(0.32, 0.5)]), 0.05));
+    if !cfg.fdm {
+        for (y, z, r) in [(-2.35, 0.0, 0.62), (-3.0, -0.1, 0.57)] {
+            o.push(sub(Ring(h.p(-0.05, y, z), h.dir(0.0, -1.0, -0.12), r, 0.09), 0.03));
+        }
+    }
+    o
+}
+
+/// Hare standing on its hind legs on z = 0, facing -Y, 9.5 mm high to the tips of its ears. `nod`: degrees the nose points down;
+/// `hands`: where its forepaws are, right (-X) first, in the frame k.
+fn hare(cfg: &Cfg, k: &Local, nod: f64, hands: [[f64; 3]; 2]) -> Vec<Op> {
+    let mut o = vec![
+        add(k.cone([0.0, 0.5, 1.9], [0.0, 0.0, 4.6], 1.5, 1.15), 0.0),
+        add(k.ell([0.0, -0.65, 4.2], [0.9, 0.75, 1.0]), 0.3),
+        add(k.cone([0.0, 0.0, 4.6], [0.0, -0.2, 6.0], 1.0, 0.9), 0.3),
+        add(k.sphere([0.0, 2.05, 1.2], 0.75), 0.12),
+    ];
+    for (s, hand) in [(-1.0, hands[0]), (1.0, hands[1])] {
+        o.push(add(k.ell([1.05 * s, 0.5, 1.6], [0.85, 1.35, 1.45]), 0.15));
+        o.push(add(k.ell([0.95 * s, -0.7, 0.4], [0.55, 1.4, 0.45]), 0.12));
+        let elbow = [1.45 * s, -1.0, 3.7];
+        o.push(add(k.cone([0.95 * s, -0.2, 4.6], elbow, 0.6, 0.48), 0.2));
+        o.push(add(k.cone(elbow, hand, 0.48, cfg.pick(0.42, 0.5)), 0.1));
+        o.push(add(k.sphere(hand, 0.55), 0.1));
+        if !cfg.fdm {
+            // fur of the haunch and the back
+            o.push(sub(k.tube(&[[1.6 * s, -0.5, 2.3], [1.95 * s, 0.4, 2.3], [1.7 * s, 1.4, 2.0]], &[0.12]), 0.06));
+            o.push(sub(k.tube(&[[0.5 * s, 1.7, 3.3], [0.55 * s, 1.5, 4.1]], &[0.12]), 0.06));
+        }
+    }
+    let h = Local::new(k.p(0.0, -0.3, 6.4), k.r * rot(nod, 0.0, 0.0), k.s);
+    o.extend([
+        add(h.ell([0.0; 3], [1.1, 1.3, 1.1]), 0.2),
+        add(h.ell([0.0, -1.1, -0.25], [0.75, 0.75, 0.62]), 0.15),
+        add(h.sphere([0.0, -1.8, -0.05], cfg.pick(0.26, 0.36)), 0.05),
+    ]);
+    for s in [-1.0, 1.0] {
+        let tip = cfg.pick(0.34, 0.5);
+        o.push(add(h.tube(&[[0.45 * s, 0.4, 0.7], [0.65 * s, 0.7, 2.0], [0.9 * s, 0.9, 3.4]], &[0.45, 0.55, tip]), 0.1));
+        o.push(add(h.sphere([0.88 * s, -0.65, 0.35], cfg.pick(0.3, 0.4)), 0.03));
+        if !cfg.fdm {
+            o.push(sub(h.tube(&[[0.6 * s, 0.05, 1.4], [0.75 * s, 0.2, 2.6]], &[0.2]), 0.05));
+        }
+    }
+    o
+}
+
+/// Where the hare with the ladle stands; it faces the middle of the stove.
+const SEAT: [f64; 2] = [11.2, -2.0];
+/// height of the log it stands on
+const SEAT_H: f64 = 4.2;
+
+/// A log on end, for firewood, with bark and rings.
+fn log_seat(cfg: &Cfg) -> Manifold {
+    let [x, y] = SEAT;
+    let log = cyl(x, y, FL - 0.2, 2.3, SEAT_H + 0.2, cfg.seg(40));
+    if cfg.fdm {
+        return log;
+    }
+    let mut cuts = vec![&cyl(x, y, FL + SEAT_H - 0.2, 1.95, 1.0, cfg.seg(40)) - &cyl(x, y, FL + SEAT_H - 1.0, 1.65, 3.0, cfg.seg(40))];
+    // cracks in the bark
+    for i in 0..9 {
+        let a = (f64::from(i) * 40.0 + 7.0 * f64::from(i % 3)).to_radians();
+        let z = FL + 0.5 + 0.5 * f64::from(i % 3);
+        let (c, s) = (x + 2.36 * a.cos(), y + 2.36 * a.sin());
+        cuts.push(rod(v(c, s, z), v(c, s, z + 2.2), 0.22, cfg.seg(10)));
+    }
+    diff(&log, &cuts)
+}
+
+/// The hare on the log, emptying the ladle over the stones. The water runs down into the heap and carries the ladle.
+fn pouring_hare(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(SEAT[0], SEAT[1], FL + SEAT_H - 0.1), rot(0.0, 0.0, 154.2), 1.0);
+    let (a, b) = ([0.0, -3.0, 6.0], [0.0, -6.4, 8.0]);
+    let on = |t: f64, x: f64| [x, a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])];
+    let mut o = hare(cfg, &k, 4.0, [on(0.26, -0.2), on(0.04, 0.2)]);
+    let r = cfg.r_haft(0.45);
+    o.extend([
+        add(k.cone(a, b, r, r), 0.05),
+        add(k.ell([0.0, -6.9, 8.1], [1.1, 1.1, 0.95]), 0.1),
+        sub(k.sphere([0.0, -7.25, 8.75], 0.72), 0.04),
+        add(k.tube(&[[0.0, -7.55, 8.0], [0.0, -7.8, 6.9], [0.0, -7.8, 4.9]], &[0.42, 0.42, 0.55]), 0.1),
+    ]);
+    o
+}
+
+/// The hare on the floor, paws held out for the carrot, a napkin round its neck.
+fn waiting_hare(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-2.4, -3.8, FL - 0.1), rot(0.0, 0.0, 127.0), 1.0);
+    let mut o = hare(cfg, &k, -36.0, [[-0.5, -2.7, 4.8], [0.5, -2.7, 4.8]]);
+    let t = cfg.pick(0.35, 0.5);
+    o.extend([
+        add(k.ell([0.0, -1.2, 3.7], [1.15, t + 0.1, 1.35]), 0.05),
+        add(Ring(k.p(0.0, -0.1, 5.1), k.dir(0.0, 0.25, 1.0), 1.05, t), 0.05),
+        // the knot
+        add(k.sphere([0.0, 0.95, 4.95], 0.42), 0.05),
+        add(k.cone([0.0, 0.95, 4.95], [-0.75, 1.5, 5.3], t, t), 0.05),
+        add(k.cone([0.0, 0.95, 4.95], [0.75, 1.5, 5.3], t, t), 0.05),
+    ]);
+    o
+}
+
+/// The leveret, flat on its back on a towel on the lower bench, head on a rolled towel, a cloth over its eyes.
+fn leveret(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-6.6, 2.2, FL + 7.4), M3::ID, 1.0);
+    let ear = cfg.pick(0.34, 0.5);
+    let mut o = vec![
+        add(k.cuboid([-0.2, 0.0, -0.1], [3.7, 1.6, 0.35], 0.15), 0.0),
+        add(k.cone([-2.7, -1.3, 0.45], [-2.7, 1.3, 0.45], 0.6, 0.6), 0.1),
+        add(k.ell([0.0, 0.0, 0.95], [1.95, 1.1, 1.0]), 0.08),
+        add(k.ell([-2.3, 0.0, 1.45], [1.0, 0.95, 0.9]), 0.15),
+        add(k.ell([-1.85, 0.0, 2.1], [0.55, 0.55, 0.5]), 0.12),
+        add(k.ell([-2.6, 0.0, 2.15], [0.42, 1.05, 0.35]), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        // ears back over the roll, thighs, feet in the air, paws folded on the belly
+        o.push(add(k.tube(&[[-2.8, 0.4 * s, 1.5], [-3.6, 0.65 * s, 1.0], [-4.3, 0.85 * s, 0.3]], &[0.42, 0.48, ear]), 0.1));
+        o.push(add(k.ell([1.5, 0.7 * s, 0.9], [1.05, 0.65, 0.8]), 0.12));
+        o.push(add(k.ell([2.6, 0.65 * s, 1.35], [0.45, 0.45, 1.25]), 0.1));
+        o.push(add(k.cone([-1.1, 0.9 * s, 1.2], [-0.1, 0.35 * s, 1.85], cfg.pick(0.4, 0.5), cfg.pick(0.36, 0.5)), 0.08));
+    }
+    if !cfg.fdm {
+        for x in [-3.5, 3.1] {
+            o.push(sub(k.cone([x, -1.7, 0.25], [x, 1.7, 0.25], 0.12, 0.12), 0.03)); // stripes of the towel
+        }
+    }
+    o
+}
+
+/// Steam rolling up from the stones along the back wall.
+fn steam() -> Vec<Op> {
+    [(17.2, 5.4, 9.8, 1.6), (18.3, 6.2, 11.7, 1.5), (17.2, 6.7, 13.5, 1.35), (18.4, 7.1, 15.2, 1.15), (17.7, 7.4, 16.8, 0.85)]
+        .into_iter()
+        .map(|(x, y, z, r)| add(Local::new(v(x, y, FL + z), M3::ID, 1.0).sphere([0.0; 3], r), 0.12))
+        .collect()
+}
+
+/// What the snowman has taken off: the top hat on the lower bench, the scarf over the edge of the upper one.
+fn hat_and_scarf(cfg: &Cfg) -> Manifold {
+    let (x, y, z) = (-13.5, 2.3, FL + 6.9);
+    let n = cfg.seg(40);
+    let brim = cyl(x, y, z, 1.9, cfg.pick(0.7, 1.0), n);
+    let crown = cone(x, y, z, 1.2, 1.35, 3.4, n);
+    let band = cyl(x, y, z + 0.6, 1.45, cfg.pick(0.7, 1.0), n);
+    let (xs, w, zt) = (-16.0, 0.8, FL + 13.0);
+    let lying = bx(xs - w, xs + w, 3.4, 7.0, zt - 0.1, zt + 0.7);
+    let hanging = bx(xs - w, xs + w, 3.3, 4.5, zt - 3.8, zt + 0.7);
+    let mut cuts = Vec::new();
+    if !cfg.fdm {
+        // fringe and stripes
+        for dx in [-0.4, 0.0, 0.4] {
+            cuts.push(bx(xs + dx - 0.1, xs + dx + 0.1, 3.0, 3.6, zt - 4.0, zt - 3.1));
+        }
+        for q in [0.5, 1.1, 1.7] {
+            cuts.push(bx(xs - 1.0, xs + 1.0, 3.0, 3.45, zt - q - 0.12, zt - q + 0.12));
+            cuts.push(bx(xs - 1.0, xs + 1.0, 4.0 + q - 0.12, 4.0 + q + 0.12, zt + 0.55, zt + 1.0));
+        }
+    }
+    union(&[brim, crown, band, diff(&union(&[lying, hanging]), &cuts)])
 }
