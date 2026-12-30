@@ -3,7 +3,7 @@
 use crate::geom::{V3, interp, linspace, v};
 use crate::kits::eth::{extrude, star, star_points, upright, wisp};
 use crate::kits::infernal::{horn, inner, outer};
-use crate::kits::underdark::{ball, crystal, frustum, inset, lathe, polar, turn, up};
+use crate::kits::underdark::{PH, ball, crystal, frustum, inset, lathe, polar, turn, up};
 use crate::kits::village::{
     CLEAR, T, add2, arange, at, bx, cyl, cyl_y, cylinder, diff, face_ops, hull, hull_points, len2, prism, revolve,
     scale2, section, union,
@@ -119,7 +119,8 @@ pub fn constellation(cfg: &Cfg, pts: &[[f64; 2]], links: &[[usize; 2]], s: f64, 
     )
 }
 
-fn ring(cfg: &Cfg, u: f64, z0: f64, w: f64, h: f64, y0: f64, y1: f64, g0: f64, g1: f64) -> Manifold {
+/// Pointed moulding round an opening, from g0 to g1 outside its outline.
+pub fn ring(cfg: &Cfg, u: f64, z0: f64, w: f64, h: f64, y0: f64, y1: f64, g0: f64, g1: f64) -> Manifold {
     &pointed_shape(cfg, u, z0, w, h, y0, y1, g1, None)
         - &pointed_shape(cfg, u, z0 - 5.0, w, h + 5.0, y0 - 1.0, y1 + 1.0, g0, None)
 }
@@ -411,7 +412,8 @@ pub fn seat_cut(inn: [f64; 4], z: f64) -> Manifold {
     union(&[out, Vec::new()].concat())
 }
 
-fn seat(inn: [f64; 4], z: f64, depth: f64) -> Manifold {
+/// Ring under a lift-off roof that fits `seat_cut`, `depth` deep.
+pub fn seat(inn: [f64; 4], z: f64, depth: f64) -> Manifold {
     let c = CLEAR;
     union(&[
         {
@@ -731,6 +733,24 @@ pub fn lantern(cfg: &Cfg, x: f64, y: f64, z: f64, reach: f64, ang: f64, s: f64) 
     ];
     out.push(lantern_body(cfg, s).translate(0.0, yy, 0.0));
     union(&out).rotate(0.0, 0.0, ang).translate(x, y, z)
+}
+
+/// Slim shaft on the ground, h high, with a star on top and a hanging lantern in each of the directions `angs` (0 = front).
+pub fn lamp_post(cfg: &Cfg, x: f64, y: f64, h: f64, angs: &[f64]) -> Manifold {
+    let mut m = vec![lathe(
+        cfg,
+        &[[0.0, -0.4], [2.6, -0.4], [2.6, 1.0], [1.4, 2.4], [1.25, h - 1.4], [1.9, h - 0.6], [1.9, h + 0.4], [0.0, h + 0.4]],
+        x,
+        y,
+        PH,
+        24,
+    )];
+    m.extend(angs.iter().map(|&a| {
+        let p = polar(x, y, 1.0, a);
+        lantern(cfg, p[0], p[1], PH + h - 5.0, 4.0, a, 1.0)
+    }));
+    m.push(star_finial(cfg, x, y, PH + h + 0.3, 2.4, 0.8));
+    union(&m)
 }
 
 /// Chimney piece for an inner wall, face-local (the room towards -y), standing on z = 0: pointed fire arch with pale

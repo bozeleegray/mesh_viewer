@@ -1552,6 +1552,7 @@ Figures tagged `any` are listed once, at the end.
 | Cloud Giant | `cloud_giant` | monster | L | srd |
 | Djinni | `djinni` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
+| Elemental Cataclysm | `elemental_cataclysm` | monster | L | assigned |
 | Fujin | `fujin` | monster | M | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
@@ -1569,6 +1570,7 @@ Figures tagged `any` are listed once, at the end.
 | Dao | `dao` | monster | L | assigned |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
 | Earth Elemental | `earth_elemental` | monster | L | srd |
+| Elemental Cataclysm | `elemental_cataclysm` | monster | L | assigned |
 | Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -1592,6 +1594,7 @@ Figures tagged `any` are listed once, at the end.
 | Azer | `azer` | monster | M | srd |
 | Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Efreeti | `efreeti` | monster | L | srd |
+| Elemental Cataclysm | `elemental_cataclysm` | monster | L | assigned |
 | Fire Elemental | `fire_elemental` | monster | L | srd |
 | Fire Giant | `fire_giant` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
@@ -1610,6 +1613,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
 | Chuul | `chuul` | monster | L | srd |
+| Elemental Cataclysm | `elemental_cataclysm` | monster | L | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Hydra | `hydra` | monster | L | srd |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
