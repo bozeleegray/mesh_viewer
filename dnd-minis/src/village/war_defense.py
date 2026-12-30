@@ -2,7 +2,8 @@
 batch are in kits::war_defense (dnd-models).
 
 `war_gate`              - Spiked War Gate (#207, 3x1): two plank towers with archers' decks at 28 and 36 mm, banners and
-                          skulls, a giant horned skull over the opening. Pieces: `gate`, and `leaf_left` and `leaf_right`,
+                          skulls, a giant horned skull over the opening, and on it a stork's nest with two chicks
+                          and a goblin sentry, whom the stork feeds a frog. Pieces: `gate`, and `leaf_left` and `leaf_right`,
                           which turn on a pin and in a ring and stand ajar.
 `war_spike_wall`        - Spike Wall, straight (#208, 2x1): pointed logs and a bay of planks on a mud bank, ditch, outward
                           stakes, fire-step. Pieces: `wall`, and `clip` for one joint.
@@ -19,6 +20,10 @@ from detailkit import rustmodel
 
 
 def gate():
+    """Spiked War Gate (3x1): two crooked plank towers with archers' decks, and between them an opening under a log with a giant
+    horned skull. A stork has built its nest between the horns. The goblin sentry who went up to throw it out now sits in the
+    nest between two chicks, its eyes shut and its teeth together, while the stork holds a frog to its nose. FDM builds have
+    fewer and thicker fingers. Pieces: gate, leaf_left, leaf_right (the leaves turn)."""
     return rustmodel.pieces("war_gate")
 
 
