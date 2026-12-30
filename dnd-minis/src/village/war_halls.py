@@ -6,7 +6,10 @@ kits::war (dnd-models).
                     chest, trophy poles and stakes at the door. Pieces: `base`, and `roof`, patched hides with tusks at the
                     ridge ends and the skull of a giant beast over the door.
 `war_orc_longhut` - Orc Longhut (#191, 3x2): clan hut with a door 36 mm high, three sleeping places, a weapon rack, a
-                    hearth with a pot, and trophy poles at the door. Pieces: `base`, and `roof`, stitched hides with a smoke hole.
+                    hearth with a pot, and trophy poles at the door. Mice have taken it: an orc has fled onto its bed,
+                    on tiptoe with its kilt pulled up, from a mouse with a bone for a club; a second one eats the ham,
+                    a third keeps watch on a skull outside. Pieces: `base`, and `roof`, stitched hides with a smoke hole
+                    and the clan's cat, which has fled to the ridge.
 `war_ogre_den`    - Ogre's Den (#192, 2x2): boulder walls with a door 45 mm high between standing stones, a huge stew pot,
                     a bone heap, a bed of hides and a cage with a captive gnome,
                     whose friend stands on a chopping block and picks the lock with a bent bone. Pieces: `base`, and `roof`, lashed logs.
