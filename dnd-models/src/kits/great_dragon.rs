@@ -13,7 +13,7 @@ use crate::kits::true_dragon::{claw, dorsal_spines, tail_spade, wing_posed, Spin
 use crate::kits::undead::spline;
 use crate::rng::Rng;
 use crate::sdf::{add, ops_bounds, sub, Cone, Ellipsoid, Field, Op, Ring, Sphere, Tube};
-use crate::{figure, Built, Cfg, Result};
+use crate::{figure, Built, Cfg, Manifold, Result};
 use std::f64::consts::TAU;
 
 /// How much an adult and an ancient dragon are enlarged.
@@ -276,6 +276,26 @@ fn leg(cfg: &Cfg, sx: f64, l: &Leg, s: f64, ops: &mut Vec<Op>, det: &mut Vec<Op>
 /// The dragon in this pose with its scene, on a textured 50 mm base. `scene`: parts in the units of the dragon (`up`) that
 /// get no scales; `last`: parts on the finished hide, such as spears stuck in it.
 pub fn build(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, style: Style, scene: &[Op], last: &[Op]) -> Result<Built> {
+    let h = base_dims(50.0).1;
+    let k = pose.scale;
+    let (body, top) = solid(cfg, color, seed, pose, scene, last, 1.0, 0.0)?;
+    let body = body.scale(k, k, k).translate(0.0, 0.0, h - k * h);
+    figure(on_base(cfg, 50.0, style, seed, &[body])?, &[("head_top", top * k)])
+}
+
+/// The same at half the size on a 25 mm base, for a Medium dragon: every surface is moved outward by 0.3 mm, as in
+/// `true_dragon::wyrmling`, so that skin, teeth and claws stay printable.
+pub fn build_small(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, style: Style, scene: &[Op], last: &[Op]) -> Result<Built> {
+    let k = 0.5 * pose.scale;
+    let (body, top) = solid(cfg, color, seed, pose, scene, last, 1.42, 0.3 / k)?;
+    let body = body.scale(k, k, k).translate(0.0, 0.0, base_dims(25.0).1 - k * base_dims(50.0).1);
+    figure(on_base(cfg, 25.0, style, seed, &[body])?, &[("head_top", top * k)])
+}
+
+/// Dragon and scene in the units of the dragon, without a base, and the height of the crown over the base top. coarser: voxel edge as
+/// a multiple of the usual one; grow: how far every surface is moved outward.
+#[allow(clippy::too_many_arguments)]
+fn solid(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, scene: &[Op], last: &[Op], coarser: f64, grow: f64) -> Result<(Manifold, f64)> {
     let (_, h, _) = base_dims(50.0);
     let t_fin = cfg.pick(0.7, 1.0);
     let ctrl: Vec<V3> = pose.spine.iter().map(|q| up(q.0[0], q.0[1], q.0[2])).collect();
@@ -319,7 +339,7 @@ pub fn build(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, style: Style, scen
     let far = reach(pose.scale) + 0.5;
     let lo = (lo - V3::splat(1.0)).max(v(-far, -far, h - 1.0));
     let hi = (hi + V3::splat(1.0)).min(v(far, far, f64::INFINITY));
-    let mut f = Field::new(lo, hi, cfg.vox(cfg.pick(0.14, 0.145)));
+    let mut f = Field::new(lo, hi, cfg.vox(cfg.pick(0.14, 0.145)) * coarser);
     f.apply_ops(&ops);
     scale_pass(&mut f, &b.trunk(), &[(marks.mouth.0, marks.mouth.1, 0.9)], 0.6, seed);
     f.apply_ops(scene);
@@ -329,12 +349,13 @@ pub fn build(cfg: &Cfg, color: Color, seed: u64, pose: &Pose, style: Style, scen
     f.apply_each(&wings);
     eyes(&mut f, &marks);
     f.apply_each(last);
+    if grow != 0.0 {
+        f.map(|_, d| d - grow);
+    }
     f.floor(h - 0.6);
     f.within(reach(pose.scale));
     let top = f.surface_point(marks.top, UP, 4.0).ok_or("no crown")?;
-    let k = pose.scale;
-    let body = f.to_solid()?.scale(k, k, k).translate(0.0, 0.0, h - k * h);
-    figure(on_base(cfg, 50.0, style, seed, &[body])?, &[("head_top", (top[2] - h) * k)])
+    Ok((f.to_solid()?, top[2] - h))
 }
 
 /// What an ancient dragon perches on: a surface that is negative inside, given by the distance from the axis, the angle (0 at
