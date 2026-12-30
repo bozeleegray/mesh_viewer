@@ -15,6 +15,7 @@ use crate::kits::village::{G, at, bx, chain, cone, cyl_x, diff, field, make_room
 use crate::kits::village_props::{crow, ladder, skull};
 use crate::kits::war::{DEEP, Mud, PH, banner, clan_mark, iron_plate, log, mud, put, round_shield, stake, tie};
 use crate::kits::war_defense::{decking, gong, pickets, plank_wall, within};
+use crate::kits::war_goblin::goblin_head;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
@@ -282,31 +283,6 @@ fn pig(cfg: &Cfg) -> Manifold {
     let hole = cfg.pick(0.24, 0.32);
     let nostrils = [-0.45, 0.45].map(|x| rod(v(x, -9.05, 2.4), v(x, -9.75, 2.0), hole, 10));
     diff(&out, &nostrils)
-}
-
-/// Head of a goblin, 3 mm high, its mouth wide open. It faces -Y with the origin in the middle. It laughs with its eyes
-/// shut, or it stares in terror. `ears`: middle and tip of the right ear, mirrored for the left one.
-fn goblin_head(cfg: &Cfg, laughs: bool, ears: [V3; 2]) -> Manifold {
-    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
-    let mut out = vec![
-        e([0.0, 0.0, 0.0], [1.65, 1.5, 1.5]),
-        e([0.0, -0.7, -0.95], [0.95, 0.8, 0.8]),
-        chain(&[v(0.0, -1.3, -0.05), v(0.0, -2.3, -0.35)], &[0.5, cfg.pick(0.4, 0.5)], 12),
-    ];
-    let mouth = if laughs { [0.62, 0.45, 0.42] } else { [0.42, 0.45, 0.5] };
-    let mut cut = vec![e([0.0, -1.6, -1.1], mouth)];
-    for q in [-1.0, 1.0] {
-        let side = |p: V3| v(q * p[0], p[1], p[2]);
-        out.push(chain(&[v(q * 1.2, 0.2, 0.0), side(ears[0]), side(ears[1])], &[0.85, 0.65, cfg.pick(0.35, 0.55)], 12));
-        if laughs {
-            let lid = [v(q * 0.4, -1.38, 0.45), v(q * 0.75, -1.2, 0.75), v(q * 1.1, -1.05, 0.45)];
-            cut.push(chain(&lid, &[cfg.pick(0.2, 0.3)], 8));
-        } else {
-            out.push(sphere(0.52, 14).translate(q * 0.7, -1.2, 0.55));
-            cut.push(sphere(cfg.pick(0.22, 0.3), 10).translate(q * 0.7, -1.72, 0.55));
-        }
-    }
-    diff(&union(&out), &cut)
 }
 
 /// Goblin that the pig has pulled up: it clings to the rope over its head, one foot against the planks of the deck, the
