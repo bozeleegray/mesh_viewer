@@ -2,12 +2,17 @@
 //! door 36 mm high in front. Pieces: `base`, with the walls, a hearth with a pot on a tripod, three sleeping places, a weapon
 //! rack, stores and trophy poles at the door; `roof`, a heavy cover of stitched hides with a smoke hole, which lifts off.
 //!
+//! Detail pass (#2645): beside the right wall the fiercest warrior of the clan has fled onto a cask from a mouse. It stands
+//! on one leg with its hands on its cheeks; the mouse shows it a piece of cheese. The axe lies where the orc dropped it, and
+//! the cat sleeps through it all on a sack.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::v;
+use crate::geom::{rot, v};
 use crate::kits::infernal::{bone, flame, horned_skull};
+use crate::kits::place::Local;
 use crate::kits::steppe_camp::{pot_tripod, rock, sack};
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, T, bx, chain, cyl, diff, hull, make_room, on_face, sphere, union};
+use crate::kits::village::{G, T, bx, chain, cyl, diff, hull, make_room, on_face, solid, sphere, union};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
 use crate::kits::war::{
@@ -15,6 +20,7 @@ use crate::kits::war::{
     timber_walls, trophy_pole, tusk, weapon_rack,
 };
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Half sides of the plate.
@@ -30,6 +36,12 @@ const Z: f64 = PH - 0.3;
 /// Center and width of the door.
 const DOOR: [f64; 2] = [-8.0, 20.0];
 const HEARTH: [f64; 2] = [12.0, -4.6];
+/// Beside the right wall: the cask with its radius and the height of its top, the mouse, the middle of the sack.
+const CASK: [f64; 2] = [39.9, -7.0];
+const CASK_R: f64 = 3.1;
+const CASK_TOP: f64 = DEEP + 7.4;
+const MOUSE: [f64; 2] = [38.2, -14.2];
+const SACK: [f64; 2] = [40.3, 5.5];
 
 const ROOF: Roof = Roof { hw: D, hl: W, z1: ZW, t: T, over: 2.2 };
 
@@ -70,6 +82,7 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(put(&weapon_rack(cfg, 16.0, rng), W - T - 0.7, 1.0, Z, -90.0));
     parts.extend(stores(cfg, rng));
     parts.extend(yard(cfg, rng));
+    parts.extend(scare(cfg));
     &union(&parts) ^ &bx(-CX, CX, -CY, CY, 0.0, 90.0)
 }
 
@@ -226,4 +239,186 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         out.push(tusk(cfg, &[v(x, 0.0, z + 1.0), v(x + q * 0.6, 0.0, z + 3.4), v(x + q * 2.4, 0.0, z + 5.6)], 0.9));
     }
     &union(&out) ^ &bx(-CX, CX, -CY, CY, ZW - 3.4, 120.0)
+}
+
+// ---------------------------------------------------------------- the orc and the mouse
+// Nothing here draws random numbers: the rest of the hut stays as it was. Each being faces -Y in its own frame.
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The orc on its cask, the mouse before it, the dropped axe, and the cat on its sack.
+fn scare(cfg: &Cfg) -> Vec<Manifold> {
+    let axe = axe(cfg, 13.0).rotate(-90.0, 0.0, 0.0);
+    vec![
+        cask(cfg),
+        sculpted(cfg, &scared_orc(cfg)),
+        sculpted(cfg, &mouse(cfg)),
+        // flat in the mud, its edge away from the wall
+        put(&axe, 38.6, -28.0, PH + 0.2, -12.0),
+        sack(cfg, SACK[0], SACK[1], PH - 0.4, 90.0, 1.5),
+        sculpted(cfg, &cat(cfg)),
+    ]
+}
+
+/// The cask, its head filled up to the rim so that there is something to stand on.
+fn cask(cfg: &Cfg) -> Manifold {
+    let [x, y] = CASK;
+    let lid = cyl(x, y, CASK_TOP - 1.6, 0.8 * CASK_R, 1.6, cfg.seg(40));
+    &barrel(cfg, x, y, DEEP, CASK_R, CASK_TOP - DEEP) + &lid
+}
+
+/// Orc warrior, 23 mm high, on its right leg, the left knee drawn up, both hands on its cheeks: it stares down at the mouse
+/// and screams. The origin is under the sole.
+fn scared_orc(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(CASK[0], CASK[1], CASK_TOP - 0.15), rot(0.0, 0.0, 0.0), 1.0);
+    let finger = cfg.r_feature(0.38);
+    let mut o = vec![
+        // hips, belly, chest
+        add(k.ell([0.0, 0.5, 9.8], [2.4, 2.0, 1.9]), 0.0),
+        add(k.ell([0.0, 0.1, 12.0], [2.5, 2.2, 2.2]), 0.6),
+        add(k.ell([0.0, 0.5, 15.0], [3.1, 2.2, 2.5]), 0.7),
+        // bull neck
+        add(k.cone([0.0, 0.1, 16.6], [0.0, -0.9, 18.6], 1.8, 1.35), 0.5),
+        // the leg it stands on
+        add(k.cone([-1.3, 0.4, 9.4], [-1.5, -1.1, 5.4], 1.55, 1.05), 0.4),
+        add(k.cone([-1.5, -1.1, 5.4], [-0.5, 0.3, 1.3], 1.05, 0.7), 0.2),
+        add(k.ell_r([-1.1, -0.1, 4.0], [0.95, 1.0, 1.5], rot(-19.0, 0.0, 0.0)), 0.3),
+        add(k.cone([-0.5, 0.6, 0.65], [-0.5, -1.5, 0.55], 0.75, 0.7), 0.25),
+        // the leg it has drawn up, the foot hanging
+        add(k.cone([1.3, 0.3, 9.5], [2.0, -3.6, 9.0], 1.55, 1.1), 0.4),
+        add(k.cone([2.0, -3.6, 9.0], [1.6, -2.2, 5.0], 1.05, 0.7), 0.2),
+        add(k.ell_r([1.85, -2.6, 7.3], [0.95, 1.0, 1.5], rot(19.0, 0.0, 0.0)), 0.3),
+        add(k.cone([1.6, -2.1, 4.6], [1.6, -3.7, 3.6], 0.75, 0.7), 0.25),
+        sub(k.sphere([0.0, -2.3, 11.6], cfg.pick(0.3, 0.38)), 0.1), // navel
+    ];
+    for d in cfg.choose(vec![-0.6, 0.0, 0.6], vec![-0.5, 0.5]) {
+        o.push(add(k.cone([-0.5 + 0.8 * d, -1.7, 0.5], [-0.5 + d, -2.5, 0.42], 0.42, finger), 0.06));
+        o.push(add(k.cone([1.6 + 0.8 * d, -3.8, 3.5], [1.6 + d, -4.5, 3.6], 0.42, finger), 0.06));
+    }
+    // trousers of hide: a belt, a flap behind, rolled hems
+    let belt: Vec<[f64; 3]> = (0..=16)
+        .map(|i| f64::to_radians(22.5 * i as f64))
+        .map(|a| [2.4 * a.sin(), 0.35 + 2.0 * a.cos(), 10.7])
+        .collect();
+    o.push(add(k.vine(&belt, &[cfg.pick(0.5, 0.6)]), 0.08));
+    o.push(add(k.cuboid([0.0, -1.85, 10.7], [0.75, 0.4, 0.7], 0.2), 0.05));
+    o.push(add(k.cuboid_r([0.0, 2.4, 8.9], [1.5, 0.45, 1.8], 0.3, rot(8.0, 0.0, 0.0)), 0.15));
+    o.push(add(Ring(k.p(-0.75, -0.1, 2.3), k.dir(0.42, 0.55, -1.7), 0.82, 0.42), 0.05));
+    o.push(add(Ring(k.p(1.65, -2.4, 5.6), k.dir(0.2, -0.6, 1.7), 0.82, 0.42), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([1.25 * s, -1.15, 15.4], [1.3, 0.85, 1.0]), 0.3));
+        // arm, and the hand on the cheek
+        o.push(add(k.sphere([3.0 * s, 0.2, 16.2], 1.35), 0.4));
+        o.push(add(k.cone([3.1 * s, 0.1, 16.1], [3.6 * s, -2.9, 14.0], 1.15, 0.85), 0.3));
+        o.push(add(k.cone([3.6 * s, -2.9, 14.0], [2.05 * s, -2.6, 18.1], 0.9, 0.62), 0.15));
+        o.push(add(k.ell([1.95 * s, -2.55, 18.7], [0.62, 0.85, 0.95]), 0.15));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.5, 0.5]) {
+            o.push(add(k.cone([1.95 * s, -2.5 + d, 19.0], [1.7 * s, -2.3 + 1.2 * d, 20.4], 0.42, finger), 0.05));
+        }
+    }
+    // iron cap with a spike on the right shoulder
+    o.push(add(k.ell_r([-3.2, 0.3, 16.8], [1.5, 1.6, 1.05], rot(0.0, -24.0, 0.0)), 0.05));
+    o.push(add(k.cone([-3.4, 0.4, 17.6], [-3.9, 0.5, 19.2], 0.6, cfg.tip(0.2)), 0.05));
+
+    let h = Local::new(k.p(0.0, -1.3, 19.9), rot(20.0, 0.0, 0.0), 1.0);
+    o.extend([
+        add(h.ell([0.0, 0.0, 0.2], [1.75, 1.85, 1.85]), 0.3),
+        add(h.ell([0.0, -0.75, -1.35], [1.45, 1.35, 1.1]), 0.3),
+        // the scream
+        sub(h.ell([0.0, -2.1, -1.3], [0.62, 0.75, 0.62]), 0.08),
+        add(h.ell([0.0, -1.85, 0.0], [0.62, 0.5, 0.42]), 0.12),
+        // topknot, which stands on end
+        add(h.cone([0.0, 0.3, 1.7], [0.0, 0.5, 2.6], 0.7, 0.55), 0.15),
+        add(Ring(h.p(0.0, 0.45, 2.5), h.dir(0.0, 0.2, 1.0), 0.5, 0.36), 0.04),
+    ]);
+    for (x, y) in cfg.choose(vec![(-0.8, 0.5), (0.0, 0.0), (0.8, 0.5), (0.0, 1.2)], vec![(-0.8, 0.5), (0.8, 0.5)]) {
+        o.push(add(h.cone([0.4 * x, 0.5, 2.6], [x, 0.3 + y, 4.2], 0.45, finger), 0.06));
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([1.5 * s, 0.1, 0.3], [3.0 * s, 0.6, 1.2], 0.7, cfg.r_feature(0.32)), 0.15));
+        // tusks beside the mouth
+        o.push(add(h.cone([0.85 * s, -1.75, -1.6], [1.0 * s, -2.25, -0.35], 0.4, cfg.pick(0.26, 0.5)), 0.05));
+        // bulging eyes under raised brows
+        o.push(add(h.sphere([0.72 * s, -1.4, 0.75], 0.58), 0.04));
+        o.push(sub(h.sphere([0.66 * s, -1.98, 0.6], cfg.pick(0.22, 0.3)), 0.03));
+        o.push(add(h.vine(&[[0.25 * s, -1.4, 1.65], [0.8 * s, -1.4, 1.6], [1.4 * s, -0.95, 1.2]], &[cfg.pick(0.3, 0.45)]), 0.08));
+    }
+    o
+}
+
+/// The mouse, 7 mm high with its cheese, on a clod: it looks up at the orc and holds the cheese over its head.
+fn mouse(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(MOUSE[0], MOUSE[1], PH), rot(0.0, 0.0, 160.0), 1.0);
+    let h = Local::new(k.p(0.0, -0.25, 3.9), k.r * rot(-20.0, 0.0, 0.0), 1.0);
+    let limb = cfg.r_haft(0.45);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, -0.2], [2.1, 1.9, 0.65]), 0.0),
+        add(k.ell([0.0, 0.2, 1.7], [1.5, 1.4, 1.75]), 0.1),
+        add(h.ell([0.0, 0.0, 0.0], [1.15, 1.15, 1.05]), 0.2),
+        add(h.cone([0.0, -0.7, -0.2], [0.0, -1.65, -0.35], 0.68, cfg.pick(0.38, 0.5)), 0.2),
+        add(h.sphere([0.0, -1.95, -0.3], cfg.pick(0.3, 0.45)), 0.04),
+        // tail, round one side on the clod
+        add(k.vine(&[[0.0, 1.4, 0.6], [1.2, 1.7, 0.4], [1.9, 0.8, 0.35], [2.0, -0.3, 0.3]], &[limb]), 0.1),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.25 * s, 0.4, 0.95], [0.95, cfg.pick(0.42, 0.56), 0.95]), 0.12));
+        o.push(add(h.sphere([0.55 * s, -0.88, 0.3], cfg.pick(0.26, 0.34)), 0.03));
+        o.push(add(k.cone([0.8 * s, -0.5, 0.4], [0.9 * s, -1.6, 0.36], 0.5, limb), 0.1));
+        o.push(add(k.cone([1.0 * s, -0.4, 2.7], [1.8 * s, -1.4, 3.9], 0.5, limb), 0.1));
+        o.push(add(k.cone([1.8 * s, -1.4, 3.9], [1.15 * s, -1.0, 5.4], limb, limb), 0.06));
+    }
+    // it rests on the crown of the head
+    o.push(add(k.cuboid_r([0.0, -0.7, 5.8], [1.4, 1.0, 0.95], 0.2, rot(0.0, 0.0, 12.0)), 0.04));
+    for q in [[-0.7, -1.8, 6.1], [0.9, -1.7, 5.6], [0.4, -0.5, 6.9], [-0.6, 0.45, 5.9]] {
+        o.push(sub(k.sphere(q, 0.42), 0.03));
+    }
+    o
+}
+
+/// The cat, curled up on the sack with its chin on its tail, the face away from the wall.
+fn cat(cfg: &Cfg) -> Vec<Op> {
+    // the sack is 3.2 mm high above PH - 0.4
+    let k = Local::new(v(SACK[0], SACK[1] - 0.6, PH + 2.45), rot(0.0, 0.0, 90.0), 1.0);
+    let h = Local::new(k.p(-1.1, -1.35, 1.15), k.r * rot(12.0, 0.0, 18.0), 1.0);
+    let tail = [[1.9, 0.8, 0.7], [2.2, -0.5, 0.6], [1.2, -1.7, 0.55], [-0.3, -2.05, 0.5]];
+    let mut o = vec![
+        add(k.ell([0.0, 0.1, 0.9], [2.2, 1.7, 1.15]), 0.0),
+        add(k.ell([1.05, 0.0, 1.1], [1.1, 1.3, 1.05]), 0.12),
+        add(k.vine(&tail, &[cfg.pick(0.5, 0.58)]), 0.08),
+        add(h.ell([0.0, 0.0, 0.0], [1.0, 0.9, 0.85]), 0.12),
+        add(h.ell([0.0, -0.75, -0.25], [0.5, 0.42, 0.38]), 0.1),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([0.6 * s, 0.1, 0.55], [0.78 * s, 0.15, 1.35], 0.5, cfg.r_feature(0.3)), 0.06));
+        let lid = [[0.25 * s, -0.95, 0.12], [0.5 * s, -0.88, 0.0], [0.75 * s, -0.68, 0.14]];
+        o.push(sub(h.vine(&lid, &[cfg.pick(0.14, 0.22)]), 0.03));
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Orc and cask, mouse, cat and sack are one body each, keep clear of the wall and of each other, and stay on the plate.
+    #[test]
+    fn scare_holds_together() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let orc = &sculpted(cfg, &scared_orc(cfg)) + &cask(cfg);
+            let mouse = sculpted(cfg, &mouse(cfg));
+            let cat = &sculpted(cfg, &cat(cfg)) + &sack(cfg, SACK[0], SACK[1], PH - 0.4, 90.0, 1.5);
+            // planks, rails and the frame of the slit stand out by up to 2.1 mm
+            let wall = bx(0.0, W + 2.1, -D, D, 0.0, ZW);
+            for (name, m) in [("orc", &orc), ("mouse", &mouse), ("cat", &cat)] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                assert!((m ^ &wall).volume() < 1e-6, "{name} in the wall, fdm {fdm}");
+                assert!(m.bounding_box().unwrap().max()[0] < CX, "{name} over the edge, fdm {fdm}");
+            }
+            assert!((&orc ^ &mouse).volume() + (&orc ^ &cat).volume() < 1e-6, "fdm {fdm}");
+        }
+    }
 }
