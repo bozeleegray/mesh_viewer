@@ -186,7 +186,7 @@ install_rust() {
         RUSTUP_INIT_SKIP_PATH_CHECK=yes sh "$TMP/rustup.sh" -y --profile minimal --no-modify-path \
             || die "Rust could not be installed (the message is above)."
     fi
-    hash -r
+    add_paths   # its folder may not have existed before
     rust_ok || die "Rust was installed but does not answer: $(rustc --version 2>&1 || true)"
 }
 
@@ -223,13 +223,16 @@ get_source() {   # sets SRC
 }
 
 check_room() {
-    local dir="$1" kb mem=''
+    local dir="$1" kb mem='' key _   # without awk, which minimal systems lack
     while [[ ! -d $dir ]]; do dir="$(dirname "$dir")"; done
-    kb="$(df -Pk "$dir" | awk 'NR == 2 { print $4 }')"
+    kb="$(df -Pk "$dir" | { read -r _; read -r _ _ _ kb _; echo "$kb"; })"
     if (( kb / 1048576 >= NEED_GB )); then ok "$(( kb / 1048576 )) GB free on the disk"
     else note "${Y}Only $(( kb / 1048576 )) GB free; the build may need up to $NEED_GB GB.${N}"; fi
     if [[ $OS == macos ]]; then mem="$(( $(sysctl -n hw.memsize) / 1073741824 ))"
-    else mem="$(awk '/^MemTotal/ { print int($2 / 1048576 + 0.5) }' /proc/meminfo)"; fi
+    else
+        while read -r key mem _; do [[ $key == MemTotal: ]] && break; done < /proc/meminfo
+        mem=$(( (mem + 524288) / 1048576 ))
+    fi
     if (( mem >= 8 )); then ok "$mem GB memory"
     else note "${Y}$mem GB memory: the build may run out. 8 GB or more is recommended.${N}"; fi
 }
