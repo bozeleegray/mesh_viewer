@@ -15,7 +15,6 @@ use crate::kits::village::{G, at, bx, chain, cone, cyl_x, diff, field, make_room
 use crate::kits::village_props::{crow, ladder, skull};
 use crate::kits::war::{DEEP, Mood, Mud, PH, banner, clan_mark, goblin_head, iron_plate, log, mud, put, round_shield, stake, tie};
 use crate::kits::war_defense::{decking, gong, pickets, plank_wall, within};
-use crate::kits::war_goblin::goblin_head;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, add, sub};
 use crate::{Built, Cfg, Manifold, Result};

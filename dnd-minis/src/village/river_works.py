@@ -45,8 +45,11 @@ fish_weir.open_view = (("roof",),)
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}},
-#   {"id": "village:river_sawmill", "name": "River Sawmill", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "sawmill",
 #   {"id": "village:river_fish_weir", "name": "Fish Weir", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "fish_weir",
+#    "tags": {
+#     "environment": ["grassland", "water"],
+#     "set": ["river"]}},
+#   {"id": "village:river_sawmill", "name": "River Sawmill", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "sawmill",
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}}

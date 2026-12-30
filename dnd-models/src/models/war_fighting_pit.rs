@@ -19,9 +19,9 @@ use crate::kits::village::{
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::{ladder, skull};
 use crate::kits::war::{
-    DEEP, Mud, PH, banner, beast_skull, boards, clan_mark, cleaver, iron_plate, log, mud, put, round_shield, stake, tie, trophy_pole, tusk,
+    DEEP, Mood, Mud, PH, banner, beast_skull, boards, clan_mark, cleaver, goblin_head, iron_plate, log, mud, put, round_shield, stake,
+    tie, trophy_pole, tusk,
 };
-use crate::kits::war_goblin::goblin_head;
 use crate::rng::Rng;
 use crate::sdf::add;
 use crate::{Built, Cfg, Manifold, Result};
@@ -457,7 +457,7 @@ fn champion(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.2, 0.3), v(0.0, 0.0, 3.6)], &[1.4, 1.2], s),
         cone(0.0, 0.2, -2.1, 1.7, 1.4, 2.6, s),
-        goblin_head(cfg, false, [v(2.4, 0.7, -0.6), v(3.0, 0.9, -1.5)]).translate(0.0, -0.7, 5.5),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.7, -0.6), v(3.0, 0.9, -1.5)]).translate(0.0, -0.7, 5.5),
         // one shoulder in iron, with a spike
         e([-1.4, 0.0, 3.8], [1.05, 1.0, 0.85]),
         chain(&[v(-1.6, 0.0, 4.2), v(-2.3, 0.2, 5.3)], &[0.55, cfg.pick(0.35, 0.5)], 10),
@@ -481,7 +481,7 @@ fn winner(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.0, 0.2), v(0.0, -0.3, 3.9)], &[1.4, 1.2], s),
         cone(0.0, 0.0, -1.3, 1.8, 1.4, 1.8, s),
-        goblin_head(cfg, true, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -0.9, 6.2),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -0.9, 6.2),
         chain(&[v(-1.3, -0.3, 3.7), v(-2.7, 0.1, 2.5), purse], &[0.65, 0.58, 0.55], s),
         e([purse[0], purse[1], purse[2]], [0.8, 0.8, 0.6]),
         chain(&[v(1.3, -0.3, 3.7), v(2.2, -2.0, 4.6), fist], &[0.65, 0.58, 0.55], s),
