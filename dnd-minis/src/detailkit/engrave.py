@@ -462,6 +462,7 @@ HP = {
     "wanyudo": "Folklore",
     "mapinguari": "Folklore",
     "nemean_lion": "Myth",
+    "catoblepas": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
