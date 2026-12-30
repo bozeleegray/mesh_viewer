@@ -1824,7 +1824,9 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Crawling Claws | `swarm_of_crawling_claws` | monster | M | assigned |
 | Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
+| Vampire Nightbringer | `vampire_nightbringer` | monster | M | assigned |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Vampire Umbral Lord | `vampire_umbral_lord` | monster | M | assigned |
 | Werebear | `werebear` | monster | M | srd |
 | Wereboar | `wereboar` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
@@ -2085,6 +2087,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Vampire Umbral Lord | `vampire_umbral_lord` | monster | M | assigned |
 | Gravedigger | `gravedigger` | npc | M | assigned |
 
 ## underdark
@@ -2202,7 +2205,9 @@ Figures tagged `any` are listed once, at the end.
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Umber Hulk | `umber_hulk` | monster | L | repo |
+| Vampire Nightbringer | `vampire_nightbringer` | monster | M | assigned |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Vampire Umbral Lord | `vampire_umbral_lord` | monster | M | assigned |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Violet Fungus Necrohulk | `violet_fungus_necrohulk` | monster | L | assigned |
 | Wight | `wight` | monster | M | srd |
@@ -2224,6 +2229,7 @@ Figures tagged `any` are listed once, at the end.
 | Pit Warden | `pit_warden` | npc | M | assigned |
 | Silk Spinner | `silk_spinner` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
+| Vampire Familiar | `vampire_familiar` | npc | M | assigned |
 
 ## urban
 
@@ -2377,6 +2383,7 @@ Figures tagged `any` are listed once, at the end.
 | Topiary Lion | `topiary_lion` | monster | L | repo |
 | Uwan | `uwan` | monster | M | repo |
 | Vampire | `vampire` | monster | M | srd |
+| Vampire Nightbringer | `vampire_nightbringer` | monster | M | assigned |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Weasel | `weasel` | monster | S | assigned |
@@ -2498,6 +2505,7 @@ Figures tagged `any` are listed once, at the end.
 | Spice Merchant | `spice_merchant` | npc | M | assigned |
 | Spider Priestess | `spider_priestess` | npc | M | assigned |
 | Spirit Healer | `spirit_healer` | npc | M | assigned |
+| Spy Master | `spy_master` | npc | M | assigned |
 | Stablehand | `stablehand` | npc | M | assigned |
 | Star Reader | `star_reader` | npc | M | assigned |
 | Sun King | `sun_king` | npc | M | assigned |
@@ -2511,10 +2519,13 @@ Figures tagged `any` are listed once, at the end.
 | Temple Scholar | `temple_scholar` | npc | M | assigned |
 | Toll Collector | `toll_collector` | npc | M | assigned |
 | Tomb Robber | `tomb_robber` | npc | S | assigned |
+| Tough | `tough` | npc | M | assigned |
+| Tough Boss | `tough_boss` | npc | M | assigned |
 | Town Crier | `town_crier` | npc | M | assigned |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
 | Town Guard (spear) | `town_guard_spear` | npc | M | srd |
 | Umbrella Maker | `umbrella_maker` | npc | M | assigned |
+| Vampire Familiar | `vampire_familiar` | npc | M | assigned |
 | Village Brewer | `village_brewer` | npc | S | assigned |
 | Village Chaplain | `village_chaplain` | npc | M | assigned |
 | Village Child | `child` | npc | S | assigned |
