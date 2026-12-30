@@ -934,6 +934,11 @@ from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
 
+# Island Fortress (#1540), batch 2: Sea Keep (#1544), Castellan's House (#1545), Storm Chapel (#1546)
+from village.isle_keep import ISLE_KEEP  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_KEEP))
+
 # Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
 from village.reef_homes import REEF_HOMES  # noqa: E402
 
