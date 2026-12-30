@@ -464,6 +464,7 @@ HP = {
     "nemean_lion": "Myth",
     "catoblepas": "Myth",
     "leucrotta": "Myth",
+    "cynocephalus": "Myth",
     "sciapod": "Myth",
     "vegetable_lamb": "Myth",
     "blemmyes": "Myth",

@@ -1097,6 +1097,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -1424,6 +1425,7 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
@@ -2363,6 +2365,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
 | Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Death Cultist | `death_cultist` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
