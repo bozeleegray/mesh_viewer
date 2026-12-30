@@ -38,6 +38,12 @@ HP = {
     "adult_green_dragon": "HP 207",  # SRD 5.2
     "ancient_green_dragon": "HP 402",  # SRD 5.2
     "bandit_captain": "HP 65", "zombie": "HP 22", "cultist": "HP 9", "bugbear": "HP 27", "mimic": "HP 58",
+    "cultist_fanatic": "HP 44",  # SRD 5.2
+    "cultist_hierophant": "HP 144",  # Monster Manual 2024
+    "aberrant_cultist": "HP 137",  # Monster Manual 2024
+    "death_cultist": "HP 127",  # Monster Manual 2024
+    "elemental_cultist": "HP 135",  # Monster Manual 2024
+    "fiend_cultist": "HP 127",  # Monster Manual 2024
     "giant_frog": "HP 18", "giant_crab": "HP 13", "giant_centipede": "HP 4", "giant_snake": "HP 11",
     "rust_monster": "HP 27", "stirge": "HP 2", "cockatrice": "HP 27", "gnoll": "HP 22", "lizardfolk": "HP 22", "imp": "HP 10", "ghoul": "HP 22", "darkmantle": "HP 22", "violet_fungus": "HP 18", "animated_armor": "HP 33", "gargoyle": "HP 52", "bullywug": "HP 11", "hobgoblin": "HP 11", "sahuagin": "HP 22", "satyr": "HP 31", "grick": "HP 27", "death_dog": "HP 39", "quasit": "HP 7", "wererat": "HP 33", "flying_sword": "HP 17", "shadow": "HP 16", "will_o_wisp": "HP 22", "gelatinous_cube": "HP 84", "werewolf": "HP 58", "worg": "HP 26", "reef_shark": "HP 22", "brown_bear": "HP 34", "panther": "HP 13", "mastiff": "HP 5", "swarm_of_rats": "HP 24", "giant_goat": "HP 19", "hyena": "HP 5", "pseudodragon": "HP 7", "harpy": "HP 38", "aarakocra_aeromancer": "HP 13 (Aarakocra)", "troglodyte": "HP 13",
     "rug_of_smothering": "HP 33", "giant_octopus": "HP 52", "giant_scorpion": "HP 52", "crocodile": "HP 19",
@@ -61,6 +67,7 @@ HP = {
     "ettin": "HP 85",
     "hill_giant": "HP 105",  # SRD 5.1 and 5.2
     "cyclops_sentry": "HP 138",  # Monster Manual 2024
+    "cyclops_oracle": "HP 207",  # Monster Manual 2024
     "killer_whale": "HP 90",  # SRD 5.1 exact name
     "chimera": "HP 114",
     "hydra": "HP 172",
@@ -711,6 +718,7 @@ HP = {
     "scorpion": "HP 1",
     "spider": "HP 1",
     "blood_hawk": "HP 7",
+    "giant_eagle": "HP 26",
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
     "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
@@ -794,6 +802,7 @@ HP = {
     "flaming_skeleton": None,  # no SRD stat block
     "quaggoth": None,  # no SRD stat block
     "tree_blight": None,  # no SRD stat block
+    "gulthias_blight": "HP 264",  # Monster Manual 2024
     "demilich": None,  # no SRD stat block
     "death_tyrant": None,  # no SRD stat block
     "bone_naga": None,  # no SRD stat block

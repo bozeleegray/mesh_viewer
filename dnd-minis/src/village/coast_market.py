@@ -25,8 +25,13 @@ def coast_salt_works():
     them. A wooden brine cistern on a stone footing feeds a trough to the pans. Behind them stands
     the boiling shed: whitewashed rubble walls, a door to the pans and a side window; inside, a
     stone firebox with its flue up the west wall carries a wide iron boiling pan crusted with salt,
-    with filled sacks and a shovel. Sacks of salt are stacked by the shed. Two pieces: works and a
-    removable 45-degree slate gable roof whose stone chimney rises over the flue."""
+    with filled sacks and a shovel. Sacks of salt are stacked by the shed. Nobody works: the salter
+    bathes in a brine pan, a sack behind his back, his feet on the rim and a straw hat over his face,
+    and his boots stand by the shed. His donkey, loaded with two sacks, stands on the walls between the
+    pans and licks away a salt heap. A snail rears back at the edge of the crust. FDM builds have no
+    straw plaits, nostrils or shell coil, three fingers and toes, and thicker ears, straps and stalks.
+    Two pieces: works and a removable 45-degree slate gable roof whose stone chimney rises over the
+    flue."""
     return rustmodel.pieces("coast_salt_works")
 
 
