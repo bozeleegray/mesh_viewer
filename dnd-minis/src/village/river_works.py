@@ -4,6 +4,8 @@
                  half-cut log on its carriage and a log ramp out of the river; room for a 25 mm base beyond the log.
   river_crane  Treadwheel Crane (#1536, 2x2): wharf on a log crib with a walking wheel that takes a 25 mm base, and a
                jib that turns as a separate piece, with a pig in its cargo net.
+  river_fish_weir  Fish Weir (#1537, 2x2): woven fences in a V across the side channel with a trap basket at the point, a
+               plank walk out to it, a drying hut of wattle whose thatched roof lifts off, and a heron with a fish too wide for it.
 
 The geometry is in dnd-models/src/models/. Builders return {piece_name: Manifold} in assembled position and are
 registered in buildings.BUILDINGS."""
@@ -20,13 +22,20 @@ def sawmill():
     return rustmodel.pieces("river_sawmill")
 
 
+def fish_weir():
+    """Fish Weir (#1537), 2x2. Pieces: weir (with river, bank and hut), roof."""
+    return rustmodel.pieces("river_fish_weir")
+
+
 RIVER_WORKS = {
     "river_sawmill": ("River Sawmill", (3, 2), sawmill),
     "river_crane": ("Treadwheel Crane", (2, 2), crane),
+    "river_fish_weir": ("Fish Weir", (2, 2), fish_weir),
 }
 
 crane.open_view = (("jib",),)
 sawmill.open_view = (("roof",), ("roof", "wheel"))
+fish_weir.open_view = (("roof",),)
 
 
 # /// mesh_viewer
@@ -37,6 +46,7 @@ sawmill.open_view = (("roof",), ("roof", "wheel"))
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}},
 #   {"id": "village:river_sawmill", "name": "River Sawmill", "kind": "building", "grid_w": 3, "grid_h": 2, "function": "sawmill",
+#   {"id": "village:river_fish_weir", "name": "Fish Weir", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "fish_weir",
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}}
