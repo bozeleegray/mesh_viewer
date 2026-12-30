@@ -465,6 +465,7 @@ HP = {
     "catoblepas": "Myth",
     "leucrotta": "Myth",
     "sciapod": "Myth",
+    "vegetable_lamb": "Myth",
     "bonnacon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
