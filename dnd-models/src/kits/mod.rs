@@ -50,6 +50,7 @@ pub mod eth;
 pub mod eth_house;
 pub mod faces;
 pub mod fey;
+pub mod fey_garden;
 pub mod fiend;
 pub mod fire_kin;
 pub mod figure;

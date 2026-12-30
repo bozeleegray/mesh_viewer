@@ -878,6 +878,16 @@ from village.fey_court import FEY_COURT  # noqa: E402
 
 BUILDINGS.update(filled(FEY_COURT))
 
+# Feywild Court (#1582), batch 3: Hut on Bird Legs (#1589), Fey Crossing (#1590), Wishing Pool (#1591)
+from village.fey_magic import FEY_MAGIC  # noqa: E402
+
+BUILDINGS.update(filled(FEY_MAGIC))
+
+# Feywild Court (#1582), batch 7: Leaf Bridge (#1601), Hedge Maze (#1602)
+from village.fey_wilds import FEY_WILDS  # noqa: E402
+
+BUILDINGS.update(filled(FEY_WILDS))
+
 # Island Fortress (#1540), batch 1: Sea Gate (#1541), Sea Wall Segments (#1542), Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
 
@@ -893,7 +903,7 @@ from village.reef_palace import REEF_PALACE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_PALACE))
 
-# Sunken Reef Town (#1561), batch 3: Sea Witch's Apothecary (#1570)
+# Sunken Reef Town (#1561), batch 3: Coral Market (#1568), Air Bell Inn (#1569), Sea Witch's Apothecary (#1570)
 from village.reef_trade import REEF_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_TRADE))
@@ -907,6 +917,16 @@ BUILDINGS.update(filled(REEF_CRAFTS))
 from village.reef_defense import REEF_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_DEFENSE))
+
+# Sunken Reef Town (#1561), batch 6: Sea-Horse Stable (#1577), Shark Arena (#1578)
+from village.reef_beasts import REEF_BEASTS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_BEASTS))
+
+# Sunken Reef Town (#1561), batch 7: Trench Lair (#1581)
+from village.reef_wilds import REEF_WILDS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_WILDS))
 
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
