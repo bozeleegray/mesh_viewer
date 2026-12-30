@@ -65,6 +65,7 @@ ORIGINS = {
     "Sphinx": ("greek, egyptian", "gynosphinx androsphinx"),
     # Norse and Germanic
     "Troll": ("norse", "troll"),
+    "Gulon": ("norse", "gulon"),                          # Olaus Magnus, 1555: the glutton of northern Sweden
     "Barrow-wight": ("norse", "wight"),
     "Dwarf (folklore)": ("norse, germanic", "duergar"),
     "Dökkálfar and Ljósálfar": ("norse", "drow"),
