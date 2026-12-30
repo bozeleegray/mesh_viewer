@@ -621,6 +621,7 @@ Figures tagged `any` are listed once, at the end.
 | Awakened Shrub | `awakened_shrub` | monster | S | srd |
 | Awakened Tree | `awakened_tree` | monster | L | repo |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Axehandle hound | `axehandle_hound` | monster | M | assigned |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Baboon | `baboon` | monster | S | srd |
 | Badger | `badger` | monster | S | assigned |
@@ -715,12 +716,15 @@ Figures tagged `any` are listed once, at the end.
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
+| Hidebehind | `hidebehind` | monster | L | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
 | Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
+| Hodag | `hodag` | monster | L | assigned |
 | Hoko | `hoko` | monster | M | repo |
+| Hoop snake | `hoop_snake` | monster | M | assigned |
 | Hulder | `hulder` | monster | M | repo |
 | Humbaba | `humbaba` | monster | L | repo |
 | Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
@@ -766,6 +770,7 @@ Figures tagged `any` are listed once, at the end.
 | Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
+| Queensland tiger | `queensland_tiger` | monster | M | assigned |
 | Raiju | `raiju` | monster | M | repo |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Ratatoskr | `ratatoskr` | monster | S | repo |
@@ -782,7 +787,9 @@ Figures tagged `any` are listed once, at the end.
 | Sigbin | `sigbin` | monster | M | assigned |
 | Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
+| Splintercat | `splintercat` | monster | M | assigned |
 | Sprite | `sprite` | monster | S | srd |
+| Squonk | `squonk` | monster | S | assigned |
 | Steam Mephit | `steam_mephit` | monster | S | srd |
 | Stirge | `stirge` | monster | S | srd |
 | Sunakake-baba | `sunakake_baba` | monster | M | repo |
@@ -859,6 +866,7 @@ Figures tagged `any` are listed once, at the end.
 | Ancient Gold Dragon | `ancient_gold_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
 | Axe Beak | `axe_beak` | monster | L | srd |
+| Axehandle hound | `axehandle_hound` | monster | M | assigned |
 | Baboon | `baboon` | monster | S | srd |
 | Badger | `badger` | monster | S | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -940,11 +948,13 @@ Figures tagged `any` are listed once, at the end.
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
 | Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
+| Hoop snake | `hoop_snake` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Hyosube | `hyosube` | monster | S | repo |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Ittan-momen | `ittan_momen` | monster | M | repo |
 | Jackal | `jackal` | monster | S | srd |
+| Jackalope | `jackalope` | monster | S | assigned |
 | Kamaitachi | `kamaitachi` | monster | S | repo |
 | Kitsune | `kitsune` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -1129,9 +1139,11 @@ Figures tagged `any` are listed once, at the end.
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
 | Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
+| Hoop snake | `hoop_snake` | monster | M | assigned |
 | Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Inkanyamba | `inkanyamba` | monster | L | assigned |
+| Jackalope | `jackalope` | monster | S | assigned |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -1278,6 +1290,7 @@ Figures tagged `any` are listed once, at the end.
 | Piranha | `piranha` | monster | S | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
+| Queensland tiger | `queensland_tiger` | monster | M | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Sarimanok | `sarimanok` | monster | M | assigned |
 | Satyr | `satyr` | monster | M | srd |
@@ -1414,6 +1427,7 @@ Figures tagged `any` are listed once, at the end.
 | Fire Giant | `fire_giant` | monster | L | srd |
 | Frost Giant | `frost_giant` | monster | L | srd |
 | Fujin | `fujin` | monster | M | repo |
+| Fur-bearing trout | `fur_bearing_trout` | monster | S | assigned |
 | Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -1492,6 +1506,7 @@ Figures tagged `any` are listed once, at the end.
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
+| Splintercat | `splintercat` | monster | M | assigned |
 | Stirge | `stirge` | monster | S | srd |
 | Stone Giant | `stone_giant` | monster | L | repo |
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
@@ -1937,6 +1952,7 @@ Figures tagged `any` are listed once, at the end.
 | Grindylow | `grindylow` | monster | S | repo |
 | Harpy | `harpy` | monster | M | srd |
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
+| Hodag | `hodag` | monster | L | assigned |
 | Hydra | `hydra` | monster | L | srd |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -2635,6 +2651,7 @@ Figures tagged `any` are listed once, at the end.
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Frog | `frog` | monster | S | assigned |
+| Fur-bearing trout | `fur_bearing_trout` | monster | S | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |

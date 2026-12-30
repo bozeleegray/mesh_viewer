@@ -150,6 +150,17 @@ ORIGINS = {
     "Ninki Nanka": ("african", "ninki_nanka"),            # Mandinka
     "Nandi bear": ("african", "nandi_bear"),              # Nandi
     "Mokele-mbembe": ("african", "mokele_mbembe"),        # Congo Basin
+    # Read through a search of en.wikipedia.org on 2026-12-30 (#2582, #174)
+    "Hoop snake": ("american, australian", "hoop_snake"),
+    "Hodag": ("american", "hodag"),
+    "Squonk": ("american", "squonk"),
+    "Jackalope": ("american", "jackalope"),
+    "Hidebehind": ("american", "hidebehind"),
+    "Splintercat": ("american", "splintercat"),
+    "Axehandle hound": ("american", "axehandle_hound"),
+    "Fur-bearing trout": ("american", "fur_bearing_trout"),
+    "Queensland tiger": ("australian", "queensland_tiger"),
+    "Mothman": ("american", "mothman"),                   # Point Pleasant, West Virginia
     # Read in search extracts of the English Wikipedia on 2026-12-30 (#174, the owner's decision to make them)
     "Rainbow Serpent": ("australian", "rainbow_serpent"), # many Aboriginal peoples
     "Adnoartina": ("australian", "adnoartina"),           # Dieri (Diyari)

@@ -44,6 +44,7 @@ def measure_height(m):
 #     "creature_type": ["monstrosity"],
 #     "environment": ["urban"],
 #     "features": ["antennae", "eyespots", "fur ruff", "glowing eyes", "moth wings", "proboscis", "talons"],
+#     "origin": ["american"],
 #     "pose": ["crouched on a bridge truss, one hand on a street lamp, wings spread"],
 #     "race": ["mothman"],
 #     "role": ["omen"],
