@@ -226,6 +226,7 @@ ENVIRONMENTS = {
     "vegetable_lamb": ("assigned", ["grassland", "hills"]),
     "blemmyes": ("assigned", ["desert", "grassland", "urban"]),
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
+    "myrmecoleon": ("assigned", ["desert", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),
