@@ -463,6 +463,7 @@ HP = {
     "mapinguari": "Folklore",
     "nemean_lion": "Myth",
     "catoblepas": "Myth",
+    "leucrotta": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
