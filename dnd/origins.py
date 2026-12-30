@@ -50,6 +50,7 @@ ORIGINS = {
     "Panotti": ("roman", "panotti"),                      # Pliny: the all-ears people of the northern islands
     "Bonnacon": ("greek, roman", "bonnacon"),            # Pliny's bonasus; the medieval bestiaries
     "Myrmecoleon": ("greek", "myrmecoleon"),             # the Greek Physiologus; the medieval bestiaries
+    "Yale (mythical creature)": ("roman", "yale"),        # Pliny: the eale, which moves its horns one by one
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),
