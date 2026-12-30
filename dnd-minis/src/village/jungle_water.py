@@ -26,7 +26,9 @@ rope_bridge.open_el = 50.0
 
 def canoe_landing():
     """River Canoe Landing (#135), 3x1, one piece: a river along the left end, a muddy bank rising to the forest floor,
-    a pole jetty with a dugout moored beside it, a second dugout hauled out on rollers, fish traps and two nets drying."""
+    a pole jetty with a dugout moored beside it, a second dugout hauled out on rollers, fish traps and two nets drying. A capuchin monkey runs a ferry in
+    the dugout on dry land: a capybara is its passenger, another queues on the jetty with a mango for the fare, and one pup
+    has noticed the canoe that floats."""
     return rustmodel.pieces("jungle_canoe_landing")
 
 

@@ -1,13 +1,18 @@
 //! River Canoe Landing (#135), 3x1, one piece: a river along the left end, a muddy bank rising to the forest floor,
 //! a pole jetty with a dugout moored beside it, a second dugout hauled out on rollers, fish traps and two nets drying.
-use crate::geom::{V3, interp, linspace, v};
+//!
+//! Detail pass (#2536): a capuchin monkey runs a ferry, in the dugout that stands on dry land. It paddles in the mud; behind
+//! it a capybara sits as a patient passenger, a bird on its head and the fare, a heap of mangos, in front of it. On the jetty
+//! another capybara queues with its mango in its mouth. One pup has noticed the canoe that floats.
+use crate::geom::{V3, interp, linspace, rot, v};
 use crate::kits::jungle::{Surface, jar, leaf, plant, reeds, ripples, sag, tube};
+use crate::kits::place::Local;
 use crate::kits::underdark::{PH, ball, filled, lathe, rock};
-use crate::kits::village::{G, arange, bx, cyl, cyl_x, cyl_y, diff, hull_points, rod, union};
+use crate::kits::village::{G, arange, bx, cyl, cyl_x, cyl_y, diff, hull_points, rod, solid, union};
 use crate::kits::village_props::rope_coil;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Func, add};
+use crate::sdf::{Cone, Field, Func, Op, Ring, add, rod as bar, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -92,8 +97,31 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     out.extend([[13.6, g1], [30.4, g2]].into_iter().map(|[x, g]| cyl_y(x, g + 0.6, 1.2, -9.8, -1.8, 18)));
     let tilt = (g2 - g1).atan2(16.8).to_degrees();
     out.push(dugout(cfg, 29.0, 6.4, 3.5).rotate(0.0, -tilt, 0.0).translate(22.0, -5.8, (g1 + g2) / 2.0 + 1.4));
-    let zc = (g1 + g2) / 2.0 + 1.4 + wt + 0.5;
-    out.push(paddle(cfg, v(15.0, -6.6, zc + 0.3), v(29.0, -5.0, zc + 0.9), v(0.0, 0.0, 1.0), 2.4));
+    // the ferry in it: k is the dugout's own frame, keel at z = 0, bow toward the river
+    let k = Local::new(v(22.0, -5.8, (g1 + g2) / 2.0 + 1.4), rot(0.0, -tilt, 0.0), 1.0);
+    let aboard = |x: f64| Local::new(k.p(x, 0.0, wt - 0.2), k.r * rot(0.0, 0.0, -90.0), 1.0);
+    let captain = aboard(-6.2);
+    let blade = v(17.4, -10.8, gz_(17.4, -10.8) - 0.5);
+    let grip = captain.p(2.2, -2.6, 6.3);
+    let mut boat = monkey(cfg, &captain, grip, blade);
+    boat.extend(mangos(cfg, &k));
+    // the mud that the blade has thrown up behind it
+    let gm = gz_(19.2, -10.9);
+    for (dx, dy, dz, q) in [(0.0, 0.0, 0.0, 1.2), (1.1, 0.4, 0.0, 0.8), (-0.2, -0.5, 0.5, 0.7), (2.6, -0.2, -0.05, 0.55)] {
+        boat.push(add(Local::new(v(19.2 + dx, -10.9 + dy, gm + dz), rot(0.0, 0.0, 20.0), q).ell([0.0; 3], [1.15, 0.85, 0.75]), 0.2));
+    }
+    let on_deck = |x: f64, y: f64, yaw: f64, s: f64| Local::new(v(x, y, zj - 0.45 * f64::max(s, 0.6)), rot(0.0, 0.0, yaw), s);
+    let passenger = aboard(5.6);
+    let scene = [
+        boat,
+        [capybara_sitting(cfg, &passenger, 0.0), bird(cfg, &Local::new(passenger.p(0.0, -1.9, 8.35), passenger.r, 1.0))].into_iter().flatten().collect(),
+        capybara_queuing(cfg, &on_deck(-8.6, 4.0, 90.0, 1.0)),
+        capybara_sitting(cfg, &on_deck(-18.6, 4.0, 90.0, 0.55), -8.0),
+        // over the edge of the jetty, nose down toward the moored canoe
+        capybara_sitting(cfg, &on_deck(-14.6, 0.0, 0.0, 0.55), 28.0),
+    ]
+    .map(|o: Vec<Op>| solid(Field::from_ops(&o, cfg.vox(0.1), 0.6)));
+    let oar = paddle(cfg, grip, blade, v(0.6, -0.8, 0.0), 2.4);
     // fish traps: two standing on the jetty, one lying on the mud
     out.extend([
         fish_trap(cfg, 8.4, 2.6).translate(-31.0, 7.4, zj - 0.25),
@@ -123,7 +151,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let m = union(&out);
     // plants: reeds at the shore, ferns and broadleaf on the forest floor, leaf litter
     let sf = Surface::new(&m);
-    let mut ov = Vec::new();
+    // the animals join after `sf`, so that the litter lies as it did without them
+    let mut ov = scene.to_vec();
+    ov.push(oar);
     for V3([x, y, l]) in [v(-0.4, -11.2, 3.6), v(0.6, -10.2, 3.0), v(-2.0, -3.8, 3.2), v(-6.2, 12.0, 3.0)] {
         if let Some(h) = sf.down(&[[x, y]], 200.0)[0] {
             ov.push(reeds(cfg, h.0, l, &mut rng, 7, 0.9, 74.0));
@@ -150,6 +180,171 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         }
     }
     filled(vec![("landing", &union(&[vec![m], ov].concat()) ^ &bx(-hx, hx, -hy, hy, 0.0, 200.0))])
+}
+
+/// Capuchin monkey at the paddle, sitting on z = 0 and facing -Y; the paddle from `grip` to `blade` is on its left (+X).
+fn monkey(cfg: &Cfg, k: &Local, grip: V3, blade: V3) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.3, 1.3], [1.5, 1.4, 1.4]), 0.0),
+        add(k.cone([0.0, 0.3, 1.8], [0.0, -0.5, 4.3], 1.35, 1.2), 0.4),
+        add(k.ell([0.0, -0.5, 4.8], [1.75, 1.05, 0.95]), 0.4),
+        add(k.cone([0.0, -0.6, 5.2], [0.0, -0.9, 6.6], 0.95, 0.9), 0.3),
+        // the tail stands up behind it and curls at the tip
+        add(k.vine(&[[0.0, 1.3, 0.9], [0.0, 3.0, 1.5], [0.0, 3.9, 3.3], [0.0, 3.5, 5.0], [0.0, 2.6, 5.4], [0.0, 2.2, 4.7]], &[0.6, 0.55, 0.52, 0.5, 0.5, 0.5]), 0.25),
+    ];
+    for s in [-1.0, 1.0] {
+        // knees up, feet against the ribs of the boat
+        o.push(add(k.cone([0.9 * s, -0.2, 1.2], [1.6 * s, -2.2, 2.9], 0.85, 0.62), 0.2));
+        o.push(add(k.cone([1.6 * s, -2.2, 2.9], [1.25 * s, -3.0, 0.7], 0.6, 0.48), 0.12));
+        o.push(add(k.ell([1.25 * s, -3.5, 0.45], [0.55, 1.0, 0.5]), 0.12));
+    }
+    // the right arm reaches across to the grip, the left one pulls lower down on the shaft
+    let hold = grip.lerp(blade, 0.3);
+    let along = (blade - grip).unit();
+    let reach = grip + along * 0.6;
+    for (shoulder, elbow, hand) in [
+        (k.p(-1.5, -0.5, 4.9), k.p(-0.4, -3.0, 4.1), reach),
+        (k.p(1.5, -0.5, 4.9), k.p(3.5, 1.0, 4.6), hold),
+    ] {
+        o.push(add(Cone(shoulder, elbow, 0.75, 0.58), 0.2));
+        o.push(add(Cone(elbow, hand, 0.56, 0.5), 0.1));
+        o.push(add(bar(hand - along * 0.35, hand + along * 0.35, 0.72), 0.12));
+        if !cfg.fdm {
+            for q in [-0.62, 0.0, 0.62] {
+                o.push(add(Ring(hand + along * q, along, 0.6, 0.27), 0.04));
+            }
+        }
+    }
+    // head: dark cap in relief, pale face, mouth wide open to call the stroke
+    let h = Local::new(k.p(0.0, -1.15, 7.4), k.r * rot(-6.0, 0.0, 0.0), 1.0);
+    o.extend([
+        add(h.ell([0.0, 0.1, 0.1], [1.45, 1.5, 1.4]), 0.15),
+        add(h.ell([0.0, -1.2, -0.55], [0.85, 0.85, 0.75]), 0.15),
+        add(h.ell([0.0, -0.95, -1.15], [0.65, 0.75, 0.45]), 0.12),
+        sub(h.ell([0.0, -1.95, -0.85], [0.42, 0.6, 0.34]), 0.05),
+        add(h.ell([0.0, 0.05, 1.15], [1.05, 1.2, 0.5]), 0.08),
+        add(h.cone([0.0, -0.9, 1.05], [0.0, -1.3, 0.55], 0.4, cfg.pick(0.3, 0.5)), 0.1),
+    ]);
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.5 * s, 0.2, 0.05], [cfg.pick(0.36, 0.5), 0.55, 0.65]), 0.08));
+        o.push(add(h.sphere([0.52 * s, -1.28, 0.2], cfg.pick(0.27, 0.36)), 0.03));
+        if !cfg.fdm {
+            o.push(sub(h.ell([0.2 * s, -2.05, -0.3], [0.1, 0.15, 0.09]), 0.03));
+        }
+    }
+    o
+}
+
+/// The fare, on the thwart of the dugout with the frame k.
+fn mangos(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = Vec::new();
+    for (x, y, z, yaw) in [(-0.6, -1.3, 3.05, 20.0), (0.6, -0.1, 3.05, 80.0), (-0.5, 1.2, 3.05, -40.0), (0.0, -0.65, 4.1, -15.0)] {
+        o.extend(mango(cfg, &Local::new(k.p(x, y, z), k.r * rot(0.0, 0.0, yaw), 1.0)));
+    }
+    o
+}
+
+/// Mango about 2 mm long along X, with its stalk.
+fn mango(cfg: &Cfg, m: &Local) -> Vec<Op> {
+    let r = cfg.pick(0.3, 0.5);
+    vec![add(m.ell([0.0; 3], [1.05, 0.8, 0.78]), 0.06), add(m.ell([0.35, 0.15, 0.05], [0.75, 0.75, 0.75]), 0.1), add(m.cone([0.8, 0.1, 0.25], [1.25, 0.1, 0.5], r, r), 0.05)]
+}
+
+/// Head of a capybara in the frame h: origin in the skull, the blunt muzzle along -y, eyes half shut.
+fn capybara_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    // the smallest sizes hold for the pups too
+    let least = |x: f64| x.max(cfg.min_feature() / 2.0 / h.s);
+    let mut o = vec![
+        add(h.ell([0.0, 0.2, 0.0], [1.5, 1.75, 1.4]), 0.3),
+        add(h.cuboid([0.0, -1.7, -0.2], [1.02, 1.45, 1.05], 0.6), 0.35),
+        add(h.ell([0.0, -2.75, 0.2], [0.95, 0.5, 0.65]), 0.15),
+        // mouth
+        sub(h.tube(&[[-1.15, -1.5, -0.6], [-0.85, -2.9, -0.72], [0.0, -3.25, -0.62], [0.85, -2.9, -0.72], [1.15, -1.5, -0.6]], &[cfg.pick(0.13, 0.2)]), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell([1.05 * s, 0.95, 1.2], [least(0.4), least(0.42), 0.6]), 0.1));
+        o.push(add(h.sphere([1.17 * s, -0.55, 0.6], least(0.36)), 0.04));
+        // heavy lid over the upper half of the eye
+        o.push(add(h.ell([1.17 * s, -0.5, 0.85], [least(0.42), 0.55, 0.26]), 0.05));
+        if !cfg.fdm {
+            o.push(sub(h.ell([0.42 * s, -3.2, 0.42], [0.2, 0.2, 0.13]), 0.04));
+            o.push(sub(h.ell([1.2 * s, 0.68, 1.35], [0.2, 0.2, 0.32]), 0.04));
+        }
+    }
+    o
+}
+
+/// Coarse coat of a capybara: short strokes pressed into the back and the flanks. Each is (from, to) in the frame k.
+fn strokes(cfg: &Cfg, k: &Local, lines: &[([f64; 3], [f64; 3])]) -> Vec<Op> {
+    if cfg.fdm { Vec::new() } else { lines.iter().map(|&(a, b)| sub(k.cone(a, b, 0.16, 0.1), 0.06)).collect() }
+}
+
+/// Capybara sitting like a dog on z = 0, facing -Y, 9 mm high at scale 1. `nod`: degrees the nose points down.
+fn capybara_sitting(cfg: &Cfg, k: &Local, nod: f64) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.9, 2.1], [2.55, 2.6, 2.1]), 0.0),
+        add(k.cone([0.0, 0.5, 2.8], [0.0, -1.0, 5.2], 2.25, 1.85), 0.7),
+        add(k.cone([0.0, -1.1, 5.4], [0.0, -1.7, 6.8], 1.65, 1.35), 0.4),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([1.75 * s, 0.5, 1.75], [1.0, 1.9, 1.6]), 0.2));
+        o.push(add(k.ell([1.75 * s, -1.5, 0.45], [0.6, 1.1, 0.5]), 0.12));
+        o.push(add(k.cone([1.1 * s, -1.6, 4.3], [1.05 * s, -2.4, 0.8], 1.0, 0.65), 0.25));
+        o.push(add(k.ell([1.05 * s, -2.8, 0.42], [0.66, 0.85, 0.48]), 0.12));
+        o.extend(strokes(cfg, k, &[
+            ([1.95 * s, -0.4, 5.0], [2.1 * s, 0.0, 4.0]),
+            ([1.35 * s, 0.5, 5.0], [1.45 * s, 1.2, 4.0]),
+            ([0.6 * s, 0.95, 5.0], [0.65 * s, 1.7, 4.0]),
+            ([1.3 * s, 2.45, 3.4], [1.5 * s, 2.98, 2.3]),
+        ]));
+    }
+    o.extend(capybara_head(cfg, &Local::new(k.p(0.0, -2.1, 7.2), k.r * rot(nod, 0.0, 0.0), k.s)));
+    o
+}
+
+/// Capybara on all fours on z = 0, facing -Y, its mango held in its mouth.
+fn capybara_queuing(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 1.6, 5.0], [2.75, 4.2, 2.8]), 0.0),
+        add(k.ell([0.0, -2.0, 4.8], [2.35, 3.0, 2.55]), 0.8),
+        add(k.cone([0.0, -3.0, 5.4], [0.0, -4.7, 6.6], 1.9, 1.4), 0.6),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([1.35 * s, -2.8, 3.6], [1.3 * s, -3.0, 0.8], 1.05, 0.66), 0.3));
+        o.push(add(k.ell([1.3 * s, -3.4, 0.42], [0.68, 0.95, 0.48]), 0.12));
+        o.push(add(k.ell([1.5 * s, 3.4, 4.0], [1.2, 1.9, 2.0]), 0.3));
+        o.push(add(k.cone([1.55 * s, 3.9, 2.8], [1.5 * s, 4.5, 1.6], 0.95, 0.65), 0.2));
+        o.push(add(k.cone([1.5 * s, 4.5, 1.6], [1.5 * s, 3.9, 0.7], 0.65, 0.6), 0.12));
+        o.push(add(k.ell([1.5 * s, 3.4, 0.42], [0.66, 1.1, 0.48]), 0.12));
+        o.extend(strokes(cfg, k, &[
+            ([1.2 * s, -1.8, 7.0], [1.4 * s, -0.7, 6.9]),
+            ([0.5 * s, 0.4, 7.65], [0.6 * s, 1.6, 7.7]),
+            ([1.7 * s, 1.0, 7.2], [1.8 * s, 2.2, 7.1]),
+            ([0.9 * s, 3.2, 7.35], [1.0 * s, 4.3, 6.9]),
+            ([2.5 * s, 0.2, 5.6], [2.7 * s, 1.3, 5.2]),
+            ([2.3 * s, -2.2, 5.5], [2.3 * s, -1.2, 5.2]),
+        ]));
+    }
+    let h = Local::new(k.p(0.0, -5.0, 7.0), k.r * rot(4.0, 0.0, 0.0), 1.0);
+    o.extend(capybara_head(cfg, &h));
+    o.extend(mango(cfg, &Local::new(h.p(0.0, -3.35, -0.75), h.r, 1.0)));
+    o
+}
+
+/// Small bird squatting on z = 0, facing -Y, its feet hidden in its feathers.
+fn bird(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let t = cfg.pick(0.32, 0.5);
+    let mut o = vec![
+        add(k.ell([0.0, 0.1, 0.75], [0.85, 1.25, 0.9]), 0.0),
+        add(k.sphere([0.0, -0.7, 1.75], 0.7), 0.2),
+        add(k.cone([0.0, -1.2, 1.75], [0.0, -1.9, 1.7], 0.34, cfg.pick(0.18, 0.5)), 0.05),
+        add(k.cone([0.0, 1.0, 0.9], [0.0, 2.5, 1.35], 0.5, t), 0.15),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([0.75 * s, 0.35, 0.85], [0.3, 1.15, 0.6], rot(8.0, 0.0, 0.0)), 0.05));
+        o.push(add(k.sphere([0.52 * s, -1.05, 1.9], cfg.pick(0.2, 0.3)), 0.03));
+    }
+    o
 }
 
 /// Dugout canoe along X with its keel at z = 0: a log hollowed to a thin wall, with solid raised ends ending in a
