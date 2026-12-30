@@ -201,5 +201,4 @@ mod tests {
     fn one_piece() {
         crate::kits::gith::assert_whole(DIAM, |cfg| parts(cfg, &joints()));
     }
-
 }
