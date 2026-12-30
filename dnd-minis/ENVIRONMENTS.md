@@ -67,6 +67,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -290,6 +291,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hunter Shark | `hunter_shark` | monster | L | assigned |
 | Jinni of the Brass Jar | `jar_jinni` | monster | L | repo |
 | Jörmungandr | `jormungandr` | monster | L | repo |
@@ -417,6 +419,7 @@ Figures tagged `any` are listed once, at the end.
 | Gynosphinx | `gynosphinx` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
 | Hyena | `hyena` | monster | M | srd |
@@ -664,6 +667,7 @@ Figures tagged `any` are listed once, at the end.
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -871,6 +875,7 @@ Figures tagged `any` are listed once, at the end.
 | Grendel | `grendel` | monster | L | repo |
 | Griffon | `griffon` | monster | L | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -1044,6 +1049,7 @@ Figures tagged `any` are listed once, at the end.
 | Grindylow | `grindylow` | monster | S | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
@@ -1346,6 +1352,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hihi | `hihi` | monster | M | repo |
 | Hill Giant | `hill_giant` | monster | L | srd |
@@ -2211,6 +2218,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
+| Hawk | `hawk` | monster | S | assigned |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
 | Kamikiri | `kamikiri` | monster | S | repo |

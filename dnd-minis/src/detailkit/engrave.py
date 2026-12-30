@@ -720,6 +720,7 @@ HP = {
     "spider": "HP 1",
     "blood_hawk": "HP 7",
     "giant_eagle": "HP 26",
+    "hawk": "HP 1",
     "mule": "HP 11",
     "camel": "HP 15",  # SRD 5.1; 17 in SRD 5.2
     "crab": "HP 2",  # SRD 5.1; 3 in SRD 5.2
