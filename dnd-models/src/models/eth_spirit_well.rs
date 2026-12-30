@@ -1,15 +1,13 @@
 //! Spirit Well (#1505), 2x2. One piece.
-use crate::geom::rot;
-use crate::geom::{M3, V3, linspace, modulo, v};
-use crate::kits::eth::{Drift, bank, curl, drift, extrude, mark, mist_plate, shard, star, wisp};
+use crate::geom::{V3, linspace, modulo, v};
+use crate::kits::eth::{Drift, bank, curl, drift, extrude, mark, mist_plate, sector, shard, spirit, star, wisp};
 use crate::kits::eth_house::star_finial;
 use crate::kits::underdark::Area;
 use crate::kits::underdark::{PH, ball, crystal, filled, lathe, polar, rock, turn};
-use crate::kits::village::sign;
-use crate::kits::village::{arange, bx, cyl, diff, hull, hull_points, minmax, section, union};
+use crate::kits::village::{arange, bx, cyl, diff, hull, hull_points, minmax, union};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Func, Local, Op, add, sub};
+use crate::sdf::{Func, add};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -129,19 +127,6 @@ fn ring(cfg: &Cfg, r0: f64, r1: f64, z0: f64, z1: f64, seg: i64) -> Manifold {
     &cyl(0.0, 0.0, z0, r1, z1 - z0, cfg.seg(seg as usize)) - &cyl(0.0, 0.0, z0 - 1.0, r0, z1 - z0 + 2.0, cfg.seg(seg as usize))
 }
 
-/// Ring block from angle a0 to a1 (degrees from the front, counterclockwise seen from above), its sides moved in by g.
-fn sector(r0: f64, r1: f64, a0: f64, a1: f64, z0: f64, z1: f64, g: f64) -> Manifold {
-    let n = 6;
-    let mut p = Vec::new();
-    for (r, aa) in
-        [(r1, linspace(a0, a1, n as usize).collect::<Vec<_>>()), (r0, linspace(a1, a0, n as usize).collect::<Vec<_>>())]
-    {
-        let e = (g / r).to_degrees();
-        p.extend(aa.into_iter().map(|a| polar(0.0, 0.0, r, a.max(a0 + e).min(a1 - e))));
-    }
-    extrude(&section(&p), z0, z1)
-}
-
 /// Round platform of two steps in separate slabs. Broad flights in front and at the back; the rear right quarter has begun
 /// to break up and float off.
 fn steps(cfg: &Cfg, rng: &mut Rng) -> Manifold {
@@ -160,7 +145,7 @@ fn steps(cfg: &Cfg, rng: &mut Rng) -> Manifold {
                 continue;
             }
             let h = rng.uniform(-0.12, 0.12);
-            let b = sector(r0, r1, a, a + 360.0 / n, z - 1.5, z + h, e);
+            let b = sector(0.0, 0.0, r0, r1, a, a + 360.0 / n, z - 1.5, z + h, e);
             out.push(b);
             // marks on the risers and stars let into the treads
             if r1 > 20.0 {
@@ -196,7 +181,7 @@ fn steps(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         }
     }
     let m = union(&out);
-    let cut = vec![sector(18.4, 30.0, 112.0, 162.0, PH + 0.4, 60.0, 0.0), sector(14.9, 30.0, 122.0, 150.0, PH + 1.6, 60.0, 0.0)];
+    let cut = vec![sector(0.0, 0.0, 18.4, 30.0, 112.0, 162.0, PH + 0.4, 60.0, 0.0), sector(0.0, 0.0, 14.9, 30.0, 122.0, 150.0, PH + 1.6, 60.0, 0.0)];
     diff(&m, &cut)
 }
 
@@ -210,7 +195,7 @@ fn rim(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         let n = 16;
         for i in 0..n {
             let t = 360.0 * (i as f64 + 0.5 * k as f64) / n as f64 + rng.uniform(-1.5, 1.5);
-            out.push(sector(
+            out.push(sector(0.0, 0.0, 
                 RI + 1.0,
                 RO + rng.uniform(-0.12, 0.18),
                 t,
@@ -302,67 +287,6 @@ fn sky(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         }
     }
     union(&out)
-}
-
-/// Hooded spirit as SDF ops. c: middle of the head; yaw, pitch turn it; wail: how far the mouth is open; arms: list of
-/// (elbow, hand) points; root: where its shroud leaves the column of mist.
-fn spirit(cfg: &Cfg, c: V3, yaw: f64, pitch: f64, s: f64, wail: f64, arms: &[(f64, V3, V3, V3)], root: V3) -> Vec<Op> {
-    let l = Local { c, r: rot(0.0, 0.0, yaw) * rot(pitch, 0.0, 0.0), s };
-    let neck = l.p(v(0.0, 0.7, -2.6));
-    let sh = l.p(v(0.0, 0.9, -4.6));
-    let mut ops = vec![
-        add(Cone(root, sh, 3.3 * s, 2.5 * s), 1.6),
-        add(Ellipsoid(sh, v(3.5, 2.0, 1.7) * s, l.r), 1.0),
-        add(Cone(sh, neck, 1.7 * s, 1.3 * s), 0.8),
-        add(l.ball(v(0.0, 0.35, 0.35), v(2.35, 2.6, 2.75)), 0.7),
-        add(l.ball(v(0.0, -0.7, -1.5 - 0.3 * wail), v(1.6, 1.6, 1.7 + 0.35 * wail)), 0.7),
-        // wisp trailing off the crown
-        add(l.cone(v(0.0, 1.6, 1.4), v(0.0, 4.4, 2.7), 1.6, 0.6), 1.0),
-    ];
-    for x in [-1.0, 1.0] {
-        ops.extend([
-            add(l.ball(v(x * 1.15, -1.75, -0.55), v(0.75, 0.6, 0.55)), 0.4),
-            add(l.cone(v(x * 0.35, -2.2, 0.95), v(x * 1.6, -1.7, 0.75 - 0.35 * wail), 0.36, 0.3), 0.3),
-            sub(l.ell(v(x * 0.95, -2.35, 0.2), v(0.66, 0.85, 0.62 + 0.12 * wail), rot(0.0, x * 14.0, 0.0)), 0.25),
-        ]);
-    }
-    ops.extend([
-        add(l.cone(v(0.0, -2.2, 0.35), v(0.0, -2.65, -0.65), 0.3, 0.42), 0.2),
-        sub(l.ball(v(0.0, -2.35, -1.95 - 0.25 * wail), v(0.5 + 0.22 * wail, 0.95, 0.35 + 0.6 * wail)), 0.2),
-    ]);
-    // folds of the shroud
-    for k in 0..cfg.choose(5, 0) {
-        let (sa, ca) = (-0.9 + 0.45 * k as f64).sin_cos();
-        let (a, b) = (sh + l.r * v(2.3 * sa, -2.3 * ca, -0.5) * s, root + l.r * v(3.4 * sa, -3.4 * ca, 0.0) * s);
-        ops.push(sub(Cone(a, b, 0.28 * s, 0.4 * s), 0.35));
-    }
-    for &(sx, elbow, hand, palm) in arms {
-        let shoulder = sh + l.r * v(sx * 2.6, 0.0, 0.2) * s;
-        let d = (hand - elbow) / (hand - elbow).len();
-        ops.extend([
-            add(Cone(shoulder, elbow, 1.35 * s, 1.05 * s), 0.6),
-            add(Cone(elbow, hand, 1.05 * s, cfg.pick(0.72, 0.8)), 0.3),
-            // torn sleeve
-            add(Cone(elbow - v(0.0, 0.0, 0.3), elbow - v(0.0, 0.0, 2.6), 0.9 * s, cfg.pick(0.4, 0.55)), 0.7),
-        ]);
-        // direction of the fingers
-        let f = palm / palm.len();
-        let side = f.cross(if f.dot(d).abs() < 0.9 { d } else { v(0.0, 0.0, 1.0) });
-        let side = side / side.len();
-        ops.push(add(Ellipsoid(hand + f * 0.5, v(1.0, 1.0, 0.75), M3::ID), 0.3));
-        let n = cfg.choose(4, 3);
-        for i in 0..n {
-            let o = (i as f64 - (n - 1) as f64 / 2.0) * cfg.pick(0.62, 1.0);
-            let (a, b) = (hand + f * 0.6 + side * o, hand + f * 2.0 + side * (o * 1.45));
-            let e = b + (f * 0.55 - v(0.0, 0.0, if f[2] < 0.5 { 0.75 } else { -0.2 })) * 1.3;
-            let rf = cfg.pick(0.4, 0.6);
-            ops.extend([add(Cone(a, b, rf * 1.1, rf), 0.12), add(Cone(b, e, rf, rf * 0.9), 0.08)]);
-        }
-        // thumb
-        let k = sign(sx);
-        ops.push(add(Cone(hand + side * (0.8 * k), hand + f * 1.3 + side * (1.9 * k), 0.45, cfg.pick(0.4, 0.55)), 0.2));
-    }
-    ops
 }
 
 fn spirits(cfg: &Cfg, seed: u64) -> Manifold {

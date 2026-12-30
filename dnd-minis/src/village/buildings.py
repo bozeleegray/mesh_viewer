@@ -798,17 +798,17 @@ from village.eth_homes import ETH_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_HOMES))
 
-# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505), Temple of Dreams (#1504)
+# Ethereal Mist Village (#1496), batch 3: Spirit Well (#1505), Temple of Dreams (#1504), Ancestors' Garden (#1506)
 from village.eth_sacred import ETH_SACRED  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SACRED))
 
-# Ethereal Mist Village (#1496), batch 4: Dreamers' Inn (#1509)
+# Ethereal Mist Village (#1496), batch 4: Dreamers' Inn (#1509), Night Market (#1507), Memory Seller's Shop (#1508)
 from village.eth_trade import ETH_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(ETH_TRADE))
 
-# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511)
+# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511), Crystal Works (#1510)
 from village.eth_crafts import ETH_CRAFTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CRAFTS))
