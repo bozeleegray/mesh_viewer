@@ -1,4 +1,8 @@
+//! Camp Kitchen (2x1, one piece): cauldron, spit, bread griddle, water skins, chopping log, firewood, bread table and
+//! a leather bucket.
 //!
+//! Detail pass (#2589): the cook has stepped out and the marmots have moved in. One sits on the stack of flatbreads and
+//! eats one, one stands lookout on the firewood and one is head first in the bucket.
 use crate::geom::{linspace, v, V3};
 use crate::kits::steppe::{grass_plate, GP};
 use crate::kits::steppe_camp::{
@@ -21,6 +25,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         skin_rack(cfg, -23.2, -13.6, 9.6, z, 14.6),
         chop_log(cfg, 3.4, -7.2, z, &mut rng),
         firewood(11.4, -7.6, z, 6.4, &mut rng, 4),
+        // lookout on the woodpile, sunk a little between the two top logs
+        lookout_marmot(cfg).rotate(0.0, 0.0, 20.0).translate(11.4, -7.6, z + 4.9),
     ];
     items.push(low_table(cfg, 20.2, -7.6, z, 6.6, 5.6, 3.2, 0.0));
     let zt = z + 3.2;
@@ -37,7 +43,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ));
     }
     items.extend([bowl(cfg, 22.0, -8.8, zt, 1.0, 0.8), bowl(cfg, 21.9, -6.4, zt, 0.9, 0.8)]);
-    items.push(bucket(cfg, -12.6, -9.0, z, 1.5, 2.8));
+    // the thief on the stack of flatbreads
+    items.push(eating_marmot(cfg).rotate(0.0, 0.0, -15.0).translate(18.9, -7.0, zt + 4.0 * bt - 0.15));
+    items.push(raided_bucket(cfg, -12.6, -9.0, z, 1.5, 2.8));
     let allm = union(&items);
     // keep the tufts and stones off everything standing on the grass
     let foot = Manifold::extrude(
@@ -358,5 +366,84 @@ fn firewood(x: f64, y: f64, z: f64, big_l: f64, rng: &mut Rng, n: i64) -> Manifo
     }
     // heart of the stack, hidden between the logs
     parts.push(bx(x - 1.6, x + 1.6, y - big_l * 0.36, y + big_l * 0.36, z - 0.1, z + 2.4 * r));
+    union(&parts)
+}
+
+/// Sitting marmot about 6 mm tall, facing -Y, without forelegs and tail. Origin under its haunches.
+fn marmot(cfg: &Cfg) -> Vec<Manifold> {
+    let mut parts = vec![
+        ell(cfg, v(0.0, 0.3, 1.4), v(1.6, 1.7, 1.5), 28),
+        hull(&[ell(cfg, v(0.0, 0.2, 1.8), v(1.45, 1.4, 1.4), 24), ell(cfg, v(0.0, -0.15, 3.6), v(1.1, 1.0, 1.0), 24)]),
+        ell(cfg, v(0.0, -0.4, 4.7), v(1.15, 1.2, 1.0), 24),
+        ell(cfg, v(0.0, -1.35, 4.5), v(0.7, 0.7, 0.6), 16),
+        sphere(cfg.pick(0.3, 0.45), 10).translate(0.0, -2.0, 4.65),
+    ];
+    for sx in [-1.0, 1.0] {
+        parts.extend([
+            sphere(cfg.pick(0.28, 0.4), 10).translate(sx * 0.55, -1.35, 5.05),
+            ell(cfg, v(sx * 0.8, -0.1, 5.5), v(0.45, 0.4, 0.5), 12),
+            ell(cfg, v(sx * 0.9, -1.2, 0.35), v(0.65, 1.0, 0.45), 14),
+        ]);
+    }
+    parts
+}
+
+/// Foreleg from the marmot's shoulder to a paw at (sx * px, py, pz).
+fn foreleg(cfg: &Cfg, sx: f64, px: f64, py: f64, pz: f64) -> [Manifold; 2] {
+    let r = cfg.pick(0.45, 0.55);
+    let paw = v(sx * px, py, pz);
+    [rod(v(sx * 0.95, -0.3, 3.2), paw, r, 10), sphere(r * 1.15, 12).translate(sx * px, py, pz)]
+}
+
+/// Marmot holding a flatbread to its mouth, its tail curled to one side.
+fn eating_marmot(cfg: &Cfg) -> Manifold {
+    let mut parts = marmot(cfg);
+    for sx in [-1.0, 1.0] {
+        parts.extend(foreleg(cfg, sx, 0.9, -1.75, 3.2));
+    }
+    let t = cfg.pick(0.7, 1.0);
+    parts.push(cyl(0.0, 0.0, -t / 2.0, 1.2, t, 20).rotate(90.0, 0.0, 0.0).translate(0.0, -1.9, 3.3));
+    parts.push(hull(&[
+        ell(cfg, v(0.8, 1.2, 0.7), v(0.8, 0.8, 0.65), 12),
+        ell(cfg, v(2.3, 0.2, 0.5), v(0.55, 0.55, 0.5), 12),
+    ]));
+    union(&parts)
+}
+
+/// Marmot bolt upright on watch, paws on its chest, tail lying out behind.
+fn lookout_marmot(cfg: &Cfg) -> Manifold {
+    let mut parts = marmot(cfg);
+    for sx in [-1.0, 1.0] {
+        parts.extend(foreleg(cfg, sx, 0.4, -1.25, 2.7));
+    }
+    parts.push(hull(&[
+        ell(cfg, v(0.0, 1.5, 0.7), v(0.8, 0.8, 0.65), 12),
+        ell(cfg, v(0.0, 3.2, 0.55), v(0.55, 0.55, 0.5), 12),
+    ]));
+    union(&parts)
+}
+
+/// The leather bucket with its handle let fall and a marmot head first in it: rump, kicking hind feet and tail.
+fn raided_bucket(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64) -> Manifold {
+    // the kit bucket, cut off above its rim to lose the standing handle
+    let pail = &bucket(cfg, x, y, z, r, h) ^ &bx(x - 4.0, x + 4.0, y - 4.0, y + 4.0, z - 1.0, z + h + 0.5);
+    let handle = linspace(0.0, PI, 11)
+        .map(|t| v(x - r * t.cos(), y - (r + 0.45) * t.sin(), z + h - 0.2 - (h - 0.7) * t.sin()))
+        .collect::<Vec<_>>();
+    let c = |dx: f64, dy: f64, dz: f64| v(x + dx, y + dy, z + h + dz);
+    let mut parts = vec![
+        pail,
+        horses_rope(&handle, cfg.r_haft(0.4), false),
+        // rump, wedged in the mouth of the bucket
+        hull(&[ell(cfg, c(0.0, 0.0, -0.8), v(0.85, 0.85, 0.8), 16), ell(cfg, c(0.0, 0.15, 1.0), v(1.55, 1.5, 1.35), 28)]),
+        // tail straight up
+        hull(&[ell(cfg, c(0.0, 0.8, 1.8), v(0.7, 0.7, 0.6), 12), ell(cfg, c(0.3, 1.4, 3.8), v(0.5, 0.5, 0.55), 12)]),
+    ];
+    for sx in [-1.0, 1.0] {
+        parts.extend([
+            rod(c(sx * 0.8, 0.0, 1.5), c(sx * 1.55, -0.5, 3.0), cfg.pick(0.55, 0.65), 10),
+            ell(cfg, c(sx * 1.6, -0.6, 3.2), v(0.55, 0.8, 0.45), 14),
+        ]);
+    }
     union(&parts)
 }
