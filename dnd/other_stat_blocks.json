@@ -566,7 +566,112 @@
 "name": "Githzerai Psion",
 "resistance": [],
 "vulnerability": []
+},
+{
+"ac": 16,
+"cr": 10,
+"deals": [
+"radiant",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 144,
+"immunity": [],
+"name": "Cultist Hierophant",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 14,
+"cr": 8,
+"deals": [
+"psychic",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 137,
+"immunity": [],
+"name": "Aberrant Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 17,
+"cr": 8,
+"deals": [
+"necrotic",
+"psychic",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 127,
+"immunity": [],
+"name": "Death Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 8,
+"deals": [
+"acid",
+"cold",
+"fire",
+"lightning",
+"thunder"
+],
+"edition": "Monster Manual 2024",
+"hp": 135,
+"immunity": [],
+"name": "Elemental Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 8,
+"deals": [
+"fire",
+"slashing"
+],
+"edition": "Monster Manual 2024",
+"hp": 127,
+"immunity": [],
+"name": "Fiend Cultist",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 16,
+"cr": 10,
+"deals": [
+"radiant"
+],
+"edition": "Monster Manual 2024",
+"hp": 207,
+"immunity": [],
+"name": "Cyclops Oracle",
+"resistance": [],
+"vulnerability": []
+},
+{
+"ac": 20,
+"cr": 16,
+"deals": [
+"bludgeoning",
+"necrotic",
+"piercing"
+],
+"edition": "Monster Manual 2024",
+"hp": 264,
+"immunity": [],
+"name": "Gulthias Blight",
+"resistance": [
+"fire",
+"necrotic"
+],
+"vulnerability": []
 }
 ],
-"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014, or 2024 where the edition says so) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1). Cyclops Sentry, Ogrillon Ogre, Swarm of Dretches, Swarm of Lemures, Merfolk Wavebender and Psychic Gray Ooze: Monster Manual (2024), as listed on aidedd.org. Bandit Crime Lord, Bandit Deceiver and Berserker Commander: Monster Manual (2024), as listed on aidedd.org. Forager, Hunter and Sage Animal Lord: Monster Manual (2024), as listed on Roll20 and aidedd.org. Empyrean, Empyrean Iota, Githyanki Knight and Dracomancer, Githzerai Zerth and Psion: Monster Manual (2024), as listed on aidedd.org. Normal Squirrel (edition Homebrew) is a joke of this repository, not from any book: hit points, armor class, challenge rating and bite of the SRD 5.1 Weasel, the immunities and resistances made up."
+"source": "Numbers only (hit points, armor class, challenge rating, damage types dealt, resisted, immune, vulnerable) for creatures that are not in the SRD, from the Monster Manual (2014, or 2024 where the edition says so) by Wizards of the Coast. No stat-block text. Not covered by the SRD's CC-BY-4.0 license. Edited by hand: build_index.py uses a block only where its hit points equal the ones engraved on the figure. Faerie Dragon: CR 2, the violet colour of the figure (red/orange/yellow are CR 1). Cyclops Sentry, Ogrillon Ogre, Swarm of Dretches, Swarm of Lemures, Merfolk Wavebender and Psychic Gray Ooze: Monster Manual (2024), as listed on aidedd.org. Bandit Crime Lord, Bandit Deceiver and Berserker Commander: Monster Manual (2024), as listed on aidedd.org. Aberrant, Death, Elemental and Fiend Cultist, Cultist Hierophant, Cyclops Oracle and Gulthias Blight: Monster Manual (2024), as listed on aidedd.org. Forager, Hunter and Sage Animal Lord: Monster Manual (2024), as listed on Roll20 and aidedd.org. Empyrean, Empyrean Iota, Githyanki Knight and Dracomancer, Githzerai Zerth and Psion: Monster Manual (2024), as listed on aidedd.org. Normal Squirrel (edition Homebrew) is a joke of this repository, not from any book: hit points, armor class, challenge rating and bite of the SRD 5.1 Weasel, the immunities and resistances made up."
 }
