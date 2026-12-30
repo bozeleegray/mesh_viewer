@@ -15,7 +15,7 @@
 - Ranger's Lookout (#322, `forest_ranger_lookout`): a slender trunk that forks into four limbs under a
   square plank deck. Base: moss plate, buttress roots, trunk with bark ridges and snapped branch stubs,
   four limbs with locating pins on their tips, a cross bar under the deck front and a rope ladder hung
-  from it. Lookout: separate print, 25.0 mm square deck (one 25 mm base stands on it), corner posts with
+  from it; a bear has climbed the trunk after a wild bees' nest. Lookout: separate print, 25.0 mm square deck (one 25 mm base stands on it), corner posts with
   splayed rails kept outside the 25 mm circle, and a lantern on a bracket.
 
 Units mm, Z up, front = -Y."""
@@ -40,7 +40,7 @@ def pod_dwelling():
 
 # ------------------------------------------------------------------ Ranger's Lookout (#322)
 def ranger_lookout():
-    """Ranger's Lookout (1x1). Pieces: base, lookout."""
+    """Ranger's Lookout (1x1): a bear has climbed the trunk after a wild bees' nest. Pieces: base, lookout."""
     return rustmodel.pieces("forest_ranger_lookout")
 
 
