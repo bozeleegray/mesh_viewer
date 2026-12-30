@@ -59,6 +59,7 @@ pub mod fur;
 pub mod garb;
 pub mod ghoul;
 pub mod gingerbread;
+pub mod gith;
 pub mod gnoll;
 pub mod goblin;
 pub mod gothic;
