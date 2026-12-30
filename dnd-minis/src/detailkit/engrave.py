@@ -609,6 +609,7 @@ HP = {
     "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
     "weasel": "HP 1",
     "rat": "HP 1",
+    "bat": "HP 1",
     "giant_hyena": "HP 45",
     "giant_vulture": "HP 22",  # SRD 5.1; 25 in SRD 5.2
     "giant_boar": "HP 42",
