@@ -103,6 +103,7 @@ ENVIRONMENTS = {
     "constrictor_snake": ("srd", ["forest", "jungle", "swamp", "water"]),
     "couatl": ("srd", ["astral-plane", "desert", "forest", "grassland", "jungle", "urban"]),
     "crocodile": ("srd", ["swamp", "urban", "water"]),
+    "giant_crocodile": ("assigned", ["swamp", "water"]),
     "cultist": ("srd", ["desert", "forest", "hills", "jungle", "ruins", "sewer", "temple", "urban"]),
     "darkmantle": ("srd", ["caves", "shadowfell", "underdark"]),
     "demogorgon": ("repo", ["abyss"]),
