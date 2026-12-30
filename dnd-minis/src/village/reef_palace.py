@@ -3,6 +3,9 @@
   reef_pearl_vault  Pearl Vault (#1567, 2x2): a treasury in a giant clam on its folded shell; the upper shell, whose teeth lock into the edge of the
                       lower one, lifts off.
 
+  reef_sea_palace   Sea Ruler's Palace (#1565, 4x4): domed throne room between columns and fans of coral, with four towers under spiral
+                      shells. Dome and towers are separate pieces. The ruler on the clam-shell throne is a crab under a crown.
+
 Builders return {piece_name: Manifold} in assembled position and are registered in buildings.BUILDINGS.
 Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
@@ -13,11 +16,19 @@ def vault():
     return rustmodel.pieces("reef_pearl_vault")
 
 
+def sea_palace():
+    """Sea Ruler's Palace (#1565), 4x4. Pieces: palace, dome, tower_a, tower_b, tower_c, tower_d."""
+    return rustmodel.pieces("reef_sea_palace")
+
+
 vault.open_view = (("shell",),)
+sea_palace.open_view = (("dome",),)
+sea_palace.open_el = 60.0
 
 
 REEF_PALACE = {
     "reef_pearl_vault": ("Pearl Vault", (2, 2), vault),
+    "reef_sea_palace": ("Sea Ruler's Palace", (4, 4), sea_palace),
 }
 
 
@@ -25,6 +36,10 @@ REEF_PALACE = {
 # {"path": "dnd-minis/src/village/reef_palace.py",
 #  "items": [
 #   {"id": "village:reef_pearl_vault", "name": "Pearl Vault", "kind": "building", "grid_w": 2, "grid_h": 2, "function": "vault",
+#    "tags": {
+#     "environment": ["plane-of-water", "water"],
+#     "set": ["underwater"]}},
+#   {"id": "village:reef_sea_palace", "name": "Sea Ruler's Palace", "kind": "building", "grid_w": 4, "grid_h": 4, "function": "sea_palace",
 #    "tags": {
 #     "environment": ["plane-of-water", "water"],
 #     "set": ["underwater"]}}

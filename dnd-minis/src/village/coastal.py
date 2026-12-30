@@ -15,8 +15,11 @@ def coast_cottage():
     """Fisherman's cottage, 2x2. Low whitewashed rubble-stone walls with a stone-dressed door and two
     small windows, set back on a shingle plot. A net with cork floats hangs on pegs on the east gable
     wall; three lobster pots, a rope coil and a glass float lie by the door. Inside: flagged floor, a
-    hearth with a pot hanger on the west wall, a table with a bench and a box bed. Two pieces: cottage
-    and a removable 45-degree slate gable roof with a stone chimney stack."""
+    hearth with a pot hanger on the west wall, a table with a bench and a box bed. A seal has gone to bed
+    there, on her back under the blanket, a herring under her flippers and her tail over the foot board; only the bones
+    of the supper are left on the table. The fisherman sits outside on his lobster pots in nightshirt and nightcap, one
+    foot bare, chin on his fist and his pillow in his lap; her pup has his slipper. Two pieces: cottage and a removable
+    45-degree slate gable roof with a stone chimney stack."""
     return rustmodel.pieces("coast_cottage")
 
 
