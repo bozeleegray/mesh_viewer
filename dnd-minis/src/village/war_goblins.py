@@ -3,7 +3,8 @@ parts of this batch are in kits::war_goblin (dnd-models). The doors are made for
 
 `war_goblin_hovel`  - Goblin Hovel Cluster (#193, 2x2): three scrap huts round an alley, under stitched hides, an
                       overturned boat, and a lean-to of planks and iron; a bridge of ropes and planks between two of the
-                      roofs, two heaps of junk and rats on a spit. Pieces: `base`, and `roof`, the hides of the back hut.
+                      roofs, two heaps of junk and rats on a spit. A goblin captain rows the boat, its mate is seasick on
+                      the bridge. Pieces: `base`, and `roof`, the hides of the back hut.
 `war_goblin_warren` - Goblin Warren Entrance (#194, 3x2): earth mound with two timbered tunnel mouths and a bolt-hole with
                       a lid; in the den three beds, a coin heap, a chest and a fire; an alarm of pots and bones on a line.
                       Pieces: `base`, and `top`, the upper part of the mound with a dead tree and a chimney.
@@ -17,6 +18,11 @@ from detailkit import rustmodel
 
 
 def goblin_hovel():
+    """Goblin Hovel Cluster (2x2): three scrap huts round an alley, one under an overturned boat, one under a lean-to, with a
+    rope bridge between their roofs. A goblin in a captain's hat sits astride the keel of the boat, looks for land through a
+    spyglass and rows in the air, with a crow as its figurehead. Its mate hangs over the rail of the bridge, seasick, and the
+    anchor lies in the mud. FDM builds have a thicker oar, ropes and spyglass.
+    Pieces: base, roof (the hides of the back hut, lifts off)."""
     return rustmodel.pieces("war_goblin_hovel")
 
 
