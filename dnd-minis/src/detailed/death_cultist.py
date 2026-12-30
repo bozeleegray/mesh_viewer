@@ -40,7 +40,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:death_cultist", "name": "Death Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.3, "hp": 127, "armor_class": 17, "challenge": 8.0, "stat_block": "Death Cultist (Monster Manual 2024)", "engraved": "HP 127",
 #    "tags": {
-#     "armor": ["splint"],
+#     "armor": ["plate"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["necrotic", "psychic", "slashing"],
 #     "environment": ["ruins", "shadowfell", "temple", "tomb", "urban"],

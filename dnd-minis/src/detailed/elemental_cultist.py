@@ -40,7 +40,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:elemental_cultist", "name": "Elemental Cultist", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 29.8, "hp": 135, "armor_class": 16, "challenge": 8.0, "stat_block": "Elemental Cultist (Monster Manual 2024)", "engraved": "HP 135",
 #    "tags": {
-#     "armor": ["chain mail"],
+#     "armor": ["mail"],
 #     "creature_type": ["humanoid"],
 #     "damage": ["acid", "cold", "fire", "lightning", "thunder"],
 #     "environment": ["caves", "coast", "desert", "mountain", "ruins", "temple"],
