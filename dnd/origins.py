@@ -42,7 +42,7 @@ ORIGINS = {
     "Griffin": ("greek, roman", "griffon"),
     "Basilisk": ("greek, roman", "basilisk"),
     "Manticore": ("greek, roman", "manticore"),           # Ctesias; Pliny
-    "Catoblepas": ("greek, roman", "gorgon"),             # the bull with the deadly breath: Aelian; Pliny
+    "Catoblepas": ("greek, roman", "catoblepas gorgon"),  # the bull with the deadly breath: Aelian; Pliny
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),

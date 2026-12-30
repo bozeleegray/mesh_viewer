@@ -874,6 +874,7 @@ Figures tagged `any` are listed once, at the end.
 | Cadejo | `cadejo` | monster | L | repo |
 | Candy Corn Gremlin | `candy_corn_gremlin` | monster | S | assigned |
 | Cat | `cat` | monster | S | assigned |
+| Catoblepas | `catoblepas` | monster | L | assigned |
 | Centaur | `centaur` | monster | L | srd |
 | Centaur Warden | `centaur_warden` | monster | L | variant |
 | Chimera | `chimera` | monster | L | srd |
@@ -1896,6 +1897,7 @@ Figures tagged `any` are listed once, at the end.
 | Bullywug | `bullywug` | monster | M | repo |
 | Bullywug Bog Sage | `bullywug_bog_sage` | monster | M | variant |
 | Bunyip | `bunyip` | monster | L | repo |
+| Catoblepas | `catoblepas` | monster | L | assigned |
 | Chimera | `chimera` | monster | L | srd |
 | Cockatrice | `cockatrice` | monster | S | srd |
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
