@@ -473,6 +473,7 @@ HP = {
     "myrmecoleon": "Myth",
     "yale": "Myth",
     "questing_beast": "Myth",
+    "aspidochelone": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
