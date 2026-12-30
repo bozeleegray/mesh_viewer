@@ -9,7 +9,8 @@ batch are in kits::war_defense (dnd-models).
 `war_spike_wall_corner` - Outer corner (1x1), joints at +X and +Y. Piece: `wall`.
 `war_spike_wall_breach` - Breached module (2x1): broken logs and a ramp of mud. Pieces: `wall`, `clip`.
 `war_watchtower`        - Rickety Watchtower (#209, 2x2): leans 8 degrees on two shores; decks at 36 and 68 mm, ladders, a
-                          hoist with a bucket on a rope, an alarm gong. Pieces: `base`, and `top`, the upper deck.
+                          hoist on which a pig has pulled a goblin up, an alarm gong. Pieces: `base`, and `top`,
+                          the upper deck.
 
 Joint of gate and walls: a half dog-bone socket (vkit_join defaults) at each end of the fire-step, 8 mm up, at y = 2.4.
 
@@ -34,6 +35,11 @@ def spike_wall_breach():
 
 
 def watchtower():
+    """Rickety Watchtower (2x2): four stolen beams lean 8 degrees to the right on two shores, with walls of scrap, two decks,
+    ladders, an alarm gong and a mast. The goblins wanted to hoist a stolen pig. The pig is heavier than the goblin at the
+    other end of the rope, so the goblin went up: it hangs under the pulley and kicks. The pig eats the apples from a
+    tipped bucket, and the lookout on the lower deck points and laughs. FDM builds have a thicker rope.
+    Pieces: base, top (the upper deck, lifts off)."""
     return rustmodel.pieces("war_watchtower")
 
 
