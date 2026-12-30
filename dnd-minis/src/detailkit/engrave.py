@@ -206,6 +206,12 @@ HP = {
     "githyanki_dracomancer": "HP 255",  # Monster Manual 2024
     "githzerai_zerth": "HP 84",  # Monster Manual 2024
     "githzerai_psion": "HP 169",  # Monster Manual 2024
+    "gnoll_pack_lord": "HP 49",  # Monster Manual 2024
+    "gnoll_fang_of_yeenoghu": "HP 71",  # Monster Manual 2024
+    "gnoll_demoniac": "HP 135",  # Monster Manual 2024
+    "hobgoblin_captain": "HP 58",  # SRD 5.2
+    "hobgoblin_warlord": "HP 112",  # Monster Manual 2024
+    "questing_knight": "HP 202",  # Monster Manual 2024
     "planetar": "HP 200",
     "sage_animal_lord": "HP 323",  # Monster Manual 2024
     "hunter_animal_lord": "HP 323",  # Monster Manual 2024
