@@ -2,12 +2,18 @@
 //! Pieces: `base`, with the walls, the furnace and its bellows, an anvil, a quenching cask, molds with a crucible, coal, a
 //! heap of scrap and the finished blades; `roof`, sheets of scrap iron with a smoke hole, which lifts off.
 //!
+//! Detail pass (#2636): a young rust monster has found the forge. The goblin smith has fled onto the anvil, stands there on one
+//! leg and holds the last good cleaver over its head. The monster has its forepaws on the anvil and begs like a dog; its tail
+//! hangs out of the narrow bay beside the post. On its way in it has tasted two of the shields outside.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::v;
+use crate::geom::{V3, rot, v};
+use crate::kits::goblin::{self, Mood};
 use crate::kits::infernal::horned_skull;
+use crate::kits::place::Local;
 use crate::kits::steppe_camp::{rock, sack};
 use crate::kits::underdark::{filled, lathe};
-use crate::kits::village::{G, T, bx, chain, cyl, cyl_x, diff, hull, make_room, on_face, sphere, union};
+use crate::kits::village::{G, T, bx, chain, cyl, cyl_x, cyl_y, diff, hull, make_room, on_face, solid, sphere, union};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
 use crate::kits::war::{
@@ -15,6 +21,7 @@ use crate::kits::war::{
 };
 use crate::kits::war_yard::{bellows, furnace, molds, scrap_heap, stump_anvil};
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, rod, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -35,6 +42,9 @@ const Z: f64 = PH - 0.3;
 /// Center of the furnace and the height of its chimney, which ends under the smoke hole.
 const FIRE: [f64; 2] = [-17.0, 8.0];
 const STACK: f64 = 44.0;
+/// Center of the anvil and the height of its face over `Z`.
+const ANVIL: [f64; 2] = [8.4, -5.6];
+const FACE: f64 = 9.37;
 
 const ROOF: Roof = Roof { hw: D, hl: W, z1: ZW, t: T, over: 2.2 };
 /// Smoke hole: along the ridge, up the slope, radius. On the back slope x runs the other way.
@@ -71,7 +81,9 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(put(&furnace(cfg, STACK, rng), FIRE[0], FIRE[1], Z, 0.0));
     // the nozzle ends in the side of the furnace
     parts.push(put(&bellows(cfg, rng), -2.2, 9.0, Z, 0.0));
-    parts.push(put(&stump_anvil(cfg, rng), 8.4, -5.6, Z, 0.0));
+    parts.push(put(&stump_anvil(cfg, rng), ANVIL[0], ANVIL[1], Z, 0.0));
+    parts.extend(smith(cfg));
+    parts.push(sculpted(cfg, &rust_monster(cfg)));
     parts.extend(casting(cfg, 12.6, 11.2, rng));
     parts.extend(blades(cfg, rng));
     parts.push(put(&scrap_heap(cfg, 5.2, rng), 23.6, -8.0, Z, 0.0));
@@ -94,7 +106,14 @@ fn dressing(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         hang(iron_plate(cfg, w, h, rng), face, u, z);
     }
     for (face, u, z, r) in [("front", 28.0, 8.0, 3.2), ("back", 4.0, 7.8, 3.2), ("left", -8.0, 8.0, 3.2), ("right", -8.0, 8.0, 3.2)] {
-        hang(round_shield(cfg, r), face, u, z);
+        let shield = round_shield(cfg, r);
+        // the rust monster came round the right front corner
+        let tasted = match face {
+            "front" => bitten(&shield, r, 40.0),
+            "right" => bitten(&shield, r, 130.0),
+            _ => shield,
+        };
+        hang(tasted, face, u, z);
     }
     for (face, u, z, k) in [("front", 18.4, 27.0, 0), ("back", 24.0, 26.0, 2), ("back", -13.4, 27.0, 1), ("left", 0.0, 26.0, 2), ("right", 8.4, 27.0, 0)] {
         hang(clan_mark(cfg, k, 3.9), face, u, z);
@@ -123,6 +142,140 @@ fn dressing(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     inside(tongs, "front", -17.6, 14.0);
     inside(horned_skull(cfg, 0.0, -1.0, 0.0, 1.6, 0.0, true), "front", -27.6, 24.0);
     inside(iron_plate(cfg, 6.4, 4.8, rng), "left", -9.0, 11.0);
+    out
+}
+
+/// A face-local shield of radius r with a bite out of its rim, `ang` degrees up from its right: three teeth wide.
+fn bitten(shield: &Manifold, r: f64, ang: f64) -> Manifold {
+    let teeth = [-24.0, 0.0, 24.0].map(|d| {
+        let a = f64::to_radians(ang + d);
+        cyl_y((r - 0.1) * a.cos(), (r - 0.1) * a.sin(), 0.85, -6.0, 4.0, 16)
+    });
+    diff(shield, &teeth)
+}
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The goblin smith on the anvil, 13 mm high, on one leg between the hammer and the blade, both
+/// fists round the grip of a cleaver over its head. It looks down at the monster in front of it. In its frame -X is the right side; the soles are at z = 0.
+fn smith(cfg: &Cfg) -> Vec<Manifold> {
+    let k = Local::new(v(ANVIL[0] + 0.3, ANVIL[1] + 0.6, Z + FACE - 0.1), rot(0.0, 0.0, 0.0), 0.95);
+    let mut o = vec![
+        add(k.ell([0.0, 0.3, 4.3], [1.6, 1.4, 1.3]), 0.0),
+        add(k.ell([0.0, -0.1, 5.6], [1.7, 1.6, 1.4]), 0.5),
+        add(k.ell([0.0, -0.1, 7.2], [1.95, 1.4, 1.5]), 0.5),
+        add(k.cone([0.0, -0.2, 8.1], [0.0, -0.6, 9.4], 1.0, 0.95), 0.3),
+        // leather apron and its belt
+        add(k.cuboid([0.0, -1.55, 5.2], [1.3, 0.35, 2.1], 0.25), 0.1),
+        add(Ring(k.p(0.0, 0.0, 5.0), k.dir(0.0, 0.0, 1.0), 1.62, cfg.pick(0.35, 0.5)), 0.06),
+        // the leg it stands on
+        add(k.cone([-0.75, 0.3, 4.0], [-0.95, -0.4, 2.2], 1.15, 0.85), 0.3),
+        add(k.cone([-0.95, -0.4, 2.2], [-0.8, 0.3, 0.6], 0.82, 0.65), 0.15),
+        // the leg it has pulled up
+        add(k.cone([0.85, 0.2, 4.2], [1.9, -1.9, 4.7], 1.15, 0.85), 0.3),
+        add(k.cone([1.9, -1.9, 4.7], [1.8, -0.7, 2.6], 0.8, 0.62), 0.15),
+    ];
+    let finger = cfg.r_feature(0.36);
+    for (heel, ball) in [([-0.8, 0.4, 0.55], [-0.85, -1.0, 0.45]), ([1.8, -0.6, 2.4], [1.85, -1.9, 2.0])] {
+        o.push(add(k.cone(heel, ball, 0.68, 0.6), 0.15));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.5, 0.5]) {
+            let toe = |f: f64, y: f64, z: f64| [ball[0] + f * d, ball[1] + y, ball[2] + z];
+            o.push(add(k.cone(toe(0.7, 0.0, 0.0), toe(1.2, -0.95, -0.1), 0.42, finger), 0.06));
+        }
+    }
+    // the cleaver from its pommel up to the left, and where the two fists close round its grip
+    let (pommel, way) = (k.p(-1.5, 0.5, 13.3), v(0.76, 0.06, 0.65).unit());
+    for (s, t) in [(-1.0, 0.85), (1.0, 2.05)] {
+        let fist = k.local(pommel + way * t);
+        let fist = [fist[0], fist[1], fist[2]];
+        let elbow = [3.75 * s, -0.1, 10.1];
+        o.push(add(k.cone([1.75 * s, -0.1, 7.7], elbow, 0.98, 0.7), 0.25));
+        o.push(add(k.cone(elbow, fist, 0.68, 0.58), 0.12));
+        o.push(add(k.sphere(fist, 0.92), 0.12));
+    }
+    // ears laid back behind its arms
+    let head = Local::new(k.p(0.0, -0.9, 10.5), k.r * rot(16.0, 0.0, 0.0), 0.9 * k.s);
+    o.extend(goblin::head(cfg, &head, Mood::Stare, [3.0, 2.7, 1.0]));
+    vec![sculpted(cfg, &o), along(&cleaver(cfg, 11.0), pommel, pommel + way)]
+}
+
+/// Young rust monster on its hind legs, 14 mm to the crown and 18 mm to its antennae, its forepaws on the side of the anvil.
+/// It faces the goblin (+Y), so +X of its frame points to the left of the shed.
+fn rust_monster(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(6.9, -13.0, PH - 0.1), rot(0.0, 0.0, 180.0), 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.4, 2.6], [2.6, 2.4, 2.4]), 0.0),
+        add(k.ell_r([0.0, -0.3, 5.4], [2.5, 2.1, 2.9], rot(14.0, 0.0, 0.0)), 0.6),
+        add(k.ell([0.0, -1.3, 8.0], [2.1, 1.8, 1.8]), 0.6),
+        add(k.cone([0.0, -1.7, 8.6], [0.0, -2.2, 10.2], 1.5, 1.3), 0.4),
+    ];
+    // plates down its back, each with its lower edge over the next one, and a knob in the middle
+    for (y, z, w, a) in [(2.3, 2.2, 2.2, 5.0), (1.8, 4.2, 2.35, 22.0), (1.3, 6.1, 2.2, 32.0), (0.15, 8.0, 1.9, 42.0), (-0.7, 9.6, 1.4, 38.0)] {
+        o.push(add(k.ell_r([0.0, y, z], [w, 0.75, 1.35], rot(a, 0.0, 0.0)), 0.08));
+        let out = f64::to_radians(a);
+        o.push(add(k.sphere([0.0, y + 0.7 * out.cos(), z + 0.7 * out.sin()], cfg.pick(0.4, 0.55)), 0.1));
+    }
+    let claw = cfg.r_feature(0.28);
+    for s in [-1.0, 1.0] {
+        // hind leg, the knee outward
+        o.push(add(k.cone([1.8 * s, 0.2, 2.6], [3.0 * s, -1.4, 3.3], 1.35, 0.95), 0.35));
+        o.push(add(k.cone([3.0 * s, -1.4, 3.3], [2.8 * s, -1.0, 0.7], 0.9, 0.65), 0.12));
+        // foreleg, the paw on the anvil with its claws up
+        o.push(add(k.cone([1.6 * s, -1.9, 7.9], [2.4 * s, -3.3, 6.7], 1.1, 0.78), 0.3));
+        o.push(add(k.cone([2.4 * s, -3.3, 6.7], [1.9 * s, -5.1, 7.5], 0.75, 0.62), 0.12));
+        o.push(add(k.sphere([1.9 * s, -5.3, 7.6], 0.78), 0.12));
+        for d in cfg.choose(vec![-0.55, 0.0, 0.55], vec![-0.5, 0.5]) {
+            o.push(add(k.cone([2.8 * s + 0.6 * d, -1.2, 0.5], [2.8 * s + 1.4 * d, -2.7, 0.35], 0.5, claw), 0.08));
+            o.push(add(k.cone([1.9 * s + 0.7 * d, -5.35, 7.8], [1.9 * s + 1.1 * d, -5.5, 8.8], 0.42, claw), 0.06));
+        }
+    }
+    // the tail lies on the sill and curls up outside, with the paddles of its tip on both sides
+    let tail = [[0.0, 2.0, 1.6], [-0.1, 4.4, 1.0], [-0.4, 6.6, 1.3], [-0.6, 8.1, 2.9], [-0.6, 8.6, 5.0]];
+    o.push(add(k.vine(&tail, &[1.45, 1.05, 0.85, 0.7, 0.62]), 0.3));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([-0.6 + 1.7 * s, 8.6, 5.5], [1.75, cfg.pick(0.45, 0.6), 0.95], rot(0.0, -16.0 * s, 0.0)), 0.12));
+        o.push(add(k.cone([-0.6, 8.6, 5.0], [-0.6 + 2.6 * s, 8.6, 5.75], 0.62, 0.55), 0.08));
+    }
+
+    // the head is laid back to look up at the cleaver: wide eyes, open mouth, the tongue out
+    let h = Local::new(k.p(0.0, -2.5, 10.9), k.r * rot(-38.0, 0.0, 0.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.1], [1.65, 1.75, 1.4]), 0.35));
+    o.push(add(h.ell([0.0, -1.6, -0.2], [1.25, 1.3, 0.95]), 0.4));
+    o.push(add(h.ell_r([0.0, 0.75, 1.0], [1.9, 0.95, 0.7], rot(-22.0, 0.0, 0.0)), 0.1));
+    o.push(add(h.ell_r([0.0, -1.3, -1.35], [1.05, 1.35, 0.45], rot(14.0, 0.0, 0.0)), 0.15));
+    o.push(sub(h.ell([0.0, -2.35, -0.85], [1.05, 1.0, 0.34]), 0.1));
+    o.push(add(h.vine(&[[0.4, -1.7, -1.05], [0.6, -2.7, -1.15], [0.75, -3.05, -1.85]], &[0.45, 0.48, 0.42]), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([1.0 * s, -0.95, 0.75], 0.68), 0.05));
+        o.push(sub(h.sphere([1.2 * s, -1.6, 0.95], cfg.pick(0.24, 0.32)), 0.03));
+        // antennae, feathered above and below
+        let root = h.p(0.7 * s, -0.4, 1.0);
+        let line = [root, k.p(2.0 * s, -2.4, 13.6), k.p(3.4 * s, -2.9, 15.0), k.p(4.9 * s, -3.2, 15.0)];
+        let stalk = cfg.pick(0.38, 0.56);
+        for w in line.windows(2) {
+            o.push(add(rod(w[0], w[1], stalk), 0.1));
+        }
+        o.extend(barbs(cfg, &line[1..], s));
+    }
+    o
+}
+
+/// Barbs in pairs along the outer part of an antenna, up and down, slanted toward its tip. `s`: the side it is on.
+fn barbs(cfg: &Cfg, line: &[V3], s: f64) -> Vec<Op> {
+    let r = cfg.pick(0.29, 0.5);
+    let n = cfg.choose(4, 2);
+    let mut out = Vec::new();
+    for w in line.windows(2) {
+        let d = (w[1] - w[0]).unit();
+        // square to the stalk in the plane that is seen from the front
+        let side = d.cross(v(0.0, s, 0.0)).unit();
+        for i in 0..n {
+            let p = w[0].lerp(w[1], (i as f64 + 0.5) / n as f64);
+            out.extend([-1.25, 1.25].map(|l| add(rod(p, p + side * l + d * 0.6, r), 0.05)));
+        }
+    }
     out
 }
 
