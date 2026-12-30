@@ -1,17 +1,18 @@
 //! Ancient Silver Dragon (#1041), Gargantuan, on the 50 mm base: `kits::great_dragon` with the silver dragon's head. It sits on the
 //! highest crag of a range, banks of cloud below it; a knight has left sword, shield and wreath at its feet in thanks.
 use crate::bases::Style;
-use crate::geom::{rot, v, UP};
+use crate::geom::{linspace, rot, v, UP};
 use crate::kits::dragon_heads::Color;
 use crate::kits::dragon_lairs::shaft;
 use crate::kits::dragon_peaks::{cloud, fir, round_shield};
-use crate::kits::folk::{boulder, hoop, round};
+use crate::kits::folk::{boulder, face, hoop, round, Mouth};
 use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, pillar, up, TOWER};
 use crate::kits::grick::sword_ops;
-use crate::kits::place::frame;
+use crate::kits::place::{frame, Local};
 use crate::noise::Noise3;
-use crate::sdf::{add, Ellipsoid, Op, Sphere};
+use crate::sdf::{add, sub, Ellipsoid, Op, Sphere};
 use crate::{Built, Cfg, Result};
+use std::f64::consts::TAU;
 
 /// Slate that splits along slanting joints, with ledges; level at the rim.
 fn crag() -> Op {
@@ -23,7 +24,7 @@ fn crag() -> Op {
             // flat faces: the wall is a polygon that turns a little from ledge to ledge
             let level = ((z + 0.35 * x) / 3.2).floor();
             let n = 7.0;
-            let w = std::f64::consts::TAU / n;
+            let w = TAU / n;
             let b = a + 0.45 * level;
             let face = b - w * (b / w).round();
             let flat = 0.93 / face.cos().max(0.8);
@@ -42,7 +43,7 @@ fn crag() -> Op {
 /// Lower peaks that stand out of the cloud, and firs that hold on to them.
 fn peaks(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
-    for (i, (x, y, r, h)) in [(-11.6, 5.4, 2.4, 5.2), (-12.6, -3.0, 2.0, 3.6), (-7.2, 12.0, 1.9, 3.4), (10.8, -8.0, 1.9, 3.0), (-4.8, -12.0, 2.2, 2.5)].into_iter().enumerate() {
+    for (i, (x, y, r, h)) in [(-11.6, 5.4, 2.4, 5.2), (-12.6, -3.0, 2.0, 3.6), (-7.2, 12.0, 1.9, 3.4), (10.8, -8.0, 1.9, 3.0)].into_iter().enumerate() {
         o.push(add(boulder(up(x, y, 0.2), v(r, 0.9 * r, h), rot(5.0, -6.0, 63.0 * i as f64), 10432 + i as u64), 0.12));
     }
     o.extend(fir(cfg, up(-11.6, 5.4, 4.8), 6.6, v(-0.9, 0.5, 0.0), false, 10437));
@@ -95,6 +96,29 @@ fn thanks(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
+/// Head of a statue with a laurel wreath, from a temple long gone, looking up out of the cloud.
+fn statue(cfg: &Cfg) -> Vec<Op> {
+    let l = Local::new(up(-4.6, -12.4, 2.2), rot(-34.0, -6.0, -16.0), 1.15);
+    let mut o = face(cfg, &l, Mouth::Shut, (0.0, 0.0), (0.4, 0.5), 0.0);
+    // hair in short locks, the wreath over it
+    o.push(add(l.ell([0.0, 0.35, 0.95], [1.98, 2.1, 1.65]), 0.05));
+    for x in linspace(-1.3, 1.3, 6) {
+        o.push(add(l.tube(&[[x, -1.0, 2.1], [1.05 * x, -1.6, 1.6], [1.1 * x + 0.12, -1.85, 1.1]], &[0.42, 0.42, 0.34]), 0.1));
+    }
+    o.push(add(hoop(l.p(0.0, 0.2, 1.35), l.dir(0.0, 0.0, 1.0), 2.05 * l.s, 0.34), 0.08));
+    for i in 0..14 {
+        let a = TAU * (i as f64 + 0.5) / 14.0;
+        let (s, c) = a.sin_cos();
+        // two rows of leaves that meet over the brow
+        let sweep = if s > 0.0 { 40.0 } else { -40.0 };
+        let m = rot(0.0, 0.0, a.to_degrees()) * rot(0.0, sweep, 0.0);
+        o.push(add(l.ell_r([2.1 * s, 0.2 - 2.15 * c, 1.45], [0.42, 0.36, 0.85], m), 0.05));
+    }
+    // a crack across the cheek, and the tip of an ear is gone
+    o.push(sub(l.tube(&[[0.9, -2.2, 0.9], [1.3, -1.9, -0.1], [1.0, -1.9, -0.8], [1.3, -1.3, -1.7]], &[0.14]), 0.03));
+    o
+}
+
 /// Snow in the hollows of the rock.
 fn ledges() -> Vec<Op> {
     [(-26.0, 9.0, 1.3), (22.0, 8.4, 1.1), (-48.0, 6.8, 1.2), (-80.0, 8.6, 1.4), (-8.0, 3.4, 1.4)]
@@ -115,6 +139,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     scene.extend(peaks(cfg));
     scene.extend(clouds());
     scene.extend(thanks(cfg));
+    scene.extend(statue(cfg));
     let mut pose = ancient_pose();
     pose.head.1 = [30.0, -10.0];
     pose.head.2 = 14.0;

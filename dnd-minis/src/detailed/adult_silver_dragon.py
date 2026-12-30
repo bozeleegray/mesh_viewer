@@ -8,7 +8,7 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: drifted snow with firs and capped rocks; the shrine has a bell in its niche and two candles; a traveler's
-pack with a bedroll, lantern, cup and staff, and the footprints that lead to them.
+pack with a bedroll, lantern, cup, staff and ice axe, and the footprints that lead to them.
 
 Engraved HP 216 (SRD 5.2 Adult Silver Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["shrine", "bell", "candles", "backpack", "lantern", "staff", "firs"],
+        "gear": ["shrine", "bell", "candles", "backpack", "lantern", "staff", "firs", "ice axe"],
         "armor": "none",
         "features": ["head frill", "chin frill", "open mouth", "scales", "wings", "claws", "tail", "spines", "snow", "footprints"],
         "pose": "standing, one forefoot on a shrine"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["cold", "slashing"],
 #     "environment": ["mountain", "urban"],
 #     "features": ["chin frill", "claws", "footprints", "head frill", "open mouth", "scales", "snow", "spines", "tail", "wings"],
-#     "gear": ["backpack", "bell", "candles", "firs", "lantern", "shrine", "staff"],
+#     "gear": ["backpack", "bell", "candles", "firs", "ice axe", "lantern", "shrine", "staff"],
 #     "immunity": ["cold"],
 #     "pose": ["standing, one forefoot on a shrine"],
 #     "race": ["adult silver dragon"],

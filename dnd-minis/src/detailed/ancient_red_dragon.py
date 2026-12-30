@@ -10,7 +10,7 @@ figures use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon 
 upward.
 
 Base: a crust of lava cracked into plates; three streams run down the rock into pools; two heaps of coins with a
-crowned skull, a goblet, a helmet, a sword and a shield; slag boulders and flames.
+crowned skull, a goblet, a helmet, a sword and a shield; slag boulders, flames and a small burning vent.
 
 Engraved HP 507 (SRD 5.2 Ancient Red Dragon).
 
@@ -24,7 +24,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["volcanic plug", "coins", "crowned skull", "goblet", "helmet", "sword", "shield", "lance"],
+        "gear": ["volcanic plug", "coins", "crowned skull", "goblet", "helmet", "sword", "shield", "lance", "burning vent"],
         "armor": "none",
         "features": ["horn crown", "cheek horns", "head spikes", "open mouth", "scales", "wings", "claws", "tail", "spines", "torn wings", "lava", "flames"],
         "pose": "perched on a volcanic plug"}
@@ -50,7 +50,7 @@ def measure_height(m):
 #     "damage": ["fire", "slashing"],
 #     "environment": ["hills", "mountain"],
 #     "features": ["cheek horns", "claws", "flames", "head spikes", "horn crown", "lava", "open mouth", "scales", "spines", "tail", "torn wings", "wings"],
-#     "gear": ["coins", "crowned skull", "goblet", "helmet", "lance", "shield", "sword", "volcanic plug"],
+#     "gear": ["burning vent", "coins", "crowned skull", "goblet", "helmet", "lance", "shield", "sword", "volcanic plug"],
 #     "immunity": ["fire"],
 #     "pose": ["perched on a volcanic plug"],
 #     "race": ["ancient red dragon"],

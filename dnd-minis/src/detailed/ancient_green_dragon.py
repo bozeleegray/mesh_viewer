@@ -7,8 +7,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 (`kits::dragon_heads`, `kits::dragon`, `kits::true_dragon`). Gargantuan figures use the 50 mm base, as the Purple Worm
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
-Base: the trunk in deep bark with roots, lianas and shelf fungus, a hollow full of skulls at its front; a
-leaf-shaped shield, a crested helm, a ring of toadstools, broad-leaved plants and stones.
+Base: the trunk in deep bark with roots, lianas and shelf fungus, a hollow full of skulls at its front; a leaf-
+shaped shield, a crested helm, a quiver with arrows, a ring of toadstools, broad-leaved plants and stones.
 
 Engraved HP 402 (SRD 5.2 Ancient Green Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["tree trunk", "skulls", "leaf-shaped shield", "helm"],
+        "gear": ["tree trunk", "skulls", "leaf-shaped shield", "helm", "quiver"],
         "armor": "none",
         "features": ["horns", "open mouth", "scales", "wings", "claws", "tail", "spines", "torn wings", "arrows", "toadstools", "shelf fungus", "lianas", "broad leaves"],
         "pose": "perched on a broken tree trunk"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["poison", "slashing"],
 #     "environment": ["forest"],
 #     "features": ["arrows", "broad leaves", "claws", "horns", "lianas", "open mouth", "scales", "shelf fungus", "spines", "tail", "toadstools", "torn wings", "wings"],
-#     "gear": ["helm", "leaf-shaped shield", "skulls", "tree trunk"],
+#     "gear": ["helm", "leaf-shaped shield", "quiver", "skulls", "tree trunk"],
 #     "immunity": ["poison"],
 #     "pose": ["perched on a broken tree trunk"],
 #     "race": ["ancient green dragon"],

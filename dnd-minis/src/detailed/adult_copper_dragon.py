@@ -7,8 +7,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 (`kits::dragon_heads`, `kits::dragon`, `kits::true_dragon`). Huge figures use the 50 mm base, as the Purple Worm
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
-Base: rocky hilltop with a jester's lute and belled cap, a cairn, boulders with threads of copper in them and
-tufts of grass.
+Base: rocky hilltop with a jester's lute and belled cap, the coins thrown to him, a cairn, boulders with threads
+of copper in them and tufts of grass.
 
 Engraved HP 184 (SRD 5.2 Adult Copper Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["carved stone", "lute", "jester's cap", "cairn", "boulders"],
+        "gear": ["carved stone", "lute", "jester's cap", "cairn", "boulders", "coins"],
         "armor": "none",
         "features": ["segmented horns", "heavy brow", "open mouth", "scales", "wings", "claws", "tail", "spines", "spirals", "grass"],
         "pose": "standing, one forefoot on a carved stone"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["acid", "bludgeoning", "piercing", "slashing"],
 #     "environment": ["hills"],
 #     "features": ["claws", "grass", "heavy brow", "open mouth", "scales", "segmented horns", "spines", "spirals", "tail", "wings"],
-#     "gear": ["boulders", "cairn", "carved stone", "jester's cap", "lute"],
+#     "gear": ["boulders", "cairn", "carved stone", "coins", "jester's cap", "lute"],
 #     "immunity": ["acid"],
 #     "pose": ["standing, one forefoot on a carved stone"],
 #     "race": ["adult copper dragon"],

@@ -8,7 +8,7 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: forest floor with the stump, its growth rings, roots and shelf fungus, the woodcutter's empty boots, a skull
-under a root, broad-leaved plants, toadstools and stones.
+under a root, broad-leaved plants, toadstools, fallen leaves and stones.
 
 Engraved HP 207 (SRD 5.2 Adult Green Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["tree stump", "axe", "empty boots", "skull"],
+        "gear": ["tree stump", "axe", "empty boots", "skull", "fallen leaves"],
         "armor": "none",
         "features": ["horns", "open mouth", "scales", "wings", "claws", "tail", "spines", "toadstools", "shelf fungus", "broad leaves"],
         "pose": "standing, one forefoot on a tree stump"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["bludgeoning", "piercing", "poison", "slashing"],
 #     "environment": ["forest"],
 #     "features": ["broad leaves", "claws", "horns", "open mouth", "scales", "shelf fungus", "spines", "tail", "toadstools", "wings"],
-#     "gear": ["axe", "empty boots", "skull", "tree stump"],
+#     "gear": ["axe", "empty boots", "fallen leaves", "skull", "tree stump"],
 #     "immunity": ["poison"],
 #     "pose": ["standing, one forefoot on a tree stump"],
 #     "race": ["adult green dragon"],

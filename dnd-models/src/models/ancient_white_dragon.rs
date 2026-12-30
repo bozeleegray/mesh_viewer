@@ -2,7 +2,7 @@
 //! of glacier ice in a sea of floes; the bow of a longship is frozen into its foot, two harpoons are left in its hide.
 use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
-use crate::kits::bones::plain_skull;
+use crate::kits::bones::{plain_skull, sword};
 use crate::kits::dragon_heads::Color;
 use crate::kits::dragon_lairs::shaft;
 use crate::kits::dragon_peaks::{icicle, plates, round_shield};
@@ -105,6 +105,8 @@ fn floes(cfg: &Cfg) -> Vec<Op> {
     ] {
         o.extend(crystal_cluster(cfg, up(x, y, 0.4), lean, &mut rng, n, len, r));
     }
+    // a sword of the crew, upright in the ice
+    o.extend(sword(cfg, up(-3.4, -14.0, 0.0), v(-0.1, 0.12, 1.0), 4.6, 12.0));
     // heads of the crew, set out in the ice
     for (x, y, s, t) in [(2.2, -13.2, 0.66, 6.0), (5.4, -12.6, 0.62, 22.0), (8.4, -10.8, 0.6, 38.0)] {
         o.push(add(Ellipsoid(up(x, y + 0.2, 0.5), v(1.6, 1.4, 0.8), rot(0.0, 0.0, t)), 0.4));

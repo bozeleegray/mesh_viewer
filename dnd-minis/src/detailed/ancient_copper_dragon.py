@@ -8,7 +8,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: the crag in tilted beds of rock with veins and nuggets of copper; at its foot the timbered adit of a mine
-with rails and a cart full of ore, a heap of copper coins with ingots, a pickaxe in a boulder and scree.
+with rails and a cart full of ore, a heap of copper coins with ingots, a miner's lantern, a pickaxe in a boulder
+and scree.
 
 Engraved HP 367 (SRD 5.2 Ancient Copper Dragon).
 
@@ -22,7 +23,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["crag", "mine adit", "mine cart", "pickaxe", "coins", "ingots"],
+        "gear": ["crag", "mine adit", "mine cart", "pickaxe", "coins", "ingots", "lantern"],
         "armor": "none",
         "features": ["segmented horns", "heavy brow", "open mouth", "scales", "wings", "claws", "tail", "spines", "copper veins", "rails", "grass"],
         "pose": "perched on a crag"}
@@ -48,7 +49,7 @@ def measure_height(m):
 #     "damage": ["acid", "psychic", "slashing"],
 #     "environment": ["hills"],
 #     "features": ["claws", "copper veins", "grass", "heavy brow", "open mouth", "rails", "scales", "segmented horns", "spines", "tail", "wings"],
-#     "gear": ["coins", "crag", "ingots", "mine adit", "mine cart", "pickaxe"],
+#     "gear": ["coins", "crag", "ingots", "lantern", "mine adit", "mine cart", "pickaxe"],
 #     "immunity": ["acid"],
 #     "pose": ["perched on a crag"],
 #     "race": ["ancient copper dragon"],

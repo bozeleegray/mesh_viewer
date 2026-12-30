@@ -3,6 +3,7 @@
 use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::plain_skull;
+use crate::kits::common::leaf;
 use crate::kits::dragon_heads::Color;
 use crate::kits::foliage::bowed_leaf;
 use crate::kits::folk::{boulder, curve, hoop, shoe};
@@ -118,6 +119,11 @@ fn forest(cfg: &Cfg) -> Vec<Op> {
         o.extend(toadstool(cfg, x, y, h, tall, r, lean));
     }
     o.extend(plain_skull(cfg, up(-1.8, -17.8, 0.9), rot(-10.0, 8.0, -14.0), 0.62, None));
+    // fallen leaves
+    for (x, y, deg) in [(6.8, -11.2, 250.0f64), (2.8, -17.4, 190.0), (-11.8, -13.2, 130.0), (-13.4, -10.8, 20.0), (-9.4, 6.2, 310.0)] {
+        let (s, c) = deg.to_radians().sin_cos();
+        o.extend(leaf(cfg, up(x, y, 0.2), v(0.12 * c, -0.14, 1.0), v(c, s, 0.05), 1.15));
+    }
     let r = cfg.r_haft(0.42);
     o.push(add(curve(&[up(-4.4, -18.0, 0.0), up(-3.0, -17.8, 1.2), up(-1.8, -17.3, 2.2), up(-0.6, -17.2, 1.2), up(0.6, -18.2, 0.0)], &[r]), 0.1));
     for (i, (x, y, r)) in [(-16.0, -2.6, 1.4), (-3.4, 16.4, 1.5), (12.6, 0.6, 1.4)].into_iter().enumerate() {

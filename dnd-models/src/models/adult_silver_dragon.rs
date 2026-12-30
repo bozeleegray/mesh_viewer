@@ -8,7 +8,7 @@ use crate::kits::dragon_peaks::{fir, footprints, snow};
 use crate::kits::folk::{boulder, curve, hoop};
 use crate::kits::great_dragon::{adult_pose, build as dragon, up, ADULT};
 use crate::kits::litter::lantern;
-use crate::kits::place::{Disc, Local};
+use crate::kits::place::{frame, Disc, Local};
 use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Op, Sphere};
 use crate::{Built, Cfg, Result};
 
@@ -68,6 +68,17 @@ fn traveler(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
+/// Ice axe standing in the snow by its spike, beside the end of the footprints.
+fn ice_axe(cfg: &Cfg) -> Vec<Op> {
+    let (a, b) = (up(1.2, -14.8, 0.0), up(0.2, -14.2, 8.0));
+    let f = Local::new(b, frame(b - a, UP), 1.0);
+    vec![
+        add(rod(a, b, cfg.r_haft(0.45)), 0.1),
+        add(f.tube(&[[0.0, 2.6, -0.8], [0.0, 1.4, 0.1], [0.0, 0.0, 0.2]], &[cfg.r_feature(0.32), 0.46, 0.55]), 0.08),
+        add(f.cuboid([0.0, -1.2, 0.1], [0.85, 1.0, cfg.pick(0.36, 0.45)], 0.12), 0.1),
+    ]
+}
+
 fn pass(cfg: &Cfg) -> Vec<Op> {
     let mut o = vec![snow(ADULT, 10421)];
     for (i, (x, y, h)) in [(-13.4, 7.2, 12.4), (-15.8, 1.6, 8.6), (-9.4, 13.8, 9.4)].into_iter().enumerate() {
@@ -85,6 +96,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut scene = pass(cfg);
     scene.extend(shrine(cfg));
     scene.extend(traveler(cfg));
+    scene.extend(ice_axe(cfg));
     let mut pose = adult_pose();
     pose.head.1 = [30.0, 16.0];
     pose.head.2 = 14.0;

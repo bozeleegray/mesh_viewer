@@ -8,7 +8,7 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: flagstones with blocks of the broken wall, three charred roof beams with flames, a heap of coins with a
-crown, a goblet and a guard's sword standing in it, a helmet, a cleft shield and a broken spear.
+crown, a goblet and a guard's sword standing in it, a helmet, a cleft shield, a skull and a broken spear.
 
 Engraved HP 256 (SRD 5.2 Adult Red Dragon).
 
@@ -22,7 +22,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["merlon", "burning beams", "coins", "crown", "goblet", "sword", "helmet", "shield"],
+        "gear": ["merlon", "burning beams", "coins", "crown", "goblet", "sword", "helmet", "shield", "skull"],
         "armor": "none",
         "features": ["horn crown", "cheek horns", "head spikes", "open mouth", "scales", "wings", "claws", "tail", "spines", "flames"],
         "pose": "standing, one forefoot on a merlon"}
@@ -48,7 +48,7 @@ def measure_height(m):
 #     "damage": ["bludgeoning", "fire", "piercing", "slashing"],
 #     "environment": ["hills", "mountain"],
 #     "features": ["cheek horns", "claws", "flames", "head spikes", "horn crown", "open mouth", "scales", "spines", "tail", "wings"],
-#     "gear": ["burning beams", "coins", "crown", "goblet", "helmet", "merlon", "shield", "sword"],
+#     "gear": ["burning beams", "coins", "crown", "goblet", "helmet", "merlon", "shield", "skull", "sword"],
 #     "immunity": ["fire"],
 #     "pose": ["standing, one forefoot on a merlon"],
 #     "race": ["adult red dragon"],
