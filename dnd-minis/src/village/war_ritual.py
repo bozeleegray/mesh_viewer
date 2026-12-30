@@ -4,8 +4,8 @@
                    and a crown of blades, an altar with a blood channel, a ring of captured banners and weapons, and two
                    braziers made from skulls.
 `war_shaman_hut` - Bone Shaman's Hut (#205, 2x2): a round hut of hides over ribs, with a cauldron, shelves of potion gourds,
-                   charms, hanging skulls, and a ritual circle painted at the door. Pieces: `base`, and `roof`, hides on ribs
-                   that cross over a smoke hole.
+                   charms, hanging skulls, and a ritual circle painted at the door, in which a ram stands instead of a
+                   demon. Pieces: `base`, and `roof`, hides on ribs that cross over a smoke hole.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel
@@ -16,6 +16,11 @@ def war_shrine():
 
 
 def shaman_hut():
+    """Bone Shaman's Hut (2x2): a round hut of stitched hides over the ribs of a giant beast, its door between two crossed
+    tusks. The shaman wanted to call up a horned demon. What stands in the ritual circle has horns, but it is a ram, and it
+    eats one of the candles. The shaman kneels before it with its arms thrown up; the apprentice looks for the mistake in a
+    spellbook that it holds upside down. The demon did come: with the roof off, an imp sits on the drum beside the cauldron
+    and eats the stew. FDM builds have thicker fingers, horns and wings. Pieces: base, roof (lifts off)."""
     return rustmodel.pieces("war_shaman_hut")
 
 
