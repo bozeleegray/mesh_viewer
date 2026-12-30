@@ -1,8 +1,14 @@
 # mesh_viewer: STL / 3MF viewer with transparency, a model library and a D&D catalog
 
+## Install
+
+The setup wizard installs what is missing, builds the program and puts it in the applications or Start menu:
+`installer/install.sh` on macOS and Linux, `installer\install.cmd` on Windows. `installer/README.md` lists what the
+computer needs, the options, and how to update and remove it.
+
 ## Build and run
 
-Requires Rust 1.85 or newer (https://rustup.rs), git, cmake, a C++ compiler (for the Manifold library) and an OpenGL 3.3
+Requires Rust 1.88 or newer (https://rustup.rs), git, cmake, a C++ compiler (for the Manifold library) and an OpenGL 3.3
 capable graphics driver.
 
     cd mesh_viewer
@@ -294,6 +300,7 @@ a preview. The file stays below GitHub's 100 MB limit for one file: about 16 MB 
     tools/import_dnd.sh  rebuilds dnd/catalog.sqlite from dnd-minis/ and dnd-maps/
     tools/make_icon.py   draws assets/icon.png, .ico and .icns; build.rs puts the .ico into the Windows .exe
     tools/make_macos_app.sh  builds Mesh Viewer.app
+    installer/           setup wizard for macOS, Linux and Windows, and its tests
     dnd-models/          figures and buildings modeled in Rust, how to add and port them
     dnd-minis/           Python sources and previews of the figures, heroes, buildings and props; stl-export
     dnd-maps/            Python sources and previews of the battle maps
