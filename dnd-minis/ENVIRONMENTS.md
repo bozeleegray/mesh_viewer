@@ -397,6 +397,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blue Dragon Wyrmling | `blue_dragon_wyrmling` | monster | M | srd |
 | Brass Dragon Wyrmling | `brass_dragon_wyrmling` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -875,6 +876,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barghest | `barghest` | monster | L | repo |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
@@ -2342,6 +2344,7 @@ Figures tagged `any` are listed once, at the end.
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Bat | `bat` | monster | S | assigned |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
