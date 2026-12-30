@@ -828,6 +828,11 @@ from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
+# Island Fortress (#1540), batch 1: Round Bastion (#1543)
+from village.isle_walls import ISLE_WALLS  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_WALLS))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
