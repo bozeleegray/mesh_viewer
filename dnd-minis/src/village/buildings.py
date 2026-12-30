@@ -944,10 +944,22 @@ from village.isle_harbor import ISLE_HARBOR  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_HARBOR))
 
-# Island Fortress (#1540), batch 4: Garrison Barracks (#1550), Armory (#1551)
+# Island Fortress (#1540), batch 4: Garrison Barracks (#1550), Armory (#1551), Mess Hall and Kitchen (#1552)
 from village.isle_garrison import ISLE_GARRISON  # noqa: E402
+from village.isle_mess import ISLE_MESS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_GARRISON))
+BUILDINGS.update(filled(ISLE_MESS))
+
+# Island Fortress (#1540), batch 5: Ballista Tower (#1553), Signal Tower (#1554), Causeway Drawbridge (#1555)
+from village.isle_defense import ISLE_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_DEFENSE))
+
+# Island Fortress (#1540), batch 6: Rain Cistern (#1556)
+from village.isle_stores import ISLE_STORES  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_STORES))
 
 # Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
 from village.reef_homes import REEF_HOMES  # noqa: E402
