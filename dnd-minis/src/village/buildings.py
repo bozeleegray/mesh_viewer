@@ -838,6 +838,11 @@ from village.river_crossing import RIVER_CROSSING  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_CROSSING))
 
+# River Trading Post (#1518), batch 4: Auction Yard (#1529)
+from village.river_trade import RIVER_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_TRADE))
+
 # Ethereal Mist Village (#1496), batch 7: Drifting Isle (#1516), Phase-Spider Ruin (#1517)
 from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 

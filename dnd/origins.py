@@ -149,6 +149,17 @@ ORIGINS = {
     "Ninki Nanka": ("african", "ninki_nanka"),            # Mandinka
     "Nandi bear": ("african", "nandi_bear"),              # Nandi
     "Mokele-mbembe": ("african", "mokele_mbembe"),        # Congo Basin
+    # Read through a search of en.wikipedia.org on 2026-12-30 (#2582, #174)
+    "Hoop snake": ("american, australian", "hoop_snake"),
+    "Hodag": ("american", "hodag"),
+    "Squonk": ("american", "squonk"),
+    "Jackalope": ("american", "jackalope"),
+    "Hidebehind": ("american", "hidebehind"),
+    "Splintercat": ("american", "splintercat"),
+    "Axehandle hound": ("american", "axehandle_hound"),
+    "Fur-bearing trout": ("american", "fur_bearing_trout"),
+    "Queensland tiger": ("australian", "queensland_tiger"),
+    "Mothman": ("american", "mothman"),                   # Point Pleasant, West Virginia
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),
