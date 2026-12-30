@@ -636,6 +636,7 @@ Figures tagged `any` are listed once, at the end.
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
+| Bonnacon | `bonnacon` | monster | L | assigned |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -876,6 +877,7 @@ Figures tagged `any` are listed once, at the end.
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
+| Bonnacon | `bonnacon` | monster | L | assigned |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -1069,6 +1071,7 @@ Figures tagged `any` are listed once, at the end.
 | Basilisk | `basilisk` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
+| Bonnacon | `bonnacon` | monster | L | assigned |
 | Brazen Gorgon | `brazen_gorgon` | monster | L | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Brownie | `brownie` | monster | S | repo |
