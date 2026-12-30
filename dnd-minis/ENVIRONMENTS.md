@@ -288,6 +288,7 @@ Figures tagged `any` are listed once, at the end.
 | Ancient Blue Dragon | `ancient_blue_dragon` | monster | L | srd |
 | Ancient Bronze Dragon | `ancient_bronze_dragon` | monster | L | srd |
 | Archelon | `archelon` | monster | L | repo |
+| Aspidochelone | `aspidochelone` | monster | L | assigned |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Balor | `balor` | monster | L | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -2653,6 +2654,7 @@ Figures tagged `any` are listed once, at the end.
 | Akashita | `akashita` | monster | M | repo |
 | Amabie | `amabie` | monster | M | repo |
 | Archelon | `archelon` | monster | L | repo |
+| Aspidochelone | `aspidochelone` | monster | L | assigned |
 | Azukiarai | `azukiarai` | monster | S | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Bakunawa | `bakunawa` | monster | L | repo |
