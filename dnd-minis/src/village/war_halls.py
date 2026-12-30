@@ -21,9 +21,9 @@ def chief_hall():
 
 def orc_longhut():
     """Orc Longhut (3x2): the hut of a clan with a door 36 mm high, three sleeping places, a weapon rack, a hearth and
-    stores. Beside the right wall the fiercest warrior of the clan has fled onto a cask from a mouse. It stands on one leg,
-    hands on its cheeks, and screams; the mouse holds up a piece of cheese. The axe lies where the orc dropped it, and the
-    cat sleeps on a sack. FDM builds have thicker fingers, tusks and limbs. Pieces: base, roof (lifts off)."""
+    stores. The fiercest warrior of the clan has fled onto the roof from a mouse, which was faster. It stands on the ridge on
+    one leg, hands on its cheeks, and screams; the mouse holds up a piece of cheese. The dropped axe sticks in the hides,
+    and the cat sleeps at the other end of the ridge. FDM builds have thicker fingers, tusks and limbs. Pieces: base, roof (lifts off)."""
     return rustmodel.pieces("war_orc_longhut")
 
 

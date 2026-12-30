@@ -2,9 +2,9 @@
 //! door 36 mm high in front. Pieces: `base`, with the walls, a hearth with a pot on a tripod, three sleeping places, a weapon
 //! rack, stores and trophy poles at the door; `roof`, a heavy cover of stitched hides with a smoke hole, which lifts off.
 //!
-//! Detail pass (#2645): beside the right wall the fiercest warrior of the clan has fled onto a cask from a mouse. It stands
-//! on one leg with its hands on its cheeks; the mouse shows it a piece of cheese. The axe lies where the orc dropped it, and
-//! the cat sleeps through it all on a sack.
+//! Detail pass (#2645): the fiercest warrior of the clan has fled onto the roof from a mouse, which was faster. The orc stands
+//! on the ridge on one leg with its hands on its cheeks; the mouse shows it a piece of cheese. The dropped axe sticks in the
+//! hides, and the cat sleeps through it all at the other end of the ridge.
 //!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{rot, v};
@@ -36,12 +36,10 @@ const Z: f64 = PH - 0.3;
 /// Center and width of the door.
 const DOOR: [f64; 2] = [-8.0, 20.0];
 const HEARTH: [f64; 2] = [12.0, -4.6];
-/// Beside the right wall: the cask with its radius and the height of its top, the mouse, the middle of the sack.
-const CASK: [f64; 2] = [39.9, -7.0];
-const CASK_R: f64 = 3.1;
-const CASK_TOP: f64 = DEEP + 7.4;
-const MOUSE: [f64; 2] = [38.2, -14.2];
-const SACK: [f64; 2] = [40.3, 5.5];
+/// Places along the ridge, between the ropes round its log. The log is 1.9 to 2 mm thick there.
+const ORC: f64 = 5.5;
+const MOUSE: f64 = 15.4;
+const CAT: f64 = -17.6;
 
 const ROOF: Roof = Roof { hw: D, hl: W, z1: ZW, t: T, over: 2.2 };
 
@@ -82,7 +80,6 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(put(&weapon_rack(cfg, 16.0, rng), W - T - 0.7, 1.0, Z, -90.0));
     parts.extend(stores(cfg, rng));
     parts.extend(yard(cfg, rng));
-    parts.extend(scare(cfg));
     &union(&parts) ^ &bx(-CX, CX, -CY, CY, 0.0, 90.0)
 }
 
@@ -238,6 +235,7 @@ fn roof(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         let x = q * (W - 5.0);
         out.push(tusk(cfg, &[v(x, 0.0, z + 1.0), v(x + q * 0.6, 0.0, z + 3.4), v(x + q * 2.4, 0.0, z + 5.6)], 0.9));
     }
+    out.extend(scare(cfg));
     &union(&out) ^ &bx(-CX, CX, -CY, CY, ZW - 3.4, 120.0)
 }
 
@@ -248,31 +246,26 @@ fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
     solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
 }
 
-/// The orc on its cask, the mouse before it, the dropped axe, and the cat on its sack.
+/// On the ridge the orc, the mouse in front of it and the cat behind it; on the front slope the dropped axe.
 fn scare(cfg: &Cfg) -> Vec<Manifold> {
-    let axe = axe(cfg, 13.0).rotate(-90.0, 0.0, 0.0);
     vec![
-        cask(cfg),
         sculpted(cfg, &scared_orc(cfg)),
         sculpted(cfg, &mouse(cfg)),
-        // flat in the mud, its edge away from the wall
-        put(&axe, 38.6, -28.0, PH + 0.2, -12.0),
-        sack(cfg, SACK[0], SACK[1], PH - 0.4, 90.0, 1.5),
         sculpted(cfg, &cat(cfg)),
+        ROOF.on_slope(&dropped_axe(cfg), false),
     ]
 }
 
-/// The cask, its head filled up to the rim so that there is something to stand on.
-fn cask(cfg: &Cfg) -> Manifold {
-    let [x, y] = CASK;
-    let lid = cyl(x, y, CASK_TOP - 1.6, 0.8 * CASK_R, 1.6, cfg.seg(40));
-    &barrel(cfg, x, y, DEEP, CASK_R, CASK_TOP - DEEP) + &lid
+/// The axe in the frame of a slope, its edge through the hides into the boards, the haft in the air toward the orc.
+fn dropped_axe(cfg: &Cfg) -> Manifold {
+    let l = 13.0;
+    axe(cfg, l).translate(-3.2, 0.0, 2.6 - l).rotate(0.0, 115.0, 0.0).translate(16.5, 14.0, 1.2)
 }
 
 /// Orc warrior, 23 mm high, on its right leg, the left knee drawn up, both hands on its cheeks: it stares down at the mouse
-/// and screams. The origin is under the sole.
+/// and screams. Half turned to the front; the origin is under the sole.
 fn scared_orc(cfg: &Cfg) -> Vec<Op> {
-    let k = Local::new(v(CASK[0], CASK[1], CASK_TOP - 0.15), rot(0.0, 0.0, 0.0), 1.0);
+    let k = Local::new(v(ORC, 0.0, ROOF.ridge() + 1.6), rot(0.0, 0.0, 65.0), 1.0);
     let finger = cfg.r_feature(0.38);
     let mut o = vec![
         // hips, belly, chest
@@ -322,7 +315,7 @@ fn scared_orc(cfg: &Cfg) -> Vec<Op> {
     o.push(add(k.ell_r([-3.2, 0.3, 16.8], [1.5, 1.6, 1.05], rot(0.0, -24.0, 0.0)), 0.05));
     o.push(add(k.cone([-3.4, 0.4, 17.6], [-3.9, 0.5, 19.2], 0.6, cfg.tip(0.2)), 0.05));
 
-    let h = Local::new(k.p(0.0, -1.3, 19.9), rot(20.0, 0.0, 0.0), 1.0);
+    let h = Local::new(k.p(0.0, -1.3, 19.9), k.r * rot(20.0, 0.0, 0.0), 1.0);
     o.extend([
         add(h.ell([0.0, 0.0, 0.2], [1.75, 1.85, 1.85]), 0.3),
         add(h.ell([0.0, -0.75, -1.35], [1.45, 1.35, 1.1]), 0.3),
@@ -348,19 +341,18 @@ fn scared_orc(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
-/// The mouse, 7 mm high with its cheese, on a clod: it looks up at the orc and holds the cheese over its head.
+/// The mouse, 7 mm high with its cheese: it looks up at the orc and holds the cheese over its head.
 fn mouse(cfg: &Cfg) -> Vec<Op> {
-    let k = Local::new(v(MOUSE[0], MOUSE[1], PH), rot(0.0, 0.0, 160.0), 1.0);
+    let k = Local::new(v(MOUSE, 0.0, ROOF.ridge() + 1.6), rot(0.0, 0.0, -78.0), 1.0);
     let h = Local::new(k.p(0.0, -0.25, 3.9), k.r * rot(-20.0, 0.0, 0.0), 1.0);
     let limb = cfg.r_haft(0.45);
     let mut o = vec![
-        add(k.ell([0.0, 0.0, -0.2], [2.1, 1.9, 0.65]), 0.0),
-        add(k.ell([0.0, 0.2, 1.7], [1.5, 1.4, 1.75]), 0.1),
+        add(k.ell([0.0, 0.2, 1.7], [1.5, 1.4, 1.75]), 0.0),
         add(h.ell([0.0, 0.0, 0.0], [1.15, 1.15, 1.05]), 0.2),
         add(h.cone([0.0, -0.7, -0.2], [0.0, -1.65, -0.35], 0.68, cfg.pick(0.38, 0.5)), 0.2),
         add(h.sphere([0.0, -1.95, -0.3], cfg.pick(0.3, 0.45)), 0.04),
-        // tail, round one side on the clod
-        add(k.vine(&[[0.0, 1.4, 0.6], [1.2, 1.7, 0.4], [1.9, 0.8, 0.35], [2.0, -0.3, 0.3]], &[limb]), 0.1),
+        // tail along the log
+        add(k.vine(&[[0.0, 1.2, 0.6], [-0.2, 2.4, 0.35], [0.3, 3.6, 0.3], [0.1, 4.8, 0.35]], &[limb]), 0.1),
     ];
     for s in [-1.0, 1.0] {
         o.push(add(h.ell([1.25 * s, 0.4, 0.95], [0.95, cfg.pick(0.42, 0.56), 0.95]), 0.12));
@@ -377,10 +369,9 @@ fn mouse(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
-/// The cat, curled up on the sack with its chin on its tail, the face away from the wall.
+/// The cat, curled up on the ridge with its chin on its tail, the face to the front.
 fn cat(cfg: &Cfg) -> Vec<Op> {
-    // the sack is 3.2 mm high above PH - 0.4
-    let k = Local::new(v(SACK[0], SACK[1] - 0.6, PH + 2.45), rot(0.0, 0.0, 90.0), 1.0);
+    let k = Local::new(v(CAT, 0.0, ROOF.ridge() + 1.75), rot(0.0, 0.0, 0.0), 1.0);
     let h = Local::new(k.p(-1.1, -1.35, 1.15), k.r * rot(12.0, 0.0, 18.0), 1.0);
     let tail = [[1.9, 0.8, 0.7], [2.2, -0.5, 0.6], [1.2, -1.7, 0.55], [-0.3, -2.05, 0.5]];
     let mut o = vec![
@@ -402,23 +393,23 @@ fn cat(cfg: &Cfg) -> Vec<Op> {
 mod tests {
     use super::*;
 
-    /// Orc and cask, mouse, cat and sack are one body each, keep clear of the wall and of each other, and stay on the plate.
+    /// Orc, mouse and cat are one body each, sit on the ridge log and keep clear of each other; the axe does not come through
+    /// the roof.
     #[test]
     fn scare_holds_together() {
         for fdm in [false, true] {
             let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
-            let orc = &sculpted(cfg, &scared_orc(cfg)) + &cask(cfg);
+            let orc = sculpted(cfg, &scared_orc(cfg));
             let mouse = sculpted(cfg, &mouse(cfg));
-            let cat = &sculpted(cfg, &cat(cfg)) + &sack(cfg, SACK[0], SACK[1], PH - 0.4, 90.0, 1.5);
-            // planks, rails and the frame of the slit stand out by up to 2.1 mm
-            let wall = bx(0.0, W + 2.1, -D, D, 0.0, ZW);
+            let cat = sculpted(cfg, &cat(cfg));
+            let ridge = union(&ROOF.ridge_log(cfg, &mut Rng::new(191), 8.6));
             for (name, m) in [("orc", &orc), ("mouse", &mouse), ("cat", &cat)] {
                 m.status().unwrap();
                 assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
-                assert!((m ^ &wall).volume() < 1e-6, "{name} in the wall, fdm {fdm}");
-                assert!(m.bounding_box().unwrap().max()[0] < CX, "{name} over the edge, fdm {fdm}");
+                assert!((m ^ &ridge).volume() > 0.5, "{name} hardly touches the ridge, fdm {fdm}");
             }
             assert!((&orc ^ &mouse).volume() + (&orc ^ &cat).volume() < 1e-6, "fdm {fdm}");
+            assert!(dropped_axe(cfg).bounding_box().unwrap().min()[2] > 0.0, "fdm {fdm}");
         }
     }
 }
