@@ -442,6 +442,82 @@ pub fn ballista(cfg: &Cfg) -> Manifold {
     union(&out)
 }
 
+/// Portcullis in the plane y = 0, `half` wide to either side and h high from z = 0, t thick: pointed bars, cross bars, a stile at
+/// each side that runs in the slot of the wall, and a beam at the top with two rings to lift it by (2.6 mm above h).
+pub fn portcullis(cfg: &Cfg, half: f64, h: f64, t: f64) -> Manifold {
+    let (w, y) = (cfg.pick(0.65, 0.75), 0.5 * t);
+    let mut out = vec![bx(-half, half, -y, y, h - 3.0, h)];
+    out.extend([-1.0, 1.0].map(|s| bx((s * half).min(s * (half - 2.0)), (s * half).max(s * (half - 2.0)), -y, y, 0.0, h)));
+    let n = (2.0 * (half - 2.0) / 3.6).round() as usize;
+    for i in 1..n {
+        let x = -(half - 1.0) + 2.0 * (half - 1.0) * i as f64 / n as f64;
+        out.push(bx(x - w, x + w, -y, y, 2.0, h - 1.0));
+        out.push(hull(&[bx(x - w, x + w, -y, y, 2.0, 2.1), bx(x - 0.3, x + 0.3, -0.3, 0.3, 0.2, 0.3)]));
+    }
+    let rows = ((h - 6.0) / 5.4).round() as usize;
+    out.extend((0..rows).map(|k| 3.4 + (h - 6.4) * k as f64 / rows as f64).map(|z| bx(1.0 - half, half - 1.0, 0.25 - y, y - 0.25, z, z + 2.0 * w)));
+    let ring = torus(1.4, cfg.pick(0.5, 0.65), 12, cfg.seg(32)).rotate(90.0, 0.0, 0.0);
+    out.extend([-0.5, 0.5].map(|q| ring.translate(q * half, 0.0, h + 0.7)));
+    union(&out)
+}
+
+/// Windlass on a floor at the origin, its axle along X: two trestles, a drum wound with chain, a wheel of four handles at +X. Within
+/// 5.3 mm in x, 2.7 in y and 7.6 in height.
+pub fn windlass(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(28);
+    let z = 4.7;
+    let mut out = vec![cyl_x(0.0, z, 1.3, -3.4, 3.4, s), cyl_x(0.0, z, 0.7, -3.8, 5.0, s)];
+    for x in [-3.0, 3.0] {
+        out.push(hull(&[bx(x - 0.6, x + 0.6, -2.4, 2.4, 0.0, 0.7), cyl_x(0.0, z, 1.7, x - 0.6, x + 0.6, s)]));
+    }
+    let r = cfg.pick(0.45, 0.6);
+    out.extend([-1.5, -0.5, 0.5, 1.5].map(|x| torus(1.55, r, 12, s).rotate(0.0, 90.0, 0.0).translate(x, 0.0, z)));
+    for a in [40.0, 130.0f64] {
+        let d = v(0.0, a.to_radians().cos(), a.to_radians().sin()) * 2.1;
+        out.push(rod(v(4.7, 0.0, z) - d, v(4.7, 0.0, z) + d, cfg.r_haft(0.5), 16));
+    }
+    union(&out)
+}
+
+/// Octopus on a flat face, its eyes at the place u and the height z: it has taken a sword from a guard and holds it up beside its
+/// head. It covers 8.5 mm to either side, 11 below and 13 above, and stands 3 mm out.
+pub fn octopus(cfg: &Cfg, on: &dyn Fn(f64, f64) -> (V3, V3), u: f64, z: f64) -> Manifold {
+    let (c, n) = on(u, z);
+    let k = Local::new(c, crate::geom::basis(n, UP), 1.0);
+    let tip = cfg.pick(0.45, 0.55);
+    let mut o = vec![
+        add(k.ell([0.0, 2.6, 0.9], [2.0, 2.9, 1.7]), 0.0),
+        add(k.sphere([0.0, -0.4, 0.9], 1.6), 0.5),
+    ];
+    let mut arm = |pts: &[[f64; 2]]| {
+        let line: Vec<[f64; 3]> = pts.iter().map(|p| [p[0], p[1], 0.3]).collect();
+        o.push(add(k.vine(&line, &[1.05, 0.9, 0.75, 0.6, tip]), 0.25));
+    };
+    // the arm with the sword, and the seven others
+    arm(&[[1.0, -0.6], [3.6, -1.4], [5.4, 0.4], [5.9, 2.2], [7.2, 2.4]]);
+    arm(&[[-1.0, -0.8], [-3.6, -1.6], [-6.0, -0.4], [-7.0, 1.6], [-5.8, 2.6]]);
+    for s in [-1.0, 1.0] {
+        arm(&[[0.9 * s, -1.4], [3.0 * s, -4.0], [5.4 * s, -5.0], [7.4 * s, -4.2], [7.4 * s, -2.8]]);
+        arm(&[[0.6 * s, -1.7], [1.9 * s, -5.2], [3.6 * s, -7.8], [5.6 * s, -8.0], [6.0 * s, -6.7]]);
+        arm(&[[0.3 * s, -1.8], [0.6 * s, -5.0], [1.0 * s, -8.2], [2.2 * s, -10.2], [3.4 * s, -9.8]]);
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(k.sphere([0.95 * s, 0.2, 2.1], 0.6), 0.1));
+        if !cfg.fdm {
+            // the pupils are level slits
+            o.push(sub(k.cone([0.7 * s, 0.2, 2.8], [1.2 * s, 0.2, 2.8], 0.16, 0.16), 0.03));
+        }
+    }
+    let flat = cfg.pick(0.4, 0.55);
+    o.extend([
+        add(k.cuboid([6.2, 8.4, 0.5], [0.75, 4.2, flat], 0.1), 0.0),
+        add(k.cuboid([6.2, 4.2, 0.5], [1.7, 0.45, 0.6], 0.1), 0.05),
+        add(k.cone([6.2, 0.9, 0.5], [6.2, 4.2, 0.5], 0.5, 0.5), 0.05),
+        add(k.sphere([6.2, 0.7, 0.5], 0.8), 0.05),
+    ]);
+    solid(Field::from_ops(&o, cfg.vox(0.1), 0.6))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -468,6 +544,17 @@ mod tests {
             for (name, m) in [("ballista", ballista(cfg)), ("spout", beast_spout(cfg)), ("ring", ring), ("chain", links)] {
                 assert_eq!(bodies(&m), 1, "{name}, fdm {}", cfg.fdm);
             }
+            for (name, m, x, y, z) in [
+                ("portcullis", portcullis(cfg, 10.25, 45.0, 2.2), 10.26, 1.11, 47.8),
+                ("windlass", windlass(cfg), 5.3, 2.7, 7.6),
+                ("octopus", octopus(cfg, &front, 0.0, 20.0), 8.7, 3.86, 33.2),
+            ] {
+                assert_eq!(bodies(&m), 1, "{name}, fdm {}", cfg.fdm);
+                let b = bounds(&m);
+                assert!(b[0] > -x && b[3] < x && b[1] > -y && b[5] < z, "{name}, fdm {}: {b:.2?}", cfg.fdm);
+            }
+            // it stays within the outer edge of the wall
+            assert!(bounds(&octopus(cfg, &front, 0.0, 20.0))[1] > 0.0);
             let b = bounds(&ballista(cfg));
             assert!(b[0] > -10.6 && b[3] < 10.6 && b[1] > -14.3 && b[4] < 12.6 && b[2] > -3.7, "{b:?}");
             let b = bounds(&beast_spout(cfg));
