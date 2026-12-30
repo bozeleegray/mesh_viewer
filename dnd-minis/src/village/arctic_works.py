@@ -21,7 +21,12 @@ Sauna Hut, built on the shared kit (dnd-models/src/kits/arctic_*.rs).
                     plank floor, a door with a timber frame and a plank leaf standing open inward,
                     a vent in the right end wall; inside, a two-tier plank bench with a birch whisk,
                     a fieldstone stove with a fire mouth, logs and a heap of sauna stones, and a
-                    water bucket with a ladle. The snow-covered plank gable roof with a smoke vent
+                    water bucket. A snowman leans back on the lower bench in a felt hat and melts:
+                    an eye and a button have slid, the carrot droops, meltwater runs down the bench
+                    into a puddle (#2544). Two hares want the carrot: one, on a log, empties the
+                    ladle over the stones, the other waits below with a napkin round its neck. A
+                    leveret lies on a towel with a cloth over its eyes; the snowman's top hat and
+                    scarf are beside it. The snow-covered plank gable roof with a smoke vent
                     lifts off a locating lip. Pieces: base, roof.
 
 Units mm, Z up, front = -Y."""
