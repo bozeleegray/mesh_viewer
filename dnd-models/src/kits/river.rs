@@ -2,16 +2,18 @@
 //!
 //! What the pieces of the set share: the river runs along +X on every plate with its surface at `WATER`; decks lie at `DECK`,
 //! the height of the Stone Quay and the Wooden Dock; the front of a wharf stands `FRONT` before the middle of its square.
-use crate::geom::{M3, V3, linspace, v};
+use crate::geom::{M3, V3, linspace, rot, v};
 use crate::kits::coast::{sack, stone};
+use crate::kits::place::Local;
 use crate::kits::swamp::{barrel, cabinet, crate_box};
 use crate::kits::village::{
-    G, Opening, T, bounds, bx, cone, cyl, cyl_x, cyl_y, diff, face_ops, hull, hull_points, jar, on_face, prism, prism_on, relief_slab,
-    rod, section, sphere, union,
+    G, Opening, T, bounds, bx, chain, cone, cyl, cyl_x, cyl_y, diff, face_ops, hull, hull_points, jar, on_face, prism, prism_on, relief_slab,
+    rod, section, solid, sphere, union,
 };
 use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell};
 use crate::noise::Noise2;
 use crate::rng::Rng;
+use crate::sdf::{Field, add};
 use crate::{Cfg, Manifold};
 
 /// Water surface, as in the swamp and on the coast.
@@ -580,6 +582,107 @@ pub fn capstan(cfg: &Cfg, reach: f64) -> Manifold {
     union(&parts)
 }
 
+/// Trodden ground over [x0, x1, y0, y1], solid from z = 0 to about `z` and level along all four sides; wheel ruts run along Y at
+/// the `ruts` (x).
+pub fn trodden(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], z: f64, ruts: &[f64], seed: u64) -> Manifold {
+    let (lumps, grit) = (Noise2::new(4.0, seed), Noise2::new(1.5, seed + 1));
+    let step = cfg.vox(0.35);
+    let grid = |a: f64, b: f64| linspace(a, b, ((b - a) / step).ceil() as usize + 1).collect::<Vec<f64>>();
+    relief_slab(&grid(x0, x1), &grid(y0, y1), 0.0, |x, y| {
+        let edge = ((x - x0).min(x1 - x).min(y - y0).min(y1 - y) / 1.6).clamp(0.0, 1.0);
+        let rough = 0.3 * lumps.at(x + 80.0, y + 80.0) + cfg.pick(0.12, 0.0) * grit.at(x + 80.0, y + 80.0);
+        let rut: f64 = ruts.iter().map(|r| bump((x - r - 0.3 * (0.3 * y).sin()) / 0.9)).sum();
+        z + (rough.clamp(-0.35, 0.35) - 0.55 * rut) * edge
+    })
+}
+
+/// Fence of withies woven round stakes, from a to b (x, y), z0 to z1; the stakes stand up to 2 mm higher.
+pub fn woven_fence(cfg: &Cfg, a: [f64; 2], b: [f64; 2], z0: f64, z1: f64, rng: &mut Rng) -> Manifold {
+    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+    let l = dx.hypot(dy);
+    let r = cfg.pick(0.65, 0.75);
+    let bays = (l / 3.0).round().max(2.0) as usize;
+    let wide = l / bays as f64;
+    let mut parts: Vec<Manifold> = (0..=bays)
+        .map(|i| cyl(i as f64 * wide, 0.0, z0, cfg.pick(0.75, 0.85), z1 - z0 + rng.uniform(0.6, 2.0), cfg.seg(16)))
+        .collect();
+    let rows = ((z1 - z0 - r) / (1.7 * r)) as usize;
+    for k in 0..rows {
+        let z = z0 + r + k as f64 * 1.7 * r + rng.uniform(-0.08, 0.08);
+        let side = if k % 2 == 0 { 0.55 } else { -0.55 };
+        let line: Vec<V3> = (0..=4 * bays)
+            .map(|j| v(j as f64 * wide / 4.0, side * (std::f64::consts::PI * j as f64 / 4.0).cos(), z))
+            .collect();
+        parts.push(chain(&line, &[r], 12));
+    }
+    union(&parts).rotate(0.0, 0.0, dy.atan2(dx).to_degrees()).translate(a[0], a[1], 0.0)
+}
+
+/// Heron on both feet at the origin of k, looking to -Y, with a fish across its bill that is wider than its throat. 15.5 mm high,
+/// from y = -6.5 to 5.
+pub fn heron(cfg: &Cfg, k: &Local) -> Manifold {
+    let thin = cfg.r_haft(0.45);
+    let mut o = vec![
+        add(k.ell_r([0.0, 0.4, 7.2], [1.6, 3.0, 1.7], rot(-25.0, 0.0, 0.0)), 0.0),
+        add(k.cone([0.0, 2.4, 6.2], [0.0, 4.4, 4.8], 0.95, 0.55), 0.4),
+        add(k.vine(&[[0.0, -1.4, 8.2], [0.0, -3.0, 9.8], [0.0, -2.3, 11.6], [0.0, -1.2, 13.0], [0.0, -1.9, 14.4]], &[1.2, 0.8, 0.65, 0.65, 0.7]), 0.4),
+        add(k.ell([0.0, -2.3, 14.6], [0.75, 1.2, 0.75]), 0.2),
+        add(k.cone([0.0, -3.0, 14.6], [0.0, -6.0, 14.3], 0.5, thin), 0.1),
+        add(k.cone([0.0, -1.6, 15.0], [0.0, 0.6, 14.7], thin, thin), 0.1),
+        // the fish
+        add(k.ell([0.0, -4.9, 14.3], [2.7, cfg.pick(0.65, 0.75), 1.0]), 0.05),
+        add(k.cone([2.3, -4.9, 14.3], [3.7, -4.9, 15.2], thin, thin), 0.15),
+        add(k.cone([2.3, -4.9, 14.3], [3.7, -4.9, 13.4], thin, thin), 0.15),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.65 * s, 0.3, 6.4], [0.65 * s, 0.2, 0.2], 0.5, 0.5), 0.15));
+        o.push(add(k.ell([0.65 * s, -0.4, 0.2], [0.5, 1.2, 0.5]), 0.1));
+        o.push(add(k.ell_r([1.25 * s, 0.8, 7.2], [0.6, 2.5, 1.2], rot(-25.0, 0.0, 0.0)), 0.1));
+        o.push(add(k.sphere([0.62 * s, -2.7, 14.85], cfg.pick(0.26, 0.35)), 0.02));
+    }
+    solid(Field::from_ops(&o, cfg.vox(0.1), 0.6))
+}
+
+/// Woodpecker on the side of an upright log: the log's face passes through the origin of k and looks to -X; the bird hangs at it
+/// by its feet, tail on the wood, its bill in a hole. From z = -2.7 to 4.9, 2.6 mm out.
+pub fn woodpecker(cfg: &Cfg, k: &Local) -> Manifold {
+    let thin = cfg.r_haft(0.4);
+    let mut o = vec![
+        add(k.cone([-1.15, 0.0, 0.0], [-1.2, 0.0, 2.1], 1.0, 0.9), 0.0),
+        add(k.cone([-1.0, 0.0, -0.4], [0.1, 0.0, -2.2], 0.75, thin), 0.3),
+        add(k.sphere([-1.1, 0.0, 3.3], 0.9), 0.3),
+        add(k.cone([-0.5, 0.0, 3.4], [0.5, 0.0, 3.3], thin, thin), 0.1),
+        add(k.cone([-1.2, 0.0, 3.9], [-2.0, 0.0, 4.4], 0.5, thin), 0.15),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([-0.8, 0.45 * s, 0.4], [0.4, 0.45 * s, 0.6], thin, thin), 0.1));
+        o.push(add(k.cone([-1.3, 0.7 * s, 1.8], [-1.0, 0.55 * s, -0.8], 0.6, thin), 0.1));
+        o.push(add(k.sphere([-1.0, 0.8 * s, 3.5], cfg.pick(0.25, 0.32)), 0.02));
+    }
+    solid(Field::from_ops(&o, cfg.vox(0.09), 0.5))
+}
+
+/// Lantern that stands on a post or a table at the origin, 8.4 mm high: foot, glass between four bars (on resin), cap and ring.
+pub fn standing_lantern(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(24);
+    let r = cfg.r_haft(0.45);
+    let mut parts = vec![
+        cyl(0.0, 0.0, 0.0, 1.9, 0.9, s),
+        cyl(0.0, 0.0, 0.8, 1.3, 3.8, s),
+        // the cap widens at 45 degrees from the glass
+        cone(0.0, 0.0, 3.9, 1.3, 2.0, 0.7, s),
+        cone(0.0, 0.0, 4.5, 2.0, 0.8, 1.6, s),
+        crate::kits::village::torus(0.95, r, 12, s).rotate(90.0, 0.0, 0.0).translate(0.0, 0.0, 7.0),
+    ];
+    if !cfg.fdm {
+        parts.extend([45.0f64, 135.0, 225.0, 315.0].map(|a| {
+            let (s, c) = a.to_radians().sin_cos();
+            cyl(1.35 * c, 1.35 * s, 0.8, r, 3.4, 12)
+        }));
+    }
+    union(&parts)
+}
+
 /// Every piece of a building is one body, and none cuts into another, at both print targets. (For the tests of the models.)
 #[cfg(test)]
 pub fn whole_and_fit(build: fn(&Cfg) -> crate::Result<crate::Built>) {
@@ -597,6 +700,23 @@ pub fn whole_and_fit(build: fn(&Cfg) -> crate::Result<crate::Built>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The birds are one body each and keep to the room their descriptions give.
+    #[test]
+    fn birds_are_one_body() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let k = Local::new(v(0.0, 0.0, 0.0), M3::ID, 1.0);
+            for (name, m, low, high) in [
+                ("heron", heron(cfg, &k), [-2.2, -6.7, -0.5], [4.4, 5.1, 15.8]),
+                ("woodpecker", woodpecker(cfg, &k), [-2.7, -1.5, -2.9], [1.1, 1.5, 5.1]),
+            ] {
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(&m);
+                assert!((0..3).all(|i| b[i] > low[i] - 0.6 && b[i + 3] < high[i] + 0.3), "{name}, fdm {fdm}: {b:.2?}");
+            }
+        }
+    }
 
     /// Each part is one closed body of the expected height, at both print targets.
     #[test]
@@ -635,6 +755,9 @@ mod tests {
                 ("stretched_hide", stretched_hide(cfg), -7.2, 7.3),
                 ("standing_sign", standing_sign(cfg, 14.0, 7.6, 13.0, Emblem::Boat), -1.0, 22.6),
                 ("capstan", capstan(cfg, 6.0), 0.0, 8.6),
+                ("trodden", trodden(cfg, [-12.5, 12.5, -12.5, 12.5], 6.0, &[-5.0, 5.0], 5), 0.0, 6.36),
+                ("woven_fence", woven_fence(cfg, [-10.0, 4.0], [12.0, -6.0], 0.8, 8.0, rng), 0.8, 10.0),
+                ("standing_lantern", standing_lantern(cfg), 0.0, 8.5),
             ];
             for (name, m, low, high) in parts {
                 m.status().unwrap();

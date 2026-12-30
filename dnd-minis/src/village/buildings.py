@@ -848,6 +848,11 @@ from village.river_works import RIVER_WORKS  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_WORKS))
 
+# River Trading Post (#1518), batch 7: River Spirit's Shrine (#1538), Stockade Gate and Walls (#1539)
+from village.river_outskirts import RIVER_OUTSKIRTS  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_OUTSKIRTS))
+
 # Ethereal Mist Village (#1496), batch 7: Drifting Isle (#1516), Phase-Spider Ruin (#1517)
 from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
@@ -873,7 +878,7 @@ from village.fey_court import FEY_COURT  # noqa: E402
 
 BUILDINGS.update(filled(FEY_COURT))
 
-# Island Fortress (#1540), batch 1: Round Bastion (#1543)
+# Island Fortress (#1540), batch 1: Sea Gate (#1541), Sea Wall Segments (#1542), Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
