@@ -828,6 +828,11 @@ from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
+# Clockwork Artificer Town (#1603), batch 1: Tinker's House (#1604)
+from village.cog_homes import COG_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(COG_HOMES))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 

@@ -27,6 +27,7 @@ pub mod cavern;
 pub mod city;
 pub mod claws;
 pub mod coast;
+pub mod cog;
 pub mod common;
 pub mod courtly;
 pub mod cult;
