@@ -7,7 +7,9 @@
                        mast lashed to it carries a horsehair tassel and two streamers; a quiver hangs on a front post.
                        A saddle, a bedroll and a rope coil lie under the deck. Pieces: tower.
   steppe_stake_wall          Stake Wall (#187, 2x1), straight module: leaning stakes lashed to two rails on an earth bank,
-                       hides on the outside, a step 7 mm up behind it. Pieces: wall, clip.
+                       hides on the outside, a step 7 mm up behind it. A beaver family fells it: one stake is gnawed
+                       to an hourglass, the next lies on the short stakes, a kit has its teeth in the rail.
+                       Pieces: wall, clip.
   steppe_stake_wall_corner   Outer corner (1x1), joints at +X and +Y, a horse skull on the corner stake. Piece: wall.
   steppe_stake_wall_gate     Gate (2x1): 26 mm wide and 33 mm high under the lintel, two hide-covered leaves standing
                        open, and a log barrier with crossed stakes that lifts out. Pieces: gate, barrier.
