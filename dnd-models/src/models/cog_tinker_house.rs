@@ -3,11 +3,12 @@ use crate::geom::{rot, v};
 use crate::kits::cog::{
     boiler, brick_joints, chick, dial, gauge, hen, pipe, plate, porthole, rivet, street, upright, valve, weathercock, Gear, GROUND, SINK,
 };
+use crate::kits::cog_house::{boards, outline, post, studs, vent, Head, GEAR, SEAT};
 use crate::kits::eth::curl;
 use crate::kits::folk::Local;
 use crate::kits::infernal::{inner, outer};
 use crate::kits::underdark::{ball, chest, filled, frustum, inset, lathe, seat_hole, seat_plate, stool};
-use crate::kits::village::{arange, bx, chain, cyl, cyl_y, diff, hull, rod, torus, union, T};
+use crate::kits::village::{bx, chain, cyl, cyl_y, diff, hull, rod, torus, union, T};
 use crate::kits::village_base::barrel;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -25,10 +26,6 @@ const WINDOW: [f64; 4] = [10.0, 12.6, 11.0, 17.0];
 /// Barrel of the roof: foot, half width and rise of its elliptical section.
 const EAVES: f64 = ZW + 1.6;
 const BARREL: [f64; 2] = [20.6, 17.0];
-/// Depth of the seat of the roof.
-const SEAT: f64 = 1.8;
-/// Thickness of the gears.
-const GEAR: f64 = 1.8;
 /// Half the width of a plate.
 const LIM: f64 = 25.2;
 /// The rails, and what stands in the street in front of the house.
@@ -41,13 +38,6 @@ fn train() -> [Gear; 5] {
     let mid = big.next(20.0, 10, 0.4);
     let chimney = mid.next(78.0, 8, 0.4);
     [door, big, mid, chimney, chimney.next(155.0, 8, 0.4)]
-}
-
-/// Round-headed outline of an opening as a solid between y0 and y1, `grow` wider all round but not downward.
-fn arch(cfg: &Cfg, [x, z0, w, h]: [f64; 4], grow: f64, y0: f64, y1: f64) -> Manifold {
-    let r = w / 2.0 + grow;
-    let zs = z0 + h - w / 2.0;
-    union(&[bx(x - r, x + r, y0, y1, z0, zs), cyl_y(x, zs, r, y0, y1, cfg.seg(64))])
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -92,10 +82,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let big = gears[1];
     let swing = cyl_y(big.c[0], big.c[1], big.tip() + 0.4, R[2] - 9.0, R[2] - 0.001, cfg.seg(64));
     let dress = diff(&union(&dress), &[swing, bx(inn[0], inn[1], inn[2], inn[3], FZ, 99.0)]);
-    openings.push(outer(&union(&[arch(cfg, door, 0.0, -4.0, T + 1.0), arch(cfg, WINDOW, 0.0, -4.0, T + 1.0)]), "front", R));
+    openings.push(outer(&union(&[outline(cfg, door, Head::Round, 0.0, -4.0, T + 1.0), outline(cfg, WINDOW, Head::Round, 0.0, -4.0, T + 1.0)]), "front", R));
     // the tools stand in the opening
     bars.push(outer(&tools(cfg).translate(WINDOW[0], -1.9, WINDOW[1]), "front", R));
-    let floor = &bx(R[0], R[1], R[2], R[3], GROUND - 0.5, FZ) - &boards(cfg, inn);
+    let floor = &bx(R[0], R[1], R[2], R[3], GROUND - 0.5, FZ) - &boards(cfg, inn, FZ, [10.6 / 33.2, 23.6 / 33.2, 17.1 / 33.2]);
     let walls = union(&[vec![diff(&(&shell + &dress), &openings), floor], bars].concat());
 
     // furniture reaches into the walls, never through them
@@ -117,40 +107,15 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     filled(vec![("house", house), ("roof", roof(cfg, &gears, inn))])
 }
 
-/// Timber post on a wall, w wide on either side of x, with two pegs.
-fn post(cfg: &Cfg, x: f64, w: f64, z0: f64, z1: f64) -> Manifold {
-    let pegs = [z0 + 3.0, z1 - 2.0].map(|z| cyl_y(x, z, cfg.pick(0.45, 0.6), -0.9, 0.0, 12));
-    union(&[bx(x - w, x + w, -0.6, SINK, z0, z1), union(&pegs)])
-}
-
-/// Joints of the floor boards.
-fn boards(cfg: &Cfg, r: [f64; 4]) -> Manifold {
-    let g = cfg.pick(0.17, 0.25);
-    let ys = arange(r[2] + 3.4, r[3] - 1.0, 3.4);
-    let mut cuts: Vec<Manifold> = ys.iter().map(|y| bx(r[0] + 0.5, r[1] - 0.5, y - g, y + g, FZ - 0.3, FZ + 1.0)).collect();
-    cuts.extend(ys.iter().enumerate().map(|(i, y)| {
-        let x = [-6.0, 7.0, 0.5][i % 3];
-        bx(x - g, x + g, y - 3.4, *y, FZ - 0.3, FZ + 1.0)
-    }));
-    union(&cuts)
-}
-
 /// What is on the front besides the gears: the iron frame of the door, and the window with its bench.
 fn front(cfg: &Cfg, door: [f64; 4]) -> Manifold {
-    let rr = cfg.pick(0.42, 0.55);
-    let studs = |[x, z0, w, h]: [f64; 4], q: f64, from: f64| {
-        let (r, zs) = (w / 2.0 + q, z0 + h - w / 2.0);
-        let mut m: Vec<Manifold> = (0..=6).map(|k| (PI * k as f64 / 6.0).sin_cos()).map(|(s, c)| rivet(cfg, x + r * c, -0.9, zs + r * s, rr)).collect();
-        m.extend(arange(from, zs - 1.5, 4.0).into_iter().flat_map(|z| [-r, r].map(|u| rivet(cfg, x + u, -0.9, z, rr))));
-        union(&m)
-    };
     let [x, z0, w, _] = WINDOW;
     let (e, d) = (w / 2.0 + 1.6, 4.2);
     let mut out = vec![
-        arch(cfg, door, 1.6, -0.9, SINK),
-        studs(door, 0.8, FZ + 4.0),
-        arch(cfg, WINDOW, 1.4, -0.9, SINK),
-        studs(WINDOW, 0.7, z0 + 2.0),
+        outline(cfg, door, Head::Round, 1.6, -0.9, SINK),
+        studs(cfg, door, Head::Round, 0.8, FZ + 4.0),
+        outline(cfg, WINDOW, Head::Round, 1.4, -0.9, SINK),
+        studs(cfg, WINDOW, Head::Round, 0.7, z0 + 2.0),
         // bench: a board on a bracket that rises at 45 degrees, let into the wall up to the opening
         bx(x - e, x + e, -d, T, z0 - 1.2, z0),
         hull(&[bx(x - e + 0.8, x + e - 0.8, -d + 0.6, SINK, z0 - 1.21, z0 - 1.2), bx(x - e + 0.8, x + e - 0.8, -0.01, SINK, z0 - 5.8, z0 - 5.7)]),
@@ -253,7 +218,7 @@ fn back(cfg: &Cfg) -> Manifold {
 fn furniture(cfg: &Cfg, inn: [f64; 4]) -> Vec<Manifold> {
     // the leaf stands open against the left wall: iron on wood, with a round light
     let (w, t) = (11.8, 1.6);
-    let leaf = arch(cfg, [0.0, 0.0, w, DOOR[2] - 1.0], 0.0, -0.6, t);
+    let leaf = outline(cfg, [0.0, 0.0, w, DOOR[2] - 1.0], Head::Round, 0.0, -0.6, t);
     let g = cfg.pick(0.17, 0.25);
     let mut cut: Vec<Manifold> = [-0.25, 0.0, 0.25].iter().map(|q| bx(q * w - g, q * w + g, t - 0.3, t + 1.0, 0.8, 19.0)).collect();
     cut.push(cyl_y(0.0, 23.4, 2.4, t - 0.7, t + 2.0, cfg.seg(32)));
@@ -367,9 +332,7 @@ fn yard(cfg: &Cfg, first: &Gear) -> Vec<Manifold> {
 
     // steam vent between the rails
     let (vx, vy) = (-17.2, (RAILS[0] + RAILS[1]) / 2.0);
-    let slots: Vec<Manifold> = [-1.0, 0.0, 1.0].map(|k| bx(vx + 1.1 * k - 0.28, vx + 1.1 * k + 0.28, vy - 1.0, vy + 1.0, GROUND + 0.1, 9.0)).to_vec();
-    out.push(diff(&cyl(vx, vy, GROUND - 0.5, 2.1, 1.0, cfg.seg(40)), &slots));
-    out.push(curl(cfg, v(vx, vy, GROUND + 0.6), 7.6, 0.0, 1.0));
+    out.push(vent(cfg, vx, vy, 7.6));
 
     // the chick that got away, following the rails toward the door
     let run = chick(cfg, true).rotate(0.0, 0.0, -78.0).translate(14.0, vy, GROUND);

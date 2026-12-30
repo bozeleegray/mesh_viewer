@@ -853,10 +853,15 @@ from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
-# Clockwork Artificer Town (#1603), batch 1: Tinker's House (#1604)
+# Clockwork Artificer Town (#1603), batch 1: Tinker's House (#1604), Stacked Flats (#1605), Inventor's Manor (#1606)
 from village.cog_homes import COG_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(COG_HOMES))
+
+# Clockwork Artificer Town, batch 2: Great Clock Hall (#1607), Artificers' Academy (#1608), Orrery Observatory (#1609)
+from village.cog_civic import COG_CIVIC  # noqa: E402
+
+BUILDINGS.update(filled(COG_CIVIC))
 
 # Feywild Court (#1582), batch 1: Teapot House (#1584), Bellflower Cottage (#1583), Acorn Row (#1585)
 from village.fey_homes import FEY_HOMES  # noqa: E402
@@ -877,6 +882,21 @@ BUILDINGS.update(filled(ISLE_WALLS))
 from village.reef_homes import REEF_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(REEF_HOMES))
+
+# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567)
+from village.reef_palace import REEF_PALACE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_PALACE))
+
+# Sunken Reef Town (#1561), batch 3: Sea Witch's Apothecary (#1570)
+from village.reef_trade import REEF_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_TRADE))
+
+# Sunken Reef Town (#1561), batch 4: Vent Forge (#1571), Oyster Beds (#1572), Kelp Farm (#1573)
+from village.reef_crafts import REEF_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_CRAFTS))
 
 # Sunken Reef Town (#1561), batch 5: Whalebone Gate (#1574), Reef Wall Segments (#1575), Watch Spire (#1576)
 from village.reef_defense import REEF_DEFENSE  # noqa: E402

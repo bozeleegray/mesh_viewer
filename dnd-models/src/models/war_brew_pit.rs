@@ -2,17 +2,27 @@
 //! plank bar with casks behind it, log benches and a hide for gambling. Pieces: `base`; `awning`, stitched hides on a frame
 //! of poles over the bar, whose beams sit on pins on the four posts and which lifts off.
 //!
+//! Detail pass (#2604): the game is over. A toad sits on the gambling hide among all the coins, wearing the horned helmet of the
+//! goblin opposite, and turns a die over with its tongue. The goblin sits on the left bench in a cask on two straps, head in
+//! hands; its breeches and boots, lost as well, are on the right bench.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::v;
+use crate::geom::{linspace, rot, v};
 use crate::kits::cavern::cask;
+use crate::kits::folk::interp;
+use crate::kits::forest_folk::turned;
+use crate::kits::goblin::{self, Mood};
 use crate::kits::infernal::{bone, horned_skull};
+use crate::kits::place::Local;
 use crate::kits::steppe_camp::{bucket, rock, sack};
+use crate::kits::townsfolk::frog_ops;
 use crate::kits::underdark::{filled, lathe};
-use crate::kits::village::{G, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, make_room, section, sphere, torus, union};
+use crate::kits::village::{G, bx, chain, cone, cyl, cyl_x, cyl_y, diff, hull, make_room, section, solid, sphere, torus, union};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::{PIN_H, ladder, pin, pin_r, skull};
 use crate::kits::war::{DEEP, Mud, PH, Roof, along, boards, clan_mark, cleaver, log, mud, put, stake, tie, tusk};
 use crate::rng::Rng;
+use crate::sdf::{self, Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -25,6 +35,18 @@ const VAT: [f64; 2] = [10.8, 10.4];
 const VR: [f64; 2] = [8.2, 7.8];
 const VH: f64 = 17.0;
 const GROG: f64 = 15.0;
+/// Gambling hide: its middle, and the height of its upper side over the ground.
+const MAT: [f64; 2] = [10.4, -13.8];
+fn mat_top(cfg: &Cfg) -> f64 {
+    0.4 + cfg.pick(0.9, 1.1)
+}
+/// Height of the seat of a bench over the ground.
+const SEAT: f64 = 4.2;
+/// The toad and the die it turns, from the middle of the hide.
+const TOAD: [f64; 2] = [3.5, -0.4];
+const DIE: [f64; 2] = [-1.6, -0.4];
+/// Cask the goblin wears: radius by height.
+const WORN: &[(f64, f64)] = &[(0.0, 2.3), (1.4, 2.55), (2.8, 2.7), (4.2, 2.55), (5.6, 2.3)];
 /// Awning: middle, half distance of the posts across and along it, and the lower edge of its beams.
 const AWN: [f64; 2] = [-10.4, 8.0];
 const PX: f64 = 7.6;
@@ -54,6 +76,7 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.extend(vat(cfg, rng));
     parts.extend(bar(cfg, rng));
     parts.extend(gamblers(cfg, rng));
+    parts.extend([loser(cfg), winner(cfg), stakes_lost(cfg)]);
     parts.extend(posts(cfg, rng));
     parts.extend(litter(cfg, rng));
     &union(&parts) ^ &bx(-C, C, -C, C, 0.0, 90.0)
@@ -193,7 +216,7 @@ fn bar(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
 fn bench(cfg: &Cfg, [x0, y0]: [f64; 2], [x1, y1]: [f64; 2], rng: &mut Rng) -> Manifold {
     let (l, a) = ((x1 - x0).hypot(y1 - y0), (y1 - y0).atan2(x1 - x0).to_degrees());
     let trunk = log(cfg, v(0.0, 0.0, 3.0), v(l, 0.0, 3.0), 2.0, rng);
-    let mut out = vec![diff(&trunk, &[bx(-1.0, l + 1.0, -3.0, 3.0, 4.2, 6.0)])];
+    let mut out = vec![diff(&trunk, &[bx(-1.0, l + 1.0, -3.0, 3.0, SEAT, 6.0)])];
     for x in [0.2 * l, 0.8 * l] {
         out.push(log(cfg, v(x, -2.0, 0.6), v(x, 2.0, 0.6), 1.2, rng));
         out.push(bx(x - 0.8, x + 0.8, -1.2, 1.2, 0.0, 2.4));
@@ -203,7 +226,7 @@ fn bench(cfg: &Cfg, [x0, y0]: [f64; 2], [x1, y1]: [f64; 2], rng: &mut Rng) -> Ma
 
 /// Gambling: a hide on the ground with dice, a heap of coins, knucklebones and a knife in it, and three benches round it.
 fn gamblers(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
-    let (x, y) = (10.4, -13.8);
+    let [x, y] = MAT;
     let mut out = vec![
         bench(cfg, [3.4, -22.4], [17.6, -22.2], rng),
         bench(cfg, [21.4, -20.0], [21.8, -7.6], rng),
@@ -230,15 +253,23 @@ fn gamblers(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         let pits = [[-0.4, -0.4], [0.4, 0.4], [0.0, 0.0]].map(|[a, b]| sphere(0.2, 8).translate(a * s, b * s, 2.0 * s - 0.2));
         if cfg.fdm { m } else { diff(&m, &pits) }.rotate(0.0, 0.0, a)
     };
-    for (dx, dy, a) in [(0.2, 0.4, 20.0), (1.8, -0.6, 65.0), (0.0, -1.4, 40.0)] {
+    for (dx, dy, a) in [(-3.4, 1.2, 20.0), (-3.0, -2.0, 65.0)] {
         mat.push(die(a, 0.75).translate(dx, dy, up));
     }
+    // the third one stands on an edge: the toad's tongue lifts its near side
+    mat.push(die(0.0, 0.75).translate(0.0, 0.0, -0.55).rotate(0.0, -25.0, 0.0).translate(DIE[0], DIE[1], up + 0.85));
     let coin = cyl(0.0, 0.0, -0.3, cfg.pick(0.8, 1.0), cfg.pick(0.6, 0.9), 14);
-    for (px, py, n) in [(-3.6, 0.6, 4), (-2.4, -0.6, 2), (-3.8, -1.2, 3), (4.4, 1.2, 3), (4.0, -1.4, 2)] {
+    for (px, py, n) in [(4.2, 2.9, 4), (2.6, 3.0, 2), (3.9, -3.4, 3), (2.2, -3.0, 3), (5.0, -3.4, 2)] {
         for i in 0..n {
             let k = 0.55 * i as f64;
             mat.push(coin.rotate(rng.uniform(-8.0, 8.0), 0.0, 0.0).translate(px + rng.uniform(-0.15, 0.15), py, up + 0.2 + k));
         }
+    }
+    // more of them under the toad, slipping out all round
+    for i in 0..9 {
+        let a = 2.0 * PI * i as f64 / 9.0;
+        let tilted = coin.rotate(0.0, 12.0, a.to_degrees());
+        mat.push(tilted.translate(TOAD[0] + 2.3 * a.cos(), TOAD[1] + 2.1 * a.sin(), up + 0.2));
     }
     mat.push(cleaver(cfg, 6.0).rotate(168.0, 0.0, 0.0).translate(-1.0, 1.4, up + 4.9));
     out.push(union(&mat).translate(x, y, Z + 0.4));
@@ -257,6 +288,131 @@ fn gamblers(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(log(cfg, v(kx + dx, ky + dy, DEEP), v(kx + dx, ky + dy, Z + 4.4), 1.9, rng));
     }
     out
+}
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The goblin that has lost everything, on the left bench, facing +X: a cask on two straps instead of clothes, its bare
+/// legs hanging out below, its elbows on the rim and its cheeks in its hands. z = 0 is the bottom of the cask.
+fn loser(cfg: &Cfg) -> Manifold {
+    let k = Local::new(v(1.3, -14.4, Z + SEAT - 0.3), rot(0.0, 0.0, 90.0), 1.0);
+    let finger = cfg.r_feature(0.36);
+    let mut o = vec![add(turned(k, WORN), 0.0)];
+    // joints between the staves, then the hoops over them
+    let n = cfg.choose(16, 10);
+    let groove = cfg.pick(0.18, 0.26);
+    for i in 0..n {
+        let a = 2.0 * PI * (i as f64 + 0.5) / n as f64;
+        let line: Vec<[f64; 3]> = linspace(-0.3, 5.9, 7)
+            .map(|z| {
+                let r = interp(z, WORN) + 0.05;
+                [r * a.sin(), -r * a.cos(), z]
+            })
+            .collect();
+        o.push(sub(k.tube(&line, &[groove; 7]), 0.04));
+    }
+    for z in [0.8, 2.0, 3.6, 4.8] {
+        o.push(add(Ring(k.p(0.0, 0.0, z), k.dir(0.0, 0.0, 1.0), interp(z, WORN), cfg.pick(0.3, 0.42)), 0.03));
+    }
+    if !cfg.fdm {
+        // a gap between the rim and the goblin
+        o.push(sub(k.disc([0.0, 0.0, 4.9], [0.0, 0.0, 7.0], 1.72, 1.72, 0.1), 0.03));
+    }
+    o.extend([
+        add(k.cone([0.0, 0.05, 3.5], [0.0, 0.0, 5.8], 1.3, 1.25), 0.05),
+        add(k.ell([0.0, 0.0, 6.3], [1.75, 1.15, 1.3]), 0.3),
+        add(k.cone([0.0, -0.1, 7.1], [0.0, -0.6, 8.6], 0.85, 0.8), 0.3),
+    ]);
+    let strap = cfg.pick(0.32, 0.5);
+    for s in [-1.0, 1.0] {
+        // over the shoulder, from rim to rim
+        let over = [[0.95 * s, -2.05, 5.3], [1.0 * s, -1.25, 6.7], [1.05 * s, -0.1, 7.5], [1.0 * s, 1.2, 6.7], [0.95 * s, 2.05, 5.3]];
+        o.push(add(k.tube(&over, &[strap; 5]), 0.05));
+        // elbow on the rim, the hand under the cheek and two or three fingers up its side
+        o.push(add(k.cone([1.55 * s, 0.0, 6.8], [1.75 * s, -1.5, 6.1], 0.72, 0.62), 0.25));
+        o.push(add(k.cone([1.75 * s, -1.5, 6.1], [1.7 * s, -1.75, 8.4], 0.6, 0.5), 0.12));
+        o.push(add(k.ell([1.68 * s, -1.8, 8.8], [0.5, 0.65, 0.6]), 0.12));
+        // leg: a knobby knee, and a foot that just reaches the ground
+        o.push(add(k.cone([0.9 * s, -1.3, 0.6], [0.95 * s, -1.45, -1.5], 0.78, 0.66), 0.1));
+        o.push(add(k.sphere([0.95 * s, -1.6, -1.5], 0.76), 0.15));
+        o.push(add(k.cone([0.95 * s, -1.45, -1.6], [1.0 * s, -1.4, -3.2], 0.62, 0.56), 0.12));
+        o.push(add(k.cone([1.0 * s, -1.3, -3.25], [1.1 * s, -2.4, -3.3], 0.6, 0.55), 0.12));
+        for d in cfg.choose(vec![-0.5, 0.0, 0.5], vec![-0.45, 0.45]) {
+            o.push(add(k.cone([1.1 * s + 0.7 * d, -2.5, -3.3], [1.15 * s + 1.1 * d, -3.35, -3.4], 0.4, finger), 0.06));
+        }
+    }
+    // it cannot believe that the toad is still playing; the ears hang
+    let head = Local::new(k.p(0.0, -0.8, 9.6), k.r * rot(8.0, 0.0, 0.0), 0.9);
+    o.extend(goblin::head(cfg, &head, Mood::Stare, [3.7, 0.9, -1.1]));
+    // the fingers lie over the cheeks
+    for s in [-1.0, 1.0] {
+        for y in cfg.choose(vec![-2.05, -1.55, -1.05], vec![-1.9, -1.1]) {
+            o.push(add(k.cone([1.7 * s, y, 8.8], [1.82 * s, y + 0.15, 9.75], finger, finger), 0.06));
+        }
+    }
+    sculpted(cfg, &o)
+}
+
+/// The toad that has won, on its coins, facing -X: the goblin's horned helmet on the back of its head, its tongue out on the
+/// raised die.
+fn winner(cfg: &Cfg) -> Manifold {
+    let top = Z + mat_top(cfg);
+    let (c, r, s) = (v(MAT[0] + TOAD[0], MAT[1] + TOAD[1], top + 0.15), rot(0.0, 0.0, -90.0), 1.45);
+    let k = Local::new(c, r, s);
+    let mut o = frog_ops(cfg, &sdf::Local { c, r, s }, 2, 16, 0.12, 2604);
+    // helmet: a dome, its rim, a crest and two horns; it sits askew
+    let h = Local::new(k.p(0.0, 0.55, 1.9), r * rot(-10.0, 9.0, 0.0), s);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.05, 1.05, 1.0]), 0.03));
+    o.push(add(Ring(h.c, h.dir(0.0, 0.0, 1.0), 1.05 * s, cfg.pick(0.32, 0.5)), 0.05));
+    o.push(add(h.vine(&[[0.0, -0.95, 0.35], [0.0, -0.6, 0.9], [0.0, 0.0, 1.1], [0.0, 0.6, 0.9], [0.0, 0.95, 0.35]], &[cfg.pick(0.16, 0.3); 5]), 0.05));
+    let tip = cfg.pick(0.26, 0.36);
+    for q in [-1.0, 1.0] {
+        o.push(add(h.vine(&[[0.8 * q, 0.0, 0.4], [1.5 * q, 0.0, 0.55], [1.95 * q, 0.0, 1.0], [2.0 * q, 0.0, 1.7]], &[0.42, 0.4, 0.34, tip]), 0.06));
+    }
+    // tongue: out of the mouth, down onto the side of the die that it lifts
+    let x = MAT[0] + DIE[0];
+    let y = c[1];
+    let t = cfg.pick(0.45, 0.6);
+    let world = Local::new(v(0.0, 0.0, 0.0), rot(0.0, 0.0, 0.0), 1.0);
+    let way = [[c[0] - 1.45 * s, y, top + 2.05], [c[0] - 2.1 * s, y, top + 2.35], [x + 1.4, y, top + 2.45], [x + 0.5, y, top + 1.85]];
+    o.push(add(world.tube(&way, &[t, t, 0.95 * t, 1.15 * t]), 0.06));
+    o.push(add(world.ell([x + 0.45, y, top + 1.85], [0.6, 0.65, 0.45]), 0.1));
+    sculpted(cfg, &o)
+}
+
+/// What else the goblin has lost, on the right bench: its breeches, hung over the seat with a patch on one leg, and its boots.
+fn stakes_lost(cfg: &Cfg) -> Manifold {
+    // the origin is on the seat, -Y points to the hide
+    let k = Local::new(v(21.62, -13.7, Z + SEAT), rot(0.0, 0.0, -90.0), 1.0);
+    let cloth = cfg.pick(0.62, 0.75);
+    let mut o = vec![add(k.cuboid([0.0, 0.9, 0.35], [1.6, 0.75, 0.6], 0.25), 0.0)];
+    // waistband
+    o.push(add(k.cone([-1.5, 1.6, 0.4], [1.5, 1.6, 0.4], 0.55, 0.55), 0.08));
+    for s in [-1.0, 1.0] {
+        let leg = [[0.75 * s, 0.9, 0.35], [0.85 * s, -1.3, 0.35], [0.95 * s, -2.15, -0.8], [1.05 * s, -2.3, -2.7]];
+        o.push(add(k.tube(&leg, &[cloth, cloth, cloth, 1.1 * cloth]), 0.15));
+        // frayed cuff
+        o.push(add(k.disc([1.05 * s, -2.3, -2.5], [1.05 * s, -2.3, -3.1], 1.3 * cloth, 1.35 * cloth, 0.12), 0.06));
+        // boot: shaft with a turned-down top, foot, sole
+        let x = -3.2 + 0.85 * s;
+        o.push(add(k.disc([x, 0.75, -0.2], [x, 0.85, 2.7], 0.68, 0.75, 0.12), 0.0));
+        o.push(add(k.disc([x, 0.83, 2.0], [x, 0.85, 2.75], 0.85, 0.92, 0.15), 0.05));
+        o.push(add(k.cone([x, 0.6, 0.5], [x + 0.1 * s, -0.95, 0.42], 0.68, 0.6), 0.2));
+        o.push(add(k.cuboid([x, -0.1, 0.05], [0.66, 1.4, 0.25], 0.15), 0.05));
+        if !cfg.fdm {
+            o.push(sub(k.disc([x, 0.85, 1.9], [x, 0.85, 3.4], 0.42, 0.48, 0.05), 0.03));
+        }
+    }
+    // patch on the thigh with its stitches
+    o.push(add(k.cuboid([-0.8, -0.5, 0.95], [0.48, 0.55, 0.16], 0.06), 0.03));
+    if !cfg.fdm {
+        for (x, y) in [(-1.28, -0.8), (-1.28, -0.2), (-0.32, -0.8), (-0.32, -0.2)] {
+            o.push(add(k.cone([x - 0.2, y, 1.02], [x + 0.2, y, 1.02], 0.15, 0.15), 0.03));
+        }
+    }
+    sculpted(cfg, &o)
 }
 
 /// The four posts of the awning with a pin on each, horned skulls and horns hanging from them.
