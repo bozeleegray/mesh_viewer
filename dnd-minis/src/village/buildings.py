@@ -863,15 +863,30 @@ from village.cog_civic import COG_CIVIC  # noqa: E402
 
 BUILDINGS.update(filled(COG_CIVIC))
 
-# Feywild Court (#1582), batch 1: Teapot House (#1584)
+# Feywild Court (#1582), batch 1: Teapot House (#1584), Bellflower Cottage (#1583), Acorn Row (#1585)
 from village.fey_homes import FEY_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(FEY_HOMES))
+
+# Feywild Court (#1582), batch 2: Summer Hall (#1586), Winter Throne (#1587), Revel Ring (#1588)
+from village.fey_court import FEY_COURT  # noqa: E402
+
+BUILDINGS.update(filled(FEY_COURT))
 
 # Island Fortress (#1540), batch 1: Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
+
+# Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
+from village.reef_homes import REEF_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(REEF_HOMES))
+
+# Sunken Reef Town (#1561), batch 5: Whalebone Gate (#1574), Reef Wall Segments (#1575), Watch Spire (#1576)
+from village.reef_defense import REEF_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_DEFENSE))
 
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
