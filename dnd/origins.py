@@ -44,6 +44,7 @@ ORIGINS = {
     "Manticore": ("greek, roman", "manticore"),           # Ctesias; Pliny
     "Catoblepas": ("greek, roman", "catoblepas gorgon"),  # the bull with the deadly breath: Aelian; Pliny
     "Leucrocotta": ("greek, roman", "leucrotta"),         # Pliny: it imitates the human voice
+    "Sciapod": ("greek, roman", "sciapod"),               # Pliny: the one-legged people who shade themselves
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),
