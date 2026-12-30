@@ -85,6 +85,9 @@ pub fn loose_parts(ops: &[Op]) -> Vec<(usize, V3)> {
     for (i, (p, (lo, hi))) in parts.iter().enumerate() {
         let near: Vec<usize> = (0..parts.len()).filter(|&j| j != i && (0..3).all(|k| parts[j].1 .0[k] < hi[k] && parts[j].1 .1[k] > lo[k])).collect();
         for _ in 0..4000 {
+            if near.iter().all(|&j| group[j] == group[i]) {
+                break; // nothing left to find here
+            }
             let q = V3(std::array::from_fn(|k| rng.uniform(lo[k], hi[k])));
             if p.at(q) > -0.03 {
                 continue;

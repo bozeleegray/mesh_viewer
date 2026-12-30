@@ -130,6 +130,13 @@ HP = {
     "revenant": None,  # no SRD stat block
     "bullywug_bog_sage": None,  # no SRD stat block
     "kuo_toa": None,  # no SRD stat block
+    "kuo_toa_whip": "HP 45",  # Monster Manual 2024
+    "kuo_toa_monitor": "HP 65",  # Monster Manual 2024
+    "kuo_toa_archpriest": "HP 105",  # Monster Manual 2024
+    "larva": "HP 9",  # Monster Manual 2024
+    "swarm_of_larvae": "HP 22",  # Monster Manual 2024
+    "lizardfolk_geomancer": "HP 33",  # Monster Manual 2024
+    "lizardfolk_sovereign": "HP 78",  # Monster Manual 2024
     "noble_prodigy": None,  # no SRD stat block
     "thri_kreen_psion": None,  # no SRD stat block
     "death_knight_aspirant": None,  # no SRD stat block
