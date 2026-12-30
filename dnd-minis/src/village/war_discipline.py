@@ -4,7 +4,8 @@ and kits::war_yard (dnd-models).
 `war_command_tent`  - Hobgoblin Command Tent (#196, 2x2): square tent of canvas in even pleats on posts with iron bands,
                       a door 20 mm wide with its flaps tied back, guy ropes, pegs in line, banners and shields. Inside a map
                       table with markers, a folding stool, an armor stand, a banner rack, a camp bed, a strongbox and a
-                      brazier. Pieces: `base`, and `roof`, a pyramid of canvas with a dagged valance and a pennant.
+                      brazier. The fortress on the map stands on a tortoise, which walks off with it and a goblin aide.
+                      Pieces: `base`, and `roof`, a pyramid of canvas with a dagged valance and a pennant.
 `war_tent_row`      - Barracks Tent Row (#197, 3x1): three matching ridge tents, numbered by strokes on their roofs, with two
                       beds and a pack on the floor of each, a drainage ditch with planks over it, tent pegs, a row of shields,
                       a stack of weapons and the standard of the company. A bear sleeps in the third tent with a goblin
@@ -19,6 +20,10 @@ from detailkit import rustmodel
 
 
 def command_tent():
+    """Hobgoblin Command Tent (2x2): canvas in even pleats, guy ropes and pegs in line, and inside a map table, an armor stand, a
+    banner rack, a camp bed, a strongbox and a brazier. The plan of attack has a flaw: the enemy fortress on the map is on
+    the back of a tortoise, which walks off over the edge of the table. A goblin aide has thrown itself on the map, holds on
+    to two of the towers and is dragged along. Pieces: base, roof (lifts off)."""
     return rustmodel.pieces("war_command_tent")
 
 
