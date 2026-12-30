@@ -397,6 +397,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blue Dragon Wyrmling | `blue_dragon_wyrmling` | monster | M | srd |
 | Brass Dragon Wyrmling | `brass_dragon_wyrmling` | monster | M | srd |
 | Bugbear | `bugbear` | monster | M | srd |
@@ -875,6 +876,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barghest | `barghest` | monster | L | repo |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blink Dog | `blink_dog` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Boar | `boar` | monster | M | srd |
@@ -1095,6 +1097,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -1422,6 +1425,7 @@ Figures tagged `any` are listed once, at the end.
 | Copper Dragon Wyrmling | `copper_dragon_wyrmling` | monster | M | srd |
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
@@ -2342,6 +2346,7 @@ Figures tagged `any` are listed once, at the end.
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
 | Bat | `bat` | monster | S | assigned |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Blemmyes | `blemmyes` | monster | M | assigned |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
@@ -2360,6 +2365,7 @@ Figures tagged `any` are listed once, at the end.
 | Cultist Fanatic | `cultist_fanatic` | monster | M | srd |
 | Cultist Hierophant | `cultist_hierophant` | monster | M | assigned |
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
+| Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Death Cultist | `death_cultist` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
