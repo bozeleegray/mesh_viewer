@@ -17,6 +17,8 @@ pub enum Color {
     Gold,
     Green,
     Red,
+    /// No Python original: the shadow dragons (#1077).
+    Shadow,
     Silver,
     White,
 }
@@ -158,6 +160,24 @@ pub fn head(cfg: &Cfg, color: Color, c: V3, r0: M3, jaw_open: f64) -> Skull {
                     let a = p(v(sx * 1.85, 1.4, -0.7 + 0.5 * j));
                     det.push(fin(a, a + r0 * v(sx * 0.8, 2.4, -0.4 + 0.6 * j), 0.8, r0 * v(0.0, 0.4 - 0.6 * j, 2.4)));
                 }
+            }
+        }
+        Color::Shadow => {
+            for sx in [-1.0, 1.0] {
+                // two pairs of smooth horns, swept back like smoke in a draft
+                det.extend(bezier_tube(p(v(sx * 1.1, 1.2, 1.4)), p(v(sx * 1.5, 4.6, 1.6)), p(v(sx * 2.4, 7.4, 4.4)), 0.8, cfg.tip(0.14), 14, 0.3));
+                det.extend(bezier_tube(p(v(sx * 1.7, 1.0, 0.3)), p(v(sx * 2.8, 3.4, -0.2)), p(v(sx * 3.2, 5.4, 1.4)), 0.6, cfg.tip(0.14), 12, 0.25));
+                det.push(sub(Sphere(p(v(sx * 0.75, -1.5, 0.6)), 0.55), 0.15)); // hollow sockets
+                // tatters behind the jaw
+                for j in (0..3).map(f64::from) {
+                    let a = p(v(sx * 1.7, 0.4 + 0.5 * j, -0.7 - 0.45 * j));
+                    det.extend(bezier_tube(a, a + r0 * v(sx * 0.8, 1.3, -0.3), a + r0 * v(sx * 0.7, 3.0 - 0.4 * j, 0.4 - 0.3 * j), rf(0.45), rf(0.22), 7, 0.12));
+                }
+            }
+            // crest of wisps
+            for j in (0..5).map(f64::from) {
+                let a = p(v(0.0, -0.2 + 0.9 * j, 1.8 - 0.22 * j));
+                det.extend(bezier_tube(a, a + r0 * v(0.0, 0.5, 1.3), a + r0 * v(0.0, 2.2, 1.9 - 0.2 * j), rf(0.5), rf(0.22), 7, 0.12));
             }
         }
         Color::Silver => {
