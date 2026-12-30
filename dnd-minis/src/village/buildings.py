@@ -934,6 +934,11 @@ from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
 
+# Island Fortress (#1540), batch 2: Sea Keep (#1544), Castellan's House (#1545), Storm Chapel (#1546)
+from village.isle_keep import ISLE_KEEP  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_KEEP))
+
 # Island Fortress (#1540), batch 3: Galley Shed (#1547), Harbor Chain Tower (#1548), Cliff Landing (#1549)
 from village.isle_harbor import ISLE_HARBOR  # noqa: E402
 

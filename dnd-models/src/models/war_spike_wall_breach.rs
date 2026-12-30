@@ -2,14 +2,19 @@
 //! broken off and the bank has slid into the ditch: a ramp of mud leads up to the fire-step, with fallen logs, planks, the
 //! stone that did it, arrows and a skull. Pieces: `wall`, and `clip` for one joint.
 //!
+//! Detail pass (#2668): the wall is gone, but the camp still has a locked door. It stands alone in the breach, where one log is
+//! missing. The doorkeeper pushes against it with all its might; one hen has long walked round it, another sits on the lintel.
+//!
 //! Units mm, Z up, front = -Y (the outer side).
-use crate::geom::{interp, smoothstep, v};
+use crate::geom::{V3, interp, rot, smoothstep, v};
+use crate::kits::cog::hen;
+use crate::kits::folk;
 use crate::kits::infernal::bone;
 use crate::kits::steppe_camp::rock;
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, at, bx, rod, union};
+use crate::kits::village::{G, at, bx, chain, cyl_y, diff, hull, rod, sphere, torus, union};
 use crate::kits::village_props::skull;
-use crate::kits::war::{clan_mark, iron_plate, log, round_shield};
+use crate::kits::war::{DEEP, Mood, along, clan_mark, goblin_head, iron_plate, log, round_shield};
 use crate::kits::war_defense::{
     BACK, HALF, JOINT_Y, PITCH, RAILS, STEP_Z, WALL_Y, broken_log, clip, ditch, earth, high_stakes, inside, log_x, low_stakes, palings,
     rail, revetment, sockets, within,
@@ -20,6 +25,12 @@ use crate::{Built, Cfg, Manifold, Result};
 /// Logs that still stand on the left, and the first one that stands on the right.
 const LEFT: usize = 6;
 const RIGHT: usize = 13;
+
+/// Middle of the door in the wall line, and the axis of its lintel.
+const DOOR: [f64; 2] = [1.41, WALL_Y];
+const LINTEL: f64 = 15.6;
+/// Where the doorkeeper stands.
+const KEEPER: V3 = V3([1.41, -4.0, 5.3]);
 
 /// Height of the bank: in the breach a ramp from the filled ditch up to the step.
 fn ground(x: f64, y: f64) -> f64 {
@@ -49,6 +60,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         parts.push(rail(cfg, z, b + 0.4, G, &[13.6, 22.0]));
     }
     parts.extend(wreck(cfg, rng, a, b));
+    parts.push(door(cfg).translate(DOOR[0], DOOR[1], 0.0));
+    parts.push(at(&keeper(cfg), KEEPER));
+    parts.extend(hens(cfg));
     parts.push(clan_mark(cfg, 0, 2.7).translate(-17.0, -10.9, 17.2));
     parts.push(iron_plate(cfg, 5.2, 4.8, rng).translate(18.0, -11.0, 17.2));
     parts.push(inside(&iron_plate(cfg, 5.6, 5.0, rng), -16.6, 16.6));
@@ -101,4 +115,99 @@ fn wreck(cfg: &Cfg, rng: &mut Rng, a: f64, b: f64) -> Vec<Manifold> {
     }
     out.push(log(cfg, on(-8.8, 9.6, 0.5), on(-4.6, 10.6, 0.5), 1.0, rng));
     out
+}
+
+/// Door between two posts, 17 mm high, locked with a padlock on the outer side (-Y). The origin is in the wall line at z = 0.
+/// It has its own random numbers, so that the rest of the wall stays as it was.
+fn door(cfg: &Cfg) -> Manifold {
+    let rng = &mut Rng::new(2668);
+    let (w, t) = (2.6, 0.75);
+    let mut out = vec![log(cfg, v(-4.4, 0.0, LINTEL), v(4.4, 0.0, LINTEL + 0.2), 1.05, rng)];
+    out.extend([-2.9, 2.9].map(|x| log(cfg, v(x, 0.0, DEEP), v(x, 0.0, LINTEL), 1.1, rng)));
+    // three planks, and a peephole with a bar
+    let g = cfg.pick(0.17, 0.25);
+    let mut cut = vec![bx(-0.8, 0.8, -2.0, 2.0, 11.6, 13.2)];
+    for x in [-0.65, 0.65] {
+        cut.extend([-1.0, 1.0].map(|q| bx(x - g, x + g, q * t - 0.35, q * t + 0.35, 0.0, 20.0)));
+    }
+    out.push(diff(&bx(-w, w, -t, t, DEEP, LINTEL), &cut));
+    out.push(rod(v(0.0, 0.0, 11.0), v(0.0, 0.0, 14.0), cfg.pick(0.35, 0.5), 12));
+    // iron bands on both sides
+    for z in [6.0, 10.2] {
+        out.push(bx(-w, w, -t - 0.4, t + 0.4, z - 0.6, z + 0.6));
+    }
+    out.push(padlock(cfg).translate(0.0, -t - 0.6, 6.4));
+    union(&out)
+}
+
+/// Padlock 3.4 mm high, facing -Y; the origin is in the middle of its bottom.
+fn padlock(cfg: &Cfg) -> Manifold {
+    let bow = torus(0.85, cfg.pick(0.35, 0.5), 10, 24).rotate(90.0, 0.0, 0.0).translate(0.0, 0.0, 2.2);
+    let case = hull(&[bx(-1.3, 1.3, -0.7, 0.7, 0.0, 1.7), bx(-0.9, 0.9, -0.7, 0.7, 2.1, 2.2)]);
+    let r = cfg.pick(0.32, 0.4);
+    let hole = union(&[cyl_y(0.0, 1.3, r, -2.0, -0.3, 14), bx(-0.6 * r, 0.6 * r, -2.0, -0.3, 0.5, 1.3)]);
+    union(&[diff(&case, &[hole]), bow])
+}
+
+/// The doorkeeper, 10 mm high, leans with both hands and one cheek against the door, its eyes squeezed shut and the key on
+/// its belt. Faces -Y; the origin is between its feet, and the door 4.6 mm in front of it.
+fn keeper(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let (hips, chest) = (v(0.0, 0.1, 3.6), v(0.0, -1.9, 6.0));
+    let mut out = vec![
+        chain(&[hips, chest], &[1.45, 1.25], s),
+        along(&torus(1.45, cfg.pick(0.35, 0.5), 8, 20), hips.lerp(chest, 0.2), chest),
+        goblin_head(cfg, Mood::Winces, [v(2.3, 0.7, 0.4), v(3.0, 1.4, 1.0)]).rotate(0.0, 0.0, -75.0).translate(-0.2, -2.9, 7.9),
+        // the front leg is bent, the back one pushes
+        chain(&[v(0.8, 0.0, 3.4), v(1.5, -1.3, 1.9), v(1.2, -0.1, 0.6)], &[0.88, 0.72, 0.6], s),
+        e([1.2, -0.6, 0.45], [0.7, 1.1, 0.6]),
+        chain(&[v(-0.8, 0.3, 3.4), v(-1.1, 0.7, 1.8), v(-1.1, 1.7, 0.3)], &[0.88, 0.72, 0.6], s),
+        e([-1.1, 1.2, 0.05], [0.7, 1.1, 0.6]),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 1.2, -2.0, 6.2), v(q * 2.4, -2.7, 5.3), v(q * 1.9, -4.3, 6.4)], &[0.65, 0.58, 0.55], s));
+        out.push(e([q * 1.9, -4.45, 6.7], [0.75, 0.5, 0.9]));
+    }
+    // key on a ring
+    let k = cfg.pick(0.36, 0.5);
+    out.push(torus(0.75, k, 8, 20).rotate(0.0, 90.0, 0.0).translate(1.55, 0.7, 3.1));
+    out.push(chain(&[v(1.6, 0.7, 2.4), v(1.7, 0.9, 0.9)], &[k], 10));
+    out.push(chain(&[v(1.7, 0.9, 1.1), v(1.7, 1.6, 1.2)], &[k], 10));
+    union(&out)
+}
+
+/// One hen on the lintel, one on the fallen log inside the wall, on her way into the camp.
+fn hens(cfg: &Cfg) -> [Manifold; 2] {
+    let one = |p: V3, turn: f64| hen(cfg, &folk::Local(p, rot(0.0, 0.0, turn), 0.62));
+    [one(v(DOOR[0] + 0.4, DOOR[1], LINTEL + 0.8), -90.0), one(v(-4.7, -0.6, 7.9), 162.0)]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Door, doorkeeper and hens are one body each at both print targets; the keeper touches the door, a hen the lintel.
+    #[test]
+    fn door_is_well_kept() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let door = door(cfg).translate(DOOR[0], DOOR[1], 0.0);
+            let keeper = at(&keeper(cfg), KEEPER);
+            let [above, inside] = hens(cfg);
+            for (name, m) in [("door", &door), ("keeper", &keeper), ("hen above", &above), ("hen inside", &inside)] {
+                m.status().unwrap();
+                let bodies: Vec<f64> = m.decompose().iter().map(Manifold::volume).filter(|x| *x > 0.001).collect();
+                assert_eq!(bodies.len(), 1, "{name}, fdm {fdm}: {bodies:?}");
+                assert!(bounds(m)[1] > -HALF, "{name}, fdm {fdm}: over the edge");
+            }
+            assert!((&door ^ &keeper).volume() > 0.05, "fdm {fdm}: the keeper does not reach the door");
+            assert!((&door ^ &above).volume() > 0.05, "fdm {fdm}: the hen is not on the lintel");
+            assert!((&keeper ^ &inside).volume() < 1e-6, "fdm {fdm}");
+            // the hen inside sits on the log, whose middle line runs through these points
+            let (a, b) = (v(-6.4, -6.0, ground(-6.4, -6.0) + 0.7), v(-1.8, 8.6, ground(-1.8, 8.6) + 0.7));
+            assert!((&rod(a, b, 1.3, 24) ^ &inside).volume() > 0.05, "fdm {fdm}: the hen floats");
+        }
+    }
 }
