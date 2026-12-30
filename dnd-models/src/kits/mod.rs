@@ -86,6 +86,7 @@ pub mod infernal;
 pub mod insect;
 pub mod japan;
 pub mod jungle;
+pub mod jungle_beasts;
 pub mod jungle_folk;
 pub mod kimono;
 pub mod kobold;
