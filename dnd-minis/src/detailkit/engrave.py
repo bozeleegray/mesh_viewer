@@ -464,6 +464,7 @@ HP = {
     "nemean_lion": "Myth",
     "catoblepas": "Myth",
     "leucrotta": "Myth",
+    "sciapod": "Myth",
     "bonnacon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
