@@ -13,7 +13,7 @@ use crate::kits::steppe_camp::{bucket, rock, sack, wheel};
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, at, bx, chain, cone, cyl_x, diff, field, make_room, on_face, rod, solid, sphere, union};
 use crate::kits::village_props::{crow, ladder, skull};
-use crate::kits::war::{DEEP, Mud, PH, banner, clan_mark, iron_plate, log, mud, put, round_shield, stake, tie};
+use crate::kits::war::{DEEP, Mood, Mud, PH, banner, clan_mark, goblin_head, iron_plate, log, mud, put, round_shield, stake, tie};
 use crate::kits::war_defense::{decking, gong, pickets, plank_wall, within};
 use crate::kits::war_goblin::goblin_head;
 use crate::rng::Rng;
@@ -293,7 +293,7 @@ fn hoisted_goblin(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.2, 0.3), v(0.0, 0.2, 3.7)], &[1.35, 1.15], s),
         cone(0.0, 0.2, -0.6, 1.75, 1.4, 1.7, s),
-        goblin_head(cfg, false, [v(2.4, 0.7, -0.8), v(2.9, 0.9, -1.8)]).translate(0.0, 0.0, 5.6),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.7, -0.8), v(2.9, 0.9, -1.8)]).translate(0.0, 0.0, 5.6),
         // the leg that kicks
         chain(&[v(0.8, 0.1, 0.2), v(1.6, -1.8, -1.2), v(2.0, -1.2, -3.6)], &[0.85, 0.7, 0.55], s),
         e([2.0, -1.7, -3.9], [0.65, 1.1, 0.55]),
@@ -318,7 +318,7 @@ fn lookout(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.0, 4.2), v(0.0, -0.7, 8.2)], &[1.35, 1.2], s),
         cone(0.0, 0.0, 2.9, 1.8, 1.4, 1.8, s),
-        goblin_head(cfg, true, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -1.4, 10.7),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -1.4, 10.7),
         chain(&[v(-1.3, -0.7, 8.0), v(-2.7, -1.4, 8.5), rail], &[0.65, 0.58, 0.55], s),
         e([rail[0], rail[1], rail[2]], [0.75, 0.75, 0.6]),
         chain(&[v(1.3, -0.7, 8.0), v(2.0, -3.2, 8.9), hand], &[0.65, 0.58, 0.58], s),
