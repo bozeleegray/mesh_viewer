@@ -823,6 +823,11 @@ from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
 
+# River Trading Post (#1518), batch 1: Wharf Segments (#1521)
+from village.river_post import RIVER_POST  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_POST))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
