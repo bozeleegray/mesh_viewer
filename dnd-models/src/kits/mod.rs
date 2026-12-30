@@ -93,6 +93,7 @@ pub mod lion;
 pub mod lizard;
 pub mod litter;
 pub mod loft;
+pub mod manes;
 pub mod marsh_folk;
 pub mod membrane;
 pub mod mephit;

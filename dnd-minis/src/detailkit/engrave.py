@@ -139,6 +139,11 @@ HP = {
     "satyr_revelmaster": None,  # no SRD stat block
     "centaur_warden": None,  # no SRD stat block
     "shojo": "Folklore",
+    "mage_apprentice": "HP 49",  # Monster Manual 2024
+    "archmage": "HP 170",  # SRD 5.2
+    "manes": "HP 9",  # Monster Manual 2024
+    "manes_vaporspawn": "HP 19",  # Monster Manual 2024
+    "myconid_spore_servant": "HP 37",  # Monster Manual 2024
     "dretch": "HP 18",
     "nure_onna": "Folklore",
     "bearded_devil": "HP 52",

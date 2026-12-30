@@ -24,6 +24,8 @@ Figures tagged `any` are listed once, at the end.
 | Goristro | `goristro` | monster | L | repo |
 | Hezrou | `hezrou` | monster | L | srd |
 | Lamia | `lamia` | monster | L | srd |
+| Manes | `manes` | monster | S | assigned |
+| Manes Vaporspawn | `manes_vaporspawn` | monster | M | assigned |
 | Marilith | `marilith` | monster | L | srd |
 | Mezzoloth | `mezzoloth` | monster | M | assigned |
 | Minotaur | `minotaur` | monster | L | srd |
@@ -218,6 +220,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur | `minotaur` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Spore Servant | `myconid_spore_servant` | monster | M | assigned |
 | Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nemean Lion | `nemean_lion` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
@@ -1563,6 +1566,7 @@ Figures tagged `any` are listed once, at the end.
 | Amphisbaena | `amphisbaena` | monster | M | repo |
 | Androsphinx | `androsphinx` | monster | L | srd |
 | Animated Armor | `animated_armor` | monster | M | srd |
+| Archmage | `archmage` | monster | M | assigned |
 | Bake-kani | `bake_kani` | monster | M | repo |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
@@ -1632,6 +1636,7 @@ Figures tagged `any` are listed once, at the end.
 | Kyokotsu | `kyokotsu` | monster | M | repo |
 | Lich | `lich` | monster | M | srd |
 | Lizard | `lizard` | monster | S | assigned |
+| Mage Apprentice | `mage_apprentice` | monster | M | assigned |
 | Mimic | `mimic` | monster | M | srd |
 | Mokumokuren | `mokumokuren` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
@@ -2087,6 +2092,7 @@ Figures tagged `any` are listed once, at the end.
 | Minotaur Skeleton | `minotaur_skeleton` | monster | L | srd |
 | Myconid Adult | `myconid_adult` | monster | M | assigned |
 | Myconid Sovereign | `myconid_sovereign` | monster | L | repo |
+| Myconid Spore Servant | `myconid_spore_servant` | monster | M | assigned |
 | Myconid Sprout | `myconid_sprout` | monster | S | assigned |
 | Nothic | `nothic` | monster | M | repo |
 | Níðhöggr | `nidhogg` | monster | L | repo |
@@ -2154,6 +2160,7 @@ Figures tagged `any` are listed once, at the end.
 | Animated Broom | `animated_broom` | monster | S | repo |
 | Ankheg | `ankheg` | monster | L | srd |
 | Ao-andon | `ao_andon` | monster | M | repo |
+| Archmage | `archmage` | monster | M | assigned |
 | Aswang | `aswang` | monster | M | assigned |
 | Bake-danuki | `bake_danuki` | monster | M | repo |
 | Bakeneko | `bakeneko` | monster | S | repo |
@@ -2231,6 +2238,7 @@ Figures tagged `any` are listed once, at the end.
 | Lamashtu | `lamashtu` | monster | M | repo |
 | Lamassu | `lamassu` | monster | L | repo |
 | Lizard | `lizard` | monster | S | assigned |
+| Mage Apprentice | `mage_apprentice` | monster | M | assigned |
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |

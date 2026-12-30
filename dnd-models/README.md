@@ -135,6 +135,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |
 | (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole` (Githyanki, Githzerai, Empyrean) |
+| (Rust only) bloated head with sunken eyes and ragged teeth, clawed hand, limb with dead skin, sores | `kits::manes`: `head`, `hand`, `limb`, `sores` (Manes, Manes Vaporspawn) |
 | `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
