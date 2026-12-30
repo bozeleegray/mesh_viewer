@@ -248,6 +248,7 @@ ENVIRONMENTS = {
     "gnome_bard": ("assigned", ["any"]),
     "goblin_archer": ("srd", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
+    "goblin_hexer": ("assigned", ["feywild", "forest", "grassland", "hills", "underdark"]),
     "goblin_boss": ("variant", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",
         "jungle", "mountain", "ruins", "sewer", "swamp", "underdark", "urban"]),
     "goblin_scimitar": ("srd", ["arctic", "caves", "desert", "feywild", "forest", "grassland", "hills",

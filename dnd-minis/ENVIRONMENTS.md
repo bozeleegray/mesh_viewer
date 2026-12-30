@@ -525,6 +525,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Green Hag | `green_hag` | monster | M | srd |
@@ -661,6 +662,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -877,6 +879,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
@@ -1054,6 +1057,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gorgon | `gorgon` | monster | L | srd |
@@ -2086,6 +2090,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
+| Goblin Hexer | `goblin_hexer` | monster | S | assigned |
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Gray Ooze | `gray_ooze` | monster | M | srd |
