@@ -8,7 +8,8 @@ kits::war (dnd-models).
 `war_orc_longhut` - Orc Longhut (#191, 3x2): clan hut with a door 36 mm high, three sleeping places, a weapon rack, a
                     hearth with a pot, and trophy poles at the door. Pieces: `base`, and `roof`, stitched hides with a smoke hole.
 `war_ogre_den`    - Ogre's Den (#192, 2x2): boulder walls with a door 45 mm high between standing stones, a huge stew pot,
-                    a bone heap, a bed of hides and a cage with a captive gnome. Pieces: `base`, and `roof`, lashed logs.
+                    a bone heap, a bed of hides and a cage with a captive gnome,
+                    whose friend stands on a chopping block and picks the lock with a bent bone. Pieces: `base`, and `roof`, lashed logs.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel

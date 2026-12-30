@@ -222,6 +222,7 @@ ENVIRONMENTS = {
     "catoblepas": ("assigned", ["swamp", "grassland"]),
     "leucrotta": ("assigned", ["desert", "grassland", "hills"]),
     "sciapod": ("assigned", ["desert", "grassland"]),
+    "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),

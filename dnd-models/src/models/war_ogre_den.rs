@@ -1,6 +1,6 @@
 //! Goblinoid War Camp (#189), batch 1: Ogre's Den (#192), 2x2. Boulders piled into four walls, with a door 45 mm high
 //! between two standing stones. Pieces: `base`, with the walls, a huge stew pot over a fire, a heap of bones, a bed of hides
-//! and a cage with a captive; `roof`, logs lashed to a frame with a hide thrown over them, which lifts off.
+//! and a cage with a captive, whose friend stands on a chopping block and picks the lock; `roof`, logs lashed to a frame with a hide thrown over them, which lifts off.
 //!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{linspace, v};
@@ -30,6 +30,10 @@ const Z: f64 = PH - 0.3;
 const POT: [f64; 2] = [-7.6, 7.6];
 /// Cage: center, half width and height.
 const CAGE: [f64; 4] = [9.6, 11.0, 4.9, 15.0];
+/// Height of the cage's lock, as a share of the cage.
+const LOCK: f64 = 0.58;
+/// Height of the chopping block the rescuer stands on: it puts their hands level with the lock.
+const BLOCK: f64 = 4.2;
 
 const ROOF: Roof = Roof { hw: W, hl: D, z1: ZW, t: TW, over: 1.6 };
 
@@ -64,6 +68,9 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(put(&bone_heap(cfg, 4.6, rng), -11.0, -8.6, Z, 30.0));
     parts.push(put(&bed(cfg, rng), 11.2, -4.8, Z, 0.0));
     parts.extend(litter(cfg, rng));
+    // in front of the lock, a little way back from it
+    let [x, y, e, _] = CAGE;
+    parts.push(put(&rescuer(cfg), x + e / 2.0 + 1.0, y - e - 4.4, Z, 0.0));
     &union(&parts) ^ &bx(-C, C, -C, C, 0.0, 90.0)
 }
 
@@ -170,9 +177,9 @@ fn cage(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         // the top
         out.push(chain(&[v(u, -e, h + 0.2), v(u, e, h + 0.2)], &[r], 12));
     }
-    out.push(chain(&[v(-e, -e, 0.58 * h), v(e, -e, 0.58 * h)], &[r], 12));
+    out.push(chain(&[v(-e, -e, LOCK * h), v(e, -e, LOCK * h)], &[r], 12));
     // lock on the corner post, and ropes round the corners
-    out.push(bx(-1.1, 1.1, -1.2, 0.4, -1.5, 1.3).translate(e / 2.0 + 1.0, -e, 0.58 * h));
+    out.push(bx(-1.1, 1.1, -1.2, 0.4, -1.5, 1.3).translate(e / 2.0 + 1.0, -e, LOCK * h));
     for (a, b) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
         out.push(tie(cfg, v(a * e, b * e, h - 1.8), v(0.0, 0.0, 1.0), 1.0));
     }
@@ -202,6 +209,35 @@ fn captive(cfg: &Cfg) -> Manifold {
         out.push(e([q * 2.45, -4.2, 5.5], [0.85, 0.85, 0.7]));
     }
     union(&out)
+}
+
+/// The captive's friend on a chopping block, facing +Y, both fists round a bent bone that is in the lock.
+fn rescuer(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        // leaning in to the work
+        chain(&[v(0.0, 0.0, 2.2), v(0.0, 0.25, 3.6), v(0.0, 0.4, 4.9)], &[1.45, 1.35, 1.1], s),
+        e([0.0, 0.7, 6.4], [1.35, 1.35, 1.4]),
+        e([0.0, 2.1, 6.2], [0.42, 0.5, 0.42]),
+        hull(&[e([0.0, 1.4, 5.7], [1.1, 0.7, 0.7]), e([0.0, 1.6, 4.3], [0.45, 0.4, 0.4])]),
+        // the same pointed cap as the captive's, pushed back
+        cone(0.0, 0.0, 0.0, 1.5, 0.45, 3.4, s).rotate(10.0, 0.0, 0.0).translate(0.0, 0.6, 7.0),
+        cyl(0.0, 0.6, 6.8, 1.65, cfg.pick(0.7, 1.0), s),
+        // the bone pick: its crooked end sticks up behind the fists
+        chain(&[v(-0.6, 1.7, 5.4), v(0.0, 2.4, 4.5), v(0.0, 3.8, 4.5)], &[cfg.pick(0.4, 0.55)], s),
+        sphere(cfg.pick(0.55, 0.65), 12).translate(-0.6, 1.7, 5.4),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(e([q * 1.4, 0.7, 6.3], [0.5, 0.45, 0.6]));
+        out.push(chain(&[v(q * 0.8, 0.0, 2.4), v(q * 1.0, 0.1, 0.4)], &[0.8, 0.7], s));
+        out.push(e([q * 1.0, 0.45, 0.35], [0.65, 1.0, 0.55]));
+        out.push(chain(&[v(q * 1.1, 0.4, 4.6), v(q * 1.7, 1.4, 3.9), v(q * 0.55, 2.5, 4.5)], &[0.75, 0.62, 0.6], s));
+        out.push(e([q * 0.5, 2.6, 4.5], [0.7, 0.7, 0.7]));
+    }
+    // the block reaches down into the mud through the foot of the bed
+    let block = cyl(0.0, 0.0, -0.5, 2.2, BLOCK + 0.5, cfg.seg(28));
+    union(&[block, union(&out).translate(0.0, 0.0, BLOCK - 0.1)])
 }
 
 /// Bed of the ogre: hides in layers on brushwood, a rock for a pillow. Along Y, 9 x 15 mm.
