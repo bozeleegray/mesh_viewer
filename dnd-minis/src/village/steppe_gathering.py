@@ -1,8 +1,9 @@
 """Steppe Nomad Camp (#162), batch 6: gathering places, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
 
   steppe_wrestling_ring  Festival Ring (#184, 3x3): a wrestling circle marked by a twisted rope pegged to
-                         the grass round a trampled bed (two 25 mm bases fit side by side), with starting
-                         lines and a centre ring; behind it a row of three archery targets with a basket of
+                         the grass round a trampled bed, with starting lines and a centre ring; in it the
+                         champion on his back and the hedgehog that has thrown him (one 25 mm base fits
+                         in front of them); behind it a row of three archery targets with a basket of
                          arrows, and the judges' stand under a hipped felt awning; a war drum with beaters,
                          banner stands and a feast table round the edge. Pieces: base, awning.
   steppe_trade_tent      Caravan Trade Tent (#185, 3x2): a long felt tent with rounded ends, its front open
@@ -18,6 +19,8 @@ from detailkit import rustmodel
 
 
 def wrestling_ring():
+    """Festival Ring (3x3). Pieces: base, awning. The champion has lost to a hedgehog, which dances the eagle dance on his
+    belly in the victor's belt; its young beat the war drum, sit in the prize cup and cheer at the rope."""
     return rustmodel.pieces("steppe_wrestling_ring")
 
 

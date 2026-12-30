@@ -1,11 +1,19 @@
+//! Festival Ring (3x3). Pieces: base (ring, targets, judges' stand, drum, banners, feast table), awning.
 //!
-use crate::geom::{v, V3};
+//! Detail pass (#2577): the champion has lost to a hedgehog. He lies on his back in the ring, hands up, his hat under his
+//! head; the winner stands on his belly in the victor's belt and dances the eagle dance. Of its young, one beats the war
+//! drum, one looks out of the prize cup and two cheer outside the rope.
+use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
+use crate::kits::folk::{face, Mouth};
+use crate::kits::place::Local;
+use crate::kits::sculpt::{on, vine};
 use crate::kits::steppe::{cloud_scroll, eagle_relief, frame, grass_plate, GP};
 use crate::kits::steppe_camp::{
     arrow, arrow_basket, banner_stand, bowl, ell, felt_rug, horses_clip, horses_ring, horses_rope, low_table, rope_coil, ZUP,
 };
-use crate::kits::village::{bx, cone, cyl, cyl_x, cyl_y, hull, jar, revolve, rod, section, sphere, union, G};
+use crate::kits::village::{bx, cone, cyl, cyl_x, cyl_y, hull, jar, revolve, rod, section, solid, sphere, union, G};
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Op, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 use manifold_csg::CrossSection;
 use std::f64::consts::PI;
@@ -98,6 +106,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.push(arrow_basket(cfg, 12.0, 19.6, GP, &mut rng));
     parts.extend([aw_poles(cfg).translate(AW_CX, AW_CY, 0.0), judges(cfg).translate(AW_CX, AW_CY, 0.0)]);
     parts.push(war_drum(cfg, drum[0], drum[1], GP, -40.0));
+    parts.extend([sculpted(cfg, &bout(cfg, bed)), sculpted(cfg, &drummer(cfg, drum)), cup_guest(cfg)]);
+    // the two outside the rope, between its pegs
+    for (deg, hands) in [(-60.0, [[-3.0, -0.9, 7.0], [3.0, -0.9, 7.0]]), (-30.0, [[-3.3, -1.2, 5.4], [2.4, -1.2, 7.6]])] {
+        let a = f64::to_radians(deg);
+        let at = v(cx + (big_r + 2.2) * a.cos(), cy + (big_r + 2.2) * a.sin(), GP - 0.05);
+        parts.push(sculpted(cfg, &hedgehog(cfg, &Local::new(at, rot(0.0, 0.0, deg - 90.0), 0.75), hands)));
+    }
     parts.extend([
         banner_stand(cfg, ban1[0], ban1[1], GP, 34.0, 180.0, &mut rng),
         banner_stand(cfg, ban2[0], ban2[1], GP, 34.0, -90.0, &mut rng),
@@ -213,7 +228,7 @@ fn aw_poles(cfg: &Cfg) -> Manifold {
 }
 
 /// Judges' stand under the awning (awning frame): a low plank dais with a rug, three seats (a
-/// high-backed one in the middle), and a table with the prize cup, bowls and a victor's belt.
+/// high-backed one in the middle), and a table with the prize cup and bowls.
 fn judges(cfg: &Cfg) -> Manifold {
     let zd = GP + 1.6;
     let mut dais = bx(-10.6, 10.6, -5.2, 6.6, GP - 0.1, zd);
@@ -265,13 +280,11 @@ fn judges(cfg: &Cfg) -> Manifold {
         bowl(cfg, -4.6, -1.7, zt, 0.75, 0.8),
         jar(cfg, 4.4, -2.2, zt, 0.9, 2.6, false),
     ]);
-    // rolled victor's belt
-    parts.push(cyl(2.7, -3.0, zt - 0.1, 1.05, cfg.pick(0.7, 1.0) + 0.1, 20));
     union(&parts)
 }
 
 /// Barrel war drum on a four-legged stand: laced heads with rims, a zigzag of lacing and
-/// two beaters lying across the head.
+/// a beater lying across the head; the drummer has the other one.
 fn war_drum(cfg: &Cfg, x: f64, y: f64, z: f64, ang: f64) -> Manifold {
     let sg = cfg.seg(48);
     let (r, h, zb) = (4.6, 7.4, z + 4.2);
@@ -308,11 +321,8 @@ fn war_drum(cfg: &Cfg, x: f64, y: f64, z: f64, ang: f64) -> Manifold {
     }
     let zt = zb + h;
     let br = cfg.pick(0.45, 0.6);
-    // beaters
-    for s in [-1.0, 1.0] {
-        let (p, q) = ([-3.6, s * 1.3, zt + br * 0.6], [2.0, s * 0.9, zt + br * 0.6]);
-        parts.extend([rod(V3(p), V3(q), br, 10), ell(cfg, V3(q), v(1.1, 0.9, 0.85), 14)]);
-    }
+    let (p, q) = (v(-3.6, -1.3, zt + br * 0.6), v(2.0, -0.9, zt + br * 0.6));
+    parts.extend([rod(p, q, br, 10), ell(cfg, q, v(1.1, 0.9, 0.85), 14)]);
     union(&parts).rotate(0.0, 0.0, ang).translate(x, y, 0.0)
 }
 
@@ -392,4 +402,179 @@ fn awning(cfg: &Cfg) -> Manifold {
     }
     let m = &m + &(&union(&fin) - &void);
     m.translate(AW_CX, AW_CY, 0.0)
+}
+
+// ---------------------------------------------------------------- the champion and the hedgehogs
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The champion on his back, head to the right, and the winner on his belly.
+fn bout(cfg: &Cfg, bed: f64) -> Vec<Op> {
+    // x toward his head, z above the earth; his left side is at -y, toward the front
+    let c = v(1.0, 0.5, bed);
+    let w = |x: f64, y: f64, z: f64| c + v(x, y, z);
+    let ell = |q: V3, r: V3| Ellipsoid(q, r, M3::ID);
+    let mut o = vec![
+        // wrestler's jacket: back, flanks and sleeves; it leaves the chest bare
+        add(ell(w(4.6, 0.0, 2.7), v(5.0, 5.15, 3.7)), 0.0),
+        sub(Cuboid(w(4.6, 0.0, 6.0), v(6.0, 3.0, 3.2), 0.2, M3::ID), 0.1),
+        // belly, chest, hips, neck
+        add(ell(w(0.0, 0.0, 3.6), v(4.6, 4.6, 4.0)), 0.06),
+        add(ell(w(5.2, 0.0, 2.9), v(3.8, 4.7, 3.2)), 0.06),
+        add(ell(w(-4.2, 0.0, 2.6), v(2.6, 3.8, 2.9)), 0.4),
+        add(Cone(w(8.0, 0.0, 2.6), w(11.2, 0.0, 3.6), 1.8, 1.55), 0.35),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(ell(w(5.4, 1.9 * s, 5.3), v(1.9, 1.8, 0.85)), 0.25));
+    }
+    // cords drawn over the finished trunk: the tie of the jacket and the waistband
+    let trunk = Field::from_ops(&o, cfg.vox(0.2), 0.8);
+    let over = |x: f64, z: f64, deg: f64| -> Option<(V3, V3)> {
+        let (sn, cs) = deg.to_radians().sin_cos();
+        on(&trunk, w(x, 0.0, z), v(0.0, sn, cs), 9.0)
+    };
+    for (x, z, r) in [(2.8, 3.0, cfg.pick(0.32, 0.5)), (-3.4, 2.8, cfg.pick(0.5, 0.65))] {
+        let line = linspace(-100.0, 100.0, 15).filter_map(|a| over(x, z, a)).map(|(p, _)| p).collect::<Vec<_>>();
+        o.push(add(vine(&line, &[r; 3]), 0.05));
+    }
+    if let Some((p, n)) = over(2.8, 3.0, -35.0) {
+        // the bow of the tie
+        let r = cfg.pick(0.3, 0.5);
+        o.push(add(Sphere(p + n * 0.2, 0.55), 0.05));
+        for s in [-1.0, 1.0] {
+            o.push(add(Ring(p + n * 0.15 + v(0.95 * s, 0.0, 0.0), n, 0.62, r), 0.05));
+        }
+    }
+
+    // legs: the left one flat on the ground, the right knee drawn up. hip, knee, ankle, tip of the foot, turned-up toe
+    let left = [w(-4.6, -2.2, 2.3), w(-10.5, -4.2, 2.1), w(-16.6, -6.0, 1.1), w(-17.0, -6.9, 5.1), w(-16.1, -7.1, 6.1)];
+    let right = [w(-4.6, 2.2, 2.4), w(-9.0, 3.6, 6.8), w(-12.6, 4.2, 1.7), w(-15.6, 4.6, 0.95), w(-16.9, 4.7, 2.0)];
+    for ([hip, knee, ankle, ball, toe], sole) in [(left, v(-1.0, -0.2, 0.0)), (right, v(0.0, 0.0, -1.0))] {
+        let (d, shin) = ((knee - hip).unit(), (ankle - knee).unit());
+        o.push(add(Cone(hip, knee, 2.35, 1.6), 0.35));
+        o.push(add(Sphere(knee, 1.7), 0.2));
+        o.push(add(Ring(hip.lerp(knee, 0.3), d, 2.1, cfg.pick(0.4, 0.55)), 0.06)); // leg of the briefs
+        // boot: shaft with a rolled top, foot, sole
+        o.push(add(Cone(knee, ankle, 1.35, 1.1), 0.1));
+        let top = knee.lerp(ankle, 0.34);
+        o.push(add(Cone(top, ankle, 1.7, 1.2), 0.05));
+        o.push(add(Ring(top, shin, 1.55, cfg.pick(0.42, 0.55)), 0.05));
+        o.push(add(Cone(ankle, ball, 1.2, 0.95), 0.25));
+        o.push(add(Cone(ball, toe, 0.9, 0.5), 0.25));
+        let m = basis(ball - ankle, sole);
+        let mid = ankle.lerp(ball, 0.45) + m.0[1] * 0.95;
+        o.push(add(Cuboid(mid, v(1.15, 0.35, 0.5 * (ball - ankle).len() + 0.95), 0.25, m), 0.05));
+    }
+
+    // arms: elbows on the ground, hands up, palms toward the winner
+    let finger = cfg.r_feature(0.36);
+    for s in [-1.0, 1.0] {
+        let (shoulder, elbow, wrist) = (w(7.2, 4.2 * s, 2.2), w(5.8, 8.9 * s, 1.15), w(5.0, 9.2 * s, 6.0));
+        o.push(add(Sphere(shoulder, 1.95), 0.3));
+        o.push(add(Cone(shoulder, elbow, 1.75, 1.3), 0.25));
+        o.push(add(Cone(elbow, wrist, 1.3, 0.85), 0.12));
+        o.push(add(Ring(wrist, (wrist - elbow).unit(), 0.8, cfg.pick(0.34, 0.5)), 0.05)); // cuff
+        let (n, u) = (v(-0.48, -0.88 * s, 0.0).unit(), v(-0.88 * s, 0.48, 0.0).unit());
+        let palm = wrist + v(0.0, 0.0, 1.35);
+        o.push(add(Cone(wrist, palm, 0.68, 0.6), 0.1));
+        o.push(add(Ellipsoid(palm, v(0.95, 0.52, 1.0), M3([u, n, UP])), 0.15));
+        for a in cfg.choose(vec![-30.0, -10.0, 10.0, 30.0], vec![-34.0, 0.0, 34.0]) {
+            let (sn, cs) = f64::to_radians(a).sin_cos();
+            let dir = u * sn + UP * cs;
+            o.push(add(Cone(palm + dir * 0.6, palm + dir * 2.4 - n * 0.25, finger, finger), 0.06));
+        }
+        // the thumbs point at his head
+        o.push(add(Cone(palm, palm - u * (1.75 * s) + v(0.0, 0.0, 0.35), finger, finger), 0.08));
+    }
+
+    // the hat, squashed under the back of his head, its point and knob behind
+    o.push(add(ell(w(12.9, 0.0, 1.0), v(3.3, 3.1, 1.6)), 0.05));
+    o.push(add(Ring(w(12.9, 0.0, 0.7), UP, 2.9, 0.8), 0.15));
+    o.push(add(Cone(w(15.2, 0.0, 1.2), w(18.0, 0.6, 0.9), 1.5, 0.6), 0.3));
+    o.push(add(Sphere(w(18.6, 0.7, 0.8), 0.85), 0.06));
+    // the head, raised toward the winner; its -y is the face
+    let (sn, cs) = f64::to_radians(25.0).sin_cos();
+    let h = Local::new(w(11.6, 0.0, 4.0), M3([v(0.0, -1.0, 0.0), v(sn, 0.0, -cs), v(cs, 0.0, sn)]), 1.0);
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, -0.2), (0.7, 0.5), 0.0));
+    o.push(add(h.ell([0.0, 0.45, 0.78], [2.0, 1.95, 1.95]), 0.04)); // cropped hair
+    for s in [-1.0, 1.0] {
+        let hair = cfg.pick(0.3, 0.5);
+        o.push(add(h.tube(&[[0.15 * s, -2.4, -0.98], [1.0 * s, -2.1, -1.1], [1.75 * s, -1.75, -1.8]], &[hair, hair, 0.8 * hair]), 0.06));
+        let brow = cfg.pick(0.26, 0.4);
+        o.push(add(h.tube(&[[0.3 * s, -2.05, 1.0], [0.85 * s, -1.95, 0.82], [1.4 * s, -1.6, 0.5]], &[brow]), 0.08));
+    }
+
+    // the winner, turned a little toward his face, in the belt from the judges' table
+    let k = Local::new(w(0.0, 0.0, 7.35), rot(0.0, 0.0, 20.0), 1.0);
+    o.extend(hedgehog(cfg, &k, [[-3.9, -0.8, 5.5], [3.9, -0.8, 5.5]]));
+    o.push(add(Ring(k.p(0.0, 0.2, 2.4), k.dir(0.0, 0.1, 1.0), 1.85, cfg.pick(0.38, 0.5)), 0.04));
+    o.push(add(k.disc([0.0, -1.2, 2.4], [0.0, -2.15, 2.4], 1.0, 1.0, 0.12), 0.03));
+    o.push(add(k.sphere([0.0, -2.1, 2.4], 0.45), 0.03));
+    o
+}
+
+/// Hedgehog upright on its hind feet, in the frame h: feet at the origin, facing -Y, 8 units high; `hands`: the right and
+/// the left forepaw.
+fn hedgehog(cfg: &Cfg, h: &Local, hands: [[f64; 3]; 2]) -> Vec<Op> {
+    let mut o = vec![
+        add(h.ell([0.0, 0.2, 2.9], [1.9, 1.7, 2.7]), 0.0),
+        add(h.sphere([0.0, -0.5, 6.0], 1.5), 0.3),
+        add(h.cone([0.0, -1.4, 5.9], [0.0, -3.0, 6.2], 0.9, 0.42), 0.25),
+        add(h.sphere([0.0, -3.2, 6.35], 0.48), 0.03),
+    ];
+    let limb = cfg.r_haft(0.5 * h.s);
+    for (s, hand) in [-1.0, 1.0].into_iter().zip(hands) {
+        o.push(add(h.ell([0.9 * s, -0.9, 0.35], [0.65, 1.15, 0.55]), 0.1));
+        o.push(add(h.ell([1.3 * s, -0.55, 7.1], [0.6, 0.4, 0.6]), 0.08));
+        o.push(add(h.sphere([0.62 * s, -1.75, 6.6], 0.3), 0.02));
+        let (shoulder, paw) = (h.p(1.3 * s, -0.5, 4.3), h.at(V3(hand)));
+        o.push(add(Cone(shoulder, paw, limb.max(0.65 * h.s), limb), 0.15));
+        o.push(add(Sphere(paw, limb + 0.1), 0.08));
+    }
+    // coat of spines over the back and the crown; the face and the belly stay free
+    let gap: f64 = cfg.pick(0.95, 1.5);
+    let tip = cfg.tip(0.12);
+    let root = (0.38 * h.s).max(0.28).max(tip);
+    for (c, e, low) in [(v(0.0, 0.8, 3.4), v(2.1, 1.75, 3.0), -0.8), (v(0.0, 0.2, 6.3), v(1.65, 1.45, 1.5), -0.3)] {
+        o.push(add(h.ell(c.0, e.0), 0.05));
+        let mean = (e[0] * e[1] + e[1] * e[2] + e[2] * e[0]) / 3.0;
+        let n = (4.0 * PI * mean / (gap * gap)).ceil();
+        for i in 0..n as usize {
+            let z = 1.0 - 2.0 * (i as f64 + 0.5) / n;
+            let (sn, cs) = (2.399_963 * i as f64).sin_cos();
+            let q = v((1.0 - z * z).sqrt() * cs, (1.0 - z * z).sqrt() * sn, z);
+            if q[1] < -0.12 || z < low {
+                continue;
+            }
+            let p = c + q.zip(e, |q, e| 0.9 * q * e);
+            let d = (q.zip(e, |q, e| q / e).unit() + v(0.0, 0.2, 0.25)).unit();
+            o.push(add(Cone(h.at(p), h.at(p + d * 1.5), root, tip), 0.03));
+        }
+    }
+    o
+}
+
+/// The young one on the war drum, a beater raised in its right paw.
+fn drummer(cfg: &Cfg, drum: [f64; 2]) -> Vec<Op> {
+    // on the free half of the drumhead, beside the beater that lies there
+    let h = Local::new(v(drum[0] + 0.76, drum[1] + 1.84, GP + 11.55), rot(0.0, 0.0, 25.0), 0.7);
+    let hand = [-3.2, -1.0, 6.2];
+    let mut o = hedgehog(cfg, &h, [hand, [3.4, -1.0, 5.0]]);
+    let [x, y, z] = hand;
+    let (a, b) = (h.p(x + 0.3, y + 0.1, z - 1.5), h.p(x - 1.4, y - 0.7, z + 5.0));
+    let r = cfg.pick(0.45, 0.6);
+    o.push(add(Cone(a, b, r, r), 0.05));
+    o.push(add(Ellipsoid(b, v(0.9, 0.85, 1.1), basis(b - a, v(0.0, 1.0, 0.0))), 0.05));
+    o
+}
+
+/// The one in the prize cup, head and forepaws over the rim.
+fn cup_guest(cfg: &Cfg) -> Manifold {
+    // rim of the cup on the judges' table
+    let rim = GP + 1.6 + cfg.pick(0.6, 0.9) + 3.6 + 3.6;
+    let s = 0.55;
+    let h = Local::new(v(AW_CX, AW_CY - 2.6, rim - 4.6 * s), M3::ID, s);
+    let m = sculpted(cfg, &hedgehog(cfg, &h, [[-1.7, -2.1, 4.8], [1.7, -2.1, 4.8]]));
+    &m ^ &bx(AW_CX - 9.0, AW_CX + 9.0, AW_CY - 12.0, AW_CY + 6.0, rim - 0.4, rim + 9.0)
 }
