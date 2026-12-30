@@ -200,6 +200,7 @@ ENVIRONMENTS = {
     "giant_boar": ("assigned", ["forest", "grassland", "hills"]),
     "goat": ("assigned", ["grassland", "hills", "mountain"]),
     "frog": ("assigned", ["forest", "jungle", "swamp", "water"]),
+    "lizard": ("assigned", ["desert", "forest", "grassland", "hills", "jungle", "ruins", "swamp", "urban"]),
     "giant_toad": ("assigned", ["forest", "jungle", "swamp", "water"]),
     "hippopotamus": ("assigned", ["grassland", "swamp", "water"]),
     "horse_line_guard": ("srd", ["grassland"]),
