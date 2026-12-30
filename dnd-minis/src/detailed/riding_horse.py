@@ -6,7 +6,8 @@ on the rein.
 Saddle, girth, bridle, a mane that lifts in the wind; a dirt road with two ruts, stones and grass, a signpost with a wren on
 it.
 
-Hit points 13, armor class 10 and challenge 1/4 from SRD 5.1 (armor class 11 in SRD 5.2). An animal without gear in the stat block; the scene is an
+Hit points 13, armor class 10 and challenge 1/4 from SRD 5.1 (armor class 11 in SRD 5.2).
+An animal without gear in the stat block; the scene is an
 original design.
 Original sculpt.
 

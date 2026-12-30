@@ -149,6 +149,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) lick of flame, head and burning mane of a salamander, spines along a body, floor of lava plates | `kits::fire_kin`: `lick`, `head`, `mane`, `spines`, `lava` (Salamander Fire Snake, Salamander Inferno Master) |
 | (Rust only) head, clawed hand and foot of a quaggoth, into a field or a list of parts | `kits::quaggoth`: `head`, `hand`, `foot` (Quaggoth, Quaggoth Thonot) |
 | body of the Lizardfolk in any stance (`Stance`, `Figure`): limbs, tail, regional scales, crest, clawed grip for either hand, loincloth, necklace | `kits::lizardfolk` (Lizardfolk, Geomancer, Sovereign) |
+| (Rust only) a slaad on the joints of `pose`: trunk with a hump and a paunch, toad's head with teeth, vocal sac, clawed hands, blades on a hand, webbed feet, warts; ground of loose plates, drifting rocks, a four-sided die | `kits::slaad` (the six slaadi of #1078) |
+| (Rust only) living shadow: wisps off a body or along a spine, a shade that rises from the ground, a snuffed candle; a Medium dragon in a pose of `great_dragon` | `kits::shade`; `kits::great_dragon::build_small`, `Color::Shadow` (Shadow Dragon, Juvenile Shadow Dragon) |
 | (Rust only) ringed maggot along a line, its human head, a frame that looks a given way | `kits::larva`: `body`, `head`, `facing` (Larva, Swarm of Larvae) |
 | `horse.py`; `bow_ops` of `folk.py` | `kits::horse`; `kits::bow` |
 | `wolf.py`: the whole furred animal; `head_ops` of `lion.py` | `kits::wolf`; `kits::lion` |

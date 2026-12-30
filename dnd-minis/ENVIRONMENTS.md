@@ -126,7 +126,9 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Blue Slaad | `blue_slaad` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
+| Death Slaad | `death_slaad` | monster | M | assigned |
 | Deva | `deva` | monster | M | srd |
 | Empyrean | `empyrean` | monster | L | assigned |
 | Empyrean Iota | `empyrean_iota` | monster | M | assigned |
@@ -137,6 +139,8 @@ Figures tagged `any` are listed once, at the end.
 | Githzerai Psion | `githzerai_psion` | monster | M | assigned |
 | Githzerai Zerth | `githzerai_zerth` | monster | M | assigned |
 | Gold Dragon Wyrmling | `gold_dragon_wyrmling` | monster | M | srd |
+| Gray Slaad | `gray_slaad` | monster | M | assigned |
+| Green Slaad | `green_slaad` | monster | L | assigned |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
@@ -148,7 +152,9 @@ Figures tagged `any` are listed once, at the end.
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Planetar | `planetar` | monster | L | srd |
+| Red Slaad | `red_slaad` | monster | L | assigned |
 | Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
+| Slaad Tadpole | `slaad_tadpole` | monster | S | assigned |
 | Solar | `solar` | monster | L | srd |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 
@@ -474,6 +480,7 @@ Figures tagged `any` are listed once, at the end.
 | Sea Hag | `sea_hag` | monster | M | srd |
 | Serpopard | `serpopard` | monster | L | repo |
 | Set animal | `set_animal` | monster | M | repo |
+| Sphinx of Secrets | `sphinx_of_secrets` | monster | L | assigned |
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Stirge | `stirge` | monster | S | srd |
@@ -1746,6 +1753,7 @@ Figures tagged `any` are listed once, at the end.
 | Sluagh | `sluagh` | monster | M | repo |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
+| Sphinx of Secrets | `sphinx_of_secrets` | monster | L | assigned |
 | Sphinx of Wonder | `sphinx_of_wonder` | monster | S | assigned |
 | Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
@@ -1835,6 +1843,7 @@ Figures tagged `any` are listed once, at the end.
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
+| Juvenile Shadow Dragon | `juvenile_shadow_dragon` | monster | M | assigned |
 | Lich | `lich` | monster | M | srd |
 | Likho | `likho` | monster | M | repo |
 | Mummy | `mummy` | monster | M | srd |
@@ -1845,6 +1854,7 @@ Figures tagged `any` are listed once, at the end.
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Revenant | `revenant` | monster | M | assigned |
 | Shadow | `shadow` | monster | M | srd |
+| Shadow Dragon | `shadow_dragon` | monster | L | assigned |
 | Skeleton Archer | `skeleton_archer` | monster | M | srd |
 | Skeleton Mage | `skeleton_mage` | monster | M | variant |
 | Skeleton Warrior | `skeleton_warrior` | monster | M | srd |
@@ -2190,6 +2200,7 @@ Figures tagged `any` are listed once, at the end.
 | Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
+| Juvenile Shadow Dragon | `juvenile_shadow_dragon` | monster | M | assigned |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -2227,6 +2238,7 @@ Figures tagged `any` are listed once, at the end.
 | Salamander Fire Snake | `salamander_fire_snake` | monster | M | assigned |
 | Salamander Inferno Master | `salamander_inferno_master` | monster | L | assigned |
 | Shadow | `shadow` | monster | M | srd |
+| Shadow Dragon | `shadow_dragon` | monster | L | assigned |
 | Shrieker | `shrieker` | monster | M | srd |
 | Spectator | `spectator` | monster | M | repo |
 | Specter | `specter` | monster | M | srd |
@@ -2338,6 +2350,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Graveyard Revenant | `graveyard_revenant` | monster | H | assigned |
+| Gray Slaad | `gray_slaad` | monster | M | assigned |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |

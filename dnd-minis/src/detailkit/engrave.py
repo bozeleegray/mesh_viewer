@@ -785,6 +785,15 @@ HP = {
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "giant_constrictor_snake": "HP 60",
     "sphinx_of_wonder": "HP 24",
+    "juvenile_shadow_dragon": "HP 45",  # Monster Manual 2024
+    "shadow_dragon": "HP 189",  # Monster Manual 2024
+    "slaad_tadpole": "HP 7",  # Monster Manual 2024
+    "red_slaad": "HP 93",  # Monster Manual 2024
+    "blue_slaad": "HP 133",  # Monster Manual 2024
+    "green_slaad": "HP 144",  # Monster Manual 2024
+    "gray_slaad": "HP 150",  # Monster Manual 2024
+    "death_slaad": "HP 178",  # Monster Manual 2024
+    "sphinx_of_secrets": "HP 136",  # Monster Manual 2024
     "hedge_witch": "HP 27 (Druid)",
     "octopus": "HP 3",
     "giant_seahorse": "HP 16",
