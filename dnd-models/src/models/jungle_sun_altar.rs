@@ -7,6 +7,7 @@ use crate::kits::jungle::{
     bowl, brazier, broadleaf, fern, garland, jungle_plate, litter, root, stair, step_fret, sun_disk, tier, vine, Surface,
 };
 use crate::kits::limbs::FlatCone;
+use crate::kits::jungle_beasts::sloth_head;
 use crate::kits::place::Local;
 use crate::kits::underdark::{filled, frustum, inset, polar, turn, up, Area, PH};
 use crate::kits::village::{bx, cyl, cyl_y, diff, hull_points, solid, union};
@@ -261,26 +262,7 @@ fn sloth(cfg: &Cfg, k: &Local) -> Vec<Op> {
         }
     }
 
-    // head: round and flat-faced
-    let h = Local::new(k.p(-0.6, -2.9, 4.8), rot(10.0, 10.0, -16.0), 1.0);
-    o.push(add(h.ell([0.0, 0.0, 0.0], [1.95, 1.7, 1.75]), 0.3));
-    o.push(add(h.ell([0.0, -1.15, -0.35], [1.15, 0.75, 0.85]), 0.25)); // muzzle
-    o.push(add(h.ell([0.0, -1.85, -0.05], [cfg.pick(0.45, 0.55), 0.35, cfg.pick(0.32, 0.45)]), 0.05)); // nose
-    for s in [-1.0, 1.0] {
-        // the dark stripe through the eye, drooping outward, and the eye in it
-        o.push(add(h.ell_r([0.92 * s, -1.2, 0.18], [0.75, 0.38, 0.42], rot(0.0, 22.0 * s, 28.0 * s)), 0.05));
-        if !cfg.fdm {
-            o.push(sub(h.sphere([0.78 * s, -1.62, 0.22], 0.2), 0.02));
-            // the smile
-            let path = [[0.0, -1.9, -0.62], [0.5 * s, -1.82, -0.6], [0.85 * s, -1.68, -0.35], [1.15 * s, -1.46, -0.05]];
-            o.push(sub(h.vine(&path, &[0.13, 0.13, 0.12, 0.1]), 0.02));
-        }
-    }
-    // tuft of the crown
-    for (x, l) in [(-0.55, 0.45), (0.0, 0.7), (0.55, 0.45)] {
-        let r = cfg.pick(0.35, 0.5);
-        o.push(add(h.cone([x, 0.0, 1.4], [1.3 * x, -0.35, 1.6 + l], r, 0.8 * r), 0.12));
-    }
+    o.extend(sloth_head(cfg, &Local::new(k.p(-0.6, -2.9, 4.8), rot(10.0, 10.0, -16.0), 1.0), false));
     o
 }
 
