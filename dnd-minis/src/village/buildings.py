@@ -878,6 +878,21 @@ from village.reef_homes import REEF_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(REEF_HOMES))
 
+# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567)
+from village.reef_palace import REEF_PALACE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_PALACE))
+
+# Sunken Reef Town (#1561), batch 3: Sea Witch's Apothecary (#1570)
+from village.reef_trade import REEF_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(REEF_TRADE))
+
+# Sunken Reef Town (#1561), batch 4: Vent Forge (#1571), Oyster Beds (#1572), Kelp Farm (#1573)
+from village.reef_crafts import REEF_CRAFTS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_CRAFTS))
+
 # Sunken Reef Town (#1561), batch 5: Whalebone Gate (#1574), Reef Wall Segments (#1575), Watch Spire (#1576)
 from village.reef_defense import REEF_DEFENSE  # noqa: E402
 
