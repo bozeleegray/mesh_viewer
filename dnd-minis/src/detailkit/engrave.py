@@ -200,6 +200,12 @@ HP = {
     "specter": "HP 22",
     "sprite": "HP 2",
     "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
+    "empyrean": "HP 346",  # Monster Manual 2024
+    "empyrean_iota": "HP 22",  # Monster Manual 2024
+    "githyanki_knight": "HP 117",  # Monster Manual 2024
+    "githyanki_dracomancer": "HP 255",  # Monster Manual 2024
+    "githzerai_zerth": "HP 84",  # Monster Manual 2024
+    "githzerai_psion": "HP 169",  # Monster Manual 2024
     "planetar": "HP 200",
     "sage_animal_lord": "HP 323",  # Monster Manual 2024
     "hunter_animal_lord": "HP 323",  # Monster Manual 2024
@@ -565,6 +571,7 @@ HP = {
     "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
     "weasel": "HP 1",
     "giant_hyena": "HP 45",
+    "giant_vulture": "HP 22",  # SRD 5.1; 25 in SRD 5.2
     "giant_boar": "HP 42",
     "goat": "HP 4",
     "frog": "HP 1",
@@ -718,6 +725,7 @@ HP = {
     "ape": "HP 19",
     "hunter_shark": "HP 45",
     "giant_shark": "HP 126",  # SRD 5.1; 92 in SRD 5.2
+    "giant_crocodile": "HP 85",
     "flying_snake": "HP 5",
     "venomous_snake": "HP 5",  # SRD 5.2; 2 in SRD 5.1 (Poisonous Snake)
     "sphinx_of_wonder": "HP 24",
