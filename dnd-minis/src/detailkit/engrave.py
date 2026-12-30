@@ -465,6 +465,13 @@ HP = {
     "stone_giant": "HP 126",  # SRD 5.2
     "storm_giant": "HP 230",  # SRD 5.2
     "pirate_captain": "HP 84",  # SRD 5.2
+    "performer": "HP 27",  # Monster Manual 2024
+    "performer_maestro": "HP 110",  # Monster Manual 2024
+    "performer_legend": "HP 162",  # Monster Manual 2024
+    "pirate": "HP 33",  # SRD 5.2
+    "pirate_admiral": "HP 182",  # Monster Manual 2024
+    "pixie": "HP 9",  # Monster Manual 2024
+    "pixie_wonderbringer": "HP 60",  # Monster Manual 2024
     "intellect_devourer": None,  # no SRD stat block
     "nothic": None,  # no SRD stat block
     "behir": "HP 168",

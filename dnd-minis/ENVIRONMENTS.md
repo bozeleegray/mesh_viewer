@@ -342,6 +342,8 @@ Figures tagged `any` are listed once, at the end.
 | Lighthouse Keeper | `lighthouse_keeper` | npc | M | assigned |
 | Net Mender | `net_mender` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Retired Sailor | `retired_sailor` | npc | M | assigned |
 | Rope Maker | `rope_maker` | npc | M | assigned |
@@ -536,6 +538,8 @@ Figures tagged `any` are listed once, at the end.
 | Owlbear | `owlbear` | monster | L | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pixie | `pixie` | monster | T | assigned |
+| Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Rock Candy Elemental | `candy_rock_candy_elemental` | monster | L | assigned |
 | Sage Animal Lord | `sage_animal_lord` | monster | M | assigned |
@@ -707,6 +711,8 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Pixie | `pixie` | monster | T | assigned |
+| Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Raiju | `raiju` | monster | M | repo |
@@ -2378,6 +2384,11 @@ Figures tagged `any` are listed once, at the end.
 | Old Wizard | `wizard_mentor` | npc | M | assigned |
 | Ore Crusher | `ore_crusher` | npc | M | assigned |
 | Pearl Diver | `pearl_diver` | npc | M | assigned |
+| Performer | `performer` | npc | M | assigned |
+| Performer Legend | `performer_legend` | npc | M | assigned |
+| Performer Maestro | `performer_maestro` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Pit Warden | `pit_warden` | npc | M | assigned |
 | Plague Doctor | `plague_doctor` | npc | M | assigned |
@@ -2535,6 +2546,8 @@ Figures tagged `any` are listed once, at the end.
 | Wulver | `wulver` | monster | M | repo |
 | Ferryman | `ferryman` | npc | M | assigned |
 | Fisherman | `fisherman` | npc | M | assigned |
+| Pirate | `pirate` | npc | M | repo |
+| Pirate Admiral | `pirate_admiral` | npc | M | repo |
 | Pirate Captain | `pirate_captain` | npc | M | repo |
 | Toll Collector | `toll_collector` | npc | M | assigned |
 
