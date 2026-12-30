@@ -7,14 +7,22 @@
 //! showing mud brick. Inside: rug, cushions, low table, basin, jars, bench. The removable roof
 //! deck fits round the tower; on it a hatch (the lifting grip), sleeping rug and cushions, a jar.
 //! Two pieces: house (with sand base and tower) and roof.
+//!
+//! A goblin thief went down the wind-catcher head first and is stuck in the outlet that faces the room: shoulders wedged
+//! between the jambs, both hands on the floor, loot spilled. The house cat sits in front and pats its nose. On the roof,
+//! out of the cat's sight, the accomplice bends to a vent slot and calls down, the rope and the empty sack at their feet.
+use crate::geom::{V3, rot, v};
 use crate::kits::desert::{
     adobe_door, bench, canale, cs_rrect, cushion, deck, deck_hatch, dress_faces, ext, fu, kit_place, lattice_window, ledge,
     low_table, patches, pebbles, plan_walls, pointed_window, potted_palm, rug, sand_base, viga_row, DECK, PZ,
 };
 use crate::kits::mountain::{basket, sack};
-use crate::kits::village::{bx, cyl, diff, hull, jar, union, Opening, FLOOR, G, T};
+use crate::kits::goblin::{Mood, foot_ops, head_ears};
+use crate::kits::place::Local;
+use crate::kits::village::{bx, cyl, diff, hull, jar, solid, union, Opening, FLOOR, G, T};
 use crate::kits::village_walls::opening_cut;
 use crate::rng::Rng;
+use crate::sdf::{Cone, Ellipsoid, Field, Op, Ring, Sphere, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use manifold_csg::{CrossSection, JoinType};
 
@@ -166,7 +174,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         cushion(cfg, 15.0, 14.0, zf + 4.0, 6.0, 3.6, 1.8, 0.0),
         jar(cfg, WC_X0 + T + 2.4, WC_Y0 + T + 2.4, zf - 0.2, 2.0, 6.0, false),
         jar(cfg, WC_X0 + T + 6.6, WC_Y0 + T + 2.0, zf - 0.2, 1.5, 4.4, false),
-        basket(cfg, WC_X0 + T + 3.0, 0.0, zf - 0.1, &mut rng_i, 2.3, 3.2, None),
+        basket(cfg, WC_X0 + T + 3.0, -5.6, zf - 0.1, &mut rng_i, 2.3, 3.2, None),
+        sculpt(cfg, stuck_goblin(cfg, zf)),
+        sculpt(cfg, cat(cfg, zf)),
+        sculpt(cfg, loot(cfg, zf)),
     ];
     let body = union(&[vec![body], inner_p].concat());
     let roof_x = vec![
@@ -175,6 +186,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         cushion(cfg, -1.0, 2.6, WC_TOP, 6.0, 3.0, 1.8, 0.0),
         jar(cfg, 14.0, 14.0, WC_TOP - 0.2, 1.8, 5.0, false),
         basket(cfg, -15.0, -9.0, WC_TOP - 0.1, &mut rng_i, 2.2, 3.2, None),
+        sculpt(cfg, accomplice(cfg)),
+        // the sack for the loot, still flat and empty
+        sack(cfg, 4.2, 15.5, WC_TOP - 0.1, 5.0, 3.6, 2.4),
     ];
     let roof = deck(&room, WC_TOP, &roof_x);
     let half = G - 0.8;
@@ -232,6 +246,141 @@ fn windcatcher_tower(cfg: &Cfg, tower: &CrossSection) -> Manifold {
     // the vanes stay whole behind the slots; only the walls are cut
     let walls = diff(&union(&parts.iter().filter(|_| true).map(|p| p.clone()).collect::<Vec<_>>()), &cuts);
     union(&[walls, parts[parts.len() - 1].clone()])
+}
+
+fn sculpt(cfg: &Cfg, ops: Vec<Op>) -> Manifold {
+    solid(Field::from_ops(&ops, cfg.vox(0.1), 0.5))
+}
+
+/// The thief's front half, out of the outlet in the south wall of the shaft, facing -y. The shoulders fill the opening
+/// from jamb to jamb and rest on its sill; the hands stand on the floor at `zf`.
+fn stuck_goblin(cfg: &Cfg, zf: f64) -> Vec<Op> {
+    let x = (TW_X0 + TW_X1) / 2.0;
+    let sill = zf + 3.0;
+    let at = |dx: f64, y: f64, z: f64| v(x + dx, y, z);
+    let mut o = vec![
+        add(Ellipsoid(at(0.0, TW_Y0 + 1.0, sill + 2.3), v(3.15, 2.0, 2.4), rot(0.0, 0.0, 0.0)), 0.0),
+        add(Cone(at(0.0, TW_Y0 + 0.4, sill + 3.0), at(0.0, TW_Y0 - 1.4, sill + 4.4), 1.3, 1.1), 0.4),
+    ];
+    let h = Local::new(at(0.0, TW_Y0 - 2.1, sill + 5.0), rot(-6.0, 9.0, 0.0), 0.9);
+    o.extend(head_ears(cfg, &h, Mood::Stare, [[3.5, 1.0, 1.4], [3.5, 1.3, 0.2]]));
+    let r = cfg.r_haft(0.5);
+    for s in [-1.0, 1.0] {
+        let shoulder = at(2.3 * s, TW_Y0 + 0.2, sill + 2.0);
+        let elbow = at(3.5 * s, TW_Y0 - 1.6, sill - 0.2);
+        let hand = at(2.9 * s, TW_Y0 - 3.5, zf + 0.35);
+        o.push(add(Cone(shoulder, elbow, 1.05, 0.75), 0.4));
+        o.push(add(Cone(elbow, hand, 0.75, r), 0.15));
+        o.push(add(Ellipsoid(hand, v(0.85, 0.95, 0.5), rot(0.0, 0.0, 0.0)), 0.15));
+        // spread fingers, flat on the floor
+        for d in cfg.choose(vec![-0.8, 0.0, 0.8], vec![-0.6, 0.6]) {
+            let tip = hand + v(d * 1.1, -1.7, -0.05);
+            o.push(add(Cone(hand, tip, cfg.pick(0.38, 0.52), cfg.pick(0.3, 0.5)), 0.08));
+        }
+    }
+    o
+}
+
+/// The house cat, sitting in front of the thief and facing +y, its right forepaw on the thief's nose.
+fn cat(cfg: &Cfg, zf: f64) -> Vec<Op> {
+    let k = Local::new(v((TW_X0 + TW_X1) / 2.0 + 0.2, TW_Y0 - 7.4, zf), rot(0.0, 0.0, 180.0), 1.0);
+    let r = cfg.r_haft(0.45);
+    let mut o = vec![
+        add(k.cone([0.0, 0.1, -0.4], [0.0, 0.3, 1.0], 1.2, 1.4), 0.0),
+        add(k.ell([0.0, 0.6, 1.9], [1.45, 1.5, 1.9]), 0.25),
+        add(k.cone([0.0, 0.3, 2.8], [0.0, -0.4, 5.0], 1.2, 0.85), 0.45),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([1.0 * s, 0.5, 1.0], [0.72, 1.2, 1.1]), 0.15));
+        o.push(add(k.ell([1.05 * s, -0.6, 0.3], [0.45, 0.75, 0.45]), 0.08));
+    }
+    // one foreleg on the floor, the other reaching up to the nose
+    o.push(add(k.cone([0.55, -0.5, 3.2], [0.5, -1.2, 0.3], 0.62, r), 0.15));
+    o.push(add(k.ell([0.5, -1.4, 0.3], [0.48, 0.65, 0.42]), 0.08));
+    let nose = v((TW_X0 + TW_X1) / 2.0, TW_Y0 - 4.8, zf + 8.0);
+    let elbow = k.p(-0.9, -2.0, 4.4);
+    o.push(add(Cone(k.p(-0.6, -0.4, 3.6), elbow, 0.68, r), 0.15));
+    o.push(add(Cone(elbow, nose, r, r), 0.08));
+    o.push(add(Sphere(nose, cfg.pick(0.62, 0.7)), 0.08));
+    // the tail lies round its haunches, the tip raised
+    let tail = [[0.3, 1.8, 0.5], [1.8, 1.5, 0.4], [2.4, 0.2, 0.4], [2.2, -1.0, 0.5], [2.5, -1.4, 1.6]];
+    o.push(add(k.vine(&tail, &[0.6, 0.55, 0.5, r, r]), 0.12));
+
+    let h = Local::new(k.p(0.25, -0.7, 5.9), k.r * rot(14.0, 8.0, 0.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.2, 1.05, 1.0]), 0.2));
+    o.push(add(h.ell([0.0, -0.85, -0.3], [0.6, 0.44, 0.42]), 0.12));
+    o.push(add(h.sphere([0.0, -1.27, -0.12], cfg.pick(0.18, 0.3)), 0.04));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([0.7 * s, 0.1, 0.6], [1.05 * s, 0.1, 1.75], 0.5, cfg.r_feature(0.3)), 0.06));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.45 * s, -1.0, 0.22], 0.2), 0.03));
+        }
+    }
+    o
+}
+
+/// What fell out of the thief's pockets: a goblet on its side and coins, to the right of the cat.
+fn loot(cfg: &Cfg, zf: f64) -> Vec<Op> {
+    let k = Local::new(v(-10.6, 1.2, zf), rot(0.0, 0.0, 35.0), 1.0);
+    let mut o = vec![
+        add(k.cone([-1.4, 0.0, 1.0], [0.2, 0.0, 0.85], 1.25, 0.7), 0.0),
+        add(k.cone([0.2, 0.0, 0.85], [1.4, 0.0, 0.7], 0.55, 0.55), 0.1),
+        add(k.cone([1.4, 0.0, 0.9], [1.8, 0.0, 0.9], 1.0, 1.0), 0.05),
+        sub(k.sphere([-1.9, 0.0, 1.05], 0.85), 0.05),
+    ];
+    for (x, y) in [(-2.4, 1.9), (0.3, -2.2), (1.9, 1.8), (2.8, 1.0)] {
+        o.push(add(Cone(k.p(x, y, -0.2), k.p(x, y, cfg.pick(0.35, 0.5)), 0.8, 0.8), 0.0));
+    }
+    o
+}
+
+/// The other goblin, on the roof deck east of the tower: it stands bent toward a vent slot (-x), one hand beside its
+/// mouth, the other holding the coil of rope. Nothing of it reaches under the tower's cornice, so the roof still lifts.
+fn accomplice(cfg: &Cfg) -> Vec<Op> {
+    // local -y is forward; turned to face -x
+    let k = Local::new(v(-1.8, 13.0, WC_TOP), rot(0.0, 0.0, -90.0), 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.7, 5.0], [1.7, 1.5, 1.35]), 0.0),
+        add(k.ell([0.0, 0.1, 6.6], [1.75, 1.55, 1.6]), 0.5),
+        add(k.ell([0.0, -0.4, 8.4], [2.0, 1.45, 1.6]), 0.5),
+        add(k.cone([0.0, -0.5, 9.4], [0.0, -0.9, 10.8], 0.95, 0.9), 0.3),
+        add(Ring(k.p(0.0, 0.5, 5.6), k.dir(0.0, 0.0, 1.0), 1.6, cfg.pick(0.32, 0.5)), 0.05),
+    ];
+    let leg = cfg.r_haft(0.55);
+    let mut toes = Vec::new();
+    for s in [-1.0, 1.0] {
+        let (hip, knee, ankle) = (k.p(0.95 * s, 0.7, 4.7), k.p(1.35 * s, -0.5, 2.9), k.p(1.35 * s, 0.5, 0.9));
+        o.push(add(Cone(hip, knee, 1.05, 0.75), 0.3));
+        o.push(add(Cone(knee, ankle, 0.75, leg), 0.12));
+        let (body, det) = foot_ops(cfg, ankle, k.dir(0.0, -1.0, 0.0), WC_TOP - 0.15, -s, 0.0, 0.85, knee - ankle);
+        o.extend(body);
+        toes.extend(det);
+    }
+    o.extend(toes);
+    // head thrust at the slot
+    let h = Local::new(k.p(0.0, -1.1, 12.0), rot(0.0, 0.0, -90.0) * rot(8.0, 0.0, 0.0), 0.9);
+    o.extend(head_ears(cfg, &h, Mood::Grin, [[3.4, 1.4, 1.0], [3.4, 1.4, 1.0]]));
+    let r = cfg.r_haft(0.5);
+    let arm = |o: &mut Vec<Op>, pts: [V3; 3]| {
+        o.push(add(Cone(pts[0], pts[1], 0.9, 0.62), 0.3));
+        o.push(add(Cone(pts[1], pts[2], 0.62, r), 0.1));
+        o.push(add(Sphere(pts[2], cfg.pick(0.62, 0.7)), 0.1));
+    };
+    // right hand flat beside the mouth
+    arm(&mut o, [k.p(-1.9, -0.3, 9.0), k.p(-3.0, -1.3, 8.8), k.p(-1.7, -2.3, 10.7)]);
+    // left hand low, with the rope
+    let hand = k.p(2.6, -0.4, 5.6);
+    arm(&mut o, [k.p(1.9, -0.3, 9.0), k.p(2.9, 0.4, 7.2), hand]);
+    // the rope: from the hand down to its coil on the deck
+    let rr = cfg.r_haft(0.45);
+    let drop = k.p(3.4, -0.5, 0.5);
+    o.push(add(Cone(hand, drop, rr, rr), 0.05));
+    let coil = k.p(4.6, 0.2, 0.0);
+    for (z, w) in [(0.4, 1.7), (1.1, 1.5)] {
+        o.push(add(Ring(coil + v(0.0, 0.0, z), v(0.0, 0.0, 1.0), w, cfg.pick(0.5, 0.55)), 0.03));
+    }
+    o.push(add(Cone(drop, coil + v(-1.5, 0.0, 0.4), rr, rr), 0.05));
+    o
 }
 
 /// Low plastered basin under the wind-catcher outlet, with a still water surface.

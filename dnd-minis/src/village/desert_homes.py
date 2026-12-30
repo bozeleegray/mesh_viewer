@@ -41,7 +41,11 @@ def windcatcher_house():
     window. Palm-trunk beam ends, a palm-log lintel and mat roll over the door, render patches
     showing mud brick. Inside: rug, cushions, low table, basin, jars, bench. The removable roof
     deck fits round the tower; on it a hatch (the lifting grip), sleeping rug and cushions, a jar.
-    Two pieces: house (with sand base and tower) and roof."""
+    Two pieces: house (with sand base and tower) and roof.
+
+    A goblin thief went down the wind-catcher head first and is stuck in an outlet, hands on the
+    floor, a goblet and coins spilled; the house cat pats its nose. On the roof the accomplice calls
+    into a vent slot, rope in hand, the empty sack behind."""
     return rustmodel.pieces("desert_windcatcher")
 
 
