@@ -14,10 +14,9 @@ use crate::kits::village::{G, bx, chain, cone, cyl, cyl_y, diff, hull, prism, sp
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
 use crate::kits::war::{
-    DEEP, Mud, PH, along, axe, beast_skull, bone_heap, cleaver, iron_plate, log, mud, put, round_shield, spear, stake,
+    DEEP, Mood, Mud, PH, along, axe, beast_skull, bone_heap, cleaver, goblin_head, iron_plate, log, mud, put, round_shield, spear, stake,
     standing_stone, tie, tusk,
 };
-use crate::kits::war_goblin::goblin_head;
 use crate::kits::war_ritual::{captured_banner, propped, skull_brazier, sword};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -226,7 +225,7 @@ fn voice(cfg: &Cfg) -> Manifold {
         out.push(e([q * 0.9, -0.3, 0.45], [0.7, 1.1, 0.6]));
     }
     // cheeks full of air
-    let mut head = vec![goblin_head(cfg, true, [v(2.3, 0.9, 0.9), v(2.8, 1.5, 1.9)])];
+    let mut head = vec![goblin_head(cfg, Mood::Laughs, [v(2.3, 0.9, 0.9), v(2.8, 1.5, 1.9)])];
     head.extend([-1.0, 1.0].map(|q| e([q * 1.0, -0.9, -0.65], [0.75, 0.75, 0.65])));
     out.push(union(&head).rotate(-15.0, 0.0, 0.0).translate(-0.2, -2.0, 10.2));
     // the horn, bound with two rings, and its bell
@@ -254,7 +253,7 @@ fn believer(cfg: &Cfg) -> Manifold {
         // the flap of the loincloth between the knees
         hull(&[e([0.0, -0.5, 2.3], [1.0, 0.6, 0.5]), e([0.0, -1.6, 0.2], [1.0, 0.5, 0.5])]),
         // it looks up; the ears lie back
-        goblin_head(cfg, false, [v(1.9, 1.2, -0.1), v(2.2, 2.2, -0.5)]).rotate(-22.0, 0.0, 0.0).translate(0.0, -0.6, 8.2),
+        goblin_head(cfg, Mood::Terror, [v(1.9, 1.2, -0.1), v(2.2, 2.2, -0.5)]).rotate(-22.0, 0.0, 0.0).translate(0.0, -0.6, 8.2),
         // dish with a rim, and the hen on it
         cone(0.0, -1.7, dish, 1.5, 2.3, 0.7, cfg.seg(32)),
         torus(2.1, cfg.pick(0.35, 0.5), 8, cfg.seg(32)).translate(0.0, -1.7, dish + 0.6),
@@ -282,7 +281,7 @@ fn child(cfg: &Cfg) -> Manifold {
         sphere(1.0, s).translate(0.0, 0.0, 5.0),
         // patch on the shirt
         bx(-0.6, 0.6, 0.9, 1.75, 1.9, 3.1).rotate(0.0, 0.0, 15.0),
-        goblin_head(cfg, false, [v(2.4, 0.3, 0.8), v(3.1, 0.5, 1.7)]).rotate(0.0, 0.0, -40.0).translate(0.0, -0.4, 6.9),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.3, 0.8), v(3.1, 0.5, 1.7)]).rotate(0.0, 0.0, -40.0).translate(0.0, -0.4, 6.9),
         chain(&[v(0.8, -0.1, 4.8), v(1.8, -1.4, 5.5), hand], &[0.62, 0.56, 0.55], s),
         chain(&[hand, hand + v(0.7, -1.15, 0.65)], &[cfg.pick(0.36, 0.5)], 10),
         chain(&[v(-0.8, -0.1, 4.8), v(-2.3, -0.2, 4.6), v(-2.0, -0.9, 5.9)], &[0.62, 0.56, 0.5], s),

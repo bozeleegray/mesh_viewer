@@ -17,9 +17,10 @@ use crate::kits::village::{G, T, bx, chain, cone, cyl_y, diff, hull, make_room, 
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::{crow, skull};
 use crate::kits::war::{
-    DEEP, Gap, Mud, PH, Roof, boards, clan_mark, cleaver, iron_plate, log, mud, put, round_shield, sleeping_place, spear, stake, timber_walls,
+    DEEP, Gap, Mood, Mud, PH, Roof, boards, clan_mark, cleaver, goblin_head, iron_plate, log, mud, put, round_shield, sleeping_place,
+    spear, stake, timber_walls,
 };
-use crate::kits::war_goblin::{boat, goblin_head, hollowed, junk_heap, pot, rope_bridge};
+use crate::kits::war_goblin::{boat, hollowed, junk_heap, pot, rope_bridge};
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
@@ -155,7 +156,7 @@ fn captain(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         chain(&[v(0.0, 0.1, 0.8), v(0.0, -0.2, 4.2)], &[1.35, 1.2], s),
         cone(0.0, 0.1, -0.4, 1.8, 1.4, 1.9, s),
-        goblin_head(cfg, true, [v(2.5, 0.4, -0.1), v(3.4, 0.7, 0.2)]).translate(0.0, -0.4, 6.1),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, -0.1), v(3.4, 0.7, 0.2)]).translate(0.0, -0.4, 6.1),
     ];
     // legs down both sides of the hull
     for q in [-1.0, 1.0] {
@@ -199,7 +200,7 @@ fn seasick_mate(cfg: &Cfg) -> Manifold {
     let s = cfg.seg(16);
     let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
     let head = union(&[
-        goblin_head(cfg, true, [v(2.3, 0.4, -0.9), v(2.8, 0.3, -2.0)]),
+        goblin_head(cfg, Mood::Laughs, [v(2.3, 0.4, -0.9), v(2.8, 0.3, -2.0)]),
         chain(&[v(0.0, -1.0, -1.15), v(0.0, -1.7, -1.5), v(0.0, -1.8, -2.4)], &[cfg.pick(0.38, 0.52)], 12),
     ]);
     let mut out = vec![

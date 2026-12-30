@@ -1,6 +1,5 @@
 //! Goblin part of the Goblinoid War Camp (#189), batch 2: riding wolves, spiked gates and pen walls, an alarm of pots and
-//! bones on a line, a bridge of ropes and planks, an overturned boat, heaps of junk and the head of a small goblin. No
-//! Python original.
+//! bones on a line, a bridge of ropes and planks, an overturned boat and heaps of junk. No Python original.
 use crate::geom::{M3, V3, rot, v};
 use crate::kits::infernal::bone;
 use crate::kits::sewer::rat;
