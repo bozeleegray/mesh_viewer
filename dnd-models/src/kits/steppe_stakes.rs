@@ -76,10 +76,19 @@ pub fn stake(cfg: &Cfg, xf: f64, xt: f64, z: f64) -> Manifold {
 
 /// Upright stakes at the places xs, long and short by turns, lashed to both rails.
 pub fn stakes(cfg: &Cfg, xs: &[f64], rng: &mut Rng) -> Manifold {
+    stakes_without(cfg, xs, &[], rng)
+}
+
+/// `stakes` with gaps at the numbers `gaps`; the others stand as they do without gaps.
+pub fn stakes_without(cfg: &Cfg, xs: &[f64], gaps: &[usize], rng: &mut Rng) -> Manifold {
     let mut out = Vec::new();
     for (i, &x) in xs.iter().enumerate() {
         let z = if i % 2 == 0 { 33.4 } else { 29.8 } + rng.uniform(-0.9, 0.9);
-        out.push(stake(cfg, x, x + rng.uniform(-0.5, 0.5), z));
+        let xt = x + rng.uniform(-0.5, 0.5);
+        if gaps.contains(&i) {
+            continue;
+        }
+        out.push(stake(cfg, x, xt, z));
         out.extend(RAILS.map(|h| rail_lash(cfg, x, h)));
     }
     union(&out)
@@ -101,10 +110,21 @@ pub fn rail(cfg: &Cfg, h: f64, x0: f64, x1: f64) -> Manifold {
     cyl_x(rail_y(h), h, RAIL_R, x0, x1, cfg.seg(16))
 }
 
+/// Radius of a short stake.
+pub const LOW_R: f64 = 0.95;
+
+/// Foot and point of the short stakes at the places xs.
+pub fn low_lines(xs: &[f64], rng: &mut Rng) -> Vec<[V3; 2]> {
+    let one = |&x: &f64| {
+        let d = rng.uniform(-0.7, 0.7);
+        [v(x, -8.0, 6.3), v(x + d, -11.9, rng.uniform(12.4, 13.8))]
+    };
+    xs.iter().map(one).collect()
+}
+
 /// Short stakes at the places xs that stick out of the outer slope at a man's knee height.
 pub fn low_stakes(cfg: &Cfg, xs: &[f64], rng: &mut Rng) -> Manifold {
-    let one = |x: f64, d: f64, z: f64| pointed(cfg, v(x, -8.0, 6.3), v(x + d, -11.9, z), 0.95);
-    union(&xs.iter().map(|&x| one(x, rng.uniform(-0.7, 0.7), rng.uniform(12.4, 13.8))).collect::<Vec<_>>())
+    union(&low_lines(xs, rng).iter().map(|&[a, b]| pointed(cfg, a, b, LOW_R)).collect::<Vec<_>>())
 }
 
 /// Face of the stakes at x and the height z, from outside.

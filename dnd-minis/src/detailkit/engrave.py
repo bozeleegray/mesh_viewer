@@ -90,6 +90,9 @@ HP = {
     "griffon": "HP 59",
     "fujin": "Myth",
     "vampire": "HP 144",
+    "vampire_familiar": "HP 65",  # SRD 5.2
+    "vampire_nightbringer": "HP 142",  # Monster Manual 2024
+    "vampire_umbral_lord": "HP 187",  # Monster Manual 2024
     "chuul": "HP 93",
     "satori": "Folklore",
     "xorn": "HP 73",
@@ -218,6 +221,7 @@ HP = {
     "specter": "HP 22",
     "sprite": "HP 2",
     "spy": "HP 27",  # SRD stat block (5.1 and 5.2 agree)
+    "spy_master": "HP 137",  # Monster Manual 2024
     "empyrean": "HP 346",  # Monster Manual 2024
     "empyrean_iota": "HP 22",  # Monster Manual 2024
     "githyanki_knight": "HP 117",  # Monster Manual 2024
@@ -591,6 +595,8 @@ HP = {
     "goblin_hexer": "HP 45",  # Monster Manual 2024
     "bandit_deceiver": "HP 130",  # Monster Manual 2024
     "bandit_crime_lord": "HP 169",  # Monster Manual 2024
+    "tough": "HP 32",  # SRD 5.2
+    "tough_boss": "HP 82",  # SRD 5.2
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
@@ -603,6 +609,7 @@ HP = {
     "badger": "HP 3",  # SRD 5.1; 5 in SRD 5.2
     "weasel": "HP 1",
     "rat": "HP 1",
+    "bat": "HP 1",
     "giant_hyena": "HP 45",
     "giant_vulture": "HP 22",  # SRD 5.1; 25 in SRD 5.2
     "giant_boar": "HP 42",
