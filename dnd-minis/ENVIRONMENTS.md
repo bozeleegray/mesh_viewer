@@ -163,6 +163,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
+| Bat | `bat` | monster | S | assigned |
 | Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
@@ -614,6 +615,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basan | `basan` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
+| Bat | `bat` | monster | S | assigned |
 | Berberoka | `berberoka` | monster | L | assigned |
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
@@ -1631,6 +1633,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Basilisk | `basilisk` | monster | M | srd |
+| Bat | `bat` | monster | S | assigned |
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Bone Naga | `bone_naga` | monster | L | repo |
@@ -2250,6 +2253,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barghest | `barghest` | monster | L | repo |
 | Baroness Bittersweet | `candy_bitter_baroness` | monster | M | assigned |
+| Bat | `bat` | monster | S | assigned |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
