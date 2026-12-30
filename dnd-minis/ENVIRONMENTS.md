@@ -391,6 +391,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Girtablilu | `girtablilu` | monster | L | repo |
 | Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
@@ -836,6 +837,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
@@ -1002,6 +1004,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Goat | `giant_goat` | monster | L | srd |
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
