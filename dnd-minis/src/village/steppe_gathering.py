@@ -12,7 +12,8 @@
                          banner; at the side two pack-camel frames on trestles, one loaded. Pieces: base, roof.
   steppe_cook_camp       Camp Kitchen (#186, 2x1): a large cauldron on a tripod, a carcass on a spit over a
                          long hearth, a domed bread griddle, a rack of water skins, a chopping log with an
-                         axe, firewood and a table of bread. One piece.
+                         axe, firewood and a table of bread; marmots raid the bread and the bucket while a third
+                         keeps watch. One piece.
 
 Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
@@ -29,6 +30,8 @@ def trade_tent():
 
 
 def cook_camp():
+    """Camp Kitchen (2x1). One piece. The cook has stepped out and the marmots have moved in: one eats on the stack of
+    flatbreads, one keeps watch on the firewood and one is head first in the leather bucket."""
     return rustmodel.pieces("steppe_cook_camp")
 
 
