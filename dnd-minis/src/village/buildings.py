@@ -838,12 +838,12 @@ from village.river_crossing import RIVER_CROSSING  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_CROSSING))
 
-# River Trading Post (#1518), batch 4: Auction Yard (#1529)
+# River Trading Post (#1518), batch 4: Auction Yard (#1529), Fur Trader's Store (#1530), Weigh House (#1531)
 from village.river_trade import RIVER_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_TRADE))
 
-# River Trading Post (#1518), batch 5: Porters' Bunkhouse (#1533), Open Cookhouse (#1534)
+# River Trading Post (#1518), batch 5: Boatmen's Inn (#1532), Porters' Bunkhouse (#1533), Open Cookhouse (#1534)
 from village.river_lodging import RIVER_LODGING  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_LODGING))
@@ -878,6 +878,26 @@ from village.fey_court import FEY_COURT  # noqa: E402
 
 BUILDINGS.update(filled(FEY_COURT))
 
+# Feywild Court (#1582), batch 3: Hut on Bird Legs (#1589), Fey Crossing (#1590), Wishing Pool (#1591)
+from village.fey_magic import FEY_MAGIC  # noqa: E402
+
+BUILDINGS.update(filled(FEY_MAGIC))
+
+# Feywild Court (#1582), batch 7: Leaf Bridge (#1601), Hedge Maze (#1602)
+from village.fey_wilds import FEY_WILDS  # noqa: E402
+
+BUILDINGS.update(filled(FEY_WILDS))
+
+# Feywild Court (#1582), batch 4: Goblin Market (#1592), Upside-Down Tavern (#1593), Moonbeam Tailor (#1594)
+from village.fey_trade import FEY_TRADE  # noqa: E402
+
+BUILDINGS.update(filled(FEY_TRADE))
+
+# Feywild Court (#1582), batch 6: Thorn Gate (#1598), Thorn Wall and its corner (#1599)
+from village.fey_defense import FEY_DEFENSE  # noqa: E402
+
+BUILDINGS.update(filled(FEY_DEFENSE))
+
 # Island Fortress (#1540), batch 1: Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
 
@@ -893,7 +913,7 @@ from village.reef_palace import REEF_PALACE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_PALACE))
 
-# Sunken Reef Town (#1561), batch 3: Sea Witch's Apothecary (#1570)
+# Sunken Reef Town (#1561), batch 3: Coral Market (#1568), Air Bell Inn (#1569), Sea Witch's Apothecary (#1570)
 from village.reef_trade import REEF_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_TRADE))
@@ -907,6 +927,16 @@ BUILDINGS.update(filled(REEF_CRAFTS))
 from village.reef_defense import REEF_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_DEFENSE))
+
+# Sunken Reef Town (#1561), batch 6: Sea-Horse Stable (#1577), Shark Arena (#1578)
+from village.reef_beasts import REEF_BEASTS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_BEASTS))
+
+# Sunken Reef Town (#1561), batch 7: Trench Lair (#1581)
+from village.reef_wilds import REEF_WILDS  # noqa: E402
+
+BUILDINGS.update(filled(REEF_WILDS))
 
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402

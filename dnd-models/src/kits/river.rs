@@ -4,14 +4,17 @@
 //! the height of the Stone Quay and the Wooden Dock; the front of a wharf stands `FRONT` before the middle of its square.
 use crate::geom::{M3, V3, linspace, v};
 use crate::kits::coast::{sack, stone};
+use crate::kits::place::Local;
 use crate::kits::swamp::{barrel, cabinet, crate_box};
 use crate::kits::village::{
     G, Opening, T, bounds, bx, cone, cyl, cyl_x, cyl_y, diff, face_ops, hull, hull_points, jar, on_face, prism, prism_on, relief_slab,
-    rod, section, sphere, union,
+    rod, section, solid, sphere, union,
 };
+use crate::kits::village_join::dogbone_socket;
 use crate::kits::village_walls::{face_len, opening_cut, opening_dress, shell};
 use crate::noise::Noise2;
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Cfg, Manifold};
 
 /// Water surface, as in the swamp and on the coast.
@@ -352,6 +355,8 @@ pub enum Emblem {
     Boat,
     /// Two dice and a diamond of the cards: games.
     Dice,
+    /// A hide, lying on its side: furs.
+    Pelt,
 }
 
 /// Trade sign: a board of planks with a raised border and an emblem in relief. x from -w/2 to w/2, z from 0 to h, its back at
@@ -382,6 +387,7 @@ pub fn trade_sign(cfg: &Cfg, w: f64, h: f64, emblem: Emblem) -> Manifold {
             rect(-thin, thin, -0.3 * s, s),
             raised(&[[thin - 0.05, 0.1 * s], [1.1 * s, 0.1 * s], [thin - 0.05, 0.9 * s]]),
         ],
+        Emblem::Pelt => vec![raised(&hide_outline().iter().map(|[a, b]| [0.24 * s * b, 0.21 * s * a]).collect::<Vec<_>>())],
         Emblem::Dice => {
             let die = |x: f64, pips: &[[f64; 2]]| {
                 let q = 0.62 * s;
@@ -522,13 +528,19 @@ pub fn cask_tier(cfg: &Cfg, n: usize) -> Manifold {
     union(&parts)
 }
 
-/// Hide stretched on a frame of four poles against a wall whose face is y = 0, its middle at the origin: 11 mm wide, 14.5 high.
-pub fn stretched_hide(cfg: &Cfg) -> Manifold {
+/// Outline (x, z) of a hide, tail up: 9.6 mm wide, 12.7 high.
+fn hide_outline() -> Vec<[f64; 2]> {
     let half = [
         [0.0, 6.0], [1.3, 6.3], [2.0, 4.6], [4.7, 5.9], [3.4, 2.4], [3.1, -1.6], [4.8, -5.7], [2.3, -4.6], [0.7, -5.2], [0.0, -6.4],
     ];
     let mut hide = half.to_vec();
     hide.extend(half[1..9].iter().rev().map(|&[x, z]| [-x, z]));
+    hide
+}
+
+/// Hide stretched on a frame of four poles against a wall whose face is y = 0, its middle at the origin: 11 mm wide, 14.5 high.
+pub fn stretched_hide(cfg: &Cfg) -> Manifold {
+    let hide = hide_outline();
     let r = cfg.pick(0.6, 0.7);
     let mut parts = vec![prism_on(&hide, -cfg.pick(0.75, 1.0), 0.1, AXZ, v(0.0, 0.0, 0.0))];
     for s in [-1.0, 1.0] {
@@ -580,6 +592,131 @@ pub fn capstan(cfg: &Cfg, reach: f64) -> Manifold {
     union(&parts)
 }
 
+/// Hides in a pile, n of them.
+pub fn hides(cfg: &Cfg, n: usize) -> Manifold {
+    let t = cfg.pick(0.8, 1.1);
+    let layers: Vec<Manifold> = (0..n)
+        .map(|k| {
+            let (z, turn) = (k as f64 * (t - 0.05), [0.0, 7.0, -6.0, 3.0][k % 4]);
+            hull(&[bx(-3.6, 3.6, -1.8, 1.8, z, z + t), bx(-2.4, 2.4, -2.6, 2.6, z, z + t)]).rotate(0.0, 0.0, turn)
+        })
+        .collect();
+    union(&layers)
+}
+
+/// Open ledger, its pages rising from the fold; about 5 x 3.4 mm, on z = 0.
+pub fn ledger(cfg: &Cfg) -> Manifold {
+    let page = [[0.0, 0.0], [2.5, 0.0], [2.5, 0.6], [1.0, 0.95], [0.0, 0.6]];
+    let side = prism_on(&page, -1.7, 1.7, AXZ, v(0.0, 0.0, 0.0));
+    let lines: Vec<Manifold> =
+        if cfg.fdm { vec![] } else { [-0.9, 0.0, 0.9].map(|y| bx(0.6, 2.2, y - 0.12, y + 0.12, 0.55, 2.0)).to_vec() };
+    let right = diff(&side, &lines);
+    union(&[right.mirror([1.0, 0.0, 0.0]), right])
+}
+
+/// Tankard with a head of froth, its foot at `foot` in the frame k, its handle toward `side` (-1 or 1) in x.
+pub fn tankard(cfg: &Cfg, k: &Local, foot: [f64; 3], side: f64) -> Vec<Op> {
+    let [x, y, z] = foot;
+    vec![
+        add(k.disc([x, y, z], [x, y, z + 2.2], 1.0, 0.9, 0.1), 0.05),
+        add(k.ell([x, y, z + 2.3], [0.95, 0.95, 0.5]), 0.05),
+        add(k.sphere([x + 0.3 * side, y - 0.4, z + 2.6], 0.45), 0.08),
+        add(Ring(k.p(x + 1.0 * side, y, z + 1.1), k.dir(0.0, 1.0, 0.0), 0.65, cfg.r_haft(0.42)), 0.05),
+    ]
+}
+
+/// Face of an otter round the middle of its head, looking toward -Y: broad muzzle, nose, eyes and small ears.
+fn otter_face(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 0.0], [1.3, 1.25, 1.1]), 0.25),
+        add(k.ell([0.0, -1.05, -0.3], [0.85, 0.65, 0.55]), 0.15),
+        add(k.ell([0.0, -1.65, 0.0], [0.42, 0.32, 0.32]), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.sphere([0.58 * s, -1.0, 0.4], cfg.pick(0.32, 0.5)), 0.03));
+        o.push(add(k.sphere([1.1 * s, 0.25, 0.65], cfg.r_feature(0.42)), 0.08));
+    }
+    if !cfg.fdm {
+        // the smile
+        o.push(sub(k.vine(&[[-0.6, -1.5, -0.45], [0.0, -1.75, -0.62], [0.6, -1.5, -0.45]], &[0.13; 3]), 0.03));
+    }
+    o
+}
+
+/// Otter that drifts on its back, feet first, and looks at its tankard. `c`: on the water, under its middle.
+pub fn otter_afloat(cfg: &Cfg, c: V3) -> Vec<Op> {
+    let k = Local::new(c, M3::ID, 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 0.2], [3.7, 1.6, 1.25]), 0.0),
+        // tail, along the current
+        add(k.vine(&[[3.0, 0.0, 0.2], [4.9, 0.35, 0.15], [6.6, -0.2, 0.2]], &[0.95, 0.75, 0.5]), 0.3),
+        add(k.cone([-2.6, 0.0, 0.5], [-3.9, 0.0, 1.3], 1.15, 1.05), 0.3),
+    ];
+    // the head, lifted from the water, looks toward +x over the belly
+    let turn = crate::geom::rot(0.0, 0.0, 90.0);
+    o.extend(otter_face(cfg, &Local::new(k.p(-4.3, 0.0, 1.7), turn, 1.0)));
+    o.extend(tankard(cfg, &k, [-0.2, 0.0, 1.2], 1.0));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.vine(&[[-2.4, 1.1 * s, 0.9], [-1.6, 1.45 * s, 1.7], [-0.6, 0.85 * s, 2.3]], &[0.6, 0.5, 0.5]), 0.1));
+        // webbed hind feet, toes up
+        o.push(add(k.cone([2.6, 0.9 * s, 0.5], [3.4, 1.0 * s, 1.3], 0.65, 0.5), 0.2));
+        o.push(add(k.ell([3.6, 1.05 * s, 1.75], [0.45, 0.75, 0.8]), 0.1));
+    }
+    o
+}
+
+/// Otter on its hind legs with a tankard in both paws. `feet`: between them, on the ground.
+pub fn otter_upright(cfg: &Cfg, feet: V3) -> Vec<Op> {
+    let k = Local::new(feet, M3::ID, 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 1.7], [1.6, 1.45, 1.8]), 0.0),
+        add(k.cone([0.0, 0.0, 2.0], [0.0, -0.1, 4.6], 1.4, 1.05), 0.4),
+        // the tail lies on the ground
+        add(k.vine(&[[0.4, 0.6, 0.8], [2.2, 0.5, 0.5], [4.4, -0.1, 0.4]], &[0.95, 0.75, 0.5]), 0.3),
+    ];
+    o.extend(otter_face(cfg, &Local::new(k.p(0.0, -0.3, 6.0), M3::ID, 1.0)));
+    o.extend(tankard(cfg, &k, [0.0, -2.2, 1.9], 1.0));
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([0.85 * s, -0.8, 0.25], [0.7, 1.15, 0.45]), 0.12));
+        o.push(add(k.vine(&[[0.95 * s, -0.1, 4.3], [1.6 * s, -0.9, 3.4], [0.8 * s, -1.9, 3.2]], &[0.6, 0.5, 0.5]), 0.12));
+    }
+    o
+}
+
+/// Solid of a small sculpted part.
+pub fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// Wharf over a whole plate of nx x ny squares, on which a building stands: water, crib, planks, and at both ends the sockets for the
+/// clips of the Wharf Segments. Its front lies in line with a wharf in the front row of squares, its back on the edge of the plate.
+/// `posts` (x, y): mooring posts in the water, for their wakes.
+pub fn quay(cfg: &Cfg, [nx, ny]: [usize; 2], posts: &[[f64; 2]], seed: u64, rng: &mut Rng) -> Manifold {
+    let (nx, ny) = (nx as f64, ny as f64);
+    let (x1, row) = (nx * G / 2.0 - 0.15, -(ny - 1.0) * G / 2.0);
+    let (y0, y1) = (row - FRONT, ny * G / 2.0 - 0.2);
+    let piles: Vec<[f64; 3]> = posts.iter().map(|&[x, y]| [x, y, 1.5]).collect();
+    // cross logs 0.4 of a square apart
+    let n = ((x1 - 2.0) / (0.4 * G)).floor() as i32;
+    let heads: Vec<f64> = (-n..=n).map(|k| 0.4 * k as f64 * G).collect();
+    // the face toward the land ends on the edge of the plate
+    let land = crib_face(cfg, -x1, x1, &heads, rng).rotate(0.0, 0.0, 180.0).translate(0.0, y1, 0.0);
+    let timber = union(&[
+        crib_body([-x1, x1, y0, y1], [false, false, true, true]),
+        crib_face(cfg, -x1, x1, &heads, rng).translate(0.0, y0, 0.0),
+        &land ^ &bx(-x1, x1, y0, y1, 0.0, DECK),
+        planks(cfg, -x1, x1, y0, y1, [true, false], rng),
+    ]);
+    let x = nx * G / 2.0;
+    union(&[water(cfg, nx, ny, &piles, seed), diff(&timber, &[wharf_socket(cfg, [x, row + MID, 0.0]), wharf_socket(cfg, [-x, row + MID, 180.0])])])
+}
+
+/// Cutter for the clip of the Wharf Segments at the end (x, y, direction) of a deck.
+pub fn wharf_socket(cfg: &Cfg, end: [f64; 3]) -> Manifold {
+    let [depth, bar, r, reach] = JOINT;
+    dogbone_socket(cfg, end, DECK, depth, bar, r, reach)
+}
+
 /// Every piece of a building is one body, and none cuts into another, at both print targets. (For the tests of the models.)
 #[cfg(test)]
 pub fn whole_and_fit(build: fn(&Cfg) -> crate::Result<crate::Built>) {
@@ -624,6 +761,12 @@ mod tests {
                 ("bale sign", trade_sign(cfg, 13.0, 7.0, Emblem::Bale), 0.0, 7.0),
                 ("boat sign", trade_sign(cfg, 13.0, 7.0, Emblem::Boat), 0.0, 7.0),
                 ("dice sign", trade_sign(cfg, 18.0, 8.0, Emblem::Dice), 0.0, 8.0),
+                ("pelt sign", trade_sign(cfg, 11.0, 6.4, Emblem::Pelt), 0.0, 6.4),
+                ("hides", hides(cfg, 5), 0.0, 5.4),
+                ("ledger", ledger(cfg), 0.0, 1.0),
+                // from the ground up
+                ("otter_upright", &sculpted(cfg, &otter_upright(cfg, v(0.0, 0.0, 0.0))) ^ &bx(-9.0, 9.0, -9.0, 9.0, 0.0, 9.0), 0.0, 8.0),
+                ("quay", quay(cfg, [2, 2], &[[-17.0, -19.3]], 1, rng), 0.0, DECK),
                 ("railing", railing(cfg, [3.0, 2.0], [3.0, 30.0], 2.0, 9.0), 1.8, 11.2),
                 ("boat_body", boat_body(60.0, 20.0, 0.5, 10.0, 0.0), 0.5, 10.0),
                 ("boat shell", &boat_body(60.0, 20.0, 0.5, 10.0, 0.0) - &boat_body(60.0, 20.0, 0.5, 10.0, 1.3), 0.5, 10.0),
