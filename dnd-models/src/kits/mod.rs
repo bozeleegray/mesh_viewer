@@ -71,6 +71,7 @@ pub mod gingerbread;
 pub mod gith;
 pub mod gnoll;
 pub mod goblin;
+pub mod goose;
 pub mod gothic;
 pub mod gothic_outskirts;
 pub mod gothic_props;
