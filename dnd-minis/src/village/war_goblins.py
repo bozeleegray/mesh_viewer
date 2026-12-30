@@ -7,7 +7,8 @@ parts of this batch are in kits::war_goblin (dnd-models). The doors are made for
                       the bridge. Pieces: `base`, and `roof`, the hides of the back hut.
 `war_goblin_warren` - Goblin Warren Entrance (#194, 3x2): earth mound with two timbered tunnel mouths and a bolt-hole with
                       a lid; in the den three beds, a coin heap, a chest and a fire; an alarm of pots and bones on a line.
-                      Pieces: `base`, and `top`, the upper part of the mound with a dead tree and a chimney.
+                      Pieces: `base`, and `top`, the upper part of the mound with a dead tree and a chimney, a giant
+                      mole that has come up there with a present, and a goblin that has fled up the tree.
 `war_wolf_pens`     - Wolf and Worg Pens (#195, 3x2): three pens with spiked gates, with a wolf at rest and one that
                       howls, a rail with three goblin saddles, a feeding post and gnawed bones. A goblin and a wolf pup
                       pull at the same bone, another pup sleeps on the sleeping wolf. Pieces: `base`, and `roof`, a
@@ -27,6 +28,10 @@ def goblin_hovel():
 
 
 def goblin_warren():
+    """Goblin Warren Entrance (3x2): an earth mound with two timbered tunnel mouths and a bolt-hole, and in it a den with beds,
+    loot and a fire. There is a new neighbor: a giant mole with spectacles has come up through the top of the mound and holds
+    out a present, an earthworm with a bow. The goblin on watch has fled up the dead tree and hugs a splinter. FDM builds have
+    fewer and thicker claws. Pieces: base, top (lifts off)."""
     return rustmodel.pieces("war_goblin_warren")
 
 

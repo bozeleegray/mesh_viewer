@@ -4,17 +4,25 @@
 //! the front mouth. Pieces: `base`, the mound up to 29 mm; `top`, the rest of it with a hollow that rises at 45 degrees,
 //! which lifts off.
 //!
+//! Detail pass (#2660): a giant mole has come up through the top of the mound. It wears spectacles and brings its new neighbors a
+//! present: an earthworm with a bow. The goblin on watch has fled up the dead tree. Both are on `top`.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::{V3, linspace, v};
+use crate::geom::{V3, linspace, rot, v};
+use crate::kits::place::Local;
 use crate::kits::infernal::{bone, flame, horned_skull};
 use crate::kits::steppe_camp::{rock, sack};
 use crate::kits::underdark::{filled, lathe};
-use crate::kits::village::{G, at, bx, chain, cyl, cylinder, diff, hull, make_room, prism, relief_slab, rod, section, sphere, torus, union};
+use crate::kits::village::{G, at, bx, chain, cyl, cylinder, diff, hull, make_room, prism, relief_slab, rod, section, solid, sphere, torus, union};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::skull;
-use crate::kits::war::{DEEP, LIP, LIP_T, Mud, PH, along, clan_mark, cleaver, iron_plate, log, mud, put, round_shield, sleeping_place, stake, tie, trophy_pole};
+use crate::kits::war::{
+    DEEP, LIP, LIP_T, Mood, Mud, PH, along, clan_mark, cleaver, goblin_head, iron_plate, log, mud, put, round_shield, sleeping_place,
+    stake, tie, trophy_pole,
+};
 use crate::kits::war_goblin::{alarm, pot};
 use crate::rng::Rng;
+use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -40,6 +48,9 @@ const RIGHT: f64 = 1.0;
 const FRAME: [f64; 2] = [19.9, 31.0];
 /// Upper end of the smoke hole.
 const SMOKE: [f64; 2] = [5.0, 1.0];
+
+/// Where the mole comes up, and its turn: it faces the tree.
+const MOLE: [f64; 3] = [-1.0, -6.0, -105.0];
 
 /// The earth of the mound: its surface with lumps and washed-out gullies.
 struct Mound {
@@ -359,6 +370,9 @@ fn top(cfg: &Cfg, rng: &mut Rng, mound: &Mound, earth: &Manifold) -> Manifold {
     let branch = [trunk[1] + v(0.0, 0.0, 1.6), v(sx - 4.6, sy - 1.0, z + 8.0), v(sx - 7.4, sy - 0.6, z + 12.4), v(sx - 10.4, sy - 1.6, z + 14.0)];
     out.push(chain(&branch, &[1.3, 1.0, 0.8, cfg.pick(0.5, 0.6)], 14));
     out.push(chain(&[branch[2], branch[2] + v(0.6, 0.6, 3.6)], &[0.75, cfg.pick(0.4, 0.5)], 10));
+    // the goblin on watch, between the splinters at the top of the trunk
+    out.push(put(&treed_goblin(cfg), trunk[2][0], trunk[2][1], trunk[2][2] + 1.2, 48.0));
+    out.extend(molehill(cfg, mound));
     // one of the alarm's bones for luck
     out.push(at(&union(&[chain(&[v(0.0, 0.0, 0.0), v(0.0, 0.0, -2.4)], &[cfg.pick(0.45, 0.6)], 10), skull(cfg, 0.0, 0.0, -3.4, 2.8, -30.0)]), branch[2]));
     for k in 0..7 {
@@ -400,6 +414,100 @@ fn top(cfg: &Cfg, rng: &mut Rng, mound: &Mound, earth: &Manifold) -> Manifold {
     &union(&out) ^ &bx(-CX, CX, -CY, CY, CUT - LIP, 90.0)
 }
 
+/// The goblin on watch, facing -Y: it crouches on the broken trunk with its arms round the longest splinter. The origin is
+/// 1.2 mm over the end of the trunk's axis.
+fn treed_goblin(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        chain(&[v(0.0, 0.4, 1.3), v(0.0, 0.0, 4.2)], &[1.4, 1.2], s),
+        // skirts of its tunic
+        e([0.0, 0.4, 1.0], [1.75, 1.7, 0.9]),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.6, -0.3), v(3.2, 0.9, -1.1)]).translate(0.1, -0.3, 6.4),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.8, 0.2, 1.2), v(q * 1.9, -1.2, 2.5), v(q * 1.4, -1.3, 0.1)], &[0.88, 0.7, 0.58], s));
+        out.push(e([q * 1.35, -1.5, -0.3], [0.68, 0.95, 0.55]));
+        let hand = v(-0.5 + 0.35 * q, -1.75, 2.9 + 0.35 * q);
+        out.push(chain(&[v(q * 1.2, -0.1, 4.0), v(q * 2.2, -1.2, 3.3), hand], &[0.66, 0.58, 0.55], s));
+        out.push(e([hand[0], hand[1], hand[2]], [0.8, 0.6, 0.6]));
+    }
+    union(&out)
+}
+
+/// The mole in its heap of fresh earth.
+fn molehill(cfg: &Cfg, mound: &Mound) -> Vec<Manifold> {
+    let [x, y, turn] = MOLE;
+    let ground = mound.top(x, y);
+    let mut out = vec![mole(cfg, &Local::new(v(x, y, ground), rot(0.0, 0.0, turn), 1.0))];
+    // numbers of its own, so that the rest of the mound stays as it was
+    let rng = &mut Rng::new(2660);
+    for k in 0..11 {
+        let a = 2.0 * PI * k as f64 / 11.0;
+        let (d, r) = (3.5 + 0.7 * (k % 2) as f64, rng.uniform(1.3, 1.9));
+        let (u, w) = (x + d * a.cos(), y + d * a.sin());
+        out.push(rock(cfg, u, w, mound.top(u, w) + 0.3, r, rng, 0.85, 0.15));
+    }
+    out
+}
+
+/// Mole as large as the goblins, out of the earth down to its belly, facing -Y of k: spectacles on its snout, and in its
+/// digging hands an earthworm with a bow. 9 mm high over the origin.
+fn mole(cfg: &Cfg, k: &Local) -> Manifold {
+    let claw = cfg.r_feature(0.27);
+    let wire = cfg.pick(0.32, 0.5);
+    let mut o: Vec<Op> = vec![
+        add(k.ell([0.0, 0.3, 2.4], [3.1, 2.9, 4.0]), 0.0),
+        add(k.ell([0.0, -1.2, 6.5], [2.1, 2.3, 1.95]), 0.9),
+        // snout and nose
+        add(k.cone([0.0, -2.6, 6.6], [0.0, -5.0, 7.3], 1.25, 0.65), 0.5),
+        add(k.sphere([0.0, -5.4, 7.45], 0.78), 0.08),
+    ];
+    for q in [-1.0, 1.0] {
+        // arm and broad hand, its palm up
+        o.push(add(k.cone([2.4 * q, -0.9, 4.2], [1.9 * q, -3.3, 3.9], 1.25, 0.9), 0.4));
+        o.push(add(k.ell([1.75 * q, -4.3, 4.0], [1.35, 1.3, 0.62]), 0.25));
+        for t in cfg.choose(vec![-1.0, -0.33, 0.33, 1.0], vec![-0.9, 0.0, 0.9]) {
+            let x = 1.75 * q + 0.95 * t;
+            o.push(add(k.cone([x, -5.1, 4.05], [x + 0.35 * t, -6.7 + 0.35 * t * t, 4.5], 0.42, claw), 0.1));
+        }
+        // whiskers would be too thin; pads beside the nose, two nostrils
+        o.push(add(k.ell([0.5 * q, -4.6, 6.95], [0.5, 0.6, 0.42]), 0.15));
+        o.push(sub(k.sphere([0.3 * q, -6.1, 7.6], cfg.pick(0.2, 0.25)), 0.03));
+    }
+    // the worm across both hands, one end raised
+    let worm = [
+        [-3.5, -4.9, 2.7], [-3.0, -4.7, 4.3], [-1.8, -4.5, 4.95], [0.0, -4.6, 5.05], [1.8, -4.5, 4.95], [3.2, -4.8, 5.3], [3.7, -5.0, 6.7], [3.1, -5.2, 7.7],
+    ];
+    o.push(add(k.vine(&worm, &[0.42, 0.52, 0.55, 0.55, 0.55, 0.55, 0.52, 0.5].map(|r| cfg.r_feature(r))), 0.04));
+    if !cfg.fdm {
+        // rings of the worm
+        for w in worm[1..7].windows(2) {
+            for f in [0.0, 0.33, 0.67] {
+                let p = [0, 1, 2].map(|i| w[0][i] + f * (w[1][i] - w[0][i]));
+                let d = [0, 1, 2].map(|i| w[1][i] - w[0][i]);
+                o.push(sub(Ring(k.p(p[0], p[1], p[2]), k.dir(d[0], d[1], d[2]), 0.68, 0.15), 0.04));
+            }
+        }
+    }
+    // the bow
+    o.push(add(k.sphere([0.0, -5.2, 5.1], 0.5), 0.05));
+    for q in [-1.0, 1.0] {
+        o.push(add(k.ell_r([0.95 * q, -5.3, 5.35], [0.85, 0.4, 0.55], rot(0.0, -20.0 * q, 0.0)), 0.05));
+        o.push(add(k.cone([0.2 * q, -5.3, 4.9], [0.65 * q, -5.6, 3.9], 0.35, wire), 0.05));
+    }
+    // spectacles: two thick lenses with rims, a bridge and temples. The eyes behind them are shut
+    let look = [0.0, -0.9, 0.44];
+    for q in [-1.0, 1.0] {
+        let c = [1.05 * q, -3.05, 7.75];
+        o.push(add(k.cone(c, [c[0], c[1] + 1.0, c[2] - 0.4], 0.7, 0.7), 0.05));
+        o.push(add(Ring(k.p(c[0], c[1], c[2]), k.dir(look[0], look[1], look[2]), 0.85, wire), 0.02));
+        o.push(add(k.cone([1.85 * q, -2.9, 7.7], [1.95 * q, -0.8, 7.4], wire, wire), 0.05));
+    }
+    o.push(add(k.cone([-0.35, -3.2, 7.95], [0.35, -3.2, 7.95], wire, wire), 0.05));
+    solid(Field::from_ops(&o, cfg.vox(0.12), 0.6))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -421,5 +529,25 @@ mod tests {
             }
         }
         assert!(least[0] > 0.0 && least[1] > 1.6, "{least:?}");
+    }
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// Goblin and mole are one body each. The mole stands in the earth and does not reach the hollow under it.
+    #[test]
+    fn the_new_neighbor_has_room() {
+        let mound = Mound::new(&mut Rng::new(194));
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            assert_eq!(bodies(&treed_goblin(cfg)), 1, "goblin, fdm {fdm}");
+            let hill = molehill(cfg, &mound);
+            assert_eq!(bodies(&hill[0]), 1, "mole, fdm {fdm}");
+            let b = crate::kits::village::bounds(&union(&hill));
+            // the hollow falls at 45 degrees from its ridge at y = 0
+            assert!(b[2] > peak() - 1.0 && b[2] > mound.top(MOLE[0], MOLE[1]) - 4.0, "{b:?}, fdm {fdm}");
+        }
     }
 }
