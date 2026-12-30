@@ -25,7 +25,7 @@ pub const EDGE: f64 = 0.2;
 pub type Face<'a> = &'a dyn Fn(f64, f64) -> (V3, V3);
 
 /// Axes of a thing that stands on a surface with the normal n: its z along n, its y upward (on a floor: to the rear).
-fn facing(n: V3) -> M3 {
+pub fn facing(n: V3) -> M3 {
     basis(n, if n.unit()[2].abs() > 0.9 { v(0.0, 1.0, 0.0) } else { UP })
 }
 
@@ -367,6 +367,23 @@ pub fn clam_chest(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, ang: f64) -> Manifo
     union(&out).translate(0.0, 0.0, -0.2 * h - 0.2).rotate(0.0, 0.0, ang).translate(x, y, z)
 }
 
+/// Oyster r wide to either side, lying on z; it looks to -Y turned by `ang`. An open one shows its pearl.
+pub fn oyster(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, ang: f64, open: bool) -> Manifold {
+    let h = 0.45 * r;
+    let low = valve(cfg, r, h).mirror([0.0, 0.0, 1.0]).translate(0.0, 0.0, h);
+    // cut flat, so that it lies still
+    let mut out = vec![&low ^ &bx(-2.0 * r, 2.0 * r, -2.0 * r, 2.0 * r, 0.3 * h, 2.0 * h)];
+    let lid = valve(cfg, 0.96 * r, h);
+    if open {
+        out.push(lid.translate(0.0, -0.9 * r, 0.0).rotate(-52.0, 0.0, 0.0).translate(0.0, 0.9 * r, h - 0.2));
+        out.push(ball(cfg, 0.0, 0.6 * r, h, 0.42 * r, [1.3, 0.8, 0.8], 16));
+        out.push(ball(cfg, 0.0, -0.15 * r, h + 0.12 * r, (0.3 * r).max(cfg.pick(0.5, 0.65)), [1.0; 3], 20));
+    } else {
+        out.push(lid.translate(0.0, 0.0, h - 0.1));
+    }
+    union(&out).translate(0.0, 0.0, -0.3 * h - 0.15).rotate(0.0, 0.0, ang).translate(x, y, z)
+}
+
 /// Conch of the length l, its point toward -X and its mouth toward +X and up; the origin is its middle.
 pub fn conch(cfg: &Cfg, l: f64) -> Manifold {
     let s = cfg.seg(24);
@@ -396,6 +413,57 @@ pub fn pearl_lamp(cfg: &Cfg, p: V3, n: V3) -> Manifold {
         cup,
         at(&sphere(1.65, cfg.seg(28)), c + UP * 1.6),
     ])
+}
+
+/// Trident from its butt a to the point of its middle tine b; `side`: direction in which the three tines lie side by side.
+pub fn trident(cfg: &Cfg, a: V3, b: V3, side: V3) -> Manifold {
+    let d = (b - a).unit();
+    let side = (side - d * side.dot(d)).unit();
+    let s = cfg.seg(14);
+    let (r, tip) = (cfg.pick(0.8, 1.0), cfg.pick(0.5, 0.65));
+    let c = b - d * 7.6;
+    let mut out = vec![
+        chain(&[a, c], &[r], s),
+        at(&sphere(1.35 * r, s), a),
+        at(&sphere(1.6 * r, s), c),
+        chain(&[c, b - d * 1.6, b], &[r, r, tip], s),
+    ];
+    for k in [-1.0, 1.0] {
+        let e = side * (2.3 * k);
+        let end = c + e + d * 6.6;
+        out.push(chain(&[c, c + e * 0.75 + d * 1.5, c + e + d * 3.0, end - d * 1.5, end], &[r, r, 0.95 * r, 0.9 * r, tip], s));
+    }
+    union(&out)
+}
+
+/// Chimney of a hot vent with the outline of `body` up to z1: flutes that wind upward, a crust of lumps, and a mouth
+/// `bore` = [radius, depth] with knobs round it.
+pub fn vent(cfg: &Cfg, body: &Round, z1: f64, bore: [f64; 2], seed: u64, rng: &mut Rng) -> Manifold {
+    let lumps = Noise3::new(4.2, seed);
+    let swell = |a: f64, z: f64| {
+        let [x, y] = polar(0.0, 0.0, body.r(z), a);
+        0.4 * (6.0 * (a + 2.5 * z)).to_radians().cos() + 0.9 * lumps.at(v(x, y, 0.6 * z)).clamp(-0.7, 0.7)
+    };
+    let mut out = vec![column(cfg, body, 1.0, z1, swell, 0.4, seed + 1)];
+    let r = body.r(z1);
+    let n = (1.9 * r).round() as usize;
+    for k in 0..n {
+        let a = 360.0 * k as f64 / n as f64;
+        let q = rng.uniform(1.0, 1.45);
+        let [x, y] = polar(body.x, body.y, r - 0.5, a);
+        out.push(ball(cfg, x, y, z1 - 0.2, q, [1.0, 1.0, rng.uniform(0.9, 1.3)], 16));
+        if k % 2 == 0 {
+            // crust that ran down
+            let drop = rng.uniform(3.0, 7.0);
+            let line = linspace(0.0, 1.0, 5).map(|t| {
+                let (p, n) = body.on(a + 4.0 * (3.0 * t).sin(), z1 - drop * t);
+                p + n * 0.3
+            });
+            out.push(chain(&line.collect::<Vec<_>>(), &[1.1, 1.05, 0.95, 0.85, 1.0], cfg.seg(12)));
+        }
+    }
+    let mouth = cylinder(bore[1] + 6.0, bore[0], bore[0], cfg.seg(40)).translate(body.x, body.y, z1 - bore[1]);
+    diff(&union(&out), &[mouth])
 }
 
 /// Shelf for a swimmer to rest on: a disc of radius r round p on a cone that rises at 45 degrees; the wall takes its rear half.
@@ -607,6 +675,10 @@ mod tests {
                 ("starfish", starfish(cfg, o, UP, 2.6, 10.0), [-2.9, -2.9, -1.0], [2.9, 2.9, 1.0]),
                 ("scallop", scallop(cfg, o, UP, 2.5, 0.0), [-3.7, -3.2, -1.0], [3.7, 3.2, 1.8]),
                 ("clam", clam_chest(cfg, 0.0, 0.0, 0.0, 4.0, 0.0), [-5.2, -5.2, -0.4], [5.2, 8.5, 9.0]),
+                ("oyster", oyster(cfg, 0.0, 0.0, 0.0, 2.0, 0.0, false), [-2.7, -2.7, -0.4], [2.7, 2.7, 2.4]),
+                ("open oyster", oyster(cfg, 0.0, 0.0, 0.0, 2.0, 0.0, true), [-2.7, -2.7, -0.4], [2.7, 4.4, 4.8]),
+                ("trident", trident(cfg, o, v(0.0, 0.0, 30.0), v(1.0, 0.0, 0.0)), [-3.5, -1.7, -1.5], [3.5, 1.7, 30.7]),
+                ("vent", vent(cfg, &Round { x: 0.0, y: 0.0, prof: vec![[1.0, 7.0], [20.0, 4.0]] }, 20.0, [1.8, 6.0], 3, rng), [-8.2, -8.2, 0.99], [8.2, 8.2, 21.8]),
                 ("conch", conch(cfg, 9.0), [-4.8, -2.5, -2.5], [5.0, 2.5, 3.2]),
                 ("lamp", pearl_lamp(cfg, o, front), [-1.8, -4.5, -1.2], [1.8, 1.6, 6.3]),
             ];

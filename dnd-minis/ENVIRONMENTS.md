@@ -1015,6 +1015,7 @@ Figures tagged `any` are listed once, at the end.
 | Tsuchinoko | `tsuchinoko` | monster | S | repo |
 | Tyrannosaurus Rex | `tyrannosaurus_rex` | monster | L | repo |
 | Valkyrie | `valkyrie` | monster | M | repo |
+| Vegetable Lamb | `vegetable_lamb` | monster | M | assigned |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Wanyudo | `wanyudo` | monster | M | repo |
@@ -1197,6 +1198,7 @@ Figures tagged `any` are listed once, at the end.
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Vampire | `vampire` | monster | M | srd |
 | Vampire Spawn | `vampire_spawn` | monster | M | srd |
+| Vegetable Lamb | `vegetable_lamb` | monster | M | assigned |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
 | Warhorse | `warhorse` | monster | L | repo |
