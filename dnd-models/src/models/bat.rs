@@ -262,7 +262,7 @@ fn count(o: &mut Vec<Op>, cfg: &Cfg) {
     for s in SIDES {
         o.push(add(l.ell_r([0.5 * s, 1.25, 2.7], [0.55, 0.3, 0.36], rot(0.0, 20.0 * s, 0.0)), 0.05));
         // collar and bow tie
-        o.push(add(l.cone([0.15 * s, -0.95, 4.1], [0.6 * s, -0.95, 4.1], cfg.pick(0.18, 0.26), cfg.pick(0.34, 0.4)), 0.03));
+        o.push(add(l.cone([0.15 * s, -0.82, 4.05], [0.6 * s, -0.78, 4.05], cfg.pick(0.18, 0.26), cfg.pick(0.34, 0.4)), 0.03));
     }
 
     let brush = [-2.15, -1.15, 2.7];
@@ -304,7 +304,7 @@ fn count(o: &mut Vec<Op>, cfg: &Cfg) {
     o.push(add(Func(hair, c - V3::splat(1.7), c + V3::splat(1.7)), 0.03));
     for s in SIDES {
         o.push(add(h.cone([1.05 * s, 0.05, 0.0], [1.85 * s, 0.35, 0.7], 0.38, cfg.pick(0.2, 0.32)), 0.06)); // ear
-        o.push(add(h.vine(&[[0.2 * s, -1.2, 0.42], [0.5 * s, -1.14, 0.62], [0.85 * s, -0.9, 0.6]], &[cfg.pick(0.13, 0.18); 3]), 0.03)); // brow
+        o.push(add(h.vine(&[[0.2 * s, -1.11, 0.42], [0.5 * s, -0.96, 0.62], [0.85 * s, -0.73, 0.6]], &[cfg.pick(0.13, 0.18); 3]), 0.03)); // brow
         o.push(sub(h.sphere([0.45 * s, -1.12, 0.22], cfg.pick(0.17, 0.22)), 0.03));
         o.push(add(h.cone([0.3 * s, -0.96, -0.62], [0.3 * s, -1.05, -0.98], cfg.pick(0.17, 0.26), cfg.pick(0.12, 0.24)), 0.03)); // fang
     }
