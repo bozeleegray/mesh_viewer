@@ -149,6 +149,9 @@ ORIGINS = {
     "Ninki Nanka": ("african", "ninki_nanka"),            # Mandinka
     "Nandi bear": ("african", "nandi_bear"),              # Nandi
     "Mokele-mbembe": ("african", "mokele_mbembe"),        # Congo Basin
+    # Read in search extracts of the English Wikipedia on 2026-12-30 (#174, the owner's decision to make them)
+    "Rainbow Serpent": ("australian", "rainbow_serpent"), # many Aboriginal peoples
+    "Adnoartina": ("australian", "adnoartina"),           # Dieri (Diyari)
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),
