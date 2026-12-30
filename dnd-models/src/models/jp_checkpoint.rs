@@ -460,9 +460,9 @@ fn guard(cfg: &Cfg) -> Vec<Op> {
     for z in cfg.choose(vec![-0.45, 0.0, 0.45], vec![0.0]) {
         o.push(add(k.cone([1.4, -1.5, 23.0 + z], [0.7, -1.7, 23.5 + z], finger, finger), 0.05));
     }
-    // right arm, the fist on his hip
-    let (shoulder, wrist) = (k.p(-2.1, -1.0, 18.1), k.p(-2.3, -0.3, 13.7));
-    let (elbow, _) = two_bone(shoulder, wrist, 4.0, 3.7, v(1.0, 0.45, 0.0));
+    // right arm, the fist on his hip; this shoulder hangs lower, clear of the lantern
+    let (shoulder, wrist) = (k.p(-1.95, -1.0, 17.2), k.p(-2.3, -0.3, 13.7));
+    let (elbow, _) = two_bone(shoulder, wrist, 3.7, 3.5, v(1.0, 0.2, 0.0));
     o.push(add(Cone(shoulder, elbow, 1.15, 1.05), 0.25));
     o.push(add(Cone(elbow, elbow.lerp(wrist, 0.5), 1.0, 1.1), 0.15));
     o.push(add(Cone(elbow, wrist, 0.65, 0.6), 0.1));
