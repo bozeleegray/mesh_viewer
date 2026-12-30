@@ -384,6 +384,7 @@ Figures tagged `any` are listed once, at the end.
 
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
+| Adnoartina | `adnoartina` | monster | L | assigned |
 | Adult Blue Dragon | `adult_blue_dragon` | monster | L | srd |
 | Adult Bronze Dragon | `adult_bronze_dragon` | monster | L | srd |
 | Amphisbaena | `amphisbaena` | monster | M | repo |
@@ -473,6 +474,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Pazuzu | `pazuzu` | monster | M | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
+| Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Sahuagin | `sahuagin` | monster | M | srd |
@@ -981,6 +983,7 @@ Figures tagged `any` are listed once, at the end.
 | Pony | `pony` | monster | M | assigned |
 | Puca | `puca` | monster | L | repo |
 | Qilin | `qilin` | monster | L | repo |
+| Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rhinoceros | `rhinoceros` | monster | L | repo |
 | Riding Horse | `riding_horse` | monster | L | assigned |
@@ -1046,6 +1049,7 @@ Figures tagged `any` are listed once, at the end.
 |---|---|---|---|---|
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abhartach | `abhartach` | monster | M | repo |
+| Adnoartina | `adnoartina` | monster | L | assigned |
 | Adult Copper Dragon | `adult_copper_dragon` | monster | L | srd |
 | Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
 | Ancient Copper Dragon | `ancient_copper_dragon` | monster | L | srd |
@@ -1377,6 +1381,7 @@ Figures tagged `any` are listed once, at the end.
 | Aarakocra Aeromancer | `aarakocra_aeromancer` | monster | M | assigned |
 | Abominable Yeti | `abominable_yeti` | monster | L | variant |
 | Abura-sumashi | `abura_sumashi` | monster | S | repo |
+| Adnoartina | `adnoartina` | monster | L | assigned |
 | Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
 | Adult Silver Dragon | `adult_silver_dragon` | monster | L | srd |
 | Air Elemental | `air_elemental` | monster | L | srd |
@@ -2698,6 +2703,7 @@ Figures tagged `any` are listed once, at the end.
 | Onamazu | `onamazu` | monster | M | repo |
 | Piranha | `piranha` | monster | S | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
+| Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |
 | Reef Shark | `reef_shark` | monster | M | srd |
 | Roc | `roc` | monster | L | srd |
 | Rusalka | `rusalka` | monster | M | repo |

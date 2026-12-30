@@ -65,4 +65,6 @@ On a person's own computer; in the cloud, the section above applies.
 GitHub runs `cargo check`, the viewer's tests, the tests of `dnd-models` that do not build every model, and
 `tools/embed_tags.sh --check` on every pull request and on `main` (`.github/workflows/checks.yml`). It does not replace the commands above.
 
+The owner does not make test prints. Do not ask for one, list one as an open check, or keep an issue open for one.
+
 Python packages for the checks: `pip install manifold3d trimesh numpy scipy scikit-image pillow rtree`.

@@ -1,0 +1,142 @@
+# Runs the setup wizard (installer/) from start to end on every system: installs what is missing, builds, installs, starts
+# and removes Mesh Viewer. It compiles without optimization, which is enough here and takes less time and memory, and it
+# builds no D&D model.
+name: Installer
+
+on:
+  pull_request:
+    paths: [installer/**, .github/workflows/installer.yml, tools/make_macos_app.sh, Cargo.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
+
+jobs:
+  steps:
+    name: Wizard steps (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y expect desktop-file-utils
+      - run: installer/test.sh
+
+  linux:
+    name: Linux (${{ matrix.image }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # images without compiler, git, CMake, Rust or GTK; "first" is only what the checkout and the last step need
+          - { image: "ubuntu:24.04", first: "apt-get update && apt-get install -y xvfb xdotool libgl1-mesa-dri libgl1 libegl1" }
+          - { image: "fedora:latest", first: "dnf install -y tar gzip xorg-x11-server-Xvfb xdotool mesa-dri-drivers mesa-libGL mesa-libEGL" }
+          - { image: "archlinux:latest", first: "pacman -Syu --noconfirm xorg-server-xvfb xdotool mesa" }
+          - { image: "opensuse/tumbleweed", first: "zypper --non-interactive install tar gzip xorg-x11-server-Xvfb xdotool Mesa-dri Mesa-libGL1 Mesa-libEGL1" }
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: ${{ matrix.first }}
+      - uses: actions/checkout@v5
+      - name: Install
+        run: |
+          mkdir -p "$HOME/My Models"
+          if installer/install.sh --check; then echo "nothing is missing: this tests too little"; exit 1; fi
+          installer/install.sh --yes --models "$HOME/My Models"
+          grep "My Models" ~/.mesh_viewer.json
+      - name: Start it
+        run: |
+          Xvfb :9 -screen 0 1280x800x24 & sleep 3
+          export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1
+          cd / && ~/.local/bin/mesh-viewer & pid=$!
+          sleep 20
+          kill -0 $pid
+          xdotool search --name '^Mesh Viewer$'
+          kill $pid
+      - name: Remove
+        run: |
+          installer/install.sh --yes --uninstall
+          test ! -e ~/.local/share/mesh_viewer && test ! -e ~/.local/bin/mesh-viewer && test -e ~/.mesh_viewer.json
+
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Take away Rust and CMake
+        run: |
+          brew uninstall --ignore-dependencies cmake || true
+          brew uninstall --ignore-dependencies rustup || true
+          rm -rf ~/.cargo ~/.rustup
+          hash -r
+          if command -v cmake || command -v rustc; then exit 1; fi
+      - name: Install
+        run: |
+          mkdir -p "$HOME/My Models"
+          if installer/install.sh --check; then exit 1; fi
+          installer/install.sh --yes --models "$HOME/My Models"
+          grep "My Models" ~/.mesh_viewer.json
+          codesign --verify --deep --strict --verbose ~/"Applications/Mesh Viewer.app"
+      - name: Start it
+        run: |
+          open ~/"Applications/Mesh Viewer.app"
+          sleep 20
+          pgrep -fl "Mesh Viewer.app/Contents/MacOS/mesh_viewer"
+          pkill -f "Mesh Viewer.app/Contents/MacOS/mesh_viewer"
+      - name: Remove
+        run: |
+          installer/install.sh --yes --uninstall
+          test ! -e ~/"Applications/Mesh Viewer.app" && test -e ~/.mesh_viewer.json
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: powershell # the 5.1 of Windows, as on a new computer
+    steps:
+      - uses: actions/checkout@v5
+      - name: Take away Rust and CMake
+        run: |
+          Remove-Item -Recurse -Force "$env:USERPROFILE\.cargo", "$env:USERPROFILE\.rustup"
+          Get-Command cmake -All -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.Source; Rename-Item $_.Source 'cmake.away' }
+          if (Get-Command cmake, rustc -ErrorAction SilentlyContinue) { exit 1 }
+          exit 0
+      - name: Install
+        run: |
+          $models = "$env:USERPROFILE\My Models"
+          New-Item -ItemType Directory $models | Out-Null
+          & installer\install.cmd -Check
+          if ($LASTEXITCODE -ne 1) { throw "-Check ended with $LASTEXITCODE" }
+          & installer\install.cmd -Yes -Desktop -Models $models
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $read = (Get-Content -Raw "$env:USERPROFILE\.mesh_viewer.json" | ConvertFrom-Json).recent_libraries[0]
+          if ($read -ne $models) { throw "library folder: $read" }
+          $link = "$([Environment]::GetFolderPath('Programs'))\Mesh Viewer.lnk"
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          if (-not (Test-Path $target)) { throw "Start menu entry: $target" }
+      # The program is started without its window by the wizard; these machines have no OpenGL 3.3.
+      - name: Remove, as Settings > Apps does
+        run: |
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MeshViewer'
+          cmd /c "$((Get-ItemProperty $key).UninstallString) -Yes"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $left = "$env:LOCALAPPDATA\Programs\Mesh Viewer", $key, "$([Environment]::GetFolderPath('Desktop'))\Mesh Viewer.lnk" | Where-Object { Test-Path $_ }
+          if ($left) { throw "left: $left" }
+          if (-not (Test-Path "$env:USERPROFILE\.mesh_viewer.json")) { throw 'the settings are gone' }

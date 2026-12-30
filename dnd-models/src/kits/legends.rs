@@ -52,6 +52,13 @@ pub fn hide(p: impl Prim + 'static, cell: f64, amp: f64, seed: u64) -> impl Prim
     Displace(p, move |q: V3| amp * n.at(q), amp)
 }
 
+/// Beaded hide of a lizard: rows of small round scales, broken by folds.
+pub fn beads(cfg: &Cfg, seed: u64, p: impl Prim + 'static) -> impl Prim {
+    let fold = Noise3::new(3.0, seed);
+    let a = cfg.pick(0.13, 0.08);
+    Displace(p, move |q: V3| a * ((4.6 * q[0]).sin() * (4.6 * q[1]).sin() + (4.6 * q[2]).cos()) * 0.6 + 0.25 * fold.at(q), 0.4)
+}
+
 /// Tufts over the limbs, given as (from, to), of a body made of these parts. They lie along the limb and hang a little. `keep`
 /// leaves out places. size: (radius, length).
 pub fn fur(cfg: &Cfg, body: &[Op], limbs: &[(V3, V3)], step: f64, size: (f64, f64), seed: u64, keep: impl Fn(V3) -> bool) -> Vec<Op> {

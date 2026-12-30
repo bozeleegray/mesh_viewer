@@ -562,6 +562,8 @@ HP = {
     "axehandle_hound": "Folklore",
     "fur_bearing_trout": "Folklore",
     "queensland_tiger": "Folklore",
+    "rainbow_serpent": "Folklore",
+    "adnoartina": "Folklore",
     "grindylow": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",

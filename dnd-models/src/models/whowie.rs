@@ -3,27 +3,19 @@
 //! and smoked it for seven days. Here it comes out at last, coughing, with streaming eyes, in no condition to eat anyone.
 use crate::geom::{linspace, rot, v, M3, UP, V3};
 use crate::kits::folk::{boulder, curve, spline, tongue, Local};
-use crate::kits::legends::{blades, eye, floor, on, soil, toes, WIDE};
+use crate::kits::legends::{beads, blades, eye, floor, on, soil, toes, WIDE};
 use crate::kits::sculpt;
-use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Op, Prim, Sphere};
+use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Op, Sphere};
 use crate::{figure, union, Built, Cfg, Result};
 
 const HEAD: V3 = on(-3.4, -10.4, 12.0);
 const FIRE: V3 = on(8.6, -15.6, 0.4);
 
-/// Beaded hide of a goanna: rows of small round scales, broken by folds.
-fn beads(cfg: &Cfg, p: impl Prim + 'static) -> impl Prim {
-    let fold = Noise3::new(3.0, 1831);
-    let a = cfg.pick(0.13, 0.08);
-    Displace(p, move |q: V3| a * ((4.6 * q[0]).sin() * (4.6 * q[1]).sin() + (4.6 * q[2]).cos()) * 0.6 + 0.25 * fold.at(q), 0.4)
-}
-
 fn body(cfg: &Cfg) -> Vec<Op> {
     let back = [on(-2.6, -6.4, 10.6), on(0.6, -1.0, 9.4), on(2.6, 5.4, 8.6), on(1.0, 11.6, 7.0), on(-5.0, 15.8, 4.6), on(-12.2, 14.6, 3.0), on(-17.6, 8.6, 2.0), on(-19.8, 1.0, 1.5), on(-18.6, -6.2, 1.2)];
     let r = [4.4, 5.4, 5.3, 4.3, 3.0, 2.2, 1.6, 1.1, 0.6];
-    let mut o = vec![add(beads(cfg, curve(&back, &r)), 0.5)];
+    let mut o = vec![add(beads(cfg, 1831, curve(&back, &r)), 0.5)];
     // low crest along the back
     let line = spline(&back, 6);
     let n = line.len();
@@ -42,8 +34,8 @@ fn body(cfg: &Cfg) -> Vec<Op> {
             let hip = on(x0 + 3.2 * s, y, 8.4);
             let knee = on(x0 + (9.8 + reach) * s, y + 1.4, 10.6);
             let foot = on(x0 + (11.4 + reach) * s, y + step, 1.3);
-            o.push(add(beads(cfg, union![0.8; Cone(hip, knee, 2.9, 1.9), Ellipsoid(hip.lerp(knee, 0.45), v(3.6, 2.2, 2.4), rot(0.0, -20.0 * s, 0.0))]), 0.9));
-            o.push(add(beads(cfg, curve(&[knee, knee.lerp(foot, 0.5) + v(0.7 * s, 0.4, 0.0), foot], &[1.95, 1.6, 1.3])), 0.4));
+            o.push(add(beads(cfg, 1831, union![0.8; Cone(hip, knee, 2.9, 1.9), Ellipsoid(hip.lerp(knee, 0.45), v(3.6, 2.2, 2.4), rot(0.0, -20.0 * s, 0.0))]), 0.9));
+            o.push(add(beads(cfg, 1831, curve(&[knee, knee.lerp(foot, 0.5) + v(0.7 * s, 0.4, 0.0), foot], &[1.95, 1.6, 1.3])), 0.4));
             toes(cfg, &mut o, foot - UP * 0.4, v(0.45 * s, -1.0, 0.0), &[-52.0, -26.0, 0.0, 26.0, 60.0], 3.0, 0.6, 1.5);
         }
     }
@@ -54,8 +46,8 @@ fn body(cfg: &Cfg) -> Vec<Op> {
 fn head(cfg: &Cfg) -> Vec<Op> {
     let l = Local(HEAD, rot(-4.0, 6.0, 16.0), 1.0);
     let mut o = vec![
-        add(beads(cfg, union![1.5; l.ell([0.0, 0.6, 1.0], [6.6, 5.6, 3.4]), l.ell([0.0, -2.0, 1.4], [6.0, 4.4, 2.2])]), 1.2),
-        add(beads(cfg, l.ell_r([0.0, -0.6, -2.6], [6.2, 5.6, 2.1], rot(16.0, 0.0, 0.0))), 0.8),
+        add(beads(cfg, 1831, union![1.5; l.ell([0.0, 0.6, 1.0], [6.6, 5.6, 3.4]), l.ell([0.0, -2.0, 1.4], [6.0, 4.4, 2.2])]), 1.2),
+        add(beads(cfg, 1831, l.ell_r([0.0, -0.6, -2.6], [6.2, 5.6, 2.1], rot(16.0, 0.0, 0.0))), 0.8),
         // the pouch of the throat, blown up
         add(l.ell([0.0, 0.8, -4.0], [4.4, 4.0, 2.6]), 1.2),
         sub(l.ell_r([0.0, -4.4, -1.0], [5.0, 4.4, 1.35], rot(7.0, 0.0, 0.0)), 0.3),

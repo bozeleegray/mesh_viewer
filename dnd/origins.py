@@ -160,6 +160,9 @@ ORIGINS = {
     "Fur-bearing trout": ("american", "fur_bearing_trout"),
     "Queensland tiger": ("australian", "queensland_tiger"),
     "Mothman": ("american", "mothman"),                   # Point Pleasant, West Virginia
+    # Read in search extracts of the English Wikipedia on 2026-12-30 (#174, the owner's decision to make them)
+    "Rainbow Serpent": ("australian", "rainbow_serpent"), # many Aboriginal peoples
+    "Adnoartina": ("australian", "adnoartina"),           # Dieri (Diyari)
     # Named in the figure's own description until a detail pass reworded it (#1311, #1315, #1323)
     "description at 36f5a08, Greek myth": ("greek", "cerberus"),
     "description at 36f5a08, Mesopotamian myth": ("mesopotamian", "bull_of_heaven humbaba"),

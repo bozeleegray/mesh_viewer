@@ -805,6 +805,8 @@ ENVIRONMENTS = {
     "axehandle_hound": ("assigned", ["forest", "grassland"]),
     "fur_bearing_trout": ("assigned", ["water", "mountain"]),
     "queensland_tiger": ("assigned", ["forest", "jungle"]),
+    "rainbow_serpent": ("assigned", ["water", "desert", "grassland"]),
+    "adnoartina": ("assigned", ["desert", "mountain", "hills"]),
     "grindylow": ("repo", ["water", "swamp", "hills"]),
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),
