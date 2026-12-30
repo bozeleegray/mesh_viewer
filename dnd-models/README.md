@@ -134,6 +134,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) robe, hem, belt, sleeve, cape, breastplate, pauldron, wavy pact blade, candle, sigil, wild hair, fire | `kits::cult` (the six cultists of #1052) |
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |
+| (Rust only) demonic gnoll: digitigrade body with fur, hyena's head, mane, tail, loincloth, chain of vertebrae | `kits::hyena` (Gnoll Pack Lord, Fang of Yeenoghu, Demoniac) |
+| (Rust only) plate armor by the scale of the body: cuirass, tassets, arm, leg; straight sword, slung longbow, arrow | `kits::harness` (Hobgoblin Captain and Warlord, Questing Knight) |
 | (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole` (Githyanki, Githzerai, Empyrean) |
 | (Rust only) body, limbs, fins, head and crest, harness of a kuo-toa in any stance (`Stance`), a hand round a haft or spread over something, scallop shell, wet rock, driftwood shaft | `kits::kuo_toa` (Kuo-toa, Whip, Monitor, Archpriest) |
 | body of the Lizardfolk in any stance (`Stance`, `Figure`): limbs, tail, regional scales, crest, clawed grip for either hand, loincloth, necklace | `kits::lizardfolk` (Lizardfolk, Geomancer, Sovereign) |

@@ -413,6 +413,9 @@ Figures tagged `any` are listed once, at the end.
 | Girtablilu | `girtablilu` | monster | L | repo |
 | Girtablilu Warden | `girtablilu_warden` | monster | L | variant |
 | Gnoll | `gnoll` | monster | M | srd |
+| Gnoll Demoniac | `gnoll_demoniac` | monster | M | assigned |
+| Gnoll Fang of Yeenoghu | `gnoll_fang_of_yeenoghu` | monster | M | assigned |
+| Gnoll Pack Lord | `gnoll_pack_lord` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -427,6 +430,8 @@ Figures tagged `any` are listed once, at the end.
 | Harpy | `harpy` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Jackal | `jackal` | monster | S | srd |
 | Jackalwere | `jackalwere` | monster | M | repo |
@@ -658,6 +663,9 @@ Figures tagged `any` are listed once, at the end.
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gingerbread Scout | `candy_gingerbread_scout` | monster | M | assigned |
 | Gnoll | `gnoll` | monster | M | srd |
+| Gnoll Demoniac | `gnoll_demoniac` | monster | M | assigned |
+| Gnoll Fang of Yeenoghu | `gnoll_fang_of_yeenoghu` | monster | M | assigned |
+| Gnoll Pack Lord | `gnoll_pack_lord` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
 | Goblin Boss | `goblin_boss` | monster | S | variant |
@@ -675,6 +683,8 @@ Figures tagged `any` are listed once, at the end.
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hoko | `hoko` | monster | M | repo |
 | Hulder | `hulder` | monster | M | repo |
 | Humbaba | `humbaba` | monster | L | repo |
@@ -870,6 +880,9 @@ Figures tagged `any` are listed once, at the end.
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
+| Gnoll Demoniac | `gnoll_demoniac` | monster | M | assigned |
+| Gnoll Fang of Yeenoghu | `gnoll_fang_of_yeenoghu` | monster | M | assigned |
+| Gnoll Pack Lord | `gnoll_pack_lord` | monster | M | assigned |
 | Goat | `goat` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -884,6 +897,8 @@ Figures tagged `any` are listed once, at the end.
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hippopotamus | `hippopotamus` | monster | L | assigned |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Hyosube | `hyosube` | monster | S | repo |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
@@ -1042,6 +1057,9 @@ Figures tagged `any` are listed once, at the end.
 | Giant Weasel | `giant_weasel` | monster | M | srd |
 | Giant Wolf Spider | `giant_wolf_spider` | monster | M | srd |
 | Gnoll | `gnoll` | monster | M | srd |
+| Gnoll Demoniac | `gnoll_demoniac` | monster | M | assigned |
+| Gnoll Fang of Yeenoghu | `gnoll_fang_of_yeenoghu` | monster | M | assigned |
+| Gnoll Pack Lord | `gnoll_pack_lord` | monster | M | assigned |
 | Goat | `goat` | monster | M | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
 | Goblin Archer | `goblin_archer` | monster | S | srd |
@@ -1057,6 +1075,8 @@ Figures tagged `any` are listed once, at the end.
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hulder | `hulder` | monster | M | repo |
 | Hyena | `hyena` | monster | M | srd |
 | Inkanyamba | `inkanyamba` | monster | L | assigned |
@@ -1361,6 +1381,8 @@ Figures tagged `any` are listed once, at the end.
 | Hill Giant | `hill_giant` | monster | L | srd |
 | Hippogriff | `hippogriff` | monster | L | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
 | Inkanyamba | `inkanyamba` | monster | L | assigned |
 | Ippon-datara | `ippon_datara` | monster | M | repo |
@@ -2087,6 +2109,8 @@ Figures tagged `any` are listed once, at the end.
 | Grimlock | `grimlock` | monster | M | srd |
 | Hell Hound | `hell_hound` | monster | M | srd |
 | Hobgoblin | `hobgoblin` | monster | M | srd |
+| Hobgoblin Captain | `hobgoblin_captain` | monster | M | assigned |
+| Hobgoblin Warlord | `hobgoblin_warlord` | monster | M | assigned |
 | Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -2588,3 +2612,4 @@ Figures tagged `any` are listed once, at the end.
 | Succubus | `succubus` | monster | M | srd |
 | Warhorse Skeleton | `warhorse_skeleton` | monster | L | srd |
 | Young Brass Dragon | `young_brass_dragon` | monster | L | srd |
+| Questing Knight | `questing_knight` | npc | M | assigned |
