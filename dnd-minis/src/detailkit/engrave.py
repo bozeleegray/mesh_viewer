@@ -469,6 +469,7 @@ HP = {
     "vegetable_lamb": "Myth",
     "blemmyes": "Myth",
     "bonnacon": "Myth",
+    "myrmecoleon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
