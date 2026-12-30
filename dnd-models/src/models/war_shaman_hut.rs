@@ -14,8 +14,7 @@ use crate::kits::steppe_camp::rock;
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, T, at, bx, ccw, chain, cone, cyl, diff, field, hull, make_room, revolve, section, solid, sphere, torus, union};
 use crate::kits::village_props::skull;
-use crate::kits::war::{DEEP, Mud, PH, bone_heap, clan_mark, log, mud, put, stake, tie, trophy_pole, tusk};
-use crate::kits::war_goblin::goblin_head;
+use crate::kits::war::{DEEP, Mood, Mud, PH, bone_heap, clan_mark, goblin_head, log, mud, put, stake, tie, trophy_pole, tusk};
 use crate::kits::war_ritual::{cauldron, fetish, gourd, on_round, turned};
 use crate::rng::Rng;
 use crate::sdf::{Cone, Ellipsoid, Sphere, add, sub};
@@ -342,7 +341,7 @@ fn shaman(cfg: &Cfg) -> Manifold {
     let mut robe = vec![sphere(1.35, s).translate(0.0, 0.1, 3.6)];
     let mut out = vec![
         chain(&[v(0.0, 0.1, 3.4), v(0.0, 0.2, 6.7)], &[1.4, 1.2], s),
-        goblin_head(cfg, false, [v(2.2, 0.6, 0.1), v(3.0, 0.9, 0.4)]).translate(0.0, -0.2, 8.7),
+        goblin_head(cfg, Mood::Terror, [v(2.2, 0.6, 0.1), v(3.0, 0.9, 0.4)]).translate(0.0, -0.2, 8.7),
         horned_skull(cfg, 0.0, -0.1, 9.7, 1.0, 0.0, true),
     ];
     for q in [-1.0, 1.0] {
@@ -373,7 +372,7 @@ fn apprentice(cfg: &Cfg) -> Manifold {
     let mut out = vec![
         cone(0.0, 0.0, 1.2, 2.0, 1.35, 3.6, s),
         chain(&[v(0.0, 0.0, 4.6), v(0.0, -0.3, 8.1)], &[1.35, 1.2], s),
-        goblin_head(cfg, false, [v(2.4, 0.4, -0.4), v(3.1, 0.7, -1.1)]).translate(0.0, -0.6, 10.5),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.4, -0.4), v(3.1, 0.7, -1.1)]).translate(0.0, -0.6, 10.5),
         chain(&[v(0.0, -0.1, 11.4), v(0.0, 0.9, 12.7), v(0.0, 2.1, 12.8)], &[1.25, 0.75, cfg.pick(0.42, 0.52)], s),
     ];
     // the book: its back is at y = -3, the pages open towards the reader

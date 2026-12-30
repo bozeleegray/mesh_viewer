@@ -3,18 +3,27 @@
 //! spikes; in the back corners a cell for the beast, behind a gate, and the chief's box on a crib of timber. Pieces: `base`
 //! and `gate`, a grate that slides up and out between its posts.
 //!
+//! The beast that the chief kept in the cell is a goose, and it has won. It stands in the pit on the shield of the goblins'
+//! champion with the champion's sword in its bill; the champion has fled up to the rim. One goblin had bet on the goose.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::{linspace, v};
+use crate::geom::{M3, linspace, rot, v};
+use crate::kits::goose;
 use crate::kits::infernal::{bone, horned_skull};
+use crate::kits::place::Local;
 use crate::kits::steppe_camp::rock;
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, bx, chain, cone, cyl, diff, hull, on_face, prism_on, relief_slab, sphere, torus, union};
+use crate::kits::village::{
+    G, bx, chain, cone, cyl, cyl_y, diff, field, hull, on_face, prism_on, relief_slab, solid, sphere, torus, union,
+};
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::{ladder, skull};
 use crate::kits::war::{
-    DEEP, Mud, PH, banner, beast_skull, boards, clan_mark, cleaver, iron_plate, log, mud, put, round_shield, stake, tie, trophy_pole, tusk,
+    DEEP, Mood, Mud, PH, banner, beast_skull, boards, clan_mark, cleaver, goblin_head, iron_plate, log, mud, put, round_shield, stake,
+    tie, trophy_pole, tusk,
 };
 use crate::rng::Rng;
+use crate::sdf::add;
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::{PI, SQRT_2};
 
@@ -41,6 +50,9 @@ const SLOT: [f64; 3] = [11.2, 1.3, 1.6];
 const CELL: [f64; 3] = [31.2, 11.2, 23.0];
 /// Height at which things are set down.
 const Z: f64 = PH - 0.3;
+/// Where the goose stands, and the top of the shield under its feet.
+const VICTOR: [f64; 2] = [0.0, 13.0];
+const SHIELD: f64 = PH + 1.1;
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let rng = &mut Rng::new(203);
@@ -77,6 +89,7 @@ fn base(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.extend(chiefs_box(cfg, rng));
     parts.extend(crowd(cfg, rng));
     parts.extend(remains(cfg, rng));
+    parts.extend(victory(cfg));
     let slot = bx(-SLOT[0], SLOT[0], GATE - SLOT[1], GATE + SLOT[1], SLOT[2], 90.0);
     &diff(&union(&parts), &[to_corner(&slot)]) ^ &bx(-C, C, -C, C, 0.0, 90.0)
 }
@@ -86,7 +99,7 @@ fn cell_room() -> Manifold {
     let [near, w, _] = CELL;
     // corner of the room at x = -35.2, y = 35.2
     let far = 35.2 * SQRT_2;
-    prism_on(&[[-w, near], [w, near], [w, far - w], [0.0, far], [-w, far - w]], 0.0, 60.0, crate::geom::M3::ID, v(0.0, 0.0, 0.0))
+    prism_on(&[[-w, near], [w, near], [w, far - w], [0.0, far], [-w, far - w]], 0.0, 60.0, M3::ID, v(0.0, 0.0, 0.0))
 }
 
 /// What the gate opens: from the pit to the room.
@@ -396,4 +409,88 @@ fn remains(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(rock(cfg, x, y, PH + 0.1, r, rng, 0.8, 0.2));
     }
     out
+}
+
+/// The end of the fight: the goose in the pit, the champion on the rim behind it, the winner of the bet on the right-hand
+/// bench, feathers on the ground, and an egg in the straw of the cell.
+fn victory(cfg: &Cfg) -> Vec<Manifold> {
+    let [x, y] = VICTOR;
+    let mut out = vec![
+        // the shield lies on its face
+        round_shield(cfg, 3.7).rotate(90.0, 0.0, 0.0).translate(x, y, SHIELD - 1.6),
+        gander(cfg),
+        // between the upright spikes at 82.8 and 97.2 degrees
+        champion(cfg).translate(0.0, 27.2, 14.6),
+        put(&winner(cfg), 35.4, -2.8, LEDGE + 5.5, -90.0),
+        to_corner(&sphere(1.0, cfg.seg(24)).scale(1.25, 0.95, 0.95).rotate(0.0, 0.0, 25.0).translate(-1.6, 42.4, PH + 1.75)),
+    ];
+    for (x, y, a) in [(-7.6, 7.4, 30.0), (6.8, 5.0, 160.0), (-4.6, 19.4, 75.0)] {
+        let quill = chain(&[v(-2.6, 0.0, 0.0), v(1.4, 0.0, 0.1)], &[cfg.pick(0.32, 0.45)], 8);
+        let vane = sphere(1.0, cfg.seg(20)).scale(1.7, 0.75, cfg.pick(0.4, 0.5)).translate(0.3, 0.0, 0.0);
+        out.push(put(&union(&[quill, vane]), x, y, PH + 0.15, a));
+    }
+    out
+}
+
+/// The goose on the shield, 13 mm high, its wings 21 mm wide and 17 mm high, the sword across its bill.
+fn gander(cfg: &Cfg) -> Manifold {
+    let turn = rot(0.0, 0.0, -10.0);
+    let k = Local::new(v(VICTOR[0], VICTOR[1], SHIELD - 0.1), turn, 1.35);
+    let mut ops = goose::trunk(cfg, &k);
+    ops.push(add(k.vine(&[[0.0, -1.7, 4.2], [0.0, -2.6, 5.8], [0.0, -2.6, 7.6], [0.0, -3.0, 9.2]], &[1.05, 0.8, 0.68, 0.66]), 0.3));
+    let h = Local::new(k.p(0.0, -3.2, 9.4), turn, k.s);
+    ops.extend(goose::head(cfg, &h, 24.0));
+    for q in [-1.0, 1.0] {
+        ops.extend(goose::spread_wing(cfg, &k, q));
+    }
+    // the grip lies between the halves of the bill, the blade points to the goose's left with its edge down
+    let grip = h.p(0.0, -1.45, -0.15);
+    let sword = cleaver(cfg, 11.0).rotate(0.0, 0.0, 180.0).translate(0.0, 0.0, -1.9).rotate(0.0, 90.0, -10.0);
+    union(&[solid(field(cfg, &ops, cfg.pick(0.22, 0.3), 0.8)), sword.translate(grip[0], grip[1], grip[2])])
+}
+
+/// The champion of the goblins, who sits on the logs of the rim with its knees drawn up and holds on to a spike on either
+/// side. Faces -Y, 7 mm high; the origin is in its hips.
+fn champion(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        chain(&[v(0.0, 0.2, 0.3), v(0.0, 0.0, 3.6)], &[1.4, 1.2], s),
+        cone(0.0, 0.2, -2.1, 1.7, 1.4, 2.6, s),
+        goblin_head(cfg, Mood::Terror, [v(2.4, 0.7, -0.6), v(3.0, 0.9, -1.5)]).translate(0.0, -0.7, 5.5),
+        // one shoulder in iron, with a spike
+        e([-1.4, 0.0, 3.8], [1.05, 1.0, 0.85]),
+        chain(&[v(-1.6, 0.0, 4.2), v(-2.3, 0.2, 5.3)], &[0.55, cfg.pick(0.35, 0.5)], 10),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.8, 0.0, 0.3), v(q * 1.5, -2.3, 2.5), v(q * 1.3, -2.2, 0.2)], &[0.85, 0.72, 0.6], s));
+        out.push(e([q * 1.3, -2.7, -0.2], [0.7, 1.15, 0.55]));
+        let hand = v(q * 3.45, 0.0, 2.5);
+        out.push(chain(&[v(q * 1.3, 0.0, 3.6), v(q * 2.9, -1.3, 3.2), hand], &[0.65, 0.58, 0.55], s));
+        out.push(e([hand[0], hand[1], hand[2]], [0.95, 0.95, 0.65]));
+    }
+    union(&out)
+}
+
+/// The goblin that bet on the goose: it sits on the upper bench with its feet on the lower one, laughs, holds up a coin and
+/// keeps its other hand on the purse. Faces -Y, 8 mm high; the origin is in its hips.
+fn winner(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let (purse, fist) = (v(-2.7, -0.3, 0.6), v(2.1, -2.7, 7.2));
+    let mut out = vec![
+        chain(&[v(0.0, 0.0, 0.2), v(0.0, -0.3, 3.9)], &[1.4, 1.2], s),
+        cone(0.0, 0.0, -1.3, 1.8, 1.4, 1.8, s),
+        goblin_head(cfg, Mood::Laughs, [v(2.5, 0.4, 0.5), v(3.3, 0.7, 1.1)]).translate(0.0, -0.9, 6.2),
+        chain(&[v(-1.3, -0.3, 3.7), v(-2.7, 0.1, 2.5), purse], &[0.65, 0.58, 0.55], s),
+        e([purse[0], purse[1], purse[2]], [0.8, 0.8, 0.6]),
+        chain(&[v(1.3, -0.3, 3.7), v(2.2, -2.0, 4.6), fist], &[0.65, 0.58, 0.55], s),
+        e([fist[0], fist[1], fist[2]], [0.72, 0.72, 0.72]),
+        cyl_y(fist[0], fist[2] + 1.2, 1.05, fist[1] - cfg.pick(0.35, 0.5), fist[1] + cfg.pick(0.35, 0.5), cfg.seg(24)),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.8, -0.2, 0.0), v(q * 1.3, -2.7, 0.2), v(q * 1.2, -3.1, -2.4)], &[0.85, 0.72, 0.6], s));
+        out.push(e([q * 1.2, -3.5, -2.9], [0.7, 1.15, 0.55]));
+    }
+    union(&out)
 }

@@ -47,6 +47,7 @@ ORIGINS = {
     "Cynocephaly": ("greek, roman", "cynocephalus"),      # Ctesias; Pliny: the dog-headed people of the mountains of India
     "Sciapod": ("greek, roman", "sciapod"),               # Pliny: the one-legged people who shade themselves
     "Headless men": ("greek, roman", "blemmyes"),         # Herodotus; Pliny: the face in the chest
+    "Panotti": ("roman", "panotti"),                      # Pliny: the all-ears people of the northern islands
     "Bonnacon": ("greek, roman", "bonnacon"),            # Pliny's bonasus; the medieval bestiaries
     "Myrmecoleon": ("greek", "myrmecoleon"),             # the Greek Physiologus; the medieval bestiaries
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
