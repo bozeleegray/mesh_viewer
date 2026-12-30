@@ -796,6 +796,8 @@ ENVIRONMENTS = {
     "ninki_nanka": ("assigned", ["swamp", "water"]),
     "nandi_bear": ("assigned", ["forest", "grassland", "hills", "mountain"]),
     "mokele_mbembe": ("assigned", ["water", "jungle", "swamp"]),
+    "rainbow_serpent": ("assigned", ["water", "desert", "grassland"]),
+    "adnoartina": ("assigned", ["desert", "mountain", "hills"]),
     "grindylow": ("repo", ["water", "swamp", "hills"]),
     "chupacabra": ("repo", ["grassland"]),
     "clockwork_soldier": ("repo", ["laboratory"]),

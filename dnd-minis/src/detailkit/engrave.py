@@ -553,6 +553,8 @@ HP = {
     "ninki_nanka": "Folklore",
     "nandi_bear": "Folklore",
     "mokele_mbembe": "Folklore",
+    "rainbow_serpent": "Folklore",
+    "adnoartina": "Folklore",
     "grindylow": "Folklore",
     "dobhar_chu": "Folklore",
     "fenrir": "Myth",
