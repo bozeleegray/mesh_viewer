@@ -44,6 +44,7 @@ ORIGINS = {
     "Manticore": ("greek, roman", "manticore"),           # Ctesias; Pliny
     "Catoblepas": ("greek, roman", "catoblepas gorgon"),  # the bull with the deadly breath: Aelian; Pliny
     "Leucrocotta": ("greek, roman", "leucrotta"),         # Pliny: it imitates the human voice
+    "Bonnacon": ("greek, roman", "bonnacon"),            # Pliny's bonasus; the medieval bestiaries
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),
