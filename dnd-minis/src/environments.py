@@ -228,6 +228,7 @@ ENVIRONMENTS = {
     "panotti": ("assigned", ["coast", "grassland", "urban"]),
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
     "myrmecoleon": ("assigned", ["desert", "grassland", "hills"]),
+    "yale": ("assigned", ["grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),
