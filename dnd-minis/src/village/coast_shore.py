@@ -41,8 +41,9 @@ def coast_warehouse():
     whitewashed rubble ground storey with wide double loading doors, a tarred clapboard upper storey
     with its own loading doors stacked above, and a third loading door in the gable under a hoist beam
     with a block and tackle. Crates and sacks stand on the shingle in front of the doors and fill both
-    floors inside. Pieces: ground storey, removable upper storey (seats on a locating lip) and a
-    removable 45-degree slate gable roof carrying the hoist."""
+    floors inside. An octopus in a docker's cap sits on the crates in the yard and works with all eight
+    arms: a sack, a cask, a tally board and a bottle. Pieces: ground storey, removable upper storey
+    (seats on a locating lip) and a removable 45-degree slate gable roof carrying the hoist."""
     return rustmodel.pieces("coast_warehouse")
 
 

@@ -12,7 +12,8 @@ Clock Tower (#154), Candle and Wax Works (#155). Shared parts of the set: kits::
     roof - ridge along x; lightning coil and rod on a saddle, cable to the eave; lifts off.
 `gothic_clock_tower` - 2x2 squares, four prints:
     base   - keeper's room with a solid stair; corner buttresses, graves, dead tree.
-    clock  - four dials stopped at midnight, gear train, pendulum, ladder.
+    clock  - four dials stopped at midnight, gear train, pendulum, ladder; a goblin that came to steal the hands dangles
+             from the big hand of the front dial, watched by a raven.
     belfry - open bell chamber with a cracked bell and four gargoyles.
     spire  - bent slate spire with a raven for a weathervane; lifts off.
 `gothic_wax_works` - 2x2 squares, two prints:
