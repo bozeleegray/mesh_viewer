@@ -17,10 +17,6 @@ use crate::rng::Rng;
 use crate::sdf::{Field, Op, Ring, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
-/// Middle line of the walkway, where the clips lie.
-const MID: f64 = 3.25;
-/// Joint: depth, bar, radius and reach of the clip. It leaves 1.6 mm of wood beside the stair.
-const JOINT: [f64; 4] = [3.0, 2.4, 1.9, 3.2];
 /// Cross logs stand a third of a square apart.
 const HEADS: [f64; 3] = [-G / 3.0, 0.0, G / 3.0];
 /// Mooring posts: how far before the middle of the square, radius, top.

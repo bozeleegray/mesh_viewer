@@ -833,6 +833,11 @@ from village.river_boats import RIVER_BOATS  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_BOATS))
 
+# River Trading Post (#1518), batch 3: Wagon Ferry (#1526), Lift Bridge (#1527), River Lock (#1528)
+from village.river_crossing import RIVER_CROSSING  # noqa: E402
+
+BUILDINGS.update(filled(RIVER_CROSSING))
+
 # Ethereal Mist Village (#1496), batch 7: Drifting Isle (#1516), Phase-Spider Ruin (#1517)
 from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 

@@ -206,16 +206,6 @@ fn shed(cfg: &Cfg) -> Manifold {
     union(&parts)
 }
 
-/// The sign of the yard on two posts in the ground.
-fn yard_sign(cfg: &Cfg) -> Manifold {
-    let mut parts = vec![trade_sign(cfg, 14.0, 7.6, Emblem::Boat).translate(0.0, 0.0, 13.0)];
-    for x in [-5.4, 5.4] {
-        parts.push(bx(x - 0.9, x + 0.9, -0.2, 1.6, -1.0, 21.6));
-        parts.push(bx(x - 1.3, x + 1.3, -0.6, 2.0, 21.4, 22.6));
-    }
-    union(&parts)
-}
-
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(1524);
     let rng = &mut rng;
@@ -230,7 +220,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         log_pile(cfg, -9.4, 6.4, 13.0, 24.0, LAND - 0.1, 3, rng),
         shed(cfg),
         works(cfg),
-        yard_sign(cfg).translate(29.0, -7.6, LAND),
+        standing_sign(cfg, 14.0, 7.6, 13.0, Emblem::Boat).translate(29.0, -7.6, LAND),
         hearth(cfg, 14.6, -6.6, 2.9, 9, true).translate(0.0, 0.0, LAND - 0.3),
         barrel(cfg, 20.4, -7.4, LAND - 0.4, 2.1, 5.0),
         rat(cfg, 9.6, 6.6, LAND - 0.1, 70.0, 0.9),
