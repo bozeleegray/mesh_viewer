@@ -6,6 +6,7 @@
 //! another capybara queues with its mango in its mouth. One pup has noticed the canoe that floats.
 use crate::geom::{V3, interp, linspace, rot, v};
 use crate::kits::jungle::{Surface, jar, leaf, plant, reeds, ripples, sag, tube};
+use crate::kits::jungle_beasts::monkey_head;
 use crate::kits::place::Local;
 use crate::kits::underdark::{PH, ball, filled, lathe, rock};
 use crate::kits::village::{G, arange, bx, cyl, cyl_x, cyl_y, diff, hull_points, rod, solid, union};
@@ -215,23 +216,8 @@ fn monkey(cfg: &Cfg, k: &Local, grip: V3, blade: V3) -> Vec<Op> {
             }
         }
     }
-    // head: dark cap in relief, pale face, mouth wide open to call the stroke
-    let h = Local::new(k.p(0.0, -1.15, 7.4), k.r * rot(-6.0, 0.0, 0.0), 1.0);
-    o.extend([
-        add(h.ell([0.0, 0.1, 0.1], [1.45, 1.5, 1.4]), 0.15),
-        add(h.ell([0.0, -1.2, -0.55], [0.85, 0.85, 0.75]), 0.15),
-        add(h.ell([0.0, -0.95, -1.15], [0.65, 0.75, 0.45]), 0.12),
-        sub(h.ell([0.0, -1.95, -0.85], [0.42, 0.6, 0.34]), 0.05),
-        add(h.ell([0.0, 0.05, 1.15], [1.05, 1.2, 0.5]), 0.08),
-        add(h.cone([0.0, -0.9, 1.05], [0.0, -1.3, 0.55], 0.4, cfg.pick(0.3, 0.5)), 0.1),
-    ]);
-    for s in [-1.0, 1.0] {
-        o.push(add(h.ell([1.5 * s, 0.2, 0.05], [cfg.pick(0.36, 0.5), 0.55, 0.65]), 0.08));
-        o.push(add(h.sphere([0.52 * s, -1.28, 0.2], cfg.pick(0.27, 0.36)), 0.03));
-        if !cfg.fdm {
-            o.push(sub(h.ell([0.2 * s, -2.05, -0.3], [0.1, 0.15, 0.09]), 0.03));
-        }
-    }
+    // mouth wide open to call the stroke
+    o.extend(monkey_head(cfg, &Local::new(k.p(0.0, -1.15, 7.4), k.r * rot(-6.0, 0.0, 0.0), 1.0), true));
     o
 }
 
