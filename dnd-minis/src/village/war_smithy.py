@@ -3,8 +3,9 @@ kits::war_yard (dnd-models).
 
 `war_war_forge` - War Forge (#199, 3x2): open-fronted shed round a furnace shaped like a tusked head, with bellows, an anvil,
                   a quenching cask, blade molds and a crucible, coal, a heap of scrap and finished blades on a table, in a
-                  cask and on the walls; a grindstone in front. Pieces: `base`, and `roof`, sheets of scrap iron with a smoke
-                  hole over the chimney.
+                  cask and on the walls; a grindstone in front. The goblin smith stands on the anvil and holds a
+                  cleaver out of reach of a young rust monster that begs for it (#2636). Pieces: `base`, and `roof`,
+                  sheets of scrap iron with a smoke hole over the chimney.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel

@@ -1,6 +1,6 @@
 //! Parts that several buildings of the Rustic village share: casks, packed earth, wall openings, a hoist.
 use crate::geom::{linspace, v};
-use crate::kits::village::{FLOOR, Opening, T, arange, bx, cyl, cyl_y, diff, hull, revolve, rod, section, sphere, union};
+use crate::kits::village::{FLOOR, Opening, T, arange, bx, cyl, cyl_x, cyl_y, diff, hull, revolve, rod, section, sphere, union};
 use crate::kits::village_walls::{opening_cut, opening_dress, stone_texture, timber_texture};
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
@@ -225,4 +225,47 @@ pub fn hoist(cfg: &Cfg, xw: f64, zb: f64) -> Manifold {
         &[cyl_y(x_r - 1.0, z_h, 0.8, -1.0, 1.0, 16), bx(x_r - 3.0, x_r - 1.0, -1.0, 1.0, z_h, z_h + 2.0)],
     );
     union(&[vec![beam, knee, strap, sheave, axle, rope, hook], cheeks].concat())
+}
+
+/// Undershot wheel in the YZ plane, axle along X at (y = 0, z = za): two rims, sixteen radial
+/// floats between them, eight spokes on each side, an iron-banded hub and the axle pin whose ends
+/// (pin = (xa, xb)) drop into the bearing notches.
+pub fn water_wheel(cfg: &Cfg, x0: f64, x1: f64, za: f64, r: f64, pin: [f64; 2]) -> Manifold {
+    let (rt, rw) = (cfg.pick(1.2, 1.5), 1.7);
+    let seg = cfg.seg(96);
+    let rims = [x0, x1 - rt]
+        .into_iter()
+        .map(|xa| &cyl_x(0.0, za, r, xa, xa + rt, seg) - &cyl_x(0.0, za, r - rw, xa - 1.0, xa + rt + 1.0, seg))
+        .collect::<Vec<_>>();
+    let ft = cfg.fdm_min(1.0, 1.2);
+    let floats = (0..16)
+        .map(|k| {
+            bx(x0, x1, -ft / 2.0, ft / 2.0, r - 5.0, r + 0.8)
+                .rotate(360.0 * k as f64 / 16.0 + 5.6, 0.0, 0.0)
+                .translate(0.0, 0.0, za)
+        })
+        .collect::<Vec<_>>();
+    let mut spokes = Vec::new();
+    for xa in [x0, x1 - rt] {
+        for k in 0..8 {
+            spokes
+                .push(bx(xa, xa + rt, -0.75, 0.75, 2.4, r - rw + 0.3).rotate(22.5 * k as f64, 0.0, 0.0).translate(0.0, 0.0, za));
+        }
+    }
+    let hub = cyl_x(0.0, za, 3.0, x0 - 0.4, x1 + 0.4, cfg.seg(48));
+    let bands = if cfg.fdm {
+        Vec::new()
+    } else {
+        [x0 + 1.4, x1 - 2.2].into_iter().map(|xb| cyl_x(0.0, za, 3.35, xb, xb + 0.8, cfg.seg(48))).collect::<Vec<_>>()
+    };
+    let axle = cyl_x(0.0, za, 1.3, pin[0], pin[1], cfg.seg(32));
+    union(&[rims, floats, spokes, vec![hub, axle], bands].concat())
+}
+
+/// Bearing block with an open-topped U notch for an axle along X at height za.
+pub fn notched_block(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, z0: f64, z1: f64, za: f64, rn: f64) -> Manifold {
+    diff(
+        &bx(x0, x1, y0, y1, z0, z1),
+        &[cyl_x(0.0, za, rn, x0 - 1.0, x1 + 1.0, cfg.seg(32)), bx(x0 - 1.0, x1 + 1.0, -rn, rn, za, z1 + 1.0)],
+    )
 }
