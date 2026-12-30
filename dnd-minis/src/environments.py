@@ -221,6 +221,7 @@ ENVIRONMENTS = {
     "badger": ("assigned", ["forest", "grassland", "hills"]),
     "catoblepas": ("assigned", ["swamp", "grassland"]),
     "leucrotta": ("assigned", ["desert", "grassland", "hills"]),
+    "cynocephalus": ("assigned", ["hills", "mountain", "urban"]),
     "sciapod": ("assigned", ["desert", "grassland"]),
     "vegetable_lamb": ("assigned", ["grassland", "hills"]),
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
