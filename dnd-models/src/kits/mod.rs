@@ -134,6 +134,7 @@ pub mod props;
 pub mod quadruped;
 pub mod quaggoth;
 pub mod rat;
+pub mod reef_growth;
 pub mod relief;
 pub mod river;
 pub mod robed;
