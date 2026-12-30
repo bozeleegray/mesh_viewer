@@ -46,6 +46,8 @@ HP = {
     "fiend_cultist": "HP 127",  # Monster Manual 2024
     "giant_frog": "HP 18", "giant_crab": "HP 13", "giant_centipede": "HP 4", "giant_snake": "HP 11",
     "rust_monster": "HP 27", "stirge": "HP 2", "cockatrice": "HP 27", "gnoll": "HP 22", "lizardfolk": "HP 22", "imp": "HP 10", "ghoul": "HP 22", "darkmantle": "HP 22", "violet_fungus": "HP 18", "animated_armor": "HP 33", "gargoyle": "HP 52", "bullywug": "HP 11", "hobgoblin": "HP 11", "sahuagin": "HP 22", "satyr": "HP 31", "grick": "HP 27", "death_dog": "HP 39", "quasit": "HP 7", "wererat": "HP 33", "flying_sword": "HP 17", "shadow": "HP 16", "will_o_wisp": "HP 22", "gelatinous_cube": "HP 84", "werewolf": "HP 58", "worg": "HP 26", "reef_shark": "HP 22", "brown_bear": "HP 34", "panther": "HP 13", "mastiff": "HP 5", "swarm_of_rats": "HP 24", "giant_goat": "HP 19", "hyena": "HP 5", "pseudodragon": "HP 7", "harpy": "HP 38", "aarakocra_aeromancer": "HP 13 (Aarakocra)", "troglodyte": "HP 13",
+    "sahuagin_priest": "HP 38",  # Monster Manual 2024
+    "sahuagin_baron": "HP 76",  # Monster Manual 2024
     "rug_of_smothering": "HP 33", "giant_octopus": "HP 52", "giant_scorpion": "HP 52", "crocodile": "HP 19",
     "giant_wasp": "HP 13", "lemure": "HP 13", "constrictor_snake": "HP 13", "ankheg": "HP 39",
     "giant_lizard": "HP 19", "giant_badger": "HP 13", "giant_fire_beetle": "HP 4", "giant_weasel": "HP 9",
@@ -80,6 +82,8 @@ HP = {
     "amanojaku": "Folklore",
     "lich": "HP 135",
     "salamander": "HP 90",
+    "salamander_fire_snake": "HP 27",  # Monster Manual 2024
+    "salamander_inferno_master": "HP 256",  # Monster Manual 2024
     "shuten_doji": "Folklore",
     "flesh_golem": "HP 93",
     "yamata_no_orochi": "Myth",
@@ -128,6 +132,8 @@ HP = {
     "ghast_gravecaller": None,  # no SRD stat block
     "lacedon_ghoul": None,  # no SRD stat block
     "revenant": None,  # no SRD stat block
+    "graveyard_revenant": "HP 161",  # Monster Manual 2024
+    "haunting_revenant": "HP 203",  # Monster Manual 2024
     "bullywug_bog_sage": None,  # no SRD stat block
     "kuo_toa": None,  # no SRD stat block
     "kuo_toa_whip": "HP 45",  # Monster Manual 2024
@@ -796,6 +802,8 @@ HP = {
     "blacksmith": "HP 4 (Commoner)", "barmaid": "HP 4 (Commoner)", "innkeeper": "HP 4 (Commoner)",
     "cormorant_fisher": "HP 4 (Commoner)",
     "plague_doctor": "HP 4 (Commoner)", "mayor": "HP 9 (Noble)", "priestess": "HP 27 (Priest)", "hunter": "HP 16 (Scout)",
+    "priest_acolyte": "HP 11",  # SRD 5.2
+    "archpriest": "HP 240",  # Monster Manual 2024
     "court_jester": "HP 4 (Commoner)",
     "town_guard_halberd": "HP 11 (Guard)", "town_guard_spear": "HP 11 (Guard)", "horse_line_guard": "HP 11 (Guard)",
     "wizard_mentor": "HP 40 (Mage)",
@@ -829,6 +837,7 @@ HP = {
     "flameskull": None,  # no SRD stat block
     "flaming_skeleton": None,  # no SRD stat block
     "quaggoth": None,  # no SRD stat block
+    "quaggoth_thonot": "HP 67",  # Monster Manual 2024
     "tree_blight": None,  # no SRD stat block
     "gulthias_blight": "HP 264",  # Monster Manual 2024
     "demilich": None,  # no SRD stat block
