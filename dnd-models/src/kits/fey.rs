@@ -1,14 +1,19 @@
-//! Feywild Court (#1582): flower meadow, daisies, tall flowers, creepers and cracks on round walls, tea things. (Rust only)
+//! Feywild Court (#1582): flower meadow, daisies, tall flowers, creepers and cracks on round walls, doors and windows in them,
+//! petal roofs, spiral stems, honey lamps, roses, brambles, bare branches, frost stars, tea things, instruments, small animals.
+//! (Rust only)
 //!
 //! Round walls are surfaces of revolution (`Round`): what grows on one or is painted on it is placed by its angle (0 = front,
 //! 90 = +X, as in `kits::underdark::polar`) and its height.
 use crate::geom::{linspace, v, M3, UP, V3};
+use crate::kits::eth::smooth;
+use crate::kits::folk::{hoop, Local};
 use crate::kits::forest::small_toadstool;
 use crate::kits::jungle::{leaf, tube};
-use crate::kits::underdark::{ball, lathe, polar, profile};
-use crate::kits::village::{chain, cyl, diff, place, revolve, section, sphere, torus, union};
+use crate::kits::underdark::{ball, lathe, polar, profile, turn, up};
+use crate::kits::village::{bx, chain, cyl, cyl_y, cylinder, diff, hull, place, revolve, section, sphere, torus, union, warped_column};
 use crate::kits::village_terrain::moss_plate;
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Op};
 use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
 
@@ -62,17 +67,47 @@ impl Round {
 
     /// Creeper along a line on the wall, with a leaf l long at every `every`-th point, left and right in turn.
     pub fn creeper(&self, cfg: &Cfg, pts: &[[f64; 2]], rng: &mut Rng, every: usize, l: f64) -> Manifold {
-        let r = cfg.pick(0.6, 0.75);
-        let line = self.line(pts);
-        let c: Vec<V3> = line.iter().map(|&(p, n)| p + n * (0.2 * r)).collect();
-        let mut out = vec![tube(cfg, &c, &vec![r; c.len()], 10)];
-        for (i, k) in (1..c.len() - 1).step_by(every).enumerate() {
-            let (n, t) = (line[k].1, (c[k + 1] - c[k - 1]).unit());
-            let s = n.cross(t).unit() * if i % 2 == 0 { 1.0 } else { -1.0 };
-            let g = l * rng.uniform(0.88, 1.12);
-            out.push(leaf(cfg, line[k].0 + s * (0.36 * g), n, s + t * 0.5, g, 0.7 * g));
-        }
-        union(&out)
+        creeper(cfg, &self.line(pts), rng, every, l)
+    }
+
+    /// Raised frame of a round-headed door at the front, [width, height] clear from the floor `fz`, up to the height `top` at most.
+    pub fn door_frame(&self, cfg: &Cfg, door: [f64; 2], fz: f64, top: f64) -> Manifold {
+        &round_arch(cfg, door[0] + 4.0, door[1] + 2.0, fz, -24.0, -4.0).translate(self.x, self.y, 0.0) ^ &self.solid(cfg, 0.9, fz - 0.3, top)
+    }
+
+    /// Cutter for that door. It widens outward, so that its jambs meet the round wall squarely.
+    pub fn door_cut(&self, cfg: &Cfg, door: [f64; 2], fz: f64) -> Manifold {
+        let r = self.r(fz + door[1] - 1.1);
+        let [near, far] = [6.0, 24.0].map(|d| round_arch(cfg, door[0] * d / r, door[1], fz, -d, -d + 0.01));
+        hull(&[near, far]).translate(self.x, self.y, 0.0)
+    }
+
+    /// Cutter for a round opening of radius r, from the axis outward; it widens outward like that of the door.
+    fn ray(&self, cfg: &Cfg, ang: f64, z: f64, r: f64) -> Manifold {
+        let far = cylinder(24.0, 0.05, r * 24.0 / self.r(z), cfg.seg(40)).rotate(90.0, 0.0, 0.0).translate(0.0, 0.0, z);
+        turn(&far, self.x, self.y, ang)
+    }
+
+    /// Round window at an angle: [frame, cutter, cross of the glazing bars].
+    pub fn window(&self, cfg: &Cfg, ang: f64, z: f64, r: f64) -> [Manifold; 3] {
+        let frame = &self.ray(cfg, ang, z, r + 1.3) ^ &(&self.solid(cfg, 0.8, z - 8.0, z + 8.0) - &self.solid(cfg, -1.5, z - 9.0, z + 9.0));
+        let b = cfg.pick(0.5, 0.65);
+        let cross = union(&[bx(-b, b, -24.0, 0.0, z - r - 0.6, z + r + 0.6), bx(-r - 0.6, r + 0.6, -24.0, 0.0, z - b, z + b)]);
+        let sheet = &self.solid(cfg, -0.6, z - 8.0, z + 8.0) - &self.solid(cfg, -1.9, z - 9.0, z + 9.0);
+        let bars = &turn(&cross, self.x, self.y, ang) ^ &sheet;
+        // no bar beyond the frame
+        [frame, self.ray(cfg, ang, z, r), &bars ^ &self.ray(cfg, ang, z, r + 0.7)]
+    }
+
+    /// Round shut door of a sprite, in relief on the wall: [frame and knob, cutter of the recess, 0.6 mm deep].
+    pub fn sprite_door(&self, cfg: &Cfg, ang: f64, z: f64, r: f64) -> [Manifold; 2] {
+        let (z0, z1) = (z - r - 2.0, z + r + 2.0);
+        let ring = &self.ray(cfg, ang, z, r + cfg.pick(0.7, 1.0)) ^ &(&self.solid(cfg, 0.6, z0, z1) - &self.solid(cfg, -0.8, z0 - 1.0, z1 + 1.0));
+        let (p, _) = self.on(ang + (0.5 * r / self.r(z)).to_degrees(), z);
+        let knob = ball(cfg, p[0], p[1], p[2], cfg.pick(0.45, 0.6), [1.0; 3], 12);
+        let recess = &self.ray(cfg, ang, z, r) - &self.solid(cfg, -0.6, z0 - 1.0, z1 + 1.0);
+        // the knob stands on the recessed door
+        [union(&[ring, knob]), recess]
     }
 
     /// Cutter for a crack along a line on the wall, `w` wide in the middle and tapering to its last point; it goes about 0.6 mm
@@ -90,6 +125,240 @@ impl Round {
         let (p, n) = self.on(ang, z);
         daisy(cfg, p, n, r, petals, 1.0 / self.r(z))
     }
+}
+
+/// Creeper along points of a surface with their normals, with a leaf l long at every `every`-th point, left and right in turn.
+pub fn creeper(cfg: &Cfg, line: &[(V3, V3)], rng: &mut Rng, every: usize, l: f64) -> Manifold {
+    let r = cfg.pick(0.6, 0.75);
+    let c: Vec<V3> = line.iter().map(|&(p, n)| p + n * (0.2 * r)).collect();
+    let mut out = vec![tube(cfg, &c, &vec![r; c.len()], 10)];
+    for (i, k) in (1..c.len() - 1).step_by(every).enumerate() {
+        let (n, t) = (line[k].1, (c[k + 1] - c[k - 1]).unit());
+        let s = n.cross(t).unit() * if i % 2 == 0 { 1.0 } else { -1.0 };
+        let g = l * rng.uniform(0.88, 1.12);
+        out.push(leaf(cfg, line[k].0 + s * (0.36 * g), n, s + t * 0.5, g, 0.7 * g));
+    }
+    union(&out)
+}
+
+/// Round-headed outline, w wide and h high from z0, as a solid between y0 and y1.
+pub fn round_arch(cfg: &Cfg, w: f64, h: f64, z0: f64, y0: f64, y1: f64) -> Manifold {
+    let r = w / 2.0;
+    union(&[bx(-r, r, y0, y1, z0, z0 + h - r), cyl_y(0.0, z0 + h - r, r, y0, y1, cfg.seg(48))])
+}
+
+/// Leaf of a round-headed door [width, height]: planks, hinges and a round knob, with `holes` cut through it. It stands on z = 0,
+/// its middle at x = 0, its front at y = 0 and its hinges at -X.
+pub fn door_leaf(cfg: &Cfg, door: [f64; 2], holes: &[Manifold]) -> Manifold {
+    let (w, h, t) = (door[0] - 1.4, door[1] - 0.8, cfg.pick(1.6, 1.8));
+    let g = cfg.pick(0.15, 0.25);
+    let mut cuts: Vec<Manifold> = [-0.25, 0.0, 0.25]
+        .iter()
+        .flat_map(|q| [[-1.0, 0.3], [t - 0.3, t + 1.0]].map(|[a, b]| bx(q * w - g, q * w + g, a, b, 0.6, 18.4)))
+        .collect();
+    cuts.extend_from_slice(holes);
+    let knobs = [-0.4, t + 0.4].map(|y| sphere(0.95, cfg.seg(16)).translate(0.36 * w, y, 12.6));
+    let hinges = [5.0, 17.0].map(|z| bx(-w / 2.0, w * 0.1, -0.35, t + 0.35, z - 0.6, z + 0.6));
+    union(&[vec![diff(&round_arch(cfg, w, h, 0.0, 0.0, t), &cuts)], knobs.to_vec(), hinges.to_vec()].concat())
+}
+
+/// Closed body of n petals round the Z axis, each lying `lap` over the next. `prof`: [[z, radius, how far the middle of a petal
+/// swells beyond it], ...] from the bottom up. The seams lie at the angles 90, 90 + 360 / n, ... of `polar`.
+pub fn petals(cfg: &Cfg, prof: &[[f64; 3]], n: usize, lap: f64) -> Manifold {
+    let col = |i: usize| prof.iter().map(|q| [q[0], q[i]]).collect::<Vec<[f64; 2]>>();
+    let (rs, swell) = (col(1), col(2));
+    let (z0, z1) = (prof[0][0], prof[prof.len() - 1][0]);
+    let rib = cfg.pick(0.35, 0.5);
+    let f = |a: f64, z: f64| {
+        let u = (a * n as f64 / 360.0).rem_euclid(1.0);
+        let r = profile(&rs, z);
+        let vein = rib * (1.0 - (u - 0.5).abs() * 2.0 * PI * r / n as f64).max(0.0);
+        r + lap * (u - 0.5) + profile(&swell, z) * (PI * u).sin() + vein
+    };
+    let (step, nt) = if cfg.draft { (1.5, 96) } else { (0.6, 360) };
+    warped_column(f, z0, z1, ((z1 - z0) / step).ceil() as usize + 1, nt)
+}
+
+/// Column grown as a stem of three twisted strands, from z0 to z1, with a spreading foot and a calyx that carries at z1.
+pub fn stem(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64) -> Manifold {
+    let f = |a: f64, z: f64| r * (1.0 + 0.14 * (3.0 * a - 26.0 * z).to_radians().cos() + 0.35 * (-(z - z0) / 1.6).exp());
+    let (step, nt) = if cfg.draft { (1.5, 24) } else { (0.6, 72) };
+    let shaft = warped_column(f, z0, z1 - 0.3, ((z1 - z0) / step).ceil() as usize + 1, nt).translate(x, y, 0.0);
+    let calyx = lathe(cfg, &[[0.0, -2.4 - 0.55 * r], [0.85 * r, -2.4 - 0.55 * r], [1.4 * r, -2.4], [1.4 * r, -1.6], [1.15 * r, -1.2], [1.5 * r, -0.85], [1.5 * r, 0.0], [0.0, 0.0]], x, y, z1, 40);
+    union(&[shaft, calyx])
+}
+
+/// Lamp on a wall: a cup on a curved stalk that holds a drop of glowing honey. Its foot is in the wall at y = 0, it stands out
+/// 4.4 mm toward -Y and rises 9 mm.
+pub fn honey_lamp(cfg: &Cfg) -> Manifold {
+    let (y, z) = (-2.8, 2.4);
+    let r = cfg.pick(0.7, 0.8);
+    union(&[
+        chain(&[v(0.0, 0.8, -1.4), v(0.0, -1.6, 0.2), v(0.0, y, z)], &[1.2 * r, r], cfg.seg(16)),
+        lathe(cfg, &[[0.0, -0.6], [0.6, -0.6], [1.6, 0.4], [1.6, 1.0], [0.0, 1.0]], 0.0, y, z, 28),
+        lathe(cfg, &[[0.0, 0.5], [1.0, 0.5], [1.35, 1.5], [1.25, 2.7], [0.75, 4.2], [0.5, 5.6], [0.0, 5.8]], 0.0, y, z, 28),
+        // honey runs over the rim
+        ball(cfg, 0.0, y - 1.35, z + 0.6, 0.6, [1.0, 0.8, 1.3], 12),
+    ])
+}
+
+/// Full rose of radius r with its heart at p, open toward n: two rings of petals round a bud.
+pub fn rose(cfg: &Cfg, p: V3, n: V3, r: f64) -> Manifold {
+    let n = n.unit();
+    let u = if n[2].abs() < 0.95 { UP.cross(n).unit() } else { v(1.0, 0.0, 0.0) };
+    let w = n.cross(u);
+    let thick = cfg.pick(0.5, 0.65);
+    let mut out = vec![place(&sphere(1.0, cfg.seg(20)).scale(0.6 * r, 0.6 * r, 0.42 * r), M3([u, w, n]), p)];
+    for (count, ring, tilt, size, a0) in [(6, 0.55, 28.0, 0.5, 0.0), (5, 0.33, 58.0, 0.42, 20.0f64)] {
+        let (st, ct) = f64::to_radians(tilt).sin_cos();
+        let petal = sphere(1.0, cfg.seg(18)).scale(size * r, 1.3 * PI * ring * r / count as f64, thick);
+        for k in 0..count {
+            let (s, c) = (a0.to_radians() + 2.0 * PI * k as f64 / count as f64).sin_cos();
+            let e = u * c + w * s;
+            let d = e * ct + n * st;
+            let side = n.cross(e);
+            out.push(place(&petal, M3([d, side, d.cross(side)]), p + e * (ring * r) + n * (0.22 * r)));
+        }
+    }
+    out.push(place(&sphere(1.0, cfg.seg(20)).scale(0.27 * r, 0.27 * r, 0.45 * r), M3([u, w, n]), p + n * (0.4 * r)));
+    union(&out)
+}
+
+/// Bramble of radius r along a smooth line through the points, with a thorn at every `every`-th point. No thorn points down.
+pub fn bramble(cfg: &Cfg, pts: &[V3], r: f64, rng: &mut Rng, every: usize) -> Manifold {
+    let c = smooth(pts, 5);
+    let r = r.max(cfg.pick(0.5, 0.65));
+    let mut out = vec![chain(&c, &[r], cfg.seg(12))];
+    for k in (1..c.len() - 1).step_by(every) {
+        let t = (c[k + 1] - c[k - 1]).unit();
+        let a = rng.uniform(0.0, 2.0 * PI);
+        let d = v(a.cos(), a.sin(), rng.uniform(0.1, 0.9)).perp(t).unit();
+        let d = (if d[2] < 0.0 { -d } else { d } + t * 0.35).unit();
+        out.push(chain(&[c[k], c[k] + d * (r + rng.uniform(1.3, 1.9))], &[0.9 * r, cfg.pick(0.3, 0.5)], cfg.seg(10)));
+    }
+    union(&out)
+}
+
+/// Bare branch from radius r0 to r1 along a smooth line through the points, with `twigs` forked twigs about l long that rise.
+pub fn branch(cfg: &Cfg, pts: &[V3], [r0, r1]: [f64; 2], twigs: usize, l: f64, rng: &mut Rng) -> Manifold {
+    let c = smooth(pts, 5);
+    let n = c.len() - 1;
+    let rs: Vec<f64> = linspace(r0, r1, n + 1).collect();
+    let least = cfg.pick(0.45, 0.6);
+    let mut out = vec![chain(&c, &rs, cfg.seg(16))];
+    for i in 0..twigs {
+        let k = (((i as f64 + rng.uniform(0.3, 0.9)) / twigs as f64 * 0.75 + 0.22) * n as f64) as usize;
+        let a = rng.uniform(0.0, 2.0 * PI);
+        let d = v(a.cos(), a.sin(), rng.uniform(0.9, 1.5)).unit();
+        let g = l * rng.uniform(0.75, 1.2);
+        let r = (0.55 * rs[k]).max(least);
+        let knee = c[k] + d * (0.5 * g);
+        for bend in [0.45, -0.45] {
+            let e = (d + v(-a.sin(), a.cos(), 0.0) * bend).unit();
+            out.push(chain(&[c[k], knee, knee + e * (0.5 * g)], &[r, 0.85 * r.max(least / 0.85), least], cfg.seg(10)));
+        }
+    }
+    union(&out)
+}
+
+/// Cutter for a frost star of radius r in a level surface at z, `deep` mm deep: six arms with side needles round a hexagon.
+pub fn frost_star(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, deep: f64) -> Manifold {
+    let g = cfg.pick(0.3, 0.5);
+    let bar = |l: f64| bx(-g, g, 0.0, l, z - deep, z + 1.0);
+    let mut arm = vec![bar(r)];
+    for q in if r > 6.0 { vec![0.34, 0.56, 0.78] } else { vec![0.55] } {
+        let l = 0.4 * r * (1.2 - q);
+        arm.extend([-60.0, 60.0].map(|a| bar(l).rotate(0.0, 0.0, a).translate(0.0, q * r, 0.0)));
+    }
+    let arm = union(&arm);
+    let mut out: Vec<Manifold> = (0..6).map(|k| arm.rotate(0.0, 0.0, 60.0 * k as f64)).collect();
+    let hex = |q: f64| cylinder(deep + 1.0, q, q, 6).translate(0.0, 0.0, z - deep);
+    out.push(&hex(0.2 * r + 2.0 * g) - &hex(0.2 * r).scale(1.0, 1.0, 3.0).translate(0.0, 0.0, -2.0 * z));
+    union(&out).translate(x, y, 0.0)
+}
+
+/// Snail that crawls toward -Y on z = 0 of l, 5 long and 3.2 high.
+pub fn snail(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let r = |a: f64| a * l.s;
+    let mut o = vec![
+        add(l.tube(&[[0.0, 2.3, 0.2], [0.0, 1.0, 0.4], [0.0, -0.8, 0.5], [0.0, -2.0, 0.75], [0.0, -2.5, 1.35]], &[r(0.4), r(0.7), r(0.75), r(0.62), r(0.58)]), 0.1),
+        add(l.ell([0.0, 0.3, 1.75], [0.95, 1.45, 1.45]), 0.12),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(l.cone([s * 0.25, -2.5, 1.5], [s * 0.6, -2.85, 2.6], cfg.pick(0.3, 0.45), cfg.pick(0.32, 0.5)), 0.05));
+        if !cfg.fdm {
+            // the coil of its house
+            let coil: Vec<[f64; 3]> = linspace(0.0, 1.0, 14)
+                .map(|t| {
+                    let (q, a) = (1.15 * (1.0 - 0.85 * t), -0.6 + 10.0 * t);
+                    [s * 0.95 * (1.0 - (q / 1.5).powi(2)).sqrt(), 0.3 + q * a.cos(), 1.75 + q * a.sin()]
+                })
+                .collect();
+            o.push(sub(l.tube(&coil, &[0.15]), 0.04));
+        }
+    }
+    o
+}
+
+/// Fat bumblebee asleep on its belly, its wings folded; 3.4 long, 2 high, it faces -Y and lies on z = 0 of l.
+pub fn bumblebee(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(l.ell([0.0, 0.3, 0.95], [1.05, 1.4, 0.95]), 0.1),
+        add(l.ell([0.0, -1.15, 0.85], [0.72, 0.62, 0.66]), 0.12),
+    ];
+    for y in [-0.25, 0.45, 1.1f64] {
+        let q = (1.0 - ((y - 0.3) / 1.4).powi(2)).sqrt();
+        o.push(add(hoop(l.p(0.0, y, 0.95), l.dir(0.0, 1.0, 0.0), 0.98 * q * l.s, cfg.pick(0.2, 0.3)), 0.05));
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(l.ell([s * 0.5, 0.85, 1.75], [0.5, 1.25, cfg.pick(0.32, 0.5) / l.s]), 0.06));
+        o.push(add(l.cone([s * 0.3, -1.5, 1.2], [s * 0.55, -1.95, 0.75], cfg.pick(0.25, 0.4), cfg.pick(0.27, 0.42)), 0.05));
+    }
+    o
+}
+
+/// Drum of radius r and height h standing on z: two hoops with a zigzag cord between them.
+pub fn drum(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64) -> Manifold {
+    let e = cfg.pick(0.3, 0.45);
+    let body = lathe(cfg, &[[0.0, -0.2], [r + e, -0.2], [r + e, 0.55], [r, 0.55 + e], [r, h - 0.6 - e], [r + e, h - 0.6], [r + e, h], [r - 0.3, h], [r - 0.45, h - 0.15], [0.0, h - 0.15]], 0.0, 0.0, 0.0, 32);
+    let n = cfg.choose(10, 6);
+    let at = |k: usize| up(polar(0.0, 0.0, r, 360.0 * k as f64 / n as f64), if k % 2 == 0 { 0.5 } else { h - 0.5 });
+    let cords = (0..n).map(|k| chain(&[at(k), at(k + 1)], &[cfg.pick(0.3, 0.42)], 8));
+    union(&[vec![body], cords.collect()].concat()).translate(x, y, z)
+}
+
+/// Harp h high, in the plane y = 0, its foot at the origin: the pillar toward +X, the sound box toward -X, 0.8 h wide.
+pub fn harp(cfg: &Cfg, h: f64) -> Manifold {
+    let q = |x: f64, z: f64| v(x * h, 0.0, z * h);
+    let (foot, box_top) = ([0.36, 0.02], [-0.36, 0.66]);
+    let neck = [[-0.36, 0.66], [-0.24, 0.84], [0.0, 0.84], [0.2, 0.83], [0.38, 0.98]];
+    let r = cfg.pick(0.5, 0.65);
+    let mut out = vec![
+        chain(&[q(0.36, 0.0), q(0.41, 0.5), q(0.38, 0.98)], &[1.1 * r, r], cfg.seg(14)),
+        chain(&[q(foot[0], foot[1]), q(box_top[0], box_top[1])], &[1.5 * r, 1.15 * r], cfg.seg(14)),
+        chain(&neck.map(|[a, b]| q(a, b)), &[1.1 * r, r], cfg.seg(14)),
+        ball(cfg, 0.38 * h, 0.0, 0.98 * h, 1.5 * r, [1.0; 3], 16),
+        // it stands on a flat foot
+        cyl(0.33 * h, 0.0, -0.2, 0.17 * h, 1.0, cfg.seg(24)),
+    ];
+    let n = cfg.choose(5, 3);
+    for x in linspace(-0.22, 0.28, n) {
+        let low = foot[1] + (foot[0] - x) / (foot[0] - box_top[0]) * (box_top[1] - foot[1]);
+        let high = neck.windows(2).find(|w| w[0][0] <= x && x <= w[1][0]).map_or(0.84, |w| w[0][1] + (x - w[0][0]) / (w[1][0] - w[0][0]) * (w[1][1] - w[0][1]));
+        out.push(chain(&[q(x, low), q(x, high)], &[cfg.pick(0.32, 0.5)], 10));
+    }
+    union(&out)
+}
+
+/// Dancing shoe with a curled toe, 6 long, its sole on z = 0 and its toe toward -Y.
+pub fn dancing_shoe(cfg: &Cfg) -> Manifold {
+    let b = |y: f64, z: f64, r: f64| ball(cfg, 0.0, y, z, r, [1.0; 3], 20);
+    let sole = hull(&[cyl(0.0, -1.3, -0.2, 1.15, 0.8, cfg.seg(20)), cyl(0.0, 1.8, -0.2, 0.95, 0.8, cfg.seg(20)), b(-2.9, 0.55, 0.55)]);
+    let upper = union(&[hull(&[b(-1.1, 0.8, 1.05), b(-2.8, 0.6, 0.55)]), hull(&[b(-0.6, 0.9, 1.05), b(1.75, 1.15, 0.95), b(1.95, 2.0, 0.6)])]);
+    let mouth = sphere(1.0, cfg.seg(20)).scale(0.62, 1.35, 1.0).translate(0.0, 0.75, 2.3);
+    let toe = chain(&[v(0.0, -2.8, 0.6), v(0.0, -3.5, 1.1), v(0.0, -3.4, 1.9)], &[0.55, 0.5, 0.5], cfg.seg(12));
+    let body = &union(&[sole, upper, toe]) ^ &bx(-4.0, 4.0, -6.0, 6.0, -0.2, 6.0);
+    &body - &mouth
 }
 
 /// Open daisy on a surface at p with the outward normal n; `bend`: curvature of the surface in the horizontal direction (0: flat).
@@ -289,13 +558,42 @@ mod tests {
                 ("teapot", teapot(cfg, 0.0, 0.0, 0.0, 2.2, 0.0), [-4.0, -2.3, -0.3], [4.0, 2.3, 5.2]),
                 ("biscuit", biscuit(cfg, 0.0, 0.0, 0.0, 3.2, 0.9), [-3.8, -3.8, -0.3], [3.8, 3.8, 0.9]),
             ];
-            for (name, m, low, high) in parts {
+            let l = Local(v(0.0, 0.0, 0.0), M3::ID, 1.0);
+            let rise = [v(0.0, 0.0, 0.0), v(1.0, 0.0, 8.0), v(5.0, 1.0, 14.0)];
+            let bell = [[0.0, 10.0, 0.0], [4.0, 13.0, 1.0], [12.0, 9.0, 0.4], [16.0, 4.0, 0.0]];
+            let new = [
+                ("leaf of a door", door_leaf(cfg, [12.0, 30.5], &[]), [-5.4, -1.4, 0.0], [5.4, 3.2, 29.7]),
+                ("petals", petals(cfg, &bell, 5, 1.0), [-14.9, -14.9, 0.0], [14.9, 14.9, 16.0]),
+                ("stem", stem(cfg, 0.0, 0.0, 0.0, 30.0, 2.2), [-4.1, -4.1, 0.0], [4.1, 4.1, 30.0]),
+                ("honey lamp", honey_lamp(cfg), [-1.7, -5.0, -2.6], [1.7, 1.8, 8.3]),
+                ("rose", rose(cfg, v(0.0, 0.0, 0.0), UP, 3.2), [-3.6, -3.6, -1.4], [3.6, 3.6, 3.4]),
+                ("bramble", bramble(cfg, &rise, 0.7, rng, 2), [-3.4, -3.4, -0.8], [7.6, 4.0, 17.0]),
+                ("branch", branch(cfg, &rise, [1.6, 0.8], 4, 6.0, rng), [-7.0, -7.0, -1.7], [11.5, 8.0, 21.0]),
+                ("snail", crate::kits::underdark::rock(cfg, &snail(cfg, &l), 0.14), [-1.6, -3.5, -0.8], [1.6, 2.9, 3.5]),
+                ("bumblebee", crate::kits::underdark::rock(cfg, &bumblebee(cfg, &l), 0.14), [-1.6, -2.5, -0.4], [1.6, 2.4, 2.5]),
+                ("drum", drum(cfg, 0.0, 0.0, 0.0, 1.8, 2.6), [-2.5, -2.5, -0.3], [2.5, 2.5, 2.7]),
+                ("harp", harp(cfg, 8.4), [-4.2, -1.5, -0.9], [4.6, 1.5, 9.3]),
+                ("shoe", dancing_shoe(cfg), [-1.2, -4.1, -0.2], [1.2, 2.8, 2.7]),
+            ];
+            for (name, m, low, high) in parts.into_iter().chain(new) {
                 m.status().unwrap();
                 let bodies = m.decompose().iter().filter(|b| b.volume() > 0.01).count();
                 assert_eq!(bodies, 1, "{name}, fdm {fdm}: loose parts");
                 let b = bounds(&m);
                 assert!((0..3).all(|i| b[i] > low[i] - 0.02 && b[i + 3] < high[i] + 0.02), "{name}, fdm {fdm}: {b:?}");
             }
+            // a sprite's door hangs together with the wall; a door and a window go through it, and the frost star is no deeper than asked
+            let [ring, recess] = wall.sprite_door(cfg, 40.0, 14.0, 2.0);
+            let shut = &(&body - &recess) + &ring;
+            assert_eq!(shut.decompose().len(), 1, "sprite's door, fdm {fdm}");
+            let hollow = &body - &wall.solid(cfg, -2.4, 2.0, 31.0);
+            let [frame, pane, bars] = wall.window(cfg, 120.0, 18.0, 3.0);
+            let open = union(&[diff(&union(&[hollow, frame]), &[pane, wall.door_cut(cfg, [8.0, 20.0], 2.0)]), bars]);
+            assert_eq!(open.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "window, fdm {fdm}");
+            assert!((&open ^ &bx(0.5, 1.5, -20.0, 2.0, 3.0, 20.0)).is_empty(), "door, fdm {fdm}");
+            let ice = bx(-9.0, 9.0, -9.0, 9.0, 0.0, 3.0);
+            let etched = &ice - &frost_star(cfg, 0.0, 0.0, 3.0, 8.0, 0.4);
+            assert!(ice.volume() - etched.volume() > 5.0 && (&ice ^ &bx(-9.0, 9.0, -9.0, 9.0, 0.0, 2.59)).volume() <= etched.volume(), "star, fdm {fdm}");
             // what is cut or added is there, and the crack does not go through a wall 2.4 mm thick
             let groove = &body - &(&body - &wall.crack(cfg, &[[90.0, 26.0], [100.0, 20.0], [92.0, 14.0]], 1.8));
             assert!(groove.volume() > 3.0, "crack, fdm {fdm}");

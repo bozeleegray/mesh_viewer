@@ -858,10 +858,15 @@ from village.cog_homes import COG_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(COG_HOMES))
 
-# Feywild Court (#1582), batch 1: Teapot House (#1584)
+# Feywild Court (#1582), batch 1: Teapot House (#1584), Bellflower Cottage (#1583), Acorn Row (#1585)
 from village.fey_homes import FEY_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(FEY_HOMES))
+
+# Feywild Court (#1582), batch 2: Summer Hall (#1586), Winter Throne (#1587), Revel Ring (#1588)
+from village.fey_court import FEY_COURT  # noqa: E402
+
+BUILDINGS.update(filled(FEY_COURT))
 
 # Island Fortress (#1540), batch 1: Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
