@@ -2,6 +2,7 @@
 //! balances there on one foot; the gander has it by the tail, the goose hisses up at it, and the egg hatches in its hand.
 //! A gosling drags off the empty sack. Behind the fence the robbed nest and two more goslings.
 use crate::geom::{M3, V3, linspace, rot, v};
+use crate::kits::goose;
 use crate::kits::limbs::FlatCone;
 use crate::kits::place::{Local, frame};
 use crate::kits::sculpt::vine;
@@ -127,40 +128,6 @@ fn litter(cfg: &Cfg) -> Vec<Op> {
 
 // ---------------------------------------------------------------- geese
 
-/// Trunk, tail, legs and webbed feet of a goose in the frame k, which stands on the ground; it looks toward -Y.
-fn trunk(cfg: &Cfg, k: &Local) -> Vec<Op> {
-    let mut o = vec![
-        add(k.ell_r([0.0, 0.0, 3.3], [1.8, 2.7, 1.65], rot(-10.0, 0.0, 0.0)), 0.0),
-        add(k.ell([0.0, -1.5, 3.7], [1.4, 1.4, 1.45]), 0.4),
-        add(k.ell_r([0.0, 2.7, 3.3], [1.05, 1.2, 0.6], rot(28.0, 0.0, 0.0)), 0.35),
-    ];
-    let r = cfg.r_haft(0.48);
-    for (s, y) in [(-1.0, 0.3), (1.0, -0.4)] {
-        o.push(add(k.cone([0.8 * s, y, 2.2], [0.9 * s, y, 0.1], r + 0.15, r), 0.15));
-        for dx in [-0.5, 0.0, 0.5] {
-            o.push(add(k.cone([0.9 * s, y, 0.2], [0.9 * s + dx, y - 1.25, 0.15], 0.34, cfg.r_feature(0.32)), 0.15));
-        }
-    }
-    o
-}
-
-/// Head of a goose in the frame h: the bill points toward -Y and is open by `gape` degrees.
-fn head(cfg: &Cfg, h: &Local, gape: f64) -> Vec<Op> {
-    let mut o = vec![add(h.ell([0.0, 0.0, 0.0], [0.78, 1.0, 0.78]), 0.2)];
-    for (turn, z, len) in [(-gape / 2.0, 0.08, 1.35), (gape / 2.0, -0.28, 1.15)] {
-        let m = rot(turn, 0.0, 0.0);
-        let root = v(0.0, -0.65, z);
-        let tip = root + m * v(0.0, -len, -0.1);
-        let thin = cfg.pick(0.32, 0.42);
-        o.push(add(h.cone(root.0, tip.0, 0.45, thin), 0.08));
-        o.push(add(h.ell_r((tip + v(0.0, 0.1, 0.0)).0, [0.48, 0.42, thin], m), 0.08));
-    }
-    for s in [-1.0, 1.0] {
-        o.push(add(h.sphere([0.62 * s, -0.4, 0.25], cfg.pick(0.27, 0.36)), 0.02));
-    }
-    o
-}
-
 fn gander_head() -> Local {
     let k = gander_frame();
     Local::new(k.p(0.0, -1.2, 8.8), k.r * rot(-14.0, 0.0, 0.0), 1.0)
@@ -173,11 +140,11 @@ fn gander_frame() -> Local {
 /// The gander: he leans back and pulls, his wings raised.
 fn gander(cfg: &Cfg) -> Vec<Op> {
     let k = gander_frame();
-    let mut o = trunk(cfg, &k);
+    let mut o = goose::trunk(cfg, &k);
     let neck = [[0.0, -1.7, 4.2], [0.0, -2.5, 5.7], [0.0, -1.9, 7.2], [0.0, -1.1, 8.6]];
     o.push(add(k.vine(&neck, &[1.05, 0.78, 0.66, 0.64]), 0.3));
     let h = gander_head();
-    o.extend(head(cfg, &h, 24.0));
+    o.extend(goose::head(cfg, &h, 24.0));
     o.push(add(h.sphere([0.0, -0.85, 0.5], 0.42), 0.1)); // knob on the bill
     for s in [-1.0, 1.0] {
         let (root, wrist) = (v(1.2 * s, -0.4, 4.3), v(2.3 * s, 0.2, 7.3));
@@ -200,11 +167,11 @@ fn gander(cfg: &Cfg) -> Vec<Op> {
 /// The goose: neck stretched up, bill wide open.
 fn goose(cfg: &Cfg) -> Vec<Op> {
     let k = Local::new(v(6.6, -4.6, PH), rot(0.0, 0.0, -62.0), 1.0);
-    let mut o = trunk(cfg, &k);
+    let mut o = goose::trunk(cfg, &k);
     let neck = [[0.0, -1.7, 4.2], [0.0, -2.6, 5.6], [0.0, -2.7, 7.4], [0.0, -3.0, 9.2]];
     o.push(add(k.vine(&neck, &[1.05, 0.78, 0.66, 0.64]), 0.3));
     let h = Local::new(k.p(0.0, -3.2, 9.4), rot(-32.0, 0.0, -100.0), 1.0);
-    o.extend(head(cfg, &h, 42.0));
+    o.extend(goose::head(cfg, &h, 42.0));
     if !cfg.fdm {
         o.push(add(h.cone([0.0, -0.6, -0.12], [0.0, -1.35, -0.15], 0.3, 0.3), 0.05)); // tongue
     }

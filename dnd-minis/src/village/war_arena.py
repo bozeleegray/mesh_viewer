@@ -2,7 +2,11 @@
 
 `war_fighting_pit` - Fighting Pit (#203, 3x3): a round pit 51 mm across in a bank lined with logs, with a rim of spikes,
                      ledges and benches for the crowd, a way in under a beast's skull, a cell for the beast and the chief's
-                     box with a throne. Pieces: `base`, and `gate`, a grate that slides up and out of its slot.
+                     box with a throne. Pieces: `base`, and `gate`, a grate that slides up and out of its slot. The beast of
+                     the cell is a goose, and it has won: it stands in the pit on the goblin champion's shield, wings
+                     spread, the champion's sword in its bill. The champion has fled up to the rim and sits between two
+                     spikes; the only goblin that bet on the goose laughs on the bench and holds up a coin; an egg lies in
+                     the straw of the cell.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel

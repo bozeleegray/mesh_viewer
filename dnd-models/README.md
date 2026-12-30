@@ -158,6 +158,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `LockFur` of `bugbear.py` (the same on both printers) | `LockFur::plain` in `kits::fur` |
 | `FeatherFur` and the limbs, paws and head of the Owlbear; `spinefur.py` | `kits::owlbear`; `kits::spinefur` |
 | `lion.build`, `panther.build` with another head or coat; `_true_scale` | `kits::lion`, `kits::panther`: `stalking`; `cfg.before_scaling` |
+| (Rust only) goose: trunk with tail, legs and webbed feet, head with an open bill, wing spread wide | `kits::goose`: `trunk`, `head`, `spread_wing` (Fence Segment, Fighting Pit) |
 | (Rust only) deer: trunk and neck, legs, cloven hooves, head, eyes and ears, antler tines, a wren, tufts of grass (Elk, Giant Elk, Deer, Goat) | `kits::deer` |
 | `foreleg_ops`, `hindleg_ops`, `paw_ops` of `wolf.py`, `_seg_ell`, hoof; `arthro.py` | `kits::quadruped`; `kits::arthro` |
 | `human.py`, `undead.py`, wings of `bone_devil.py`, hands of `ghoul.py`; `giant_spider.py`, `giant_snake.py` | `kits::pose`, `skeleton`, `wing`, `talons`; `spider`, `snake` |
@@ -202,6 +203,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) River Trading Post: flowing water with wakes and eddies round posts, stone-filled log crib, planks and stair of a deck 16 mm high, bale, tapped cask | `kits::river`: `water`, `crib_face`, `crib_body`, `planks`, `stair`, `bale`, `tapped_cask` (Wharf Segments); `DECK`, `FRONT`, `WATER` are the same for the whole set |
 | (Rust only) River Trading Post, houses and boats: muddy bank, crib with crossed corners, walls of squared logs with dovetailed corners, trade signs, railing with crossed braces, boat hull (solid, hollow or plan), balance, pennant, goods rack, tier of casks, stretched hide, mooring line | `kits::river`: `bank`, `crib`, `log_walls` with `doorway` and `window`, `trade_sign` with `Emblem`, `railing`, `boat_body`, `boat_slab`, `boat_plan`, `scales`, `pennant`, `rack`, `cask_tier`, `stretched_hide`, `mooring_line`; `whole_and_fit` for the tests |
 | (Rust only) River Trading Post, crossings: capstan with turns of rope, trade sign on two posts, joint of the wharf (Wagon Ferry, Lift Bridge, River Lock) | `kits::river`: `capstan`, `standing_sign`, `JOINT` with `MID` |
+| (Rust only) River Trading Post, outskirts: trodden ground with ruts, woven fence, heron, woodpecker, standing lantern (Fish Weir, Stockade) | `kits::river`: `trodden`, `woven_fence`, `heron`, `woodpecker`, `standing_lantern` |
+| (Rust only) Island Fortress, gate and walls: portcullis that lifts out, windlass, octopus on a wall (Sea Gate, Sea Wall Segments) | `kits::isle`: `portcullis`, `windlass`, `octopus` |
 | (Rust only) River Trading Post, houses on the wharf: a whole plate of wharf with its sockets, a pile of hides, an open ledger, otters with tankards (Fur Trader's Store, Weigh House, Boatmen's Inn) | `kits::river`: `quay`, `wharf_socket`, `hides`, `ledger`, `otter_upright`, `otter_afloat`, `tankard`, `sculpted`; `Emblem::Pelt` |
 | a perched crow without thin legs (Toll Bridge, Haunted Gothic Town) | `kits::village_props::crow` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |

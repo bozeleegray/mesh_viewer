@@ -282,31 +282,6 @@ pub fn hollowed(outer: &Manifold, [hx, hy]: [f64; 2], z1: f64, d: f64, [x, up]: 
     diff(&union(&[outer.clone(), fill]), &[hollow])
 }
 
-/// Head of a goblin, 3 mm high, its mouth wide open. It faces -Y with the origin in the middle. It laughs with its eyes
-/// shut, or it stares in terror. `ears`: middle and tip of the right ear, mirrored for the left one.
-pub fn goblin_head(cfg: &Cfg, laughs: bool, ears: [V3; 2]) -> Manifold {
-    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
-    let mut out = vec![
-        e([0.0, 0.0, 0.0], [1.65, 1.5, 1.5]),
-        e([0.0, -0.7, -0.95], [0.95, 0.8, 0.8]),
-        chain(&[v(0.0, -1.3, -0.05), v(0.0, -2.3, -0.35)], &[0.5, cfg.pick(0.4, 0.5)], 12),
-    ];
-    let mouth = if laughs { [0.62, 0.45, 0.42] } else { [0.42, 0.45, 0.5] };
-    let mut cut = vec![e([0.0, -1.6, -1.1], mouth)];
-    for q in [-1.0, 1.0] {
-        let side = |p: V3| v(q * p[0], p[1], p[2]);
-        out.push(chain(&[v(q * 1.2, 0.2, 0.0), side(ears[0]), side(ears[1])], &[0.85, 0.65, cfg.pick(0.35, 0.55)], 12));
-        if laughs {
-            let lid = [v(q * 0.4, -1.38, 0.45), v(q * 0.75, -1.2, 0.75), v(q * 1.1, -1.05, 0.45)];
-            cut.push(chain(&lid, &[cfg.pick(0.2, 0.3)], 8));
-        } else {
-            out.push(sphere(0.52, 14).translate(q * 0.7, -1.2, 0.55));
-            cut.push(sphere(cfg.pick(0.22, 0.3), 10).translate(q * 0.7, -1.72, 0.55));
-        }
-    }
-    diff(&union(&out), &cut)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

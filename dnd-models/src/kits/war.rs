@@ -803,6 +803,49 @@ pub fn sleeping_place(cfg: &Cfg, w: f64, l: f64, rng: &mut Rng) -> Manifold {
     union(&[straw, fur, roll, hem])
 }
 
+/// What the face of a small goblin shows (`goblin_head`).
+#[derive(Clone, Copy, PartialEq)]
+pub enum Mood {
+    /// Eyes shut, mouth open.
+    Laughs,
+    /// Eyes and mouth wide open.
+    Terror,
+    /// Eyes squeezed shut, teeth clenched.
+    Winces,
+}
+
+/// Head of a small goblin, 3 mm high. It faces -Y with the origin in the middle. `ears`: middle and tip of the right ear,
+/// mirrored for the left one.
+pub fn goblin_head(cfg: &Cfg, mood: Mood, ears: [V3; 2]) -> Manifold {
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let mut out = vec![
+        e([0.0, 0.0, 0.0], [1.65, 1.5, 1.5]),
+        e([0.0, -0.7, -0.95], [0.95, 0.8, 0.8]),
+        chain(&[v(0.0, -1.3, -0.05), v(0.0, -2.3, -0.35)], &[0.5, cfg.pick(0.4, 0.5)], 12),
+    ];
+    let mouth = match mood {
+        Mood::Laughs => [0.62, 0.45, 0.42],
+        Mood::Terror => [0.42, 0.45, 0.5],
+        Mood::Winces => [0.7, 0.4, cfg.pick(0.2, 0.3)],
+    };
+    let mut cut = vec![e([0.0, -1.6, -1.1], mouth)];
+    for q in [-1.0, 1.0] {
+        let side = |p: V3| v(q * p[0], p[1], p[2]);
+        out.push(chain(&[v(q * 1.2, 0.2, 0.0), side(ears[0]), side(ears[1])], &[0.85, 0.65, cfg.pick(0.35, 0.55)], 12));
+        let lid = match mood {
+            Mood::Laughs => [v(q * 0.4, -1.38, 0.45), v(q * 0.75, -1.2, 0.75), v(q * 1.1, -1.05, 0.45)],
+            Mood::Winces => [v(q * 1.15, -0.8, 0.85), v(q * 0.5, -1.36, 0.5), v(q * 1.15, -1.05, 0.15)],
+            Mood::Terror => {
+                out.push(sphere(0.52, 14).translate(q * 0.7, -1.2, 0.55));
+                cut.push(sphere(cfg.pick(0.22, 0.3), 10).translate(q * 0.7, -1.72, 0.55));
+                continue;
+            }
+        };
+        cut.push(chain(&lid, &[cfg.pick(0.2, 0.3)], 8));
+    }
+    diff(&union(&out), &cut)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
