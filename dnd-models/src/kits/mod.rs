@@ -140,6 +140,7 @@ pub mod skeleton;
 pub mod skirmisher;
 pub mod skin;
 pub mod skull;
+pub mod sled_dog;
 pub mod slime;
 pub mod snake;
 pub mod snow;
