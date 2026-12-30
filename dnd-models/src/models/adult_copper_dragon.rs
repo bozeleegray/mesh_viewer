@@ -3,6 +3,7 @@
 use crate::bases::Style;
 use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::dragon_heads::Color;
+use crate::kits::dragon_peaks::coin;
 use crate::kits::folk::{boulder, curve, hoop, Local};
 use crate::kits::great_dragon::{adult_pose, build as dragon, up, REST};
 use crate::kits::legends::blades;
@@ -83,6 +84,14 @@ fn cap(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
+/// Coins thrown to the jester, between the cap and the block.
+fn pay(cfg: &Cfg) -> Vec<Op> {
+    [(-10.2, -15.6, 0.1), (-8.4, -17.0, -0.15), (-6.6, -16.4, 0.2), (-5.0, -17.8, -0.1), (-3.4, -16.6, 0.12)]
+        .into_iter()
+        .flat_map(|(x, y, tilt)| coin(cfg, up(x, y, 0.3), v(tilt, -0.5 * tilt, 1.0), 0.85))
+        .collect()
+}
+
 /// Hilltop: a cairn, boulders with threads of copper in them, tufts of grass.
 fn hill(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
@@ -106,6 +115,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut scene = block(cfg);
     scene.extend(lute(cfg));
     scene.extend(cap(cfg));
+    scene.extend(pay(cfg));
     scene.extend(hill(cfg));
     dragon(cfg, Color::Copper, 10370, &adult_pose().flat().look(1.2, 14.0, 16.0, 22.0), Style::Rocky, &scene, &[])
 }

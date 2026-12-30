@@ -4,6 +4,7 @@ use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::sword;
 use crate::kits::dragon_heads::Color;
+use crate::kits::dragon_peaks::goblet;
 use crate::kits::folk::{boulder, tongue, Local};
 use crate::kits::great_dragon::{ancient_pose, build as dragon, crown, hoard, up, TOWER};
 use crate::kits::legends::blades;
@@ -86,6 +87,12 @@ fn ground(cfg: &Cfg) -> Vec<Op> {
     o.extend(hoard(cfg, up(-13.0, -4.6, -0.2), v(2.8, 3.4, 1.6), cfg.choose(38, 24), 10482));
     o.extend(sword(cfg, up(-8.6, -10.2, 1.0), v(-0.22, 0.1, 1.0), 6.2, 20.0));
     o.extend(crown(cfg, &Local(up(-6.4, -11.8, 1.7), rot(16.0, 12.0, 0.0), 1.0), 1.4));
+    // pearls among the coins, given as shares of the half axes of the heap
+    for (x, y, r) in [(-0.62, -0.42, 0.62), (-0.3, -0.72, 0.7), (0.12, -0.86, 0.55), (-0.8, 0.1, 0.6), (0.72, -0.1, 0.65), (0.2, 0.3, 0.6)] {
+        let z = (1.0 - x * x - y * y as f64).sqrt();
+        o.push(add(Sphere(up(-7.8 + 4.1 * x, -10.4 + 3.6 * y, -0.2 + 2.6 * z), r), 0.04));
+    }
+    o.extend(goblet(cfg, &Local(up(-13.0, -5.0, 1.2), rot(8.0, -14.0, 0.0), 0.95)));
     // vase on its side, coins run out of it
     let l = Local(up(-13.4, 1.6, 1.4), rot(82.0, 0.0, -20.0), 1.0);
     for (z, r) in [(-1.6, 1.0), (-0.4, 1.6), (0.8, 1.55), (1.8, 0.95)] {

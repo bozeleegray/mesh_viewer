@@ -9,8 +9,9 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 figures use the 50 mm base, as the Purple Worm and the Tarrasque do; the dragon fills it to the rim and grows
 upward.
 
-Base: floes with clusters of ice crystals; the bow of a longship with a scrolled stem and a shield on its side
-is frozen into the foot of the pillar; icicles under the rim; three skulls set out in the ice.
+Base: floes with clusters of ice crystals; the bow of a longship with a scrolled stem and a shield on its side is
+frozen into the foot of the pillar; icicles under the rim; three skulls set out in the ice and a sword standing in
+it.
 
 Engraved HP 333 (SRD 5.2 Ancient White Dragon).
 
@@ -24,7 +25,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["glacier", "longship bow", "shield", "skulls", "harpoons", "ice crystals"],
+        "gear": ["glacier", "longship bow", "shield", "skulls", "harpoons", "ice crystals", "sword"],
         "armor": "none",
         "features": ["crest frill", "beaked snout", "open mouth", "scales", "wings", "claws", "tail", "spines", "torn wings", "icicles", "ice floes"],
         "pose": "perched on a pillar of ice"}
@@ -50,7 +51,7 @@ def measure_height(m):
 #     "damage": ["bludgeoning", "cold", "piercing", "slashing"],
 #     "environment": ["arctic"],
 #     "features": ["beaked snout", "claws", "crest frill", "ice floes", "icicles", "open mouth", "scales", "spines", "tail", "torn wings", "wings"],
-#     "gear": ["glacier", "harpoons", "ice crystals", "longship bow", "shield", "skulls"],
+#     "gear": ["glacier", "harpoons", "ice crystals", "longship bow", "shield", "skulls", "sword"],
 #     "immunity": ["cold"],
 #     "pose": ["perched on a pillar of ice"],
 #     "race": ["ancient white dragon"],

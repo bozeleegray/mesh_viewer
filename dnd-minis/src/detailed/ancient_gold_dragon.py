@@ -8,8 +8,8 @@ dragons of any color; head, scales, spines, wing skin and tail blade are those o
 and the Tarrasque do; the dragon fills it to the rim and grows upward.
 
 Base: the temple with twelve engaged, fluted columns, a stepped foot, a niche with a burning lamp and steps up to
-it; a fire bowl on three legs, two heaps of coins with sword, crown and jewel, a vase and a fallen piece of the
-cornice.
+it; a fire bowl on three legs, two heaps of coins with sword, crown, goblet, pearls and jewel, a vase and a fallen
+piece of the cornice.
 
 Engraved HP 546 (SRD 5.2 Ancient Gold Dragon).
 
@@ -23,7 +23,7 @@ TAGS = {"category": "monster",
         "creature_type": "dragon",
         "role": "dragon",
         "weapons": [],
-        "gear": ["temple", "fire bowl", "coins", "sword", "crown", "vase", "oil lamp"],
+        "gear": ["temple", "fire bowl", "coins", "sword", "crown", "vase", "oil lamp", "goblet"],
         "armor": "none",
         "features": ["whiskers", "swept horns", "frills", "open mouth", "scales", "wings", "claws", "tail", "spines", "fluted columns", "flames", "grass"],
         "pose": "perched on a round temple"}
@@ -49,7 +49,7 @@ def measure_height(m):
 #     "damage": ["bludgeoning", "fire", "piercing", "slashing"],
 #     "environment": ["forest", "grassland"],
 #     "features": ["claws", "flames", "fluted columns", "frills", "grass", "open mouth", "scales", "spines", "swept horns", "tail", "whiskers", "wings"],
-#     "gear": ["coins", "crown", "fire bowl", "oil lamp", "sword", "temple", "vase"],
+#     "gear": ["coins", "crown", "fire bowl", "goblet", "oil lamp", "sword", "temple", "vase"],
 #     "immunity": ["fire"],
 #     "pose": ["perched on a round temple"],
 #     "race": ["ancient gold dragon"],

@@ -4,6 +4,7 @@ use crate::bases::Style;
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::{bezier_tube, bone, plain_skull, rib};
 use crate::kits::dragon_heads::Color;
+use crate::kits::dragon_lairs::cask;
 use crate::kits::dragon_peaks::{icicle, round_shield, snow};
 use crate::kits::elemental::crystal_cluster;
 use crate::kits::great_dragon::{adult_pose, build as dragon, up, ADULT};
@@ -86,6 +87,8 @@ fn waste(cfg: &Cfg) -> Vec<Op> {
     ] {
         o.extend(crystal_cluster(cfg, up(x, y, 0.3), lean, &mut rng, n, len, r));
     }
+    // a cask of the warrior's stores, sunk into the snow
+    o.extend(cask(up(-15.0, -5.7, 0.9), up(-11.4, -4.5, 1.1), 1.2));
     // the warrior's shield, half under the snow, and what else has blown in
     o.extend(round_shield(cfg, up(-8.6, -14.2, 1.1), v(-0.25, -0.5, 0.8), 2.3));
     for (x, y, r) in [(-11.0, 3.2, 1.3), (-10.6, -4.6, 1.0), (11.6, -5.4, 0.9)] {

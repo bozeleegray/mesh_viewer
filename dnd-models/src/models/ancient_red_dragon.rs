@@ -6,7 +6,7 @@ use crate::kits::bones::plain_skull;
 use crate::kits::dragon_heads::Color;
 use crate::kits::dragon_lairs::shaft;
 use crate::kits::dragon_peaks::{coin, crown, fire, goblet, hoard, plates, round_shield};
-use crate::kits::folk::{boulder, curve};
+use crate::kits::folk::{boulder, curve, tongue};
 use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, pillar, up, ANCIENT, TOWER};
 use crate::kits::grick::{helm_ops, sword_ops};
 use crate::kits::place::{Disc, Local};
@@ -71,14 +71,18 @@ fn treasure(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
-/// Boulders of slag and burning gas on the dragon's right.
+/// Boulders of slag, burning gas and a small cone with a flame in its mouth on the dragon's right.
 fn vents(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
-    for (i, (x, y, r)) in [(-13.2, -4.2, 1.6), (-12.4, 1.2, 1.2), (-13.0, 6.6, 1.8), (-8.6, 12.4, 1.4)].into_iter().enumerate() {
+    for (i, (x, y, r)) in [(-13.2, -4.2, 1.6), (-12.4, 1.2, 1.2), (-13.0, 6.6, 1.8)].into_iter().enumerate() {
         o.push(add(boulder(up(x, y, 0.4), v(1.2 * r, r, 1.1 * r), rot(6.0, 0.0, 47.0 * i as f64), 10414 + i as u64), 0.1));
     }
     o.extend(fire(cfg, up(-11.4, 4.2, 0.4), v(-0.6, 0.5, 0.0), 6.6));
     o.extend(fire(cfg, up(-14.0, -1.4, 0.4), v(-0.4, 0.6, 0.0), 4.4));
+    let (x, y, r) = (-8.0, 12.0, 2.0);
+    o.push(add(Disc { a: up(x, y, -0.3), b: up(x, y, 1.35 * r), ra: r, rb: 0.5 * r, ease: 0.2 }, 0.3));
+    o.push(sub(Sphere(up(x, y, 1.5 * r), 0.42 * r), 0.1));
+    o.push(tongue(cfg, up(x, y, r), v(0.7, 0.5, 0.0), 2.4 * r, 0.3 * r));
     o
 }
 

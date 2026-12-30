@@ -7,6 +7,7 @@ use crate::kits::dragon_heads::Color;
 use crate::kits::foliage::bowed_leaf;
 use crate::kits::folk::{boulder, curve, hoop, Local};
 use crate::kits::fungi::{bracket, toadstool};
+use crate::kits::garb::quiver_ops;
 use crate::kits::great_dragon::{ancient_pose, build as dragon, on_tower, up, TOWER};
 use crate::noise::Noise3;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Func, Op, Sphere};
@@ -100,6 +101,8 @@ fn ground(cfg: &Cfg) -> Vec<Op> {
     for s in [-1.0, 1.0] {
         o.push(sub(l.ell_r([0.6 * s, -1.5, 0.05], [0.42, 0.5, 0.2], rot(0.0, 14.0 * s, 0.0)), 0.04));
     }
+    // quiver with arrows left in it, between helm and stone
+    o.extend(quiver_ops(cfg, up(2.0, -15.4, 0.85), up(-1.8, -15.8, 1.05), 1.05, 4, 1.0, 10498));
     let h = up(0.0, 0.0, 0.0)[2];
     for (i, &(tall, r)) in [(2.6, 1.3), (1.8, 1.0), (3.0, 1.5), (2.0, 1.1), (2.4, 1.2), (1.7, 1.0)].iter().enumerate() {
         let (s, c) = (TAU * i as f64 / 6.0 + 0.3).sin_cos();
