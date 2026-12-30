@@ -2,12 +2,12 @@
 use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::cavern::paving;
 use crate::kits::eth::curl;
-use crate::kits::fey::{biscuit, daisy, flower, meadow, teacup, teapot, Round, GROUND};
+use crate::kits::fey::{biscuit, daisy, door_leaf, flower, meadow, teacup, teapot, Round, GROUND};
 use crate::kits::folk::Local;
 use crate::kits::forest::small_toadstool;
 use crate::kits::forest_folk::dormouse;
-use crate::kits::underdark::{ball, bed, cabinet, filled, lathe, polar, rock, stool, turn};
-use crate::kits::village::{bx, chain, cyl, cyl_y, cylinder, diff, hull, place, rod, sphere, torus, union, T};
+use crate::kits::underdark::{ball, bed, cabinet, filled, lathe, polar, rock, stool};
+use crate::kits::village::{bx, chain, cyl, cyl_y, diff, hull, place, rod, sphere, torus, union, T};
 use crate::kits::village_dome::seat_plug;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -56,13 +56,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         saucer(cfg),
         pot.bead(cfg, 40.0, 0.75),
         pot.bead(cfg, 7.0, 0.75),
-        door_frame(cfg, &pot),
+        pot.door_frame(cfg, DOOR, FZ, ZT - 6.0),
         spout(cfg, [4.6, 3.9, 3.2, 2.7, 2.6, 2.8]),
         handle(cfg),
     ]);
     let (mut frames, mut panes, mut bars) = (Vec::new(), Vec::new(), Vec::new());
     for [ang, z, r] in [[-54.0, 23.0, 3.6], [140.0, 27.0, 3.0], [-140.0, 21.0, 3.4]] {
-        let [frame, pane, bar] = window(cfg, &pot, ang, z, r);
+        let [frame, pane, bar] = pot.window(cfg, ang, z, r);
         frames.push(frame);
         panes.push(pane);
         bars.push(bar);
@@ -76,7 +76,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ];
     let shell = diff(
         &union(&[vec![shell], frames].concat()),
-        &[vec![room, door_cut(cfg, &pot), flue(cfg), paving(cfg, 0.0, CY, 12.8, FZ, &mut rng)], panes, cracks.to_vec()].concat(),
+        &[vec![room, pot.door_cut(cfg, DOOR, FZ), flue(cfg), paving(cfg, 0.0, CY, 12.8, FZ, &mut rng)], panes, cracks.to_vec()].concat(),
     );
 
     // furniture stands against the wall and never comes through it
@@ -111,53 +111,13 @@ fn saucer(cfg: &Cfg) -> Manifold {
     &dish - &ring
 }
 
-/// Outline of the round-headed door, w wide and h high from the floor, as a solid between y0 and y1.
-fn arch(cfg: &Cfg, w: f64, h: f64, z0: f64, y0: f64, y1: f64) -> Manifold {
-    let r = w / 2.0;
-    union(&[bx(-r, r, y0, y1, z0, z0 + h - r), cyl_y(0.0, z0 + h - r, r, y0, y1, cfg.seg(48))])
-}
-
-/// Raised frame of the door on the wall of the pot.
-fn door_frame(cfg: &Cfg, pot: &Round) -> Manifold {
-    &arch(cfg, DOOR[0] + 4.0, DOOR[1] + 2.0, FZ, CY - 24.0, CY - 4.0) ^ &pot.solid(cfg, 0.9, FZ - 0.3, ZT - 6.0)
-}
-
-/// Cutter for the door. It widens outward, so that its jambs meet the round wall squarely.
-fn door_cut(cfg: &Cfg, pot: &Round) -> Manifold {
-    let r = pot.r(33.0);
-    let [near, far] = [6.0, 24.0].map(|d| arch(cfg, DOOR[0] * d / r, DOOR[1], FZ, CY - d, CY - d + 0.01));
-    hull(&[near, far])
-}
-
 /// The door stands open into the room, on the left of someone who enters: planks, a heart cut through them, a round knob.
-fn door_leaf(cfg: &Cfg) -> Manifold {
-    let (w, h, t) = (10.6, DOOR[1] - 0.8, cfg.pick(1.6, 1.8));
-    let leaf = arch(cfg, w, h, 0.0, 0.0, t);
-    let g = cfg.pick(0.15, 0.25);
-    let mut cuts: Vec<Manifold> = [-0.25, 0.0, 0.25]
-        .iter()
-        .flat_map(|q| [[-1.0, 0.3], [t - 0.3, t + 1.0]].map(|[a, b]| bx(q * w - g, q * w + g, a, b, 0.6, 18.4)))
-        .collect();
+fn open_door(cfg: &Cfg) -> Manifold {
     let (z, q) = (22.4, 1.15);
-    cuts.push(hull(&[cyl_y(-q, z, q, -1.0, t + 1.0, 20), cyl_y(0.0, z - 2.4, 0.2, -1.0, t + 1.0, 12)]));
-    cuts.push(hull(&[cyl_y(q, z, q, -1.0, t + 1.0, 20), cyl_y(0.0, z - 2.4, 0.2, -1.0, t + 1.0, 12)]));
-    let knobs = [-0.4, t + 0.4].map(|y| sphere(0.95, cfg.seg(16)).translate(0.36 * w, y, 12.6));
-    let hinges = [5.0, 17.0].map(|z| bx(-w / 2.0, w * 0.1, -0.35, t + 0.35, z - 0.6, z + 0.6));
-    let m = union(&[vec![diff(&leaf, &cuts)], knobs.to_vec(), hinges.to_vec()].concat());
+    let lobe = |x: f64| hull(&[cyl_y(x, z, q, -1.0, 4.0, 20), cyl_y(0.0, z - 2.4, 0.2, -1.0, 4.0, 12)]);
+    let m = door_leaf(cfg, DOOR, &[lobe(-q), lobe(q)]);
     // from the frame of the leaf (hinge at -X) into the doorway; 0.2 mm in the floor
-    m.translate(w / 2.0, 0.0, 0.0).rotate(0.0, 0.0, 84.0).translate(-4.9, CY - 14.8, FZ - 0.2)
-}
-
-/// Round window at an angle: [frame, cutter, cross of the glazing bars]. The cut widens outward like that of the door.
-fn window(cfg: &Cfg, pot: &Round, ang: f64, z: f64, r: f64) -> [Manifold; 3] {
-    let wall = pot.r(z);
-    let ray = |r: f64| turn(&cylinder(24.0, 0.05, r * 24.0 / wall, cfg.seg(40)).rotate(90.0, 0.0, 0.0).translate(0.0, 0.0, z), 0.0, CY, ang);
-    let frame = &ray(r + 1.3) ^ &(&pot.solid(cfg, 0.8, z - 8.0, z + 8.0) - &pot.solid(cfg, -1.5, z - 9.0, z + 9.0));
-    let b = cfg.pick(0.5, 0.65);
-    let cross = union(&[bx(-b, b, -24.0, 0.0, z - r - 0.6, z + r + 0.6), bx(-r - 0.6, r + 0.6, -24.0, 0.0, z - b, z + b)]);
-    let bars = &turn(&cross, 0.0, CY, ang) ^ &(&pot.solid(cfg, -0.6, z - 8.0, z + 8.0) - &pot.solid(cfg, -1.9, z - 9.0, z + 9.0));
-    // no bar beyond the frame
-    [frame, ray(r), &bars ^ &ray(r + 0.7)]
+    m.translate(5.3, 0.0, 0.0).rotate(0.0, 0.0, 84.0).translate(-4.9, CY - 14.8, FZ - 0.2)
 }
 
 /// Middle line of the spout, from the belly up to its mouth.
@@ -220,7 +180,7 @@ fn furniture(cfg: &Cfg) -> Vec<Manifold> {
         cabinet(cfg, 0.0, CY, -96.0, 15.4, FZ, 9.0, 15.0, 5.0, 2, 2),
         stool(cfg, 3.4, CY - 4.6, FZ, 5.0, 2.0),
         teacup(cfg, 3.4, CY - 4.6, FZ + 5.0, 1.0, 30.0),
-        door_leaf(cfg),
+        open_door(cfg),
     ];
     // stove: a potbelly with a fire door toward the room and a small teapot on top
     let x = 10.0;
