@@ -223,6 +223,7 @@ ENVIRONMENTS = {
     "leucrotta": ("assigned", ["desert", "grassland", "hills"]),
     "sciapod": ("assigned", ["desert", "grassland"]),
     "vegetable_lamb": ("assigned", ["grassland", "hills"]),
+    "blemmyes": ("assigned", ["desert", "grassland", "urban"]),
     "bonnacon": ("assigned", ["forest", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
