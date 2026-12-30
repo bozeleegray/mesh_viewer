@@ -3,7 +3,7 @@ use crate::geom::v;
 use crate::kits::eth::{Drift, bank, curl, drift, mark, mist_plate, star, upright, wisp};
 use crate::kits::eth_house::{
     C8, Joints, LIM2, buttress, constellation, courses, crystal_row, door_leaf, doorway, fade, fade_gable, gable_hollow,
-    gable_roof, lantern, lantern_body, pale_hearth, seat_cut, star_disc, star_finial, steps, string_course, tracery, walls,
+    gable_roof, lamp_post, lantern, lantern_body, pale_hearth, seat_cut, star_disc, star_finial, steps, string_course, tracery, walls,
     window,
 };
 use crate::kits::infernal::{inner, outer};
@@ -139,7 +139,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let yard = vec![
         steps(cfg, dx - 7.6, dx + 7.6, -14.4, r[2] + 0.4, PH, fz, 2),
         star_disc(cfg, dx, -19.6, PH + 0.3, 4.2, 0.4, true, 0.0),
-        lamp_post(cfg, 17.0, -18.4),
+        lamp_post(cfg, 17.0, -18.4, 25.0, &[0.0, -90.0]),
         crystal_row(cfg, [5.8, -11.8], [14.6, -11.8], PH + 0.4, &mut rng, 5, [3.0, 7.4], [0.8, 1.2], 0.6),
         curl(cfg, v(-22.0, -9.0, PH + 0.6), 7.0, 100.0, 0.95),
         curl(cfg, v(21.6, -13.6, PH + 0.6), 6.4, 80.0, 0.95),
@@ -332,22 +332,4 @@ fn lens(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
         m.push(wisp(cfg, &[p(0.0, 2.3, 7.0), p(50.0, 2.1, 9.4), p(110.0, 1.5, 11.8), p(160.0, 0.9, 13.6)], 0.7, 0.5, 12));
     }
     union(&m)
-}
-
-/// Standing sign of the shop: a slim shaft with lanterns on two brackets and a star.
-fn lamp_post(cfg: &Cfg, x: f64, y: f64) -> Manifold {
-    let h = 25.0;
-    union(&[
-        lathe(
-            cfg,
-            &[[0.0, -0.4], [2.6, -0.4], [2.6, 1.0], [1.4, 2.4], [1.25, h - 1.4], [1.9, h - 0.6], [1.9, h + 0.4], [0.0, h + 0.4]],
-            x,
-            y,
-            PH,
-            24,
-        ),
-        lantern(cfg, x, y - 1.0, PH + h - 5.0, 4.0, 0.0, 1.0),
-        lantern(cfg, x - 1.0, y, PH + h - 5.0, 4.0, -90.0, 1.0),
-        star_finial(cfg, x, y, PH + h + 0.3, 2.4, 0.8),
-    ])
 }

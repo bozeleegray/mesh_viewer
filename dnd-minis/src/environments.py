@@ -544,6 +544,7 @@ ENVIRONMENTS = {
         "hills", "mountain", "ruins", "shadowfell", "underdark", "urban"]),
     "pit_fiend": ("srd", ["nine-hells"]),
     "plague_doctor": ("assigned", ["urban"]),
+    "elemental_cataclysm": ("assigned", ["plane-of-air", "plane-of-earth", "plane-of-fire", "plane-of-water"]),
     "empyrean": ("assigned", ["astral-plane", "temple"]),
     "empyrean_iota": ("assigned", ["astral-plane", "temple"]),
     "githyanki_knight": ("assigned", ["astral-plane"]),
