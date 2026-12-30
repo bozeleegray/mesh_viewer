@@ -934,6 +934,16 @@ from village.isle_walls import ISLE_WALLS  # noqa: E402
 
 BUILDINGS.update(filled(ISLE_WALLS))
 
+# Island Fortress (#1540), batch 3: Galley Shed (#1547), Harbor Chain Tower (#1548), Cliff Landing (#1549)
+from village.isle_harbor import ISLE_HARBOR  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_HARBOR))
+
+# Island Fortress (#1540), batch 4: Garrison Barracks (#1550), Armory (#1551)
+from village.isle_garrison import ISLE_GARRISON  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_GARRISON))
+
 # Sunken Reef Town (#1561), batch 1: Living Coral House (#1563), Nautilus Villa (#1564)
 from village.reef_homes import REEF_HOMES  # noqa: E402
 
