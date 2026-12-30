@@ -28,6 +28,7 @@ pub mod city;
 pub mod claws;
 pub mod coast;
 pub mod cog;
+pub mod cog_house;
 pub mod common;
 pub mod courtly;
 pub mod cult;
