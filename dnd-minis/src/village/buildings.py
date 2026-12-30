@@ -808,7 +808,7 @@ from village.eth_trade import ETH_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(ETH_TRADE))
 
-# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511), Crystal Works (#1510)
+# Ethereal Mist Village (#1496), batch 5: Star-Lantern Maker (#1511), Library of Unwritten Books (#1512), Crystal Works (#1510)
 from village.eth_crafts import ETH_CRAFTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CRAFTS))
@@ -818,10 +818,15 @@ from village.eth_spires import ETH_SPIRES  # noqa: E402
 
 BUILDINGS.update(filled(ETH_SPIRES))
 
-# Ethereal Mist Village (#1496), batch 6: Mist Bridge (#1513)
+# Ethereal Mist Village (#1496), batch 6: Mist Bridge (#1513), Astral Dock (#1514), Veil Gate (#1515)
 from village.eth_crossings import ETH_CROSSINGS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_CROSSINGS))
+
+# Ethereal Mist Village (#1496), batch 7: Drifting Isle (#1516), Phase-Spider Ruin (#1517)
+from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
+
+BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
 # River Trading Post (#1518), batch 1: Wharf Segments (#1521)
 from village.river_post import RIVER_POST  # noqa: E402

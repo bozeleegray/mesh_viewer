@@ -134,6 +134,8 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) boards of a stage or a deck, a dressed body, a coat open in front, boots, ruff, epaulet, plume, bicorne, a hat full of coins, a rose, a parrot, a bent sheet, a chest | `kits::troupe` (the three performers of #1069, Pirate, Pirate Admiral); `kits::bandit::bandolier`: five daggers (Bandit Deceiver, Pirate) |
 | (Rust only) a vampire's head, long claws, a high collar, bats, wisps of darkness, a goblet, a jabot, a pool of shadow | `kits::vampires` (the three vampires of #1083) |
 | (Rust only) a crossbow for the back or the belt, a belt with a buckle | `kits::toughs` (Spy Master, Tough, Tough Boss) |
+| (Rust only) a horse in any stance with points on its hide: saddle and stirrup, straps, bridle, mane, tail, feathered feet, bows, a duck | `kits::mounts` (Riding Horse, Draft Horse, Pony) |
+| (Rust only) serpent's head at any scale, cobra hood, a tail coiled round something, a ball of poison, a frame that looks in a given direction | `kits::yuan_ti` (Yuan-ti Abomination, the three Malisons) |
 | (Rust only) a pixie: body, dress of petals, butterfly wings, head with a wreath, faerie dust, a star | `kits::pixie` (Pixie, Pixie Wonderbringer) |
 | (Rust only) robe, hem, belt, sleeve, cape, breastplate, pauldron, wavy pact blade, candle, sigil, wild hair, fire | `kits::cult` (the six cultists of #1052) |
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |

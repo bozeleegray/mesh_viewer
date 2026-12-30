@@ -84,6 +84,15 @@ HP = {
     "salamander": "HP 90",
     "salamander_fire_snake": "HP 27",  # Monster Manual 2024
     "salamander_inferno_master": "HP 256",  # Monster Manual 2024
+    "yuan_ti_malison_1": "HP 66",  # Monster Manual 2024
+    "yuan_ti_malison_2": "HP 66",  # Monster Manual 2024
+    "yuan_ti_malison_3": "HP 66",  # Monster Manual 2024
+    "yuan_ti_abomination": "HP 127",  # Monster Manual 2024
+    "riding_horse": "HP 13",
+    "draft_horse": "HP 15",  # SRD 5.2
+    "pony": "HP 11",
+    "giant_squid": "HP 120",  # Monster Manual 2024
+    "dracolich": "HP 225",  # Monster Manual 2024
     "shuten_doji": "Folklore",
     "flesh_golem": "HP 93",
     "yamata_no_orochi": "Myth",
@@ -598,6 +607,9 @@ HP = {
     "bandit_crime_lord": "HP 169",  # Monster Manual 2024
     "tough": "HP 32",  # SRD 5.2
     "tough_boss": "HP 82",  # SRD 5.2
+    "warrior_infantry": "HP 9",  # SRD 5.2
+    "warrior_veteran": "HP 65",  # SRD 5.2
+    "warrior_commander": "HP 161",  # Monster Manual 2024
     "pteranodon": "HP 13",
     "rhinoceros": "HP 45",
     "tarrasque": "HP 697",  # SRD 5.2
