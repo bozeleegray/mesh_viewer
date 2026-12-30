@@ -828,6 +828,11 @@ from village.eth_outskirts import ETH_OUTSKIRTS  # noqa: E402
 
 BUILDINGS.update(filled(ETH_OUTSKIRTS))
 
+# Feywild Court (#1582), batch 1: Teapot House (#1584)
+from village.fey_homes import FEY_HOMES  # noqa: E402
+
+BUILDINGS.update(filled(FEY_HOMES))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
