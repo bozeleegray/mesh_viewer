@@ -3,16 +3,17 @@
 //! a handrail, baskets and jars; inside, a communal fire pit (stone ring, firewood, a cooking pot
 //! hung from a pole tripod) with sitting mats round it and sleeping mats along the end walls. The
 //! long reed-thatch roof lifts off. A pole ladder climbs from the water to the veranda; a punt is
-//! moored at the front and a mud bank with reeds fills the back corner. Pieces: base, house, roof.
+//! moored at the front and a mud bank with reeds fills the back corner. The frogs give a concert on the veranda, led by a toad
+//! with a baton; inside, a sleeper presses a pillow over its head. Pieces: base, house, roof.
 use crate::geom::v;
 use crate::kits::swamp::{
     WATER, footing, handrail, hearth, jar, lily_pad, punt, reed_mat, reeds, round_pile, sack, water_plate, wattle_house,
 };
-use crate::kits::village::{G, T, bx, cone, cyl, diff, make_room, minmax, rod, sphere, union};
+use crate::kits::village::{G, T, bx, chain, cone, cyl, diff, hull, make_room, minmax, rod, sphere, union};
 use crate::kits::village_props::{cross_brace, ladder, plank_platform};
 use crate::kits::village_walls::gable_roof;
 use crate::rng::Rng;
-use crate::{Built, Cfg, Result};
+use crate::{Built, Cfg, Manifold, Result};
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 295;
@@ -122,6 +123,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         sack(cfg, 4.0, iy - 2.8, -0.1, 2.0),
         sack(cfg, 8.0, iy - 2.6, -0.1, 1.8),
     ]);
+    // on the mat nearest to the concert
+    inner.push(sleeper(cfg).translate(ix - 2.4, -iy + 5.5, 0.0));
     let house = union(&[vec![walls], inner].concat()).translate(0.0, hcy, z_top);
     // veranda: handrail on the front (open at the ladder head and the steps to the door) and the right side
     let yv = y_front + 0.9;
@@ -141,6 +144,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         &cone(-25.0, -9.8, z_top - 0.1, 2.0, 2.6, 4.0, cfg.seg(24))
             - &cone(-25.0, -9.8, z_top + 1.0, 2.0 - bt, 2.6 - bt, 4.0, cfg.seg(24)),
     );
+    vprops.push(concert(cfg).translate(15.0, 0.0, z_top));
     let house = union(&[vec![plat, house], rail, vprops].concat());
     // roof
     let mut rng_r = Rng::new((seed + 1) as u64);
@@ -149,4 +153,109 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut pieces = vec![("base", base), ("house", house), ("roof", roof)];
     make_room(&mut pieces, "base", "house", 60.0, 80.0);
     Ok(Built { pieces, info: Vec::new() })
+}
+
+/// Ellipsoid with the half axes r round p.
+fn ell(cfg: &Cfg, p: [f64; 3], r: [f64; 3]) -> Manifold {
+    sphere(1.0, cfg.seg(24)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2])
+}
+
+/// Frog that sits up and sings, 5 mm high, facing -Y on the origin. `open`: height of the mouth, `puff`: size of the throat.
+/// `hands`: elbow and hand on both sides.
+fn singer(cfg: &Cfg, open: f64, puff: f64, hands: [[[f64; 3]; 2]; 2]) -> Manifold {
+    let mut out = vec![
+        ell(cfg, [0.0, 0.2, 1.7], [1.5, 1.5, 1.7]),
+        ell(cfg, [0.0, -0.5, 3.5], [1.7, 1.5, 1.1]),
+        ell(cfg, [0.0, -1.2, 2.1], [1.15 * puff, 1.0 * puff, 0.95 * puff]),
+    ];
+    for (q, [elbow, hand]) in [-1.0, 1.0].into_iter().zip(hands) {
+        out.push(sphere(0.65, cfg.seg(16)).translate(q * 0.85, -0.5, 4.5));
+        out.push(ell(cfg, [q * 1.5, 0.5, 0.75], [0.75, 1.4, 0.8]));
+        out.push(ell(cfg, [q * 1.7, -0.8, 0.3], [0.75, 1.0, 0.5]));
+        let at = |p: [f64; 3]| v(q * p[0], p[1], p[2]);
+        out.push(chain(&[v(q * 1.1, -0.3, 2.4), at(elbow), at(hand)], &[0.6, 0.55, 0.52], cfg.seg(14)));
+        out.push(sphere(0.65, cfg.seg(14)).translate(q * hand[0], hand[1], hand[2]));
+    }
+    // mouth; nothing below the seat
+    let cut = [ell(cfg, [0.0, -2.0, 3.35], [1.1, 1.0, open]), bx(-5.0, 5.0, -5.0, 5.0, -3.0, 0.0)];
+    diff(&union(&out), &cut)
+}
+
+/// The concert on the veranda, its middle at x = 0 and the deck at z = 0: three frogs on a log, two in front of it and the toad
+/// on an upturned bucket, its back to the audience.
+fn concert(cfg: &Cfg) -> Manifold {
+    let down = [[1.6, -0.9, 1.4], [1.0, -1.6, 0.5]];
+    let heart = [[1.8, -1.2, 1.7], [0.5, -2.1, 2.5]];
+    let zl = 2.1;
+    let mut out = vec![rod(v(-6.4, -9.5, 1.0), v(6.4, -9.5, 1.0), 1.25, cfg.seg(24))];
+    for q in [-1.0, 1.0] {
+        out.push(bx(q * 4.6 - 0.6, q * 4.6 + 0.6, -11.1, -8.0, -0.1, 0.8));
+    }
+    // bass, tenor with a hand on its heart, treble
+    out.push(singer(cfg, 0.45, 1.25, [down, down]).rotate(0.0, 0.0, 12.0).translate(-4.6, -9.6, zl));
+    out.push(singer(cfg, 0.85, 1.0, [heart, down]).translate(0.0, -9.6, zl));
+    out.push(singer(cfg, 0.7, 0.9, [down, down]).rotate(0.0, 0.0, -12.0).translate(4.6, -9.6, zl));
+    out.push(singer(cfg, 0.75, 1.0, [down, heart]).rotate(0.0, 0.0, 14.0).translate(-3.2, -12.3, -0.1));
+    out.push(singer(cfg, 0.5, 1.2, [down, down]).rotate(0.0, 0.0, -14.0).translate(3.2, -12.3, -0.1));
+    // the toad: both arms up, warts on its back
+    let up = [[2.3, -0.6, 3.3], [2.9, -1.0, 5.0]];
+    let mut toad = vec![singer(cfg, 0.4, 0.9, [up, up])];
+    toad.push(rod(v(2.75, -0.85, 4.4), v(3.5, -1.6, 7.6), cfg.pick(0.42, 0.52), 12));
+    for (x, z) in [(-0.6, 2.5), (0.5, 1.7), (0.0, 3.1), (-0.8, 1.5), (0.8, 2.7)] {
+        let y: f64 = 0.2 + 1.5 * (1.0_f64 - (x / 1.5_f64).powi(2) - ((z - 1.7) / 1.7_f64).powi(2)).max(0.0).sqrt();
+        toad.push(sphere(cfg.pick(0.35, 0.5), 10).translate(x, y - 0.05, z));
+    }
+    out.push(cone(0.0, -16.3, -0.1, 2.0, 1.75, 2.3, cfg.seg(28)));
+    out.push(cyl(0.0, -16.3, 0.3, 2.15, 0.7, cfg.seg(28)));
+    out.push(union(&toad).rotate(0.0, 0.0, 180.0).translate(0.0, -16.3, 2.1));
+    union(&out)
+}
+
+/// Someone who would like to sleep, on a mat with its pillow at the origin, feet toward -X: a second pillow over the head, both
+/// hands on it, bare feet at the end of the blanket.
+fn sleeper(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let mut out = vec![
+        ell(cfg, [-0.6, 0.0, 2.5], [1.5, 1.4, 1.4]),
+        ell(cfg, [-0.4, 0.0, 4.1], [1.7, 2.6, 1.0]),
+        hull(&[ell(cfg, [-2.9, 0.0, 1.6], [1.5, 2.3, 1.6]), ell(cfg, [-5.6, 0.0, 1.2], [1.0, 1.7, 1.0])]),
+        // knees under the blanket, its rolled edge
+        ell(cfg, [-4.5, 0.6, 2.2], [1.3, 1.2, 1.1]),
+        chain(&[v(-1.9, -2.2, 1.2), v(-2.0, 0.0, 3.0), v(-1.9, 2.2, 1.2)], &[0.55], s),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(-2.2, q * 1.6, 2.3), v(-1.7, q * 3.0, 3.3), v(-0.5, q * 1.7, 4.8)], &[0.7, 0.6, 0.55], s));
+        out.push(ell(cfg, [-0.3, q * 1.5, 4.9], [0.85, 0.7, 0.5]));
+        out.push(ell(cfg, [-6.8, q * 0.75, 1.3], [0.55, 0.55, 0.95]));
+        out.push(rod(v(-5.6, q * 0.7, 1.0), v(-6.8, q * 0.75, 0.9), 0.55, s));
+    }
+    // nothing below the mat
+    &union(&out) ^ &bx(-20.0, 20.0, -20.0, 20.0, 0.3, 20.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// Singers and conductor are whole and stand on the deck, the sleeper lies on its mat.
+    #[test]
+    fn the_frogs_sing() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let deck = bx(-7.0, 7.0, -20.0, -7.0, -1.0, 0.0);
+            let concert = concert(cfg);
+            assert_eq!(bodies(&(&deck + &concert)), 1, "fdm {fdm}");
+            // clear of the wall and of the handrail
+            let b = crate::kits::village::bounds(&concert);
+            assert!(b[1] > -18.5 && b[4] < -7.3 && b[0] > -7.5, "{b:?}, fdm {fdm}");
+            let mat = reed_mat(cfg, -6.6, 2.2, -4.5, 4.5);
+            assert_eq!(bodies(&sleeper(cfg)), 1, "fdm {fdm}");
+            assert_eq!(bodies(&(&mat + &sleeper(cfg))), 1, "on the mat, fdm {fdm}");
+        }
+    }
 }

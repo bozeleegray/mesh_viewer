@@ -229,7 +229,9 @@ def stilt_longhouse():
     a handrail, baskets and jars; inside, a communal fire pit (stone ring, firewood, a cooking pot
     hung from a pole tripod) with sitting mats round it and sleeping mats along the end walls. The
     long reed-thatch roof lifts off. A pole ladder climbs from the water to the veranda; a punt is
-    moored at the front and a mud bank with reeds fills the back corner. Pieces: base, house, roof."""
+    moored at the front and a mud bank with reeds fills the back corner. Five frogs give a concert on the
+    veranda, led by a toad with a baton; inside, a sleeper presses a pillow over its head.
+    Pieces: base, house, roof."""
     return rustmodel.pieces("swamp_longhouse")
 
 
