@@ -14,7 +14,10 @@ from detailkit import rustmodel
 
 
 def desert_bathhouse():
-    """Domed Bathhouse (2x2). Pieces: base (plate, walls, rooms), roof (flat roof with the domes)."""
+    """Domed Bathhouse (2x2). Pieces: base (plate, walls, rooms), roof (flat roof with the domes).
+    A young hippo has taken the plunge pool: chin on the rim, eyes shut, a folded towel on its head. The attendant
+    stands with one foot on the rim and scrubs its back with a broom; a duckling swims in the corner. The guest who
+    was there first has drawn his feet up on the bench. In the cool room four huge slippers stand in a row."""
     return rustmodel.pieces("desert_bathhouse")
 
 
