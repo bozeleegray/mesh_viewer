@@ -2,6 +2,9 @@
 //! being put together: three of its wheels are on, the fourth leans on the frame, and a tripod of poles hoists the
 //! throwing arm. Beside it a battering ram on rollers, a beam on sawhorses, timber, rope and stone shot. One piece, `base`.
 //!
+//! Detail pass (#2661): the camp has found its first pilot. A goblin in cap and goggles sits in the spoon with wings of hide strapped
+//! to its arms and begins to have doubts. Its mate stands beside the hoist with its fingers in its ears.
+//!
 //! Units mm, Z up, front = -Y.
 use crate::geom::{V3, v};
 use crate::kits::infernal::flame;
@@ -11,7 +14,7 @@ use crate::kits::village::{G, at, bx, chain, cyl, cyl_x, cyl_y, diff, hull, on_f
 use crate::kits::village_base::barrel;
 use crate::kits::village_props::{ladder, rope_coil, skull};
 use crate::kits::war::{
-    DEEP, Mud, PH, along, axe, beast_skull, clan_mark, iron_plate, log, mud, put, stake, tie, trophy_pole, tusk,
+    DEEP, Mood, Mud, PH, along, axe, beast_skull, clan_mark, goblin_head, iron_plate, log, mud, put, stake, tie, trophy_pole, tusk,
 };
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -29,6 +32,8 @@ const FX: f64 = 8.5;
 const FW: f64 = 1.6;
 const F0: f64 = 5.0;
 const F1: f64 = 8.4;
+/// The pilot's mate: place and turn (degrees).
+const MATE: [f64; 3] = [25.0, 24.8, -30.0];
 /// Wheels: radius, distance from the middle along the frame and across it.
 const WR: f64 = 5.0;
 const WY: f64 = 13.0;
@@ -51,6 +56,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     };
     let mut parts = vec![mud(cfg, C, C, rng, &ground)];
     parts.push(put(&catapult(cfg, rng), CAT[0], CAT[1], Z, 0.0));
+    parts.push(put(&pilot(cfg), CAT[0], CAT[1], Z, 0.0));
+    parts.push(put(&mate(cfg), MATE[0], MATE[1], Z, MATE[2]));
     parts.extend(ram(cfg, rng));
     parts.extend(sawhorses(cfg, rng));
     parts.extend(timber(cfg, rng));
@@ -419,4 +426,104 @@ fn litter(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     }
     out.push(skull(cfg, 35.0, -20.0, PH + 0.9, 2.8, 40.0));
     out
+}
+
+/// The pilot in the spoon of the throwing arm, in the frame of `catapult`: it leans back on the rim, its feet on both sides of
+/// the hoist rope and its wings spread behind the poles.
+fn pilot(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let head = v(0.0, 27.5, 26.7);
+    let mut out = vec![
+        // the seat of its breeches fills the bottom of the spoon
+        chain(&[v(0.0, 25.2, 20.9), v(0.0, 26.4, 24.6)], &[1.95, 1.2], s),
+        goblin_head(cfg, Mood::Terror, [v(2.3, 0.6, 0.2), v(3.2, 1.0, 0.4)]).translate(head[0], head[1], head[2]),
+        // leather cap
+        &e([0.0, 0.1, 0.1], [1.9, 1.75, 1.75]).translate(head[0], head[1], head[2]) ^ &bx(-3.0, 3.0, head[1] - 1.2, head[1] + 3.0, head[2] + 0.2, head[2] + 3.0),
+        chain(&[v(0.0, head[1] - 0.9, head[2] + 1.5), v(0.0, head[1] + 0.9, head[2] + 1.5)], &[cfg.pick(0.35, 0.5)], 10),
+        // its scarf
+        chain(&[v(-1.1, 26.2, 25.3), v(0.0, 25.9, 25.0), v(1.1, 26.4, 25.3), v(0.6, 28.3, 25.2), v(1.3, 29.6, 25.7), v(2.4, 30.4, 25.2)], &[0.62, 0.62, 0.62, 0.62, 0.6, 0.55], 12),
+    ];
+    let rim = cfg.pick(0.32, 0.5);
+    for q in [-1.0, 1.0] {
+        // goggles
+        out.push(torus(0.68, rim, 8, 20).rotate(90.0, 0.0, -20.0 * -q).translate(q * 0.75, head[1] - 1.5, head[2] + 0.55));
+        out.push(chain(&[v(q * 1.35, head[1] - 1.1, head[2] + 0.6), v(q * 1.75, head[1] + 0.2, head[2] + 0.6)], &[rim], 10));
+        // legs over the front of the spoon
+        out.push(chain(&[v(q * 0.9, 24.8, 21.4), v(q * 1.7, 22.5, 23.7), v(q * 1.7, 21.4, 21.6)], &[0.88, 0.7, 0.58], s));
+        out.push(e([q * 1.75, 20.9, 21.3], [0.65, 1.1, 0.6]));
+        // arm, and the wing on it: ribs with hide between them
+        let p = |x: f64, y: f64, z: f64| v(q * x, y, z);
+        let (shoulder, elbow, hand) = (p(1.1, 26.4, 24.5), p(4.2, 26.9, 25.7), p(7.6, 27.1, 27.4));
+        out.push(chain(&[shoulder, elbow, hand], &[0.68, 0.6, 0.56], s));
+        out.push(e([hand[0], hand[1], hand[2]], [0.8, 0.7, 0.75]));
+        let tips = [p(9.2, 27.3, 24.4), p(6.4, 27.1, 22.6), p(3.4, 26.9, 21.9)];
+        let (thin, r) = (cfg.pick(0.38, 0.52), cfg.pick(0.5, 0.6));
+        let panel = |c: &[V3]| hull(&c.iter().map(|&x| at(&sphere(thin, 10), x)).collect::<Vec<_>>());
+        // the hide hangs in arches from rib to rib
+        let arch = |a: V3, b: V3| a.lerp(b, 0.5) + v(0.0, 0.0, 1.0);
+        for (root, a, b) in [(hand, tips[0], tips[1]), (elbow, tips[1], tips[2])] {
+            out.push(panel(&[root, a, arch(a, b)]));
+            out.push(panel(&[root, arch(a, b), b]));
+        }
+        out.push(panel(&[elbow, hand, tips[1]]));
+        out.push(panel(&[shoulder, elbow, tips[2]]));
+        for (root, tip) in [(hand, tips[0]), (elbow.lerp(hand, 0.5), tips[1]), (elbow, tips[2])] {
+            out.push(chain(&[root, tip], &[r, thin], 10));
+        }
+        // straps
+        for f in [0.35, 0.75] {
+            out.push(tie(cfg, elbow.lerp(hand, f), hand - elbow, 0.58));
+        }
+    }
+    union(&out)
+}
+
+/// The mate in its apron, facing -Y, 12 mm high: its knees are bent, its eyes shut and its fingers in its ears.
+fn mate(cfg: &Cfg) -> Manifold {
+    let s = cfg.seg(16);
+    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
+    let head = v(0.0, -0.8, 10.5);
+    let mut out = vec![
+        chain(&[v(0.0, 0.2, 4.2), v(0.0, -0.3, 8.0)], &[1.4, 1.2], s),
+        // apron, and its strings behind
+        hull(&[e([0.0, -1.2, 5.0], [1.2, 0.5, 0.5]), e([0.0, -1.4, 2.6], [1.7, 0.45, 0.5])]),
+        torus(1.4, cfg.pick(0.35, 0.5), 8, 24).translate(0.0, 0.1, 5.0),
+        goblin_head(cfg, Mood::Winces, [v(2.0, 0.8, 1.1), v(2.7, 1.4, 2.3)]).translate(head[0], head[1], head[2]),
+    ];
+    for q in [-1.0, 1.0] {
+        out.push(chain(&[v(q * 0.8, 0.2, 4.0), v(q * 1.4, -0.9, 2.3), v(q * 1.3, 0.1, 0.7)], &[0.88, 0.72, 0.6], s));
+        out.push(e([q * 1.35, -0.5, 0.5], [0.72, 1.15, 0.62]));
+        let hand = v(q * 2.45, head[1] - 0.3, head[2] - 0.3);
+        out.push(chain(&[v(q * 1.2, -0.3, 7.8), v(q * 3.3, -0.6, 7.9), hand], &[0.68, 0.6, 0.55], s));
+        out.push(e([hand[0], hand[1], hand[2]], [0.65, 0.75, 0.75]));
+        out.push(chain(&[hand, v(q * 1.4, head[1], head[2] + 0.1)], &[cfg.pick(0.38, 0.5)], 10));
+    }
+    union(&out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// Both goblins are one body each. The pilot sits in the spoon, clear of the block over its head and of the rope.
+    #[test]
+    fn the_pilot_is_ready() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let goblin = pilot(cfg);
+            assert_eq!([bodies(&goblin), bodies(&mate(cfg))], [1, 1], "fdm {fdm}");
+            let machine = union(&arm(cfg, &mut Rng::new(200)));
+            assert!((&goblin ^ &machine).volume() > 0.3, "not in the spoon, fdm {fdm}");
+            let block = cyl_x(24.4, 30.6, 1.9, -1.2, 1.2, 24);
+            assert!((&goblin ^ &block).is_empty(), "fdm {fdm}");
+            // rear edge of the plate
+            assert!(crate::kits::village::bounds(&goblin)[4] + CAT[1] < C, "fdm {fdm}");
+        }
+    }
 }
