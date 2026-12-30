@@ -24,6 +24,7 @@ Figures tagged `any` are listed once, at the end.
 | Goristro | `goristro` | monster | L | repo |
 | Hezrou | `hezrou` | monster | L | srd |
 | Lamia | `lamia` | monster | L | srd |
+| Larva | `larva` | monster | M | assigned |
 | Manes | `manes` | monster | S | assigned |
 | Manes Vaporspawn | `manes_vaporspawn` | monster | M | assigned |
 | Marilith | `marilith` | monster | L | srd |
@@ -36,6 +37,7 @@ Figures tagged `any` are listed once, at the end.
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Shadow Demon | `shadow_demon` | monster | M | assigned |
 | Swarm of Dretches | `swarm_of_dretches` | monster | L | assigned |
+| Swarm of Larvae | `swarm_of_larvae` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 | Vrock | `vrock` | monster | L | srd |
 | Yochlol | `yochlol` | monster | M | assigned |
@@ -210,6 +212,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -302,6 +307,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kraken | `kraken` | monster | L | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -703,6 +711,8 @@ Figures tagged `any` are listed once, at the end.
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
+| Lizardfolk Geomancer | `lizardfolk_geomancer` | monster | M | assigned |
+| Lizardfolk Sovereign | `lizardfolk_sovereign` | monster | M | assigned |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -1493,6 +1503,7 @@ Figures tagged `any` are listed once, at the end.
 | Horned Devil | `horned_devil` | monster | L | srd |
 | Ice Devil | `ice_devil` | monster | L | srd |
 | Imp | `imp` | monster | S | srd |
+| Larva | `larva` | monster | M | assigned |
 | Lemure | `lemure` | monster | M | srd |
 | Mezzoloth | `mezzoloth` | monster | M | assigned |
 | Night Hag | `night_hag` | monster | M | srd |
@@ -1501,6 +1512,7 @@ Figures tagged `any` are listed once, at the end.
 | Pit Fiend | `pit_fiend` | monster | L | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Spined Devil | `spined_devil` | monster | S | assigned |
+| Swarm of Larvae | `swarm_of_larvae` | monster | L | assigned |
 | Swarm of Lemures | `swarm_of_lemures` | monster | L | assigned |
 | Ultroloth | `ultroloth` | monster | M | assigned |
 
@@ -1852,6 +1864,8 @@ Figures tagged `any` are listed once, at the end.
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
 | Lizard | `lizard` | monster | S | assigned |
 | Lizardfolk | `lizardfolk` | monster | M | srd |
+| Lizardfolk Geomancer | `lizardfolk_geomancer` | monster | M | assigned |
+| Lizardfolk Sovereign | `lizardfolk_sovereign` | monster | M | assigned |
 | Merrow | `merrow` | monster | L | srd |
 | Mokele-mbembe | `mokele_mbembe` | monster | L | assigned |
 | Mud Mephit | `mud_mephit` | monster | S | repo |
@@ -2113,6 +2127,9 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
@@ -2522,6 +2539,9 @@ Figures tagged `any` are listed once, at the end.
 | Kelpie | `kelpie` | monster | L | repo |
 | Kraken | `kraken` | monster | L | repo |
 | Kuo-toa | `kuo_toa` | monster | M | repo |
+| Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
+| Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
+| Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
