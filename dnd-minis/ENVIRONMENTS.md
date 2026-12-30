@@ -1708,6 +1708,7 @@ Figures tagged `any` are listed once, at the end.
 | Otyugh | `otyugh` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Poltergeist | `poltergeist` | monster | M | assigned |
+| Rat | `rat` | monster | S | assigned |
 | Redcap | `redcap` | monster | S | repo |
 | Revenant | `revenant` | monster | M | assigned |
 | Rug of Smothering | `rug_of_smothering` | monster | L | srd |
@@ -1773,6 +1774,7 @@ Figures tagged `any` are listed once, at the end.
 | Ochre Jelly | `ochre_jelly` | monster | L | srd |
 | Otyugh | `otyugh` | monster | L | srd |
 | Psychic Gray Ooze | `psychic_gray_ooze` | monster | M | variant |
+| Rat | `rat` | monster | S | assigned |
 | Swarm of Rats | `swarm_of_rats` | monster | M | srd |
 | Wererat | `wererat` | monster | M | srd |
 | Assassin | `assassin` | npc | M | srd |
@@ -1905,6 +1907,7 @@ Figures tagged `any` are listed once, at the end.
 | Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
@@ -2345,6 +2348,7 @@ Figures tagged `any` are listed once, at the end.
 | Priest Acolyte | `priest_acolyte` | monster | M | srd |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
+| Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
 | Rokurokubi | `rokurokubi` | monster | M | repo |
 | Sarimanok | `sarimanok` | monster | M | assigned |

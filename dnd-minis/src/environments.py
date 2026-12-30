@@ -215,6 +215,7 @@ ENVIRONMENTS = {
     "badger": ("assigned", ["forest", "grassland", "hills"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
+    "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),
     "giant_boar": ("assigned", ["forest", "grassland", "hills"]),
     "goat": ("assigned", ["grassland", "hills", "mountain"]),
     "frog": ("assigned", ["forest", "jungle", "swamp", "water"]),

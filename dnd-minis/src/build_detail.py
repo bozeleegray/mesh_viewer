@@ -857,6 +857,7 @@ MODELS = {"poltergeist": "detailed.poltergeist",
           "deer": "detailed.deer",
           "badger": "detailed.badger",
           "weasel": "detailed.weasel",
+          "rat": "detailed.rat_piper",  # detailed.rat is the Giant Rat
           "giant_hyena": "detailed.giant_hyena",
           "giant_boar": "detailed.giant_boar",
           "goat": "detailed.goat",
