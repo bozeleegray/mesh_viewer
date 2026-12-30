@@ -103,6 +103,7 @@ pub mod lizard;
 pub mod lizardfolk;
 pub mod litter;
 pub mod loft;
+pub mod lumberwoods;
 pub mod manes;
 pub mod marsh_folk;
 pub mod membrane;
