@@ -843,12 +843,12 @@ from village.river_trade import RIVER_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_TRADE))
 
-# River Trading Post (#1518), batch 5: Boatmen's Inn (#1532)
+# River Trading Post (#1518), batch 5: Boatmen's Inn (#1532), Porters' Bunkhouse (#1533), Open Cookhouse (#1534)
 from village.river_lodging import RIVER_LODGING  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_LODGING))
 
-# River Trading Post (#1518), batch 6: Treadwheel Crane (#1536)
+# River Trading Post (#1518), batch 6: River Sawmill (#1535), Treadwheel Crane (#1536)
 from village.river_works import RIVER_WORKS  # noqa: E402
 
 BUILDINGS.update(filled(RIVER_WORKS))
