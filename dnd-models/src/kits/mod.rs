@@ -86,6 +86,7 @@ pub mod humanoid_dress;
 pub mod humanoid_head;
 pub mod infernal;
 pub mod insect;
+pub mod isle;
 pub mod japan;
 pub mod jungle;
 pub mod jungle_beasts;

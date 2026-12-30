@@ -848,6 +848,11 @@ from village.fey_homes import FEY_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(FEY_HOMES))
 
+# Island Fortress (#1540), batch 1: Round Bastion (#1543)
+from village.isle_walls import ISLE_WALLS  # noqa: E402
+
+BUILDINGS.update(filled(ISLE_WALLS))
+
 # Goblinoid War Camp (#189), batch 3: Hobgoblin Command Tent (#196), Barracks Tent Row (#197), Training Yard (#198)
 from village.war_discipline import WAR_DISCIPLINE  # noqa: E402
 
