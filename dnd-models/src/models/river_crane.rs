@@ -11,12 +11,9 @@ use crate::kits::river::*;
 use crate::kits::swamp::{barrel, coil, crate_box, mooring_post};
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, bx, cyl, cyl_x, cyl_y, diff, hull, jar, rod, torus, union};
-use crate::kits::village_join::dogbone_socket;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
 
-/// End of the timber, which meets that of the next piece.
-const X1: f64 = G - 0.15;
 /// The front of the crib lies in line with a wharf in the front row of squares; the back ends on the edge of the plate.
 const Y0: f64 = -G / 2.0 - FRONT;
 const Y1: f64 = G - 0.2;
@@ -179,30 +176,12 @@ fn jib(cfg: &Cfg) -> Manifold {
     diff(&union(&parts), &[socket])
 }
 
-/// The wharf: water, crib, planks and the sockets for the clips of the Wharf Segments.
-fn wharf(cfg: &Cfg, posts: &[[f64; 2]], rng: &mut Rng) -> Manifold {
-    let piles: Vec<[f64; 3]> = posts.iter().map(|&[x, y]| [x, y, 1.5]).collect();
-    let heads = [-0.8 * G, -0.4 * G, 0.0, 0.4 * G, 0.8 * G];
-    // the face toward the land ends on the edge of the plate
-    let land = crib_face(cfg, -X1, X1, &heads, rng).rotate(0.0, 0.0, 180.0).translate(0.0, Y1, 0.0);
-    let timber = union(&[
-        crib_body([-X1, X1, Y0, Y1], [false, false, true, true]),
-        crib_face(cfg, -X1, X1, &heads, rng).translate(0.0, Y0, 0.0),
-        &land ^ &bx(-G, G, -G, Y1, 0.0, DECK),
-        planks(cfg, -X1, X1, Y0, Y1, [true, false], rng),
-    ]);
-    let [depth, bar, r, reach] = JOINT;
-    let at = -G / 2.0 + MID;
-    let sockets = [[G, at, 0.0], [-G, at, 180.0]].map(|e| dogbone_socket(cfg, e, DECK, depth, bar, r, reach));
-    union(&[water(cfg, 2.0, 2.0, &piles, 1536), diff(&timber, &sockets)])
-}
-
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(1536);
     let posts = [[-17.0, Y0 - 1.2], [17.0, Y0 - 1.2]];
     let z = DECK - 0.1;
     let mut parts = vec![
-        wharf(cfg, &posts, &mut rng),
+        quay(cfg, [2, 2], &posts, 1536, &mut rng),
         wheel(cfg),
         bearing(cfg),
         mast(cfg),
