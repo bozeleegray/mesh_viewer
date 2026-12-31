@@ -20,7 +20,8 @@
   tree with buttress roots, a knot hollow and four spreading leafy limbs at the back of the ring, two
   young trees flanking it, six carved standing stones (forest_moonwell) completing the ring with an open
   entrance at the front, a central altar stone with cut runes, an offering bowl and two candles, a
-  fairy ring of toadstools and a stepping-stone path.
+  fairy ring of toadstools and a stepping-stone path. A wild sow scratches her flank on one of the stones, the
+  druid holds it up from behind with his back; one piglet rubs itself on a toadstool, one sits in the bowl.
 
 Units mm, Z up, front = -Y."""
 import math
@@ -79,7 +80,8 @@ forest_archery_lodge.open_view = (("roof",),)
 
 
 def forest_druid_circle():
-    """Druid's Grove (3x3). Pieces: base (one print; solid scenery)."""
+    """Druid's Grove (3x3): a sow scratches herself on a standing stone, the druid holds it up.
+    Pieces: base (one print; solid scenery)."""
     return rustmodel.pieces("forest_druid_circle")
 
 

@@ -58,7 +58,8 @@ desert_dye_pits.open_el = 80.0
 
 def desert_camel_corral():
     """Camel Stable (3x2). Pieces: base (plate, stable walls and fittings, awning, corral, trough,
-    fodder), roof."""
+    fodder), roof. A camel lies in the corral and eats its driver's turban; he pulls at the other end, and the calf has
+    his left slipper."""
     return rustmodel.pieces("desert_camel_corral")
 
 
