@@ -673,6 +673,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Displacer Beast | `displacer_beast` | monster | L | repo |
+| Dokkaebi | `dokkaebi` | monster | M | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drop bear | `drop_bear` | monster | M | assigned |
 | Dryad | `dryad` | monster | M | srd |
@@ -1130,6 +1131,7 @@ Figures tagged `any` are listed once, at the end.
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
+| Dokkaebi | `dokkaebi` | monster | M | assigned |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Draft Horse | `draft_horse` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
@@ -2409,6 +2411,7 @@ Figures tagged `any` are listed once, at the end.
 | Cupcake Mimic | `candy_cupcake_mimic` | monster | M | assigned |
 | Cynocephalus | `cynocephalus` | monster | M | assigned |
 | Death Cultist | `death_cultist` | monster | M | assigned |
+| Dokkaebi | `dokkaebi` | monster | M | assigned |
 | Domovoi | `domovoi` | monster | S | repo |
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Draft Horse | `draft_horse` | monster | L | assigned |

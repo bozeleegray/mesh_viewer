@@ -484,6 +484,7 @@ HP = {
     "nisse": "Folklore",
     "befana": "Folklore",
     "dahu": "Folklore",
+    "dokkaebi": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",

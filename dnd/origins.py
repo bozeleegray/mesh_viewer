@@ -136,6 +136,8 @@ ORIGINS = {
     # Italy
     "Befana": ("italian", "befana"),                     # read online on 2026-12-31
     "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
+    # Korea
+    "Dokkaebi": ("korean", "dokkaebi"),                  # the goblin that grows out of old brooms and household things
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
