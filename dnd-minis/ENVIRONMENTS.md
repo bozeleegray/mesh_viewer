@@ -823,6 +823,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
+| Teakettler | `teakettler` | monster | S | assigned |
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Tiyanak | `tiyanak` | monster | S | assigned |

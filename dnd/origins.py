@@ -186,6 +186,7 @@ ORIGINS = {
     "Jackalope": ("american", "jackalope"),
     "Hidebehind": ("american", "hidebehind"),
     "Splintercat": ("american", "splintercat"),
+    "Teakettler": ("american", "teakettler"),             # lumber camps of Minnesota and Wisconsin; read about on 2026-12-31
     "Cactus cat": ("american", "cactus_cat"),             # deserts of the Southwest
     "Axehandle hound": ("american", "axehandle_hound"),
     "Fur-bearing trout": ("american", "fur_bearing_trout"),
