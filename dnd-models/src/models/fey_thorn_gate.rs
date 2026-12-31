@@ -174,7 +174,8 @@ fn winter(cfg: &Cfg, wood: &Manifold) -> Vec<Manifold> {
     let mut out = Vec::new();
     for s in [-1.0, 1.0] {
         for [x, y, z] in [[23.0, 5.0, 8.0], [20.0, 5.2, 14.0], [22.4, 5.0, 20.0], [18.6, 5.0, 27.0], [17.0, 4.8, 34.0], [10.6, 4.6, 40.0], [5.4, 4.4, 47.0], [31.0, 5.0, 15.0], [33.4, 5.0, 7.0]] {
-            let y = surface(wood, [s * x, z], false, 1.0).map_or(y, |b| b - 0.3);
+            // where the wood leans out over its foot, the needles have to pass in front of that
+            let y = [(z, 0.0), (z + 2.5, 0.8)].iter().filter_map(|&(z, off)| Some(surface(wood, [s * x, z], false, 1.0)? - off)).reduce(f64::max).map_or(y, |b| b - 0.3);
             out.push(rime(cfg, v(s * x, y, z), back, 3.4));
         }
         for [x, y, z, rx, ry, h] in [[6.6, 2.4, 57.0, 2.4, 1.6, 1.2], [12.6, 2.4, 47.4, 1.8, 2.0, 1.4]] {
@@ -266,6 +267,7 @@ mod tests {
     /// Beard, rime and snow can be seen: none lies wholly in the wood, and each touches it.
     #[test]
     fn what_grows_on_the_wood_shows() {
+        let mut wrong = Vec::new();
         for fdm in [false, true] {
             let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
             let rng = &mut Rng::new(1598);
@@ -276,11 +278,13 @@ mod tests {
             for (name, all) in [("beard", beard(cfg, &under)), ("winter", winter(cfg, &wood))] {
                 for (i, m) in all.iter().enumerate() {
                     let sunk = (m ^ &under).volume() / m.volume();
-                    assert!(sunk > 0.005 && sunk < 0.75, "{name} {i}, fdm {fdm}: {sunk}");
                     let b = bounds(m);
-                    assert!(b[1] > -11.0 && b[1] < DEPTH - 0.5, "{name} {i}, fdm {fdm}: {b:?}");
+                    if !(sunk > 0.005 && sunk < 0.75 && b[1] > -11.0 && b[1] < DEPTH - 0.5) {
+                        wrong.push(format!("{name} {i}, fdm {fdm}: {sunk:.3} {b:.1?}"));
+                    }
                 }
             }
         }
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 }

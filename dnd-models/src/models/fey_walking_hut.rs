@@ -95,7 +95,7 @@ fn feathers(cfg: &Cfg) -> Vec<Manifold> {
     let n = v(0.0, up[2], -up[1]);
     let feather = |k: i32| {
         let q = f64::from(k);
-        let p = v(2.8 * q, 9.5, 20.0) + up * (6.6 - 0.3 * q * q);
+        let p = v(2.8 * q, 9.5, 20.0) + up * (6.6 - 0.3 * q * q) + n * 0.35;
         leaf(cfg, p, n, up + v(0.22 * q, 0.0, 0.0), 11.5 - q.abs(), 4.4)
     };
     (-2..=2).map(feather).collect()
