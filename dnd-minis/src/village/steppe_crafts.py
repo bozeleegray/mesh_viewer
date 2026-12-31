@@ -10,7 +10,8 @@ dairy and the felt-making yard, built on the set kit (dnd-models/src/kits/steppe
                       behind his back. Pieces: base, roof.
   steppe_field_forge  Field Forge (#178, 2x1): a clay hearth with a pair of skin bellows, an anvil on a
                       stump, lamellar armor and a helmet on a stand, a quenching tub, charcoal and two
-                      spears, inside a felt wind screen on poles. One piece.
+                      spears, inside a felt wind screen on poles. A dragon has hatched in the coals and
+                      holds on to the smith's beard; a second egg opens in the charcoal basket. One piece.
   steppe_dairy_tent   Mare's Milk Dairy (#179, 2x2): a felt tent with curd-drying boards on its roof;
                       inside, a leather milk skin with a paddle hung in a frame, a churn, jars, a ladle
                       rack, a low table and a cauldron on the hearth; outside, a milking stand with a
@@ -32,6 +33,7 @@ def bowyer():
 
 
 def field_forge():
+    """Field Forge (2x1): a dragon has hatched in the coals and has the smith by the beard. One piece."""
     return rustmodel.pieces("steppe_field_forge")
 
 
