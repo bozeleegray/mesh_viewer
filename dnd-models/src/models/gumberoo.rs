@@ -13,7 +13,7 @@ use crate::kits::place::{facing, two_bone, Local};
 use crate::kits::sculpt::{boulder, finish};
 use crate::kits::{folk, folk::shoe};
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Func, Op, Prim, Ring, Sphere};
+use crate::sdf::{add, sub, Cone, Displace, Ellipsoid, Func, Op, Ring, Sphere};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::TAU;
 
@@ -329,7 +329,10 @@ fn parts(cfg: &Cfg) -> Vec<Op> {
 
 /// Top of the ears over the base top.
 fn ear_top() -> f64 {
-    head_frame().ell(EAR, EAR_R).bbox().1[2] - base_dims(DIAM).1
+    // the box of a tilted ellipsoid is wider than the ellipsoid itself, so this is worked out from its axes
+    let l = head_frame();
+    let half = V3(std::array::from_fn(|i| l.r.0[i][2] * EAR_R[i])).len();
+    l.at(V3(EAR))[2] + half - base_dims(DIAM).1
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
@@ -340,6 +343,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 mod tests {
     use super::*;
     use crate::geom::linspace;
+    use crate::sdf::Prim;
 
     /// Height in the Python file.
     const TOP: f64 = 27.2;
