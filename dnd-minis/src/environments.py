@@ -831,6 +831,7 @@ ENVIRONMENTS = {
     "jackalope": ("assigned", ["grassland", "hills"]),
     "hidebehind": ("assigned", ["forest"]),
     "splintercat": ("assigned", ["forest", "mountain"]),
+    "teakettler": ("assigned", ["forest"]),
     "cactus_cat": ("assigned", ["desert"]),
     "axehandle_hound": ("assigned", ["forest", "grassland"]),
     "fur_bearing_trout": ("assigned", ["water", "mountain"]),

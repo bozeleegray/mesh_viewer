@@ -589,6 +589,7 @@ HP = {
     "jackalope": "Folklore",
     "hidebehind": "Folklore",
     "splintercat": "Folklore",
+    "teakettler": "Folklore",
     "cactus_cat": "Folklore",
     "axehandle_hound": "Folklore",
     "fur_bearing_trout": "Folklore",
