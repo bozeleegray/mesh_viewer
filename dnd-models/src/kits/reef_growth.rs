@@ -281,6 +281,37 @@ pub fn sponges(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64, n: usize, rng:
     union(&out)
 }
 
+/// How far the stones of a rubble wall stand out from a `Round` of radius about r, for the `swell` of `column`: courses 4.6 high,
+/// each stone a little farther in or out than the next, joints 0.5 deep.
+pub fn rubble(r: f64, seed: u64) -> impl Fn(f64, f64) -> f64 {
+    let rise = 4.6;
+    let long = 2.0 * PI * r / 13.0;
+    move |a, z| {
+        let row = (z / rise).floor();
+        let n = 13.0 + row.rem_euclid(2.0);
+        let u = a.rem_euclid(360.0) / 360.0 * n + 0.37 * row;
+        let stone = u.floor().rem_euclid(n);
+        let edge = |t: f64| t.min(1.0 - t);
+        let d = (edge(u - u.floor()) * long).min(edge(z / rise - row) * rise);
+        let own = ((12.9898 * row + 78.233 * stone + seed as f64).sin() * 43758.5).rem_euclid(1.0);
+        let face = smoothstep(0.1, 0.9, d);
+        face * (0.5 * own - 0.25) - 0.5 * (1.0 - face)
+    }
+}
+
+/// Bed of sponge, 13 long along X with its bolster at -X, round (x, y) on z.
+pub fn sponge_bed(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    let pad = union(&[ball(cfg, x, y, z + 1.2, 6.4, [1.0, 0.78, 0.42], 40), ball(cfg, x - 3.4, y + 1.2, z + 3.7, 2.4, [0.8, 1.3, 0.7], 24)]);
+    let holes: Vec<Manifold> = (0..cfg.choose(12, 6))
+        .map(|i| {
+            let (s, c) = (2.39996 * i as f64).sin_cos();
+            let q = 1.25 * (i as f64 + 1.0).sqrt();
+            ball(cfg, x + 1.6 + q * c * 0.8, y - 0.6 + q * s * 0.7, z + 3.9, 0.55, [1.0; 3], 12)
+        })
+        .collect();
+    diff(&pad, &holes)
+}
+
 /// Sea anemone of radius r on the ground: a stout foot and a crown of tentacles that curl upward.
 pub fn anemone(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, rng: &mut Rng) -> Manifold {
     let t = cfg.pick(0.5, 0.62);
@@ -744,6 +775,8 @@ mod tests {
                 ("branch", branch_coral(cfg, o, UP, 10.0, 1.2, rng), [-7.0, -7.0, -1.3], [7.0, 7.0, 11.0]),
                 ("fan", fan_coral(cfg, o, v(1.0, 0.0, 0.0), 10.0, 11.0, rng), [-5.8, -2.1, -0.5], [5.8, 2.1, 11.8]),
                 ("sponges", sponges(cfg, 0.0, 0.0, 0.0, 1.8, 7.0, 4, rng), [-5.0, -5.0, -0.5], [5.0, 5.0, 7.01]),
+                ("rubble", column(cfg, &Round { x: 0.0, y: 0.0, prof: vec![[1.0, 18.0], [20.0, 19.0]] }, 1.0, 20.0, rubble(18.5, 7), 0.0, 1), [-19.3, -19.3, 1.0], [19.3, 19.3, 20.0]),
+                ("sponge bed", sponge_bed(cfg, 0.0, 0.0, 0.0), [-6.41, -5.0, -1.5], [6.41, 5.0, 5.4]),
                 ("anemone", anemone(cfg, 0.0, 0.0, 0.0, 2.6, rng), [-3.2, -3.2, -0.5], [3.2, 3.2, 5.6]),
                 ("urchin", urchin(cfg, o, front, 2.4), [-3.0, -4.2, -3.0], [3.0, 0.7, 3.0]),
                 ("starfish", starfish(cfg, o, UP, 2.6, 10.0), [-2.9, -2.9, -1.0], [2.9, 2.9, 1.0]),

@@ -37,7 +37,9 @@ def _bale(x0, x1, y0, y1, z, h):
 
 
 def desert_pottery():
-    """Pottery Workshop (2x2). Pieces: base (plate, workshop walls and fittings, kiln, yard), roof."""
+    """Pottery Workshop (2x2). Pieces: base (plate, workshop walls and fittings, kiln, yard), roof.
+    An ostrich runs about the yard with its head stuck in a jar, the potter on its back pulls at the handles, and one of
+    its chicks has put on a bowl."""
     return rustmodel.pieces("desert_pottery")
 
 

@@ -5,7 +5,9 @@
                        25 mm base fits on it: over the front posts, down, and back under the screen. Between the tall back posts hang a felt wind screen
                        and a perch bar with a hooded hunting eagle; a signal horn hangs from the bar and a
                        mast lashed to it carries a horsehair tassel and two streamers; a quiver hangs on a front post.
-                       A saddle, a bedroll and a rope coil lie under the deck. Pieces: tower.
+                       A saddle, a bedroll and a rope coil lie under the deck. Three jerboas play blind man's
+                       buff with the eagle: one tickles it under the beak with its tail, one giggles with a
+                       feather behind its ears, one pulls the jess like a bell rope. Pieces: tower.
   steppe_stake_wall          Stake Wall (#187, 2x1), straight module: leaning stakes lashed to two rails on an earth bank,
                        hides on the outside, a step 7 mm up behind it. A beaver family fells it: one stake is gnawed
                        to an hourglass, the next lies on the short stakes, a kit has its teeth in the rail.
@@ -21,6 +23,7 @@ from detailkit import rustmodel
 
 
 def eagle_tower():
+    """Eagle Lookout (1x1): three jerboas play blind man's buff with the hooded eagle. One piece."""
     return rustmodel.pieces("steppe_eagle_tower")
 
 

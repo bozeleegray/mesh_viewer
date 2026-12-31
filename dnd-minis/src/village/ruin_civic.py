@@ -22,6 +22,8 @@ Bathhouse (#214, 3x2) and Ruined Amphitheater (#215, 3x3). Shared parts: kits::r
              corners; the right part has slid down into rubble with a level spot for a Medium figure. A passage from each
              side, one under a whole gate arch, one between broken jambs. A stage with a trap before a scene wall with
              three doors and two masks, whole on the left, broken down on the right.
+             Detail pass (#2766): a goblin in cape and ruff plays tragedy to a skull. Its owner, a skeleton without a
+             head, climbs up from the orchestra and gropes for it; another on the tiers turns its thumb down.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel

@@ -14,13 +14,20 @@
 //! The deck is flat and level with the top of the outcrops' cliff edges in a chasm layout, so it butts
 //! against rock-face or cliff-top pieces at each end. Frame: front = -Y, x along the bridge, z up.
 //! Everything stays inside the 76.2 x 25.4 mm footprint.
+//!
+//! Detail pass (#2762): the troll of the bridge hides from the billy goats. The two big ones search the parapets for him, their
+//! noses on the coping. He sits under the arch on a ledge of flat stones, looks up and lays a finger on his lips. It does not
+//! help: the kid has found him and eats the end of his tail. The deck stays free.
 use crate::geom::{linspace, modulo, rot, v, M3, V3};
+use crate::kits::arctic::hand;
+use crate::kits::fiend::troll_foot;
+use crate::kits::folk::{curve, grip, two_bone, Local};
 use crate::kits::mountain::rune_band;
 use crate::kits::village::{arange, bx, cyl_y, diff, hull, prism_on, solid, union, G};
 use crate::kits::village_terrain::crag;
 use crate::kits::village_walls::stone_texture;
 use crate::rng::Rng;
-use crate::sdf::{add, Cuboid, Displace, Ellipsoid, Field, Op};
+use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Op, Ring};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -55,6 +62,11 @@ const PY: f64 = 9.6;
 const ZP: f64 = 41.0;
 /// footprint half-width
 const EY: f64 = 12.7;
+/// arris of the coping, and its middle across the bridge
+const ZA: f64 = ZP + 2.3;
+const YA: f64 = (PY + WY) / 2.0;
+/// top of the ledge under the arch
+const LEDGE: f64 = 2.4;
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed: i64 = 173;
@@ -149,6 +161,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let bridge = diff(&bridge, &[sc_cuts, deck_joints(cfg, &mut Rng::new((seed + 6) as u64)), weep_holes(cfg)].concat());
     // rock outcrops under both ends
     let bridge = union(&[bridge, rock(cfg, seed + 7)]);
+    // they draw no random numbers, so everything else stays as it was
+    let [goat, old_goat] = goats(cfg).map(|o| sculpted(cfg, &o));
+    let bridge = union(&[bridge, ledge(cfg), sculpted(cfg, &hideout(cfg)), goat, old_goat]);
     Ok(Built { pieces: vec![("bridge", bridge)], info: Vec::new() })
 }
 
@@ -449,4 +464,331 @@ fn rock(cfg: &Cfg, seed: i64) -> Manifold {
     let m = &m ^ &bx(-1.5 * G + 0.05, 1.5 * G - 0.05, -EY + 0.05, EY - 0.05, 0.0, ZD - 3.0);
     // keep the springing clear
     &m - &(&arch_void(cfg, 0.0, 20.0) ^ &bx(-60.0, 60.0, -30.0, 30.0, ZS - 1.0, 80.0))
+}
+
+// ---------------------------------------------------------------- the troll and the billy goats
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// Flat stones under the arch, from the rock on the right to a gap before the rock on the left, and the bowl for the toll.
+fn ledge(cfg: &Cfg) -> Manifold {
+    let slab = |x: f64, y: f64, hx: f64, hy: f64, yaw: f64| {
+        add(Cuboid(v(x, y, LEDGE - 1.7), v(hx, hy, 1.7), 0.5, rot(0.0, 0.0, yaw)), 0.0)
+    };
+    let mut o = vec![slab(9.6, -2.6, 9.4, 8.0, 3.0), slab(-4.2, -3.6, 6.2, 6.1, -6.0)];
+    // stones at their edges
+    for (x, y, r) in [(-9.6, -8.6, 1.7), (-10.4, 0.6, 1.9), (-3.4, 3.2, 1.8), (2.6, -10.0, 1.5), (12.6, -10.2, 1.6), (6.0, 5.6, 1.9)] {
+        o.push(add(Ellipsoid(v(x, y, 0.7), v(1.15 * r, 0.9 * r, 0.9 * r), rot(8.0, -6.0, 40.0 * x)), 0.25));
+    }
+    if !cfg.fdm {
+        // cracks
+        for (a, b) in [([5.4, 5.0], [8.6, 1.4]), ([13.2, -10.6], [11.4, -7.0]), ([-9.8, -3.0], [-6.8, -1.2])] {
+            o.push(sub(Cone(v(a[0], a[1], LEDGE), v(b[0], b[1], LEDGE + 0.1), 0.25, 0.15), 0.05));
+        }
+    }
+    let bowl = Local::new(v(-2.6, -8.1, LEDGE), M3::ID, 1.0);
+    o.push(add(bowl.disc([0.0, 0.0, -0.3], [0.0, 0.0, 1.5], 1.0, 1.75, 0.15), 0.0));
+    o.push(sub(bowl.disc([0.0, 0.0, 0.9], [0.0, 0.0, 2.2], 1.0, 1.45, 0.1), 0.05));
+    // two coins, all that the day has brought
+    for (x, y, tilt) in [(-0.3, 0.1, 12.0), (0.4, -0.3, -20.0)] {
+        let coin = Local::new(bowl.p(x, y, 1.1), rot(0.0, tilt, 0.0), 1.0);
+        let t = cfg.pick(0.3, 0.5);
+        o.push(add(coin.disc([0.0, 0.0, -t], [0.0, 0.0, t], 0.75, 0.75, 0.06), 0.02));
+    }
+    &solid(Field::from_ops(&o, cfg.vox(0.12), 0.6)) ^ &bx(-14.0, 19.5, -EY + 0.1, EY - 0.1, 0.0, 10.0)
+}
+
+/// The troll's place: z = 0 is the ledge, -Y the way he faces, a little toward the open side of the arch.
+fn seat() -> Local {
+    Local::new(v(6.0, -2.0, LEDGE - 0.15), rot(0.0, 0.0, -20.0), 1.0)
+}
+
+/// The kid's place, on the left of the troll and facing the end of his tail.
+fn kid_place() -> Local {
+    Local::new(v(-7.6, -5.0, LEDGE), rot(0.0, 0.0, 90.0), 1.0)
+}
+
+/// Between the kid's jaws.
+const KID_MOUTH: [f64; 3] = [0.0, -4.45, 6.4];
+
+/// Troll and kid, one body: the tail joins them.
+fn hideout(cfg: &Cfg) -> Vec<Op> {
+    let mut o = troll(cfg);
+    o.extend(kid(cfg, &kid_place()));
+    o
+}
+
+/// The troll, sitting with his knees drawn up: a finger on his lips, the other hand on his club, his eyes on the vault.
+fn troll(cfg: &Cfg) -> Vec<Op> {
+    let k = seat();
+    let mut o = vec![
+        add(k.ell([0.0, 1.6, 2.5], [3.1, 2.6, 2.7]), 0.0),
+        add(k.ell([0.0, 0.5, 5.1], [3.0, 2.8, 3.3]), 0.8), // paunch
+        add(k.ell([0.0, 1.5, 9.2], [3.3, 2.7, 3.0]), 1.0), // round back
+        add(k.cone([-3.0, 0.8, 10.2], [3.0, 0.8, 10.2], 1.55, 1.55), 0.8),
+        add(k.cone([0.0, 0.6, 10.8], [0.0, -1.6, 13.0], 2.0, 1.7), 0.7),
+        // loincloth, down to the stone between the feet
+        add(k.ell([0.0, -1.7, 1.9], [1.5, 1.3, 2.0]), 0.2),
+    ];
+    if !cfg.fdm {
+        o.push(sub(k.sphere([0.0, -2.4, 4.7], 0.3), 0.08)); // navel
+        for x in [-0.7, 0.0, 0.7] {
+            o.push(sub(k.cone([x, -3.0, 2.6], [1.2 * x, -3.0, 0.4], 0.14, 0.18), 0.05));
+        }
+    }
+    // warts on back and shoulders
+    for (x, y, z, r) in [
+        (-1.7, 3.8, 8.6, 0.5),
+        (0.6, 4.2, 9.6, 0.6),
+        (1.9, 3.7, 7.9, 0.45),
+        (-0.4, 3.6, 11.3, 0.5),
+        (-3.4, 1.4, 11.5, 0.45),
+        (3.6, 0.6, 11.6, 0.5),
+        (2.5, 2.2, 11.4, 0.4),
+    ] {
+        o.push(add(k.sphere([x, y, z], r), 0.15));
+    }
+    for s in [-1.0, 1.0] {
+        let (knee, ankle) = ([2.8 * s, -3.3, 7.0], [2.3 * s, -3.5, 1.2]);
+        o.push(add(k.cone([1.7 * s, 0.9, 2.7], knee, 1.8, 1.25), 0.5));
+        o.push(add(k.cone(knee, ankle, 1.15, 0.85), 0.2));
+        o.push(add(k.ell([2.6 * s, -2.9, 4.3], [1.15, 1.2, 1.7]), 0.3)); // calf
+        troll_foot(cfg, &mut o, k.at(V3(ankle)), k.dir(0.12 * s, -1.0, 0.0), 0.8);
+    }
+    o.extend(troll_head(cfg, &Local::new(k.p(0.0, -2.3, 13.3), k.r, 1.0)));
+
+    // right hand: the forefinger stands before the lips and ends under the nose
+    let (palm, up) = (k.p(0.8, -5.0, 10.0), k.dir(0.0, 0.0, 1.0));
+    let shoulder = k.p(-3.2, 0.5, 10.2);
+    let (elbow, wrist) = two_bone(shoulder, palm - up * 1.3, 4.7, 4.5, k.dir(-1.0, -0.3, -0.7));
+    o.push(add(Cone(shoulder, elbow, 1.35, 1.05), 0.4));
+    o.push(add(Cone(elbow, wrist, 1.05, 0.75), 0.2));
+    o.push(add(Cone(wrist, palm, 0.75, 0.7), 0.2));
+    o.extend(hand(cfg, palm, up, k.dir(0.0, 1.0, 0.0), 1.3, false, [(0.0, 1.0), (78.0, 1.0), (82.0, 1.0), (86.0, 1.0)], 0.6));
+
+    // left hand round the club, which stands on the ledge
+    let (foot, top) = (k.p(5.1, -4.8, -0.1), k.p(5.4, -3.6, 11.6));
+    let (c, along) = (foot.lerp(top, 0.5), top - foot);
+    let out = k.dir(0.4, 1.0, 0.0);
+    o.push(add(Cone(foot, foot.lerp(top, 0.6), 0.75, 0.75), 0.0));
+    o.push(add(Cone(foot.lerp(top, 0.6), foot.lerp(top, 0.9), 0.8, 1.45), 0.2));
+    for (t, a) in [(0.7, 20.0), (0.77, 150.0), (0.82, 265.0), (0.92, 60.0), (0.93, 200.0), (0.95, 320.0)] {
+        // knots of the wood
+        let (sn, cs) = f64::to_radians(a).sin_cos();
+        o.push(add(Cone(foot.lerp(top, t), foot.lerp(top, t) + k.dir(cs, sn, 0.2) * 1.6, 0.5, 0.45), 0.2));
+    }
+    let shoulder = k.p(3.2, 0.5, 10.2);
+    let hold = c + out.perp(along.unit()) * 1.3;
+    let (elbow, wrist) = two_bone(shoulder, hold, 4.4, 4.2, k.dir(1.0, 0.7, -0.4));
+    o.push(add(Cone(shoulder, elbow, 1.35, 1.05), 0.4));
+    o.push(add(Cone(elbow, wrist, 1.05, 0.7), 0.2));
+    o.extend(grip(cfg, c, along, out, 0.75, 1.2, 1.0));
+
+    // the tail comes round his right side and rises to the kid's mouth
+    let mouth = kid_place().at(V3(KID_MOUTH));
+    let z = LEDGE + 0.55;
+    let path = [k.p(-0.6, 3.4, 1.6), v(2.4, 4.0, z), v(-1.2, 2.6, z), v(-2.9, -0.8, z), v(-2.5, -3.8, z + 2.0), mouth];
+    o.push(add(curve(&path, &[1.0, 0.8, 0.72, 0.66, 0.6, 0.55]), 0.2));
+    // its tuft sticks out of the mouth on both sides, upward
+    let kid = kid_place();
+    let [mx, my, mz] = KID_MOUTH;
+    for (x, y, z) in [(-1.6, -0.5, 0.8), (-1.3, 0.1, 1.3), (1.6, -0.4, 0.8), (1.3, 0.2, 1.3), (0.2, -1.2, 0.9)] {
+        o.push(add(kid.cone([mx, my, mz], [mx + x, my + y, mz + z], 0.5, cfg.r_feature(0.3)), 0.08));
+    }
+    o
+}
+
+/// Head of the troll in the frame h: drooping nose, big ears laid back, tusks, worried brows, eyes turned up.
+fn troll_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(h.ell([0.0, 0.2, 0.5], [2.0, 2.1, 1.9]), 0.4),
+        add(h.ell([0.0, -0.6, -1.2], [2.05, 1.6, 1.25]), 0.5),
+        // pursed lips
+        add(h.ell([0.0, -2.05, -1.15], [0.75, 0.5, 0.42]), 0.15),
+        add(h.tube(&[[0.0, -1.7, 0.5], [0.0, -2.8, 0.25], [0.0, -3.0, -0.35]], &[0.5, 0.65, 0.85]), 0.15),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.6 * s, -2.7, -0.3], 0.42), 0.12)); // nostril
+        o.push(add(h.sphere([0.88 * s, -1.6, 0.5], 0.62), 0.04));
+        o.push(add(h.cone([0.35 * s, -1.75, 1.75], [1.5 * s, -1.35, 1.2], cfg.r_feature(0.36), cfg.r_feature(0.32)), 0.1));
+        // ear and tusk
+        o.push(add(h.cone([1.7 * s, 0.3, 0.3], [3.9 * s, 1.2, 0.7], 0.85, cfg.r_feature(0.34)), 0.15));
+        o.push(add(h.cone([1.15 * s, -1.75, -1.2], [1.3 * s, -2.1, -0.35], 0.4, cfg.r_feature(0.3)), 0.06));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.86 * s, -2.02, 0.92], 0.2), 0.02));
+            o.push(sub(h.cone([2.0 * s, -0.4, 0.45], [3.0 * s, 0.35, 0.65], 0.32, 0.18), 0.06));
+        }
+    }
+    // a shock of hair, laid back
+    for (x, y, z) in cfg.choose(
+        vec![(-1.3, 2.0, 3.3), (-0.7, 1.4, 4.0), (0.0, 2.1, 4.2), (0.7, 1.3, 4.1), (1.3, 2.1, 3.4), (0.0, 0.6, 3.9)],
+        vec![(-1.2, 1.9, 3.4), (0.0, 1.5, 4.1), (1.2, 1.9, 3.5)],
+    ) {
+        o.push(add(h.cone([0.6 * x, 0.6, 1.8], [x, y, z], 0.65, cfg.r_feature(0.3)), 0.1));
+    }
+    o
+}
+
+/// The two goats on the parapets, over the crown of the arch: the first in front, going right, the old one behind, going left.
+fn goats(cfg: &Cfg) -> [Vec<Op>; 2] {
+    [
+        billy(cfg, &Local::new(v(-4.0, -YA, ZA), rot(0.0, 0.0, 90.0), 1.0), false),
+        billy(cfg, &Local::new(v(6.0, YA, ZA), rot(0.0, 0.0, -90.0), 0.92), true),
+    ]
+}
+
+/// A billy goat that sniffs along a coping, k on its arris under the middle of the body. It keeps within 2 mm of the
+/// middle line, so that nothing hangs over the edge of the tile. Its beard reaches the stone. `old`: one horn broken off.
+fn billy(cfg: &Cfg, k: &Local, old: bool) -> Vec<Op> {
+    let shank = cfg.r_haft(0.5) / k.s;
+    let thin = cfg.r_feature(0.32) / k.s;
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 6.6], [1.8, 3.6, 2.2]), 0.0),
+        add(k.ell([0.0, 3.0, 6.9], [1.7, 2.3, 2.15]), 0.5),
+        add(k.ell([0.0, -2.9, 6.8], [1.7, 2.2, 2.35]), 0.5),
+        add(k.ell([0.0, -2.8, 8.4], [0.9, 2.0, 1.0]), 0.6), // withers
+        add(k.cone([0.0, -4.1, 7.5], [0.0, -7.2, 4.9], 1.55, 1.1), 0.5),
+        add(k.cone([0.0, 4.8, 8.0], [0.0, 5.9, 9.6], 0.65, shank), 0.25), // tail
+    ];
+    // the hooves stand on the two slopes of the coping
+    let hoof = |o: &mut Vec<Op>, x: f64, y: f64| {
+        o.push(add(k.cone([x, y + 0.05, 0.6], [x, y - 0.1, -0.05], 0.52, 0.6), 0.08));
+        if !cfg.fdm {
+            o.push(sub(k.cone([x, y - 0.72, 0.7], [x, y - 0.76, -0.2], 0.12, 0.14), 0.03)); // cloven
+        }
+    };
+    let lead = if old { -1.0 } else { 1.0 };
+    for s in [-1.0, 1.0] {
+        let x = 0.75 * s;
+        let y = if s == lead { -4.1 } else { -2.2 };
+        let knee = [0.9 * s, y - 0.2, 3.2];
+        o.push(add(k.cone([0.8 * s, -2.9, 6.2], knee, 0.9, 0.66), 0.35));
+        o.push(add(k.cone(knee, [x, y, 0.6], 0.62, shank), 0.08));
+        hoof(&mut o, x, y);
+        let y = if s == lead { 2.9 } else { 4.8 };
+        let (stifle, hock) = ([0.95 * s, 0.4 * y + 1.0, 4.6], [0.85 * s, y + 0.8, 2.6]);
+        o.push(add(k.cone([0.55 * s, 3.2, 6.6], stifle, 1.2, 0.8), 0.35));
+        o.push(add(k.cone(stifle, hock, 0.85, 0.6), 0.2));
+        o.push(add(k.cone(hock, [x, y, 0.6], 0.6, shank), 0.08));
+        hoof(&mut o, x, y);
+        // the coat hangs from the flank in locks
+        for (i, y) in linspace(-1.7, 2.2, cfg.choose(6, 4)).enumerate() {
+            let low = 3.9 + if i % 2 == 0 { 0.0 } else { 0.45 };
+            o.push(add(k.cone([1.15 * s, y, 5.9], [1.05 * s, y + 0.4, low], 0.6, thin), 0.12));
+        }
+    }
+
+    // head, the nose just over the stone
+    let h = Local::new(k.p(0.0, -7.6, 4.5), k.r * rot(58.0, 0.0, 0.0), k.s);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.15, 1.3, 1.17]), 0.25));
+    o.push(add(h.cone([0.0, -0.7, -0.2], [0.0, -2.6, -0.4], 0.95, 0.68), 0.2));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.92 * s, -0.6, 0.2], cfg.pick(0.38, 0.46)), 0.05));
+        // ear, laid back along the neck
+        o.push(add(h.cone([0.95 * s, 0.6, 0.0], [1.35 * s, 1.9, 0.2], 0.45, thin), 0.1));
+        if !cfg.fdm {
+            // the slit of the pupil, nostril, lips
+            o.push(sub(h.cone([1.29 * s, -0.78, 0.22], [1.29 * s, -0.42, 0.22], 0.1, 0.1), 0.02));
+            o.push(sub(h.sphere([0.34 * s, -3.18, -0.15], 0.15), 0.03));
+            o.push(sub(h.cone([0.0, -3.2, -0.65], [0.72 * s, -2.3, -0.7], 0.11, 0.1), 0.02));
+        }
+        // horn: up from the brow and back over the neck
+        let arc = [[0.6, -8.0, 5.3], [0.85, -8.6, 7.2], [1.15, -8.0, 9.2], [1.3, -6.4, 10.5], [1.35, -4.6, 10.8]];
+        let keep = if old && s > 0.0 { 2 } else { 5 };
+        let path = arc[..keep].iter().map(|p| [p[0] * s, p[1], p[2]]).collect::<Vec<_>>();
+        let rs = [0.62, 0.58, 0.52, 0.46, 0.36].map(|r| cfg.r_feature(r) / k.s);
+        o.push(add(k.vine(&path, &rs[..keep]), 0.1));
+        if keep == 2 {
+            o.push(sub(k.sphere([1.1 * s, -8.8, 7.95], 0.42), 0.02)); // the broken end
+        } else if !cfg.fdm {
+            for i in 0..3 {
+                let (a, b) = (V3(path[i]), V3(path[i + 1]));
+                let d = b - a;
+                o.push(add(Ring(k.at(a.lerp(b, 0.6)), k.dir(d[0], d[1], d[2]), (rs[i] - 0.04) * k.s, 0.17), 0.04));
+            }
+        }
+    }
+    // beard, from the chin into the coping
+    o.push(add(k.cone([0.0, -7.7, 2.5], [0.0, -7.2, -0.1], 0.6, 0.42 / k.s), 0.1));
+    if !cfg.fdm {
+        for s in [-1.0, 1.0] {
+            o.push(add(k.cone([0.2 * s, -7.6, 2.4], [0.42 * s, -7.0, 0.7], 0.45, thin), 0.08));
+        }
+    }
+    o
+}
+
+/// The kid, k on the ground under its body: all four hooves down, the neck stretched up to what it has in its mouth.
+fn kid(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let shank = cfg.r_haft(0.46);
+    let mut o = vec![
+        add(k.ell([0.0, 0.1, 3.9], [1.15, 2.0, 1.25]), 0.0),
+        add(k.cone([0.0, -1.1, 4.2], [0.0, -2.2, 6.1], 1.05, 0.75), 0.3),
+        add(k.cone([0.0, 1.7, 4.5], [0.0, 2.4, 5.8], 0.5, shank), 0.15), // tail, straight up with joy
+    ];
+    for s in [-1.0, 1.0] {
+        let x = 0.95 * s;
+        let mut leg = |hip: [f64; 3], mid: [f64; 3], y: f64| {
+            o.push(add(k.cone(hip, mid, 0.72, 0.52), 0.25));
+            o.push(add(k.cone(mid, [x, y, 0.6], 0.5, shank), 0.08));
+            o.push(add(k.cone([x, y, 0.65], [x, y - 0.1, 0.3], 0.48, 0.54), 0.05));
+        };
+        leg([0.6 * s, -1.2, 3.6], [0.9 * s, -1.5, 1.9], -1.5);
+        leg([0.6 * s, 1.4, 3.7], [0.95 * s, 1.9, 1.8], 1.5);
+    }
+    let h = Local::new(k.p(0.0, -2.55, 6.65), k.r, 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.1], [0.98, 1.05, 0.95]), 0.2));
+    o.push(add(h.cone([0.0, -0.6, 0.2], [0.0, -2.0, 0.4], 0.72, 0.52), 0.15));
+    o.push(add(h.cone([0.0, -0.5, -0.6], [0.0, -1.7, -1.0], 0.52, cfg.pick(0.4, 0.5)), 0.12));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.ell_r([1.4 * s, 0.35, 0.35], [0.95, cfg.pick(0.34, 0.5), 0.5], rot(0.0, 10.0 * s, 20.0 * s)), 0.08));
+        o.push(add(h.cone([0.42 * s, 0.1, 0.85], [0.5 * s, 0.3, 1.45], cfg.r_feature(0.36), cfg.r_feature(0.3)), 0.06));
+        o.push(add(h.sphere([0.78 * s, -0.6, 0.35], cfg.pick(0.36, 0.44)), 0.04));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([1.1 * s, -0.72, 0.38], 0.13), 0.02));
+            o.push(sub(h.sphere([0.26 * s, -2.48, 0.55], 0.12), 0.02));
+        }
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn whole(m: &Manifold) -> bool {
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count() == 1
+    }
+
+    /// Troll and kid are one body on the ledge and clear of the vault, the ledge reaches the rock on the right only, and the
+    /// goats stand on the coping within the tile.
+    #[test]
+    fn the_troll_hides_from_the_goats() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (stone, below) = (ledge(cfg), sculpted(cfg, &hideout(cfg)));
+            assert!(whole(&stone) && whole(&below), "fdm {fdm}");
+            assert!((&stone ^ &below).volume() > 1.0, "ledge, fdm {fdm}");
+            assert!((&below - &arch_void(cfg, -0.5, WY)).is_empty(), "vault {:?}, fdm {fdm}", bounds(&below));
+            let b = bounds(&below);
+            assert!(b[2] > 0.8, "through the ledge: {b:?}, fdm {fdm}");
+            // the troll alone keeps clear of the kid's body: only the tail joins them
+            let touch = &sculpted(cfg, &troll(cfg)) ^ &sculpted(cfg, &kid(cfg, &kid_place()));
+            assert!(touch.volume() > 0.1 && bounds(&touch)[2] > LEDGE + 4.0, "tail, fdm {fdm}");
+            let rocks = rock(cfg, 180);
+            assert!((&(&stone ^ &rocks) ^ &bx(0.0, 40.0, -EY, EY, 0.0, 30.0)).volume() > 3.0, "rock, fdm {fdm}");
+
+            let both = [-1.0, 1.0].map(coping);
+            for (goat, cop) in goats(cfg).iter().zip(&both) {
+                let goat = sculpted(cfg, goat);
+                assert!(whole(&goat), "fdm {fdm}");
+                let b = bounds(&goat);
+                assert!(b[1] > 0.1 - EY && b[4] < EY - 0.1, "over the edge: {b:?}, fdm {fdm}");
+                assert!(b[0] > PX - XE && b[3] < XE - PX && b[2] > ZP, "{b:?}, fdm {fdm}");
+                assert!((&goat ^ cop).volume() > 0.2, "coping, fdm {fdm}");
+            }
+        }
+    }
 }
