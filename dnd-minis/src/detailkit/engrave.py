@@ -487,6 +487,7 @@ HP = {
     "dokkaebi": "Folklore",
     "tizzie_whizie": "Folklore",
     "tio_de_nadal": "Folklore",
+    "habergeiss": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
