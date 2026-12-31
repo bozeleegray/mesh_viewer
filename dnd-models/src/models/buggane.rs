@@ -63,13 +63,13 @@ fn leg(side: f64) -> [V3; 3] {
 fn tailor() -> Pose {
     Pose {
         scale: 0.6,
-        pelvis: on(-13.4, -5.6, 8.7),
+        pelvis: on(-12.8, -5.4, 8.7),
         pelvis_rot: v(3.0, 0.0, 52.0),
         chest_rot: v(4.0, 0.0, 0.0),
         head_rot: v(2.0, 0.0, -16.0),
         head_scale: 1.5,
         arm_mul: 1.2,
-        ankle: Sides(on(-13.6, -7.8, 1.3), on(-12.4, -3.8, 1.3)),
+        ankle: Sides(on(-13.0, -7.6, 1.3), on(-11.8, -3.6, 1.3)),
         hand: Sides(NEEDLE, HOLD),
         knee_pole: Sides(v(0.8, -0.7, 0.0), v(0.9, -0.3, 0.0)),
         elbow_pole: Sides(v(0.0, -0.6, -1.0), v(-0.2, 0.2, -1.0)),
