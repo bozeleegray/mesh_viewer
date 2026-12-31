@@ -332,13 +332,13 @@ fn caterpillar(cfg: &Cfg) -> Vec<Op> {
 
 /// Where the gnome stands: in the doorway, facing the front.
 fn doorstep() -> Local {
-    Local::new(v(1.3, -9.8, PH), rot(0.0, 0.0, 0.0), 1.0)
+    Local::new(v(1.4, -9.6, PH), rot(0.0, 0.0, 0.0), 1.0)
 }
 
 /// The middle of the lettuce. It rests against the stalk below the rim of the cap.
 const LETTUCE: V3 = v(7.75, -8.5, 35.0);
 /// Foot and head of the hay fork.
-const FORK: [V3; 2] = [v(3.4, -11.4, PH), v(7.75, -8.95, 32.3)];
+const FORK: [V3; 2] = [v(3.5, -11.2, PH), v(7.75, -8.95, 32.3)];
 
 fn fork(cfg: &Cfg) -> Manifold {
     let [a, b] = FORK;
@@ -399,7 +399,7 @@ fn gnome(cfg: &Cfg) -> Vec<Op> {
     let [a, b] = FORK;
     let along = (b - a).unit();
     let rh = cfg.r_haft(0.5) - 0.06;
-    for (s, z, out, pole) in [(-1.0, 5.9, v(-0.3, -1.0, 0.0), v(-1.0, -0.6, -0.8)), (1.0, 10.3, v(1.0, -0.3, 0.0), v(1.0, 0.3, -0.6))] {
+    for (s, z, out, pole) in [(-1.0, 5.9, v(-0.3, -1.0, 0.0), v(-0.6, 0.2, -1.0)), (1.0, 10.3, v(1.0, -0.3, 0.0), v(1.0, 0.3, -0.6))] {
         let c = a + along * (z / along[2]);
         o.extend(grip(cfg, c, along, out, rh, 0.85, 1.0));
         let shoulder = k.p(1.45 * s, 0.1, 6.3);
