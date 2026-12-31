@@ -496,8 +496,8 @@ fn milkmaid(cfg: &Cfg) -> Vec<Op> {
         }
     }
 
-    // left hand on the front teat, right hand on the rear one
-    for (s, [root, tip], pole) in [(1.0, TEATS[0], k.dir(0.5, 0.0, -1.0)), (-1.0, TEATS[1], k.dir(-0.8, 0.0, -1.0))] {
+    // left hand on the front teat, its elbow tucked in beside the ladder; right hand on the rear one
+    for (s, [root, tip], pole) in [(1.0, TEATS[0], k.dir(-0.2, 0.0, -1.0)), (-1.0, TEATS[1], k.dir(-0.8, 0.0, -1.0))] {
         let (a, b) = (cow.at(V3(root)), cow.at(V3(tip)));
         let (c, axis) = (a.lerp(b, 0.62), (b - a).unit());
         let back = k.dir(0.0, 1.0, 0.0);
