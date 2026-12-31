@@ -135,6 +135,7 @@ ORIGINS = {
     "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
     # Italy
     "Befana": ("italian", "befana"),                     # read online on 2026-12-31
+    "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

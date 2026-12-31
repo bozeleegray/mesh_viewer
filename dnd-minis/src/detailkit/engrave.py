@@ -483,6 +483,7 @@ HP = {
     "barbegazi": "Folklore",
     "nisse": "Folklore",
     "befana": "Folklore",
+    "dahu": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
