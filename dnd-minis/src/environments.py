@@ -241,6 +241,7 @@ ENVIRONMENTS = {
     "dahu": ("assigned", ["grassland", "hills", "mountain"]),
     "dokkaebi": ("assigned", ["forest", "hills", "urban"]),
     "tizzie_whizie": ("assigned", ["forest", "hills", "water"]),
+    "ovinnik": ("assigned", ["grassland", "urban"]),
     "tio_de_nadal": ("assigned", ["forest", "hills", "urban"]),
     "gulon": ("assigned", ["arctic", "forest", "mountain"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),

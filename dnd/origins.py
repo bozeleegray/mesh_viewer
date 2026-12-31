@@ -141,6 +141,8 @@ ORIGINS = {
     "Tió de Nadal": ("catalan", "tio_de_nadal"),         # read about on 2026-12-31
     # Korea
     "Dokkaebi": ("korean", "dokkaebi"),                  # the goblin that grows out of old brooms and household things
+    # Eastern Europe
+    "Ovinnik": ("slavic", "ovinnik"),                    # spirit of the threshing barn; read about on 2026-12-31
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
