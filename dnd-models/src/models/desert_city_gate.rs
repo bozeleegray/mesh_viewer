@@ -1,5 +1,5 @@
 //! Desert Oasis Town (#272): City Gate (#285, `desert_city_gate`, 3x1), built on the shared desert kit
-//! (village/desert_kit.py).
+//! (dnd-models/src/kits/desert.rs).
 //!
 //! A mud-brick gate wall between two battered towers on a 76 x 25.2 mm sand plate. The gate wall is
 //! 16 mm deep and carries a 45-degree corbel out to the full 25.2 mm depth, topped by a walkway deck with

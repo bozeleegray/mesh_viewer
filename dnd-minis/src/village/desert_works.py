@@ -1,7 +1,7 @@
 """Desert Oasis Town (#272): Pottery Workshop (#287, `desert_pottery`, 2x2), Dye Pits (#288,
 `desert_dye_pits`, 3x2) and Camel Stable (#290, `desert_camel_corral`, 3x2).
 
-Built on the shared desert kit (village/desert_kit.py, #466, #480) and the rounded adobe shell of
+Built on the shared desert kit (dnd-models/src/kits/desert.rs, #466, #480) and the rounded adobe shell of
 desert_civic.py: `_adobe` (rounded-corner mud-brick shell with coursing and a floor slab), `_door`
 (pointed arch with a raised frame band), `_roof_lid` (flat walkable roof lid with a parapet, rain
 spouts and the groove for the `rring_lip` locating lip on the wall top) and `_vigas` (palm-trunk beam

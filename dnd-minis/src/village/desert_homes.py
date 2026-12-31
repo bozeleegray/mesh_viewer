@@ -2,7 +2,7 @@
 (#274, `desert_courtyard_house`, 3x3) and Wind-Catcher House (#278, `desert_windcatcher`, 2x2).
 Builders return {piece_name: Manifold} in assembled position and are registered in buildings.BUILDINGS.
 
-Shared desert kit (village/desert_kit.py, #466):
+Shared desert kit (dnd-models/src/kits/desert.rs, #466):
 - Plans are 2D CrossSections (rounded outer walls, rooms, courtyards) extruded to height, so every
   wall corner is the soft rounded adobe corner of the set style.
 - Flat roofs are removable decks that drop inside the parapet and rest on 45-degree ledges round

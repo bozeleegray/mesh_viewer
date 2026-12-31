@@ -1,5 +1,5 @@
 //! Desert Oasis Town (#272): Fortified Tower House (#284, `desert_kasbah_tower`, 2x2), built on the shared
-//! desert kit (village/desert_kit.py, #466).
+//! desert kit (dnd-models/src/kits/desert.rs, #466).
 //!
 //! A tall mud-brick tower house whose walls lean inwards as they rise (34 mm square at the sand, 29.2 mm at
 //! the 74 mm wall top), with an engaged square turret on each corner that tapers faster than the walls and
