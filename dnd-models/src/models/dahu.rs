@@ -31,7 +31,7 @@ const SOLES: [[V3; 2]; 2] = [[v(-4.3, -4.4, 9.8), v(1.0, -4.0, 3.8)], [v(-4.3, 4
 const HEAD: V3 = v(-0.9, -6.6, 25.6);
 const FORWARD: V3 = v(0.70, -0.55, -0.42);
 /// Where the marmot sits, and the middle of the sack on the ground.
-const MARMOT: V3 = v(-7.7, -1.6, 8.0);
+const MARMOT: V3 = v(-8.0, -1.1, 8.0);
 const SACK: V3 = v(7.0, -4.9, 0.0);
 /// The belly of the sack: height of its middle, and its radii.
 const BELLY: (f64, V3) = (3.0, v(3.15, 3.0, 3.5));
