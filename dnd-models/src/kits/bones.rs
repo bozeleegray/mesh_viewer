@@ -1,9 +1,9 @@
 //! Bones, skulls and a sword, from `detailed/undead.py` and `parts.py`.
-use crate::geom::{linspace, rot, v, M3, UP, V3};
+use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::common::Local;
-use crate::kits::place::frame;
+use crate::kits::place::{self, frame, two_bone};
 use crate::rng::Rng;
-use crate::sdf::{add, sub, Cone, Op};
+use crate::sdf::{add, sub, Cone, Ellipsoid, Op, Ring, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
 
@@ -115,4 +115,65 @@ pub fn bezier_tube(p0: V3, p1: V3, p2: V3, r0: f64, r1: f64, n: usize, k: f64) -
     let pts = ts.iter().copied().map(|t| p0 * (1.0 - t).powi(2) + p1 * (2.0 * (1.0 - t) * t) + p2 * (t * t)).collect::<Vec<_>>();
     let rs = ts.iter().copied().map(|t| r0 + (r1 - r0) * t).collect::<Vec<_>>();
     (0..n - 1).map(|i| add(Cone(pts[i], pts[i + 1], rs[i], rs[i + 1]), k)).collect::<Vec<_>>()
+}
+
+// ---------------------------------------------------------------- skeletons in scenes, about 24 mm high
+
+/// Radius of a long bone.
+pub fn bone_r(cfg: &Cfg) -> f64 {
+    cfg.pick(0.5, 0.62)
+}
+
+/// A flat hand at c with its fingers spread toward `dir`; `across` runs from the little finger to the thumb.
+pub fn spread(cfg: &Cfg, o: &mut Vec<Op>, c: V3, dir: V3, across: V3, len: f64) {
+    let across = (across - dir * across.dot(dir)).unit();
+    let r = cfg.r_feature(0.32);
+    o.push(add(Ellipsoid(c + dir * 0.3, v(0.45, 0.85, 0.95), basis(dir, across)), 0.1));
+    for x in cfg.choose(vec![-0.75, -0.25, 0.25, 0.75], vec![-0.7, 0.0, 0.7]) {
+        o.push(add(Cone(c + dir * 0.6 + across * (0.8 * x), c + dir * (0.6 + len) + across * (1.9 * x), r, r), 0.05));
+    }
+    o.push(add(Cone(c + across * 0.5, c + dir * 0.7 + across * 1.8, r, r), 0.05));
+}
+
+/// Hips, spine and ribs of a skeleton: the hips at the origin of t, collarbones at z = 7.2, end of the neck at z = 8.8.
+pub fn torso(cfg: &Cfg, t: &place::Local) -> Vec<Op> {
+    let b = bone_r(cfg);
+    let mut o = vec![
+        add(t.ell([0.0, 0.1, 0.0], [1.6, 0.95, 0.85]), 0.0),
+        add(t.vine(&[[0.0, 0.3, -0.4], [0.0, 0.5, 1.6], [0.0, 1.1, 4.0], [0.0, 1.0, 6.4], [0.0, 0.3, 8.8]], &[0.75; 5]), 0.1),
+        // the dark of the chest that carries the ribs, breastbone, collarbones
+        add(t.ell([0.0, -0.1, 5.1], [1.45, 1.3, 2.1]), 0.1),
+        add(t.cone([0.0, -1.75, 3.9], [0.0, -1.55, 6.8], b, b), 0.1),
+        add(t.cone([-2.4, 0.0, 7.2], [2.4, 0.0, 7.2], b, b), 0.15),
+    ];
+    for (z, r) in [(3.6, 1.55), (4.7, 1.75), (5.8, 1.75), (6.8, 1.5)] {
+        o.push(add(Ring(t.p(0.0, -0.15, z), t.dir(0.0, -0.2, 1.0), r * t.s, cfg.pick(0.32, 0.4)), 0.04));
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(t.ell([1.15 * s, 0.25, 0.55], [0.75, 0.6, 0.95]), 0.15));
+    }
+    o
+}
+
+/// Two bones from `root` to `end`, with knobs at the joints.
+pub fn limb(cfg: &Cfg, o: &mut Vec<Op>, root: V3, end: V3, [l1, l2]: [f64; 2], pole: V3) {
+    let b = bone_r(cfg);
+    let (joint, end) = two_bone(root, end, l1, l2, pole);
+    o.push(add(Sphere(root, 0.8), 0.1));
+    o.push(add(Cone(root, joint, b, b), 0.08));
+    o.push(add(Sphere(joint, 0.75), 0.1));
+    o.push(add(Cone(joint, end, b, b), 0.08));
+    o.push(add(Sphere(end, 0.65), 0.1));
+}
+
+/// A leg from the hip to a foot that points to -Y of k. `sole`: under the ankle; the foot goes 0.45 mm into the stone.
+pub fn leg(cfg: &Cfg, o: &mut Vec<Op>, k: &place::Local, hip: V3, sole: [f64; 3]) {
+    let [x, y, z] = sole;
+    limb(cfg, o, hip, k.p(x, y, z + 0.9), [4.6, 4.6], k.dir(0.0, -0.4, 1.0));
+    o.push(add(k.ell([x, y + 0.2, z + 0.15], [0.6, 0.65, 0.6]), 0.2));
+    o.push(add(k.ell([x, y - 0.8, z + 0.1], [0.72, 1.1, 0.55]), 0.2));
+    let r = cfg.pick(0.32, 0.5);
+    for q in cfg.choose(vec![-0.5, 0.0, 0.5], vec![-0.42, 0.42]) {
+        o.push(add(k.cone([x + 0.8 * q, y - 1.4, z + 0.2], [x + 1.2 * q, y - 2.0, z + 0.1], r, r), 0.05));
+    }
 }

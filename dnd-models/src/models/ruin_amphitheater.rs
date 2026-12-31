@@ -9,8 +9,8 @@
 //! skeleton rests its chin in its hand and turns its thumb down.
 //!
 //! Units mm, Z up, front = -Y.
-use crate::geom::{V3, basis, rot, v};
-use crate::kits::bones::plain_skull;
+use crate::geom::{V3, rot, v};
+use crate::kits::bones::{leg, limb, plain_skull, spread, torso};
 use crate::kits::goblin::{self, Mood};
 use crate::kits::limbs::FlatCone;
 use crate::kits::place::{Local, two_bone};
@@ -24,7 +24,7 @@ use crate::kits::underdark::filled;
 use crate::kits::village::{G, T, bx, cyl, diff, hull, rod, solid, sphere, union};
 use crate::kits::village_arch::column;
 use crate::rng::Rng;
-use crate::sdf::{Cone, Ellipsoid, Field, Op, Ring, Sphere, add, sub};
+use crate::sdf::{Cone, Field, Op, Ring, Sphere, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Plate half side and outer faces of the walls.
@@ -326,11 +326,6 @@ fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
     solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
 }
 
-/// Radius of a long bone.
-fn bone(cfg: &Cfg) -> f64 {
-    cfg.pick(0.5, 0.62)
-}
-
 /// The goblin on a fallen slab in the middle of the stage, facing the tiers (+Y): the skull on its right palm at the height of its
 /// eyes, the other arm flung out, the mouth wide open.
 fn tragedian(cfg: &Cfg) -> Vec<Op> {
@@ -413,60 +408,6 @@ fn arm(cfg: &Cfg, o: &mut Vec<Op>, shoulder: V3, hand: V3, pole: V3) {
     o.push(add(Cone(elbow, wrist, 0.6, cfg.r_haft(0.45)), 0.12));
 }
 
-/// A flat hand at c with its fingers spread toward `dir`; `across` runs from the little finger to the thumb.
-fn spread(cfg: &Cfg, o: &mut Vec<Op>, c: V3, dir: V3, across: V3, len: f64) {
-    let across = (across - dir * across.dot(dir)).unit();
-    let r = cfg.r_feature(0.32);
-    o.push(add(Ellipsoid(c + dir * 0.3, v(0.45, 0.85, 0.95), basis(dir, across)), 0.1));
-    for x in cfg.choose(vec![-0.75, -0.25, 0.25, 0.75], vec![-0.7, 0.0, 0.7]) {
-        o.push(add(Cone(c + dir * 0.6 + across * (0.8 * x), c + dir * (0.6 + len) + across * (1.9 * x), r, r), 0.05));
-    }
-    o.push(add(Cone(c + across * 0.5, c + dir * 0.7 + across * 1.8, r, r), 0.05));
-}
-
-/// Hips, spine and ribs of a skeleton: the hips at the origin of t, collarbones at z = 7.2, end of the neck at z = 8.8.
-fn torso(cfg: &Cfg, t: &Local) -> Vec<Op> {
-    let b = bone(cfg);
-    let mut o = vec![
-        add(t.ell([0.0, 0.1, 0.0], [1.6, 0.95, 0.85]), 0.0),
-        add(t.vine(&[[0.0, 0.3, -0.4], [0.0, 0.5, 1.6], [0.0, 1.1, 4.0], [0.0, 1.0, 6.4], [0.0, 0.3, 8.8]], &[0.75; 5]), 0.1),
-        // the dark of the chest that carries the ribs, breastbone, collarbones
-        add(t.ell([0.0, -0.1, 5.1], [1.45, 1.3, 2.1]), 0.1),
-        add(t.cone([0.0, -1.75, 3.9], [0.0, -1.55, 6.8], b, b), 0.1),
-        add(t.cone([-2.4, 0.0, 7.2], [2.4, 0.0, 7.2], b, b), 0.15),
-    ];
-    for (z, r) in [(3.6, 1.55), (4.7, 1.75), (5.8, 1.75), (6.8, 1.5)] {
-        o.push(add(Ring(t.p(0.0, -0.15, z), t.dir(0.0, -0.2, 1.0), r, cfg.pick(0.32, 0.4)), 0.04));
-    }
-    for s in [-1.0, 1.0] {
-        o.push(add(t.ell([1.15 * s, 0.25, 0.55], [0.75, 0.6, 0.95]), 0.15));
-    }
-    o
-}
-
-/// Two bones from `root` to `end`, with knobs at the joints.
-fn bones(cfg: &Cfg, o: &mut Vec<Op>, root: V3, end: V3, [l1, l2]: [f64; 2], pole: V3) {
-    let b = bone(cfg);
-    let (joint, end) = two_bone(root, end, l1, l2, pole);
-    o.push(add(Sphere(root, 0.8), 0.1));
-    o.push(add(Cone(root, joint, b, b), 0.08));
-    o.push(add(Sphere(joint, 0.75), 0.1));
-    o.push(add(Cone(joint, end, b, b), 0.08));
-    o.push(add(Sphere(end, 0.65), 0.1));
-}
-
-/// A leg from the hip to a foot that points to -Y of k. `sole`: under the ankle; the foot goes 0.45 mm into the stone.
-fn leg(cfg: &Cfg, o: &mut Vec<Op>, k: &Local, hip: V3, sole: [f64; 3]) {
-    let [x, y, z] = sole;
-    bones(cfg, o, hip, k.p(x, y, z + 0.9), [4.6, 4.6], k.dir(0.0, -0.4, 1.0));
-    o.push(add(k.ell([x, y + 0.2, z + 0.15], [0.6, 0.65, 0.6]), 0.2));
-    o.push(add(k.ell([x, y - 0.8, z + 0.1], [0.72, 1.1, 0.55]), 0.2));
-    let r = cfg.pick(0.32, 0.5);
-    for q in cfg.choose(vec![-0.5, 0.0, 0.5], vec![-0.42, 0.42]) {
-        o.push(add(k.cone([x + 0.8 * q, y - 1.4, z + 0.2], [x + 1.2 * q, y - 2.0, z + 0.1], r, r), 0.05));
-    }
-}
-
 /// The owner of the skull, one foot already on the stage: one hand feels the place where his head was, the other one gropes past
 /// the goblin.
 fn owner(cfg: &Cfg) -> Vec<Op> {
@@ -478,10 +419,10 @@ fn owner(cfg: &Cfg) -> Vec<Op> {
     leg(cfg, &mut o, &k, t.p(-0.95, 0.0, -0.2), [-1.5, -12.4, ZF + 0.3]);
     leg(cfg, &mut o, &k, t.p(0.95, 0.0, -0.2), [1.3, -19.9, ZS - 0.1]);
     let far = v(-3.0, -21.2, 17.4);
-    bones(cfg, &mut o, t.p(-2.4, 0.0, 7.2), far, [3.4, 3.2], v(-0.6, 0.0, -1.0));
+    limb(cfg, &mut o, t.p(-2.4, 0.0, 7.2), far, [3.4, 3.2], v(-0.6, 0.0, -1.0));
     spread(cfg, &mut o, far, v(0.0, -1.0, -0.1).unit(), v(1.0, 0.0, 0.2), 1.6);
     let lost = t.p(0.9, 0.0, 11.4);
-    bones(cfg, &mut o, t.p(2.4, 0.0, 7.2), lost, [3.4, 3.2], t.dir(1.0, 0.0, 0.2));
+    limb(cfg, &mut o, t.p(2.4, 0.0, 7.2), lost, [3.4, 3.2], t.dir(1.0, 0.0, 0.2));
     spread(cfg, &mut o, lost, t.dir(-1.0, 0.0, -0.25), t.dir(0.0, -1.0, 0.0), 1.6);
     o
 }
@@ -504,11 +445,11 @@ fn critic(cfg: &Cfg) -> Vec<Op> {
     o.push(add(h.ell([0.0, -1.25, -2.6], [1.05, 1.05, 0.5]), 0.08));
     // chin in hand
     let chin = k.p(0.9, -5.9, 5.3);
-    bones(cfg, &mut o, t.p(2.4, 0.0, 7.2), chin, [3.4, 3.2], k.dir(0.2, 0.5, -1.0));
+    limb(cfg, &mut o, t.p(2.4, 0.0, 7.2), chin, [3.4, 3.2], k.dir(0.2, 0.5, -1.0));
     o.push(add(Sphere(chin, 0.9), 0.1));
     // the verdict
     let fist = [-4.4, -7.6, 6.4];
-    bones(cfg, &mut o, t.p(-2.4, 0.0, 7.2), k.p(fist[0], fist[1], fist[2]), [3.4, 3.2], k.dir(-0.5, 0.2, -1.0));
+    limb(cfg, &mut o, t.p(-2.4, 0.0, 7.2), k.p(fist[0], fist[1], fist[2]), [3.4, 3.2], k.dir(-0.5, 0.2, -1.0));
     o.push(add(k.ell(fist, [0.85, 1.05, 0.95]), 0.1));
     let down = [fist[0], fist[1] - 0.2, fist[2] - 2.5];
     o.push(add(k.cone([fist[0], fist[1] - 0.1, fist[2] - 0.4], down, cfg.r_haft(0.5), cfg.r_haft(0.45)), 0.1));
