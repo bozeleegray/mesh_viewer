@@ -1,15 +1,20 @@
 //! Sacred Sinkhole (#133), 3x3, one piece.
-use crate::geom::{V3, linspace, v};
+//!
+//! Detail pass (#2719): the god of the pool has come up. It is a giant axolotl with an offering bowl for a hat, its cheek on one
+//! hand, and holds out the other one for more. The priest kneels on the landing and holds up one very small fish. Two young ones
+//! look on, one of them from a lily pad.
+use crate::geom::{M3, V3, linspace, rot, v};
 use crate::kits::deepworks::{on_side, side_len};
 use crate::kits::jungle::{
     SIDES, Surface, bloom, bowl, brazier, course_joints, flags, garland, jaguar_mask, jar, leaf, plant, rect_at, root, sag,
     serpent_band, step_fret, sun_disk, tube, vine,
 };
+use crate::kits::folk::{Local, Mouth, face, two_bone};
 use crate::kits::underdark::{PH, filled, inset, lathe, polar, rock, up};
-use crate::kits::village::{G, arange, bx, cyl, diff, hull_points, union};
+use crate::kits::village::{G, arange, bx, cyl, diff, hull_points, solid, union};
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{Func, add};
+use crate::sdf::{Cone, Field, Func, Op, Ring, Sphere, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// water surface
@@ -373,6 +378,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let p = polar(0.0, 0.0, 24.0, a1 + 7.0);
         jar(cfg, p[0], p[1], ZWAT + 1.0, 1.5, 3.8)
     }]);
+    // they draw no random numbers, so everything else stays as it was
+    ov.extend([god(cfg), priest(cfg), young_one(cfg, SWIMMER), young_one(cfg, BASKER)].map(|o| sculpted(cfg, &o)));
+    ov.push(hat(cfg));
     for _ in 0..26 {
         if let Some(h) =
             sf.down(&[polar(0.0, 0.0, rng.uniform(27.5, 34.0), rng.uniform(-125.0, 145.0))], 200.0)[0].filter(|h| h.1[2] > 0.8)
@@ -410,4 +418,196 @@ fn wall(a0: f64, a1: f64, r0: f64, r1: f64, z0: f64, z1: f64, n: i64) -> Manifol
             })
             .collect::<Vec<_>>(),
     )
+}
+
+// ---------------------------------------------------------------- the god of the pool
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The young ones: x, y, height over the water, turn and size. The basker lies on the pad at (-12.4, 3.2), 0.7 mm above the
+/// water.
+const SWIMMER: [f64; 5] = [13.2, -4.2, 0.0, -20.0, 0.42];
+const BASKER: [f64; 5] = [-12.4, 3.6, 0.65, 10.0, 0.4];
+
+/// Frame of the god: z from the water, facing the landing (-Y).
+fn risen() -> Local {
+    Local::new(v(0.0, -4.5, ZWAT), M3::ID, 1.0)
+}
+
+/// Head of an axolotl in the frame k, chin at the origin: broad and flat, a smile it cannot help, three feathery gills on each
+/// side. Lengths in units of k, but no part thinner than the printer allows.
+fn axolotl_head(cfg: &Cfg, k: &Local, feathers: bool) -> Vec<Op> {
+    let thin = |r: f64| r.max(cfg.r_feature(0.36) / k.s);
+    let groove = cfg.pick(0.14, 0.24) / k.s;
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 2.3], [4.2, 3.4, 2.2]), 0.0),
+        add(k.ell([0.0, -1.0, 1.7], [3.6, 3.2, 1.5]), 0.4 * k.s),
+        sub(k.vine(&[[-3.55, -1.6, 2.9], [-2.4, -3.3, 1.95], [0.0, -4.15, 1.75], [2.4, -3.3, 1.95], [3.55, -1.6, 2.9]], &[groove; 5]), 0.03),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.sphere([2.7 * s, -1.9, 3.45], thin(0.62)), 0.05));
+        if !cfg.fdm && feathers {
+            o.push(sub(k.sphere([2.95 * s, -2.42, 3.6], 0.22), 0.03));
+            o.push(sub(k.sphere([0.6 * s, -3.35, 2.75], 0.2), 0.03));
+        }
+        for (root, mid, tip) in [
+            ([3.4, 0.8, 2.0], [5.4, 1.5, 1.9], [7.4, 1.6, 2.9]),
+            ([3.1, 1.0, 3.0], [5.0, 1.7, 4.1], [6.5, 1.7, 5.9]),
+            ([2.4, 1.1, 3.8], [3.6, 1.9, 5.7], [4.4, 1.7, 7.7]),
+        ] {
+            let q = |p: [f64; 3]| [p[0] * s, p[1], p[2]];
+            o.push(add(k.vine(&[q(root), q(mid), q(tip)], &[thin(0.8), thin(0.65), thin(0.5)]), 0.1 * k.s));
+            if !feathers {
+                continue;
+            }
+            // filaments on both sides of the stalk, in the plane of the gills
+            let d = V3(tip) - V3(mid);
+            let side = v(-d[2], 0.0, d[0]).unit();
+            for t in [0.05, 0.4, 0.75] {
+                for u in [-1.0, 1.0] {
+                    let a = V3(mid).lerp(V3(tip), t);
+                    let b = a + side * (1.35 * u) + d.unit() * 0.75;
+                    o.push(add(k.cone(q(a.0), q(b.0), thin(0.42), thin(0.32)), 0.06));
+                }
+            }
+        }
+    }
+    o
+}
+
+/// The god: head, back and tail fin over the water, the left elbow in it and the cheek on the hand, the right hand held out.
+fn god(cfg: &Cfg) -> Vec<Op> {
+    let k = risen();
+    let mut o = axolotl_head(cfg, &Local::new(k.p(0.0, 0.0, 1.5), k.r, 1.0), true);
+    o.extend([
+        add(k.cone([0.0, 0.5, 0.6], [0.0, 6.5, -0.4], 3.2, 2.3), 0.6),
+        add(k.cone([0.0, 6.5, -0.5], [1.2, 10.0, -1.0], 2.2, 1.6), 0.5),
+        // fin along the back, and the tail that comes up again behind
+        add(k.vine(&[[0.0, 2.4, 3.2], [0.0, 4.6, 3.1], [0.0, 7.0, 1.9]], &[0.5, 0.75, 0.6]), 0.25),
+        add(k.ell_r([1.6, 9.8, 0.6], [cfg.pick(0.55, 0.65), 2.2, 2.6], rot(0.0, 0.0, -20.0)), 0.3),
+    ]);
+    // the hand held out: over the water, palm up, one berry in it
+    let (elbow, wrist, palm) = (k.p(-4.2, -4.6, 0.6), k.p(-2.4, -7.2, 1.5), k.p(-1.8, -8.2, 1.6));
+    o.push(add(Cone(k.p(-2.6, -0.4, 0.4), elbow, 1.35, 1.0), 0.3));
+    o.push(add(Cone(elbow, wrist, 0.95, 0.75), 0.2));
+    o.push(add(k.ell([-1.8, -8.2, 1.6], [1.15, 1.15, 0.6]), 0.2));
+    let finger = cfg.pick(0.42, 0.52);
+    for (x, y) in [(-1.7, -0.9), (-0.7, -2.0), (0.6, -2.0), (1.7, -1.0)] {
+        o.push(add(Cone(palm + v(0.45 * x, 0.45 * y, 0.0), palm + v(x, y, 0.35), 0.5, finger), 0.08));
+    }
+    o.push(add(Sphere(palm + v(0.0, 0.0, 1.0), cfg.pick(0.62, 0.7)), 0.03));
+    // the hand under the cheek
+    let (elbow, wrist) = (k.p(5.0, -4.6, 0.3), k.p(2.8, -3.6, 2.5));
+    o.push(add(Cone(k.p(2.6, -0.4, 0.4), elbow, 1.35, 1.0), 0.3));
+    o.push(add(Cone(elbow, wrist, 0.95, 0.8), 0.2));
+    for (x, y, z) in [(2.0, -3.2, 4.0), (2.7, -2.5, 4.4), (3.3, -1.8, 4.4)] {
+        o.push(add(Cone(wrist, k.p(x, y, z), 0.6, finger), 0.08));
+    }
+    o
+}
+
+/// The offering bowl on its head, still full, a little to one side.
+fn hat(cfg: &Cfg) -> Manifold {
+    let k = risen();
+    let p = k.p(0.4, 0.1, 5.75);
+    bowl(cfg, 0.0, 0.0, 0.0, 2.1, 1.7, "fruit").rotate(0.0, 7.0, 0.0).translate(p[0], p[1], p[2])
+}
+
+/// One of the young, only head and back.
+fn young_one(cfg: &Cfg, [x, y, z, turn, s]: [f64; 5]) -> Vec<Op> {
+    let k = Local::new(v(x, y, ZWAT + z - 0.35), rot(0.0, 0.0, turn), s);
+    let mut o = axolotl_head(cfg, &k, false);
+    o.push(add(k.cone([0.0, 1.0, 1.2], [0.6, 7.5, 0.6], 2.6, 1.3), 0.2));
+    o
+}
+
+/// The priest on his knees at the edge of the landing, facing the god (+Y): a crown of feathers, both arms up, and the fish.
+fn priest(cfg: &Cfg) -> Vec<Op> {
+    // x to his left, which is -X; z from the landing
+    let k = Local::new(v(-0.6, -20.4, ZWAT + 1.0), rot(0.0, 0.0, 180.0), 1.0);
+    let thin = cfg.r_feature(0.34);
+    let mut o = vec![
+        // hips, back and chest, a cloth round the hips
+        add(k.ell([0.0, 1.0, 2.3], [1.7, 1.5, 1.2]), 0.0),
+        add(k.cone([0.0, 0.8, 2.6], [0.0, 0.0, 6.0], 1.4, 1.4), 0.3),
+        add(k.ell([0.0, 0.0, 6.3], [1.9, 1.35, 1.6]), 0.3),
+        add(Ring(k.p(0.0, 0.7, 3.4), k.dir(0.0, -0.2, 1.0), 1.4, cfg.pick(0.42, 0.52)), 0.05),
+        add(k.cone([0.0, -0.1, 7.3], [0.0, -0.3, 8.9], 0.8, 0.75), 0.2),
+        // broad collar
+        add(Ring(k.p(0.0, -0.1, 7.5), k.dir(0.0, -0.25, 1.0), 1.25, cfg.pick(0.42, 0.52)), 0.08),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.85 * s, 1.0, 2.0], [0.95 * s, -1.4, 0.7], 1.1, 0.85), 0.2));
+        o.push(add(k.cone([0.95 * s, -1.4, 0.55], [0.95 * s, 1.7, 0.4], 0.8, 0.6), 0.1));
+        let (shoulder, hand) = (k.p(1.8 * s, 0.0, 6.9), k.p(0.75 * s, -3.0, 10.9));
+        let (elbow, wrist) = two_bone(shoulder, hand, 2.8, 2.7, k.dir(s, -0.6, -0.6));
+        o.push(add(Sphere(shoulder, 0.9), 0.2));
+        o.push(add(Cone(shoulder, elbow, 0.85, 0.68), 0.12));
+        o.push(add(Cone(elbow, wrist, 0.68, 0.55), 0.1));
+        o.push(add(Sphere(hand, 0.72), 0.1));
+    }
+    // the fish across both hands
+    o.push(add(k.ell([0.0, -3.0, 11.7], [1.6, 0.6, 0.7]), 0.05));
+    for z in [-0.7, 0.7] {
+        o.push(add(k.cone([1.3, -3.0, 11.7], [2.4, -3.0, 11.7 + z], 0.4, thin), 0.05));
+    }
+    // head raised to the god
+    let h = Local::new(k.p(0.0, -0.4, 10.4), k.r * rot(-16.0, 0.0, 0.0), 0.8);
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, 0.18), (0.4, 0.5), 0.0));
+    o.push(add(h.ell([0.0, 0.5, 0.4], [2.0, 1.9, 2.1]), 0.05)); // hair
+    o.push(add(Ring(h.p(0.0, 0.2, 1.2), h.dir(0.0, -0.15, 1.0), 1.95, cfg.pick(0.5, 0.6)), 0.05));
+    for a in cfg.choose(vec![-64.0_f64, -32.0, 0.0, 32.0, 64.0], vec![-60.0, -20.0, 20.0, 60.0]) {
+        let (n, c) = a.to_radians().sin_cos();
+        let (root, eye) = ([1.2 * n, 0.9, 1.4 + 0.9 * c], [3.9 * n, 1.5, 1.4 + 4.0 * c]);
+        o.push(add(h.cone(root, eye, 0.6, 0.8), 0.06));
+        o.push(add(h.sphere(eye, 0.95), 0.05));
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Each guest is one body on its place, the bowl sits on the head of the god, and nobody touches anybody else.
+    #[test]
+    fn the_god_has_risen() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let landing = ZWAT + 1.0;
+            let parts = [
+                ("god", god(cfg), ZWAT),
+                ("priest", priest(cfg), landing),
+                ("swimmer", young_one(cfg, SWIMMER), ZWAT),
+                ("basker", young_one(cfg, BASKER), ZWAT + 0.7),
+            ]
+            .map(|(name, o, ground)| (name, sculpted(cfg, &o), ground));
+            for (i, (name, m, ground)) in parts.iter().enumerate() {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(m);
+                assert!(b[2] < ground - 0.1 && b[2] > 0.0 - 1.0 && b[5] < ZRIM, "{name} {b:?}, fdm {fdm}");
+                for (other, n, _) in &parts[i + 1..] {
+                    assert!((m ^ n).is_empty(), "{name} and {other}, fdm {fdm}");
+                }
+            }
+            let [god, priest, swimmer, basker] = parts.map(|p| p.1);
+            assert!(!(&god ^ &hat(cfg)).is_empty(), "bowl, fdm {fdm}");
+            // the god has the water to itself: clear of the lily pads and of the landing (18 mm from the middle)
+            for [x, y, r] in [[7.5, 6.0, 2.6], [12.0, 1.4, 2.1], [2.4, 10.4, 2.2], [9.6, -9.4, 2.4], [-9.0, 8.0, 2.3]] {
+                let pad = cyl(x, y, ZWAT, r, 2.5, 28);
+                for m in [&god, &swimmer, &basker] {
+                    assert!((m ^ &pad).is_empty(), "pad at {x}, {y}, fdm {fdm}");
+                }
+            }
+            let shore = &cyl(0.0, 0.0, ZWAT, 40.0, 18.0, 64) - &cyl(0.0, 0.0, 0.0, 17.9, 40.0, 64);
+            for m in [&god, &swimmer, &basker] {
+                assert!((m ^ &shore).is_empty(), "shore, fdm {fdm}");
+            }
+            let edge = wall(-22.2, 4.0, 18.0, 28.6, 1.0, landing, 4);
+            assert!(!(&priest ^ &edge).is_empty(), "landing, fdm {fdm}");
+        }
+    }
 }

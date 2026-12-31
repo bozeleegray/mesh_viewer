@@ -6,7 +6,8 @@ tent, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
                       earth with hoof prints, a lead rope with a halter ring and a hanging board with
                       a horse relief each, divided by bail poles on stakes; behind the line a hay
                       heap at each standing, two big hay heaps, a log water trough with a bucket and
-                      a saddle rack with three saddles. One piece.
+                      a saddle rack with three saddles. A boy brushes his hobby horse, which he has tied to
+                      the line, a foal sniffs at it, and his sister sits on a saddled ram. One piece.
   steppe_corral       Horse Corral (#175, 3x3): a round pole fence (13 posts, three lashed rails) with
                       a full-height gate swung open on rope hinges between two taller gate posts
                       that carry horsehair tassels; inside, trampled earth sunk into the grass with a
