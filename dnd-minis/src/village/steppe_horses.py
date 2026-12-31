@@ -13,7 +13,9 @@ tent, built on the set kit (dnd-models/src/kits/steppe_camp.rs).
                       that carry horsehair tassels; inside, trampled earth sunk into the grass with a
                       deeper worn track, hoof prints and clods, and a snubbing post with a rope wound
                       round it; outside, a tack rail with a saddle, a bridle and a blanket, and two
-                      lasso poles leaning on it. One piece.
+                      lasso poles leaning on it. The horse breaker has fled to the top of the snubbing
+                      post from a foal, which licks his boot; a magpie sits on his hat on a fence post.
+                      One piece.
   steppe_saddler      Saddler's Tent (#176, 2x2): an open-sided round tent (six painted posts, a felt
                       valance with a rope band, the felt walls rolled up and tied under it); inside,
                       a saddle on a forming stand, a stitching bench with a clamp holding leather and
@@ -31,6 +33,7 @@ def horse_lines():
 
 
 def corral():
+    """Horse Corral (3x3): the horse breaker has fled up the snubbing post from a foal. One piece."""
     return rustmodel.pieces("steppe_corral")
 
 
