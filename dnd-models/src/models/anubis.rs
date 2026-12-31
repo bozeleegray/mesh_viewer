@@ -6,8 +6,8 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, UP, V3, basis, interp, linspace, modulo, rot, v};
 use crate::kits::human::{Pchip, bare_foot_ops};
 use crate::kits::limbs::limb;
-use crate::kits::monster::human::fist_ops;
 use crate::kits::nile::jar;
+use crate::kits::pose::fist;
 use crate::kits::prims::Stretched;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
@@ -393,9 +393,9 @@ fn adze(cfg: &Cfg, f: &mut Field, hr: V3, tip: V3) {
         // lashing
         f.add(Ring(e - d * 0.25 + b * t, b, 0.56, 0.17), 0.03);
     }
-    for ops in fist_ops(cfg, hr, -d, v(0.1, 0.45, 1.0), 0.95, rh) {
-        f.apply_each(&ops);
-    }
+    let (body, detail) = fist(cfg, hr, -d, v(0.1, 0.45, 1.0), 0.95);
+    f.apply_each(&body);
+    f.apply_each(&detail);
 }
 
 // ------------------------------------------------------------------ the bier and the mummy
@@ -548,9 +548,9 @@ fn free_arm(cfg: &Cfg, f: &mut Field, grip: V3, ax: V3) {
             f.add(Ring(a + (b - a) * t, (u + v(0.0, 0.28 * (-1.0_f64).powi(i), 0.12)).unit(), q - 0.12 * t - 0.12, 0.23), 0.05);
         }
     }
-    for ops in fist_ops(cfg, grip, ax, back, 0.9, 0.66) {
-        f.apply_each(&ops);
-    }
+    let (body, detail) = fist(cfg, grip, ax, back, 0.9);
+    f.apply_each(&body);
+    f.apply_each(&detail);
     // torn ends: one hanging from the elbow over the rail, one across the edge of the mattress
     let t = cfg.pick(0.31, 0.5);
     let end = [

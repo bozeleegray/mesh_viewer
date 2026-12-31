@@ -7,7 +7,7 @@ use crate::kits::fur::{Cap, FurRegion, fur_pass};
 use crate::kits::limbs::FlatCone;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Blade, Diff};
-use crate::kits::{bandit, biped, human, monster, pose};
+use crate::kits::{arms, bandit, biped, human, pose};
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, add, sub};
 use crate::{Built, Cfg, Result, figure};
 use std::f64::consts::PI;
@@ -215,7 +215,7 @@ fn scimitar(cfg: &Cfg, f: &mut Field, c: V3, d: V3, blade_len: f64) -> V3 {
 /// Reversed parrying dagger with a wide guard and a side ring; returns ops.
 fn main_gauche(cfg: &Cfg, c: V3, ax: V3, flat: V3) -> Vec<Op> {
     let ax = ax.unit();
-    let mut ops = monster::human::dagger_ops(cfg, c, ax, flat, 3.5, 1.0, false);
+    let mut ops = arms::dagger_ops(cfg, c, ax, flat, 3.5, 1.0, false);
     let nn = (flat - ax * flat.dot(ax)).unit();
     let wd = nn.cross(ax);
     let g0 = c + ax * 1.0;

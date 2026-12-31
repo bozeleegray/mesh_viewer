@@ -176,10 +176,9 @@ impl Hero {
         self.race.flags.contains(&flag) || self.class.flags.contains(&flag)
     }
 
-    /// Hand round a haft of radius rh. Returns (body ops, detail ops).
-    pub fn fist(&self, cfg: &Cfg, c: V3, axis: V3, back: V3, rh: f64) -> (Vec<Op>, Vec<Op>) {
-        let [body, detail] = crate::kits::monster::human::fist_ops(cfg, c, axis, back, self.s * 1.05 * self.body.hand_mul, rh);
-        (body, detail)
+    /// Hand round a haft. Returns (body ops, detail ops).
+    pub fn fist(&self, cfg: &Cfg, c: V3, axis: V3, back: V3) -> (Vec<Op>, Vec<Op>) {
+        crate::kits::pose::fist(cfg, c, axis, back, self.s * 1.05 * self.body.hand_mul)
     }
 }
 

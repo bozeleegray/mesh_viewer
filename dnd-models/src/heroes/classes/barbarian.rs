@@ -359,7 +359,6 @@ impl ClassKit for Kit {
     fn hands(&mut self, cfg: &Cfg, f: &mut Field, hero: &Hero) -> Result<()> {
         let j = hero.j;
         let d = self.dir;
-        let rh = cfg.r_haft(0.55);
         if self.ax >= 0.99 {
             half_orc_barbarian::double_greataxe(cfg, f, self.b, self.t, v(0.0, -1.0, 0.0), hero.seed + 50);
         } else {
@@ -368,7 +367,7 @@ impl ClassKit for Kit {
         for sx in [1.0, -1.0] {
             let hc = j.hand[sx];
             let out = (v(sx * 0.35, -1.0, 0.25) - d * v(sx * 0.35, -1.0, 0.25).dot(d)).unit();
-            let (fb, fd) = hero.fist(cfg, hc, d, out, rh);
+            let (fb, fd) = hero.fist(cfg, hc, d, out);
             f.apply_each(&fb);
             f.apply_each(&fd);
             (hero.race.hand_detail)(cfg, f, hero, hc, d, out)?;

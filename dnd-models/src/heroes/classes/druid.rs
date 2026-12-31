@@ -336,7 +336,7 @@ impl ClassKit for Kit {
             f.add(long_ell(shaft[i] + dd * 1.2, dd, UP, 0.8, 0.4, leaf_t), 0.08);
         }
         let back = v(-0.8, 0.45, 0.2);
-        let (fb, fd) = hero.fist(cfg, rh, sd, back, (r_foot + r_top) / 2.0);
+        let (fb, fd) = hero.fist(cfg, rh, sd, back);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, rh, sd, back)?;

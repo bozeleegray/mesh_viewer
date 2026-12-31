@@ -29,6 +29,7 @@ checks as in `build_detail.py` and the other build programs. Its options are at 
 | `src/label.rs` | the text under a base, the key under a building (`detailkit/engrave.py`, `village/vkit_terrain.py`); the HP table is read from `engrave.py` when the program is compiled |
 | `src/check.rs` | checks before printing, welding of contacts (`detailkit/validate.py`, `village/vkit.py`, `build_village.py`) |
 | `src/finish.rs` | `export`: from a model to its STL files. Lists the buildings that Python gives a fixed key place, `loose` or `on_pins` |
+| `src/maps/` | battle maps (#2380), begun: `pdf.rs` writes a PDF with layers and has the drawing commands that `dnd-maps/src` uses of ReportLab (`Canvas`), `layers.rs` is the table of layers. No map uses them yet |
 | `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
 
 ## Add a model

@@ -78,26 +78,6 @@ pub fn glade_plate(cfg: &Cfg, rng: &mut Rng, keep_out: &[[f64; 3]]) -> Manifold 
     moss_plate(cfg, HP, HP, rng, keep_out, &[], 34.0, 22.0, [300.0, 300.0], 2.2, 1.8, [1.7, 0.85])
 }
 
-/// Small mushroom standing at z: stalk radius rs, cap radius rc whose underside rises at 45 degrees
-/// from the stalk to the rim (prints without supports), domed on top.
-pub fn small_toadstool(cfg: &Cfg, x: f64, y: f64, z: f64, h: f64, rc: f64) -> Manifold {
-    let rs = cfg.r_haft((rc * 0.35).max(0.5));
-    let rc = rc.max(rs + 0.6);
-    let rim = h + (rc - rs);
-    let prof = vec![
-        [0.0, -0.3],
-        [rs * 1.15, -0.3],
-        [rs, h * 0.5],
-        [rs, h],
-        [rc, rim],
-        [rc, rim + 0.5],
-        [rc * 0.8, rim + rc * 0.45],
-        [rc * 0.4, rim + rc * 0.68],
-        [0.0, rim + rc * 0.72],
-    ];
-    revolve(&section(&prof), cfg.seg(24)).translate(x, y, z)
-}
-
 /// Moss plate of half-sizes hx, hy (vkit_terrain.moss_plate), kept off the discs and boxes given.
 pub fn crafts_plate(
     cfg: &Cfg,
@@ -469,3 +449,5 @@ pub fn tree_lantern(cfg: &Cfg, x: f64, y: f64, z_hook: f64) -> Manifold {
         cone(x, y, z_hook - 6.0 - lr + 0.45, 0.45, lr, lr - 0.45 + 0.01, s),
     ])
 }
+
+pub use self::toadstool as small_toadstool;

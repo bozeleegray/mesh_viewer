@@ -129,17 +129,27 @@ impl Prim for Disc {
     }
 }
 
-/// Parts blended into one primitive with radius k (`Union` of `human.py`).
+/// Box round the parts of a union, `margin` wider on every side.
+pub fn union_box(parts: &[Box<dyn Prim>], margin: f64) -> (V3, V3) {
+    let (lo, hi) = parts.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
+    (lo - V3::splat(margin), hi + V3::splat(margin))
+}
+
+/// Distance to the parts blended with radius k.
+pub fn union_at(parts: &[Box<dyn Prim>], k: f64, p: V3) -> f64 {
+    parts.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, k)).expect("no parts")
+}
+
+/// Parts blended into one primitive with radius k (`Union` of `human.py`). `folk::Union` has a closer box: the box sets the
+/// grid of a field made from the parts, so a figure keeps the one it was made with.
 pub struct Union(pub Vec<Box<dyn Prim>>, pub f64);
 
 impl Prim for Union {
     fn bbox(&self) -> (V3, V3) {
-        let m = V3::splat(1.5 * self.1);
-        let (lo, hi) = self.0.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
-        (lo - m, hi + m)
+        union_box(&self.0, 1.5 * self.1)
     }
     fn at(&self, p: V3) -> f64 {
-        self.0.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, self.1)).expect("no parts")
+        union_at(&self.0, self.1, p)
     }
 }
 

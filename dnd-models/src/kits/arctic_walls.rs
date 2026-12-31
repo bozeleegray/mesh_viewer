@@ -1,5 +1,6 @@
 use crate::geom::v;
 use crate::kits::arctic_village::{icicle, snow_cap};
+pub use crate::kits::arctic_village::drift;
 use crate::kits::desert::xprism;
 use crate::kits::village::{arange, at, bx, cone, cyl, cyl_x, cyl_y, diff, hull, minmax, revolve, rod, section, sphere, union};
 use crate::kits::village_terrain::{SNOW, snow_plate};
@@ -39,12 +40,6 @@ pub const AW: f64 = 18.0;
 pub const AZ: f64 = SNOW + 30.0;
 /// passage head springing (45-degree corbelled head above)
 pub const CH: f64 = SNOW + 30.0;
-
-/// Elongated snow drift (flattened half-ellipsoid) lying at z, long axis at yaw degrees.
-pub fn drift(cfg: &Cfg, x: f64, y: f64, z: f64, a: f64, b: f64, h: f64, yaw: f64) -> Manifold {
-    let e = sphere(1.0, cfg.seg(24)).scale(a, b, h).rotate(0.0, 0.0, yaw).translate(x, y, z);
-    &e ^ &bx(x - a - b - 1.0, x + a + b + 1.0, y - a - b - 1.0, y + a + b + 1.0, z - 0.1, z + h + 1.0)
-}
 
 /// Horizontal round-log courses along X on the wall face at y_face (sgn = outward direction): log
 /// axes 0.4 mm inside the face, so each log stands LR - 0.4 proud.

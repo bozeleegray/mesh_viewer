@@ -5,7 +5,10 @@
 use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::fur::catmull;
-use crate::kits::monster::{bugbear, canine, human, lion, wolf};
+use crate::kits::monster::{bugbear, lion, wolf};
+use crate::kits::parts::paw_frame;
+use crate::kits::pose::{self, Pose, Sides};
+use crate::kits::prims::Blade;
 use crate::kits::parts;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -91,36 +94,36 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(Cone(tpts[i], tpts[i + 1], cfg.r_haft(tr(tu[i])), cfg.r_haft(tr(tu[i + 1]))), if i != 0 { 0.15 } else { 0.6 }));
     }
     // ---- the woman's upper body rising from the lion's shoulders
-    let pose = human::Pose {
+    let pose = Pose {
         scale: 0.62,
         pelvis: v(0.0, -3.6, g + 10.9),
-        pelvis_rot: [-6.0, 0.0, 0.0],
-        chest_rot: [-4.0, 0.0, 12.0],
-        head_rot: [4.0, 0.0, -14.0],
+        pelvis_rot: v(-6.0, 0.0, 0.0),
+        chest_rot: v(-4.0, 0.0, 12.0),
+        head_rot: v(4.0, 0.0, -14.0),
         span_mul: 0.88,
         head_scale: 1.05,
         torso_mul: 1.18,
-        ankle: [v(-1.0, -3.6, g + 5.0), v(1.0, -3.6, g + 5.0)],
-        hand: [v(-3.0, -5.4, g + 18.4), v(2.4, -8.0, g + 14.4)],
-        elbow_pole: [v(-1.0, 0.3, -0.5), v(0.8, 0.0, -1.0)],
+        ankle: Sides(v(-1.0, -3.6, g + 5.0), v(1.0, -3.6, g + 5.0)),
+        hand: Sides(v(-3.0, -5.4, g + 18.4), v(2.4, -8.0, g + 14.4)),
+        elbow_pole: Sides(v(-1.0, 0.3, -0.5), v(0.8, 0.0, -1.0)),
         ..Default::default()
     };
-    let jj = human::solve_pose(&pose);
+    let jj = pose.solve();
     let s = jj.s;
     let (rc, rp) = (jj.rc, jj.rp);
-    ops.extend(human::torso_ops(&jj, -0.6, 0.9));
+    ops.extend(pose::torso(&jj, -0.6, 0.9));
     ops.push(add(Ellipsoid(jj.pelvis + v(0.0, 0.3, -0.9), v(2.4, 2.4, 2.2) * s, rp), 0.9)); // hips into the shoulders
     ops.push(add(Ellipsoid(jj.pelvis + v(0.0, 0.6, -2.0), v(2.0, 2.2, 1.6), M3::ID), 1.0)); // a broad blend down into the lion's chest
     for sx in [-1.0, 1.0] {
-        ops.extend(human::arm_ops(&jj, sx, 0.82, true));
+        ops.extend(pose::arm(&jj, sx, 0.82, true));
     }
-    let (hb, hd) = human::head_ops(cfg, &jj, false, false, 0.86, false);
+    let (hb, hd) = pose::head(cfg, &jj, false, false, 0.86, false);
     let pt = |q: V3| jj.head + jj.rh * (q * jj.hs);
     ops.extend(hb);
     det.extend(hd);
-    let hc = jj.hand[0];
+    let hc = jj.hand[-1.0];
     let dax = v(0.2, -0.5, 1.0).unit();
-    let [fb, fd] = human::fist_ops(cfg, hc, dax, v(-1.0, 0.2, 0.0).unit(), s, 0.45 * s);
+    let (fb, fd) = pose::fist(cfg, hc, dax, v(-1.0, 0.2, 0.0).unit(), s);
     ops.extend(fb);
     det.extend(fd);
     // a curved dagger: wrapped grip, swept guard, a curving blade and a disc pommel
@@ -131,12 +134,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let bl = 3.4;
     let bpts = vec![g0 + dax * 0.05, g0 + dax * bl * 0.4 + wd * 0.18, g0 + dax * bl * 0.78 + wd * 0.5, g0 + dax * bl + wd * 0.95];
     ops.push(add(Cone(hc - dax * 0.6, g0, cfg.r_haft(0.28), cfg.r_haft(0.3)), 0.0));
-    ops.push(add(human::Blade::new(&bpts, &[0.42, 0.4, 0.3, 0.0], cfg.pick(0.5, 0.8), flat, None), 0.05));
+    ops.push(add(Blade::new(&bpts, &[0.42, 0.4, 0.3, 0.0], cfg.pick(0.5, 0.8), flat), 0.05));
     ops.push(add(Cone(g0 - wd * 0.75 + dax * 0.15, g0 + wd * 0.75 - dax * 0.1, cfg.r_feature(0.24), cfg.r_feature(0.24)), 0.06)); // swept guard
     ops.push(add(Ellipsoid(hc - dax * 0.75, v(0.45, 0.45, 0.22), frame_z_(dax)), 0.06)); // disc pommel
 
     // the beckoning left hand: palm up, index finger crooked toward her, the rest curled
-    let lh = jj.hand[1];
+    let lh = jj.hand[1.0];
     let fwd = v(0.1, -0.7, 0.5).unit();
     let up = (v(0.0, 0.3, 1.0) - fwd * v(0.0, 0.3, 1.0).dot(fwd)).unit();
     let sd = up.cross(fwd);
@@ -193,7 +196,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // ---- claws unsheathed on the raised forepaw
     let foot = ss.lf[3];
     let cpaw = foot + v(0.0, 0.45, -0.35);
-    let mp = canine::paw_frame(v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34));
+    let mp = paw_frame(v(0.0, 0.34, -0.94), v(0.0, -0.94, -0.34));
     let pp_ = |q: V3| cpaw + mp * q * 1.15;
     for (x, y) in [-0.47, -0.16, 0.16, 0.47].into_iter().zip([0.6, 0.9, 0.9, 0.6]) {
         let (a0, a1, a2) = (pp_(v(x, y + 0.25, 0.4)), pp_(v(x * 1.05, y + 0.65, 0.3)), pp_(v(x * 1.08, y + 0.9, -0.05)));
@@ -240,7 +243,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.add(Cone(pc(v(-2.6, -1.8, 2.0)), pc(v(2.4, -2.1, -1.8)), 0.5, 0.45), 0.25); // draped sash
     f.add(Ellipsoid(pc(v(0.0, -0.5, 0.3)), v(2.6, 1.95, 1.6) * s, rc), 0.4); // bust wrap
     for sx in [-1.0, 1.0] {
-        let (el, sh) = (jj.elbow[usize::from(sx > 0.0)], jj.sh[usize::from(sx > 0.0)]);
+        let (el, sh) = (jj.elbow[sx], jj.sh[sx]);
         f.add(Ring(sh + (el - sh) * 0.6, (el - sh).unit(), 0.55 * s + 0.15, cfg.r_feature(0.27)), 0.05);
     }
     let circ = (0..20)

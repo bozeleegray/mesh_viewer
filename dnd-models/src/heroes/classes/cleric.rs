@@ -192,7 +192,7 @@ impl ClassKit for Kit {
         }
         f.add(Cone(top + up * 2.4 * ms, top + up * 3.1 * ms, 0.42 * ms, cfg.r_feature(0.18)), 0.06);
         let back_r = v(-0.75, 0.0, -0.3);
-        let (fb, fd) = hero.fist(cfg, rh, up, back_r, rhh);
+        let (fb, fd) = hero.fist(cfg, rh, up, back_r);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, rh, up, back_r)?;
@@ -204,7 +204,7 @@ impl ClassKit for Kit {
         let sc_c = wear::keep_on_base(hero, sc_c, 4.6 * size, 0.35);
         heater_shield_sun(cfg, f, sc_c, sh_n, v(0.0, 0.0, 1.0), size);
         let back_l = sh_n.cross(v(0.0, 0.0, 1.0)).unit() * -1.0;
-        let (fb, fd) = hero.fist(cfg, lh, v(0.05, 0.1, 1.0), back_l, 0.4);
+        let (fb, fd) = hero.fist(cfg, lh, v(0.05, 0.1, 1.0), back_l);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, lh, v(0.05, 0.1, 1.0), back_l)?;

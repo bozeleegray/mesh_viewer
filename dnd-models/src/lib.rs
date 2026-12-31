@@ -15,6 +15,7 @@ pub mod geom;
 pub mod heroes;
 pub mod kits;
 pub mod label;
+pub mod maps;
 pub mod mesh;
 pub mod noise;
 pub mod rng;

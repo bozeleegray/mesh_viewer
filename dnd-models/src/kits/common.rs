@@ -2,6 +2,7 @@
 //! first used them: `_FlatEllipse` (`faerie_dragon.py`), `tube_chunks` (`undead.py`), `Blade` (`human.py`), `Local` (`sdf.py`).
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, basis, v};
+pub use crate::kits::prims::Blade;
 use crate::noise::Noise3;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Sphere, Tube, add, sub};
 use crate::{Cfg, Manifold, Result};
@@ -108,41 +109,6 @@ pub fn tube_chunks(pts: &[V3], rs: &[f64], n: usize, exact: bool) -> Vec<Tube> {
             Tube::new(&pts[i..=j], &rs[i..=j], exact)
         })
         .collect()
-}
-
-/// Flat blade along the line pts in the plane with normal n: half width hw[i] at pts[i], thickness t, rounded edges.
-pub struct Blade {
-    pts: Vec<V3>,
-    hw: Vec<f64>,
-    t: f64,
-    n: V3,
-    round: f64,
-}
-
-impl Blade {
-    pub fn new(pts: &[V3], hw: &[f64], t: f64, n: V3) -> Blade {
-        let round = 0.8 * (0.5 * t).min(0.25);
-        Blade { pts: pts.to_vec(), hw: hw.iter().map(|w| w.max(round + 0.02)).collect(), t, n: n.unit(), round }
-    }
-}
-
-impl Prim for Blade {
-    fn bbox(&self) -> (V3, V3) {
-        let m = V3::splat(self.hw.iter().fold(self.t, |a, b| a.max(*b)) + 0.05);
-        let (lo, hi) = self.pts.iter().fold((self.pts[0], self.pts[0]), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
-        (lo - m, hi + m)
-    }
-    fn at(&self, p: V3) -> f64 {
-        let flat = |q: V3| q - self.n * q.dot(self.n);
-        let thick = (p - self.pts[0]).dot(self.n).abs() - (0.5 * self.t - self.round);
-        let wide = (1..self.pts.len()).fold(1.0e3f64, |d, i| {
-            let (a, ab) = (self.pts[i - 1], flat(self.pts[i] - self.pts[i - 1]));
-            let u = ((p - a).dot(ab) / (ab.dot(ab) + 1e-12)).clamp(0.0, 1.0);
-            let w = self.hw[i - 1] + (self.hw[i] - self.hw[i - 1]) * u - self.round;
-            d.min(flat(p - a - ab * u).len() - w)
-        });
-        wide.max(0.0).hypot(thick.max(0.0)) + wide.max(thick).min(0.0) - self.round
-    }
 }
 
 /// Mushroom of size s standing on base (`mushroom_ops` in `folk.py`): a stem with a skirt ring, a domed cap with gills.

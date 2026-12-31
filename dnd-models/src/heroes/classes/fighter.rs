@@ -152,10 +152,10 @@ impl ClassKit for Kit {
         let (rh, lh) = (j.hand[-1.0], j.hand[1.0]);
         let sax = self.sax;
         let back_r = v(-0.75, 0.0, -0.3);
-        let (fb_r, fd_r) = hero.fist(cfg, rh, sax, back_r, cfg.r_haft(0.45));
+        let (fb_r, fd_r) = hero.fist(cfg, rh, sax, back_r);
         let sh_n = v(0.35, -1.0, 0.08).unit();
         let back_l = sh_n.cross(v(0.0, 0.0, 1.0)).unit() * -1.0;
-        let (fb_l, fd_l) = hero.fist(cfg, lh, v(0.05, 0.1, 1.0), back_l, 0.4);
+        let (fb_l, fd_l) = hero.fist(cfg, lh, v(0.05, 0.1, 1.0), back_l);
         arms::longsword(cfg, f, self.tip, -sax, v(0.3, -1.0, 0.0), self.blade, GRIP, None, None);
         f.apply_each(&fb_r);
         f.apply_each(&fd_r);

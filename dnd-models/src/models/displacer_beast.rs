@@ -348,7 +348,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut det = Vec::new();
     for (c, front, sx, s) in &paws {
-        let [b, d] = canine::paw_ops(cfg, *c, v(0.0, -1.0, 0.0), v(0.0, 0.0, 1.0), *s, *front, *sx, false, 1.0);
+        let (b, d) = canine::paw_ops(cfg, *c, v(0.0, -1.0, 0.0), v(0.0, 0.0, 1.0), *s, *front, *sx, false, 1.0);
         ops.extend(b);
         det.extend(d);
     }
