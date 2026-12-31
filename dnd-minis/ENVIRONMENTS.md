@@ -772,6 +772,7 @@ Figures tagged `any` are listed once, at the end.
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Pixie | `pixie` | monster | T | assigned |
 | Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
@@ -994,6 +995,7 @@ Figures tagged `any` are listed once, at the end.
 | Panotti | `panotti` | monster | M | assigned |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Pony | `pony` | monster | M | assigned |
 | Puca | `puca` | monster | L | repo |
@@ -2001,6 +2003,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -2733,6 +2736,7 @@ Figures tagged `any` are listed once, at the end.
 | Octopus | `octopus` | monster | S | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
+| Peluda | `peluda` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |

@@ -126,6 +126,8 @@ ORIGINS = {
     "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
     "Questing Beast": ("britannic", "questing_beast"),  # Malory, after the French romances
     "bl.uk, Knight v Snail": ("britannic", "giant_snail"), # margins of the Gorleston Psalter and other manuscripts, read about on 2026-12-30
+    # France
+    "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

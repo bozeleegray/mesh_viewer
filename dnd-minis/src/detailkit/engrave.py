@@ -475,6 +475,7 @@ HP = {
     "giant_snail": "Myth",
     "questing_beast": "Myth",
     "aspidochelone": "Myth",
+    "peluda": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",

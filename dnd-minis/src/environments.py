@@ -232,6 +232,7 @@ ENVIRONMENTS = {
     "giant_snail": ("assigned", ["forest", "grassland", "swamp"]),
     "questing_beast": ("assigned", ["forest", "grassland", "hills"]),
     "aspidochelone": ("assigned", ["water", "coast"]),
+    "peluda": ("assigned", ["forest", "grassland", "swamp", "water"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
     "rat": ("assigned", ["ruins", "sewer", "swamp", "urban"]),
