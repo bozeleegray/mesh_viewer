@@ -10,7 +10,8 @@
 //! Units mm, Z up, front = -Y. One piece.
 use crate::geom::{M3, V3, interp, rot, v};
 use crate::kits::gothic::{ZG, grave};
-use crate::kits::gothic_outskirts::{cage, dead_hand, earth, leaves};
+use crate::kits::gothic_outskirts::{dead_hand, earth, leaves};
+use crate::kits::gothic_props::{cage, cage_top};
 use crate::kits::place::Local;
 use crate::kits::underdark::filled;
 use crate::kits::village::{G, chain, field, solid, torus, union};
@@ -25,7 +26,7 @@ const TRUNK: [[f64; 4]; 6] =
     [[1.0, 4.2, 3.4, 4.7], [6.0, 3.8, 3.2, 3.7], [14.0, 3.4, 2.8, 3.4], [23.0, 4.4, 2.0, 3.5], [32.0, 3.8, 1.4, 2.9], [41.0, 2.8, 1.2, 2.6]];
 /// Hook on the long limb, from which the cage hangs; radius and height of the cage.
 const HOOK: [f64; 3] = [-7.6, -4.4, 47.4];
-const CAGE: [f64; 2] = [3.4, 11.5];
+const CAGE: [f64; 2] = [3.65, 11.5];
 /// Middle line of the vampire's limb: x, y, z, radius. It is level where he hangs, and runs across his line of sight there.
 const PERCH: [[f64; 4]; 6] = [
     [3.6, 1.0, 38.5, 2.0],
@@ -148,12 +149,14 @@ fn hanging(cfg: &Cfg) -> Manifold {
     let low = 25.0;
     let ring = |z: f64, a: f64| torus(1.0, cfg.pick(0.45, 0.6), 8, 20).rotate(90.0, 0.0, a).translate(x, y, z);
     // links on a core, so that nothing hangs by a single wire
-    let (top, first) = (z + 0.4, low + h + 4.6);
+    let knob = low + cage_top(r, h);
+    // the lowest link runs through the knob on the cage
+    let (top, first) = (z + 0.4, knob + 0.6);
     let n = ((top - first) / 1.7).ceil() as usize;
     let links: Vec<Manifold> = (0..=n).map(|k| ring(first + (top - first) * k as f64 / n as f64, 90.0 * (k % 2) as f64)).collect();
     union(&[
         cage(cfg, r, h).rotate(0.0, 0.0, -25.0).translate(x, y, low),
-        chain(&[v(x, y, first), v(x, y, top)], &[cfg.pick(0.5, 0.65)], 12),
+        chain(&[v(x, y, knob - 0.8), v(x, y, top)], &[cfg.pick(0.5, 0.65)], 12),
         union(&links),
     ])
 }
@@ -406,4 +409,20 @@ fn top_hat(cfg: &Cfg, k: &Local) -> Vec<Op> {
         }
     }
     o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The cage hangs on its chain in one piece, and the chain reaches the limb.
+    #[test]
+    fn the_cage_hangs() {
+        for fdm in [false, true] {
+            let m = hanging(&Cfg { fdm, ..Cfg::default() });
+            assert_eq!(m.decompose().len(), 1, "fdm {fdm}");
+            let b = crate::kits::village::bounds(&m);
+            assert!((b[2] - 25.0).abs() < 1e-3 && b[5] > HOOK[2] && b[0] > -H && b[1] > -H, "fdm {fdm}: {b:.2?}");
+        }
+    }
 }

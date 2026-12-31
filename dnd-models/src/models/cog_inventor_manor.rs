@@ -32,7 +32,9 @@ const GLASS: [f64; 2] = [23.3, -12.8];
 const RO: f64 = 12.4;
 const RI: f64 = 10.0;
 const WG: f64 = 37.0;
-const RAILS: [f64; 2] = [-35.0, -29.6];
+/// Middle of the lane in front. It has no rails: on the track of the town (`cog_works::TRACK`) they would run under the step of
+/// the conservatory, and the car would hit its wall.
+const LANE: f64 = -32.3;
 /// Entrance on the front of the house, door of the conservatory on its drum.
 const DOOR: [f64; 4] = [-8.2, F1, 13.0, 30.6];
 const DOOR_GLASS: [f64; 4] = [0.0, F1, 11.4, 30.2];
@@ -106,7 +108,7 @@ fn house(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         [GLASS[0] - 7.4, GLASS[0] + 7.4, GLASS[1] - RO - 2.8, 0.0],
         [-28.4, -2.6, -14.8, -5.0],
     ];
-    let mut out = vec![shell, street(cfg, 3.0, 3.0, &RAILS, &keep, rng)];
+    let mut out = vec![shell, street(cfg, 3.0, 3.0, &[], &keep, rng)];
     // entrance: two steps with a rivet border; the doorman has come out to greet
     let (y, step) = (MAIN[2], F1 - 0.4);
     out.push(bx(-28.0, -3.0, y - 8.4, y + 0.5, GROUND - 0.5, step));
@@ -115,7 +117,7 @@ fn house(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     out.push(doorman(cfg).translate(-8.2, y - 6.6, step));
     out.push(lamp(cfg, -33.2, -19.0, 28.0));
     out.push(vent(cfg, -24.0, -21.0, 7.4));
-    out.push(vent(cfg, 0.0, (RAILS[0] + RAILS[1]) / 2.0, 0.0));
+    out.push(vent(cfg, 0.0, LANE, 0.0));
     out.push(bx(GLASS[0] - 7.0, GLASS[0] + 7.0, GLASS[1] - RO - 2.4, GLASS[1] - RO + 2.0, GROUND - 0.5, step));
     // clockwork chicks walk to the garden in a row
     out.extend([[2.0, -19.0], [-4.4, -21.0]].map(|[x, y]| chick(cfg, true).rotate(0.0, 0.0, 78.0).translate(x, y, GROUND)));
@@ -349,13 +351,13 @@ mod tests {
         }
     }
 
-    /// The conservatory keeps out of the salon and of the rails, and the wing's roof out of the upper floor.
+    /// The conservatory keeps out of the salon and of the lane, and the wing's roof out of the upper floor.
     #[test]
     fn wings_fit() {
         let corner = [MAIN[1] - 2.4 - GLASS[0], MAIN[2] + 2.4 - GLASS[1]];
         assert!(corner[0].hypot(corner[1]) > RO + 0.5, "the drum reaches into the salon");
         assert!(GLASS[1] + RO < WING[2] + 2.4, "the drum reaches into the workshop");
-        assert!(GLASS[1] - RO - 2.4 > RAILS[1] + 1.9, "the step lies on the rail");
+        assert!(GLASS[1] - RO - 2.4 > LANE + 4.6, "the step lies in the lane");
         // the ring of the dome stands beside the foot of the upper floor
         let foot = [MAIN[1] + 0.84 - GLASS[0], MAIN[2] - 0.84 - GLASS[1]];
         assert!(foot[0].hypot(foot[1]) > RO + 0.2 + 0.1, "the dome touches the upper floor");
