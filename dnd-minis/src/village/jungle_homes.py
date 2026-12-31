@@ -35,7 +35,9 @@ def _door_frame(x, y_face, w, h, z0, p=0.9):
 
 
 def pole_house():
-    """Thatched Pole House (#127), 2x2. Pieces: base (plate, platform, walls, hearth, hammocks), roof."""
+    """Thatched Pole House (#127), 2x2. Pieces: base (plate, platform, walls, hearth, hammocks), roof.
+
+    Detail pass (#2770): ants carry off a sleeping anteater, its young one rides along."""
     return rustmodel.pieces("jungle_thatch_house")
 
 
