@@ -306,7 +306,7 @@ pub fn cross_brace(cfg: &Cfg, p: [f64; 2], q: [f64; 2], z_lo: f64, z_hi: f64, r_
 }
 
 /// A crow perched on a post top, facing rot degrees from +X: plump body, head, heavy beak and a
-/// wedge tail; feet tucked under (no thin legs).
+/// wedge tail; feet tucked under (no thin legs). About 5 mm long, half the size of `gothic_props::raven`.
 pub fn crow(cfg: &Cfg, x: f64, y: f64, z: f64, rot: f64) -> Manifold {
     let k = cfg.pick(1.0, 1.25);
     let body = sphere(1.0, 16).scale(1.4, 0.85, 0.95).translate(0.0, 0.0, 1.0);

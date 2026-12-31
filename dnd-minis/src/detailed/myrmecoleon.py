@@ -18,7 +18,7 @@ Conventions: millimeters, Z up, it faces -Y, x > 0 is its left side.
 from detailkit import rustmodel
 
 META = {"name": "Myrmecoleon", "diam": 50.0, "size": "L", "height": 23.9, "color": (186, 138, 74)}
-TAGS = {"category": "monster", "race": "myrmecoleon", "creature_type": "monstrosity", "role": "starving diner", "armor": "natural",
+TAGS = {"category": "monster", "race": "myrmecoleon", "creature_type": "monstrosity", "role": "starving diner", "armor": "none",
         "weapons": ["claws"], "gear": ["napkin", "spoon"],
         "features": ["lion foreparts", "ant abdomen", "ant legs", "feelers", "mane", "visible ribs", "tree stump table", "steak",
                      "bowl of grain", "ants", "anthill"],
@@ -40,7 +40,7 @@ def measure_height(m):
 #  "items": [
 #   {"id": "detail:myrmecoleon", "name": "Myrmecoleon", "kind": "monster", "size": "L", "base_mm": 50.0, "height_mm": 23.9, "hp_note": "Myth", "engraved": "Myth",
 #    "tags": {
-#     "armor": ["natural"],
+#     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
 #     "environment": ["desert", "grassland", "hills"],
 #     "features": ["ant abdomen", "ant legs", "anthill", "ants", "bowl of grain", "feelers", "lion foreparts", "mane", "steak", "tree stump table", "visible ribs"],

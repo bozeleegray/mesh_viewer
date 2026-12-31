@@ -111,7 +111,7 @@ pub fn marker(cfg: &Cfg, kind: Marker, h: f64) -> Manifold {
     }
 }
 
-/// Raven at rest, 9.5 mm from beak to tail and 6.3 mm high.
+/// Raven at rest, 9.5 mm from beak to tail and 6.3 mm high. A small bird without legs: `village_props::crow`.
 pub fn raven(cfg: &Cfg) -> Manifold {
     let ball = |x: f64, y: f64, z: f64, r: [f64; 3]| sphere(1.0, 20).scale(r[0], r[1], r[2]).translate(x, y, z);
     let round = |x: f64, y: f64, z: f64, r: f64| ball(x, y, z, [r; 3]);
@@ -309,7 +309,8 @@ pub fn raven_sign(cfg: &Cfg) -> Manifold {
     union(&parts)
 }
 
-/// Lantern on a bracket from a face at (0, 0, 0), its body in front of the face and below the arm.
+/// Lantern on a bracket from a face at (0, 0, 0), its body in front of the face and below the arm. One that hangs from a point:
+/// `gothic_outskirts::hung_lantern`.
 pub fn wall_lantern(cfg: &Cfg) -> Manifold {
     let (r, y) = (cfg.pick(0.6, 0.75), -3.6);
     let six = |a: f64, b: f64, z: f64, h: f64| cone(0.0, y, z, a, b, h, 6);
@@ -360,6 +361,7 @@ mod tests {
                 ("raven", raven(&cfg)),
                 ("chain", hanging_chain(&cfg, v(0.0, 0.0, 0.0), 6.0)),
                 ("cage", cage(&cfg, 4.2, 12.0)),
+                ("small cage", cage(&cfg, 3.65, 11.5)),
                 ("noose", noose(&cfg, v(0.0, 0.0, 0.0), 10.0)),
                 ("pillory", pillory(&cfg)),
                 ("notices", notice_post(&cfg, &mut Rng::new(1))),
