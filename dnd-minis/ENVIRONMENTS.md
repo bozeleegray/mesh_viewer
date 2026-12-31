@@ -825,6 +825,7 @@ Figures tagged `any` are listed once, at the end.
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Tiyanak | `tiyanak` | monster | S | assigned |
 | Tizzie-Whizie | `tizzie_whizie` | monster | T | assigned |
+| Tió de Nadal | `tio_de_nadal` | monster | L | assigned |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
@@ -1231,6 +1232,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
 | Tizzie-Whizie | `tizzie_whizie` | monster | T | assigned |
+| Tió de Nadal | `tio_de_nadal` | monster | L | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -2523,6 +2525,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Stirges | `swarm_of_stirges` | monster | M | assigned |
 | Tarrasque | `tarrasque` | monster | L | repo |
 | Tenjoname | `tenjoname` | monster | M | repo |
+| Tió de Nadal | `tio_de_nadal` | monster | L | assigned |
 | Tofu-kozo | `tofu_kozo` | monster | S | repo |
 | Tokoloshe | `tokoloshe` | monster | S | assigned |
 | Topiary Lion | `topiary_lion` | monster | L | repo |
