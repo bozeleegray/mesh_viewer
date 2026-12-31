@@ -93,6 +93,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owl | `owl` | monster | S | srd |
+| Perchta | `perchta` | monster | M | assigned |
 | Polar Bear | `polar_bear` | monster | L | srd |
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
@@ -1550,6 +1551,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Owlbear | `owlbear` | monster | L | srd |
 | Pegasus | `pegasus` | monster | L | srd |
+| Perchta | `perchta` | monster | M | assigned |
 | Peryton | `peryton` | monster | L | repo |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
@@ -2505,6 +2507,7 @@ Figures tagged `any` are listed once, at the end.
 | Oni | `oni` | monster | L | srd |
 | Ovinnik | `ovinnik` | monster | L | assigned |
 | Panotti | `panotti` | monster | M | assigned |
+| Perchta | `perchta` | monster | M | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
 | Poltergeist | `poltergeist` | monster | M | assigned |

@@ -69,6 +69,8 @@ pub fn head_ears(cfg: &Cfg, k: &Local, mood: Mood, tips: [[f64; 3]; 2]) -> Vec<O
                 o.push(sub(k.ell([0.95 * s, -2.0, 0.55], [0.98, 0.7, 1.0]), 0.12));
                 o.push(add(k.sphere([0.95 * s, -1.5, 0.55], 0.92), 0.03));
                 o.push(sub(k.sphere([0.85 * s, -2.42, 0.7], cfg.pick(0.27, 0.32)), 0.03));
+                // ridge that carries the brow, which reaches past the skull
+                o.push(add(k.ell([1.05 * s, -0.95, 1.65], [0.8, 0.75, 0.36]), 0.15));
                 o.push(add(k.vine(&[[0.35 * s, -1.6, 1.95], [1.05 * s, -1.45, 1.8], [1.85 * s, -0.9, 1.2]], &[0.26, 0.32, 0.24].map(fat)), 0.12));
             }
             o.push(sub(k.ell([0.0, -2.05, -1.5], [0.5, 0.6, 0.42]), 0.08));
@@ -218,5 +220,21 @@ impl Trunk {
             }
         }
         c + d * (near + out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Eyes, brows and ears hold on to the head in every mood, also at the scale of the largest heads.
+    #[test]
+    fn faces_are_whole() {
+        for mood in [Mood::Wince, Mood::Stare, Mood::Grin] {
+            for s in [0.8, 1.0, 1.2] {
+                let k = Local::new(v(0.0, 0.0, 6.0), M3::ID, s);
+                crate::kits::gith::assert_whole(50.0, |cfg| head(cfg, &k, mood, [3.7, 1.0, 1.7]));
+            }
+        }
     }
 }

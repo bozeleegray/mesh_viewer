@@ -3,10 +3,11 @@
 use crate::bases::{base_dims, bevel_base};
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 pub use crate::kits::place::{Local, two_bone};
+use crate::kits::place::{union_at, union_box};
 pub use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
-use crate::sdf::{add, ops_bounds, smax, smin, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, ops_bounds, smax, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Cfg, Manifold, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -55,11 +56,10 @@ macro_rules! union {
 
 impl Prim for Union {
     fn bbox(&self) -> (V3, V3) {
-        let (lo, hi) = self.0.iter().map(|p| p.bbox()).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("no parts");
-        (lo - V3::splat(0.25 * self.1), hi + V3::splat(0.25 * self.1))
+        union_box(&self.0, 0.25 * self.1)
     }
     fn at(&self, p: V3) -> f64 {
-        self.0.iter().map(|q| q.at(p)).reduce(|a, b| smin(a, b, self.1)).expect("no parts")
+        union_at(&self.0, self.1, p)
     }
 }
 

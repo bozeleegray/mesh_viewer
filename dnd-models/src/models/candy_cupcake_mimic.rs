@@ -20,9 +20,9 @@ use crate::kits::loft::Loft;
 use crate::kits::parts::bone_ops;
 use crate::kits::prims::{Blade, Stone};
 use crate::kits::undead::{even, spline, taper};
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, smax, sub, Cone, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -67,13 +67,18 @@ fn case_r(z: f64) -> f64 {
 /// The pleated paper case, its rim pulled down in front, with the tears where the arms come out.
 fn case(cfg: &Cfg, g: f64) -> Vec<Op> {
     let wall = cfg.pick(1.25, 1.4);
+    // greaseproof paper: crumpled where the thing inside has pushed, spotted with fat, its edge cut in teeth
+    let (crumple, spots) = (Noise3::new(1.5, SEED + 6), bubbles(2.6, 0.35, (0.5, 1.1), SEED + 7));
+    let deep = cfg.pick(1.0, 0.0);
     let paper = move |p: V3| {
         let (q, a) = (p[0].hypot(p[1] - CY), (p[1] - CY).atan2(p[0]));
         let z = p[2] - g;
         let pleat = (13.0 * a).sin().abs() - 0.6; // sharp valleys, round ridges
-        let r = case_r(z) + 0.5 * pleat * smoothstep(-0.4, 1.2, z) + 0.1;
+        let crease = 0.13 * (1.0 - crumple.at(p).abs() / 0.09).max(0.0) - 0.05 * spots(p).min(0.5);
+        let r = case_r(z) + 0.5 * pleat * smoothstep(-0.4, 1.2, z) + 0.1 - deep * crease;
         let front = (a + PI / 2.0) / 0.55;
-        let rim = RIM + 0.45 * pleat + 0.3 * (3.0 * a).sin() - 1.0 * (-front * front).exp();
+        let teeth = 0.16 * deep * (1.0 - 4.0 * ((39.0 * a / TAU).rem_euclid(1.0) - 0.5).abs());
+        let rim = RIM + teeth + 0.45 * pleat + 0.3 * (3.0 * a).sin() - 1.0 * (-front * front).exp();
         let d = smax(0.8 * (q - r), z - rim, 0.2);
         smax(d, -(q - r + wall).max(3.4 - z), 0.25).max(-z - 0.6)
     };
@@ -101,7 +106,7 @@ fn lower_jaw(cfg: &Cfg, g: f64) -> Vec<Op> {
         let z = p[2] - g;
         // a swollen ring of gum, higher between the teeth, that falls away to the throat
         let ring = 1.0 * (-((q - 5.5) / 0.9).powi(2)).exp() * (1.0 - 0.16 * (13.0 * a).cos());
-        let top = 5.2 + ring - 1.5 * smoothstep(4.6, 1.0, q) + 0.12 * gum.at(p) - 0.6 * smoothstep(1.0, 0.0, ((a + PI / 2.0) / 0.5).abs());
+        let top = 5.2 + ring - 1.5 * smoothstep(4.6, 1.0, q) + 0.12 * gum.at(p) + 0.06 * gum.at(p * 2.3) - 0.6 * smoothstep(1.0, 0.0, ((a + PI / 2.0) / 0.5).abs());
         smax((z - top) * 0.75, q - case_r(z) + 0.7, 0.3).max(2.6 - z)
     };
     let mut ops = vec![
@@ -154,7 +159,11 @@ fn upper_jaw(cfg: &Cfg, g: f64) -> Vec<Op> {
     };
     let line = t.iter().map(|&u| coil(u)).collect::<Vec<_>>();
     let radius = |u: f64| interp(u, &[0.0, 0.035, 0.6, 1.0], &[0.9, 1.62, 1.42, 0.9]);
-    ops.push(add(TwistTube::tapered(&line, &linspace(0.0, 1.0, 60).map(radius).collect::<Vec<_>>(), 6, cfg.pick(0.34, 0.26), 26.0), 0.05));
+    let rope = TwistTube::tapered(&line, &linspace(0.0, 1.0, 60).map(radius).collect::<Vec<_>>(), 6, cfg.pick(0.34, 0.26), 26.0);
+    // air whipped into the frosting: burst bubbles, and a crust that has begun to crack
+    let (burst, crust) = (bubbles(2.0, 0.3, (0.25, 0.46), SEED + 8), Noise3::new(2.2, SEED + 9));
+    let dry = move |p: V3| 0.2 * burst(p) + 0.1 * (1.0 - crust.at(p).abs() / 0.05).max(0.0) * (3.0 * crust.at(p * 0.4)).clamp(0.0, 1.0);
+    ops.push(add(Displace(rope, dry, 0.2), 0.05));
     let out = |u: f64| (coil(u) - p(0.0, 0.0, 1.9 + 8.6 * u - 0.7)).unit();
     // two small eyes between the turns
     let front = |k: f64, da: f64| (k - 0.25 + da / 360.0 - 0.9 / TAU) / turns;
@@ -184,7 +193,14 @@ fn upper_jaw(cfg: &Cfg, g: f64) -> Vec<Op> {
         done.push(q);
         let d = o.cross(rng.normal3(0.0, 1.0)).unit() * 0.6;
         let r = cfg.pick(0.36, 0.6);
-        ops.push(add(Cone(q - d, q + d, r, r), 0.04));
+        // rods, bent rods, beads and confetti
+        let side = o.cross(d).unit();
+        ops.push(match done.len() % 5 {
+            0 => add(Tube::new(&[q - d * 1.1, q - d * 0.4 + side * 0.32, q + d * 0.4 + side * 0.32, q + d * 1.1], &[r; 4], true), 0.04),
+            2 => add(Sphere(q, r * 1.25), 0.04),
+            4 => add(candy::marshmallow(q + o * 0.05, o, 0.78, cfg.pick(0.28, 0.5), 0.1), 0.04),
+            _ => add(Cone(q - d * 1.1, q + d * 1.1, r, r), 0.04),
+        });
     }
     ops.extend(cherry(cfg, p(0.0, -1.7, 11.6)));
     // fangs
@@ -224,7 +240,12 @@ fn cherry(cfg: &Cfg, c: V3) -> Vec<Op> {
     let b = V3::splat(ball + 0.5);
     let stem = spline(&[c + UP * 1.9, c + v(0.3, 0.5, 3.4), c + v(1.5, 0.9, 4.8)], 6);
     vec![
-        add(Sphere(c, r), 0.15),
+        // candied: a syrup skin with a few wrinkles, and the seam of the fruit down one side
+        add(Displace(Sphere(c, r), move |p: V3| {
+            let q = p - c;
+            let a = q[1].atan2(q[0]);
+            0.05 * (6.0 * a + 2.0 * q[2]).sin() * (q[2].abs() / r).min(1.0) + 0.16 * (1.0 - ((a - 0.5) / 0.09).abs()).max(0.0)
+        }, 0.2), 0.15),
         sub(Ellipsoid(c + UP * (r + 0.25), v(1.2, 1.2, 0.6), M3::ID), 0.3),
         add(Func(lids, e - b, e + b), 0.1),
         add(Sphere(e, ball), 0.0),
@@ -316,8 +337,18 @@ fn tongue(cfg: &Cfg, g: f64) -> Vec<Op> {
     };
     let body = Loft::new(&rows.iter().map(|&(c, _, w, h)| (c, w, h, h)).collect::<Vec<_>>(), UP, N).roll(|i, _| face(i));
     let furrow = linspace(0.03, 0.93, 150).map(|t| body.surf(t, 0.0, 1.0, 0.06)).collect::<Vec<_>>();
+    // taste buds on both sides of the furrow, smaller toward the tip
+    let mut buds = Vec::new();
+    if !cfg.fdm {
+        for (i, t) in linspace(0.05, 0.92, 96).enumerate() {
+            let ang = 24.0 + 17.0 * (i % 3) as f64 + 5.0 * (1.9 * i as f64).sin();
+            let r = (0.27 - 0.08 * t) * (1.0 + 0.2 * (2.7 * i as f64).sin());
+            buds.push(add(Sphere(body.surf(t, ang, if i % 2 == 0 { 1.0 } else { -1.0 }, -0.06), r), 0.08));
+        }
+    }
     let mut ops: Vec<Op> = body.pieces(12);
     ops.extend(tube_chunks(&furrow, &vec![0.24; furrow.len()], 10, false).into_iter().map(|t| sub(t, 0.15)));
+    ops.extend(buds);
     ops
 }
 

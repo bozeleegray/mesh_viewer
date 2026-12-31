@@ -3,7 +3,7 @@
 //! way in, the snapped haft still in its fist, while the beetle chews up the hammer's head.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
-use crate::kits::candy::{cane, frosting, sprinkles};
+use crate::kits::candy::{cane, frosting, glaze, sprinkles};
 use crate::kits::figure::grip_ops;
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
 use crate::kits::person::open_hand;
@@ -78,6 +78,7 @@ fn shell(cfg: &Cfg) -> impl Prim {
     let (rough, fine, wide) = (Noise3::new(1.3, SEED), Noise3::new(1.3, SEED), Noise3::new(4.2, SEED + 1));
     let dents = [(v(-0.62, -0.42, 0.66), 1.5), (v(-0.80, 0.1, 0.55), 1.25), (v(0.86, 0.25, 0.42), 1.4)].map(|(d, r)| (case(d), basis(out(case(d)), UP), r));
     let (thin, deep) = (cfg.pick(0.2, 0.34), cfg.pick(0.34, 0.3));
+    let (skin, fine_work) = (glaze(SEED + 2, cfg.pick(0.12, 0.0)), cfg.pick(1.0, 0.0));
     // a star of cracks round a blow: angle, reach
     let star = move |q: V3, arms: &[(f64, f64)], from: f64, p: V3| {
         let (r, w) = (q[0].hypot(q[1]), q[1].atan2(q[0]));
@@ -96,6 +97,16 @@ fn shell(cfg: &Cfg) -> impl Prim {
         let mut z = d;
         for (r, dep) in COATS {
             z = smax(z, -(far - r).max(-(d + dep)), 0.1);
+        }
+        if fine_work > 0.0 && d > -4.5 {
+            // where the coats have broken, the layers they were built of show; the whole outside is a beetle's: rows of
+            // fine pits lengthwise, and the glaze over them chipped and crazed
+            let inside = step(6.6, 5.6, far);
+            let l = tilt().inv(p - C);
+            let (row, along) = ((l[0] / RAD[0]).atan2((l[2] / RAD[2]).max(0.05)) / 0.125, l[1] / 1.05);
+            let (u, w) = (row - row.floor() - 0.5, (along + 0.5 * row.floor()).rem_euclid(1.0) - 0.5);
+            let pit = bump((1.35 * u).hypot(1.05 * w), 0.3) * step(0.12, 0.3, l[2] / RAD[2]);
+            z += inside * 0.05 * (12.0 * d).sin() + (1.0 - inside) * (0.13 * pit + skin(p));
         }
         z += star(q, &[(-160.0, 10.5), (-118.0, 8.6), (-20.0, 9.4), (28.0, 10.6), (76.0, 8.8), (148.0, 9.8)], 5.6, p);
         for (c, b, r) in &dents {
@@ -262,6 +273,20 @@ fn leg(cfg: &Cfg, [hip, knee, ankle, toe]: [V3; 4], outside: V3, o: &mut Vec<Op>
         o.push(add(Cone(q, q + n * (1.1 + 0.6 * u) + d * 0.9, 0.62, tip), 0.15));
     }
     let w = d.cross(n);
+    if !cfg.fdm {
+        // bristles: a comb down the inside of the shin, a few on the thigh
+        for i in 0..8 {
+            let q = knee.lerp(ankle, 0.2 + 0.095 * f64::from(i)) - n * 0.72 + w * (0.28 * if i % 2 == 0 { 1.0 } else { -1.0 });
+            o.push(add(Cone(q, q - n * 0.62 + d * 0.5, 0.32, 0.17), 0.06));
+        }
+        let up = (knee - hip).unit();
+        let side = up.cross(UP).unit();
+        for (u, a) in [(0.35, 0.6), (0.5, -0.5), (0.62, 0.9), (0.72, -0.1), (0.42, -1.2), (0.8, 0.5)] {
+            let out = UP.perp(up).unit() * f64::cos(a) + side * f64::sin(a);
+            let q = hip.lerp(knee, u) + UP * (2.0 * u * (1.0 - u)) + out * 1.35;
+            o.push(add(Cone(q, q + out * 0.62 + up * 0.5, 0.32, 0.17), 0.06));
+        }
+    }
     for s in [-1.0, 1.0] {
         o.push(add(Cone(ankle + w * (0.6 * s), ankle + d * 1.5 + w * (1.25 * s) - n * 0.2, 0.55, tip), 0.12));
     }

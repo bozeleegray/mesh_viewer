@@ -6,7 +6,7 @@ use crate::geom::{linspace, v, M3, UP, V3};
 use crate::kits::figure::grip_ops_end;
 use crate::kits::garb::cloth_noise;
 use crate::kits::limbs::chain;
-use crate::kits::monster::human::dagger_ops;
+use crate::kits::arms::dagger_ops;
 use crate::kits::pose::{Pose, Sides};
 use crate::kits::prims::Skirt;
 use crate::kits::{bandit, pose};

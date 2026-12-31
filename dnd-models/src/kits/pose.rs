@@ -210,9 +210,13 @@ pub fn leg(j: &Joints, sx: f64, trouser: f64) -> Vec<Op> {
 
 /// Head in the head frame. Returns its body and its details; `Joints::on_head` places more.
 pub fn head(cfg: &Cfg, j: &Joints, ears: bool, hair: bool, jaw: f64, masked: bool) -> (Vec<Op>, Vec<Op>) {
-    let s = j.hs;
-    let r = j.rh;
-    let p = |q: V3| j.on_head(q);
+    head_at(cfg, j.head, j.rh, j.hs, ears, hair, jaw, masked)
+}
+
+/// `head` of size s with its center at c, turned by r.
+#[allow(clippy::too_many_arguments)]
+pub fn head_at(cfg: &Cfg, c: V3, r: M3, s: f64, ears: bool, hair: bool, jaw: f64, masked: bool) -> (Vec<Op>, Vec<Op>) {
+    let p = |q: V3| c + r * (q * s);
     let e = |q: V3, radii: V3| Ellipsoid(p(q), radii * s, r);
     let mut body = vec![
         add(e(v(0.0, 0.2, 0.1), v(1.95, 2.25, 2.25)), 0.0),

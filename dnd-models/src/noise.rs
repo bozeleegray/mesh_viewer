@@ -100,15 +100,41 @@ pub fn crust(seed: u64, amp: f64, crack: f64, cell: f64) -> impl Fn(crate::geom:
     }
 }
 
+/// Random number in 0..1 that belongs to the cell (i, j, k) of a grid.
+fn cell_hash(i: i64, j: i64, k: i64, seed: u64) -> f64 {
+    let mut x = (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (j as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+    x ^= (k as u64).wrapping_mul(0x1656_67B1_9E37_79F9) ^ seed.wrapping_mul(0x27D4_EB2F_1656_67C5);
+    x = (x ^ (x >> 31)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x = (x ^ (x >> 29)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    ((x ^ (x >> 32)) >> 11) as f64 / (1u64 << 53) as f64
+}
+
+/// Scattered bubbles: 1 in the middle of each, 0 at its rim and between them. `cell` is the edge of the grid that holds
+/// at most one bubble per cell, `share` the part of the cells with one, `r` their least and greatest radius (at most
+/// half a cell).
+pub fn bubbles(cell: f64, share: f64, r: (f64, f64), seed: u64) -> impl Fn(crate::geom::V3) -> f64 + Clone + Send + Sync + 'static {
+    move |p| {
+        let q = p * (1.0 / cell);
+        let b = q.0.map(|x| (x - 0.5).floor() as i64);
+        let mut top = 0.0f64;
+        for n in 0..8 {
+            let [i, j, k] = [b[0] + (n & 1), b[1] + (n >> 1 & 1), b[2] + (n >> 2)];
+            let at = |c: u64| cell_hash(i, j, k, seed + 101 * c);
+            if at(3) > share {
+                continue;
+            }
+            let size = (r.0 + (r.1 - r.0) * at(4)) / cell;
+            let mid = |a: i64, c: u64| a as f64 + size + (1.0 - 2.0 * size) * at(c);
+            let d = (q - crate::geom::v(mid(i, 0), mid(j, 1), mid(k, 2))).len() / size;
+            top = top.max(1.0 - d * d);
+        }
+        top
+    }
+}
+
 /// Pebbled hide: a low dome round each of a set of scattered points, with furrows between them.
 pub fn hide(cell: f64, seed: u64) -> impl Fn(crate::geom::V3) -> f64 + Send + Sync {
-    let hash = move |i: i64, j: i64, k: i64, c: u64| {
-        let mut x = (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (j as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
-        x ^= (k as u64).wrapping_mul(0x1656_67B1_9E37_79F9) ^ (seed + 101 * c).wrapping_mul(0x27D4_EB2F_1656_67C5);
-        x = (x ^ (x >> 31)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        x = (x ^ (x >> 29)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((x ^ (x >> 32)) >> 11) as f64 / (1u64 << 53) as f64
-    };
+    let hash = move |i: i64, j: i64, k: i64, c: u64| cell_hash(i, j, k, seed + 101 * c);
     move |p| {
         let q = p * (1.0 / cell);
         let b = [q[0].floor() as i64, q[1].floor() as i64, q[2].floor() as i64];

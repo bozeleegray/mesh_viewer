@@ -103,6 +103,16 @@ fn thief(cfg: &Cfg, g: f64, rng: &mut Rng) -> (Vec<Op>, Vec<Op>) {
     (o, fops)
 }
 
+/// The pinpoints of light in the orbits; `pp` places a point of the skull. Their radius does not grow with the skull, so they
+/// start in the bone behind the orbit (its back is at y = -1.16): from inside the orbit they hung free once the skull was
+/// scaled above 1.25.
+fn lights(cfg: &Cfg, pp: impl Fn(V3) -> V3) -> [Op; 2] {
+    [-1.0, 1.0].map(|sx| {
+        let (root, tip) = (pp(v(sx * 0.8, -1.0, -0.38)), pp(v(sx * 0.82, -1.78, -0.38)));
+        add(Cone(root, tip, cfg.r_feature(0.3), cfg.r_feature(0.24)), 0.08)
+    })
+}
+
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 909;
     let diam = 25.0;
@@ -139,10 +149,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(Cuboid(pp(q), v(0.16, 0.12, cfg.pick(0.24, 0.28)) * s, 0.03, s_r * rj * rot(0.0, 0.0, -a.to_degrees())), 0.02);
     }
     // pinpoints of light deep in the orbits
-    for sx in [-1.0, 1.0] {
-        // rooted in the orbit
-        f.add(Cone(pp(v(sx * 0.8, -1.45, -0.38)), pp(v(sx * 0.82, -1.78, -0.38)), cfg.r_feature(0.3), cfg.r_feature(0.24)), 0.08);
-    }
+    f.apply_each(&lights(cfg, pp));
     // flames: a cap of fire hugging the back and crown, with licks streaming up and back off it
     let mut fops = Vec::new();
     let back = s_r * v(0.0, 1.0, 0.35).unit();
@@ -302,4 +309,26 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let ground = Field::from_ops(&gops, cfg.vox(0.08), 0.6);
     let base = textured_base(diam, Style::Flagstone, seed, cfg)?;
     figure(base.union(&ground.to_solid()?).union(&m_fig), &[("head_top", head_top)])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The lights hold to the bone at any scale of the skull (#2116).
+    #[test]
+    fn lights_are_rooted() -> Result<()> {
+        for fdm in [false, true] {
+            let cfg = Cfg { fdm, ..Cfg::default() };
+            for s in [1.0, 1.25, 1.3, 1.4, 1.6] {
+                let (skull, _) = monster::undead::skull_ops(&cfg, V3::default(), M3::ID, s, 38.0, false);
+                // the orbits and what lies round them
+                let (mut f, at) = (Field::new(v(-2.0, -2.6, -1.1) * s, v(2.0, 0.0, 0.5) * s, 0.06), |q: V3| q * s);
+                f.apply_ops(&skull);
+                f.apply_each(&lights(&cfg, at));
+                assert_eq!(f.to_solid()?.decompose().len(), 1, "fdm {fdm}, skull scaled by {s}");
+            }
+        }
+        Ok(())
+    }
 }

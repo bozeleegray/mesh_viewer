@@ -3,7 +3,7 @@
 //! ropes. Candy corn stands in a crest from its skull to its tail, and its horns are twisted barley sugar. Between its
 //! forefeet squats a goblin with a stall to run: it holds an apple on a stick into the drool and a finger to its lips.
 use crate::bases::base_dims;
-use crate::geom::{interp, linspace, rot, v, M3, UP, V3};
+use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::dragon::skull;
 use crate::kits::candy::{assemble, coat, corn_in, figure_field, frosting, sprinkles, stout_ops, TwistTube};
 use crate::kits::dragon::eyes;
@@ -11,8 +11,7 @@ use crate::kits::goblin::{grip_hand_ops, head_ears, Mood};
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
 use crate::kits::place::{two_bone, Local};
 use crate::kits::true_dragon::{fore_leg, hind_leg, rock_z, spine, wing, ROCK};
-use crate::kits::undead::relief;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, ops_bounds, rod, smax, sub, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
@@ -22,11 +21,36 @@ use std::sync::Arc;
 /// The apple in the drool: over the base top, and its radius.
 const DIPPED: (V3, f64) = (v(-1.0, -10.3, 21.9), 1.6);
 
+/// Body of an apple of radius r round c, its stalk toward `out`: broad shoulders, five lobes at both ends, a dimple.
+fn fruit(c: V3, r: f64, out: V3) -> impl Prim {
+    let m = basis(out, if out[0].abs() < 0.9 { v(1.0, 0.0, 0.0) } else { UP });
+    let relief = move |p: V3| {
+        let q = m.inv(p - c) / r;
+        let lobe = 0.045 * r * (5.0 * q[1].atan2(q[0])).cos() * q[2].abs().min(1.0).powi(2);
+        // narrower at the flower end, hollow round the stalk
+        lobe - 0.07 * r * q[2].clamp(-1.0, 1.0) + 0.3 * r * (1.0 - q[0].hypot(q[1]) / 0.5).max(0.0).powi(2) * f64::from(u8::from(q[2] > 0.0))
+    };
+    Displace(Ellipsoid(c, v(r, r, 0.97 * r), m), relief, 0.12 * r)
+}
+
+/// Nut: a kernel with its long axis along x of m, furrowed lengthwise, with a skin that is flaking.
+fn nut(n: &Arc<Noise3>, c: V3, radii: V3, m: M3) -> impl Prim {
+    let n = Arc::clone(n);
+    let relief = move |p: V3| {
+        let q = m.inv(p - c);
+        let a = (q[2] / radii[2]).atan2(q[1] / radii[1]);
+        let furrow = (9.0 * a + 2.4 * n.at(v(q[0] * 0.8, q[1], q[2]))).sin();
+        let flake = ((n.at(p * 1.7) - 0.25) / 0.06).clamp(0.0, 1.0);
+        0.09 * furrow + 0.1 * n.at(p.zip(v(3.0, 3.0, 1.0), |a, b| a * b)) + 0.1 * flake
+    };
+    Displace(Ellipsoid(c, radii, m), relief, 0.2)
+}
+
 /// An apple of radius r with a stick toward `out`, `len` long from its middle; the hollow is where the stick goes in.
 fn apple(cfg: &Cfg, c: V3, r: f64, out: V3, len: f64) -> [Op; 3] {
     let out = out.unit();
     [
-        add(Ellipsoid(c, V3::splat(r), M3::ID), 0.04),
+        add(fruit(c, r, out), 0.04),
         sub(Sphere(c + out * (1.35 * r), 0.55 * r), 0.15),
         add(rod(c, c + out * len, cfg.r_haft(0.45)), 0.05),
     ]
@@ -38,7 +62,8 @@ fn finished(cfg: &Cfg, c: V3, r: f64, out: V3, foot: f64) -> Vec<Op> {
     let t = cfg.pick(0.32, 0.5);
     let skin = move |p: V3| {
         let q = p - c;
-        smax(q.len() - r - t, q[2] - 0.3 * r - 0.22 * (4.0 * q[1].atan2(q[0]) + c[0]).sin(), 0.25)
+        let run = 0.05 * (9.0 * q[1].atan2(q[0]) + 2.0 * q[2]).sin(); // where the coat ran down before it set
+        smax(q.len() - r - t - run, q[2] - 0.3 * r - 0.22 * (4.0 * q[1].atan2(q[0]) + c[0]).sin(), 0.25)
     };
     let e = V3::splat(r + t + 0.1);
     ops.push(add(Func(skin, c - e, c + e), 0.05));
@@ -125,23 +150,27 @@ fn stall(cfg: &Cfg, h: f64) -> (Vec<Op>, Vec<(f64, f64, f64)>) {
     let (c, rim) = (v(-10.2, -15.8, h), 3.7);
     let tub = move |p: V3| {
         let q = p - c;
-        let weave = 0.14 * (9.0 * q[1].atan2(q[0])).sin() * (3.4 * q[2]).sin();
+        // round withies that pass in front of and behind eighteen stakes, every other row the other way
+        let (row, a) = ((q[2] / 0.62).floor(), q[1].atan2(q[0]));
+        let round = (1.0 - (2.0 * (q[2] / 0.62 - row) - 1.0).powi(2)).max(0.0).sqrt();
+        let weave = 0.24 * round * (0.55 + 0.45 * (9.0 * a + PI * row).cos()) - 0.1;
         smax(q[0].hypot(q[1]) - 2.0 - 0.17 * q[2] - weave, (q[2] - 0.5 * rim).abs() - 0.5 * rim, 0.2) * 0.8
     };
     ops.push(add(Func(tub, c - v(3.0, 3.0, 0.1), c + v(3.0, 3.0, rim + 0.1)), 0.1));
     let top = c + UP * rim;
     for (x, y, z) in [(-1.15, -0.8, 0.5), (1.2, -0.7, 0.45), (0.0, 1.2, 0.5), (0.05, -0.1, 1.5)] {
-        ops.push(add(Sphere(top + v(x, y, z), 1.25), 0.03));
-        ops.push(sub(Sphere(top + v(x, y, z + 1.45), 0.42), 0.12));
+        ops.push(add(fruit(top + v(x, y, z), 1.27, v(0.3 * x, 0.3 * y, 1.0).unit()), 0.03));
+        let stalk = top + v(1.12 * x, 1.12 * y, z + 0.75);
+        ops.push(add(rod(stalk, stalk + v(0.2 * x, 0.25, 0.85), cfg.r_haft(0.3)), 0.04));
     }
     ops.push(add(Ring(top, UP, 2.6, 0.42), 0.06));
     let handle: Vec<V3> = linspace(0.0, PI, 13).map(|a| top + v(2.45 * a.cos(), 0.9 * a.cos(), 3.9 * a.sin())).collect();
     ops.push(add(limb(&handle, &[cfg.fdm_min(0.48, 0.6); 2], 2), 0.1));
     // the one it could not wait for: three bites
     let c = v(-14.3, -13.0, h + 2.0);
-    ops.push(add(Sphere(c, 1.55), 0.1));
+    ops.push(add(fruit(c, 1.6, v(0.7, 0.5, 0.4).unit()), 0.1));
     for d in [v(0.55, -1.0, 0.75), v(-0.35, -1.15, 0.6), v(0.1, -1.0, 1.2)] {
-        ops.push(sub(Sphere(c + d.unit() * 1.65, 0.75), 0.05));
+        ops.push(sub(Displace(Sphere(c + d.unit() * 1.65, 0.75), |p: V3| 0.05 * (9.0 * p[0]).sin(), 0.06), 0.05)); // grooves of the teeth
     }
     // last time's got away: it is still stuck to the tail
     ops.extend(finished(cfg, v(13.7, 16.0, h + 2.4), 1.5, v(0.35, 0.3, 1.0), h + 0.8));
@@ -254,15 +283,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let u = v(q * a.cos(), q * a.sin(), z);
         let c = c0 + u.zip(rad - V3::splat(1.75), |a, b| a * b);
         rock.push(add(
-            Displace(
-                Ellipsoid(
-                    c,
-                    v(2.0, 1.55, 1.75),
-                    rot(rng.uniform(-40.0, 40.0), rng.uniform(-40.0, 40.0), rng.uniform(0.0, 180.0)),
-                ),
-                relief(&n1, 0.1, v(3.0, 3.0, 1.0)),
-                0.12,
-            ),
+            nut(&n1, c, v(2.0, 1.55, 1.75), rot(rng.uniform(-40.0, 40.0), rng.uniform(-40.0, 40.0), rng.uniform(0.0, 180.0))),
             0.22,
         ));
     }
@@ -271,13 +292,16 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (lo, hi) = bounds.into_iter().reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).unwrap();
     let mut f = Field::new(v(lo[0] - 1.0, lo[1] - 1.0, (lo[2] - 1.0).max(h - 0.8)), hi + V3::splat(1.0), cfg.vox(0.146));
     f.apply_ops(&ops);
-    // slow folds of caramel instead of scales
+    // slow folds of caramel instead of scales, drawn into fine lines on the way down; bubbles from the boiling, some of
+    // them burst
+    let (burst, blister) = (bubbles(2.4, 0.3, (0.28, 0.5), SEED), bubbles(3.4, 0.3, (0.45, 0.85), SEED + 4));
     let muzzle = hp(0.0, -2.6, 0.0);
     f.ripple(0.8, |p| {
         let w = n1.at(v(p[0], p[1], p[2] * 0.45));
         let sag = (2.1 * (p[2] - h) + 2.6 * w + 0.5 * p[1]).sin();
         let quiet = (((p - muzzle).len() - 4.6) / 2.0).clamp(0.0, 1.0);
-        -quiet * (0.13 * sag + 0.16 * w)
+        let line = (5.5 * (p[0].abs() + 0.6 * p[1]) + 3.0 * w).sin() * (0.5 + 0.5 * sag);
+        -quiet * (0.13 * sag + 0.16 * w + 0.045 * line - 0.2 * burst(p) + 0.17 * blister(p))
     });
     f.apply_ops(&rock);
     f.apply_each(&det);
@@ -295,11 +319,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let nuts = [(-14.4, -8.6, 30.0), (-16.6, -4.6, 80.0), (15.0, -9.6, 120.0), (-12.6, 13.6, 10.0), (-15.4, 11.4, 60.0)];
     for (x, y, a) in nuts.iter().copied() {
         ground.push(add(
-            Displace(
-                Ellipsoid(v(x, y, h + 1.5), v(2.3, 1.45, 1.35), rot(0.0, 8.0, a)),
-                relief(&n1, 0.12, v(3.0, 3.0, 1.0)),
-                0.14,
-            ),
+            nut(&n1, v(x, y, h + 1.5), v(2.3, 1.45, 1.35), rot(0.0, 8.0, a)),
             0.12,
         ));
     }

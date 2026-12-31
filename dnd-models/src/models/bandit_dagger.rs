@@ -5,7 +5,7 @@ use crate::geom::{basis, linspace, v, M3, V3};
 use crate::kits::common::arange;
 use crate::kits::figure::grip_ops_end;
 use crate::kits::garb::cloth_noise;
-use crate::kits::monster::human::dagger_ops;
+use crate::kits::arms::dagger_ops;
 use crate::kits::place::Union;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Diff, Skirt};

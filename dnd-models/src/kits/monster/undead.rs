@@ -2,16 +2,9 @@
 use crate::geom::{v, M3, V3};
 use crate::kits::place::{Local, two_bone};
 use crate::kits::undead::spline;
-use crate::sdf::{add, sub, Cuboid, Op, Tube};
+use crate::sdf::{add, sub, Cuboid, Op};
 use crate::Cfg;
-
-/// A long seamless tube as several Tube primitives of at most n segments sharing their end points, so each
-/// is evaluated only over its own bounding box (one Tube over a whole coiled body evaluates every segment
-/// across the whole body's box). Blend the chunks with a small k: they meet end to end with equal radii.
-pub fn tube_chunks(q: &[V3], rs: &[f64], n: usize, exact: bool) -> Vec<Tube> {
-    let ends = (0..q.len() - 1).step_by(n).map(|i| (i, (i + n).min(q.len() - 1)));
-    ends.map(|(i, j)| Tube::new(&q[i..=j], &rs[i..=j], exact)).collect()
-}
+pub use crate::kits::common::tube_chunks;
 
 /// Flat strap (width w, thickness t) along a spline through pts, its broad face turned away from center.
 pub fn strap_ops(pts: &[V3], center: V3, w: f64, t: f64, k: f64, n_per: usize) -> Vec<Op> {

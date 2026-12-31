@@ -331,7 +331,7 @@ impl ClassKit for Kit {
             0.04,
         ); // adjusting screw
         let back = v(-0.8, 0.3, 0.2);
-        let (fb, fd) = hero.fist(cfg, rh, -wd, back, hr);
+        let (fb, fd) = hero.fist(cfg, rh, -wd, back);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, rh, -wd, back)?;

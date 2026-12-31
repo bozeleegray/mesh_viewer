@@ -5,7 +5,7 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, V3, basis, linspace, rot, v};
 use crate::kits::garb::cloth_noise;
 use crate::kits::limbs::{chain, chain_even};
-use crate::kits::monster::human::dagger_ops;
+use crate::kits::arms::dagger_ops;
 use crate::kits::pose::{Joints, Pose, Sides};
 use crate::kits::prims::{Blade, Inter, Plane, Skirt};
 use crate::kits::scimitar::scimitar;

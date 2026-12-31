@@ -334,10 +334,6 @@ fn goblin_child(o: &mut Vec<Op>, at: &Local, cfg: &Cfg) {
     }
     let k = head_frame(at);
     o.extend(goblin::head_ears(cfg, &k, Mood::Stare, [[3.7, 1.0, 1.7], [3.4, 1.6, -0.5]]));
-    for s in [-1.0, 1.0] {
-        // ridge that carries the brow, which reaches past the skull
-        o.push(add(k.ell([1.05 * s, -0.95, 1.65], [0.8, 0.75, 0.36]), 0.15));
-    }
     // salt herring across the crown, its head on the goblin's right
     let f = Local::new(k.p(0.0, 0.15, 2.85), k.r * basis(UP, v(1.0, 0.15, 0.0)), 1.15);
     o.extend(fish(cfg, &f, 0.35));

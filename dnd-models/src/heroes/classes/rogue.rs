@@ -15,11 +15,10 @@ use crate::geom::{M3, Pair, V3, basis, linspace, v};
 use crate::heroes::core::{Hero, Stance};
 use crate::heroes::headgear::fitted;
 use crate::heroes::{Class, ClassKit, wear};
-use crate::kits::monster::human as folk;
 use crate::kits::place::Union;
 use crate::kits::pose::{Joints, Sides};
 use crate::kits::prims::{Blade, Diff, Disc, Plane, Plate, Skirt};
-use crate::kits::{bandit, common, garb, human, pose, townsfolk};
+use crate::kits::{arms, bandit, common, garb, human, pose, townsfolk};
 use crate::models::halfling_rogue;
 use crate::sdf::{Cone, Cuboid, Ellipsoid, Field, Local, Op, Ring, Sphere, add};
 use crate::{Cfg, Result};
@@ -313,7 +312,7 @@ impl ClassKit for Kit {
             let ax = v(sx * DAG_X, 0.35, -1.0).unit();
             // a dagger with a blade no thinner than what a small figure prints
             let (blade, ds) = (3.4 * 1.0_f64.max(s / 0.8).sqrt(), 0.8_f64.max(s));
-            let mut dg = folk::dagger_ops(cfg, hd, ax, v(0.0, -1.0, 0.0), blade, ds, true);
+            let mut dg = arms::dagger_ops(cfg, hd, ax, v(0.0, -1.0, 0.0), blade, ds, true);
             dg[1] = add(stout_blade(cfg, hd, ax, blade, ds), dg[1].k);
             for o in &dg {
                 let (lo, hi) = o.prim.bbox();
@@ -408,7 +407,7 @@ pub fn hood_parts(cfg: &Cfg, j: &Joints, p: Local, ear_holes: bool) -> (Vec<Op>,
     (vec![add(hood, 0.25)], (o_cut, n_cut))
 }
 
-/// The blade of `kits::monster::human::dagger_ops`, wider and thicker.
+/// The blade of `kits::arms::dagger_ops`, wider and thicker.
 fn stout_blade(cfg: &Cfg, c: V3, ax: V3, blade: f64, s: f64) -> Blade {
     let flat = v(0.0, -1.0, 0.0);
     let g0 = c + ax * s;

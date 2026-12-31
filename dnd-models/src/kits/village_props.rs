@@ -218,27 +218,9 @@ pub fn skull(cfg: &Cfg, x: f64, y: f64, z: f64, s: f64, ang: f64) -> Manifold {
     diff(&union(&m), &cut).rotate(0.0, 0.0, ang).translate(x, y, z)
 }
 
-/// Round log pile from z0 (bury the foot in the base plate) to its sawn top at z1, tapering from 1.08 r at the foot
-/// to r at the top, with a locating pin. Resin builds get bark detail as lengthwise axe flats and shallow horizontal
-/// ring cracks, plus a sawn check across the top.
+/// `swamp::round_pile` with its pin.
 pub fn round_pile(cfg: &Cfg, x: f64, y: f64, z0: f64, z1: f64, r: f64, rng: &mut Rng) -> Manifold {
-    let s = cfg.seg(28);
-    let log = cone(x, y, z0, r * 1.08, r, z1 - z0, s);
-    let mut cuts = Vec::new();
-    if !cfg.fdm {
-        for a in rng.uniforms(0.0, 360.0, 4) {
-            let za = z0 + rng.uniform(1.0, 4.0);
-            let zb = (z1 - 0.8).min(za + rng.uniform(4.0, 8.0));
-            cuts.push(bx(r * 1.08 - 0.3, r + 2.0, -r * 2.0, r * 2.0, za, zb).rotate(0.0, 0.0, a).translate(x, y, 0.0));
-        }
-        for _ in 0..3 {
-            let zc = rng.uniform(z0 + 3.0, z1 - 2.0);
-            cuts.push(&cyl(x, y, zc, r * 1.2, 0.35, s) - &cyl(x, y, zc - 1.0, r * 1.08 - 0.3, 3.0, s));
-        }
-        let a = rng.uniform(0.0, 180.0);
-        cuts.push(bx(-r * 0.7, r * 0.7, -0.17, 0.17, z1 - 0.3, z1 + 1.0).rotate(0.0, 0.0, a).translate(x, y, 0.0));
-    }
-    union(&[diff(&log, &cuts), pin(cfg, x, y, z1)])
+    crate::kits::swamp::round_pile(cfg, x, y, z0, z1, r, rng, true)
 }
 
 /// Removable plank platform, w (X) by d (Y), underside at height z, centered on (cx, cy). Joists run along X at the
@@ -324,7 +306,7 @@ pub fn cross_brace(cfg: &Cfg, p: [f64; 2], q: [f64; 2], z_lo: f64, z_hi: f64, r_
 }
 
 /// A crow perched on a post top, facing rot degrees from +X: plump body, head, heavy beak and a
-/// wedge tail; feet tucked under (no thin legs).
+/// wedge tail; feet tucked under (no thin legs). About 5 mm long, half the size of `gothic_props::raven`.
 pub fn crow(cfg: &Cfg, x: f64, y: f64, z: f64, rot: f64) -> Manifold {
     let k = cfg.pick(1.0, 1.25);
     let body = sphere(1.0, 16).scale(1.4, 0.85, 0.95).translate(0.0, 0.0, 1.0);

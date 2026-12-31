@@ -10,9 +10,29 @@ use crate::kits::garb::{apron_ops, Dress};
 use crate::kits::pose::{self, Pose, Sides};
 use crate::kits::prims::{Disc, Inter, Plane};
 use crate::kits::undead::{flat, spline, taper};
-use crate::sdf::{add, rod, sub, Cone, Cuboid, Ellipsoid, Ring, Sphere, Tube};
+use crate::noise::Noise3;
+use crate::sdf::{add, rod, sub, Cone, Cuboid, Displace, Ellipsoid, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::TAU;
+
+/// Wood grain along d, for a round part whose axis runs through c.
+fn wood(c: V3, d: V3, seed: u64) -> impl Fn(V3) -> f64 + Send + Sync {
+    let (m, n) = (basis(d, UP), Noise3::with_size(1.1, seed, 24));
+    move |p| {
+        let q = m.inv(p - c);
+        let wander = n.at(v(q[0], q[1], 0.22 * q[2]));
+        0.05 * (13.0 * q[1].atan2(q[0]) + 4.0 * wander).sin() + 0.06 * wander
+    }
+}
+
+/// Burlap round the upright axis through c, gathered into pleats toward the tie at height z.
+fn burlap(c: V3, z: f64) -> impl Fn(V3) -> f64 + Send + Sync {
+    move |p| {
+        let a = (p[1] - c[1]).atan2(p[0] - c[0]);
+        let near = (1.0 - (p[2] - z).abs() / 2.6).clamp(0.0, 1.0);
+        0.05 * (20.0 * a).sin() * (8.6 * p[2]).sin() + near * 0.2 * (9.0 * a + 0.8 * (3.0 * a).sin()).sin()
+    }
+}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let (diam, seed) = (25.0, 4823);
@@ -90,6 +110,17 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for sx in [-1.0, 1.0] {
         let curl = [(0.1, -2.6, -1.15), (0.8, -2.55, -1.45), (1.6, -2.2, -1.2), (2.0, -2.0, -0.6), (1.65, -2.2, -0.3)];
         det.push(add(taper(&spline(&curl.map(|(x, y, z)| p(sx * x, y, z)), 5), 0.5, 0.32), 0.08)); // moustache
+        if !cfg.fdm {
+            // strands of the moustache, bags and crow's feet round the eyes
+            for (dy, dz) in [(-0.16, 0.24), (-0.2, -0.22)] {
+                det.push(add(taper(&spline(&curl.map(|(x, y, z)| p(sx * x, y + dy, z + dz * (1.0 - 0.3 * x))), 5), 0.24, 0.16), 0.05));
+            }
+            let bag = [(0.36, -2.3, -0.3), (0.76, -2.28, -0.44), (1.18, -1.98, -0.28)].map(|(x, y, z)| p(sx * x, y, z));
+            det.push(add(taper(&spline(&bag, 4), 0.14, 0.12), 0.08));
+            for (z0, z1) in [(0.1, 0.42), (-0.06, -0.16)] {
+                det.push(sub(rod(p(sx * 1.42, -1.72, z0), p(sx * 1.82, -1.3, z1), 0.08), 0.06));
+            }
+        }
         det.push(add(Sphere(p(sx * 1.05, -1.7, -0.8), 0.62 * hs), 0.35)); // round cheek
         // bushy brow, drawn down to the nose
         det.push(add(Cone(p(sx * 0.26, -2.34, 0.36), p(sx * 1.25, -1.98, 0.92), 0.36, 0.42), 0.08));
@@ -151,6 +182,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let tc = hl + v(-0.1, -0.3, 1.0);
     let level = v(0.03, 0.03, 1.0).unit();
     let on = |x: f64, y: f64, z: f64| tc + v(x, y, z + 0.4);
+    let middle = on(-1.1, 1.3, 0.0);
+    let star = |turn: f64| {
+        move |p: V3| {
+            let q = p - middle;
+            0.09 * (9.0 * q[1].atan2(q[0]) + 5.0 * q[2] + turn).sin()
+        }
+    };
     det.extend([
         add(Disc(tc, level, 3.9, 0.5, 0.25), 0.2),
         add(Ring(on(0.0, 0.0, 0.0), level, 3.65, 0.42), 0.08),
@@ -166,8 +204,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         det.push(sub(rod(foot + d * 1.05, foot + d * 1.36 + UP * 1.1, 0.11), 0.04));
     }
     det.extend([
-        add(Ellipsoid(on(-1.1, 1.3, 1.5), v(1.55, 1.55, 0.55), M3::ID), 0.05),
-        add(Ellipsoid(on(-1.1, 1.3, 2.15), v(1.15, 1.15, 0.5), M3::ID), 0.05),
+        // combed by the star nozzle
+        add(Displace(Ellipsoid(on(-1.1, 1.3, 1.5), v(1.55, 1.55, 0.55), M3::ID), star(0.0), 0.1), 0.05),
+        add(Displace(Ellipsoid(on(-1.1, 1.3, 2.15), v(1.15, 1.15, 0.5), M3::ID), star(1.1), 0.1), 0.05),
         sub(Sphere(on(-1.1, 1.3, 2.95), 0.72), 0.08),
     ]);
     let stamp = on(-2.35, -1.2, 1.28);
@@ -206,6 +245,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let (el, sh) = (jt.elbow[sx], jt.sh[sx]);
         pose::sleeve_folds(&mut body, el, sh, 0.92 * s * 1.28, 3, s, (jt.wrist[sx] - el).perp((sh - el).unit()));
     }
+    // the smock is linen: soft dents, and creases that run from the buttons across the belly
+    let linen = Noise3::new(1.7, seed);
+    body.ripple(0.5, |p| {
+        let cloth = ((5.6 - p[0].hypot(p[1])) / 0.6).clamp(0.0, 1.0) * ((p[2] - h - 6.4) / 0.8).clamp(0.0, 1.0) * ((h + 20.5 - p[2]) / 1.5).clamp(0.0, 1.0);
+        let pull = (1.0 - (p[2] - belly[2] - 1.3).abs() / 3.6).max(0.0) * f64::from(u8::from(p[1] < 0.0));
+        cloth * (0.1 * linen.at(p) + 0.07 * pull * (4.2 * p[2] + 1.6 * (1.3 * p[0]).cos() + 2.0 * linen.at(p * 0.6)).sin())
+    });
     let mut ants = Vec::new();
     // the thief: off the tray with the cherry of the cupcake
     let thief = Ant { at: on(1.2, -1.1, 0.1), ahead: v(1.0, -0.2, 0.0), up: level, size: 0.9, gait: 1.0 };
@@ -250,8 +296,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let z = h + 0.4;
     let mut ground = vec![
         candy::frosting(h, r_top, seed, 0.6, 1.0),
-        add(Ellipsoid(v(7.0, 5.4, z + 1.7), v(2.5, 2.3, 2.7), M3::ID), 0.0),
-        add(Cone(v(7.0, 5.4, z + 3.8), v(7.2, 5.5, z + 5.4), 1.0, 1.6), 0.3),
+        add(Displace(Ellipsoid(v(7.0, 5.4, z + 1.7), v(2.5, 2.3, 2.7), M3::ID), burlap(v(7.0, 5.4, 0.0), z + 4.1), 0.3), 0.0),
+        add(Displace(Cone(v(7.0, 5.4, z + 3.8), v(7.2, 5.5, z + 5.4), 1.0, 1.6), burlap(v(7.1, 5.45, 0.0), z + 4.6), 0.3), 0.3),
         add(Ring(v(7.0, 5.4, z + 4.1), v(0.1, 0.0, 1.0).unit(), 1.15, 0.36), 0.05),
         sub(Sphere(v(7.3, 5.5, z + cfg.pick(6.4, 7.5)), 1.3), 0.1),
     ];
@@ -270,18 +316,28 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         }
     }
     for (x, y, up, a) in [(9.9, -1.9, 0.0, 20.0), (8.3, -2.2, 0.0, 65.0), (9.1, -2.0, 1.36, 40.0)] {
-        ground.push(add(Cuboid(v(x, y, z + 0.85 + up), V3::splat(0.72), 0.12, rot(0.0, 0.0, a)), 0.04));
+        ground.push(add(candy::sugar(Cuboid(v(x, y, z + 0.85 + up), V3::splat(0.72), 0.12, rot(0.0, 0.0, a)), a as u64, 0.09), 0.04));
     }
     // rolling pin
     let (pin, d) = (v(-7.7, 0.4, h + 1.45), v(0.2, 1.0, 0.0).unit());
-    ground.push(add(Disc(pin, d, 1.05, 2.9, 0.2), 0.08));
+    ground.push(add(Displace(Disc(pin, d, 1.05, 2.9, 0.2), wood(pin, d, seed), 0.12), 0.08));
     ground.push(add(rod(pin - d * 4.4, pin + d * 4.4, cfg.r_haft(0.45)), 0.05));
+    // dough still on it
+    for (t, a, r) in [(-1.6, 60.0, 0.62), (0.7, 115.0, 0.8), (1.9, 80.0, 0.45)] {
+        let (s, c) = f64::to_radians(a).sin_cos();
+        let out = d.cross(UP).unit() * c + UP * s;
+        ground.push(add(Ellipsoid(pin + d * t + out, v(r, 1.4 * r, 0.24), basis(out, d)), 0.12));
+    }
+    // batter off his sleeve: a splash with its drops
+    for (x, y, r) in [(-6.4, -6.5, 1.5), (-7.5, -5.6, 0.75), (-5.2, -7.9, 0.6), (-8.0, -7.2, 0.5), (-6.9, -8.5, 0.42)] {
+        ground.push(add(Ellipsoid(v(x, y, h + 0.68), v(r, 0.85 * r, 0.3 + 0.1 * r), M3::ID), 0.25));
+    }
     for e in [-1.0, 1.0] {
         ground.push(add(Ellipsoid(pin + d * e * 4.1, v(0.66, 0.66, 0.95), basis(d, UP)), 0.08));
     }
     let clear = [
         (-2.8, -1.0, 2.8), (2.8, 0.4, 2.8), (7.0, 5.4, 3.3), (7.3, 1.6, 2.6), (9.1, -2.0, 2.3), (8.6, -5.2, 1.6), (4.4, -7.0, 3.0),
-        (-1.9, -7.7, 3.2), (-8.3, -2.5, 1.9), (-7.7, 0.4, 2.0), (-7.1, 3.3, 1.9),
+        (-1.9, -7.7, 3.2), (-8.3, -2.5, 1.9), (-6.6, -6.6, 2.4), (-7.7, 0.4, 2.0), (-7.1, 3.3, 1.9),
     ];
     ground.extend(candy::sprinkles(cfg, h, r_top, 24, seed, &clear, 0.6));
     figure(candy::assemble(cfg, diam, seed, vec![body], &ground, 0.109)?, &[("crown", jt.crown[2] - h)])

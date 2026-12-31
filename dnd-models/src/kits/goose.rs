@@ -1,4 +1,4 @@
-//! Geese: trunk and head for any stance, and a wing spread wide; the neck is the model's own. (Fence Segment, Fighting Pit)
+//! Geese: trunk and head for any stance, and a wing spread wide; the neck is the model's own. (Fence Segment, Fighting Pit, Perchta)
 use crate::Cfg;
 use crate::geom::{V3, rot, v};
 use crate::kits::limbs::FlatCone;
@@ -7,17 +7,28 @@ use crate::sdf::{Cone, Op, add};
 
 /// Trunk, tail, legs and webbed feet of a goose in the frame k, which stands on the ground; it looks toward -Y.
 pub fn trunk(cfg: &Cfg, k: &Local) -> Vec<Op> {
-    let mut o = vec![
+    let mut o = body(k);
+    for (s, y) in [(-1.0, 0.3), (1.0, -0.4)] {
+        o.extend(leg(cfg, k, s, y));
+    }
+    o
+}
+
+/// Trunk and tail alone.
+pub fn body(k: &Local) -> Vec<Op> {
+    vec![
         add(k.ell_r([0.0, 0.0, 3.3], [1.8, 2.7, 1.65], rot(-10.0, 0.0, 0.0)), 0.0),
         add(k.ell([0.0, -1.5, 3.7], [1.4, 1.4, 1.45]), 0.4),
         add(k.ell_r([0.0, 2.7, 3.3], [1.05, 1.2, 0.6], rot(28.0, 0.0, 0.0)), 0.35),
-    ];
+    ]
+}
+
+/// One leg with its webbed foot. s: 1 for its left one, y: how far back it stands.
+pub fn leg(cfg: &Cfg, k: &Local, s: f64, y: f64) -> Vec<Op> {
     let r = cfg.r_haft(0.48);
-    for (s, y) in [(-1.0, 0.3), (1.0, -0.4)] {
-        o.push(add(k.cone([0.8 * s, y, 2.2], [0.9 * s, y, 0.1], r + 0.15, r), 0.15));
-        for dx in [-0.5, 0.0, 0.5] {
-            o.push(add(k.cone([0.9 * s, y, 0.2], [0.9 * s + dx, y - 1.25, 0.15], 0.34, cfg.r_feature(0.32)), 0.15));
-        }
+    let mut o = vec![add(k.cone([0.8 * s, y, 2.2], [0.9 * s, y, 0.1], r + 0.15, r), 0.15)];
+    for dx in [-0.5, 0.0, 0.5] {
+        o.push(add(k.cone([0.9 * s, y, 0.2], [0.9 * s + dx, y - 1.25, 0.15], 0.34, cfg.r_feature(0.32)), 0.15));
     }
     o
 }

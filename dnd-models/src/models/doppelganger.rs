@@ -5,7 +5,7 @@
 //! between the two halves melts and drips.
 use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, UP, V3, modulo, rot, v};
-use crate::kits::monster::human::dagger_ops;
+use crate::kits::arms::dagger_ops;
 use crate::kits::pose::{Pose, Sides};
 use crate::kits::{claws, pose};
 use crate::mesh::largest;

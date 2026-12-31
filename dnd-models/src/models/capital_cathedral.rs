@@ -530,7 +530,9 @@ fn apse_roof(cfg: &Cfg) -> Manifold {
     let rs = |z: f64| r - (z - ze) / tp;
     let dz = cfg.pick(2.6, 4.0);
     let step = cfg.pick(0.4, 0.5);
-    let mut prof = vec![[0.0, ZN + NX * tp], [NX, ZN], [r, ZN - oe * tp], [r, ze]];
+    // blunt eave, level with that of the gable roof: a short horizontal soffit instead of a knife edge
+    let zs = ZN - oe * tp + cfg.pick(0.9, 1.4);
+    let mut prof = vec![[0.0, ZN + NX * tp], [NX + (ZN - zs) / tp, zs], [r, zs], [r, ze]];
     let mut z = ze + dz;
     while rs(z + dz) > r_t + 2.0 {
         prof.extend([[rs(z), z], [rs(z) + step, z + step]]);

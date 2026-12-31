@@ -4,11 +4,11 @@
 //! in a goldfish bowl from the fair, looking the other way. The goldfish comes up for the sugar; the wraith snatches at
 //! the thief. Base: piped frosting with sprinkles, a strip of tickets, a pennant on a candy cane.
 use crate::bases::base_dims;
-use crate::geom::{linspace, modulo, rot, v, M3, UP, V3};
+use crate::geom::{interp, linspace, modulo, rot, v, M3, UP, V3};
 use crate::kits::candy::{self, stout, TwistTube};
 use crate::kits::limbs::limb;
 use crate::kits::undead::spline;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Field, Func, Local, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
@@ -52,7 +52,11 @@ fn raccoon(cfg: &Cfg, b: Local, look: V3, seed: u64) -> Field {
     fur.push(add(Tube::new(&tail, &radii, false), 0.2));
     let mut f = candy::open_field(cfg, &fur, b.c[2], 0.09, 1.6);
     let hair = Noise3::new(0.55, seed);
-    f.ripple(0.6, |p| 0.2 * hair.at(v(p[0], p[1], 0.4 * p[2])));
+    // tufts, each of them combed downward
+    f.ripple(0.6, |p| {
+        let tuft = hair.at(v(0.6 * p[0], 0.6 * p[1], 0.25 * p[2]));
+        0.15 * hair.at(v(p[0], p[1], 0.4 * p[2])) + 0.16 * (1.0 - (tuft / 0.3).abs()).max(0.0)
+    });
 
     // face: raised mask, eyes, pointed muzzle, ears
     let ear = thin(cfg.fdm_min(0.36, 0.58));
@@ -66,6 +70,13 @@ fn raccoon(cfg: &Cfg, b: Local, look: V3, seed: u64) -> Field {
         late.push(add(hd.ell(q(1.05 * s, -0.1, 1.3), v(0.62, ear, 0.78), rot(0.0, 18.0 * s, 0.0)), 0.12));
         if !cfg.fdm {
             late.push(sub(hd.ell(q(1.08 * s, 0.32, 1.42), v(0.36, 0.2, 0.46), rot(0.0, 18.0 * s, 0.0)), 0.06));
+        }
+        if !cfg.fdm {
+            // whisker pads and toes
+            late.push(add(hd.ell(q(0.3 * s, 2.05, -0.55), v(0.34, 0.42, 0.3), M3::ID), 0.08));
+            for t in [-0.3, 0.0, 0.3] {
+                late.push(add(b.sphere(q((2.32 + t) * s, 2.85 - 0.5 * t.abs(), 0.3), 0.26), 0.05));
+            }
         }
         // long hind foot beside the bowl; the hand closes on the floss with three fingers
         late.push(add(b.cone(q(1.7 * s, 0.8, 0.35), q(2.3 * s, 2.5, 0.35), 0.55, 0.45), 0.1));
@@ -191,7 +202,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut f = candy::open_field(cfg, &ops, h, 0.106, 4.0);
 
-    // fibers: fine ridges winding up the body, broken by noise
+    // fibers: ridges winding up the body, broken by noise, and finer ones across them; where the sugar did not spin, it
+    // stands in grains
+    let grain = bubbles(1.5, 0.2, (0.22, 0.4), SEED);
     let (n1, n2) = (Noise3::new(1.6, SEED), Noise3::new(0.6, SEED + 1));
     f.map(|p, d| {
         if d.abs() >= 0.9 {
@@ -200,7 +213,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let a = (p[1] - 1.0).atan2(p[0] - 0.3);
         let w = n1.at(v(p[0], p[1], p[2] * 0.6));
         let fiber = (5.0 * a + 1.15 * (p[2] - h) + 2.4 * w).sin().abs();
-        d + 0.30 * (0.5 - fiber.sqrt()) + 0.13 * n2.at(p) + 0.3 * w
+        let cross = (11.0 * a - 2.3 * (p[2] - h) + 3.1 * w + 1.2 * n2.at(p * 0.5)).sin().abs().sqrt();
+        d + 0.30 * (0.5 - fiber.sqrt()) + 0.11 * (0.6 - cross) + 0.11 * n2.at(p) + 0.3 * w - 0.2 * grain(p)
     });
 
     // hood opening with two embers and a small round mouth, then crisp parts
@@ -230,6 +244,24 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let t = hand + fw - side * (sx * 0.6);
         late.push(add(tube(&[t, t + up + fw * 0.8, t + up * 1.1 + fw * 2.0], &[0.48, 0.4, cfg.tip(0.2)]), 0.12));
     }
+    // threads that have come loose from the billows and bow out, both ends still in the floss
+    for i in 0..cfg.choose(20, 9) {
+        let (k, a) = (i as f64, 2.4 * i as f64);
+        let up = 9.6 + 12.0 * (k * 0.618).fract();
+        if up > 19.0 && a.sin() < 0.0 {
+            continue; // not over the chest, where the hands and the hood are
+        }
+        let rad = interp(up, &[9.0, 13.0, 18.0, 22.0], &[4.6, 3.7, 4.6, 5.0]);
+        let on = |a: f64, up: f64, out: f64| z(0.4 + (rad + out) * a.cos(), 1.1 + 0.8 * (rad + out) * a.sin(), up);
+        let (da, rise) = (0.5 + 0.25 * k.sin(), 2.2 + (1.7 * k).cos());
+        let line = [on(a, up, -0.9), on(a + 0.3 * da, up + 0.35 * rise, 1.1), on(a + 0.75 * da, up + 0.8 * rise, 1.15), on(a + da, up + rise, -0.9)];
+        late.push(add(tube(&spline(&line, 5), &[0.31; 16]), 0.15));
+    }
+    // the edge of the hood is fraying: strings hang across the opening
+    for (x0, x1, z0, z1) in [(-1.7, -2.0, 1.7, -0.6), (1.2, 2.05, 2.2, 0.2), (0.3, 1.5, 2.5, 1.9)] {
+        let line = [p(x0, -2.75, z0), p(0.5 * (x0 + x1), -3.0, 0.5 * (z0 + z1) - 0.5), p(x1, -2.7, z1)];
+        late.push(add(tube(&spline(&line, 5), &[0.36, 0.33, 0.31, 0.3, 0.3, 0.3, 0.3, 0.3, 0.31, 0.33, 0.36]), 0.15));
+    }
     // curling wisps
     for (q, r) in [
         ([z(0.6, 4.4, 29.4), z(1.6, 6.2, 30.0), z(2.0, 7.4, 28.6), z(1.2, 7.4, 27.6)], 0.95),
@@ -244,7 +276,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let (x, y, up) = (p[0], p[1] - 1.4, p[2] - h);
         let a = y.atan2(x);
         let turn = modulo((a - 0.42 * up) / TAU, 1.0);
-        let print = 0.1 * (3.0 * (5.0 * a + 0.9 * up).sin()).clamp(-1.0, 1.0);
+        // creased by the fist that held it, soft with the syrup that ran down
+        let crease = 0.09 * n1.at(p * 1.3) + 0.12 * (1.0 - (n1.at(p * 0.7 + V3::splat(9.0)) / 0.07).abs()).max(0.0);
+        let print = crease + 0.1 * (3.0 * (5.0 * a + 0.9 * up).sin()).clamp(-1.0, 1.0);
         let d = (x.hypot(y) - (1.35 + 0.265 * up.clamp(0.0, 12.0) + 0.32 * turn + print)) * 0.9;
         smax(d, up - 9.6 - 0.25 * (3.0 * a).sin(), 0.3)
     };

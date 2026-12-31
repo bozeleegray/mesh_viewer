@@ -2,11 +2,19 @@
 //! (yard) side stand open under a front beam and an end tie beam carried on one corner post with
 //! 45-degree knee braces. A removable 50-degree shingle gable roof with timber gables. Two pieces:
 //! shop and roof.
-use crate::geom::{M3, V3, linspace, v};
-use crate::kits::rustic_village::{BASE, barrel, earth, ell, ring, wall};
-use crate::kits::village::{Opening, T, bx, cyl, diff, hull, on_face, prism_on, rod, union};
+//!
+//! Detail pass (#2823): the cooper has built the open barrel round himself and is stuck in it to the waist. He braces one hand
+//! on the rim and reaches for the hammer with the other, to knock the hoops off again. His dog has the hammer and wants to
+//! play. Behind the raised staves a mouse bowls one of the loose hoops along with a stick. A pail of water stands by the fire.
+use crate::geom::{M3, UP, V3, linspace, rot, v};
+use crate::kits::folk::{Local, Mouth, face, grip, hoop, sleeved, two_bone};
+use crate::kits::person::open_hand;
+use crate::kits::rustic_village::{BASE, barrel, barrel_r, earth, ell, ring, wall};
+use crate::kits::sled_dog::{dog_head, dog_leg};
+use crate::kits::village::{Opening, T, bx, chain, cone, cyl, diff, hull, on_face, prism_on, revolve, rod, section, solid, union};
 use crate::kits::village_walls::gable_roof;
 use crate::rng::Rng;
+use crate::sdf::{Cone, Field, Op, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -123,13 +131,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.push(hoop_rack(cfg, -19.0, 1.0, y1 - T, z0 + 27.0, &mut rng));
     // barrels: raised staves over the cresset, a trussed open barrel, finished barrels
     parts.push(raised_barrel(cfg, -8.5, -9.5, z0, &mut rng));
-    parts.push(barrel(cfg, 12.0, 3.9, 4.6, &mut rng, false, 18).translate(2.5, 4.0, z0 - 0.3));
-    // hoop driver and hammer resting on the trussed barrel's rim
-    let rh = cfg.r_haft(0.45);
-    parts.push(bx(0.2, 1.6, 6.2, 8.8, z0 + 11.5, z0 + 12.6));
-    parts.push(
-        &rod(v(5.5, 2.0, z0 + 11.9), v(5.5, 7.5, z0 + 11.9), rh, cfg.seg(24)) + &bx(4.6, 6.4, 1.0, 3.0, z0 + 11.3, z0 + 13.0),
-    );
+    parts.push(trussed_barrel(cfg, &mut rng));
+    parts.extend([cooper(cfg), dog(cfg), mouse(cfg)].map(|o| sculpted(cfg, &o)));
+    parts.push(pail(cfg, -16.2, -16.6, z0));
+    // hoop driver left lying on the head of a finished barrel
+    parts.push(bx(5.3, 6.7, 12.7, 15.3, z0 + 9.9, z0 + 11.1));
     parts.push(barrel(cfg, 13.0, 4.0, 4.8, &mut rng, true, 18).translate(14.5, 13.0, z0 - 0.3));
     parts.push(barrel(cfg, 11.0, 3.6, 4.2, &mut rng, true, 18).translate(6.0, 14.0, z0 - 0.3));
     let (lh, lr) = (13.0, 4.7);
@@ -364,4 +370,265 @@ fn shaving_horse(cfg: &Cfg, x0: f64, x1: f64, yc: f64, z0: f64) -> Manifold {
         .map(|s| rod(v(dx, yc + s * 2.2, zs + 0.5), v(dx - 2.6, yc + s * 2.6, zs + 0.5), cfg.r_haft(0.45), cfg.seg(24)))
         .collect::<Vec<_>>();
     union(&[vec![seat, bridge, block, stave_, arm, head, foot, pin, blade], legs, handles].concat())
+}
+
+// ---------------------------------------------------------------- the cooper in his own barrel
+
+/// Middle of the open barrel on the floor, its height and the outer radius of its ends and its belly.
+const TUB: V3 = v(2.5, 4.0, BASE - 0.3);
+const TUB_H: f64 = 12.0;
+const TUB_R: [f64; 2] = [3.9, 4.6];
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The trussed barrel. It is filled up to just under the rim: the cooper closes its mouth, and a hollow below him would be sealed.
+fn trussed_barrel(cfg: &Cfg, rng: &mut Rng) -> Manifold {
+    let shell = barrel(cfg, TUB_H, TUB_R[0], TUB_R[1], rng, false, 18);
+    let (z0, z1) = (0.6, TUB_H - 1.0);
+    let side = linspace(z0, z1, 12).map(|z| [barrel_r(z, TUB_H, TUB_R[0], TUB_R[1]) - 0.5, z]);
+    let core = revolve(&section(&[vec![[0.0, z0]], side.collect(), vec![[0.0, z1]]].concat()), cfg.seg(64));
+    (&shell + &core).translate(TUB[0], TUB[1], TUB[2])
+}
+
+/// The cooper's frame: he would stand on the floor of the barrel, turned toward the dog (-Y). The rim is at RIM in it.
+fn cooper_frame() -> Local {
+    Local::new(TUB + UP * 1.2, rot(0.0, 0.0, -10.0), 1.0)
+}
+
+const RIM: f64 = TUB_H - 1.2;
+
+/// His upper body, bent forward and to his right over the rim; the origin is in his waist.
+fn trunk() -> Local {
+    let k = cooper_frame();
+    Local::new(k.p(0.0, 0.0, 12.0), k.r * rot(14.0, -9.0, 0.0), 1.0)
+}
+
+/// Shoulder, elbow and wrist of the arm that reaches for the hammer.
+fn reach() -> [V3; 3] {
+    let t = trunk();
+    let sh = t.p(-3.2, -0.2, 6.5);
+    let [grip, _] = hammer_line();
+    let (elbow, wrist) = two_bone(sh, grip, 4.9, 4.6, v(-1.0, 0.0, 0.3));
+    [sh, elbow, wrist]
+}
+
+fn cooper(cfg: &Cfg) -> Vec<Op> {
+    let (k, t) = (cooper_frame(), trunk());
+    let mut o = vec![
+        add(k.cone([0.0, 0.0, 9.6], [0.0, 0.0, 11.2], 3.2, 3.2), 0.0), // fills the mouth of the barrel
+        add(k.ell([0.0, -0.3, 12.2], [3.5, 3.4, 2.0]), 0.4),           // and bulges over the rim
+        add(t.cone([0.0, 0.0, 0.5], [0.0, 0.0, 5.5], 2.9, 2.6), 0.4),
+        add(t.ell([0.0, -0.2, 6.0], [3.5, 2.3, 2.6]), 0.5),
+        add(t.cone([0.0, -0.1, 7.5], [0.0, -0.9, 10.2], 1.35, 1.25), 0.25),
+    ];
+    // leather apron: hem of the bib, its sides and the straps over the shoulders to the back
+    let seam = cfg.pick(0.3, 0.45);
+    let hem: Vec<[f64; 3]> = linspace(-38.0, 38.0, 9).map(|a: f64| [2.76 * a.to_radians().sin(), -2.76 * a.to_radians().cos(), 3.6]).collect();
+    o.push(add(t.tube(&hem, &[seam]), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(t.tube(&[[1.7 * s, -2.18, 3.6], [2.3 * s, -1.75, 2.0], [2.75 * s, -1.0, 0.6]], &[seam]), 0.05));
+        o.push(add(t.tube(&[[1.7 * s, -2.18, 3.6], [1.65 * s, -2.2, 6.4], [1.5 * s, -0.3, 8.35], [1.0 * s, 2.3, 5.4], [0.3 * s, 2.85, 1.4]], &[seam]), 0.05));
+        if !cfg.fdm {
+            o.push(add(t.sphere([1.7 * s, -2.4, 3.6], 0.42), 0.04)); // buckles
+        }
+    }
+    // the right arm, stretched toward the hammer, fingers spread
+    let [sh, elbow, wrist] = reach();
+    let d = (wrist - elbow).unit();
+    o.extend(sleeved(cfg, sh, elbow, wrist, 0.88));
+    o.push(add(Cone(wrist, wrist + d * 0.8, 0.6, 0.62), 0.15));
+    o.extend(open_hand(cfg, wrist + d * 1.2, d, v(0.0, 1.0, 0.0), 0.95, 0.12, 0.45, false));
+    // the left one, braced on the rim
+    let (u, w) = (k.dir(0.94, -0.34, 0.0), k.dir(0.34, 0.94, 0.0));
+    let c = k.p(0.0, 0.0, RIM) + u * TUB_R[0];
+    let out = (u * 0.55 + UP * 0.83).unit();
+    o.extend(grip(cfg, c, w, out, 0.5, 0.92, -1.0));
+    let sh = t.p(3.2, 0.0, 6.5);
+    let (elbow, wrist) = two_bone(sh, c + out * 1.7, 4.9, 4.7, k.dir(1.0, 0.7, 0.2));
+    o.extend(sleeved(cfg, sh, elbow, wrist, 0.88));
+    o.push(add(Cone(wrist, c + out * 1.0, 0.62, 0.65), 0.15));
+
+    // head: teeth clenched, looks down at the dog
+    let h = Local::new(t.p(0.0, -1.4, 11.6), k.r * rot(30.0, -8.0, 0.0), 1.0);
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, -0.14), (0.7, 0.5), 0.0));
+    o.push(add(h.ell([0.0, 0.75, 0.2], [2.05, 1.85, 2.05]), 0.1)); // hair
+    for s in [-1.0, 1.0] {
+        // worried brows and a mustache with turned-up ends
+        o.push(add(h.tube(&[[0.3 * s, -2.1, 0.88], [0.8 * s, -2.1, 0.78], [1.35 * s, -1.75, 0.5]], &[cfg.pick(0.3, 0.45)]), 0.08));
+        let line = [[0.05 * s, -2.4, -0.92], [0.8 * s, -2.3, -1.05], [1.55 * s, -1.85, -1.1], [2.0 * s, -1.6, -0.6]];
+        o.push(add(h.tube(&line, &[cfg.pick(0.36, 0.5), cfg.pick(0.42, 0.5), cfg.pick(0.34, 0.5), cfg.pick(0.3, 0.5)]), 0.08));
+    }
+    // leather cap
+    o.push(add(h.ell([0.0, 0.25, 1.15], [2.1, 2.2, 1.6]), 0.08));
+    o.push(add(hoop(h.p(0.0, 0.25, 1.1), h.dir(0.0, 0.0, 1.0), 2.05, cfg.pick(0.35, 0.5)), 0.06));
+    o
+}
+
+/// The dog's frame: it looks up at the cooper, chest on the ground and rump in the air.
+fn dog_frame() -> Local {
+    Local::new(v(3.5, -6.3, BASE - 0.15), rot(0.0, 0.0, -150.0), 0.85)
+}
+
+fn dog_skull() -> Local {
+    let k = dog_frame();
+    Local::new(k.p(0.0, -3.2, 5.2), k.r * rot(-15.0, 0.0, 0.0), k.s)
+}
+
+/// The hammer in the dog's mouth: the middle of its head, and the other end of its haft.
+fn hammer_line() -> [V3; 2] {
+    let h = dog_skull();
+    let (c, d) = (h.p(0.0, -1.7, -0.75), h.dir(1.0, 0.0, 0.0));
+    [c + d * 2.6, c - d * 1.6]
+}
+
+fn dog(cfg: &Cfg) -> Vec<Op> {
+    let (k, h) = (dog_frame(), dog_skull());
+    let mut o = vec![
+        add(k.ell([0.0, -0.6, 2.4], [1.4, 1.8, 1.5]), 0.0),
+        add(k.cone([0.0, 0.2, 2.8], [0.0, 3.7, 4.5], 1.3, 1.1), 0.4),
+        add(k.ell([0.0, 4.2, 4.6], [1.3, 1.5, 1.4]), 0.4),
+        add(k.cone([0.0, -1.3, 3.1], [0.0, -2.9, 4.9], 1.2, 0.9), 0.5),
+    ];
+    let thin = cfg.pick(0.42, 0.62);
+    for s in [-1.0, 1.0] {
+        o.extend(dog_leg(cfg, &k, [[1.05 * s, -0.7, 2.0], [1.35 * s, 0.45, 0.5], [1.3 * s, -1.6, 0.36], [1.3 * s, -2.6, 0.4]], [0.85, 0.6, thin, thin]));
+        o.extend(dog_leg(cfg, &k, [[0.95 * s, 4.2, 4.2], [1.25 * s, 3.4, 2.6], [1.2 * s, 5.3, 1.9], [1.2 * s, 5.1, 0.45]], [1.05, 0.7, thin, thin]));
+    }
+    // tail up, wagging
+    o.push(add(k.vine(&[[0.0, 5.2, 5.2], [0.1, 6.0, 6.5], [0.5, 6.0, 7.8], [1.1, 5.5, 8.7]], &[0.75, 0.6, 0.55, cfg.pick(0.4, 0.6)]), 0.3));
+    o.push(add(hoop(k.p(0.0, -2.05, 3.95), k.dir(0.0, -0.66, 0.75), 1.08 * k.s, cfg.pick(0.36, 0.5)), 0.03)); // collar
+    o.extend(dog_head(cfg, &h, false));
+    // lower jaw, the haft between it and the muzzle
+    o.push(add(h.cone([0.0, -0.5, -0.75], [0.0, -2.1, -1.45], 0.55, 0.48), 0.12));
+    let [head, end] = hammer_line();
+    let m = Local::new(head, h.r, 1.0);
+    o.push(add(Cone(head, end, cfg.r_haft(0.45), cfg.r_haft(0.45)), 0.04));
+    o.push(add(m.cuboid([0.0; 3], [0.85, 1.3, 0.85], 0.15), 0.03));
+    if !cfg.fdm {
+        o.push(sub(m.cuboid([0.9, 0.0, 0.0], [0.15, 0.1, 0.5], 0.02), 0.02)); // wedge in the eye of the hammer
+    }
+    o
+}
+
+/// The mouse's frame: it runs to -X. One unit is 1.4 mm.
+fn mouse_frame() -> Local {
+    Local::new(v(-5.4, 0.5, BASE - 0.1), rot(0.0, 0.0, -90.0), 1.4)
+}
+
+/// Mouse on its hind legs that bowls a hoop along with a stick.
+fn mouse(cfg: &Cfg) -> Vec<Op> {
+    let k = mouse_frame();
+    let limb = cfg.pick(0.24, 0.38);
+    let mut o = vec![
+        add(k.ell([0.0, 0.1, 1.2], [0.62, 0.68, 0.88]), 0.0),
+        add(k.ell([0.0, -0.3, 2.2], [0.55, 0.65, 0.52]), 0.15),
+        add(k.cone([0.0, -0.6, 2.15], [0.0, -1.15, 2.0], 0.36, cfg.pick(0.2, 0.36)), 0.12),
+        add(k.tube(&[[0.0, 0.6, 0.7], [-0.1, 1.3, 0.55], [-0.3, 1.9, 1.0]], &[cfg.pick(0.34, 0.5)]), 0.1),
+        // legs in mid-stride
+        add(k.cone([0.3, -0.1, 0.7], [0.36, -0.6, 0.25], 0.32, limb), 0.1),
+        add(k.ell([0.36, -0.8, 0.16], [0.26, 0.45, 0.24]), 0.06),
+        add(k.cone([-0.3, 0.2, 0.7], [-0.36, 0.75, 0.35], 0.32, limb), 0.1),
+        add(k.ell([-0.36, 0.85, 0.2], [0.26, 0.32, 0.3]), 0.06),
+        // arms: one with the stick, the other thrown back
+        add(k.cone([0.45, -0.15, 1.6], [0.5, -1.0, 1.45], 0.26, limb), 0.08),
+        add(k.cone([-0.45, 0.0, 1.6], [-0.85, 0.5, 1.35], 0.26, limb), 0.08),
+        add(k.cone([0.5, -0.8, 1.3], [0.5, -2.05, 2.45], limb, limb), 0.04),
+        // the hoop, on edge
+        add(hoop(k.p(0.5, -3.2, 1.55), k.dir(1.0, 0.0, 0.0), 1.45 * k.s, cfg.pick(0.38, 0.5)), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell_r([0.52 * s, 0.05, 2.7], [0.5, cfg.pick(0.26, 0.37), 0.5], rot(0.0, 0.0, 14.0 * s)), 0.06));
+        if !cfg.fdm {
+            o.push(sub(k.ell([0.52 * s, -0.2, 2.74], [0.25, 0.14, 0.25]), 0.04));
+            o.push(add(k.sphere([0.3 * s, -0.76, 2.36], 0.13), 0.02));
+        }
+    }
+    o
+}
+
+/// Pail of water with two hoops and a bail, for when the fire in the staves gets too lively.
+fn pail(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    let (h, sg) = (4.6, cfg.seg(48));
+    let wall = cfg.fdm_min(0.7, 1.0);
+    let r = |z: f64| 1.9 + 0.5 * z / h;
+    let tub = &cone(0.0, 0.0, -0.3, r(-0.3), r(h), h + 0.3, sg) - &cone(0.0, 0.0, h - 1.0, r(h - 1.0) - wall, r(h) - wall + 0.05, 1.1, sg);
+    let hb = cfg.fdm_min(0.6, 1.0);
+    let hoops = [0.7, h - 1.9].map(|zc| ring(cfg, 0.0, 0.0, zc, r(zc) + 0.35, r(zc) - 0.5, hb, 48));
+    let bail: Vec<V3> = linspace(0.0, 180.0, 13)
+        .map(|a: f64| v(0.0, (r(h) - 0.3) * a.to_radians().cos(), h - 0.3 + 2.6 * a.to_radians().sin()))
+        .collect();
+    let bail = chain(&bail, &[cfg.r_haft(0.45); 13], cfg.seg(16));
+    union(&[vec![tub, bail], hoops.to_vec()].concat()).rotate(0.0, 0.0, 35.0).translate(x, y, z)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn whole(m: &Manifold) -> bool {
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count() == 1
+    }
+
+    /// The cooper closes the mouth of the barrel without a sealed hollow below him and does not get at the hammer; the dog, the
+    /// mouse with its hoop and the pail are one body each, stand on the floor and are clear of the barrels round them.
+    #[test]
+    fn the_cooper_is_stuck() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let tub = trussed_barrel(cfg, &mut Rng::new(161));
+            let [man, dog, mouse] = [cooper(cfg), dog(cfg), mouse(cfg)].map(|o| sculpted(cfg, &o));
+            let pail = pail(cfg, -16.2, -16.6, BASE);
+            let both = &tub + &man;
+            for (name, m) in [("barrel", &tub), ("cooper", &man), ("cooper in the barrel", &both), ("dog", &dog), ("mouse", &mouse), ("pail", &pail)] {
+                assert!(whole(m), "{name} {:?}, fdm {fdm}", bounds(m));
+                // a sealed hollow would be a body of its own with a negative volume
+                assert!(m.decompose().iter().all(|b| b.volume() > -1e-3), "hollow in {name}, fdm {fdm}");
+            }
+            // his waist fills the mouth, his head stays below the top of the walls
+            let mouth = cyl(TUB[0], TUB[1], TUB[2] + TUB_H - 0.5, 2.5, 0.4, 32);
+            assert!((&mouth - &both).volume() < 0.02, "gap at the waist, fdm {fdm}");
+            assert!(bounds(&man)[5] < BASE + 31.0, "cooper {:?}, fdm {fdm}", bounds(&man));
+
+            // the hand ends over the hammer, 1 mm or more short of it
+            let near = |a: &Manifold, b: &Manifold, d: f64| {
+                (0..14).any(|i| {
+                    let (x, y, z) = [(1., 0., 0.), (-1., 0., 0.), (0., 1., 0.), (0., -1., 0.), (0., 0., 1.), (0., 0., -1.)]
+                        .into_iter()
+                        .chain((0..8).map(|j: i32| [j & 1, j >> 1 & 1, j >> 2].map(|b| (2 * b - 1) as f64 / 3f64.sqrt())).map(|[x, y, z]| (x, y, z)))
+                        .nth(i)
+                        .unwrap();
+                    !(a ^ &b.translate(d * x, d * y, d * z)).is_empty()
+                })
+            };
+            assert!((&man ^ &dog).is_empty() && !near(&man, &dog, 1.0), "he has the hammer, fdm {fdm}");
+            assert!((&dog ^ &tub).is_empty() && !near(&dog, &tub, 0.3), "dog at the barrel, fdm {fdm}");
+
+            let floor = bx(-19.0, 19.0, -19.0, 19.0, 0.0, BASE - 0.02);
+            let k = dog_frame();
+            for [x, y] in [[-1.3, -2.9], [1.3, -2.9], [-1.2, 4.8], [1.2, 4.8]] {
+                let c = k.p(x, y, 0.0);
+                let paw = &dog ^ &(&floor ^ &cyl(c[0], c[1], 0.0, 0.9, 5.0, 24));
+                assert!(paw.volume() > 0.01, "paw at {x} {y} in the air, fdm {fdm}");
+            }
+            let e = bounds(&dog);
+            assert!(e[0] > -2.8 && e[3] < 9.0 && e[1] > -12.6 && e[2] > 2.0, "dog {e:?}, fdm {fdm}");
+
+            // the mouse between the crib, the raised staves and the barrel; its hoop touches the floor too
+            let e = bounds(&mouse);
+            assert!(e[0] > -13.0 && e[3] < -1.9 && e[1] > -2.8 && e[4] < 2.5 && e[2] > 2.0, "mouse {e:?}, fdm {fdm}");
+            assert!((&mouse ^ &tub).is_empty(), "mouse at the barrel, fdm {fdm}");
+            let track = &mouse ^ &(&floor ^ &bx(-11.5, -8.3, -3.0, 3.0, 0.0, 10.0));
+            assert!(track.volume() > 0.003, "hoop in the air, fdm {fdm}");
+
+            let staves = raised_barrel(cfg, -8.5, -9.5, BASE, &mut Rng::new(161));
+            for (name, m) in [("dog", &dog), ("mouse", &mouse), ("pail", &pail)] {
+                assert!((m ^ &staves).is_empty(), "{name} at the raised staves, fdm {fdm}");
+            }
+            let horse = shaving_horse(cfg, -1.0, 17.0, -14.5, BASE);
+            assert!((&dog ^ &horse).is_empty(), "dog at the shaving horse {:?}, fdm {fdm}", bounds(&(&dog ^ &horse)));
+        }
+    }
 }

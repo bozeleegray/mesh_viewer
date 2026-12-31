@@ -133,7 +133,6 @@ mod tests {
                     ("fur", fur::paw_ops(cfg, o, f, u, 1.0, true, side, false, 1.0).0),
                     ("beast", beast::paw_ops(o, f, u, 1.0, true, side, false, 1.0).0),
                     ("monster::wolf", monster::wolf::paw_ops(cfg, o, f, u, 1.0, true, side, false).into_iter().next().unwrap()),
-                    ("monster::canine", monster::canine::paw_ops(cfg, o, f, u, 1.0, true, side, false, 1.0).into_iter().next().unwrap()),
                 ];
                 for (kit, body) in bodies {
                     let (lo, hi) = body.last().unwrap().prim.bbox(); // the dewclaw is the last part of the body

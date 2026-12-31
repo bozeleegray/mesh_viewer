@@ -28,8 +28,9 @@ const EAVES: f64 = ZW + 1.6;
 const BARREL: [f64; 2] = [20.6, 17.0];
 /// Half the width of a plate.
 const LIM: f64 = 25.2;
-/// The rails, and what stands in the street in front of the house.
-const RAILS: [f64; 2] = [-23.4, -17.8];
+/// Middle of the lane in front of the house. It has no rails: on the track of the town (`cog_works::TRACK`) the car would hit the
+/// board of the workbench window, and the rail would touch the doorstep.
+const LANE: f64 = -20.6;
 
 /// The train up the front: over the door, two on the gable of the roof, one on the chimney, one on the mast of the vane.
 fn train() -> [Gear; 5] {
@@ -96,7 +97,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         cfg,
         2.0,
         2.0,
-        &RAILS,
+        &[],
         &[[R[0] - 0.5, R[1] + 0.5, R[2] - 0.5, R[3] + 0.5], [-16.6, 2.8, -15.4, -10.0], [-20.4, -14.0, -22.4, -18.8], [11.6, 16.4, -23.0, -18.2]],
         &mut rng,
     );
@@ -330,11 +331,11 @@ fn yard(cfg: &Cfg, first: &Gear) -> Vec<Manifold> {
     out.extend([10.0, 28.0].map(|z| bx(-0.7, 2.3, y - 1.4, y + SINK, z - 0.7, z + 0.7)));
     out.push(hull(&[bx(-0.7, 2.3, y - 3.4, y - 3.3, GROUND - 0.5, GROUND + 0.5), bx(-0.7, 2.3, y - 0.6, y, GROUND - 0.5, GROUND + 1.6)]));
 
-    // steam vent between the rails
-    let (vx, vy) = (-17.2, (RAILS[0] + RAILS[1]) / 2.0);
+    // steam vent in the lane
+    let (vx, vy) = (-17.2, LANE);
     out.push(vent(cfg, vx, vy, 7.6));
 
-    // the chick that got away, following the rails toward the door
+    // the chick that got away, following the lane toward the door
     let run = chick(cfg, true).rotate(0.0, 0.0, -78.0).translate(14.0, vy, GROUND);
     out.push(run);
 
