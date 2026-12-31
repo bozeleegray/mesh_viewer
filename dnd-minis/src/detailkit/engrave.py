@@ -489,6 +489,7 @@ HP = {
     "ovinnik": "Folklore",
     "tio_de_nadal": "Folklore",
     "habergeiss": "Folklore",
+    "perchta": "Folklore",
     "buggane": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
