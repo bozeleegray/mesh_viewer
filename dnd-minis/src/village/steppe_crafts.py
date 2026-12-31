@@ -16,7 +16,9 @@ dairy and the felt-making yard, built on the set kit (dnd-models/src/kits/steppe
   steppe_felt_yard    Felt-Making Yard (#180, 2x2): fleece laid out on a reed mat with two beating sticks and a
                       sprinkling jug; a felt roll lashed round its pole, drag ropes run out to a toggle bar;
                       a cauldron of dye over a fire with a felt half lifted out, two cold dye pots; a stack
-                      of finished felts with a cloud scroll; a patterned felt drying on a frame. One piece.
+                      of finished felts with a cloud scroll; a patterned felt drying on a frame. The felter lies
+                      rolled up in his own felt, half his head shorn; a shorn ewe rolls him along, the shorn
+                      ram lies on the stack in his hat, a lamb sleeps in the fleece. One piece.
 
 Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
@@ -36,6 +38,7 @@ def dairy_tent():
 
 # ================================================================== #180 Felt-Making Yard
 def felt_yard():
+    """Felt-Making Yard (2x2): the sheep have rolled the felter up in his own felt. One piece."""
     return rustmodel.pieces("steppe_felt_yard")
 
 
