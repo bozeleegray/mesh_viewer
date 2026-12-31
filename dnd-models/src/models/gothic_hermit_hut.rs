@@ -448,9 +448,9 @@ fn customer(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Cone(wrist, palm, 0.5, 0.45), 0.15));
     o.extend(open_hand(cfg, palm, fwd, down * -1.0, 1.0, 0.25, 0.5, true));
 
-    // right arm: the carrot against his chest, its leaves clear of the chain of the steps
-    let c = k.p(-1.0, -2.9, 7.0);
-    let axis = k.dir(0.1, -0.4, 1.0);
+    // right arm: the carrot against his chest, the hand and the leaves clear of the chain of the steps
+    let c = k.p(-0.2, -2.3, 6.0);
+    let axis = k.dir(-0.15, -0.5, 1.0);
     let out = k.dir(-1.0, -0.2, 0.0).perp(axis);
     o.push(add(Cone(c - axis * 2.3, c + axis * 1.5, cfg.r_feature(0.32), 0.85), 0.0));
     let leaf = cfg.r_feature(0.36);
