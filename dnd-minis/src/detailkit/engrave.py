@@ -353,6 +353,7 @@ HP = {
     "krampus": "Folklore",
     "kasha": "Folklore",
     "bone_golem": "Construct",
+    "snow_golem": "Construct",
     "goblin_shaman": "Goblin caster",
     "kappa": "Folklore",
     "hitotsume_kozo": "Folklore",

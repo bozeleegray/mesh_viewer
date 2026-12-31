@@ -635,6 +635,7 @@ ENVIRONMENTS = {
     "stirge": ("srd", ["caves", "coast", "desert", "forest", "grassland", "hills", "jungle", "mountain",
         "swamp", "underdark", "urban"]),
     "stone_golem": ("srd", ["any"]),
+    "snow_golem": ("assigned", ["arctic", "forest", "mountain"]),
     "swarm_of_crawling_claws": ("assigned", ["laboratory", "ruins", "shadowfell", "tomb", "urban"]),
     "swarm_of_ravens": ("assigned", ["forest", "grassland", "hills", "ruins", "shadowfell", "swamp", "tomb", "urban"]),
     "swarm_of_dretches": ("assigned", ["abyss"]),
