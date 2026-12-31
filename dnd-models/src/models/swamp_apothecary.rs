@@ -220,11 +220,12 @@ fn hat_place() -> Local {
 fn consultation(cfg: &Cfg) -> Vec<Op> {
     let mut o = toad(cfg);
     o.extend(healer(cfg));
+    o.extend(hat(cfg));
     o.extend(tongue(cfg));
     o
 }
 
-/// The tongue: over the lower lip, up to the hat and once round it.
+/// The tongue: over the lower lip, up over the edge of the brim, which carries it, and once round the hat.
 fn tongue(cfg: &Cfg) -> Vec<Op> {
     let (t, h) = (toad_place(), hat_place());
     let r = cfg.pick(0.5, 0.6);
@@ -384,9 +385,13 @@ fn healer(cfg: &Cfg) -> Vec<Op> {
     o.extend(kerchief_head(cfg, &f, (0.0, 0.14), [(0.75, 0.3), (0.75, 0.3)], &[[-0.3, -2.1, -1.35], [0.35, -2.1, -1.35]]));
     o.push(add(f.sphere([0.0, -2.55, -0.5], 0.52), 0.15)); // gnome's nose
     o.push(sub(f.ell([0.0, -2.1, -1.5], [0.36, 0.5, 0.38]), 0.05));
+    o
+}
 
-    // the hat
-    o.push(add(h.ell([0.0, 0.0, 0.0], [2.9, 2.9, cfg.pick(0.38, 0.55)]), 0.1));
+/// Her hat with its bent point.
+fn hat(cfg: &Cfg) -> Vec<Op> {
+    let h = hat_place();
+    let mut o = vec![add(h.ell([0.0, 0.0, 0.0], [2.9, 2.9, cfg.pick(0.38, 0.55)]), 0.1)];
     o.push(add(h.tube(&[[0.0, 0.0, 0.0], [0.0, -0.3, 1.8], [0.0, -0.7, 3.4], [0.0, -1.8, 4.7]], &[1.75, 1.3, 0.85, 0.45]), 0.2));
     o.push(add(h.tube(&ring(1.65, 1.65, 0.55), &[cfg.pick(0.32, 0.5)]), 0.04));
     o
@@ -422,7 +427,10 @@ mod tests {
         for fdm in [false, true] {
             let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
             let boat = moored(cfg);
-            let (beast, gnome, lick) = (sculpted(cfg, &toad(cfg)), sculpted(cfg, &healer(cfg)), sculpted(cfg, &tongue(cfg)));
+            let (beast, bare, lick) = (sculpted(cfg, &toad(cfg)), sculpted(cfg, &healer(cfg)), sculpted(cfg, &tongue(cfg)));
+            let mut dressed = healer(cfg);
+            dressed.extend(hat(cfg));
+            let gnome = sculpted(cfg, &dressed);
             for (name, m) in [("toad", &beast), ("gnome", &gnome), ("tongue", &lick)] {
                 assert!(whole(m), "{name}, fdm {fdm}");
             }
@@ -431,9 +439,9 @@ mod tests {
             // the spoon is all that touches the lip
             let touch = &gnome ^ &beast;
             assert!(touch.volume() > 0.01 && touch.volume() < 3.0, "spoon {}, fdm {fdm}", touch.volume());
-            // the tongue keeps clear of her face
-            let e = bounds(&(&lick ^ &gnome));
-            assert!(e[2] > hat_place().c[2] - 0.6, "face {e:?}, fdm {fdm}");
+            // the tongue touches her hat, its brim too, but not her face or hands
+            let slap = &lick ^ &bare;
+            assert!(slap.volume() < 0.01, "face {:?}, fdm {fdm}", bounds(&slap));
 
             let all = sculpted(cfg, &consultation(cfg));
             assert!(whole(&all), "all, fdm {fdm}");
