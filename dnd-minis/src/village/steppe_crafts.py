@@ -5,7 +5,9 @@ dairy and the felt-making yard, built on the set kit (dnd-models/src/kits/steppe
                       lashed onto curved wooden forms, a glue pot with a brush on a hearth, a stock
                       rack with wood staves, horns and hanks of sinew, and two finished bows on the
                       wall; outside, a coiled straw target with arrows, a stack of split staves, a
-                      hewing stump with an adze and a heap of horns. Pieces: base, roof.
+                      hewing stump with an adze and a heap of horns. A yak has come to get its horns back:
+                      one is tied on again with sinew; the bowyer kneels behind the target with the other
+                      behind his back. Pieces: base, roof.
   steppe_field_forge  Field Forge (#178, 2x1): a clay hearth with a pair of skin bellows, an anvil on a
                       stump, lamellar armor and a helmet on a stand, a quenching tub, charcoal and two
                       spears, inside a felt wind screen on poles. One piece.
@@ -25,6 +27,7 @@ from detailkit import rustmodel
 
 
 def bowyer():
+    """Horn-Bow Maker (2x2): a yak wants its horns back, the bowyer hides behind his target. Base and roof."""
     return rustmodel.pieces("steppe_bowyer")
 
 
