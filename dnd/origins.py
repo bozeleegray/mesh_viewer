@@ -52,6 +52,7 @@ ORIGINS = {
     "Myrmecoleon": ("greek", "myrmecoleon"),             # the Greek Physiologus; the medieval bestiaries
     "Yale (mythical creature)": ("roman", "yale"),        # Pliny: the eale, which moves its horns one by one
     "Aspidochelone": ("greek", "aspidochelone"),         # the Greek Physiologus; the medieval bestiaries
+    "Kallikantzaros": ("greek", "kallikantzaros"),       # modern Greek folklore: the goblins of the twelve days of Christmas
     "Unicorn": ("greek, roman", "unicorn"),               # Ctesias, Strabo; Pliny
     "Triton (mythology)": ("greek, roman", "merfolk"),
     "Strix (mythology)": ("greek, roman", "stirge"),
@@ -66,6 +67,7 @@ ORIGINS = {
     "Sphinx": ("greek, egyptian", "gynosphinx androsphinx"),
     # Norse and Germanic
     "Troll": ("norse", "troll"),
+    "Gulon": ("norse", "gulon"),                          # Olaus Magnus, 1555: the glutton of northern Sweden
     "Barrow-wight": ("norse", "wight"),
     "Dwarf (folklore)": ("norse, germanic", "duergar"),
     "Dökkálfar and Ljósálfar": ("norse", "drow"),
@@ -125,6 +127,9 @@ ORIGINS = {
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
     "Questing Beast": ("britannic", "questing_beast"),  # Malory, after the French romances
+    "bl.uk, Knight v Snail": ("britannic", "giant_snail"), # margins of the Gorleston Psalter and other manuscripts, read about on 2026-12-30
+    # France
+    "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

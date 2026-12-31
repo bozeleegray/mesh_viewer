@@ -1,7 +1,7 @@
 """Desert Oasis Town (#272): Domed Bathhouse (#279, `desert_bathhouse`, 2x2), Domed Temple (#280,
 `desert_temple`, 3x3) and Oasis Well (#281, `desert_oasis_well`, 2x2).
 
-Built on the shared desert kit (village/desert_kit.py, #466, #480): the rounded-shell variants crbox,
+Built on the shared desert kit (dnd-models/src/kits/desert.rs, #466, #480): the rounded-shell variants crbox,
 rring_lip, ripple_plate, coursing_cuts, pointed_lattice, drum_dome, dome_cavity and star_skylights, and
 the kit vigas, jar and bench. Module-local pieces:
   _adobe          rounded-corner mud-brick wall shell: coursing, a floor slab, and openings cut on

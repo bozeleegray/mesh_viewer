@@ -47,7 +47,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(Cone(an, ball, 0.7, 0.62), 0.25)); // long digitigrade foot
         for a in [-22.0, -7.0, 8.0, 22.0] {
             let d = rot(0.0, 0.0, a) * tf;
-            ops.push(add(Cone(ball, ball + d * 0.9 + v(0.0, 0.0, -0.1), 0.36, 0.3), 0.1));
+            ops.push(add(Cone(ball, ball + d * 0.9 + v(0.0, 0.0, -0.1), cfg.r_feature(0.36), cfg.r_feature(0.3)), 0.1));
             // toes
         }
     }
@@ -58,7 +58,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ops.extend([
         add(e(v(0.0, 0.5, 0.2), v(1.8, 2.2, 1.9)), 0.0),                                      // cranium
         add(Cone(pp(v(0.0, -1.0, -0.2)), pp(v(0.0, -4.6, -0.7)), 1.25 * hs, 0.55 * hs), 0.6), // muzzle
-        add(Cone(pp(v(0.0, -1.0, -1.1)), pp(v(0.0, -4.0, -1.4)), 0.95 * hs, 0.4 * hs), 0.4),  // lower jaw
+        // lower jaw; deeper on FDM, as the mouth line is cut out of its top
+        add(Cone(pp(v(0.0, -1.0, -1.1)), pp(v(0.0, -4.0, cfg.pick(-1.4, -1.7))), 0.95 * hs, cfg.pick(0.4, 0.7) * hs), 0.4),
         add(Cone(pp(v(0.0, 0.6, -1.4)), jt.neck, 1.4 * hs, 1.9 * s), 0.6),                    // throat
     ]);
     let mut f = Field::new(v(-r_top, -r_top, hh - 0.7), v(r_top, r_top, zz(30.0)), h);
@@ -78,9 +79,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let tip = pp(v(sx * 1.5, 1.1, 4.8));
         let opening = rh * v(sx * 0.25, -1.0, 0.1).unit();
         let side = opening.cross(tip - b0);
-        let t = cfg.pick(0.7, 1.05);
+        let t = cfg.pick(0.7, 1.25);
         f.add(FlatCone::new(b0, tip, 0.95, cfg.r_feature(0.18), t, side).rounded(0.3 * t), 0.25); // tall ear
-        let cut = opening * (t * 0.5 + 0.1);
+        let cut = opening * (t * 0.5 + cfg.pick(0.1, 0.15)); // leaves 1.1 mm of the ear behind it on FDM
         f.sub(FlatCone::new(b0 + (tip - b0) * 0.15 + cut, b0 + (tip - b0) * 0.8 + cut, 0.6, 0.12, 0.6, side), 0.12);
     }
     // ruff at the throat
@@ -100,7 +101,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.add(Cone(g0, hr + gax * 0.9, cfg.r_haft(0.42), cfg.r_haft(0.42)), 0.05); // grip
     f.add(Sphere(g0 - gax * 0.2, 0.55), 0.05); // pommel
     let side_b = gax.cross(UP).unit();
-    f.add(Cuboid(hr + gax * 1.0, v(1.2, 0.3, 0.3), 0.12, M3([side_b, gax.cross(side_b), gax])), 0.05); // guard
+    f.add(Cuboid(hr + gax * 1.0, v(1.2, cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.12, M3([side_b, gax.cross(side_b), gax])), 0.05); // guard
     let curve_n = side_b.cross(gax).unit(); // the blade curves toward its back edge
     let blade = linspace(0.0, 1.0, 9).map(|t| hr + gax * 1.2 + gax * (7.0 * t) + curve_n * (1.6 * t * t)).collect::<Vec<_>>();
     let bw = [0.62, 0.66, 0.7, 0.72, 0.72, 0.68, 0.58, 0.42, cfg.r_feature(0.24)];
@@ -108,7 +109,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let dd = (blade[i + 1] - blade[i]).unit();
         let m = M3([dd.cross(side_b).unit(), side_b, dd]);
         let l = (blade[i + 1] - blade[i]).len();
-        f.add(Cuboid((blade[i] + blade[i + 1]) / 2.0, v((bw[i] + bw[i + 1]) / 2.0, cfg.pick(0.3, 0.32), l / 2.0 + 0.05), 0.08, m), 0.03);
+        f.add(Cuboid((blade[i] + blade[i + 1]) / 2.0, v((bw[i] + bw[i + 1]) / 2.0, cfg.pick(0.3, 0.52), l / 2.0 + 0.05), 0.08, m), 0.03);
     }
     let mut ho = Vec::new();
     claws::hand(cfg, &mut ho, jt.wrist[1.0], (jt.hand[1.0] - jt.elbow[1.0]).unit(), v(0.0, -0.2, -1.0), 1.0, 24.0, 32.0, 1.0, 18.0);
@@ -116,13 +117,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // kilt, sash, beaded collar
     let pel = jt.pelvis;
     let upp = rp * UP;
-    // pleated kilt from flat pleat panels
+    // pleated kilt from flat pleat panels; on FDM thick enough that the valleys between them are not thin either
     for j in 0..16 {
         let a = 2.0 * PI * (j as f64) / 16.0;
         let d = rp * v(a.cos(), a.sin(), 0.0);
         let top = pel + upp * 0.4 + d * 2.45 * s;
         let bot = pel - upp * 3.0 + d * 3.0 * s;
-        f.add(Cone(top, bot, 0.5, 0.42), 0.25);
+        f.add(Cone(top, bot, cfg.pick(0.5, 0.66), cfg.pick(0.42, 0.74)), 0.25);
     }
     f.add(Ring(pel + upp * 0.6, upp.unit(), 2.55 * s, cfg.r_feature(0.42)), 0.15); // sash
     let nk = jt.neck;

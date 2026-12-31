@@ -924,15 +924,16 @@ from village.fey_trade import FEY_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(FEY_TRADE))
 
-# Feywild Court (#1582), batch 5: Confectioner's Kitchen (#1597)
-from village.fey_candy import FEY_CANDY  # noqa: E402
-
-BUILDINGS.update(filled(FEY_CANDY))
-
 # Feywild Court (#1582), batch 6: Thorn Gate (#1598), Thorn Wall and its corner (#1599), Toadstool Watchtower (#1600)
 from village.fey_defense import FEY_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(FEY_DEFENSE))
+
+# Feywild Court (#1582), batch 5: Gingerbread Cottage (#1595), Baroness's Sugar Hall (#1596), Confectioner's Kitchen
+# (#1597)
+from village.fey_candy import FEY_CANDY  # noqa: E402
+
+BUILDINGS.update(filled(FEY_CANDY))
 
 # Island Fortress (#1540), batch 1: Sea Gate (#1541), Sea Wall Segments (#1542), Round Bastion (#1543)
 from village.isle_walls import ISLE_WALLS  # noqa: E402
@@ -976,7 +977,7 @@ from village.reef_homes import REEF_HOMES  # noqa: E402
 
 BUILDINGS.update(filled(REEF_HOMES))
 
-# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567), Sea Ruler's Palace (#1565)
+# Sunken Reef Town (#1561), batch 2: Pearl Vault (#1567), Sea Ruler's Palace (#1565), Temple of the Tides (#1566)
 from village.reef_palace import REEF_PALACE  # noqa: E402
 
 BUILDINGS.update(filled(REEF_PALACE))
@@ -1001,7 +1002,7 @@ from village.reef_beasts import REEF_BEASTS  # noqa: E402
 
 BUILDINGS.update(filled(REEF_BEASTS))
 
-# Sunken Reef Town (#1561), batch 7: Trench Lair (#1581)
+# Sunken Reef Town (#1561), batch 7: Trench Lair (#1581), Drowned Colossus (#1579), Sunken Ship (#1580)
 from village.reef_wilds import REEF_WILDS  # noqa: E402
 
 BUILDINGS.update(filled(REEF_WILDS))

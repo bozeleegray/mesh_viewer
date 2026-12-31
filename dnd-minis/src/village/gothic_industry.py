@@ -18,7 +18,8 @@ Clock Tower (#154), Candle and Wax Works (#155). Shared parts of the set: kits::
     spire  - bent slate spire with a raven for a weathervane; lifts off.
 `gothic_wax_works` - 2x2 squares, two prints:
     base - half-timbered shop with a bow window display, two dipping racks, wax vat on a hearth, three wax figures (iron
-           frame, blank body, lady with a candle); beehives.
+           frame, blank body, lady with a candle); a vampire with an empty hand mirror poses for the chandler, who models
+           his bust; beehives.
     roof - sagging slates, crooked chimney; lifts off.
 
 Frame: front = -Y, z up. Units mm."""

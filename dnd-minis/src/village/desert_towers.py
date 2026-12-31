@@ -1,8 +1,8 @@
 """Desert Oasis Town (#272): Desert Watchtower (#292, `desert_watchtower`, 1x1) and Dovecote (#283,
-`desert_dovecote`, 1x1), built on the shared desert kit (village/desert_kit.py, #466).
+`desert_dovecote`, 1x1), built on the shared desert kit (dnd-models/src/kits/desert.rs, #466).
 
 Both towers are battered: their walls lean inwards as they rise, and face details are placed with
-desert_kit.batter_xf so they follow the lean. Each is a hollow mud-brick shell on a wind-rippled sand
+desert::batter_xf so they follow the lean. Each is a hollow mud-brick shell on a wind-rippled sand
 plate, with a removable roof that locates on a lip round the wall top and prints flat on its
 underside (45-degree flare, peaked groove ceiling).
 

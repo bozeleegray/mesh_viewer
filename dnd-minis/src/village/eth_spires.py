@@ -3,7 +3,8 @@
   eth_beacon   Wayfinder Beacon (#1503, 1x1): a tall crystal held by a stone claw on a plinth ringed with direction marks, three
                star lanterns on brackets round it, mist curling round its foot.
   eth_bell_tower   Silent Bell Tower (#1502, 1x1): an open belfry on four piers over a marked base; mist hangs in the bell in
-               place of a clapper and spills down the front; separate slate spire.
+               place of a clapper and spills down the front; separate slate spire. The gnome who rings it hears
+               nothing, a bat hears too much, and the ghost of a child is about to slide down the mist.
   eth_star_spire   Stargazer's Spire (#1500, 2x2): a twisted eight-sided shaft on a flare of mist, a curved stair to its door;
                a lift-off gallery with an armillary sphere, and an open crown of crystals over it.
 

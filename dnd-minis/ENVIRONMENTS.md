@@ -70,6 +70,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
@@ -215,6 +216,7 @@ Figures tagged `any` are listed once, at the end.
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -695,6 +697,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
@@ -718,6 +721,7 @@ Figures tagged `any` are listed once, at the end.
 | Grick | `grick` | monster | M | srd |
 | Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
@@ -736,6 +740,7 @@ Figures tagged `any` are listed once, at the end.
 | Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kapre | `kapre` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -771,6 +776,7 @@ Figures tagged `any` are listed once, at the end.
 | Owlbear | `owlbear` | monster | L | srd |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Pixie | `pixie` | monster | T | assigned |
 | Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
@@ -931,6 +937,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
@@ -992,6 +999,7 @@ Figures tagged `any` are listed once, at the end.
 | Panotti | `panotti` | monster | M | assigned |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Pony | `pony` | monster | M | assigned |
 | Puca | `puca` | monster | L | repo |
@@ -1473,6 +1481,7 @@ Figures tagged `any` are listed once, at the end.
 | Grick | `grick` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
@@ -1961,6 +1970,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
@@ -1998,6 +2008,7 @@ Figures tagged `any` are listed once, at the end.
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
 | Otyugh | `otyugh` | monster | L | srd |
+| Peluda | `peluda` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
 | Rakshasa | `rakshasa` | monster | M | srd |
@@ -2253,6 +2264,7 @@ Figures tagged `any` are listed once, at the end.
 | Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Juvenile Shadow Dragon | `juvenile_shadow_dragon` | monster | M | assigned |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -2412,6 +2424,7 @@ Figures tagged `any` are listed once, at the end.
 | Hawk | `hawk` | monster | S | assigned |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kamikiri | `kamikiri` | monster | S | repo |
 | Kasha | `kasha` | monster | L | repo |
 | Katawaguruma | `katawaguruma` | monster | M | repo |
@@ -2730,6 +2743,7 @@ Figures tagged `any` are listed once, at the end.
 | Octopus | `octopus` | monster | S | srd |
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
+| Peluda | `peluda` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |
