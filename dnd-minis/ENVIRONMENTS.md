@@ -695,6 +695,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
 | Giant Scorpion | `giant_scorpion` | monster | L | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
@@ -931,6 +932,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Hyena | `giant_hyena` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Vulture | `giant_vulture` | monster | L | assigned |
 | Giant Wasp | `giant_wasp` | monster | M | srd |
 | Giant Weasel | `giant_weasel` | monster | M | srd |
@@ -1961,6 +1963,7 @@ Figures tagged `any` are listed once, at the end.
 | Giant Lizard | `giant_lizard` | monster | L | srd |
 | Giant Poisonous Snake | `giant_snake` | monster | M | srd |
 | Giant Rat | `giant_rat` | monster | S | srd |
+| Giant Snail | `giant_snail` | monster | L | assigned |
 | Giant Spider | `giant_spider` | monster | L | srd |
 | Giant Toad | `giant_toad` | monster | L | assigned |
 | Goblin (scimitar) | `goblin_scimitar` | monster | S | srd |
