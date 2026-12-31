@@ -2,13 +2,14 @@
 //! licorice bow, the tip of its tongue out, with a pretzel-stick arrow on the string. One candy eye is gone and iced over
 //! with a cross. The sugar mouse that ate it is back: it sits right in front of the scout, the eye in its paws, and the
 //! scout aims past it. There are tooth marks in its head too, and the left leg has been broken and iced together again.
-//! A rolled waffle cone, belted on with a licorice lace and a candy ring, holds the spare arrows.
+//! A rolled waffle cone, belted on with a licorice lace and a candy ring, holds the spare arrows. The arrows are salted
+//! pretzel sticks; the bars of the cooling rack have left their print on the back.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy::{self, TwistTube};
-use crate::kits::gingerbread::{eye, mitt, strokes, trim, Cookie, P2};
+use crate::kits::gingerbread::{eye, mitt, pretzel, strokes, trim, vanes, Cookie, P2};
 use crate::kits::undead::even;
-use crate::sdf::{add, rod, smax, sub, Cone, Cuboid, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 
 /// Open waffle cone from its closed point a along d, radii r0 to r1, with a pressed diamond grid.
@@ -25,18 +26,6 @@ fn waffle_cone(a: V3, d: V3, len: f64, r0: f64, r1: f64, wall: f64) -> impl Prim
     };
     let (e, m) = (a + d * len, V3::splat(r0.max(r1) + 0.3));
     Func(at, a.min(e) - m, a.max(e) + m)
-}
-
-/// Fruit-leather vanes on an arrow, centered on p and pointing along a, at the given parts of a turn from upright.
-fn vanes(cfg: &Cfg, p: V3, a: V3, half: f64, turns: [f64; 3]) -> [Op; 3] {
-    let a = a.unit();
-    let m = basis(a, UP);
-    let t = cfg.fdm_min(cfg.r_feature(0.25), 0.5);
-    turns.map(|u| {
-        let (s, c) = (u * std::f64::consts::TAU).sin_cos();
-        let out = m.0[0] * s + m.0[1] * c;
-        add(Cuboid(p + out * 0.55, v(t, 0.6, half), 0.15, M3([out.cross(a), out, a])), 0.05)
-    })
 }
 
 /// The scars: a leg snapped across and iced together on both faces, and the fold between upper arm and forearm.
@@ -113,6 +102,14 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let tooth = |a: f64| ((hx + 4.7 * a.to_radians().cos(), hz + 4.7 * a.to_radians().sin()), 1.1);
     let ck = Cookie::new(v(0.0, 1.2, g), r, outline, 2.0, &[tooth(52.0), tooth(70.0)], SEED);
     let mut ops = vec![add(ck.clone(), 0.0)];
+    // the bars of the cooling rack across the back
+    if !cfg.fdm {
+        for i in 0..13 {
+            let z = 1.4 + 1.95 * f64::from(i);
+            let bar: Vec<P2> = linspace(-9.6, 9.6, 25).map(|x| (x, z - 0.04 * x)).collect();
+            ops.push(sub(ck.pipe(cfg, &bar, 0.3, 1.0), 0.12));
+        }
+    }
     ops.extend(eye(&ck, hx + 1.45, hz + 0.6));
     for a in [-1.0, 1.0] {
         // the iced-over eye
@@ -158,7 +155,12 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let limb: Vec<V3> = linspace(-1.0, 1.0, 9).map(|u| bow + lean * (u * 8.2) - aim * (3.6 * u * u)).collect();
     ops.push(add(TwistTube::tapered(&limb, &[0.55, 0.65, 0.75, 0.85, 0.9, 0.85, 0.75, 0.65, 0.55], 4, 0.22, 4.0), 0.05));
     ops.push(add(even(&[limb[0], draw, limb[8]], cfg.r_feature(0.33)), 0.05));
-    ops.push(add(rod(draw - aim * 0.4, bow + aim * 1.6, cfg.r_haft(0.47)), 0.05));
+    // the string is whipped with lace where the arrow sits
+    for u in [-0.12, 0.12] {
+        let to = draw.lerp(limb[if u < 0.0 { 0 } else { 8 }], 0.12);
+        ops.push(add(TwistTube::new(&[draw, to], cfg.r_feature(0.42), 3, cfg.pick(0.1, 0.0), 0.8), 0.04));
+    }
+    ops.extend(pretzel(cfg, draw - aim * 0.4, bow + aim * 1.6, 0.47, SEED + 1));
     ops.extend(candy::corn_in(cfg, bow + aim * 1.3, aim, 2.4, 0.85, 0.05, 0.09));
     // vanes up, down and outward: the fourth side lies against the biscuit
     ops.extend(vanes(cfg, draw + aim * 2.4, aim, 0.9, [0.0, 0.5, 0.75]));
@@ -173,7 +175,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // they fan out of the cone, but not toward the head
         let e = s0 + qd * (5.6 + 0.5 * i as f64) + r * v(u, w.max(0.4), 0.0);
         let along = (e - s0).unit();
-        ops.push(add(rod(s0, e, cfg.r_haft(0.45)), 0.05));
+        ops.extend(pretzel(cfg, s0, e, 0.45, SEED + 2 + i as u64));
         ops.extend(vanes(cfg, e - along * 1.1, along, 0.9, [0.0, 1.0 / 3.0, 2.0 / 3.0]));
     }
 

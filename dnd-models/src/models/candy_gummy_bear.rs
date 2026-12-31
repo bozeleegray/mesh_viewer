@@ -17,7 +17,7 @@ use crate::kits::parts::{small_skull, tapered};
 use crate::kits::place::Local;
 use crate::kits::prims::Stretched;
 use crate::kits::props;
-use crate::noise::Noise2;
+use crate::noise::{bubbles, Noise2, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, Sphere};
 use crate::{Built, Cfg, Result};
@@ -243,6 +243,31 @@ fn knight(cfg: &Cfg, f: &mut Field) {
     f.add(egg(above(-5.2, -8.6, 7.0), [1.15, 0.85, 1.25], M3::ID), 0.6);
 }
 
+/// The gelatin round everything that pushes from inside: drawn into folds that run away from it, and dimpled all over like
+/// the starch mold it was poured in.
+fn strain(cfg: &Cfg, f: &mut Field) {
+    // where, from which to which distance, how many folds
+    let pulls = [(FACE, 3.7, 7.6, 15.0), (above(-7.4, -6.0, 15.4), 2.9, 5.2, 11.0), (above(4.4, -8.6, 7.0), 2.9, 5.4, 11.0), (above(-5.2, -8.4, 7.0), 2.0, 4.4, 9.0)];
+    let depth = cfg.pick(0.2, 0.12);
+    let mold = Noise3::new(0.9, SEED + 12);
+    let skin = cfg.pick(0.05, 0.0);
+    f.ripple(0.9, |p| {
+        let fold: f64 = pulls
+            .iter()
+            .map(|&(c, near, far, n)| {
+                let q = p - c;
+                let d = q.len();
+                if d > far || p[1] > -1.0 {
+                    return 0.0;
+                }
+                let on = smoothstep(near, near + 0.9, d) * smoothstep(far, near + 1.0, d);
+                on * depth * (n * q[2].atan2(q[0]) + 0.5 * d + 0.8 * (2.0 * q[2].atan2(q[0])).sin()).sin()
+            })
+            .sum();
+        fold + skin * mold.at(p)
+    });
+}
+
 /// The sword out of the back, the shield in the flank, the older meal.
 fn swallowed(cfg: &Cfg, f: &mut Field) {
     let (from, d) = (above(3.4, 3.2, 18.4), v(0.34, 0.52, 0.8).unit());
@@ -375,14 +400,18 @@ fn ground(cfg: &Cfg, r_top: f64) -> Vec<Op> {
     let mut ops = vec![frosting(H, r_top, SEED, 0.7, 1.0)];
     // the puddle: it has run out in tongues between the ridges
     let n = Noise2::new(3.0, SEED + 6);
+    let (burst, blister) = (bubbles(2.7, 0.3, (0.35, 0.7), SEED + 10), bubbles(3.3, 0.3, (0.5, 1.0), SEED + 11));
     let pool = move |p: V3| {
         let (x, y) = (p[0], p[1] + 1.0);
         let a = y.atan2(x);
         let edge = 14.6 + 1.5 * (3.0 * a + 0.8).sin() + 1.1 * (5.0 * a + 2.0).sin() + 0.8 * (9.0 * a).sin();
-        let top = H + 1.35 + 0.12 * n.at(p[0], p[1]);
+        // the skin has wrinkled as it ran, in curves round the bear; bubbles stand in it and have burst
+        let q = x.hypot(y);
+        let wrinkle = 0.07 * (3.6 * q + 1.8 * n.at(1.3 * p[0], 1.3 * p[1]) + 0.7 * (4.0 * a).sin()).sin() * smoothstep(8.0, 11.0, q);
+        let top = H + 1.35 + 0.12 * n.at(p[0], p[1]) + wrinkle - 0.3 * burst(p) + 0.26 * blister(p);
         smax((p[2] - top) * 0.9, (x.hypot(y) - edge) * 0.8, 1.1)
     };
-    ops.push(add(Func(pool, above(-19.0, -20.0, -0.9), above(19.0, 19.0, 1.8)), 0.25));
+    ops.push(add(Func(pool, above(-19.0, -20.0, -0.9), above(19.0, 19.0, 2.1)), 0.25));
     for (x, y, r) in [(-19.4, 2.0, 1.1), (18.8, -8.6, 0.9), (5.0, 18.8, 1.2), (-8.6, -19.2, 0.9)] {
         ops.push(add(egg(above(x, y, 0.75), [r, r * 0.85, 0.75], M3::ID), 0.25));
     }
@@ -426,6 +455,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     coat(cfg, &mut f);
     face(cfg, &mut f);
     knight(cfg, &mut f);
+    strain(cfg, &mut f);
     paws(cfg, &mut f);
     swallowed(cfg, &mut f);
     snack(cfg, &mut f);

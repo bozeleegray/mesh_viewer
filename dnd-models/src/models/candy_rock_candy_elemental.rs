@@ -8,7 +8,7 @@ use crate::kits::figure::grip_ops;
 use crate::kits::limbs::{limb, FlatCone};
 use crate::kits::person;
 use crate::kits::sculpt::*;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, rod, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
@@ -48,13 +48,17 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 
 // ---------------------------------------------------------------- crystals
 /// Sugar crystal from `root` along `d`: six sides of unequal width and a roof of two broad and four narrow faces, as
-/// rock candy has them. A large one grows in two steps, the second narrower than the first.
+/// rock candy has them. A large one grows in two steps, the second narrower than the first; some of these have lost the
+/// point. Fine growth lines run across the sides.
 struct Crystal {
     root: V3,
     end: V3,
     r: f64,
     /// Normal and distance from the root; one set of planes for each step.
     steps: Vec<Vec<(V3, f64)>>,
+    /// Depth of the growth lines.
+    lines: f64,
+    spin: f64,
 }
 
 fn crystal(root: V3, d: V3, r: f64, len: f64, spin: f64) -> Crystal {
@@ -76,7 +80,14 @@ fn crystal(root: V3, d: V3, r: f64, len: f64, spin: f64) -> Crystal {
     if r > 1.25 {
         steps = vec![planes(r, 0.72 * len), planes(0.74 * r, len)];
     }
-    Crystal { root, end: root + d * len, r, steps }
+    // knocked off: a slanting break near the point
+    if r > 0.9 && (17.3 * spin + 0.5).rem_euclid(1.0) < 0.3 {
+        let w = 5.0 * spin;
+        let n = (d + (m.0[0] * w.cos() + m.0[1] * w.sin()) * 0.75).unit();
+        let gone = n.dot(d) * (len - 0.5 * r);
+        steps.iter_mut().for_each(|f| f.push((n, gone)));
+    }
+    Crystal { root, end: root + d * len, r, steps, lines: 0.05 * r.min(1.4), spin }
 }
 
 impl Prim for Crystal {
@@ -87,7 +98,13 @@ impl Prim for Crystal {
     fn at(&self, p: V3) -> f64 {
         let q = p - self.root;
         let step = |f: &Vec<(V3, f64)>| f.iter().map(|(n, d)| q.dot(*n) - d).fold(f64::MIN, f64::max);
-        self.steps.iter().map(step).fold(f64::MAX, f64::min)
+        let bare = self.steps.iter().map(step).fold(f64::MAX, f64::min);
+        if self.lines == 0.0 || bare.abs() > 0.5 {
+            return bare;
+        }
+        // lines at uneven distances, stronger in some bands than in others
+        let s = q.dot((self.end - self.root).unit()) + 3.0 * self.spin;
+        bare + self.lines * (6.9 * s).sin().max(0.0) * (0.55 + 0.45 * (1.9 * s).sin())
     }
     /// For FDM: a blunt point, and no slimmer than `r` times 1.3.
     fn thicken(&mut self, r: f64) {
@@ -98,6 +115,7 @@ impl Prim for Crystal {
             f.push((d.unit(), d.len() - 0.35 * self.r.max(0.8)));
         }
         self.r += more;
+        self.lines = 0.0;
     }
 }
 
@@ -536,14 +554,21 @@ fn jar(cfg: &Cfg, o: &mut Vec<Op>) {
         (-36.0, 12.0), (30.0, 12.0), (37.0, 8.4), (52.0, 9.6), (74.0, 4.0), (97.0, 6.8), (110.0, 2.9), (141.0, 5.8), (161.0, 3.2), (180.0, 5.0),
     ];
     let (at, top): (Vec<f64>, Vec<f64>) = edge.into_iter().unzip();
+    // bubbles in the glass, shells broken out of its edge
+    let (seeds, shells, deep) = (bubbles(1.6, 0.16, (0.17, 0.32), SEED + 80), bubbles(1.4, 0.6, (0.35, 0.65), SEED + 81), cfg.pick(0.14, 0.0));
+    let raise = cfg.pick(0.17, 0.0);
     let wall = move |p: V3| {
         let q = p - c;
         let w = q[1].atan2(q[0]);
         let z = q[2];
         let thread = 0.34 * bump((z - w / TAU * 1.5 - 9.9).rem_euclid(1.5) - 0.75, 0.6) * step(9.3, 9.8, z);
+        // the maker's mark, molded on the side that still stands: a crystal in an oval
+        let (x, y) = (6.5 * (w + 0.05) / 2.4, (z - 4.4) / 1.9);
+        let oval = bump(x.hypot(y) - 1.0, 0.16).max(step(0.62, 0.5, x.abs() * 1.5 + y.abs() * 0.8));
+        let thread = thread + raise * oval;
         let r = 6.5 + 0.45 * step(1.5, 0.2, z) - 1.2 * step(7.2, 9.4, z) + thread;
         let shell = (q[0].hypot(q[1]) - r + 0.5 * thread).abs() - t - 0.5 * thread;
-        smax(shell, 0.4 * (z - 0.7 - crate::geom::interp(w.to_degrees(), &at, &top)), 0.08).max(-z - 0.4) * 0.8
+        smax(shell, 0.4 * (z - 0.7 - crate::geom::interp(w.to_degrees(), &at, &top)) + 0.35 * shells(p), 0.08).max(-z - 0.4) * 0.8 + deep * seeds(p)
     };
     o.push(add(Func(wall, c - v(8.0, 8.0, 0.5), c + v(8.0, 8.0, 13.4)), 0.05));
     o.push(add(Ring(c + UP * 1.0, UP, 6.8, 0.6), 0.1));

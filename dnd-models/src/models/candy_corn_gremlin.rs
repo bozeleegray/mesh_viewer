@@ -3,12 +3,12 @@
 //! a chocolate coin.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
-use crate::kits::candy::{corn, frosting, sprinkles};
+use crate::kits::candy::{corn, frosting, glaze, sprinkles};
 use crate::kits::figure::grip_ops;
 use crate::kits::limbs::{limb_swell, FlatCone};
 use crate::kits::person::open_hand;
 use crate::kits::sculpt::*;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, smax, sub, Cone, Displace, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
@@ -78,6 +78,23 @@ fn molar(cfg: &Cfg, k: Local, roots: bool, o: &mut Vec<Op>) {
     let r = cfg.pick(0.13, 0.17);
     o.push(sub(k.vine(&[[-1.15, 0.05, 1.05], [-0.3, -0.05, 0.92], [0.35, 0.06, 0.92], [1.15, -0.02, 1.05]], &[r]), 0.08));
     o.push(sub(k.vine(&[[0.05, -1.25, 0.35], [0.02, -0.95, 1.0], [0.0, 0.0, 0.95], [0.04, 1.1, 1.0]], &[r]), 0.08));
+    if !cfg.fdm {
+        // a cavity with an undercut rim, crazed enamel down the sides, tartar where the gum was
+        o.push(sub(k.ell([0.62, -0.5, 1.02], [0.3, 0.26, 0.42]), 0.05));
+        o.push(sub(k.sphere([0.66, -0.56, 0.78], 0.32), 0.05));
+        for line in [
+            [[-0.75, -1.2, 0.6], [-0.62, -1.22, 0.1], [-0.8, -1.2, -0.35], [-0.66, -1.1, -0.8]],
+            [[0.5, -1.2, 0.3], [0.66, -1.2, -0.1], [0.52, -1.2, -0.4], [0.7, -1.1, -0.75]],
+            [[1.32, -0.3, 0.5], [1.34, -0.05, 0.1], [1.32, -0.2, -0.3], [1.24, 0.05, -0.7]],
+            [[-1.32, 0.3, 0.5], [-1.34, 0.05, 0.0], [-1.32, 0.2, -0.4], [-1.24, 0.0, -0.7]],
+        ] {
+            o.push(sub(k.vine(&line, &[0.07]), 0.03));
+        }
+        for i in 0..11 {
+            let (s, c) = (TAU * f64::from(i) / 11.0).sin_cos();
+            o.push(add(k.ell([1.17 * c, 1.02 * s, -0.74 + 0.07 * (2.3 * f64::from(i)).sin()], [0.26, 0.26, 0.16]), 0.08));
+        }
+    }
     if roots {
         o.push(add(k.ell([0.0, 0.0, -0.85], [1.12, 0.95, 0.75]), 0.12));
         for (x, y, c) in [(-1.0, -0.2, 0.25), (1.0, -0.2, -0.3), (0.0, 0.75, 0.0)] {
@@ -114,10 +131,18 @@ fn jaw(cfg: &Cfg, o: &mut Vec<Op>) {
     let nz = Noise3::new(1.1, SEED + 3);
     // bone, broken off at both ends, and the gum on it
     let bone: Vec<V3> = linspace(-88.0, 72.0, 26).map(|t| ridge(t, 0.75).0).collect();
-    let pit = nz.clone();
-    o.push(add(Displace(Tube::new(&bone, &[1.45; 26], false), move |p: V3| 0.13 * pit.at(p), 0.2), 0.15));
+    // it is porous, most of all where it broke, and grained along its length
+    let (pit, pores) = (nz.clone(), bubbles(1.05, 0.5, (0.2, 0.4), SEED + 5));
+    let (l, r) = (ridge(-88.0, 0.9).0, ridge(72.0, 0.9).0);
+    let bony = move |p: V3| {
+        let broken = (1.0 - (p - l).len().min((p - r).len()) / 4.5).clamp(0.0, 1.0);
+        0.13 * pit.at(p) + 0.05 * (7.0 * p[2] + 2.5 * pit.at(p * 0.6)).sin() + (0.13 + 0.22 * broken) * pores(p)
+    };
+    o.push(add(Displace(Tube::new(&bone, &[1.45; 26], false), bony, 0.35), 0.15));
     let gum: Vec<V3> = linspace(-66.0, 58.0, 22).map(|t| ridge(t, 1.75).0 + UP * (0.12 * (t * 0.21).sin())).collect();
-    o.push(add(Tube::new(&gum, &[1.35; 22], false), 0.25));
+    // stippled, and drawn up between the teeth
+    let wet = nz.clone();
+    o.push(add(Displace(Tube::new(&gum, &[1.35; 22], false), move |p: V3| 0.1 * wet.at(p * 1.2) + 0.05 * wet.at(p * 2.6), 0.15), 0.25));
     for t in [-88.0, 72.0] {
         // splinters at the breaks
         let (p, d) = ridge(t, 0.9);
@@ -171,6 +196,7 @@ fn body(cfg: &Cfg, o: &mut Vec<Op>) {
     let soft = Noise3::new(2.6, SEED + 1);
     let fine = Noise3::new(0.8, SEED + 2);
     let amp = cfg.pick(0.045, 0.0);
+    let (glaze, craze) = (glaze(SEED, cfg.pick(0.12, 0.0)), glaze(SEED + 9, cfg.pick(0.1, 0.0)));
     let f = move |p: V3| {
         let q = k.local(p);
         let (x, y, z) = (q[0] - bend(q[2]), q[1] / DEEP, q[2]);
@@ -183,12 +209,16 @@ fn body(cfg: &Cfg, o: &mut Vec<Op>) {
             d -= 0.05 * step(j - 0.05, j + 0.2, z) * step(j + 1.5, j + 0.3, z);
             d += 0.26 * bump(z - j, 0.45);
         }
-        d += 0.16 * soft.at(p) + amp * fine.at(p);
+        d += 0.16 * soft.at(p) + amp * fine.at(p) + glaze(p).max(craze(p * 0.6));
         smax(smax(d, -z, 2.6), z - TOP, 1.2) * 0.85
     };
     let e = V3::splat(9.0);
     let c = k.p(0.0, 0.0, 6.5);
     o.push(add(Func(f, c - e, c + e), 0.0));
+    // warts of undissolved sugar on the shoulders and down one side
+    for (x, z, r) in [(-3.1, 8.2, 0.36), (-2.7, 9.1, 0.27), (3.55, 6.1, 0.34), (3.9, 5.2, 0.26), (-4.2, 5.9, 0.3), (0.9, 12.4, 0.27), (-0.9, 11.2, 0.3)] {
+        o.push(add(k.sphere(front(x, z, -0.05), r), 0.1));
+    }
     // a bite out of the tip's side: somebody tried
     for (x, z) in [(2.35, 10.35), (2.15, 11.15), (1.95, 11.9)] {
         o.push(sub(k.sphere([x + bend(z), -0.75, z], 0.62), 0.06));

@@ -1,11 +1,11 @@
 //! Gingerbread folk: a flat biscuit cut from an outline, with piped icing (`Cookie` of `detailed/candy.py`), and the parts
 //! the Guard and the Scout share (`detailed/candy_gingerbread_guard.py`).
-use crate::geom::{linspace, v, M3, V3};
+use crate::geom::{basis, linspace, v, M3, UP, V3};
 use crate::kits::candy::sugar;
 use crate::kits::prims::round_edge;
 use crate::kits::undead::even;
-use crate::noise::Noise3;
-use crate::sdf::{add, smax, smin, sub, Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube};
+use crate::noise::{bubbles, Noise3};
+use crate::sdf::{add, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Prim, Sphere, Tube};
 use crate::Cfg;
 use std::sync::Arc;
 
@@ -17,7 +17,8 @@ pub type Stroke = (P2, P2, f64, f64);
 /// Half thickness of a biscuit.
 const T: f64 = 1.5;
 
-/// Flat biscuit in the local x-z plane through c (r: local to world) with rounded edges.
+/// Flat biscuit in the local x-z plane through c (r: local to world) with rounded edges. Its faces have puffed up in the
+/// oven, with burst bubbles, crumbs and hairline cracks.
 pub struct Cookie {
     pub c: V3,
     pub r: M3,
@@ -27,13 +28,14 @@ pub struct Cookie {
     /// How far the legs are bent out of the sheet: the right one forward, the left one back.
     stride: f64,
     crumb: Noise3,
+    seed: u64,
     lo: V3,
     hi: V3,
 }
 
 impl Cookie {
     pub fn new(c: V3, r: M3, strokes: Vec<Stroke>, stride: f64, bites: &[(P2, f64)], seed: u64) -> Arc<Cookie> {
-        let mut k = Cookie { c, r, strokes, bites: bites.to_vec(), stride, crumb: Noise3::new(0.55, seed), lo: c, hi: c };
+        let mut k = Cookie { c, r, strokes, bites: bites.to_vec(), stride, crumb: Noise3::new(0.55, seed), seed, lo: c, hi: c };
         let ends = || k.strokes.iter().flat_map(|&(a, b, ra, rb)| [(a, ra), (b, rb)]);
         let x = ends().fold((f64::MAX, f64::MIN), |m, ((x, _), r)| (m.0.min(x - r), m.1.max(x + r)));
         let z = ends().fold((f64::MAX, f64::MIN), |m, ((_, z), r)| (m.0.min(z - r), m.1.max(z + r)));
@@ -74,7 +76,9 @@ impl Cookie {
         let (lo, hi) = (self.lo, self.hi);
         let bead = move |p: V3| {
             let q = k.local(p);
-            (k.outline(q[0], q[2]) + 1.0).hypot(q[1] - face * T) - r
+            // an unsteady hand: the bead swells, thins and wanders
+            let hand = k.crumb.at(q * 0.3 + V3::splat(face));
+            (k.outline(q[0], q[2]) + 1.0 + 0.16 * hand).hypot(q[1] - face * T) - r * (1.0 + 0.24 * hand)
         };
         Func(bead, lo, hi)
     }
@@ -91,8 +95,16 @@ impl Prim for Arc<Cookie> {
     }
     fn at(&self, p: V3) -> f64 {
         let q = self.local(p);
-        let d = round_edge(self.outline(q[0], q[2]) + 0.8, q[1].abs() - T + 0.8, 0.8);
-        0.9 * d + 0.05 * self.crumb.at(p)
+        let edge = self.outline(q[0], q[2]);
+        let d = round_edge(edge + 0.8, q[1].abs() - T + 0.8, 0.8);
+        if d.abs() > 0.6 {
+            return 0.9 * d;
+        }
+        let puff = 0.09 * (self.crumb.at(q * 0.14) + 0.4 * (-edge / 2.5).clamp(0.0, 1.0));
+        let crack = (1.0 - self.crumb.at(q * 0.21 + V3::splat(5.0)).abs() / 0.055).max(0.0);
+        let crack = crack * (2.5 * self.crumb.at(q * 0.1 + V3::splat(9.0)) + 0.3).clamp(0.0, 1.0);
+        let burst = bubbles(1.5, 0.3, (0.2, 0.42), self.seed)(q);
+        0.9 * d - puff + 0.05 * self.crumb.at(p) + 0.13 * burst.max(crack)
     }
 }
 
@@ -130,6 +142,34 @@ pub fn trim(cfg: &Cfg, ck: &Arc<Cookie>, buttons: &[P2], cuffs: &[(P2, P2)]) -> 
 /// Icing wrapped over a haft: the biscuit hand grips it.
 pub fn mitt(c: V3, r: f64) -> Op {
     add(Ellipsoid(c, v(r, r, 1.15 * r), M3::ID), 0.35)
+}
+
+/// Fruit-leather vanes on an arrow, centered on p and pointing along a, at the given parts of a turn from upright.
+pub fn vanes(cfg: &Cfg, p: V3, a: V3, half: f64, turns: [f64; 3]) -> [Op; 3] {
+    let a = a.unit();
+    let m = basis(a, UP);
+    let t = cfg.fdm_min(cfg.r_feature(0.25), 0.5);
+    turns.map(|u| {
+        let (s, c) = (u * std::f64::consts::TAU).sin_cos();
+        let out = m.0[0] * s + m.0[1] * c;
+        add(Cuboid(p + out * 0.55, v(t, 0.6, half), 0.15, M3([out.cross(a), out, a])), 0.05)
+    })
+}
+
+/// Pretzel stick from a to b: a baked crust with a few splits and grains of salt.
+pub fn pretzel(cfg: &Cfg, a: V3, b: V3, r: f64, seed: u64) -> Vec<Op> {
+    let r = cfg.r_haft(r);
+    let n = Noise3::with_size(0.9, seed, 24);
+    let mut ops = vec![add(Displace(Cone(a, b, r, r), move |p: V3| 0.06 * n.at(p), 0.08), 0.05)];
+    if !cfg.fdm {
+        let (m, len) = (basis(b - a, UP), (b - a).len());
+        for i in 0..(len / 0.8) as usize {
+            let (z, t) = (0.5 + 0.8 * i as f64, 2.4 * i as f64 + seed as f64);
+            let out = m.0[0] * t.cos() + m.0[1] * t.sin();
+            ops.push(add(Cuboid(a + m.0[2] * z + out * r, v(0.2, 0.2, 0.2), 0.05, basis(out, m.0[2] + m.0[0] * 0.6)), 0.02));
+        }
+    }
+    ops
 }
 
 /// n points on a circle, angles in degrees.

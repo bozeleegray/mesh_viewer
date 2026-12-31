@@ -3,14 +3,14 @@
 //! that rolled out, and puts out its tongue: a slip of paper that says it saw this coming.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, v, M3, UP, V3};
-use crate::kits::candy::{cane, frosting, marshmallow, sprinkles};
+use crate::kits::candy::{cane, frosting, glaze, marshmallow, sprinkles};
 use crate::kits::goblin::{head_ears, Mood};
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
 use crate::kits::person::open_hand;
 use crate::kits::sculpt::*;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
-use crate::sdf::{add, rod, smax, sub, Cone, Cuboid, Ellipsoid, Func, Op, Ring, Sphere, Tube};
+use crate::sdf::{add, rod, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
 use std::f64::consts::{PI, TAU};
 
@@ -74,9 +74,11 @@ impl Seer<'_> {
             let down = step(13.0, 0.0, p[2] - h);
             let wave = (12.0 * a + 1.6 * wide.at(v(p[0], p[1], 0.35 * p[2])) + 0.6 * (2.0 * a).sin()).sin();
             let fold = (0.12 + 0.46 * down) * (1.0 - 1.7 * (0.5 - 0.5 * wave).powi(2));
+            // homespun: soft dents and, low down, the creases of years on the road
+            let worn = 0.07 * wide.at(p * 2.6) + 0.09 * down * (1.0 - wide.at(p * 1.4).abs() / 0.09).max(0.0);
             let hem = h + 0.35 + 2.6 * step(1.25, 0.35, a.abs()) + 0.22 * wave;
             let edge = bead * bump(p[2] - hem - 0.4, 0.55);
-            smax((q - r - fold - edge) * 0.78, hem - p[2], 0.35)
+            smax((q - r - fold - edge + worn) * 0.78, hem - p[2], 0.35)
         };
         o.push(add(Func(f, v(lo[0], lo[1], h), hi), 0.0));
     }
@@ -161,7 +163,10 @@ impl Seer<'_> {
     /// The cast front: foot, coin plate with slot and key, the chute with its flap pushed up.
     fn machine(&self, o: &mut Vec<Op>) {
         let (cfg, k) = (self.cfg, &self.front);
-        o.push(add(k.cuboid([0.0, 1.3, 7.2], [2.35, 1.3, 7.0], 0.35), 0.1));
+        // sand-cast iron, its enamel chipped
+        let (cast, chips) = (Noise3::new(0.7, SEED + 11), bubbles(1.9, cfg.pick(0.35, 0.0), (0.3, 0.7), SEED + 12));
+        let iron = move |p: V3| 0.03 * cast.at(p) + 0.12 * (4.0 * chips(p)).min(1.0);
+        o.push(add(Displace(k.cuboid([0.0, 1.3, 7.2], [2.35, 1.3, 7.0], 0.35), iron, 0.05), 0.1));
         // stepped foot on two ball-and-claw feet
         o.push(add(k.cuboid([0.0, 1.0, 1.9], [2.9, 1.7, 0.5], 0.25), 0.08));
         o.push(add(k.cuboid([0.0, 1.0, 1.15], [3.3, 2.1, 0.55], 0.25), 0.08));
@@ -237,7 +242,20 @@ impl Seer<'_> {
                 balls.push((u, r));
             }
         }
-        o.extend(balls.iter().map(|(u, r)| add(Sphere(k.at(*u * R), *r), 0.03)));
+        // their glaze is chipped and crazed; a few have been cracked open against one another, and are hollow
+        let skin = glaze(SEED, cfg.pick(0.13, 0.0));
+        for (i, (u, r)) in balls.iter().enumerate() {
+            let c = k.at(*u * R);
+            let own = skin.clone();
+            o.push(add(Displace(Sphere(c, *r), move |p: V3| own(p + c * 2.3), 0.05), 0.03));
+            if !cfg.fdm && i % 11 == 6 {
+                let n = (k.r * *u + UP * 0.3).unit();
+                let m = basis(n, v(0.3, 0.2, 1.0));
+                let crack: Vec<V3> = [(-0.8, 0.1), (-0.4, -0.12), (0.0, 0.1), (0.35, -0.08), (0.75, 0.12)].iter().map(|&(x, y)| c + (m.0[0] * x + m.0[1] * y + n * (1.0_f64 - x * x).max(0.1).sqrt()) * *r).collect();
+                o.push(sub(Tube::new(&crack, &[0.1, 0.15, 0.17, 0.15, 0.1], false), 0.04));
+                o.push(sub(Sphere(c + n * (1.02 * r), 0.3 * r), 0.04));
+            }
+        }
 
         // eyes turned down to the thief, under brass lids
         let look = k.r.inv((self.a(-5.5, -8.0, 9.5) - k.c).unit());
@@ -385,7 +403,7 @@ impl Seer<'_> {
         o.push(add(Ellipsoid(palm, v(1.0, 1.0, 0.6), basis(up, v(0.0, 1.0, 0.0))), 0.15));
         let ball = palm + up * 2.75;
         let m = basis(up, v(0.0, 1.0, 0.0));
-        o.push(add(Sphere(ball, 1.75), 0.04));
+        o.push(add(Displace(Sphere(ball, 1.75), glaze(SEED + 13, cfg.pick(0.12, 0.0)), 0.05), 0.04));
         // its reading: an eye engraved on it
         let eye = Local::new(ball + v(-0.25, -0.95, 0.12).unit() * 1.66, basis(v(-0.25, -0.95, 0.12), UP), 1.0);
         o.push(sub(eye.ell([0.0, 0.0, 0.0], [1.0, 0.58, 0.32]), 0.06));
@@ -525,6 +543,19 @@ impl Seer<'_> {
         o.push(frosting(h, r_top, SEED, 0.6, 1.0));
         let balls = [(2.6, -8.6, 1.15), (5.0, -7.9, 1.25), (4.0, -10.0, 1.0), (9.2, 3.6, 1.25), (7.6, 6.6, 1.1), (-9.6, 0.4, 1.2), (-8.4, -2.2, 1.0)];
         o.extend(balls.map(|(x, y, r)| add(Sphere(self.a(x, y, 0.45 + 0.8 * r), r), 0.06)));
+        // one of them was trodden on: half a hollow shell, its wall as thick as it was, and the splinters
+        let (c, r) = (self.a(-0.9, -8.4, 0.75), 1.2);
+        let wall = cfg.pick(0.62, 1.05);
+        let edge = Noise3::with_size(0.8, SEED + 14, 24);
+        let half = move |p: V3| {
+            let q = p - c;
+            let broken = q.dot(v(0.25, -0.55, 0.8).unit()) - 0.1 - 0.3 * edge.at(p);
+            smax((q.len() - r).max(r - wall - q.len()), broken, 0.06)
+        };
+        o.push(add(Func(half, c - V3::splat(r + 0.2), c + V3::splat(r + 0.2)), 0.06));
+        for (x, y, e, a) in [(-2.5, -8.3, 0.55, 20.0), (0.5, -7.3, 0.45, 75.0), (-2.0, -9.4, 0.4, 130.0), (0.9, -8.9, 0.36, 50.0)] {
+            o.push(add(Cuboid(self.a(x, y, 0.78), v(e, 0.7 * e, 0.22), 0.08, rot(18.0, -14.0, a)), 0.04));
+        }
         // coins of those who paid
         let coins = [(0.4, -9.9), (7.6, -5.9), (-1.6, -10.4)];
         for (i, (x, y)) in coins.into_iter().enumerate() {
@@ -552,7 +583,7 @@ impl Seer<'_> {
             let e = V3::splat(len + 1.4);
             o.push(add(Func(board, b.c - e, b.c + e), 0.05));
         }
-        let mut clear = vec![(0.2, 3.3, 6.9), (0.3, -2.6, 4.2), (-6.0, -7.0, 2.6), (-3.8, -10.0, 2.4), (x, y, 1.3), (7.9, -2.5, 1.4)];
+        let mut clear = vec![(0.2, 3.3, 6.9), (0.3, -2.6, 4.2), (-6.0, -7.0, 2.6), (-3.8, -10.0, 2.4), (-0.9, -8.4, 2.4), (x, y, 1.3), (7.9, -2.5, 1.4)];
         clear.extend(balls.map(|(x, y, r)| (x, y, r + 0.6)));
         clear.extend(coins.map(|(x, y)| (x, y, 1.7)));
         o.extend(sprinkles(cfg, h, r_top, 26, SEED, &clear, 0.6));
