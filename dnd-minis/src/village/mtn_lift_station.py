@@ -9,6 +9,9 @@ rope coil on the back wall, and sacks waiting by the front wall.
 Three prints: `base` (plate, platform, house, drum, gantry, wheel, rope, props), `roof`
 (removable slab roof) and `basket` (separate wicker basket hanging on the hook).
 
+Detail pass (#2834): a yeti who is afraid of heights sits on the crate, a hand over his eyes, and holds on to the
+bollard; a marmot in a conductor's cap beckons from the basket, a marmot pup rides on the yeti's head.
+
 Builders return {piece_name: Manifold} in assembled position (vkit conventions: mm, Z up, front -Y).
 """
 from detailkit import rustmodel

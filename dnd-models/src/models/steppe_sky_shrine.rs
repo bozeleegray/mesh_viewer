@@ -3,6 +3,7 @@
 //! stone as big as its belly, while a second one pulls a stone back out for the door of its burrow and a pup eats the
 //! offering.
 use crate::geom::{rot, v, M3, V3};
+use crate::kits::folk::{marmot, marmot_arm};
 use crate::kits::place::Local;
 use crate::kits::prims::Stone;
 use crate::kits::steppe::{grass_plate, GP};
@@ -111,49 +112,6 @@ const THIEF: [f64; 2] = [7.2, -1.4];
 const PUP: [f64; 2] = [5.7, -6.6];
 const BURROW: [f64; 2] = [9.6, 4.8];
 
-/// A marmot sitting up, 5 mm tall at scale 1, without its arms. `g` stands on the ground and holds the feet, `k` is the
-/// same frame leaned over and holds the body. `step`: how far the left foot is ahead of the right one. `turn`: the head,
-/// degrees to its left.
-fn marmot(cfg: &Cfg, g: &Local, k: &Local, step: f64, turn: f64) -> Vec<Op> {
-    let mm = 1.0 / k.s;
-    let mut o = vec![
-        add(k.ell([0.0, 0.2, 1.8], [1.4, 1.3, 1.85]), 0.0),
-        add(k.ell([0.0, 0.0, 3.2], [1.08, 0.98, 1.15]), 0.3),
-        add(g.vine(&[[0.0, 1.0, 0.6], [0.35, 2.0, 0.5], [0.9, 2.7, 0.5]], &[0.6, 0.72, 0.5]), 0.12), // tail
-    ];
-    for s in [-1.0, 1.0] {
-        let y = -0.5 * step * s;
-        o.push(add(g.ell([0.95 * s, y - 0.1, 0.95], [0.68, 1.05, 0.95]), 0.15)); // haunch
-        o.push(add(g.ell([0.9 * s, y - 1.15, 0.25], [0.48, 0.85, 0.45]), 0.06));
-    }
-
-    let h = Local::new(k.p(0.0, -0.2, 4.55), k.r * rot(0.0, 0.0, turn), k.s);
-    o.push(add(h.ell([0.0, 0.0, 0.0], [1.05, 1.1, 0.95]), 0.15));
-    o.push(add(h.ell([0.0, -0.95, -0.3], [0.64, 0.66, 0.5]), 0.12)); // muzzle
-    o.push(add(h.sphere([0.0, -1.52, -0.12], cfg.pick(0.3, 0.5 * mm)), 0.03)); // nose
-    for s in [-1.0, 1.0] {
-        o.push(add(h.sphere([0.82 * s, 0.3, 0.7], cfg.pick(0.38, 0.5 * mm)), 0.05)); // ear
-        o.push(add(h.sphere([0.58 * s, -0.72, 0.32], cfg.pick(0.3, 0.42 * mm)), 0.02)); // eye
-        if !cfg.fdm {
-            o.push(sub(h.sphere([0.68 * s, -1.0, 0.36], 0.12), 0.02));
-        }
-    }
-    if !cfg.fdm {
-        o.push(add(h.cuboid([0.0, -1.3, -0.82], [0.28, 0.24, 0.32], 0.06), 0.03)); // front teeth
-    }
-    o
-}
-
-/// Arm of a marmot on side s: shoulder, elbow, paw.
-fn arm(cfg: &Cfg, k: &Local, s: f64, elbow: [f64; 3], paw: [f64; 3]) -> Vec<Op> {
-    let r = cfg.pick(0.45, 0.52 / k.s);
-    vec![
-        add(k.cone([0.9 * s, -0.25, 3.1], elbow, 0.56, r), 0.1),
-        add(k.cone(elbow, paw, r, r), 0.05),
-        add(k.sphere(paw, 0.56), 0.05),
-    ]
-}
-
 /// A rough stone with the axes of a frame.
 fn cairn_stone(k: &Local, q: [f64; 3], radii: [f64; 3], seed: u64) -> Op {
     add(Stone::new(k.at(V3(q)), V3(radii) * k.s, k.r, seed, 14, 0.06), 0.03)
@@ -162,10 +120,10 @@ fn cairn_stone(k: &Local, q: [f64; 3], radii: [f64; 3], seed: u64) -> Op {
 /// The marmot that walks round the shrine with its stone, and looks past it to see the way.
 fn walker(cfg: &Cfg) -> Vec<Op> {
     let k = Local::new(v(WALKER[0], WALKER[1], GP - 0.3), rot(0.0, 0.0, -112.0), 1.1);
-    let mut o = marmot(cfg, &k, &k, 1.1, 38.0);
+    let mut o = marmot(cfg, &k, &k, 1.1, rot(0.0, 0.0, 38.0));
     o.push(cairn_stone(&k, [0.0, -1.9, 2.35], [1.5, 1.2, 1.25], 5));
     for s in [-1.0, 1.0] {
-        o.extend(arm(cfg, &k, s, [1.7 * s, -1.1, 2.4], [1.2 * s, -2.35, 1.95]));
+        o.extend(marmot_arm(cfg, &k, s, [1.7 * s, -1.1, 2.4], [1.2 * s, -2.35, 1.95]));
     }
     o
 }
@@ -175,10 +133,10 @@ fn thief(cfg: &Cfg) -> Vec<Op> {
     let turn = rot(0.0, 0.0, -101.0);
     let g = Local::new(v(THIEF[0], THIEF[1], GP - 0.15), turn, 1.1);
     let k = Local::new(g.c, turn * rot(-12.0, 0.0, 0.0), g.s);
-    let mut o = marmot(cfg, &g, &k, 0.0, 30.0);
+    let mut o = marmot(cfg, &g, &k, 0.0, rot(0.0, 0.0, 30.0));
     o.push(cairn_stone(&k, [0.0, -2.8, 1.85], [1.25, 1.3, 1.0], 8));
     for s in [-1.0, 1.0] {
-        o.extend(arm(cfg, &k, s, [1.6 * s, -1.1, 2.3], [1.1 * s, -2.3, 1.95]));
+        o.extend(marmot_arm(cfg, &k, s, [1.6 * s, -1.1, 2.3], [1.1 * s, -2.3, 1.95]));
     }
     o
 }
@@ -186,13 +144,13 @@ fn thief(cfg: &Cfg) -> Vec<Op> {
 /// The pup beside the right bowl: one paw in the grain, the other at its mouth, both cheeks full.
 fn pup(cfg: &Cfg) -> Vec<Op> {
     let k = Local::new(v(PUP[0], PUP[1], GP - 0.3), rot(0.0, 0.0, -20.0), 0.8);
-    let mut o = marmot(cfg, &k, &k, 0.0, -8.0);
+    let mut o = marmot(cfg, &k, &k, 0.0, rot(0.0, 0.0, -8.0));
     for s in [-1.0, 1.0] {
         o.push(add(k.ell([0.68 * s, -0.85, 4.2], [0.62, 0.62, 0.6]), 0.1));
     }
     let bowl = k.local(v(3.2, -6.05, GP + 2.35));
-    o.extend(arm(cfg, &k, -1.0, [-1.9, -0.5, 3.3], bowl.0));
-    o.extend(arm(cfg, &k, 1.0, [1.6, -1.05, 2.9], [0.6, -1.55, 3.55]));
+    o.extend(marmot_arm(cfg, &k, -1.0, [-1.9, -0.5, 3.3], bowl.0));
+    o.extend(marmot_arm(cfg, &k, 1.0, [1.6, -1.05, 2.9], [0.6, -1.55, 3.55]));
     o
 }
 
