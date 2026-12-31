@@ -93,6 +93,7 @@ Figures tagged `any` are listed once, at the end.
 | Remorhaz | `remorhaz` | monster | L | srd |
 | Roc | `roc` | monster | L | srd |
 | Saber-Toothed Tiger | `saber_toothed_tiger` | monster | L | repo |
+| Snow Golem | `snow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
 | Wendigo | `wendigo` | monster | M | repo |
@@ -798,6 +799,7 @@ Figures tagged `any` are listed once, at the end.
 | Shambling Mound | `shambling_mound` | monster | L | srd |
 | Shrieker | `shrieker` | monster | M | srd |
 | Sigbin | `sigbin` | monster | M | assigned |
+| Snow Golem | `snow_golem` | monster | L | assigned |
 | Spider | `spider` | monster | S | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Splintercat | `splintercat` | monster | M | assigned |
@@ -1536,6 +1538,7 @@ Figures tagged `any` are listed once, at the end.
 | Shuten-doji | `shuten_doji` | monster | M | repo |
 | Silver Dragon Wyrmling | `silver_dragon_wyrmling` | monster | M | srd |
 | Sleipnir | `sleipnir` | monster | L | repo |
+| Snow Golem | `snow_golem` | monster | L | assigned |
 | Spirit Naga | `spirit_naga` | monster | L | srd |
 | Splintercat | `splintercat` | monster | M | assigned |
 | Stirge | `stirge` | monster | S | srd |
