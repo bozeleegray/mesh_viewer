@@ -132,6 +132,7 @@ ORIGINS = {
     "Questing Beast": ("britannic", "questing_beast"),  # Malory, after the French romances
     "bl.uk, Knight v Snail": ("britannic", "giant_snail"), # margins of the Gorleston Psalter and other manuscripts, read about on 2026-12-30
     "Bogeyman": ("britannic", "bogeyman"),              # the hobgoblins of 16th-century England; read online on 2026-12-31
+    "Buggane": ("britannic", "buggane"),                # Isle of Man, St Trinian's church; read about on 2026-12-31
     # France
     "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
     # Italy

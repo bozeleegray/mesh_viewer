@@ -7,6 +7,8 @@
            wall at each end with a dog-bone socket in its top, 16 mm up.
     cap  - coping with a gargoyle over the booth; lifts off.
     clip - dog-bone clip for a wall or a second gate.
+Detail pass (#2814), in the base: a dog wants to go through the gate with a skeleton's leg crosswise in its mouth, and the leg is
+jammed between the leaves; the owner pulls the dog back by the tail; a rat in the hatch of the booth wants its toll first.
 
 Frame: front = -Y, z up. Units mm."""
 from detailkit import rustmodel
