@@ -924,7 +924,12 @@ from village.fey_trade import FEY_TRADE  # noqa: E402
 
 BUILDINGS.update(filled(FEY_TRADE))
 
-# Feywild Court (#1582), batch 6: Thorn Gate (#1598), Thorn Wall and its corner (#1599)
+# Feywild Court (#1582), batch 5: Confectioner's Kitchen (#1597)
+from village.fey_candy import FEY_CANDY  # noqa: E402
+
+BUILDINGS.update(filled(FEY_CANDY))
+
+# Feywild Court (#1582), batch 6: Thorn Gate (#1598), Thorn Wall and its corner (#1599), Toadstool Watchtower (#1600)
 from village.fey_defense import FEY_DEFENSE  # noqa: E402
 
 BUILDINGS.update(filled(FEY_DEFENSE))
