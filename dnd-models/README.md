@@ -259,6 +259,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | a leg with stocking or boot, an arm that holds a rod, a ruffled sleeve, a mouth open in speech, eyebrows, combed hair, a garment open in front, for Rust figures (Playwright, Coachman, Dressmaker) | `kits::city`: `leg`, `reach` with `hold`, `ruffled_sleeve`, `talking`, `brows`, `combed`, `front_opening` |
 | a settled gull, beak open or shut (Harbor Master, Fish Smoker) | `kits::folk::gull` |
 | a cat asleep in a curl (Baker, Rice-Wine Brewer); pointed ears for a human head (Bowyer, Banker) | `kits::folk::sleeping_cat`; `kits::faces::pointed_ears` |
+| an ant 4.6 mm long that walks on any surface, with a sugar cube if wanted (Master Confectioner, Thatched Pole House) | `kits::ants::Ant`: `parts`, `frame`, `cube` |
 | an arm in a tied-up sleeve with its hand round a rod, a sheet apron with a rolled edge, a woven basket, balls of yarn, for Rust figures (Weaver, Tanner, Village Brewer) | `kits::rustic` |
 | a woven basket that leans or flares; courses of dry stone on a wall of any shape, for Rust figures (Terrace Farmer, Smelter Worker) | `kits::rustic::basket_in`; `kits::sculpt::courses` |
 | robes of the Japan-Inspired Village: crossed collars, wide sash with drum knot, long sleeves with an arm, pinned-up hair, sandals, a paper umbrella, someone kneeling on their heels, for Rust figures (Tea Master, Inn Hostess, Silk Merchant); the sleeves in motion (Shrine Maiden) | `kits::kimono`; `sleeve_flying`, `arm_flying` |
