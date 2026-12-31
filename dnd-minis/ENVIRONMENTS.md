@@ -909,6 +909,7 @@ Figures tagged `any` are listed once, at the end.
 | Cockatrice Regent | `cockatrice_regent` | monster | L | assigned |
 | Couatl | `couatl` | monster | M | srd |
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
+| Dahu | `dahu` | monster | M | assigned |
 | Death Dog | `death_dog` | monster | M | srd |
 | Deer | `deer` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
@@ -1114,6 +1115,7 @@ Figures tagged `any` are listed once, at the end.
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Cynocephalus | `cynocephalus` | monster | M | assigned |
+| Dahu | `dahu` | monster | M | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dire Worg | `dire_worg` | monster | L | assigned |
 | Dobhar-chu | `dobhar_chu` | monster | L | repo |
@@ -1445,6 +1447,7 @@ Figures tagged `any` are listed once, at the end.
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Cyclops Sentry | `cyclops_sentry` | monster | L | assigned |
 | Cynocephalus | `cynocephalus` | monster | M | assigned |
+| Dahu | `dahu` | monster | M | assigned |
 | Dao | `dao` | monster | L | assigned |
 | Dire Wolf | `dire_wolf` | monster | L | srd |
 | Dust Mephit | `dust_mephit` | monster | S | srd |
