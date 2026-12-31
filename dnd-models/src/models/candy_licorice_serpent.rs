@@ -3,14 +3,14 @@
 //! winds the unraveled strands on a fork like spaghetti, and the head has just come round to see who it is.
 use crate::bases::base_dims;
 use crate::geom::{basis, linspace, rot, tangents, v, UP, V3};
-use crate::kits::candy::{frosting, gumdrop, sprinkles, TwistTube};
+use crate::kits::candy::{frosting, glaze, gumdrop, sprinkles, TwistTube};
 use crate::kits::common::{arange, arclen};
 use crate::kits::figure::grip_ops;
 use crate::kits::limbs::{limb, limb_swell, FlatCone};
 use crate::kits::monster::num::interp3;
 use crate::kits::person;
 use crate::kits::sculpt::*;
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{add, rod, smax, smin, sub, Cone, Cuboid, Displace, Ellipsoid, Func, Op, Prim, Ring, Sphere, Tube};
 use crate::{Built, Cfg, Result};
@@ -32,7 +32,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (_, h, r_top) = base_dims(DIAM);
     assert_eq!(h, H);
     let line = Arc::new(center_line());
-    let mut o: Vec<Op> = (0..line.len() - 1).step_by(20).map(|i| add(Rope::new(cfg, &line, i, i + 21), 0.0)).collect();
+    let skin = (!cfg.fdm).then(|| Arc::new(wear()) as Skin);
+    let mut o: Vec<Op> = (0..line.len() - 1).step_by(20).map(|i| add(Rope::new(cfg, &line, &skin, i, i + 21), 0.0)).collect();
     head(cfg, &mut o);
     let seat = Seat::on(&line);
     halfling(cfg, &seat, &mut o);
@@ -107,11 +108,27 @@ struct Rope {
     from: usize,
     to: usize,
     ridges: f64,
+    /// None on FDM, which would lose it between its layers.
+    skin: Option<Skin>,
+}
+
+/// Relief of the skin, inward where positive.
+type Skin = Arc<dyn Fn(V3) -> f64 + Send + Sync>;
+
+/// What the skin has been through: flat-bottomed nicks where it scraped along, the pits of burst bubbles, and patches of
+/// the corn sugar it was dusted with.
+fn wear() -> impl Fn(V3) -> f64 + Send + Sync {
+    let (nick, pit) = (bubbles(4.2, 0.3, (0.6, 1.1), SEED + 70), bubbles(1.5, 0.22, (0.17, 0.3), SEED + 71));
+    let (patch, grain) = (Noise3::new(4.5, SEED + 72), Noise3::new(0.42, SEED + 73));
+    move |p| {
+        let dusted = (4.0 * (patch.at(p) - 0.08)).clamp(0.0, 1.0);
+        (0.26 * (2.5 * nick(p)).min(1.0)).max(0.16 * pit(p)) - 0.16 * dusted * (grain.at(p) - 0.12).clamp(0.0, 0.5)
+    }
 }
 
 impl Rope {
-    fn new(cfg: &Cfg, line: &Arc<Vec<Knot>>, from: usize, to: usize) -> Rope {
-        Rope { line: line.clone(), from, to: to.min(line.len()), ridges: cfg.pick(0.045, 0.0) }
+    fn new(cfg: &Cfg, line: &Arc<Vec<Knot>>, skin: &Option<Skin>, from: usize, to: usize) -> Rope {
+        Rope { line: line.clone(), from, to: to.min(line.len()), ridges: cfg.pick(0.045, 0.0), skin: skin.clone() }
     }
 }
 
@@ -133,7 +150,13 @@ impl Prim for Rope {
         let round = (1.0 - 0.94 * x * x).sqrt();
         let deep = 0.31 * step(0.5, 5.0, k.s);
         let fine = self.ridges * (3.0 * PI * x).cos() * round * step(3.0, 7.0, k.s);
-        (d - k.r * (1.0 - deep * (1.0 - round)) - fine) * 0.85
+        let bare = d - k.r * (1.0 - deep * (1.0 - round)) - fine;
+        // only near the surface: the rest of the field does not need it
+        let worn = match &self.skin {
+            Some(skin) if bare.abs() < 1.2 => skin(p) * step(4.0, 9.0, k.s),
+            _ => 0.0,
+        };
+        (bare + worn) * 0.85
     }
 }
 
@@ -422,10 +445,13 @@ fn face(cfg: &Cfg, seat: &Local, skein: V3, side: V3, o: &mut Vec<Op>) {
 /// Layered sweet with a bite of it gone if `bite`.
 fn layered(k: Local, e: f64, layers: usize, bite: bool, o: &mut Vec<Op>) {
     let t = 1.9 * e / layers as f64;
+    let coconut = Noise3::new(0.5, SEED + 74);
     for i in 0..layers {
         let z = -0.95 * e + t * (i as f64 + 0.5);
         let wide = if i % 2 == 0 { e } else { e - 0.2 };
-        o.push(add(k.cuboid([0.0, 0.0, z], [wide, wide, 0.5 * t + 0.03], 0.22), 0.0));
+        // the pale layers are coconut paste, coarser than the licorice between them
+        let (coarse, n) = (if i % 2 == 0 { 0.17 } else { 0.05 }, coconut.clone());
+        o.push(add(Displace(k.cuboid([0.0, 0.0, z], [wide, wide, 0.5 * t + 0.03], 0.22), move |p: V3| coarse * n.at(p), 0.12), 0.0));
     }
     if bite {
         for (x, y, r) in [(1.0, 0.75, 0.62), (0.75, 1.05, 0.6), (1.15, 0.3, 0.5)] {
@@ -438,7 +464,14 @@ fn layered(k: Local, e: f64, layers: usize, bite: bool, o: &mut Vec<Op>) {
 fn litter(cfg: &Cfg, o: &mut Vec<Op>) {
     // cloth
     let folds = Noise3::new(2.2, SEED + 9);
-    o.push(add(Displace(Cuboid(a(1.0, 1.6, 0.75), v(6.4, 5.6, 0.45), 0.2, rot(0.0, 0.0, 18.0)), move |p: V3| 0.3 * folds.at(p), 0.35), 0.1));
+    let (m, mid, line) = (rot(0.0, 0.0, 18.0), a(1.0, 1.6, 0.75), cfg.pick(0.1, 0.0));
+    // checked: sunk lines in pairs both ways
+    let check = move |u: f64| (1.0 - ((u.rem_euclid(1.7) - 0.85).abs() - 0.2).abs() / 0.11).max(0.0);
+    let cloth = move |p: V3| {
+        let q = m.inv(p - mid);
+        0.3 * folds.at(p) + line * check(q[0]).max(check(q[1]))
+    };
+    o.push(add(Displace(Cuboid(mid, v(6.4, 5.6, 0.45), 0.2, m), cloth, 0.4), 0.1));
     // basket: woven wall, rolled rim, handle
     let b = Local::new(a(1.6, 2.8, 1.0), rot(0.0, 0.0, 24.0), 1.0);
     let weave = cfg.pick(0.16, 0.2);
@@ -462,10 +495,13 @@ fn litter(cfg: &Cfg, o: &mut Vec<Op>) {
     o.push(add(rod(p, p + d * 2.4, 1.0), 0.05));
     o.push(add(Cone(p + d * 2.6, p + d * 4.4, 0.85, 0.42), 0.4));
     o.push(add(rod(p + d * 4.2, p + d * 5.0, 0.52), 0.05));
-    o.push(add(rod(p + d * 5.0, p + d * 5.5, 0.36), 0.03));
+    let cork = Noise3::new(0.35, SEED + 75);
+    o.push(add(Displace(rod(p + d * 5.0, p + d * 5.6, 0.38), move |p: V3| 0.12 * cork.at(p), 0.08), 0.03));
+    o.push(add(rod(p + d * 1.35, p + d * 2.35, 1.09), 0.0)); // label
     layered(Local::new(b.p(1.2, -0.9, 3.3), rot(14.0, 10.0, 20.0), 1.0), 1.15, 3, false, o);
-    o.push(add(b.sphere([-0.9, -1.3, 3.0], 1.15), 0.05));
-    o.push(add(b.sphere([1.4, 1.4, 2.9], 1.1), 0.05));
+    let skin = glaze(SEED + 76, 0.12);
+    o.push(add(Displace(b.sphere([-0.9, -1.3, 3.0], 1.15), skin.clone(), 0.12), 0.05));
+    o.push(add(Displace(b.sphere([1.4, 1.4, 2.9], 1.1), skin, 0.12), 0.05));
 
     layered(Local::new(a(-8.2, -20.2, 2.3), rot(0.0, 0.0, 24.0), 1.0), 1.75, 5, true, o);
     layered(Local::new(a(-20.4, -9.0, 2.1), rot(0.0, 0.0, 55.0), 1.0), 1.6, 3, false, o);
