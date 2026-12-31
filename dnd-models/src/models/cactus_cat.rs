@@ -17,7 +17,7 @@ use std::f64::consts::TAU;
 const DIAM: f64 = 25.0;
 const SEED: u64 = 2765;
 const SEAT: V3 = at(3.6, 0.2, 0.4);
-const HEAD: V3 = at(-0.1, -0.9, 9.9);
+const HEAD: V3 = at(-0.7, -2.1, 9.9);
 /// Axis of the saguaro and its radius at the height of the cat.
 const TREE: V3 = at(-4.6, 0.6, 0.0);
 const GIRTH: f64 = 2.7;
@@ -36,7 +36,7 @@ fn seat() -> Local {
 }
 
 fn head_frame() -> Local {
-    Local::new(HEAD, rot(-8.0, -20.0, 6.0), 1.05)
+    Local::new(HEAD, rot(-8.0, -12.0, 8.0), 1.05)
 }
 
 fn owl_frame() -> Local {
@@ -420,12 +420,18 @@ mod tests {
                     for z in linspace(7.0, 17.0, 51) {
                         let p = at(x, y, z);
                         let d = distance(&a, p).max(0.0) + distance(&b, p).max(0.0);
-                        let least = if z < 12.0 { &mut cheek } else { &mut arm };
-                        *least = least.min(d);
+                        if z < 12.0 {
+                            cheek = cheek.min(d);
+                        } else if x > -1.5 {
+                            arm = arm.min(d); // the trunk ends at -1.9
+                        }
                     }
                 }
             }
             assert!(cheek < 0.05, "fdm {}: the cheek is {cheek:.2} mm off the saguaro", cfg.fdm);
+            // the ear on that side leans on the trunk, but is not sunk in it
+            let tip = distance(&a, head_frame().p(-1.6, 0.2, 1.1 + EAR));
+            assert!(tip > -0.15, "fdm {}: the tip of the ear is {:.2} mm deep in the saguaro", cfg.fdm, -tip);
             assert!(arm > 0.4, "fdm {}: only {arm:.2} mm between the ears and the arm of the saguaro", cfg.fdm);
         }
     }
@@ -435,7 +441,7 @@ mod tests {
         let mut wrong = Vec::new();
         for cfg in both() {
             // the height in the Python file
-            if (ear_top(&cfg) - 13.6).abs() > 0.25 {
+            if (ear_top(&cfg) - 13.5).abs() > 0.25 {
                 wrong.push(format!("fdm {}: the ear ends at {:.2}", cfg.fdm, ear_top(&cfg)));
             }
             let o = boxed(parts(&cfg));

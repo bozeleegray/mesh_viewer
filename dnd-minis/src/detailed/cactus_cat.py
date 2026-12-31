@@ -16,7 +16,7 @@ Conventions: millimeters, Z up, it faces -Y, x > 0 is its left side; the saguaro
 """
 from detailkit import rustmodel
 
-META = {"name": "Cactus Cat", "diam": 25.0, "size": "M", "height": 13.6, "color": (112, 142, 88)}
+META = {"name": "Cactus Cat", "diam": 25.0, "size": "M", "height": 13.5, "color": (112, 142, 88)}
 TAGS = {"category": "monster", "race": "cactus cat", "creature_type": "monstrosity", "role": "cactus tapper", "armor": "none",
         "weapons": ["blades of bone", "thorns", "bite"], "gear": ["cup", "bowl"],
         "features": ["thorns for fur", "branched tail", "crossed eyes", "flower behind the ear", "saguaro", "sleepless owl"],
@@ -36,7 +36,7 @@ def measure_height(m):
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cactus_cat.py",
 #  "items": [
-#   {"id": "detail:cactus_cat", "name": "Cactus Cat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.6, "hp_note": "Folklore", "engraved": "Folklore",
+#   {"id": "detail:cactus_cat", "name": "Cactus Cat", "kind": "monster", "size": "M", "base_mm": 25.0, "height_mm": 13.5, "hp_note": "Folklore", "engraved": "Folklore",
 #    "tags": {
 #     "armor": ["none"],
 #     "creature_type": ["monstrosity"],
