@@ -18,7 +18,11 @@
                        with a snow cap stands against the plate beside it. The removable shingle gable
                        roof is covered by the snow-cover pass (`detailkit.snow`, #139): rounded drifts over
                        both slopes and the ridge, a cap on the smoke-hole curb, icicles under both eaves,
-                       and a framed smoke hole through the ridge above the hearth. Pieces: base, roof.
+                       and a framed smoke hole through the ridge above the hearth. A polar bear cub has found
+                       the warmest seat in the village and sits on that hole, eyes shut (#2708). The smoke comes
+                       out of the door instead, and with it the fish smoker, on her knees and coughing. A second
+                       cub on the woodpile complains that it is its turn, and an arctic fox trots off with a
+                       fish. Pieces: base, roof.
   arctic_trading_post  Trading Post (#199, 3x2): a log cabin with saddle-notched corners (round logs
                        running 3 mm past every corner, courses interleaved), a 30 mm door with an open
                        leaf, side windows, pelts nailed to the front wall and inside a counter with
