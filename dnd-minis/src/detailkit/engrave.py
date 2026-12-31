@@ -477,6 +477,7 @@ HP = {
     "aspidochelone": "Myth",
     "peluda": "Myth",
     "kallikantzaros": "Folklore",
+    "tizzie_whizie": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",

@@ -234,6 +234,7 @@ ENVIRONMENTS = {
     "aspidochelone": ("assigned", ["water", "coast"]),
     "peluda": ("assigned", ["forest", "grassland", "swamp", "water"]),
     "kallikantzaros": ("assigned", ["caves", "forest", "underdark", "urban"]),
+    "tizzie_whizie": ("assigned", ["forest", "hills", "water"]),
     "gulon": ("assigned", ["arctic", "forest", "mountain"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
