@@ -37,7 +37,9 @@ def granary():
     Two oak bearers rest on the stone caps and carry the floor. A ladder climbs to the single door
     in the front wall (leaf swung open). Inside: a planked grain bin heaped with grain and a row of
     tied sacks. Small vents under the eaves. Two pieces: the body (pad, staddles, granary) and the
-    removable 50-degree shingle roof, which carries a ridge finial at each end."""
+    removable 50-degree shingle roof, which carries a ridge finial at each end.
+    Detail pass (#2785): a giant hamster with full cheeks is stuck in the door, the farmer pulls at its
+    paw; the cat sleeps on its rump inside, two mice eat the spilled grain."""
     return rustmodel.pieces("rustic_granary")
 
 
