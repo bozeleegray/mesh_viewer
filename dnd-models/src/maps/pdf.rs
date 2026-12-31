@@ -469,6 +469,7 @@ mod tests {
                 }
                 15 => {
                     c.rect(300.0, 300.0, 100.0 * 72.0 / 25.4, 12.0);
+                    c.draw(Paint::Fill);
                     c.rect(300.0, 330.0, 288.0, 12.0);
                     c.draw(Paint::Fill);
                 }
