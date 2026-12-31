@@ -5,18 +5,25 @@
 //! The front and the right side are plain cut earth at one height, so that the tiles sit flush: four of them, each turned
 //! by a quarter, make a walled yard of 4x4 squares.
 //!
+//! Detail pass (#2715): a skeleton has come up out of his grave to the waist and corrects the inscription on his own stone with
+//! hammer and chisel. The neighbor in his nightcap has put his head out of the earth and covers his ears, and a cat on the
+//! chest tomb follows the hammer.
+//!
 //! Units mm, Z up, front = -Y. One print.
-use crate::geom::{linspace, v};
+use crate::geom::{linspace, rot, v};
+use crate::kits::bones::plain_skull;
 use crate::kits::gothic::{Coffin, bare_tree, coffin, dead_ivy, fence, gate, grave, leaf};
 use crate::kits::gothic_props::{Marker, marker, raven, spade};
 use crate::kits::mountain::face_xf;
+use crate::kits::place::{Local, two_bone};
 use crate::kits::ruin::tuft;
 use crate::kits::ruin_props::{pebbles, plan};
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, bx, cone, cyl, diff, hull, prism, rope, sphere, union};
+use crate::kits::village::{G, bx, cone, cyl, diff, hull, prism, rope, solid, sphere, union};
 use crate::kits::village_masonry::ashlar_texture;
 use crate::noise::Noise2;
 use crate::rng::Rng;
+use crate::sdf::{Cone, Field, Op, Ring, Sphere, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Level of the burial ground.
@@ -88,6 +95,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             parts.push(leaf(cfg, a).translate(x, y, ground(x, y) + 0.05));
         }
     }
+    // they draw no random numbers, so everything else stays as it was
+    parts.extend([carver(cfg), neighbor(cfg), cat(cfg, ground(-6.0, -15.6) + 6.8)].map(|o| sculpted(cfg, &o)));
     filled(vec![("yard", &union(&parts) ^ &bx(-G, G, -G, G, 0.0, 90.0))])
 }
 
@@ -250,4 +259,156 @@ fn open_grave(cfg: &Cfg, rng: &mut Rng, ground: &dyn Fn(f64, f64) -> f64) -> Man
     let clods = [[6.4, -20.8], [8.2, -22.6], [22.6, -17.2], [21.0, -15.0], [20.2, -23.0], [10.0, -15.4]];
     parts.extend(pebbles(cfg, &clods, rng, [1.0, 1.7], ZY));
     union(&parts)
+}
+
+// ---------------------------------------------------------------- no rest on this night
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The skeleton in his mound before the rounded stone, facing it (+Y), out of the earth to the waist: the chisel on the stone in
+/// his left hand, the mallet raised in the right one, spectacles on his nose.
+fn carver(cfg: &Cfg) -> Vec<Op> {
+    // x to his left, which is -X; z from the top of the mound
+    let k = Local::new(v(-17.0, -17.0, ZY + 1.0), rot(0.0, 0.0, 180.0), 1.0);
+    let bone = cfg.pick(0.5, 0.62);
+    let mut o = vec![
+        // earth thrown up round him, the hips in it
+        add(k.ell([0.0, 0.0, -0.7], [3.1, 2.5, 1.1]), 0.0),
+        add(k.ell([0.0, 0.1, 0.4], [1.7, 1.1, 0.9]), 0.15),
+        // spine, and the dark of the chest that carries the ribs
+        add(k.vine(&[[0.0, 0.0, -1.0], [0.0, 0.5, 1.6], [0.0, 1.1, 4.0], [0.0, 1.0, 6.4], [0.0, 0.3, 8.8]], &[0.75; 5]), 0.1),
+        add(k.ell([0.0, -0.1, 5.1], [1.45, 1.3, 2.1]), 0.1),
+        add(k.cone([0.0, -1.75, 3.9], [0.0, -1.55, 6.8], bone, bone), 0.1),
+        // collarbones
+        add(k.cone([-2.4, 0.0, 7.2], [2.4, 0.0, 7.2], bone, bone), 0.15),
+    ];
+    for (z, r) in [(3.6, 1.55), (4.7, 1.75), (5.8, 1.75), (6.8, 1.5)] {
+        o.push(add(Ring(k.p(0.0, -0.15, z), k.dir(0.0, -0.2, 1.0), r, cfg.pick(0.32, 0.4)), 0.04));
+    }
+    for (a, r) in [(10.0_f64, 0.8), (62.0, 0.65), (118.0, 0.9), (165.0, 0.7), (215.0, 0.85), (268.0, 0.6), (318.0, 0.8)] {
+        let (s, c) = a.to_radians().sin_cos();
+        o.push(add(k.sphere([2.8 * c, 2.2 * s, -0.1], r), 0.1));
+    }
+
+    // chisel and mallet
+    let (edge, butt) = (k.p(0.5, -6.8, 5.7), k.p(1.0, -3.7, 6.9));
+    let (left, right) = (edge.lerp(butt, 0.72), k.p(-3.6, -1.9, 9.6));
+    o.push(add(Cone(edge, butt, cfg.pick(0.42, 0.52), cfg.pick(0.5, 0.6)), 0.0));
+    o.push(add(Sphere(butt, cfg.pick(0.68, 0.75)), 0.05));
+    let up = k.dir(0.0, 0.35, 1.0);
+    let top = right + up * 3.4;
+    o.push(add(Cone(right - up * 1.2, top, cfg.r_haft(0.5), cfg.r_haft(0.5)), 0.0));
+    let along = k.dir(0.0, -1.0, 0.35);
+    let head = crate::kits::place::Disc { a: top - along * 1.7, b: top + along * 1.7, ra: 1.2, rb: 1.2, ease: 0.2 };
+    o.push(add(head, 0.05));
+    for (s, hand) in [(-1.0, right), (1.0, left)] {
+        let shoulder = k.p(2.4 * s, 0.0, 7.2);
+        let (elbow, _) = two_bone(shoulder, hand, 3.4, 3.2, k.dir(0.7 * s, 0.2, -1.0));
+        o.push(add(Sphere(shoulder, 0.8), 0.1));
+        o.push(add(Cone(shoulder, elbow, bone, bone), 0.08));
+        o.push(add(Sphere(elbow, 0.72), 0.1));
+        o.push(add(Cone(elbow, hand, bone, bone), 0.08));
+        o.push(add(Sphere(hand, 0.85), 0.1));
+    }
+
+    // skull bent to the work, jaw shut, spectacles
+    let h = Local::new(k.p(0.0, -0.6, 10.6), rot(12.0, 0.0, 180.0), 1.0);
+    o.extend(plain_skull(cfg, h.c, h.r, 1.0, None));
+    o.push(add(h.ell([0.0, -1.25, -2.6], [1.05, 1.05, 0.5]), 0.08));
+    if !cfg.fdm {
+        for s in [-1.0, 1.0] {
+            o.push(add(Ring(h.p(0.78 * s, -2.35, -0.3), h.dir(0.0, -1.0, 0.0), 0.72, 0.3), 0.02));
+        }
+    }
+    o
+}
+
+/// The neighbor under the leaning cross: his skull out of the earth, turned to the noise, both hands where his ears were.
+fn neighbor(cfg: &Cfg) -> Vec<Op> {
+    let turn = rot(0.0, 0.0, -36.0);
+    let k = Local::new(v(-7.0, -3.2, ZY + 0.9), turn, 1.0);
+    let bone = cfg.pick(0.52, 0.62);
+    let mut o = vec![add(k.ell([0.0, 0.0, -0.6], [2.9, 2.6, 1.0]), 0.0), add(k.cone([0.0, 0.2, -0.8], [0.0, 0.2, 1.6], 1.0, 1.0), 0.1)];
+    let h = Local::new(k.p(0.0, 0.0, 2.7), turn * rot(-6.0, 0.0, 0.0), 1.0);
+    o.extend(plain_skull(cfg, h.c, h.r, 1.0, None));
+    // he shouts: the jaw hangs
+    o.push(add(h.ell([0.0, -1.0, -2.9], [1.0, 1.1, 0.45]), 0.05));
+    // nightcap, its point over to one side
+    o.push(add(h.ell([0.0, 0.45, 1.25], [2.15, 2.4, 1.2]), 0.05));
+    o.push(add(h.vine(&[[0.0, 0.5, 1.9], [0.9, 0.9, 3.6], [2.3, 1.2, 3.5], [2.9, 1.2, 2.3]], &[1.5, 1.05, 0.75, 0.55]), 0.2));
+    o.push(add(h.sphere([3.0, 1.2, 1.7], 0.85), 0.05));
+    for s in [-1.0, 1.0] {
+        let (low, elbow, hand) = ([3.3 * s, 0.6, -1.6], [3.9 * s, 0.4, 1.0], [2.35 * s, 0.1, 2.3]);
+        o.push(add(k.cone(low, elbow, bone, bone), 0.0));
+        o.push(add(k.sphere(elbow, 0.72), 0.08));
+        o.push(add(k.cone(elbow, hand, bone, bone), 0.08));
+        // flat hand, fingers up
+        o.push(add(k.ell(hand, [0.55, 0.95, 0.9]), 0.1));
+        let r = cfg.r_feature(0.32);
+        for y in cfg.choose(vec![-0.75, -0.25, 0.25, 0.75], vec![-0.6, 0.6]) {
+            o.push(add(k.cone([2.3 * s, y, 2.7], [2.15 * s, 1.2 * y, 3.9], r, r), 0.05));
+        }
+    }
+    o
+}
+
+/// The cat on the lid of the chest tomb at z, sitting, facing the hammer (-X).
+fn cat(cfg: &Cfg, z: f64) -> Vec<Op> {
+    // sunk into the lid by a quarter of a millimeter
+    let k = Local::new(v(-6.6, -19.6, z - 0.25), rot(0.0, 0.0, -90.0), 1.0);
+    let paw = cfg.pick(0.45, 0.55);
+    let mut o = vec![
+        add(k.ell([0.0, 0.5, 1.5], [1.3, 1.5, 1.6]), 0.0),
+        add(k.cone([0.0, 0.1, 1.9], [0.0, -0.6, 3.6], 1.15, 0.9), 0.3),
+        add(k.sphere([0.0, -0.9, 4.7], 1.15), 0.15),
+        add(k.ell([0.0, -1.85, 4.4], [0.6, 0.5, 0.42]), 0.12),
+        // the tail round the paws
+        add(k.vine(&[[0.3, 1.9, 0.5], [1.6, 1.6, 0.5], [2.0, 0.2, 0.5], [1.5, -1.2, 0.5]], &[0.55, 0.5, 0.5, 0.5]), 0.08),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.ell([0.95 * s, 0.5, 0.9], [0.65, 1.3, 1.0]), 0.12));
+        o.push(add(k.cone([0.55 * s, -0.8, 2.4], [0.55 * s, -1.2, 0.35], 0.5, paw), 0.1));
+        o.push(add(k.cone([0.62 * s, -0.75, 5.3], [0.85 * s, -0.7, 6.5], 0.5, cfg.r_feature(0.3)), 0.08));
+        if !cfg.fdm {
+            o.push(sub(k.sphere([0.48 * s, -1.98, 4.95], 0.2), 0.03));
+        }
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// Each guest is one body that is rooted in what carries it; the chisel is on the stone, the neighbor keeps clear of the
+    /// cross and the cat of the candles.
+    #[test]
+    fn the_dead_are_awake() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            // the ground at its lowest, without the mounds
+            let earth = bx(-22.0, 0.0, -25.0, 6.0, 2.0, ZY - 0.3);
+            let lid = bx(-10.1, -1.9, -23.7, -7.5, 12.0, 12.8);
+            let [carver, neighbor, cat] = [carver(cfg), neighbor(cfg), cat(cfg, 12.8)].map(|o| sculpted(cfg, &o));
+            for (name, m, on) in [("carver", &carver, &earth), ("neighbor", &neighbor, &earth), ("cat", &cat, &lid)] {
+                assert_eq!(bodies(m), 1, "{name}, fdm {fdm}");
+                assert_eq!(bodies(&(m + on)), 1, "{name} on its place, fdm {fdm}");
+                let b = bounds(m);
+                assert!(b[0] > -22.0 && b[1] > -G && b[3] < 0.0, "{name} {b:?}, fdm {fdm}");
+            }
+            let stone = grave(cfg, 1, 11.0).rotate(-9.0, 3.0, 0.0).translate(-17.0, -11.0, ZY - 0.4);
+            assert!(!(&carver ^ &stone).is_empty(), "chisel, fdm {fdm}");
+            let cross = grave(cfg, 2, 14.0).rotate(2.0, 7.0, 0.0).translate(-7.0, 5.0, ZY - 0.4);
+            assert!((&neighbor ^ &cross).is_empty(), "cross, fdm {fdm}");
+            assert!((&cat ^ &bx(-10.0, -2.0, -10.4, -7.4, 12.0, 20.0)).is_empty(), "candles, fdm {fdm}");
+            assert!((&cat ^ &carver).is_empty(), "fdm {fdm}");
+        }
+    }
 }
