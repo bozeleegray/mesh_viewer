@@ -3,7 +3,10 @@ Shared parts: kits::gothic, kits::gothic_outskirts (dnd-models).
 
 `gothic_hermit_hut` - 2x1 squares, two prints:
     base - tall wagon on spoked wheels, an eye and a moon on each side, door 30 mm high; card table with a crystal ball, two
-           stools, bunk, shelf with jars; steps let down on chains, lantern, campfire, tethering post.
+           stools, bunk, shelf with jars; steps let down on chains, lantern, campfire, tethering post. The donkey from that
+           post sits on the front stool and tells fortunes out of the door, in the seer's headscarf, earrings and shawl: its hoof
+           lies on the palm of a goblin, whose card it eats and who holds a carrot as the fee. The seer sleeps in her bunk, a
+           mask with a third eye over the other two (detail pass, #2794).
     roof - bow roof with hoops, a patch, a stovepipe and a crow; two rails inside the walls hold it; lifts off.
 `gothic_hanging_tree` - 1x1, one piece, 75 mm high: twisted dead tree with a face in its trunk, an iron cage on a chain, crows,
     a small grave at the roots with a hand coming out of it. A vampire sleeps upside down on the limb opposite the cage, in a
