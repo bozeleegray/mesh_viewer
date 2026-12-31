@@ -11,8 +11,9 @@ use crate::kits::desert::{
     adobe_door, bench, canale, cs_rrect, cushion, dates_mat, deck, deck_hatch, face_dress, hearth, ledge, patches, pebbles,
     plan_walls, pointed_window, quern, rug, sand_base, viga, PZ,
 };
+use crate::kits::goat::{goat, Goat};
 use crate::kits::mountain::{basket, sack};
-use crate::kits::village::{arange, bx, chain, diff, hull, jar, sphere, union, FLOOR, G, T};
+use crate::kits::village::{arange, bx, diff, jar, union, FLOOR, G, T};
 use crate::kits::village_props::ladder;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -139,46 +140,6 @@ const RUNGS: i64 = 9;
 
 fn roof_ladder(cfg: &Cfg) -> Manifold {
     ladder(cfg, LADDER[0], LADDER[1], 6.0, RUNGS, 0.65, 0.5, 2.6)
-}
-
-/// How a goat stands: where its front hooves are, where its neck ends, how the head is turned (down, to its left).
-struct Goat {
-    fore: [f64; 2],
-    neck: V3,
-    head: [f64; 2],
-}
-
-/// Goat 10 mm long and 13 mm high to the horns, facing -Y, its hooves on z = 0.
-fn goat(cfg: &Cfg, g: &Goat) -> Manifold {
-    let s = cfg.seg(18);
-    let e = |p: [f64; 3], r: [f64; 3]| sphere(1.0, cfg.seg(20)).scale(r[0], r[1], r[2]).translate(p[0], p[1], p[2]);
-    let thin = cfg.pick(0.42, 0.55);
-    // head round the end of the neck: skull and muzzle, full cheeks, beard, ears, horns
-    let mut head = vec![
-        hull(&[e([0.0, -0.3, 0.7], [1.05, 1.1, 1.05]), e([0.0, -2.5, -0.1], [0.75, 0.7, 0.65])]),
-        chain(&[v(0.0, -2.1, -0.5), v(0.0, -2.3, -2.2)], &[0.6, thin], s),
-    ];
-    for q in [-1.0, 1.0] {
-        head.push(e([q * 0.75, -1.4, 0.0], [0.75, 0.85, 0.75]));
-        head.push(e([q * 0.85, -0.9, 1.15], [0.4, 0.45, 0.4]));
-        head.push(chain(&[v(q * 0.8, 0.0, 1.0), v(q * 1.7, 0.1, 0.8), v(q * 2.4, -0.1, 0.1)], &[0.5, 0.6, thin], s));
-        head.push(chain(&[v(q * 0.5, 0.1, 1.5), v(q * 0.8, 0.9, 3.0), v(q * 1.2, 2.2, 3.5)], &[0.65, 0.58, thin], s));
-    }
-    let head = union(&head).rotate(g.head[0], 0.0, 0.0).rotate(0.0, 0.0, g.head[1]).translate(g.neck[0], g.neck[1], g.neck[2]);
-    let mut out = vec![
-        chain(&[v(0.0, -2.5, 5.7), v(0.0, 0.2, 5.3), v(0.0, 2.6, 5.7)], &[1.75, 1.9, 1.7], cfg.seg(28)),
-        chain(&[v(0.0, -3.0, 6.3), g.neck], &[1.35, 0.95], s),
-        chain(&[v(0.0, 3.8, 6.6), v(0.0, 4.9, 7.9)], &[0.65, thin], s),
-        head,
-    ];
-    for (q, y) in [-1.0, 1.0].into_iter().zip(g.fore) {
-        let knee = v(q * 1.1, (y - 2.7) / 2.0 - 0.5, 2.7);
-        out.push(chain(&[v(q * 1.0, -2.6, 5.0), knee, v(q * 1.1, y, 0.9)], &[0.95, 0.62, 0.55], s));
-        out.push(e([q * 1.1, y - 0.1, 0.4], [0.65, 0.75, 0.6]));
-        out.push(chain(&[v(q * 1.0, 2.7, 5.1), v(q * 1.15, 2.1, 3.3), v(q * 1.15, 3.3, 2.0), v(q * 1.1, 2.9, 0.9)], &[1.15, 0.8, 0.58, 0.55], s));
-        out.push(e([q * 1.1, 2.8, 0.4], [0.65, 0.75, 0.6]));
-    }
-    union(&out)
 }
 
 /// On the roof (house-local), behind the mat with the dates: it looks over its shoulder at the yard.

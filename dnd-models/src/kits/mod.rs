@@ -73,6 +73,7 @@ pub mod ghoul;
 pub mod gingerbread;
 pub mod gith;
 pub mod gnoll;
+pub mod goat;
 pub mod goblin;
 pub mod goose;
 pub mod gothic;
