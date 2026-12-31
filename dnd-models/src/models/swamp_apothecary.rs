@@ -338,6 +338,9 @@ fn healer(cfg: &Cfg) -> Vec<Op> {
     let mut o = vec![
         add(k.cone([0.0, 0.0, 1.6], [0.0, 0.1, 5.2], 2.35, 1.45), 0.0),
         add(k.cone([0.0, 0.0, 0.4], [0.0, 0.0, 1.7], 2.1, 2.3), 0.2),
+        // its hem ends in the floor and in the raked end of the punt, not below them
+        sub(k.cuboid([0.0, 0.0, -3.45], [4.0, 6.0, 3.0], 0.0), 0.0),
+        sub(k.cuboid_r([0.0, 3.25, -1.8], [4.0, 4.0, 3.0], 0.0, rot(43.0, 0.0, 0.0)), 0.0),
         add(k.ell([0.0, 0.1, 6.6], [1.7, 1.45, 1.9]), 0.4),
         add(k.cone([0.0, 0.0, 7.9], [0.0, -0.2, 9.4], 0.95, 0.85), 0.2),
         // shawl
