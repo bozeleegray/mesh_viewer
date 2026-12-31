@@ -478,6 +478,7 @@ HP = {
     "peluda": "Myth",
     "kallikantzaros": "Folklore",
     "barnacle_goose_tree": "Folklore",
+    "barbegazi": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",

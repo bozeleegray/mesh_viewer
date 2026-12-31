@@ -52,6 +52,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barbegazi | `barbegazi` | monster | S | assigned |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Brown Bear | `brown_bear` | monster | L | srd |
 | Cailleach | `cailleach` | monster | M | repo |
@@ -636,6 +637,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barbegazi | `barbegazi` | monster | S | assigned |
 | Basan | `basan` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Bat | `bat` | monster | S | assigned |
@@ -1089,6 +1091,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
+| Barbegazi | `barbegazi` | monster | S | assigned |
 | Barghest | `barghest` | monster | L | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
@@ -1427,6 +1430,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Baobhan Sith | `baobhan_sith` | monster | M | repo |
+| Barbegazi | `barbegazi` | monster | S | assigned |
 | Basilisk | `basilisk` | monster | M | srd |
 | Black Bear | `black_bear` | monster | M | srd |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
