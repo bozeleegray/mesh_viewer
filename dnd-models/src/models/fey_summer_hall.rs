@@ -22,6 +22,8 @@ const RS: f64 = 31.3;
 const SEAT: [f64; 2] = [0.0, 28.6];
 const DAIS: f64 = 3.4;
 const LIM: f64 = 37.9;
+/// Half the width of the notches between the tips of the dome's petals, 39 mm above the wall.
+const NOTCH: f64 = 2.2;
 
 /// Angles of the stems, as in `polar`.
 fn stems() -> impl Iterator<Item = f64> {
@@ -126,8 +128,8 @@ fn dome(cfg: &Cfg) -> Manifold {
     let plug = lathe(cfg, &[[0.0, -3.0], [rp, -3.0], [rp, 0.5], [0.0, 0.5]], 0.0, 0.0, 0.0, 128);
     // from the plug it widens a little, then follows the petals at no less than 45 degrees
     let inner = [[0.0, -4.0], [28.1, -4.0], [28.1, 0.0], [29.3, 4.0], [29.2, 7.0], [27.4, 12.0], [24.0, 18.0], [20.0, 23.0], [15.6, 28.0], [11.4, 32.2], [8.2, 36.0], [6.8, 39.5], [0.0, 39.5]];
-    // notches part the tips of the petals
-    let notch = hull(&[bx(-0.4, 0.4, -30.0, 0.0, 29.0, 29.1), bx(-3.0, 3.0, -30.0, 0.0, 39.0, 39.1)]);
+    // notches part the tips of the petals, which stay at least 1.2 mm wide at the opening
+    let notch = hull(&[bx(-0.4, 0.4, -30.0, 0.0, 29.0, 29.1), bx(-NOTCH, NOTCH, -30.0, 0.0, 39.0, 39.1)]);
     let mut cuts = vec![lathe(cfg, &inner, 0.0, 0.0, 0.0, 128)];
     cuts.extend((0..8).map(|k| turn(&notch, 0.0, 0.0, 45.0 * k as f64)));
     let mut out = vec![diff(&union(&[shell, plug]), &cuts)];
@@ -152,6 +154,14 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(build);
+    }
+
+    /// At the top of the dome (38.5 mm above the wall, inner radius 7.2) the tips are not thinner than an FDM printer can print.
+    #[test]
+    fn the_tips_of_the_dome_are_not_too_thin() {
+        let gap = 2.0 * (0.4 + (NOTCH - 0.4) * (38.5 - 29.1) / 9.9);
+        let tip = 2.0 * 7.2 * 22.5f64.to_radians().sin() - gap;
+        assert!(tip > 1.2, "{tip}");
     }
 
     /// A base 50 mm across stands before the throne, clear of the stems and the dais.

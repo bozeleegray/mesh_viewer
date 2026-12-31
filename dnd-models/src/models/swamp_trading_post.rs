@@ -1,14 +1,27 @@
 //! Swamp Trading Post (3x2). Pieces: base, post, roof.
-use crate::geom::v;
+//!
+//! Detail pass (#2783): a crocodile in a bowler hat has come by punt to do business. It offers the trader a wooden leg, price
+//! tag included. It is his own: he stands on the jetty on the leg he has left, leans on a crutch and holds out a coin. The rest
+//! of the stock, an odd boot, stands in the bow.
+use crate::geom::{V3, linspace, rot, v};
+use crate::kits::folk::{Local, Mouth, face, grip, shoe, two_bone};
 use crate::kits::swamp::{
     WATER, basket, coil, footing, handrail, hanging_sign, jar, lily_pad, punt, reeds, ridge_bands, round_pile, sack, water_plate,
     wattle_house, wooden_crate,
 };
-use crate::kits::village::{G, T, arange, bx, cone, cyl, cyl_x, cyl_y, diff, make_room, on_face, prism, rod, sphere, union};
+use crate::kits::village::{G, T, arange, bx, cone, cyl, cyl_x, cyl_y, diff, make_room, on_face, prism, rod, solid, sphere, union};
 use crate::kits::village_props::{cross_brace, ladder, plank_platform, stilts_lashing};
 use crate::kits::village_walls::gable_roof;
 use crate::rng::Rng;
+use crate::sdf::{Cone, Field, Op, Sphere, add, sub};
 use crate::{Built, Cfg, Manifold, Result};
+
+/// The punt: center, underside, length, width, turn.
+const PUNT: [f64; 6] = [32.6, -4.0, WATER - 0.9, 18.0, 6.4, 90.0];
+/// Axis and radius of the logs of the jetty, and where they lie in x.
+const LOG_Z: f64 = WATER + 0.3;
+const LOG_R: f64 = 1.3;
+const LOG_X: [f64; 4] = [19.6, 22.2, 24.8, 27.4];
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 304;
@@ -48,10 +61,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         }
     }
     // jetty: four logs floating half-sunk, lashed to three cross poles
-    let lr = 1.3;
-    // log axis
-    let zl = WATER + 0.3;
-    let jx = [19.6, 22.2, 24.8, 27.4];
+    let (lr, zl, jx) = (LOG_R, LOG_Z, LOG_X);
     let (jy0, jy1) = (-21.5, 13.5);
     let mut jetty = jx
         .into_iter()
@@ -71,7 +81,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let (mx, my) = (29.6, -16.0);
     let moor =
         union(&[cone(mx, my, WATER - 0.5, 1.1, 0.95, 10.5, cfg.seg(20)), stilts_lashing(cfg, mx, my, WATER + 7.0, 0.95, 2)]);
-    let boat = punt(cfg, 32.6, -4.0, WATER - 0.9, 18.0, 6.4, 90.0);
+    let boat = moored(cfg);
     let rope = rod(v(mx, my, WATER + 7.4), v(32.6, -12.6, WATER + 2.4), cfg.r_haft(0.4), cfg.seg(24));
     let lad = ladder(cfg, [19.8, -8.0, z_j - 0.6], [17.2, -8.0, z_p + 4.6], 5.0, 4, 0.65, 0.5, 2.5);
     let jprops = vec![
@@ -79,6 +89,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         sack(cfg, 20.6, 9.5, z_j - 0.3, 1.7),
         jar(cfg, 26.2, 9.8, z_j - 0.3, 1.4, 3.8),
         coil(cfg, 23.0, -16.5, z_j - 0.2, 2.6, 3),
+        // the deal
+        sculpted(cfg, &crocodile(cfg)),
+        sculpted(cfg, &boot(cfg)),
+        sculpted(cfg, &trader(cfg)),
     ];
     let deco = vec![
         reeds(cfg, 31.0, 19.0, 8, &mut rng, WATER + 1.4, 2.0, [7.0, 12.0]),
@@ -269,4 +283,248 @@ fn scales(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
         parts.push(cone(px, y, z + 0.9, 1.25, 1.45, cfg.fdm_min(0.7, 1.0), cfg.seg(20)));
     }
     union(&parts)
+}
+
+// ---------------------------------------------------------------- the deal
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+fn moored(cfg: &Cfg) -> Manifold {
+    let [x, y, z, l, w, turn] = PUNT;
+    punt(cfg, x, y, z, l, w, turn)
+}
+
+/// The crocodile's frame, on the floor of the punt before its thwart. It faces the jetty; its left side is toward the front of
+/// the tile, its tail lies over the thwart and the stern.
+fn seller_place() -> Local {
+    Local::new(v(32.4, -7.0, PUNT[2] + 0.9), rot(0.0, 0.0, -90.0), 1.0)
+}
+
+/// The trader's frame, a little below the top of the logs. He faces the punt; his right side is toward the front of the tile.
+fn trader_place() -> Local {
+    Local::new(v(22.8, -7.0, LOG_Z + LOG_R - 0.25), rot(0.0, 0.0, 90.0), 1.0)
+}
+
+/// Closed ring round the z axis at height z.
+fn ring(rx: f64, ry: f64, z: f64) -> Vec<[f64; 3]> {
+    linspace(0.0, 360.0, 25).map(|a| a.to_radians().sin_cos()).map(|(s, c)| [rx * s, ry * c, z]).collect()
+}
+
+/// Limb from a shoulder toward the wrist, bent toward `pole`: lengths and radii of its two parts.
+fn arm(o: &mut Vec<Op>, shoulder: V3, wrist: V3, pole: V3, l: [f64; 2], r: [f64; 3]) {
+    let (elbow, wrist) = two_bone(shoulder, wrist, l[0], l[1], pole);
+    o.push(add(Cone(shoulder, elbow, r[0], r[1]), 0.2));
+    o.push(add(Cone(elbow, wrist, r[1], r[2]), 0.1));
+}
+
+/// The crocodile with the wooden leg, one body, 14.6 high; it faces -Y in its frame.
+fn crocodile(cfg: &Cfg) -> Vec<Op> {
+    let k = seller_place();
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 5.0], [2.3, 2.0, 3.0]), 0.0),
+        add(k.ell([0.0, 0.1, 8.0], [1.9, 1.6, 2.0]), 0.6),
+        add(k.cone([0.0, 0.2, 9.0], [0.0, 0.0, 11.0], 1.4, 1.2), 0.4),
+        // tail, over the thwart to the stern
+        add(k.tube(&[[-0.4, 1.0, 3.4], [-3.5, 0.9, 2.95], [-7.0, 0.2, 2.5], [-10.5, 0.0, 2.35], [-13.2, 0.3, 3.0]], &[1.7, 1.4, 1.05, 0.75, cfg.pick(0.35, 0.5)]), 0.5),
+    ];
+    let toe = cfg.pick(0.3, 0.5);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([1.3 * s, 0.1, 3.5], [1.45 * s, 0.1, 0.8], 1.15, 0.75), 0.3));
+        o.push(add(k.ell([1.4 * s, -0.4, 0.45], [0.75, 1.2, 0.5]), 0.2));
+        for d in [-0.5, 0.0, 0.5] {
+            o.push(add(k.cone([1.4 * s + 0.8 * d, -1.1, 0.4], [1.4 * s + d, -1.85, 0.35], 0.36, toe), 0.08));
+        }
+    }
+    // two rows of scutes down the back and one along the tail
+    let (big, small) = (cfg.pick(0.45, 0.6), cfg.pick(0.3, 0.5));
+    for (y, z) in [(1.65, 9.4), (1.75, 8.0), (1.9, 6.5), (2.05, 5.0)] {
+        for s in [-1.0, 1.0] {
+            o.push(add(k.cone([0.65 * s, y - 0.35, z], [0.75 * s, y + 0.2, z + 0.25], big, small), 0.08));
+        }
+    }
+    for (x, y, z) in [(-2.4, 0.95, 4.4), (-4.4, 0.75, 4.1), (-6.3, 0.35, 3.65), (-8.1, 0.12, 3.25), (-9.8, 0.0, 3.0), (-11.3, 0.05, 3.0)] {
+        o.push(add(k.cone([x, y, z - 0.35], [x - 0.3, y, z + 0.2], big, small), 0.08));
+    }
+    // plates of the belly
+    if !cfg.fdm {
+        for (z, y, w) in [(3.4, -1.7, 1.2), (4.3, -1.94, 1.5), (5.2, -2.0, 1.55), (6.1, -1.86, 1.4)] {
+            o.push(sub(k.tube(&[[-w, y + 0.55, z + 0.1], [0.0, y, z], [w, y + 0.55, z + 0.1]], &[0.12]), 0.04));
+        }
+    }
+    // a tie for the occasion
+    o.push(add(k.sphere([0.0, -1.5, 8.9], cfg.pick(0.4, 0.55)), 0.05));
+    o.push(add(k.cone([0.0, -1.6, 8.7], [0.0, -1.8, 6.5], cfg.pick(0.3, 0.5), 0.52), 0.05));
+
+    // head: the long jaws, a grin full of teeth
+    o.push(add(k.ell([0.0, 0.0, 11.5], [1.5, 1.7, 1.25]), 0.3));
+    o.push(add(k.cone([0.0, -0.8, 11.6], [0.0, -4.6, 11.45], 1.05, 0.75), 0.3));
+    o.push(add(k.cone([0.0, -0.8, 10.9], [0.0, -4.3, 10.95], 0.9, 0.55), 0.1));
+    o.push(add(k.ell([0.0, -4.85, 12.0], [0.55, 0.45, 0.4]), 0.15)); // nostrils
+    let lip = |y: f64| (1.05 - 0.3 * (-y - 0.8) / 3.8).powi(2);
+    for s in [-1.0, 1.0] {
+        let line = [-1.0, -2.2, -3.4, -4.6].map(|y: f64| [s * ((lip(y) - 0.2).sqrt() + 0.05), y, 11.12]);
+        o.push(sub(k.tube(&[[1.3 * s, -0.5, 11.45], line[0], line[1], line[2], line[3]], &[cfg.pick(0.14, 0.2)]), 0.04));
+        for y in cfg.choose(vec![-1.3, -2.0, -2.7, -3.4, -4.1, -4.7], vec![-1.6, -2.9, -4.2]) {
+            let x = s * (lip(y) - 0.16).sqrt();
+            o.push(add(k.cone([x, y, 11.3], [x, y, 10.95], cfg.pick(0.25, 0.42), cfg.pick(0.16, 0.4)), 0.03));
+        }
+        o.push(add(k.sphere([0.75 * s, -0.75, 12.45], cfg.pick(0.55, 0.6)), 0.12));
+        if !cfg.fdm {
+            o.push(sub(k.tube(&[[0.85 * s, -1.28, 12.25], [0.85 * s, -1.28, 12.7]], &[0.13]), 0.02)); // slit pupils
+            o.push(sub(k.sphere([0.25 * s, -5.2, 12.2], 0.13), 0.03));
+        }
+    }
+    // bowler hat, pushed back off the eyes
+    let h = Local::new(k.p(0.0, 1.2, 12.55), k.r * rot(-14.0, 0.0, 0.0), 1.0);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.75, 1.75, cfg.pick(0.38, 0.55)]), 0.05));
+    o.push(add(h.ell([0.0, 0.0, 0.4], [1.25, 1.25, 1.5]), 0.08));
+    if !cfg.fdm {
+        o.push(add(h.tube(&ring(1.23, 1.23, 0.5), &[0.17]), 0.03));
+    }
+
+    // the wooden leg, its cup up, the straps still on it
+    let (tip, cup) = ([0.0, -3.4, 3.4], [0.0, -3.9, 9.0]);
+    let on = |t: f64| std::array::from_fn::<f64, 3, _>(|i| tip[i] + (cup[i] - tip[i]) * t);
+    let rh = cfg.r_haft(0.48);
+    o.push(add(k.cone(tip, on(0.65), rh, rh), 0.05));
+    o.push(add(k.cone(tip, on(0.07), rh + 0.17, rh + 0.17), 0.05)); // ferrule
+    o.push(add(k.disc(on(0.6), cup, 0.62, 1.2, 0.12), 0.1));
+    if !cfg.fdm {
+        o.push(sub(k.cone(on(0.97), on(1.2), 0.62, 0.95), 0.05));
+        let c = on(0.9);
+        o.push(add(k.tube(&ring(1.13, 1.13, 0.0).into_iter().map(|q| [q[0], q[1] + c[1], c[2]]).collect::<Vec<_>>(), &[0.17]), 0.03));
+    }
+    // price tag, toward the front of the tile
+    o.push(add(k.cuboid([1.05, -3.85, 7.95], [cfg.pick(0.3, 0.45), 0.55, 0.72], 0.08), 0.03));
+    if !cfg.fdm {
+        for z in [7.75, 8.1] {
+            o.push(sub(k.tube(&[[1.38, -4.15, z], [1.38, -3.55, z]], &[0.1]), 0.02));
+        }
+    }
+    // left hand round the shaft, right hand behind the cup
+    let (c, axis, out) = (k.at(V3(on(0.43))), (k.at(V3(cup)) - k.at(V3(tip))).unit(), k.dir(1.0, 0.25, 0.0));
+    o.extend(grip(cfg, c, axis, out, rh - 0.05, 0.8, 1.0));
+    arm(&mut o, k.p(1.6, -0.3, 8.4), c + out * 0.8 + k.dir(0.0, 1.0, 0.0) * 0.4, k.dir(1.0, 0.4, -0.8), [2.2, 2.1], [0.85, 0.65, 0.5]);
+    let palm = k.p(-1.35, -3.45, 8.0);
+    arm(&mut o, k.p(-1.6, -0.3, 8.4), palm, k.dir(-1.0, 0.3, -0.8), [2.2, 2.1], [0.85, 0.65, 0.5]);
+    o.push(add(Sphere(palm, 0.62), 0.15));
+    for z in cfg.choose(vec![7.6, 8.05, 8.5], vec![7.5, 8.4]) {
+        o.push(add(k.tube(&[[-1.35, -3.6, z], [-1.05, -4.5, z + 0.1], [-0.4, -4.8, z + 0.1]], &[cfg.pick(0.32, 0.5), cfg.pick(0.27, 0.5)]), 0.04));
+    }
+    o
+}
+
+/// The rest of the stock: an odd boot in the bow, in the crocodile's frame.
+fn boot(cfg: &Cfg) -> Vec<Op> {
+    let (k, ankle) = (seller_place(), [3.9, 0.7, 2.0]);
+    let mut o = shoe(k.at(V3(ankle)), k.dir(0.0, -1.0, 0.0), 0.62);
+    o.push(add(k.disc([ankle[0], ankle[1], ankle[2] - 0.2], [ankle[0], ankle[1] + 0.1, 4.7], 0.72, 0.95, 0.1), 0.12));
+    if !cfg.fdm {
+        o.push(sub(k.cone([ankle[0], ankle[1] + 0.1, 4.6], [ankle[0], ankle[1] + 0.1, 5.5], 0.6, 0.6), 0.04));
+    }
+    o
+}
+
+/// The trader, a gnome 15.5 high with his cap, on his left leg and a crutch; he faces -Y in his frame.
+fn trader(cfg: &Cfg) -> Vec<Op> {
+    let k = trader_place();
+    let mut o = vec![
+        add(k.disc([0.0, 0.1, 3.9], [0.0, 0.0, 6.4], 1.95, 1.5, 0.25), 0.0),
+        add(k.ell([0.0, 0.0, 6.8], [1.75, 1.45, 1.8]), 0.4),
+        add(k.cone([0.0, 0.0, 8.0], [0.0, -0.2, 9.4], 0.95, 0.85), 0.2),
+        add(k.tube(&ring(1.8, 1.75, 5.1), &[cfg.pick(0.3, 0.5)]), 0.05), // belt
+        // the leg he has
+        add(k.cone([0.8, 0.0, 4.2], [0.55, 0.0, 0.8], 0.95, 0.68), 0.2),
+        // the other trouser leg, knotted
+        add(k.cone([-0.9, 0.0, 4.2], [-1.15, -0.5, 2.4], 0.95, 0.7), 0.2),
+        add(k.sphere([-1.2, -0.6, 1.65], cfg.pick(0.42, 0.55)), 0.05),
+        add(k.cone([-1.2, -0.6, 1.6], [-1.25, -0.75, 0.95], cfg.pick(0.3, 0.5), 0.52), 0.05),
+    ];
+    o.extend(shoe(k.p(0.55, 0.0, 0.75), k.dir(0.0, -1.0, 0.0), 0.62));
+    if !cfg.fdm {
+        o.push(sub(k.tube(&[[0.0, -1.75, 4.4], [0.0, -1.5, 6.0], [0.0, -1.5, 7.6]], &[0.12]), 0.04)); // front of the coat
+        o.push(add(k.cuboid([0.0, -2.0, 5.1], [0.42, 0.2, 0.4], 0.08), 0.03)); // buckle
+    }
+
+    // crutch under his right arm
+    let (foot, top) = (k.p(-2.5, 0.3, -0.3), k.p(-2.0, 0.1, 6.3));
+    let rh = cfg.r_haft(0.42);
+    o.push(add(Cone(foot, top, rh, rh), 0.05));
+    o.push(add(k.tube(&[[-2.0, -1.0, 6.5], [-2.0, 0.1, 6.3], [-2.0, 1.2, 6.5]], &[cfg.pick(0.45, 0.55)]), 0.08));
+    let (c, axis, out) = (foot.lerp(top, 0.68), (top - foot).unit(), k.dir(-1.0, -0.2, 0.0));
+    o.extend(grip(cfg, c, axis, out, rh - 0.05, 0.8, 1.0));
+    arm(&mut o, k.p(-1.35, 0.1, 7.7), c + out * 0.65 + k.dir(0.0, 0.2, 1.0) * 0.3, k.dir(-1.0, 0.8, 0.0), [2.1, 2.0], [0.85, 0.75, 0.5]);
+
+    // left hand with the coin
+    let palm = k.p(1.7, -2.4, 6.8);
+    arm(&mut o, k.p(1.35, 0.1, 7.7), palm, k.dir(1.0, 0.4, -1.0), [2.0, 1.9], [0.85, 0.75, 0.5]);
+    o.push(add(Sphere(palm, 0.6), 0.15));
+    let half = cfg.pick(0.3, 0.5);
+    o.push(add(k.disc([1.7 - half, -2.75, 7.85], [1.7 + half, -2.75, 7.85], 0.85, 0.85, 0.08), 0.03));
+    for s in [-1.0, 1.0] {
+        // finger and thumb on its two faces
+        let x = s * (half + 0.12);
+        o.push(add(k.cone([1.7 + 0.7 * x, -2.45, 6.9], [1.7 + x, -2.65, 7.75], cfg.pick(0.32, 0.5), cfg.pick(0.27, 0.5)), 0.06));
+    }
+
+    // head: he knows that leg
+    let f = Local::new(k.p(0.0, -0.2, 10.1), k.r, 0.8);
+    o.extend(face(cfg, &f, Mouth::Grit, (0.0, 0.0), (0.4, 0.4), 0.0));
+    o.push(add(f.sphere([0.0, -2.5, -0.5], 0.52), 0.15)); // gnome's nose
+    o.push(add(f.ell([0.0, -1.45, -3.0], [1.25, 0.8, 1.3]), 0.25)); // beard
+    for s in [-1.0, 1.0] {
+        o.push(add(f.tube(&[[1.7 * s, -0.6, -0.7], [1.45 * s, -1.0, -1.7], [0.8 * s, -1.4, -2.6]], &[cfg.pick(0.36, 0.5), 0.5]), 0.12));
+        if !cfg.fdm {
+            // brows, pushed together
+            o.push(add(f.tube(&[[0.2 * s, -2.05, 0.5], [0.7 * s, -2.0, 0.72], [1.25 * s, -1.65, 0.75]], &[0.14, 0.17, 0.12]), 0.05));
+            o.push(sub(f.tube(&[[0.35 * s, -2.2, -2.3], [0.42 * s, -2.28, -3.0], [0.2 * s, -2.05, -3.9]], &[0.13]), 0.06));
+        }
+    }
+    // cap
+    o.push(add(k.ell([0.0, 0.0, 11.35], [1.95, 1.95, cfg.pick(0.42, 0.55)]), 0.1));
+    o.push(add(k.tube(&[[0.0, 0.0, 11.4], [0.0, 0.2, 12.9], [0.0, 0.8, 14.1], [0.0, 1.6, 14.7]], &[1.65, 1.25, 0.8, 0.5]), 0.15));
+    o.push(add(k.sphere([0.0, 1.8, 14.75], 0.65), 0.05));
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn whole(m: &Manifold) -> bool {
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count() == 1
+    }
+
+    /// Crocodile, trader and boot are one body each. It stands in the punt, he on the logs of the jetty, and they do not touch; both
+    /// keep within the tile, off the platform and its ladder and below the sign.
+    #[test]
+    fn a_deal_on_the_jetty() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (croc, man) = (sculpted(cfg, &crocodile(cfg)), sculpted(cfg, &trader(cfg)));
+            let shod = sculpted(cfg, &boot(cfg));
+            let logs = union(&LOG_X.map(|x| cyl_y(x, LOG_Z, LOG_R, -21.0, 13.0, 20)));
+            for (name, m) in [("crocodile", &croc), ("trader", &man), ("boot", &shod)] {
+                assert!(whole(m), "{name}, fdm {fdm}");
+            }
+            assert!((&croc ^ &moored(cfg)).volume() > 2.0, "punt, fdm {fdm}");
+            assert!((&shod ^ &moored(cfg)).volume() > 0.3 && bounds(&shod)[2] > PUNT[2], "boot, fdm {fdm}");
+            // foot and crutch
+            let stand = &man ^ &logs;
+            assert!(stand.volume() > 0.2, "logs {}, fdm {fdm}", stand.volume());
+            assert!(bounds(&stand)[1] < -9.0 && bounds(&stand)[4] > -7.0, "foot or crutch in the air, fdm {fdm}");
+            assert!((&croc ^ &man).volume() < 1e-6, "they touch, fdm {fdm}");
+            assert!((&croc ^ &logs).volume() < 1e-6, "crocodile on the jetty, fdm {fdm}");
+
+            let e = bounds(&croc);
+            assert!(e[3] < 1.5 * G - 0.05 && e[2] > PUNT[2] && e[5] < 20.0, "crocodile {e:?}, fdm {fdm}");
+            let e = bounds(&man);
+            assert!(e[0] > 20.0 && e[1] > -13.0 && e[5] < 21.0, "trader {e:?}, fdm {fdm}");
+            let lad = ladder(cfg, [19.8, -8.0, LOG_Z + LOG_R - 0.6], [17.2, -8.0, 14.6], 5.0, 4, 0.65, 0.5, 2.5);
+            assert!((&man ^ &lad).volume() < 1e-6, "ladder, fdm {fdm}");
+        }
+    }
 }

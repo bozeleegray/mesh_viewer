@@ -6,6 +6,9 @@ Sauna Hut, built on the shared kit (dnd-models/src/kits/arctic_*.rs).
                     open hide boat (umiak: flared hull, inner ribs, thwarts, raised bow and stern)
                     sits on two trestles, and three paddles hang on the walls. The low plank gable
                     roof carries a snow layer and lifts off locating rails on the three wall tops.
+                    Detail pass (#2790): in the umiak, still on its trestles, the hunter looks out for a
+                    walrus, harpoon in one hand, the other over his eyes. The walrus sits behind him,
+                    holds a paddle and looks out as he does. Only the puffin on the bow has noticed.
                     Pieces: base, roof.
   arctic_ice_gate   Ice Wall Gate (#204, 3x1): a 14 mm wall of packed snow laid in ice-block courses
                     (staggered head joints, some glassy proud blocks) that corbels out at 45 degrees

@@ -6,7 +6,11 @@ front wall has a sloped counter laden with goods (jars, sacks, a fish basket, a 
 scales) under a reed shutter propped open at 45 degrees, and a sign post at the deck corner hangs a carved
 sign over the water. Inside: shelves of jars along the back wall, crates and sacks. The reed-thatch roof
 lifts off. On the right a floating log jetty is the boat landing, with a mooring post, a moored punt and a
-ladder up to the deck. Units mm, Z up, front = -Y."""
+ladder up to the deck.
+
+Detail pass (#2783): a crocodile in a bowler hat has come by punt and offers the trader a wooden leg with a price tag. It
+is his own: he stands on the jetty on the leg he has left, leans on a crutch and holds out a coin. The rest of its stock,
+an odd boot, stands in the bow. Units mm, Z up, front = -Y."""
 from manifold3d import Manifold
 
 from detailkit import rustmodel
