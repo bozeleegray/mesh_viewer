@@ -7,7 +7,8 @@
                     stalk of mist over the basin, and a ring of pointed arches under a pierced dome that is open at the top.
 
   eth_ancestor_garden  Ancestors' Garden (#1506, 2x2): five memorial crystals round a paved circle, two quiet spirits, a curved
-                       bench and a garden wall that fades away at the back.
+                       bench and a garden wall that fades away at the back. A third spirit has caught a goblin who
+                       came for the offerings and holds him by the ear.
 
 Builders return {piece_name: Manifold} in assembled position and are registered in buildings.BUILDINGS.
 Units mm, Z up, front = -Y."""

@@ -173,6 +173,7 @@ pub mod skull;
 pub mod sled_dog;
 pub mod slaad;
 pub mod slime;
+pub mod snail;
 pub mod snake;
 pub mod snow;
 pub mod spider;
