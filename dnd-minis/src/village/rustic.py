@@ -13,7 +13,9 @@ def barn():
     """Large plank barn: board-and-batten walls on a stone plinth, double cart doors in the long front
     wall (one leaf open), a hayloft over the east half reached by a ladder, a hayloft door in the east
     gable end with a hoist beam and pulley above it, and a steep shingled roof with a ridge cupola.
-    Three pieces: walls, loft floor (drops onto corbels and the summer beam) and roof."""
+    Three pieces: walls, loft floor (drops onto corbels and the summer beam) and roof.
+    Detail pass (#2830): the cow has climbed the loft ladder after the hay and has eaten the hen's nest; below, the milkmaid
+    milks on, into the pail and into the mouth of the barn cat."""
     return rustmodel.pieces("rustic_barn")
 
 
