@@ -1316,9 +1316,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         all
     });
     f.merge(&g);
-    if cfg.fdm {
-        f.map(|_, dist| dist - 0.09); // thicker all over
-    }
+    // thicker all over; on resin so that the tips of the locks (0.54 mm) are not right at the limit of the wall check
+    let grow = cfg.pick(0.03, 0.09);
+    f.map(|_, dist| dist - grow);
     f.map(|p, dist| dist.max(h - 0.6 - p[2]));
     // the water ends at the bevel; what overhangs it higher up may reach the edge of the base
     f.map(|p, dist| {

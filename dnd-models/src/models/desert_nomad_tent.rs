@@ -1,5 +1,5 @@
 //! Desert Oasis Town (#272): Nomad Pavilion Tent (#286, `desert_nomad_tent`, 2x2), built on the shared
-//! desert kit (village/desert_kit.py, #466).
+//! desert kit (dnd-models/src/kits/desert.rs, #466).
 //!
 //! A large woven pavilion on a wind-rippled sand plate. Base piece: ten poles (four corners, four along
 //! the long sides, two tall ridge poles), a hanging woven curtain wall down the back and the left side

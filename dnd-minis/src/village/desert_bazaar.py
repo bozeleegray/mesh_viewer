@@ -1,11 +1,11 @@
 """Desert Oasis Town (#272): Bazaar Stall Row (#275, `desert_bazaar_stalls`, 3x1), Covered Bazaar
 (#276, `desert_bazaar_arcade`, 3x2) and Caravanserai (#277, `desert_caravanserai`, 4x4).
 
-Shared desert vocabulary (village/desert_kit.py):
+Shared desert vocabulary (dnd-models/src/kits/desert.rs):
 rounded-corner mud-brick walls (smooth plaster with patches where it has fallen away to show the
 coursed bricks), protruding palm-trunk beams, pointed arches with raised frames, lattice screens,
 wind-rippled sand plates, flat walkable roof lids with crenellated parapets, and small domes.
-The shared helpers live in village/desert_kit.py (#466).
+The shared helpers live in dnd-models/src/kits/desert.rs (#466).
 
 Roof lids locate on a vertical-sided lip that runs round the top of the wall ring (inner face flush
 with the inner wall face) and a matching groove with a 45-degree peaked roof in the lid underside, so

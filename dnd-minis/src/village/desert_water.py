@@ -1,5 +1,5 @@
 """Desert Oasis Town (#272): Water Cistern (#282, `desert_cistern`, 2x2), built on the shared desert
-kit (village/desert_kit.py, #466).
+kit (dnd-models/src/kits/desert.rs, #466).
 
 A round mud-brick cistern house on a wind-rippled sand plate. Outside steps climb to a raised pointed
 doorway (30 mm clear) at the front; inside, a landing behind the door and a curved flight of steps
