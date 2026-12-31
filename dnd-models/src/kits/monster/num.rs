@@ -4,21 +4,12 @@ use crate::rng::Rng;
 use crate::sdf::{Field, Prim};
 use crate::{Manifold, Result};
 use std::sync::Arc;
-
-/// 0 below e0, 1 above e1, eased between (`_smoothstep`); e0 may be the larger one.
-pub fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
-    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
+pub use crate::geom::smoothstep;
+pub use crate::kits::common::{arange, arclen, gradient};
 
 /// `np.sign`: 0 for 0.
 pub fn sign(x: f64) -> f64 {
     if x == 0.0 { 0.0 } else { x.signum() }
-}
-
-/// a, a + step, ... below b (`np.arange`).
-pub fn arange(a: f64, b: f64, step: f64) -> impl Iterator<Item = f64> + Clone {
-    (0..((b - a) / step).ceil().max(0.0) as usize).map(move |i| a + step * i as f64)
 }
 
 /// Running sum.
@@ -27,25 +18,6 @@ pub fn cumsum(x: &[f64]) -> Vec<f64> {
         .scan(0.0, |s, a| {
             *s += a;
             Some(*s)
-        })
-        .collect()
-}
-
-/// Length along the points up to each of them.
-pub fn arclen(p: &[V3]) -> Vec<f64> {
-    let mut s = vec![0.0];
-    s.extend(p.windows(2).map(|w| (w[1] - w[0]).len()));
-    cumsum(&s)
-}
-
-/// Central differences along the points, one-sided at the ends (`np.gradient`).
-pub fn gradient(p: &[V3]) -> Vec<V3> {
-    let n = p.len();
-    (0..n)
-        .map(|i| match i {
-            0 => p[1] - p[0],
-            _ if i + 1 == n => p[i] - p[i - 1],
-            _ => (p[i + 1] - p[i - 1]) / 2.0,
         })
         .collect()
 }

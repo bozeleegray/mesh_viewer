@@ -2,6 +2,7 @@
 use crate::Cfg;
 use crate::geom::{M3, UP, V3, basis, frame, interp, linspace, rot, v};
 use crate::kits::common::Local;
+pub use crate::kits::goblin::grip_hand_ops;
 use crate::kits::insect::polygon;
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::{bugbear, imp};
@@ -430,46 +431,6 @@ pub fn foot_ops(cfg: &Cfg, aa: V3, fwd: V3, ground: f64, side: f64, heel_lift: f
         }
     }
     (ops, det)
-}
-
-/// Goblin hand gripping a bar of radius rh at c: back of the hand toward `out`, long three-segment
-/// fingers (four on resin, three on FDM) with knuckles wrapped round the bar, pointed nails, the thumb
-/// over the index finger at the `thumb_end` (+1 / -1 along axis) end. Returns ops.
-pub fn grip_hand_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, thumb_end: f64, a1: f64) -> Vec<Op> {
-    let (u, vv, w) = frame(axis, out);
-    let nf = cfg.choose(4, 3);
-    let rf = cfg.pick(0.3, 0.5);
-    let sp = cfg.pick(0.56, 0.98);
-    let mh = M3([u, vv, w]);
-    let mut ops = vec![add(Ellipsoid(c + vv * (rh + 0.5), v(0.75, 0.45, nf as f64 * sp * 0.55 + 0.15), mh), 0.25)];
-    let rr = rh + rf * 0.95;
-    let ring = |z: f64, a: f64, r: f64| c + w * z + (vv * a.cos() + u * a.sin()) * r;
-    for kf in 0..nf {
-        let z = (kf as f64 - (nf as f64 - 1.0) / 2.0) * sp;
-        let [a0, j1, j2, ae] = [-35.0_f64, 55.0, 140.0, a1].map(|q| q.to_radians());
-        ops.push(add(Sphere(ring(z, a0, rr + 0.12), rf * 1.18), 0.1)); // knuckle
-        for [p, q] in [[a0, j1], [j1, j2], [j2, ae]] {
-            ops.push(add(Cone(ring(z, p, rr), ring(z, q, rr), rf, rf), 0.06));
-        }
-        for q in [j1, j2] {
-            ops.push(add(Sphere(ring(z, q, rr + 0.04), rf * 1.1), 0.05)); // finger joints
-        }
-        let tp = ring(z, ae, rr);
-        let tg = vv * -ae.sin() + u * ae.cos();
-        let inward = -(vv * ae.cos() + u * ae.sin());
-        ops.push(add(Cone(tp, tp + tg * 0.32 + inward * 0.12, cfg.r_feature(0.24), cfg.tip(0.07)), 0.04)); // nail
-        if !cfg.fdm {
-            // tendon over the back of the hand
-            ops.push(add(Cone(c + vv * (rh + 0.9) + w * z * 0.5, ring(z, a0, rr + 0.25), 0.1, 0.1), 0.08));
-        }
-    }
-    let zt = thumb_end * ((nf as f64 - 1.0) / 2.0 * sp + 0.25);
-    let t0 = c + vv * (rh + 0.35) + u * (rh + 0.35) + w * (zt - thumb_end * 0.35);
-    let t1 = c + vv * 0.05 - u * (rh + 0.4) + w * (zt + thumb_end * 0.1);
-    ops.push(add(Cone(t0, t1, 0.36, 0.3), 0.12)); // thumb over the index finger
-    ops.push(add(Sphere(t0 + (t1 - t0) * 0.45 + (t0 + (t1 - t0) * 0.45 - c).unit() * 0.12, 0.3), 0.06)); // thumb knuckle
-    ops.push(add(Cone(t1, t1 - u * 0.25 - vv * 0.15 + w * thumb_end * 0.05, cfg.r_feature(0.22), cfg.tip(0.07)), 0.04));
-    ops
 }
 
 /// Distance from a point to the open polyline.

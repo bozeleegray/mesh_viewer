@@ -378,7 +378,7 @@ impl ClassKit for Kit {
         let cuff = self.cuffs[0][1];
         f.add(Cone(jj.wrist[-1.0] - cuff * 1.0 * s, rh + out * 0.7 * s + cuff * 0.1, 0.54 * s, 0.5 * s), 0.2);
         let back = v(-0.8, 0.45, 0.2);
-        let (fb, fd) = hero.fist(cfg, rh, sd, back, rs);
+        let (fb, fd) = hero.fist(cfg, rh, sd, back);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, rh, sd, back)?;

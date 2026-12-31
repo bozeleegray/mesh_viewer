@@ -20,7 +20,7 @@ use crate::geom::rot;
 use crate::geom::smoothstep;
 use crate::geom::v;
 use crate::kits::common;
-use crate::kits::monster::human::fist_ops;
+use crate::kits::pose::fist;
 use crate::kits::place::two_bone;
 use crate::kits::monster::loft::Loft;
 use crate::kits::monster::loft::cord as loft_cord;
@@ -1314,11 +1314,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     head.apply_ops(&hd);
     man.d.iter_mut().zip(&head.d).for_each(|(a, &b)| *a = a.min(b));
     let fists = [
-        fist_ops(cfg, grip, UP, -AIM * 0.7 + SHOULDER * 0.5, 1.15, 0.6),
-        fist_ops(cfg, hand, UP, RIGHT * 0.8 - AIM * 0.7, 1.12, 0.4),
+        fist(cfg, grip, UP, -AIM * 0.7 + SHOULDER * 0.5, 1.15),
+        fist(cfg, hand, UP, RIGHT * 0.8 - AIM * 0.7, 1.12),
     ];
     let mut bow = bow_ops(cfg, hand, grip);
-    for [b, d] in fists {
+    for (b, d) in fists {
         bow.extend(b);
         bow.extend(d);
     }

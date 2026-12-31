@@ -5,7 +5,7 @@ use crate::bases::{Style, base_dims, textured_base};
 use crate::geom::{M3, Pair, V3, basis, linspace, modulo, v};
 use crate::kits::common::arange;
 use crate::kits::prims::Plate;
-use crate::kits::monster::human::dagger_ops;
+use crate::kits::arms::dagger_ops;
 use crate::kits::outfit::Tufts;
 use crate::kits::place::Union;
 use crate::kits::pose::{Joints, Pose, Sides};

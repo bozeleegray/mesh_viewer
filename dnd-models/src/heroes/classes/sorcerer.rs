@@ -257,7 +257,7 @@ impl ClassKit for Kit {
         let rax = (rh - jj.wrist[-1.0]).unit();
         let rpalm = (v(0.1, -0.35, -1.0) - rax * v(0.1, -0.35, -1.0).dot(rax)).unit();
         f.apply_each(&pose::open_hand(cfg, rh, rax, rpalm, s * hm, 1.3));
-        let (fb, fd) = hero.fist(cfg, lh, WAND_DIR, v(0.8, 0.25, 0.6), cfg.r_haft(0.5));
+        let (fb, fd) = hero.fist(cfg, lh, WAND_DIR, v(0.8, 0.25, 0.6));
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, lh, WAND_DIR, v(0.8, 0.25, 0.6))?;

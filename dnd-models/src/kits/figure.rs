@@ -1,7 +1,9 @@
 //! General figure helpers, ported from the Python figure kits (`detailkit/sdf.py`, `yokai_kit`, `nemean_lion`,
 //! `biped`, `human`, `bandit_kit`, `camp_cook`): so far what the Tiger and the Butcher use.
 use crate::bases::{heightfield, Style};
+pub use crate::geom::frame;
 use crate::geom::{basis, rot, v, V3, M3, UP};
+use crate::kits::human;
 use crate::kits::limbs::limb;
 use crate::sdf::{add, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
 use crate::Cfg;
@@ -41,18 +43,6 @@ impl Local {
     pub fn cuboid_r(&self, q: V3, e: V3, r: f64, m: M3) -> Cuboid {
         Cuboid(self.p(q), e * self.s, r * self.s, self.r * m)
     }
-}
-
-/// Orthonormal frame (u, v, w) with w along direction (`frame` with its default up: `UP`).
-pub fn frame(direction: V3, up: V3) -> (V3, V3, V3) {
-    let w = direction.unit();
-    let up = if up.dot(w).abs() > 0.95 {
-        if w[0].abs() < 0.9 { v(1.0, 0.0, 0.0) } else { v(0.0, 1.0, 0.0) }
-    } else {
-        up
-    };
-    let u = up.cross(w).unit();
-    (u, w.cross(u), w)
 }
 
 /// Topmost point of the ground at (x, y).
@@ -132,53 +122,16 @@ pub fn arm_ops(s: f64, sx: f64, sh: V3, el: V3, wr: V3, sleeve: f64) -> Vec<Op> 
     ]
 }
 
+/// `grip_ops` with the thumb at either end of the haft: thumb_end is 1 or -1.
+pub fn grip_ops_end(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64, thumb_end: f64) -> Vec<Op> {
+    human::grip_ops(cfg, c, axis, out, rh, s, thumb_end, 245.0, true)
+}
+
 /// Human hand gripping a haft of radius rh at c: back of the hand toward `out`, three-segment fingers wrapped round
 /// the haft (four on resin, three thicker ones on FDM) with knuckles, joints and nails, the thumb over the index
 /// finger at the +axis end.
 pub fn grip_ops(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64) -> Vec<Op> {
     grip_ops_end(cfg, c, axis, out, rh, s, 1.0)
-}
-
-/// `grip_ops` with the thumb at the +axis (thumb_end = 1) or the -axis end (-1).
-pub fn grip_ops_end(cfg: &Cfg, c: V3, axis: V3, out: V3, rh: f64, s: f64, thumb_end: f64) -> Vec<Op> {
-    let a1 = 245.0;
-    let (u, vv, w) = frame(axis, out);
-    let nf = cfg.pick(4.0, 3.0);
-    let rf = cfg.pick(0.27, 0.5) * s.max(0.9);
-    let sp = cfg.pick(0.52, 0.92) * s;
-    let mh = M3([u, vv, w]);
-    let mut ops = vec![
-        add(Ellipsoid(c + vv * (rh + 0.42 * s), v(0.72, 0.42, nf * sp * 0.55 + 0.15) * s, mh), 0.25 * s), // back of the hand
-        add(Ellipsoid(c + vv * (rh + 0.2 * s) - w * thumb_end * 0.1 * s + u * 0.35 * s, v(0.55, 0.5, 0.85) * s, mh), 0.25 * s), // heel of the palm
-    ];
-    let rr = rh + rf * 0.92;
-    let ring = |z: f64, a: f64, r: f64| c + w * z + (vv * a.cos() + u * a.sin()) * r;
-    for kf in 0..nf as usize {
-        let kf = kf as f64;
-        let z = (kf - (nf - 1.0) / 2.0) * sp;
-        let ln = 1.0 - 0.08 * (kf - (nf - 1.0) / 2.0 + 0.5 * thumb_end).abs(); // outer fingers a touch shorter
-        let [a0, j1, j2, ae] = [-35.0, 55.0, 140.0, a1 * ln].map(f64::to_radians);
-        ops.push(add(Sphere(ring(z, a0, rr + 0.1 * s), rf * 1.18), 0.08 * s)); // knuckle
-        for (p, q) in [(a0, j1), (j1, j2), (j2, ae)] {
-            ops.push(add(Cone(ring(z, p, rr), ring(z, q, rr), rf, rf), 0.05 * s));
-        }
-        for q in [j1, j2] {
-            ops.push(add(Sphere(ring(z, q, rr + 0.03 * s), rf * 1.08), 0.04 * s)); // finger joints
-        }
-        if !cfg.fdm {
-            let tp = ring(z, ae, rr + rf * 0.6);
-            ops.push(add(Sphere(tp, 0.12 * s), 0.04));
-            // extensor tendon over the back of the hand
-            ops.push(add(Cone(c + vv * (rh + 0.75 * s) - w * thumb_end * 0.6 * s + w * z * 0.4, ring(z, a0, rr + 0.22 * s), 0.08 * s, 0.08 * s), 0.06));
-        }
-    }
-    let zt = thumb_end * ((nf - 1.0) / 2.0 * sp + 0.25 * s);
-    let t0 = c + vv * (rh + 0.3 * s) + u * (rh + 0.35 * s) + w * (zt - thumb_end * 0.4 * s);
-    let t1 = c + vv * 0.05 * s - u * (rh + 0.35 * s) + w * (zt + thumb_end * 0.1 * s);
-    ops.push(add(Ellipsoid(c + vv * (rh + 0.15 * s) + u * (rh + 0.35 * s) + w * (zt - thumb_end * 0.85 * s), v(0.42, 0.38, 0.6) * s, mh), 0.15 * s)); // thumb pad
-    ops.push(add(Cone(t0, t1, 0.3 * s, cfg.r_feature(0.25 * s)), 0.1 * s)); // thumb over the index finger
-    ops.push(add(Sphere((t0 + t1) / 2.0 + ((t0 + t1) / 2.0 - c).unit() * 0.08 * s, 0.28 * s), 0.05 * s)); // thumb joint
-    ops
 }
 
 /// Relaxed open hand: fingers along fwd, slightly curled toward the palm; thumb apart.

@@ -5,7 +5,8 @@ use crate::geom::{linspace, rot, v, M3, V3};
 use crate::kits::avian::{bump, feather, grad, plate, seam};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::num::arange;
-use crate::kits::monster::{human, undead};
+use crate::kits::monster::undead;
+use crate::kits::pose;
 use crate::kits::undead::spline;
 use crate::noise::Noise3;
 use crate::rng::Rng;
@@ -204,7 +205,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let neck0 = tor(v(0.0, 0.2, 6.6));
     let neck1 = hc + h_r * v(0.0, 0.3, -1.6) * 0.86;
     ops.push(add(Displace(Cone(neck0, neck1, 1.05, 0.82), skin, 0.03), 0.55));
-    let (hb, hdet) = human::head_at(cfg, hc, h_r, 0.86, false, false, 0.88, false);
+    let (hb, hdet) = pose::head_at(cfg, hc, h_r, 0.86, false, false, 0.88, false);
     let pt = |q: V3| hc + h_r * (q * 0.86);
     ops.extend(hb);
     let hips = [-1.0, 1.0].map(|sx| tor(v(sx * 1.55, 0.3, -0.4)));

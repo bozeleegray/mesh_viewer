@@ -8,7 +8,7 @@ use crate::kits::limbs::FlatCone;
 use crate::kits::undead::spline;
 use crate::kits::place::two_bone;
 use crate::kits::satyr::{hoof_ops, leaf};
-use crate::kits::{biped, human, monster};
+use crate::kits::{biped, human, pose};
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Ring, Sphere, add, smax};
@@ -98,7 +98,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let hc = tor(v(-0.1, -0.6, 11.2));
     let h_r = rot(-14.0, 0.0, 6.0);
     ops.push(add(Displace(Cone(tor(v(0.0, 0.3, 7.4)), hc + h_r * v(0.0, 0.35, -1.6), 1.5, 1.2), skin.clone(), amp), 0.6));
-    let (hb, mut hdet) = monster::human::head_at(cfg, hc, h_r, 1.05, false, false, 1.1, false);
+    let (hb, mut hdet) = pose::head_at(cfg, hc, h_r, 1.05, false, false, 1.1, false);
     let pp = |q: V3| hc + h_r * q * 1.05;
     hdet.truncate(hdet.len() - 2); // the lips give way to an open mouth
     ops.extend(hb);

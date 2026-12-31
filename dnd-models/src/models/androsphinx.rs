@@ -6,7 +6,7 @@ use crate::geom::{rot, v, M3, V3};
 use crate::kits::fur::catmull;
 use crate::kits::monster::num::{arange};
 use crate::kits::monster::pelt::{fur_pass, Pelt};
-use crate::kits::monster::sheet::Band;
+use crate::kits::parts::Band;
 use crate::kits::monster::{bugbear, lion, vrock, wolf};
 use crate::kits::parts;
 use crate::noise::Noise3;
@@ -133,7 +133,7 @@ fn feather_wing_ops(cfg: &Cfg, sx: f64, sh: V3) -> Vec<Op> {
         let ph = (8.0 + 70.0 * t).to_radians();
         let d = (span * ph.cos() + back * ph.sin()).unit();
         let l = 3.8 - 1.0 * t;
-        ops.push(add(Band::new(root + d * l * 0.5 + nrm * 0.04 * i as f64, nrm, l * 0.5, 0.5, hh, Some(d), 0.06), 0.05));
+        ops.push(add(Band::new(root + d * l * 0.5 + nrm * 0.04 * i as f64, nrm, l * 0.5, 0.5, hh, Some(d)), 0.05));
     }
     for i in 0..7 {
         // secondaries along the forearm
@@ -141,30 +141,30 @@ fn feather_wing_ops(cfg: &Cfg, sx: f64, sh: V3) -> Vec<Op> {
         let root = wr + (el - wr) * t;
         let d = (back - span * 0.15).unit();
         let l = 3.1 - 0.4 * t;
-        ops.push(add(Band::new(root + d * l * 0.5 - nrm * 0.04 * i as f64, nrm, l * 0.5, 0.55, hh, Some(d), 0.06), 0.05));
+        ops.push(add(Band::new(root + d * l * 0.5 - nrm * 0.04 * i as f64, nrm, l * 0.5, 0.55, hh, Some(d)), 0.05));
     }
     for i in 0..3 {
         // tertials by the body
         let root = el + (sh - el) * (i as f64 / 3.0);
         let d = (back + v(0.0, 0.0, -0.3)).unit();
-        ops.push(add(Band::new(root + d * 1.2, nrm, 1.3, 0.55, hh, Some(d), 0.06), 0.05));
+        ops.push(add(Band::new(root + d * 1.2, nrm, 1.3, 0.55, hh, Some(d)), 0.05));
     }
     for (a, b) in [(sh, el), (el, wr), (wr, hd)] {
         // coverts over the arm
         let m = (a + b) / 2.0 + back * 0.8;
-        ops.push(add(Band::new(m, nrm, (b - a).len() * 0.6, 1.1, hh + 0.12, Some((b - a).unit()), 0.06), 0.3));
+        ops.push(add(Band::new(m, nrm, (b - a).len() * 0.6, 1.1, hh + 0.12, Some((b - a).unit())), 0.3));
     }
     for i in 0..8 {
         // greater coverts: separate feathers over the secondaries
         let root = wr + (el - wr) * (i as f64 / 7.0);
         let d = (back - span * 0.1).unit();
-        ops.push(add(Band::new(root + d * 0.95 + nrm * 0.18, nrm, 0.95, 0.42, hh, Some(d), 0.06), 0.05));
+        ops.push(add(Band::new(root + d * 0.95 + nrm * 0.18, nrm, 0.95, 0.42, hh, Some(d)), 0.05));
     }
     for i in 0..6 {
         // primary coverts over the hand
         let root = hd + (wr - hd) * (i as f64 / 5.0);
         let d = (span * 0.5 + back).unit();
-        ops.push(add(Band::new(root + d * 0.8 + nrm * 0.18, nrm, 0.8, 0.38, hh, Some(d), 0.06), 0.05));
+        ops.push(add(Band::new(root + d * 0.8 + nrm * 0.18, nrm, 0.8, 0.38, hh, Some(d)), 0.05));
     }
     ops
 }

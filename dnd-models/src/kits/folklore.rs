@@ -1,8 +1,8 @@
 //! What the figures of Philippine, Australian and African folklore share (#173, #174; no Python original): bare feet on any
 //! slope, fish, a crab, scrolls, tilled ground and the coat of short fur.
-use crate::geom::{linspace, v, M3, UP, V3};
+use crate::geom::{linspace, M3, UP, V3};
 use crate::kits::folk::{pelt, Local};
-use crate::noise::Noise3;
+pub use crate::kits::legends::soil as earth;
 use crate::sdf::{add, sub, Cone, Field, Op, Tube};
 use crate::Cfg;
 use std::f64::consts::TAU;
@@ -90,13 +90,6 @@ pub fn scroll(cfg: &Cfg, c: V3, m: M3, r: f64, turns: f64, hand: f64, t: f64) ->
         .collect();
     let radii: Vec<f64> = linspace(1.0, 0.75, n).map(|k| cfg.r_feature(t * k)).collect();
     add(Tube::new(&p, &radii, true), 0.06)
-}
-
-/// Height of trodden earth over (x, y): lumps with grit on them. At most 0.75 mm.
-pub fn earth(cfg: &Cfg, seed: u64) -> impl Fn(f64, f64) -> f64 + Send + Sync + 'static {
-    let (big, grit) = (Noise3::new(2.6, seed), Noise3::new(0.6, seed + 1));
-    let fine = cfg.pick(0.08, 0.04);
-    move |x, y| (0.4 + 0.25 * big.at(v(x, y, 0.0)) + fine * grit.at(v(x, y, 3.0))).clamp(0.1, 0.75)
 }
 
 /// Short tufts over the limbs, given as (from, to), of the finished body in the field. They lie down along the limb and

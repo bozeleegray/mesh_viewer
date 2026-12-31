@@ -2,12 +2,48 @@
 use crate::geom::{linspace, v, M3, V3};
 use crate::kits::fur::first_hit;
 use crate::kits::insect::polygon;
-use crate::kits::prims::Plate;
+use crate::kits::prims::{Blade, Plate};
 use crate::kits::{biped, pose};
 use crate::noise::Noise2;
-use crate::sdf::{rod, Cone, Cuboid, Field, Func, Prim, Ring, Sphere};
+use crate::sdf::{add, rod, Cone, Cuboid, Field, Func, Op, Prim, Ring, Sphere};
 use crate::Cfg;
 use std::f64::consts::PI;
+
+/// Dagger whose grip centre is c; blade along +axis; `flat`: blade face normal. Returns ops.
+pub fn dagger_ops(cfg: &Cfg, c: V3, axis: V3, flat: V3, blade: f64, s: f64, guard: bool) -> Vec<Op> {
+    let ax = axis.unit();
+    let nn = (flat - ax * flat.dot(ax)).unit();
+    let wd = nn.cross(ax);
+    let rh = cfg.r_haft(0.45);
+    let t = cfg.pick(0.66, 1.15);
+    let g0 = c + ax * 1.0 * s;
+    let tip = g0 + ax * blade * s;
+    let pts = vec![g0 + ax * 0.1, g0 + ax * blade * 0.35 * s, g0 + ax * blade * 0.75 * s, tip];
+    let wmin = cfg.pick(0.0, 0.55); // FDM: blade at least 1.1 mm wide
+    let hw = vec![(0.42 * s).max(wmin), (0.4 * s).max(wmin), (0.3 * s).max(wmin), 0.0];
+    let mut ops = vec![add(Cone(c - ax * 1.0 * s, g0, rh * 0.95, rh), 0.0), add(Blade::new(&pts, &hw, t, nn), 0.05)]; // grip
+    if guard {
+        ops.push(add(Cone(g0 - wd * 0.95 * s, g0 + wd * 0.95 * s, cfg.r_feature(0.3) * s, cfg.r_feature(0.3) * s), 0.08));
+        for sgn in [-1.0, 1.0] {
+            ops.push(add(Sphere(g0 + wd * sgn * 0.98 * s, cfg.r_feature(0.36) * s), 0.06));
+        }
+    }
+    ops.push(add(Sphere(c - ax * 1.15 * s, 0.5 * s), 0.08)); // pommel
+
+    // central ridge on both faces
+    for sg in [-1.0, 1.0] {
+        ops.push(add(
+            Cone(
+                g0 + ax * 0.2 * s + nn * sg * (t * 0.5 - 0.05),
+                g0 + ax * blade * 0.8 * s + nn * sg * (t * 0.5 - 0.05),
+                0.09 * s,
+                0.05 * s,
+            ),
+            0.05,
+        ));
+    }
+    ops
+}
 
 /// Longsword with its point at `tip`, the blade running from the point back along +ax to the guard.
 /// t, te: optional blade and edge thickness (default: the print target's). Returns (guard centre,

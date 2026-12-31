@@ -6,7 +6,7 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::fur::catmull;
 use crate::kits::monster::num::{gradient, largest};
-use crate::kits::monster::sheet::Band;
+use crate::kits::parts::Band;
 use crate::kits::monster::{giant_lizard, otyugh, spinefur, young_dragon};
 use crate::kits::parts;
 use crate::noise::Noise3;
@@ -299,7 +299,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             }
         }
     }
-    gops.push(add(Band::new(v(-9.0, -16.0, zz(0.5)), v(0.3, -0.2, 1.0).unit(), 2.6, 2.6, 0.45, None, 0.15), 0.0)); // sunken shield
+    gops.push(add(Band::new(v(-9.0, -16.0, zz(0.5)), v(0.3, -0.2, 1.0).unit(), 2.6, 2.6, 0.45, None).rounded(0.15), 0.0)); // sunken shield
     gops.push(add(Sphere(v(-9.0, -16.0, zz(0.8)), 0.8), 0.2)); // its boss
     gops.extend(parts::small_skull(cfg, v(5.0, -19.0, zz(1.0)), -20.0, -15.0, 0.0, 1.0, false, None));
     let mut ground = Field::from_ops(&gops, cfg.vox(0.1), 0.6);

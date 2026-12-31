@@ -8,6 +8,7 @@ use crate::kits::village::{
 };
 use crate::kits::village_props::{PIN_H, SOCKET_EXTRA, pin, pin_r, stilts_lashing, walks_rope};
 use crate::rng::Rng;
+pub use crate::kits::village_props::{cross_brace, rope_coil as coil};
 use crate::{Cfg, Manifold};
 use manifold_csg::{CrossSection, JoinType};
 use std::f64::consts::PI;
@@ -208,25 +209,6 @@ pub fn footing(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, rng: &mut Rng, kind: &
         })
         .collect::<Vec<_>>();
     union(&[vec![mound], lumps].concat())
-}
-
-/// X bracing between two piles at plan points p and q (pile radius r_pile): two pole braces
-/// crossing between z_lo and z_hi. They run on the pile axes (an off-axis brace leaves a thin grazing
-/// wedge against the pile), with lashings where they meet the piles.
-pub fn cross_brace(cfg: &Cfg, p: [f64; 2], q: [f64; 2], z_lo: f64, z_hi: f64, r_pile: f64, lash: bool) -> Manifold {
-    let rb = cfg.r_haft(0.6);
-    let mut parts = vec![
-        rod(v(p[0], p[1], z_lo), v(q[0], q[1], z_hi), rb, cfg.seg(24)),
-        rod(v(p[0], p[1], z_hi), v(q[0], q[1], z_lo), rb, cfg.seg(24)),
-    ];
-    if lash {
-        for c in [p, q] {
-            for z in [z_lo, z_hi] {
-                parts.push(stilts_lashing(cfg, c[0], c[1], z - 0.8, r_pile * 1.04, 2));
-            }
-        }
-    }
-    union(&parts)
 }
 
 /// Removable plank platform, w (X) by d (Y), underside at height z, centered on (cx, cy).
@@ -536,20 +518,6 @@ pub fn a_frame(cfg: &Cfg, l: f64, hw: f64, pitch: f64) -> Manifold {
         cross.push(rod(v(x, lo[0], lo[1]), v(x, top[0], top[1]), cfg.r_haft(0.75), cfg.seg(12)));
     }
     union(&[vec![slabs, back, ridge], stakes, withies, cross].concat()).rotate(0.0, 0.0, 90.0)
-}
-
-/// Coiled rope on the deck: stacked rings, each a little smaller.
-pub fn coil(cfg: &Cfg, x: f64, y: f64, z: f64, r_out: f64, turns: i64) -> Manifold {
-    let rr = cfg.pick(0.55, 0.6);
-    let mut parts = Vec::new();
-    for k in 0..turns {
-        let ro = r_out - k as f64 * 0.5;
-        let zz = z + k as f64 * (2.0 * rr - 0.25);
-        parts.push(
-            &cyl(x, y, zz, ro, 2.0 * rr, cfg.seg(32)) - &cyl(x, y, zz - 1.0, ro - 2.0 * rr - 0.2, 2.0 * rr + 2.0, cfg.seg(32)),
-        );
-    }
-    union(&parts)
 }
 
 /// Open wicker basket on the deck, optionally heaped with `fish` small fish.

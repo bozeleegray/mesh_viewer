@@ -2,21 +2,16 @@
 use crate::Cfg;
 use crate::geom::{M3, V3, interp, linspace, v};
 use crate::kits::monster::num::arclen;
-use crate::kits::monster::sheet::Slab;
 use crate::kits::parts;
 use crate::kits::place::frame;
 use crate::kits::snake::ProfileLimb;
 use crate::kits::undead::spline;
+pub use crate::kits::wing::{claw, turned as rot_axis};
+use crate::kits::wing::Skin;
 use crate::sdf::{Cone, Ellipsoid, Func, Op, Prim, Sphere, Tube, add};
-use std::f64::consts::PI;
 
 pub fn perp(d: V3, e: V3) -> V3 {
     (d - e * d.dot(e)).unit()
-}
-
-pub fn rot_axis(d: V3, ax: V3, deg: f64) -> V3 {
-    let t = deg.to_radians();
-    d * t.cos() + ax.cross(d) * t.sin() + ax * (ax.dot(d) * (1.0 - t.cos()))
 }
 
 pub fn bump(u: f64, c: f64, w: f64) -> f64 {
@@ -55,86 +50,29 @@ pub fn limb(a: V3, b: V3, front: V3, prof: &[[f64; 4]], rmin: f64) -> impl Prim 
     Func(f, a.min(b) - V3::splat(m), a.max(b) + V3::splat(m))
 }
 
-/// Hooked claw from p along d, turning about ax by `curl` degrees over its length.
-#[allow(clippy::too_many_arguments)]
-pub fn claw(cfg: &Cfg, p: V3, d: V3, ax: V3, r0: f64, len: f64, curl: f64) -> Op {
-    let (mut pts, mut d) = (vec![p], d.unit());
-    for i in 0..5 {
-        d = rot_axis(d, ax, curl / 5.0 * (0.6 + 0.2 * i as f64)).unit();
-        pts.push(pts[i] + d * (len / 5.0));
-    }
-    let tip = cfg.pick(0.13, 0.5);
-    let rs: Vec<f64> = (0..6).map(|i| r0 + (tip - r0) * (i as f64 / 5.0).powf(2.8)).collect();
-    add(Tube::new(&pts, &rs, false), 0.04)
-}
-
 /// Skin between the edges a and b (u -> point, together at u = 0), as rounded slabs `t` thick. scallop: how far the free
 /// edge (u = 1) is cut in at its middle; sag: billow along the normal, toward `hint`; closed: the edges meet at u = 1 too.
-pub struct Panel<A, B> {
-    a: A,
-    b: B,
-    t: f64,
-    scallop: f64,
-    sag: f64,
-    closed: bool,
-    up: V3,
-}
+pub struct Panel<A, B>(Skin<A, B>);
 
 impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Panel<A, B> {
     pub fn new(a: A, b: B, t: f64, scallop: f64, sag: f64, hint: V3, closed: bool) -> Self {
-        let n = (a(0.6) - a(0.0)).cross(b(0.6) - a(0.0));
-        let n = if n.len() > 1e-9 { n.unit() } else { v(0.0, 0.0, 1.0) };
-        Panel { a, b, t, scallop, sag, closed, up: if n.dot(hint) < 0.0 { -n } else { n } }
-    }
-    fn point(&self, s: f64, w: f64) -> V3 {
-        let arch = (PI * w).sin().max(0.0);
-        let u = (1.0 - self.scallop * arch.powf(0.75)) * s;
-        let prof = if self.closed { (PI * u).sin() } else { (0.5 * PI * (u * 1.3).min(1.0)).sin() };
-        (self.a)(u) * (1.0 - w) + (self.b)(u) * w + self.up * (self.sag * arch * prof)
-    }
-    fn normal(&self, s: f64, w: f64) -> V3 {
-        let e = 0.02;
-        let du = self.point((s + e).min(1.0), w) - self.point((s - e).max(0.0), w);
-        let dw = self.point(s, (w + e).min(1.0)) - self.point(s, (w - e).max(0.0));
-        let n = du.cross(dw);
-        if n.len() < 1e-9 {
-            return self.up;
-        }
-        n.unit() * if n.dot(self.up) >= 0.0 { 1.0 } else { -1.0 }
+        Panel(Skin { a, b, t, n: (1, 1), scallop, sag, hint, closed })
     }
     /// The slabs, `n` = (rows, columns), with the usual rim along the free edge if it is open.
     pub fn ops(&self, cfg: &Cfg, n: (usize, usize)) -> Vec<Op> {
-        self.ops_hem(n, self.t * 0.5 + cfg.pick(0.08, 0.05))
+        self.ops_hem(n, self.0.t * 0.5 + cfg.pick(0.08, 0.05))
     }
     /// The slabs, `n` = (rows, columns), and a rim of radius `hem` along the free edge if it is open.
     pub fn ops_hem(&self, n: (usize, usize), hem: f64) -> Vec<Op> {
-        let q = |i: usize, j: usize| self.point(i as f64 / n.0 as f64, j as f64 / n.1 as f64);
-        let mut ops = Vec::new();
-        for i in 0..n.0 {
-            for j in 0..n.1 {
-                for [a, b, c] in [[q(i, j), q(i + 1, j), q(i + 1, j + 1)], [q(i, j), q(i + 1, j + 1), q(i, j + 1)]] {
-                    if (b - a).cross(c - a).len() > 1e-4 {
-                        ops.push(add(Slab(a, b, c, self.t), 0.04));
-                    }
-                }
-            }
-        }
-        if !self.closed {
-            let pts: Vec<V3> = linspace(0.0, 1.0, 3 * n.1 + 1).map(|w| self.point(1.0, w)).collect();
-            ops.push(add(Tube::new(&pts, &vec![hem; pts.len()], false), 0.05));
+        let mut ops = self.0.slabs(n, 0.04);
+        if !self.0.closed {
+            ops.push(self.0.rim(n.1, hem));
         }
         ops
     }
     /// Raised line on one face along path(x) -> (s, w), fading out at both ends. prot: its height, r: its radius.
     pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, prot: f64, r: f64) -> Op {
-        let pts: Vec<V3> = linspace(0.0, 1.0, 10)
-            .map(|x| {
-                let (s, w) = path(x);
-                let off = self.t * 0.5 + prot * (PI * x).sin().max(0.0).powf(0.6) - r;
-                self.point(s, w) + self.normal(s, w) * (side * off)
-            })
-            .collect();
-        add(Tube::new(&pts, &vec![r; pts.len()], false), 0.06)
+        self.0.ridge(path, side, prot, r)
     }
 }
 

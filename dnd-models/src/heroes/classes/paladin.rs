@@ -247,7 +247,7 @@ impl ClassKit for Kit {
             0.05,
         );
         let r_out = (v(-0.3, -1.0, 0.0) - sax * v(-0.3, -1.0, 0.0).dot(sax)).unit();
-        let (fb, fd) = hero.fist(cfg, rh, sax, r_out, cfg.r_haft(0.45));
+        let (fb, fd) = hero.fist(cfg, rh, sax, r_out);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, rh, sax, r_out)?;
@@ -265,7 +265,7 @@ impl ClassKit for Kit {
         }
         let l_ax = v(0.05, 0.1, 1.0).unit();
         let l_out = sh_n.cross(v(0.0, 0.0, 1.0)).unit() * -1.0;
-        let (fb, fd) = hero.fist(cfg, lh, l_ax, l_out, 0.4);
+        let (fb, fd) = hero.fist(cfg, lh, l_ax, l_out);
         f.apply_each(&fb);
         f.apply_each(&fd);
         (hero.race.hand_detail)(cfg, f, hero, lh, l_ax, l_out)?;

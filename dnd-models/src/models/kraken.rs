@@ -7,7 +7,8 @@ use crate::bases::{base_dims, textured_base, Style};
 use crate::geom::{interp, linspace, modulo, rot, v, M3, V3};
 use crate::kits::limbs::FlatCone;
 use crate::kits::monster::num::{arange, arclen};
-use crate::kits::monster::{faerie_dragon, giant_octopus, jormungandr};
+use crate::kits::monster::{faerie_dragon, giant_octopus};
+use crate::kits::sea::sea;
 use crate::noise::Noise3;
 use crate::rng::Rng;
 use crate::sdf::{Cone, Cuboid, Displace, Ellipsoid, Field, Func, Prim, Sphere, Tube};
@@ -414,7 +415,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let head_top = m.bounding_box().map_or(0.0, |b| b.max()[2]) - h; // -> info
 
     // ---- the sea, with foam rings and splashes
-    let mut sea = jormungandr::sea_field(cfg, h, r_top, w, seed, &mut rng, &tubes, 18);
+    let coils: Vec<(&[V3], &[f64])> = tubes.iter().map(|(p, r)| (&p[..], &r[..])).collect();
+    let mut sea = sea(cfg, h, r_top, w, seed, &mut rng, &coils, 18);
     let nf = Arc::new(Noise3::new(0.5, seed + 4));
     let splash = move |p: V3| 0.15 * nf.at(p);
     for (pts, r) in &tubes {

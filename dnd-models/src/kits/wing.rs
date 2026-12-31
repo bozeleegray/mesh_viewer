@@ -154,9 +154,9 @@ pub fn claw(cfg: &Cfg, p: V3, d: V3, axis: V3, r0: f64, length: f64, curl: f64) 
 
 /// Membrane between two edges, given as functions of 0..1 that start together, as a grid of `Slab`s t thick (`Panel` of
 /// `imp.py`; `parts::membrane` cuts the free edge along another curve).
-pub struct Skin<F> {
-    pub a: F,
-    pub b: F,
+pub struct Skin<A, B> {
+    pub a: A,
+    pub b: B,
     pub t: f64,
     /// Steps along the edges and from edge to edge.
     pub n: (usize, usize),
@@ -169,7 +169,7 @@ pub struct Skin<F> {
     pub closed: bool,
 }
 
-impl<F: Fn(f64) -> V3> Skin<F> {
+impl<A: Fn(f64) -> V3, B: Fn(f64) -> V3> Skin<A, B> {
     fn axis(&self) -> V3 {
         let n = ((self.a)(0.6) - (self.a)(0.0)).cross((self.b)(0.6) - (self.a)(0.0));
         let n = if n.len() > 1e-9 { n.unit() } else { UP };
@@ -201,8 +201,12 @@ impl<F: Fn(f64) -> V3> Skin<F> {
     }
     /// The free edge, thickened.
     pub fn hem(&self, cfg: &Cfg) -> Op {
-        let pts: Vec<V3> = linspace(0.0, 1.0, 3 * self.n.1 + 1).map(|w| self.point(1.0, w)).collect();
-        add(Tube::new(&pts, &vec![self.t * 0.5 + cfg.pick(0.08, 0.05); pts.len()], false), 0.05)
+        self.rim(self.n.1, self.t * 0.5 + cfg.pick(0.08, 0.05))
+    }
+    /// Tube of radius r along the free edge, in 3 steps for each of the m columns.
+    pub fn rim(&self, m: usize, r: f64) -> Op {
+        let pts: Vec<V3> = linspace(0.0, 1.0, 3 * m + 1).map(|w| self.point(1.0, w)).collect();
+        add(Tube::new(&pts, &vec![r; pts.len()], false), 0.05)
     }
     /// A raised line on one face (side: 1 toward `hint`, -1 away) along path(0..1) -> (s, w), fading out at both ends.
     pub fn ridge(&self, path: impl Fn(f64) -> (f64, f64), side: f64, rise: f64, r: f64) -> Op {
@@ -215,7 +219,10 @@ impl<F: Fn(f64) -> V3> Skin<F> {
         add(Tube::new(&pts, &[r; 10], false), 0.06)
     }
     pub fn ops(&self, k: f64) -> Vec<Op> {
-        let (n, m) = self.n;
+        self.slabs(self.n, k)
+    }
+    /// The slabs in n steps along the edges and m from edge to edge.
+    pub fn slabs(&self, (n, m): (usize, usize), k: f64) -> Vec<Op> {
         let q: Vec<Vec<V3>> =
             (0..=n).map(|i| (0..=m).map(|j| self.point(i as f64 / n as f64, j as f64 / m as f64)).collect()).collect();
         let mut ops = Vec::new();
