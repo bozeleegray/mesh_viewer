@@ -151,6 +151,7 @@ ORIGINS = {
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
     "Lamassu": ("mesopotamian", "lamassu"),
+    "Alicanto": ("latin american", "alicanto"),           # miners of the Atacama, Chile; read about on 2026-12-31
     "Quetzalcoatl": ("latin american", "couatl"),
     # Added for #1354; articles found through a web search of en.wikipedia.org on 2026-12-25
     "Konaki-jiji": ("japanese", "konaki_jiji"),

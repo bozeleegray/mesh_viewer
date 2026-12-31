@@ -170,6 +170,7 @@ Figures tagged `any` are listed once, at the end.
 | Figure | Key | Category | Size | Source |
 |---|---|---|---|---|
 | Aboleth | `aboleth` | monster | L | srd |
+| Alicanto | `alicanto` | monster | L | assigned |
 | Azer | `azer` | monster | M | srd |
 | Azer Pyromancer | `azer_pyromancer` | monster | M | assigned |
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
@@ -399,6 +400,7 @@ Figures tagged `any` are listed once, at the end.
 | Adnoartina | `adnoartina` | monster | L | assigned |
 | Adult Blue Dragon | `adult_blue_dragon` | monster | L | srd |
 | Adult Bronze Dragon | `adult_bronze_dragon` | monster | L | srd |
+| Alicanto | `alicanto` | monster | L | assigned |
 | Amphisbaena | `amphisbaena` | monster | M | repo |
 | Ancient Blue Dragon | `ancient_blue_dragon` | monster | L | srd |
 | Ancient Bronze Dragon | `ancient_bronze_dragon` | monster | L | srd |
@@ -1096,6 +1098,7 @@ Figures tagged `any` are listed once, at the end.
 | Adnoartina | `adnoartina` | monster | L | assigned |
 | Adult Copper Dragon | `adult_copper_dragon` | monster | L | srd |
 | Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
+| Alicanto | `alicanto` | monster | L | assigned |
 | Ancient Copper Dragon | `ancient_copper_dragon` | monster | L | srd |
 | Ancient Red Dragon | `ancient_red_dragon` | monster | L | srd |
 | Ankheg | `ankheg` | monster | L | srd |
@@ -1443,6 +1446,7 @@ Figures tagged `any` are listed once, at the end.
 | Adult Red Dragon | `adult_red_dragon` | monster | L | srd |
 | Adult Silver Dragon | `adult_silver_dragon` | monster | L | srd |
 | Air Elemental | `air_elemental` | monster | L | srd |
+| Alicanto | `alicanto` | monster | L | assigned |
 | Ancient Red Dragon | `ancient_red_dragon` | monster | L | srd |
 | Ancient Silver Dragon | `ancient_silver_dragon` | monster | L | srd |
 | Anzû | `anzu` | monster | L | repo |
