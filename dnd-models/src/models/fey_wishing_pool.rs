@@ -69,7 +69,7 @@ fn rim(cfg: &Cfg) -> Manifold {
     for k in 0..STONES {
         // some lie a little higher
         let z = GROUND + 2.3 + [0.0, 0.3, 0.1, 0.4][k % 4];
-        let m = diff(&stone, &[mark(cfg, k, 1.35, -0.5, 0.3).rotate(90.0, 0.0, 0.0).translate(0.0, 0.0, r)]);
+        let m = diff(&stone, &[mark(cfg, k, 1.35, -0.3, 0.5).rotate(-90.0, 0.0, 0.0).translate(0.0, 0.0, r)]);
         out.push(turn(&m.translate(0.0, -RIM, z), 0.0, 0.0, 360.0 * k as f64 / STONES as f64));
     }
     union(&out)

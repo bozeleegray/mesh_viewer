@@ -26,6 +26,9 @@ const FRONT: f64 = 12.3;
 const A: f64 = 9.6;
 const TOP: f64 = 10.4;
 const DEEP: f64 = 12.4;
+/// Radius of the fruit in the cart; rows and radius of the fruit in the two heaps on the counter.
+const CART_FRUIT: f64 = 0.95;
+const COUNTER_FRUIT: [(usize, f64); 2] = [(3, 0.95), (2, 1.3)];
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(1592);
@@ -114,8 +117,8 @@ fn stall(cfg: &Cfg, kind: usize, rng: &mut Rng) -> Manifold {
             for [x, y, dx] in [[-8.4, 3.4, 0.7], [8.6, 3.4, -0.4], [-8.4, 11.2, 0.0], [8.4, 11.2, 0.0]] {
                 m.push(branch(cfg, &[v(x, y, g), v(x + dx, y, 14.0), v(x, y, 34.4 - x.abs())], [1.3, 1.0], 0, 0.0, rng));
             }
-            m.push(heap(cfg, -6.0, 2.2, TOP, 3, 1.15));
-            m.push(heap(cfg, 6.6, 2.0, TOP, 2, 1.5));
+            m.push(heap(cfg, -6.0, 2.1, TOP, COUNTER_FRUIT[0].0, COUNTER_FRUIT[0].1));
+            m.push(heap(cfg, 6.6, 2.1, TOP, COUNTER_FRUIT[1].0, COUNTER_FRUIT[1].1));
             // on the shelf behind: pots and one more leaf
             m.push(leaf(cfg, v(-5.6, 10.6, 15.0), v(0.0, -1.0, 0.1), v(0.2, 0.0, 1.0), 7.0, 4.4));
             m.push(leaf(cfg, v(5.8, 10.6, 15.0), v(0.0, -1.0, 0.1), v(-0.2, 0.0, 1.0), 7.0, 4.4));
@@ -140,9 +143,10 @@ fn cart(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         wheel(cfg, x, y + 3.9, z, r, 1.4),
         // the block under the cart
         bx(x - 1.6, x + 1.6, y - 1.6, y + 1.6, GROUND - 0.3, z),
-        heap(cfg, x - 1.8, y, z + 2.4, 3, 1.1),
+        heap(cfg, x - 1.8, y, z + 2.4, 3, CART_FRUIT),
         voice(cfg, x + 3.0, y - 0.9, z + 2.4, 1.2, 4.6, 1),
-        mask(cfg, 2, 0.8).translate(x - 3.0, y - 2.75, z + 2.4),
+        // at the tail, where no wheel hides it
+        tail_mask(cfg, x, y, z),
     ];
     let l = Local(v(-14.4, -19.8, GROUND - 0.1), rot(0.0, 0.0, 90.0), 1.75);
     m.push(rock(cfg, &snail(cfg, &l), 0.14));
@@ -151,6 +155,11 @@ fn cart(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         m.push(branch(cfg, &shaft, [0.9, 0.8], 0, 0.0, rng));
     }
     m
+}
+
+/// Mask at the tail of the cart, whose bed has its middle at (x, y) and its floor at z; it looks to -X.
+fn tail_mask(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
+    mask(cfg, 2, 0.8).rotate(0.0, 0.0, -90.0).translate(x - 5.6, y, z + 2.5)
 }
 
 /// The front of the market: two poles with a string of lanterns, the board of prices, cages, a barrel, baskets.
@@ -196,6 +205,7 @@ fn strip(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kits::village::bounds;
 
     /// What stands in front of the aisle ends here.
     const STRIP: f64 = -14.0;
@@ -217,5 +227,25 @@ mod tests {
             assert!(y <= STRIP);
         }
         assert!(FRONT + DEEP < HALF[1]);
+    }
+
+    /// The fruit lies within the cart and on the counter, and the wheels stand clear of the mask, which hangs on the cart.
+    #[test]
+    fn the_wares_lie_on_their_stands() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            // the bed of the cart as in `cart`, its floor at 0
+            let bed = hull(&[bx(-5.0, 5.0, -2.2, 2.2, -0.4, 0.0), bx(-6.0, 6.0, -3.4, 3.4, 4.4, 4.6)]);
+            let fruit = &heap(cfg, -1.8, 0.0, 2.4, 3, CART_FRUIT) ^ &bx(-9.0, 9.0, -9.0, 9.0, 0.0, 4.4);
+            assert!((&fruit - &bed).volume() < 1e-3, "fdm {fdm}");
+            let m = tail_mask(cfg, 0.0, 0.0, 0.0);
+            let hung = (&m ^ &bed).volume() / m.volume();
+            assert!(hung > 0.1 && hung < 0.5, "fdm {fdm}: {hung}");
+            assert!(bounds(&m)[3] < -3.7, "fdm {fdm}: behind a wheel");
+            for (n, r) in COUNTER_FRUIT {
+                let b = bounds(&heap(cfg, 0.0, 2.1, TOP, n, r));
+                assert!(b[1] > -0.8 && b[4] < 5.1, "fdm {fdm}: {b:?}");
+            }
+        }
     }
 }

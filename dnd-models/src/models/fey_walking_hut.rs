@@ -83,16 +83,30 @@ fn body(cfg: &Cfg) -> Manifold {
         bars.push(cross);
     }
     let hut = union(&[vec![diff(&union(&shell), &cuts)], bars, furniture(cfg)].concat());
-    let mut out = vec![
+    let mut out = vec![belly(), lean(&hut)];
+    out.extend(feathers(cfg));
+    union(&out)
+}
+
+/// Tail feathers: they lie on the sloping back of the belly and reach past the edge of the floor.
+fn feathers(cfg: &Cfg) -> Vec<Manifold> {
+    // from the foot of the slope at y = 9.5, z = 20 to its top at y = 16.4, z = FZ - 2
+    let up = v(0.0, 6.9, FZ - 22.0).unit();
+    let n = v(0.0, up[2], -up[1]);
+    let feather = |k: i32| {
+        let q = f64::from(k);
+        let p = v(2.8 * q, 9.5, 20.0) + up * (6.6 - 0.3 * q * q);
+        leaf(cfg, p, n, up + v(0.22 * q, 0.0, 0.0), 11.5 - q.abs(), 4.4)
+    };
+    (-2..=2).map(feather).collect()
+}
+
+/// The belly, which widens at 45 degrees, with the floor on it.
+fn belly() -> Manifold {
+    union(&[
         hull(&[bx(-9.0, 9.0, -7.0, 9.5, 20.0, 20.1), bx(-16.8, 16.8, -15.2, 16.4, FZ - 2.0, FZ - 1.9)]),
         bx(-16.8, 16.8, -15.9, 16.4, FZ - 2.0, FZ),
-        lean(&hut),
-    ];
-    for k in -2..=2 {
-        let q = f64::from(k);
-        out.push(leaf(cfg, v(2.8 * q, 14.4 - 0.3 * q * q, 26.6), v(0.0, -0.7, 0.7), v(0.22 * q, 0.7, 0.7), 11.5 - q.abs(), 4.4));
-    }
-    union(&out)
+    ])
 }
 
 /// Round window in the frame of a face: [frame, cutter, cross of the glazing bars].
@@ -218,5 +232,19 @@ mod tests {
         let [x, _, _] = top();
         assert!(x + 17.4 + 2.0 < LIM && 17.4 > SIZE[0] / 2.0 + 1.6 && 15.6 > SIZE[1] / 2.0 + 1.6);
         assert!(posts().iter().all(|p| p[0].abs() + 2.2 < LIM && p[1].abs() + 2.2 < LIM));
+    }
+
+    /// The feathers are rooted in the belly, but most of each can be seen; they stay on the plate and over the skulls of the fence.
+    #[test]
+    fn the_feathers_show() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            for (i, f) in feathers(cfg).iter().enumerate() {
+                let sunk = (f ^ &belly()).volume() / f.volume();
+                assert!(sunk > 0.1 && sunk < 0.5, "feather {i}, fdm {fdm}: {sunk}");
+                let b = crate::kits::village::bounds(f);
+                assert!(b[4] < LIM && b[2] > 18.0, "feather {i}, fdm {fdm}: {b:?}");
+            }
+        }
     }
 }
