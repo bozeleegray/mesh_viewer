@@ -448,9 +448,9 @@ fn customer(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Cone(wrist, palm, 0.5, 0.45), 0.15));
     o.extend(open_hand(cfg, palm, fwd, down * -1.0, 1.0, 0.25, 0.5, true));
 
-    // right arm: the carrot against his chest
+    // right arm: the carrot against his chest, its leaves clear of the chain of the steps
     let c = k.p(-1.0, -2.9, 7.0);
-    let axis = k.dir(-0.2, -0.4, 1.0);
+    let axis = k.dir(0.1, -0.4, 1.0);
     let out = k.dir(-1.0, -0.2, 0.0).perp(axis);
     o.push(add(Cone(c - axis * 2.3, c + axis * 1.5, cfg.r_feature(0.32), 0.85), 0.0));
     let leaf = cfg.r_feature(0.36);
@@ -543,7 +543,8 @@ mod tests {
             assert!(touch.volume() > 0.02 && touch.volume() < 4.0, "hoof on palm {}, fdm {fdm}", touch.volume());
             let e = bounds(&touch);
             assert!(e[0] > 1.8 && e[3] < 5.4 && e[2] > 12.0 && e[5] < 15.0, "only there: {e:.2?}, fdm {fdm}");
-            assert!((&goblin ^ &front).volume() < 1e-6, "goblin in the steps, fdm {fdm}");
+            let hit = &goblin ^ &front;
+            assert!(hit.volume() < 1e-6, "goblin in the steps: {:.2?}, fdm {fdm}", bounds(&hit));
             assert!((&goblin ^ &union(&[gear(cfg), tether(cfg)])).volume() < 1e-6, "goblin in wheel or post, fdm {fdm}");
             let e = bounds(&goblin);
             assert!(e[3] < HX - 0.1 && e[2] < ZG - 0.5 && e[2] > 0.6, "goblin {e:.2?}, fdm {fdm}");
