@@ -6,7 +6,11 @@ hip-and-gable roof (curved roof kit, village_hip::hip_roof, #136). A bronze bell
 resting in notches in the ring, with a log striker slung on two ropes. Three pieces: the base (with
 platform and posts), the bell with its crossbeam, and the roof. Detail pass: bell ribs and bosses, striker
 bindings, platform coping, bracket blocks, an offering box, a water basin and a signboard.
-Original design; not a copy of a specific building."""
+Original design; not a copy of a specific building.
+
+Second detail pass (#2819), after the legend of Dojo-ji: Kiyohime, by now a serpent up to the neck, has wound round a post
+and looks for the runaway monk in the offering box. He is in the bell right behind her, and his legs hang out of it; one of
+his clogs has dropped off, and the temple cat, a paw raised, beckons her over."""
 from detailkit import rustmodel
 
 
