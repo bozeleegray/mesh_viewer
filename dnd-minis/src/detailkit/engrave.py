@@ -480,6 +480,7 @@ HP = {
     "barnacle_goose_tree": "Folklore",
     "barbegazi": "Folklore",
     "nisse": "Folklore",
+    "befana": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",

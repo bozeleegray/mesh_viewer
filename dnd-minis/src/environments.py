@@ -237,6 +237,7 @@ ENVIRONMENTS = {
     "barnacle_goose_tree": ("assigned", ["coast", "water"]),
     "barbegazi": ("assigned", ["arctic", "forest", "hills", "mountain"]),
     "nisse": ("assigned", ["arctic", "forest", "grassland", "urban"]),
+    "befana": ("assigned", ["arctic", "urban"]),
     "gulon": ("assigned", ["arctic", "forest", "mountain"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
