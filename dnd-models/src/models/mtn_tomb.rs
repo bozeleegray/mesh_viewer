@@ -14,7 +14,8 @@
 //!
 //! Detail pass (#2787): the ancestor went out for his offerings in nightshirt and nightcap, and the door fell shut. He has
 //! tipped out the basket, stands on it on tiptoe with his candle and stretches for the key, but a jackdaw on the hood of the
-//! right guardian holds it a finger's breadth too high.
+//! right guardian holds it a finger's breadth too high. Its nest is on the hood of the left one: two chicks, and a ring and a
+//! spoon from the tomb. What was in the basket lies on the ground: a loaf and three apples.
 use crate::geom::{rot, v, M3, UP, V3};
 use crate::kits::bones::plain_skull;
 use crate::kits::folk::{two_bone, Local};
@@ -67,7 +68,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let mut parts =
         vec![base, floor, door_frame(cfg), frieze(cfg), guardians(cfg), sun_disc(cfg), path_and_offerings(cfg, &mut rng)];
-    parts.extend([ancestor(cfg), jackdaw(cfg)].map(|o| sculpted(cfg, &o)));
+    parts.extend([ancestor(cfg), jackdaw(cfg), nest(cfg)].map(|o| sculpted(cfg, &o)));
+    parts.extend(spilled(cfg).iter().map(|o| sculpted(cfg, o)));
     Ok(Built { pieces: vec![("tomb", union(&parts)), ("door", door(cfg))], info: Vec::new() })
 }
 
@@ -408,6 +410,67 @@ fn jackdaw(cfg: &Cfg) -> Vec<Op> {
     o
 }
 
+/// The nest on the hood of the left guardian, against the back of the niche.
+fn nest(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-SX, YF + 0.4, ZG + 15.0), M3::ID, 1.0);
+    let twig = cfg.pick(0.32, 0.5);
+    let mut o = vec![
+        add(k.disc([0.0, 0.0, -0.8], [0.0, 0.0, 1.8], 1.3, 2.75, 0.2), 0.0),
+        sub(k.ell([0.0, 0.0, 2.3], [2.1, 2.1, 1.2]), 0.1),
+    ];
+    // twigs laid round it, each slanting a little
+    let n = cfg.choose(9, 6);
+    for (row, (z, r)) in [(0.3, 2.0), (1.0, 2.4), (1.7, 2.65)].into_iter().enumerate() {
+        for i in 0..n {
+            let a = std::f64::consts::TAU * (i as f64 + 0.37 * row as f64) / n as f64;
+            let (s, c) = a.sin_cos();
+            let slant = if (i + row) % 2 == 0 { 0.3 } else { -0.25 };
+            let at = |t: f64| [r * c - t * s, r * s + t * c, z + slant * t];
+            o.push(add(k.cone(at(-1.25), at(1.25), twig, twig), 0.05));
+        }
+    }
+    // two chicks, all beak
+    for (s, turn, tilt) in [(-1.0, -24.0, -42.0), (1.0, 16.0, -30.0)] {
+        o.push(add(k.ell([0.95 * s, 0.2, 1.9], [1.0, 1.1, 1.0]), 0.1));
+        let h = Local::new(k.p(0.95 * s, -0.2, 3.1), rot(0.0, 0.0, turn) * rot(tilt, 0.0, 0.0), 1.0);
+        o.push(add(h.sphere([0.0, 0.0, 0.0], 0.9), 0.15));
+        for (z, y) in [(0.75, -1.9), (-0.75, -1.75)] {
+            o.push(add(h.cone([0.0, -0.45, 0.3 * z], [0.0, y, z], 0.5, cfg.r_feature(0.32)), 0.05));
+        }
+        for e in [-1.0, 1.0] {
+            o.push(add(h.sphere([0.68 * e, -0.35, 0.5], cfg.pick(0.3, 0.36)), 0.02));
+        }
+    }
+    // from the tomb: a ring on a twig, a spoon in the wickerwork
+    o.push(add(Ring(k.p(1.2, -2.5, 0.8), v(0.35, 1.0, 0.0).unit(), cfg.pick(0.7, 0.9), cfg.pick(0.32, 0.5)), 0.03));
+    o.push(add(k.cone([-1.0, -1.7, 1.4], [-2.0, -3.6, 2.4], cfg.r_haft(0.4), cfg.r_haft(0.4)), 0.05));
+    o.push(add(k.ell_r([-2.25, -4.1, 2.65], [0.62, 0.95, 0.42], rot(-25.0, 0.0, -28.0)), 0.08));
+    o
+}
+
+/// The offerings that were in the basket, each half sunk into the gravel: three apples and a loaf.
+fn spilled(cfg: &Cfg) -> Vec<Vec<Op>> {
+    let mut all: Vec<Vec<Op>> = [(15.4, -9.4, 20.0), (17.9, -7.6, -35.0), (12.6, -11.6, 100.0)]
+        .into_iter()
+        .map(|(x, y, turn)| {
+            let k = Local::new(v(x, y, ZG), rot(18.0, 0.0, turn), 1.0);
+            vec![
+                add(k.ell([0.0, 0.0, 0.0], [1.1, 1.1, 1.0]), 0.0),
+                sub(k.sphere([0.0, 0.0, 1.35], 0.5), 0.25),
+                add(k.cone([0.0, 0.0, 0.6], [0.15, 0.1, 1.5], cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.05),
+            ]
+        })
+        .collect();
+    let k = Local::new(v(18.2, -12.4, ZG), rot(0.0, 0.0, 28.0), 1.0);
+    let mut loaf = vec![add(k.ell([0.0, 0.0, 0.1], [2.5, 1.35, 1.2]), 0.0)];
+    for x in [-1.2, 0.0, 1.2] {
+        let z = 1.3 - 0.13 * x * x;
+        loaf.push(sub(k.cone([x - 0.35, -0.75, z - 0.15], [x + 0.35, 0.75, z - 0.15], 0.22, 0.22), 0.08));
+    }
+    all.push(loaf);
+    all
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -441,6 +504,28 @@ mod tests {
             assert!(b[0] > SX - NW && b[3] < SX + NW && b[4] < YF + 4.0, "niche {b:?}, fdm {fdm}");
             // the hand reaches the height of the key, all but
             assert!(b[5] > 22.0 && bounds(&man)[5] > 17.5, "fdm {fdm}");
+        }
+    }
+
+    /// The nest is one body with all that is in it and sits on the guardian, within the niche at the sides; each of the
+    /// offerings is one body in the ground, clear of the basket and of the way of the door.
+    #[test]
+    fn the_nest_holds_and_the_offerings_lie() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let nest = sculpted(cfg, &nest(cfg));
+            assert_eq!(bodies(&nest), 1, "nest, fdm {fdm}");
+            assert!((&nest ^ &statue(cfg, -SX, YF + 3.0, ZG)).volume() > 0.5, "hood, fdm {fdm}");
+            let b = bounds(&nest);
+            assert!(b[0] > -SX - NW && b[3] < -SX + NW && b[4] < YF + 4.0, "niche {b:?}, fdm {fdm}");
+            let man = sculpted(cfg, &ancestor(cfg));
+            for (i, o) in spilled(cfg).iter().enumerate() {
+                let m = sculpted(cfg, o);
+                assert_eq!([bodies(&m), bodies(&(&m + &ground()))], [1, 1], "offering {i}, fdm {fdm}");
+                let b = bounds(&m);
+                assert!(b[0] > 8.0 && b[1] > -G + 0.6 && b[3] < G - 0.6 && b[2] > 0.8, "offering {i} {b:?}, fdm {fdm}");
+                assert!((&m ^ &man).is_empty(), "offering {i} at the basket, fdm {fdm}");
+            }
         }
     }
 }
