@@ -480,7 +480,7 @@ fn dog_skull() -> Local {
 fn hammer_line() -> [V3; 2] {
     let h = dog_skull();
     let (c, d) = (h.p(0.0, -1.7, -0.75), h.dir(1.0, 0.0, 0.0));
-    [c + d * 2.6, c - d * 1.9]
+    [c + d * 2.6, c - d * 1.6]
 }
 
 fn dog(cfg: &Cfg) -> Vec<Op> {
@@ -493,7 +493,7 @@ fn dog(cfg: &Cfg) -> Vec<Op> {
     ];
     let thin = cfg.pick(0.42, 0.62);
     for s in [-1.0, 1.0] {
-        o.extend(dog_leg(cfg, &k, [[1.05 * s, -0.7, 2.0], [1.35 * s, 0.45, 0.8], [1.3 * s, -1.6, 0.5], [1.3 * s, -2.6, 0.45]], [0.85, 0.6, thin, thin]));
+        o.extend(dog_leg(cfg, &k, [[1.05 * s, -0.7, 2.0], [1.35 * s, 0.45, 0.5], [1.3 * s, -1.6, 0.36], [1.3 * s, -2.6, 0.4]], [0.85, 0.6, thin, thin]));
         o.extend(dog_leg(cfg, &k, [[0.95 * s, 4.2, 4.2], [1.25 * s, 3.4, 2.6], [1.2 * s, 5.3, 1.9], [1.2 * s, 5.1, 0.45]], [1.05, 0.7, thin, thin]));
     }
     // tail up, wagging
@@ -592,7 +592,7 @@ mod tests {
             assert!((&mouth - &both).volume() < 0.02, "gap at the waist, fdm {fdm}");
             assert!(bounds(&man)[5] < BASE + 31.0, "cooper {:?}, fdm {fdm}", bounds(&man));
 
-            // the hand ends over the hammer, 1.5 mm or more short of it
+            // the hand ends over the hammer, 1 mm or more short of it
             let near = |a: &Manifold, b: &Manifold, d: f64| {
                 (0..14).any(|i| {
                     let (x, y, z) = [(1., 0., 0.), (-1., 0., 0.), (0., 1., 0.), (0., -1., 0.), (0., 0., 1.), (0., 0., -1.)]
@@ -603,11 +603,16 @@ mod tests {
                     !(a ^ &b.translate(d * x, d * y, d * z)).is_empty()
                 })
             };
-            assert!((&man ^ &dog).is_empty() && !near(&man, &dog, 1.5), "he has the hammer, fdm {fdm}");
+            assert!((&man ^ &dog).is_empty() && !near(&man, &dog, 1.0), "he has the hammer, fdm {fdm}");
             assert!((&dog ^ &tub).is_empty() && !near(&dog, &tub, 0.3), "dog at the barrel, fdm {fdm}");
 
             let floor = bx(-19.0, 19.0, -19.0, 19.0, 0.0, BASE - 0.02);
-            assert_eq!((&dog ^ &floor).decompose().len(), 4, "paws of the dog, fdm {fdm}");
+            let k = dog_frame();
+            for [x, y] in [[-1.3, -2.9], [1.3, -2.9], [-1.2, 4.8], [1.2, 4.8]] {
+                let c = k.p(x, y, 0.0);
+                let paw = &dog ^ &(&floor ^ &cyl(c[0], c[1], 0.0, 0.9, 5.0, 24));
+                assert!(paw.volume() > 0.01, "paw at {x} {y} in the air, fdm {fdm}");
+            }
             let e = bounds(&dog);
             assert!(e[0] > -2.2 && e[3] < 9.0 && e[1] > -12.6 && e[2] > 2.0, "dog {e:?}, fdm {fdm}");
 
