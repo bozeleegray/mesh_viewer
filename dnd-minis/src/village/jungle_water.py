@@ -6,7 +6,8 @@ from detailkit import rustmodel
 
 
 def sacred_pool():
-    """Sacred Sinkhole (#133), 3x3, one piece."""
+    """Sacred Sinkhole (#133), 3x3, one piece. The god of the pool has come up: a giant axolotl with an offering bowl for a
+    hat, that holds out its hand for more. The priest on the landing holds up one very small fish; two young ones look on."""
     return rustmodel.pieces("jungle_sacred_pool")
 
 
