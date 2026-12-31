@@ -188,6 +188,7 @@ fn head(o: &mut Vec<Op>, at: &Local, cfg: &Cfg) {
     let end = cfg.pick(0.22, 0.42);
     o.push(add(l.ell([0.0, 0.1, 0.2], [3.0, 2.7, 2.9]), 0.5));
     o.push(add(l.ell([0.0, -0.7, -1.6], [2.5, 2.1, 1.7]), 0.5));
+    o.push(add(l.ell([0.0, -1.5, 1.9], [2.4, 1.0, 0.85]), 0.3)); // ridge that carries the brows
     for s in [-1.0, 1.0] {
         o.push(add(l.ell([1.8 * s, -1.7, -0.35], [0.9, 0.8, 0.75]), 0.25));
         o.extend(eye(cfg, &l, [1.2 * s, -2.0, 1.15], 0.98, [0.62, -0.76, 0.18], [0.4, 0.45]));
@@ -196,7 +197,7 @@ fn head(o: &mut Vec<Op>, at: &Local, cfg: &Cfg) {
         o.push(sub(l.cone([2.95 * s, -0.5, 0.25], [3.7 * s, 0.05, 1.0], 0.45, 0.25), 0.1));
         // brows that curl up at their ends
         let b = cfg.pick(0.45, 0.52);
-        o.push(add(l.vine(&[[0.35 * s, -2.75, 2.05], [1.3 * s, -2.55, 2.6], [2.4 * s, -1.75, 2.4], [2.95 * s, -1.6, 3.1]], &[b, 1.3 * b, 1.1 * b, end]), 0.12));
+        o.push(add(l.vine(&[[0.35 * s, -2.5, 1.95], [1.3 * s, -2.3, 2.5], [2.4 * s, -1.5, 2.3], [2.95 * s, -1.4, 3.0]], &[b, 1.3 * b, 1.1 * b, end]), 0.12));
         // nostrils
         o.push(add(l.sphere([0.72 * s, -2.95, -0.15], 0.5), 0.15));
     }
