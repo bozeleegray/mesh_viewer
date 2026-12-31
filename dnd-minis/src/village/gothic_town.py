@@ -4,6 +4,8 @@ kits::gothic_props (dnd-models).
 `gothic_gallows_square` - 2x2 squares, one print:
     square - wet cobbles; boarded scaffold 14 mm high with a trapdoor under the noose, lever, seven steps and handrails; iron
              cage on a gibbet, pillory, post with proclamations, coffin, rain butt, basket of apples, two ravens.
+             Detail pass (#2802): the hangman is locked in his own pillory; the goblin he meant to put there stands before
+             him on a crate in his hood, holds the key out of reach and eats an apple. A note is pinned to his back.
 `gothic_tavern` - 3x2 squares, three prints:
     ground - taproom: L-shaped bar with casks, hearth, three tables, stair. The front door is shut and barred, with claw marks
              outside; the yard door at the right is open, 11 x 30 mm. Garlic at the windows, raven sign, lantern.

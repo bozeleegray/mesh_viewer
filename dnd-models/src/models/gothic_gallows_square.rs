@@ -3,18 +3,27 @@
 //!
 //! The scaffold is solid on both sides of an open bay under the trapdoor. A 25 mm base stands on the deck beside the post.
 //!
+//! Detail pass (#2802): the hangman has shown his prisoner how the pillory works and is now locked in it himself. The goblin
+//! stands before him on a crate in the hangman's hood, the iron ball still on its ankle, holds the key just out of his reach
+//! and eats one of the apples meant for throwing. It has pinned a note to his back.
+//!
 //! Units mm, Z up, front = -Y. One print.
-use crate::geom::{V3, v};
+use crate::geom::{M3, UP, V3, basis, rot, v};
 use crate::kits::capital::relief;
+use crate::kits::folk::{Gown, Local, Mouth, face, grip, hoop, mouse, shoe, two_bone};
+use crate::kits::goblin::{self, Mood};
 use crate::kits::gothic::{Coffin, ZG, coffin, stair, wet_plate};
 use crate::kits::gothic_props::{cage, cage_top, hanging_chain, noose, notice_post, pillory, raven};
 use crate::kits::mountain::face_xf;
+use crate::kits::person::open_hand;
 use crate::kits::ruin_props::{barrel, plan};
+use crate::kits::swamp::crate_box;
 use crate::kits::underdark::filled;
-use crate::kits::village::{G, arange, bx, cone, cyl, cyl_x, diff, hull, prism, rod, sphere, union};
+use crate::kits::village::{G, arange, bx, cone, cyl, cyl_x, diff, hull, prism, rod, solid, sphere, union};
 use crate::kits::village_props::rope_coil;
 use crate::kits::village_walls::{brace, planks};
 use crate::rng::Rng;
+use crate::sdf::{Cone, Field, Func, Op, Prim, Sphere, add, smax, sub};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// Scaffold [x0, x1, y0, y1] and the top of its deck.
@@ -34,6 +43,15 @@ const SX: f64 = 18.8;
 const GIBBET: [f64; 3] = [20.6, 7.2, -4.2];
 /// Cage: radius, height of its bars.
 const CAGE: [f64; 2] = [4.2, 12.0];
+/// Pillory: middle of its foot; top of its step and middle of the holes in its board.
+const PILLORY: [f64; 3] = [8.2, -14.2, ZG - 0.3];
+const STEP: f64 = PILLORY[2] + 2.2;
+const HOLES: f64 = PILLORY[2] + 21.0;
+/// Crate that the goblin stands on: middle and size.
+const CRATE: [f64; 2] = [-2.6, -19.9];
+const CRATE_S: f64 = 5.4;
+/// Tail of the mouse on the step.
+const MOUSE_TAIL: [[f64; 3]; 3] = [[0.0, 0.7, 0.1], [0.5, 1.3, 0.05], [1.2, 1.4, 0.05]];
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(150);
@@ -44,7 +62,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         scaffold(cfg),
         gallows(cfg),
         gibbet(cfg),
-        pillory(cfg).translate(8.2, -14.2, ZG - 0.3),
+        pillory(cfg).translate(PILLORY[0], PILLORY[1], PILLORY[2]),
         notice_post(cfg, rng).rotate(0.0, 0.0, 8.0).translate(-15.6, -13.6, ZG),
         raven(cfg).rotate(0.0, 0.0, -28.0).translate(-15.6, -13.6, ZG + 30.7),
         // the next guest's coffin waits behind the gibbet
@@ -53,6 +71,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         barrel(cfg, 7.8, 9.8, ZG - 0.2, 2.5, 7.0, false),
         rope_coil(cfg, 9.4, 4.0, ZG - 0.1, 2.2, 2),
         apples(cfg, v(-2.4, -10.4, ZG)),
+        // these draw no random numbers, so everything else stays as it was
+        crate_box(cfg, CRATE[0], CRATE[1], ZG - 0.1, CRATE_S, 0.0),
+        sculpted(cfg, &hangman(cfg)),
+        sculpted(cfg, &prisoner(cfg)),
+        sculpted(cfg, &mouse(cfg, &Local::new(v(11.2, -17.2, STEP - 0.05), rot(0.0, 0.0, -35.0), 1.25), &MOUSE_TAIL)),
     ];
     for [x, y] in [[4.6, -21.4], [11.0, -22.0]] {
         parts.push(sphere(cfg.pick(0.8, 1.0), 12).translate(x, y, ZG + 0.4));
@@ -219,4 +242,251 @@ fn apples(cfg: &Cfg, p: V3) -> Manifold {
     // a board to stand on beside it
     parts.push(plan(&[[-4.6, -2.0], [-3.0, -2.4], [-2.8, 2.2], [-4.4, 2.4]], -0.3, 0.9));
     union(&parts).translate(p[0], p[1], p[2])
+}
+
+// ---------------------------------------------------------------- the hangman, the prisoner and the key
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The hangman's head, before the board and turned to the goblin.
+fn hangman_head() -> Local {
+    Local::new(v(PILLORY[0], -17.3, HOLES + 0.6), rot(0.0, 0.0, -22.0), 1.1)
+}
+
+/// He stands behind the pillory, one foot braced on its step. Neck and wrists fill the holes of the board.
+fn hangman(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(PILLORY[0], 0.0, 0.0), M3::ID, 1.0);
+    let thin = cfg.pick(0.38, 0.5);
+    // the trunk leans forward: along it, and out of the back
+    let (up, back) = (v(0.0, -0.347, 0.938), v(0.0, 0.938, 0.347));
+    let mut o = vec![
+        add(k.ell([0.0, -5.9, 14.0], [2.9, 2.4, 2.4]), 0.0),
+        add(k.cone([0.0, -5.9, 14.5], [0.0, -7.6, 18.6], 2.5, 2.9), 0.5),
+        add(k.ell([0.0, -7.9, 18.9], [3.6, 2.4, 2.6]), 0.6),
+        add(k.cone([0.0, -8.9, 20.0], [0.0, -11.6, 21.7], 2.3, 2.0), 0.6),
+        add(k.cone([0.0, -11.4, 21.8], [0.0, -15.6, HOLES + 0.2], 2.05, 2.05), 0.3),
+        // collar of the jerkin, belt
+        add(hoop(k.p(0.0, -10.6, 21.1), v(0.0, -0.85, 0.53), 2.1, thin), 0.12),
+        add(hoop(k.p(0.0, -6.15, 15.2), up, 2.62, cfg.pick(0.45, 0.55)), 0.06),
+    ];
+    // left foot on the ground, right foot against the pillory
+    for (s, ankle) in [(1.0, k.p(2.1, -6.6, ZG + 1.0)), (-1.0, k.p(-2.0, -10.0, STEP + 1.06))] {
+        let hip = k.p(1.5 * s, -5.9, 13.6);
+        let (knee, ankle) = two_bone(hip, ankle, 5.7, 5.5, v(0.12 * s, -1.0, 0.0));
+        o.push(add(Cone(hip, knee, 1.75, 1.4), 0.25));
+        o.push(add(Cone(knee, ankle, 1.35, 1.05), 0.2));
+        o.push(add(hoop(ankle.lerp(knee, 0.3), knee - ankle, 1.15, thin), 0.1)); // top of the boot
+        o.extend(shoe(ankle, v(0.15 * s, -1.0, 0.0), 0.95));
+    }
+    for s in [-1.0, 1.0] {
+        // bare forearm out of a rolled sleeve, level through the board
+        let (sh, elbow, wrist) = (k.p(3.3 * s, -7.3, 18.9), k.p(4.3 * s, -9.9, 22.0), k.p(3.7 * s, -15.7, HOLES + 0.2));
+        o.push(add(Cone(sh, sh.lerp(elbow, 0.75), 1.7, 1.45), 0.4));
+        o.push(add(hoop(sh.lerp(elbow, 0.78), elbow - sh, 1.25, cfg.pick(0.42, 0.5)), 0.1));
+        o.push(add(Cone(sh, elbow, 1.3, 1.15), 0.1));
+        o.push(add(Cone(elbow, wrist, 1.2, 1.0), 0.15));
+        // his right hand reaches for the key, the left one has given up
+        let (palm, fingers, inside, curl) = if s < 0.0 {
+            (v(4.5, -16.65, HOLES + 0.3), v(-0.3, -1.0, 0.0), v(1.0, 0.0, 0.0), 0.2)
+        } else {
+            (v(11.75, -16.5, HOLES - 0.95), v(0.0, -0.35, -1.0), v(0.0, 1.0, 0.0), 0.3)
+        };
+        o.push(add(Cone(wrist, palm, 0.85, 0.6), 0.2));
+        o.extend(open_hand(cfg, palm, fingers, inside, 1.0, curl, 0.45, s > 0.0));
+    }
+    // the note on his back
+    let note = Local::new(k.p(0.0, -7.2, 17.5) + back * 2.75, M3([v(1.0, 0.0, 0.0), back, up]), 1.0);
+    let t = cfg.pick(0.35, 0.5);
+    o.push(add(note.cuboid([0.0, 0.0, 0.0], [1.3, t, 1.7], 0.08), 0.03));
+    o.push(add(note.sphere([0.0, t, 1.2], cfg.pick(0.36, 0.5)), 0.03));
+    if !cfg.fdm {
+        for (z, w) in [(0.45, 0.9), (-0.2, 0.9), (-0.85, 0.4)] {
+            o.push(sub(note.cone([-0.9, t + 0.04, z], [w, t + 0.04, z], 0.15, 0.15), 0.03));
+        }
+    }
+
+    // bald head: clenched teeth, big mustache, brows drawn together
+    let h = hangman_head();
+    o.extend(face(cfg, &h, Mouth::Grit, (-0.15, -0.03), (0.6, 0.5), 0.0));
+    for s in [-1.0, 1.0] {
+        let hair = cfg.pick(0.34, 0.46);
+        o.push(add(h.tube(&[[0.12 * s, -2.3, -0.92], [0.9 * s, -2.12, -1.0], [1.45 * s, -1.75, -1.6], [1.6 * s, -1.6, -2.3]], &[hair, hair + 0.08, hair, hair - 0.04]), 0.08));
+        o.push(add(h.tube(&[[0.28 * s, -2.15, 0.5], [0.8 * s, -2.12, 0.74], [1.35 * s, -1.75, 0.88]], &[cfg.pick(0.32, 0.46)]), 0.08));
+    }
+    // one apple has hit already
+    o.push(add(h.ell([0.4, -0.4, 2.3], [1.05, 0.95, 0.5]), 0.1));
+    o.push(add(h.cone([0.5, -0.2, 2.5], [0.85, 0.0, 3.3], cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.06));
+    for (x, z) in [(0.0, 1.5), (0.95, 1.2)] {
+        o.push(add(h.tube(&[[0.4, -1.0, 2.2], [0.6 * x + 0.1, -1.6, 1.8], [x, -1.85, z]], &[0.4, 0.34, cfg.pick(0.36, 0.46)]), 0.1));
+    }
+    o
+}
+
+/// The goblin on its crate, soles at the origin; it looks at the hangman.
+fn prisoner_place() -> Local {
+    Local::new(v(CRATE[0], CRATE[1], ZG - 0.1 + 0.85 * CRATE_S - 0.1), rot(0.0, 0.0, 106.0), 1.0)
+}
+
+/// The key, upright in the goblin's right hand: the hand at the origin, the bit at the top toward +y of the frame.
+fn key_place() -> Local {
+    Local::new(v(1.8, -21.4, 20.3), basis(v(0.15, 0.25, 0.95), v(0.3, -1.0, 0.0)), 1.0)
+}
+
+fn prisoner(cfg: &Cfg) -> Vec<Op> {
+    let k = prisoner_place();
+    let deep = cfg.pick(0.12, 0.0);
+    let shirt = Gown {
+        rows: vec![
+            [2.5, 2.1, 1.85, 0.0, 0.1],
+            [4.4, 1.8, 1.65, 0.0, 0.05],
+            [6.2, 1.7, 1.6, 0.0, -0.05],
+            [8.0, 1.8, 1.35, 0.0, 0.0],
+            [9.2, 1.05, 0.9, 0.0, -0.05],
+        ],
+        folds: move |a: f64, z: f64| deep * (7.0 * a).cos() * ((4.6 - z) / 2.0).clamp(0.0, 1.0),
+        frame: k,
+    };
+    // the stripes of a convict
+    let stripes = cfg.choose(vec![3.3, 4.5, 5.7, 6.9], vec![3.5, 5.2, 6.9]).into_iter().map(|z| add(shirt.band(0.0, 360.0, z, 0.0, cfg.pick(0.26, 0.38)), 0.05)).collect::<Vec<_>>();
+    let mut o = vec![add(shirt, 0.0)];
+    o.extend(stripes);
+    o.push(add(k.cone([0.0, 0.0, 8.6], [0.0, -0.25, 10.4], 0.9, 0.85), 0.2));
+    let toe = cfg.r_feature(0.38);
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.85 * s, 0.05, 3.2], [1.0 * s, 0.1, 0.7], 0.78, 0.62), 0.12));
+        o.push(add(k.ell([1.05 * s, -0.55, 0.3], [0.8, 1.45, 0.9]), 0.2));
+        for d in cfg.choose(vec![-0.5, 0.0, 0.5], vec![-0.42, 0.42]) {
+            o.push(add(k.cone([1.05 * s + d, -1.5, 0.25], [1.1 * s + 1.35 * d, -2.5, 0.2], 0.48, toe), 0.08));
+        }
+    }
+    o.extend(ball_and_chain(cfg, k.p(-1.0, 0.1, 1.25)));
+
+    // right arm: the key
+    let key = key_place();
+    let axis = key.dir(0.0, 0.0, 1.0);
+    let r = cfg.pick(0.42, 0.55);
+    o.push(add(key.cone([0.0, 0.0, -1.9], [0.0, 0.0, 3.5], r, r), 0.0));
+    o.push(add(hoop(key.p(0.0, 0.0, -2.8), key.dir(1.0, 0.0, 0.0), 1.05, cfg.pick(0.38, 0.5)), 0.05));
+    o.push(add(hoop(key.p(0.0, 0.0, 1.75), axis, r, cfg.pick(0.3, 0.4)), 0.04));
+    o.push(add(key.cuboid([0.0, 0.95, 2.75], [cfg.pick(0.38, 0.5), 0.95, 0.75], 0.08), 0.04));
+    o.push(sub(key.cuboid([0.0, 1.7, 2.75], [1.0, 0.45, cfg.pick(0.2, 0.28)], 0.02), 0.02));
+    let out = v(-1.0, -0.2, 0.0).perp(axis);
+    o.extend(grip(cfg, key.c, axis, out, r - 0.04, 0.95, 1.0));
+    let hand = key.c + out * 1.1;
+    let shoulder = k.p(-1.6, 0.0, 8.4);
+    let (elbow, wrist) = two_bone(shoulder, hand, 3.7, 3.5, v(0.3, -1.0, -0.2));
+    o.extend([add(Sphere(shoulder, 0.95), 0.25), add(Cone(shoulder, elbow, 0.92, 0.85), 0.2), add(Cone(elbow, wrist, 0.62, 0.52), 0.1)]);
+    o.push(add(Cone(wrist, key.c + out * 0.8, 0.52, 0.5), 0.15));
+
+    // left arm: an apple with a bite out of it, before its mouth
+    let palm = k.dir(0.0, -0.2, 1.0);
+    let apple = k.p(1.3, -3.4, 8.9);
+    let c = apple - palm * 1.2;
+    let fwd = k.dir(-0.5, -1.0, 0.1).perp(palm).unit();
+    o.push(add(Sphere(apple, 1.05), 0.0));
+    o.push(sub(Sphere(apple + k.dir(-0.5, 0.45, 0.75) * 1.1, 0.55), 0.04));
+    let stem = cfg.r_feature(0.3);
+    o.push(add(Cone(apple + k.dir(0.3, -0.4, 1.0) * 0.8, apple + k.dir(0.4, -0.5, 1.0) * 1.6, stem, stem), 0.04));
+    o.extend(open_hand(cfg, c, fwd, palm, 0.95, 0.5, 0.5, true));
+    let shoulder = k.p(1.6, 0.0, 8.4);
+    let (elbow, wrist) = two_bone(shoulder, c - fwd * 0.95, 3.2, 3.0, k.dir(1.0, 0.3, -1.0));
+    o.extend([add(Sphere(shoulder, 0.95), 0.25), add(Cone(shoulder, elbow, 0.92, 0.85), 0.2), add(Cone(elbow, wrist, 0.62, 0.52), 0.1)]);
+    o.push(add(Cone(wrist, c, 0.52, 0.45), 0.15));
+
+    let head = Local::new(k.p(0.0, -0.3, 11.5), k.r * rot(-8.0, 0.0, 0.0), 0.95);
+    o.extend(goblin::head(cfg, &head, Mood::Grin, [4.3, 1.2, 0.2]));
+    o.extend(hood(cfg, &head));
+    o
+}
+
+/// The hangman's hood, far too large for a goblin: over its eyes, with the ears through the cloth and nose and grin below.
+fn hood(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    let l = *h;
+    let bag = crate::union![0.8;
+        l.ell([0.0, 0.25, 0.5], [2.5, 2.5, 2.35]),
+        l.ell([0.0, 0.9, -1.7], [2.05, 1.8, 1.5]),
+        l.vine(&[[0.0, 0.6, 2.0], [-0.4, 1.6, 3.4], [-0.9, 2.9, 3.3], [-1.1, 3.6, 2.4]], &[1.5, 1.05, 0.75, 0.55])
+    ];
+    let (lo, hi) = bag.bbox();
+    // the hem runs from under the eyes down to the nape
+    let (hem, down) = (l.p(0.0, -2.5, -0.3), l.dir(0.0, -0.52, -1.0));
+    let mut o = vec![add(Func(move |p: V3| smax(bag.at(p), (p - hem).dot(down), 0.25), lo, hi), 0.08)];
+    for s in [-1.0, 1.0] {
+        // eye holes, the eyes deep in them
+        o.push(sub(l.ell([0.95 * s, -2.3, 0.6], [0.72, 0.75, 0.62]), 0.08));
+        o.push(add(l.sphere([0.92 * s, -1.55, 0.55], 0.66), 0.03));
+        o.push(sub(l.sphere([0.9 * s, -2.22, 0.55], cfg.pick(0.24, 0.3)), 0.03));
+        if !cfg.fdm {
+            // creases from the crown
+            o.push(sub(l.vine(&[[0.7 * s, -0.6, 2.75], [1.5 * s, -1.0, 2.05], [2.2 * s, -1.05, 1.0]], &[0.08, 0.16, 0.08]), 0.1));
+        }
+    }
+    o
+}
+
+/// Shackle on the ankle at a, a chain over the edge of the crate and the iron ball in the puddle.
+fn ball_and_chain(cfg: &Cfg, a: V3) -> Vec<Op> {
+    let top = ZG - 0.1 + 0.85 * CRATE_S;
+    let ball = v(CRATE[0] - 5.5, CRATE[1] - 0.1, ZG + 1.05);
+    let (r, t) = cfg.choose((0.5, 0.34), (0.62, 0.48));
+    let mut o = vec![add(hoop(a, UP, 0.8, cfg.pick(0.38, 0.5)), 0.05), add(Sphere(ball, 1.7), 0.05)];
+    let way = [a + v(-0.9, 0.0, -0.1), v(CRATE[0] - 3.2, a[1] + 0.2, top + 0.5), v(CRATE[0] - 4.6, a[1] + 0.5, top - 0.5), ball + UP * 1.6];
+    let mut turn = false;
+    for w in way.windows(2) {
+        let (d, n) = (w[1] - w[0], ((w[1] - w[0]).len() / (1.7 * r)).ceil());
+        let side = d.cross(UP).unit();
+        for i in 0..n as usize {
+            o.push(add(hoop(w[0] + d * (i as f64 / n), if turn { side } else { side.cross(d) }, r, t), 0.03));
+            turn = !turn;
+        }
+    }
+    o.push(add(hoop(ball + UP * 1.7, v(0.0, 1.0, 0.0), r, t), 0.05));
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn whole(name: &str, m: &Manifold, fdm: bool) {
+        let bodies: Vec<_> = m.decompose().iter().filter(|b| b.volume() > 0.01).map(bounds).collect();
+        assert_eq!(bodies.len(), 1, "{name}, fdm {fdm}: {bodies:.1?}");
+    }
+
+    /// Only neck and wrists of the hangman are in the board, his feet stand on the ground and the step, and the key is near
+    /// his fingers but not in them.
+    #[test]
+    fn the_hangman_is_locked_in() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (man, goblin) = (sculpted(cfg, &hangman(cfg)), sculpted(cfg, &prisoner(cfg)));
+            whole("hangman", &man, fdm);
+            whole("goblin", &goblin, fdm);
+
+            let frame = pillory(cfg).translate(PILLORY[0], PILLORY[1], PILLORY[2]);
+            let held = &(&man ^ &frame) ^ &bx(-G, G, -G, G, STEP + 1.0, 60.0);
+            let e = bounds(&held);
+            assert!(held.volume() > 0.2, "not held, fdm {fdm}");
+            assert!(e[0] > 2.9 && e[3] < 13.5 && e[2] > HOLES - 3.0 && e[5] < HOLES + 2.8, "in the board {e:.2?}, fdm {fdm}");
+            assert!((&(&man ^ &frame) ^ &bx(-G, G, -G, G, 0.0, STEP + 0.5)).volume() > 0.1, "no foot on the step, fdm {fdm}");
+            let e = bounds(&man);
+            assert!(e[2] > 1.4 && e[2] < ZG - 0.05 && e[1] > -G, "hangman {e:.2?}, fdm {fdm}");
+            let hit = &man ^ &scaffold(cfg);
+            assert!(hit.volume() < 1e-6, "in the scaffold {:.2?}, fdm {fdm}", bounds(&hit));
+
+            // a gap that prints, also where the goblin leans in
+            for d in [0.0, 0.8] {
+                let hit = &man ^ &goblin.translate(d, d, 0.0);
+                assert!(hit.volume() < 1e-6, "{d} mm nearer they touch: {:.2?}, fdm {fdm}", bounds(&hit));
+            }
+            assert!((&goblin ^ &frame).volume() < 1e-6, "goblin in the pillory, fdm {fdm}");
+            let stand = crate_box(cfg, CRATE[0], CRATE[1], ZG - 0.1, CRATE_S, 0.0);
+            assert!((&goblin ^ &stand).volume() > 0.1, "goblin floats, fdm {fdm}");
+            let e = bounds(&goblin);
+            assert!(e[1] > 0.3 - G && e[2] > 1.0 && e[2] < ZG - 0.4, "goblin {e:.2?}, fdm {fdm}");
+        }
+    }
 }
