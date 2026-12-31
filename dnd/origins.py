@@ -137,6 +137,8 @@ ORIGINS = {
     # Italy
     "Befana": ("italian", "befana"),                     # read online on 2026-12-31
     "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
+    # Spain
+    "Tió de Nadal": ("catalan", "tio_de_nadal"),         # read about on 2026-12-31
     # Korea
     "Dokkaebi": ("korean", "dokkaebi"),                  # the goblin that grows out of old brooms and household things
     # Elsewhere
