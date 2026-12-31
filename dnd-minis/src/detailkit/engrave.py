@@ -351,6 +351,7 @@ HP = {
     "death_knight": "Undead knight",
     "headless_horseman": "Folklore",
     "krampus": "Folklore",
+    "bogeyman": "Folklore",
     "kasha": "Folklore",
     "bone_golem": "Construct",
     "goblin_shaman": "Goblin caster",

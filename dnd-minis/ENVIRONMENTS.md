@@ -1882,6 +1882,7 @@ Figures tagged `any` are listed once, at the end.
 | Abhartach | `abhartach` | monster | M | repo |
 | Baba Yaga | `baba_yaga` | monster | M | repo |
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
+| Bogeyman | `bogeyman` | monster | L | assigned |
 | Crawling Claw | `crawling_claw` | monster | S | assigned |
 | Darkmantle | `darkmantle` | monster | S | srd |
 | Death Cultist | `death_cultist` | monster | M | assigned |
@@ -2371,6 +2372,7 @@ Figures tagged `any` are listed once, at the end.
 | Beholder Zombie | `beholder_zombie` | monster | L | repo |
 | Blemmyes | `blemmyes` | monster | M | assigned |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
+| Bogeyman | `bogeyman` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |

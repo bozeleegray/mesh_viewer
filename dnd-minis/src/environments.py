@@ -914,6 +914,7 @@ ENVIRONMENTS = {
     "konaki_jiji": ("repo", ["mountain"]),
     "kosode_no_te": ("repo", ["urban"]),
     "krampus": ("repo", ["arctic", "mountain", "urban"]),
+    "bogeyman": ("assigned", ["shadowfell", "urban"]),
     "kubikajiri": ("repo", ["tomb"]),
     "kuchisake_onna": ("repo", ["urban"]),
     "kudan": ("repo", ["grassland", "urban"]),
