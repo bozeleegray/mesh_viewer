@@ -686,7 +686,7 @@ fn billy(cfg: &Cfg, k: &Local, old: bool) -> Vec<Op> {
     for s in [-1.0, 1.0] {
         o.push(add(h.sphere([0.92 * s, -0.6, 0.2], cfg.pick(0.38, 0.46)), 0.05));
         // ear, laid back along the neck
-        o.push(add(h.cone([0.95 * s, 0.6, 0.0], [1.6 * s, 1.9, 0.2], 0.45, thin), 0.1));
+        o.push(add(h.cone([0.95 * s, 0.6, 0.0], [1.35 * s, 1.9, 0.2], 0.45, thin), 0.1));
         if !cfg.fdm {
             // the slit of the pupil, nostril, lips
             o.push(sub(h.cone([1.29 * s, -0.78, 0.22], [1.29 * s, -0.42, 0.22], 0.1, 0.1), 0.02));
@@ -694,7 +694,7 @@ fn billy(cfg: &Cfg, k: &Local, old: bool) -> Vec<Op> {
             o.push(sub(h.cone([0.0, -3.2, -0.65], [0.72 * s, -2.3, -0.7], 0.11, 0.1), 0.02));
         }
         // horn: up from the brow and back over the neck
-        let arc = [[0.6, -8.0, 5.3], [0.85, -8.6, 7.2], [1.15, -8.0, 9.2], [1.4, -6.4, 10.5], [1.5, -4.6, 10.8]];
+        let arc = [[0.6, -8.0, 5.3], [0.85, -8.6, 7.2], [1.15, -8.0, 9.2], [1.3, -6.4, 10.5], [1.35, -4.6, 10.8]];
         let keep = if old && s > 0.0 { 2 } else { 5 };
         let path = arc[..keep].iter().map(|p| [p[0] * s, p[1], p[2]]).collect::<Vec<_>>();
         let rs = [0.62, 0.58, 0.52, 0.46, 0.36].map(|r| cfg.r_feature(r) / k.s);
