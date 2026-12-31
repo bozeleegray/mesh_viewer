@@ -11,12 +11,18 @@
 //! ```
 //!
 //! Frame: front = -Y, x across the facade, z up. The dressed facade stands at y = 2.
-use crate::geom::{rot, v, M3, V3};
+//!
+//! Detail pass (#2787): the ancestor went out for his offerings in nightshirt and nightcap, and the door fell shut. He has
+//! tipped out the basket, stands on it on tiptoe with his candle and stretches for the key, but a jackdaw on the hood of the
+//! right guardian holds it a finger's breadth too high.
+use crate::geom::{rot, v, M3, UP, V3};
+use crate::kits::bones::plain_skull;
+use crate::kits::folk::{two_bone, Local};
 use crate::kits::mountain::{band_cut, flags, gravel, post_carving, rune_band, statue, tool_marks};
 use crate::kits::village::{arange, bx, cone, cyl, cyl_y, diff, hull, minmax, solid, union, CLEAR, G};
 use crate::kits::village_terrain::crag;
 use crate::rng::Rng;
-use crate::sdf::{add, Cuboid, Displace, Ellipsoid, Field};
+use crate::sdf::{add, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Op, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 
 /// ground top
@@ -59,7 +65,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     if !cfg.fdm {
         floor = diff(&floor, &[flags(-DW / 2.0, DW / 2.0, YF + 0.5, YP - 1.0, ZG + 0.1, &mut rng, 4.0)]);
     }
-    let parts = vec![base, floor, door_frame(cfg), frieze(cfg), guardians(cfg), sun_disc(cfg), path_and_offerings(cfg, &mut rng)];
+    let mut parts =
+        vec![base, floor, door_frame(cfg), frieze(cfg), guardians(cfg), sun_disc(cfg), path_and_offerings(cfg, &mut rng)];
+    parts.extend([ancestor(cfg), jackdaw(cfg)].map(|o| sculpted(cfg, &o)));
     Ok(Built { pieces: vec![("tomb", union(&parts)), ("door", door(cfg))], info: Vec::new() })
 }
 
@@ -260,4 +268,179 @@ fn door(cfg: &Cfg) -> Manifold {
         out = out.refine_to_length(l);
     }
     out
+}
+
+// ---------------------------------------------------------------- locked out
+
+/// Middle of the basket's bottom, which is the upper side now: the ancestor stands on it, clear of the way of the door.
+const STAND: V3 = V3([10.2, -4.3, 5.8]);
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The ancestor on the basket, 14 high like the guardians. He faces the right guardian, his right side to the front.
+fn ancestor(cfg: &Cfg) -> Vec<Op> {
+    let turn = rot(0.0, 0.0, 110.0);
+    // on his feet; and leaning after the key
+    let (g, k) = (Local::new(STAND, turn, 1.0), Local::new(STAND, turn * rot(8.0, 0.0, 0.0), 1.0));
+    let bone = cfg.pick(0.5, 0.6);
+    let mut o = upturned_basket(cfg);
+    for s in [-1.0, 1.0] {
+        // on tiptoe
+        let (toe, heel, knee) = ([0.75 * s, -1.0, 0.25], [0.75 * s, 0.35, 1.25], [0.75 * s, -0.2, 3.4]);
+        o.push(add(g.cone(toe, heel, cfg.pick(0.48, 0.55), bone), 0.05));
+        o.push(add(g.sphere(heel, 0.68), 0.08));
+        o.push(add(g.cone(heel, knee, bone, bone), 0.08));
+    }
+
+    // nightshirt
+    o.push(add(k.disc([0.0, 0.0, 2.4], [0.0, 0.1, 6.7], 2.35, 1.4, 0.2), 0.05));
+    o.push(add(k.ell([0.0, 0.1, 7.2], [1.75, 1.3, 1.75]), 0.4));
+    if !cfg.fdm {
+        for a in [-150.0_f64, -115.0, -80.0, -50.0, -20.0, 10.0, 40.0, 70.0, 105.0, 140.0, 175.0] {
+            let (s, c) = a.to_radians().sin_cos();
+            o.push(sub(k.cone([1.55 * s, 0.1 - 1.55 * c, 5.9], [2.5 * s, -2.5 * c, 2.3], 0.1, 0.3), 0.12));
+        }
+        // open at the neck, the ribs behind it
+        o.push(sub(k.ell([0.0, -1.35, 7.9], [0.6, 0.6, 1.0]), 0.05));
+        for z in [7.4, 8.0] {
+            o.push(add(k.cone([-0.75, -0.9, z], [0.75, -0.9, z], 0.3, 0.3), 0.04));
+        }
+    }
+
+    // left arm: all it has, and still too short
+    let wrist = v(13.0, -1.9, 16.9);
+    let up = v(0.55, -0.1, 0.83).unit();
+    let across = up.cross(v(1.0, 0.0, -0.66)).unit();
+    let wrist = arm(cfg, &mut o, &k, 1.0, wrist, k.dir(1.0, 0.3, 0.0));
+    let palm = wrist + up * 0.35;
+    o.push(add(Sphere(palm, 0.6), 0.12));
+    let f = cfg.r_feature(0.3);
+    for t in cfg.choose(vec![-0.6, -0.2, 0.2, 0.6], vec![-0.55, 0.55]) {
+        o.push(add(Cone(palm + across * (0.7 * t), palm + across * t + up * (1.0 - 0.3 * t * t), f, f), 0.04));
+    }
+
+    // right arm: the candle on its saucer
+    let hand = arm(cfg, &mut o, &k, -1.0, k.p(-3.2, -1.4, 6.5), k.dir(-0.6, 0.6, -1.0));
+    o.push(add(Sphere(hand, 0.72), 0.1));
+    o.push(add(k.disc([-3.4, -2.2, 6.7], [-3.4, -2.2, 7.3], 1.05, 1.3, 0.12), 0.08));
+    o.push(add(k.disc([-3.4, -2.2, 7.1], [-3.4, -2.2, 9.2], 0.6, 0.55, 0.1), 0.05));
+    o.push(add(k.cone([-3.4, -2.1, 9.5], [-3.4, -1.7, 10.7], 0.42, cfg.r_feature(0.3)), 0.08));
+
+    // skull, thrown back; the jaw hangs
+    o.push(add(k.vine(&[[0.0, 0.1, 8.2], [-0.15, 0.15, 9.4], [-0.3, 0.1, 10.7]], &[0.7, 0.62, 0.7]), 0.12));
+    let h = Local::new(k.p(-0.35, -0.1, 11.2), turn * rot(-30.0, 0.0, 0.0), 0.8);
+    o.extend(plain_skull(cfg, h.c, h.r, h.s, None));
+    o.push(add(h.ell([0.0, -1.0, -2.9], [1.05, 1.15, 0.55]), 0.08));
+    // nightcap, its bobble down his back
+    o.push(add(h.ell([0.0, 0.45, 1.25], [2.15, 2.4, 1.2]), 0.05));
+    o.push(add(h.vine(&[[0.0, 0.5, 1.9], [-0.1, 1.9, 3.0], [-0.8, 3.3, 2.3], [-1.3, 3.7, 0.7]], &[1.5, 1.15, 0.85, 0.65]), 0.2));
+    o.push(add(h.sphere([-1.4, 3.75, 0.0], 0.95), 0.06));
+    o
+}
+
+/// Shoulder, wide sleeve and bare forearm on side s; returns where the wrist comes to lie.
+fn arm(cfg: &Cfg, o: &mut Vec<Op>, k: &Local, s: f64, wrist: V3, pole: V3) -> V3 {
+    let shoulder = k.p(1.7 * s, 0.0, 8.2);
+    let (elbow, wrist) = two_bone(shoulder, wrist, 2.05, 1.95, pole);
+    let bone = cfg.pick(0.45, 0.55);
+    o.push(add(Cone(k.p(0.6 * s, 0.1, 8.0), shoulder, 0.95, 0.8), 0.25));
+    o.push(add(Cone(shoulder, shoulder.lerp(elbow, 0.85), 0.8, 0.88), 0.15));
+    o.push(add(Sphere(elbow, 0.6), 0.08));
+    o.push(add(Cone(elbow, wrist, bone, bone), 0.08));
+    wrist
+}
+
+/// The offering basket, upside down in the gravel.
+fn upturned_basket(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(STAND, M3::ID, 1.0);
+    let mut o = vec![
+        add(k.disc([0.0, 0.0, -4.2], [0.0, 0.0, 0.0], 2.75, 2.15, 0.15), 0.0),
+        // the rim, half sunk in
+        add(Ring(k.p(0.0, 0.0, -3.1), UP, 2.55, cfg.pick(0.42, 0.5)), 0.05),
+    ];
+    if !cfg.fdm {
+        for (i, z) in [-2.2, -1.6, -1.0, -0.4].into_iter().enumerate() {
+            let r = 2.15 - z * 0.6 / 4.2;
+            o.push(sub(Ring(k.p(0.0, 0.0, z), UP, r + 0.08, 0.17), 0.03));
+            for j in 0..12 {
+                // weave: upright cuts, set off from row to row
+                let (s, c) = ((j as f64 + 0.5 * (i % 2) as f64) * 30.0).to_radians().sin_cos();
+                let r = r + 0.1;
+                o.push(sub(k.cone([r * c, r * s, z - 0.45], [r * c, r * s, z - 0.15], 0.16, 0.16), 0.02));
+            }
+        }
+    }
+    o
+}
+
+/// The jackdaw on the hood of the right guardian, its tail against the back of the niche, and the key in its beak.
+fn jackdaw(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(SX, YF + 0.2, ZG + 15.0), rot(0.0, 0.0, -4.0), 1.0);
+    let leg = cfg.pick(0.38, 0.5);
+    let mut o = vec![
+        add(k.ell_r([0.0, -0.5, 2.6], [1.3, 1.95, 1.3], rot(-10.0, 0.0, 0.0)), 0.0),
+        add(k.ell([0.0, -1.6, 3.2], [1.05, 1.1, 1.1]), 0.35),
+        add(k.sphere([0.0, -2.5, 4.05], 1.05), 0.25),
+        add(k.vine(&[[0.0, 0.9, 2.7], [0.0, 2.0, 2.9], [0.0, 3.0, 3.1]], &[0.8, 0.65, 0.6]), 0.2),
+        add(k.cone([0.0, -3.2, 4.0], [0.0, -4.6, 3.85], 0.55, cfg.r_feature(0.32)), 0.06),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([0.55 * s, -0.1, 1.8], [0.55 * s, 0.0, -0.3], leg, leg), 0.1));
+        // folded wing, eye
+        o.push(add(k.ell_r([1.1 * s, 0.2, 2.75], [0.45, 1.9, 0.85], rot(-6.0, 0.0, 6.0 * s)), 0.05));
+        o.push(add(k.sphere([0.78 * s, -2.95, 4.35], cfg.pick(0.3, 0.38)), 0.02));
+        if !cfg.fdm {
+            for z in [2.5, 2.9] {
+                o.push(sub(k.cone([1.58 * s, 0.1, z], [1.3 * s, 1.8, z + 0.1], 0.12, 0.12), 0.03));
+            }
+        }
+    }
+    // the key: ring in the beak, bit away from the hand
+    let t = cfg.pick(0.32, 0.5);
+    let q = Local::new(k.p(0.0, -4.5, 3.85), M3::ID, 1.0);
+    o.push(add(Ring(q.p(0.0, 0.0, -0.6), v(0.0, 1.0, 0.0), cfg.pick(0.75, 0.95), t), 0.04));
+    o.push(add(q.cone([0.0, 0.0, -1.35], [0.0, 0.0, -2.9], t, t), 0.04));
+    for z in cfg.choose(vec![-2.0, -2.75], vec![-2.6]) {
+        o.push(add(q.cone([0.0, 0.0, z], [0.95, 0.0, z], t, t), 0.02));
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    fn bodies(m: &Manifold) -> usize {
+        m.status().unwrap();
+        m.decompose().iter().filter(|b| b.volume() > 0.01).count()
+    }
+
+    /// The ground at its lowest, without the rock.
+    fn ground() -> Manifold {
+        bx(-G + 0.6, G - 0.6, -G + 0.6, 0.0, 0.0, 2.3)
+    }
+
+    /// The ancestor is one body with his basket and stands in the ground beside the way of the door; the jackdaw sits on the
+    /// guardian, within the niche, and the key is out of his reach.
+    #[test]
+    fn the_key_is_out_of_reach() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (man, bird) = (sculpted(cfg, &ancestor(cfg)), sculpted(cfg, &jackdaw(cfg)));
+            assert_eq!([bodies(&man), bodies(&bird)], [1, 1], "fdm {fdm}");
+            assert_eq!(bodies(&(&man + &ground())), 1, "ground, fdm {fdm}");
+            assert!((&man ^ &bx(-7.0, 7.0, -G, YP, 0.0, 60.0)).is_empty(), "way of the door {:?}, fdm {fdm}", bounds(&man));
+            let guard = statue(cfg, SX, YF + 3.0, ZG);
+            assert!((&bird ^ &guard).volume() > 0.1, "hood, fdm {fdm}");
+            assert!((&man ^ &guard).is_empty(), "guardian, fdm {fdm}");
+            assert!((&man ^ &bird).is_empty(), "key, fdm {fdm}");
+            let b = bounds(&bird);
+            assert!(b[0] > SX - NW && b[3] < SX + NW && b[4] < YF + 4.0, "niche {b:?}, fdm {fdm}");
+            // the hand reaches the height of the key, all but
+            assert!(b[5] > 22.0 && bounds(&man)[5] > 17.5, "fdm {fdm}");
+        }
+    }
 }
