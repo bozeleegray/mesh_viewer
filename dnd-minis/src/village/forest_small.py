@@ -24,7 +24,11 @@ from village.vkit_organic import bark_trunk as _bark_trunk, buttress_roots as _r
 
 
 def mushroom_house():
-    """Mushroom House (1x1). Pieces: base, cap."""
+    """Mushroom House (1x1). Pieces: base, cap.
+
+    Detail pass (#2777): a fat caterpillar with a napkin round its neck lies on the cap and eats the roof; three bites are
+    missing from the rim and it holds the fourth. The owner, a gnome in nightshirt and nightcap, stands in the doorway and
+    offers it a lettuce on a hay fork instead. A small caterpillar has started on the toadstools beside the house."""
     return rustmodel.pieces("forest_mushroom_house")
 
 
