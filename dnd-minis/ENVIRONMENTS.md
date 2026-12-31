@@ -824,6 +824,7 @@ Figures tagged `any` are listed once, at the end.
 | Tiger | `tiger` | monster | L | srd |
 | Tikbalang | `tikbalang` | monster | M | repo |
 | Tiyanak | `tiyanak` | monster | S | assigned |
+| Tizzie-Whizie | `tizzie_whizie` | monster | T | assigned |
 | Treant | `treant` | monster | L | srd |
 | Tree Blight | `tree_blight` | monster | L | repo |
 | Troll | `troll` | monster | L | srd |
@@ -1229,6 +1230,7 @@ Figures tagged `any` are listed once, at the end.
 | Swarm of Bats | `swarm_of_bats` | monster | M | srd |
 | Swarm of Ravens | `swarm_of_ravens` | monster | M | assigned |
 | Swarm of Venomous Snakes | `swarm_of_venomous_snakes` | monster | M | assigned |
+| Tizzie-Whizie | `tizzie_whizie` | monster | T | assigned |
 | Toasted Marshmallow Golem | `candy_marshmallow_golem` | monster | L | assigned |
 | Troll | `troll` | monster | L | srd |
 | Troll Limb | `troll_limb` | monster | S | variant |
@@ -2789,6 +2791,7 @@ Figures tagged `any` are listed once, at the end.
 | Storm Giant | `storm_giant` | monster | L | repo |
 | Swarm of Piranhas | `swarm_of_piranhas` | monster | M | assigned |
 | Tiddalik | `tiddalik` | monster | L | assigned |
+| Tizzie-Whizie | `tizzie_whizie` | monster | T | assigned |
 | Tokoloshe | `tokoloshe` | monster | S | assigned |
 | Ubume | `ubume` | monster | M | repo |
 | Umibozu | `umibozu` | monster | L | repo |

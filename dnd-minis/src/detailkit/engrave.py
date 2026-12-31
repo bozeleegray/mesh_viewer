@@ -485,6 +485,7 @@ HP = {
     "befana": "Folklore",
     "dahu": "Folklore",
     "dokkaebi": "Folklore",
+    "tizzie_whizie": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
