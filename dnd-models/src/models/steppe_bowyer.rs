@@ -479,7 +479,7 @@ fn hider(cfg: &Cfg) -> Vec<Op> {
     // the head, face to face with the yak
     let c = V3(MAN_HEAD);
     let toward = V3(YAK_HEAD) - c;
-    let l = Local::new(c, facing(v(toward[0], toward[1], 0.35 * toward[2]), v(-0.3, 0.0, 1.0)), 0.85);
+    let l = Local::new(c, facing(v(toward[0], toward[1], 0.35 * toward[2]), v(0.0, 0.0, 1.0)), 0.85);
     o.push(add(Cone(k.p(chest[0] - 0.4, chest[1] - 0.2, chest[2] + 0.6), l.p(0.0, 0.5, -1.0), 1.3, 1.05), 0.3));
     o.push(add(l.ell([0.0, 0.75, -0.1], [1.92, 1.6, 1.9]), 0.2)); // short hair
     o.extend(face(cfg, &l, Mouth::Purse, (0.0, -0.08), (0.35, 0.42), 0.2));
@@ -493,8 +493,8 @@ fn hider(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Ring(l.p(0.0, 0.3, 1.25), l.dir(0.0, -0.1, 1.0), 2.05 * l.s, cfg.pick(0.38, 0.48)), 0.05));
     o.push(add(l.sphere([0.0, 0.3, 2.9], 0.55), 0.08));
     let shaft = cfg.r_haft(0.36);
-    o.push(add(Cone(l.p(2.1, -1.3, 0.55), l.p(2.25, 2.5, 0.2), shaft, shaft), 0.05));
-    o.push(add(l.cone([2.25, 2.5, 0.2], [2.3, 3.6, 0.1], 0.6, 0.5), 0.06));
+    o.push(add(Cone(l.p(2.0, -1.3, 0.55), l.p(2.05, 2.5, 0.2), shaft, shaft), 0.05));
+    o.push(add(l.cone([2.05, 2.5, 0.2], [2.1, 3.6, 0.1], 0.6, 0.5), 0.06));
     o
 }
 
