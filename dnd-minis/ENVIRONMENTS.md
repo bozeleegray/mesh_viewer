@@ -73,6 +73,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
 | Gulon | `gulon` | monster | M | assigned |
+| Habergeiß | `habergeiss` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
@@ -732,6 +733,7 @@ Figures tagged `any` are listed once, at the end.
 | Gulon | `gulon` | monster | M | assigned |
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
+| Habergeiß | `habergeiss` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
 | Hidebehind | `hidebehind` | monster | L | assigned |
@@ -1174,6 +1176,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Grindylow | `grindylow` | monster | S | repo |
+| Habergeiß | `habergeiss` | monster | L | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
@@ -1504,6 +1507,7 @@ Figures tagged `any` are listed once, at the end.
 | Griffon | `griffon` | monster | L | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gulon | `gulon` | monster | M | assigned |
+| Habergeiß | `habergeiss` | monster | L | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
@@ -2446,6 +2450,7 @@ Figures tagged `any` are listed once, at the end.
 | Gray Slaad | `gray_slaad` | monster | M | assigned |
 | Green Hag | `green_hag` | monster | M | srd |
 | Grendel | `grendel` | monster | L | repo |
+| Habergeiß | `habergeiss` | monster | L | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Haunting Revenant | `haunting_revenant` | monster | G | assigned |
 | Hawk | `hawk` | monster | S | assigned |
