@@ -89,7 +89,11 @@ def stilt_hut():
     water base. Piles are cross-braced and lashed; the platform (with the hut walls) is a separate
     print that seats on locating pins on the pile tops; the reed-thatch roof lifts off. A pole ladder
     climbs from the water to the porch, a punt is moored by the piles, and a mud bank with reeds,
-    cattails and lily pads fills the back corner. Pieces: base, hut, roof."""
+    cattails and lily pads fills the back corner. Pieces: base, hut, roof.
+
+    Detail pass (#2784): a goblin goes frogging disguised as a heron, on stilts and with a wooden beak tied over its nose. A
+    real heron has fallen for it and brings a fish, and has already built a nest on the roof. One frog sits on the goblin's
+    head, another laughs on a lily pad."""
     return rustmodel.pieces("swamp_stilt_hut")
 
 

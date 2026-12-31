@@ -167,6 +167,9 @@ fn guest(cfg: &Cfg) -> Vec<Manifold> {
     // a cup that rolled out of his hand
     let c = l.p(-4.6, -3.4, 0.9);
     let cup = hull(&[cylinder(0.1, 0.9, 0.9, 20), cylinder(0.1, 1.3, 1.3, 20).translate(0.0, 0.0, 2.2)]);
+    // it is empty: hollow on resin, a dent on FDM
+    let (wall, deep) = (cfg.pick(0.5, 0.75), cfg.pick(1.6, 0.6));
+    let cup = &cup - &cylinder(deep + 0.1, 0.7 * (1.3 - wall), 1.3 - wall, 20).translate(0.0, 0.0, 2.3 - deep);
     out.push(place(&cup, rot(90.0, 0.0, 40.0), c + v(0.0, 0.0, 0.2)));
     out
 }

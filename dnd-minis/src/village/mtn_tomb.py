@@ -9,6 +9,11 @@ path from the threshold to the front edge with a clay bowl and a candle stub. Tw
     door - the loose sealed stone door that seats in the opening (hidden in the open preview)
 
 Frame: front = -Y, x across the facade, z up. The dressed facade stands at y = 2.
+
+Detail pass (#2787): the ancestor went out for his offerings in nightshirt and nightcap, and the door fell shut. The
+skeleton has tipped out the basket, stands on it on tiptoe with his candle and stretches for the key, but a jackdaw on the
+hood of the right guardian holds it a finger's breadth too high. Its nest, with two chicks and a ring and a spoon from the
+tomb, is on the hood of the left one. A loaf and three apples lie on the ground.
 """
 from detailkit import rustmodel
 

@@ -151,28 +151,34 @@ fn garden(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     ]
 }
 
+/// Outline of the bell above the wall, as for `petals`.
+const BELL: [[f64; 3]; 10] = [
+    [0.0, 17.0, 0.0],
+    [1.5, 18.1, 0.3],
+    [5.0, 20.2, 1.3],
+    [6.0, 20.0, 1.3],
+    [8.5, 18.2, 0.9],
+    [13.0, 16.2, 0.6],
+    [20.0, 14.6, 0.5],
+    [25.0, 12.0, 0.4],
+    [28.0, 8.8, 0.2],
+    [30.0, 4.6, 0.0],
+];
+/// Sepals of the bell: radius and height of the middle, how steeply they fall (degrees), length.
+const SEPAL: [f64; 4] = [11.3, 25.6, 52.0, 10.5];
+
 /// The roof: a bellflower, mouth down, with a calyx and a curled stalk.
 fn bell(cfg: &Cfg) -> Manifold {
     let [plug, hollow] = seat_plug(cfg, 0.0, CY, ZT, 17.0 - T, 3.0);
-    let prof = [
-        [0.0, 17.0, 0.0],
-        [1.5, 18.1, 0.3],
-        [5.0, 20.2, 1.3],
-        [6.0, 20.0, 1.3],
-        [8.5, 18.2, 0.9],
-        [13.0, 16.2, 0.6],
-        [20.0, 14.6, 0.5],
-        [25.0, 12.0, 0.4],
-        [28.0, 8.8, 0.2],
-        [30.0, 4.6, 0.0],
-    ];
-    let mut out = vec![plug, petals(cfg, &prof, 5, 0.9).translate(0.0, CY, ZT - 0.01)];
-    // sepals hang over the shoulder of the bell
+    let mut out = vec![plug, petals(cfg, &BELL, 5, 0.9).translate(0.0, CY, ZT - 0.01)];
+    // sepals lie on the shoulder of the bell, foot and tip sunk in it
+    let [r, z, fall, l] = SEPAL;
+    let (down, out_) = fall.to_radians().sin_cos();
     for k in 0..5 {
         let a = 36.0 + 72.0 * k as f64;
-        let [x, y] = polar(0.0, CY, 10.6, a);
+        let [x, y] = polar(0.0, CY, r, a);
         let (s, c) = a.to_radians().sin_cos();
-        out.push(leaf(cfg, v(x, y, ZT + 26.6), v(0.66 * s, -0.66 * c, 0.75), v(0.75 * s, -0.75 * c, -0.66), 10.5, 4.6));
+        out.push(leaf(cfg, v(x, y, ZT + z), v(down * s, -down * c, out_), v(out_ * s, -out_ * c, -down), l, 4.6));
     }
     let stalk = [[0.0, 0.0, 29.0], [0.0, 0.8, 33.0], [0.0, -1.4, 37.4], [0.0, -5.6, 39.0], [0.0, -9.0, 36.6], [0.0, -8.4, 33.4]];
     let stalk = stalk.map(|[x, y, z]| v(x, CY + y, ZT + z));
@@ -188,5 +194,19 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The underside of a sepal, 0.9 mm below its middle plane, lies in the bell from its foot to its tip: no tip is free.
+    #[test]
+    fn the_sepals_have_no_free_tips() {
+        use super::*;
+        let [r, z, fall, l] = SEPAL;
+        let (down, out) = fall.to_radians().sin_cos();
+        // a sepal lies a quarter of the way across a petal: see `petals` with u = 0.25 and lap = 0.9
+        let outline = BELL.map(|q| [q[0], q[1] - 0.225 + 0.707 * q[2]]);
+        for t in [-0.342, -0.1, 0.2, 0.4, 0.558] {
+            let (qr, qz) = (r + out * t * l - 0.9 * down, z - down * t * l - 0.9 * out);
+            assert!(qr < profile(&outline, qz) - 0.2, "{t}: {qr} at {qz}");
+        }
     }
 }

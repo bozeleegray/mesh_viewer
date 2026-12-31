@@ -201,18 +201,23 @@ fn lift_off_cap(cfg: &Cfg) -> Manifold {
     diff(&union(&[plug, cap(cfg, 2, MID[0]).translate(0.0, YL, top)]), &[hollow])
 }
 
+/// Foot and top [y, z] of the ladders. They lean on the widest part of the log, so that their rails are not sunk in its bark.
+const LADDER: [[f64; 2]; 2] = [[-11.7, GROUND - 0.2], [-8.2, 36.6]];
+
 /// Leaf porches before the doors and two ladders up to them.
 fn porches(cfg: &Cfg) -> Manifold {
     let mut out = Vec::new();
-    for [x, r, _] in NUTS {
+    for (i, [x, r, _]) in NUTS.into_iter().enumerate() {
+        // a porch with a ladder is longer: it lies on both rails
+        let ladder_here = i == 0 || i == 3;
         // the leaf grows out of the moss at the foot of the nut
         let y = YL - 0.55 * r;
-        out.push(porch_leaf(cfg, v(x, y, 35.4), -90.0, 14.0, 3.7));
+        out.push(porch_leaf(cfg, v(x, y, 35.4), -90.0, 14.0, if ladder_here { 4.6 } else { 3.7 }));
         out.push(chain(&[v(x, y, 34.4), v(x, y - 3.2, 35.8)], &[1.1, 0.8], cfg.seg(14)));
-    }
-    for (x, r) in [(NUTS[0][0], NUTS[0][1]), (NUTS[3][0], NUTS[3][1])] {
-        let y = YL - 0.55 * r - 5.4;
-        out.push(ladder(cfg, [x, -11.7, GROUND - 0.2], [x, y, 36.6], 3.4, 11, 0.5, 0.45, 1.6));
+        if ladder_here {
+            let [foot, top] = LADDER.map(|[y, z]| [x, y, z]);
+            out.push(ladder(cfg, foot, top, 3.4, 11, 0.5, 0.45, 1.6));
+        }
     }
     union(&out)
 }
@@ -274,6 +279,16 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The rails, 1 mm thick, stand out of the bark at every height, and still touch the log.
+    #[test]
+    fn the_ladders_are_not_sunk_in_the_log() {
+        use super::*;
+        let [[y0, z0], [y1, z1]] = LADDER;
+        let gaps: Vec<f64> = linspace(z0 + 1.0, 35.0, 60).map(|z| on_log(z, -1.0).0[1] - (y0 + (y1 - y0) * (z - z0) / (z1 - z0))).collect();
+        let least = gaps.iter().copied().fold(f64::MAX, f64::min);
+        assert!((0.2..0.45).contains(&least), "{least}");
     }
 
     /// The tunnel is 30 mm high in the clear, and its wall is thick enough all round.

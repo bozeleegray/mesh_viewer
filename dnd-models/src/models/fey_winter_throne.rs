@@ -1,9 +1,9 @@
 //! Winter King's Throne (#1587), 3x2: an open court. Bare branches rise on three sides and meet in a vault, black thorn closes the
 //! back. The throne is of ice crystals with antlers. A frost star is cut into the ice of the floor. Three petitioners have waited
 //! until they froze; the fourth in the queue is a snowman. One piece: court.
-use crate::geom::{rot, v, V3};
+use crate::geom::{rot, v, UP, V3};
 use crate::kits::arctic_village::{icicle, snow_cap};
-use crate::kits::fey::{bramble, branch, frost_star};
+use crate::kits::fey::{bramble, branch, frost_star, snow_on};
 use crate::kits::folk::Local;
 use crate::kits::underdark::{ball, crystal, crystals, filled, rock};
 use crate::kits::village::{bx, chain, clean, cone, diff, hull, union};
@@ -19,6 +19,8 @@ const ICE: f64 = SNOW + 0.6;
 /// Those who wait: x, y, the way they face (0: -Y).
 const QUEUE: [[f64; 3]; 3] = [[-24.5, -9.5, 145.0], [24.5, -12.0, 212.0], [25.0, 5.5, 235.0]];
 const SNOWMAN: [f64; 3] = [-25.0, 7.0, 120.0];
+/// Radii of a limb of the vault at the ground and at its end.
+const LIMB: [f64; 2] = [2.3, 1.1];
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(1587);
@@ -28,10 +30,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut parts = vec![snow_plate(cfg, HALF[0], &mut rng, &keep, 4, 0, Some(HALF[1])), floor(cfg), throne(cfg, &mut rng), vault(cfg, &mut rng)];
     for (k, &[x, y, turn]) in QUEUE.iter().enumerate() {
         let l = Local(v(x, y, SNOW), rot(0.0, 0.0, turn), 1.0);
-        let (ops, head) = petitioner(cfg, k, &l);
+        let (ops, snow) = petitioner(cfg, k, &l);
         parts.push(rock(cfg, &ops, 0.18));
         // frozen to the ground, with snow on the head
-        parts.push(snow_cap(cfg, head[0], head[1], head[2] + 1.7, 1.9, 1.9, 1.3));
+        parts.push(snow_cap(cfg, snow[0], snow[1], snow[2], 1.9, 1.9, 1.6));
         for s in [-1.0, 1.0] {
             let p = l.p(s * 3.6, 2.4 - 1.4 * s, 0.0);
             parts.push(crystals(cfg, p[0], p[1], SNOW, 6, 8.0 + 1.5 * s, &mut rng, 1.5, 3.0, 24.0));
@@ -109,7 +111,7 @@ fn vault(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         for [y, top] in rows {
             let p = |x: f64, t: f64, z: f64| v(s * x, y + (top - y) * t, z);
             let limb = [p(34.2, 0.0, SNOW - 0.3), p(34.8, 0.0, 14.0), p(31.8, 0.1, 27.0), p(22.6, 0.35, 40.0), p(11.0, 0.7, 50.0), p(0.0, 1.0, 58.0)];
-            out.push(branch(cfg, &limb, [2.3, 1.1], 7, 8.0, rng));
+            out.push(branch(cfg, &limb, LIMB, 7, 8.0, rng));
             // roots
             out.push(cone(s * 34.2, y, SNOW - 0.3, 3.4, 1.9, 3.0, cfg.seg(24)));
             for a in [0.5, 2.4, 4.4f64] {
@@ -117,7 +119,10 @@ fn vault(cfg: &Cfg, rng: &mut Rng) -> Manifold {
                 out.push(chain(&[v(s * 34.2, y, SNOW + 2.4), q], &[1.4, 0.7], cfg.seg(12)));
             }
             out.push(icicle(cfg, s * 22.6, y + (top - y) * 0.35, 39.4, 4.6));
-            out.push(snow_cap(cfg, s * 33.6, y, 21.4, 2.0, 1.7, 2.4));
+            // snow where the limb is no longer steep
+            for part in [13..=17, 19..=23] {
+                out.push(snow_on(cfg, &limb, LIMB, part));
+            }
         }
         // from the limbs in front and behind up to the one in the middle
         for [y0, y1] in [[-18.4, 0.6], [20.8, 2.4]] {
@@ -129,8 +134,8 @@ fn vault(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     union(&out)
 }
 
-/// One who waits, frozen: 0 begs on his knees, 1 bows with his hat in his hands, 2 holds out a gift. Returns the parts and the
-/// middle of the head.
+/// One who waits, frozen: 0 begs on his knees, 1 bows with his hat in his hands, 2 holds out a gift. Returns the parts and
+/// where the snow lies on the head: 0.9 mm below the highest point of the hair.
 fn petitioner(cfg: &Cfg, kind: usize, l: &Local) -> (Vec<Op>, V3) {
     let folds = |o: &mut Vec<Op>, n: usize, r0: f64, r1: f64, h: f64| {
         for k in 0..n {
@@ -186,7 +191,8 @@ fn petitioner(cfg: &Cfg, kind: usize, l: &Local) -> (Vec<Op>, V3) {
             o.push(add(l.ell([0.75, -7.0, 17.6], [0.85, 0.5, 0.6]), 0.1));
         }
     }
-    (o, h.c)
+    let up = [2.15, 1.95, 2.35].iter().enumerate().map(|(k, r)| (h.r.0[k][2] * r).powi(2)).sum::<f64>().sqrt();
+    (o, h.p(0.0, 0.75, 0.55) + UP * (up - 0.9))
 }
 
 /// Snowman in the queue, 16 high, with a carrot for a nose and arms of twigs.
