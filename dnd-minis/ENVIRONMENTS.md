@@ -70,6 +70,7 @@ Figures tagged `any` are listed once, at the end.
 | Goblin Minion | `goblin_minion` | monster | S | variant |
 | Goblin Shaman | `goblin_shaman` | monster | S | variant |
 | Griffon | `griffon` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
 | Ice Mephit | `ice_mephit` | monster | S | srd |
@@ -719,6 +720,7 @@ Figures tagged `any` are listed once, at the end.
 | Grick | `grick` | monster | M | srd |
 | Grick Ancient | `grick_ancient` | monster | L | assigned |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
@@ -1477,6 +1479,7 @@ Figures tagged `any` are listed once, at the end.
 | Grick | `grick` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Guardian Naga | `guardian_naga` | monster | L | srd |
+| Gulon | `gulon` | monster | M | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |
 | Hawk | `hawk` | monster | S | assigned |
