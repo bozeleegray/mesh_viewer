@@ -14,7 +14,11 @@ def swamp_apothecary():
     hearth with a cauldron, a worktable with a mortar and pestle and bottles, a shelf cabinet of
     bottles and jars along the back wall, a pole of drying herbs across the room and a sleeping
     mat. The reed-thatch roof lifts off. A pole ladder climbs from the water; a punt is moored at
-    the front; toadstools grow on the mud bank in the back corner. Pieces: base, hut, roof."""
+    the front; toadstools grow on the mud bank in the back corner. Pieces: base, hut, roof.
+
+    Detail pass (#2780): a giant toad has come by punt and says "aah". The herbalist, an old gnome, holds out a spoonful
+    of medicine, but the toad's tongue has her by the hat: it was after the dragonfly, which sits on the toad's own head. A
+    small frog, the next patient, watches from the edge of the porch."""
     return rustmodel.pieces("swamp_apothecary")
 
 
