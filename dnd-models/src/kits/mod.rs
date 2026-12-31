@@ -1,6 +1,7 @@
 //! Parts shared by several models.
 pub mod anatomy;
 pub mod animal_lord;
+pub mod ants;
 pub mod arctic;
 pub mod arctic_shore;
 pub mod arctic_village;
@@ -54,6 +55,7 @@ pub mod faces;
 pub mod fey;
 pub mod fey_candy;
 pub mod fey_garden;
+pub mod fey_sweets;
 pub mod fey_thorn;
 pub mod fey_trade;
 pub mod fiend;
@@ -73,6 +75,7 @@ pub mod ghoul;
 pub mod gingerbread;
 pub mod gith;
 pub mod gnoll;
+pub mod goat;
 pub mod goblin;
 pub mod goose;
 pub mod gothic;

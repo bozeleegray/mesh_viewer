@@ -1,10 +1,19 @@
+//! Field Forge (#178, 2x1), one print: a clay hearth with a pair of skin bellows, an anvil on a stump, lamellar armor on a
+//! stand, a quenching tub, charcoal and two spears inside a felt wind screen on poles.
 //!
-use crate::geom::{interp, linspace, modulo, v, V3};
+//! Detail pass (#2757): one of the lumps the smith shoveled into the hearth was a dragon's egg. The hatchling sits in the
+//! lower half of the shell among the coals, the upper half on its head, and has taken the first beard it saw for its mother.
+//! The smith has dropped his tongs and pulls at the other end. In the charcoal basket the next egg lifts its lid.
+use crate::geom::{interp, linspace, modulo, rot, v, V3};
+use crate::kits::arctic::{coat, hand};
+use crate::kits::folk::{curve, face, hoop, plait, two_bone, Local, Mouth};
 use crate::kits::steppe::{cloud_scroll, eagle_relief, frame, grass_plate, horse_relief, GP};
 use crate::kits::steppe_camp::{horses_clip, horses_lashing, horses_ring, horses_rope, loft, tub};
-use crate::kits::village::{bx, cone, cyl, cyl_x, hull, revolve, rod, section, sphere, union, G};
+use crate::kits::steppe_folk::{boot_leg, closing, sash, sleeve, sleeve_on};
+use crate::kits::village::{bx, cone, cyl, cyl_x, hull, revolve, rod, section, solid, sphere, union, G};
 use crate::kits::village_props::{anvil, stitch_seam};
 use crate::rng::Rng;
+use crate::sdf::{add, smax, sub, Cone, Field, Func, Op, Prim};
 use crate::{Built, Cfg, Manifold, Result};
 use manifold_csg::CrossSection;
 use std::f64::consts::PI;
@@ -34,7 +43,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let work = union(&parts);
     let keep = &work + &bx(-15.0, 13.0, -12.7, 8.0, -1.0, 30.0);
     let plate = grass_plate(cfg, hx, hy, &mut rng, &keep, 9, 2, &[[-5.0, -7.4, 8.6, 4.2]], &[[14.0, -10.0, 22.6, -5.6]]);
-    Ok(Built { pieces: vec![("base", horses_clip(&(&plate + &work), hx, hy))], info: Vec::new() })
+    // they draw no random numbers, so everything else stays as it was
+    let family = union(&[smith(cfg), hatchling(cfg), next_egg(cfg)].map(|o| sculpted(cfg, &o)));
+    Ok(Built { pieces: vec![("base", horses_clip(&(&(&plate + &work) + &family), hx, hy))], info: Vec::new() })
 }
 
 /// Felt wind screen on poles through the plan points `nodes`: one felt panel per bay, its top edge
@@ -372,4 +383,227 @@ fn spear(cfg: &Cfg, foot: [f64; 3], top: [f64; 3]) -> Manifold {
     let k = cfg.pick(0.5, 0.75);
     let blade = loft(cfg, &[[-0.4, 0.5, k], [1.2, 1.1, k], [4.2, 0.45, cfg.pick(0.35, 0.5)]], 16);
     union(&[rod(foot, top, cfg.r_haft(0.5), 12), fr.on(&blade), rod(top - d * 1.0, top - d * 0.1, 0.8, 12)])
+}
+
+// ---------------------------------------------------------------- the dragon in the coals
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The smith's place on the trampled ground, between the hearth and the anvil: -Y points to the hatchling.
+fn stand() -> Local {
+    Local::new(v(-7.9, -7.3, GP - 0.3), rot(0.0, 0.0, 205.4), 1.0)
+}
+
+/// The hatchling's place: z = 0 is the top of the coals, -Y points to the smith.
+fn nest() -> Local {
+    Local::new(v(-12.81, 3.05, GP + 5.0), rot(0.0, 0.0, 25.4), 1.0)
+}
+
+fn smith_head() -> Local {
+    let k = stand();
+    Local::new(k.p(0.0, -3.0, 18.3), k.r * rot(-4.0, 0.0, 0.0), 0.95)
+}
+
+/// The smith's beard: from his chin to the paws of the hatchling, and the end that hangs out of them.
+fn beard() -> [V3; 4] {
+    let (root, paws) = (smith_head().p(0.0, -1.7, -2.0), nest().p(0.0, -3.4, 4.1));
+    [root, root.lerp(paws, 0.5) - v(0.0, 0.0, 0.2), paws, nest().p(0.1, -3.1, 2.3)]
+}
+
+/// Half an egg in the frame l, broken along a zigzag line of n teeth round the height z0: the upper half or the lower one.
+fn half_egg(l: Local, radii: [f64; 3], z0: f64, n: f64, upper: bool) -> impl Prim {
+    let egg = l.ell([0.0, 0.0, 0.0], radii);
+    let (lo, hi) = egg.bbox();
+    Func(
+        move |p: V3| {
+            let q = l.local(p);
+            let tooth = (n * q[0].atan2(-q[1])).sin().asin() * 2.0 / PI;
+            let edge = z0 + 0.28 * tooth * (q[0].hypot(q[1]) / radii[0]).min(1.0);
+            let cut = if upper { edge - q[2] } else { q[2] - edge };
+            smax(egg.at(p), 0.7 * cut * l.s, 0.08)
+        },
+        lo,
+        hi,
+    )
+}
+
+/// The smith, leaning back: one hand holds on to his beard, the other calls for help.
+fn smith(cfg: &Cfg) -> Vec<Op> {
+    let k = stand();
+    let t = Local::new(k.p(0.0, 1.0, 8.7), k.r * rot(16.0, 0.0, 0.0), 1.0);
+    let h = smith_head();
+    let mut o = vec![add(k.ell([0.0, 1.1, 8.6], [2.5, 2.1, 2.0]), 0.0)];
+    for s in [-1.0, 1.0] {
+        // the left foot is braced ahead of him
+        let y = if s > 0.0 { -1.4 } else { 1.2 };
+        o.extend(boot_leg(cfg, k.p(1.3 * s, 1.0, 8.4), k.p(1.65 * s, y, 1.15), k.dir(0.2 * s, -1.0, 0.0), k.dir(0.3 * s, -1.0, 0.2), (4.2, 4.1)));
+    }
+    let c = coat(t, -1.4, 0.3, 0.0);
+    let mut trim = closing(cfg, &c, -1.0);
+    trim.extend(sash(cfg, &c, 180.0));
+    o.push(add(Cone(t.p(0.0, 0.0, 7.8), h.p(0.0, 0.4, -1.2), 1.4, 1.2), 0.3));
+    o.push(add(t.cone([-2.4, 0.1, 6.9], [2.4, 0.1, 6.9], 1.45, 1.45), 0.5));
+    o.push(add(c, 0.25));
+    o.extend(trim);
+
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, -0.16), (0.5, 0.52), 0.0));
+    for s in [-1.0, 1.0] {
+        let thin = cfg.r_feature(0.28);
+        // the beard starts at the ears and is drawn together at the chin
+        o.push(add(h.vine(&[[1.7 * s, -0.4, -0.7], [1.35 * s, -1.0, -1.65], [0.4 * s, -1.6, -2.1]], &[0.42, 0.6, 0.65]), 0.15));
+        o.push(add(h.vine(&[[0.15 * s, -2.2, -0.84], [0.9 * s, -1.95, -0.85], [1.55 * s, -1.75, -1.5]], &[0.33, 0.33, thin]), 0.05));
+        o.push(add(h.cone([0.3 * s, -1.95, 1.0], [1.25 * s, -1.55, 0.7], thin, thin), 0.06));
+    }
+    // felt cap, slipping back
+    let hat = Local::new(h.p(0.0, 0.35, 1.3), h.r * rot(-12.0, 0.0, 0.0), 0.95);
+    o.extend([
+        add(hat.ell([0.0, 0.0, 0.0], [1.95, 2.0, 1.25]), 0.05),
+        add(hoop(hat.p(0.0, 0.0, 0.05), hat.dir(0.0, 0.0, 1.0), 1.8, cfg.pick(0.55, 0.62)), 0.05),
+        add(hat.cone([0.0, 0.0, 0.8], [0.0, 0.1, 2.5], 1.35, 0.6), 0.2),
+        add(hat.sphere([0.0, 0.1, 3.0], 0.65), 0.05),
+    ]);
+
+    let line = beard();
+    o.push(add(curve(&line, &[0.75, 0.6, 0.55, 0.45]), 0.2));
+    o.extend(plait(cfg, &line, k.dir(0.0, -0.8, 0.6), 0.9));
+    // the right hand holds on to it below the chin, thumb up
+    let along = line[2] - line[0];
+    let c = line[0].lerp(line[2], 0.36) - v(0.0, 0.0, 0.18);
+    o.extend(sleeve(cfg, -1.0, t.p(-2.8, 0.1, 6.9), c, along, 0.8, k.dir(-1.0, 0.2, -0.5), (4.2, 4.0)));
+    let (palm, up) = (k.p(6.4, -2.7, 21.2), k.dir(0.25, 0.0, 1.0));
+    let shoulder = t.p(2.8, 0.1, 6.9);
+    let (elbow, wrist) = two_bone(shoulder, palm - up * 1.15, 4.2, 4.0, k.dir(1.0, 0.3, -0.5));
+    o.extend(sleeve_on(cfg, [shoulder, elbow, wrist]));
+    o.push(add(Cone(wrist, palm - up * 0.3, 0.6, 0.55), 0.2));
+    o.extend(hand(cfg, palm, up, k.dir(-0.2, -1.0, 0.1), 1.08, true, [(4.0, 1.0), (3.0, 1.0), (4.0, 1.0), (6.0, 1.0)], 0.0));
+    o
+}
+
+/// The hatchling in its half of the shell, both paws round the end of the beard, its tail over the rim of the hearth.
+fn hatchling(cfg: &Cfg) -> Vec<Op> {
+    let q = nest();
+    let claw = cfg.r_feature(0.27);
+    let mut o = vec![
+        add(q.ell([0.0, 0.1, 2.2], [1.6, 1.5, 2.1]), 0.0),
+        add(q.ell([0.0, -0.45, 2.1], [1.3, 1.2, 1.6]), 0.3),
+        add(q.cone([0.0, 0.0, 3.3], [0.0, -0.4, 5.0], 1.05, 0.9), 0.4),
+    ];
+    if !cfg.fdm {
+        // plates of the belly
+        for z in [2.3, 2.9, 3.5] {
+            o.push(sub(q.tube(&[[-0.9, -1.35, z + 0.15], [0.0, -1.68, z], [0.9, -1.35, z + 0.15]], &[0.12]), 0.04));
+        }
+    }
+    let shell = Local::new(q.p(0.0, 0.1, 1.3), q.r, 1.0);
+    o.push(add(half_egg(shell, [2.1, 2.0, 2.2], 0.4, 7.0, false), 0.03));
+    let tail = [[0.9, 0.8, 1.7], [2.1, 0.3, 2.35], [2.75, -0.7, 1.6], [2.8, -2.2, 1.05], [3.0, -3.5, 0.9], [2.8, -4.2, -0.4], [2.2, -4.45, -1.7]];
+    o.push(add(q.tube(&tail, &[0.8, 0.72, 0.66, 0.6, 0.55, 0.5, cfg.r_haft(0.45)]), 0.1));
+    o.push(add(q.ell([2.1, -4.5, -2.0], [0.75, 0.5, 0.85]), 0.1));
+    for s in [-1.0, 1.0] {
+        // hind legs hang over the edge of the shell
+        o.push(add(q.cone([0.9 * s, -0.7, 2.1], [1.1 * s, -2.2, 2.15], 0.85, 0.6), 0.2));
+        o.push(add(q.ell([1.15 * s, -2.55, 2.05], [0.62, 0.65, 0.75]), 0.15));
+        for x in [-0.36, 0.0, 0.36] {
+            o.push(add(q.cone([1.15 * s + x, -2.75, 2.45], [1.15 * s + 1.15 * x, -3.05, 2.95], 0.3, claw), 0.05));
+        }
+        // forelegs up to the beard, claws round it
+        let (elbow, paw) = ([1.55 * s, -1.9, 3.0], [0.85 * s, -3.35, 4.1 + 0.3 * s]);
+        o.push(add(q.cone([1.15 * s, -0.5, 3.5], elbow, 0.68, 0.52), 0.25));
+        o.push(add(q.cone(elbow, paw, 0.52, 0.45), 0.1));
+        o.push(add(q.sphere(paw, 0.62), 0.12));
+        for z in [-0.38, 0.0, 0.38] {
+            let z = paw[2] + z;
+            o.push(add(q.tube(&[[0.95 * s, -3.6, z], [0.7 * s, -4.15, z], [0.15 * s, -4.35, z]], &[0.3, 0.3, claw]), 0.04));
+        }
+        // the wings, not yet unfolded: rays with skin between them
+        let root = [0.9 * s, 0.9, 3.5];
+        let n = cfg.choose(7, 5);
+        for i in 0..n {
+            let f = f64::from(i) / f64::from(n - 1);
+            let (sa, ca) = (75.0 - 95.0 * f).to_radians().sin_cos();
+            // a finger is longer and thicker than the skin beside it
+            let (l, r) = if i % 2 == 0 { (2.6 - 0.5 * f, cfg.pick(0.42, 0.52)) } else { (2.0 - 0.4 * f, cfg.pick(0.36, 0.5)) };
+            o.push(add(q.cone(root, [root[0] + s * l * ca, 0.9 + 0.35 * l, root[2] + l * sa], 0.5, r), 0.1));
+        }
+    }
+
+    // the head looks up to the smith
+    let h = Local::new(q.p(0.0, -0.5, 5.7), q.r * rot(-28.0, 0.0, 0.0), 1.0);
+    o.push(add(h.sphere([0.0, 0.0, 0.0], 1.35), 0.2));
+    o.push(add(h.ell([0.0, -1.25, -0.2], [0.85, 1.05, 0.52]), 0.2));
+    o.push(add(h.cone([0.0, -0.4, -0.85], [0.0, -1.6, -1.2], 0.55, 0.38), 0.12));
+    o.push(sub(h.ell([0.0, -1.75, -0.76], [0.62, 0.8, cfg.pick(0.17, 0.2)]), 0.04));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.36 * s, -2.0, 0.08], 0.28), 0.1));
+        o.push(add(h.sphere([0.8 * s, -0.85, 0.3], 0.46), 0.03));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.4 * s, -2.28, 0.14], 0.12), 0.03));
+            o.push(sub(h.sphere([0.84 * s, -1.31, 0.42], 0.17), 0.02));
+        }
+        o.push(add(h.cone([1.1 * s, 0.3, 0.0], [2.2 * s, 0.75, 0.5], 0.48, cfg.pick(0.32, 0.5)), 0.1));
+    }
+    let cap = Local::new(h.p(0.0, 0.15, 0.95), h.r * rot(-10.0, 6.0, 0.0), 1.0);
+    o.push(add(half_egg(cap, [1.65, 1.65, 1.8], -0.05, 6.0, true), 0.03));
+    o
+}
+
+/// The next egg in the charcoal basket: two eyes under the lifted lid, toward the smith.
+fn next_egg(cfg: &Cfg) -> Vec<Op> {
+    let e = Local::new(v(-19.8, -7.9, GP + 4.8), rot(0.0, 0.0, 50.0) * rot(-6.0, 6.0, 0.0), 1.0);
+    let size = [1.5, 1.5, 1.9];
+    let lid = Local::new(e.p(0.0, 0.15, 0.95), e.r * rot(-14.0, 0.0, 0.0), 1.0);
+    let mut o = vec![
+        add(half_egg(e, size, 0.15, 6.0, false), 0.0),
+        add(e.ell([0.0, 0.05, 0.6], [1.2, 1.2, 1.3]), 0.03),
+        add(half_egg(lid, size, 0.15, 6.0, true), 0.03),
+        add(e.ell([0.0, -1.15, 0.35], [0.45, 0.5, 0.32]), 0.1),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(e.sphere([0.5 * s, -0.98, 0.78], 0.42), 0.03));
+        if !cfg.fdm {
+            o.push(sub(e.sphere([0.5 * s, -1.4, 0.82], 0.16), 0.02));
+        }
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Smith, hatchling and egg are one body each and touch what carries them; the smith keeps clear of hearth and anvil.
+    #[test]
+    fn the_hatchling_has_the_beard() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let hearth = clay_hearth(cfg, -12.6, 2.6, GP, &mut Rng::new(1));
+            let bellows = skin_bellows(cfg, -6.0, 4.4, 3.4, GP);
+            let anvil = stump_anvil(cfg, 0.6, -6.4, GP - 0.35, 0.0, 1.3);
+            let basket = charcoal(cfg, -20.0, -7.8, GP, &mut Rng::new(1));
+            let [man, whelp, egg] = [smith(cfg), hatchling(cfg), next_egg(cfg)].map(|o| sculpted(cfg, &o));
+            for (name, m) in [("smith", &man), ("hatchling", &whelp), ("egg", &egg)] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(m);
+                assert!(b[0] > 0.3 - G && b[1] > 0.3 - G / 2.0 && b[3] < G - 0.3 && b[4] < G / 2.0 - 0.3, "{name} {b:?}, fdm {fdm}");
+            }
+            // the soles go into the ground, but not through the plate
+            let b = bounds(&man);
+            assert!(b[2] < GP - 0.4 && b[2] > 0.5, "{b:?}, fdm {fdm}");
+            for (name, a, b) in [("beard", &man, &whelp), ("coals", &whelp, &hearth), ("basket", &egg, &basket)] {
+                assert!((a ^ b).volume() > 0.3, "{name}, fdm {fdm}");
+            }
+            for (name, a, b) in [
+                ("smith and hearth", &man, &hearth),
+                ("smith and anvil", &man, &anvil),
+                ("smith and bellows", &man, &bellows),
+                ("smith and egg", &man, &egg),
+                ("hatchling and bellows", &whelp, &bellows),
+            ] {
+                assert!((a ^ b).is_empty(), "{name}, fdm {fdm}");
+            }
+        }
+    }
 }

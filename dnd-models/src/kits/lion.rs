@@ -231,6 +231,11 @@ pub fn eye(sx: f64) -> V3 {
 /// Short, broad snarling cat head (local -Y forward, +X the figure's left).
 /// Returns (body ops, detail ops, ear ops).
 pub fn head_ops(cfg: &Cfg, cc: V3, r: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Vec<Op>, Vec<Op>) {
+    head_of(cfg, cc, r, s, jaw_open, V3::splat(1.0))
+}
+
+/// `head_ops`; `cheeks`: factors on the size of the cheekbones.
+pub fn head_of(cfg: &Cfg, cc: V3, r: M3, s: f64, jaw_open: f64, cheeks: V3) -> (Vec<Op>, Vec<Op>, Vec<Op>) {
     let p = |q: V3| cc + r * q * s;
     let e = |q: V3, rad: V3, rr: M3| Ellipsoid(p(q), rad * s, r * rr);
     let rf = |r| cfg.r_feature(r);
@@ -239,7 +244,7 @@ pub fn head_ops(cfg: &Cfg, cc: V3, r: M3, s: f64, jaw_open: f64) -> (Vec<Op>, Ve
     body.push(add(e(v(0.0, 1.1, 0.55), v(0.4, 0.9, 0.45), M3::ID), 0.35 * s)); // sagittal crest
     body.push(add(e(v(0.0, -0.75, 0.42), v(1.1, 0.75, 0.66), M3::ID), 0.4 * s)); // forehead
     for sx in [-1.0, 1.0] {
-        body.push(add(e(v(sx * 1.18, -0.45, -0.35), v(0.72, 1.0, 0.72), M3::ID), 0.4 * s)); // zygomatic cheeks
+        body.push(add(e(v(sx * 1.18, -0.45, -0.35), v(0.72, 1.0, 0.72).zip(cheeks, |a, b| a * b), M3::ID), 0.4 * s)); // zygomatic cheeks
         body.push(add(e(v(sx * 0.7, -1.3, 0.58), v(0.5, 0.36, 0.24), rot(0.0, -sx * 14.0, 0.0)), 0.2 * s)); // heavy brows
 
         // whisker pads

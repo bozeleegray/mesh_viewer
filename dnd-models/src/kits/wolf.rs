@@ -52,6 +52,12 @@ pub fn paw_ops(cfg: &Cfg, c: V3, f: V3, u: V3, s: f64, front: bool, side: f64, p
 /// the stop is pushed forward by `stretch` times its distance from it) so it tapers long and straight
 /// to the nose. Ears are left to ear_ops. Returns (body ops, detail ops, info).
 pub fn head_ops(cfg: &Cfg, c: V3, r: M3, s: f64, w: f64, mh: f64, jaw_open: f64, stretch: f64) -> (Vec<Op>, Vec<Op>, Head) {
+    head_of(cfg, c, r, s, w, mh, jaw_open, stretch, true)
+}
+
+/// `head_ops`; `root`: with the root of the tongue.
+#[allow(clippy::too_many_arguments)]
+pub fn head_of(cfg: &Cfg, c: V3, r: M3, s: f64, w: f64, mh: f64, jaw_open: f64, stretch: f64, root: bool) -> (Vec<Op>, Vec<Op>, Head) {
     let st = |q: V3| v(q[0], q[1] + stretch * (q[1] + 1.5).min(0.0), q[2]);
     let p = |q: V3| c + r * st(q) * s;
     let rl = |rx: f64, ry: f64, rz: f64| r * rot(rx, ry, rz);
@@ -104,7 +110,9 @@ pub fn head_ops(cfg: &Cfg, c: V3, r: M3, s: f64, w: f64, mh: f64, jaw_open: f64,
     // tongue
     body.push(add(Ellipsoid(jt(v(0.0, -3.3, -1.15)), v(0.42 * mh, 1.3, 0.2) * s, rj), 0.1 * s));
     // its root, buried in the throat: at the draft resolution the tongue came loose without it (in the Python model too)
-    body.push(add(Cone(jt(v(0.0, -2.5, -1.15)), jt(v(0.0, -1.3, -1.1)), 0.18 * s, 0.26 * s), 0.1 * s));
+    if root {
+        body.push(add(Cone(jt(v(0.0, -2.5, -1.15)), jt(v(0.0, -1.3, -1.1)), 0.18 * s, 0.26 * s), 0.1 * s));
+    }
     // crisp details (after the fur pass)
     det.push(add(e(v(0.0, -4.98, -0.12), v(0.46 * mh, 0.36, 0.33), r), 0.1 * s)); // nose leather
     for sx in [-1.0, 1.0] {

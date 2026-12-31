@@ -34,7 +34,11 @@ def raft_house():
     a rope to the bow. The open front deck holds a sand-box cook fire with a pot, a barrel, a crate
     and a rope coil. The cabin has a doorway with a rolled reed mat, barred windows and, inside, a
     small hearth, a sleeping mat, a jar and a sack. The reed-thatch roof lifts off. Pieces: base
-    (water plate, raft and cabin in one print), roof."""
+    (water plate, raft and cabin in one print), roof.
+
+    Detail pass (#2774): a snapping turtle has bitten the blade of the steering oar and pulls it down, so the
+    raftman, a halfling, hangs from the handle with his feet in the air. His dog holds him by the shirt, a duck
+    holds the dog by the tail. A frog uses his straw hat as a boat."""
     return rustmodel.pieces("swamp_raft_house")
 
 
