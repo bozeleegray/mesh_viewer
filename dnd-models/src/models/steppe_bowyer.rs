@@ -306,7 +306,7 @@ fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
 const TARGET: [f64; 3] = [18.2, -14.6, 11.9];
 /// Middle of the yak's head and of the bowyer's.
 const YAK_HEAD: [f64; 3] = [8.2, -16.7, GP + 10.9];
-const MAN_HEAD: [f64; 3] = [10.8, -9.2, GP + 13.9];
+const MAN_HEAD: [f64; 3] = [11.0, -9.5, GP + 13.9];
 
 /// Horn of the yak on side s, in the frame of its head: out, up and in again, ridged toward the root. The root is at
 /// [1.2 * s, 0.3, 0.9].
@@ -493,8 +493,8 @@ fn hider(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Ring(l.p(0.0, 0.3, 1.25), l.dir(0.0, -0.1, 1.0), 2.05 * l.s, cfg.pick(0.38, 0.48)), 0.05));
     o.push(add(l.sphere([0.0, 0.3, 2.9], 0.55), 0.08));
     let shaft = cfg.r_haft(0.36);
-    o.push(add(Cone(l.p(-2.1, -1.3, 0.55), l.p(-2.25, 2.5, 0.2), shaft, shaft), 0.05));
-    o.push(add(l.cone([-2.25, 2.5, 0.2], [-2.3, 3.6, 0.1], 0.6, 0.5), 0.06));
+    o.push(add(Cone(l.p(2.1, -1.3, 0.55), l.p(2.25, 2.5, 0.2), shaft, shaft), 0.05));
+    o.push(add(l.cone([2.25, 2.5, 0.2], [2.3, 3.6, 0.1], 0.6, 0.5), 0.06));
     o
 }
 
