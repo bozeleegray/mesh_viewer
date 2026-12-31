@@ -4,6 +4,7 @@
 //! its chimney of whipped cream lifts off. Pieces: kitchen, roof.
 use crate::geom::{linspace, v, M3, UP, V3};
 use crate::kits::fey::*;
+use crate::kits::fey_candy::{gumdrop, lollipop, peppermint, striped};
 use crate::kits::fey_sweets::*;
 use crate::kits::forest::sack;
 use crate::kits::underdark::{ball, filled, lathe};
@@ -100,7 +101,7 @@ fn icing(cfg: &Cfg) -> Manifold {
         // gumdrops where the garland is tied, but not over the door
         for x in linspace(-half, half, n + 1).skip(1).take(n - 1) {
             if side != "front" || x > DX + 8.0 {
-                on.push(gum(cfg, v(x, 0.0, ZT - 2.4), front, 1.15));
+                on.push(gumdrop(cfg, v(x, 0.0, ZT - 2.4), front, 1.15));
             }
         }
         match side {
@@ -112,21 +113,27 @@ fn icing(cfg: &Cfg) -> Manifold {
                 on.push(chain(&heart, &[0.8], cfg.seg(14)));
                 on.push(peppermint(cfg, v(0.0, 0.0, 19.6), front, 2.8));
                 for s in [-1.0, 1.0] {
-                    on.push(lollipop(cfg, 3.4, 1.0, 12.0).translate(12.6 * s, 0.0, 21.0));
-                    on.extend([[7.2, 9.4], [15.4, 29.6]].map(|[x, z]| gum(cfg, v(s * x, 0.0, z), front, 1.4)));
+                    // a little deeper in the wall, so that it stays on the plate
+                    on.push(lollipop(cfg, v(12.6 * s, cfg.pick(0.1, 0.3), 6.0), 15.0, 2.6, 0.0));
+                    on.extend([[7.2, 9.4], [15.4, 29.6]].map(|[x, z]| gumdrop(cfg, v(s * x, 0.0, z), front, 1.4)));
                 }
             }
             _ => {
-                on.push(lollipop(cfg, 3.0, 1.0, 9.0).translate(0.0, 0.0, 18.6));
+                on.push(lollipop(cfg, v(0.0, 0.0, 7.0), 11.6, 2.2, 0.0));
                 for s in [-1.0, 1.0] {
                     on.push(peppermint(cfg, v(8.6 * s, 0.0, 12.0), front, 2.3));
-                    on.extend([[4.2, 9.0], [13.2, 9.0]].map(|[x, z]| gum(cfg, v(s * x, 0.0, z), front, 1.3)));
+                    on.extend([[4.2, 9.0], [13.2, 9.0]].map(|[x, z]| gumdrop(cfg, v(s * x, 0.0, z), front, 1.3)));
                 }
             }
         }
         m.push(face(&union(&on), side));
     }
-    m.extend([-8.7, 8.7].map(|x| cane_post(cfg, DX + x, y0 - 0.7, [GROUND - 0.3, 29.0], 1.35)));
+    // canes at the door, a knob on each
+    for x in [DX - 8.7, DX + 8.7] {
+        let y = y0 - 0.7;
+        m.push(striped(cfg, &[v(x, y, GROUND - 0.3), v(x, y, 29.0)], 1.25, 4.5));
+        m.push(ball(cfg, x, y, 29.5, 1.8, [1.0; 3], 24));
+    }
     union(&m)
 }
 
@@ -250,12 +257,12 @@ fn yard(cfg: &Cfg) -> Vec<Manifold> {
     }
     m.push(biscuit(cfg, DX, -13.6, g, 3.0, 0.9));
     m.push(biscuit(cfg, DX - 1.2, -20.6, g, 3.0, 0.9));
-    m.push(lollipop(cfg, 4.2, 2.2, 17.6).rotate(0.0, 0.0, -20.0).translate(-20.4, -18.6, g + 21.6));
-    m.push(cream(cfg, 2.3, 2.6).translate(-20.4, -18.6, g));
+    m.push(lollipop(cfg, v(-20.4, -18.6, g + 0.2), 21.4, 3.4, -20.0));
+    m.push(dollop(cfg, 2.3, 2.6).translate(-20.4, -18.6, g));
     for (k, y) in [-4.0, 3.6, 11.0, 18.4].into_iter().enumerate() {
         let r = [2.1, 1.7, 2.3, 1.8][k];
-        m.push(gum(cfg, v(22.4, y, g), UP, r));
-        m.push(gum(cfg, v(-22.4, y + 2.4, g), UP, 0.25 + [1.8, 2.2, 1.6, 2.0][k]));
+        m.push(gumdrop(cfg, v(22.4, y, g), UP, r));
+        m.push(gumdrop(cfg, v(-22.4, y + 2.4, g), UP, 0.25 + [1.8, 2.2, 1.6, 2.0][k]));
     }
     m
 }
@@ -305,9 +312,9 @@ fn roof(cfg: &Cfg) -> Manifold {
     let ridge = ZT + h + e;
     m.push(chain(&[v(0.0, y0 + 0.9, ridge), v(0.0, y1 - 0.9, ridge)], &[0.9], cfg.seg(16)));
     for y in linspace(y0 + 6.4, y1 - 6.4, 6) {
-        m.push(gum(cfg, v(0.0, y, ridge + 0.5), UP, 1.4));
+        m.push(gumdrop(cfg, v(0.0, y, ridge + 0.5), UP, 1.4));
     }
-    m.extend([y0 + 2.6, y1 - 2.6].map(|y| cream(cfg, 2.3, 4.4).translate(0.0, y, ridge - 0.4)));
+    m.extend([y0 + 2.6, y1 - 2.6].map(|y| dollop(cfg, 2.3, 4.4).translate(0.0, y, ridge - 0.4)));
     // the gable window with gumdrops round it
     let z = ZT + 9.4;
     let [ring, pane, cross] = window(cfg, 0.0, z, 3.0).map(|w| w.translate(0.0, gable, 0.0));
@@ -315,7 +322,7 @@ fn roof(cfg: &Cfg) -> Manifold {
     cuts.push(&pane ^ &bx(-5.0, 5.0, gable - 3.0, CY, ZT, z + 9.0));
     for a in [-66.0, -33.0, 0.0, 33.0, 66.0f64] {
         let (s, c) = a.to_radians().sin_cos();
-        m.push(gum(cfg, v(6.4 * s, gable, z + 6.4 * c), v(0.0, -1.0, 0.0), 1.1));
+        m.push(gumdrop(cfg, v(6.4 * s, gable, z + 6.4 * c), v(0.0, -1.0, 0.0), 1.1));
     }
     m.extend([-10.6, 10.6].map(|x| peppermint(cfg, v(x, gable, ZT + 4.2), v(0.0, -1.0, 0.0), 2.3)));
     // chimney: wafers up to the cream
@@ -327,7 +334,7 @@ fn roof(cfg: &Cfg) -> Manifold {
         z += 2.4;
     }
     m.push(union(&stack));
-    m.push(cream(cfg, 4.9, 9.4).translate(x, y, top - 0.2));
+    m.push(dollop(cfg, 4.9, 9.4).translate(x, y, top - 0.2));
     // the cherry
     m.push(ball(cfg, x - 1.6, y - 2.4, top + 6.0, 1.5, [1.0; 3], 24));
     let m = diff(&union(&m), &cuts);

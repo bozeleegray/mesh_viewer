@@ -1,11 +1,11 @@
-//! Feywild Court (#1582), sweets: icing, gumdrops, peppermints, lollipops, candy canes, whipped cream, gingerbread guards in the
-//! making, copper kettles, baking molds. (Rust only)
-use crate::geom::{linspace, v, M3, V3};
+//! Feywild Court (#1582), confectionery: garlands of icing, dollops of cream, gingerbread guards in the making, copper kettles,
+//! baking molds. Gumdrops, peppermints, lollipops, candy canes and the upright peak of cream are in `kits::fey_candy`. (Rust only)
+use crate::geom::{v, M3, V3};
 use crate::kits::candy::stout_ops;
+use crate::kits::fey_candy::peppermint;
 use crate::kits::gingerbread::{arc, eye, strokes, trim, Cookie, P2};
-use crate::kits::reef_growth::facing;
 use crate::kits::underdark::{ball, lathe, profile, rock};
-use crate::kits::village::{bx, chain, cyl_y, diff, hull, place, torus, union, warped_column};
+use crate::kits::village::{bx, chain, cyl_y, diff, hull, torus, union, warped_column};
 use crate::sdf::add;
 use crate::{Cfg, Manifold};
 use std::f64::consts::PI;
@@ -20,57 +20,9 @@ pub fn swags(cfg: &Cfg, [x0, x1]: [f64; 2], z: f64, n: usize, sag: f64, r: f64) 
     chain(&line, &[r], cfg.seg(14))
 }
 
-/// Gumdrop of radius r on a surface at p with the outward normal n, 1.25 r high.
-pub fn gum(cfg: &Cfg, p: V3, n: V3, r: f64) -> Manifold {
-    let m = lathe(cfg, &[[0.0, -0.4], [r, -0.4], [r, 0.2 * r], [0.82 * r, 0.8 * r], [0.5 * r, 1.15 * r], [0.0, 1.25 * r]], 0.0, 0.0, 0.0, 24);
-    place(&m, facing(n), p)
-}
-
-/// Round peppermint of radius r on a surface: a flat disc with six curved stripes in relief.
-pub fn peppermint(cfg: &Cfg, p: V3, n: V3, r: f64) -> Manifold {
-    let t = 0.9;
-    let s = cfg.pick(0.32, 0.5);
-    let mut m = vec![lathe(cfg, &[[0.0, -0.4], [r - 0.2, -0.4], [r, 0.2], [r - 0.35, t], [0.0, t]], 0.0, 0.0, 0.0, 40)];
-    for k in 0..cfg.choose(6, 4) {
-        let a0 = 2.0 * PI * f64::from(k) / f64::from(cfg.choose(6, 4));
-        let line = linspace(0.0, 1.0, 5).map(|q| {
-            let (sn, c) = (a0 + 0.9 * q).sin_cos();
-            v(0.78 * r * q * c, 0.78 * r * q * sn, t)
-        });
-        m.push(chain(&line.collect::<Vec<_>>(), &[s], 10));
-    }
-    place(&union(&m), facing(n), p)
-}
-
-/// Lollipop in the plane y = 0 with its middle at the origin: a disc of radius r and thickness t with a spiral on both sides, on a
-/// stick that reaches `stick` below the disc.
-pub fn lollipop(cfg: &Cfg, r: f64, t: f64, stick: f64) -> Manifold {
-    let q = cfg.pick(0.38, 0.55);
-    let mut m = vec![cyl_y(0.0, 0.0, r, -0.5 * t, 0.5 * t, cfg.seg(48))];
-    for side in [-1.0, 1.0] {
-        let turns = if cfg.fdm { 1.6 } else { 2.2 };
-        let line = linspace(0.0, 1.0, 40).map(|u| {
-            let (s, c) = (2.0 * PI * turns * u).sin_cos();
-            let e = (r - 0.6 * q) * u;
-            v(side * e * c, side * 0.5 * t, e * s)
-        });
-        m.push(chain(&line.collect::<Vec<_>>(), &[q], 10));
-    }
-    let h = cfg.pick(0.75, 0.9);
-    m.push(chain(&[v(0.0, 0.0, 0.4 - r), v(0.0, 0.0, -r - stick)], &[h], cfg.seg(14)));
-    union(&m)
-}
-
-/// Upright candy cane without its crook: a rope of three strands of radius r from z0 to z1, with a knob on top.
-pub fn cane_post(cfg: &Cfg, x: f64, y: f64, [z0, z1]: [f64; 2], r: f64) -> Manifold {
-    let f = |a: f64, z: f64| r * (1.0 + 0.13 * (3.0 * a - 80.0 * z).to_radians().cos());
-    let (step, nt) = if cfg.draft { (1.2, 24) } else { (0.5, 60) };
-    let shaft = warped_column(f, z0, z1, ((z1 - z0) / step).ceil() as usize + 1, nt).translate(x, y, 0.0);
-    union(&[shaft, ball(cfg, x, y, z1 + 0.4 * r, 1.35 * r, [1.0; 3], 24)])
-}
-
-/// Dollop of whipped cream on z = 0, of radius r and height h, piped in a spiral of six ridges with a bent tip.
-pub fn cream(cfg: &Cfg, r: f64, h: f64) -> Manifold {
+/// Dollop of whipped cream on z = 0, of radius r and height h, piped in a spiral of six ridges with a narrow foot and a bent tip.
+/// `fey_candy::cream` is an upright peak that is widest at its foot.
+pub fn dollop(cfg: &Cfg, r: f64, h: f64) -> Manifold {
     let least = cfg.pick(0.5, 0.65);
     let prof = [[0.0, 0.84], [0.14, 1.0], [0.34, 0.9], [0.4, 0.84], [0.62, 0.62], [0.8, 0.38], [1.0, 0.16]].map(|[z, q]| [z * h, (q * r).max(least)]);
     let f = |a: f64, z: f64| {
@@ -83,7 +35,7 @@ pub fn cream(cfg: &Cfg, r: f64, h: f64) -> Manifold {
     union(&[body, chain(&[v(0.0, 0.0, h - 0.3 * r), v(0.05 * r, 0.0, h + 0.08 * r), v(0.24 * r, 0.0, h + 0.2 * r)], &[tip, tip, least], cfg.seg(14))])
 }
 
-/// Gingerbread guard, 25 high, standing on z = 0 and looking to -Y. `stage` 0: the bare biscuit, its arms not yet joined on;
+/// Gingerbread guard, 25 high and sculpted (`fey_candy::ginger` is a plain biscuit of any size), standing on z = 0 and looking to -Y. `stage` 0: the bare biscuit, its arms not yet joined on;
 /// 1: with icing round its edge and buttons; 2: finished, with a face and a peppermint on its chest.
 pub fn guard(cfg: &Cfg, stage: usize) -> Manifold {
     let head = (0.0, 20.6);
@@ -166,15 +118,10 @@ mod tests {
     fn parts_are_one_body() {
         for fdm in [false, true] {
             let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
-            let (o, front) = (v(0.0, 0.0, 0.0), v(0.0, -1.0, 0.0));
             let mut parts = vec![
                 ("swags", swags(cfg, [-10.0, 10.0], 0.0, 4, 2.0, 0.8), [-10.8, -1.0, -2.9], [10.8, 0.8, 0.8]),
-                ("gumdrop", gum(cfg, o, front, 1.6), [-1.6, -2.0, -1.6], [1.6, 0.4, 1.6]),
-                ("peppermint", peppermint(cfg, o, front, 2.4), [-2.4, -1.4, -2.4], [2.4, 0.4, 2.4]),
-                ("lollipop", lollipop(cfg, 3.0, 1.8, 6.0), [-3.1, -1.5, -10.0], [3.1, 1.5, 3.1]),
-                ("cane", cane_post(cfg, 0.0, 0.0, [0.0, 20.0], 1.3), [-1.8, -1.8, 0.0], [1.8, 1.8, 22.4]),
-                ("cream", cream(cfg, 4.0, 9.0), [-4.4, -4.4, -0.3], [4.4, 4.4, 10.5]),
-                ("small cream", cream(cfg, 1.8, 3.4), [-2.0, -2.0, -0.3], [2.0, 2.0, 4.5]),
+                ("dollop", dollop(cfg, 4.0, 9.0), [-4.4, -4.4, -0.3], [4.4, 4.4, 10.5]),
+                ("small dollop", dollop(cfg, 1.8, 3.4), [-2.0, -2.0, -0.3], [2.0, 2.0, 4.5]),
                 ("kettle", kettle(cfg, 3.4), [-5.6, -3.7, -0.2], [5.6, 3.7, 5.1]),
             ];
             parts.extend((0..4).map(|k| ("mold", mold(cfg, k), [-2.2, 0.0, 0.0], [2.2, 1.6, 5.0])));

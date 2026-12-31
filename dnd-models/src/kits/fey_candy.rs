@@ -175,7 +175,8 @@ pub fn ginger(cfg: &Cfg, h: f64, t: f64, arms: [f64; 2]) -> Manifold {
     union(&out)
 }
 
-/// Peak of whipped cream piped on z: radius r, height h, with eight ridges that wind upward to a tip.
+/// Peak of whipped cream piped on z: radius r, height h, with eight ridges that wind upward to a tip. For a dollop with a narrow
+/// foot and a bent tip see `fey_sweets::dollop`.
 pub fn cream(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, h: f64) -> Manifold {
     let tip = cfg.pick(0.5, 0.7);
     let f = |a: f64, q: f64| {

@@ -1,5 +1,5 @@
-//! Haunted Gothic Town (#141): the edge of the town. Bare earth, paved streets with lamps, hanging lanterns, an iron cage,
-//! rail fences, patches for a slate roof, a hand that comes up out of the ground.
+//! Haunted Gothic Town (#141): the edge of the town. Bare earth, paved streets with lamps, hanging lanterns, rail
+//! fences, patches for a slate roof, a hand that comes up out of the ground.
 use crate::geom::{V3, linspace, v};
 use crate::kits::gothic::{Roof, ZG, leaf, wet_plate};
 use crate::kits::ruin_props::plan_crack;
@@ -8,7 +8,6 @@ use crate::kits::village_walls::slope_xf;
 use crate::noise::Noise2;
 use crate::rng::Rng;
 use crate::{Cfg, Manifold};
-use std::f64::consts::PI;
 
 /// Ground plate of half sizes hx, hy with trodden earth. `f` gives the height at (x, y) from that of the level ground.
 pub fn earth(cfg: &Cfg, hx: f64, hy: f64, seed: u64, f: impl Fn(f64, f64, f64) -> f64) -> Manifold {
@@ -134,7 +133,7 @@ pub fn street_lamp(cfg: &Cfg, finial: bool) -> Manifold {
     union(&parts)
 }
 
-/// Lantern that hangs from the point p; 7 mm high.
+/// Lantern that hangs from the point p; 7 mm high. The one on a wall bracket is `gothic_props::wall_lantern`.
 pub fn hung_lantern(cfg: &Cfg, p: V3) -> Manifold {
     let square = |a: f64, z0: f64, z1: f64| bx(-a, a, -a, a, z0, z1);
     let panes = [0.0, 90.0].map(|a| {
@@ -148,36 +147,6 @@ pub fn hung_lantern(cfg: &Cfg, p: V3) -> Manifold {
         square(1.65, -6.9, -6.1),
     ]);
     at(&m, p)
-}
-
-/// Iron cage of radius r on its floor at z = 0, h high to its shoulder, with a hook 5 mm above that; what is left of the last
-/// one who was locked in lies in it.
-pub fn cage(cfg: &Cfg, r: f64, h: f64) -> Manifold {
-    let (n, b) = cfg.choose((9, 0.5), (6, 0.65));
-    let hoop = |z: f64| &cyl(0.0, 0.0, z, r + 0.25, 1.2, 40) - &cyl(0.0, 0.0, z - 1.0, r - 0.75, 4.0, 40);
-    let mut parts = vec![cyl(0.0, 0.0, 0.0, r + 0.25, 1.1, 40), hoop(h * 0.5), hoop(h - 1.0)];
-    for k in 0..n {
-        let (s, c) = (2.0 * PI * (k as f64 + 0.5) / n as f64).sin_cos();
-        let p = |f: f64, z: f64| v(c * f, s * f, z);
-        let q = r - 0.25;
-        parts.push(chain(&[p(q, 0.5), p(q, h - 0.4), p(q * 0.72, h + 1.9), p(0.3, h + 3.0)], &[b; 4], 10));
-    }
-    parts.push(sphere(1.0, 16).translate(0.0, 0.0, h + 3.0));
-    parts.push(cyl(0.0, 0.0, h + 3.0, cfg.pick(0.6, 0.75), 2.4, 12));
-    // skull, a heap of ribs and long bones
-    let skull = hull(&[sphere(1.35, 20).translate(0.0, 0.0, 3.2), sphere(0.8, 16).translate(0.0, -0.9, 2.1)]);
-    let holes = [
-        sphere(0.42, 12).translate(-0.5, -1.35, 3.0),
-        sphere(0.42, 12).translate(0.5, -1.35, 3.0),
-        sphere(0.25, 10).translate(0.0, -1.6, 2.3),
-    ];
-    parts.push(diff(&skull, &holes));
-    parts.push(sphere(1.0, 16).scale(2.2, 2.0, 1.2).translate(0.0, 0.2, 1.0));
-    let w = cfg.pick(0.45, 0.6);
-    for (a, d) in [(20.0, 0.5), (75.0, -0.4), (140.0, 0.3)] {
-        parts.push(cyl_x(d, 1.7, w, -2.3, 2.3, 10).rotate(0.0, 0.0, a));
-    }
-    union(&parts)
 }
 
 /// Length of rail fence along x from 0 to l on the ground: crooked posts and two rails. broken: the last rails have come off
@@ -265,7 +234,6 @@ mod tests {
                 ("earth", earth(&cfg, 6.0, 6.0, 3, |_, _, z| z)),
                 ("lamp", street_lamp(&cfg, true)),
                 ("lantern", hung_lantern(&cfg, v(0.0, 0.0, 0.0))),
-                ("cage", cage(&cfg, 3.2, 11.0)),
                 ("fence", rail_fence(&cfg, 14.0, 8.0, false, rng)),
                 // its last post stands alone
                 ("broken fence", &rail_fence(&cfg, 14.0, 8.0, true, rng) + &bx(-2.0, 16.0, -6.0, 3.0, 0.0, ZG)),
