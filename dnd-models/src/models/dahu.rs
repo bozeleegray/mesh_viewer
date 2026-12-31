@@ -353,7 +353,8 @@ mod tests {
         [false, true].map(|fdm| Cfg { fdm, ..Cfg::default() })
     }
 
-    /// The parts with their boxes: far from a box, the distance to the box will do.
+    /// The parts with their boxes: far from a box, the distance to the box will do. It can be less than that to the part, so "far"
+    /// has to be more than any gap that is tested.
     struct Shape(Vec<(Op, V3, V3)>);
 
     impl Shape {
@@ -364,7 +365,7 @@ mod tests {
         fn at(&self, p: V3) -> f64 {
             self.0.iter().fold(1e3, |d: f64, (a, lo, hi)| {
                 let far = (*lo - p).max(p - *hi).max(V3::splat(0.0)).len();
-                let near = if far > 0.5 { far } else { a.prim.at(p) };
+                let near = if far > 1.5 { far } else { a.prim.at(p) };
                 if a.cut { d.max(-near) } else { d.min(near) }
             })
         }
