@@ -1,11 +1,14 @@
 """Swamp Stilt Village (#293): Swamp Watchtower (#305, `swamp_watchtower`, 1x1).
 
 A tall lookout on four braced log piles. The base print carries the water plate, the piles (two tiers of
-lashed X braces on every side) and a pole ladder up the front; the lookout deck is a separate print that
+lashed X braces on every side) and a pole ladder up the front, tied to the braces; the lookout deck is a separate print that
 seats on the pile-top pins; the square reed-thatch roof is a third print that seats on pins on the four
 corner posts. The deck fills the whole square (25.0 mm), so one 25 mm base stands on it: the corner posts
 and rail stubs stand in the corners, outside the 25 mm circle. Detail pass: a spear bundle and a hanging lantern in
-the front deck corners; a moored dugout canoe and a wicker fish trap on the water. Units mm, Z up, front = -Y."""
+the front deck corners; a moored dugout canoe and a wicker fish trap on the water.
+Second detail pass (#2809): the relief is on its way. The watchman looks out for him from the roof, a hand at his brow, with an
+hourglass, a beard that hangs down the thatch and tally marks on the eave beam. The relief is a sloth halfway up the ladder,
+a toadstool on his helmet; a snail is overtaking him. Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
 
 

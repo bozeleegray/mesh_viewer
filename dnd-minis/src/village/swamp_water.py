@@ -54,7 +54,10 @@ def sunken_shrine():
     figure with three eyes and a crest of horns, holding a bowl in its lap. Vines spiral up the
     pillars and hang from the lintel; moss cushions the tops, steps and the idol. A fallen pillar
     lies in two drums half-sunk in the water, stepping stones lead in from the front-right corner,
-    and reeds and lily pads grow round the ruin. Piece: base."""
+    and reeds and lily pads grow round the ruin. Piece: base.
+
+    Detail pass (#2812): a goblin dressed up as the idol kneels before it and offers it a possum on a lily pad. The possum is
+    only playing dead; one of its young sits in the idol's bowl, another clings to the goblin's back."""
     return rustmodel.pieces("swamp_sunken_shrine")
 
 

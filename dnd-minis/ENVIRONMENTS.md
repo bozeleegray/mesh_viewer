@@ -179,6 +179,7 @@ Figures tagged `any` are listed once, at the end.
 | Behir | `behir` | monster | L | repo |
 | Beholder | `beholder` | monster | L | repo |
 | Black Pudding | `black_pudding` | monster | L | srd |
+| Buggane | `buggane` | monster | L | assigned |
 | Camazotz | `camazotz` | monster | M | repo |
 | Carrion Crawler | `carrion_crawler` | monster | L | repo |
 | Chuul | `chuul` | monster | L | srd |
@@ -1117,6 +1118,7 @@ Figures tagged `any` are listed once, at the end.
 | Brownie | `brownie` | monster | S | repo |
 | Bugbear | `bugbear` | monster | M | srd |
 | Bugbear Stalker | `bugbear_stalker` | monster | M | variant |
+| Buggane | `buggane` | monster | L | assigned |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cadejo | `cadejo` | monster | L | repo |
@@ -1752,6 +1754,7 @@ Figures tagged `any` are listed once, at the end.
 | Black Pudding | `black_pudding` | monster | L | srd |
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Bone Naga | `bone_naga` | monster | L | repo |
+| Buggane | `buggane` | monster | L | assigned |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Cat | `cat` | monster | S | assigned |
@@ -2403,6 +2406,7 @@ Figures tagged `any` are listed once, at the end.
 | Blob of Annihilation | `blob_of_annihilation` | monster | L | assigned |
 | Bogeyman | `bogeyman` | monster | L | assigned |
 | Brownie | `brownie` | monster | S | repo |
+| Buggane | `buggane` | monster | L | assigned |
 | Bulette | `bulette` | monster | L | srd |
 | Bulette Pup | `bulette_pup` | monster | M | variant |
 | Bull of Heaven | `bull_of_heaven` | monster | L | repo |
