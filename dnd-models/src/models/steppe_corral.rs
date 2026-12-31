@@ -1,11 +1,20 @@
+//! Horse Corral (#175, 3x3), one print: a round pole fence with an open gate, a snubbing post in the middle, a tack rail outside.
 //!
-use crate::geom::{v, V3};
+//! Detail pass (#2753): the horse breaker has fled to the top of his own snubbing post and squats there, his plait on end. The
+//! wild horse is a foal a few days old: up on its hind legs, it licks the toe of his boot. His hat hangs on a fence post, and
+//! a magpie watches from it.
+use crate::geom::{rot, v, UP, V3};
+use crate::kits::arctic::{coat, hand};
+use crate::kits::folk::{face, hoop, plait, spline, two_bone, Local, Mouth};
+use crate::kits::place::facing;
 use crate::kits::steppe::{grass_plate, hoof_print, stone, GP};
 use crate::kits::steppe_camp::{
     bucket, horses_clip, horses_lashing, horses_ring, horses_rope, loop_, post, rack_saddle, rope_coil, standard,
 };
-use crate::kits::village::{at, bx, cone, cyl, cyl_x, cylinder, hull, linspace_open, rod, sphere, union, G};
+use crate::kits::steppe_folk::{boot_leg, closing, foal_head, foal_mane, sash, sleeve_on};
+use crate::kits::village::{at, bx, cone, cyl, cyl_x, cylinder, hull, linspace_open, rod, solid, sphere, union, G};
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Field, Op};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -149,6 +158,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     parts.push(snub_post(cfg, 0.0, 0.0, zi, &mut rng));
     parts.push(tack_rail(cfg, lt, GP).rotate(0.0, 0.0, rot).translate(mid[0], mid[1], 0.0));
     parts.push(bucket(cfg, -17.0, -34.2, GP, 1.6, 3.0));
+    // they draw no random numbers, so everything else stays as it was
+    parts.extend([breaker(cfg), foal(cfg), magpie(cfg, rf, angs[HAT_POST])].map(|o| sculpted(cfg, &o)));
     Ok(Built { pieces: vec![("base", horses_clip(&union(&parts), hp, hp))], info: Vec::new() })
 }
 
@@ -305,4 +316,203 @@ fn tack_rail(cfg: &Cfg, l: f64, z: f64) -> Manifold {
     parts.push(lasso_pole(cfg, [-6.8, -4.2, z - 0.6], [-7.4, 0.0, zp], 43.0, 2.2));
     parts.push(lasso_pole(cfg, [6.6, -4.0, z - 0.6], [7.4, 0.0, zp], 40.0, 2.2));
     union(&parts)
+}
+
+// ---------------------------------------------------------------- the wild horse
+/// The fence post with the hat: at the back on the right, so that the magpie looks to the middle and to the front.
+const HAT_POST: usize = 4;
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// Frame round the snubbing post on the trampled earth: -Y points to the foal, to the front on the right, clear of the gate.
+fn pen() -> Local {
+    Local::new(v(0.0, 0.0, GP - 0.3), rot(0.0, 0.0, 50.0), 1.0)
+}
+
+/// The top of the snubbing post in the same direction; the soles stand on z = 0.13, a little inside its dome.
+fn perch() -> Local {
+    Local::new(pen().p(0.0, 0.0, 24.5), pen().r, 1.0)
+}
+
+/// The horse breaker, squatting on the post with his knees apart: one hand on his head, the other held out against the foal.
+fn breaker(cfg: &Cfg) -> Vec<Op> {
+    let k = perch();
+    let t = Local::new(k.p(0.0, 1.5, 3.0), k.r * rot(10.0, 0.0, 0.0), 1.0);
+    // looking down at the foal
+    let h = Local::new(t.p(0.0, -0.6, 10.6), k.r * rot(24.0, 0.0, 0.0), 0.95);
+    let mut o = vec![
+        // he sits on his heels; the tail of the coat hangs down behind the post and lies against it
+        add(k.ell([0.0, 1.2, 1.9], [2.0, 1.7, 1.9]), 0.0),
+        add(k.ell([0.0, 2.5, 1.1], [1.9, 0.85, 2.7]), 0.4),
+    ];
+    for s in [-1.0, 1.0] {
+        let fwd = k.dir(0.35 * s, -1.0, 0.0);
+        o.extend(boot_leg(cfg, k.p(1.3 * s, 1.4, 3.2), k.p(1.15 * s, -0.4, 1.45), fwd, k.dir(0.9 * s, -1.0, 0.7), (3.9, 3.8)));
+    }
+    let c = coat(t, -1.5, 0.2, 0.0);
+    let mut trim = closing(cfg, &c, -1.0);
+    trim.extend(sash(cfg, &c, -28.0));
+    o.push(add(Cone(t.p(0.0, 0.2, 8.0), h.p(0.0, 0.5, -1.2), 1.4, 1.2), 0.3));
+    o.push(add(t.cone([-2.4, 0.1, 6.9], [2.4, 0.1, 6.9], 1.45, 1.45), 0.5));
+    o.push(add(c, 0.25));
+    o.extend(trim);
+
+    // the head: shaved but for the plait, which stands on end
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, -0.18), (0.5, 0.5), 0.0));
+    for s in [-1.0, 1.0] {
+        let thin = cfg.r_feature(0.28);
+        // moustache, and eyebrows that rise to the middle
+        o.push(add(h.vine(&[[0.15 * s, -2.2, -0.84], [0.9 * s, -1.95, -0.9], [1.4 * s, -1.75, -2.1]], &[0.33, 0.33, thin]), 0.05));
+        o.push(add(h.cone([0.3 * s, -1.95, 1.05], [1.25 * s, -1.55, 0.72], thin, thin), 0.06));
+    }
+    let tail = [[-0.7, 0.2, 2.0], [-0.85, 0.3, 3.5], [-0.65, 0.3, 5.1], [-0.2, 0.2, 6.5]];
+    o.extend(plait(cfg, &tail.map(|q| h.at(V3(q))), h.dir(0.0, -1.0, 0.0), 0.85));
+
+    // the left hand lies on his head, the fingers over the forehead
+    let (palm, ahead) = (h.p(1.15, 0.1, 2.4), h.dir(-0.2, -1.0, -0.05));
+    let shoulder = t.p(2.8, 0.1, 6.9);
+    let (elbow, wrist) = two_bone(shoulder, palm - ahead * 1.15, 4.2, 4.0, k.dir(1.0, 0.2, -0.1));
+    o.extend(sleeve_on(cfg, [shoulder, elbow, wrist]));
+    o.push(add(Cone(wrist, palm - ahead * 0.3, 0.6, 0.55), 0.2));
+    o.extend(hand(cfg, palm, ahead, h.dir(-0.5, 0.0, -0.85), 1.0, true, [(18.0, 1.0), (20.0, 1.0), (20.0, 1.0), (22.0, 1.0)], 0.0));
+    // the right one says stop
+    let (palm, up) = (k.p(-1.6, -6.2, 7.2), k.dir(0.0, -0.45, 0.9));
+    let shoulder = t.p(-2.8, 0.1, 6.9);
+    let (elbow, wrist) = two_bone(shoulder, palm - up * 1.15, 4.3, 4.1, k.dir(-1.0, 0.0, -0.5));
+    o.extend(sleeve_on(cfg, [shoulder, elbow, wrist]));
+    o.push(add(Cone(wrist, palm - up * 0.3, 0.6, 0.55), 0.2));
+    o.extend(hand(cfg, palm, up, k.dir(0.1, -0.9, -0.45), 1.08, false, [(4.0, 1.0), (3.0, 1.0), (4.0, 1.0), (6.0, 1.0)], 0.0));
+    o
+}
+
+/// The foal on its hind legs, forefeet on the post under the rope, its tongue on the toe of his left boot.
+fn foal(cfg: &Cfg) -> Vec<Op> {
+    let k = pen();
+    let x0 = 0.5;
+    let up = rot(54.6, 0.0, 0.0); // Y along the back, from the rump to the withers
+    let mut o = vec![
+        add(k.ell_r([x0, -9.5, 11.7], [1.95, 3.7, 2.0], up), 0.0),
+        add(k.ell_r([x0, -11.2, 9.3], [1.95, 2.1, 2.1], up), 0.5),
+        add(k.ell_r([x0, -7.7, 14.3], [1.7, 1.9, 2.1], up), 0.5),
+    ];
+    let neck = [[x0, -7.6, 15.0], [1.0, -7.5, 17.9], [1.7, -6.95, 20.2]];
+    o.push(add(k.tube(&neck, &[1.65, 1.22, 0.97]), 0.6));
+    let haft = cfg.r_haft(0.55);
+    for s in [-1.0, 1.0] {
+        // the right forefoot (s = -1) meets the post nearer its middle, so farther out
+        let x = x0 + s;
+        let sole = if s < 0.0 { -1.85 } else { -1.25 };
+        let (elbow, knee, fetlock) = ([x, -7.0, 12.5], [x + 0.15 * s, -4.75, 13.4 + 0.3 * s], [x, -3.35, 10.4]);
+        o.push(add(k.cone(elbow, knee, 1.15, 0.72), 0.4));
+        o.push(add(k.sphere(knee, 0.8), 0.1));
+        o.push(add(k.cone(knee, fetlock, 0.64, 0.57), 0.15));
+        o.push(add(k.sphere(fetlock, 0.67), 0.1));
+        o.push(add(k.cone(fetlock, [x, -2.7, 9.8], haft, 0.6), 0.1));
+        o.push(add(k.disc([x, sole, 9.2], [x, -2.85, 9.9], 0.9, 0.68, 0.1), 0.08));
+        // hind legs, one a step ahead
+        let x = x0 + 1.25 * s;
+        let y = if s > 0.0 { -10.6 } else { -11.4 };
+        let (hock, fetlock) = ([x, y - 1.2, 4.6], [x, y, 1.4]);
+        o.push(add(k.ell([x0 + 1.0 * s, -10.9, 8.2], [1.1, 1.7, 2.1]), 0.5));
+        o.push(add(k.cone([x0 + 1.15 * s, -10.2, 7.0], hock, 1.15, 0.7), 0.4));
+        o.push(add(k.sphere(hock, 0.77), 0.1));
+        o.push(add(k.cone(hock, fetlock, 0.64, 0.57), 0.15));
+        o.push(add(k.sphere(fetlock, 0.67), 0.1));
+        o.push(add(k.cone(fetlock, [x, y + 0.35, 0.75], haft, 0.6), 0.1));
+        o.push(add(k.disc([x, y + 0.45, -0.5], [x, y + 0.35, 0.85], 0.95, 0.7, 0.1), 0.08));
+    }
+    // tail up: it has found a friend
+    let tail = [[x0, -12.5, 10.3], [x0, -13.9, 11.2], [x0 + 0.1, -14.9, 9.8], [x0 + 0.2, -14.8, 7.7]];
+    o.push(add(k.tube(&tail, &[0.6, 0.72, 0.68, cfg.pick(0.4, 0.54)]), 0.15));
+    let line = spline(&neck.map(|q| k.at(V3(q))), 5);
+    o.extend(foal_mane(cfg, &line, k.dir(0.0, -1.0, 0.1), &[(0.0, 1.6), (0.5, 1.2), (1.0, 0.95)]));
+    // what is left of the lasso: the noose
+    let noose = cfg.pick(0.36, 0.5);
+    o.push(add(hoop(k.p(0.95, -7.5, 17.4), k.dir(0.2, 0.0, 1.0), 1.28, noose), 0.05));
+    let end = [[2.15, -7.2, 17.2], [2.5, -6.9, 16.2], [2.35, -6.9, 14.9]];
+    o.push(add(k.sphere(end[0], noose + 0.25), 0.05));
+    o.push(add(k.tube(&end, &[noose]), 0.05));
+
+    // the head stretched up, the forehead away from the post
+    let nose = k.dir(0.15, 0.49, 0.86);
+    let q = Local::new(k.p(1.75, -6.9, 20.3), facing(nose, k.dir(0.0, -0.87, 0.5)), 1.1);
+    o.extend(foal_head(cfg, &q, [[-1.25, 0.5, 2.2], [1.25, 0.5, 2.2]], false));
+    let licks = [q.local(k.p(2.2, -5.0, 22.9)).0, q.local(k.p(2.25, -4.3, 23.9)).0, q.local(k.p(2.2, -3.3, 24.7)).0];
+    o.push(add(q.tube(&licks, &[0.45, 0.5, 0.48]), 0.05));
+    o
+}
+
+/// The hat of the horse breaker on a fence post of the circle rf, and the magpie on it, looking at him.
+fn magpie(cfg: &Cfg, rf: f64, ang: f64) -> Vec<Op> {
+    let (s, c) = ang.to_radians().sin_cos();
+    // the posts end between 25.7 and 27.8 mm: the crown of the hat covers both
+    let k = Local::new(v(rf * c, rf * s, GP + 24.4), rot(0.0, 0.0, ang - 90.0), 1.0);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 0.0], [1.95, 1.95, 1.2]), 0.0),
+        add(hoop(k.p(0.0, 0.0, 0.1), UP, 1.9, cfg.pick(0.58, 0.66)), 0.05),
+        add(k.cone([0.0, 0.0, 0.8], [0.0, 0.0, 2.7], 1.4, 0.75), 0.2),
+    ];
+    let b = Local::new(k.p(0.0, 0.0, 4.2), k.r * rot(-18.0, 0.0, 0.0), 1.0);
+    o.extend([
+        add(b.ell([0.0, 0.0, 0.0], [1.15, 1.7, 1.2]), 0.1),
+        add(b.ell([0.0, -1.0, 0.5], [0.95, 1.0, 1.05]), 0.3),
+        // the long tail slopes down behind the hat
+        add(b.vine(&[[0.0, 1.1, 0.2], [0.0, 2.6, 0.1], [0.0, 4.6, 0.3]], &[0.75, 0.6, cfg.pick(0.42, 0.52)]), 0.2),
+    ]);
+    let h = Local::new(b.p(0.0, -1.45, 1.75), k.r * rot(12.0, 0.0, 0.0), 1.0);
+    o.push(add(h.sphere([0.0, 0.0, 0.0], 0.92), 0.2));
+    o.push(add(h.cone([0.0, -0.6, -0.05], [0.0, -2.0, -0.3], 0.46, cfg.r_feature(0.3)), 0.06));
+    for s in [-1.0, 1.0] {
+        o.push(add(b.ell_r([1.0 * s, 0.6, 0.15], [0.42, 1.75, 0.8], rot(-6.0, 0.0, 6.0 * s)), 0.04));
+        o.push(add(h.sphere([0.68 * s, -0.5, 0.25], cfg.pick(0.27, 0.36)), 0.02));
+        if !cfg.fdm {
+            // flight feathers
+            for z in [-0.1, 0.3] {
+                o.push(sub(b.cone([1.45 * s, 0.4, z], [1.2 * s, 2.0, z - 0.1], 0.12, 0.12), 0.03));
+            }
+        }
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Man, foal and magpie are one body each and touch what carries them; between man and foal there is only the tongue.
+    #[test]
+    fn the_foal_licks_the_boot() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let zi = GP - 0.3;
+            let snub = snub_post(cfg, 0.0, 0.0, zi, &mut Rng::new(1));
+            let hinge = 250.0_f64.to_radians();
+            let gate = gate_leaf(cfg, 18.46, zi).rotate(0.0, 0.0, 68.0).translate(30.5 * hinge.cos(), 30.5 * hinge.sin(), 0.0);
+            let ang = 290.0 + 320.0 * HAT_POST as f64 / 12.0;
+            let [man, foal, bird] = [breaker(cfg), foal(cfg), magpie(cfg, 30.5, ang)].map(|o| sculpted(cfg, &o));
+            for (name, m) in [("man", &man), ("foal", &foal), ("magpie", &bird)] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(m);
+                let e = 1.5 * G - 0.3;
+                assert!(b[0] > -e && b[1] > -e && b[3] < e && b[4] < e, "{name} {b:?}, fdm {fdm}");
+            }
+            // the hoofs go into the ground, but not through the plate
+            let b = bounds(&foal);
+            assert!(b[2] < zi - 0.2 && b[2] > 0.5, "{b:?}, fdm {fdm}");
+            assert!(!(&man ^ &snub).is_empty() && !(&foal ^ &snub).is_empty(), "post, fdm {fdm}");
+            let tongue = &man ^ &foal;
+            assert!(!tongue.is_empty() && tongue.volume() < 1.0, "tongue {}, fdm {fdm}", tongue.volume());
+            assert!((&foal ^ &gate).is_empty() && (&man ^ &gate).is_empty(), "gate, fdm {fdm}");
+            // the hat holds on the shortest and on the tallest post
+            let (s, c) = ang.to_radians().sin_cos();
+            for h in [23.7, 25.3] {
+                let p = post(cfg, 30.5 * c, 30.5 * s, GP, h, 1.25, false);
+                assert!((&bird ^ &p).volume() > 0.5, "hat on a post of {h}, fdm {fdm}");
+            }
+        }
+    }
 }
