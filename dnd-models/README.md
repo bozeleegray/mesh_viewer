@@ -124,6 +124,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
 | `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
+| (Rust only) a skeleton in a scene, about 24 mm high: hips with spine and ribs, two bones with knobs, bare foot, spread hand | `kits::bones`: `torso`, `limb`, `leg`, `spread` (Ruined Amphitheater, Iron Town Gate) |
 | `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
 | `young_dragon.py`: head, horns, eyes, scales; the body, legs, wings, spines and boulder; `wyrmling.py`; `dragon_heads.py` (one head per color) | `kits::dragon`; `kits::true_dragon` (`Spine::along`, `young`, `wyrmling`); `kits::dragon_heads` |
 | (Rust only) adult and ancient dragons of any color: a standing and a perched pose, legs, wings that can have holes, the ancient one's tower; the scene is the model's own | `kits::great_dragon`: `adult_pose`, `ancient_pose`, `build`, `tower`, `pillar`, `on_tower`, `up` (Adult and Ancient Black Dragon) |
