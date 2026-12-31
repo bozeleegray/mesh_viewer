@@ -261,6 +261,15 @@ pub fn branch(cfg: &Cfg, pts: &[V3], [r0, r1]: [f64; 2], twigs: usize, l: f64, r
     union(&out)
 }
 
+/// Snow on the upper side of a `branch` through the same points with the same radii, over a range of its smoothed points
+/// (five from each point to the next).
+pub fn snow_on(cfg: &Cfg, pts: &[V3], [r0, r1]: [f64; 2], part: std::ops::RangeInclusive<usize>) -> Manifold {
+    let c = smooth(pts, 5);
+    let r = |k: usize| r0 + (r1 - r0) * k as f64 / (c.len() - 1) as f64;
+    let line: Vec<V3> = part.clone().map(|k| c[k] + UP.perp((c[k + 1] - c[k - 1]).unit()) * (0.75 * r(k))).collect();
+    chain(&line, &part.map(|k| 0.85 * r(k)).collect::<Vec<_>>(), cfg.seg(16))
+}
+
 /// Cutter for a frost star of radius r in a level surface at z, `deep` mm deep: six arms with side needles round a hexagon.
 pub fn frost_star(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, deep: f64) -> Manifold {
     let g = cfg.pick(0.3, 0.5);
@@ -582,6 +591,11 @@ mod tests {
                 let b = bounds(&m);
                 assert!((0..3).all(|i| b[i] > low[i] - 0.02 && b[i + 3] < high[i] + 0.02), "{name}, fdm {fdm}: {b:?}");
             }
+            // snow lies on a branch, most of it in the open
+            let limb = [v(0.0, 0.0, 0.0), v(4.0, 0.0, 6.0), v(12.0, 1.0, 12.0), v(22.0, 1.0, 17.0)];
+            let (bare, snow) = (branch(cfg, &limb, [1.7, 1.3], 0, 0.0, rng), snow_on(cfg, &limb, [1.7, 1.3], 8..=13));
+            assert_eq!((&bare + &snow).decompose().len(), 1, "snow, fdm {fdm}");
+            assert!((&snow - &bare).volume() > 0.3 * snow.volume(), "snow, fdm {fdm}: {} of {}", (&snow - &bare).volume(), snow.volume());
             // a sprite's door hangs together with the wall; a door and a window go through it, and the frost star is no deeper than asked
             let [ring, recess] = wall.sprite_door(cfg, 40.0, 14.0, 2.0);
             let shut = &(&body - &recess) + &ring;
