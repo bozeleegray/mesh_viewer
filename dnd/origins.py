@@ -140,6 +140,8 @@ ORIGINS = {
     "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
     # Spain
     "Tió de Nadal": ("catalan", "tio_de_nadal"),         # read about on 2026-12-31
+    # Palatinate
+    "Elwetritsch": ("germanic", "elwetritsch"),           # read about on 2026-12-31
     # Bavaria and Austria
     "Habergeiß": ("germanic", "habergeiss"),             # read about on 2026-12-31
     "Perchta": ("germanic", "perchta"),                   # read about on 2026-12-31
