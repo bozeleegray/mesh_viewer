@@ -84,6 +84,7 @@ Figures tagged `any` are listed once, at the end.
 | Mari Lwyd | `mari_lwyd` | monster | M | repo |
 | Medusa | `medusa` | monster | M | srd |
 | Namahage | `namahage` | monster | M | repo |
+| Nisse | `nisse` | monster | S | assigned |
 | Ogre | `ogre` | monster | L | srd |
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
@@ -764,6 +765,7 @@ Figures tagged `any` are listed once, at the end.
 | Nandi bear | `nandi_bear` | monster | L | assigned |
 | Needle Blight | `needle_blight` | monster | M | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Nisse | `nisse` | monster | S | assigned |
 | Nixie | `nixie` | monster | M | repo |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
@@ -989,6 +991,7 @@ Figures tagged `any` are listed once, at the end.
 | Mule | `mule` | monster | M | assigned |
 | Myrmecoleon | `myrmecoleon` | monster | L | assigned |
 | Nandi bear | `nandi_bear` | monster | L | assigned |
+| Nisse | `nisse` | monster | S | assigned |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuno sa punso | `nuno_sa_punso` | monster | S | assigned |
 | Nurikabe | `nurikabe` | monster | L | repo |
@@ -2457,6 +2460,7 @@ Figures tagged `any` are listed once, at the end.
 | Namahage | `namahage` | monster | M | repo |
 | Nian | `nian` | monster | L | repo |
 | Night Hag | `night_hag` | monster | M | srd |
+| Nisse | `nisse` | monster | S | assigned |
 | Nopperabo | `nopperabo` | monster | M | repo |
 | Normal Squirrel | `normal_squirrel` | monster | S | assigned |
 | Nuppeppo | `nuppeppo` | monster | M | repo |

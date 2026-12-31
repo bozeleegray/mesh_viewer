@@ -68,6 +68,7 @@ ORIGINS = {
     # Norse and Germanic
     "Troll": ("norse", "troll"),
     "Gulon": ("norse", "gulon"),                          # Olaus Magnus, 1555: the glutton of northern Sweden
+    "Nisse (folklore)": ("norse", "nisse"),               # the tomte of Sweden
     "Barrow-wight": ("norse", "wight"),
     "Dwarf (folklore)": ("norse, germanic", "duergar"),
     "Dökkálfar and Ljósálfar": ("norse", "drow"),
