@@ -256,7 +256,10 @@ def swamp_smokehouse():
     (separate print) carries the hut and a porch whose rail is hung with drying fish and eels; inside,
     a smouldering hearth under two smoking poles hung with fish and eels. The reed-thatch roof lifts
     off and carries a raised plank smoke vent on the ridge. A pole ladder climbs from the water to the
-    porch. Pieces: base, hut, roof."""
+    porch. Pieces: base, hut, roof.
+
+    Detail pass (#2806): a raccoon on the eave, its back against the warm smoke vent, has angled a smoked fish from the porch
+    rail and lowers it to its kit, which waits on the porch with a pot. A live catfish waves goodbye from the water."""
     return rustmodel.pieces("swamp_smokehouse")
 
 
