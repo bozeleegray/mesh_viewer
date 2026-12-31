@@ -1,9 +1,14 @@
 //! Druid's Grove (3x3). Pieces: base (one print; solid scenery).
-use crate::geom::{linspace, modulo, v, V3};
+//!
+//! Detail pass (#2716): a wild sow scratches her flank on a standing stone, eyes shut, and the druid holds the stone up from
+//! behind with his back. One piglet copies its mother on a toadstool, one sits in the offering bowl with the apple in its mouth.
+use crate::geom::{linspace, modulo, rot, v, V3};
+use crate::kits::folk::{face, two_bone, Local, Mouth};
 use crate::kits::forest::{grove_plate, offering_bowl, rock, standing_stone, toadstool, PH};
-use crate::kits::village::{at, bx, chain, cyl, diff, hull, sphere, union, G};
+use crate::kits::village::{at, bx, chain, cyl, diff, hull, solid, sphere, union, G};
 use crate::kits::village_organic::{bark_trunk, buttress_roots, leaf};
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Field, Op, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -97,9 +102,22 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     keep.extend([[-32.0, -34.0, 3.5], [33.5, -31.0, 2.5]]);
     let plate = grove_plate(cfg, hx, hx, &mut rng, &keep, 48.0, 34.0);
+    // they draw no random numbers, so everything else stays as it was
+    let mut guests: Vec<Manifold> = [sow(cfg), druid(cfg), rubbing_piglet(cfg), piglet_in_the_bowl(cfg)].map(|o| sculpted(cfg, &o)).into();
+    let [x, y] = own_toadstool();
+    guests.push(toadstool(cfg, x, y, PH - 0.2, 2.6, 1.7));
     let base =
-        &union(&[vec![plate, ancient, altar_], young, stones, shrooms, path].concat()) ^ &bx(-hx, hx, -hx, hx, -1.0, 200.0);
+        &union(&[vec![plate, ancient, altar_], young, stones, shrooms, path, guests].concat()) ^ &bx(-hx, hx, -hx, hx, -1.0, 200.0);
     Ok(Built { pieces: vec![("base", base)], info: Vec::new() })
+}
+
+/// Direction (degrees) and distance from the middle of the stone that the sow has chosen.
+const RUBBED: [f64; 2] = [-158.0, 27.5];
+
+/// Frame of that stone: its face toward -y, z from the ground.
+fn at_stone() -> Local {
+    let a = RUBBED[0].to_radians();
+    Local::new(v(RUBBED[1] * a.cos(), RUBBED[1] * a.sin(), PH), rot(0.0, 0.0, RUBBED[0] - 90.0), 1.0)
 }
 
 /// Ball of leaves round point c: leaves pitched up 25-40 degrees, radiating from c.
@@ -225,4 +243,199 @@ fn altar(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         candles.push(cyl(cx, cy, zt - 0.2, 1.3, 0.8, cfg.seg(16)));
     }
     union(&[vec![blk, bowl], feet, candles].concat())
+}
+
+// ---------------------------------------------------------------- the sow and the stone
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The sow inside the ring, her right flank against the stone, her snout in the air.
+fn sow(cfg: &Cfg) -> Vec<Op> {
+    // she faces -x of the stone's frame, toward the entrance; the stone is on the side of her -x
+    let t = at_stone();
+    let k = Local::new(t.p(0.6, -4.0, 0.0), t.r * rot(0.0, 0.0, -90.0), 1.0);
+    let thin = cfg.r_feature(0.32);
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 4.9], [2.5, 4.7, 2.6]), 0.0),
+        add(k.ell([0.0, -2.7, 5.3], [2.35, 2.3, 2.7]), 0.5),
+        add(k.ell([0.0, 3.0, 4.9], [2.3, 2.2, 2.5]), 0.5),
+        // curly tail
+        add(k.vine(&[[0.0, 4.9, 6.0], [0.4, 5.9, 6.2], [1.1, 5.8, 5.4], [0.7, 5.6, 4.6]], &[0.6, 0.48, 0.45, 0.45]), 0.1),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(k.cone([1.3 * s, -2.8, 3.8], [1.3 * s, -2.9, 0.9], 1.15, 0.65), 0.3));
+        o.push(add(k.cone([1.3 * s, 3.2, 4.0], [1.4 * s, 3.9, 2.3], 1.5, 0.85), 0.3));
+        o.push(add(k.cone([1.4 * s, 3.9, 2.3], [1.35 * s, 3.4, 0.9], 0.8, 0.62), 0.12));
+        for y in [-2.95, 3.35] {
+            o.push(add(k.disc([1.32 * s, y - 0.15, -0.3], [1.32 * s, y, 1.1], 0.85, 0.68, 0.1), 0.05));
+        }
+    }
+    // bristles along the back
+    for i in 0..7 {
+        let y = -3.6 + 1.05 * f64::from(i);
+        let z = 7.6 - 0.05 * f64::from(i * i) / 2.0;
+        o.push(add(k.cone([0.0, y, z - 0.7], [0.0, y + 0.8, z + 0.7], 0.75, cfg.r_feature(0.36)), 0.12));
+    }
+    // the head thrown back
+    let h = Local::new(k.p(0.0, -5.2, 6.6), k.r * rot(-24.0, 0.0, 0.0), 1.0);
+    let g = cfg.pick(0.15, 0.24);
+    o.extend([
+        add(h.ell([0.0, 0.3, 0.0], [1.95, 2.3, 2.1]), 0.5),
+        add(h.cone([0.0, -1.2, -0.3], [0.0, -3.7, -0.7], 1.4, 0.95), 0.35),
+        add(h.disc([0.0, -3.6, -0.65], [0.0, -4.5, -0.75], 1.0, 1.05, 0.2), 0.08),
+        // blissful mouth
+        sub(h.vine(&[[-1.35, -1.6, -0.75], [-1.1, -2.6, -1.25], [-0.85, -3.5, -1.3]], &[g; 3]), 0.03),
+        sub(h.vine(&[[1.35, -1.6, -0.75], [1.1, -2.6, -1.25], [0.85, -3.5, -1.3]], &[g; 3]), 0.03),
+    ]);
+    for s in [-1.0, 1.0] {
+        o.push(add(h.vine(&[[1.2 * s, 0.2, 1.3], [2.1 * s, 0.0, 2.5], [2.5 * s, -0.3, 3.5]], &[0.75, 0.75, thin]), 0.12));
+        o.push(add(h.cone([0.8 * s, -2.9, -1.1], [1.25 * s, -3.0, -0.1], cfg.r_feature(0.36), thin), 0.05));
+        // shut eye
+        o.push(add(h.sphere([1.2 * s, -1.0, 0.9], 0.58), 0.08));
+        if !cfg.fdm {
+            o.push(sub(h.vine(&[[0.95 * s, -1.6, 0.85], [1.4 * s, -1.52, 1.1], [1.75 * s, -1.1, 0.85]], &[0.13; 3]), 0.03));
+            o.push(sub(h.sphere([0.4 * s, -4.6, -0.7], 0.24), 0.03));
+        }
+    }
+    o
+}
+
+/// The druid outside the ring, his back against the stone and both hands on its edges, heels in the moss.
+fn druid(cfg: &Cfg) -> Vec<Op> {
+    // he faces away from the grove; the stone is at y = 0
+    let t = at_stone();
+    let k = Local::new(t.p(0.0, 0.0, 0.0), t.r * rot(0.0, 0.0, 180.0), 1.0);
+    let thin = cfg.r_feature(0.36);
+    let mut o = vec![
+        // robe: chest, waist, and the skirt over the thighs
+        add(k.ell([0.0, -3.0, 11.0], [2.7, 1.85, 2.2]), 0.0),
+        add(k.cone([0.0, -3.2, 10.6], [0.0, -4.5, 6.6], 2.0, 2.0), 0.4),
+        add(k.cone([0.0, -4.7, 6.4], [0.0, -6.3, 3.4], 2.1, 2.5), 0.4),
+        add(Ring(k.p(0.0, -4.1, 7.8), k.dir(0.0, -0.31, 0.95), 1.9, cfg.pick(0.4, 0.5)), 0.05),
+        add(k.cone([0.0, -3.0, 12.6], [0.0, -3.2, 14.4], 1.0, 0.95), 0.3),
+    ];
+    if !cfg.fdm {
+        for x in [-1.6, -0.55, 0.55, 1.6] {
+            o.push(sub(k.cone([0.7 * x, -6.4, 6.6], [x, -8.5, 2.6], 0.12, 0.2), 0.05)); // folds
+        }
+    }
+    for s in [-1.0, 1.0] {
+        let (hip, ankle) = (k.p(1.0 * s, -4.8, 6.2), k.p(1.5 * s, -8.4, 1.0));
+        let (knee, _) = two_bone(hip, ankle, 3.8, 3.6, k.dir(0.2 * s, -0.4, 1.0));
+        o.push(add(Cone(hip, knee, 1.5, 1.3), 0.3));
+        o.push(add(Cone(knee, ankle, 0.95, 0.7), 0.15));
+        // sandal on its heel, toes up
+        o.push(add(k.sphere([1.5 * s, -8.4, 0.4], 0.8), 0.1));
+        o.push(add(k.cone([1.5 * s, -8.5, 0.4], [1.75 * s, -10.2, 1.3], 0.62, 0.68), 0.15));
+        // arm in a wide sleeve, the hand round the edge of the stone
+        let (shoulder, wrist) = (k.p(2.5 * s, -2.9, 12.0), k.p(2.9 * s, -0.9, 9.4));
+        let (elbow, _) = two_bone(shoulder, wrist, 2.9, 2.7, k.dir(s, -0.5, -0.2));
+        o.push(add(Sphere(shoulder, 1.2), 0.3));
+        o.push(add(Cone(shoulder, elbow, 1.15, 1.05), 0.2));
+        o.push(add(Cone(elbow, elbow.lerp(wrist, 0.75), 1.05, 1.25), 0.15));
+        o.push(add(Cone(elbow, wrist, 0.7, 0.65), 0.05));
+        o.push(add(k.ell([2.55 * s, -0.2, 9.3], [0.75, 1.0, 0.85]), 0.15));
+        for z in cfg.choose(vec![8.7, 9.3, 9.9], vec![8.8, 9.8]) {
+            o.push(add(k.cone([2.6 * s, 0.1, z], [2.1 * s, 1.3, z], thin, thin), 0.05));
+        }
+    }
+    // the head: teeth clenched, eyes up, a beard and a wreath with antlers
+    let h = Local::new(k.p(0.0, -3.6, 16.2), k.r * rot(-8.0, 0.0, 0.0), 0.95);
+    o.extend(face(cfg, &h, Mouth::Grit, (0.0, 0.18), (0.6, 0.55), 0.4));
+    for (x, l) in [(-1.3, 3.4), (-0.65, 4.8), (0.0, 5.4), (0.65, 4.7), (1.3, 3.3)] {
+        o.push(add(h.cone([0.95 * x, -1.35, -1.9], [0.75 * x, -1.7, -l], 0.6, cfg.r_feature(0.38)), 0.12));
+    }
+    o.push(add(h.ell([0.0, 0.7, -0.2], [2.05, 1.7, 2.1]), 0.1)); // hair
+    o.push(add(Ring(h.p(0.0, 0.1, 1.2), h.dir(0.0, -0.1, 1.0), 1.85, cfg.pick(0.4, 0.5)), 0.05));
+    for s in [-1.0, 1.0] {
+        let beam = [[1.1 * s, 0.1, 1.7], [2.1 * s, 0.3, 3.0], [2.2 * s, 0.1, 4.6]];
+        let r = cfg.pick(0.42, 0.55);
+        o.push(add(h.vine(&beam, &[r + 0.1, r, r]), 0.08));
+        o.push(add(h.cone([2.0 * s, 0.3, 2.9], [3.2 * s, 0.0, 3.7], r, thin), 0.06));
+        for a in [25.0_f64, 75.0, 125.0] {
+            let (n, c) = a.to_radians().sin_cos();
+            o.push(add(h.ell([1.95 * s * n, 0.1 - 1.95 * c, 1.45], [0.6, 0.6, 0.45]), 0.05)); // leaves of the wreath
+        }
+    }
+    o
+}
+
+/// Piglet in the frame k: feet at the origin, facing -y, 4 units high, with stripes on its back.
+fn piglet(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.0, 1.9], [1.2, 1.9, 1.2]), 0.0),
+        add(k.sphere([0.0, -2.0, 2.4], 1.1), 0.2),
+        add(k.cone([0.0, -2.4, 2.2], [0.0, -3.3, 2.0], 0.65, 0.55), 0.12),
+        add(k.vine(&[[0.0, 1.7, 2.4], [0.2, 2.3, 2.7], [0.6, 2.3, 2.2]], &[0.45; 3]), 0.05),
+    ];
+    for s in [-1.0, 1.0] {
+        for y in [-1.05, 1.05] {
+            o.push(add(k.cone([0.6 * s, y, 1.4], [0.65 * s, y, 0.2], 0.55, 0.48), 0.12));
+        }
+        o.push(add(k.cone([0.6 * s, -1.7, 3.1], [1.05 * s, -1.8, 4.0], 0.5, cfg.r_feature(0.36)), 0.06));
+        o.push(add(k.sphere([0.62 * s, -2.75, 2.85], cfg.r_feature(0.3)), 0.03));
+        if !cfg.fdm {
+            for x in [0.3, 0.8] {
+                let top = |y: f64| 1.9 + 1.2 * (1.0 - (x / 1.2_f64).powi(2) - (y / 1.9_f64).powi(2)).sqrt();
+                o.push(sub(k.vine(&[[x * s, -0.8, top(-0.8)], [x * s, 0.2, top(0.2)], [x * s, 1.1, top(1.1)]], &[0.13; 3]), 0.03));
+            }
+        }
+    }
+    o
+}
+
+/// Where the toadstool of the first piglet stands.
+fn own_toadstool() -> [f64; 2] {
+    let p = at_stone().p(4.6, -8.6, 0.0);
+    [p[0], p[1]]
+}
+
+/// The first piglet, its flank against the toadstool.
+fn rubbing_piglet(cfg: &Cfg) -> Vec<Op> {
+    let t = at_stone();
+    let r = t.r * rot(0.0, 0.0, -90.0);
+    let c = t.p(4.6, -8.6 - 1.6, -0.15);
+    piglet(cfg, &Local::new(c, r, cfg.pick(1.0, 1.15)))
+}
+
+/// The second piglet on the fruit in the bowl of the altar, the apple in its mouth.
+fn piglet_in_the_bowl(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(1.6, 0.7, PH + 7.5 + 2.4), rot(0.0, 0.0, -20.0), cfg.pick(1.0, 1.15));
+    let mut o = piglet(cfg, &k);
+    o.push(add(k.sphere([0.0, -3.75, 1.75], 0.85), 0.03));
+    o.push(add(k.cone([0.0, -3.85, 2.4], [0.15, -3.95, 3.1], cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.03));
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Each guest is one body on its place; sow and druid both touch the stone and not each other.
+    #[test]
+    fn the_stone_stands() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (hx, t) = (1.5 * G - 0.2, at_stone());
+            let stone = standing_stone(cfg, t.c[0], t.c[1], 16.0, 5.6, 3.6, &mut Rng::new(1), RUBBED[0] + 180.0);
+            let [sow, druid, rubs, feasts] =
+                [sow(cfg), druid(cfg), rubbing_piglet(cfg), piglet_in_the_bowl(cfg)].map(|o| sculpted(cfg, &o));
+            for (name, m) in [("sow", &sow), ("druid", &druid), ("piglet", &rubs), ("piglet in the bowl", &feasts)] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(m);
+                assert!(b[0] > -hx && b[1] > -hx, "{name} {b:?}, fdm {fdm}");
+                if name != "piglet in the bowl" {
+                    assert!(b[2] < PH - 0.1 && b[2] > 0.5, "{name} {b:?}, fdm {fdm}");
+                }
+            }
+            assert!(!(&sow ^ &stone).is_empty() && !(&druid ^ &stone).is_empty(), "the stone, fdm {fdm}");
+            assert!((&sow ^ &druid).is_empty() && (&sow ^ &rubs).is_empty(), "fdm {fdm}");
+            let [x, y] = own_toadstool();
+            assert!(!(&rubs ^ &toadstool(cfg, x, y, PH - 0.2, 2.6, 1.7)).is_empty(), "toadstool, fdm {fdm}");
+            assert!(!(&feasts ^ &offering_bowl(cfg, 1.5, 0.3).translate(0.0, 0.0, 7.5)).is_empty(), "bowl, fdm {fdm}");
+        }
+    }
 }
