@@ -1009,6 +1009,7 @@ Figures tagged `any` are listed once, at the end.
 | Ogrillon Ogre | `ogrillon_ogre` | monster | L | assigned |
 | Orc Shaman | `orc_shaman` | monster | M | variant |
 | Orc Warrior | `orc_warrior` | monster | M | srd |
+| Ovinnik | `ovinnik` | monster | L | assigned |
 | Panotti | `panotti` | monster | M | assigned |
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
@@ -2490,6 +2491,7 @@ Figures tagged `any` are listed once, at the end.
 | Oboroguruma | `oboroguruma` | monster | M | repo |
 | Okiku | `okiku` | monster | M | repo |
 | Oni | `oni` | monster | L | srd |
+| Ovinnik | `ovinnik` | monster | L | assigned |
 | Panotti | `panotti` | monster | M | assigned |
 | Phase Spider | `phase_spider` | monster | L | srd |
 | Plague Zombie | `plague_zombie` | monster | M | repo |
