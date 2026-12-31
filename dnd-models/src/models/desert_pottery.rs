@@ -1,12 +1,19 @@
 //! Pottery Workshop (2x2). Pieces: base (plate, workshop walls and fittings, kiln, yard), roof.
-use crate::geom::{interp, linspace, v};
+//!
+//! Detail pass (#2746): an ostrich wanted to put its head in the sand and took the potter's best jar for it. Now it is stuck and
+//! runs about the yard, the potter on its back, pulling at both handles. One chick has put on a bowl, because that is how it is
+//! done; the other one stares. In the nest in the corner an egg hatches, and one of the eggs is a jug.
+use crate::geom::{interp, linspace, rot, v, M3};
 use crate::kits::desert::{
     basket, bench, civic_vigas, course_grooves, crbox, door, heap, pointed_lattice, roof_lid, shelf, shell, works_clip,
 };
-use crate::kits::village::{arange, bx, cone, cyl, cyl_y, diff, jar, revolve, rod, section, sphere, union, G, T};
+use crate::kits::folk::{face, grip, two_bone, Gown, Local, Mouth};
+use crate::kits::limbs::FlatCone;
+use crate::kits::village::{arange, bx, cone, cyl, cyl_y, diff, jar, revolve, rod, section, solid, sphere, union, G, T};
 use crate::kits::village_terrain::ripple_plate;
 use crate::kits::village_walls::pointed_shape;
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Field, Op, Ring, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 
 const PW_ZT: f64 = 36.0;
@@ -49,7 +56,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         cyl(KX, KY, 0.0, K_R + 2.6, 20.0, cfg.seg(48)),
     ]);
     let plate = ripple_plate(cfg, G - 0.2, &mut rng, &union(&keep), 10.0);
-    let base = union(&[vec![plate, shell_, kiln_, pw_interior(cfg)], yard].concat());
+    // they draw no random numbers, so everything else stays as it was
+    let guests = vec![sculpted(cfg, &ride(cfg)), sculpted(cfg, &copycat(cfg)), sculpted(cfg, &gaper(cfg)), nest(cfg)];
+    let base = union(&[vec![plate, shell_, kiln_, pw_interior(cfg)], yard, guests].concat());
     // roof: flat lid with a row of bowls and two jars set out to dry
     let (roof, z1) = roof_lid(cfg, PW_HX, PW_HY, PW_R, PW_ZT, false);
     let mut ware = [-7.5, -4.2, -0.9, 2.4]
@@ -290,4 +299,283 @@ fn pw_interior(cfg: &Cfg) -> Manifold {
     parts.push(basket(cfg, ix0 + 1.8, 15.0, ZF, 1.9, 2.0, true));
     parts.push(jar(cfg, ix1 - 1.8, iy0 + 1.5, ZF - 0.1, 1.8, 5.0, false));
     union(&parts)
+}
+
+// ---------------------------------------------------------------- the ostrich
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// The ostrich between the drying boards, on the run to the front right.
+fn ostrich() -> Local {
+    Local::new(v(-6.0, -10.5, PH), rot(0.0, 0.0, 35.0), 1.0)
+}
+
+/// The jar on its head, upside down: the mouth at z = 0, the foot at the top.
+fn helmet() -> Local {
+    let k = ostrich();
+    Local::new(k.p(0.0, -5.0, 20.6), k.r * rot(0.0, 10.0, 0.0), 1.0)
+}
+
+/// Ostrich, jar and potter, who hold on to each other.
+fn ride(cfg: &Cfg) -> Vec<Op> {
+    let mut o = stuck_jar(cfg);
+    o.extend(bird(cfg));
+    o.extend(potter(cfg));
+    o
+}
+
+fn stuck_jar(cfg: &Cfg) -> Vec<Op> {
+    let j = helmet();
+    let jar = || Gown {
+        rows: [[0.0, 1.95], [0.7, 1.75], [1.4, 1.4], [2.2, 1.65], [3.6, 2.55], [4.9, 2.7], [6.3, 2.1], [7.2, 1.5]].map(|[z, r]| [z, r, r, 0.0, 0.0]).to_vec(),
+        folds: |_: f64, _: f64| 0.0,
+        frame: j,
+    };
+    let mut o = vec![add(jar(), 0.0)];
+    if !cfg.fdm {
+        // two lines and a zigzag round the belly
+        for z in [3.7, 5.9] {
+            o.push(sub(jar().band(0.0, 360.0, z, 0.0, 0.14), 0.03));
+        }
+        let zigzag: Vec<(f64, f64)> = (0..=72).map(|i| (5.0 * f64::from(i), 4.3 + f64::from((i % 6 - 3_i32).abs()) / 3.0)).collect();
+        let points = jar().line(&zigzag, 0.0);
+        o.extend(points.windows(2).map(|w| sub(Cone(w[0], w[1], 0.13, 0.13), 0.02)));
+    }
+    // the mouth is wider than the neck in it
+    o.push(sub(j.cone([0.0, 0.0, -0.6], [0.0, 0.0, 0.3], 1.35, 1.2), 0.05));
+    for s in [-1.0, 1.0] {
+        o.push(add(j.vine(&[[1.2 * s, 0.0, 1.3], [2.5 * s, 0.0, 0.8], [3.2 * s, 0.0, 1.9], [2.2 * s, 0.0, 3.4]], &[cfg.pick(0.45, 0.55)]), 0.08));
+    }
+    o
+}
+
+/// The ostrich: a long stride, both feet on the ground, wings out for balance.
+fn bird(cfg: &Cfg) -> Vec<Op> {
+    let k = ostrich();
+    let j = helmet();
+    let b = Local::new(k.p(0.0, 0.3, 12.2), k.r * rot(-8.0, 0.0, 0.0), 1.0);
+    let mut o = vec![
+        add(b.ell([0.0, 0.0, 0.0], [3.2, 5.0, 3.3]), 0.1),
+        add(k.ell([0.0, -2.8, 12.8], [2.5, 2.4, 2.7]), 0.6),
+    ];
+    // bare neck, swung forward and up into the jar
+    let throat = [[0.0, -3.6, 13.6], [0.0, -6.0, 14.7], [-0.2, -6.6, 17.2], [0.0, -5.6, 19.4], k.local(j.p(0.0, 0.0, 0.6)).0, k.local(j.p(0.0, 0.0, 2.2)).0];
+    o.push(add(k.vine(&throat, &[1.9, 1.35, 1.0, 0.9, 0.85, 0.85]), 0.3));
+    // thigh, shin, foot with two toes
+    let shank = cfg.pick(0.65, 0.75);
+    for (knee, heel, foot) in [
+        ([2.1, -2.2, 8.2], [2.0, -0.9, 4.7], [1.9, -3.6, 0.5]),
+        ([-2.1, 0.6, 7.9], [-2.0, 3.6, 4.6], [-1.9, 2.6, 0.5]),
+    ] {
+        let s = f64::signum(knee[0]);
+        o.push(add(k.cone([1.5 * s, 0.2, 10.6], knee, 1.9, 1.6), 0.4));
+        o.push(add(k.cone(knee, heel, 1.45, shank + 0.1), 0.2));
+        o.push(add(k.sphere(heel, shank + 0.2), 0.1));
+        o.push(add(k.cone(heel, foot, shank, shank), 0.1));
+        let [x, y, _] = foot;
+        o.push(add(k.cone([x, y + 0.2, 0.45], [x - 0.15 * s, y - 2.1, 0.25], 0.75, 0.55), 0.12));
+        o.push(add(k.cone([x, y, 0.4], [x + 0.95 * s, y - 1.1, 0.25], 0.6, 0.45), 0.1));
+    }
+    // plumage: tufts on the flanks and the rump, below the seat of the potter, tips to the back
+    let tip = cfg.r_feature(0.35);
+    for (i, y) in [-2.6_f64, -0.9, 0.8, 2.5, 3.9].into_iter().enumerate() {
+        let q = (1.0 - (y / 5.0).powi(2)).sqrt();
+        for a in [58.0_f64, 84.0, 110.0, 136.0, 162.0] {
+            let (n, c) = (a + 13.0 * (i % 2) as f64).to_radians().sin_cos();
+            for s in [-1.0, 1.0] {
+                let root = [3.0 * q * n * s, y, 3.1 * q * c];
+                o.push(add(b.cone(root, [root[0] + 0.45 * n * s, y + 1.6, root[2] - 0.55], 0.75, tip), 0.1));
+            }
+        }
+    }
+    // tail: a fan of plumes that curl over at the tips
+    for i in 0..7 {
+        let (n, c) = (22.0 * (f64::from(i) - 3.0)).to_radians().sin_cos();
+        let plume = [[0.5 * n, 3.9, 12.6], [2.0 * n, 6.3, 12.7 + 2.2 * c], [3.3 * n, 7.6, 12.6 + 3.6 * c], [3.9 * n, 8.6, 12.0 + 3.5 * c]];
+        o.push(add(k.vine(&plume, &[0.85, 0.8, 0.85, 0.6]), 0.1));
+    }
+    for s in [-1.0, 1.0] {
+        let (root, wrist) = (k.p(2.2 * s, 1.6, 13.6), k.p(6.0 * s, 2.4, 15.6));
+        o.push(add(Cone(root, wrist, 1.05, 0.7), 0.3));
+        for i in 0..6 {
+            let t = f64::from(i) / 5.0;
+            let from = root.lerp(wrist, 0.2 + 0.8 * t);
+            // every second one a little lower, so that the edges show
+            let run = k.r * v((0.3 + 1.7 * t) * s, 3.7 - 0.6 * t, -2.1 + 1.0 * t - 0.35 * f64::from(i % 2));
+            let across = k.dir(0.0, 0.5, 1.0).cross(run.unit());
+            o.push(add(FlatCone::new(from, from + run, 0.75, 0.62, cfg.pick(0.8, 1.0), across), 0.08));
+        }
+    }
+    o
+}
+
+/// The potter astride in front of the wings, a fist on each handle, leaning past the jar to see where they are going.
+fn potter(cfg: &Cfg) -> Vec<Op> {
+    let (k, j) = (ostrich(), helmet());
+    let thin = cfg.r_feature(0.34);
+    let mut o = vec![
+        // shirt spread over the back of the bird, sash, chest, neck
+        add(k.ell([0.0, 1.5, 15.7], [2.7, 2.4, 1.3]), 0.15),
+        add(k.cone([0.0, 1.4, 16.4], [-0.4, 1.9, 19.6], 2.0, 1.85), 0.35),
+        add(k.ell([-0.6, 2.0, 20.2], [2.5, 1.7, 1.8]), 0.4),
+        add(Ring(k.p(-0.2, 1.6, 17.8), k.dir(-0.12, 0.15, 1.0), 1.85, cfg.pick(0.45, 0.55)), 0.05),
+        add(k.cone([-0.7, 2.0, 21.2], [-1.6, 1.9, 23.4], 1.0, 0.95), 0.3),
+    ];
+    for s in [-1.0, 1.0] {
+        // knees pressed into the flanks, slippers with turned-up toes
+        let (hip, knee, ankle) = ([1.3 * s, 1.0, 16.2], [3.3 * s, -1.9, 14.7], [3.45 * s, -1.5, 11.0]);
+        o.push(add(k.cone(hip, knee, 1.45, 1.2), 0.25));
+        o.push(add(k.cone(knee, ankle, 1.1, 0.72), 0.12));
+        o.push(add(k.vine(&[[3.45 * s, -1.2, 10.6], [3.6 * s, -2.9, 10.4], [3.75 * s, -3.9, 10.8], [3.75 * s, -4.1, 11.6]], &[0.85, 0.85, 0.6, thin]), 0.1));
+    }
+    // the head: teeth clenched, a mustache, the turban over one ear
+    let h = Local::new(k.p(-2.0, 1.8, 24.7), k.r * rot(-4.0, -12.0, -18.0), 0.95);
+    o.extend(face(cfg, &h, Mouth::Grit, (0.1, -0.05), (0.7, 0.6), 0.2));
+    for s in [-1.0, 1.0] {
+        o.push(add(h.vine(&[[0.1 * s, -2.25, -0.9], [0.9 * s, -2.05, -0.95], [1.6 * s, -1.6, -0.5]], &[0.4, 0.38, thin]), 0.05));
+        o.push(add(h.cone([0.25 * s, -2.0, 0.6], [1.2 * s, -1.5, 0.95], thin, thin), 0.06));
+    }
+    let t = Local::new(h.p(0.0, 0.2, 1.35), h.r * rot(-12.0, -8.0, 0.0), h.s);
+    o.push(add(t.ell([0.0, 0.0, 0.3], [1.9, 2.0, 1.4]), 0.05));
+    for (z, r, lean) in [(0.0, 1.8, 0.0), (0.55, 1.6, 0.2), (1.1, 1.15, -0.2)] {
+        o.push(add(Ring(t.p(0.0, 0.0, z), t.dir(lean, 0.1, 1.0), r * t.s, cfg.pick(0.5, 0.6)), 0.05));
+    }
+    for s in [-1.0, 1.0] {
+        let fist = j.p(3.1 * s, 0.0, 1.8);
+        let hold = fist + k.r * v(0.2 * s, 0.9, -0.1);
+        let shoulder = k.p(-0.6 + 2.2 * s, 1.9, 20.8);
+        let (elbow, wrist) = two_bone(shoulder, hold, 4.0, 3.9, k.dir(0.7 * s, 0.0, -0.8));
+        o.push(add(Sphere(shoulder, 1.15), 0.3));
+        o.push(add(Cone(shoulder, elbow, 1.1, 0.95), 0.2));
+        // sleeve pushed up to the elbow
+        o.push(add(Cone(elbow, elbow.lerp(wrist, 0.3), 0.98, 1.12), 0.1));
+        o.push(add(Cone(elbow, wrist, 0.75, 0.62), 0.1));
+        o.extend(grip(cfg, fist, j.dir(0.0, 0.0, 1.0), k.dir(0.35 * s, 1.0, 0.0), cfg.pick(0.45, 0.55), 0.9, 1.0));
+    }
+    o
+}
+
+/// Chick standing in the frame k, without a head: downy body, neck up to z 5.9, legs in a small step.
+fn chick(cfg: &Cfg, k: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.2, 3.4], [1.5, 1.9, 1.5]), 0.0),
+        add(k.vine(&[[0.0, -0.9, 3.9], [0.0, -1.5, 4.9], [0.0, -1.5, 5.9]], &[0.85, 0.6, 0.6]), 0.3),
+    ];
+    let (leg, thin) = (cfg.pick(0.5, 0.58), cfg.r_feature(0.35));
+    for s in [-1.0, 1.0] {
+        let y = 0.1 - 0.7 * s;
+        o.push(add(k.cone([0.7 * s, 0.2, 2.6], [0.8 * s, y, 0.3], leg + 0.25, leg), 0.15));
+        for dx in [-0.45, 0.45] {
+            o.push(add(k.cone([0.8 * s, y, 0.35], [0.8 * s + dx, y - 1.2, 0.25], leg, 0.42), 0.1));
+        }
+        // stub of a wing, held out
+        o.push(add(k.cone([1.2 * s, 0.0, 3.8], [2.2 * s, 0.7, 4.0], 0.65, cfg.r_feature(0.4)), 0.12));
+    }
+    // down that stands on end
+    for (x, y, z) in [(0.0, 1.9, 4.3), (0.8, 1.6, 4.0), (-0.8, 1.6, 4.0), (0.5, 0.6, 4.9), (-0.5, 0.5, 4.9), (0.0, 1.2, 4.9), (0.0, 2.2, 3.4)] {
+        o.push(add(k.cone([0.75 * x, 0.75 * y, 3.4 + 0.65 * (z - 3.4)], [1.2 * x, 1.2 * y + 0.2, 3.4 + 1.25 * (z - 3.4)], 0.65, thin), 0.08));
+    }
+    o
+}
+
+/// Head of a chick in the frame h, beak toward -Y.
+fn chick_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    let mut o = vec![add(h.sphere([0.0, 0.0, 0.0], 1.05), 0.15)];
+    // the beak stands open
+    for (z, y) in [(0.3, -1.95), (-0.65, -1.7)] {
+        o.push(add(h.ell([0.0, 0.5 * y - 0.3, 0.5 * z - 0.05], [0.62, 0.8, 0.36]), 0.08));
+        o.push(add(h.cone([0.0, -0.8, 0.4 * z], [0.0, y, z], 0.42, cfg.r_feature(0.32)), 0.05));
+    }
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.7 * s, -0.55, 0.42], cfg.pick(0.38, 0.44)), 0.03));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.9 * s, -0.86, 0.5], 0.15), 0.02));
+        }
+    }
+    o
+}
+
+/// The chick that does as its mother does: a bowl over its head, on the run in the same direction.
+fn copycat(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-3.4, -19.8, PH), rot(0.0, 0.0, 35.0), 1.0);
+    let bowl = Local::new(k.p(0.0, -1.5, 5.1), k.r * rot(8.0, 6.0, 0.0), 1.0);
+    let mut o = vec![
+        add(Gown { rows: [[0.0, 1.95], [0.5, 1.95], [1.3, 1.65], [2.1, 1.0], [2.6, 0.95]].map(|[z, r]| [z, r, r, 0.0, 0.0]).to_vec(), folds: |_: f64, _: f64| 0.0, frame: bowl }, 0.0),
+        sub(bowl.cone([0.0, 0.0, -1.2], [0.0, 0.0, -0.5], 1.5, 1.0), 0.05),
+    ];
+    if !cfg.fdm {
+        o.push(sub(Ring(bowl.p(0.0, 0.0, 0.75), bowl.dir(0.0, 0.0, 1.0), 1.95, 0.13), 0.03));
+    }
+    o.extend(chick(cfg, &k));
+    o
+}
+
+/// The chick that stares up at its mother.
+fn gaper(cfg: &Cfg) -> Vec<Op> {
+    let k = Local::new(v(-9.0, -20.2, PH), rot(0.0, 0.0, 105.0), 1.0);
+    let mut o = chick(cfg, &k);
+    o.extend(chick_head(cfg, &Local::new(k.p(0.0, -1.6, 6.5), k.r * rot(-32.0, 0.0, 0.0), 1.0)));
+    o
+}
+
+/// The nest in the front right corner: a ring of sand, four eggs, one of them hatching, and a jug.
+fn nest(cfg: &Cfg) -> Manifold {
+    let k = Local::new(v(19.4, -15.6, PH), M3::ID, 1.0);
+    let mut o = vec![
+        add(Ring(k.p(0.0, 0.0, 0.0), v(0.0, 0.0, 1.0), 3.55, 0.95), 0.0),
+        add(k.ell([0.0, 0.0, -0.1], [3.6, 3.6, 0.5]), 0.3),
+    ];
+    for (a, tilt) in [(15.0, 70.0), (80.0, 80.0), (145.0, 65.0)] {
+        let m = rot(0.0, 0.0, a) * rot(0.0, tilt, 0.0);
+        let q = rot(0.0, 0.0, a) * v(2.2, 0.0, 1.35);
+        o.push(add(k.ell_r(q.0, [1.25, 1.25, 1.6], m), 0.04));
+    }
+    // the fourth egg stands on end at the front; the chick has its head out and the lid of the shell on it
+    let (x, y) = (0.9, -1.9);
+    o.push(add(k.ell([x, y, 1.4], [1.35, 1.35, 1.6]), 0.04));
+    let h = Local::new(k.p(x, y, 3.4), rot(0.0, 0.0, -12.0), 1.0);
+    for i in 0..7 {
+        // broken edge of the shell
+        let (n, c) = (360.0 / 7.0 * f64::from(i)).to_radians().sin_cos();
+        o.push(add(k.cone([x + 1.05 * n, y + 1.05 * c, 2.0], [x + 1.15 * n, y + 1.15 * c, 2.8], 0.45, cfg.r_feature(0.3)), 0.04));
+    }
+    o.extend(chick_head(cfg, &h));
+    o.push(add(h.ell_r([0.1, 0.15, 0.85], [1.15, 1.15, 0.8], rot(0.0, 14.0, 0.0)), 0.03));
+    &sculpted(cfg, &o) + &pot(cfg, "jug", 19.4 - 1.7, -15.6 - 1.2, PH + 0.2, 1.45, 4.4, Some(200.0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Each group is one body that stands in the sand inside the tile, clear of the ware, the workshop and the others.
+    #[test]
+    fn the_ostrich_has_the_jar() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let groups = [
+                ("ride", sculpted(cfg, &ride(cfg))),
+                ("copycat", sculpted(cfg, &copycat(cfg))),
+                ("gaper", sculpted(cfg, &gaper(cfg))),
+                ("nest", nest(cfg)),
+            ];
+            let yard = union(&pw_yard(cfg, &mut Rng::new(1))[0]);
+            // the front wall with its door frame, and the kiln
+            let walls = &bx(-23.5, 3.5, 1.0, 24.0, PH, 40.0) + &cyl(KX, KY, PH, K_R + 1.6, 20.0, 48);
+            for (i, (name, m)) in groups.iter().enumerate() {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let b = bounds(m);
+                assert!(b[0] > 0.4 - G && b[1] > 0.4 - G && b[3] < G - 0.4 && b[4] < G - 0.4, "{name} {b:?}, fdm {fdm}");
+                assert!(b[2] < PH - 0.1 && b[2] > 0.5, "{name} {b:?}, fdm {fdm}");
+                assert!((m ^ &yard).is_empty(), "{name} in the ware, fdm {fdm}");
+                assert!((m ^ &walls).is_empty(), "{name} in the wall, fdm {fdm}");
+                for (other, n) in &groups[i + 1..] {
+                    assert!((m ^ n).is_empty(), "{name} and {other}, fdm {fdm}");
+                }
+            }
+        }
+    }
 }
