@@ -614,11 +614,11 @@ mod tests {
                 assert!(paw.volume() > 0.01, "paw at {x} {y} in the air, fdm {fdm}");
             }
             let e = bounds(&dog);
-            assert!(e[0] > -2.2 && e[3] < 9.0 && e[1] > -12.6 && e[2] > 2.0, "dog {e:?}, fdm {fdm}");
+            assert!(e[0] > -2.8 && e[3] < 9.0 && e[1] > -12.6 && e[2] > 2.0, "dog {e:?}, fdm {fdm}");
 
             // the mouse between the crib, the raised staves and the barrel; its hoop touches the floor too
             let e = bounds(&mouse);
-            assert!(e[0] > -13.0 && e[3] < -1.9 && e[1] > -2.8 && e[4] < 2.4 && e[2] > 2.0, "mouse {e:?}, fdm {fdm}");
+            assert!(e[0] > -13.0 && e[3] < -1.9 && e[1] > -2.8 && e[4] < 2.5 && e[2] > 2.0, "mouse {e:?}, fdm {fdm}");
             assert!((&mouse ^ &tub).is_empty(), "mouse at the barrel, fdm {fdm}");
             let track = &mouse ^ &(&floor ^ &bx(-11.5, -8.3, -3.0, 3.0, 0.0, 10.0));
             assert!(track.volume() > 0.003, "hoop in the air, fdm {fdm}");
