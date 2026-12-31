@@ -125,6 +125,8 @@ ORIGINS = {
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
     "Questing Beast": ("britannic", "questing_beast"),  # Malory, after the French romances
+    # France
+    "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),

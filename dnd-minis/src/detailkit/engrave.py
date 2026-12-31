@@ -474,6 +474,7 @@ HP = {
     "yale": "Myth",
     "questing_beast": "Myth",
     "aspidochelone": "Myth",
+    "peluda": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
     "akaname": "Folklore",
