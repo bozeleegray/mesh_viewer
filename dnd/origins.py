@@ -110,6 +110,7 @@ ORIGINS = {
     "Kelpie": ("irish", "kelpie"),
     "Dullahan": ("irish", "headless_horseman"),
     "Banshee": ("irish", "banshee"),
+    "Barnacle goose": ("irish, britannic", "barnacle_goose_tree"),  # Gerald of Wales on Ireland, about 1188; John Gerard
     "Merrow": ("irish", "merrow merfolk"),
     "Cù-sìth": ("scottish, irish", "cu_sith"),
     "Cat-sìth": ("scottish, irish", "cat_sith"),

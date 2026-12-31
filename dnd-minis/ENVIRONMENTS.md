@@ -296,6 +296,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (crossbow) | `bandit_crossbow` | monster | M | srd |
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
+| Barnacle Goose Tree | `barnacle_goose_tree` | monster | L | assigned |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
@@ -2671,6 +2672,7 @@ Figures tagged `any` are listed once, at the end.
 | Azukiarai | `azukiarai` | monster | S | repo |
 | Bake-kujira | `bake_kujira` | monster | L | repo |
 | Bakunawa | `bakunawa` | monster | L | repo |
+| Barnacle Goose Tree | `barnacle_goose_tree` | monster | L | assigned |
 | Bean-nighe | `bean_nighe` | monster | M | repo |
 | Berberoka | `berberoka` | monster | L | assigned |
 | Black Pudding | `black_pudding` | monster | L | srd |
