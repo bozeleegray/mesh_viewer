@@ -54,6 +54,7 @@ pub mod faces;
 pub mod fey;
 pub mod fey_candy;
 pub mod fey_garden;
+pub mod fey_sweets;
 pub mod fey_thorn;
 pub mod fey_trade;
 pub mod fiend;

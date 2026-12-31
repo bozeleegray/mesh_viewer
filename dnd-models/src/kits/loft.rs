@@ -15,6 +15,24 @@ pub fn round(c: V3, r: f64) -> Row {
     (c, r, r, r)
 }
 
+/// What a loft can be given as a row: a `Row`, or x, y, z, half width, height above the line, depth below it.
+pub trait LoftRow: Copy {
+    fn row(self) -> Row;
+}
+
+impl LoftRow for Row {
+    fn row(self) -> Row {
+        self
+    }
+}
+
+impl LoftRow for [f64; 6] {
+    fn row(self) -> Row {
+        let [x, y, z, w, above, below] = self;
+        (v(x, y, z), w, above, below)
+    }
+}
+
 /// A place on the center line of a `Loft`: center, side, up, tangent, and the radii (half width, above, below).
 pub struct Station {
     pub c: V3,
@@ -24,28 +42,25 @@ pub struct Station {
     pub r: V3,
 }
 
+/// Tube round a smooth center line with an egg-shaped section, closed by round caps. At each sample of the line: center,
+/// tangent, up, side, and the radii (half width, height above the line, depth below it).
 #[derive(Clone)]
-/// Tube round a smooth center line with an egg-shaped section, closed by round caps.
 pub struct Loft {
-    /// Center, side, up, tangent.
-    line: Vec<[V3; 4]>,
-    /// Half width, height, depth.
-    size: Vec<V3>,
+    pub c: Vec<V3>,
+    pub t: Vec<V3>,
+    pub u: Vec<V3>,
+    pub s: Vec<V3>,
+    pub r: Vec<V3>,
     cap: f64,
     blade: Option<f64>,
 }
 
 impl Loft {
-    /// The curve through the rows in n samples; `up` says which way 'above' points.
-    pub fn new(rows: &[Row], up: V3, n: usize) -> Loft {
-        Loft::framed(rows, Some(up), n)
-    }
-    /// With a frame carried along the line, for round tubes.
-    pub fn free(rows: &[Row], n: usize) -> Loft {
-        Loft::framed(rows, None, n)
-    }
-    fn framed(rows: &[Row], up: Option<V3>, n: usize) -> Loft {
-        let q: Vec<[V3; 2]> = rows.iter().map(|&(c, a, b, d)| [c, v(a, b, d)]).collect();
+    /// The curve through the rows in n samples; `up` says which way 'above' points. Without it a frame is carried along the
+    /// line (`free`).
+    pub fn new<R: LoftRow>(rows: &[R], up: impl Into<Option<V3>>, n: usize) -> Loft {
+        let up = up.into();
+        let q: Vec<[V3; 2]> = rows.iter().map(|q| q.row()).map(|(c, a, b, d)| [c, v(a, b, d)]).collect();
         let m = q.len();
         let row = |i: usize, k: usize| match i {
             0 => q[0][k] * 2.0 - q[1][k],
@@ -60,18 +75,21 @@ impl Loft {
         };
         let u: Vec<f64> = linspace(0.0, (m - 1) as f64 - 1e-9, n).collect();
         let c: Vec<V3> = u.iter().map(|&u| at(u, 0)).collect();
+        let r = u.iter().map(|&u| at(u, 1).max(V3::splat(0.05))).collect();
+        let t = tangents(&c);
         let mut carried = v(0.31, 0.2, 0.9);
-        let line = tangents(&c)
-            .into_iter()
-            .zip(&c)
-            .map(|(t, &c)| {
-                let a = up.unwrap_or(carried);
-                let a = (a - t * a.dot(t)).unit();
-                carried = a;
-                [c, t.cross(a), a, t]
-            })
-            .collect();
-        Loft { line, size: u.iter().map(|&u| at(u, 1).max(V3::splat(0.05))).collect(), cap: 0.6, blade: None }
+        let above = |&t: &V3| {
+            let a = up.unwrap_or(carried);
+            carried = (a - t * a.dot(t)).unit();
+            carried
+        };
+        let u: Vec<V3> = t.iter().map(above).collect();
+        let s = t.iter().zip(&u).map(|(t, &u)| t.cross(u)).collect();
+        Loft { c, t, u, s, r, cap: 0.6, blade: None }
+    }
+    /// With a frame carried along the line, for round tubes.
+    pub fn free<R: LoftRow>(rows: &[R], n: usize) -> Loft {
+        Loft::new(rows, None, n)
     }
     /// Length of the caps, as a fraction of the section (0.6 unless given).
     pub fn cap(self, cap: f64) -> Loft {
@@ -84,30 +102,40 @@ impl Loft {
     }
     /// The loft in runs of m segments, so that each one's box holds only the points near it.
     pub fn pieces(self, m: usize) -> Vec<Op> {
-        let n = self.line.len();
+        let n = self.c.len();
         let run = |i: usize| {
             let j = (i + m + 1).min(n);
-            add(Loft { line: self.line[i..j].to_vec(), size: self.size[i..j].to_vec(), ..self }, 0.0)
+            let part = |a: &[V3]| a[i..j].to_vec();
+            let [c, t, u, s, r] = [&self.c, &self.t, &self.u, &self.s, &self.r].map(|a| part(a));
+            add(Loft { c, t, u, s, r, ..self }, 0.0)
         };
         (0..n - 1).step_by(m).map(run).collect()
     }
     /// The same line with its 'above' turned to `up(i, above at i - 1)` at sample i.
     pub fn roll(mut self, up: impl Fn(usize, V3) -> V3) -> Loft {
         let mut last = V3::default();
-        for (i, [_, s, u, t]) in self.line.iter_mut().enumerate() {
-            let w = up(i, last);
-            *u = (w - *t * w.dot(*t)).unit();
-            (*s, last) = (t.cross(*u), *u);
+        for i in 0..self.c.len() {
+            let (w, t) = (up(i, last), self.t[i]);
+            last = (w - t * w.dot(t)).unit();
+            (self.s[i], self.u[i]) = (t.cross(last), last);
         }
         self
     }
+    /// The section at sample i + w: center, tangent, up, side and radii.
+    fn mix(&self, i: usize, w: f64) -> (V3, V3, V3, V3, V3) {
+        let m = |a: &[V3]| a[i].lerp(a[i + 1], w);
+        (m(&self.c), m(&self.t), m(&self.u), m(&self.s), m(&self.r))
+    }
+    /// Center, tangent, up, side and radii at t in 0..1.
+    pub fn at_t(&self, t: f64) -> (V3, V3, V3, V3, V3) {
+        let q = t.clamp(0.0, 1.0) * (self.c.len() - 1) as f64;
+        let i = (q as usize).min(self.c.len() - 2);
+        self.mix(i, q - i as f64)
+    }
     /// The station at t in 0..1.
     pub fn station(&self, t: f64) -> Station {
-        let q = t.clamp(0.0, 1.0) * (self.line.len() - 1) as f64;
-        let i = (q as usize).min(self.line.len() - 2);
-        let w = q - i as f64;
-        let [c, s, u, t] = [0, 1, 2, 3].map(|k| self.line[i][k].lerp(self.line[i + 1][k], w));
-        Station { c, s, u, t, r: self.size[i].lerp(self.size[i + 1], w) }
+        let (c, t, u, s, r) = self.at_t(t);
+        Station { c, s, u, t, r }
     }
     /// Point `out` beyond the surface at t, `ang` degrees round from the top on the side whose x has the sign of sx.
     pub fn surf(&self, t: f64, ang: f64, sx: f64, out: f64) -> V3 {
@@ -118,30 +146,39 @@ impl Loft {
         let n = (s * (sin / q.r[0]) + q.u * (cos / h)).unit();
         q.c + s * (sin * q.r[0]) + q.u * (cos * h) + n * out
     }
-}
-
-impl Prim for Loft {
-    fn bbox(&self) -> (V3, V3) {
-        let ends = self.line.iter().zip(&self.size).map(|(l, r)| {
-            let m = V3::splat(r[0].max(r[1]).max(r[2]));
-            (l[0] - m, l[0] + m)
-        });
-        ends.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("a loft has rows")
-    }
-    fn at(&self, p: V3) -> f64 {
+    /// The point of the line nearest to p: its segment, and how far along that it lies (0..1).
+    fn nearest(&self, p: V3) -> (usize, f64) {
         let (mut best, mut i, mut w) = (f64::INFINITY, 0, 0.0);
-        for (j, l) in self.line.windows(2).enumerate() {
-            let (a, ba) = (l[0][0], l[1][0] - l[0][0]);
-            let t = ((p - a).dot(ba) / (ba.dot(ba) + 1e-12)).clamp(0.0, 1.0);
-            let d = p - a - ba * t;
+        for (j, l) in self.c.windows(2).enumerate() {
+            let ba = l[1] - l[0];
+            let t = ((p - l[0]).dot(ba) / (ba.dot(ba) + 1e-12)).clamp(0.0, 1.0);
+            let d = p - l[0] - ba * t;
             if d.dot(d) < best {
                 (best, i, w) = (d.dot(d), j, t);
             }
         }
-        let mix = |k: usize| self.line[i][k].lerp(self.line[i + 1][k], w);
-        let d = p - mix(0);
-        let [s, u, q] = [1, 2, 3].map(|k| d.dot(mix(k)));
-        let r = self.size[i].lerp(self.size[i + 1], w);
+        (i, w)
+    }
+    /// Position along the samples of the point of the line nearest to p.
+    pub fn locate(&self, p: V3) -> f64 {
+        let (i, w) = self.nearest(p);
+        i as f64 + w
+    }
+}
+
+impl Prim for Loft {
+    fn bbox(&self) -> (V3, V3) {
+        let ends = self.c.iter().zip(&self.r).map(|(&c, r)| {
+            let m = V3::splat(r[0].max(r[1]).max(r[2]));
+            (c - m, c + m)
+        });
+        ends.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))).expect("a loft has rows")
+    }
+    fn at(&self, p: V3) -> f64 {
+        let (i, w) = self.nearest(p);
+        let (c, t, up, side, r) = self.mix(i, w);
+        let d = p - c;
+        let (s, u, q) = (d.dot(side), d.dot(up), d.dot(t));
         let (ra, rb) = (r[0], if u > 0.0 { r[1] } else { r[2] });
         if let Some(strand) = self.blade {
             let strands = strand * (u * 2.0 * PI / 0.72).cos() * (rb - 0.4).clamp(0.0, 0.4) / 0.4;
@@ -209,7 +246,13 @@ pub fn muscle(a: V3, b: V3, ra: f64, rb: f64, k0: f64) -> Ellipsoid {
 /// the root, t its half thickness. `side` is the direction it is broad in, `wob` how far it waves.
 #[allow(clippy::too_many_arguments)]
 pub fn lock(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, wob: f64) -> Loft {
-    lock_of(cfg, (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47)), p0, d0, len, w, side, bend, 11, wob)
+    lock_n(cfg, p0, d0, len, w, side, bend, t, 11, wob)
+}
+
+/// `lock` with n points along it.
+#[allow(clippy::too_many_arguments)]
+pub fn lock_n(cfg: &Cfg, p0: V3, d0: V3, len: f64, w: f64, side: V3, bend: V3, t: f64, n: usize, wob: f64) -> Loft {
+    lock_of(cfg, (t.max(cfg.pick(0.4, 0.48)), cfg.pick(0.27, 0.47)), p0, d0, len, w, side, bend, n, wob)
 }
 
 /// A thinner lock with a blunter tip, as `lock`; n: points along it.

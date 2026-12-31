@@ -6,6 +6,8 @@ the same end posts, 26 mm high, with a dog-bone socket in their tops; one clip j
   fey_thorn_wall          Thorn Wall (#1599, 2x1), straight module: woven briars with roses and rime, a knight caught in the middle;
                           one clip.
   fey_thorn_wall_corner   Corner (1x1), joints at +X and +Y, summer side on -X and -Y.
+  fey_toadstool_tower     Toadstool Watchtower (#1600, 1x1): steps wind up the stem of a toadstool to a lookout for one figure under
+                          the lift-off cap; a saddled snail at its foot. On `kits::fey`.
 
 Builders return {piece_name: Manifold} in assembled position and are registered in buildings.BUILDINGS.
 Units mm, Z up, front = -Y."""
@@ -30,10 +32,19 @@ def thorn_wall_corner():
     return rustmodel.pieces("fey_thorn_wall_corner")
 
 
+def toadstool_tower():
+    """Toadstool Watchtower (#1600), 1x1. Pieces: tower, cap."""
+    return rustmodel.pieces("fey_toadstool_tower")
+
+
+toadstool_tower.open_view = (("cap",),)
+
+
 FEY_DEFENSE = {
     "fey_thorn_gate": ("Thorn Gate", (3, 1), thorn_gate),
     "fey_thorn_wall": ("Thorn Wall: Straight", (2, 1), thorn_wall),
     "fey_thorn_wall_corner": ("Thorn Wall: Corner", (1, 1), thorn_wall_corner),
+    "fey_toadstool_tower": ("Toadstool Watchtower", (1, 1), toadstool_tower),
 }
 
 
@@ -51,6 +62,11 @@ FEY_DEFENSE = {
 #   {"id": "village:fey_thorn_wall_corner", "name": "Thorn Wall: Corner", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "thorn_wall_corner",
 #    "tags": {
 #     "environment": ["feywild"],
-#     "set": ["feywild"]}}
+#     "set": ["feywild"]}},
+#   {"id": "village:fey_toadstool_tower", "name": "Toadstool Watchtower", "kind": "building", "grid_w": 1, "grid_h": 1, "function": "toadstool_tower",
+#    "tags": {
+#     "environment": ["feywild"],
+#     "set": ["feywild"],
+#     "theme": ["mushroom"]}}
 #  ]}
 # ///

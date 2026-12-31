@@ -5,7 +5,7 @@
 use crate::geom::{linspace, v, UP};
 use crate::kits::fey::Round;
 use crate::kits::reef_growth::*;
-use crate::kits::underdark::{ball, filled, polar, table, urn};
+use crate::kits::underdark::{filled, polar, table, urn};
 use crate::kits::village::{bx, cyl, diff, union};
 use crate::kits::village_dome::seat_plug;
 use crate::rng::Rng;
@@ -90,17 +90,7 @@ fn house(cfg: &Cfg, rng: &mut Rng) -> Manifold {
 /// Bed of sponge, clam with pearls, table on a coral foot, shelf with jars, pearl lamp.
 fn furniture(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     let mut out = Vec::new();
-    // the bed: a cushion of sponge with a bolster and holes
-    let c = v(-7.4, CY + 7.4, FZ);
-    let pad = union(&[ball(cfg, c[0], c[1], FZ + 1.2, 6.4, [1.0, 0.78, 0.42], 40), ball(cfg, c[0] - 3.4, c[1] + 1.2, FZ + 3.7, 2.4, [0.8, 1.3, 0.7], 24)]);
-    let holes: Vec<Manifold> = (0..cfg.choose(12, 6))
-        .map(|i| {
-            let (s, co) = (2.39996 * i as f64).sin_cos();
-            let q = 1.25 * (i as f64 + 1.0).sqrt();
-            ball(cfg, c[0] + 1.6 + q * co * 0.8, c[1] - 0.6 + q * s * 0.7, FZ + 3.9, 0.55, [1.0; 3], 12)
-        })
-        .collect();
-    out.push(diff(&pad, &holes));
+    out.push(sponge_bed(cfg, -7.4, CY + 7.4, FZ));
     out.push(clam_chest(cfg, 8.8, CY + 8.0, FZ, 3.8, -45.0));
     out.push(table(cfg, 9.4, CY - 3.4, FZ, 3.8, 7.2));
     out.push(sponge(cfg, 4.2, CY - 1.4, FZ, 1.9, 4.6));
