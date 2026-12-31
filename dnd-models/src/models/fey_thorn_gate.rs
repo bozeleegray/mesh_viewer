@@ -9,7 +9,7 @@ use crate::kits::fey_thorn::{at, briar_leaves, hip, rime, thorn_clip, thorn_post
 use crate::kits::folk::Local;
 use crate::kits::jungle::leaf;
 use crate::kits::underdark::{filled, rock};
-use crate::kits::village::{bx, chain, clean, cyl, diff, section, union};
+use crate::kits::village::{bounds, bx, chain, clean, cyl, cyl_y, diff, section, union};
 use crate::kits::village_join::join_clear;
 use crate::kits::village_walls::{floor_flags, pointed_shape};
 use crate::rng::Rng;
@@ -50,7 +50,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let drifts = [[-30.0, 9.2, 7.6, 3.1], [-22.0, 9.6, 5.0, 2.8], [22.4, 9.4, 5.6, 2.9], [31.0, 9.4, 6.6, 2.9]];
     let mut parts = vec![two_seasons(cfg, 3.0, 1.0, &keep, &drifts, 5, &mut rng), bx(-17.0, 17.0, -8.6, 9.8, 0.0, SILL)];
     parts.extend(ends.map(|e| thorn_post(cfg, e, &mut rng)));
-    let over = &union(&[trunks(cfg, &mut rng), face_side(cfg, &mut rng), winter(cfg)].concat()) ^ &bx(-hx, hx, -11.0, DEPTH, 0.0, 80.0);
+    let canes = trunks(cfg, &mut rng);
+    let wood = union(&[&parts[2..], &canes[..]].concat());
+    let over = &union(&[canes, face_side(cfg, &wood, &mut rng), winter(cfg, &wood)].concat()) ^ &bx(-hx, hx, -11.0, DEPTH, 0.0, 80.0);
     parts.push(over);
     let mut cuts = vec![opening(cfg), floor_flags(33.0, 18.0, SILL, &mut rng, 0.0, 5.6).translate(0.0, 0.6, 0.0)];
     // the answer: a name, a year, a shadow
@@ -91,17 +93,28 @@ fn trunks(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     out
 }
 
+/// Where a line through the wood ends: along Y at the place (a, b) = (x, z) or along Z at (x, y), toward `side`. The brambles are
+/// wound at random, so what lies on them has to look for their surface. `None` where the line meets nothing.
+fn surface(wood: &Manifold, [a, b]: [f64; 2], upright: bool, side: f64) -> Option<f64> {
+    let line = if upright { cyl(a, b, 0.0, 0.3, 80.0, 8) } else { cyl_y(a, b, 0.3, -20.0, 20.0, 8) };
+    let hit = wood ^ &line;
+    if hit.is_empty() {
+        return None;
+    }
+    let (b, axis) = (bounds(&hit), if upright { 2 } else { 1 });
+    Some(if side > 0.0 { b[axis + 3] } else { b[axis] })
+}
+
 /// The face, its beard of leaves, the roses and the leaves on the summer side.
-fn face_side(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
+fn face_side(cfg: &Cfg, wood: &Manifold, rng: &mut Rng) -> Vec<Manifold> {
     let l = at(v(0.0, -3.0, 50.0), 0.0, 1.0);
     let front = v(0.0, -1.0, 0.25);
-    let mut out = vec![rock(cfg, &riddler(cfg, &l), 0.13)];
-    for k in -3..=3 {
-        let q = f64::from(k);
-        // the beard hangs on the crown of the arch
-        out.push(leaf(cfg, v(1.75 * q, -4.9 + 0.12 * q * q, 45.0 + 0.32 * q * q), v(0.06 * q, -1.0, -0.1), v(0.16 * q, -0.1, -1.0), 5.4 - 0.3 * q.abs(), 2.7));
-    }
+    let head = rock(cfg, &riddler(cfg, &l), 0.13);
+    let mut out = beard(cfg, &(wood + &head));
+    out.push(head);
     for [x, y, z, r] in [[-9.6, -4.2, 44.6, 2.8], [9.8, -4.2, 45.0, 2.6], [-17.6, -5.2, 31.4, 2.6], [20.4, -5.8, 22.0, 2.8], [-22.0, -5.8, 13.0, 2.4], [18.2, -5.2, 32.0, 2.2], [21.8, -5.8, 7.4, 2.4], [-32.4, -5.4, 18.0, 2.6], [33.0, -5.4, 10.0, 2.5]] {
+        // its heart a little under the outermost cane
+        let y = surface(wood, [x, z], false, -1.0).map_or(y, |s| s + 0.3 * r);
         out.push(rose(cfg, v(x, y, z), front, r));
     }
     for s in [-1.0, 1.0] {
@@ -110,6 +123,17 @@ fn face_side(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     }
     out.extend([[-4.4, 0.8, 58.0], [4.4, 0.8, 58.2], [0.0, 2.8, 61.8]].map(|[x, y, z]| hip(cfg, v(x, y, z), 1.4)));
     out
+}
+
+/// Beard of leaves: it hangs from the chin over the crown of the arch, on the surface of `under`.
+fn beard(cfg: &Cfg, under: &Manifold) -> Vec<Manifold> {
+    let hair = |k: i32| {
+        let q = f64::from(k);
+        let (x, z) = (1.75 * q, 44.4 + 0.32 * q * q);
+        let y = surface(under, [x, z], false, -1.0).unwrap_or(-4.9);
+        leaf(cfg, v(x, y, z), v(0.06 * q, -1.0, -0.1), v(0.16 * q, -0.1, -1.0), 5.4 - 0.3 * q.abs(), 2.7)
+    };
+    (-3..=3).map(hair).collect()
 }
 
 /// The face of the riddler: old, hook-nosed, one brow raised, a smile that knows the answer. Faces -Y, 11 wide and 14 high.
@@ -144,16 +168,20 @@ fn riddler(cfg: &Cfg, l: &Local) -> Vec<Op> {
     o
 }
 
-/// Rime and snow behind and above.
-fn winter(cfg: &Cfg) -> Vec<Manifold> {
+/// Rime and snow behind and above, on the surface of the wood.
+fn winter(cfg: &Cfg, wood: &Manifold) -> Vec<Manifold> {
     let back = v(0.0, 1.0, 0.0);
     let mut out = Vec::new();
     for s in [-1.0, 1.0] {
         for [x, y, z] in [[23.0, 5.0, 8.0], [20.0, 5.2, 14.0], [22.4, 5.0, 20.0], [18.6, 5.0, 27.0], [17.0, 4.8, 34.0], [10.6, 4.6, 40.0], [5.4, 4.4, 47.0], [31.0, 5.0, 15.0], [33.4, 5.0, 7.0]] {
+            // where the wood leans out over its foot, the needles have to pass in front of that
+            let y = [(z, 0.0), (z + 2.5, 0.8)].iter().filter_map(|&(z, off)| Some(surface(wood, [s * x, z], false, 1.0)? - off)).reduce(f64::max).map_or(y, |b| b - 0.3);
             out.push(rime(cfg, v(s * x, y, z), back, 3.4));
         }
-        out.push(snow_cap(cfg, s * 6.6, 2.4, 57.0, 2.4, 1.6, 1.2));
-        out.push(snow_cap(cfg, s * 12.6, 2.4, 47.4, 1.8, 2.0, 1.4));
+        for [x, y, z, rx, ry, h] in [[6.6, 2.4, 57.0, 2.4, 1.6, 1.2], [12.6, 2.4, 47.4, 1.8, 2.0, 1.4]] {
+            let z = surface(wood, [s * x, y], true, 1.0).map_or(z, |t| t - 0.5);
+            out.push(snow_cap(cfg, s * x, y, z, rx, ry, h));
+        }
     }
     out
 }
@@ -234,5 +262,29 @@ mod tests {
     #[test]
     fn the_peg_fits() {
         assert!(SILL - PEG[1] - 0.4 >= 0.9 && AXIS + STILE + 0.4 < ARCH[0] / 2.0);
+    }
+
+    /// Beard, rime and snow can be seen: none lies wholly in the wood, and each touches it.
+    #[test]
+    fn what_grows_on_the_wood_shows() {
+        let mut wrong = Vec::new();
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let rng = &mut Rng::new(1598);
+            let mut wood = trunks(cfg, rng);
+            wood.extend([[HALF[0], 0.0, 0.0], [-HALF[0], 0.0, 180.0]].map(|e| thorn_post(cfg, e, rng)));
+            let wood = union(&wood);
+            let under = &wood + &rock(cfg, &riddler(cfg, &at(v(0.0, -3.0, 50.0), 0.0, 1.0)), 0.13);
+            for (name, all) in [("beard", beard(cfg, &under)), ("winter", winter(cfg, &wood))] {
+                for (i, m) in all.iter().enumerate() {
+                    let sunk = (m ^ &under).volume() / m.volume();
+                    let b = bounds(m);
+                    if !(sunk > 0.005 && sunk < 0.75 && b[1] > -11.0 && b[1] < DEPTH - 0.5) {
+                        wrong.push(format!("{name} {i}, fdm {fdm}: {sunk:.3} {b:.1?}"));
+                    }
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:#?}");
     }
 }

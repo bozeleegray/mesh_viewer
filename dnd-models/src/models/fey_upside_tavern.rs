@@ -245,7 +245,8 @@ fn ceiling(cfg: &Cfg) -> Manifold {
         mark(cfg, 0, 2.2, -0.4, 0.4).translate(-4.0, -1.4, 4.0),
         mark(cfg, 2, 2.2, -0.4, 0.4).translate(4.0, -1.4, 4.0),
     ]);
-    m.push(hang(&bar, 13.0, 9.0));
+    // `overhead` turns the front to the back: the marks have to face the guests, not the barrels
+    m.push(hang(&bar.rotate(0.0, 0.0, 180.0), 13.0, 9.0));
     for x in [7.0, 12.8, 18.6] {
         m.push(hang(&barrel(cfg, 0.0, 0.0, -0.2, 2.1, 5.8), x, YF + D - T - 4.8));
     }

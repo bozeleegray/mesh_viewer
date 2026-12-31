@@ -22,6 +22,8 @@ const TREE: [[f64; 3]; 7] = [[18.6, 0.0, 1.7], [19.4, 0.0, 12.0], [17.8, 0.0, 24
 const THICK: [f64; 2] = [3.7, 1.3];
 /// Top of the threshold.
 const SILL: f64 = GROUND + 0.7;
+/// The snail: it is on the summer side already, only the end of its tail still lies on the threshold.
+const SNAIL: [f64; 2] = [-9.4, -5.8];
 
 /// The axis of a tree in short steps, with its radius: on the right (s = 1) or on the left (-1), where it passes behind.
 fn trunk(s: f64) -> Vec<(V3, f64)> {
@@ -39,7 +41,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         parts.extend(winter(cfg, s));
         parts.extend(charms(cfg, s, &mut rng));
     }
-    let l = Local(v(-9.6, 4.4, GROUND + 0.3), rot(0.0, 0.0, 10.0), 1.3);
+    let l = Local(v(SNAIL[0], SNAIL[1], GROUND + 0.3), rot(0.0, 0.0, 10.0), 1.3);
     let top = l.p(0.0, 0.3, 3.1);
     parts.push(rock(cfg, &snail(cfg, &l), 0.14));
     parts.push(snow_cap(cfg, top[0], top[1], top[2], 1.1, 1.5, 0.8));
@@ -50,9 +52,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 
 /// Meadow in front, snow behind, the threshold with its marks between them.
 fn ground(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
-    let keep = [[18.6, 0.0, 8.4], [-18.6, 0.0, 8.4], [-21.6, -10.0, 2.4], [21.6, -10.0, 2.4]];
+    let keep = [[18.6, 0.0, 8.4], [-18.6, 0.0, 8.4], [-21.6, -10.0, 2.4], [21.6, -10.0, 2.4], [SNAIL[0], SNAIL[1], 4.2]];
     let mut out = vec![moss_plate(cfg, HALF[0], HALF[1], rng, &keep, &[[-15.0, 15.0, -3.6, 3.6], [-26.0, 26.0, 0.0, 13.0]], 12.0, 6.0, [300.0, 200.0], 1.8, 1.8, [1.7, 0.85])];
-    for [x, y, r] in [[-8.0, -8.6, 1.9], [-2.6, -6.2, 1.5], [3.0, -9.4, 2.0], [9.4, -7.0, 1.7]] {
+    for [x, y, r] in [[-14.6, -9.6, 1.9], [-2.6, -6.2, 1.5], [3.0, -9.4, 2.0], [9.4, -7.0, 1.7]] {
         out.push(daisy(cfg, v(x, y, GROUND + 0.15), v(0.0, 0.0, 1.0), r, 6, 0.0));
     }
     // drifts that run into each other
@@ -61,7 +63,7 @@ fn ground(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     }
     let slab = |g: f64, z0: f64, z1: f64| bx(-15.0 - g, 15.0 + g, -3.2 - g, 3.2 + g, z0, z1);
     let sill = hull(&[slab(0.5, GROUND - 0.3, GROUND + 0.1), slab(0.0, GROUND, SILL)]);
-    let mut cuts: Vec<Manifold> = (0..3).map(|k| mark(cfg, k, 2.0, -0.45, 0.35).rotate(90.0, 0.0, 0.0).translate(9.0 * k as f64 - 9.0, 0.0, SILL)).collect();
+    let mut cuts: Vec<Manifold> = (0..3).map(|k| mark(cfg, k, 2.0, -0.35, 0.45).rotate(-90.0, 0.0, 0.0).translate(9.0 * k as f64 - 9.0, 0.0, SILL)).collect();
     // rays between the marks
     let g = cfg.pick(0.25, 0.4);
     for x in [-4.5, 4.5] {
@@ -189,5 +191,16 @@ mod tests {
         // the drop of dew
         let (p, r) = trunk(1.0)[21];
         assert!(p[2] - r - 1.4 - 0.4 - 1.1 * 1.25 > 36.0 + SILL, "{p:?} {r}");
+    }
+
+    /// The snail has come through: it is on the summer side, and its tail still reaches the threshold.
+    #[test]
+    fn the_snail_is_in_summer() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let l = Local(v(SNAIL[0], SNAIL[1], GROUND + 0.3), rot(0.0, 0.0, 10.0), 1.3);
+            let b = crate::kits::village::bounds(&rock(cfg, &snail(cfg, &l), 0.14));
+            assert!(b[1] > -HALF[1] && b[4] > -3.2 && b[4] < 0.0, "fdm {fdm}: {b:?}");
+        }
     }
 }

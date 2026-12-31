@@ -122,9 +122,7 @@ fn bastion(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     out.push(mooring_ring(cfg, p, n));
     let (p, n) = on_drum(-45.0, 17.0);
     out.push(mooring_ring(cfg, p, n));
-    // a chain runs from the ring down to the seal's rock
-    let line = [12.4, 7.0].map(|z| on_drum(-45.0, z)).map(|(p, n)| p + n * 0.4);
-    out.push(iron_chain(cfg, &[line[0], line[1], line[1] + v(-1.6, -1.8, -1.2)], n));
+    out.push(rock_chain(cfg));
     &union(&out) ^ &bx(-R, R, -R, R, 0.0, 70.0)
 }
 
@@ -216,9 +214,15 @@ fn sea(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     ]
 }
 
+/// Chain from the mooring ring at the front left down to the rock, past the seal's tail.
+fn rock_chain(cfg: &Cfg) -> Manifold {
+    let line = [12.4, 7.0].map(|z| on_drum(-45.0, z)).map(|(p, n)| p + n * 0.4);
+    iron_chain(cfg, &[line[0], line[1], line[1] + v(1.4, -2.4, -1.2)], on_drum(-45.0, 17.0).1)
+}
+
 /// The seal lies on its rock with its chest up and keeps a straight face under a kettle hat that is too large for it.
 fn seal(cfg: &Cfg) -> Vec<Op> {
-    let k = Local::new(v(-19.4, -19.4, 6.0), rot(0.0, 0.0, -24.0), 1.0);
+    let k = Local::new(v(-20.1, -20.1, 6.0), rot(0.0, 0.0, -24.0), 1.0);
     let spine = [[0.0, 4.4, 0.4], [0.0, 2.4, 0.9], [0.0, 0.0, 1.3], [0.0, -1.5, 2.9], [0.0, -1.7, 4.6]];
     let thin = cfg.pick(0.4, 0.55);
     let mut o = vec![
@@ -366,6 +370,18 @@ mod tests {
             let pieces: Vec<_> = built.pieces.iter().map(|(name, m)| (*name, m)).collect();
             let shared = crate::check::overlaps(&pieces);
             assert!(shared.is_empty(), "fdm {fdm}: {shared:?}");
+        }
+    }
+
+    /// The hind flippers of the seal stay out of the wall, its hat stays on the plate, and the chain runs past it.
+    #[test]
+    fn the_seal_lies_free() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let seal = solid(Field::from_ops(&seal(cfg), cfg.vox(0.1), 0.6));
+            assert!((&seal ^ &drum(cfg, R, 0.0, 0.0, CORBEL)).volume() < 0.1, "fdm {fdm}");
+            assert!((&seal ^ &rock_chain(cfg)).volume() < 0.1, "fdm {fdm}");
+            assert!((&seal - &bx(-R, R, -R, R, 0.0, 70.0)).volume() < 1e-6, "fdm {fdm}");
         }
     }
 }
