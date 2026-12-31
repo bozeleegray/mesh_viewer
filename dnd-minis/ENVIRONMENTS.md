@@ -216,6 +216,7 @@ Figures tagged `any` are listed once, at the end.
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Jawbreaker Beetle | `candy_jawbreaker_beetle` | monster | L | assigned |
 | Jorogumo | `jorogumo` | monster | L | repo |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Knocker | `knocker` | monster | S | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
@@ -739,6 +740,7 @@ Figures tagged `any` are listed once, at the end.
 | Hunter Animal Lord | `hunter_animal_lord` | monster | M | assigned |
 | Hyena | `hyena` | monster | M | srd |
 | Jersey Devil | `jersey_devil` | monster | L | repo |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kapre | `kapre` | monster | L | repo |
 | Kijimuna | `kijimuna` | monster | M | repo |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
@@ -2262,6 +2264,7 @@ Figures tagged `any` are listed once, at the end.
 | Hook Horror | `hook_horror` | monster | L | repo |
 | Intellect Devourer | `intellect_devourer` | monster | S | repo |
 | Juvenile Shadow Dragon | `juvenile_shadow_dragon` | monster | M | assigned |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kobold (dagger) | `kobold_dagger` | monster | S | srd |
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
@@ -2421,6 +2424,7 @@ Figures tagged `any` are listed once, at the end.
 | Hawk | `hawk` | monster | S | assigned |
 | Invisible Stalker | `invisible_stalker` | monster | M | srd |
 | Jelly Bean Swarm | `candy_jelly_bean_swarm` | monster | M | assigned |
+| Kallikantzaros | `kallikantzaros` | monster | M | assigned |
 | Kamikiri | `kamikiri` | monster | S | repo |
 | Kasha | `kasha` | monster | L | repo |
 | Katawaguruma | `katawaguruma` | monster | M | repo |

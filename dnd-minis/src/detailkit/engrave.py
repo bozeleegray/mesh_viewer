@@ -476,6 +476,7 @@ HP = {
     "questing_beast": "Myth",
     "aspidochelone": "Myth",
     "peluda": "Myth",
+    "kallikantzaros": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",
