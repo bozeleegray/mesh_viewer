@@ -5,7 +5,10 @@
                      panel seams and three rope bands; inner lattice wall; a painted door frame with
                      double leaves opened inward; inside a hearth with a pot on a tripod, two painted
                      beds, two horse-panel chests, a low table, rugs, a saddle and a folded saddle
-                     blanket in a ring layout. Pieces: base, roof (domed, open crown ring).
+                     blanket in a ring layout. A goat kid stands on the tip of the tripod, its mother
+                     looks down at it from the roof through the crown ring; the grandmother reaches
+                     for it with the ladle raised, a child cheers, a cat sleeps on a chest.
+                     Pieces: base, roof (domed, open crown ring).
   steppe_small_tent  Herder's Small Tent (#164, 1x1): low felt wall with a rolled door flap, a
                      conical roof with a crown ring; inside a bedroll, a saddle and a pot on the
                      hearth; a bow and a quiver at the door and a tether line on pegs behind.

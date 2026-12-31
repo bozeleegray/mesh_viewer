@@ -309,6 +309,23 @@ pub fn snail(cfg: &Cfg, l: &Local) -> Vec<Op> {
     o
 }
 
+/// Saddled snail to ride, in the frame of `snail`: saddle with a horn, girth, bedroll and halter; 4 high.
+pub fn snail_mount(cfg: &Cfg, l: &Local) -> Vec<Op> {
+    let mut o = snail(cfg, l);
+    // the girth follows the house of the snail
+    let girth: Vec<[f64; 3]> = linspace(0.0, 2.0 * PI, 25).map(|a| [0.97 * a.sin(), 0.2, 1.75 + 1.47 * a.cos()]).collect();
+    let neck = l.dir(0.0, -0.64, 0.77);
+    o.extend([
+        add(l.tube(&girth, &[cfg.pick(0.38, 0.55)]), 0.05),
+        add(l.ell([0.0, 0.2, 3.15], [0.8, 1.0, 0.35]), 0.08),
+        add(l.ell([0.0, 1.0, 3.3], [0.65, 0.25, 0.42]), 0.1),
+        add(l.cone([0.0, -0.6, 3.2], [0.0, -0.75, 3.7], cfg.pick(0.24, 0.3), cfg.pick(0.26, 0.32)), 0.05),
+        add(l.cone([-0.75, 1.5, 2.75], [0.75, 1.5, 2.75], 0.38, 0.38), 0.05),
+        add(hoop(l.p(0.0, -2.25, 1.05), neck, 0.62 * l.s, cfg.pick(0.35, 0.5)), 0.05),
+    ]);
+    o
+}
+
 /// Fat bumblebee asleep on its belly, its wings folded; 3.4 long, 2 high, it faces -Y and lies on z = 0 of l.
 pub fn bumblebee(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let mut o = vec![
@@ -579,6 +596,7 @@ mod tests {
                 ("bramble", bramble(cfg, &rise, 0.7, rng, 2), [-3.4, -3.4, -0.8], [7.6, 4.0, 17.0]),
                 ("branch", branch(cfg, &rise, [1.6, 0.8], 4, 6.0, rng), [-7.0, -7.0, -1.7], [11.5, 8.0, 21.0]),
                 ("snail", crate::kits::underdark::rock(cfg, &snail(cfg, &l), 0.14), [-1.6, -3.5, -0.8], [1.6, 2.9, 3.5]),
+                ("snail mount", crate::kits::underdark::rock(cfg, &snail_mount(cfg, &l), 0.14), [-1.7, -3.5, -0.8], [1.7, 2.9, 4.2]),
                 ("bumblebee", crate::kits::underdark::rock(cfg, &bumblebee(cfg, &l), 0.14), [-1.6, -2.5, -0.4], [1.6, 2.4, 2.5]),
                 ("drum", drum(cfg, 0.0, 0.0, 0.0, 1.8, 2.6), [-2.5, -2.5, -0.3], [2.5, 2.5, 2.7]),
                 ("harp", harp(cfg, 8.4), [-4.2, -1.5, -0.9], [4.6, 1.5, 9.3]),

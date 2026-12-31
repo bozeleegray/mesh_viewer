@@ -12,6 +12,9 @@ A single-arch dressed-stone bridge over a chasm, 3x1 squares, laid along X. One 
 The deck is flat and level with the top of the outcrops' cliff edges in a chasm layout, so it butts
 against rock-face or cliff-top pieces at each end. Frame: front = -Y, x along the bridge, z up.
 Everything stays inside the 76.2 x 25.4 mm footprint.
+
+Detail pass (#2762): the troll of the bridge hides under the arch with a finger on his lips. Two billy goats
+search the parapets for him, and the kid has already found him: it eats the end of his tail.
 """
 from detailkit import rustmodel
 

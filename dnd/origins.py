@@ -68,6 +68,7 @@ ORIGINS = {
     # Norse and Germanic
     "Troll": ("norse", "troll"),
     "Gulon": ("norse", "gulon"),                          # Olaus Magnus, 1555: the glutton of northern Sweden
+    "Nisse (folklore)": ("norse", "nisse"),               # the tomte of Sweden
     "Barrow-wight": ("norse", "wight"),
     "Dwarf (folklore)": ("norse, germanic", "duergar"),
     "Dökkálfar and Ljósálfar": ("norse", "drow"),
@@ -110,6 +111,7 @@ ORIGINS = {
     "Kelpie": ("irish", "kelpie"),
     "Dullahan": ("irish", "headless_horseman"),
     "Banshee": ("irish", "banshee"),
+    "Barnacle goose": ("irish, britannic", "barnacle_goose_tree"),  # Gerald of Wales on Ireland, about 1188; John Gerard
     "Merrow": ("irish", "merrow merfolk"),
     "Cù-sìth": ("scottish, irish", "cu_sith"),
     "Cat-sìth": ("scottish, irish", "cat_sith"),
@@ -126,10 +128,17 @@ ORIGINS = {
     "Fear gorta": ("irish", "fear_gorta"),
     "Knocker (folklore)": ("britannic", "knocker"),     # Cornish and Devon mine spirit
     "Grindylow": ("britannic", "grindylow"),            # Yorkshire and Lancashire pond bogey
+    "Tizzie-Whizie": ("britannic", "tizzie_whizie"),     # Windermere in the Lake District; the boatmen of Bowness
     "Questing Beast": ("britannic", "questing_beast"),  # Malory, after the French romances
     "bl.uk, Knight v Snail": ("britannic", "giant_snail"), # margins of the Gorleston Psalter and other manuscripts, read about on 2026-12-30
+    "Bogeyman": ("britannic", "bogeyman"),              # the hobgoblins of 16th-century England; read online on 2026-12-31
     # France
     "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
+    # Italy
+    "Befana": ("italian", "befana"),                     # read online on 2026-12-31
+    "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
+    # Korea
+    "Dokkaebi": ("korean", "dokkaebi"),                  # the goblin that grows out of old brooms and household things
     # Elsewhere
     "Upiór": ("slavic", "vampire vampire_spawn"),
     "Curse of the pharaohs": ("egyptian", "mummy mummy_lord"),
@@ -171,6 +180,7 @@ ORIGINS = {
     "Jackalope": ("american", "jackalope"),
     "Hidebehind": ("american", "hidebehind"),
     "Splintercat": ("american", "splintercat"),
+    "Cactus cat": ("american", "cactus_cat"),             # deserts of the Southwest
     "Axehandle hound": ("american", "axehandle_hound"),
     "Fur-bearing trout": ("american", "fur_bearing_trout"),
     "Queensland tiger": ("australian", "queensland_tiger"),
