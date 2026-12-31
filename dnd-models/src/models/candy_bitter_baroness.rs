@@ -9,13 +9,55 @@ use crate::geom::{basis, interp, linspace, rot, v, M3, UP, V3};
 use crate::kits::candy::{self, TwistTube};
 use crate::kits::fur::{fur_pass, Bald, LockFur};
 use crate::kits::garb::Dress;
-use crate::kits::place::Disc;
+use crate::kits::place::{Disc, Local};
 use crate::kits::pose::{self, Joints, Pose, Sides};
 use crate::kits::prims::Blade;
 use crate::kits::undead::{even, spline, taper};
-use crate::sdf::{add, rod, ops_bounds, smax, sub, Cone, Cuboid, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
+use crate::noise::Noise3;
+use crate::sdf::{add, rod, ops_bounds, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
 use std::f64::consts::{FRAC_PI_3, FRAC_PI_4, PI, TAU};
+
+/// Cocoa bean: flat on one side, a crease along the other, its thin shell veined and cracked at one end.
+fn cocoa_bean(cfg: &Cfg, c: V3, turn: f64) -> Vec<Op> {
+    let m = rot(9.0, -7.0, turn);
+    let at = |x: f64, y: f64, z: f64| c + m * v(x, y, z);
+    let vein = move |p: V3| {
+        let q = m.inv(p - c);
+        let a = q[2].atan2(q[1]);
+        0.07 * (7.0 * a + 0.9 * (2.1 * q[0]).sin()).sin() + 0.05 * (3.0 * q[0] + 2.0 * a).sin()
+    };
+    let mut ops = vec![
+        add(Displace(Ellipsoid(c, v(1.3, 0.78, 0.68), m), vein, 0.13), 0.08),
+        add(Ellipsoid(at(-0.45, 0.05, 0.0), v(0.85, 0.84, 0.68), m), 0.25), // fuller at one end
+    ];
+    if !cfg.fdm {
+        ops.push(sub(even(&[at(-1.1, 0.0, 0.6), at(0.0, 0.08, 0.76), at(1.2, 0.0, 0.42)], 0.16), 0.08));
+        ops.push(sub(even(&[at(1.25, -0.4, 0.3), at(0.8, -0.1, 0.62), at(0.85, 0.35, 0.55), at(0.6, 0.6, 0.4)], 0.09), 0.04));
+    }
+    ops
+}
+
+/// Two squares of a chocolate bar in their frames, snapped off the rest: molded slopes, a ragged break on the -x side.
+fn chocolate(cfg: &Cfg, c: V3, m: M3, seed: u64) -> Vec<Op> {
+    let l = Local::new(c, m, 1.0);
+    let n = Noise3::with_size(0.7, seed, 24);
+    let snapped = move |p: V3| {
+        let q = m.inv(p - c);
+        0.32 * n.at(p) * ((-q[0] - 0.9) / 0.4).clamp(0.0, 1.0)
+    };
+    let mut ops = vec![add(Displace(Cuboid(c, v(1.45, 1.35, 0.42), 0.12, m), snapped, 0.3), 0.05)];
+    for y in [-0.66, 0.66] {
+        // a frustum with a sunken panel and the maker's bean on it
+        ops.push(add(l.cuboid([0.05, y, 0.45], [1.18, 0.54, 0.26], 0.2), 0.05));
+        ops.push(sub(l.cuboid([0.05, y, 0.78], [0.86, 0.28, 0.13], 0.06), 0.05));
+        ops.push(add(l.ell([0.05, y, 0.68], [0.42, 0.18, 0.13]), 0.03));
+    }
+    if !cfg.fdm {
+        ops.push(sub(even(&[l.p(-1.5, 0.3, 0.5), l.p(-0.8, 0.1, 0.72), l.p(-0.5, -0.4, 0.5), l.p(0.2, -0.3, 0.55)], 0.08), 0.03)); // the crack ran on
+    }
+    ops
+}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let (diam, seed) = (25.0, 4825);
@@ -178,7 +220,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let hl = jt.hand[1.0];
     det.extend(offering_hand(cfg, hl, v(0.2, -1.0, 0.0).unit()));
     let tr = hl + v(0.15, -0.5, 1.35);
-    det.push(add(candy::sugar(Sphere(tr, 1.3), 3, 0.07), 0.1));
+    // rolled in the hand, not cast: not quite round
+    let lumpy = Displace(Sphere(tr, 1.3), move |p: V3| 0.07 * (1.9 * p[0] + 1.3 * (1.7 * p[2]).sin()).sin(), 0.08);
+    det.push(add(candy::sugar(lumpy, 3, 0.09), 0.1));
     det.push(add(candy::coat(Sphere(tr, 1.32), 0.2, tr[2] + 0.35, 0.8, 6, 2, (tr[0], tr[1])), 0.03));
     ops.extend(det);
     let mut body = candy::figure_field(cfg, &ops, h, 0.107);
@@ -189,13 +233,20 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for (x, y, a, b) in [(0.0, 0.5, 9.4, 9.0), (-6.4, -5.4, 3.6, 2.6), (6.8, 5.4, 3.0, 3.0), (3.0, -8.4, 2.4, 1.8)] {
         ground.push(add(Ellipsoid(v(x * u, y * u, h + 0.55), v(a * u, b * u, 0.62), M3::ID), 0.5));
     }
+    // it is still dripping off the hem: rings run out in the puddles, with the drop standing in the middle
+    for (x, y, r) in [(-6.7, -5.3, 1.7), (6.9, 5.6, 1.6), (-7.6, 0.2, 1.3), (3.0, 8.2, 1.3), (7.4, 0.9, 1.2)] {
+        let c = v(x * u, y * u, h + 0.98);
+        for k in [1.0, 0.55] {
+            ground.push(add(Ring(c, UP, r * k, cfg.r_feature(0.24)), 0.18));
+        }
+        ground.push(add(Cone(c - UP * 0.2, c + UP * 0.55, 0.42, cfg.r_feature(0.3)), 0.2));
+    }
     // chocolates and cocoa beans
     for (x, y, a) in [(8.4, -3.8, 15.0), (-8.8, 3.6, 50.0)] {
-        ground.push(add(Cuboid(v(x, y, h + 1.25), v(1.35, 1.35, 0.55), 0.15, rot(6.0, 5.0, a)), 0.05));
-        ground.push(add(Cuboid(v(x, y, h + 1.85), v(0.85, 0.85, 0.3), 0.15, rot(6.0, 5.0, a)), 0.08));
+        ground.extend(chocolate(cfg, v(x, y, h + 1.2), rot(6.0, 5.0, a), a as u64));
     }
     for (x, y, a) in [(3.2, -10.0, 0.4f64), (6.0, -7.4, 2.0), (-6.4, 7.6, 1.1)] {
-        ground.push(add(Ellipsoid(v(x, y, h + 1.2), v(1.25, 0.75, 0.65), rot(0.0, 0.0, a.to_degrees())), 0.08));
+        ground.extend(cocoa_bean(cfg, v(x, y, h + 1.2), a.to_degrees()));
     }
     figure(candy::assemble(cfg, diam, seed, vec![body, sweetener(cfg, h, tr), taster(cfg, h)], &ground, 0.113)?, &[("crown", jt.crown[2] - h)])
 }

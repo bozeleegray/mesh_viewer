@@ -6,7 +6,7 @@
 //! armor, the face and the skewers are added to it. Base: frosting, campfire, a bar of chocolate in torn foil, crackers,
 //! the gingerbread man's cane and mint shield, sprinkles. Stand-in stat block: Clay Golem.
 use crate::bases::{base_dims, one_body, textured_base, Style};
-use crate::geom::{rot, smoothstep, v, M3, UP, V3};
+use crate::geom::{basis, rot, smoothstep, v, M3, UP, V3};
 use crate::kits::candy::{self, frosting, gumdrop, marshmallow, mint, sprinkles, TwistTube};
 use crate::kits::edt::open;
 use crate::kits::flame::Flame;
@@ -15,7 +15,7 @@ use crate::kits::limbs::limb;
 use crate::kits::parts::tapered;
 use crate::kits::place::Local;
 use crate::kits::prims::{round_edge, within, Disc, Stone, Stretched};
-use crate::noise::Noise3;
+use crate::noise::{bubbles, Noise3};
 use crate::rng::Rng;
 use crate::sdf::{self, add, smax, sub, Cone, Cuboid, Displace, Ellipsoid, Field, Func, Op, Prim, Ring, Sphere};
 use crate::{Built, Cfg, Result};
@@ -61,14 +61,17 @@ fn inside(l: &Local, f: impl Fn(V3) -> f64 + Send + Sync + 'static, lo: V3, hi: 
 /// `bites` (x, z, radius) are missing.
 fn cracker(l: &Local, a: f64, t: f64, bites: &[(f64, f64, f64)]) -> Box<dyn Prim> {
     let bites = bites.to_vec();
-    let grain = Noise3::new(0.6, SEED + 11);
+    let (grain, puffs) = (Noise3::new(0.6, SEED + 11), bubbles(2.1, 0.45, (0.45, 0.85), SEED + 14));
     let n = (a / 0.95).round();
     let gap = 2.0 * a * 0.86 / n;
     let f = move |q: V3| {
         let edge = |u: f64| a - 0.13 + 0.13 * (TAU * u * n * 1.5 / (2.0 * a)).cos();
         let mut plan = smax(q[0].abs() - edge(q[2]), q[2].abs() - edge(q[0]), 0.5);
+        let mut torn = 0.0f64;
         for &(x, z, r) in &bites {
-            plan = smax(plan, r - (q[0] - x).hypot(q[2] - z), 0.12);
+            let gone = r - (q[0] - x).hypot(q[2] - z);
+            plan = smax(plan, gone, 0.12);
+            torn = torn.max(smoothstep(-0.7, 0.0, gone));
         }
         let r = 0.28;
         let mut d = round_edge(plan + r, q[1].abs() - t + r, r);
@@ -79,7 +82,8 @@ fn cracker(l: &Local, a: f64, t: f64, bites: &[(f64, f64, f64)]) -> Box<dyn Prim
             d += 0.38 * smoothstep(0.42, 0.2, cell(q[0]).hypot(cell(q[2])));
         }
         d += 0.24 * smoothstep(0.26, 0.05, q[0].abs());
-        (d + 0.05 * grain.at(q)) * 0.85
+        // puffed where the dough blistered in the oven, crumbly along a bite
+        (d + (0.05 + 0.2 * torn) * grain.at(q) - 0.1 * puffs(q)) * 0.85
     };
     inside(l, f, v(-a - 0.2, -t - 0.2, -a - 0.2), v(a + 0.2, t + 0.2, a + 0.2))
 }
@@ -167,6 +171,8 @@ fn body(cfg: &Cfg, f: &mut Field) {
 
     // the crust: toasted plates with a lifted edge, wrinkled and blistered, the smooth core between them
     let (big, wrinkle, blister, wave) = (Noise3::new(4.2, SEED), Noise3::new(1.15, SEED + 1), Noise3::new(0.8, SEED + 2), Noise3::new(1.6, SEED + 3));
+    // bubbles that burst in the molten core, and the lines along which it ran
+    let (burst, run, deep) = (bubbles(1.9, 0.4, (0.25, 0.6), SEED + 4), Noise3::new(0.9, SEED + 5), cfg.pick(0.26, 0.0));
     let (palms, face) = ([stack()[12].0, stack()[16].0], l.p(0.0, -5.6, 0.2));
     let thick = cfg.pick(0.34, 0.42);
     f.ripple(1.2, |p| {
@@ -178,7 +184,9 @@ fn body(cfg: &Cfg, f: &mut Field) {
         // wrinkles run round the marshmallow: the noise is stretched along x and y
         let fold = 1.0 - (wrinkle.at(v(p[0] * 0.55, p[1] * 0.55, p[2] * 1.5)).abs() / 0.35).min(1.0);
         let bubble = smoothstep(0.2, 0.55, blister.at(p));
-        -(plate * (thick - 0.2 * fold + 0.2 * bubble) + 0.16 * lip) + 0.05
+        let core = (1.0 - plate) * smoothstep(3.0, 4.4, (p - face).len());
+        let molten = deep * core * (burst(p) + 0.45 * run.at(v(p[0], p[1], p[2] * 0.3)));
+        -(plate * (thick - 0.2 * fold + 0.2 * bubble) + 0.16 * lip) + 0.05 + molten
     });
     // no slivers along the torn edges
     f.blur(cfg.pick(0.11, 0.16) / f.h);
@@ -393,15 +401,27 @@ fn campfire(cfg: &Cfg, ops: &mut Vec<Op>) {
         let m = rot(0.0, 0.0, a.to_degrees()) * rot(rng.uniform(-12.0, 12.0), rng.uniform(-12.0, 12.0), rng.uniform(-20.0, 20.0));
         ops.push(add(Stone::new(c, v(1.15, 1.45, 1.05) * rng.uniform(0.88, 1.1), m, SEED + 30 + i as u64, 14, 0.18), 0.1));
     }
-    ops.push(add(Ellipsoid(FIRE + UP * 0.6, v(4.2, 4.2, 1.0), M3::ID), 0.3));
+    // the bed: ash with cinders in it
+    let (cinder, ash) = (bubbles(1.1, 0.6, (0.3, 0.5), SEED + 45), Noise3::new(0.6, SEED + 46));
+    ops.push(add(Displace(Ellipsoid(FIRE + UP * 0.6, v(4.2, 4.2, 1.0), M3::ID), move |p: V3| 0.12 * ash.at(p) - 0.32 * cinder(p), 0.4), 0.3));
     for i in 0..5 {
         let a = TAU * f64::from(i) / 5.0 + 0.45;
         let o = v(a.cos(), a.sin(), 0.0);
         let (p, q) = (FIRE + o * 4.0 + UP * 0.9, FIRE - o * 0.9 + UP * 5.0);
         let bark = Noise3::new(0.7, SEED + 50 + i as u64);
         let l = (q - p).unit();
-        let grain = move |x: V3| 0.5 * bark.at(x - l * (x.dot(l) * 0.8));
-        ops.push(add(Displace(Disc((p + q) / 2.0, l, 0.95, (q - p).len() / 2.0, 0.2), grain, 0.4), 0.1));
+        // bark below; toward the flames charred into blocks by cracks along and across
+        let (m, len, crack) = (basis(l, UP), (q - p).len(), cfg.pick(0.24, 0.0));
+        let grain = move |x: V3| {
+            let k = m.inv(x - p);
+            let rough = bark.at(x - l * (x.dot(l) * 0.8));
+            let char = smoothstep(0.25, 0.55, k[2] / len);
+            let split = |u: f64| (1.0 - ((u - u.floor()) - 0.5).abs() / 0.17).max(0.0);
+            let row = k[1].atan2(k[0]) * 6.0 / TAU + 0.5 * rough;
+            let blocks = split(row).max(split(k[2] / 0.95 + 0.5 * row.floor() + 0.6 * rough));
+            0.5 * rough * (1.0 - 0.6 * char) + crack * char * blocks
+        };
+        ops.push(add(Displace(Disc((p + q) / 2.0, l, 0.95, len / 2.0, 0.2), grain, 0.45), 0.1));
     }
     for (n, r, len, wide) in [(5, 2.7, 4.6, 0.95), (4, 1.0, 7.2, 1.2)] {
         for i in 0..n {
@@ -422,11 +442,11 @@ fn campfire(cfg: &Cfg, ops: &mut Vec<Op>) {
 fn helper(cfg: &Cfg, ops: &mut Vec<Op>) {
     let l = Local::new(above(15.9, -10.2, 0.0), rot(0.0, 0.0, -18.0), 1.0);
     let toast = Noise3::new(1.0, SEED + 60);
-    let skin = Arc::new(toast);
+    let (skin, burst, depth) = (Arc::new(toast), bubbles(1.3, 0.35, (0.2, 0.42), SEED + 64), cfg.pick(0.16, 0.0));
     for (z, r, hh, lean) in [(2.7, 2.35, 1.65, 0.0), (5.7, 2.15, 1.5, 0.08)] {
-        let n = Arc::clone(&skin);
+        let (n, burst) = (Arc::clone(&skin), burst.clone());
         let m = marshmallow(l.p(0.0, 0.0, z), l.r * v(lean, -lean, 1.0), r, hh, 0.75);
-        ops.push(add(Displace(m, move |p: V3| 0.16 * smoothstep(-0.05, 0.1, n.at(p)), 0.2), 0.25));
+        ops.push(add(Displace(m, move |p: V3| 0.16 * smoothstep(-0.05, 0.1, n.at(p)) + depth * burst(p), 0.32), 0.25));
     }
     for x in SIDES {
         ops.push(add(l.ell([x * 1.15, -0.8, 1.0], [1.05, 1.5, 0.75]), 0.2)); // feet

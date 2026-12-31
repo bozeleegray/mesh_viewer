@@ -1729,7 +1729,8 @@ catalog, filter by theme *candy*. Large figures stand on 50 mm bases, the others
 
     python build_detail.py candy_confectioner candy_gumball_seer candy_gingerbread_guard ...
 
-All sixteen pass at print quality in both targets, resin and `--fdm`. In the FDM build `candy.stout` makes rods, claws,
+All sixteen passed at print quality in both targets, resin and `--fdm`, before the detail pass of #2827. That one was
+written in a cloud session and is still to be built on a computer. In the FDM build `candy.stout` makes rods, claws,
 ears and blades at least 1.16 mm thick, so points come out blunter; pleats and hollows with thin walls are left out.
 
 | Key | Figure | Size | Role | Engraved |
@@ -1750,6 +1751,14 @@ ears and blades at least 1.16 mm thick, so points come out blunter; pleats and h
 | `candy_marshmallow_golem` | Toasted Marshmallow Golem | L | guardian | HP 133 (Clay Golem) |
 | `candy_bitter_baroness` | Baroness Bittersweet | M | villain | HP 40 (Mage) |
 | `candy_caramel_dragon` | Caramel Dragon | L | boss | HP 119 (Young Copper Dragon) |
+
+**All sixteen**, detail pass (#2827): surfaces that look like the food they are made of. Frosting has the comb lines of the nozzle, burst bubbles and mixed sprinkles; boiled sugar has bubbles and hairline cracks; pulled licorice and taffy have satin lines; gumdrops slump, wrappers are pleated, biscuits are puffed, cracked and crumbly. On top of that each figure got its own: hide with flow lines and a woven basket (dragon), a crust over bubbling marshmallow and charred logs (golem), nicks and a dusting of sugar (serpent), growth lines, broken points and a maker's mark on the jar (elemental), strain folds round the knight (bear), coats of sugar in the licked crater (beetle), decayed molar and porous jawbone (gremlin), greasy crumpled paper (mimic), crazed gumballs and chipped cast iron (seer), loose threads and sugar grains (wraith), snapped chocolate and cocoa beans (baroness), burlap, wood and linen (confectioner), salted pretzel arrows (scout). The finest relief is left out on FDM. The swarm, the guard and the ooze were sculpted again:
+
+**Jelly Bean Swarm** (`candy_jelly_bean_swarm`), detail pass (#2827): it was a heap of equal beans with a spoon stuck in it. Now somebody is under it: one arm is still out, the sleeve in rags, beating the beans off with a soup spoon. One bean has its teeth in the sleeve, another dangles from the bowl of the spoon by its own; a second hand and a laced boot with a gnawed, nailed sole stick out elsewhere. No two beans are alike: cracked and chipped shells, lids over mismatched eyes, toothed maws, legs with knees and toes. Base: a coat button, shards of shell, sprinkles.
+
+**Gingerbread Guard** (`candy_gingerbread_guard`), detail pass (#2827): it has seen service. Two pretzel arrows stand in the peppermint shield, one snapped off, and the shield has cracked round them; the bite in its side has started a crack across the belly. An icing mustache over a mouth like a ruler, a furrowed walnut helmet on a licorice chin strap, a bandolier with a roll of fruit leather, a whittled bill lashed with lace. On the back the print of the cooling rack and the straps of the shield. Base: gumdrops, crumbs, a spent arrow, sprinkles. FDM: no print of the rack.
+
+**Taffy Ooze** (`candy_taffy_ooze`), detail pass (#2827): the halfling apprentice is a person now, stretched level between the strand round one ankle and the hook post in both arms, cheek against the wood, screaming, apron hanging down and curls on end. A riveted helmet with taffy welling out of its face is sunk in the body, and a hand gropes out of the folds beside it. Satin lines, burst bubbles, ribbons and threads that have come away from the trunk. Base: a skirt of taffy, the toque, sprinkles. Supports under the apprentice, the maw and the ropes.
 
 **Caramel Dragon** (`candy_caramel_dragon`), detail pass (#2219): it used to drip on an empty nut cluster; now somebody has found a use for that. A goblin squats on the nuts between its forefeet, toes hooked over the edge, and holds an apple on a stick into the drool from the dragon's chin, a strand of caramel still joining the two. It grins at the viewer and lays a finger to its lips; some of the drool has landed on its head. More sticks in its belt. The dragon keeps its pose. Base: a woven basket of apples, one bitten, two finished ones on their heads, and one from last time stuck to the dragon's tail. FDM: thicker fingers, sticks and loincloth. Supports under the dipped apple, the goblin's arms and ears, and the dragon's jaw, wings and drips.
 
