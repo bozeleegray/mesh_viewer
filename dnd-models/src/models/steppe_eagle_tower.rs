@@ -7,12 +7,18 @@
 //!                        mast lashed to it carries a horsehair tassel and two streamers; a quiver hangs on a front post.
 //!                        A saddle, a bedroll and a rope coil lie under the deck. Pieces: tower.
 //!
+//! Detail pass (#2750): three jerboas play blind man's buff with the hooded eagle. One sits on the bar with its back to it
+//! and tickles it under the beak with the tuft of its tail, one wears a feather behind its ears and giggles into its paws,
+//! one stands on the wind screen and pulls the jess like a bell rope.
+//!
 //! Units mm, Z up, front = -Y.
-use crate::geom::{v, V3};
+use crate::geom::{basis, linspace, rot, v, M3, V3};
+use crate::kits::place::{two_bone, Local};
 use crate::kits::steppe::{eagle_relief, frame, grass_plate, horse_relief, GP};
 use crate::kits::steppe_camp::{band, bedroll, cross_lash, defense_lashing, pole_head, quiver, rope_coil, saddle};
-use crate::kits::village::{at, bx, cone, cyl, cyl_x, cylinder, hull, hull_points, rod, sphere, union, G};
+use crate::kits::village::{at, bx, cone, cyl, cyl_x, cylinder, hull, hull_points, rod, solid, sphere, union, G};
 use crate::rng::Rng;
+use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Op, Sphere};
 use crate::{Built, Cfg, Manifold, Result};
 use std::f64::consts::PI;
 
@@ -141,6 +147,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         parts.push(defense_lashing(cfg, v(sx * q, q, ZBAR - 6.0), v(0.0, 0.0, 1.0), pr - 0.2, 3));
     }
     parts.push(hooded_eagle(cfg).translate(ex, big_yb - 0.1, ZBAR));
+    // they draw no random numbers, so everything else stays as it was
+    parts.extend([tickler(cfg), giggler(cfg), ringer(cfg)].map(|o| sculpted(cfg, &o)));
     // felt wind screen between the back posts, clear of the deck so that the base edge passes under it
     let (yf, yb, z0, z1) = (11.05, 12.25, ZD + 4.6, ZD + 20.0);
     let mut screen = vec![bx(-q, q, yf, yb, z0, z1)];
@@ -224,6 +232,151 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let plate = grass_plate(cfg, hp, hp, &mut rng, &keep, 9, 2, &[[0.0, -5.0, 5.2, 4.2]], &[[-9.0, -3.0, -8.0, 7.0]]);
     let m = &union(&[vec![plate], parts].concat()) ^ &bx(-hp, hp, -hp, hp, 0.0, 300.0);
     Ok(Built { pieces: vec![("tower", m)], info: Vec::new() })
+}
+
+// ---------------------------------------------------------------- blind man's buff
+/// Upper side of the perch bar, and of the top pole of the wind screen.
+const BAR_TOP: f64 = ZBAR + 0.95;
+const SCREEN_TOP: f64 = ZD + 20.5;
+
+fn sculpted(cfg: &Cfg, ops: &[Op]) -> Manifold {
+    solid(Field::from_ops(ops, cfg.vox(0.1), 0.6))
+}
+
+/// Jerboa on its hind legs, without head, arms and tail, about 5.5 mm to the shoulders. `feet` stands on the ground, `k`
+/// carries the body; both face -y. `neck`: the middle of the head.
+fn jerboa(cfg: &Cfg, feet: &Local, k: &Local, neck: V3) -> Vec<Op> {
+    let mut o = vec![
+        add(k.ell([0.0, 0.1, 2.7], [1.7, 1.75, 2.1]), 0.0),
+        add(k.ell([0.0, -0.3, 4.2], [1.3, 1.25, 1.4]), 0.5),
+        add(Cone(k.p(0.0, -0.3, 4.5), neck, 1.05, 1.0), 0.4),
+    ];
+    for s in [-1.0, 1.0] {
+        // folded thigh, and the foot, as long as the body is wide
+        o.push(add(k.ell([1.05 * s, 0.1, 1.7], [0.8, 1.35, 1.35]), 0.25));
+        let (heel, ball) = (feet.p(0.6 * s, 0.7, 0.35), feet.p(0.7 * s, -1.7, 0.3));
+        o.push(add(Cone(k.p(1.0 * s, 0.6, 1.2), heel, 0.7, 0.55), 0.25));
+        o.push(add(Cone(heel, ball, 0.55, 0.5), 0.1));
+        for t in cfg.choose(vec![-0.32, 0.0, 0.32], vec![0.0]) {
+            let r = cfg.r_feature(0.3);
+            o.push(add(Cone(ball, feet.p(0.7 * s + t, -2.4, 0.2), r, r), 0.05));
+        }
+    }
+    o
+}
+
+/// Head round the origin of `h`, looking along -y. `shut`: eyes squeezed shut; `ears`: how far they lean out, in degrees.
+fn jerboa_head(cfg: &Cfg, h: &Local, shut: bool, ears: f64) -> Vec<Op> {
+    let mut o = vec![
+        add(h.ell([0.0, 0.0, 0.0], [1.45, 1.5, 1.35]), 0.0),
+        add(h.cone([0.0, -0.8, -0.35], [0.0, -2.0, -0.5], 0.95, 0.58), 0.3),
+        add(h.sphere([0.0, -2.5, -0.35], 0.32), 0.06),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.5 * s, -1.65, -0.65], 0.55), 0.15)); // cheeks
+        if shut {
+            let lid: Vec<[f64; 3]> = linspace(-70.0, 70.0, 6)
+                .map(|a: f64| {
+                    let (n, c) = a.to_radians().sin_cos();
+                    [s * (1.17 - 0.12 * n), -0.95 + 0.55 * n, 0.1 + 0.42 * c]
+                })
+                .collect();
+            o.push(add(h.sphere([0.95 * s, -0.9, 0.2], 0.52), 0.08));
+            o.push(sub(h.tube(&lid, &[cfg.pick(0.13, 0.2)]), 0.03));
+        } else {
+            o.push(add(h.sphere([0.98 * s, -0.92, 0.25], 0.58), 0.03));
+            if !cfg.fdm {
+                // catchlight
+                o.push(sub(h.sphere([1.4 * s, -1.28, 0.52], 0.13), 0.02));
+            }
+        }
+        // long spoon ears, hollow in front
+        let r = rot(0.0, ears * s, 0.0);
+        let mid = V3([0.75 * s, 0.35, 0.7]) + r * v(0.0, 0.0, 1.8);
+        o.push(add(h.ell_r(mid.0, [0.8, cfg.pick(0.42, 0.58), 1.9], r), 0.12));
+        if !cfg.fdm {
+            let front = mid + r * v(0.0, -0.45, 0.15);
+            o.push(sub(h.ell_r(front.0, [0.45, 0.24, 1.3], r), 0.05));
+        }
+    }
+    // two long teeth
+    o.push(add(h.cone([0.0, -2.1, -0.85], [0.0, -2.1, -1.35], cfg.r_feature(0.3), cfg.r_feature(0.3)), 0.03));
+    o
+}
+
+/// Short arm from the shoulder on side s to a paw, the elbow toward `pole`.
+fn arm(cfg: &Cfg, k: &Local, s: f64, paw: V3, bones: (f64, f64), pole: V3) -> Vec<Op> {
+    let shoulder = k.p(1.0 * s, -0.5, 4.5);
+    let (elbow, wrist) = two_bone(shoulder, paw, bones.0, bones.1, pole);
+    let r = cfg.r_haft(0.45);
+    vec![add(Cone(shoulder, elbow, 0.62, r), 0.2), add(Cone(elbow, wrist, r, r), 0.1), add(Sphere(wrist, cfg.pick(0.55, 0.65)), 0.1)]
+}
+
+/// Tail through the points with a tuft at its end.
+fn tail(cfg: &Cfg, pts: &[V3]) -> Vec<Op> {
+    let n = pts.len();
+    let (end, d) = (pts[n - 1], (pts[n - 1] - pts[n - 2]).unit());
+    let r = cfg.pick(0.5, 0.62);
+    let hint = if d[0].abs() < 0.9 { v(1.0, 0.0, 0.0) } else { v(0.0, 1.0, 0.0) };
+    vec![
+        add(crate::kits::sculpt::vine(pts, &[0.75, r, r, r]), 0.2),
+        add(Ellipsoid(end, v(0.78, 0.78, 1.25), basis(d, hint)), 0.15),
+    ]
+}
+
+/// Between the mast and the eagle, its back to it: the tail comes round in front and tickles the eagle under the beak. It
+/// looks round with one paw on its lips.
+fn tickler(cfg: &Cfg) -> Vec<Op> {
+    let turn = rot(0.0, 0.0, -70.0);
+    let (feet, k) = (Local::new(v(-2.55, 10.7, BAR_TOP - 0.05), turn, 1.0), Local::new(v(-2.6, 10.3, BAR_TOP), turn, 1.0));
+    let h = Local::new(k.p(0.0, -0.4, 6.5), rot(0.0, 0.0, 22.0), 1.0);
+    let mut o = jerboa(cfg, &feet, &k, h.c);
+    o.extend(jerboa_head(cfg, &h, false, 14.0));
+    o.extend(arm(cfg, &k, 1.0, h.p(0.15, -2.35, -1.45), (2.0, 2.0), v(0.3, -0.6, -1.0)));
+    o.extend(arm(cfg, &k, -1.0, k.p(-0.5, -1.75, 3.0), (1.6, 1.6), k.dir(-1.0, 0.0, -0.3)));
+    // the beak ends at (3.2, 5.65, 73.45)
+    o.extend(tail(cfg, &[k.p(0.0, 1.4, 1.5), v(-0.3, 9.2, 67.5), v(0.0, 7.2, 68.2), v(1.4, 5.6, 70.2), v(2.6, 5.0, 72.0), v(3.0, 5.15, 72.85)]));
+    o
+}
+
+/// Between the eagle and the right post, shaking with laughter: eyes shut, both paws on its mouth, a feather behind its ears.
+fn giggler(cfg: &Cfg) -> Vec<Op> {
+    let turn = rot(0.0, 0.0, -37.0);
+    let (feet, k) = (Local::new(v(9.1, 10.7, BAR_TOP - 0.05), turn, 1.0), Local::new(v(9.1, 10.2, BAR_TOP), turn, 1.0));
+    let h = Local::new(k.p(0.0, -0.5, 6.4), rot(0.0, 0.0, -28.0) * rot(-10.0, 0.0, 0.0), 1.0);
+    let mut o = jerboa(cfg, &feet, &k, h.c);
+    o.extend(jerboa_head(cfg, &h, true, 20.0));
+    for s in [-1.0, 1.0] {
+        o.extend(arm(cfg, &k, s, h.p(0.5 * s, -2.1, -1.2), (1.8, 1.8), k.dir(0.3 * s, 0.0, -1.0)));
+    }
+    // feather upright behind the ears, under the streamers: quill, vane and a notch in its edge
+    let q = Local::new(h.p(0.0, 0.7, 0.6), rot(-4.0, 6.0, -28.0), 1.0);
+    let quill = cfg.r_haft(0.4);
+    o.push(add(q.cone([0.0, 0.0, 0.0], [0.0, 0.0, 4.6], quill, quill), 0.1));
+    o.push(add(q.ell([0.0, 0.0, 3.4], [1.05, cfg.pick(0.36, 0.52), 2.1]), 0.1));
+    if !cfg.fdm {
+        for (s, z) in [(1.0, 3.0), (-1.0, 4.1)] {
+            o.push(sub(q.cone([0.55 * s, 0.0, z], [1.4 * s, 0.0, z + 0.7], 0.12, 0.2), 0.03));
+        }
+    }
+    // the tail stands up beside it, over the post
+    o.extend(tail(cfg, &[k.p(0.0, 1.3, 1.6), v(10.9, 11.0, 67.9), v(11.4, 10.8, 70.0), v(11.0, 10.7, 72.4), v(11.2, 10.7, 74.2)]));
+    o
+}
+
+/// On the top pole of the wind screen, stretched up to the eagle's jess, which ends at (0.65, 9.0, 62.6): pulls it with both
+/// paws, the ears laid out flat with the effort.
+fn ringer(cfg: &Cfg) -> Vec<Op> {
+    let (feet, k) = (Local::new(v(0.65, 11.2, SCREEN_TOP - 0.1), M3::ID, 1.0), Local::new(v(0.65, 10.0, SCREEN_TOP), M3::ID, 1.0));
+    let h = Local::new(k.p(0.0, -0.7, 6.4), rot(-20.0, 0.0, 0.0), 1.0);
+    let mut o = jerboa(cfg, &feet, &k, h.c);
+    o.extend(jerboa_head(cfg, &h, false, 72.0));
+    for s in [-1.0, 1.0] {
+        o.extend(arm(cfg, &k, s, v(0.65 + 0.4 * s, 8.95, 62.3), (3.2, 3.2), v(s, -0.6, 0.0)));
+    }
+    // the tail hangs down in front of the screen and rests on the felt
+    o.extend(tail(cfg, &[k.p(0.0, 1.0, 1.3), v(2.6, 10.4, 52.9), v(3.7, 10.3, 51.4), v(3.9, 10.6, 49.0), v(3.6, 10.7, 47.2)]));
+    o
 }
 
 fn ell(cfg: &Cfg, c: V3, r: V3, rot: [f64; 3], n: usize) -> Manifold {
@@ -445,4 +598,54 @@ fn signal_horn(cfg: &Cfg, c: V3, u: [f64; 3], l: f64, r1: f64) -> (Manifold, Vec
     }
     let m = &m + &at(&sphere(rad[rad.len() - 1] + 0.3, 14), pts[pts.len() - 1]);
     (m, pts, rad)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// Each jerboa is one body inside the tile, stands on something, and touches the eagle only where it teases it.
+    #[test]
+    fn the_jerboas_tease_the_eagle() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let eagle = hooded_eagle(cfg).translate(3.2, 10.6, ZBAR);
+            let bar = cyl_x(10.7, ZBAR, 0.95, -12.6, 12.6, 16);
+            let pole = cyl_x(11.65, ZD + 19.6, 0.9, -11.5, 11.5, 14);
+            let mast = cyl(-6.8, 9.2, ZBAR - 4.0, 1.05, 31.5, 14);
+            let (horn, _, _) = signal_horn(cfg, v(8.6, 9.2, ZBAR - 8.4), [1.0, 0.0, 0.0], 13.0, 1.75);
+            let zm = ZBAR + 27.5;
+            let streamers = &streamer(cfg, [-6.8, 9.2, zm - 7.4], [1.0, 0.03, 0.0], 18.0, 2.3, 3.6, 0.9, 0.3)
+                + &streamer(cfg, [-6.8, 9.2, zm - 11.4], [1.0, -0.06, 0.0], 12.5, 2.2, 1.6, 0.9, 2.6);
+            let [tickler, giggler, ringer] = [tickler(cfg), giggler(cfg), ringer(cfg)].map(|o| sculpted(cfg, &o));
+            for (name, m) in [("tickler", &tickler), ("giggler", &giggler), ("ringer", &ringer)] {
+                m.status().unwrap();
+                assert_eq!(m.decompose().iter().filter(|b| b.volume() > 0.01).count(), 1, "{name}, fdm {fdm}");
+                let (b, e) = (bounds(m), G / 2.0 - 0.1);
+                assert!(b[0] > -e && b[1] > 4.0 && b[3] < e && b[4] < e, "{name} {b:?}, fdm {fdm}");
+            }
+            for (name, a, b) in [
+                ("tickler on the bar", &tickler, &bar),
+                ("tuft under the beak", &tickler, &eagle),
+                ("giggler on the bar", &giggler, &bar),
+                ("ringer on the screen", &ringer, &pole),
+                ("ringer at the jess", &ringer, &eagle),
+            ] {
+                assert!(!(a ^ b).is_empty(), "{name}, fdm {fdm}");
+            }
+            for (name, a, b) in [
+                ("tickler and mast", &tickler, &mast),
+                ("tickler and streamers", &tickler, &streamers),
+                ("tickler and ringer", &tickler, &ringer),
+                ("giggler and eagle", &giggler, &eagle),
+                ("giggler and streamers", &giggler, &streamers),
+                ("giggler and horn", &giggler, &horn),
+                ("ringer and horn", &ringer, &horn),
+                ("ringer and bar", &ringer, &bar),
+            ] {
+                assert!((a ^ b).is_empty(), "{name}, fdm {fdm}");
+            }
+        }
+    }
 }
