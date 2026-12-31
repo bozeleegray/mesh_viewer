@@ -479,6 +479,7 @@ HP = {
     "kallikantzaros": "Folklore",
     "barnacle_goose_tree": "Folklore",
     "barbegazi": "Folklore",
+    "nisse": "Folklore",
     "gulon": "Myth",
     "yamauba": "Folklore",
     "kamaitachi": "Folklore",

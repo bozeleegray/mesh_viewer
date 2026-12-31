@@ -236,6 +236,7 @@ ENVIRONMENTS = {
     "kallikantzaros": ("assigned", ["caves", "forest", "underdark", "urban"]),
     "barnacle_goose_tree": ("assigned", ["coast", "water"]),
     "barbegazi": ("assigned", ["arctic", "forest", "hills", "mountain"]),
+    "nisse": ("assigned", ["arctic", "forest", "grassland", "urban"]),
     "gulon": ("assigned", ["arctic", "forest", "mountain"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
     "weasel": ("assigned", ["forest", "grassland", "hills", "urban"]),
