@@ -142,6 +142,7 @@ ORIGINS = {
     "Tió de Nadal": ("catalan", "tio_de_nadal"),         # read about on 2026-12-31
     # Bavaria and Austria
     "Habergeiß": ("germanic", "habergeiss"),             # read about on 2026-12-31
+    "Perchta": ("germanic", "perchta"),                   # read about on 2026-12-31
     # Korea
     "Dokkaebi": ("korean", "dokkaebi"),                  # the goblin that grows out of old brooms and household things
     # Eastern Europe

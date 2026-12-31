@@ -244,6 +244,7 @@ ENVIRONMENTS = {
     "ovinnik": ("assigned", ["grassland", "urban"]),
     "tio_de_nadal": ("assigned", ["forest", "hills", "urban"]),
     "habergeiss": ("assigned", ["arctic", "forest", "hills", "mountain", "urban"]),
+    "perchta": ("assigned", ["arctic", "mountain", "urban"]),
     "buggane": ("assigned", ["caves", "hills", "ruins", "urban"]),
     "gulon": ("assigned", ["arctic", "forest", "mountain"]),
     "giant_hyena": ("assigned", ["desert", "forest", "grassland", "hills"]),
