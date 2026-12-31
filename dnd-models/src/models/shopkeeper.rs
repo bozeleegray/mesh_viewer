@@ -28,7 +28,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     barrel(cfg, h, &mut o);
     rope(cfg, h, &mut o);
     shopkeeper(cfg, h, &mut o);
-    Ok(finish(cfg, DIAM, 0.105, cfg.pick(0.04, 0.125), &o)?.into())
+    // at 0.01 the smoother FDM figure had 136,562 triangles, below the 150,000 of its size (#2373)
+    Ok(finish_within(cfg, DIAM, 0.105, cfg.pick(0.04, 0.125), cfg.pick(0.01, 0.007), &o)?.into())
 }
 
 // ---------------------------------------------------------------- base

@@ -132,6 +132,12 @@ const TOLERANCE: f64 = 0.01;
 
 /// All parts as one field, made `grow` mm fatter, cut to the outline of the base and joined with it.
 pub fn finish(cfg: &Cfg, diam: f64, vox: f64, grow: f64, ops: &[Op]) -> Result<Manifold> {
+    finish_within(cfg, diam, vox, grow, TOLERANCE, ops)
+}
+
+/// `finish` with another tolerance (mm): a smaller one keeps more triangles, for a figure below the range of its size. A finer
+/// voxel edge adds few, as most of them are saved again.
+pub fn finish_within(cfg: &Cfg, diam: f64, vox: f64, grow: f64, tolerance: f64, ops: &[Op]) -> Result<Manifold> {
     let (_, h, r_top) = base_dims(diam);
     let (lo, hi) = ops_bounds(ops);
     let r = diam / 2.0;
@@ -146,7 +152,7 @@ pub fn finish(cfg: &Cfg, diam: f64, vox: f64, grow: f64, ops: &[Op]) -> Result<M
         if d == 0.0 { 1e-4 } else { d }
     });
     f.fill_voids();
-    let mut parts = bevel_base(diam, cfg).union(&f.to_solid()?.simplify(TOLERANCE)).decompose();
+    let mut parts = bevel_base(diam, cfg).union(&f.to_solid()?.simplify(tolerance)).decompose();
     parts.sort_by(|a, b| b.volume().total_cmp(&a.volume()));
     if let Some(p) = parts.iter().skip(1).find(|p| p.volume() > 0.5) {
         let b = p.bounding_box().ok_or("empty part")?;

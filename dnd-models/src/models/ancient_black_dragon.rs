@@ -13,7 +13,8 @@ use crate::{Built, Cfg, Result};
 /// The front of the tower: an arrow slit, a shield still on its hook, and what the acid did.
 fn front(cfg: &Cfg) -> Vec<Op> {
     let mut o = Vec::new();
-    for (deg, z) in [(-28.0, 7.0), (62.0, 4.4)] {
+    // cut after the dragon is there, so clear of the tail: at -28 degrees it lies on the wall from z = 4.3 up
+    for (deg, z) in [(-28.0, 2.6), (62.0, 4.4)] {
         let turn = rot(0.0, 0.0, deg);
         o.push(sub(Cuboid(on_tower(deg, 0.0, z), v(0.38, 1.1, 1.25), 0.08, turn), 0.06));
         o.push(add(Cuboid(on_tower(deg, 0.05, z - 1.55), v(1.0, 0.45, 0.28), 0.1, turn), 0.08));
