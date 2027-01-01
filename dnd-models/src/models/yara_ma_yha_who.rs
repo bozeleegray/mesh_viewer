@@ -34,7 +34,7 @@ fn tree(cfg: &Cfg) -> Vec<Op> {
         }
         for t in [0.15, 0.55] {
             let c = line[1].lerp(e, t) - UP * 1.1;
-            o.push(add(union![0.3; Sphere(c, 0.72), Cone(c, c + UP * 1.1, 0.5, 0.42)], 0.08));
+            o.push(add(union![0.3; Sphere(c, 0.72), Cone(c, c + UP * 1.1, 0.5, cfg.tip(0.42))], 0.08));
         }
     }
     o

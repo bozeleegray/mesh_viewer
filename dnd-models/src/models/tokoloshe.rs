@@ -101,7 +101,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     }
     // right hand: open claws, just under the toes
     let (e, w) = (j.elbow[-1.0], j.hand[-1.0]);
-    o.push(add(Cone(j.wrist[-1.0], w, 0.45, 0.42), 0.15));
+    o.push(add(Cone(j.wrist[-1.0], w, cfg.tip(0.45), cfg.tip(0.42)), 0.15));
     claws::hand(cfg, &mut o, w - (w - e).unit() * 0.2, v(0.25, 0.25, 1.0), v(0.3, 1.0, 0.0), 0.95, 16.0, 26.0, 0.8, 30.0);
     // left hand: a fist, one finger at the lips
     let h = j.hand[1.0];

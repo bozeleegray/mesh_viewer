@@ -85,7 +85,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let (a, t) = (j.ankle[1.0], at(3.4, -2.0, 1.5));
     o.push(add(curve(&[a, a.lerp(t, 0.6) + v(0.0, 0.3, 0.1), t], &[0.78, 0.85, 0.7]), 0.2));
     for k in linspace(-0.75, 0.75, 4) {
-        o.push(add(Cone(t + v(k, 0.0, -0.1), t + v(1.2 * k, -1.0, -0.35), 0.4, 0.36), 0.1));
+        o.push(add(Cone(t + v(k, 0.0, -0.1), t + v(1.2 * k, -1.0, -0.35), cfg.tip(0.4), cfg.tip(0.36)), 0.1));
     }
     o.push(add(Cone(t, t - UP * 1.6, 0.9, 1.1), 0.1)); // step under it
     // abdomen: from the small of the back down and into the lock
@@ -129,7 +129,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let (h, lip) = (j.hand[-1.0], j.on_head(v(0.0, -2.5, -1.4)));
     o.push(add(Cone(j.wrist[-1.0], h, 0.62, 0.66), 0.2));
     o.push(add(Ellipsoid(h, v(0.75, 0.7, 0.85), M3::ID), 0.2));
-    o.push(add(curve(&[h + v(0.1, 0.1, 0.3), h.lerp(lip, 0.6) + v(0.0, -0.35, 0.1), lip + v(0.0, 0.0, 0.5)], &[0.42, 0.38, 0.34]), 0.1));
+    o.push(add(curve(&[h + v(0.1, 0.1, 0.3), h.lerp(lip, 0.6) + v(0.0, -0.35, 0.1), lip + v(0.0, 0.0, 0.5)], &[0.42, 0.38, 0.34].map(|r| cfg.tip(r))), 0.1));
     for k in 0..3 {
         let q = h + v(-0.3 + 0.12 * k as f64, -0.6, 0.35 - 0.5 * k as f64);
         o.push(add(curve(&[h + v(-0.5, 0.0, 0.3 - 0.5 * k as f64), q, h + v(0.45, -0.25, 0.3 - 0.5 * k as f64)], &[0.36]), 0.08));
