@@ -317,3 +317,24 @@ pub fn crow(cfg: &Cfg, x: f64, y: f64, z: f64, rot: f64) -> Manifold {
     let feet = bx(-0.4, 0.4, -0.45, 0.45, -0.1, 0.4);
     union(&[body, head, beak, tail, feet]).scale(k, k, k).rotate(0.0, 0.0, rot).translate(x, y, z)
 }
+
+/// Flattened ellipsoid leaf, its base at (x, y, z), leaning out along azimuth az by tilt
+/// degrees from vertical.
+#[allow(clippy::too_many_arguments)]
+pub fn leaf(cfg: &Cfg, x: f64, y: f64, z: f64, az: f64, tilt: f64, ln: f64, wd: f64, th: f64) -> Manifold {
+    let e = sphere(1.0, cfg.seg(16)).scale(wd / 2.0, th / 2.0, ln / 2.0).translate(0.0, 0.0, ln / 2.0);
+    e.rotate(0.0, tilt, 0.0).rotate(0.0, 0.0, az).translate(x, y, z)
+}
+
+/// Cabbage: a round head wrapped by five flared outer leaves (thick enough that their
+/// rounded edges stay above the minimum feature).
+pub fn cabbage(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng, r: f64) -> Manifold {
+    let th = cfg.pick(1.2, 1.7);
+    let mut parts = vec![sphere(r * 0.72, cfg.seg(24)).scale(1.0, 1.0, 0.85).translate(x, y, z + r * 0.75)];
+    let a0 = rng.uniform(0.0, 72.0);
+    for k in 0..5 {
+        let az = a0 + 72.0 * k as f64 + rng.uniform(-10.0, 10.0);
+        parts.push(leaf(cfg, x, y, z + 0.2, az, rng.uniform(50.0, 62.0), r * 1.6, r * 1.3, th));
+    }
+    union(&parts)
+}

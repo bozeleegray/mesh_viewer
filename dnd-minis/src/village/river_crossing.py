@@ -1,7 +1,8 @@
 """River Trading Post (#1518), batch 3: crossings and the lock, on the set kit `kits::river` in dnd-models/.
 
   river_cable_ferry  Wagon Ferry (#1526, 3x2): scow with room for a 50 mm base between its railings and a ramp at both ends, a
-                  separate piece in its berth; log winch house with capstan and a removable roof; cable post on the bank.
+                  separate piece in its berth; log winch house with capstan and a removable roof; cable post on the bank. Detail pass
+                  (#2838): ferryman, wolf, goat and cabbage on a cargo platform that lifts off the deck.
   river_lift_bridge  Lift Bridge (#1527, 4x1): two abutments at the height of the wharf, a span that sits lowered or raised, two
                   frames with balance beams, the keeper's booth astride the left end. The bridge runs along X and its river
                   along Y: turn it a quarter to set it across the stream.
@@ -14,7 +15,7 @@ from detailkit import rustmodel
 
 
 def cable_ferry():
-    """Wagon Ferry (#1526), 3x2. Pieces: ground (with river and bank), ferry, roof."""
+    """Wagon Ferry (#1526), 3x2. Pieces: ground (with river and bank), ferry, roof, passengers (stand loose on the deck)."""
     return rustmodel.pieces("river_cable_ferry")
 
 
