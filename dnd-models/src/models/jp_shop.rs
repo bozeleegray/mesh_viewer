@@ -113,7 +113,7 @@ fn shelf(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64, za: f64) -> Manifold {
     }
     for ([zt, ya], [zn, _]) in tiers[1..].iter().copied().zip(tiers[..tiers.len() - 1].iter().copied()) {
         // risers
-        parts.push(bx(x0, x1, ya, ya + 0.9, zn - 0.1, zt - pt + 0.1));
+        parts.push(bx(x0, x1, ya, ya + cfg.pick(0.9, 1.1), zn - 0.1, zt - pt + 0.1));
     }
     let lw = cfg.pick(0.9, 1.1);
     for x in [x0 + 0.3, x1 - 0.3 - lw, (x0 + x1 - lw) / 2.0] {

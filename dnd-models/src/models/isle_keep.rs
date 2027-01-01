@@ -337,7 +337,9 @@ fn feast(cfg: &Cfg) -> Vec<Manifold> {
         hearth(cfg, 0.0, 0.0, 0.0, 1.0).scale(1.6, 1.5, 1.6).rotate(0.0, 0.0, -90.0).translate(ROOM, 0.0, z + 0.05),
     ];
     // plates, mugs, a bowl
-    let plate = [[0.0, -0.1], [1.0, -0.1], [1.6, 0.5], [1.6, 0.7], [1.2, 0.7], [0.9, 0.4], [0.0, 0.4]];
+    // solid on FDM, where the rim would be too thin
+    let well = cfg.pick(0.4, 0.7);
+    let plate = [[0.0, -0.1], [1.0, -0.1], [1.6, 0.5], [1.6, 0.7], [1.2, 0.7], [0.9, well], [0.0, well]];
     for (x, y) in [(-14.0, 1.8), (-7.0, 1.8), (0.0, 1.8), (-11.0, 6.2), (-3.6, 6.2), (3.6, 6.2)] {
         out.push(lathe(cfg, &plate, x, y, top, 28));
         let mug = [[0.0, -0.1], [0.75, -0.1], [0.75, 1.9], [cfg.pick(0.4, 0.75), 1.9], [cfg.pick(0.4, 0.75), 1.3], [0.0, 1.3]];
@@ -542,10 +544,11 @@ fn watch(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(hull(&[across(w[0]), across(w[1])]));
     }
     // a bucket with a fish in it
-    let bucket = [[0.0, -0.1], [1.2, -0.1], [1.7, 2.8], [1.2, 2.8], [1.1, 2.0], [0.0, 2.0]];
+    let bucket = [[0.0, -0.1], [1.2, -0.1], [1.7, 2.8], [cfg.pick(1.2, 0.7), 2.8], [cfg.pick(1.1, 0.5), 2.0], [0.0, 2.0]];
+    let fin = cfg.pick(0.35, 0.5);
     out.push(lathe(cfg, &bucket, c[0] + 5.6, c[1], z, 28));
-    out.push(hull(&[at(&sphere(0.6, 14), c + v(5.6, 0.0, 1.8)), at(&sphere(0.35, 12), c + v(5.8, 0.0, 4.0))]));
-    out.push(hull(&[at(&sphere(0.35, 12), c + v(5.8, 0.0, 3.9)), at(&sphere(0.35, 12), c + v(5.0, 0.0, 5.1)), at(&sphere(0.35, 12), c + v(6.7, 0.0, 5.0))]));
+    out.push(hull(&[at(&sphere(0.6, 14), c + v(5.6, 0.0, 1.8)), at(&sphere(fin, 12), c + v(5.8, 0.0, 4.0))]));
+    out.push(hull(&[at(&sphere(fin, 12), c + v(5.8, 0.0, 3.9)), at(&sphere(fin, 12), c + v(5.0, 0.0, 5.1)), at(&sphere(fin, 12), c + v(6.7, 0.0, 5.0))]));
     out
 }
 

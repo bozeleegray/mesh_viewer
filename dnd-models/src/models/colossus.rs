@@ -121,7 +121,7 @@ fn galley(cfg: &Cfg, o: &mut Vec<Op>, c: V3, mm: M3, s: f64) {
     o.push(add(Func(hull, c - V3::splat(e), c + V3::splat(e)), 0.1));
     o.push(sub(ll.cuboid(v(0.0, 0.3, 1.7), v(cfg.pick(1.25, 1.0), cfg.pick(6.3, 5.6), 0.75), 0.3, M3::ID), 0.1)); // sunk deck
     for y in [-4.6, -2.6, 2.8, 4.8] {
-        o.push(add(ll.cuboid(v(0.0, y, 0.95), v(1.6, 0.4, 0.35), 0.1, M3::ID), 0.05)); // rowing benches
+        o.push(add(ll.cuboid(v(0.0, y, 0.95), v(1.6, cfg.pick(0.4, 0.5), cfg.pick(0.35, 0.5)), 0.1, M3::ID), 0.05)); // rowing benches
     }
     o.push(add(ll.cone(v(0.0, -8.6, -0.7), v(0.0, -11.0, -0.9), 0.75, 0.5), 0.3)); // ram
     o.push(add(

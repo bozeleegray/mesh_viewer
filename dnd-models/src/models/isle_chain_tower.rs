@@ -352,7 +352,8 @@ fn washing(cfg: &Cfg, a: V3, b: V3) -> Manifold {
         prism(&[[-t - 0.4, -5.6], [0.0, -5.2], [0.0, -2.4], [-t - 0.4, -2.4]], -1.8, 1.8).translate(0.2 * l, 0.0, h),
     ];
     // pegs on the line
-    out.extend([-2.2, 2.2].into_iter().flat_map(|q| [0.2 * l + q, 0.58 * l + q]).map(|x| bx(x - 0.4, x + 0.4, -0.9, 0.9, h - 1.0, h + 1.1)));
+    let peg = cfg.pick(0.4, 0.5);
+    out.extend([-2.2, 2.2].into_iter().flat_map(|q| [0.2 * l + q, 0.58 * l + q]).map(|x| bx(x - peg, x + peg, -0.9, 0.9, h - 1.0, h + 1.1)));
     out.push(ball(cfg, 0.0, 0.0, h + 2.4, 1.3, [1.0, 1.0, 1.0], 20));
     out.push(ball(cfg, l, 0.0, h + 2.4, 1.3, [1.0, 1.0, 1.0], 20));
     union(&out).rotate(0.0, 0.0, (b[1] - a[1]).atan2(b[0] - a[0]).to_degrees()).translate(a[0], a[1], a[2])

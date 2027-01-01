@@ -624,7 +624,7 @@ fn cupola(cfg: &Cfg, hw: f64, d_: f64) -> Manifold {
     }
     let zv = zt + 7.4;
     let arrow = union(&[
-        bx(-4.0, 3.0, -vt / 2.0, vt / 2.0, zv - 0.45, zv + 0.45),
+        bx(-4.0, 3.0, -vt / 2.0, vt / 2.0, zv - cfg.pick(0.45, 0.55), zv + cfg.pick(0.45, 0.55)),
         hull(&[bx(3.0, 3.01, -vt / 2.0, vt / 2.0, zv - 1.6, zv + 1.6), bx(5.6, 5.61, -vt / 2.0, vt / 2.0, zv - 0.2, zv + 0.2)]),
         &hull(&[
             bx(-4.0, -3.99, -vt / 2.0, vt / 2.0, zv - 0.4, zv + 0.4),

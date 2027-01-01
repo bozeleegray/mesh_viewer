@@ -161,7 +161,7 @@ fn head(cfg: &Cfg, f: &mut Field, p: V3, fwd: V3, s: f64) {
                     ],
                     2,
                 ),
-                &[0.45 * s, 0.38 * s, 0.32 * s, 0.28, cfg.r_feature(0.22)],
+                &[0.45 * s, 0.38 * s, 0.32 * s, cfg.pick(0.28, 0.45), cfg.r_feature(0.22)],
                 false,
             ),
             0.05,
@@ -178,7 +178,7 @@ fn head(cfg: &Cfg, f: &mut Field, p: V3, fwd: V3, s: f64) {
         );
     }
     let tg = p + fwd * 2.0 * s - up * 0.45 * s;
-    f.add(Tube::new(&[tg, tg + fwd * 1.6 * s - up * 0.3 * s], &[0.28, 0.26], false), 0.03); // forked tongue
+    f.add(Tube::new(&[tg, tg + fwd * 1.6 * s - up * 0.3 * s], &[cfg.pick(0.28, 0.5), cfg.pick(0.26, 0.45)], false), 0.03); // forked tongue
     for sx in [-1.0, 1.0] {
         f.add(
             Cone(
@@ -259,7 +259,7 @@ fn susanoo(cfg: &Cfg, f: &mut Field, c: V3, fwd: V3) {
     }
     let d = (fwd * 0.75 + z * 1.0 + sd * 0.15).unit(); // blade raised and slanted toward the serpent
     let tsuba = grip_a + d * 0.45;
-    f.add(Tube::new(&[grip_b - d * 0.5, tsuba], &[0.32, 0.32], false), 0.05); // hilt
+    f.add(Tube::new(&[grip_b - d * 0.5, tsuba], &[cfg.pick(0.32, 0.5); 2], false), 0.05); // hilt
     f.add(Ring(grip_b - d * 0.75, sd.unit(), 0.3, if !cfg.fdm { 0.16 } else { 0.25 }), 0.05); // ring pommel
     f.add(Ellipsoid(tsuba, v(0.55, 0.55, 0.18), M3([sd, d.cross(sd), d])), 0.05); // guard
     let (bw, bt) = (0.5, cfg.pick(0.3, 0.5));

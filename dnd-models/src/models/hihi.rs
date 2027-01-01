@@ -203,11 +203,11 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     for x in [-1.1, 0.0, 1.1] {
         // katsuogi logs across the ridge
-        f.add(Tube::new(&[ridge + v(x, -0.55, 0.32), ridge + v(x, 0.55, 0.32)], &[0.3, 0.3], false), 0.05);
+        f.add(Tube::new(&[ridge + v(x, -0.55, 0.32), ridge + v(x, 0.55, 0.32)], &[cfg.pick(0.3, 0.5); 2], false), 0.05);
     }
     // suzu bell under the front eave on a twisted bell rope
     let bell = v(sh[0], sh[1] - 1.75, bt - 0.45);
-    f.add(Tube::new(&[bell + v(0.0, 0.0, 0.3), v(sh[0], bell[1], bt + 0.55)], &[0.3, 0.3], false), 0.04);
+    f.add(Tube::new(&[bell + v(0.0, 0.0, 0.3), v(sh[0], bell[1], bt + 0.55)], &[cfg.pick(0.3, 0.5); 2], false), 0.04);
     f.add(Sphere(bell, 0.55), 0.03);
     if !cfg.fdm {
         f.sub(Tube::new(&[bell + v(-0.6, -0.1, -0.1), bell + v(0.6, -0.1, -0.1)], &[0.08, 0.08], false), 0.01);

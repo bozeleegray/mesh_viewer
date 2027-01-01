@@ -167,7 +167,7 @@ fn heron(cfg: &Cfg) -> Manifold {
         egg(cfg, head, v(1.15, 0.8, 0.8)),
         hull(&[egg(cfg, head - v(0.7, 0.0, 0.1), v(0.55, 0.5, 0.5)), egg(cfg, bill, V3::splat(tip))]),
         // plume at the back of the head
-        chain(&[head + v(0.4, 0.0, 0.5), head + v(1.8, 0.0, 0.9), head + v(3.2, 0.0, 0.5)], &[0.5, 0.45, tip], cfg.seg(12)),
+        chain(&[head + v(0.4, 0.0, 0.5), head + v(1.8, 0.0, 0.9), head + v(3.2, 0.0, 0.5)], &[0.5, cfg.pick(0.45, 0.5), tip], cfg.seg(12)),
     ];
     for s in [-1.0, 1.0] {
         // folded wing with its points over the tail
@@ -254,12 +254,12 @@ fn otter_rest(cfg: &Cfg) -> Manifold {
         fish(cfg, 4.4).rotate(0.0, 0.0, 14.0).translate(0.0, -2.6, 1.45),
         chain(
             &[v(0.0, -4.8, 0.0), v(0.1, -6.6, 0.5), v(0.4, -8.1, 0.7), v(1.0, -9.3, 0.1)],
-            &[0.85, 0.7, 0.6, 0.45],
+            &[0.85, 0.7, 0.6, cfg.pick(0.45, 0.5)],
             cfg.seg(16),
         ),
     ];
     for s in [-1.0, 1.0] {
-        parts.push(chain(&[v(s * 0.95, -1.3, 0.6), v(s * 1.4, -2.0, 1.2), v(s * 0.8, -2.5, 1.7)], &[0.5, 0.42], cfg.seg(12)));
+        parts.push(chain(&[v(s * 0.95, -1.3, 0.6), v(s * 1.4, -2.0, 1.2), v(s * 0.8, -2.5, 1.7)], &[0.5, cfg.pick(0.42, 0.5)], cfg.seg(12)));
         parts.push(chain(&[v(s * 0.9, -4.6, 0.3), v(s * 1.1, -5.2, 1.2)], &[0.6, 0.5], cfg.seg(12)));
     }
     union(&parts)

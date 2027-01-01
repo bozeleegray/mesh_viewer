@@ -83,14 +83,14 @@ fn hand(cfg: &Cfg, f: &mut Field, wr: V3, d: V3, palm: V3, inner: V3, s: f64) {
         let k1 = b + e * 1.7 * ln * s;
         let k2 = k1 + (e + n * bend).unit() * 1.4 * ln * s;
         let k3 = k2 + (e + n * bend * 2.6).unit() * 1.2 * ln * s;
-        f.add(Tube::new(&[b, k1, k2, k3], &[r * 1.12, r * 1.05, r, r * 0.68], false), 0.1);
+        f.add(Tube::new(&[b, k1, k2, k3], &[r * 1.12, r * 1.05, r, r * cfg.pick(0.68, 1.0)], false), 0.1);
         for k in [k1, k2] {
             f.add(Sphere(k - n * 0.04, r * 1.22), 0.06);
         }
     }
     let b = wr + (d * 0.8 + q * 0.95) * s;
     let k1 = b + (q + n * 0.3 + d * 0.5).unit() * 1.35 * s;
-    f.add(Tube::new(&[b, k1, k1 + (q * 0.4 + n * 0.3 + d).unit() * 1.5 * s], &[r * 1.25, r * 1.1, r * 0.85], false), 0.12);
+    f.add(Tube::new(&[b, k1, k1 + (q * 0.4 + n * 0.3 + d).unit() * 1.5 * s], &[r * 1.25, r * 1.1, r * cfg.pick(0.85, 1.0)], false), 0.12);
 }
 
 pub fn build(cfg: &Cfg) -> Result<Built> {

@@ -216,8 +216,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let sh = top + v(sx * 1.1, 0.1, -0.1);
         let hd = sk + sks * sx * 0.7 - skf * 0.25 + v(0.0, 0.0, -0.15);
         let el = sh + v(sx * 1.05, -0.8, -1.5);
-        f.add(Tube::new(&[sh, el, hd], &[0.45, 0.34, 0.3], false), 0.12);
-        f.add(Sphere(el, 0.36), 0.08);
+        f.add(Tube::new(&[sh, el, hd], &[cfg.pick(0.45, 0.52), cfg.pick(0.34, 0.5), cfg.pick(0.3, 0.5)], false), 0.12);
+        f.add(Sphere(el, cfg.pick(0.36, 0.55)), 0.08);
         for k in 0..3 {
             // round the back of the
             let q = sk + ((hd - sk) * 0.9 - skf * 0.5 + v(0.0, 0.0, 0.5 * (k as f64 - 1.0))).unit() * 0.7;

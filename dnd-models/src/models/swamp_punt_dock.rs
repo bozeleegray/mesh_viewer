@@ -343,10 +343,10 @@ fn pups(cfg: &Cfg, punt: &Local) -> Manifold {
             Local::new(punt.p(-2.25, 0.98 * s, 3.75), punt.r * facing(v(-0.1, -0.3 - 0.15 * s, 1.0), v(-1.0, 0.0, 0.0)), 0.66);
         o.extend(otter_head(cfg, &h, true));
         for d in [-0.5, 0.5] {
-            o.push(add(punt.cone([1.6, 1.05 * s + d, 4.0], [2.05, 1.05 * s + 1.2 * d, 4.65], 0.42, 0.36), 0.12));
+            o.push(add(punt.cone([1.6, 1.05 * s + d, 4.0], [2.05, 1.05 * s + 1.2 * d, 4.65], cfg.pick(0.42, 0.52), cfg.pick(0.36, 0.5)), 0.12));
         }
         // paw in paw between them, the other one on the belly
-        o.push(add(punt.cone([-1.0, 0.65 * s, 4.2], [-0.75, 0.05 * s, 4.65], 0.4, 0.42), 0.1));
+        o.push(add(punt.cone([-1.0, 0.65 * s, 4.2], [-0.75, 0.05 * s, 4.65], cfg.pick(0.4, 0.5), cfg.pick(0.42, 0.5)), 0.1));
         o.push(add(punt.cone([-1.0, 1.65 * s, 4.1], [0.0, 1.25 * s, 4.55], 0.4, toe), 0.1));
     }
     sculpted(cfg, &o)

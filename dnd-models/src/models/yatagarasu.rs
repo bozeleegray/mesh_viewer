@@ -276,10 +276,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         let mut ft = v(fx, 0.3 + fy, 0.0);
         ft[2] = rock_top(&f, fx, 0.3 + fy - 0.6).max(rock_top(&f, fx, 0.3 + fy)) + 0.2;
         let knee = (hip + ft) / 2.0 + v(lx * 0.25, -0.35, 0.1);
-        f.add(Tube::new(&[hip, knee, ft + v(0.0, 0.0, 0.3)], &[0.48, 0.36, 0.3], false), 0.2);
+        f.add(Tube::new(&[hip, knee, ft + v(0.0, 0.0, 0.3)], &[cfg.pick(0.48, 0.52), cfg.pick(0.36, 0.5), cfg.pick(0.3, 0.5)], false), 0.2);
         for z in linspace(0.45, 0.9, 3) {
             let p = knee + (ft - knee) * z;
-            f.add(Ring(p, (ft - knee).unit(), 0.32, if rf(0.1) == 0.1 { 0.1 } else { 0.15 }), 0.02);
+            f.add(Ring(p, (ft - knee).unit(), cfg.pick(0.32, 0.5), if rf(0.1) == 0.1 { 0.1 } else { 0.15 }), 0.02);
         }
         // three toes forward, one back
         for a in [-35.0_f64, 0.0, 35.0, 180.0] {

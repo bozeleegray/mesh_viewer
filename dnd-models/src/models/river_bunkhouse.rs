@@ -79,12 +79,12 @@ fn bunk(cfg: &Cfg, full: bool) -> Manifold {
             parts.push(bx(x, x + p, y, y + p, -0.2, 19.4));
         }
         // boards at head and foot of the upper bed, rungs below them
-        parts.push(bx(0.4, w - 0.4, y + 0.2, y + p - 0.2, up, up + 5.6));
+        parts.push(bx(0.4, w - 0.4, y + cfg.pick(0.2, 0.1), y + p - cfg.pick(0.2, 0.1), up, up + 5.6));
         parts.extend([6.6, 9.4].map(|z| cyl_x(y + p / 2.0, z, cfg.pick(0.5, 0.6), 0.5, w - 0.5, 12)));
     }
     // upper bed with a rail that keeps the sleeper in
     parts.push(bx(0.0, w, 0.0, l, up, up + 1.8));
-    parts.push(bx(w - 0.9, w, 6.0, l, up + 1.7, up + 3.6));
+    parts.push(bx(w - cfg.pick(0.9, 1.1), w, 6.0, l, up + 1.7, up + 3.6));
     parts.push(bx(0.6, w - 0.8, 1.0, l - 1.0, up + 1.7, up + 2.7));
     let made = |z: f64, heap: bool| {
         let e = |c: [f64; 3], r: [f64; 3]| egg(cfg, v(c[0], c[1], z + c[2]), v(r[0], r[1], r[2]));
@@ -197,7 +197,8 @@ fn boot(cfg: &Cfg, open: bool) -> Manifold {
         parts.push(egg(cfg, v(0.0, 0.9, 6.4), v(1.3, 1.3, 0.3)));
     }
     let whole = &union(&parts) ^ &bx(-5.0, 5.0, -6.0, 5.0, 0.0, 10.0);
-    if open { diff(&whole, &[cyl(0.0, 0.9, 4.2, 1.1, 5.0, seg)]) } else { whole }
+    // on FDM only the cuff is hollow, because the shaft is too narrow for a wall of 1 mm
+    if open { diff(&whole, &[cyl(0.0, 0.9, cfg.pick(4.2, 5.7), cfg.pick(1.1, 0.85), 5.0, seg)]) } else { whole }
 }
 
 /// Cloth that hangs from a line at the origin: an outline (x, z), z downward from 0, with two pegs at `pegs`.

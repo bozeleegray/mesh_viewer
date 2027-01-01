@@ -191,7 +191,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         for ks in 0..5 {
             let a = TAU * ks as f64 / 5.0 + rng.uniform(-0.3, 0.3);
             let d = v(a.cos(), a.sin(), 0.9);
-            gops.push(add(Tube::new(&[b, b + d * 1.6, b + d * 3.0 + v(0.0, 0.0, -1.0)], &[0.4, 0.35, rf(0.3)], false), 0.05));
+            gops.push(add(Tube::new(&[b, b + d * 1.6, b + d * 3.0 + v(0.0, 0.0, -1.0)], &[cfg.pick(0.4, 0.5), cfg.pick(0.35, 0.5), rf(0.3)], false), 0.05));
         }
     }
     // mushroom ring

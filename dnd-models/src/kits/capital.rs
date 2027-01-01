@@ -171,9 +171,10 @@ pub fn banner(cfg: &Cfg, u_: f64, z_top: f64, w: f64, h: f64, p_face: f64) -> Ma
         .map(|x| bx(x - 0.5, x + 0.5, y0 - 0.2, 0.3, z_top - 0.6, z_top + 0.4))
         .collect::<Vec<_>>();
     // a gallows bracket under each end of the rod (45 degrees, prints from the wall)
+    let sw = cfg.pick(0.4, 0.5);
     let stays = [u_ - w / 2.0 + 0.6, u_ + w / 2.0 - 0.6]
         .into_iter()
-        .map(|x| prism(&[[0.3, z_top - 2.2], [0.3, z_top - 0.5], [y0 - 0.2 + 0.0, z_top - 0.5]], x - 0.4, x + 0.4))
+        .map(|x| prism(&[[0.3, z_top - 2.2], [0.3, z_top - 0.5], [y0 - 0.2 + 0.0, z_top - 0.5]], x - sw, x + sw))
         .collect::<Vec<_>>();
     let emb = crest(cfg, u_, z_top - h * 0.42, (w / 13.0).min(0.62), 0.4).translate(0.0, y0 + p_face, 0.0);
     union(&[vec![cloth, rod, emb], knobs, br, stays].concat())

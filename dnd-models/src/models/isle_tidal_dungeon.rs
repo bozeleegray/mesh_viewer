@@ -417,12 +417,12 @@ fn guards(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
 
 /// Big iron key that hangs from its ring at the origin, 6.4 mm long, in the plane y = 0.
 fn big_key(cfg: &Cfg) -> Manifold {
-    let r = cfg.pick(0.5, 0.62);
+    let (r, e) = (cfg.pick(0.5, 0.62), cfg.pick(0.0, 0.2));
     union(&[
         torus(1.1, r, 12, cfg.seg(28)).rotate(90.0, 0.0, 0.0),
         rod(v(0.0, 0.0, -1.0), v(0.0, 0.0, -5.6), r, 14),
-        bx(0.0, 1.5, -r, r, -5.8, -5.0),
-        bx(0.0, 1.3, -r, r, -4.4, -3.6),
+        bx(0.0, 1.5, -r, r, -5.8 - e, -5.0),
+        bx(0.0, 1.3, -r, r, -4.4, -3.6 + e),
         at(&sphere(1.2 * r, 14), v(0.0, 0.0, -5.6)),
     ])
 }

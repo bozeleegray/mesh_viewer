@@ -186,6 +186,8 @@ fn common_room(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let front = |x: f64, y: f64| [x, x + 8.6, y, y + 4.8];
     let ([a0, a1, a2, a3], [b0, b1, b2, b3]) = (front(-28.0, 0.6), front(5.2, -0.4));
     let t = DECK + 7.3;
+    // half thickness of the knife in the table, at its point, at its heel and of its guard
+    let (point, blade, guard) = (cfg.pick(0.15, 0.5), cfg.pick(0.3, 0.5), cfg.pick(0.4, 0.6));
     let hearth = breast(cfg, 2.0 * HEARTH[1], SIDE - HEARTH[2], H - 3.9, true);
     union(&[
         log_walls(cfg, W, D, H, None, &faces, rng).translate(0.0, YC, Z0),
@@ -210,8 +212,8 @@ fn common_room(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         mug(cfg, b0 + 2.2, b2 + 1.4, t, 120.0),
         // a knife stuck in the board
         union(&[
-            hull(&[bx(-0.15, 0.15, -0.15, 0.15, -0.5, -0.4), bx(-0.6, 0.6, -0.3, 0.3, 2.0, 2.1)]),
-            bx(-1.0, 1.0, -0.4, 0.4, 2.0, 2.7),
+            hull(&[bx(-point, point, -point, point, -0.5, -0.4), bx(-0.6, 0.6, -blade, blade, 2.0, 2.1)]),
+            bx(-1.0, 1.0, -guard, guard, 2.0, cfg.pick(2.7, 3.0)),
             cyl(0.0, 0.0, 2.6, cfg.pick(0.5, 0.6), 2.0, 16),
         ])
         .translate(b0 + 6.0, b2 + 2.8, t),

@@ -209,7 +209,7 @@ fn guard(cfg: &Cfg) -> Vec<Manifold> {
         spear(cfg, 19.0).rotate(-7.0, 0.0, 0.0).translate(nx - e + 0.4, CLIFF + 1.6, z - 0.1),
         sculpted(cfg, &kettle_hat(&ground(v(nx - 1.4, ny - 1.8, z + 4.6), 20.0))),
         cyl(nx + 3.4, ny - 1.8, z + 4.4, 0.8, 1.8, cfg.seg(20)),
-        torus(0.8, 0.4, 10, 20).rotate(90.0, 0.0, 0.0).translate(nx + 4.2, ny - 1.8, z + 5.3),
+        torus(0.8, cfg.pick(0.4, 0.5), 10, 20).rotate(90.0, 0.0, 0.0).translate(nx + 4.2, ny - 1.8, z + 5.3),
         lantern(cfg, nx, ny - 2.0, z + nh, 2.0),
     ];
     // the crab leans back and pulls, both claws on the line

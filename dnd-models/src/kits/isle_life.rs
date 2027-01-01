@@ -108,7 +108,7 @@ pub fn trestle(cfg: &Cfg, [x0, x1, y0, y1]: [f64; 4], z: f64, h: f64) -> Manifol
 /// Mug at p, its handle toward the angle a.
 pub fn mug(cfg: &Cfg, p: V3, a: f64) -> Manifold {
     let s = cfg.seg(24);
-    let mut out = vec![cyl(0.0, 0.0, -0.2, 0.95, 2.2, s), torus(0.65, cfg.pick(0.35, 0.45), 10, s).rotate(90.0, 0.0, 0.0).translate(1.1, 0.0, 1.0)];
+    let mut out = vec![cyl(0.0, 0.0, -0.2, 0.95, 2.2, s), torus(cfg.pick(0.65, 0.7), cfg.pick(0.35, 0.5), 10, s).rotate(90.0, 0.0, 0.0).translate(cfg.pick(1.1, 1.05), 0.0, 1.0)];
     if !cfg.fdm {
         out[0] = &out[0] - &cyl(0.0, 0.0, 1.5, 0.55, 1.0, s);
         out.push(cyl(0.0, 0.0, 0.4, 1.05, 0.4, s));
@@ -124,7 +124,10 @@ pub fn fish_plate(cfg: &Cfg, p: V3, a: f64) -> Manifold {
         egg(cfg, v(0.2, 0.0, 0.7), v(1.35, 0.65, 0.55)),
         hull(&[egg(cfg, v(-0.9, 0.0, 0.7), v(0.35, t, t)), egg(cfg, v(-1.7, 0.6, 0.7), v(t, t, t)), egg(cfg, v(-1.7, -0.6, 0.7), v(t, t, t))]),
     ]);
-    at(&union(&[lathe(cfg, &[[0.0, -0.2], [1.5, -0.2], [2.2, 0.5], [2.0, 0.7], [1.5, 0.45], [0.0, 0.45]], 0.0, 0.0, 0.0, s), fish]).rotate(0.0, 0.0, a), p)
+    // a solid disc on FDM, because the rim of the plate is thinner than half a millimeter
+    let plate = cfg.choose(vec![[2.2, 0.5], [2.0, 0.7], [1.5, 0.45], [0.0, 0.45]], vec![[2.1, 0.4], [2.1, 0.7], [0.0, 0.7]]);
+    let plate = [vec![[0.0, -0.2], [1.5, -0.2]], plate].concat();
+    at(&union(&[lathe(cfg, &plate, 0.0, 0.0, 0.0, s), fish]).rotate(0.0, 0.0, a), p)
 }
 
 /// Fire on the ground at the origin: split logs and tongues of flame, 3 mm to either side in X, up to `h` high.
@@ -161,6 +164,7 @@ pub fn flag(cfg: &Cfg, x0: f64, x1: f64, drop: f64) -> Manifold {
 pub fn spit(cfg: &Cfg, w: f64, z: f64, load: usize) -> Manifold {
     let s = cfg.seg(20);
     let e = |x: f64, y: f64, dz: f64, r: [f64; 3]| egg(cfg, v(x, y, z + dz), V3(r));
+    let t = cfg.pick(0.45, 0.5);
     let mut out = vec![cyl_x(0.0, z, cfg.pick(0.5, 0.65), -0.5 * w, 0.5 * w, s)];
     match load {
         0 => out.extend([
@@ -178,7 +182,7 @@ pub fn spit(cfg: &Cfg, w: f64, z: f64, load: usize) -> Manifold {
         _ => out.extend([-2.6, 0.0, 2.6].into_iter().flat_map(|x| {
             [
                 e(x, 0.0, 0.3, [0.75, 1.0, 2.0]),
-                hull(&[e(x, 0.0, -1.2, [0.45, 0.45, 0.45]), e(x, -0.8, -2.5, [0.45, 0.4, 0.4]), e(x, 0.8, -2.5, [0.45, 0.4, 0.4])]),
+                hull(&[e(x, 0.0, -1.2, [t, t, t]), e(x, -0.8, -2.5, [t, 0.4, 0.4]), e(x, 0.8, -2.5, [t, 0.4, 0.4])]),
             ]
         })),
     }

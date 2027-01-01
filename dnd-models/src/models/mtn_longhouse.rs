@@ -112,9 +112,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         })
         .collect::<Vec<_>>();
     // crane bar from the fireback
+    let (hw, ht) = (cfg.pick(0.4, 0.55), cfg.pick(1.4, 1.7));
     let pot_hook = union(&[
-        bx(bx1 - 2.8, bx1 - 2.0, -0.4, 0.4, zf + fh - fw / 2.0 - 2.4, zf + fh - fw / 2.0 - 0.6),
-        bx(bx1 - 5.3, bx1 - 2.0, -0.4, 0.4, zf + fh - fw / 2.0 - 1.4, zf + fh - fw / 2.0 - 0.6),
+        bx(bx1 - 2.4 - hw, bx1 - 2.4 + hw, -hw, hw, zf + fh - fw / 2.0 - 2.4, zf + fh - fw / 2.0 - 0.6),
+        bx(bx1 - 5.3, bx1 - 2.0, -hw, hw, zf + fh - fw / 2.0 - ht, zf + fh - fw / 2.0 - 0.6),
     ]);
     let pot = cone(bx1 - 2.4, 0.0, zf + fh - fw / 2.0 - 5.8, 2.0, 2.3, 3.6, 32);
     let pot = diff(&pot, &[cyl(bx1 - 2.4, 0.0, zf + fh - fw / 2.0 - 3.6, cfg.pick(1.5, 1.2), 3.0, 32)]);

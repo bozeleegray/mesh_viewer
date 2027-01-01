@@ -173,7 +173,7 @@ fn workshop(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         bx(-28.0, -14.6, 16.4, 18.8, z + 8.9, z + 9.8),
         rod(v(-25.0, 20.4, z + 9.4), v(-20.4, 20.8, z + 9.4), cfg.r_haft(0.5), 16),
         bx(-20.8, -19.8, 19.6, 22.0, z + 8.9, z + 10.0),
-        lathe(cfg, &[[0.0, -0.1], [1.3, -0.1], [1.7, 1.0], [1.2, 2.2], [1.5, 2.6], [0.8, 2.6], [0.6, 1.8], [0.0, 1.8]], -15.0, 20.6, z + 9.0, 28),
+        lathe(cfg, &[[0.0, -0.1], [1.3, -0.1], [1.7, 1.0], [1.2, 2.2], [1.5, 2.6], [cfg.pick(0.8, 0.5), 2.6], [cfg.pick(0.6, 0.3), 1.8], [0.0, 1.8]], -15.0, 20.6, z + 9.0, 28),
         log_pile(cfg, -1.4, 11.2, 17.2, 22.3, z, 2, rng),
         barrel(cfg, -44.6, 19.0, z - 0.1, 2.5, 7.0),
         barrel(cfg, -39.4, 19.6, z - 0.1, 2.3, 6.2),
@@ -313,13 +313,15 @@ fn galley(cfg: &Cfg) -> Manifold {
         let a = v(-29.0, q * 5.4, 12.6);
         let d = v(-33.4, q * 5.4, 1.8);
         out.push(rod(a, d, 0.65, s));
-        out.push(hull(&[at(&cyl_y(0.0, 0.0, 0.6, -0.45, 0.45, 16), a.lerp(d, 0.62)), at(&bx(-1.9, 1.3, -0.45, 0.45, -0.9, 0.4), d)]));
+        let t = cfg.pick(0.45, 0.55);
+        out.push(hull(&[at(&cyl_y(0.0, 0.0, 0.6, -t, t, 16), a.lerp(d, 0.62)), at(&bx(-1.9, 1.3, -t, t, -0.9, 0.4), d)]));
         out.push(rod(v(-29.9, q * 2.4, 9.6), v(-29.9, q * 5.6, 10.3), 0.7, s));
     }
     // ram: a beam in the line of the keel with three fins
     out.push(hull(&[bx(28.0, 28.2, -0.9, 0.9, 0.0, 4.0), bx(41.0, 41.2, -0.7, 0.7, 1.0, 2.8)]));
-    for z in [1.0, 1.9, 2.8] {
-        let t = cfg.pick(0.32, 0.4);
+    // two thicker ones on FDM, where three would leave gaps of a tenth of a millimeter
+    for z in cfg.choose(vec![1.0, 1.9, 2.8], vec![1.1, 2.7]) {
+        let t = cfg.pick(0.32, 0.5);
         out.push(hull(&[bx(36.0, 36.2, -0.8, 0.8, z - t, z + t), bx(41.0, 42.6, -1.5, 1.5, z - t, z + t)]));
     }
     // stem that curls back over the foredeck, stern post that curls forward

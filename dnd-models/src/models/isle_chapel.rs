@@ -166,7 +166,8 @@ fn inside(cfg: &Cfg) -> Vec<Manifold> {
         out.push(lathe(cfg, &candle, x, rear - 1.7, deck, 24));
     }
     // offerings before the prow: shells of candle ends on a step
-    let light = [[0.0, -0.2], [1.1, -0.2], [1.4, 0.8], [1.0, 0.8], [0.7, 0.5], [0.45, 0.5], [0.45, 1.5], [0.0, 2.2]];
+    let (rim, wick) = (cfg.pick(0.5, 0.8), cfg.pick(0.45, 0.5));
+    let light = [[0.0, -0.2], [1.1, -0.2], [1.4, 0.8], [1.0, 0.8], [0.7, rim], [wick, rim], [wick, 1.5], [0.0, 2.2]];
     out.extend([[8.0, 24.6], [10.6, 25.8], [9.6, 22.4]].map(|[x, y]| lathe(cfg, &light, x, y, CHOIR, 20)));
     for y in PEWS {
         out.extend([-1.0, 1.0].map(|q| at(&pew(cfg, 10.8), v(10.4 * q, y, YARD - 0.05))));
@@ -200,12 +201,13 @@ fn outside(cfg: &Cfg) -> Vec<Manifold> {
     let c = v(9.4 - 0.95, -33.5, YARD + 3.4);
     let egg = |x: f64, y: f64, z: f64, a: f64, b: f64, h: f64| sphere(1.0, s).scale(a, b, h).translate(c[0] + x, c[1] + y, c[2] + z);
     out.push(egg(0.0, 0.0, 0.3, 1.5, 1.1, 0.8));
+    let (arm, claw) = (cfg.pick(0.4, 0.5), cfg.pick(0.35, 0.5));
     for q in [-1.0, 1.0] {
         let p = |x: f64, y: f64, z: f64| c + v(q * x, y, z);
-        out.push(chain(&[p(1.1, -0.2, 0.3), p(2.0, -0.7, 0.7), p(1.7, -1.1, 1.6)], &[0.45, 0.4, 0.5], 14));
-        out.push(hull(&[at(&sphere(0.55, 14), p(1.7, -1.1, 1.7)), at(&sphere(0.35, 12), p(1.3, -1.2, 2.7))]));
-        out.push(hull(&[at(&sphere(0.45, 14), p(1.9, -1.1, 1.8)), at(&sphere(0.35, 12), p(2.3, -1.2, 2.6))]));
-        out.push(rod(p(0.4, -0.7, 0.7), p(0.45, -0.9, 1.5), cfg.pick(0.32, 0.45), 12));
+        out.push(chain(&[p(1.1, -0.2, 0.3), p(2.0, -0.7, 0.7), p(1.7, -1.1, 1.6)], &[0.05 + arm, arm, 0.5], 14));
+        out.push(hull(&[at(&sphere(0.55, 14), p(1.7, -1.1, 1.7)), at(&sphere(claw, 12), p(1.3, -1.2, 2.7))]));
+        out.push(hull(&[at(&sphere(cfg.pick(0.45, 0.5), 14), p(1.9, -1.1, 1.8)), at(&sphere(claw, 12), p(cfg.pick(2.3, 2.6), -1.2, 2.6))]));
+        out.push(rod(p(0.4, -0.7, 0.7), p(0.45, -0.9, 1.5), cfg.pick(0.32, 0.5), 12));
     }
     // the anchor on its stone, with the end of its chain
     let foot = v(-21.0, -34.4, YARD);

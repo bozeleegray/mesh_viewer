@@ -483,7 +483,7 @@ fn niche_statue(cfg: &Cfg, kind: &str) -> Manifold {
             let el = [s * 1.9, yc - 0.6, zf + 10.0];
             parts.extend([arch_rod(cfg, p, el, ra), arch_rod(cfg, el, hand, ra), at(&sphere(ra + 0.1, 12), V3(el))]);
         }
-        let st = cfg.pick(0.6, 0.9);
+        let st = cfg.pick(0.6, 1.0);
         // sheet
         parts.push(bx(-1.7, 1.7, yc - 1.9, yc - 1.9 + st, zs - 1.6, zs + 1.4));
         for s in [-1.0, 1.0] {

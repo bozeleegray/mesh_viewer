@@ -330,7 +330,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let cc = pp + lean * 2.0; // chest
     let nn = cc + lean * 0.55;
     let hd = nn + up * 0.55 + fw * 0.05;
-    let rl = cfg.pick(0.34, 0.34);
+    let rl = cfg.pick(0.34, 0.5);
     for (side, aa, toe) in [
         (1.0, v0 + fw * 1.55 + ll * 0.35 + up * 0.55, v0 + fw * 2.25 + ll * 0.35 + up * 0.25),
         (-1.0, v0 - fw * 1.45 - ll * 0.35 + up * 0.75, v0 - fw * 1.0 - ll * 0.35 + up * 0.25),
@@ -344,13 +344,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             // trailing leg pushing off: knee back, heel raised
             kk = hp - fw * 0.75 - up * 1.45;
         }
-        f.add(Tube::new(&[hp, kk, aa], &[0.46, 0.37, rl], false), 0.08);
-        f.add(Tube::new(&[aa - fw * 0.15, toe], &[0.3, 0.26], false), 0.06); // foot
+        f.add(Tube::new(&[hp, kk, aa], &[cfg.pick(0.46, 0.52), cfg.pick(0.37, 0.5), rl], false), 0.08);
+        f.add(Tube::new(&[aa - fw * 0.15, toe], &[cfg.pick(0.3, 0.5), cfg.pick(0.26, 0.45)], false), 0.06); // foot
     }
     f.add(Cone(pp - up * 0.6, cc, 0.78, 0.82), 0.2); // body in a short work coat
     f.add(Ring(pp + lean * 0.5, lean.unit(), 0.62, 0.2), 0.06); // sash
     f.add(Cone(pp + lean * 0.1, pp - up * 1.05 - fw * 0.2, 0.86, 1.0), 0.15); // coat skirt flaring as he runs
-    f.add(Tube::new(&[cc + lean * 0.2, hd], &[0.32, 0.32], false), 0.1); // neck
+    f.add(Tube::new(&[cc + lean * 0.2, hd], &[cfg.pick(0.32, 0.5); 2], false), 0.1); // neck
     for side in [1.0, -1.0] {
         let ss = cc + ll * side * 0.75 + lean * 0.15;
         // left arm flung forward as he runs
@@ -362,8 +362,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             // right arm thrown up and back against the fire
             (ee, ww) = (ss - fw * 0.5 + up * 0.85 - ll * 0.4, ss - fw * 0.45 + up * 1.9 - ll * 0.3);
         }
-        f.add(Tube::new(&[ss, ee, ww], &[0.36, rl, rl], false), 0.1);
-        f.add(Sphere(ww + (ww - ee).unit() * 0.25, 0.32), 0.06); // hand
+        f.add(Tube::new(&[ss, ee, ww], &[cfg.pick(0.36, 0.5), rl, rl], false), 0.1);
+        f.add(Sphere(ww + (ww - ee).unit() * 0.25, cfg.pick(0.32, 0.5)), 0.06); // hand
     }
     let fd = (-fw * 0.55 - ll * 0.85 + up * 0.15).unit(); // face turned back toward the fireball
     f.add(Sphere(hd, 0.62), 0.1);
