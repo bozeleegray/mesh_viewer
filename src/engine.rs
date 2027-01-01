@@ -831,7 +831,7 @@ mod tests {
             model("detail", "wolf"),
             model("heroes", "elf_wizard"),
             model("village", "jp_gate"),
-            model("catalog", "giant_rat"),
+            model("catalog", "lamplighter"),
             model("detail", "no_such_figure"),
         ];
         let (out, done, result) = run(tasks, "models");
@@ -842,7 +842,7 @@ mod tests {
             assert!(!files.is_empty() && files.iter().all(|f| f.is_file()));
         }
         assert!(matches!(done[4].1, Outcome::Failed(_)), "{:?}", done[4].1);
-        for name in ["detail/wolf_draft.stl", "detail/wolf_draft.tags.json", "heroes_rc/elf/elf_wizard_draft.stl", "draft/monsters/giant_rat.stl", "figures_index.csv"] {
+        for name in ["detail/wolf_draft.stl", "detail/wolf_draft.tags.json", "heroes_rc/elf/elf_wizard_draft.stl", "draft/npcs/lamplighter.stl", "figures_index.csv"] {
             assert!(out.join(name).is_file(), "{name}");
         }
         crate::loader::load_scene(&out.join("detail/wolf_draft.stl")).unwrap();
@@ -895,8 +895,8 @@ mod tests {
             }]
         );
         assert!(args(&job, model("village", "barrels")).contains(&"--prop".to_string()));
-        let rat = args(&job, model("catalog", "giant_rat"));
-        assert_eq!((&rat[0][..], &rat[4][..], &rat[7][..]), ("catalog-giant_rat", "/w/dnd-minis/stl_draft/monsters", ""));
+        let lamps = args(&job, model("catalog", "lamplighter"));
+        assert_eq!((&lamps[0][..], &lamps[4][..], &lamps[7][..]), ("catalog-lamplighter", "/w/dnd-minis/stl_draft/npcs", ""));
     }
 
     /// A shell script in place of this program: the files arrive in the export folder with their tags, and nobody looks

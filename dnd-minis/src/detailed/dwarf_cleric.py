@@ -35,18 +35,9 @@ cord and thickens the nasal bar, the tabard, the medallion relief and the flange
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is his left side.
 """
-import math
 
-import numpy as np
 
-from detailed.biped import tube
-from detailed.canine import _basis, _n
-from detailed.folk import Torus
-from detailed.human import surface_ring
-from detailed.tailor import ridge_line
-from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Box, Cone, Ellipsoid
 
 META = {"name": "Dwarf Cleric", "diam": 25.0, "size": "M", "height": 23.0, "color": (138, 130, 120)}
 TAGS = {"category": "hero", "race": "dwarf", "creature_type": "humanoid", "role": "cleric", "weapons": ["mace"],
@@ -57,80 +48,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("dwarf_cleric", INFO)  # dnd-models/src/models/dwarf_cleric.rs
-
-
-# used by other figures
-
-
-def cuirass(f, J):
-    """Barrel-chested cuirass (front and back plates): a smooth shell over the chest, a sculpted plackart
-    over the belly, a raised medial ridge, a rolled neck edge. Returns the neck-edge Z."""
-    s, Rc = J["s"], J["Rc"]
-    rf = config.r_feature
-    Pc = lambda q: J["chest"] + Rc @ (np.asarray(q, float) * s)
-    up_c = Rc @ np.array([0, 0, 1.0])
-    shell = Ellipsoid(Pc((0, 0.05, 0.05)), np.array([3.75, 3.0, 2.75]) * s, Rc)
-    f.add(Ellipsoid(Pc((0, 0.45, 2.0)), np.array([2.7, 1.7, 1.1]) * s, Rc), k=0.8)  # trapezius: shoulders slope from the neck
-    f.add(shell, k=0.5)  # domed over the top so the shoulders round into the neck
-    f.add(Ellipsoid(Pc((0, -0.45, -1.9)), np.array([3.45, 2.55, 1.7]) * s, Rc), k=0.6)  # plackart over the belly
-    ring = surface_ring(f, Pc((0, 0, 2.05)), up_c, Rc @ np.array([0, -1.0, 0]), 0.3, n=40, out=0.05, t_max=8.0)
-    if len(ring) > 6:
-        tube(f, ring + [ring[0]], rf(0.26), k=0.06)  # rolled neck edge
-    return float(Pc((0, 0, 2.35))[2])
-
-
-def greaves(f, J, sx, s):
-    """Plate greave over the shin (a shell grown round the leg with a raised front ridge and a rolled top) and
-    a poleyn with a fan wing over the knee."""
-    rf = config.r_feature
-    kn, an = J[("knee", sx)], J[("ankle", sx)]
-    ax = _n(kn - an)
-    fd = J[("toe", sx)]
-    fd = _n(np.array([fd[0], fd[1], 0.0]))
-    fd = _n(fd - ax * (fd @ ax))
-    L = float(np.linalg.norm(kn - an))
-    def rad_at(t):
-        c = an + ax * L * t
-        q = f.surface_point(c, fd, t_max=4.0)
-        return 0.9 * s if q is None else float(np.linalg.norm(q - c))
-    r0, r1 = rad_at(0.35), rad_at(0.8)
-    a, b = an + ax * L * 0.3, an + ax * L * 0.9
-    tg = config.fdm_pick(0.35, 0.5)
-    f.add(Cone(a, b, r0 + tg, r1 + tg), k=0.25)
-    f.add(Torus(b - ax * 0.05, ax, r1 + tg - 0.05, rf(0.16)), k=0.05)  # rolled top edge
-    f.add(Torus(a + ax * 0.05, ax, r0 + tg - 0.05, rf(0.16)), k=0.05)
-    pts = []
-    for t in np.linspace(0.32, 0.88, 7):
-        q = f.surface_point(an + ax * L * t, fd, t_max=4.0)
-        if q is not None:
-            pts.append(q)
-    if len(pts) > 2:
-        ridge_line(f, pts, rf(0.18), k=0.05)
-    pc = kn + fd * 0.85 * s
-    Mk = _basis(fd, ax)
-    f.add(Ellipsoid(pc, np.array([0.95, 1.0, 0.62]) * s, Mk), k=0.15)  # poleyn cop
-    side = _n(np.cross(ax, fd)) * -sx
-    f.add(Ellipsoid(pc + side * 0.75 * s - fd * 0.25 * s, np.array([0.7, 0.75, 0.3]) * s, _basis(_n(fd + side), ax)), k=0.12)  # fan wing
-
-
-def prayer_book(f, c, ang, H):
-    """Closed prayer book lying on the flagstones: boards, a page block, a strap and a clasp."""
-    M = _basis((0, 0, 1.0), (math.cos(ang), math.sin(ang), 0.0))  # columns: side, fwd, up
-    a, b, u = M[:, 0], M[:, 1], M[:, 2]
-    c = np.array([c[0], c[1], H])
-    tb = config.fdm_pick(0.28, 0.45)
-    hp = config.fdm_pick(0.42, 0.5)
-    f.add(Box(c + u * (tb / 2), (1.55, 1.12, tb / 2), 0.08, M), k=0.08)  # lower board
-    f.add(Box(c + u * (tb + hp / 2) + a * 0.02, (1.45, 1.02, hp / 2), 0.04, M), k=0.02)  # page block
-    f.add(Box(c + u * (1.5 * tb + hp), (1.55, 1.12, tb / 2), 0.08, M), k=0.04)  # upper board
-    f.add(Cone(c - a * 1.55 - b * 1.12 + u * (tb + hp / 2), c - a * 1.55 + b * 1.12 + u * (tb + hp / 2), tb + hp / 2), k=0.06)  # rounded spine
-    if not config.FDM:
-        for z in np.linspace(tb + 0.1, tb + hp - 0.1, 3):  # page lines on the fore-edge
-            f.sub(Box(c + a * 1.47 + u * z, (0.06, 0.95, 0.025), 0.01, M), k=0.0)
-    f.add(Box(c + a * 1.35 + u * (tb + hp / 2), (0.32, 0.3, tb + hp / 2 + 0.06), 0.06, M), k=0.03)  # clasp
-    if not config.FDM:
-        f.add(Box(c + u * (2 * tb + hp) - a * 0.2, (0.5, 0.5, 0.06), 0.03, M), k=0.03)  # cross on the cover
-        f.add(Box(c + u * (2 * tb + hp) - a * 0.2, (0.16, 0.85, 0.06), 0.03, M), k=0.03)
 
 
 def measure_height(m):

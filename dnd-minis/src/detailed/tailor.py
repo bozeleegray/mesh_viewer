@@ -16,10 +16,9 @@ import math
 
 import numpy as np
 
-from detailkit import config
-from detailkit.sdf import Box, Cone, Func, Noise3
-from detailed.biped import grad, lerp
-from detailed.canine import _basis, _n
+from detailkit.sdf import Cone, Func
+from detailed.biped import grad
+from detailed.canine import _n
 
 
 def _sample(f, X, Y, Z):
@@ -46,35 +45,6 @@ def surface_path(f, rays, t_max=8.0, out=0.0):
         if q is not None:
             pts.append(q + grad(f, q) * out if out else q)
     return pts
-
-
-def strip_along(f, pts, w, t, k=0.08, lift=None, max_gap=2.5, side=None):
-    """Flat strip through surface points: width w across the path (lying on the surface), thickness t.
-    lift: offset along the normal (default t/2). side: optional fixed width direction hint."""
-    lift = 0.5 * t if lift is None else lift
-    out = []
-    dense = []  # subdivide to <= 0.45 mm so the segment boxes overlap into one smooth strip
-    for a, b in zip(pts[:-1], pts[1:]):
-        L = float(np.linalg.norm(b - a))
-        if L > max_gap:
-            dense.append(None)
-            continue
-        n = max(1, int(math.ceil(L / 0.45)))
-        dense += [lerp(a, b, i / n) for i in range(n)]
-    if pts:
-        dense.append(pts[-1])
-    pairs = [(a, b) for a, b in zip(dense[:-1], dense[1:]) if a is not None and b is not None]
-    for a, b in pairs:
-        L = float(np.linalg.norm(b - a))
-        if L < 1e-6 or L > max_gap:
-            continue
-        m = 0.5 * (a + b)
-        nrm = grad(f, m)
-        M = _basis(b - a, nrm)  # columns: width, thickness (~normal), length
-        c = m + nrm * lift
-        f.add(Box(c, np.array([0.5 * w, 0.5 * t, 0.5 * L + 0.08]), min(0.12, 0.45 * t), M), k=k)
-        out.append((c, M))
-    return out
 
 
 def mail_texture(f, where, c, axis, ref, pitch, amp, width=None, band=0.3):
@@ -108,31 +78,6 @@ def mail_texture(f, where, c, axis, ref, pitch, amp, width=None, band=0.3):
     return len(P)
 
 
-def streak_texture(f, a, b, r, amp, seed, cell=0.22, stretch=0.18, t0=0.0, t1=1.0, band=0.3):
-    """Directional noise relief on surface voxels within distance r of segment a-b (t in [t0, t1])."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    ax = b - a
-    L = float(np.linalg.norm(ax))
-    ax = ax / L
-    u = _n(np.cross(ax, (0.3, 0.5, 0.8)))
-    v = np.cross(ax, u)
-    idx = np.nonzero(np.abs(f.d) < band)
-    P = f.lo + f.h * np.stack(idx, 1).astype(np.float64)
-    q = P - a
-    tt = (q @ ax) / L
-    perp = q - np.outer(q @ ax, ax)
-    keep = (tt >= t0) & (tt <= t1) & (np.linalg.norm(perp, axis=1) < r)
-    idx = tuple(i[keep] for i in idx)
-    q = q[keep]
-    if len(q) == 0:
-        return 0
-    n = Noise3(cell, seed)
-    vals = n((q @ ax) * stretch, q @ u, q @ v)
-    fade = np.clip(np.minimum(tt[keep] - t0, t1 - tt[keep]) / 0.08, 0.0, 1.0)
-    f.d[idx] = (f.d[idx] + amp * vals * fade).astype(np.float32)
-    return len(q)
-
-
 def groove_line(f, pts, r=0.07, k=0.03, sink=0.03, max_gap=1.6):
     """Engraved line through surface points."""
     q = [p - grad(f, p) * sink for p in pts]
@@ -156,8 +101,7 @@ def ring_dirs(ax, ref, a0, a1, n):
     return [math.cos(a) * u + math.sin(a) * v for a in np.linspace(a0, a1, n)]
 
 
-__all__ = ["shell_panel", "surface_path", "strip_along", "mail_texture", "streak_texture", "groove_line",
-           "ridge_line", "ring_dirs", "lerp", "config"]
+__all__ = ["shell_panel", "surface_path", "mail_texture", "groove_line", "ridge_line", "ring_dirs"]
 
 
 def band_panel(f, pts, w, t, k=0.08, square_ends=True):

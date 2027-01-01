@@ -118,6 +118,37 @@ pub fn assert_whole(diam: f64, ops: impl Fn(&Cfg) -> Vec<Op>) {
     }
 }
 
+/// Panics if something stands before one of these points, seen along `view` (from the figure toward the viewer), or if a point is
+/// inside the figure. The blends are left out, so a point should lie about 0.5 mm over its surface.
+#[cfg(test)]
+pub fn assert_seen(ops: impl Fn(&Cfg) -> Vec<Op>, view: V3, points: &[(&str, V3)]) {
+    let view = view.unit();
+    let mut covered = Vec::new();
+    for fdm in [false, true] {
+        let o: Vec<(Op, V3, V3)> = ops(&Cfg { fdm, ..Cfg::default() }).into_iter().map(|a| { let (lo, hi) = a.prim.bbox(); (a, lo, hi) }).collect();
+        let distance = |p: V3| {
+            o.iter().fold(1e3, |d: f64, (a, lo, hi)| {
+                let far = (*lo - p).max(p - *hi).max(V3::splat(0.0)).len();
+                let near = if far > 1.5 { far } else { a.prim.at(p) };
+                if a.cut { d.max(-near) } else { d.min(near) }
+            })
+        };
+        for (name, q) in points {
+            if let Some(t) = crate::geom::linspace(0.0, 45.0, 260).find(|t| distance(*q + view * *t) <= 0.0) {
+                covered.push(format!("fdm {fdm}: {name}, {t:.1} mm before it"));
+            }
+        }
+    }
+    assert!(covered.is_empty(), "covered: {covered:#?}");
+}
+
+/// Panics if the highest added part does not end `top` mm over the base top h, give or take 0.6 mm.
+#[cfg(test)]
+pub fn assert_top(ops: impl Fn(&Cfg) -> Vec<Op>, h: f64, top: f64) {
+    let hi = ops(&Cfg::default()).iter().filter(|o| !o.cut).map(|o| o.prim.bbox().1[2] - h).fold(0.0, f64::max);
+    assert!((hi - top).abs() < 0.6, "the top is at {hi:.2}, not {top:.2}");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

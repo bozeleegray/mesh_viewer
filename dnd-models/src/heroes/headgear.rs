@@ -1,4 +1,4 @@
-//! Headgear on the skull of any race (`dnd-minis/src/heroes/headgear.py`): the helms, hoods and hats were sized on the
+//! Headgear on the skull of any race (once `dnd-minis/src/heroes/headgear.py`): the helms, hoods and hats were sized on the
 //! human head.
 use super::core::Hero;
 use crate::geom::v;

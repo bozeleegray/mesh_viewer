@@ -173,7 +173,6 @@ pub mod sheep;
 pub mod skeleton;
 pub mod skirmisher;
 pub mod skin;
-pub mod skull;
 pub mod sled_dog;
 pub mod slaad;
 pub mod slime;

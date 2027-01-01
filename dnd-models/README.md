@@ -25,12 +25,12 @@ checks as in `build_detail.py` and the other build programs. Its options are at 
 | `src/sdf.rs` | primitives, blends, `Field` |
 | `src/mesh.rs` | field to solid (marching cubes) |
 | `src/bases.rs` | beveled and textured bases |
-| `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) scaled to its base and put on it, as `catalog.py` does; Mesh Viewer draws these |
+| `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) put on its base, as `catalog.py` does; Mesh Viewer draws these |
 | `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
 | `src/label.rs` | the text under a base, the key under a building (`detailkit/engrave.py`, `village/vkit_terrain.py`); the HP table is read from `engrave.py` when the program is compiled |
 | `src/check.rs` | checks before printing, welding of contacts (`detailkit/validate.py`, `village/vkit.py`, `build_village.py`) |
 | `src/finish.rs` | `export`: from a model to its STL files. Lists the buildings that Python gives a fixed key place, `loose` or `on_pins` |
-| `src/maps/` | battle maps (#2380), begun: `pdf.rs` writes a PDF with layers and has the drawing commands that `dnd-maps/src` uses of ReportLab (`Canvas`), `layers.rs` is the table of layers, `flat.rs` does what `dnd-maps/src` uses of Shapely, `plans.rs` cuts the plan of a building from its model (`plan`, the counterpart of `dnd-maps/src/trace_plans.py`); `random.rs` gives the numbers of Python's `random`, `grid.rs` (paper, sheets, cells), `palette.rs`, `text.rs` (wrapped labels), `symbols.rs`, `organic.rs` (splines, noise, uneven outlines) and `style.rs` (ink, shadows, trees, rock faces) are ported from `maplib`, as far as a map uses them. No map uses them yet |
+| `src/maps/` | battle maps (#2380), begun: `pdf.rs` writes a PDF with layers and has the drawing commands that `dnd-maps/src` uses of ReportLab (`Canvas`), `layers.rs` is the table of layers, `flat.rs` does what `dnd-maps/src` uses of Shapely, `plans.rs` cuts the plan of a building from its model (`plan`, the counterpart of `dnd-maps/src/trace_plans.py`) and `modelplan.rs` draws it, with the colors in `planstyles.rs` and `plans_*.rs`; `random.rs` gives the numbers of Python's `random`, `grid.rs` (paper, sheets, cells), `palette.rs`, `text.rs` (wrapped labels), `symbols.rs`, `organic.rs` (splines, noise, uneven outlines) and `style.rs` (ink, shadows, trees, rock faces) are ported from `maplib`, as far as a map uses them. No map uses them yet |
 | `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
 
 ## Add a model
@@ -156,7 +156,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |
 | (Rust only) demonic gnoll: digitigrade body with fur, hyena's head, mane, tail, loincloth, chain of vertebrae | `kits::hyena` (Gnoll Pack Lord, Fang of Yeenoghu, Demoniac) |
 | (Rust only) plate armor by the scale of the body: cuirass, tassets, arm, leg; straight sword, slung longbow, arrow | `kits::harness` (Hobgoblin Captain and Warlord, Questing Knight) |
-| (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole` (Githyanki, Githzerai, Empyrean) |
+| (Rust only) head of a gith, coils and twisted strands of force or fire, bare foot; for tests: which parts of a figure hang in the air, what covers a point seen from the front, how high it is | `kits::gith`: `head`, `coil`, `strands`, `bare_foot`; `assert_whole`, `assert_seen`, `assert_top` (Githyanki, Githzerai, Empyrean) |
 | (Rust only) bloated head with sunken eyes and ragged teeth, clawed hand, limb with dead skin, sores | `kits::manes`: `head`, `hand`, `limb`, `sores` (Manes, Manes Vaporspawn) |
 | (Rust only) body, limbs, fins, head and crest, harness of a kuo-toa in any stance (`Stance`), a hand round a haft or spread over something, scallop shell, wet rock, driftwood shaft | `kits::kuo_toa` (Kuo-toa, Whip, Monitor, Archpriest) |
 | (Rust only) scaled body in any pose of `kits::pose`, webbed feet, tail with a fin, shark's head, trident | `kits::sea_devil`: `body`, `tail`, `head`, `trident` (Sahuagin Priest, Sahuagin Baron) |
@@ -311,7 +311,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
 | `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
-| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py`; skull, skeleton | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`; `kits::skull`. Name the model `baseline_KEY` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py` | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
@@ -333,18 +333,17 @@ Not here yet, add with a test when needed: other random draws (arrays of `intege
 
 - `classes/`: all 13 classes. `races/`: all 69 races.
 - `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
-  `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+  `headgear.rs` and `wear.rs` are what the former `headgear.py` and `parts.py` gave the outfits.
 - Shared by several races: `races/avian.rs` (a `Bird` with its beak, crest and wings), `taur.rs` (set `Race::taur` to the
   scale of the animal), `beasthead.rs` (the place of an animal's head), `beast.rs` (tails, claws, scales, clawed feet),
   `variants.rs` (pointed ears).
 - The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
-- The Python classes say `RUST = True` too, but still hold their old code, which nothing uses now that every race is in
-  Rust. Change an outfit in Rust only; the old code, `parts.py`, `headgear.py` and most of `core.py` can be deleted.
-- A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
+- The Python classes hold the same. `compose.build` refuses a race or class without `RUST = True`.
+- The Python originals are in the history. To compare a hero with its original:
+  `python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft --rev af10d66c`.
 
-To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,
-reduce its Python file as in `races/elf.py`, delete its pictures in `dnd-minis/previews/heroes/` and compare it in every class:
-`python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft`.
+To add a race, write `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`, and add a Python file
+like `races/elf.py` and a line in `heroes/roster.py`.
 
 ## Groups
 

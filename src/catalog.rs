@@ -717,7 +717,6 @@ mod tests {
         f.toggle("environment", "arctic");
         let arctic = keys(&c, &f);
         assert!(arctic.contains("detail:wolf") && !arctic.contains("detail:shrieker"));
-        assert!(!arctic.contains("catalog:wolf"), "baseline figures are hidden by default");
         f.toggle("environment", "forest");
         let either = keys(&c, &f);
         assert!(either.contains("detail:wolf") && either.contains("detail:shrieker"));
@@ -729,8 +728,8 @@ mod tests {
         f.toggle("theme", "mushroom");
         f.toggle("environment", "underdark");
         let fungi = [
-            "detail:gas_spore_fungus", "detail:myconid_adult", "detail:myconid_sovereign", "detail:shrieker", "detail:violet_fungus",
-            "detail:violet_fungus_necrohulk", "village:ud_fungus_farm",
+            "detail:fungus_farmer", "detail:gas_spore_fungus", "detail:myconid_adult", "detail:myconid_sovereign", "detail:myconid_spore_servant",
+            "detail:myconid_sprout", "detail:shrieker", "detail:violet_fungus", "detail:violet_fungus_necrohulk", "village:ud_fungus_farm",
         ];
         assert_eq!(keys(&c, &f), fungi.iter().map(|s| s.to_string()).collect());
         f.include_any = true; // heroes are "any" but not mushrooms
@@ -742,6 +741,10 @@ mod tests {
                 assert_eq!(c.filtered(&f, None).len(), n, "{facet}:{v}");
             }
         }
+        let mut ocean = Filter::default();
+        ocean.toggle("environment", "ocean");
+        assert!(keys(&c, &ocean).contains("detail:killer_whale"));
+        assert!(!keys(&c, &ocean).contains("catalog:killer_whale"), "baseline figures are hidden by default");
         let _ = std::fs::remove_file(user);
     }
 

@@ -1,4 +1,4 @@
-//! Clothing and gear that several classes wear (`dnd-minis/src/heroes/parts.py`).
+//! Clothing and gear that several classes wear (once `dnd-minis/src/heroes/parts.py`).
 use crate::geom::{M3, V3, basis, linspace, v};
 use crate::heroes::core::Hero;
 use crate::kits::place::Union;

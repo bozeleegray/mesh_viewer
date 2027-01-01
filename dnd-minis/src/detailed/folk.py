@@ -21,7 +21,7 @@ import math
 import numpy as np
 
 from detailkit import config
-from detailkit.sdf import Box, Cone, Ellipsoid, Func, Noise3, Prim, Sphere
+from detailkit.sdf import Cone, Ellipsoid, Func, Noise3, Prim, Sphere
 from detailed.canine import FlatCone, FurRegion, _basis, _n, _tip, capsule_weight
 from detailed.membrane import Slab
 
@@ -337,37 +337,6 @@ def arrow_ops(nock, d, length, s=1.0, crude=True, seed=0, head=True, fletch=True
             p2 = nock + d * 0.6 * s + rad * (r + 0.75 * s * (rng.uniform(0.8, 1.1) if crude else 1.0))
             ops.append(("add", Slab(p0, p1, p2, th), 0.04))
     return ops
-
-
-def bow_ops(grip, up, back, length, s=1.0, draw=0.0, string_to=None):
-    """Strung shortbow (self bow with recurved tips): grip centre, limb axis `up`, `back` points from
-    the belly toward the string. draw: string pulled back this far at its middle (0 = braced).
-    Returns (ops, (top tip, bottom tip, string middle))."""
-    G, u = np.asarray(grip, float), _n(up)
-    bk = _n(np.asarray(back, float) - u * (np.asarray(back, float) @ u))
-    half = length / 2
-    rf = config.r_feature
-    ops = [("add", Cone(G - u * 1.3 * s, G + u * 1.3 * s, 0.62 * s, 0.62 * s), 0.1)]  # grip
-    for i in range(5):  # leather grip wrap
-        z = (-1.0 + 0.5 * i) * s
-        ops.append(("add", Torus(G + u * z, u, 0.58 * s, rf(0.12 * s)), 0.04))
-    tips = []
-    for sg in (1, -1):
-        pts = []
-        for t in np.linspace(0.0, 1.0, 9):
-            z = sg * (1.1 * s + (half - 1.1 * s) * t)
-            # belly bends away from the string, tips recurve toward it
-            off = -1.2 * s * math.sin(math.pi * 0.85 * t) * (1 - t) - 1.0 * s * t ** 2 + 1.6 * s * max(t - 0.82, 0) ** 1.2 * 3
-            pts.append(G + u * z + bk * off)
-        rr = [config.r_haft(0.62 * s * (1 - 0.4 * t)) for t in np.linspace(0, 1, 9)]
-        ops += tube_ops(pts, rr, k=0.1)
-        ops.append(("add", Sphere(pts[-1], rf(0.38 * s)), 0.06))  # horn nock
-        tips.append(pts[-1])
-    mid = G + bk * (0.2 * s + draw) if string_to is None else np.asarray(string_to, float)
-    rs = config.fdm_pick(0.34, 0.54)
-    for tp in tips:
-        ops.append(("add", Cone(tp, mid, rs), 0.04))
-    return ops, (tips[0], tips[1], mid)
 
 
 def quiver_ops(bottom, top, r=1.0, n_arrows=6, s=1.0, seed=0):

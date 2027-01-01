@@ -1,5 +1,5 @@
 //! What the parts of a hero share: the race and the class, the figure's measures and joints, and the solver that puts
-//! a class's stance on the proportions of a race (`dnd-minis/src/heroes/core.py`).
+//! a class's stance on the proportions of a race (once `dnd-minis/src/heroes/core.py`).
 //!
 //! Stances are written once per class, free of proportions (units of the body scale), so a gesture is the same on every
 //! race; the height of the pelvis follows from the feet, the crouch and the race's legs.

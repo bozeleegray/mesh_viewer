@@ -14,13 +14,9 @@ flame-like wisps. Soft shoes.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
 
-from detailed.canine import _n
 from detailkit import rustmodel
-from detailkit.sdf import Func
 
 META = {"name": "Half-Elf Sorcerer", "diam": 25.0, "size": "M", "height": 31.5, "color": (126, 118, 140)}
 TAGS = {"category": "hero", "race": "half-elf", "creature_type": "humanoid", "role": "sorcerer",
@@ -31,39 +27,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("half_elf_sorcerer", INFO)  # dnd-models/src/models/half_elf_sorcerer.rs
-
-
-# used by other Python models
-
-def collar_shell(base, axis, fwd, h, r0, r1, th, cut_deg):
-    """Standing collar: frustum shell round `axis` from base, radius r0 -> r1 over h, wall th, with a
-    front sector of 2 * cut_deg cut away (toward fwd)."""
-    base, axis = np.asarray(base, float), _n(axis)
-    fw = _n(np.asarray(fwd, float) - axis * (np.asarray(fwd, float) @ axis))
-    sd = np.cross(axis, fw)
-    cc = math.cos(math.radians(cut_deg))
-
-    def fn(X, Y, Z):
-        dx, dy, dz = X - base[0], Y - base[1], Z - base[2]
-        t = dx * axis[0] + dy * axis[1] + dz * axis[2]
-        pu = dx * fw[0] + dy * fw[1] + dz * fw[2]
-        pv = dx * sd[0] + dy * sd[1] + dz * sd[2]
-        r = np.sqrt(pu * pu + pv * pv)
-        rc = r0 + (r1 - r0) * np.clip(t / h, 0, 1)
-        d = np.abs(r - rc) - th / 2
-        d = np.maximum(d, np.maximum(-t, t - h))
-        cosang = pu / np.maximum(r, 1e-6)
-        return np.maximum(d, (cosang - cc) * 1.5)
-
-    e = r1 + h + 1.0
-    return Func(fn, base - e, base + e), fw, sd
-
-
-def wedge_w(Z, z_waist, z_top, z_hem):
-    """Width of the open front of the outer coat: narrow at the chest, 2 mm at the waist, 3 mm at the hem."""
-    up = 0.5 + 2.1 * np.clip((z_top - Z) / (z_top - z_waist), 0, 1)
-    dn = 2.6 + 0.8 * np.clip((z_waist - Z) / (z_waist - z_hem), 0, 1.2)
-    return np.where(Z > z_waist, up, dn)
 
 
 def measure_height(m):
