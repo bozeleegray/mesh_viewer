@@ -13,7 +13,7 @@ use crate::kits::isle_yard::*;
 use crate::kits::mountain::{barrel, fire_basket};
 use crate::kits::place::Local;
 use crate::kits::river::sculpted;
-use crate::kits::swamp::{coil, crate_box, water_plate, WATER};
+use crate::kits::swamp::{coil, crate_box, water_plate};
 use crate::kits::underdark::{ball, filled, lathe, polar, stool, turn, up};
 use crate::kits::village::{bx, chain, cyl, cyl_x, cyl_y, diff, hull, prism, rod, torus, union};
 use crate::rng::Rng;
