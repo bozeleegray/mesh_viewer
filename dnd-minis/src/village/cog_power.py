@@ -30,7 +30,8 @@ lightning_tower.open_view = (("mast",),)
 
 
 def water_tower():
-    """Water Tower (#1615), 1x1. Pieces: frame, tank, lid."""
+    """Water Tower (#1615), 1x1. Pieces: frame, tank, lid. Detail pass (#2851): a fish is stuck in the level gauge, a cat on the
+    deck pats at it and a kitten begs on the pump; under the lid a catfish fills the tank and wears the collar of the last cat."""
     return rustmodel.pieces("cog_water_tower")
 
 
