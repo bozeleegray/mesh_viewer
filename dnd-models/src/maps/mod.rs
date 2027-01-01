@@ -2,10 +2,15 @@
 pub mod flat;
 pub mod grid;
 pub mod layers;
+pub mod modelplan;
 pub mod organic;
 pub mod palette;
 pub mod pdf;
 pub mod plans;
+pub mod plans_capital;
+pub mod plans_japan;
+pub mod plans_jungle;
+pub mod planstyles;
 pub mod random;
 pub mod style;
 pub mod symbols;
