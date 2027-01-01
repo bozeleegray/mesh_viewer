@@ -359,9 +359,9 @@ mod tests {
         assert_eq!(color("detail", "kuo_toa", source), Some([92, 134, 138]));
         assert_eq!(color("detail", "giant_wasp", source), None);
         assert_eq!(color("catalog", "kuo_toa", source), None);
-        let roster = "    \"wolf\": (\"monsters\", \"Wolf\", \"M\", C.figure(\"wolf\")),\n    \"dire_wolf\": (\"monsters\", \"Dire Wolf\", \"L\", C.dire_wolf),\n";
-        assert_eq!(color("catalog", "wolf", roster), Some(BASELINE));
-        assert_eq!(color("catalog", "dire_wolf", roster), Some(BASELINE));
+        let roster = "    \"lamplighter\": (\"npcs\", \"Lamplighter\", \"M\", C.figure(\"lamplighter\")),\n    \"killer_whale\": (\"monsters\", \"Killer Whale\", \"L\", C.figure(\"killer_whale\")),\n";
+        assert_eq!(color("catalog", "lamplighter", roster), Some(BASELINE));
+        assert_eq!(color("catalog", "killer_whale", roster), Some(BASELINE));
         assert_eq!(color("catalog", "zombie", roster), None);
         assert_eq!(color("village", "eth_beacon", "    return rustmodel.pieces(\"eth_beacon\")\n"), Some(BUILDING));
         let race = "class Elf(RaceKit):\n    RUST = True  # elf.rs\n    COLOR = (140, 138, 128)\n";
