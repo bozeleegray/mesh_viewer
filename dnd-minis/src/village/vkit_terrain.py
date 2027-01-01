@@ -1,13 +1,8 @@
-"""Terrain base-plate kit for the village sets (#12): water, snow, sand, moss, raked gravel and rock faces.
+"""Terrain base-plate kit for the village sets (#12): water, rock faces and the engraved key.
 
-terrain_plate(kind, nx, ny, rng, key) makes a plate for nx x ny grid squares (G = 25.4 mm) and engraves the
-model key underneath. The builders it calls can also be used directly, with their own sizes and keep-outs:
+The plates are in Rust now (`dnd-models/src/kits/village_terrain.rs`); what is left here is what other Python files still use:
 
-water_plate      ripple rings and ridges; deep: outlines where the water lies 1 mm lower (channel_outline)
-snow_plate       low drifts, wind-carved sastrugi, snow-capped boulders
-sand_plate       wind ripples in chosen boxes; ripple_plate: slanting broken ripples and pebbles
-moss_plate       moss tufts and (resin) fallen leaves
-gravel_plate     raked gravel, with rings raked round the features (rake_cuts for other plate shapes)
+water_plate      ripple rings and ridges; deep: outlines where the water lies 1 mm lower
 rock_face        vertical rock face for cliff-cut buildings (crag, rock_face_ops for use in a larger SDF)
 engrave_key      the model key, cut 0.4 mm into the underside, reading correctly from below
 engraved         wraps a BUILDINGS table so that every ground piece without a key gets one where it fits
