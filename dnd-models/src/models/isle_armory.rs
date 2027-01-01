@@ -130,8 +130,9 @@ fn stock(cfg: &Cfg) -> Vec<Manifold> {
         out.push(on(&up(shield(cfg, 8.0, 10.5), u, YARD + 26.0), 1, 0.0, true));
     }
     out.push(on(&bx(-18.0, 17.4, -2.0, 0.3, YARD - 0.2, YARD + 2.8), 1, 0.0, true));
-    // right wall: crossbows on both sides of its window, one of them has been taken off its pegs
-    for (u, z) in [(-12.0, 1.5), (-12.0, 17.0), (11.6, 1.5)] {
+    // right wall: crossbows on both sides of its window, one of them has been taken off its pegs;
+    // the one beside the bench hangs clear of its top
+    for (u, z) in [(-12.0, 1.5), (-12.0, 17.0), (11.6, 4.0)] {
         out.push(on(&up(crossbow(cfg), u, YARD + z), 3, 0.0, true));
     }
     for x in [9.4, 13.8] {
@@ -239,5 +240,14 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The crossbow beside the bench does not run into it.
+    #[test]
+    fn crossbows_clear_the_bench() {
+        use super::*;
+        let cfg = &Cfg { draft: true, ..Cfg::default() };
+        let bench = union(&workshop(cfg));
+        assert!(stock(cfg)[8..11].iter().all(|m| (m ^ &bench).volume() < 1e-6));
     }
 }

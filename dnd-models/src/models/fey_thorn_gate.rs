@@ -2,14 +2,13 @@
 //! riddle; the marks of the answer are cut into the sill. The two leaves stand on pegs in the sill and swing inward. Joints of the
 //! thorn wall at both ends. Pieces: gate, leaf_left, leaf_right, clip.
 use crate::geom::{linspace, smoothstep, v, V3};
-use crate::kits::arctic_village::snow_cap;
 use crate::kits::eth::mark;
 use crate::kits::fey::{bramble, rose};
-use crate::kits::fey_thorn::{at, briar_leaves, hip, rime, thorn_clip, thorn_post, thorn_socket, two_seasons, wound, POST, POST_L};
+use crate::kits::fey_thorn::{at, briar_leaves, hip, rime_behind, snow_on, surface, thorn_clip, thorn_post, thorn_socket, two_seasons, wound, POST, POST_L};
 use crate::kits::folk::Local;
 use crate::kits::jungle::leaf;
 use crate::kits::underdark::{filled, rock};
-use crate::kits::village::{bounds, bx, chain, clean, cyl, cyl_y, diff, section, union};
+use crate::kits::village::{bx, chain, clean, cyl, diff, section, union};
 use crate::kits::village_join::join_clear;
 use crate::kits::village_walls::{floor_flags, pointed_shape};
 use crate::rng::Rng;
@@ -93,18 +92,6 @@ fn trunks(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
     out
 }
 
-/// Where a line through the wood ends: along Y at the place (a, b) = (x, z) or along Z at (x, y), toward `side`. The brambles are
-/// wound at random, so what lies on them has to look for their surface. `None` where the line meets nothing.
-fn surface(wood: &Manifold, [a, b]: [f64; 2], upright: bool, side: f64) -> Option<f64> {
-    let line = if upright { cyl(a, b, 0.0, 0.3, 80.0, 8) } else { cyl_y(a, b, 0.3, -20.0, 20.0, 8) };
-    let hit = wood ^ &line;
-    if hit.is_empty() {
-        return None;
-    }
-    let (b, axis) = (bounds(&hit), if upright { 2 } else { 1 });
-    Some(if side > 0.0 { b[axis + 3] } else { b[axis] })
-}
-
 /// The face, its beard of leaves, the roses and the leaves on the summer side.
 fn face_side(cfg: &Cfg, wood: &Manifold, rng: &mut Rng) -> Vec<Manifold> {
     let l = at(v(0.0, -3.0, 50.0), 0.0, 1.0);
@@ -170,17 +157,13 @@ fn riddler(cfg: &Cfg, l: &Local) -> Vec<Op> {
 
 /// Rime and snow behind and above, on the surface of the wood.
 fn winter(cfg: &Cfg, wood: &Manifold) -> Vec<Manifold> {
-    let back = v(0.0, 1.0, 0.0);
     let mut out = Vec::new();
     for s in [-1.0, 1.0] {
         for [x, y, z] in [[23.0, 5.0, 8.0], [20.0, 5.2, 14.0], [22.4, 5.0, 20.0], [18.6, 5.0, 27.0], [17.0, 4.8, 34.0], [10.6, 4.6, 40.0], [5.4, 4.4, 47.0], [31.0, 5.0, 15.0], [33.4, 5.0, 7.0]] {
-            // where the wood leans out over its foot, the needles have to pass in front of that
-            let y = [(z, 0.0), (z + 2.5, 0.8)].iter().filter_map(|&(z, off)| Some(surface(wood, [s * x, z], false, 1.0)? - off)).reduce(f64::max).map_or(y, |b| b - 0.3);
-            out.push(rime(cfg, v(s * x, y, z), back, 3.4));
+            out.push(rime_behind(cfg, wood, v(s * x, y, z), 3.4));
         }
         for [x, y, z, rx, ry, h] in [[6.6, 2.4, 57.0, 2.4, 1.6, 1.2], [12.6, 2.4, 47.4, 1.8, 2.0, 1.4]] {
-            let z = surface(wood, [s * x, y], true, 1.0).map_or(z, |t| t - 0.5);
-            out.push(snow_cap(cfg, s * x, y, z, rx, ry, h));
+            out.push(snow_on(cfg, wood, v(s * x, y, z), [rx, ry, h]));
         }
     }
     out
@@ -224,6 +207,7 @@ fn wing(cfg: &Cfg, front: f64, rng: &mut Rng) -> Manifold {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kits::village::bounds;
 
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]

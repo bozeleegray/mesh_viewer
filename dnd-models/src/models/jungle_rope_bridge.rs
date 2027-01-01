@@ -271,7 +271,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut ov = Vec::new();
     for s in [-1.0, 1.0] {
         // FDM: no creepers on the faces at the tile edge
-        for ang in cfg.choose([0.0, 180.0], [Vec::new()[0], Vec::new()[1]]) {
+        for ang in cfg.choose(vec![0.0, 180.0], vec![]) {
             // face-local u is +x seen from the front, -x from the back
             let f = if ang == 0.0 { 1.0 } else { -1.0 };
             for [u0, ph] in [[s * 24.4, 0.0], [s * 34.4, 1.0]] {

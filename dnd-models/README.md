@@ -29,7 +29,7 @@ checks as in `build_detail.py` and the other build programs. Its options are at 
 | `src/label.rs` | the text under a base, the key under a building (`detailkit/engrave.py`, `village/vkit_terrain.py`); the HP table is read from `engrave.py` when the program is compiled |
 | `src/check.rs` | checks before printing, welding of contacts (`detailkit/validate.py`, `village/vkit.py`, `build_village.py`) |
 | `src/finish.rs` | `export`: from a model to its STL files. Lists the buildings that Python gives a fixed key place, `loose` or `on_pins` |
-| `src/maps/` | battle maps (#2380), begun: `pdf.rs` writes a PDF with layers and has the drawing commands that `dnd-maps/src` uses of ReportLab (`Canvas`), `layers.rs` is the table of layers; `random.rs` gives the numbers of Python's `random`, `grid.rs` (paper, sheets, cells), `palette.rs`, `text.rs` (wrapped labels), `symbols.rs` and `style.rs` are ported from `maplib`, as far as they need no 2D geometry and a map uses them. No map uses them yet |
+| `src/maps/` | battle maps (#2380), begun: `pdf.rs` writes a PDF with layers and has the drawing commands that `dnd-maps/src` uses of ReportLab (`Canvas`), `layers.rs` is the table of layers, `flat.rs` does what `dnd-maps/src` uses of Shapely; `random.rs` gives the numbers of Python's `random`, `grid.rs` (paper, sheets, cells), `palette.rs`, `text.rs` (wrapped labels), `symbols.rs` and `style.rs` are ported from `maplib`, as far as they need no 2D geometry and a map uses them. No map uses them yet |
 | `src/lib.rs` | `Cfg` (draft/print, resin/FDM), `Built`, command line, tests |
 
 ## Add a model
@@ -91,6 +91,13 @@ Start with the tool; for figures it does the mechanical part of each step:
    each one, and correct it or say in the pull request why it differs.
 
    Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
+
+   After a change of a kit that must not change its models, compare them with the commit before it in the same way; `--rev`
+   may hold the models in Rust already:
+
+       python3 dnd-models/compare_port.py detailed.KEY detailed.KEY2 --rev COMMIT
+
+   Cargo then compiles the crate of that commit once, into `target/compare/`. Delete that folder when you are done.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
    file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
    fails `single_body`: root it deeper and say so in the pull request.
