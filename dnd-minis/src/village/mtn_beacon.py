@@ -9,8 +9,11 @@ def beacon():
     on a corbel table of individual stepped corbel stones. A stout iron pole set in a dry-stone
     corner pier carries a fire basket of crossed logs on a bracket arm, high enough to clear a
     figure. A wooden ladder runs up the front face through a notch in the corbel table; a plank
-    store door in the back face; split logs stacked at the foot. Two pieces: the tower, and an
-    optional flame (lit variant) that is glued onto the kindling in the basket."""
+    store door in the back face; split logs stacked at the foot. Detail pass (#2843): a watchman toasts
+    a sausage over the beacon while a dragon whelp pulls the rest of the string out of his pocket; on the
+    right wall a sign against dragons with a bite out of it. Three pieces: the tower, an optional flame
+    (lit variant) that is glued onto the kindling in the basket, and the watch on its duckboards, which
+    stands loose on the platform and makes room for a 25 mm base once it is taken off."""
     return rustmodel.pieces("mtn_beacon")
 
 
