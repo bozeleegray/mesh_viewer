@@ -81,6 +81,8 @@ fn body(f: &mut Field) {
 }
 
 /// Locks of three strands on the body surface, combed along the nearest limb and hanging.
+/// A few sit elsewhere than in the Python original (#2182): see `corners`. One corner that comes up in place of its neighbor is 0.777 mm
+/// from a lock, just under `gap`, so the 147th lock is left out and the random numbers of all later ones shift by one place.
 fn fur(cfg: &Cfg, f: &mut Field, rng: &mut Rng) -> Result<()> {
     let m = corners(&f.to_solid()?);
     let pts = rng.permutation(m.len()).into_iter().map(|i| m[i]).collect::<Vec<_>>();

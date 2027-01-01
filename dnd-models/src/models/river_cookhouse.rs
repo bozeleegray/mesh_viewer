@@ -50,6 +50,12 @@ fn frame(cfg: &Cfg) -> Manifold {
     union(&parts)
 }
 
+/// What turns on the spit: radius of a turnip and of a cabbage, and their places from the left end. The tuft of leaves of every turnip
+/// stays free of the cabbage before it.
+const ROAST: [f64; 2] = [1.4, 1.3];
+const TURNIPS: [f64; 2] = [3.5, 10.8];
+const CABBAGES: [f64; 2] = [7.0, 14.2];
+
 /// Turnip on the X axis through the origin: a flattened root with a tail and a tuft of leaves.
 fn turnip(cfg: &Cfg, r: f64) -> Manifold {
     let t = cfg.pick(0.35, 0.5);
@@ -143,11 +149,8 @@ fn fire(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     parts.push(bx(x1 + 0.2, x1 + 1.2, SPIT[0] - 0.6, SPIT[0] + 0.6, z + SPIT[1] - 2.8, z + SPIT[1] + 0.6));
     parts.push(cyl_x(SPIT[0], z + SPIT[1] - 2.2, cfg.pick(0.5, 0.6), x1 + 0.3, x1 + 2.0, 12));
     // the roast
-    for (dx, big) in [(3.4, 1.9), (9.0, 1.9), (14.0, 1.6)] {
-        parts.push(turnip(cfg, big).translate(x0 + dx, SPIT[0], z + SPIT[1]));
-    }
-    parts.push(cabbage(cfg, 1.7).translate(x0 + 6.4, SPIT[0], z + SPIT[1]));
-    parts.push(cabbage(cfg, 1.6).translate(x0 + 11.8, SPIT[0], z + SPIT[1]));
+    parts.extend(TURNIPS.map(|x| turnip(cfg, ROAST[0]).translate(x0 + x, SPIT[0], z + SPIT[1])));
+    parts.extend(CABBAGES.map(|x| cabbage(cfg, ROAST[1]).translate(x0 + x, SPIT[0], z + SPIT[1])));
     for (dx, r) in [(5.0, 2.4), (12.0, 2.2)] {
         let rim = z + 12.6;
         parts.push(kettle(cfg, r, z + BAR[1] - rim).translate(x0 + dx, BAR[0], rim));
@@ -297,6 +300,21 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The leaves of the turnips are seen: at most a tenth of a turnip is stuck in the cabbages.
+    #[test]
+    fn roast_is_seen() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let cabbages = union(&CABBAGES.map(|x| cabbage(cfg, ROAST[1]).translate(x, 0.0, 0.0)));
+            for x in TURNIPS {
+                let t = turnip(cfg, ROAST[0]).translate(x, 0.0, 0.0);
+                let leaves = &t ^ &bx(x - 9.0, x - 1.1 * ROAST[0], -9.0, 9.0, -9.0, 9.0);
+                assert!((&t ^ &cabbages).volume() < 0.1 * t.volume(), "{x}, fdm {fdm}");
+                assert!((&leaves ^ &cabbages).volume() < 0.1 * leaves.volume(), "{x}, fdm {fdm}");
+            }
+        }
     }
 
     /// A 25 mm base stands on the right half of the deck, clear of the posts, the pit and the counter; it stands out 0.8 mm in front and behind.

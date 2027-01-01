@@ -260,20 +260,21 @@ fn prisoners(cfg: &Cfg) -> Vec<Manifold> {
     out.push(ball(cfg, m + 4.4, 17.0, WET + 1.4, 1.7, [1.0; 3], 28));
     let t = cfg.pick(0.4, 0.5);
     for i in 0..5 {
-        let (q, h) = (m - 4.6 + 1.7 * f64::from(i), WET + 9.0);
-        let end = if i == 4 { [q - 7.4, h + 0.6] } else { [q + 0.2, h] };
-        out.push(rod(v(end[0], back, end[1]), v(q, back, h + 4.4), t, 10));
+        // to the left of the shackles
+        let (q, h) = (m - 5.6 + 1.45 * f64::from(i), WET + 9.0);
+        let [a, b] = if i == 4 { [[m - 6.2, h + 0.6], [m - 0.5, h + 4.0]] } else { [[q + 0.2, h], [q, h + 4.4]] };
+        out.push(rod(v(a[0], back, a[1]), v(b[0], back, b[1]), t, 10));
     }
 
     // 4: bed, rug and lantern for a guest who pays; the guest, a second crab, takes tea
     let m = middle(3);
     let z = DRY;
-    out.push(bed(m - 6.0, m - 0.6, 10.6, 20.4, z));
+    out.push(bed(m - 6.8, m - 1.4, 10.6, 20.4, z));
     out.push(bx(m - 0.2, m + 5.4, 8.0, 13.8, z - 0.2, z + 0.6));
     out.push(barrel(cfg, m + 3.8, 18.6, z - 0.1, 2.3, 5.4));
     out.push(at(&standing_lantern(cfg), v(m + 3.8, 18.6, z + 5.1)));
     out.push(teacup(cfg, m + 4.6, 9.2, z + 0.5, 1.1, 0.0));
-    let k = ground(v(m + 2.2, 11.4, z + 0.5), 16.0);
+    let k = ground(v(m + 2.5, 11.4, z + 0.5), 16.0);
     out.push(sculpted(cfg, &crab(cfg, &k, [[2.5, -1.9, 1.7], [-2.0, -2.5, 1.2]])));
     out
 }

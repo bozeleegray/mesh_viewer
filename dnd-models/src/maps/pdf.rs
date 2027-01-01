@@ -234,6 +234,21 @@ impl<'a> Canvas<'a> {
         self.content.set_font(Name(font.name.as_bytes()), pt(size)).set_text_rendering_mode(mode);
         self.content.next_line(pt(x), pt(y)).show(Str(&codes)).end_text();
     }
+
+    /// The commands of the drawing, each with its numbers.
+    #[cfg(test)]
+    pub fn commands(self) -> Vec<(String, Vec<f64>)> {
+        let (mut out, mut numbers) = (Vec::new(), Vec::new());
+        // letters are in <...> or (...), names begin with /: neither is a number, and only commands are made of letters
+        for word in String::from_utf8_lossy(&self.content.finish()).split_ascii_whitespace() {
+            if let Ok(x) = word.parse() {
+                numbers.push(x);
+            } else if word.bytes().all(|b| b.is_ascii_alphabetic() || b == b'*') {
+                out.push((word.to_string(), std::mem::take(&mut numbers)));
+            }
+        }
+        out
+    }
 }
 
 /// One entry in the viewer's list of layers.

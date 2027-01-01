@@ -134,7 +134,9 @@ impl Field {
     }
 }
 
-/// The corners of a solid's mesh, in the order manifold3d gives them in Python too.
+/// The corners of a solid's mesh, in the order manifold3d gives them in Python too, save for neighbors a few hundredths of a
+/// millimeter apart: those may come the other way round, as the cubes here are walked in another order than scikit-image's
+/// (Domovoi: 490 pairs of 53,960 corners).
 pub fn corners(m: &Manifold) -> Vec<V3> {
     let (props, np, _) = m.to_mesh_f32();
     props.chunks(np).map(|p| V3([0, 1, 2].map(|a| f64::from(p[a])))).collect()
