@@ -500,7 +500,7 @@ fn cauldron(cfg: &Cfg, cx: f64, cy: f64, z: f64) -> Manifold {
     let pot = sphere(3.0, cfg.seg(40)).scale(1.0, 1.0, 0.85).translate(cx, cy, z + 3.6);
     let pot = &pot ^ &bx(cx - 5.0, cx + 5.0, cy - 5.0, cy + 5.0, z + 0.8, z + 5.4);
     let rim = cyl(cx, cy, z + 5.0, 2.7, 0.8, cfg.seg(40));
-    let pot = diff(&union(&[pot, rim]), &[cyl(cx, cy, z + 4.6, cfg.pick(2.1, 1.8), 3.0, cfg.seg(40))]);
+    let pot = diff(&union(&[pot, rim]), &[cyl(cx, cy, z + 4.6, cfg.pick(2.1, 1.6), 3.0, cfg.seg(40))]);
     let legs = [90.0_f64, 210.0, 330.0]
         .into_iter()
         .map(|a| cyl(cx + 1.8 * a.to_radians().cos(), cy + 1.8 * a.to_radians().sin(), z - 0.05, cfg.pick(0.6, 0.7), 1.6, 12))
