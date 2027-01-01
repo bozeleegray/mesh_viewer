@@ -13,6 +13,7 @@ pub mod badger;
 pub mod bandit;
 pub mod baseline;
 pub mod bands;
+pub mod bear_cub;
 pub mod beast;
 pub mod biped;
 pub mod blight;
