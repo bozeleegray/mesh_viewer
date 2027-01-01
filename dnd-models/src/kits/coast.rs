@@ -267,6 +267,36 @@ pub fn ridge_louver(xv: f64, r_top: f64, l: f64) -> Manifold {
     union(&parts)
 }
 
+/// Smoke louver like `ridge_louver`, open to the room below: two walls of slats that fall outward at 45 degrees, between end walls
+/// and a middle post, under a gabled cap. Returns the louver and the shaft to cut out of the roof before the louver is added.
+/// For a roof of 45 degrees with a slab of 2.4 mm.
+pub fn ridge_louver_open(cfg: &Cfg, xv: f64, r_top: f64, l: f64) -> [Manifold; 2] {
+    // wall from yi to yo, width of a post; slots in a wall, their pitch and their height
+    let (yi, yo, post) = (2.0, 3.9, 1.6);
+    let (n, pitch, gap) = if cfg.fdm { (2, 2.9, 1.4) } else { (3, 2.3, 1.2) };
+    let (x0, x1, deep) = (xv - l / 2.0, xv + l / 2.0, yo - yi);
+    let low = r_top - 1.6;
+    let zs = low + (n - 1) as f64 * pitch + deep + gap;
+    let zt = zs + 1.5;
+    let body = bx(x0, x1, -yo, yo, r_top - 4.8, zs + 0.1);
+    let cap = [[-yo - 1.5, zt], [-yo, zs], [yo, zs], [yo + 1.5, zt], [yo + 1.5, zt + 1.0], [0.0, zt + 3.6], [-yo - 1.5, zt + 1.0]];
+    let cap = prism(&cap, x0 - 0.8, x1 + 0.8);
+    // the shaft ends in a gable, so that its ceiling prints without support
+    let shaft = prism(&[[-yi, r_top - 9.0], [yi, r_top - 9.0], [yi, zs], [0.0, zs + yi], [-yi, zs]], x0 + post, x1 - post);
+    let mut cuts = vec![shaft.clone()];
+    for s in [-1.0, 1.0] {
+        for k in 0..n {
+            let z = low + k as f64 * pitch;
+            // past both faces of the wall along the slope
+            let (a, b) = (yi - 0.1, yo + 0.1);
+            let slot = [[s * b, z - 0.1], [s * b, z + gap - 0.1], [s * a, z + deep + gap + 0.1], [s * a, z + deep + 0.1]];
+            cuts.push(prism(&slot, x0 + post, xv - post / 2.0));
+            cuts.push(prism(&slot, xv + post / 2.0, x1 - post));
+        }
+    }
+    [diff(&union(&[body, cap]), &cuts), shaft]
+}
+
 /// Filled sack lying on a surface at z, tied neck toward +X before the yaw a.
 pub fn sack(cfg: &Cfg, x: f64, y: f64, z: f64, a: f64, l: f64, w: f64, h: f64) -> Manifold {
     let s = sphere(1.0, cfg.seg(16));
@@ -438,4 +468,32 @@ pub fn gull(cfg: &Cfg) -> Manifold {
         }
     }
     union(&parts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Smoke passes through the open louver: from the room up the shaft, and out through the lowest slot on both sides.
+    #[test]
+    fn open_louver_lets_smoke_out() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (top, slab) = (20.0, 2.4 * 2f64.sqrt());
+            let roof = prism(&[[-9.0, top - 9.0 - slab], [0.0, top - slab], [9.0, top - 9.0 - slab], [9.0, top - 9.0], [0.0, top], [-9.0, top - 9.0]], -12.0, 12.0);
+            let [louver, shaft] = ridge_louver_open(cfg, -2.0, top, 12.0);
+            let roof = &(&roof - &shaft) + &louver;
+            let bodies = roof.decompose().iter().filter(|b| b.volume() > 0.01).count();
+            assert_eq!(bodies, 1, "fdm {fdm}");
+            for x in [-5.0, 1.0] {
+                let up = rod(v(x, 0.0, top - 8.0), v(x, 0.0, top + 3.0), 0.4, 12);
+                assert!((&roof ^ &up).is_empty(), "{x}, fdm {fdm}");
+                for s in [-1.0, 1.0] {
+                    let z = top - 1.6 + if fdm { 0.7 } else { 0.6 };
+                    let out = rod(v(x, 1.2 * s, z + 2.7), v(x, 5.0 * s, z - 1.1), 0.3, 12);
+                    assert!((&roof ^ &out).is_empty(), "{x} {s}, fdm {fdm}");
+                }
+            }
+        }
+    }
 }

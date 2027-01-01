@@ -1,4 +1,6 @@
 //! Battle maps (#2380). The maps themselves are still drawn in Python (`dnd-maps/src`); this is what a port of them stands on.
+pub mod artkit;
+pub mod draw;
 pub mod flat;
 pub mod grid;
 pub mod layers;

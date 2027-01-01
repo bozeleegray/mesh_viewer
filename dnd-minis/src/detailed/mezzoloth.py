@@ -16,7 +16,6 @@ plane (Gehenna) are from the summary at https://www.aidedd.org/monster/mezzoloth
 
 Conventions: millimetres, Z up, the front faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
 from detailkit import rustmodel
 
@@ -28,16 +27,6 @@ TAGS = {"category": "monster", "race": "mezzoloth", "creature_type": "fiend", "r
 INFO = {}
 
 
-def _local(c, R, fn):
-    """fn(x, y, z) of the coordinates in the frame R at c."""
-    c, R = np.asarray(c, float), np.asarray(R, float)
-
-    def g(X, Y, Z):
-        d = X - c[0], Y - c[1], Z - c[2]
-        return fn(*(R[0, i] * d[0] + R[1, i] * d[1] + R[2, i] * d[2] for i in range(3)))
-    return g
-
-
 def build():
     return rustmodel.build("mezzoloth", INFO)  # dnd-models/src/models/mezzoloth.rs
 
@@ -45,7 +34,6 @@ def build():
 def measure_height(m):
     """Top of the skull, without the horns or the trident, above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/mezzoloth.py",

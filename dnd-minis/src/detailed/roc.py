@@ -16,12 +16,11 @@ Engraved HP 248 (SRD 5.2 Roc). The design is original; the elephant and the egg 
 
 Conventions: millimetres, Z up, the front faces -Y, x > 0 is its left side.
 """
-import math
 import numpy as np
 
 from detailkit import config, rustmodel
-from detailkit.sdf import Cone, Prim, Sphere, rot_matrix, smax
-from detailed.canine import _n, _tip
+from detailkit.sdf import Cone, Sphere, rot_matrix
+from detailed.canine import _tip
 from detailed.undead import Tube, spline
 
 META = {"name": "Roc", "diam": 50.0, "size": "L", "height": 34.0, "color": (150, 112, 74)}
@@ -32,73 +31,12 @@ TAGS = {"category": "monster", "race": "roc", "creature_type": "monstrosity", "r
 INFO = {}
 
 
-class Feather(Prim):
-    """A vane from the quill p along d (length L, half width w, thickness 2 t), facing n. `bend` curves it along n and
-    `sweep` sideways, both as a fraction of the length reached at the tip; `point` 0 is a round tip, 1 a lance."""
-
-    def __init__(self, p, d, n, L, w, t, bend=0.0, sweep=0.0, point=0.0, barbs=0.0):
-        self.p, self.f = np.asarray(p, float), _n(np.asarray(d, float))
-        self.nn = _n(np.asarray(n, float) - self.f * float(np.dot(n, self.f)))
-        self.s = np.cross(self.f, self.nn)
-        self.L, self.w, self.t, self.bend, self.sweep, self.point, self.barbs = L, w, t, bend, sweep, point, barbs
-
-    def bbox(self):
-        u = np.linspace(0, 1, 9)[:, None]
-        q = self.p + self.f * u * self.L + (self.nn * self.bend + self.s * self.sweep) * u * u * self.L
-        e = self.w + self.t + 0.25
-        return q.min(0) - e, q.max(0) + e
-
-    def __call__(self, X, Y, Z):
-        x, y, z = X - self.p[0], Y - self.p[1], Z - self.p[2]
-        a, b, c = (x * v[0] + y * v[1] + z * v[2] for v in (self.f, self.s, self.nn))
-        u = np.clip(a / self.L, 0, 1)
-        b = np.abs(b - self.sweep * u * u * self.L)
-        c = np.abs(c - self.bend * u * u * self.L)
-        m = 0.72 - 0.4 * self.point  # where the vane starts to narrow
-        tip = np.sqrt(np.clip(1 - (np.clip(u - m, 0, 1) / (1 - m)) ** 2, 0, 1))
-        hw = self.w * (0.55 + 0.45 * np.clip(u / 0.4, 0, 1)) * tip ** (1 + 0.8 * self.point)
-        edge = np.maximum((b - hw) * 0.8, np.maximum(-a, a - self.L))
-        th = self.t + 0.14 * np.exp(-(b / 0.24) ** 2)
-        if self.barbs:
-            th = th - self.barbs * (0.5 + 0.5 * np.sin(2 * math.pi * (a - 0.9 * b) / 0.62)) * np.clip((b - 0.2) / 0.2, 0, 1)
-        return smax(edge, c - th, 0.12)
-
-
-def _normal(f, q):
-    e = f.h * 1.5
-    return _n([float(f.sample([q + e * v])[0] - f.sample([q - e * v])[0]) for v in np.eye(3)])
-
-
 def _ground(f, x, y, zmax):
     """Height of the topmost surface in the column at (x, y), below zmax."""
     i, j = (int(round((v - f.lo[k]) / f.h)) for k, v in ((0, x), (1, y)))
     top = int((zmax - f.lo[2]) / f.h)
     w = np.nonzero(f.d[i, j, :top] < 0)[0]
     return f.lo[2] + f.h * w[-1] if len(w) else f.lo[2] + 0.7
-
-
-def _plumage(f, axis, rows, seed, t_max=8.5):
-    """Shingles along a body axis. rows: (u along the axis, count, length, half width, point, lift)."""
-    rng = np.random.default_rng(seed)
-    A = np.asarray(axis, float)
-    out, t = [], config.fdm_pick(0.3, 0.42)
-    for r, (u, n, L, w, point, lift) in enumerate(rows):
-        x = u * (len(A) - 1)
-        i = min(int(x), len(A) - 2)
-        c, ax = A[i] + (A[i + 1] - A[i]) * (x - i), _n(A[i + 1] - A[i])  # the axis runs head to tail
-        e1 = _n(np.cross(ax, (1.0, 0, 0)))
-        e2 = np.cross(ax, e1)
-        for k in range(n):
-            a = 2 * math.pi * (k + 0.5 * (r % 2) + rng.uniform(-0.12, 0.12)) / n
-            q = f.surface_point(c, e1 * math.cos(a) + e2 * math.sin(a), t_max=t_max)
-            if q is None:
-                continue
-            nr = _normal(f, q)
-            d = _n(ax - nr * float(ax @ nr))
-            j = rng.uniform(0.9, 1.12)
-            out.append(Feather(q - nr * 0.05 - d * L * 0.2, d + nr * lift, nr, L * j, w, t, bend=-0.02, point=point))
-    for p in out:
-        f.add(p, k=0.1)
 
 
 def _foot(f, ankle, yaw, reach, zmax):
@@ -127,7 +65,6 @@ def build():
 def measure_height(m):
     """Top of the skull, without the crest, above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/roc.py",

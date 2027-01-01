@@ -12,12 +12,10 @@
 
 Conventions: millimetres, Z up, figures face -Y.
 """
-import math
 
 import numpy as np
 
-from detailkit.sdf import Cone, Func
-from detailed.biped import grad
+from detailkit.sdf import Func
 from detailed.canine import _n
 
 
@@ -35,73 +33,6 @@ def shell_panel(f, t, region, lo, hi, k=0.06, taper=None):
         tt = t if taper is None else t * taper(X, Y, Z)
         return np.maximum(_sample(f, X, Y, Z) - tt, region(X, Y, Z))
     f.add(Func(fn, np.asarray(lo, float), np.asarray(hi, float)), k=k)
-
-
-def surface_path(f, rays, t_max=8.0, out=0.0):
-    """[(origin, direction), ...] -> surface points (pushed out by `out` along the field normal)."""
-    pts = []
-    for o, d in rays:
-        q = f.surface_point(np.asarray(o, float), _n(d), t_max=t_max)
-        if q is not None:
-            pts.append(q + grad(f, q) * out if out else q)
-    return pts
-
-
-def mail_texture(f, where, c, axis, ref, pitch, amp, width=None, band=0.3):
-    """Rings of mail on the surface voxels P with where(P) true: rows along `axis` through c, each row
-    offset by half a ring; rings are measured in arc length round the axis (seam toward -ref)."""
-    idx = np.nonzero(np.abs(f.d) < band)
-    P = f.lo + f.h * np.stack(idx, 1).astype(np.float64)
-    keep = where(P)
-    idx = tuple(i[keep] for i in idx)
-    P = P[keep]
-    if len(P) == 0:
-        return 0
-    ax = _n(axis)
-    u = _n(np.asarray(ref, float) - ax * (np.asarray(ref, float) @ ax))
-    v = np.cross(ax, u)
-    q = P - np.asarray(c, float)
-    z = q @ ax
-    x, y = q @ u, q @ v
-    r = np.sqrt(x * x + y * y)
-    th = np.arctan2(y, x)
-    arc = th * np.maximum(r, 0.5)
-    rowh = 0.82 * pitch
-    row = np.floor(z / rowh)
-    du = (arc / pitch + 0.5 * (row % 2)) % 1.0 - 0.5
-    dv = (z / rowh) % 1.0 - 0.5
-    rho = np.sqrt((du * pitch) ** 2 + (dv * rowh) ** 2)
-    r0 = 0.3 * pitch
-    w = 0.13 * pitch if width is None else width
-    bump = np.exp(-((rho - r0) / w) ** 2)
-    f.d[idx] = (f.d[idx] - amp * bump + 0.5 * amp).astype(np.float32)
-    return len(P)
-
-
-def groove_line(f, pts, r=0.07, k=0.03, sink=0.03, max_gap=1.6):
-    """Engraved line through surface points."""
-    q = [p - grad(f, p) * sink for p in pts]
-    for a, b in zip(q[:-1], q[1:]):
-        if np.linalg.norm(b - a) < max_gap:
-            f.sub(Cone(a, b, r), k=k)
-
-
-def ridge_line(f, pts, r, k=0.06, max_gap=1.8):
-    """Raised bead through surface points."""
-    for a, b in zip(pts[:-1], pts[1:]):
-        if np.linalg.norm(b - a) < max_gap:
-            f.add(Cone(a, b, r), k=k)
-
-
-def ring_dirs(ax, ref, a0, a1, n):
-    """Unit directions perpendicular to ax, from angle a0 to a1 (0 = ref)."""
-    ax = _n(ax)
-    u = _n(np.asarray(ref, float) - ax * (np.asarray(ref, float) @ ax))
-    v = np.cross(ax, u)
-    return [math.cos(a) * u + math.sin(a) * v for a in np.linspace(a0, a1, n)]
-
-
-__all__ = ["shell_panel", "surface_path", "mail_texture", "groove_line", "ridge_line", "ring_dirs"]
 
 
 def band_panel(f, pts, w, t, k=0.08, square_ends=True):

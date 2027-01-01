@@ -1,10 +1,10 @@
 //! Open Cookhouse (#1534), 2x1: a roofed kitchen that feeds the wharf. It stands on a log crib as high as the Wharf Segments and goes behind one of
 //! them. On the left a long fire pit walled with stones, with a spit and two kettles on a bar, and before it a serving counter with bowls; on the
-//! right the deck stays free for a 25 mm base. The roof on four posts lifts off; its ridge carries a smoke louver. Pieces: kitchen, roof.
+//! right the deck stays free for a 25 mm base. The roof on four posts lifts off; its ridge carries a smoke louver, open to the room. Pieces: kitchen, roof.
 //!
 //! The cook is the pig from the Treadwheel Crane. Since it got down there has been no meat: turnips and cabbages turn on the spit.
 use crate::geom::v;
-use crate::kits::coast::{egg, gull, ridge_louver, stone};
+use crate::kits::coast::{egg, gull, ridge_louver_open, stone};
 use crate::kits::river::*;
 use crate::kits::steppe_camp::bowl;
 use crate::kits::swamp::{crate_box, herb_bundle};
@@ -283,9 +283,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         kettle_sign(cfg).translate(10.6, -D / 2.0 + 0.4, HEAD - 0.4),
     ]);
     let (roof, info) = gable_roof(cfg, W, D, HEAD, rng, 45.0, "shingle", 1.8, 1.6, T, "plank", None, None, 2.8, Some(3.2));
+    let [louver, shaft] = ridge_louver_open(cfg, (PIT[0] + PIT[1]) / 2.0, info.ridge_top, 12.0);
     let roof = union(&[
-        roof,
-        ridge_louver((PIT[0] + PIT[1]) / 2.0, info.ridge_top, 12.0),
+        &roof - &shaft,
+        louver,
         // it has smelled the kettles
         gull(cfg).translate(8.0, 0.0, info.ridge_top + 1.75),
     ]);

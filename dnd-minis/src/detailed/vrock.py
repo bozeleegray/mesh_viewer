@@ -15,37 +15,14 @@ Engraved HP 104 (SRD 5.1 Vrock).
 
 Conventions: millimetres, Z up, the vrock faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import Prim
 
 META = {"name": "Vrock", "diam": 50.0, "size": "L", "height": 50.0, "color": (110, 96, 84)}
 TAGS = {"category": "monster", "race": "vrock", "creature_type": "fiend", "role": "skirmisher",
         "weapons": ["beak", "talons", "claws"], "gear": ["bones", "broken spear"], "armor": "none",
         "features": ["vulture head", "feathered wings", "long neck", "talons", "feather ruff"], "pose": "landing, wings raised"}
 INFO = {}
-
-
-def _scaled(ops, c, k):
-    """Scale ops built around the origin by k and move them to c."""
-    out = []
-    for op, p, kk in ops:
-        out.append((op, _Scaled(p, k, c), kk * k))
-    return out
-
-
-class _Scaled(Prim):
-    def __init__(self, p, k, c):
-        self.p, self.k, self.c = p, float(k), np.asarray(c, float)
-        self.pad = getattr(p, 'pad', 0.0) * self.k
-
-    def bbox(self):
-        lo, hi = self.p.bbox()
-        return self.c + np.asarray(lo) * self.k, self.c + np.asarray(hi) * self.k
-
-    def __call__(self, X, Y, Z):
-        return self.p((X - self.c[0]) / self.k, (Y - self.c[1]) / self.k, (Z - self.c[2]) / self.k) * self.k
 
 
 def build():
@@ -55,7 +32,6 @@ def build():
 def measure_height(m):
     """Top of the head above the base top (wings excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/vrock.py",

@@ -22,7 +22,7 @@ from detailed.kobold import catmull
 from detailed.undead import Tube, spline
 from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Func, Sphere, rot_matrix
+from detailkit.sdf import Cone, Ellipsoid, Sphere, rot_matrix
 
 META = {"name": "Giant Poisonous Snake", "diam": 25.0, "size": "M", "height": 17.7, "color": (128, 118, 70)}
 TAGS = {"category": "monster", "race": "giant poisonous snake", "creature_type": "beast", "role": "ambusher",
@@ -39,11 +39,6 @@ def build():
 def _n(v):
     v = np.asarray(v, float)
     return v / np.linalg.norm(v)
-
-
-def _ss(a, b, x):
-    t = np.clip((x - a) / (b - a), 0.0, 1.0)
-    return t * t * (3 - 2 * t)
 
 
 def head_ops(c, fwd, up, side, gape):
@@ -127,18 +122,8 @@ def _limb(pts, rs, n=5):
     return Tube(Q, np.interp(np.linspace(0, 1, len(Q)), np.linspace(0, 1, len(rs)), rs), exact=True)
 
 
-class _Scaled(Func):
-    """A primitive enlarged by g about the point c."""
-
-    def __init__(self, prim, c, g):
-        lo, hi = prim.bbox()
-        super().__init__(lambda X, Y, Z: prim(c[0] + (X - c[0]) / g, c[1] + (Y - c[1]) / g, c[2] + (Z - c[2]) / g) * g,
-                         c + (lo - c) * g, c + (hi - c) * g)
-
-
 def measure_height(m):
     return INFO["fig_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_snake.py",

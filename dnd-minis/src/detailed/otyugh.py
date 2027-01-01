@@ -16,16 +16,8 @@ Engraved HP 114 (SRD 5.1 Otyugh).
 
 Conventions: millimetres, z = 0 at the base top, the otyugh faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
-
-from detailed.canine import _n
-from detailed.rusalka import _limb
-from detailed.yokai_kit import axes
-from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Sphere
 
 META = {"name": "Otyugh", "diam": 50.0, "size": "L", "height": 25.8, "color": (150, 138, 104)}
 TAGS = {"category": "monster", "race": "otyugh", "creature_type": "aberration", "role": "scavenger",
@@ -42,35 +34,9 @@ def build():
 
 # used by other Python models
 
-def bezier(ctrl, t):
-    """Point of a Bezier curve (also used by other figures)."""
-    P = [np.asarray(p, float) for p in ctrl]
-    while len(P) > 1:
-        P = [a + (b - a) * t for a, b in zip(P[:-1], P[1:])]
-    return P[0]
-
-
-def _eye(f, c, d, r):
-    d = _n(d)
-    M = axes(d, (0.05, 0.1, 1.0))
-    pick = config.fdm_pick
-    b = c + d * r * 0.55                             # the ball stands well out of its socket
-    f.add(Sphere(c, r * 1.25), k=0.35)
-    f.add(Sphere(b, r), k=0.0)
-    for s in (-1, 1):  # lids: the upper one heavy
-        w = pick(0.36, 0.46) if s < 0 else pick(0.3, 0.42)
-        q = []
-        for a in np.linspace(0, math.pi, 9):
-            o = _n(M[:, 0] * math.cos(a) + M[:, 1] * s * math.sin(a) * (0.55 if s < 0 else 0.8) + d * (0.25 + 0.5 * math.sin(a)))
-            q.append(b + o * r * 1.0)
-        f.add(_limb(q, [w, w], 2), k=0.12)
-    f.sub(_limb([b + _n(d + M[:, 1] * v) * r * 1.03 for v in (-0.42, 0.0, 0.42)], [0.14, pick(0.32, 0.36), 0.14], 4), k=0.03)
-
-
 def measure_height(m):
     """Top of the body (stalk, pole and tentacles excluded) above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/otyugh.py",

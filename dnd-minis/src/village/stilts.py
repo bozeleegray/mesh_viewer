@@ -16,7 +16,7 @@ from manifold3d import Manifold
 
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import CLEAR, D, U, box, cyl, rod
+from village.vkit import D, U, box, cyl, rod
 
 PIN_H = 1.6        # pin height above the pile top
 SOCKET_EXTRA = 0.3  # socket depth beyond the pin
@@ -51,22 +51,6 @@ def round_pile(x, y, z0, z1, r, rng, pin=True):
         a = float(rng.uniform(0, 180))
         cuts.append(box(-r * 0.7, r * 0.7, -0.17, 0.17, z1 - 0.3, z1 + 1).rotate((0, 0, a)).translate((x, y, 0)))
     out = D(log, cuts)
-    return U([out, _pin(x, y, z1)]) if pin else out
-
-
-def square_stilt(x, y, z0, z1, s, rng, pin=True, rot=0.0):
-    """Squared timber stilt of side s from z0 to z1, with chamfered vertical edges and (resin) adze
-    marks. rot: rotation about Z in degrees. pin: locating pin on the top."""
-    sq = box(-s / 2, s / 2, -s / 2, s / 2, z0, z1)
-    h = s / 2 * math.sqrt(2) - 0.45
-    sq = sq ^ box(-h, h, -h, h, z0 - 1, z1 + 1).rotate((0, 0, 45))
-    marks = []
-    if not config.FDM:
-        for _ in range(5):
-            z = rng.uniform(z0 + 2, z1 - 2)
-            side = int(rng.integers(4))
-            marks.append(box(s / 2 - 0.2, s / 2 + 1, -s / 2 + 0.5, s / 2 - 0.5, z, z + 1.2).rotate((0, 0, 90 * side)))
-    out = D(sq, marks).rotate((0, 0, rot)).translate((x, y, 0))
     return U([out, _pin(x, y, z1)]) if pin else out
 
 
@@ -111,61 +95,6 @@ def cross_brace(p, q, z_lo, z_hi, r_pile, rng=None, lash=True):
             for z in (z_lo, z_hi):
                 parts.append(lashing(c[0], c[1], z - 0.8, r_pile * 1.04))
     return U(parts)
-
-
-def plank_platform(w, d, z, rng, joist_ys, sockets=(), plank=3.0, cx=0.0, cy=0.0, joist_w=2.4, ragged=True):
-    """Removable plank platform, w (X) by d (Y), underside at height z, centred on (cx, cy).
-    Joists run along X at the given y offsets (relative to the centre); their ends stand 0.8 mm
-    proud of the side faces. Deck planks run along Y with seams and staggered butt joints and,
-    with ragged=True, uneven plank ends on the front and back edges. sockets: (x, y) pile positions
-    (absolute) that receive the locating pins. The underside is flat, so the platform prints in its
-    assembled orientation without supports.
-    Returns (platform, top_z)."""
-    jh = fdm_pick(2.4, 2.8)          # joist band
-    dh = 1.8                         # deck
-    top = z + jh + dh
-    x0, x1, y0, y1 = cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2
-    slab = box(x0, x1, y0, y1, z, top)
-    adds, cuts = [], []
-    for jy in joist_ys:  # joist ends proud of the sides, and a seam line marking the deck layer
-        for s in (-1, 1):
-            xe = x1 if s > 0 else x0
-            pj = fdm_min(0.8, 1.2)
-            adds.append(box(min(xe, xe + s * pj), max(xe, xe + s * pj), cy + jy - joist_w / 2, cy + jy + joist_w / 2, z, z + jh))
-    for s in (-1, 1):
-        xe = x1 if s > 0 else x0
-        cuts.append(box(xe - 0.3, xe + 0.3, y0 - 1, y1 + 1, z + jh - 0.17, z + jh + 0.17))
-    gw = 0.34
-    xs = np.arange(x0 + plank, x1 - 0.5, plank)
-    for x in xs:   # plank seams along Y
-        cuts.append(box(x - gw / 2, x + gw / 2, y0 - 1, y1 + 1, top - 0.3, top + 1))
-    edges = [x0] + list(xs) + [x1]
-    for xa, xb in zip(edges[:-1], edges[1:]):  # one staggered butt joint per plank
-        yb = rng.uniform(y0 + 0.3 * d, y1 - 0.3 * d)
-        cuts.append(box(xa, xb, yb - gw / 2, yb + gw / 2, top - 0.3, top + 1))
-        if ragged and not config.FDM:
-            d0, d1 = rng.uniform(0.0, 0.6, 2)   # how far each plank end falls short of the edge
-            if d0 > 0.15:
-                cuts.append(box(xa, xb, y0 - 1, y0 + d0, z + jh + 0.01, top + 1))
-            if d1 > 0.15:
-                cuts.append(box(xa, xb, y1 - d1, y1 + 1, z + jh + 0.01, top + 1))
-    for sx, sy in sockets:
-        rs = pin_r() + CLEAR
-        hs = PIN_H + SOCKET_EXTRA
-        cuts.append(cyl(sx, sy, z - 0.5, rs, hs + 0.5, config.seg(24)))
-        cuts.append(cyl(sx, sy, z + hs - 0.01, rs, rs, config.seg(24), r2=0.05))  # 45-degree conical top
-    return D(U([slab] + adds), cuts), top
-
-
-def plank_walkway(length, width, z, rng, along="x", cx=0.0, cy=0.0):
-    """Walkway segment: planks laid across the walk on two stringers (the joists of a narrow
-    plank_platform). along: 'x' or 'y' direction of travel. Returns (walkway, top_z)."""
-    if along == "x":
-        m, top = plank_platform(width, length, z, rng, joist_ys=(-length / 2 + 1.2, length / 2 - 1.2), plank=2.8)
-        m = m.rotate((0, 0, 90))
-    else:
-        m, top = plank_platform(width, length, z, rng, joist_ys=(-length / 2 + 1.2, length / 2 - 1.2), plank=2.8)
-    return m.translate((cx, cy, 0)), top
 
 
 def ladder(p0, p1, width, rungs=5, r_rail=0.65, r_rung=0.5, extend=2.5):

@@ -14,62 +14,14 @@ stat block summary at https://www.aidedd.org/monster/galeb-duhr. The sculpt is a
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import math
-
-import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Prim, smax
-from detailed.elemental import _n
 
 META = {"name": "Galeb Duhr", "diam": 25.0, "size": "M", "height": 17.7, "color": (146, 140, 124)}
 TAGS = {"category": "monster", "race": "galeb duhr", "creature_type": "elemental", "role": "stone guardian",
         "weapons": ["fists"], "gear": [], "armor": "none",
         "features": ["boulder body", "moss beard", "pine sapling", "waking boulder"], "pose": "beckoning, hand on a waking boulder"}
 INFO = {}
-
-
-class Facet(Prim):
-    """A faceted stone: the smooth intersection of n random planes set round an ellipsoid."""
-
-    def __init__(self, c, radii, R=None, seed=1, n=22, k=0.35, noise=None):
-        rng = np.random.default_rng(seed)
-        self.c, self.rad = np.asarray(c, float), np.asarray(radii, float)
-        self.R = np.eye(3) if R is None else np.asarray(R, float)
-        i = np.arange(n) + 0.5  # spread the planes evenly, then shake them
-        z = 1 - 2 * i / n
-        a = math.pi * (1 + 5 ** 0.5) * i + rng.uniform(0, 6.28)
-        q = np.stack([np.sqrt(1 - z * z) * np.cos(a), np.sqrt(1 - z * z) * np.sin(a), z], 1) + rng.normal(0, 0.22, (n, 3))
-        self.nl = q / np.linalg.norm(q, axis=1, keepdims=True)
-        self.off = np.linalg.norm(self.nl * self.rad, axis=1) * rng.uniform(0.80, 0.95, n)
-        self.nw = self.nl @ self.R.T
-        self.k, self.noise = 0.45 * k, noise
-        self.ell = Ellipsoid(c, self.rad * 1.04, self.R)
-
-    def bbox(self):
-        lo, hi = self.ell.bbox()
-        return lo - 0.3, hi + 0.3
-
-    def __call__(self, X, Y, Z):
-        d = self.ell(X, Y, Z)
-        dx, dy, dz = X - self.c[0], Y - self.c[1], Z - self.c[2]
-        for n, o in zip(self.nw, self.off):
-            d = smax(d, n[0] * dx + n[1] * dy + n[2] * dz - o, self.k)
-        return d if self.noise is None else d + self.noise(X, Y, Z)
-
-
-def _crack(f, center, dirs, r, k=0.08):
-    """A crack cut along the surface, through the points seen from center in the directions dirs."""
-    P = []
-    for a, b in zip(dirs[:-1], dirs[1:]):
-        for t in np.linspace(0, 1, 7, endpoint=False):
-            q = f.surface_point(center, _n(np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t), t_max=14.0)
-            if q is not None:
-                P.append(q)
-    for i in range(len(P) - 1):
-        if np.linalg.norm(P[i + 1] - P[i]) < 2.0:
-            s = math.sin(math.pi * (i + 0.6) / len(P)) ** 0.5
-            f.sub(Cone(P[i], P[i + 1], r * s), k=k)
 
 
 def build():
@@ -79,7 +31,6 @@ def build():
 def measure_height(m):
     """Top of the boulder (without the pine) above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/galeb_duhr.py",

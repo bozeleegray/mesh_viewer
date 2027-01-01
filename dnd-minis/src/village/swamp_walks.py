@@ -15,7 +15,7 @@ import numpy as np
 from manifold3d import Manifold
 
 from detailkit import config, rustmodel
-from detailkit.config import fdm_min, fdm_pick
+from detailkit.config import fdm_pick
 from village.vkit import CLEAR, G, D, U, box, cyl, rod
 from village.vkit_terrain import engrave_key
 from village.stilts import PIN_H, SOCKET_EXTRA, pin_r
@@ -142,44 +142,6 @@ def rope_bridge():
 
 
 # ------------------------------------------------------------------ Fishing Platform (#299)
-def _trap(x, y, z, L, r_mouth, r_tail, heading=None):
-    """Wicker fish trap: a long cone with wicker hoops and lengthwise ribs, tied off at the narrow end.
-    heading=None: standing on its mouth with its base at z (solid). heading (degrees): lying with its
-    axis along that plan direction at height z, mouth at (x, y), with the entrance funnel open."""
-    s = config.seg(24)
-    body = cyl(0, 0, 0, r_mouth, L, s, r2=r_tail)
-    tie = cyl(0, 0, L - 0.1, r_tail * 0.55, 1.3, config.seg(12))
-    bh = fdm_min(0.6, 1.6)
-    rings = []
-    for zz in np.linspace(0.5, L - 1.6, 4):
-        rr = r_mouth + (r_tail - r_mouth) * zz / L
-        rings.append(cyl(0, 0, zz, rr + 0.3, bh, s, r2=rr + 0.3 + (r_tail - r_mouth) * bh / L))
-    ribs = []
-    for k in range(0 if config.FDM else 8):   # FDM: hoops only (ribs this fine leave thin lips)
-        a = 2 * math.pi * (k + 0.5) / 8
-        c, sn = math.cos(a), math.sin(a)
-        ribs.append(rod((r_mouth * c, r_mouth * sn, 0.0), ((r_tail + 0.05) * c, (r_tail + 0.05) * sn, L - 0.3),
-                        config.r_haft(0.3), config.seg(8)))
-    m = U([body, tie] + rings + ribs)
-    if heading is None:
-        return m.translate((x, y, z))
-    wall = fdm_pick(0.8, 1.2)
-    m = D(m, [cyl(0, 0, -0.5, r_mouth - wall, L * 0.45 + 0.5, s, r2=0.7)])
-    return m.rotate((0, 90, 0)).rotate((0, 0, heading)).translate((x, y, z))
-
-
-def _net(x0, x1, y, z0, z1):
-    """Fishing net hanging flat in the XZ plane at y: a cord panel with square meshes."""
-    t = fdm_min(0.8, 1.1)
-    cord = fdm_pick(0.7, 1.1)
-    hole = fdm_pick(1.3, 1.6)
-    p = cord + hole
-    holes = [box(xa, xa + hole, y - 1, y + 1, za, za + hole)
-             for xa in np.arange(x0 + cord, x1 - hole - cord + 1e-6, p)
-             for za in np.arange(z0 + cord + 2.0, z1 - hole - cord + 1e-6, p)]
-    return D(box(x0, x1, y - t / 2, y + t / 2, z0, z1), holes)
-
-
 def _coil(x, y, z, r_out, turns=3):
     """Coiled rope on the deck: stacked rings, each a little smaller."""
     rr = fdm_pick(0.55, 0.6)
@@ -225,7 +187,6 @@ WALKS = {
     "swamp_rope_bridge": ("Rope Bridge", (3, 1), rope_bridge),
     "swamp_fishing_platform": ("Fishing Platform", (2, 2), fishing_platform),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_walks.py",

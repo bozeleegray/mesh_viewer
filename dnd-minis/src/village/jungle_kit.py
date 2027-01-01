@@ -27,11 +27,10 @@ import math
 import numpy as np
 from manifold3d import Manifold
 
-from detailkit import config
 from detailkit.config import fdm_pick
 from detailkit.sdf import Func, Noise3
 from village.ud_deepworks import frustum, hull, inset, on_side, side_len  # noqa: F401  (part of this kit's interface)
-from village.ud_kit import PH, ball, rock, turn
+from village.ud_kit import PH, ball, rock
 from village.vkit import G, D, U, box, cyl_y
 
 
@@ -157,28 +156,6 @@ def _tube(pts, rs, seg=10):
     return U([Manifold.batch_hull([p, q]) for p, q in zip(b[:-1], b[1:])]) if len(b) > 1 else U(b)
 
 
-def vine(surf, pts, rng, ang=None, r=None, every=2, L=3.0, step=1.6):
-    """Creeper through (u, z) points seen from direction ang, or (x, y) points seen from above (ang None),
-    with leaves alternating left and right."""
-    r = r or fdm_pick(0.6, 0.75)
-    H = surf.path(pts, ang, step)
-    if len(H) < 2:
-        return Manifold()
-    c = [q + n * r * 0.15 for q, n in H]
-    out = [_tube(c, [r] * len(c))]
-    for k in range(1, len(H) - 1, every):
-        t = c[k + 1] - c[k - 1]
-        n = H[k][1]
-        s = np.cross(n, t)
-        if np.linalg.norm(s) < 1e-6:
-            continue
-        s = s / np.linalg.norm(s) * (1 if (k // every) % 2 else -1)
-        a = s + 0.5 * t / np.linalg.norm(t) + rng.normal(0, 0.15, 3)
-        g = L * rng.uniform(0.85, 1.15)
-        out.append(leaf(H[k][0] + s * g * 0.34, n, a, g, g * 0.72))
-    return U(out)
-
-
 def root(surf, pts, ang=None, r0=1.7, r1=0.8, step=1.8, sink=0.25):
     """Strangler root through (u, z) or (x, y) points on a surface, tapering from r0 to r1."""
     H = surf.path(pts, ang, step)
@@ -200,28 +177,6 @@ def litter(surf, areas, n, rng, L=(2.6, 3.8)):
             g = rng.uniform(*L)
             out.append(leaf(h[0], h[1], (rng.normal(), rng.normal(), 0), g, g * rng.uniform(0.5, 0.7)))
     return U(out) if out else Manifold()
-
-
-def _blade(L, W, t, el, droop):
-    """Upright leaf blade from the origin along +Y: rises at el degrees, then droops towards a blunt tip."""
-    a = math.radians(el)
-    m = (0.0, L * 0.58 * math.cos(a), L * 0.58 * math.sin(a))
-    e = (0.0, m[1] + L * 0.42 * math.cos(a - droop), m[2] + L * 0.42 * math.sin(a - droop))
-    v = lambda e: t / max(math.cos(e), 0.45)                          # vertical thickness that gives t across the blade
-    row = lambda p, w, k, e=a: [(s * w, p[1], p[2] + z) for s in (-1, 1) for z in (-v(e) / 2 - k, v(e) / 2 - k)] + [(0, p[1], p[2] + v(e) / 2 + 0.25)]
-    q = (0.0, m[1] * 0.4, m[2] * 0.4)
-    return U([hull(row((0, 0, 0), t * 0.5, 0) + row(q, W * 0.42, 0)), hull(row(q, W * 0.42, 0) + row(m, W * 0.5, 0.1)), hull(row(m, W * 0.5, 0.1) + row(e, t * 0.5, 0, a - droop))])
-
-
-def bloom(p, n, r=1.5):
-    """Five-petalled flower on a surface point p facing n."""
-    n = np.asarray(n, float) / np.linalg.norm(n)
-    u = np.cross(n, (0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0))
-    u /= np.linalg.norm(u)
-    v = np.cross(n, u)
-    p = np.asarray(p, float)
-    pt = [ball(*(p + r * 0.62 * (math.cos(a) * u + math.sin(a) * v)), r * 0.52, seg=10) for a in np.arange(5) * 2 * math.pi / 5 + 0.3]
-    return U(pt + [ball(*(p + n * r * 0.3), r * 0.55, seg=12)])
 
 
 # ------------------------------------------------------------------ stonework
@@ -316,92 +271,6 @@ def stair(x, w, y0, z0, y1, z1, n, bal=2.4, up=1.5):
     return U(out)
 
 
-def corbel(u, z0, w, h, y0, y1, grow=0.0, n=4, top=None):
-    """Corbelled opening: jambs, then n courses stepping in (2 up for 1.2 in at least) under a flat capstone."""
-    a = w / 2 + grow
-    top = (top if top is not None else w * 0.3) / 2 + grow * 0.6
-    if config.FDM:                                                    # FDM: no courses narrower than 0.8 mm
-        n = max(1, min(n, int((a - top) / 0.8)))
-    dx = (a - top) / n
-    dz = max(1.35 * dx, 1.2)
-    zj = z0 + h - n * dz
-    m = [box(u - a, u + a, y0, y1, z0, zj + grow * 0.5)]
-    for k in range(n):                                                # each step's soffit is chamfered at 45 degrees
-        o, i = a - k * dx, a - (k + 1) * dx
-        zk = zj + k * dz + grow * 0.5
-        m.append(hull([(u + s * q, y, z) for s in (-1, 1) for y in (y0, y1) for q, z in ((o, zk - 0.01), (o, zk + dz - dx), (i, zk + dz))]))
-    return U(m) if grow == 0 else U(m + [box(u - top, u + top, y0, y1, z0, z0 + h + grow)])
-
-
-def corbel_frame(u, z0, w, h, y0, y1, p=0.8, t=2.0, rng=None, sill=False):
-    """Raised block surround of a corbelled opening, with joints and a carved lintel disc; cut the opening after."""
-    m = corbel(u, z0, w, h, y0 - p, y1, grow=t)
-    g = fdm_pick(0.35, 0.55)
-    js = [box(u - w, u + w, y0 - p - 1, y0 - p + 0.4, z - g / 2, z + g / 2) for z in np.arange(z0 + 4.4, z0 + h - w * 0.35, 4.4)]
-    m = D(m, js)
-    return U([m, box(u - w / 2 - t - 0.6, u + w / 2 + t + 0.6, y0 - p - 0.5, y1, z0 - 1.6, z0 + 0.02)]) if sill else m
-
-
-# ------------------------------------------------------------------ carvings (face-local, y0 = front, y1 = back)
-def sun_disk(u, z, r, y0, y1, rays=16):
-    """Sun: blunt rays round a rim, and a calm face with heavy lids and a ring in the nose."""
-    m = [cyl_y(u, z, r * 0.74, y0 + 0.4, y1, config.seg(48))]
-    wm = fdm_pick(0.5, 0.75)
-    rays = min(rays, 2 * int(math.pi * 0.75 * r / (3.4 * wm)))
-    for k in range(rays):
-        a = 2 * math.pi * k / rays
-        l = r if k % 2 == 0 else r * 0.9
-        wd = r * (0.13 if k % 2 == 0 else 0.1)
-        wd = max(wd, wm)
-        c, s = math.cos(a), math.sin(a)
-        wt = wd * fdm_pick(0.72, 0.95)                                # FDM: blunter tips
-        m.append(hull([(u + q * c - e * s, y, z + q * s + e * c) for y in (y0 + 0.5, y1) for q, e in ((r * 0.6, wd * 1.2), (r * 0.6, -wd * 1.2), (l, wt), (l, -wt))]))
-    m.append(cyl_y(u, z, r * 0.74, y0, y1, config.seg(48)) - cyl_y(u, z, r * 0.74 - max(fdm_pick(0.75, 1.1), r * 0.1), y0 - 1, y1 + 1, config.seg(48)))
-    if r < fdm_pick(3.2, 5.6):                                        # small suns: a plain boss for the face
-        return U(m + [ball(u, y0 + 0.5, z, r * 0.36, (1, 0.8, 1), 16)])
-    f = max(r * 0.075, fdm_pick(0.45, 0.6))
-    bt = max(0.0, fdm_pick(0.0, 1.2) / r - 0.1)                       # FDM: brows at least 1.2 mm tall
-    e = [hull([(u + s * a * r, y, z + b * r) for y in (y0 - 0.2, y1) for a, b in ((0.1, 0.2), (0.42, 0.26), (0.42, 0.36 + bt), (0.1, 0.34 + bt))]) for s in (-1, 1)]        # brows
-    e += [cyl_y(u + s * r * 0.26, z + r * 0.06, f * 1.3, y0 - 0.2, y1, 14) for s in (-1, 1)]
-    e += [hull([(u + a * r, y, z + b * r) for y in (y0 - 0.4, y1) for a, b in ((-0.07, 0.24), (0.07, 0.24), (0.13, -0.16), (-0.13, -0.16))])]
-    e += [box(u - r * 0.26, u + r * 0.26, y0 - 0.1, y1, z - r * 0.42, z - r * 0.42 + 2 * f)]
-    return U(m + e)
-
-
-def jaguar_mask(u, z, s, y0, y1):
-    """Jaguar face, about 2 s wide: round ears, heavy brow, spotted cheeks, open snarl with fangs."""
-    cb = -0.76 - max(0.14, fdm_pick(0.0, 1.2) / s)                    # chin under the snarl: at least 1.2 mm in FDM
-    m = [hull([(u + a * s, y, z + b * s) for y in (y0 + 0.5, y1) for a, b in ((-0.9, 0.55), (0.9, 0.55), (1.0, -0.1), (0.6, cb), (-0.6, cb), (-1.0, -0.1))])]
-    m += [cyl_y(u + q * s * 0.78, z + s * 0.72, s * 0.33, y0 + 0.4, y1, 18) for q in (-1, 1)]
-    if 0.2 * s > fdm_pick(0.6, 1.05):
-        m = [D(U(m), [cyl_y(u + q * s * 0.78, z + s * 0.74, s * 0.13, y0 - 1, y0 + 0.9, 12) for q in (-1, 1)])]
-    bh = max(0.0, fdm_pick(0.35, 0.55) - 0.1 * s) / s
-    m += [hull([(u + q * a * s, y, z + b * s) for y in (y0, y1) for a, b in ((0.14, 0.22 + bh), (0.8, 0.46 + bh), (0.8, 0.26 - bh), (0.14, 0.0 - bh))]) for q in (-1, 1)]                 # brows
-    m += [hull([(u + a * s, y, z + b * s) for y, k in ((y0 - 0.5, 1.0), (y1, 1.1)) for a, b in ((-0.3 * k, 0.05), (0.3 * k, 0.05), (0.42 * k, -0.36), (-0.42 * k, -0.36))])]          # muzzle
-    m += [ball(u + q * s * 0.44, y0 + 0.3, z + s * 0.02, max(0.55, s * 0.13), (1, 1, 1), 12) for q in (-1, 1)]                                              # eyes
-    small = config.FDM and s < 3.2                                    # FDM: small masks keep a closed snarl and no spots
-    m += [] if small else [ball(u + q * a * s, y0 + 0.5, z + b * s, max(fdm_pick(0.5, 0.65), s * 0.1), (1, 0.8, 1), 10) for q in (-1, 1) for a, b in ((0.76, -0.2), (0.62, -0.52))]
-    mouth = hull([(u + a * s, y, z + b * s) for y in (y0 - 2, y0 + 1.0) for a, b in ((-0.44, -0.44), (0.44, -0.44), (0.34, -0.76), (-0.34, -0.76))])
-    fw = max(0.13 * s, fdm_pick(0.5, 0.65))
-    fang = [hull([(u + q * 0.3 * s + a * fw, y, z + b * s) for y in (y0 + 0.1, y1) for a, b in ((-1, -0.4), (1, -0.4), (0.8, -0.78), (-0.8, -0.78))]) for q in (-1, 1)]
-    return U([U(m) if small else D(U(m), [mouth])] + (fang if s > fdm_pick(1.6, 3.0) else []))
-
-
-def serpent_band(u0, u1, z, h, y0, y1, flip=1):
-    """Undulating serpent relief filling a strip u0..u1, h tall and centred on z, head at the u1 end (flip = 1)."""
-    L = u1 - u0
-    r = max(h * 0.17, fdm_pick(0.6, 0.75))
-    k = max(1, int(round(L / (h * 1.9))))
-    t = np.linspace(0, 1, 12 * k + 1)
-    pt = [((u0 + r + (L - 2.6 * r) * q) if flip > 0 else (u1 - r - (L - 2.6 * r) * q), z + (h / 2 - r) * math.sin(2 * math.pi * k * q + 0.3)) for q in t]
-    seg = [cyl_y(a, b, r, y0, y1, 12) for a, b in pt]
-    m = [Manifold.batch_hull([a, b]) for a, b in zip(seg[:-1], seg[1:])]
-    a, b = pt[-1]
-    m.append(hull([(a + flip * c * r, y, b + e * r) for y in (y0 - 0.4, y1) for c, e in ((-1.4, -1.5), (-1.4, 1.7), (0.4, 1.5), (1.5, 0.5), (1.5, -0.9), (0, -1.5))]))
-    m.append(ball(a - flip * 0.2 * r, y0 - 0.3, b + 0.5 * r, max(0.45, 0.4 * r), seg=10))
-    return U(m)
-
-
 # ------------------------------------------------------------------ pole-and-thatch dwellings (batch 3)
 def rring(cx, cy, ax, ay, d, z, k=8):
     """Points at height z of the plan outline offset by d from the core rectangle |x| <= ax, |y| <= ay (centred on
@@ -415,45 +284,3 @@ def rring(cx, cy, ax, ay, d, z, k=8):
             a = math.radians(a0 + 90 * i / k)
             out.append((cx + sx * ax + d * math.cos(a), cy + sy * ay + d * math.sin(a), z))
     return out
-
-
-# ------------------------------------------------------------------ batch 5: heads
-def stone_head(x, y, z, s=4.0, ang=0.0):
-    """Carved stone head (original design) with its chin at z, face to local -Y (turned by ang), about 2.2 s wide and
-    2.4 s tall: broad flat face, helmet with a studded forehead band and ear flaps with spools, heavy brows, sunken
-    almond eyes, a broad nose and thick lips."""
-    fy = -0.84 * s                                                    # face plane
-    bh = max(0.2, fdm_pick(0.65, 1.1) / s)                            # brow height, at least 1.1 mm in FDM
-    bt = max(1.52, 1.34 + bh)                                         # brow top: the brow stays clear of the eyes
-    m = [ball(0, 0, 1.15 * s, s, (0.98, 0.9, 1.18), 40) ^ box(-2 * s, 2 * s, fy, 2 * s, -s, 3 * s)]
-    cap = ball(0, 0.04 * s, 1.2 * s, s, (1.06, 0.98, 1.16), 40) ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 1.62 * s, 3 * s)
-    m.append(Manifold.batch_hull([cap, m[0] ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 1.3 * s, 1.63 * s)]))                         # helmet, rim chamfered
-    m.append(box(-0.94 * s, 0.94 * s, fy - 0.18 * s, 0, 1.52 * s, 1.92 * s) ^ ball(0, 0, 1.2 * s, s, (1.08, 1.06, 1.2), 40))   # forehead band
-    rs = max(0.11 * s, fdm_pick(0.4, 0.55))
-    m += [ball(u * s, -0.95 * s + 0.08 * abs(u) * s, 1.72 * s, rs, (1, 0.8, 1), 12) for u in (-0.32, 0.0, 0.32)]
-    for q in (-1, 1):
-        m.append(hull([(q * a * s, b * s, c * s) for a in (0.8, 1.13) for b, c in ((-0.46, 1.5), (0.4, 1.5), (0.36, 0.62), (-0.2, 0.44), (-0.46, 0.62))]))   # ear flap
-        m.append(Manifold.cylinder(max(0.14 * s, fdm_pick(0.6, 1.0)), 0.26 * s, 0.26 * s, config.seg(24)).rotate((0, 90 * q, 0)).translate((q * 1.11 * s, -0.04 * s, 1.0 * s)))  # spool
-        m.append(hull([(q * a * s, y_, b * s) for y_ in (fy - 0.22 * s, fy + 0.1) for a, b in ((0.08, bt - bh), (0.8, bt - bh), (0.8, bt), (0.08, bt))]))     # brow
-    nose = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.12, 0.05, 1.38), (0.12, -0.12, 1.3), (0.36, -0.4, 0.8), (0.38, 0.05, 0.72), (0.2, -0.36, 0.7))]
-    m.append(hull(nose))
-    up = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.48, 0.08, 0.56), (0.36, -0.24, 0.64), (0.06, -0.3, 0.68), (0.3, -0.22, 0.5), (0.44, 0.08, 0.48))]
-    lo = [(q * a * s, fy + b * s, c * s) for q in (-1, 1) for a, b, c in ((0.42, 0.08, 0.48), (0.3, -0.24, 0.48), (0.06, -0.28, 0.46), (0.24, -0.2, 0.28), (0.36, 0.08, 0.26))]
-    parted = not config.FDM and s >= 4.5
-    m += [hull(up), hull(lo)] if parted else [hull(up + lo)]                                                                     # lips
-    m.append(hull([(q * a * s, b * s, c * s) for q in (-1, 1) for a, b, c in ((0.62, -0.84, 0.1), (0.66, -0.84, 1.05), (0.92, -0.2, 0.3), (0.95, -0.2, 1.05), (0.6, 0.4, 0.0), (0.7, 0.4, 0.9))]))   # jaw: a flat lower face
-    m.append(ball(0, fy + 0.2 * s, 0.2 * s, 0.32 * s, (1.3, 0.8, 0.7), 20))                                                     # chin
-    m.append(Manifold.batch_hull([m[0] ^ box(-2 * s, 2 * s, -2 * s, 2 * s, 0.25 * s, 0.5 * s), box(-0.75 * s, 0.75 * s, -0.7 * s, 0.7 * s, -0.3 * s, -0.29 * s)]))   # neck
-    g = fdm_pick(0.35, 0.55)
-    cut = [] if not parted else [box(-0.42 * s, 0.42 * s, fy - s, fy + 0.15 * s, 0.49 * s - g / 2, 0.49 * s + g / 2)]          # lips parted (closed in FDM and on small heads)
-    if not config.FDM:                                                # FDM: raised almond eyes instead of sunken ones with pupils
-        cut += [ball(q * 0.4 * s, fy, 1.18 * s, 0.26 * s, (1.3, 0.75, 0.55), 20) for q in (-1, 1)]                               # sunken eyes
-    else:
-        m_eyes = [ball(q * 0.4 * s, fy, 1.18 * s, 0.24 * s, (1.3, 0.6, 0.6), 20) for q in (-1, 1)]
-    if 0.09 * s > fdm_pick(0.3, 0.5) and not config.FDM:
-        cut += [ball(q * 0.21 * s, fy - 0.37 * s, 0.74 * s, 0.09 * s, seg=10) for q in (-1, 1)]                                  # nostrils
-    head = D(U(m), cut)
-    if config.FDM:
-        return turn(U([head] + m_eyes), x, y, ang).translate((0, 0, z))
-    head = U([head] + [ball(q * 0.4 * s, fy + 0.16 * s, 1.18 * s, max(0.1 * s, fdm_pick(0.35, 0.5)), (1.1, 0.8, 1.0), 12) for q in (-1, 1)])   # pupils
-    return turn(head, x, y, ang).translate((0, 0, z))

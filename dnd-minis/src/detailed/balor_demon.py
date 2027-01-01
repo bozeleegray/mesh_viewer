@@ -21,13 +21,8 @@ original design: no published artwork or miniature was used as a reference.
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
-from detailed.canine import _n
-from detailed.undead import tube_chunks
-from detailed.young_dragon import catmull
-from detailkit import config, rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Sphere, frame
+from detailkit import rustmodel
 
 META = {"name": "Balor", "diam": 50.0, "size": "L", "height": 39.0, "color": (150, 62, 40)}
 TAGS = {"category": "monster", "race": "balor", "creature_type": "fiend", "role": "demon general",
@@ -35,46 +30,6 @@ TAGS = {"category": "monster", "race": "balor", "creature_type": "fiend", "role"
         "features": ["bat wings", "horns", "hooves", "tail", "flames", "cracked lava hide", "fangs"],
         "pose": "striding, wings raised, blade high, whip trailing across the ground"}
 INFO = {}
-A3 = lambda *q: np.array(q, float)  # noqa: E731
-
-
-def _path(ops, pts, rs, k=0.3, n_per=7):
-    """Tapered tube on a spline; rs are radii at the control points."""
-    Q = catmull(pts, n_per)
-    r = np.interp(np.linspace(0, len(pts) - 1, len(Q)), np.arange(len(pts)), rs)
-    for c in tube_chunks(Q, list(r), 10, exact=True):
-        ops.append(("add", c, k))
-    return Q
-
-
-def _muscle(ops, a, b, w, t, k=0.6, over=1.12, up=(0, -1, 0)):
-    """Belly of a muscle from a to b: half width w, half thickness t."""
-    u, v, d = frame(b - a, up)
-    ops.append(("add", Ellipsoid((a + b) / 2, (w, t, np.linalg.norm(b - a) / 2 * over), np.column_stack([u, v, d])), k))
-
-
-def flame(ops, p, d, L, r, curl, k=0.25):
-    """A tongue of fire: swells above the root, then draws out into an S-curved point."""
-    d, c = _n(d), np.asarray(curl, float)
-    c = c - d * (c @ d)
-    c = _n(c) if np.linalg.norm(c) > 1e-6 else c
-    pts = [p - d * 0.4, p + d * 0.25 * L + c * 0.10 * L, p + d * 0.55 * L + c * 0.12 * L,
-           p + d * 0.8 * L - c * 0.02 * L, p + d * L - c * 0.16 * L]
-    _path(ops, pts, [0.8 * r, r, 0.8 * r, 0.52 * r, config.fdm_pick(0.34, 0.54)], k)
-
-
-def leg(ops, hip, kn, hk, ft, sg):
-    """Goat-jointed leg on a cloven hoof whose sole is at ft."""
-    ops.append(("add", Cone(hip, kn, 2.9, 2.0), 0.7))
-    _muscle(ops, hip + A3(sg * 0.9, -0.8, 0.6), kn + (hip - kn) * 0.12, 2.6, 2.9, 0.6)
-    _muscle(ops, hip + A3(-sg * 0.3, 1.5, -0.2), kn + (hip - kn) * 0.25 + A3(0, 1.5, 0), 2.3, 2.1, 0.6)
-    ops.append(("add", Sphere(kn, 2.05), 0.4))
-    ops.append(("add", Cone(kn, hk, 1.95, 1.4), 0.5))
-    _muscle(ops, kn + (hk - kn) * 0.05 + A3(0, 0.7, -0.8), kn + (hk - kn) * 0.72 + A3(0, 0.2, -0.3), 2.0, 2.0, 0.5)
-    ops.append(("add", Sphere(hk, 1.65), 0.4))
-    fet = ft + A3(0, 0.5, 2.5)
-    ops.append(("add", Cone(hk, fet, 1.5, 1.45), 0.4))
-    ops.append(("add", Sphere(fet + A3(0, -0.1, 0.1), 1.75), 0.35))
 
 
 def build():
@@ -84,7 +39,6 @@ def build():
 def measure_height(m):
     """Crown of the skull above the base top (horns, fire, wings and blade excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/balor_demon.py",

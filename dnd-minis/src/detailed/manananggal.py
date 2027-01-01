@@ -20,13 +20,8 @@ Folklore creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
 """
-import math
-
-import numpy as np
 
 from detailkit import rustmodel
-from detailed.canine import _n
-from detailed.membrane import Slab
 
 META = {"name": "Manananggal", "diam": 25.0, "size": "M", "height": 25.0, "color": (120, 98, 96)}
 TAGS = {"category": "monster", "race": "manananggal", "creature_type": "monstrosity", "role": "predator",
@@ -37,24 +32,6 @@ TAGS = {"category": "monster", "race": "manananggal", "creature_type": "monstros
 INFO = {}
 
 
-def _sheet(a, b, t, edge, sag, nu=14, nv=24):
-    """Wing membrane between the fingers a and b (u -> point, both from the wrist); edge(v) is the u at which it ends,
-    so the scallops and tears are part of the outline and keep the full thickness. Returns its ops and its surface."""
-    n = _n(np.cross(a(0.6) - a(0), b(0.6) - a(0)))
-    n = n if n[1] > 0 else -n
-
-    def at(u, v):
-        return (1 - v) * a(u) + v * b(u) + n * sag * math.sin(math.pi * v) * math.sin(0.5 * math.pi * min(1.0, u * 1.3))
-    Q = [[at(edge(j / nv) * i / nu, j / nv) for j in range(nv + 1)] for i in range(nu + 1)]
-    ops = []
-    for i in range(nu):
-        for j in range(nv):
-            for tri in ((Q[i][j], Q[i + 1][j], Q[i + 1][j + 1]), (Q[i][j], Q[i + 1][j + 1], Q[i][j + 1])):
-                if np.linalg.norm(np.cross(tri[1] - tri[0], tri[2] - tri[0])) > 1e-4:
-                    ops.append(("add", Slab(*tri, t), 0.015))
-    return ops, at
-
-
 def build():
     return rustmodel.build("manananggal", INFO)  # dnd-models/src/models/manananggal.rs
 
@@ -62,7 +39,6 @@ def build():
 def measure_height(m):
     """Crown of the flying head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/manananggal.py",

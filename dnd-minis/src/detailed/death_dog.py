@@ -27,11 +27,8 @@ Engraved HP 39 (SRD 5.1 Death Dog).
 
 Conventions: millimetres, Z up, the dog faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
-from detailkit import config, rustmodel
-from detailkit.sdf import Cone, Sphere
-from detailed.canine import _n
+from detailkit import rustmodel
 
 META = {"name": "Death Dog", "diam": 25.0, "size": "M", "height": 19.0, "color": (150, 128, 108)}
 TAGS = {"category": "monster", "race": "death dog", "creature_type": "monstrosity", "role": "monster",
@@ -41,18 +38,6 @@ TAGS = {"category": "monster", "race": "death dog", "creature_type": "monstrosit
 INFO = {}
 
 
-def _bone(ops, a, b, r=0.3):
-    """Long bone lying on the ground: a shaft with two knobbed ends."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    d = _n(b - a)
-    sd = _n(np.cross(d, (0, 0, 1.0)))
-    rf = config.r_feature
-    ops.append(("add", Cone(a, b, rf(r), rf(r * 0.85)), 0.05))
-    for p in (a, b):
-        for sg in (-1, 1):
-            ops.append(("add", Sphere(p + sd * sg * r * 0.7, rf(r * 1.15)), 0.06))
-
-
 def build():
     return rustmodel.build("death_dog", INFO)  # dnd-models/src/models/death_dog.rs
 
@@ -60,7 +45,6 @@ def build():
 def measure_height(m):
     """Crown of the higher head above the base top (ears excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/death_dog.py",

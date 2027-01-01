@@ -17,15 +17,8 @@ Folklore creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side. The figure is built with z = 0 at the base top.
 """
-import math
 
-import numpy as np
-
-from detailed.canine import _n
-from detailed.rusalka import _limb
-from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Ellipsoid, Sphere
 
 META = {"name": "Abura-sumashi", "diam": 25.0, "size": "S", "height": 19.9, "color": (176, 150, 100)}
 TAGS = {"category": "monster", "race": "abura-sumashi", "creature_type": "fey", "role": "thief",
@@ -40,33 +33,9 @@ def build():
     return rustmodel.build("abura_sumashi", INFO)  # dnd-models/src/models/abura_sumashi.rs
 
 
-# used by other figures
-def _grip(f, wr, axis, c, rp, turn):
-    """Fist round a pole of radius rp through c along axis; turn: +1 or -1, the way the fingers close."""
-    pick = config.fdm_pick
-    ax = _n(axis)
-    u = wr - c
-    u = _n(u - ax * float(u @ ax))
-    v = np.cross(ax, u) * turn
-    r = pick(0.5, 0.58)
-    f.add(_limb([wr, wr * 0.4 + (c + u * (rp + 0.6)) * 0.6], [0.95, 1.05]), k=0.3)
-    f.add(Ellipsoid(c + u * (rp + 0.6) + v * 0.25, (1.35, 0.8, 0.75), np.stack([ax, np.cross(u, ax), u], 1)), k=0.3)
-
-    def arc(z, a0, a1, rr, rad):
-        P = [c + ax * z + (u * math.cos(a) + v * math.sin(a)) * rr for a in np.linspace(math.radians(a0), math.radians(a1), 6)]
-        f.add(_limb(P, rad, 3), k=0.05)
-        for q in (1, 3):
-            f.add(Sphere(P[q], max(rad[q] * 1.14, 0.3)), k=0.05)  # knuckles
-    for i in range(4):
-        z = (1.5 - i) * pick(0.86, 0.95)
-        arc(z, 30, (255, 270, 262, 240)[i], rp + r * 0.75, [r, r * 1.08, r, r, r * 0.94, r * 0.8])
-    arc(1.5 * 0.86 + 0.75, -10, -165, rp + r * 0.8, [r * 1.1, r * 1.15, r * 1.05, r, r, r * 0.85])
-
-
 def measure_height(m):
     """Crown of the head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/abura_sumashi.py",
