@@ -6,6 +6,7 @@
 //! The smith has dropped his tongs and pulls at the other end. In the charcoal basket the next egg lifts its lid.
 use crate::geom::{interp, linspace, modulo, rot, v, V3};
 use crate::kits::arctic::{coat, hand};
+use crate::kits::dragon::whelp_head;
 use crate::kits::folk::{curve, face, hoop, plait, two_bone, Local, Mouth};
 use crate::kits::steppe::{cloud_scroll, eagle_relief, frame, grass_plate, horse_relief, GP};
 use crate::kits::steppe_camp::{horses_clip, horses_lashing, horses_ring, horses_rope, loft, tub};
@@ -530,19 +531,7 @@ fn hatchling(cfg: &Cfg) -> Vec<Op> {
 
     // the head looks up to the smith
     let h = Local::new(q.p(0.0, -0.5, 5.7), q.r * rot(-28.0, 0.0, 0.0), 1.0);
-    o.push(add(h.sphere([0.0, 0.0, 0.0], 1.35), 0.2));
-    o.push(add(h.ell([0.0, -1.25, -0.2], [0.85, 1.05, 0.52]), 0.2));
-    o.push(add(h.cone([0.0, -0.4, -0.85], [0.0, -1.6, -1.2], 0.55, 0.38), 0.12));
-    o.push(sub(h.ell([0.0, -1.75, -0.76], [0.62, 0.8, cfg.pick(0.17, 0.2)]), 0.04));
-    for s in [-1.0, 1.0] {
-        o.push(add(h.sphere([0.36 * s, -2.0, 0.08], 0.28), 0.1));
-        o.push(add(h.sphere([0.8 * s, -0.85, 0.3], 0.46), 0.03));
-        if !cfg.fdm {
-            o.push(sub(h.sphere([0.4 * s, -2.28, 0.14], 0.12), 0.03));
-            o.push(sub(h.sphere([0.84 * s, -1.31, 0.42], 0.17), 0.02));
-        }
-        o.push(add(h.cone([1.1 * s, 0.3, 0.0], [2.2 * s, 0.75, 0.5], 0.48, cfg.pick(0.32, 0.5)), 0.1));
-    }
+    o.extend(whelp_head(cfg, &h));
     let cap = Local::new(h.p(0.0, 0.15, 0.95), h.r * rot(-10.0, 6.0, 0.0), 1.0);
     o.push(add(half_egg(cap, [1.65, 1.65, 1.8], -0.05, 6.0, true), 0.03));
     o

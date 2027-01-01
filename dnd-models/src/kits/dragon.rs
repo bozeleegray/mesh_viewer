@@ -3,6 +3,7 @@ use crate::geom::{basis, interp, rot, v, M3, UP, V3};
 use crate::kits::bones::bezier_tube;
 use crate::kits::common::{capsule_weight, nearest, smoothstep};
 use crate::kits::limbs::FlatCone;
+use crate::kits::place::Local;
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Cone, Ellipsoid, Field, Op};
 use crate::Cfg;
@@ -276,4 +277,25 @@ pub fn scale_pass(f: &mut Field, body: &Trunk, quiet: &[(V3, V3, f64)], band: f6
         let disp = scales * (1.0 - w) + jit * 0.14 * (0.5 - hgt) * w;
         d + disp * (1.0 - capsule_weight(x, quiet))
     });
+}
+
+/// Head of a dragon just hatched, in the frame h: about 2.7 wide, the snout 2.3 along -y, big eyes, stubs of horns, the mouth a
+/// little open at z = -0.76 (Field Forge, Beacon Tower).
+pub fn whelp_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    let mut o = vec![
+        add(h.sphere([0.0, 0.0, 0.0], 1.35), 0.2),
+        add(h.ell([0.0, -1.25, -0.2], [0.85, 1.05, 0.52]), 0.2),
+        add(h.cone([0.0, -0.4, -0.85], [0.0, -1.6, -1.2], 0.55, 0.38), 0.12),
+        sub(h.ell([0.0, -1.75, -0.76], [0.62, 0.8, cfg.pick(0.17, 0.2)]), 0.04),
+    ];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.36 * s, -2.0, 0.08], 0.28), 0.1));
+        o.push(add(h.sphere([0.8 * s, -0.85, 0.3], 0.46), 0.03));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.4 * s, -2.28, 0.14], 0.12), 0.03));
+            o.push(sub(h.sphere([0.84 * s, -1.31, 0.42], 0.17), 0.02));
+        }
+        o.push(add(h.cone([1.1 * s, 0.3, 0.0], [2.2 * s, 0.75, 0.5], 0.48, cfg.pick(0.32, 0.5)), 0.1));
+    }
+    o
 }

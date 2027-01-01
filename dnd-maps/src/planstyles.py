@@ -149,7 +149,7 @@ STYLES = {
                                top_paint=[(disc(7.8, 45.3, 6), GREEN, 2.5)]),
     # ---------------------------------------------------------------- Mountain Stone Town (#14)
     "mtn_bathhouse": dict(liquid=[(rect(9.6, 18.6, 40.4, 41.6), POOL), (rect(15, 8, 36.6, 17), POOL)]),
-    "mtn_beacon": dict(body=STONE_LT, top={"flame": H("#e4622a")}, fire=[(6.8, 6.2, 2.4)]),
+    "mtn_beacon": dict(body=STONE_LT, top={"flame": H("#e4622a"), "watch": WOOD}, fire=[(6.8, 6.2, 2.4)]),
     "mtn_cistern": dict(furn=[STONE_LT, STONE], body=STONE, liquid=[(disc(27, 20.3, 13), POOL), (disc(22.4, 40.4, 2.4), POOL)]),
     "mtn_cliff_dwelling": dict(wall=ROCK, roof=H("#a29b90"), fire=[(35, 9.5, 1.4)]),
     "mtn_cliff_stair": dict(body=H("#a29b90"), ground=H("#b3aa98")),
