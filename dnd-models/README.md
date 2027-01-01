@@ -217,6 +217,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) Island Fortress, houses: paved plot, ashlar for `faced_shell`, dormer, buttress; trident, anchor, sculpted arm of a kraken, winding stair, toy ship, boots, memorial tablet (Sea Keep, Castellan's House, Storm Chapel) | `kits::isle_house`: `yard`, `ashlar`, `dormer`, `buttress`; `trident`, `anchor`, `tentacle`, `winding_stair`, `toy_ship`, `boots`, `tablet` |
 | (Rust only) River Trading Post, houses on the wharf: a whole plate of wharf with its sockets, a pile of hides, an open ledger, otters with tankards (Fur Trader's Store, Weigh House, Boatmen's Inn) | `kits::river`: `quay`, `wharf_socket`, `hides`, `ledger`, `otter_upright`, `otter_afloat`, `tankard`, `sculpted`; `Emblem::Pelt` |
 | a perched crow without thin legs (Toll Bridge, Haunted Gothic Town) | `kits::village_props::crow` |
+| a sitting bear cub: body, head, forelegs (Smokehouse, Fish Weir) | `kits::bear_cub` |
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |
 | `round_pile`, `plank_platform` of `stilts.py` | `kits::village_props` |
