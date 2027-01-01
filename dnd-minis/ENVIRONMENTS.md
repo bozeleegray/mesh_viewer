@@ -306,6 +306,7 @@ Figures tagged `any` are listed once, at the end.
 | Bandit (daggers) | `bandit_dagger` | monster | M | srd |
 | Bandit Captain | `bandit_captain` | monster | M | srd |
 | Barnacle Goose Tree | `barnacle_goose_tree` | monster | L | assigned |
+| Baykok | `baykok` | monster | M | assigned |
 | Blood Hawk | `blood_hawk` | monster | S | assigned |
 | Blue Man of the Minch | `blue_men_of_the_minch` | monster | M | repo |
 | Colossus | `colossus` | monster | L | assigned |
@@ -313,8 +314,10 @@ Figures tagged `any` are listed once, at the end.
 | Cyclops Oracle | `cyclops_oracle` | monster | L | assigned |
 | Djinni | `djinni` | monster | L | srd |
 | Dragon Turtle | `dragon_turtle` | monster | L | repo |
+| Dzunukwa | `dzunukwa` | monster | L | assigned |
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Elemental Cultist | `elemental_cultist` | monster | M | assigned |
+| Gaasyendietha | `gaasyendietha` | monster | L | assigned |
 | Giant Crab | `giant_crab` | monster | M | srd+user |
 | Giant Eagle | `giant_eagle` | monster | L | assigned |
 | Giant Lizard | `giant_lizard` | monster | L | srd |
@@ -335,6 +338,7 @@ Figures tagged `any` are listed once, at the end.
 | Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
 | Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
 | Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
+| Kushtaka | `kushtaka` | monster | M | assigned |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
 | Manticore | `manticore` | monster | L | srd |
@@ -651,6 +655,7 @@ Figures tagged `any` are listed once, at the end.
 | Basan | `basan` | monster | M | repo |
 | Basilisk | `basilisk` | monster | M | srd |
 | Bat | `bat` | monster | S | assigned |
+| Baykok | `baykok` | monster | M | assigned |
 | Berberoka | `berberoka` | monster | L | assigned |
 | Black Bear | `black_bear` | monster | M | srd |
 | Blink Dog | `blink_dog` | monster | M | srd |
@@ -683,6 +688,7 @@ Figures tagged `any` are listed once, at the end.
 | Doppelganger | `doppelganger` | monster | M | srd |
 | Drop bear | `drop_bear` | monster | M | assigned |
 | Dryad | `dryad` | monster | M | srd |
+| Dzunukwa | `dzunukwa` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
 | Elwetritsch | `elwetritsch` | monster | L | assigned |
@@ -691,6 +697,7 @@ Figures tagged `any` are listed once, at the end.
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
 | Fenrir | `fenrir` | monster | L | repo |
 | Firebird | `firebird` | monster | M | repo |
+| Flying Head | `flying_head` | monster | L | assigned |
 | Flying Snake | `flying_snake` | monster | S | srd |
 | Forager Animal Lord | `forager_animal_lord` | monster | M | assigned |
 | Frog | `frog` | monster | S | assigned |
@@ -764,6 +771,7 @@ Figures tagged `any` are listed once, at the end.
 | Kobold (spear) | `kobold_spear` | monster | S | srd |
 | Kobold Sorcerer | `kobold_sorcerer` | monster | S | variant |
 | Kodama | `kodama` | monster | M | repo |
+| Kushtaka | `kushtaka` | monster | M | assigned |
 | Leprechaun | `leprechaun` | monster | S | repo |
 | Leshy | `leshy` | monster | L | repo |
 | Licorice Serpent | `candy_licorice_serpent` | monster | L | assigned |
@@ -800,6 +808,7 @@ Figures tagged `any` are listed once, at the end.
 | Pixie Wonderbringer | `pixie_wonderbringer` | monster | T | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
+| Pukwudgie | `pukwudgie` | monster | S | assigned |
 | Queensland tiger | `queensland_tiger` | monster | M | assigned |
 | Questing Beast | `questing_beast` | monster | L | assigned |
 | Raiju | `raiju` | monster | M | repo |
@@ -848,6 +857,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vine Blight | `vine_blight` | monster | M | repo |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
+| Wampus Cat | `wampus_cat` | monster | L | assigned |
 | Weasel | `weasel` | monster | S | assigned |
 | Wendigo | `wendigo` | monster | M | repo |
 | Werebear | `werebear` | monster | M | srd |
@@ -1157,6 +1167,7 @@ Figures tagged `any` are listed once, at the end.
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
+| Flying Head | `flying_head` | monster | L | assigned |
 | Galeb Duhr | `galeb_duhr` | monster | M | repo |
 | Gargoyle | `gargoyle` | monster | M | srd |
 | Ghast | `ghast` | monster | M | srd |
@@ -1231,6 +1242,7 @@ Figures tagged `any` are listed once, at the end.
 | Panther | `panther` | monster | M | srd |
 | Pegasus | `pegasus` | monster | L | srd |
 | Phase Spider | `phase_spider` | monster | L | srd |
+| Piasa | `piasa` | monster | L | assigned |
 | Pony | `pony` | monster | M | assigned |
 | Primeval Owlbear | `primeval_owlbear` | monster | L | repo |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
@@ -1259,6 +1271,7 @@ Figures tagged `any` are listed once, at the end.
 | Vegetable Lamb | `vegetable_lamb` | monster | M | assigned |
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Vulture | `vulture` | monster | M | srd |
+| Wampus Cat | `wampus_cat` | monster | L | assigned |
 | Warhorse | `warhorse` | monster | L | repo |
 | Weasel | `weasel` | monster | S | assigned |
 | Werebear | `werebear` | monster | M | srd |
@@ -2058,6 +2071,7 @@ Figures tagged `any` are listed once, at the end.
 | Peluda | `peluda` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Pseudodragon | `pseudodragon` | monster | S | srd |
+| Pukwudgie | `pukwudgie` | monster | S | assigned |
 | Rakshasa | `rakshasa` | monster | M | srd |
 | Rat | `rat` | monster | S | assigned |
 | Revenant | `revenant` | monster | M | assigned |
@@ -2078,6 +2092,7 @@ Figures tagged `any` are listed once, at the end.
 | Venomous Snake | `venomous_snake` | monster | S | assigned |
 | Violet Fungus | `violet_fungus` | monster | M | srd |
 | Vodyanoy | `vodyanoy` | monster | M | repo |
+| Wampus Cat | `wampus_cat` | monster | L | assigned |
 | Water Elemental | `water_elemental` | monster | L | srd |
 | Wight | `wight` | monster | M | srd |
 | Will-o'-Wisp | `will_o_wisp` | monster | M | srd |
@@ -2749,6 +2764,7 @@ Figures tagged `any` are listed once, at the end.
 | Each-uisge | `each_uisge` | monster | L | repo |
 | Frog | `frog` | monster | S | assigned |
 | Fur-bearing trout | `fur_bearing_trout` | monster | S | assigned |
+| Gaasyendietha | `gaasyendietha` | monster | L | assigned |
 | Gelatinous Cube | `gelatinous_cube` | monster | L | srd |
 | Ghost | `ghost` | monster | M | srd |
 | Giant Constrictor Snake | `giant_constrictor_snake` | monster | L | assigned |
@@ -2780,6 +2796,7 @@ Figures tagged `any` are listed once, at the end.
 | Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
 | Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
 | Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
+| Kushtaka | `kushtaka` | monster | M | assigned |
 | La Llorona | `la_llorona` | monster | M | repo |
 | Lacedon Ghoul | `lacedon_ghoul` | monster | M | assigned |
 | Longgui | `longgui` | monster | L | repo |
@@ -2802,6 +2819,7 @@ Figures tagged `any` are listed once, at the end.
 | Oilliphéist | `oillipheist` | monster | L | repo |
 | Onamazu | `onamazu` | monster | M | repo |
 | Peluda | `peluda` | monster | L | assigned |
+| Piasa | `piasa` | monster | L | assigned |
 | Piranha | `piranha` | monster | S | assigned |
 | Plesiosaurus | `plesiosaurus` | monster | L | repo |
 | Rainbow Serpent | `rainbow_serpent` | monster | L | assigned |

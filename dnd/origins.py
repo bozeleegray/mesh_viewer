@@ -166,6 +166,14 @@ ORIGINS = {
     "Namahage": ("japanese", "namahage"),
     "Wendigo": ("native american", "wendigo"),            # Algonquian-speaking peoples
     "Thunderbird (mythology)": ("native american", "thunderbird"),
+    "Flying Head": ("native american", "flying_head"),          # Haudenosaunee, Wyandot; read on 2027-01-01
+    "Baykok": ("native american", "baykok"),                    # Ojibwe; read on 2027-01-01
+    "Kushtaka": ("native american", "kushtaka"),                # Tlingit; read on 2027-01-01
+    "Pukwudgie": ("native american", "pukwudgie"),              # Wampanoag, Ojibwe; read on 2027-01-01
+    "Dzunukwa": ("native american", "dzunukwa"),                # Kwakwakaʼwakw, Nuu-chah-nulth; read on 2027-01-01
+    "Gaasyendietha": ("native american", "gaasyendietha"),      # Seneca, Onondaga, Tuscarora; read on 2027-01-01
+    "Piasa": ("native american", "piasa"),                      # Illinois, Miami; read on 2027-01-01
+    "Wampus cat": ("native american", "wampus_cat"),            # Cherokee, Appalachia; read on 2027-01-01
     "Jersey Devil": ("american", "jersey_devil"),         # New Jersey, colonial era
     # Read online on 2026-12-29 (#174)
     "Drop bear": ("australian", "drop_bear"),
