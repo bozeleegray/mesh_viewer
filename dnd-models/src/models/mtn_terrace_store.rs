@@ -7,6 +7,7 @@
 use crate::geom::{modulo, v, V3};
 use crate::kits::mountain::{basket, drystone_texture, drystone_walls, rune_band, sack, slate_roof, stone};
 use crate::kits::village::{arange, bx, cyl, diff, hull, on_face, prism, rod, sphere, union, Opening, FLOOR, T};
+use crate::kits::village_props::{cabbage, leaf};
 use crate::kits::village_walls::floor_flags;
 use crate::rng::Rng;
 use crate::{Built, Cfg, Manifold, Result};
@@ -177,13 +178,6 @@ fn soil_ridge(x0: f64, x1: f64, y: f64, z: f64) -> Manifold {
     &m ^ &hull(&[bx(x0, x1, y - 2.0, y + 2.0, z - 0.2, z - 0.19), bx(x0 + 1.2, x1 - 1.2, y - 2.0, y + 2.0, z + 1.0, z + 1.01)])
 }
 
-/// Flattened ellipsoid leaf, its base at (x, y, z), leaning out along azimuth az by tilt
-/// degrees from vertical.
-fn leaf(cfg: &Cfg, x: f64, y: f64, z: f64, az: f64, tilt: f64, ln: f64, wd: f64, th: f64) -> Manifold {
-    let e = sphere(1.0, cfg.seg(16)).scale(wd / 2.0, th / 2.0, ln / 2.0).translate(0.0, 0.0, ln / 2.0);
-    e.rotate(0.0, tilt, 0.0).rotate(0.0, 0.0, az).translate(x, y, z)
-}
-
 /// Turnip: a shoulder of root showing above the soil and a rosette of four upright leaves.
 fn turnip(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng) -> Manifold {
     let th = cfg.pick(1.2, 1.7);
@@ -217,19 +211,6 @@ fn barley(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng) -> Manifold {
         parts.push(rod(v(x, y, z + 0.3), top, rs, 10));
         let dv = (top - v(x, y, z)) / (top - v(x, y, z)).len();
         parts.push(rod(top - dv * 0.3, top + dv * 1.8, cfg.pick(0.6, 0.75), 10));
-    }
-    union(&parts)
-}
-
-/// Cabbage: a round head wrapped by five flared outer leaves (thick enough that their
-/// rounded edges stay above the minimum feature).
-fn cabbage(cfg: &Cfg, x: f64, y: f64, z: f64, rng: &mut Rng, r: f64) -> Manifold {
-    let th = cfg.pick(1.2, 1.7);
-    let mut parts = vec![sphere(r * 0.72, cfg.seg(24)).scale(1.0, 1.0, 0.85).translate(x, y, z + r * 0.75)];
-    let a0 = rng.uniform(0.0, 72.0);
-    for k in 0..5 {
-        let az = a0 + 72.0 * k as f64 + rng.uniform(-10.0, 10.0);
-        parts.push(leaf(cfg, x, y, z + 0.2, az, rng.uniform(50.0, 62.0), r * 1.6, r * 1.3, th));
     }
     union(&parts)
 }

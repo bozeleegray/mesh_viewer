@@ -220,6 +220,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | the brick sewer of `ruin_sewer.py`; the city wall, bridge and aqueduct of `ruin_works.py` | `kits::sewer`; `kits::rampart` (`no_crumbs` drops loose crumbs) |
 | a rope coil, cross braces; `_field` of `ruin_sacred.py` (parts blended in one field) | `kits::village_props`: `rope_coil`, `cross_brace`; `kits::village::field` |
 | `round_pile`, `plank_platform` of `stilts.py` | `kits::village_props` |
+| a leaf and a cabbage of `mtn_terrace_store.py` (Terrace Farm Storehouse, Wagon Ferry) | `kits::village_props`: `leaf`, `cabbage` |
 | `hell_kit.py` and the shared parts of `hell_*.py`; what these take from the `ud_*.py` files | `kits::infernal`; `kits::underdark` |
 | `Mint`, `cane_ops`, `corn_ops`, `Crystal` of `candy.py`; its `Cookie` and the mitts and trim of the gingerbread figures | `kits::candy`: `mint`, `cane`, `corn` (`corn_in` for other sizes), `crystal`; `kits::gingerbread` |
 | (Rust only) surfaces of food: scattered bubbles, a skin of boiled sugar with bubbles and cracks, coarse sugar; salted pretzel stick, vanes of an arrow | `noise::bubbles`; `kits::candy`: `glaze`, `sugar`; `kits::gingerbread`: `pretzel`, `vanes` |

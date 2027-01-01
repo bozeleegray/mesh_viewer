@@ -140,6 +140,8 @@ ORIGINS = {
     "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
     # Spain
     "Tió de Nadal": ("catalan", "tio_de_nadal"),         # read about on 2026-12-31
+    # Palatinate
+    "Elwetritsch": ("germanic", "elwetritsch"),           # read about on 2026-12-31
     # Bavaria and Austria
     "Habergeiß": ("germanic", "habergeiss"),             # read about on 2026-12-31
     "Perchta": ("germanic", "perchta"),                   # read about on 2026-12-31
@@ -190,6 +192,7 @@ ORIGINS = {
     "Hidebehind": ("american", "hidebehind"),
     "Splintercat": ("american", "splintercat"),
     "Teakettler": ("american", "teakettler"),             # lumber camps of Minnesota and Wisconsin; read about on 2026-12-31
+    "Gumberoo": ("american", "gumberoo"),                 # William T. Cox, 1910; read about on 2026-12-31
     "Cactus cat": ("american", "cactus_cat"),             # deserts of the Southwest
     "Axehandle hound": ("american", "axehandle_hound"),
     "Fur-bearing trout": ("american", "fur_bearing_trout"),

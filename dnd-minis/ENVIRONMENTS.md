@@ -684,6 +684,7 @@ Figures tagged `any` are listed once, at the end.
 | Dryad | `dryad` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -736,6 +737,7 @@ Figures tagged `any` are listed once, at the end.
 | Guardian Naga | `guardian_naga` | monster | L | srd |
 | Gulon | `gulon` | monster | M | assigned |
 | Gulthias Blight | `gulthias_blight` | monster | L | assigned |
+| Gumberoo | `gumberoo` | monster | L | assigned |
 | Gummy Bear | `candy_gummy_bear` | monster | L | assigned |
 | Habergeiß | `habergeiss` | monster | L | assigned |
 | Harpy | `harpy` | monster | M | srd |
@@ -939,6 +941,7 @@ Figures tagged `any` are listed once, at the end.
 | Eagle | `eagle` | monster | S | srd |
 | Elephant | `elephant` | monster | L | assigned |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
@@ -1148,6 +1151,7 @@ Figures tagged `any` are listed once, at the end.
 | Draft Horse | `draft_horse` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
@@ -1183,6 +1187,7 @@ Figures tagged `any` are listed once, at the end.
 | Green Hag | `green_hag` | monster | M | srd |
 | Griffon | `griffon` | monster | L | srd |
 | Grindylow | `grindylow` | monster | S | repo |
+| Gumberoo | `gumberoo` | monster | L | assigned |
 | Habergeiß | `habergeiss` | monster | L | assigned |
 | Half-Red Dragon Veteran | `half_red_dragon_veteran` | monster | M | srd |
 | Harpy | `harpy` | monster | M | srd |

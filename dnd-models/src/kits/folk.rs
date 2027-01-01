@@ -466,6 +466,54 @@ pub fn mouse(cfg: &Cfg, l: &Local, tail: &[[f64; 3]]) -> Vec<Op> {
     o
 }
 
+/// A marmot sitting up, 5 mm tall at scale 1, without its arms. `g` stands on the ground and holds the feet, `k` is the
+/// same frame leaned over and holds the body. `step`: how far the left foot is ahead of the right one. `turn`: the head
+/// against the body.
+pub fn marmot(cfg: &Cfg, g: &Local, k: &Local, step: f64, turn: M3) -> Vec<Op> {
+    let mm = 1.0 / k.s;
+    let mut o = vec![
+        add(k.ell([0.0, 0.2, 1.8], [1.4, 1.3, 1.85]), 0.0),
+        add(k.ell([0.0, 0.0, 3.2], [1.08, 0.98, 1.15]), 0.3),
+        add(g.vine(&[[0.0, 1.0, 0.6], [0.35, 2.0, 0.5], [0.9, 2.7, 0.5]], &[0.6, 0.72, 0.5]), 0.12), // tail
+    ];
+    for s in [-1.0, 1.0] {
+        let y = -0.5 * step * s;
+        o.push(add(g.ell([0.95 * s, y - 0.1, 0.95], [0.68, 1.05, 0.95]), 0.15)); // haunch
+        o.push(add(g.ell([0.9 * s, y - 1.15, 0.25], [0.48, 0.85, 0.45]), 0.06));
+    }
+
+    let h = marmot_head(k, turn);
+    o.push(add(h.ell([0.0, 0.0, 0.0], [1.05, 1.1, 0.95]), 0.15));
+    o.push(add(h.ell([0.0, -0.95, -0.3], [0.64, 0.66, 0.5]), 0.12)); // muzzle
+    o.push(add(h.sphere([0.0, -1.52, -0.12], cfg.pick(0.3, 0.5 * mm)), 0.03)); // nose
+    for s in [-1.0, 1.0] {
+        o.push(add(h.sphere([0.82 * s, 0.3, 0.7], cfg.pick(0.38, 0.5 * mm)), 0.05)); // ear
+        o.push(add(h.sphere([0.58 * s, -0.72, 0.32], cfg.pick(0.3, 0.42 * mm)), 0.02)); // eye
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.68 * s, -1.0, 0.36], 0.12), 0.02));
+        }
+    }
+    if !cfg.fdm {
+        o.push(add(h.cuboid([0.0, -1.3, -0.82], [0.28, 0.24, 0.32], 0.06), 0.03)); // front teeth
+    }
+    o
+}
+
+/// Frame of the head of `marmot`, for a hat: the origin in its middle, 1 to each side.
+pub fn marmot_head(k: &Local, turn: M3) -> Local {
+    Local::new(k.p(0.0, -0.2, 4.55), k.r * turn, k.s)
+}
+
+/// Arm of a `marmot` on side s: shoulder, elbow, paw.
+pub fn marmot_arm(cfg: &Cfg, k: &Local, s: f64, elbow: [f64; 3], paw: [f64; 3]) -> Vec<Op> {
+    let r = cfg.pick(0.45, 0.52 / k.s);
+    vec![
+        add(k.cone([0.9 * s, -0.25, 3.1], elbow, 0.56, r), 0.1),
+        add(k.cone(elbow, paw, r, r), 0.05),
+        add(k.sphere(paw, 0.56), 0.05),
+    ]
+}
+
 /// Cat asleep in a curl, head on its paws at the front right; lies on z = 0 of l, 6.5 units long.
 pub fn sleeping_cat(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let arc = |a0: f64, a1: f64, r: f64, z: f64, n: usize| -> Vec<[f64; 3]> {
