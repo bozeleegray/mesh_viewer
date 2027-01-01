@@ -92,7 +92,7 @@ fn hide(cfg: &Cfg) -> Vec<Op> {
             let c = f.p(s * px, t * py, 0.0) + scene().dir(s * 0.45, t * 0.45, 0.0) * 0.6;
             let foot = v(c[0], c[1], H - 0.2);
             o.push(add(Cone(foot, c + UP * 1.05, 0.62, cfg.pick(0.5, 0.56)), 0.08));
-            o.push(add(Ellipsoid(c + UP * 1.1, v(0.72, 0.72, 0.36), M3::ID), 0.05));
+            o.push(add(Ellipsoid(c + UP * 1.1, v(0.72, 0.72, cfg.fdm_min(0.36, 0.5)), M3::ID), 0.05));
             for d in [f.dir(1.0, 1.0, 0.0), f.dir(1.0, -1.0, 0.0)] {
                 o.push(add(hoop(f.p(s * px, t * py, 0.05), d, 0.82, cfg.pick(0.26, 0.38)), 0.05));
             }

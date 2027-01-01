@@ -99,7 +99,7 @@ fn body(cfg: &Cfg) -> Vec<Op> {
     o.push(add(Cone(h + ax * 1.6, c, r + 0.1, 0.6), 0.1));
     // bow on the rattle
     for s in [-1.0, 1.0] {
-        o.push(add(Ellipsoid(h + ax * 1.55 + v(0.62 * s, -0.45, 0.1), v(0.62, 0.36, 0.42), rot(0.0, -22.0 * s, 0.0)), 0.05));
+        o.push(add(Ellipsoid(h + ax * 1.55 + v(0.62 * s, -0.45, 0.1), v(0.62, cfg.fdm_min(0.36, 0.5), cfg.fdm_min(0.42, 0.5)), rot(0.0, -22.0 * s, 0.0)), 0.05));
     }
     o
 }

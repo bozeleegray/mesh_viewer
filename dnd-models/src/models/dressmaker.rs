@@ -71,7 +71,7 @@ fn gown(cfg: &Cfg) -> Vec<Op> {
         let side = UP.cross(n).unit();
         bows.push(add(Sphere(p, 0.42), 0.05));
         for s in [-1.0, 1.0] {
-            bows.push(add(Ellipsoid(p + side * (0.75 * s) + UP * 0.15, v(0.62, 0.34, 0.42), basis(UP, n)), 0.05));
+            bows.push(add(Ellipsoid(p + side * (0.75 * s) + UP * 0.15, v(0.62, cfg.fdm_min(0.34, 0.5), cfg.fdm_min(0.42, 0.5)), basis(UP, n)), 0.05));
             bows.push(add(Cone(p, p + side * (0.4 * s) - UP * 1.2, cfg.pick(0.27, 0.42), cfg.pick(0.27, 0.42)), 0.05));
         }
     }

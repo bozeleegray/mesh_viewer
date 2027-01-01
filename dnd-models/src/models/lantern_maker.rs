@@ -68,7 +68,7 @@ fn hand(cfg: &Cfg, c: V3, fwd: V3, palm: V3, thumb: V3, s: f64, pointing: bool) 
     let q = |x: f64, y: f64, z: f64| c + (side * x + n * y + f * z) * s;
     let m = basis(f, n);
     let r = cfg.pick(0.3, 0.46) * s;
-    let mut o = vec![add(Ellipsoid(c, v(0.86, 0.42, 0.92) * s, m), 0.2 * s)];
+    let mut o = vec![add(Ellipsoid(c, v(0.86, cfg.fdm_min(0.42 * s, 0.5) / s, 0.92) * s, m), 0.2 * s)];
     let row = cfg.choose(vec![0.6, 0.2, -0.2, -0.58], vec![0.5, -0.06, -0.6]);
     for (i, x) in row.into_iter().enumerate() {
         let long = 1.0 - 0.1 * (i as f64 - 1.0).abs();
@@ -405,7 +405,7 @@ fn stack(cfg: &Cfg) -> Vec<Op> {
         o.push(add(Cuboid(c(0.35 + half * (2.0 * k + 1.0)) + shift, v(2.0, 1.6, half * 0.9), 0.08, rot(0.0, 0.0, *a)), 0.0));
     }
     // corner of the top sheet, curling up
-    o.push(add(Ellipsoid(c(3.35) + rot(0.0, 0.0, 20.0) * v(1.6, 1.25, 0.0), v(0.55, 0.5, 0.36), rot(12.0, -20.0, 20.0)), 0.12));
+    o.push(add(Ellipsoid(c(3.35) + rot(0.0, 0.0, 20.0) * v(1.6, 1.25, 0.0), v(0.55, 0.5, cfg.fdm_min(0.36, 0.5)), rot(12.0, -20.0, 20.0)), 0.12));
     let l = Local(c(3.3), rot(0.0, 0.0, 10.0), 1.0);
     o.extend([
         add(l.ell_r([0.0, 0.3, 0.95], [1.1, 1.3, 0.85], rot(-30.0, 0.0, 0.0)), 0.1),

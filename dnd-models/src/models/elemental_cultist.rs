@@ -231,7 +231,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ops.push(add(curve(&p, &[0.7, 0.62, 0.55, cfg.pick(0.36, 0.5)]), 0.2));
     }
     ops.push(add(curve(&[at(6.4, 5.6, 0.2), at(6.7, 5.7, 3.4), at(6.9, 5.6, 6.4)], &[0.95, 0.85, 0.6]), 0.4));
-    ops.push(add(Ellipsoid(at(9.0, 5.4, 8.4), v(0.9, 0.5, 0.35), rot(20.0, 30.0, 50.0)), 0.1));
+    ops.push(add(Ellipsoid(at(9.0, 5.4, 8.4), v(0.9, 0.5, cfg.fdm_min(0.35, 0.5)), rot(20.0, 30.0, 50.0)), 0.1));
     // the new owner of the pond
     ops.extend(frog(cfg, &Local(at(2.9, -8.6, 0.5), rot(0.0, 0.0, 14.0), 1.0)));
     figure(sculpt::finish(cfg, DIAM, 0.1, 0.0, &ops)?, &[("top", j.crown[2] - H)])

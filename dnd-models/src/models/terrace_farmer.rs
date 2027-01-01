@@ -92,7 +92,7 @@ fn terraces(cfg: &Cfg) -> Vec<Op> {
 fn plant(cfg: &Cfg, p: V3, h: f64, seed: u64) -> Vec<Op> {
     let mut rng = Rng::new(seed);
     let r = cfg.pick(0.29, 0.48);
-    let thick = cfg.pick(0.27, 0.42);
+    let thick = cfg.pick(0.27, 0.5);
     let n = cfg.choose(6, 4);
     let mut o = vec![add(Ellipsoid(p, v(1.1, 1.1, 0.6), M3::ID), 0.3)];
     for a in round(n, rng.uniform(0.0, 1.0)) {
@@ -110,7 +110,7 @@ fn plant(cfg: &Cfg, p: V3, h: f64, seed: u64) -> Vec<Op> {
     // the flower
     let top = p + UP * (h * 1.15);
     o.push(add(Cone(p, top, r, r), 0.1));
-    o.push(add(Ellipsoid(top, v(0.55, 0.55, 0.36), M3::ID), 0.05));
+    o.push(add(Ellipsoid(top, v(0.55, 0.55, cfg.fdm_min(0.36, 0.5)), M3::ID), 0.05));
     o
 }
 

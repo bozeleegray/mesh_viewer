@@ -257,10 +257,11 @@ fn bedding(x: f64, y: f64, z: f64) -> Manifold {
 
 /// Low table with four cushions round it, a teapot and two cups.
 fn low_table(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
-    let mut parts = vec![bx(x - 3.0, x + 3.0, y - 2.0, y + 2.0, z + 2.4, z + 3.2)];
+    let lr = cfg.fdm_min(0.4, 0.5);
+    let mut parts = vec![bx(x - 3.0, x + 3.0, y - 2.0, y + 2.0, z + 3.2 - cfg.fdm_min(0.8, 1.0), z + 3.2)];
     for dx in [-2.5, 2.5] {
         for dy in [-1.5, 1.5] {
-            parts.push(bx(x + dx - 0.4, x + dx + 0.4, y + dy - 0.4, y + dy + 0.4, z - 0.1, z + 2.5));
+            parts.push(bx(x + dx - lr, x + dx + lr, y + dy - lr, y + dy + lr, z - 0.1, z + 2.5));
         }
     }
     for [cx, cy] in [[x - 4.8, y], [x + 4.8, y], [x, y + 3.8]] {

@@ -7,8 +7,22 @@ use crate::geom::{v, M3, UP, V3};
 use crate::kits::pose::{Pose, Sides};
 use crate::kits::{bandit, pose};
 use crate::mesh::largest;
-use crate::sdf::{add, Cone, Cuboid, Ellipsoid, Field, Ring, Sphere, Tube};
+use crate::sdf::{add, smax, Cone, Cuboid, Ellipsoid, Field, Func, Prim, Ring, Sphere, Tube};
 use crate::{figure, Built, Cfg, Result};
+
+/// How far the apron stands out over the skirt, and half its width.
+const APRON: [f64; 2] = [0.45, 1.9];
+
+/// Apron that lies on the front of the skirt (#2846), `long` mm down from the waist.
+fn apron(skirt: Cone, waist: V3, long: f64) -> impl Prim {
+    let [thick, half] = APRON;
+    let sheet = move |p: V3| {
+        let q = p - waist;
+        let edge = (q[0].abs() - half).max(q[2]).max(-long - q[2]).max(q[1]);
+        smax(skirt.at(p) - thick, edge, 0.15)
+    };
+    Func(sheet, waist + v(-half, -6.0, -long), waist + v(half, 0.0, 0.0))
+}
 
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let seed = 1847;
@@ -35,7 +49,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ..Pose::default()
     };
     let jt = pose.solve();
-    let (s, rp) = (jt.s, jt.rp);
+    let s = jt.s;
     let (mut ops, mut det) = (Vec::new(), Vec::new());
     ops.extend(pose::torso(&jt, -0.2, 0.9));
     for sx in [-1.0, 1.0] {
@@ -70,9 +84,10 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     f.add(Sphere(p(v(0.0, 3.4, -1.6)), 1.5 * jt.hs), 0.25);
     // wool skirt to the calves, flaring a little at the hem
     let pel = jt.pelvis;
-    f.add(Cone(pel + v(0.0, 0.2, -0.6), v(0.0, 1.0, g + 6.0), 2.8 * s, 3.6), 0.4);
+    let skirt = Cone(pel + v(0.0, 0.2, -0.6), v(0.0, 1.0, g + 6.0), 2.8 * s, 3.6);
+    f.add(skirt, 0.4);
     // leather apron over the front of the skirt, tied at the waist
-    f.add(Cuboid(pel + rp * v(0.0, -2.9, -3.2) * s, v(1.9, 0.18, 3.2), 0.1, rp), 0.1);
+    f.add(apron(skirt, pel, 6.4 * s), 0.1);
     f.floor(h0 - 0.6);
     f.within(r_top - 0.25);
     let head_top = jt.crown[2] - h0;
@@ -97,4 +112,24 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ground.within(r_top - 0.3);
     let trestle = ground.to_solid()?;
     figure(on_base(cfg, diam, Style::Earth, seed, &[trestle, m_fig])?, &[("head_top", head_top)])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// From the waist to its lower edge and from side to side, the apron covers the skirt, which flares toward the hem.
+    #[test]
+    fn apron_lies_on_the_skirt() {
+        let waist = v(0.0, 1.2, 13.0);
+        let skirt = Cone(waist + v(0.0, 0.2, -0.6), v(0.0, 1.0, 5.85), 2.74, 3.6);
+        let apron = apron(skirt, waist, 6.3);
+        for z in [6.9, 8.0, 9.6, 11.2, 12.7] {
+            for x in [-1.7, 0.0, 1.7] {
+                // the front of the skirt: from before her toward her
+                let y = (0..8000).map(|i| -6.0 + 0.001 * i as f64).find(|y| skirt.at(v(x, *y, z)) < 0.0).expect("the skirt is there");
+                assert!(apron.at(v(x, y - 0.3, z)) < 0.0 && apron.at(v(x, y + 0.3, z)) < 0.0, "{x} {z}: front of the skirt at {y:.2}");
+            }
+        }
+    }
 }

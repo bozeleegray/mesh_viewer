@@ -81,7 +81,7 @@ fn throne(cfg: &Cfg) -> Vec<Op> {
         add(Cuboid(b(0.0, 3.6, 0.55), v(5.2, 4.4, 0.75), 0.15, M3::ID), 0.05),
         add(Cuboid(b(0.0, 3.6, 0.5 * SEAT), v(4.3, 3.5, 0.5 * SEAT), 0.15, M3::ID), 0.05),
         // edge of the seat and the cushion
-        add(Cuboid(b(0.0, 3.5, SEAT - 0.35), v(4.65, 3.8, 0.4), 0.2, M3::ID), 0.06),
+        add(Cuboid(b(0.0, 3.5, SEAT - 0.35), v(4.65, 3.8, cfg.fdm_min(0.4, 0.5)), 0.2, M3::ID), 0.06),
         add(Cuboid(b(0.0, 3.3, SEAT + 0.25), v(3.9, 3.1, 0.5), 0.42, M3::ID), 0.06),
         // back
         add(Cuboid(b(0.0, 6.7, 9.6), v(4.0, 0.55, 5.2), 0.15, M3::ID), 0.05),

@@ -150,7 +150,7 @@ fn rooms(cfg: &Cfg) -> Manifold {
         parts.push(chair(cfg, xd + dx, 26.0, ZG, -1.0));
     }
     parts.push(bx(xd - 5.0, xd + 5.0, YI1 - 3.0, YI1 + 0.01, ZG - 0.01, ZG + 7.0));
-    parts.push(bx(xd - 5.4, xd + 5.4, YI1 - 3.4, YI1 + 0.01, ZG + 7.0, ZG + 7.8));
+    parts.push(bx(xd - 5.4, xd + 5.4, YI1 - 3.4, YI1 + 0.01, ZG + 7.0, ZG + 7.0 + cfg.fdm_min(0.8, 1.0)));
     parts.push(hearth(cfg, 0.0, 0.0, ZG, 1.0).rotate(0.0, 0.0, 90.0).translate(XI0, 18.0, 0.0));
     // drawing room (right): settee, low table, fireplace, bookshelves
     let xr = (XI1 + XP) / 2.0;
@@ -230,11 +230,13 @@ fn garden_wall(cfg: &Cfg) -> Manifold {
         parts.extend([diff(&w, &cuts), coping(x0, x1, y0, y1, GW_H)]);
     }
     // gate piers, ball finials and a wrought-iron arch
+    // the caps stand out over the piers
+    let ct = cfg.fdm_min(0.6, 1.0);
     for s in [-1.0, 1.0] {
         let px = s * (gx + 1.8);
         parts.push(bx(px - 1.8, px + 1.8, GW_Y0 - 0.6, GW_Y0 + t + 0.6, ZG - 0.4, GW_H + 4.0));
         parts.push(hull(&[
-            bx(px - 2.2, px + 2.2, GW_Y0 - 1.0, GW_Y0 + t + 1.0, GW_H + 4.0, GW_H + 4.6),
+            bx(px - 2.2, px + 2.2, GW_Y0 - 1.0, GW_Y0 + t + 1.0, GW_H + 4.6 - ct, GW_H + 4.6),
             bx(px - 1.0, px + 1.0, GW_Y0 + 0.1, GW_Y0 + t - 0.1, GW_H + 5.4, GW_H + 5.41),
         ]));
         parts.push(sphere(1.4, cfg.seg(24)).translate(px, GW_Y0 + t / 2.0, GW_H + 6.6));
@@ -272,7 +274,7 @@ fn garden_wall(cfg: &Cfg) -> Manifold {
     .concat();
     for [x, y] in pier_pts.iter().copied() {
         parts.push(bx(x - 1.4, x + 1.4, y - 1.4, y + 1.4, ZG - 0.4, GW_H + 1.6));
-        parts.push(bx(x - 1.8, x + 1.8, y - 1.8, y + 1.8, GW_H + 1.6, GW_H + 2.2));
+        parts.push(bx(x - 1.8, x + 1.8, y - 1.8, y + 1.8, GW_H + 2.2 - ct, GW_H + 2.2));
         parts.push(urn(x, y, GW_H + 2.2));
     }
     let gb = cfg.pick(0.5, 1.0);

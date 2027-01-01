@@ -398,11 +398,13 @@ fn outer_walls(cfg: &Cfg, za: f64, rng: &mut Rng) -> Manifold {
     let runs = vec![[-e, e, e - t, e], [-e, -e + t, -e, e], [e - t, e, -e, e], [-e, -gw2, -e, -e + t], [gw2, e, -e, -e + t]];
     let (mut parts, mut cuts) = (Vec::new(), Vec::new());
     let dep = cfg.pick(0.35, 0.45);
+    // thickness of the coping, which stands out 0.4 mm on both sides
+    let ch = cfg.fdm_min(0.8, 1.0);
     for [x0, x1, y0, y1] in runs.iter().copied() {
         parts.push(bx(x0, x1, y0, y1, za - 0.2, za + hw));
         if x1 - x0 >= y1 - y0 {
-            parts.push(&bx(x0, x1, y0 - 0.4, y1 + 0.4, za + hw, za + hw + 0.8) ^ &bx(-e, e, -e, e, 0.0, 50.0));
-            parts.push(cyl_x((y0 + y1) / 2.0, za + hw + 0.8, cfg.pick(0.8, 0.9), x0, x1, 16));
+            parts.push(&bx(x0, x1, y0 - 0.4, y1 + 0.4, za + hw, za + hw + ch) ^ &bx(-e, e, -e, e, 0.0, 50.0));
+            parts.push(cyl_x((y0 + y1) / 2.0, za + hw + ch, cfg.pick(0.8, 0.9), x0, x1, 16));
             for [yf, sgn] in [[y0, -1.0], [y1, 1.0]] {
                 if yf.abs() > e - 0.01 {
                     // outer face is the plate edge
@@ -418,8 +420,8 @@ fn outer_walls(cfg: &Cfg, za: f64, rng: &mut Rng) -> Manifold {
                 }
             }
         } else {
-            parts.push(&bx(x0 - 0.4, x1 + 0.4, y0, y1, za + hw, za + hw + 0.8) ^ &bx(-e, e, -e, e, 0.0, 50.0));
-            parts.push(cyl_y((x0 + x1) / 2.0, za + hw + 0.8, cfg.pick(0.8, 0.9), y0, y1, 16));
+            parts.push(&bx(x0 - 0.4, x1 + 0.4, y0, y1, za + hw, za + hw + ch) ^ &bx(-e, e, -e, e, 0.0, 50.0));
+            parts.push(cyl_y((x0 + x1) / 2.0, za + hw + ch, cfg.pick(0.8, 0.9), y0, y1, 16));
             for [xf, sgn] in [[x0, -1.0], [x1, 1.0]] {
                 if xf.abs() > e - 0.01 {
                     continue;

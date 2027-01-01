@@ -2,6 +2,7 @@
 pub mod flat;
 pub mod grid;
 pub mod layers;
+pub mod organic;
 pub mod palette;
 pub mod pdf;
 pub mod plans;

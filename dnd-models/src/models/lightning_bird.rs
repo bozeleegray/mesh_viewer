@@ -133,7 +133,7 @@ fn bird(cfg: &Cfg) -> Vec<Op> {
         let (s, c) = (6.283 * i as f64 / n as f64).sin_cos();
         o.push(add(Sphere(ring + a * (2.4 * c) + b * (2.4 * s), cfg.pick(0.44, 0.6)), 0.05));
     }
-    o.push(add(Cuboid(ring - b * 2.7 - axis * 0.9, v(0.6, 0.36, 0.8), 0.15, M3([a, b, axis])), 0.08));
+    o.push(add(Cuboid(ring - b * 2.7 - axis * 0.9, v(0.6, cfg.fdm_min(0.36, 0.5), 0.8), 0.15, M3([a, b, axis])), 0.08));
     o
 }
 

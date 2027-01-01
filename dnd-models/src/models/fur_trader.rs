@@ -164,7 +164,7 @@ fn wares(cfg: &Cfg) -> Vec<Op> {
     }
     let e = line[24];
     o.push(add(Cone(e - UP * 0.8, e + UP * 1.3, 0.42, 0.52), 0.06));
-    o.push(add(Ellipsoid(e + UP * 1.4, v(0.72, 0.72, 0.36), M3::ID), 0.05));
+    o.push(add(Ellipsoid(e + UP * 1.4, v(0.72, 0.72, cfg.fdm_min(0.36, 0.5)), M3::ID), 0.05));
     o
 }
 

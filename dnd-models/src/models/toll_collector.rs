@@ -349,7 +349,7 @@ fn barrier(cfg: &Cfg) -> Vec<Op> {
     // post with a slot, a pin and a sloping cap
     let c = at(POST, POLE_Y, 0.0);
     o.push(add(Cuboid(c + UP * 5.6, v(0.85, 0.85, 5.9), 0.12, M3::ID), 0.1));
-    o.push(add(Cuboid(c + UP * 11.6, v(1.1, 1.1, 0.35), 0.12, M3::ID), 0.06));
+    o.push(add(Cuboid(c + UP * 11.6, v(1.1, 1.1, cfg.fdm_min(0.35, 0.5)), 0.12, M3::ID), 0.06));
     o.push(add(Cone(c + UP * 11.7, c + UP * 12.5, 0.8, 0.45), 0.1));
     o.push(add(Cuboid(c + UP * 0.6, v(1.15, 1.15, 0.6), 0.15, M3::ID), 0.1));
     let pin = cfg.pick(0.36, 0.5);
