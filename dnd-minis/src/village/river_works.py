@@ -5,7 +5,8 @@
   river_crane  Treadwheel Crane (#1536, 2x2): wharf on a log crib with a walking wheel that takes a 25 mm base, and a
                jib that turns as a separate piece, with a pig in its cargo net.
   river_fish_weir  Fish Weir (#1537, 2x2): woven fences in a V across the side channel with a trap basket at the point, a
-               plank walk out to it, a drying hut of wattle whose thatched roof lifts off, and a heron with a fish too wide for it.
+               plank walk out to it, a drying hut of wattle whose thatched roof lifts off, and a heron with a fish too wide for it; a bear sits
+               in front of the trap and gets the fish, the fisherman looks into an empty basket (#2841).
 
 The geometry is in dnd-models/src/models/. Builders return {piece_name: Manifold} in assembled position and are
 registered in buildings.BUILDINGS."""
