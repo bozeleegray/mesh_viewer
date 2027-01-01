@@ -20,23 +20,17 @@ import math
 
 import numpy as np
 
-from scipy.interpolate import PchipInterpolator
-from scipy.spatial import cKDTree
 from detailed.canine import _n
 from detailed.gray_ooze import _curve
 from detailed.undead import RoundCone
 from detailkit import config, rustmodel
-from detailkit.sdf import FAR, Cone, Ellipsoid, Func, Prim, rot_matrix, smax
+from detailkit.sdf import FAR, Cone, Ellipsoid, Prim
 
 META = {"name": "Rusalka", "diam": 25.0, "size": "M", "height": 22.0, "color": (150, 166, 160)}
 TAGS = {"category": "monster", "race": "rusalka", "creature_type": "undead", "role": "lure",
         "weapons": ["drowning grasp"], "gear": ["shift", "flower wreath", "comb"], "armor": "none",
         "features": ["long hair", "pale", "wet", "rising from water"], "pose": "rising from a pool, beckoning, combing her hair"}
 INFO = {}
-
-
-def _pc(*kv):
-    return PchipInterpolator(*zip(*kv))
 
 
 class Lock(Prim):
@@ -67,84 +61,6 @@ class Lock(Prim):
 
 def _limb(pts, rs, n=6):
     return Lock(pts, rs, n)
-
-
-def _sleeve(pts, drop, seed):
-    """Wide wet sleeve hanging from the line pts (shoulder side first) by drop[i] below it; open at the wrist end."""
-    P = np.asarray(pts, float)
-    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[:, :2], axis=0), axis=1))]
-    ss = np.linspace(0, 1, 700)
-    Q = PchipInterpolator(L / L[-1], P)(ss)
-    D = PchipInterpolator(L / L[-1], drop)(ss)
-    tree = cKDTree(Q[:, :2])
-    T = np.gradient(Q[:, :2], axis=0)
-    T /= np.linalg.norm(T, axis=1, keepdims=True)
-    fd = config.FDM
-
-    def fn(X, Y, Z):
-        XX, YY = np.broadcast_arrays(X[:, :, :1], Y[:, :, :1])
-        _, i = tree.query(np.stack([XX.ravel(), YY.ravel()], 1))
-        q, t = Q[i], T[i]
-        dx, dy = XX.ravel() - q[:, 0], YY.ravel() - q[:, 1]
-        sh = XX.shape
-        side = (-dx * t[:, 1] + dy * t[:, 0]).reshape(sh)
-        end = np.abs(dx * t[:, 0] + dy * t[:, 1]).reshape(sh)
-        s, top, dr = ss[i].reshape(sh), q[:, 2].reshape(sh), D[i].reshape(sh)
-        v = np.clip((top - Z) / dr, 0, 1.2)
-        wave = 0.42 * np.clip(v, 0, 1) * np.sin(9 * s + 1.6 * v + seed)
-        half = 0.62 + 0.42 * np.sin(np.pi * np.clip(v, 0, 1) ** 0.8) * (0.35 + 0.65 * s)
-        half = half + (0.05 if fd else 0.13) * np.cos(26 * s + 3 * v + seed) * np.clip(3 * v, 0, 1)
-        low = top - dr - 0.22 * np.sin(17 * s + seed)
-        hz = np.abs(side - wave) - half
-        d = np.sqrt(np.maximum(hz + 0.5, 0) ** 2 + end ** 2) + np.minimum(hz + 0.5, 0) - 0.5
-        return smax(smax(d * 0.75, Z - top, 0.5), low - Z, 0.5)
-    lo, hi = P.min(0) - 1.9, P.max(0) + 1.9
-    return Func(fn, (lo[0], lo[1], P[:, 2].min() - max(drop) - 0.4), (hi[0], hi[1], hi[2]))
-
-
-def _hair_cap(L):
-    def loc(X, Y, Z):
-        X, Y, Z = X - L.c[0], Y - L.c[1], Z - L.c[2]
-        return [L.R[0, i] * X + L.R[1, i] * Y + L.R[2, i] * Z for i in range(3)]
-
-    def fn(X, Y, Z):
-        x, y, z = loc(X, Y, Z)
-        px, py, pz = x / 1.92, (y - 0.42) / 2.1, (z - 0.42) / 1.95
-        n = np.sqrt(px * px + py * py + pz * pz) + 1e-6
-        d = (n - 1) * 1.95
-        th = np.arctan2(py + 0.15 * np.abs(px), pz + 0.75)  # strands leave the parting and run down and back
-        d = d - config.fdm_pick(0.10, 0.08) * np.sin(config.fdm_pick(24, 15) * th + 1.2 * np.abs(px)) * np.clip(np.abs(px) * 4, 0, 1)
-        part = config.fdm_pick(0.17, 0.2) * np.exp(-(x / 0.16) ** 2) * np.clip((z - 0.4) * 2, 0, 1)
-        d = d + part
-        # the face: hair opens from the parting in two swags down to the cheeks
-        open_ = 1.62 - 0.82 * np.abs(x) ** 1.25
-        face = smax(z - open_, (y + 0.62 + 0.25 * np.clip(-z, 0, 2)), 0.25)
-        return smax(d * 0.8, -face * 0.7, 0.2)
-    e = 2.6
-    return Func(fn, L.c - e, L.c + e)
-
-
-def _head_ops(L):
-    pick = config.fdm_pick
-    ops = [("add", L.ell((0, 0.3, 0.45), (1.5, 1.8, 1.6)), 0.0),
-           ("add", L.ell((0, -0.45, -0.55), (1.2, 1.2, 1.5)), 0.4),
-           ("add", L.sphere((0, -1.12, -1.78), 0.42), 0.5)]
-    for s in (-1, 1):
-        ops += [("add", L.ell((s * 0.78, -1.1, -0.45), (0.4, 0.38, 0.3)), 0.3),  # cheekbone
-                ("sub", L.ell((s * 0.88, -1.28, -1.15), (0.3, 0.3, 0.42)), 0.4),  # sunken cheek
-                ("sub", L.ell((s * 0.56, -1.72, 0.05), (0.44, 0.42, 0.33)), 0.14)]
-    ops += [("add", L.cone((0, -1.5, 0.25), (0, -1.86, -0.52), 0.17, 0.23), 0.14),
-            ("add", L.ell((0, -1.7, -0.62), (0.34, 0.24, 0.15)), 0.1)]
-    for s in (-1, 1):
-        ops += [("add", L.sphere((s * 0.56, -1.22, 0.03), 0.34), 0.0),
-                ("add", L.ell((s * 0.57, -1.4, 0.3), (0.42, 0.24, 0.15), rot_matrix(0, s * 8, 0)), 0.06),  # upper lid
-                ("add", L.ell((s * 0.57, -1.32, -0.27), (0.36, 0.2, 0.14)), 0.1),
-                ("sub", L.sphere((s * 0.54, -1.66, 0.02), pick(0.15, 0.17)), 0.02),  # pupil
-                ("add", L.ell((s * 0.6, -1.5, 0.6), (0.46, 0.2, 0.16), rot_matrix(0, -s * 12, 0)), 0.12)]  # brow, raised at the inner end
-    ops += [("add", L.ell((0, -1.5, -1.03), (0.42, 0.2, 0.12)), 0.08),
-            ("add", L.ell((0, -1.46, -1.36), (0.36, 0.22, 0.14)), 0.08),
-            ("sub", L.ell((0, -1.72, -1.19), (0.34, 0.3, pick(0.075, 0.09))), 0.04)]
-    return ops
 
 
 def _hand(wr, d, palm, curls, spread=0.12, s=1.0, thumb=1):
@@ -180,7 +96,6 @@ def build():
 def measure_height(m):
     """Top of the wreath above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/rusalka.py",

@@ -4,34 +4,11 @@ The pole-and-thatch register of the set, built on the kit's palm_thatch, pole_da
 stilt kit (piles with locating pins, plank platforms with sockets). Roofs locate on a wall-top kerb and keep
 narrowing at 45 degrees above it, so they print upright without supports. Units mm, Z up, front = -Y."""
 from detailkit import rustmodel
-from detailkit.config import fdm_pick
 from village.jungle_kit import hull, rring
-from village.stilts import lashing
-from village.vkit import U, cyl, cyl_x
 
 
 def _slab(cx, cy, ax, ay, d, z0, z1):
     return hull(rring(cx, cy, ax, ay, d, z0) + rring(cx, cy, ax, ay, d, z1))
-
-
-def _door_cut(x, y, w, h, y0, y1):
-    """Door through a front wall (wall between y0 and y1): upright jambs and a 45-degree peaked head, apex at h."""
-    a = w / 2
-    zj = h - a
-    return hull([(x + s * q, yy, z) for s in (-1, 1) for yy in (y0, y1) for q, z in ((a, -1.0), (a, zj), (0.01, h))])
-
-
-def _door_frame(x, y_face, w, h, z0, p=0.9):
-    """Pole door frame on a wall face at y_face (outward -Y): two jamb poles and a lintel pole over the peak's foot,
-    lashed at the joints."""
-    r = fdm_pick(0.85, 0.95)
-    a = w / 2 + r
-    zl = z0 + h - w / 2
-    yf = y_face - p + r
-    m = [cyl(x + s * a, yf, z0 - 0.2, r, h - w / 2 + 1.8, 14) for s in (-1, 1)]
-    m.append(cyl_x(yf, zl + 0.2, r, x - a - 1.6, x + a + 1.6, 14))
-    m += [lashing(x + s * a, yf, zl - 1.6, r, 1) for s in (-1, 1)]
-    return U(m)
 
 
 def pole_house():
@@ -61,13 +38,11 @@ def canopy_shelter():
 
 canopy_shelter.open_view = (("roof",), ("roof", "deck"))
 
-
 JUNGLE_HOMES = {
     "jungle_thatch_house": ("Thatched Pole House", (2, 2), pole_house),
     "jungle_long_house": ("Clan Longhouse", (3, 2), longhouse),
     "jungle_tree_shelter": ("Canopy Shelter", (1, 1), canopy_shelter),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/jungle_homes.py",

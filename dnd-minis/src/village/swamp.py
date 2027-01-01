@@ -10,7 +10,7 @@ from manifold3d import Manifold
 from detailkit import rustmodel
 from detailkit import config
 from detailkit.config import fdm_min, fdm_pick
-from village.vkit import T, D, U, box, cyl, cyl_x, on_face, prism, rod
+from village.vkit import D, U, box, cyl, cyl_x, rod
 from village.vkit_terrain import WATER, water_plate
 
 
@@ -62,28 +62,6 @@ def punt(x, y, z, L=18.0, W=7.0, rot=0.0):
 
 
 # ------------------------------------------------------------------ wattle walls
-def wattle_texture(L, z0, z1, rng, stake=5.0):
-    """Woven-reed (wattle) panel texture in face-local coordinates (x along the face, y < 0
-    outward, z up): vertical stakes with horizontal withies passing alternately in front of and
-    behind them, rows offset by one stake."""
-    r = fdm_pick(0.6, 0.7)
-    pitch = 2 * r - 0.08
-    rs = 0.55 if not config.FDM else 0.65
-    xs = np.arange(-L / 2, L / 2 + 1e-6, stake)
-    xs = np.append(xs, L / 2) if xs[-1] < L / 2 - 1.0 else xs
-    parts = [cyl(x, -0.2, z0, rs, z1 - z0, config.seg(12)) for x in xs[1:-1]]
-    for k, zc in enumerate(np.arange(z0 + r, z1 - r + 1e-6, pitch)):
-        jit = rng.uniform(-0.05, 0.05)
-        for j, (xa, xb) in enumerate(zip(xs[:-1], xs[1:])):
-            yc = -0.35 if (j + k) % 2 == 0 else -0.05
-            parts.append(cyl_x(yc + jit, zc, r, xa - 0.3, xb + 0.3, config.seg(12)))
-    return U(parts) ^ box(-L / 2, L / 2, -3, 1, z0, z1)
-
-
-def _log_x(x0, x1, y, z, r):
-    return cyl_x(y, z, r, x0, x1, config.seg(20))
-
-
 def stilt_hut():
     """Stilt Hut: a wattle-walled hut on a plank platform carried by six log piles standing in a
     water base. Piles are cross-braced and lashed; the platform (with the hut walls) is a separate
@@ -98,52 +76,6 @@ def stilt_hut():
 
 
 # ------------------------------------------------------------------ shared helpers (#295, #301, #302)
-def _window(face, u, z0, ww, wh, w, d):
-    """Barred window on a wall face: (cut, dressing) with log sill and lintel and a cross of bars."""
-    cut = on_face(box(u - ww / 2, u + ww / 2, -3, T + 3, z0, z0 + wh), face, w, d)
-    dress = [_log_x(u - ww / 2 - 2.0, u + ww / 2 + 2.0, -0.6, z0 - 0.9, 0.9),
-             _log_x(u - ww / 2 - 2.0, u + ww / 2 + 2.0, -0.6, z0 + wh + 0.9, 0.9),
-             rod((u, T / 2, z0 - 0.5), (u, T / 2, z0 + wh + 0.5), config.r_haft(0.5)),
-             rod((u - ww / 2 - 0.5, T / 2, z0 + wh / 2), (u + ww / 2 + 0.5, T / 2, z0 + wh / 2), config.r_haft(0.5))]
-    return cut, on_face(U(dress), face, w, d)
-
-
-def _doorway(u, dw, dh, w, d, mat=True, post_r=1.1):
-    """Front doorway: (cut, dressing) with log posts and lintel and (mat=True) a rolled reed mat."""
-    cut = on_face(box(u - dw / 2, u + dw / 2, -3, T + 3, -0.5, dh), "front", w, d)
-    dress = [cyl(u + s * (dw / 2 + post_r - 0.1), -0.5, 0, post_r, dh + 2.5, config.seg(20)) for s in (-1, 1)]
-    dress.append(_log_x(u - dw / 2 - 2.5, u + dw / 2 + 2.5, -0.6, dh + 1.2, 1.2))
-    if mat:
-        m = cyl_x(-1.7, dh + 3.0, 1.4, u - dw / 2 - 0.5, u + dw / 2 + 0.5, config.seg(24))
-        ties = [box(x - 0.5, x + 0.5, -3.3, -0.1, dh + 1.0, dh + 5.2) for x in (u - dw / 4, u + dw / 4)]
-        dress += [m] + ties
-    return cut, on_face(U(dress), "front", w, d)
-
-
-def _wattle_house(w, d, hw, rng, door, windows, tex_top=None, post_r=1.9, mat=True):
-    """Wattle-walled house in a log frame, floor at z = 0: wall frame of thickness T, woven-reed
-    texture on all four faces, corner posts, a front doorway door = (u, width, height) and barred
-    windows [(face, u, z0, width, height), ...]."""
-    tex_top = hw - 2.0 if tex_top is None else tex_top
-    frame = box(-w / 2, w / 2, -d / 2, d / 2, 0, hw) - box(-w / 2 + T, w / 2 - T, -d / 2 + T, d / 2 - T, -1, hw + 1)
-    cuts, adds = [], []
-    if door is not None:
-        c, a = _doorway(*door, w, d, mat=mat)
-        cuts.append(c)
-        adds.append(a)
-    for wnd in windows:
-        c, a = _window(*wnd, w, d)
-        cuts.append(c)
-        adds.append(a)
-    for face in ("front", "right", "back", "left"):
-        L = w if face in ("front", "back") else d
-        adds.append(on_face(wattle_texture(L - 0.2, 0.0, tex_top, rng), face, w, d))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            adds.append(cyl(sx * (w / 2 - 0.6), sy * (d / 2 - 0.6), 0, post_r, tex_top, config.seg(24)))
-    return D(U([frame] + adds), cuts)
-
-
 def _hearth(x, y, r, n, pot=True):
     """Clay hearth of radius r with a ring of n stones, crossed firewood and (pot=True) a clay pot."""
     parts = [cyl(x, y, -0.1, r, 0.7, config.seg(40))]
@@ -200,33 +132,6 @@ def _ridge_bands(r_top, xs, r=3.4):
     return U([cyl_x(0, r_top - 0.2, r + 0.45, x - bh / 2, x + bh / 2, config.seg(32)) for x in xs])
 
 
-def _ridge_vent(L, r_top, w_cap=11.0, h=3.0, pitch=50.0):
-    """Raised smoke vent on a gable ridge (ridge along X, centred, roof slopes at `pitch` degrees):
-    returns (cut, add). The cut opens the whole thatch ridge roll (radius 3.4) for length L. A plank
-    curb 1.4 mm thick frames the opening and covers the cut ends of the thatch rows (a bare cut leaves
-    slivers of the row lips); four posts on the curb corners carry a small plank gable cap."""
-    oy = 3.7                     # half-width of the opening
-    cw = 1.4                     # curb wall
-    cut = box(-L / 2, L / 2, -oy, oy, r_top - 7.0, r_top + 6.0)
-    z_in = r_top - (oy + cw) * math.tan(math.radians(pitch)) - 0.6   # curb foot, inside the slab
-    curb = box(-L / 2 - cw, L / 2 + cw, -oy - cw, oy + cw, z_in, r_top + 0.6) - \
-        box(-L / 2, L / 2, -oy, oy, z_in - 1, r_top + 2)
-    zc = r_top + h
-    et = fdm_pick(0.9, 1.4)      # cap edge thickness
-    pr = config.r_haft(0.6)
-    posts = [cyl(sx * (L / 2 + cw / 2), sy * (oy + cw / 2), r_top, pr, zc - r_top + 0.5, config.seg(16))
-             for sx in (-1, 1) for sy in (-1, 1)]
-    cap = prism([(-w_cap / 2, zc), (w_cap / 2, zc), (w_cap / 2, zc + et), (0, zc + et + w_cap / 2 * 0.9),
-                 (-w_cap / 2, zc + et)], -L / 2 - 1.8, L / 2 + 1.8)
-    planks = [box(x - 0.15, x + 0.15, -w_cap, w_cap, zc + 1.0, zc + 6) for x in np.arange(-L / 2 - 1.2, L / 2 + 1.3, 2.0)]
-    if not config.FDM:
-        cap = D(cap, [p ^ prism([(-w_cap / 2 - 1, zc + et + 0.3 - 1.0), (w_cap / 2 + 1, zc + et + 0.3 - 1.0),
-                                  (0, zc + et + w_cap / 2 * 0.9 + 1.0)], -L, L)
-                      - prism([(-w_cap / 2 - 1, zc + et - 0.3), (w_cap / 2 + 1, zc + et - 0.3),
-                               (0, zc + et - 0.3 + (w_cap / 2 + 1) * 0.9)], -L, L) for p in planks])
-    return cut, U([curb] + posts + [cap])
-
-
 def stilt_longhouse():
     """Stilt Longhouse (3x2): a large communal wattle house on twelve braced log piles. The plank
     platform (separate print) carries the house at the back and a wide open veranda at the front with
@@ -269,7 +174,6 @@ SWAMP = {
     "swamp_storehouse": ("Stilt Storehouse", (1, 1), stilt_storehouse),
     "swamp_smokehouse": ("Swamp Smokehouse", (1, 1), swamp_smokehouse),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp.py",

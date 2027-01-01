@@ -16,6 +16,7 @@ from detailkit.config import fdm_pick
 from village.vkit import U, box, cyl, rod
 from village.stilts import lashing
 
+
 def dock_punt(x, y, z, L=24.0, W=8.0, rot=0.0):
     """Flat-bottomed punt like swamp.punt but with a wall that holds the print minimum in FDM too: raked
     ends, two thwarts, two ribs and a punting pole lying inside along the hull (forked foot at the bow,
@@ -63,15 +64,6 @@ def _bollard(x, y, z, r=1.4, h=4.2):
               lashing(x, y, z + h * 0.45, r, turns=2)])
 
 
-def _mooring_post(x, y, z_top, rng):
-    """Mooring post standing in the water from the plate to z_top: a log with a lashed collar, a domed
-    top and an iron ring stub on the water side."""
-    r = 1.5
-    post = cyl(x, y, 0.6, r * 1.06, z_top - 0.6, config.seg(24), r2=r)
-    cap = Manifold.sphere(r, config.seg(24)).scale((1, 1, 0.55)).translate((x, y, z_top))
-    return U([post, cap, lashing(x, y, z_top - 4.0, r, turns=2)])
-
-
 def punt_dock():
     """Punt Dock (3x1): a plank dock for flat-bottomed boats on twelve log piles along the back half of
     a water strip. The deck is three removable one-square modules at boardwalk height, each on the pins
@@ -90,7 +82,6 @@ def punt_dock():
 SWAMP_DOCK = {
     "swamp_punt_dock": ("Punt Dock", (3, 1), punt_dock),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/swamp_dock.py",

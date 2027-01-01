@@ -24,8 +24,6 @@ Engraved HP 138 (SRD 5.1 Treant).
 
 Conventions: millimetres, Z up, the treant faces -Y, x > 0 is its left side.
 """
-import numpy as np
-from scipy import ndimage
 
 from detailkit import rustmodel
 
@@ -37,16 +35,6 @@ TAGS = {"category": "monster", "race": "treant", "creature_type": "plant", "role
 INFO = {}
 
 
-def _fill_voids(f):
-    """Fill sealed pin-hole voids: any outside region of the field that does not reach the grid edge
-    (the deep bark-furrow displacement lifts a few interior samples above zero at primitive seams)."""
-    lab, _ = ndimage.label(f.d > 0)
-    edge = np.unique(np.concatenate([lab[0].ravel(), lab[-1].ravel(), lab[:, 0].ravel(), lab[:, -1].ravel(),
-                                     lab[:, :, 0].ravel(), lab[:, :, -1].ravel()]))
-    f.d[(lab > 0) & ~np.isin(lab, edge)] = -0.01
-    return f
-
-
 def build():
     return rustmodel.build("treant", INFO)  # dnd-models/src/models/treant.rs
 
@@ -54,7 +42,6 @@ def build():
 def measure_height(m):
     """Top of the crown above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/treant.py",

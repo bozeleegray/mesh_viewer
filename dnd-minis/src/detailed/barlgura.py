@@ -20,13 +20,8 @@ the trunk are shorter, and the tendons and pupils are left out.
 
 Conventions: millimetres, Z up, the front faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
-
-from detailed import loft
-from detailed.canine import _n
-from detailkit import config, rustmodel
+from detailkit import rustmodel
 
 META = {"name": "Barlgura", "diam": 50.0, "size": "L", "height": 33.0, "color": (186, 112, 74)}
 TAGS = {"category": "monster", "race": "barlgura", "creature_type": "fiend", "role": "brute",
@@ -34,47 +29,6 @@ TAGS = {"category": "monster", "race": "barlgura", "creature_type": "fiend", "ro
         "features": ["shaggy fur", "tusks", "six fingers", "long arms", "claws", "roaring", "fallen tree"],
         "pose": "one hand clamped on a fallen tree, the other arm flung up to strike"}
 INFO = {}
-UP = np.array([0, 0, 1.0])
-
-
-def lock(*a, **k):
-    """loft.lock with a tip thick enough for the resin limit."""
-    q = loft.lock(*a, **k)
-    q.r = np.maximum(q.r, config.fdm_pick(0.33, 0.47))
-    return q
-
-
-def _coat(f, snap, rng, a, b, rows, n, flow, L, w, rmax, skip=None, droop=0.5, lift=0.3):
-    """Locks over a limb or trunk along a-b. Each root is found by walking out from the axis on the snapshot field."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    ax = _n(b - a)
-    e1 = _n(np.cross(ax, [0.31, 0.9, 0.2]))
-    e2 = np.cross(ax, e1)
-    for i in range(rows):
-        for j in range(n):
-            t = (i + 0.5 + rng.uniform(-0.28, 0.28)) / rows
-            th = 2 * math.pi * (j + 0.5 * (i % 2) + rng.uniform(-0.2, 0.2)) / n
-            d = e1 * math.cos(th) + e2 * math.sin(th)
-            o = a + (b - a) * t
-            if skip is not None and skip(t, d):
-                continue
-            p = snap.surface_point(o, d, t_max=rmax)
-            if p is None:
-                continue
-            g = np.array([snap.sample([p + v * 0.35])[0] - snap.sample([p - v * 0.35])[0] for v in np.eye(3)])
-            nr = _n(g)
-            fl = np.asarray(flow, float)
-            if nr @ d < 0.35:  # the ray came out through another part of the body
-                continue
-            tg = _n(fl) - nr * float(_n(fl) @ nr)
-            if np.linalg.norm(tg) < 0.5:  # the coat would stand on end here: let it hang instead
-                tg = tg - (UP - nr * nr[2]) * 0.8
-            tg = _n(tg + 1e-6)
-            if snap.sample([p + nr * 1.0 + tg * 1.0])[0] < 0.2:  # no room: the root is in a fold
-                continue
-            ln = L * rng.uniform(0.8, 1.2)
-            bend = _n(tg - UP * droop - nr * 0.12 + rng.normal(0, 0.12, 3))
-            f.add(lock(p - nr * 0.3, tg + nr * lift, ln, w * rng.uniform(0.85, 1.15), np.cross(nr, tg), bend, t=0.4, wob=rng.uniform(-0.09, 0.09)), 0.08)
 
 
 def build():
@@ -84,7 +38,6 @@ def build():
 def measure_height(m):
     """Top of the crest of hair on the head above the base top; the raised hand is higher."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/barlgura.py",

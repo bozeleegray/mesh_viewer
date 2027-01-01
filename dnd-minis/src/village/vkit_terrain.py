@@ -20,7 +20,7 @@ import numpy as np
 from manifold3d import CrossSection, JoinType, Manifold
 
 from detailkit import config
-from detailkit.config import fdm_min, fdm_pick
+from detailkit.config import fdm_min
 from detailkit.sdf import Box, Displace, Ellipsoid, Noise3, field_from_ops, rot_matrix
 from village.vkit import G, D, U, bevel_plate, box, cyl
 
@@ -38,15 +38,6 @@ TOP = {"water": WATER, "snow": SNOW, "sand": SAND, "moss": MOSS, "gravel": GRAVE
 
 
 # ------------------------------------------------------------------ water
-def channel_outline(xc, width, y0, y1, bend=2.0, n=24):
-    """Plan outline of a winding channel running along Y from y0 to y1, centred on xc."""
-    ys = np.linspace(y0, y1, n)
-    mid = [xc + bend * math.sin(1.5 * math.pi * (y - y0) / (y1 - y0)) for y in ys]
-    half = [width / 2 * (1.0 + 0.12 * math.sin(2.6 * math.pi * (y - y0) / (y1 - y0) + 0.8)) for y in ys]
-    return [(m + h, float(y)) for m, h, y in zip(mid, half, ys)] + \
-        [(m - h, float(y)) for m, h, y in zip(mid[::-1], half[::-1], ys[::-1])]
-
-
 def _deep_water(deep, hx, hy, rng, rw, rh):
     """(cut, ripples) for deep-water outlines: a cut STEP deep whose side falls in three shelves (about 45
     degrees), and current lines on its floor."""
@@ -112,148 +103,6 @@ def water_plate(nx, ny, rng, piles=(), bank=None, deep=()):
         return U(parts)
     cut, lines = _deep_water(deep, hx, hy, rng.spawn(1)[0], rw, rh)
     return U([D(U(parts), [cut]), lines])
-
-
-# ------------------------------------------------------------------ snow
-def _plate_boulder(x, y, r, zg, rng):
-    """Low lumpy boulder bedded in the plate: a hull of jittered flattened spheres."""
-    pts = [Manifold.sphere(r * rng.uniform(0.55, 0.8), config.seg(20)).scale((1, 1, 0.6)).translate(
-        (x + o[0], y + o[1], zg + 0.2 + o[2] * 0.5)) for o in rng.normal(0, r * 0.3, (5, 3))]
-    return Manifold.batch_hull(pts) ^ box(x - 3 * r, x + 3 * r, y - 3 * r, y + 3 * r, zg - 0.5, 100)
-
-
-def snow_plate(hp, rng, keep_out, drifts=4, rocks=3, hy=None):
-    """Snow plate of half-size hp (z 0..SNOW; hy: half-size along Y if not square) with low drifts,
-    wind-carved sastrugi and snow-capped boulders, all kept off keep_out (a Manifold)."""
-    hx, hy = hp, hy or hp
-    parts = [bevel_plate(-hx, hx, -hy, hy, SNOW, 0.6)]
-    placed = 0
-    for _ in range(drifts):
-        a, b, c = rng.uniform(4, 7), rng.uniform(2.5, 4), rng.uniform(0.8, 1.4)
-        for _t in range(100):
-            x = rng.uniform(-hx + 0.8 + a, hx - 0.8 - a)
-            y = rng.uniform(-hy + 0.8 + a, hy - 0.8 - a)
-            m = Manifold.sphere(1, config.seg(32)).scale((a, b, c)).rotate((0, 0, rng.uniform(0, 180))).translate((x, y, SNOW - 0.2))
-            if (m ^ keep_out).is_empty():
-                parts.append(m)
-                break
-    wind = rng.uniform(0, 180)
-    w = fdm_min(0.8, 1.0)
-    sph = Manifold.sphere(1.0, config.seg(12))
-    n_s = int(rng.integers(6, 11))
-    for _ in range(n_s * 6):
-        if n_s <= 0:
-            break
-        L = rng.uniform(3, 6)
-        x, y = rng.uniform(-hx + 3, hx - 3), rng.uniform(-hy + 3, hy - 3)
-        ang = math.radians(wind + rng.uniform(-15, 15))
-        dx, dy = math.cos(ang) * (L / 2 - w / 2), math.sin(ang) * (L / 2 - w / 2)
-        e = sph.scale((w / 2, w / 2, fdm_pick(0.4, 0.9)))
-        r = Manifold.batch_hull([e.translate((x - dx, y - dy, SNOW - 0.1)), e.translate((x + dx, y + dy, SNOW - 0.1))])
-        if (r ^ keep_out).is_empty():
-            parts.append(r)
-            n_s -= 1
-    placed = 0
-    for _ in range(rocks * 60):
-        if placed >= rocks:
-            break
-        rr = rng.uniform(1.6, 2.4)
-        x, y = rng.uniform(-hx + 4, hx - 4), rng.uniform(-hy + 4, hy - 4)
-        rock = _plate_boulder(x, y, rr, SNOW, rng)
-        if rock.is_empty() or not (rock ^ keep_out).is_empty():
-            continue
-        parts.append(rock)
-        cap = Manifold.sphere(1.0, config.seg(20)).scale((rr * 0.7, rr * 0.7, rr * 0.4 * 0.7)).translate((x, y, SNOW + rr * 0.35))
-        parts.append(cap)
-        placed += 1
-    return U(parts)
-
-
-# ------------------------------------------------------------------ sand
-def sand_plate(x0, x1, y0, y1, rng, keep=(), rip_boxes=(), pitch=2.4):
-    """Sand plate (45-degree top bevel) with wind ripples inside rip_boxes [(x0, x1, y0, y1)], kept clear
-    of keep discs [(x, y, r)]."""
-    plate = bevel_plate(x0, x1, y0, y1, SAND, 0.6)
-    s = config.seg(12)
-    nub = Manifold.sphere(0.9, s).scale((1.0, 1.0, 0.45))
-    rid = []
-    for bx0, bx1, by0, by1 in rip_boxes:
-        horiz = (bx1 - bx0) >= (by1 - by0)
-        a0, a1, b0, b1 = (bx0, bx1, by0, by1) if horiz else (by0, by1, bx0, bx1)
-        for b in np.arange(b0 + 1.0, b1 - 0.7, pitch):
-            ph, amp = rng.uniform(0, 2 * math.pi), rng.uniform(0.3, 0.6)
-            us = np.arange(a0 - 1.0, a1 + 1.01, 2.0)
-            pts = []
-            for u in us:
-                v = b + amp * math.sin(u * 0.35 + ph)
-                pts.append((u, v, SAND - 0.05) if horiz else (v, u, SAND - 0.05))
-            seg_ = [Manifold.batch_hull([nub.translate(p), nub.translate(q)]) for p, q in zip(pts[:-1], pts[1:])
-                    if all(math.hypot((p[0] + q[0]) / 2 - kx, (p[1] + q[1]) / 2 - ky) > kr + 1.2 for kx, ky, kr in keep)]
-            rid.append(U(seg_) ^ box(bx0, bx1, by0, by1, 0, SAND + 2))
-    return U([plate, U(rid)])
-
-
-# ------------------------------------------------------------------ moss
-def moss_plate(hx, hy, rng, keep_out=(), keep_box=(), n_tuft=40, n_leaf=26, tries=600, r_tuft=2.2,
-               leaf_clear=1.8, leaf_size=(1.7, 0.85)):
-    """Plate (half-sizes hx, hy; top at MOSS) with moss tufts and (resin) fallen leaves, kept off the discs
-    keep_out [(x, y, r)] and boxes keep_box [(x0, x1, y0, y1)]. n_tuft, n_leaf: how many to place, in at most
-    `tries` attempts each (or a pair, for tufts and for leaves); r_tuft: largest tuft radius; leaf_clear: clearance radius of a leaf;
-    leaf_size: its half length and half width."""
-    plate = bevel_plate(-hx, hx, -hy, hy, MOSS, 0.6)
-
-    def free(x, y, r):
-        return all(math.hypot(x - a, y - b) > c + r for a, b, c in keep_out) and \
-            all(not (x0 - r < x < x1 + r and y0 - r < y < y1 + r) for x0, x1, y0, y1 in keep_box) and \
-            abs(x) < hx - r - 0.8 and abs(y) < hy - r - 0.8
-
-    try_tuft, try_leaf = (tries, tries) if np.isscalar(tries) else tries
-    tufts, leaves = [], []
-    for _ in range(try_tuft):
-        x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-        r = float(rng.uniform(1.0, r_tuft))
-        if free(x, y, r):
-            tufts.append(Manifold.sphere(r, config.seg(16)).scale((1.0, 1.0, 0.45)).translate((x, y, MOSS - 0.1)))
-        if len(tufts) >= n_tuft:
-            break
-    if not config.FDM:
-        for _ in range(try_leaf):
-            x, y = rng.uniform(-hx, hx), rng.uniform(-hy, hy)
-            if free(x, y, leaf_clear):
-                a = float(rng.uniform(0, 180))
-                leaves.append(Manifold.sphere(1.0, config.seg(16)).scale((*leaf_size, 0.35)).rotate((0, 0, a))
-                              .translate((x, y, MOSS - 0.05)))
-            if len(leaves) >= n_leaf:
-                break
-    return U([plate] + tufts + leaves)
-
-
-# ------------------------------------------------------------------ raked gravel
-def rake_spec():
-    """(groove width, pitch, depth) of rake lines for the current print target."""
-    return fdm_pick((0.4, 1.1, 0.3), (0.8, 2.6, 0.3))
-
-
-def rake_cuts(x0, x1, ys, z, keep=(), clear=(), rings=2):
-    """Grooves of raked gravel in a surface at height z: straight lines along X from x0 to x1 at the heights
-    ys, broken round the keep discs [(x, y, r)], with `rings` rings raked round each disc. clear: solids the
-    straight lines also stop at. Returns solids to subtract."""
-    gw, pitch, dep = rake_spec()
-    lines = [box(x0, x1, y - gw / 2, y + gw / 2, z - dep, z + 0.1) for y in ys]
-    stops = [cyl(x, y, z - 1, r + pitch * (rings - 0.4), 2, 40) for x, y, r in keep] + list(clear)
-    cuts = [D(U(lines), stops)]
-    for x, y, r in keep:
-        for k in range(rings):
-            rr = r + 0.6 + k * pitch
-            cuts.append(cyl(x, y, z - dep, rr + gw / 2, dep + 0.2, 40) - cyl(x, y, z - dep - 0.1, rr - gw / 2, dep + 0.4, 40))
-    return cuts
-
-
-def gravel_plate(hx, hy, keep=(), clear=()):
-    """Raked-gravel plate (half-sizes hx, hy; top at GRAVEL): lines along X, rings round the keep discs."""
-    e = fdm_pick(1.6, 2.4)               # flat border inside the bevel
-    ys = np.arange(-hy + e + 0.4, hy - e, rake_spec()[1])
-    return D(bevel_plate(-hx, hx, -hy, hy, GRAVEL, 0.6), rake_cuts(-hx + e, hx - e, ys, GRAVEL, keep, clear))
 
 
 # ------------------------------------------------------------------ rock faces
@@ -410,26 +259,3 @@ def engraved(table):
             return out
         return g
     return {key: (title, size, wrap(key, f)) for key, (title, size, f) in table.items()}
-
-
-def terrain_plate(kind, nx, ny, rng, key=None, keep=(), **kw):
-    """Base plate for nx x ny grid squares. kind: "water", "snow", "sand", "moss" or "gravel" (for "rock", a
-    vertical face, use rock_face). keep: discs [(x, y, r)] left clear of texture for the building; on water
-    they get ripple rings instead. key: model key engraved underneath. Other arguments go to the builder of
-    that kind. The top surface is at TOP[kind]."""
-    hx, hy = nx * G / 2 - INSET, ny * G / 2 - INSET
-    solid = U([cyl(x, y, 0, r, 50.0, config.seg(48)) for x, y, r in keep]) if keep else Manifold()
-    if kind == "water":
-        m = water_plate(nx, ny, rng, piles=keep, **kw)
-    elif kind == "snow":
-        m = snow_plate(hx, rng, solid, hy=hy, **kw)
-    elif kind == "sand":
-        kw.setdefault("rip_boxes", [(-hx + 1.4, hx - 1.4, -hy + 1.4, hy - 1.4)])
-        m = sand_plate(-hx, hx, -hy, hy, rng, keep=keep, **kw)
-    elif kind == "moss":
-        m = moss_plate(hx, hy, rng, keep_out=keep, **kw)
-    elif kind == "gravel":
-        m = gravel_plate(hx, hy, keep=keep, **kw)
-    else:
-        raise ValueError(f"unknown terrain {kind!r}")
-    return engrave_key(m, key, nx * G, ny * G) if key else m

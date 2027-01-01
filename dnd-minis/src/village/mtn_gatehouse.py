@@ -29,10 +29,8 @@ from detailkit.config import fdm_pick
 from village.mountain import _stone
 from village.vkit import D, U, box
 BREAST, MERLON = 5.0, 4.5          # parapet breast height, merlon height above it
-CW = 3.6                           # crenel width
 
 
-# ------------------------------------------------------------------ tower details
 # ------------------------------------------------------------------ builder
 def gatehouse():
     """Pass Gatehouse (#174), 3x2. See the module docstring."""
@@ -45,7 +43,6 @@ gatehouse.open_el = 60.0
 MTN_GATEHOUSE = {
     "mtn_gatehouse": ("Pass Gatehouse", (3, 2), gatehouse),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/mtn_gatehouse.py",

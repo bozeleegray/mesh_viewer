@@ -159,60 +159,6 @@ class Skirt(Prim):
         return np.minimum(d, np.minimum(bead_hem, bead_open))
 
 
-class TricornBrim(Prim):
-    """Hat brim turned up on three sides with three corners (one at the front). Local frame: centre c,
-    rotation R (local z = hat axis, local -y = front). Thin shell of thickness t whose height rises from
-    the crown radius rc outward, steeply mid-side, gently at the corners; outer radius R0 (corners
-    reach R0 * (1 + corner))."""
-
-    def __init__(self, c, R, rc, R0, t, up=1.9, corner=0.22):
-        self.c, self.R = np.asarray(c, float), np.asarray(R, float)
-        self.rc, self.R0, self.t, self.up, self.corner = float(rc), float(R0), float(t), float(up), float(corner)
-
-    def bbox(self):
-        r = self.R0 * (1 + self.corner) + self.t
-        ext = np.abs(self.R) @ np.array([r, r, self.up + self.t + 0.5])
-        return self.c - ext - 0.2, self.c + ext + 0.2
-
-    def __call__(self, X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        dx, dy, dz = X - self.c[0], Y - self.c[1], Z - self.c[2]
-        R = self.R
-        lx = R[0, 0] * dx + R[1, 0] * dy + R[2, 0] * dz
-        ly = R[0, 1] * dx + R[1, 1] * dy + R[2, 1] * dz
-        lz = R[0, 2] * dx + R[1, 2] * dy + R[2, 2] * dz
-        r = np.sqrt(lx * lx + ly * ly)
-        th = np.arctan2(lx, -ly)
-
-        def rout(t_):
-            return self.R0 * (1 + self.corner * np.clip(np.cos(3 * t_), 0, 1) ** 2)
-
-        def zb(r_, t_):
-            side = 0.5 * (1 - np.cos(3 * t_))
-            s_ = np.clip((r_ - self.rc) / np.maximum(rout(t_) - self.rc, 1e-3), 0.0, 1.0)
-            return self.up * (0.18 + 0.82 * side) * s_ ** 1.6
-
-        e = 0.02
-        z0 = zb(r, th)
-        g_r = (zb(r + e, th) - zb(r - e, th)) / (2 * e)
-        g_t = (zb(r, th + e) - zb(r, th - e)) / (2 * e * np.maximum(r, 0.5))
-        d_sheet = np.abs(lz - z0) / np.sqrt(1 + g_r ** 2 + g_t ** 2) - 0.5 * self.t
-        # end the sheet at the rim with a cut perpendicular to it, plus a radial limit offset outward by
-        # the thickness (a plain radial cut would slice the steep upturned sides lengthwise into slivers)
-        Ro = rout(th)
-        side = 0.5 * (1 - np.cos(3 * th))
-        a_end = self.up * (0.18 + 0.82 * side)
-        sl_end = a_end * 1.6 / np.maximum(Ro - self.rc, 1e-3)
-        d_end = ((r - Ro) + (lz - a_end) * sl_end) / np.sqrt(1 + sl_end ** 2)
-        d_r = np.maximum(np.maximum(d_end, r - Ro - 0.6 * self.t), self.rc - 0.4 - r)
-        rr = 0.35 * self.t  # rounded rim: no knife edge for marching cubes to alias
-        q0, q1 = d_sheet + rr, d_r + rr
-        d = np.sqrt(np.maximum(q0, 0) ** 2 + np.maximum(q1, 0) ** 2) + np.minimum(np.maximum(q0, q1), 0) - rr
-        # braid binding round the rim: a bead of radius ~0.68 t along the edge curve
-        bead = np.sqrt((r - (Ro - 0.25 * self.t)) ** 2 + (lz - a_end) ** 2) - 0.68 * self.t
-        return np.minimum(d, bead)
-
-
 # ------------------------------------------------------------------ helpers
 def two_bone(root, target, l1, l2, pole):
     """Middle joint of a two-bone chain from root to target (clamped to reach), bending toward pole."""
@@ -230,12 +176,6 @@ def two_bone(root, target, l1, l2, pole):
 
 def chain(a, b, n):
     return [np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * t for t in np.linspace(0, 1, n)]
-
-
-def tube_ops(pts, r, k=0.05):
-    """Cone chain through pts with radius r (scalar or per point)."""
-    rs = np.broadcast_to(np.asarray(r, float), (len(pts),))
-    return [("add", Cone(pts[i], pts[i + 1], rs[i], rs[i + 1]), k) for i in range(len(pts) - 1)]
 
 
 def surface_ring(f, center, axis, ref, r_tube, n=36, out=0.0, t_max=12.0, arc=None, k=0.25):
@@ -423,35 +363,6 @@ def head_ops(J, ears=True, hair="short", jaw=1.0, masked=False):
     if hair == "short":
         body.append(("add", E((0, 0.45, 0.55), (2.05, 2.25, 2.05)), 0.3))
     return body, det, P
-
-
-def mask_ops(J, P, top=-0.2, folds=3):
-    """Cloth mask over the lower face (use with head_ops(masked=True)): from just under the eyes, over
-    the nose, round the jaw to the ears and down to the neck; a rolled top hem and draping folds."""
-    s, R = J["hs"], J["Rh"]
-    E = lambda q, r: Ellipsoid(P(q), np.asarray(r, float) * s, R)
-    up = R @ np.array([0, 0, 1.0])
-    fwd = R @ np.array([0, -1.0, 0])
-    cy, rr = -0.68, 1.9
-    cloth = Union([E((0, cy, -1.15), (1.9, rr, 1.8)),
-                   E((0, -2.4, -0.62), (0.62, 0.55, 0.62)),  # over the nose
-                   E((0, -0.1, -2.6), (1.6, 1.6, 1.1))], k=0.45 * s)
-    nrm = up + fwd * 0.1  # the hem dips toward the front, under the eyes
-    top_p = P((0, 0, top))
-    ops = [("add", Inter(cloth, Plane(top_p, nrm), 0.05 * s), 0.08 * s)]
-    hem = Inter(Inter(Union([E((0, cy, -1.15), (2.0, rr + 0.12, 1.9)), E((0, -2.4, -0.62), (0.72, 0.66, 0.72))], k=0.45 * s),
-                      Plane(top_p, nrm), 0.04 * s), Plane(top_p - _n(nrm) * 0.32 * s, -nrm), 0.04 * s)
-    ops.append(("add", hem, 0.05 * s))
-    det = []
-    for k in range(folds):  # sagging folds under the nose, following the cloth round the face
-        z = top - 0.75 - 0.5 * k
-        pts = []
-        for a in np.linspace(-1.05, 1.05, 9):
-            sag = 0.18 * math.cos(a * 1.4) * (1 + 0.4 * k)
-            pts.append(P((math.sin(a) * 1.92, cy - math.cos(a) * (rr + 0.04), z - sag)))
-        det += tube_ops(pts, 0.09 * s, k=0.05 * s)
-        det = [("sub",) + d[1:] for d in det]
-    return ops, det
 
 
 # ------------------------------------------------------------------ hands

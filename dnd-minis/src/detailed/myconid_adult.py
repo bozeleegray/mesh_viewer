@@ -16,8 +16,6 @@ There is no SRD stat block. The sculpt is an original design: no published artwo
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import numpy as np
-from scipy.ndimage import map_coordinates
 
 from detailkit import rustmodel
 
@@ -30,21 +28,6 @@ TAGS = {"category": "monster", "race": "myconid", "creature_type": "plant", "rol
 INFO = {}
 
 
-def _poly_table(poly, lo, hi, h=0.05):
-    """Signed distance to a closed polygon in the (r, w) half plane, as an interpolating function."""
-    P = np.asarray(poly, float)
-    r, w = np.meshgrid(np.arange(lo[0], hi[0], h), np.arange(lo[1], hi[1], h), indexing="ij")
-    d, inside = np.full(r.shape, 1e9), np.zeros(r.shape, bool)
-    for a, b in zip(P, np.roll(P, -1, 0)):
-        e = b - a
-        t = np.clip(((r - a[0]) * e[0] + (w - a[1]) * e[1]) / (e @ e + 1e-12), 0, 1)
-        d = np.minimum(d, np.hypot(r - a[0] - t * e[0], w - a[1] - t * e[1]))
-        if a[1] != b[1]:
-            inside ^= ((a[1] > w) != (b[1] > w)) & (r < e[0] * (w - a[1]) / (b[1] - a[1]) + a[0])
-    d = np.where(inside, -d, d).astype(np.float32)
-    return lambda R, W: map_coordinates(d, [(R - lo[0]) / h, (W - lo[1]) / h], order=1, mode="nearest")
-
-
 def build():
     return rustmodel.build("myconid_adult", INFO)  # dnd-models/src/models/myconid_adult.rs
 
@@ -52,7 +35,6 @@ def build():
 def measure_height(m):
     """Tip of the cap above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/myconid_adult.py",

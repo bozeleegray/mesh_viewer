@@ -24,11 +24,8 @@ and the boot laces off (they fall below 1 mm) and thickens the kerchief tails, t
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is his left side.
 """
-import math
-import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import Func
 
 META = {"name": "Farmer", "diam": 25.0, "size": "M", "height": 31.0, "color": (138, 126, 104)}
 TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role": "farmer", "weapons": [],
@@ -36,25 +33,6 @@ TAGS = {"category": "npc", "race": "human", "creature_type": "humanoid", "role":
         "features": ["straw hat", "boots", "stubble", "patches"],
         "pose": "leaning"}
 INFO = {}
-
-# used by other figures
-
-
-class Frustum(Func):
-    """Upright truncated cone from c (radius r0) up to c + h (radius r1), flat ends, edges rounded by rr."""
-
-    def __init__(self, c, h, r0, r1, rr=0.1):
-        self.c, self.h, self.r0, self.r1, self.rr = np.asarray(c, float), float(h), float(r0), float(r1), float(rr)
-        e = max(r0, r1) + 0.5
-        super().__init__(self._d, self.c - np.array([e, e, 0.5]), self.c + np.array([e, e, h + 0.5]))
-
-    def _d(self, X, Y, Z):
-        dz = Z - self.c[2]
-        r = np.sqrt((X - self.c[0]) ** 2 + (Y - self.c[1]) ** 2)
-        sl = (self.r1 - self.r0) / self.h
-        q0 = (r - (self.r0 + sl * np.clip(dz, 0, self.h))) / math.sqrt(1 + sl * sl) + self.rr
-        q1 = np.abs(dz - self.h / 2) - self.h / 2 + self.rr
-        return np.sqrt(np.maximum(q0, 0) ** 2 + np.maximum(q1, 0) ** 2) + np.minimum(np.maximum(q0, q1), 0) - self.rr
 
 
 def build():
@@ -64,7 +42,6 @@ def build():
 def measure_height(m):
     """Crown of the skull above the base top (the straw hat rises about 2 mm above it)."""
     return INFO.get("crown")
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/farmer.py",

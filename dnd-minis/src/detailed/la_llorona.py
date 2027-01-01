@@ -21,10 +21,9 @@ import math
 import numpy as np
 
 from scipy.ndimage import distance_transform_edt
-from detailed.canine import _n, _smoothstep
-from detailed.loft import cord
-from detailkit import config, rustmodel
-from detailkit.sdf import Ellipsoid, Noise2
+from detailed.canine import _smoothstep
+from detailkit import rustmodel
+from detailkit.sdf import Noise2
 
 META = {"name": "La Llorona", "diam": 25.0, "size": "M", "height": 23.0, "color": (214, 216, 220)}
 TAGS = {"category": "monster", "race": "la llorona", "creature_type": "undead", "role": "ghost",
@@ -34,33 +33,6 @@ TAGS = {"category": "monster", "race": "la llorona", "creature_type": "undead", 
 WATER = 0.85  # river surface above the base top
 TRAIN = math.radians(118)  # bearing of the train, from the front (-Y) toward her left (+X)
 INFO = {}
-
-
-def tube(pts, rs):
-    """`cord`, never thinner than 1.05 mm on FDM."""
-    return cord(pts, [config.fdm_pick(r, max(r, 0.53)) for r in rs])
-
-
-def hand(w, d, pn, thumb, fan, curl):
-    """Thin, long-fingered hand from the wrist w along d. pn: palm side; thumb: side of the thumb; fan: degrees between
-    the fingers; curl: bend of each finger toward the palm, degrees per joint."""
-    d = _n(d)
-    pn = _n(np.asarray(pn, float) - (np.asarray(pn, float) @ d) * d)
-    sd = np.cross(pn, d)
-    sd = sd if sd @ np.asarray(thumb, float) > 0 else -sd
-    M = np.stack([sd, np.cross(d, sd), d], 1)
-    r = config.fdm_pick(0.29, 0.5)
-    ops = [("add", Ellipsoid(w + d * 0.72, (0.72, 0.4, 0.92), M), 0.2), ("add", tube([w - d * 0.4, w + d * 0.4], [0.47, 0.5]), 0.2)]
-    for i, (L, c) in enumerate(zip((0.94, 1.05, 1.0, 0.82), curl)):
-        g = math.radians(fan * (1.5 - i))
-        o = d * math.cos(g) + sd * math.sin(g)
-        q = [w + d * 0.7 + sd * 0.3 * (1.5 - i), w + d * (1.35 - 0.07 * abs(i - 1)) + sd * 0.38 * (1.5 - i) - pn * 0.08]
-        for k, l in enumerate((0.95, 0.72, 0.62)):
-            a = math.radians(c * (k + 0.5))
-            q.append(q[-1] + L * l * (o * math.cos(a) + pn * math.sin(a)))
-        ops.append(("add", cord(q, [0.3, 0.35, r + 0.04, r + 0.02, r]), 0.05))
-    q = [w + d * 0.3 + sd * 0.35, w + d * 0.75 + sd * 0.85 + pn * 0.2, w + d * 1.35 + sd * 1.2 + pn * 0.42, w + d * 1.95 + sd * 1.3 + pn * 0.6]
-    return ops + [("add", cord(q, [0.36, 0.4, 0.34, r]), 0.12)]
 
 
 def river(f, H, seed):
@@ -86,7 +58,6 @@ def build():
 def measure_height(m):
     """Top of the head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/la_llorona.py",

@@ -47,13 +47,6 @@ def build():
 
 # used by other Python models
 
-def grad(f, p):
-    p = np.asarray(p, float)
-    o = np.eye(3) * f.h
-    g = np.array([f.sample([p + o[k]])[0] - f.sample([p - o[k]])[0] for k in range(3)])
-    return _n(g) if np.linalg.norm(g) > 1e-9 else np.array([0, -1.0, 0])
-
-
 def _perp(d, axis):
     """Unit component of d perpendicular to axis."""
     a = _n(axis)
@@ -88,31 +81,6 @@ def arm_ops(J, sx):
            ("add", _seg_ell(E, W, 0.3, (2.0, 2.0, 2.6), fr_f * 0.6 - out_f * 0.4), 0.7),  # flexors
            ("add", _seg_ell(E, W, 0.95, (1.65, 1.2, 1.2)), 0.5)]  # thick, flattened wrist
     return ops, (E, fr_u, ua)
-
-
-def leg_ops2(J, sx):
-    """Massive leg through hip, knee and ankle."""
-    Hp, K, A = (np.asarray(j, float) for j in J)
-    th, sh = K - Hp, A - K
-    fr_t, fr_s = _perp((0, -1, 0), th), _perp((0, -1, 0), sh)
-    out_t = _perp((sx, 0, 0), th)
-    return [("add", Cone(Hp, K, 4.4, 2.9), 1.0),
-            ("add", Sphere(K, 2.95), 0.6),
-            ("add", Cone(K, A, 2.8, 2.25), 0.8),
-            ("add", _seg_ell(Hp, K, 0.38, (4.4, 4.6, 5.4), out_t * 0.3), 1.2),  # thigh mass
-            ("add", _seg_ell(Hp, K, 0.62, (3.2, 2.6, 3.8), fr_t * 1.6), 0.9),  # quadriceps
-            ("add", _seg_ell(Hp, K, 0.72, (2.0, 2.2, 3.0), fr_t * 0.6 - out_t * 1.9), 0.8),  # vastus medialis
-            ("add", Ellipsoid(K + fr_s * 2.1 - sh * 0.04, (1.35, 1.0, 1.4), _basis(fr_s, (0, 0, 1))), 0.7),  # kneecap
-            ("add", _seg_ell(Hp, K, 0.55, (3.4, 2.8, 4.6), -fr_t * 1.5), 0.9),  # hamstrings
-            ("add", _seg_ell(Hp, K, 0.45, (2.2, 3.0, 4.2), out_t * 2.0), 0.8),  # outer thigh (vastus lateralis)
-            ("add", _seg_ell(K, A, 0.3, (1.7, 2.1, 3.2), -fr_s * 1.4 + out_t * 0.9), 0.7),  # calf, outer head
-            ("add", _seg_ell(K, A, 0.34, (1.9, 2.3, 3.4), -fr_s * 1.5 - out_t * 0.9), 0.7),  # calf, inner head (lower, fuller)
-            ("add", Cone(K - fr_s * 1.4 + sh * 0.55, A - fr_s * 1.35, 1.2, 0.95), 0.9),  # Achilles tendon
-            ("add", _seg_ell(K, A, 0.45, (1.2, 1.3, 3.4), fr_s * 1.45), 0.5),  # tibial crest down the shin
-            ("add", _seg_ell(K, A, 0.5, (1.9, 1.6, 3.0), fr_s * 0.7 - out_t * 0.3), 0.7),  # shin
-            ("add", Sphere(A, 2.35), 0.8),  # thick ankle
-            ("add", Sphere(A - out_t * 1.75 + np.array([0, 0, 0.3]), 0.85), 0.4),  # inner ankle bone
-            ("add", Sphere(A + out_t * 1.8 - np.array([0, 0, 0.2]), 0.8), 0.4)]  # outer ankle bone, lower
 
 
 def fist_ops(c, fwd, up, s=1.0):
@@ -174,39 +142,9 @@ def grip_ops(c, axis, out, rh, wrist=None, thumb_end=-1):
     return ops
 
 
-def hair_patch(f, o, dirs, flow, rng, ln=0.9, r=0.075, depth=0.05):
-    """Coarse body hair: a short groove at each surface point hit from o along dirs, lying along flow
-    (projected onto the surface) with a little random scatter in angle and length."""
-    if config.FDM:
-        return
-    for d in dirs:
-        p = f.surface_point(o, d, t_max=12.0)
-        if p is None:
-            continue
-        n = grad(f, p)
-        fl = _perp(np.asarray(flow, float) + rng.normal(0, 0.35, 3), n)
-        L = ln * rng.uniform(0.6, 1.3)
-        a = p + n * depth - fl * L * 0.5
-        b = p + n * depth + fl * L * 0.5
-        f.sub(Cone(a, b, r, r * 0.5), k=0.03)
-
-
-def _cone_dirs(axis, half_deg, n, rng):
-    """n random unit directions within half_deg of axis."""
-    axis = _n(axis)
-    u, v, w = frame(axis)
-    out = []
-    for _ in range(n):
-        th = math.radians(half_deg) * math.sqrt(rng.uniform())
-        ph = rng.uniform(0, 2 * math.pi)
-        out.append(_n(w * math.cos(th) + math.sin(th) * (math.cos(ph) * u + math.sin(ph) * v)))
-    return out
-
-
 def measure_height(m):
     """Crown of the head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/ogre.py",

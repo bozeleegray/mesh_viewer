@@ -24,17 +24,11 @@
   druid holds it up from behind with his back; one piglet rubs itself on a toadstool, one sits in the bowl.
 
 Units mm, Z up, front = -Y."""
-import math
 
-import numpy as np
-from manifold3d import Manifold
-
-from detailkit import config, rustmodel
-from detailkit.config import fdm_min, fdm_pick
-from village.vkit import G, D, U, box, cyl_y, rod
+from detailkit import rustmodel
+from detailkit.config import fdm_min
+from village.vkit import G, D, box, cyl_y
 from village.vkit_terrain import engrave_key
-
-PH = 2.0                 # moss plate height (top surface)
 
 
 def forest_council_hall():
@@ -46,29 +40,6 @@ def forest_council_hall():
 
 forest_council_hall.open_view = (("canopy",),)
 forest_council_hall.open_el = 60.0
-
-
-def _arrow(a, b, rng):
-    """Arrow shaft from a (point, buried) to b (nock) with three fletching vanes near the nock."""
-    r = config.r_haft(fdm_pick(0.4, 0.6))
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    shaft = rod(tuple(a), tuple(b), r, config.seg(12))
-    d = (b - a) / np.linalg.norm(b - a)
-    vt = fdm_pick(0.6, 1.2)
-    vanes = []
-    side = np.cross(d, (0, 0, 1.0))
-    if np.linalg.norm(side) < 1e-6:
-        side = np.array([1.0, 0, 0])
-    side /= np.linalg.norm(side)
-    up = np.cross(side, d)
-    for k in range(3):
-        ang = 2 * math.pi * k / 3
-        v = math.cos(ang) * side + math.sin(ang) * up
-        p0, p1 = b - d * 3.2, b - d * 0.6
-        vanes.append(Manifold.batch_hull([Manifold.sphere(vt / 2, config.seg(12)).translate(tuple(p0 + v * r)),
-                                          Manifold.sphere(vt / 2, config.seg(12)).translate(tuple(p1 + v * r)),
-                                          Manifold.sphere(vt / 2, config.seg(12)).translate(tuple(p1 + v * (r + 1.0)))]))
-    return U([shaft] + vanes)
 
 
 def forest_archery_lodge():
@@ -90,7 +61,6 @@ FOREST_GROVE = {
     "forest_archery_lodge": ("Archery Range Lodge", (3, 1), forest_archery_lodge),
     "forest_druid_circle": ("Druid's Grove", (3, 3), forest_druid_circle),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/forest_grove.py",

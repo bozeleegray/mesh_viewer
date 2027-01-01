@@ -21,7 +21,6 @@ import numpy as np
 
 from detailed.canine import _n
 from detailed.undead import tube_chunks
-from detailed.young_dragon import arclen, catmull
 from detailkit import rustmodel
 
 META = {"name": "Purple Worm", "diam": 50.0, "size": "L", "height": 44.0, "color": (124, 88, 142)}
@@ -31,35 +30,6 @@ TAGS = {"category": "monster", "race": "purple worm", "creature_type": "monstros
                      "eyeless"],
         "pose": "erupting through a mine floor, jaws spread over its prey"}
 INFO = {}
-
-
-class Sweep:
-    """A spline body: points, radii, arc length and a frame (tangent T, dorsal D, side S) at each point."""
-
-    def __init__(self, ctrl, radii, dorsal, n=12):
-        self.P = catmull(ctrl, n)
-        self.s = arclen(self.P)
-        u = np.linspace(0, len(ctrl) - 1, len(self.P))
-        self.r = np.interp(u, np.arange(len(ctrl)), radii)
-        T = np.gradient(self.P, axis=0)
-        self.T = T / np.linalg.norm(T, axis=1)[:, None]
-        hint = np.array([np.interp(u, np.arange(len(ctrl)), np.asarray(dorsal, float)[:, k]) for k in range(3)]).T
-        D = hint - self.T * (hint * self.T).sum(1)[:, None]
-        self.D = D / np.linalg.norm(D, axis=1)[:, None]
-        self.S = np.cross(self.D, self.T)
-        self.L = self.s[-1]
-
-    def at(self, s):
-        return tuple(np.array([np.interp(s, self.s, A[:, k]) for k in range(3)]) for A in (self.P, self.T, self.D, self.S)) \
-            + (float(np.interp(s, self.s, self.r)),)
-
-    def rings(self, pitch):
-        """Arc lengths of the segment joints: each segment is `pitch` body radii long."""
-        out, s = [0.0], 0.0
-        while s < self.L:
-            s += max(pitch * float(np.interp(s, self.s, self.r)), 1.3)
-            out.append(s)
-        return np.array(out)
 
 
 def spike(base, d, length, r0, r1, bend=None):
@@ -78,7 +48,6 @@ def build():
 def measure_height(m):
     """Top of the arched neck above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/purple_worm.py",

@@ -28,13 +28,7 @@ the horseshoe nail holes off (they fall below 1 mm) and thickens the plait stran
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is his left side.
 """
-import math
 
-import numpy as np
-
-from detailed.biped import lerp, tube
-from detailed.canine import _n
-from detailkit import config
 from detailkit import rustmodel
 
 META = {"name": "Blacksmith", "diam": 25.0, "size": "M", "height": 23.0, "color": (120, 112, 104)}
@@ -50,34 +44,9 @@ def build():
 
 # used by other Python models
 
-def plait(f, pts, r, fwd, seed=0):
-    """Three-strand plait along a polyline: strands weave side to side and over/under each other."""
-    P_ = np.asarray(pts, float)
-    seg = np.linalg.norm(np.diff(P_, axis=0), axis=1)
-    L = np.r_[0.0, np.cumsum(seg)]
-    n = max(8, int(L[-1] / 0.18))
-    period = config.fdm_pick(2.4, 3.8)
-    rs = config.fdm_pick(0.34, 0.5)
-    for k3 in range(3):
-        strand = []
-        for u in np.linspace(0, L[-1], n):
-            i = min(np.searchsorted(L, u, side="right") - 1, len(seg) - 1)
-            t = (u - L[i]) / max(seg[i], 1e-6)
-            c = lerp(P_[i], P_[i + 1], t)
-            d = _n(P_[i + 1] - P_[i])
-            side_ = _n(np.cross(d, fwd))
-            out = np.cross(side_, d)
-            th = 2 * math.pi * u / period + 2 * math.pi * k3 / 3
-            taper = 1.0 - 0.25 * u / L[-1]
-            amp = config.fdm_pick(0.55, 0.62)
-            strand.append(c + side_ * math.sin(th) * r * amp * taper + out * math.sin(2 * th) * r * 0.22)
-        tube(f, strand, rs * np.linspace(1.0, 0.85, len(strand)), k=0.06)
-
-
 def measure_height(m):
     """Crown of the skull above the base top."""
     return INFO.get("crown")
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/blacksmith.py",

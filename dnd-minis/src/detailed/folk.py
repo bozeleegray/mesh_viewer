@@ -25,8 +25,6 @@ from detailkit.sdf import Cone, Ellipsoid, Func, Noise3, Prim, Sphere
 from detailed.canine import FlatCone, FurRegion, _basis, _n, _tip, capsule_weight
 from detailed.membrane import Slab
 
-BIG = 1.0e3
-
 
 # ------------------------------------------------------------------ primitives
 class Dress(Prim):
@@ -95,20 +93,6 @@ class Torus(Prim):
         a = dx * self.n[0] + dy * self.n[1] + dz * self.n[2]
         rr = np.sqrt(np.maximum(dx * dx + dy * dy + dz * dz - a * a, 0.0))
         return np.sqrt((rr - self.R) ** 2 + a * a) - self.r
-
-
-class Inside(Prim):
-    """Restrict prim a to the region where b < 0 (hard intersection); the box is a's."""
-
-    def __init__(self, a, b, k=0.0):
-        self.a, self.b, self.k = a, b, k
-
-    def bbox(self):
-        return self.a.bbox()
-
-    def __call__(self, X, Y, Z):
-        from detailkit.sdf import smax
-        return smax(self.a(X, Y, Z), self.b(X, Y, Z), self.k)
 
 
 def tube_ops(pts, r, k=0.05):
@@ -214,18 +198,6 @@ def bare_foot_ops(ankle, fwd, ground, s=1.0, toe_spread=1.0):
     for sg in (-1, 1):  # ankle bones
         det.append(("add", Sphere(an + sd * sg * 0.58 * s + np.array([0, 0, 0.15 * s]), 0.26 * s), 0.18 * s))
     return body, det
-
-
-def foot_wrap_ops(ankle, fwd, ground, s=1.0, turns=3):
-    """Cloth strips wound round a bare foot's instep and ankle (beggar-style wraps)."""
-    an = np.asarray(ankle, float)
-    f = _n(np.array([fwd[0], fwd[1], 0.0]))
-    M = _basis((0, 0, 1), f)
-    ops = []
-    for i in range(turns):
-        c = np.array([an[0], an[1], ground + 0.75 * s]) + f * (0.4 + 0.55 * i) * s
-        ops.append(("add", Torus(c + np.array([0, 0, 0.1 * s * i]), _n(f + np.array([0, 0, 0.5])), 0.78 * s, config.r_feature(0.18 * s)), 0.08 * s))
-    return ops
 
 
 # ------------------------------------------------------------------ props

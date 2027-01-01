@@ -18,11 +18,8 @@ Folklore creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
-from detailed.canine import _n
 from detailkit import rustmodel
-from detailkit.sdf import Func, smax
 
 META = {"name": "Okubi", "diam": 25.0, "size": "M", "height": 30.0, "color": (210, 200, 190)}
 TAGS = {"category": "monster", "race": "okubi", "creature_type": "fey", "role": "omen",
@@ -39,23 +36,9 @@ def build():
 
 # used by other Python models
 
-class Lid(Func):
-    """Eyelid: a shell round the ball, on the far side of a plane through its centre."""
-
-    def __init__(self, c, r, t, n, off):
-        n = _n(n)
-
-        def f(X, Y, Z):
-            dx, dy, dz = X - c[0], Y - c[1], Z - c[2]
-            q = np.sqrt(dx * dx + dy * dy + dz * dz)
-            return smax(q - (r + t), off - (dx * n[0] + dy * n[1] + dz * n[2]), 0.18)
-        super().__init__(f, c - r - t - 0.2, c + r + t + 0.2)
-
-
 def measure_height(m):
     """Crown of the head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/okubi.py",

@@ -144,40 +144,6 @@ def leg_ops(joints, radii, k=0.25, muscles=()):
     return ops
 
 
-def paw_frame(f, u):
-    """Columns (side, toe direction, dorsal) for a paw."""
-    f, u = _n(f), _n(u)
-    u = _n(u - f * (u @ f))
-    return np.stack([np.cross(f, u), f, u], 1)
-
-
-def paw_ops(c, f, u, s=1.0, front=True, side=1, pads=False, spread=1.0):
-    """Paw whose sole centre is c; f: toe direction, u: dorsal direction, s: scale.
-    Returns (body ops, detail ops). Detail ops (claws, pads, toe clefts) go after the fur pass.
-    side: +1 left paw, -1 right paw (puts the dewclaw on the inner side)."""
-    M = paw_frame(f, u)
-    P = lambda q: np.asarray(c, float) + s * (M @ np.asarray(q, float))
-    rf, rh = config.r_feature, config.r_haft
-    body, det = [], []
-    body.append(("add", Ellipsoid(P((0, -0.1, 0.6)), np.array([0.92, 1.15, 0.62]) * s, M), 0.0))
-    xs = np.array([-0.58, -0.2, 0.2, 0.58]) * spread
-    fy = (0.78, 1.02, 1.02, 0.78)
-    for x, y in zip(xs, fy):  # four toes
-        body.append(("add", Sphere(P((x, y, 0.42)), 0.4 * s), 0.18 * s))
-        det.append(("add", Cone(P((x, y + 0.3, 0.5)), P((x * 1.05, y + 0.62, 0.12)), rf(0.2 * s), rf(0.12 * s)), 0.05))
-    for x in (-0.39, 0.0, 0.39):  # clefts between the toes on the dorsal side
-        det.append(("sub", Cone(P((x * spread, 0.65, 0.95)), P((x * spread, 1.35, 0.55)), 0.09 * s), 0.08 * s))
-    if front:  # dewclaw on the inner side, above the paw
-        dx = side * 0.78
-        body.append(("add", Sphere(P((dx, -0.35, 1.45)), 0.3 * s), 0.15 * s))
-        det.append(("add", Cone(P((dx * 1.05, -0.2, 1.4)), P((dx * 1.12, 0.1, 1.05)), rf(0.16 * s), rf(0.1 * s)), 0.04))
-    if pads:  # metacarpal pad and four digital pads on the sole (visible on a raised paw)
-        det.append(("add", Ellipsoid(P((0, -0.05, 0.08)), np.array([0.52, 0.42, 0.22]) * s, M), 0.06 * s))
-        for x, y in zip(xs, fy):
-            det.append(("add", Ellipsoid(P((x * 0.95, y - 0.02, 0.1)), np.array([0.27, 0.27, 0.16]) * s, M), 0.04 * s))
-    return body, det
-
-
 # ------------------------------------------------------------------ head
 def head_ops(c, R, s=1.0, wide=1.0, jaw_open=22.0, heavy=1.0, ear_back=0.6, scars=False, ears=True):
     """Snarling canine head. c: cranium centre; R: local-to-world rotation (local -Y is forward);
@@ -268,35 +234,3 @@ def head_ops(c, R, s=1.0, wide=1.0, jaw_open=22.0, heavy=1.0, ear_back=0.6, scar
     info = {"eyes": eyes, "grooves": grooves, "scar": scar, "s": s, "nose": P((0, -5.1, -0.2)), "muzzle0": P((0, -2.4, -0.4)), "muzzle1": P((0, -4.9, -0.6)),
             "jaw0": J((0, -2.3, -1.3)), "jaw1": J((0, -4.5, -1.3)), "brow": P((0, -1.6, 0.6)), "skull": P((0, 0.4, 0.3))}
     return body, det, info
-
-
-def surface_details(field, info):
-    """Eyes and snarl wrinkles placed on the actual (furred) surface: each is found by marching from
-    a point inside the head along a direction to the zero crossing of the field."""
-    s = info["s"]
-    for o, d in info["eyes"]:
-        p = field.surface_point(o, d)
-        if p is None:
-            continue
-        n = _n(d)
-        Re = _basis(n, (0, 0, 1))  # columns: across the eye, up, out of the head
-        field.sub(Ellipsoid(p + n * 0.08 * s, np.array([0.5, 0.32, 0.4]) * s, Re), k=0.12 * s)  # almond socket
-        field.add(Sphere(p - n * 0.3 * s, 0.3 * s), k=0.04 * s)  # eyeball, set in under the lids
-    for o, d0, d1 in info["grooves"]:
-        surface_groove(field, o, d0, d1, 0.12 * s, 0.1 * s)
-    for o, d0, d1 in info.get("scar", ()):
-        surface_groove(field, o, d0, d1, 0.15 * s, 0.08 * s)
-
-
-def surface_groove(field, o, d0, d1, r, k, n=9, depth=0.0):
-    """Groove that follows the surface: points projected from o along directions swept from d0 to d1,
-    joined by cones of radius r centred `depth` below the surface."""
-    d0, d1 = _n(d0), _n(d1)
-    pts = []
-    for t in np.linspace(0.0, 1.0, n):
-        d = _n(d0 * (1 - t) + d1 * t)
-        p = field.surface_point(o, d)
-        if p is not None:
-            pts.append(p - d * depth)
-    for a, b in zip(pts[:-1], pts[1:]):
-        field.sub(Cone(a, b, r), k=k)

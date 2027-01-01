@@ -23,7 +23,7 @@ from detailed.canine import _n
 from detailed.loft import Loft, cord
 from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Local, rot_matrix
+from detailkit.sdf import Local, rot_matrix
 
 META = {"name": "Black Shuck", "diam": 50.0, "size": "L", "height": 21.0, "color": (92, 94, 106)}
 TAGS = {"category": "monster", "race": "black shuck", "creature_type": "fiend", "role": "omen",
@@ -39,25 +39,6 @@ def build():
 
 
 # used by other Python models
-
-def _paw(f, wr, c, yaw, s=1.0):
-    """A big splayed paw: c is the middle of the sole. `s` scales it."""
-    a = math.radians(yaw)
-    F, S = np.array([math.sin(a), -math.cos(a), 0]), np.array([math.cos(a), math.sin(a), 0])
-    up = np.array([0, 0, 1.0])
-    f.add(Cone(wr, c + up * 1.15 * s - F * 0.4, 1.2 * s, 1.35 * s), k=0.5)
-    f.add(Ellipsoid(c + up * 0.85 * s, (1.75 * s, 1.75 * s, 0.95 * s), rot_matrix(0, 0, yaw)), k=0.5)
-    for k, spread, L in ((-1.5, -0.3, 1.35), (-0.5, -0.09, 1.85), (0.5, 0.09, 1.85), (1.5, 0.3, 1.35)):
-        d = _n(F + S * spread)
-        r = c + S * k * 0.98 * s + F * 0.3 * s
-        kn = r + d * L * 0.45 * s + up * 1.35 * s
-        tip = r + d * L * s + up * 0.62 * s
-        f.add(Cone(r + up * 1.0 * s, kn, 0.84 * s, 0.9 * s), k=0.22)
-        f.add(Cone(kn, tip, 0.88 * s, 0.78 * s), k=0.12)
-        cl = tip + d * 0.35 * s + up * 0.18 * s
-        rt = config.fdm_pick(0.2, 0.42)
-        f.add(cord([cl, cl + d * 0.75 * s + up * 0.08, cl + d * 1.3 * s - up * 0.65 * s], [0.46, max(rt, 0.38), rt]), k=0.08)
-
 
 def _head(f, L):
     """Head in the frame L (x its left, -y toward the nose)."""
@@ -129,7 +110,6 @@ def _head(f, L):
 def measure_height(m):
     """Top of the skull above the base top (ears and hackles excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/black_shuck.py",

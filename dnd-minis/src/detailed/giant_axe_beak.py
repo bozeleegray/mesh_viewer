@@ -18,9 +18,7 @@ the 2024 rules; it was not checked against the book.
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
-from detailkit.sdf import Prim, smax
 from detailkit import rustmodel
 
 META = {"name": "Giant Axe Beak", "diam": 50.0, "size": "L", "height": 50.0, "color": (150, 116, 80)}
@@ -32,44 +30,6 @@ TAGS = {"category": "monster", "race": "axe beak", "creature_type": "monstrosity
 INFO = {}
 
 
-class _Axe(Prim):
-    """A plate in the head's (y, z) plane. poly: its outline; edge: (first, last) outline points of the cutting edge;
-    root: half thickness at the root; the plate thins toward the edge."""
-
-    def __init__(self, K, poly, edge, root, thin, slope):
-        self.K, self.p, self.root, self.thin, self.slope = K, poly, root, thin, slope
-        self.e = poly[edge[0]:edge[1] + 1]
-
-    def bbox(self):
-        q = np.array([self.K.p((x, y, z)) for x in (-self.root, self.root) for y, z in self.p])
-        return q.min(0) - 0.3, q.max(0) + 0.3
-
-    @staticmethod
-    def _dist(y, z, p, closed):
-        d, inside = np.full(y.shape, 1e9), np.zeros(y.shape, bool)
-        q = np.roll(p, -1, 0) if closed else p[1:]
-        for a, b in zip(p, q):
-            e = b - a
-            t = np.clip(((y - a[0]) * e[0] + (z - a[1]) * e[1]) / (e @ e + 1e-12), 0, 1)
-            d = np.minimum(d, (y - a[0] - e[0] * t) ** 2 + (z - a[1] - e[1] * t) ** 2)
-            if closed:
-                c = (a[1] > z) != (b[1] > z)
-                inside ^= c & (y < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
-        return np.sqrt(d), inside
-
-    def __call__(self, X, Y, Z):
-        X, Y, Z = np.broadcast_arrays(X, Y, Z)
-        K = self.K
-        w = [(A - K.c[i]) / K.s for i, A in enumerate((X, Y, Z))]
-        x, y, z = (sum(K.R[i, j] * w[i] for i in range(3)) for j in range(3))
-        d, ins = self._dist(y, z, self.p, True)
-        d = np.where(ins, -d, d)
-        c, _ = self._dist(y, z, self.e, False)
-        bevel = 0.13 * np.exp(-((c - 2.1) / 0.16) ** 2)       # the line where the edge was honed
-        th = np.minimum(self.root, self.thin + self.slope * c) - bevel
-        return smax(d, np.abs(x) - th, 0.35) * K.s * 0.95
-
-
 def build():
     return rustmodel.build("giant_axe_beak", INFO)  # dnd-models/src/models/giant_axe_beak.rs
 
@@ -77,7 +37,6 @@ def build():
 def measure_height(m):
     """Top of the skull, without the crest, above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_axe_beak.py",
