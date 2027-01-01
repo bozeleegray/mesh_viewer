@@ -94,8 +94,8 @@ fn stool(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     let post = l.p(-ex + 0.2, -ey + 0.2, 0.0);
     let post_top = l.p(-ex + 0.2, -ey + 0.2, 5.4);
     let _ = post;
-    o.push(add(Tube::new(&[post_top + v(0.0, 0.0, -4.4), post_top], &[0.34, 0.34], false), 0.05));
-    o.push(add(Sphere(post_top, 0.42), 0.04));
+    o.push(add(Tube::new(&[post_top + v(0.0, 0.0, -4.4), post_top], &[cfg.pick(0.34, 0.5); 2], false), 0.05));
+    o.push(add(Sphere(post_top, cfg.pick(0.42, 0.58)), 0.04));
     let _ = cfg;
 }
 
@@ -258,10 +258,10 @@ fn shopkeeper(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
     }
     if let Some(l) = spot(39.0, 7.15) {
         // duster: a handle and a tuft of feathers
-        o.push(add(l.cone([0.0, -0.05, 0.3], [0.5, -0.5, 3.0], 0.3, 0.27), 0.03));
+        o.push(add(l.cone([0.0, -0.05, 0.3], [0.5, -0.5, 3.0], cfg.pick(0.3, 0.5), cfg.pick(0.27, 0.5)), 0.03));
         o.push(add(l.ell([0.6, -0.7, 3.5], [0.75, 0.42, 0.9]), 0.05));
         for (x, len) in [(-0.4, 1.0), (0.2, 1.3), (0.7, 0.9)] {
-            o.push(add(l.cone([0.6 + x * 0.6, -0.7, 3.2], [0.6 + x, -0.9, 3.5 + len], 0.3, 0.26), 0.03));
+            o.push(add(l.cone([0.6 + x * 0.6, -0.7, 3.2], [0.6 + x, -0.9, 3.5 + len], cfg.pick(0.3, 0.5), cfg.pick(0.26, 0.45)), 0.03));
         }
     }
     // cinch knot at the hip

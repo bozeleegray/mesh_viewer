@@ -229,7 +229,7 @@ pub fn tapped_cask(cfg: &Cfg, r: f64, h: f64) -> Manifold {
         sphere(t, cfg.seg(16)).translate(tap[0], tap[1], tap[2]),
         // the handle of the tap
         cyl(0.0, front - 1.0, tap[2], cfg.pick(0.42, 0.5), 1.5, 16),
-        bx(-0.8, 0.8, front - 1.0 - t, front - 1.0 + t, tap[2] + 1.1, tap[2] + 1.9),
+        bx(-0.8, 0.8, front - 1.0 - t, front - 1.0 + t, tap[2] + 1.1, tap[2] + cfg.pick(1.9, 2.1)),
         // what runs out
         cyl(0.0, tap[1], 0.0, cfg.pick(0.42, 0.5), tap[2], 16),
         sphere(1.0, cfg.seg(32)).scale(1.9, 1.4, 0.5).translate(0.3, tap[1] - 0.3, 0.0),

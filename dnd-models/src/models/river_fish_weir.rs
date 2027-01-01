@@ -240,7 +240,7 @@ fn bear(cfg: &Cfg) -> Vec<Op> {
 /// The next fish, on its way out of the water into the bear's mouth, in a ring of splashes.
 fn leaper(cfg: &Cfg) -> Vec<Op> {
     let k = Local::new(v(-18.6, -10.4, WATER), rot(0.0, 0.0, 0.0), 1.0);
-    let fin = cfg.pick(0.32, 0.45);
+    let fin = cfg.pick(0.32, 0.5);
     let mut o = vec![
         add(k.vine(&[[0.3, 0.0, -0.8], [-0.1, 0.0, 1.6], [0.3, 0.0, 4.2], [1.5, 0.0, 6.3], [2.7, 0.0, 7.4]], &[0.6, 0.85, 1.15, 1.05, 0.6]), 0.0),
         // back fin and belly fins
@@ -364,7 +364,7 @@ fn cub(cfg: &Cfg) -> Vec<Op> {
     }
     let h = Local::new(k.p(0.0, -1.0, 9.9), k.r * rot(6.0, 0.0, 0.0), 1.0);
     o.extend(cub_head(cfg, &h, true));
-    let fin = cfg.pick(0.34, 0.45);
+    let fin = cfg.pick(0.34, 0.5);
     o.push(add(h.ell([0.2, -2.75, -1.35], [2.3, cfg.pick(0.65, 0.75), 0.85]), 0.05));
     for z in [-0.6, -2.1] {
         o.push(add(h.cone([2.2, -2.75, -1.35], [3.4, -2.75, z], 0.42, fin), 0.1));

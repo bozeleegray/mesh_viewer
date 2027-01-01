@@ -68,7 +68,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(
             Tube::new(
                 &[pp(v(sx * 1.4, -0.6, 1.4)), pp(v(sx * 2.6, -0.4, 2.6)), pp(v(sx * 3.0, -1.2, 3.8)), pp(v(sx * 2.6, -2.0, 4.4))],
-                &[0.55, 0.45, 0.35, cfg.r_feature(0.24)],
+                &[0.55, cfg.pick(0.45, 0.5), cfg.pick(0.35, 0.5), cfg.r_feature(0.24)],
                 false,
             ),
             0.1,
@@ -150,7 +150,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(
             Tube::new(
                 &[sk + v(sx * 0.6, -1.0, -0.9), sk + v(sx * 1.1, -1.5, -0.2), sk + v(sx * 1.0, -1.4, 0.6)],
-                &[0.32, 0.28, cfg.r_feature(0.22)],
+                &[cfg.pick(0.32, 0.5), cfg.pick(0.28, 0.48), cfg.r_feature(0.22)],
                 false,
             ),
             0.03,

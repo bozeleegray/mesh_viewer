@@ -155,7 +155,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let rt = v(6.4, 4.0, ww + 0.3);
     // bog-oak root
     gops.push(add(
-        Tube::new(&[rt, rt + v(1.4, 1.0, 0.8), rt + v(2.6, 0.4, 1.8), rt + v(3.2, -0.6, 2.2)], &[0.8, 0.6, 0.45, 0.35], false),
+        Tube::new(&[rt, rt + v(1.4, 1.0, 0.8), rt + v(2.6, 0.4, 1.8), rt + v(3.2, -0.6, 2.2)], &[0.8, 0.6, cfg.pick(0.45, 0.5), cfg.pick(0.35, 0.5)], false),
         0.1,
     ));
     let mut ground = Field::from_ops(&gops, cfg.vox(0.08), 0.6);

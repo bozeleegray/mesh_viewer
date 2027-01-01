@@ -342,7 +342,7 @@ pub fn punt(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, w: f64, rot: f64) -> Mani
     let hi_i = bx(-(l / 2.0 - wt * 1.4), l / 2.0 - wt * 1.4, -(w / 2.0 - wt), w / 2.0 - wt, h + 0.5, h + 0.51);
     let inner = hull(&[lo_i, hi_i]);
     let boat = &hull_ - &inner;
-    let thwart = bx(-1.2, 1.2, -w / 2.0 + 0.3, w / 2.0 - 0.3, h - 1.0, h - 0.2);
+    let thwart = bx(-1.2, 1.2, -w / 2.0 + 0.3, w / 2.0 - 0.3, h - cfg.pick(1.0, 1.25), h - 0.2);
     let pole = rod(v(-l / 2.0 + 2.5, -1.2, wt + 0.5), v(l / 2.0 - 1.5, 1.0, wt + 0.5), cfg.r_haft(0.55), cfg.seg(24));
     let ribs = [-4.5, 4.5]
         .into_iter()
@@ -641,7 +641,7 @@ pub fn dock_punt(cfg: &Cfg, x: f64, y: f64, z: f64, l: f64, w: f64, rot: f64) ->
     let thw = cfg.pick(1.0, 1.2);
     let mut parts = vec![boat];
     for xt in [-l * 0.22, l * 0.22] {
-        parts.push(bx(xt - thw, xt + thw, -w / 2.0 + 0.3, w / 2.0 - 0.3, h - 1.1, h - 0.2));
+        parts.push(bx(xt - thw, xt + thw, -w / 2.0 + 0.3, w / 2.0 - 0.3, h - cfg.pick(1.1, 1.25), h - 0.2));
     }
     for xr in [-l * 0.1, l * 0.36] {
         parts.push(bx(xr - 0.45, xr + 0.45, -w / 2.0 + 0.3, w / 2.0 - 0.3, wt - 0.1, wt + 0.45));

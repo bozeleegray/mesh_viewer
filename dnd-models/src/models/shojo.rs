@@ -195,7 +195,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // a gold roundel on the sleeve
         f.add(Ring(sc, v(1.0, 0.0, 0.0), 0.3, 0.1), 0.03);
         // long, shaggy forearm
-        f.add(Displace(Tube::new(&[el, hd], &[0.38, 0.32], false), &fur, 0.15), 0.1);
+        f.add(Displace(Tube::new(&[el, hd], &[cfg.pick(0.38, 0.52), cfg.pick(0.32, 0.5)], false), &fur, 0.15), 0.1);
         // big hand
         f.add(Ellipsoid(hd, v(0.42, 0.4, 0.5), M3::ID), 0.08);
     }

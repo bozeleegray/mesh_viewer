@@ -257,7 +257,7 @@ fn head(cfg: &Cfg, f: &mut Field) {
             ll.ell(v(s * 0.64, -1.65, 0.22), v(0.46, cfg.pick(0.55, 0.42), cfg.pick(0.4, 0.34)), M3::ID),
             cfg.pick(0.1, 0.2),
         ));
-        ops.push(add(ll.ell(v(s * 1.62, 0.35, 0.1), v(0.3, 0.46, 0.66), rot(12.0, 0.0, s * 25.0)), 0.12)); // ear
+        ops.push(add(ll.ell(v(s * 1.62, 0.35, 0.1), v(cfg.pick(0.3, 0.5), 0.46, 0.66), rot(12.0, 0.0, s * 25.0)), 0.12)); // ear
         if !cfg.fdm {
             ops.push(sub(ll.ell(v(s * 1.88, 0.2, 0.15), v(0.16, 0.2, 0.34), M3::ID), 0.06));
         }

@@ -204,7 +204,7 @@ fn dugout(cfg: &Cfg) -> Vec<Op> {
         o.push(sub(Sphere(c + d * 0.3, cfg.pick(0.2, 0.26)), 0.03));
     }
     // a thwart, a gourd to bail with, a mooring ring of vine at the bow
-    o.push(add(b.cuboid([0.0, 2.2, 3.0], [2.9, 0.8, 0.35], 0.12), 0.06));
+    o.push(add(b.cuboid([0.0, 2.2, 3.0], [2.9, 0.8, cfg.pick(0.35, 0.5)], 0.12), 0.06));
     let g = b.p(0.9, -1.7, 2.2);
     o.push(add(Ellipsoid(g, v(1.0, 1.0, 0.85), M3::ID), 0.08));
     o.push(sub(Sphere(g + UP * 0.8, 0.72), 0.06));

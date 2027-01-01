@@ -225,7 +225,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ey = -ey;
     }
     let pp = |h: f64, x: f64, y: f64| sc + u * h + ex * x + ey * y;
-    f.add(Tube::new(&[pp(-0.8, 0.0, 0.0), pp(11.5, 0.0, 0.0)], &[0.42, 0.36], false), 0.04); // pole
+    f.add(Tube::new(&[pp(-0.8, 0.0, 0.0), pp(11.5, 0.0, 0.0)], &[cfg.pick(0.42, 0.55), cfg.pick(0.36, 0.5)], false), 0.04); // pole
     // heaped earth at its foot
     f.add(
         Displace(
@@ -235,7 +235,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         ),
         0.3,
     );
-    f.add(Tube::new(&[pp(6.6, -3.0, 0.0), pp(6.6, 3.0, 0.1)], &[0.36, 0.36], false), 0.04); // crossbar (arms)
+    f.add(Tube::new(&[pp(6.6, -3.0, 0.0), pp(6.6, 3.0, 0.1)], &[cfg.pick(0.36, 0.5); 2], false), 0.04); // crossbar (arms)
     for sx in [-1.0, 1.0] {
         // straw tufts at the arm ends
         for j in 0..4 {
@@ -352,7 +352,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
             let a = (-25.0 + 25.0 * k as f64).to_radians();
             let d = v(sx * a.sin() * 0.8 + 0.1 * sx, -1.0, -0.2).unit();
             let ff = spline(&[hd, hd + d * 0.9, hd + d * 1.5 + v(0.0, 0.0, -0.5)], 2);
-            f.add(Tube::new(&ff, &[0.34, 0.32, 0.3, 0.3, tr(0.25)], false), 0.05);
+            f.add(Tube::new(&ff, &[0.34, 0.32, 0.3, 0.3, tr(0.25)].map(|r: f64| cfg.pick(r, r.max(0.5))), false), 0.05);
         }
         for (q, ll) in [(el + v(0.0, 0.0, -0.55), 0.9), (hd + v(0.0, 0.3, -0.5), 0.7)] {
             // mud sagging off the arm

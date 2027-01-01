@@ -111,7 +111,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
                     h0 + rh * v(sx * 2.6, 0.4, -1.4),
                     h0 + rh * v(sx * 2.2, -0.6, -1.0),
                 ],
-                &[0.55, 0.5, 0.42, 0.34, cfg.r_feature(0.24)],
+                &[0.55, 0.5, cfg.pick(0.42, 0.5), cfg.pick(0.34, 0.48), cfg.r_feature(0.24)],
                 false,
             ),
             0.15,

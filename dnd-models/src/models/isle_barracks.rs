@@ -170,8 +170,10 @@ fn quarters(cfg: &Cfg) -> Vec<Manifold> {
     ];
     // plates, a jug and mugs; one of the mugs has fallen over
     let top = z + 8.4;
+    // solid on FDM, where the rim would be too thin
+    let well = cfg.pick(0.25, 0.5);
     for (x, y) in [(-3.6, -3.2), (-1.0, 0.0), (5.4, -3.2), (9.4, 0.1), (13.6, -3.1)] {
-        out.push(lathe(cfg, &[[0.0, -0.2], [1.0, -0.2], [1.7, 0.5], [1.1, 0.5], [0.9, 0.25], [0.0, 0.25]], x, y, top, 28));
+        out.push(lathe(cfg, &[[0.0, -0.2], [1.0, -0.2], [1.7, 0.5], [1.1, 0.5], [0.9, well], [0.0, well]], x, y, top, 28));
         out.push(cyl(x + 2.1, y + 0.5, top - 0.1, 0.65, 1.5, s));
     }
     out.push(lathe(cfg, &[[0.0, -0.1], [0.9, -0.1], [1.4, 1.0], [0.7, 2.6], [0.9, 3.4], [0.0, 3.4]], 2.4, -1.4, top, 28));

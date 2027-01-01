@@ -80,7 +80,7 @@ fn kettle(cfg: &Cfg, r: f64, hang: f64) -> Manifold {
     let seg = cfg.seg(32);
     let wire = cfg.pick(0.45, 0.55);
     let belly = &sphere(r, seg).scale(1.0, 1.0, 0.95).translate(0.0, 0.0, -0.45 * r) ^ &bx(-9.0, 9.0, -9.0, 9.0, -9.0, 0.0);
-    let hollow = cyl(0.0, 0.0, -0.8, 0.72 * r, 3.0, seg);
+    let hollow = cyl(0.0, 0.0, -0.8, cfg.pick(0.72, 0.52) * r, 3.0, seg);
     let mut parts = vec![
         &(&belly + &cyl(0.0, 0.0, -0.8, 0.98 * r, 0.8, seg)) - &hollow,
         // the soup boils over a bulge of bubbles

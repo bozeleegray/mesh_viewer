@@ -356,9 +356,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     // knocked-over offerings
     let cs = v(-6.5, -2.5, gg);
     f.add(Cone(cs, cs + v(0.0, 0.0, 0.5), 0.9, 0.6), 0.03);
-    f.add(Tube::new(&[cs + v(0.0, 0.0, 0.4), cs + v(0.0, 0.0, 2.6)], &[0.32, 0.32], false), 0.02); // candle stand
+    f.add(Tube::new(&[cs + v(0.0, 0.0, 0.4), cs + v(0.0, 0.0, 2.6)], &[cfg.pick(0.32, 0.5); 2], false), 0.02); // candle stand
     f.add(Cone(cs + v(0.0, 0.0, 2.5), cs + v(0.0, 0.0, 2.75), 0.45, 0.6), 0.02); // drip pan
-    f.add(Tube::new(&[cs + v(0.0, 0.0, 2.7), cs + v(0.0, 0.0, 3.6)], &[0.42, 0.42], false), 0.02);
+    f.add(Tube::new(&[cs + v(0.0, 0.0, 2.7), cs + v(0.0, 0.0, 3.6)], &[cfg.pick(0.42, 0.5); 2], false), 0.02);
     let ib = v(-4.0, -6.5, gg);
     // incense burner
     f.add(

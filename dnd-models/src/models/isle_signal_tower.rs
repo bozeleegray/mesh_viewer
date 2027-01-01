@@ -377,7 +377,8 @@ fn johns(cfg: &Cfg) -> Manifold {
         bx(0.2, 1.9, 0.5, 1.15, -4.2, -2.6),
     ];
     // pegs
-    out.extend([-2.0, 2.0].map(|x| bx(x - 0.45, x + 0.45, -1.5, 1.5, -1.2, 1.4)));
+    let peg = cfg.pick(0.45, 0.5);
+    out.extend([-2.0, 2.0].map(|x| bx(x - peg, x + peg, -1.5, 1.5, -1.2, 1.4)));
     union(&out)
 }
 

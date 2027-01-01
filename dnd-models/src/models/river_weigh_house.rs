@@ -185,7 +185,7 @@ fn suspects(cfg: &Cfg) -> Manifold {
         sculpted(cfg, &duck(cfg, &Local::new(v(-ARM, -0.2, z), M3::ID, 1.3), 0.0)),
         frog(cfg, ARM, 0.0, z - 0.05, 0.0, s),
         // brim and point, which leans back
-        cyl(ARM, y, z + brow, 1.9, cfg.pick(0.7, 0.9), seg),
+        cyl(ARM, y, z + brow, 1.9, cfg.pick(0.7, 1.0), seg),
         hull(&[cyl(ARM, y, z + brow + 0.5, 1.2, 0.1, seg), sphere(0.5, 16).translate(ARM + 0.4, y + 0.7, z + brow + 4.2)]),
     ])
 }

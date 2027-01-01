@@ -207,7 +207,7 @@ fn tray(cfg: &Cfg, h: f64, o: &mut Vec<Op>) {
                 o.push(sub(b.cone([s * 1.02, y - 1.15, 0.3 - 0.3 * k as f64], [s * 0.9, y - 0.1, -0.35 - 0.2 * k as f64], 0.17, 0.13), 0.03));
             }
         }
-        o.push(add(b.cone([s * 0.4, 0.05, -0.7], [s * 0.45, -0.05, -1.5], 0.3, 0.3), 0.06)); // leg
+        o.push(add(b.cone([s * 0.4, 0.05, -0.7], [s * 0.45, -0.05, -1.5], cfg.pick(0.3, 0.5), cfg.pick(0.3, 0.5)), 0.06)); // leg
         o.push(add(b.ell([s * 0.45, -0.25, -1.42], [0.36, 0.62, 0.26]), 0.05));
         o.push(add(b.sphere([s * 0.52, -1.42, 1.5], 0.2), 0.02)); // bright eye
         if !cfg.fdm {

@@ -385,8 +385,11 @@ fn framed_chart(cfg: &Cfg, x0: f64, x1: f64, yw: f64, z0: f64, z1: f64) -> Manif
 fn oilskin_pegs(cfg: &Cfg, xw: f64, y: f64, z: f64) -> Manifold {
     let rail = bx(xw - cfg.pick(0.8, 1.2), xw + 0.01, y - 3.4, y + 3.4, z, z + 1.2);
     let ct = cfg.pick(1.2, 1.5);
-    let pegs =
-        [y - 1.8, y + 1.8].into_iter().map(|yy| bx(xw - 2.0, xw, yy - 0.4, yy + 0.4, z + 0.2, z + 1.0)).collect::<Vec<_>>();
+    let pw = cfg.pick(0.4, 0.5);
+    let pegs = [y - 1.8, y + 1.8]
+        .into_iter()
+        .map(|yy| bx(xw - 2.0, xw, yy - pw, yy + pw, z + 0.6 - pw, z + 0.6 + pw))
+        .collect::<Vec<_>>();
     let coat = hull(&[
         bx(xw - ct, xw + 0.01, y - 2.8, y - 0.8, z - 0.01, z + 0.6),
         bx(xw - ct - 0.4, xw + 0.01, y - 3.6, y + 0.0, z - 9.5, z - 9.0),

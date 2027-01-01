@@ -177,7 +177,7 @@ fn birds(cfg: &Cfg) -> Vec<Manifold> {
     let e = |x: f64, y: f64, z: f64, r: f64, s: [f64; 3]| ball(cfg, c[0] + x, c[1] + y, c[2] + z, r, s, 20);
     out.extend([e(0.9, -0.5, 0.7, 0.85, [1.0, 0.85, 1.2]), e(0.5, 0.9, 0.7, 0.85, [0.85, 1.0, 1.2]), e(-0.8, 0.1, 1.0, 1.05, [1.0, 1.0, 1.1]), e(-0.8, -0.1, 2.3, 0.75, [1.0; 3])]);
     for q in [-0.3, 0.3] {
-        out.push(hull(&[at(&sphere(0.4, 12), c + v(-0.8, -0.5, 2.6)), at(&sphere(tip, 12), c + v(-0.8 + q, -1.2, 3.4))]));
+        out.push(hull(&[at(&sphere(cfg.pick(0.4, 0.5), 12), c + v(-0.8, -0.5, 2.6)), at(&sphere(tip, 12), c + v(-0.8 + q, -1.2, 3.4))]));
     }
     // on the roof of the hut
     let k = 0.86;

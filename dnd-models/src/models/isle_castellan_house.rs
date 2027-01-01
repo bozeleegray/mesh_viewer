@@ -261,7 +261,7 @@ fn bedchamber(cfg: &Cfg) -> Vec<Manifold> {
         chest(cfg, 10.6, 17.4, -1.8, 1.6, f, 3.4),
         hearth(cfg, 0.0, 0.0, f, 1.0).rotate(0.0, 0.0, -90.0).translate(X - T, HEARTH, 0.0),
         table(cfg, 26.4, 13.6, f, 6.0, 4.4, 6.0),
-        lathe(cfg, &[[0.0, 0.0], [1.0, 0.0], [1.9, 1.3], [1.5, 1.3], [0.9, 0.5], [0.0, 0.5]], 26.4, 13.6, f + 5.95, 28),
+        lathe(cfg, &[[0.0, 0.0], [1.0, 0.0], [1.9, 1.3], [cfg.pick(1.5, 0.7), 1.3], [cfg.pick(0.9, 0.4), cfg.pick(0.5, 0.8)], [0.0, cfg.pick(0.5, 0.8)]], 26.4, 13.6, f + 5.95, 28),
         wardrobe(cfg),
     ];
     let xs = linspace(-X + T + 1.0, rail_x, 3).map(|x| [x, rail_y]);

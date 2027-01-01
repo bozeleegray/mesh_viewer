@@ -66,7 +66,7 @@ fn bearing(cfg: &Cfg) -> Manifold {
         // cap on the end of the axle
         cyl_y(0.0, AXLE, 2.6, -13.2, -12.4, seg),
         cyl_y(0.0, AXLE, 3.2, -12.5, -9.2, seg),
-        cyl_y(0.0, AXLE, 4.2, -9.8, -9.2, seg),
+        cyl_y(0.0, AXLE, 4.2, cfg.pick(-9.8, -10.2), -9.2, seg),
         bx(-3.2, 3.2, -9.4, -7.2, AXLE - 3.6, AXLE + 3.6),
     ];
     let r = cfg.pick(0.5, 0.6);

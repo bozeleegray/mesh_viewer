@@ -413,7 +413,8 @@ pub fn ballista(cfg: &Cfg) -> Manifold {
             out.extend((0..3).map(|k| at(&torus(1.45, 0.3, 10, s), v(x, -7.0, 8.6 + 1.2 * f64::from(k)))));
         }
         out.push(cyl(x, -7.0, 13.5, 1.8, 0.9, s));
-        out.push(bx(x - 1.9, x + 1.9, -7.4, -6.6, 14.3, 15.1));
+        let key = cfg.pick(0.4, 0.5);
+        out.push(bx(x - 1.9, x + 1.9, -7.0 - key, -7.0 + key, 14.3, 15.1));
         // arm and its half of the string
         let tip = v(9.6 * s1, -2.6, 9.9);
         out.push(chain(&[v(x, -7.0, 9.9), tip], &[1.0, 0.75], s));

@@ -283,9 +283,9 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         // fingers curled up round the foot ring
         let a = (-60.0 + 60.0 * j as f64).to_radians();
         let q = v(sd[0] + 1.05 * a.cos(), sd[1] + 1.05 * a.sin(), sd[2] - 0.1);
-        f.add(Tube::new(&[hd_r + v(0.3 * a.cos(), 0.3 * a.sin(), 0.3), q], &[0.36, 0.33], false), 0.12);
+        f.add(Tube::new(&[hd_r + v(0.3 * a.cos(), 0.3 * a.sin(), 0.3), q], &[cfg.pick(0.36, 0.5), cfg.pick(0.33, 0.5)], false), 0.12);
     }
-    f.add(Tube::new(&[hd_r + v(-0.3, -0.2, 0.2), sd + v(-1.0, -0.6, 0.0)], &[0.36, 0.33], false), 0.12); // thumb
+    f.add(Tube::new(&[hd_r + v(-0.3, -0.2, 0.2), sd + v(-1.0, -0.6, 0.0)], &[cfg.pick(0.36, 0.5), cfg.pick(0.33, 0.5)], false), 0.12); // thumb
     // octagonal kanabo with pyramidal iron studs, an iron collar and a round grip
     let kb0 = v(hd_l[0] + 0.6, hd_l[1] - 0.9, tt - 0.3);
     let ka = hd_l + v(0.05, -0.15, 0.95); // the head starts just above the fist
@@ -421,7 +421,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     for z in [0.7, 2.9] {
         f.add(Ring(ck + v(0.0, 0.0, z), UP, 1.85, 0.3), 0.02);
     }
-    f.add(Tube::new(&[ck + v(0.3, 0.0, 3.6), ck + v(1.6, -1.2, 5.0)], &[0.3, 0.3], false), 0.03); // ladle handle
+    f.add(Tube::new(&[ck + v(0.3, 0.0, 3.6), ck + v(1.6, -1.2, 5.0)], &[cfg.pick(0.3, 0.5); 2], false), 0.03); // ladle handle
     f.add(Cone(ck + v(0.0, 0.2, 3.5), ck + v(0.0, 0.2, 4.1), 0.55, 0.6), 0.03);
     // the defeated samurai's kabuto lying on the floor before him, a little askew
     let kc = v(-5.6, -6.4, gg + 1.0);
@@ -457,7 +457,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         f.add(
             Tube::new(
                 &[kc + rk * v(sx * 0.3, -1.6, 0.25), kc + rk * v(sx * 0.9, -2.0, 1.0), kc + rk * v(sx * 1.2, -1.9, 1.8)],
-                &[0.3, 0.27, cfg.r_feature(0.24)],
+                &[cfg.pick(0.3, 0.5), cfg.pick(0.27, 0.5), cfg.r_feature(0.24)],
                 false,
             ),
             0.05,
