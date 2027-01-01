@@ -1,9 +1,9 @@
-//! Lift Bridge (#1527), 4x1. The bridge runs along X, so its river runs along Y: on the table it is turned a quarter to stand across
-//! the stream. Two abutments of stone-filled cribs at the height of the wharf leave a gap of 33 mm. The span between them is a
+//! Lift Bridge (#1527), 1x4. The river runs along X as on every plate of the set, and the bridge along Y across it, the booth in
+//! front. In this file the bridge lies along X with the booth on the left; `build` turns it a quarter at the end. Two abutments of stone-filled cribs at the height of the wharf leave a gap of 33 mm. The span between them is a
 //! separate piece that sits on four pins, either on the ledges of the abutments or, raised, on the cross beams of the two frames,
 //! 30.5 mm above the deck: lift it out, push it in from the side, set it down. Over each frame lies a pair of balance beams with
-//! a chest of stones at the end toward the land. The bridge-keeper's booth stands on four posts astride the left end, with a
-//! ladder, a windlass and a bunk; it is low by design. A troll looks out from under the right ledge. The ends take the clips of
+//! a chest of stones at the end toward the land. The bridge-keeper's booth stands on four posts astride that end, with a
+//! ladder, a windlass and a bunk; it is low by design. A troll looks out from under the far ledge. The ends take the clips of
 //! the wharf. Pieces: bridge, span and roof.
 use crate::geom::v;
 use crate::kits::capital::bed;
@@ -209,6 +209,11 @@ fn span(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     diff(&union(&parts), &sockets)
 }
 
+/// From the frame of this file to the plate, whose river runs along X: the left end comes to the front.
+fn across(m: &Manifold) -> Manifold {
+    m.rotate(0.0, 0.0, 90.0)
+}
+
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let mut rng = Rng::new(1527);
     let rng = &mut rng;
@@ -217,7 +222,6 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let [depth, bar, r, reach] = JOINT;
     let sockets = [[2.0 * G, MID, 0.0], [-2.0 * G, MID, 180.0]].map(|e| dogbone_socket(cfg, e, DECK, depth, bar, r, reach));
     let mut parts = vec![
-        water(cfg, 1.0, 4.0, &[], 1527).rotate(0.0, 0.0, 90.0),
         diff(&timber, &sockets),
         frame(cfg, 13.0),
         mirrored(&frame(cfg, 8.4)),
@@ -234,7 +238,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     }
     let (roof, _) = gable_roof(cfg, CL, CW, FLOOR - 0.1 + CH, rng, 45.0, "shingle", 1.1, 0.9, T, "plank", None, None, 2.6, Some(3.6));
     parts.extend(rails(cfg));
-    filled(vec![("bridge", union(&parts)), ("span", span(cfg, rng)), ("roof", roof.translate(CX, 0.0, 0.0))])
+    let bridge = &across(&union(&parts)) + &water(cfg, 1.0, 4.0, &[], 1527);
+    filled(vec![("bridge", bridge), ("span", across(&span(cfg, rng))), ("roof", across(&roof.translate(CX, 0.0, 0.0)))])
 }
 
 #[cfg(test)]
@@ -251,6 +256,14 @@ mod tests {
                 assert!((&rails ^ &up.translate(d, 0.0, 0.0)).is_empty(), "{d}, fdm {fdm}");
             }
         }
+    }
+
+    /// On the plate the bridge runs along Y over its whole length of four squares; the river runs along X.
+    #[test]
+    fn bridge_lies_across_the_river() {
+        let cfg = &Cfg { draft: true, ..Cfg::default() };
+        let b = crate::kits::village::bounds(&across(&abutment(cfg, &mut Rng::new(1))));
+        assert!(b[0] > -G / 2.0 && b[3] < G / 2.0 && b[1] > 0.0 && b[4] > X1 - 0.1 && b[4] < 2.0 * G, "{b:.2?}");
     }
 
     #[test]

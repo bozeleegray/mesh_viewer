@@ -15,9 +15,6 @@ underneath; a narrow pedicel; an ovoid abdomen under a pile of fine front-to-bac
 raised lanceolate heart mark, sigilla and chevrons, an epigastric furrow with book-lung opercula and
 slits and a tracheal spiracle on the venter, ending in finger-like spinnerets; web strands (>= 0.9 mm)
 over a rocky 50 mm base. Realism passes: #351, a later anatomy pass, and a podomere/setae pass."""
-import math
-
-import numpy as np
 
 from detailkit import rustmodel
 
@@ -31,46 +28,8 @@ def build():
     return rustmodel.build("giant_spider", INFO)  # dnd-models/src/models/giant_spider.rs
 
 
-# used by other figures
-def _hvec(s, yaw):
-    a = math.radians(yaw)
-    return np.array([s * math.cos(a), math.sin(a), 0.0])
-
-
-def _limb_points(hip, s, yaw, yaw_step, lens, elevs, ground, tar_rel=28.0):
-    """Joint positions by forward kinematics. lens/elevs cover all segments but the last two,
-    whose elevations are solved (bisection) so the tip lands at z = ground (tarsus flatter than
-    the metatarsus by tar_rel degrees). ground=None keeps the given elevations for every segment."""
-    pts = [np.asarray(hip, float)]
-    nfix = len(lens) - (2 if ground is not None else 0)
-    for i in range(nfix):
-        e = math.radians(elevs[i])
-        pts.append(pts[-1] + lens[i] * (math.cos(e) * _hvec(s, yaw + yaw_step * i) + np.array([0, 0, math.sin(e)])))
-    if ground is None:
-        return pts
-    Lm, Lt = lens[-2:]
-    hm, ht = _hvec(s, yaw + yaw_step * nfix), _hvec(s, yaw + yaw_step * (nfix + 1))
-    p = pts[-1]
-    drop = p[2] - ground
-    while Lm * math.sin(math.radians(85)) + Lt * math.sin(math.radians(85 - tar_rel)) < drop:
-        Lm *= 1.05
-        Lt *= 1.05
-    lo, hi = -85.0, 0.0
-    for _ in range(40):
-        m = 0.5 * (lo + hi)
-        z = p[2] + Lm * math.sin(math.radians(m)) + Lt * math.sin(math.radians(m + tar_rel))
-        lo, hi = (m, hi) if z < ground else (lo, m)
-    m = math.radians(0.5 * (lo + hi))
-    t = m + math.radians(tar_rel)
-    q = p + Lm * (math.cos(m) * hm + np.array([0, 0, math.sin(m)]))
-    pts.append(q)
-    pts.append(q + Lt * (math.cos(t) * ht + np.array([0, 0, math.sin(t)])))
-    return pts
-
-
 def measure_height(m):
     return INFO["body_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_spider.py",

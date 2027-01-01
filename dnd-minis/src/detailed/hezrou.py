@@ -56,11 +56,6 @@ class Tri(Prim):
         return np.sqrt(np.where(inside < 2, e2, pl)) - self.r
 
 
-def _loc(L, X, Y, Z):
-    q = (X - L.c[0], Y - L.c[1], Z - L.c[2])
-    return [(L.R[0, i] * q[0] + L.R[1, i] * q[1] + L.R[2, i] * q[2]) / L.s for i in range(3)]
-
-
 def build():
     return rustmodel.build("hezrou", INFO)  # dnd-models/src/models/hezrou.rs
 
@@ -68,7 +63,6 @@ def build():
 def measure_height(m):
     """Top of the eyes and brows above the base top (raised claw excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/hezrou.py",

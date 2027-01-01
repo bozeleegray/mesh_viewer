@@ -86,9 +86,7 @@ Royal Library (`capital_library`, #218) and Courthouse (`capital_courthouse`, #2
               cap, a ball and a spike. Built with the dome kit (`vkit_dome.dome_cap`, #137).
 
 Frame: x across, y deep (front -Y), z up, mm; everything stays inside its footprint box."""
-from detailkit import config, rustmodel
-from detailkit.config import fdm_pick
-from village.vkit import D, U, box
+from detailkit import rustmodel
 
 
 def guildhall():
@@ -118,34 +116,6 @@ courthouse.open_view = (("roof",), ("roof", "spire"))
 courthouse.open_el = 60.0
 
 
-def bookcase(x0, x1, y_back, z, h, side=+1, depth=2.6, shelves=4, rng=None):
-    """Bookcase against a wall at y = y_back (side=+1: wall behind at +y, case toward -y; -1 the
-    reverse): carcass, shelves, rows of books of varied height, a cornice board."""
-    s_ = side
-    ya, yb = sorted((y_back + 0.01 * s_, y_back - depth * s_))
-    case = box(x0, x1, ya, yb, z - 0.4, z + h)
-    pitch = (h - 1.2) / shelves
-    ft = fdm_pick(0.6, 1.0)
-    yo = ya if s_ > 0 else yb                      # open (front) face
-    cuts, books = [], []
-    for k in range(shelves):
-        zb = z + 0.6 + k * pitch
-        zt = zb + pitch - ft
-        cuts.append(box(x0 + ft, x1 - ft, *sorted((yo - 0.5 * s_, yo + (depth - 0.6) * s_)), zb, zt))
-        x = x0 + ft
-        while x < x1 - ft - 0.6:
-            w = rng.uniform(0.8, 1.15) if not config.FDM else rng.uniform(1.0, 1.4)   # resin: >= 0.65 mm after the gap
-            hh = (zt - zb) * rng.uniform(0.6, 0.92)
-            if config.FDM:
-                hh = zt - zb + 0.01                    # FDM: books run up to the shelf above (no free top edges)
-            yy0, yy1 = sorted((yo + 0.25 * s_, yo + (depth - 0.4) * s_))
-            if rng.uniform() < 0.9:
-                books.append(box(x, min(x + w - 0.15, x1 - ft), yy0, yy1, zb - 0.01, zb + hh))
-            x += w
-    cor = box(x0 - 0.4, x1 + 0.4, *sorted((y_back, yo - 0.5 * s_)), z + h - 0.01, z + h + fdm_pick(0.8, 1.3))
-    return U([D(case, cuts), cor] + books)
-
-
 def library():
     """Royal Library (#218), 3x2. See the module docstring."""
     return rustmodel.pieces("capital_library")
@@ -160,7 +130,6 @@ CAPITAL_CIVIC = {
     "capital_courthouse": ("Courthouse", (3, 2), courthouse),
     "capital_library": ("Royal Library", (3, 2), library),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/capital_civic.py",

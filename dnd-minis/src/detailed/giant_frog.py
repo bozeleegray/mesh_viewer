@@ -25,12 +25,8 @@ in place of the hooded half-domes: the upper lid is now a fold over the top of t
 edge rolled with a smooth intersection rather than a sharp cap that left a jagged seam; the lower lid
 is narrower; iris ring and horizontal pupil enlarged to match. The rolled lips are thinned to a jaw
 margin, so the upper jaw no longer reads as an overhanging shelf."""
-import math
-
-import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Func, frame
 
 META = {"name": "Giant Frog", "diam": 25.0, "size": "M", "height": 11.8, "color": (118, 150, 92)}
 TAGS = {"category": "monster", "race": "giant frog", "creature_type": "beast", "role": "animal", "weapons": [],
@@ -43,86 +39,8 @@ def build():
     return rustmodel.build("giant_frog", INFO)  # dnd-models/src/models/giant_frog.rs
 
 
-# used by other figures
-def _smax(a, b, r):
-    """Smooth maximum (rounded intersection) of two distance fields, blend radius r."""
-    h = np.clip(0.5 - 0.5 * (b - a) / r, 0.0, 1.0)
-    return b + (a - b) * h + r * h * (1.0 - h)
-
-
-def _n(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
-
-
-def _rot2(v, deg):
-    a = math.radians(deg)
-    return np.array([v[0] * math.cos(a) - v[1] * math.sin(a), v[0] * math.sin(a) + v[1] * math.cos(a)])
-
-
-def _axis_R(axis, ref=(0.0, 0.0, 1.0)):
-    """Rotation whose local z runs along axis (local x horizontal where possible)."""
-    u, v, w = frame(axis, ref)
-    return np.stack([u, v, w], 1)
-
-
-def _spindle(a, b, t, ru, rv, frac, off=(0.0, 0.0, 0.0)):
-    """Muscle belly: ellipsoid on segment a-b at parameter t, long axis along the segment."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = float(np.linalg.norm(b - a))
-    return Ellipsoid(a + (b - a) * t + np.asarray(off, float), (ru, rv, frac * L), _axis_R(b - a))
-
-
-def _about(c, R, pivot, Rh):
-    """Centre and rotation of an ellipsoid (c, R) turned by Rh about pivot."""
-    c, pivot = np.asarray(c, float), np.asarray(pivot, float)
-    return pivot + Rh @ (c - pivot), Rh @ (np.eye(3) if R is None else R)
-
-
-def _web(pts, zc, t, notches):
-    """Flat webbing slab: convex polygon pts (counter-clockwise, XY) at height zc, half thickness t,
-    with circular notches [(x, y, r)] cut into the free edge."""
-    P = np.asarray(pts, float)
-    edges = []
-    for i in range(len(P)):
-        a, b = P[i], P[(i + 1) % len(P)]
-        d = b - a
-        nrm = np.array([d[1], -d[0]]) / np.linalg.norm(d)  # outward for CCW
-        edges.append((a, nrm))
-
-    def fn(X, Y, Z):
-        d2 = None
-        for a, nrm in edges:
-            e = (X - a[0]) * nrm[0] + (Y - a[1]) * nrm[1]
-            d2 = e if d2 is None else np.maximum(d2, e)
-        for x, y, r in notches:
-            d2 = np.maximum(d2, r - np.sqrt((X - x) ** 2 + (Y - y) ** 2))
-        dz = np.abs(Z - zc) - t
-        return np.sqrt(np.maximum(d2, 0) ** 2 + np.maximum(dz, 0) ** 2) + np.minimum(np.maximum(d2, dz), 0)
-    lo = (P[:, 0].min() - 0.3, P[:, 1].min() - 0.3, zc - t - 0.3)
-    hi = (P[:, 0].max() + 0.3, P[:, 1].max() + 0.3, zc + t + 0.3)
-    return Func(fn, lo, hi)
-
-
-def _chain(ops, pts, r0, r1, k):
-    pts = np.asarray(pts, float)
-    n = len(pts)
-    for i in range(n - 1):
-        ra = r0 + (r1 - r0) * i / max(n - 1, 1)
-        rb = r0 + (r1 - r0) * (i + 1) / max(n - 1, 1)
-        ops.add(Cone(pts[i], pts[i + 1], ra, rb), k)
-
-
-def _normal(f, p):
-    e = f.h
-    g = np.array([float(np.subtract(*f.sample(np.array([p + d, p - d]))))
-                  for d in (np.array([e, 0, 0]), np.array([0, e, 0]), np.array([0, 0, e]))])
-    return _n(g)
-
-
 def measure_height(m):
     return INFO["fig_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/giant_frog.py",

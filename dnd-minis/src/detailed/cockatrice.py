@@ -17,11 +17,9 @@ shell fragments, and pebbles.
 
 Conventions: millimetres, Z up, the cockatrice faces -Y, x > 0 is its left side.
 """
-import math
 import numpy as np
 
-from detailkit import config, rustmodel
-from detailed.canine import FlatCone
+from detailkit import rustmodel
 from detailed.undead import Tube
 
 META = {"name": "Cockatrice", "diam": 25.0, "size": "S", "height": 22.0, "color": (176, 150, 104)}
@@ -29,16 +27,11 @@ TAGS = {"category": "monster", "race": "cockatrice", "creature_type": "monstrosi
         "gear": ["petrified rat", "eggshell", "pebbles"], "armor": "none", "features": ["beak", "tail", "wings",
         "claws", "feathers", "scales"], "pose": "hissing"}
 INFO = {}
-T_PLATE = None  # thickness of a feather / scale plate, set in build()
 
 
 def _n(v):
     v = np.asarray(v, float)
     return v / np.linalg.norm(v)
-
-
-def _rf(r):
-    return config.r_feature(r)
 
 
 def _grad(f, p):
@@ -49,27 +42,12 @@ def _grad(f, p):
     return _n(g) if np.linalg.norm(g) > 1e-9 else np.array([0, -1.0, 0])
 
 
-def _bump(u, c, w):
-    return math.exp(-((u - c) / w) ** 2)
-
-
-def _blade(ops, path, widths, t, normal, k=0.04):
-    """A flat blade (sickle feather, comb, barb) along path in the plane perpendicular to `normal`."""
-    for i in range(len(path) - 1):
-        seg = path[i + 1] - path[i]
-        side = np.cross(normal, seg)
-        if np.linalg.norm(side) < 1e-6:
-            continue
-        ops.add(FlatCone(path[i], path[i + 1], widths[i], widths[i + 1], t, side=side, rr=0.4 * t), k)
-
-
 def build():
     return rustmodel.build("cockatrice", INFO)  # dnd-models/src/models/cockatrice.rs
 
 
 def measure_height(m):
     return INFO["fig_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/cockatrice.py",

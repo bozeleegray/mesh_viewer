@@ -84,18 +84,6 @@ def boot_ops(ankle, fwd, s=1.0, ground=None, cuff=True):
     return ops, det
 
 
-def ring_points(f, center, radius_dirs, z, t_max=15.0, off=0.0):
-    """Surface points of f on a horizontal ring at height z around center (x, y), one per direction
-    angle in radius_dirs (degrees), offset off along the outward normal."""
-    pts = []
-    for a in np.radians(radius_dirs):
-        d = np.array([math.cos(a), math.sin(a), 0.0])
-        p = f.surface_point((center[0], center[1], z), d, t_max=t_max)
-        if p is not None:
-            pts.append(p + grad(f, p) * off)
-    return pts
-
-
 def rays_points(f, rays, off=0.0, t_max=15.0):
     """Surface points of f for rays [(origin, direction)], offset off along the outward normal."""
     pts = []

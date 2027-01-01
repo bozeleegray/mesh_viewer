@@ -21,10 +21,8 @@ Myth creature (no SRD statistics).
 
 Conventions: millimetres, Z up, it faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
 from detailkit import rustmodel
-from detailkit.sdf import FAR, Prim
 
 META = {"name": "Nian", "diam": 50.0, "size": "L", "height": 24.0, "color": (176, 128, 84)}
 TAGS = {"category": "monster", "race": "nian", "creature_type": "monstrosity", "role": "devourer",
@@ -35,19 +33,6 @@ TAGS = {"category": "monster", "race": "nian", "creature_type": "monstrosity", "
 INFO = {}
 
 
-class _Bounds(Prim):
-    """No geometry: widens the field built from the body ops so the horns, applied later, are not clipped."""
-
-    def __init__(self, lo, hi):
-        self.lo, self.hi = np.asarray(lo, float), np.asarray(hi, float)
-
-    def bbox(self):
-        return self.lo, self.hi
-
-    def __call__(self, X, Y, Z):
-        return np.full(np.broadcast(X, Y, Z).shape, FAR, np.float32)
-
-
 def build():
     return rustmodel.build("nian", INFO)  # dnd-models/src/models/nian.rs
 
@@ -55,7 +40,6 @@ def build():
 def measure_height(m):
     """Top of the shoulders above the base top (the horns excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/nian.py",

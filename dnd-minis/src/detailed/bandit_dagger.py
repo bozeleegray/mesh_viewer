@@ -98,28 +98,6 @@ def hood_ops(J):
     return ops, det
 
 
-def hood_folds(f, J):
-    """Soft folds radiating back from the face opening over the crown and down the sides. Traced on the
-    built hood surface (outermost crossing), so each groove has an even shallow depth along its length
-    instead of tunnelling in and out of the cloth. Resin only: they would thin the hood below the FDM
-    minimum beside the opening."""
-    if config.FDM:
-        return
-    s, R = J["hs"], J["Rh"]
-    C = J["head"] + R @ (np.array([0, 0.45, 0.15]) * s)
-    for a in (-72, -46, -20, 8, 34, 60):
-        ar = math.radians(a)
-        pts = []
-        for u in np.linspace(0.28, 1.0, 5):
-            dl = np.array([math.sin(ar) * 0.95, -0.6 + 1.25 * u, math.cos(ar) * 0.95])
-            q = f.surface_point(C, R @ dl, t_max=5.0 * s)
-            if q is not None:
-                pts.append(q + R @ _n(dl) * 0.03)
-        for i, (p0, p1) in enumerate(zip(pts[:-1], pts[1:])):
-            r = (0.12 - 0.02 * i) * s
-            f.sub(Cone(p0, p1, r, max(r - 0.02 * s, 0.05 * s)), k=0.1 * s)
-
-
 def build():
     return rustmodel.build("bandit_dagger", INFO)  # dnd-models/src/models/bandit_dagger.rs
 
@@ -127,7 +105,6 @@ def build():
 def measure_height(m):
     """Crown of the skull above the base top (the hood peak rises about 1 mm above it)."""
     return INFO.get("crown")
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/bandit_dagger.py",

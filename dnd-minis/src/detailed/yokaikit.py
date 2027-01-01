@@ -5,13 +5,11 @@ Conventions: millimetres, z = 0 at the base top. Not a figure: it has no META.""
 import math
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from detailkit import config
 from detailkit.bases import base_dims, bevel_base
 from detailkit.sdf import Cone, Ellipsoid, Func, Sphere, smax
 from detailed.canine import _n
-from detailed.gray_ooze import _curve
 from detailed.rusalka import _limb
 
 
@@ -38,57 +36,6 @@ def axes(d, up=(0.31, 0.9, 0.2)):
     d = _n(d)
     u = _n(np.cross(d, up))
     return np.stack([u, np.cross(d, u), d], 1)
-
-
-class _Path:
-    """Arc length, angle and radius of points in the frame of a smooth curve."""
-
-    def __init__(self, pts, rs, n=14):
-        Q = _curve(A(pts), n)
-        self.Q = Q
-        k = np.linspace(0, 1, len(Q))
-        self.r = np.interp(k, np.linspace(0, 1, len(rs)), rs)
-        self.T = np.gradient(Q, axis=0)
-        self.T /= np.linalg.norm(self.T, axis=1)[:, None]
-        self.s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
-        u = _n(np.cross(self.T[0], (0.2, 1.0, 0.13)))
-        U = [u]
-        for t in self.T[1:]:
-            u = _n(u - t * float(np.dot(u, t)))
-            U.append(u)
-        self.U = A(U)
-        self.V = np.cross(self.T, self.U)
-        self.tree = cKDTree(Q)
-
-    def coords(self, X, Y, Z):
-        XX, YY, ZZ = np.broadcast_arrays(X, Y, Z)
-        P = np.stack([XX.ravel(), YY.ravel(), ZZ.ravel()], 1)
-        i = self.tree.query(P, workers=-1)[1]
-        q = P - self.Q[i]
-        w = np.einsum("ij,ij->i", q, self.T[i])
-        a = np.arctan2(np.einsum("ij,ij->i", q, self.V[i]), np.einsum("ij,ij->i", q, self.U[i]))
-        return (v.reshape(XX.shape) for v in (self.s[i] + w, a, self.r[i]))
-
-
-def bark(pts, rs, seed, depth=0.24, cell=(1.35, 2.3), gap=0.42):
-    """Trunk or bough with pine bark: long, staggered plates split by fissures."""
-    base, path = _limb(pts, rs, 8), _Path(pts, rs)
-    base.near = 2.5
-    rng = np.random.default_rng(seed)
-    nc = max(4, int(round(2 * math.pi * float(np.mean(rs)) / cell[0])))
-    rows = np.arange(-2, path.s[-1] / cell[1] + 3)
-    pt = A([((c + 0.5 * (r % 2) + rng.uniform(-0.3, 0.3)) / nc * 2 * math.pi, (r + rng.uniform(-0.35, 0.35)) * cell[1]) for r in rows for c in range(nc)])
-    pt = np.concatenate([pt + [k * 2 * math.pi, 0] for k in (-1, 0, 1)])
-    sc = A([nc * cell[0] / (2 * math.pi), cell[0] / cell[1]])
-    tree = cKDTree(pt * sc)
-
-    def fn(X, Y, Z):
-        s, a, _r = path.coords(X, Y, Z)
-        d = tree.query(np.stack([a.ravel(), s.ravel()], 1) * sc, k=2, workers=-1)[0]
-        g = np.clip(1 - (d[:, 1] - d[:, 0]) / gap, 0, 1).reshape(s.shape)
-        return base(X, Y, Z) + depth * g * g
-    lo, hi = base.bbox()
-    return Func(fn, lo, hi)
 
 
 def straw_hat(f, c, R, r=2.7, h=1.5, k=0.1):

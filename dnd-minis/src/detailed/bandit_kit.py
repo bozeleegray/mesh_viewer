@@ -221,54 +221,6 @@ def ear_ops(P, R, s, sx):
     return ops
 
 
-def hair_strands(J, P, n=14, depth=0.07, front=-0.3, seed=1):
-    """Shallow grooves combed back over a short-haired scalp. Returns detail ops."""
-    s = J["hs"]
-    rng = np.random.default_rng(seed)
-    det = []
-    for i in range(n):
-        a = math.radians(-150 + 300 * i / max(n - 1, 1)) + rng.uniform(-0.08, 0.08)
-        pts = []
-        for u in np.linspace(0, 1, 5):
-            th = math.radians(55 - 95 * u)  # from the hairline over the crown to the nape
-            r = 2.25
-            pts.append(P((math.sin(a) * r * math.cos(th) * 0.86, front + 0.4 + r * math.sin(-th + 0.2) * 0.9 + 0.5, 0.55 + r * math.cos(th) * 0.95 * math.cos(a * 0.3))))
-        for p0, p1 in zip(pts[:-1], pts[1:]):
-            det.append(("sub", Cone(p0, p1, depth * s), 0.04))
-    return det
-
-
-def mask_ops(J, P, top=-0.2):
-    """Cloth face mask (with head_ops(masked=True)): the shape of human.mask_ops, but folded the way cloth
-    tied over a face falls. The cloth hangs from the bridge of the nose, so the folds run diagonally
-    from under the nose tip to the jaw (a V either side), and loose cloth sags in a shallow loop under
-    the chin. The old horizontal folds sat at mouth height and read as a grinning mouth."""
-    from detailed.human import mask_ops as _mask, tube_ops
-    s = J["hs"]
-    ops, _ = _mask(J, P, top=top, folds=0)
-    cy, rr, cz, rz = -0.68, 1.9, -1.15, 1.8  # cloth ellipsoid of human.mask_ops (local head units)
-
-    def on_cloth(a, z, out=0.03):  # point on the cloth at angle a round the face, height z
-        f = math.sqrt(max(0.05, 1.0 - ((z - cz) / rz) ** 2))
-        return P((math.sin(a) * 1.92 * f, cy - math.cos(a) * (rr * f + out), z))
-
-    det = []
-    rs = 1.0
-    folds = ((0.18, -0.85, 0.95, -2.05, 0.085), (0.12, -1.3, 0.55, -2.15, 0.07))
-    for sx in (-1, 1):
-        # main diagonal fold from beside the nose tip down and out to the jaw, and a shorter one inside it
-        # (FDM: the main fold only; the grooves leave ridges between them under the FDM minimum)
-        for a0, z0, a1, z1, r in folds[:config.fdm_pick(2, 1)]:
-            pts = [on_cloth(sx * (a0 + (a1 - a0) * u), z0 + (z1 - z0) * u - 0.12 * math.sin(math.pi * u)) for u in np.linspace(0, 1, 6)]
-            rad = [r * s * rs * q for q in (0.4, 0.85, 1.0, 1.0, 0.8, 0.45)]
-            det += [("sub",) + d[1:] for d in tube_ops(pts, rad, k=0.05 * s)]
-    for k, (z, w) in enumerate(((-2.0, 0.7),)):  # a slack loop under the chin (a second, lower one cut the mask's bottom edge thin)
-        pts = [on_cloth(a, z - 0.22 * math.cos(a * 1.6)) for a in np.linspace(-w, w, 7)]
-        rad = [0.075 * s * rs * (0.45 + 0.55 * math.cos(a * 1.6 / w * 0.9)) for a in np.linspace(-w, w, 7)]
-        det += [("sub",) + d[1:] for d in tube_ops(pts, rad, k=0.05 * s)]
-    return ops, det
-
-
 # ------------------------------------------------------------------ hands
 def grip_ops(c, axis, out, rh, s=1.0, thumb_end=1, a1=245.0, nails=True):
     """Human hand gripping a haft of radius rh at c: back of the hand toward `out`, three-segment fingers

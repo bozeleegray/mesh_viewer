@@ -1,5 +1,6 @@
-//! River Lock (#1528), 3x2. A stone lock takes boats past the rapids: the upper reach comes in on the left, 8 mm above the river,
-//! and two pairs of mitred gates point against it. The lower pair is shut as well and the chamber is emptied, so that a rowing
+//! River Lock (#1528), 3x2. A stone lock takes boats past the rapids: the upper reach lies on the left, 8 mm above the river,
+//! and two pairs of mitred gates point against it. At the edge of the plate it runs over a weir and down three falls to the common
+//! level, where the next piece goes on. The lower pair is shut as well and the chamber is emptied, so that a rowing
 //! boat lies on the lower level between them. Balance beams with paddle gear cross the walls. The lock-keeper's walk behind the
 //! chamber is paved, 22 mm wide and as high as the wharf; both of its ends take the clips of the wharf. In front of the lock the
 //! river runs round the rocks at the common level. A duck waits with three ducklings for the lower gates to open. One piece: lock.
@@ -30,6 +31,9 @@ const STEP: f64 = 8.0;
 const UPPER: f64 = -21.0;
 const LOWER: f64 = 17.0;
 const MITRE: f64 = 2.2;
+/// Crest of the weir at the left end of the upper reach, and how far apart its three falls are.
+const CREST: f64 = -X1 + 6.4;
+const TREAD: f64 = 1.9;
 /// Coping: height of the course and how far it stands out.
 const COPE: f64 = 3.0;
 const OUT: f64 = 0.6;
@@ -81,14 +85,34 @@ fn masonry(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     diff(&union(&parts), &cuts)
 }
 
-/// Upper reach: solid to the bed of the river, its end in the line of the upper gates.
+/// Upper reach: solid to the bed of the river, from the weir to the line of the upper gates.
 fn upper_reach(cfg: &Cfg) -> Manifold {
-    let (x0, x1, half) = (-X1 + 0.05, UPPER + 0.5, (Y1 - Y0) / 2.0 + 0.3);
+    let (x0, x1, half) = (CREST, UPPER + 0.5, (Y1 - Y0) / 2.0 + 0.3);
     let size = |l: f64| (l + 0.4) / G;
     let surface = water(cfg, size(x1 - x0), size(2.0 * half), &[], 1529).translate((x0 + x1) / 2.0, MIDDLE, STEP);
     let plan = [[x0, Y0 - 0.3], [UPPER, Y0 - 0.3], [UPPER - MITRE, MIDDLE], [UPPER, Y1 + 0.3], [x0, Y1 + 0.3]];
     let plan = |z0: f64, z1: f64| prism_on(&plan, z0, z1, crate::geom::M3::ID, v(0.0, 0.0, 0.0));
     union(&[&surface ^ &plan(0.0, 30.0), plan(0.5, STEP + 0.6)])
+}
+
+/// The weir: the water of the upper reach falls from `CREST` over two steps to the river. All of it stays 1 mm from the edge.
+fn weir(cfg: &Cfg) -> Manifold {
+    let rng = &mut Rng::new(1530);
+    let (y0, y1) = (Y0 - 0.3, Y1 + 0.3);
+    let top = |k: usize| WATER + STEP * (3 - k) as f64 / 3.0;
+    let face = |k: usize| CREST - k as f64 * TREAD;
+    let r = cfg.pick(0.4, 0.55);
+    let mut parts: Vec<Manifold> = (0..3).map(|k| bx(face(k), CREST + 0.4, y0, y1, 0.5, top(k))).collect();
+    for k in 0..3 {
+        for y in arange(Y0 + 0.7, Y1 - 0.3, 1.25) {
+            // a strand over the edge, and the foam where it lands
+            let y = y + rng.uniform(-0.25, 0.25);
+            let (x, z) = (face(k), top(k));
+            parts.push(rope(&[v(x + 0.35, y, z - 0.1), v(x - 0.1, y, z - 0.5), v(x - 0.2, y, top(k + 1))], r));
+            parts.push(egg(cfg, v(x - 0.45, y, top(k + 1)), v(0.7, 0.75, rng.uniform(0.5, 0.8))));
+        }
+    }
+    union(&parts)
 }
 
 /// Leaf of a gate in the frame of its heel post: the leaf runs along +X for `l`, its downstream side toward `down` in y; the
@@ -177,6 +201,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
         water(cfg, 3.0, 2.0, &rocks, 1528),
         masonry(cfg, rng),
         upper_reach(cfg),
+        weir(cfg),
         gates(cfg, UPPER),
         gates(cfg, LOWER),
         // the boat in the chamber, and its line over the coping to a bollard
@@ -210,6 +235,22 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::kits::village::bounds;
+
+    /// The upper reach and its weir are one body and leave the edge of the plate to the river; the weir ends under the reach.
+    #[test]
+    fn upper_level_ends_before_the_edge() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (reach, weir) = (upper_reach(cfg), weir(cfg));
+            assert!(bounds(&weir)[0] > -X1 + 1.0 && bounds(&reach)[0] > CREST - 0.1, "fdm {fdm}");
+            assert!(bounds(&weir)[5] < WATER + STEP + 1.0, "fdm {fdm}");
+            let bodies = (&reach + &weir).decompose().iter().filter(|b| b.volume() > 0.01).count();
+            assert_eq!(bodies, 1, "fdm {fdm}");
+        }
+    }
+
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {

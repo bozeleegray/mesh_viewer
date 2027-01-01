@@ -4,10 +4,7 @@ Base plate, rubble walls, nets, floats, lobster pots, log pile and hung fish com
 wall shells, openings and gable roofs from vkit.py; the louvred cowl from brewhouse.py.
 Units mm, Z up, front = -Y."""
 
-import numpy as np
-
 from detailkit import rustmodel
-from village.vkit import U, box, prism
 
 
 # ------------------------------------------------------------------ Fisherman's Cottage (#252)
@@ -56,34 +53,12 @@ def coast_smokehouse():
     return rustmodel.pieces("coast_smokehouse")
 
 
-def _ridge_louvre(xv, r_top, L=8.0):
-    """Louvred smoke vent astride the ridge at x = xv: a solid core whose long sides carry four
-    louvre slats each (45-degree undersides and tops, so the notches between them print without
-    support) under a small gabled cap with 45-degree soffits."""
-    cy, sp = 2.6, 1.7
-    z0, zt = r_top - 1.2, r_top + 5.6
-    parts = [box(xv - L / 2, xv + L / 2, -cy, cy, r_top - 4.0, zt)]
-    A = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)      # (y, z, x) -> (x, y, z)
-    for sy in (-1, 1):
-        for k in range(4):
-            zb = z0 + k * sp
-            poly = [(cy - 0.1, zb), (cy + 1.1, zb + 1.2), (cy + 1.1, zb + 1.6), (cy - 0.1, zb + 2.8)]
-            if sy < 0:
-                poly = [(-y, z) for y, z in reversed(poly)]
-            parts.append(prism(poly, xv - L / 2, xv + L / 2, A=A))
-    cap = [(-4.4, zt), (-cy, zt - 1.8), (cy, zt - 1.8), (4.4, zt), (4.4, zt + 1.0), (0.0, zt + 3.6), (-4.4, zt + 1.0)]
-    parts.append(prism(cap, xv - L / 2 - 0.8, xv + L / 2 + 0.8, A=A))
-    return U(parts)
-
-
 coast_smokehouse.open_view = (("roof",),)
 coast_smokehouse.open_el = 75.0
-
 
 COASTAL = {"coast_cottage": ("Fisherman's Cottage", (2, 2), coast_cottage),
            "coast_net_loft": ("Net Loft", (2, 1), coast_net_loft),
            "coast_smokehouse": ("Smokehouse", (2, 1), coast_smokehouse)}
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/coastal.py",

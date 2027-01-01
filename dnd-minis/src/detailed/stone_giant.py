@@ -18,13 +18,8 @@ Name, size and hit points from SRD 5.2 (CC-BY-4.0); original sculpt.
 
 Conventions: millimetres, Z up, he faces -Y, x > 0 is his left side.
 """
-import math
 
-import numpy as np
-
-from detailed.canine import _n
 from detailkit import rustmodel
-from detailkit.sdf import Func
 
 META = {"name": "Stone Giant", "diam": 50.0, "size": "L", "height": 45.0, "color": (178, 174, 165)}
 TAGS = {"category": "monster", "race": "stone giant", "creature_type": "giant", "role": "boulder thrower",
@@ -34,37 +29,6 @@ TAGS = {"category": "monster", "race": "stone giant", "creature_type": "giant", 
 INFO = {}
 
 
-def _hull(c, normals, dists, ext):
-    """Convex faceted solid: the intersection of half-spaces n . (p - c) <= d."""
-    c = np.asarray(c, float)
-    ns = [_n(np.asarray(n, float)) for n in normals]
-
-    def fn(X, Y, Z):
-        d = None
-        for n, e in zip(ns, dists):
-            v = (X - c[0]) * n[0] + (Y - c[1]) * n[1] + (Z - c[2]) * n[2] - e
-            d = v if d is None else np.maximum(d, v)
-        return d
-
-    return Func(fn, c - ext, c + ext)
-
-
-def _rock(c, rad, rng, n=16, ext=None, flat=None):
-    """Faceted boulder: random tangent planes of an ellipsoid with radii rad; flat: (normal, distance) extra cuts."""
-    c, rad = np.asarray(c, float), np.asarray(rad, float)
-    ns, ds = [], []
-    for i in range(n):  # Fibonacci directions with jitter, so that the facets stay even
-        z = 1 - 2 * (i + 0.5) / n
-        a = 2.39996 * i
-        d = _n(np.array([math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z]) + rng.normal(size=3) * 0.16)
-        ns.append(d)
-        ds.append(float(np.linalg.norm(d * rad)) * rng.uniform(0.86, 1.0))
-    for nn, dd in flat or ():
-        ns.append(nn)
-        ds.append(dd)
-    return _hull(c, ns, ds, float(rad.max()) * 1.5 if ext is None else ext)
-
-
 def build():
     return rustmodel.build("stone_giant", INFO)  # dnd-models/src/models/stone_giant.rs
 
@@ -72,7 +36,6 @@ def build():
 def measure_height(m):
     """Top of the head above the base top (the boulder rises higher)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/stone_giant.py",

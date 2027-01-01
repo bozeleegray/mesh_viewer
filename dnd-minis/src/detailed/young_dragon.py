@@ -18,17 +18,14 @@ edges bowed into a shallow chevron, each a little uneven; the wing fold creases 
 
 Conventions: millimetres, Z up, the dragon faces -Y, x > 0 is its left side.
 """
-import math
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from detailkit import config, rustmodel
 from detailkit.sdf import Cone, Ellipsoid, rot_matrix
-from detailed.canine import FlatCone, _basis, _n, _smoothstep, _tip, capsule_weight
+from detailed.canine import FlatCone, _basis, _n, _tip
 from detailed.membrane import bezier
 from detailed.parts import bezier_tube_ops
-from detailed.undead import Tube
 
 META = {"name": "Young Green Dragon", "diam": 50.0, "size": "L", "height": 36.0, "color": (96, 122, 86)}
 TAGS = {"category": "monster", "race": "young green dragon", "creature_type": "dragon", "role": "dragon",
@@ -38,48 +35,8 @@ INFO = {}
 
 
 # ------------------------------------------------------------------ curves
-def catmull(pts, n_per=6):
-    """Centripetal-free (uniform) Catmull-Rom through pts; returns a dense (N, 3) array."""
-    P = np.asarray(pts, float)
-    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
-    out = []
-    for i in range(1, len(P) - 2):
-        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
-        for t in np.linspace(0, 1, n_per, endpoint=False):
-            t2, t3 = t * t, t * t * t
-            out.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
-                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
-    out.append(P[-2])
-    return np.asarray(out)
-
-
-def limb_tube(joints, radii, n_per=6, swell=()):
-    """Seamless limb through its joints (realism pass): a Catmull-Rom spline through the joints swept by
-    exact round cones, the radius eased between the joint radii, with optional (u, extra) swellings for
-    knuckles, so there is no joint ball or crease between segments."""
-    Q = catmull(joints, n_per)
-    m = len(Q) - 1
-    knots = np.linspace(0.0, 1.0, len(joints))
-    us = np.linspace(0.0, 1.0, m + 1)
-    rs = np.interp(us, knots, radii)
-    for u0, extra in swell:
-        rs = rs + extra * np.exp(-((us - u0) / 0.06) ** 2)
-    return Tube(Q, list(rs), exact=True)
-
-
 def arclen(P):
     return np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-
-
-def dorsal_dirs(P, T):
-    """Unit dorsal direction at each spine point: back (+Y) and up, perpendicular to the tangent."""
-    out = []
-    for p, t in zip(P, T):
-        w = np.clip((p[1] - 6.0) / 6.0, 0.0, 1.0)  # neck/torso: up-and-back; tail on the ground: up
-        hint = (1 - w) * _n((0, 0.75, 0.66)) + w * np.array([0, 0, 1.0])
-        d = hint - t * (hint @ t)
-        out.append(_n(d))
-    return np.asarray(out)
 
 
 # ------------------------------------------------------------------ head
@@ -168,137 +125,8 @@ def head_ops(c, R, jaw_open=28.0):
     return body, det, info
 
 
-def eye_details(f, info):
-    for o, d in info["eyes"]:
-        p = f.surface_point(o, d)
-        if p is None:
-            continue
-        n = _n(d)
-        Re = _basis(n, (0, 0, 1))
-        f.sub(Ellipsoid(p + n * 0.05, np.array([0.62, 0.42, 0.42]), Re), k=0.1)  # socket under the brow
-        f.add(Ellipsoid(p - n * 0.2, np.array([0.5, 0.36, 0.36]), Re), k=0.04)  # almond eye
-        f.sub(Ellipsoid(p + n * 0.12, np.array([0.12, 0.34, 0.12]), Re), k=0.03)  # slit pupil
-
-
 # ------------------------------------------------------------------ limbs
-def claw_ops(a, d, down, L, r0):
-    """Hooked claw from a along d, curling toward down."""
-    a, d, down = (np.asarray(v, float) for v in (a, d, down))
-    m = a + d * L * 0.6 + down * L * 0.05
-    e = a + d * L * 0.85 + down * L * 0.6
-    return bezier_tube_ops(a, m, e, config.r_feature(r0), _tip(0.1), n=7, k=0.05)
-
-
-def hind_leg(sx, H):
-    """Digitigrade hind leg standing on the base. Returns (body ops, detail ops)."""
-    Z = lambda x, y, z: np.array([sx * x, y, H + z])
-    hip, knee, hock, ball = Z(3.1, 4.0, 11.0), Z(5.4, -0.4, 7.4), Z(5.4, 4.6, 3.4), Z(5.6, 1.6, 1.0)
-    ops = [("add", Ellipsoid(Z(4.0, 2.3, 9.3), (2.3, 3.6, 2.7), rot_matrix(-40, 0, sx * -6)), 1.2),  # thigh
-           ("add", limb_tube([hip, knee, hock, ball], [2.0, 1.3, 0.92, 0.85], n_per=8, swell=((0.34, 0.08), (0.67, 0.06))), 0.6),
-           ("add", Ellipsoid(Z(5.4, 2.0, 5.8), (1.15, 1.7, 1.3), rot_matrix(-30, 0, 0)), 0.6),  # calf
-           ("add", Ellipsoid(Z(5.6, 0.9, 0.85), (1.25, 1.6, 0.75)), 0.45)]  # foot
-    det = []
-    g = H + 0.15
-    for j, ang in enumerate((-28, 0, 28)):  # three forward toes, splayed
-        a = math.radians(ang)
-        d = np.array([sx * math.sin(a), -math.cos(a), 0.0])
-        t0 = ball + np.array([0, 0, -0.2]) + d * 0.6
-        t1 = t0 + d * 2.0 + np.array([0, 0, 0.15])
-        t2 = t1 + d * 1.2
-        t2[2] = g + 0.45
-        ops.append(("add", limb_tube([t0, t1, t2], [0.62, 0.52, 0.45], swell=((0.5, 0.05),)), 0.3))
-        det += claw_ops(t2 + d * 0.2, d, (0, 0, -1), 1.5, 0.42)
-    # dew toe at the back of the foot
-    db = ball + Z(0, 0.9, 0.3) - Z(0, 0, 0)
-    de = db + np.array([sx * -0.3, 1.1, -0.6])
-    ops.append(("add", Tube([db, de], [0.5, 0.42], exact=True), 0.25))
-    det += claw_ops(de, _n((sx * -0.2, 1.0, -0.2)), (0, 0, -1), 1.0, 0.36)
-    return ops, det
-
-
 ROCK = ((0.6, -11.6, 3.6), (8.6, 6.4, 6.6))
-
-
-# ------------------------------------------------------------------ surface
-def scale_pass(f, P, r, s, T, dors, quiet, band=0.6, seed=0):
-    """Overlapping scales over the hide (3-D Voronoi cells with a raised tail-side lip, finer on
-    the head, neck and limbs) and transverse belly plates on the ventral side of the throat, chest
-    and belly. P, r, s, T, dors: spine samples; quiet: capsules where the texture fades out."""
-    idx = np.nonzero(np.abs(f.d) < band)
-    X = f.lo + f.h * np.stack(idx, 1).astype(np.float64)
-    tree = cKDTree(P)
-    dist, j = tree.query(X)
-    flow = T[j]
-    rel = X - P[j]
-    nr = np.linalg.norm(rel, axis=1) + 1e-9
-    on_body = _smoothstep(1.6, 1.15, nr / r[j])  # 1 on the trunk, 0 on limbs, wings and head
-    rng = np.random.default_rng(seed)
-
-    def voronoi(sp, amp, tilt, salt):
-        lo, hi = X.min(0) - sp, X.max(0) + sp
-        g = [np.arange(lo[k], hi[k], sp) for k in range(3)]
-        G = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
-        G += np.random.default_rng(salt).uniform(-0.4, 0.4, G.shape) * sp
-        d, i = cKDTree(G).query(X, k=2)
-        gap = d[:, 1] - d[:, 0]
-        edge = 1.0 - _smoothstep(0.0, 0.22 * sp, gap)
-        lip = ((X - G[i[:, 0]]) * flow).sum(1) / sp  # -0.5 at the head-side edge .. +0.5 at the tail side
-        return amp * edge - tilt * lip
-
-    fine = voronoi(0.5, 0.075, 0.05, seed + 1)
-    coarse = voronoi(0.8, 0.1, 0.07, seed + 2)
-    disp = on_body * coarse + (1 - on_body) * fine
-    # belly plates: ventral band of the throat, chest and belly (spine arc length 1 to 23 mm)
-    vent = -(rel / nr[:, None] * dors[j]).sum(1)
-    sj = s[j]
-    w = _smoothstep(0.35, 0.7, vent) * on_body * _smoothstep(0.5, 2.0, sj) * _smoothstep(24.0, 21.0, sj)
-    # realism pass: scutes shingled tail-ward, their edges bowed into a shallow chevron toward the flanks
-    # (a straight periodic groove read as cut rings), each scute a little uneven, the seams fading out
-    # where the plates run up into the side scales
-    side = np.clip(1.0 - vent, 0.0, 1.0)
-    pitch = np.interp(sj, (0, 8, 14, 24), (0.75, 0.95, 1.25, 1.1))
-    sv = sj + 0.9 * pitch * side ** 1.3
-    ph = (sv / pitch) % 1.0
-    k_i = np.floor(sv / pitch)
-    jit = 0.75 + 0.5 * np.modf(np.abs(np.sin(k_i * 12.9898) * 43758.5453))[0]
-    # continuous shingle profile: each scute swells toward its tail-side edge, then rolls under into the
-    # seam (no step, which rendered as a crack)
-    hgt = _smoothstep(0.0, 0.8, ph) * (1.0 - _smoothstep(0.8, 1.0, ph))
-    plate = jit * 0.14 * (0.5 - hgt)
-    disp = disp * (1 - w) + plate * w
-    if quiet:
-        disp *= 1.0 - capsule_weight(X, quiet)
-    f.d[idx] = (f.d[idx] + disp).astype(np.float32)
-
-
-def dorsal_spines(P, r, s, T, dors, t_fin):
-    """Row of swept-back dorsal spines from the back of the head to the tail tip."""
-    ops = []
-    s_end = s[-1]
-    for sv in np.arange(1.0, s_end - 1.0, 1.15):
-        i = int(np.searchsorted(s, sv))
-        p, t, d, rr = P[i], T[i], dors[i], r[i]
-        # height: low on the neck, tallest over the shoulders and hips, tapering along the tail
-        L = float(np.interp(sv, (0, 6, 12, 20, 28, 45, s_end), (1.0, 1.5, 2.3, 2.1, 1.8, 1.0, 0.65)))
-        base = p + d * (rr - 0.35)
-        tip = base + d * L + t * L * 0.8
-        ops.append(("add", FlatCone(base, tip, 0.3 * L + 0.2, config.r_feature(0.1), t_fin, side=t, rr=0.3 * t_fin), 0.2))
-    return ops
-
-
-def tail_spade(P, T, t_fin):
-    p, t = P[-1], T[-1]
-    side = _n(np.cross(t, (0, 0, 1)))
-    a = p - t * 0.4
-    c = p + t * 1.7
-    tip = c + t * 2.3
-    ops = [("add", FlatCone(a, c, 0.45, 1.65, t_fin + 0.2, side=side, rr=0.35), 0.25),
-           ("add", FlatCone(c, tip, 1.65, config.r_feature(0.2), t_fin + 0.2, side=side, rr=0.35), 0.1)]
-    for sg in (-1, 1):  # barbs at the back corners of the spade
-        b0 = c + side * sg * 1.2
-        ops.append(("add", FlatCone(b0, b0 - t * 1.1 + side * sg * 0.5, 0.45, config.r_feature(0.15), t_fin + 0.2, side=side, rr=0.35), 0.1))
-    ops.append(("add", Cone(a, tip - t * 0.4, config.r_haft(0.5), 0.35), 0.15))  # midrib
-    return ops
 
 
 # ------------------------------------------------------------------ model
@@ -309,7 +137,6 @@ def build():
 def measure_height(m):
     """Crown of the skull above the base top (horns and crest excluded)."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/young_dragon.py",

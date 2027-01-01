@@ -18,22 +18,8 @@ Module-local pieces:
   _bale         straw bale with twine grooves (resin)
 
 Units mm, Z up, front = -Y."""
-from manifold3d import Manifold
 
-from detailkit import config, rustmodel
-from village.vkit import D, box
-
-
-def _bale(x0, x1, y0, y1, z, h):
-    """Straw bale with two twine grooves round it (resin) and a slightly eased top edge."""
-    b = Manifold.batch_hull([box(x0, x1, y0, y1, z - 0.1, z + h - 0.5), box(x0 + 0.4, x1 - 0.4, y0 + 0.4, y1 - 0.4, z + h - 0.01, z + h)])
-    if config.FDM:
-        return b
-    cuts = []
-    for t in (0.3, 0.7):
-        x = x0 + (x1 - x0) * t
-        cuts.append(box(x - 0.2, x + 0.2, y0 - 1, y1 + 1, z + 0.5, z + h + 1) - box(x - 1, x + 1, y0 + 0.3, y1 - 0.3, z, z + h - 0.3))
-    return D(b, cuts)
+from detailkit import rustmodel
 
 
 def desert_pottery():
@@ -68,13 +54,11 @@ def desert_camel_corral():
 desert_camel_corral.open_view = (("roof",),)
 desert_camel_corral.open_el = 80.0
 
-
 DESERT_WORKS = {
     "desert_pottery": ("Pottery Workshop", (2, 2), desert_pottery),
     "desert_dye_pits": ("Dye Pits", (3, 2), desert_dye_pits),
     "desert_camel_corral": ("Camel Stable", (3, 2), desert_camel_corral),
 }
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/village/desert_works.py",

@@ -78,7 +78,7 @@ pub fn light_shafts(cv: &mut Canvas, sheet: &Sheet, rng: &mut Random, n: u32, al
 
 // ---------------------------------------------------------------- areas and their outlines
 
-fn path(cv: &mut Canvas, sheet: &Sheet, area: &CrossSection) {
+pub(super) fn path(cv: &mut Canvas, sheet: &Sheet, area: &CrossSection) {
     area.to_polygons().iter().for_each(|ring| sheet.path(cv, ring, true));
 }
 
@@ -285,9 +285,10 @@ fn unit(d: Point) -> Point {
 
 // ---------------------------------------------------------------- trees
 
-/// Outline like a cauliflower, about 1.05 r wide: the area, the direction of its first lobe, and how many there are.
-pub fn lobed([x, y]: Point, r: f64, rng: &mut Random) -> (CrossSection, f64, u32) {
-    let n = rng.randint(6, 9) as u32;
+/// Outline like a cauliflower, about 1.05 r wide: the area, the direction of its first lobe, and how many there are:
+/// `lobes`, or six to nine.
+pub fn lobed([x, y]: Point, r: f64, rng: &mut Random, lobes: Option<u32>) -> (CrossSection, f64, u32) {
+    let n = lobes.unwrap_or_else(|| rng.randint(6, 9) as u32);
     let mut all = vec![CrossSection::disc([x, y], r * 0.62, 8)];
     let a0 = rng.uniform(0.0, TAU);
     for k in 0..n {
@@ -327,7 +328,7 @@ fn shaded(area: &CrossSection, by: f64) -> CrossSection {
 /// Broad-leaved tree or bush from above. Returns its outline.
 #[allow(clippy::too_many_arguments)]
 pub fn crown(cv: &mut Canvas, sheet: &Sheet, c: Point, r: f64, rng: &mut Random, leaves: Leaves, lowink: bool, trunk: bool) -> CrossSection {
-    let (g, a0, n) = lobed(c, r, rng);
+    let (g, a0, n) = lobed(c, r, rng, None);
     if lowink {
         fill(cv, sheet, &g, PAPER, 1.0);
         ink_outline(cv, sheet, &g, rng, 0.9, LOWINK_LINE, 1.0, 0.02);
@@ -488,7 +489,7 @@ mod tests {
     /// The areas that `style.py` gives with the same random numbers.
     #[test]
     fn same_outlines_as_python() {
-        let (crown, a0, n) = lobed([0.0, 0.0], 2.0, &mut Random::new(5));
+        let (crown, a0, n) = lobed([0.0, 0.0], 2.0, &mut Random::new(5), None);
         assert!((crown.area() - 10.882822578516523).abs() < 0.02 && (a0 - 4.660785111979997).abs() < 1e-12 && n == 8, "{} {a0} {n}", crown.area());
         let square = CrossSection::rect(0.0, 0.0, 4.0, 4.0);
         let tufted = scallop(&square, &mut Random::new(7), 0.16);

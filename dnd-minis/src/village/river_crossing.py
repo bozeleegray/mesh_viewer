@@ -3,11 +3,11 @@
   river_cable_ferry  Wagon Ferry (#1526, 3x2): scow with room for a 50 mm base between its railings and a ramp at both ends, a
                   separate piece in its berth; log winch house with capstan and a removable roof; cable post on the bank. Detail pass
                   (#2838): ferryman, wolf, goat and cabbage on a cargo platform that lifts off the deck.
-  river_lift_bridge  Lift Bridge (#1527, 4x1): two abutments at the height of the wharf, a span that sits lowered or raised, two
-                  frames with balance beams, the keeper's booth astride the left end. The bridge runs along X and its river
-                  along Y: turn it a quarter to set it across the stream.
+  river_lift_bridge  Lift Bridge (#1527, 1x4): two abutments at the height of the wharf, a span that sits lowered or raised, two
+                  frames with balance beams, the keeper's booth astride the front end. The bridge runs along Y, across a
+                  river that runs along X.
   river_lock      River Lock (#1528, 3x2): stone chamber between two pairs of mitred gates with balance beams, the upper reach
-                  8 mm above the river, a rowing boat in the chamber, a paved walk 22 mm wide.
+                  8 mm above the river, with a weir down to it at the left edge, a rowing boat in the chamber, a paved walk 22 mm wide.
 
 The geometry is in dnd-models/src/models/. Builders return {piece_name: Manifold} in assembled position and are
 registered in buildings.BUILDINGS."""
@@ -20,7 +20,7 @@ def cable_ferry():
 
 
 def lift_bridge():
-    """Lift Bridge (#1527), 4x1. Pieces: bridge, span, roof."""
+    """Lift Bridge (#1527), 1x4. Pieces: bridge, span, roof."""
     return rustmodel.pieces("river_lift_bridge")
 
 
@@ -31,7 +31,7 @@ def lock():
 
 RIVER_CROSSING = {
     "river_cable_ferry": ("Wagon Ferry", (3, 2), cable_ferry),
-    "river_lift_bridge": ("Lift Bridge", (4, 1), lift_bridge),
+    "river_lift_bridge": ("Lift Bridge", (1, 4), lift_bridge),
     "river_lock": ("River Lock", (3, 2), lock),
 }
 
@@ -46,7 +46,7 @@ lift_bridge.open_view = (("roof",),)
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}},
-#   {"id": "village:river_lift_bridge", "name": "Lift Bridge", "kind": "building", "grid_w": 4, "grid_h": 1, "function": "lift_bridge",
+#   {"id": "village:river_lift_bridge", "name": "Lift Bridge", "kind": "building", "grid_w": 1, "grid_h": 4, "function": "lift_bridge",
 #    "tags": {
 #     "environment": ["grassland", "water"],
 #     "set": ["river"]}},

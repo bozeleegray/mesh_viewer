@@ -21,13 +21,8 @@ Engraved HP 16 (SRD 5.1 Shadow).
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
-
-from detailed.canine import _n
-from detailkit import config, rustmodel
-from detailkit.sdf import Ellipsoid
+from detailkit import rustmodel
 
 META = {"name": "Shadow", "diam": 25.0, "size": "M", "height": 26.0, "color": (96, 98, 108)}
 TAGS = {"category": "monster", "race": "shadow", "creature_type": "undead", "role": "drainer",
@@ -37,31 +32,6 @@ TAGS = {"category": "monster", "race": "shadow", "creature_type": "undead", "rol
 INFO = {}
 
 
-def _ribbon(f, p0, d, up, L, sign=1.0, w0=0.95, n=26, curl=1.0, twist=0.6):
-    """A flat smoke ribbon peeling off at p0: it drifts along d, then rolls up at its tip like a
-    scroll (turning about the axis across d and up). Built as a chain of flattened ellipsoids,
-    wide across the curl axis, a printable sheet thick."""
-    d, up = _n(d), _n(up)
-    ax = _n(np.cross(d, up) + 1e-6)
-    th = config.fdm_pick(0.34, 0.76)
-    wmin = config.fdm_pick(0.34, 0.76)
-    head, p = d.copy(), np.asarray(p0, float)
-    ds = L / n
-    for i in range(n):
-        t = i / (n - 1)
-        a = sign * ds * curl * (0.2 + 3.2 * t ** 2)  # curvature rises toward the tip
-        c, sn = math.cos(a), math.sin(a)
-        head = _n(head * c + np.cross(ax, head) * sn + ax * np.dot(ax, head) * (1 - c))
-        q = p + head * ds
-        tw = twist * t
-        wdir = _n(ax * math.cos(tw) + np.cross(head, ax) * math.sin(tw))
-        ndir = _n(np.cross(head, wdir))
-        M = np.stack([wdir, ndir, head], 1)
-        w = max(wmin, w0 * (1 - t) ** 0.5 + 0.32 * t)
-        f.add(Ellipsoid((p + q) / 2, (w, th, ds * 0.9 + th), M), k=0.12)
-        p = q
-
-
 def build():
     return rustmodel.build("shadow", INFO)  # dnd-models/src/models/shadow.rs
 
@@ -69,7 +39,6 @@ def build():
 def measure_height(m):
     """Crown of the head above the base top."""
     return INFO["head_top"]
-
 
 # /// mesh_viewer
 # {"path": "dnd-minis/src/detailed/shadow.py",
