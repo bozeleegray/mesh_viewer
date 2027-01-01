@@ -1,12 +1,13 @@
 //! Feywild Court (#1582), batch 6: briars wound round a core, the posts and joints that the thorn wall, its corner and the thorn
 //! gate have in common, hoops of thorn, rime, a knight in armor. (Rust only; the rest of the set's parts are in `kits::fey`.)
 use crate::geom::{linspace, rot, v, UP, V3};
+use crate::kits::arctic_village::snow_cap;
 use crate::kits::eth::smooth;
 use crate::kits::fey::{bramble, meadow, GROUND};
 use crate::kits::folk::Local;
 use crate::kits::jungle::leaf;
 use crate::kits::underdark::ball;
-use crate::kits::village::{bx, chain, clean, hull, union};
+use crate::kits::village::{bounds, bx, chain, clean, cyl, cyl_y, hull, union};
 use crate::kits::village_join::{dogbone_clip, dogbone_socket};
 use crate::rng::Rng;
 use crate::sdf::{add, sub, Op};
@@ -109,6 +110,40 @@ pub fn rime(cfg: &Cfg, p: V3, d: V3, l: f64) -> Manifold {
     let side = d.cross(UP).unit();
     let needles = [(0.0, 1.0), (0.55, 0.72), (-0.55, 0.78)].map(|(s, q)| chain(&[p, p + (UP + d.unit() * 0.45 + side * s).unit() * (q * l)], &[r0, r1], cfg.seg(10)));
     union(&needles)
+}
+
+/// Where a line through the wood ends: along Y at the place (a, b) = (x, z) or along Z at (x, y), toward `side`. The brambles are
+/// wound at random, so what lies on them has to look for their surface. `None` where the line meets nothing.
+pub fn surface(wood: &Manifold, [a, b]: [f64; 2], upright: bool, side: f64) -> Option<f64> {
+    let line = if upright { cyl(a, b, 0.0, 0.3, 80.0, 8) } else { cyl_y(a, b, 0.3, -20.0, 20.0, 8) };
+    let hit = wood ^ &line;
+    if hit.is_empty() {
+        return None;
+    }
+    let (b, axis) = (bounds(&hit), if upright { 2 } else { 1 });
+    Some(if side > 0.0 { b[axis + 3] } else { b[axis] })
+}
+
+/// Rime with needles of the length l on the back (+Y) of the wood at p; the y of p counts only where there is no wood.
+pub fn rime_behind(cfg: &Cfg, wood: &Manifold, p: V3, l: f64) -> Manifold {
+    let V3([x, y, z]) = p;
+    // where the wood leans out over its foot, the needles have to pass in front of that
+    let y = [(z, 0.0), (z + 2.5, 0.8)].iter().filter_map(|&(z, off)| Some(surface(wood, [x, z], false, 1.0)? - off)).reduce(f64::max).map_or(y, |b| b - 0.3);
+    rime(cfg, v(x, y, z), v(0.0, 1.0, 0.0), l)
+}
+
+/// Snow [rx, ry, h] on top of the wood at p; the z of p counts only where there is no wood.
+pub fn snow_on(cfg: &Cfg, wood: &Manifold, p: V3, [rx, ry, h]: [f64; 3]) -> Manifold {
+    let V3([x, y, z]) = p;
+    let z = surface(wood, [x, y], true, 1.0).map_or(z, |t| t - 0.5);
+    snow_cap(cfg, x, y, z, rx, ry, h)
+}
+
+/// What grows or lies on the wood can be seen and holds: no piece of it is wholly inside the wood or beside it. Names the others.
+#[cfg(test)]
+pub fn hidden_or_loose(under: &Manifold, on: &[Manifold]) -> Vec<String> {
+    let sunk = |m: &Manifold| (m ^ under).volume() / m.volume();
+    on.iter().enumerate().map(|(i, m)| (i, sunk(m), bounds(m))).filter(|&(_, s, _)| !(s > 0.005 && s < 0.75)).map(|(i, s, b)| format!("{i}: {s:.3} {b:.1?}")).collect()
 }
 
 /// Leaf and thorns: leaves of the length l along a line of points, turned to the front.

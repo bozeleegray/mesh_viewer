@@ -53,7 +53,7 @@ fn planks(cfg: &Cfg, x: f64, y: f64, ang: f64, rng: &mut Rng, n: i64, w: f64, ln
         let u = (k as f64 - (n - 1) as f64 / 2.0) * (w - 0.1);
         let l2 = ln * rng.uniform(0.46, 0.52);
         let b = bx(u - w / 2.0 + g / 2.0, u + w / 2.0 - g / 2.0, -l2, l2, 0.0, th - rng.uniform(0.0, 0.15));
-        let gr = if cfg.fdm { [Vec::new()[0], Vec::new()[1]] } else { [-0.7, 0.6] }
+        let gr = if cfg.fdm { vec![] } else { vec![-0.7, 0.6] }
             .into_iter()
             .map(|o| bx(u + o - 0.15, u + o + 0.15, -l2 - 1.0, l2 + 1.0, th - 0.4, th + 1.0))
             .collect::<Vec<_>>();

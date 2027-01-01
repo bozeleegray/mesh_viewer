@@ -1,13 +1,12 @@
 //! Thorn Wall (#1599), the corner, 1x1: joints at +X and +Y, summer on the outer sides -Y and -X. A trunk of wound briars stands
 //! in the corner, and three hoops spring from it. Piece: wall.
-use crate::geom::{v, V3};
-use crate::kits::arctic_village::snow_cap;
+use crate::geom::{rot, v, V3};
 use crate::kits::fey::{rose, GROUND};
-use crate::kits::fey_thorn::{briar_leaves, hip, hoop_points, rime, thorn_hoop, thorn_post, thorn_socket, two_seasons, wound, POST, POST_L};
+use crate::kits::fey_thorn::{briar_leaves, hip, hoop_points, rime_behind, snow_on, thorn_hoop, thorn_post, thorn_socket, two_seasons, wound, POST, POST_L};
 use crate::kits::underdark::filled;
 use crate::kits::village::{bx, clean, diff, union};
 use crate::rng::Rng;
-use crate::{Built, Cfg, Result};
+use crate::{Built, Cfg, Manifold, Result};
 
 /// Half the plate.
 const E: f64 = 12.5;
@@ -28,36 +27,77 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let ends = [[E, 0.0, 0.0], [0.0, E, 90.0]];
     let keep = [[0.0, 0.0, 8.0], [8.0, 0.0, 6.4], [0.0, 8.0, 6.4], [9.4, 9.4, 3.4]];
     let mut parts = vec![two_seasons(cfg, 1.0, 1.0, &keep, &[[8.6, 8.6, 4.4, 4.2], [6.6, 6.6, 3.0, 2.4]], 2, &mut rng)];
-    parts.extend(ends.map(|e| thorn_post(cfg, e, &mut rng)));
-    parts.push(wound(cfg, &TRUNK.map(V3), &[4.0, 3.2, 2.6, 1.8], 4, 1.3, 1.4, &mut rng, 5));
-    for (k, [x0, y0, x1, y1, h]) in HOOPS.into_iter().enumerate() {
-        let (a, b) = (v(x0, y0, GROUND - 0.4), v(x1, y1, GROUND - 0.4));
-        parts.push(thorn_hoop(cfg, a, b, h, 0.0, if k % 2 == 0 { 1.5 } else { 1.3 }, &mut rng, 4));
-        let line = hoop_points(a, b, h, 0.0);
-        if k < 3 {
-            let out = [v(-1.0, -1.0, 0.3), v(-1.0, -0.2, 0.3), v(-0.2, -1.0, 0.3)][k];
-            parts.push(briar_leaves(cfg, &line, out, 3.4, 1, &mut rng));
-            parts.push(rose(cfg, line[4] + out.unit() * 1.0, out, 2.6));
-            parts.push(rose(cfg, line[if k == 1 { 6 } else { 2 }] + out.unit() * 1.0, out, 2.2));
-        } else {
-            let back = v(1.0, 1.0, 0.0);
-            parts.extend([2, 3, 5, 6].map(|i| rime(cfg, line[i] + back * 0.5, back, 3.0)));
-            parts.push(snow_cap(cfg, line[4][0], line[4][1], line[4][2] + 0.4, 2.6, 2.2, 1.4));
-        }
-    }
-    let top = V3(TRUNK[3]);
-    parts.extend([rose(cfg, top + v(0.0, 0.0, 1.6), v(-0.5, -0.5, 1.0), 3.4), hip(cfg, top + v(-2.4, 1.6, -3.0), 1.3)]);
-    parts.extend([(6.0, 5.2, 9.0), (5.2, 7.0, 17.0), (8.0, 5.0, 19.0)].map(|(x, y, z)| rime(cfg, v(x, y, z), v(1.0, 1.0, 0.0), 3.2)));
+    let posts = ends.map(|e| thorn_post(cfg, e, &mut rng));
+    let [canes, summer] = briars(cfg, &mut rng);
+    parts.extend(winter(cfg, &posts, &canes));
+    parts.extend([posts.to_vec(), canes, summer].concat());
     // over the posts the joints stay free
     let free = [bx(E - POST_L + 1.8, 20.0, -E, E, POST, 60.0), bx(-E, E, E - POST_L + 1.8, 20.0, POST, 60.0)];
     let wall = diff(&(&union(&parts) ^ &bx(-E, E, -E, E, 0.0, 60.0)), &[free.to_vec(), ends.map(|e| thorn_socket(cfg, e)).to_vec()].concat());
     filled(vec![("wall", clean(&wall, 15.0))])
 }
 
+/// The trunk and the hoops in their order, and on them the roses, leaves and the hip of the summer side.
+fn briars(cfg: &Cfg, rng: &mut Rng) -> [Vec<Manifold>; 2] {
+    let mut wood = vec![wound(cfg, &TRUNK.map(V3), &[4.0, 3.2, 2.6, 1.8], 4, 1.3, 1.4, rng, 5)];
+    let mut summer = Vec::new();
+    for (k, hoop) in HOOPS.into_iter().enumerate() {
+        let (a, b) = feet(hoop);
+        wood.push(thorn_hoop(cfg, a, b, hoop[4], 0.0, if k % 2 == 0 { 1.5 } else { 1.3 }, rng, 4));
+        if k < 3 {
+            let line = hoop_points(a, b, hoop[4], 0.0);
+            let out = [v(-1.0, -1.0, 0.3), v(-1.0, -0.2, 0.3), v(-0.2, -1.0, 0.3)][k];
+            summer.push(briar_leaves(cfg, &line, out, 3.4, 1, rng));
+            summer.push(rose(cfg, line[4] + out.unit() * 1.0, out, 2.6));
+            summer.push(rose(cfg, line[if k == 1 { 6 } else { 2 }] + out.unit() * 1.0, out, 2.2));
+        }
+    }
+    let top = V3(TRUNK[3]);
+    summer.extend([rose(cfg, top + v(0.0, 0.0, 1.6), v(-0.5, -0.5, 1.0), 3.4), hip(cfg, top + v(-2.4, 1.6, -3.0), 1.3)]);
+    [wood, summer]
+}
+
+fn feet([x0, y0, x1, y1, _]: [f64; 5]) -> (V3, V3) {
+    (v(x0, y0, GROUND - 0.4), v(x1, y1, GROUND - 0.4))
+}
+
+/// Rime and snow on the two hoops and the posts of the inner side, which looks along (1, 1).
+fn winter(cfg: &Cfg, posts: &[Manifold], canes: &[Manifold]) -> Vec<Manifold> {
+    // turned so that the inner side looks along +Y
+    let wood = (&union(posts) + &union(canes)).rotate(0.0, 0.0, 45.0);
+    let inner = |p: V3, l: f64| rime_behind(cfg, &wood, rot(0.0, 0.0, 45.0) * p, l).rotate(0.0, 0.0, -45.0);
+    let mut out = Vec::new();
+    for k in [3, 4] {
+        let (a, b) = feet(HOOPS[k]);
+        let line = hoop_points(a, b, HOOPS[k][4], 0.0);
+        out.extend([2, 3, 5, 6].map(|i| inner(line[i], 3.0)));
+        out.push(snow_on(cfg, &canes[k + 1], line[4], [2.6, 2.2, 1.4]));
+    }
+    out.extend([(6.0, 5.2, 9.0), (5.2, 7.0, 17.0), (8.0, 5.0, 19.0)].map(|(x, y, z)| inner(v(x, y, z), 3.2)));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::kits::fey_thorn::JOINT;
+    use crate::kits::fey_thorn::{hidden_or_loose, JOINT};
+    use crate::kits::village::bounds;
+
+    /// Rime and snow are neither buried in the briars nor beside them, and stay on the plate.
+    #[test]
+    fn the_winter_shows() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let rng = &mut Rng::new(1600);
+            let posts = [[E, 0.0, 0.0], [0.0, E, 90.0]].map(|e| thorn_post(cfg, e, rng));
+            let [canes, _] = briars(cfg, rng);
+            let under = &union(&posts) + &union(&canes);
+            let snow = winter(cfg, &posts, &canes);
+            assert_eq!(hidden_or_loose(&under, &snow), [""; 0], "fdm {fdm}");
+            // no more than the tip of a needle is cut off at the edge
+            assert!(snow.iter().all(|m| bounds(m)[3].max(bounds(m)[4]) < E + 0.5));
+        }
+    }
 
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
