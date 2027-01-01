@@ -310,7 +310,7 @@ fn sign(cfg: &Cfg) -> Manifold {
 
 /// Thickness of the duckboards, and their sides in x and y.
 const BOARDS: f64 = 1.3;
-const SIDES: [f64; 4] = [-2.6, 12.2, -9.3, 6.4];
+const SIDES: [f64; 4] = [-1.2, 12.2, -9.3, 6.4];
 
 /// Everything on the platform that is not the tower, at its place.
 fn watch(cfg: &Cfg) -> Manifold {
@@ -339,7 +339,7 @@ fn duckboards(cfg: &Cfg) -> Manifold {
 /// The pot of mustard, with its spoon.
 fn mustard(cfg: &Cfg) -> Manifold {
     let seg = cfg.seg(32);
-    let (x, y, z) = (-0.5, -7.4, BOARDS - 0.1);
+    let (x, y, z) = (0.7, -7.4, BOARDS - 0.1);
     let pot = union(&[cyl(x, y, z, 1.45, 2.3, seg), cyl(x, y, z + 1.8, 1.7, 0.7, seg)]);
     let r = cfg.r_haft(0.45);
     union(&[&pot - &cyl(x, y, z + 1.9, 1.05, 2.0, seg), chain(&[v(x - 0.1, y, z + 1.5), v(x + 0.9, y + 0.5, z + 4.3)], &[r], 12)])
@@ -434,7 +434,7 @@ const POCKET: f64 = 100.0;
 
 /// The whelp's frame: it sits behind him at the front and faces his pocket.
 fn seat() -> Local {
-    Local(v(9.7, -4.9, BOARDS), rot(0.0, 0.0, -100.0), 1.05)
+    Local(v(9.45, -4.9, BOARDS), rot(0.0, 0.0, -100.0), 1.05)
 }
 
 fn whelp_face() -> Local {
@@ -542,7 +542,7 @@ mod tests {
                 ("left paw", &whelp, seat().p(0.72, -2.25, 0.0)),
                 ("right paw", &whelp, seat().p(-0.72, -2.25, 0.0)),
                 ("tail", &whelp, seat().p(2.95, -1.4, 0.0)),
-                ("pot", &pot, v(-0.5, -7.4, BOARDS)),
+                ("pot", &pot, v(0.7, -7.4, BOARDS)),
             ];
             for (name, m, p) in feet {
                 assert!(cut(m, &(&planks ^ &sphere(1.5, 24).translate(p[0], p[1], p[2]))) > 0.01, "{name}, fdm {fdm}");
