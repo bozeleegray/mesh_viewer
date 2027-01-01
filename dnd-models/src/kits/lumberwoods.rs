@@ -46,6 +46,21 @@ pub fn cat_head(cfg: &Cfg, l: &Local, ear: f64) -> Vec<Op> {
     o
 }
 
+/// Head of a cat in a scene, about 2.2 units wide, looking toward -Y; its middle is the origin.
+pub fn small_cat_head(cfg: &Cfg, h: &Local) -> Vec<Op> {
+    // the tips of the ears keep their thickness at any scale
+    let thin = cfg.r_feature(0.32) / h.s;
+    let mut o = vec![add(h.ell([0.0, 0.0, 0.0], [1.08, 0.98, 0.95]), 0.2), add(h.ell([0.0, -0.8, -0.28], [0.55, 0.45, 0.4]), 0.12)];
+    for s in [-1.0, 1.0] {
+        o.push(add(h.cone([0.6 * s, 0.1, 0.6], [0.82 * s, 0.15, 1.4], 0.48, thin), 0.06));
+        o.push(add(h.sphere([0.45 * s, -0.75, 0.22], cfg.pick(0.27, 0.36)), 0.02));
+        if !cfg.fdm {
+            o.push(sub(h.sphere([0.68 * s, -0.32, 0.95], 0.2), 0.05)); // hollow of the ear
+        }
+    }
+    o
+}
+
 /// `n` grooves round the back of a body made of these parts, from one point of its axis to another. front: the side they leave free;
 /// they reach round to `open` degrees from it. r: half their width.
 #[allow(clippy::too_many_arguments)]

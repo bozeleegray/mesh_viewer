@@ -5,6 +5,7 @@
 use crate::geom::{M3, UP, V3, interp, linspace, rot, smoothstep, v};
 use crate::kits::common::arclen;
 use crate::kits::limbs::FlatCone;
+use crate::kits::lumberwoods::small_cat_head;
 use crate::kits::place::{Local, frame};
 use crate::kits::prims::{Inter, Plane};
 use crate::kits::sculpt::{disc, vine};
@@ -449,7 +450,7 @@ fn fish(cfg: &Cfg) -> Vec<Op> {
 fn cat(cfg: &Cfg) -> Vec<Op> {
     // -y points to the well
     let k = Local::new(v(-7.42, -7.42, PH), rot(0.0, 0.0, 135.0), 1.0);
-    let (r, thin) = (cfg.r_haft(0.5), cfg.r_feature(0.32));
+    let r = cfg.r_haft(0.5);
     let mut o = vec![
         add(k.ell([0.0, 0.9, 1.75], [1.15, 1.1, 1.25]), 0.0),
         add(k.cone([0.0, 0.7, 2.2], [0.0, -0.3, 4.6], 0.95, 0.85), 0.4),
@@ -470,15 +471,7 @@ fn cat(cfg: &Cfg) -> Vec<Op> {
     o.push(add(k.vine(&tail, &[0.55, r, r, r, r]), 0.15));
 
     let h = Local::new(k.p(0.15, -0.9, 6.5), k.r * rot(-48.0, 0.0, -14.0), 1.0);
-    o.push(add(h.ell([0.0, 0.0, 0.0], [1.08, 0.98, 0.95]), 0.2));
-    o.push(add(h.ell([0.0, -0.8, -0.28], [0.55, 0.45, 0.4]), 0.12));
-    for s in [-1.0, 1.0] {
-        o.push(add(h.cone([0.6 * s, 0.1, 0.6], [0.82 * s, 0.15, 1.4], 0.48, thin), 0.06));
-        o.push(add(h.sphere([0.45 * s, -0.75, 0.22], cfg.pick(0.27, 0.36)), 0.02));
-        if !cfg.fdm {
-            o.push(sub(h.sphere([0.68 * s, -0.32, 0.95], 0.2), 0.05)); // hollow of the ear
-        }
-    }
+    o.extend(small_cat_head(cfg, &h));
     o
 }
 
