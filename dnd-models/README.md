@@ -91,6 +91,13 @@ Start with the tool; for figures it does the mechanical part of each step:
    each one, and correct it or say in the pull request why it differs.
 
    Reduce first: a file that still builds in Python is compared with itself and differs by 0.000 %.
+
+   After a change of a kit that must not change its models, compare them with the commit before it in the same way; `--rev`
+   may hold the models in Rust already:
+
+       python3 dnd-models/compare_port.py detailed.KEY detailed.KEY2 --rev COMMIT
+
+   Cargo then compiles the crate of that commit once, into `target/compare/`. Delete that folder when you are done.
 5. Validate with `build_detail.py` or `build_village.py`. If a check fails that the original failed too, say so and
    file an issue; do not loosen the check. A part that only grazes another (across a voxel diagonal) is loose in Rust and
    fails `single_body`: root it deeper and say so in the pull request.

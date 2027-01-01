@@ -38,6 +38,10 @@ const DOOR: [f64; 3] = [9.5, 12.0, 30.5];
 /// The slip meets the water at this x and rises by this much per mm toward the closed end.
 const SHORE: f64 = 48.0;
 const SLOPE: f64 = 0.055;
+/// Line of the surf on the slip.
+const SURF: [[f64; 2]; 5] = [[46.4, -22.0], [47.8, -18.0], [46.8, -14.0], [48.0, -10.0], [46.6, -6.4]];
+/// Coils of rope on the closed end of the workshop (y), on both sides of its door.
+const HANKS: [f64; 2] = [0.1, 18.9];
 /// Height of the sleepers over the slip.
 const SLEEPER: f64 = 0.9;
 /// Middle of the ship bay, and where the middle of the galley lies.
@@ -130,7 +134,8 @@ fn quay(cfg: &Cfg) -> Vec<Manifold> {
     let mut out = vec![
         lathe(cfg, &post, 44.0, 12.0, 1.0, 32),
         lathe(cfg, &post, 44.0, -4.0, 1.0, 32),
-        foam(cfg, &[[39.4, -22.0], [41.2, -18.0], [40.0, -14.0], [41.4, -10.0], [39.8, -6.4]], 0.8, 41),
+        // on the slip the sea ends at SHORE
+        foam(cfg, &SURF, 0.8, 41),
         foam(cfg, &[[39.4, -2.0], [39.0, 4.0], [39.5, 10.0], [38.9, 16.0], [39.4, 23.6]], 0.8, 42),
         sea_rock(cfg, &[(v(47.4, 21.4, 2.0), v(3.2, 3.6, 5.4)), (v(43.4, 23.6, 2.0), v(2.6, 1.8, 3.0))], 43),
         sea_rock(cfg, &[(v(31.6, -24.4, 2.0), v(4.0, 1.6, 2.8)), (v(47.6, -23.4, 2.0), v(2.8, 2.0, 4.0))], 44),
@@ -140,7 +145,7 @@ fn quay(cfg: &Cfg) -> Vec<Manifold> {
     for y in [PIERS[0] + 1.5, WALL[0] + 1.2] {
         out.push(mooring_ring(cfg, v(MOUTH - 0.2, y, 17.0), v(1.0, 0.0, 0.0)));
     }
-    // capstan on the quay with its hauling rope to a ring
+    // capstan on the quay with three turns of rope
     let (x, y, z) = (31.6, 4.0, YARD);
     out.push(lathe(cfg, &[[0.0, -0.2], [3.2, -0.2], [3.2, 0.9], [1.7, 2.0], [1.5, 5.0], [2.6, 6.2], [2.6, 8.0], [0.0, 8.6]], x, y, z, 40));
     out.extend([2.6, 3.7, 4.8].map(|h| torus(1.75, 0.55, 12, s).translate(x, y, z + h)));
@@ -149,6 +154,12 @@ fn quay(cfg: &Cfg) -> Vec<Manifold> {
         out.push(rod(v(x, y, z + 7.1) - d, v(x, y, z + 7.1) + d, cfg.r_haft(0.55), 16));
     }
     out
+}
+
+/// Coil of rope on a peg of a wall that faces -Y.
+fn hank(cfg: &Cfg) -> Manifold {
+    let turns = [2.0, 2.6].map(|r| torus(r, 0.6, 12, cfg.seg(48)).rotate(90.0, 0.0, 0.0).translate(0.0, -0.5, -r + 0.2));
+    union(&[peg(cfg, 0.0, 0.0, 0.8, 2.6), union(&turns)])
 }
 
 /// Workbench, oars, spare spars, stores; the rear wall carries shields, the ropes hang at the closed end.
@@ -182,10 +193,7 @@ fn workshop(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         out.push(at(&oar(cfg, 26.0 - f64::from(i % 2)), v(x, WALL[0] - 1.4, z + 0.8)));
     }
     // coils of rope on pegs at the closed end
-    for y in [-0.4, 19.4] {
-        let m = union(&[peg(cfg, 0.0, 0.0, 0.8, 2.6), union(&[2.4, 3.0].map(|r| torus(r, 0.6, 12, cfg.seg(48)).rotate(90.0, 0.0, 0.0).translate(0.0, -0.5, -r + 0.2)))]);
-        out.push(m.rotate(0.0, 0.0, 90.0).translate(REAR, y, z + 24.0));
-    }
+    out.extend(HANKS.map(|y| hank(cfg).rotate(0.0, 0.0, 90.0).translate(REAR, y, z + 24.0)));
     // the figurehead waits for its paint on its block: a sea beast's neck
     let (x, y) = (-9.0, 19.0);
     out.push(bx(x - 2.6, x + 2.6, y - 2.2, y + 2.2, z - 0.2, z + 3.4));
@@ -360,6 +368,17 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The surf on the slip stands out of the stone, and the coils of rope hang between the walls and the door.
+    #[test]
+    fn surf_and_ropes_have_room() {
+        assert!(SURF.iter().all(|p| slip(p[0]) - WATER < 0.1));
+        let [x0, _, _, x1, ..] = crate::kits::village::bounds(&hank(&Cfg::default()));
+        for y in HANKS {
+            assert!(y + x0 > PIERS[1] && y + x1 < WALL[0], "{y} and the walls");
+            assert!(y + x1 < DOOR[0] - 0.5 * DOOR[1] || y + x0 > DOOR[0] + 0.5 * DOOR[1], "{y} and the door");
+        }
     }
 
     /// The galley with its outriggers lies free between the arcade and the piers, over the guide rails.

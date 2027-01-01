@@ -245,6 +245,15 @@ fn canopy(cfg: &Cfg) -> Manifold {
     union(&parts).translate(cx, cy, HEAD)
 }
 
+/// Rats on the back bench that bid against the beast: x and the height of their step over the lower one (as deep as it is high).
+const BIDDERS: [[f64; 2]; 3] = [[-9.0, 0.0], [3.4, 4.5], [14.0, 0.0]];
+
+/// Rat along its step, half turned to the platform, with its paddle at its shoulder; the bench stands at the height z.
+fn bidder(cfg: &Cfg, [x, up]: [f64; 2], z: f64) -> Manifold {
+    let (y, zs) = (BACK[2] + 1.75 + up, z + 4.5 + up);
+    union(&[rat(cfg, x, y, zs, -25.0, 0.85), paddle(cfg, 3).translate(x + 1.6, y + 0.65, zs - 0.2)])
+}
+
 pub fn build(cfg: &Cfg) -> Result<Built> {
     let yard = union(&[
         // inland: earth to all four edges, no water
@@ -260,12 +269,7 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let z = LAND + 0.05;
     let left = union(&[bench(cfg, LEFT[3] - LEFT[2]).rotate(0.0, 0.0, 90.0).translate(LEFT[0] + 9.0, LEFT[2], z), paddle(cfg, 1).rotate(0.0, 0.0, 90.0).translate(LEFT[0] + 7.0, 2.0, z + 4.3)]);
     let mut seats = vec![bench(cfg, BACK[1] - BACK[0]).translate(BACK[0], BACK[2] - 0.2, z)];
-    // rats that bid against the beast
-    for (x, up, a) in [(-9.0, 0.0, -70.0), (3.4, 4.5, -60.0), (14.0, 0.0, -80.0)] {
-        let (y, zs) = (BACK[2] + 2.9 + up, z + 4.5 + up);
-        seats.push(rat(cfg, x, y, zs, a, 0.85));
-        seats.push(paddle(cfg, 3).translate(x + 2.6, y - 0.6, zs - 0.2));
-    }
+    seats.extend(BIDDERS.map(|b| bidder(cfg, b, z)));
     filled(vec![("yard", yard), ("bench_left", left), ("bench_back", union(&seats)), ("canopy", canopy(cfg))])
 }
 
@@ -277,6 +281,19 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// The bidding rats lie on their steps: neither in the riser behind them nor over the edge, and clear of the fence.
+    #[test]
+    fn bidders_fit_their_steps() {
+        for cfg in [Cfg::default(), Cfg { fdm: true, ..Cfg::default() }] {
+            for b in BIDDERS {
+                let front = BACK[2] - 0.2 + b[1];
+                let [x0, y0, _, x1, y1, _] = crate::kits::village::bounds(&bidder(&cfg, b, LAND));
+                assert!(y0 > front && y1 < front + 4.5, "{b:?}: y {y0} to {y1} on the step from {front}");
+                assert!(x0 > BACK[0] && x1 < BACK[1], "{b:?}: x {x0} to {x1}");
+            }
+        }
     }
 
     /// Four 25 mm bases stand side by side on the floor without the benches, clear of the fence, the platform, the steps and the lots.
