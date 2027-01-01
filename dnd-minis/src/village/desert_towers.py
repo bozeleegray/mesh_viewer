@@ -12,6 +12,10 @@ the back and a pole ladder up the front, tied to the wall, that rises through a 
 The platform lid corbels out at 45 degrees to the full 25.2 mm square; four stepped corner merlons
 stand outside a 25.2 mm clear circle, so one 25 mm base stands on the deck between them.
 
+Watchtower, detail pass (#2858): meerkats have taken over the watch. Three stand on the merlons and look
+outward, one of them asleep on its feet. None watches the ladder, where a cobra climbs in and out between
+the rungs; only the pup on top of the signal pole has seen it, points and squeaks.
+
 Dovecote: a round tower tapering from 20.8 mm to 16.0 mm diameter at 50 mm on a plinth band, pierced
 by five staggered rows of twelve pointed nest holes; rows 1, 3 and 5 sit on 45-degree perching
 ledges, rows 2 and 4 have peg perches; a closed plank keeper's door (7 x 12 mm) in a framed pointed
