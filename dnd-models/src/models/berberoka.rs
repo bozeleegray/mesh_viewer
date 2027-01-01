@@ -90,7 +90,7 @@ fn pond(cfg: &Cfg) -> Vec<Op> {
         o.push(add(Cone(p(0.7), p(0.93), 0.98, 0.94), 0.08));
         for s in [-1.0, 1.0] {
             let leaf = [p(0.0), p(0.3) + v(1.0 * s, 0.4, 0.0), p(0.5) + v(2.5 * s, 0.7, 0.0), p(0.42) + v(3.7 * s, 0.9, 0.0)];
-            o.push(add(curve(&leaf, &[0.7, 0.6, 0.52, 0.42]), 0.15));
+            o.push(add(curve(&leaf, &[0.7, 0.6, 0.52, cfg.tip(0.42)]), 0.15));
         }
     }
     o

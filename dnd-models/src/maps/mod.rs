@@ -4,6 +4,7 @@ pub mod grid;
 pub mod layers;
 pub mod palette;
 pub mod pdf;
+pub mod plans;
 pub mod random;
 pub mod style;
 pub mod symbols;

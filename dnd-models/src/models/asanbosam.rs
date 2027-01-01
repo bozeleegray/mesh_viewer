@@ -122,10 +122,10 @@ fn booty(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let (butt, muzzle) = (a - d * 3.6, b + d * 4.4);
     let mut o = vec![
         add(Cone(a - d * 0.6, muzzle, r * 1.1, r), 0.05),
-        add(Cone(a - d * 1.4 - UP * 0.45, b + d * 1.0 - UP * 0.4, 0.55, 0.42), 0.1),
+        add(Cone(a - d * 1.4 - UP * 0.45, b + d * 1.0 - UP * 0.4, 0.55, cfg.tip(0.42)), 0.1),
         add(curve(&[a - d * 1.2 - UP * 0.4, butt + d * 1.2 - UP * 0.9, butt - UP * 1.4], &[0.62, 0.8, 1.05]), 0.15),
-        add(Ring(a + d * 0.4 - UP * 1.1, d.cross(UP), 0.6, 0.24), 0.08),
-        add(Cone(a + d * 0.2 + UP * 0.3, a - d * 0.5 + UP * 1.2, 0.36, 0.34), 0.08),
+        add(Ring(a + d * 0.4 - UP * 1.1, d.cross(UP), cfg.pick(0.6, 0.85), cfg.tip(0.24)), 0.08),
+        add(Cone(a + d * 0.2 + UP * 0.3, a - d * 0.5 + UP * 1.2, cfg.tip(0.36), cfg.tip(0.34)), 0.08),
     ];
     // the hat hangs from the hind toes of the left foot
     let h = j.ankle[1.0] + v(0.9, 2.4, -1.7);

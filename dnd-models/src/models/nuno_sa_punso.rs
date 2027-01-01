@@ -111,7 +111,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     }
     // left fist round the staff, a crooked root
     let (h, r) = (j.hand[1.0], cfg.r_haft(0.45));
-    o.push(add(Cone(j.wrist[1.0], h + (j.wrist[1.0] - h).perp(UP) * 0.7, 0.42, 0.42), 0.15));
+    o.push(add(Cone(j.wrist[1.0], h + (j.wrist[1.0] - h).perp(UP) * 0.7, cfg.tip(0.42), cfg.tip(0.42)), 0.15));
     o.extend(grip(cfg, h, UP, (j.elbow[1.0] - h).perp(UP), r, 0.72, 1.0));
     let q = |x: f64, y: f64, z: f64| v(STAFF[0] + x, STAFF[1] + y, H + z);
     let hz = h[2] - H;
@@ -121,7 +121,7 @@ fn body(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     let h = j.hand[-1.0];
     let up = M3([v(1.0, 0.0, 0.0), v(0.0, 0.0, -1.0), v(0.0, 1.0, 0.0)]); // toe up, strap behind
     o.extend(slipper(cfg, &Local(h + v(-0.1, -0.35, 1.7), rot(0.0, 10.0, 0.0) * up, 1.0)));
-    o.push(add(Cone(j.wrist[-1.0], h, 0.42, 0.5), 0.12));
+    o.push(add(Cone(j.wrist[-1.0], h, cfg.tip(0.42), 0.5), 0.12));
     o.push(add(Ellipsoid(h + UP * 0.2, v(0.72, 0.62, 0.72), M3::ID), 0.12));
     for x in cfg.choose(vec![-0.55, -0.18, 0.18, 0.55], vec![-0.5, 0.5]) {
         // fingers over the sole, thumb behind

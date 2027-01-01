@@ -72,7 +72,7 @@ fn tea(cfg: &Cfg) -> Vec<Op> {
         add(Ring(c + v(1.35, 0.2, 1.35), v(-0.15, 1.0, 0.0).unit(), 0.72, cfg.pick(0.32, 0.45)), 0.05),
     ];
     // steam, which bends the wrong way
-    o.push(add(curve(&[c + UP * 1.6, c + v(0.3, 0.1, 3.4), c + v(-0.5, 0.0, 4.8), c + v(0.2, -0.2, 6.2)], &[0.5, 0.42, cfg.pick(0.38, 0.5), cfg.pick(0.32, 0.5)]), 0.1));
+    o.push(add(curve(&[c + UP * 1.6, c + v(0.3, 0.1, 3.4), c + v(-0.5, 0.0, 4.8), c + v(0.2, -0.2, 6.2)], &[0.5, cfg.tip(0.42), cfg.pick(0.38, 0.5), cfg.pick(0.32, 0.5)]), 0.1));
     o
 }
 

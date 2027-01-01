@@ -130,7 +130,7 @@ fn baton(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     for i in 0..4 {
         let (s, c) = (TAU * f64::from(i) / 4.0).sin_cos();
         let x = m.0[0] * c + m.0[1] * s;
-        o.push(add(curve(&[e - d * 0.4, e + x * 1.25 + d * 0.3, e + x * 1.65 + d * 1.5], &[0.42, 0.36, cfg.pick(0.32, 0.48)]), 0.06));
+        o.push(add(curve(&[e - d * 0.4, e + x * 1.25 + d * 0.3, e + x * 1.65 + d * 1.5], &[cfg.tip(0.42), cfg.tip(0.36), cfg.pick(0.32, 0.48)]), 0.06));
     }
     o
 }
