@@ -84,7 +84,7 @@ fn stall_goods(cfg: &Cfg, kind: &str) -> (Manifold, Vec<[f64; 3]>) {
     } else {
         // spices
         g.push(bx(-8.5, 8.5, 5.6, yi1 + 0.3, PH - 0.1, PH + 9.0));
-        g.push(bx(-8.9, 8.9, 5.2, yi1 + 0.3, PH + 9.0, PH + 9.8));
+        g.push(bx(-8.9, 8.9, 5.2, yi1 + 0.3, PH + 9.8 - cfg.fdm_min(0.8, 1.0), PH + 9.8));
         for x in [-6.0, -2.0, 2.0, 6.0] {
             g.push(basket(cfg, x, 7.6, PH + 9.7, 1.7, 1.4, true));
         }

@@ -347,7 +347,7 @@ fn sword_rack(cfg: &Cfg, x0: f64, x1: f64, y0: f64, y1: f64) -> Manifold {
         // pommel
         parts.extend([
             bx(x - 0.6, x + 0.6, yc - bt / 2.0, yc + bt / 2.0, ZG + 1.5, ZG + 12.0),
-            bx(x - 1.6, x + 1.6, yc - 0.5, yc + 0.5, ZG + 12.0, ZG + 12.8),
+            bx(x - 1.6, x + 1.6, yc - 0.5, yc + 0.5, ZG + 12.8 - cfg.fdm_min(0.8, 1.0), ZG + 12.8),
             bx(x - g2, x + g2, yc - g2, yc + g2, ZG + 12.7, ZG + 15.0),
             sphere(0.75, 16).translate(x, yc, ZG + 15.4),
         ]);

@@ -64,20 +64,20 @@ fn portcullis(cfg: &Cfg) -> Vec<Op> {
     for (i, x) in xs.into_iter().enumerate() {
         // the bars end unevenly: that is where the figure ends, not the gate
         let top = 9.6 + 1.1 * (2.3 * i as f64).sin();
-        o.push(add(Cuboid(at(x, GRATE, 0.5 * top), v(half, 0.42, 0.5 * top), 0.12, M3::ID), 0.05));
+        o.push(add(Cuboid(at(x, GRATE, 0.5 * top), v(half, cfg.fdm_min(0.42, 0.5), 0.5 * top), 0.12, M3::ID), 0.05));
         for z in [3.9, 7.4] {
             o.push(add(Ellipsoid(at(x, GRATE - 0.75, z), v(r, 0.5, r), M3::ID), 0.05));
         }
     }
     for z in [3.9, 7.4] {
-        o.push(add(Cuboid(at(0.05, GRATE - 0.45, z), v(8.0, 0.36, half), 0.12, M3::ID), 0.05));
+        o.push(add(Cuboid(at(0.05, GRATE - 0.45, z), v(8.0, cfg.fdm_min(0.36, 0.5), half), 0.12, M3::ID), 0.05));
         // snow on the crossbar
         for (x, w) in [(-5.7, 1.3), (0.1, 1.2), (3.0, 1.1), (5.9, 1.2)] {
             o.push(add(Ellipsoid(at(x, GRATE - 0.35, z + half), v(w, 0.55, 0.42), M3::ID), 0.1));
         }
     }
     for (x, len) in cfg.choose(vec![(-6.2, 1.5), (-5.6, 0.9), (-3.0, 1.2), (3.0, 1.7), (3.6, 1.0), (5.9, 1.3)], vec![(-5.8, 1.2), (3.1, 1.3)]) {
-        o.push(add(Cone(at(x, GRATE - 0.45, 7.4 - half + 0.1), at(x, GRATE - 0.45, 7.4 - half - len), 0.4, cfg.pick(0.24, 0.44)), 0.1));
+        o.push(add(Cone(at(x, GRATE - 0.45, 7.4 - half + 0.1), at(x, GRATE - 0.45, 7.4 - half - len), cfg.r_feature(0.4), cfg.pick(0.24, 0.5)), 0.1));
     }
     o
 }

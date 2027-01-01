@@ -202,23 +202,24 @@ fn interior(cfg: &Cfg) -> Manifold {
     let (lx, ly) = (ix1 - 2.5, iy1 - 2.5);
     parts.push(
         &bx(lx - 1.4, lx + 1.4, ly - 1.4, ly + 1.4, Z_R - 0.1, Z_R + 6.0)
-            + &bx(lx - 1.7, lx + 1.7, ly - 1.7, ly + 1.7, Z_R + 6.0, Z_R + 6.6),
+            + &bx(lx - 1.7, lx + 1.7, ly - 1.7, ly + 1.7, Z_R + 6.6 - cfg.fdm_min(0.6, 1.0), Z_R + 6.6),
     );
     union(&parts)
 }
 
 /// Standing box lantern on four legs: a paper box with a lattice face, a roof cap and a foot board.
 fn box_lantern(cfg: &Cfg, x: f64, y: f64, za: f64) -> Manifold {
+    let lr = cfg.fdm_min(0.45, 0.5);
     let legs = {
         let mut list = Vec::new();
         for sx in [-1.0, 1.0] {
             for sy in [-1.0, 1.0] {
-                list.push(bx(x + sx * 1.6 - 0.45, x + sx * 1.6 + 0.45, y + sy * 1.6 - 0.45, y + sy * 1.6 + 0.45, 0.0, za + 4.0));
+                list.push(bx(x + sx * 1.6 - lr, x + sx * 1.6 + lr, y + sy * 1.6 - lr, y + sy * 1.6 + lr, 0.0, za + 4.0));
             }
         }
         list
     };
-    let foot = bx(x - 2.1, x + 2.1, y - 2.1, y + 2.1, za + 1.2, za + 2.0);
+    let foot = bx(x - 2.1, x + 2.1, y - 2.1, y + 2.1, za + 1.2, za + 1.2 + cfg.fdm_min(0.8, 1.0));
     let body = bx(x - 2.0, x + 2.0, y - 2.0, y + 2.0, za + 3.9, za + 10.0);
     let dep = cfg.pick(0.35, 0.5);
     let mut panes: Vec<Manifold> = Vec::new();
@@ -412,7 +413,7 @@ fn balcony(cfg: &Cfg, w: f64) -> Manifold {
         .collect::<Vec<_>>();
     let caps = [x0 + 0.6, x1 - 0.6]
         .into_iter()
-        .map(|x| bx(x - 0.8, x + 0.8, yp - 0.8, yp + 0.8, FLOOR + 6.5, FLOOR + 7.3))
+        .map(|x| bx(x - 0.8, x + 0.8, yp - 0.8, yp + 0.8, FLOOR + 6.5, FLOOR + 6.5 + cfg.fdm_min(0.8, 1.0)))
         .collect::<Vec<_>>();
     // balusters between the bottom and middle rails
     let bw = cfg.fdm_min(0.6, 1.0);
@@ -531,7 +532,7 @@ fn upper(cfg: &Cfg) -> Manifold {
     let (lx, ly) = (ix1 - 2.5, iy1 - 10.0);
     parts.push(
         &bx(lx - 1.4, lx + 1.4, ly - 1.4, ly + 1.4, FLOOR - 0.1, FLOOR + 6.0)
-            + &bx(lx - 1.7, lx + 1.7, ly - 1.7, ly + 1.7, FLOOR + 6.0, FLOOR + 6.6),
+            + &bx(lx - 1.7, lx + 1.7, ly - 1.7, ly + 1.7, FLOOR + 6.6 - cfg.fdm_min(0.6, 1.0), FLOOR + 6.6),
     );
     // guard rail round the two open sides of the stair hatch
     let pw = cfg.fdm_min(0.9, 1.1);
@@ -544,7 +545,7 @@ fn upper(cfg: &Cfg) -> Manifold {
         parts.push(bx(x, x + pw, gy0 - pw, gy0, FLOOR - 0.1, FLOOR + 5.0));
     }
     parts.push(bx(gx1, gx1 + pw, (gy0 + gy1) / 2.0 - pw / 2.0, (gy0 + gy1) / 2.0 + pw / 2.0, FLOOR - 0.1, FLOOR + 5.0));
-    parts.push(bx(gx1 - 0.3, gx1 + pw + 0.3, gy0 - pw - 0.3, gy0 + 0.3, FLOOR + 5.0, FLOOR + 5.6));
+    parts.push(bx(gx1 - 0.3, gx1 + pw + 0.3, gy0 - pw - 0.3, gy0 + 0.3, FLOOR + 5.6 - cfg.fdm_min(0.6, 1.0), FLOOR + 5.6));
     let lip = lip_frame(w, d_, 0.01, 2.5, T, 1.6, 0.0);
     union(&[vec![up, lip], parts].concat())
 }

@@ -481,7 +481,8 @@ fn railings(cfg: &Cfg) -> Manifold {
         // short struts from the ground beam to the middle rail, one to each bay
         for (a, b) in allx.windows(2).map(|w| (w[0], w[1])) {
             let x = (a + b) / 2.0;
-            parts.push(bx(x - cfg.pick(0.4, 0.55), x + cfg.pick(0.4, 0.55), y - 0.45, y + 0.45, zr(x) + 0.2, zr(x) + 2.6));
+            let sy = cfg.fdm_min(0.45, 0.5);
+            parts.push(bx(x - cfg.pick(0.4, 0.55), x + cfg.pick(0.4, 0.55), y - sy, y + sy, zr(x) + 0.2, zr(x) + 2.6));
         }
     }
     // outriggers joining each post foot to the deck edge

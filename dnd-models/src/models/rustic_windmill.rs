@@ -495,10 +495,11 @@ fn wm_sack_hoist(cfg: &Cfg, th: f64, zb: f64) -> Manifold {
     let b1 = o * (r + 5.0) + v(0.0, 0.0, zb);
     let bw = cfg.pick(1.1, 1.3);
     let beam = at(&bx(-bw, bw, -bw, bw, 0.0, (b1 - b0).len()).rotate(0.0, 90.0, th.to_degrees()), b0);
+    let ht = cfg.fdm_min(0.8, 1.1);
     let hood = hull(&[
-        at(&bx(-2.2, 2.2, -0.6, 0.6, 0.0, 0.8).rotate(0.0, 0.0, th.to_degrees() + 90.0), o * (r - 1.2) + v(0.0, 0.0, zb + 2.2)),
+        at(&bx(-2.2, 2.2, -0.6, 0.6, 0.0, ht).rotate(0.0, 0.0, th.to_degrees() + 90.0), o * (r - 1.2) + v(0.0, 0.0, zb + 2.2)),
         at(
-            &bx(-2.4, 2.4, -0.6, 0.6, 0.0, 0.8).rotate(0.0, 0.0, th.to_degrees() + 90.0),
+            &bx(-2.4, 2.4, -0.6, 0.6, 0.0, ht).rotate(0.0, 0.0, th.to_degrees() + 90.0),
             o * (r + 2.6) + v(0.0, 0.0, zb + bw - 0.2),
         ),
     ]);

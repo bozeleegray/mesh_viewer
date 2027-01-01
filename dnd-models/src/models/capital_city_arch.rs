@@ -472,7 +472,8 @@ fn niche_statue(cfg: &Cfg, kind: &str) -> Manifold {
         // blade
         parts.push(bx(-bw, bw, yc - 1.6 - bw, yc - 1.6 + bw, NZ0 + 1.0, hand[2] - 1.0));
         // guard
-        parts.push(bx(-1.5, 1.5, yc - 2.0, yc - 1.2, hand[2] - 1.3, hand[2] - 0.6));
+        let (gy, gz) = (cfg.fdm_min(0.8, 1.0) / 2.0, cfg.fdm_min(0.7, 1.0));
+        parts.push(bx(-1.5, 1.5, yc - 1.6 - gy, yc - 1.6 + gy, hand[2] - 0.6 - gz, hand[2] - 0.6));
         // pommel
         parts.push(sphere(0.5, 12).translate(0.0, yc - 1.6, hand[2] + 0.8));
     } else {

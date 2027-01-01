@@ -30,7 +30,7 @@ fn gate(cfg: &Cfg) -> Vec<Op> {
     o.push(add(mud_wall(cfg, Local(POST - UP * 0.2, M3::ID, 1.0), [1.75, 1.75, 0.5 * POST_TALL + 0.1], h, 1759), 0.05));
     o.push(add(mud_wall(cfg, Local(at(x, 4.9, -0.2), M3::ID, 1.0), [1.25, 1.6, 0.5 * (tall + 2.3)], h, 1760), 0.05));
     // cap of plaster on the post, broken at one corner
-    o.push(add(Cuboid(POST + UP * POST_TALL, v(1.95, 1.95, 0.36), 0.15, M3::ID), 0.05));
+    o.push(add(Cuboid(POST + UP * POST_TALL, v(1.95, 1.95, cfg.fdm_min(0.36, 0.5)), 0.15, M3::ID), 0.05));
     o.push(sub(Cuboid(POST + v(-1.9, -1.9, POST_TALL + 0.1), v(0.75, 0.6, 0.6), 0.1, rot(8.0, 10.0, 30.0)), 0.08));
     // drifts against the walls, two fallen bricks
     for (x, y, rx, ry, z) in [(6.2, 0.6, 1.7, 4.6, 1.5), (3.6, -5.4, 3.0, 1.3, 1.1), (-7.4, 6.0, 3.2, 1.9, 0.9)] {

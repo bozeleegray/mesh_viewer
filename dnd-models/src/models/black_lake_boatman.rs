@@ -142,7 +142,7 @@ fn quay_things(cfg: &Cfg) -> Vec<Op> {
     let d = (b - a).unit();
     let r = cfg.r_haft(0.5);
     o.push(add(Cone(a, b, r, r), 0.08));
-    o.push(add(Ellipsoid(mix(a, b, 0.14), v(1.15, 0.4, 2.2), basis(d, UP)), 0.12));
+    o.push(add(Ellipsoid(mix(a, b, 0.14), v(1.15, cfg.fdm_min(0.4, 0.5), 2.2), basis(d, UP)), 0.12));
     // the reel: two crosses on an axle, nothing left on it but one turn
     let k = reel();
     for s in SIDES {

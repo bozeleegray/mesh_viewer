@@ -226,7 +226,7 @@ fn coach(cfg: &Cfg) -> Manifold {
             zb0 + 3.8,
         ));
     }
-    let mut rack = vec![bx(xc - hw + 0.4, xc + hw - 0.4, yb1 - 0.01, yb1 + 3.0, zb0 + 4.0, zb0 + 4.8)];
+    let mut rack = vec![bx(xc - hw + 0.4, xc + hw - 0.4, yb1 - 0.01, yb1 + 3.0, zb0 + 4.8 - cfg.fdm_min(0.8, 1.0), zb0 + 4.8)];
     let rk = cfg.pick(0.4, 0.6);
     for s in [-1.0, 1.0] {
         rack.push(hull(&[

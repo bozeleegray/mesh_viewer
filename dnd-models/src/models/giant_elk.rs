@@ -324,7 +324,7 @@ fn trap(cfg: &Cfg, ops: &mut Vec<Op>) {
             ops.push(add(Cone(p, p - y * (s * 1.1) + UP * 0.35, 0.46, cfg.r_feature(0.3)), 0.06));
         }
         // the flat springs at both ends
-        ops.push(add(Cuboid(c + x * (s * 4.4) + UP * 0.45, v(0.75, 1.3, 0.4), 0.15, basis(UP, x)), 0.12));
+        ops.push(add(Cuboid(c + x * (s * 4.4) + UP * 0.45, v(0.75, 1.3, cfg.fdm_min(0.4, 0.5)), 0.15, basis(UP, x)), 0.12));
     }
     // chain to the stake
     let line = catmull(&[c - x * 5.4 + UP * 0.45, above(-8.4, -6.0, 0.45), above(-11.6, -3.6, 0.45), above(-15.6, -4.6, 0.5)], 60).0;

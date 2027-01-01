@@ -342,7 +342,7 @@ fn catch(cfg: &Cfg) -> Vec<Op> {
     // a second crayfish has only got one claw out
     let k = l.p(-0.6, 0.7, LONG);
     o.push(add(Cone(k - UP * 1.6, k + UP * 0.2, cfg.pick(0.32, 0.45), cfg.pick(0.32, 0.45)), 0.05));
-    o.push(add(Ellipsoid(k + UP * 0.55, v(0.46, 0.38, 0.6), M3::ID), 0.05));
+    o.push(add(Ellipsoid(k + UP * 0.55, v(cfg.fdm_min(0.46, 0.5), cfg.fdm_min(0.38, 0.5), 0.6), M3::ID), 0.05));
     for s in SIDES {
         o.push(add(Cone(k + UP * 0.8 + a * (0.2 * s), k + UP * 1.55 + a * (0.34 * s), cfg.pick(0.25, 0.4), cfg.pick(0.14, 0.34)), 0.04));
     }
