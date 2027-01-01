@@ -25,7 +25,7 @@ checks as in `build_detail.py` and the other build programs. Its options are at 
 | `src/sdf.rs` | primitives, blends, `Field` |
 | `src/mesh.rs` | field to solid (marching cubes) |
 | `src/bases.rs` | beveled and textured bases |
-| `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) scaled to its base and put on it, as `catalog.py` does; Mesh Viewer draws these |
+| `src/roster.rs` | `catalog-KEY`: a baseline figure (`baseline_KEY`) put on its base, as `catalog.py` does; Mesh Viewer draws these |
 | `src/geom.rs`, `rng.rs`, `noise.rs` | vectors and rotations, NumPy's random numbers, value noise |
 | `src/label.rs` | the text under a base, the key under a building (`detailkit/engrave.py`, `village/vkit_terrain.py`); the HP table is read from `engrave.py` when the program is compiled |
 | `src/check.rs` | checks before printing, welding of contacts (`detailkit/validate.py`, `village/vkit.py`, `build_village.py`) |
@@ -311,7 +311,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `Sweep` of `merfolk_wavebender_crest.py`; a round limb segment without a rim; quills lying on fur | `kits::sea::Swept`; `kits::arthro::Podomere::plain`; `kits::spinefur::Spines::relief` |
 | `f.d` searched for the highest node; a sealed void inside a solid filled | `kits::common::top_of`; `mesh::fill_voids` |
 | `no_specks` of `loft.py`: small loose shells left by a cut | `mesh::no_specks` |
-| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py`; skull, skeleton | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`; `kits::skull`. Name the model `baseline_KEY` |
+| baseline figures: `minilib.py` (`ell`, `cap`, `chain`); `dnd-minis/src/sdf.py`; `surface.py`; `humanoid.py` (body, head and headgear, clothes and armor); `props.py` | `kits::baseline::Shapes`; `kits::node`; `kits::relief`; `kits::humanoid` (`Person`), `humanoid_head`, `humanoid_dress`; `kits::held`. Name the model `baseline_KEY` |
 | a flat, creased tongue along a curve, ending in a point: fire, a breaking wave | `kits::flame::Flame` (Will-o'-Wisp, Water Weird) |
 | `orc_warrior.py`, `tailor.py`: cloth panels, seams, welts, veins, relief on one layer of clothing; tufts of hair of `folk.py` | `kits::outfit` |
 | the hood of `hooded_stranger.py`, an elf's face in it; `wizard_mentor.py`: robe, bell sleeves, mantle, book, staff | `kits::hood`; `kits::wizard` |
@@ -333,18 +333,17 @@ Not here yet, add with a test when needed: other random draws (arrays of `intege
 
 - `classes/`: all 13 classes. `races/`: all 69 races.
 - `mod.rs` holds the traits `RaceKit` and `ClassKit` and puts a hero together (`compose.py`); `core.rs` is `core.py`,
-  `headgear.rs` and `wear.rs` are what `headgear.py` and `parts.py` give the outfits.
+  `headgear.rs` and `wear.rs` are what the former `headgear.py` and `parts.py` gave the outfits.
 - Shared by several races: `races/avian.rs` (a `Bird` with its beak, crest and wings), `taur.rs` (set `Race::taur` to the
   scale of the animal), `beasthead.rs` (the place of an animal's head), `beast.rs` (tails, claws, scales, clawed feet),
   `variants.rs` (pointed ears).
 - The Python file of a ported race keeps the description, name, size, tags and color, and says `RUST = True`.
-- The Python classes say `RUST = True` too, but still hold their old code, which nothing uses now that every race is in
-  Rust. Change an outfit in Rust only; the old code, `parts.py`, `headgear.py` and most of `core.py` can be deleted.
-- A race in Rust can only wear a class in Rust: `compose.build` refuses a class that exists only in Python.
+- The Python classes hold the same. `compose.build` refuses a race or class without `RUST = True`.
+- The Python originals are in the history. To compare a hero with its original:
+  `python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft --rev af10d66c`.
 
-To port a race, translate it by hand into `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`,
-reduce its Python file as in `races/elf.py`, delete its pictures in `dnd-minis/previews/heroes/` and compare it in every class:
-`python3 dnd-models/compare_port.py heroes:RACE_CLASS --draft`.
+To add a race, write `races/KEY.rs` (`races/elf.rs` is a short example), add it to `races/mod.rs`, and add a Python file
+like `races/elf.py` and a line in `heroes/roster.py`.
 
 ## Groups
 

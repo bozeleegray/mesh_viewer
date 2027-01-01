@@ -20,15 +20,9 @@ Cobblestone base.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
 
-from detailed.canine import _n
-from detailed.folk import Torus
-from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Sphere
 
 META = {"name": "Gnome Bard", "diam": 25.0, "size": "S", "height": 19.0, "color": (150, 128, 118)}
 TAGS = {"category": "hero", "race": "gnome", "creature_type": "humanoid", "role": "bard", "weapons": [],
@@ -39,33 +33,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("gnome_bard", INFO)  # dnd-models/src/models/gnome_bard.rs
-
-
-# used by other Python models
-
-def shoe_ops(an, fwd, ground, sf, pitch=0.0):
-    """Long pointed shoe whose toe curls up. pitch (rad) tips the foot forward about the ball (heel up)."""
-    f = _n(np.array([fwd[0], fwd[1], 0.0]))
-    z = np.array([0, 0, 1.0])
-    f3 = _n(f * math.cos(pitch) - z * math.sin(pitch))
-    u3 = _n(z * math.cos(pitch) + f * math.sin(pitch))
-    sd = np.cross(f3, u3)
-    M = np.stack([sd, f3, u3], 1)
-    an = np.asarray(an, float)
-    rf = config.r_feature
-    heel = an - u3 * 0.55 * sf - f3 * 0.15 * sf
-    body = [("add", Cone(an + u3 * 0.9 * sf, an, 0.62 * sf, 0.66 * sf), 0.2),  # hose into the shoe
-            ("add", Ellipsoid(heel + f3 * 0.95 * sf, np.array([0.72, 1.55, 0.56]) * sf, M), 0.3),
-            ("add", Ellipsoid(heel, np.array([0.66, 0.7, 0.62]) * sf, M), 0.25)]
-    tb = heel + f3 * 2.2 * sf - u3 * 0.08 * sf
-    pts = [tb, tb + f3 * 0.75 * sf + u3 * 0.02 * sf, tb + f3 * 1.35 * sf + u3 * 0.25 * sf,
-           tb + f3 * 1.7 * sf + u3 * 0.62 * sf, tb + f3 * 1.75 * sf + u3 * 0.98 * sf]
-    rr = [0.55 * sf, 0.42 * sf, rf(0.3 * sf), rf(0.22 * sf), rf(0.16)]
-    det = [("add", Cone(pts[i], pts[i + 1], rr[i], rr[i + 1]), 0.12) for i in range(len(pts) - 1)]
-    det.append(("add", Sphere(pts[-1], rf(0.2)), 0.05))
-    det.append(("add", Torus(an + u3 * 0.25 * sf, u3, 0.66 * sf, rf(0.16)), 0.06))  # shoe top edge
-    det.append(("sub", Cone(heel - u3 * 0.38 * sf + f3 * 2.3 * sf, heel - u3 * 0.38 * sf - f3 * 0.5 * sf, 0.06), 0.03))  # sole line
-    return body, det, pts[-1]
 
 
 def measure_height(m):

@@ -40,10 +40,7 @@ coarser scales, thicker sabaton lames and three fingers per hand.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-import numpy as np
 
-from detailed.lizardfolk import _smoothstep, _voronoi
-from detailkit import config
 from detailkit import rustmodel
 
 META = {"name": "Dragonborn Paladin", "diam": 25.0, "size": "M", "height": 33.0, "color": (138, 126, 112)}
@@ -55,32 +52,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("dragonborn_paladin", INFO)  # dnd-models/src/models/dragonborn_paladin.rs
-
-
-# used by other Python models
-
-def scale_skin(f, w_big, w_fine, seed, band=0.4):
-    """Scales on the bare skin only: domed, overlapping-looking scales on the neck and the tail root
-    (each a dome raised toward its lower edge, so the rows read as shingled), fine granules on the head,
-    the hands and the tail tip. Weights in [0, 1]; zero leaves the surface untouched (armour, cloth)."""
-    idx = np.nonzero(np.abs(f.d) < band)
-    X = f.lo + f.h * np.stack(idx, 1).astype(np.float64)
-    wb, wf = w_big(X), w_fine(X)
-    keep = (wb > 0) | (wf > 0)
-    idx, X, wb, wf = tuple(i[keep] for i in idx), X[keep], wb[keep], wf[keep]
-    if len(X) == 0:
-        return
-    sp_b, sp_f = config.fdm_pick((0.78, 0.45), (1.1, 0.85))
-    gap, rel, _hv = _voronoi(X, sp_b, 0.3, seed + 11)
-    rr = np.linalg.norm(rel, axis=1) / (0.6 * sp_b)
-    shingle = np.clip(1 - rr * rr, 0, 1) ** 0.6 * (1 + 0.5 * np.clip(-rel[:, 2] / (0.5 * sp_b), -1, 1))
-    hb = 0.08 * shingle * _smoothstep(0.0, 0.22 * sp_b, gap) - 0.045
-    gap, rel, _hv = _voronoi(X, sp_f, 0.38, seed + 12)
-    dome = np.clip(1 - (np.linalg.norm(rel, axis=1) / (0.62 * sp_f)) ** 2, 0, 1) ** 0.5
-    hf = 0.06 * dome * _smoothstep(0.0, 0.25 * sp_f, gap) - 0.03
-    w_f = np.maximum(wf, 0.0)
-    w_b = np.clip(wb - w_f, 0.0, 1.0)
-    f.d[idx] = (f.d[idx] - hb * w_b - hf * w_f).astype(np.float32)
 
 
 def measure_height(m):

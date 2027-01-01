@@ -39,10 +39,7 @@ pebbles.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-from scipy.spatial import cKDTree
-import numpy as np
 
-from detailed.canine import _smoothstep
 from detailkit import rustmodel
 
 META = {"name": "Lizardfolk", "diam": 25.0, "size": "M", "height": 31.0, "color": (112, 136, 96)}
@@ -55,22 +52,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("lizardfolk", INFO)  # dnd-models/src/models/lizardfolk.rs
-
-
-# used by other Python models
-
-
-def _voronoi(X, sp, jit, salt):
-    """Jittered-grid Voronoi: (gap to the second-nearest site, offset from the nearest site, a random
-    value in [0, 1) per site)."""
-    lo, hi = X.min(0) - sp, X.max(0) + sp
-    g = [np.arange(lo[k], hi[k], sp) for k in range(3)]
-    G = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3)
-    rng = np.random.default_rng(salt)
-    G += rng.uniform(-jit, jit, G.shape) * sp
-    hv = rng.uniform(0, 1, len(G))
-    d, i = cKDTree(G).query(X, k=2)
-    return d[:, 1] - d[:, 0], X - G[i[:, 0]], hv[i[:, 0]]
 
 
 def measure_height(m):

@@ -6,7 +6,7 @@
 //!        [--header TEXT] [--suffix TEXT] --out FOLDER
 //! ```
 //!
-//! KEY is that of the model: `wolf`, `catalog-wolf` (baseline figure), `hero-elf_wizard`. A hero's base follows from its
+//! KEY is that of the model: `wolf`, `catalog-lamplighter` (baseline figure), `hero-elf_wizard`. A hero's base follows from its
 //! race; `--grid` makes it a building or a prop. A building writes one file for each piece. Exit code 3: the files are
 //! written, but a check did not pass.
 use crate::check::{self, Footprint, Report};
@@ -330,8 +330,8 @@ mod tests {
 
     #[test]
     fn arguments() {
-        let o = order(&["catalog-wolf", "--name", "Wolf", "--base", "25", "--size", "M", "--stat", "AC 13", "--fdm", "--out", "x"]).unwrap();
-        assert_eq!((o.key(), o.base, o.cfg.fdm, o.cfg.draft, &o.stats[..]), ("wolf", Some(25.0), true, false, &["AC 13".to_string()][..]));
+        let o = order(&["catalog-killer_whale", "--name", "Killer Whale", "--base", "50", "--size", "L", "--stat", "AC 13", "--fdm", "--out", "x"]).unwrap();
+        assert_eq!((o.key(), o.base, o.cfg.fdm, o.cfg.draft, &o.stats[..]), ("killer_whale", Some(50.0), true, false, &["AC 13".to_string()][..]));
         let o = order(&["hero-centaur_wizard", "--name", "Centaur Wizard", "--out", "x"]).unwrap();
         assert_eq!((o.key(), o.base, &o.size[..]), ("centaur_wizard", Some(50.0), "L"));
         let o = order(&["inn", "--name", "Inn", "--grid", "3x2", "--out", "x"]).unwrap();

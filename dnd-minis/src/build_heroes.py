@@ -85,7 +85,7 @@ def build_one(key, quality="print", fdm=False, render=True, keep_stl=False, seed
         raise RuntimeError(f"{key}: base bottom at z={zmin:.3f}, expected 0")
     m = engrave(m, key, name, hero.D)
     R, H, _ = base_dims(hero.D)
-    ok, rep = validate(m, footprint_radius=R, size_class=hero.body["size"], skip_below_z=ENGRAVE_DEPTH + 0.1)
+    ok, rep = validate(m, footprint_radius=R, size_class=hero.size, skip_below_z=ENGRAVE_DEPTH + 0.1)
     rep["height_above_base"] = round(m.bounding_box()[5] - H, 2)
     rep["figure_height"] = round(hero.info["crown"], 2)
     suffix = ("_fdm" if fdm else "") + ("_draft" if quality == "draft" else "")

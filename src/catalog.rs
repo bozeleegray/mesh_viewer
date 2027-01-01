@@ -717,7 +717,6 @@ mod tests {
         f.toggle("environment", "arctic");
         let arctic = keys(&c, &f);
         assert!(arctic.contains("detail:wolf") && !arctic.contains("detail:shrieker"));
-        assert!(!arctic.contains("catalog:wolf"), "baseline figures are hidden by default");
         f.toggle("environment", "forest");
         let either = keys(&c, &f);
         assert!(either.contains("detail:wolf") && either.contains("detail:shrieker"));
@@ -742,6 +741,10 @@ mod tests {
                 assert_eq!(c.filtered(&f, None).len(), n, "{facet}:{v}");
             }
         }
+        let mut ocean = Filter::default();
+        ocean.toggle("environment", "ocean");
+        assert!(keys(&c, &ocean).contains("detail:killer_whale"));
+        assert!(!keys(&c, &ocean).contains("catalog:killer_whale"), "baseline figures are hidden by default");
         let _ = std::fs::remove_file(user);
     }
 

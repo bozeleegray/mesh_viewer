@@ -16,7 +16,7 @@ import numpy as np
 
 from detailkit import config
 from detailkit.sdf import Box, Cone, Ellipsoid, Prim, Sphere, rot_matrix, smax, smin
-from detailed.canine import _basis, _n, _tip
+from detailed.canine import _basis, _n
 
 BIG = 1.0e3
 
@@ -488,34 +488,6 @@ def open_hand_ops(c, fwd, palm, s=1.0, spread=1.0):
         a = c + sd * x + f * 0.75 * s
         ops.append(("add", Cone(a, a + f * 1.05 * s + sd * x * 0.15 * spread + pn * 0.25 * s, config.r_feature(0.22 * s), config.r_feature(0.18 * s)), 0.1 * s))
     ops.append(("add", Cone(c - sd * 0.75 * s, c - sd * 1.35 * s + f * 0.6 * s + pn * 0.3 * s, 0.26 * s, 0.2 * s), 0.12 * s))
-    return ops
-
-
-# ------------------------------------------------------------------ weapons
-def dagger_ops(c, axis, flat, blade=3.9, s=1.0, guard=True):
-    """Dagger whose grip centre is c; blade along +axis; `flat`: blade face normal. Returns ops."""
-    ax = _n(axis)
-    nn = _n(np.asarray(flat, float) - ax * (np.asarray(flat, float) @ ax))
-    wd = np.cross(nn, ax)
-    c = np.asarray(c, float)
-    rh = config.r_haft(0.45)
-    t = config.fdm_pick(0.66, 1.15)
-    g0 = c + ax * 1.0 * s
-    tip = g0 + ax * blade * s
-    pts = [g0 + ax * 0.1, g0 + ax * blade * 0.35 * s, g0 + ax * blade * 0.75 * s, tip]
-    wmin = config.fdm_pick(0.0, 0.55)  # FDM: blade at least 1.1 mm wide
-    hw = [max(0.42 * s, wmin), max(0.4 * s, wmin), max(0.3 * s, wmin), 0.0]
-    ops = [("add", Cone(c - ax * 1.0 * s, g0, rh * 0.95, rh), 0.0),  # grip
-           ("add", Blade(pts, hw, t, nn), 0.05)]
-    if guard:
-        ops.append(("add", Cone(g0 - wd * 0.95 * s, g0 + wd * 0.95 * s, config.r_feature(0.3) * s), 0.08))
-        for sgn in (-1, 1):
-            ops.append(("add", Sphere(g0 + wd * sgn * 0.98 * s, config.r_feature(0.36) * s), 0.06))
-    ops.append(("add", Sphere(c - ax * 1.15 * s, 0.5 * s), 0.08))  # pommel
-    # central ridge on both faces
-    for sg in (-1, 1):
-        ops.append(("add", Cone(g0 + ax * 0.2 * s + nn * sg * (t * 0.5 - 0.05), g0 + ax * blade * 0.8 * s + nn * sg * (t * 0.5 - 0.05),
-                                0.09 * s, 0.05 * s), 0.05))
     return ops
 
 

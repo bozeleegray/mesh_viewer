@@ -11,9 +11,8 @@ Scale: heroic 28-32 mm, 1 in (25.4 mm) grid. Bases: 25 mm (Small/Medium), 50 mm 
 **Status.** The shared detail-pass foundation (#17) is in place: continuous SDF anatomy, per-type faces,
 hands that wrap around hafts, strand-clump hair, open-faced helms and hoods, clothing/armor layers,
 surface-detail library, textured bases, four-view renderer and a validation script. The Tabaxi Storm
-Cleric (#18, #19) has its full detail pass. Every other character still uses roster defaults and is
-tracked in its own issue (label `dnd-minis`). Non-humanoid creatures (`creatures.py`) are still baseline
-CSG geometry rendered at print tessellation and scaled to fit their bases. Village buildings (#76) are not built.
+Cleric (#18, #19) has its full detail pass. The roster of `catalog.py` has only the baseline figures without a detailed
+version, and the Killer Whale; the 56 that had one were removed (#2180). Village buildings (#76) are not built.
 
 ## Build
 ```
@@ -37,8 +36,8 @@ python catalog.py [--quality draft|print] [--fdm] [--views] [--no-validate] [--j
 | `src/sdf.py` | Signed-distance modeling kernel and narrow-band mesher |
 | `src/validate.py` | Printability checks (manifold, footprint, wall thickness, triangle range) |
 | `../dnd-models/src/kits/humanoid.rs` | Parametric humanoid in Rust: races and poses; `humanoid_head.rs`: heads, hair, hats; `humanoid_dress.rs`: outfits; `held.rs`: weapons and held items; `relief.rs`: fur, scales, chainmail, quilting |
-| `src/creatures.py` | Beasts, undead, large monsters |
-| `src/catalog.py` | Roster (every model key, category, base size, configuration) and build entry point |
+| `src/creatures.py` | Builders of the baseline figures, which are modeled in Rust |
+| `src/catalog.py` | Roster of the baseline figures (key, category, base size) and their build entry point |
 | `src/render.py` | Smooth-shaded software renderer: contact sheets and four-view (front, 3/4, side, back) sheets |
 | `previews/rust/*.png` | Preview sheets per category (git-ignored) |
 
@@ -52,7 +51,7 @@ Wall thickness is sampled by casting 3000 rays inward from the surface to the op
 more than 3% of samples are below the minimum (0.6 mm resin, 1.0 mm FDM). Hits on the flanks of surface relief
 are ignored, and blade edges and ear tips legitimately measure thin, hence the fraction threshold.
 
-FDM roster status (#84, #86): `python catalog.py --quality print --fdm` builds and validates all 58 roster keys
+FDM roster status (#84, #86): `python catalog.py --quality print --fdm` built and validated all roster keys at that time
 at the 1.0 mm minimum. FDM-specific geometry: the `--fdm` build grows every SDF by 0.2 mm; chain mail
 (`surface.mail(..., fdm=True)`) becomes staggered domed studs about 1.2 mm across at a pitch of at least
 1.8 mm, as 0.25 mm rings were measured as thin relief; and the heater shield's rim cutter is 4.0 mm deep. With

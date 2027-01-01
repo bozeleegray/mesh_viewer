@@ -31,19 +31,9 @@ makes the hem leaves blunter, broader and 1.3 mm thick and the cloak 1.45 mm.
 
 Conventions: millimetres, Z up, the figure faces -Y, x > 0 is its left side.
 """
-import math
 
-import numpy as np
 
-from detailed.arms import Plate
-from detailed.biped import grad, lerp, tube
-from detailed.canine import _n
-from detailed.cultist import fold_path
-from detailed.folk import Torus
-from detailed.human import Inter, Plane
-from detailkit import config
 from detailkit import rustmodel
-from detailkit.sdf import Cone, Ellipsoid, Sphere
 
 META = {"name": "Wood Elf Ranger", "diam": 25.0, "size": "M", "height": 32.0, "color": (122, 132, 108)}
 TAGS = {"category": "hero", "race": "elf", "creature_type": "humanoid", "role": "ranger",
@@ -54,113 +44,6 @@ INFO = {}
 
 def build():
     return rustmodel.build("elf_ranger", INFO)  # dnd-models/src/models/elf_ranger.rs
-
-
-# used by other Python models
-
-def cloak_hem(cl, th):
-    """Point on the hem of Skirt `cl` at angle th (0 = front, positive toward +X) and the outward normal."""
-    depth = cl.zt - cl.zb
-    amp, nf = cl.folds
-    r0 = 1.0 / math.sqrt((math.sin(th) / cl.rx) ** 2 + (math.cos(th) / cl.ry) ** 2)
-    rc = r0 + cl.flare * depth + amp * math.sin(nf * th + 0.7)
-    zb = cl.zb + cl.hem_amp * math.sin(round(nf / 2) * th + 1.3)
-    a = th + cl.yaw
-    d = np.array([math.sin(a), -math.cos(a), 0.0])
-    return np.array([cl.c[0], cl.c[1], 0.0]) + d * rc + np.array([0, 0, zb]), d
-
-
-def spaulders(f, J, s, Rc, up_c, fwd_c):
-    """Boiled-leather spaulders: two lames per shoulder covering only the top and outside of the upper arm,
-    the upper lapping over the lower, each with a proud, slightly flared lower edge (no ball shoulders)."""
-    rf = config.r_feature
-    for sx in (-1, 1):
-        sh, el = J[("sh", sx)], J[("elbow", sx)]
-        ax = _n(el - sh)
-        out = _n(Rc @ np.array([sx * 1.0, 0, 0.35]))
-        outp = _n(out - ax * (out @ ax))
-        for k_ in range(2):
-            t0 = (0.35 + 0.62 * k_) * s
-            c0, c1 = sh + ax * t0 + outp * 0.1, sh + ax * (t0 + 0.85 * s) + outp * 0.1
-            r0, r1 = (1.38 - 0.08 * k_) * s, (1.56 - 0.08 * k_) * s
-            f.add(Inter(Cone(c0, c1, r0, r1), Plane(sh - outp * 0.35 * s, -outp), 0.04), k=config.fdm_pick(0.03, 0.06))
-
-
-def hood_folds(f, J):
-    """Drape folds down the sides of the hood and round the back and sides of the cowl (none on the chest
-    front, where the strap and jerkin are)."""
-    hs, R, s, Rc = J["hs"], J["Rh"], J["s"], J["Rc"]
-    gw = config.fdm_pick(1.0, 1.35)
-    P = lambda q: J["head"] + R @ (np.asarray(q, float) * hs)
-    for sx, y0, w in ((-1, -0.9, 1.0), (-1, 0.1, 0.8), (1, -0.8, 1.0), (1, 0.2, 0.8)):
-        us = np.linspace(0.0, 1.0, 7)
-        cs = [P((0, y0 + 1.9 * u, 1.1 - 2.5 * u)) for u in us]
-        ds = [R @ _n(np.array([sx, 0.1, 0.55 - 0.7 * u])) for u in us]
-        fold_path(f, cs, ds, 0.07 * gw * w, 0.22 * gw * w, 0.25)
-    up_c = Rc @ np.array([0, 0, 1.0])
-    c0 = J["neck"] + Rc @ (np.array([0, 0.3, 0.05]) * s)
-    for a in (-120, -88, 92, 124, 158, -155, 180):
-        ar = math.radians(a)
-        d = Rc @ np.array([math.sin(ar), -math.cos(ar), 0.0])
-        zs = np.linspace(0.75, -1.25, 5)
-        fold_path(f, [c0 + up_c * z * s for z in zs], [_n(d - up_c * 0.35)] * len(zs), 0.1 * gw, 0.34 * gw, 0.2, t_max=7.0)
-
-
-def quiver(f, b, t, r, seed):
-    """Leather quiver from b to the open mouth t with a stitched back seam, a stiffened rim, a bottom cap and
-    a carrying ring; seven arrows stand in it, their shafts fanning a little, each ending in a nock and three
-    parabolic vanes that read as fletching (not knobs)."""
-    rng = np.random.default_rng(seed + 9)
-    rf = config.r_feature
-    qa = _n(t - b)
-    qu = _n(np.cross(qa, (0.2, 0.3, 1.0)))
-    qv = np.cross(qa, qu)
-    tube(f, [b, lerp(b, t, 0.5), t], [r * 0.82, r * 0.92, r], k=0.05)
-    f.add(Sphere(b, r * 0.82), k=0.1)
-    f.add(Cone(t - qa * 0.5, t + qa * 0.08, r + 0.16, r + 0.2), k=0.06)  # stiffened rim
-    f.add(Cone(b + qa * 0.15, b + qa * 0.7, r * 0.82 + 0.14), k=0.06)  # bottom cap
-    f.sub(Cone(t - qa * 1.4, t + qa * 0.6, r - 0.38), k=0.05)  # open mouth
-    if not config.FDM:
-        for i in range(9):  # stitched seam down the back
-            q = b + (t - b) * (0.12 + 0.09 * i) + qv * (r * (0.86 + 0.14 * (0.12 + 0.09 * i)) + 0.02)
-            f.sub(Sphere(q, 0.09), k=0.03)
-    shr = config.r_haft(0.3)
-    vt = config.fdm_pick(0.6, 0.55)
-    for k in range(7):
-        ang = 2 * math.pi * k / 7 + rng.uniform(-0.25, 0.25)
-        off = (qu * math.cos(ang) + qv * math.sin(ang)) * (r - 0.55) * rng.uniform(0.35, 0.95)
-        d = _n(qa + off * 0.1 + rng.normal(0, 0.04, 3))
-        root = t - qa * 1.0 + off
-        end = root + d * rng.uniform(3.4, 4.2)
-        f.add(Cone(root, end, shr), k=0.04)
-        f.add(Cone(end, end + d * 0.3, shr * 1.25, shr * 0.9), k=0.03)  # nock
-        sd = _n(np.cross(d, qu))
-        a0 = rng.uniform(0, 2 * math.pi / 3)
-        nv = config.fdm_pick(3, 2)
-        for j in range(nv):
-            a = a0 + 2 * math.pi * j / nv
-            rad = _n(math.cos(a) * qu + math.sin(a) * sd)
-            M = np.stack([np.cross(d, rad), d, rad], 1)
-            c = end - d * 0.95 + rad * (shr + 0.22)
-            # a vane: long along the shaft, its outline cut to a soft parabola toward the nock
-            f.add(Inter(Ellipsoid(c, np.array([vt / 2, 0.9, 0.42]), M), Plane(end - d * 0.98 + rad * 0.0, -rad), 0.02), k=0.03)
-    # carrying ring and strap anchor near the mouth
-    f.add(Torus(t - qa * 0.9 + qv * (r + 0.1), qu, 0.28, rf(0.09)), k=0.02)
-
-
-def brooch(f, J, s, Rc, up_c, fwd_c):
-    """A leaf-shaped cloak brooch pinning the cowl at the left collarbone."""
-    q = f.surface_point(J["neck"] + Rc @ (np.array([1.3, -0.4, -1.1]) * s) - fwd_c * 3.0, fwd_c, t_max=6.0)
-    if q is None:
-        return
-    nq = grad(f, q)
-    ax = _n(np.cross(nq, up_c))
-    up = np.cross(ax, nq)
-    leaf = [(-0.75, 0.0), (-0.25, 0.35), (0.35, 0.42), (0.8, 0.0), (0.35, -0.42), (-0.25, -0.35)]
-    f.add(Plate(q + nq * 0.12, _n(up * 0.8 + ax * 0.6), _n(np.cross(nq, up * 0.8 + ax * 0.6)), leaf,
-                config.fdm_pick(0.35, 0.6), rr=0.1), k=0.04)
-    if not config.FDM:
-        f.sub(Cone(q + nq * 0.3 - _n(up * 0.8 + ax * 0.6) * 0.55, q + nq * 0.3 + _n(up * 0.8 + ax * 0.6) * 0.6, 0.05), k=0.02)
 
 
 def measure_height(m):
