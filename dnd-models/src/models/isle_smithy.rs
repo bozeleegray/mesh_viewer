@@ -140,7 +140,8 @@ fn work(cfg: &Cfg) -> Vec<Manifold> {
     let mut out = vec![
         cyl(a[0] + 0.4, a[1], YARD - 0.2, 3.7, block + 0.3, s),
         torus(3.6, cfg.pick(0.5, 0.65), 12, s).translate(a[0] + 0.4, a[1], YARD + block - 1.2),
-        anvil(cfg, 0.0, 0.0, 0.0).scale(k, k, k).translate(a[0] + 0.4, a[1], YARD + block),
+        // without the hammer that lies on it in the kit: the anchor lies there
+        (&anvil(cfg, 0.0, 0.0, 0.0) ^ &bx(-9.0, 9.0, -9.0, 9.0, 0.0, 3.5)).scale(k, k, k).translate(a[0] + 0.4, a[1], YARD + block),
         // rest under the ring end
         hull(&[bx(end[0] - 2.9, end[0] - 1.5, a[1] - 2.6, a[1] + 2.6, YARD - 0.2, YARD + 0.8), bx(end[0] - 2.7, end[0] - 1.7, a[1] - 1.0, a[1] + 1.0, a[2] - r, a[2] - r + 0.4)]),
         // shank, stock and ring

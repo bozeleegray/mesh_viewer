@@ -197,6 +197,18 @@ pub fn check_pieces(built: crate::Built) {
     assert!(shared.is_empty(), "{shared:?}");
 }
 
+/// For the test of a room: things may stand on each other, but none is stuck in another.
+#[cfg(test)]
+pub fn assert_apart(things: &[Manifold]) {
+    for (i, a) in things.iter().enumerate() {
+        for (j, b) in things[..i].iter().enumerate() {
+            let m = a ^ b;
+            let q = crate::kits::village::bounds(&m);
+            assert!(m.is_empty() || (0..3).any(|k| q[k + 3] - q[k] < 0.35), "{j} and {i} share {q:.2?}");
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

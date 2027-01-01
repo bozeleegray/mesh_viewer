@@ -9,4 +9,5 @@ flate2 = "1"          # packs the streams of a PDF
 manifold-csg = "0.5"   # solid booleans; compiles the Manifold C++ library: needs git, cmake and a C++ compiler
 pdf-writer = "0.16"   # battle maps: objects of a PDF file; the layers are written with its plain dictionaries
 rayon = "1"
+sha2 = "0.10"          # battle maps: seeds of their random numbers
 ttf-parser = "0.25"   # letters of the text under the bases

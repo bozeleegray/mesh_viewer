@@ -134,6 +134,18 @@ fn troll(cfg: &Cfg) -> Manifold {
     union(&parts)
 }
 
+/// Ladder from the deck to the landing of the booth.
+fn way_up(cfg: &Cfg) -> Manifold {
+    ladder(cfg, [-28.2, 11.5, DECK - 0.3], [-28.2, 11.6, FLOOR + 5.0], 3.8, 11, 0.65, 0.55, 1.0)
+}
+
+/// Railings from the frames to both ends. Behind, on the left, it stops at the post of the booth: the ladder stands in its line.
+fn rails(cfg: &Cfg) -> Vec<Manifold> {
+    let rail = |x0: f64, x1: f64, y: f64| railing(cfg, [x0, y], [x1, y], DECK, RAIL_H);
+    let (end, frame, post) = (X1 - 1.2, 23.4, CX + CL / 2.0 - 1.9);
+    vec![rail(frame, end, -RAIL), rail(frame, end, RAIL), rail(-end, -frame, -RAIL), rail(-end, post, RAIL)]
+}
+
 /// The booth on its posts, with the ladder and what stands inside.
 fn booth(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let (x0, x1, half) = (CX - CL / 2.0, CX + CL / 2.0, CW / 2.0);
@@ -154,7 +166,7 @@ fn booth(cfg: &Cfg, rng: &mut Rng) -> Manifold {
         rat(cfg, -39.6, 3.6, FLOOR, 250.0, 0.85),
         // landing before the door, on a bracket from the post; the ladder comes up beside it
         bx(x1 - 0.2, -26.0, 3.2, 11.0, FLOOR - 2.0, FLOOR + 0.1),
-        ladder(cfg, [-28.2, 11.5, DECK - 0.3], [-28.2, 11.6, FLOOR + 5.0], 3.8, 11, 0.65, 0.55, 1.0),
+        way_up(cfg),
         hull(&[bx(-32.6, -31.6, 9.9, 11.0, FLOOR - 7.6, FLOOR - 7.0), bx(-32.6, -26.6, 9.9, 11.0, FLOOR - 2.1, FLOOR - 1.9)]),
         // windlass: two cheeks, drum with rope, crank
         cyl_y(-37.4, z + 3.6, 1.5, -8.0, -2.6, cfg.seg(24)),
@@ -217,17 +229,30 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     ];
     for s in [-1.0, 1.0] {
         parts.push(bx(20.6, 22.4, s * 5.0 - 0.8, s * 5.0 + 0.8, HIGH - 0.2, HIGH + 5.0));
-        // railings from the frames to the ends, and stays on the right
-        parts.push(railing(cfg, [23.4, s * RAIL], [X1 - 1.2, s * RAIL], DECK, RAIL_H));
-        parts.push(railing(cfg, [-X1 + 1.2, s * RAIL], [-23.4, s * RAIL], DECK, RAIL_H));
+        // stays on the right
         parts.push(rod(v(21.6, s * POST, 40.0), v(31.5, s * POST, DECK - 0.4), 0.9, cfg.seg(16)));
     }
     let (roof, _) = gable_roof(cfg, CL, CW, FLOOR - 0.1 + CH, rng, 45.0, "shingle", 1.1, 0.9, T, "plank", None, None, 2.6, Some(3.6));
+    parts.extend(rails(cfg));
     filled(vec![("bridge", union(&parts)), ("span", span(cfg, rng)), ("roof", roof.translate(CX, 0.0, 0.0))])
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// No railing runs through the ladder; 1.5 mm to either side stay free.
+    #[test]
+    fn ladder_is_free() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let (rails, up) = (union(&rails(cfg)), way_up(cfg));
+            for d in [-1.5, 0.0, 1.5] {
+                assert!((&rails ^ &up.translate(d, 0.0, 0.0)).is_empty(), "{d}, fdm {fdm}");
+            }
+        }
+    }
+
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {

@@ -1,7 +1,7 @@
 //! Mess Hall and Kitchen (#1552), 3x2. Pieces: hall, roof.
 //!
 //! The garrison eats at the left end, the great hearth with its three arches fills the right one. A 25 mm base walks from the door
-//! in the left wall to the hearth. The slate roof with its smoke louver lifts off. Today's soup has climbed out of the pot, put on
+//! in the left wall along the tables as far as the kitchen. The slate roof with its smoke louver lifts off. Today's soup has climbed out of the pot, put on
 //! the cook's hat and stirs what is left; the menu board outside offers fish four times.
 use crate::geom::{rot, v, V3};
 use crate::kits::coast::{chopping_block, egg, hanging_fish, ridge_louver};

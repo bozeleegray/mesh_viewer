@@ -188,9 +188,10 @@ fn crew(cfg: &Cfg) -> Vec<Manifold> {
     out.push(fish_plate(cfg, v(-3.2, -11.4, YARD + 9.0), 200.0));
     out.push(mug(cfg, v(1.0, -12.2, YARD + 9.0), 40.0));
     out.push(stool(cfg, 7.4, -11.4, YARD, 5.4, 2.0));
-    out.push(stool(cfg, -9.0, -10.6, YARD, 5.4, 2.0));
-    out.push(barrel(cfg, 11.6, 11.4, z, 2.5, 7.0));
-    out.push(crate_box(cfg, -11.2, -11.2, z, 3.6, 40.0));
+    out.push(stool(cfg, -8.7, -9.0, YARD, 5.4, 2.0));
+    // in the corners, beside the racks
+    out.push(barrel(cfg, 10.4, 13.4, z, 2.5, 7.0));
+    out.push(crate_box(cfg, -10.3, -13.7, z, 3.6, 0.0));
     out
 }
 
@@ -295,6 +296,20 @@ mod tests {
             let racks = [-45.0, 45.0].map(|a| turn(&bolt_rack(cfg, 3).rotate(0.0, 0.0, 180.0).translate(0.0, -GUNS[1], DECK), 0.0, 0.0, a));
             let round = union(&[crane(cfg), racks.to_vec(), vec![&block(HIGH, DECK, HIGH, WALL) - &block(GUNS, DECK, GUNS, WALL)]].concat());
             assert!((&round ^ &sweep).is_empty(), "fdm {fdm}");
+        }
+    }
+
+    /// Racks, table, stools, barrel and crate stand free of each other, and the barrel leaves the gate open.
+    #[test]
+    fn crew_has_room() {
+        for fdm in [false, true] {
+            let crew = crew(&Cfg { draft: true, fdm, ..Cfg::default() });
+            // the first three are the ladder and its stays
+            assert_apart(&crew[3..]);
+            let gate = bx(-7.5, 7.5, 9.0, R, YARD + 0.5, YARD + 30.0);
+            assert!((&gate ^ &union(&crew[3..])).is_empty(), "fdm {fdm}");
+            let q = crate::kits::village::bounds(&union(&crew[crew.len() - 2..]));
+            assert!(q[1] > -ROOM[0] && q[4] < ROOM[0], "fdm {fdm}: {q:?}");
         }
     }
 
