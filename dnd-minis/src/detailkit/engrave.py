@@ -590,6 +590,7 @@ HP = {
     "hidebehind": "Folklore",
     "splintercat": "Folklore",
     "teakettler": "Folklore",
+    "gumberoo": "Folklore",
     "cactus_cat": "Folklore",
     "axehandle_hound": "Folklore",
     "fur_bearing_trout": "Folklore",
