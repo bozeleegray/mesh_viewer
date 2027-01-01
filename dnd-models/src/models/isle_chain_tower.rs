@@ -5,7 +5,7 @@
 //! fire, where the washing of the watch dries between two poles. Watch and deck lift off.
 //!
 //! The deck has the corbels and the parapet of the walls, `LIFT` higher.
-use crate::geom::{linspace, v, UP, V3};
+use crate::geom::{linspace, rot, v, UP, V3};
 use crate::kits::capital::{bed, table, xz_prism};
 use crate::kits::cavern::paving;
 use crate::kits::isle::*;
@@ -13,7 +13,7 @@ use crate::kits::isle_yard::*;
 use crate::kits::mountain::{barrel, fire_basket};
 use crate::kits::place::Local;
 use crate::kits::river::sculpted;
-use crate::kits::swamp::{coil, crate_box, water_plate, WATER};
+use crate::kits::swamp::{coil, crate_box, water_plate};
 use crate::kits::underdark::{ball, filled, lathe, polar, stool, turn, up};
 use crate::kits::village::{bx, chain, cyl, cyl_x, cyl_y, diff, hull, prism, rod, torus, union};
 use crate::rng::Rng;
@@ -45,6 +45,9 @@ const HIGH: [f64; 5] = [-120.0, -60.0, 0.0, 60.0, 120.0];
 const SILLS: [f64; 2] = [19.0, 46.0];
 /// Angles of the keys under the watch and under the deck.
 const KEYS: [f64; 3] = [-28.0, 78.0, 150.0];
+/// Crab on the wall: angle, height, and where its lower claw is, in its own axes.
+const SNIPPER: [f64; 2] = [18.5, 4.9];
+const SNIP: [f64; 3] = [1.6, -5.8, 0.5];
 /// Angle of the rungs in both rooms.
 const CLIMB: f64 = -142.0;
 
@@ -153,18 +156,22 @@ fn sea(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
         foam(cfg, &foot(-104.0, -7.0), 0.9, 23),
         foam(cfg, &foot(7.0, 104.0), 0.9, 24),
         splash(cfg, &face, -40.0, 14.0, 11.0),
-        // no weed where the beast has its chin
+        // no weed where the beast has its chin and the crab climbs
         weed(cfg, &face, [-106.0, -16.0], 4.2, rng),
-        weed(cfg, &face, [16.0, 106.0], 4.2, rng),
+        weed(cfg, &face, [30.0, 106.0], 4.2, rng),
         barnacles(cfg, &face, [-104.0, -28.0], 4.0, cfg.choose(24, 12), rng),
         barnacles(cfg, &face, [28.0, 104.0], 4.0, cfg.choose(24, 12), rng),
     ];
     let (p, n) = face(76.0, 16.0);
     out.push(mooring_ring(cfg, p, n));
-    // crab on the right rock, which snips at the chain
-    let k = ground(v(6.6, -21.5, WATER - 0.2), -72.0);
-    out.push(sculpted(cfg, &crab(cfg, &k, [[2.0, -2.4, 1.5], [-2.0, -2.6, 2.6]])));
+    out.push(sculpted(cfg, &snipper(cfg)));
     out
+}
+
+/// Crab on the wall right of the chain, which snips at it with its lower claw and waves the other.
+fn snipper(cfg: &Cfg) -> Vec<Op> {
+    let (p, n) = face(SNIPPER[0], SNIPPER[1]);
+    crab(cfg, &Local::new(p, crate::geom::basis(n, UP) * rot(0.0, 0.0, -90.0), 1.0), [SNIP, [-2.6, -0.9, 2.8]])
 }
 
 /// The great drum with its chain, wheel and pawl, and what the crew needs.
@@ -353,6 +360,23 @@ fn washing(cfg: &Cfg, a: V3, b: V3) -> Manifold {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// The crab sits on the wall with its claw at the chain, its lowest legs in the surf.
+    #[test]
+    fn crab_reaches_the_chain() {
+        let cfg = Cfg::default();
+        let crab = sculpted(&cfg, &snipper(&cfg));
+        assert_eq!(crab.decompose().len(), 1);
+        let chain = iron_chain(&cfg, &[v(0.0, 1.5 - R, MOUTH - 1.2), v(0.0, 1.5 - R, 1.6)], v(1.0, 0.0, 0.0));
+        let wall = drum(&cfg, R, 0.0, 0.0, SEAT);
+        let (all, snip, sunk) = (crab.volume(), (&crab ^ &chain).volume(), (&crab ^ &wall).volume());
+        let [_, y0, z0, ..] = crate::kits::village::bounds(&crab);
+        assert!(snip > 0.0 && snip < 1.5, "{snip} mm3 of the chain");
+        assert!(sunk < 0.15 * all, "{sunk} of {all} mm3 in the wall");
+        assert!(y0 > -R && z0 > 0.5, "y from {y0}, z from {z0}");
+    }
+
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_fit() {

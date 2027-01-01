@@ -1,7 +1,7 @@
 //! Fishing Platform (2x2): a plank platform on six braced log piles over open water. A crocodile broke through the
 //! stake-and-wattle weir for the fish, and its snout is stuck in the wicker trap: it paws at the trap, while a heron
 //! stands on its back and pulls the fish out between the withies. The platform (separate print) carries a small A-frame
-//! reed shelter with a woven back wall and a coil of rope, a basket and a jar inside; a drying rack with a hanging net
+//! reed shelter with a woven back wall and a coil of rope, a basket (FDM: a jar) and a jar inside; a drying rack with a hanging net
 //! piled on the deck and the fishing pole leaned on it; three upright wicker fish traps; a cutting block with its knife; a
 //! fish spear; and a pole handrail on the side and back with fish drying on it. An otter is head first in the fish basket,
 //! another one stands at the edge with a fish in its paws and watches the crocodile. In the water (base print) a pole
@@ -408,7 +408,8 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     let shelter = a_frame(cfg, 15.0, 9.0, 60.0).translate(sx, sy, zt);
     let inside = vec![
         coil(cfg, sx + 0.5, sy - 2.5, zt, 2.6, 3),
-        basket(cfg, sx - 2.0, sy + 4.0, zt, 2.0, 2.5, 3.6, 0, None),
+        // FDM: a jar, as on the punt dock; the rim of a basket samples thin
+        if cfg.fdm { jar(cfg, sx - 2.0, sy + 4.0, zt, 2.0, 4.8) } else { basket(cfg, sx - 2.0, sy + 4.0, zt, 2.0, 2.5, 3.6, 0, None) },
         jar(cfg, sx + 2.0, sy + 4.5, zt, 1.5, 4.2),
     ];
     // drying rack with a net hanging from the pole and piled on the deck

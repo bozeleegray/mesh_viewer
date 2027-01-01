@@ -233,7 +233,8 @@ fn longhouse_fittings(cfg: &Cfg, w: f64, d_: f64, rng: &mut Rng) -> Vec<Manifold
     let mut out: Vec<Manifold> = Vec::new();
     // inner faces (32.6, 18.0)
     let (xi, yi) = (w / 2.0 - T, d_ / 2.0 - T);
-    let pt = cfg.fdm_min(1.0, 1.2);
+    // FDM: 1.1 mm are left behind the joints of the planks
+    let pt = cfg.fdm_min(1.0, 1.4);
     // partition across the east end, front wall to y = -1.7 (passage to the box bed behind it)
     let (px, ya, yb) = (18.0, -yi, -1.7);
     let panel = bx(px - pt / 2.0, px + pt / 2.0, ya, yb, FLOOR - 0.3, FLOOR + 11.0);
@@ -264,13 +265,13 @@ fn longhouse_fittings(cfg: &Cfg, w: f64, d_: f64, rng: &mut Rng) -> Vec<Manifold
         &[bx(xi - 3.1, xi - 1.0, -14.0, -8.0, FLOOR + 1.5, FLOOR + 6.0)],
     );
     out.push(mg);
-    out.push(&cyl_x(-4.0, FLOOR + 10.0, 1.0, xi - 0.6, xi + 0.1, 24) - &cyl_x(-4.0, FLOOR + 10.0, 0.45, xi - 1.0, xi + 1.0, 16));
+    out.push(&cyl_x(-4.0, FLOOR + 10.0, cfg.pick(1.0, 1.5), xi - 0.6, xi + 0.1, 24) - &cyl_x(-4.0, FLOOR + 10.0, 0.45, xi - 1.0, xi + 1.0, 16));
     // shelves on brackets against the back wall, with jars and bowls
     let st = cfg.fdm_min(1.0, 1.2);
     for zs in [FLOOR + 15.0, FLOOR + 20.0] {
         out.push(bx(-6.0, 4.0, yi - 3.0, yi + 0.05, zs - st, zs));
         for xb in [-5.0, 2.8] {
-            out.push(prism(&[[yi + 0.05, zs - st], [yi - 2.6, zs - st], [yi + 0.05, zs - st - 2.65]], xb, xb + 0.9));
+            out.push(prism(&[[yi + 0.05, zs - st], [yi - 2.6, zs - st], [yi + 0.05, zs - st - 2.65]], xb, xb + cfg.pick(0.9, 1.1)));
         }
         for (k, x) in arange(-4.6, 3.5, 2.4).into_iter().enumerate() {
             if (k as i64 + zs as i64).rem_euclid(2) == 0 {

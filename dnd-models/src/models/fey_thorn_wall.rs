@@ -2,9 +2,8 @@
 //! the winter side. In the middle hangs a knight who tried to cut his way through. Pieces: wall, clip (for the joint to the next
 //! module; the corner is `fey_thorn_wall_corner`, the gate `fey_thorn_gate`).
 use crate::geom::{v, V3};
-use crate::kits::arctic_village::snow_cap;
 use crate::kits::fey::{bramble, rose, GROUND};
-use crate::kits::fey_thorn::{at, briar_leaves, hip, hoop_points, knight, rime, thorn_clip, thorn_hoop, thorn_post, thorn_socket, two_seasons, POST, POST_L};
+use crate::kits::fey_thorn::{at, briar_leaves, hip, hoop_points, knight, rime_behind, snow_on, thorn_clip, thorn_hoop, thorn_post, thorn_socket, two_seasons, POST, POST_L};
 use crate::kits::underdark::{filled, rock};
 use crate::kits::village::{bx, clean, diff, union};
 use crate::rng::Rng;
@@ -43,11 +42,13 @@ pub fn build(cfg: &Cfg) -> Result<Built> {
     keep.extend([[-20.0, 9.0, 3.6], [-10.0, 9.0, 3.6], [0.0, 9.0, 3.6], [10.0, 9.0, 3.6], [20.0, 9.0, 3.6]]);
     let drifts = [[-18.0, 9.0, 7.0, 3.2], [-6.0, 9.4, 8.0, 2.9], [7.0, 8.8, 7.6, 3.4], [18.4, 9.4, 6.4, 2.9]];
     let mut parts = vec![two_seasons(cfg, 2.0, 1.0, &keep, &drifts, 4, &mut rng)];
-    parts.extend(ends.map(|e| thorn_post(cfg, e, &mut rng)));
+    let posts = ends.map(|e| thorn_post(cfg, e, &mut rng));
     parts.push(rock(cfg, &knight(cfg, &at(v(KNIGHT[0], KNIGHT[1], GROUND - 0.2), 0.0, 1.0)), 0.13));
-    parts.extend(briars(cfg, &mut rng));
+    let canes = briars(cfg, &mut rng);
     parts.extend(summer(cfg, &mut rng));
-    parts.extend(winter(cfg));
+    parts.extend(winter(cfg, &posts, &canes));
+    parts.extend(posts);
+    parts.extend(canes);
     // over the posts the joints stay free
     let free = ends.map(|[x, ..]| bx(x - POST_L - 0.8, x + POST_L + 0.8, -hy, hy, POST, 60.0));
     let wall = diff(&(&union(&parts) ^ &bx(-hx, hx, -hy, hy, 0.0, 60.0)), &[free.to_vec(), ends.map(|e| thorn_socket(cfg, e)).to_vec()].concat());
@@ -97,17 +98,21 @@ fn summer(cfg: &Cfg, rng: &mut Rng) -> Vec<Manifold> {
 }
 
 /// Rime on the canes of the back, snow on their crowns.
-fn winter(cfg: &Cfg) -> Vec<Manifold> {
-    let back = v(0.0, 1.0, 0.0);
+fn winter(cfg: &Cfg, posts: &[Manifold], canes: &[Manifold]) -> Vec<Manifold> {
+    let wood = &union(posts) + &union(canes);
     let mut out = Vec::new();
-    for h in [HOOPS[0], HOOPS[1], HOOPS[2], HOOPS[3], HOOPS[4], HOOPS[7]] {
+    for i in [0, 1, 2, 3, 4, 7] {
+        let h = HOOPS[i];
         let [a, b] = feet(h);
         let p = hoop_points(a, b, h[3], h[4]);
-        out.extend([1, 2, 3, 5, 6, 7].map(|k| rime(cfg, p[k] + back * 0.7, back, if k % 2 == 0 { 3.4 } else { 2.8 })));
-        out.push(snow_cap(cfg, p[4][0], p[4][1], p[4][2] + 0.4, 3.4, 1.7, 1.5));
+        out.extend([1, 2, 3, 5, 6, 7].map(|k| rime_behind(cfg, &wood, p[k], if k % 2 == 0 { 3.4 } else { 2.8 })));
+        // the lowest one is sheltered by the canes over it
+        if i != 7 {
+            out.push(snow_on(cfg, &canes[i], p[4], [3.4, 1.7, 1.5]));
+        }
     }
     for (x, z) in [(-20.4, 8.0), (-18.6, 17.0), (20.0, 12.0), (18.8, 20.0), (22.0, 5.0)] {
-        out.push(rime(cfg, v(x, 5.0, z), back, 3.4));
+        out.push(rime_behind(cfg, &wood, v(x, 5.0, z), 3.4));
     }
     out
 }
@@ -115,11 +120,28 @@ fn winter(cfg: &Cfg) -> Vec<Manifold> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kits::fey_thorn::hidden_or_loose;
+    use crate::kits::village::bounds;
 
     #[test]
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn pieces_are_whole_and_fit() {
         crate::kits::river::whole_and_fit(build);
+    }
+
+    /// Rime and snow are neither buried in the briars nor beside them, and stay on the plate.
+    #[test]
+    fn the_winter_shows() {
+        for fdm in [false, true] {
+            let cfg = &Cfg { draft: true, fdm, ..Cfg::default() };
+            let rng = &mut Rng::new(1599);
+            let posts = [[HALF[0], 0.0, 0.0], [-HALF[0], 0.0, 180.0]].map(|e| thorn_post(cfg, e, rng));
+            let canes = briars(cfg, rng);
+            let under = &union(&posts) + &union(&canes);
+            let snow = winter(cfg, &posts, &canes);
+            assert_eq!(hidden_or_loose(&under, &snow), [""; 0], "fdm {fdm}");
+            assert!(snow.iter().all(|m| bounds(m)[4] < HALF[1]));
+        }
     }
 
     /// Canes, roses and the knight stay on the plate; the canes across him touch his breastplate and end in the posts.

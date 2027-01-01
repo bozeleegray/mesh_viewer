@@ -384,7 +384,7 @@ fn tower_fallen(cfg: &Cfg, rng: &mut Rng) -> Manifold {
                 .collect::<Vec<_>>(),
         )];
     }
-    for z in if cfg.fdm { [Vec::new()[0], Vec::new()[1]] } else { [1.4, l - 5.0] } {
+    for z in if cfg.fdm { vec![] } else { vec![1.4, l - 5.0] } {
         for a in linspace(-32.0, 32.0, 8) {
             let r = 13.4 + rng.uniform(-0.5, 0.3);
             fill.push(block(

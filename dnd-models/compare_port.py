@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Compare a model ported to Rust with its Python original: same box, same volume, little volume in only one of them,
-no place where the surfaces are far apart.
+"""Compare a model with its version in an older commit, in Python or in Rust: same box, same volume, little volume in only
+one of them, no place where the surfaces are far apart. For ports, and for changes of a kit that must not change its models.
 
     python3 dnd-models/compare_port.py detailed.candy_jelly_bean_swarm [--rev origin/main] [--draft] [--fdm]
     python3 dnd-models/compare_port.py village.bakery:bakery
     python3 dnd-models/compare_port.py heroes:elf_wizard
     python3 dnd-models/compare_port.py catalog:wolf          (a baseline figure, by its key in catalog.py)
+    python3 dnd-models/compare_port.py detailed.lamia detailed.spy --rev e6a97b8       (several, against an older kit)
 
 Builds MODULE[:FUNCTION] (default function: build), or the hero RACE_CLASS, from the working tree and from the revision
---rev, which must still hold the Python version. Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
+--rev. To check a port, that revision must still hold the Python version. If it holds the model in Rust, cargo compiles the
+crate of that revision once; its files and the compiled program stay in target/compare/ (delete it when done). Exits with 1 if the box differs by more than 0.1 mm or more than 1 % of the volume differs,
 and lists the largest differences.
 
 One percent of the volume can hide a missing limb on a large base. The program therefore also lists the places where the
@@ -17,6 +19,7 @@ differ on purpose (fur scattered by another routine): look at each of them."""
 import argparse
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -49,9 +52,40 @@ np.savez(out, **{k + ".v": np.asarray(m.vert_properties)[:, :3] for k, m in r.it
 """
 
 
-def start(src, a, out):
-    module, _, function = a.model.partition(":")
+# What the models of a revision are built from: the Python sources, the crate, and the files the crate takes in. Cargo also wants
+# to see the workspace.
+SOURCES = ["dnd-minis/src", "dnd-minis/stl-export/fonts", "dnd-maps/src", "dnd-models", "Cargo.toml", "Cargo.lock", "build.rs", "src"]
+
+
+def checkout(rev):
+    """Folder with the SOURCES of the revision. Each has its own, so that cargo compiles it only once."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
+    sha = git("rev-parse", "--verify", rev + "^{commit}").decode().strip()
+    store = os.path.join(ROOT, "target", "compare")
+    tree = os.path.join(store, sha)
+    if not os.path.isdir(tree):
+        os.makedirs(store, exist_ok=True)
+        there = git("ls-tree", "--name-only", sha, *SOURCES).decode().split()  # the oldest revisions have no crate
+        tmp = tempfile.mkdtemp(dir=store)
+        try:
+            tarfile.open(fileobj=io.BytesIO(git("archive", sha, *there))).extractall(tmp, filter="data")
+            os.rename(tmp, tree)
+        except OSError:
+            if not os.path.isdir(tree):  # else another comparison was faster
+                raise
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return tree
+
+
+def start(tree, a, model, out):
+    src = os.path.join(tree, "dnd-minis", "src")
+    module, _, function = model.partition(":")
     env = {**os.environ, "PYTHONPATH": src, "PYTHONDONTWRITEBYTECODE": "1"}
+    env.pop("DND_MODELS", None)  # one program for both trees would compare the model with itself
+    if tree != ROOT:
+        env["CARGO_TARGET_DIR"] = os.path.join(ROOT, "target", "compare", "target")
     return subprocess.Popen([sys.executable, "-c", CHILD, module, function or "build", out, "draft" if a.draft else "print",
                              str(int(a.fdm))], cwd=src, env=env, stdout=subprocess.DEVNULL)
 
@@ -107,29 +141,25 @@ def span(b):
     return " ".join(f"{x:.1f}..{y:.1f}" for x, y in zip(b[:3], b[3:]))
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("model")
-    p.add_argument("--rev", default="origin/main")
-    p.add_argument("--draft", action="store_true")
-    p.add_argument("--fdm", action="store_true")
-    a = p.parse_args()
-    sys.path.insert(0, os.path.join(ROOT, "dnd-minis", "src"))
-    import cloud
-    cloud.no_builds()
+def compare(a, model):
+    """Build both versions of the model and print the differences. True if they are too large."""
     import numpy as np
     from manifold3d import Manifold, Mesh
     with tempfile.TemporaryDirectory() as tmp:
-        tar = subprocess.run(["git", "archive", a.rev, "dnd-minis/src"], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
-        tarfile.open(fileobj=io.BytesIO(tar)).extractall(tmp, filter="data")
         outs = [os.path.join(tmp, f"{i}.npz") for i in range(2)]
-        jobs = [start(os.path.join(r, "dnd-minis", "src"), a, o) for r, o in zip((tmp, ROOT), outs)]
+        old = checkout(a.rev)
+        jobs = [start(old, a, model, outs[0])]
+        if os.path.isdir(os.path.join(old, "dnd-models")):
+            jobs[0].wait()  # cargo may compile the crate twice: one after the other, for the memory
+        jobs.append(start(ROOT, a, model, outs[1]))
         if any([j.wait() for j in jobs]):
-            sys.exit("a build failed")
+            print(f"{model}: a build failed")
+            return True
         before, after = ({k[:-2]: Manifold(Mesh(vert_properties=d[k].astype(np.float32), tri_verts=d[k[:-1] + "t"].astype(np.uint32)))
                           for k in d.files if k.endswith(".v")} for d in map(np.load, outs))
     if before.keys() != after.keys():
-        sys.exit(f"pieces differ: {', '.join(before)} -> {', '.join(after)}")
+        print(f"{model}: pieces differ: {', '.join(before)} -> {', '.join(after)}")
+        return True
     bad = False
     for name, old in before.items():
         new = after[name]
@@ -148,6 +178,24 @@ def main():
                 print(f"  far apart, surface of the {where}: up to {d:.2f} mm at {span(b)} ({n} of {POINTS} points)")
             if len(places) > 5:
                 print(f"  far apart, surface of the {where}: {len(places) - 5} smaller places")
+    return bad
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("model", nargs="+")
+    p.add_argument("--rev", default="origin/main")
+    p.add_argument("--draft", action="store_true")
+    p.add_argument("--fdm", action="store_true")
+    a = p.parse_args()
+    sys.path.insert(0, os.path.join(ROOT, "dnd-minis", "src"))
+    import cloud
+    cloud.no_builds()
+    bad = False
+    for model in a.model:
+        if len(a.model) > 1:
+            print(model)
+        bad |= compare(a, model)
     return int(bad)
 
 

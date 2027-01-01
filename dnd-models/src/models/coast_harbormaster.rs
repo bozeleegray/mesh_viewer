@@ -289,10 +289,12 @@ fn signal_mast(cfg: &Cfg, x: f64, y: f64, z: f64) -> Manifold {
     // pennant streaming from the truck: a thin tapering triangle with a slight wave
     let tp = cfg.fdm_min(0.7, 1.1);
     let zt = z + hm - 1.2;
+    // height of its end
+    let tip = cfg.fdm_min(0.4, 1.1);
     let mut pen = Vec::new();
     for k in 0..3 {
         let (y0, y1) = (0.6 + k as f64 * 3.0, 0.6 + (k + 1) as f64 * 3.0);
-        let (h0, h1) = (2.4 * (1.0 - k as f64 / 3.0) + 0.4, 2.4 * (1.0 - (k + 1) as f64 / 3.0) + 0.4);
+        let (h0, h1) = (2.4 * (1.0 - k as f64 / 3.0) + tip, 2.4 * (1.0 - (k + 1) as f64 / 3.0) + tip);
         let dx = 0.4 * (if k % 2 != 0 { 1 } else { -1 }) as f64;
         pen.push(hull(&[
             bx(x - tp / 2.0, x + tp / 2.0, y + y0, y + y0 + 0.01, zt - h0, zt),
