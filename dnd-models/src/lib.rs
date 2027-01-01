@@ -4,6 +4,7 @@
 //! cargo run --release -p dnd-models -- list
 //! cargo run --release -p dnd-models -- build KEY [--draft] [--fdm] --out FILE
 //! cargo run --release -p dnd-models -- export KEY ... --out FOLDER      (finish.rs)
+//! cargo run --release -p dnd-models -- plan KEY --grid WxH ... --out FILE  (maps/plans.rs)
 //! ```
 //!
 //! `build` is for the Python programs in dnd-minis/, which call it through `detailkit/rustmodel.py`; `export` writes the
@@ -146,7 +147,7 @@ pub fn run(args: impl Iterator<Item = String>) -> i32 {
 }
 
 fn command(args: Vec<String>) -> Result<i32> {
-    const USAGE: &str = "usage: list | build KEY [--draft] [--fdm] --out FILE | export KEY ... --out FOLDER";
+    const USAGE: &str = "usage: list | build KEY [--draft] [--fdm] --out FILE | export KEY ... --out FOLDER | plan KEY --grid WxH ... --out FILE";
     let mut it = args.into_iter();
     match it.next().as_deref() {
         Some("list") => {
@@ -157,6 +158,10 @@ fn command(args: Vec<String>) -> Result<i32> {
         Some("export") => {
             no_cloud()?;
             finish::command(it)
+        }
+        Some("plan") => {
+            no_cloud()?;
+            maps::plans::command(it)
         }
         Some("build") => {
             no_cloud()?;

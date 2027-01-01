@@ -182,12 +182,12 @@ fn gestures(cfg: &Cfg, b: &Local) -> Vec<Op> {
     let r = cfg.r_haft(0.46);
     let line = [h - d * 7.4 + v(0.5, 0.0, 0.0), h - d * 4.0 + v(-0.35, 0.2, 0.0), h - d * 0.9, h + d * 0.9, h + d * 3.6 + v(0.5, 0.0, 0.0), h + d * 6.2];
     o.push(add(curve(&line, &[cfg.pick(0.36, 0.55), r, r, r, 1.05 * r, 1.15 * r]), 0.05));
-    o.push(add(curve(&[h + d * 3.4 + v(0.4, 0.0, 0.0), h + d * 4.4 + v(1.3, -0.1, 0.0), h + d * 5.2 + v(1.5, -0.2, 0.0)], &[0.4, 0.36, cfg.pick(0.28, 0.5)]), 0.1)); // twig
+    o.push(add(curve(&[h + d * 3.4 + v(0.4, 0.0, 0.0), h + d * 4.4 + v(1.3, -0.1, 0.0), h + d * 5.2 + v(1.5, -0.2, 0.0)], &[cfg.tip(0.4), cfg.tip(0.36), cfg.pick(0.28, 0.5)]), 0.1)); // twig
     o.extend(grip_hand_ops(cfg, h, d, v(-1.0, 0.5, 0.0), r, 1.0, 245.0));
     let s = h + d * 6.9;
     let out = v(0.12, -1.0, 0.05).unit();
     o.push(add(star(s - out * 0.1, out, v(0.22, 0.0, 1.0), 2.35, 1.0, 5, cfg.pick(1.0, 1.25)), 0.06));
-    o.push(add(Cone(s, s + out * 0.95, 0.26, 0.26), 0.03)); // the nail, driven in crooked
+    o.push(add(Cone(s, s + out * 0.95, cfg.tip(0.26), cfg.tip(0.26)), 0.03)); // the nail, driven in crooked
     o.push(add(Ellipsoid(s + out * 1.0, v(0.46, 0.2, 0.46), M3::ID), 0.03));
     for k in [5.0, 5.5] {
         o.push(add(Ring(h + d * k + v(0.25, 0.0, 0.0) * (6.2 - k), d, 1.1 * r, cfg.pick(0.24, 0.36)), 0.05));
@@ -208,8 +208,8 @@ fn heckler(cfg: &Cfg) -> Vec<Op> {
     let rim: Vec<[f64; 3]> = linspace(0.0, 360.0, 31).map(|a| { let (s, c) = a.to_radians().sin_cos(); [1.4 * s, -1.45 * c, 0.0] }).collect();
     o.push(add(k.tube(&rim, &[cfg.pick(0.32, 0.45)]), 0.05));
     o.push(add(k.tube(&[[0.0, -1.4, 0.2], [0.0, -0.9, 1.1], [0.0, 0.1, 1.45], [0.0, 1.0, 1.05]], &[cfg.pick(0.27, 0.4)]), 0.06));
-    o.push(add(k.cone([0.0, 0.2, 1.2], [0.0, 0.3, 2.2], 0.36, 0.3), 0.06));
-    o.push(add(k.tube(&[[0.0, 0.3, 2.0], [0.0, 1.1, 2.7], [0.0, 2.1, 2.3], [0.0, 2.5, 1.4]], &[0.4, 0.55, 0.5, cfg.pick(0.3, 0.5)]), 0.1)); // plume
+    o.push(add(k.cone([0.0, 0.2, 1.2], [0.0, 0.3, 2.2], cfg.tip(0.36), cfg.tip(0.3)), 0.06));
+    o.push(add(k.tube(&[[0.0, 0.3, 2.0], [0.0, 1.1, 2.7], [0.0, 2.1, 2.3], [0.0, 2.5, 1.4]], &[cfg.tip(0.4), 0.55, 0.5, cfg.pick(0.3, 0.5)]), 0.1)); // plume
     // boots where it stood, one fallen over
     for (c, turn, tip) in [(at(3.0, -7.6, 1.25), -20.0, 0.0), (at(0.2, -8.4, 1.0), 160.0, 78.0)] {
         let b = Local(c, rot(0.0, 0.0, turn) * rot(0.0, tip, 0.0), 0.9);
@@ -222,9 +222,9 @@ fn heckler(cfg: &Cfg) -> Vec<Op> {
     // and its sword
     let (p, d) = (at(8.8, -1.0, 0.5), v(-0.3, 1.0, 0.0).unit());
     let m = basis(d, UP);
-    o.push(add(Ellipsoid(p + d * 2.6, v(0.7, 0.32, 3.4), m), 0.05));
-    o.push(add(Cone(p - m.0[0] * 1.2, p + m.0[0] * 1.2, 0.36, 0.36), 0.06));
-    o.push(add(Cone(p, p - d * 1.7, 0.36, 0.36), 0.06));
+    o.push(add(Ellipsoid(p + d * 2.6, v(0.7, cfg.tip(0.32), 3.4), m), 0.05));
+    o.push(add(Cone(p - m.0[0] * 1.2, p + m.0[0] * 1.2, cfg.tip(0.36), cfg.tip(0.36)), 0.06));
+    o.push(add(Cone(p, p - d * 1.7, cfg.tip(0.36), cfg.tip(0.36)), 0.06));
     o.push(add(Sphere(p - d * 1.9, 0.55), 0.06));
     o
 }

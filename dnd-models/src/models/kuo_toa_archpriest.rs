@@ -51,7 +51,7 @@ fn miter(cfg: &Cfg, l: &Local) -> Vec<Op> {
             [2.6 * k * f * s, 0.7 - 2.9 * k * f * c, 0.2 + 2.5 * k * e]
         };
         let low = if i % 2 == 0 { -8.0 } else { 10.0 };
-        o.push(add(l.tube(&[on(80.0, 1.05), on(48.0, 1.1), on(low + 10.0, 1.13), on(low - 14.0, 1.25), on(low - 6.0, 1.5), on(low + 8.0, 1.42)], &[0.85, 0.75, 0.62, 0.5, 0.42, tip]), 0.12));
+        o.push(add(l.tube(&[on(80.0, 1.05), on(48.0, 1.1), on(low + 10.0, 1.13), on(low - 14.0, 1.25), on(low - 6.0, 1.5), on(low + 8.0, 1.42)], &[0.85, 0.75, 0.62, 0.5, cfg.tip(0.42), tip]), 0.12));
         for (a, k) in [(60.0, 1.32), (38.0, 1.32)] {
             o.push(add(l.sphere(on(a, k), cfg.pick(0.2, 0.3)), 0.06)); // warts
         }

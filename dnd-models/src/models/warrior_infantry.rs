@@ -169,7 +169,7 @@ fn parts(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     o.push(add(Cone(a - d * 2.6, a, cfg.r_haft(0.42), cfg.r_haft(0.42)), 0.05));
     o.push(add(Sphere(a - d * 2.8, 0.75), 0.06));
     let x = basis(d, v(1.0, 0.0, 0.0)).0[0];
-    o.push(add(Cone(a - x * 1.5 - d * 0.3, a + x * 1.5 - d * 0.3, 0.42, 0.42), 0.06));
+    o.push(add(Cone(a - x * 1.5 - d * 0.3, a + x * 1.5 - d * 0.3, cfg.tip(0.42), cfg.tip(0.42)), 0.06));
     o
 }
 

@@ -59,7 +59,7 @@ fn hands(cfg: &Cfg, j: &Joints) -> Vec<Op> {
     claws::hand(cfg, &mut o, w, d, v(0.0, -0.42, -0.9), 1.1, 12.0, 30.0, 1.0, 30.0);
     let a = j.hand[1.0] + d * 0.3 + UP * 0.35;
     let tip = a + v(0.1, -2.0, 1.5);
-    o.push(add(curve(&[a, a + v(0.05, -1.1, 0.7), tip], &[0.42, 0.42, cfg.pick(0.34, 0.5)]), 0.12));
+    o.push(add(curve(&[a, a + v(0.05, -1.1, 0.7), tip], &[cfg.tip(0.42), cfg.tip(0.42), cfg.pick(0.34, 0.5)]), 0.12));
     o.extend(butterfly(cfg, tip - UP * 0.05, v(0.2, 1.0, 0.0), v(0.0, -0.25, 1.0), 2.1));
     o
 }

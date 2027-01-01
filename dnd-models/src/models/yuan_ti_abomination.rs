@@ -89,7 +89,7 @@ fn mask(cfg: &Cfg) -> Vec<Op> {
     o.push(add(crate::sdf::Sphere(STICK - d * 4.8, 1.15), 0.08));
     for s in [-1.0, 1.0] {
         let a = STICK - d * 4.4;
-        o.push(add(crate::kits::folk::curve(&[a, a + v(1.0 * s, -0.5, -2.0), a + v(0.4 * s, -0.2, -3.8), a + v(1.3 * s, -0.4, -5.6)], &[0.5, 0.45, 0.42]), 0.1));
+        o.push(add(crate::kits::folk::curve(&[a, a + v(1.0 * s, -0.5, -2.0), a + v(0.4 * s, -0.2, -3.8), a + v(1.3 * s, -0.4, -5.6)], &[0.5, cfg.tip(0.45), cfg.tip(0.42)]), 0.1));
     }
     o.extend(grip(cfg, STICK, d, v(0.2, 1.0, 0.0), r, S, 1.0));
     o

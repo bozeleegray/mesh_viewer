@@ -246,9 +246,9 @@ fn scarecrow(cfg: &Cfg, f: &mut Field) {
             let y = cfg.pick(0.52, 0.72) * (f64::from(i) - cfg.pick(1.5, 1.0));
             let root = b.lerp(g, 0.75) + v(0.0, y * 0.7, 0.0);
             let end = f.surface_point(v(0.0, 0.2 + y * 1.35, 15.2), v(2.6, 0.0, 1.55), 6.0).unwrap_or(g + d);
-            ops.push(add(limb(&[root, g + v(0.1, y, 0.12), end], &[0.42, 0.42, cfg.pick(0.36, 0.5)], 5), 0.1));
+            ops.push(add(limb(&[root, g + v(0.1, y, 0.12), end], &[cfg.tip(0.42), cfg.tip(0.42), cfg.pick(0.36, 0.5)], 5), 0.1));
         }
-        ops.push(add(Cone(b.lerp(g, 0.6) - v(0.0, 0.4, 0.0), b.lerp(g, 0.9) - v(-0.1, 1.5, 0.0), 0.42, cfg.pick(0.36, 0.5)), 0.12));
+        ops.push(add(Cone(b.lerp(g, 0.6) - v(0.0, 0.4, 0.0), b.lerp(g, 0.9) - v(-0.1, 1.5, 0.0), cfg.tip(0.42), cfg.pick(0.36, 0.5)), 0.12));
     }
     // the other arm, short, with straw out of the sleeve
     let end = v(-10.8, 0.7, 19.0);

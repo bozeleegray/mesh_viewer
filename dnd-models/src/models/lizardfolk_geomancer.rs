@@ -103,7 +103,7 @@ fn pillar(cfg: &Cfg) -> Vec<Op> {
     for i in 0..7 {
         let (s, c) = (0.9 * f64::from(i)).sin_cos();
         let p = PILLAR[4].0 + v(2.1 * c, 2.0 * s, 0.75);
-        o.push(add(curve(&[p, p + v(0.7 * c, 0.7 * s, -0.5), p + v(0.85 * c, 0.85 * s, -1.6)], &[0.5, 0.42, cfg.pick(0.36, 0.5)]), 0.12));
+        o.push(add(curve(&[p, p + v(0.7 * c, 0.7 * s, -0.5), p + v(0.85 * c, 0.85 * s, -1.6)], &[0.5, cfg.tip(0.42), cfg.pick(0.36, 0.5)]), 0.12));
     }
     o
 }
