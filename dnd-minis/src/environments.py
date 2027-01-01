@@ -242,6 +242,7 @@ ENVIRONMENTS = {
     "dokkaebi": ("assigned", ["forest", "hills", "urban"]),
     "tizzie_whizie": ("assigned", ["forest", "hills", "water"]),
     "ovinnik": ("assigned", ["grassland", "urban"]),
+    "elwetritsch": ("assigned", ["forest", "grassland", "hills"]),
     "alicanto": ("assigned", ["caves", "desert", "hills", "mountain"]),
     "tio_de_nadal": ("assigned", ["forest", "hills", "urban"]),
     "habergeiss": ("assigned", ["arctic", "forest", "hills", "mountain", "urban"]),

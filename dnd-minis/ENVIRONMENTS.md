@@ -684,6 +684,7 @@ Figures tagged `any` are listed once, at the end.
 | Dryad | `dryad` | monster | M | srd |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Enenra | `enenra` | monster | M | repo |
 | Ettercap | `ettercap` | monster | M | srd |
 | Faerie Dragon | `faerie_dragon` | monster | S | repo |
@@ -940,6 +941,7 @@ Figures tagged `any` are listed once, at the end.
 | Eagle | `eagle` | monster | S | srd |
 | Elephant | `elephant` | monster | L | assigned |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
 | Firebird | `firebird` | monster | M | repo |
 | Flying Snake | `flying_snake` | monster | S | srd |
@@ -1149,6 +1151,7 @@ Figures tagged `any` are listed once, at the end.
 | Draft Horse | `draft_horse` | monster | L | assigned |
 | Eagle | `eagle` | monster | S | srd |
 | Elk | `elk` | monster | L | srd |
+| Elwetritsch | `elwetritsch` | monster | L | assigned |
 | Ettin | `ettin` | monster | L | srd |
 | Fachan | `fachan` | monster | M | repo |
 | Fear Gorta | `fear_gorta` | monster | M | repo |
