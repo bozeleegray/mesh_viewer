@@ -67,6 +67,7 @@ ORIGINS = {
     "Sphinx": ("greek, egyptian", "gynosphinx androsphinx"),
     # Norse and Germanic
     "Troll": ("norse", "troll"),
+    "Yule cat": ("norse", "yule_cat"),                    # Iceland; read about on 2026-12-31
     "Gulon": ("norse", "gulon"),                          # Olaus Magnus, 1555: the glutton of northern Sweden
     "Nisse (folklore)": ("norse", "nisse"),               # the tomte of Sweden
     "Barrow-wight": ("norse", "wight"),

@@ -112,6 +112,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young White Dragon | `young_white_dragon` | monster | L | srd |
 | Yuki-onna | `yuki_onna` | monster | M | repo |
+| Yule Cat | `yule_cat` | monster | L | assigned |
 | Berserker | `berserker` | npc | M | assigned |
 | Berserker Commander | `berserker_commander` | npc | M | assigned |
 | Bone Carver | `bone_carver` | npc | M | assigned |
@@ -864,6 +865,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Gold Dragon | `young_gold_dragon` | monster | L | srd |
 | Young Green Dragon | `young_dragon` | monster | L | srd |
 | Yowie | `yowie` | monster | L | assigned |
+| Yule Cat | `yule_cat` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Archery Instructor | `archery_instructor` | npc | M | assigned |
@@ -1271,6 +1273,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Copper Dragon | `young_copper_dragon` | monster | L | srd |
 | Young Red Dragon | `young_red_dragon` | monster | L | srd |
 | Yowie | `yowie` | monster | L | assigned |
+| Yule Cat | `yule_cat` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Guard Captain | `guard_captain` | npc | M | variant |
 | Town Guard (halberd) | `town_guard_halberd` | npc | M | srd |
@@ -1606,6 +1609,7 @@ Figures tagged `any` are listed once, at the end.
 | Young Remorhaz | `young_remorhaz` | monster | L | variant |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
 | Yowie | `yowie` | monster | L | assigned |
+| Yule Cat | `yule_cat` | monster | L | assigned |
 | Zmey Gorynych | `zmey` | monster | L | repo |
 | Armorer | `armorer` | npc | M | assigned |
 | Beacon Keeper | `beacon_keeper` | npc | M | assigned |
@@ -2567,6 +2571,7 @@ Figures tagged `any` are listed once, at the end.
 | Winged Kobold | `winged_kobold` | monster | S | variant |
 | Yanari | `yanari` | monster | M | repo |
 | Young Silver Dragon | `young_silver_dragon` | monster | L | srd |
+| Yule Cat | `yule_cat` | monster | L | assigned |
 | Zashiki-warashi | `zashiki_warashi` | monster | S | repo |
 | Zombie | `zombie` | monster | M | srd |
 | Alchemist | `alchemist` | npc | S | assigned |
