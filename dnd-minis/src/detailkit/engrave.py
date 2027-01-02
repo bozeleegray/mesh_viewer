@@ -497,6 +497,7 @@ HP = {
     "piasa": "Folklore",
     "wampus_cat": "Folklore",
     "yule_cat": "Folklore",
+    "lou_carcolh": "Folklore",
     "alicanto": "Folklore",
     "tio_de_nadal": "Folklore",
     "habergeiss": "Folklore",
