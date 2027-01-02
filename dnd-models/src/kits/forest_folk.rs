@@ -189,18 +189,18 @@ pub fn fox(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let mut o = vec![
         add(l.tube(&[[0.0, 1.25, 1.1], [0.0, 0.7, 2.3], [0.0, -0.15, 3.6], [0.0, -0.45, 4.4]], &[1.35, 1.22, 0.92, 0.75]), 0.1),
         add(l.ell([0.0, -0.45, 2.7], [0.78, 0.7, 1.1]), 0.3),
-        add(l.tube(&[[0.3, 2.3, 0.65], [1.6, 1.9, 0.6], [2.2, 0.4, 0.68], [1.9, -1.1, 0.6], [1.0, -1.9, 0.5]], &[0.5, 0.72, 0.8, 0.68, cfg.pick(0.3, 0.45)]), 0.12),
+        add(l.tube(&[[0.3, 2.3, 0.65], [1.6, 1.9, 0.6], [2.2, 0.4, 0.68], [1.9, -1.1, 0.6], [1.0, -1.9, 0.5]], &[0.5, 0.72, 0.8, 0.68, cfg.pick(0.3, 0.5)]), 0.12),
         add(l.ell([0.0, -0.65, 4.75], [0.98, 0.95, 0.84]), 0.2),
-        add(l.cone([0.0, -1.15, 4.6], [0.0, -2.2, 4.32], 0.52, cfg.pick(0.29, 0.42)), 0.2),
+        add(l.cone([0.0, -1.15, 4.6], [0.0, -2.2, 4.32], 0.52, cfg.pick(0.29, 0.5)), 0.2),
         add(l.sphere([0.0, -2.36, 4.42], cfg.pick(0.26, 0.38)), 0.05),
     ];
     for s in [-1.0, 1.0] {
-        o.push(add(l.cone([s * 0.48, -0.5, 2.4], [s * 0.46, -0.95, 0.4], 0.46, cfg.pick(0.35, 0.45)), 0.12));
+        o.push(add(l.cone([s * 0.48, -0.5, 2.4], [s * 0.46, -0.95, 0.4], cfg.pick(0.46, 0.55), cfg.pick(0.35, 0.55)), 0.12));
         o.push(add(l.ell([s * 0.46, -1.2, 0.25], [cfg.pick(0.38, 0.45), 0.55, 0.32]), 0.08));
         o.push(add(l.ell([s * 0.98, 0.85, 1.05], [0.62, 1.2, 1.05]), 0.15));
         o.push(add(l.ell([s * 1.05, -0.3, 0.28], [0.4, 0.85, 0.34]), 0.1));
         o.push(add(l.ell_r([s * 0.75, -0.85, 4.45], [0.34, 0.5, 0.5], rot(0.0, 0.0, s * 30.0)), 0.12)); // cheek ruff
-        o.push(add(l.cone([s * 0.6, -0.4, 5.2], [s * 0.88, -0.25, 6.3], 0.5, cfg.pick(0.25, 0.42)), 0.1));
+        o.push(add(l.cone([s * 0.6, -0.4, 5.2], [s * 0.88, -0.25, 6.3], cfg.pick(0.5, 0.55), cfg.pick(0.25, 0.5)), 0.1));
         if !cfg.fdm {
             o.push(sub(l.cone([s * 0.68, -0.85, 5.35], [s * 0.85, -0.55, 6.0], 0.22, 0.1), 0.05));
             o.push(add(l.sphere([s * 0.44, -1.42, 4.95], 0.17), 0.02));
@@ -341,8 +341,8 @@ pub fn frog(cfg: &Cfg, l: &Local) -> Vec<Op> {
     ];
     for s in [-1.0, 1.0] {
         o.push(add(l.sphere([s * 0.62, -0.65, 2.1], 0.4), 0.08));
-        o.push(add(l.tube(&[[s * 0.8, 1.2, 0.7], [s * 1.6, 0.1, 0.85], [s * 1.3, 0.9, 0.3], [s * 1.75, -0.45, 0.2]], &[0.55, 0.5, 0.4, cfg.pick(0.3, 0.44)]), 0.08));
-        o.push(add(l.tube(&[[s * 0.75, -0.6, 0.9], [s * 1.05, -0.95, 0.55], [s * 0.85, -1.4, 0.15]], &[0.38, 0.32, cfg.pick(0.3, 0.44)]), 0.08));
+        o.push(add(l.tube(&[[s * 0.8, 1.2, 0.7], [s * 1.6, 0.1, 0.85], [s * 1.3, 0.9, 0.3], [s * 1.75, -0.45, 0.2]], &[0.55, cfg.pick(0.5, 0.52), cfg.pick(0.4, 0.52), cfg.pick(0.3, 0.52)]), 0.08));
+        o.push(add(l.tube(&[[s * 0.75, -0.6, 0.9], [s * 1.05, -0.95, 0.55], [s * 0.85, -1.4, 0.15]], &cfg.choose([0.38, 0.32, 0.3], [0.52; 3])), 0.08));
         if !cfg.fdm {
             o.push(sub(l.tube(&[[s * 0.45, -1.02, 2.15], [s * 0.8, -0.98, 2.15]], &[0.1]), 0.02)); // slit pupils
         }
@@ -414,4 +414,23 @@ pub fn scales(cfg: &Cfg, g: &Cloth, (z0, z1): (f64, f64), (a0, a1): (f64, f64), 
         }
     }
     o
+}
+
+#[cfg(test)]
+mod tests {
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        use crate::Manifold;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        let l = |s: f64| Local(v(0.0, 0.0, 0.0), M3::ID, s);
+        check("fox", &crate::kits::underdark::rock(cfg, &fox(cfg, &l(0.95)), 0.16), 0.07);
+        check("frog", &crate::kits::underdark::rock(cfg, &frog(cfg, &l(1.15)), 0.14), 0.04);
+    }
 }

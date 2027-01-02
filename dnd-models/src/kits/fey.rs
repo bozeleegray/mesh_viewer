@@ -290,11 +290,13 @@ pub fn frost_star(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, deep: f64) -> Manif
 pub fn snail(cfg: &Cfg, l: &Local) -> Vec<Op> {
     let r = |a: f64| a * l.s;
     let mut o = vec![
-        add(l.tube(&[[0.0, 2.3, 0.2], [0.0, 1.0, 0.4], [0.0, -0.8, 0.5], [0.0, -2.0, 0.75], [0.0, -2.5, 1.35]], &[r(0.4), r(0.7), r(0.75), r(0.62), r(0.58)]), 0.1),
+        add(l.tube(&[[0.0, 2.3, 0.2], [0.0, 1.0, 0.4], [0.0, -0.8, 0.5], [0.0, -2.0, 0.75], [0.0, -2.5, 1.35]], &[r(0.4).max(cfg.pick(0.0, 0.5)), r(0.7), r(0.75), r(0.62), r(0.58)]), 0.1),
         add(l.ell([0.0, 0.3, 1.75], [0.95, 1.45, 1.45]), 0.12),
     ];
     for s in [-1.0, 1.0] {
-        o.push(add(l.cone([s * 0.25, -2.5, 1.5], [s * 0.6, -2.85, 2.6], cfg.pick(0.3, 0.45), cfg.pick(0.32, 0.5)), 0.05));
+        // on FDM the stalks of the eyes are at least 0.9 mm thick at any scale
+        let [foot, eye] = [0.3, 0.32].map(|q| cfg.pick(q, (0.5 / l.s).max(0.45)));
+        o.push(add(l.cone([s * 0.25, -2.5, 1.5], [s * 0.6, -2.85, 2.6], foot, eye), 0.05));
         if !cfg.fdm {
             // the coil of its house
             let coil: Vec<[f64; 3]> = linspace(0.0, 1.0, 14)
@@ -319,8 +321,8 @@ pub fn snail_mount(cfg: &Cfg, l: &Local) -> Vec<Op> {
         add(l.tube(&girth, &[cfg.pick(0.38, 0.55)]), 0.05),
         add(l.ell([0.0, 0.2, 3.15], [0.8, 1.0, 0.35]), 0.08),
         add(l.ell([0.0, 1.0, 3.3], [0.65, 0.25, 0.42]), 0.1),
-        add(l.cone([0.0, -0.6, 3.2], [0.0, -0.75, 3.7], cfg.pick(0.24, 0.3), cfg.pick(0.26, 0.32)), 0.05),
-        add(l.cone([-0.75, 1.5, 2.75], [0.75, 1.5, 2.75], 0.38, 0.38), 0.05),
+        add(l.cone([0.0, -0.6, 3.2], [0.0, -0.75, 3.7], cfg.pick(0.24, 0.45), cfg.pick(0.26, 0.45)), 0.05),
+        add(l.cone([-0.75, 1.5, 2.75], [0.75, 1.5, 2.75], cfg.pick(0.38, 0.5), cfg.pick(0.38, 0.5)), 0.05),
         add(hoop(l.p(0.0, -2.25, 1.05), neck, 0.62 * l.s, cfg.pick(0.35, 0.5)), 0.05),
     ]);
     o
@@ -338,7 +340,7 @@ pub fn bumblebee(cfg: &Cfg, l: &Local) -> Vec<Op> {
     }
     for s in [-1.0, 1.0] {
         o.push(add(l.ell([s * 0.5, 0.85, 1.75], [0.5, 1.25, cfg.pick(0.32, 0.5) / l.s]), 0.06));
-        o.push(add(l.cone([s * 0.3, -1.5, 1.2], [s * 0.55, -1.95, 0.75], cfg.pick(0.25, 0.4), cfg.pick(0.27, 0.42)), 0.05));
+        o.push(add(l.cone([s * 0.3, -1.5, 1.2], [s * 0.55, -1.95, 0.75], cfg.pick(0.25, 0.5), cfg.pick(0.27, 0.5)), 0.05));
     }
     o
 }
@@ -381,8 +383,11 @@ pub fn dancing_shoe(cfg: &Cfg) -> Manifold {
     let b = |y: f64, z: f64, r: f64| ball(cfg, 0.0, y, z, r, [1.0; 3], 20);
     let sole = hull(&[cyl(0.0, -1.3, -0.2, 1.15, 0.8, cfg.seg(20)), cyl(0.0, 1.8, -0.2, 0.95, 0.8, cfg.seg(20)), b(-2.9, 0.55, 0.55)]);
     let upper = union(&[hull(&[b(-1.1, 0.8, 1.05), b(-2.8, 0.6, 0.55)]), hull(&[b(-0.6, 0.9, 1.05), b(1.75, 1.15, 0.95), b(1.95, 2.0, 0.6)])]);
-    let mouth = sphere(1.0, cfg.seg(20)).scale(0.62, 1.35, 1.0).translate(0.0, 0.75, 2.3);
-    let toe = chain(&[v(0.0, -2.8, 0.6), v(0.0, -3.5, 1.1), v(0.0, -3.4, 1.9)], &[0.55, 0.5, 0.5], cfg.seg(12));
+    // on FDM the mouth is a dent, so that the heel behind it stays 1 mm thick
+    let ([a, b, c], y) = cfg.choose(([0.62, 1.35, 1.0], 0.75), ([0.45, 0.95, 0.8], 0.5));
+    let mouth = sphere(1.0, cfg.seg(20)).scale(a, b, c).translate(0.0, y, 2.3);
+    let tip = cfg.pick(0.5, 0.56);
+    let toe = chain(&[v(0.0, -2.8, 0.6), v(0.0, -3.5, 1.1), v(0.0, -3.4, 1.9)], &[0.55, tip, tip], cfg.seg(12));
     let body = &union(&[sole, upper, toe]) ^ &bx(-4.0, 4.0, -6.0, 6.0, -0.2, 6.0);
     &body - &mouth
 }
@@ -477,15 +482,17 @@ pub fn meadow(cfg: &Cfg, nx: f64, ny: f64, rng: &mut Rng, keep: &[[f64; 3]], rin
 /// Cup on its saucer, full to just below the rim; r: radius of the rim, z: what the saucer stands on, `ang`: where its handle
 /// points (degrees from +X).
 pub fn teacup(cfg: &Cfg, x: f64, y: f64, z: f64, r: f64, ang: f64) -> Manifold {
-    let (w, h) = (cfg.pick(0.6, 0.8), 1.35 * r);
+    let (w, h) = (cfg.pick(0.6, (r - 0.4).clamp(0.8, 1.0)), 1.35 * r);
+    // underside of the saucer: [foot, height of the edge]; on FDM it is a thick disc, 1 mm or more, as its flange would be 0.5 mm
+    let [foot, edge] = cfg.choose([0.9 * r, 0.55 * r - 0.2], [1.45 * r - 0.3, 0.1]);
     let cup = lathe(
         cfg,
         &[
             [0.0, -0.2],
-            [0.9 * r, -0.2],
-            [1.45 * r, 0.55 * r - 0.2],
-            [1.45 * r, 0.55 * r + 0.3],
-            [0.75 * r, 0.3 * r],
+            [foot, -0.2],
+            [1.45 * r, edge],
+            [1.45 * r, cfg.pick(0.55 * r + 0.3, 0.3 * r + 0.5)],
+            [0.75 * r, 0.3 * r + cfg.pick(0.0, 0.4)],
             [r, h],
             [r - w, h],
             [r - w - 0.1, h - 0.4],
@@ -632,5 +639,25 @@ mod tests {
             let inner = &groove ^ &wall.solid(cfg, -1.2, 0.0, 30.0);
             assert!(inner.is_empty() || inner.volume() < 1e-3, "deep crack, fdm {fdm}");
         }
+    }
+
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        let l = |s: f64| Local(v(0.0, 0.0, 0.0), M3::ID, s);
+        check("shoe", &dancing_shoe(cfg), 0.09);
+        check("small snail", &crate::kits::underdark::rock(cfg, &snail(cfg, &l(0.85)), 0.13), 0.04);
+        check("snail", &crate::kits::underdark::rock(cfg, &snail(cfg, &l(1.75)), 0.14), 0.01);
+        check("snail mount", &crate::kits::underdark::rock(cfg, &snail_mount(cfg, &l(1.85)), 0.14), 0.01);
+        check("bumblebee", &crate::kits::underdark::rock(cfg, &bumblebee(cfg, &l(1.0)), 0.14), 0.12);
+        check("teacup", &teacup(cfg, 0.0, 0.0, 0.0, 1.4, 0.0), 0.15);
+        check("harp", &harp(cfg, 7.4), 0.01);
     }
 }

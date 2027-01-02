@@ -98,10 +98,14 @@ fn log(cfg: &Cfg, rng: &mut Rng) -> Manifold {
     let body = prism(&outline(LOG, n, bark), -END, END);
     // both ends are broken: a second, longer length with gaps between its splinters
     let tail = &prism(&outline([LOG[0] - 0.7, LOG[1] - 0.7], n, |_| 0.0), -END - 1.8, END + 1.8);
+    // on FDM the gaps are narrower, so that no splinter ends thinner than 1 mm
+    let [below, above] = cfg.choose([1.2, 1.5], [0.6, 0.85]);
     let gaps: Vec<Manifold> = (0..9)
         .flat_map(|k| {
             let z = 4.0 + 3.7 * k as f64 + rng.uniform(-0.6, 0.6);
-            [-1.0, 1.0].map(|s| hull(&[bx(s * (END + 0.1) - 0.05, s * (END + 0.1) + 0.05, -14.0, 14.0, z, z + 0.3), bx(s * (END + 2.0) - 0.05, s * (END + 2.0) + 0.05, -14.0, 14.0, z - 1.2, z + 1.5)]))
+            // the last gap would leave a thin strip along the top
+            let sides: &[f64] = if cfg.fdm && k == 8 { &[] } else { &[-1.0, 1.0] };
+            sides.iter().map(|&s| hull(&[bx(s * (END + 0.1) - 0.05, s * (END + 0.1) + 0.05, -14.0, 14.0, z, z + 0.3), bx(s * (END + 2.0) - 0.05, s * (END + 2.0) + 0.05, -14.0, 14.0, z - below, z + above)])).collect::<Vec<_>>()
         })
         .collect();
     let body = &union(&[body, diff(tail, &gaps)]) ^ &bx(-40.0, 40.0, -14.0, 14.0, GROUND - 0.3, 40.0);
@@ -139,7 +143,7 @@ fn middle(cfg: &Cfg, nut: &Round) -> Manifold {
         ball(cfg, 1.9, YL + 2.8, floor + 2.3, 1.1, [0.8, 1.2, 0.7], 16),
         bx(-3.0, 0.6, YL + 1.0, YL + 4.4, floor + 0.6, floor + 2.5),
     ]);
-    let shelf = hull(&[bx(-4.9, -3.0, YL - 1.6, YL + 0.8, floor + 5.0, floor + 5.8), bx(-4.9, -4.8, YL - 1.6, YL + 0.8, floor + 3.0, floor + 3.1)]);
+    let shelf = hull(&[bx(-4.9, -3.0, YL - 1.6, YL + 0.8, floor + cfg.pick(5.0, 4.7), floor + 5.8), bx(-4.9, -4.8, YL - 1.6, YL + 0.8, floor + 3.0, floor + 3.1)]);
     let goods = union(&[bed, shelf, ball(cfg, -3.8, YL - 0.4, floor + 6.4, 0.8, [1.0; 3], 14), stool(cfg, 2.6, YL - 1.6, floor, 1.8, 1.1)]);
     let goods = &goods ^ &lathe(cfg, &[[0.0, floor - 0.3], [r - 1.2, floor - 0.3], [r - 1.2, top - 2.3], [0.0, top - 2.3]], 0.0, YL, 0.0, 64);
     union(&[vec![shell, goods], bars].concat())
@@ -302,5 +306,20 @@ mod tests {
         let gap = |p: &[f64; 2]| bark.iter().map(|q| (p[0] - q[0]).hypot(p[1] - q[1])).fold(f64::MAX, f64::min);
         let thin = cut.iter().map(gap).fold(f64::MAX, f64::min);
         assert!(thin > 2.0, "{thin}");
+    }
+
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        let end = &log(cfg, &mut Rng::new(1585)) ^ &bx(END + 0.05, 40.0, -14.0, 14.0, 0.0, 40.0);
+        check("broken end of the log", &end, 0.19);
+        assert!(end.volume() > 20.0, "{}", end.volume());
     }
 }
