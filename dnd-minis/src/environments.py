@@ -252,6 +252,7 @@ ENVIRONMENTS = {
     "piasa": ("assigned", ["hills", "water"]),
     "wampus_cat": ("assigned", ["forest", "swamp", "hills"]),
     "yule_cat": ("assigned", ["arctic", "forest", "hills", "mountain", "urban"]),
+    "lou_carcolh": ("assigned", ["caves", "hills", "underdark"]),
     "alicanto": ("assigned", ["caves", "desert", "hills", "mountain"]),
     "tio_de_nadal": ("assigned", ["forest", "hills", "urban"]),
     "habergeiss": ("assigned", ["arctic", "forest", "hills", "mountain", "urban"]),

@@ -136,6 +136,7 @@ ORIGINS = {
     "Buggane": ("britannic", "buggane"),                # Isle of Man, St Trinian's church; read about on 2026-12-31
     # France
     "Peluda": ("french", "peluda"),                      # La Velue of La Ferté-Bernard, on the Huisne
+    "Lou Carcolh": ("french", "lou_carcolh"),            # Hastingues in the Landes; read about on 2027-01-02
     # Italy
     "Befana": ("italian", "befana"),                     # read online on 2026-12-31
     "Dahu": ("french", "dahu"),                          # the goat of the French and Swiss Alps with shorter legs on one side
