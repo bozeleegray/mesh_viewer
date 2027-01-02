@@ -151,6 +151,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) serpent's head at any scale, cobra hood, a tail coiled round something, a ball of poison, a frame that looks in a given direction | `kits::yuan_ti` (Yuan-ti Abomination, the three Malisons; head and hood also Desert Watchtower) |
 | (Rust only) a pixie: body, dress of petals, butterfly wings, head with a wreath, faerie dust, a star | `kits::pixie` (Pixie, Pixie Wonderbringer) |
 | (Rust only) a snail's shell, a whole snail that crawls | `kits::snail`: `shell`, `snail` (Natural Stone Span, Giant Snail, Tram Station) |
+| (Rust only) a sheep's curly fleece, fleece or plumage that stands on end, head, legs | `kits::sheep`: `fleece`, `charged`, `head`, `leg` (Dry-Stone Wall Segment, Felt-Making Yard, Lightning Tower) |
 | (Rust only) robe, hem, belt, sleeve, cape, breastplate, pauldron, wavy pact blade, candle, sigil, wild hair, fire | `kits::cult` (the six cultists of #1052) |
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |

@@ -22,7 +22,8 @@ boiler_house.open_view = (("stack",), ("stack", "roof"))
 
 
 def lightning_tower():
-    """Lightning Tower (#1614), 2x2. Pieces: base, mast."""
+    """Lightning Tower (#1614), 2x2. Pieces: base, mast. Detail pass (#2864): a ewe on the keeper's stool licks at a storage jar,
+    her wool on end; two lambs stick to her, a third is being pulled in at the door, and a crow on the mast sat below the bolt."""
     return rustmodel.pieces("cog_lightning_tower")
 
 
