@@ -1,4 +1,4 @@
-//! Parts of a sheep: curly fleece, head and legs. From the ewe and the lambs of `stone_wall`.
+//! Parts of a sheep: curly fleece, fleece that stands on end, head and legs. From the ewe and the lambs of `stone_wall`.
 use crate::Cfg;
 use crate::geom::{M3, V3, rot, v};
 use crate::kits::place::Local;
@@ -21,6 +21,26 @@ pub fn fleece(o: &mut Vec<Op>, body: Ellipsoid, r: f64, k: f64) {
         let r = r * rng.uniform(0.85, 1.12);
         let q = v(w * cs, w * s, z).zip(e, |d, e| d * (e - 0.45 * r));
         o.push(add(Sphere(c + m * q, r), 0.06));
+    }
+}
+
+/// Fleece (or plumage) charged with static electricity: an ellipsoid whose tufts stand straight out, `l` long and about `gap` apart.
+pub fn charged(cfg: &Cfg, o: &mut Vec<Op>, body: Ellipsoid, l: f64, gap: f64, k: f64) {
+    let Ellipsoid(c, e, m) = body;
+    let mut rng = Rng::new(23);
+    let mean = (e[0] * e[1] + e[1] * e[2] + e[2] * e[0]) / 3.0;
+    let n = (4.0 * std::f64::consts::PI * mean / (gap * gap)).ceil();
+    o.push(add(body, k));
+    for i in 0..n as usize {
+        // even spread over the sphere, along a spiral
+        let z = 1.0 - 2.0 * (i as f64 + 0.5) / n;
+        let (s, cs) = (2.399_963 * i as f64).sin_cos();
+        let w = (1.0 - z * z).sqrt();
+        let d = v(w * cs, w * s, z);
+        let normal = d.zip(e, |d, e| d / e).unit();
+        let root = d.zip(e, |d, e| d * e) - normal * 0.35;
+        let tip = root + normal * (0.35 + l * rng.uniform(0.85, 1.1));
+        o.push(add(Cone(c + m * root, c + m * tip, cfg.r_feature(0.36 * gap), cfg.tip(0.16)), 0.08));
     }
 }
 
