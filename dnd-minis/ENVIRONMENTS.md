@@ -234,6 +234,7 @@ Figures tagged `any` are listed once, at the end.
 | Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
 | Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
 | Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
+| Lou Carcolh | `lou_carcolh` | monster | L | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Magmin | `magmin` | monster | S | srd |
 | Medusa | `medusa` | monster | M | srd |
@@ -1226,6 +1227,7 @@ Figures tagged `any` are listed once, at the end.
 | Lightning bird | `lightning_bird` | monster | M | assigned |
 | Lion | `lion` | monster | L | srd |
 | Lizard | `lizard` | monster | S | assigned |
+| Lou Carcolh | `lou_carcolh` | monster | L | assigned |
 | Manticore | `manticore` | monster | L | srd |
 | Mastiff | `mastiff` | monster | M | srd |
 | Mimi | `mimi` | monster | M | assigned |
@@ -2334,6 +2336,7 @@ Figures tagged `any` are listed once, at the end.
 | Kuo-toa Archpriest | `kuo_toa_archpriest` | monster | M | assigned |
 | Kuo-toa Monitor | `kuo_toa_monitor` | monster | M | assigned |
 | Kuo-toa Whip | `kuo_toa_whip` | monster | M | assigned |
+| Lou Carcolh | `lou_carcolh` | monster | L | assigned |
 | Magma Mephit | `magma_mephit` | monster | S | srd |
 | Mimic | `mimic` | monster | M | srd |
 | Mind Flayer | `mind_flayer` | monster | M | repo |
