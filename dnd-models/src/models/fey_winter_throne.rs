@@ -181,7 +181,7 @@ fn petitioner(cfg: &Cfg, kind: usize, l: &Local) -> (Vec<Op>, V3) {
         0 => o.push(add(l.ell([0.0, -5.8, 16.4], [0.95, 0.8, 1.5]), 0.2)), // folded hands
         1 => {
             // the hat, its crown down
-            o.push(add(l.ell([0.0, -6.4, 13.2], [2.4, 1.7, 0.55]), 0.1));
+            o.push(add(l.ell([0.0, -6.4, 13.2], [2.4, 1.7, cfg.pick(0.55, 0.7)]), 0.1));
             o.push(add(l.ell([0.0, -6.4, 12.2], [1.5, 1.2, 1.5]), 0.15));
         }
         _ => {
@@ -205,7 +205,7 @@ fn snowman(cfg: &Cfg) -> Manifold {
         chain(&[v(0.0, -2.0, 13.6), v(0.0, -5.0, 13.3)], &[0.75, cfg.pick(0.35, 0.5)], cfg.seg(12)),
         // an upturned nutshell for a hat
         cone(0.0, -0.1, 15.1, 2.3, 1.2, 1.7, cfg.seg(28)),
-        cone(0.0, -0.1, 14.9, 2.5, 2.5, 0.5, cfg.seg(28)),
+        cone(0.0, -0.1, cfg.pick(14.9, 14.5), 2.5, 2.5, cfg.pick(0.5, 1.0), cfg.seg(28)),
     ];
     let bead = cfg.pick(0.4, 0.55);
     out.extend([[0.85, -2.3, 14.4], [-0.85, -2.3, 14.4], [0.0, -3.2, 10.2], [0.0, -3.35, 8.4]].map(|[a, b, c]| ball(cfg, a, b, c, bead, [1.0; 3], 12)));
@@ -225,5 +225,18 @@ mod tests {
     #[cfg_attr(cloud, ignore = "no model builds in Claude cloud sessions")]
     fn piece_is_whole() {
         crate::kits::river::whole_and_fit(super::build);
+    }
+
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        check("snowman", &snowman(cfg), 0.01);
     }
 }

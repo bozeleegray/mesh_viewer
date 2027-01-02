@@ -146,6 +146,13 @@ fn wall_thickness(m: &Manifold, s: &Surface, n: usize, skip_below: Option<f64>) 
     s.points(n, skip_below).par_iter().map(at).collect()
 }
 
+/// Share of the surface of a single part that is thinner than the print target allows, by the same rule as `validate`, for the tests
+/// of parts that are built alone.
+#[cfg(test)]
+pub fn thin_share(cfg: &Cfg, m: &Manifold) -> f64 {
+    share_below(&wall_thickness(m, &Surface::of(m), 3000, None), 0.9 * cfg.min_feature())
+}
+
 fn share_below(x: &[f64], limit: f64) -> f64 {
     if x.is_empty() { 1.0 } else { x.iter().filter(|x| **x < limit).count() as f64 / x.len() as f64 }
 }

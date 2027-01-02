@@ -153,7 +153,7 @@ fn guest(cfg: &Cfg) -> Vec<Manifold> {
             let way = if i == 2 { [0.0, -1.0, -0.1] } else { [0.0, -0.2, 1.0] };
             for x in cfg.choose(vec![-0.75, 0.0, 0.75], vec![-0.7, 0.7]) {
                 let tip: [f64; 3] = [h[0] + 1.5 * x, h[1] + 2.0 * way[1], h[2] + 2.0 * way[2]];
-                o.push(add(l.cone(h, tip, 0.5, cfg.pick(0.36, 0.52)), 0.08));
+                o.push(add(l.cone(h, tip, cfg.pick(0.5, 0.55), cfg.pick(0.36, 0.55)), 0.08));
             }
         }
     }
@@ -166,10 +166,11 @@ fn guest(cfg: &Cfg) -> Vec<Manifold> {
     }
     // a cup that rolled out of his hand
     let c = l.p(-4.6, -3.4, 0.9);
-    let cup = hull(&[cylinder(0.1, 0.9, 0.9, 20), cylinder(0.1, 1.3, 1.3, 20).translate(0.0, 0.0, 2.2)]);
+    let rim = cfg.pick(1.3, 1.5);
+    let cup = hull(&[cylinder(0.1, 0.9, 0.9, 20), cylinder(0.1, rim, rim, 20).translate(0.0, 0.0, 2.2)]);
     // it is empty: hollow on resin, a dent on FDM
-    let (wall, deep) = (cfg.pick(0.5, 0.75), cfg.pick(1.6, 0.6));
-    let cup = &cup - &cylinder(deep + 0.1, 0.7 * (1.3 - wall), 1.3 - wall, 20).translate(0.0, 0.0, 2.3 - deep);
+    let (wall, deep) = (cfg.pick(0.5, 1.0), cfg.pick(1.6, 0.5));
+    let cup = &cup - &cylinder(deep + 0.1, 0.7 * (rim - wall), rim - wall, 20).translate(0.0, 0.0, 2.3 - deep);
     out.push(place(&cup, rot(90.0, 0.0, 40.0), c + v(0.0, 0.0, 0.2)));
     out
 }
@@ -196,5 +197,21 @@ mod tests {
             assert!(gap > -0.4, "{w:?}: {gap}");
         }
         assert!(STUMP[1] - STUMP[2] > 25.0 && STUMP[1] + STUMP[2] < LIM);
+    }
+
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        let guest = guest(cfg);
+        check("bones", &guest[0], 0.01);
+        check("shoe", &guest[2], 0.12);
+        check("cup", &guest[4], 0.12);
     }
 }

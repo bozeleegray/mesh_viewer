@@ -103,7 +103,9 @@ fn furniture(cfg: &Cfg) -> Vec<Manifold> {
 /// Bed in a rolled leaf, 13 long, its head toward +X: a filling of moss, a puffball for a pillow, a smaller leaf for a blanket.
 fn leaf_bed(cfg: &Cfg) -> Manifold {
     let plate = |a: f64, b: f64, z0: f64, h: f64| cyl(0.0, 0.0, 0.0, 1.0, h, cfg.seg(40)).scale(a, b, 1.0).translate(0.0, 0.0, z0);
-    let tray = &hull(&[plate(5.2, 2.5, -0.3, 0.1), plate(6.6, 3.8, 2.6, 0.9)]) - &hull(&[plate(5.2, 2.6, 2.2, 0.1), plate(5.7, 3.0, 3.4, 0.4)]);
+    // the rim of the leaf is 0.8 mm wide, on FDM 1.1 mm
+    let [a, b] = cfg.choose([5.7, 3.0], [5.45, 2.7]);
+    let tray = &hull(&[plate(5.2, 2.5, -0.3, 0.1), plate(6.6, 3.8, 2.6, 0.9)]) - &hull(&[plate(a - 0.5, b - 0.4, 2.2, 0.1), plate(a, b, 3.4, 0.4)]);
     let blob = |a: [f64; 3], c: [f64; 3]| sphere(1.0, cfg.seg(28)).scale(a[0], a[1], a[2]).translate(c[0], c[1], c[2]);
     let r = cfg.pick(0.5, 0.6);
     union(&[
@@ -120,7 +122,8 @@ fn leaf_bed(cfg: &Cfg) -> Manifold {
 /// Half a nutshell on two rockers, 7 long along Y, with bedding.
 fn cradle(cfg: &Cfg) -> Manifold {
     let egg = |a: f64, b: f64, c: f64| sphere(1.0, cfg.seg(32)).scale(b, a, c).translate(0.0, 0.0, 3.6);
-    let shell = diff(&(&egg(3.5, 2.6, 2.6) ^ &bx(-5.0, 5.0, -5.0, 5.0, 0.0, 3.9)), &[egg(2.7, 1.8, 1.9)]);
+    let wall = cfg.pick(0.8, 1.1);
+    let shell = diff(&(&egg(3.5, 2.6, 2.6) ^ &bx(-5.0, 5.0, -5.0, 5.0, 0.0, 3.9)), &[egg(3.5 - wall, 2.6 - wall, cfg.pick(1.9, 1.5))]);
     let rocker = |x: f64| &cyl_x(0.0, 4.6, 4.8, x - 0.6, x + 0.6, cfg.seg(64)) ^ &bx(-5.0, 5.0, -5.0, 5.0, 0.0, 2.2);
     let bedding = &egg(2.9, 2.0, 2.0) ^ &bx(-5.0, 5.0, -5.0, 5.0, 1.6, 3.0);
     union(&[shell, bedding, rocker(-1.3), rocker(1.3), cyl(0.0, 0.0, -0.3, 1.2, 1.8, 20)])
@@ -208,5 +211,19 @@ mod tests {
             let (qr, qz) = (r + out * t * l - 0.9 * down, z - down * t * l - 0.9 * out);
             assert!(qr < profile(&outline, qz) - 0.2, "{t}: {qr} at {qz}");
         }
+    }
+
+    /// FDM: hardly any of the surface is thinner than 1 mm. What is left are the edges of grooves, feet and dents.
+    #[test]
+    fn small_parts_are_not_too_thin_for_fdm() {
+        use super::*;
+        let cfg = &Cfg { fdm: true, ..Cfg::default() };
+        let check = |name: &str, m: &Manifold, most: f64| {
+            let thin = crate::check::thin_share(cfg, m);
+            println!("{name}: {thin:.4}");
+            assert!(thin < most, "{name}: {thin}");
+        };
+        check("bed", &leaf_bed(cfg), 0.01);
+        check("cradle", &cradle(cfg), 0.08);
     }
 }
