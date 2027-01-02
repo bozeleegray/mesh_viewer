@@ -133,7 +133,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | `tube_ops(pts, r, k)` | `kits::limbs`: `chain` (radius per point), `chain_even` |
 | `Local` of `sdf.py`; `Blade`, `mushroom_ops`; clipping and joining with the base | `kits::common` |
 | `bone_ops`, `rib_ops`, `bezier_tube_ops`, `sword_ops`; `skull_ops` of `parts.py`, of `undead.py` | `kits::bones` (the skull: `plain_skull`); `kits::monster::undead::skull_ops` |
-| (Rust only) a skeleton in a scene, about 24 mm high: hips with spine and ribs, two bones with knobs, bare foot, spread hand | `kits::bones`: `torso`, `limb`, `leg`, `spread` (Ruined Amphitheater, Iron Town Gate) |
+| (Rust only) a skeleton in a scene, about 24 mm high: hips with spine and ribs, two bones with knobs, bare foot, spread hand | `kits::bones`: `torso`, `limb`, `leg`, `spread` (Ruined Amphitheater, Iron Town Gate, Tram Station) |
 | `membrane.py` (`polyline`, `Slab`, `membrane_ops`); `_wing` of `imp.py` | `kits::parts`; `kits::wing` (`bat_wing`) |
 | (Rust only) head of a dragon just hatched | `kits::dragon::whelp_head` (Field Forge, Beacon Tower) |
 | `young_dragon.py`: head, horns, eyes, scales; the body, legs, wings, spines and boulder; `wyrmling.py`; `dragon_heads.py` (one head per color) | `kits::dragon`; `kits::true_dragon` (`Spine::along`, `young`, `wyrmling`); `kits::dragon_heads` |
@@ -150,7 +150,7 @@ Start with the tool; for figures it does the mechanical part of each step:
 | (Rust only) a horse in any stance with points on its hide: saddle and stirrup, straps, bridle, mane, tail, feathered feet, bows, a duck | `kits::mounts` (Riding Horse, Draft Horse, Pony) |
 | (Rust only) serpent's head at any scale, cobra hood, a tail coiled round something, a ball of poison, a frame that looks in a given direction | `kits::yuan_ti` (Yuan-ti Abomination, the three Malisons; head and hood also Desert Watchtower) |
 | (Rust only) a pixie: body, dress of petals, butterfly wings, head with a wreath, faerie dust, a star | `kits::pixie` (Pixie, Pixie Wonderbringer) |
-| (Rust only) a snail's shell, a whole snail that crawls | `kits::snail`: `shell`, `snail` (Natural Stone Span, Giant Snail) |
+| (Rust only) a snail's shell, a whole snail that crawls | `kits::snail`: `shell`, `snail` (Natural Stone Span, Giant Snail, Tram Station) |
 | (Rust only) robe, hem, belt, sleeve, cape, breastplate, pauldron, wavy pact blade, candle, sigil, wild hair, fire | `kits::cult` (the six cultists of #1052) |
 | `Limbs`, `_bark`, `_dead`, `_maw` of `tree_blight.py`: limbs with bark along them, bare hooked branches, a rotten maw | `kits::blight` (Tree Blight, Gulthias Blight) |
 | (Rust only) pose of a great dragon with its head turned or its raised forefoot flat on something level; heap of coins, crown | `kits::great_dragon`: `Pose::look`, `Pose::flat` (`REST` high), `hoard`, `crown` (Adult and Ancient Copper, Gold and Green Dragon) |

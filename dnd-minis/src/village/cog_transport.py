@@ -24,7 +24,11 @@ airship_dock.open_view = (("airship",), ("airship", "deck"))
 
 
 def tram_station():
-    """Tram Station (#1620), 3x2. Pieces: station, canopy, tram."""
+    """Tram Station (#1620), 3x2. Pieces: station, canopy, tram.
+
+    Detail pass (#2861): the tram is late, because a giant snail crawls along the rails in front of it. Of the passenger on the
+    bench only the skeleton is left; it still looks at its pocket watch, and a pigeon broods in a nest on its skull. A mouse
+    with a bag has changed to the snail and waves from its shell."""
     return rustmodel.pieces("cog_tram_station")
 
 
